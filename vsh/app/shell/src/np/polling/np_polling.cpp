@@ -263,7 +263,7 @@ static const NpXmlSchema kStatusXmlSchema = {
 };
 
 /* Forward declarations for internal state machine and helpers */
-static int pollingRunStateMachine(NpPollingSession *session);
+static inline __attribute__((always_inline)) int pollingRunStateMachine(NpPollingSession *session);
 static int pollingConnect(NpPollingSession *session);
 static int pollingExecuteUdpPoll(NpPollingSession *session);
 static void pollingAbortConnectIo(void *arg);
@@ -381,7 +381,7 @@ static int pipeCreate(SceUID *outPipeId)
 }
 
 /* 0x8130D172 */
-static int pipeDelete(SceUID *pipeId)
+static inline __attribute__((always_inline)) int pipeDelete(SceUID *pipeId)
 {
 	return npRtDeleteMsgPipe(pipeId);
 }
@@ -532,23 +532,23 @@ static void sessionRefreshPollTimeout(NpPollingSession *session)
 /* --------------------------------------------------------------------------
  * Timeout callout wrapper (0x8130F2B4..0x8130F3E3)
  * -------------------------------------------------------------------------- */
-static void timeoutTimerInit(NpPollingTimeoutTimer *timer)
+static inline __attribute__((always_inline)) void timeoutTimerInit(NpPollingTimeoutTimer *timer)
 {
 	npRtCalloutInit(timer);
 }
 
-static void timeoutTimerCancel(NpPollingTimeoutTimer *timer)
+static inline __attribute__((always_inline)) void timeoutTimerCancel(NpPollingTimeoutTimer *timer)
 {
 	npRtCalloutCancel(timer);
 }
 
-static int timeoutTimerArm(NpPollingTimeoutTimer *timer, SceUInt64 delayUsec,
+static inline __attribute__((always_inline)) int timeoutTimerArm(NpPollingTimeoutTimer *timer, SceUInt64 delayUsec,
 			   void (*onTimeout)(void *), void *timeoutArg)
 {
 	return npRtCalloutArm(timer, delayUsec, onTimeout, timeoutArg);
 }
 
-static int timeoutTimerHasExpired(const NpPollingTimeoutTimer *timer)
+static inline __attribute__((always_inline)) int timeoutTimerHasExpired(const NpPollingTimeoutTimer *timer)
 {
 	return npRtCalloutIsFired(timer);
 }
@@ -653,7 +653,7 @@ static int httpClientAbort(NpPollingHttpClient *client)
 	return 0;
 }
 
-static SceUInt8 parseHexNibble(SceUInt8 ch)
+static inline __attribute__((always_inline)) SceUInt8 parseHexNibble(SceUInt8 ch)
 {
 	if (ch >= '0' && ch <= '9')
 		return static_cast<SceUInt8>(ch - '0');
@@ -1201,7 +1201,7 @@ static void resolverFree(void *ptr, int rid, const char *name, void *user)
 }
 
 /* 0x8130D760 */
-static void udpClientInit(NpPollingUdpClient *client)
+static inline __attribute__((always_inline)) void udpClientInit(NpPollingUdpClient *client)
 {
 	npRtNetBaseInit(client);
 }
@@ -1500,13 +1500,13 @@ static int workerThreadCreate(SceUID *outThreadId, const NpPollingThreadParam *p
 }
 
 /* 0x8130DD10 */
-static int workerThreadStart(SceUID *threadId, NpPollingSession *session)
+static inline __attribute__((always_inline)) int workerThreadStart(SceUID *threadId, NpPollingSession *session)
 {
 	return npRtStartThread(threadId, session);
 }
 
 /* 0x8130DD46 */
-static void workerThreadWait(SceUID *threadId)
+static inline __attribute__((always_inline)) void workerThreadWait(SceUID *threadId)
 {
 	npRtWaitThreadEnd(threadId);
 }
@@ -1860,7 +1860,7 @@ static const NpPollingStateHandler kStateHandlers[6] = {
 };
 
 /* 0x8130E44A */
-static int pollingRunStateMachine(NpPollingSession *session)
+static inline __attribute__((always_inline)) int pollingRunStateMachine(NpPollingSession *session)
 {
 	int ret = 0;
 	for (;;) {
@@ -2079,7 +2079,7 @@ static int sessionAcquireById(int sessionId, NpPollingSession **outSession)
 	return ret;
 }
 
-static void unlinkSessionLocked(NpPollingSession *session)
+static inline __attribute__((always_inline)) void unlinkSessionLocked(NpPollingSession *session)
 {
 	if ((session->sessionFlags & NP_POLLING_SFLAG_LINKED) == 0)
 		return;

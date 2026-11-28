@@ -321,7 +321,7 @@ LiveAreaFeed::LiveAreaFeed(LiveAreaPage *page, paf::cache::CacheImageInterface *
 	RebuildFeed();
 	if (m_state == 2)
 		RequestUpdate(0);
-	activityUiInitFileList(page->m_fileList);
+	filelist::activityUiInitFileList(page->m_fileList);
 }
 
 /* 0x8119D7A2 */

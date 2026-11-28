@@ -584,7 +584,9 @@ extern void arlGraphicsTerm(void);					/* 0x8138D77E */
 extern paf::common::SharedPtr<paf::graph::Shader> *activityUiGetIconShader(void); /* 0x8139303C */
 
 /* Activity Feed UI framework entry point */
-extern void activityUiInitFileList(paf::ui::FileList *fileList);	/* 0x81350B40 */
+namespace filelist {
+void activityUiInitFileList(paf::ui::FileList *fileList);	/* 0x81350B40 */
+}
 
 /* MusicCore plugin exports (musiccore_plugin.cpp) */
 extern int musicPlayerSeek(int mode, int offset, int flags);		/* 0x811CBD5E */

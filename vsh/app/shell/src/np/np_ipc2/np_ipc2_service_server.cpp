@@ -25,7 +25,7 @@ enum ServiceControlMethod {
  * ServiceEntry (0x813B7004, 0x813B806C..0x813B81DC)
  * ============================================================================ */
 
-ServiceEntry::ServiceEntry() : m_server(NULL)
+inline __attribute__((always_inline)) ServiceEntry::ServiceEntry() : m_server(NULL)
 {
 	sceClibMemset(&m_desc, 0, sizeof(m_desc));
 }
@@ -35,7 +35,7 @@ ServiceEntry::~ServiceEntry()
 	m_server = NULL;
 }
 
-int ServiceEntry::Init(ServiceServer *server, const ServiceDescriptor *desc)
+inline __attribute__((always_inline)) int ServiceEntry::Init(ServiceServer *server, const ServiceDescriptor *desc)
 {
 	sceClibMemcpy_safe(&m_desc, desc, sizeof(m_desc));
 	m_server = server;
@@ -49,7 +49,7 @@ SceInt32 ServiceEntry::GetServiceType(void) const
 	return m_desc.serviceType;
 }
 
-bool ServiceEntry::IsServiceIdRange(SceUInt32 methodId) const
+inline __attribute__((always_inline)) bool ServiceEntry::IsServiceIdRange(SceUInt32 methodId) const
 {
 	NP_IPC2_ASSERT(IsInit(), "IsServiceIdRange", "np_ipc2_service_server.cpp", 82, "IsInit()");
 	return methodId >= m_desc.minMethodId && methodId <= m_desc.maxMethodId;
@@ -61,14 +61,14 @@ const char *ServiceEntry::GetServiceName(void) const
 	return m_desc.serviceName;
 }
 
-bool ServiceEntry::AutoDeleteRequest(void) const
+inline __attribute__((always_inline)) bool ServiceEntry::AutoDeleteRequest(void) const
 {
 	NP_IPC2_ASSERT(IsInit(), "AutoDeleteRequest", "np_ipc2_service_server.cpp", 104,
 		       "IsInit()");
 	return (m_desc.cleanupFlags & 2U) != 0;
 }
 
-bool ServiceEntry::AutoAbortRequest(void) const
+inline __attribute__((always_inline)) bool ServiceEntry::AutoAbortRequest(void) const
 {
 	NP_IPC2_ASSERT(IsInit(), "AutoAbortRequest", "np_ipc2_service_server.cpp", 112, "IsInit()");
 	return (m_desc.cleanupFlags & 1U) != 0;
@@ -141,7 +141,7 @@ int ServiceEntry::AbortRequest(IPMI::Session *session, int requestId)
  * ServiceBinding (0x813B6E4E, 0x813B81DE..0x813B825B)
  * ============================================================================ */
 
-ServiceBinding::ServiceBinding()
+inline __attribute__((always_inline)) ServiceBinding::ServiceBinding()
 	: m_entry(NULL), m_blSvr(NULL), m_eqSvr(NULL), m_efSvr(NULL)
 {
 }
@@ -446,7 +446,7 @@ void ServiceSession::CloseServiceBinding(ServiceBinding *binding, IPMI::Session 
 	SceNpCommonPs4_6BA5A164(lock);
 }
 
-void ServiceSession::CloseAllServices(IPMI::Session *session)
+inline __attribute__((always_inline)) void ServiceSession::CloseAllServices(IPMI::Session *session)
 {
 	for (SceUInt32 index = 0; index < NP_IPC2_MAX_SERVICES; ++index) {
 		ServiceBinding *binding = m_bindings[index];
@@ -464,7 +464,7 @@ void ServiceSession::OnDisconnect(IPMI::Session *session)
 	CloseAllServices(session);
 }
 
-int ServiceSession::CreateRequest(SceInt32 serviceType, const void *optionBuf,
+inline __attribute__((always_inline)) int ServiceSession::CreateRequest(SceInt32 serviceType, const void *optionBuf,
 				  SceSize optionSize, char flags, int *outRequestId)
 {
 	ServiceBinding *binding = FindService(serviceType);
@@ -542,7 +542,7 @@ int ServiceSession::FinishRequest(ServiceBinding *binding, int requestId)
 	return (ret >= 0) ? 0 : ret;
 }
 
-int ServiceSession::DequeueEvent(SceInt32 serviceType, void *outBuf, SceSize size)
+inline __attribute__((always_inline)) int ServiceSession::DequeueEvent(SceInt32 serviceType, void *outBuf, SceSize size)
 {
 	ServiceBinding *binding = FindService(serviceType);
 	if (binding == NULL)
@@ -555,7 +555,7 @@ int ServiceSession::DequeueEvent(SceInt32 serviceType, void *outBuf, SceSize siz
 	return (ret >= 0) ? 0 : ret;
 }
 
-int ServiceSession::SetEventFlag(SceInt32 serviceType, SceUInt32 evfIndex, SceUInt64 bitPattern)
+inline __attribute__((always_inline)) int ServiceSession::SetEventFlag(SceInt32 serviceType, SceUInt32 evfIndex, SceUInt64 bitPattern)
 {
 	ServiceBinding *binding = FindService(serviceType);
 	if (binding == NULL)
@@ -629,7 +629,7 @@ void ServiceServer::Destroy(void)
 	NP_IPC2_ASSERT(!IsInit(), "Destroy", "np_ipc2_service_server.cpp", 1311, "!IsInit()");
 }
 
-ServiceEntry *ServiceServer::FindRegisteredService(SceInt32 serviceType) const
+inline __attribute__((always_inline)) ServiceEntry *ServiceServer::FindRegisteredService(SceInt32 serviceType) const
 {
 	for (SceUInt32 index = 0; index < m_serviceCount; ++index) {
 		if (m_services[index] != NULL &&

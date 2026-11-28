@@ -261,7 +261,7 @@ public:
 	ParseStage m_stage;
 };
 
-IncomingDialogXmlHandler::IncomingDialogXmlHandler(SceIncomingDialogParam *dialogParam)
+inline __attribute__((always_inline)) IncomingDialogXmlHandler::IncomingDialogXmlHandler(SceIncomingDialogParam *dialogParam)
 	: m_dialogParam(dialogParam),
 	  m_error(0),
 	  m_stage(STAGE_ROOT)
@@ -407,7 +407,7 @@ static int showIncomingDialog(const SceIncomingDialogParam *dialogParam)
 	return dialogResult;
 }
 
-static const char *getLocaleXmlSuffix(int locale)
+static inline __attribute__((always_inline)) const char *getLocaleXmlSuffix(int locale)
 {
 	switch (locale) {
 	case  0: return "_JP";
@@ -531,7 +531,7 @@ static int mountAppDirectory(const char *titleId, char *outMountPoint, SceSize m
 	return mountErr;
 }
 
-static void unmountAppDirectory(const char *mountPoint)
+static inline __attribute__((always_inline)) void unmountAppDirectory(const char *mountPoint)
 {
 	Plugin *gamePlugin = Plugin::Find("game_plugin");
 	if (gamePlugin != NULL) {
@@ -694,7 +694,7 @@ static int findBuiltinService(const char *serviceId, TriggerServiceRecord **outR
 }
 
 /* Ensures all built-in service IDs exist in g_triggerDb.services (0x812A4400) */
-static int ensureBuiltinServicesInDb(void)
+static inline __attribute__((always_inline)) int ensureBuiltinServicesInDb(void)
 {
 	for (int metaIdx = 0; s_builtinServices[metaIdx].serviceId != NULL; ++metaIdx) {
 		const char *serviceId = s_builtinServices[metaIdx].serviceId;
@@ -787,7 +787,7 @@ public:
 	virtual int Run();
 };
 
-GetPolicyJob::GetPolicyJob(IPMI::Session *session, SceUInt32 requestId, bool useCallback)
+inline __attribute__((always_inline)) GetPolicyJob::GetPolicyJob(IPMI::Session *session, SceUInt32 requestId, bool useCallback)
 	: TriggerIpcJobBase("SceTriggerMgrJob", session, requestId, useCallback)
 {
 }
@@ -856,7 +856,7 @@ public:
 	SceUInt32 m_language;
 };
 
-GetAppInfoJob::GetAppInfoJob(IPMI::Session *session, SceUInt32 requestId,
+inline __attribute__((always_inline)) GetAppInfoJob::GetAppInfoJob(IPMI::Session *session, SceUInt32 requestId,
 			     const char *titleId, SceUInt32 language, bool useCallback)
 	: TriggerIpcJobBase("SceTriggerMgrGetAppInfoJob", session, requestId, useCallback),
 	  m_language(language)
@@ -978,7 +978,7 @@ public:
 	SceUInt32 m_language;
 };
 
-GetServiceInfoJob::GetServiceInfoJob(IPMI::Session *session, SceUInt32 requestId,
+inline __attribute__((always_inline)) GetServiceInfoJob::GetServiceInfoJob(IPMI::Session *session, SceUInt32 requestId,
 				     const char *serviceId, SceUInt32 language, bool useCallback)
 	: TriggerIpcJobBase("SceTriggerMgrGetServiceInfoJob", session, requestId, useCallback),
 	  m_language(language)
@@ -1096,7 +1096,7 @@ public:
 	char m_titleId[12];
 };
 
-AppUninstallJob::AppUninstallJob(const char *titleId)
+inline __attribute__((always_inline)) AppUninstallJob::AppUninstallJob(const char *titleId)
 	: job::JobItem("SceTriggerMgrAppUninstallJob", NULL)
 {
 	sce_paf_strncpy(m_titleId, titleId, TRIGGER_MGR_TITLE_ID_LEN);
@@ -1200,7 +1200,7 @@ public:
 	virtual int Run();
 };
 
-SaveDatabaseJob::SaveDatabaseJob()
+inline __attribute__((always_inline)) SaveDatabaseJob::SaveDatabaseJob()
 	: job::JobItem("SceTriggerMgrSavaDatabaseJob", NULL)
 {
 }

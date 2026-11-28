@@ -139,7 +139,7 @@ bool ContainsRowid(const paf::vector<SceInt64> &vec, SceInt64 rowid)
 	return false;
 }
 
-void RemoveRowid(paf::vector<SceInt64> &vec, SceInt64 rowid)
+inline __attribute__((always_inline)) void RemoveRowid(paf::vector<SceInt64> &vec, SceInt64 rowid)
 {
 	for (size_t i = 0; i < vec.size(); ++i) {
 		if (vec[i] == rowid) {
@@ -219,7 +219,7 @@ ActivityStatusDialog *ActivityDialogManager::FindByStatusRowid(const SceInt64 *s
 }
 
 /* 0x8135AAA6 */
-void ActivityDialogManager::NotifyCacheInfoUpdated()
+inline __attribute__((always_inline)) void ActivityDialogManager::NotifyCacheInfoUpdated()
 {
 	for (paf::map<int, ActivityStatusDialog *>::iterator it = dialogs.begin();
 	     it != dialogs.end(); ++it) {
@@ -242,7 +242,7 @@ struct ActivityServiceManager {
 };
 
 /* 0x8135A01E */
-ActivityServiceManager::ActivityServiceManager()
+inline __attribute__((always_inline)) ActivityServiceManager::ActivityServiceManager()
 	: syncHandle(new ActivitySyncHandle()),
 	  postJobQueue(NULL),
 	  votingRowids(),
@@ -410,7 +410,7 @@ paf::ui::Widget *FindStatusCardWidgetByRowid(const SceInt64 *statusRowid)
 }
 
 /* 0x81350C5A */
-void ShowStatusErrorByRowid(SceInt64 statusRowid, int errorCode)
+inline __attribute__((always_inline)) void ShowStatusErrorByRowid(SceInt64 statusRowid, int errorCode)
 {
 	Lv1StatusActivityVisualizer *vis = FindStatusVisualizerByRowid(statusRowid);
 	if (vis != NULL)
@@ -528,7 +528,7 @@ int ShowStatusNotFoundErrorDialog(const SceInt64 *statusRowid)
 }
 
 /* 0x813566FC */
-int ShowStatusDialogError(const SceInt64 *statusRowid, int errorCode, bool suppressDialog)
+inline __attribute__((always_inline)) int ShowStatusDialogError(const SceInt64 *statusRowid, int errorCode, bool suppressDialog)
 {
 	if (errorCode == 0 || s_dialogManager == NULL || statusRowid == NULL)
 		return -1;
@@ -2139,12 +2139,12 @@ paf::graph::TextObj *Lv1StatusActivityVisualizer::GetTimeTextObj(paf::ui::Widget
 	return NULL;
 }
 
-paf::graph::DrawObj *Lv1StatusActivityVisualizer::GetNewlineMarkObj(paf::ui::Widget *panel)
+inline __attribute__((always_inline)) paf::graph::DrawObj *Lv1StatusActivityVisualizer::GetNewlineMarkObj(paf::ui::Widget *panel)
 {
 	return panel->GetDrawObj(STATUS_DRAWOBJ_NEWLINE_MARK);
 }
 
-paf::graph::TextObj *Lv1StatusActivityVisualizer::GetVoteCountTextObj(paf::ui::Widget *panel)
+inline __attribute__((always_inline)) paf::graph::TextObj *Lv1StatusActivityVisualizer::GetVoteCountTextObj(paf::ui::Widget *panel)
 {
 	paf::graph::DrawObj *obj = panel->GetDrawObj(STATUS_DRAWOBJ_VOTE_COUNT);
 	if (obj != NULL && obj->IsInherit(paf::graph::TextObj::DrawObjType()))
@@ -2152,7 +2152,7 @@ paf::graph::TextObj *Lv1StatusActivityVisualizer::GetVoteCountTextObj(paf::ui::W
 	return NULL;
 }
 
-paf::graph::TextObj *Lv1StatusActivityVisualizer::GetCommentCountTextObj(paf::ui::Widget *panel)
+inline __attribute__((always_inline)) paf::graph::TextObj *Lv1StatusActivityVisualizer::GetCommentCountTextObj(paf::ui::Widget *panel)
 {
 	paf::graph::DrawObj *obj = panel->GetDrawObj(STATUS_DRAWOBJ_COMMENT_COUNT);
 	if (obj != NULL && obj->IsInherit(paf::graph::TextObj::DrawObjType()))
@@ -3653,7 +3653,7 @@ void ActivityStatusDialog::OnDeleteStatusFinished(int errorCode)
 		ShowErrorDialog(errorCode, errorCode == ACTIVITY_ERR_NOT_FOUND);
 }
 
-void ActivityStatusDialog::OnDeleteCommentFinished(int errorCode, SceInt64 commentRowid)
+inline __attribute__((always_inline)) void ActivityStatusDialog::OnDeleteCommentFinished(int errorCode, SceInt64 commentRowid)
 {
 	(void)commentRowid;
 	if (errorCode != 0)
@@ -4354,7 +4354,7 @@ bool activityUiIsCommentDeleting(const SceInt64 *commentRowid)
 	return ContainsRowid(s_serviceManager->deletingCommentRowids, *commentRowid);
 }
 
-bool activityUiIsStatusPostingComment(const SceInt64 *statusRowid)
+inline __attribute__((always_inline)) bool activityUiIsStatusPostingComment(const SceInt64 *statusRowid)
 {
 	if (s_serviceManager == NULL || statusRowid == NULL)
 		return false;
@@ -4468,11 +4468,6 @@ void activityUiNotifyCacheInfoUpdated(void)
 {
 	if (filelist::s_dialogManager != NULL)
 		filelist::s_dialogManager->NotifyCacheInfoUpdated();
-}
-
-void activityUiInitFileList(paf::ui::FileList *fileList)
-{
-	filelist::activityUiInitFileList(fileList);
 }
 
 void activityUiCloseDialog(void)

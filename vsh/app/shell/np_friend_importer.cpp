@@ -81,7 +81,7 @@ SceSize npFriendImporterGetFreeSize(void)
  * NpFriendPlayerImpl (0x813C84FC..0x813C85CF)
  * ============================================================================ */
 
-NpFriendPlayerImpl::NpFriendPlayerImpl(const SceNpId &npId, int playerType,
+inline __attribute__((always_inline)) NpFriendPlayerImpl::NpFriendPlayerImpl(const SceNpId &npId, int playerType,
 				       const paf::rtc::Tick &requestDate, int requestDirection)
 	: m_npId(npId),
 	  m_playerType(playerType),
@@ -134,7 +134,7 @@ int NpFriendPlayerImpl::Create(paf::intrusive_ptr<NpFriendPlayerImpl> *outPlayer
  * Player Array Helpers (0x813C7548..0x813C7937)
  * ============================================================================ */
 
-static int MapImpsRelationToPlayerType(int relation, bool allowZero, int *outType)
+static inline __attribute__((always_inline)) int MapImpsRelationToPlayerType(int relation, bool allowZero, int *outType)
 {
 	if (relation > 1) {
 		if (relation == 2) {
@@ -348,7 +348,7 @@ private:
 	int m_requestDirection;
 };
 
-NpFriendImportProfileJob::NpFriendImportProfileJob(const SceNpId &npId, int requestDirection)
+inline __attribute__((always_inline)) NpFriendImportProfileJob::NpFriendImportProfileJob(const SceNpId &npId, int requestDirection)
 	: paf::job::JobItem("SceNpFriendJobImportProfile", NULL),
 	  m_npId(npId),
 	  m_requestDirection(requestDirection)
@@ -413,7 +413,7 @@ private:
 	paf::intrusive_ptr<NpFriendPlayerImpl> *m_players;
 };
 
-NpFriendAddEvent::NpFriendAddEvent(NpFriendStorage *storage)
+inline __attribute__((always_inline)) NpFriendAddEvent::NpFriendAddEvent(NpFriendStorage *storage)
 	: m_storage(storage), m_count(0), m_players(NULL)
 {
 }
@@ -517,7 +517,7 @@ private:
 	int m_which;
 };
 
-NpFriendDeleteEvent::NpFriendDeleteEvent(NpFriendStorage *storage)
+inline __attribute__((always_inline)) NpFriendDeleteEvent::NpFriendDeleteEvent(NpFriendStorage *storage)
 	: m_storage(storage), m_npIds(NULL), m_count(0), m_which(0)
 {
 }
@@ -587,7 +587,7 @@ private:
 	int m_transitionKind;
 };
 
-NpFriendPresenceEvent::NpFriendPresenceEvent(NpFriendStorage *storage, const SceNpId &npId,
+inline __attribute__((always_inline)) NpFriendPresenceEvent::NpFriendPresenceEvent(NpFriendStorage *storage, const SceNpId &npId,
 					     int onlineState, int transitionKind)
 	: m_storage(storage),
 	  m_npId(npId),
@@ -649,7 +649,7 @@ public:
 	static int Create(paf::intrusive_ptr<NpFriendImporterEvent> *outEvent);
 };
 
-NpFriendNetOnlineEvent::NpFriendNetOnlineEvent()
+inline __attribute__((always_inline)) NpFriendNetOnlineEvent::NpFriendNetOnlineEvent()
 {
 }
 
@@ -687,7 +687,7 @@ private:
 	int m_state;
 };
 
-NpFriendSignInEvent::NpFriendSignInEvent(int state) : m_state(state)
+inline __attribute__((always_inline)) NpFriendSignInEvent::NpFriendSignInEvent(int state) : m_state(state)
 {
 }
 
@@ -748,7 +748,7 @@ private:
 	NpFriendRecordList m_records;
 };
 
-NpFriendSyncBlockedEvent::NpFriendSyncBlockedEvent(NpFriendStorage *storage) : m_storage(storage)
+inline __attribute__((always_inline)) NpFriendSyncBlockedEvent::NpFriendSyncBlockedEvent(NpFriendStorage *storage) : m_storage(storage)
 {
 }
 
@@ -819,7 +819,7 @@ private:
 	NpFriendStorage *m_storage;
 };
 
-NpFriendClearBlockedEvent::NpFriendClearBlockedEvent(NpFriendStorage *storage)
+inline __attribute__((always_inline)) NpFriendClearBlockedEvent::NpFriendClearBlockedEvent(NpFriendStorage *storage)
 	: m_storage(storage)
 {
 }
@@ -862,7 +862,7 @@ private:
 	NpFriendRecordList m_records;
 };
 
-NpFriendSyncFriendsEvent::NpFriendSyncFriendsEvent(NpFriendStorage *storage) : m_storage(storage)
+inline __attribute__((always_inline)) NpFriendSyncFriendsEvent::NpFriendSyncFriendsEvent(NpFriendStorage *storage) : m_storage(storage)
 {
 }
 
@@ -940,7 +940,7 @@ private:
 	NpFriendStorage *m_storage;
 };
 
-NpFriendClearFriendsEvent::NpFriendClearFriendsEvent(NpFriendStorage *storage)
+inline __attribute__((always_inline)) NpFriendClearFriendsEvent::NpFriendClearFriendsEvent(NpFriendStorage *storage)
 	: m_storage(storage)
 {
 }
@@ -978,7 +978,7 @@ public:
 	static int Create(paf::intrusive_ptr<NpFriendImporterEvent> *outEvent);
 };
 
-NpFriendUpdateSelfProfileEvent::NpFriendUpdateSelfProfileEvent()
+inline __attribute__((always_inline)) NpFriendUpdateSelfProfileEvent::NpFriendUpdateSelfProfileEvent()
 {
 }
 
@@ -1018,7 +1018,7 @@ private:
 	NpFriendRecordList m_records;
 };
 
-NpFriendUpdateTypesEvent::NpFriendUpdateTypesEvent(NpFriendStorage *storage) : m_storage(storage)
+inline __attribute__((always_inline)) NpFriendUpdateTypesEvent::NpFriendUpdateTypesEvent(NpFriendStorage *storage) : m_storage(storage)
 {
 }
 

@@ -239,7 +239,7 @@ void RosterXmlDocument::FreeSerialized(char *xmlText)
 	ScebXCe_EC560647(xmlText);
 }
 
-int RosterXmlDocument::BeginRootElement(const char *rootTag, const char *ticketBase64,
+inline __attribute__((always_inline)) int RosterXmlDocument::BeginRootElement(const char *rootTag, const char *ticketBase64,
 					SceSize ticketLen, const char *envName,
 					const char *fwVersion, BxceAttributeList **outAttrs,
 					BxceNodeId *outRootNode)
@@ -346,7 +346,7 @@ int RosterXmlDocument::BuildDeleteFriend(const SceNpId *npId, const char *ticket
 }
 
 /* 0x8130A6E0: get_block_list XML body */
-int RosterXmlDocument::BuildGetBlockList(SceUInt32 startIndex, SceUInt32 maxCount,
+inline __attribute__((always_inline)) int RosterXmlDocument::BuildGetBlockList(SceUInt32 startIndex, SceUInt32 maxCount,
 					 const char *ticketBase64, SceSize ticketLen,
 					 const char *envName, const char *fwVersion)
 {
@@ -382,7 +382,7 @@ int RosterXmlDocument::BuildGetBlockList(SceUInt32 startIndex, SceUInt32 maxCoun
 }
 
 /* 0x8130A89C: get_friend_list XML body */
-int RosterXmlDocument::BuildGetFriendList(int optionFlags, const char *ticketBase64,
+inline __attribute__((always_inline)) int RosterXmlDocument::BuildGetFriendList(int optionFlags, const char *ticketBase64,
 					  SceSize ticketLen, const char *envName,
 					  const char *fwVersion)
 {
@@ -411,7 +411,7 @@ int RosterXmlDocument::BuildGetFriendList(int optionFlags, const char *ticketBas
 }
 
 /* 0x8130AA14: request_friend XML body (with optional XML-escaped <message>) */
-int RosterXmlDocument::BuildRequestFriend(const SceNpId *npId, const char *comment,
+inline __attribute__((always_inline)) int RosterXmlDocument::BuildRequestFriend(const SceNpId *npId, const char *comment,
 					  const char *ticketBase64, SceSize ticketLen,
 					  const char *envName, const char *fwVersion)
 {
@@ -447,7 +447,7 @@ int RosterXmlDocument::BuildRequestFriend(const SceNpId *npId, const char *comme
 }
 
 /* 0x8130ACA8: update_block_list XML body */
-int RosterXmlDocument::BuildUpdateBlockList(const NpRosterBlockListEntry *entries, SceSize count,
+inline __attribute__((always_inline)) int RosterXmlDocument::BuildUpdateBlockList(const NpRosterBlockListEntry *entries, SceSize count,
 					    const char *ticketBase64, SceSize ticketLen,
 					    const char *envName, const char *fwVersion)
 {
@@ -499,7 +499,7 @@ int RosterXmlDocument::BuildUpdateBlockList(const NpRosterBlockListEntry *entrie
 	return ret;
 }
 
-int RosterXmlDocument::AppendOptionalComment(BxceNodeId itemNode, const char *comment)
+inline __attribute__((always_inline)) int RosterXmlDocument::AppendOptionalComment(BxceNodeId itemNode, const char *comment)
 {
 	if (comment == NULL)
 		return 0;
@@ -673,7 +673,7 @@ int RosterAttrReader::GetError() const
 	return m_error;
 }
 
-void RosterAttrReader::ClearError()
+inline __attribute__((always_inline)) void RosterAttrReader::ClearError()
 {
 	m_error = ROSTER_PARSE_OK;
 }
@@ -1003,7 +1003,7 @@ const char *RosterElementParser::GetTagName() const
 	return m_tagName;
 }
 
-void RosterElementParser::SetWriter(RosterValueWriter *writer)
+inline __attribute__((always_inline)) void RosterElementParser::SetWriter(RosterValueWriter *writer)
 {
 	m_writer = writer;
 }
@@ -1146,13 +1146,13 @@ private:
 	ListSizeAttrReader m_sizeReader;
 };
 
-RosterListElementParser::DualSizeWriter::DualSizeWriter()
+inline __attribute__((always_inline)) RosterListElementParser::DualSizeWriter::DualSizeWriter()
 	: m_countDest(NULL),
 	  m_extraOut(NULL)
 {
 }
 
-void RosterListElementParser::DualSizeWriter::SetTarget(SceUInt32 *countDest)
+inline __attribute__((always_inline)) void RosterListElementParser::DualSizeWriter::SetTarget(SceUInt32 *countDest)
 {
 	m_countDest = countDest;
 	Bind(countDest, sizeof(SceUInt32));
@@ -1169,7 +1169,7 @@ void RosterListElementParser::DualSizeWriter::OnBeforeWrite()
 		m_extraOut->Reset();
 }
 
-int RosterListElementParser::DualSizeWriter::WriteSize(SceUInt32 count)
+inline __attribute__((always_inline)) int RosterListElementParser::DualSizeWriter::WriteSize(SceUInt32 count)
 {
 	if (m_countDest != NULL)
 		*m_countDest = count;
@@ -1178,12 +1178,12 @@ int RosterListElementParser::DualSizeWriter::WriteSize(SceUInt32 count)
 	return 0;
 }
 
-RosterListElementParser::ListSizeAttrReader::ListSizeAttrReader()
+inline __attribute__((always_inline)) RosterListElementParser::ListSizeAttrReader::ListSizeAttrReader()
 	: m_dualWriter(NULL)
 {
 }
 
-void RosterListElementParser::ListSizeAttrReader::SetWriter(DualSizeWriter *writer)
+inline __attribute__((always_inline)) void RosterListElementParser::ListSizeAttrReader::SetWriter(DualSizeWriter *writer)
 {
 	m_dualWriter = writer;
 	RosterAttrReader::SetWriter(writer);
@@ -1523,7 +1523,7 @@ BlockListRootParser::BlockListRootParser()
 	AddRequiredAttr(&m_resultReader);
 }
 
-void BlockListRootParser::BindOutputs(RosterValueWriter *resultOut, RosterValueWriter *entriesOut,
+inline __attribute__((always_inline)) void BlockListRootParser::BindOutputs(RosterValueWriter *resultOut, RosterValueWriter *entriesOut,
 				      RosterValueWriter *countOut, RosterValueWriter *totalOut)
 {
 	m_resultWriter.SetDelegate(resultOut);
@@ -1686,7 +1686,7 @@ FriendListRootParser::FriendListRootParser()
 	AddRequiredAttr(&m_resultReader);
 }
 
-void FriendListRootParser::BindOutputs(RosterValueWriter *resultOut, RosterValueWriter *entriesOut,
+inline __attribute__((always_inline)) void FriendListRootParser::BindOutputs(RosterValueWriter *resultOut, RosterValueWriter *entriesOut,
 				       RosterValueWriter *countOut, RosterValueWriter *totalOut)
 {
 	m_resultWriter.SetDelegate(resultOut);
@@ -1866,7 +1866,7 @@ int RosterSaxSession::Term()
 	return 0;
 }
 
-int RosterSaxSession::AttachHandler(BxceDocumentHandler *handler)
+inline __attribute__((always_inline)) int RosterSaxSession::AttachHandler(BxceDocumentHandler *handler)
 {
 	if (m_state != ROSTER_SAX_IDLE)
 		return NP_ROSTER_ERROR_INTERNAL_STATE;
