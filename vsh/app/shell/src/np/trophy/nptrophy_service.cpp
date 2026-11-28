@@ -122,7 +122,7 @@ static inline __attribute__((always_inline)) int lookupDebugParamIndex(const cha
 
 } /* namespace */
 
-SceNpTrophyService g_npTrophyService;
+SceNpTrophyService *g_npTrophyService = NULL;
 
 /* =========================================================================
  * Title ID resolution (0x812CB034)
@@ -266,7 +266,7 @@ int TrophyContext::GetTrialFlag(uint8_t *outIsTrial) const
 	if (IsTrialExemptTitleId(m_titleId))
 		return 0;
 
-	if (g_npTrophyService.IsFakeTrialFlagEnabled()) {
+	if (g_npTrophyService != NULL && g_npTrophyService->IsFakeTrialFlagEnabled()) {
 		*outIsTrial = 1;
 		return 0;
 	}
@@ -492,12 +492,6 @@ int TrophyHandlePoolObj::Init(int handleType)
 	return 0;
 }
 
-void TrophyHandlePoolObj::OnSuspended(int suspendError)
-{
-	if (m_handle != NULL)
-		m_handle->Cancel(suspendError);
-}
-
 TrophyContextPoolObj::TrophyContextPoolObj()
 	: m_titleIdMode(0),
 	  m_context(NULL),
@@ -621,7 +615,7 @@ int TrophyTitleSessionPoolObj::OpenSession(TrophyHandle *handle, uint32_t access
 		if (m_userSession == NULL)
 			return NP_TROPHY_ERR_OUT_OF_MEMORY;
 	}
-	int ret = m_userSession->Open(handle, &g_trophyStorageArbiter, userId, accessFlags);
+	int ret = m_userSession->Open(handle, g_trophyStorageArbiter, userId, accessFlags);
 	return (ret >= 0) ? 0 : ret;
 }
 
@@ -853,17 +847,6 @@ bool TrophyTitleStoragePoolObj::MatchesCommId(const TrophyTitleStoragePoolObj *o
 	return m_commId.Equals(other->m_commId);
 }
 
-void TrophyTitleStoragePoolObj::OnRemoved()
-{
-	if (m_titleStorage != NULL) {
-		m_titleStorage->Close();
-		delete m_titleStorage;
-		m_titleStorage = NULL;
-	}
-	m_openMode = 0;
-	m_ownerSession = NULL;
-}
-
 TrophyConfSourcePoolObj::TrophyConfSourcePoolObj()
 	: m_confSource(NULL)
 {
@@ -922,15 +905,6 @@ int TrophyConfSourcePoolObj::CloseIfOpen()
 	if (m_confSource != NULL && m_confSource->IsOpen() != 0)
 		return CloseSource();
 	return 0;
-}
-
-void TrophyConfSourcePoolObj::OnRemoved()
-{
-	if (m_confSource != NULL) {
-		m_confSource->Close();
-		delete m_confSource;
-		m_confSource = NULL;
-	}
 }
 
 TrophyStreamPoolObj::TrophyStreamPoolObj()
@@ -1521,7 +1495,7 @@ int TrophyClientState::AcquireOrCreateTitleStorage(TrophyTitleSessionPoolObj *ti
 	*outObj = NULL;
 	TrophyUserSession *userSession = titleSessionObj->GetUserSession();
 
-	TrophyLwMutex *mutex = g_npTrophyService.GetMutex();
+	TrophyLwMutex *mutex = g_npTrophyService->GetMutex();
 	mutex->Lock();
 
 	for (uint32_t i = 0; i < m_titleStoragePool.GetCapacity(); ++i) {
@@ -1572,7 +1546,7 @@ int TrophyClientState::AcquireOrCreateConfSource(const TrophyCommId *commId,
 
 	*outObj = NULL;
 
-	TrophyLwMutex *mutex = g_npTrophyService.GetMutex();
+	TrophyLwMutex *mutex = g_npTrophyService->GetMutex();
 	mutex->Lock();
 
 	for (uint32_t i = 0; i < m_confSourcePool.GetCapacity(); ++i) {
@@ -1629,7 +1603,7 @@ void TrophyClientState::EvictTitleStorageForCommId(const TrophyCommId *commId)
 	if (commId == NULL)
 		return;
 
-	TrophyLwMutex *mutex = g_npTrophyService.GetMutex();
+	TrophyLwMutex *mutex = g_npTrophyService->GetMutex();
 	mutex->Lock();
 
 	for (uint32_t i = 0; i < m_titleStoragePool.GetCapacity(); ++i) {
@@ -1672,8 +1646,17 @@ int SceNpTrophyService::Init()
 	if (ret < 0)
 		return ret;
 
-	ret = g_trophyStorageArbiter.Init();
+	if (g_trophyStorageArbiter == NULL) {
+		g_trophyStorageArbiter = new TrophyStorageArbiter();
+		if (g_trophyStorageArbiter == NULL) {
+			m_mutex.Term();
+			return NP_TROPHY_ERR_OUT_OF_MEMORY;
+		}
+	}
+	ret = g_trophyStorageArbiter->Init();
 	if (ret < 0) {
+		delete g_trophyStorageArbiter;
+		g_trophyStorageArbiter = NULL;
 		m_mutex.Term();
 		return ret;
 	}
@@ -1698,7 +1681,11 @@ int SceNpTrophyService::Term()
 	}
 	m_mutex.Unlock();
 
-	g_trophyStorageArbiter.Term();
+	if (g_trophyStorageArbiter != NULL) {
+		g_trophyStorageArbiter->Term();
+		delete g_trophyStorageArbiter;
+		g_trophyStorageArbiter = NULL;
+	}
 	m_mutex.Term();
 	m_initialized = 0;
 	return 0;
@@ -1924,7 +1911,7 @@ int SceNpTrophyService::ExecDebugOp(int op, const void *arg, SceSize argSize)
 			return ret;
 
 		TrophyUserSession tempSession;
-		ret = tempSession.Open(&tempHandle, &g_trophyStorageArbiter, 0, 0x00230002u);
+		ret = tempSession.Open(&tempHandle, g_trophyStorageArbiter, 0, 0x00230002u);
 		if (ret >= 0) {
 			TrophyTitleStorage titleStorage(&tempSession, &brokenArg->commId);
 			ret = titleStorage.MarkBroken(&tempHandle, brokenArg->brokenKind);

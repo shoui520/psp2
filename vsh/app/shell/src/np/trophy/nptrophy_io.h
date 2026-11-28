@@ -227,7 +227,11 @@ private:
 class TrophyScopedCancelToken : public TrophyCancelToken {
 public:
 	inline __attribute__((always_inline)) TrophyScopedCancelToken() : m_parentHandle(NULL) {}
-	virtual ~TrophyScopedCancelToken();
+	virtual ~TrophyScopedCancelToken()
+	{
+		if (m_parentHandle != NULL)
+			m_parentHandle->GetCancelToken()->ClearChild(this);
+	}
 
 	int Attach(TrophyHandle *handle);
 	int Detach(int operationResult);
@@ -287,7 +291,7 @@ public:
 
 	int Open(const TrophyMemFileConfig *config);
 	virtual int Close();
-	virtual bool IsOpen() const { return m_isOpen != 0; }
+	virtual bool IsOpen() const { return m_isOpen; }
 	virtual int GetSize(SceOff *outSize);
 	virtual int Seek(TrophyHandle *handle, SceOff offset, int whence, SceOff *outPos);
 	virtual int Truncate(TrophyHandle *handle, SceOff length);
@@ -301,7 +305,7 @@ public:
 	bool IsDirty() const { return m_dirty != 0; }
 
 private:
-	uint8_t m_isOpen;
+	bool m_isOpen;
 	SceSize m_maxSize;
 	SceSize m_growStep;
 	SceSize m_capacity;

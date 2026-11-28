@@ -328,7 +328,13 @@ struct TrophyMountSlot {
 
 class TrophyStorageArbiter : public TrophyHeapObject {
 public:
-	TrophyStorageArbiter();
+	inline __attribute__((always_inline)) TrophyStorageArbiter()
+		: m_initialized(0)
+	{
+		sceClibMemset(m_clients, 0, sizeof(m_clients));
+		for (uint32_t i = 0; i < 3; ++i)
+			m_mounts[i].Clear();
+	}
 	virtual ~TrophyStorageArbiter();
 
 	static void TermGlobal();
@@ -387,7 +393,7 @@ private:
 	uint8_t m_initialized;
 };
 
-extern TrophyStorageArbiter g_trophyStorageArbiter;
+extern TrophyStorageArbiter *g_trophyStorageArbiter;
 
 class TrophyUserSession : public TrophyHeapObject {
 public:
@@ -858,7 +864,6 @@ public:
 	virtual ~TrophyHandlePoolObj();
 
 	int Init(int handleType);
-	virtual void OnSuspended(int suspendError);
 
 	int GetHandleType() const { return m_handleType; }
 	TrophyHandle *GetHandle() const { return m_handle; }
@@ -930,7 +935,6 @@ public:
 	virtual ~TrophyTitleStoragePoolObj();
 
 	int Init(TrophyUserSession *session, const TrophyCommId *commId);
-	virtual void OnRemoved();
 
 	bool IsStorageOpen() const;
 	bool IsOpenForMode(int openMode) const;
@@ -961,7 +965,6 @@ public:
 	virtual ~TrophyConfSourcePoolObj();
 
 	int Init(const TrophyCommId *commId);
-	virtual void OnRemoved();
 
 	bool IsSourceOpen() const;
 	int CloseSource();
@@ -1142,6 +1145,6 @@ private:
 	uint8_t m_initialized;
 };
 
-extern SceNpTrophyService g_npTrophyService;
+extern SceNpTrophyService *g_npTrophyService;
 
 #endif /* SHELL_NP_TROPHY_SERVICE_H */

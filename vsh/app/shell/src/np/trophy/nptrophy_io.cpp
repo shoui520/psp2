@@ -1183,12 +1183,6 @@ TrophyNoCancelGuard::~TrophyNoCancelGuard()
 		m_handle->GetCancelToken()->PopNoCancel();
 }
 
-TrophyScopedCancelToken::~TrophyScopedCancelToken()
-{
-	if (m_parentHandle != NULL)
-		m_parentHandle->GetCancelToken()->ClearChild(this);
-}
-
 int TrophyScopedCancelToken::Attach(TrophyHandle *handle)
 {
 	int err = Init();
@@ -1413,14 +1407,14 @@ int TrophyFile::Write(TrophyHandle *handle, const void *srcBuf, SceSize size, Sc
 /* --- TrophyMemFile (0x812EFD40..0x812F0207) --- */
 
 TrophyMemFile::TrophyMemFile()
-	: m_isOpen(0), m_maxSize(0), m_growStep(0), m_capacity(0),
+	: m_isOpen(false), m_maxSize(0), m_growStep(0), m_capacity(0),
 	  m_buffer(NULL), m_size(0), m_position(0), m_dirty(0)
 {
 }
 
 TrophyMemFile::~TrophyMemFile()
 {
-	if (m_isOpen != 0)
+	if (m_isOpen)
 		Close();
 }
 
@@ -1441,7 +1435,7 @@ int TrophyMemFile::Open(const TrophyMemFileConfig *config)
 	m_buffer = buf;
 	m_size = 0;
 	m_position = 0;
-	m_isOpen = 1;
+	m_isOpen = true;
 	m_dirty = 0;
 	return 0;
 }
@@ -1454,7 +1448,7 @@ int TrophyMemFile::Close()
 		npTrophyHeapFree(m_buffer);
 		m_buffer = NULL;
 	}
-	m_isOpen = 0;
+	m_isOpen = false;
 	m_dirty = 0;
 	return 0;
 }

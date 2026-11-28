@@ -22,7 +22,7 @@
 #define TROPHY_MOUNT_KIND_TITLE_DATA	2
 #define TROPHY_MOUNT_KIND_TITLE_BACKUP	3
 
-TrophyStorageArbiter g_trophyStorageArbiter;
+TrophyStorageArbiter *g_trophyStorageArbiter = NULL;
 static TrophyStorageArbiter *s_globalArbiter = NULL;
 
 /* =========================================================================
@@ -311,14 +311,6 @@ inline __attribute__((always_inline)) bool TrophyMountSlot::Matches(int kind, in
 /* =========================================================================
  * TrophyStorageArbiter (0x812CDC60..0x812CE5AF)
  * ========================================================================= */
-
-inline __attribute__((always_inline)) TrophyStorageArbiter::TrophyStorageArbiter()
-	: m_initialized(0)
-{
-	sceClibMemset(m_clients, 0, sizeof(m_clients));
-	for (uint32_t i = 0; i < 3; ++i)
-		m_mounts[i].Clear();
-}
 
 /* 0x812CDCE0 */
 TrophyStorageArbiter::~TrophyStorageArbiter()
@@ -1038,7 +1030,7 @@ int TrophyUserSession::DebugMarkTitleBroken(const TrophyCommId *commId, int brok
 		if (tempSession == NULL) {
 			ret = NP_TROPHY_ERR_OUT_OF_MEMORY;
 		} else {
-			ret = tempSession->Open(tempHandle, &g_trophyStorageArbiter, 0,
+			ret = tempSession->Open(tempHandle, g_trophyStorageArbiter, 0,
 						0x00230002u);
 			if (ret >= 0) {
 				TrophyTitleStorage *storage =

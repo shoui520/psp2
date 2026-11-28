@@ -194,37 +194,60 @@ static inline __attribute__((always_inline)) int registerStreamObject(TrophyClie
 /* 0x812C2094 */
 int npTrophyCoreInit(void)
 {
-	return g_npTrophyService.Init();
+	if (g_npTrophyService != NULL)
+		return NP_TROPHY_ERR_ALREADY_INITIALIZED;
+	g_npTrophyService = new SceNpTrophyService();
+	if (g_npTrophyService == NULL)
+		return NP_TROPHY_ERR_OUT_OF_MEMORY;
+	int ret = g_npTrophyService->Init();
+	if (ret < 0) {
+		delete g_npTrophyService;
+		g_npTrophyService = NULL;
+	}
+	return ret;
 }
 
 /* 0x812C2154 */
 int npTrophyCoreTerm(void)
 {
-	return g_npTrophyService.Term();
+	if (g_npTrophyService == NULL)
+		return NP_TROPHY_ERR_NOT_INITIALIZED;
+	int ret = g_npTrophyService->Term();
+	delete g_npTrophyService;
+	g_npTrophyService = NULL;
+	return ret;
 }
 
 /* 0x812C2504 */
 int npTrophyCoreOnClientConnect(SceUID pid, IPMI::Session *session)
 {
-	return g_npTrophyService.OnClientConnect(pid, session);
+	if (g_npTrophyService == NULL)
+		return NP_TROPHY_ERR_NOT_INITIALIZED;
+	return g_npTrophyService->OnClientConnect(pid, session);
 }
 
 /* 0x812C252C */
 int npTrophyCoreOnClientDisconnect(SceUID pid, IPMI::Session *session, int reason)
 {
-	return g_npTrophyService.OnClientDisconnect(pid, session, reason);
+	if (g_npTrophyService == NULL)
+		return NP_TROPHY_ERR_NOT_INITIALIZED;
+	return g_npTrophyService->OnClientDisconnect(pid, session, reason);
 }
 
 /* 0x812C2558 */
 int npTrophyCoreSuspend(SceUID pid)
 {
-	return g_npTrophyService.SuspendPid(pid);
+	if (g_npTrophyService == NULL)
+		return NP_TROPHY_ERR_NOT_INITIALIZED;
+	return g_npTrophyService->SuspendPid(pid);
 }
 
 /* 0x812C257C */
 int npTrophyCoreResume(SceUID pid)
 {
-	return g_npTrophyService.ResumePid(pid);
+	if (g_npTrophyService == NULL)
+		return NP_TROPHY_ERR_NOT_INITIALIZED;
+	return g_npTrophyService->ResumePid(pid);
 }
 
 /* =========================================================================
@@ -239,7 +262,7 @@ int npTrophyCoreCreateContext(SceUID pid, IPMI::Session *session, int *outCtxId,
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -270,7 +293,7 @@ int npTrophyCoreCreateContext(SceUID pid, IPMI::Session *session, int *outCtxId,
 int npTrophyCoreDestroyContext(SceUID pid, IPMI::Session *session, int ctxId)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -286,9 +309,9 @@ int npTrophyCoreRegisterContextData(SceUID pid, IPMI::Session *session, const vo
 {
 	(void)pid;
 	(void)session;
-	if (!g_npTrophyService.IsInitialized())
+	if (!g_npTrophyService->IsInitialized())
 		return NP_TROPHY_ERR_NOT_INITIALIZED;
-	return g_npTrophyService.SetDebugParam(static_cast<const char *>(commId), buf, bufSize);
+	return g_npTrophyService->SetDebugParam(static_cast<const char *>(commId), buf, bufSize);
 }
 
 /* 0x812C19DA */
@@ -297,9 +320,9 @@ int npTrophyCoreReadContextData(SceUID pid, IPMI::Session *session, const void *
 {
 	(void)pid;
 	(void)session;
-	if (!g_npTrophyService.IsInitialized())
+	if (!g_npTrophyService->IsInitialized())
 		return NP_TROPHY_ERR_NOT_INITIALIZED;
-	return g_npTrophyService.GetDebugParam(static_cast<const char *>(commId), outBuf, bufSize);
+	return g_npTrophyService->GetDebugParam(static_cast<const char *>(commId), outBuf, bufSize);
 }
 
 /* 0x812C1A00 */
@@ -308,9 +331,9 @@ int npTrophyCoreUpdateContextData(SceUID pid, IPMI::Session *session, int ctxId,
 {
 	(void)pid;
 	(void)session;
-	if (!g_npTrophyService.IsInitialized())
+	if (!g_npTrophyService->IsInitialized())
 		return NP_TROPHY_ERR_NOT_INITIALIZED;
-	return g_npTrophyService.ExecDebugOp(ctxId, buf, bufSize);
+	return g_npTrophyService->ExecDebugOp(ctxId, buf, bufSize);
 }
 
 /* 0x812C1A28 */
@@ -320,7 +343,7 @@ int npTrophyCoreCreateHandle(SceUID pid, IPMI::Session *session, int handleType,
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -346,7 +369,7 @@ int npTrophyCoreCreateHandle(SceUID pid, IPMI::Session *session, int handleType,
 int npTrophyCoreDestroyHandle(SceUID pid, IPMI::Session *session, int handleId)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -364,7 +387,7 @@ int npTrophyCoreDestroyHandle(SceUID pid, IPMI::Session *session, int handleId)
 int npTrophyCoreAbortHandle(SceUID pid, IPMI::Session *session, int handleId)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -385,7 +408,7 @@ int npTrophyCoreGetHandleProgress(SceUID pid, IPMI::Session *session, int handle
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -410,7 +433,7 @@ int npTrophyCoreCreateTitleSession(SceUID pid, IPMI::Session *session, int sessi
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -426,7 +449,7 @@ int npTrophyCoreCreateTitleSession(SceUID pid, IPMI::Session *session, int sessi
 	}
 
 	uint32_t accessFlags = buildSessionAccessFlags(sessionFlags, reserved, options);
-	ret = sessionObj->Init(&tempHandle, &g_trophyStorageArbiter, limit, accessFlags);
+	ret = sessionObj->Init(&tempHandle, g_trophyStorageArbiter, limit, accessFlags);
 	tempHandle.Term();
 	if (ret < 0) {
 		delete sessionObj;
@@ -445,7 +468,7 @@ int npTrophyCoreCreateTitleSession(SceUID pid, IPMI::Session *session, int sessi
 int npTrophyCoreDestroyTitleSession(SceUID pid, IPMI::Session *session, int titleSession)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -468,7 +491,7 @@ int npTrophyCoreCheckNetSync(SceUID pid, IPMI::Session *session, int handleId, i
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -490,7 +513,7 @@ int npTrophyCoreNetSyncTitles(SceUID pid, IPMI::Session *session, int handleId, 
 			      SceUInt64 options)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -515,7 +538,7 @@ int npTrophyCoreCheckRecovery(SceUID pid, IPMI::Session *session, int handleId, 
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -540,7 +563,7 @@ int npTrophyCoreCheckRecovery(SceUID pid, IPMI::Session *session, int handleId, 
 int npTrophyCorePerformRecovery(SceUID pid, IPMI::Session *session, int handleId, int ctxId)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -562,7 +585,7 @@ int npTrophyCoreGetTitleForRemoval(SceUID pid, IPMI::Session *session, int handl
 				   void *outInfo, void *outExtra, NpTrophyGameDetails *outDetails)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -615,7 +638,7 @@ int npTrophyCoreRemoveTitle(SceUID pid, IPMI::Session *session, int handleId, in
 			    int titleHandle)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -645,7 +668,7 @@ int npTrophyCoreRemoveTitle(SceUID pid, IPMI::Session *session, int handleId, in
 int npTrophyCoreRemoveAllTitles(SceUID pid, IPMI::Session *session, int handleId, int ctxId)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -674,7 +697,7 @@ int npTrophyCoreOpenConfStream(SceUID pid, IPMI::Session *session, int handleId,
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -755,7 +778,7 @@ int npTrophyCoreOpenTitleIconStream(SceUID pid, IPMI::Session *session, int hand
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -834,7 +857,7 @@ int npTrophyCoreOpenGroupIconStream(SceUID pid, IPMI::Session *session, int hand
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -915,7 +938,7 @@ int npTrophyCoreOpenTrophyIconStream(SceUID pid, IPMI::Session *session, int han
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -994,7 +1017,7 @@ int npTrophyCoreReadStream(SceUID pid, IPMI::Session *session, int handleId, int
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1014,7 +1037,7 @@ int npTrophyCoreReadStream(SceUID pid, IPMI::Session *session, int handleId, int
 int npTrophyCoreCloseStream(SceUID pid, IPMI::Session *session, int streamId)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1059,7 +1082,7 @@ int npTrophyCoreGetTrophyTitleData(SceUID pid, IPMI::Session *session, int handl
 				   int titleHandle, void *outInfo, void *outStats)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1098,7 +1121,7 @@ int npTrophyCoreGetTrophyGroupData(SceUID pid, IPMI::Session *session, int handl
 				   int titleHandle, int groupId, void *outInfo, void *outStats)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1137,7 +1160,7 @@ int npTrophyCoreGetTrophyData(SceUID pid, IPMI::Session *session, int handleId, 
 			      int titleHandle, int trophyId, void *outInfo, void *outStats)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1179,7 +1202,7 @@ int npTrophyCoreGetNextTitleEntry(SceUID pid, IPMI::Session *session, int handle
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1211,7 +1234,7 @@ int npTrophyCoreGetGameInfo(SceUID pid, IPMI::Session *session, int handleId, in
 			    NpTrophyGameData *outData)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1287,7 +1310,7 @@ int npTrophyCoreGetGroupInfo(SceUID pid, IPMI::Session *session, int handleId, i
 			     NpTrophyGroupData *outData)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1370,7 +1393,7 @@ int npTrophyCoreGetTrophyInfo(SceUID pid, IPMI::Session *session, int handleId, 
 			      NpTrophyDetails *outDetails, NpTrophyData *outData)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1454,7 +1477,7 @@ int npTrophyCoreGetTitleStatusForGame(SceUID pid, IPMI::Session *session, int ha
 				      int titleSession, int ctxId, int *outStatus)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1483,7 +1506,7 @@ int npTrophyCoreInstallTitle(SceUID pid, IPMI::Session *session, int handleId, i
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1537,7 +1560,7 @@ int npTrophyCoreUpdateTitle(SceUID pid, IPMI::Session *session, int handleId, in
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1591,7 +1614,7 @@ int npTrophyCoreSetupTitle(SceUID pid, IPMI::Session *session, int handleId, int
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1645,7 +1668,7 @@ int npTrophyCoreGetTitleFileStatus(SceUID pid, IPMI::Session *session, int handl
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1685,7 +1708,7 @@ int npTrophyCoreGetTitleSyncStatus(SceUID pid, IPMI::Session *session, int handl
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1729,7 +1752,7 @@ int npTrophyCoreUnlockTrophy(SceUID pid, IPMI::Session *session, int handleId, i
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1815,7 +1838,7 @@ int npTrophyCoreDebugUnlockTrophy(SceUID pid, IPMI::Session *session, int handle
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1859,7 +1882,7 @@ int npTrophyCoreDebugLockTrophy(SceUID pid, IPMI::Session *session, int handleId
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1897,7 +1920,7 @@ int npTrophyCoreGetUnlockedFlagArray(SceUID pid, IPMI::Session *session, int han
 				     int mode, NpTrophyFlagArray *outFlags, SceUInt32 *outCount)
 {
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1948,7 +1971,7 @@ int npTrophyCoreGetUserFileStatus(SceUID pid, IPMI::Session *session, int handle
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 
@@ -1977,7 +2000,7 @@ int npTrophyCoreGetUserTitleInfo(SceUID pid, IPMI::Session *session, int handleI
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	TrophyClientState *client = NULL;
-	int ret = g_npTrophyService.FindClient(pid, session, &client);
+	int ret = g_npTrophyService->FindClient(pid, session, &client);
 	if (ret < 0)
 		return ret;
 

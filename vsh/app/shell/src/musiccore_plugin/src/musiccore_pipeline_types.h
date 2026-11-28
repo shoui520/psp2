@@ -210,8 +210,20 @@ public:
 
     virtual int onPipeConsumed(int frameFlags);
     virtual int onPipeUnderflow();
-    virtual int onPipeProduced();
-    virtual int onPipeFull();
+    virtual int onPipeProduced()
+    {
+        m_lock.lock();
+        m_wakeEvent.signal(2u);
+        m_lock.unlock();
+        return 0;
+    }
+    virtual int onPipeFull()
+    {
+        m_lock.lock();
+        m_wakeEvent.signal(2u);
+        m_lock.unlock();
+        return 0;
+    }
     virtual int onFrameConsumed(int frameFlags) = 0;
     virtual int runLoop();
     virtual int openDecoder() = 0;

@@ -233,20 +233,6 @@ int DecoderFilterBase::onPipeUnderflow()
     return 0;
 }
 
-/* 0x812071B4 */
-int DecoderFilterBase::onPipeProduced()
-{
-    m_lock.lock();
-    m_wakeEvent.signal(2u);
-    m_lock.unlock();
-    return 0;
-}
-
-int DecoderFilterBase::onPipeFull()
-{
-    return onPipeProduced();
-}
-
 /* 0x812071D8 */
 int DecoderFilterBase::runLoop()
 {

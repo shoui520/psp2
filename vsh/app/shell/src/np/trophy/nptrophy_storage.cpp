@@ -3437,7 +3437,7 @@ int TrophyTitleStorage::BuildInitialSyncSession(TrophyHandle *handle,
 						TrophySyncSessionBase **outSession)
 {
 	*outSession = NULL;
-	if (g_npTrophyService.IsSyncInGameDisabled())
+	if (g_npTrophyService != NULL && g_npTrophyService->IsSyncInGameDisabled())
 		return NP_TROPHY_ERR_GENERIC;
 
 	int online = SceNpManager_A775A452();
@@ -3510,7 +3510,7 @@ int TrophyTitleStorage::BuildPeriodicSyncSession(TrophyHandle *handle, const Tro
 						 TrophySyncSessionBase **outSession)
 {
 	*outSession = NULL;
-	if (g_npTrophyService.IsSyncInGameDisabled())
+	if (g_npTrophyService != NULL && g_npTrophyService->IsSyncInGameDisabled())
 		return NP_TROPHY_ERR_GENERIC;
 
 	int online = SceNpManager_A775A452();
