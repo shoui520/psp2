@@ -185,7 +185,7 @@ static int npAuthServerCreateRequestCommon(IPMI::Session *session,
 }
 
 /* 0x8121E116 */
-static int npAuthServerCreateRequest(IPMI::Session *session, const NpAuthInternalParam *inParam,
+static inline __attribute__((always_inline)) int npAuthServerCreateRequest(IPMI::Session *session, const NpAuthInternalParam *inParam,
 				     int hasServiceId, const char *serviceId,
 				     int hasCookie, const void *cookie,
 				     int hasEntitlementId, const char *entitlementId)

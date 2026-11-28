@@ -661,7 +661,7 @@ inline __attribute__((always_inline)) void MediaItem::copyFrom(const MediaItem &
     m_mediaInfoShared = other.m_mediaInfoShared;
 }
 
-static int mapCodecSubTypeToProbeHint(int codecSubType)
+static inline __attribute__((always_inline)) int mapCodecSubTypeToProbeHint(int codecSubType)
 {
     switch (codecSubType) {
     case 10:
@@ -677,7 +677,7 @@ static int mapCodecSubTypeToProbeHint(int codecSubType)
     }
 }
 
-static bool isSupportedCodecSubType(int codecSubType)
+static inline __attribute__((always_inline)) bool isSupportedCodecSubType(int codecSubType)
 {
     return codecSubType == 4 || codecSubType == 7 || codecSubType == 10 || codecSubType == 13;
 }
@@ -763,7 +763,7 @@ int MediaItem::probe(int ioPriority, uint8_t parseMeta)
     return ret;
 }
 
-static int classifyContentSourceType(const char *path)
+static inline __attribute__((always_inline)) int classifyContentSourceType(const char *path)
 {
     if (sce_paf_strncmp(path, "http:", 5u) == 0) {
         return 2;

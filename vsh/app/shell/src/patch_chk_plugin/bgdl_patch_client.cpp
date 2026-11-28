@@ -113,7 +113,7 @@ static int s_bgdlBudgetMode = 2;				/* 0x81549344 */
 static BgdlIpmiClientHandle *s_bgdlClient = NULL;		/* 0x81549348 */
 static volatile SceUInt32 s_bgdlClientRefCount = 0;		/* 0x8154934C */
 
-static SceUInt32 AtomicIncrement(volatile SceUInt32 *target)
+static inline __attribute__((always_inline)) SceUInt32 AtomicIncrement(volatile SceUInt32 *target)
 {
 	return __sync_fetch_and_add(const_cast<SceUInt32 *>(target), 1U);
 }

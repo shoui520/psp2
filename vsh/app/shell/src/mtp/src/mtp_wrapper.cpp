@@ -16,7 +16,7 @@ static MtpLoadedModule s_mtpModules[1] = {
 
 static int s_mtpWrapperInitialized = 0;		/* 0x81545B94 */
 
-static int loadModule()
+static inline __attribute__((always_inline)) int loadModule()
 {
 	for (int i = 0; i < 1; i++) {
 		int status = 0;

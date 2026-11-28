@@ -433,7 +433,7 @@ bool isValidWorkerThreadId(SceUID threadId)
 
 /* ===== LocalCacheIo (0x811F3C98 - 0x811F51FB) ===== */
 
-static int mapCacheEngineError(uint32_t engineErr)
+static inline __attribute__((always_inline)) int mapCacheEngineError(uint32_t engineErr)
 {
     switch (engineErr) {
     case 0x8000C003u:

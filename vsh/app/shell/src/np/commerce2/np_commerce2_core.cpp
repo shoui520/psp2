@@ -1524,7 +1524,7 @@ static int findTlvRecordWhole(const char *buf, SceSize size, SceUInt16 tag, SceU
 }
 
 /* 0x812BFB5A */
-static int findNestedTlvRecord(const char *buf, SceSize size, SceUInt16 tag, SceUInt16 *outLen,
+static inline __attribute__((always_inline)) int findNestedTlvRecord(const char *buf, SceSize size, SceUInt16 tag, SceUInt16 *outLen,
 			       SceUInt32 *outCount, int allowPartial)
 {
 	const char *cursor = buf;

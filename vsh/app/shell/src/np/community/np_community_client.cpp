@@ -65,7 +65,7 @@ static int npCommunityTxCreateInternal(NpCommunityBackendClient *client, int ser
 static int npCommunityMemoryInit(void);
 static int npCommunityMemoryTerm(void);
 
-static void npCommunityFreeAllocList(NpCommunityAllocNode *head)
+static inline __attribute__((always_inline)) void npCommunityFreeAllocList(NpCommunityAllocNode *head)
 {
 	NpCommunityAllocNode *node = head;
 	while (node != NULL) {
@@ -76,7 +76,7 @@ static void npCommunityFreeAllocList(NpCommunityAllocNode *head)
 	}
 }
 
-static void npCommunityDestroyClientResources(NpCommunityBackendClient *client)
+static inline __attribute__((always_inline)) void npCommunityDestroyClientResources(NpCommunityBackendClient *client)
 {
 	npCommunityFreeAllocList(client->allocListHead);
 	if (client->httpTemplateId > 0) {
@@ -516,7 +516,7 @@ static int npCommunityClientAcquire(const char *onlineIdName,
 }
 
 /* 0x8132A81C */
-static int npCommunityClientDestroy(const char *onlineIdName)
+static inline __attribute__((always_inline)) int npCommunityClientDestroy(const char *onlineIdName)
 {
 	NpCommunityBackendClient *client = NULL;
 	int ret = npCommunityClientAcquire(onlineIdName, &client);

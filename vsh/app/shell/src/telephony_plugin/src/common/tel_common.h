@@ -1024,16 +1024,11 @@ private:
 	TelPinCode m_newPin;
 };
 
-class TelCarrierLockKey : public TelObject {
+class TelCarrierLockKey : public TelControlKey {
 public:
-	TelCarrierLockKey() : m_key("") {}
-	explicit TelCarrierLockKey(const paf::string &key) : m_key(key) {}
-	virtual ~TelCarrierLockKey() {}
-	virtual bool IsValid() const;
-	const paf::string &GetKey() const { return m_key; }
-
-private:
-	paf::string m_key;
+	TelCarrierLockKey() : TelControlKey() {}
+	explicit TelCarrierLockKey(const paf::string &key) : TelControlKey(key) {}
+	virtual ~TelCarrierLockKey();
 };
 
 /* SMS data models and GSM-7 / carrier SMS helpers (0x813E4C30..0x813E5D3B) */

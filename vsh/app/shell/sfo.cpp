@@ -181,7 +181,7 @@ static void *sfoBinarySearch(const void *key, void *base, SceSize count, SceSize
 }
 
 /* 0x813434CE */
-static void sfoShellSort(void *base, SceSize count, SceSize width,
+static inline __attribute__((always_inline)) void sfoShellSort(void *base, SceSize count, SceSize width,
 			 int (*compare)(const void *, const void *))
 {
 	unsigned char *array = static_cast<unsigned char *>(base);

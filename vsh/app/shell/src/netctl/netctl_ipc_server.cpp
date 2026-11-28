@@ -79,7 +79,7 @@ static NetCtlIpcClient *netCtlIpcFindClient(IPMI::Session *session)
 	return NULL;
 }
 
-static void netCtlIpcClearClient(NetCtlIpcClient *client)
+static inline __attribute__((always_inline)) void netCtlIpcClearClient(NetCtlIpcClient *client)
 {
 	client->session = NULL;
 	client->inetDisconnectErr = 0;

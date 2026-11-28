@@ -75,7 +75,7 @@ bool DataType::Equals(const char *other) const
  * Connection (0x813B4C74..0x813B54F7)
  * ============================================================================ */
 
-static bool ParseHeaderUInt32(const char *headers, SceSize headersLen, const char *headerName,
+static inline __attribute__((always_inline)) bool ParseHeaderUInt32(const char *headers, SceSize headersLen, const char *headerName,
 			      SceUInt32 *outValue)
 {
 	const char *valueStr = NULL;

@@ -59,7 +59,7 @@ static int AppendHeaderLine(char *outBuf, SceSize remaining, const char *name,
 }
 
 /* 0x813FCD96: Append "\r\n\r\n" header terminator */
-static int AppendHeaderTerminator(char *outBuf, SceSize remaining, SceSize *outRemaining)
+static inline __attribute__((always_inline)) int AppendHeaderTerminator(char *outBuf, SceSize remaining, SceSize *outRemaining)
 {
 	if (remaining < 4U)
 		return SCE_NP_WS_ERROR_OUT_OF_MEMORY;

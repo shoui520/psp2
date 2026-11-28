@@ -53,7 +53,7 @@ struct WavPcmPacketOut {
     uint8_t channelCount;   /* +64 */
 };
 
-static bool isSupportedWavSampleRate(uint32_t sampleRate)
+static inline __attribute__((always_inline)) bool isSupportedWavSampleRate(uint32_t sampleRate)
 {
     return sampleRate == 8000u
         || sampleRate == 11025u
@@ -66,7 +66,7 @@ static bool isSupportedWavSampleRate(uint32_t sampleRate)
         || sampleRate == 48000u;
 }
 
-static bool isSupportedWavPcmLayout(uint16_t channels, uint16_t blockAlign, uint16_t bitsPerSample)
+static inline __attribute__((always_inline)) bool isSupportedWavPcmLayout(uint16_t channels, uint16_t blockAlign, uint16_t bitsPerSample)
 {
     return (channels == 1u && blockAlign == 1u && bitsPerSample == 8u)
         || (channels == 1u && blockAlign == 2u && bitsPerSample == 16u)
@@ -74,7 +74,7 @@ static bool isSupportedWavPcmLayout(uint16_t channels, uint16_t blockAlign, uint
         || (channels == 2u && blockAlign == 4u && bitsPerSample == 16u);
 }
 
-static int mapWavParserError(int errCode)
+static inline __attribute__((always_inline)) int mapWavParserError(int errCode)
 {
     switch (errCode) {
     case IO_ERR_OPEN_FAIL:

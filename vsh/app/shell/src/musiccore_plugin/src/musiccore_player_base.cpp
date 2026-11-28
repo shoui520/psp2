@@ -80,7 +80,7 @@ void *getGlobalTrackTag()
     return NULL;
 }
 
-static void resetMediaState(DecoderMediaState *st)
+static inline __attribute__((always_inline)) void resetMediaState(DecoderMediaState *st)
 {
     st->stateId = 0;
     st->playState = 0;

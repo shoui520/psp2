@@ -126,7 +126,7 @@ paf::wstring shellFormatText(const wchar_t *format, const wchar_t *first,
 	return result;
 }
 
-static paf::wstring formatRelativeCommonString(SceUInt32 commonHash, const wchar_t *numText)
+static inline __attribute__((always_inline)) paf::wstring formatRelativeCommonString(SceUInt32 commonHash, const wchar_t *numText)
 {
 	paf::IDParam resId("", commonHash);
 	const wchar_t *tmpl = paf::Framework::Instance()->GetCommonString(resId);

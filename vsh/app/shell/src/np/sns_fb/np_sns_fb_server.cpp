@@ -352,7 +352,7 @@ static void fbCondDestroy(SceKernelLwCondWork *work)
 
 /* --- Async IPMI reply wrappers (0x813417CC..0x81341AC1) --- */
 
-static int sendSingleAsyncReply(IPMI::Session *session, SceUInt32 methodId, SceUInt32 asyncReqId,
+static inline __attribute__((always_inline)) int sendSingleAsyncReply(IPMI::Session *session, SceUInt32 methodId, SceUInt32 asyncReqId,
 				int resultCode, const void *replyBuf, SceSize replySize)
 {
 	IPMI::DataInfo replyInfo;

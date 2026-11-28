@@ -53,7 +53,7 @@ static void npOAuthAppendFormPart(char *dest, int *remaining, const char *part)
 	*remaining -= (int)sceClibStrnlen(part, 0x7FFFFFFFU);
 }
 
-static int npOAuthAppendFormPair(char *dest, int *remaining, const char *key, const char *value,
+static inline __attribute__((always_inline)) int npOAuthAppendFormPair(char *dest, int *remaining, const char *key, const char *value,
 				 bool addTrailingAmp)
 {
 	npOAuthAppendFormPart(dest, remaining, key);

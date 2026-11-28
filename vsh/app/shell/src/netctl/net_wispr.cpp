@@ -1099,7 +1099,7 @@ static int netWisprXmlParserInit(NetWisprXmlParser *parser,
 	return 0;
 }
 
-static bool netWisprTagMatches(const NetWisprXmlTagEntry *entry, const char *name)
+static inline __attribute__((always_inline)) bool netWisprTagMatches(const NetWisprXmlTagEntry *entry, const char *name)
 {
 	if (entry->matchSuffix == 0)
 		return sceClibStrncasecmp(entry->name, name, NET_WISPR_XML_TAG_BUF_SIZE) == 0;

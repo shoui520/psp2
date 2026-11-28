@@ -62,7 +62,7 @@ static paf::thread::Mutex s_bgAppUtilMutex("SceBgAppUtil", 0);	/* 0x815CC280 */
 static BgAppUtilRequestSlot s_bgAppUtilSlots[BGAPPUTIL_MAX_REQUESTS]; /* 0x815CC2A0 */
 
 /* 0x813C4568 */
-static int bgAppUtilSendAsyncReply(IPMI::Session *session, int requestId, int result)
+static inline __attribute__((always_inline)) int bgAppUtilSendAsyncReply(IPMI::Session *session, int requestId, int result)
 {
 	return session->respondToAsyncMethodRequest(BGAPPUTIL_METHOD_LAUNCH_BG_APP_REPLY,
 						    requestId, result, NULL, 0);

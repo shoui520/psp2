@@ -115,17 +115,9 @@ bool TelUnblockPinInfo::IsValid() const
 	return m_puk.IsValid() && m_newPin.IsValid();
 }
 
-/* 0x813E6114..0x813E61DA (shares 6..16 digit check at 0x813E6002) */
-bool TelCarrierLockKey::IsValid() const
+/* 0x813E615C / 0x813E6198 */
+TelCarrierLockKey::~TelCarrierLockKey()
 {
-	SceSize len = m_key.length();
-	if (len < 6U || len > 16U)
-		return false;
-	for (SceSize idx = 0; idx < len; ++idx) {
-		if (!isAsciiDigit(m_key.c_str()[idx]))
-			return false;
-	}
-	return true;
 }
 
 } /* namespace telephony */

@@ -703,7 +703,7 @@ int TrophySfmSignatureStripper::GetStrippedHeaderSize(SceSize *outSize) const
 
 /* --- TrophySfmParser (0x812ECBC2..0x812EDAA3) --- */
 
-static bool attrValueEquals(const BxceAttr *attr, const char *expected)
+static inline __attribute__((always_inline)) bool attrValueEquals(const BxceAttr *attr, const char *expected)
 {
 	if (attr == NULL || attr->value == NULL)
 		return false;

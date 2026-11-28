@@ -78,7 +78,7 @@ static IPMI::Session *s_observerSessions[NP_PARTY_OBSERVER_CLIENT_MAX];		/* 0x81
 static NpPartyAppRoomSnapshot s_stagingRoom;					/* 0x815CC450 */
 static char s_stagingRoomSessionId[NP_PARTY_ROOM_SESSION_ID_SIZE];		/* 0x815CD9E8 */
 
-static void sendGameQueueMessage(const void *message, SceSize size)
+static inline __attribute__((always_inline)) void sendGameQueueMessage(const void *message, SceSize size)
 {
 	if (s_partyGameSession == NULL)
 		return;

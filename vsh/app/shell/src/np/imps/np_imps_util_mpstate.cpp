@@ -420,17 +420,17 @@ inline __attribute__((always_inline)) bool NpImpsProcessHsm::IsDescendantOrEqual
 	}
 }
 
-static bool isBigAppState(NpImpsHsmState state)
+static inline __attribute__((always_inline)) bool isBigAppState(NpImpsHsmState state)
 {
 	return state >= NP_IMPS_HSM_SIGNED_OUT && state <= NP_IMPS_HSM_NP_COMM_ID_SET;
 }
 
-static bool isNotBigAppState(NpImpsHsmState state)
+static inline __attribute__((always_inline)) bool isNotBigAppState(NpImpsHsmState state)
 {
 	return state >= NP_IMPS_HSM_NOT_BIG_SIGNED_OUT && state <= NP_IMPS_HSM_NOT_BIG_ONLINE;
 }
 
-static bool isRunningState(NpImpsHsmState state)
+static inline __attribute__((always_inline)) bool isRunningState(NpImpsHsmState state)
 {
 	return isBigAppState(state) || isNotBigAppState(state);
 }
@@ -2567,7 +2567,7 @@ void npImpsUtilHandleSessionClosedCleanup(SceUID processId)
 }
 
 /* 0x812F63B6 */
-static int completeEnterOnlineAsync(SceUID processId, int errorCode)
+static inline __attribute__((always_inline)) int completeEnterOnlineAsync(SceUID processId, int errorCode)
 {
 	NpImpsUtilAsyncRelayMgr *relayMgr = NpImpsUtilAsyncRelayMgr::GetInstance();
 	if (relayMgr == NULL)

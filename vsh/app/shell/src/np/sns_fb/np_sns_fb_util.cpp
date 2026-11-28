@@ -202,7 +202,7 @@ static inline __attribute__((always_inline)) int npSnsFbComputeMd5Hex(const char
  * ============================================================================ */
 
 /* 0x81338ADC */
-static int npSnsFbUtilInitCore(void)
+static inline __attribute__((always_inline)) int npSnsFbUtilInitCore(void)
 {
 	if (s_utilInitialized != 0)
 		return NP_SNS_FB_ERR_ALREADY_INITIALIZED;
@@ -1384,7 +1384,7 @@ static int npSnsFbRegSetShareFlags(const SceInt32 *shareTrophy, const SceInt32 *
 	return 0;
 }
 
-static int npSnsFbRegResetKey(const char *keyName)
+static inline __attribute__((always_inline)) int npSnsFbRegResetKey(const char *keyName)
 {
 	char fullPath[256];
 	sceClibMemset(fullPath, 0, sizeof(fullPath));
@@ -1424,7 +1424,7 @@ static int npSnsFbRegResetShareFlags(void)
 }
 
 /* 0x8133B498 */
-static int npSnsFbRegResetAll(void)
+static inline __attribute__((always_inline)) int npSnsFbRegResetAll(void)
 {
 	int ret = npSnsFbRegResetKey("account");
 	if (ret < 0)
@@ -1547,7 +1547,7 @@ static int npSnsFbReqListTerm(void)
 }
 
 /* 0x8133B840 */
-static int npSnsFbReqCreate(void)
+static inline __attribute__((always_inline)) int npSnsFbReqCreate(void)
 {
 	NpSnsFbUtilReqNode *node =
 		static_cast<NpSnsFbUtilReqNode *>(npSnsFbMemAlloc(sizeof(NpSnsFbUtilReqNode)));

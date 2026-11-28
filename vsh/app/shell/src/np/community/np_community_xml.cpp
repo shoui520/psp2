@@ -44,7 +44,7 @@ static const SceUInt8 s_commentHmacXorKeys[7][SCE_SHA1_DIGEST_SIZE] = {
 	  0x1F, 0xA2, 0xB1, 0xDB, 0x02, 0x84, 0x1E, 0x64, 0xB9, 0x33 }
 };
 
-static void npXmlFreeNodeList(BxceNodeList *list)
+static inline __attribute__((always_inline)) void npXmlFreeNodeList(BxceNodeList *list)
 {
 	if (list != NULL) {
 		ScebXCe_1F59F0C4(list);

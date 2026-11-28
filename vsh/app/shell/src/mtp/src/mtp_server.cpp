@@ -20,7 +20,7 @@ typedef char mtpSessionMgrSizeCheck[sizeof(MtpServiceSessionMgr) == 1216 ? 1 : -
 typedef char mtpActivationMgrSizeCheck[sizeof(MtpServiceActivationMgr) == 40 ? 1 : -1];
 typedef char mtpServerSizeCheck[sizeof(MtpServer) == 1448 ? 1 : -1];
 
-static bool isConnectedHostPs3()
+static inline __attribute__((always_inline)) bool isConnectedHostPs3()
 {
 	if (SceLibMtp_4C1B7DBB() == MTP_IF_TYPE_TCPIP) {
 		MtpNetHost netHost;

@@ -117,7 +117,7 @@ static int DelayMilliseconds(int msec)
 }
 
 /* 0x813BA7E0 */
-static int InitGamePresenceLock(void)
+static inline __attribute__((always_inline)) int InitGamePresenceLock(void)
 {
 	if (s_presenceLockInit != 0)
 		return 0;
@@ -335,7 +335,7 @@ static int DeleteGamePresenceTitleInfo(void)
 }
 
 /* 0x813BA110..0x813BA254: Execute queued GamePresenceTask */
-static int ExecuteGamePresenceTask(GamePresenceTask *task)
+static inline __attribute__((always_inline)) int ExecuteGamePresenceTask(GamePresenceTask *task)
 {
 	int ret = 0;
 	switch (task->action) {
@@ -397,7 +397,7 @@ private:
 };
 
 /* 0x813B9FD0 */
-static int EnqueueGamePresenceTask(GamePresenceTask *task)
+static inline __attribute__((always_inline)) int EnqueueGamePresenceTask(GamePresenceTask *task)
 {
 	NpIpc2Allocator *alloc = SceNpCommonPs4_53484B79();
 	void *rawJob = SceNpCommonPs4_0C922423(sizeof(NpGamePresenceJobItem), alloc);

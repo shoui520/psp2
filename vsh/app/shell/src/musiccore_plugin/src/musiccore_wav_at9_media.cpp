@@ -44,12 +44,12 @@ static const uint8_t AT9_SUBFORMAT_GUID[16] = {
     0x88u, 0xFCu, 0x61u, 0x65u, 0x4Fu, 0x8Cu, 0x83u, 0x6Cu
 };
 
-static uint16_t readLe16(const uint8_t *src)
+static inline __attribute__((always_inline)) uint16_t readLe16(const uint8_t *src)
 {
     return (uint16_t)(src[0] | ((uint16_t)src[1] << 8));
 }
 
-static uint32_t readLe32(const uint8_t *src)
+static inline __attribute__((always_inline)) uint32_t readLe32(const uint8_t *src)
 {
     return (uint32_t)src[0]
          | ((uint32_t)src[1] << 8)
@@ -57,7 +57,7 @@ static uint32_t readLe32(const uint8_t *src)
          | ((uint32_t)src[3] << 24);
 }
 
-static int mapWaveMetadataError(int errCode)
+static inline __attribute__((always_inline)) int mapWaveMetadataError(int errCode)
 {
     switch (errCode) {
     case WAVE_ERR_CORRUPT:
@@ -75,7 +75,7 @@ static int mapWaveMetadataError(int errCode)
     }
 }
 
-static void clearMetadataValidityFlags(TrackMetadataResult *meta)
+static inline __attribute__((always_inline)) void clearMetadataValidityFlags(TrackMetadataResult *meta)
 {
     meta->hasChannels = 0;
     meta->hasBitRate = 0;
@@ -304,7 +304,7 @@ WavMediaInfo::~WavMediaInfo()
     }
 }
 
-static bool isSupportedWavSampleRate(uint32_t sampleRate)
+static inline __attribute__((always_inline)) bool isSupportedWavSampleRate(uint32_t sampleRate)
 {
     return sampleRate == 8000u
         || sampleRate == 11025u
@@ -317,7 +317,7 @@ static bool isSupportedWavSampleRate(uint32_t sampleRate)
         || sampleRate == 48000u;
 }
 
-static bool isSupportedWavPcmLayout(uint16_t channels, uint16_t blockAlign, uint16_t bitsPerSample)
+static inline __attribute__((always_inline)) bool isSupportedWavPcmLayout(uint16_t channels, uint16_t blockAlign, uint16_t bitsPerSample)
 {
     return (channels == 1u && blockAlign == 1u && bitsPerSample == 8u)
         || (channels == 1u && blockAlign == 2u && bitsPerSample == 16u)
@@ -618,7 +618,7 @@ At9MediaInfo::~At9MediaInfo()
     }
 }
 
-static bool lookupAt9BitrateKbps(uint16_t frameBytes, int *outKbps)
+static inline __attribute__((always_inline)) bool lookupAt9BitrateKbps(uint16_t frameBytes, int *outKbps)
 {
     switch (frameBytes) {
     case 40:

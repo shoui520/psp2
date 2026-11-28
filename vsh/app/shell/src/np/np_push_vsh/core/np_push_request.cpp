@@ -41,7 +41,7 @@ static const void *const kRequestTimeoutTargetVtable[] = {
 	reinterpret_cast<const void *>(RequestTimeoutInvoke)
 };
 
-static int MapServerReturnCode(SceInt32 returnCode, bool hasErrorSource)
+static inline __attribute__((always_inline)) int MapServerReturnCode(SceInt32 returnCode, bool hasErrorSource)
 {
 	if (returnCode == NP_PUSH_RETURN_CODE_OK ||
 	    returnCode == NP_PUSH_RETURN_CODE_ALREADY_LOGGED_IN ||

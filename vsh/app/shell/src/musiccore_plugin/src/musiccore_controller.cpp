@@ -96,7 +96,7 @@ extern int getChannelSlot(unsigned char channelId);
 
 extern int getGlobalTrackTag();
 
-static uint64_t makeCmdHeader(uint32_t param, uint32_t cmdHi)
+static inline __attribute__((always_inline)) uint64_t makeCmdHeader(uint32_t param, uint32_t cmdHi)
 {
     return ((uint64_t)cmdHi << 32) | (uint64_t)param;
 }
@@ -145,7 +145,7 @@ unsigned int Controller::calcQueueBytes()
     return mainQ + storedQ;
 }
 
-static void initDefaultPriorityInfo(PlayerPriorityInfo *info)
+static inline __attribute__((always_inline)) void initDefaultPriorityInfo(PlayerPriorityInfo *info)
 {
     info->bgmStatus = -1;
     info->bgmReason = -1;
@@ -717,7 +717,7 @@ int Controller::handleCloseChannel(CmdNode *node, unsigned char *flags)
     return ret;
 }
 
-static bool priorityInfoDiffers(const PlayerPriorityInfo &a, const PlayerPriorityInfo &b)
+static inline __attribute__((always_inline)) bool priorityInfoDiffers(const PlayerPriorityInfo &a, const PlayerPriorityInfo &b)
 {
     return a.bgmStatus != b.bgmStatus ||
            a.bgmReason != b.bgmReason ||
@@ -766,7 +766,7 @@ void Controller::updateIdleTrackerStatus(char newStatus, uint64_t nowUs)
     m_idleTracker.lastStatus = newStatus;
 }
 
-static void clearPriorityInfo(PlayerPriorityInfo *info)
+static inline __attribute__((always_inline)) void clearPriorityInfo(PlayerPriorityInfo *info)
 {
     info->bgmStatus = 0;
     info->bgmReason = -1;

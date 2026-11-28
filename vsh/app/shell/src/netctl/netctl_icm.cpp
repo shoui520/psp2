@@ -496,7 +496,7 @@ static void netCtlFinishAutoSelect(NetCtlChannel *ch, int *outNextState)
 	}
 }
 
-static int netCtlTryPhoneFallback(NetCtlChannel *ch, int fallbackErr,
+static inline __attribute__((always_inline)) int netCtlTryPhoneFallback(NetCtlChannel *ch, int fallbackErr,
 				  int *outNextState, int *outEventCode)
 {
 	int phoneAvail = SceNetInternal_235DE96C(NETCTL_IF_PHONE, NULL, 0);
@@ -1543,7 +1543,7 @@ int netCtlRunPendingScan(NetCtlChannel *ch)
 }
 
 /* 0x812167D0 */
-static int netCtlClassifyWpaSecurity(int isRsn, const NetCtlWlanCipherInfo *cipher,
+static inline __attribute__((always_inline)) int netCtlClassifyWpaSecurity(int isRsn, const NetCtlWlanCipherInfo *cipher,
 				     SceUInt32 *outSecurity)
 {
 	if ((cipher->pairwiseCipher & 8u) != 0 && (cipher->akmSuite & 2u) != 0)

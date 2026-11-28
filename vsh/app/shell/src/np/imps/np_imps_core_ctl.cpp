@@ -452,7 +452,7 @@ static void npImpsCtlTxClearAll(NpImpsTxQueue *queue)
 	}
 }
 
-static void npImpsCtlTxAppendLocked(NpImpsTxNodeHeader **headPtr, NpImpsTxNodeHeader **tailPtr,
+static inline __attribute__((always_inline)) void npImpsCtlTxAppendLocked(NpImpsTxNodeHeader **headPtr, NpImpsTxNodeHeader **tailPtr,
 				    NpImpsTxNodeHeader *node, int listState)
 {
 	node->next = NULL;
@@ -716,7 +716,7 @@ static void npImpsCtlClientUnlink(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *
 	slot->prev = NULL;
 }
 
-static void npImpsCtlClientMoveToList(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot,
+static inline __attribute__((always_inline)) void npImpsCtlClientMoveToList(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot,
 				      NpImpsCtlClientSlot **headPtr,
 				      NpImpsCtlClientSlot **tailPtr, int newState)
 {
@@ -973,7 +973,7 @@ static int npImpsCtlClientMgrMarkDirty(NpImpsCtlClientMgr *mgr)
 }
 
 /* 0x8131D912 */
-static int npImpsCtlClientCancelSlotLocked(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot)
+static inline __attribute__((always_inline)) int npImpsCtlClientCancelSlotLocked(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot)
 {
 	int st = slot->slotState;
 	if (st == NP_IMPS_CSLOT_QUEUED || st == NP_IMPS_CSLOT_CONNECTING ||
@@ -1706,7 +1706,7 @@ static void npImpsCtlNotifyPrivacy(const NpImpsSessionIdentity *session, int act
 }
 
 /* 0x8131E4D2 */
-static void npImpsCtlNotifyMessageStanza(const NpImpsSessionIdentity *session,
+static inline __attribute__((always_inline)) void npImpsCtlNotifyMessageStanza(const NpImpsSessionIdentity *session,
 					 NpRtMessageStanza *stanza)
 {
 	NpImpsCoreMessage *parsed = NULL;
@@ -1723,7 +1723,7 @@ static void npImpsCtlNotifyMessageStanza(const NpImpsSessionIdentity *session,
 }
 
 /* 0x8131E540 */
-static void npImpsCtlNotifyPresenceStanza(const NpImpsSessionIdentity *session,
+static inline __attribute__((always_inline)) void npImpsCtlNotifyPresenceStanza(const NpImpsSessionIdentity *session,
 					  NpRtPresenceStanza *stanza)
 {
 	NpImpsCorePresenceUpdate *parsed = NULL;
@@ -2032,7 +2032,7 @@ static int npImpsCtxCreate(NpImpsCtlContext **outCtx)
 }
 
 /* 0x8131BB28 / 0x8131BBCC */
-static int npImpsCtxFindInternal(bool bySessionId, int matchId, NpImpsCtlContext **outCtx,
+static inline __attribute__((always_inline)) int npImpsCtxFindInternal(bool bySessionId, int matchId, NpImpsCtlContext **outCtx,
 				 SceUInt8 allowClosing)
 {
 	if (s_ctxMgrInit == 0)
@@ -3018,7 +3018,7 @@ static int npImpsCtlEnqueuePresence(NpImpsCtlContext *ctx, const NpImpsCorePrese
 }
 
 /* 0x8131C3D0 */
-static int npImpsCtlEnqueueMessage(NpImpsCtlContext *ctx, const SceNpId *targetNpId,
+static inline __attribute__((always_inline)) int npImpsCtlEnqueueMessage(NpImpsCtlContext *ctx, const SceNpId *targetNpId,
 				   const NpImpsCoreMessage *message,
 				   NpImpsCoreSendMsgCallback callback, int *outTxId)
 {

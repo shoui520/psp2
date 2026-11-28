@@ -366,7 +366,7 @@ void npImpsTxQueueUnlink(NpImpsTxQueue *queue, NpImpsTxNodeHeader *node)
 	node->prev = NULL;
 }
 
-static void npImpsTxQueueAppendLocked(NpImpsTxNodeHeader **headPtr, NpImpsTxNodeHeader **tailPtr,
+static inline __attribute__((always_inline)) void npImpsTxQueueAppendLocked(NpImpsTxNodeHeader **headPtr, NpImpsTxNodeHeader **tailPtr,
 				      NpImpsTxNodeHeader *node, int listState)
 {
 	node->next = NULL;
@@ -699,7 +699,7 @@ static void npImpsRtEventCleanup(NpImpsRtEventPayload *ev)
 }
 
 /* 0x81319818 */
-static void npImpsSessionMsgCleanupCore(NpImpsSessionMsg *msg)
+static inline __attribute__((always_inline)) void npImpsSessionMsgCleanupCore(NpImpsSessionMsg *msg)
 {
 	switch (msg->kind) {
 	case NP_IMPS_MSG_START:
@@ -1322,7 +1322,7 @@ static int npImpsPollDisconnect(NpImpsPollBridge *poll)
 }
 
 /* 0x8131919A */
-static int npImpsPollProcessStateEvent(NpImpsPollBridge *poll, const NpImpsPollEventPayload *ev)
+static inline __attribute__((always_inline)) int npImpsPollProcessStateEvent(NpImpsPollBridge *poll, const NpImpsPollEventPayload *ev)
 {
 	if (ev->eventKind != NP_IMPS_POLL_EVT_STATE)
 		return NP_IMPS_CORE_ERR_PROTOCOL;
@@ -1854,7 +1854,7 @@ static int npImpsSessionMgrTerm(void)
 
 /* Polling callbacks -> post NP_IMPS_MSG_POLL_EVENT (0x81319884, 0x81319908) */
 /* 0x81319884 */
-static void npImpsPostPollingState(const NpPollingSessionIdentity *identity, int eventState,
+static inline __attribute__((always_inline)) void npImpsPostPollingState(const NpPollingSessionIdentity *identity, int eventState,
 				   int resultCode)
 {
 	NpImpsSession *session = NULL;
@@ -1907,7 +1907,7 @@ static void npImpsOnPollingUpdate(const NpPollingSessionIdentity *identity, int 
 }
 
 /* RT / Basic callbacks -> post NP_IMPS_MSG_RT_EVENT (0x8131AA80..0x8131B00F) */
-static void npImpsCopyRtHeader(NpImpsRtEventPayload *dst, const NpRtSessionIdentity *rtSession)
+static inline __attribute__((always_inline)) void npImpsCopyRtHeader(NpImpsRtEventPayload *dst, const NpRtSessionIdentity *rtSession)
 {
 	dst->rtSessionId = rtSession->sessionId;
 	dst->onlineId = rtSession->onlineId;
@@ -2190,7 +2190,7 @@ static void npImpsOnBasicPresenceRecv(const NpRtSessionIdentity *rtSession,
  * Session 17-state machine (0x81319998..0x8131AA7F)
  * ============================================================================ */
 
-static void npImpsSessionUpdateDesiredMode(NpImpsSession *session, int mode,
+static inline __attribute__((always_inline)) void npImpsSessionUpdateDesiredMode(NpImpsSession *session, int mode,
 					   NpRtPresenceStanza *presence)
 {
 	if (session->desiredPresence != NULL) {
@@ -2204,7 +2204,7 @@ static void npImpsSessionUpdateDesiredMode(NpImpsSession *session, int mode,
 	}
 }
 
-static void npImpsSessionLatchPendingPresence(NpImpsSession *session)
+static inline __attribute__((always_inline)) void npImpsSessionLatchPendingPresence(NpImpsSession *session)
 {
 	if (session->pendingPresence != NULL) {
 		npRtReleasePresenceStanza(session->pendingPresence);
@@ -2216,7 +2216,7 @@ static void npImpsSessionLatchPendingPresence(NpImpsSession *session)
 	}
 }
 
-static void npImpsSessionEnterSuspended(NpImpsSession *session, int errorCode, int *nextState)
+static inline __attribute__((always_inline)) void npImpsSessionEnterSuspended(NpImpsSession *session, int errorCode, int *nextState)
 {
 	npImpsRtForceClose(&session->rt);
 	npImpsPollForceClose(&session->poll);
@@ -2995,7 +2995,7 @@ static int npImpsSessionTransitionState(NpImpsSession *session, int newState)
 }
 
 /* 0x81319AD8 */
-static int npImpsSessionMainLoop(NpImpsSession *session)
+static inline __attribute__((always_inline)) int npImpsSessionMainLoop(NpImpsSession *session)
 {
 	int err = 0;
 	while (session->state != NP_IMPS_SESS_STOPPED) {

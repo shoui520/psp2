@@ -299,7 +299,7 @@ int netStunCreate(int threadPriority, SceUInt32 cpuAffinity, const char *serverH
 }
 
 /* 0x81218612 */
-static int netStunDestroyInternal(unsigned int stunId)
+static inline __attribute__((always_inline)) int netStunDestroyInternal(unsigned int stunId)
 {
 	if (stunId == 0 || stunId > NET_STUN_MAX_CONTEXTS)
 		return NET_STUN_ERROR_INVALID_PARAM;
@@ -334,7 +334,7 @@ int netStunDestroy(int stunId)
 }
 
 /* 0x81218722 */
-static int netStunStartNatOnSocketInternal(unsigned int stunId, int sockId, void *userArg)
+static inline __attribute__((always_inline)) int netStunStartNatOnSocketInternal(unsigned int stunId, int sockId, void *userArg)
 {
 	NetStunContext *ctx = &g_stunContexts[stunId - 1];
 	NetStunMessage msg;
@@ -357,7 +357,7 @@ int netStunStartNatTypeCheckOnSocket(int stunId, int sockId, void *userArg)
 }
 
 /* 0x8121878C */
-static int netStunStartMappedAddrInternal(unsigned int stunId, SceUInt16 localPort, void *userArg)
+static inline __attribute__((always_inline)) int netStunStartMappedAddrInternal(unsigned int stunId, SceUInt16 localPort, void *userArg)
 {
 	if (stunId == 0 || stunId > NET_STUN_MAX_CONTEXTS)
 		return NET_STUN_ERROR_INVALID_PARAM;
@@ -383,7 +383,7 @@ int netStunStartMappedAddrCheck(int stunId, SceUInt16 localPort, void *userArg)
 }
 
 /* 0x8121880C */
-static int netStunAbortInternal(unsigned int stunId, void *userArg)
+static inline __attribute__((always_inline)) int netStunAbortInternal(unsigned int stunId, void *userArg)
 {
 	if (stunId == 0 || stunId > NET_STUN_MAX_CONTEXTS)
 		return NET_STUN_ERROR_INVALID_PARAM;

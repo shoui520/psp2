@@ -45,7 +45,7 @@ static char *npTusWrapXmlString(const char *serialized, SceSize extraReserve)
 	return outXml;
 }
 
-static void npTusFreeXmlContext(NpTusXmlContext *ctx)
+static inline __attribute__((always_inline)) void npTusFreeXmlContext(NpTusXmlContext *ctx)
 {
 	if (ctx->rootAttrs != NULL) {
 		ScebXCe_9C2F9897(ctx->rootAttrs);
@@ -311,7 +311,7 @@ static int npTusXmlCreateUserModeNode(BxceDocument *doc, BxceNodeId parentNode,
 }
 
 /* 0x813369AA */
-static int npTusXmlAppendSlotNode(BxceDocument *doc, BxceNodeId parentNode, const char *tagName,
+static inline __attribute__((always_inline)) int npTusXmlAppendSlotNode(BxceDocument *doc, BxceNodeId parentNode, const char *tagName,
 				  const char *slotAttrName, SceInt32 slotId,
 				  const char *valueAttrName, const SceInt64 *valuePtr,
 				  BxceNodeId *outNode)
@@ -343,7 +343,7 @@ static int npTusXmlAppendSlotNode(BxceDocument *doc, BxceNodeId parentNode, cons
 	return ret;
 }
 
-static int npTusXmlAppendUserIdentity(BxceDocument *doc, BxceNodeId userNode,
+static inline __attribute__((always_inline)) int npTusXmlAppendUserIdentity(BxceDocument *doc, BxceNodeId userNode,
 				      const SceNpId *targetNpId, SceInt32 isVirtualUser)
 {
 	if (isVirtualUser == 0)

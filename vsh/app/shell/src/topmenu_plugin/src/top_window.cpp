@@ -2490,7 +2490,7 @@ static void topmenuStartLaunchSequence(TopmenuLaunchSeq *seq,
 }
 
 /* 0x81273BCA */
-static void topmenuCompleteLaunchIfReady(TopmenuLaunchSeq *seq, SceInt32 pageKey)
+static inline __attribute__((always_inline)) void topmenuCompleteLaunchIfReady(TopmenuLaunchSeq *seq, SceInt32 pageKey)
 {
 	if (seq->state != 3 || seq->targetPageKey != pageKey)
 		return;
@@ -3818,7 +3818,7 @@ static void onKeypadPromptDialogButton(SceInt32 dialogId, SceInt32 button,
 }
 
 /* 0x81277746 */
-static void onKeypadCloseAllDialogButton(SceInt32 dialogId, SceInt32 button,
+static inline __attribute__((always_inline)) void onKeypadCloseAllDialogButton(SceInt32 dialogId, SceInt32 button,
 					 bool *handled, bool *confirmed, SceInt32 pageKey)
 {
 	if (button != 0) {
@@ -4564,7 +4564,7 @@ static void onInvitationLaunchDialogButton(SceInt32 dialogId, SceInt32 button,
 }
 
 /* 0x8127978E */
-static void snapScrollViewToTab(TopWindow *window, TopTabBase *tab)
+static inline __attribute__((always_inline)) void snapScrollViewToTab(TopWindow *window, TopTabBase *tab)
 {
 	paf::ui::Widget *tabWidget = tab->m_widget;
 	SceInt32 snapId = window->m_scrollView->GetSnapID(tabWidget);
@@ -4579,7 +4579,7 @@ static void snapScrollViewToTab(TopWindow *window, TopTabBase *tab)
 }
 
 /* 0x81279874 */
-static void finishOpeningLiveArea(TopWindow *window)
+static inline __attribute__((always_inline)) void finishOpeningLiveArea(TopWindow *window)
 {
 	if (!window->m_openingLiveArea)
 		return;
@@ -4833,7 +4833,7 @@ TopTab *topmenuFindDebuggerTab(TopWindow *window)
 }
 
 /* 0x8127A418 */
-static int reloadLiveAreaForTitle(TopWindow *window, const LiveAreaReloadRequest *req)
+static inline __attribute__((always_inline)) int reloadLiveAreaForTitle(TopWindow *window, const LiveAreaReloadRequest *req)
 {
 	(void)window;
 	paf::thread::RMutex::main_thread_mutex.Lock();

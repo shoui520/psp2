@@ -98,7 +98,7 @@ static const SceUInt32 kInputOwnershipMask = 0x6FU;
 static const int kTopmenuSlotUnlockComplete = 75;		/* +0x12C (300) */
 static const int kKeyLockPagePriority = 27;
 
-static paf::math::v4 rgbaFromPacked(SceUInt32 packed)
+static inline __attribute__((always_inline)) paf::math::v4 rgbaFromPacked(SceUInt32 packed)
 {
 	const float scale = 1.0f / 255.0f;
 	float red = (float)(packed & 0xFFU) * scale;
@@ -133,7 +133,7 @@ static void setPageTurnMargin(paf::ui::PageTurn *pageTurn, const paf::math::v2 &
 	}
 }
 
-static void setPageTurnRendererParam(paf::ui::PageTurn *pageTurn, const paf::math::v2 &param)
+static inline __attribute__((always_inline)) void setPageTurnRendererParam(paf::ui::PageTurn *pageTurn, const paf::math::v2 &param)
 {
 	if (pageTurn->m_turn_obj != NULL && pageTurn->m_turn_obj->m_param != NULL)
 		pageTurn->m_turn_obj->m_param->m_renderer_param = param;

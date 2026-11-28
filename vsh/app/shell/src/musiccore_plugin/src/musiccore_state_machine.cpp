@@ -42,7 +42,7 @@ struct DecoderManagerHandle {
     int ioPriority;
 };
 
-static void resetTrackInfo(TrackInfoData *info)
+static inline __attribute__((always_inline)) void resetTrackInfo(TrackInfoData *info)
 {
     sce_paf_memset(info, 0, sizeof(*info));
     info->contentKind = 2;
@@ -53,7 +53,7 @@ static void resetTrackInfo(TrackInfoData *info)
     info->slotSerial = -1;
 }
 
-static void resetMediaListStatus(MediaListStatus *st)
+static inline __attribute__((always_inline)) void resetMediaListStatus(MediaListStatus *st)
 {
     sce_paf_memset(st, 0, sizeof(*st));
     st->trackOrderIndex = -2;
@@ -63,7 +63,7 @@ static void resetMediaListStatus(MediaListStatus *st)
     st->listFlags = -1;
 }
 
-static void resetSeekParams(unsigned int *seekParams)
+static inline __attribute__((always_inline)) void resetSeekParams(unsigned int *seekParams)
 {
     seekParams[0] = 0xFFFFFFFEu;
     seekParams[1] = 1u;

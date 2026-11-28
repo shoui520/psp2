@@ -455,7 +455,7 @@ TopmenuWhatsNewMgr::~TopmenuWhatsNewMgr()
 	paf::GraphMem::FreeOSMemory((paf::GraphMem::DeviceType)memType, m_surfaceMem);
 }
 
-static bool isWidgetAnimRunning(paf::ui::Widget *widget, int32_t animId)
+static inline __attribute__((always_inline)) bool isWidgetAnimRunning(paf::ui::Widget *widget, int32_t animId)
 {
 	while (widget != NULL) {
 		for (paf::map<int32_t, paf::ui::AnimQueue *>::iterator it =

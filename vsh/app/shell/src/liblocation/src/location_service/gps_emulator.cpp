@@ -275,7 +275,7 @@ static bool gpsEmuLockMutex(int mutexKind)
 	return false;
 }
 
-static void gpsEmuSetStateLocked(int nextState)
+static inline __attribute__((always_inline)) void gpsEmuSetStateLocked(int nextState)
 {
 	if (s_gpsEmuCtx == NULL)
 		return;
@@ -512,7 +512,7 @@ static int gpsEmuPowerCallback(int notifyId, int notifyCount, int powerFlags, vo
 	return 0;
 }
 
-static bool gpsEmuIsActiveState(void)
+static inline __attribute__((always_inline)) bool gpsEmuIsActiveState(void)
 {
 	int curState = gpsEmuGetStateLocked();
 	return curState == GPS_EMU_STATE_RUNNING ||

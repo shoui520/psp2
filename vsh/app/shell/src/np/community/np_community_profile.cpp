@@ -14,7 +14,7 @@
 #define NP_BXCE_DOC_SIZE	1124U
 #define NP_BXCE_ATTR_SIZE	20U
 
-static void npProfileFreeBxceNodeList(BxceNodeList *list)
+static inline __attribute__((always_inline)) void npProfileFreeBxceNodeList(BxceNodeList *list)
 {
 	if (list != NULL) {
 		ScebXCe_1F59F0C4(list);

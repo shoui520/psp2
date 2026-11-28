@@ -249,7 +249,7 @@ struct RegKeyEntry {
     int value;
 };
 
-static void reportRegistryError(int regErr)
+static inline __attribute__((always_inline)) void reportRegistryError(int regErr)
 {
     if (sceRegMgrIsBlueScreen(regErr) == 1)
         SceShellUtil_BB54D049(4, regErr, 0);
@@ -475,7 +475,7 @@ struct LsdbAppEntry {
     }
 };
 
-static uint64_t makeDbCmdHeader(uint16_t cmdCode, uint32_t origCmdHi, unsigned char isAsync)
+static inline __attribute__((always_inline)) uint64_t makeDbCmdHeader(uint16_t cmdCode, uint32_t origCmdHi, unsigned char isAsync)
 {
     uint32_t hi = ((uint32_t)cmdCode << 16) | (origCmdHi & 0x7FFFu) |
                   ((uint32_t)(isAsync & 1u) << 15);

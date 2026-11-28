@@ -201,7 +201,7 @@ static void ExtractPacketMetadata(const RefPtr<Packet> &packet, void *outToOnlin
 	}
 }
 
-static void ExtractPacketJsonEntries(const RefPtr<Packet> &packet, IpcJsonEntry *outBody,
+static inline __attribute__((always_inline)) void ExtractPacketJsonEntries(const RefPtr<Packet> &packet, IpcJsonEntry *outBody,
 				     IpcJsonEntry *outExtEntries, SceInt32 maxExtCount)
 {
 	if (outBody != NULL) {

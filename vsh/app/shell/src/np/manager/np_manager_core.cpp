@@ -1125,7 +1125,7 @@ static NpManagerRequestNode *npMgrRequestFind(int reqId)
 }
 
 /* 0x81327B66 */
-static int npMgrRequestAlloc(void)
+static inline __attribute__((always_inline)) int npMgrRequestAlloc(void)
 {
 	sceKernelLockLwMutex(s_reqMutex, 1, NULL);
 	int candidateId = (s_reqLastId != NP_MGR_MAX_REQUEST_ID) ? (s_reqLastId + 1) : 1;
@@ -1337,7 +1337,7 @@ static int npMgrCopyValidTicket(NpAccountSession *session, void *outBuf, SceSize
 }
 
 /* 0x81328104 */
-static bool npMgrExtractValidMiniTicket(NpAccountSession *session, void *outData,
+static inline __attribute__((always_inline)) bool npMgrExtractValidMiniTicket(NpAccountSession *session, void *outData,
 					SceSize *ioDataSize)
 {
 	int testMode = SceNpCommon_F585C86C();
@@ -1447,7 +1447,7 @@ static int npMgrWriteRegistryCredsRaw(const char *loginId, const char *password,
 }
 
 /* 0x81328380 */
-static int npMgrUpdateRegistryCredsVerified(SceUInt64 accountId, const char *loginId,
+static inline __attribute__((always_inline)) int npMgrUpdateRegistryCredsVerified(SceUInt64 accountId, const char *loginId,
 					    const char *password)
 {
 	SceUInt64 storedAccountId = 0;
@@ -1608,7 +1608,7 @@ static int npMgrSyncRegionRegistry(const NpAccountSession *session)
 /* --- Core sign-in & session state machine (0x81328748..0x81328E67) --- */
 
 /* 0x81328748 */
-static void npMgrClearCachedSession(NpAccountSession *session)
+static inline __attribute__((always_inline)) void npMgrClearCachedSession(NpAccountSession *session)
 {
 	sceKernelLockMutex(session->mutexId, 1, NULL);
 	session->ticketSize = 0;

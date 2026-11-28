@@ -226,7 +226,7 @@ static NpOAuthAllocator s_cslaAllocator;		/* 0x815CBD0C */
 static SceUInt32 s_cslaNextReqId = 0;			/* 0x815CB340 */
 static SceMt19937Context s_cslaRng;			/* 0x815CB348 */
 
-static int SelectCslaEnvironmentKey(SceUInt8 outKey[32])
+static inline __attribute__((always_inline)) int SelectCslaEnvironmentKey(SceUInt8 outKey[32])
 {
 	char envName[20];
 	sceClibMemset(envName, 0, sizeof(envName));

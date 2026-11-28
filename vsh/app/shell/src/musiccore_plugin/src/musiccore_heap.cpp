@@ -103,7 +103,7 @@ BufferPool *BufferPool::getInstance()
     return &g_bufferPool;
 }
 
-static size_t alignUp8(size_t size)
+static inline __attribute__((always_inline)) size_t alignUp8(size_t size)
 {
     return ((size - 1) & ~7u) + 8;
 }
