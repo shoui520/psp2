@@ -158,7 +158,7 @@ extern IdleState Idle;
  * ------------------------------------------------------------------ */
 class BbmcEventGroupState : public TelGeneralLogicStateMachineState {
 public:
-	BbmcEventGroupState(const char *name, int stateId)
+	inline __attribute__((always_inline)) BbmcEventGroupState(const char *name, int stateId)
 		: TelGeneralLogicStateMachineState(name, stateId)
 	{
 	}
@@ -271,7 +271,7 @@ public:
  * ------------------------------------------------------------------ */
 class EventGroupState : public BbmcEventGroupState {
 public:
-	EventGroupState(const char *name, int stateId)
+	inline __attribute__((always_inline)) EventGroupState(const char *name, int stateId)
 		: BbmcEventGroupState(name, stateId)
 	{
 	}
@@ -352,7 +352,7 @@ public:
  * ------------------------------------------------------------------ */
 class ShutdownState : public TelGeneralLogicStateMachineState {
 public:
-	ShutdownState(const char *name, int stateId)
+	inline __attribute__((always_inline)) ShutdownState(const char *name, int stateId)
 		: TelGeneralLogicStateMachineState(name, stateId)
 	{
 	}
@@ -380,7 +380,7 @@ public:
  * ------------------------------------------------------------------ */
 class DefaultFunctionsState : public EventGroupState {
 public:
-	DefaultFunctionsState(const char *name, int stateId)
+	inline __attribute__((always_inline)) DefaultFunctionsState(const char *name, int stateId)
 		: EventGroupState(name, stateId)
 	{
 	}
@@ -459,7 +459,7 @@ public:
  * ------------------------------------------------------------------ */
 class DefaultSetForBootingState : public DefaultFunctionsState {
 public:
-	DefaultSetForBootingState(const char *name, int stateId)
+	inline __attribute__((always_inline)) DefaultSetForBootingState(const char *name, int stateId)
 		: DefaultFunctionsState(name, stateId)
 	{
 	}
@@ -470,7 +470,7 @@ public:
  * ------------------------------------------------------------------ */
 class ErrorState : public DefaultFunctionsState {
 public:
-	ErrorState(const char *name, int stateId)
+	inline __attribute__((always_inline)) ErrorState(const char *name, int stateId)
 		: DefaultFunctionsState(name, stateId)
 	{
 	}
@@ -509,7 +509,7 @@ public:
  * ------------------------------------------------------------------ */
 class FatalState : public DefaultFunctionsState {
 public:
-	FatalState(const char *name, int stateId)
+	inline __attribute__((always_inline)) FatalState(const char *name, int stateId)
 		: DefaultFunctionsState(name, stateId)
 	{
 	}
@@ -525,7 +525,7 @@ public:
  * ------------------------------------------------------------------ */
 class InitialState : public DefaultFunctionsState {
 public:
-	InitialState(const char *name, int stateId)
+	inline __attribute__((always_inline)) InitialState(const char *name, int stateId)
 		: DefaultFunctionsState(name, stateId)
 	{
 	}
@@ -542,7 +542,7 @@ public:
  * ------------------------------------------------------------------ */
 class BootingState : public DefaultSetForBootingState {
 public:
-	BootingState(const char *name, int stateId)
+	inline __attribute__((always_inline)) BootingState(const char *name, int stateId)
 		: DefaultSetForBootingState(name, stateId)
 	{
 	}
@@ -567,7 +567,7 @@ public:
  * ------------------------------------------------------------------ */
 class DefaultSetForBootedState : public DefaultSetForBootingState {
 public:
-	DefaultSetForBootedState(const char *name, int stateId)
+	inline __attribute__((always_inline)) DefaultSetForBootedState(const char *name, int stateId)
 		: DefaultSetForBootingState(name, stateId)
 	{
 	}
@@ -603,7 +603,7 @@ public:
  * ------------------------------------------------------------------ */
 class DefaultSetForInitializingState : public DefaultSetForBootedState {
 public:
-	DefaultSetForInitializingState(const char *name, int stateId)
+	inline __attribute__((always_inline)) DefaultSetForInitializingState(const char *name, int stateId)
 		: DefaultSetForBootedState(name, stateId)
 	{
 	}
@@ -699,7 +699,7 @@ public:
  * ------------------------------------------------------------------ */
 class InitializingState : public DefaultSetForInitializingState {
 public:
-	InitializingState(const char *name, int stateId)
+	inline __attribute__((always_inline)) InitializingState(const char *name, int stateId)
 		: DefaultSetForInitializingState(name, stateId)
 	{
 	}
@@ -721,7 +721,7 @@ public:
  * ------------------------------------------------------------------ */
 class BootedState : public DefaultSetForBootedState {
 public:
-	BootedState(const char *name, int stateId)
+	inline __attribute__((always_inline)) BootedState(const char *name, int stateId)
 		: DefaultSetForBootedState(name, stateId)
 	{
 	}
@@ -749,7 +749,7 @@ public:
  * ------------------------------------------------------------------ */
 class DefaultSetForIdleState : public DefaultSetForInitializingState {
 public:
-	DefaultSetForIdleState(const char *name, int stateId)
+	inline __attribute__((always_inline)) DefaultSetForIdleState(const char *name, int stateId)
 		: DefaultSetForInitializingState(name, stateId)
 	{
 	}
@@ -769,7 +769,7 @@ public:
  * ------------------------------------------------------------------ */
 class IdleState : public DefaultSetForIdleState {
 public:
-	IdleState(const char *name, int stateId)
+	inline __attribute__((always_inline)) IdleState(const char *name, int stateId)
 		: DefaultSetForIdleState(name, stateId)
 	{
 	}

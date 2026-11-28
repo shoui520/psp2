@@ -3,6 +3,7 @@
  * (0x8115B560-0x8115B59C), as boot.cpp loads the plugin. The folder's and the file's names are
  * ours.
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include <stddef.h>
 #include <scetypes.h>
 #include <plugin.h>

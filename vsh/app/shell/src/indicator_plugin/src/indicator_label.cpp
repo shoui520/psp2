@@ -3,6 +3,7 @@
  * room once it is laid out (0x81161548-0x81161A80). The file's and the names are ours
  * (PLACEHOLDER).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include <stddef.h>
 #include <scetypes.h>
 #include <plugin.h>

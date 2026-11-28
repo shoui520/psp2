@@ -3,6 +3,7 @@
  * its widget ends, let go by its ID or all at once as the notices close
  * (0x8116D76A-0x8116DA80). The file's and the names are ours (PLACEHOLDER).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/map>

@@ -8,6 +8,7 @@
  * them); the strings are Sony's.
  */
 
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include <stddef.h>
 #include <scetypes.h>
 #include <sceerror.h>

@@ -3,6 +3,7 @@
  * (239.255.255.250:41899), TeleportNetMonitor (NetCtl, registry, power
  * callbacks), and string/UTF-8 helpers (0x813A6194..0x813A7253).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include "teleport_internal.h"
 
 #include <kernel/iofilemgr.h>

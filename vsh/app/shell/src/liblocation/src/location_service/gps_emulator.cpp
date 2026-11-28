@@ -3,6 +3,7 @@
  * (ux0:/data/gpsdata/gpsdata.nma) supporting $GPRMC, $GPGGA, $GPGSA, $GPGSV,
  * and $GPVTG sentences (0x81373368..0x81376B03).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/stdlib.h>

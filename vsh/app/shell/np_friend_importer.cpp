@@ -4,6 +4,7 @@
  * NpFriendPlayerImpl.
  * 3.65-CEX: 0x813C541C..0x813C7937, 0x813C84FC..0x813C85CF
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include "np_friend_importer_internal.h"
 #include "shell.h"
 #include "src/livespace_db/livespace_db_internal.h"

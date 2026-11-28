@@ -2,6 +2,7 @@
  * psm_update_job.cpp: PsmUpdateJob and PsmAnimJob for PlayStation Mobile runtime
  * installation/update via BGDL and indicator inhale animation (0x8129AB80-0x8129B5DF).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include "topmenu_internal.h"
 #include "../../indicator_plugin/src/indicator.h"
 

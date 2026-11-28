@@ -3,6 +3,7 @@
  * state (LocationDebugInfo), and ur0/ux0 data/history file utilities (0x81188F3E-0x81189D4C).
  * The file's and internal names here are ours (PLACEHOLDER).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include "location_internal.h"
 #include <string.h>
 #include <kernel/iofilemgr.h>

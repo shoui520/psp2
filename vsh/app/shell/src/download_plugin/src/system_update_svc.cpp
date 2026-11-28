@@ -4,6 +4,7 @@
  * resume, cancel, start) and queues the jobs that fetch the update list and the update. The
  * download plugin makes it (Bgdl_8112D38C), starts it (Bgdl_8112D508) and stops it.
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/stdio.h>

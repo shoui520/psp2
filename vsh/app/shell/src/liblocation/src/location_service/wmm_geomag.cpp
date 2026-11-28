@@ -3,6 +3,7 @@
  * geomagnetic field & magnetic declination calculator (0x81198C94-0x81199430).
  * The file and function names are ours (PLACEHOLDER).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include "location_internal.h"
 #include <math.h>
 #include <std/string.h>

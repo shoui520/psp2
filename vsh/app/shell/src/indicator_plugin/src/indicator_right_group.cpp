@@ -2,6 +2,7 @@
  * indicator_right_group.cpp: the bar's right group of items, laid out from the right on its
  * widget (0x8116D398-0x8116D76A). The file's and the names are ours (PLACEHOLDER).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include <stddef.h>
 #include <scetypes.h>
 #include <plugin.h>

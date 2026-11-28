@@ -3,6 +3,7 @@
  * volume bar, the mute on both keys, and the AV configuration's callback (0x811450A4-0x81145B00).
  * The file's and the names are ours (PLACEHOLDER).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include <stddef.h>
 #include <scetypes.h>
 #include <plugin.h>

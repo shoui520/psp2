@@ -3,6 +3,7 @@
  * 3.65-CEX: 0x81233304 - 0x81234950
  */
 
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include <stddef.h>
 #include <scetypes.h>
 #include <rtc.h>

@@ -3,6 +3,7 @@
  * ("SceLocationDebugFlushThread", "SceLocationDebugBuffer%02d"; 0x8118AE80-0x8118B9A0).
  * The file's and internal names here are ours (PLACEHOLDER).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include "location_internal.h"
 #include <std/stdio.h>
 #include <std/string.h>

@@ -28,6 +28,7 @@ __attribute__((noinline)) inline unsigned int LsdbKeyHash(const char (&name)[N])
 	return LsdbKeyHasher<N - 1>::Hash(name);
 }
 
+#ifndef SHELL_SKIP_LSDB_KEYS_INIT
 static struct {
 	unsigned int liveareaPath;
 	unsigned int ctime;
@@ -45,5 +46,6 @@ static struct {
 	LsdbKeyHash("#LIBLOCATION"),
 	LsdbKeyHash("#appconf"),
 };
+#endif
 
 #endif

@@ -3,6 +3,7 @@
  * pad, moving the touch emulation's points, given to the touch driver as touches of the front
  * and the back panel (0x81144204-0x811450A4). The file's and the names are ours (PLACEHOLDER).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/string.h>

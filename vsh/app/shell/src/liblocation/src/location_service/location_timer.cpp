@@ -3,6 +3,7 @@
  * "SceLocationTimerComplete", paf::TimerListener integration; 0x8118A764-0x8118AE80).
  * The file's and internal names here are ours (PLACEHOLDER).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include <stddef.h>
 #include <scetypes.h>
 #include <liblocation.h>

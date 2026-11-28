@@ -2,6 +2,7 @@
  * location_poll.cpp: suspend/resume watcher task ("SceLocationSusWatcher") and WiFi scan mode
  * notifier ("SceLocationScanMode") (0x81190FEC-0x811912F0).
  */
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include "location_internal.h"
 
 /* 0x81190FEC / 0x81191032 */

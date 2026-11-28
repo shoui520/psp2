@@ -111,7 +111,7 @@ static int queryAppStatus(SceInt32 appId, SceAppMgrAppStatus *outStatus)
 	return ret;
 }
 
-static void queryForegroundStatus(SceAppMgrAppStatus *outStatus)
+static inline __attribute__((always_inline)) void queryForegroundStatus(SceAppMgrAppStatus *outStatus)
 {
 	sce_paf_memset(outStatus, 0, sizeof(*outStatus));
 	int ret = sceAppMgrGetStatusByAppId(kAppIdForeground, outStatus);
@@ -176,7 +176,7 @@ static void onShellAppEvent(int eventCode, const void *data, SceSize size, void 
 }
 
 /* 0x81245092 */
-static int createManager(const InitParam *param)
+static inline __attribute__((always_inline)) int createManager(const InitParam *param)
 {
 	if (s_manager != NULL)
 		return kScreenShotErrAlreadyInit;
@@ -192,7 +192,7 @@ static int createManager(const InitParam *param)
 
 /* IPC method handlers (0x8124868C - 0x8124884E) */
 
-static int ipcSetParam(IPMI::Session *session, const char *photoTitle,
+static inline __attribute__((always_inline)) int ipcSetParam(IPMI::Session *session, const char *photoTitle,
 		       const char *gameTitle, const char *gameComment,
 		       SceUInt8 legacyLimitMode)
 {
@@ -202,7 +202,7 @@ static int ipcSetParam(IPMI::Session *session, const char *photoTitle,
 				   gameComment, legacyLimitMode);
 }
 
-static int ipcSendOverlayData(IPMI::Session *session, const void *chunkData,
+static inline __attribute__((always_inline)) int ipcSendOverlayData(IPMI::Session *session, const void *chunkData,
 			      SceSize chunkSize, SceInt32 chunkIndex)
 {
 	if (s_manager == NULL)
@@ -211,63 +211,63 @@ static int ipcSendOverlayData(IPMI::Session *session, const void *chunkData,
 					     chunkSize, chunkIndex);
 }
 
-static int ipcSetOverlayOffset(IPMI::Session *session, SceInt32 offsetX, SceInt32 offsetY)
+static inline __attribute__((always_inline)) int ipcSetOverlayOffset(IPMI::Session *session, SceInt32 offsetX, SceInt32 offsetY)
 {
 	if (s_manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
 	return s_manager->SetOverlayOffset(session->getAppId(), offsetX, offsetY);
 }
 
-static int ipcEnable(IPMI::Session *session)
+static inline __attribute__((always_inline)) int ipcEnable(IPMI::Session *session)
 {
 	if (s_manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
 	return s_manager->EnableCapture(session->getAppId());
 }
 
-static int ipcDisable(IPMI::Session *session)
+static inline __attribute__((always_inline)) int ipcDisable(IPMI::Session *session)
 {
 	if (s_manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
 	return s_manager->DisableCapture(session->getAppId());
 }
 
-static int ipcEnableOverlay(IPMI::Session *session)
+static inline __attribute__((always_inline)) int ipcEnableOverlay(IPMI::Session *session)
 {
 	if (s_manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
 	return s_manager->EnableOverlay(session->getAppId());
 }
 
-static int ipcDisableOverlay(IPMI::Session *session)
+static inline __attribute__((always_inline)) int ipcDisableOverlay(IPMI::Session *session)
 {
 	if (s_manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
 	return s_manager->DisableOverlay(session->getAppId());
 }
 
-static int ipcEnableNotification(IPMI::Session *session)
+static inline __attribute__((always_inline)) int ipcEnableNotification(IPMI::Session *session)
 {
 	if (s_manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
 	return s_manager->EnableNotification(session->getAppId());
 }
 
-static int ipcDisableNotification(IPMI::Session *session)
+static inline __attribute__((always_inline)) int ipcDisableNotification(IPMI::Session *session)
 {
 	if (s_manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
 	return s_manager->DisableNotification(session->getAppId());
 }
 
-static int ipcStartCapture(IPMI::Session *session, SceUInt32 requestId, SceUInt32 mode)
+static inline __attribute__((always_inline)) int ipcStartCapture(IPMI::Session *session, SceUInt32 requestId, SceUInt32 mode)
 {
 	if (s_manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
 	return s_manager->RequestIpcCapture(session, requestId, mode);
 }
 
-static int ipcCancelCapture(IPMI::Session *session)
+static inline __attribute__((always_inline)) int ipcCancelCapture(IPMI::Session *session)
 {
 	if (s_manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
@@ -420,7 +420,7 @@ void ScreenShotManager::Start()
 	SceShell_83D16CA8(SHELL_APP_EVENT_ENDED, onShellAppEvent, this);
 }
 
-AppEntry *ScreenShotManager::FindEntry(SceInt32 appId)
+inline __attribute__((always_inline)) AppEntry *ScreenShotManager::FindEntry(SceInt32 appId)
 {
 	if (appId == kAppIdSelf || appId == m_shellEntry.appId)
 		return &m_shellEntry;
@@ -431,7 +431,7 @@ AppEntry *ScreenShotManager::FindEntry(SceInt32 appId)
 	return NULL;
 }
 
-void ScreenShotManager::ResetPendingIpcCapture(int errorResult)
+inline __attribute__((always_inline)) void ScreenShotManager::ResetPendingIpcCapture(int errorResult)
 {
 	sce_paf_memset(m_exportedPath, 0, sizeof(m_exportedPath));
 	if (m_pendingIpc.appId != -1 &&

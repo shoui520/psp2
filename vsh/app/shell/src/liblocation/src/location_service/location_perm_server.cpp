@@ -4,6 +4,7 @@
  * The file and class names are ours (PLACEHOLDER).
  */
 #define SceThreadmgrCoredumpTime_sceKernelExitThread np_utility_unused_exit_thread
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include "location_internal.h"
 #undef SceThreadmgrCoredumpTime_sceKernelExitThread
 #include <std/string.h>
