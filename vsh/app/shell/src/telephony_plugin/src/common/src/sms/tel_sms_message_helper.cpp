@@ -484,7 +484,7 @@ paf::wstring TelSmsMessageHelper::FormatCarrierMessage(const paf::wstring &rawMe
 	return formatted;
 }
 
-static const Gsm7CharEntry *findUnicodeInTable(const Gsm7CharEntry *table, int count,
+static inline __attribute__((always_inline)) const Gsm7CharEntry *findUnicodeInTable(const Gsm7CharEntry *table, int count,
 					       SceUInt16 ch)
 {
 	for (int idx = 0; idx < count; ++idx) {

@@ -42,7 +42,7 @@ private:
 	T *m_obj;
 };
 
-static uint32_t buildSessionAccessFlags(int sessionFlags, int extraFlags, SceUInt64 options)
+static inline __attribute__((always_inline)) uint32_t buildSessionAccessFlags(int sessionFlags, int extraFlags, SceUInt64 options)
 {
 	uint32_t flags = static_cast<uint32_t>(sessionFlags) |
 			 static_cast<uint32_t>(extraFlags);
@@ -51,7 +51,7 @@ static uint32_t buildSessionAccessFlags(int sessionFlags, int extraFlags, SceUIn
 	return flags;
 }
 
-static int openTitleStorageIfNeeded(TrophyHandle *handle, TrophyTitleStorage *titleStorage,
+static inline __attribute__((always_inline)) int openTitleStorageIfNeeded(TrophyHandle *handle, TrophyTitleStorage *titleStorage,
 				    uint32_t openFlags)
 {
 	if (titleStorage->IsOpen())
@@ -59,7 +59,7 @@ static int openTitleStorageIfNeeded(TrophyHandle *handle, TrophyTitleStorage *ti
 	return titleStorage->Open(handle, openFlags);
 }
 
-static int openTrpConfSourceIfNeeded(TrophyClientState *client, TrophyHandle *handle,
+static inline __attribute__((always_inline)) int openTrpConfSourceIfNeeded(TrophyClientState *client, TrophyHandle *handle,
 				     TrophyTrpConfSource *trpSource, const TrophyCommId *commId,
 				     bool verifySha1)
 {
@@ -132,7 +132,7 @@ static int checkTitleStatusForGameInternal(TrophyClientState *client, TrophyHand
 	return 0;
 }
 
-static int registerStreamObject(TrophyClientState *client, TrophyFileBase *ownedFile,
+static inline __attribute__((always_inline)) int registerStreamObject(TrophyClientState *client, TrophyFileBase *ownedFile,
 				bool stripSfmHeader, SceSize headerSize,
 				PoolObjGuard<TrophyTitleStoragePoolObj> &heldStorage,
 				PoolObjGuard<TrophyConfSourcePoolObj> &heldConfSource,

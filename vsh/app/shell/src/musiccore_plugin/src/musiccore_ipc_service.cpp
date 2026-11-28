@@ -248,7 +248,7 @@ struct MusicCorePluginInterface {
 
 static SceUInt8 s_musicAppLastChannel = 0;			/* 0x8156F404 */
 
-static MusicCorePluginInterface *findMusicCoreInterface()
+static inline __attribute__((always_inline)) MusicCorePluginInterface *findMusicCoreInterface()
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
 	if (plugin == NULL)

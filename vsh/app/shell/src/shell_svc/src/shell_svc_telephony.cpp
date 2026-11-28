@@ -65,7 +65,7 @@ static paf::map<IPMI::Session *, paf::vector<TelSmsLegacyEventRecord> > s_smsEve
 
 static paf::thread::Mutex s_clientMutex("SceTelephonyClientMutex", 0);
 
-static const TelephonyPluginFullInterface *telGetPluginInterface()
+static inline __attribute__((always_inline)) const TelephonyPluginFullInterface *telGetPluginInterface()
 {
 	paf::Plugin *plugin = paf::Plugin::Find("telephony_plugin");
 	if (plugin == NULL)
@@ -73,7 +73,7 @@ static const TelephonyPluginFullInterface *telGetPluginInterface()
 	return static_cast<const TelephonyPluginFullInterface *>(plugin->GetInterface(1));
 }
 
-static TelGeneralLogicServiceInterface *telGetGeneralService()
+static inline __attribute__((always_inline)) TelGeneralLogicServiceInterface *telGetGeneralService()
 {
 	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
 	if (iface == NULL || iface->getGeneralService == NULL)

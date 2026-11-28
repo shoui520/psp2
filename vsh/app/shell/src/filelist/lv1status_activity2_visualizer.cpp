@@ -277,7 +277,7 @@ ActivityDialogManager *s_dialogManager = NULL;
 ActivityServiceManager *s_serviceManager = NULL;
 paf::thread::RMutex s_detailSyncMutex("SceActivityDetailSync", 0);
 
-size_t CountPendingNetworkJobs()
+inline __attribute__((always_inline)) size_t CountPendingNetworkJobs()
 {
 	if (s_serviceManager == NULL)
 		return 0;

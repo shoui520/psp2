@@ -11,7 +11,7 @@ namespace {
 static const SceUInt32 PROMOTE_MSG_PREPARING_ID = 0x632C3F93u;	/* 1663788851 */
 static const SceUInt32 PROMOTE_MSG_INSTALLING_ID = 0x2A85FB97u;	/* 713433959 */
 
-static paf::Timer *createLayoutTimer(float durationMs, paf::Timer::Func funcType)
+static inline __attribute__((always_inline)) paf::Timer *createLayoutTimer(float durationMs, paf::Timer::Func funcType)
 {
 	paf::Timer *timer = new paf::Timer();
 	if (timer != NULL)

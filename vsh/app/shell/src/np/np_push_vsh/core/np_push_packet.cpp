@@ -65,7 +65,7 @@ static void DestroyJsonValue(NpPushJsonValue *value)
 	deleteFn(value);
 }
 
-static const char *PresenceStatusToString(int status)
+static inline __attribute__((always_inline)) const char *PresenceStatusToString(int status)
 {
 	if (status == PRESENCE_STATUS_ACTIVE)
 		return "active";

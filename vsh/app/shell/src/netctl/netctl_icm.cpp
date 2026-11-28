@@ -123,7 +123,7 @@ static const NetCtlStateHandler s_stateHandlers[6] = {
 	netCtlStateWisprAuth,
 };
 
-static const NetCtlWlanBssRecord *netCtlNextBssRecord(const NetCtlWlanBssRecord *rec)
+static inline __attribute__((always_inline)) const NetCtlWlanBssRecord *netCtlNextBssRecord(const NetCtlWlanBssRecord *rec)
 {
 	const SceUInt8 *raw = (const SceUInt8 *)rec;
 
@@ -476,7 +476,7 @@ static int netCtlStateIdle(NetCtlChannel *ch, int prevState, int *outNextState, 
 	return 0;
 }
 
-static void netCtlFinishAutoSelect(NetCtlChannel *ch, int *outNextState)
+static inline __attribute__((always_inline)) void netCtlFinishAutoSelect(NetCtlChannel *ch, int *outNextState)
 {
 	int lockRet = netCtlCoreLock();
 
@@ -2154,7 +2154,7 @@ static void netCtlInitAdhocScanReq(NetCtlWlanScanRequest *req, SceUInt32 channel
 	req->dwellMax = 100;
 }
 
-static const NetCtlWlanBssRecord *netCtlFindLowestAdhocBss(const void *bssList, SceUInt32 count,
+static inline __attribute__((always_inline)) const NetCtlWlanBssRecord *netCtlFindLowestAdhocBss(const void *bssList, SceUInt32 count,
 							   const char *ssid, SceSize ssidLen,
 							   const SceNetEtherAddr *ceilBssid)
 {

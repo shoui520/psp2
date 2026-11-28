@@ -315,7 +315,7 @@ static int wmsTsDecodeValidity(const SceUInt8 *bytes, WmsValidity *outValidity)
 }
 
 /* 0x813EEA4E */
-static int wmsTsGetHeaderLength(const WmsUdhHeader *hdr)
+static inline __attribute__((always_inline)) int wmsTsGetHeaderLength(const WmsUdhHeader *hdr)
 {
 	if (hdr == NULL)
 		return 0;

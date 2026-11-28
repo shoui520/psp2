@@ -970,7 +970,7 @@ static void dhcpOnRequestRetryTimer(void *userArg)
 					  client, (SceUInt64)delayMs, dhcpWakeEpoll);
 }
 
-static void dhcpHandleArpPacket(SceUInt8 *packetBytes, SceSize packetLen)
+static inline __attribute__((always_inline)) void dhcpHandleArpPacket(SceUInt8 *packetBytes, SceSize packetLen)
 {
 	if (packetLen <= 27u)
 		return;
@@ -1042,7 +1042,7 @@ static void dhcpHandleArpPacket(SceUInt8 *packetBytes, SceSize packetLen)
 	}
 }
 
-static void dhcpHandleUdpPacket(SceUInt8 *packetBytes, SceSize packetLen)
+static inline __attribute__((always_inline)) void dhcpHandleUdpPacket(SceUInt8 *packetBytes, SceSize packetLen)
 {
 	if (packetLen <= 243u)
 		return;

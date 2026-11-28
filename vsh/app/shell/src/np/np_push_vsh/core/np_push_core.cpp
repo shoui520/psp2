@@ -33,7 +33,7 @@ enum ServiceInitBit {
 };
 
 /* 0x813AB0A0: _sceNpPushInitProtocolConfig */
-int InitProtocolConfig(void)
+inline __attribute__((always_inline)) int InitProtocolConfig(void)
 {
 	char envName[20];
 	sceClibMemset(envName, 0, sizeof(envName));

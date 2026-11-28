@@ -241,7 +241,7 @@ static inline __attribute__((always_inline)) void syncTouchDefaultRegions(TopWin
 	setTouchDefaultRegions(active);
 }
 
-static TopmenuProcessBase *findProcessInListByAppId(TopWindow *window, SceInt32 appId)
+static inline __attribute__((always_inline)) TopmenuProcessBase *findProcessInListByAppId(TopWindow *window, SceInt32 appId)
 {
 	for (paf::list<TopmenuProcessBase *>::iterator it = window->m_pendingLaunchQueue.begin();
 	     it != window->m_pendingLaunchQueue.end(); ++it) {

@@ -32,7 +32,7 @@ struct NpTusXmlContext {
 	BxceAttributeList *signAttrs;
 };
 
-static char *npTusWrapXmlString(const char *serialized, SceSize extraReserve)
+static inline __attribute__((always_inline)) char *npTusWrapXmlString(const char *serialized, SceSize extraReserve)
 {
 	SceSize prologLen = sceClibStrnlen(NP_TUS_XML_PROLOG, 0x7FFFFFFFu);
 	SceSize bodyLen = sceClibStrnlen(serialized, 0x7FFFFFFFu);

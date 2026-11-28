@@ -394,7 +394,7 @@ int NpImpsSvcAcceptFriendContext::Execute()
  * NpImpsSvcContextFactory (0x812FDC94..0x812FDE93)
  * ========================================================================= */
 
-static int npImpsAssignContext(NpImpsSvcContext **outCtx, NpImpsSvcContext *created)
+static inline __attribute__((always_inline)) int npImpsAssignContext(NpImpsSvcContext **outCtx, NpImpsSvcContext *created)
 {
 	if (created != NULL)
 		created->AddRef();

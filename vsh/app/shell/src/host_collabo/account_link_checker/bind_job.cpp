@@ -115,7 +115,7 @@ static bool *s_saxFoundOnlineUser = NULL;			/* 0x815492F4 */
 static SceUInt8 s_saxPathLength = 0;				/* 0x815492F8 */
 static char s_saxPathBuffer[MTPR3_SAX_PATH_MAX + 2];		/* 0x815CC130 */
 
-static const char *bindJobBasename(const char *path)
+static inline __attribute__((always_inline)) const char *bindJobBasename(const char *path)
 {
 	const char *slash = sce_paf_strrchr(path, '/');
 	if (slash != NULL)

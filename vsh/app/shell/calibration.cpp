@@ -183,7 +183,7 @@ static inline __attribute__((always_inline)) MotionCalibQuat makeInitialFitQuat(
 	return q;
 }
 
-static float quatAngleDeg(const MotionCalibQuat &lhs, const MotionCalibQuat &rhs)
+static inline __attribute__((always_inline)) float quatAngleDeg(const MotionCalibQuat &lhs, const MotionCalibQuat &rhs)
 {
 	float dot = lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z + lhs.w * rhs.w;
 	if (dot > 1.0f)
@@ -401,7 +401,7 @@ static void updateStabilityDetector(double sx, double sy, double sz)
 }
 
 /* (0x8144BD38 & 0x8144B9E0) apply converged offset to motion device */
-static int applySphereCalibration(double residual)
+static inline __attribute__((always_inline)) int applySphereCalibration(double residual)
 {
 	MotionDevMagnCalibRecord calib;
 	int ret = sceMotionDevGetCurrentMagnCalibData(&calib);

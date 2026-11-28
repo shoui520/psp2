@@ -427,7 +427,7 @@ static inline __attribute__((always_inline)) void decodeUserIndexEntry(const Use
 	host->deferredUploadCount = sceNetNtohl(disk->deferredUploadCount);
 }
 
-static int unpackUserIndexEntry(uint32_t slotIndex, const UserIndexEntryRecord *host,
+static inline __attribute__((always_inline)) int unpackUserIndexEntry(uint32_t slotIndex, const UserIndexEntryRecord *host,
 				TrophyTitleRecord *outRecord)
 {
 	outRecord->Clear();
@@ -457,7 +457,7 @@ static int unpackUserIndexEntry(uint32_t slotIndex, const UserIndexEntryRecord *
 	return 0;
 }
 
-static int packUserIndexEntry(const TrophyTitleRecord *record, UserIndexEntryRecord *outHost)
+static inline __attribute__((always_inline)) int packUserIndexEntry(const TrophyTitleRecord *record, UserIndexEntryRecord *outHost)
 {
 	sceClibMemset(outHost, 0, sizeof(*outHost));
 	int ret = record->commId.FormatToString(outHost->commIdText, sizeof(outHost->commIdText));
@@ -4045,7 +4045,7 @@ int TrophyUserIndexFile::ReadEntryRaw(TrophyHandle *handle, uint32_t slotIndex,
 	return 0;
 }
 
-int TrophyUserIndexFile::WriteEntryRaw(TrophyHandle *handle, uint32_t slotIndex,
+inline __attribute__((always_inline)) int TrophyUserIndexFile::WriteEntryRaw(TrophyHandle *handle, uint32_t slotIndex,
 				       const void *hostEntry)
 {
 	UserIndexEntryRecord disk;
@@ -4053,7 +4053,7 @@ int TrophyUserIndexFile::WriteEntryRaw(TrophyHandle *handle, uint32_t slotIndex,
 	return WriteRecord(handle, m_entriesSection, slotIndex, 0, &disk, sizeof(disk));
 }
 
-int TrophyUserIndexFile::AppendEntryRaw(TrophyHandle *handle, const void *hostEntry,
+inline __attribute__((always_inline)) int TrophyUserIndexFile::AppendEntryRaw(TrophyHandle *handle, const void *hostEntry,
 					uint32_t *outSlotIndex)
 {
 	UserIndexEntryRecord disk;

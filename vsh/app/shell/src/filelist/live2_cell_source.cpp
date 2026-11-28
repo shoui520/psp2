@@ -304,7 +304,7 @@ public:
 	SceUInt64 m_latestActivityTime;
 };
 
-static void ComputeWindowBounds(int targetIndex, int windowSize, int totalCount,
+static inline __attribute__((always_inline)) void ComputeWindowBounds(int targetIndex, int windowSize, int totalCount,
 				int &outStart, int &outCount)
 {
 	int size = windowSize;

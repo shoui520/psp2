@@ -70,7 +70,7 @@ static void netCtlIpcEventLogPut(int category, int eventId, int flags,
 	_vshEventLogPut(category, eventId, flags, &entry);
 }
 
-static NetCtlIpcClient *netCtlIpcFindClient(IPMI::Session *session)
+static inline __attribute__((always_inline)) NetCtlIpcClient *netCtlIpcFindClient(IPMI::Session *session)
 {
 	for (unsigned int i = 0; i < NETCTL_IPC_MAX_CLIENTS; ++i) {
 		if (s_ipcClients[i].session == session)

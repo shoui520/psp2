@@ -772,7 +772,7 @@ int npDrmOpenNextItem(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState, NpDrmI
 	return 0;
 }
 
-static int joinMaskedSlots(NpDrmPipelineState *pipeline, SceUInt32 relativeMask)
+static inline __attribute__((always_inline)) int joinMaskedSlots(NpDrmPipelineState *pipeline, SceUInt32 relativeMask)
 {
 	SceUInt32 count = pipeline->chunkCount;
 	SceUInt32 activeMask = 0;
@@ -801,7 +801,7 @@ static int joinMaskedSlots(NpDrmPipelineState *pipeline, SceUInt32 relativeMask)
 	return 0;
 }
 
-static int forkMaskedSlots(NpDrmPipelineState *pipeline, SceUInt32 relativeMask)
+static inline __attribute__((always_inline)) int forkMaskedSlots(NpDrmPipelineState *pipeline, SceUInt32 relativeMask)
 {
 	SceUInt32 count = pipeline->chunkCount;
 	SceUInt32 dispatchMask = 0;

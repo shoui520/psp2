@@ -41,7 +41,7 @@ static unsigned int s_addcontDirKeys[ADDCONT_DIR_KEY_COUNT] = {
 };
 
 /* (0x81371C70) Checks whether an addcont title is registered under any app in LSDB */
-int shellAddcontCheckInstalled(const char *addcontTitleId, int *outOnMemoryCard)
+inline __attribute__((always_inline)) int shellAddcontCheckInstalled(const char *addcontTitleId, int *outOnMemoryCard)
 {
 	if (addcontTitleId == NULL)
 		return 0;
@@ -135,7 +135,7 @@ int shellAddcontMatchAppInfo(const char *addcontTitleId, const LsdbAppInfoPtr *a
 }
 
 /* (0x81372196) Resolves the owning parent application title ID for an addcont title ID */
-int shellAddcontResolveParentTitle(const char *addcontTitleId, char *outParentTitleId)
+inline __attribute__((always_inline)) int shellAddcontResolveParentTitle(const char *addcontTitleId, char *outParentTitleId)
 {
 	if (addcontTitleId == NULL || outParentTitleId == NULL)
 		return 0;
@@ -234,7 +234,7 @@ int shellAddcontResolveParentTitle(const char *addcontTitleId, char *outParentTi
 }
 
 /* (0x813728C8) Checks whether a PSP title ID is permitted by ur0:emu_list/list.dat */
-bool shellPspEmuCheckList(const char *titleId)
+inline __attribute__((always_inline)) bool shellPspEmuCheckList(const char *titleId)
 {
 	if (titleId == NULL)
 		return false;

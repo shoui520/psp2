@@ -1828,7 +1828,7 @@ int WsConnection::RemoveRequestHeader(const char *name, SceSize nameLen)
 	return 0;
 }
 
-void WsConnection::CloseEpolls(void)
+inline __attribute__((always_inline)) void WsConnection::CloseEpolls(void)
 {
 	if (m_net == NULL)
 		return;
@@ -2048,7 +2048,7 @@ int WsConnection::Abort(bool forceClose)
 }
 
 /* 0x813FA99C */
-int WsConnection::Connect(char *respHeaderBuf, SceSize respHeaderBufSize,
+inline __attribute__((always_inline)) int WsConnection::Connect(char *respHeaderBuf, SceSize respHeaderBufSize,
 			  SceSize *outRespHeaderSize)
 {
 	if (outRespHeaderSize != NULL)
@@ -2069,7 +2069,7 @@ int WsConnection::Connect(char *respHeaderBuf, SceSize respHeaderBufSize,
 	return ret;
 }
 
-int WsConnection::Disconnect(void)
+inline __attribute__((always_inline)) int WsConnection::Disconnect(void)
 {
 	int ret = Acquire();
 	if (ret < 0)
@@ -2089,7 +2089,7 @@ int WsConnection::Disconnect(void)
 }
 
 /* 0x813FAA1C */
-int WsConnection::SendText(const char *text, SceSize length)
+inline __attribute__((always_inline)) int WsConnection::SendText(const char *text, SceSize length)
 {
 	int ret = Acquire();
 	if (ret < 0)
@@ -2117,7 +2117,7 @@ int WsConnection::SendText(const char *text, SceSize length)
 }
 
 /* 0x813FAB0A */
-int WsConnection::SendClose(void)
+inline __attribute__((always_inline)) int WsConnection::SendClose(void)
 {
 	int ret = Acquire();
 	if (ret < 0)
@@ -2145,7 +2145,7 @@ int WsConnection::SendClose(void)
 }
 
 /* 0x813FABF8 */
-int WsConnection::Receive(int *outMsgType, void *outBuf, SceSize bufSize, SceSize *outReceived)
+inline __attribute__((always_inline)) int WsConnection::Receive(int *outMsgType, void *outBuf, SceSize bufSize, SceSize *outReceived)
 {
 	if (outBuf == NULL || bufSize == 0 || outReceived == NULL)
 		return SCE_NP_WS_ERROR_INVALID_ARGUMENT;

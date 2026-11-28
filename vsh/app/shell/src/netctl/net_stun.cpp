@@ -218,7 +218,7 @@ static inline __attribute__((always_inline)) void netStunReleaseContext(NetStunC
 }
 
 /* 0x812183F8 */
-static int netStunCreateInternal(int threadPriority, SceUInt32 cpuAffinity,
+static inline __attribute__((always_inline)) int netStunCreateInternal(int threadPriority, SceUInt32 cpuAffinity,
 				 const char *serverHost, SceUInt16 serverPort,
 				 const NetStunOption *option,
 				 NetStunCallback callback, int *outId)

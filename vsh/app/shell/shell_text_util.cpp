@@ -202,7 +202,7 @@ paf::wstring shellTickText(const paf::rtc::Tick *tick, bool flag)
 }
 
 /* 0x81343D8E */
-paf::wstring shellRemainTimeText(const paf::rtc::Tick *expireTick)
+inline __attribute__((always_inline)) paf::wstring shellRemainTimeText(const paf::rtc::Tick *expireTick)
 {
 	paf::wstring defaultDash(L"-");
 	if (*expireTick == SHELL_TICK_NEVER_EXPIRES)

@@ -184,7 +184,7 @@ static inline __attribute__((always_inline)) bool validateSourceInfo(const Pictu
 	return (bytesPerPixel * source->width <= source->pitchBytes);
 }
 
-static void getYuvChromaDivisors(int subsampling, uint32_t *outDivX, uint32_t *outDivY)
+static inline __attribute__((always_inline)) void getYuvChromaDivisors(int subsampling, uint32_t *outDivX, uint32_t *outDivY)
 {
 	switch (subsampling) {
 	case PIC_YUV_444:

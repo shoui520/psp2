@@ -15,7 +15,7 @@ extern int npImpsSvcGetServiceState(int *outState);
 namespace {
 
 /* Helper to dispatch friend-sync diff sets to store sink in Sony's exact order */
-static int notifyFriendSyncDiffs(NpImpsCacheStoreSink *sink,
+static inline __attribute__((always_inline)) int notifyFriendSyncDiffs(NpImpsCacheStoreSink *sink,
 				 bool firstLoad,
 				 const NpImpsCacheNpIdSet *removedAccepted,
 				 const NpImpsCacheNpIdSet *removedPending,
@@ -42,7 +42,7 @@ static int notifyFriendSyncDiffs(NpImpsCacheStoreSink *sink,
 	return ret;
 }
 
-static int notifyBlockSyncDiffs(NpImpsCacheStoreSink *sink,
+static inline __attribute__((always_inline)) int notifyBlockSyncDiffs(NpImpsCacheStoreSink *sink,
 				bool firstLoad,
 				const NpImpsCacheNpIdSet *added,
 				const NpImpsCacheNpIdSet *removed)

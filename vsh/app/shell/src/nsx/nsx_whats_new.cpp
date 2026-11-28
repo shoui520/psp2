@@ -776,7 +776,7 @@ int NsxWhatsNewAccessorImpl::SyncImagesAndCommit(const paf::string &destXmlPath,
 }
 
 /* 0x8122E982 */
-int NsxWhatsNewAccessorImpl::StreamFilterHttpToTemp(paf::HttpFile *httpFile,
+inline __attribute__((always_inline)) int NsxWhatsNewAccessorImpl::StreamFilterHttpToTemp(paf::HttpFile *httpFile,
 						    paf::common::SharedPtr<paf::File> outFile,
 						    paf::list<NsxImagePair> *outImages)
 {

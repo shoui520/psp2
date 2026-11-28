@@ -266,7 +266,7 @@ inline __attribute__((always_inline)) int Session::StartReceiveThread(void)
 }
 
 /* 0x813B0AD0: StopReceiveThread */
-void Session::StopReceiveThread(void)
+inline __attribute__((always_inline)) void Session::StopReceiveThread(void)
 {
 	if (!m_receiveThreadRunning)
 		return;

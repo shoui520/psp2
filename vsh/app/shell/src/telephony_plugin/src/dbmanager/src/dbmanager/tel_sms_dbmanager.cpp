@@ -63,7 +63,7 @@ static paf::string joinInt64Csv(const paf::vector<SceInt64> &values)
 	return joined;
 }
 
-static paf::string joinQuotedPhonesCsv(const paf::vector<TelSmsAddress> &addresses)
+static inline __attribute__((always_inline)) paf::string joinQuotedPhonesCsv(const paf::vector<TelSmsAddress> &addresses)
 {
 	paf::string joined("");
 	for (SceSize idx = 0; idx < addresses.size(); ++idx) {

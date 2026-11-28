@@ -822,7 +822,7 @@ int CacheIoEngine::loadSyncBlock(uint8_t slotIdx, bool useSecondHalf, int64_t al
 }
 
 /* 0x81204534 */
-int CacheIoEngine::readSync(uint8_t streamId, int64_t offset, uint32_t length,
+inline __attribute__((always_inline)) int CacheIoEngine::readSync(uint8_t streamId, int64_t offset, uint32_t length,
                             void **outPtr, uint8_t *outDidIo, uint32_t *outAvail)
 {
     if (m_callbacksSet == 0)

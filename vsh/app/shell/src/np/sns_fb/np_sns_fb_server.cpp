@@ -1181,7 +1181,7 @@ NpSnsFbJobItem::~NpSnsFbJobItem()
 {
 }
 
-void NpSnsFbJobItem::unlinkFromQueue()
+inline __attribute__((always_inline)) void NpSnsFbJobItem::unlinkFromQueue()
 {
 	NpSnsFbJobItem **headPtr = NULL;
 	NpSnsFbJobItem **tailPtr = NULL;
@@ -1302,7 +1302,7 @@ inline __attribute__((always_inline)) NpSnsFbJobItem *NpSnsFbJobQueue::findJobLo
 	return NULL;
 }
 
-void NpSnsFbJobQueue::drainFinishedByState(int targetState, bool destroyItem)
+inline __attribute__((always_inline)) void NpSnsFbJobQueue::drainFinishedByState(int targetState, bool destroyItem)
 {
 	for (;;) {
 		NpSnsFbJobItem *found = NULL;

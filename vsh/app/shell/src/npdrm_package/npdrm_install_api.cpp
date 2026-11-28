@@ -905,7 +905,7 @@ static inline __attribute__((always_inline)) int readContentInfoInternal(SceNpDr
 
 extern "C" {
 
-SceSize npDrmGetChunkSlotSize(void)
+inline __attribute__((always_inline)) SceSize npDrmGetChunkSlotSize(void)
 {
 	return sizeof(NpDrmChunkSlot);
 }
