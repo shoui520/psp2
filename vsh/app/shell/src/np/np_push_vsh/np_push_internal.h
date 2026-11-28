@@ -621,7 +621,6 @@ extern int npWebSocketAddRequestHeader(void *wsHandle, const char *name, SceSize
 				       const char *value, SceSize valueLen);
 extern int npWebSocketConnect(void *wsHandle, char *respHeaderBuf, SceSize respHeaderBufSize,
 			      SceSize *outRespHeaderSize);
-extern int npWebSocketDisconnect(void *wsHandle);
 extern int npWebSocketSendText(void *wsHandle, const char *text, SceSize length);
 extern int npWebSocketSendClose(void *wsHandle);
 extern int npWebSocketReceive(void *wsHandle, int *outOpcode, void *buffer,
@@ -1036,7 +1035,12 @@ public:
 		    ConnectionResponseInfo *outRespInfo);
 	int Disconnect(void);
 	int DisconnectWithCancelScope(NpPushHandle *cancelHandle);
-	int SendClose(void);
+	inline __attribute__((always_inline)) int SendClose(void)
+	{
+		if (m_wsHandle == NULL)
+			return SCE_NP_PUSH_ERROR_NOT_CONNECTED;
+		return npWebSocketSendClose(m_wsHandle);
+	}
 	int SendPacket(const Packet *packet);
 	int ReceivePacket(RefPtr<Packet> *outPacket);
 	int ParseOnlineIdHeader(const char *headerName, NpPushOnlineIdData *outList,
@@ -1157,7 +1161,6 @@ public:
 	~Request();
 
 	int Start(Session *session, NpPushHandle *cancelHandle);
-	void Cancel(void);
 	void AbortAndUnlink(void);
 	void UnlinkIfFinished(RefPtr<Request> *outSelf);
 	void InvokeHandler(void);
@@ -1222,7 +1225,11 @@ public:
 
 	UserRequest(UserRequestType requestType, const NpPushOnlineId *onlineId,
 		    UserRequestCallback callback, void *userContext);
-	~UserRequest();
+	inline __attribute__((always_inline)) ~UserRequest()
+	{
+		SceNpCommonPs4_1543D7EE(&m_onlineId);
+		SceNpCommonPs4_BA23AD76(this);
+	}
 
 	UserRequestType GetType(void) const { return m_type; }
 	UserRequestState GetState(void) const { return m_state; }
@@ -1232,7 +1239,11 @@ public:
 	int GetResult(void) const { return m_result; }
 	void SetResult(int result) { m_result = result; }
 	int AttachToUserContext(UserContext *userCtx, bool *outAttached);
-	void InvokeCallback(void);
+	inline __attribute__((always_inline)) void InvokeCallback(void)
+	{
+		if (m_callback != NULL)
+			m_callback(m_result, m_userContext);
+	}
 
 private:
 	UserRequestType m_type;
@@ -1250,15 +1261,53 @@ public:
 	UserRequestList();
 	~UserRequestList();
 
-	int Init(void);
-	void Finalize(void);
+	inline __attribute__((always_inline)) int Init(void)
+	{
+		if (m_initialized)
+			return SCE_NP_PUSH_ERROR_ALREADY_INITIALIZED;
+
+		int ret = SceNpCommonPs4_8AA7E995(&m_mutex, "SceNpPushUserRequestList", 1);
+		if (ret < 0)
+			return ret;
+
+		m_registered.SetAllocator(GetAllocator());
+		m_running.SetAllocator(GetAllocator());
+		m_finished.SetAllocator(GetAllocator());
+		m_initialized = true;
+		return 0;
+	}
+	inline __attribute__((always_inline)) void Finalize(void)
+	{
+		if (!m_initialized)
+			return;
+
+		{
+			ScopedLock lock(&m_mutex);
+			m_registered.Clear();
+			m_running.Clear();
+			m_finished.Clear();
+		}
+		SceNpCommonPs4_63EED478(&m_mutex);
+		m_initialized = false;
+	}
 	int Register(const RefPtr<UserRequest> &request);
 	int SetRunning(const RefPtr<UserRequest> &request);
 	int SetFinished(const RefPtr<UserRequest> &request, int result);
 	int SetFinishedAll(int result);
 	void FindByRequestId(int requestId, RefPtr<UserRequest> *outRequest);
 	int FinishAllPending(int result);
-	bool PopRegistered(RefPtr<UserRequest> *outRequest);
+	inline __attribute__((always_inline)) bool PopRegistered(RefPtr<UserRequest> *outRequest)
+	{
+		if (!m_initialized || outRequest == NULL)
+			return false;
+
+		ScopedLock lock(&m_mutex);
+		if (m_registered.Empty())
+			return false;
+		*outRequest = m_registered.Begin()->value;
+		m_registered.Erase(m_registered.Begin());
+		return true;
+	}
 	bool PopFinished(RefPtr<UserRequest> *outRequest);
 	bool HasPending(void) const;
 
@@ -1374,8 +1423,6 @@ public:
 	int Start(void);
 	int Stop(void);
 
-	int Connect(const NpPushOnlineId *onlineId, bool isReconnect);
-	int Disconnect(void);
 	int SendRequest(const RefPtr<Request> &request);
 	int PostCommandChecked(const SessionCmd *cmd, const SceUInt32 *allowedStateMask);
 	int PostConnectCommand(void);
@@ -1485,7 +1532,7 @@ public:
 	inline __attribute__((always_inline)) void CancelPendingRequests(void)
 	{
 		if (!m_activeRequest.IsNull()) {
-			m_activeRequest->Cancel();
+			m_activeRequest->SetResultError(SCE_NP_PUSH_ERROR_ABORTED, 0);
 			m_activeRequest.Reset();
 		}
 		if (!m_pendingUserRequest.IsNull())
@@ -1798,8 +1845,7 @@ enum CtlCmdType {
 
 class CtlCmd {
 public:
-	CtlCmd();
-	explicit CtlCmd(CtlCmdType cmdType);
+	explicit CtlCmd(CtlCmdType cmdType = CTL_CMD_START);
 	virtual ~CtlCmd();
 
 	CtlCmdType type;

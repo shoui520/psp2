@@ -27,12 +27,6 @@ static int NoOpSessionCallback(IPMI::Session *session)
 	return 0;
 }
 
-static int AsmAsyncAdapter(IPMI::Session *session, SceUInt32 requestId, SceUInt32 methodId,
-			   const IPMI::DataInfo *inList, SceUInt32 inCount)
-{
-	return npAsmVshIpcOnAsyncMethod(session, requestId, methodId, inList, inCount);
-}
-
 /* 0x815490B8: SceNpService registered services table */
 static const ServiceDescriptor kNpServiceDescriptors[] = {
 	{
@@ -51,14 +45,14 @@ static const ServiceDescriptor kNpServiceDescriptors[] = {
 		1, 0, 0, 32,
 		npGamePresenceIpcCreateRequest,
 		npGamePresenceIpcDestroyRequest,
-		npGamePresenceIpcAbortRequest,
+		OnGamePresenceIpcFinished,
 		0
 	},
 	{
 		0x30000U, 0x3FFFFU, 2, "SceNpAsmClient",
 		NULL, NULL,
 		NoOpSessionCallback, NoOpSessionCallback,
-		npAsmVshIpcOnSyncMethod, AsmAsyncAdapter,
+		npAsmVshIpcOnSyncMethod, npAsmVshIpcOnAsyncMethod,
 		1, 0, 0, 0,
 		NULL, NULL, NULL, 0
 	},

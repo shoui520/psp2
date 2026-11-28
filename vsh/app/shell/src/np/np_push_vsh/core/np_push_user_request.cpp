@@ -61,13 +61,6 @@ UserRequest::UserRequest(UserRequestType requestType, const NpPushOnlineId *onli
 		SceNpCommonPs4_B0BAB9BE(&m_onlineId);
 }
 
-/* 0x813AEB8C */
-UserRequest::~UserRequest()
-{
-	SceNpCommonPs4_1543D7EE(&m_onlineId);
-	SceNpCommonPs4_BA23AD76(this);
-}
-
 /* 0x813AEBAA */
 int UserRequest::AttachToUserContext(UserContext *userCtx, bool *outAttached)
 {
@@ -82,13 +75,6 @@ int UserRequest::AttachToUserContext(UserContext *userCtx, bool *outAttached)
 	return 0;
 }
 
-/* 0x813AEBC4 */
-void UserRequest::InvokeCallback(void)
-{
-	if (m_callback != NULL)
-		m_callback(m_result, m_userContext);
-}
-
 /* 0x813AEBE0 */
 UserRequestList::UserRequestList() : m_initialized(false)
 {
@@ -101,39 +87,6 @@ UserRequestList::~UserRequestList()
 	NP_PUSH_ASSERT(!m_initialized, "~UserRequestList",
 		       "core\\np_push_user_request.cpp", 118, "!m_initialized");
 	SceNpCommonPs4_294F0B1A(&m_mutex);
-}
-
-/* 0x813AECE0 */
-int UserRequestList::Init(void)
-{
-	if (m_initialized)
-		return SCE_NP_PUSH_ERROR_ALREADY_INITIALIZED;
-
-	int ret = SceNpCommonPs4_8AA7E995(&m_mutex, "SceNpPushUserRequestList", 1);
-	if (ret < 0)
-		return ret;
-
-	m_registered.SetAllocator(GetAllocator());
-	m_running.SetAllocator(GetAllocator());
-	m_finished.SetAllocator(GetAllocator());
-	m_initialized = true;
-	return 0;
-}
-
-/* 0x813AED44 */
-void UserRequestList::Finalize(void)
-{
-	if (!m_initialized)
-		return;
-
-	{
-		ScopedLock lock(&m_mutex);
-		m_registered.Clear();
-		m_running.Clear();
-		m_finished.Clear();
-	}
-	SceNpCommonPs4_63EED478(&m_mutex);
-	m_initialized = false;
 }
 
 /* 0x813AEDAC */
@@ -229,19 +182,6 @@ int UserRequestList::SetFinishedAll(int result)
 		SetFinishedImpl(req, result);
 	}
 	return 0;
-}
-
-bool UserRequestList::PopRegistered(RefPtr<UserRequest> *outRequest)
-{
-	if (!m_initialized || outRequest == NULL)
-		return false;
-
-	ScopedLock lock(&m_mutex);
-	if (m_registered.Empty())
-		return false;
-	*outRequest = m_registered.Begin()->value;
-	m_registered.Erase(m_registered.Begin());
-	return true;
 }
 
 bool UserRequestList::PopFinished(RefPtr<UserRequest> *outRequest)

@@ -70,7 +70,8 @@ int Context::ConnectSession(bool isReconnect)
 	if (!m_hasSessionOnlineId)
 		return SCE_NP_PUSH_ERROR_USER_NOT_FOUND;
 
-	return m_session->Connect(&m_sessionOnlineId, isReconnect);
+	(void)isReconnect;
+	return m_session->PostConnectCommand();
 }
 
 /* 0x813AFAD0: UpdateInitialSessionStatus */

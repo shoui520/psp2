@@ -247,7 +247,7 @@ int Packet::SetTranId(const char *tranId)
 }
 
 /* 0x813AD848: SetOnlineId */
-int Packet::SetOnlineId(const NpPushOnlineId *onlineId)
+inline __attribute__((always_inline)) int Packet::SetOnlineId(const NpPushOnlineId *onlineId)
 {
 	NP_PUSH_ASSERT(m_root != NULL, "SetOnlineId", "core\\np_push_packet.cpp", 274,
 		       "m_root != NULL");

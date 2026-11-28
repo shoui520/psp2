@@ -253,7 +253,7 @@ int IpmiServer::StopDispatch(void)
 	return 0;
 }
 
-int IpmiServer::DispatchLoop(void)
+inline __attribute__((always_inline)) int IpmiServer::DispatchLoop(void)
 {
 	int ret = m_ipmiServer->runDispatcher(m_workBuf, m_workBufSize);
 	return (ret >= 0) ? 0 : ret;

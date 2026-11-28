@@ -1194,12 +1194,6 @@ static void *resolverAlloc(SceSize size, int rid, const char *name, void *user)
 	return npRtHeapAlloc(size, NULL);
 }
 
-/* 0x8130DCB4 */
-static void resolverFree(void *ptr, int rid, const char *name, void *user)
-{
-	npRtResolverFree(ptr, rid, name, user);
-}
-
 /* 0x8130D760 */
 static inline __attribute__((always_inline)) void udpClientInit(NpPollingUdpClient *client)
 {
@@ -1229,7 +1223,7 @@ static int udpClientOpen(NpPollingUdpClient *client)
 
 	SceNetResolverParam param;
 	param.allocate = resolverAlloc;
-	param.free = resolverFree;
+	param.free = npRtResolverFree;
 	param.user = NULL;
 	client->aborted = 0;
 
@@ -1841,22 +1835,16 @@ static int stateClosingHandler(NpPollingSession *session, int *nextState)
 	return ret;
 }
 
-/* 0x8130E750: State 0 / 5 (ERROR / STOPPED) handler */
-static int stateInvalidHandler(NpPollingSession *session, int *nextState)
-{
-	return npRtStateInvalid(session, nextState);
-}
-
 typedef int (*NpPollingStateHandler)(NpPollingSession *session, int *nextState);
 
 /* 0x8154615C */
 static const NpPollingStateHandler kStateHandlers[6] = {
-	stateInvalidHandler,
+	reinterpret_cast<NpPollingStateHandler>(npRtStateInvalid),
 	stateIdleHandler,
 	stateConnectingHandler,
 	stateRunningHandler,
 	stateClosingHandler,
-	stateInvalidHandler
+	reinterpret_cast<NpPollingStateHandler>(npRtStateInvalid)
 };
 
 /* 0x8130E44A */

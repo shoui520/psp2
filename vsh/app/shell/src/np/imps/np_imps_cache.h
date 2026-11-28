@@ -136,7 +136,7 @@ private:
 class NpImpsCacheRosterData : public paf::common::RefObj {
 public:
 	NpImpsCacheRosterData();
-	virtual ~NpImpsCacheRosterData();
+	virtual ~NpImpsCacheRosterData() {}
 
 	static int CreateFromRosterEntry(NpImpsCacheRosterData **outData,
 					 const NpRosterFriendEntry *entry);

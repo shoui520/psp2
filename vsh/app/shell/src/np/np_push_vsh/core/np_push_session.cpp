@@ -147,34 +147,6 @@ inline __attribute__((always_inline)) int Session::Stop(void)
 	return 0;
 }
 
-/* 0x813B04B0: Connect */
-int Session::Connect(const NpPushOnlineId *onlineId, bool isReconnect)
-{
-	if (!m_initialized || onlineId == NULL)
-		return SCE_NP_PUSH_ERROR_INVALID_ARGUMENT;
-
-	{
-		ScopedLock lock(&m_mutex);
-		SceNpCommonPs4_AEC0DAC5(&m_connectOnlineId, onlineId);
-		m_isReconnect = isReconnect;
-	}
-
-	SessionCmd cmd(SESSION_CMD_CONNECT);
-	return m_cmdQueue.Push(&cmd);
-}
-
-/* 0x813B0550: Disconnect */
-int Session::Disconnect(void)
-{
-	if (!m_initialized)
-		return SCE_NP_PUSH_ERROR_NOT_INITIALIZED;
-
-	SceNpCommonPs4_6B8D9291(&m_cancelHandle);
-
-	SessionCmd cmd(SESSION_CMD_DISCONNECT);
-	return m_cmdQueue.Push(&cmd);
-}
-
 /* 0x813B05E0: SendRequest */
 int Session::SendRequest(const RefPtr<Request> &request)
 {
@@ -228,7 +200,7 @@ int Session::OpenConnection(const NpPushOnlineId *onlineId, bool isReconnect,
 }
 
 /* 0x813B0910: ShutdownConnection */
-void Session::ShutdownConnection(void)
+inline __attribute__((always_inline)) void Session::ShutdownConnection(void)
 {
 	NP_PUSH_ASSERT(m_initialized, "ShutdownConnection",
 		       "core\\np_push_session.cpp", 418, "m_initialized");

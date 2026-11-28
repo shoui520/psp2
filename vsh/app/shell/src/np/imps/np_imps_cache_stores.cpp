@@ -174,11 +174,6 @@ NpImpsCacheRosterData::NpImpsCacheRosterData()
 	m_updateDate = 0;
 }
 
-/* 0x813076BE */
-NpImpsCacheRosterData::~NpImpsCacheRosterData()
-{
-}
-
 /* 0x813076D4 */
 void NpImpsCacheRosterData::SetRelationAndDate(int relation, const paf::rtc::Tick *date)
 {

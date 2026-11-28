@@ -652,7 +652,7 @@ int Ctl::StateConnecting(const CtlCmd *cmd)
 		CancelReconnect();
 		m_state = CTL_STATE_DISCONNECTING;
 		if (m_context != NULL && m_context->GetSession() != NULL)
-			m_context->GetSession()->Disconnect();
+			m_context->GetSession()->PostDisconnectCommand();
 		return 0;
 
 	case CTL_CMD_USER_REQUEST: {
@@ -706,7 +706,7 @@ int Ctl::StateEstablished(const CtlCmd *cmd)
 		CancelReconnect();
 		m_state = CTL_STATE_DISCONNECTING;
 		if (m_context != NULL && m_context->GetSession() != NULL)
-			m_context->GetSession()->Disconnect();
+			m_context->GetSession()->PostDisconnectCommand();
 		return 0;
 
 	case CTL_CMD_USER_REQUEST: {

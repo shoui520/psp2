@@ -10,17 +10,6 @@ namespace Np {
 namespace Push {
 
 /* 0x813ACEF8 */
-CtlCmd::CtlCmd()
-	: type(CTL_CMD_START),
-	  statusCode(0),
-	  retryIntervalSec(0),
-	  target(NULL),
-	  payload(NULL),
-	  extraStatus(0)
-{
-}
-
-/* 0x813ACEF8 */
 CtlCmd::CtlCmd(CtlCmdType cmdType)
 	: type(cmdType),
 	  statusCode(0),

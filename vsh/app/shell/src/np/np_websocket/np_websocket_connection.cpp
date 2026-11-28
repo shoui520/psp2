@@ -1677,7 +1677,7 @@ int WsStateContext::RemoveControlEvent(WsSendEventBase *event)
  * WsConnection Lifecycle & Operations (0x813FACF0..0x813FBA03)
  * ============================================================================ */
 
-WsConnection::WsConnection()
+inline __attribute__((always_inline)) WsConnection::WsConnection()
 	: m_refCount(0),
 	  m_destroyRequested(0),
 	  m_aborted(0),
@@ -2259,14 +2259,6 @@ int npWebSocketConnect(void *wsHandle, char *respHeaderBuf, SceSize respHeaderBu
 		return SCE_NP_WS_ERROR_INVALID_ARGUMENT;
 	return static_cast<sce::Np::WebSocket::WsConnection *>(wsHandle)->Connect(
 		respHeaderBuf, respHeaderBufSize, outRespHeaderSize);
-}
-
-/* Disconnect wrapper */
-int npWebSocketDisconnect(void *wsHandle)
-{
-	if (wsHandle == NULL)
-		return SCE_NP_WS_ERROR_INVALID_ARGUMENT;
-	return static_cast<sce::Np::WebSocket::WsConnection *>(wsHandle)->Disconnect();
 }
 
 /* 0x813FAA1C */

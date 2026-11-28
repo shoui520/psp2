@@ -435,7 +435,7 @@ static int PostGamePresenceAction(GamePresenceAction action, int appId, int requ
 }
 
 /* 0x813B9DF8 */
-static int OnGamePresenceIpcFinished(IPMI::Session *session, int requestId)
+int OnGamePresenceIpcFinished(IPMI::Session *session, int requestId)
 {
 	return npIpc2ServerFinishRequest(session, 1, requestId);
 }
@@ -496,12 +496,6 @@ int npGamePresenceIpcDestroyRequest(IPMI::Session *session, int requestId)
 	(void)session;
 	(void)requestId;
 	return 0;
-}
-
-/* 0x813B9DF8 */
-int npGamePresenceIpcAbortRequest(IPMI::Session *session, int requestId)
-{
-	return OnGamePresenceIpcFinished(session, requestId);
 }
 
 /* 0x813B9D2C / 0x813B9E04 */

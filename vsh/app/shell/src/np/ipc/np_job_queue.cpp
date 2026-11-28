@@ -162,7 +162,7 @@ int NpThreadBase::Create(const char *name, int priority, SceSize stackSize)
 	return 0;
 }
 
-int NpThreadBase::Start()
+__attribute__((noinline)) int NpThreadBase::Start()
 {
 	NpThreadBase *self = this;
 	int ret = sceKernelStartThread(m_threadId, sizeof(self), &self);
@@ -418,11 +418,10 @@ int NpJobQueue::Start()
 
 	m_stopRequested = 0;
 	int ret = m_worker->Start();
-	if (ret < 0) {
-		m_stopRequested = 1;
-		return ret;
-	}
-	return 0;
+	if (ret >= 0)
+		return 0;
+	m_stopRequested = 1;
+	return ret;
 }
 
 /* 0x813261E6 */

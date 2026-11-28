@@ -233,7 +233,6 @@ int Connection::Connect(NpPushHandle *cancelHandle, const char *fqdn,
 	m_recvBuffer = static_cast<char *>(
 		SceNpCommonPs4_AA980113(GetAllocator(), m_recvBufferSize));
 	if (m_recvBuffer == NULL) {
-		npWebSocketDisconnect(wsHandle);
 		npWebSocketDestroy(wsHandle);
 		return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
 	}
@@ -246,7 +245,6 @@ int Connection::Connect(NpPushHandle *cancelHandle, const char *fqdn,
 int Connection::Disconnect(void)
 {
 	if (m_wsHandle != NULL) {
-		npWebSocketDisconnect(m_wsHandle);
 		npWebSocketDestroy(m_wsHandle);
 		m_wsHandle = NULL;
 	}
@@ -255,14 +253,6 @@ int Connection::Disconnect(void)
 		m_recvBuffer = NULL;
 	}
 	return 0;
-}
-
-/* 0x813B5240: SendClose */
-int Connection::SendClose(void)
-{
-	if (m_wsHandle == NULL)
-		return SCE_NP_PUSH_ERROR_NOT_CONNECTED;
-	return npWebSocketSendClose(m_wsHandle);
 }
 
 /* 0x813B5288: SendPacket */

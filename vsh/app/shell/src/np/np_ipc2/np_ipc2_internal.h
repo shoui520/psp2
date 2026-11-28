@@ -615,7 +615,7 @@ extern int npGamePresenceIpcOnAsyncMethod(IPMI::Session *session, SceUInt32 requ
 extern int npGamePresenceIpcCreateRequest(IPMI::Session *session, const void *optionBuf,
 					  SceSize optionSize, int *outRequestId);
 extern int npGamePresenceIpcDestroyRequest(IPMI::Session *session, int requestId);
-extern int npGamePresenceIpcAbortRequest(IPMI::Session *session, int requestId);
+extern int OnGamePresenceIpcFinished(IPMI::Session *session, int requestId);
 
 extern int npAsmVshIpcOnSyncMethod(IPMI::Session *session, SceUInt32 methodId,
 				   const IPMI::DataInfo *inList, SceUInt32 inCount,

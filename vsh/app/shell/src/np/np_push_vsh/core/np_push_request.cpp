@@ -73,7 +73,7 @@ void Request::Destroy(Request *request)
 }
 
 /* 0x813B585A */
-Request::Request(RequestType requestType, const NpPushOnlineId *onlineId,
+inline __attribute__((always_inline)) Request::Request(RequestType requestType, const NpPushOnlineId *onlineId,
 		 const RefPtr<Packet> &sendPacket, Handler *handler, void *userContext)
 	: m_type(requestType),
 	  m_state(REQUEST_STATE_IDLE),
@@ -166,12 +166,6 @@ int Request::Start(Session *session, NpPushHandle *cancelHandle)
 	}
 
 	return 0;
-}
-
-/* 0x813B5C80: Cancel */
-void Request::Cancel(void)
-{
-	SetResultError(SCE_NP_PUSH_ERROR_ABORTED, 0);
 }
 
 /* 0x813B5B32 */
