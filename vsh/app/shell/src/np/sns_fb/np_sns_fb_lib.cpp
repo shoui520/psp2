@@ -125,10 +125,6 @@ struct NpSnsFbTextBuffer {
  * ============================================================================ */
 
 /* 0x813F85B4, 0x813F85CA */
-NpSnsFbAllocObject::NpSnsFbAllocObject()
-{
-}
-
 NpSnsFbAllocObject::~NpSnsFbAllocObject()
 {
 }

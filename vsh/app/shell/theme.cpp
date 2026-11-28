@@ -187,6 +187,7 @@ int shellThemeLoad(void)
 
 void shellThemeCheckLicense(void)
 {
+#ifdef FW_TYPE_CEX
 	string current = shellThemeGetCurrent();
 	int actType;
 	int versionFlag;
@@ -198,6 +199,7 @@ void shellThemeCheckLicense(void)
 	    sceNpDrmCheckActData(&actType, &versionFlag, &accountId, &startTime, &expirationTime) ==
 	    (int)SHELL_NPDRM_ERROR_EXPIRED)
 		shellSystemNoticeRequest(0, -1, NULL);
+#endif
 }
 
 /* s_theme (the default's when none) given to livespace_db, the wallpaper and current_theme
@@ -250,7 +252,9 @@ int shellThemeApplyPending(void)
 		s_pendingIsDefault = false;
 	}
 	shellCallbackTableAdd(shellThemeOnActivation, NULL);
+#ifdef FW_TYPE_CEX
 	shellThemeCheckLicense();
+#endif
 	return ret;
 }
 
@@ -535,8 +539,13 @@ bool shellThemeGetIconPath(const char *titleId, string *path, int type)
 
 static void shellThemeOnActivation(int result, void *arg)
 {
+#ifdef FW_TYPE_CEX
 	if (result == 0)
 		shellThemeCheckLicense();
+#else
+	(void)result;
+	(void)arg;
+#endif
 }
 
 /* --------------------------------------------------------------------------

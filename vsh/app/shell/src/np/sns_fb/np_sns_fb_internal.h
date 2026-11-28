@@ -173,7 +173,7 @@ struct NpSnsFbStreamRequest {
 /* Base class for fblib heap-allocated objects (vtable 0x8154179C) */
 class NpSnsFbAllocObject {
 public:
-	NpSnsFbAllocObject();
+	NpSnsFbAllocObject() {}
 	virtual ~NpSnsFbAllocObject();
 
 	static void *operator new(SceSize size);

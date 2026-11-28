@@ -1253,6 +1253,7 @@ static void gameGcPromoteOnInstallerUnload(void *arg)
 	promote->ChangeGcStatus();
 }
 
+#ifdef FW_TYPE_CEX
 /* Whether a title of the card is one to promote: not the system's own card title for its set
    (0x81022D90). */
 bool GameGcPromote::IsPromotable(const string &titleId)
@@ -1276,6 +1277,7 @@ bool GameGcPromote::IsPromotable(const string &titleId)
 
 	return true;
 }
+#endif
 
 /* topmenu's function 49: whether the home screen is in front */
 static inline bool gameTopmenuAtHome(void)
@@ -1873,10 +1875,12 @@ int GameGcPromote::InstallTitles(job::JobItem *job, bool noProgress, const strin
 		if (it->second == 0)
 			continue;
 
+#ifdef FW_TYPE_CEX
 		if (!IsPromotable(it->first)) {
 			ret = GAME_ERROR_CANCELED;
 			break;
 		}
+#endif
 
 		path = dir + string("/") + it->first;
 

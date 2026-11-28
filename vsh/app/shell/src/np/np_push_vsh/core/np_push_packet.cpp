@@ -509,14 +509,6 @@ bool Packet::MatchDataTypeExact(const char *pattern) const
 	return sceClibStrncmp(text, pattern, 64) == 0;
 }
 
-/* 0x813AE140: HasQuery */
-bool Packet::HasQuery(void) const
-{
-	NP_PUSH_ASSERT(m_root != NULL, "HasQuery", "core\\np_push_packet.cpp", 574,
-		       "m_root != NULL");
-	return SceNpCommonPs4_42CAF6ED(m_root, "query") != NULL;
-}
-
 /* 0x813AE180: GetQueryType */
 int Packet::GetQueryType(char *outBuf, SceSize bufSize) const
 {

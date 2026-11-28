@@ -78,6 +78,7 @@ void SystemUpdateSvc::Bgdl_8112D42A(void)
 	}
 }
 
+#ifdef FW_TYPE_CEX
 /* the IPMI service started */
 SystemUpdateResult SystemUpdateSvc::Bgdl_8112D450(void)
 {
@@ -102,6 +103,7 @@ SystemUpdateResult SystemUpdateSvc::Bgdl_8112D450(void)
 	result.detail = 0;
 	return result;
 }
+#endif
 
 /* the service started for the plugin */
 int SystemUpdateSvc::Bgdl_8112D508(Plugin *plugin, DownloadPluginObject *object)
@@ -159,7 +161,14 @@ int SystemUpdateSvc::Bgdl_8112D508(Plugin *plugin, DownloadPluginObject *object)
 		if (m_ctrl->Bgdl_81131B54() != true || m_ctrl->Bgdl_81131ABC() != true)
 			m_ctrl->Bgdl_811310CA();
 	}
+#ifdef FW_TYPE_CEX
 	Bgdl_8112D450();
+#else
+	m_server = NULL;
+	m_server = new SystemUpdateIpmiServer();
+	if (m_server != NULL && m_server->Init(this) == 0)
+		m_server->SetHandler(SYSTEM_UPDATE_METHOD_CHECK, Bgdl_8112EE7C);
+#endif
 	Bgdl_81132986(false);
 	Bgdl_81132992();
 	Bgdl_811329A2(NULL);

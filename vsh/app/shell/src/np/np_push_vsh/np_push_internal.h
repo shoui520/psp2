@@ -968,7 +968,10 @@ public:
 	int GetRetryInterval(SceUInt32 *outIntervalSec) const;
 	bool HasErrorSource(void) const;
 	int GetErrorSource(char *outBuf, SceSize bufSize) const;
-	bool HasQuery(void) const;
+	inline bool HasQuery(void) const
+	{
+		return SceNpCommonPs4_42CAF6ED(m_root, "query") != NULL;
+	}
 	int GetQueryType(char *outBuf, SceSize bufSize) const;
 	bool HasDataType(void) const;
 	int GetDataType(char *outBuf, SceSize bufSize) const;

@@ -31,6 +31,18 @@ using namespace paf;
 static bool s_platformRead = false;
 static int s_platform = CONSOLE_INFO_PLATFORM_VITA;
 
+/* (0x810F3910) */
+int consoleInfoGetPlatform(void)
+{
+	if (!s_platformRead) {
+		s_platformRead = true;
+		if (vshSblAimgrIsDolce() != 0)
+			s_platform = CONSOLE_INFO_PLATFORM_DOLCE;
+	}
+	return s_platform;
+}
+
+#ifdef FW_TYPE_CEX
 static int consoleInfoCiFormatVersion(const ConsoleInfoRecord::Field *field, char *buf,
 				      int *len);
 
@@ -54,17 +66,6 @@ static int s_committedInts[] = {
 	0x114, 0x115, 0x116, 0x117, 0x118, 0x119, 0x11A, 0x11B,
 };
 static int s_committedInt64s[] = { 3 };
-
-/* (0x810F3910) */
-int consoleInfoGetPlatform(void)
-{
-	if (!s_platformRead) {
-		s_platformRead = true;
-		if (vshSblAimgrIsDolce() != 0)
-			s_platform = CONSOLE_INFO_PLATFORM_DOLCE;
-	}
-	return s_platform;
-}
 
 /* (0x810F394C) */
 ConsoleInfoCi::ConsoleInfoCi(int entrySize)
@@ -248,3 +249,4 @@ int ConsoleInfoCiValueFile::OpenPrev()
 	}
 	return error;
 }
+#endif

@@ -2,6 +2,7 @@
  * topmenu_help.cpp: first-run tutorial/help dialogs for LiveArea, Home screen,
  * and Edit mode, backed by /CONFIG/SHELL registry keys (0x81294B24-0x81296253).
  */
+#ifdef FW_TYPE_CEX
 #include "topmenu_internal.h"
 #include <inputdevice/pad/pad.h>
 
@@ -449,3 +450,14 @@ void topmenuHelpShowEditHelp(void)
 		return;
 	g_topmenuHelpMgr->ShowEditHelp();
 }
+#else
+void topmenuHelpInit(void) {}
+void topmenuHelpTerm(void) {}
+void topmenuHelpPrepareLiveAreaIntro(void) {}
+void topmenuHelpShowLiveAreaIntro(void) {}
+void topmenuHelpCancelLiveAreaIntro(void) {}
+void topmenuHelpPrepareLiveAreaPeel(void) {}
+void topmenuHelpShowLiveAreaPeel(void) {}
+void topmenuHelpShowHomeHelp(void) {}
+void topmenuHelpShowEditHelp(void) {}
+#endif

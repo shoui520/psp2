@@ -136,6 +136,7 @@ static int consoleInfoSenderOnMtp(void);
 /* (0x810F2470) */
 int consoleInfoSenderInit(void)
 {
+#ifdef FW_TYPE_CEX
 	int state = 0;
 	int id;
 	SceNetCtlInfo info;
@@ -157,6 +158,9 @@ int consoleInfoSenderInit(void)
 	if (ret == 0)
 		return shellMtpServerSetConsoleInfoCallback(consoleInfoSenderOnMtp, 0);
 	return ret;
+#else
+	return 0;
+#endif
 }
 
 /* (0x810F251E) the network reached: its kind kept, and the records sent unless by phone */

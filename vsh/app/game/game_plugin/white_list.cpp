@@ -962,6 +962,7 @@ static int gameWhiteListTeleportInstall(common::SharedPtr<File> file)
  */
 int gameWhiteListDownload(void)
 {
+#ifdef FW_TYPE_CEX
 	int ret = 0;
 	GameWhiteListVersion current;
 	GameWhiteListVersion update;
@@ -1178,6 +1179,9 @@ int gameWhiteListDownload(void)
 	if (buf != NULL)
 		delete[] buf;
 	return ret;
+#else
+	return 0;
+#endif
 }
 
 /*
@@ -1186,6 +1190,7 @@ int gameWhiteListDownload(void)
  */
 static int gameWhiteListCheck(const string &path, const string &titleId, bool *allowed)
 {
+#ifdef FW_TYPE_CEX
 	*allowed = false;
 
 	int launchCheck = 0;
@@ -1225,6 +1230,12 @@ static int gameWhiteListCheck(const string &path, const string &titleId, bool *a
 	else
 		*allowed = listed == 0;
 	return 0;
+#else
+	(void)path;
+	(void)titleId;
+	*allowed = true;
+	return 0;
+#endif
 }
 
 /* a Vita application checked against list_launch_vita.dat (0x810A4A24) */
@@ -1254,6 +1265,7 @@ int gameWhiteListEmuCheck(const string &titleId, bool *allowed)
 /* whether applications are checked: /CONFIG/SYSTEM/launch_check unset or 0 (0x810A4B20) */
 bool gameWhiteListCheckIsOn(void)
 {
+#ifdef FW_TYPE_CEX
 	int launchCheck = 0;
 	bool on = false;
 
@@ -1262,6 +1274,9 @@ bool gameWhiteListCheckIsOn(void)
 	else if (launchCheck == 0)
 		on = true;
 	return on;
+#else
+	return false;
+#endif
 }
 
 /* the teleport list's file read, for the teleport application (0x810A4B6C) */

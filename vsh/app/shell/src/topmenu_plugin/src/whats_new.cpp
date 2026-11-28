@@ -2,6 +2,7 @@
  * whats_new.cpp: LiveArea Home "What's New" promotional banner manager and
  * NSX material refresh job (0x81282C3C-0x8128430B).
  */
+#ifdef FW_TYPE_CEX
 #include "topmenu_internal.h"
 #include <graphics/surface/surface_pool.h>
 #include <graphics/graphmem/graphmem.h>
@@ -646,3 +647,12 @@ void topmenuWhatsNewOnAgeChanged(void)
 	if (g_topmenuWhatsNewMgr != NULL)
 		g_topmenuWhatsNewMgr->OnAgeChanged();
 }
+#else
+void topmenuWhatsNewInit(void) {}
+void topmenuWhatsNewTerm(void) {}
+void topmenuWhatsNewShow(void) {}
+void topmenuWhatsNewHide(void) {}
+void topmenuWhatsNewCheckRefresh(void) {}
+void topmenuWhatsNewForceRefresh(void) {}
+void topmenuWhatsNewOnAgeChanged(void) {}
+#endif
