@@ -248,7 +248,7 @@ public:
 
 AuthScreenLockStore *AuthScreenLockStore::s_instance = NULL;
 
-AuthScreenLockStore::AuthScreenLockStore() : m_attemptsLeft(-1), m_lockUntilSec(0)
+inline __attribute__((always_inline)) AuthScreenLockStore::AuthScreenLockStore() : m_attemptsLeft(-1), m_lockUntilSec(0)
 {
 }
 
@@ -384,7 +384,7 @@ public:
 
 AuthParentalStore *AuthParentalStore::s_instance = NULL;
 
-AuthParentalStore::AuthParentalStore()
+inline __attribute__((always_inline)) AuthParentalStore::AuthParentalStore()
 {
 }
 
@@ -1326,7 +1326,7 @@ void AuthSession::LoadStores()
 	AuthScreenLockStore::GetInstance()->Load();
 }
 
-AuthPasscodeStoreBase *AuthSession::ResolveStore(SceInt16 storeKind)
+inline __attribute__((always_inline)) AuthPasscodeStoreBase *AuthSession::ResolveStore(SceInt16 storeKind)
 {
 	if (storeKind == AUTH_STORE_PARENTAL_DIALOG || storeKind == AUTH_STORE_PARENTAL_OVERLAY)
 		return AuthParentalStore::GetInstance();

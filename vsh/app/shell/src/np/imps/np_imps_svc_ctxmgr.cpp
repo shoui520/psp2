@@ -156,7 +156,7 @@ NpImpsSvcDeleteFriendContext::NpImpsSvcDeleteFriendContext(SceUInt32 contextId,
 }
 
 /* 0x812FDF02 */
-int NpImpsSvcDeleteFriendContext::DoRosterRequest()
+inline __attribute__((always_inline)) int NpImpsSvcDeleteFriendContext::DoRosterRequest()
 {
 	if (IsAborted())
 		return NP_IMPS_SVC_ERROR_ABORTED;
@@ -205,7 +205,7 @@ NpImpsSvcDeleteBlockContext::NpImpsSvcDeleteBlockContext(SceUInt32 contextId,
 }
 
 /* 0x812FDFD6 */
-int NpImpsSvcDeleteBlockContext::DoRosterRequest()
+inline __attribute__((always_inline)) int NpImpsSvcDeleteBlockContext::DoRosterRequest()
 {
 	if (IsAborted())
 		return NP_IMPS_SVC_ERROR_ABORTED;
@@ -266,7 +266,7 @@ NpImpsSvcRequestFriendContext::NpImpsSvcRequestFriendContext(SceUInt32 contextId
 }
 
 /* 0x812FFBBE */
-int NpImpsSvcRequestFriendContext::DoRosterRequest()
+inline __attribute__((always_inline)) int NpImpsSvcRequestFriendContext::DoRosterRequest()
 {
 	if (IsAborted())
 		return NP_IMPS_SVC_ERROR_ABORTED;
@@ -315,7 +315,7 @@ NpImpsSvcAddBlockContext::NpImpsSvcAddBlockContext(SceUInt32 contextId, const Sc
 }
 
 /* 0x812FFCA6 */
-int NpImpsSvcAddBlockContext::DoRosterRequest()
+inline __attribute__((always_inline)) int NpImpsSvcAddBlockContext::DoRosterRequest()
 {
 	if (IsAborted())
 		return NP_IMPS_SVC_ERROR_ABORTED;
@@ -655,7 +655,7 @@ inline __attribute__((always_inline)) bool NpImpsSvcContextManager::InsertContex
 	return true;
 }
 
-void NpImpsSvcContextManager::EraseContextIdLocked(SceUInt32 contextId)
+inline __attribute__((always_inline)) void NpImpsSvcContextManager::EraseContextIdLocked(SceUInt32 contextId)
 {
 	for (SceUInt32 idx = 0; idx < m_activeCount; ++idx) {
 		if (m_activeContextIds[idx] == contextId) {

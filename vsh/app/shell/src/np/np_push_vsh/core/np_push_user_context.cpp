@@ -176,13 +176,13 @@ void UserContext::ScheduleRetry(SceUInt32 delaySec)
 }
 
 /* 0x813B2240 */
-void UserContext::CancelRetry(void)
+inline __attribute__((always_inline)) void UserContext::CancelRetry(void)
 {
 	SceNpCommonPs4_7A30E24E(&m_retryJob);
 }
 
 /* 0x813B2290 */
-void UserContext::OnRetryTimeout(void)
+inline __attribute__((always_inline)) void UserContext::OnRetryTimeout(void)
 {
 	if (m_handler != NULL)
 		m_handler->OnUserContextRetryTimer(this);

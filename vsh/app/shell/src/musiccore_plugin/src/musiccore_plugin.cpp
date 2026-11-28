@@ -994,7 +994,7 @@ int musicCoreSetMute2(SceUInt8 mute)
 }
 
 /* 0x811CCE2C */
-int musicCoreSetAudioFocus(SceUInt8 mode)
+inline __attribute__((always_inline)) int musicCoreSetAudioFocus(SceUInt8 mode)
 {
 	if (s_musicCorePlugin == NULL || s_musicCorePlugin->GetInterface(1) == NULL)
 		return (int)0x80101301;

@@ -102,7 +102,7 @@ void Context::Finalize(void)
 }
 
 /* 0x813AF640: FindUserContext */
-UserContext *Context::FindUserContext(const NpPushOnlineId *onlineId) const
+inline __attribute__((always_inline)) UserContext *Context::FindUserContext(const NpPushOnlineId *onlineId) const
 {
 	if (onlineId == NULL)
 		return NULL;

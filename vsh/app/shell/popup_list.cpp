@@ -947,7 +947,7 @@ void PopupListInstance::DisableVisibleButtons()
 }
 
 /* Re-enable non-disabled item buttons after a child submenu closes (inlined in 0x81346CE0) */
-void PopupListInstance::RestoreVisibleButtons()
+inline __attribute__((always_inline)) void PopupListInstance::RestoreVisibleButtons()
 {
 	int generatedNum = m_listView->GetGeneratedNum();
 	for (int i = 0; i < generatedNum; ++i) {

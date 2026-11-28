@@ -88,7 +88,7 @@ int Dispatcher::Init(void)
 }
 
 /* 0x813B2850: Finalize */
-void Dispatcher::Finalize(void)
+inline __attribute__((always_inline)) void Dispatcher::Finalize(void)
 {
 	if (!m_initialized)
 		return;

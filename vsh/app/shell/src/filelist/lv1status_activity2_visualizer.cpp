@@ -2256,7 +2256,7 @@ void Lv1StatusActivityVisualizer::ShowDeleteErrorDialog(int errorCode)
 	m_errorDialogId = SceCommonGuiDialog_20B141F1(&param);
 }
 
-void Lv1StatusActivityVisualizer::CloseErrorDialog()
+inline __attribute__((always_inline)) void Lv1StatusActivityVisualizer::CloseErrorDialog()
 {
 	if (m_errorDialogId >= 0) {
 		SceCommonGuiDialog_BC311DC0(m_errorDialogId);

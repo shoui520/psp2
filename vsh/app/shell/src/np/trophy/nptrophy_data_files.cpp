@@ -1433,7 +1433,7 @@ int TrophyTransDataFile::VerifyJournal(TrophyHandle *handle,
 	return actual.Equals(*expected) ? 0 : NP_TROPHY_ERR_JOURNAL_MISMATCH;
 }
 
-int TrophyTransDataFile::ReadHeaderCounts(TrophyHandle *handle, uint32_t *outHeaderFields)
+inline __attribute__((always_inline)) int TrophyTransDataFile::ReadHeaderCounts(TrophyHandle *handle, uint32_t *outHeaderFields)
 {
 	TransHeaderRecord disk;
 	int ret = ReadRecord(handle, m_headerSection, 0, 0, &disk, sizeof(disk));

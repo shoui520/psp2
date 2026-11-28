@@ -131,7 +131,7 @@ int Session::Start(void)
 }
 
 /* 0x813B03E0: Stop */
-int Session::Stop(void)
+inline __attribute__((always_inline)) int Session::Stop(void)
 {
 	if (!m_sessionThreadRunning)
 		return 0;
@@ -241,7 +241,7 @@ void Session::ShutdownConnection(void)
 }
 
 /* 0x813B0A10: StartReceiveThread */
-int Session::StartReceiveThread(void)
+inline __attribute__((always_inline)) int Session::StartReceiveThread(void)
 {
 	if (m_receiveThreadRunning)
 		return 0;

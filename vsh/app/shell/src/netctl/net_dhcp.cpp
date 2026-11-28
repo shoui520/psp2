@@ -325,7 +325,7 @@ static NetDhcpTimer *dhcpTimerCancel(NetDhcpTimerQueue *queue, NetDhcpTimer *tim
 	return NULL;
 }
 
-static int dhcpTimerProcess(NetDhcpTimerQueue *queue)
+static inline __attribute__((always_inline)) int dhcpTimerProcess(NetDhcpTimerQueue *queue)
 {
 	SceUInt64 nowUsec = 0;
 
@@ -695,7 +695,7 @@ static void dhcpOnArpCheckDone(void *userArg)
 	dhcpScheduleLeaseTimers(client);
 }
 
-static void dhcpBeginLinkLocal(NetDhcpClient *client)
+static inline __attribute__((always_inline)) void dhcpBeginLinkLocal(NetDhcpClient *client)
 {
 	client->linkLocalState = LL_STATE_PROBING;
 

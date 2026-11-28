@@ -586,7 +586,7 @@ bool NpImpsCacheCoreImpl::NeedsBlockSyncRetry()
 }
 
 /* 0x81300EC8: event enqueue wrappers (0x81300D46..0x813017B5) */
-int NpImpsCacheCoreImpl::EnqueueImpsCoreState(int coreState, int errorCode)
+inline __attribute__((always_inline)) int NpImpsCacheCoreImpl::EnqueueImpsCoreState(int coreState, int errorCode)
 {
 	NpImpsCacheEvent *event = NULL;
 	int ret = npImpsCacheCreateCoreStateEvent(&event, &m_friendStore, &m_blockStore,

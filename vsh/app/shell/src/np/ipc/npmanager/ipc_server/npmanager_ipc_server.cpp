@@ -2073,7 +2073,7 @@ int shellSvcDisp_0A_Async(IPMI::Session *session, SceUInt32 reqId, SceUInt32 met
 }
 
 /* 0x81221BF6: SceNpCommon synchronous method dispatcher */
-static int npCommonSyncDispatch(IPMI::Session *session, SceUInt32 methodId,
+static inline __attribute__((always_inline)) int npCommonSyncDispatch(IPMI::Session *session, SceUInt32 methodId,
 				const IPMI::DataInfo *inBufs, SceUInt32 inCount,
 				IPMI::BufferInfo *outBufs, SceUInt32 outCount)
 {

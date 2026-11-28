@@ -3647,7 +3647,7 @@ static void onHdmiPromptDialogButton(SceInt32 dialogId, SceInt32 button,
 }
 
 /* 0x812770E0 */
-static void onHdmiCloseAllDialogButton(SceInt32 dialogId, SceInt32 button,
+static inline __attribute__((always_inline)) void onHdmiCloseAllDialogButton(SceInt32 dialogId, SceInt32 button,
 				       bool *handled, bool *confirmed,
 				       SceInt32 pageKey, SceInt32 targetHeight)
 {

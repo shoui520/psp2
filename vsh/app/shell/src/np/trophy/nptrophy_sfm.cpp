@@ -131,7 +131,7 @@ int TrophyConfData::GetGroup(uint32_t groupId, TrophyConfGroup **outGroup) const
 	return 0;
 }
 
-int TrophyConfData::AddTrophy(uint32_t trophyId, int orderIndex, TrophyConfEntry **outEntry)
+inline __attribute__((always_inline)) int TrophyConfData::AddTrophy(uint32_t trophyId, int orderIndex, TrophyConfEntry **outEntry)
 {
 	if (trophyId >= 128u || m_trophies[trophyId] != NULL)
 		return NP_TROPHY_ERR_INVALID_TROPHY_ID;

@@ -46,7 +46,7 @@ static inline __attribute__((always_inline)) void npOAuthClearNpssoCacheLocked(v
 	sceKernelUnlockLwMutex(ctx->mutex, 1);
 }
 
-static void npOAuthAppendFormPart(char *dest, int *remaining, const char *part)
+static inline __attribute__((always_inline)) void npOAuthAppendFormPart(char *dest, int *remaining, const char *part)
 {
 	SceSize copyLimit = (*remaining > 0) ? (SceSize)(*remaining) : 0U;
 	sceClibStrncat(dest, part, copyLimit);

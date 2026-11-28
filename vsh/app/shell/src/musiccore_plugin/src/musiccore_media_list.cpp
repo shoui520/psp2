@@ -613,7 +613,7 @@ MediaItem::MediaItem()
 
 MediaItem::~MediaItem() {}
 
-void MediaItem::reset()
+inline __attribute__((always_inline)) void MediaItem::reset()
 {
     m_codecSubType = 0;
     m_status = 2;

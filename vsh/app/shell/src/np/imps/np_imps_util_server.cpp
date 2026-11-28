@@ -303,7 +303,7 @@ const NpImpsRawMsgServerCallbacks *NpImpsUtilRawMsgMgr::FindChannel(int channelI
 }
 
 /* 0x812F1600 */
-int NpImpsUtilRawMsgMgr::BindSession(IPMI::Session *session, int channelId)
+inline __attribute__((always_inline)) int NpImpsUtilRawMsgMgr::BindSession(IPMI::Session *session, int channelId)
 {
 	m_mutex.Lock();
 	for (SessionChannelNode *cur = m_sessionChannels; cur != NULL; cur = cur->next) {

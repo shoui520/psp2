@@ -236,7 +236,7 @@ int Ctl::Stop(void)
 }
 
 /* 0x813ABCB0: PostSignedIn */
-int Ctl::PostSignedIn(const NpPushOnlineId *onlineId)
+inline __attribute__((always_inline)) int Ctl::PostSignedIn(const NpPushOnlineId *onlineId)
 {
 	if (!m_initialized || onlineId == NULL)
 		return SCE_NP_PUSH_ERROR_INVALID_ARGUMENT;
@@ -252,7 +252,7 @@ int Ctl::PostSignedIn(const NpPushOnlineId *onlineId)
 }
 
 /* 0x813ABD50: PostSignedOut */
-int Ctl::PostSignedOut(void)
+inline __attribute__((always_inline)) int Ctl::PostSignedOut(void)
 {
 	if (!m_initialized)
 		return SCE_NP_PUSH_ERROR_NOT_INITIALIZED;
@@ -432,12 +432,12 @@ void Ctl::ScheduleReconnect(SceUInt32 delaySec)
 	SceNpCommonPs4_ED3D9A81(&m_reconnectJob, effectiveDelay * 1000U, target);
 }
 
-void Ctl::CancelReconnect(void)
+inline __attribute__((always_inline)) void Ctl::CancelReconnect(void)
 {
 	SceNpCommonPs4_7A30E24E(&m_reconnectJob);
 }
 
-void Ctl::DrainFinishedUserRequests(void)
+inline __attribute__((always_inline)) void Ctl::DrainFinishedUserRequests(void)
 {
 	RefPtr<UserRequest> finishedReq;
 	while (m_userRequestList.PopFinished(&finishedReq))

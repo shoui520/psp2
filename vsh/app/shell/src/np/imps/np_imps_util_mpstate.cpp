@@ -1453,7 +1453,7 @@ NpImpsUtilMpState::~NpImpsUtilMpState()
 	m_queueMutex.Unlock();
 }
 
-NpImpsProcessHsm *NpImpsUtilMpState::FindProcessLocked(SceUID processId)
+inline __attribute__((always_inline)) NpImpsProcessHsm *NpImpsUtilMpState::FindProcessLocked(SceUID processId)
 {
 	for (ProcessNode *cur = m_processes; cur != NULL; cur = cur->next) {
 		if (cur->processId == processId)
@@ -1544,7 +1544,7 @@ int NpImpsUtilMpState::PostProcessEvent(int eventId, SceUID processId)
 }
 
 /* 0x812F4FB4 */
-int NpImpsUtilMpState::PostProcessErrorEvent(int eventId, SceUID processId, int errorCode)
+inline __attribute__((always_inline)) int NpImpsUtilMpState::PostProcessErrorEvent(int eventId, SceUID processId, int errorCode)
 {
 	return PostEvent(eventId, processId, errorCode);
 }

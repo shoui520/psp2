@@ -365,7 +365,7 @@ int TrophyStreamWrapper::BindFile(TrophyFileBase *ownedFile, bool stripSfmHeader
 	return 0;
 }
 
-int TrophyStreamWrapper::Close()
+inline __attribute__((always_inline)) int TrophyStreamWrapper::Close()
 {
 	if (m_file == NULL)
 		return 0;
@@ -438,7 +438,7 @@ TrophyPooledObject::~TrophyPooledObject()
 	}
 }
 
-void TrophyPooledObject::AddRef()
+inline __attribute__((always_inline)) void TrophyPooledObject::AddRef()
 {
 	m_refCount++;
 }
@@ -467,7 +467,7 @@ TrophyPoolBase::~TrophyPoolBase()
 	RemoveAll();
 }
 
-int TrophyPoolBase::AllocateIdLocked()
+inline __attribute__((always_inline)) int TrophyPoolBase::AllocateIdLocked()
 {
 	for (int attempt = 0; attempt < m_idSpan; ++attempt) {
 		int candidate = m_idBase + m_nextIdOffset;
@@ -555,7 +555,7 @@ int TrophyPoolBase::Add(TrophyPooledObject *obj, int *outId)
 	return 0;
 }
 
-int TrophyPoolBase::AcquireById(int id, TrophyPooledObject **outObj)
+inline __attribute__((always_inline)) int TrophyPoolBase::AcquireById(int id, TrophyPooledObject **outObj)
 {
 	if (outObj == NULL)
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
@@ -623,7 +623,7 @@ void TrophyPoolBase::RemoveAll()
 	m_mutex->Unlock();
 }
 
-void TrophyPoolBase::SuspendAll(int suspendError)
+inline __attribute__((always_inline)) void TrophyPoolBase::SuspendAll(int suspendError)
 {
 	m_mutex->Lock();
 	for (uint32_t i = 0; i < m_capacity; ++i) {
@@ -665,7 +665,7 @@ void TrophyPoolBase::EvictAutoEvictable()
 	m_mutex->Unlock();
 }
 
-TrophyPooledObject *TrophyPoolBase::GetSlot(uint32_t index) const
+inline __attribute__((always_inline)) TrophyPooledObject *TrophyPoolBase::GetSlot(uint32_t index) const
 {
 	if (index >= m_capacity)
 		return NULL;
@@ -1659,7 +1659,7 @@ int TrophyClientState::CreateStream(TrophyStreamPoolObj **outObj)
 	return 0;
 }
 
-int TrophyClientState::Connect(SceUID pid, IPMI::Session *session)
+inline __attribute__((always_inline)) int TrophyClientState::Connect(SceUID pid, IPMI::Session *session)
 {
 	m_pid = pid;
 	m_session = session;
@@ -2197,7 +2197,7 @@ bool SceNpTrophyService::IsSyncInGameDisabled() const
 	return s_debugParams[0].value != 0;
 }
 
-bool SceNpTrophyService::IsFakeTrialFlagEnabled() const
+inline __attribute__((always_inline)) bool SceNpTrophyService::IsFakeTrialFlagEnabled() const
 {
 	return s_debugParams[1].value != 0;
 }

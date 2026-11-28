@@ -289,7 +289,7 @@ static int PutGamePresenceTitleInfo(int appId, const char *overrideTitleId)
 }
 
 /* 0x813BA686: DELETE version 1 users/{onlineId}/presence/gameTitleInfo */
-static int DeleteGamePresenceTitleInfo(void)
+static inline __attribute__((always_inline)) int DeleteGamePresenceTitleInfo(void)
 {
 	SceNpId npId;
 	sceClibMemset(&npId, 0, sizeof(npId));

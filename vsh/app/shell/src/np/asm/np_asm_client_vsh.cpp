@@ -122,7 +122,7 @@ void npAsmVshTerm(void)
 }
 
 /* 0x813C0D1C */
-static void npAsmVshShowSuspendedNotice(void)
+static inline __attribute__((always_inline)) void npAsmVshShowSuspendedNotice(void)
 {
 	ImposeNotice notice;
 	paf::Plugin *imposePlugin = paf::Plugin::Find("impose_plugin");

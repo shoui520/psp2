@@ -131,7 +131,7 @@ void WsStream::ApplyMaskKey(SceUInt8 *dst, const SceUInt8 *src, SceSize len, Sce
 		dst[idx] = src[idx] ^ keyBytes[idx & 3U];
 }
 
-bool WsStream::IsControlOpcode(int opcode)
+inline __attribute__((always_inline)) bool WsStream::IsControlOpcode(int opcode)
 {
 	return (opcode & 0x8) != 0;
 }

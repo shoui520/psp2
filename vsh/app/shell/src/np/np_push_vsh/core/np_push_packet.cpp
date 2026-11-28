@@ -75,7 +75,7 @@ static const char *PresenceStatusToString(int status)
 }
 
 /* 0x813AD2E2 */
-Packet *Packet::Create(void)
+inline __attribute__((always_inline)) Packet *Packet::Create(void)
 {
 	void *rawMem = SceNpCommonPs4_0C922423(sizeof(Packet), GetAllocator());
 	if (rawMem == NULL)

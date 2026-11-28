@@ -3086,7 +3086,7 @@ TrophyTitleStorage::~TrophyTitleStorage()
 	DestroyComponents();
 }
 
-void TrophyTitleStorage::DestroyComponents()
+inline __attribute__((always_inline)) void TrophyTitleStorage::DestroyComponents()
 {
 	if (m_confStorage != NULL) {
 		delete m_confStorage;
@@ -3102,7 +3102,7 @@ void TrophyTitleStorage::DestroyComponents()
 	}
 }
 
-bool TrophyTitleStorage::IsDataCorruptionError(int err)
+inline __attribute__((always_inline)) bool TrophyTitleStorage::IsDataCorruptionError(int err)
 {
 	return isStorageFileSystemError(err) || err == NP_TROPHY_ERR_RECORD_BAD_MAGIC ||
 	       err == NP_TROPHY_ERR_RECORD_SECTION_NOT_FOUND ||
@@ -3113,7 +3113,7 @@ bool TrophyTitleStorage::IsDataCorruptionError(int err)
 	       err == NP_TROPHY_ERR_TRANS_DAT_MISSING;
 }
 
-int TrophyTitleStorage::CheckFreeSpace(uint64_t requiredUr0, uint64_t requiredUx0)
+inline __attribute__((always_inline)) int TrophyTitleStorage::CheckFreeSpace(uint64_t requiredUr0, uint64_t requiredUx0)
 {
 	uint64_t ur0Max = 0;
 	uint64_t ur0Free = 0;
@@ -3203,7 +3203,7 @@ int TrophyTitleStorage::PrepareComponents()
 	return 0;
 }
 
-int TrophyTitleStorage::EnsureOpenAndSessionReady(TrophyHandle *handle)
+inline __attribute__((always_inline)) int TrophyTitleStorage::EnsureOpenAndSessionReady(TrophyHandle *handle)
 {
 	if (m_titleRecord == NULL)
 		return NP_TROPHY_ERR_STORAGE_NOT_OPEN;

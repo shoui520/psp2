@@ -1238,7 +1238,7 @@ int NpSnsFbJobItem::cancel(int cancelError)
 }
 
 /* 0x81341704 / 0x8134172E / 0x813417B0 / 0x813417BE */
-NpSnsFbJobWorkerThread::NpSnsFbJobWorkerThread(NpSnsFbJobQueue *queue)
+inline __attribute__((always_inline)) NpSnsFbJobWorkerThread::NpSnsFbJobWorkerThread(NpSnsFbJobQueue *queue)
 	: m_queue(queue),
 	  m_reservedWord(0),
 	  m_exitRequested(0)
@@ -1285,7 +1285,7 @@ NpSnsFbJobQueue::~NpSnsFbJobQueue()
 	fbMutexDestroy(&m_mutexWork);
 }
 
-NpSnsFbJobItem *NpSnsFbJobQueue::findJobLocked(SceInt32 reqId) const
+inline __attribute__((always_inline)) NpSnsFbJobItem *NpSnsFbJobQueue::findJobLocked(SceInt32 reqId) const
 {
 	for (NpSnsFbJobItem *cur = m_pendingHead; cur != NULL; cur = cur->m_next) {
 		if (cur->m_reqId == reqId)

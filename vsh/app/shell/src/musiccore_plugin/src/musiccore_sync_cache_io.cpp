@@ -474,7 +474,7 @@ LocalCacheIo *createLocalCacheIoEx(const char *path, int chunkSize, int blockCou
                                   extraChunkSize, extraBlockCount);
 }
 
-bool LocalCacheIo::copyPath(const char *path)
+inline __attribute__((always_inline)) bool LocalCacheIo::copyPath(const char *path)
 {
     if (m_filePath != NULL) {
         delete[] m_filePath;

@@ -307,7 +307,7 @@ void TrophyMountGuard::Attach(TrophyStorageArbiterClient *client, TrophyMountBas
  * TrophyMountSlot (0x812CE3C0..0x812CE47F)
  * ========================================================================= */
 
-void TrophyMountSlot::Clear()
+inline __attribute__((always_inline)) void TrophyMountSlot::Clear()
 {
 	refCount = 0;
 	mountKind = 0;
@@ -316,7 +316,7 @@ void TrophyMountSlot::Clear()
 	sceClibMemset(mountPoint, 0, sizeof(mountPoint));
 }
 
-bool TrophyMountSlot::Matches(int kind, int uid, const TrophyCommId *id) const
+inline __attribute__((always_inline)) bool TrophyMountSlot::Matches(int kind, int uid, const TrophyCommId *id) const
 {
 	if (refCount <= 0 || mountKind != kind || userId != uid)
 		return false;

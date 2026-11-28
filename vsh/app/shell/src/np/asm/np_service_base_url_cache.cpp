@@ -180,7 +180,7 @@ NpServiceBaseUrlCache::~NpServiceBaseUrlCache()
 	SceNpCommonPs4_294F0B1A(&m_mutex);
 }
 
-void NpServiceBaseUrlCache::MoveToFront(BaseUrlCacheRecord *record)
+inline __attribute__((always_inline)) void NpServiceBaseUrlCache::MoveToFront(BaseUrlCacheRecord *record)
 {
 	if (record == m_head)
 		return;
@@ -201,7 +201,7 @@ void NpServiceBaseUrlCache::MoveToFront(BaseUrlCacheRecord *record)
 		m_tail = record;
 }
 
-void NpServiceBaseUrlCache::EvictOldest(void)
+inline __attribute__((always_inline)) void NpServiceBaseUrlCache::EvictOldest(void)
 {
 	if (m_tail == NULL)
 		return;

@@ -172,7 +172,7 @@ bool TelGeneralLogicAction::HasErrorFlag(SceUInt32 mask)
 	return isSet;
 }
 
-bool TelGeneralLogicAction::HasAnyError()
+inline __attribute__((always_inline)) bool TelGeneralLogicAction::HasAnyError()
 {
 	m_stateMutex.Lock();
 	bool hasErr = (m_errorFlags != 0);
@@ -180,14 +180,14 @@ bool TelGeneralLogicAction::HasAnyError()
 	return hasErr;
 }
 
-void TelGeneralLogicAction::SetErrorFlag(SceUInt32 mask)
+inline __attribute__((always_inline)) void TelGeneralLogicAction::SetErrorFlag(SceUInt32 mask)
 {
 	m_stateMutex.Lock();
 	m_errorFlags |= mask;
 	m_stateMutex.Unlock();
 }
 
-void TelGeneralLogicAction::ClearErrorFlag(SceUInt32 mask)
+inline __attribute__((always_inline)) void TelGeneralLogicAction::ClearErrorFlag(SceUInt32 mask)
 {
 	m_stateMutex.Lock();
 	m_errorFlags &= ~mask;
@@ -203,7 +203,7 @@ int TelGeneralLogicAction::GetStateCode()
 	return code;
 }
 
-void TelGeneralLogicAction::SetStateCode(int stateCode)
+inline __attribute__((always_inline)) void TelGeneralLogicAction::SetStateCode(int stateCode)
 {
 	m_stateMutex.Lock();
 	m_stateCode = stateCode;

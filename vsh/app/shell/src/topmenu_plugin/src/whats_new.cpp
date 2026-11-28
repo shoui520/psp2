@@ -548,7 +548,7 @@ void TopmenuWhatsNewMgr::Hide()
 }
 
 /* 0x81283E6C */
-void TopmenuWhatsNewMgr::OnHideFinished()
+inline __attribute__((always_inline)) void TopmenuWhatsNewMgr::OnHideFinished()
 {
 	if (m_panelWidget != NULL) {
 		m_panelWidget->DestroyWidget();

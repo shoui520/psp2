@@ -562,7 +562,7 @@ private:
 };
 
 /* 0x81384E12 */
-PartyGetFriendsInPartyJob::PartyGetFriendsInPartyJob(int webApiLibCtx)
+inline __attribute__((always_inline)) PartyGetFriendsInPartyJob::PartyGetFriendsInPartyJob(int webApiLibCtx)
 	: paf::job::JobItem("SceNpPartyGetFriendsInParty", NULL),
 	  m_webApiLibCtx(webApiLibCtx),
 	  m_requestId(-1),

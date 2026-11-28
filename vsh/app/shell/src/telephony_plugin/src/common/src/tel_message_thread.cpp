@@ -29,7 +29,7 @@ inline __attribute__((always_inline)) TelephonyResult TelMessageQueue::Activate(
 	return TelephonyResult(TEL_OK);
 }
 
-TelephonyResult TelMessageQueue::Deactivate()
+inline __attribute__((always_inline)) TelephonyResult TelMessageQueue::Deactivate()
 {
 	m_mutex.Lock();
 	m_active = false;

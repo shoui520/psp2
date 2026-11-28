@@ -83,7 +83,7 @@ WsHandshake::~WsHandshake()
 {
 }
 
-void WsHandshake::ResetResponse(void)
+inline __attribute__((always_inline)) void WsHandshake::ResetResponse(void)
 {
 	sceClibMemset(m_responseBuf, 0, sizeof(m_responseBuf));
 	m_hasResponse = 0;

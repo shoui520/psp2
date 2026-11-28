@@ -1658,7 +1658,7 @@ static int telClientInvokeGetUpdateUrl(IPMI::Client *client, const void *headerB
 }
 
 /* 0x8126E1AE */
-int telClientGetUpdateListUrl(char *outUrlBuf)
+inline __attribute__((always_inline)) int telClientGetUpdateListUrl(char *outUrlBuf)
 {
 	if (outUrlBuf == NULL)
 		return kErrInvalidPointer;
@@ -1700,7 +1700,7 @@ int telClientGetDownloadSizeLimit(int serviceType, SceInt64 *outLimit)
 }
 
 /* 0x8126E2AE */
-int telClientCheckRoamingDownloadAllowed(int serviceType)
+inline __attribute__((always_inline)) int telClientCheckRoamingDownloadAllowed(int serviceType)
 {
 	SceUInt8 header[8];
 	sce_paf_memset(header, 0, sizeof(header));

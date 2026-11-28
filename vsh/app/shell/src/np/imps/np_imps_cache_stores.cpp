@@ -15,7 +15,7 @@
 /* --------------------------------------------------------------------------
  * SceNpId comparison & sorted set helpers
  * -------------------------------------------------------------------------- */
-int npImpsCacheCompareNpId(const SceNpId *lhs, const SceNpId *rhs)
+inline __attribute__((always_inline)) int npImpsCacheCompareNpId(const SceNpId *lhs, const SceNpId *rhs)
 {
 	return sceClibStrncasecmp(lhs->handle.data, rhs->handle.data, 16);
 }
@@ -30,7 +30,7 @@ void NpImpsCacheNpIdSet::Clear()
 	m_capacity = 0;
 }
 
-SceUInt32 NpImpsCacheNpIdSet::LowerBound(const SceNpId *npId) const
+inline __attribute__((always_inline)) SceUInt32 NpImpsCacheNpIdSet::LowerBound(const SceNpId *npId) const
 {
 	SceUInt32 low = 0;
 	SceUInt32 high = m_count;
@@ -82,7 +82,7 @@ int NpImpsCacheNpIdSet::Insert(const SceNpId *npId)
 	return 1;
 }
 
-bool NpImpsCacheNpIdSet::Erase(const SceNpId *npId)
+inline __attribute__((always_inline)) bool NpImpsCacheNpIdSet::Erase(const SceNpId *npId)
 {
 	if (npId == NULL || m_count == 0)
 		return false;
@@ -350,7 +350,7 @@ int NpImpsCacheFriendEntryImpl::Create(NpImpsCacheFriendEntryImpl **outEntry,
 	return 0;
 }
 
-NpImpsSvcPresenceData *NpImpsCacheFriendEntryImpl::FindPlatformPresenceLocked(int platform) const
+inline __attribute__((always_inline)) NpImpsSvcPresenceData *NpImpsCacheFriendEntryImpl::FindPlatformPresenceLocked(int platform) const
 {
 	for (SceUInt32 pos = 0; pos < m_presenceCount; ++pos) {
 		if (m_presences[pos].platform == platform)
@@ -359,7 +359,7 @@ NpImpsSvcPresenceData *NpImpsCacheFriendEntryImpl::FindPlatformPresenceLocked(in
 	return NULL;
 }
 
-int NpImpsCacheFriendEntryImpl::SetPlatformPresenceLocked(int platform,
+inline __attribute__((always_inline)) int NpImpsCacheFriendEntryImpl::SetPlatformPresenceLocked(int platform,
 							  NpImpsSvcPresenceData *presence)
 {
 	for (SceUInt32 pos = 0; pos < m_presenceCount; ++pos) {
@@ -851,7 +851,7 @@ void NpImpsCacheFriendStoreImpl::Unlock()
 	m_mutex->Unlock();
 }
 
-SceUInt32 NpImpsCacheFriendStoreImpl::LowerBoundLocked(const SceNpId *npId) const
+inline __attribute__((always_inline)) SceUInt32 NpImpsCacheFriendStoreImpl::LowerBoundLocked(const SceNpId *npId) const
 {
 	SceUInt32 low = 0;
 	SceUInt32 high = m_count;
@@ -875,7 +875,7 @@ NpImpsCacheFriendEntryImpl *NpImpsCacheFriendStoreImpl::FindLocked(const SceNpId
 	return NULL;
 }
 
-int NpImpsCacheFriendStoreImpl::InsertLocked(const SceNpId *npId,
+inline __attribute__((always_inline)) int NpImpsCacheFriendStoreImpl::InsertLocked(const SceNpId *npId,
 					     NpImpsCacheFriendEntryImpl *entry)
 {
 	SceUInt32 pos = LowerBoundLocked(npId);

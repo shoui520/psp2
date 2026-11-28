@@ -196,7 +196,7 @@ int shellNetStunInit(SceSize memorySize, int (*randFn)(void))
 	return ret;
 }
 
-static void netStunReleaseContext(NetStunContext *ctx)
+static inline __attribute__((always_inline)) void netStunReleaseContext(NetStunContext *ctx)
 {
 	if (ctx->threadId >= 0) {
 		sceKernelWaitThreadEnd(ctx->threadId, NULL, NULL);
