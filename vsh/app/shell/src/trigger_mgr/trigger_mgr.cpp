@@ -1656,12 +1656,6 @@ int shellTriggerMgrSuspend(ShellTriggerCtrlCallback callback, void *userData)
 	return enqueueSvcCtrlJob(1, (SvcCtrlJob::SvcCtrlResultCallback)callback, userData);
 }
 
-/* Compatibility entry used by boot.cpp (0x812A4A3A) */
-int shellTriggerMgrSvcCtrl(int command, int arg)
-{
-	return enqueueSvcCtrlJob(command, NULL, (void *)(SceIntPtr)arg);
-}
-
 /* Removes ur0:shell/trigger_table.bin (0x812A4C58) */
 void shellTriggerTableReset(void)
 {

@@ -13,10 +13,11 @@
 
 namespace telephony {
 
+TelBbmcSharedStatus *g_telBbmcSharedStatus = NULL;
+int g_telBbmcSharedStatusRefCount = 0;
+
 namespace {
 
-static TelBbmcSharedStatus *g_sharedStatus = NULL;
-static int g_sharedStatusRefCount = 0;
 static TelBbmcLogManager *g_logManager = NULL;
 
 static const char kChannelPrefixes[] = "-GSPM...";
@@ -110,25 +111,15 @@ TelBbmcSharedStatus::~TelBbmcSharedStatus()
 
 TelBbmcSharedStatus *TelBbmcSharedStatus::Acquire()
 {
-	if (g_sharedStatusRefCount == 0 && g_sharedStatus == NULL)
-		g_sharedStatus = new TelBbmcSharedStatus();
-	++g_sharedStatusRefCount;
-	return g_sharedStatus;
-}
-
-void TelBbmcSharedStatus::Release()
-{
-	if (g_sharedStatusRefCount > 0)
-		--g_sharedStatusRefCount;
-	if (g_sharedStatusRefCount == 0 && g_sharedStatus != NULL) {
-		delete g_sharedStatus;
-		g_sharedStatus = NULL;
-	}
+	if (g_telBbmcSharedStatusRefCount == 0 && g_telBbmcSharedStatus == NULL)
+		g_telBbmcSharedStatus = new TelBbmcSharedStatus();
+	++g_telBbmcSharedStatusRefCount;
+	return g_telBbmcSharedStatus;
 }
 
 TelBbmcSharedStatus *TelBbmcSharedStatus::GetInstance()
 {
-	return g_sharedStatus;
+	return g_telBbmcSharedStatus;
 }
 
 /* 0x813D3486 */

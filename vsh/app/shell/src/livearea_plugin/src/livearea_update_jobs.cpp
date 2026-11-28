@@ -158,25 +158,6 @@ void LiveAreaRequestUpdateJob::CancelJob()
 /* LiveAreaContentUpdateTask (0x811B31D2 - 0x811B5474)                */
 /* ------------------------------------------------------------------ */
 
-class LiveAreaContentUpdateTask : public LiveAreaUpdateTaskBase {
-public:
-	LiveAreaContentUpdateTask(const char *titleId, const SceUInt64 *timestamp,
-				  SceUInt8 checkDevDir, SceUInt8 postNotice,
-				  CompleteCallback callback, void *userdata, const char *localPkg);
-	virtual ~LiveAreaContentUpdateTask() {}
-	virtual int Run();
-
-private:
-	int StreamPkg(paf::File *file, int pkgHandle, SceUInt8 *outEmpty);
-	int GetLastModified(paf::File *file, SceRtcTick *outUtc);
-	int OpenHttp(paf::File *file);
-	int OpenSource(paf::common::SharedPtr<paf::File> *outFile);
-
-	SceUInt8 m_checkDevDir;					/* +0x19 */
-	SceUInt8 m_postNotice;					/* +0x1A */
-	paf::string m_localPkg;					/* +0x1C */
-};
-
 /* 0x811B31D2 */
 LiveAreaContentUpdateTask::LiveAreaContentUpdateTask(const char *titleId,
 						     const SceUInt64 *timestamp,
@@ -599,30 +580,6 @@ int LiveAreaPatchCheckTask::Run()
 /* LiveAreaActivityUpdateTask (0x811B577A - 0x811B6554)               */
 /* ------------------------------------------------------------------ */
 
-class LiveAreaActivityUpdateTask : public LiveAreaUpdateTaskBase {
-public:
-	typedef void (*ActivityCallback)(int result, SceInt64 *timestamp, void *userdata);
-
-	LiveAreaActivityUpdateTask(const char *titleId, int forceFlag,
-				   ActivityCallback callback, void *userdata);
-	virtual ~LiveAreaActivityUpdateTask() {}
-	virtual int Run();
-	virtual void OnFinish(int result);
-	virtual void Cancel();
-
-private:
-	int FetchActivity(ActivityDbSyncSummary *outSummary);
-	static void OnSyncComplete(int result, bool changed, const paf::string *titleId,
-				   const SceInt64 *syncedTime,
-				   const ActivityDbSyncSummary *summary, void *userdata);
-
-	int m_activityHandle;					/* +0x1C */
-	int m_forceFlag;					/* +0x20 */
-	ActivityCallback m_activityCallback;			/* +0x24 */
-	SceInt64 m_lastSyncTime;				/* +0x28 */
-	paf::thread::Semaphore m_sem;				/* +0x30 */
-};
-
 struct ActivitySyncWaitContext {
 	LiveAreaActivityUpdateTask *task;
 	ActivityDbSyncSummary *outSummary;
@@ -827,26 +784,6 @@ public:
 		return liveareaCleanCacheEntry();
 	}
 };
-
-LiveAreaUpdateTaskBase *liveareaContentUpdateTaskCtor(void *mem, const char *titleId,
-						      const SceUInt64 *timestamp,
-						      SceUInt8 checkDevDir, SceUInt8 postNotice,
-						      void *callback, void *userdata,
-						      const char *localPkg)
-{
-	return new (mem) LiveAreaContentUpdateTask(titleId, timestamp, checkDevDir, postNotice,
-						   (LiveAreaUpdateTaskBase::CompleteCallback)callback,
-						   userdata, localPkg);
-}
-
-LiveAreaUpdateTaskBase *liveareaActivityUpdateTaskCtor(void *mem, const char *titleId,
-						       int forceFlag, void *callback,
-						       void *userdata)
-{
-	return new (mem) LiveAreaActivityUpdateTask(titleId, forceFlag,
-						    (LiveAreaActivityUpdateTask::ActivityCallback)callback,
-						    userdata);
-}
 
 LiveAreaUpdateTaskBase *liveareaCleanTaskCtor(void *mem, const char *titleId,
 					      void *callback, void *userdata)

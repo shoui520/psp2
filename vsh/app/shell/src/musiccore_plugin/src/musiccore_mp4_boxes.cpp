@@ -889,12 +889,6 @@ int Mp4AudioSampleEntryReader::read(const Mp4BoxBase *parentBox, uint16_t occurr
 /* ===== Container Boxes: dinf, esds, mdia, minf, moov, stbl, trak ===== */
 
 
-Mp4ContainerBox::Mp4ContainerBox(const char *fourcc)
-    : Mp4BoxBase(fourcc)
-    , m_childrenOffset(0)
-{
-}
-
 Mp4ContainerBox::~Mp4ContainerBox() {}
 
 
@@ -1253,13 +1247,6 @@ int Mp4TkhdBoxReader::read(const Mp4BoxBase *parentBox, Mp4TkhdBox *outBox, uint
 
 /* ===== stco, stsc, stsd, stsz, stts Boxes & Readers ===== */
 
-
-Mp4TableBox::Mp4TableBox(const char *fourcc)
-    : Mp4FullBox(fourcc, 0u)
-    , m_entryCount(0)
-    , m_tableOffset(0)
-{
-}
 
 Mp4TableBox::~Mp4TableBox() {}
 

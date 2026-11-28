@@ -606,7 +606,7 @@ static void shellBootOnPowerEvent(int code, const void *data, SceSize size, void
 	request.attr[2] = 0;
 	request.attr[3] = 0;
 	shellMediaInfoWrite(&request, false);
-	shellTriggerMgrSvcCtrl(0, 0);
+	shellTriggerMgrResume(NULL, NULL);
 	shellParentalControlMgrCreate();
 	shellZoomMgrCreate();
 

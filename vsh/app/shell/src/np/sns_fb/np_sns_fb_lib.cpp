@@ -282,10 +282,6 @@ NpSnsFbPermissionNode::~NpSnsFbPermissionNode()
 {
 }
 
-NpSnsFbPermissionMap::NpSnsFbPermissionMap()
-{
-}
-
 /* 0x81440544, 0x814405AC */
 NpSnsFbPermissionMap::~NpSnsFbPermissionMap()
 {
@@ -296,27 +292,6 @@ NpSnsFbPermissionMap::~NpSnsFbPermissionMap()
 		delete cur;
 		cur = nextNode;
 	}
-}
-
-NpSnsFbPermissionValue *NpSnsFbPermissionMap::findOrInsert(const char *permName)
-{
-	for (NpSnsFbPermissionNode *cur = m_head.next; cur != NULL; cur = cur->next) {
-		if (sceClibStrncmp(cur->permissionName, permName, 64U) == 0)
-			return &cur->value;
-	}
-
-	NpSnsFbPermissionNode *tail = &m_head;
-	while (tail->next != NULL)
-		tail = tail->next;
-
-	NpSnsFbPermissionNode *fresh = new NpSnsFbPermissionNode();
-	if (fresh == NULL)
-		return &m_head.value;
-
-	sceClibStrncpy(fresh->permissionName, permName, 64U);
-	tail->next = fresh;
-	fresh->prev = tail;
-	return &fresh->value;
 }
 
 /* ============================================================================

@@ -56,7 +56,7 @@ static const void *const kPacketVtable[] = {
 	reinterpret_cast<const void *>(PacketRefDestroy)
 };
 
-static void DestroyJsonValue(NpPushJsonValue *value)
+static inline __attribute__((always_inline)) void DestroyJsonValue(NpPushJsonValue *value)
 {
 	if (value == NULL)
 		return;

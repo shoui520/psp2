@@ -179,22 +179,16 @@ static int idDatReadEntries(IniFileProcessor *processor, ShellActivationInfo *ou
 	return 0;
 }
 
-/* 0x81361B3E (internal path-taking form) */
-int shellIdDatReadFromPath(ShellActivationInfo *outInfo, const char *devicePrefix)
-{
-	IniFileProcessor processor;
-	int err = idDatOpenIni(devicePrefix, &processor, true);
-	if (err == 0)
-		err = idDatReadEntries(&processor, outInfo);
-	processor.close();
-	return err;
-}
-
 /* 0x81361B3E (console_info.h entry point) */
 int shellActivationRead(ShellActivationInfo *info, int mode)
 {
-	const char *prefix = (mode == 0) ? NULL : (const char *)(intptr_t)mode;
-	return shellIdDatReadFromPath(info, prefix);
+	const char *devicePrefix = (mode == 0) ? NULL : (const char *)(intptr_t)mode;
+	IniFileProcessor processor;
+	int err = idDatOpenIni(devicePrefix, &processor, true);
+	if (err == 0)
+		err = idDatReadEntries(&processor, info);
+	processor.close();
+	return err;
 }
 
 /* 0x81361B94: update selected fields in <prefix>id.dat and refresh DIG */

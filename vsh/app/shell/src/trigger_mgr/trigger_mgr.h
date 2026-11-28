@@ -22,7 +22,6 @@ typedef void (*ShellTriggerCtrlCallback)(void *userData);
 int shellTriggerMgrInit(void);
 int shellTriggerMgrResume(ShellTriggerCtrlCallback callback, void *userData);
 int shellTriggerMgrSuspend(ShellTriggerCtrlCallback callback, void *userData);
-int shellTriggerMgrSvcCtrl(int command, int arg);
 void shellTriggerTableReset(void);
 
 /* Built-in service registration and toggle notification (0x812A4C6C-0x812A509E) */

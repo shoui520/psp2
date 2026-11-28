@@ -240,7 +240,11 @@ int shellCounterAdd(int id, unsigned int value, int flags);
 
 /* the NP clock update (thread SceNpUpdateClock) */
 int npUpdateClockStart(int *request, int priority, SceUID pid);
-int npUpdateClockGetState(int request);		/* 2: done */
+extern int npSignInDialogGetStatus(int dialogReqId);
+static inline __attribute__((always_inline)) int npUpdateClockGetState(int request)
+{
+	return npSignInDialogGetStatus(request);
+}
 extern int npSignInDialogGetResult(int request, int *result);
 static inline __attribute__((always_inline)) int npUpdateClockGetResult(int request, int *result)
 {
@@ -258,8 +262,8 @@ void shellMediaInfoWrite(const ShellMediaInfoRequest *request, bool cancelOnFail
 
 /* the trigger manager: its heap, job queue and database, made at start (0x812A4876) */
 int shellTriggerMgrInit(void);
-/* a request to the trigger manager service, done by a SceTriggerMgrSvcCtrlJob (0x812A4A3A) */
-int shellTriggerMgrSvcCtrl(int command, int arg);
+/* starts/resumes the trigger manager service via SceTriggerMgrSvcCtrlJob (0x812A4A3A) */
+int shellTriggerMgrResume(void (*callback)(void *), void *userData);
 
 /* the singletons created once: the parental control manager (it watches
    /CONFIG/SECURITY/PARENTAL, 0x81232F64) and the accessibility zoom (0x810A7D5A) */

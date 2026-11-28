@@ -495,7 +495,12 @@ struct TrophyTransUnlockInput {
 
 class TrophyTransDataFile : public TrophyJournaledRecordFile {
 public:
-	TrophyTransDataFile();
+	inline __attribute__((always_inline)) TrophyTransDataFile()
+		: TrophyJournaledRecordFile(TROPHY_MAGIC_TRPTRANS),
+		  m_headerSection(0),
+		  m_slotsSection(0),
+		  m_capacity(0)
+	{}
 	virtual ~TrophyTransDataFile() {}
 
 	int Create(TrophyHandle *handle, const char *path, int flags, SceMode mode,
@@ -602,7 +607,17 @@ struct TrophyProgressDirtyCache {
 
 class TrophyTitleDataFile : public TrophyJournaledRecordFile {
 public:
-	TrophyTitleDataFile();
+	inline __attribute__((always_inline)) TrophyTitleDataFile()
+		: TrophyJournaledRecordFile(TROPHY_MAGIC_TRPTITLE),
+		  m_confMetaSection(0),
+		  m_titleIdSection(0),
+		  m_titleMetaSection(0),
+		  m_groupMetaSection(0),
+		  m_trophyMetaSection(0),
+		  m_progressSection(0),
+		  m_groupProgressSection(0),
+		  m_trophyUnlockSection(0)
+	{}
 	virtual ~TrophyTitleDataFile() {}
 
 	int Create(TrophyHandle *handle, const char *path, int flags, SceMode mode,

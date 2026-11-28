@@ -350,7 +350,7 @@ IdDatStateManager::IdDatStateManager()
 	: m_consoleAccountId(0), m_consoleSwVersion(0)
 {
 	LoadConsoleIdentity();
-	shellIdDatReadFromPath(&m_cardInfo, NULL);
+	shellActivationRead(&m_cardInfo, 0);
 }
 
 /* 0x81360F20 */

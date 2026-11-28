@@ -503,7 +503,11 @@ extern int npCommonServiceGetPrivacyConfirm(int *outConfirmed);						/* 0x81329F
 extern int npCommonServiceSetPrivacyConfirm(int confirmed);						/* 0x8132A016 */
 
 extern int npProfileCreateRequest(const void *onlineId, int reservedFlag, const char *optName);		/* 0x8132A252 */
-extern int npProfileAbortRequest(int reqHandle);							/* 0x8132A322 */
+extern int npCommunityAbortTx(SceInt32 txId);								/* 0x8132A322 */
+static inline __attribute__((always_inline)) int npProfileAbortRequest(int reqHandle)
+{
+	return npCommunityAbortTx(reqHandle);
+}
 extern int npProfileDestroyRequest(int reqHandle);							/* 0x8132A378 */
 extern int npProfileGetProfile(int reqHandle, const void *npIdOrJid, int langCode, void *outProfile);	/* 0x8132DA12 */
 extern int npProfileUpdateProfile(int reqHandle, const void *aboutMe, const void *avatarUrl,

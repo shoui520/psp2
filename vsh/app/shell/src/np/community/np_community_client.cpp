@@ -295,12 +295,6 @@ int npCommunityAbortTx(SceInt32 txId)
 	return ret;
 }
 
-/* Alias for npmanager_ipc_server.cpp (0x8132A322) */
-int npProfileAbortRequest(int reqHandle)
-{
-	return npCommunityAbortTx(reqHandle);
-}
-
 /* 0x8132A370 */
 int npCommunityRemoveUser(const SceNpOnlineId *onlineId)
 {

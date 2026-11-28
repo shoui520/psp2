@@ -93,7 +93,6 @@ public:
 /* Mspace wrapper (0x812F0208..0x812F025A) */
 class TrophyMspace {
 public:
-	TrophyMspace() : m_mspace(NULL) {}
 	int Init(void *memblock, SceSize size);
 	void Term();
 	void *Malloc(SceSize size);

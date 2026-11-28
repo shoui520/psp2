@@ -440,18 +440,97 @@ extern int npImpsUtilOnProcessEvent(NpImpsUtilServerContext *ctx, int eventType,
 extern int npImpsUtilGetProcessServiceState(NpImpsUtilServerContext *ctx, SceUID processId);
 extern int npImpsUtilIsInitialized(void);
 
+class NpImpsProcessHsm;
+
+/* MPState worker thread ("SceNpImpsUtilMPState", 0x812F4C44..0x812F5833) */
+class NpImpsUtilMpState : public paf::thread::Thread {
+public:
+	NpImpsUtilMpState();
+	virtual ~NpImpsUtilMpState();
+	virtual void EntryFunction();
+
+	int OnProcessCreated(SceUID processId, int appId);
+	int RemoveProcess(SceUID processId);
+	int PostEvent(int eventId, SceUID processId, int errorCode);
+	int PostProcessEvent(int eventId, SceUID processId);
+	int PostProcessErrorEvent(int eventId, SceUID processId, int errorCode);
+	int PostGlobalEvent(int eventId, int errorCode);
+	int GetServiceState(SceUID processId, int *outState, SceUInt8 rawMode);
+	int LockProcess(SceUID processId);
+	int UnlockProcess(SceUID processId);
+	int SetPendingGamePresence(SceUID processId, const NpImpsGamePresenceInput *input);
+	int ClearPendingGamePresence(SceUID processId);
+	int SetConnectError(SceUID processId, int errorCode);
+	int TakeConnectError(SceUID processId, int *outErrorCode);
+
+private:
+	struct ProcessNode {
+		ProcessNode *next;
+		SceUID processId;
+		NpImpsProcessHsm *hsm;
+	};
+
+	struct ConnectErrorNode {
+		ConnectErrorNode *next;
+		SceUID processId;
+		int errorCode;
+	};
+
+	struct EventItem {
+		int eventId;
+		SceUID processId;
+		int errorCode;
+	};
+
+	struct EventNode {
+		EventNode *next;
+		EventItem item;
+	};
+
+	NpImpsProcessHsm *FindProcessLocked(SceUID processId);
+	bool PopEvent(EventItem *outItem, SceUInt32 *outRemaining);
+	int DispatchBroadcastEvent(int eventId, int errorCode);
+	int DispatchProcessEvent(int eventId, SceUID processId, int errorCode);
+
+	paf::thread::RMutex m_mapMutex;
+	ProcessNode *m_processes;
+	ConnectErrorNode *m_connectErrors;
+	paf::thread::Mutex m_condMutex;
+	paf::thread::Cond m_cond;
+	paf::thread::RMutex m_queueMutex;
+	EventNode *m_queueHead;
+	EventNode *m_queueTail;
+	SceUInt32 m_queueCount;
+};
+
 /* MPState lifecycle and IPC method handlers (implemented in np_imps_util_mpstate.cpp) */
 extern int npImpsUtilMpStateStart(void);
 extern int npImpsUtilMpStateStop(void);
-extern int npImpsUtilMpStateOnProcessCreated(NpImpsUtilMpState *mpState, SceUID processId, int appId);
-extern int npImpsUtilMpStatePostEvent(NpImpsUtilMpState *mpState, int eventId,
-				      SceUID processId, int errorCode);
+static inline __attribute__((always_inline)) int npImpsUtilMpStateOnProcessCreated(
+	NpImpsUtilMpState *mpState, SceUID processId, int appId)
+{
+	if (mpState == NULL)
+		return NP_IMPS_UTIL_ERROR_NOT_INITIALIZED;
+	return mpState->OnProcessCreated(processId, appId);
+}
+static inline __attribute__((always_inline)) int npImpsUtilMpStatePostEvent(
+	NpImpsUtilMpState *mpState, int eventId, SceUID processId, int errorCode)
+{
+	if (mpState == NULL)
+		return NP_IMPS_UTIL_ERROR_NOT_INITIALIZED;
+	return mpState->PostEvent(eventId, processId, errorCode);
+}
 extern int npImpsUtilMpStatePostProcessEvent(NpImpsUtilMpState *mpState, int eventId,
 					     SceUID processId);
 extern int npImpsUtilMpStatePostGlobalEvent(NpImpsUtilMpState *mpState, int eventId,
 					    int errorCode);
-extern int npImpsUtilMpStateGetServiceState(NpImpsUtilMpState *mpState, SceUID processId,
-					    int *outState, SceUInt8 rawMode);
+static inline __attribute__((always_inline)) int npImpsUtilMpStateGetServiceState(
+	NpImpsUtilMpState *mpState, SceUID processId, int *outState, SceUInt8 rawMode)
+{
+	if (mpState == NULL)
+		return NP_IMPS_UTIL_ERROR_NOT_INITIALIZED;
+	return mpState->GetServiceState(processId, outState, rawMode);
+}
 
 extern int npImpsUtilHandleRegisterGameEvents(IPMI::Session *session,
 					      const SceUInt8 mask[NP_IMPS_UTIL_EVENT_COUNT]);

@@ -78,11 +78,6 @@ TelCallEndReasonInfo::TelCallEndReasonInfo()
 {
 }
 
-TelCallEndReasonInfo::TelCallEndReasonInfo(int callEndType, const paf::vector<int> &reasonCodes)
-	: m_callEndType(callEndType), m_reasonCodes(reasonCodes)
-{
-}
-
 TelCallEndReasonInfo::~TelCallEndReasonInfo()
 {
 }

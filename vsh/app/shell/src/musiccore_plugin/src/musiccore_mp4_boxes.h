@@ -268,7 +268,10 @@ public:
 
 class Mp4ContainerBox : public Mp4BoxBase {
 public:
-    explicit Mp4ContainerBox(const char *fourcc);
+    explicit inline __attribute__((always_inline)) Mp4ContainerBox(const char *fourcc)
+        : Mp4BoxBase(fourcc)
+        , m_childrenOffset(0)
+    {}
     virtual ~Mp4ContainerBox();
 
     uint32_t m_childrenOffset; /* +24 */
@@ -368,7 +371,11 @@ public:
 
 class Mp4TableBox : public Mp4FullBox {
 public:
-    explicit Mp4TableBox(const char *fourcc);
+    explicit inline __attribute__((always_inline)) Mp4TableBox(const char *fourcc)
+        : Mp4FullBox(fourcc, 0u)
+        , m_entryCount(0)
+        , m_tableOffset(0)
+    {}
     virtual ~Mp4TableBox();
 
     uint32_t m_entryCount;  /* +32 */

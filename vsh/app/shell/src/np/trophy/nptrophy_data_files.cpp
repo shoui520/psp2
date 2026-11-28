@@ -1200,14 +1200,6 @@ int TrophyJournaledRecordFile::ReadCommitTicks(TrophyHandle *handle, TrophyDualT
  * TrophyTransDataFile (TRPTRANS.DAT, 0x812D953A..0x812DB9B2)
  * ========================================================================= */
 
-TrophyTransDataFile::TrophyTransDataFile()
-	: TrophyJournaledRecordFile(TROPHY_MAGIC_TRPTRANS),
-	  m_headerSection(0),
-	  m_slotsSection(0),
-	  m_capacity(0)
-{
-}
-
 /* 0x812DB866 */
 int TrophyTransDataFile::InitHeaderSectionCallback(void *recordBuf, SceSize recordSize,
 						   uint32_t recordIndex, void *userCtx)
@@ -2156,19 +2148,6 @@ void TrophyProgressDirtyCache::ApplyTrophy(const TrophyEntryStaticMeta *meta,
 /* =========================================================================
  * TrophyTitleDataFile (TRPTITLE.DAT, 0x812DB9C0..0x812DF74B)
  * ========================================================================= */
-
-TrophyTitleDataFile::TrophyTitleDataFile()
-	: TrophyJournaledRecordFile(TROPHY_MAGIC_TRPTITLE),
-	  m_confMetaSection(0),
-	  m_titleIdSection(0),
-	  m_titleMetaSection(0),
-	  m_groupMetaSection(0),
-	  m_trophyMetaSection(0),
-	  m_progressSection(0),
-	  m_groupProgressSection(0),
-	  m_trophyUnlockSection(0)
-{
-}
 
 /* 0x812DEDA6 */
 int TrophyTitleDataFile::InitConfMetaCallback(void *recordBuf, SceSize recordSize,

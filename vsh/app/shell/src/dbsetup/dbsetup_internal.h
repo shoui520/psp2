@@ -34,7 +34,6 @@ int DbCheckClearCorruptByPath(const char *path);
 
 /* ux0:id.dat helpers in id_dat.cpp (0x813613E4..0x81362107) */
 bool shellIdDatIsAccountBoundMode(void);
-int shellIdDatReadFromPath(ShellActivationInfo *outInfo, const char *devicePrefix);
 int shellIdDatWriteEx(const NpIdDatUpdateInfo *info, SceUInt32 fieldMask,
 		      SceUInt8 forceWrite, const char *devicePrefix,
 		      SceUInt8 writeInvalidDigest);

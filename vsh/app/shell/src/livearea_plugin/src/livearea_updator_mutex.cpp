@@ -34,10 +34,11 @@ int LiveAreaUpdatorImpl::RequestContentUpdate(SceUInt64 *outId, const char *titl
 	SceUInt64 tsCopy = *timestamp;
 	*outId = ScePafCommon_AC2F3710();
 
-	void *taskMem = operator new(40);
+	void *taskMem = operator new(sizeof(LiveAreaContentUpdateTask));
 	LiveAreaUpdateTaskBase *task = taskMem
-		? liveareaContentUpdateTaskCtor(taskMem, titleId, &tsCopy, checkDevDir,
-						postNotice, callback, userdata, localPkg)
+		? new (taskMem) LiveAreaContentUpdateTask(
+			titleId, &tsCopy, checkDevDir, postNotice,
+			(LiveAreaUpdateTaskBase::CompleteCallback)callback, userdata, localPkg)
 		: NULL;
 	paf::common::SharedPtr<LiveAreaUpdateTaskBase> taskRef(task);
 
@@ -111,9 +112,11 @@ int LiveAreaUpdatorImpl::RequestActivityUpdate(SceUInt64 *outId, const char *tit
 
 	*outId = ScePafCommon_AC2F3710();
 
-	void *taskMem = operator new(56);
+	void *taskMem = operator new(sizeof(LiveAreaActivityUpdateTask));
 	LiveAreaUpdateTaskBase *task = taskMem
-		? liveareaActivityUpdateTaskCtor(taskMem, titleId, forceFlag, callback, userdata)
+		? new (taskMem) LiveAreaActivityUpdateTask(
+			titleId, forceFlag,
+			(LiveAreaActivityUpdateTask::ActivityCallback)callback, userdata)
 		: NULL;
 	paf::common::SharedPtr<LiveAreaUpdateTaskBase> taskRef(task);
 

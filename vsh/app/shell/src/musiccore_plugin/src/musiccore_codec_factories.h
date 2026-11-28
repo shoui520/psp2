@@ -28,7 +28,7 @@ public:
 
 class Mp4Factory {
 public:
-    Mp4Factory() {}
+    inline __attribute__((always_inline)) Mp4Factory() {}
     virtual ~Mp4Factory();
 
     virtual uint32_t getHeapSizes(uint32_t *outParserHeap, uint32_t *outDecoderHeap,

@@ -663,7 +663,9 @@ private:
 class TelCallEndReasonInfo {
 public:
 	TelCallEndReasonInfo();
-	TelCallEndReasonInfo(int callEndType, const paf::vector<int> &reasonCodes);
+	inline __attribute__((always_inline)) TelCallEndReasonInfo(int callEndType, const paf::vector<int> &reasonCodes)
+		: m_callEndType(callEndType), m_reasonCodes(reasonCodes)
+	{}
 	virtual ~TelCallEndReasonInfo();
 	virtual bool IsValid() const;
 

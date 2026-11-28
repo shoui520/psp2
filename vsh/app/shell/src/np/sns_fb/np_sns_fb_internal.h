@@ -7,6 +7,7 @@
 
 #include <stddef.h>
 #include <scetypes.h>
+#include <libkernel/libkernel.h>
 #include <kernel/threadmgr.h>
 #include <rtc.h>
 #include <np/np_sns_facebook.h>
@@ -219,10 +220,29 @@ public:
 /* Ordered map of Facebook permission names to header/summary/granted (vtable 0x8153CE50, 596 bytes) */
 class NpSnsFbPermissionMap {
 public:
-	NpSnsFbPermissionMap();
+	inline __attribute__((always_inline)) NpSnsFbPermissionMap() {}
 	virtual ~NpSnsFbPermissionMap();
 
-	NpSnsFbPermissionValue *findOrInsert(const char *permName);
+	inline __attribute__((always_inline)) NpSnsFbPermissionValue *findOrInsert(const char *permName)
+	{
+		for (NpSnsFbPermissionNode *cur = m_head.next; cur != NULL; cur = cur->next) {
+			if (sceClibStrncmp(cur->permissionName, permName, 64U) == 0)
+				return &cur->value;
+		}
+
+		NpSnsFbPermissionNode *tail = &m_head;
+		while (tail->next != NULL)
+			tail = tail->next;
+
+		NpSnsFbPermissionNode *fresh = new NpSnsFbPermissionNode();
+		if (fresh == NULL)
+			return &m_head.value;
+
+		sceClibStrncpy(fresh->permissionName, permName, 64U);
+		tail->next = fresh;
+		fresh->prev = tail;
+		return &fresh->value;
+	}
 	NpSnsFbPermissionNode *first() const { return m_head.next; }
 
 private:

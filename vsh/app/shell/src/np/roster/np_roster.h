@@ -153,7 +153,11 @@ extern int npAccountGetProfileAndMeta(int reqHandle, void *profileBuf, void *met
 
 extern int npProfileCreateRequest(const void *onlineId, int reservedFlag,
 				  const char *optName);					/* 0x8132A252 */
-extern int npProfileAbortRequest(int reqHandle);					/* 0x8132A322 */
+extern int npCommunityAbortTx(SceInt32 txId);						/* 0x8132A322 */
+static inline __attribute__((always_inline)) int npProfileAbortRequest(int reqHandle)
+{
+	return npCommunityAbortTx(reqHandle);
+}
 extern int npProfileDestroyRequest(int reqHandle);					/* 0x8132A378 */
 extern int npTusBackendGetServerList(SceInt32 txId, NpCommunityServerNode **outList);	/* 0x8133888E */
 

@@ -585,13 +585,25 @@ enum TelBbmcSharedFlagIndex {
 	TEL_BBMC_FLAG_PACKET_ACTIVE = 2
 };
 
+class TelBbmcSharedStatus;
+extern TelBbmcSharedStatus *g_telBbmcSharedStatus;
+extern int g_telBbmcSharedStatusRefCount;
+
 class TelBbmcSharedStatus {
 public:
 	TelBbmcSharedStatus();
 	virtual ~TelBbmcSharedStatus();
 
 	static TelBbmcSharedStatus *Acquire();
-	static void Release();
+	static inline __attribute__((always_inline)) void Release()
+	{
+		if (g_telBbmcSharedStatusRefCount > 0)
+			--g_telBbmcSharedStatusRefCount;
+		if (g_telBbmcSharedStatusRefCount == 0 && g_telBbmcSharedStatus != NULL) {
+			delete g_telBbmcSharedStatus;
+			g_telBbmcSharedStatus = NULL;
+		}
+	}
 	static TelBbmcSharedStatus *GetInstance();
 
 	TelephonyResult CheckReady() const;
