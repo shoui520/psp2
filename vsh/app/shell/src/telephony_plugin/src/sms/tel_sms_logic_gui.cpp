@@ -14,6 +14,7 @@
 #include <common_gui_dialog/common_gui_dialog.h>
 #include "plugins.h"
 #include "shell_util_server.h"
+#define SHELL_SKIP_LSDB_KEYS_INIT
 #include "src/livespace_db/livespace_db_internal.h"
 #include "../tel_internal.h"
 

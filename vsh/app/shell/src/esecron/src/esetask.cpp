@@ -7028,3 +7028,13 @@ static int bgdlMtpAccept(void)
 		return 0;
 	return s_manager->m_removeRunning;
 }
+
+#include "../../download_plugin/src/download_service.h"
+
+/* (0x81415848) */
+int Job_EseUnsetAutoDownload::Run()
+{
+	DownloadServiceRequest request(m_contentId.c_str());
+
+	return request.Bgdl_8113B164();
+}

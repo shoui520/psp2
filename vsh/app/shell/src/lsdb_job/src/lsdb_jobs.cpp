@@ -15,6 +15,7 @@
 #include <job/job.h>
 
 #include "../../livespace_db/lsdb_keys.h"
+#include "../../livespace_db/lsdb_value.h"
 
 struct LsdbJobClientHolder {
 	void *client;
@@ -75,15 +76,6 @@ struct LsdbFolderSurfacePair {
 		if (surface)
 			surface->Release();
 	}
-};
-
-struct LsdbAttrMapVal {
-	int type;
-	int pad;
-	union {
-		SceInt64 intVal;
-		paf::string *str;
-	};
 };
 
 extern "C" {
@@ -426,14 +418,14 @@ public:
 	virtual int Run();					/* 0x811C5CB2 */
 
 	paf::string m_titleId;					/* +44 */
-	paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > m_appInfo; /* +56 */
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > m_appInfo; /* +56 */
 };
 
 /* 0x811C5AF0 */
 GetAppInfoJob::GetAppInfoJob(const paf::string &titleId, LsdbJobCallback cb, void *userData)
 	: LsdbJobBase("GetAppInfoJob", cb, userData),
 	  m_titleId(titleId),
-	  m_appInfo(new paf::map<SceUInt32, LsdbAttrMapVal>())
+	  m_appInfo(new paf::map<SceUInt32, LsdbValue>())
 {
 }
 
@@ -526,21 +518,21 @@ int SetIconInfoJob::Run()
 /* 12. InsertAppInfoJob (0x811C6072 - 0x811C62AA) */
 class InsertAppInfoJob : public LsdbJobBase {
 public:
-	__attribute__((noinline)) InsertAppInfoJob(const paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > &appInfo,
+	__attribute__((noinline)) InsertAppInfoJob(const paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > &appInfo,
 		const paf::vector<paf::common::SharedPtr<LsdbIconInfo> > &icons,
 		int pageId, const paf::common::SharedPtr<LsdbIconInfo> &icon,
 		LsdbJobCallback cb, void *userData);
 	virtual ~InsertAppInfoJob();				/* 0x811C619C / 0x811C626A */
 	virtual int Run();					/* 0x811C627A */
 
-	paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > m_appInfo; /* +44 */
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > m_appInfo; /* +44 */
 	paf::vector<paf::common::SharedPtr<LsdbIconInfo> > m_icons; /* +52 */
 	int m_pageId;						/* +68 */
 	paf::common::SharedPtr<LsdbIconInfo> m_icon;		/* +72 */
 };
 
 /* 0x811C6072 */
-InsertAppInfoJob::InsertAppInfoJob(const paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > &appInfo,
+InsertAppInfoJob::InsertAppInfoJob(const paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > &appInfo,
 	const paf::vector<paf::common::SharedPtr<LsdbIconInfo> > &icons,
 	int pageId, const paf::common::SharedPtr<LsdbIconInfo> &icon,
 	LsdbJobCallback cb, void *userData)
@@ -565,21 +557,21 @@ int InsertAppInfoJob::Run()
 /* 13. UpdateAppInfoJob (0x811C62AA - 0x811C64CA) */
 class UpdateAppInfoJob : public LsdbJobBase {
 public:
-	__attribute__((noinline)) UpdateAppInfoJob(const paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > &appInfo,
+	__attribute__((noinline)) UpdateAppInfoJob(const paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > &appInfo,
 		const paf::vector<paf::common::SharedPtr<LsdbIconInfo> > &icons,
 		const paf::common::SharedPtr<LsdbIconInfo> &icon,
 		LsdbJobCallback cb, void *userData);
 	virtual ~UpdateAppInfoJob();				/* 0x811C63C4 / 0x811C6492 */
 	virtual int Run();					/* 0x811C64A2 */
 
-	paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > m_appInfo; /* +44 */
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > m_appInfo; /* +44 */
 	paf::vector<paf::common::SharedPtr<LsdbIconInfo> > m_icons; /* +52 */
 	int m_reserved;						/* +68 */
 	paf::common::SharedPtr<LsdbIconInfo> m_icon;		/* +72 */
 };
 
 /* 0x811C62AA */
-UpdateAppInfoJob::UpdateAppInfoJob(const paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > &appInfo,
+UpdateAppInfoJob::UpdateAppInfoJob(const paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > &appInfo,
 	const paf::vector<paf::common::SharedPtr<LsdbIconInfo> > &icons,
 	const paf::common::SharedPtr<LsdbIconInfo> &icon,
 	LsdbJobCallback cb, void *userData)
@@ -604,14 +596,14 @@ int UpdateAppInfoJob::Run()
 /* 14. UpdateAppInfoDiffJob (0x811C64CA - 0x811C6704) */
 class UpdateAppInfoDiffJob : public LsdbJobBase {
 public:
-	__attribute__((noinline)) UpdateAppInfoDiffJob(const paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > &appInfo,
+	__attribute__((noinline)) UpdateAppInfoDiffJob(const paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > &appInfo,
 		const paf::vector<paf::common::SharedPtr<LsdbIconInfo> > &icons,
 		const paf::common::SharedPtr<LsdbIconInfo> &icon, int flags,
 		LsdbJobCallback cb, void *userData);
 	virtual ~UpdateAppInfoDiffJob();			/* 0x811C65F4 / 0x811C66C2 */
 	virtual int Run();					/* 0x811C66D2 */
 
-	paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > m_appInfo; /* +44 */
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > m_appInfo; /* +44 */
 	paf::vector<paf::common::SharedPtr<LsdbIconInfo> > m_icons; /* +52 */
 	int m_reserved;						/* +68 */
 	paf::common::SharedPtr<LsdbIconInfo> m_icon;		/* +72 */
@@ -619,7 +611,7 @@ public:
 };
 
 /* 0x811C64CA */
-UpdateAppInfoDiffJob::UpdateAppInfoDiffJob(const paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > &appInfo,
+UpdateAppInfoDiffJob::UpdateAppInfoDiffJob(const paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > &appInfo,
 	const paf::vector<paf::common::SharedPtr<LsdbIconInfo> > &icons,
 	const paf::common::SharedPtr<LsdbIconInfo> &icon, int flags,
 	LsdbJobCallback cb, void *userData)
@@ -645,7 +637,7 @@ int UpdateAppInfoDiffJob::Run()
 class CreateNewPageAndInsertAppJob : public LsdbJobBase {
 public:
 	__attribute__((noinline)) CreateNewPageAndInsertAppJob(int pageIdx, const LsdbPageThemeItem &theme,
-		const paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > &appInfo,
+		const paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > &appInfo,
 		const paf::vector<paf::common::SharedPtr<LsdbIconInfo> > &icons,
 		const paf::common::SharedPtr<LsdbIconInfo> &icon,
 		LsdbJobCallback cb, void *userData);
@@ -654,14 +646,14 @@ public:
 
 	int m_pageIdx;						/* +44 */
 	LsdbPageThemeItem m_theme;				/* +48 */
-	paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > m_appInfo; /* +84 */
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > m_appInfo; /* +84 */
 	paf::vector<paf::common::SharedPtr<LsdbIconInfo> > m_icons; /* +92 */
 	paf::common::SharedPtr<LsdbIconInfo> m_icon;		/* +108 */
 };
 
 /* 0x811C6704 */
 CreateNewPageAndInsertAppJob::CreateNewPageAndInsertAppJob(int pageIdx, const LsdbPageThemeItem &theme,
-	const paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > &appInfo,
+	const paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > &appInfo,
 	const paf::vector<paf::common::SharedPtr<LsdbIconInfo> > &icons,
 	const paf::common::SharedPtr<LsdbIconInfo> &icon,
 	LsdbJobCallback cb, void *userData)
@@ -900,7 +892,7 @@ paf::common::SharedPtr<paf::job::JobItem> applauncherInsertAppInfoJobStart(
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(
 		new InsertAppInfoJob(
-			*reinterpret_cast<const paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > *>(&appInfo),
+			*reinterpret_cast<const paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > *>(&appInfo),
 			*reinterpret_cast<const paf::vector<paf::common::SharedPtr<LsdbIconInfo> > *>(&icons),
 			page,
 			*reinterpret_cast<const paf::common::SharedPtr<LsdbIconInfo> *>(&icon),
@@ -918,7 +910,7 @@ paf::common::SharedPtr<paf::job::JobItem> applauncherUpdateAppInfoJobStart(
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(
 		new UpdateAppInfoJob(
-			*reinterpret_cast<const paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > *>(&appInfo),
+			*reinterpret_cast<const paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > *>(&appInfo),
 			*reinterpret_cast<const paf::vector<paf::common::SharedPtr<LsdbIconInfo> > *>(&icons),
 			*reinterpret_cast<const paf::common::SharedPtr<LsdbIconInfo> *>(&icon),
 			reinterpret_cast<LsdbJobCallback>(callback), userData));
@@ -935,7 +927,7 @@ paf::common::SharedPtr<paf::job::JobItem> applauncherUpdateAppInfoDiffJobStart(
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(
 		new UpdateAppInfoDiffJob(
-			*reinterpret_cast<const paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > *>(&appInfo),
+			*reinterpret_cast<const paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > *>(&appInfo),
 			*reinterpret_cast<const paf::vector<paf::common::SharedPtr<LsdbIconInfo> > *>(&icons),
 			*reinterpret_cast<const paf::common::SharedPtr<LsdbIconInfo> *>(&icon),
 			diffFlags, reinterpret_cast<LsdbJobCallback>(callback), userData));
@@ -955,7 +947,7 @@ paf::common::SharedPtr<paf::job::JobItem> applauncherCreateNewPageAndInsertAppJo
 		new CreateNewPageAndInsertAppJob(
 			page,
 			*reinterpret_cast<const LsdbPageThemeItem *>(&theme),
-			*reinterpret_cast<const paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrMapVal> > *>(&appInfo),
+			*reinterpret_cast<const paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > *>(&appInfo),
 			*reinterpret_cast<const paf::vector<paf::common::SharedPtr<LsdbIconInfo> > *>(&icons),
 			*reinterpret_cast<const paf::common::SharedPtr<LsdbIconInfo> *>(&icon),
 			reinterpret_cast<LsdbJobCallback>(callback), userData));

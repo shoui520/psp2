@@ -291,7 +291,11 @@ TelephonyResult TelGeneralLogicDialogManager::ShowDialog(int dialogType)
 		return res;
 	}
 
-	m_activeDialogs[dialogType] = dialogId;
+	paf::map<int, int>::iterator activeIt = m_activeDialogs.find(dialogType);
+	if (activeIt != m_activeDialogs.end())
+		activeIt->second = dialogId;
+	else
+		m_activeDialogs.insert(paf::pair<int, int>(dialogType, dialogId));
 	res.SetCode(dialogId);
 	if (targetDesc.postOpenFunc != NULL)
 		targetDesc.postOpenFunc(dialogId);

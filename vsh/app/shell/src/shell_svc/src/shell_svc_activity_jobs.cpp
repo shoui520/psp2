@@ -15,16 +15,8 @@
 
 #include "../../../plugins.h"
 #include "../../livespace_db/lsdb_keys.h"
+#include "../../livespace_db/lsdb_value.h"
 #include "shell_svc_activity.h"
-
-struct LsdbAttrVal {
-	int type;
-	int pad;
-	union {
-		SceInt64 intVal;
-		paf::string *str;
-	};
-};
 
 extern "C" {
 extern void SceLsdb_A6D8772C(void *ctx);
@@ -32,10 +24,10 @@ extern int SceLsdb_E90B81CD(void *ctx);
 extern void SceLsdb_DEF5C3F9(void *ctx);
 extern void SceLsdb_E2101B03(void *ctx);
 extern int SceLsdb_D239031A(void *ctx, const paf::string *titleId,
-	paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrVal> > *row);
-extern int SceLsdb_F4325AD0(paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrVal> > *row);
-extern const char *sceLsdbGetStitle(paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrVal> > *row);
-extern const char *sceLsdbGetTitle(paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrVal> > *row);
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > *row);
+extern int SceLsdb_F4325AD0(paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > *row);
+extern const char *sceLsdbGetStitle(paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > *row);
+extern const char *sceLsdbGetTitle(paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > *row);
 extern int sceHttpUriEscape(char *out, SceSize *require, SceSize prepare, const char *in);
 extern SceSize sce_paf_wcsnlen(const wchar_t *s, SceSize maxlen);
 }
@@ -89,8 +81,8 @@ int PostGameStatusJob::Run()
 		return r;
 	}
 
-	paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrVal> > row(
-		new paf::map<SceUInt32, LsdbAttrVal>());
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > row(
+		new paf::map<SceUInt32, LsdbValue>());
 	r = SceLsdb_D239031A(ctx, &m_rec.m_titleId, &row);
 	SceLsdb_DEF5C3F9(ctx);
 	if (r < 0) {
@@ -112,12 +104,12 @@ int PostGameStatusJob::Run()
 		else
 			m_rec.m_titleName = "";
 
-		paf::map<SceUInt32, LsdbAttrVal>::iterator it = row->find(0x4D6FEFCAu);
+		paf::map<SceUInt32, LsdbValue>::iterator it = row->find(0x4D6FEFCAu);
 		if (it == row->end()) {
 			m_rec.m_contentId = "";
 		} else {
-			const char *cid = (it->second.type == 1 && it->second.str != NULL)
-				? it->second.str->c_str() : "";
+			const char *cid = (it->second.type == 1 && it->second.text != NULL)
+				? it->second.text->c_str() : "";
 			m_rec.m_contentId = cid ? cid : "";
 		}
 	}
@@ -150,19 +142,19 @@ void ShellSvcActivityJobBase::Finish(int)
 }
 
 /* 0x811BDF42 */
-int shellSvcActivitySetContentId(paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrVal> > *row,
+int shellSvcActivitySetContentId(paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > *row,
 	ShellSvcActivityRecord *rec)
 {
 	if (sce_paf_strcmp(rec->m_titleId.c_str(), "NPXS10007") == 0) {
 		rec->m_contentId = "";
 		return 0;
 	}
-	paf::map<SceUInt32, LsdbAttrVal>::iterator it = (*row)->find(0x4D6FEFCAu);
+	paf::map<SceUInt32, LsdbValue>::iterator it = (*row)->find(0x4D6FEFCAu);
 	if (it == (*row)->end()) {
 		rec->m_contentId = "";
 	} else {
-		const char *cid = (it->second.type == 1 && it->second.str != NULL)
-			? it->second.str->c_str() : "";
+		const char *cid = (it->second.type == 1 && it->second.text != NULL)
+			? it->second.text->c_str() : "";
 		rec->m_contentId = cid ? cid : "";
 	}
 	return 0;
@@ -182,8 +174,8 @@ static inline __attribute__((always_inline)) int getLiveAreaString(SceUInt32 has
 /* 0x811BDFE4 */
 int PostSystemSoftwareStatusJob::Prepare()
 {
-	paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrVal> > row(
-		new paf::map<SceUInt32, LsdbAttrVal>());
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > row(
+		new paf::map<SceUInt32, LsdbValue>());
 	char ctx[4];
 	SceLsdb_A6D8772C(ctx);
 	int r = SceLsdb_E90B81CD(ctx);
@@ -282,8 +274,8 @@ int shellSvcActivityGetTrophyGradeText(int kind, int grade, paf::wstring &out)
 /* 0x811BEB56 */
 int PostTrophyStatusJob::Prepare()
 {
-	paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrVal> > row(
-		new paf::map<SceUInt32, LsdbAttrVal>());
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > row(
+		new paf::map<SceUInt32, LsdbValue>());
 	if (sce_paf_strncmp(m_rec.m_titleId.c_str(), "NPXS10999", 0x20) != 0 &&
 	    sce_paf_strncmp(m_rec.m_titleId.c_str(), "NPXS10998", 0x20) != 0) {
 		char ctx[4];

@@ -642,9 +642,6 @@ public:
 	SceUInt32 m_mask;
 };
 
-/* (0x8113AF58 / 0x8113B164 in download_service_drm.cpp) */
-int bgdlUnsetAutoDownload(const char *contentId);
-
 /* a content's auto download turned off ("Job_EseUnsetAutoDownload") */
 class Job_EseUnsetAutoDownload : public paf::job::JobItem {
 public:
@@ -657,10 +654,7 @@ public:
 	{
 	}
 
-	virtual int Run()
-	{
-		return bgdlUnsetAutoDownload(m_contentId.c_str());
-	}
+	virtual int Run();
 
 	virtual void Finish(int result)
 	{

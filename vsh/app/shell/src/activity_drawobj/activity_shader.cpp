@@ -208,8 +208,18 @@ public:
 		m_regionImage.Apply();
 	}
 	virtual void Unused() {}
-	ACTIVITY_SHADER_BINARY("app/common/src/activity_drawobj/cg/activity_full_mask.vp",
-			       g_activityFullMaskVpGxp);
+	virtual const char *GetName()
+	{
+		return "app/common/src/activity_drawobj/cg/activity_full_mask.vp";
+	}
+	virtual const uint8_t *GetBinary()
+	{
+		return g_activityFullMaskVpGxp;
+	}
+	virtual uint32_t GetBinarySize()
+	{
+		return 452;
+	}
 
 	ShaderParameter<paf::math::matrix> m_mvp;
 	ShaderParameter<paf::math::v4> m_regionFrame;
@@ -368,8 +378,18 @@ public:
 		m_maskTexture.Apply();
 	}
 	virtual void Unused() {}
-	ACTIVITY_SHADER_BINARY("app/common/src/activity_drawobj/cg/activity_linkicon.fp",
-			       g_activityLinkIconFpGxp);
+	virtual const char *GetName()
+	{
+		return "app/common/src/activity_drawobj/cg/activity_linkicon.fp";
+	}
+	virtual const uint8_t *GetBinary()
+	{
+		return g_activityLinkIconFpGxp;
+	}
+	virtual uint32_t GetBinarySize()
+	{
+		return 452;
+	}
 
 	ShaderParameter<paf::math::v4> m_color;
 	ShaderParameter<TextureSource> m_iconTexture;
@@ -393,8 +413,18 @@ public:
 		m_maskTexture.Apply();
 	}
 	virtual void Unused() {}
-	ACTIVITY_SHADER_BINARY("app/common/src/activity_drawobj/cg/activity_avator.fp",
-			       g_activityAvatorFpGxp);
+	virtual const char *GetName()
+	{
+		return "app/common/src/activity_drawobj/cg/activity_avator.fp";
+	}
+	virtual const uint8_t *GetBinary()
+	{
+		return g_activityAvatorFpGxp;
+	}
+	virtual uint32_t GetBinarySize()
+	{
+		return 460;
+	}
 
 	ShaderParameter<paf::math::v4> m_color;
 	ShaderParameter<TextureSource> m_avatarTexture;

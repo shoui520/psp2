@@ -16,16 +16,8 @@
 #include <thread/thread.h>
 
 #include "../../livespace_db/lsdb_keys.h"
+#include "../../livespace_db/lsdb_value.h"
 #include "shell_svc_newevent.h"
-
-struct LsdbAttrVal {
-	int type;
-	int pad;
-	union {
-		SceInt64 intVal;
-		paf::string *str;
-	};
-};
 
 struct NewEventProgressEntry {
 	paf::string m_titleId;					/* +0 */
@@ -45,7 +37,7 @@ extern void SceLsdb_A6D8772C(void *ctx);
 extern int SceLsdb_E90B81CD(void *ctx);
 extern void SceLsdb_E2101B03(void *ctx);
 extern int SceLsdb_D239031A(void *ctx, const paf::string *titleId,
-	paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrVal> > *row);
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > *row);
 extern int SceLsdb_315B9FD6(NewEventDbEntry *entry, SceUInt8 popupFlag);
 extern int SceLsdb_B3252544(const paf::common::SharedPtr<NewEventDbEntry> *entries,
 	SceSize count, int flags);
@@ -82,17 +74,17 @@ void shellSvcResolveClientTitleId(paf::string *out, SceUID appId, SceUInt8 flag,
 			return;
 		}
 		if (flag != 0) {
-			paf::common::SharedPtr<paf::map<SceUInt32, LsdbAttrVal> > row(
-				new paf::map<SceUInt32, LsdbAttrVal>());
+			paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > row(
+				new paf::map<SceUInt32, LsdbValue>());
 			char ctx[4];
 			SceLsdb_A6D8772C(ctx);
 			if (SceLsdb_E90B81CD(ctx) == 0) {
 				paf::string key(titleId);
 				if (SceLsdb_D239031A(ctx, &key, &row) == 0) {
-					paf::map<SceUInt32, LsdbAttrVal>::iterator it = row->find(0x308A7798u);
+					paf::map<SceUInt32, LsdbValue>::iterator it = row->find(0x308A7798u);
 					if (it != row->end()) {
-						const char *valStr = (it->second.type == 1 && it->second.str != NULL)
-							? it->second.str->c_str() : "";
+						const char *valStr = (it->second.type == 1 && it->second.text != NULL)
+							? it->second.text->c_str() : "";
 						res = valStr ? valStr : "";
 					}
 				}

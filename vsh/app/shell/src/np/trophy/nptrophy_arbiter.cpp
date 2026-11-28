@@ -94,12 +94,6 @@ int TrophyStorageArbiterClient::CheckPreempted() const
 	return m_preemptError;
 }
 
-void TrophyStorageArbiterClient::SetPreemptError(int errorCode)
-{
-	if (m_preemptError == 0)
-		m_preemptError = errorCode;
-}
-
 void TrophyStorageArbiterClient::Detach()
 {
 	m_registered = 0;

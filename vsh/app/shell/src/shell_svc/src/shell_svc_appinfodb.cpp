@@ -41,21 +41,17 @@ int shellSvcAppInfoDbEnqueueSetKey(IPMI::Session *session, SceUInt32 reqId,
 	paf::job::JobItem *job = NULL;
 	void *mem = operator new(80);
 	if (mem != NULL) {
-		AppInfoDbValue val;
+		LsdbValue val;
 		val.type = 0;
-		val.intVal = 0;
+		val.integer = 0;
 		if (type != 0) {
 			val.type = 1;
-			val.str = new paf::string(strVal ? strVal : "");
+			val.text = new paf::string(strVal ? strVal : "");
 		} else {
 			val.type = 0;
-			val.intVal = intVal;
+			val.integer = intVal;
 		}
 		job = new (mem) AppInfoDbSetKeyJob(session, reqId, titleId, key, &val, ts);
-		if (val.type == 1) {
-			delete val.str;
-			val.str = NULL;
-		}
 	}
 	paf::common::SharedPtr<paf::job::JobItem> sp(job);
 	if (!sp.get()) {

@@ -809,7 +809,6 @@ set_source_files_properties(
 	media_detect_mgr.cpp
 	np_friend_importer.cpp
 	parental_control_mgr.cpp
-	playlog.cpp
 	popup_list.cpp
 	sfo.cpp
 	shell_handler_table.cpp
@@ -822,8 +821,6 @@ set_source_files_properties(
 	src/dbsetup/dbrecovery_lib.cpp
 	src/esecron/src/esehttp.cpp
 	src/filelist/base_activity2_visualizer.cpp
-	src/filelist/live2_cell_source.cpp
-	src/filelist/lv1status_activity2_visualizer.cpp
 	src/host_collabo/account_link_checker/bind_job.cpp
 	src/import_savedata_plugin/import_savedata_controller.cpp
 	src/liblocation/src/location_service/gps_emulator.cpp
@@ -967,19 +964,14 @@ set_source_files_properties(
 	src/shell_svc/src/shell_svc_telephony.cpp
 	src/sysupchk_plugin/sysupchk_np.cpp
 	src/sysupchk_plugin/sysupchk_plugin.cpp
-	src/telephony_plugin/src/common/src/sms/tel_sms_message_helper.cpp
 	src/telephony_plugin/src/common/src/tel_message_thread.cpp
-	src/telephony_plugin/src/common/src/tel_operator_profile.cpp
 	src/telephony_plugin/src/common/src/tel_phone_number_util.cpp
-	src/telephony_plugin/src/general/tel_general_logic_action.cpp
 	src/telephony_plugin/src/general/tel_general_logic_gui.cpp
 	src/telephony_plugin/src/general/tel_general_logic_mediator.cpp
 	src/telephony_plugin/src/general/tel_general_logic_mediator2.cpp
-	src/telephony_plugin/src/general/tel_general_logic_netctl.cpp
 	src/telephony_plugin/src/sms/tel_sms_logic_mediator.cpp
 	src/telephony_plugin/src/sms_pdu_transcoder/src/sms_pdu_transcoder/amsslib/LibWMS.cpp
 	src/teleport/teleport_app_helper.cpp
-	src/teleport/teleport_http_protocol.cpp
 	src/theme_plugin/src/theme_plugin.cpp
 	src/topmenu_plugin/src/app_check_job.cpp
 	src/topmenu_plugin/src/debugger_check_job.cpp

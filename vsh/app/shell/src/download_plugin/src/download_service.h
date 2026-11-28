@@ -77,6 +77,9 @@ struct BgdlSpaceInfo {
 	SceUInt64 free;
 };
 
+struct BgdlTaskDetail;
+struct BgdlTaskId;
+struct FgdlTitleRequest;
 int Bgdl_81138FE4(IPMI::Session *session, int kind, const BgdlTaskDetail *detail);
 int Bgdl_8113903E(IPMI::Session *session, SceUInt32 id);
 int Bgdl_811391C0(IPMI::Session *session, SceUInt32 id);
@@ -99,6 +102,7 @@ int Bgdl_81139AE8(IPMI::Session *session, SceUInt32 id, int index, BgdlPackageEn
 int Bgdl_81139BD6(IPMI::Session *session, SceUInt32 id, const BgdlPackageRequest *request);
 int Bgdl_81139C0C(IPMI::Session *session, const BgdlContentQuery *query);
 int Bgdl_81139C36(IPMI::Session *session, const BgdlContentQuery *query);
+struct BgdlDispatcherState;
 int Bgdl_81139C60(IPMI::Session *session, SceUInt32 id, BgdlDispatcherState *state, int *result);
 int Bgdl_81139CBE(IPMI::Session *session, SceUInt32 id);
 int Bgdl_81139CDC(IPMI::Session *session, SceUInt32 cluster, BgdlSpaceInfo *info);

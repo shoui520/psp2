@@ -145,7 +145,7 @@ public:
 	virtual void OnSelect(int index, const ShellPopupListItem *item)
 	{
 		if (m_func != NULL)
-			m_func(index, item != NULL ? item->value : 0, m_userContext);
+			m_func(index, item, m_userContext);
 	}
 
 	ShellPopupListSelectFunc m_func;

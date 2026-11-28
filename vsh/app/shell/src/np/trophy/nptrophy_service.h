@@ -245,7 +245,11 @@ public:
 	int CheckHandle(TrophyHandle *handle) const;
 	int CheckPreempted() const;
 	uint32_t GetAccessFlags() const { return m_accessFlags; }
-	void SetPreemptError(int errorCode);
+	inline __attribute__((always_inline)) void SetPreemptError(int errorCode)
+	{
+		if (m_preemptError == 0)
+			m_preemptError = errorCode;
+	}
 	void Detach();
 
 private:

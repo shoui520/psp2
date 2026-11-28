@@ -404,9 +404,10 @@ public:
 	}
 
 	/* a port chosen: the controller given it (0x8141B598) */
-	static void OnSelect(int index, int value, void *arg)
+	static void OnSelect(int index, const ShellPopupListItem *item, void *arg)
 	{
 		ImposePsMenuController *controller = (ImposePsMenuController *)arg;
+		(void)item;
 
 		if (vshCtrlChangePortAssign(controller->m_port, index + 1) == 0) {
 			controller->m_port = index + 1;

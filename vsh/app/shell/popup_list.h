@@ -64,7 +64,8 @@ vector<ShellPopupListItem, allocator<ShellPopupListItem> >::~vector()
 }
 
 /* Selection and close callbacks */
-typedef void (*ShellPopupListSelectFunc)(int index, int value, void *userContext);
+typedef void (*ShellPopupListSelectFunc)(int index, const ShellPopupListItem *item,
+					 void *userContext);
 typedef void (*ShellPopupListCloseFunc)(int result, void *userContext);
 
 /* Base callback functor released by the popup list */

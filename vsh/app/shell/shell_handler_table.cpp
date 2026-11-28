@@ -540,7 +540,8 @@ int ShellLockManager::Lock(SceUInt32 lockMask, IPMI::Session *session, int reque
 						map<IPMI::Session *, int>::iterator it =
 							m_slots[i].sessionRefs.find(session);
 						if (it == m_slots[i].sessionRefs.end())
-							m_slots[i].sessionRefs[session] = 1;
+							m_slots[i].sessionRefs.insert(
+								pair<IPMI::Session *, int>(session, 1));
 						else
 							++it->second;
 					}

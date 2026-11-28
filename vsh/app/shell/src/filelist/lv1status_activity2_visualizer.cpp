@@ -1392,10 +1392,10 @@ void OnGoodJobButtonSizeChanged(int eventId, paf::ui::Handler *handler,
 }
 
 /* 0x81359F40 */
-void OnStatusOptionMenuDeleteCallback(int index, int value, void *userdata)
+void OnStatusOptionMenuDeleteCallback(int index, const ShellPopupListItem *item, void *userdata)
 {
 	(void)index;
-	(void)value;
+	(void)item;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
 	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
 	if (dialog != NULL && dialog->m_record.get() != NULL &&
@@ -1416,10 +1416,10 @@ void OnStatusOptionMenuCloseCallback(int result, void *userdata)
 }
 
 /* 0x81359FA0 */
-void OnDeleteCommentMenuSelect(int index, int value, void *userdata)
+void OnDeleteCommentMenuSelect(int index, const ShellPopupListItem *item, void *userdata)
 {
 	(void)index;
-	(void)value;
+	(void)item;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
 	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
 	if (dialog != NULL)
@@ -1427,9 +1427,9 @@ void OnDeleteCommentMenuSelect(int index, int value, void *userdata)
 }
 
 /* 0x81359FBC */
-void OnDeleteOrReportCommentMenuSelect(int index, int value, void *userdata)
+void OnDeleteOrReportCommentMenuSelect(int index, const ShellPopupListItem *item, void *userdata)
 {
-	(void)value;
+	(void)item;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
 	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
 	if (dialog == NULL)

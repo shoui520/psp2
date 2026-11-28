@@ -14,15 +14,7 @@
 
 #include "../../../plugins.h"
 #include "../../livespace_db/lsdb_keys.h"
-
-struct LsdbRowAttrVal {
-	int type;
-	int pad;
-	union {
-		SceInt64 intVal;
-		paf::string *str;
-	};
-};
+#include "../../livespace_db/lsdb_value.h"
 
 extern "C" {
 extern int vshSblSsIsDevelopmentMode(void);
@@ -30,7 +22,7 @@ extern void SceLsdb_A6D8772C(void *ctx);
 extern int SceLsdb_E90B81CD(void *ctx);
 extern void SceLsdb_E2101B03(void *ctx);
 extern int SceLsdb_D239031A(void *ctx, const paf::string *titleId,
-	paf::common::SharedPtr<paf::map<SceUInt32, LsdbRowAttrVal> > *row);
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > *row);
 extern int SceLsdb_6C74B301(void *ctx, paf::string *titleId, const char *path,
 	int *outFlag, SceUInt64 *ts, paf::string *outDir, SceUID pid);
 extern int SceLsdb_EFD528B1(void *ctx, paf::string *titleId, paf::common::SharedPtr<int> *parsed,
@@ -98,23 +90,23 @@ int shellSvcGetAppMountPath(const paf::string *titleId, paf::string *outPath)
 		return r;
 	}
 
-	paf::common::SharedPtr<paf::map<SceUInt32, LsdbRowAttrVal> > row(
-		new paf::map<SceUInt32, LsdbRowAttrVal>());
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > row(
+		new paf::map<SceUInt32, LsdbValue>());
 	r = SceLsdb_D239031A(lsdbCtx, titleId, &row);
 	if (r != 0) {
 		SceLsdb_E2101B03(lsdbCtx);
 		return r;
 	}
 
-	paf::map<SceUInt32, LsdbRowAttrVal>::iterator it = row->find(0x9A9B3542u);
+	paf::map<SceUInt32, LsdbValue>::iterator it = row->find(0x9A9B3542u);
 	if (it == row->end()) {
 		SceLsdb_E2101B03(lsdbCtx);
 		return (int)0x801040FF;
 	}
 
 	const char *val = "";
-	if (it->second.type == 1 && it->second.str != NULL)
-		val = it->second.str->c_str();
+	if (it->second.type == 1 && it->second.text != NULL)
+		val = it->second.text->c_str();
 	*outPath = val ? val : "";
 	SceLsdb_E2101B03(lsdbCtx);
 	return 0;

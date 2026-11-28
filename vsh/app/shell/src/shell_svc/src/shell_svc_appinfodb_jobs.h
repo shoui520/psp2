@@ -11,31 +11,7 @@
 #include <common/shared_ptr.h>
 #include <ipmi/session.h>
 #include <job/job.h>
-
-struct AppInfoDbValue {
-	int type;						/* +0: 0=int64, 1=string* */
-	int pad;						/* +4 */
-	union {
-		SceInt64 intVal;				/* +8 */
-		paf::string *str;				/* +8 */
-	};
-
-	AppInfoDbValue() : type(0), pad(0), intVal(0) {}
-	AppInfoDbValue(const AppInfoDbValue &o) : type(o.type), pad(0), intVal(0)
-	{
-		if (type == 1)
-			str = o.str ? new paf::string(*o.str) : new paf::string("");
-		else
-			intVal = o.intVal;
-	}
-	~AppInfoDbValue()
-	{
-		if (type == 1 && str != NULL) {
-			delete str;
-			str = NULL;
-		}
-	}
-};
+#include "../../livespace_db/lsdb_value.h"
 
 class AppInfoDbJobBase : public paf::job::JobItem {
 public:
@@ -51,14 +27,14 @@ public:
 class AppInfoDbSetKeyJob : public AppInfoDbJobBase {
 public:
 	AppInfoDbSetKeyJob(IPMI::Session *session, SceUInt32 reqId,
-		const char *titleId, SceUInt32 key, const AppInfoDbValue *val, SceInt64 ts); /* 0x811C0A9A */
+		const char *titleId, SceUInt32 key, const LsdbValue *val, SceInt64 ts); /* 0x811C0A9A */
 	virtual ~AppInfoDbSetKeyJob() {}
 	virtual int Run();					/* 0x811C0BD6 */
 
 	paf::string m_titleId;					/* +36 */
 	SceUInt32 m_key;					/* +48 */
 	SceInt64 m_ts;						/* +56 */
-	AppInfoDbValue m_val;					/* +64 */
+	LsdbValue m_val;					/* +64 */
 };
 
 class AppInfoDbSetMultiJob : public AppInfoDbJobBase {
@@ -69,7 +45,7 @@ public:
 	virtual ~AppInfoDbSetMultiJob() {}
 	virtual int Run();					/* 0x811C0EF6 */
 
-	paf::common::SharedPtr<paf::map<SceUInt32, AppInfoDbValue> > m_map; /* +36 */
+	paf::common::SharedPtr<paf::map<SceUInt32, LsdbValue> > m_map; /* +36 */
 };
 
 class AppInfoDbGetKeyJob : public AppInfoDbJobBase {

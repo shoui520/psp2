@@ -336,13 +336,6 @@ int DownloadServiceRequest::Bgdl_8113B164(void)
 	return ret;
 }
 
-int bgdlUnsetAutoDownload(const char *contentId)
-{
-	DownloadServiceRequest request(contentId);
-
-	return request.Bgdl_8113B164();
-}
-
 /* the account server's address for the environment the account is in */
 __attribute__((noinline)) static int DrmGetUrl(int type, char **ppUrl)
 {

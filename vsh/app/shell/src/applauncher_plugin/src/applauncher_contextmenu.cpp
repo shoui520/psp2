@@ -162,13 +162,15 @@ void applauncherContextMenuClose(void)
 
 static void applauncherContextMenuOnClose(int result, void *arg);
 #if !defined(FW_TYPE_CEX)
-static void applauncherContextMenuSubOnSelect(int index, int value, void *arg);
+static void applauncherContextMenuSubOnSelect(int index, const ShellPopupListItem *item,
+					      void *arg);
 #endif
 
 /* an item chosen: the list closed, what it asks begun (0x810D4766) */
-static void applauncherContextMenuOnSelect(int index, int value, void *arg)
+static void applauncherContextMenuOnSelect(int index, const ShellPopupListItem *item, void *arg)
 {
 	ApplauncherContextMenu *menu = (ApplauncherContextMenu *)arg;
+	(void)item;
 
 	if (index < 0)
 		return;
@@ -266,10 +268,10 @@ static void applauncherContextMenuOnClose(int result, void *arg)
 
 #if !defined(FW_TYPE_CEX)
 /* (0x810D1F06, TOOL) */
-static void applauncherContextMenuSubOnSelect(int index, int value, void *arg)
+static void applauncherContextMenuSubOnSelect(int index, const ShellPopupListItem *item, void *arg)
 {
 	ApplauncherContextMenu *menu = (ApplauncherContextMenu *)arg;
-	(void)value;
+	(void)item;
 
 	if (index < 0)
 		return;
