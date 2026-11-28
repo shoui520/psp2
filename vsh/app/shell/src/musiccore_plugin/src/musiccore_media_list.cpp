@@ -238,32 +238,7 @@ size_t DbQueryEntryNode::getAllocatedSize() const
     return sizeof(DbQueryEntryNode);
 }
 
-class UriEntryNode : public MediaEntryNode {
-public:
-    UriEntryNode(const char *uriPath, int loopMode, unsigned int allocSize, int headerOffset);
-    virtual ~UriEntryNode();
-    virtual size_t getAllocatedSize() const;
-
-    int m_codecSubType;         /* +16 */
-    int m_status;               /* +20 */
-    char *m_uriPath;            /* +24 */
-    int m_padUri;               /* +28 */
-    int64_t m_trackId;          /* +32 */
-    int m_sourceType;           /* +40 */
-    int m_codecProfile;         /* +44 */
-    int m_channels;             /* +48 */
-    int m_bitRate;              /* +52 */
-    int m_sampleRate;           /* +56 */
-    int m_durationMs;           /* +60 */
-    uint8_t m_hasVerifiedStatus;/* +64 */
-    uint8_t m_padStatus[3];     /* +65..+67 */
-    int m_resumePositionMs;     /* +68 */
-    int m_playCount;            /* +72 */
-    int m_loopMode;             /* +76 */
-
-private:
-    size_t m_allocSize;
-};
+/* UriEntryNode is declared in musiccore_media_list.h */
 
 /* 0x811F2148 */
 UriEntryNode::UriEntryNode(const char *uriPath, int loopMode, unsigned int allocSize, int headerOffset)

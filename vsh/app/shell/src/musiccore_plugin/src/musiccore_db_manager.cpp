@@ -851,45 +851,38 @@ int DbManager::handleRefreshAllMedia(DbResultEvent *outEv)
         return ret;
 }
 
+/* 0x811E1464 */
 void DbManager::refreshMediaTrackIds(void *mediaHandle)
 {
     if (mediaHandle == NULL)
         return;
 
-    typedef void *(*GetListFn)(void *);
-    GetListFn *vtable = *(GetListFn **)mediaHandle;
-    void *listObj = vtable[5](mediaHandle);
-    if (listObj == NULL)
+    MediaListBase *mediaList = static_cast<MediaListBase *>(mediaHandle);
+    MediaEntryPool *entryPool = mediaList->getEntryPool();
+    if (entryPool == NULL)
         return;
 
-    struct MediaListItem {
-        int headerWord;
-        int mode;
-        int itemMeta[4];
-        const char *path;
-        int padAlign;
-        uint64_t trackId;
-    };
-
-    MediaListItem *entry = NULL; (void)listObj;
-    if (entry == NULL || entry->mode != 1)
+    MediaEntryNode *node = entryPool->getNodeAt(0u);
+    if (node == NULL || node->m_entryKind != 1)
         return;
 
     dbutil::Connection *conn = NULL;
     if (m_dbConn.beginTransaction(0, &conn) != 0)
         return;
 
-    int idx = 0;
-    while (entry != NULL) {
-        if (entry->trackId < 0xFFFFFFFFFFFFFFFEULL)
+    unsigned int idx = 0u;
+    do {
+        UriEntryNode *uriEntry = static_cast<UriEntryNode *>(node);
+        if (static_cast<uint64_t>(uriEntry->m_trackId) < 0xFFFFFFFFFFFFFFFEULL)
             break;
-        if (entry->path != NULL) {
-            int64_t resolvedId = -1;
-            if (mediaHandle != NULL) static_cast<UriMediaList *>(mediaHandle)->setEntryTrackId(idx, resolvedId);
+        if (uriEntry->m_uriPath != NULL) {
+            int64_t resolvedId = queryMusicIdByContentPath(uriEntry->m_uriPath, conn);
+            static_cast<UriMediaList *>(mediaHandle)->setEntryTrackId(
+                static_cast<int>(idx), resolvedId);
         }
         ++idx;
-        entry = NULL;
-    }
+        node = entryPool->getNodeAt(idx);
+    } while (node != NULL);
     m_dbConn.endTransaction(0);
 }
 

@@ -428,13 +428,18 @@ public:
 	{
 	}
 
-	virtual void operator()(SceInt32 value, SceInt32 button)
+	virtual void operator()(SceInt32 dialogId, SceInt32 button)
 	{
-		(void)value;
-		(void)button;
 		Lv1StatusActivityVisualizer *vis = FindStatusVisualizerByRowid(m_statusRowid);
-		if (vis != NULL)
-			vis->m_errorDialogId = -1;
+		if (vis != NULL) {
+			if (dialogId >= 0) {
+				SceCommonGuiDialog_BC311DC0(dialogId);
+				if (vis->m_errorDialogId == dialogId)
+					vis->m_errorDialogId = -1;
+			}
+		} else if (button != 0) {
+			SceCommonGuiDialog_BC311DC0(dialogId);
+		}
 	}
 
 	SceInt64 m_statusRowid;
