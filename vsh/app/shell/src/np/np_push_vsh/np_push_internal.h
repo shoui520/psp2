@@ -1499,7 +1499,7 @@ inline Session::Handler::~Handler() {}
  * UserContext (core/np_push_user_context.cpp)
  * ============================================================================ */
 
-class UserContext : public Request::Handler {
+class UserContext {
 public:
 	class Handler {
 	public:
@@ -1510,7 +1510,7 @@ public:
 	};
 
 	UserContext(const NpPushOnlineId *onlineId, Handler *handler);
-	~UserContext();
+	virtual ~UserContext();
 
 	const NpPushOnlineId &GetOnlineId(void) const { return m_onlineId; }
 	int GetDesiredStatus(void) const { return m_desiredStatus; }
@@ -1540,12 +1540,10 @@ public:
 	}
 	bool HasActiveRequest(void) const { return !m_activeRequest.IsNull(); }
 	bool NeedsSync(void) const { return m_desiredStatus != m_serverStatus; }
-	void ScheduleRetry(SceUInt32 delaySec);
 	inline __attribute__((always_inline)) void CancelRetry(void)
 	{
 		SceNpCommonPs4_7A30E24E(&m_retryJob);
 	}
-	void OnRetryTimeout(void);
 	int UpdateAccountStatus(const PushAccountSnapshot *snapshot);
 	int MarkSignedOut(void);
 	void SetServerPresenceState(int nextState);
@@ -1556,8 +1554,6 @@ public:
 				 int activeIntervalSec, bool *outRemovable);
 	int HandleRequestResult(const PushRequestCompletion *completion);
 	void ResetWithError(int errorCode);
-
-	virtual void OnRequestFinished(Request *request);
 
 private:
 	NpPushOnlineId m_onlineId;
@@ -1609,7 +1605,6 @@ public:
 	int UpdateInitialSessionStatus(void);
 	int UpdateUserContexts(void);
 	int UpdateAllUserContexts(int activeIntervalSec, UserContext::Handler *userHandler);
-	int HandleRequestResult(UserContext *userContext, Request *request);
 	int HandleRequestResultById(const PushRequestCompletion *completion);
 	int DispatchUserRequest(const RefPtr<UserRequest> &userRequest, bool *outQueued);
 	int StartPresenceOnlineRequest(const RefPtr<UserRequest> &userRequest);
@@ -1783,22 +1778,6 @@ inline __attribute__((always_inline)) int Context::UpdateUserContexts(void)
 		if (user != NULL && user->NeedsSync() && !user->HasActiveRequest())
 			user->RequestStart(m_session, &m_cancelHandle);
 	}
-	return 0;
-}
-
-inline __attribute__((always_inline)) int Context::HandleRequestResult(UserContext *userContext,
-								       Request *request)
-{
-	if (userContext == NULL || request == NULL)
-		return SCE_NP_PUSH_ERROR_INVALID_ARGUMENT;
-
-	if (request->GetResult() < 0) {
-		userContext->ScheduleRetry(request->GetRetryInterval());
-		return request->GetResult();
-	}
-
-	if (userContext->NeedsSync() && m_session != NULL)
-		return userContext->RequestStart(m_session, &m_cancelHandle);
 	return 0;
 }
 

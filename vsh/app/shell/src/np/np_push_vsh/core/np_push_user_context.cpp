@@ -10,23 +10,6 @@ namespace sce {
 namespace Np {
 namespace Push {
 
-struct UserRetryTarget {
-	const void *const *vtable;
-	UserContext *owner;
-};
-
-static void UserRetryTargetInvoke(UserRetryTarget *target)
-{
-	if (target != NULL && target->owner != NULL)
-		target->owner->OnRetryTimeout();
-}
-
-static const void *const kUserRetryTargetVtable[] = {
-	NULL,
-	NULL,
-	reinterpret_cast<const void *>(UserRetryTargetInvoke)
-};
-
 /* 0x813B1A28 */
 UserContext::UserContext(const NpPushOnlineId *onlineId, Handler *handler)
 	: m_desiredStatus(PRESENCE_STATUS_OFFLINE),
@@ -84,7 +67,7 @@ int UserContext::RequestStart(Session *session, NpPushHandle *cancelHandle)
 	if (ret < 0)
 		return ret;
 
-	Request *req = Request::Create(REQUEST_TYPE_TRANSACTION, &m_onlineId, packet, this, NULL);
+	Request *req = Request::Create(REQUEST_TYPE_TRANSACTION, &m_onlineId, packet, NULL, NULL);
 	if (req == NULL)
 		return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
 
@@ -138,68 +121,6 @@ void UserContext::SetUserRequestResult(int result)
 	m_pendingUserRequest->SetResult(result);
 	m_pendingUserRequest->InvokeCallback();
 	m_pendingUserRequest.Reset();
-}
-
-/* 0x813B2190 */
-void UserContext::ScheduleRetry(SceUInt32 delaySec)
-{
-	CancelRetry();
-	SceUInt32 effectiveDelay = (delaySec > 0) ? delaySec : m_retryIntervalSec;
-	UserRetryTarget *target = static_cast<UserRetryTarget *>(
-		SceNpCommonPs4_AA980113(GetAllocator(), sizeof(UserRetryTarget)));
-	if (target == NULL)
-		return;
-
-	target->vtable = kUserRetryTargetVtable;
-	target->owner = this;
-	SceNpCommonPs4_ED3D9A81(&m_retryJob, effectiveDelay * 1000U, target);
-}
-
-/* 0x813B2290 */
-inline __attribute__((always_inline)) void UserContext::OnRetryTimeout(void)
-{
-	if (m_handler != NULL)
-		m_handler->OnUserContextRetryTimer(this);
-}
-
-/* 0x813B22D8: Request::Handler::OnRequestFinished */
-void UserContext::OnRequestFinished(Request *request)
-{
-	if (request == NULL)
-		return;
-
-	if (request->GetResult() == 0) {
-		int reqMethod = PACKET_METHOD_NONE;
-		if (!request->GetSendPacket().IsNull())
-			request->GetSendPacket()->GetMethod(&reqMethod);
-
-		if (reqMethod == PACKET_METHOD_LOGOUT) {
-			m_serverStatus = PRESENCE_STATUS_OFFLINE;
-		} else {
-			int sentStatus = m_desiredStatus;
-			if (!request->GetSendPacket().IsNull())
-				request->GetSendPacket()->GetStatus(&sentStatus);
-			m_serverStatus = sentStatus;
-		}
-
-		SceRtcTick nowTick;
-		sceClibMemset(&nowTick, 0, sizeof(nowTick));
-		SceNpCommonPs4_477BD360(&nowTick);
-		m_lastSyncTick = static_cast<SceInt64>(nowTick.tick);
-	} else {
-		SceUInt32 retrySec = request->GetRetryInterval();
-		if (retrySec > 0)
-			m_retryIntervalSec = retrySec;
-	}
-
-	if (m_activeRequest.Get() == request)
-		m_activeRequest.Reset();
-
-	if (!m_pendingUserRequest.IsNull())
-		SetUserRequestResult(request->GetResult());
-
-	if (m_handler != NULL)
-		m_handler->OnUserContextRequestFinished(this, request);
 }
 
 /* 0x813B1BF2 */

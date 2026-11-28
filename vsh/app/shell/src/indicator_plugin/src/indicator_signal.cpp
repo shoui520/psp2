@@ -212,7 +212,7 @@ static void indicatorMobileSignalUpdate(int level, void *arg)
 		math::v4 color = icon->GetColor();
 		math::v4 size(23.0f, 20.0f, 0.0f, 0.0f);
 
-		color.set_w(0.0f);
+		color = math::v4(color.extract_x(), color.extract_y(), color.extract_z(), 0.0f);
 
 		IDParam texture;
 
@@ -225,7 +225,7 @@ static void indicatorMobileSignalUpdate(int level, void *arg)
 			level = s_signalLevel;
 		if (level == INDICATOR_SIGNAL_REGISTERED && s_signalUnregistered) {
 			s_signalUnregistered = false;
-			color.set_w(0.0f);
+			color = math::v4(color.extract_x(), color.extract_y(), color.extract_z(), 0.0f);
 			icon->SetColor(color, NULL, ui::Widget::ANIM_COLOR, 0);
 			icon->SetSize(size, new Timer(INDICATOR_SIGNAL_ANIM_TIME), ui::Widget::ANIM_SIZE,
 				      0);
@@ -236,7 +236,7 @@ static void indicatorMobileSignalUpdate(int level, void *arg)
 		}
 		if (level == INDICATOR_SIGNAL_FLIGHT_OFF && s_signalFlight) {
 			s_signalFlight = false;
-			color.set_w(0.0f);
+			color = math::v4(color.extract_x(), color.extract_y(), color.extract_z(), 0.0f);
 			icon->SetColor(color, NULL, ui::Widget::ANIM_COLOR, 0);
 			icon->SetSize(size, new Timer(INDICATOR_SIGNAL_ANIM_TIME), ui::Widget::ANIM_SIZE,
 				      0);
@@ -297,9 +297,9 @@ static void indicatorMobileSignalUpdate(int level, void *arg)
 			bars->SetColor(color, NULL, ui::Widget::ANIM_COLOR, 0);
 			bars->Show(0xff, NULL, NULL, 0.0f);
 			if (s_signalUnregistered)
-				color.set_w(0.5f);
+				color = math::v4(color.extract_x(), color.extract_y(), color.extract_z(), 0.5f);
 			else
-				color.set_w(1.0f);
+				color = math::v4(color.extract_x(), color.extract_y(), color.extract_z(), 1.0f);
 			indicatorMobileSignalSetBars(item, icon, s_signalLevel, level, color);
 			text->Hide(0xff, NULL, NULL, 0.0f);
 			s_signalTextShown = false;
@@ -330,7 +330,7 @@ static void indicatorMobileSignalUpdate(int level, void *arg)
 		case INDICATOR_SIGNAL_REGISTERED:
 			return;
 		case INDICATOR_SIGNAL_FLIGHT_ON:
-			color.set_w(1.0f);
+			color = math::v4(color.extract_x(), color.extract_y(), color.extract_z(), 1.0f);
 			icon->SetColor(color, NULL, ui::Widget::ANIM_COLOR, 0);
 			texture.m_idhash = INDICATOR_SIGNAL_FLIGHT_TEXTURE;
 			s_signalFlight = true;
@@ -340,18 +340,18 @@ static void indicatorMobileSignalUpdate(int level, void *arg)
 			icon->Show(0xff, NULL, NULL, 0.0f);
 			color = math::v4(0.917f, 0.0f, 0.0f, color.extract_w());
 			indicatorMobileSignalSetBars(item, icon, 0, 0, color);
-			color.set_w(0.0f);
+			color = math::v4(color.extract_x(), color.extract_y(), color.extract_z(), 0.0f);
 			mark->SetColor(color, NULL, ui::Widget::ANIM_COLOR, 0);
 			bars->Show(0xff, NULL, NULL, 0.0f);
 			text->Hide(0xff, NULL, NULL, 0.0f);
 			s_signalTextShown = false;
 			return;
 		case INDICATOR_SIGNAL_UNREGISTERED:
-			color.set_w(0.0f);
+			color = math::v4(color.extract_x(), color.extract_y(), color.extract_z(), 0.0f);
 			icon->SetColor(color, NULL, ui::Widget::ANIM_COLOR, 0);
 			texture.m_idhash = INDICATOR_SIGNAL_UNREGISTERED_TEXTURE;
 			s_signalUnregistered = true;
-			color.set_w(0.5f);
+			color = math::v4(color.extract_x(), color.extract_y(), color.extract_z(), 0.5f);
 			mark->SetColor(color, NULL, ui::Widget::ANIM_COLOR, 0);
 			mark->SetTexture(item->m_plugin->GetTexture(texture));
 			mark->Show(0xff, NULL, NULL, 0.0f);

@@ -551,10 +551,6 @@ Live2Iterator::Live2Iterator(const paf::common::SharedPtr<Live2AccessorFactory> 
 	m_accessor->GetCount();
 }
 
-Live2Iterator::~Live2Iterator()
-{
-}
-
 /* 0x8134C4F0 */
 int Live2Iterator::GetCount()
 {

@@ -155,7 +155,7 @@ TelephonyResult TelTimerManager::CancelTimer(SceUID timerId)
 	m_mutex.Lock();
 	paf::map<SceUID, TelTimerEntry>::iterator it = m_timers.find(timerId);
 	if (it != m_timers.end()) {
-		m_timers.erase(it);
+		m_timers.erase(timerId);
 		int err = sceKernelDeleteTimer(timerId);
 		if (err != 0)
 			res = TelephonyResult(err);

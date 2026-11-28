@@ -9,20 +9,6 @@ namespace sce {
 namespace Np {
 namespace Push {
 
-static void UserRequestRefDestroy(NpPushRefCounted *base)
-{
-	UserRequest *req = static_cast<UserRequest *>(base);
-	req->~UserRequest();
-	SceNpCommonPs4_6B428829(GetAllocator(), req);
-}
-
-static const void *const kUserRequestVtable[] = {
-	NULL,
-	NULL,
-	reinterpret_cast<const void *>(UserRequestRefDestroy),
-	reinterpret_cast<const void *>(UserRequestRefDestroy)
-};
-
 /* 0x813AEACC */
 UserRequest *UserRequest::CreateSetPresenceOnline(const NpPushOnlineId *onlineId,
 						  UserRequestCallback callback,
@@ -54,7 +40,6 @@ UserRequest::UserRequest(UserRequestType requestType, const NpPushOnlineId *onli
 	  m_attachedUser(NULL)
 {
 	SceNpCommonPs4_108738F2(this);
-	vtable = &kUserRequestVtable[2];
 	if (onlineId != NULL)
 		SceNpCommonPs4_AEC0DAC5(&m_onlineId, onlineId);
 	else

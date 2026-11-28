@@ -25,7 +25,11 @@ TelephonyResult TelTemporaryAttributeBase::Terminate()
 TelephonyResult TelTemporaryAttributeBase::SetAttribute(const TelAttributeValue &attr)
 {
 	m_mutex.Lock();
-	m_values[attr.attributeId] = attr;
+	paf::map<int, TelAttributeValue>::iterator it = m_values.find(attr.attributeId);
+	if (it != m_values.end())
+		it->second = attr;
+	else
+		m_values.insert(paf::pair<int, TelAttributeValue>(attr.attributeId, attr));
 	m_mutex.Unlock();
 	return TelephonyResult(TEL_OK);
 }

@@ -188,7 +188,7 @@ static void telSetupAlertOkDialog(CommonGuiLayoutDialogParam *param)
 }
 
 /* 0x8125556E: customize labels of buttons 12 and 13 on the two-button dialog */
-static void telCustomizeTwoButtonLabels(int dialogId)
+static __attribute__((noinline)) void telCustomizeTwoButtonLabels(int dialogId)
 {
 	paf::Plugin *telPlugin = paf::Plugin::Find("telephony_plugin");
 	if (telPlugin == NULL)

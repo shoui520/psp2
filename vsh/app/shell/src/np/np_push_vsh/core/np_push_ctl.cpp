@@ -703,9 +703,14 @@ int Ctl::StateEstablished(const CtlCmd *cmd)
 		if (cmd->payload != NULL) {
 			RefPtr<Request> req;
 			req.Adopt(static_cast<Request *>(cmd->payload));
-			if (m_context != NULL)
-				m_context->HandleRequestResult(
-					static_cast<UserContext *>(cmd->target), req.Get());
+			if (m_context != NULL) {
+				PushRequestCompletion completion;
+				completion.requestId = req->GetRequestId();
+				completion.errorCode = req->GetResult();
+				completion.retryIntervalSec = req->GetRetryInterval();
+				completion.serverStatus = -1;
+				m_context->HandleRequestResultById(&completion);
+			}
 		}
 		return 0;
 	}

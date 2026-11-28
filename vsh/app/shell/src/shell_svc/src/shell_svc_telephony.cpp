@@ -81,7 +81,7 @@ static inline __attribute__((always_inline)) TelGeneralLogicServiceInterface *te
 	return reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 }
 
-static TelSmsLogicApiInterface *telGetSmsApi()
+static __attribute__((noinline)) TelSmsLogicApiInterface *telGetSmsApi()
 {
 	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
 	if (iface == NULL || iface->getSmsApi == NULL)
@@ -90,7 +90,7 @@ static TelSmsLogicApiInterface *telGetSmsApi()
 }
 
 /* 0x81269C00: fan out general telephony legacy events to all subscribed IPMI sessions */
-static void telOnGeneralLegacyEvent(const TelGeneralLegacyEventRecord *record, void *userData)
+static __attribute__((noinline)) void telOnGeneralLegacyEvent(const TelGeneralLegacyEventRecord *record, void *userData)
 {
 	(void)userData;
 	if (record == NULL)
@@ -108,7 +108,7 @@ static void telOnGeneralLegacyEvent(const TelGeneralLegacyEventRecord *record, v
 }
 
 /* 0x81269CF2: fan out SMS legacy events to all subscribed IPMI sessions */
-static void telOnSmsLegacyEvent(const TelSmsLegacyEventRecord *record, void *userData)
+static __attribute__((noinline)) void telOnSmsLegacyEvent(const TelSmsLegacyEventRecord *record, void *userData)
 {
 	(void)userData;
 	if (record == NULL)
@@ -126,7 +126,7 @@ static void telOnSmsLegacyEvent(const TelSmsLegacyEventRecord *record, void *use
 }
 
 /* 0x81269DF0: unregister session from both general & SMS event fan-out maps */
-static int telUnregisterSession(IPMI::Session *session)
+static __attribute__((noinline)) int telUnregisterSession(IPMI::Session *session)
 {
 	s_generalEventMutex.Lock();
 	paf::map<IPMI::Session *, paf::vector<TelGeneralLegacyEventRecord> >::iterator genIt =
@@ -155,7 +155,7 @@ static int telUnregisterSession(IPMI::Session *session)
 }
 
 /* 0x81269F66: register session (max 4 concurrent subscribers) */
-static int telRegisterSession(IPMI::Session *session)
+static __attribute__((noinline)) int telRegisterSession(IPMI::Session *session)
 {
 	if (telGetPluginInterface() == NULL)
 		return TEL_ERR_NOT_FOUND;
@@ -229,7 +229,7 @@ static int telRegisterSession(IPMI::Session *session)
 }
 
 /* 0x8126A206: pop next general legacy event for session */
-static int telPopGeneralEvent(IPMI::Session *session, void *outRecord, int *outRemaining)
+static __attribute__((noinline)) int telPopGeneralEvent(IPMI::Session *session, void *outRecord, int *outRemaining)
 {
 	int err = TEL_ERR_NOT_FOUND;
 	if (outRemaining != NULL)
@@ -253,7 +253,7 @@ static int telPopGeneralEvent(IPMI::Session *session, void *outRecord, int *outR
 }
 
 /* 0x8126A2EC: pop next SMS legacy event for session */
-static int telPopSmsEvent(IPMI::Session *session, void *outRecord, int *outRemaining)
+static __attribute__((noinline)) int telPopSmsEvent(IPMI::Session *session, void *outRecord, int *outRemaining)
 {
 	int err = TEL_ERR_NOT_FOUND;
 	if (outRemaining != NULL)
@@ -304,13 +304,13 @@ static inline __attribute__((always_inline)) void telPackNetRegistration(const T
  * ------------------------------------------------------------------ */
 
 /* 0x8126A1FE */
-static int telIpcUnregisterSession(IPMI::Session *session)
+static __attribute__((noinline)) int telIpcUnregisterSession(IPMI::Session *session)
 {
 	return telUnregisterSession(session);
 }
 
 /* 0x8126A3DA */
-static int telIpcGetGeneralLogicState(int *outState)
+static __attribute__((noinline)) int telIpcGetGeneralLogicState(int *outState)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outState == NULL)
@@ -319,7 +319,7 @@ static int telIpcGetGeneralLogicState(int *outState)
 }
 
 /* 0x8126A45A */
-static int telIpcSmsGetServiceState(int *outState)
+static __attribute__((noinline)) int telIpcSmsGetServiceState(int *outState)
 {
 	TelSmsLogicApiInterface *sms = telGetSmsApi();
 	if (sms == NULL || outState == NULL)
@@ -328,7 +328,7 @@ static int telIpcSmsGetServiceState(int *outState)
 }
 
 /* 0x8126A49A */
-static int telIpcSetFlightMode(int flightMode)
+static __attribute__((noinline)) int telIpcSetFlightMode(int flightMode)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -337,7 +337,7 @@ static int telIpcSetFlightMode(int flightMode)
 }
 
 /* 0x8126A516 */
-static int telIpcGetFlightMode(int *outEnabled)
+static __attribute__((noinline)) int telIpcGetFlightMode(int *outEnabled)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outEnabled == NULL)
@@ -349,7 +349,7 @@ static int telIpcGetFlightMode(int *outEnabled)
 }
 
 /* 0x8126A59C */
-static int telIpcSetEnableWwan(int enableWwan)
+static __attribute__((noinline)) int telIpcSetEnableWwan(int enableWwan)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -358,7 +358,7 @@ static int telIpcSetEnableWwan(int enableWwan)
 }
 
 /* 0x8126A618 */
-static int telIpcGetEnableWwan(int *outEnabled)
+static __attribute__((noinline)) int telIpcGetEnableWwan(int *outEnabled)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outEnabled == NULL)
@@ -370,7 +370,7 @@ static int telIpcGetEnableWwan(int *outEnabled)
 }
 
 /* 0x8126A696 */
-static int telIpcGetPhoneNumber(void *outBuf)
+static __attribute__((noinline)) int telIpcGetPhoneNumber(void *outBuf)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outBuf == NULL)
@@ -382,7 +382,7 @@ static int telIpcGetPhoneNumber(void *outBuf)
 }
 
 /* 0x8126A742 */
-static int telIpcGetImei(void *outBuf)
+static __attribute__((noinline)) int telIpcGetImei(void *outBuf)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outBuf == NULL)
@@ -394,7 +394,7 @@ static int telIpcGetImei(void *outBuf)
 }
 
 /* 0x8126A7F2 */
-static int telIpcGetIccid(void *outBuf)
+static __attribute__((noinline)) int telIpcGetIccid(void *outBuf)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outBuf == NULL)
@@ -406,7 +406,7 @@ static int telIpcGetIccid(void *outBuf)
 }
 
 /* 0x8126A8A2 */
-static int telIpcVerifyPin(const char *pinText)
+static __attribute__((noinline)) int telIpcVerifyPin(const char *pinText)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -417,7 +417,7 @@ static int telIpcVerifyPin(const char *pinText)
 }
 
 /* 0x8126A968 */
-static int telIpcUnblockPin(const char *pukText, const char *newPinText)
+static __attribute__((noinline)) int telIpcUnblockPin(const char *pukText, const char *newPinText)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -429,7 +429,7 @@ static int telIpcUnblockPin(const char *pukText, const char *newPinText)
 }
 
 /* 0x8126AA8A */
-static int telIpcSetPinProtection(int enableProtection, const char *pinText)
+static __attribute__((noinline)) int telIpcSetPinProtection(int enableProtection, const char *pinText)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -440,7 +440,7 @@ static int telIpcSetPinProtection(int enableProtection, const char *pinText)
 }
 
 /* 0x8126AB66 */
-static int telIpcGetPinProtection(int *outEnabled)
+static __attribute__((noinline)) int telIpcGetPinProtection(int *outEnabled)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outEnabled == NULL)
@@ -452,7 +452,7 @@ static int telIpcGetPinProtection(int *outEnabled)
 }
 
 /* 0x8126ABE4 */
-static int telIpcGetPinStatus(int *outStatus)
+static __attribute__((noinline)) int telIpcGetPinStatus(int *outStatus)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outStatus == NULL)
@@ -461,7 +461,7 @@ static int telIpcGetPinStatus(int *outStatus)
 }
 
 /* 0x8126AC60 */
-static int telIpcGetPinRemain(int *outRemain)
+static __attribute__((noinline)) int telIpcGetPinRemain(int *outRemain)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outRemain == NULL)
@@ -470,7 +470,7 @@ static int telIpcGetPinRemain(int *outRemain)
 }
 
 /* 0x8126ACDE */
-static int telIpcChangePinCode(const char *oldPinText, const char *newPinText)
+static __attribute__((noinline)) int telIpcChangePinCode(const char *oldPinText, const char *newPinText)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -483,7 +483,7 @@ static int telIpcChangePinCode(const char *oldPinText, const char *newPinText)
 }
 
 /* 0x8126AE00 */
-static int telIpcSmsGetDbPath(void *outBuf)
+static __attribute__((noinline)) int telIpcSmsGetDbPath(void *outBuf)
 {
 	TelSmsLogicApiInterface *sms = telGetSmsApi();
 	if (sms == NULL || outBuf == NULL)
@@ -495,7 +495,7 @@ static int telIpcSmsGetDbPath(void *outBuf)
 }
 
 /* 0x8126AEAE */
-static int telIpcSmsSendSms(SceUInt64 rawMessageId)
+static __attribute__((noinline)) int telIpcSmsSendSms(SceUInt64 rawMessageId)
 {
 	TelSmsLogicApiInterface *sms = telGetSmsApi();
 	if (sms == NULL)
@@ -505,7 +505,7 @@ static int telIpcSmsSendSms(SceUInt64 rawMessageId)
 }
 
 /* 0x8126AF32 */
-static int telIpcSmsResendSms(SceUInt64 rawMessageId)
+static __attribute__((noinline)) int telIpcSmsResendSms(SceUInt64 rawMessageId)
 {
 	TelSmsLogicApiInterface *sms = telGetSmsApi();
 	if (sms == NULL)
@@ -515,7 +515,7 @@ static int telIpcSmsResendSms(SceUInt64 rawMessageId)
 }
 
 /* 0x8126AFB6 */
-static int telIpcSmsUpdateSmsStatus(const TelIpcSmsUpdateStatusReq *req)
+static __attribute__((noinline)) int telIpcSmsUpdateSmsStatus(const TelIpcSmsUpdateStatusReq *req)
 {
 	TelSmsLogicApiInterface *sms = telGetSmsApi();
 	if (sms == NULL || req == NULL)
@@ -525,7 +525,7 @@ static int telIpcSmsUpdateSmsStatus(const TelIpcSmsUpdateStatusReq *req)
 }
 
 /* 0x8126B040 */
-static int telIpcSmsDeleteSmsList(const SceUInt64 *rawIds, SceSize count)
+static __attribute__((noinline)) int telIpcSmsDeleteSmsList(const SceUInt64 *rawIds, SceSize count)
 {
 	TelSmsLogicApiInterface *sms = telGetSmsApi();
 	if (sms == NULL)
@@ -537,7 +537,7 @@ static int telIpcSmsDeleteSmsList(const SceUInt64 *rawIds, SceSize count)
 }
 
 /* 0x8126B144 */
-static int telIpcSmsDeleteAllSms(void)
+static __attribute__((noinline)) int telIpcSmsDeleteAllSms(void)
 {
 	TelSmsLogicApiInterface *sms = telGetSmsApi();
 	if (sms == NULL)
@@ -546,7 +546,7 @@ static int telIpcSmsDeleteAllSms(void)
 }
 
 /* 0x8126B184 */
-static int telIpcSetApnInfoTemp(const char *rawRecord)
+static __attribute__((noinline)) int telIpcSetApnInfoTemp(const char *rawRecord)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -557,7 +557,7 @@ static int telIpcSetApnInfoTemp(const char *rawRecord)
 }
 
 /* 0x8126B21C */
-static int telIpcSetApnInfoSave(const char *rawRecord)
+static __attribute__((noinline)) int telIpcSetApnInfoSave(const char *rawRecord)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -568,7 +568,7 @@ static int telIpcSetApnInfoSave(const char *rawRecord)
 }
 
 /* 0x8126B2B4 */
-static int telIpcSetApnInfoWithBillingPlan(const TelOperatorApnRawRecord *rawRecord)
+static __attribute__((noinline)) int telIpcSetApnInfoWithBillingPlan(const TelOperatorApnRawRecord *rawRecord)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -579,7 +579,7 @@ static int telIpcSetApnInfoWithBillingPlan(const TelOperatorApnRawRecord *rawRec
 }
 
 /* 0x8126B34C */
-static int telIpcGetUnsupportedProfile(void)
+static __attribute__((noinline)) int telIpcGetUnsupportedProfile(void)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -588,7 +588,7 @@ static int telIpcGetUnsupportedProfile(void)
 }
 
 /* 0x8126B3C0 */
-static int telIpcRestoreApnInfo(void)
+static __attribute__((noinline)) int telIpcRestoreApnInfo(void)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -597,7 +597,7 @@ static int telIpcRestoreApnInfo(void)
 }
 
 /* 0x8126B434 */
-static int telIpcGetMccMncOfImsi(int *outPair)
+static __attribute__((noinline)) int telIpcGetMccMncOfImsi(int *outPair)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outPair == NULL)
@@ -610,7 +610,7 @@ static int telIpcGetMccMncOfImsi(int *outPair)
 }
 
 /* 0x8126B4F4 */
-static int telIpcGetProductTargetOperator(int *outOperator)
+static __attribute__((noinline)) int telIpcGetProductTargetOperator(int *outOperator)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outOperator == NULL)
@@ -619,7 +619,7 @@ static int telIpcGetProductTargetOperator(int *outOperator)
 }
 
 /* 0x8126B574 */
-static int telIpcGetOperatorProfileCount(int *outCount)
+static __attribute__((noinline)) int telIpcGetOperatorProfileCount(int *outCount)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outCount == NULL)
@@ -628,7 +628,7 @@ static int telIpcGetOperatorProfileCount(int *outCount)
 }
 
 /* 0x8126B604 */
-static int telIpcGetOperatorProfile(int index, TelOperatorProfileRawRecord *outRecord)
+static __attribute__((noinline)) int telIpcGetOperatorProfile(int index, TelOperatorProfileRawRecord *outRecord)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outRecord == NULL)
@@ -640,7 +640,7 @@ static int telIpcGetOperatorProfile(int index, TelOperatorProfileRawRecord *outR
 }
 
 /* 0x8126B6A6 */
-static int telIpcGetApnInfoListCount(int *outCount)
+static __attribute__((noinline)) int telIpcGetApnInfoListCount(int *outCount)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outCount == NULL)
@@ -649,7 +649,7 @@ static int telIpcGetApnInfoListCount(int *outCount)
 }
 
 /* 0x8126B72A */
-static int telIpcGetApnInfoListItem(int index, TelOperatorApnRawRecord *outRecord)
+static __attribute__((noinline)) int telIpcGetApnInfoListItem(int index, TelOperatorApnRawRecord *outRecord)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outRecord == NULL)
@@ -661,7 +661,7 @@ static int telIpcGetApnInfoListItem(int index, TelOperatorApnRawRecord *outRecor
 }
 
 /* 0x8126B7CC */
-static int telIpcGetCurrentApnInfo(TelOperatorApnRawRecord *outRecord)
+static __attribute__((noinline)) int telIpcGetCurrentApnInfo(TelOperatorApnRawRecord *outRecord)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outRecord == NULL)
@@ -674,7 +674,7 @@ static int telIpcGetCurrentApnInfo(TelOperatorApnRawRecord *outRecord)
 }
 
 /* 0x8126B868 */
-static int telIpcRemoveCurrentApnInfo(void)
+static __attribute__((noinline)) int telIpcRemoveCurrentApnInfo(void)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -683,7 +683,7 @@ static int telIpcRemoveCurrentApnInfo(void)
 }
 
 /* 0x8126B8DE */
-static int telIpcStartNetworkScan(void)
+static __attribute__((noinline)) int telIpcStartNetworkScan(void)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -692,7 +692,7 @@ static int telIpcStartNetworkScan(void)
 }
 
 /* 0x8126B954 */
-static int telIpcAbortNetworkScan(void)
+static __attribute__((noinline)) int telIpcAbortNetworkScan(void)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -701,7 +701,7 @@ static int telIpcAbortNetworkScan(void)
 }
 
 /* 0x8126B9CA */
-static int telIpcGetNetworkScanInfoCount(int *outCount)
+static __attribute__((noinline)) int telIpcGetNetworkScanInfoCount(int *outCount)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outCount == NULL)
@@ -710,7 +710,7 @@ static int telIpcGetNetworkScanInfoCount(int *outCount)
 }
 
 /* 0x8126BA50 */
-static int telIpcGetNetworkScanInfo(int index, TelNetScanRawRecord *outRecord)
+static __attribute__((noinline)) int telIpcGetNetworkScanInfo(int index, TelNetScanRawRecord *outRecord)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outRecord == NULL)
@@ -722,7 +722,7 @@ static int telIpcGetNetworkScanInfo(int index, TelNetScanRawRecord *outRecord)
 }
 
 /* 0x8126BAF2 */
-static int telIpcSetNetRegisterAuto(void)
+static __attribute__((noinline)) int telIpcSetNetRegisterAuto(void)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -731,7 +731,7 @@ static int telIpcSetNetRegisterAuto(void)
 }
 
 /* 0x8126BB68 */
-static int telIpcSetNetRegisterInfo(const TelNetScanRawRecord *rawRecord)
+static __attribute__((noinline)) int telIpcSetNetRegisterInfo(const TelNetScanRawRecord *rawRecord)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -742,7 +742,7 @@ static int telIpcSetNetRegisterInfo(const TelNetScanRawRecord *rawRecord)
 }
 
 /* 0x8126BBF8 */
-static int telIpcGetNetRegistrationInfo(void *outBuf)
+static __attribute__((noinline)) int telIpcGetNetRegistrationInfo(void *outBuf)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outBuf == NULL)
@@ -754,7 +754,7 @@ static int telIpcGetNetRegistrationInfo(void *outBuf)
 }
 
 /* 0x8126BCDC */
-static int telIpcGetSavedNetworkSelection(void *outBuf)
+static __attribute__((noinline)) int telIpcGetSavedNetworkSelection(void *outBuf)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outBuf == NULL)
@@ -766,7 +766,7 @@ static int telIpcGetSavedNetworkSelection(void *outBuf)
 }
 
 /* 0x8126BDC0 */
-static int telIpcSetRegistrationAppNetMode(int netMode)
+static __attribute__((noinline)) int telIpcSetRegistrationAppNetMode(int netMode)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -775,7 +775,7 @@ static int telIpcSetRegistrationAppNetMode(int netMode)
 }
 
 /* 0x8126BE3A */
-static int telIpcSetDataRoamingPermission(int allowRoaming)
+static __attribute__((noinline)) int telIpcSetDataRoamingPermission(int allowRoaming)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -784,7 +784,7 @@ static int telIpcSetDataRoamingPermission(int allowRoaming)
 }
 
 /* 0x8126BEB8 */
-static int telIpcGetDataRoamingPermission(int *outAllowed)
+static __attribute__((noinline)) int telIpcGetDataRoamingPermission(int *outAllowed)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outAllowed == NULL)
@@ -796,7 +796,7 @@ static int telIpcGetDataRoamingPermission(int *outAllowed)
 }
 
 /* 0x8126BF40 */
-static int telIpcSetDataRoamingDefinition(int definition)
+static __attribute__((noinline)) int telIpcSetDataRoamingDefinition(int definition)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -805,7 +805,7 @@ static int telIpcSetDataRoamingDefinition(int definition)
 }
 
 /* 0x8126BFBE */
-static int telIpcCheckSimCondition(int *outCondition)
+static __attribute__((noinline)) int telIpcCheckSimCondition(int *outCondition)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outCondition == NULL)
@@ -815,7 +815,7 @@ static int telIpcCheckSimCondition(int *outCondition)
 }
 
 /* 0x8126C036 */
-static int telIpcGetControlKeyState(int *outState)
+static __attribute__((noinline)) int telIpcGetControlKeyState(int *outState)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outState == NULL)
@@ -824,7 +824,7 @@ static int telIpcGetControlKeyState(int *outState)
 }
 
 /* 0x8126C0B0 */
-static int telIpcGetControlKeyBlockType(int *outBlockType)
+static __attribute__((noinline)) int telIpcGetControlKeyBlockType(int *outBlockType)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outBlockType == NULL)
@@ -833,7 +833,7 @@ static int telIpcGetControlKeyBlockType(int *outBlockType)
 }
 
 /* 0x8126C12A */
-static int telIpcGetNetworkStatusReport(void)
+static __attribute__((noinline)) int telIpcGetNetworkStatusReport(void)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -843,7 +843,7 @@ static int telIpcGetNetworkStatusReport(void)
 }
 
 /* 0x8126C1A6 */
-static int telIpcGetDeviceInfoReport(void)
+static __attribute__((noinline)) int telIpcGetDeviceInfoReport(void)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -853,7 +853,7 @@ static int telIpcGetDeviceInfoReport(void)
 }
 
 /* 0x8126C21C */
-static int telIpcGetIsComExist(int *outExists)
+static __attribute__((noinline)) int telIpcGetIsComExist(int *outExists)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outExists == NULL)
@@ -862,7 +862,7 @@ static int telIpcGetIsComExist(int *outExists)
 }
 
 /* 0x8126C296 */
-static int telIpcGetIsApnInit(int *outInitialized)
+static __attribute__((noinline)) int telIpcGetIsApnInit(int *outInitialized)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outInitialized == NULL)
@@ -871,7 +871,7 @@ static int telIpcGetIsApnInit(int *outInitialized)
 }
 
 /* 0x8126C310 */
-static int telIpcIsOpenSimModel(int *outOpenModel)
+static __attribute__((noinline)) int telIpcIsOpenSimModel(int *outOpenModel)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outOpenModel == NULL)
@@ -883,7 +883,7 @@ static int telIpcIsOpenSimModel(int *outOpenModel)
 }
 
 /* 0x8126C38A */
-static int telIpcGetNetworkSelectionMode(int *outMode)
+static __attribute__((noinline)) int telIpcGetNetworkSelectionMode(int *outMode)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outMode == NULL)
@@ -892,7 +892,7 @@ static int telIpcGetNetworkSelectionMode(int *outMode)
 }
 
 /* 0x8126C404 */
-static int telIpcGetConditionError(int *outErrorCode)
+static __attribute__((noinline)) int telIpcGetConditionError(int *outErrorCode)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outErrorCode == NULL)
@@ -904,7 +904,7 @@ static int telIpcGetConditionError(int *outErrorCode)
 }
 
 /* 0x8126C49C */
-static int telIpcDeactivateSimLock(const char *keyText)
+static __attribute__((noinline)) int telIpcDeactivateSimLock(const char *keyText)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -915,7 +915,7 @@ static int telIpcDeactivateSimLock(const char *keyText)
 }
 
 /* 0x8126C570 */
-static int telIpcUnblockSimLock(const char *keyText)
+static __attribute__((noinline)) int telIpcUnblockSimLock(const char *keyText)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -926,7 +926,7 @@ static int telIpcUnblockSimLock(const char *keyText)
 }
 
 /* 0x8126C644 */
-static int telIpcGetSimLockDeactivateRemain(int *outRemain)
+static __attribute__((noinline)) int telIpcGetSimLockDeactivateRemain(int *outRemain)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outRemain == NULL)
@@ -935,7 +935,7 @@ static int telIpcGetSimLockDeactivateRemain(int *outRemain)
 }
 
 /* 0x8126C6BE */
-static int telIpcGetSimLockUnblockRemain(int *outRemain)
+static __attribute__((noinline)) int telIpcGetSimLockUnblockRemain(int *outRemain)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outRemain == NULL)
@@ -944,7 +944,7 @@ static int telIpcGetSimLockUnblockRemain(int *outRemain)
 }
 
 /* 0x8126C738 */
-static int telIpcGetCurrentSignalLevel(int *outLevel)
+static __attribute__((noinline)) int telIpcGetCurrentSignalLevel(int *outLevel)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outLevel == NULL)
@@ -953,7 +953,7 @@ static int telIpcGetCurrentSignalLevel(int *outLevel)
 }
 
 /* 0x8126C7B6 */
-static int telIpcSetBillingPlan(int billingPlan)
+static __attribute__((noinline)) int telIpcSetBillingPlan(int billingPlan)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -962,7 +962,7 @@ static int telIpcSetBillingPlan(int billingPlan)
 }
 
 /* 0x8126C832 */
-static int telIpcGetBillingPlan(int *outPlan)
+static __attribute__((noinline)) int telIpcGetBillingPlan(int *outPlan)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outPlan == NULL)
@@ -971,7 +971,7 @@ static int telIpcGetBillingPlan(int *outPlan)
 }
 
 /* 0x8126C8B0 */
-static int telIpcSetDebugLogEnabled(int enabled)
+static __attribute__((noinline)) int telIpcSetDebugLogEnabled(int enabled)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -980,7 +980,7 @@ static int telIpcSetDebugLogEnabled(int enabled)
 }
 
 /* 0x8126C934 */
-static int telIpcReadDebugLogLine(void *outBuf)
+static __attribute__((noinline)) int telIpcReadDebugLogLine(void *outBuf)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outBuf == NULL)
@@ -992,7 +992,7 @@ static int telIpcReadDebugLogLine(void *outBuf)
 }
 
 /* 0x8126C9EA */
-static int telIpcSetDebugDiagFlag(int diagFlag)
+static __attribute__((noinline)) int telIpcSetDebugDiagFlag(int diagFlag)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -1001,7 +1001,7 @@ static int telIpcSetDebugDiagFlag(int diagFlag)
 }
 
 /* 0x8126CA64 */
-static int telIpcGetDebugDiagFlag(int *outDiagFlag)
+static __attribute__((noinline)) int telIpcGetDebugDiagFlag(int *outDiagFlag)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outDiagFlag == NULL)
@@ -1010,7 +1010,7 @@ static int telIpcGetDebugDiagFlag(int *outDiagFlag)
 }
 
 /* 0x8126CADE */
-static int telIpcSetDebugForceFlag(int forceFlag)
+static __attribute__((noinline)) int telIpcSetDebugForceFlag(int forceFlag)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -1019,7 +1019,7 @@ static int telIpcSetDebugForceFlag(int forceFlag)
 }
 
 /* 0x8126CB84 */
-static int telIpcGetDebugForceFlag(int *outForceFlag)
+static __attribute__((noinline)) int telIpcGetDebugForceFlag(int *outForceFlag)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outForceFlag == NULL)
@@ -1028,7 +1028,7 @@ static int telIpcGetDebugForceFlag(int *outForceFlag)
 }
 
 /* 0x8126CC30 */
-static int telIpcIsSimActivated(int *outActivated)
+static __attribute__((noinline)) int telIpcIsSimActivated(int *outActivated)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outActivated == NULL)
@@ -1037,7 +1037,7 @@ static int telIpcIsSimActivated(int *outActivated)
 }
 
 /* 0x8126CCAA */
-static int telIpcGetLatestArchiveVersion(SceUInt32 *outVersion)
+static __attribute__((noinline)) int telIpcGetLatestArchiveVersion(SceUInt32 *outVersion)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outVersion == NULL)
@@ -1046,7 +1046,7 @@ static int telIpcGetLatestArchiveVersion(SceUInt32 *outVersion)
 }
 
 /* 0x8126CD24 */
-static int telIpcGetArchiveVersion(SceUInt32 *outVersion)
+static __attribute__((noinline)) int telIpcGetArchiveVersion(SceUInt32 *outVersion)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outVersion == NULL)
@@ -1055,7 +1055,7 @@ static int telIpcGetArchiveVersion(SceUInt32 *outVersion)
 }
 
 /* 0x8126CD9E */
-static int telIpcCheckComVersion(int *outMatches)
+static __attribute__((noinline)) int telIpcCheckComVersion(int *outMatches)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outMatches == NULL)
@@ -1067,7 +1067,7 @@ static int telIpcCheckComVersion(int *outMatches)
 }
 
 /* 0x8126CE34 */
-static int telIpcReleasePdpContext(void)
+static __attribute__((noinline)) int telIpcReleasePdpContext(void)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -1076,7 +1076,7 @@ static int telIpcReleasePdpContext(void)
 }
 
 /* 0x8126CEB0 */
-static int telIpcCheckImsiForOperatorCode(const TelIpcCheckImsiReq *req)
+static __attribute__((noinline)) int telIpcCheckImsiForOperatorCode(const TelIpcCheckImsiReq *req)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || req == NULL)
@@ -1087,7 +1087,7 @@ static int telIpcCheckImsiForOperatorCode(const TelIpcCheckImsiReq *req)
 }
 
 /* 0x8126CF28 */
-static int telIpcStartApnListDownload(void)
+static __attribute__((noinline)) int telIpcStartApnListDownload(void)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -1096,7 +1096,7 @@ static int telIpcStartApnListDownload(void)
 }
 
 /* 0x8126CFA4 */
-static int telIpcCheckContentDownloadAllowed(int serviceType)
+static __attribute__((noinline)) int telIpcCheckContentDownloadAllowed(int serviceType)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -1105,7 +1105,7 @@ static int telIpcCheckContentDownloadAllowed(int serviceType)
 }
 
 /* 0x8126D01E */
-static int telIpcGetDownloadSizeLimit(unsigned int serviceType, SceInt64 *outLimitBytes)
+static __attribute__((noinline)) int telIpcGetDownloadSizeLimit(unsigned int serviceType, SceInt64 *outLimitBytes)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outLimitBytes == NULL)
@@ -1114,7 +1114,7 @@ static int telIpcGetDownloadSizeLimit(unsigned int serviceType, SceInt64 *outLim
 }
 
 /* 0x8126D0B4 */
-static int telIpcCheckRoamingDownloadAllowed(unsigned int serviceType)
+static __attribute__((noinline)) int telIpcCheckRoamingDownloadAllowed(unsigned int serviceType)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL)
@@ -1123,7 +1123,7 @@ static int telIpcCheckRoamingDownloadAllowed(unsigned int serviceType)
 }
 
 /* 0x8126D12E */
-static int telIpcGetModemFirmwareVersion(void *outBuf)
+static __attribute__((noinline)) int telIpcGetModemFirmwareVersion(void *outBuf)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outBuf == NULL)
@@ -1135,7 +1135,7 @@ static int telIpcGetModemFirmwareVersion(void *outBuf)
 }
 
 /* 0x8126D1E0 */
-static int telIpcGetUpdateListUrl(void *outBuf)
+static __attribute__((noinline)) int telIpcGetUpdateListUrl(void *outBuf)
 {
 	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
 	if (svc == NULL || outBuf == NULL)
@@ -1147,7 +1147,7 @@ static int telIpcGetUpdateListUrl(void *outBuf)
 }
 
 /* 0x8126D372: sync dispatcher implementation for methods 0x050000..0x050055 */
-static int telIpcDispatchSyncImpl(IPMI::Session *session, SceUInt32 methodId,
+static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *session, SceUInt32 methodId,
 				  const IPMI::DataInfo *inList, SceUInt32 inCount,
 				  IPMI::BufferInfo *outList, SceUInt32 outCount)
 {
@@ -1598,7 +1598,7 @@ void shellSvcDisp_05_Disconn(IPMI::Session *session)
  * In-process SceTelephony IPMI client helpers (0x8126E1AE..0x8126E4EC)
  * ------------------------------------------------------------------ */
 
-static int telClientInvokeCheckDownload(IPMI::Client *client, const void *headerBuf,
+static __attribute__((noinline)) int telClientInvokeCheckDownload(IPMI::Client *client, const void *headerBuf,
 					int serviceType)
 {
 	int retVal = 0;
@@ -1633,7 +1633,7 @@ static inline __attribute__((always_inline)) int telClientInvokeGetDownloadLimit
 	return (err == 0) ? retVal : err;
 }
 
-static int telClientInvokeCheckRoamingDownload(IPMI::Client *client, const void *headerBuf,
+static __attribute__((noinline)) int telClientInvokeCheckRoamingDownload(IPMI::Client *client, const void *headerBuf,
 					       int serviceType)
 {
 	int retVal = 0;
@@ -1648,7 +1648,7 @@ static int telClientInvokeCheckRoamingDownload(IPMI::Client *client, const void 
 	return (err == 0) ? retVal : err;
 }
 
-static int telClientInvokeGetUpdateUrl(IPMI::Client *client, const void *headerBuf,
+static __attribute__((noinline)) int telClientInvokeGetUpdateUrl(IPMI::Client *client, const void *headerBuf,
 				       void *outUrlBuf)
 {
 	int retVal = 0;

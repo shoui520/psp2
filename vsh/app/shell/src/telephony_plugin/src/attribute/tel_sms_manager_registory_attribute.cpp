@@ -185,8 +185,13 @@ TelephonyResult TelSmsManagerIdStorageAttribute::ReadAndCacheAttribute(TelAttrib
 		res.SetCode(TEL_ERR_NOT_SUPPORTED);
 	}
 
-	if (res.IsSuccess())
-		m_cache[attrId] = *outAttr;
+	if (res.IsSuccess()) {
+		paf::map<int, TelAttributeValue>::iterator cacheIt = m_cache.find(attrId);
+		if (cacheIt != m_cache.end())
+			cacheIt->second = *outAttr;
+		else
+			m_cache.insert(paf::pair<int, TelAttributeValue>(attrId, *outAttr));
+	}
 
 	m_mutex.Unlock();
 	return res;
@@ -306,7 +311,11 @@ TelephonyResult TelSmsManagerRegistoryAttribute::ReadWithOverride(TelAttributeVa
 			res = TelRegistoryAttributeBase::GetAttribute(outAttr);
 		} else {
 			outAttr->SetInt(vshSysconHasWWAN() != 0 ? 1 : 0);
-			m_cache[attrId] = *outAttr;
+			paf::map<int, TelAttributeValue>::iterator cacheIt = m_cache.find(attrId);
+			if (cacheIt != m_cache.end())
+				cacheIt->second = *outAttr;
+			else
+				m_cache.insert(paf::pair<int, TelAttributeValue>(attrId, *outAttr));
 		}
 	} else {
 		res = TelRegistoryAttributeBase::GetAttribute(outAttr);
@@ -386,7 +395,11 @@ TelephonyResult TelSmsManagerMemoryAttribute::Initialize()
 	for (int offset = 0; offset < TEL_ATTR_MEMORY_COUNT; ++offset) {
 		int attrId = TEL_ATTR_MEMORY_FIRST + offset;
 		TelAttributeValue emptyVal;
-		m_values[attrId] = emptyVal;
+		paf::map<int, TelAttributeValue>::iterator valIt = m_values.find(attrId);
+		if (valIt != m_values.end())
+			valIt->second = emptyVal;
+		else
+			m_values.insert(paf::pair<int, TelAttributeValue>(attrId, emptyVal));
 	}
 	m_mutex.Unlock();
 	return TelephonyResult(TEL_OK);

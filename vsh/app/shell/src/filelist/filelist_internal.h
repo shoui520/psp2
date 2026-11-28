@@ -401,7 +401,7 @@ struct Live2CellMapping {
 class Live2Iterator {
 public:
 	explicit Live2Iterator(const paf::common::SharedPtr<Live2AccessorFactory> &factory);
-	~Live2Iterator();
+	inline __attribute__((always_inline)) ~Live2Iterator() {}
 
 	int GetCount();
 	bool IsChanged();

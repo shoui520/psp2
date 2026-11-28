@@ -122,7 +122,7 @@ static void liveareaOnDestroyWidgetTimer(int eventId, paf::ui::Handler *handler,
 static bool liveareaCompareFunctions(const LiFunction &lhs, const LiFunction &rhs);
 
 /* 0x811A364C */
-static void liveareaSelectNextItem(int *curIdx, LiFrame *frameDesc, bool useNetworkTime)
+static __attribute__((noinline)) void liveareaSelectNextItem(int *curIdx, LiFrame *frameDesc, bool useNetworkTime)
 {
 	if (frameDesc == NULL) {
 		*curIdx = -1;
@@ -178,7 +178,7 @@ static void liveareaSelectNextItem(int *curIdx, LiFrame *frameDesc, bool useNetw
 }
 
 /* 0x811A37F2 */
-static bool liveareaTickFrameSwitch(LiveAreaFrameState *frameState, LiFrame *frameDesc,
+static __attribute__((noinline)) bool liveareaTickFrameSwitch(LiveAreaFrameState *frameState, LiFrame *frameDesc,
 				    bool useNetworkTime)
 {
 	if (frameState->pendingLoads > 0 || frameState->isSwitching)
@@ -201,7 +201,7 @@ static bool liveareaTickFrameSwitch(LiveAreaFrameState *frameState, LiFrame *fra
 }
 
 /* 0x811A38A6 */
-static void liveareaTickTextScroll(LiveAreaFrameState *frameState)
+static __attribute__((noinline)) void liveareaTickTextScroll(LiveAreaFrameState *frameState)
 {
 	if (!frameState->scrollActive)
 		return;
@@ -276,7 +276,7 @@ static void liveareaTickTextScroll(LiveAreaFrameState *frameState)
 }
 
 /* 0x811A3B26 */
-static void liveareaInitTextScroll(LiveAreaFrameState *frameState, int scrollMode,
+static __attribute__((noinline)) void liveareaInitTextScroll(LiveAreaFrameState *frameState, int scrollMode,
 				   paf::graph::TextObj *textObj)
 {
 	frameState->scrollMode = scrollMode;
@@ -453,7 +453,7 @@ void LiveAreaPageInner::AnimatePopIn(paf::ui::Widget *widget, float delay,
 }
 
 /* 0x811A483A */
-static LiveAreaRectBounds *liveareaExpandBounds(LiveAreaRectBounds *bounds,
+static __attribute__((noinline)) LiveAreaRectBounds *liveareaExpandBounds(LiveAreaRectBounds *bounds,
 						const paf::math::v3 &pos,
 						const paf::math::v3 &size)
 {
@@ -476,7 +476,7 @@ static LiveAreaRectBounds *liveareaExpandBounds(LiveAreaRectBounds *bounds,
 }
 
 /* 0x811A48B0 */
-static int liveareaLayoutElement(const LiPlacedElement *elem, paf::graph::DrawObj *drawObj,
+static __attribute__((noinline)) int liveareaLayoutElement(const LiPlacedElement *elem, paf::graph::DrawObj *drawObj,
 				 paf::graph::DrawObj *originObj, paf::graph::DrawObj *parentObj,
 				 paf::ui::Widget *drawerWidget, const float *margins,
 				 int formatVer)
@@ -795,7 +795,7 @@ static int liveareaLayoutElement(const LiPlacedElement *elem, paf::graph::DrawOb
 }
 
 /* 0x811A5252 */
-static int liveareaLayoutLiveItem(paf::ui::Widget *itemWidget, LiLiveItem *liveItem,
+static __attribute__((noinline)) int liveareaLayoutLiveItem(paf::ui::Widget *itemWidget, LiLiveItem *liveItem,
 				  LiveAreaFrameState *frameState, bool isShown,
 				  LiveAreaPageInner *pageInner, bool fromTextEvent)
 {

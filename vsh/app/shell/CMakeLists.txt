@@ -772,7 +772,6 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64mod.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64shr.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
@@ -802,16 +801,20 @@ set_source_files_properties(boot.cpp lsdb_start.cpp net.cpp event_server.cpp app
 # the application's row's find (0x8140cc54) stays out of line in the game factory's CreateItem
 set_source_files_properties(src/applauncher_plugin/src/applauncher_iconinfo_game.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=20)
+# Match Sony's relaxed aliasing so _Tree::_Rebalance/_EraseFixup with non-char values ICF-fold onto Sony's single copies
+set_source_files_properties(
+	src/telephony_plugin/src/common/src/tel_timer_manager.cpp
+	src/indicator_plugin/src/indicator_notice_dialogs.cpp
+	src/shell_svc/src/shell_svc_telephony.cpp
+	PROPERTIES COMPILE_OPTIONS -Xrelaxalias=1)
 # Static library and service TUs whose internal helpers Sony keeps out of line (e.g. libSceNpPolling,
 # libSceNpRt, libSceNpImps, musiccore IPC, MTP dispatch, LibWMS)
 set_source_files_properties(
 	calibration.cpp
 	media_detect_mgr.cpp
-	np_friend_importer.cpp
 	parental_control_mgr.cpp
 	popup_list.cpp
 	sfo.cpp
-	shell_handler_table.cpp
 	shell_util_server.cpp
 	shutter_sound_server.cpp
 	start.cpp
@@ -826,7 +829,6 @@ set_source_files_properties(
 	src/liblocation/src/location_service/gps_emulator.cpp
 	src/liblocation/src/location_service/provider_gps_sm.cpp
 	src/livearea_plugin/src/livearea_feed.cpp
-	src/livearea_plugin/src/livearea_page_inner.cpp
 	src/mtp/src/mtp_marlin_service.cpp
 	src/mtp/src/mtp_server.cpp
 	src/mtp/src/mtp_service_dispatch.cpp
@@ -961,15 +963,10 @@ set_source_files_properties(
 	src/patch_chk_plugin/patch_chk_changeinfo.cpp
 	src/screenshot/server/screenshot_ipc_server.cpp
 	src/shell_svc/src/shell_svc_activity_client.cpp
-	src/shell_svc/src/shell_svc_telephony.cpp
 	src/sysupchk_plugin/sysupchk_np.cpp
 	src/sysupchk_plugin/sysupchk_plugin.cpp
 	src/telephony_plugin/src/common/src/tel_message_thread.cpp
 	src/telephony_plugin/src/common/src/tel_phone_number_util.cpp
-	src/telephony_plugin/src/general/tel_general_logic_gui.cpp
-	src/telephony_plugin/src/general/tel_general_logic_mediator.cpp
-	src/telephony_plugin/src/general/tel_general_logic_mediator2.cpp
-	src/telephony_plugin/src/sms/tel_sms_logic_mediator.cpp
 	src/telephony_plugin/src/sms_pdu_transcoder/src/sms_pdu_transcoder/amsslib/LibWMS.cpp
 	src/teleport/teleport_app_helper.cpp
 	src/theme_plugin/src/theme_plugin.cpp
@@ -1027,9 +1024,11 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/updater_core/update_utility.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/updater_core/segment_analysis.cpp
 	PROPERTIES COMPILE_DEFINITIONS "PSP2_STRIP_UNUSED;UPDATER_CORE_2014;sceClibMemcpy=sceClibMemcpy_safe;SceLibKernel_A7819967=sceKernelLockLwMutex;SceLibKernel_499EA781=sceKernelUnlockLwMutex")
-# User-mode build of appmgr FAT/exFAT formatter
+# User-mode build of appmgr FAT/exFAT formatter (Sony inlines static inline write_info_sector into _write_after_PBR)
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format.c
+	PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/fsutil/fat_format_user_compat.h;-Xautoinlinesize=50")
+set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format_storage.c
 	PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/fsutil/fat_format_user_compat.h")
 # Statically linked libSceJson uses SceShell's global new/delete and ScePaf libc helpers

@@ -18,7 +18,9 @@
 #include "musiccore_db_manager.h"
 #include "musiccore_media_list.h"
 #include "musiccore_state_machine.h"
-#include "src/livespace_db/lsdb_keys.h"
+extern "C" int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);
+#define SHELL_SKIP_LSDB_KEYS_INIT
+#include "src/livespace_db/livespace_db_internal.h"
 
 extern "C" {
 void *sce_paf_memset(void *dst, int val, size_t size);
@@ -28,7 +30,6 @@ size_t sce_paf_strlen(const char *str);
 int sceKernelGetSystemTime(SceKernelSysClock *clock);
 int sceKernelDeleteSema(SceUID semaId);
 int sceKernelDeleteThread(SceUID threadId);
-int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);
 int sceKernelSignalSema(SceUID semaId, int signalCount);
 int sceIoMkdir(const char *dir, int mode);
 int sceRegMgrGetKeys(const char *category, void *entries, int count);
@@ -36,11 +37,6 @@ int sceRegMgrGetKeyInt(const char *category, const char *name, int *outVal);
 int sceRegMgrSetKeyInt(const char *category, const char *name, int val);
 int sceRegMgrIsBlueScreen(int errCode);
 int SceShellUtil_BB54D049(int level, int errCode, int extra);
-void SceLsdb_A6D8772C(void *lsdbClient);
-int SceLsdb_E90B81CD(void *lsdbClient);
-int SceLsdb_7AF9008C(void *lsdbClient, const paf::string *titleId, void *outInfoPtr, int flag);
-int SceLsdb_DEF5C3F9(void *lsdbClient);
-void SceLsdb_E2101B03(void *lsdbClient);
 }
 
 static const int MUSICCORE_ERR_FAILED = -1879113726;      /* 0x8FFF0002 */
@@ -454,27 +450,6 @@ struct DbSetEqReq {
     uint32_t origCmdHi;
 };
 
-struct LsdbAppEntry {
-    int appCategory;
-    int appType;
-    int appStatus;
-    paf::string titleId;
-    paf::string appPath;
-    int appAttr;
-    paf::string iconPath;
-    int iconAttr;
-    paf::string liveAreaPath;
-    int extraAttrs[4];
-
-    LsdbAppEntry() : appCategory(0), appType(0), appStatus(0), appAttr(0), iconAttr(0)
-    {
-        extraAttrs[0] = 0;
-        extraAttrs[1] = 0;
-        extraAttrs[2] = 0;
-        extraAttrs[3] = 0;
-    }
-};
-
 static inline __attribute__((always_inline)) uint64_t makeDbCmdHeader(uint16_t cmdCode, uint32_t origCmdHi, unsigned char isAsync)
 {
     uint32_t hi = ((uint32_t)cmdCode << 16) | (origCmdHi & 0x7FFFu) |
@@ -829,33 +804,33 @@ int DbManager::handleQueryDbId(const DbQueryIdReq *req)
     if (req->outBuf == NULL || req->outSize == 0)
         return MUSICCORE_ERR_INVALID_ARG;
 
-    char lsdbClient[4];
-    SceLsdb_A6D8772C(lsdbClient);
-    paf::common::SharedPtr<LsdbAppEntry> entry(new LsdbAppEntry());
+    AppInfoQClient lsdbClient;
+    SceLsdb_A6D8772C(&lsdbClient);
+    LsdbIconPtr entry(new ::LsdbIcon());
 
-    if (SceLsdb_E90B81CD(lsdbClient) != 0) {
-        SceLsdb_E2101B03(lsdbClient);
+    if (SceLsdb_E90B81CD(&lsdbClient) != 0) {
+        SceLsdb_E2101B03(&lsdbClient);
         return MUSICCORE_ERR_FAILED;
     }
 
     paf::string titleId("NPXS10009");
-    int queryErr = SceLsdb_7AF9008C(lsdbClient, &titleId, &entry, 1);
+    int queryErr = SceLsdb_7AF9008C(&lsdbClient, &titleId, &entry, true);
     if (queryErr != 0) {
-        SceLsdb_DEF5C3F9(lsdbClient);
-        SceLsdb_E2101B03(lsdbClient);
+        SceLsdb_DEF5C3F9(&lsdbClient);
+        SceLsdb_E2101B03(&lsdbClient);
         return MUSICCORE_ERR_FAILED;
     }
 
-    if (entry->appPath.size() + 1 > req->outSize) {
-        SceLsdb_DEF5C3F9(lsdbClient);
-        SceLsdb_E2101B03(lsdbClient);
+    if (entry->iconPath.size() + 1 > req->outSize) {
+        SceLsdb_DEF5C3F9(&lsdbClient);
+        SceLsdb_E2101B03(&lsdbClient);
         return MUSICCORE_ERR_FAILED;
     }
 
-    sce_paf_strncpy(req->outBuf, entry->appPath.c_str(), req->outSize);
+    sce_paf_strncpy(req->outBuf, entry->iconPath.c_str(), req->outSize);
     req->outBuf[req->outSize - 1] = '\0';
-    SceLsdb_DEF5C3F9(lsdbClient);
-    SceLsdb_E2101B03(lsdbClient);
+    SceLsdb_DEF5C3F9(&lsdbClient);
+    SceLsdb_E2101B03(&lsdbClient);
     return 0;
 }
 
