@@ -586,16 +586,7 @@ public:
 	{
 	}
 
-	virtual void operator()(SceInt32 value, SceInt32 button)
-	{
-		(void)value;
-		ActivityStatusDialog *dialog = activityUiFindDialogById(m_dialogId);
-		if (dialog == NULL)
-			return;
-		dialog->m_commonDialogId = -1;
-		if (button == 3)
-			dialog->StartDeleteStatus();
-	}
+	virtual void operator()(SceInt32 value, SceInt32 button);
 
 	int m_dialogId;
 };
@@ -603,26 +594,16 @@ public:
 /* 0x81444A90: confirmation handler for deleting a comment */
 class DeleteCommentConfirmHandler : public CommonGuiDialogHandler {
 public:
-	DeleteCommentConfirmHandler(int dialogId,
-				    const paf::intrusive_ptr<Live2Record> &commentRecord)
+	DeleteCommentConfirmHandler(int dialogId, SceInt64 commentRowid)
 		: m_dialogId(dialogId),
-		  m_commentRecord(commentRecord)
+		  m_commentRowid(commentRowid)
 	{
 	}
 
-	virtual void operator()(SceInt32 value, SceInt32 button)
-	{
-		(void)value;
-		ActivityStatusDialog *dialog = activityUiFindDialogById(m_dialogId);
-		if (dialog == NULL)
-			return;
-		dialog->m_commonDialogId = -1;
-		if (button == 3)
-			dialog->StartDeleteComment(m_commentRecord);
-	}
+	virtual void operator()(SceInt32 value, SceInt32 button);
 
 	int m_dialogId;
-	paf::intrusive_ptr<Live2Record> m_commentRecord;
+	SceInt64 m_commentRowid;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -3930,7 +3911,10 @@ void ActivityStatusDialog::ShowDeleteCommentConfirmDialog(
 	const wchar_t *msg = m_plugin->GetString(paf::IDParam(STR_DELETE_COMMENT_CONFIRM));
 	param.text = (msg != NULL) ? msg : L"";
 	param.priority = activityUiGetDialogPriority();
-	param.handler = new DeleteCommentConfirmHandler(m_dialogId, commentRecord);
+	SceInt64 commentRowid = 0;
+	if (commentRecord.get() != NULL && commentRecord->GetRecordKind() == LIVE2_RECORD_COMMENT)
+		commentRowid = static_cast<Live2CommentRecord *>(commentRecord.get())->m_comment.rowid;
+	param.handler = new DeleteCommentConfirmHandler(m_dialogId, commentRowid);
 	m_commonDialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 }
 
@@ -3961,7 +3945,7 @@ void ActivityStatusDialog::ShowTooManyJobsDialog()
 	m_commonDialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 }
 
-void ActivityStatusDialog::StartDeleteStatus()
+inline __attribute__((always_inline)) void ActivityStatusDialog::StartDeleteStatus()
 {
 	if (s_serviceManager == NULL || m_record.get() == NULL ||
 	    m_record->GetRecordKind() != LIVE2_RECORD_STATUS)
@@ -3984,12 +3968,11 @@ void ActivityStatusDialog::StartDeleteStatus()
 }
 
 /* 0x81357A46 */
-void ActivityStatusDialog::StartDeleteComment(const paf::intrusive_ptr<Live2Record> &commentRecord)
+inline __attribute__((always_inline)) void ActivityStatusDialog::StartDeleteComment(SceInt64 commentRowid)
 {
 	if (s_serviceManager == NULL || m_record.get() == NULL ||
 	    m_record->GetRecordKind() != LIVE2_RECORD_STATUS ||
-	    commentRecord.get() == NULL ||
-	    commentRecord->GetRecordKind() != LIVE2_RECORD_COMMENT)
+	    commentRowid == 0)
 		return;
 
 	if (CountPendingNetworkJobs() >= ACTIVITY_MAX_PENDING_JOBS) {
@@ -3998,8 +3981,6 @@ void ActivityStatusDialog::StartDeleteComment(const paf::intrusive_ptr<Live2Reco
 	}
 
 	Live2StatusRecord *statusRec = static_cast<Live2StatusRecord *>(m_record.get());
-	Live2CommentRecord *commentRec = static_cast<Live2CommentRecord *>(commentRecord.get());
-	SceInt64 commentRowid = commentRec->m_comment.rowid;
 	s_serviceManager->deletingCommentRowids.push_back(commentRowid);
 
 	Lv2CommentActivityVisualizer *commentVis = FindCommentVisualizerByRowid(commentRowid);
@@ -4010,6 +3991,28 @@ void ActivityStatusDialog::StartDeleteComment(const paf::intrusive_ptr<Live2Reco
 		new DeleteCommentJob(s_serviceManager->syncHandle,
 				     statusRec->m_status.rowid, commentRowid));
 	s_serviceManager->postJobQueue->Enqueue(job);
+}
+
+void DeleteStatusConfirmHandler::operator()(SceInt32 value, SceInt32 button)
+{
+	(void)value;
+	ActivityStatusDialog *dialog = activityUiFindDialogById(m_dialogId);
+	if (dialog == NULL)
+		return;
+	dialog->m_commonDialogId = -1;
+	if (button == 3)
+		dialog->StartDeleteStatus();
+}
+
+void DeleteCommentConfirmHandler::operator()(SceInt32 value, SceInt32 button)
+{
+	(void)value;
+	ActivityStatusDialog *dialog = activityUiFindDialogById(m_dialogId);
+	if (dialog == NULL)
+		return;
+	dialog->m_commonDialogId = -1;
+	if (button == 3)
+		dialog->StartDeleteComment(m_commentRowid);
 }
 
 /* 0x81357C9C */

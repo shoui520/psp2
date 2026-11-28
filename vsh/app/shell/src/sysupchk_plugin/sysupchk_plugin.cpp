@@ -563,7 +563,7 @@ public:
 		m_finished = true;
 	}
 
-	inline __attribute__((always_inline)) void Cancel()
+	inline __attribute__((always_inline)) void AbortCheck()
 	{
 		if (!m_canceled) {
 			m_canceled = true;
@@ -724,7 +724,7 @@ static void sysupchkOnPluginStop(paf::Plugin *plugin)
 		if (s_sysupchkState->job->IsFinished())
 			s_sysupchkState->job.reset();
 		else
-			s_sysupchkState->job->Cancel();
+			s_sysupchkState->job->AbortCheck();
 	}
 }
 

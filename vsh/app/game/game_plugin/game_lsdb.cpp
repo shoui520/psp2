@@ -1676,22 +1676,6 @@ extern "C" SceUInt32 gameFatTimeFromDateTime(const SceDateTime *dt)
 		| (static_cast<SceUInt32>(dt->second) >> 1);
 }
 
-extern "C" {
-int sceNpDrmInstallGetPkgInfoFromDir(void *outInfo, const char *dirPath, void *headBuf, SceSize bufSize);
-int sceNpDrmInstallGetInstallInfo(void *outInfo, SceSize outSize, const char *dirPath, void *headBuf, SceSize bufSize);
-int sceNpDrmInstallGetContentInfo(void *outInfo, SceSize outSize, const char *dirPath, void *headBuf, SceSize bufSize);
-}
-
-int gamePackageReadInfo(GamePackageInfo *info, const char *path, void *buf, SceSize bufSize)
-{
-	return sceNpDrmInstallGetPkgInfoFromDir(info, path, buf, bufSize);
-}
-
-int gameNpDrmGetInstallInfo(SceNpDrmInstallInfo *info, SceSize size, const char *path, void *buf, SceSize bufSize)
-{
-	return sceNpDrmInstallGetInstallInfo(info, size, path, buf, bufSize);
-}
-
 int gameNpDrmGetPackageHeader(GamePackageHeadInfo *header, SceSize size, const char *path, void *buf, SceSize bufSize)
 {
 	return sceNpDrmInstallGetContentInfo(header, size, path, buf, bufSize);

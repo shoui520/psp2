@@ -40,7 +40,7 @@ struct MusicRegSnapshot {
 
 struct MediaListSlot {
     virtual ~MediaListSlot() {}
-    virtual unsigned int getSlotStride() { return 9008u; }
+    virtual unsigned int getSlotStride() { return ((payloadCap - 1u) & ~7u) + 24u; }
 
     unsigned char inUse;
     unsigned char padInUse[3];

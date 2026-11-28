@@ -316,15 +316,6 @@ SceInt32 TeleportDiscoveryProtocol::HandleSearchPacket(TeleportMulticastThread *
  * TeleportNetMonitor & TeleportCallbackTimerListener (0x813A6958..0x813A7253)
  * ============================================================================ */
 
-TeleportNetMonitor::TeleportNetMonitor()
-	: m_netDisconnected(1),
-	  m_mediaTransferDisabled(1),
-	  m_timerListener(NULL)
-{
-	sce_paf_memset(m_localIpv4, 0, sizeof(m_localIpv4));
-	sce_paf_memset(m_macAddress, 0, sizeof(m_macAddress));
-}
-
 /* 0x813A6958 */
 void TeleportNetMonitor::RefreshNetworkInfo(void)
 {

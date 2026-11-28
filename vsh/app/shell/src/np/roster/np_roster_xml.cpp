@@ -886,7 +886,7 @@ public:
 	static const SceUInt32 kMaxAttrs = 8;
 
 	RosterElementParser();
-	virtual ~RosterElementParser();
+	virtual ~RosterElementParser() {}
 
 	virtual void Reset();
 	virtual int ClearAll();
@@ -926,10 +926,6 @@ RosterElementParser::RosterElementParser()
 	  m_writer(NULL),
 	  m_requiredCount(0),
 	  m_optionalCount(0)
-{
-}
-
-RosterElementParser::~RosterElementParser()
 {
 }
 

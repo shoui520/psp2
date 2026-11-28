@@ -431,21 +431,30 @@ void ActivityDrawObj::CalcWorldMatrix(paf::math::matrix &worldMat,
 				      const paf::math::matrix &parent, bool unscaled)
 {
 	(void)unscaled;
-	sce::Vectormath::Simd::Aos::Vector3 clampedSize = sce::Vectormath::Simd::Aos::maxPerElem(
-		sce::Vectormath::Simd::Aos::Vector3(0.0f), m_planeSize.getImpl());
-	sce::Vectormath::Simd::Aos::Matrix4 scaleMat =
-		sce::Vectormath::Simd::Aos::Matrix4::scale(clampedSize);
-	sce::Vectormath::Simd::Aos::Matrix4 localMat;
+	using sce::Vectormath::Simd::Aos::Vector3;
 
-	if (m_rot != NULL) {
-		paf::math::quaternion rotQuat =
-			paf::math::quaternion::FromEulerAnglesYXZ(*m_rot);
-		localMat = rotQuat.toMatrix(1.0e-4f).getImpl() * scaleMat;
+	if (m_rot == NULL) {
+		Vector3 clampedSize = maxPerElem(Vector3(0.0f), m_planeSize.getImpl());
+
+		worldMat = parent * paf::math::matrix(
+					    paf::math::v4(clampedSize.getX(), 0.0f, 0.0f, 0.0f),
+					    paf::math::v4(0.0f, clampedSize.getY(), 0.0f, 0.0f),
+					    paf::math::v4(0.0f, 0.0f, clampedSize.getZ(), 0.0f),
+					    paf::math::v4(m_planePos, 1.0f));
 	} else {
-		localMat = scaleMat;
+		paf::math::matrix rotMat =
+			paf::math::quaternion::FromEulerAnglesYXZ(*m_rot).toMatrix(1.0e-4f);
+		Vector3 clampedSize = maxPerElem(Vector3(0.0f), m_planeSize.getImpl());
+		paf::math::matrix localMat =
+			rotMat * paf::math::matrix(
+					 paf::math::v4(clampedSize.getX(), 0.0f, 0.0f, 0.0f),
+					 paf::math::v4(0.0f, clampedSize.getY(), 0.0f, 0.0f),
+					 paf::math::v4(0.0f, 0.0f, clampedSize.getZ(), 0.0f),
+					 paf::math::v4(0.0f, 0.0f, 0.0f, 1.0f));
+
+		worldMat = parent * paf::math::matrix(localMat.x(), localMat.y(), localMat.z(),
+						      paf::math::v4(m_planePos, 1.0f));
 	}
-	localMat.setCol3(sce::Vectormath::Simd::Aos::Vector4(m_planePos.getImpl(), 1.0f));
-	worldMat = parent * paf::math::matrix(localMat);
 }
 
 /* 0x8138BC36 */

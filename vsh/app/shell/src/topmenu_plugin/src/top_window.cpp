@@ -8040,7 +8040,7 @@ static void onParentalBrowserRetry(TopmenuAppProcess *proc)
 
 /* 0x81281EA8 */
 struct TopmenuStaticKeyHashInit {
-	TopmenuStaticKeyHashInit()
+	inline __attribute__((always_inline)) TopmenuStaticKeyHashInit()
 	{
 		g_hashLiveAreaPath = paf::IDParam("#_livearea_path").GetIDHash();
 		g_hashCtime = paf::IDParam("#_ctime").GetIDHash();

@@ -472,15 +472,27 @@ int gamePathAppend(char *path, SceSize pathSize, const char *name, SceSize nameS
 int gameCopyFile(const char *src, const char *dst, int cancelFunc, int cancelArg, void *buf,
 		 SceSize bufSize, int progressPtr, int detailPtr);
 
+extern "C" {
+int sceNpDrmInstallGetPkgInfoFromDir(void *outInfo, const char *dirPath, void *headBuf, SceSize bufSize);
+int sceNpDrmInstallGetInstallInfo(void *outInfo, SceSize outSize, const char *dirPath, void *headBuf, SceSize bufSize);
+int sceNpDrmInstallGetContentInfo(void *outInfo, SceSize outSize, const char *dirPath, void *headBuf, SceSize bufSize);
+}
+
 /* a split package's information read from its head.bin at path, with buf as work memory */
-int gamePackageReadInfo(GamePackageInfo *info, const char *path, void *buf, SceSize bufSize);
+inline __attribute__((always_inline)) int gamePackageReadInfo(GamePackageInfo *info, const char *path, void *buf, SceSize bufSize)
+{
+	return sceNpDrmInstallGetPkgInfoFromDir(info, path, buf, bufSize);
+}
 
 /*
  * PLACEHOLDER name: the install information of the package folder at path, which ends in '/',
  * with buf as work memory (0x8136DA0A, in the NpDrm package code the shell links)
  */
-int gameNpDrmGetInstallInfo(SceNpDrmInstallInfo *info, SceSize size, const char *path, void *buf,
-			    SceSize bufSize);
+inline __attribute__((always_inline)) int gameNpDrmGetInstallInfo(SceNpDrmInstallInfo *info, SceSize size, const char *path, void *buf,
+			    SceSize bufSize)
+{
+	return sceNpDrmInstallGetInstallInfo(info, size, path, buf, bufSize);
+}
 
 /*
  * PLACEHOLDER: a package's header as the NpDrm package code the shell links reads it, 256 bytes:

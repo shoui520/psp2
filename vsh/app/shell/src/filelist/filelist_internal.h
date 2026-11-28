@@ -922,7 +922,7 @@ public:
 	void ShowErrorDialog(int errorCode, bool closeStatusDialogOnDismiss);
 	void ShowTooManyJobsDialog();
 	void StartDeleteStatus();
-	void StartDeleteComment(const paf::intrusive_ptr<Live2Record> &commentRecord);
+	void StartDeleteComment(SceInt64 commentRowid);
 	void StartGriefReport(const paf::intrusive_ptr<Live2Record> &commentRecord);
 	void OnVoteGoodJob();
 	void OnCancelGoodJob();

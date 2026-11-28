@@ -379,7 +379,14 @@ private:
 /* Network, registry, and power monitor singleton (0x813A6958..0x813A6F25) */
 class TeleportNetMonitor {
 public:
-	TeleportNetMonitor();
+	inline __attribute__((always_inline)) TeleportNetMonitor()
+		: m_netDisconnected(1),
+		  m_mediaTransferDisabled(1),
+		  m_timerListener(NULL)
+	{
+		sce_paf_memset(m_localIpv4, 0, sizeof(m_localIpv4));
+		sce_paf_memset(m_macAddress, 0, sizeof(m_macAddress));
+	}
 	~TeleportNetMonitor() {}
 
 	static inline __attribute__((always_inline)) TeleportNetMonitor *GetInstance(void)
