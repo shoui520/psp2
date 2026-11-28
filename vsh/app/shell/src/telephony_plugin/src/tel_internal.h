@@ -272,8 +272,6 @@ private:
 class TelSmsLogicObserverInterface {
 public:
 	virtual ~TelSmsLogicObserverInterface() = 0;
-	virtual void AddSmsObserver(TelObserver *observer) = 0;
-	virtual void RemoveSmsObserver(TelObserver *observer) = 0;
 };
 
 inline TelSmsLogicObserverInterface::~TelSmsLogicObserverInterface() {}
@@ -356,9 +354,14 @@ public:
 	virtual void Default(TelSmsLogicMediatorContext &context) { (void)context; }
 };
 
+extern TelSmsLogicMediatorState &g_telSmsMediatorInitialState;
+
 class TelSmsLogicMediatorContext : public statemap::FSMContext {
 public:
-	explicit TelSmsLogicMediatorContext(TelSmsLogicAction &owner);
+	inline __attribute__((always_inline)) explicit TelSmsLogicMediatorContext(TelSmsLogicAction &owner)
+		: statemap::FSMContext(g_telSmsMediatorInitialState), m_owner(owner)
+	{
+	}
 	virtual ~TelSmsLogicMediatorContext() {}
 
 	virtual void enterStartState();
@@ -448,9 +451,6 @@ public:
 
 	virtual TelephonyResult Initialize() = 0;
 	virtual TelephonyResult Terminate() = 0;
-
-	virtual void AddSmsObserver(TelObserver *observer) { AddObserver(observer); }
-	virtual void RemoveSmsObserver(TelObserver *observer) { RemoveObserver(observer); }
 };
 
 inline TelSmsLogicMediatorBase::~TelSmsLogicMediatorBase() {}
@@ -681,9 +681,6 @@ public:
 	virtual TelephonyResult Initialize() = 0;
 	virtual TelephonyResult Terminate() = 0;
 	virtual TelephonyResult StartLogic() = 0;
-	virtual TelephonyResult GetOperatorAppTitleId(const char **outTitleId) = 0;
-	virtual TelephonyModem *GetModemInterface() = 0;
-	virtual TelephonyService *GetServiceInterface() = 0;
 };
 
 inline TelGeneralLogicMediatorBase::~TelGeneralLogicMediatorBase() {}

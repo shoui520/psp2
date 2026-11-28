@@ -30,10 +30,10 @@ public:
 	{
 	}
 	virtual ~TopmenuEventListener() {}
-	virtual void Invoke(SceInt32 eventType, void *sender, SceInt32 eventArg)
+	virtual int Invoke(SceInt32 eventType, void *sender, SceInt32 eventArg)
 	{
-		if (m_callback != NULL)
-			m_callback(eventType, sender, eventArg, m_userData);
+		m_callback(eventType, sender, eventArg, m_userData);
+		return 0;
 	}
 
 	TopmenuEventCallback m_callback;

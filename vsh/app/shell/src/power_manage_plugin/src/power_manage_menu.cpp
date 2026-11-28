@@ -47,8 +47,9 @@ static const SceUInt32 kInputOwnershipMask = 0x6FU;
 
 class PowerMenuFocusListener : public paf::ui::EventListener {
 public:
-	PowerMenuFocusListener(PowerMenu *menu, SceUInt32 messageHash)
-		: m_menu(menu), m_messageHash(messageHash)
+	PowerMenuFocusListener(PowerMenu *menu, void (PowerMenu::*handler)(SceUInt32),
+			       SceUInt32 messageHash)
+		: m_menu(menu), m_handler(handler), m_messageHash(messageHash)
 	{
 	}
 
@@ -59,12 +60,12 @@ public:
 		(void)event;
 		if (m_killed)
 			return (int32_t)0x80AF4101U;
-		if (m_menu != NULL)
-			m_menu->UpdateHintText(m_messageHash);
+		(m_menu->*m_handler)(m_messageHash);
 		return 0;
 	}
 
 	PowerMenu *m_menu;
+	void (PowerMenu::*m_handler)(SceUInt32);
 	SceUInt32 m_messageHash;
 };
 
@@ -174,9 +175,9 @@ void PowerMenu::Open()
 	if (m_standbyButton != NULL && m_powerOffButton != NULL) {
 		m_hintText = findTypedChild<paf::ui::Text>(m_root, kHintTextHash);
 		m_standbyButton->AddEventListener(
-			0x40001, new PowerMenuFocusListener(this, kStandbyHintMessageHash), false);
+			0x40001, new PowerMenuFocusListener(this, &PowerMenu::UpdateHintText, kStandbyHintMessageHash), false);
 		m_powerOffButton->AddEventListener(
-			0x40001, new PowerMenuFocusListener(this, kPowerOffHintMessageHash), false);
+			0x40001, new PowerMenuFocusListener(this, &PowerMenu::UpdateHintText, kPowerOffHintMessageHash), false);
 	}
 
 	powerManagePushKeyHandler(OnKeyCancel, NULL);

@@ -246,7 +246,7 @@ class TelGeneralLogicServiceInterface {
 public:
 	virtual ~TelGeneralLogicServiceInterface() = 0;
 	/* slot 2 (+0x008) */
-	virtual int StopServiceForce() = 0;
+	virtual int StopModemForce() = 0;
 	/* slot 3 (+0x00C) */
 	virtual TelephonyResult GetGeneralLogicState(int *outState) = 0;
 	/* slot 4 (+0x010) */
@@ -967,9 +967,14 @@ public:
 	virtual void Default(TelGeneralLogicStateMachineContext &context);
 };
 
+extern TelGeneralLogicStateMachineState &g_telGeneralSmInitialState;
+
 class TelGeneralLogicStateMachineContext : public statemap::FSMContext {
 public:
-	explicit TelGeneralLogicStateMachineContext(TelGeneralLogicAction &owner);
+	inline __attribute__((always_inline)) explicit TelGeneralLogicStateMachineContext(TelGeneralLogicAction &owner)
+		: statemap::FSMContext(g_telGeneralSmInitialState), m_owner(owner)
+	{
+	}
 	virtual ~TelGeneralLogicStateMachineContext() {}
 
 	virtual void enterStartState();
@@ -1109,13 +1114,12 @@ public:
 				TelGeneralLogicNetCtl *netCtl);
 	virtual ~TelGeneralLogicMediator();
 
+	inline TelGeneralLogicNetCtl *GetNetCtl() const { return m_netCtl; }
+
 	/* TelGeneralLogicMediatorBase */
 	virtual TelephonyResult Initialize();
 	virtual TelephonyResult Terminate();
 	virtual TelephonyResult StartLogic();
-	virtual TelephonyResult GetOperatorAppTitleId(const char **outTitleId);
-	virtual TelephonyModem *GetModemInterface();
-	virtual TelephonyService *GetServiceInterface();
 
 	/* TelGeneralLogicModemInterface */
 	virtual int StartModem();
@@ -1136,7 +1140,6 @@ public:
 	virtual int GetProductTargetOperatorCode(int *outOperator);
 
 	/* TelGeneralLogicServiceInterface */
-	virtual int StopServiceForce();
 	virtual TelephonyResult GetGeneralLogicState(int *outState);
 	virtual TelephonyResult SetFlightMode(int enabled);
 	virtual TelephonyResult GetFlightMode(bool *outEnabled);
@@ -1316,7 +1319,7 @@ public:
 	virtual ~TelGeneralLogicMediatorMini();
 
 	/* TelGeneralLogicModemInterface (vtable 0x815379B0, slots [2..16]) */
-	virtual int StartModem() { return StopServiceForce(); }
+	virtual int StartModem() { return StopModemForce(); }
 	virtual int StopModemSoft() { return TEL_ERR_NOT_SUPPORTED; }
 	virtual int StopModemForce() { return TEL_ERR_NOT_SUPPORTED; }
 	virtual int AddGeneralListener(TelephonyGeneralListener listener, void *userData)
@@ -1369,7 +1372,6 @@ public:
 	virtual TelephonyResult Terminate();
 
 	/* TelGeneralLogicServiceInterface */
-	virtual int StopServiceForce() { return TEL_ERR_NOT_SUPPORTED; }
 	virtual TelephonyResult GetGeneralLogicState(int *outState);
 	virtual TelephonyResult SetFlightMode(int enabled);
 	virtual TelephonyResult GetFlightMode(bool *outEnabled);

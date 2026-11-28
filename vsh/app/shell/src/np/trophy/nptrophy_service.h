@@ -560,7 +560,13 @@ public:
 	uint64_t GetOptions() const { return m_options; }
 
 	bool HasCommSign() const { return m_commSign != NULL; }
-	int GetServerTag(const void **outTag) const;
+	inline __attribute__((always_inline)) int GetServerTag(const void **outTag) const
+	{
+		if (outTag == NULL)
+			return -2141907454;
+		*outTag = m_commSign;
+		return 0;
+	}
 	int GetTrialFlag(uint8_t *outIsTrial) const;
 	int GetUnlockAllowed(uint8_t *outAllowed) const;
 	int GetOfflineFlag(uint8_t *outOffline) const;

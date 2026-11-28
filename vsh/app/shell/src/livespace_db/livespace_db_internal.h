@@ -925,7 +925,7 @@ struct AppInfoQClient {
 
 /* a new event's row: by its rowid, else by its title's and item's IDs */
 struct LsdbNewEventKey {
-	LsdbNewEventKey() : rowid(0)
+	inline __attribute__((always_inline)) LsdbNewEventKey() : rowid(0)
 	{
 	}
 

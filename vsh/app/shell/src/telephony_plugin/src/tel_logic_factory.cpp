@@ -160,12 +160,17 @@ TelephonyResult TelLogicFactory::CreateAndStart(int mode,
 	res = TelGeneralLogicNetCtlFactory::Create(m_bbmcAdapter, &m_netCtl);
 
 	void *genMedMem = telMalloc(sizeof(TelGeneralLogicMediator));
-	m_generalMediator = (genMedMem != NULL)
+	TelGeneralLogicMediator *genMed = (genMedMem != NULL)
 		? new (genMedMem) TelGeneralLogicMediator(m_bbmcAdapter, m_netCtl) : NULL;
-	*outGeneralModem = (m_generalMediator != NULL)
-		? m_generalMediator->GetModemInterface() : NULL;
-	*outGeneralService = (m_generalMediator != NULL)
-		? m_generalMediator->GetServiceInterface() : NULL;
+	m_generalMediator = genMed;
+	*outGeneralModem = (genMed != NULL)
+		? reinterpret_cast<TelephonyModem *>(
+			  static_cast<TelGeneralLogicModemInterface *>(genMed))
+		: NULL;
+	*outGeneralService = (genMed != NULL)
+		? reinterpret_cast<TelephonyService *>(
+			  static_cast<TelGeneralLogicServiceInterface *>(genMed))
+		: NULL;
 
 	void *genGuiMem = telMalloc(sizeof(TelGeneralLogicGui));
 	m_generalGui = (genGuiMem != NULL)

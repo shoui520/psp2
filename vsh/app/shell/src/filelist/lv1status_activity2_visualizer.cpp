@@ -1307,9 +1307,9 @@ void OnCommentBoxTextChangedCallback(int eventId, paf::ui::Handler *handler,
 	}
 }
 
-/* 0x813589C4 thunk */
-void OnVoteGoodJobCallback(int eventId, paf::ui::Handler *handler,
-			   paf::ui::Event *event, void *userdata)
+/* 0x81358E42 */
+void OnGoodJobButtonEventCallback(int eventId, paf::ui::Handler *handler,
+				  paf::ui::Event *event, void *userdata)
 {
 	(void)eventId;
 	(void)handler;
@@ -1317,20 +1317,7 @@ void OnVoteGoodJobCallback(int eventId, paf::ui::Handler *handler,
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
 	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
 	if (dialog != NULL)
-		dialog->OnVoteGoodJob();
-}
-
-/* 0x81358BE0 thunk */
-void OnCancelGoodJobCallback(int eventId, paf::ui::Handler *handler,
-			     paf::ui::Event *event, void *userdata)
-{
-	(void)eventId;
-	(void)handler;
-	(void)event;
-	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
-	if (dialog != NULL)
-		dialog->OnCancelGoodJob();
+		dialog->OnGoodJobButtonPressed();
 }
 
 /* 0x8135886E */
@@ -3295,7 +3282,7 @@ void ActivityStatusDialog::UpdateGoodJobArea(int voteCount, bool hasVoteInfo)
 						paf::IDParam(STR_GOODJOB_CANCEL));
 				actionBtn->SetString(paf::wstring(label ? label : L""), 1);
 				actionBtn->AddEventCallback(EVENT_BUTTON_DECIDE,
-							    &OnCancelGoodJobCallback, idArg);
+							    &OnGoodJobButtonEventCallback, idArg);
 			} else {
 				paf::intrusive_ptr<paf::graph::Surface> tex =
 					paf::Framework::Instance()->GetCommonTexture(
@@ -3306,7 +3293,7 @@ void ActivityStatusDialog::UpdateGoodJobArea(int voteCount, bool hasVoteInfo)
 						paf::IDParam(STR_GOODJOB_DO));
 				actionBtn->SetString(paf::wstring(label ? label : L""), 1);
 				actionBtn->AddEventCallback(EVENT_BUTTON_DECIDE,
-							    &OnVoteGoodJobCallback, idArg);
+							    &OnGoodJobButtonEventCallback, idArg);
 
 				if (static_cast<unsigned int>(m_voteInfo.numOfVotes) >=
 				    ACTIVITY_MAX_GOODJOB_VOTES) {
@@ -3415,7 +3402,7 @@ void ActivityStatusDialog::UpdateGoodJobArea(int voteCount, bool hasVoteInfo)
 
 			voteBtn->Hide(0xff, NULL, NULL, 0.0f);
 			voteBtn->AddEventCallback(EVENT_BUTTON_DECIDE,
-						  &OnVoteGoodJobCallback, idArg);
+						  &OnGoodJobButtonEventCallback, idArg);
 
 			paf::ui::Widget *labelWidget =
 				voteBtn->FindChild(paf::IDParam(WIDGET_GOODJOB_VOTE_LABEL), 0);

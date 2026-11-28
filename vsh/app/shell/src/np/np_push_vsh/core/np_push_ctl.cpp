@@ -29,27 +29,6 @@ static const void *const kCtlReconnectTargetVtable[] = {
 	reinterpret_cast<const void *>(CtlReconnectTargetInvoke)
 };
 
-static void OnImpsSessionStateCallback(const NpImpsSessionIdentity *session,
-				       int sessionState, int errorCode)
-{
-	(void)errorCode;
-	Ctl *ctl = Ctl::GetInstance();
-	if (ctl == NULL)
-		return;
-
-	if (sessionState == 6) {
-		NpPushOnlineId onlineId;
-		if (session != NULL)
-			SceNpCommonPs4_D0787194(&onlineId, &session->npId);
-		else
-			SceNpCommonPs4_B0BAB9BE(&onlineId);
-		ctl->PostSignedIn(&onlineId);
-		SceNpCommonPs4_1543D7EE(&onlineId);
-	} else {
-		ctl->PostSignedOut();
-	}
-}
-
 /* 0x813AB344: InitInstance */
 int Ctl::InitInstance(void)
 {
@@ -188,7 +167,9 @@ int Ctl::Start(void)
 
 	NpImpsCoreCallbacks impsCallbacks;
 	sceClibMemset(&impsCallbacks, 0, sizeof(impsCallbacks));
-	impsCallbacks.onSessionState = OnImpsSessionStateCallback;
+	impsCallbacks.onSessionState =
+		reinterpret_cast<void (*)(const NpImpsSessionIdentity *, int, int)>(
+			Ctl::OnImpsStateChanged);
 	int cbId = 0;
 	if (npImpsCoreRegisterCallbacks(&impsCallbacks, &cbId) >= 0)
 		m_impsCallbackId = cbId;

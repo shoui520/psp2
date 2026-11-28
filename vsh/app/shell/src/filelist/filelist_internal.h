@@ -926,6 +926,13 @@ public:
 	void StartGriefReport(const paf::intrusive_ptr<Live2Record> &commentRecord);
 	void OnVoteGoodJob();
 	void OnCancelGoodJob();
+	inline __attribute__((always_inline)) void OnGoodJobButtonPressed()
+	{
+		if (m_voteInfo.isVoted)
+			OnCancelGoodJob();
+		else
+			OnVoteGoodJob();
+	}
 	void SetInputEnabled(bool enabled);
 	void StartPostCommentAnimation(bool animateOverlay);
 	float GetEditCommentBarY();

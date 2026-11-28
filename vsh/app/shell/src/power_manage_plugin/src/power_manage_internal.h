@@ -150,10 +150,10 @@ public:
 	{
 	}
 
-	virtual void Notify(int eventCode, const void *eventBuf, SceSize eventSize)
+	virtual int Notify(int eventCode, const void *eventBuf, SceSize eventSize)
 	{
-		if (m_callback != NULL)
-			m_callback(eventCode, eventBuf, eventSize, m_userData);
+		m_callback(eventCode, eventBuf, eventSize, m_userData);
+		return 0;
 	}
 
 	PowerEventCallback m_callback;

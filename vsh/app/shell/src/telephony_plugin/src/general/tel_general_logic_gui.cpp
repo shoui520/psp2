@@ -15,7 +15,7 @@
 #include "plugins.h"
 #include "shell_util_server.h"
 #include "src/livespace_db/livespace_db_internal.h"
-#include "../tel_internal.h"
+#include "tel_general_internal.h"
 
 extern "C" {
 int SceShellUtil_636544FB(int param);
@@ -401,9 +401,13 @@ void TelGeneralLogicGui::HandleDialogAccepted(const TelEventInfo &event)
 	} else if (dialogType == TEL_DIALOG_SIM_PIN_REQUIRED) {
 		const char *appName = NULL;
 		if (m_generalMediator != NULL) {
-			TelephonyResult res = m_generalMediator->GetOperatorAppTitleId(&appName);
-			if (res.IsSuccess() && appName != NULL)
-				sceAppMgrLaunchAppByName(0x20000, appName, NULL);
+			TelGeneralLogicNetCtl *netCtl =
+				static_cast<TelGeneralLogicMediator *>(m_generalMediator)->GetNetCtl();
+			if (netCtl != NULL) {
+				TelephonyResult res = netCtl->GetOperatorAppTitleId(&appName);
+				if (res.IsSuccess() && appName != NULL)
+					sceAppMgrLaunchAppByName(0x20000, appName, NULL);
+			}
 		}
 	}
 }

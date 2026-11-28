@@ -719,10 +719,6 @@ int npSnsFbLibAbortRequest(const NpSnsFbLibConfig *config, NpSnsFbLibRequest *re
  * ============================================================================ */
 
 /* 0x814330CC, 0x814330DC, 0x81409E2C, 0x814098DC */
-BxceSaxHandler::~BxceSaxHandler()
-{
-}
-
 int BxceSaxHandler::onStartDocument(void *userData)
 {
 	(void)userData;

@@ -68,7 +68,6 @@ static ShellLockManager *s_lockManager = NULL;
 
 /* Forward declarations for static callbacks */
 static int notifyAsyncLockStepDone(void *userData);
-static int asyncLockCompletionTrampoline(void *userData);
 static void pollOtherAppsExited(void *keepPidArg);
 static void pollMusicStoppedForUmount(void *userData);
 static void onPsButtonKeyPressed(void *userData);
@@ -278,7 +277,8 @@ static int unlockMediaIoErrorHandler(SceUID clientPid)
 /* Bit 8 (0x100): Suspend/resume background downloads (0x8124964A / 0x81249682) */
 static void asyncLockCallbackAdapter(void *userData)
 {
-	asyncLockCompletionTrampoline(userData);
+	(void)userData;
+	thread::SyncCall::main_thread_synccall.Call(notifyAsyncLockStepDone, NULL);
 }
 
 static int lockBackgroundDownloadsHandler(SceUID clientPid)
@@ -385,13 +385,6 @@ static int unlockPsButtonEventHandler(SceUID clientPid)
 			iface->popKeyHandler(onPsButtonKeyPressed, NULL);
 	}
 	return 0;
-}
-
-/* 0x812497E4 */
-static inline __attribute__((always_inline)) int asyncLockCompletionTrampoline(void *userData)
-{
-	(void)userData;
-	return thread::SyncCall::main_thread_synccall.Call(notifyAsyncLockStepDone, NULL);
 }
 
 /* 0x812497FE */

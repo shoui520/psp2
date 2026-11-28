@@ -1002,11 +1002,7 @@ void InitializingState::OnEventBbmcPukRequired(TelGeneralLogicStateMachineContex
  * TelGeneralLogicStateMachineContext
  * ------------------------------------------------------------------ */
 
-TelGeneralLogicStateMachineContext::TelGeneralLogicStateMachineContext(TelGeneralLogicAction &owner)
-	: statemap::FSMContext(GeneralLogicSm::Initial),
-	  m_owner(owner)
-{
-}
+TelGeneralLogicStateMachineState &g_telGeneralSmInitialState = GeneralLogicSm::Initial;
 
 void TelGeneralLogicStateMachineContext::enterStartState()
 {

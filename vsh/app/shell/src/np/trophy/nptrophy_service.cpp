@@ -249,14 +249,6 @@ int TrophyContext::Init(SceUID pid, const TrophyCommId *commId, const void *comm
 	return 0;
 }
 
-int TrophyContext::GetServerTag(const void **outTag) const
-{
-	if (outTag == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-	*outTag = m_commSign;
-	return 0;
-}
-
 int TrophyContext::GetTrialFlag(uint8_t *outIsTrial) const
 {
 	if (outIsTrial == NULL)

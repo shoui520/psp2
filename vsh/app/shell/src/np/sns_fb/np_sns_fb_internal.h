@@ -252,7 +252,7 @@ private:
 /* bXCe SAX handler C++ base interface (vtable 0x8153B298 / 0x815417D4) */
 class BxceSaxHandler {
 public:
-	virtual ~BxceSaxHandler();
+	virtual ~BxceSaxHandler() {}
 	virtual int onStartDocument(void *userData);
 	virtual int onStartElement(void *userData, const char *name, SceSize nameLen,
 				   const void *attrs);

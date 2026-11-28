@@ -134,27 +134,6 @@ TelephonyResult TelGeneralLogicMediator::StartLogic()
 	return TelephonyResult(TEL_OK);
 }
 
-TelephonyResult TelGeneralLogicMediator::GetOperatorAppTitleId(const char **outTitleId)
-{
-	if (m_netCtl == NULL) {
-		*outTitleId = NULL;
-		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
-	}
-	return m_netCtl->GetOperatorAppTitleId(outTitleId);
-}
-
-TelephonyModem *TelGeneralLogicMediator::GetModemInterface()
-{
-	return reinterpret_cast<TelephonyModem *>(
-		static_cast<TelGeneralLogicModemInterface *>(this));
-}
-
-TelephonyService *TelGeneralLogicMediator::GetServiceInterface()
-{
-	return reinterpret_cast<TelephonyService *>(
-		static_cast<TelGeneralLogicServiceInterface *>(this));
-}
-
 /* ------------------------------------------------------------------
  * TelGeneralLogicModemInterface methods (0x81255D24..0x81256697)
  * ------------------------------------------------------------------ */
@@ -199,11 +178,6 @@ int TelGeneralLogicMediator::StopModemForce()
 	TelEventInfo ev(TEL_EV_INTERNAL_SHUTDOWN, -1, -1);
 	PostMessage(ev);
 	return err;
-}
-
-int TelGeneralLogicMediator::StopServiceForce()
-{
-	return StopModemForce();
 }
 
 /* 0x812561BE */

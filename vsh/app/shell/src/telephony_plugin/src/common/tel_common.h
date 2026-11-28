@@ -542,7 +542,7 @@ public:
 	virtual TelephonyResult StopThread();
 	virtual void CancelThread();
 	virtual void JoinThread();
-	virtual bool IsThreadAlive() { return IsAlive(); }
+	virtual int IsThreadAlive() { return m_exitResult; }
 	virtual int Run(void *userArg) = 0;
 
 	static void SleepMs(SceUInt32 msec);

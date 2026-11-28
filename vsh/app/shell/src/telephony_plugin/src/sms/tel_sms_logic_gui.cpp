@@ -30,15 +30,15 @@ enum TelFlashSmsResourceHash {
 };
 
 /* Static LSDB notification key initialized for SMS alerts (0x812517B2) */
-static LsdbNewEventKey s_smsNotificationKey;
-
-static void telInitSmsNotificationKey(void)
+static LsdbNewEventKey &telGetSmsNotificationKey(void)
 {
+	static LsdbNewEventKey s_smsNotificationKey;
 	if (s_smsNotificationKey.titleId.empty()) {
 		s_smsNotificationKey.titleId = "telephony";
 		s_smsNotificationKey.itemId = "telephony";
 		s_smsNotificationKey.rowid = 0;
 	}
+	return s_smsNotificationKey;
 }
 
 /* No-op button handler for Class-0 Flash SMS dialog */
@@ -153,12 +153,12 @@ TelephonyResult TelSmsLogicGui::PostSmsNotification(const paf::wstring &messageT
 		return res;
 	}
 
-	telInitSmsNotificationKey();
+	const LsdbNewEventKey &smsKey = telGetSmsNotificationKey();
 
 	LsdbNewEvent notice;
-	notice.titleId = s_smsNotificationKey.titleId;
-	notice.itemId = s_smsNotificationKey.itemId;
-	notice.rowid = s_smsNotificationKey.rowid;
+	notice.titleId = smsKey.titleId;
+	notice.itemId = smsKey.itemId;
+	notice.rowid = smsKey.rowid;
 	notice.newFlag = true;
 
 	paf::common::EncodedString encoded;

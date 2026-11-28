@@ -269,10 +269,7 @@ void TelSmsMediatorStateSending::SendSmsSucceeded(TelSmsLogicMediatorContext &co
 }
 
 /* TelSmsLogicMediatorContext methods */
-TelSmsLogicMediatorContext::TelSmsLogicMediatorContext(TelSmsLogicAction &owner)
-	: statemap::FSMContext(s_stateInitial), m_owner(owner)
-{
-}
+TelSmsLogicMediatorState &g_telSmsMediatorInitialState = s_stateInitial;
 
 void TelSmsLogicMediatorContext::enterStartState()
 {
