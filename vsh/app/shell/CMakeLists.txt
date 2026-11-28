@@ -661,7 +661,6 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	console_info/console_info_file.cpp
 	${PSP2_SRC}/sys/internal/kernel/src/gcauthmgr/rsa_verify.c
 	${PSP2_SRC}/sys/internal/kernel/src/gcauthmgr/rsa_digest.c
-	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_exponent.c
 	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_public_operation.c
 	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_montgomery.c
 	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_integer_arithmetic.c
@@ -770,11 +769,9 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF32_UTF8.c
 	src/fsutil/ces_ucs2_to_utf8.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64mod.c
+	src/fsutil/shell_i64ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
 	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
 	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_stub.c
 	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
@@ -997,7 +994,6 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROP
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/gcauthmgr/rsa_verify.c
 	${PSP2_SRC}/sys/internal/kernel/src/gcauthmgr/rsa_digest.c
-	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_exponent.c
 	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_public_operation.c
 	PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/fsutil/rsa_snc_compat.h")
 # SDK AES, SHA1, SHA256, MD5, and MT19937 libraries (built with GCC 4.8 and GNU AS)
