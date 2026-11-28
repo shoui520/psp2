@@ -15,12 +15,7 @@
 
 #include "../../../plugins.h"
 #include "../../livespace_db/lsdb_keys.h"
-
-struct PatchCheckCacheData {
-	SceUInt64 updDate;
-	int resStatus;
-	int signOff;
-};
+#include "shell_svc_patchcheck_jobs.h"
 
 extern "C" {
 extern int SceLsdb_4B64A790(void *ctx, const paf::string *titleId, PatchCheckCacheData *outData);
@@ -30,17 +25,6 @@ extern int SceLsdb_79A6D877(void *ctx, const paf::string *titleId, bool flag,
 
 extern int shellSvcPatchCheckSendGetResp(IPMI::Session *session, SceUInt32 reqId,
 	int err, const PatchCheckCacheData *data);		/* 0x811C47FE */
-
-class PatchCheckCacheJobBase : public paf::job::JobItem {
-public:
-	PatchCheckCacheJobBase(IPMI::Session *session, SceUInt32 reqId); /* 0x811C4898 */
-	virtual ~PatchCheckCacheJobBase();			/* 0x811C4904 / 0x811C4960 */
-	virtual int Run() { return 0; }
-	virtual void Finish(int) {}
-
-	IPMI::Session *m_session;				/* +28 */
-	SceUInt32 m_reqId;					/* +32 */
-};
 
 static paf::list<PatchCheckCacheJobBase *> s_patchCheckJobs;	/* 0x8156B810 */
 static paf::thread::RMutex s_patchCheckMutex("ScePatchCheckCacheJob", 0); /* 0x8156B820 */
@@ -77,17 +61,6 @@ void shellSvcPatchCheckCancelSession(IPMI::Session *session)
 	s_patchCheckMutex.Unlock();
 }
 
-class PatchCheckGetJob : public PatchCheckCacheJobBase {
-public:
-	PatchCheckGetJob(IPMI::Session *session, SceUInt32 reqId, const char *titleId)
-		: PatchCheckCacheJobBase(session, reqId),
-		  m_titleId(titleId ? titleId : "") {}
-	virtual ~PatchCheckGetJob() {}
-	virtual int Run();					/* 0x811C4A06 */
-
-	paf::string m_titleId;					/* +36 */
-};
-
 /* 0x811C4A06 */
 int PatchCheckGetJob::Run()
 {
@@ -101,22 +74,6 @@ int PatchCheckGetJob::Run()
 	s_patchCheckMutex.Unlock();
 	return r;
 }
-
-class PatchCheckSetJob : public PatchCheckCacheJobBase {
-public:
-	PatchCheckSetJob(IPMI::Session *session, const char *titleId,
-		const PatchCheckCacheData *data, int flags)
-		: PatchCheckCacheJobBase(session, 0),
-		  m_titleId(titleId ? titleId : ""),
-		  m_data(*data), m_flags(flags) {}
-	virtual ~PatchCheckSetJob() {}
-	virtual int Run();					/* 0x811C4A74 */
-	virtual void Finish(int result);			/* 0x811C4AC0 */
-
-	paf::string m_titleId;					/* +36 */
-	PatchCheckCacheData m_data;				/* +48 */
-	int m_flags;						/* +64 */
-};
 
 /* 0x811C4A74 */
 int PatchCheckSetJob::Run()
@@ -148,16 +105,4 @@ void PatchCheckSetJob::Finish(int result)
 			}
 		}
 	}
-}
-
-paf::job::JobItem *patchCheckGetJobCtor(void *mem, IPMI::Session *session,
-	SceUInt32 reqId, const char *titleId)
-{
-	return new (mem) PatchCheckGetJob(session, reqId, titleId);
-}
-
-paf::job::JobItem *patchCheckSetJobCtor(void *mem, IPMI::Session *session,
-	const char *titleId, const PatchCheckCacheData *data, int flags)
-{
-	return new (mem) PatchCheckSetJob(session, titleId, data, flags);
 }

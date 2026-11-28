@@ -56,10 +56,6 @@ public:
 		return s_instance;
 	}
 
-	static int Enqueue(paf::common::SharedPtr<paf::job::JobItem> &item); /* 0x81199EC0 */
-	static void RegisterCallback(CronCallback cb, void *arg);	/* 0x81199F26 */
-	static void UnregisterCallback(CronCallback cb);		/* 0x81199FC0 */
-	static int Start(void);						/* 0x8119A072 */
 	void EnqueueDisableAutoSuspend(void);				/* 0x8119A14E */
 	static int OnCronCallback(SceUID handle, void *userdata);	/* 0x8119A244 */
 	static void OnDoneCallback(void);				/* 0x8119A346 */
@@ -89,35 +85,35 @@ LiveAreaDailyCronJob::LiveAreaDailyCronJob()
 }
 
 /* 0x81199EC0 */
-int LiveAreaDailyCronJob::Enqueue(paf::common::SharedPtr<paf::job::JobItem> &item)
+int liveareaCronEnqueueJob(paf::common::SharedPtr<paf::job::JobItem> &item)
 {
-	return GetInstance().m_queue->Enqueue(item);
+	return LiveAreaDailyCronJob::GetInstance().m_queue->Enqueue(item);
 }
 
 /* 0x81199F26 */
-void LiveAreaDailyCronJob::RegisterCallback(CronCallback cb, void *arg)
+void liveareaCronRegister(void (*cb)(void *), void *arg)
 {
-	LiveAreaDailyCronJob &inst = GetInstance();
+	LiveAreaDailyCronJob &inst = LiveAreaDailyCronJob::GetInstance();
 	inst.m_mutex.Lock();
-	inst.m_callbacks.insert(paf::pair<CronCallback, void *>(cb, arg));
+	inst.m_callbacks.insert(paf::pair<LiveAreaDailyCronJob::CronCallback, void *>(cb, arg));
 	inst.m_mutex.Unlock();
 }
 
 /* 0x81199FC0 */
-void LiveAreaDailyCronJob::UnregisterCallback(CronCallback cb)
+void liveareaCronUnregister(void (*cb)(void *))
 {
-	LiveAreaDailyCronJob &inst = GetInstance();
+	LiveAreaDailyCronJob &inst = LiveAreaDailyCronJob::GetInstance();
 	inst.m_mutex.Lock();
-	paf::map<CronCallback, void *>::iterator it = inst.m_callbacks.find(cb);
+	paf::map<LiveAreaDailyCronJob::CronCallback, void *>::iterator it = inst.m_callbacks.find(cb);
 	if (it != inst.m_callbacks.end())
 		inst.m_callbacks.erase(it);
 	inst.m_mutex.Unlock();
 }
 
 /* 0x8119A072 */
-int LiveAreaDailyCronJob::Start(void)
+int shellLiveAreaDailyCronStart(void)
 {
-	LiveAreaDailyCronJob &inst = GetInstance();
+	LiveAreaDailyCronJob &inst = LiveAreaDailyCronJob::GetInstance();
 	ShellCron *cron = shellCronGetInstance();
 	if (cron == NULL)
 		return (int)0x80107901;
@@ -126,31 +122,11 @@ int LiveAreaDailyCronJob::Start(void)
 	option.wakeUp = true;
 	option.persist = false;
 	int secondOfDay = shellCronGetInstance()->GetDailyTime();
-	int ret = cron->AddDaily(&inst.m_cronId, OnCronCallback, &inst,
+	int ret = cron->AddDaily(&inst.m_cronId, LiveAreaDailyCronJob::OnCronCallback, &inst,
 				 secondOfDay, SHELL_CRON_EVERY_DAY, &option);
 	if (ret != 0)
 		return ret;
 	return 0;
-}
-
-int liveareaCronEnqueueJob(paf::common::SharedPtr<paf::job::JobItem> &item)
-{
-	return LiveAreaDailyCronJob::Enqueue(item);
-}
-
-void liveareaCronRegister(void (*cb)(void *), void *arg)
-{
-	LiveAreaDailyCronJob::RegisterCallback(cb, arg);
-}
-
-void liveareaCronUnregister(void (*cb)(void *))
-{
-	LiveAreaDailyCronJob::UnregisterCallback(cb);
-}
-
-int shellLiveAreaDailyCronStart(void)
-{
-	return LiveAreaDailyCronJob::Start();
 }
 
 /* 0x8119A14E */

@@ -73,7 +73,8 @@ static inline __attribute__((always_inline)) int openTrpConfSourceIfNeeded(Troph
 	return trpSource->Open(handle, client->GetMount(), commId, verifySha1);
 }
 
-static int checkTitleStatusForGameInternal(TrophyClientState *client, TrophyHandle *handle,
+static inline __attribute__((always_inline)) int checkTitleStatusForGameInternal(
+					   TrophyClientState *client, TrophyHandle *handle,
 					   TrophyTitleSessionPoolObj *sessionObj,
 					   TrophyContextPoolObj *ctxObj, int *outStatus)
 {

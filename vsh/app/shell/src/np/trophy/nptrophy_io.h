@@ -226,7 +226,7 @@ private:
 
 class TrophyScopedCancelToken : public TrophyCancelToken {
 public:
-	TrophyScopedCancelToken();
+	inline __attribute__((always_inline)) TrophyScopedCancelToken() : m_parentHandle(NULL) {}
 	virtual ~TrophyScopedCancelToken();
 
 	int Attach(TrophyHandle *handle);

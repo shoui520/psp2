@@ -473,7 +473,7 @@ static void initDefaultItemTextures(ShellPopupListStyle *style, int listType)
 }
 
 /* Destroy popup list instance (inlined in 0x81346CE0 and 0x81346F04) */
-PopupListInstance::~PopupListInstance()
+inline __attribute__((always_inline)) PopupListInstance::~PopupListInstance()
 {
 	delete m_selectCallback;
 	while (m_inputLockCount != 0) {

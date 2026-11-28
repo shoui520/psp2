@@ -1868,25 +1868,6 @@ int SceNpTrophyService::ResumePid(SceUID pid)
 	return 0;
 }
 
-int SceNpTrophyService::FindClient(SceUID pid, IPMI::Session *session,
-				   TrophyClientState **outClient)
-{
-	if (m_initialized == 0)
-		return NP_TROPHY_ERR_NOT_INITIALIZED;
-	if (outClient == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-
-	m_mutex.Lock();
-	TrophyClientState *client = FindClientLocked(pid, session);
-	m_mutex.Unlock();
-
-	if (client == NULL)
-		return NP_TROPHY_ERR_CLIENT_NOT_FOUND;
-
-	*outClient = client;
-	return 0;
-}
-
 /* 0x812CAE1C */
 int SceNpTrophyService::SetDebugParam(const char *name, const void *buf, SceSize size)
 {

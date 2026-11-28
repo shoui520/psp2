@@ -9,23 +9,13 @@
 #include <ipmi/session.h>
 
 #include "../livespace_db/lsdb_keys.h"
-
-struct PatchCheckCacheData {
-	SceUInt64 updDate;
-	int resStatus;
-	int signOff;
-};
+#include "../shell_svc/src/shell_svc_patchcheck_jobs.h"
 
 struct GameUpdateCacheEntry {
 	SceUInt64 networkTick;
 	SceInt32 status;
 	SceUInt32 flags;
 };
-
-extern paf::job::JobItem *patchCheckSetJobCtor(void *mem, IPMI::Session *session,
-					       const char *titleId,
-					       const PatchCheckCacheData *cacheData,
-					       int updateMask);
 
 static const int kPatchCheckNoMemory = -2146430974; /* 0x80101002 */
 
@@ -38,10 +28,7 @@ int shellGameUpdateEnqueueCacheWrite(const char *titleId, const GameUpdateCacheE
 	cacheData.resStatus = entry->status;
 	cacheData.signOff = (int)entry->flags;
 
-	paf::job::JobItem *jobItem = NULL;
-	void *jobMemory = operator new(72);
-	if (jobMemory != NULL)
-		jobItem = patchCheckSetJobCtor(jobMemory, NULL, titleId, &cacheData, updateMask);
+	paf::job::JobItem *jobItem = new PatchCheckSetJob(NULL, titleId, &cacheData, updateMask);
 
 	paf::common::SharedPtr<paf::job::JobItem> jobHandle(jobItem);
 	if (jobHandle.get() == NULL)

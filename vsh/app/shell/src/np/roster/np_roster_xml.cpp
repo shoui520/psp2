@@ -1148,7 +1148,7 @@ inline __attribute__((always_inline)) void RosterListElementParser::DualSizeWrit
 	Bind(countDest, sizeof(SceUInt32));
 }
 
-void RosterListElementParser::DualSizeWriter::SetMirrorOutput(RosterValueWriter *extraOut)
+inline __attribute__((always_inline)) void RosterListElementParser::DualSizeWriter::SetMirrorOutput(RosterValueWriter *extraOut)
 {
 	m_extraOut = extraOut;
 }

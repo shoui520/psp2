@@ -606,7 +606,7 @@ OrderListFactory::~OrderListFactory()
 
 /* ===== MediaItem (0x811F2DFA - 0x811F3467, size 2152 bytes) ===== */
 
-MediaItem::MediaItem()
+inline __attribute__((always_inline)) MediaItem::MediaItem()
 {
     reset();
 }
@@ -1516,7 +1516,7 @@ int UriMediaList::saveItemChanges(MediaItem *origItem, MediaItem *updatedItem)
 
 /* ===== DbMediaList helpers & class (0x811EEC40 - 0x811F1C69) ===== */
 
-MetadataRecordCache::MetadataRecordCache()
+inline __attribute__((always_inline)) MetadataRecordCache::MetadataRecordCache()
     : cachedMusicId(-1)
     , record(NULL)
     , padRecord(0)
@@ -1526,7 +1526,7 @@ MetadataRecordCache::MetadataRecordCache()
     cachedMtime.tick = 0;
 }
 
-MetadataRecordCache::~MetadataRecordCache()
+inline __attribute__((always_inline)) MetadataRecordCache::~MetadataRecordCache()
 {
     if (record != NULL) {
         record->Release();

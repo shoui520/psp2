@@ -71,7 +71,7 @@ int npTrophyGetDualTick(TrophyDualTick *outTicks)
  * TrophyDataDirGuard
  * ========================================================================= */
 
-TrophyDataDirGuard::~TrophyDataDirGuard()
+inline __attribute__((always_inline)) TrophyDataDirGuard::~TrophyDataDirGuard()
 {
 	if (m_arbiter != NULL)
 		Release();

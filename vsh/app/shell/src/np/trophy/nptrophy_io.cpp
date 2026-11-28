@@ -1183,11 +1183,6 @@ TrophyNoCancelGuard::~TrophyNoCancelGuard()
 		m_handle->GetCancelToken()->PopNoCancel();
 }
 
-TrophyScopedCancelToken::TrophyScopedCancelToken()
-	: m_parentHandle(NULL)
-{
-}
-
 TrophyScopedCancelToken::~TrophyScopedCancelToken()
 {
 	if (m_parentHandle != NULL)

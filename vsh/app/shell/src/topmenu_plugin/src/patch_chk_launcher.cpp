@@ -116,7 +116,7 @@ int topmenuLaunchPatchChk(const LsdbAppInfoPtr *appInfo)
 	s_patchChkParam.targetPlatform = categoryKind;
 	if (categoryKind == 2)
 		s_patchChkParam.currentPspSysVer =
-			(SceUInt32)sceCompatGetPspSystemSoftwareVersion();
+			(SceUInt32)SceCompatForVsh_9C107CC9();
 
 	paf::Plugin::InitParam param;
 	param.name = "patch_chk_plugin";

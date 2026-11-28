@@ -17,7 +17,7 @@ TelMessageQueue::TelMessageQueue(const char *name, SceSize maxCount)
 {
 }
 
-TelMessageQueue::~TelMessageQueue()
+inline __attribute__((always_inline)) TelMessageQueue::~TelMessageQueue()
 {
 }
 

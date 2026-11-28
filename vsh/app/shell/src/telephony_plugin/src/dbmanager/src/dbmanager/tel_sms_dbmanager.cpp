@@ -87,7 +87,8 @@ static paf::string joinMessageIdsCsv(const paf::vector<TelSmsMessageId> &ids)
 	return joined;
 }
 
-static void populateMessageFromStatement(dbutil::Statement *stmt,
+static inline __attribute__((always_inline)) void populateMessageFromStatement(
+					 dbutil::Statement *stmt,
 					 paf::vector<TelSmsPeerInfo> *peerList,
 					 TelSmsMessage *outMessage)
 {

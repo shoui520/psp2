@@ -1099,7 +1099,24 @@ public:
 	int SuspendPid(SceUID pid);
 	int ResumePid(SceUID pid);
 
-	int FindClient(SceUID pid, IPMI::Session *session, TrophyClientState **outClient);
+	inline __attribute__((always_inline)) int FindClient(SceUID pid, IPMI::Session *session,
+							     TrophyClientState **outClient)
+	{
+		if (m_initialized == 0)
+			return NP_TROPHY_ERR_NOT_INITIALIZED;
+		if (outClient == NULL)
+			return NP_TROPHY_ERR_INVALID_ARGUMENT;
+
+		m_mutex.Lock();
+		TrophyClientState *client = FindClientLocked(pid, session);
+		m_mutex.Unlock();
+
+		if (client == NULL)
+			return NP_TROPHY_ERR_CLIENT_NOT_FOUND;
+
+		*outClient = client;
+		return 0;
+	}
 	TrophyLwMutex *GetMutex() { return &m_mutex; }
 
 	int SetDebugParam(const char *name, const void *buf, SceSize size);

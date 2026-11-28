@@ -29,7 +29,7 @@ struct LiveAreaPatchCheckParam {
 
 extern "C" {
 extern int sceRegMgrGetKeyStr(const char *category, const char *name, char *buf, SceSize size);
-extern int sceCompatGetPspSystemSoftwareVersion(void);
+extern int SceCompatForVsh_9C107CC9(void);
 extern int vshSblSsIsDevelopmentMode(void);
 extern int vshSblUtMgrHasComTestFlag(void);
 extern const char *SceActivityDb_575DA6A6(const char *titleId);
@@ -544,7 +544,7 @@ int LiveAreaPatchCheckTask::Run()
 
 	sce_paf_strncpy(param.titleId, m_titleId.c_str(), 12);
 	if (param.mode == 1)
-		param.pspSysVer = sceCompatGetPspSystemSoftwareVersion();
+		param.pspSysVer = SceCompatForVsh_9C107CC9();
 
 	LsdbAppInfoPtr appInfo(new LsdbAppInfo());
 	AppInfoSClient lsdbClient;

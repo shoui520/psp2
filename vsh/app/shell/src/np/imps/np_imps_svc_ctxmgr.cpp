@@ -476,7 +476,7 @@ int NpImpsSvcContextFactory::CreateDeleteBlock(NpImpsSvcContext **outCtx, SceUIn
  * NpImpsSvcContextQueue & NpImpsSvcContextManager (0x812FF528..0x812FFB3B)
  * ========================================================================= */
 
-NpImpsSvcContextQueue::NpImpsSvcContextQueue()
+inline __attribute__((always_inline)) NpImpsSvcContextQueue::NpImpsSvcContextQueue()
 	: m_capacity(16),
 	  m_mutex("SceNpImpsSvcContextQueueRMutex", 0),
 	  m_head(NULL),

@@ -61,7 +61,7 @@ NpImpsCacheCore *npImpsCacheGetCore(void)
 /* --------------------------------------------------------------------------
  * NpImpsCacheEventQueue (0x81301B36..0x81301C9F)
  * -------------------------------------------------------------------------- */
-NpImpsCacheEventQueue::NpImpsCacheEventQueue()
+inline __attribute__((always_inline)) NpImpsCacheEventQueue::NpImpsCacheEventQueue()
 	: m_maxCapacity(512),
 	  m_mutex("SceNpImpsCacheEventQueueMutex", 0),
 	  m_head(NULL),
@@ -70,7 +70,7 @@ NpImpsCacheEventQueue::NpImpsCacheEventQueue()
 {
 }
 
-NpImpsCacheEventQueue::~NpImpsCacheEventQueue()
+inline __attribute__((always_inline)) NpImpsCacheEventQueue::~NpImpsCacheEventQueue()
 {
 	m_mutex.Lock();
 	QueueNode *cursor = m_head;

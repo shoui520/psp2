@@ -580,7 +580,7 @@ int PictureMakerNoteWriter::Build(const PictureMakerNote *makerNote, void **outP
 
 /* --- Complete EXIF APP1 segment serializer (0x8136752E) --- */
 
-static uint16_t countGpsIfdTags(const PictureExifGpsData *gps)
+static inline __attribute__((always_inline)) uint16_t countGpsIfdTags(const PictureExifGpsData *gps)
 {
 	if (gps == NULL)
 		return 0;

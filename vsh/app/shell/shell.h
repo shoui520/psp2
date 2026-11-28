@@ -118,8 +118,8 @@ int shellWhatsNewInit(bool reset);		/* ur0:shell/whats_new, push_info (0x8122ACC
 int shellLsdbCallback(int *flag, int *value);	/* given to livespace_db (0x81326F12) */
 
 /* musiccore_plugin's requests (through its IPC) */
-int shellMusicStart(int mode);
-int shellMusicSetBgm(bool on);
+int musicCoreBgmOpen(SceUInt8 mode);
+int musicCoreSetSystemPause(SceUInt8 pause);
 
 /* the telephony setup: ime_plugin and tel_initial_check_plugin run as an exclusive function, the
    callback called with its argument once the check is over (exclusive_func_tel_init.cpp) */

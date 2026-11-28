@@ -101,18 +101,6 @@ LiveAreaPage::~LiveAreaPage()
 	s_pages.remove(this);
 }
 
-/* 0x8119982C */
-const char *liveareaPageGetTitleIdRaw(LiveAreaPage *page)
-{
-	return (page != NULL) ? page->m_titleId.c_str() : NULL;
-}
-
-/* 0x811D4E58 */
-paf::ui::Widget *liveareaGetNewsContainer(LiveAreaPage *page)
-{
-	return (page != NULL) ? page->m_fileList : NULL;
-}
-
 /* 0x8119B990 */
 const char *LiveAreaPage::GetTitleId()
 {

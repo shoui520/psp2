@@ -383,7 +383,7 @@ FriendAddOrUpdateEvent::FriendAddOrUpdateEvent(NpImpsCacheFriendStoreImpl *frien
 {
 }
 
-int FriendAddOrUpdateEvent::AddItem(NpImpsCacheRosterData *item)
+inline __attribute__((always_inline)) int FriendAddOrUpdateEvent::AddItem(NpImpsCacheRosterData *item)
 {
 	return m_items.PushBack(item);
 }

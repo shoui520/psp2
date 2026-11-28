@@ -304,7 +304,7 @@ static void onCoreSendInGameMsgNoop(const NpImpsSessionIdentity *session, int tr
  * ============================================================================ */
 
 /* 0x81438ECC */
-NpImpsProcessHsm::NpImpsProcessHsm(SceUID processId, int appId, NpImpsUtilMpState *owner)
+inline __attribute__((always_inline)) NpImpsProcessHsm::NpImpsProcessHsm(SceUID processId, int appId, NpImpsUtilMpState *owner)
 	: m_hsmMutex("SceNpImpsUtilityHsmRMtx", 0),
 	  m_state(NP_IMPS_HSM_START),
 	  m_lastErrorCode(0),
@@ -1411,7 +1411,7 @@ void NpImpsProcessHsm::OnOnlinePlatformFriendPresence(int eventType, NpImpsCache
  * NpImpsUtilMpState thread implementation (0x812F4C44..0x812F5833)
  * ============================================================================ */
 
-NpImpsUtilMpState::NpImpsUtilMpState()
+inline __attribute__((always_inline)) NpImpsUtilMpState::NpImpsUtilMpState()
 	: paf::thread::Thread(120, 12288, "SceNpImpsUtilMPState", NULL),
 	  m_mapMutex("SceNpImpsUtilMPStateMtx", 0),
 	  m_processes(NULL),

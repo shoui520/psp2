@@ -507,7 +507,12 @@ class AuthDialogView : public AuthViewBase {
 public:
 	class DialogHandler : public CommonGuiDialogHandler {
 	public:
-		DialogHandler(AuthDialogView *view, AuthDialogOpenCallback openCb, void *userData);
+		inline __attribute__((always_inline)) DialogHandler(AuthDialogView *view,
+								    AuthDialogOpenCallback openCb,
+								    void *userData)
+			: m_view(view), m_openCb(openCb), m_userData(userData)
+		{
+		}
 		virtual void operator()(SceInt32 dialogId, SceInt32 button);
 		static void OnDelayCancel(void *arg);
 
@@ -542,12 +547,6 @@ public:
 	void *m_openUserData;
 	int m_priority;
 };
-
-AuthDialogView::DialogHandler::DialogHandler(AuthDialogView *view, AuthDialogOpenCallback openCb,
-					     void *userData)
-	: m_view(view), m_openCb(openCb), m_userData(userData)
-{
-}
 
 void AuthDialogView::DialogHandler::operator()(SceInt32 dialogId, SceInt32 button)
 {
@@ -955,7 +954,10 @@ class AuthActionBase : public AuthViewListener {
 public:
 	class ErrorDialogHandler : public CommonGuiDialogHandler {
 	public:
-		ErrorDialogHandler(AuthActionBase *action);
+		inline __attribute__((always_inline)) ErrorDialogHandler(AuthActionBase *action)
+			: m_action(action)
+		{
+		}
 		virtual void operator()(SceInt32 dialogId, SceInt32 button);
 
 		AuthActionBase *m_action;
@@ -984,10 +986,6 @@ public:
 	int m_errorDialogId;
 	int m_priority;
 };
-
-AuthActionBase::ErrorDialogHandler::ErrorDialogHandler(AuthActionBase *action) : m_action(action)
-{
-}
 
 void AuthActionBase::ErrorDialogHandler::operator()(SceInt32 dialogId, SceInt32 button)
 {

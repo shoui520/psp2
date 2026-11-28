@@ -345,11 +345,6 @@ int sceFiosKernelOverlayResolveSync(SceUID pid, int resolveFlag, const char *inP
 	return _sceFiosKernelOverlayResolveSync(pid, resolveFlag, inPath, outPath, maxPath);
 }
 
-int sceCompatGetPspSystemSoftwareVersion(void)
-{
-	return SceCompatForVsh_9C107CC9();
-}
-
 int __aeabi_idiv0(int returnValue)
 {
 	return returnValue;

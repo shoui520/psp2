@@ -8,6 +8,7 @@
 #include <scetypes.h>
 extern "C" {
 #include <compat/compat.h>
+int SceCompatForVsh_9C107CC9(void);
 }
 #include <regmgr/regmgr.h>
 #include <std/string.h>
@@ -225,7 +226,7 @@ __attribute__((noinline)) int gameAppCheckSystemVersion(const LsdbAppInfoPtr *in
 
 		int required = gameLsdbValueInteger(ver->second);
 
-		if (sceCompatGetPspSystemSoftwareVersion() < required)
+		if (SceCompatForVsh_9C107CC9() < required)
 			return GAME_ERROR_SYSTEM_TOO_OLD;
 	} else if (category == "gc" || category == "gd" || category == "gp" ||
 		   category == "gdc" || category == "gpc" || category == "gda" ||

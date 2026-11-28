@@ -16,14 +16,14 @@ extern "C" int netCtlApiResetExclusivePrompt(void);
 extern void *applauncherPluginGetInterface(const char *name, int id);
 
 /* 0x81199B68 */
-void liveareaSetParam(paf::Plugin::InitParam2 *outParam)
+void liveareaPluginSetParam(paf::Plugin::InitParam2 *outParam)
 {
 	outParam->draw_priority = 50;
 	outParam->surface_pool_size = 0x100000;
 }
 
 /* 0x81199B74 */
-void liveareaOnLoad(paf::Plugin *plugin)
+void liveareaPluginInit(paf::Plugin *plugin)
 {
 	liveareaRegisterInterface(plugin);
 	liveareaCacheCreate(plugin);
@@ -47,8 +47,9 @@ void liveareaOnLoad(paf::Plugin *plugin)
 }
 
 /* 0x81199C2A */
-void liveareaOnStart(void)
+void liveareaPluginStart(paf::Plugin *plugin)
 {
+	(void)plugin;
 	LiveAreaTopmenuInterface *topmenu =
 		(LiveAreaTopmenuInterface *)applauncherPluginGetInterface("topmenu_plugin", 1);
 	if (topmenu != NULL)
@@ -58,8 +59,9 @@ void liveareaOnStart(void)
 }
 
 /* 0x81199C5A */
-void liveareaOnStop(void)
+void liveareaPluginStop(paf::Plugin *plugin)
 {
+	(void)plugin;
 	LiveAreaTopmenuInterface *topmenu =
 		(LiveAreaTopmenuInterface *)applauncherPluginGetInterface("topmenu_plugin", 1);
 	if (topmenu != NULL)
@@ -70,16 +72,11 @@ void liveareaOnStop(void)
 }
 
 /* 0x81199C84 */
-void liveareaOnUnload(void)
+void liveareaPluginExit(paf::Plugin *plugin)
 {
+	(void)plugin;
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_LIVEAREA);
 	liveareaCacheDestroy();
 	paf::ui::filelist::Manager::Finalize();
 	liveareaMgrDestroy();
 }
-
-void liveareaPluginSetParam(paf::Plugin::InitParam2 *param) { liveareaSetParam(param); }
-void liveareaPluginInit(paf::Plugin *plugin) { liveareaOnLoad(plugin); }
-void liveareaPluginStart(paf::Plugin *plugin) { (void)plugin; liveareaOnStart(); }
-void liveareaPluginStop(paf::Plugin *plugin) { (void)plugin; liveareaOnStop(); }
-void liveareaPluginExit(paf::Plugin *plugin) { (void)plugin; liveareaOnUnload(); }

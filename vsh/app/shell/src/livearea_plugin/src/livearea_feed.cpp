@@ -947,8 +947,3 @@ int liveareaIsGamePlayUri(const paf::intrusive_ptr<filelist::Live2Record> &recor
 		static_cast<filelist::Live2StatusRecord *>(record.get());
 	return (sce_paf_strncmp(statusRec->m_status.actionUrl.c_str(), "psgm:play?", 10) == 0) ? 1 : 0;
 }
-
-int liveareaFeedHandleSysUpdateErr(int err)
-{
-	return ((LiveAreaFeed *)NULL)->HandleSysUpdateError(err);
-}

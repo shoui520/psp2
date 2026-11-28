@@ -202,7 +202,7 @@ inline __attribute__((always_inline)) NpImpsUtilRawMsgMgr::NpImpsUtilRawMsgMgr()
 {
 }
 
-NpImpsUtilRawMsgMgr::~NpImpsUtilRawMsgMgr()
+inline __attribute__((always_inline)) NpImpsUtilRawMsgMgr::~NpImpsUtilRawMsgMgr()
 {
 	m_mutex.Lock();
 	while (m_channels != NULL) {

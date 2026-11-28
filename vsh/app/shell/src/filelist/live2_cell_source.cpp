@@ -897,7 +897,7 @@ void Live2Accessor::OnProxyChanged(void *userdata)
 /* Live2StatusAccessor (0x8134D084..0x8134D36F)                       */
 /* ------------------------------------------------------------------ */
 
-Live2StatusAccessor::Live2StatusAccessor(
+inline __attribute__((always_inline)) Live2StatusAccessor::Live2StatusAccessor(
 	const paf::common::SharedPtr<Live2AccessorProxy> &proxy,
 	int windowSize)
 	: Live2Accessor(proxy),
@@ -969,7 +969,7 @@ void Live2StatusAccessor::FetchWindow(int index)
 /* Live2CommentAccessor (0x8134D372..0x8134D67F)                      */
 /* ------------------------------------------------------------------ */
 
-Live2CommentAccessor::Live2CommentAccessor(
+inline __attribute__((always_inline)) Live2CommentAccessor::Live2CommentAccessor(
 	const paf::common::SharedPtr<Live2AccessorProxy> &proxy,
 	SceInt64 parentRowid,
 	int windowSize)

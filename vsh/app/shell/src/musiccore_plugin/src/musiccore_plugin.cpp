@@ -1046,16 +1046,6 @@ int musicCoreSetSystemPause(SceUInt8 pause)
 		payload, sizeof(payload));
 }
 
-int shellMusicStart(int mode)
-{
-	return musicCoreBgmOpen(static_cast<SceUInt8>(mode));
-}
-
-int shellMusicSetBgm(bool on)
-{
-	return musicCoreSetSystemPause(on ? 1 : 0);
-}
-
 /* 0x811CD0E0 */
 int musicCoreCmdOpen(const MusicCoreClientCtx *ctx)
 {

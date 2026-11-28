@@ -136,7 +136,7 @@ SceUID sceKernelCreateCallback(const char *name, SceUInt32 attr,
 				      void *userData);
 int sceKernelDeleteCallback(SceUID cbId);
 int sceKernelDeleteSema(SceUID semaId);
-int sceCompatGetPspSystemSoftwareVersion(void);
+int SceCompatForVsh_9C107CC9(void);
 int sceAppMgrSetRecommendedScreenOrientationForShell(int orientation);
 int sceAppMgrDestroyAppByName(const char *name);
 int sceAppMgrDeactivateApp(int appId);

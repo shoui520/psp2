@@ -532,7 +532,6 @@ public:
 };
 
 extern void liveareaMoreCtrlSetCount(LiveAreaMoreCtrl *ctrl, int count); /* 0x811A1CA2 */
-extern int liveareaFeedHandleSysUpdateErr(int err);			/* 0x8119E85A */
 
 struct MusicCoreImposeInfo {
 	int volume;						/* +0x00 */
@@ -646,8 +645,14 @@ extern int liveareaPageGetFrameTimestamp(const char *titleId, const char *frameI
 					 SceUInt64 *outTimestamp);	/* 0x8119C37E */
 extern void liveareaPageReloadAll(void);				/* 0x8119C406 */
 extern void liveareaPageReloadPocketStation(void);			/* 0x8119C4F2 */
-extern const char *liveareaPageGetTitleIdRaw(LiveAreaPage *page);	/* 0x8119982C */
-extern paf::ui::Widget *liveareaGetNewsContainer(LiveAreaPage *page);	/* 0x811D4E58 */
+static inline __attribute__((always_inline)) const char *liveareaPageGetTitleIdRaw(LiveAreaPage *page)
+{
+	return (page != NULL) ? page->m_titleId.c_str() : NULL;
+}
+static inline __attribute__((always_inline)) paf::ui::Widget *liveareaGetNewsContainer(LiveAreaPage *page)
+{
+	return (page != NULL) ? page->m_fileList : NULL;
+}
 
 extern int liveareaIsGamePlayUri(const paf::intrusive_ptr<filelist::Live2Record> &record); /* 0x8119F9EA */
 extern void liveareaLaunchWithArg(const char *titleId, const char *statusParam); /* 0x811A064C */

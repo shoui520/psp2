@@ -20,7 +20,7 @@ TelBbmcNetworkEvent::TelBbmcNetworkEvent()
 	SetCategory(11);
 }
 
-TelBbmcNetworkEvent::TelBbmcNetworkEvent(const TelBbmcNetworkEvent &src)
+inline __attribute__((always_inline)) TelBbmcNetworkEvent::TelBbmcNetworkEvent(const TelBbmcNetworkEvent &src)
 	: TelEventInfo(src),
 	  m_networkInfo(src.m_networkInfo)
 {
@@ -42,7 +42,7 @@ TelBbmcCallEndEvent::TelBbmcCallEndEvent()
 	SetCategory(23);
 }
 
-TelBbmcCallEndEvent::TelBbmcCallEndEvent(const TelBbmcCallEndEvent &src)
+inline __attribute__((always_inline)) TelBbmcCallEndEvent::TelBbmcCallEndEvent(const TelBbmcCallEndEvent &src)
 	: TelEventInfo(src),
 	  m_reason(src.m_reason)
 {

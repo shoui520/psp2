@@ -91,7 +91,7 @@ extern int shellNpPushRegisterService(const char *servicePrefix, int matchMode,
 
 /* New-indicator notification payload passed to SceNpPartyVSHNewIndicator thread */
 struct PartyNewIndicatorState {
-	PartyNewIndicatorState()
+	inline __attribute__((always_inline)) PartyNewIndicatorState()
 		: msgType(256),
 		  msgResourceHash(0),
 		  actType(2),
@@ -102,7 +102,7 @@ struct PartyNewIndicatorState {
 	{
 	}
 
-	explicit PartyNewIndicatorState(SceUInt32 resourceHash)
+	inline __attribute__((always_inline)) explicit PartyNewIndicatorState(SceUInt32 resourceHash)
 		: titleId(NP_PARTY_TITLE_ID),
 		  itemId("0"),
 		  msgType(256),
@@ -121,6 +121,8 @@ struct PartyNewIndicatorState {
 		  pending(false)
 	{
 	}
+
+	inline __attribute__((always_inline)) ~PartyNewIndicatorState() {}
 
 	LsdbNewEventKey lastEventKey;
 	paf::string titleId;

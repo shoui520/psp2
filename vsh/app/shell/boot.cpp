@@ -800,11 +800,11 @@ static void shellBootOnClockUpdatePoll(void *userdata)
 /* a system plugin loaded: musiccore starts the background music; the last one ends the loads */
 static void shellBootOnSystemPluginLoaded(Plugin *plugin)
 {
-	if (sce_paf_strcmp(plugin->GetName(), "musiccore_plugin") == 0 && shellMusicStart(2) == 0) {
+	if (sce_paf_strcmp(plugin->GetName(), "musiccore_plugin") == 0 && musicCoreBgmOpen(2) == 0) {
 		int bgm;
 
 		if ((sceRegMgrGetKeyInt("/CONFIG/SHELL", "bgm", &bgm) | bgm) == 0)
-			shellMusicSetBgm(1);
+			musicCoreSetSystemPause(1);
 	}
 	if (--s_pluginsLoading == 0) {
 		sceKernelPowerUnlock(SCE_KERNEL_POWER_TICK_DEFAULT);

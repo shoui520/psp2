@@ -10,14 +10,9 @@
 #include <common/shared_ptr.h>
 #include <ipmi/session.h>
 #include <job/job.h>
+#include "shell_svc_patchcheck_jobs.h"
 
 extern void *g_pafFramework;					/* 0x81488474 */
-
-struct PatchCheckCacheData {
-	SceUInt64 updDate;
-	int resStatus;
-	int signOff;
-};
 
 extern int shellSvcPatchCheckDispatchSync(IPMI::Session *session, SceUInt32 methodId,
 	const IPMI::DataInfo *inBufs, SceUInt32 inCount,
@@ -28,11 +23,6 @@ extern void shellSvcPatchCheckCancelSession(IPMI::Session *session); /* 0x811C49
 extern int shellSvcPatchCheckSendGetResp(IPMI::Session *session, SceUInt32 reqId,
 	int err, const PatchCheckCacheData *data);		/* 0x811C47FE */
 
-extern paf::job::JobItem *patchCheckGetJobCtor(void *mem, IPMI::Session *session,
-	SceUInt32 reqId, const char *titleId);
-extern paf::job::JobItem *patchCheckSetJobCtor(void *mem, IPMI::Session *session,
-	const char *titleId, const PatchCheckCacheData *data, int flags);
-
 static paf::job::JobQueue *shellSvcPatchCheckJobQueue()
 {
 	return paf::job::JobQueue::default_queue;
@@ -41,10 +31,7 @@ static paf::job::JobQueue *shellSvcPatchCheckJobQueue()
 /* 0x811C4554 */
 int shellSvcPatchCheckEnqueueGet(IPMI::Session *session, SceUInt32 reqId, const char *titleId)
 {
-	paf::job::JobItem *job = NULL;
-	void *mem = operator new(48);
-	if (mem != NULL)
-		job = patchCheckGetJobCtor(mem, session, reqId, titleId);
+	paf::job::JobItem *job = new PatchCheckGetJob(session, reqId, titleId);
 	paf::common::SharedPtr<paf::job::JobItem> sp(job);
 	if (sp.get() != NULL) {
 		shellSvcPatchCheckJobQueue()->Enqueue(sp);
@@ -60,10 +47,7 @@ int shellSvcPatchCheckEnqueueGet(IPMI::Session *session, SceUInt32 reqId, const 
 int shellSvcPatchCheckEnqueueSet(IPMI::Session *session, const char *titleId,
 	const PatchCheckCacheData *data, int flags)
 {
-	paf::job::JobItem *job = NULL;
-	void *mem = operator new(72);
-	if (mem != NULL)
-		job = patchCheckSetJobCtor(mem, session, titleId, data, flags);
+	paf::job::JobItem *job = new PatchCheckSetJob(session, titleId, data, flags);
 	paf::common::SharedPtr<paf::job::JobItem> sp(job);
 	if (sp.get() == NULL)
 		return (int)0x80101002;
