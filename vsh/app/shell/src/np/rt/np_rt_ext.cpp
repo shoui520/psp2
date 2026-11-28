@@ -49,7 +49,7 @@ static const NamedEnumEntry kPresenceModeTable[] = {
 	{ NULL,     -1 }
 };
 
-static const char *lookupNameByValue(const NamedEnumEntry *table, int value)
+static inline __attribute__((always_inline)) const char *lookupNameByValue(const NamedEnumEntry *table, int value)
 {
 	for (const NamedEnumEntry *cur = table; cur->name != NULL; ++cur) {
 		if (cur->value == value)
@@ -58,7 +58,7 @@ static const char *lookupNameByValue(const NamedEnumEntry *table, int value)
 	return NULL;
 }
 
-static int lookupValueByName(const NamedEnumEntry *table, const char *str)
+static inline __attribute__((always_inline)) int lookupValueByName(const NamedEnumEntry *table, const char *str)
 {
 	if (str == NULL)
 		return -1;
@@ -90,7 +90,7 @@ static int parseInlineFormat(const char *str)
 	return lookupValueByName(kInlineFormatTable, str);
 }
 
-static int appendXmlEscapedElement(BxceDocument *doc, BxceNodeId parentNode,
+static inline __attribute__((always_inline)) int appendXmlEscapedElement(BxceDocument *doc, BxceNodeId parentNode,
 				   const char *tagName, const char *text)
 {
 	SceSize textLen = sceClibStrnlen(text, 0x7FFFFFFFu);
@@ -1021,7 +1021,7 @@ static int cloneCapsList(const NpRtCapsNode *srcHead, NpRtCapsNode **outHead,
  * 0x81407B00..0x814084A3
  * -------------------------------------------------------------------------- */
 
-static void freeContentDataNode(NpRtContentDataNode *dataNode, void *customAlloc, SceUInt8 flags)
+static inline __attribute__((always_inline)) void freeContentDataNode(NpRtContentDataNode *dataNode, void *customAlloc, SceUInt8 flags)
 {
 	if (dataNode == NULL)
 		return;

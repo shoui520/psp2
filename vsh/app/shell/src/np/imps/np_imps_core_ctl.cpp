@@ -420,7 +420,7 @@ static int npImpsCtlPostCommand(NpImpsCtlContext *ctx, const SceUInt32 *allowedS
  * Outgoing Ctl message transaction queue (0x8131CDB0..0x8131D267)
  * ============================================================================ */
 
-static void npImpsCtlTxFreePayload(NpImpsCtlTxNode *node)
+static inline __attribute__((always_inline)) void npImpsCtlTxFreePayload(NpImpsCtlTxNode *node)
 {
 	if (node->txKind == 0 && node->message != NULL)
 		npRtImpsFreeMessage(node->message, NULL);
@@ -662,7 +662,7 @@ static void npImpsCtlPowerTickCallback(void *userArg)
 	}
 }
 
-static void npImpsCtlClientAcquirePowerTick(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot)
+static inline __attribute__((always_inline)) void npImpsCtlClientAcquirePowerTick(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot)
 {
 	if (slot->powerTickHeld == 0) {
 		slot->powerTickHeld = 1;
@@ -1377,7 +1377,7 @@ static int npImpsCtlGetAutoIntervalSec(NpImpsCtlContext *ctx, int *outIntervalSe
 	return (ret >= 0) ? 0 : ret;
 }
 
-static int npImpsCtlBuildCachedPresenceStanza(NpImpsCtlContext *ctx, NpRtPresenceStanza **outStanza)
+static inline __attribute__((always_inline)) int npImpsCtlBuildCachedPresenceStanza(NpImpsCtlContext *ctx, NpRtPresenceStanza **outStanza)
 {
 	if (ctx->cachedPresence != NULL)
 		return npRtImpsBuildPresenceStanza(ctx->cachedPresence, outStanza);
@@ -1739,7 +1739,7 @@ static void npImpsCtlNotifyPresenceStanza(const NpImpsSessionIdentity *session,
 		npRtImpsFreePresenceUpdate(parsed, NULL);
 }
 
-static void npImpsCtlNotifyPolling(const NpImpsSessionIdentity *session, int notifyType,
+static inline __attribute__((always_inline)) void npImpsCtlNotifyPolling(const NpImpsSessionIdentity *session, int notifyType,
 				   const SceRtcTick *timestamp)
 {
 	for (NpImpsCtlListenerNode *cur = s_ctlListenerHead; cur != NULL; cur = cur->next) {

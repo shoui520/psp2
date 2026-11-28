@@ -284,7 +284,7 @@ static int parseServerTrophyGrade(const char *str, int *outGrade)
 	}
 }
 
-static int parseSinglePlatformName(const char *str, int *outPlatform)
+static inline __attribute__((always_inline)) int parseSinglePlatformName(const char *str, int *outPlatform)
 {
 	if (str == NULL) {
 		*outPlatform = -1;
@@ -373,7 +373,7 @@ static int parseRarityAttrs(TrophySyncResultRarity *outRarity, const BxceAttribu
 	return 0;
 }
 
-static const TrophySfmVerifyKeyEntry *findSfmVerifyKey(uint32_t keyId, bool requireOfficial)
+static inline __attribute__((always_inline)) const TrophySfmVerifyKeyEntry *findSfmVerifyKey(uint32_t keyId, bool requireOfficial)
 {
 	if (keyId == kSfmDevKeyId) {
 		if (requireOfficial)
@@ -403,7 +403,7 @@ struct ModifiedPrivacyNode : public TrophyHeapObject {
 	int EndLastUpdated();
 };
 
-ModifiedPrivacyNode::ModifiedPrivacyNode() : next(NULL), prev(NULL), dateAcc(true)
+inline __attribute__((always_inline)) ModifiedPrivacyNode::ModifiedPrivacyNode() : next(NULL), prev(NULL), dateAcc(true)
 {
 	sceClibMemset(&entry, 0, sizeof(entry));
 }
@@ -529,7 +529,7 @@ public:
 	ModifiedPrivacyNode *m_currentNode;
 };
 
-ModifiedPrivacyXmlParser::ModifiedPrivacyXmlParser()
+inline __attribute__((always_inline)) ModifiedPrivacyXmlParser::ModifiedPrivacyXmlParser()
 	: m_state(-1), m_totalCount(0), m_currentNode(NULL)
 {
 }
@@ -711,7 +711,7 @@ struct SyncRespTrophyNode : public TrophyHeapObject {
 	SyncRespTrophyNode();
 };
 
-SyncRespTrophyNode::SyncRespTrophyNode() : next(NULL), prev(NULL), dateAcc(true)
+inline __attribute__((always_inline)) SyncRespTrophyNode::SyncRespTrophyNode() : next(NULL), prev(NULL), dateAcc(true)
 {
 	sceClibMemset(&unlock, 0, sizeof(unlock));
 }
@@ -724,7 +724,7 @@ struct SyncRespRarityNode : public TrophyHeapObject {
 	SyncRespRarityNode();
 };
 
-SyncRespRarityNode::SyncRespRarityNode() : next(NULL), prev(NULL)
+inline __attribute__((always_inline)) SyncRespRarityNode::SyncRespRarityNode() : next(NULL), prev(NULL)
 {
 	sceClibMemset(&rarity, 0, sizeof(rarity));
 }
@@ -746,7 +746,7 @@ struct SyncRespTitleNode : public TrophyHeapObject {
 	int CopyToPayload(TrophySyncResultPayload *dst);
 };
 
-SyncRespTitleNode::SyncRespTitleNode()
+inline __attribute__((always_inline)) SyncRespTitleNode::SyncRespTitleNode()
 	: next(NULL), prev(NULL), trophyHead(NULL), trophyTail(NULL),
 	  rarityHead(NULL), rarityTail(NULL), lastUpdatedAcc(true)
 {
@@ -1118,7 +1118,7 @@ public:
 	int m_state;
 };
 
-SyncResponseXmlParser::SyncResponseXmlParser() : m_state(-1) {}
+inline __attribute__((always_inline)) SyncResponseXmlParser::SyncResponseXmlParser() : m_state(-1) {}
 
 SyncResponseXmlParser::~SyncResponseXmlParser() {}
 
@@ -3342,7 +3342,7 @@ TrophySfmSignatureVerifier::TrophySfmSignatureVerifier() : m_keyEntry(NULL)
 	sceClibMemset(&m_core, 0, sizeof(m_core));
 }
 
-static int remapSigVerifyError(int err)
+static inline __attribute__((always_inline)) int remapSigVerifyError(int err)
 {
 	if (err == NP_TROPHY_ERR_SIG_VERIFIER_MISSING)
 		return NP_TROPHY_ERR_SIG_FORMAT_INVALID;

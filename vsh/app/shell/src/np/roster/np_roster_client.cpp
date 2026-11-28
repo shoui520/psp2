@@ -61,7 +61,7 @@ static SceRtcTick s_serviceStatusUpdatedTick;
 static SceUInt8 s_ticketRawBuf[kTicketBufferSize];
 static SceUInt8 s_readChunkBuf[kReadChunkSize];
 
-static void resetContextFields(NpRosterContext *ctx)
+static inline __attribute__((always_inline)) void resetContextFields(NpRosterContext *ctx)
 {
 	if (ctx == NULL)
 		return;
@@ -106,7 +106,7 @@ static NpRosterContext *acquireContextRef(SceUInt32 reqId)
 	return ctx;
 }
 
-static void releaseContextRef(NpRosterContext *ctx)
+static inline __attribute__((always_inline)) void releaseContextRef(NpRosterContext *ctx)
 {
 	if (ctx == NULL)
 		return;
@@ -117,7 +117,7 @@ static void releaseContextRef(NpRosterContext *ctx)
 	}
 }
 
-static void closeHttpHandles(NpRosterContext *ctx)
+static inline __attribute__((always_inline)) void closeHttpHandles(NpRosterContext *ctx)
 {
 	if (ctx == NULL)
 		return;
@@ -232,7 +232,7 @@ static int ensureServiceStatusLoaded(const NpAuthAccountCache *accountCache, NpR
 	return ret;
 }
 
-static int mapServiceStatusCode(int serviceStatus)
+static inline __attribute__((always_inline)) int mapServiceStatusCode(int serviceStatus)
 {
 	switch (serviceStatus) {
 	case 1:
@@ -248,7 +248,7 @@ static int mapServiceStatusCode(int serviceStatus)
 	}
 }
 
-static int mapHttpStatusCode(int statusCode)
+static inline __attribute__((always_inline)) int mapHttpStatusCode(int statusCode)
 {
 	switch (statusCode) {
 	case 400:

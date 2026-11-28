@@ -233,7 +233,7 @@ static void setTouchDefaultRegions(bool enable)
 	paf::inputdevice::touchscreen::ActivateDefaultRegion(1, enable);
 }
 
-static void syncTouchDefaultRegions(TopWindow *window)
+static inline __attribute__((always_inline)) void syncTouchDefaultRegions(TopWindow *window)
 {
 	bool active = window->m_touchActive ||
 		      window->m_touchSuspendRequested ||
@@ -252,7 +252,7 @@ static TopmenuProcessBase *findProcessInListByAppId(TopWindow *window, SceInt32 
 	return NULL;
 }
 
-static void populateCloseAppDialogContent(SceInt32 dialogId, TopmenuProcessBase *proc)
+static inline __attribute__((always_inline)) void populateCloseAppDialogContent(SceInt32 dialogId, TopmenuProcessBase *proc)
 {
 	paf::ui::Widget *bodyBox = SceCommonGuiDialog_8947FC23(dialogId, 10);
 	if (bodyBox == NULL || !bodyBox->IsInherit(paf::ui::Box::TypeName()))
@@ -730,7 +730,7 @@ static inline paf::Plugin *getTopWindowPlugin(TopWindow *window)
 	return window->m_plugin;
 }
 
-static void setGameDialogHold(GamePluginInterface *gameIf, bool hold)
+static inline __attribute__((always_inline)) void setGameDialogHold(GamePluginInterface *gameIf, bool hold)
 {
 	if (gameIf != NULL && gameIf->func[GAME_PLUGIN_FUNC_SET_DIALOG_HOLD] != NULL) {
 		typedef void (*SetHoldFn)(bool);
@@ -4131,7 +4131,7 @@ static int parseNumericVersion(const char *verStr)
 	return value;
 }
 
-static bool isPsgmUpdateRequired(const LsdbAppInfoPtr *appInfo, const char *uri)
+static inline __attribute__((always_inline)) bool isPsgmUpdateRequired(const LsdbAppInfoPtr *appInfo, const char *uri)
 {
 	if (topmenuParsePsgmUriScheme(uri) != 1)
 		return false;

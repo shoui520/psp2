@@ -125,7 +125,7 @@ static int npSnsFbStreamPublish(SceInt32 reqId, const NpSnsFbSession *session,
 static int npSnsFbStreamAbort(NpSnsFbStreamRequest *streamReq);
 
 /* Helper: reset inUse flag on a request handle before dispatching another sub-step */
-static int npSnsFbClearRequestInUse(SceInt32 reqId)
+static inline __attribute__((always_inline)) int npSnsFbClearRequestInUse(SceInt32 reqId)
 {
 	NpSnsFbUtilReqNode *node = NULL;
 	int ret = npSnsFbReqAcquire(reqId, &node);
@@ -137,7 +137,7 @@ static int npSnsFbClearRequestInUse(SceInt32 reqId)
 }
 
 /* Helper: tokenize comma/whitespace-separated permission list into a NpSnsFbPermissionMap */
-static int npSnsFbParsePermissionList(const char *permList, NpSnsFbPermissionMap *permMap,
+static inline __attribute__((always_inline)) int npSnsFbParsePermissionList(const char *permList, NpSnsFbPermissionMap *permMap,
 				      int maxPerms)
 {
 	int count = 0;
@@ -175,7 +175,7 @@ static int npSnsFbParsePermissionList(const char *permList, NpSnsFbPermissionMap
 }
 
 /* Helper: MD5-hex a signing base string + secret */
-static int npSnsFbComputeMd5Hex(const char *baseStr, const char *secret, char *outHex)
+static inline __attribute__((always_inline)) int npSnsFbComputeMd5Hex(const char *baseStr, const char *secret, char *outHex)
 {
 	SceMd5Context md5Ctx;
 	int ret = sceMd5BlockInit(&md5Ctx);

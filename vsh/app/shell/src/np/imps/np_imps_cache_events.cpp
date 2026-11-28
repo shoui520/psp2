@@ -282,7 +282,7 @@ private:
 	NpImpsCacheBlockStoreImpl *m_blockStore;
 };
 
-RefreshBlockListEvent::RefreshBlockListEvent(NpImpsCacheBlockStoreImpl *blockStore)
+inline __attribute__((always_inline)) RefreshBlockListEvent::RefreshBlockListEvent(NpImpsCacheBlockStoreImpl *blockStore)
 	: m_blockStore(blockStore)
 {
 }
@@ -318,7 +318,7 @@ BlockAddEvent::BlockAddEvent(NpImpsCacheFriendStoreImpl *friendStore,
 {
 }
 
-int BlockAddEvent::AddTarget(const SceNpId *npId)
+inline __attribute__((always_inline)) int BlockAddEvent::AddTarget(const SceNpId *npId)
 {
 	return m_targets.Insert(npId);
 }
@@ -479,7 +479,7 @@ private:
 	NpImpsCacheStoreSink *m_sink;
 };
 
-InGameDataMessageEvent::InGameDataMessageEvent(NpImpsSvcInGameDataMessage *msg,
+inline __attribute__((always_inline)) InGameDataMessageEvent::InGameDataMessageEvent(NpImpsSvcInGameDataMessage *msg,
 					       NpImpsCacheStoreSink *sink)
 	: m_message(msg),
 	  m_sink(sink)

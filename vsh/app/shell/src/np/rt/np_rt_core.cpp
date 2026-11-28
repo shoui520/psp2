@@ -237,7 +237,7 @@ static void dispatchStateChanged(const NpRtSessionIdentity *identity, int eventS
 	}
 }
 
-static NpRtHandlerNode *findHandlerForNamespaces(const char *const *nsList, SceUInt32 count)
+static inline __attribute__((always_inline)) NpRtHandlerNode *findHandlerForNamespaces(const char *const *nsList, SceUInt32 count)
 {
 	for (SceUInt32 idx = 0; idx < count && nsList[idx] != NULL; ++idx) {
 		const char *stanzaNs = nsList[idx];
@@ -367,7 +367,7 @@ static int handlerRegistryInit(void)
 	return 0;
 }
 
-static void unlinkAndFreeHandler(NpRtHandlerNode *node)
+static inline __attribute__((always_inline)) void unlinkAndFreeHandler(NpRtHandlerNode *node)
 {
 	if (node->next != NULL)
 		node->next->prev = node->prev;
@@ -505,7 +505,7 @@ static void txQueueUnlinkNode(NpRtTxQueue *queue, NpRtTxNode *node)
 	}
 }
 
-static void txQueueAppendExpiredLocked(NpRtTxQueue *queue, NpRtTxNode *node, int errCode)
+static inline __attribute__((always_inline)) void txQueueAppendExpiredLocked(NpRtTxQueue *queue, NpRtTxNode *node, int errCode)
 {
 	txQueueUnlinkNode(queue, node);
 	node->next = NULL;

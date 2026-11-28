@@ -657,7 +657,7 @@ static int npScoreReturnKeepAliveConns(const NpScoreServerHosts *hosts, SceInt32
 	return 0;
 }
 
-static void npScoreCloseAllKeepAliveConns(void)
+static inline __attribute__((always_inline)) void npScoreCloseAllKeepAliveConns(void)
 {
 	if (sceKernelLockLwMutex(&s_scoreKeepAliveMutex, 1, NULL) >= 0) {
 		if (s_scoreRecordHttpsConn != 0) {
@@ -676,7 +676,7 @@ static void npScoreCloseAllKeepAliveConns(void)
 	}
 }
 
-static int npScoreCheckSavedataOwner(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) int npScoreCheckSavedataOwner(NpCommunityClientContext *client, SceInt32 requestId,
 				     SceInt32 requiredBit)
 {
 	NpCommunityRequestNode *req = NULL;
@@ -732,7 +732,7 @@ static int npScoreCheckSavedataOwner(NpCommunityClientContext *client, SceInt32 
 	return ret;
 }
 
-static void npScoreHandleGetBoardInfo(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) void npScoreHandleGetBoardInfo(NpCommunityClientContext *client, SceInt32 requestId,
 				      const NpScoreBoardInfoPayload *payload)
 {
 	int netToken = SceShell_6B8772A2(client->processId);
@@ -811,7 +811,7 @@ static void npScoreHandleGetBoardInfo(NpCommunityClientContext *client, SceInt32
 	SceShell_794BF5BE(static_cast<unsigned int>(netToken));
 }
 
-static void npScoreHandleRecordScore(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) void npScoreHandleRecordScore(NpCommunityClientContext *client, SceInt32 requestId,
 				     const NpScoreRecordScorePayload *payload)
 {
 	int netToken = SceShell_6B8772A2(client->processId);
@@ -915,7 +915,7 @@ static void npScoreHandleRecordScore(NpCommunityClientContext *client, SceInt32 
 	SceShell_794BF5BE(static_cast<unsigned int>(netToken));
 }
 
-static void npScoreHandleRecordGameData(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) void npScoreHandleRecordGameData(NpCommunityClientContext *client, SceInt32 requestId,
 					const NpScoreRecordGameDataPayload *payload)
 {
 	int netToken = SceShell_6B8772A2(client->processId);
@@ -997,7 +997,7 @@ static void npScoreHandleRecordGameData(NpCommunityClientContext *client, SceInt
 	SceShell_794BF5BE(static_cast<unsigned int>(netToken));
 }
 
-static void npScoreHandleGetGameData(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) void npScoreHandleGetGameData(NpCommunityClientContext *client, SceInt32 requestId,
 				     const NpScoreGetGameDataPayload *payload)
 {
 	int netToken = SceShell_6B8772A2(client->processId);
@@ -1073,7 +1073,7 @@ static void npScoreHandleGetGameData(NpCommunityClientContext *client, SceInt32 
 	SceShell_794BF5BE(static_cast<unsigned int>(netToken));
 }
 
-static void npScoreHandleGetRankingByNpId(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) void npScoreHandleGetRankingByNpId(NpCommunityClientContext *client, SceInt32 requestId,
 					  const NpScoreGetRankingByNpIdPayload *payload)
 {
 	int netToken = SceShell_6B8772A2(client->processId);
@@ -1163,7 +1163,7 @@ static void npScoreHandleGetRankingByNpId(NpCommunityClientContext *client, SceI
 	SceShell_794BF5BE(static_cast<unsigned int>(netToken));
 }
 
-static void npScoreHandleGetRankingByRange(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) void npScoreHandleGetRankingByRange(NpCommunityClientContext *client, SceInt32 requestId,
 					   const NpScoreGetRankingByRangePayload *payload)
 {
 	int netToken = SceShell_6B8772A2(client->processId);
@@ -1282,7 +1282,7 @@ static void npScoreHandleGetRankingByRange(NpCommunityClientContext *client, Sce
 	SceShell_794BF5BE(static_cast<unsigned int>(netToken));
 }
 
-static void npScoreHandleFilterComment(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) void npScoreHandleFilterComment(NpCommunityClientContext *client, SceInt32 requestId,
 				       const NpScoreFilterCommentPayload *payload)
 {
 	int netToken = SceShell_6B8772A2(client->processId);

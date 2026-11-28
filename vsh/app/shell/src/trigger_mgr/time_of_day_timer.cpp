@@ -25,7 +25,7 @@ static int triggerTimeOfDayCronCallback(SceUID cronHandle, void *userArg);
 
 namespace {
 
-static void refreshExpiredStatusIfUnfired(int appIndex, SceUInt32 timerSlot)
+static inline __attribute__((always_inline)) void refreshExpiredStatusIfUnfired(int appIndex, SceUInt32 timerSlot)
 {
 	TriggerTimeOfDayTimerRecord *timerRecord =
 		&g_triggerDb.timeOfDayTimers[appIndex][timerSlot];
@@ -47,7 +47,7 @@ public:
 	virtual int Run();
 };
 
-TimeOfDayTimerFireJob::TimeOfDayTimerFireJob(const char *appTitleId, SceUInt32 timerSlot)
+inline __attribute__((always_inline)) TimeOfDayTimerFireJob::TimeOfDayTimerFireJob(const char *appTitleId, SceUInt32 timerSlot)
 	: TriggerFireJobBase(appTitleId, timerSlot)
 {
 }
@@ -313,7 +313,7 @@ public:
 	SceUInt32 m_timerSlot;
 };
 
-GetTimeOfDayTimerTimeJob::GetTimeOfDayTimerTimeJob(IPMI::Session *session, SceUInt32 requestId,
+inline __attribute__((always_inline)) GetTimeOfDayTimerTimeJob::GetTimeOfDayTimerTimeJob(IPMI::Session *session, SceUInt32 requestId,
 						   SceUInt32 timerSlot, bool useCallback)
 	: TriggerIpcJobBase("SceTriggerMgrGetTimeOfDayTimerTimeJob", session, requestId,
 			    useCallback),
@@ -572,7 +572,7 @@ public:
 	SceUInt32 m_timerSlot;
 };
 
-GetDailyTimerInfoJob::GetDailyTimerInfoJob(IPMI::Session *session, SceUInt32 requestId,
+inline __attribute__((always_inline)) GetDailyTimerInfoJob::GetDailyTimerInfoJob(IPMI::Session *session, SceUInt32 requestId,
 					   SceUInt32 timerSlot, bool useCallback)
 	: TriggerIpcJobBase("SceTriggerMgrGetDailyTimerInfoJob", session, requestId, useCallback),
 	  m_timerSlot(timerSlot)

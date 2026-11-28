@@ -93,7 +93,7 @@ static int lookupSlotContext(int handle, NpDrmInstallContext **outCtx)
 	return slotIndex;
 }
 
-static void resetInstallContextState(NpDrmInstallContext *ctx, SceUInt32 flags, SceMode mode)
+static inline __attribute__((always_inline)) void resetInstallContextState(NpDrmInstallContext *ctx, SceUInt32 flags, SceMode mode)
 {
 	sceClibMemset(&ctx->statFile, 0, sizeof(ctx->statFile));
 	ctx->statFile.magic = NPDRM_PKG_STAT_MAGIC;
@@ -134,13 +134,13 @@ static void resetInstallContextState(NpDrmInstallContext *ctx, SceUInt32 flags, 
 	ctx->pipeline.cbUserData = NULL;
 }
 
-static void resetPerfCounters(SceUInt8 keepEnabled)
+static inline __attribute__((always_inline)) void resetPerfCounters(SceUInt8 keepEnabled)
 {
 	sceClibMemset(&g_npDrmInstallPerf, 0, sizeof(g_npDrmInstallPerf));
 	g_npDrmInstallPerf.enabled = (SceUInt64)keepEnabled;
 }
 
-static void spinWaitOneSecond(void)
+static inline __attribute__((always_inline)) void spinWaitOneSecond(void)
 {
 	SceUInt64 targetTime;
 
@@ -618,7 +618,7 @@ static int closeInstallContextInternal(NpDrmInstallContext *ctx)
 	return 0;
 }
 
-static SceOff lseekInstallContextInternal(NpDrmInstallContext *ctx, SceOff offset, int whence)
+static inline __attribute__((always_inline)) SceOff lseekInstallContextInternal(NpDrmInstallContext *ctx, SceOff offset, int whence)
 {
 	SceOff maxOffset = (SceOff)ctx->maxWrittenOffset;
 	SceOff targetOffset;
@@ -640,7 +640,7 @@ static SceOff lseekInstallContextInternal(NpDrmInstallContext *ctx, SceOff offse
 	return targetOffset;
 }
 
-static int writeInstallContextInternal(NpDrmInstallContext *ctx, const void *buf, SceSize size)
+static inline __attribute__((always_inline)) int writeInstallContextInternal(NpDrmInstallContext *ctx, const void *buf, SceSize size)
 {
 	if (size > 0x7FFFFFFFU) {
 		return SCE_NPDRM_PKG_ERROR_BUFFER_TOO_SMALL;
@@ -678,7 +678,7 @@ static int writeInstallContextInternal(NpDrmInstallContext *ctx, const void *buf
 	return ret;
 }
 
-static int resumeInstallContextInternal(NpDrmInstallContext *ctx, void *headBuf, SceSize bufSize)
+static inline __attribute__((always_inline)) int resumeInstallContextInternal(NpDrmInstallContext *ctx, void *headBuf, SceSize bufSize)
 {
 	NpDrmIoHandle ioHandle;
 
@@ -890,7 +890,7 @@ static int readInstallInfoInternal(SceNpDrmInstallInfo *outInfo, const char *dir
 	return 0;
 }
 
-static int readContentInfoInternal(SceNpDrmContentInfo *outInfo, const char *dirPath,
+static inline __attribute__((always_inline)) int readContentInfoInternal(SceNpDrmContentInfo *outInfo, const char *dirPath,
 	void *headBuf, SceSize bufSize)
 {
 	int err = npDrmReadDirFile(dirPath, headBuf, bufSize, &g_npDrmHeadBinSpec);

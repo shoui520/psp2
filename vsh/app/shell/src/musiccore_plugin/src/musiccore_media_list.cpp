@@ -637,7 +637,7 @@ void MediaItem::reset()
     m_mediaInfoShared = 0;
 }
 
-void MediaItem::copyFrom(const MediaItem &other)
+inline __attribute__((always_inline)) void MediaItem::copyFrom(const MediaItem &other)
 {
     m_codecSubType = other.m_codecSubType;
     m_status = other.m_status;
@@ -1148,7 +1148,7 @@ void MediaListBase::releaseItemSlot(const MediaItem *item)
     }
 }
 
-MediaItem *MediaListBase::allocateItemSlot()
+inline __attribute__((always_inline)) MediaItem *MediaListBase::allocateItemSlot()
 {
     for (int idx = 0; idx < 4; ++idx) {
         if (m_itemSlots[idx].m_slotSerial == -1) {
@@ -1161,7 +1161,7 @@ MediaItem *MediaListBase::allocateItemSlot()
     return NULL;
 }
 
-MediaItem *MediaListBase::findItemSlot(int slotSerial)
+inline __attribute__((always_inline)) MediaItem *MediaListBase::findItemSlot(int slotSerial)
 {
     for (int idx = 0; idx < 4; ++idx) {
         if (m_itemSlots[idx].m_slotSerial == slotSerial) {
@@ -1534,7 +1534,7 @@ MetadataRecordCache::~MetadataRecordCache()
     }
 }
 
-void MetadataRecordCache::dropRecord()
+inline __attribute__((always_inline)) void MetadataRecordCache::dropRecord()
 {
     if (cachedMusicId != -1) {
         if (record != NULL) {

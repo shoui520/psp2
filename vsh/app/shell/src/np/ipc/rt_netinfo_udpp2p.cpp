@@ -195,7 +195,7 @@ static const NpRtNamespaceEntry s_rtNsTable[] = {	/* 0x81545500 */
 	{ NULL,        NULL,                 NULL                  },
 };
 
-static const NpRtNamespaceEntry *npRtFindNamespace(const char *uri)
+static inline __attribute__((always_inline)) const NpRtNamespaceEntry *npRtFindNamespace(const char *uri)
 {
 	const NpRtNamespaceEntry *entry = s_rtNsTable;
 	while (entry->namespaceUri != NULL) {
@@ -206,7 +206,7 @@ static const NpRtNamespaceEntry *npRtFindNamespace(const char *uri)
 	return NULL;
 }
 
-static NpRtPendingNode *npRtFindPendingById(int requestId)
+static inline __attribute__((always_inline)) NpRtPendingNode *npRtFindPendingById(int requestId)
 {
 	NpRtPendingNode *curr = s_rtPendingHead;
 	while (curr != NULL) {
@@ -217,7 +217,7 @@ static NpRtPendingNode *npRtFindPendingById(int requestId)
 	return NULL;
 }
 
-static void npRtRemovePendingById(int requestId)
+static inline __attribute__((always_inline)) void npRtRemovePendingById(int requestId)
 {
 	NpRtPendingNode *curr = s_rtPendingHead;
 	NpRtPendingNode *prev = NULL;
@@ -701,7 +701,7 @@ static void npRtSignalingRtOnIqResponse(const NpRtSessionIdentity *session, int 
 	}
 }
 
-static BxceAttributeList *npRtAllocAttrList(int *outErr)
+static inline __attribute__((always_inline)) BxceAttributeList *npRtAllocAttrList(int *outErr)
 {
 	BxceAttributeList *attrs =
 		(BxceAttributeList *)sceNpCommonMallocNpServerName(BXCE_ATTRIBUTE_LIST_SIZE);
@@ -1060,7 +1060,7 @@ static int npRtNetInfoOnRequest(const NpRtStanza *stanza)
 }
 
 /* Helper: find first <query xmlns="..."> node */
-static int npRtFindQueryNode(const BxceDocument *doc, const char *targetNs, BxceNodeId *outNode)
+static inline __attribute__((always_inline)) int npRtFindQueryNode(const BxceDocument *doc, const char *targetNs, BxceNodeId *outNode)
 {
 	BxceNodeId root = ScebXCe_75E1B095(doc);
 	BxceNodeList *queryList = ScebXCe_1FA24DC0(doc, root, "query");

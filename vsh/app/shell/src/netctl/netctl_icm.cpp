@@ -130,12 +130,12 @@ static const NetCtlWlanBssRecord *netCtlNextBssRecord(const NetCtlWlanBssRecord 
 	return (const NetCtlWlanBssRecord *)(raw + rec->recordSize);
 }
 
-static const SceUInt8 *netCtlBssIeBytes(const NetCtlWlanBssRecord *rec)
+static inline __attribute__((always_inline)) const SceUInt8 *netCtlBssIeBytes(const NetCtlWlanBssRecord *rec)
 {
 	return (const SceUInt8 *)(rec + 1);
 }
 
-static void netCtlNotifyIcmSocketEvent(const char *sockName)
+static inline __attribute__((always_inline)) void netCtlNotifyIcmSocketEvent(const char *sockName)
 {
 	int sock = sceNetSocket(sockName, SCE_NET_AF_INET, SCE_NET_SOCK_DGRAM, 0);
 
@@ -945,7 +945,7 @@ static int netCtlRefreshInterfaceMac(NetCtlChannel *ch)
 	return ret;
 }
 
-static void netCtlTeardownToIdle(NetCtlChannel *ch, int notifyAutoConnect)
+static inline __attribute__((always_inline)) void netCtlTeardownToIdle(NetCtlChannel *ch, int notifyAutoConnect)
 {
 	ch->flags &= ~NETCTL_FLAG_RECONNECTING;
 	netCtlCoreTeardownIp(ch);
@@ -1279,7 +1279,7 @@ int netCtlParseAsciiKey(SceUInt8 *outBuf, const char *src, SceUInt32 len)
 	return 0;
 }
 
-static int netCtlHexNibble(char ch, SceUInt8 *outVal)
+static inline __attribute__((always_inline)) int netCtlHexNibble(char ch, SceUInt8 *outVal)
 {
 	if (ch >= '0' && ch <= '9') {
 		*outVal = (SceUInt8)(ch - '0');

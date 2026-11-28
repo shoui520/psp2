@@ -569,7 +569,7 @@ static void npTusReturnKeepAliveConn(const char *hostName, SceInt32 conn)
 	}
 }
 
-static void npTusCloseKeepAliveConn(void)
+static inline __attribute__((always_inline)) void npTusCloseKeepAliveConn(void)
 {
 	if (sceKernelLockLwMutex(&s_tusKeepAliveMutex, 1, NULL) >= 0) {
 		if (s_tusHttpsConn != 0) {
@@ -942,7 +942,7 @@ static int npTusHandleTryAndSetVariable(NpCommunityClientContext *client, SceInt
 	return ret;
 }
 
-static int npTusCheckSavedataOwner(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) int npTusCheckSavedataOwner(NpCommunityClientContext *client, SceInt32 requestId,
 				   SceInt32 requiredBit)
 {
 	NpCommunityRequestNode *req = NULL;
@@ -998,7 +998,7 @@ static int npTusCheckSavedataOwner(NpCommunityClientContext *client, SceInt32 re
 	return ret;
 }
 
-static int npTusHandleGetMultiSlotVariable(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) int npTusHandleGetMultiSlotVariable(NpCommunityClientContext *client, SceInt32 requestId,
 					   const NpTusMultiSlotPayload *in,
 					   const SceInt32 *slotIds)
 {
@@ -1086,7 +1086,7 @@ static int npTusHandleGetMultiSlotVariable(NpCommunityClientContext *client, Sce
 	return ret;
 }
 
-static int npTusHandleGetMultiSlotDataStatus(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) int npTusHandleGetMultiSlotDataStatus(NpCommunityClientContext *client, SceInt32 requestId,
 					     const NpTusMultiSlotPayload *in,
 					     const SceInt32 *slotIds)
 {
@@ -1174,7 +1174,7 @@ static int npTusHandleGetMultiSlotDataStatus(NpCommunityClientContext *client, S
 	return ret;
 }
 
-static int npTusHandleDeleteMultiSlot(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) int npTusHandleDeleteMultiSlot(NpCommunityClientContext *client, SceInt32 requestId,
 				      const NpTusMultiSlotPayload *in, const SceInt32 *slotIds,
 				      bool isData)
 {
@@ -1232,7 +1232,7 @@ static int npTusHandleDeleteMultiSlot(NpCommunityClientContext *client, SceInt32
 	return ret;
 }
 
-static int npTusHandleSetMultiSlotVariable(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) int npTusHandleSetMultiSlotVariable(NpCommunityClientContext *client, SceInt32 requestId,
 					   const NpTusMultiSlotPayload *in,
 					   const SceInt32 *slotIds, const SceInt64 *variables)
 {
@@ -1284,7 +1284,7 @@ static int npTusHandleSetMultiSlotVariable(NpCommunityClientContext *client, Sce
 	return ret;
 }
 
-static int npTusHandleAddAndGetVariable(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) int npTusHandleAddAndGetVariable(NpCommunityClientContext *client, SceInt32 requestId,
 					const NpTusAddAndGetPayload *in)
 {
 	NpCommunityRequestNode *req = NULL;
@@ -1379,7 +1379,7 @@ static int npTusHandleAddAndGetVariable(NpCommunityClientContext *client, SceInt
 	return ret;
 }
 
-static int npTusHandleSetData(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) int npTusHandleSetData(NpCommunityClientContext *client, SceInt32 requestId,
 			      const NpTusSetDataPayload *in, const void *chunkData,
 			      SceSize sendSize)
 {
@@ -1431,7 +1431,7 @@ static int npTusHandleSetData(NpCommunityClientContext *client, SceInt32 request
 	return ret;
 }
 
-static int npTusHandleGetData(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) int npTusHandleGetData(NpCommunityClientContext *client, SceInt32 requestId,
 			      const NpTusGetDataPayload *in)
 {
 	NpCommunityRequestNode *req = NULL;
@@ -1536,7 +1536,7 @@ static int npTusHandleGetData(NpCommunityClientContext *client, SceInt32 request
 	return ret;
 }
 
-static int npTusHandleTssGetData(NpCommunityClientContext *client, SceInt32 requestId,
+static inline __attribute__((always_inline)) int npTusHandleTssGetData(NpCommunityClientContext *client, SceInt32 requestId,
 				 const NpTssGetDataPayload *in)
 {
 	NpCommunityRequestNode *req = NULL;

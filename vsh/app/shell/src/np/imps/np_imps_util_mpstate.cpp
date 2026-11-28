@@ -408,7 +408,7 @@ NpImpsHsmState NpImpsProcessHsm::GetParentState(NpImpsHsmState state)
 	}
 }
 
-bool NpImpsProcessHsm::IsDescendantOrEqual(NpImpsHsmState state, NpImpsHsmState ancestor)
+inline __attribute__((always_inline)) bool NpImpsProcessHsm::IsDescendantOrEqual(NpImpsHsmState state, NpImpsHsmState ancestor)
 {
 	NpImpsHsmState cur = state;
 	while (true) {
@@ -526,7 +526,7 @@ void NpImpsProcessHsm::OnExitState(NpImpsHsmState state)
 	}
 }
 
-void NpImpsProcessHsm::ExitStateHierarchy(NpImpsHsmState cur, NpImpsHsmState commonAncestor)
+inline __attribute__((always_inline)) void NpImpsProcessHsm::ExitStateHierarchy(NpImpsHsmState cur, NpImpsHsmState commonAncestor)
 {
 	while (cur != commonAncestor && cur != NP_IMPS_HSM_START && cur != NP_IMPS_HSM_END) {
 		OnExitState(cur);
@@ -534,7 +534,7 @@ void NpImpsProcessHsm::ExitStateHierarchy(NpImpsHsmState cur, NpImpsHsmState com
 	}
 }
 
-void NpImpsProcessHsm::EnterStateHierarchy(NpImpsHsmState commonAncestor, NpImpsHsmState target)
+inline __attribute__((always_inline)) void NpImpsProcessHsm::EnterStateHierarchy(NpImpsHsmState commonAncestor, NpImpsHsmState target)
 {
 	NpImpsHsmState path[6];
 	int depth = 0;
@@ -1233,7 +1233,7 @@ void NpImpsProcessHsm::OnOnlineFriendContext(int eventType, NpImpsCacheFriendPtr
 		gameHolder->SendFriendContextToProcess(self->m_processId, contextState, npId);
 }
 
-static void buildBasicPresenceDetail(NpImpsGamePresenceDetail *outDetail,
+static inline __attribute__((always_inline)) void buildBasicPresenceDetail(NpImpsGamePresenceDetail *outDetail,
 				     const NpImpsSvcPresenceSnapshot *snapshot)
 {
 	sce_paf_memset(outDetail, 0, sizeof(*outDetail));
@@ -2206,7 +2206,7 @@ static int lockSnapshotStores(IPMI::Session *session, int *outGlobalState)
 	return ret;
 }
 
-static void unlockSnapshotStores(IPMI::Session *session, int globalState)
+static inline __attribute__((always_inline)) void unlockSnapshotStores(IPMI::Session *session, int globalState)
 {
 	if (globalState == NP_IMPS_SVC_STATE_SIGNED_IN || globalState == NP_IMPS_SVC_STATE_ONLINE) {
 		npImpsSvcUnlockBlockStore();
@@ -2232,7 +2232,7 @@ static int replayInitialBlockListWrapper(IPMI::Session *session, NpImpsUtilSessi
 	return replayInitialBlockList(session, holder);
 }
 
-static int replayAllInitialSnapshots(IPMI::Session *session, NpImpsUtilSessionHolder *holder,
+static inline __attribute__((always_inline)) int replayAllInitialSnapshots(IPMI::Session *session, NpImpsUtilSessionHolder *holder,
 				     SceUInt8 checkProcessState)
 {
 	int ret = replayInitialServiceState(session, holder);
@@ -2364,7 +2364,7 @@ typedef int (*NpImpsRosterReplySender)(IPMI::Session *session, SceUInt32 request
 				       const SceUInt32 *contextId, const SceNpId *npId,
 				       const int *resultCode);
 
-static void finishRosterAsyncReply(NpImpsRosterReplySender replySender, SceUInt32 callbackIndex,
+static inline __attribute__((always_inline)) void finishRosterAsyncReply(NpImpsRosterReplySender replySender, SceUInt32 callbackIndex,
 				   int result, SceUInt32 contextId, const SceNpId *npId)
 {
 	SceNpId npIdCopy = *npId;
