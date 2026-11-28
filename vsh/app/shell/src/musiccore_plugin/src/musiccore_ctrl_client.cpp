@@ -762,12 +762,13 @@ int ctrlGetPlaybackMode(unsigned char channelId, int unusedMode, int *outMode,
 }
 
 /* 0x811D321A */
-int ctrlGetState(unsigned char channelId, void *outState)
+int ctrlGetState(unsigned char muted, void *outDelayMs)
 {
     g_ctrlObjMutex.Lock();
     int ret = MUSICCORE_ERR_FAILED;
     if (g_ctrlInstance != NULL)
-        if (outState != NULL) *static_cast<int *>(outState) = static_cast<Controller *>(g_ctrlInstance)->getAudioState(channelId); ret = 0;
+        ret = static_cast<Controller *>(g_ctrlInstance)->getAudioState(
+            muted, static_cast<int *>(outDelayMs));
     g_ctrlObjMutex.Unlock();
     return ret;
 }

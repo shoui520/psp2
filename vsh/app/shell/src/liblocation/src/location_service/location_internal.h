@@ -633,8 +633,8 @@ public:
 class GpsCtrlManager : public LocationTimerObserver {
 public:
 	virtual ~GpsCtrlManager() {}
-	virtual void OnResume() {}
-	virtual void OnSuspend() {}
+	virtual void OnResume() { m_pollTask.Schedule(1000); }
+	virtual void OnSuspend() { m_pollTask.Cancel(); }
 
 	int CheckStatus();
 	int Init();

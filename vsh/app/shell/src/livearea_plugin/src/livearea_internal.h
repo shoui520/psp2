@@ -59,7 +59,8 @@ struct LiveAreaUpdater;
 /* ------------------------------------------------------------------ */
 
 struct LiveAreaTopmenuInterface {
-	void *leadingEntries[4];
+	void *leadingEntries[3];
+	void (*closePage)(int pageKey);						/* +0x0C */
 	paf::ui::Widget *(*getPageWidget)(int pageKey);				/* +0x10 */
 	paf::ui::Widget *(*getPageRootWidget)(int pageKey);			/* +0x14 */
 	paf::cache::CacheManager *(*getPageCacheManager)(int pageKey);		/* +0x18 */
@@ -119,7 +120,8 @@ struct LiveAreaTopmenuInterface {
 	void *openPagesGapEntry;
 	void (*getOpenPageTitleIds)(paf::vector<paf::string> *outTitles);	/* +0x11C */
 	void (*registerDialogId)(int dialogId);					/* +0x120 */
-	void *netStateGapEntries[11];
+	void (*unregisterDialogId)(int dialogId);				/* +0x124 */
+	void *netStateGapEntries[10];
 #if !defined(FW_TYPE_CEX)
 	void (*setAppHomeInfo)(SceInt32 appHomeSource, const char *discId, const char *npCommId);
 #endif

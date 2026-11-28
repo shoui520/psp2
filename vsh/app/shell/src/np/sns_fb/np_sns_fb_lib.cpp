@@ -1541,6 +1541,11 @@ private:
 	SceInt32 m_parseState;					/* +0x24 */
 };
 
+struct NpSnsFbPublishResultHolder {
+	char *postIdBuf;
+	SceSize postIdSize;
+};
+
 /* stream.publish SAX parser (vtable 0x81541A10, 0x81456710..0x81456740) */
 class NpSnsFbStreamPublishSaxHandler : public NpSnsFbSaxHandlerBase {
 public:
@@ -1554,29 +1559,47 @@ public:
 	{
 	}
 
+	/* 0x8145674C */
 	virtual int handleStartElement(void *userData, const char *name, SceSize nameLen,
 				       const void *attrs)
 	{
 		(void)userData;
-		(void)name;
-		(void)nameLen;
 		(void)attrs;
+		if (nameLen == 23U &&
+		    sceClibStrncmp(name, "stream_publish_response", 23U) == 0) {
+			m_textBuf.reset();
+			m_parseState = 1;
+		}
 		return 0;
 	}
 
+	/* 0x814566D4 */
 	virtual int handleCharacters(void *userData, const char *text, SceSize textLen)
 	{
 		(void)userData;
-		(void)text;
-		(void)textLen;
-		return 0;
+		if (m_parseState != 1)
+			return 0;
+		int ret = m_textBuf.append(text, textLen);
+		return (ret >= 0) ? 0 : ret;
 	}
 
+	/* 0x81456778 */
 	virtual int handleEndElement(void *userData, const char *name, SceSize nameLen)
 	{
-		(void)userData;
 		(void)name;
 		(void)nameLen;
+		if (m_parseState == 1) {
+			m_parseState = 0;
+			NpSnsFbPublishResultHolder *holder =
+				static_cast<NpSnsFbPublishResultHolder *>(userData);
+			if (holder->postIdBuf != NULL) {
+				if (m_textBuf.length >= holder->postIdSize)
+					return NP_SNS_FB_ERR_OUT_OF_MEMORY;
+				sceClibMemcpy_safe(holder->postIdBuf, m_textBuf.cStr(),
+						   m_textBuf.length);
+				holder->postIdBuf[m_textBuf.length] = '\0';
+			}
+		}
 		return 0;
 	}
 
@@ -1856,11 +1879,7 @@ static int npSnsFbStreamExecutePublish(const NpSnsFbLibConfig *libCfg,
 				       const NpSnsFbParamList *publishParams, char *outPostIdBuf,
 				       SceSize outPostIdSize, NpSnsFbErrorInfo *errDetail)
 {
-	struct PublishResultHolder {
-		char *postIdBuf;
-		SceSize postIdSize;
-	};
-	PublishResultHolder resultHolder = { outPostIdBuf, outPostIdSize };
+	NpSnsFbPublishResultHolder resultHolder = { outPostIdBuf, outPostIdSize };
 
 	NpSnsFbStreamPublishSaxHandler handler(errDetail);
 	NpSnsFbHttpResponseContext respCtx;

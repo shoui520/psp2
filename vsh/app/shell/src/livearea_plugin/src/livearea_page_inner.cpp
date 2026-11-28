@@ -2712,7 +2712,8 @@ int LiveAreaPageInner::GetReloadCount()
 /* 0x811AB8F8 */
 int LiveAreaPageInner::IsIntroTimerDone()
 {
-	return m_introDone ? 1 : 0;
+	return (m_page->m_fileList->m_map_t_listener.find(16777509) ==
+		m_page->m_fileList->m_map_t_listener.end()) ? 1 : 0;
 }
 
 /* 0x811AB944 */

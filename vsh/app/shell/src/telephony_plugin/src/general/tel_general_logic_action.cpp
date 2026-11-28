@@ -607,11 +607,10 @@ void TelGeneralLogicAction::HandleBbmcSetupReady()
 	DispatchToCallbacks(ev);
 }
 
+/* 0x81264544 */
 void TelGeneralLogicAction::HandleBbmcComDownAtSuspend()
 {
-	m_pinReady = false;
-	m_setupReady = false;
-	m_networkReady = false;
+	ActionTurnOn();
 }
 
 /* 0x81263768 */

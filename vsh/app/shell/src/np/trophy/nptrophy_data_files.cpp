@@ -649,8 +649,13 @@ void TrophyTitleRecord::ExportSyncInfo(void *outInfo) const
 	};
 
 	SyncInfoLayout *dst = static_cast<SyncInfoLayout *>(outInfo);
-	dst->pendingCount = transCounts.pendingCount;
-	dst->deferredCount = transCounts.deferredCount;
+	if (titleSnapshot.journal.IsDirty() || transJournal.IsDirty()) {
+		dst->pendingCount = 0;
+		dst->deferredCount = 0;
+	} else {
+		dst->pendingCount = transCounts.pendingCount;
+		dst->deferredCount = transCounts.deferredCount;
+	}
 }
 
 /* 0x812E1AFA */

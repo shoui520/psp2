@@ -216,11 +216,26 @@ bool Mp3Parser::isInitialized() const
 /* 0x811F7A34 */
 int Mp3Parser::onFrameConsumed(int frameFlags)
 {
-    void *metaOut = reinterpret_cast<void *>(frameFlags);
-    if (metaOut == NULL) {
+    if (frameFlags == 0) {
         return 0;
     }
-    return -1;
+
+    Mp3FramePacket packet;
+    packet.frameData = reinterpret_cast<void *>(-1);
+    packet.frameSize = 0xFFFFFFFFu;
+    packet.sampleRate = 0xFFFFFFFFu;
+    packet.samplesPerFrame = 0xFFFFFFFFu;
+    packet.channelMode = 0xFFu;
+    packet.padChan = 0xFFu;
+    packet.leadingSkipSamples = 0xFFFFu;
+    packet.trailingSkipSamples = 0xFFFFu;
+    packet.mpegVersion = 0xFFu;
+    packet.padVer = 0xFFu;
+    packet.packetSize = frameFlags;
+
+    int ioErr = -1;
+    m_activeStream->checkFrameReadable(&packet, &ioErr);
+    return (ioErr != 0) ? -1 : 0;
 }
 
 /* 0x811F7A88 */

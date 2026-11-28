@@ -72,7 +72,7 @@ public:
     int getContentInfo(unsigned char channelId, void *infoBuf);
     int getStatus(unsigned char channelId, PlayerStatusSnapshot *outStatus, void *outPos, void *outPosValid,
                   int *outMode, void *workBuf, unsigned char *outFlag, int queryFlags);
-    int getAudioState(unsigned char channelId);
+    int getAudioState(unsigned char muted, int *outDelayMs);
 
     void initStatusSnapshot(PlayerStatusSnapshot *snap);
     BasePlayer *findPlayerByChannel(unsigned char channelId, unsigned char requireOpen);

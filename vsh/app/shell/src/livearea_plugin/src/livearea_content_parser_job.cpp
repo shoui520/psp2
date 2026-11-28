@@ -18,10 +18,14 @@ class ContentParserErrorDialogHandler : public CommonGuiDialogHandler {
 public:
 	ContentParserErrorDialogHandler(LiveAreaPageInner *inner) : m_inner(inner) {}
 	virtual ~ContentParserErrorDialogHandler() {}
-	virtual void operator()(SceInt32 value, SceInt32 button)
+	virtual void operator()(SceInt32 dialogId, SceInt32 button)
 	{
-		(void)value;
-		(void)button;
+		if (button != 0) {
+			SceCommonGuiDialog_BC311DC0(dialogId);
+			return;
+		}
+		g_liveareaMgr->m_topmenuIf->unregisterDialogId(dialogId);
+		g_liveareaMgr->m_topmenuIf->closePage(m_inner->m_page->m_pageKey);
 	}
 
 	LiveAreaPageInner *m_inner;

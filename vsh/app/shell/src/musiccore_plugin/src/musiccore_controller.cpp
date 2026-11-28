@@ -607,10 +607,9 @@ int Controller::getStatus(unsigned char channelId, PlayerStatusSnapshot *outStat
     return 0;
 }
 
-int Controller::getAudioState(unsigned char channelId)
+int Controller::getAudioState(unsigned char muted, int *outDelayMs)
 {
-    (void)channelId;
-    return 0;
+    return reinterpret_cast<AudioOutput *>(m_audioOutArena)->setMuted(muted, outDelayMs);
 }
 
 BasePlayer *Controller::findFreePlayer(char kind)

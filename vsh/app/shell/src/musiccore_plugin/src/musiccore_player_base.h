@@ -306,11 +306,6 @@ struct DecoderSession {
     unsigned char m_stateMachine[4600];
 };
 
-static inline __attribute__((always_inline)) unsigned int calcMediaQueueSize(int capacity, int itemSize, int slotCount, int headerSize)
-{
-    return static_cast<unsigned int>(capacity * itemSize * slotCount + headerSize);
-}
-
 class BasePlayer {
 public:
     static unsigned int calcBaseExtraSize(int capacity);
@@ -321,19 +316,19 @@ public:
 
     virtual unsigned int calcAllocSize()
     {
-        return ((calcMediaQueueSize(m_capacity, 2, 2, 56) - 1) & ~7u) + 480;
+        return calcBaseExtraSize(m_capacity) + 472;
     }
     virtual int attach(unsigned char channelId, const PlayerCallbacks *cbs, void *dbMgr,
                        void *audioOut);
     virtual int detach();
-    virtual void setAudioFocus(int granted) { (void)granted; }
-    virtual int getAudioFocus() { return 0; }
+    virtual void setAudioFocus(int granted) { m_audioFocus = (unsigned char)granted; }
+    virtual int getAudioFocus() { return m_audioFocus; }
     virtual int getPriority() { return m_priority; }
     virtual int getSubPriority() { return m_subPriority; }
     virtual int open(const void *param, unsigned char *flags);
     virtual int close(unsigned char *flags);
-    virtual int isOpen() { return m_isOpen; }
-    virtual int isBusy() { return m_isBusy; }
+    virtual int isOpen() { return (m_isOpen == 1 || m_decoder != NULL) ? 1 : 0; }
+    virtual int isBusy() { return m_isOpen; }
     virtual void onDbResume(unsigned char *flags);
     virtual void onPauseForDb(unsigned char *flags);
     virtual PlayerPriorityInfo getPriorityInfo();
@@ -426,7 +421,7 @@ public:
     unsigned char m_enabled;
     unsigned char m_dbAllowed;
     unsigned char m_wantsPlay;
-    unsigned char m_isBusy;
+    unsigned char m_audioFocus;
     unsigned char m_padStateFlags[3];
     int m_priority;
     int m_subPriority;
@@ -469,7 +464,7 @@ public:
     virtual ~MusicPlayer();
     virtual unsigned int calcAllocSize()
     {
-        return ((calcMediaQueueSize(m_capacity, 2, 2, 56) - 1) & ~7u) + 480;
+        return BasePlayer::calcBaseExtraSize(m_capacity) + 472u;
     }
     virtual int isActiveForInfo(PlayerPriorityInfo info);
     virtual int wantsAudioForInfo(PlayerPriorityInfo info);

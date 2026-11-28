@@ -649,11 +649,26 @@ int Mp4Parser::resetPosition()
 /* 0x811F97C2 */
 int Mp4Parser::onFrameConsumed(int frameFlags)
 {
-    void *metaOut = reinterpret_cast<void *>(frameFlags);
-    if (metaOut == NULL) {
+    if (frameFlags == 0) {
         return PARSER_ERR_OK;
     }
-    return PARSER_ERR_OK;
+
+    Mp4FramePacket packet;
+    packet.frameData = reinterpret_cast<void *>(-1);
+    packet.frameSize = static_cast<unsigned int>(frameFlags);
+    packet.sampleRate = -1;
+    packet.samplesPerFrame = -1;
+    packet.flags = 0xFFu;
+    packet.channelCount = 0xFFu;
+    packet.padChan[0] = 0xFFu;
+    packet.padChan[1] = 0xFFu;
+    packet.frameFlags = -1;
+    packet.leadingSkip = 0xFFFFu;
+    packet.trailingSkip = 0xFFFFu;
+
+    int ioErr = -1;
+    m_activeStream->checkSampleReadable(&packet, &ioErr);
+    return (ioErr != 0) ? -1 : PARSER_ERR_OK;
 }
 
 /* 0x811F9816 */

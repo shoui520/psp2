@@ -34,6 +34,7 @@ enum TelErrorCode {
 	TEL_ERR_NO_MEMORY = -2146424831,		/* 0x80102001 */
 	TEL_ERR_NOT_SUPPORTED = -2146424830,		/* 0x80102002 */
 	TEL_ERR_NOT_FOUND = -2146424829,		/* 0x80102003 */
+	TEL_ERR_NOT_ALLOWED = -2146424828,		/* 0x80102004 */
 	TEL_ERR_NOT_INITIALIZED = -2146424827,		/* 0x80102005 */
 	TEL_ERR_IO_FAILED = -2146424826,		/* 0x80102006 */
 	TEL_ERR_BUFFER_TOO_SMALL = -2146424825,		/* 0x80102007 */
@@ -269,7 +270,7 @@ public:
 	{
 		(void)attrId;
 		(void)delta;
-		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+		return TelephonyResult(TEL_ERR_NOT_ALLOWED);
 	}
 	virtual TelephonyResult SetFloat(int attrId, float value)
 	{

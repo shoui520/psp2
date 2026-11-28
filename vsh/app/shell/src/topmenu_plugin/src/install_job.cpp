@@ -4,6 +4,7 @@
  * Handles pending BGDL/content-import promotion before app launch, storage/account/
  * savedata/version/license validation for Vita, PSP/PS1, and PSM applications.
  */
+#define SHELL_LSDB_KEYS_VAR s_topmenuInstallLsdbKeys
 #include "topmenu_internal.h"
 
 namespace {

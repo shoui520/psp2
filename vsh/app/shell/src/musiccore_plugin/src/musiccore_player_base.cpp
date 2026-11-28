@@ -10,6 +10,7 @@
 #include <thread/thread.h>
 
 #include "musiccore_controller.h"
+#include "musiccore_media_list.h"
 #include "musiccore_player_base.h"
 #include "musiccore_state_machine.h"
 #include "musiccore_db_manager.h"
@@ -112,7 +113,7 @@ static inline __attribute__((always_inline)) void resetMediaState(DecoderMediaSt
 
 unsigned int BasePlayer::calcBaseExtraSize(int capacity)
 {
-    unsigned int sz = calcMediaQueueSize(capacity, 2, 2, 56);
+    unsigned int sz = OrderListFactory::calcTotalSize(capacity, 2, 2, 56);
     return ((sz - 1) & ~7u) + 8;
 }
 
@@ -134,7 +135,7 @@ BasePlayer::BasePlayer(char playerKind, void *factory, int capacity, int *outErr
       m_enabled(1),
       m_dbAllowed(1),
       m_wantsPlay(0),
-      m_isBusy(0),
+      m_audioFocus(0),
       m_priority(-1),
       m_subPriority(-1),
       m_pendingUriCount(-1),
@@ -245,7 +246,7 @@ int BasePlayer::open(const void *param, unsigned char *flags)
 int BasePlayer::close(unsigned char *flags)
 {
     int prevWant = wantsAudio();
-    m_isBusy = 0;
+    m_audioFocus = 0;
     m_isOpen = 0;
     m_wantsPlay = 0;
     int newWant = wantsAudio();
@@ -315,12 +316,12 @@ PlayerPriorityInfo BasePlayer::getPriorityInfo()
     PlayerPriorityInfo info;
     info.bgmStatus = -1;
     info.bgmReason = -1;
-    info.activePlayback = (m_decoder != NULL && m_isBusy == 1) ? 1 : 0;
+    info.activePlayback = (m_decoder != NULL && m_audioFocus == 1) ? 1 : 0;
     info.isPlayable = 1;
     info.isOpen = m_isOpen;
     info.isEnabled = m_enabled;
     info.isDbAllowed = m_dbAllowed;
-    info.isBusy = m_isBusy;
+    info.isBusy = m_audioFocus;
     info.priority = m_priority;
     info.subPriority = m_subPriority;
     info.wantsPlay = m_wantsPlay;

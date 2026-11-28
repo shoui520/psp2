@@ -36,6 +36,7 @@ extern int mtpIsUsbError1Open(void);				/* 0x811CA588 */
 extern int mtpRegisterHandler(void *handler);			/* 0x812B1C22 */
 extern int mtpIsDialogSuppressed(void);				/* 0x812B1C4A */
 extern int mtpIsCmaActive(void);				/* 0x812B1C6A */
+extern void mtpNotifyAccountLinkResult(const MtpAccountLinkInfo *linkInfo, int broadcastFlag); /* 0x812B1C8A */
 struct AccountLinkCheckResult;
 extern void mtpStartAccountLinkCheck(void (*cb)(const AccountLinkCheckResult *, void *), void *userData); /* 0x813BFDD4 */
 extern void mtpJobQueueInit(paf::job::JobQueue::Option *opt);	/* 0x813C028C */
@@ -55,7 +56,12 @@ public:
 		sce_paf_memcpy(m_info, info, sizeof(m_info));
 	}
 	virtual ~MtpNotifyAccountLinkJob() {}
-	virtual int Run() { return 0; }
+	virtual int Run()
+	{
+		mtpNotifyAccountLinkResult(reinterpret_cast<const MtpAccountLinkInfo *>(m_info),
+					   m_result);
+		return 0;
+	}
 	virtual void Finish(int result) { (void)result; }
 
 	SceUInt8 m_info[208];					/* +32 */

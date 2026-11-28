@@ -42,14 +42,14 @@ static inline __attribute__((always_inline)) LsdbNewEventKey &telGetSmsNotificat
 	return s_smsNotificationKey;
 }
 
-/* No-op button handler for Class-0 Flash SMS dialog */
+/* Close-dialog button handler for Class-0 Flash SMS dialog (0x8142BA70) */
 class TelFlashSmsDialogHandler : public CommonGuiDialogHandler {
 public:
 	virtual ~TelFlashSmsDialogHandler() {}
 	virtual void operator()(SceInt32 dialogId, SceInt32 buttonId)
 	{
-		(void)dialogId;
 		(void)buttonId;
+		shellStateWatcherCloseDialog(dialogId);
 	}
 };
 

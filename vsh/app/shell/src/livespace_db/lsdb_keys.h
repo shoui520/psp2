@@ -29,6 +29,9 @@ __attribute__((noinline)) inline unsigned int LsdbKeyHash(const char (&name)[N])
 }
 
 #ifndef SHELL_SKIP_LSDB_KEYS_INIT
+#ifndef SHELL_LSDB_KEYS_VAR
+#define SHELL_LSDB_KEYS_VAR s_lsdbKeys
+#endif
 static struct {
 	unsigned int liveareaPath;
 	unsigned int ctime;
@@ -37,7 +40,7 @@ static struct {
 	unsigned int upStatus;
 	unsigned int libLocation;
 	unsigned int appconf;
-} s_lsdbKeys = {
+} SHELL_LSDB_KEYS_VAR = {
 	LsdbKeyHash("#_livearea_path"),
 	LsdbKeyHash("#_ctime"),
 	LsdbKeyHash("#_lltime"),
