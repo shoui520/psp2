@@ -43,7 +43,7 @@
 #include "../../../app/common/src/np/np_manager/np_manager_internal.h"
 #include "../../../app/common/src/np/np_community/np_community.h"
 #include "../../../app/common/src/np/np_message_contacts/np_message_contacts.h"
-#include "../../../../sys/internal/usermode/src/party_member_list/party_member_list.h"
+#include "../../../app/common/src/party_member_list_plugin/party_member_list.h"
 
 extern "C" {
 #include "../../../paf/src/std/stdc++/atexit.h"
