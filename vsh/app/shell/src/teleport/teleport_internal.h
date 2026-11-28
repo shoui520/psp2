@@ -214,7 +214,11 @@ public:
 	TeleportHttpServer() : m_thread(NULL) {}
 	~TeleportHttpServer();
 
-	static TeleportHttpServer *GetInstance(void);
+	static inline __attribute__((always_inline)) TeleportHttpServer *GetInstance(void)
+	{
+		static TeleportHttpServer instance;
+		return &instance;
+	}
 
 	SceInt32 Start(const TeleportHttpCallbacks &callbacks);
 	SceInt32 Stop(void);
@@ -238,7 +242,11 @@ public:
 	TeleportHttpProtocol();
 	~TeleportHttpProtocol();
 
-	static TeleportHttpProtocol *GetInstance(void);
+	static inline __attribute__((always_inline)) TeleportHttpProtocol *GetInstance(void)
+	{
+		static TeleportHttpProtocol s_instance;
+		return &s_instance;
+	}
 
 	static SceInt32 HandleGet(TeleportHttpServerThread *thread, SceNetId sock,
 				  const char *request, SceSize length,
@@ -318,9 +326,19 @@ public:
 	TeleportMulticastServer() : m_thread(NULL) {}
 	~TeleportMulticastServer();
 
-	static TeleportMulticastServer *GetInstance(void);
+	static inline __attribute__((always_inline)) TeleportMulticastServer *GetInstance(void)
+	{
+		static TeleportMulticastServer instance;
+		return &instance;
+	}
 
-	SceInt32 Start(const TeleportMulticastCallbacks &callbacks);
+	inline __attribute__((always_inline)) SceInt32 Start(const TeleportMulticastCallbacks &callbacks)
+	{
+		m_thread = new TeleportMulticastThread(callbacks);
+		if (m_thread != NULL)
+			m_thread->Start();
+		return 0;
+	}
 	SceInt32 Stop(void);
 	SceInt32 Reconfigure(const SceUInt8 localIpv4[4], const SceUInt8 groupIpv4[4],
 			     SceUInt16 port);
@@ -333,7 +351,11 @@ private:
 /* SSDP-style multicast discovery protocol handlers */
 class TeleportDiscoveryProtocol {
 public:
-	static TeleportDiscoveryProtocol *GetInstance(void);
+	static inline __attribute__((always_inline)) TeleportDiscoveryProtocol *GetInstance(void)
+	{
+		static TeleportDiscoveryProtocol instance;
+		return &instance;
+	}
 
 	static SceInt32 SendSearchReply(TeleportMulticastThread *thread, SceNetId sock,
 					SceInt32 replyType, TeleportUdpSendFunc sendFn);
@@ -360,7 +382,11 @@ public:
 	TeleportNetMonitor();
 	~TeleportNetMonitor() {}
 
-	static TeleportNetMonitor *GetInstance(void);
+	static inline __attribute__((always_inline)) TeleportNetMonitor *GetInstance(void)
+	{
+		static TeleportNetMonitor instance;
+		return &instance;
+	}
 
 	void RefreshNetworkInfo(void);
 	SceInt32 Initialize(void);

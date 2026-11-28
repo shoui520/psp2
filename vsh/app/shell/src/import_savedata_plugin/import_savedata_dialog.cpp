@@ -121,9 +121,10 @@ public:
 	{
 		(void)value;
 		if (m_dialog != NULL) {
-			SceInt32 ev = (button == 4) ? IMPORT_SAVEDATA_UI_CONFIRM
-						    : IMPORT_SAVEDATA_UI_CANCEL;
-			m_dialog->NotifyEvent(ev);
+			if (button == 4)
+				m_dialog->NotifyEvent(IMPORT_SAVEDATA_UI_CONFIRM);
+			else
+				m_dialog->NotifyEvent(IMPORT_SAVEDATA_UI_CANCEL);
 		}
 	}
 

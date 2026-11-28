@@ -3056,7 +3056,9 @@ int pictureFileCreatorCreate(const PictureCreateInput *input, PictureCreateOutpu
 	uint32_t writtenBytes = 0;
 	if (stream != NULL && stream->IsOpen()) {
 		writtenBytes = stream->GetWrittenSize();
-		int closeRet = stream->Close();
+		int closeRet = stream->IsMemoryStream()
+			? 0
+			: static_cast<PictureFileStream *>(stream)->Close();
 		if (ret == 0)
 			ret = closeRet;
 		if (ret != 0 && (config->outputFlags & PIC_OUTPUT_FLAG_FILE) != 0) {

@@ -45,12 +45,6 @@ TeleportHttpProtocol::~TeleportHttpProtocol()
 	m_responseBuffer = NULL;
 }
 
-TeleportHttpProtocol *TeleportHttpProtocol::GetInstance(void)
-{
-	static TeleportHttpProtocol s_instance;
-	return &s_instance;
-}
-
 /* 0x813A1E34: handle HTTP GET /teleport.xml device & app capability descriptor */
 SceInt32 TeleportHttpProtocol::HandleGet(TeleportHttpServerThread *thread, SceNetId sock,
 					 const char *request, SceSize length,

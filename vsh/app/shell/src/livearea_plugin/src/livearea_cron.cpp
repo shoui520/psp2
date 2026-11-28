@@ -31,14 +31,14 @@ public:
 		paf::common::MainThreadCallList::Register(liveareaDisableAutoSuspendCb, this);
 	}
 
-	virtual ~LiveAreaDisableAutoSuspendJob() {}
-	virtual int Run() { return 0; }
-	virtual void Finish(int result)
+	virtual ~LiveAreaDisableAutoSuspendJob()
 	{
-		(void)result;
+		paf::common::MainThreadCallList::Unregister(liveareaDisableAutoSuspendCb, this);
 		if (m_doneCb != NULL)
 			m_doneCb();
 	}
+	virtual int Run() { return 0; }
+	virtual void Finish(int result) { (void)result; }
 
 	DoneCallback m_doneCb;
 };

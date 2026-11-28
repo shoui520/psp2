@@ -189,21 +189,6 @@ TeleportMulticastServer::~TeleportMulticastServer()
 	DestroyThread();
 }
 
-TeleportMulticastServer *TeleportMulticastServer::GetInstance(void)
-{
-	static TeleportMulticastServer instance;
-	return &instance;
-}
-
-/* 0x813A6194 */
-SceInt32 TeleportMulticastServer::Start(const TeleportMulticastCallbacks &callbacks)
-{
-	m_thread = new TeleportMulticastThread(callbacks);
-	if (m_thread != NULL)
-		m_thread->Start();
-	return 0;
-}
-
 /* 0x813A625A */
 SceInt32 TeleportMulticastServer::Stop(void)
 {
@@ -252,12 +237,6 @@ void TeleportMulticastServer::DestroyThread(void)
 /* ============================================================================
  * TeleportDiscoveryProtocol (0x813A6544..0x813A6957)
  * ============================================================================ */
-
-TeleportDiscoveryProtocol *TeleportDiscoveryProtocol::GetInstance(void)
-{
-	static TeleportDiscoveryProtocol instance;
-	return &instance;
-}
 
 /* 0x813A6544 */
 SceInt32 TeleportDiscoveryProtocol::SendSearchReply(TeleportMulticastThread *thread,
@@ -344,12 +323,6 @@ TeleportNetMonitor::TeleportNetMonitor()
 {
 	sce_paf_memset(m_localIpv4, 0, sizeof(m_localIpv4));
 	sce_paf_memset(m_macAddress, 0, sizeof(m_macAddress));
-}
-
-TeleportNetMonitor *TeleportNetMonitor::GetInstance(void)
-{
-	static TeleportNetMonitor instance;
-	return &instance;
 }
 
 /* 0x813A6958 */

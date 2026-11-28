@@ -90,11 +90,6 @@ int PictureMemoryStream::Write(const void *src, SceSize len)
 	return 0;
 }
 
-int PictureMemoryStream::Flush()
-{
-	return IsOpen() ? 0 : PIC_CREATOR_ERROR_INVALID_STATE;
-}
-
 int PictureMemoryStream::Rewind()
 {
 	if (!IsOpen())
@@ -106,14 +101,6 @@ int PictureMemoryStream::Rewind()
 uint32_t PictureMemoryStream::GetWrittenSize() const
 {
 	return IsOpen() ? m_written : 0;
-}
-
-int PictureMemoryStream::Close()
-{
-	m_buffer = NULL;
-	m_capacity = 0;
-	m_written = 0;
-	return 0;
 }
 
 int PictureMemoryStream::CopyTo(PictureOutputStream *dst)

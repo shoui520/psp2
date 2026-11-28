@@ -563,7 +563,7 @@ public:
 		m_finished = true;
 	}
 
-	void Cancel()
+	inline __attribute__((always_inline)) void Cancel()
 	{
 		if (!m_canceled) {
 			m_canceled = true;

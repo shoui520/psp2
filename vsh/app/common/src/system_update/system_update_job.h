@@ -35,7 +35,7 @@ class SystemUpdateJob : public paf::common::SlotJobItem {
 public:
 	SystemUpdateJob(SystemUpdateListener *listener);	/* (0x811329B0) */
 
-	virtual __attribute__((noinline)) ~SystemUpdateJob()
+	virtual ~SystemUpdateJob()
 	{
 	}
 

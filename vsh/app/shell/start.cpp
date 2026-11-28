@@ -385,11 +385,6 @@ static void *shellNpPafMalloc(SceSize size)
 	return sce_paf_malloc(size);
 }
 
-static void shellNpPafFree(void *ptr)
-{
-	sce_paf_free(ptr);
-}
-
 /* (0x81003D20) */
 int shellNpGetWebApiLibCtx(int *outLibCtx)
 {
@@ -644,8 +639,8 @@ int shellNpStart(void)
 		return 0;
 	}
 
-	if (npUtilityProfileInitWithAllocator(shellNpPafMalloc, shellNpPafFree) < 0 ||
-	    SceNpActivityNet_348268A0(shellNpPafMalloc, shellNpPafFree) < 0 ||
+	if (npUtilityProfileInitWithAllocator(shellNpPafMalloc, sce_paf_free) < 0 ||
+	    SceNpActivityNet_348268A0(shellNpPafMalloc, sce_paf_free) < 0 ||
 	    npCommerce2CoreInit() < 0 ||
 	    npCommerce2SessionManagerInit(0x2000, 0x10000114) < 0)
 		return 0;

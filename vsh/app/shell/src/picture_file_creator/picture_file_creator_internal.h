@@ -93,7 +93,7 @@ public:
 	virtual int Flush() = 0;
 	virtual int Rewind() = 0;
 	virtual uint32_t GetWrittenSize() const = 0;
-	virtual int Close() = 0;
+	virtual bool IsMemoryStream() const = 0;
 	virtual int CopyTo(PictureOutputStream *dst) = 0;
 };
 
@@ -106,10 +106,10 @@ public:
 	int Open(void *buffer, uint32_t capacity);
 	virtual bool IsOpen() const;
 	virtual int Write(const void *src, SceSize len);
-	virtual int Flush();
+	virtual int Flush() { return 0; }
 	virtual int Rewind();
 	virtual uint32_t GetWrittenSize() const;
-	virtual int Close();
+	virtual bool IsMemoryStream() const { return true; }
 	virtual int CopyTo(PictureOutputStream *dst);
 
 private:
@@ -130,7 +130,8 @@ public:
 	virtual int Flush();
 	virtual int Rewind();
 	virtual uint32_t GetWrittenSize() const;
-	virtual int Close();
+	virtual bool IsMemoryStream() const { return false; }
+	int Close();
 	virtual int CopyTo(PictureOutputStream *dst);
 
 	static int RemoveFile(const char *path);
