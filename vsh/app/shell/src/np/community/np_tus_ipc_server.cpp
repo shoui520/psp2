@@ -187,7 +187,6 @@ static int npTusWorkerThread(SceSize args, void *argp);
 static int npTusWorkerInit(SceBool initialRateLimit);
 
 extern "C" void sceNpCommonFreeNpServerName(void *ptr);
-extern int ipmiAsyncNotSupported(void);
 
 /* 0x8132117C */
 int npTusIpcServerStart(void)
@@ -254,7 +253,7 @@ static int npTusAsyncUnsupported(IPMI::Session *session, SceUInt32 requestId,
 	(void)methodId;
 	(void)inList;
 	(void)inCount;
-	return ipmiAsyncNotSupported();
+	return -2147351103; /* 0x800205C1 */
 }
 
 /* 0x8132131E */

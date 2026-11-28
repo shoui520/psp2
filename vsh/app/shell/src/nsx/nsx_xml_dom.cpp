@@ -20,7 +20,7 @@ static NsxXmlNode s_emptyXmlNode;				/* 0x815CA848 */
 /* Hierarchical SAX element handler base */
 class XmlElementHandler {
 public:
-	virtual ~XmlElementHandler() {}
+	virtual ~XmlElementHandler() = 0;
 	virtual int OnStartElement(const char *name, int length,
 				   const bXCe::AttributeList *attrList) = 0;
 	virtual int OnEndElement() = 0;
@@ -28,6 +28,8 @@ public:
 	virtual XmlElementHandler *GetChildHandler(int index) = 0;
 	virtual XmlElementHandler *GetParentHandler() = 0;
 };
+
+inline XmlElementHandler::~XmlElementHandler() {}
 
 /* Dispatches bXCe SAX callbacks through a stack of XmlElementHandlers */
 class XmlSaxDispatchAdapter : public bXCe::Sax::DocumentHandler {

@@ -70,8 +70,3 @@ int shellSvcLiveAreaSyncDefault(IPMI::Session *session, SceUInt32 methodId,
 	(void)outCount;
 	return IPMI_ERROR_UNKNOWN_METHOD;
 }
-
-int ipmiAsyncNotSupported(void)
-{
-	return IPMI_ERROR_UNKNOWN_METHOD;
-}

@@ -6,7 +6,6 @@
  */
 #include "../np_push_internal.h"
 
-extern int ipmiAsyncNotSupported(void);
 
 #define NP_PUSH_IPMI_UNSUPPORTED			(-2147351103)	/* 0x800205C1 */
 
@@ -390,5 +389,5 @@ int npPushIpcOnAsyncMethod(IPMI::Session *session, SceUInt32 requestId, SceUInt3
 	(void)methodId;
 	(void)inList;
 	(void)inCount;
-	return ipmiAsyncNotSupported();
+	return -2147351103; /* 0x800205C1 */
 }

@@ -211,12 +211,14 @@ struct BlockingServerConfig {
 };
 
 struct BlockingHandler {
-	virtual ~BlockingHandler() {}
+	virtual ~BlockingHandler() = 0;
 	virtual int CreateRequest(IPMI::Session *session, const void *optionBuf,
 				  SceSize optionSize, int *outRequestId) = 0;
 	virtual int DestroyRequest(IPMI::Session *session, int requestId) = 0;
 	virtual int AbortRequest(IPMI::Session *session, int requestId) = 0;
 };
+
+inline BlockingHandler::~BlockingHandler() {}
 
 struct BlockingSessionConfig {
 	SceUInt32 maxRequests;

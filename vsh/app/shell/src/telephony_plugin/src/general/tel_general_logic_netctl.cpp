@@ -110,7 +110,6 @@ bool telIsApnInOperatorPlmnList(const paf::string &apnName,
 class TelGeneralLogicNetCtlBase : public TelGeneralLogicNetCtl {
 public:
 	explicit TelGeneralLogicNetCtlBase(TelBbmcAdapterInterface *bbmcAdapter);
-	virtual ~TelGeneralLogicNetCtlBase() {}
 
 	virtual TelephonyResult SetBbmcAdapter(TelBbmcAdapterInterface *bbmcAdapter);
 	virtual TelephonyResult Initialize();

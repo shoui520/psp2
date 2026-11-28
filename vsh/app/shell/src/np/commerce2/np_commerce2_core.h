@@ -184,8 +184,18 @@ struct ShellNpCommerce2Context {
 };
 
 /* Shared allocator in NP core (0x8132DA00, 0x8132DA08) */
-extern void *npCommerce2Alloc(SceSize size);
-extern void npCommerce2Free(void *ptr);
+extern void *npCommunityAlloc(SceSize size);
+extern void npCommunityFree(void *ptr);
+
+static inline __attribute__((always_inline)) void *npCommerce2Alloc(SceSize size)
+{
+	return npCommunityAlloc(size);
+}
+
+static inline __attribute__((always_inline)) void npCommerce2Free(void *ptr)
+{
+	npCommunityFree(ptr);
+}
 
 /* Shared table mutex and internal helpers across core/http TUs */
 extern SceKernelLwMutexWork g_npComm2TableMutex;

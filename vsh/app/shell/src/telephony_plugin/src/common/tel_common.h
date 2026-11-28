@@ -233,7 +233,7 @@ struct TelAttributeValue {
 /* Abstract backend store for TelAttributeManager */
 class TelAttributeStore {
 public:
-	virtual ~TelAttributeStore() {}
+	virtual ~TelAttributeStore() = 0;
 	virtual TelephonyResult Initialize() { return TelephonyResult(TEL_OK); }
 	virtual TelephonyResult Terminate() { return TelephonyResult(TEL_OK); }
 	virtual int GetMask() const = 0;
@@ -313,6 +313,8 @@ public:
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
 	}
 };
+
+inline TelAttributeStore::~TelAttributeStore() {}
 
 /* Factory interface that populates TelAttributeManager's store list */
 class TelAttributeFactory {
@@ -569,11 +571,13 @@ private:
 /* Message-queue receiver interface for TelMessageThread */
 class TelMessageReceiver {
 public:
-	virtual ~TelMessageReceiver() {}
+	virtual ~TelMessageReceiver() = 0;
 	virtual void OnReceiveMessage(const TelEventInfo &event) = 0;
 	virtual TelephonyResult PostMessage(const TelEventInfo &event) = 0;
 	virtual TelephonyResult PostUrgentMessage(const TelEventInfo &event) = 0;
 };
+
+inline TelMessageReceiver::~TelMessageReceiver() {}
 
 /* Event-driven worker thread (0x813DF9B8..0x813DFDF7) */
 class TelMessageThread : public TelThread, public TelMessageReceiver {

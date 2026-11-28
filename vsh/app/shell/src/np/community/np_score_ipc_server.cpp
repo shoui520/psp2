@@ -207,7 +207,6 @@ static int npScoreWorkerThread(SceSize args, void *argp);
 static int npScoreWorkerInit(void);
 
 extern "C" void sceNpCommonFreeNpServerName(void *ptr);
-extern int ipmiAsyncNotSupported(void);
 
 /* 0x8131F65C */
 int npScoreIpcServerStart(void)
@@ -274,7 +273,7 @@ static int npScoreAsyncUnsupported(IPMI::Session *session, SceUInt32 requestId,
 	(void)methodId;
 	(void)inList;
 	(void)inCount;
-	return ipmiAsyncNotSupported();
+	return -2147351103; /* 0x800205C1 */
 }
 
 /* 0x8131F7FC */

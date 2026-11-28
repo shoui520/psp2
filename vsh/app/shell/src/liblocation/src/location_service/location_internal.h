@@ -163,8 +163,10 @@ class LocationSusListener {
 public:
 	virtual void OnResume() {}
 	virtual void OnSuspend() {}
-	virtual ~LocationSusListener() {}
+	virtual ~LocationSusListener() = 0;
 };
+
+inline LocationSusListener::~LocationSusListener() {}
 
 class LocationSusWatcher : public LocationTask {
 public:
@@ -1311,8 +1313,10 @@ struct LocationQuat {
 class HeadingConfigObserver {
 public:
 	virtual void OnHeadingConfigChanged() = 0;
-	virtual ~HeadingConfigObserver() {}
+	virtual ~HeadingConfigObserver() = 0;
 };
+
+inline HeadingConfigObserver::~HeadingConfigObserver() {}
 
 class HeadingPollTask : public LocationTask {
 public:

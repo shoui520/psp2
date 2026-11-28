@@ -73,13 +73,15 @@ struct MediaFrameBuffer {
 class FilterBase {
 public:
     FilterBase() {}
-    virtual ~FilterBase() {}
+    virtual ~FilterBase() = 0;
 
     virtual void setEventListener(PipelineEventListener *listener) = 0;
     virtual bool isInitialized() const = 0;
     virtual int start() = 0;
     virtual int stop() = 0;
 };
+
+inline FilterBase::~FilterBase() {}
 
 /* Active thread-backed filter base (40 bytes, 0x81206E14 - 0x81207087) */
 class ActiveFilterBase : public FilterBase {
@@ -131,7 +133,7 @@ public:
 class PipeInterface {
 public:
     PipeInterface() {}
-    virtual ~PipeInterface() {}
+    virtual ~PipeInterface() = 0;
 
     virtual void setPositionListener(PositionChangeListener *listener) = 0;
     virtual bool isInitialized() const = 0;
@@ -145,6 +147,8 @@ public:
     virtual int acquireReadSlot(MediaFrameBuffer **outBuf) = 0;
     virtual int releaseReadSlot(MediaFrameBuffer *buf) = 0;
 };
+
+inline PipeInterface::~PipeInterface() {}
 
 /* Base media info handle (musiccore_mp3_readers.cpp) */
 struct MediaInfoHandle {

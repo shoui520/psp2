@@ -380,14 +380,14 @@ class Live2SyncController {
 public:
 	typedef void (*ApplyFunc)(paf::ui::filelist::CellListAccessor &accessor, void *userdata);
 
-	virtual ~Live2SyncController()
-	{
-	}
+	virtual ~Live2SyncController() = 0;
 
 	virtual bool IsCanceled() = 0;
 	virtual bool WaitForMainThreadApply(ApplyFunc func, void *userdata) = 0;
 	virtual int GetRefreshMode() = 0;
 };
+
+inline Live2SyncController::~Live2SyncController() {}
 
 /* Maps stable PAF FileList cell IDs to current Live2Accessor row indices and DB rowids */
 struct Live2CellMapping {

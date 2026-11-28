@@ -637,7 +637,6 @@ enum TelProductTargetOperator {
 class TelGeneralLogicNetCtl : public TelObservable {
 public:
 	TelGeneralLogicNetCtl() : TelObservable("SceTelGenProductOpSpecIf") {}
-	virtual ~TelGeneralLogicNetCtl() = 0;
 
 	virtual TelephonyResult SetBbmcAdapter(TelBbmcAdapterInterface *bbmcAdapter) = 0;
 	virtual TelephonyResult Initialize() = 0;
@@ -659,8 +658,6 @@ public:
 	virtual TelephonyResult CheckRoamingDownloadAllowed(unsigned int serviceType) = 0;
 	virtual TelephonyResult GetUpdateListUrl(paf::string *outUrl) = 0;
 };
-
-inline TelGeneralLogicNetCtl::~TelGeneralLogicNetCtl() {}
 
 class TelGeneralLogicNetCtlFactory {
 public:

@@ -36,7 +36,7 @@ struct ThreadSpec {
 
 class CodecEventListener {
 public:
-    virtual ~CodecEventListener() {}
+    virtual ~CodecEventListener() = 0;
     virtual void onEndOfStream() = 0;
     virtual void onDecodeError(int stage, unsigned int decErr) = 0;
     virtual void onBufferNotice() {}
@@ -46,6 +46,8 @@ public:
     virtual void onSeekComplete(int status) = 0;
     virtual void onPositionReady(int posMs, int status) = 0;
 };
+
+inline CodecEventListener::~CodecEventListener() {}
 
 class CodecAdapter : public CodecEventListener {
 public:

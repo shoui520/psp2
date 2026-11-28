@@ -69,7 +69,6 @@ extern int sceNpWebApiDeleteRequest(SceInt64 requestId);
 
 #include "../../../np_friend_importer_internal.h"
 
-extern int ipmiAsyncNotSupported(void);
 extern int shellNpGetWebApiLibCtx(int *outLibCtx);
 extern int npImpsSvcGetAppTitleInfo(SceUID processId, NpImpsAppTitleInfo *outInfo);
 extern int npImpsSvcSetGameTitle(int appId);
@@ -552,5 +551,5 @@ int npGamePresenceIpcOnAsyncMethod(IPMI::Session *session, SceUInt32 requestId,
 	(void)methodId;
 	(void)inList;
 	(void)inCount;
-	return ipmiAsyncNotSupported();
+	return -2147351103; /* 0x800205C1 */
 }

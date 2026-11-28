@@ -553,7 +553,7 @@ private:
 /* Interface for async roster operations */
 class NpImpsSvcAsyncInterface {
 public:
-	virtual ~NpImpsSvcAsyncInterface() {}
+	virtual ~NpImpsSvcAsyncInterface() = 0;
 	virtual int CreateContext(SceUInt32 *outContextId) = 0;
 	virtual int DestroyContext(SceUInt32 contextId) = 0;
 	virtual int AbortContext(SceUInt32 contextId) = 0;
@@ -571,10 +571,12 @@ public:
 	virtual int ForceRosterSync(int syncFlags) = 0;
 };
 
+inline NpImpsSvcAsyncInterface::~NpImpsSvcAsyncInterface() {}
+
 /* Cache observer interface (SceNpImpsCache -> SceNpImpsSvc) */
 class NpImpsCacheObserver {
 public:
-	virtual ~NpImpsCacheObserver() {}
+	virtual ~NpImpsCacheObserver() = 0;
 	virtual void OnAccountSessionEvent(int eventType) = 0;
 	virtual void OnImpsCoreStateEvent(int coreState, int errorCode) = 0;
 	virtual void OnFriendListEvent(int eventType, SceSize count, NpImpsCacheFriendPtr *handles) = 0;
@@ -593,6 +595,8 @@ public:
 						   const NpImpsSvcPresenceDiffFlags *diffFlags,
 						   int platform) = 0;
 };
+
+inline NpImpsCacheObserver::~NpImpsCacheObserver() {}
 
 /* Main SceNpImpsSvc class (0x812F899C..0x812FC13F) */
 class NpImpsSvc : public NpImpsCacheObserver,
@@ -882,7 +886,7 @@ public:
 
 class NpImpsCacheBlockStore {
 public:
-	virtual ~NpImpsCacheBlockStore() {}
+	virtual ~NpImpsCacheBlockStore() = 0;
 	virtual void Lock() = 0;							/* +8 */
 	virtual void Unlock() = 0;							/* +12 */
 	virtual SceUInt32 GetCount(SceUInt8 *outLoaded) = 0;				/* +16 */
@@ -891,6 +895,8 @@ public:
 				 SceUInt8 *outLoaded) = 0;				/* +20 */
 	virtual bool Contains(const SceNpId *npId, SceUInt8 *outLoaded) = 0;		/* +24 */
 };
+
+inline NpImpsCacheBlockStore::~NpImpsCacheBlockStore() {}
 
 class NpImpsCacheRosterSync {
 public:
@@ -901,7 +907,7 @@ public:
 
 class NpImpsCacheCore {
 public:
-	virtual ~NpImpsCacheCore() {}
+	virtual ~NpImpsCacheCore() = 0;
 	virtual int RegisterObserver(NpImpsCacheObserver *observer) = 0;	/* +8 */
 	virtual int UnregisterObserver() = 0;					/* +12 */
 	virtual NpImpsCacheFriendStore *GetFriendStore() = 0;			/* +16 */
@@ -912,6 +918,8 @@ public:
 	virtual void Lock() = 0;						/* +36 */
 	virtual void Unlock() = 0;						/* +40 */
 };
+
+inline NpImpsCacheCore::~NpImpsCacheCore() {}
 
 /* External bridges implemented in SceNpImpsCache / SceNpRoster / SceNpImpsCore / SceNpParty */
 extern int npImpsCacheInit(int threadPriority, SceSize stackSize,

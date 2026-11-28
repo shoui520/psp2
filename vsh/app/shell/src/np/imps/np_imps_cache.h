@@ -263,7 +263,7 @@ private:
 /* Internal store-to-core notification sink (implemented by NpImpsCacheCoreImpl) */
 class NpImpsCacheStoreSink {
 public:
-	virtual ~NpImpsCacheStoreSink() {}
+	virtual ~NpImpsCacheStoreSink() = 0;
 	virtual int NotifySignInComplete() = 0;
 	virtual int NotifySignOutComplete() = 0;
 	virtual int NotifyNotificationEvent(int notifyCode) = 0;
@@ -289,6 +289,8 @@ public:
 						  int platform) = 0;
 	virtual int NotifyInGameDataMessage(NpImpsSvcInGameDataMessage **msg) = 0;
 };
+
+inline NpImpsCacheStoreSink::~NpImpsCacheStoreSink() {}
 
 /* Concrete friend list cache store (0x81301CA0..0x813043B3) */
 class NpImpsCacheFriendStoreImpl : public NpImpsCacheFriendStore {

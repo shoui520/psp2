@@ -213,7 +213,10 @@ struct NpOAuthAuthCodeWithRedirectRequest {
 
 /* Cross-file NP IPC helpers */
 extern int shellSvcNotifyEvent(IPMI::Session *session, int eventId);	/* 0x811B7560 */
-extern int ipmiAsyncNotSupported(void);					/* 0x8115B554 */
+static inline __attribute__((always_inline)) int ipmiAsyncNotSupported(void)
+{
+	return -2147351103; /* 0x800205C1 */
+}
 
 /* NetCtl process refcount exports (implemented in netctl_api.cpp) */
 extern "C" {
@@ -429,10 +432,22 @@ extern void npLwMutexUnlock(NpIpcLwMutex *mutex);							/* 0x812EB0D0 */
 extern int npLwMutexCreate(NpIpcLwMutex *mutex, const char *name, int recursive);			/* 0x81326562 */
 
 extern NpJobQueue *npJobQueueConstruct(void *mem);							/* 0x81325FE0 */
-extern int npJobQueueInit(NpJobQueue *queue, const char *name, SceUInt32 attr, SceSize stackSize);	/* 0x81326144 */
+static inline __attribute__((always_inline)) int npJobQueueInit(NpJobQueue *queue, const char *name,
+								SceUInt32 attr, SceSize stackSize)
+{
+	return queue->Init(name, attr, stackSize);
+}
 extern int npJobQueueStart(NpJobQueue *queue);								/* 0x81341444 */
-extern int npJobQueueEnqueue(NpJobQueue *queue, int reqHandle, NpJobBase *job);				/* 0x813261E6 */
-extern int npJobQueueCancel(NpJobQueue *queue, int reqHandle, int cancelError);				/* 0x8132628C */
+static inline __attribute__((always_inline)) int npJobQueueEnqueue(NpJobQueue *queue, int reqHandle,
+								   NpJobBase *job)
+{
+	return queue->Enqueue(reqHandle, job);
+}
+static inline __attribute__((always_inline)) int npJobQueueCancel(NpJobQueue *queue, int reqHandle,
+								  int cancelError)
+{
+	return queue->Cancel(reqHandle, cancelError);
+}
 
 /* NP Manager core service (0x813268BC..0x8132A378, 0x8132DA12..0x8132F16A, 0x8136408C..0x813A96E6) */
 extern int npAccountCreateRequest(void);								/* 0x813268BC */

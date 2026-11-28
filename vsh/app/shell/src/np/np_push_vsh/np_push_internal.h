@@ -1355,7 +1355,7 @@ class Session {
 public:
 	class Handler {
 	public:
-		virtual ~Handler() {}
+		virtual ~Handler() = 0;
 		virtual void OnSessionConnected(Session *session,
 						const ConnectionResponseInfo *respInfo) = 0;
 		virtual void OnSessionConnectFailed(Session *session, int errorCode,
@@ -1445,6 +1445,8 @@ private:
 	AllocList<RefPtr<Request> > m_activeRequests;
 	bool m_initialized;
 };
+
+inline Session::Handler::~Handler() {}
 
 /* ============================================================================
  * UserContext (core/np_push_user_context.cpp)

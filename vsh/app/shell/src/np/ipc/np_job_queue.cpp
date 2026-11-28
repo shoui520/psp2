@@ -539,22 +539,7 @@ NpJobQueue *npJobQueueConstruct(void *mem)
 	return new (mem) NpJobQueue();
 }
 
-int npJobQueueInit(NpJobQueue *queue, const char *name, SceUInt32 priority, SceSize stackSize)
-{
-	return queue->Init(name, priority, stackSize);
-}
-
 int npJobQueueStart(NpJobQueue *queue)
 {
 	return queue->Start();
-}
-
-int npJobQueueEnqueue(NpJobQueue *queue, int reqHandle, NpJobBase *job)
-{
-	return queue->Enqueue(reqHandle, job);
-}
-
-int npJobQueueCancel(NpJobQueue *queue, int reqHandle, int cancelError)
-{
-	return queue->Cancel(reqHandle, cancelError);
 }
