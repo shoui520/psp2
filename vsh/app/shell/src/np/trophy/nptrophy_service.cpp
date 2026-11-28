@@ -335,40 +335,6 @@ int TrophyContext::SetGradeBitsets(const TrophyGradeBitsets *bitsets)
 	return 0;
 }
 
-/* Context bridge functions declared in nptrophy_storage.h */
-int npTrophyContextGetServerTag(const TrophyContext *context, const void **outTag)
-{
-	if (context == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-	return context->GetServerTag(outTag);
-}
-
-int npTrophyContextGetTrialFlag(const TrophyContext *context, uint8_t *outIsTrial)
-{
-	if (context == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-	return context->GetTrialFlag(outIsTrial);
-}
-
-int npTrophyContextGetUnlockAllowed(const TrophyContext *context, uint8_t *outAllowed)
-{
-	if (context == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-	return context->GetUnlockAllowed(outAllowed);
-}
-
-int npTrophyContextGetOfflineFlag(const TrophyContext *context, uint8_t *outOffline)
-{
-	if (context == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-	return context->GetOfflineFlag(outOffline);
-}
-
-const char *npTrophyContextGetTitleId(const TrophyContext *context)
-{
-	return (context != NULL) ? context->GetTitleId() : NULL;
-}
-
 /* =========================================================================
  * TrophyStreamWrapper (0x812CB4C0..0x812CB693)
  * ========================================================================= */
@@ -2234,10 +2200,4 @@ bool SceNpTrophyService::IsSyncInGameDisabled() const
 bool SceNpTrophyService::IsFakeTrialFlagEnabled() const
 {
 	return s_debugParams[1].value != 0;
-}
-
-/* Service bridge function declared in nptrophy_storage.h */
-bool npTrophyServiceIsSyncInGameDisabled()
-{
-	return g_npTrophyService.IsSyncInGameDisabled();
 }

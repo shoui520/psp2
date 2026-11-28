@@ -574,7 +574,7 @@ class NpFriendPresenceEvent : public NpFriendImporterEvent {
 public:
 	NpFriendPresenceEvent(NpFriendStorage *storage, const SceNpId &npId, int onlineState,
 			      int transitionKind);
-	virtual ~NpFriendPresenceEvent();
+	virtual ~NpFriendPresenceEvent() {}
 	virtual void Execute();
 
 	static int Create(paf::intrusive_ptr<NpFriendImporterEvent> *outEvent, const SceNpId *npId,
@@ -593,10 +593,6 @@ NpFriendPresenceEvent::NpFriendPresenceEvent(NpFriendStorage *storage, const Sce
 	  m_npId(npId),
 	  m_onlineState(onlineState),
 	  m_transitionKind(transitionKind)
-{
-}
-
-NpFriendPresenceEvent::~NpFriendPresenceEvent()
 {
 }
 
@@ -647,17 +643,13 @@ int NpFriendPresenceEvent::Create(paf::intrusive_ptr<NpFriendImporterEvent> *out
 class NpFriendNetOnlineEvent : public NpFriendImporterEvent {
 public:
 	NpFriendNetOnlineEvent();
-	virtual ~NpFriendNetOnlineEvent();
+	virtual ~NpFriendNetOnlineEvent() {}
 	virtual void Execute();
 
 	static int Create(paf::intrusive_ptr<NpFriendImporterEvent> *outEvent);
 };
 
 NpFriendNetOnlineEvent::NpFriendNetOnlineEvent()
-{
-}
-
-NpFriendNetOnlineEvent::~NpFriendNetOnlineEvent()
 {
 }
 
@@ -686,7 +678,7 @@ int NpFriendNetOnlineEvent::Create(paf::intrusive_ptr<NpFriendImporterEvent> *ou
 class NpFriendSignInEvent : public NpFriendImporterEvent {
 public:
 	explicit NpFriendSignInEvent(int state);
-	virtual ~NpFriendSignInEvent();
+	virtual ~NpFriendSignInEvent() {}
 	virtual void Execute();
 
 	static int Create(paf::intrusive_ptr<NpFriendImporterEvent> *outEvent, int state);
@@ -696,10 +688,6 @@ private:
 };
 
 NpFriendSignInEvent::NpFriendSignInEvent(int state) : m_state(state)
-{
-}
-
-NpFriendSignInEvent::~NpFriendSignInEvent()
 {
 }
 
@@ -822,7 +810,7 @@ int NpFriendSyncBlockedEvent::Create(paf::intrusive_ptr<NpFriendImporterEvent> *
 class NpFriendClearBlockedEvent : public NpFriendImporterEvent {
 public:
 	explicit NpFriendClearBlockedEvent(NpFriendStorage *storage);
-	virtual ~NpFriendClearBlockedEvent();
+	virtual ~NpFriendClearBlockedEvent() {}
 	virtual void Execute();
 
 	static int Create(paf::intrusive_ptr<NpFriendImporterEvent> *outEvent);
@@ -833,10 +821,6 @@ private:
 
 NpFriendClearBlockedEvent::NpFriendClearBlockedEvent(NpFriendStorage *storage)
 	: m_storage(storage)
-{
-}
-
-NpFriendClearBlockedEvent::~NpFriendClearBlockedEvent()
 {
 }
 
@@ -947,7 +931,7 @@ int NpFriendSyncFriendsEvent::Create(paf::intrusive_ptr<NpFriendImporterEvent> *
 class NpFriendClearFriendsEvent : public NpFriendImporterEvent {
 public:
 	explicit NpFriendClearFriendsEvent(NpFriendStorage *storage);
-	virtual ~NpFriendClearFriendsEvent();
+	virtual ~NpFriendClearFriendsEvent() {}
 	virtual void Execute();
 
 	static int Create(paf::intrusive_ptr<NpFriendImporterEvent> *outEvent);
@@ -958,10 +942,6 @@ private:
 
 NpFriendClearFriendsEvent::NpFriendClearFriendsEvent(NpFriendStorage *storage)
 	: m_storage(storage)
-{
-}
-
-NpFriendClearFriendsEvent::~NpFriendClearFriendsEvent()
 {
 }
 
@@ -992,17 +972,13 @@ int NpFriendClearFriendsEvent::Create(paf::intrusive_ptr<NpFriendImporterEvent> 
 class NpFriendUpdateSelfProfileEvent : public NpFriendImporterEvent {
 public:
 	NpFriendUpdateSelfProfileEvent();
-	virtual ~NpFriendUpdateSelfProfileEvent();
+	virtual ~NpFriendUpdateSelfProfileEvent() {}
 	virtual void Execute();
 
 	static int Create(paf::intrusive_ptr<NpFriendImporterEvent> *outEvent);
 };
 
 NpFriendUpdateSelfProfileEvent::NpFriendUpdateSelfProfileEvent()
-{
-}
-
-NpFriendUpdateSelfProfileEvent::~NpFriendUpdateSelfProfileEvent()
 {
 }
 

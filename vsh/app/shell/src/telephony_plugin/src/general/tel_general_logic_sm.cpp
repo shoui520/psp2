@@ -910,21 +910,15 @@ void DefaultFunctionsState::OnEventMediatorComFailure(TelGeneralLogicStateMachin
 
 void DefaultFunctionsState::OnEventMediatorInternalBbmcError(TelGeneralLogicStateMachineContext &ctx)
 {
-	TelGeneralLogicStateMachineState &endState = ctx.getState();
-	ctx.clearState();
-	ctx.getOwner().HandleMediatorInternalBbmcError();
-	ctx.setState(endState);
-	ctx.pushState(Error);
+	ctx.getState().Exit(ctx);
+	ctx.setState(Error);
 	ctx.getState().Entry(ctx);
 }
 
 void DefaultFunctionsState::OnEventMediatorInternalCanNotUseSim(TelGeneralLogicStateMachineContext &ctx)
 {
-	TelGeneralLogicStateMachineState &endState = ctx.getState();
-	ctx.clearState();
-	ctx.getOwner().HandleMediatorInternalCanNotUseSim();
-	ctx.setState(endState);
-	ctx.pushState(Error);
+	ctx.getState().Exit(ctx);
+	ctx.setState(Error);
 	ctx.getState().Entry(ctx);
 }
 

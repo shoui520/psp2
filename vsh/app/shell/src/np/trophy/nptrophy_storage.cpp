@@ -11,6 +11,7 @@
 #include <bXCe/bxce_internal.h>
 #include "nptrophy_storage.h"
 #include "nptrophy_net.h"
+#include "nptrophy_service.h"
 
 namespace {
 
@@ -78,7 +79,7 @@ TrophyDataDirGuard::~TrophyDataDirGuard()
 
 int TrophyDataDirGuard::AcquireUserRoot(TrophyStorageArbiter *arbiter, int userId)
 {
-	int ret = npTrophyArbiterLockUserRoot(arbiter, userId, m_path, sizeof(m_path));
+	int ret = arbiter->LockUserRoot(userId, m_path, sizeof(m_path));
 	if (ret >= 0)
 		m_arbiter = arbiter;
 	return ret;
@@ -87,7 +88,7 @@ int TrophyDataDirGuard::AcquireUserRoot(TrophyStorageArbiter *arbiter, int userI
 int TrophyDataDirGuard::AcquireTitleData(TrophyStorageArbiter *arbiter, int userId,
 					 const TrophyCommId *commId)
 {
-	int ret = npTrophyArbiterLockTitleData(arbiter, userId, commId, m_path, sizeof(m_path));
+	int ret = arbiter->LockTitleData(userId, commId, m_path, sizeof(m_path));
 	if (ret >= 0)
 		m_arbiter = arbiter;
 	return ret;
@@ -96,7 +97,7 @@ int TrophyDataDirGuard::AcquireTitleData(TrophyStorageArbiter *arbiter, int user
 int TrophyDataDirGuard::AcquireTitleBackup(TrophyStorageArbiter *arbiter, int userId,
 					   const TrophyCommId *commId)
 {
-	int ret = npTrophyArbiterLockTitleBackup(arbiter, userId, commId, m_path, sizeof(m_path));
+	int ret = arbiter->LockTitleBackup(userId, commId, m_path, sizeof(m_path));
 	if (ret >= 0)
 		m_arbiter = arbiter;
 	return ret;
@@ -106,7 +107,7 @@ int TrophyDataDirGuard::Release()
 {
 	if (m_arbiter == NULL)
 		return 0;
-	int ret = npTrophyArbiterUnlockPath(m_arbiter, m_path);
+	int ret = m_arbiter->UnlockPath(m_path);
 	m_arbiter = NULL;
 	m_path[0] = '\0';
 	return ret;
@@ -3138,7 +3139,7 @@ int TrophyTitleStorage::EnsureNotInstalledOrRemove(TrophyHandle *handle,
 						   const TrophyCommId *commId)
 {
 	char dataDirPath[256];
-	int userId = npTrophyUserSessionGetUserId(m_session);
+	int userId = m_session->GetUserId();
 	int ret = npTrophyUr0DataDirPath(dataDirPath, userId, commId, kActiveDirSuffix);
 	if (ret < 0)
 		return ret;
@@ -3150,7 +3151,7 @@ int TrophyTitleStorage::EnsureNotInstalledOrRemove(TrophyHandle *handle,
 	if (!exists)
 		return 0;
 
-	return npTrophyUserSessionPurgeTitle(m_session, handle, commId);
+	return m_session->PurgeTitle(handle, commId);
 }
 
 /* 0x812D01CA */
@@ -3186,15 +3187,15 @@ int TrophyTitleStorage::PrepareComponents()
 	}
 	m_titleRecord->Clear();
 
-	m_userStorage = new TrophyUserStorage(npTrophyUserSessionGetArbiter(m_session),
-					      npTrophyUserSessionGetOpenPsId(m_session),
-					      npTrophyUserSessionGetUserId(m_session), &m_commId);
+	m_userStorage = new TrophyUserStorage(m_session->GetArbiter(),
+					      m_session->GetOpenPsId(),
+					      m_session->GetUserId(), &m_commId);
 	if (m_userStorage == NULL) {
 		DestroyComponents();
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 	}
 
-	m_confStorage = new TrophyConfStorage(npTrophyUserSessionGetUserId(m_session), &m_commId);
+	m_confStorage = new TrophyConfStorage(m_session->GetUserId(), &m_commId);
 	if (m_confStorage == NULL) {
 		DestroyComponents();
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
@@ -3208,13 +3209,13 @@ int TrophyTitleStorage::EnsureOpenAndSessionReady(TrophyHandle *handle)
 		return NP_TROPHY_ERR_STORAGE_NOT_OPEN;
 	if (m_titleRecord->IsBroken())
 		return NP_TROPHY_ERR_BROKEN_DATA;
-	return npTrophyUserSessionEnsureReady(m_session, handle, 2);
+	return m_session->EnsureReady(handle, 2);
 }
 
 /* 0x812D02F0 */
 int TrophyTitleStorage::Open(TrophyHandle *handle, uint32_t openFlags)
 {
-	int ret = npTrophyUserSessionEnsureReady(m_session, handle, 2);
+	int ret = m_session->EnsureReady(handle, 2);
 	if (ret < 0)
 		return ret;
 
@@ -3222,7 +3223,7 @@ int TrophyTitleStorage::Open(TrophyHandle *handle, uint32_t openFlags)
 	if (ret < 0)
 		return ret;
 
-	TrophyUserIndexStorage *indexStorage = npTrophyUserSessionGetIndexStorage(m_session);
+	TrophyUserIndexStorage *indexStorage = m_session->GetIndexStorage();
 	ret = indexStorage->GetTitle(handle, &m_commId, m_titleRecord);
 	if (ret == NP_TROPHY_ERR_TITLE_NOT_FOUND) {
 		DestroyComponents();
@@ -3241,7 +3242,7 @@ int TrophyTitleStorage::Open(TrophyHandle *handle, uint32_t openFlags)
 			    ret == NP_TROPHY_ERR_PARAM_INI_CORRUPT ||
 			    ret == NP_TROPHY_ERR_BROKEN_CONF) {
 				m_titleRecord->MarkBroken(0);
-				if (npTrophyUserSessionIsWritable(m_session))
+				if (m_session->IsWritable())
 					indexStorage->UpdateTitle(handle, m_titleRecord, false);
 			}
 			DestroyComponents();
@@ -3250,11 +3251,11 @@ int TrophyTitleStorage::Open(TrophyHandle *handle, uint32_t openFlags)
 	}
 
 	uint32_t userFlags = openFlags & 3u;
-	ret = m_userStorage->Open(handle, userFlags, npTrophyUserSessionGetAccessMode(m_session));
+	ret = m_userStorage->Open(handle, userFlags, m_session->GetAccessMode());
 	if (ret < 0) {
 		if (IsDataCorruptionError(ret)) {
 			m_titleRecord->MarkBroken(0);
-			if (npTrophyUserSessionIsWritable(m_session))
+			if (m_session->IsWritable())
 				indexStorage->UpdateTitle(handle, m_titleRecord, false);
 		}
 		DestroyComponents();
@@ -3276,7 +3277,7 @@ int TrophyTitleStorage::Open(TrophyHandle *handle, uint32_t openFlags)
 /* 0x812D04CA */
 int TrophyTitleStorage::MarkBroken(TrophyHandle *handle, int brokenKind)
 {
-	int ret = npTrophyUserSessionEnsureReady(m_session, handle, 2);
+	int ret = m_session->EnsureReady(handle, 2);
 	if (ret < 0)
 		return ret;
 
@@ -3288,7 +3289,7 @@ int TrophyTitleStorage::MarkBroken(TrophyHandle *handle, int brokenKind)
 		ret = Open(handle, 7u);
 		if (ret >= 0) {
 			m_titleRecord->MarkBroken(0);
-			npTrophyUserSessionGetIndexStorage(m_session)->UpdateTitle(
+			m_session->GetIndexStorage()->UpdateTitle(
 				handle, m_titleRecord, false);
 			ret = Close();
 		}
@@ -3322,7 +3323,7 @@ int TrophyTitleStorage::MarkBroken(TrophyHandle *handle, int brokenKind)
 /* 0x812D063E */
 int TrophyTitleStorage::Uninstall(TrophyHandle *handle)
 {
-	int ret = npTrophyUserSessionEnsureReady(m_session, handle, 2);
+	int ret = m_session->EnsureReady(handle, 2);
 	if (ret < 0)
 		return ret;
 
@@ -3330,8 +3331,8 @@ int TrophyTitleStorage::Uninstall(TrophyHandle *handle)
 	TrophyPowerLock powerLock;
 	powerLock.Lock();
 
-	int userId = npTrophyUserSessionGetUserId(m_session);
-	ret = npTrophyUserSessionGetIndexStorage(m_session)->RemoveTitle(handle, &m_commId);
+	int userId = m_session->GetUserId();
+	ret = m_session->GetIndexStorage()->RemoveTitle(handle, &m_commId);
 	if (ret >= 0)
 		ret = TrophyUserStorage::RemoveDirectory(userId, &m_commId);
 	if (ret >= 0)
@@ -3375,7 +3376,7 @@ int TrophyTitleStorage::PublishUnlockedToSns(TrophyHandle *handle,
 			ret = npTrophyGetSystemLanguage(&sysLang);
 		char iconUrl[516];
 		if (ret >= 0) {
-			TrophyNetClient *netClient = npTrophyUserSessionGetNetClient(m_session);
+			TrophyNetClient *netClient = m_session->GetNetClient();
 			TrophyNetIconStream iconStream;
 			ret = iconStream.OpenTitleIcon(handle, netClient->GetHttpTemplate(), NULL,
 						       &m_commId, sysLang, 0, true, iconUrl);
@@ -3436,7 +3437,7 @@ int TrophyTitleStorage::BuildInitialSyncSession(TrophyHandle *handle,
 						TrophySyncSessionBase **outSession)
 {
 	*outSession = NULL;
-	if (npTrophyServiceIsSyncInGameDisabled())
+	if (g_npTrophyService.IsSyncInGameDisabled())
 		return NP_TROPHY_ERR_GENERIC;
 
 	int online = SceNpManager_A775A452();
@@ -3463,7 +3464,7 @@ int TrophyTitleStorage::BuildInitialSyncSession(TrophyHandle *handle,
 	if (ret >= 0)
 		ret = TrophyTicketClient::FetchNpId(handle, &npId);
 	if (ret >= 0)
-		ret = session->ExecuteWithFilter(handle, npTrophyUserSessionGetNetClient(m_session),
+		ret = session->ExecuteWithFilter(handle, m_session->GetNetClient(),
 						 &npId);
 	if (ret < 0) {
 		delete session;
@@ -3494,7 +3495,7 @@ int TrophyTitleStorage::BuildDownloadSyncSession(TrophyHandle *handle,
 	if (ret >= 0)
 		ret = TrophyTicketClient::FetchNpId(handle, &npId);
 	if (ret >= 0)
-		ret = session->ExecuteWithFilter(handle, npTrophyUserSessionGetNetClient(m_session),
+		ret = session->ExecuteWithFilter(handle, m_session->GetNetClient(),
 						 &npId);
 	if (ret < 0) {
 		delete session;
@@ -3509,7 +3510,7 @@ int TrophyTitleStorage::BuildPeriodicSyncSession(TrophyHandle *handle, const Tro
 						 TrophySyncSessionBase **outSession)
 {
 	*outSession = NULL;
-	if (npTrophyServiceIsSyncInGameDisabled())
+	if (g_npTrophyService.IsSyncInGameDisabled())
 		return NP_TROPHY_ERR_GENERIC;
 
 	int online = SceNpManager_A775A452();
@@ -3525,7 +3526,7 @@ int TrophyTitleStorage::BuildPeriodicSyncSession(TrophyHandle *handle, const Tro
 
 	TrophyHttpTimeouts httpTimeouts = { 30000000u, 30000000u, 30000000u };
 	uint64_t intervalSec = 0;
-	ret = npTrophyUserSessionGetNetClient(m_session)->GetSyncInterval(
+	ret = m_session->GetNetClient()->GetSyncInterval(
 		handle, &intervalSec, &httpTimeouts);
 	if (ret < 0)
 		return ret;
@@ -3553,7 +3554,7 @@ int TrophyTitleStorage::BuildPeriodicSyncSession(TrophyHandle *handle, const Tro
 	if (ret >= 0)
 		ret = TrophyTicketClient::FetchNpId(handle, &npId);
 	if (ret >= 0)
-		ret = session->ExecuteWithFilter(handle, npTrophyUserSessionGetNetClient(m_session),
+		ret = session->ExecuteWithFilter(handle, m_session->GetNetClient(),
 						 &npId);
 	if (ret < 0) {
 		delete session;
@@ -3583,7 +3584,7 @@ int TrophyTitleStorage::BuildUploadSyncSession(TrophyHandle *handle,
 	if (ret >= 0)
 		ret = TrophyTicketClient::FetchNpId(handle, &npId);
 	if (ret >= 0)
-		ret = session->ExecuteWithFilter(handle, npTrophyUserSessionGetNetClient(m_session),
+		ret = session->ExecuteWithFilter(handle, m_session->GetNetClient(),
 						 &npId);
 	if (ret < 0) {
 		delete session;
@@ -3600,8 +3601,8 @@ int TrophyTitleStorage::BackupForUpgrade(TrophyHandle *handle, TrophyTitleBackup
 	TrophyPowerLock powerLock;
 	powerLock.Lock();
 
-	int userId = npTrophyUserSessionGetUserId(m_session);
-	int ret = npTrophyUserSessionGetIndexStorage(m_session)->GetTitle(
+	int userId = m_session->GetUserId();
+	int ret = m_session->GetIndexStorage()->GetTitle(
 		handle, &m_commId, &outBackup->savedRecord);
 	if (ret < 0)
 		return ret;
@@ -3622,7 +3623,7 @@ int TrophyTitleStorage::BackupForUpgrade(TrophyHandle *handle, TrophyTitleBackup
 int TrophyTitleStorage::RestoreFromBackup(TrophyHandle *handle, TrophyTitleBackupState *backup)
 {
 	TrophyNoCancelGuard noCancel(handle);
-	int userId = npTrophyUserSessionGetUserId(m_session);
+	int userId = m_session->GetUserId();
 	int ret = TrophyConfStorage::RestoreDirectories(userId, &m_commId,
 							backup->confBackupFlags);
 	if (ret < 0)
@@ -3631,7 +3632,7 @@ int TrophyTitleStorage::RestoreFromBackup(TrophyHandle *handle, TrophyTitleBacku
 	if (ret < 0)
 		return ret;
 	if (backup->hasIndexRecord != 0) {
-		ret = npTrophyUserSessionGetIndexStorage(m_session)->UpdateTitle(
+		ret = m_session->GetIndexStorage()->UpdateTitle(
 			handle, &backup->savedRecord, false);
 		if (ret < 0)
 			return ret;
@@ -3644,16 +3645,16 @@ int TrophyTitleStorage::RestoreFromBackup(TrophyHandle *handle, TrophyTitleBacku
 int TrophyTitleStorage::InstallFromContext(TrophyHandle *handle, TrophyContext *context,
 					   TrophyConfSource *source, int lang, int *outPlatinumId)
 {
-	int ret = npTrophyUserSessionEnsureReady(m_session, handle, 2);
+	int ret = m_session->EnsureReady(handle, 2);
 	if (ret < 0)
 		return ret;
 
 	const void *serverTag = NULL;
-	ret = npTrophyContextGetServerTag(context, &serverTag);
+	ret = context->GetServerTag(&serverTag);
 	if (ret < 0)
 		return ret;
 
-	int userId = npTrophyUserSessionGetUserId(m_session);
+	int userId = m_session->GetUserId();
 	uint32_t assetMask = 0;
 	ret = TrophyConfStorage::DetermineAssetMask(handle, userId, &assetMask);
 	if (ret < 0)
@@ -3676,7 +3677,7 @@ int TrophyTitleStorage::InstallFromContext(TrophyHandle *handle, TrophyContext *
 
 	ret = npTrophyGetDualTick(&nowTicks);
 	if (ret >= 0)
-		ret = npTrophyContextGetTrialFlag(context, &isTrial);
+		ret = context->GetTrialFlag(&isTrial);
 	if (ret >= 0) {
 		BuildInitialSyncSession(handle, &syncSession);
 		ret = Uninstall(handle);
@@ -3708,7 +3709,7 @@ int TrophyTitleStorage::InstallFromContext(TrophyHandle *handle, TrophyContext *
 			NpTrophyFlagArray syncedTrophies;
 			sceClibMemset(&syncedTrophies, 0, sizeof(syncedTrophies));
 			ret = m_userStorage->ApplyRegisterAndSync(
-				handle, &nowTicks, npTrophyContextGetTitleId(context),
+				handle, &nowTicks, context->GetTitleId(),
 				isTrial != 0, syncSession, &syncFlags, &syncedTrophies,
 				outPlatinumId);
 			if (ret >= 0) {
@@ -3720,7 +3721,7 @@ int TrophyTitleStorage::InstallFromContext(TrophyHandle *handle, TrophyContext *
 						ret = m_userStorage->CommitTransactions(
 							handle, &nowTicks, m_titleRecord);
 					if (ret >= 0)
-						ret = npTrophyUserSessionGetIndexStorage(m_session)
+						ret = m_session->GetIndexStorage()
 							      ->AddTitle(handle, m_titleRecord);
 				}
 				if (ret >= 0) {
@@ -3746,16 +3747,16 @@ int TrophyTitleStorage::InstallFromContext(TrophyHandle *handle, TrophyContext *
 int TrophyTitleStorage::UpgradeFromContext(TrophyHandle *handle, TrophyContext *context,
 					   TrophyConfSource *source, int lang, int *outPlatinumId)
 {
-	int ret = npTrophyUserSessionEnsureReady(m_session, handle, 2);
+	int ret = m_session->EnsureReady(handle, 2);
 	if (ret < 0)
 		return ret;
 
 	const void *serverTag = NULL;
-	ret = npTrophyContextGetServerTag(context, &serverTag);
+	ret = context->GetServerTag(&serverTag);
 	if (ret < 0)
 		return ret;
 
-	int userId = npTrophyUserSessionGetUserId(m_session);
+	int userId = m_session->GetUserId();
 	uint32_t assetMask = 0;
 	ret = TrophyConfStorage::DetermineAssetMask(handle, userId, &assetMask);
 	if (ret < 0)
@@ -3770,8 +3771,8 @@ int TrophyTitleStorage::UpgradeFromContext(TrophyHandle *handle, TrophyContext *
 	if (ret < 0)
 		return ret;
 
-	TrophyUserStorage oldUserStorage(npTrophyUserSessionGetArbiter(m_session),
-					 npTrophyUserSessionGetOpenPsId(m_session), userId,
+	TrophyUserStorage oldUserStorage(m_session->GetArbiter(),
+					 m_session->GetOpenPsId(), userId,
 					 &m_commId);
 	TrophyTitleBackupState backup;
 	sceClibMemset(&backup, 0, sizeof(backup));
@@ -3785,7 +3786,7 @@ int TrophyTitleStorage::UpgradeFromContext(TrophyHandle *handle, TrophyContext *
 
 	ret = npTrophyGetDualTick(&nowTicks);
 	if (ret >= 0)
-		ret = npTrophyContextGetTrialFlag(context, &isTrial);
+		ret = context->GetTrialFlag(&isTrial);
 	if (ret >= 0) {
 		powerLock.Lock();
 		ret = BackupForUpgrade(handle, &backup);
@@ -3799,7 +3800,7 @@ int TrophyTitleStorage::UpgradeFromContext(TrophyHandle *handle, TrophyContext *
 	if (ret >= 0)
 		ret = TrophyConfStorage::RemoveDirectories(userId, &m_commId);
 	if (ret >= 0) {
-		ret = npTrophyUserSessionGetIndexStorage(m_session)->GetTitle(handle, &m_commId,
+		ret = m_session->GetIndexStorage()->GetTitle(handle, &m_commId,
 									      m_titleRecord);
 	}
 	if (ret >= 0) {
@@ -3827,7 +3828,7 @@ int TrophyTitleStorage::UpgradeFromContext(TrophyHandle *handle, TrophyContext *
 			NpTrophyFlagArray syncedTrophies;
 			sceClibMemset(&syncedTrophies, 0, sizeof(syncedTrophies));
 			ret = m_userStorage->ApplyRegisterAndSync(
-				handle, &nowTicks, npTrophyContextGetTitleId(context),
+				handle, &nowTicks, context->GetTitleId(),
 				isTrial != 0, NULL, &syncFlags, &syncedTrophies, outPlatinumId);
 			if (ret >= 0) {
 				{
@@ -3835,7 +3836,7 @@ int TrophyTitleStorage::UpgradeFromContext(TrophyHandle *handle, TrophyContext *
 					ret = m_userStorage->CommitTransactions(handle, &nowTicks,
 										m_titleRecord);
 					if (ret >= 0) {
-						ret = npTrophyUserSessionGetIndexStorage(m_session)
+						ret = m_session->GetIndexStorage()
 							      ->UpdateTitle(handle, m_titleRecord,
 									    false);
 					}
@@ -3864,11 +3865,11 @@ int TrophyTitleStorage::UpgradeFromContext(TrophyHandle *handle, TrophyContext *
 int TrophyTitleStorage::InstallFromNetwork(TrophyHandle *handle, TrophyConfSource *source,
 					   int lang)
 {
-	int ret = npTrophyUserSessionEnsureReady(m_session, handle, 2);
+	int ret = m_session->EnsureReady(handle, 2);
 	if (ret < 0)
 		return ret;
 
-	int userId = npTrophyUserSessionGetUserId(m_session);
+	int userId = m_session->GetUserId();
 	uint32_t assetMask = 0;
 	ret = TrophyConfStorage::DetermineAssetMask(handle, userId, &assetMask);
 	if (ret < 0)
@@ -3932,7 +3933,7 @@ int TrophyTitleStorage::InstallFromNetwork(TrophyHandle *handle, TrophyConfSourc
 						ret = m_userStorage->CommitTransactions(
 							handle, &nowTicks, m_titleRecord);
 					if (ret >= 0)
-						ret = npTrophyUserSessionGetIndexStorage(m_session)
+						ret = m_session->GetIndexStorage()
 							      ->AddTitle(handle, m_titleRecord);
 				}
 				if (ret >= 0) {
@@ -3963,7 +3964,7 @@ int TrophyTitleStorage::RegisterExistingContext(TrophyHandle *handle, TrophyCont
 	if (ret < 0)
 		return ret;
 
-	int userId = npTrophyUserSessionGetUserId(m_session);
+	int userId = m_session->GetUserId();
 	bool needsUx0Refresh = false;
 	ret = m_confStorage->NeedsUx0Refresh(handle, userId, &m_commId, &needsUx0Refresh);
 	if (ret < 0)
@@ -3990,7 +3991,7 @@ int TrophyTitleStorage::RegisterExistingContext(TrophyHandle *handle, TrophyCont
 
 	ret = npTrophyGetDualTick(&nowTicks);
 	if (ret >= 0)
-		ret = npTrophyContextGetTrialFlag(context, &isTrial);
+		ret = context->GetTrialFlag(&isTrial);
 	if (ret >= 0) {
 		BuildPeriodicSyncSession(handle, &nowTicks, &syncSession);
 		NpTrophyFlagArray syncedTrophies;
@@ -4013,7 +4014,7 @@ int TrophyTitleStorage::RegisterExistingContext(TrophyHandle *handle, TrophyCont
 		if (ret >= 0) {
 			uint32_t syncFlags = 0;
 			ret = m_userStorage->ApplyRegisterAndSync(
-				handle, &nowTicks, npTrophyContextGetTitleId(context),
+				handle, &nowTicks, context->GetTitleId(),
 				isTrial != 0, syncSession, &syncFlags, &syncedTrophies,
 				outPlatinumId);
 		}
@@ -4021,7 +4022,7 @@ int TrophyTitleStorage::RegisterExistingContext(TrophyHandle *handle, TrophyCont
 			TrophyNoCancelGuard noCancel(handle);
 			ret = m_userStorage->CommitTransactions(handle, &nowTicks, m_titleRecord);
 			if (ret >= 0)
-				ret = npTrophyUserSessionGetIndexStorage(m_session)->UpdateTitle(
+				ret = m_session->GetIndexStorage()->UpdateTitle(
 					handle, m_titleRecord, false);
 		}
 		if (ret >= 0) {
@@ -4050,13 +4051,13 @@ int TrophyTitleStorage::BuildUnlockParams(TrophyContext *context, bool forceDebu
 	uint8_t unlockAllowed = 1;
 	uint8_t offlineFlag = 0;
 	if (!forceDebug) {
-		ret = npTrophyContextGetTrialFlag(context, &isTrial);
+		ret = context->GetTrialFlag(&isTrial);
 		if (ret < 0)
 			return ret;
-		ret = npTrophyContextGetUnlockAllowed(context, &unlockAllowed);
+		ret = context->GetUnlockAllowed(&unlockAllowed);
 		if (ret < 0)
 			return ret;
-		ret = npTrophyContextGetOfflineFlag(context, &offlineFlag);
+		ret = context->GetOfflineFlag(&offlineFlag);
 		if (ret < 0)
 			return ret;
 	}
@@ -4101,7 +4102,7 @@ int TrophyTitleStorage::UnlockSingleInternal(TrophyHandle *handle, TrophyContext
 		TrophyNoCancelGuard noCancel(handle);
 		ret = m_userStorage->CommitTransactions(handle, &params.ticks, m_titleRecord);
 		if (ret >= 0)
-			ret = npTrophyUserSessionGetIndexStorage(m_session)->UpdateTitle(
+			ret = m_session->GetIndexStorage()->UpdateTitle(
 				handle, m_titleRecord, false);
 	}
 	if (ret < 0)
@@ -4117,7 +4118,7 @@ int TrophyTitleStorage::UnlockTrophy(TrophyHandle *handle, TrophyContext *contex
 {
 	if (m_titleRecord == NULL)
 		return NP_TROPHY_ERR_STORAGE_NOT_OPEN;
-	int ret = npTrophyUserSessionEnsureReady(m_session, handle, 2);
+	int ret = m_session->EnsureReady(handle, 2);
 	if (ret < 0)
 		return ret;
 	return UnlockSingleInternal(handle, context, trophyId, false, outPlatinumId);
@@ -4156,7 +4157,7 @@ int TrophyTitleStorage::UnlockGroupInternal(TrophyHandle *handle, TrophyContext 
 		TrophyNoCancelGuard noCancel(handle);
 		ret = m_userStorage->CommitTransactions(handle, &params.ticks, m_titleRecord);
 		if (ret >= 0)
-			ret = npTrophyUserSessionGetIndexStorage(m_session)->UpdateTitle(
+			ret = m_session->GetIndexStorage()->UpdateTitle(
 				handle, m_titleRecord, false);
 	}
 	if (ret < 0)
@@ -4199,7 +4200,7 @@ int TrophyTitleStorage::UnlockAllInternal(TrophyHandle *handle, TrophyContext *c
 		TrophyNoCancelGuard noCancel(handle);
 		ret = m_userStorage->CommitTransactions(handle, &params.ticks, m_titleRecord);
 		if (ret >= 0)
-			ret = npTrophyUserSessionGetIndexStorage(m_session)->UpdateTitle(
+			ret = m_session->GetIndexStorage()->UpdateTitle(
 				handle, m_titleRecord, false);
 	}
 	if (ret < 0)
@@ -4215,7 +4216,7 @@ int TrophyTitleStorage::DebugUnlock(TrophyHandle *handle, const TrophyDebugTroph
 {
 	if (m_titleRecord == NULL)
 		return NP_TROPHY_ERR_STORAGE_NOT_OPEN;
-	int ret = npTrophyUserSessionEnsureReady(m_session, handle, 2);
+	int ret = m_session->EnsureReady(handle, 2);
 	if (ret < 0)
 		return ret;
 	if (target->scope == 1)
@@ -4256,7 +4257,7 @@ int TrophyTitleStorage::LockSingleInternal(TrophyHandle *handle, int trophyId, i
 		TrophyNoCancelGuard noCancel(handle);
 		ret = m_userStorage->CommitTransactions(handle, &ticks, m_titleRecord);
 		if (ret >= 0)
-			ret = npTrophyUserSessionGetIndexStorage(m_session)->UpdateTitle(
+			ret = m_session->GetIndexStorage()->UpdateTitle(
 				handle, m_titleRecord, false);
 	}
 	if (ret < 0)
@@ -4295,7 +4296,7 @@ int TrophyTitleStorage::LockGroupInternal(TrophyHandle *handle, int groupId, int
 		TrophyNoCancelGuard noCancel(handle);
 		ret = m_userStorage->CommitTransactions(handle, &ticks, m_titleRecord);
 		if (ret >= 0)
-			ret = npTrophyUserSessionGetIndexStorage(m_session)->UpdateTitle(
+			ret = m_session->GetIndexStorage()->UpdateTitle(
 				handle, m_titleRecord, false);
 	}
 	if (ret < 0)
@@ -4334,7 +4335,7 @@ int TrophyTitleStorage::LockAllInternal(TrophyHandle *handle, int *outPlatinumId
 		TrophyNoCancelGuard noCancel(handle);
 		ret = m_userStorage->CommitTransactions(handle, &ticks, m_titleRecord);
 		if (ret >= 0)
-			ret = npTrophyUserSessionGetIndexStorage(m_session)->UpdateTitle(
+			ret = m_session->GetIndexStorage()->UpdateTitle(
 				handle, m_titleRecord, false);
 	}
 	if (ret < 0)
@@ -4350,7 +4351,7 @@ int TrophyTitleStorage::DebugLock(TrophyHandle *handle, const TrophyDebugTrophyT
 {
 	if (m_titleRecord == NULL)
 		return NP_TROPHY_ERR_STORAGE_NOT_OPEN;
-	int ret = npTrophyUserSessionEnsureReady(m_session, handle, 2);
+	int ret = m_session->EnsureReady(handle, 2);
 	if (ret < 0)
 		return ret;
 	if (target->scope == 1)
@@ -4398,7 +4399,7 @@ int TrophyTitleStorage::SyncUpload(TrophyHandle *handle, uint32_t *outSyncFlags,
 			TrophyNoCancelGuard noCancel(handle);
 			ret = m_userStorage->CommitTransactions(handle, &ticks, m_titleRecord);
 			if (ret >= 0)
-				ret = npTrophyUserSessionGetIndexStorage(m_session)->UpdateTitle(
+				ret = m_session->GetIndexStorage()->UpdateTitle(
 					handle, m_titleRecord, false);
 		}
 		if (ret >= 0) {
@@ -4449,7 +4450,7 @@ int TrophyTitleStorage::SyncDownload(TrophyHandle *handle, uint32_t *outSyncFlag
 			TrophyNoCancelGuard noCancel(handle);
 			ret = m_userStorage->CommitTransactions(handle, &ticks, m_titleRecord);
 			if (ret >= 0)
-				ret = npTrophyUserSessionGetIndexStorage(m_session)->UpdateTitle(
+				ret = m_session->GetIndexStorage()->UpdateTitle(
 					handle, m_titleRecord, false);
 		}
 		if (ret >= 0) {
@@ -4489,7 +4490,7 @@ int TrophyTitleStorage::GetTitleInfo(TrophyHandle *handle, void *outTitleInfo)
 {
 	if (m_titleRecord == NULL)
 		return NP_TROPHY_ERR_STORAGE_NOT_OPEN;
-	int ret = npTrophyUserSessionEnsureReady(m_session, handle, 2);
+	int ret = m_session->EnsureReady(handle, 2);
 	if (ret < 0)
 		return ret;
 	m_titleRecord->ExportTitleInfo(outTitleInfo);
@@ -4501,7 +4502,7 @@ int TrophyTitleStorage::GetSyncInfo(TrophyHandle *handle, void *outSyncInfo)
 {
 	if (m_titleRecord == NULL)
 		return NP_TROPHY_ERR_STORAGE_NOT_OPEN;
-	int ret = npTrophyUserSessionEnsureReady(m_session, handle, 2);
+	int ret = m_session->EnsureReady(handle, 2);
 	if (ret < 0)
 		return ret;
 	m_titleRecord->ExportSyncInfo(outSyncInfo);

@@ -641,8 +641,6 @@ public:
 	void HandleMediatorComFailure();
 	void HandleMediatorInternalShutdown();
 	void HandleMediatorInternalSimLockError();
-	void HandleMediatorInternalBbmcError();
-	void HandleMediatorInternalCanNotUseSim();
 	void HandleMediatorInternalExitFromErrorState();
 	void HandleMediatorInternalReTurnOn();
 	void HandleMediatorInternalResume();

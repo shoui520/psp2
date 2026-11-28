@@ -669,38 +669,6 @@ int TrophyStorageArbiter::UnlockPath(const char *path)
 	return NP_TROPHY_ERR_ARBITER_NOT_FOUND;
 }
 
-/* Arbiter bridge functions declared in nptrophy_storage.h */
-int npTrophyArbiterLockUserRoot(TrophyStorageArbiter *arbiter, int userId, char *outPath,
-				SceSize outSize)
-{
-	if (arbiter == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-	return arbiter->LockUserRoot(userId, outPath, outSize);
-}
-
-int npTrophyArbiterLockTitleData(TrophyStorageArbiter *arbiter, int userId,
-				 const TrophyCommId *commId, char *outPath, SceSize outSize)
-{
-	if (arbiter == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-	return arbiter->LockTitleData(userId, commId, outPath, outSize);
-}
-
-int npTrophyArbiterLockTitleBackup(TrophyStorageArbiter *arbiter, int userId,
-				   const TrophyCommId *commId, char *outPath, SceSize outSize)
-{
-	if (arbiter == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-	return arbiter->LockTitleBackup(userId, commId, outPath, outSize);
-}
-
-int npTrophyArbiterUnlockPath(TrophyStorageArbiter *arbiter, const char *path)
-{
-	if (arbiter == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-	return arbiter->UnlockPath(path);
-}
-
 /* =========================================================================
  * TrophyUserSession (0x812CE5B0..0x812CF21F)
  * ========================================================================= */
@@ -1165,57 +1133,6 @@ int TrophyUserSession::DebugMarkTitleBroken(const TrophyCommId *commId, int brok
 	}
 	delete tempHandle;
 	return ret;
-}
-
-/* UserSession bridge functions declared in nptrophy_storage.h */
-int npTrophyUserSessionEnsureReady(TrophyUserSession *session, TrophyHandle *handle, int mode)
-{
-	if (session == NULL)
-		return NP_TROPHY_ERR_USER_SESSION_NOT_OPEN;
-	return session->EnsureReady(handle, mode);
-}
-
-int npTrophyUserSessionGetUserId(const TrophyUserSession *session)
-{
-	return (session != NULL) ? session->GetUserId() : 0;
-}
-
-TrophyStorageArbiter *npTrophyUserSessionGetArbiter(const TrophyUserSession *session)
-{
-	return (session != NULL) ? session->GetArbiter() : NULL;
-}
-
-TrophyUserIndexStorage *npTrophyUserSessionGetIndexStorage(const TrophyUserSession *session)
-{
-	return (session != NULL) ? session->GetIndexStorage() : NULL;
-}
-
-TrophyNetClient *npTrophyUserSessionGetNetClient(const TrophyUserSession *session)
-{
-	return (session != NULL) ? session->GetNetClient() : NULL;
-}
-
-const SceKernelOpenPsId *npTrophyUserSessionGetOpenPsId(const TrophyUserSession *session)
-{
-	return (session != NULL) ? session->GetOpenPsId() : NULL;
-}
-
-int npTrophyUserSessionGetAccessMode(const TrophyUserSession *session)
-{
-	return (session != NULL) ? session->GetAccessMode() : 1;
-}
-
-bool npTrophyUserSessionIsWritable(const TrophyUserSession *session)
-{
-	return (session != NULL) ? session->IsWritable() : false;
-}
-
-int npTrophyUserSessionPurgeTitle(TrophyUserSession *session, TrophyHandle *handle,
-				  const TrophyCommId *commId)
-{
-	if (session == NULL)
-		return NP_TROPHY_ERR_USER_SESSION_NOT_OPEN;
-	return session->PurgeTitle(handle, commId);
 }
 
 /* =========================================================================

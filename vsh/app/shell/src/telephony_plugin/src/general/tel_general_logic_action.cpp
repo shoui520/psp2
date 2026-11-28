@@ -902,16 +902,6 @@ void TelGeneralLogicAction::HandleMediatorInternalSimLockError()
 	SetErrorFlag(TEL_ERR_BIT_SIM_BLOCKED);
 }
 
-void TelGeneralLogicAction::HandleMediatorInternalBbmcError()
-{
-	SetErrorFlag(TEL_ERR_BIT_BBMC);
-}
-
-void TelGeneralLogicAction::HandleMediatorInternalCanNotUseSim()
-{
-	SetErrorFlag(TEL_ERR_BIT_SIM_UNUSABLE);
-}
-
 void TelGeneralLogicAction::HandleMediatorInternalExitFromErrorState()
 {
 	NotifyConditionError();

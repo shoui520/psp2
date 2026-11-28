@@ -1263,33 +1263,6 @@ int vshRtcGetCurrentSecureTick(SceRtcTick *tick);
 int SceNpManager_A775A452(void);
 }
 
-/* Batch 4 service / arbiter / context bridge helpers */
-bool npTrophyServiceIsSyncInGameDisabled();
-int npTrophyUserSessionEnsureReady(TrophyUserSession *session, TrophyHandle *handle, int mode);
-int npTrophyUserSessionGetUserId(const TrophyUserSession *session);
-TrophyStorageArbiter *npTrophyUserSessionGetArbiter(const TrophyUserSession *session);
-TrophyUserIndexStorage *npTrophyUserSessionGetIndexStorage(const TrophyUserSession *session);
-TrophyNetClient *npTrophyUserSessionGetNetClient(const TrophyUserSession *session);
-const SceKernelOpenPsId *npTrophyUserSessionGetOpenPsId(const TrophyUserSession *session);
-int npTrophyUserSessionGetAccessMode(const TrophyUserSession *session);
-bool npTrophyUserSessionIsWritable(const TrophyUserSession *session);
-int npTrophyUserSessionPurgeTitle(TrophyUserSession *session, TrophyHandle *handle,
-				  const TrophyCommId *commId);
-
-int npTrophyArbiterLockUserRoot(TrophyStorageArbiter *arbiter, int userId, char *outPath,
-				SceSize outSize);
-int npTrophyArbiterLockTitleData(TrophyStorageArbiter *arbiter, int userId,
-				 const TrophyCommId *commId, char *outPath, SceSize outSize);
-int npTrophyArbiterLockTitleBackup(TrophyStorageArbiter *arbiter, int userId,
-				   const TrophyCommId *commId, char *outPath, SceSize outSize);
-int npTrophyArbiterUnlockPath(TrophyStorageArbiter *arbiter, const char *path);
-
-int npTrophyContextGetServerTag(const TrophyContext *context, const void **outTag);
-int npTrophyContextGetTrialFlag(const TrophyContext *context, uint8_t *outIsTrial);
-int npTrophyContextGetUnlockAllowed(const TrophyContext *context, uint8_t *outAllowed);
-int npTrophyContextGetOfflineFlag(const TrophyContext *context, uint8_t *outOffline);
-const char *npTrophyContextGetTitleId(const TrophyContext *context);
-
 /* SceNpSnsFb internal bridge helpers (0x81338C08, 0x81338C26, 0x81339D6A, 0x8133CC14) */
 int npSnsFbIsEnabled(int *outEnabled);
 int npSnsFbCreateContext();
