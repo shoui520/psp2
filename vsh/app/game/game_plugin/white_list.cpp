@@ -1188,7 +1188,8 @@ int gameWhiteListDownload(void)
  * Whether a list lets titleId start: everything when /CONFIG/SYSTEM/launch_check is set,
  * otherwise what a white list lists or a black list does not (0x810A484E)
  */
-static int gameWhiteListCheck(const string &path, const string &titleId, bool *allowed)
+static __attribute__((noinline)) int gameWhiteListCheck(const string &path, const string &titleId,
+							bool *allowed)
 {
 #ifdef FW_TYPE_CEX
 	*allowed = false;
