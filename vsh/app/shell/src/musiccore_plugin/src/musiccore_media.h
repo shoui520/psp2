@@ -66,7 +66,7 @@ extern LocalCacheIo *createLocalCacheIoEx(const char *path, int chunkSize, int b
 /* ===== MP3 media & stream parser (musiccore_mp3_media.cpp) ===== */
 
 struct Mp3ParserInterface {
-    virtual ~Mp3ParserInterface();
+    virtual ~Mp3ParserInterface() = 0;
     virtual int readFirstFrame(Mp3FramePacket *outPacket, int *outErr) = 0;
     virtual int readNextFrame(Mp3FramePacket *outPacket, int *outErr) = 0;
     virtual int seekToTimeMs(unsigned int targetMs, Mp3FramePacket *outPacket, int *outErr) = 0;

@@ -675,7 +675,6 @@ protected:
 class TrophyNetSyncBatch : public TrophySyncSessionBase {
 public:
 	TrophyNetSyncBatch() {}
-	virtual ~TrophyNetSyncBatch() {}
 
 	int AddTitle(const TrophyCommId *commId, uint32_t maxTransEntries,
 		     TrophySyncTitleRequestBase **outRequest);

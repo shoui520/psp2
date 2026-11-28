@@ -243,7 +243,6 @@ public:
 class UriMediaList : public MediaListBase {
 public:
     UriMediaList(MediaEntryPool *entryPool, int shuffleMode, OrderListFactory *orderFactory);
-    virtual ~UriMediaList();
 
     virtual void setEntryTrackId(int index, int64_t trackId);
     virtual int checkPlayableAt(int index, int *outStatus);

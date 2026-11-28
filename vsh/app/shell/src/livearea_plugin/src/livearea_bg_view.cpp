@@ -15,7 +15,6 @@
 class LiveAreaBgItem : public filelist::BasicVisualizer {
 public:
 	LiveAreaBgItem(paf::ui::Widget *parent, paf::ui::ListItem **outWidget);
-	virtual ~LiveAreaBgItem();
 	virtual void Stop();
 };
 
@@ -34,11 +33,6 @@ LiveAreaBgItem::LiveAreaBgItem(paf::ui::Widget *parent, paf::ui::ListItem **outW
 		AttachListItemEvents(widget);
 		widget->Show(0xff, NULL, NULL, 0.0f);
 	}
-}
-
-/* 0x811B73F4 */
-LiveAreaBgItem::~LiveAreaBgItem()
-{
 }
 
 /* 0x811B7424 */

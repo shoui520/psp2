@@ -138,12 +138,20 @@ private:
 	uint64_t m_cursor;
 };
 
-class TrophyTrpArchive : public TrophyHeapObject {
+class TrophyTrpArchive {
 	friend class TrophyTrpFileStream;
 
 public:
+	static inline __attribute__((always_inline)) void *operator new(size_t size)
+	{
+		return TrophyHeapObject::operator new(size);
+	}
+	static inline __attribute__((always_inline)) void operator delete(void *ptr)
+	{
+		TrophyHeapObject::operator delete(ptr);
+	}
 	TrophyTrpArchive();
-	virtual ~TrophyTrpArchive();
+	~TrophyTrpArchive();
 
 	int Open(TrophyHandle *handle, const char *trpPath, bool verifySha1);
 	int Close();

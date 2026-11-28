@@ -797,14 +797,6 @@ void BxceSaxHandler::onEndDocument(void *userData)
 	(void)userData;
 }
 
-int BxceSaxHandler::onXmlDeclaration(void *userData, const char *version, SceSize versionLen)
-{
-	(void)userData;
-	(void)version;
-	(void)versionLen;
-	return 0;
-}
-
 /* Auth / getLoggedInUser XML tag table (0x8154950C) */
 enum NpSnsFbAuthXmlTag {
 	FB_AUTH_TAG_NONE			= 0,

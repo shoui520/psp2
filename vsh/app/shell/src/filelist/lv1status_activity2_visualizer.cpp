@@ -2116,12 +2116,6 @@ void Lv1StatusActivityVisualizer::UpdateCard()
 	}
 }
 
-void Lv1StatusActivityVisualizer::Stop()
-{
-	Live2Visualizer::Stop();
-	CloseErrorDialog();
-}
-
 /* 0x8134F9F2 */
 paf::graph::TextObj *Lv1StatusActivityVisualizer::GetBodyTextObj(paf::ui::Widget *panel)
 {
@@ -2313,10 +2307,6 @@ Lv1StatusVisualizerFactory::Lv1StatusVisualizerFactory(paf::Plugin *plugin,
 						       paf::cache::CacheManager *cacheManager)
 	: m_plugin(plugin),
 	  m_cacheManager(cacheManager)
-{
-}
-
-Lv1StatusVisualizerFactory::~Lv1StatusVisualizerFactory()
 {
 }
 

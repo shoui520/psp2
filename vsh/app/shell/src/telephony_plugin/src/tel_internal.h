@@ -229,7 +229,6 @@ public:
 	TelSmsReceiver(TelBbmcAdapterInterface *bbmcAdapter,
 		       TelSmsDbManager *dbManager,
 		       TelSmsPduParser *pduParser);
-	virtual ~TelSmsReceiver() {}
 
 	virtual TelephonyResult Initialize();
 	virtual TelephonyResult Terminate() { return TelephonyResult(TEL_OK); }
@@ -259,7 +258,6 @@ public:
 	TelSmsSender(TelBbmcAdapterInterface *bbmcAdapter,
 		     TelSmsDbManager *dbManager,
 		     TelSmsPduGenerator *pduGenerator);
-	virtual ~TelSmsSender() {}
 
 	virtual TelephonyResult Initialize() { return TelephonyResult(TEL_OK); }
 	virtual TelephonyResult Terminate() { return TelephonyResult(TEL_OK); }

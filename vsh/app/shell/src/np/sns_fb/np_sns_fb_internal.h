@@ -265,7 +265,13 @@ public:
 				      SceSize entityLen);
 	virtual int onCdataSection(void *userData, const char *text, SceSize textLen);
 	virtual void onEndDocument(void *userData);
-	virtual int onXmlDeclaration(void *userData, const char *version, SceSize versionLen);
+	virtual int onXmlDeclaration(void *userData, const char *version, SceSize versionLen)
+	{
+		(void)userData;
+		(void)version;
+		(void)versionLen;
+		return 0;
+	}
 };
 
 /* bXCe SAX parser handle (216 bytes = 0xD8, allocated via ScebXCe_B8DDE741) */

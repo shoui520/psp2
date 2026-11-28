@@ -640,7 +640,6 @@ public:
 			       paf::cache::CacheManager *cacheManager,
 			       const paf::common::SharedPtr<Live2Iterator> &iterator,
 			       SceInt64 cellId);
-	virtual ~BaseActivityVisualizer();
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;
@@ -658,7 +657,10 @@ public:
 	{
 		return m_displayMode;
 	}
-	void UpdateCategory();
+	inline __attribute__((always_inline)) void UpdateCategory()
+	{
+		m_category = ClassifyUriCategory(m_record);
+	}
 
 	static int CreateActivityImageCache(const paf::string &url,
 					    paf::intrusive_ptr<paf::cache::CacheImageInterface> &outRef,
@@ -766,7 +768,6 @@ public:
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;
-	virtual void Stop();
 	virtual void OnRecordUpdated();
 
 	virtual paf::graph::TextObj *GetBodyTextObj(paf::ui::Widget *panel);
@@ -816,7 +817,6 @@ public:
 class Lv1StatusVisualizerFactory : public Live2VisualizerFactory {
 public:
 	Lv1StatusVisualizerFactory(paf::Plugin *plugin, paf::cache::CacheManager *cacheManager);
-	virtual ~Lv1StatusVisualizerFactory();
 
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
 		paf::ui::Widget *parent,

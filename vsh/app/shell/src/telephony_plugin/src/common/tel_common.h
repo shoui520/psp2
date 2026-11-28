@@ -440,7 +440,7 @@ protected:
 class TelRegistoryAttributeBase : public TelAttributeStore {
 public:
 	TelRegistoryAttributeBase();
-	virtual ~TelRegistoryAttributeBase() {}
+	virtual ~TelRegistoryAttributeBase() = 0;
 
 	virtual TelephonyResult Initialize();
 	virtual TelephonyResult Terminate();
@@ -460,11 +460,13 @@ protected:
 	paf::thread::Mutex m_mutex;
 };
 
+inline TelRegistoryAttributeBase::~TelRegistoryAttributeBase() {}
+
 /* In-memory temporary attribute store base class (0x813E3714..0x813E446F) */
 class TelTemporaryAttributeBase : public TelAttributeStore {
 public:
 	TelTemporaryAttributeBase();
-	virtual ~TelTemporaryAttributeBase() {}
+	virtual ~TelTemporaryAttributeBase() = 0;
 
 	virtual TelephonyResult Initialize() { return TelephonyResult(TEL_OK); }
 	virtual TelephonyResult Terminate();
@@ -487,6 +489,8 @@ protected:
 	paf::map<int, TelAttributeValue> m_values;
 	paf::thread::Mutex m_mutex;
 };
+
+inline TelTemporaryAttributeBase::~TelTemporaryAttributeBase() {}
 
 /* Calendar DateTime wrapper (0x813DD098..0x813DD647) */
 class TelDateTime {

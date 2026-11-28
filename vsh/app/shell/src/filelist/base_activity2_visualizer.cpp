@@ -195,10 +195,6 @@ BaseActivityVisualizer::BaseActivityVisualizer(
 {
 }
 
-BaseActivityVisualizer::~BaseActivityVisualizer()
-{
-}
-
 /* 0x8135CCA8 */
 void BaseActivityVisualizer::OnRecordCleared()
 {
@@ -510,11 +506,6 @@ int BaseActivityVisualizer::ClassifyUriCategory(
 }
 
 /* 0x8134A0A0 */
-void BaseActivityVisualizer::UpdateCategory()
-{
-	m_category = ClassifyUriCategory(m_record);
-}
-
 /* 0x8134A364 */
 void BaseActivityVisualizer::LaunchActionUri(
 	const paf::intrusive_ptr<Live2Record> &record,

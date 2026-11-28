@@ -673,7 +673,6 @@ extern int liveareaEnqueueContentParserJob(paf::common::SharedPtr<paf::job::JobI
 class LiveAreaBgFactory : public filelist::NullVisualizerFactory {
 public:
 	LiveAreaBgFactory();
-	virtual ~LiveAreaBgFactory() {}
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
 		paf::ui::Widget *parent, int index);
 	virtual paf::math::v4 GetItemSize();

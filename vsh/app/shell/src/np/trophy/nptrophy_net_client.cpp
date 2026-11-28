@@ -747,7 +747,15 @@ inline __attribute__((always_inline)) SyncRespRarityNode::SyncRespRarityNode() :
 	sceClibMemset(&rarity, 0, sizeof(rarity));
 }
 
-struct SyncRespTitleNode : public TrophyHeapObject {
+struct SyncRespTitleNode {
+	static inline __attribute__((always_inline)) void *operator new(size_t size)
+	{
+		return TrophyHeapObject::operator new(size);
+	}
+	static inline __attribute__((always_inline)) void operator delete(void *ptr)
+	{
+		TrophyHeapObject::operator delete(ptr);
+	}
 	SyncRespTitleNode *next;
 	SyncRespTitleNode *prev;
 	TrophySyncResultTitleMeta meta;

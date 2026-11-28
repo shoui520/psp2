@@ -1368,8 +1368,6 @@ UriMediaList::UriMediaList(MediaEntryPool *entryPool, int shuffleMode, OrderList
     m_listLock.Unlock();
 }
 
-UriMediaList::~UriMediaList() {}
-
 /* 0x811F1DAC */
 int UriMediaList::checkPlayableAt(int index, int *outStatus)
 {
