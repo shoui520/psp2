@@ -49,20 +49,6 @@ int telCountSetBits(SceUInt32 mask)
 }
 
 /* TelBbmcNotifyQueue */
-TelBbmcNotifyQueue::TelBbmcNotifyQueue(const char *name, SceSize maxCount)
-	: m_maxCount(maxCount),
-	  m_active(false),
-	  m_mutex(name, 0),
-	  m_notFullCond(m_mutex, "TelNotifyNotFull", 0),
-	  m_notEmptyCond(m_mutex, "TelNotifyNotEmpty", 0)
-{
-}
-
-TelBbmcNotifyQueue::~TelBbmcNotifyQueue()
-{
-	Deactivate();
-}
-
 void TelBbmcNotifyQueue::Activate()
 {
 	m_mutex.Lock();

@@ -62,7 +62,7 @@ public:
 	int Start();
 	int Join(int *outExitCode);
 	void Delete();
-	bool IsStarted() const;
+	inline __attribute__((always_inline)) bool IsStarted() const { return m_started != 0; }
 
 protected:
 	static int ThreadEntry(SceSize args, void *argp);
@@ -437,7 +437,10 @@ static inline __attribute__((always_inline)) int npJobQueueInit(NpJobQueue *queu
 {
 	return queue->Init(name, attr, stackSize);
 }
-extern int npJobQueueStart(NpJobQueue *queue);								/* 0x81341444 */
+static inline __attribute__((always_inline)) int npJobQueueStart(NpJobQueue *queue)
+{
+	return queue->Start();
+}
 static inline __attribute__((always_inline)) int npJobQueueEnqueue(NpJobQueue *queue, int reqHandle,
 								   NpJobBase *job)
 {

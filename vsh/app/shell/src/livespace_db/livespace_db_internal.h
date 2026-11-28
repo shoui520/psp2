@@ -384,7 +384,12 @@ struct HomeProperty {
 };
 
 /* the system applications a theme gives icons to; their count goes to *count */
-const char *const *LsdbThemeGetSystemTitleIds(unsigned int *count);
+extern const char *const g_themeSystemTitleIds[20];
+static inline __attribute__((always_inline)) const char *const *LsdbThemeGetSystemTitleIds(unsigned int *count)
+{
+	*count = 20;
+	return g_themeSystemTitleIds;
+}
 
 /* an installed theme: its folder and its theme.xml */
 struct StartScreenProperty {

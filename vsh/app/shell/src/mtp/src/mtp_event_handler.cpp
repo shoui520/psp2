@@ -36,10 +36,10 @@ extern int mtpIsUsbError1Open(void);				/* 0x811CA588 */
 extern int mtpRegisterHandler(void *handler);			/* 0x812B1C22 */
 extern int mtpIsDialogSuppressed(void);				/* 0x812B1C4A */
 extern int mtpIsCmaActive(void);				/* 0x812B1C6A */
-extern int mtpRegisterAccountLinkCb(void (*cb)(const void *, int)); /* 0x813BFDD4 */
+struct AccountLinkCheckResult;
+extern void mtpStartAccountLinkCheck(void (*cb)(const AccountLinkCheckResult *, void *), void *userData); /* 0x813BFDD4 */
 extern void mtpJobQueueInit(paf::job::JobQueue::Option *opt);	/* 0x813C028C */
 extern void mtpJobQueueFini(void);				/* 0x813C0322 */
-extern paf::job::JobQueue *shellGetMtpJobQueue(void);		/* 0x81488474[146] */
 
 class MtpEventHandler;
 
@@ -274,11 +274,11 @@ void MtpEventHandler::onCmaDeactivated()
 static void mtpOnAccountLinkResult(const void *info, int result)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(new MtpNotifyAccountLinkJob(info, result));
-	shellGetMtpJobQueue()->Enqueue(job);
+	paf::job::JobQueue::default_queue->Enqueue(job);
 }
 
 /* 0x811C9EFA */
 void MtpEventHandler::onHostReady()
 {
-	mtpRegisterAccountLinkCb(mtpOnAccountLinkResult);
+	mtpStartAccountLinkCheck(reinterpret_cast<void (*)(const AccountLinkCheckResult *, void *)>(mtpOnAccountLinkResult), NULL);
 }

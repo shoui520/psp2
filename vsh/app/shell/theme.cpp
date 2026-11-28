@@ -32,11 +32,12 @@
 #include "src/livespace_db/livespace_db.h"
 #include "src/livespace_db/lsdb_keys.h"
 
-extern const char *const *LsdbThemeGetSystemTitleIds(unsigned int *count);
+extern const char *const g_themeSystemTitleIds[20];
 
 const char **shellThemeGetIconTitles(SceUInt32 *count)
 {
-	return const_cast<const char **>(LsdbThemeGetSystemTitleIds(count));
+	*count = 20;
+	return const_cast<const char **>(g_themeSystemTitleIds);
 }
 
 /* 0x813BC6F4 */

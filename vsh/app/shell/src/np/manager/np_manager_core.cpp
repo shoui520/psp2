@@ -957,11 +957,6 @@ int shellCallbackTableAdd(void (*callback)(int, void *), void *userData)
 		reinterpret_cast<NpAccountEventCallback>(callback), userData);
 }
 
-bool shellActivityIsEnabled(void)
-{
-	return npAccountIsSignedIn() != 0;
-}
-
 /* 0x813277B8 */
 int npAccountUnregisterNetCallback(int callbackId)
 {

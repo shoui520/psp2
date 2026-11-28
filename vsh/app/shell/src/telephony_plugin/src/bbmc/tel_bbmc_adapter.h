@@ -467,8 +467,18 @@ struct TelBbmcNotifyItem {
 /* Bounded single-priority FIFO queue for TelBbmcNotifyItem */
 class TelBbmcNotifyQueue {
 public:
-	TelBbmcNotifyQueue(const char *name, SceSize maxCount);
-	~TelBbmcNotifyQueue();
+	inline __attribute__((always_inline)) TelBbmcNotifyQueue(const char *name, SceSize maxCount)
+		: m_maxCount(maxCount),
+		  m_active(false),
+		  m_mutex(name, 0),
+		  m_notFullCond(m_mutex, "TelNotifyNotFull", 0),
+		  m_notEmptyCond(m_mutex, "TelNotifyNotEmpty", 0)
+	{
+	}
+	inline __attribute__((always_inline)) ~TelBbmcNotifyQueue()
+	{
+		Deactivate();
+	}
 
 	void Activate();
 	void Deactivate();
@@ -487,7 +497,12 @@ private:
 /* Typed event subclasses notified by TelBbmcAdapter (0x81540C44 / C68 / C8C) */
 class TelBbmcNetworkEvent : public TelEventInfo {
 public:
-	TelBbmcNetworkEvent();
+	inline __attribute__((always_inline)) TelBbmcNetworkEvent()
+		: TelEventInfo(TEL_BBMC_EVENT_NETWORK_INFO, -1, -1),
+		  m_networkInfo()
+	{
+		SetCategory(11);
+	}
 	TelBbmcNetworkEvent(const TelBbmcNetworkEvent &src);
 	virtual ~TelBbmcNetworkEvent();
 	virtual paf::common::SharedPtr<TelObject> Clone() const;
@@ -846,7 +861,10 @@ public:
 	TelephonyResult GetNetworkScanInfo(SceBbmcNetworkScanInfo *outScan);
 	TelephonyResult SetNetworkRegistration(const SceBbmcNetworkRegistration *reg);
 	TelephonyResult RefreshNetworkInfo();
-	TelephonyResult SetRssiThresholds(const SceBbmcRssiThresholdList *thresholds);
+	inline __attribute__((always_inline)) TelephonyResult SetRssiThresholds(const SceBbmcRssiThresholdList *thresholds)
+	{
+		return SetupSetValue(7, thresholds, sizeof(*thresholds));
+	}
 	TelephonyResult GetRawNetworkInfo(SceBbmcNetworkInfo *outRaw);
 	TelephonyResult GetLastRejectCause(SceBbmcRejectCause *outCause);
 	TelephonyResult GetLatestArchiveVersion(SceUInt32 *outVersion);

@@ -3227,13 +3227,6 @@ int npImpsCoreConnectProcess(SceUID processId, NpImpsCoreConnectCallback callbac
 	return (ret >= 0) ? 0 : ret;
 }
 
-/* 0x8131B526 bridge for power_manage_plugin */
-int shellNpPushResumeNotify(SceUID processId, int flags)
-{
-	(void)flags;
-	return npImpsCoreConnectProcess(processId, NULL);
-}
-
 /* 0x8131B5B4 */
 int npImpsCoreDisconnectProcess(SceUID processId)
 {

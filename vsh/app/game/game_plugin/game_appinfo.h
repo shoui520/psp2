@@ -588,7 +588,7 @@ bool gameAppInfoPromoteAttrBit2(const LsdbAppInfoPtr *info);
  * PLACEHOLDER: the free trial license's file name, <name>.ftt (0x8101D49E, in a file of the
  * plugin not written yet)
  */
-int gameFttLicenseName(paf::string *name);
+int gameNpDrmGetFttName(paf::string *name);
 
 /* whether an application has its free trial license file (0x81016E6C) */
 bool gameAppHasFttLicense(const paf::string &titleId);

@@ -510,7 +510,12 @@ public:
 	virtual int ForceFullSync(int syncFlags);
 
 	/* Core state forwarding used by ImpsCoreStateEvent */
-	int ForwardImpsCoreState(int coreState, int errorCode);
+	inline __attribute__((always_inline)) int ForwardImpsCoreState(int coreState, int errorCode)
+	{
+		if (m_observer != NULL)
+			m_observer->OnImpsCoreStateEvent(coreState, errorCode);
+		return 0;
+	}
 
 	/* Retry-sync flags set when roster HTTP fetch fails transiently */
 	void MarkFriendSyncRetry();

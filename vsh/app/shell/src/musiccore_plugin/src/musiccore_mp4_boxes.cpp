@@ -1692,13 +1692,6 @@ void Mp4SampleTableNavigator::attachStsc(Mp4TableBox *stsc)
     m_stscNextFirstChunk = 0;
 }
 
-void Mp4SampleTableNavigator::attachStco(Mp4TableBox *stco)
-{
-    m_stcoBox = stco;
-    m_cachedChunkIdx = 0;
-    m_cachedChunkOffset = 0;
-}
-
 /* 0x812014BE */
 int Mp4SampleTableNavigator::lookupChunkOffset(uint32_t chunkIndex, uint32_t *outOffset,
                                                uint32_t *outErr)

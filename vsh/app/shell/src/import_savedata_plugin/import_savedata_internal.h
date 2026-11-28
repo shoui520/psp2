@@ -333,7 +333,13 @@ public:
 	virtual int Run();
 	virtual void Finish(int result);
 
-	void SetTarget(SceInt32 cellIndex, SceInt32 storageType, const paf::string &titleId);
+	inline __attribute__((always_inline)) void SetTarget(SceInt32 cellIndex, SceInt32 storageType,
+							     const paf::string &titleId)
+	{
+		m_cellIndex = cellIndex;
+		m_storageType = storageType;
+		m_titleId = titleId;
+	}
 
 private:
 	ImportSavedataIconLoadedCallback m_doneCallback;

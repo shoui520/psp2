@@ -18,18 +18,12 @@ unsigned int BackgroundParam::GetFontColor() const
 }
 
 /* the system applications, in the order of HomeProperty's icons */
-static const char *const s_themeSystemTitleIds[] = {
+const char *const g_themeSystemTitleIds[20] = {
 	"NPXS10003", "NPXS10010", "NPXS10009", "NPXS10012", "NPXS10001",
 	"NPXS10008", "NPXS10005", "NPXS10000", "NPXS10026", "NPXS10007",
 	"NPXS10013", "NPXS10098", "NPXS10006", "NPXS10072", "NPXS10091",
 	"NPXS10002", "NPXS10014", "NPXS10094", "NPXS10004", "NPXS10015",
 };
-
-const char *const *LsdbThemeGetSystemTitleIds(unsigned int *count)
-{
-	*count = sizeof(s_themeSystemTitleIds) / sizeof(s_themeSystemTitleIds[0]);
-	return s_themeSystemTitleIds;
-}
 
 /* NPXS10013 and NPXS10098 (the PS4 Link applications) share an icon */
 const IconParam *HomeProperty::GetIconParam(const char *titleId, int type) const

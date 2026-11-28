@@ -1275,7 +1275,20 @@ static inline __attribute__((always_inline)) int npSnsFbDestroyContext(int conte
 {
 	return npSnsFbUtilDestroyRequest(contextId);
 }
-int npSnsFbPostTrophyFeed(int contextId, const char *titleName, const char *iconUrl,
-			  const TrophySnsFeedItem *items, int itemCount, int *outServerError);
+struct NpSnsFbTrophyShareItem;
+int npSnsFbShareTrophy(SceInt32 reqId, const char *titleName, const char *iconUrl,
+		       const NpSnsFbTrophyShareItem *trophies, SceUInt32 trophyCount,
+		       SceInt32 *outFbError);
+static inline __attribute__((always_inline)) int npSnsFbPostTrophyFeed(int contextId,
+								       const char *titleName,
+								       const char *iconUrl,
+								       const TrophySnsFeedItem *items,
+								       int itemCount,
+								       int *outServerError)
+{
+	return npSnsFbShareTrophy(contextId, titleName, iconUrl,
+				  reinterpret_cast<const NpSnsFbTrophyShareItem *>(items),
+				  static_cast<SceUInt32>(itemCount), outServerError);
+}
 
 #endif /* SHELL_NP_TROPHY_STORAGE_H */

@@ -304,13 +304,38 @@ public:
 
 	int RegisterContextRelay(SceUInt32 contextId, const NpImpsAsyncRelayRecord *record);
 	int UnregisterContextRelay(SceUInt32 contextId);
-	int LookupContextRelay(SceUInt32 contextId, NpImpsAsyncRelayRecord *outRecord);
+	inline __attribute__((always_inline)) int LookupContextRelay(SceUInt32 contextId,
+								     NpImpsAsyncRelayRecord *outRecord)
+	{
+		m_mutex.Lock();
+		for (ContextRelayNode *cur = m_ctxRelays; cur != NULL; cur = cur->next) {
+			if (cur->contextId == contextId) {
+				*outRecord = cur->record;
+				m_mutex.Unlock();
+				return 0;
+			}
+		}
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_INTERNAL;
+	}
 
 	int RegisterProcessOpRelay(SceUID processId, SceUIntPtr opKey,
 				   const NpImpsAsyncRelayRecord *record);
 	int UnregisterProcessOpRelay(SceUID processId, SceUIntPtr opKey);
-	int LookupProcessOpRelay(SceUID processId, SceUIntPtr opKey,
-				 NpImpsAsyncRelayRecord *outRecord);
+	inline __attribute__((always_inline)) int LookupProcessOpRelay(SceUID processId, SceUIntPtr opKey,
+								       NpImpsAsyncRelayRecord *outRecord)
+	{
+		m_mutex.Lock();
+		for (ProcessOpRelayNode *cur = m_procOpRelays; cur != NULL; cur = cur->next) {
+			if (cur->processId == processId && cur->opKey == opKey) {
+				*outRecord = cur->record;
+				m_mutex.Unlock();
+				return 0;
+			}
+		}
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_INTERNAL;
+	}
 
 private:
 	struct ProcessContextNode {

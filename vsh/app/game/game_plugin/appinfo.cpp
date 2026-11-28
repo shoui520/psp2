@@ -2685,7 +2685,7 @@ bool gameAppHasFttLicense(const string &titleId)
 {
 	string name;
 
-	if (gameFttLicenseName(&name) < 0)
+	if (gameNpDrmGetFttName(&name) < 0)
 		return false;
 
 	string path = string("ux0:license/app/") + titleId;

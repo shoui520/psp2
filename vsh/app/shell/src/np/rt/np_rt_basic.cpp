@@ -12,6 +12,8 @@
 #include <bXCe/bxce_internal.h>
 #include "np_rt_core.h"
 
+int g_npBasicHandlerId = 0;			/* 0x815C5410 */
+
 namespace {
 
 typedef int (*NpBasicIqDispatchFn)(const NpRtSessionIdentity *session, NpRtStanza *stanza);
@@ -23,7 +25,6 @@ struct NpBasicIqNamespaceEntry {
 
 static SceKernelLwMutexWork s_basicMutex;	/* 0x815C53F0 */
 static int s_basicMutexInit = 0;		/* 0x81546500 */
-static int s_basicHandlerId = 0;		/* 0x815C5410 */
 static NpBasicCallbacks s_basicCallbacks;	/* 0x815C5418 */
 
 static int handleRosterPushIq(const NpRtSessionIdentity *session, NpRtStanza *stanza);
@@ -104,7 +105,7 @@ static int sendBasicIqError(const NpRtSessionIdentity *session, NpRtStanza *stan
 	errStanza.errorCode = 0;
 	errStanza.origStanza = stanza;
 
-	int ret = npRtSendIqError(session->sessionId, s_basicHandlerId, &errStanza);
+	int ret = npRtSendIqError(session->sessionId, g_npBasicHandlerId, &errStanza);
 	return (ret >= 0) ? 0 : ret;
 }
 
@@ -153,7 +154,7 @@ static void onBasicIqRecv(const NpRtSessionIdentity *session, NpRtStanza *stanza
 /* 0x81316CBC */
 static int basicRegisterDefaultHandler(void)
 {
-	if (s_basicHandlerId != 0)
+	if (g_npBasicHandlerId != 0)
 		return NP_RT_CORE_ERR_ALREADY_INIT;
 
 	NpRtHandlerConfig config;
@@ -163,17 +164,17 @@ static int basicRegisterDefaultHandler(void)
 	config.onMessageRecv = onBasicMessageRecv;
 	config.onPresenceRecv = onBasicPresenceRecv;
 
-	int ret = npRtRegisterDefaultHandler(&config, &s_basicHandlerId);
+	int ret = npRtRegisterDefaultHandler(&config, &g_npBasicHandlerId);
 	return (ret >= 0) ? 0 : ret;
 }
 
 /* 0x81316D2E */
 static int basicUnregisterDefaultHandler(void)
 {
-	if (s_basicHandlerId == 0)
+	if (g_npBasicHandlerId == 0)
 		return NP_RT_CORE_ERR_NOT_INITIALIZED;
 
-	int ret = npRtUnregisterHandler(s_basicHandlerId);
+	int ret = npRtUnregisterHandler(g_npBasicHandlerId);
 	return (ret >= 0) ? 0 : ret;
 }
 
@@ -474,7 +475,7 @@ int npBasicRequestRoster(int sessionHandle, int transactionId, NpBasicRosterGetC
 	if (ret >= 0) {
 		ret = npRtCreateXmlDocWithRoot(&stanza->xmlDoc, NULL, "query", "jabber:iq:roster");
 		if (ret >= 0) {
-			ret = npRtSendIqRequest(sessionHandle, s_basicHandlerId, transactionId,
+			ret = npRtSendIqRequest(sessionHandle, g_npBasicHandlerId, transactionId,
 						stanza, onRosterGetResponse,
 						reinterpret_cast<void *>(callback));
 		}
@@ -491,9 +492,4 @@ void npBasicReleasePrivacyList(NpBasicPrivacyList *privacyList)
 		return;
 	if (sceAtomicDecrement32AcqRel(&privacyList->refCount) == 0)
 		freePrivacyListImmediate(privacyList);
-}
-
-int npBasicGetHandlerId(void)
-{
-	return s_basicHandlerId;
 }

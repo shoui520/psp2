@@ -139,11 +139,6 @@ void NpThreadBase::Delete()
 	}
 }
 
-bool NpThreadBase::IsStarted() const
-{
-	return m_started != 0;
-}
-
 int NpThreadBase::ThreadEntry(SceSize args, void *argp)
 {
 	(void)args;
@@ -537,9 +532,4 @@ void NpJobQueue::CompleteJob(NpJobBase *job, int result)
 NpJobQueue *npJobQueueConstruct(void *mem)
 {
 	return new (mem) NpJobQueue();
-}
-
-int npJobQueueStart(NpJobQueue *queue)
-{
-	return queue->Start();
 }

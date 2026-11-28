@@ -972,11 +972,6 @@ TelephonyResult TelBbmcGeneralHandler::RefreshNetworkInfo()
 	return res;
 }
 
-TelephonyResult TelBbmcGeneralHandler::SetRssiThresholds(const SceBbmcRssiThresholdList *thresholds)
-{
-	return SetupSetValue(7, thresholds, sizeof(*thresholds));
-}
-
 TelephonyResult TelBbmcGeneralHandler::GetRawNetworkInfo(SceBbmcNetworkInfo *outRaw)
 {
 	TelephonyResult res(TEL_OK);

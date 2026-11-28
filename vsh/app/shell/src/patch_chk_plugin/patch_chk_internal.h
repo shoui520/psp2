@@ -157,8 +157,16 @@ public:
 	typedef void (*FinishCallback)(int result, void *userData);
 	typedef void (*CancelCallback)(void);
 
-	PatchChkCallbackJob(const char *name, RunCallback runCb, FinishCallback finishCb,
-			    CancelCallback cancelCb, void *userData);
+	inline __attribute__((always_inline)) PatchChkCallbackJob(const char *name, RunCallback runCb,
+								  FinishCallback finishCb,
+								  CancelCallback cancelCb, void *userData)
+		: paf::job::JobItem(name, NULL),
+		  m_runCallback(runCb),
+		  m_finishCallback(finishCb),
+		  m_cancelCallback(cancelCb),
+		  m_userData(userData)
+	{
+	}
 	virtual ~PatchChkCallbackJob();
 	virtual void Cancel();
 	virtual int Run();

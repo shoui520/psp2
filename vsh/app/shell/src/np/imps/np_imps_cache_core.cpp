@@ -530,14 +530,6 @@ int NpImpsCacheCoreImpl::NotifyInGameDataMessage(NpImpsSvcInGameDataMessage **ms
 	return 0;
 }
 
-/* Forward SceNpImpsCore state change to observer (called from ImpsCoreStateEvent) */
-int NpImpsCacheCoreImpl::ForwardImpsCoreState(int coreState, int errorCode)
-{
-	if (m_observer != NULL)
-		m_observer->OnImpsCoreStateEvent(coreState, errorCode);
-	return 0;
-}
-
 /* 0x813017D6..0x8130187D: retry-sync flag helpers */
 void NpImpsCacheCoreImpl::MarkFriendSyncRetry()
 {

@@ -65,7 +65,6 @@ struct SeekCmdPayload {
     int seekParams[5];
 };
 
-extern unsigned int calcMediaQueueSize(int capacity, int a, int b, int c);
 extern void computePlaybackRange(int repeatMode, int shuffleMode, int step, int totalTracks,
                                  int speedMode, int *outPrev, int *outNext, int *outCur);
 extern int factoryDestroyWorkBuf(void *factory, void *workBuf);
@@ -1847,11 +1846,6 @@ int BasePlayer::cmdResetSpeed(uint32_t param, uint32_t cmdHi, unsigned char *fla
     }
     m_targetState = 7;
     return ret;
-}
-
-unsigned int calcMediaQueueSize(int capacity, int itemSize, int slotCount, int headerSize)
-{
-    return static_cast<unsigned int>(capacity * itemSize * slotCount + headerSize);
 }
 
 void computePlaybackRange(int repeatMode, int shuffleMode, int step, int totalTracks,

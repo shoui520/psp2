@@ -57,11 +57,6 @@ void KeyLockBlankPage::Close()
 	g_keyLockBlankPage->m_page = NULL;
 }
 
-bool KeyLockBlankPage::IsOpen()
-{
-	return g_keyLockBlankPage != NULL && g_keyLockBlankPage->m_page != NULL;
-}
-
 /* --- KeyLockImageJob --- */
 
 class KeyLockImageJob : public paf::job::JobItem {
@@ -192,16 +187,6 @@ void KeyLockWallpaperMgr::Reload()
 
 	paf::common::SharedPtr<paf::job::JobItem> job(new KeyLockImageJob());
 	paf::job::JobQueue::default_queue->Enqueue(job);
-}
-
-paf::intrusive_ptr<paf::graph::Surface> KeyLockWallpaperMgr::GetSurface(int *outWidth,
-									int *outHeight)
-{
-	if (outWidth != NULL)
-		*outWidth = m_texWidth;
-	if (outHeight != NULL)
-		*outHeight = m_texHeight;
-	return m_surface;
 }
 
 bool KeyLockWallpaperMgr::IsLoading() const

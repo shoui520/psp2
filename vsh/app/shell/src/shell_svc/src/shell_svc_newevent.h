@@ -6,6 +6,7 @@
 #define SHELL_SVC_NEWEVENT_H
 
 #include <scetypes.h>
+#include <std/string.h>
 #include <std/string>
 #include <std/vector>
 #include <common/shared_ptr.h>
@@ -119,8 +120,12 @@ public:
 
 class NewEventSendSimpleJob : public NewEventDbJobBase {
 public:
-	NewEventSendSimpleJob(IPMI::Session *session, SceUInt32 reqId,
-		const NewEventSimplePayload *payload, SceUInt8 resolveFlag);
+	inline __attribute__((always_inline)) NewEventSendSimpleJob(IPMI::Session *session, SceUInt32 reqId,
+		const NewEventSimplePayload *payload, SceUInt8 resolveFlag)
+		: NewEventDbJobBase(session, reqId), m_resolveFlag(resolveFlag)
+	{
+		sce_paf_memcpy(&m_payload, payload, sizeof(m_payload));
+	}
 	virtual ~NewEventSendSimpleJob() {}
 	virtual int Run();					/* 0x811C1A1C */
 
@@ -140,8 +145,12 @@ public:
 
 class NewEventProgressStartJob : public NewEventDbJobBase {
 public:
-	NewEventProgressStartJob(IPMI::Session *session, SceUInt32 reqId,
-		const NewEventProgressStartPayload *payload, SceUInt8 resolveFlag);
+	inline __attribute__((always_inline)) NewEventProgressStartJob(IPMI::Session *session, SceUInt32 reqId,
+		const NewEventProgressStartPayload *payload, SceUInt8 resolveFlag)
+		: NewEventDbJobBase(session, reqId), m_resolveFlag(resolveFlag)
+	{
+		sce_paf_memcpy(&m_payload, payload, sizeof(m_payload));
+	}
 	virtual ~NewEventProgressStartJob() {}
 	virtual int Run();					/* 0x811C1ED0 */
 
@@ -151,8 +160,12 @@ public:
 
 class NewEventProgressFinishJob : public NewEventDbJobBase {
 public:
-	NewEventProgressFinishJob(IPMI::Session *session, SceUInt32 reqId,
-		const NewEventProgressFinishPayload *payload);
+	inline __attribute__((always_inline)) NewEventProgressFinishJob(IPMI::Session *session, SceUInt32 reqId,
+		const NewEventProgressFinishPayload *payload)
+		: NewEventDbJobBase(session, reqId)
+	{
+		sce_paf_memcpy(&m_payload, payload, sizeof(m_payload));
+	}
 	virtual ~NewEventProgressFinishJob() {}
 	virtual int Run();					/* 0x811C257A */
 

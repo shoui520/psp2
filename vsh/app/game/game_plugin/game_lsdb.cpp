@@ -1536,11 +1536,6 @@ int gameNpDrmGetFttName(string *fttName)
 	return ret;
 }
 
-int gameFttLicenseName(string *name)
-{
-	return gameNpDrmGetFttName(name);
-}
-
 /* 0x8137E308 */
 int gameIoGetDeviceSpace(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize)
 {

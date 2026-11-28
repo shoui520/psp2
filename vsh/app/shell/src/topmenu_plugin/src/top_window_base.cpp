@@ -755,11 +755,3 @@ bool topmenuStartAppDataPromote(const LsdbAppInfoPtr *appInfo,
 	topmenuEnqueueInstallJob(&job);
 	return true;
 }
-
-SceInt32 topmenuGetFocusedTabPageKey(TopWindow *window)
-{
-	if (window == NULL)
-		return -1;
-	TopTabBase *tab = reinterpret_cast<TopWindowBase *>(window)->FindFocusedTab();
-	return (tab != NULL) ? tab->m_pageKey : -1;
-}

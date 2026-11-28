@@ -205,7 +205,7 @@ public:
 
 	static void Open();
 	static void Close();
-	static bool IsOpen();
+	static inline __attribute__((always_inline)) bool IsOpen();
 
 	paf::ui::Widget *m_page;
 };
@@ -216,7 +216,15 @@ public:
 	~KeyLockWallpaperMgr();
 
 	void Reload();
-	paf::intrusive_ptr<paf::graph::Surface> GetSurface(int *outWidth, int *outHeight);
+	inline __attribute__((always_inline)) paf::intrusive_ptr<paf::graph::Surface> GetSurface(int *outWidth,
+												 int *outHeight)
+	{
+		if (outWidth != NULL)
+			*outWidth = m_texWidth;
+		if (outHeight != NULL)
+			*outHeight = m_texHeight;
+		return m_surface;
+	}
 	bool IsLoading() const;
 
 	paf::intrusive_ptr<paf::graph::Surface> m_surface;
@@ -382,6 +390,10 @@ extern paf::Plugin *g_powerManagePlugin;
 extern KeyLockScreen *g_keyLockScreen;
 extern KeyLockWallpaperMgr *g_keyLockWallpaperMgr;
 extern KeyLockBlankPage *g_keyLockBlankPage;
+inline __attribute__((always_inline)) bool KeyLockBlankPage::IsOpen()
+{
+	return g_keyLockBlankPage != NULL && g_keyLockBlankPage->m_page != NULL;
+}
 extern PasscodeLockScreen *g_passcodeLockScreen;
 extern PowerMenu *g_powerMenu;
 
@@ -414,7 +426,12 @@ extern int shellStateWatcherOpenDialog(CommonGuiLayoutDialogParam *param, bool h
 				       int category);
 extern int shellStateWatcherCloseDialog(int dialogId);
 extern int shellConsoleInfoRecordSuspendDuration(int eventKind, SceInt64 durationUsec);
-extern int shellNpPushResumeNotify(SceUID processId, int flags);
+extern int npImpsCoreConnectProcess(SceUID processId, void (*callback)(int, int));
+static inline __attribute__((always_inline)) int shellNpPushResumeNotify(SceUID processId, int flags)
+{
+	(void)flags;
+	return npImpsCoreConnectProcess(processId, NULL);
+}
 extern int shellExclusiveFuncAuthResetStart(void (*loadedCb)(paf::Plugin *, void *),
 					    void (*unloadedCb)(void *), void *userData);
 static inline __attribute__((always_inline)) int shellExclusiveFuncPasscodeLockoutStart(

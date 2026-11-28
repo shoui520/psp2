@@ -11,17 +11,6 @@
 using namespace paf;
 
 /* PatchChkCallbackJob (0x81431C1C-0x81431C74) */
-PatchChkCallbackJob::PatchChkCallbackJob(const char *name, RunCallback runCb,
-					 FinishCallback finishCb, CancelCallback cancelCb,
-					 void *userData)
-	: job::JobItem(name, NULL),
-	  m_runCallback(runCb),
-	  m_finishCallback(finishCb),
-	  m_cancelCallback(cancelCb),
-	  m_userData(userData)
-{
-}
-
 PatchChkCallbackJob::~PatchChkCallbackJob()
 {
 }

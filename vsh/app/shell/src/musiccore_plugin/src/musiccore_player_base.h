@@ -306,7 +306,10 @@ struct DecoderSession {
     unsigned char m_stateMachine[4600];
 };
 
-extern unsigned int calcMediaQueueSize(int capacity, int itemSize, int slotCount, int headerSize);
+static inline __attribute__((always_inline)) unsigned int calcMediaQueueSize(int capacity, int itemSize, int slotCount, int headerSize)
+{
+    return static_cast<unsigned int>(capacity * itemSize * slotCount + headerSize);
+}
 
 class BasePlayer {
 public:

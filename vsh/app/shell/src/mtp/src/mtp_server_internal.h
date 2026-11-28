@@ -648,7 +648,10 @@ int mtpWrapperInitialize(const SceMtpInitParam *param);
 int mtpWrapperFinalize(void);
 
 /* Shell MTP job queue accessor (shared with mtp_event_handler.cpp) */
-extern paf::job::JobQueue *shellGetMtpJobQueue(void);
+static inline __attribute__((always_inline)) paf::job::JobQueue *shellGetMtpJobQueue(void)
+{
+	return paf::job::JobQueue::default_queue;
+}
 
 /* External C APIs used by MTP server */
 extern "C" {

@@ -847,7 +847,12 @@ public:
 	TelephonyResult GetMappedNetworkType(int *outType) const;
 	TelephonyResult SetRegistrationState(int regState);
 	TelephonyResult SetPlmnCodes(SceUInt16 mcc, SceUInt16 mnc);
-	TelephonyResult GetPlmn(TelephonyPlmn *outPlmn) const;
+	inline __attribute__((always_inline)) TelephonyResult GetPlmn(TelephonyPlmn *outPlmn) const
+	{
+		outPlmn->SetMccMnc(m_mcc, m_mnc);
+		outPlmn->SetName(m_operatorName);
+		return TelephonyResult(TEL_OK);
+	}
 	TelephonyResult SetSignalRssi(int rssi);
 	TelephonyResult GetSignalRssi(int *outRssi) const;
 	TelephonyResult SetSignalLevel(int level);
@@ -1196,7 +1201,14 @@ class TelSmsProtocolDataUnit {
 public:
 	TelSmsProtocolDataUnit() : m_length(0) {}
 	TelSmsProtocolDataUnit(const TelSmsProtocolDataUnit &src);
-	TelSmsProtocolDataUnit &operator=(const TelSmsProtocolDataUnit &src);
+	inline __attribute__((always_inline)) TelSmsProtocolDataUnit &operator=(const TelSmsProtocolDataUnit &src)
+	{
+		if (this != &src) {
+			m_length = src.m_length;
+			sce_paf_memcpy(m_bytes, src.m_bytes, src.m_length);
+		}
+		return *this;
+	}
 
 	TelephonyResult SetBytes(const void *bytes, SceSize length);
 	TelephonyResult GetBytes(void *outBuf, SceSize maxLength) const;

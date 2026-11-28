@@ -1411,22 +1411,6 @@ int NpImpsUtilAsyncRelayMgr::UnregisterContextRelay(SceUInt32 contextId)
 	return NP_IMPS_UTIL_ERROR_INTERNAL;
 }
 
-/* 0x812F4790 */
-int NpImpsUtilAsyncRelayMgr::LookupContextRelay(SceUInt32 contextId,
-						NpImpsAsyncRelayRecord *outRecord)
-{
-	m_mutex.Lock();
-	for (ContextRelayNode *cur = m_ctxRelays; cur != NULL; cur = cur->next) {
-		if (cur->contextId == contextId) {
-			*outRecord = cur->record;
-			m_mutex.Unlock();
-			return 0;
-		}
-	}
-	m_mutex.Unlock();
-	return NP_IMPS_UTIL_ERROR_INTERNAL;
-}
-
 /* 0x812F4814 */
 int NpImpsUtilAsyncRelayMgr::RegisterProcessOpRelay(SceUID processId, SceUIntPtr opKey,
 						    const NpImpsAsyncRelayRecord *record)
@@ -1468,22 +1452,6 @@ int NpImpsUtilAsyncRelayMgr::UnregisterProcessOpRelay(SceUID processId, SceUIntP
 			return 0;
 		}
 		link = &(*link)->next;
-	}
-	m_mutex.Unlock();
-	return NP_IMPS_UTIL_ERROR_INTERNAL;
-}
-
-/* 0x812F4B0C */
-int NpImpsUtilAsyncRelayMgr::LookupProcessOpRelay(SceUID processId, SceUIntPtr opKey,
-						  NpImpsAsyncRelayRecord *outRecord)
-{
-	m_mutex.Lock();
-	for (ProcessOpRelayNode *cur = m_procOpRelays; cur != NULL; cur = cur->next) {
-		if (cur->processId == processId && cur->opKey == opKey) {
-			*outRecord = cur->record;
-			m_mutex.Unlock();
-			return 0;
-		}
 	}
 	m_mutex.Unlock();
 	return NP_IMPS_UTIL_ERROR_INTERNAL;

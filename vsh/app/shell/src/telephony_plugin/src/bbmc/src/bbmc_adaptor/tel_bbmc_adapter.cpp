@@ -13,13 +13,6 @@ static const int kBbmcSubscriberThreadPriority = 0x1000010E;
 static const SceSize kBbmcSubscriberStackSize = 0x4000;
 
 /* Typed BBMC event subclasses */
-TelBbmcNetworkEvent::TelBbmcNetworkEvent()
-	: TelEventInfo(TEL_BBMC_EVENT_NETWORK_INFO, -1, -1),
-	  m_networkInfo()
-{
-	SetCategory(11);
-}
-
 inline __attribute__((always_inline)) TelBbmcNetworkEvent::TelBbmcNetworkEvent(const TelBbmcNetworkEvent &src)
 	: TelEventInfo(src),
 	  m_networkInfo(src.m_networkInfo)

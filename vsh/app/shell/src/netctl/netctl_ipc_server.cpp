@@ -59,8 +59,8 @@ static int s_inetWasConnected = 0;			/* 0x8156F41C */
 static int s_adhocWasConnected = 0;			/* 0x8156F420 */
 static NetCtlIpcClient s_ipcClients[NETCTL_IPC_MAX_CLIENTS]; /* 0x8156F428 */
 
-static void netCtlIpcEventLogPut(int category, int eventId, int flags,
-				 const void *payload, SceSize size)
+static inline __attribute__((always_inline)) void netCtlIpcEventLogPut(int category, int eventId, int flags,
+								       const void *payload, SceSize size)
 {
 	NetCtlEventLogEntry entry;
 

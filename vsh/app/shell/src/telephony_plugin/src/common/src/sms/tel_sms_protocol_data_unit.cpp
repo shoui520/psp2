@@ -16,15 +16,6 @@ TelSmsProtocolDataUnit::TelSmsProtocolDataUnit(const TelSmsProtocolDataUnit &src
 	sce_paf_memcpy(m_bytes, src.m_bytes, src.m_length);
 }
 
-TelSmsProtocolDataUnit &TelSmsProtocolDataUnit::operator=(const TelSmsProtocolDataUnit &src)
-{
-	if (this != &src) {
-		m_length = src.m_length;
-		sce_paf_memcpy(m_bytes, src.m_bytes, src.m_length);
-	}
-	return *this;
-}
-
 /* 0x813E5CD0 */
 TelephonyResult TelSmsProtocolDataUnit::SetBytes(const void *bytes, SceSize length)
 {

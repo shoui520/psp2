@@ -368,14 +368,6 @@ TelephonyResult TelNetworkInfo::SetPlmnCodes(SceUInt16 mcc, SceUInt16 mnc)
 	return TelephonyResult(TEL_OK);
 }
 
-/* 0x813E0B7C */
-TelephonyResult TelNetworkInfo::GetPlmn(TelephonyPlmn *outPlmn) const
-{
-	outPlmn->SetMccMnc(m_mcc, m_mnc);
-	outPlmn->SetName(m_operatorName);
-	return TelephonyResult(TEL_OK);
-}
-
 /* 0x813E0BE6 */
 TelephonyResult TelNetworkInfo::SetSignalRssi(int rssi)
 {

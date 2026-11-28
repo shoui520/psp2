@@ -409,24 +409,3 @@ int shellSvcNewEventCleanupProgressSession(IPMI::Session *session)
 	}
 	return 0;
 }
-
-NewEventSendSimpleJob::NewEventSendSimpleJob(IPMI::Session *session, SceUInt32 reqId,
-	const NewEventSimplePayload *payload, SceUInt8 resolveFlag)
-	: NewEventDbJobBase(session, reqId), m_resolveFlag(resolveFlag)
-{
-	sce_paf_memcpy(&m_payload, payload, sizeof(m_payload));
-}
-
-NewEventProgressStartJob::NewEventProgressStartJob(IPMI::Session *session, SceUInt32 reqId,
-	const NewEventProgressStartPayload *payload, SceUInt8 resolveFlag)
-	: NewEventDbJobBase(session, reqId), m_resolveFlag(resolveFlag)
-{
-	sce_paf_memcpy(&m_payload, payload, sizeof(m_payload));
-}
-
-NewEventProgressFinishJob::NewEventProgressFinishJob(IPMI::Session *session, SceUInt32 reqId,
-	const NewEventProgressFinishPayload *payload)
-	: NewEventDbJobBase(session, reqId)
-{
-	sce_paf_memcpy(&m_payload, payload, sizeof(m_payload));
-}

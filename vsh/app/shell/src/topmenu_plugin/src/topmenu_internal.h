@@ -776,7 +776,13 @@ void topmenuDeleteTabByPageKey(SceInt32 pageKey);				/* 0x8127EF96 */
 void topmenuSetDefaultBgStyle(int styleKind, const TopmenuBgLayerOption *opt, bool animate); /* 0x81270738 */
 TopmenuAppProcess *topmenuFindProcessByAppId(TopWindow *window, SceInt32 appId); /* 0x8127A784 */
 void topmenuScrollToTabPageKey(SceInt32 pageKey);				/* 0x812737FE */
-SceInt32 topmenuGetFocusedTabPageKey(TopWindow *window);			/* 0x81285A3C */
+static inline __attribute__((always_inline)) SceInt32 topmenuGetFocusedTabPageKey(TopWindow *window)
+{
+	if (window == NULL)
+		return -1;
+	TopTabBase *tab = reinterpret_cast<TopWindowBase *>(window)->FindFocusedTab();
+	return (tab != NULL) ? tab->m_pageKey : -1;
+}
 
 /* Cross-subsystem shell helpers used by top_window.cpp */
 struct TopmenuMusicStatus {
@@ -804,7 +810,11 @@ struct TopmenuMusicStatus {
 };
 typedef char TopmenuMusicStatusSizeCheck[sizeof(TopmenuMusicStatus) == 72 ? 1 : -1];
 
-bool shellActivityIsEnabled(void);						/* 0x81326D30 */
+int npAccountIsSignedIn(void);							/* 0x81326D30 */
+static inline __attribute__((always_inline)) bool shellActivityIsEnabled(void)
+{
+	return npAccountIsSignedIn() != 0;
+}
 int parentalGetRemainingSec(void);						/* 0x812327F8 */
 int shellParentalControlPause(void);						/* 0x81232834 */
 int shellParentalControlResume(void);						/* 0x8123284E */

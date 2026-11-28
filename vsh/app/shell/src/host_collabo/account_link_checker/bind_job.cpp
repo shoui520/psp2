@@ -785,12 +785,6 @@ void mtpStartAccountLinkCheck(AccountLinkFinishedCallback callback, void *userDa
 	bindJobEnqueue(connectJob);
 }
 
-int mtpRegisterAccountLinkCb(void (*callback)(const void *, int))
-{
-	mtpStartAccountLinkCheck(reinterpret_cast<AccountLinkFinishedCallback>(callback), NULL);
-	return 0;
-}
-
 /* 0x813C028C */
 void mtpJobQueueInit(paf::job::JobQueue::Option *option)
 {

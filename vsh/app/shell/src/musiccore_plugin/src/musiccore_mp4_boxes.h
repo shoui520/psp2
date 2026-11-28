@@ -494,7 +494,12 @@ public:
     void attachStts(Mp4TableBox *stts);
     void attachStsz(Mp4StszBox *stsz);
     void attachStsc(Mp4TableBox *stsc);
-    void attachStco(Mp4TableBox *stco);
+    inline __attribute__((always_inline)) void attachStco(Mp4TableBox *stco)
+    {
+        m_stcoBox = stco;
+        m_cachedChunkIdx = 0;
+        m_cachedChunkOffset = 0;
+    }
 
     int lookupChunkOffset(uint32_t chunkIndex, uint32_t *outOffset, uint32_t *outErr);
     int sumSampleSizes(uint32_t firstSample, uint32_t lastSample, uint32_t *outTotalBytes,

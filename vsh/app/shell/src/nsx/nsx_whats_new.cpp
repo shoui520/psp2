@@ -41,7 +41,6 @@ extern void liveareaCronUnregister(void (*callback)(void *));
 extern int npGenerateDeviceToken(void *outTokenBuf);
 extern int shellNpHasAccountId(int *hasAccount);
 extern int consoleInfoFileReadFlag(int index, SceUInt8 *value, int mode);
-extern paf::string telephonyPlmnFormatCode(const TelephonyPlmn *plmn);
 
 namespace {
 
@@ -193,7 +192,7 @@ static paf::string buildTelephonySidToken(void)
 
 				TelephonyResult plmnRes = service->vtable->getHomePlmn(service, &plmn);
 				if (plmnRes.GetCode() == 0) {
-					paf::string plmnStr = telephonyPlmnFormatCode(&plmn);
+					paf::string plmnStr = plmn.GetPlmnString();
 					SceSize copyLen = plmnStr.size();
 					if (copyLen > sizeof(payload.plmnCode))
 						copyLen = sizeof(payload.plmnCode);

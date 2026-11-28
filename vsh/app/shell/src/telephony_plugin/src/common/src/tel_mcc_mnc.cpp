@@ -238,9 +238,3 @@ int TelephonyPlmn::GetMnc() const
 {
 	return m_mnc;
 }
-
-/* External helper called by nsx_whats_new.cpp (0x8124E46A) */
-paf::string telephonyPlmnFormatCode(const TelephonyPlmn *plmn)
-{
-	return plmn->GetPlmnString();
-}

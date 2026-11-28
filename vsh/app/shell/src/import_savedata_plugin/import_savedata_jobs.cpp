@@ -293,14 +293,6 @@ ImportSaveDataLoadIconJobItem::~ImportSaveDataLoadIconJobItem()
 {
 }
 
-void ImportSaveDataLoadIconJobItem::SetTarget(SceInt32 cellIndex, SceInt32 storageType,
-					      const paf::string &titleId)
-{
-	m_cellIndex = cellIndex;
-	m_storageType = storageType;
-	m_titleId = titleId;
-}
-
 /* 0x81399B9C */
 int ImportSaveDataLoadIconJobItem::Run()
 {
