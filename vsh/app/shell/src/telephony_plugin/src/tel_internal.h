@@ -691,10 +691,9 @@ public:
 
 inline TelGeneralLogicMediatorBase::~TelGeneralLogicMediatorBase() {}
 
-/* Full & mini general logic mediators (implemented in src/general/) */
-TelGeneralLogicMediatorBase *telCreateGeneralLogicMediator(TelBbmcAdapterInterface *bbmcAdapter,
-							   TelGeneralLogicNetCtl *netCtl);
-TelGeneralLogicMediatorBase *telCreateGeneralLogicMediatorMini();
+/* Full & mini general logic mediators (declared in general/tel_general_internal.h) */
+class TelGeneralLogicMediator;
+class TelGeneralLogicMediatorMini;
 
 /* Dialog manager embedded in TelGeneralLogicGui (0x81254AC0..0x81255773) */
 class TelGeneralLogicDialogManager : public TelObservable {
@@ -774,7 +773,7 @@ private:
 	TelGeneralLogicMediatorBase *m_generalMediator;
 	TelGeneralLogicNetCtl *m_netCtl;
 	TelGeneralLogicGui *m_generalGui;
-	TelGeneralLogicMediatorBase *m_generalMediatorMini;
+	TelGeneralLogicMediatorMini *m_generalMediatorMini;
 	TelSmsLogicMediatorMini *m_smsMediatorMini;
 	TelSmsLogicGui *m_smsGui;
 };

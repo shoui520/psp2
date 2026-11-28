@@ -6,6 +6,7 @@
  */
 #include <std/new>
 #include "tel_internal.h"
+#include "general/tel_general_internal.h"
 
 namespace telephony {
 
@@ -78,11 +79,17 @@ TelephonyResult TelLogicFactory::CreateMini(int mode,
 	(void)mode;
 	TelephonyResult res(TEL_OK);
 
-	m_generalMediatorMini = telCreateGeneralLogicMediatorMini();
+	void *miniMem = telMalloc(sizeof(TelGeneralLogicMediatorMini));
+	m_generalMediatorMini = (miniMem != NULL)
+		? new (miniMem) TelGeneralLogicMediatorMini() : NULL;
 	*outGeneralModem = (m_generalMediatorMini != NULL)
-		? m_generalMediatorMini->GetModemInterface() : NULL;
+		? reinterpret_cast<TelephonyModem *>(
+			static_cast<TelGeneralLogicModemInterface *>(m_generalMediatorMini))
+		: NULL;
 	*outGeneralService = (m_generalMediatorMini != NULL)
-		? m_generalMediatorMini->GetServiceInterface() : NULL;
+		? reinterpret_cast<TelephonyService *>(
+			static_cast<TelGeneralLogicServiceInterface *>(m_generalMediatorMini))
+		: NULL;
 
 	void *smsMiniMem = telMalloc(sizeof(TelSmsLogicMediatorMini));
 	m_smsMediatorMini = (smsMiniMem != NULL)
@@ -152,7 +159,9 @@ TelephonyResult TelLogicFactory::CreateAndStart(int mode,
 
 	res = TelGeneralLogicNetCtlFactory::Create(m_bbmcAdapter, &m_netCtl);
 
-	m_generalMediator = telCreateGeneralLogicMediator(m_bbmcAdapter, m_netCtl);
+	void *genMedMem = telMalloc(sizeof(TelGeneralLogicMediator));
+	m_generalMediator = (genMedMem != NULL)
+		? new (genMedMem) TelGeneralLogicMediator(m_bbmcAdapter, m_netCtl) : NULL;
 	*outGeneralModem = (m_generalMediator != NULL)
 		? m_generalMediator->GetModemInterface() : NULL;
 	*outGeneralService = (m_generalMediator != NULL)

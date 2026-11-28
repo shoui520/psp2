@@ -184,8 +184,12 @@ class NpTrophyQueue;
 class NpTrophyRuntimeJob {
 	friend class NpTrophyQueue;
 public:
-	NpTrophyRuntimeJob(const char *name);
-	virtual ~NpTrophyRuntimeJob();
+	inline __attribute__((always_inline)) NpTrophyRuntimeJob(const char *name)
+		: m_requestId(-1), m_name(name), m_state(1),
+		  m_next(NULL), m_prev(NULL), m_queue(NULL), m_cancelError(0)
+	{
+	}
+	virtual ~NpTrophyRuntimeJob() = 0;
 	virtual int Cancel(int cancelError);
 	virtual int Run() = 0;
 	virtual void Finish(int result) = 0;
@@ -199,6 +203,8 @@ protected:
 	NpTrophyQueue *m_queue;		/* +0x18 */
 	int m_cancelError;		/* +0x1C */
 };
+
+inline NpTrophyRuntimeJob::~NpTrophyRuntimeJob() {}
 
 /* SceNpTrophyServer IPC job base (48 bytes; vtable 0x81534DF4) */
 class SceNpTrophyJobBase : public NpTrophyRuntimeJob {

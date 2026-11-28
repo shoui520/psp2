@@ -304,14 +304,23 @@ int resizeSurfaceRGBA(SurfaceDesc *surface, SceUInt32 dstWidth,
 
 class LockSwapJob : public paf::job::JobItem {
 public:
-	LockSwapJob();
+	inline __attribute__((always_inline)) LockSwapJob()
+		: paf::job::JobItem("SceScreenShotLockSwapJob", NULL)
+	{
+	}
 	virtual int Run();
 	virtual void Finish(int result);
 };
 
 class ResizeImageJob : public paf::job::JobItem {
 public:
-	ResizeImageJob(const SurfaceDesc &src, const SurfaceDesc &dst);
+	inline __attribute__((always_inline)) ResizeImageJob(const SurfaceDesc &src,
+							     const SurfaceDesc &dst)
+		: paf::job::JobItem("SceScreenShotResizeImageJob", NULL),
+		  m_src(src),
+		  m_dst(dst)
+	{
+	}
 	virtual int Run();
 	virtual void Finish(int result);
 

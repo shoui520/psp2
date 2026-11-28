@@ -2,6 +2,7 @@
  * SceShell livearea_plugin: LiveArea task manager facade
  * 3.65-CEX: 0x811B204C - 0x811B216C (sti 0x811B20FC)
  */
+#include <std/new>
 #include "livearea_internal.h"
 
 class LiveAreaTaskMgr {
@@ -26,15 +27,15 @@ private:
 /* 0x811B204C */
 LiveAreaTaskMgr::LiveAreaTaskMgr()
 {
-	void *mem = operator new(56);
-	m_impl = mem ? liveareaUpdatorImplCtor(mem) : NULL;
+	void *mem = operator new(sizeof(LiveAreaUpdatorImpl));
+	m_impl = mem ? new (mem) LiveAreaUpdatorImpl() : NULL;
 }
 
 /* 0x811B2068 */
 LiveAreaTaskMgr::~LiveAreaTaskMgr()
 {
 	if (m_impl != NULL) {
-		liveareaUpdatorImplDtor(m_impl);
+		m_impl->~LiveAreaUpdatorImpl();
 		operator delete(m_impl);
 	}
 }
@@ -45,9 +46,9 @@ int LiveAreaTaskMgr::RequestContentUpdate(SceUInt64 *outId, const char *titleId,
 					  SceUInt8 checkDevDir, SceUInt8 postNotice,
 					  void *callback, void *userdata, const char *localPkg)
 {
-	return liveareaUpdatorImplRequestContentUpdate(m_impl, outId, titleId, timestamp,
-						       requireNetwork, checkDevDir, postNotice,
-						       callback, userdata, localPkg);
+	return m_impl->RequestContentUpdate(outId, titleId, timestamp,
+					    requireNetwork, checkDevDir, postNotice,
+					    callback, userdata, localPkg);
 }
 
 /* 0x811B20AC */
@@ -55,8 +56,8 @@ int LiveAreaTaskMgr::RequestPatchCheck(SceUInt64 *outId, const char *titleId,
 				       bool requireNetwork, int appType,
 				       void *callback, void *userdata)
 {
-	return liveareaUpdatorImplRequestPatchCheck(m_impl, outId, titleId, requireNetwork,
-						    appType, callback, userdata);
+	return m_impl->RequestPatchCheck(outId, titleId, requireNetwork,
+					 appType, callback, userdata);
 }
 
 /* 0x811B20C8 */
@@ -64,16 +65,15 @@ int LiveAreaTaskMgr::RequestActivityUpdate(SceUInt64 *outId, const char *titleId
 					   int forceFlag, bool requireNetwork,
 					   void *callback, void *userdata)
 {
-	return liveareaUpdatorImplRequestActivityUpdate(m_impl, outId, titleId, forceFlag,
-							requireNetwork, callback, userdata);
+	return m_impl->RequestActivityUpdate(outId, titleId, forceFlag,
+					     requireNetwork, callback, userdata);
 }
 
 /* 0x811B20E4 */
 int LiveAreaTaskMgr::RequestClean(SceUInt64 *outId, const char *titleId, bool requireNetwork,
 				  void *callback, void *userdata)
 {
-	return liveareaUpdatorImplRequestClean(m_impl, outId, titleId, requireNetwork,
-					       callback, userdata);
+	return m_impl->RequestClean(outId, titleId, requireNetwork, callback, userdata);
 }
 
 LiveAreaTaskMgr *liveareaTaskMgrCtor(void *mem)

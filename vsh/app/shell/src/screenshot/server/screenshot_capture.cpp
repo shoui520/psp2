@@ -229,11 +229,6 @@ int resizeSurfaceRGBA(SurfaceDesc *surface, SceUInt32 dstWidth, SceUInt32 dstHei
 
 /* LockSwapJob (0x8142A6E8 - 0x8142A747) */
 
-LockSwapJob::LockSwapJob()
-	: paf::job::JobItem("SceScreenShotLockSwapJob", NULL)
-{
-}
-
 int LockSwapJob::Run()
 {
 	paf::thread::Sleep(kLockSwapSleepMs);
@@ -248,13 +243,6 @@ void LockSwapJob::Finish(int result)
 }
 
 /* ResizeImageJob (0x8142A748 - 0x8142A797) */
-
-ResizeImageJob::ResizeImageJob(const SurfaceDesc &src, const SurfaceDesc &dst)
-	: paf::job::JobItem("SceScreenShotResizeImageJob", NULL),
-	  m_src(src),
-	  m_dst(dst)
-{
-}
 
 int ResizeImageJob::Run()
 {

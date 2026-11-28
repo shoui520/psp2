@@ -109,7 +109,8 @@ static inline __attribute__((always_inline)) paf::math::v4 rgbaFromPacked(SceUIn
 }
 
 template <typename WidgetType>
-static WidgetType *findTypedWidget(paf::ui::Widget *parent, SceUInt32 hash)
+static inline __attribute__((always_inline)) WidgetType *findTypedWidget(paf::ui::Widget *parent,
+									 SceUInt32 hash)
 {
 	paf::ui::Widget *child = parent->FindChild(paf::IDParam(hash), 0);
 	if (child != NULL && child->IsInherit(WidgetType::TypeName()))

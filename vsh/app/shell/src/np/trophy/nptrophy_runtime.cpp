@@ -1174,16 +1174,6 @@ int TrophyThread::Join(int *outExitCode)
 
 /* --- NpTrophyRuntimeJob & NpTrophyQueue (0x812EB10C..0x812EB7BB) --- */
 
-NpTrophyRuntimeJob::NpTrophyRuntimeJob(const char *name)
-	: m_requestId(-1), m_name(name), m_state(TROPHY_JOB_STATE_CREATED),
-	  m_next(NULL), m_prev(NULL), m_queue(NULL), m_cancelError(0)
-{
-}
-
-NpTrophyRuntimeJob::~NpTrophyRuntimeJob()
-{
-}
-
 int NpTrophyRuntimeJob::Cancel(int cancelError)
 {
 	if (m_state == TROPHY_JOB_STATE_QUEUED && m_queue != NULL)

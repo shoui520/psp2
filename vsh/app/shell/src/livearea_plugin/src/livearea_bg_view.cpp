@@ -49,18 +49,6 @@ void LiveAreaBgItem::Stop()
 		widget->Hide(0xff, NULL, NULL, 0.0f);
 }
 
-class LiveAreaBgFactory : public filelist::NullVisualizerFactory {
-public:
-	LiveAreaBgFactory();
-	virtual ~LiveAreaBgFactory() {}
-	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
-		paf::ui::Widget *parent, int index);
-	virtual paf::math::v4 GetItemSize();
-
-private:
-	paf::ui::ListItem *m_cachedWidget;
-};
-
 /* 0x811B7470 */
 LiveAreaBgFactory::LiveAreaBgFactory()
 	: m_cachedWidget(NULL)
@@ -81,9 +69,4 @@ paf::intrusive_ptr<paf::ui::filelist::Visualizer> LiveAreaBgFactory::CreateVisua
 paf::math::v4 LiveAreaBgFactory::GetItemSize()
 {
 	return paf::math::v4(840.0f, 512.0f, 0.0f, 0.0f);
-}
-
-filelist::NullVisualizerFactory *liveareaCreateBgFactory(void)
-{
-	return new LiveAreaBgFactory();
 }

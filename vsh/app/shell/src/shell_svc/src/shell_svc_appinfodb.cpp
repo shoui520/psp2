@@ -5,6 +5,7 @@
 
 #include <stddef.h>
 #include <scetypes.h>
+#include <std/new>
 #include <std/string.h>
 #include <std/string>
 #include <common/shared_ptr.h>
@@ -12,17 +13,9 @@
 #include <job/job.h>
 
 #include "../../livespace_db/lsdb_keys.h"
+#include "shell_svc_appinfodb_jobs.h"
 
 extern void *g_pafFramework;					/* 0x81488474 */
-
-struct AppInfoDbValue {
-	int type;						/* +0: 0=int64, 1=string* */
-	int pad;						/* +4 */
-	union {
-		SceInt64 intVal;				/* +8 */
-		paf::string *str;				/* +8 */
-	};
-};
 
 extern int shellSvcLiveAreaSyncDefault(IPMI::Session *, SceUInt32, const IPMI::DataInfo *, SceUInt32, IPMI::BufferInfo *, SceUInt32); /* 0x8115B554 */
 extern int shellSvcAppInfoDbDispatchAsync(IPMI::Session *session, SceUInt32 reqId, SceUInt32 methodId,
@@ -34,16 +27,6 @@ extern int shellSvcAppInfoDbSendGetKeyResp(IPMI::Session *session, SceUInt32 req
 extern int shellSvcAppInfoDbSendSetMultiResp(IPMI::Session *session, SceUInt32 reqId, int err); /* 0x811C081A */
 extern int shellSvcAppInfoDbSendSetKeyResp(IPMI::Session *session, SceUInt32 reqId, int err); /* 0x811C083C */
 extern int shellSvcAppInfoDbSendDeleteResp(IPMI::Session *session, SceUInt32 reqId, int err); /* 0x811C085E */
-
-extern paf::job::JobItem *appInfoDbSetKeyJobCtor(void *mem, IPMI::Session *session, SceUInt32 reqId,
-	const char *titleId, SceUInt32 key, const AppInfoDbValue *val, SceInt64 ts); /* 0x811C0A9A */
-extern paf::job::JobItem *appInfoDbSetMultiJobCtor(void *mem, IPMI::Session *session, SceUInt32 reqId,
-	SceUInt32 count, const SceUInt32 *keys, const SceUInt32 *types,
-	const SceInt64 *intVals, const char **strVals);		/* 0x811C0C24 */
-extern paf::job::JobItem *appInfoDbGetKeyJobCtor(void *mem, IPMI::Session *session, SceUInt32 reqId,
-	const char *titleId, SceUInt32 key);			/* 0x811C0F32 */
-extern paf::job::JobItem *appInfoDbDeleteJobCtor(void *mem, IPMI::Session *session, SceUInt32 reqId,
-	int key, int mode, SceInt64 bits, const char *str, SceInt64 mask); /* 0x811C10D0 */
 
 static paf::job::JobQueue *shellSvcAppInfoDbJobQueue()
 {
@@ -68,7 +51,7 @@ int shellSvcAppInfoDbEnqueueSetKey(IPMI::Session *session, SceUInt32 reqId,
 			val.type = 0;
 			val.intVal = intVal;
 		}
-		job = appInfoDbSetKeyJobCtor(mem, session, reqId, titleId, key, &val, ts);
+		job = new (mem) AppInfoDbSetKeyJob(session, reqId, titleId, key, &val, ts);
 		if (val.type == 1) {
 			delete val.str;
 			val.str = NULL;
@@ -93,7 +76,7 @@ int shellSvcAppInfoDbEnqueueSetMulti(IPMI::Session *session, SceUInt32 reqId,
 	paf::job::JobItem *job = NULL;
 	void *mem = operator new(44);
 	if (mem != NULL)
-		job = appInfoDbSetMultiJobCtor(mem, session, reqId, count, keys, types, intVals, strVals);
+		job = new (mem) AppInfoDbSetMultiJob(session, reqId, count, keys, types, intVals, strVals);
 	paf::common::SharedPtr<paf::job::JobItem> sp(job);
 	if (!sp.get()) {
 		shellSvcAppInfoDbSendSetMultiResp(session, reqId, (int)0x80101002);
@@ -112,7 +95,7 @@ int shellSvcAppInfoDbEnqueueGetKey(IPMI::Session *session, SceUInt32 reqId,
 	paf::job::JobItem *job = NULL;
 	void *mem = operator new(52);
 	if (mem != NULL)
-		job = appInfoDbGetKeyJobCtor(mem, session, reqId, titleId, key);
+		job = new (mem) AppInfoDbGetKeyJob(session, reqId, titleId, key);
 	paf::common::SharedPtr<paf::job::JobItem> sp(job);
 	if (!sp.get()) {
 		int type = 0;
@@ -136,7 +119,7 @@ int shellSvcAppInfoDbEnqueueDelete(IPMI::Session *session, SceUInt32 reqId,
 	paf::job::JobItem *job = NULL;
 	void *mem = operator new(80);
 	if (mem != NULL)
-		job = appInfoDbDeleteJobCtor(mem, session, reqId, key, mode, bits, str, mask);
+		job = new (mem) AppInfoDbDeleteJob(session, reqId, key, mode, bits, str, mask);
 	paf::common::SharedPtr<paf::job::JobItem> sp(job);
 	if (!sp.get()) {
 		shellSvcAppInfoDbSendDeleteResp(session, reqId, (int)0x80101002);

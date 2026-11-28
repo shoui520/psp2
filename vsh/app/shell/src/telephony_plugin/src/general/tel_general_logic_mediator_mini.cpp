@@ -11,7 +11,7 @@ static const SceInt64 kMiniDownloadLimitUnlimited = 0x7FFFFFFFFFFFFFFFLL;
 
 /* 0x8125EF84 */
 TelGeneralLogicMediatorMini::TelGeneralLogicMediatorMini()
-	: TelGeneralLogicMediatorBase("SceTelGenLogicMediatorMiniObsv"),
+	: TelObservable("SceTelGenLogicMediatorMiniObsv"),
 	  m_callbackMutex("SceTelGenLogicMediatorMiniCb", 0),
 	  m_emptyOperatorName(L"")
 {
@@ -20,7 +20,6 @@ TelGeneralLogicMediatorMini::TelGeneralLogicMediatorMini()
 /* 0x8125F030 */
 TelGeneralLogicMediatorMini::~TelGeneralLogicMediatorMini()
 {
-	m_generalListeners.clear();
 }
 
 /* 0x8125F11E */
@@ -39,90 +38,6 @@ TelephonyResult TelGeneralLogicMediatorMini::Terminate()
 	if (attrMgr != NULL)
 		attrMgr->RemoveObserver(this);
 	return TelephonyResult(TEL_OK);
-}
-
-TelephonyResult TelGeneralLogicMediatorMini::StartLogic()
-{
-	return TelephonyResult(TEL_OK);
-}
-
-TelephonyResult TelGeneralLogicMediatorMini::GetOperatorAppTitleId(const char **outTitleId)
-{
-	*outTitleId = NULL;
-	return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
-}
-
-TelephonyModem *TelGeneralLogicMediatorMini::GetModemInterface()
-{
-	return reinterpret_cast<TelephonyModem *>(
-		static_cast<TelGeneralLogicModemInterface *>(this));
-}
-
-TelephonyService *TelGeneralLogicMediatorMini::GetServiceInterface()
-{
-	return reinterpret_cast<TelephonyService *>(
-		static_cast<TelGeneralLogicServiceInterface *>(this));
-}
-
-int TelGeneralLogicMediatorMini::AddGeneralListener(TelephonyGeneralListener listener,
-						    void *userData)
-{
-	if (listener == NULL)
-		return TEL_ERR_INVALID_ARG;
-
-	m_callbackMutex.Lock();
-	TelGeneralListenerRegistration reg;
-	reg.callback = listener;
-	reg.userData = userData;
-	m_generalListeners.push_back(reg);
-	m_callbackMutex.Unlock();
-	return 0;
-}
-
-int TelGeneralLogicMediatorMini::RemoveGeneralListener(TelephonyGeneralListener listener,
-						       void *userData)
-{
-	m_callbackMutex.Lock();
-	for (paf::vector<TelGeneralListenerRegistration>::iterator it = m_generalListeners.begin();
-	     it != m_generalListeners.end(); ++it) {
-		if (it->callback == listener && it->userData == userData) {
-			m_generalListeners.erase(it);
-			break;
-		}
-	}
-	m_callbackMutex.Unlock();
-	return 0;
-}
-
-int TelGeneralLogicMediatorMini::GetPhoneNumberString(char *outNumber)
-{
-	(void)outNumber;
-	return TEL_ERR_NOT_SUPPORTED;
-}
-
-int TelGeneralLogicMediatorMini::CheckContentDownloadCode(int serviceType)
-{
-	return CheckContentDownloadAllowed(serviceType).GetCode();
-}
-
-TelephonyResult TelGeneralLogicMediatorMini::CheckImsiForOperatorCode(int *inOutOperatorCode,
-								      bool *outMatched)
-{
-	(void)inOutOperatorCode;
-	if (outMatched != NULL)
-		*outMatched = false;
-	return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
-}
-
-int TelGeneralLogicMediatorMini::GetCountryCode(paf::string *outCountry)
-{
-	(void)outCountry;
-	return TEL_ERR_NOT_FOUND;
-}
-
-int TelGeneralLogicMediatorMini::GetProductTargetOperatorCode(int *outOperator)
-{
-	return GetProductTargetOperator(outOperator).GetCode();
 }
 
 /* 0x8125F15C */
@@ -180,13 +95,6 @@ void TelGeneralLogicMediatorMini::OnNotify(const TelEventInfo &event)
 	if (event.GetEventId() == TEL_EVENT_ATTRIBUTE_CHANGED) {
 		(void)event.GetEventArg();
 	}
-}
-
-/* Factory helper called by TelLogicFactory::CreateMini */
-TelGeneralLogicMediatorBase *telCreateGeneralLogicMediatorMini()
-{
-	void *mem = telMalloc(sizeof(TelGeneralLogicMediatorMini));
-	return (mem != NULL) ? new (mem) TelGeneralLogicMediatorMini() : NULL;
 }
 
 } /* namespace telephony */

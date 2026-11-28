@@ -117,9 +117,9 @@ extern int sceRtcTickAddTicks(SceRtcTick *outTick, const SceRtcTick *baseTick, S
 extern int sceRtcFormatRFC3339LocalTime(char *outBuf, const SceRtcTick *tick);
 }
 
+extern "C" SceInt32 sceHmacSha256Digest(const void *secretkey, SceUInt32 keylen,
+					const void *plain, SceUInt32 plainlen, void *digest);
 extern int npAccountCopyCachedTicket(void *outBuf, SceSize *ioSize);
-extern int liveareaHmacSha256(const void *key, SceSize keyLen, const void *msg,
-			      SceSize msgLen, void *outDigest);
 
 /* ============================================================================
  * CSLA JSON Schemas (0x8152871C, 0x81528770, 0x81528898)
@@ -694,8 +694,8 @@ static int CslaComputeSignature(NpOAuthAllocator *allocator, char **outSignature
 	if (ret >= 0) {
 		SceUInt8 digest[32];
 		sceClibMemset(digest, 0, sizeof(digest));
-		ret = liveareaHmacSha256(hmacKey, sizeof(hmacKey), message,
-					 sceClibStrnlen(message, (SceSize)-1), digest);
+		ret = sceHmacSha256Digest(hmacKey, (SceUInt32)sizeof(hmacKey), message,
+					  (SceUInt32)sceClibStrnlen(message, (SceSize)-1), digest);
 		if (ret >= 0 && outSignatureB64 != NULL) {
 			char *sigB64 = static_cast<char *>(SceNpCommonPs4_AA980113(allocator, 45));
 			if (sigB64 == NULL) {

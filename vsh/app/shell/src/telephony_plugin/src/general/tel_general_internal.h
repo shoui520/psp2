@@ -1307,39 +1307,66 @@ private:
  * Minimal Stub General Logic Mediator for Wi-Fi units (0x8125EF84..0x8125F373)
  * ------------------------------------------------------------------ */
 
-class TelGeneralLogicMediatorMini : public TelGeneralLogicMediatorBase,
-				    public TelGeneralLogicModemInterface,
+class TelGeneralLogicMediatorMini : public TelGeneralLogicModemInterface,
 				    public TelGeneralLogicServiceInterface,
-				    public TelObserver {
+				    public TelObserver,
+				    public TelObservable {
 public:
 	TelGeneralLogicMediatorMini();
 	virtual ~TelGeneralLogicMediatorMini();
 
-	/* TelGeneralLogicMediatorBase */
-	virtual TelephonyResult Initialize();
-	virtual TelephonyResult Terminate();
-	virtual TelephonyResult StartLogic();
-	virtual TelephonyResult GetOperatorAppTitleId(const char **outTitleId);
-	virtual TelephonyModem *GetModemInterface();
-	virtual TelephonyService *GetServiceInterface();
-
-	/* TelGeneralLogicModemInterface */
-	virtual int StartModem() { return TEL_ERR_NOT_SUPPORTED; }
+	/* TelGeneralLogicModemInterface (vtable 0x815379B0, slots [2..16]) */
+	virtual int StartModem() { return StopServiceForce(); }
 	virtual int StopModemSoft() { return TEL_ERR_NOT_SUPPORTED; }
 	virtual int StopModemForce() { return TEL_ERR_NOT_SUPPORTED; }
-	virtual int AddGeneralListener(TelephonyGeneralListener listener, void *userData);
-	virtual int RemoveGeneralListener(TelephonyGeneralListener listener, void *userData);
-	virtual int GetPhoneNumberString(char *outNumber);
+	virtual int AddGeneralListener(TelephonyGeneralListener listener, void *userData)
+	{
+		(void)listener;
+		(void)userData;
+		return TEL_ERR_NOT_SUPPORTED;
+	}
+	virtual int RemoveGeneralListener(TelephonyGeneralListener listener, void *userData)
+	{
+		(void)listener;
+		(void)userData;
+		return TEL_ERR_NOT_SUPPORTED;
+	}
+	virtual int GetPhoneNumberString(char *outNumber)
+	{
+		(void)outNumber;
+		return TEL_ERR_NOT_SUPPORTED;
+	}
 	virtual int NeedsInitialCheck() { return 0; }
 	virtual int CheckSimConditionCode() { return TEL_ERR_NOT_SUPPORTED; }
 	virtual int GetControlKeyStateCode() { return TEL_ERR_NOT_SUPPORTED; }
 	virtual int GetControlKeyBlockTypeCode() { return TEL_ERR_NOT_SUPPORTED; }
-	virtual int GetAntennaDisplayType() { return 0; }
-	virtual int CheckContentDownloadCode(int serviceType);
+	virtual int GetAntennaDisplayType() { return TEL_ERR_NOT_SUPPORTED; }
+	virtual int CheckContentDownloadCode(int serviceType)
+	{
+		(void)serviceType;
+		return TEL_ERR_NOT_SUPPORTED;
+	}
 	virtual TelephonyResult CheckImsiForOperatorCode(int *inOutOperatorCode,
-							 bool *outMatched);
-	virtual int GetCountryCode(paf::string *outCountry);
-	virtual int GetProductTargetOperatorCode(int *outOperator);
+							 bool *outMatched)
+	{
+		(void)inOutOperatorCode;
+		(void)outMatched;
+		return TelephonyResult(TEL_OK);
+	}
+	virtual int GetCountryCode(paf::string *outCountry)
+	{
+		(void)outCountry;
+		return TEL_ERR_NOT_SUPPORTED;
+	}
+	virtual int GetProductTargetOperatorCode(int *outOperator)
+	{
+		*outOperator = 0;
+		return 0;
+	}
+
+	/* Mediator lifecycle (vtable 0x815379B0, slots [17..18]) */
+	virtual TelephonyResult Initialize();
+	virtual TelephonyResult Terminate();
 
 	/* TelGeneralLogicServiceInterface */
 	virtual int StopServiceForce() { return TEL_ERR_NOT_SUPPORTED; }
@@ -1436,7 +1463,6 @@ public:
 
 private:
 	paf::thread::Mutex m_callbackMutex;
-	paf::vector<TelGeneralListenerRegistration> m_generalListeners;
 	paf::wstring m_emptyOperatorName;
 };
 

@@ -665,7 +665,17 @@ extern int liveareaEnqueueContentParserJob(paf::common::SharedPtr<paf::job::JobI
 					   LiveAreaPageInner *inner, const char *xmlPath,
 					   const char *contentDir, SceUInt8 useLsdb,
 					   SceUInt8 isDefault, int reloadMask, SceUInt8 allowDialog); /* 0x811B67AA */
-extern filelist::NullVisualizerFactory *liveareaCreateBgFactory(void);	/* 0x811B7470 */
+class LiveAreaBgFactory : public filelist::NullVisualizerFactory {
+public:
+	LiveAreaBgFactory();
+	virtual ~LiveAreaBgFactory() {}
+	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
+		paf::ui::Widget *parent, int index);
+	virtual paf::math::v4 GetItemSize();
+
+private:
+	paf::ui::ListItem *m_cachedWidget;
+};
 
 /* Updater wrapper, implementation, daily task, task manager, and updator */
 extern LiveAreaUpdater *liveareaUpdaterCtor(LiveAreaUpdater *updater);	/* 0x811A2910 */
@@ -749,37 +759,70 @@ public:
 	SceUInt8 m_canceled;					/* +0x18 */
 };
 
-extern LiveAreaUpdatorImpl *liveareaUpdatorImplCtor(void *mem);		/* 0x811B216C */
-extern LiveAreaUpdatorImpl *liveareaUpdatorImplDtor(LiveAreaUpdatorImpl *self); /* 0x811B21A8 */
-extern int liveareaUpdatorImplRequestContentUpdate(LiveAreaUpdatorImpl *self, SceUInt64 *outId,
-						   const char *titleId, const SceUInt64 *timestamp,
-						   bool requireNetwork, SceUInt8 checkDevDir,
-						   SceUInt8 postNotice, void *callback,
-						   void *userdata, const char *localPkg); /* 0x811B21C0 */
-extern int liveareaUpdatorImplRequestPatchCheck(LiveAreaUpdatorImpl *self, SceUInt64 *outId,
-						const char *titleId, bool requireNetwork,
-						int appType, void *callback, void *userdata); /* 0x811B2532 */
-extern int liveareaUpdatorImplRequestActivityUpdate(LiveAreaUpdatorImpl *self, SceUInt64 *outId,
-						    const char *titleId, int forceFlag,
-						    bool requireNetwork, void *callback,
-						    void *userdata);	/* 0x811B287E */
-extern int liveareaUpdatorImplRequestClean(LiveAreaUpdatorImpl *self, SceUInt64 *outId,
-					   const char *titleId, bool requireNetwork,
-					   void *callback, void *userdata); /* 0x811B2BCE */
-extern int liveareaUpdatorCancelById(LiveAreaUpdatorImpl *updator, const SceUInt64 *id); /* 0x811B2FA8 */
+struct LiveAreaUpdatorEntry {
+	SceUInt64 id;
+	paf::string titleId;
+	int kind;
+	paf::common::SharedPtr<paf::job::JobItem> job;
+};
 
-extern paf::job::JobItem *liveareaRequestUpdateJobCtor(void *mem, SceUInt64 id,
-						       LiveAreaUpdatorImpl *updator,
-						       SceUInt8 requireNetwork,
-						       const paf::common::SharedPtr<LiveAreaUpdateTaskBase> &task); /* 0x811B3094 */
+class LiveAreaUpdatorImpl {
+public:
+	LiveAreaUpdatorImpl();
+	~LiveAreaUpdatorImpl();
+
+	int RequestContentUpdate(SceUInt64 *outId, const char *titleId, const SceUInt64 *timestamp,
+				 bool requireNetwork, SceUInt8 checkDevDir, SceUInt8 postNotice,
+				 void *callback, void *userdata, const char *localPkg);
+	int RequestPatchCheck(SceUInt64 *outId, const char *titleId, bool requireNetwork,
+			      int appType, void *callback, void *userdata);
+	int RequestActivityUpdate(SceUInt64 *outId, const char *titleId, int forceFlag,
+				  bool requireNetwork, void *callback, void *userdata);
+	int RequestClean(SceUInt64 *outId, const char *titleId, bool requireNetwork,
+			 void *callback, void *userdata);
+	void RemoveEntry(const LiveAreaUpdatorEntry &entry);
+	int CancelById(const SceUInt64 &id);
+
+private:
+	paf::list<LiveAreaUpdatorEntry> m_entries;		/* +0x00 (12 bytes) */
+	int listAlignPadding;					/* +0x0C */
+	paf::thread::RMutex m_mutex;				/* +0x10 (32 bytes) */
+	int m_state;						/* +0x30 */
+	int tailAlignPadding;					/* +0x34 */
+};
+
+class LiveAreaRequestUpdateJob : public paf::job::JobItem {
+public:
+	LiveAreaRequestUpdateJob(SceUInt64 id, LiveAreaUpdatorImpl *updator, SceUInt8 requireNetwork,
+				 const paf::common::SharedPtr<LiveAreaUpdateTaskBase> &task);
+	virtual ~LiveAreaRequestUpdateJob() {}
+	virtual int Run();
+	virtual void Finish(int result);
+	void CancelJob();
+
+private:
+	SceUInt64 m_id;						/* +0x20 */
+	LiveAreaUpdatorImpl *m_updator;				/* +0x28 */
+	SceUInt8 m_requireNetwork;				/* +0x2C */
+	paf::common::SharedPtr<LiveAreaUpdateTaskBase> m_task;	/* +0x30 */
+};
+
+class LiveAreaPatchCheckTask : public LiveAreaUpdateTaskBase {
+public:
+	LiveAreaPatchCheckTask(const char *titleId, int appType,
+			       CompleteCallback callback, void *userdata);
+	virtual ~LiveAreaPatchCheckTask() {}
+	virtual int Run();
+
+private:
+	int m_appType;						/* +0x1C */
+};
+
 extern LiveAreaUpdateTaskBase *liveareaContentUpdateTaskCtor(void *mem, const char *titleId,
 							     const SceUInt64 *timestamp,
 							     SceUInt8 checkDevDir, SceUInt8 postNotice,
 							     void *callback, void *userdata,
 							     const char *localPkg); /* 0x811B31D2 */
-extern LiveAreaUpdateTaskBase *liveareaPatchCheckTaskCtor(void *mem, const char *titleId,
-							  int appType, void *callback,
-							  void *userdata); /* 0x811B5474 */
 extern LiveAreaUpdateTaskBase *liveareaActivityUpdateTaskCtor(void *mem, const char *titleId,
 							      int forceFlag, void *callback,
 							      void *userdata); /* 0x811B577A */

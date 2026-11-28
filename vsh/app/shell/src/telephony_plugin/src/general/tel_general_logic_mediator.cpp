@@ -1354,12 +1354,4 @@ TelephonyResult TelGeneralLogicMediator::NotifyPluginState(const char *pluginNam
 	return TelephonyResult(TEL_OK);
 }
 
-/* Factory helper called by TelLogicFactory::CreateAndStart */
-TelGeneralLogicMediatorBase *telCreateGeneralLogicMediator(TelBbmcAdapterInterface *bbmcAdapter,
-							   TelGeneralLogicNetCtl *netCtl)
-{
-	void *mem = telMalloc(sizeof(TelGeneralLogicMediator));
-	return (mem != NULL) ? new (mem) TelGeneralLogicMediator(bbmcAdapter, netCtl) : NULL;
-}
-
 } /* namespace telephony */

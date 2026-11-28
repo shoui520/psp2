@@ -68,12 +68,6 @@ static inline int liveareaPkgClose(int handle)
 extern "C" SceInt32 sceHmacSha256Digest(const void *secretkey, SceUInt32 keylen,
 					const void *plain, SceUInt32 plainlen, void *digest);
 
-/* 0x8137E058 */
-int liveareaHmacSha256(const void *key, SceSize keyLen, const void *msg,
-		       SceSize msgLen, void *outDigest)
-{
-	return sceHmacSha256Digest(key, (SceUInt32)keyLen, msg, (SceUInt32)msgLen, outDigest);
-}
 struct SceGameUpdateContext;
 struct SceGameUpdateInitParam;
 struct SceGameUpdateResult;
@@ -107,22 +101,6 @@ void LiveAreaUpdateTaskBase::Cancel()
 {
 	m_canceled = 1;
 }
-
-class LiveAreaRequestUpdateJob : public paf::job::JobItem {
-public:
-	LiveAreaRequestUpdateJob(SceUInt64 id, LiveAreaUpdatorImpl *updator, SceUInt8 requireNetwork,
-				 const paf::common::SharedPtr<LiveAreaUpdateTaskBase> &task);
-	virtual ~LiveAreaRequestUpdateJob() {}
-	virtual int Run();
-	virtual void Finish(int result);
-	void CancelJob();
-
-private:
-	SceUInt64 m_id;						/* +0x20 */
-	LiveAreaUpdatorImpl *m_updator;				/* +0x28 */
-	SceUInt8 m_requireNetwork;				/* +0x2C */
-	paf::common::SharedPtr<LiveAreaUpdateTaskBase> m_task;	/* +0x30 */
-};
 
 /* 0x811B3094 */
 LiveAreaRequestUpdateJob::LiveAreaRequestUpdateJob(SceUInt64 id, LiveAreaUpdatorImpl *updator,
@@ -166,7 +144,7 @@ void LiveAreaRequestUpdateJob::Finish(int result)
 	if (m_task.get() != NULL && !IsCanceled())
 		m_task->OnFinish(result);
 	if (m_updator != NULL)
-		liveareaUpdatorCancelById(m_updator, &m_id);
+		m_updator->CancelById(m_id);
 }
 
 /* 0x811B31BE */
@@ -291,7 +269,8 @@ static int computeLiveAreaUrlHash(const char *env, const char *cdnId,
 
 	paf::string message = paf::string(env ? env : "") + "_" + paf::string(cdnId ? cdnId : "");
 	SceUInt8 digest[32];
-	int ret = liveareaHmacSha256(key, sizeof(key), message.c_str(), message.size(), digest);
+	int ret = sceHmacSha256Digest(key, (SceUInt32)sizeof(key), message.c_str(),
+				      (SceUInt32)message.size(), digest);
 	if (ret != 0)
 		return ret;
 
@@ -537,17 +516,6 @@ int LiveAreaContentUpdateTask::Run()
 /* ------------------------------------------------------------------ */
 /* LiveAreaPatchCheckTask (0x811B5474 - 0x811B577A)                   */
 /* ------------------------------------------------------------------ */
-
-class LiveAreaPatchCheckTask : public LiveAreaUpdateTaskBase {
-public:
-	LiveAreaPatchCheckTask(const char *titleId, int appType,
-			       CompleteCallback callback, void *userdata);
-	virtual ~LiveAreaPatchCheckTask() {}
-	virtual int Run();
-
-private:
-	int m_appType;						/* +0x1C */
-};
 
 /* 0x811B5474 */
 LiveAreaPatchCheckTask::LiveAreaPatchCheckTask(const char *titleId, int appType,
@@ -860,14 +828,6 @@ public:
 	}
 };
 
-paf::job::JobItem *liveareaRequestUpdateJobCtor(void *mem, SceUInt64 id,
-						LiveAreaUpdatorImpl *updator,
-						SceUInt8 requireNetwork,
-						const paf::common::SharedPtr<LiveAreaUpdateTaskBase> &task)
-{
-	return new (mem) LiveAreaRequestUpdateJob(id, updator, requireNetwork, task);
-}
-
 LiveAreaUpdateTaskBase *liveareaContentUpdateTaskCtor(void *mem, const char *titleId,
 						      const SceUInt64 *timestamp,
 						      SceUInt8 checkDevDir, SceUInt8 postNotice,
@@ -877,14 +837,6 @@ LiveAreaUpdateTaskBase *liveareaContentUpdateTaskCtor(void *mem, const char *tit
 	return new (mem) LiveAreaContentUpdateTask(titleId, timestamp, checkDevDir, postNotice,
 						   (LiveAreaUpdateTaskBase::CompleteCallback)callback,
 						   userdata, localPkg);
-}
-
-LiveAreaUpdateTaskBase *liveareaPatchCheckTaskCtor(void *mem, const char *titleId,
-						   int appType, void *callback, void *userdata)
-{
-	return new (mem) LiveAreaPatchCheckTask(titleId, appType,
-						(LiveAreaUpdateTaskBase::CompleteCallback)callback,
-						userdata);
 }
 
 LiveAreaUpdateTaskBase *liveareaActivityUpdateTaskCtor(void *mem, const char *titleId,

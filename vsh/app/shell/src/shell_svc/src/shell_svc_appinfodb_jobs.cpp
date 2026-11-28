@@ -15,31 +15,7 @@
 #include <thread/thread.h>
 
 #include "../../livespace_db/lsdb_keys.h"
-
-struct AppInfoDbValue {
-	int type;						/* +0: 0=int64, 1=string* */
-	int pad;						/* +4 */
-	union {
-		SceInt64 intVal;				/* +8 */
-		paf::string *str;				/* +8 */
-	};
-
-	AppInfoDbValue() : type(0), pad(0), intVal(0) {}
-	AppInfoDbValue(const AppInfoDbValue &o) : type(o.type), pad(0), intVal(0)
-	{
-		if (type == 1)
-			str = o.str ? new paf::string(*o.str) : new paf::string("");
-		else
-			intVal = o.intVal;
-	}
-	~AppInfoDbValue()
-	{
-		if (type == 1 && str != NULL) {
-			delete str;
-			str = NULL;
-		}
-	}
-};
+#include "shell_svc_appinfodb_jobs.h"
 
 extern "C" {
 extern void SceLsdb_A6D8772C(void *ctx);
@@ -57,17 +33,6 @@ extern int shellSvcAppInfoDbSendGetKeyResp(IPMI::Session *session, SceUInt32 req
 extern int shellSvcAppInfoDbSendSetMultiResp(IPMI::Session *session, SceUInt32 reqId, int err); /* 0x811C081A */
 extern int shellSvcAppInfoDbSendSetKeyResp(IPMI::Session *session, SceUInt32 reqId, int err); /* 0x811C083C */
 extern int shellSvcAppInfoDbSendDeleteResp(IPMI::Session *session, SceUInt32 reqId, int err); /* 0x811C085E */
-
-class AppInfoDbJobBase : public paf::job::JobItem {
-public:
-	AppInfoDbJobBase(IPMI::Session *session, SceUInt32 reqId);
-	virtual ~AppInfoDbJobBase();				/* 0x811C0998 / 0x811C09F4 */
-	virtual int Run() { return 0; }
-	virtual void Finish(int) {}
-
-	IPMI::Session *m_session;				/* +28 */
-	SceUInt32 m_reqId;					/* +32 */
-};
 
 static paf::list<AppInfoDbJobBase *> s_appInfoDbJobs;		/* 0x8156B768 */
 static paf::thread::RMutex s_appInfoDbMutex("SceAppInfoDbJob", 0); /* 0x8156B778 */
@@ -102,19 +67,6 @@ void shellSvcAppInfoDbCancelSession(IPMI::Session *session)
 	s_appInfoDbMutex.Unlock();
 }
 
-class AppInfoDbSetKeyJob : public AppInfoDbJobBase {
-public:
-	AppInfoDbSetKeyJob(IPMI::Session *session, SceUInt32 reqId,
-		const char *titleId, SceUInt32 key, const AppInfoDbValue *val, SceInt64 ts); /* 0x811C0A9A */
-	virtual ~AppInfoDbSetKeyJob() {}
-	virtual int Run();					/* 0x811C0BD6 */
-
-	paf::string m_titleId;					/* +36 */
-	SceUInt32 m_key;					/* +48 */
-	SceInt64 m_ts;						/* +56 */
-	AppInfoDbValue m_val;					/* +64 */
-};
-
 /* 0x811C0A9A */
 AppInfoDbSetKeyJob::AppInfoDbSetKeyJob(IPMI::Session *session, SceUInt32 reqId,
 	const char *titleId, SceUInt32 key, const AppInfoDbValue *val, SceInt64 ts)
@@ -136,17 +88,6 @@ int AppInfoDbSetKeyJob::Run()
 	s_appInfoDbMutex.Unlock();
 	return r;
 }
-
-class AppInfoDbSetMultiJob : public AppInfoDbJobBase {
-public:
-	AppInfoDbSetMultiJob(IPMI::Session *session, SceUInt32 reqId,
-		SceUInt32 count, const SceUInt32 *keys, const SceUInt32 *types,
-		const SceInt64 *intVals, const char **strVals);	/* 0x811C0C24 */
-	virtual ~AppInfoDbSetMultiJob() {}
-	virtual int Run();					/* 0x811C0EF6 */
-
-	paf::common::SharedPtr<paf::map<SceUInt32, AppInfoDbValue> > m_map; /* +36 */
-};
 
 /* 0x811C0C24 */
 AppInfoDbSetMultiJob::AppInfoDbSetMultiJob(IPMI::Session *session, SceUInt32 reqId,
@@ -187,17 +128,6 @@ int AppInfoDbSetMultiJob::Run()
 	return r;
 }
 
-class AppInfoDbGetKeyJob : public AppInfoDbJobBase {
-public:
-	AppInfoDbGetKeyJob(IPMI::Session *session, SceUInt32 reqId,
-		const char *titleId, SceUInt32 key);		/* 0x811C0F32 */
-	virtual ~AppInfoDbGetKeyJob() {}
-	virtual int Run();					/* 0x811C0FE0 */
-
-	paf::string m_titleId;					/* +36 */
-	SceUInt32 m_key;					/* +48 */
-};
-
 /* 0x811C0F32 */
 AppInfoDbGetKeyJob::AppInfoDbGetKeyJob(IPMI::Session *session, SceUInt32 reqId,
 	const char *titleId, SceUInt32 key)
@@ -229,20 +159,6 @@ int AppInfoDbGetKeyJob::Run()
 	return r;
 }
 
-class AppInfoDbDeleteJob : public AppInfoDbJobBase {
-public:
-	AppInfoDbDeleteJob(IPMI::Session *session, SceUInt32 reqId,
-		int key, int mode, SceInt64 bits, const char *str, SceInt64 mask); /* 0x811C10D0 */
-	virtual ~AppInfoDbDeleteJob() {}
-	virtual int Run();					/* 0x811C11C2 */
-
-	int m_key;						/* +36 */
-	int m_mode;						/* +40 */
-	SceInt64 m_bits;					/* +48 */
-	paf::string m_str;					/* +56 */
-	SceInt64 m_mask;					/* +72 */
-};
-
 /* 0x811C10D0 */
 AppInfoDbDeleteJob::AppInfoDbDeleteJob(IPMI::Session *session, SceUInt32 reqId,
 	int key, int mode, SceInt64 bits, const char *str, SceInt64 mask)
@@ -266,29 +182,4 @@ int AppInfoDbDeleteJob::Run()
 		r = shellSvcAppInfoDbSendDeleteResp(m_session, m_reqId, r);
 	s_appInfoDbMutex.Unlock();
 	return r;
-}
-
-paf::job::JobItem *appInfoDbSetKeyJobCtor(void *mem, IPMI::Session *session, SceUInt32 reqId,
-	const char *titleId, SceUInt32 key, const AppInfoDbValue *val, SceInt64 ts)
-{
-	return new (mem) AppInfoDbSetKeyJob(session, reqId, titleId, key, val, ts);
-}
-
-paf::job::JobItem *appInfoDbSetMultiJobCtor(void *mem, IPMI::Session *session, SceUInt32 reqId,
-	SceUInt32 count, const SceUInt32 *keys, const SceUInt32 *types,
-	const SceInt64 *intVals, const char **strVals)
-{
-	return new (mem) AppInfoDbSetMultiJob(session, reqId, count, keys, types, intVals, strVals);
-}
-
-paf::job::JobItem *appInfoDbGetKeyJobCtor(void *mem, IPMI::Session *session, SceUInt32 reqId,
-	const char *titleId, SceUInt32 key)
-{
-	return new (mem) AppInfoDbGetKeyJob(session, reqId, titleId, key);
-}
-
-paf::job::JobItem *appInfoDbDeleteJobCtor(void *mem, IPMI::Session *session, SceUInt32 reqId,
-	int key, int mode, SceInt64 bits, const char *str, SceInt64 mask)
-{
-	return new (mem) AppInfoDbDeleteJob(session, reqId, key, mode, bits, str, mask);
 }

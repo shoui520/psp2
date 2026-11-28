@@ -395,7 +395,7 @@ void LiveAreaPageInner::Init()
 {
 	paf::ui::FileList *fileList = m_page->m_fileList;
 	paf::intrusive_ptr<filelist::BasicSegmentSource> segSrc(new filelist::BasicSegmentSource());
-	paf::common::SharedPtr<filelist::NullVisualizerFactory> bgFactory(liveareaCreateBgFactory());
+	paf::common::SharedPtr<filelist::NullVisualizerFactory> bgFactory(new LiveAreaBgFactory());
 	paf::intrusive_ptr<paf::ui::filelist::CellSource> cellSrc(
 		new filelist::NullCellSource(bgFactory, 1));
 
