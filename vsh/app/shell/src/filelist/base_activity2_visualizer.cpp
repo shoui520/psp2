@@ -123,7 +123,7 @@ CachedNpProfile::~CachedNpProfile()
 {
 }
 
-static void InitActivityCacheImageOption(paf::cache::CacheImage::Option &opt)
+static inline __attribute__((always_inline)) void InitActivityCacheImageOption(paf::cache::CacheImage::Option &opt)
 {
 	sce_paf_memset(&opt, 0, sizeof(opt));
 	opt.auto_delete = true;

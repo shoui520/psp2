@@ -9,6 +9,7 @@
 #include <blocking_ipc/blocking_ipc_server.h>
 #include <ipmi/session.h>
 #include "nptrophy_internal.h"
+#include "../../trophy/nptrophy_runtime.h"
 
 #define NP_TROPHY_MEMBLOCK_TYPE		0x0C20D060U
 #define NP_TROPHY_JOB_THREAD_ATTR	0x10000100U
@@ -335,7 +336,7 @@ int SceNpTrophyJobBase::Cancel(int cancelError)
 
 void *SceNpTrophyJobBase::operator new(size_t size)
 {
-	return npTrophyHeapAllocObj(size, npTrophyHeapGetContext());
+	return TrophyHeapObject::operator new(size);
 }
 
 void SceNpTrophyJobBase::operator delete(void *ptr)
@@ -349,15 +350,15 @@ static int npTrophyQueueCreate(void)
 	if (s_trophyJobQueue != NULL)
 		return NP_TROPHY_ERR_ALREADY_INIT;
 
-	void *mem = npTrophyHeapAllocObj(88, npTrophyHeapGetContext());
-	NpTrophyQueue *queue = (mem != NULL) ? npTrophyQueueConstruct(mem) : NULL;
+	NpTrophyQueue *queue = new NpTrophyQueue();
 	int ret = NP_TROPHY_ERR_NO_MEMORY;
 
 	if (queue != NULL) {
-		ret = npTrophyQueueInit(queue, "SceNpTrophyServerJob",
-					NP_TROPHY_JOB_THREAD_ATTR, NP_TROPHY_JOB_STACK_SIZE);
+		ret = queue->Init("SceNpTrophyServerJob",
+				  static_cast<int>(NP_TROPHY_JOB_THREAD_ATTR),
+				  NP_TROPHY_JOB_STACK_SIZE);
 		if (ret >= 0) {
-			ret = npTrophyQueueStart(queue);
+			ret = queue->Start();
 			if (ret >= 0) {
 				s_trophyJobQueue = queue;
 				return 0;
@@ -371,8 +372,8 @@ static int npTrophyQueueCreate(void)
 static void npTrophyQueueDestroy(void)
 {
 	if (s_trophyJobQueue != NULL) {
-		npTrophyQueueCancelAll(s_trophyJobQueue, NP_TROPHY_ERR_SERVER_STOPPED);
-		npTrophyQueueTerm(s_trophyJobQueue);
+		s_trophyJobQueue->CancelAll(NP_TROPHY_ERR_SERVER_STOPPED);
+		s_trophyJobQueue->Stop();
 		npTrophyHeapFreeObj(s_trophyJobQueue);
 		s_trophyJobQueue = NULL;
 	}
@@ -382,7 +383,7 @@ int npTrophyQueueSubmitJob(SceNpTrophyJobBase *job)
 {
 	if (s_trophyJobQueue == NULL)
 		return NP_TROPHY_ERR_NOT_INIT;
-	int ret = npTrophyQueueEnqueue(s_trophyJobQueue, 0, job);
+	int ret = s_trophyJobQueue->Enqueue(0, job);
 	return (ret >= 0) ? 0 : ret;
 }
 
@@ -390,7 +391,7 @@ int npTrophyQueueCancelByHandle(int handleId)
 {
 	if (s_trophyJobQueue == NULL)
 		return NP_TROPHY_ERR_NOT_INIT;
-	int ret = npTrophyQueueCancelHandle(s_trophyJobQueue, handleId, NP_TROPHY_ERR_ABORTED);
+	int ret = s_trophyJobQueue->CancelJob(handleId, NP_TROPHY_ERR_ABORTED);
 	return (ret >= 0) ? 0 : ret;
 }
 

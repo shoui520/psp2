@@ -138,7 +138,7 @@ static int encryptDevicePayloadAesCbc(SceUInt8 *buffer, int length)
 	return 0;
 }
 
-static paf::string bytesToLowerHex(const SceUInt8 *bytes, SceSize length)
+static inline __attribute__((always_inline)) paf::string bytesToLowerHex(const SceUInt8 *bytes, SceSize length)
 {
 	static const char kHexDigits[17] = "0123456789abcdef";
 	char hexBuf[128];

@@ -66,7 +66,7 @@ bool TelPhoneNumber::ValidateDigits(const char *digits)
 	return true;
 }
 
-static bool isAsciiDigit(char ch)
+static inline __attribute__((always_inline)) bool isAsciiDigit(char ch)
 {
 	return ch >= '0' && ch <= '9';
 }

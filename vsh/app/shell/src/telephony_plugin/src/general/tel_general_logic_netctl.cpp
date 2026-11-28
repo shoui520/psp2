@@ -110,7 +110,7 @@ bool telIsApnInOperatorPlmnList(const paf::string &apnName,
 class TelGeneralLogicNetCtlBase : public TelGeneralLogicNetCtl {
 public:
 	explicit TelGeneralLogicNetCtlBase(TelBbmcAdapterInterface *bbmcAdapter);
-	virtual ~TelGeneralLogicNetCtlBase();
+	virtual ~TelGeneralLogicNetCtlBase() {}
 
 	virtual TelephonyResult SetBbmcAdapter(TelBbmcAdapterInterface *bbmcAdapter);
 	virtual TelephonyResult Initialize();
@@ -143,10 +143,6 @@ TelGeneralLogicNetCtlBase::TelGeneralLogicNetCtlBase(TelBbmcAdapterInterface *bb
 	: m_bbmcAdapter(bbmcAdapter),
 	  m_simActivationState(0),
 	  m_domesticRoamingMatched(false)
-{
-}
-
-TelGeneralLogicNetCtlBase::~TelGeneralLogicNetCtlBase()
 {
 }
 
@@ -275,16 +271,11 @@ TelephonyResult TelGeneralLogicNetCtlBase::GetUpdateListUrl(paf::string *outUrl)
 class TelGeneralLogicNetCtlVodafone : public TelGeneralLogicNetCtlBase {
 public:
 	explicit TelGeneralLogicNetCtlVodafone(TelBbmcAdapterInterface *bbmcAdapter);
-	virtual ~TelGeneralLogicNetCtlVodafone();
 };
 
 /* 0x8126076C */
 TelGeneralLogicNetCtlVodafone::TelGeneralLogicNetCtlVodafone(TelBbmcAdapterInterface *bbmcAdapter)
 	: TelGeneralLogicNetCtlBase(bbmcAdapter)
-{
-}
-
-TelGeneralLogicNetCtlVodafone::~TelGeneralLogicNetCtlVodafone()
 {
 }
 
@@ -295,7 +286,6 @@ TelGeneralLogicNetCtlVodafone::~TelGeneralLogicNetCtlVodafone()
 class TelGeneralLogicNetCtlCanada : public TelGeneralLogicNetCtlBase {
 public:
 	explicit TelGeneralLogicNetCtlCanada(TelBbmcAdapterInterface *bbmcAdapter);
-	virtual ~TelGeneralLogicNetCtlCanada();
 
 	virtual TelephonyResult IsApnEditAllowed(bool *outAllowed);
 	virtual TelephonyResult IsManualOperatorSelectionAllowed(bool *outAllowed);
@@ -306,10 +296,6 @@ public:
 /* 0x812607F8 */
 TelGeneralLogicNetCtlCanada::TelGeneralLogicNetCtlCanada(TelBbmcAdapterInterface *bbmcAdapter)
 	: TelGeneralLogicNetCtlBase(bbmcAdapter)
-{
-}
-
-TelGeneralLogicNetCtlCanada::~TelGeneralLogicNetCtlCanada()
 {
 }
 
@@ -346,7 +332,6 @@ TelephonyResult TelGeneralLogicNetCtlCanada::GetUpdateListUrl(paf::string *outUr
 class TelGeneralLogicNetCtlDefault : public TelGeneralLogicNetCtlBase {
 public:
 	explicit TelGeneralLogicNetCtlDefault(TelBbmcAdapterInterface *bbmcAdapter);
-	virtual ~TelGeneralLogicNetCtlDefault();
 
 	virtual TelephonyResult GetOperatorAppTitleId(const char **outTitleId);
 	virtual TelephonyResult CheckContentDownloadAllowed(int serviceType);
@@ -356,10 +341,6 @@ public:
 
 inline __attribute__((always_inline)) TelGeneralLogicNetCtlDefault::TelGeneralLogicNetCtlDefault(TelBbmcAdapterInterface *bbmcAdapter)
 	: TelGeneralLogicNetCtlBase(bbmcAdapter)
-{
-}
-
-TelGeneralLogicNetCtlDefault::~TelGeneralLogicNetCtlDefault()
 {
 }
 
@@ -408,7 +389,6 @@ TelephonyResult TelGeneralLogicNetCtlDefault::GetDownloadSizeLimit(unsigned int 
 class TelGeneralLogicNetCtlDocomo : public TelGeneralLogicNetCtlBase {
 public:
 	explicit TelGeneralLogicNetCtlDocomo(TelBbmcAdapterInterface *bbmcAdapter);
-	virtual ~TelGeneralLogicNetCtlDocomo();
 
 	virtual TelephonyResult IsApnEditAllowed(bool *outAllowed);
 	virtual TelephonyResult IsManualOperatorSelectionAllowed(bool *outAllowed);
@@ -425,10 +405,6 @@ private:
 /* 0x81260884 */
 TelGeneralLogicNetCtlDocomo::TelGeneralLogicNetCtlDocomo(TelBbmcAdapterInterface *bbmcAdapter)
 	: TelGeneralLogicNetCtlBase(bbmcAdapter)
-{
-}
-
-TelGeneralLogicNetCtlDocomo::~TelGeneralLogicNetCtlDocomo()
 {
 }
 
@@ -539,7 +515,6 @@ bool TelGeneralLogicNetCtlDocomo::CheckDocomoApn(bool *outIsPrepaidStandard)
 class TelGeneralLogicNetCtlRegionAlt : public TelGeneralLogicNetCtlBase {
 public:
 	explicit TelGeneralLogicNetCtlRegionAlt(TelBbmcAdapterInterface *bbmcAdapter);
-	virtual ~TelGeneralLogicNetCtlRegionAlt();
 
 	virtual TelephonyResult GetOperatorAppTitleId(const char **outTitleId);
 };
@@ -548,10 +523,6 @@ public:
 TelGeneralLogicNetCtlRegionAlt::TelGeneralLogicNetCtlRegionAlt(
 	TelBbmcAdapterInterface *bbmcAdapter)
 	: TelGeneralLogicNetCtlBase(bbmcAdapter)
-{
-}
-
-TelGeneralLogicNetCtlRegionAlt::~TelGeneralLogicNetCtlRegionAlt()
 {
 }
 
@@ -569,7 +540,6 @@ TelephonyResult TelGeneralLogicNetCtlRegionAlt::GetOperatorAppTitleId(const char
 class TelGeneralLogicNetCtlAtt : public TelGeneralLogicNetCtlBase {
 public:
 	explicit TelGeneralLogicNetCtlAtt(TelBbmcAdapterInterface *bbmcAdapter);
-	virtual ~TelGeneralLogicNetCtlAtt();
 
 	virtual bool IsSimCardMatchOperator(const TelephonyPlmn &plmn);
 	virtual TelephonyResult IsApnMatchOperator(const paf::vector<TelephonyPlmn> &plmns,
@@ -591,10 +561,6 @@ TelGeneralLogicNetCtlAtt::TelGeneralLogicNetCtlAtt(TelBbmcAdapterInterface *bbmc
 	: TelGeneralLogicNetCtlBase(bbmcAdapter)
 {
 	m_simActivationState = 1;
-}
-
-TelGeneralLogicNetCtlAtt::~TelGeneralLogicNetCtlAtt()
-{
 }
 
 /* 0x81260D3E */

@@ -153,17 +153,6 @@ struct TrophyAllocHeader {
 	uint32_t alignPadC;
 };
 
-void *npTrophyHeapAllocObj(SceSize size, void *heapCtx)
-{
-	TrophyHeapAllocator *allocator = static_cast<TrophyHeapAllocator *>(heapCtx);
-	TrophyAllocHeader *header = static_cast<TrophyAllocHeader *>(
-		allocator->alloc(size + sizeof(TrophyAllocHeader), allocator->userCtx));
-	if (header == NULL)
-		return NULL;
-	header->allocator = allocator;
-	return header + 1;
-}
-
 void npTrophyHeapFreeObj(void *ptr)
 {
 	if (ptr == NULL)
@@ -175,7 +164,13 @@ void npTrophyHeapFreeObj(void *ptr)
 
 void *TrophyHeapObject::operator new(size_t size)
 {
-	return npTrophyHeapAllocObj(size, npTrophyHeapGetContext());
+	TrophyHeapAllocator *allocator = static_cast<TrophyHeapAllocator *>(npTrophyHeapGetContext());
+	TrophyAllocHeader *header = static_cast<TrophyAllocHeader *>(
+		allocator->alloc(size + sizeof(TrophyAllocHeader), allocator->userCtx));
+	if (header == NULL)
+		return NULL;
+	header->allocator = allocator;
+	return header + 1;
 }
 
 void TrophyHeapObject::operator delete(void *ptr)
@@ -1196,7 +1191,7 @@ int NpTrophyRuntimeJob::Cancel(int cancelError)
 	return m_state;
 }
 
-NpTrophyQueueWorker::NpTrophyQueueWorker(NpTrophyQueue *queue)
+inline __attribute__((always_inline)) NpTrophyQueueWorker::NpTrophyQueueWorker(NpTrophyQueue *queue)
 	: m_queue(queue), m_unused(0), m_exitRequested(0)
 {
 }
@@ -1230,7 +1225,7 @@ NpTrophyQueue::~NpTrophyQueue()
 	Shutdown();
 }
 
-void NpTrophyQueue::UnlinkJob(NpTrophyRuntimeJob *job)
+inline __attribute__((always_inline)) void NpTrophyQueue::UnlinkJob(NpTrophyRuntimeJob *job)
 {
 	NpTrophyRuntimeJob **headPtr = NULL;
 	NpTrophyRuntimeJob **tailPtr = NULL;
@@ -1263,7 +1258,7 @@ void NpTrophyQueue::UnlinkJob(NpTrophyRuntimeJob *job)
 	job->m_prev = NULL;
 }
 
-void NpTrophyQueue::MoveJobToFinished(NpTrophyRuntimeJob *job, int result)
+inline __attribute__((always_inline)) void NpTrophyQueue::MoveJobToFinished(NpTrophyRuntimeJob *job, int result)
 {
 	UnlinkJob(job);
 	if (job->m_state == TROPHY_JOB_STATE_RUNNING)
@@ -1281,7 +1276,7 @@ void NpTrophyQueue::MoveJobToFinished(NpTrophyRuntimeJob *job, int result)
 	job->m_cancelError = result;
 }
 
-NpTrophyRuntimeJob *NpTrophyQueue::FindJobLocked(int requestId)
+inline __attribute__((always_inline)) NpTrophyRuntimeJob *NpTrophyQueue::FindJobLocked(int requestId)
 {
 	for (NpTrophyRuntimeJob *job = m_pendingHead; job != NULL; job = job->m_next) {
 		if (job->m_requestId == requestId)
@@ -1298,7 +1293,7 @@ NpTrophyRuntimeJob *NpTrophyQueue::FindJobLocked(int requestId)
 	return NULL;
 }
 
-void NpTrophyQueue::DrainFinishedState(int targetState)
+inline __attribute__((always_inline)) void NpTrophyQueue::DrainFinishedState(int targetState)
 {
 	for (;;) {
 		NpTrophyRuntimeJob *found = NULL;
@@ -1482,42 +1477,6 @@ void NpTrophyQueue::CompleteJob(NpTrophyRuntimeJob *job, int result)
 	m_mutex.Unlock();
 
 	DrainFinishedState(TROPHY_JOB_STATE_FINISHED);
-}
-
-/* C-style wrapper exports declared in nptrophy_internal.h */
-NpTrophyQueue *npTrophyQueueConstruct(void *mem)
-{
-	return new (mem) NpTrophyQueue();
-}
-
-int npTrophyQueueTerm(NpTrophyQueue *queue)
-{
-	return queue->Stop();
-}
-
-int npTrophyQueueCancelAll(NpTrophyQueue *queue, int errorCode)
-{
-	return queue->CancelAll(errorCode);
-}
-
-int npTrophyQueueInit(NpTrophyQueue *queue, const char *name, SceUInt32 attr, SceSize stackSize)
-{
-	return queue->Init(name, static_cast<int>(attr), stackSize);
-}
-
-int npTrophyQueueStart(NpTrophyQueue *queue)
-{
-	return queue->Start();
-}
-
-int npTrophyQueueEnqueue(NpTrophyQueue *queue, int handleId, SceNpTrophyJobBase *job)
-{
-	return queue->Enqueue(handleId, job);
-}
-
-int npTrophyQueueCancelHandle(NpTrophyQueue *queue, int handleId, int cancelError)
-{
-	return queue->CancelJob(handleId, cancelError);
 }
 
 /* --- Bitset, Grade Weight & Platform Mask Helpers (0x812EB7BC..0x812EBA17) --- */

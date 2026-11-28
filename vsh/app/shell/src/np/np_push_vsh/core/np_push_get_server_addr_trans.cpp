@@ -67,7 +67,7 @@ inline __attribute__((always_inline)) int ServerAddr::SetFqdn(const char *fqdn)
 	return 0;
 }
 
-void ServerAddr::Clear(void)
+inline __attribute__((always_inline)) void ServerAddr::Clear(void)
 {
 	if (m_fqdn != NULL) {
 		SceNpCommonPs4_6B428829(GetAllocator(), m_fqdn);

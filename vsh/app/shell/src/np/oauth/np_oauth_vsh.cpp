@@ -64,7 +64,7 @@ static int npOAuthAppendFormPair(char *dest, int *remaining, const char *key, co
 	return 0;
 }
 
-static int npOAuthAppendEscapedFormPair(char *dest, int *remaining, char *escapeBuf,
+static inline __attribute__((always_inline)) int npOAuthAppendEscapedFormPair(char *dest, int *remaining, char *escapeBuf,
 					const char *key, const char *rawValue, bool addTrailingAmp)
 {
 	sceClibMemset(escapeBuf, 0, NP_OAUTH_BODY_BUF_SIZE);

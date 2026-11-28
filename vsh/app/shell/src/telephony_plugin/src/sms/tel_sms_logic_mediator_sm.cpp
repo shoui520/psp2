@@ -73,7 +73,7 @@ void TelSmsLogicMediatorState::SendSmsSucceeded(TelSmsLogicMediatorContext &cont
 /* Concrete state classes (0x815AC258..0x815AC288) */
 class TelSmsMediatorStateIdle : public TelSmsLogicMediatorState {
 public:
-	TelSmsMediatorStateIdle(const char *name, int stateId)
+	inline __attribute__((always_inline)) TelSmsMediatorStateIdle(const char *name, int stateId)
 		: TelSmsLogicMediatorState(name, stateId) {}
 
 	virtual void ReceiveSmsRequest(TelSmsLogicMediatorContext &context);
@@ -85,7 +85,7 @@ public:
 
 class TelSmsMediatorStateInitial : public TelSmsLogicMediatorState {
 public:
-	TelSmsMediatorStateInitial(const char *name, int stateId)
+	inline __attribute__((always_inline)) TelSmsMediatorStateInitial(const char *name, int stateId)
 		: TelSmsLogicMediatorState(name, stateId) {}
 
 	virtual void InitializeFinished(TelSmsLogicMediatorContext &context);
@@ -93,7 +93,7 @@ public:
 
 class TelSmsMediatorStateReceiving : public TelSmsLogicMediatorState {
 public:
-	TelSmsMediatorStateReceiving(const char *name, int stateId)
+	inline __attribute__((always_inline)) TelSmsMediatorStateReceiving(const char *name, int stateId)
 		: TelSmsLogicMediatorState(name, stateId) {}
 
 	virtual void Entry(TelSmsLogicMediatorContext &context);
@@ -104,7 +104,7 @@ public:
 
 class TelSmsMediatorStateResending : public TelSmsLogicMediatorState {
 public:
-	TelSmsMediatorStateResending(const char *name, int stateId)
+	inline __attribute__((always_inline)) TelSmsMediatorStateResending(const char *name, int stateId)
 		: TelSmsLogicMediatorState(name, stateId) {}
 
 	virtual void Entry(TelSmsLogicMediatorContext &context);
@@ -116,7 +116,7 @@ public:
 
 class TelSmsMediatorStateSending : public TelSmsLogicMediatorState {
 public:
-	TelSmsMediatorStateSending(const char *name, int stateId)
+	inline __attribute__((always_inline)) TelSmsMediatorStateSending(const char *name, int stateId)
 		: TelSmsLogicMediatorState(name, stateId) {}
 
 	virtual void Entry(TelSmsLogicMediatorContext &context);
@@ -277,76 +277,6 @@ TelSmsLogicMediatorContext::TelSmsLogicMediatorContext(TelSmsLogicAction &owner)
 void TelSmsLogicMediatorContext::enterStartState()
 {
 	getState().Entry(*this);
-}
-
-void TelSmsLogicMediatorContext::InitializeFinished()
-{
-	setTransition("InitializeFinished");
-	getState().InitializeFinished(*this);
-	setTransition(NULL);
-}
-
-void TelSmsLogicMediatorContext::ReceiveSmsRequest()
-{
-	setTransition("ReceiveSmsRequest");
-	getState().ReceiveSmsRequest(*this);
-	setTransition(NULL);
-}
-
-void TelSmsLogicMediatorContext::ReceiveSmsSucceeded()
-{
-	setTransition("ReceiveSmsSucceeded");
-	getState().ReceiveSmsSucceeded(*this);
-	setTransition(NULL);
-}
-
-void TelSmsLogicMediatorContext::ReceiveSmsFailed()
-{
-	setTransition("ReceiveSmsFailed");
-	getState().ReceiveSmsFailed(*this);
-	setTransition(NULL);
-}
-
-void TelSmsLogicMediatorContext::SendSmsRequest(const TelSmsMessageId &messageId)
-{
-	setTransition("SendSmsRequest");
-	getState().SendSmsRequest(*this, messageId);
-	setTransition(NULL);
-}
-
-void TelSmsLogicMediatorContext::SendSmsSucceeded(const TelSmsMessageId &messageId)
-{
-	setTransition("SendSmsSucceeded");
-	getState().SendSmsSucceeded(*this, messageId);
-	setTransition(NULL);
-}
-
-void TelSmsLogicMediatorContext::SendSmsFailed(const TelSmsMessageId &messageId)
-{
-	setTransition("SendSmsFailed");
-	getState().SendSmsFailed(*this, messageId);
-	setTransition(NULL);
-}
-
-void TelSmsLogicMediatorContext::ResendSmsRequest(const TelSmsMessageId &messageId)
-{
-	setTransition("ResendSmsRequest");
-	getState().ResendSmsRequest(*this, messageId);
-	setTransition(NULL);
-}
-
-void TelSmsLogicMediatorContext::ResendSmsSucceeded(const TelSmsMessageId &messageId)
-{
-	setTransition("ResendSmsSucceeded");
-	getState().ResendSmsSucceeded(*this, messageId);
-	setTransition(NULL);
-}
-
-void TelSmsLogicMediatorContext::ResendSmsFailed(const TelSmsMessageId &messageId)
-{
-	setTransition("ResendSmsFailed");
-	getState().ResendSmsFailed(*this, messageId);
-	setTransition(NULL);
 }
 
 } /* namespace telephony */

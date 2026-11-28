@@ -552,7 +552,7 @@ static int npTusAcquireKeepAliveConn(SceInt32 txId, const char *hostName, SceInt
 	return ret;
 }
 
-static void npTusReturnKeepAliveConn(const char *hostName, SceInt32 conn)
+static inline __attribute__((always_inline)) void npTusReturnKeepAliveConn(const char *hostName, SceInt32 conn)
 {
 	if (conn == 0)
 		return;

@@ -19,7 +19,7 @@ static paf::Timer *createLayoutTimer(float durationMs, paf::Timer::Func funcType
 	return timer;
 }
 
-static void showTabWidgetImmediate(paf::ui::Widget *widget)
+static inline __attribute__((always_inline)) void showTabWidgetImmediate(paf::ui::Widget *widget)
 {
 	widget->m_transition_complete = false;
 	widget->m_transition = 0xFF;

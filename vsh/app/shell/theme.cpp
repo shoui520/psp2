@@ -598,7 +598,7 @@ LsdbThemeInfo::LsdbThemeInfo()
 	m_infomationBarProperty.m_noticeGlowColor = -18888;
 }
 
-static unsigned int themeSwapRgbaColor(unsigned int rawColor)
+static inline __attribute__((always_inline)) unsigned int themeSwapRgbaColor(unsigned int rawColor)
 {
 	return (rawColor & 0xFF000000U) | ((rawColor & 0xFFU) << 16) |
 	       (rawColor & 0xFF00U) | ((rawColor >> 16) & 0xFFU);

@@ -368,16 +368,66 @@ public:
 		return *static_cast<TelSmsLogicMediatorState *>(m_state);
 	}
 
-	void InitializeFinished();
-	void ReceiveSmsRequest();
-	void ReceiveSmsSucceeded();
-	void ReceiveSmsFailed();
-	void SendSmsRequest(const TelSmsMessageId &messageId);
-	void SendSmsSucceeded(const TelSmsMessageId &messageId);
-	void SendSmsFailed(const TelSmsMessageId &messageId);
-	void ResendSmsRequest(const TelSmsMessageId &messageId);
-	void ResendSmsSucceeded(const TelSmsMessageId &messageId);
-	void ResendSmsFailed(const TelSmsMessageId &messageId);
+	inline void InitializeFinished()
+	{
+		setTransition("InitializeFinished");
+		getState().InitializeFinished(*this);
+		setTransition(NULL);
+	}
+	inline void ReceiveSmsRequest()
+	{
+		setTransition("ReceiveSmsRequest");
+		getState().ReceiveSmsRequest(*this);
+		setTransition(NULL);
+	}
+	inline void ReceiveSmsSucceeded()
+	{
+		setTransition("ReceiveSmsSucceeded");
+		getState().ReceiveSmsSucceeded(*this);
+		setTransition(NULL);
+	}
+	inline void ReceiveSmsFailed()
+	{
+		setTransition("ReceiveSmsFailed");
+		getState().ReceiveSmsFailed(*this);
+		setTransition(NULL);
+	}
+	inline void SendSmsRequest(const TelSmsMessageId &messageId)
+	{
+		setTransition("SendSmsRequest");
+		getState().SendSmsRequest(*this, messageId);
+		setTransition(NULL);
+	}
+	inline void SendSmsSucceeded(const TelSmsMessageId &messageId)
+	{
+		setTransition("SendSmsSucceeded");
+		getState().SendSmsSucceeded(*this, messageId);
+		setTransition(NULL);
+	}
+	inline void SendSmsFailed(const TelSmsMessageId &messageId)
+	{
+		setTransition("SendSmsFailed");
+		getState().SendSmsFailed(*this, messageId);
+		setTransition(NULL);
+	}
+	inline void ResendSmsRequest(const TelSmsMessageId &messageId)
+	{
+		setTransition("ResendSmsRequest");
+		getState().ResendSmsRequest(*this, messageId);
+		setTransition(NULL);
+	}
+	inline void ResendSmsSucceeded(const TelSmsMessageId &messageId)
+	{
+		setTransition("ResendSmsSucceeded");
+		getState().ResendSmsSucceeded(*this, messageId);
+		setTransition(NULL);
+	}
+	inline void ResendSmsFailed(const TelSmsMessageId &messageId)
+	{
+		setTransition("ResendSmsFailed");
+		getState().ResendSmsFailed(*this, messageId);
+		setTransition(NULL);
+	}
 
 private:
 	TelSmsLogicAction &m_owner;

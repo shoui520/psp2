@@ -231,19 +231,7 @@ extern int npTrophyHeapTerm(void);							/* 0x812E99DE */
 extern void *npTrophyHeapGetContext(void);						/* 0x812E9A76 */
 extern void *npTrophyHeapAlloc(SceSize size);						/* 0x812E9A80 */
 extern void npTrophyHeapFree(void *ptr);						/* 0x812E9AAA */
-extern void *npTrophyHeapAllocObj(SceSize size, void *heapCtx);				/* 0x812E9AC0 */
 extern void npTrophyHeapFreeObj(void *ptr);						/* 0x812E9ADC */
-
-extern NpTrophyQueue *npTrophyQueueConstruct(void *mem);				/* 0x812EB1F8 */
-extern int npTrophyQueueTerm(NpTrophyQueue *queue);					/* 0x812EB230 */
-extern int npTrophyQueueCancelAll(NpTrophyQueue *queue, int errorCode);			/* 0x812EB26E */
-extern int npTrophyQueueInit(NpTrophyQueue *queue, const char *name, SceUInt32 attr,
-			     SceSize stackSize);					/* 0x812EB3B4 */
-extern int npTrophyQueueStart(NpTrophyQueue *queue);					/* 0x812EB46A */
-extern int npTrophyQueueEnqueue(NpTrophyQueue *queue, int handleId,
-				SceNpTrophyJobBase *job);				/* 0x812EB4A4 */
-extern int npTrophyQueueCancelHandle(NpTrophyQueue *queue, int handleId,
-				     int cancelError);					/* 0x812EB550 */
 
 /* Trophy core service functions (0x812C16B4..0x812C7DFC) */
 extern int npTrophyCoreCreateContext(SceUID pid, IPMI::Session *session, int *outCtxId,

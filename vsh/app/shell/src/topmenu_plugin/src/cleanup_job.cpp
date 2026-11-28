@@ -207,7 +207,7 @@ static void onBootCrashPowerKey(void *userData)
 	enqueueCleanUpJob(true, true);
 }
 
-static void adjustCrashDialogButtonWidth(paf::ui::Widget *btn, float minWidth)
+static inline __attribute__((always_inline)) void adjustCrashDialogButtonWidth(paf::ui::Widget *btn, float minWidth)
 {
 	paf::ui::AdjustParam adjustParam = (btn->m_adjust_param != NULL) ?
 		*btn->m_adjust_param : ScePafWidget_BE1CEA2E;

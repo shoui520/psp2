@@ -168,7 +168,7 @@ int shellSvcActivitySetContentId(paf::common::SharedPtr<paf::map<SceUInt32, Lsdb
 	return 0;
 }
 
-static int getLiveAreaString(SceUInt32 hash, paf::wstring &out)
+static inline __attribute__((always_inline)) int getLiveAreaString(SceUInt32 hash, paf::wstring &out)
 {
 	paf::IDParam id(hash);
 	paf::Plugin *plugin = paf::Plugin::Find("livearea_plugin");

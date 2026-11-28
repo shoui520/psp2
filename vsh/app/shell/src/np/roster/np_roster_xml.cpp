@@ -546,11 +546,14 @@ inline __attribute__((always_inline)) int RosterXmlDocument::AppendOptionalComme
 class RosterValueWriter {
 public:
 	RosterValueWriter();
-	virtual ~RosterValueWriter();
+	virtual ~RosterValueWriter() {}
 	virtual void OnBeforeWrite();
 
 	void Bind(void *buf, SceSize capacity);
-	void SetDelegate(RosterValueWriter *delegate);
+	inline __attribute__((always_inline)) void SetDelegate(RosterValueWriter *delegate)
+	{
+		m_delegate = delegate;
+	}
 	void *GetBuffer() const;
 	SceSize GetWritten() const;
 	void Reset();
@@ -572,10 +575,6 @@ RosterValueWriter::RosterValueWriter()
 {
 }
 
-RosterValueWriter::~RosterValueWriter()
-{
-}
-
 void RosterValueWriter::OnBeforeWrite()
 {
 }
@@ -585,11 +584,6 @@ void RosterValueWriter::Bind(void *buf, SceSize capacity)
 {
 	m_buf = reinterpret_cast<SceUInt8 *>(buf);
 	m_capacity = capacity;
-}
-
-void RosterValueWriter::SetDelegate(RosterValueWriter *delegate)
-{
-	m_delegate = delegate;
 }
 
 void *RosterValueWriter::GetBuffer() const
@@ -634,7 +628,7 @@ enum RosterParseError {
 class RosterAttrReader {
 public:
 	RosterAttrReader();
-	virtual ~RosterAttrReader();
+	virtual ~RosterAttrReader() {}
 	virtual int Parse(const BxceAttributeList *attrs) = 0;
 
 	void SetWriter(RosterValueWriter *writer);
@@ -651,10 +645,6 @@ protected:
 RosterAttrReader::RosterAttrReader()
 	: m_writer(NULL),
 	  m_error(ROSTER_PARSE_OK)
-{
-}
-
-RosterAttrReader::~RosterAttrReader()
 {
 }
 
@@ -993,7 +983,7 @@ void RosterElementParser::AddOptionalAttr(RosterAttrReader *reader)
 		m_optionalAttrs[m_optionalCount++] = reader;
 }
 
-void RosterElementParser::SetTagName(const char *tagName)
+inline __attribute__((always_inline)) void RosterElementParser::SetTagName(const char *tagName)
 {
 	m_tagName = tagName;
 }
