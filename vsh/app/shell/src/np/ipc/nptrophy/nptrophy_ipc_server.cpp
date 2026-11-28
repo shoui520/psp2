@@ -334,11 +334,6 @@ int SceNpTrophyJobBase::Cancel(int cancelError)
 	return NpTrophyRuntimeJob::Cancel(cancelError);
 }
 
-void *SceNpTrophyJobBase::operator new(size_t size)
-{
-	return TrophyHeapObject::operator new(size);
-}
-
 void SceNpTrophyJobBase::operator delete(void *ptr)
 {
 	npTrophyHeapFreeObj(ptr);

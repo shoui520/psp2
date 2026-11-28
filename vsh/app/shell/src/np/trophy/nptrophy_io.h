@@ -68,10 +68,19 @@ struct TrophyAssetDesc {
 	int langOrTrophyId;
 	int groupId;
 
-	bool IsDefaultLang() const;
+	inline __attribute__((always_inline)) bool IsDefaultLang() const
+	{
+		if (kind >= TROPHY_ASSET_SFM && kind <= TROPHY_ASSET_GROUP_ICON)
+			return langOrTrophyId == -1;
+		return false;
+	}
 	bool HasSpecificLang() const;
 	bool IsValidLang() const;
-	void SetLang(int lang);
+	inline __attribute__((always_inline)) void SetLang(int lang)
+	{
+		if (kind >= TROPHY_ASSET_SFM && kind <= TROPHY_ASSET_GROUP_ICON)
+			langOrTrophyId = lang;
+	}
 	int GetLang() const;
 };
 

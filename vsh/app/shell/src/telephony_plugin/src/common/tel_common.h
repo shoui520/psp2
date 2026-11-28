@@ -139,7 +139,7 @@ inline TelObserver::~TelObserver() {}
 class TelObservable {
 public:
 	TelObservable(const char *mutexName);
-	virtual ~TelObservable();
+	virtual ~TelObservable() {}
 	virtual void AddObserver(TelObserver *observer);
 	virtual void RemoveObserver(TelObserver *observer);
 	virtual void NotifyObservers(const TelEventInfo &event);
@@ -1175,8 +1175,16 @@ public:
 
 	void SetDirectionOutgoing(bool outgoing);
 	void SetConcatenated(bool concat);
-	void SetProtocolId(int protocolId);
-	void SetReferenceNumber(int refNum);
+	inline __attribute__((always_inline)) void SetProtocolId(int protocolId)
+	{
+		if (m_target != NULL)
+			m_target->SetProtocolId(protocolId);
+	}
+	inline __attribute__((always_inline)) void SetReferenceNumber(int refNum)
+	{
+		if (m_target != NULL)
+			m_target->SetReferenceNumber(refNum);
+	}
 	void MarkComplete();
 
 private:

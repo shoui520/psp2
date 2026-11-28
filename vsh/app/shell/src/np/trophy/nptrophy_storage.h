@@ -1264,9 +1264,17 @@ int SceNpManager_A775A452(void);
 }
 
 /* SceNpSnsFb internal bridge helpers (0x81338C08, 0x81338C26, 0x81339D6A, 0x8133CC14) */
-int npSnsFbIsEnabled(int *outEnabled);
+extern int npSnsFbUtilIsShareTrophyEnabled(int *outEnabled);
+extern int npSnsFbUtilDestroyRequest(int reqId);
+static inline __attribute__((always_inline)) int npSnsFbIsEnabled(int *outEnabled)
+{
+	return npSnsFbUtilIsShareTrophyEnabled(outEnabled);
+}
 int npSnsFbCreateContext();
-int npSnsFbDestroyContext(int contextId);
+static inline __attribute__((always_inline)) int npSnsFbDestroyContext(int contextId)
+{
+	return npSnsFbUtilDestroyRequest(contextId);
+}
 int npSnsFbPostTrophyFeed(int contextId, const char *titleName, const char *iconUrl,
 			  const TrophySnsFeedItem *items, int itemCount, int *outServerError);
 

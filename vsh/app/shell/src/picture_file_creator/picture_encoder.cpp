@@ -807,17 +807,6 @@ uint32_t PictureBufferSource::GetPixel(uint32_t posX, uint32_t posY)
  * (0x8136A1A4 - 0x8136A4E7)
  * ============================================================================ */
 
-PictureRgbSourceBase::PictureRgbSourceBase()
-	: m_pixels(NULL)
-{
-	sce_paf_memset(&m_layoutCode, 0, 0x2Cu);
-}
-
-PictureRgbSourceBase::~PictureRgbSourceBase()
-{
-	Term(false);
-}
-
 /* 0x8136A208 */
 int PictureRgbSourceBase::Init(const void *pixels, uint32_t bufWidth, uint32_t bufHeight,
 			       uint32_t pitchBytes, uint32_t cropX, uint32_t cropY,
@@ -990,17 +979,6 @@ uint32_t PictureRgbToYuvSource::GetPixelAt(uint32_t posX, uint32_t posY)
  * PictureYuvSourceBase / PictureYuvToRgbSource / PictureYuvToYuvSource
  * (0x8136B390 - 0x8136B8B7)
  * ============================================================================ */
-
-PictureYuvSourceBase::PictureYuvSourceBase()
-	: m_yPlane(NULL), m_cbPlane(NULL), m_crPlane(NULL), m_colorRange(0)
-{
-	sce_paf_memset(&m_subsampling, 0, 0x28u);
-}
-
-PictureYuvSourceBase::~PictureYuvSourceBase()
-{
-	Term(false);
-}
 
 /* 0x8136B3FC */
 int PictureYuvSourceBase::Init(const void *pixels, uint32_t bufWidth, uint32_t bufHeight,

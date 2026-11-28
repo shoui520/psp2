@@ -389,13 +389,6 @@ bool npTrophyParseCommDirName(const char *name, TrophyCommId *outCommId)
 	return false;
 }
 
-bool TrophyAssetDesc::IsDefaultLang() const
-{
-	if (kind >= TROPHY_ASSET_SFM && kind <= TROPHY_ASSET_GROUP_ICON)
-		return langOrTrophyId == -1;
-	return false;
-}
-
 bool TrophyAssetDesc::HasSpecificLang() const
 {
 	if (kind < TROPHY_ASSET_SFM || kind > TROPHY_ASSET_GROUP_ICON)
@@ -408,12 +401,6 @@ bool TrophyAssetDesc::IsValidLang() const
 	if (kind >= TROPHY_ASSET_SFM && kind <= TROPHY_ASSET_GROUP_ICON)
 		return static_cast<unsigned int>(langOrTrophyId) < 20u;
 	return false;
-}
-
-void TrophyAssetDesc::SetLang(int lang)
-{
-	if (kind >= TROPHY_ASSET_SFM && kind <= TROPHY_ASSET_GROUP_ICON)
-		langOrTrophyId = lang;
 }
 
 int TrophyAssetDesc::GetLang() const

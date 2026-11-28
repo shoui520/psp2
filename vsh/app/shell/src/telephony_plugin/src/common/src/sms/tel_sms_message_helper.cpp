@@ -413,18 +413,6 @@ void TelSmsMessageBuilder::SetConcatenated(bool concat)
 		m_target->SetConcatenated(concat);
 }
 
-void TelSmsMessageBuilder::SetProtocolId(int protocolId)
-{
-	if (m_target != NULL)
-		m_target->SetProtocolId(protocolId);
-}
-
-void TelSmsMessageBuilder::SetReferenceNumber(int refNum)
-{
-	if (m_target != NULL)
-		m_target->SetReferenceNumber(refNum);
-}
-
 void TelSmsMessageBuilder::MarkComplete()
 {
 }

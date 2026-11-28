@@ -356,11 +356,6 @@ int npUpdateClockGetState(int reqId)
 	return npSignInDialogGetStatus(reqId);
 }
 
-int npUpdateClockGetResult(int reqId, int *outResult)
-{
-	return npSignInDialogGetResult(reqId, outResult);
-}
-
 /* 0x8132951C */
 static int npUpdateClockAuthCallback(int authReqId, int resultOrSize, void *userArg)
 {

@@ -33,7 +33,7 @@ using namespace paf;
 #define GAME_PSM_LANGUAGE_NUM		20
 
 /* PLACEHOLDER name: the shell's own XML escaping (0x8138AA5C, the code of livespace_db's) */
-void XmlAppendEscaped(string *out, const char *text);
+void shellXmlAppendEscaped(string *out, const char *text);
 
 /* "Intellectual Property Notices" in each language of s_languageCodes */
 static const char *s_noticeTitles[GAME_PSM_LANGUAGE_NUM] = {
@@ -96,7 +96,7 @@ static string gameXmlEscape(const char *text)
 {
 	string escaped("");
 
-	XmlAppendEscaped(&escaped, text);
+	shellXmlAppendEscaped(&escaped, text);
 	return escaped;
 }
 

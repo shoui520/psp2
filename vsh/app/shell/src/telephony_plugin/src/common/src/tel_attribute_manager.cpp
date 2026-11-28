@@ -21,10 +21,6 @@ TelObservable::TelObservable(const char *mutexName)
 	m_observers.reserve(16);
 }
 
-TelObservable::~TelObservable()
-{
-}
-
 void TelObservable::AddObserver(TelObserver *observer)
 {
 	m_observerMutex.Lock();

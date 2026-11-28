@@ -415,8 +415,14 @@ extern int shellStateWatcherOpenDialog(CommonGuiLayoutDialogParam *param, bool h
 extern int shellStateWatcherCloseDialog(int dialogId);
 extern int shellConsoleInfoRecordSuspendDuration(int eventKind, SceInt64 durationUsec);
 extern int shellNpPushResumeNotify(SceUID processId, int flags);
-extern int shellExclusiveFuncPasscodeLockoutStart(void (*loadedCb)(paf::Plugin *, void *),
-						  void (*unloadedCb)(void *), void *userData);
+extern int shellExclusiveFuncAuthResetStart(void (*loadedCb)(paf::Plugin *, void *),
+					    void (*unloadedCb)(void *), void *userData);
+static inline __attribute__((always_inline)) int shellExclusiveFuncPasscodeLockoutStart(
+	void (*loadedCb)(paf::Plugin *, void *),
+	void (*unloadedCb)(void *), void *userData)
+{
+	return shellExclusiveFuncAuthResetStart(loadedCb, unloadedCb, userData);
+}
 extern int shellExclusiveFuncPasscodeLockoutStop(void);
 
 #endif /* POWER_MANAGE_INTERNAL_H */

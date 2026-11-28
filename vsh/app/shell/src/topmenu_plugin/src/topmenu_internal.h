@@ -912,7 +912,12 @@ int topmenuShowOnlineStorageDeletePrompt(const LsdbAppInfoPtr *appInfo, SceInt32
 					 SceInt32 existingFlags, SceInt32 extraFlags,
 					 const paf::LocalFileStat *saveStat,
 					 SceInt32 errorCode);			/* 0x812A1D82 */
-bool bgdlResolvePspInstallTitleId(const LsdbAppInfoPtr *appInfo, paf::string *outTitleId); /* 0x81113900 */
+extern bool Bgdl_81113900(const LsdbAppInfoPtr *appInfo, paf::string *outTitleId);
+static inline __attribute__((always_inline)) bool bgdlResolvePspInstallTitleId(
+	const LsdbAppInfoPtr *appInfo, paf::string *outTitleId)
+{
+	return Bgdl_81113900(appInfo, outTitleId);
+}
 
 /* Batch 3 cross-TU APIs */
 int topmenuStartAppInfoSearch(paf::common::SharedPtr<paf::job::JobItem> *outJob,
@@ -979,7 +984,12 @@ int netCtlApiIncActiveRef(void);
 int netCtlApiDecActiveRef(void);
 
 /* Shell plugin lookup helper (applauncher / shell) */
-void *topmenuFindPluginInterface(const char *pluginName, int interfaceId);
+extern void *applauncherPluginGetInterface(const char *name, int id);
+static inline __attribute__((always_inline)) void *topmenuFindPluginInterface(
+	const char *pluginName, int interfaceId)
+{
+	return applauncherPluginGetInterface(pluginName, interfaceId);
+}
 
 /* Livespace DB client lifecycle (0x811C4BF8 / 0x811C4C24) */
 int shellLsdbClientCreate(void);

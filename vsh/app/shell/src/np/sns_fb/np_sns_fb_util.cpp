@@ -289,16 +289,6 @@ int npSnsFbCreateContext(void)
 	return npSnsFbUtilCreateRequest();
 }
 
-int npSnsFbDestroyContext(int reqId)
-{
-	return npSnsFbUtilDestroyRequest(reqId);
-}
-
-int npSnsFbIsEnabled(int *outEnabled)
-{
-	return npSnsFbUtilIsShareTrophyEnabled(outEnabled);
-}
-
 /* 0x81338C44 */
 int npSnsFbUtilAbortRequest(SceInt32 reqId)
 {

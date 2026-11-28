@@ -447,4 +447,9 @@ int npTrophyCombineGradeBitsets(const TrophyGradeBitsets *gradeBits, NpTrophyFla
 int npTrophyComputeProgressPercent(const TrophyGradeBitsets *gradeBits,
 				   const TrophyGradeCounts *unlockedCounts);
 
+inline __attribute__((always_inline)) void *SceNpTrophyJobBase::operator new(size_t size)
+{
+	return TrophyHeapObject::operator new(size);
+}
+
 #endif /* SHELL_NP_TROPHY_RUNTIME_H */

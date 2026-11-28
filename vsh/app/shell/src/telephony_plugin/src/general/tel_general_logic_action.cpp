@@ -544,24 +544,6 @@ void TelGeneralLogicAction::EnterStateCode(int stateCode)
 	TelBbmcSharedData::SetStaticInt(524327, (SceUInt32)stateCode);
 }
 
-void TelGeneralLogicAction::EnterIdleState()
-{
-	EnterStateCode(TEL_SM_STATE_IDLE);
-	CheckAndNotifyComFirmwareUpdate();
-}
-
-void TelGeneralLogicAction::EnterErrorState()
-{
-	EnterStateCode(TEL_SM_STATE_ERROR);
-	NotifyConditionError();
-}
-
-void TelGeneralLogicAction::EnterFatalState()
-{
-	EnterStateCode(TEL_SM_STATE_FATAL);
-	NotifyConditionError();
-}
-
 /* ------------------------------------------------------------------
  * BBMC event handlers (0x81263540..0x812646D7)
  * ------------------------------------------------------------------ */
@@ -900,11 +882,6 @@ void TelGeneralLogicAction::HandleMediatorInternalShutdown()
 void TelGeneralLogicAction::HandleMediatorInternalSimLockError()
 {
 	SetErrorFlag(TEL_ERR_BIT_SIM_BLOCKED);
-}
-
-void TelGeneralLogicAction::HandleMediatorInternalExitFromErrorState()
-{
-	NotifyConditionError();
 }
 
 /* 0x812618B6: re-turn-on after recoverable COM failure */

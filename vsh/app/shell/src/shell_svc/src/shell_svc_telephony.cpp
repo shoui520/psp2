@@ -1713,11 +1713,6 @@ int Bgdl_8126E1AE(char *outUrlBuf)
 	return telClientGetUpdateListUrl(outUrlBuf);
 }
 
-int Bgdl_8126E216(int serviceType)
-{
-	return telClientCheckContentDownloadAllowed(serviceType);
-}
-
 int Bgdl_8126E252(int serviceType, SceUInt64 *outLimit)
 {
 	return telClientGetDownloadSizeLimit(serviceType, reinterpret_cast<SceInt64 *>(outLimit));

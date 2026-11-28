@@ -411,8 +411,12 @@ protected:
 /* Shared RGB buffer source fields & setup (88 bytes) */
 class PictureRgbSourceBase : public PictureBufferSource {
 public:
-	PictureRgbSourceBase();
-	virtual ~PictureRgbSourceBase();
+	inline __attribute__((always_inline)) PictureRgbSourceBase()
+		: m_pixels(NULL)
+	{
+		sce_paf_memset(&m_layoutCode, 0, 0x2Cu);
+	}
+	virtual ~PictureRgbSourceBase() = 0;
 
 	int Init(const void *pixels, uint32_t bufWidth, uint32_t bufHeight, uint32_t pitchBytes,
 		 uint32_t cropX, uint32_t cropY, uint32_t cropWidth, uint32_t cropHeight,
@@ -433,6 +437,11 @@ protected:
 	uint32_t m_pitchBytes;
 	uint32_t m_bufferByteSize;
 };
+
+inline PictureRgbSourceBase::~PictureRgbSourceBase()
+{
+	Term(false);
+}
 
 /* RGB buffer -> RGB pixel source (vtable 0x8153DA0C, 88 bytes) */
 class PictureRgbToRgbSource : public PictureRgbSourceBase {
@@ -459,8 +468,12 @@ public:
 /* Shared planar YUV buffer source fields & setup (96 bytes) */
 class PictureYuvSourceBase : public PictureBufferSource {
 public:
-	PictureYuvSourceBase();
-	virtual ~PictureYuvSourceBase();
+	inline __attribute__((always_inline)) PictureYuvSourceBase()
+		: m_yPlane(NULL), m_cbPlane(NULL), m_crPlane(NULL), m_colorRange(0)
+	{
+		sce_paf_memset(&m_subsampling, 0, 0x28u);
+	}
+	virtual ~PictureYuvSourceBase() = 0;
 
 	int Init(const void *pixels, uint32_t bufWidth, uint32_t bufHeight, uint32_t pitchBytes,
 		 uint32_t cropX, uint32_t cropY, uint32_t cropWidth, uint32_t cropHeight,
@@ -483,6 +496,11 @@ protected:
 	uint32_t m_totalSize;
 	int m_colorRange;
 };
+
+inline PictureYuvSourceBase::~PictureYuvSourceBase()
+{
+	Term(false);
+}
 
 /* YUV buffer -> RGB pixel source (vtable 0x8153DAE8, 96 bytes) */
 class PictureYuvToRgbSource : public PictureYuvSourceBase {

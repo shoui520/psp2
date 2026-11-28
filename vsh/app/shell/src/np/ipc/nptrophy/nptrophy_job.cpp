@@ -8,6 +8,7 @@
 #include <libkernel/libkernel.h>
 #include <ipmi/session.h>
 #include "nptrophy_internal.h"
+#include "../../trophy/nptrophy_runtime.h"
 
 #define NP_TROPHY_MAX_STREAM_READ_SIZE	2048U
 

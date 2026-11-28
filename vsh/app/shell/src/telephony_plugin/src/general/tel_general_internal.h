@@ -602,9 +602,21 @@ public:
 
 	/* State entry & setup helpers */
 	void EnterStateCode(int stateCode);
-	void EnterIdleState();
-	void EnterFatalState();
-	void EnterErrorState();
+	inline __attribute__((always_inline)) void EnterIdleState()
+	{
+		EnterStateCode(TEL_SM_STATE_IDLE);
+		CheckAndNotifyComFirmwareUpdate();
+	}
+	inline __attribute__((always_inline)) void EnterFatalState()
+	{
+		EnterStateCode(TEL_SM_STATE_FATAL);
+		NotifyConditionError();
+	}
+	inline __attribute__((always_inline)) void EnterErrorState()
+	{
+		EnterStateCode(TEL_SM_STATE_ERROR);
+		NotifyConditionError();
+	}
 	void ForceLpmMode();
 	bool IsSimPermanentlyBlockedNow();
 
@@ -645,7 +657,10 @@ public:
 	void HandleMediatorComFailure();
 	void HandleMediatorInternalShutdown();
 	void HandleMediatorInternalSimLockError();
-	void HandleMediatorInternalExitFromErrorState();
+	inline __attribute__((always_inline)) void HandleMediatorInternalExitFromErrorState()
+	{
+		NotifyConditionError();
+	}
 	void HandleMediatorInternalReTurnOn();
 	void HandleMediatorInternalResume();
 	void HandleMediatorInternalEnableWwan();

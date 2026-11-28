@@ -241,7 +241,11 @@ int shellCounterAdd(int id, unsigned int value, int flags);
 /* the NP clock update (thread SceNpUpdateClock) */
 int npUpdateClockStart(int *request, int priority, SceUID pid);
 int npUpdateClockGetState(int request);		/* 2: done */
-int npUpdateClockGetResult(int request, int *result);
+extern int npSignInDialogGetResult(int request, int *result);
+static inline __attribute__((always_inline)) int npUpdateClockGetResult(int request, int *result)
+{
+	return npSignInDialogGetResult(request, result);
+}
 
 /* a media information write, done by a SceMediaInfoWriterJob (0x810F3098); type 1-3 write
    the shell's own (NPXS19999) */

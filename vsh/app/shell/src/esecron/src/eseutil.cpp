@@ -850,11 +850,6 @@ bool Bgdl_81113900(const LsdbAppInfoPtr *info, string *titleId)
 	return titleId->length() != 0;
 }
 
-bool bgdlResolvePspInstallTitleId(const LsdbAppInfoPtr *appInfo, string *outTitleId)
-{
-	return Bgdl_81113900(appInfo, outTitleId);
-}
-
 /* (0x81113984) 1: the path, resolved, is in a download folder */
 int Bgdl_81113984(const char *path)
 {
