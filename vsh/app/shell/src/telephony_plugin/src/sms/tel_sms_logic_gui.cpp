@@ -30,7 +30,7 @@ enum TelFlashSmsResourceHash {
 };
 
 /* Static LSDB notification key initialized for SMS alerts (0x812517B2) */
-static LsdbNewEventKey &telGetSmsNotificationKey(void)
+static inline __attribute__((always_inline)) LsdbNewEventKey &telGetSmsNotificationKey(void)
 {
 	static LsdbNewEventKey s_smsNotificationKey;
 	if (s_smsNotificationKey.titleId.empty()) {

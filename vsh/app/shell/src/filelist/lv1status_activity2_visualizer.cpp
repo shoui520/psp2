@@ -1307,19 +1307,6 @@ void OnCommentBoxTextChangedCallback(int eventId, paf::ui::Handler *handler,
 	}
 }
 
-/* 0x81358E42 */
-void OnGoodJobButtonEventCallback(int eventId, paf::ui::Handler *handler,
-				  paf::ui::Event *event, void *userdata)
-{
-	(void)eventId;
-	(void)handler;
-	(void)event;
-	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
-	if (dialog != NULL)
-		dialog->OnGoodJobButtonPressed();
-}
-
 /* 0x8135886E */
 void OnHeaderTextSizeReadyCallback(int eventId, paf::ui::Handler *handler,
 				   paf::ui::Event *event, void *userdata)
@@ -2326,7 +2313,8 @@ ActivityStatusDialog::ActivityStatusDialog(
 {
 	if (s_dialogManager != NULL) {
 		m_dialogId = s_dialogManager->nextDialogId++;
-		s_dialogManager->dialogs[m_dialogId] = this;
+		s_dialogManager->dialogs.insert(
+			paf::pair<int, ActivityStatusDialog *>(m_dialogId, this));
 	}
 
 	m_voteInfo.mainRowid = 0;
@@ -3282,7 +3270,7 @@ void ActivityStatusDialog::UpdateGoodJobArea(int voteCount, bool hasVoteInfo)
 						paf::IDParam(STR_GOODJOB_CANCEL));
 				actionBtn->SetString(paf::wstring(label ? label : L""), 1);
 				actionBtn->AddEventCallback(EVENT_BUTTON_DECIDE,
-							    &OnGoodJobButtonEventCallback, idArg);
+							    &ActivityStatusDialog::OnCancelGoodJob, idArg);
 			} else {
 				paf::intrusive_ptr<paf::graph::Surface> tex =
 					paf::Framework::Instance()->GetCommonTexture(
@@ -3293,7 +3281,7 @@ void ActivityStatusDialog::UpdateGoodJobArea(int voteCount, bool hasVoteInfo)
 						paf::IDParam(STR_GOODJOB_DO));
 				actionBtn->SetString(paf::wstring(label ? label : L""), 1);
 				actionBtn->AddEventCallback(EVENT_BUTTON_DECIDE,
-							    &OnGoodJobButtonEventCallback, idArg);
+							    &ActivityStatusDialog::OnVoteGoodJob, idArg);
 
 				if (static_cast<unsigned int>(m_voteInfo.numOfVotes) >=
 				    ACTIVITY_MAX_GOODJOB_VOTES) {
@@ -3402,7 +3390,7 @@ void ActivityStatusDialog::UpdateGoodJobArea(int voteCount, bool hasVoteInfo)
 
 			voteBtn->Hide(0xff, NULL, NULL, 0.0f);
 			voteBtn->AddEventCallback(EVENT_BUTTON_DECIDE,
-						  &OnGoodJobButtonEventCallback, idArg);
+						  &ActivityStatusDialog::OnVoteGoodJob, idArg);
 
 			paf::ui::Widget *labelWidget =
 				voteBtn->FindChild(paf::IDParam(WIDGET_GOODJOB_VOTE_LABEL), 0);
@@ -4079,21 +4067,27 @@ void ActivityStatusDialog::OnSendComment()
 }
 
 /* 0x813589C4 */
-void ActivityStatusDialog::OnVoteGoodJob()
+void ActivityStatusDialog::OnVoteGoodJob(int eventId, paf::ui::Handler *handler,
+					 paf::ui::Event *event, void *userdata)
 {
-	if (s_serviceManager == NULL || m_record.get() == NULL ||
-	    m_record->GetRecordKind() != LIVE2_RECORD_STATUS)
+	(void)eventId;
+	(void)handler;
+	(void)event;
+	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	if (dialog == NULL || s_serviceManager == NULL || dialog->m_record.get() == NULL ||
+	    dialog->m_record->GetRecordKind() != LIVE2_RECORD_STATUS)
 		return;
 
 	if (CountPendingNetworkJobs() >= ACTIVITY_MAX_PENDING_JOBS) {
-		ShowTooManyJobsDialog();
+		dialog->ShowTooManyJobsDialog();
 		return;
 	}
 
-	Live2StatusRecord *statusRec = static_cast<Live2StatusRecord *>(m_record.get());
+	Live2StatusRecord *statusRec = static_cast<Live2StatusRecord *>(dialog->m_record.get());
 	SceInt64 statusRowid = statusRec->m_status.rowid;
 	s_serviceManager->votingRowids.push_back(statusRowid);
-	ShowVoteBusy(m_voteInfo.numOfVotes == 0);
+	dialog->ShowVoteBusy(dialog->m_voteInfo.numOfVotes == 0);
 
 	paf::common::SharedPtr<paf::job::JobItem> job(
 		new VoteGoodJob(s_serviceManager->syncHandle, statusRowid));
@@ -4101,21 +4095,27 @@ void ActivityStatusDialog::OnVoteGoodJob()
 }
 
 /* 0x81358BE0 */
-void ActivityStatusDialog::OnCancelGoodJob()
+void ActivityStatusDialog::OnCancelGoodJob(int eventId, paf::ui::Handler *handler,
+					   paf::ui::Event *event, void *userdata)
 {
-	if (s_serviceManager == NULL || m_record.get() == NULL ||
-	    m_record->GetRecordKind() != LIVE2_RECORD_STATUS)
+	(void)eventId;
+	(void)handler;
+	(void)event;
+	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	if (dialog == NULL || s_serviceManager == NULL || dialog->m_record.get() == NULL ||
+	    dialog->m_record->GetRecordKind() != LIVE2_RECORD_STATUS)
 		return;
 
 	if (CountPendingNetworkJobs() >= ACTIVITY_MAX_PENDING_JOBS) {
-		ShowTooManyJobsDialog();
+		dialog->ShowTooManyJobsDialog();
 		return;
 	}
 
-	Live2StatusRecord *statusRec = static_cast<Live2StatusRecord *>(m_record.get());
+	Live2StatusRecord *statusRec = static_cast<Live2StatusRecord *>(dialog->m_record.get());
 	SceInt64 statusRowid = statusRec->m_status.rowid;
 	s_serviceManager->cancelingVoteRowids.push_back(statusRowid);
-	ShowVoteBusy(false);
+	dialog->ShowVoteBusy(false);
 
 	paf::common::SharedPtr<paf::job::JobItem> job(
 		new CancelGoodJob(s_serviceManager->syncHandle, statusRowid));

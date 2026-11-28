@@ -84,7 +84,8 @@ SceInt32 TeleportHttpProtocol::HandleGet(TeleportHttpServerThread *thread, SceNe
 		char macAddress[20];
 		TeleportNetMonitor::GetInstance()->GetMacAddress(macAddress);
 		helper.GenerateAuthSalt(authSalt, macAddress);
-		self->m_socketSalts[sockInfo.s] = paf::string(authSalt);
+		self->m_socketSalts.insert(
+			paf::pair<SceNetId, paf::string>(sockInfo.s, paf::string(authSalt)));
 	} else {
 		sce_paf_snprintf(authSalt, 33u, "%s", saltIt->second.c_str());
 	}
@@ -786,8 +787,14 @@ SceInt32 TeleportHttpProtocol::HandleIpmiResponse(TeleportHttpServerThread *thre
 
 			SceAppMgrAppStatus appStatus;
 			sceAppMgrGetStatusByAppId(TELEPORT_APPMGR_SUSPENDED_APP_ID, &appStatus);
-			self->m_remoteLaunchedPids[sockInfo.remote_adr.s_addr] =
-				appStatus.processId;
+			paf::map<SceUInt32, SceUID>::iterator pidIt =
+				self->m_remoteLaunchedPids.find(sockInfo.remote_adr.s_addr);
+			if (pidIt != self->m_remoteLaunchedPids.end())
+				pidIt->second = appStatus.processId;
+			else
+				self->m_remoteLaunchedPids.insert(
+					paf::pair<SceUInt32, SceUID>(
+						sockInfo.remote_adr.s_addr, appStatus.processId));
 		}
 	}
 

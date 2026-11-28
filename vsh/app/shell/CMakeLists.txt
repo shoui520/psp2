@@ -693,7 +693,6 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/np/asm/np_asm_client_vsh.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/libSceJson/json_value.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/libSceJson/json_container.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/libSceJson/json_libc.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/libSceJson/json_runtime.cpp
 	src/applauncher_plugin/src/icon_capture_manager.cpp
 	src/bgapputil/bgapputil_server.cpp
@@ -767,14 +766,9 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/ces_ucs_context.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/ces_ucs_callback.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/Str_UTF8_UCS2.c
-	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/Str_UTF8_UTF16.c
-	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/Str_UTF16_UTF8.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF8.c
-	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF16.c
-	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF16_UTF8.c
-	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF16BE.c
-	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF16BE_UTF8.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF32_UTF8.c
+	src/fsutil/ces_ucs2_to_utf8.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64mod.c
@@ -974,7 +968,6 @@ set_source_files_properties(
 	src/sysupchk_plugin/sysupchk_np.cpp
 	src/sysupchk_plugin/sysupchk_plugin.cpp
 	src/telephony_plugin/src/common/src/sms/tel_sms_message_helper.cpp
-	src/telephony_plugin/src/common/src/tel_attribute_manager.cpp
 	src/telephony_plugin/src/common/src/tel_message_thread.cpp
 	src/telephony_plugin/src/common/src/tel_operator_profile.cpp
 	src/telephony_plugin/src/common/src/tel_phone_number_util.cpp
@@ -1021,6 +1014,7 @@ set_source_files_properties(
 # SDK AES, SHA1, SHA256, MD5, and MT19937 libraries (built with GCC 4.8 and GNU AS)
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
+	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
 	${PSP2_SRC}/sys/sdk/target/src/mt19937/libmt19937.c
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
 	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
@@ -1045,14 +1039,20 @@ set_source_files_properties(
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format.c
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format_storage.c
-	PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/fsutil/fat_format_user_compat.h;-Xautoinlinesize=0")
-# Statically linked libSceJson uses SceShell's global new/delete
+	PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/fsutil/fat_format_user_compat.h")
+# Statically linked libSceJson uses SceShell's global new/delete and ScePaf libc helpers
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/libSceJson/json_value.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/libSceJson/json_container.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/libSceJson/json_libc.cpp
+	PROPERTIES COMPILE_DEFINITIONS SCE_JSON_STATIC
+	COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/fsutil/json_shell_compat.h")
+set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/libSceJson/json_runtime.cpp
 	PROPERTIES COMPILE_DEFINITIONS SCE_JSON_STATIC)
+# Shell-local UCS-2 to UTF-8 CES conversion uses libSceCes internal headers
+set_source_files_properties(
+	src/fsutil/ces_ucs2_to_utf8.c
+	PROPERTIES INCLUDE_DIRECTORIES "${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src")
 # Shared stubs/sources whose user-mode import names differ in SceShell
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c

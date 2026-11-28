@@ -506,7 +506,7 @@ inline void PowerManageEventServer::AddListener(int eventCode, PowerEventCallbac
 	if (it == m_listeners.end()) {
 		PowerEventListenerList *list = new PowerEventListenerList();
 		list->m_entries.push_back(entry);
-		m_listeners[eventCode] = list;
+		m_listeners.insert(paf::pair<int, PowerEventListenerList *>(eventCode, list));
 		return;
 	}
 	PowerEventListenerList *list = it->second;

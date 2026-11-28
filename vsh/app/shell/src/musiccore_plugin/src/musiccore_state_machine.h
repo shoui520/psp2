@@ -325,7 +325,6 @@ public:
     virtual int onSetMedia(MediaListAccess *media, int shuffleVal, uint8_t pauseFlag);
     virtual int onPause(uint8_t resetPos, int fadeParam);
     virtual int onSeek(const uint32_t *seekParams);
-    virtual int onCancel();
     virtual int onSuspendForDb(uint8_t suspendFlag);
     virtual int onSeekAndPlay(const uint32_t *seekParams, int playParam);
     virtual int onSetMediaPlaying(MediaListAccess *media, int shuffleVal);

@@ -36,6 +36,21 @@
 
 using namespace paf;
 
+/* ScePaf declares vector<FocusShape>::push_back out of line (Sony 0x8141cbe8) */
+namespace paf {
+template<>
+int vector<ui::FocusShape, allocator<ui::FocusShape> >::push_back(const ui::FocusShape &val)
+{
+	int result;
+
+	if (count + 1 <= limit || (result = reserve(limit + 10)) != 0) {
+		PAF_PLACEMENT_NEW_COPY(&ptr[count], ui::FocusShape, val);
+		result = ++count;
+	}
+	return result;
+}
+}
+
 /* the events' copy and the menu's IDs' push_back, out of line as Sony calls them
    (0x8141CC88, 0x8141CE5C) */
 PAF_VECTOR_NOINLINE_COPY(LsdbNewEventPtr)
@@ -285,7 +300,7 @@ public:
 				else
 					shape.m_rot = math::v3(0.0f, 0.0f, -1.5707964f);
 				shape.m_changed = true;
-				button->m_focus_parts.insert(button->m_focus_parts.end(), shape);
+				button->m_focus_parts.push_back(shape);
 			}
 			cell = param.m_cell;
 		}

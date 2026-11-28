@@ -62,6 +62,9 @@ using namespace paf;
 /* PLACEHOLDER: the languages' codes by SCE_SYSTEM_PARAM_LANG_*, Turkish none; nothing in this
    build reads them */
 extern "C" int sceAppMgrLaunchAppByNameForShell(int flags, const char *name, const char *param);
+extern "C" int sceCesUcs2StrToUtf8Str(SceCesUcsContext *ces, const uint16_t *ucs2str,
+				      uint32_t ucs2max, uint32_t *ucs2Len, uint8_t *utf8buf,
+				      uint32_t utf8max, uint32_t *utf8Len);
 
 static string s_languageCodes[20] = {
 	"jp", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "kr",
@@ -365,8 +368,8 @@ void applauncherFolderRename(ApplauncherIcon *folder, wstring &name)
 	int ret;
 
 	sceCesUcsContextInit(&context);
-	ret = sceCesUtf16StrToUtf8Str(&context, (const uint16_t *)name.c_str(), name.length(),
-				      &used, (uint8_t *)utf8, sizeof(utf8), &length);
+	ret = sceCesUcs2StrToUtf8Str(&context, (const uint16_t *)name.c_str(), name.length(),
+				     &used, (uint8_t *)utf8, sizeof(utf8), &length);
 	if (ret == 0 || ret == SCE_CES_ERROR_DST_BUFFER_END) {
 		name = applauncherIconUtf16(string(utf8));
 		folder->m_label = name;

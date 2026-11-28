@@ -275,7 +275,7 @@ static int unlockMediaIoErrorHandler(SceUID clientPid)
 }
 
 /* Bit 8 (0x100): Suspend/resume background downloads (0x8124964A / 0x81249682) */
-static void asyncLockCallbackAdapter(void *userData)
+inline void asyncLockCallbackAdapter(void *userData)
 {
 	(void)userData;
 	thread::SyncCall::main_thread_synccall.Call(notifyAsyncLockStepDone, NULL);

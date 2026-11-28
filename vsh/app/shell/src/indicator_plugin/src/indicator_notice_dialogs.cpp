@@ -51,7 +51,11 @@ void IndicatorNoticeDialogs::Add(SceInt64 id, int dialogId)
 	ui::Widget *widget = SceCommonGuiDialog_8947FC23(dialogId, INDICATOR_NOTICE_DIALOG_WIDGET);
 
 	if (widget != NULL) {
-		m_dialogs[id] = dialogId;
+		map<SceInt64, int>::iterator it = m_dialogs.find(id);
+		if (it != m_dialogs.end())
+			it->second = dialogId;
+		else
+			m_dialogs.insert(pair<SceInt64, int>(id, dialogId));
 
 		IndicatorNoticeDialog *dialog = new IndicatorNoticeDialog(id, dialogId);
 

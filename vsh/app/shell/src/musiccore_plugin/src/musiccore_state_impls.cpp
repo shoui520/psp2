@@ -1391,15 +1391,6 @@ int StatePlaying::onSeek(const uint32_t *seekParams)
     return 0;
 }
 
-/* 0x811FD7C0 */
-int StatePlaying::onCancel()
-{
-    if (m_owner == NULL) {
-        return MC_ERR_FAILED;
-    }
-    return MC_ERR_INVALID_STATE;
-}
-
 /* 0x811FD7D4 */
 int StatePlaying::onSuspendForDb(uint8_t suspendFlag)
 {

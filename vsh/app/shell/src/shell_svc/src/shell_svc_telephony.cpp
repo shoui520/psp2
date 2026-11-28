@@ -187,7 +187,11 @@ static int telRegisterSession(IPMI::Session *session)
 			return kErrTooManyClients;
 		}
 	}
-	s_generalEventQueues[session].reserve(kMaxSessionEventQueue);
+	paf::vector<TelGeneralLegacyEventRecord> genQueue;
+	genQueue.reserve(kMaxSessionEventQueue);
+	s_generalEventQueues.insert(
+		paf::pair<IPMI::Session *, paf::vector<TelGeneralLegacyEventRecord> >(
+			session, genQueue));
 	s_generalEventMutex.Unlock();
 
 	s_smsEventMutex.Lock();
@@ -215,7 +219,11 @@ static int telRegisterSession(IPMI::Session *session)
 			return kErrTooManyClients;
 		}
 	}
-	s_smsEventQueues[session].reserve(kMaxSessionEventQueue);
+	paf::vector<TelSmsLegacyEventRecord> smsQueue;
+	smsQueue.reserve(kMaxSessionEventQueue);
+	s_smsEventQueues.insert(
+		paf::pair<IPMI::Session *, paf::vector<TelSmsLegacyEventRecord> >(
+			session, smsQueue));
 	s_smsEventMutex.Unlock();
 	return 0;
 }

@@ -138,7 +138,11 @@ TelephonyResult TelTimerManager::StartTimer(SceUInt32 msec, TelObserver *observe
 	TelTimerEntry entry;
 	entry.event = paf::common::SharedPtr<TelEventInfo>(cloned);
 	entry.observer = observer;
-	m_timers[timerId] = entry;
+	paf::map<SceUID, TelTimerEntry>::iterator it = m_timers.find(timerId);
+	if (it != m_timers.end())
+		it->second = entry;
+	else
+		m_timers.insert(paf::pair<SceUID, TelTimerEntry>(timerId, entry));
 
 	m_mutex.Unlock();
 	return TelephonyResult(TEL_OK);

@@ -1598,8 +1598,10 @@ static inline __attribute__((always_inline)) SceUInt64 loadBigEndianBlock(const 
 
 static inline __attribute__((always_inline)) void storeBigEndianBlock(SceUInt8 *bytes, SceUInt64 word)
 {
-	for (int i = 0; i < 8; ++i)
-		bytes[i] = static_cast<SceUInt8>((word >> (56 - i * 8)) & 0xFFU);
+	for (int i = 7; i >= 0; --i) {
+		bytes[i] = static_cast<SceUInt8>(word & 0xFFU);
+		word >>= 8;
+	}
 }
 
 /* Bit-sliced DES tables (0x8153DE00 PC-2 bit shifts, 0x8153DE40 packed S-box) */

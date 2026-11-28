@@ -869,7 +869,7 @@ int Bgdl_81113984(const char *path)
 
 	sceClibMemset(&ctx, 0, sizeof(ctx));
 	if (sceCesUcsContextInit(&ctx) != 0 ||
-	    sceCesUtf8StrGetUtf16Len(&ctx, (const uint8_t *)path, len, &convSize, &utf16Len) != 0)
+	    sceCesUtf8StrGetUcs2Len(&ctx, (const uint8_t *)path, len, &convSize, &utf16Len) != 0)
 		return 0;
 
 	SceUID pid = sceKernelGetProcessId();

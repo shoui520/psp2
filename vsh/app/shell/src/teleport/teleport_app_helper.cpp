@@ -773,7 +773,7 @@ bool TeleportAppInfoHelper::ValidateUtf8NoBom(const paf::string &text)
 
 	uint32_t utf8Len = 0;
 	uint32_t utf16Len = 0;
-	return sceCesUtf8StrGetUtf16Len(&ucsCtx, (const uint8_t *)text.c_str(),
+	return sceCesUtf8StrGetUcs2Len(&ucsCtx, (const uint8_t *)text.c_str(),
 					(uint32_t)text.size(), &utf8Len, &utf16Len) == 0;
 }
 

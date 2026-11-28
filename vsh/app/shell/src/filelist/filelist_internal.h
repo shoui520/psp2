@@ -924,15 +924,10 @@ public:
 	void StartDeleteStatus();
 	void StartDeleteComment(SceInt64 commentRowid);
 	void StartGriefReport(const paf::intrusive_ptr<Live2Record> &commentRecord);
-	void OnVoteGoodJob();
-	void OnCancelGoodJob();
-	inline __attribute__((always_inline)) void OnGoodJobButtonPressed()
-	{
-		if (m_voteInfo.isVoted)
-			OnCancelGoodJob();
-		else
-			OnVoteGoodJob();
-	}
+	static void OnVoteGoodJob(int eventId, paf::ui::Handler *handler,
+				  paf::ui::Event *event, void *userdata);
+	static void OnCancelGoodJob(int eventId, paf::ui::Handler *handler,
+				    paf::ui::Event *event, void *userdata);
 	void SetInputEnabled(bool enabled);
 	void StartPostCommentAnimation(bool animateOverlay);
 	float GetEditCommentBarY();

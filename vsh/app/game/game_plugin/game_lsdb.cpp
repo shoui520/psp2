@@ -1624,8 +1624,8 @@ int gamePathCheckUnder(const char *path, const char *dir)
 			sceClibMemset(&ctx, 0, sizeof(ctx));
 			ret = sceCesUcsContextInit(&ctx);
 			if (ret == 0)
-				ret = sceCesUtf8StrGetUtf16Len(&ctx, (const uint8_t *)path, pathLen,
-							       &convSize, &utf16Len);
+				ret = sceCesUtf8StrGetUcs2Len(&ctx, (const uint8_t *)path, pathLen,
+							      &convSize, &utf16Len);
 		}
 	}
 
