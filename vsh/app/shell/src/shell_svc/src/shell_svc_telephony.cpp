@@ -268,7 +268,7 @@ static int telPopSmsEvent(IPMI::Session *session, void *outRecord, int *outRemai
 	return err;
 }
 
-static void telCopyStringField(void *dst, SceSize dstSize, const paf::string &src)
+static inline __attribute__((always_inline)) void telCopyStringField(void *dst, SceSize dstSize, const paf::string &src)
 {
 	if (dst == NULL || dstSize == 0)
 		return;
@@ -1605,7 +1605,7 @@ static int telClientInvokeCheckDownload(IPMI::Client *client, const void *header
 	return (err == 0) ? retVal : err;
 }
 
-static int telClientInvokeGetDownloadLimit(IPMI::Client *client, const void *headerBuf,
+static inline __attribute__((always_inline)) int telClientInvokeGetDownloadLimit(IPMI::Client *client, const void *headerBuf,
 					   int serviceType, SceInt64 *outLimit)
 {
 	int retVal = 0;

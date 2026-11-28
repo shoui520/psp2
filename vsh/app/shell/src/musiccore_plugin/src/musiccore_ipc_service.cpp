@@ -256,7 +256,7 @@ static MusicCorePluginInterface *findMusicCoreInterface()
 	return static_cast<MusicCorePluginInterface *>(plugin->GetInterface(1));
 }
 
-static int initMusicAppClientCtx(IPMI::Session *session, const MusicCoreIpcHandle *handle,
+static inline __attribute__((always_inline)) int initMusicAppClientCtx(IPMI::Session *session, const MusicCoreIpcHandle *handle,
 	MusicCoreIpcClientCtx *outCtx)
 {
 	sce_paf_memset(outCtx, 0, sizeof(*outCtx));
@@ -830,7 +830,7 @@ static int convertMusicCoreHandle(const MusicCoreIpcHandle *handle, MusicCoreIpc
 	}
 }
 
-static int initMusicCoreClientCtx(IPMI::Session *session, const MusicCoreIpcHandle *handle,
+static inline __attribute__((always_inline)) int initMusicCoreClientCtx(IPMI::Session *session, const MusicCoreIpcHandle *handle,
 	MusicCoreIpcClientCtx *outCtx)
 {
 	sce_paf_memset(outCtx, 0, sizeof(*outCtx));
@@ -953,7 +953,7 @@ static int mapMusicCoreRawPlayPauseMode(SceUInt32 rawMode, SceUInt32 *outMode)
 	return MUSICCORE_ERR_INVALID_ARG;
 }
 
-static int convertContentParamToInternal(const MusicCoreContentParam *inParam,
+static inline __attribute__((always_inline)) int convertContentParamToInternal(const MusicCoreContentParam *inParam,
 	MusicCoreContentParam *outParam)
 {
 	sce_paf_memset(outParam, 0, sizeof(*outParam));

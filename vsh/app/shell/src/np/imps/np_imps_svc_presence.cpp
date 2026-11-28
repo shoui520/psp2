@@ -55,7 +55,7 @@ static const char s_platformTagPs3[4] = { 'p', 's', '3', '\0' };
 static const char s_platformTagEmpty[4] = { '\0', '\0', '\0', '\0' };
 
 /* Duplicate a string onto the SceNpImpsCache heap */
-static int npImpsDupCacheString(char **slot, const char *src)
+static inline __attribute__((always_inline)) int npImpsDupCacheString(char **slot, const char *src)
 {
 	if (*slot != NULL) {
 		npImpsCacheFree(*slot);
@@ -75,7 +75,7 @@ static int npImpsDupCacheString(char **slot, const char *src)
 }
 
 /* Duplicate a binary buffer onto the SceNpImpsCache heap */
-static int npImpsDupCacheBuffer(void **slot, const void *src, SceSize size)
+static inline __attribute__((always_inline)) int npImpsDupCacheBuffer(void **slot, const void *src, SceSize size)
 {
 	if (*slot != NULL) {
 		npImpsCacheFree(*slot);
@@ -96,7 +96,7 @@ static int npImpsDupCacheBuffer(void **slot, const void *src, SceSize size)
  * NpImpsSvcInGameDataMessage (0x812FE122..0x812FE337)
  * ========================================================================= */
 
-NpImpsSvcInGameDataMessage::NpImpsSvcInGameDataMessage()
+inline __attribute__((always_inline)) NpImpsSvcInGameDataMessage::NpImpsSvcInGameDataMessage()
 	: m_payload(NULL),
 	  m_payloadSize(0)
 {
@@ -1081,7 +1081,7 @@ int NpImpsSvcMyPresence::BuildCoreUpdate(NpImpsCorePresenceUpdate *update, int p
 	return ret;
 }
 
-void NpImpsSvcMyPresence::FreeCoreUpdate(NpImpsCorePresenceUpdate *update)
+inline __attribute__((always_inline)) void NpImpsSvcMyPresence::FreeCoreUpdate(NpImpsCorePresenceUpdate *update)
 {
 	NpImpsCoreTitleNode *titleNode = update->titleList;
 	while (titleNode != NULL) {

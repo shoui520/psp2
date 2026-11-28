@@ -227,7 +227,7 @@ static void hideWidgetWithTimer(paf::ui::Widget *widget, paf::Timer *timer)
 	ScePafWidget_4588699E(widget, timer, 2, 0.0f, NULL);
 }
 
-static void setTouchDefaultRegions(bool enable)
+static inline __attribute__((always_inline)) void setTouchDefaultRegions(bool enable)
 {
 	paf::inputdevice::touchscreen::ActivateDefaultRegion(0, enable);
 	paf::inputdevice::touchscreen::ActivateDefaultRegion(1, enable);

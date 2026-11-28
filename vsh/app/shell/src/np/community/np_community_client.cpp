@@ -88,7 +88,7 @@ static void npCommunityDestroyClientResources(NpCommunityBackendClient *client)
 	npCommunityFree(client);
 }
 
-static void npCommunityDestroyTxNode(NpCommunityBackendTx *tx)
+static inline __attribute__((always_inline)) void npCommunityDestroyTxNode(NpCommunityBackendTx *tx)
 {
 	npCommunityCloseTxHttp(tx);
 	npCommunityClientRelease(tx->client);
@@ -105,7 +105,7 @@ static int npCommunityIsHttpsScheme(const char *scheme)
 	return (scheme[4] == 's');
 }
 
-static int npCommunityAllocUrlParts(char **outUrl, const char *scheme, const char *partA,
+static inline __attribute__((always_inline)) int npCommunityAllocUrlParts(char **outUrl, const char *scheme, const char *partA,
 				    const char *partB, const char *partC, const char *partD,
 				    const char *partE, const char *partF)
 {

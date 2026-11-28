@@ -754,7 +754,7 @@ paf::common::SharedPtr<Live2Accessor> Live2CommentAccessorFactory::CreateAccesso
 /* Live2AccessorProxy (0x8134CB10, 0x8134CDE4..0x8134CEF7)            */
 /* ------------------------------------------------------------------ */
 
-Live2AccessorProxy::Live2AccessorProxy(const ActivityDbQueryCondition &condition)
+inline __attribute__((always_inline)) Live2AccessorProxy::Live2AccessorProxy(const ActivityDbQueryCondition &condition)
 	: m_queryHandle(NULL),
 	  m_listeners(),
 	  m_mutex("ScePafFileListLive2AccessorProxy", 0)
@@ -800,7 +800,7 @@ void Live2AccessorProxy::RemoveListener(ChangeCallback callback, void *userdata)
 	m_mutex.Unlock();
 }
 
-void Live2AccessorProxy::NotifyIfChanged()
+inline __attribute__((always_inline)) void Live2AccessorProxy::NotifyIfChanged()
 {
 	if (SceActivityDb_402A5F72(m_queryHandle) == 0)
 		return;

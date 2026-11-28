@@ -383,7 +383,7 @@ void NpImpsProcessHsm::EnterInitialState()
 	npImpsSvcUnlockFriendStore();
 }
 
-NpImpsHsmState NpImpsProcessHsm::GetParentState(NpImpsHsmState state)
+inline __attribute__((always_inline)) NpImpsHsmState NpImpsProcessHsm::GetParentState(NpImpsHsmState state)
 {
 	switch (state) {
 	case NP_IMPS_HSM_SIGNED_OUT:
@@ -435,7 +435,7 @@ static bool isRunningState(NpImpsHsmState state)
 	return isBigAppState(state) || isNotBigAppState(state);
 }
 
-void NpImpsProcessHsm::OnEnterState(NpImpsHsmState state)
+inline __attribute__((always_inline)) void NpImpsProcessHsm::OnEnterState(NpImpsHsmState state)
 {
 	switch (state) {
 	case NP_IMPS_HSM_SIGNED_OUT:
@@ -483,7 +483,7 @@ void NpImpsProcessHsm::OnEnterState(NpImpsHsmState state)
 	}
 }
 
-void NpImpsProcessHsm::OnExitState(NpImpsHsmState state)
+inline __attribute__((always_inline)) void NpImpsProcessHsm::OnExitState(NpImpsHsmState state)
 {
 	switch (state) {
 	case NP_IMPS_HSM_SIGNED_IN:

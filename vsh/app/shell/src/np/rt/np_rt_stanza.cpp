@@ -104,7 +104,7 @@ static const XmppEnumEntry kErrorSourceTable[] = {
 	{ NULL,     -1 }
 };
 
-static int lookupEnumFromString(const XmppEnumEntry *table, int *outValue,
+static inline __attribute__((always_inline)) int lookupEnumFromString(const XmppEnumEntry *table, int *outValue,
 				const char *str, SceSize len)
 {
 	if (str == NULL) {
@@ -121,7 +121,7 @@ static int lookupEnumFromString(const XmppEnumEntry *table, int *outValue,
 	return 0;
 }
 
-static int formatEnumToString(const XmppEnumEntry *table, int value, char *outBuf)
+static inline __attribute__((always_inline)) int formatEnumToString(const XmppEnumEntry *table, int value, char *outBuf)
 {
 	if (outBuf == NULL)
 		return NP_RT_CORE_ERR_INVALID_ARG;
@@ -137,7 +137,7 @@ static int formatEnumToString(const XmppEnumEntry *table, int value, char *outBu
 	return NP_RT_CORE_ERR_INVALID_ARG;
 }
 
-static void freeStanzaHeaderFields(NpJid *toJid, NpJid *fromJid, char **stanzaId)
+static inline __attribute__((always_inline)) void freeStanzaHeaderFields(NpJid *toJid, NpJid *fromJid, char **stanzaId)
 {
 	npRtFreeJid(toJid);
 	npRtFreeJid(fromJid);
@@ -147,7 +147,7 @@ static void freeStanzaHeaderFields(NpJid *toJid, NpJid *fromJid, char **stanzaId
 	}
 }
 
-static void destroyNodeList(BxceNodeList *nodeList)
+static inline __attribute__((always_inline)) void destroyNodeList(BxceNodeList *nodeList)
 {
 	if (nodeList != NULL) {
 		ScebXCe_1F59F0C4(nodeList);
@@ -437,7 +437,7 @@ void npRtReleasePresenceStanza(NpRtPresenceStanza *stanza)
 	}
 }
 
-static int copyHeaderFields(NpJid *dstTo, NpJid *dstFrom, char **dstId,
+static inline __attribute__((always_inline)) int copyHeaderFields(NpJid *dstTo, NpJid *dstFrom, char **dstId,
 			    int *dstType, int *dstLang, const NpRtStanzaInit *src)
 {
 	NpRtStanzaInit copiedHeader;

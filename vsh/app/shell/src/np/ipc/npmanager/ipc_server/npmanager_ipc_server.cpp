@@ -1579,7 +1579,7 @@ static int npManagerAsyncDispatch(IPMI::Session *session, SceUInt32 ipcReqId,
 	}
 }
 
-static SceUInt8 parseHexNibble(char ch)
+static inline __attribute__((always_inline)) SceUInt8 parseHexNibble(char ch)
 {
 	if (ch >= 'a' && ch <= 'f')
 		return static_cast<SceUInt8>(ch - 'a' + 10);
@@ -1814,7 +1814,7 @@ SceUInt64 shellDesDecryptBlock(const SceUInt32 *subkeys, SceUInt32 reserved,
 	return desFinalPermutation(right, left);
 }
 
-static int desCbcEncryptSingleBlock(const SceUInt32 keyWords[2], const SceUInt8 iv[8],
+static inline __attribute__((always_inline)) int desCbcEncryptSingleBlock(const SceUInt32 keyWords[2], const SceUInt8 iv[8],
 				    const SceUInt8 inBlock[8], SceUInt8 outBlock[8])
 {
 	SceUInt32 subkeys[32];
@@ -1837,7 +1837,7 @@ static int desCbcEncryptSingleBlock(const SceUInt32 keyWords[2], const SceUInt8 
 	return 0;
 }
 
-static int desCbcDecryptSingleBlock(const SceUInt32 keyWords[2], const SceUInt8 iv[8],
+static inline __attribute__((always_inline)) int desCbcDecryptSingleBlock(const SceUInt32 keyWords[2], const SceUInt8 iv[8],
 				    const SceUInt8 inBlock[8], SceUInt8 outBlock[8])
 {
 	SceUInt32 subkeys[32];

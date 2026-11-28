@@ -319,7 +319,7 @@ static void gpsEmuCopyTimeToDateTime(SceDateTime *dst, const GpsEmuGgaTime *src)
 	dst->microsecond = src->microsecond;
 }
 
-static char *gpsEmuCopyToken(const unsigned char *tokenStart, SceSize tokenLen)
+static inline __attribute__((always_inline)) char *gpsEmuCopyToken(const unsigned char *tokenStart, SceSize tokenLen)
 {
 	if (tokenLen >= GPS_EMU_TOKEN_BUF_SIZE)
 		return NULL;
@@ -766,7 +766,7 @@ static int gpsEmuPublishEpoch(const GpsEmuNmeaRecord *record, SceUInt64 elapsedU
 	return 0;
 }
 
-static bool gpsEmuComputeEpochDelta(const GpsEmuNmeaRecord *prevRec,
+static inline __attribute__((always_inline)) bool gpsEmuComputeEpochDelta(const GpsEmuNmeaRecord *prevRec,
 				    const GpsEmuNmeaRecord *nextRec,
 				    SceUInt64 *outDeltaUsec)
 {
@@ -913,7 +913,7 @@ static int gpsEmuParseThread(SceSize args, void *argp)
 	}
 }
 
-static void gpsEmuCleanupInitResources(bool stopTimer, bool stopParseThread, bool stopMainThread,
+static inline __attribute__((always_inline)) void gpsEmuCleanupInitResources(bool stopTimer, bool stopParseThread, bool stopMainThread,
 				       bool delParseThread, bool delMainThread,
 				       bool delDataMutex, bool delApiMutex,
 				       bool delMainEvf, bool unregPowerCb, bool delSuspendEvf)

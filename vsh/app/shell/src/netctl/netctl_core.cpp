@@ -266,7 +266,7 @@ static int netCtlResetIpState(void)
 	return 0;
 }
 
-static void netCtlCleanupInit(void)
+static inline __attribute__((always_inline)) void netCtlCleanupInit(void)
 {
 	sceKernelSetEventFlag(g_netCtlInet.eventFlagId, NETCTL_EV_EXIT);
 	if (g_netCtlInet.threadId >= 0) {
@@ -1213,7 +1213,7 @@ int netCtlCoreAdhocGetInfo(int code, void *outInfo)
 	return netCtlAdhocGetInfoImpl(&g_netCtlAdhoc, g_netCtlAdhoc.state, code, outInfo);
 }
 
-static int netCtlRawStateToSdkState(int rawState)
+static inline __attribute__((always_inline)) int netCtlRawStateToSdkState(int rawState)
 {
 	switch (rawState) {
 	case NETCTL_RAW_STATE_IDLE:
@@ -1631,7 +1631,7 @@ int netCtlCoreAbortExclusive(void)
 	return ret;
 }
 
-static SceNetCtlIfStat *netCtlSelectIfStat(int device)
+static inline __attribute__((always_inline)) SceNetCtlIfStat *netCtlSelectIfStat(int device)
 {
 	switch (device) {
 	case SCE_NET_CTL_DEVICE_WIRELESS:
@@ -2562,7 +2562,7 @@ int netCtlCoreReleaseInterface(int isInet, int ifId, int *outNeedDown)
 	return ret;
 }
 
-static void netCtlClearDnsServers(void)
+static inline __attribute__((always_inline)) void netCtlClearDnsServers(void)
 {
 	SceNetInAddr zeroDns[2];
 

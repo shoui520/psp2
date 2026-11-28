@@ -51,7 +51,7 @@ struct JournalSectionDisk {
 	uint8_t reservedTail[32];
 };
 
-static void encodeJournalSection(const JournalSectionHost *host, JournalSectionDisk *disk)
+static inline __attribute__((always_inline)) void encodeJournalSection(const JournalSectionHost *host, JournalSectionDisk *disk)
 {
 	sceClibMemset(disk, 0, sizeof(*disk));
 	disk->stateBe = sceNetHtonl(host->state);
@@ -63,7 +63,7 @@ static void encodeJournalSection(const JournalSectionHost *host, JournalSectionD
 	sceClibMemcpy_safe(disk->openPsId, host->openPsId, sizeof(disk->openPsId));
 }
 
-static void decodeJournalSection(const JournalSectionDisk *disk, JournalSectionHost *host)
+static inline __attribute__((always_inline)) void decodeJournalSection(const JournalSectionDisk *disk, JournalSectionHost *host)
 {
 	sceClibMemset(host, 0, sizeof(*host));
 	host->state = sceNetNtohl(disk->stateBe);
@@ -283,7 +283,7 @@ static void encodeTitleProgress(const TitleProgressRecord *host, TitleProgressRe
 		      sizeof(disk->unlockedMaskPacked));
 }
 
-static void decodeTitleProgress(const TitleProgressRecord *disk, TitleProgressRecord *host)
+static inline __attribute__((always_inline)) void decodeTitleProgress(const TitleProgressRecord *disk, TitleProgressRecord *host)
 {
 	sceClibMemset(host, 0, sizeof(*host));
 	host->revision = sceNetNtohll(disk->revision);
@@ -403,7 +403,7 @@ static void encodeUserIndexEntry(const UserIndexEntryRecord *host, UserIndexEntr
 	disk->deferredUploadCount = sceNetHtonl(host->deferredUploadCount);
 }
 
-static void decodeUserIndexEntry(const UserIndexEntryRecord *disk, UserIndexEntryRecord *host)
+static inline __attribute__((always_inline)) void decodeUserIndexEntry(const UserIndexEntryRecord *disk, UserIndexEntryRecord *host)
 {
 	sceClibMemset(host, 0, sizeof(*host));
 	sceClibMemcpy_safe(host->commIdText, disk->commIdText, sizeof(host->commIdText));

@@ -965,7 +965,7 @@ void PopupListInstance::RestoreVisibleButtons()
 }
 
 /* Release all owned callback objects on open failure */
-static void releaseParamCallbacks(ShellPopupListParam *param)
+static inline __attribute__((always_inline)) void releaseParamCallbacks(ShellPopupListParam *param)
 {
 	delete param->customFactory;
 	delete param->itemCallback;

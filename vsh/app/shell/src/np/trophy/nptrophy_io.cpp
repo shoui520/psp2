@@ -519,7 +519,7 @@ int npTrophyParseAssetFilename(const char *filename, TrophyAssetDesc *outDesc)
 	return NP_TROPHY_ERR_INVALID_FILENAME;
 }
 
-static int formatLangFilename(const char *prefix, const char *extension, int lang,
+static inline __attribute__((always_inline)) int formatLangFilename(const char *prefix, const char *extension, int lang,
 			      int smallFlag, char *outBuf, SceSize outSize)
 {
 	char langSuffix[4];
@@ -1026,7 +1026,7 @@ int TrophyCancelToken::Init()
 	return (err < 0) ? err : 0;
 }
 
-void TrophyCancelToken::Term()
+inline __attribute__((always_inline)) void TrophyCancelToken::Term()
 {
 	m_mutex.Term();
 }
@@ -1666,7 +1666,7 @@ TrophyRecordFile::~TrophyRecordFile()
 	m_activeFile = NULL;
 }
 
-void TrophyRecordFile::CleanupFiles()
+inline __attribute__((always_inline)) void TrophyRecordFile::CleanupFiles()
 {
 	if (m_memFile != NULL) {
 		if (m_memFile->IsOpen())

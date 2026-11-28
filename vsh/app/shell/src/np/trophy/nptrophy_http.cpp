@@ -76,7 +76,7 @@ private:
 	int m_reqId;
 };
 
-static const uint8_t *findAesKey(const char *keyVersion)
+static inline __attribute__((always_inline)) const uint8_t *findAesKey(const char *keyVersion)
 {
 	const uint8_t *found = NULL;
 
@@ -93,7 +93,7 @@ static const uint8_t *findAesKey(const char *keyVersion)
 	return found;
 }
 
-static const uint8_t *findUrlHmacKey(const char *keyVersion)
+static inline __attribute__((always_inline)) const uint8_t *findUrlHmacKey(const char *keyVersion)
 {
 	const uint8_t *found = NULL;
 
@@ -157,7 +157,7 @@ int TrophyHttpTemplate::SetAuthCallback(SceHttpAuthInfoCallback callback, void *
  * TrophyHttpConnPoolEntry & TrophyHttpConnPool (0x812E74AA..0x812E7867)
  * ========================================================================= */
 
-TrophyHttpConnPoolEntry::TrophyHttpConnPoolEntry()
+inline __attribute__((always_inline)) TrophyHttpConnPoolEntry::TrophyHttpConnPoolEntry()
 	: m_connId(0), m_tmplId(0), m_scheme(NULL), m_serverName(NULL),
 	  m_port(0), m_inUse(0), m_evictOnRelease(0), m_lastError(0),
 	  m_next(NULL), m_prev(NULL)
@@ -598,7 +598,7 @@ int TrophyHttpRequest::Read(TrophyHandle *handle, void *outBuf, SceSize size, Sc
 	return 0;
 }
 
-TrophyHttpStream::TrophyHttpStream() : m_peekByte(0), m_hasPeekByte(0) {}
+inline __attribute__((always_inline)) TrophyHttpStream::TrophyHttpStream() : m_peekByte(0), m_hasPeekByte(0) {}
 
 /* 0x812E6C6C */
 int TrophyHttpStream::Open(TrophyHandle *handle, TrophyHttpTemplate *httpTemplate,

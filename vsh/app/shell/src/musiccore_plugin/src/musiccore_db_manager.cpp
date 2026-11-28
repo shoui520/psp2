@@ -110,7 +110,7 @@ static void onDbConnectionError(void *userArg, int sqliteErr)
         reportDbFileError(sqliteErr, kMusicDbPath, 1u);
 }
 
-DbConnection::DbConnection()
+inline __attribute__((always_inline)) DbConnection::DbConnection()
     : m_padAlign(0),
       m_conn(),
       m_mutex("SceShellMusicCoreDbExclsv", 0),
@@ -257,7 +257,7 @@ static void reportRegistryError(int regErr)
         SceShellUtil_BB54D049(5, regErr, 0);
 }
 
-MusicRegCache::MusicRegCache()
+inline __attribute__((always_inline)) MusicRegCache::MusicRegCache()
     : m_padAlign(0)
 {
     for (int i = 0; i < 5; ++i) {
@@ -800,7 +800,7 @@ int DbManager::requestLoadSettings(uint32_t origParam, uint32_t origCmdHi, unsig
     return enqueueCmd(makeDbCmdHeader(0x21A0u, origCmdHi, isAsync), &req, sizeof(req));
 }
 
-MediaListSlot *DbManager::findActiveSlotByIndex(int activeIdx)
+inline __attribute__((always_inline)) MediaListSlot *DbManager::findActiveSlotByIndex(int activeIdx)
 {
     unsigned char *cursor = (unsigned char *)m_slots;
     int seen = 0;

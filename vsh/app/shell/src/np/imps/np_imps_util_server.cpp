@@ -220,7 +220,7 @@ private:
 	SessionChannelNode *m_sessionChannels;
 };
 
-NpImpsUtilRawMsgMgr::NpImpsUtilRawMsgMgr()
+inline __attribute__((always_inline)) NpImpsUtilRawMsgMgr::NpImpsUtilRawMsgMgr()
 	: m_mutex("SceNpImpsUtilRawMsgCbMgr", 0),
 	  m_channels(NULL),
 	  m_sessionChannels(NULL)
@@ -562,7 +562,7 @@ struct NpImpsWireMyPartyPresence {
 	NpImpsPartyPresence presence;
 };
 
-NpImpsUtilSessionHolder::NpImpsUtilSessionHolder(NpImpsQueueOverflowStrategy *strategy)
+inline __attribute__((always_inline)) NpImpsUtilSessionHolder::NpImpsUtilSessionHolder(NpImpsQueueOverflowStrategy *strategy)
 	: m_mutex("SceNpImpsUtilSessionHolderRMtx", 0),
 	  m_head(NULL),
 	  m_overflowStrategy(strategy)
@@ -677,7 +677,7 @@ void NpImpsUtilSessionHolder::BroadcastLocked(SceUInt32 queueIndex, SceUInt32 ev
 		TrySendToSessionLocked(cur->session, queueIndex, eventKind, msgBuf, msgSize);
 }
 
-void NpImpsUtilSessionHolder::SendToProcessLocked(SceUID processId, SceUInt32 queueIndex,
+inline __attribute__((always_inline)) void NpImpsUtilSessionHolder::SendToProcessLocked(SceUID processId, SceUInt32 queueIndex,
 						  SceUInt32 eventKind, const void *msgBuf,
 						  SceSize msgSize)
 {

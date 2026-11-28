@@ -98,7 +98,7 @@ struct XmppBuilderQueue {
 	XmppQueueNode *tail;
 };
 
-static void enqueueCompletedBuilder(XmppBuilderQueue *queue, XmppStanzaBuilder *builder)
+static inline __attribute__((always_inline)) void enqueueCompletedBuilder(XmppBuilderQueue *queue, XmppStanzaBuilder *builder)
 {
 	XmppQueueNode *node = reinterpret_cast<XmppQueueNode *>(
 		sceNpCommonMallocNpServerName(sizeof(XmppQueueNode)));
@@ -256,7 +256,7 @@ static int builderPushDomElement(XmppStanzaBuilder *builder, const char *name,
 	return 0;
 }
 
-static int appendEmptyLangTextNode(NpRtLangTextNode **headPtr, const BxceAttributeList *attrList)
+static inline __attribute__((always_inline)) int appendEmptyLangTextNode(NpRtLangTextNode **headPtr, const BxceAttributeList *attrList)
 {
 	int langVal = 0;
 	BxceAttr *langAttr = ScebXCe_2AD8DA26(attrList, "lang", 4);
@@ -352,7 +352,7 @@ static int builderStartChild(XmppStanzaBuilder *builder, const char *name,
 	}
 }
 
-static int parseJidAttribute(NpJid *outJid, const char *jidStr)
+static inline __attribute__((always_inline)) int parseJidAttribute(NpJid *outJid, const char *jidStr)
 {
 	SceSize required = 0;
 	int ret = SceNpCommon_D2B9BCA8(NULL, jidStr, NULL, 0, &required);

@@ -70,7 +70,7 @@ static const char *const kRestrictDurationKeys[8] = {
 	"restrict_duration_sat"
 };
 
-static void imposeParentalClose(void)
+static inline __attribute__((always_inline)) void imposeParentalClose(void)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("impose_plugin");
 	if (plugin == NULL)
@@ -81,7 +81,7 @@ static void imposeParentalClose(void)
 		iface->func[IMPOSE_FUNC_PARENTAL_CLOSE]();
 }
 
-static void imposeParentalOpen(int limitMinutes)
+static inline __attribute__((always_inline)) void imposeParentalOpen(int limitMinutes)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("impose_plugin");
 	if (plugin == NULL)
@@ -92,7 +92,7 @@ static void imposeParentalOpen(int limitMinutes)
 		((void (*)(int))iface->func[IMPOSE_FUNC_PARENTAL_OPEN])(limitMinutes);
 }
 
-static void imposeParentalShowNotice(int remainingMinutes)
+static inline __attribute__((always_inline)) void imposeParentalShowNotice(int remainingMinutes)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("impose_plugin");
 	if (plugin == NULL)
@@ -263,7 +263,7 @@ int ParentalControlMgr::CalculateElapsedSec(int *clockSec)
 	return elapsedSec;
 }
 
-void ParentalControlMgr::ResetDailyLimitState()
+inline __attribute__((always_inline)) void ParentalControlMgr::ResetDailyLimitState()
 {
 	m_lastClockSec = -1;
 	m_currentDate = 0;

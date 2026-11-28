@@ -123,7 +123,7 @@ static void queryForegroundStatus(SceAppMgrAppStatus *outStatus)
 	}
 }
 
-static bool validateUtf8MaxChars(const char *text, SceUInt32 maxChars)
+static inline __attribute__((always_inline)) bool validateUtf8MaxChars(const char *text, SceUInt32 maxChars)
 {
 	const char *str = (text != NULL) ? text : "";
 	paf::string copy(str, sce_paf_strlen(str));
@@ -970,7 +970,7 @@ void ScreenShotIpcServer::operator delete(void *ptr)
 	freeMemory(ptr);
 }
 
-ScreenShotIpcServer::ScreenShotIpcServer()
+inline __attribute__((always_inline)) ScreenShotIpcServer::ScreenShotIpcServer()
 	: m_server(NULL),
 	  m_sessionCount(0),
 	  m_workBuffer(NULL),

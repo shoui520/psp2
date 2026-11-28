@@ -189,7 +189,7 @@ static int appendLangTextElements(BxceDocument *doc, BxceNodeId parentNode,
 	return status;
 }
 
-static int serializeDocumentToString(BxceDocument *doc, char **outXml)
+static inline __attribute__((always_inline)) int serializeDocumentToString(BxceDocument *doc, char **outXml)
 {
 	BxceSerializer *serializer = reinterpret_cast<BxceSerializer *>(
 		sceNpCommonMallocNpServerName(sizeof(BxceSerializer)));
@@ -206,7 +206,7 @@ static int serializeDocumentToString(BxceDocument *doc, char **outXml)
 	return status;
 }
 
-static void extractHeaderFromStanza(NpRtStanzaInit *outHeader, const NpJid *toJid,
+static inline __attribute__((always_inline)) void extractHeaderFromStanza(NpRtStanzaInit *outHeader, const NpJid *toJid,
 				    const NpJid *fromJid, const char *stanzaId,
 				    int stanzaType, int lang)
 {

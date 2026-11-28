@@ -636,7 +636,7 @@ static void netWisprHttpTerm(void)
 	}
 }
 
-static int netWisprResolveHttpError(int reqId, int httpErr)
+static inline __attribute__((always_inline)) int netWisprResolveHttpError(int reqId, int httpErr)
 {
 	if (httpErr == NET_WISPR_HTTP_SSL_ERROR) {
 		int sslErr = 0;
@@ -673,7 +673,7 @@ static int netWisprReadAndParseXml(NetWisprContext *ctx, int phase, int reqId,
 	}
 }
 
-static void netWisprCloseRequestAndConn(void)
+static inline __attribute__((always_inline)) void netWisprCloseRequestAndConn(void)
 {
 	if (g_wisprHttpReq > 0) {
 		sceHttpDeleteRequest(g_wisprHttpReq);
@@ -1115,7 +1115,7 @@ static bool netWisprTagMatches(const NetWisprXmlTagEntry *entry, const char *nam
 	return false;
 }
 
-static bool netWisprIsXmlSpace(SceUInt8 ch)
+static inline __attribute__((always_inline)) bool netWisprIsXmlSpace(SceUInt8 ch)
 {
 	return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n';
 }

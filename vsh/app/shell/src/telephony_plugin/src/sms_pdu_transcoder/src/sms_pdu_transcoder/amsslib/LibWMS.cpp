@@ -17,23 +17,23 @@ namespace {
 static bool g_wmsInitialized = false;
 static volatile SceSize g_lastDecodedLength = 0;
 
-static void ensureWmsInitialized(void)
+static inline __attribute__((always_inline)) void ensureWmsInitialized(void)
 {
 	if (!g_wmsInitialized)
 		g_wmsInitialized = true;
 }
 
-static bool isValidBcdByte(SceUInt8 bcd)
+static inline __attribute__((always_inline)) bool isValidBcdByte(SceUInt8 bcd)
 {
 	return (bcd & 0x0FU) <= 9U && (bcd >> 4) <= 9U;
 }
 
-static SceUInt8 swapNibbles(SceUInt8 byteVal)
+static inline __attribute__((always_inline)) SceUInt8 swapNibbles(SceUInt8 byteVal)
 {
 	return (SceUInt8)((byteVal >> 4) | ((byteVal & 0x0FU) << 4));
 }
 
-static SceUInt8 decimalToBcd(int value)
+static inline __attribute__((always_inline)) SceUInt8 decimalToBcd(int value)
 {
 	return (SceUInt8)(((value / 10) << 4) | (value % 10));
 }

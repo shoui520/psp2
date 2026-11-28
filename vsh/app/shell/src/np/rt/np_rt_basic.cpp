@@ -177,7 +177,7 @@ static int basicUnregisterDefaultHandler(void)
 	return (ret >= 0) ? 0 : ret;
 }
 
-static void freeRosterListImmediate(NpBasicRosterList *list)
+static inline __attribute__((always_inline)) void freeRosterListImmediate(NpBasicRosterList *list)
 {
 	if (list == NULL)
 		return;
@@ -192,7 +192,7 @@ static void freeRosterListImmediate(NpBasicRosterList *list)
 	npRtHeapFree(list, NULL);
 }
 
-static void freePrivacyListImmediate(NpBasicPrivacyList *list)
+static inline __attribute__((always_inline)) void freePrivacyListImmediate(NpBasicPrivacyList *list)
 {
 	if (list == NULL)
 		return;
@@ -201,7 +201,7 @@ static void freePrivacyListImmediate(NpBasicPrivacyList *list)
 	npRtHeapFree(list, NULL);
 }
 
-static int parseSubscriptionAttr(const BxceDocument *xmlDoc, BxceNodeId itemNode)
+static inline __attribute__((always_inline)) int parseSubscriptionAttr(const BxceDocument *xmlDoc, BxceNodeId itemNode)
 {
 	const char *subAttr = ScebXCe_753D9382(xmlDoc, itemNode, "subscription");
 	if (subAttr == NULL)

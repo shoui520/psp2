@@ -595,7 +595,7 @@ paf::ui::TextBox *AuthDialogView::FindDialogTextBox()
 	return NULL;
 }
 
-void AuthDialogView::DetachDialogCallbacks()
+inline __attribute__((always_inline)) void AuthDialogView::DetachDialogCallbacks()
 {
 	if (m_dialogId == -1)
 		return;
@@ -1517,7 +1517,7 @@ public:
 	bool m_completed;
 };
 
-AuthRegistryLoadJob::AuthRegistryLoadJob(paf::common::SharedPtr<AuthSession> session)
+inline __attribute__((always_inline)) AuthRegistryLoadJob::AuthRegistryLoadJob(paf::common::SharedPtr<AuthSession> session)
 	: paf::job::JobItem("RegistryLoadJob", NULL), m_session(session), m_completed(false)
 {
 }
