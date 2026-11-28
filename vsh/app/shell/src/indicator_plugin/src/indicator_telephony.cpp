@@ -125,11 +125,14 @@ void IndicatorTelSignalLevel::Run()
 		g_indicatorSignalLevelCB(m_level, g_indicatorSignalLevelArg);
 }
 
+/* the queue name for general network type events (0x8150E6AC) */
+static const char s_telGeneralNetworkType[] = "TelGeneralNetworkType";
+
 /* the telephony listener's general network type event: its value handed to the main thread
    (0x811685F8) */
 void indicatorTelGeneralNetworkTypeCB(int event, int result, const int *value, int size)
 {
-	thread::CallQueue::main_thread_callqueue.Enqueue("TelGeneralNetworkType",
+	thread::CallQueue::main_thread_callqueue.Enqueue(s_telGeneralNetworkType,
 							 indicatorTelEventRun,
 							 new IndicatorTelNetworkType(*value));
 }
@@ -204,13 +207,13 @@ static void indicatorTelGeneralListener(int event, int result, const TelephonyGe
 			if (info.heatCondition == 0)
 				INDICATOR_TEL_POST("TelGeneralSignalLevel",
 						   new IndicatorTelSignalLevel(INDICATOR_SIGNAL_REGISTERED));
-			INDICATOR_TEL_POST("TelGeneralNetworkType",
+			INDICATOR_TEL_POST(s_telGeneralNetworkType,
 					   new IndicatorTelNetworkType(INDICATOR_NETWORK_ATTACHED));
 		} else {
 			if (info.signalLevel > 0 && info.heatCondition == 0)
 				INDICATOR_TEL_POST("TelGeneralSignalLevel",
 						   new IndicatorTelSignalLevel(INDICATOR_SIGNAL_UNREGISTERED));
-			INDICATOR_TEL_POST("TelGeneralNetworkType",
+			INDICATOR_TEL_POST(s_telGeneralNetworkType,
 					   new IndicatorTelNetworkType(INDICATOR_NETWORK_DETACHED));
 		}
 	}
@@ -223,10 +226,10 @@ static void indicatorTelGeneralListener(int event, int result, const TelephonyGe
 					   new IndicatorTelSignalLevel(INDICATOR_SIGNAL_NO_SERVICE));
 	}
 	if (info.signalLevel == 0)
-		INDICATOR_TEL_POST("TelGeneralNetworkType",
+		INDICATOR_TEL_POST(s_telGeneralNetworkType,
 				   new IndicatorTelNetworkType(INDICATOR_NETWORK_HIDE));
 	if (info.networkType != s_lastInfo.networkType)
-		INDICATOR_TEL_POST("TelGeneralNetworkType",
+		INDICATOR_TEL_POST(s_telGeneralNetworkType,
 				   new IndicatorTelNetworkType(info.networkType));
 	if (info.roaming != s_lastInfo.roaming)
 		INDICATOR_TEL_POST("TelGeneralRoamingInfo", new IndicatorTelRoamingInfo(info.roaming));
@@ -237,7 +240,7 @@ static void indicatorTelGeneralListener(int event, int result, const TelephonyGe
 		if (info.flightMode == 1) {
 			INDICATOR_TEL_POST("TelGeneralSignalLevel",
 					   new IndicatorTelSignalLevel(INDICATOR_SIGNAL_FLIGHT_ON));
-			INDICATOR_TEL_POST("TelGeneralNetworkType",
+			INDICATOR_TEL_POST(s_telGeneralNetworkType,
 					   new IndicatorTelNetworkType(INDICATOR_NETWORK_TYPE_103));
 		}
 		if (info.flightMode == 0)

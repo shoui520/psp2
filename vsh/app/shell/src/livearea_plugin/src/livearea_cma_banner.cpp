@@ -29,6 +29,8 @@ static SceUInt8 s_cmaStorageHooked = 0;				/* 0x81544D9C */
 
 static const int s_cmaTexObjIds[2] = { 0, 0x44 };		/* 0x81511818 */
 
+extern int gameIoGetDeviceSpace(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize);
+
 class LiveAreaCmaGetSizeJob : public paf::job::JobItem {
 public:
 	typedef void (*Callback)(int res, char showBar, SceInt64 total, SceInt64 freeSize);
@@ -39,13 +41,24 @@ public:
 	{}
 
 	virtual ~LiveAreaCmaGetSizeJob() {}
-	virtual int Run() { return 0; }
-	virtual void Finish(int) {}
+	virtual int Run()
+	{
+		if (IsCanceled())
+			return -1;
+		return gameIoGetDeviceSpace("ux0:", &m_total, &m_free);
+	}
+	virtual void Finish(int res)
+	{
+		if (IsCanceled())
+			res = -1;
+		if (m_callback != NULL)
+			m_callback(res, m_showBar, (SceInt64)m_total, (SceInt64)m_free);
+	}
 
 	Callback m_callback;
 	char m_showBar;
-	SceInt64 m_total;
-	SceInt64 m_free;
+	SceUInt64 m_total;
+	SceUInt64 m_free;
 };
 
 static int liveareaCmaOnFocusCb(void);
