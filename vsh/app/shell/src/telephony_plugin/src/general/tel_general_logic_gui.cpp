@@ -107,14 +107,14 @@ struct TelDialogDescriptor {
 	TelDialogPostOpenFunc postOpenFunc;
 };
 
-static CommonGuiDialogHandler *telAllocDialogButtonHandler(void)
+static inline __attribute__((always_inline)) CommonGuiDialogHandler *telAllocDialogButtonHandler(void)
 {
 	void *mem = telMalloc(sizeof(TelGeneralDialogButtonHandler));
 	return (mem != NULL)
 		? new (mem) TelGeneralDialogButtonHandler(s_dialogManagerInstance) : NULL;
 }
 
-static CommonGuiLayoutDialogOpenHandler *telAllocTimeoutInstaller(void)
+static inline __attribute__((always_inline)) CommonGuiLayoutDialogOpenHandler *telAllocTimeoutInstaller(void)
 {
 	void *mem = telMalloc(sizeof(TelGeneralDialogOpenTimeoutInstaller));
 	return (mem != NULL)

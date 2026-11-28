@@ -396,7 +396,7 @@ int musicCoreSendControlCmd(const MusicCoreClientCtx *ctx, SceUInt32 ctrlCode, i
 		payload, sizeof(payload));
 }
 
-static SceUInt32 mapControlCode(SceUInt8 cmd)
+static inline __attribute__((always_inline)) SceUInt32 mapControlCode(SceUInt8 cmd)
 {
 	if (cmd == 1)
 		return 2;

@@ -35,7 +35,7 @@ static inline void normalizeBoxIoError(unsigned int *err)
     }
 }
 
-int Mp4StreamParser::resolveEffectiveSampleRate() const
+inline __attribute__((always_inline)) int Mp4StreamParser::resolveEffectiveSampleRate() const
 {
     int rate = 0;
     if (audioSpecConfig.m_sbrPresentFlag != 0) {
@@ -47,7 +47,7 @@ int Mp4StreamParser::resolveEffectiveSampleRate() const
     return rate;
 }
 
-int Mp4StreamParser::loadSampleAtIndex(unsigned int sampleIdx, int effectiveRate,
+inline __attribute__((always_inline)) int Mp4StreamParser::loadSampleAtIndex(unsigned int sampleIdx, int effectiveRate,
                                        Mp4FramePacket *outPacket, int *outErr)
 {
     uint32_t fileOffset = 0;

@@ -79,7 +79,7 @@ static ProviderGpsStateDataRecv s_pgStateDataRecv;
 static ProviderGpsStateAlreadyRecv s_pgStateAlreadyRecv;
 static ProviderGpsStateReqStop s_pgStateReqStop;
 
-static void notifyIfNotEmu(ProviderGpsController *ctrl, int arg)
+static inline __attribute__((always_inline)) void notifyIfNotEmu(ProviderGpsController *ctrl, int arg)
 {
 	DriverManager *dev = locationDeviceGetInstance();
 	if (ctrl->m_cbId >= 0 && dev->m_emuPower == 0)

@@ -647,7 +647,7 @@ bool NpImpsSvcContextManager::HasContextIdLocked(SceUInt32 contextId) const
 	return false;
 }
 
-bool NpImpsSvcContextManager::InsertContextIdLocked(SceUInt32 contextId)
+inline __attribute__((always_inline)) bool NpImpsSvcContextManager::InsertContextIdLocked(SceUInt32 contextId)
 {
 	if (m_activeCount >= 16)
 		return false;

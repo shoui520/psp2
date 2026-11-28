@@ -21,7 +21,7 @@ TelMessageQueue::~TelMessageQueue()
 {
 }
 
-TelephonyResult TelMessageQueue::Activate()
+inline __attribute__((always_inline)) TelephonyResult TelMessageQueue::Activate()
 {
 	m_mutex.Lock();
 	m_active = true;

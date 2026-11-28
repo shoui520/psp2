@@ -147,7 +147,7 @@ static inline uint32_t sourceEffectiveHeight(const PictureSourceInfo *source)
 	return source->height;
 }
 
-static bool validateSourceInfo(const PictureSourceInfo *source)
+static inline __attribute__((always_inline)) bool validateSourceInfo(const PictureSourceInfo *source)
 {
 	if (source == NULL || source->pixelBuffer == NULL || source->width == 0 ||
 	    source->height == 0)

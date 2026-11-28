@@ -70,7 +70,7 @@ static int lookupLiveareaString(SceUInt32 hash, paf::wstring *outText)
 	return 0;
 }
 
-static void truncateUtf8WithEllipsis(char *buf, SceSize capacity)
+static inline __attribute__((always_inline)) void truncateUtf8WithEllipsis(char *buf, SceSize capacity)
 {
 	if (capacity <= 6)
 		return;

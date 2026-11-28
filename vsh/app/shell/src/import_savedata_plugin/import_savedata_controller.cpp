@@ -53,7 +53,7 @@ void ImportSaveDataController::Cleanup(void)
 	}
 }
 
-void ImportSaveDataController::FinishAndNotify(void)
+inline __attribute__((always_inline)) void ImportSaveDataController::FinishAndNotify(void)
 {
 	if (m_dialog != NULL)
 		m_dialog->CloseCurrentDialog();

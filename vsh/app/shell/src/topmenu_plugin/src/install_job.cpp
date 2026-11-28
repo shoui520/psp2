@@ -218,7 +218,7 @@ static bool lsdbFindText(const LsdbAppInfoPtr *appInfo, unsigned int key, paf::s
 	return true;
 }
 
-static bool lsdbFindInt64(const LsdbAppInfoPtr *appInfo, unsigned int key, SceInt64 *outValue)
+static inline __attribute__((always_inline)) bool lsdbFindInt64(const LsdbAppInfoPtr *appInfo, unsigned int key, SceInt64 *outValue)
 {
 	LsdbAppInfo::iterator it = (*appInfo)->find(key);
 	if (it == (*appInfo)->end())

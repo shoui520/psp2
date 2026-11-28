@@ -59,7 +59,7 @@ static const char *findSubstring(const char *haystack, const char *needle)
 	return NULL;
 }
 
-static int extractQueryValue(const char *uri, const char *keyPrefix, char *outBuf, SceSize bufSize)
+static inline __attribute__((always_inline)) int extractQueryValue(const char *uri, const char *keyPrefix, char *outBuf, SceSize bufSize)
 {
 	const char *query = sce_paf_strchr(uri, '?');
 	if (query == NULL)

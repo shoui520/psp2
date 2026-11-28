@@ -156,7 +156,7 @@ void *triggerMgrHeapAlloc(SceSize size)
 	return operator new(size, static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap));
 }
 
-void triggerMgrHeapFree(void *ptr)
+inline __attribute__((always_inline)) void triggerMgrHeapFree(void *ptr)
 {
 	g_triggerMgrHeap->sce_paf_free(ptr);
 }

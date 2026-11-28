@@ -36,7 +36,7 @@ static float wrapDeg360(float deg)
 	return r;
 }
 
-static LocationQuat slerpHalf(const LocationQuat &lhs, const LocationQuat &rhs)
+static inline __attribute__((always_inline)) LocationQuat slerpHalf(const LocationQuat &lhs, const LocationQuat &rhs)
 {
 	float bx = rhs.x, by = rhs.y, bz = rhs.z, bw = rhs.w;
 	float dot = lhs.x * bx + lhs.w * bw + lhs.y * by + lhs.z * bz;

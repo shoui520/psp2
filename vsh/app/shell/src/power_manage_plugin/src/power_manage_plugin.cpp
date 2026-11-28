@@ -817,7 +817,7 @@ void PowerManageEventServer::PushKeyHandler(PowerKeyCallback callback, void *use
 	m_keyStack.push_back(entry);
 }
 
-void PowerManageEventServer::PopKeyHandler(PowerKeyCallback callback, void *userData)
+inline __attribute__((always_inline)) void PowerManageEventServer::PopKeyHandler(PowerKeyCallback callback, void *userData)
 {
 	for (paf::vector<PowerKeyHandlerEntry>::iterator it = m_keyStack.begin();
 	     it != m_keyStack.end(); ++it) {

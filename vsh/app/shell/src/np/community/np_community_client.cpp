@@ -100,7 +100,7 @@ static inline __attribute__((always_inline)) void npCommunityDestroyTxNode(NpCom
 	--s_activeTxCount;
 }
 
-static int npCommunityIsHttpsScheme(const char *scheme)
+static inline __attribute__((always_inline)) int npCommunityIsHttpsScheme(const char *scheme)
 {
 	return (scheme[4] == 's');
 }

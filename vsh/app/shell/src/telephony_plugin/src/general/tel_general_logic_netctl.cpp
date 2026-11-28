@@ -354,7 +354,7 @@ public:
 						     SceInt64 *outLimitBytes);
 };
 
-TelGeneralLogicNetCtlDefault::TelGeneralLogicNetCtlDefault(TelBbmcAdapterInterface *bbmcAdapter)
+inline __attribute__((always_inline)) TelGeneralLogicNetCtlDefault::TelGeneralLogicNetCtlDefault(TelBbmcAdapterInterface *bbmcAdapter)
 	: TelGeneralLogicNetCtlBase(bbmcAdapter)
 {
 }

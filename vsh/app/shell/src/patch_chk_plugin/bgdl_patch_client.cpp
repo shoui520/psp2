@@ -118,12 +118,12 @@ static SceUInt32 AtomicIncrement(volatile SceUInt32 *target)
 	return __sync_fetch_and_add(const_cast<SceUInt32 *>(target), 1U);
 }
 
-static SceUInt32 AtomicDecrement(volatile SceUInt32 *target)
+static inline __attribute__((always_inline)) SceUInt32 AtomicDecrement(volatile SceUInt32 *target)
 {
 	return __sync_fetch_and_sub(const_cast<SceUInt32 *>(target), 1U);
 }
 
-static void AtomicZero(volatile SceUInt32 *target)
+static inline __attribute__((always_inline)) void AtomicZero(volatile SceUInt32 *target)
 {
 	__sync_lock_test_and_set(const_cast<SceUInt32 *>(target), 0U);
 }

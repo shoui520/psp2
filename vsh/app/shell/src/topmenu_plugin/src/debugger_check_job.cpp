@@ -22,7 +22,7 @@ struct AppHomeEbootHeaderParam {
 typedef char AppHomeEbootHeaderParamSizeCheck[sizeof(AppHomeEbootHeaderParam) == 28 ? 1 : -1];
 #endif
 
-static void lsdbSetInteger(LsdbAppInfo *map, unsigned int key, SceInt64 value)
+static inline __attribute__((always_inline)) void lsdbSetInteger(LsdbAppInfo *map, unsigned int key, SceInt64 value)
 {
 	LsdbValue &entry = (*map)[key];
 	if (entry.type == LSDB_VALUE_TEXT) {
@@ -33,7 +33,7 @@ static void lsdbSetInteger(LsdbAppInfo *map, unsigned int key, SceInt64 value)
 	entry.type = LSDB_VALUE_INTEGER;
 }
 
-static void lsdbSetText(LsdbAppInfo *map, unsigned int key, const char *value)
+static inline __attribute__((always_inline)) void lsdbSetText(LsdbAppInfo *map, unsigned int key, const char *value)
 {
 	LsdbValue &entry = (*map)[key];
 	if (entry.type == LSDB_VALUE_TEXT && entry.text != NULL) {

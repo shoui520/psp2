@@ -60,7 +60,7 @@ typedef struct NetRouteMessage {
 static int g_netConfigRouteSeq = 0;
 static int g_netConfigArpSeq = 0;
 
-static SceSize roundSockaddrLen(SceUInt8 saLen)
+static inline __attribute__((always_inline)) SceSize roundSockaddrLen(SceUInt8 saLen)
 {
 	if (saLen == 0)
 		return 4;

@@ -375,7 +375,7 @@ int IpcProcessContext::DequeueDataTypePacket(RefPtr<Packet> *outPacket)
 	return 0;
 }
 
-SceSize IpcProcessContext::CountQueuedUserPackets(void) const
+inline __attribute__((always_inline)) SceSize IpcProcessContext::CountQueuedUserPackets(void) const
 {
 	SceSize total = 0;
 	for (ListNode<IpcUserContext *> *iter = m_userContexts.Begin();
@@ -385,7 +385,7 @@ SceSize IpcProcessContext::CountQueuedUserPackets(void) const
 	return total;
 }
 
-int IpcProcessContext::NotifyDataTypeEvent(void)
+inline __attribute__((always_inline)) int IpcProcessContext::NotifyDataTypeEvent(void)
 {
 	int ret = npIpc2ServerSetEventFlag(m_session, NP_PUSH_IPC_SERVICE_ID,
 					   NP_PUSH_IPC_EVF_INDEX,
@@ -393,7 +393,7 @@ int IpcProcessContext::NotifyDataTypeEvent(void)
 	return (ret >= 0) ? 0 : ret;
 }
 
-int IpcProcessContext::NotifyUserEvent(void)
+inline __attribute__((always_inline)) int IpcProcessContext::NotifyUserEvent(void)
 {
 	int ret = npIpc2ServerSetEventFlag(m_session, NP_PUSH_IPC_SERVICE_ID,
 					   NP_PUSH_IPC_EVF_INDEX,

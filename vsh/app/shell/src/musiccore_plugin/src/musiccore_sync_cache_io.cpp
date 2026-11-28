@@ -754,7 +754,7 @@ int LocalCacheIo::closeCallback(void *userCtx)
     return 0;
 }
 
-bool LocalCacheIo::reopenAfterSuspend(paf::common::SharedPtr<paf::File> &activeFile)
+inline __attribute__((always_inline)) bool LocalCacheIo::reopenAfterSuspend(paf::common::SharedPtr<paf::File> &activeFile)
 {
     delayWorkerThread(1000000u);
     if (activeFile.get() != NULL) {

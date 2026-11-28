@@ -136,7 +136,7 @@ static void InitActivityCacheImageOption(paf::cache::CacheImage::Option &opt)
 	opt.surface_flag = false;
 }
 
-static void SetWidgetCommonTexture(paf::ui::Widget *widget, SceUInt32 texHash, bool useDefaultSlot)
+static inline __attribute__((always_inline)) void SetWidgetCommonTexture(paf::ui::Widget *widget, SceUInt32 texHash, bool useDefaultSlot)
 {
 	paf::IDParam texId("", texHash);
 	paf::intrusive_ptr<paf::graph::Surface> surf =
@@ -147,7 +147,7 @@ static void SetWidgetCommonTexture(paf::ui::Widget *widget, SceUInt32 texHash, b
 		widget->SetTexture(surf, 0, 0);
 }
 
-static void AttachCachedImage(paf::ui::Widget *widget, const paf::string &url,
+static inline __attribute__((always_inline)) void AttachCachedImage(paf::ui::Widget *widget, const paf::string &url,
 			      paf::cache::CacheManager *cacheManager)
 {
 	paf::intrusive_ptr<paf::cache::CacheImageInterface> imageRef;

@@ -37,7 +37,7 @@ static const SceUInt32 kLsdbInstallDirSavedataAddKeys[7] = {
 	0xC59BFBC6u	/* INSTALL_DIR_SAVEDATA_ADD_7 */
 };
 
-static const char *lookupLsdbStringValue(LsdbAppInfoPtr &appInfo, SceUInt32 keyHash)
+static inline __attribute__((always_inline)) const char *lookupLsdbStringValue(LsdbAppInfoPtr &appInfo, SceUInt32 keyHash)
 {
 	LsdbAppInfo::iterator it = appInfo->find(keyHash);
 	if (it == appInfo->end())

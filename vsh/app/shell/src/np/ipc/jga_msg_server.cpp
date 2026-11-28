@@ -115,7 +115,7 @@ static void npJgaRtOnRecv(const NpRtSessionIdentity *session, NpRtStanza *stanza
 static void npJgaRtOnIqResponse(const NpRtSessionIdentity *session, int transactionId, int result,
 				NpRtStanza *response, void *userArg);
 
-static void npJgaRemovePendingById(int requestId)
+static inline __attribute__((always_inline)) void npJgaRemovePendingById(int requestId)
 {
 	NpJgaPendingNode *curr = s_jgaPendingHead;
 	NpJgaPendingNode *prev = NULL;

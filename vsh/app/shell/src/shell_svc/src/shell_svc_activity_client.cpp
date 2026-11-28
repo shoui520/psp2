@@ -13,7 +13,7 @@
 #define SHELL_SVC_METHOD_POST_HIDDEN_TROPHY	0x00080002U
 #define SHELL_SVC_METHOD_POST_PLATINUM_TROPHY	0x00080003U
 
-static size_t activityClientStrLenWithNull(const char *str)
+static inline __attribute__((always_inline)) size_t activityClientStrLenWithNull(const char *str)
 {
 	const char *cur = str;
 	while (*cur != '\0')

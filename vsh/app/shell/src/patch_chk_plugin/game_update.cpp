@@ -300,7 +300,7 @@ static const NpXmlSchema s_xmlSchema = {
 static const char s_hexDigits[] = "0123456789abcdef";
 
 /* Parses a 40-char hexadecimal SHA-1 string into 20 raw bytes */
-static bool parseSha1Hex(const char *hexStr, SceUInt8 *outDigest)
+static inline __attribute__((always_inline)) bool parseSha1Hex(const char *hexStr, SceUInt8 *outDigest)
 {
 	if (sceClibStrnlen(hexStr, 41) != 40)
 		return false;
@@ -319,7 +319,7 @@ static bool parseSha1Hex(const char *hexStr, SceUInt8 *outDigest)
 }
 
 /* Parses an ASCII decimal string into an unsigned 32-bit integer */
-static bool parseDecimalU32(const char *str, SceUInt32 *outValue)
+static inline __attribute__((always_inline)) bool parseDecimalU32(const char *str, SceUInt32 *outValue)
 {
 	if (str == NULL)
 		return false;

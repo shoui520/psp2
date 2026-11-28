@@ -1948,7 +1948,7 @@ int Controller::onDbMessage(const void *msg, void *ctrlPtr)
     return ctrl->sendCommand(makeCmdHeader(buf[0], hi), buf, sizeof(buf), NULL, NULL);
 }
 
-PlayerStatusSnapshot *Controller::getSnapshotSlot(unsigned char channelId)
+inline __attribute__((always_inline)) PlayerStatusSnapshot *Controller::getSnapshotSlot(unsigned char channelId)
 {
     int slot = getChannelSlot(channelId);
     int kind = getChannelType((char)channelId);

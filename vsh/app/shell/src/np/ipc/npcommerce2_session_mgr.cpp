@@ -1140,7 +1140,7 @@ static int npComm2CleanupSession(NpCommerce2SessionManager *mgr, IPMI::Session *
 }
 
 /* Helper: bind active core request handle if request was not aborted */
-static int npComm2BindCoreReq(NpCommerce2SessionManager *mgr, int requestId, int coreReqId)
+static inline __attribute__((always_inline)) int npComm2BindCoreReq(NpCommerce2SessionManager *mgr, int requestId, int coreReqId)
 {
 	int ret = sceKernelLockLwMutex(&mgr->mutex, 1, NULL);
 	if (ret < 0)
@@ -1164,7 +1164,7 @@ static int npComm2BindCoreReq(NpCommerce2SessionManager *mgr, int requestId, int
 	return ret;
 }
 
-static void npComm2UnbindCoreReq(NpCommerce2SessionManager *mgr, int requestId)
+static inline __attribute__((always_inline)) void npComm2UnbindCoreReq(NpCommerce2SessionManager *mgr, int requestId)
 {
 	if (sceKernelLockLwMutex(&mgr->mutex, 1, NULL) >= 0) {
 		for (SceUInt32 idx = 0; idx < NP_COMM2_MAX_ACTIVE_REQS; idx++) {
@@ -1178,7 +1178,7 @@ static void npComm2UnbindCoreReq(NpCommerce2SessionManager *mgr, int requestId)
 }
 
 /* Helper: check SDK 2.00+ sign-in precondition for session / voucher creation */
-static int npComm2CheckSignInRequirement(SceUID clientPid)
+static inline __attribute__((always_inline)) int npComm2CheckSignInRequirement(SceUID clientPid)
 {
 	int isSignedIn = 0;
 	if (npCommonServiceIsSignedIn(&isSignedIn) < 0 || isSignedIn == 0)

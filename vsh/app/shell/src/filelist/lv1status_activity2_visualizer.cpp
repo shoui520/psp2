@@ -130,7 +130,7 @@ enum {
 	ACTIVITY_COMMENT_MAX_LENGTH = 140
 };
 
-bool ContainsRowid(const paf::vector<SceInt64> &vec, SceInt64 rowid)
+inline __attribute__((always_inline)) bool ContainsRowid(const paf::vector<SceInt64> &vec, SceInt64 rowid)
 {
 	for (size_t i = 0; i < vec.size(); ++i) {
 		if (vec[i] == rowid)

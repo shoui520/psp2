@@ -563,7 +563,7 @@ static int sysupchkNpRemoveFromList(SysupchkNpRequest *req,
 	return SYSUPCHK_NP_ERR_NOT_FOUND;
 }
 
-static bool sysupchkNpContains(SysupchkNpRequest *req,
+static inline __attribute__((always_inline)) bool sysupchkNpContains(SysupchkNpRequest *req,
 			       paf::vector<SysupchkNpRequest *> &list)
 {
 	for (paf::vector<SysupchkNpRequest *>::iterator it = list.begin();

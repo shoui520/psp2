@@ -812,7 +812,7 @@ void DecoderPipeline::handleEventInRunning(uint32_t eventCode, int statusCode, u
     }
 }
 
-void DecoderPipeline::rejectCommand(int command)
+inline __attribute__((always_inline)) void DecoderPipeline::rejectCommand(int command)
 {
     if (m_callback == NULL) {
         return;

@@ -1021,7 +1021,7 @@ TrophyConfStorage::~TrophyConfStorage()
 {
 }
 
-bool TrophyConfStorage::IsConfCorruptionError(int err)
+inline __attribute__((always_inline)) bool TrophyConfStorage::IsConfCorruptionError(int err)
 {
 	return err == NP_TROPHY_ERR_CONF_MARKED_BROKEN || err == NP_TROPHY_ERR_SFM_NOT_FOUND ||
 	       err == NP_TROPHY_ERR_PARAM_INI_CORRUPT || err == NP_TROPHY_ERR_BROKEN_CONF;

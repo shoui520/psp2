@@ -950,7 +950,7 @@ int NpImpsCacheFriendStoreImpl::CopyHandles(NpImpsCacheFriendPtr *outHandles, Sc
 	return 0;
 }
 
-SceUInt32 NpImpsCacheFriendStoreImpl::CountByRelationLocked(int relation) const
+inline __attribute__((always_inline)) SceUInt32 NpImpsCacheFriendStoreImpl::CountByRelationLocked(int relation) const
 {
 	if (m_loaded == 0)
 		return 0;

@@ -251,7 +251,7 @@ static int buildGameMemberInfo(const NpPartyAppMemberRecord *src, SceNpPartyMemb
 	return 0;
 }
 
-static void buildGameMemberListLocked(SceNpPartyMemberList *outList)
+static inline __attribute__((always_inline)) void buildGameMemberListLocked(SceNpPartyMemberList *outList)
 {
 	sce_paf_memset(outList, 0, sizeof(*outList));
 	outList->memberNum = static_cast<SceUInt8>(s_partyVshCtx.room.memberNum);

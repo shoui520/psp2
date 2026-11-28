@@ -117,7 +117,7 @@ static const int kNpOAuthFatalSessionErrors[] = {
 	(int)0x82E1019AU,
 };
 
-static bool npOAuthIsHttpSuccessStatus(int httpStatusCode)
+static inline __attribute__((always_inline)) bool npOAuthIsHttpSuccessStatus(int httpStatusCode)
 {
 	return (httpStatusCode >= 200 && httpStatusCode <= 207);
 }
@@ -426,7 +426,7 @@ int npOAuthReadNpssoResponse(NpOAuthRequest *request, int httpStatusCode, int is
 	return ret;
 }
 
-static int npOAuthExtractQueryValue(const char *query, SceSize *ioIndex, char *outValue,
+static inline __attribute__((always_inline)) int npOAuthExtractQueryValue(const char *query, SceSize *ioIndex, char *outValue,
 				    SceSize maxLen)
 {
 	SceSize count = 0;

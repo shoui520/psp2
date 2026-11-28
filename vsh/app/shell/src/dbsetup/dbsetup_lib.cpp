@@ -313,7 +313,7 @@ DbSetupScopedMutex::~DbSetupScopedMutex()
 	}
 }
 
-static void dbSetupFormatCorruptPath(char *outBuf, SceSize outSize, const char *dbPath)
+static inline __attribute__((always_inline)) void dbSetupFormatCorruptPath(char *outBuf, SceSize outSize, const char *dbPath)
 {
 	sce_paf_memset(outBuf, 0, outSize);
 	sce_paf_strncpy(outBuf, dbPath, outSize - 1);

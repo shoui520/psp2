@@ -35,7 +35,7 @@ static int npOAuthFindAndAcquireRequest(NpOAuthRequest *request, NpOAuthRequest 
 	return NP_OAUTH_ERR_INVALID_REQUEST_ID;
 }
 
-static void npOAuthClearNpssoCacheLocked(void)
+static inline __attribute__((always_inline)) void npOAuthClearNpssoCacheLocked(void)
 {
 	NpOAuthContext *ctx = &g_npOAuthContext;
 
@@ -739,7 +739,7 @@ int npOAuthGetAuthorizationCode(int reqHandle, const NpOAuthAuthCodeRequest *req
 					   outIssuerId);
 }
 
-static int npOAuthBuildAuthCodeTokenBody(NpOAuthRequest *request, const char *authCode,
+static inline __attribute__((always_inline)) int npOAuthBuildAuthCodeTokenBody(NpOAuthRequest *request, const char *authCode,
 					 char *outBody, int outBodySize)
 {
 	NpOAuthContext *ctx = &g_npOAuthContext;
@@ -775,7 +775,7 @@ static int npOAuthBuildAuthCodeTokenBody(NpOAuthRequest *request, const char *au
 	return ret;
 }
 
-static bool npOAuthCopyValidCachedTokenLocked(void *outToken)
+static inline __attribute__((always_inline)) bool npOAuthCopyValidCachedTokenLocked(void *outToken)
 {
 	NpOAuthContext *ctx = &g_npOAuthContext;
 	SceRtcTick nowTick;

@@ -509,7 +509,7 @@ static int mtpr3GetNpAccountInfo(Mtpr3HostAccountXmlInfo *outAccount)
 	return err;
 }
 
-static int mtpr3CheckHostNotBusy(void)
+static inline __attribute__((always_inline)) int mtpr3CheckHostNotBusy(void)
 {
 	MtpStatus hostStatus;
 	int ret = sceMtpGetHostInfo(&hostStatus);

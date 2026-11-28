@@ -73,7 +73,7 @@ CmdNode::~CmdNode()
     state = CMD_STATE_FREE;
 }
 
-int CmdQueue::lockQueue(SceUInt *timeout)
+inline __attribute__((always_inline)) int CmdQueue::lockQueue(SceUInt *timeout)
 {
     if (!isValid())
         return MUSICCORE_ERR_FAILED;
@@ -86,7 +86,7 @@ int CmdQueue::lockQueue(SceUInt *timeout)
     return 0;
 }
 
-void CmdQueue::unlockQueue()
+inline __attribute__((always_inline)) void CmdQueue::unlockQueue()
 {
     if (isValid())
         sceKernelUnlockMutex(m_mutex, 1);

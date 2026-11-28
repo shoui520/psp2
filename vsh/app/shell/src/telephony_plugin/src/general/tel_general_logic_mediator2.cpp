@@ -694,7 +694,7 @@ void TelGeneralLogicMediator::HandleInternalSimLockError(const TelEventInfo &eve
 	m_smcMutex.Unlock();
 }
 
-void TelGeneralLogicMediator::HandleInternalAsyncApi(const TelEventInfo &event)
+inline __attribute__((always_inline)) void TelGeneralLogicMediator::HandleInternalAsyncApi(const TelEventInfo &event)
 {
 	switch (event.GetEventId()) {
 	case TEL_EV_INTERNAL_VERIFY_PIN:

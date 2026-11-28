@@ -49,7 +49,7 @@ extern SceInt32 parentalGetRemainingSec(void);
 #define TELEPORT_APPMGR_FOREGROUND_APP_ID	(-3)
 #define TELEPORT_APPMGR_SUSPENDED_APP_ID	(-6)
 
-static void formatSystemVersion(char *outVersion, SceSize outSize)
+static inline __attribute__((always_inline)) void formatSystemVersion(char *outVersion, SceSize outSize)
 {
 	SceKernelSystemSwVersion swVersion;
 	swVersion.size = sizeof(swVersion);
@@ -66,7 +66,7 @@ static void formatSystemVersion(char *outVersion, SceSize outSize)
 		sce_paf_snprintf(outVersion, outSize, "%s", swVersion.versionString);
 }
 
-static paf::string extractAppUriScheme(const LsdbValue &uriValue, const paf::string &titleId)
+static inline __attribute__((always_inline)) paf::string extractAppUriScheme(const LsdbValue &uriValue, const paf::string &titleId)
 {
 	const char *raw = (uriValue.type == LSDB_VALUE_TEXT && uriValue.text != NULL)
 				  ? uriValue.text->c_str()
@@ -85,7 +85,7 @@ static paf::string extractAppUriScheme(const LsdbValue &uriValue, const paf::str
 	return scheme;
 }
 
-static SceUInt8 parseLowerHexByte(char hiChar, char loChar)
+static inline __attribute__((always_inline)) SceUInt8 parseLowerHexByte(char hiChar, char loChar)
 {
 	SceUInt8 hi = (hiChar >= 'a' && hiChar <= 'f') ? (SceUInt8)(hiChar - 'a' + 10)
 						       : (SceUInt8)(hiChar - '0');

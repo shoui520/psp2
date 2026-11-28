@@ -89,7 +89,7 @@ static void sendGameQueueMessage(const void *message, SceSize size)
 	}
 }
 
-static bool isObserverRegistered(IPMI::Session *session)
+static inline __attribute__((always_inline)) bool isObserverRegistered(IPMI::Session *session)
 {
 	for (SceUInt8 i = 0; i < s_observerClientCount; ++i) {
 		if (s_observerSessions[i] == session)

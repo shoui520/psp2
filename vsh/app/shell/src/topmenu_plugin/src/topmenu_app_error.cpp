@@ -152,7 +152,7 @@ static void onPowerHoldErrorDismiss(int eventCode, const void *eventBuf,
 		g_topWindow->m_indicatorIf->UnlockButton();
 }
 
-static bool lookupTopmenuError(SceInt32 errorCode, SceUInt32 *outHash, SceUInt8 *outShowCode)
+static inline __attribute__((always_inline)) bool lookupTopmenuError(SceInt32 errorCode, SceUInt32 *outHash, SceUInt8 *outShowCode)
 {
 	for (SceUInt32 i = 0; i < 62; ++i) {
 		if (kTopmenuAppErrorMap[i].errorCode == errorCode) {

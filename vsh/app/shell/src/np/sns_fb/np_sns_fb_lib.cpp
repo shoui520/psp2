@@ -446,7 +446,7 @@ static int npSnsFbHttpSendBody(SceInt32 httpConnId, SceInt32 httpReqId, const ch
 	return ret;
 }
 
-static void npSnsFbCloseRequestHttpLocked(NpSnsFbLibRequest *req)
+static inline __attribute__((always_inline)) void npSnsFbCloseRequestHttpLocked(NpSnsFbLibRequest *req)
 {
 	if (sceKernelLockLwMutex(&req->mutexWork, 1, NULL) == 0) {
 		if (req->httpReqId > 0)

@@ -711,7 +711,7 @@ static int createGuestSessionRequest(SceUInt32 ctxId, SceUInt32 *outReqId)
 	return createOpRequestInline(ctxId, SHELL_NP_COMM2_OP_CR_GUEST_SESS, outReqId);
 }
 
-static void refreshIdleConnection(ShellNpCommerce2Context *ctx)
+static inline __attribute__((always_inline)) void refreshIdleConnection(ShellNpCommerce2Context *ctx)
 {
 	SceUInt64 now = 0;
 	if (npComm2GetSystemTime(&now) >= 0 &&

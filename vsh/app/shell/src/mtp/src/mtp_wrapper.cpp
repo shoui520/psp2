@@ -37,7 +37,7 @@ static int loadModule()
 	return 0;
 }
 
-static void unloadModule()
+static inline __attribute__((always_inline)) void unloadModule()
 {
 	for (int i = 0; i >= 0; i--) {
 		SceUID modId = s_mtpModules[i].moduleId;

@@ -273,7 +273,7 @@ inline __attribute__((always_inline)) int RosterXmlDocument::BeginRootElement(co
 	return 0;
 }
 
-void RosterXmlDocument::DestroyAttrs(BxceAttributeList *attrs)
+inline __attribute__((always_inline)) void RosterXmlDocument::DestroyAttrs(BxceAttributeList *attrs)
 {
 	if (attrs != NULL) {
 		ScebXCe_9C2F9897(attrs);
@@ -1220,7 +1220,7 @@ void RosterListElementParser::SetItemParser(RosterElementParser *itemParser)
 	m_itemParser = itemParser;
 }
 
-void RosterListElementParser::SetSizeWriterDelegate(RosterValueWriter *delegate)
+inline __attribute__((always_inline)) void RosterListElementParser::SetSizeWriterDelegate(RosterValueWriter *delegate)
 {
 	m_sizeWriter.SetMirrorOutput(delegate);
 }

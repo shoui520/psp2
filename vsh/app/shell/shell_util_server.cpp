@@ -546,7 +546,7 @@ static void onPowerEventCloseUriDialog(int eventCode, const void *eventBuf,
 		s_utilServerMgr->CloseActiveUriDialog();
 }
 
-int ShellUtilServerMgr::CloseActiveUriDialog()
+inline __attribute__((always_inline)) int ShellUtilServerMgr::CloseActiveUriDialog()
 {
 	if (m_activeDialogId >= 0)
 		SceCommonGuiDialog_BC311DC0(m_activeDialogId);
@@ -698,7 +698,7 @@ int ShellUtilServerMgr::HandleLaunchUriWork(ShellUtilLaunchUriRequest *request)
 	return 0;
 }
 
-void ShellUtilServerMgr::StopServicesForPowerTransition()
+inline __attribute__((always_inline)) void ShellUtilServerMgr::StopServicesForPowerTransition()
 {
 	shellTriggerMgrSuspend(NULL, NULL);
 	shellCronStop();

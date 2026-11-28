@@ -36,7 +36,7 @@ static int isDirectoryPath(const char *path)
 	return SCE_NPDRM_PKG_ERROR_NOT_DIRECTORY;
 }
 
-static int ensureParentDirs(char *pathBuf, SceSize pathLen, SceMode mode)
+static inline __attribute__((always_inline)) int ensureParentDirs(char *pathBuf, SceSize pathLen, SceMode mode)
 {
 	char *cursor = pathBuf;
 	char *limit = pathBuf + pathLen;

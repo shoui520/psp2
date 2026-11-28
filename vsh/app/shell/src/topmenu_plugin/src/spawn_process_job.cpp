@@ -234,7 +234,7 @@ static void onTrophyRichTextReady(int32_t eventType, paf::ui::Handler *self,
 }
 
 /* Append localized resource message converted to HTML (<br> for newlines) */
-static void appendLocalizedHtml(paf::string *outHtml, SceUInt32 msgId)
+static inline __attribute__((always_inline)) void appendLocalizedHtml(paf::string *outHtml, SceUInt32 msgId)
 {
 	const wchar_t *raw = g_topmenuPlugin->GetString(paf::IDParam(msgId));
 	paf::wstring wide(raw != NULL ? raw : L"");

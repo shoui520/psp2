@@ -94,7 +94,7 @@ public:
 	bool m_deleteDumps;	/* +0x1A */
 };
 
-static void enqueueCleanUpJob(bool deleteCaf, bool deleteDumps)
+static inline __attribute__((always_inline)) void enqueueCleanUpJob(bool deleteCaf, bool deleteDumps)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(new CleanUpJob(deleteCaf, deleteDumps));
 	paf::job::JobQueue::default_queue->Enqueue(job);
@@ -216,7 +216,7 @@ static void adjustCrashDialogButtonWidth(paf::ui::Widget *btn, float minWidth)
 	ScePafWidget_B1C23134(btn, adjustParam);
 }
 
-static void styleCloseButtonWithWrapper(paf::ui::Widget *closeBtn)
+static inline __attribute__((always_inline)) void styleCloseButtonWithWrapper(paf::ui::Widget *closeBtn)
 {
 	paf::ui::Widget *wrapper = new paf::ui::Widget(closeBtn->m_parent, NULL);
 	wrapper->SetSize(*closeBtn->GetSize(0), NULL, 0x10004, 0, 0.0f, NULL, NULL);

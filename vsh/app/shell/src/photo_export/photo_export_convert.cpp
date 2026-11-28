@@ -71,7 +71,7 @@ extern "C" int sceAppMgrLaunchAppByUri2(const char *uri,
 
 namespace {
 
-static SceSize stringLengthWithNul(const char *text)
+static inline __attribute__((always_inline)) SceSize stringLengthWithNul(const char *text)
 {
 	SceSize len = 0;
 
@@ -154,7 +154,7 @@ static int photoExportConvertIpcGetResult(IPMI::Client *client, SceInt32 request
 	return err;
 }
 
-static void releaseSessionMemory(PhotoExportConvertSession *session)
+static inline __attribute__((always_inline)) void releaseSessionMemory(PhotoExportConvertSession *session)
 {
 	if (session->mspace != NULL) {
 		sceClibMspaceDestroy(session->mspace);

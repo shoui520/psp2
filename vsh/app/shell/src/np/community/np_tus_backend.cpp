@@ -960,7 +960,7 @@ static int npTusBuildGetDataXml(char **outXml, const NpTusRequestEnv *env,
 	return ret;
 }
 
-static int npTusSendXmlRequest(NpCommunityBackendTx *tx, const NpTusRequestEnv *env,
+static inline __attribute__((always_inline)) int npTusSendXmlRequest(NpCommunityBackendTx *tx, const NpTusRequestEnv *env,
 			       char **ioReqXml, BxceDocument **outRespDoc,
 			       SceUInt64 *outRemainingBytes)
 {

@@ -310,7 +310,7 @@ static SfoHandle *sfoAllocHandle(int isParsed, SceSize capacity)
 	return handle;
 }
 
-static bool sfoIsValidFormat(SceUInt16 format)
+static inline __attribute__((always_inline)) bool sfoIsValidFormat(SceUInt16 format)
 {
 	if (format > 0x0204u)
 		return (format == 0x0304u || format == 0x0404u || format == 0x0504u);
@@ -414,7 +414,7 @@ static void sfoComputeLayout(SfoHandle *handle, SceSize *outKeyTableSize)
 	*outKeyTableSize = keyCursor;
 }
 
-static int sfoWriteZeroPadding(SfoWriter *writer, SceSize padBytes)
+static inline __attribute__((always_inline)) int sfoWriteZeroPadding(SfoWriter *writer, SceSize padBytes)
 {
 	if (padBytes == 0)
 		return 0;

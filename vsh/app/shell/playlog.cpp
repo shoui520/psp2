@@ -107,7 +107,7 @@ struct PlaylogEntry {
 static char s_playlogFilePath[64];
 static char s_playlogTempPath[64];
 
-static bool isValidTitleId(const char *titleId)
+static inline __attribute__((always_inline)) bool isValidTitleId(const char *titleId)
 {
 	if (titleId[0] == '\0')
 		return false;
@@ -181,7 +181,7 @@ PlaylogFileAccessThread::~PlaylogFileAccessThread()
 {
 }
 
-void PlaylogFileAccessThread::EnqueueEvent(const PlaylogEventItem &eventItem)
+inline __attribute__((always_inline)) void PlaylogFileAccessThread::EnqueueEvent(const PlaylogEventItem &eventItem)
 {
 	m_eventQueue.push_back(eventItem);
 	m_cond.Notify();

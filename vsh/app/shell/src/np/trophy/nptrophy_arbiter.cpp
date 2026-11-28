@@ -410,7 +410,7 @@ void TrophyStorageArbiter::Term()
 	m_initialized = 0;
 }
 
-int TrophyStorageArbiter::PreemptErrorForPriority(uint32_t priority)
+inline __attribute__((always_inline)) int TrophyStorageArbiter::PreemptErrorForPriority(uint32_t priority)
 {
 	switch (priority) {
 	case 1:
@@ -831,7 +831,7 @@ int TrophyUserSession::EnsureReady(TrophyHandle *handle, int requiredMode)
 	return 0;
 }
 
-int TrophyUserSession::PurgeTitle(TrophyHandle *handle, const TrophyCommId *commId)
+inline __attribute__((always_inline)) int TrophyUserSession::PurgeTitle(TrophyHandle *handle, const TrophyCommId *commId)
 {
 	int ret = EnsureReady(handle, 2);
 	if (ret < 0)

@@ -22,7 +22,7 @@ static void npProfileFreeBxceNodeList(BxceNodeList *list)
 	}
 }
 
-static void npProfileFreeBxceDoc(BxceDocument *doc)
+static inline __attribute__((always_inline)) void npProfileFreeBxceDoc(BxceDocument *doc)
 {
 	if (doc != NULL) {
 		ScebXCe_B0891B13(doc);
@@ -46,7 +46,7 @@ static void npProfileFreeOwnedAttrs(BxceAttributeList *attrs)
 	}
 }
 
-static int npProfileSerializeDocWithProlog(BxceSerializer *serializer, BxceDocument *doc,
+static inline __attribute__((always_inline)) int npProfileSerializeDocWithProlog(BxceSerializer *serializer, BxceDocument *doc,
 					   char **outXml)
 {
 	char *serialized = NULL;
@@ -70,7 +70,7 @@ static int npProfileSerializeDocWithProlog(BxceSerializer *serializer, BxceDocum
 	return ret;
 }
 
-static int npProfileParseIntChildText(const BxceDocument *doc, BxceNodeId parent,
+static inline __attribute__((always_inline)) int npProfileParseIntChildText(const BxceDocument *doc, BxceNodeId parent,
 				      const char *tagName, SceInt32 *outValue)
 {
 	BxceNodeList *list = ScebXCe_1FA24DC0(doc, parent, tagName);

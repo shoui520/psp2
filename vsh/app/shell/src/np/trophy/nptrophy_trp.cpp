@@ -257,7 +257,7 @@ static bool isAllZeroDigest(const TrophySha1Digest &digest)
 	return true;
 }
 
-static bool isValidTrpEntryName(const char *name)
+static inline __attribute__((always_inline)) bool isValidTrpEntryName(const char *name)
 {
 	if (name == NULL || name[0] == '\0')
 		return false;
@@ -555,7 +555,7 @@ TrophyTrpArchive::~TrophyTrpArchive()
 	Close();
 }
 
-void TrophyTrpArchive::NotifyStreamClosed()
+inline __attribute__((always_inline)) void TrophyTrpArchive::NotifyStreamClosed()
 {
 	if (m_openStreamCount > 0)
 		m_openStreamCount--;

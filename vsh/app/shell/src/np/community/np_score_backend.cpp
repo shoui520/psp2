@@ -72,7 +72,7 @@ struct NpScoreAnticheatPacket {
 	NpScoreAnticheatBody body;
 };
 
-static char *npScoreWrapXmlString(const char *serialized, SceSize extraReserve)
+static inline __attribute__((always_inline)) char *npScoreWrapXmlString(const char *serialized, SceSize extraReserve)
 {
 	SceSize prologLen = sceClibStrnlen(NP_SCORE_XML_PROLOG, 0x7FFFFFFFu);
 	SceSize bodyLen = sceClibStrnlen(serialized, 0x7FFFFFFFu);
@@ -1122,7 +1122,7 @@ static int npScoreBuildFriendsRankingXml(char **outXml, SceInt32 pcIdUnused,
 	return ret;
 }
 
-static int npScoreParseRecordElement(const BxceDocument *doc, BxceNodeId recordNode,
+static inline __attribute__((always_inline)) int npScoreParseRecordElement(const BxceDocument *doc, BxceNodeId recordNode,
 				     NpScoreRankData *outRank, bool wantComment,
 				     NpScoreComment *outComment, bool wantGameInfo,
 				     NpScoreGameInfo *outGameInfo)

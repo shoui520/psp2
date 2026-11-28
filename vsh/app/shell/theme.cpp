@@ -644,7 +644,7 @@ static bool themeValidateFileName(const paf::string &name)
 	return name.size() <= 32U;
 }
 
-static bool themeParseHexColor(const paf::string &text, int *outColor)
+static inline __attribute__((always_inline)) bool themeParseHexColor(const paf::string &text, int *outColor)
 {
 	char *endPtr = NULL;
 	unsigned int parsed = (unsigned int)sce_paf_strtoul(text.c_str(), &endPtr, 16);

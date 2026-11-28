@@ -585,7 +585,7 @@ AuthDialogView::~AuthDialogView()
 {
 }
 
-paf::ui::TextBox *AuthDialogView::FindDialogTextBox()
+inline __attribute__((always_inline)) paf::ui::TextBox *AuthDialogView::FindDialogTextBox()
 {
 	if (m_dialogId == -1)
 		return NULL;

@@ -55,7 +55,7 @@ ServerAddr::~ServerAddr()
 	Clear();
 }
 
-int ServerAddr::SetFqdn(const char *fqdn)
+inline __attribute__((always_inline)) int ServerAddr::SetFqdn(const char *fqdn)
 {
 	Clear();
 	if (fqdn == NULL)

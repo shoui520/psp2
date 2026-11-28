@@ -921,7 +921,7 @@ int MusicCoreMain::HandleDbQuery(const MusicCoreQueueMsg *msg)
 	return sce::MusicCore::ctrlDbQuery((uint32_t)seqId, buf.data, buf.queryType, (int)buf.opt);
 }
 
-static void applyPauseToTitleSlots(MusicCoreMain *self, bool forceStop)
+static inline __attribute__((always_inline)) void applyPauseToTitleSlots(MusicCoreMain *self, bool forceStop)
 {
 	int foundIdx = -1;
 	for (int i = 0; i < 8; ++i) {
@@ -1098,7 +1098,7 @@ int MusicCoreMain::GetStatus(const MusicCoreClientReq *req, void *outRaw)
 	return (int)0x80100D01;
 }
 
-static int popRingError(MusicCoreErrorRing *ring)
+static inline __attribute__((always_inline)) int popRingError(MusicCoreErrorRing *ring)
 {
 	int err = ring->errors[ring->readIdx];
 	ring->errors[ring->readIdx] = 0;
@@ -1816,7 +1816,7 @@ int musicCoreSetImposePausedNotice(int mode, const char *text, SceUInt8 show)
 	return (ok == 1) ? 0 : (int)0x80100D00;
 }
 
-static void pushRingError(MusicCoreErrorRing *ring, int err)
+static inline __attribute__((always_inline)) void pushRingError(MusicCoreErrorRing *ring, int err)
 {
 	if (err == 0)
 		return;

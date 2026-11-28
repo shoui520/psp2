@@ -370,7 +370,7 @@ int NpImpsCacheCoreImpl::NotifyNotificationEvent(int notifyCode)
 	return 0;
 }
 
-static int dispatchFriendVectorEvent(NpImpsCacheObserver *observer, int eventType,
+static inline __attribute__((always_inline)) int dispatchFriendVectorEvent(NpImpsCacheObserver *observer, int eventType,
 				     const NpImpsCacheRefVector<NpImpsCacheFriendEntryImpl> *entries)
 {
 	if (observer == NULL || entries == NULL)

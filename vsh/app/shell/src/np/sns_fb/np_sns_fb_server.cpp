@@ -1505,7 +1505,7 @@ void NpSnsFbJobQueue::completeJob(NpSnsFbJobItem *job, int result)
 
 /* --- Common job submission helper --- */
 
-static int enqueueFbServerJob(IPMI::Session *session, SceInt32 fbReqId, NpSnsFbJobItem *job)
+static inline __attribute__((always_inline)) int enqueueFbServerJob(IPMI::Session *session, SceInt32 fbReqId, NpSnsFbJobItem *job)
 {
 	if (s_fbClientManager == NULL)
 		return NP_SNS_FB_ERR_NOT_INITIALIZED;

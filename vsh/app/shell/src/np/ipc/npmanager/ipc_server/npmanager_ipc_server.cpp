@@ -1588,7 +1588,7 @@ static inline __attribute__((always_inline)) SceUInt8 parseHexNibble(char ch)
 	return static_cast<SceUInt8>(ch - '0');
 }
 
-static SceUInt64 loadBigEndianBlock(const SceUInt8 *bytes)
+static inline __attribute__((always_inline)) SceUInt64 loadBigEndianBlock(const SceUInt8 *bytes)
 {
 	SceUInt64 word = 0;
 	for (int i = 0; i < 8; ++i)
@@ -1596,7 +1596,7 @@ static SceUInt64 loadBigEndianBlock(const SceUInt8 *bytes)
 	return word;
 }
 
-static void storeBigEndianBlock(SceUInt8 *bytes, SceUInt64 word)
+static inline __attribute__((always_inline)) void storeBigEndianBlock(SceUInt8 *bytes, SceUInt64 word)
 {
 	for (int i = 0; i < 8; ++i)
 		bytes[i] = static_cast<SceUInt8>((word >> (56 - i * 8)) & 0xFFU);

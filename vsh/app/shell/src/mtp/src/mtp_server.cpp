@@ -34,7 +34,7 @@ static bool isConnectedHostPs3()
 	return hostStatus.platformType == MTP_PLATFORM_TYPE_PS;
 }
 
-static bool isHostMultiAppCapable()
+static inline __attribute__((always_inline)) bool isHostMultiAppCapable()
 {
 	MtpCapabilityInfo cap;
 	cap.supported = 0;

@@ -385,7 +385,7 @@ public:
  * is checked (set to 2011-01-01 in the special modes, from the network when the date is set
  * automatically) before the database
  */
-static void shellBootStartInitialSetup(bool clockInvalid)
+static inline __attribute__((always_inline)) void shellBootStartInitialSetup(bool clockInvalid)
 {
 	SceShell_83D16CA8(SHELL_APP_EVENT_STARTED, shellBootOnAppEvent, NULL);
 	SceShell_83D16CA8(SHELL_APP_EVENT_ENDED, shellBootOnAppEvent, NULL);
