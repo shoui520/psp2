@@ -1470,17 +1470,34 @@ public:
 	int GetServerStatus(void) const { return m_serverStatus; }
 	void SetDesiredStatus(int status) { m_desiredStatus = status; }
 	void SetServerStatus(int status) { m_serverStatus = status; }
-	void ResetOnDisconnect(void);
+	inline __attribute__((always_inline)) void ResetOnDisconnect(void)
+	{
+		CancelPendingRequests();
+		CancelRetry();
+		m_serverStatus = PRESENCE_STATUS_OFFLINE;
+		m_lastSyncTick = 0;
+	}
 
 	int RequestStart(Session *session, NpPushHandle *cancelHandle);
 	int StartPresenceOnlineRequest(const RefPtr<UserRequest> &userRequest,
 				       Session *session, NpPushHandle *cancelHandle);
 	void SetUserRequestResult(int result);
-	void CancelPendingRequests(void);
+	inline __attribute__((always_inline)) void CancelPendingRequests(void)
+	{
+		if (!m_activeRequest.IsNull()) {
+			m_activeRequest->Cancel();
+			m_activeRequest.Reset();
+		}
+		if (!m_pendingUserRequest.IsNull())
+			SetUserRequestResult(SCE_NP_PUSH_ERROR_ABORTED);
+	}
 	bool HasActiveRequest(void) const { return !m_activeRequest.IsNull(); }
 	bool NeedsSync(void) const { return m_desiredStatus != m_serverStatus; }
 	void ScheduleRetry(SceUInt32 delaySec);
-	void CancelRetry(void);
+	inline __attribute__((always_inline)) void CancelRetry(void)
+	{
+		SceNpCommonPs4_7A30E24E(&m_retryJob);
+	}
 	void OnRetryTimeout(void);
 	int UpdateAccountStatus(const PushAccountSnapshot *snapshot);
 	int MarkSignedOut(void);

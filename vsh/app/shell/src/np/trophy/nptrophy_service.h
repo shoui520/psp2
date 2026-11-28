@@ -250,7 +250,11 @@ private:
 
 class TrophyMountBase {
 public:
-	TrophyMountBase();
+	inline __attribute__((always_inline)) TrophyMountBase()
+		: m_mounted(0), m_refCount(0)
+	{
+		sceClibMemset(m_mountPoint, 0, sizeof(m_mountPoint));
+	}
 	virtual ~TrophyMountBase();
 	virtual int Unmount();
 
@@ -266,7 +270,6 @@ protected:
 class TrophyUserRootMount : public TrophyMountBase {
 public:
 	TrophyUserRootMount();
-	virtual ~TrophyUserRootMount();
 	int Mount();
 	virtual int Unmount();
 };
@@ -304,7 +307,14 @@ struct TrophyMountSlot {
 	TrophyCommId commId;
 	char mountPoint[256];
 
-	void Clear();
+	inline __attribute__((always_inline)) void Clear()
+	{
+		refCount = 0;
+		mountKind = 0;
+		userId = 0;
+		commId.Clear();
+		sceClibMemset(mountPoint, 0, sizeof(mountPoint));
+	}
 	bool Matches(int kind, int uid, const TrophyCommId *id) const;
 };
 
@@ -317,7 +327,29 @@ public:
 	static int GetGlobal(TrophyStorageArbiter **outArbiter);
 
 	int Init();
-	void Term();
+	inline __attribute__((always_inline)) void Term()
+	{
+		if (m_initialized == 0)
+			return;
+
+		m_mutex.Lock();
+		for (uint32_t i = 0; i < 16; ++i) {
+			if (m_clients[i] != NULL) {
+				m_clients[i]->Detach();
+				m_clients[i] = NULL;
+			}
+		}
+		for (uint32_t i = 0; i < 3; ++i) {
+			if (m_mounts[i].refCount > 0 && m_mounts[i].mountPoint[0] != '\0')
+				sceAppMgrUmount(m_mounts[i].mountPoint);
+			m_mounts[i].Clear();
+		}
+		m_mutex.Unlock();
+
+		m_cond.Term();
+		m_mutex.Term();
+		m_initialized = 0;
+	}
 
 	int AcquireClient(TrophyHandle *handle, uint32_t accessFlags,
 			  TrophyStorageArbiterClient **outClient);
@@ -371,7 +403,38 @@ public:
 	uint32_t GetAccessFlags() const { return m_accessFlags; }
 
 	int PurgeTitle(TrophyHandle *handle, const TrophyCommId *commId);
-	int RemoveAllTitles(TrophyHandle *handle);
+	inline __attribute__((always_inline)) int RemoveAllTitles(TrophyHandle *handle)
+	{
+		int ret = EnsureReady(handle, 2);
+		if (ret < 0)
+			return ret;
+
+		TrophyPowerLock powerLock;
+		powerLock.Lock();
+
+		if (m_indexStorage != NULL)
+			m_indexStorage->Close();
+
+		int dataRet = npTrophyRemoveUr0DataRoot(m_userId);
+		int ur0ConfRet = npTrophyRemoveUr0ConfRoot(m_userId);
+		int ux0ConfRet = npTrophyRemoveUx0ConfRoot(m_userId);
+
+		if (dataRet >= 0 && ur0ConfRet >= 0 && ux0ConfRet >= 0) {
+			TrophyDualTick nowTicks;
+			nowTicks.Clear();
+			npTrophyGetDualTick(&nowTicks);
+			ret = m_indexStorage->Open(handle, GetAccessMode(), &nowTicks);
+		} else if (dataRet < 0) {
+			ret = dataRet;
+		} else if (ur0ConfRet < 0) {
+			ret = ur0ConfRet;
+		} else {
+			ret = ux0ConfRet;
+		}
+
+		powerLock.Unlock();
+		return ret;
+	}
 	int RemoveAllTitlesData(TrophyHandle *handle);
 	int FindOrRecoverTitleRecord(TrophyHandle *handle, const TrophyCommId *commId,
 				     bool *outExists, TrophyTitleRecord *outRecord);
@@ -420,13 +483,39 @@ private:
 	TrophyNetTitleListFetcher *m_titleListFetcher;
 };
 
-class TrophyRecoveryController : public TrophyHeapObject {
+class TrophyRecoveryController {
 public:
+	static inline __attribute__((always_inline)) void *operator new(size_t size)
+	{
+		return TrophyHeapObject::operator new(size);
+	}
+	static inline __attribute__((always_inline)) void operator delete(void *ptr)
+	{
+		TrophyHeapObject::operator delete(ptr);
+	}
 	explicit TrophyRecoveryController(TrophyUserSession *session);
-	virtual ~TrophyRecoveryController();
+	inline __attribute__((always_inline)) ~TrophyRecoveryController() {}
 
 	int CheckRecoveryRequired(TrophyHandle *handle, bool *outRequired);
-	int RecoverAllTitles(TrophyHandle *handle);
+	inline __attribute__((always_inline)) int RecoverAllTitles(TrophyHandle *handle)
+	{
+		if (m_session == NULL)
+			return NP_TROPHY_ERR_INVALID_ARGUMENT;
+
+		int ret = m_session->EnsureReady(handle, 2);
+		if (ret < 0)
+			return ret;
+
+		TrophyPowerLock powerLock;
+		powerLock.Lock();
+
+		ret = ScanAndRebuildUserIndex(handle);
+		if (ret >= 0)
+			ret = m_session->GetIndexStorage()->ClearNeedsRecovery(handle);
+
+		powerLock.Unlock();
+		return ret;
+	}
 	int RecoverTitleIfExists(TrophyHandle *handle, const TrophyCommId *commId);
 	int RecoverTitleEntry(TrophyHandle *handle, const TrophyCommId *commId);
 	int ScanAndRecoverAllTitles(TrophyHandle *handle);
@@ -484,16 +573,86 @@ private:
 	uint64_t m_options;
 };
 
-class TrophyStreamWrapper : public TrophyHeapObject {
+class TrophyStreamWrapper {
 public:
-	TrophyStreamWrapper();
-	virtual ~TrophyStreamWrapper();
+	static inline __attribute__((always_inline)) void *operator new(size_t size)
+	{
+		return TrophyHeapObject::operator new(size);
+	}
+	static inline __attribute__((always_inline)) void operator delete(void *ptr)
+	{
+		TrophyHeapObject::operator delete(ptr);
+	}
+	inline __attribute__((always_inline)) TrophyStreamWrapper()
+		: m_file(NULL), m_baseOffset(0), m_positioned(0)
+	{
+	}
+	inline __attribute__((always_inline)) ~TrophyStreamWrapper()
+	{
+		Close();
+	}
 
-	int BindFile(TrophyFileBase *ownedFile, bool stripSfmHeader, SceSize headerSize);
-	int Close();
+	inline __attribute__((always_inline)) int BindFile(TrophyFileBase *ownedFile,
+							   bool stripSfmHeader,
+							   SceSize headerSize)
+	{
+		if (ownedFile == NULL)
+			return NP_TROPHY_ERR_INVALID_ARGUMENT;
+		if (m_file != NULL)
+			return NP_TROPHY_ERR_FILE_ALREADY_OPEN;
+
+		m_file = ownedFile;
+		m_baseOffset = stripSfmHeader ? static_cast<SceOff>(headerSize) : 0;
+		m_positioned = 0;
+		return 0;
+	}
+	inline __attribute__((always_inline)) int Close()
+	{
+		if (m_file == NULL)
+			return 0;
+		int ret = m_file->Close();
+		delete m_file;
+		m_file = NULL;
+		m_baseOffset = 0;
+		m_positioned = 0;
+		return ret;
+	}
 	bool IsOpen() const { return m_file != NULL; }
-	int GetReadableSize(SceUInt64 *outSize);
-	int Read(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead);
+	inline __attribute__((always_inline)) int GetReadableSize(SceUInt64 *outSize)
+	{
+		if (m_file == NULL)
+			return NP_TROPHY_ERR_FILE_NOT_OPEN;
+		if (outSize == NULL)
+			return NP_TROPHY_ERR_INVALID_ARGUMENT;
+
+		SceOff totalSize = 0;
+		int ret = m_file->GetSize(&totalSize);
+		if (ret < 0)
+			return ret;
+
+		if (totalSize < m_baseOffset)
+			*outSize = 0;
+		else
+			*outSize = static_cast<SceUInt64>(totalSize - m_baseOffset);
+		return 0;
+	}
+	inline __attribute__((always_inline)) int Read(TrophyHandle *handle, void *outBuf,
+						       SceSize size, SceSize *outRead)
+	{
+		if (m_file == NULL)
+			return NP_TROPHY_ERR_FILE_NOT_OPEN;
+
+		if (m_positioned == 0) {
+			if (m_baseOffset > 0) {
+				int ret = m_file->Seek(handle, m_baseOffset, SCE_SEEK_SET, NULL);
+				if (ret < 0)
+					return ret;
+			}
+			m_positioned = 1;
+		}
+
+		return m_file->Read(handle, outBuf, size, outRead);
+	}
 
 private:
 	TrophyFileBase *m_file;
@@ -507,8 +666,19 @@ class TrophyPooledObject : public TrophyHeapObject {
 	friend class TrophyPoolBase;
 
 public:
-	TrophyPooledObject();
-	virtual ~TrophyPooledObject();
+	inline __attribute__((always_inline)) TrophyPooledObject()
+		: m_id(0),
+		  m_autoEvict(0),
+		  m_valid(1),
+		  m_suspendedNotified(0),
+		  m_suspendError(0),
+		  m_registered(0),
+		  m_refCount(0),
+		  m_pool(NULL),
+		  m_slotPtr(NULL)
+	{
+	}
+	virtual ~TrophyPooledObject() = 0;
 
 	virtual void OnAdded() {}
 	virtual void OnRemoved() {}
@@ -534,16 +704,105 @@ protected:
 	TrophyPooledObject **m_slotPtr;
 };
 
+inline TrophyPooledObject::~TrophyPooledObject()
+{
+	if (m_slotPtr != NULL) {
+		*m_slotPtr = NULL;
+		m_slotPtr = NULL;
+	}
+}
+
 class TrophyPoolBase {
 public:
-	TrophyPoolBase(TrophyLwMutex *mutex, int idBase, int idSpan, uint32_t capacity,
-		       TrophyPooledObject **slots);
-	~TrophyPoolBase();
+	inline __attribute__((always_inline)) TrophyPoolBase(TrophyLwMutex *mutex, int idBase,
+							     int idSpan, uint32_t capacity,
+							     TrophyPooledObject **slots)
+		: m_mutex(mutex),
+		  m_idBase(idBase),
+		  m_idSpan(idSpan),
+		  m_nextIdOffset(1),
+		  m_capacity(capacity),
+		  m_slots(slots)
+	{
+		for (uint32_t i = 0; i < m_capacity; ++i)
+			m_slots[i] = NULL;
+	}
+	inline __attribute__((always_inline)) ~TrophyPoolBase()
+	{
+		RemoveAll();
+	}
 
-	int Add(TrophyPooledObject *obj, int *outId);
+	inline __attribute__((always_inline)) int Add(TrophyPooledObject *obj, int *outId)
+	{
+		if (obj == NULL)
+			return NP_TROPHY_ERR_INVALID_ARGUMENT;
+
+		m_mutex->Lock();
+
+		int freeSlot = -1;
+		for (uint32_t i = 0; i < m_capacity; ++i) {
+			if (m_slots[i] == NULL) {
+				freeSlot = static_cast<int>(i);
+				break;
+			}
+		}
+
+		if (freeSlot < 0) {
+			for (uint32_t i = 0; i < m_capacity; ++i) {
+				if (m_slots[i] != NULL && m_slots[i]->m_autoEvict != 0 &&
+				    m_slots[i]->m_refCount == 0) {
+					DestroyObjectLocked(m_slots[i]);
+					freeSlot = static_cast<int>(i);
+					break;
+				}
+			}
+		}
+
+		if (freeSlot < 0) {
+			m_mutex->Unlock();
+			return NP_TROPHY_ERR_HANDLE_LIMIT;
+		}
+
+		int newId = AllocateIdLocked();
+		if (newId == 0) {
+			m_mutex->Unlock();
+			return NP_TROPHY_ERR_HANDLE_LIMIT;
+		}
+
+		obj->m_id = newId;
+		obj->m_pool = this;
+		obj->m_slotPtr = &m_slots[freeSlot];
+		obj->m_registered = 1;
+		obj->m_valid = 1;
+		obj->m_refCount = 0;
+		m_slots[freeSlot] = obj;
+		obj->OnAdded();
+
+		if (outId != NULL)
+			*outId = newId;
+
+		m_mutex->Unlock();
+		return 0;
+	}
 	int AcquireById(int id, TrophyPooledObject **outObj);
 	void Release(TrophyPooledObject *obj);
-	int RemoveById(int id);
+	inline __attribute__((always_inline)) int RemoveById(int id)
+	{
+		m_mutex->Lock();
+		for (uint32_t i = 0; i < m_capacity; ++i) {
+			TrophyPooledObject *obj = m_slots[i];
+			if (obj != NULL && obj->m_id == id && obj->m_registered != 0) {
+				obj->m_registered = 0;
+				obj->m_valid = 0;
+				if (obj->m_refCount == 0)
+					DestroyObjectLocked(obj);
+				m_mutex->Unlock();
+				return 0;
+			}
+		}
+		m_mutex->Unlock();
+		return NP_TROPHY_ERR_INVALID_HANDLE;
+	}
 	void RemoveAll();
 	void SuspendAll(int suspendError);
 	void ResumeAll();
@@ -552,7 +811,26 @@ public:
 	uint32_t GetCapacity() const { return m_capacity; }
 
 private:
-	int AllocateIdLocked();
+	inline __attribute__((always_inline)) int AllocateIdLocked()
+	{
+		for (int attempt = 0; attempt < m_idSpan; ++attempt) {
+			int candidate = m_idBase + m_nextIdOffset;
+			m_nextIdOffset++;
+			if (m_nextIdOffset >= m_idSpan)
+				m_nextIdOffset = 1;
+
+			bool inUse = false;
+			for (uint32_t i = 0; i < m_capacity; ++i) {
+				if (m_slots[i] != NULL && m_slots[i]->m_id == candidate) {
+					inUse = true;
+					break;
+				}
+			}
+			if (!inUse)
+				return candidate;
+		}
+		return 0;
+	}
 	void DestroyObjectLocked(TrophyPooledObject *obj);
 
 	TrophyLwMutex *m_mutex;
@@ -565,7 +843,10 @@ private:
 
 class TrophyHandlePoolObj : public TrophyPooledObject {
 public:
-	TrophyHandlePoolObj();
+	inline __attribute__((always_inline)) TrophyHandlePoolObj()
+		: m_handleType(0), m_handle(NULL)
+	{
+	}
 	virtual ~TrophyHandlePoolObj();
 
 	int Init(int handleType);
@@ -590,7 +871,13 @@ public:
 	TrophyContext *GetContext() const { return m_context; }
 	int GetTitleIdMode() const { return m_titleIdMode; }
 	bool CanWriteStorage() const;
-	int MarkRegistered();
+	inline __attribute__((always_inline)) int MarkRegistered()
+	{
+		if (m_context == NULL)
+			return NP_TROPHY_ERR_INVALID_CONTEXT;
+		m_registeredFlag = 1;
+		return 0;
+	}
 	int MarkTrpLoaded();
 	bool IsRegisteredAndLoaded() const;
 	int EnsureTrpConfLoaded(TrophyHandle *handle, TrophyTrpConfSource *trpSource);
@@ -686,8 +973,18 @@ public:
 	TrophyStreamPoolObj();
 	virtual ~TrophyStreamPoolObj();
 
-	int Init(TrophyStreamWrapper *stream, TrophyTitleStoragePoolObj *heldStorage,
-		 TrophyConfSourcePoolObj *heldConfSource);
+	inline __attribute__((always_inline)) int Init(TrophyStreamWrapper *stream,
+						       TrophyTitleStoragePoolObj *heldStorage,
+						       TrophyConfSourcePoolObj *heldConfSource)
+	{
+		if (stream == NULL)
+			return NP_TROPHY_ERR_INVALID_ARGUMENT;
+
+		m_stream = stream;
+		m_heldStorage = heldStorage;
+		m_heldConfSource = heldConfSource;
+		return 0;
+	}
 	virtual void OnRemoved();
 
 	int OpenStorageSfmStream(TrophyHandle *handle, TrophyTitleStorage *storage,

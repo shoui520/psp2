@@ -58,15 +58,6 @@ UserContext::~UserContext()
 	SceNpCommonPs4_1543D7EE(&m_onlineId);
 }
 
-/* 0x813B1B60 */
-void UserContext::ResetOnDisconnect(void)
-{
-	CancelPendingRequests();
-	CancelRetry();
-	m_serverStatus = PRESENCE_STATUS_OFFLINE;
-	m_lastSyncTick = 0;
-}
-
 /* 0x813B1BE0: RequestStart */
 int UserContext::RequestStart(Session *session, NpPushHandle *cancelHandle)
 {
@@ -149,17 +140,6 @@ void UserContext::SetUserRequestResult(int result)
 	m_pendingUserRequest.Reset();
 }
 
-/* 0x813B2100 */
-void UserContext::CancelPendingRequests(void)
-{
-	if (!m_activeRequest.IsNull()) {
-		m_activeRequest->Cancel();
-		m_activeRequest.Reset();
-	}
-	if (!m_pendingUserRequest.IsNull())
-		SetUserRequestResult(SCE_NP_PUSH_ERROR_ABORTED);
-}
-
 /* 0x813B2190 */
 void UserContext::ScheduleRetry(SceUInt32 delaySec)
 {
@@ -173,12 +153,6 @@ void UserContext::ScheduleRetry(SceUInt32 delaySec)
 	target->vtable = kUserRetryTargetVtable;
 	target->owner = this;
 	SceNpCommonPs4_ED3D9A81(&m_retryJob, effectiveDelay * 1000U, target);
-}
-
-/* 0x813B2240 */
-inline __attribute__((always_inline)) void UserContext::CancelRetry(void)
-{
-	SceNpCommonPs4_7A30E24E(&m_retryJob);
 }
 
 /* 0x813B2290 */

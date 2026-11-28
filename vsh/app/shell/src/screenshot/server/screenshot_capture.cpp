@@ -234,10 +234,6 @@ LockSwapJob::LockSwapJob()
 {
 }
 
-LockSwapJob::~LockSwapJob()
-{
-}
-
 int LockSwapJob::Run()
 {
 	paf::thread::Sleep(kLockSwapSleepMs);
@@ -260,10 +256,6 @@ ResizeImageJob::ResizeImageJob(const SurfaceDesc &src, const SurfaceDesc &dst)
 {
 }
 
-ResizeImageJob::~ResizeImageJob()
-{
-}
-
 int ResizeImageJob::Run()
 {
 	return resizeSurfaceRGBA(&m_src, m_dst.width, m_dst.height);
@@ -275,20 +267,6 @@ void ResizeImageJob::Finish(int result)
 }
 
 /* BlendImageJob (0x8142A798 - 0x8142A810) */
-
-BlendImageJob::BlendImageJob(const SurfaceDesc &dst, const SurfaceDesc &src, bool lockDisplaySwap)
-	: paf::job::JobItem("SceScreenShotBlendImageJob", NULL),
-	  m_dst(dst),
-	  m_src(src),
-	  m_lockedDisplaySwap(lockDisplaySwap)
-{
-	if (m_lockedDisplaySwap && paf::ui::Screen::s_root_surface != NULL)
-		paf::ui::Screen::s_root_surface->m_swap = true;
-}
-
-BlendImageJob::~BlendImageJob()
-{
-}
 
 int BlendImageJob::Run()
 {
@@ -302,44 +280,7 @@ void BlendImageJob::Finish(int result)
 		paf::ui::Screen::s_root_surface->m_swap = false;
 }
 
-/* AppEntry */
-
-AppEntry::AppEntry()
-	: appId(-1),
-	  processId(-1),
-	  captureEnabled(true),
-	  reservedState(false),
-	  overlayEnabled(false),
-	  notificationEnabled(false),
-	  overlayOffsetX(0),
-	  overlayOffsetY(0),
-	  overlayFileFd(-1)
-{
-}
-
-void AppEntry::Reset(SceInt32 newAppId, SceUID newProcessId)
-{
-	appId = newAppId;
-	processId = newProcessId;
-	captureEnabled = true;
-	reservedState = false;
-	overlayEnabled = false;
-	notificationEnabled = false;
-	overlayPath.assign("", 0);
-	gameComment.assign("", 0);
-	gameTitle.assign("", 0);
-	overlayOffsetX = 0;
-	overlayOffsetY = 0;
-	photoTitle.assign("", 0);
-	overlayFileFd = -1;
-}
-
 /* PendingIpcCapture */
-
-PendingIpcCapture::PendingIpcCapture()
-{
-	Clear();
-}
 
 void PendingIpcCapture::Clear()
 {

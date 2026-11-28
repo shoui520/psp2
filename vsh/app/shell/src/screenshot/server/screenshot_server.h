@@ -13,11 +13,13 @@
 #include <std/memory>
 #include <common/shared_ptr.h>
 #include <graphics/surface/surface.h>
+#include <graphics/surface/surface_display.h>
 #include <ipmi/server.h>
 #include <ipmi/session.h>
 #include <job/job.h>
 #include <memory/heap_allocator.h>
 #include <rtc/rtc.h>
+#include <widget/core/environment.h>
 
 #include "shell.h"
 
@@ -238,8 +240,34 @@ struct AppEntry {
 	SceInt32 overlayOffsetY;
 	SceUID overlayFileFd;
 
-	AppEntry();
-	void Reset(SceInt32 newAppId, SceUID newProcessId);
+	inline __attribute__((always_inline)) AppEntry()
+		: appId(-1),
+		  processId(-1),
+		  captureEnabled(true),
+		  reservedState(false),
+		  overlayEnabled(false),
+		  notificationEnabled(false),
+		  overlayOffsetX(0),
+		  overlayOffsetY(0),
+		  overlayFileFd(-1)
+	{
+	}
+	inline __attribute__((always_inline)) void Reset(SceInt32 newAppId, SceUID newProcessId)
+	{
+		appId = newAppId;
+		processId = newProcessId;
+		captureEnabled = true;
+		reservedState = false;
+		overlayEnabled = false;
+		notificationEnabled = false;
+		overlayPath.assign("", 0);
+		gameComment.assign("", 0);
+		gameTitle.assign("", 0);
+		overlayOffsetX = 0;
+		overlayOffsetY = 0;
+		photoTitle.assign("", 0);
+		overlayFileFd = -1;
+	}
 };
 
 struct PendingIpcCapture {
@@ -250,7 +278,10 @@ struct PendingIpcCapture {
 	bool appExited;
 	bool canceled;
 
-	PendingIpcCapture();
+	inline __attribute__((always_inline)) PendingIpcCapture()
+	{
+		Clear();
+	}
 	void Clear();
 };
 
@@ -274,7 +305,6 @@ int resizeSurfaceRGBA(SurfaceDesc *surface, SceUInt32 dstWidth,
 class LockSwapJob : public paf::job::JobItem {
 public:
 	LockSwapJob();
-	virtual ~LockSwapJob();
 	virtual int Run();
 	virtual void Finish(int result);
 };
@@ -282,7 +312,6 @@ public:
 class ResizeImageJob : public paf::job::JobItem {
 public:
 	ResizeImageJob(const SurfaceDesc &src, const SurfaceDesc &dst);
-	virtual ~ResizeImageJob();
 	virtual int Run();
 	virtual void Finish(int result);
 
@@ -293,8 +322,17 @@ private:
 
 class BlendImageJob : public paf::job::JobItem {
 public:
-	BlendImageJob(const SurfaceDesc &dst, const SurfaceDesc &src, bool lockDisplaySwap);
-	virtual ~BlendImageJob();
+	inline __attribute__((always_inline)) BlendImageJob(const SurfaceDesc &dst,
+							    const SurfaceDesc &src,
+							    bool lockDisplaySwap)
+		: paf::job::JobItem("SceScreenShotBlendImageJob", NULL),
+		  m_dst(dst),
+		  m_src(src),
+		  m_lockedDisplaySwap(lockDisplaySwap)
+	{
+		if (m_lockedDisplaySwap && paf::ui::Screen::s_root_surface != NULL)
+			paf::ui::Screen::s_root_surface->m_swap = true;
+	}
 	virtual int Run();
 	virtual void Finish(int result);
 

@@ -111,12 +111,6 @@ void TrophyStorageArbiterClient::Detach()
  * (0x812CE3B8..0x812CE827)
  * ========================================================================= */
 
-TrophyMountBase::TrophyMountBase()
-	: m_mounted(0), m_refCount(0)
-{
-	sceClibMemset(m_mountPoint, 0, sizeof(m_mountPoint));
-}
-
 /* 0x812CE486 / 0x812CE4AC */
 TrophyMountBase::~TrophyMountBase()
 {
@@ -142,10 +136,6 @@ const char *TrophyMountBase::GetMountPoint() const
 
 /* 0x812CE4D8 */
 TrophyUserRootMount::TrophyUserRootMount()
-{
-}
-
-TrophyUserRootMount::~TrophyUserRootMount()
 {
 }
 
@@ -307,15 +297,6 @@ void TrophyMountGuard::Attach(TrophyStorageArbiterClient *client, TrophyMountBas
  * TrophyMountSlot (0x812CE3C0..0x812CE47F)
  * ========================================================================= */
 
-inline __attribute__((always_inline)) void TrophyMountSlot::Clear()
-{
-	refCount = 0;
-	mountKind = 0;
-	userId = 0;
-	commId.Clear();
-	sceClibMemset(mountPoint, 0, sizeof(mountPoint));
-}
-
 inline __attribute__((always_inline)) bool TrophyMountSlot::Matches(int kind, int uid, const TrophyCommId *id) const
 {
 	if (refCount <= 0 || mountKind != kind || userId != uid)
@@ -331,7 +312,7 @@ inline __attribute__((always_inline)) bool TrophyMountSlot::Matches(int kind, in
  * TrophyStorageArbiter (0x812CDC60..0x812CE5AF)
  * ========================================================================= */
 
-TrophyStorageArbiter::TrophyStorageArbiter()
+inline __attribute__((always_inline)) TrophyStorageArbiter::TrophyStorageArbiter()
 	: m_initialized(0)
 {
 	sceClibMemset(m_clients, 0, sizeof(m_clients));
@@ -384,30 +365,6 @@ int TrophyStorageArbiter::Init()
 
 	m_initialized = 1;
 	return 0;
-}
-
-void TrophyStorageArbiter::Term()
-{
-	if (m_initialized == 0)
-		return;
-
-	m_mutex.Lock();
-	for (uint32_t i = 0; i < 16; ++i) {
-		if (m_clients[i] != NULL) {
-			m_clients[i]->Detach();
-			m_clients[i] = NULL;
-		}
-	}
-	for (uint32_t i = 0; i < 3; ++i) {
-		if (m_mounts[i].refCount > 0 && m_mounts[i].mountPoint[0] != '\0')
-			sceAppMgrUmount(m_mounts[i].mountPoint);
-		m_mounts[i].Clear();
-	}
-	m_mutex.Unlock();
-
-	m_cond.Term();
-	m_mutex.Term();
-	m_initialized = 0;
 }
 
 inline __attribute__((always_inline)) int TrophyStorageArbiter::PreemptErrorForPriority(uint32_t priority)
@@ -852,39 +809,6 @@ inline __attribute__((always_inline)) int TrophyUserSession::PurgeTitle(TrophyHa
 	if (userRet < 0)
 		return userRet;
 	return confRet;
-}
-
-int TrophyUserSession::RemoveAllTitles(TrophyHandle *handle)
-{
-	int ret = EnsureReady(handle, 2);
-	if (ret < 0)
-		return ret;
-
-	TrophyPowerLock powerLock;
-	powerLock.Lock();
-
-	if (m_indexStorage != NULL)
-		m_indexStorage->Close();
-
-	int dataRet = npTrophyRemoveUr0DataRoot(m_userId);
-	int ur0ConfRet = npTrophyRemoveUr0ConfRoot(m_userId);
-	int ux0ConfRet = npTrophyRemoveUx0ConfRoot(m_userId);
-
-	if (dataRet >= 0 && ur0ConfRet >= 0 && ux0ConfRet >= 0) {
-		TrophyDualTick nowTicks;
-		nowTicks.Clear();
-		npTrophyGetDualTick(&nowTicks);
-		ret = m_indexStorage->Open(handle, GetAccessMode(), &nowTicks);
-	} else if (dataRet < 0) {
-		ret = dataRet;
-	} else if (ur0ConfRet < 0) {
-		ret = ur0ConfRet;
-	} else {
-		ret = ux0ConfRet;
-	}
-
-	powerLock.Unlock();
-	return ret;
 }
 
 /* 0x812CEBEA */
@@ -1509,10 +1433,6 @@ TrophyRecoveryController::TrophyRecoveryController(TrophyUserSession *session)
 {
 }
 
-TrophyRecoveryController::~TrophyRecoveryController()
-{
-}
-
 int TrophyRecoveryController::CheckRecoveryRequired(TrophyHandle *handle, bool *outRequired)
 {
 	if (m_session == NULL || outRequired == NULL)
@@ -1719,26 +1639,6 @@ int TrophyRecoveryController::ScanAndRecoverAllTitles(TrophyHandle *handle)
 	}
 
 	dir.Close();
-	return ret;
-}
-
-int TrophyRecoveryController::RecoverAllTitles(TrophyHandle *handle)
-{
-	if (m_session == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-
-	int ret = m_session->EnsureReady(handle, 2);
-	if (ret < 0)
-		return ret;
-
-	TrophyPowerLock powerLock;
-	powerLock.Lock();
-
-	ret = ScanAndRebuildUserIndex(handle);
-	if (ret >= 0)
-		ret = m_session->GetIndexStorage()->ClearNeedsRecovery(handle);
-
-	powerLock.Unlock();
 	return ret;
 }
 

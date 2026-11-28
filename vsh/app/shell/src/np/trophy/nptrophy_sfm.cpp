@@ -9,22 +9,7 @@ static const int BXCE_PARSE_INCOMPLETE = 8720385;
 
 /* --- TrophyConfGroup & TrophyConfEntry (0x812EBA18..0x812EBA83) --- */
 
-TrophyConfGroup::TrophyConfGroup(TrophyConfData *owner, int groupId)
-	: m_owner(owner), m_groupId(groupId)
-{
-}
-
 TrophyConfGroup::~TrophyConfGroup()
-{
-}
-
-TrophyConfEntry::TrophyConfEntry(TrophyConfData *owner, int trophyId, int orderIndex)
-	: m_owner(owner), m_trophyId(trophyId), m_grade(0), m_orderIndex(orderIndex),
-	  m_groupId(-2), m_hidden(0), m_platinumId(-1)
-{
-}
-
-TrophyConfEntry::~TrophyConfEntry()
 {
 }
 
@@ -371,15 +356,6 @@ int TrophyConfData::CountGroupByGrade(int groupId, TrophyGradeCounts *outCounts)
 	return 0;
 }
 
-int TrophyConfData::BuildGradeBitsets(TrophyGradeBitsets *outBitsets) const
-{
-	GetGradeTrophyBitset(NP_TROPHY_GRADE_PLATINUM, &outBitsets->platinum, NULL);
-	GetGradeTrophyBitset(NP_TROPHY_GRADE_GOLD, &outBitsets->gold, NULL);
-	GetGradeTrophyBitset(NP_TROPHY_GRADE_SILVER, &outBitsets->silver, NULL);
-	GetGradeTrophyBitset(NP_TROPHY_GRADE_BRONZE, &outBitsets->bronze, NULL);
-	return 0;
-}
-
 int TrophyConfData::ExtractTitleDetails(TrophyConfTitleDetails *outDetails) const
 {
 	sceClibMemset(outDetails, 0, sizeof(*outDetails));
@@ -709,13 +685,6 @@ static inline __attribute__((always_inline)) bool attrValueEquals(const BxceAttr
 		return false;
 	SceSize expectedLen = sceClibStrnlen(expected, 0x7FFFFFFFu);
 	return sceClibStrncmp(attr->value, expected, expectedLen + 1) == 0;
-}
-
-TrophySfmParser::TrophySfmParser()
-	: m_parserInitialized(0), m_savedSlot(-1), m_state(STATE_ROOT), m_lastError(0),
-	  m_trophyOrderCounter(0), m_parseOptions(0), m_confData(NULL),
-	  m_currentTrophy(NULL), m_currentGroup(NULL)
-{
 }
 
 TrophySfmParser::~TrophySfmParser()
