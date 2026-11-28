@@ -135,27 +135,6 @@ static LsdbEventListener *s_lsdbListener = NULL;
 static BuiltinServiceRuntime s_builtinRuntime[TRIGGER_MGR_MAX_SERVICES];
 static TriggerIpcJobSlot s_ipcJobSlots[TRIGGER_MGR_MAX_IPC_JOBS];
 
-int triggerMgrAssertFail(const char *tag, int errorCode)
-{
-	(void)tag;
-	sceClibPrintf("[SceTriggerMgr] ASSERION FAILURE (0x%x)\n", errorCode);
-	sceKernelDelayThread(100000);
-	__builtin_trap();
-	return errorCode;
-}
-
-void triggerMgrAssertFailNoCode(void)
-{
-	sceClibPrintf("[SceTriggerMgr] ASSERION FAILURE\n");
-	sceKernelDelayThread(100000);
-	__builtin_trap();
-}
-
-void *triggerMgrHeapAlloc(SceSize size)
-{
-	return operator new(size, static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap));
-}
-
 inline __attribute__((always_inline)) void triggerMgrHeapFree(void *ptr)
 {
 	g_triggerMgrHeap->sce_paf_free(ptr);

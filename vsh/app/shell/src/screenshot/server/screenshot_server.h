@@ -359,8 +359,14 @@ public:
 		onSessionClosedByClient(session);
 	}
 
-	static void *operator new(size_t size);
-	static void operator delete(void *ptr);
+	static inline __attribute__((always_inline)) void *operator new(size_t size)
+	{
+		return allocMemory(size);
+	}
+	static inline __attribute__((always_inline)) void operator delete(void *ptr)
+	{
+		freeMemory(ptr);
+	}
 
 private:
 	IPMI::Server *m_server;
@@ -400,8 +406,14 @@ public:
 	void SendNotification(SceInt32 appId, const char *exportedPath);
 	void OnCaptureJobFinished(int result, SceInt32 appId, const char *exportedPath);
 
-	static void *operator new(size_t size);
-	static void operator delete(void *ptr);
+	static inline __attribute__((always_inline)) void *operator new(size_t size)
+	{
+		return allocMemory(size);
+	}
+	static inline __attribute__((always_inline)) void operator delete(void *ptr)
+	{
+		freeMemory(ptr);
+	}
 
 private:
 	AppEntry *FindEntry(SceInt32 appId);

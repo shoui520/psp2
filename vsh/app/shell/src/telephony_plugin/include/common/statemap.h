@@ -34,7 +34,7 @@ public:
 		  m_transition(NULL), m_debugFlag(false)
 	{
 	}
-	virtual ~FSMContext() {}
+	virtual ~FSMContext() = 0;
 
 	virtual void enterStartState() = 0;
 
@@ -87,6 +87,8 @@ protected:
 	const char *m_transition;
 	bool m_debugFlag;
 };
+
+inline FSMContext::~FSMContext() {}
 
 } /* namespace statemap */
 

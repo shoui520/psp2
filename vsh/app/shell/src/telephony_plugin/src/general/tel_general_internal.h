@@ -593,8 +593,18 @@ public:
 
 	bool HasErrorFlag(SceUInt32 mask);
 	bool HasAnyError();
-	void SetErrorFlag(SceUInt32 mask);
-	void ClearErrorFlag(SceUInt32 mask);
+	inline __attribute__((always_inline)) void SetErrorFlag(SceUInt32 mask)
+	{
+		m_stateMutex.Lock();
+		m_errorFlags |= mask;
+		m_stateMutex.Unlock();
+	}
+	inline __attribute__((always_inline)) void ClearErrorFlag(SceUInt32 mask)
+	{
+		m_stateMutex.Lock();
+		m_errorFlags &= ~mask;
+		m_stateMutex.Unlock();
+	}
 	int GetStateCode();
 	void SetStateCode(int stateCode);
 	TelephonyResult GetHighestPriorityError();
@@ -621,15 +631,40 @@ public:
 	bool IsSimPermanentlyBlockedNow();
 
 	/* BBMC event handlers called by SMC states */
-	void HandleBbmcComBootOk();
+	inline __attribute__((always_inline)) void HandleBbmcComBootOk()
+	{
+		m_comFailureCounter.Reset();
+		ClearErrorFlag(TEL_ERR_BIT_COM_FAILURE | TEL_ERR_BIT_COM_BOOT_TEMP |
+			       TEL_ERR_BIT_COM_BOOT_OTHER);
+		ApplyRssiThresholds();
+	}
 	void HandleBbmcComBootNg();
 	void HandleBbmcSetupReady();
-	void HandleBbmcNetworkReady();
-	void HandleBbmcLpmFromNetworkReady();
+	inline __attribute__((always_inline)) void HandleBbmcNetworkReady()
+	{
+		m_networkReady = true;
+		ApplyDataRoamingControl();
+		TelEventInfo ev(0, -1, -1);
+		GetEvent(&ev);
+		DispatchToCallbacks(ev);
+	}
+	inline __attribute__((always_inline)) void HandleBbmcLpmFromNetworkReady()
+	{
+		m_networkReady = false;
+		TelEventInfo ev(0, -1, -1);
+		GetEvent(&ev);
+		DispatchToCallbacks(ev);
+	}
 	void HandleBbmcComDownAtSuspend();
 	void HandleBbmcComFailure();
 	void HandleBbmcStatusUpdate();
-	void HandleBbmcNetinfo();
+	inline __attribute__((always_inline)) void HandleBbmcNetinfo()
+	{
+		ApplyDataRoamingControl();
+		TelEventInfo ev(0, -1, -1);
+		GetEvent(&ev);
+		DispatchToCallbacks(ev);
+	}
 	void HandleBbmcSimEnabled();
 	void HandleBbmcSimDisabled();
 	void HandleBbmcPinStatusReady();
@@ -642,13 +677,47 @@ public:
 	void HandleBbmcSimLockInfo();
 	void HandleBbmcPlmnModeBit();
 	void HandleBbmcEnterLowBatt();
-	void HandleBbmcExitLowBatt();
-	void HandleBbmcExceedHiTemp();
+	inline __attribute__((always_inline)) void HandleBbmcExitLowBatt()
+	{
+		ClearErrorFlag(TEL_ERR_BIT_LOW_BATTERY);
+		if (m_lpmManager != NULL)
+			m_lpmManager->ApplyCurrentAttributes();
+		TelEventInfo ev(0, -1, -1);
+		GetEvent(&ev);
+		DispatchToCallbacks(ev);
+		TryExitErrorState();
+	}
+	inline __attribute__((always_inline)) void HandleBbmcExceedHiTemp()
+	{
+		SetErrorFlag(TEL_ERR_BIT_HIGH_TEMP);
+		ForceLpmMode();
+		TelEventInfo ev(0, -1, -1);
+		GetEvent(&ev);
+		DispatchToCallbacks(ev);
+	}
 	void HandleBbmcFallDownLowTemp();
 	void HandleBbmcRegistrationReject();
-	void HandleBbmcNeedUpdatingDeviceInfo();
-	void HandleBbmcNetScanFin();
-	void HandleBbmcNetScanFailed();
+	inline __attribute__((always_inline)) void HandleBbmcNeedUpdatingDeviceInfo()
+	{
+		LoadImsiAndProfiles();
+	}
+	inline __attribute__((always_inline)) void HandleBbmcNetScanFin()
+	{
+		if (m_bbmcAdapter != NULL) {
+			m_scanInfoList.GetEntries().clear();
+			m_bbmcAdapter->GetNetworkScanResult(&m_scanInfoList);
+		}
+		TelEventInfo ev(0, -1, -1);
+		GetEvent(&ev);
+		DispatchToCallbacks(ev);
+	}
+	inline __attribute__((always_inline)) void HandleBbmcNetScanFailed()
+	{
+		m_scanInfoList.GetEntries().clear();
+		TelEventInfo ev(0, -1, -1);
+		GetEvent(&ev);
+		DispatchToCallbacks(ev);
+	}
 	void HandleBbmcPacketCallEndReasonUpdate();
 	void HandleBbmcForwardEvent();
 

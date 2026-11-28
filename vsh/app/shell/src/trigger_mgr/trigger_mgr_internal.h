@@ -256,9 +256,24 @@ extern paf::thread::Mutex g_triggerMgrIpcLock;
 extern TriggerDatabase g_triggerDb;
 
 /* Shared utility functions in trigger_mgr.cpp */
-int triggerMgrAssertFail(const char *tag, int errorCode);
-void triggerMgrAssertFailNoCode(void);
-void *triggerMgrHeapAlloc(SceSize size);
+inline __attribute__((always_inline)) int triggerMgrAssertFail(const char *tag, int errorCode)
+{
+	(void)tag;
+	sceClibPrintf("[SceTriggerMgr] ASSERION FAILURE (0x%x)\n", errorCode);
+	sceKernelDelayThread(100000);
+	__builtin_trap();
+	return errorCode;
+}
+inline __attribute__((always_inline)) void triggerMgrAssertFailNoCode(void)
+{
+	sceClibPrintf("[SceTriggerMgr] ASSERION FAILURE\n");
+	sceKernelDelayThread(100000);
+	__builtin_trap();
+}
+inline __attribute__((always_inline)) void *triggerMgrHeapAlloc(SceSize size)
+{
+	return operator new(size, static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap));
+}
 void triggerMgrHeapFree(void *ptr);
 
 int triggerMgrSaveDatabase(void);

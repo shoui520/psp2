@@ -517,24 +517,6 @@ int netCtlApiResetExclusivePrompt(void)
 	return netCtlCoreResetExclusivePrompt();
 }
 
-extern int netCtlApiIncActiveRef(void);
-extern int netCtlApiDecActiveRef(void);
-
-void netCtlIntAcquire(void)
-{
-	netCtlApiIncActiveRef();
-}
-
-void netCtlIntRelease(void)
-{
-	netCtlApiDecActiveRef();
-}
-
-void netCtlIntRequestConnect(void)
-{
-	netCtlApiResetExclusivePrompt();
-}
-
 /* 0x8120EF62 */
 int netCtlApiGetWisprStatus(NetCtlWisprStatus *outStatus)
 {
@@ -677,10 +659,4 @@ int netCtlApiGetMacAddress(SceNetEtherAddr *outAddr)
 	if (s_netCtlInitialized == 0)
 		return NETCTL_ERR_NOT_INITIALIZED;
 	return netCtlCoreGetMacAddress(outAddr);
-}
-
-/* 0x8120F1B4 */
-int netCtlApiIsAdhocCooldownExpired(void)
-{
-	return netCtlCoreIsAdhocCooldownExpired();
 }

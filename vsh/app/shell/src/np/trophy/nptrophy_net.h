@@ -642,7 +642,6 @@ protected:
 class TrophySyncTitleResult : public TrophySyncTitleResultBase {
 public:
 	TrophySyncTitleResult() {}
-	virtual ~TrophySyncTitleResult() {}
 
 	uint32_t GetPairedTransCount() const;
 	int GetPairedTransStatus(uint32_t index, TrophyTransBatchEntry *outEntry,
@@ -709,9 +708,12 @@ struct TrophySignatureVerifierCore {
 	int Verify(const TrophySfmVerifyKeyEntry *keyEntry, const TrophySfmSignature *sig);
 };
 
-class TrophySfmSignatureVerifier : public TrophyHeapObject, public TrophyHashSink {
+class TrophySfmSignatureVerifier : public TrophyHashSink {
 public:
-	TrophySfmSignatureVerifier();
+	TrophySfmSignatureVerifier() : m_keyEntry(NULL)
+	{
+		sceClibMemset(&m_core, 0, sizeof(m_core));
+	}
 	virtual ~TrophySfmSignatureVerifier() {}
 
 	int Init(const TrophySfmSignature *sig);

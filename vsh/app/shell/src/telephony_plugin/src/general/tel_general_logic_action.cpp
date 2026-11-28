@@ -180,20 +180,6 @@ inline __attribute__((always_inline)) bool TelGeneralLogicAction::HasAnyError()
 	return hasErr;
 }
 
-inline __attribute__((always_inline)) void TelGeneralLogicAction::SetErrorFlag(SceUInt32 mask)
-{
-	m_stateMutex.Lock();
-	m_errorFlags |= mask;
-	m_stateMutex.Unlock();
-}
-
-inline __attribute__((always_inline)) void TelGeneralLogicAction::ClearErrorFlag(SceUInt32 mask)
-{
-	m_stateMutex.Lock();
-	m_errorFlags &= ~mask;
-	m_stateMutex.Unlock();
-}
-
 /* 0x812617D4 */
 int TelGeneralLogicAction::GetStateCode()
 {
@@ -548,14 +534,6 @@ void TelGeneralLogicAction::EnterStateCode(int stateCode)
  * BBMC event handlers (0x81263540..0x812646D7)
  * ------------------------------------------------------------------ */
 
-void TelGeneralLogicAction::HandleBbmcComBootOk()
-{
-	m_comFailureCounter.Reset();
-	ClearErrorFlag(TEL_ERR_BIT_COM_FAILURE | TEL_ERR_BIT_COM_BOOT_TEMP |
-		       TEL_ERR_BIT_COM_BOOT_OTHER);
-	ApplyRssiThresholds();
-}
-
 /* 0x81263924 */
 void TelGeneralLogicAction::HandleBbmcComBootNg()
 {
@@ -629,23 +607,6 @@ void TelGeneralLogicAction::HandleBbmcSetupReady()
 	DispatchToCallbacks(ev);
 }
 
-void TelGeneralLogicAction::HandleBbmcNetworkReady()
-{
-	m_networkReady = true;
-	ApplyDataRoamingControl();
-	TelEventInfo ev(0, -1, -1);
-	GetEvent(&ev);
-	DispatchToCallbacks(ev);
-}
-
-void TelGeneralLogicAction::HandleBbmcLpmFromNetworkReady()
-{
-	m_networkReady = false;
-	TelEventInfo ev(0, -1, -1);
-	GetEvent(&ev);
-	DispatchToCallbacks(ev);
-}
-
 void TelGeneralLogicAction::HandleBbmcComDownAtSuspend()
 {
 	m_pinReady = false;
@@ -678,14 +639,6 @@ void TelGeneralLogicAction::HandleBbmcComFailure()
 
 void TelGeneralLogicAction::HandleBbmcStatusUpdate()
 {
-	TelEventInfo ev(0, -1, -1);
-	GetEvent(&ev);
-	DispatchToCallbacks(ev);
-}
-
-void TelGeneralLogicAction::HandleBbmcNetinfo()
-{
-	ApplyDataRoamingControl();
 	TelEventInfo ev(0, -1, -1);
 	GetEvent(&ev);
 	DispatchToCallbacks(ev);
@@ -753,27 +706,6 @@ void TelGeneralLogicAction::HandleBbmcEnterLowBatt()
 	DispatchToCallbacks(ev);
 }
 
-/* 0x812642EC */
-void TelGeneralLogicAction::HandleBbmcExitLowBatt()
-{
-	ClearErrorFlag(TEL_ERR_BIT_LOW_BATTERY);
-	if (m_lpmManager != NULL)
-		m_lpmManager->ApplyCurrentAttributes();
-	TelEventInfo ev(0, -1, -1);
-	GetEvent(&ev);
-	DispatchToCallbacks(ev);
-	TryExitErrorState();
-}
-
-void TelGeneralLogicAction::HandleBbmcExceedHiTemp()
-{
-	SetErrorFlag(TEL_ERR_BIT_HIGH_TEMP);
-	ForceLpmMode();
-	TelEventInfo ev(0, -1, -1);
-	GetEvent(&ev);
-	DispatchToCallbacks(ev);
-}
-
 void TelGeneralLogicAction::HandleBbmcFallDownLowTemp()
 {
 	ClearErrorFlag(TEL_ERR_BIT_HIGH_TEMP);
@@ -787,31 +719,6 @@ void TelGeneralLogicAction::HandleBbmcFallDownLowTemp()
 
 void TelGeneralLogicAction::HandleBbmcRegistrationReject()
 {
-	TelEventInfo ev(0, -1, -1);
-	GetEvent(&ev);
-	DispatchToCallbacks(ev);
-}
-
-void TelGeneralLogicAction::HandleBbmcNeedUpdatingDeviceInfo()
-{
-	LoadImsiAndProfiles();
-}
-
-/* 0x81263FCC */
-void TelGeneralLogicAction::HandleBbmcNetScanFin()
-{
-	if (m_bbmcAdapter != NULL) {
-		m_scanInfoList.GetEntries().clear();
-		m_bbmcAdapter->GetNetworkScanResult(&m_scanInfoList);
-	}
-	TelEventInfo ev(0, -1, -1);
-	GetEvent(&ev);
-	DispatchToCallbacks(ev);
-}
-
-void TelGeneralLogicAction::HandleBbmcNetScanFailed()
-{
-	m_scanInfoList.GetEntries().clear();
 	TelEventInfo ev(0, -1, -1);
 	GetEvent(&ev);
 	DispatchToCallbacks(ev);

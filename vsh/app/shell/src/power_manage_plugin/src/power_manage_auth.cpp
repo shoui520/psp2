@@ -67,7 +67,7 @@ static inline const wchar_t *getPowerManageString(SceUInt32 hash)
 class AuthPasscodeStoreBase {
 public:
 	AuthPasscodeStoreBase();
-	virtual ~AuthPasscodeStoreBase();
+	virtual ~AuthPasscodeStoreBase() = 0;
 
 	virtual int Load();
 	virtual int Save(const paf::string &passcode);
@@ -96,7 +96,7 @@ AuthPasscodeStoreBase::AuthPasscodeStoreBase()
 {
 }
 
-AuthPasscodeStoreBase::~AuthPasscodeStoreBase()
+inline AuthPasscodeStoreBase::~AuthPasscodeStoreBase()
 {
 }
 
@@ -448,7 +448,7 @@ inline AuthViewListener::~AuthViewListener() {}
 class AuthViewBase {
 public:
 	AuthViewBase(float timeoutMs = 0.0f);
-	virtual ~AuthViewBase();
+	virtual ~AuthViewBase() = 0;
 
 	virtual int Open(const paf::wstring &prompt) = 0;
 	virtual int Reopen(const paf::wstring &prompt) = 0;
@@ -472,7 +472,7 @@ AuthViewBase::AuthViewBase(float timeoutMs) : m_listener(NULL), m_timeoutMs(time
 {
 }
 
-AuthViewBase::~AuthViewBase()
+inline AuthViewBase::~AuthViewBase()
 {
 }
 

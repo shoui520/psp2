@@ -390,11 +390,20 @@ static inline __attribute__((always_inline)) const TrophySfmVerifyKeyEntry *find
  * Modified title privacy XML parser & RPC (0x812E363C..0x812E3A36, 0x812E6154..0x812E62A6)
  * ========================================================================= */
 
-struct ModifiedPrivacyNode : public TrophyHeapObject {
+struct ModifiedPrivacyNode {
 	ModifiedPrivacyNode *next;
 	ModifiedPrivacyNode *prev;
 	TrophyModifiedPrivacyEntry entry;
 	TrophyXmlDateAccumulator dateAcc;
+
+	static inline __attribute__((always_inline)) void *operator new(size_t size)
+	{
+		return TrophyHeapObject::operator new(size);
+	}
+	static inline __attribute__((always_inline)) void operator delete(void *ptr)
+	{
+		TrophyHeapObject::operator delete(ptr);
+	}
 
 	ModifiedPrivacyNode();
 	int ParseInfoAttrs(const BxceAttributeList *attrs);
@@ -702,11 +711,20 @@ int ModifiedPrivacyRpc::Receive(TrophyHandle *handle, uint32_t *outCounts,
  * Sync trophies XML parser & RPC (0x812E4168..0x812E4598, 0x812E6324..0x812E6B7E)
  * ========================================================================= */
 
-struct SyncRespTrophyNode : public TrophyHeapObject {
+struct SyncRespTrophyNode {
 	SyncRespTrophyNode *next;
 	SyncRespTrophyNode *prev;
 	TrophySyncResultUnlock unlock;
 	TrophyXmlDateAccumulator dateAcc;
+
+	static inline __attribute__((always_inline)) void *operator new(size_t size)
+	{
+		return TrophyHeapObject::operator new(size);
+	}
+	static inline __attribute__((always_inline)) void operator delete(void *ptr)
+	{
+		TrophyHeapObject::operator delete(ptr);
+	}
 
 	SyncRespTrophyNode();
 };
@@ -3335,11 +3353,6 @@ int TrophySignatureVerifierCore::Verify(const TrophySfmVerifyKeyEntry *keyEntry,
 	if (GcAuthRsaVerify1024(&sigSlice, &digestSlice, &pubKey, 5) != 0)
 		return NP_TROPHY_ERR_SIG_VERIFIER_FAILED;
 	return 0;
-}
-
-TrophySfmSignatureVerifier::TrophySfmSignatureVerifier() : m_keyEntry(NULL)
-{
-	sceClibMemset(&m_core, 0, sizeof(m_core));
 }
 
 static inline __attribute__((always_inline)) int remapSigVerifyError(int err)

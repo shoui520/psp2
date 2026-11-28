@@ -500,8 +500,6 @@ static inline void resolveTextures(const PlaneObjDrawParams &params,
 /* Mode 0 shader (0x8138D828..0x8138E01D) */
 class ActivityColorOnlyShader : public Shader {
 public:
-	virtual ~ActivityColorOnlyShader() {}
-
 	/* 0x8138D838 */
 	virtual int32_t Draw(PlaneObjDrawParams &params)
 	{
@@ -545,8 +543,6 @@ public:
 /* Mode 1 shader (0x8138E020..0x8138EF6B) */
 class ActivityPartialMaskShader : public Shader {
 public:
-	virtual ~ActivityPartialMaskShader() {}
-
 	/* 0x8138E02E */
 	virtual int32_t Draw(PlaneObjDrawParams &params)
 	{

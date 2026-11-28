@@ -1574,6 +1574,191 @@ private:
 	bool m_initialized;
 };
 
+inline __attribute__((always_inline)) int Context::Init(Session::Handler *sessionHandler,
+							UserContext::Handler *userHandler)
+{
+	(void)userHandler;
+	if (m_initialized)
+		return SCE_NP_PUSH_ERROR_ALREADY_INITIALIZED;
+
+	int ret = SceNpCommonPs4_D86527FB(&m_cancelHandle);
+	if (ret < 0)
+		return ret;
+
+	void *rawSession = SceNpCommonPs4_0C922423(sizeof(Session), GetAllocator());
+	if (rawSession == NULL) {
+		SceNpCommonPs4_FC2480E5(&m_cancelHandle);
+		return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
+	}
+
+	m_session = new (rawSession) Session();
+	ret = m_session->Init();
+	if (ret >= 0)
+		ret = m_session->RegisterHandler(sessionHandler);
+	if (ret >= 0)
+		ret = m_session->Start();
+
+	if (ret < 0) {
+		m_session->Finalize();
+		m_session->~Session();
+		SceNpCommonPs4_6B428829(GetAllocator(), m_session);
+		m_session = NULL;
+		SceNpCommonPs4_FC2480E5(&m_cancelHandle);
+		return ret;
+	}
+
+	m_initialized = true;
+	return 0;
+}
+
+inline __attribute__((always_inline)) void Context::ClearAllUserContexts(void)
+{
+	for (int index = 0; index < NP_PUSH_MAX_USERS; ++index) {
+		if (m_users[index] != NULL) {
+			m_users[index]->CancelPendingRequests();
+			m_users[index]->~UserContext();
+			SceNpCommonPs4_6B428829(GetAllocator(), m_users[index]);
+			m_users[index] = NULL;
+		}
+	}
+}
+
+inline __attribute__((always_inline)) void Context::Finalize(void)
+{
+	if (!m_initialized)
+		return;
+
+	SceNpCommonPs4_6B8D9291(&m_cancelHandle);
+	ClearAllUserContexts();
+
+	if (m_session != NULL) {
+		m_session->Finalize();
+		m_session->~Session();
+		SceNpCommonPs4_6B428829(GetAllocator(), m_session);
+		m_session = NULL;
+	}
+
+	SceNpCommonPs4_FC2480E5(&m_cancelHandle);
+	m_hasSessionOnlineId = false;
+	m_initialized = false;
+}
+
+inline __attribute__((always_inline)) UserContext *Context::FindUserContext(
+	const NpPushOnlineId *onlineId) const
+{
+	if (onlineId == NULL)
+		return NULL;
+
+	for (int index = 0; index < NP_PUSH_MAX_USERS; ++index) {
+		if (m_users[index] != NULL &&
+		    SceNpCommonPs4_21B2C0B7(&m_users[index]->GetOnlineId(), onlineId) != 0) {
+			return m_users[index];
+		}
+	}
+	return NULL;
+}
+
+inline __attribute__((always_inline)) UserContext *Context::GetOrCreateUserContext(
+	const NpPushOnlineId *onlineId, UserContext::Handler *userHandler)
+{
+	if (onlineId == NULL)
+		return NULL;
+
+	UserContext *existing = FindUserContext(onlineId);
+	if (existing != NULL)
+		return existing;
+
+	int freeIndex = -1;
+	for (int index = 0; index < NP_PUSH_MAX_USERS; ++index) {
+		if (m_users[index] == NULL) {
+			freeIndex = index;
+			break;
+		}
+	}
+	if (freeIndex < 0)
+		return NULL;
+
+	void *rawUser = SceNpCommonPs4_0C922423(sizeof(UserContext), GetAllocator());
+	if (rawUser == NULL)
+		return NULL;
+
+	UserContext *user = new (rawUser) UserContext(onlineId, userHandler);
+	m_users[freeIndex] = user;
+	return user;
+}
+
+inline __attribute__((always_inline)) void Context::SetSessionOnlineId(
+	const NpPushOnlineId *onlineId)
+{
+	if (onlineId != NULL) {
+		SceNpCommonPs4_AEC0DAC5(&m_sessionOnlineId, onlineId);
+		m_hasSessionOnlineId = true;
+	} else {
+		m_hasSessionOnlineId = false;
+	}
+}
+
+inline __attribute__((always_inline)) void Context::UpdateIntervals(
+	const ConnectionResponseInfo *respInfo)
+{
+	if (respInfo == NULL)
+		return;
+	if (respInfo->hasActiveInterval)
+		m_activeIntervalSec = respInfo->activeIntervalSec;
+	if (respInfo->hasSleepInterval)
+		m_sleepIntervalSec = respInfo->sleepIntervalSec;
+}
+
+inline __attribute__((always_inline)) int Context::UpdateUserContexts(void)
+{
+	if (m_session == NULL)
+		return SCE_NP_PUSH_ERROR_INVALID_STATE;
+
+	for (int index = 0; index < NP_PUSH_MAX_USERS; ++index) {
+		UserContext *user = m_users[index];
+		if (user != NULL && user->NeedsSync() && !user->HasActiveRequest())
+			user->RequestStart(m_session, &m_cancelHandle);
+	}
+	return 0;
+}
+
+inline __attribute__((always_inline)) int Context::HandleRequestResult(UserContext *userContext,
+								       Request *request)
+{
+	if (userContext == NULL || request == NULL)
+		return SCE_NP_PUSH_ERROR_INVALID_ARGUMENT;
+
+	if (request->GetResult() < 0) {
+		userContext->ScheduleRetry(request->GetRetryInterval());
+		return request->GetResult();
+	}
+
+	if (userContext->NeedsSync() && m_session != NULL)
+		return userContext->RequestStart(m_session, &m_cancelHandle);
+	return 0;
+}
+
+inline __attribute__((always_inline)) int Context::StartPresenceOnlineRequest(
+	const RefPtr<UserRequest> &userRequest)
+{
+	if (userRequest.IsNull() || m_session == NULL)
+		return SCE_NP_PUSH_ERROR_INVALID_ARGUMENT;
+
+	UserContext *user = FindUserContext(&userRequest->GetOnlineId());
+	if (user == NULL)
+		return SCE_NP_PUSH_ERROR_USER_NOT_FOUND;
+
+	return user->StartPresenceOnlineRequest(userRequest, m_session, &m_cancelHandle);
+}
+
+inline __attribute__((always_inline)) void Context::ResetUsersOnDisconnect(void)
+{
+	for (int index = 0; index < NP_PUSH_MAX_USERS; ++index) {
+		if (m_users[index] != NULL)
+			m_users[index]->ResetOnDisconnect();
+	}
+}
+
 /* ============================================================================
  * CtlCmd, CtlCmdQueue & CtlThread (core/np_push_ctl_cmd.cpp)
  * ============================================================================ */

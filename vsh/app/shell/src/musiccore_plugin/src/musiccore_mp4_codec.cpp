@@ -986,12 +986,7 @@ int Mp4Parser::produceFrame(MediaFrameBuffer *outBuf)
 
 /* ===== Mp4Factory (0x811F8C7C - 0x811F8F23) ===== */
 
-/* 0x811F8C9C */
-Mp4Factory::Mp4Factory()
-{
-}
-
-/* 0x811F8CAC */
+/* 0x811F8C9C / 0x811F8CAC */
 Mp4Factory::~Mp4Factory()
 {
 }

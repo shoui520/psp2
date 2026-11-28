@@ -689,7 +689,10 @@ int netCtlApiUnlinkProcess(SceUID childPid, SceUID parentPid);
 int netCtlApiSetEthRegConfig(const NetCtlRegConfig *entry);
 int netCtlApiGetEthRegConfig(NetCtlRegConfig *entry);
 int netCtlApiGetMacAddress(SceNetEtherAddr *outAddr);
-int netCtlApiIsAdhocCooldownExpired(void);
+static inline __attribute__((always_inline)) int netCtlApiIsAdhocCooldownExpired(void)
+{
+	return netCtlCoreIsAdhocCooldownExpired();
+}
 
 #ifdef __cplusplus
 }

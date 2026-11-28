@@ -288,16 +288,6 @@ ScreenShotIpcServer *getIpcServer(void)
 
 /* ScreenShotManager */
 
-void *ScreenShotManager::operator new(size_t size)
-{
-	return allocMemory(size);
-}
-
-void ScreenShotManager::operator delete(void *ptr)
-{
-	freeMemory(ptr);
-}
-
 /* 0x81244F94 */
 ScreenShotManager::ScreenShotManager(const InitParam &param)
 	: m_serverThreadId(0),
@@ -959,16 +949,6 @@ void ScreenShotManager::OnCaptureJobFinished(int result, SceInt32 appId, const c
 }
 
 /* ScreenShotIpcServer (0x81248436 - 0x81248A0F) */
-
-void *ScreenShotIpcServer::operator new(size_t size)
-{
-	return allocMemory(size);
-}
-
-void ScreenShotIpcServer::operator delete(void *ptr)
-{
-	freeMemory(ptr);
-}
 
 inline __attribute__((always_inline)) ScreenShotIpcServer::ScreenShotIpcServer()
 	: m_server(NULL),

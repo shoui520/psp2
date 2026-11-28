@@ -331,22 +331,28 @@ private:
 /* Abstract byte stream interfaces */
 class TrophyInputStream : public TrophyHeapObject {
 public:
-	virtual ~TrophyInputStream() {}
+	virtual ~TrophyInputStream() = 0;
 	virtual int Read(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead) = 0;
 };
 
+inline TrophyInputStream::~TrophyInputStream() {}
+
 class TrophyOutputStream : public TrophyHeapObject {
 public:
-	virtual ~TrophyOutputStream() {}
+	virtual ~TrophyOutputStream() = 0;
 	virtual int Write(TrophyHandle *handle, const void *srcBuf, SceSize size,
 			  SceSize *outWritten) = 0;
 };
 
+inline TrophyOutputStream::~TrophyOutputStream() {}
+
 class TrophyHashSink : public TrophyHeapObject {
 public:
-	virtual ~TrophyHashSink() {}
+	virtual ~TrophyHashSink() = 0;
 	virtual int Update(const void *bytes, SceSize size) = 0;
 };
+
+inline TrophyHashSink::~TrophyHashSink() {}
 
 /* Buffered reader over a TrophyInputStream (0x812EA8DC..0x812EAE33) */
 class TrophyReadBuffer {

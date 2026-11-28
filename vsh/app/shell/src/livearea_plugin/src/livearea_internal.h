@@ -568,9 +568,22 @@ extern int shellAppEventServerRemoveListener(int type, int (*callback)(int, cons
 extern int consoleInfoFileAddInt(int index, SceUInt32 value, int mode);	/* 0x81376D36 */
 
 /* NetCtlInt network hold / connection request */
-extern void netCtlIntAcquire(void);					/* 0x8120EE1E */
-extern void netCtlIntRelease(void);					/* 0x8120EE3C */
-extern void netCtlIntRequestConnect(void);				/* 0x8120EF44 */
+extern int netCtlApiIncActiveRef(void);
+extern int netCtlApiDecActiveRef(void);
+extern "C" int netCtlApiResetExclusivePrompt(void);
+
+static inline __attribute__((always_inline)) void netCtlIntAcquire(void)
+{
+	netCtlApiIncActiveRef();
+}
+static inline __attribute__((always_inline)) void netCtlIntRelease(void)
+{
+	netCtlApiDecActiveRef();
+}
+static inline __attribute__((always_inline)) void netCtlIntRequestConnect(void)
+{
+	netCtlApiResetExclusivePrompt();
+}
 
 /* NP Manager sign-in state & online ID */
 extern int npManagerRegisterStateCallback(void (*callback)(int), void *userdata); /* 0x8132781C */
