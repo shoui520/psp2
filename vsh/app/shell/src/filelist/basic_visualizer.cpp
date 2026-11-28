@@ -152,10 +152,6 @@ BasicVisualizer::BasicVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 	AttachListItemEvents(item);
 }
 
-BasicVisualizer::~BasicVisualizer()
-{
-}
-
 } /* namespace filelist */
 
 class ShellListItemBase;
@@ -412,25 +408,30 @@ void BasicVisualizer::DecideHandler(int eventId, paf::ui::Handler *handler,
 	static_cast<BasicVisualizer *>(userdata)->OnDecide(eventId, handler, event);
 }
 
-/* 0x8134B7E8 */
-void BasicVisualizer::OnDecide(int eventId, paf::ui::Handler *handler, paf::ui::Event *event)
+static inline void DispatchFocusEvent(paf::ui::Widget *listItem, paf::ui::Event *event)
 {
-	(void)eventId;
-	(void)handler;
 	if (event == NULL || (event->m_type & paf::ui::Event::ROUTE_TERM) == 0)
 		return;
 
 	paf::ui::Widget::FocusSearchInfo searchInfo(255);
-	paf::ui::Widget *target = m_listItem->SetFocusOption(&searchInfo, 1);
+	paf::ui::Widget *target = listItem->SetFocusOption(&searchInfo, 1);
 	if (target != NULL) {
 		paf::ui::Event forwarded(*event);
 		forwarded.m_target = target;
 		forwarded.m_type = (forwarded.m_type & 0xFF00FFFFu) |
 				   paf::ui::Event::MODE_DISPATCH |
 				   paf::ui::Event::ROUTE_TERM;
-		m_listItem->m_env->m_ev_queue.PushFront(forwarded);
+		listItem->m_env->m_ev_queue.PushFront(forwarded);
 		event->Consume();
 	}
+}
+
+/* 0x8134B7E8 */
+void BasicVisualizer::OnDecide(int eventId, paf::ui::Handler *handler, paf::ui::Event *event)
+{
+	(void)eventId;
+	(void)handler;
+	DispatchFocusEvent(m_listItem, event);
 }
 
 /* 0x8134B8CA */
@@ -442,7 +443,9 @@ void BasicVisualizer::KeyEventHandler(int eventId, paf::ui::Handler *handler,
 
 void BasicVisualizer::OnKeyEvent(int eventId, paf::ui::Handler *handler, paf::ui::Event *event)
 {
-	OnDecide(eventId, handler, event);
+	(void)eventId;
+	(void)handler;
+	DispatchFocusEvent(m_listItem, event);
 }
 
 /* 0x8134B8E0 */

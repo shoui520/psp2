@@ -629,6 +629,9 @@ public:
 	bool HasTrophyUnlock(int trophyId) const;
 	int FindTrophyUnlock(int trophyId, uint64_t *outServerTick, int *outUnlocked) const;
 	void GetLastUpdated(uint64_t *outTick) const;
+	uint32_t GetPairedTransCount() const;
+	int GetPairedTransStatus(uint32_t index, TrophyTransBatchEntry *outEntry,
+				 bool *outAccepted) const;
 	TrophySyncResultPayload *GetPayload() const { return m_payload; }
 
 	TrophySyncTitleResultBase *m_next;
@@ -637,15 +640,6 @@ public:
 
 protected:
 	TrophySyncResultPayload *m_payload;
-};
-
-class TrophySyncTitleResult : public TrophySyncTitleResultBase {
-public:
-	TrophySyncTitleResult() {}
-
-	uint32_t GetPairedTransCount() const;
-	int GetPairedTransStatus(uint32_t index, TrophyTransBatchEntry *outEntry,
-				 bool *outAccepted) const;
 };
 
 class TrophySyncSessionBase : public TrophyHeapObject {
@@ -660,7 +654,17 @@ public:
 	void ClearResults();
 	void ClearAll();
 	int ExecuteSyncRpc(TrophyHandle *handle, TrophyNetClient *netClient, const SceNpId *npId);
+	int AddTitle(const TrophyCommId *commId, uint32_t maxTransEntries,
+		     TrophySyncTitleRequestBase **outRequest);
+	int ExecuteWithFilter(TrophyHandle *handle, TrophyNetClient *netClient,
+			      const SceNpId *npId);
 	void SetTimeouts(const TrophyHttpTimeouts *timeouts) { m_timeouts = *timeouts; }
+
+private:
+	int FetchServerConf(TrophyHandle *handle, TrophyHttpTemplate *httpTemplate,
+			    const TrophyCommId *commId, TrophyConfData **outConfData);
+	int ValidateTitleForSync(TrophyHandle *handle, TrophyNetClient *netClient,
+				 TrophySyncTitleRequestBase *request, bool *outShouldSync);
 
 protected:
 	TrophySyncTitleRequestBase *m_reqHead;
@@ -670,22 +674,6 @@ protected:
 	uint32_t m_reqCount;
 	uint32_t m_resCount;
 	TrophyHttpTimeouts m_timeouts;
-};
-
-class TrophyNetSyncBatch : public TrophySyncSessionBase {
-public:
-	TrophyNetSyncBatch() {}
-
-	int AddTitle(const TrophyCommId *commId, uint32_t maxTransEntries,
-		     TrophySyncTitleRequestBase **outRequest);
-	int ExecuteWithFilter(TrophyHandle *handle, TrophyNetClient *netClient,
-			      const SceNpId *npId);
-
-private:
-	int FetchServerConf(TrophyHandle *handle, TrophyHttpTemplate *httpTemplate,
-			    const TrophyCommId *commId, TrophyConfData **outConfData);
-	int ValidateTitleForSync(TrophyHandle *handle, TrophyNetClient *netClient,
-				 TrophySyncTitleRequestBase *request, bool *outShouldSync);
 };
 
 /* SFM RSA-1024 + HMAC-SHA1 signature verifier (0x812CC5F0..0x812CC680, 0x812E189C..0x812E1A4F) */

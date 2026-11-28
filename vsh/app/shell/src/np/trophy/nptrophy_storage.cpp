@@ -2474,7 +2474,7 @@ int TrophyUserStorage::PrepareUploadSyncSession(TrophyHandle *handle,
 						TrophySyncSessionBase *syncSession)
 {
 	TrophySyncTitleRequestBase *req = NULL;
-	int ret = static_cast<TrophyNetSyncBatch *>(syncSession)->AddTitle(m_commId, 128, &req);
+	int ret = syncSession->AddTitle(m_commId, 128, &req);
 	if (ret < 0)
 		return ret;
 	return m_transFile.PopulateUploadBatch(handle, req);
@@ -3451,7 +3451,7 @@ int TrophyTitleStorage::BuildInitialSyncSession(TrophyHandle *handle,
 	if (ret < 0 || !npTrophyIsValidNpEnvironment(env))
 		return ret < 0 ? ret : 0;
 
-	TrophyNetSyncBatch *session = new TrophyNetSyncBatch();
+	TrophySyncSessionBase *session = new TrophySyncSessionBase();
 	if (session == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -3484,7 +3484,7 @@ int TrophyTitleStorage::BuildDownloadSyncSession(TrophyHandle *handle,
 	if (ret < 0 || !npTrophyIsValidNpEnvironment(env))
 		return ret < 0 ? ret : 0;
 
-	TrophyNetSyncBatch *session = new TrophyNetSyncBatch();
+	TrophySyncSessionBase *session = new TrophySyncSessionBase();
 	if (session == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -3544,7 +3544,7 @@ int TrophyTitleStorage::BuildPeriodicSyncSession(TrophyHandle *handle, const Tro
 	if (!shouldSync)
 		return 0;
 
-	TrophyNetSyncBatch *session = new TrophyNetSyncBatch();
+	TrophySyncSessionBase *session = new TrophySyncSessionBase();
 	if (session == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -3574,7 +3574,7 @@ int TrophyTitleStorage::BuildUploadSyncSession(TrophyHandle *handle,
 	if (ret < 0 || !npTrophyIsValidNpEnvironment(env))
 		return ret < 0 ? ret : 0;
 
-	TrophyNetSyncBatch *session = new TrophyNetSyncBatch();
+	TrophySyncSessionBase *session = new TrophySyncSessionBase();
 	if (session == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 

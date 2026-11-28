@@ -2973,7 +2973,7 @@ void TrophySyncTitleResultBase::GetLastUpdated(uint64_t *outTick) const
 }
 
 /* 0x812D8708 */
-uint32_t TrophySyncTitleResult::GetPairedTransCount() const
+uint32_t TrophySyncTitleResultBase::GetPairedTransCount() const
 {
 	const TrophySyncTitleRequest *req =
 		static_cast<const TrophySyncTitleRequest *>(m_pairedRequest);
@@ -2981,7 +2981,7 @@ uint32_t TrophySyncTitleResult::GetPairedTransCount() const
 }
 
 /* 0x812D8712 */
-int TrophySyncTitleResult::GetPairedTransStatus(uint32_t index, TrophyTransBatchEntry *outEntry,
+int TrophySyncTitleResultBase::GetPairedTransStatus(uint32_t index, TrophyTransBatchEntry *outEntry,
 						bool *outAccepted) const
 {
 	const TrophySyncTitleRequest *req =
@@ -3161,7 +3161,7 @@ int TrophySyncSessionBase::ExecuteSyncRpc(TrophyHandle *handle, TrophyNetClient 
 }
 
 /* 0x812D8168 */
-int TrophyNetSyncBatch::AddTitle(const TrophyCommId *commId, uint32_t maxTransEntries,
+int TrophySyncSessionBase::AddTitle(const TrophyCommId *commId, uint32_t maxTransEntries,
 				 TrophySyncTitleRequestBase **outRequest)
 {
 	*outRequest = NULL;
@@ -3181,7 +3181,7 @@ int TrophyNetSyncBatch::AddTitle(const TrophyCommId *commId, uint32_t maxTransEn
 }
 
 /* 0x812D81E8 */
-int TrophyNetSyncBatch::FetchServerConf(TrophyHandle *handle, TrophyHttpTemplate *httpTemplate,
+int TrophySyncSessionBase::FetchServerConf(TrophyHandle *handle, TrophyHttpTemplate *httpTemplate,
 					const TrophyCommId *commId, TrophyConfData **outConfData)
 {
 	TrophyNetConfStream confStream;
@@ -3205,7 +3205,7 @@ int TrophyNetSyncBatch::FetchServerConf(TrophyHandle *handle, TrophyHttpTemplate
 }
 
 /* 0x812D82D2 */
-int TrophyNetSyncBatch::ValidateTitleForSync(TrophyHandle *handle, TrophyNetClient *netClient,
+int TrophySyncSessionBase::ValidateTitleForSync(TrophyHandle *handle, TrophyNetClient *netClient,
 					     TrophySyncTitleRequestBase *request,
 					     bool *outShouldSync)
 {
@@ -3234,7 +3234,7 @@ int TrophyNetSyncBatch::ValidateTitleForSync(TrophyHandle *handle, TrophyNetClie
 }
 
 /* 0x812D83BC */
-int TrophyNetSyncBatch::ExecuteWithFilter(TrophyHandle *handle, TrophyNetClient *netClient,
+int TrophySyncSessionBase::ExecuteWithFilter(TrophyHandle *handle, TrophyNetClient *netClient,
 					  const SceNpId *npId)
 {
 	TrophySyncTitleRequestBase *cur = m_reqHead;
@@ -3265,7 +3265,7 @@ int TrophyNetSyncBatch::ExecuteWithFilter(TrophyHandle *handle, TrophyNetClient 
 	}
 
 	for (TrophySyncTitleRequestBase *req = m_reqHead; req != NULL; req = req->m_next) {
-		TrophySyncTitleResult *res = new TrophySyncTitleResult();
+		TrophySyncTitleResultBase *res = new TrophySyncTitleResultBase();
 		if (res == NULL) {
 			ClearResults();
 			return NP_TROPHY_ERR_OUT_OF_MEMORY;

@@ -77,10 +77,6 @@ Live2Visualizer::Live2Visualizer(
 	m_recordJobSlots.SetRemovedFunction(RecordJobRemovedCallback, this);
 }
 
-Live2Visualizer::~Live2Visualizer()
-{
-}
-
 /* 0x8134D748 */
 void Live2Visualizer::RequestRecordUpdate()
 {

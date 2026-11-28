@@ -32,13 +32,6 @@ ConsoleInfoProcFile::ConsoleInfoProcFile(const char *titleId)
 	}
 }
 
-/* (0x814146CC, 0x814146F8: placed with the code the build shares) the record open written
-   back */
-ConsoleInfoProcFile::~ConsoleInfoProcFile()
-{
-	ConsoleInfoFile::Write(m_last, &m_record, 2);
-}
-
 /* (0x810E7DFE) */
 int ConsoleInfoProcFile::Start(const ConsoleInfoMiEvent *event)
 {

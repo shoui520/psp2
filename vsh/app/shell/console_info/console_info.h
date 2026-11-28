@@ -259,7 +259,10 @@ class ConsoleInfoProcFile : public ConsoleInfoFile {
 public:
 	ConsoleInfoProcFile(const char *titleId);
 
-	virtual ~ConsoleInfoProcFile();
+	virtual ~ConsoleInfoProcFile()
+	{
+		ConsoleInfoFile::Write(m_last, &m_record, 2);
+	}
 
 	virtual void GetPath(char *path);
 	virtual int Start(const ConsoleInfoMiEvent *event);

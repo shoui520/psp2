@@ -547,7 +547,7 @@ public:
 
 	BasicVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 			const paf::IDParam &templateId, const paf::IDParam &itemId);
-	virtual ~BasicVisualizer();
+	virtual ~BasicVisualizer() {}
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;
@@ -602,7 +602,7 @@ public:
 	Live2Visualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 			const paf::IDParam &templateId, const paf::IDParam &itemId,
 			const paf::common::SharedPtr<Live2Iterator> &iterator, SceInt64 cellId);
-	virtual ~Live2Visualizer();
+	virtual ~Live2Visualizer() {}
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;

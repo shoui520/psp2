@@ -804,10 +804,6 @@ MediaListBase::MediaListBase(MediaEntryPool *entryPool, OrderListFactory *orderF
     }
 }
 
-MediaListBase::~MediaListBase()
-{
-}
-
 int MediaListBase::getListId() const
 {
     return m_listId;

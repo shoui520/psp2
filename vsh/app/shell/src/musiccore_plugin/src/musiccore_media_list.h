@@ -185,7 +185,7 @@ public:
 class MediaListBase {
 public:
     MediaListBase(MediaEntryPool *entryPool, OrderListFactory *orderFactory);
-    virtual ~MediaListBase();
+    virtual ~MediaListBase() {}
 
     virtual int checkOrderListStatus(int *outPrevId, uint8_t *outAllocated);
     virtual int releaseOrderList(uint8_t clearOwner);

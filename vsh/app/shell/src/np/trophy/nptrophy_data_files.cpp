@@ -1972,7 +1972,7 @@ int TrophyTransDataFile::ApplySyncResults(TrophyHandle *handle,
 					  NpTrophyFlagArray *outSyncedTrophies)
 {
 	sceClibMemset(outSyncedTrophies, 0, sizeof(*outSyncedTrophies));
-	const TrophySyncTitleResult *syncResult = static_cast<const TrophySyncTitleResult *>(result);
+	const TrophySyncTitleResultBase *syncResult = result;
 	int totalCount = static_cast<int>(syncResult->GetPairedTransCount());
 
 	uint32_t fields[4];
