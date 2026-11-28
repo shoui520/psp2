@@ -1939,7 +1939,7 @@ static int replayFriendPresencesOffline(NpImpsUtilSessionHolder *holder, IPMI::S
 }
 
 /* 0x8143D184 */
-static int replayFriendPresencesOnline(NpImpsUtilSessionHolder *holder, IPMI::Session *session,
+static inline __attribute__((always_inline)) int replayFriendPresencesOnline(NpImpsUtilSessionHolder *holder, IPMI::Session *session,
 				       NpImpsCacheFriendPtr **handles, SceUInt32 count)
 {
 	int ret = 0;

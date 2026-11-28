@@ -1475,7 +1475,7 @@ static void popupListOnClipTimerEnd(int32_t type, ui::Handler *self, ui::Event *
 }
 
 /* Measure single-label button text width, shrinking or wrapping if over max width (0x81347D4A) */
-static void measureSingleLabelWidth(PopupListInstance *inst, ui::Widget *buttonWidget)
+static inline __attribute__((always_inline)) void measureSingleLabelWidth(PopupListInstance *inst, ui::Widget *buttonWidget)
 {
 	graph::TextObj *textObj = static_cast<graph::TextObj *>(
 		buttonWidget->GetDrawObj(ui::Button::OBJ_LABEL));

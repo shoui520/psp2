@@ -1064,7 +1064,7 @@ static int keepAliveGetWait(const NpRtKeepAlive *ka, SceUInt8 *outEnabled,
 }
 
 /* 0x81315776 */
-static int keepAliveTick(NpRtKeepAlive *ka, NpRtXmppClient *client, int forceSend)
+static inline __attribute__((always_inline)) int keepAliveTick(NpRtKeepAlive *ka, NpRtXmppClient *client, int forceSend)
 {
 	if (ka->intervalUsec < 0)
 		return 0;
@@ -1263,7 +1263,7 @@ static int tcpConnect(NpRtXmppClient *client, const char *host, SceUInt16 port)
 }
 
 /* 0x81316B30 */
-static int tcpAbort(NpRtXmppClient *client, int abortMask)
+static inline __attribute__((always_inline)) int tcpAbort(NpRtXmppClient *client, int abortMask)
 {
 	if (client->netBase.resolverId < 0 && client->netBase.socketId < 0)
 		return NP_RT_CORE_ERR_NET_NOT_OPEN;
@@ -1624,7 +1624,7 @@ static int sslTransportSetSendTimeout(NpRtXmppClient *client, int timeoutUsec)
 	return 0;
 }
 
-static int validateStreamOpenHeader(BxceDocument *doc)
+static inline __attribute__((always_inline)) int validateStreamOpenHeader(BxceDocument *doc)
 {
 	BxceNodeId root = ScebXCe_CED6BECF(doc);
 	const char *xmlnsVal = NULL;

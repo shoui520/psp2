@@ -388,7 +388,7 @@ static int unlockPsButtonEventHandler(SceUID clientPid)
 }
 
 /* 0x812497E4 */
-static int asyncLockCompletionTrampoline(void *userData)
+static inline __attribute__((always_inline)) int asyncLockCompletionTrampoline(void *userData)
 {
 	(void)userData;
 	return thread::SyncCall::main_thread_synccall.Call(notifyAsyncLockStepDone, NULL);

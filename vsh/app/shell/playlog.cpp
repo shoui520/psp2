@@ -272,7 +272,7 @@ PlaylogManager::~PlaylogManager()
 }
 
 /* 0x81233F92 */
-PlaylogManager *PlaylogManager::GetInstance()
+inline __attribute__((always_inline)) PlaylogManager *PlaylogManager::GetInstance()
 {
 	static PlaylogManager instance;
 	return &instance;

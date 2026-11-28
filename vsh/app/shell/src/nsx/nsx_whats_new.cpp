@@ -458,7 +458,7 @@ static bool processWhatsNewSpaces(paf::common::SharedPtr<paf::File> outFile,
 }
 
 /* 0x8122E91C */
-static bool writeWhatsNewXmlFooter(paf::common::SharedPtr<paf::File> outFile)
+static inline __attribute__((always_inline)) bool writeWhatsNewXmlFooter(paf::common::SharedPtr<paf::File> outFile)
 {
 	static const char kFooterText[] = "</spc></nsx>";
 	outFile->Write(kFooterText, sizeof(kFooterText) - 1);

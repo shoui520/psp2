@@ -111,7 +111,7 @@ struct TransSlotRecord {
 	} body;
 };
 
-static void encodeTransHeader(const TransHeaderRecord *host, TransHeaderRecord *disk)
+static inline __attribute__((always_inline)) void encodeTransHeader(const TransHeaderRecord *host, TransHeaderRecord *disk)
 {
 	sceClibMemset(disk, 0, sizeof(*disk));
 	sceClibMemcpy_safe(disk->commIdText, host->commIdText, sizeof(disk->commIdText));
@@ -122,7 +122,7 @@ static void encodeTransHeader(const TransHeaderRecord *host, TransHeaderRecord *
 	sceClibMemcpy_safe(disk->serverTag, host->serverTag, sizeof(disk->serverTag));
 }
 
-static void decodeTransHeader(const TransHeaderRecord *disk, TransHeaderRecord *host)
+static inline __attribute__((always_inline)) void decodeTransHeader(const TransHeaderRecord *disk, TransHeaderRecord *host)
 {
 	sceClibMemset(host, 0, sizeof(*host));
 	sceClibMemcpy_safe(host->commIdText, disk->commIdText, sizeof(host->commIdText));
@@ -301,7 +301,7 @@ static inline __attribute__((always_inline)) void decodeTitleProgress(const Titl
 		      sizeof(host->unlockedMaskPacked));
 }
 
-static uint32_t sanitizeTitleFlags(uint32_t rawFlags)
+static inline __attribute__((always_inline)) uint32_t sanitizeTitleFlags(uint32_t rawFlags)
 {
 	uint32_t out = 0;
 	if ((rawFlags & 0x0001u) != 0)

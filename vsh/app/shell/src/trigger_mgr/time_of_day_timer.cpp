@@ -125,7 +125,7 @@ public:
 	SceUInt32 m_timerSlot;
 };
 
-RegisterTimeOfDayTimerJob::RegisterTimeOfDayTimerJob(IPMI::Session *session, SceUInt32 requestId,
+inline __attribute__((always_inline)) RegisterTimeOfDayTimerJob::RegisterTimeOfDayTimerJob(IPMI::Session *session, SceUInt32 requestId,
 						     const char *targetTitleId,
 						     const TriggerTimeOfDayTimerParam *timerParam,
 						     SceUInt32 timerSlot, bool useCallback)
@@ -244,7 +244,7 @@ public:
 	SceUInt32 m_timerSlot;
 };
 
-UnregisterTimeOfDayTimerJob::UnregisterTimeOfDayTimerJob(IPMI::Session *session,
+inline __attribute__((always_inline)) UnregisterTimeOfDayTimerJob::UnregisterTimeOfDayTimerJob(IPMI::Session *session,
 							 SceUInt32 requestId, SceUInt32 timerSlot,
 							 bool isDaily, bool useCallback)
 	: TriggerIpcJobBase("SceTriggerMgrJob", session, requestId, useCallback),
@@ -393,7 +393,7 @@ public:
 	bool m_isDaily;
 };
 
-GetTimeOfDayTimerLastErrorJob::GetTimeOfDayTimerLastErrorJob(IPMI::Session *session,
+inline __attribute__((always_inline)) GetTimeOfDayTimerLastErrorJob::GetTimeOfDayTimerLastErrorJob(IPMI::Session *session,
 							     SceUInt32 requestId,
 							     SceUInt32 timerSlot, bool isDaily,
 							     bool useCallback)
@@ -450,7 +450,7 @@ public:
 	SceUInt32 m_timerSlot;
 };
 
-RegisterDailyTimerJob::RegisterDailyTimerJob(IPMI::Session *session, SceUInt32 requestId,
+inline __attribute__((always_inline)) RegisterDailyTimerJob::RegisterDailyTimerJob(IPMI::Session *session, SceUInt32 requestId,
 					     const char *targetTitleId,
 					     const TriggerDailyTimerParam *timerParam,
 					     SceUInt32 timerSlot, bool useCallback)

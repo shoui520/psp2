@@ -23,7 +23,7 @@ static const int kTrophyOpenFlagsReadWrite = 0x00010003;/* 65539 */
 static const SceMode kTrophyFileMode = 6;
 static const int kRtcErrNotInitialized = -2145054718;	/* 0x80251002 */
 
-static bool isStorageFileSystemError(int err)
+static inline __attribute__((always_inline)) bool isStorageFileSystemError(int err)
 {
 	return (((uint32_t)err >> 16) & 0x0FFFu) == 0x14u;
 }

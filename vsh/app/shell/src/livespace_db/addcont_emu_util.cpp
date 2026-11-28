@@ -90,7 +90,7 @@ int shellAddcontCheckInstalled(const char *addcontTitleId, int *outOnMemoryCard)
 }
 
 /* (0x81371F32) Returns 1 if addcontTitleId matches any INSTALL_DIR_ADDCONT* of appTitleId */
-int shellAddcontMatchAppTitle(const char *addcontTitleId, const char *appTitleId)
+inline __attribute__((always_inline)) int shellAddcontMatchAppTitle(const char *addcontTitleId, const char *appTitleId)
 {
 	if (addcontTitleId == NULL || appTitleId == NULL)
 		return 0;

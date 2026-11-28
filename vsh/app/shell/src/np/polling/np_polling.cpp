@@ -445,13 +445,13 @@ static int pipeSendAbort(SceUID *pipeId)
 }
 
 /* 0x8130D320 */
-static int sessionLock(NpPollingSession *session)
+static inline __attribute__((always_inline)) int sessionLock(NpPollingSession *session)
 {
 	return npRtLockLwMutex(&session->mutex);
 }
 
 /* 0x8130D334 */
-static int sessionUnlock(NpPollingSession *session, int lockState)
+static inline __attribute__((always_inline)) int sessionUnlock(NpPollingSession *session, int lockState)
 {
 	return npRtUnlockLwMutex(&session->mutex, lockState);
 }

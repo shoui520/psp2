@@ -201,7 +201,7 @@ static void showWidgetNow(paf::ui::Widget *widget)
 	ScePafWidget_FF5BC957(widget, NULL, 2, 0.0f, NULL);
 }
 
-static void showWidgetWithTimer(paf::ui::Widget *widget, paf::Timer *timer)
+static inline __attribute__((always_inline)) void showWidgetWithTimer(paf::ui::Widget *widget, paf::Timer *timer)
 {
 	if (!widget->m_transition_complete) {
 		widget->m_transition = 0xFF;
@@ -219,7 +219,7 @@ static void hideWidgetNow(paf::ui::Widget *widget)
 	ScePafWidget_4588699E(widget, NULL, 2, 0.0f, NULL);
 }
 
-static void hideWidgetWithTimer(paf::ui::Widget *widget, paf::Timer *timer)
+static inline __attribute__((always_inline)) void hideWidgetWithTimer(paf::ui::Widget *widget, paf::Timer *timer)
 {
 	widget->m_transition_complete = false;
 	widget->m_transition = 0xFF;
@@ -1680,7 +1680,7 @@ static void ensureModeWatermarkText(TopWindow *window)
 }
 
 /* 0x81273ED6 */
-static void loadHomeBgmFromTheme(void)
+static inline __attribute__((always_inline)) void loadHomeBgmFromTheme(void)
 {
 	paf::string themeBgmPath;
 	const char *bgmUri = "pd0:data/systembgm/home.at9";

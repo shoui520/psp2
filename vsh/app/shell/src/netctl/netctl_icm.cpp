@@ -2007,7 +2007,7 @@ int netCtlAdhocGetInfoImpl(NetCtlChannel *ch, int state, int code, void *outInfo
 }
 
 /* 0x81217332 */
-static int netCtlWlanConnectOnce(NetCtlChannel *ch)
+static inline __attribute__((always_inline)) int netCtlWlanConnectOnce(NetCtlChannel *ch)
 {
 	NetCtlWlanConnectRequest req;
 	SceUInt8 outBuf[2240];

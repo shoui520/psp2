@@ -39,7 +39,7 @@ static int npDrmSyncJoinCb(NpDrmPipelineState *pipeline, SceUInt32 slotMask, voi
 	return 0;
 }
 
-static SceUInt64 readPerfStamp(void)
+static inline __attribute__((always_inline)) SceUInt64 readPerfStamp(void)
 {
 	if ((g_npDrmInstallPerf.enabled & 0xFFULL) == 0) {
 		return 0ULL;
@@ -47,7 +47,7 @@ static SceUInt64 readPerfStamp(void)
 	return (SceUInt64)sceKernelGetSystemTimeWide();
 }
 
-static void recordPerfStep(SceUInt64 *accumulator)
+static inline __attribute__((always_inline)) void recordPerfStep(SceUInt64 *accumulator)
 {
 	SceUInt64 now = readPerfStamp();
 
@@ -69,7 +69,7 @@ static SceUInt64 getThreadRunClocks(SceUID threadId)
 	return info.runClocks.quad;
 }
 
-static SceUInt32 swapBe32(SceUInt32 value)
+static inline __attribute__((always_inline)) SceUInt32 swapBe32(SceUInt32 value)
 {
 	return ((value & 0x000000FFU) << 24)
 		| ((value & 0x0000FF00U) << 8)
@@ -77,7 +77,7 @@ static SceUInt32 swapBe32(SceUInt32 value)
 		| ((value & 0xFF000000U) >> 24);
 }
 
-static int lookupSlotContext(int handle, NpDrmInstallContext **outCtx)
+static inline __attribute__((always_inline)) int lookupSlotContext(int handle, NpDrmInstallContext **outCtx)
 {
 	int slotIndex = handle - NPDRM_PKG_HANDLE_BASE;
 

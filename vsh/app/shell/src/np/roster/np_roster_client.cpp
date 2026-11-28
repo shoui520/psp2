@@ -538,7 +538,7 @@ static void freeBase64Ticket(char *ticketStr)
 }
 
 /* Shared chunk-streaming response reader loop */
-static int streamAndParseResponse(SceUInt32 reqId)
+static inline __attribute__((always_inline)) int streamAndParseResponse(SceUInt32 reqId)
 {
 	SceUInt8 isFinal = 0;
 	for (;;) {

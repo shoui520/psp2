@@ -54,7 +54,7 @@ static void onErrorDialogPowerKey(void *userData);
 static void onErrorDialogTabLeave(SceInt32 eventType, void *sender, SceInt32 eventArg,
 				  void *userData);
 
-static void dismissErrorDialogAndDeleteTab(AppCheckCancelContext *ctx)
+static inline __attribute__((always_inline)) void dismissErrorDialogAndDeleteTab(AppCheckCancelContext *ctx)
 {
 	paf::thread::RMutex::main_thread_mutex.Lock();
 	if (ctx == NULL) {

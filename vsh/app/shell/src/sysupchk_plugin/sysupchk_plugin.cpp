@@ -774,7 +774,7 @@ static paf::wstring sysupchkDefaultGetVersionString(void)
 }
 
 /* 0x81363DFA: check downloaded PUP on ud0:/PSP2UPDATE */
-static int sysupchkCheckUd0Pup(SceUInt32 requiredVersion, SceUInt32 *outVersion)
+static inline __attribute__((always_inline)) int sysupchkCheckUd0Pup(SceUInt32 requiredVersion, SceUInt32 *outVersion)
 {
 	paf::string pupInfoPath("ud0:/PSP2UPDATE");
 	pupInfoPath += "/";

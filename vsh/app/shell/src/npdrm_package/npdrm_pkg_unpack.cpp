@@ -122,7 +122,7 @@ static int preadExact(SceUID fd, void *buf, SceSize size, SceOff offset)
 	return ((SceSize)got == size) ? 0 : SCE_NPDRM_PKG_ERROR_SHORT_READ;
 }
 
-static int writeStatFileWithIo(NpDrmStatFile *statFile, NpDrmIoHandle *ioHandle,
+static inline __attribute__((always_inline)) int writeStatFileWithIo(NpDrmStatFile *statFile, NpDrmIoHandle *ioHandle,
 	SceSize rootDirLen, SceSize *pathLenOut, const NpDrmPkgMeta *pkgMeta)
 {
 	int openFlags = ((pkgMeta->openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0) ? 67074 : 1538;
@@ -161,7 +161,7 @@ static int isHwAccelEnabled(const NpDrmPkgMeta *pkgMeta)
 	return 0;
 }
 
-static int updateSha1WithAccel(SceSha1Context *sha1Ctx, SceUInt64 *hashedBytes,
+static inline __attribute__((always_inline)) int updateSha1WithAccel(SceSha1Context *sha1Ctx, SceUInt64 *hashedBytes,
 	const SceUInt8 *src, SceSize size, const NpDrmPkgMeta *pkgMeta)
 {
 	if (!isHwAccelEnabled(pkgMeta)) {
@@ -217,7 +217,7 @@ static int updateSha1WithAccel(SceSha1Context *sha1Ctx, SceUInt64 *hashedBytes,
 	return 0;
 }
 
-static int updateSha256Segment(SceSha256Context *sha256Ctx, SceUInt64 *hashedBytes,
+static inline __attribute__((always_inline)) int updateSha256Segment(SceSha256Context *sha256Ctx, SceUInt64 *hashedBytes,
 	const SceUInt8 *src, SceSize size, const NpDrmPkgMeta *pkgMeta)
 {
 	int doHash = ((pkgMeta->openFlags & NPDRM_OPEN_FLAG_SKIP_BODY_HASH) == 0
@@ -290,7 +290,7 @@ static int compareBytesConst(const SceUInt8 *lhs, const SceUInt8 *rhs, SceSize l
 	return diff;
 }
 
-static int writeTailSegment(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor,
+static inline __attribute__((always_inline)) int writeTailSegment(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor,
 	SceUInt64 segmentLimit)
 {
 	if (cursor->offset >= segmentLimit || cursor->length == 0) {

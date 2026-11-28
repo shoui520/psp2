@@ -141,7 +141,7 @@ public:
 typedef char PsmUpdateJobSizeCheck[sizeof(PsmUpdateJob) == 72 ? 1 : -1];
 
 /* (0x8129ACBE) */
-PsmUpdateJob::PsmUpdateJob(const paf::string &titleId, SceInt32 pageKey)
+inline __attribute__((always_inline)) PsmUpdateJob::PsmUpdateJob(const paf::string &titleId, SceInt32 pageKey)
 	: paf::job::JobItem("PsmUpdateJob", NULL),
 	  m_waitDialogId(-1),
 	  m_busyHeld(false),

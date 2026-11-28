@@ -1292,7 +1292,7 @@ protected:
 	RosterValueWriter m_externalResultWriter;
 };
 
-ResultSaxHandlerBase::ResultSaxHandlerBase()
+inline __attribute__((always_inline)) ResultSaxHandlerBase::ResultSaxHandlerBase()
 {
 }
 

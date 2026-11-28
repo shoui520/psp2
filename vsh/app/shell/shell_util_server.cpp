@@ -1643,7 +1643,7 @@ static int submitUsageCounterRequest(IPMI::Session *session, int requestId,
 }
 
 /* 0x8124D440 */
-static int dispatchSyncMethod(IPMI::Session *session, SceUInt32 methodId,
+static inline __attribute__((always_inline)) int dispatchSyncMethod(IPMI::Session *session, SceUInt32 methodId,
 	const IPMI::DataInfo *inList, SceUInt32 inCount,
 	IPMI::BufferInfo *outList, SceUInt32 outCount)
 {

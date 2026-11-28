@@ -1146,7 +1146,7 @@ public:
 	void *m_userData;
 };
 
-SvcCtrlJob::SvcCtrlJob(int command, SvcCtrlResultCallback callback, void *userData)
+inline __attribute__((always_inline)) SvcCtrlJob::SvcCtrlJob(int command, SvcCtrlResultCallback callback, void *userData)
 	: job::JobItem("SceTriggerMgrSvcCtrlJob", NULL),
 	  m_command(command),
 	  m_callback(callback),
@@ -1435,7 +1435,7 @@ static int enqueueGetServiceInfoJob(IPMI::Session *session, SceUInt32 requestId,
 	return 0;
 }
 
-static int enqueueSvcCtrlJob(int command, SvcCtrlJob::SvcCtrlResultCallback callback,
+static inline __attribute__((always_inline)) int enqueueSvcCtrlJob(int command, SvcCtrlJob::SvcCtrlResultCallback callback,
 			     void *userData)
 {
 	void *mem = triggerMgrHeapAlloc(sizeof(SvcCtrlJob));

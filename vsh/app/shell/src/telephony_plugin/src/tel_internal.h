@@ -274,15 +274,17 @@ private:
 /* Observer registration interface exposed by telephony_plugin slot 0 */
 class TelSmsLogicObserverInterface {
 public:
-	virtual ~TelSmsLogicObserverInterface() {}
+	virtual ~TelSmsLogicObserverInterface() = 0;
 	virtual void AddSmsObserver(TelObserver *observer) = 0;
 	virtual void RemoveSmsObserver(TelObserver *observer) = 0;
 };
 
+inline TelSmsLogicObserverInterface::~TelSmsLogicObserverInterface() {}
+
 /* Public SMS API interface exposed by telephony_plugin slot 1 */
 class TelSmsLogicApiInterface {
 public:
-	virtual ~TelSmsLogicApiInterface() {}
+	virtual ~TelSmsLogicApiInterface() = 0;
 	virtual TelephonyResult GetServiceState(int *outState) = 0;
 	virtual int SetEventCallback(TelSmsEventCallback callback, void *userData) = 0;
 	virtual int SetLegacyCallback(TelSmsLegacyCallback callback, void *userData) = 0;
@@ -294,6 +296,8 @@ public:
 	virtual int DeleteAllSms() = 0;
 	virtual int IsValidMessageBody(const paf::wstring &body) = 0;
 };
+
+inline TelSmsLogicApiInterface::~TelSmsLogicApiInterface() {}
 
 class TelSmsLogicMediator;
 class TelSmsLogicMediatorContext;
@@ -443,7 +447,7 @@ public:
 		: TelObservable(mutexName)
 	{
 	}
-	virtual ~TelSmsLogicMediatorBase() {}
+	virtual ~TelSmsLogicMediatorBase() = 0;
 
 	virtual TelephonyResult Initialize() = 0;
 	virtual TelephonyResult Terminate() = 0;
@@ -451,6 +455,8 @@ public:
 	virtual void AddSmsObserver(TelObserver *observer) { AddObserver(observer); }
 	virtual void RemoveSmsObserver(TelObserver *observer) { RemoveObserver(observer); }
 };
+
+inline TelSmsLogicMediatorBase::~TelSmsLogicMediatorBase() {}
 
 /* Full SMS mediator (0x812517EC..0x81252C9F) */
 class TelSmsLogicMediator : public TelSmsLogicMediatorBase, public TelMessageThread {
@@ -631,7 +637,7 @@ enum TelProductTargetOperator {
 class TelGeneralLogicNetCtl : public TelObservable {
 public:
 	TelGeneralLogicNetCtl() : TelObservable("SceTelGenProductOpSpecIf") {}
-	virtual ~TelGeneralLogicNetCtl() {}
+	virtual ~TelGeneralLogicNetCtl() = 0;
 
 	virtual TelephonyResult SetBbmcAdapter(TelBbmcAdapterInterface *bbmcAdapter) = 0;
 	virtual TelephonyResult Initialize() = 0;
@@ -654,6 +660,8 @@ public:
 	virtual TelephonyResult GetUpdateListUrl(paf::string *outUrl) = 0;
 };
 
+inline TelGeneralLogicNetCtl::~TelGeneralLogicNetCtl() {}
+
 class TelGeneralLogicNetCtlFactory {
 public:
 	static TelephonyResult Create(TelBbmcAdapterInterface *bbmcAdapter,
@@ -674,7 +682,7 @@ public:
 		: TelObservable(mutexName)
 	{
 	}
-	virtual ~TelGeneralLogicMediatorBase() {}
+	virtual ~TelGeneralLogicMediatorBase() = 0;
 
 	virtual TelephonyResult Initialize() = 0;
 	virtual TelephonyResult Terminate() = 0;
@@ -683,6 +691,8 @@ public:
 	virtual TelephonyModem *GetModemInterface() = 0;
 	virtual TelephonyService *GetServiceInterface() = 0;
 };
+
+inline TelGeneralLogicMediatorBase::~TelGeneralLogicMediatorBase() {}
 
 /* Full & mini general logic mediators (implemented in src/general/) */
 TelGeneralLogicMediatorBase *telCreateGeneralLogicMediator(TelBbmcAdapterInterface *bbmcAdapter,

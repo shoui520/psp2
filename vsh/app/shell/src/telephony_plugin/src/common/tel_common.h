@@ -129,9 +129,11 @@ protected:
 /* Observer interface (notified by TelObservable::NotifyObservers) */
 class TelObserver {
 public:
-	virtual ~TelObserver() {}
+	virtual ~TelObserver() = 0;
 	virtual void OnNotify(const TelEventInfo &event) = 0;
 };
+
+inline TelObserver::~TelObserver() {}
 
 /* Thread-safe observable base class */
 class TelObservable {

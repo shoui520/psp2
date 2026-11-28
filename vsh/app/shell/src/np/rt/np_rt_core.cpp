@@ -520,7 +520,7 @@ static inline __attribute__((always_inline)) void txQueueAppendExpiredLocked(NpR
 }
 
 /* 0x8131175E */
-static void txQueueTerm(NpRtTxQueue *queue)
+static inline __attribute__((always_inline)) void txQueueTerm(NpRtTxQueue *queue)
 {
 	while (queue->pendingHead != NULL) {
 		NpRtTxNode *node = queue->pendingHead;
@@ -674,7 +674,7 @@ static int txQueueFailById(NpRtTxQueue *queue, int transactionId, int errCode)
 }
 
 /* 0x81311AA0 */
-static int txQueuePeekExpired(NpRtTxQueue *queue, NpRtTxNode **outNode)
+static inline __attribute__((always_inline)) int txQueuePeekExpired(NpRtTxQueue *queue, NpRtTxNode **outNode)
 {
 	int ret = sceKernelLockLwMutex(queue->mutex, 1, NULL);
 	if (ret < 0)
@@ -818,7 +818,7 @@ static int pipeReceive(SceUID *pipeId, NpRtPipeCommand *outCmd, SceUInt32 *timeo
 }
 
 /* 0x81311E86 */
-static int pipeSendAbort(SceUID *pipeId)
+static inline __attribute__((always_inline)) int pipeSendAbort(SceUID *pipeId)
 {
 	NpRtPipeCommand cmd;
 	sceClibMemset(&cmd, 0, sizeof(cmd));
@@ -1514,7 +1514,7 @@ static void connectTimeoutCallback(void *arg)
 	npRtUnlockLwMutex(&session->mutex, lockState);
 }
 
-static int waitForSaslFeatures(NpRtSession *session)
+static inline __attribute__((always_inline)) int waitForSaslFeatures(NpRtSession *session)
 {
 	NpRtAnyStanza anyStanza;
 	anyStanza.kind = NP_RT_STANZA_KIND_NONE;
@@ -1588,7 +1588,7 @@ static int waitForSaslFeatures(NpRtSession *session)
 	return status;
 }
 
-static int fetchAuthTicket(NpRtSession *session, SceUInt8 *ticketBuf, SceSize *ioTicketSize)
+static inline __attribute__((always_inline)) int fetchAuthTicket(NpRtSession *session, SceUInt8 *ticketBuf, SceSize *ioTicketSize)
 {
 	int lockState = npRtLockLwMutex(&session->mutex);
 	if (lockState < 0)
@@ -2015,7 +2015,7 @@ static const NpRtStateHandler kSessionStateHandlers[6] = {
 };
 
 /* 0x81314176 */
-static int runSessionStateMachine(NpRtSession *session)
+static inline __attribute__((always_inline)) int runSessionStateMachine(NpRtSession *session)
 {
 	int status = 0;
 	for (;;) {

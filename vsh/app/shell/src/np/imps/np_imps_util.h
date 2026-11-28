@@ -176,10 +176,12 @@ extern void npImpsUtilFree(void *ptr);
 /* Queue overflow recovery strategy interface */
 class NpImpsQueueOverflowStrategy {
 public:
-	virtual ~NpImpsQueueOverflowStrategy() {}
+	virtual ~NpImpsQueueOverflowStrategy() = 0;
 	virtual int HandleOverflow(IPMI::Session *session, SceUInt32 queueIndex,
 				   const void *msgBuf, SceSize msgSize) = 0;
 };
+
+inline NpImpsQueueOverflowStrategy::~NpImpsQueueOverflowStrategy() {}
 
 /* Per-session event subscription and message dispatch manager (0x812F1810..0x812F3737) */
 class NpImpsUtilSessionHolder {
@@ -348,12 +350,33 @@ struct NpImpsUtilServerContext {
 	NpImpsUtilMpState *mpState;
 };
 
-/* Global accessors used between np_imps_util_server.cpp and np_imps_util_mpstate.cpp */
-extern NpImpsUtilServerContext *npImpsUtilGetServerContext(void);
-extern NpImpsUtilSessionHolder *npImpsUtilGetGameSessionHolder(void);
-extern NpImpsUtilSessionHolder *npImpsUtilGetSystemSessionHolder(void);
-extern IpmiWrapper::Server *npImpsUtilGetIpmiServer(void);
-extern NpImpsUtilMpState *npImpsUtilGetMpState(void);
+/* Global state shared between np_imps_util_server.cpp and np_imps_util_mpstate.cpp */
+extern NpImpsUtilServerContext *g_npImpsUtilServerCtx;
+extern NpImpsUtilSessionHolder *g_npImpsUtilGameSessionHolder;
+extern NpImpsUtilSessionHolder *g_npImpsUtilSystemSessionHolder;
+extern IpmiWrapper::Server *g_npImpsUtilIpmiServer;
+extern NpImpsUtilMpState *g_npImpsUtilMpState;
+
+static inline __attribute__((always_inline)) NpImpsUtilServerContext *npImpsUtilGetServerContext(void)
+{
+	return g_npImpsUtilServerCtx;
+}
+static inline __attribute__((always_inline)) NpImpsUtilSessionHolder *npImpsUtilGetGameSessionHolder(void)
+{
+	return g_npImpsUtilGameSessionHolder;
+}
+static inline __attribute__((always_inline)) NpImpsUtilSessionHolder *npImpsUtilGetSystemSessionHolder(void)
+{
+	return g_npImpsUtilSystemSessionHolder;
+}
+static inline __attribute__((always_inline)) IpmiWrapper::Server *npImpsUtilGetIpmiServer(void)
+{
+	return g_npImpsUtilIpmiServer;
+}
+static inline __attribute__((always_inline)) NpImpsUtilMpState *npImpsUtilGetMpState(void)
+{
+	return g_npImpsUtilMpState;
+}
 
 /* Presence snapshot conversion helpers (0x812F0ACA..0x812F0CCF) */
 extern void npImpsUtilDiffMyPresence(int eventType, const NpImpsSvcPresenceSnapshot *curSnap,

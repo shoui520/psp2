@@ -109,7 +109,7 @@ static int allocNextStreamId()
 	return nextId;
 }
 
-static int lookupDebugParamIndex(const char *name)
+static inline __attribute__((always_inline)) int lookupDebugParamIndex(const char *name)
 {
 	if (name == NULL)
 		return -1;

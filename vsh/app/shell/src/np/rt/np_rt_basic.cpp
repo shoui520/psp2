@@ -37,7 +37,7 @@ static const NpBasicIqNamespaceEntry kBasicIqNamespaces[] = {
 };
 
 /* 0x81316C4C */
-static int basicMutexInit(void)
+static inline __attribute__((always_inline)) int basicMutexInit(void)
 {
 	if (s_basicMutexInit > 0)
 		return NP_RT_CORE_ERR_ALREADY_INIT;

@@ -243,7 +243,7 @@ private:
 	NpImpsCacheStoreSink *m_sink;
 };
 
-ForceSyncEvent::ForceSyncEvent(int syncFlags, NpImpsCacheFriendStoreImpl *friendStore,
+inline __attribute__((always_inline)) ForceSyncEvent::ForceSyncEvent(int syncFlags, NpImpsCacheFriendStoreImpl *friendStore,
 			       NpImpsCacheBlockStoreImpl *blockStore, NpImpsCacheStoreSink *sink)
 	: m_syncFlags(syncFlags),
 	  m_friendStore(friendStore),
@@ -408,7 +408,7 @@ private:
 	NpImpsCacheNpIdSet m_targets;
 };
 
-FriendRemoveEvent::FriendRemoveEvent(NpImpsCacheFriendStoreImpl *friendStore)
+inline __attribute__((always_inline)) FriendRemoveEvent::FriendRemoveEvent(NpImpsCacheFriendStoreImpl *friendStore)
 	: m_friendStore(friendStore)
 {
 }
@@ -441,7 +441,7 @@ private:
 	int m_platform;
 };
 
-FriendPresenceEvent::FriendPresenceEvent(NpImpsCacheFriendStoreImpl *friendStore,
+inline __attribute__((always_inline)) FriendPresenceEvent::FriendPresenceEvent(NpImpsCacheFriendStoreImpl *friendStore,
 					 const SceNpId *npId, NpImpsSvcPresenceData *presence,
 					 int platform)
 	: m_friendStore(friendStore),
@@ -520,7 +520,7 @@ private:
 	NpImpsCacheStoreSink *m_sink;
 };
 
-RetryFailedSyncEvent::RetryFailedSyncEvent(NpImpsCacheCoreImpl *core,
+inline __attribute__((always_inline)) RetryFailedSyncEvent::RetryFailedSyncEvent(NpImpsCacheCoreImpl *core,
 					   NpImpsCacheFriendStoreImpl *friendStore,
 					   NpImpsCacheBlockStoreImpl *blockStore,
 					   NpImpsCacheStoreSink *sink)
@@ -577,7 +577,7 @@ private:
 	NpImpsCacheStoreSink *m_sink;
 };
 
-ImpsCoreNotificationEvent::ImpsCoreNotificationEvent(int notifyCode,
+inline __attribute__((always_inline)) ImpsCoreNotificationEvent::ImpsCoreNotificationEvent(int notifyCode,
 						     NpImpsCacheFriendStoreImpl *friendStore,
 						     NpImpsCacheBlockStoreImpl *blockStore,
 						     NpImpsCacheStoreSink *sink)
@@ -619,7 +619,7 @@ private:
 	NpImpsCacheStoreSink *m_sink;
 };
 
-ImpsCoreStateEvent::ImpsCoreStateEvent(NpImpsCacheFriendStoreImpl *friendStore,
+inline __attribute__((always_inline)) ImpsCoreStateEvent::ImpsCoreStateEvent(NpImpsCacheFriendStoreImpl *friendStore,
 				       NpImpsCacheBlockStoreImpl *blockStore,
 				       int coreState, int errorCode,
 				       NpImpsCacheStoreSink *sink)
@@ -678,7 +678,7 @@ private:
 	NpImpsCacheStoreSink *m_sink;
 };
 
-SignInSyncEvent::SignInSyncEvent(NpImpsCacheFriendStoreImpl *friendStore,
+inline __attribute__((always_inline)) SignInSyncEvent::SignInSyncEvent(NpImpsCacheFriendStoreImpl *friendStore,
 				 NpImpsCacheBlockStoreImpl *blockStore,
 				 NpImpsCacheStoreSink *sink)
 	: m_friendStore(friendStore),
@@ -789,7 +789,7 @@ private:
 	NpImpsCacheStoreSink *m_sink;
 };
 
-SignOutClearEvent::SignOutClearEvent(NpImpsCacheFriendStoreImpl *friendStore,
+inline __attribute__((always_inline)) SignOutClearEvent::SignOutClearEvent(NpImpsCacheFriendStoreImpl *friendStore,
 				     NpImpsCacheBlockStoreImpl *blockStore,
 				     NpImpsCacheStoreSink *sink)
 	: m_friendStore(friendStore),
@@ -810,7 +810,7 @@ int SignOutClearEvent::Execute()
 	return (ret >= 0) ? 0 : ret;
 }
 
-static int assignEvent(NpImpsCacheEvent **outEvent, NpImpsCacheEvent *created)
+static inline __attribute__((always_inline)) int assignEvent(NpImpsCacheEvent **outEvent, NpImpsCacheEvent *created)
 {
 	if (created == NULL)
 		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;

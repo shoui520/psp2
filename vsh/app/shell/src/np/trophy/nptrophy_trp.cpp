@@ -248,7 +248,7 @@ static int extractTrpEntry(TrophyHandle *handle, TrophyTrpArchive *archive, uint
 	return ret;
 }
 
-static bool isAllZeroDigest(const TrophySha1Digest &digest)
+static inline __attribute__((always_inline)) bool isAllZeroDigest(const TrophySha1Digest &digest)
 {
 	for (SceSize i = 0; i < sizeof(digest.bytes); ++i) {
 		if (digest.bytes[i] != 0)

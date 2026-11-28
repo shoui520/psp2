@@ -202,7 +202,7 @@ private:
  */
 class TelGeneralLogicModemInterface {
 public:
-	virtual ~TelGeneralLogicModemInterface() {}
+	virtual ~TelGeneralLogicModemInterface() = 0;
 	/* slot 2 (+0x08) */
 	virtual int StartModem() = 0;
 	/* slot 3 (+0x0C) */
@@ -236,13 +236,15 @@ public:
 	virtual int GetProductTargetOperatorCode(int *outOperator) = 0;
 };
 
+inline TelGeneralLogicModemInterface::~TelGeneralLogicModemInterface() {}
+
 /*
  * Service interface (vtable layout 0x815376C4, 82 virtual slots [0..81]).
  * Matches TelephonyServiceVtable in plugins.h and shell_svc_telephony.cpp.
  */
 class TelGeneralLogicServiceInterface {
 public:
-	virtual ~TelGeneralLogicServiceInterface() {}
+	virtual ~TelGeneralLogicServiceInterface() = 0;
 	/* slot 2 (+0x008) */
 	virtual int StopServiceForce() = 0;
 	/* slot 3 (+0x00C) */
@@ -414,6 +416,8 @@ public:
 	/* slot 81 (+0x144) */
 	virtual TelephonyResult NotifyPluginState(const char *pluginName, int stateValue) = 0;
 };
+
+inline TelGeneralLogicServiceInterface::~TelGeneralLogicServiceInterface() {}
 
 /* ------------------------------------------------------------------
  * API & event parameter containers (0x8126904C..0x812693C3)

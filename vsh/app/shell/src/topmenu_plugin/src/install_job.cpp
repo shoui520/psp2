@@ -437,7 +437,7 @@ static int checkAppStorageAvailable(const LsdbAppInfoPtr *appInfo, SceUInt8 chec
 }
 
 /* (0x8128BA92) Validate LSDB title key presence after storage/savedata check error */
-static int verifyTitleKeyPresent(int checkError, const LsdbAppInfoPtr *appInfo)
+static inline __attribute__((always_inline)) int verifyTitleKeyPresent(int checkError, const LsdbAppInfoPtr *appInfo)
 {
 	LsdbAppInfo::iterator it = (*appInfo)->find(LSDB_KEY_TITLE_ID);
 	if (it == (*appInfo)->end())

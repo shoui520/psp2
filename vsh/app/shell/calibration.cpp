@@ -163,7 +163,7 @@ struct MagnCalibContext {
 
 static MagnCalibContext s_mc;
 
-static MotionCalibQuat makeIdentityQuat(void)
+static inline __attribute__((always_inline)) MotionCalibQuat makeIdentityQuat(void)
 {
 	MotionCalibQuat q;
 	q.x = 0.0f;
@@ -173,7 +173,7 @@ static MotionCalibQuat makeIdentityQuat(void)
 	return q;
 }
 
-static MotionCalibQuat makeInitialFitQuat(void)
+static inline __attribute__((always_inline)) MotionCalibQuat makeInitialFitQuat(void)
 {
 	MotionCalibQuat q;
 	q.x = 0.0f;
@@ -454,7 +454,7 @@ static int applySphereCalibration(double residual)
 	return (ret < 0) ? ret : 0;
 }
 
-static void resetCalibrationState(bool resetTimers)
+static inline __attribute__((always_inline)) void resetCalibrationState(bool resetTimers)
 {
 	s_mc.fitCount = 0;
 	s_mc.ringWritePos = 0;

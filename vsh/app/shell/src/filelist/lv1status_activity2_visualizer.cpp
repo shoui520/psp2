@@ -199,7 +199,7 @@ ActivityStatusDialog *ActivityDialogManager::FindById(int dialogId)
 }
 
 /* 0x813564A2 */
-ActivityStatusDialog *ActivityDialogManager::FindByStatusRowid(const SceInt64 *statusRowid)
+inline __attribute__((always_inline)) ActivityStatusDialog *ActivityDialogManager::FindByStatusRowid(const SceInt64 *statusRowid)
 {
 	if (statusRowid == NULL)
 		return NULL;

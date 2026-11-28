@@ -178,13 +178,6 @@ LiveAreaUtilJobBase::LiveAreaUtilJobBase(IPMI::Session *session, SceUInt32 reqId
 	s_liveareaUtilMutex.Unlock();
 }
 
-/* 0x811B8810 */
-void *shellSvcLiveAreaJobBaseCtor(void *mem, IPMI::Session *session, SceUInt32 reqId,
-	const char *path, const char *titleId, SceUInt8 flag)
-{
-	return new (mem) LiveAreaUtilJobBase(session, reqId, path, titleId, flag);
-}
-
 /* 0x811B8826 */
 void shellSvcLiveAreaCancelSession(IPMI::Session *session)
 {
@@ -200,12 +193,9 @@ void shellSvcLiveAreaCancelSession(IPMI::Session *session)
 }
 
 /* 0x811B886C */
-int shellSvcLiveAreaUpdateJobRun(void *rawJob)
+int LiveAreaUtilUpdateJob::Run()
 {
-	struct UpdateJob : public LiveAreaUtilJobBase {
-		SceUInt64 m_ts;
-		SceUInt8 m_allowAny;
-	} *job = (UpdateJob *)rawJob;
+	LiveAreaUtilUpdateJob *job = this;
 
 	int res = 0;
 	int outFlag = 0;
@@ -270,14 +260,9 @@ static int liveareaGetAppSysVerAndType(const paf::string *titleId, int *outType)
 }
 
 /* 0x811B8B4A */
-int shellSvcLiveAreaSetContentJobRun(void *rawJob)
+int LiveAreaUtilSetContentJob::Run()
 {
-	struct SetJob : public LiveAreaUtilJobBase {
-		int m_flags;
-		SceUInt8 m_allowAny;
-		SceUInt8 m_isMulti;
-		paf::vector<paf::string> m_xmls;
-	} *job = (SetJob *)rawJob;
+	LiveAreaUtilSetContentJob *job = this;
 
 	LiTemplate *parsed = new LiTemplate();
 	paf::common::SharedPtr<int> spParsed(reinterpret_cast<int *>(parsed));
@@ -348,11 +333,9 @@ int shellSvcLiveAreaSetContentJobRun(void *rawJob)
 }
 
 /* 0x811B8E58 */
-int shellSvcLiveAreaGetTsJobRun(void *rawJob)
+int LiveAreaUtilGetTsJob::Run()
 {
-	struct GetTsJob : public LiveAreaUtilJobBase {
-		paf::string m_frameId;
-	} *job = (GetTsJob *)rawJob;
+	LiveAreaUtilGetTsJob *job = this;
 
 	SceUInt64 ts = 0;
 	int res = 0;
@@ -395,12 +378,9 @@ int shellSvcLiveAreaGetTsJobRun(void *rawJob)
 }
 
 /* 0x811B8F74 */
-int shellSvcLiveAreaGetContentJobRun(void *rawJob)
+int LiveAreaUtilGetContentJob::Run()
 {
-	struct GetContentJob : public LiveAreaUtilJobBase {
-		paf::string m_frameId;
-		SceUInt32 m_maxSize;
-	} *job = (GetContentJob *)rawJob;
+	LiveAreaUtilGetContentJob *job = this;
 
 	paf::string content;
 	int res = 0;

@@ -360,7 +360,7 @@ static int buildMessageXml(const NpRtMessageStanza *stanza, BxceDocument *doc,
 }
 
 /* 0x8131343E */
-static int appendErrorElement(BxceDocument *doc, BxceNodeId parentNode,
+static inline __attribute__((always_inline)) int appendErrorElement(BxceDocument *doc, BxceNodeId parentNode,
 			      const NpXmppErrorStanza *errStanza)
 {
 	BxceAttributeList *attrs = reinterpret_cast<BxceAttributeList *>(

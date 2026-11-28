@@ -19,11 +19,11 @@ extern int SceNpImpsUtil_NotifyShellProcess(void);
 }
 
 /* Global SceNpImpsUtil state (0x815460DC..0x81546100, 0x815C3840) */
-static NpImpsUtilServerContext *s_serverCtx = NULL;		/* 0x815460DC */
-static NpImpsUtilSessionHolder *s_gameSessionHolder = NULL;	/* 0x815460E0 */
-static NpImpsUtilSessionHolder *s_systemSessionHolder = NULL;	/* 0x815460E4 */
-static IpmiWrapper::Server *s_ipmiServer = NULL;		/* 0x815460E8 */
-static NpImpsUtilMpState *s_mpState = NULL;			/* 0x815460EC */
+NpImpsUtilServerContext *g_npImpsUtilServerCtx = NULL;		/* 0x815460DC */
+NpImpsUtilSessionHolder *g_npImpsUtilGameSessionHolder = NULL;	/* 0x815460E0 */
+NpImpsUtilSessionHolder *g_npImpsUtilSystemSessionHolder = NULL;/* 0x815460E4 */
+IpmiWrapper::Server *g_npImpsUtilIpmiServer = NULL;		/* 0x815460E8 */
+NpImpsUtilMpState *g_npImpsUtilMpState = NULL;			/* 0x815460EC */
 static SceUInt32 s_svcListenerId = 0;				/* 0x815C3840 */
 
 /* SceNpImpsSvc C facade globals (0x815460FC, 0x81546100) */
@@ -65,31 +65,6 @@ void npImpsUtilFree(void *ptr)
 		sce_paf_free(ptr);
 }
 
-NpImpsUtilServerContext *npImpsUtilGetServerContext(void)
-{
-	return s_serverCtx;
-}
-
-NpImpsUtilSessionHolder *npImpsUtilGetGameSessionHolder(void)
-{
-	return s_gameSessionHolder;
-}
-
-NpImpsUtilSessionHolder *npImpsUtilGetSystemSessionHolder(void)
-{
-	return s_systemSessionHolder;
-}
-
-IpmiWrapper::Server *npImpsUtilGetIpmiServer(void)
-{
-	return s_ipmiServer;
-}
-
-NpImpsUtilMpState *npImpsUtilGetMpState(void)
-{
-	return s_mpState;
-}
-
 /* ============================================================================
  * Queue overflow strategies (0x812F3738..0x812F37B1)
  * ============================================================================ */
@@ -120,7 +95,7 @@ public:
 	{
 		if (queueIndex == 0) {
 			SceUID processId = session->getProcessId();
-			return npImpsUtilMpStatePostEvent(s_mpState,
+			return npImpsUtilMpStatePostEvent(g_npImpsUtilMpState,
 							  NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW,
 							  processId,
 							  NP_IMPS_UTIL_ERROR_QUEUE_OVERFLOW);
@@ -1543,7 +1518,7 @@ static void onGlobalFriendList(int eventType, const SceNpId *npIds,
 {
 	(void)npIds;
 	(void)userArg;
-	if (s_systemSessionHolder == NULL || handles == NULL)
+	if (g_npImpsUtilSystemSessionHolder == NULL || handles == NULL)
 		return;
 
 	if (eventType == 1 || eventType == 2 || eventType == 4) {
@@ -1555,7 +1530,7 @@ static void onGlobalFriendList(int eventType, const SceNpId *npIds,
 			    npImpsSvcGetFriendEntryIsNew(handles[idx], &isNew) >= 0 &&
 			    npImpsSvcGetFriendEntryNpId(handles[idx], &friendNpId) >= 0 &&
 			    isNew != 0 && relation == 3) {
-				s_systemSessionHolder->BroadcastFriendList(3, &friendNpId);
+				g_npImpsUtilSystemSessionHolder->BroadcastFriendList(3, &friendNpId);
 			}
 		}
 	}
@@ -1565,18 +1540,18 @@ static void onGlobalFriendList(int eventType, const SceNpId *npIds,
 static void onGlobalFriendRemoved(const SceNpId *npIds, SceSize count, void *userArg)
 {
 	(void)userArg;
-	if (s_systemSessionHolder == NULL)
+	if (g_npImpsUtilSystemSessionHolder == NULL)
 		return;
 	for (SceSize idx = 0; idx < count; ++idx)
-		s_systemSessionHolder->BroadcastFriendList(4, &npIds[idx]);
+		g_npImpsUtilSystemSessionHolder->BroadcastFriendList(4, &npIds[idx]);
 }
 
 /* 0x812F0D90 */
 static void onGlobalMyOnlineStatus(int status, void *userArg)
 {
 	(void)userArg;
-	if (s_systemSessionHolder != NULL)
-		s_systemSessionHolder->BroadcastMyOnlineStatus(status);
+	if (g_npImpsUtilSystemSessionHolder != NULL)
+		g_npImpsUtilSystemSessionHolder->BroadcastMyOnlineStatus(status);
 }
 
 /* 0x812F0D9E */
@@ -1584,7 +1559,7 @@ static void onGlobalMyPresence(int eventType, const NpImpsSvcPresenceSnapshot *c
 			       const NpImpsSvcPresenceSnapshot *prevSnap, void *userArg)
 {
 	(void)userArg;
-	if (s_systemSessionHolder == NULL)
+	if (g_npImpsUtilSystemSessionHolder == NULL)
 		return;
 
 	SceUInt8 gameChanged = 0;
@@ -1594,12 +1569,12 @@ static void onGlobalMyPresence(int eventType, const NpImpsSvcPresenceSnapshot *c
 	if (gameChanged != 0) {
 		NpImpsGamePresenceDetail detail;
 		npImpsUtilFillGamePresenceDetail(&detail, curSnap);
-		s_systemSessionHolder->BroadcastMyPresenceDetail(&detail);
+		g_npImpsUtilSystemSessionHolder->BroadcastMyPresenceDetail(&detail);
 	}
 	if (partyChanged != 0) {
 		NpImpsPartyPresence party;
 		npImpsUtilFillPartyPresence(&party, curSnap);
-		s_systemSessionHolder->BroadcastMyPartyPresence(&party);
+		g_npImpsUtilSystemSessionHolder->BroadcastMyPartyPresence(&party);
 	}
 }
 
@@ -1628,7 +1603,7 @@ static void onGlobalPlatformFriendPresence(int eventType, NpImpsCacheFriendPtr *
 	(void)handle;
 	(void)prevSnap;
 	(void)userArg;
-	if (s_systemSessionHolder == NULL)
+	if (g_npImpsUtilSystemSessionHolder == NULL)
 		return;
 
 	bool shouldSend = false;
@@ -1643,7 +1618,7 @@ static void onGlobalPlatformFriendPresence(int eventType, NpImpsCacheFriendPtr *
 	if (shouldSend) {
 		NpImpsGamePresenceDetail detail;
 		npImpsUtilFillGamePresenceDetail(&detail, curSnap);
-		s_systemSessionHolder->BroadcastPlatformFriendPresence(npId, &detail, platform);
+		g_npImpsUtilSystemSessionHolder->BroadcastPlatformFriendPresence(npId, &detail, platform);
 	}
 }
 
@@ -1671,11 +1646,11 @@ static void onIpmiSessionClosed(IPMI::Session *session)
 	if (relayMgr != NULL)
 		relayMgr->CleanupProcessContexts(processId);
 
-	if (s_serverCtx != NULL) {
-		if (s_serverCtx->gameSessions != NULL)
-			s_serverCtx->gameSessions->UnregisterSession(session);
-		if (s_serverCtx->systemSessions != NULL)
-			s_serverCtx->systemSessions->UnregisterSession(session);
+	if (g_npImpsUtilServerCtx != NULL) {
+		if (g_npImpsUtilServerCtx->gameSessions != NULL)
+			g_npImpsUtilServerCtx->gameSessions->UnregisterSession(session);
+		if (g_npImpsUtilServerCtx->systemSessions != NULL)
+			g_npImpsUtilServerCtx->systemSessions->UnregisterSession(session);
 	}
 
 	npImpsUtilHandleSessionClosedCleanup(processId);
@@ -2185,7 +2160,7 @@ static int startIpmiServer(NpImpsUtilServerContext *ctx)
 /* 0x812F0794 */
 int npImpsUtilInit(void)
 {
-	if (s_serverCtx != NULL)
+	if (g_npImpsUtilServerCtx != NULL)
 		return NP_IMPS_UTIL_ERROR_ALREADY_INITIALIZED;
 
 	npImpsUtilHeapInit();
@@ -2228,12 +2203,12 @@ int npImpsUtilInit(void)
 					ret = rawMsgMgrInit();
 					if (ret >= 0) {
 						ctx->mpState = npImpsUtilGetMpState();
-						s_gameSessionHolder = ctx->gameSessions;
-						s_systemSessionHolder = ctx->systemSessions;
-						s_ipmiServer = ctx->ipmiServer;
+						g_npImpsUtilGameSessionHolder = ctx->gameSessions;
+						g_npImpsUtilSystemSessionHolder = ctx->systemSessions;
+						g_npImpsUtilIpmiServer = ctx->ipmiServer;
 						s_svcListenerId = ctx->svcListenerId;
-						s_mpState = ctx->mpState;
-						s_serverCtx = ctx;
+						g_npImpsUtilMpState = ctx->mpState;
+						g_npImpsUtilServerCtx = ctx;
 						return 0;
 					}
 					npImpsUtilMpStateStop();
@@ -2267,38 +2242,38 @@ int npImpsUtilInit(void)
 /* 0x812F0964 */
 int npImpsUtilTerm(void)
 {
-	if (s_serverCtx == NULL)
+	if (g_npImpsUtilServerCtx == NULL)
 		return NP_IMPS_UTIL_ERROR_NOT_INITIALIZED;
 
 	rawMsgMgrTerm();
 	npImpsUtilMpStateStop();
-	s_serverCtx->mpState = NULL;
-	npImpsSvcUnregisterListener(s_serverCtx->svcListenerId);
+	g_npImpsUtilServerCtx->mpState = NULL;
+	npImpsSvcUnregisterListener(g_npImpsUtilServerCtx->svcListenerId);
 	NpImpsUtilAsyncRelayMgr::Destroy();
 
-	if (s_serverCtx->gameSessions != NULL) {
-		s_serverCtx->gameSessions->~NpImpsUtilSessionHolder();
-		npImpsUtilFree(s_serverCtx->gameSessions);
-		s_serverCtx->gameSessions = NULL;
+	if (g_npImpsUtilServerCtx->gameSessions != NULL) {
+		g_npImpsUtilServerCtx->gameSessions->~NpImpsUtilSessionHolder();
+		npImpsUtilFree(g_npImpsUtilServerCtx->gameSessions);
+		g_npImpsUtilServerCtx->gameSessions = NULL;
 	}
-	if (s_serverCtx->systemSessions != NULL) {
-		s_serverCtx->systemSessions->~NpImpsUtilSessionHolder();
-		npImpsUtilFree(s_serverCtx->systemSessions);
-		s_serverCtx->systemSessions = NULL;
+	if (g_npImpsUtilServerCtx->systemSessions != NULL) {
+		g_npImpsUtilServerCtx->systemSessions->~NpImpsUtilSessionHolder();
+		npImpsUtilFree(g_npImpsUtilServerCtx->systemSessions);
+		g_npImpsUtilServerCtx->systemSessions = NULL;
 	}
 
-	s_serverCtx->ipmiServer->stop();
-	s_serverCtx->ipmiServer->destroy();
-	npImpsUtilFree(s_serverCtx->ipmiServer);
-	s_serverCtx->ipmiServer = NULL;
+	g_npImpsUtilServerCtx->ipmiServer->stop();
+	g_npImpsUtilServerCtx->ipmiServer->destroy();
+	npImpsUtilFree(g_npImpsUtilServerCtx->ipmiServer);
+	g_npImpsUtilServerCtx->ipmiServer = NULL;
 
-	npImpsUtilFree(s_serverCtx);
-	s_serverCtx = NULL;
-	s_gameSessionHolder = NULL;
-	s_systemSessionHolder = NULL;
+	npImpsUtilFree(g_npImpsUtilServerCtx);
+	g_npImpsUtilServerCtx = NULL;
+	g_npImpsUtilGameSessionHolder = NULL;
+	g_npImpsUtilSystemSessionHolder = NULL;
 	s_svcListenerId = 0;
-	s_ipmiServer = NULL;
-	s_mpState = NULL;
+	g_npImpsUtilIpmiServer = NULL;
+	g_npImpsUtilMpState = NULL;
 	npImpsUtilHeapTerm();
 	return 0;
 }
@@ -2344,15 +2319,15 @@ int npImpsUtilShutdown(void)
 /* 0x812F10E0 */
 int npImpsUtilNotifyProcessEvent(int eventType, SceUID processId, int appId)
 {
-	if (s_serverCtx == NULL)
+	if (g_npImpsUtilServerCtx == NULL)
 		return NP_IMPS_UTIL_ERROR_NOT_INITIALIZED;
-	return npImpsUtilOnProcessEvent(s_serverCtx, eventType, processId, appId, 0);
+	return npImpsUtilOnProcessEvent(g_npImpsUtilServerCtx, eventType, processId, appId, 0);
 }
 
 /* 0x812F1108 */
 int npImpsUtilIsInitialized(void)
 {
-	return (s_serverCtx != NULL) ? 0 : NP_IMPS_UTIL_ERROR_NOT_INITIALIZED;
+	return (g_npImpsUtilServerCtx != NULL) ? 0 : NP_IMPS_UTIL_ERROR_NOT_INITIALIZED;
 }
 
 /* ============================================================================

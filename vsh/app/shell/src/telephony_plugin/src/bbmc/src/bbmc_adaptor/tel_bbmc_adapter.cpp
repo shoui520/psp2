@@ -12,16 +12,6 @@ static bool g_bbmcDebugOutEnabled = false;
 static const int kBbmcSubscriberThreadPriority = 0x1000010E;
 static const SceSize kBbmcSubscriberStackSize = 0x4000;
 
-/* TelBbmcAdapterInterface base class */
-TelBbmcAdapterInterface::TelBbmcAdapterInterface()
-	: TelObservable("SceTelBbmcAdapterInterface")
-{
-}
-
-TelBbmcAdapterInterface::~TelBbmcAdapterInterface()
-{
-}
-
 /* Typed BBMC event subclasses */
 TelBbmcNetworkEvent::TelBbmcNetworkEvent()
 	: TelEventInfo(TEL_BBMC_EVENT_NETWORK_INFO, -1, -1),

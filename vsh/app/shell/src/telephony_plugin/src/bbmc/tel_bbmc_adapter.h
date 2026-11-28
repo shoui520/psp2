@@ -1044,8 +1044,11 @@ private:
 /* Abstract adapter interface implemented by TelBbmcAdapter & TelBbmcAdapterLoopback */
 class TelBbmcAdapterInterface : public TelObservable {
 public:
-	TelBbmcAdapterInterface();
-	virtual ~TelBbmcAdapterInterface();
+	inline TelBbmcAdapterInterface()
+		: TelObservable("SceTelBbmcAdapterInterface")
+	{
+	}
+	virtual ~TelBbmcAdapterInterface() = 0;
 
 	virtual TelephonyResult Initialize() = 0;
 	virtual TelephonyResult Terminate() = 0;
@@ -1111,6 +1114,8 @@ public:
 	virtual TelephonyResult SetDriverDebugMedia(int media) = 0;
 	virtual TelephonyResult GetFirmwareRevision(paf::string *outRevision) = 0;
 };
+
+inline TelBbmcAdapterInterface::~TelBbmcAdapterInterface() {}
 
 /* Real hardware BBMC adapter (0x813CB470..0x813CFBA9) */
 class TelBbmcAdapter : public TelBbmcAdapterInterface {

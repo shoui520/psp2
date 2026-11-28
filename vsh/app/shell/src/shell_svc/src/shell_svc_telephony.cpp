@@ -276,7 +276,7 @@ static inline __attribute__((always_inline)) void telCopyStringField(void *dst, 
 	sce_paf_strncpy(static_cast<char *>(dst), src.c_str(), dstSize - 1);
 }
 
-static void telPackNetRegistration(const TelNetworkInfo &netInfo, void *outBuf)
+static inline __attribute__((always_inline)) void telPackNetRegistration(const TelNetworkInfo &netInfo, void *outBuf)
 {
 	if (outBuf == NULL)
 		return;

@@ -438,14 +438,12 @@ paf::string AuthParentalStore::GetRegistryPath() const
 
 class AuthViewListener {
 public:
-	virtual ~AuthViewListener();
+	virtual ~AuthViewListener() = 0;
 	virtual void OnViewInput(int eventCode, const paf::string &passcode) = 0;
 	virtual void OnViewClosed(int result) = 0;
 };
 
-AuthViewListener::~AuthViewListener()
-{
-}
+inline AuthViewListener::~AuthViewListener() {}
 
 class AuthViewBase {
 public:

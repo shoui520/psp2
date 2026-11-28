@@ -550,7 +550,7 @@ void TrophyStorageArbiter::ReleaseClient(TrophyStorageArbiterClient *client)
 	m_mutex.Unlock();
 }
 
-int TrophyStorageArbiter::LockMountSlot(int mountKind, int userId, const TrophyCommId *commId,
+inline __attribute__((always_inline)) int TrophyStorageArbiter::LockMountSlot(int mountKind, int userId, const TrophyCommId *commId,
 					char *outPath, SceSize outSize)
 {
 	if (m_initialized == 0)

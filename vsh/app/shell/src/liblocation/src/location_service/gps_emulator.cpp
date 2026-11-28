@@ -1087,7 +1087,7 @@ static int gpsEmuStartInternal(const char *nmeaPath)
 }
 
 /* (0x81373D5A) Shuts down emulator threads, timer, and file resources */
-static int gpsEmuStopInternal(void)
+static inline __attribute__((always_inline)) int gpsEmuStopInternal(void)
 {
 	int ret = 0;
 	if (s_gpsEmuCtx != NULL) {

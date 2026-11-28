@@ -477,7 +477,7 @@ static int dhcpNormalizeLeaseTimers(const NetDhcpOffer *incoming, NetDhcpOffer *
 	return 0;
 }
 
-static void dhcpResetClientLease(NetDhcpClient *client, int cancelArpAndLinkLocal)
+static inline __attribute__((always_inline)) void dhcpResetClientLease(NetDhcpClient *client, int cancelArpAndLinkLocal)
 {
 	client->activeIp = 0;
 	client->activeSubnetMask = 0;

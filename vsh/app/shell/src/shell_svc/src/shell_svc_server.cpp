@@ -48,13 +48,6 @@ extern void shellSvcLiveAreaSendSetResp(IPMI::Session *session, SceUInt32 reqId,
 extern void shellSvcLiveAreaSendSetMultiResp(IPMI::Session *session, SceUInt32 reqId, int err); /* 0x811B85F2 */
 extern void shellSvcLiveAreaSendGetTsResp(IPMI::Session *session, SceUInt32 reqId, int err, SceUInt64 *ts); /* 0x811B8614 */
 extern void shellSvcLiveAreaSendGetContentResp(IPMI::Session *session, SceUInt32 reqId, int err, const void *buf, SceUInt32 *size); /* 0x811B8658 */
-extern void *shellSvcLiveAreaJobBaseCtor(void *mem, IPMI::Session *session, SceUInt32 reqId,
-	const char *path, const char *titleId, SceUInt8 flag);	/* 0x811B8810 */
-
-extern int shellSvcLiveAreaUpdateJobRun(void *job);		/* 0x811B886C */
-extern int shellSvcLiveAreaSetContentJobRun(void *job);		/* 0x811B8B4A */
-extern int shellSvcLiveAreaGetTsJobRun(void *job);		/* 0x811B8E58 */
-extern int shellSvcLiveAreaGetContentJobRun(void *job);		/* 0x811B8F74 */
 
 /* Service table external dispatchers */
 extern int shellSvcDisp_02_Sync(IPMI::Session *, SceUInt32, const IPMI::DataInfo *, SceUInt32, IPMI::BufferInfo *, SceUInt32);
@@ -468,58 +461,6 @@ int ShellSvcServer::ThreadEntry(SceSize args, void *argp)
 /* ------------------------------------------------------------------ */
 /* LiveAreaUtil async job enqueuers (0x811B7B54 - 0x811B8480)         */
 /* ------------------------------------------------------------------ */
-
-struct LiveAreaUtilUpdateJob : public LiveAreaUtilJobBase {
-	LiveAreaUtilUpdateJob(IPMI::Session *session, SceUInt32 reqId,
-		const char *path, const char *titleId, const SceUInt64 *ts,
-		SceUInt8 allowAny, SceUInt8 flag)
-		: LiveAreaUtilJobBase(session, reqId, path, titleId, flag),
-		  m_ts(ts ? *ts : 0),
-		  m_allowAny(allowAny) {}
-
-	SceUInt64 m_ts;						/* +64 */
-	SceUInt8 m_allowAny;					/* +72 */
-	virtual int Run() { return shellSvcLiveAreaUpdateJobRun(this); }
-};
-
-struct LiveAreaUtilSetContentJob : public LiveAreaUtilJobBase {
-	LiveAreaUtilSetContentJob(IPMI::Session *session, SceUInt32 reqId,
-		const char *path, const char *titleId, int flags,
-		SceUInt8 allowAny, SceUInt8 isMulti, SceUInt8 flag)
-		: LiveAreaUtilJobBase(session, reqId, path, titleId, flag),
-		  m_flags(flags),
-		  m_allowAny(allowAny),
-		  m_isMulti(isMulti),
-		  m_xmls() {}
-
-	int m_flags;						/* +64 */
-	SceUInt8 m_allowAny;					/* +68 */
-	SceUInt8 m_isMulti;					/* +69 */
-	paf::vector<paf::string> m_xmls;			/* +72 */
-	virtual int Run() { return shellSvcLiveAreaSetContentJobRun(this); }
-};
-
-struct LiveAreaUtilGetTsJob : public LiveAreaUtilJobBase {
-	LiveAreaUtilGetTsJob(IPMI::Session *session, SceUInt32 reqId,
-		const char *frameId, SceUInt8 flag)
-		: LiveAreaUtilJobBase(session, reqId, NULL, "", flag),
-		  m_frameId(frameId ? frameId : "") {}
-
-	paf::string m_frameId;					/* +64 */
-	virtual int Run() { return shellSvcLiveAreaGetTsJobRun(this); }
-};
-
-struct LiveAreaUtilGetContentJob : public LiveAreaUtilJobBase {
-	LiveAreaUtilGetContentJob(IPMI::Session *session, SceUInt32 reqId,
-		const char *frameId, SceUInt32 maxSize, SceUInt8 flag)
-		: LiveAreaUtilJobBase(session, reqId, NULL, "", flag),
-		  m_frameId(frameId ? frameId : ""),
-		  m_maxSize(maxSize) {}
-
-	paf::string m_frameId;					/* +64 */
-	SceUInt32 m_maxSize;					/* +76 */
-	virtual int Run() { return shellSvcLiveAreaGetContentJobRun(this); }
-};
 
 /* 0x811B7B54 */
 int shellSvcLiveAreaEnqueueUpdate(IPMI::Session *session, SceUInt32 reqId,

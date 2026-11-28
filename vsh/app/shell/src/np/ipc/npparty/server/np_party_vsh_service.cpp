@@ -758,7 +758,7 @@ static void onImpsMyOnlineStatusChanged(int onlineStatus, void *userArg)
 }
 
 /* 0x81385A6E */
-static int initPartyNewIndicatorSystem(void)
+static inline __attribute__((always_inline)) int initPartyNewIndicatorSystem(void)
 {
 	NewEventAccessor *accessor = new NewEventAccessor();
 	if (accessor != NULL)

@@ -392,7 +392,7 @@ static int npCommunityClientListTerm(void)
 }
 
 /* 0x8132A554 */
-static int npCommunityClientCreate(const SceNpOnlineId *onlineId)
+static inline __attribute__((always_inline)) int npCommunityClientCreate(const SceNpOnlineId *onlineId)
 {
 	NpCommunityBackendClient *client = static_cast<NpCommunityBackendClient *>(
 		npCommunityAlloc(sizeof(NpCommunityBackendClient)));
