@@ -78,8 +78,8 @@ public:
 	virtual int DecrementAttempts();
 	virtual bool IsLockedOut();
 	virtual int TriggerLockout();
-	virtual const wchar_t *GetVerifyPrompt() const;
-	virtual const wchar_t *GetSetPrompt() const;
+	virtual const wchar_t *GetVerifyPrompt() const { return L""; }
+	virtual const wchar_t *GetSetPrompt() const { return L""; }
 	virtual const wchar_t *GetConfirmPrompt() const;
 	virtual const wchar_t *GetChangeCurrentPrompt() const;
 	virtual const wchar_t *GetChangeNewPrompt() const;
@@ -154,16 +154,6 @@ bool AuthPasscodeStoreBase::IsLockedOut()
 int AuthPasscodeStoreBase::TriggerLockout()
 {
 	return 0;
-}
-
-const wchar_t *AuthPasscodeStoreBase::GetVerifyPrompt() const
-{
-	return L"";
-}
-
-const wchar_t *AuthPasscodeStoreBase::GetSetPrompt() const
-{
-	return getPowerManageString(kMsgEnterPasscodeHash);
 }
 
 const wchar_t *AuthPasscodeStoreBase::GetConfirmPrompt() const

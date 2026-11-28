@@ -39,10 +39,6 @@ BasicSegmentSource::PendingOp::PendingOp(
 {
 }
 
-BasicSegmentSource::BasicSegmentSource()
-{
-}
-
 paf::ui::filelist::SegmentSource *createBasicSegmentSource()
 {
 	return new BasicSegmentSource();

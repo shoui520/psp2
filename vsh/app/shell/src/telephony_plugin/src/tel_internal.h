@@ -189,7 +189,6 @@ public:
 	virtual TelephonyResult GetAttribute(TelAttributeValue *outAttr);
 	virtual TelephonyResult SetInt(int attrId, int value);
 	virtual TelephonyResult GetInt(int attrId, int *outValue);
-	virtual TelephonyResult AddInt(int attrId, int delta);
 	virtual TelephonyResult SetFloat(int attrId, float value);
 	virtual TelephonyResult GetFloat(int attrId, float *outValue);
 	virtual TelephonyResult SetString(int attrId, const paf::string &value);

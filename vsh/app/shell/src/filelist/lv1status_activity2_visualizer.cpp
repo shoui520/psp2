@@ -275,7 +275,6 @@ ActivityServiceManager::~ActivityServiceManager()
 ActivityFileListRegistry *s_fileListRegistry = NULL;
 ActivityDialogManager *s_dialogManager = NULL;
 ActivityServiceManager *s_serviceManager = NULL;
-paf::thread::RMutex s_detailSyncMutex("SceActivityDetailSync", 0);
 
 inline __attribute__((always_inline)) size_t CountPendingNetworkJobs()
 {
@@ -1087,6 +1086,7 @@ int32_t CommentEditLayoutCallback(paf::ui::Layouter *layouter, paf::ui::Widget *
 void OnDetailSyncCallback(int errorCode, int unusedArg, int dialogId)
 {
 	(void)unusedArg;
+	static paf::thread::RMutex s_detailSyncMutex("SceActivityDetailSync", 0);
 	s_detailSyncMutex.Lock();
 	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
 	if (dialog != NULL) {
@@ -2177,11 +2177,6 @@ bool Lv1StatusActivityVisualizer::CustomizeActionIcon(paf::ui::Widget *iconWidge
 	return false;
 }
 
-PafVec4 Lv1StatusActivityVisualizer::GetPreferredSize()
-{
-	return PafVec4(832.0f, 144.0f, 0.0f, 0.0f);
-}
-
 bool Lv1StatusActivityVisualizer::HasNewComment()
 {
 	return false;
@@ -2321,11 +2316,6 @@ paf::intrusive_ptr<paf::ui::filelist::Visualizer> Lv1StatusVisualizerFactory::Cr
 		new Lv1StatusActivityVisualizer(parent, m_plugin, m_cacheManager,
 						iterator, cellId));
 	return vis;
-}
-
-PafVec4 Lv1StatusVisualizerFactory::GetVisualSize()
-{
-	return PafVec4(832.0f, 144.0f, 0.0f, 0.0f);
 }
 
 /* -------------------------------------------------------------------------- */

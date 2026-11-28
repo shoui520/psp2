@@ -305,7 +305,10 @@ public:
 	int FindIndex(SceInt64 rowid);
 	void ClearCache();
 	void ClearDirty();
-	void MarkDirty();
+	inline __attribute__((always_inline)) void MarkDirty()
+	{
+		__sync_lock_test_and_set(&m_dirty, 1u);
+	}
 
 	static void OnProxyChanged(void *userdata);
 
@@ -503,7 +506,7 @@ public:
 
 	static const char *TypeName();
 
-	BasicSegmentSource();
+	inline __attribute__((always_inline)) BasicSegmentSource() {}
 	virtual ~BasicSegmentSource();
 
 	virtual bool IsInherit(const char *type) const;
@@ -779,7 +782,10 @@ public:
 	virtual void OnPanelDecide(int eventId, paf::ui::Handler *handler,
 				   paf::ui::Event *event);
 	virtual bool CustomizeActionIcon(paf::ui::Widget *iconWidget);
-	virtual PafVec4 GetPreferredSize();
+	virtual PafVec4 GetPreferredSize()
+	{
+		return PafVec4(832.0f, 144.0f, 0.0f, 0.0f);
+	}
 	virtual bool HasNewComment();
 	virtual bool ShouldShowTitleName();
 	virtual void UpdateBadges();
@@ -822,7 +828,10 @@ public:
 		paf::ui::Widget *parent,
 		const paf::common::SharedPtr<Live2Iterator> &iterator,
 		int index, SceInt64 cellId);
-	virtual PafVec4 GetVisualSize();
+	virtual PafVec4 GetVisualSize()
+	{
+		return PafVec4(832.0f, 144.0f, 0.0f, 0.0f);
+	}
 
 	paf::Plugin *m_plugin;
 	paf::cache::CacheManager *m_cacheManager;

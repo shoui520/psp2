@@ -42,12 +42,6 @@ int TelTimerManager::TimerCallback(int notifyId, int notifyCount, int notifyArg,
 	return 0;
 }
 
-void TelTimerManager::MainThreadPoll(void *arg)
-{
-	(void)arg;
-	sceKernelCheckCallback();
-}
-
 /* 0x813E45B4 */
 TelephonyResult TelTimerManager::Initialize()
 {

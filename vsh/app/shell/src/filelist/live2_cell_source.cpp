@@ -883,11 +883,6 @@ void Live2Accessor::ClearDirty()
 }
 
 /* 0x8134D068 */
-void Live2Accessor::MarkDirty()
-{
-	__sync_lock_test_and_set(&m_dirty, 1u);
-}
-
 void Live2Accessor::OnProxyChanged(void *userdata)
 {
 	static_cast<Live2Accessor *>(userdata)->MarkDirty();

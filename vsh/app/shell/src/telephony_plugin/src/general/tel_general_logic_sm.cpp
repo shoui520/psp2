@@ -202,7 +202,7 @@ public:
 	}
 	virtual void OnEventBbmcNetinfo(TelGeneralLogicStateMachineContext &ctx)
 	{
-		ctx.getOwner().HandleBbmcNetinfo();
+		ctx.getOwner().HandleBbmcStatusUpdate();
 	}
 	virtual void OnEventBbmcNetworkReady(TelGeneralLogicStateMachineContext &ctx)
 	{

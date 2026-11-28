@@ -334,15 +334,6 @@ TelephonyResult TelSmsManagerRegistoryAttribute::GetInt(int attrId, int *outValu
 	return res;
 }
 
-TelephonyResult TelSmsManagerRegistoryAttribute::AddInt(int attrId, int delta)
-{
-	int current = 0;
-	TelephonyResult res = TelRegistoryAttributeBase::GetInt(attrId, &current);
-	if (res.IsSuccess())
-		res = TelRegistoryAttributeBase::SetInt(attrId, current + delta);
-	return res;
-}
-
 TelephonyResult TelSmsManagerRegistoryAttribute::SetFloat(int attrId, float value)
 {
 	return TelRegistoryAttributeBase::SetFloat(attrId, value);

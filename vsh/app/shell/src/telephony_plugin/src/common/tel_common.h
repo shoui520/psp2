@@ -19,6 +19,7 @@
 #include <thread/thread.h>
 #include <memory/heap_allocator.h>
 #include <ini_file_processor/ini_file_processor.h>
+#include <kernel/threadmgr.h>
 #include "plugins.h"
 
 namespace paf {
@@ -386,7 +387,7 @@ public:
 class TelIniFileAttributeBase : public TelAttributeStore {
 public:
 	TelIniFileAttributeBase();
-	virtual ~TelIniFileAttributeBase() {}
+	virtual ~TelIniFileAttributeBase() = 0;
 
 	virtual TelephonyResult Initialize();
 	virtual TelephonyResult Terminate();
@@ -406,6 +407,8 @@ protected:
 	paf::map<int, TelAttributeValue> m_cache;
 	paf::thread::Mutex m_mutex;
 };
+
+inline TelIniFileAttributeBase::~TelIniFileAttributeBase() {}
 
 /* Wrapper around sceRegMgr*ForUser (0x813E2590..0x813E284B) */
 class TelRegistoryAccessor {
@@ -595,7 +598,7 @@ public:
 	virtual TelephonyResult DispatchEvent(const TelEventInfo &event);
 	virtual TelephonyResult PostMessage(const TelEventInfo &event);
 	virtual TelephonyResult PostUrgentMessage(const TelEventInfo &event);
-	virtual void OnReceiveMessage(const TelEventInfo &event);
+	virtual void OnReceiveMessage(const TelEventInfo &event) { (void)event; }
 	virtual void OnHandleEvent(const TelEventInfo &event) { (void)event; }
 	virtual void OnStart() {}
 	virtual void OnStop();
@@ -627,7 +630,11 @@ public:
 
 private:
 	static int TimerCallback(int notifyId, int notifyCount, int notifyArg, void *common);
-	static void MainThreadPoll(void *arg);
+	static inline void MainThreadPoll(void *arg)
+	{
+		(void)arg;
+		sceKernelCheckCallback();
+	}
 
 	paf::map<SceUID, TelTimerEntry> m_timers;
 	SceUID m_callbackId;

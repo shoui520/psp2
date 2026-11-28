@@ -166,12 +166,6 @@ TelephonyResult TelMessageThread::PostUrgentMessage(const TelEventInfo &event)
 	return TelephonyResult(TEL_OK);
 }
 
-/* 0x813DFDEA */
-void TelMessageThread::OnReceiveMessage(const TelEventInfo &event)
-{
-	PostMessage(event);
-}
-
 /* 0x813DFC7C */
 void TelMessageThread::OnStop()
 {
