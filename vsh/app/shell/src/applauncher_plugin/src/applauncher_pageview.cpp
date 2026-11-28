@@ -305,7 +305,7 @@ ApplauncherPageView *applauncherPageViewGet(ApplauncherPage *page, bool fast)
 				view->m_root->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f));
 				ShowWidget(view->m_slotFrames, NULL);
 				ShowWidget(view->m_themeButton, NULL);
-				if (g_applauncherHome->m_scroller.m_items.size() < APPLAUNCHER_PAGES_MAX)
+				if (g_applauncherHome->m_scroller.m_tabs.size() < APPLAUNCHER_PAGES_MAX)
 					ShowWidget(view->m_addButton, NULL);
 				if (page->IsEmpty())
 					ShowWidget(view->m_deleteButton, NULL);
@@ -453,7 +453,7 @@ void ApplauncherPageView::Refresh()
 {
 	if (m_addButton == NULL)
 		return;
-	if (g_applauncherHome->m_scroller.m_items.size() >= APPLAUNCHER_PAGES_MAX)
+	if (g_applauncherHome->m_scroller.m_tabs.size() >= APPLAUNCHER_PAGES_MAX)
 		HideWidgetEdit(m_addButton);
 	else
 		ShowWidgetEdit(m_addButton);

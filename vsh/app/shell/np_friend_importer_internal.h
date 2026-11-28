@@ -58,7 +58,7 @@ class NpFriendPlayerImpl : public NpFriendPlayer {
 public:
 	NpFriendPlayerImpl(const SceNpId &npId, int playerType, const paf::rtc::Tick &requestDate,
 			   int requestDirection);
-	virtual ~NpFriendPlayerImpl();
+	virtual ~NpFriendPlayerImpl() {}
 
 	virtual const SceNpId *GetNpId();
 	virtual const char *GetOnlineId();

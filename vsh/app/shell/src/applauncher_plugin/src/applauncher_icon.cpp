@@ -593,7 +593,7 @@ void ApplauncherIcon::UpdateDrag(int phase, ui::AppIconBase *widget, int edge)
 		page->iconMoveBegin(m_self);
 		if (page->m_type == 0) {
 			ApplauncherPage *focused = static_cast<ApplauncherPage *>(
-				g_applauncherHome->m_scroller.GetFocused());
+				g_applauncherHome->m_scroller.FindFocusedTab());
 
 			if (focused != page) {
 				m_homeSlot = focused->GetEmptySlot();

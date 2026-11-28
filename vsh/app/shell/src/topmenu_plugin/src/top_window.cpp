@@ -727,7 +727,7 @@ private:
 
 static inline paf::Plugin *getTopWindowPlugin(TopWindow *window)
 {
-	return reinterpret_cast<paf::Plugin *>(window->m_rootWidget);
+	return window->m_plugin;
 }
 
 static void setGameDialogHold(GamePluginInterface *gameIf, bool hold)
@@ -2708,7 +2708,7 @@ static void ifInitLiveboardSurfacePools(void);
 
 /* 0x812740FE */
 TopWindow::TopWindow(paf::Plugin *plugin)
-	: TopWindowBase(reinterpret_cast<paf::ui::Widget *>(plugin), 2, 7, 960),
+	: TopWindowBase(plugin, 2, 7, 960),
 	  m_indicatorIf(reinterpret_cast<IndicatorPluginInterface *>(
 		  topmenuFindPluginInterface("indicator_plugin", 1))),
 	  m_imposeIf(reinterpret_cast<ImposePluginInterface *>(

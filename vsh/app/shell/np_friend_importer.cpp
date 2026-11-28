@@ -90,10 +90,6 @@ NpFriendPlayerImpl::NpFriendPlayerImpl(const SceNpId &npId, int playerType,
 {
 }
 
-NpFriendPlayerImpl::~NpFriendPlayerImpl()
-{
-}
-
 const SceNpId *NpFriendPlayerImpl::GetNpId()
 {
 	return &m_npId;

@@ -378,8 +378,8 @@ void ApplauncherPage::iconMoveBegin(const common::SharedPtr<ApplauncherIcon> &ic
 	if (this != icon->m_movePage) {
 		sceClibPrintf("[SceShell] iconMoveBegin %p %p %p\n", this, icon->m_movePage,
 			      icon.get());
-		for (ShellSnapList::iterator it = g_applauncherHome->m_scroller.m_items.begin();
-		     it != g_applauncherHome->m_scroller.m_items.end(); ++it) {
+		for (TopWindowBase::iterator it = g_applauncherHome->m_scroller.m_tabs.begin();
+		     it != g_applauncherHome->m_scroller.m_tabs.end(); ++it) {
 			ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 
 			sceClibPrintf("[SceShell] tab%d %p\n", page->m_index, page);
@@ -588,7 +588,7 @@ ApplauncherPage *ApplauncherPage::iconMove(const common::SharedPtr<ApplauncherIc
 			}
 			s_enteredFolder = false;
 			s_leftFolder = true;
-			ShellSnapListItem *item = g_applauncherHome->m_scroller.GetFocused();
+			TopTabBase *item = g_applauncherHome->m_scroller.FindFocusedTab();
 
 			return item != NULL ? static_cast<ApplauncherPage *>(item) : NULL;
 		}
@@ -753,7 +753,7 @@ static void placeIcon(ApplauncherPage *page, const common::SharedPtr<Applauncher
 	int slot = -1;
 
 	if (page->m_type == 2) {
-		ShellSnapListItem *item = g_applauncherHome->m_scroller.GetFocused();
+		TopTabBase *item = g_applauncherHome->m_scroller.FindFocusedTab();
 
 		dest = item != NULL ? static_cast<ApplauncherPage *>(item) : NULL;
 		from = dest;
@@ -782,8 +782,8 @@ static void placeIcon(ApplauncherPage *page, const common::SharedPtr<Applauncher
 				(*otherIndex)++;
 			slot = 0;
 		} else {
-			for (int i = g_applauncherHome->m_scroller.m_items.size() - 1; i >= 0; i--) {
-				ShellSnapListItem *item = g_applauncherHome->m_scroller.m_items[i];
+			for (int i = g_applauncherHome->m_scroller.m_tabs.size() - 1; i >= 0; i--) {
+				TopTabBase *item = g_applauncherHome->m_scroller.m_tabs[i];
 				ApplauncherPage *last = item != NULL ?
 					static_cast<ApplauncherPage *>(item) : NULL;
 				int free = last->GetFreeSlot();
@@ -836,9 +836,9 @@ void ApplauncherPage::iconMoveEnd(const common::SharedPtr<ApplauncherIcon> &icon
 	s_folderOpened = false;
 
 	/* full: ten pages, and no icon page with a free slot */
-	if (g_applauncherHome->m_scroller.m_items.size() >= 10) {
-		for (ShellSnapList::iterator it = g_applauncherHome->m_scroller.m_items.begin();
-		     it != g_applauncherHome->m_scroller.m_items.end(); ++it) {
+	if (g_applauncherHome->m_scroller.m_tabs.size() >= 10) {
+		for (TopWindowBase::iterator it = g_applauncherHome->m_scroller.m_tabs.begin();
+		     it != g_applauncherHome->m_scroller.m_tabs.end(); ++it) {
 			ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 
 			if (page->m_type == 0 && page->GetFreeSlot() >= 0) {
@@ -888,7 +888,7 @@ void ApplauncherPage::iconMoveEnd(const common::SharedPtr<ApplauncherIcon> &icon
 
 		if (m_moveSlot == -1) {
 			ApplauncherPage *focused = static_cast<ApplauncherPage *>(
-				g_applauncherHome->m_scroller.GetFocused());
+				g_applauncherHome->m_scroller.FindFocusedTab());
 
 			if (full) {
 				ApplauncherPage *page = icon->m_page;
@@ -949,7 +949,7 @@ void ApplauncherPage::iconMoveEnd(const common::SharedPtr<ApplauncherIcon> &icon
 			placeIcon(this, g_applauncherMoveIcon, &startPage, &movedPage);
 		if (noRoom) {
 			ApplauncherPage *page = static_cast<ApplauncherPage *>(
-				g_applauncherHome->m_scroller.GetFocused());
+				g_applauncherHome->m_scroller.FindFocusedTab());
 
 			if (page != NULL)
 				placeIcon(page, icon, &startPage, &movedPage);
@@ -1018,10 +1018,10 @@ void ApplauncherPage::iconMoveEnd(const common::SharedPtr<ApplauncherIcon> &icon
 				if (g_applauncherDropTarget.get() != NULL)
 					g_applauncherDropTarget->GetWidget()->SetFocus(NULL);
 			} else if (!APPLAUNCHER_PAGE_IS_FOLDER_ID(startPage)) {
-				if (startPage < (int)g_applauncherHome->m_scroller.m_items.size()) {
+				if (startPage < (int)g_applauncherHome->m_scroller.m_tabs.size()) {
 					math::v4 screen = widget->GetWorldMatrix().w();
 					ApplauncherPage &page = static_cast<ApplauncherPage &>(
-						*g_applauncherHome->m_scroller.m_items.at(startPage));
+						*g_applauncherHome->m_scroller.m_tabs.at(startPage));
 					math::v4 pos = screen - page.GetWidget()->GetWorldMatrix().w();
 
 					pos.set_z(widget->GetPos(0, NULL,
@@ -1030,7 +1030,7 @@ void ApplauncherPage::iconMoveEnd(const common::SharedPtr<ApplauncherIcon> &icon
 						math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_w());
 					widget->SetPos(pos, NULL, ui::Widget::ANIM_MOVE, 0);
 					static_cast<ApplauncherPage &>(
-						*g_applauncherHome->m_scroller.m_items.at(startPage))
+						*g_applauncherHome->m_scroller.m_tabs.at(startPage))
 						.PutIcon(icon, startSlot, true, true);
 					icon->m_page->UpdateFocusLinks();
 					icon->m_movePage = icon->m_page;
@@ -1044,9 +1044,9 @@ void ApplauncherPage::iconMoveEnd(const common::SharedPtr<ApplauncherIcon> &icon
 				fromPositions.push_back(startSlot);
 				toPages.push_back(s_folderPage);
 				toPositions.push_back(s_folderSlot);
-				if (s_folderPage < (int)g_applauncherHome->m_scroller.m_items.size()) {
+				if (s_folderPage < (int)g_applauncherHome->m_scroller.m_tabs.size()) {
 					static_cast<ApplauncherPage &>(
-						*g_applauncherHome->m_scroller.m_items.at(s_folderPage))
+						*g_applauncherHome->m_scroller.m_tabs.at(s_folderPage))
 						.PutIcon(icon, s_folderSlot, true, true);
 					icon->m_movePage = icon->m_page;
 					icon->m_moveSlot = icon->m_slot;
@@ -1355,7 +1355,7 @@ void ApplauncherPage::UpdateSlotFrames(bool animate)
 void ApplauncherPage::BeginEdit()
 {
 	m_state = 1;
-	if (g_applauncherHome->m_scroller.m_items.size() < 10)
+	if (g_applauncherHome->m_scroller.m_tabs.size() < 10)
 		Refresh();
 	for (SceUInt32 i = 0; i < APPLAUNCHER_PAGE_SLOTS; i++) {
 		if (m_slots[i].get() != NULL)

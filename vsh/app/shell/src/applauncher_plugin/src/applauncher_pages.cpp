@@ -348,7 +348,7 @@ void applauncherPagesOnPageTheme(ApplauncherLsdbJob *job, void *arg)
 
 	for (SceUInt32 i = 0; i < theme->m_pages.size(); i++) {
 		ApplauncherPage *page = static_cast<ApplauncherPage *>(
-			home->m_scroller.m_items.ptr[i + theme->m_page]);
+			home->m_scroller.m_tabs.ptr[i + theme->m_page]);
 
 		if (enabled) {
 			if ((*info)->m_homeProperty.m_bgParam[i].m_imageFilePath.length() != 0) {

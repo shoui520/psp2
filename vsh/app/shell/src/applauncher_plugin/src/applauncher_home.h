@@ -265,238 +265,17 @@ struct ApplauncherFolderSurface {
 void *applauncherIconCaptureFolder(const paf::vector<ApplauncherFolderSurface> *surfaces,
 				   int *size);
 
-/*
- * PLACEHOLDER: an item of a ShellSnapList, its widget snapped to by the list's scroll view
- * (the class is the shell's code at 0x8128xxxx, not written yet; fields read here only).
- */
-class ShellSnapList;
-
-class ShellSnapListItem {
-public:
-	/* the item made on the list: the template opened on its view, the widget found in it and
-	   named after the item, the list's next key taken (0x8128471E) */
-	ShellSnapListItem(paf::Plugin *plugin, ShellSnapList *list, const paf::IDParam &templateId,
-			  const paf::IDParam &widgetId);
-	/* its listeners told and freed, its widget destroyed (0x81284A4C) */
-	virtual ~ShellSnapListItem();
-	/* PLACEHOLDER names: the item snapped to by the list, and left (both empty here: the
-	   shell's empty function 0x814098DC) */
-	virtual void OnSnapped(void)
-	{
-	}
-	virtual void OnUnsnapped(void)
-	{
-	}
-
-	/* PLACEHOLDER name: a box of the size about its widget (or the other widget) seen on the
-	   screen, by the list's camera (0x8128472E) */
-	bool IsInView(const paf::math::v4 &size, paf::ui::Widget *other);
-
-	SceUInt32 headPad[3];
-	paf::ui::Widget *m_widget;		/* what the view snaps to */
-	SceUInt32 midPad[7];
-	int m_index;				/* its place in the list */
-	SceUInt32 indexPad;
-	paf::math::v2 m_spacing;		/* PLACEHOLDER: 20,20 on an application page, 0
-						   from the list (not read yet) */
-	int m_key;				/* the key of its listeners */
-};
-
-/* PLACEHOLDER: what a ShellSnapList calls on an event of its items: the event's two arguments
-   (not read yet), the item's key and the listener's data */
-typedef void (*ShellSnapListCB)(int event, void *arg, int key, void *data);
-
-/* PLACEHOLDER: a ShellSnapList's listener: its function called with its data (vtable 0x8152F36C;
-   the list's code at 0x8128xxxx, not written yet) */
-class ShellSnapListListener {
-public:
-	ShellSnapListListener(ShellSnapListCB func, void *data)
-		: m_func(func), m_data(data), m_killed(false)
-	{
-	}
-
-	virtual ~ShellSnapListListener()
-	{
-	}
-
-	virtual int Do(int event, void *arg, int key)
-	{
-		m_func(event, arg, key, m_data);
-		return 0;
-	}
-
-	ShellSnapListCB m_func;
-	void *m_data;
-	bool m_killed;				/* taken out while its list runs */
-};
-
-/* PLACEHOLDER: the listeners of one event of a ShellSnapList (vtable 0x8152F35C) */
-class ShellSnapListListenerList {
-public:
-	ShellSnapListListenerList() : m_onExec(false)
-	{
-	}
-
-	virtual ~ShellSnapListListenerList()
-	{
-		while (m_list.size() != 0) {
-			paf::list<ShellSnapListListener *>::iterator it = m_list.begin();
-
-			delete *it;
-			m_list.erase(it);
-		}
-	}
-
-	/* the listener when it is in the list, else NULL */
-	ShellSnapListListener *Find(ShellSnapListListener *listener)
-	{
-		for (paf::list<ShellSnapListListener *>::iterator it = m_list.begin();
-		     it != m_list.end(); ++it) {
-			if (*it == listener)
-				return *it;
-		}
-		return NULL;
-	}
-
-	/* the listener of the function and data, else NULL */
-	ShellSnapListListener *Find(ShellSnapListCB func, void *data)
-	{
-		for (paf::list<ShellSnapListListener *>::iterator it = m_list.begin();
-		     it != m_list.end(); ++it) {
-			if ((*it)->m_func == func && (*it)->m_data == data)
-				return *it;
-		}
-		return NULL;
-	}
-
-	/* put at the end unless it is in the list */
-	void Add(ShellSnapListListener *listener)
-	{
-		if (Find(listener) == NULL)
-			m_list.push_back(listener);
-	}
-
-	/* killed while the list runs, else taken out and deleted */
-	void Del(ShellSnapListListener *listener)
-	{
-		for (paf::list<ShellSnapListListener *>::iterator it = m_list.begin();
-		     it != m_list.end(); ++it) {
-			if (*it == listener) {
-				if (m_onExec) {
-					listener->m_killed = true;
-				} else {
-					m_list.erase(it);
-					delete listener;
-				}
-				return;
-			}
-		}
-	}
-
-	paf::list<ShellSnapListListener *> m_list;
-	bool m_onExec;				/* while its listeners are called */
-};
-
-/* Sony has the lookups in a snap list's listener map inline, like paf's handlers */
-namespace paf {
-template<>
-inline __attribute__((always_inline)) _Tree<_Tmap_traits<int, ShellSnapListListenerList *, less<int> > >::iterator
-_Tree<_Tmap_traits<int, ShellSnapListListenerList *, less<int> > >::find(const int &key)
-{
-	return iterator(_Find(key));
-}
-}
-
-/*
- * PLACEHOLDER: a list of items laid out in a scroll view, snapping to each (the shell's code at
- * 0x81284EB4-0x812861xx, not written yet): its listeners by key, the view, the items and the
- * space between them.
- */
-class ShellSnapList {
-public:
-	typedef paf::vector<ShellSnapListItem *>::iterator iterator;
-
-	ShellSnapList(paf::Plugin *plugin, int axis, int capacity, int spacing);
-	virtual ~ShellSnapList();
-	/* the items put in their places; the base leaves them */
-	virtual void Layout(int mode);
-	/* the view moved to the item over time, or at once */
-	virtual void MoveTo(ShellSnapListItem *item, float time);
-	virtual void JumpTo(ShellSnapListItem *item);
-
-	/* the view given, its snaps followed */
-	void SetScrollView(paf::ui::ScrollView *view);
-	/* the item taken out, its listeners told; the item after it */
-	iterator Remove(ShellSnapListItem *item);
-	/* the item put in after the other (at the end without one) */
-	void Insert(ShellSnapListItem *item, int notify, ShellSnapListItem *after);
-	/* the item nearest the view's position, and the one nearest its focus */
-	ShellSnapListItem *GetNearest();
-	ShellSnapListItem *GetFocused();
-	/* the item after it and before it; the item itself at either end */
-	ShellSnapListItem *GetNext(ShellSnapListItem *item);
-	ShellSnapListItem *GetPrevious(ShellSnapListItem *item);
-	/* PLACEHOLDER name: the item whose widget has the view's snap ID, NULL if none
-	   (0x81285D04) */
-	ShellSnapListItem *GetItemBySnapID(int id);
-	/* PLACEHOLDER name: the view's snap ID of the item's widget (0x81285DB6) */
-	int GetSnapID(ShellSnapListItem *item);
-	/* PLACEHOLDER name: the view's snap point set at the item and the view scrolled to it
-	   (0x81285EC4) */
-	void ScrollTo(ShellSnapListItem *item);
-
-	/* the listener called on the event (inline wherever Sony adds one) */
-	void AddListener(int event, ShellSnapListCB func, void *data)
-	{
-		ShellSnapListListener *listener = new ShellSnapListListener(func, data);
-		paf::map<int, ShellSnapListListenerList *>::iterator it = m_listeners.find(event);
-
-		if (it == m_listeners.end()) {
-			ShellSnapListListenerList *list = new ShellSnapListListenerList();
-
-			list->Add(listener);
-			m_listeners.insert(paf::pair<int, ShellSnapListListenerList *>(event, list));
-		} else if (it->second != NULL) {
-			it->second->Add(listener);
-		}
-	}
-
-	/* the listener of the function and data taken off the event (inline the same way) */
-	void DelListener(int event, ShellSnapListCB func, void *data)
-	{
-		paf::map<int, ShellSnapListListenerList *>::iterator it = m_listeners.find(event);
-
-		if (it != m_listeners.end()) {
-			ShellSnapListListenerList *list = it->second;
-
-			if (list != NULL)
-				list->Del(list->Find(func, data));
-		}
-	}
-
-	/* PLACEHOLDER name: the item of the key, NULL for none or key -1 (0x81285CCE) */
-	ShellSnapListItem *GetItemByKey(int key);
-
-	paf::map<int, ShellSnapListListenerList *> m_listeners;	/* by event */
-	paf::Plugin *m_plugin;
-	paf::ui::ScrollView *m_scrollView;
-	int m_axis;
-	paf::vector<ShellSnapListItem *> m_items;
-	int m_reserved;
-	int m_capacity;
-	int m_spacing;
-	bool m_notify;
-};
+#include "../../topmenu_plugin/src/top_window_base.h"
 
 /* the home's pages in its scroll view, each put one spacing below the one before */
-class ApplauncherPageScroller : public ShellSnapList {
+class ApplauncherPageScroller : public TopWindowBase {
 public:
-	ApplauncherPageScroller(paf::Plugin *plugin) : ShellSnapList(plugin, 2, 10, 512)
+	ApplauncherPageScroller(paf::Plugin *plugin) : TopWindowBase(plugin, 2, 10, 512)
 	{
 	}
 
 	virtual ~ApplauncherPageScroller();
-	virtual void Layout(int mode);
+	virtual void LayoutCustom(int mode);
 };
 
 
@@ -663,7 +442,7 @@ public:
 	float m_phase;				/* the normal's angle about upright */
 };
 
-class ApplauncherPage : public ApplauncherPageBase, public ShellSnapListItem {
+class ApplauncherPage : public ApplauncherPageBase, public TopTabBase {
 public:
 	/* the page made on the plugin, from the parameters (0x810D3BB8) */
 	ApplauncherPage(paf::Plugin *plugin, const LsdbPage *param, int type);
@@ -672,8 +451,8 @@ public:
 	virtual ~ApplauncherPage();
 	/* PLACEHOLDER names: its icons kicked when the list snaps to it (0x810D2B30), and their
 	   selected marks cleared when it leaves (0x810D2B38) */
-	virtual void OnSnapped(void);
-	virtual void OnUnsnapped(void);
+	virtual void OnEnterViewport(bool fromAbove);
+	virtual void OnLeaveViewport(bool fromAbove);
 	/* its index in the list (0x810D3B5E), its widget (0x810D3B64), and where the slot's
 	   icon stands on it, at the home's scale (0x810D3B68) */
 	virtual int GetIndex(void);
@@ -1081,7 +860,7 @@ void applauncherIconWidgetBeginDrag(ApplauncherIconView *view);
 extern ApplauncherHome *g_applauncherHome;
 
 /* the page taken off the home, unless it is the last; the page after it (0x810A8ABE) */
-ShellSnapList::iterator applauncherHomeDeletePage(ApplauncherPage *page);
+TopWindowBase::iterator applauncherHomeDeletePage(ApplauncherPage *page);
 /* a page made from the parameters (or the theme's) and put in after the other (0x810A9812) */
 ApplauncherPage *applauncherHomeAddPage(const LsdbPage *param, ApplauncherPage *after,
 					bool focus, bool save);

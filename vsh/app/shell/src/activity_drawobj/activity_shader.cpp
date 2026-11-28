@@ -122,37 +122,28 @@ public:
 	ShaderParameter<paf::math::v4> m_regionFrame;
 };
 
-class ActivityInternalPartialVertInterface : public ShaderInterfaceBase {
+class ActivityInternalPartialVertInterface : public ActivityInternalVertInterface {
 public:
-	ActivityInternalPartialVertInterface() : m_mvp(m_setup) {}
-	virtual void Init() { m_mvp.init("MVP", ShaderParameterBase::UNIFORM, 0); }
-	virtual void Apply() { m_mvp.Apply(); }
-	virtual void Unused() {}
-	ACTIVITY_SHADER_BINARY("app/common/src/activity_drawobj/cg/activity_internal_partial.vp",
-			       g_activityInternalPartialVpGxp);
-
-	ShaderParameter<paf::math::matrix> m_mvp;
+	virtual const char *GetName()
+	{
+		return "app/common/src/activity_drawobj/cg/activity_internal_partial.vp";
+	}
+	virtual const uint8_t *GetBinary()
+	{
+		return g_activityInternalPartialVpGxp;
+	}
 };
 
-class ActivityColorOnlyPartialVertInterface : public ShaderInterfaceBase {
+class ActivityColorOnlyPartialVertInterface : public ActivityColorOnlyVertInterface {
 public:
-	ActivityColorOnlyPartialVertInterface() : m_mvp(m_setup), m_regionFrame(m_setup) {}
-	virtual void Init()
+	virtual const char *GetName()
 	{
-		m_mvp.init("MVP", ShaderParameterBase::UNIFORM, 0);
-		m_regionFrame.init("Region0", ShaderParameterBase::UNIFORM, 0);
+		return "app/common/src/activity_drawobj/cg/activity_color_only_partial.vp";
 	}
-	virtual void Apply()
+	virtual const uint8_t *GetBinary()
 	{
-		m_mvp.Apply();
-		m_regionFrame.Apply();
+		return g_activityColorOnlyPartialVpGxp;
 	}
-	virtual void Unused() {}
-	ACTIVITY_SHADER_BINARY("app/common/src/activity_drawobj/cg/activity_color_only_partial.vp",
-			       g_activityColorOnlyPartialVpGxp);
-
-	ShaderParameter<paf::math::matrix> m_mvp;
-	ShaderParameter<paf::math::v4> m_regionFrame;
 };
 
 class ActivityPartialMaskVertInterface : public ShaderInterfaceBase {
@@ -176,37 +167,28 @@ public:
 	ShaderParameter<paf::math::v4> m_regionFrame;
 };
 
-class ActivityInternalFullVertInterface : public ShaderInterfaceBase {
+class ActivityInternalFullVertInterface : public ActivityInternalVertInterface {
 public:
-	ActivityInternalFullVertInterface() : m_mvp(m_setup) {}
-	virtual void Init() { m_mvp.init("MVP", ShaderParameterBase::UNIFORM, 0); }
-	virtual void Apply() { m_mvp.Apply(); }
-	virtual void Unused() {}
-	ACTIVITY_SHADER_BINARY("app/common/src/activity_drawobj/cg/activity_internal_full.vp",
-			       g_activityInternalFullVpGxp);
-
-	ShaderParameter<paf::math::matrix> m_mvp;
+	virtual const char *GetName()
+	{
+		return "app/common/src/activity_drawobj/cg/activity_internal_full.vp";
+	}
+	virtual const uint8_t *GetBinary()
+	{
+		return g_activityInternalFullVpGxp;
+	}
 };
 
-class ActivityColorOnlyFullVertInterface : public ShaderInterfaceBase {
+class ActivityColorOnlyFullVertInterface : public ActivityColorOnlyVertInterface {
 public:
-	ActivityColorOnlyFullVertInterface() : m_mvp(m_setup), m_regionFrame(m_setup) {}
-	virtual void Init()
+	virtual const char *GetName()
 	{
-		m_mvp.init("MVP", ShaderParameterBase::UNIFORM, 0);
-		m_regionFrame.init("Region0", ShaderParameterBase::UNIFORM, 0);
+		return "app/common/src/activity_drawobj/cg/activity_color_only_full.vp";
 	}
-	virtual void Apply()
+	virtual const uint8_t *GetBinary()
 	{
-		m_mvp.Apply();
-		m_regionFrame.Apply();
+		return g_activityColorOnlyFullVpGxp;
 	}
-	virtual void Unused() {}
-	ACTIVITY_SHADER_BINARY("app/common/src/activity_drawobj/cg/activity_color_only_full.vp",
-			       g_activityColorOnlyFullVpGxp);
-
-	ShaderParameter<paf::math::matrix> m_mvp;
-	ShaderParameter<paf::math::v4> m_regionFrame;
 };
 
 class ActivityFullMaskVertInterface : public ShaderInterfaceBase {

@@ -138,7 +138,7 @@ void ApplauncherPage::SetParam(const LsdbPage *param, bool save)
 			pages, params, NULL, NULL);
 	}
 
-	ShellSnapListItem *focused = g_applauncherHome->m_scroller.GetFocused();
+	TopTabBase *focused = g_applauncherHome->m_scroller.FindFocusedTab();
 	ApplauncherPage *page = NULL;
 
 	if (focused != NULL)
@@ -170,14 +170,16 @@ void ApplauncherPage::KickIcons()
 }
 
 /* (0x810D2B30) */
-void ApplauncherPage::OnSnapped(void)
+void ApplauncherPage::OnEnterViewport(bool fromAbove)
 {
+	(void)fromAbove;
 	KickIcons();
 }
 
 /* (0x810D2B38) */
-void ApplauncherPage::OnUnsnapped(void)
+void ApplauncherPage::OnLeaveViewport(bool fromAbove)
 {
+	(void)fromAbove;
 	UnselectAll();
 }
 
@@ -409,15 +411,15 @@ math::v2 applauncherPageGetSlotPos(int slot)
 /* (0x810D3BB8) */
 ApplauncherPage::ApplauncherPage(Plugin *plugin, const LsdbPage *param, int type)
 	: ApplauncherPageBase(type),
-	  ShellSnapListItem(plugin, &g_applauncherHome->m_scroller,
-			    IDParam(APPLAUNCHER_HOME_PAGE_TEMPLATE), IDParam(APPLAUNCHER_HOME_PAGE)),
+	  TopTabBase(plugin, &g_applauncherHome->m_scroller,
+		     IDParam(APPLAUNCHER_HOME_PAGE_TEMPLATE), IDParam(APPLAUNCHER_HOME_PAGE)),
 	  m_param(*param), m_noticeText(NULL), m_prevPos(0.0f, 0.0f, 0.0f, 0.0f),
 	  m_pos(0.0f, 0.0f, 0.0f, 0.0f)
 {
 	ui::Widget *widget = m_widget;
 	math::v4 color = widget->GetColor();
 
-	m_spacing = math::v2(APPLAUNCHER_HOME_PAGE_SPACING, APPLAUNCHER_HOME_PAGE_SPACING);
+	m_hitShrink = math::v2(APPLAUNCHER_HOME_PAGE_SPACING, APPLAUNCHER_HOME_PAGE_SPACING);
 	color.set_w(0.0f);
 	widget->SetColor(color, NULL, ui::Widget::ANIM_COLOR, 0);
 
@@ -441,7 +443,7 @@ void ApplauncherPage::UpdateFade(void)
 
 	math::v4 size = *GetWidget()->GetSize(0) - math::v4(0.0f, 2.0f, 0.0f, 0.0f);
 
-	if (IsInView(size, NULL)) {
+	if (IsVisibleInViewport(&size, NULL)) {
 		if (GetWidget()->m_show_alpha < 1.0f)
 			ShowWidget(GetWidget(), NULL);
 	} else if (GetWidget()->m_show_alpha > 0.0f) {
@@ -469,7 +471,7 @@ void ApplauncherPage::SetTheme(void)
 /* (0x810D408C) */
 void ApplauncherPage::AddPage(void)
 {
-	if (g_applauncherHome->m_scroller.m_items.size() < APPLAUNCHER_PAGES_MAX &&
+	if (g_applauncherHome->m_scroller.m_tabs.size() < APPLAUNCHER_PAGES_MAX &&
 	    g_applauncherModeManager->m_currentMode == APPLAUNCHER_MODE_EDIT)
 		applauncherHomeAddPage(NULL, this, true, true);
 }

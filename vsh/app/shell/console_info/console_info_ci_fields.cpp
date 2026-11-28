@@ -1363,7 +1363,7 @@ void consoleInfoCiUpdateCounts(void)
 
 /* (0x8141038C: Sony's build folds it into the code the build shares) a field the console does
    not give: 0 */
-static int consoleInfoCiGetNone(ConsoleInfoCiIntField *field, int *value)
+inline int consoleInfoCiGetNone(ConsoleInfoCiIntField *field, int *value)
 {
 	*value = 0;
 	return 0;

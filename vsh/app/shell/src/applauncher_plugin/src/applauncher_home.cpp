@@ -194,11 +194,11 @@ int applauncherInterfaceInstallApp(const ApplauncherInstallRequest *req, bool *a
  * The pages put one under the other from the top, a spacing apart. Mode 1 moves only the pages
  * shown in place over half a second; any other mode moves every page so (0x810A888C).
  */
-void ApplauncherPageScroller::Layout(int mode)
+void ApplauncherPageScroller::LayoutCustom(int mode)
 {
 	math::v4 pos(0.0f, 0.0f, 0.0f, 0.0f);
 
-	for (iterator it = m_items.begin(); it != m_items.end(); ++it) {
+	for (iterator it = m_tabs.begin(); it != m_tabs.end(); ++it) {
 		ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 		ui::Widget *widget = page->GetWidget();
 
@@ -212,7 +212,7 @@ void ApplauncherPageScroller::Layout(int mode)
 			widget->KillAnim(ui::Widget::ANIM_MOVE);
 			widget->SetPos(pos, new Timer(500.0f, Timer::FUNC_QUART_OUT));
 		}
-		pos.set_y(pos.extract_y() - (float)m_spacing);
+		pos.set_y(pos.extract_y() - (float)m_tabSpacing);
 	}
 }
 
@@ -225,30 +225,32 @@ ApplauncherPageScroller::~ApplauncherPageScroller()
  * page before it, and the pages refreshed when the icons are sorted. The page after it
  * (0x810A8ABE).
  */
-ShellSnapList::iterator applauncherHomeDeletePage(ApplauncherPage *page)
+TopWindowBase::iterator applauncherHomeDeletePage(ApplauncherPage *page)
 {
-	ShellSnapList::iterator next;
+	TopWindowBase::iterator next;
 
-	if (g_applauncherHome->m_scroller.m_items.size() > 1) {
+	if (g_applauncherHome->m_scroller.m_tabs.size() > 1) {
 		int index = page->m_index;
 
 		applauncherDeletePageJobStart(((job::JobQueue *(*)(void))
 			g_applauncherHome->m_topmenu->func[TOPMENU_PLUGIN_FUNC_GET_JOB_QUEUE])(),
 			index, NULL, NULL);
-		next = g_applauncherHome->m_scroller.Remove(page);
+		TopTabBase **nextPtr = NULL;
+		g_applauncherHome->m_scroller.RemoveTab(&nextPtr, page);
+		next = TopWindowBase::iterator(nextPtr);
 		index--;
 		if (index >= 0) {
-			g_applauncherHome->m_scroller.JumpTo(
-				g_applauncherHome->m_scroller.m_items.ptr[index]);
-		} else if (g_applauncherHome->m_scroller.m_items.size() != 0) {
-			g_applauncherHome->m_scroller.JumpTo(
-				g_applauncherHome->m_scroller.m_items.ptr[0]);
+			g_applauncherHome->m_scroller.ScrollToTab(
+				g_applauncherHome->m_scroller.m_tabs.ptr[index], 0.0f);
+		} else if (g_applauncherHome->m_scroller.m_tabs.size() != 0) {
+			g_applauncherHome->m_scroller.ScrollToTab(
+				g_applauncherHome->m_scroller.m_tabs.ptr[0], 0.0f);
 		}
 		delete page;
 		if (g_applauncherHome->m_mode == 1 &&
 		    g_applauncherModeManager->m_modes[APPLAUNCHER_MODE_EDIT] != 0) {
-			for (ShellSnapList::iterator it = g_applauncherHome->m_scroller.m_items.begin();
-			     it != g_applauncherHome->m_scroller.m_items.end(); ++it)
+			for (TopWindowBase::iterator it = g_applauncherHome->m_scroller.m_tabs.begin();
+			     it != g_applauncherHome->m_scroller.m_tabs.end(); ++it)
 				static_cast<ApplauncherPage &>(**it).Refresh();
 		}
 	}
@@ -338,7 +340,7 @@ ApplauncherHome::ApplauncherHome(Plugin *plugin)
 	scroll.m_value[1] = 16.0f;
 	scroll.m_bounce = false;
 	view->SetScrollParam(&scroll);
-	m_scroller.SetScrollView(view);
+	m_scroller.AttachScrollView(view);
 	view->AddEventListener(ui::ScrollViewBase::CB_SCROLL_VIEW_BASE_SNAPPED,
 			       new ui::EventCBListener(applauncherHomeOnSnapped, this));
 	view->m_scene->AddEventListener(APPLAUNCHER_SCENE_EVENT,
@@ -456,12 +458,12 @@ ShellPluginInterface *applauncherHomeGetLivearea(void)
 void ApplauncherHome::UpdateLoadedPages(bool fast)
 {
 	ApplauncherHome *home = g_applauncherHome;
-	int count = home->m_scroller.m_items.size();
+	int count = home->m_scroller.m_tabs.size();
 
-	if (static_cast<ApplauncherPage *>(home->m_scroller.GetNearest()) == NULL)
+	if (static_cast<ApplauncherPage *>(home->m_scroller.FindNearestTab()) == NULL)
 		return;
 
-	ApplauncherPage *page = static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetNearest());
+	ApplauncherPage *page = static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.FindNearestTab());
 	int index = page->m_index;
 
 	if (index == 0)
@@ -478,11 +480,11 @@ void ApplauncherHome::UpdateLoadedPages(bool fast)
 		last = count - 1;
 	for (int i = 0; i < count; i++) {
 		if (i < first || i > last)
-			static_cast<ApplauncherPage &>(*home->m_scroller.m_items.ptr[i]).Unload();
+			static_cast<ApplauncherPage &>(*home->m_scroller.m_tabs.ptr[i]).Unload();
 	}
 	for (int i = 0; i < count; i++) {
 		if (i >= first && i <= last)
-			static_cast<ApplauncherPage &>(*home->m_scroller.m_items.ptr[i]).Load(fast);
+			static_cast<ApplauncherPage &>(*home->m_scroller.m_tabs.ptr[i]).Load(fast);
 	}
 }
 
@@ -497,7 +499,7 @@ ApplauncherPage *applauncherHomeAddPage(const LsdbPage *param, ApplauncherPage *
 {
 	ApplauncherPage *page;
 
-	if (g_applauncherHome->m_scroller.m_items.size() >= 10)
+	if (g_applauncherHome->m_scroller.m_tabs.size() >= 10)
 		return NULL;
 	if (param != NULL) {
 		page = new ApplauncherPage(g_applauncherHome->m_scroller.m_plugin, param, 0);
@@ -508,7 +510,7 @@ ApplauncherPage *applauncherHomeAddPage(const LsdbPage *param, ApplauncherPage *
 		if (shellThemeGetInfo()->get() != NULL) {
 			common::SharedPtr<LsdbThemeInfo> *info = shellThemeGetInfo();
 			int index = after != NULL ? after->m_index + 1 :
-				g_applauncherHome->m_scroller.m_items.size();
+				g_applauncherHome->m_scroller.m_tabs.size();
 
 			if (index < 10) {
 				BackgroundParam *bg = &info->get()->m_homeProperty.m_bgParam[index];
@@ -532,21 +534,21 @@ ApplauncherPage *applauncherHomeAddPage(const LsdbPage *param, ApplauncherPage *
 	}
 	if (page == NULL)
 		return NULL;
-	if (g_applauncherHome->m_scroller.m_items.size() == 0)
+	if (g_applauncherHome->m_scroller.m_tabs.size() == 0)
 		focus = true;
-	g_applauncherHome->m_scroller.Insert(page, 1, after);
+	g_applauncherHome->m_scroller.AddTab(page, true, after);
 	if (focus)
-		g_applauncherHome->m_scroller.JumpTo(page);
+		g_applauncherHome->m_scroller.ScrollToTab(page, 0.0f);
 	if (g_applauncherHome->m_ready && g_applauncherModeManager->m_modes[APPLAUNCHER_MODE_EDIT] != 0) {
-		if (g_applauncherHome->m_scroller.GetNext(page) != NULL)
-			g_applauncherHome->m_scroller.GetNext(page)->m_widget->SetMetaAlpha(
+		if (g_applauncherHome->m_scroller.GetNextTab(page) != NULL)
+			g_applauncherHome->m_scroller.GetNextTab(page)->m_widget->SetMetaAlpha(
 				0.0f, NULL, ui::Widget::ANIM_META_ALPHA);
 		page->GetWidget()->SetMetaAlpha(0.0f, NULL, ui::Widget::ANIM_META_ALPHA);
 		page->GetWidget()->SetMetaAlpha(1.0f, new Timer(500.0f, Timer::FUNC_QUAD_OUT),
 						ui::Widget::ANIM_META_ALPHA);
 		page->BeginEdit();
-		for (ShellSnapList::iterator it = g_applauncherHome->m_scroller.m_items.begin();
-		     it != g_applauncherHome->m_scroller.m_items.end(); ++it) {
+		for (TopWindowBase::iterator it = g_applauncherHome->m_scroller.m_tabs.begin();
+		     it != g_applauncherHome->m_scroller.m_tabs.end(); ++it) {
 			ApplauncherPage *item = static_cast<ApplauncherPage *>(*it);
 
 			item->Refresh();
@@ -566,25 +568,25 @@ ApplauncherPage *applauncherHomeAddPage(const LsdbPage *param, ApplauncherPage *
 /* the page before the other; the page itself when it is the first (0x810A9B6A) */
 ApplauncherPage *applauncherHomeGetPreviousPage(ApplauncherPage *page)
 {
-	return static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetPrevious(page));
+	return static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetPrevTab(page));
 }
 
 /* the last page with icons: the last page, or the one before the empty last page (0x810A9B98) */
 ApplauncherPage *applauncherHomeGetLastPage(void)
 {
-	int count = g_applauncherHome->m_scroller.m_items.size();
+	int count = g_applauncherHome->m_scroller.m_tabs.size();
 
 	if (count == 0)
 		return NULL;
 
 	ApplauncherPage *page = static_cast<ApplauncherPage *>(
-		g_applauncherHome->m_scroller.m_items.ptr[count - 1]);
+		g_applauncherHome->m_scroller.m_tabs.ptr[count - 1]);
 
 	if (page == NULL)
 		return NULL;
 	if (page->m_type == 1)
 		return static_cast<ApplauncherPage *>(
-			g_applauncherHome->m_scroller.GetPrevious(page));
+			g_applauncherHome->m_scroller.GetPrevTab(page));
 	return page;
 }
 
@@ -640,7 +642,7 @@ void ApplauncherHome::EnterEditMode()
 	if (home->m_noticePage == NULL) {
 		thread::RMutex::main_thread_mutex.Unlock();
 	} else {
-		g_applauncherHome->m_scroller.Remove(home->m_noticePage);
+		g_applauncherHome->m_scroller.RemoveTab(NULL, home->m_noticePage);
 		delete home->m_noticePage;
 		home->m_noticePage = NULL;
 		thread::RMutex::main_thread_mutex.Unlock();
@@ -669,8 +671,8 @@ void ApplauncherHome::EnterEditMode()
 						ui::Widget::ANIM_MOVE, 2);
 	g_applauncherHome->CreateOverlay();
 	home = g_applauncherHome;
-	for (ShellSnapList::iterator it = home->m_scroller.m_items.begin();
-	     it != home->m_scroller.m_items.end(); ++it)
+	for (TopWindowBase::iterator it = home->m_scroller.m_tabs.begin();
+	     it != home->m_scroller.m_tabs.end(); ++it)
 		static_cast<ApplauncherPage *>(*it)->BeginEdit();
 	if (g_applauncherHome->m_appPage != NULL)
 		g_applauncherHome->m_appPage->BeginEdit();
@@ -703,8 +705,8 @@ void ApplauncherHome::UpdateNoticeText()
 	wstring str;
 	bool full = true;
 
-	for (ShellSnapList::iterator it = g_applauncherHome->m_scroller.m_items.begin();
-	     it != g_applauncherHome->m_scroller.m_items.end(); ++it) {
+	for (TopWindowBase::iterator it = g_applauncherHome->m_scroller.m_tabs.begin();
+	     it != g_applauncherHome->m_scroller.m_tabs.end(); ++it) {
 		ApplauncherPage *p = static_cast<ApplauncherPage *>(*it);
 
 		if (p->m_type == 0 && !p->IsFull()) {
@@ -753,7 +755,7 @@ void ApplauncherHome::ShowNotice()
 	if (page == NULL)
 		return;
 	m_noticePage = page;
-	g_applauncherHome->m_scroller.Insert(page, 1, NULL);
+	g_applauncherHome->m_scroller.AddTab(page, true, NULL);
 	g_applauncherHome->UpdateNoticeText();
 }
 
@@ -1167,8 +1169,8 @@ void ApplauncherHome::ExitEditMode()
 	}
 
 	home = g_applauncherHome;
-	for (ShellSnapList::iterator it = home->m_scroller.m_items.begin();
-	     it != home->m_scroller.m_items.end();) {
+	for (TopWindowBase::iterator it = home->m_scroller.m_tabs.begin();
+	     it != home->m_scroller.m_tabs.end();) {
 		ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 
 		if (page->IsEmpty()) {
@@ -1187,14 +1189,14 @@ void ApplauncherHome::ExitEditMode()
 /* the page after it, the page itself at the end (0x810ACF7C) */
 ApplauncherPage *applauncherHomeGetNextPage(ApplauncherPage *page)
 {
-	return static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetNext(page));
+	return static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetNextTab(page));
 }
 
 /* the parameters of the page in view copied out (0x810ACFAA) */
 void applauncherHomeGetPageParam(LsdbPage *param)
 {
 	ApplauncherPage *page = static_cast<ApplauncherPage *>(
-		g_applauncherHome->m_scroller.GetItemBySnapID(g_applauncherHome->m_snapId));
+		g_applauncherHome->m_scroller.FindTabBySnapId(g_applauncherHome->m_snapId));
 
 	page->GetParam(param);
 }
@@ -1242,7 +1244,7 @@ void ApplauncherHome::UpdateBackground(ApplauncherPage *page)
 void applauncherHomeSetPageParam(const LsdbPage *param)
 {
 	ApplauncherPage *page = static_cast<ApplauncherPage *>(
-		g_applauncherHome->m_scroller.GetItemBySnapID(g_applauncherHome->m_snapId));
+		g_applauncherHome->m_scroller.FindTabBySnapId(g_applauncherHome->m_snapId));
 
 	page->SetParam(param, true);
 	g_applauncherHome->UpdateBackground(page);
@@ -1255,8 +1257,8 @@ void applauncherHomeSetPageParam(const LsdbPage *param)
 void ApplauncherHome::UpdateSnaps()
 {
 	if (shellStartupGetIduMode() == 1) {
-		for (ShellSnapList::iterator it = g_applauncherHome->m_scroller.m_items.begin();
-		     it != g_applauncherHome->m_scroller.m_items.end(); ++it) {
+		for (TopWindowBase::iterator it = g_applauncherHome->m_scroller.m_tabs.begin();
+		     it != g_applauncherHome->m_scroller.m_tabs.end(); ++it) {
 			ui::ScrollView *view = g_applauncherHome->m_scroller.m_scrollView;
 			ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 
@@ -1273,8 +1275,8 @@ void ApplauncherHome::UpdateSnaps()
 				view->DelSnapChild(page->GetWidget());
 		}
 	} else if (shellStartupGetIduMode() == 2) {
-		for (ShellSnapList::iterator it = g_applauncherHome->m_scroller.m_items.begin();
-		     it != g_applauncherHome->m_scroller.m_items.end(); ++it) {
+		for (TopWindowBase::iterator it = g_applauncherHome->m_scroller.m_tabs.begin();
+		     it != g_applauncherHome->m_scroller.m_tabs.end(); ++it) {
 			ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 
 			g_applauncherHome->m_scroller.m_scrollView->AddSnapChild(page->GetWidget());
@@ -1329,7 +1331,7 @@ void applauncherHomeCloseAppPage(bool keepFocus)
 void applauncherHomeJumpTo(ApplauncherPage *page)
 {
 	if (page->m_type != 2)
-		g_applauncherHome->m_scroller.JumpTo(page);
+		g_applauncherHome->m_scroller.ScrollToTab(page, 0.0f);
 }
 
 /* the job queue topmenu_plugin keeps for the home */
@@ -1441,10 +1443,10 @@ static int applauncherHomeInstallApp(const ApplauncherInstallRequest *req, bool 
 				pos = 0;
 			else
 				pos = last->GetLastIcon()->m_slot + 1;
-		} else if (g_applauncherHome->m_scroller.m_items.size() >= 10) {
-			for (i = g_applauncherHome->m_scroller.m_items.size() - 1; i >= 0; i--) {
+		} else if (g_applauncherHome->m_scroller.m_tabs.size() >= 10) {
+			for (i = g_applauncherHome->m_scroller.m_tabs.size() - 1; i >= 0; i--) {
 				ApplauncherPage *item = static_cast<ApplauncherPage *>(
-					g_applauncherHome->m_scroller.m_items.ptr[i]);
+					g_applauncherHome->m_scroller.m_tabs.ptr[i]);
 
 				if (item->m_type != 1) {
 					int slot = item->GetFreeSlot();
@@ -1503,7 +1505,7 @@ static int applauncherHomeInstallApp(const ApplauncherInstallRequest *req, bool 
 
 		param.bgColor = shellStartupGetPageColor();
 		if (info.get() != NULL) {
-			int index = g_applauncherHome->m_scroller.m_items.size();
+			int index = g_applauncherHome->m_scroller.m_tabs.size();
 
 			if (index < 10) {
 				BackgroundParam *bg = &info->m_homeProperty.m_bgParam[index];
@@ -1585,8 +1587,8 @@ static int applauncherHomeInstallApp(const ApplauncherInstallRequest *req, bool 
 common::SharedPtr<ApplauncherIcon> ApplauncherHome::FindIcon(const string &titleId,
 							   ApplauncherPage **page)
 {
-	for (ShellSnapList::iterator it = m_scroller.m_items.begin();
-	     it != m_scroller.m_items.end(); ++it) {
+	for (TopWindowBase::iterator it = m_scroller.m_tabs.begin();
+	     it != m_scroller.m_tabs.end(); ++it) {
 		ApplauncherPage *item = static_cast<ApplauncherPage *>(*it);
 		common::SharedPtr<ApplauncherIcon> icon = item->FindIcon(titleId);
 
@@ -1626,8 +1628,8 @@ common::SharedPtr<ApplauncherIcon> ApplauncherHome::FindIconInFolder(const strin
 			return icon;
 		}
 	}
-	for (ShellSnapList::iterator it = m_scroller.m_items.begin();
-	     it != m_scroller.m_items.end(); ++it) {
+	for (TopWindowBase::iterator it = m_scroller.m_tabs.begin();
+	     it != m_scroller.m_tabs.end(); ++it) {
 		ApplauncherPage *item = static_cast<ApplauncherPage *>(*it);
 		common::SharedPtr<ApplauncherIcon> icon = item->FindIcon(titleId, folder);
 
@@ -1718,8 +1720,8 @@ int ApplauncherHome::RemoveApp(const string &titleId)
 		}
 		if (g_applauncherModeManager->m_modes[APPLAUNCHER_MODE_EDIT] == 0) {
 			g_applauncherHome->UpdateNoticeText();
-			for (ShellSnapList::iterator it = g_applauncherHome->m_scroller.m_items.begin();
-			     it != g_applauncherHome->m_scroller.m_items.end();) {
+			for (TopWindowBase::iterator it = g_applauncherHome->m_scroller.m_tabs.begin();
+			     it != g_applauncherHome->m_scroller.m_tabs.end();) {
 				ApplauncherPage *item = static_cast<ApplauncherPage *>(*it);
 
 				if (item->m_type != 0 || !item->IsEmpty())
@@ -1755,7 +1757,7 @@ void applauncherHomeHideOverlay(void)
    most (0x810AF1A8) */
 void applauncherHomeOnSceneEvent(int32_t type, ui::Handler *self, ui::Event *e, void *data)
 {
-	int count = g_applauncherHome->m_scroller.m_items.size();
+	int count = g_applauncherHome->m_scroller.m_tabs.size();
 
 	if (g_applauncherHome->m_noticePage != NULL)
 		count--;
@@ -1770,8 +1772,8 @@ void ApplauncherHome::UpdatePageIcons(
 {
 	int i = 0;
 
-	for (ShellSnapList::iterator it = m_scroller.m_items.begin();
-	     it != m_scroller.m_items.end(); ++it, i++) {
+	for (TopWindowBase::iterator it = m_scroller.m_tabs.begin();
+	     it != m_scroller.m_tabs.end(); ++it, i++) {
 		ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 
 		page->UpdateIcons(pages[i].get());
@@ -1948,8 +1950,8 @@ void applauncherHomeUpdateApp(const string &titleId, const LsdbIconPtr &data)
 /* the pages' background images listed (0x810AFC08) */
 void applauncherHomeGetPageImages(vector<string> *paths)
 {
-	for (ShellSnapList::iterator it = g_applauncherHome->m_scroller.m_items.begin();
-	     it != g_applauncherHome->m_scroller.m_items.end(); ++it) {
+	for (TopWindowBase::iterator it = g_applauncherHome->m_scroller.m_tabs.begin();
+	     it != g_applauncherHome->m_scroller.m_tabs.end(); ++it) {
 		ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 
 		if (!page->m_param.themeFile.empty())
@@ -1960,8 +1962,8 @@ void applauncherHomeGetPageImages(vector<string> *paths)
 /* the empty pages deleted, the last kept (0x810AFCA0) */
 void applauncherHomeDeleteEmptyPages(void)
 {
-	for (ShellSnapList::iterator it = g_applauncherHome->m_scroller.m_items.begin();
-	     it != g_applauncherHome->m_scroller.m_items.end();) {
+	for (TopWindowBase::iterator it = g_applauncherHome->m_scroller.m_tabs.begin();
+	     it != g_applauncherHome->m_scroller.m_tabs.end();) {
 		ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 
 		if (page->m_type != 0 || !page->IsEmpty())
@@ -2015,8 +2017,8 @@ void applauncherHomeClearAppIcon(const common::SharedPtr<ApplauncherIcon> &icon)
 /* the application's icon on any page (0x810AFE82) */
 common::SharedPtr<ApplauncherIcon> ApplauncherHome::FindIcon(SceUInt64 appId)
 {
-	for (ShellSnapList::iterator it = m_scroller.m_items.begin();
-	     it != m_scroller.m_items.end(); ++it) {
+	for (TopWindowBase::iterator it = m_scroller.m_tabs.begin();
+	     it != m_scroller.m_tabs.end(); ++it) {
 		ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 		common::SharedPtr<ApplauncherIcon> icon = page->FindIcon(appId);
 
@@ -2152,12 +2154,12 @@ void ApplauncherHome::OpenApp(const common::SharedPtr<ApplauncherIcon> &icon, co
 		applauncherHomeCloseAppPage(false);
 	if (icon->m_page == NULL)
 		return;
-	if (static_cast<ApplauncherPage *>(m_scroller.GetItemBySnapID(m_snapId)) ==
+	if (static_cast<ApplauncherPage *>(m_scroller.FindTabBySnapId(m_snapId)) ==
 	    icon->m_page) {
 		applauncherHomeOpenAppPage(icon, name.c_str(), animate);
 		return;
 	}
-	m_dropPage = g_applauncherHome->m_scroller.GetSnapID(icon->m_page);
+	m_dropPage = g_applauncherHome->m_scroller.GetTabSnapId(icon->m_page);
 	m_appName = name;
 	m_openAnimate = animate;
 }
@@ -2180,13 +2182,13 @@ void ApplauncherHome::FocusApp(const string &titleId, bool select)
 				icon->Select();
 			g_applauncherHome->m_topmenu->func[TOPMENU_PLUGIN_FUNC_SHOW_HOME]();
 			if (page->m_type != 2)
-				g_applauncherHome->m_scroller.ScrollTo(page);
+				g_applauncherHome->m_scroller.ScrollToTabAnimated(page);
 			icon->Focus();
 		} else if (folder.get() != NULL) {
 			g_applauncherHome->m_topmenu->func[TOPMENU_PLUGIN_FUNC_SHOW_HOME]();
 			page = folder->m_page;
 			if (page->m_type != 2)
-				g_applauncherHome->m_scroller.ScrollTo(page);
+				g_applauncherHome->m_scroller.ScrollToTabAnimated(page);
 			OpenApp(folder, titleId, select);
 		}
 	}
@@ -2218,7 +2220,7 @@ void applauncherInterfaceUnselectApp(const string &titleId)
 void applauncherHomeOnLayerLeave(void *data)
 {
 	ApplauncherPage *page =
-		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetFocused());
+		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.FindFocusedTab());
 
 	if (page != NULL)
 		page->UnselectAll();
@@ -2243,7 +2245,7 @@ void applauncherInterfaceScrollToNotice(void)
 	ApplauncherPage *page = g_applauncherHome->m_noticePage;
 
 	if (page != NULL && page->m_type != 2)
-		g_applauncherHome->m_scroller.ScrollTo(page);
+		g_applauncherHome->m_scroller.ScrollToTabAnimated(page);
 	thread::RMutex::main_thread_mutex.Unlock();
 }
 
@@ -2251,12 +2253,12 @@ void applauncherInterfaceScrollToNotice(void)
 void applauncherInterfaceScrollToFirst(void)
 {
 	thread::RMutex::main_thread_mutex.Lock();
-	if (g_applauncherHome->m_scroller.m_items.size() != 0) {
+	if (g_applauncherHome->m_scroller.m_tabs.size() != 0) {
 		ApplauncherPage *page =
-			static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.m_items[0]);
+			static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.m_tabs[0]);
 
 		if (page->m_type != 2)
-			g_applauncherHome->m_scroller.ScrollTo(page);
+			g_applauncherHome->m_scroller.ScrollToTabAnimated(page);
 	}
 	thread::RMutex::main_thread_mutex.Unlock();
 }
@@ -2403,16 +2405,16 @@ bool ApplauncherHome::LoadBackground(ApplauncherPage *page)
    at once (0x810B0CF6) */
 void applauncherHomeReloadBackground(void)
 {
-	if (static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetFocused()) != NULL) {
+	if (static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.FindFocusedTab()) != NULL) {
 		ApplauncherPage *page =
-			static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetFocused());
+			static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.FindFocusedTab());
 
 		g_applauncherHome->m_scrollView->SetColor(page->m_param.themeFile.length() != 0 ?
 			math::v4(1.0f, 1.0f, 1.0f, 0.0f) : math::v4(0.0f, 0.0f, 0.0f, 0.0f),
 			NULL, ui::Widget::ANIM_COLOR, 0);
 	}
 	g_applauncherHome->LoadBackground(
-		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetFocused()));
+		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.FindFocusedTab()));
 }
 
 /* the interface's entry #12: the title's icon marked for an update (0x810B0DB2) */
@@ -2454,8 +2456,8 @@ void applauncherInterfaceReloadIcons(void)
 	thread::RMutex::main_thread_mutex.Lock();
 	ApplauncherHome *home = g_applauncherHome;
 
-	for (ShellSnapList::iterator it = home->m_scroller.m_items.begin();
-	     it != home->m_scroller.m_items.end(); ++it) {
+	for (TopWindowBase::iterator it = home->m_scroller.m_tabs.begin();
+	     it != home->m_scroller.m_tabs.end(); ++it) {
 		ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 
 		page->ReloadIcons();
@@ -2487,7 +2489,7 @@ void applauncherHomeHideWave(void)
 		ScePafWidget_FF5BC957(view, NULL, 2, 0.0f, NULL);
 
 		ApplauncherPage *page =
-			static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetFocused());
+			static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.FindFocusedTab());
 
 		if (system::Model::GetType() != system::Model::Type_Dolce && page != NULL)
 			page->ResumeIcons();
@@ -2502,7 +2504,7 @@ int applauncherInterfaceGetFocusedPage(void)
 		return -1;
 
 	ApplauncherPage *page =
-		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetFocused());
+		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.FindFocusedTab());
 
 	if (page == NULL)
 		return -1;
@@ -2568,8 +2570,8 @@ void applauncherHomeApplyTheme(void)
 
 	s_themeData = NULL;
 	home->m_imageCached = true;
-	for (ShellSnapList::iterator it = home->m_scroller.m_items.begin();
-	     it != home->m_scroller.m_items.end(); ++it, ++i) {
+	for (TopWindowBase::iterator it = home->m_scroller.m_tabs.begin();
+	     it != home->m_scroller.m_tabs.end(); ++it, ++i) {
 		ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 
 		if (i >= theme->m_pages.size())
@@ -2659,8 +2661,8 @@ int applauncherInterfaceSetRequest(void)
 /* the icon of a page whose data's state has the id (0x810B17F2) */
 common::SharedPtr<ApplauncherIcon> ApplauncherHome::FindIconById(int id)
 {
-	for (ShellSnapList::iterator it = m_scroller.m_items.begin();
-	     it != m_scroller.m_items.end(); ++it) {
+	for (TopWindowBase::iterator it = m_scroller.m_tabs.begin();
+	     it != m_scroller.m_tabs.end(); ++it) {
 		ApplauncherPage *page = static_cast<ApplauncherPage *>(*it);
 		common::SharedPtr<ApplauncherIcon> icon = page->FindIconById(id);
 
@@ -2684,7 +2686,7 @@ void applauncherHomeOnSnapped(int32_t type, ui::Handler *self, ui::Event *e, voi
 		return;
 
 	ApplauncherPage *page = static_cast<ApplauncherPage *>(
-		g_applauncherHome->m_scroller.GetItemBySnapID(e->m_data[0]));
+		g_applauncherHome->m_scroller.FindTabBySnapId(e->m_data[0]));
 
 	if (page == NULL)
 		return;
@@ -2707,7 +2709,7 @@ void applauncherHomeOnBackgroundTimeout(SceInt32 type, ui::Handler *self, ui::Ev
 					void *data)
 {
 	ApplauncherPage *page = static_cast<ApplauncherPage *>(
-		g_applauncherHome->m_scroller.GetItemBySnapID(g_applauncherHome->m_snapId));
+		g_applauncherHome->m_scroller.FindTabBySnapId(g_applauncherHome->m_snapId));
 
 	if (page == NULL || page->m_param.themeFile != g_applauncherHome->m_imagePath ||
 	    g_applauncherHome->m_imageCached)
@@ -2842,12 +2844,12 @@ void ApplauncherHome::Update()
 		SetEditState(0);
 
 	math::v4 viewPos = m_scroller.m_scrollView->GetWorldMatrix().w();
-	ApplauncherPage *page = static_cast<ApplauncherPage *>(m_scroller.GetItemBySnapID(m_snapId));
+	ApplauncherPage *page = static_cast<ApplauncherPage *>(m_scroller.FindTabBySnapId(m_snapId));
 
 	if (page != NULL && page->GetCursorSlot() >= 0) {
 		if (__builtin_fabsf(viewPos.extract_x()) < 20.0f) {
 			ApplauncherPage *current =
-				static_cast<ApplauncherPage *>(m_scroller.GetItemBySnapID(m_snapId));
+				static_cast<ApplauncherPage *>(m_scroller.FindTabBySnapId(m_snapId));
 
 			if (current != NULL)
 				m_dropIndex = current->GetCursorSlot();
@@ -2859,10 +2861,10 @@ void ApplauncherHome::Update()
 
 	if (m_dropPage >= 0) {
 		ApplauncherPage *focused =
-			static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetFocused());
+			static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.FindFocusedTab());
 		ui::ScrollView *view = m_scroller.m_scrollView;
 
-		if (focused == static_cast<ApplauncherPage *>(m_scroller.GetItemBySnapID(m_dropPage))) {
+		if (focused == static_cast<ApplauncherPage *>(m_scroller.FindTabBySnapId(m_dropPage))) {
 			float rest = (view->GetWorldMatrix().w().extract_y() + 16.0f) * (1.0f / 512.0f);
 
 			if (rest == sce_paf_floorf(rest)) {
@@ -2878,7 +2880,7 @@ void ApplauncherHome::Update()
 
 	if (m_backgroundState == 3 && m_task->GetJobStatus() == 2) {
 		ApplauncherPage *current = static_cast<ApplauncherPage *>(
-			g_applauncherHome->m_scroller.GetItemBySnapID(g_applauncherHome->m_snapId));
+			g_applauncherHome->m_scroller.FindTabBySnapId(g_applauncherHome->m_snapId));
 
 		if (m_imagePath == current->m_param.themeFile) {
 			ui::Widget *view = g_applauncherHome->m_scrollView;
@@ -2925,7 +2927,7 @@ void ApplauncherHome::Update()
 	}
 	}
 	m_fade[1] = Timer::DoFuncQuadOut(m_fade[0]);
-	for (ShellSnapList::iterator it = m_scroller.m_items.begin(); it != m_scroller.m_items.end();
+	for (TopWindowBase::iterator it = m_scroller.m_tabs.begin(); it != m_scroller.m_tabs.end();
 	     ++it) {
 		ApplauncherPage *faded = static_cast<ApplauncherPage *>(*it);
 
@@ -2939,8 +2941,8 @@ void ApplauncherHome::Update()
 	    applauncherPagesLoaded() && applauncherHomeGetLivearea() != NULL) {
 		int index = 0;
 
-		for (ShellSnapList::iterator it = m_scroller.m_items.begin();
-		     it != m_scroller.m_items.end(); ++it, ++index) {
+		for (TopWindowBase::iterator it = m_scroller.m_tabs.begin();
+		     it != m_scroller.m_tabs.end(); ++it, ++index) {
 			ApplauncherPage *loaded = static_cast<ApplauncherPage *>(*it);
 
 			if (index > 2)

@@ -85,17 +85,17 @@ ApplauncherPageIndicator::ApplauncherPageIndicator(Plugin *plugin, ui::Widget *w
 		if (m_box != NULL)
 			m_box->SetLayouter(new ui::Layouter(onLayout, NULL));
 	}
-	g_applauncherHome->m_scroller.AddListener(SHELL_SNAP_LIST_EVENT_INSERT, onInsert, this);
-	g_applauncherHome->m_scroller.AddListener(SHELL_SNAP_LIST_EVENT_REMOVE, onRemove, this);
-	g_applauncherHome->m_scroller.AddListener(SHELL_SNAP_LIST_EVENT_MOVE, onMove, this);
+	g_applauncherHome->m_scroller.AddEventListener(SHELL_SNAP_LIST_EVENT_INSERT, onInsert, this);
+	g_applauncherHome->m_scroller.AddEventListener(SHELL_SNAP_LIST_EVENT_REMOVE, onRemove, this);
+	g_applauncherHome->m_scroller.AddEventListener(SHELL_SNAP_LIST_EVENT_MOVE, onMove, this);
 }
 
 /* (0x810C29A4) */
 ApplauncherPageIndicator::~ApplauncherPageIndicator()
 {
-	g_applauncherHome->m_scroller.DelListener(SHELL_SNAP_LIST_EVENT_INSERT, onInsert, this);
-	g_applauncherHome->m_scroller.DelListener(SHELL_SNAP_LIST_EVENT_REMOVE, onRemove, this);
-	g_applauncherHome->m_scroller.DelListener(SHELL_SNAP_LIST_EVENT_MOVE, onMove, this);
+	g_applauncherHome->m_scroller.RemoveEventListener(SHELL_SNAP_LIST_EVENT_INSERT, onInsert, this);
+	g_applauncherHome->m_scroller.RemoveEventListener(SHELL_SNAP_LIST_EVENT_REMOVE, onRemove, this);
+	g_applauncherHome->m_scroller.RemoveEventListener(SHELL_SNAP_LIST_EVENT_MOVE, onMove, this);
 }
 
 /* (0x810C2C2C) */
@@ -135,7 +135,7 @@ void ApplauncherPageIndicator::Refresh()
 		    (*it)->m_map_t_listener.end())
 			continue;
 
-		vector<ShellSnapListItem *> *items = &g_applauncherHome->m_scroller.m_items;
+		vector<TopTabBase *> *items = &g_applauncherHome->m_scroller.m_tabs;
 		ApplauncherPage *page = NULL;
 
 		if (items != NULL)
@@ -143,7 +143,7 @@ void ApplauncherPageIndicator::Refresh()
 
 		char name[64];
 
-		sce_paf_snprintf(name, sizeof(name), "%d", page != NULL ? page->m_key : -1);
+		sce_paf_snprintf(name, sizeof(name), "%d", page != NULL ? page->m_pageKey : -1);
 
 		ui::Widget *dot = m_box->FindChild(IDParam(string(name)), 0);
 
@@ -154,12 +154,12 @@ void ApplauncherPageIndicator::Refresh()
 	}
 
 	ApplauncherPage *focused =
-		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetFocused());
+		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.FindFocusedTab());
 
 	if (focused == NULL)
 		return;
 
-	int key = focused->m_key;
+	int key = focused->m_pageKey;
 
 	if (key == -1)
 		return;
@@ -204,15 +204,15 @@ void ApplauncherPageIndicator::AddDot(int key)
 	dot->m_name.SetID(string(name));
 
 	ApplauncherPage *page =
-		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetItemByKey(key));
+		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.FindTabByPageKey(key));
 	int index = page != NULL ? page->m_index : -1;
 	ApplauncherPage *focused =
-		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.GetFocused());
+		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.FindFocusedTab());
 	int focusedIndex = -1;
 	int focusedKey = -1;
 
 	if (focused != NULL) {
-		focusedKey = focused->m_key;
+		focusedKey = focused->m_pageKey;
 		focusedIndex = focused->m_index;
 	}
 
@@ -222,9 +222,9 @@ void ApplauncherPageIndicator::AddDot(int key)
 
 	ui::Widget *focusedDot = m_box->FindChild(IDParam(string(focusedName)), 0);
 	ApplauncherPage *last =
-		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.m_items.back());
+		static_cast<ApplauncherPage *>(g_applauncherHome->m_scroller.m_tabs.back());
 
-	if (key != last->m_key) {
+	if (key != last->m_pageKey) {
 		if (focusedIndex < index)
 			dot->SetForward(focusedDot);
 		else
