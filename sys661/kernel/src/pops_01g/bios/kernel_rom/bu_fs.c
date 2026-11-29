@@ -83,8 +83,8 @@ extern int _init_card_b0(void);
 extern int _card_status_b0(int chan);
 extern void InitCard2(int pad);
 extern void StartCard2(void);
-extern void _c0_1d(int flag);
-extern int _c0_1b(void);
+extern void _c0_1a(int flag);
+extern int _c0_1d(void);
 extern int rom_nop(void);
 
 static int g_card_state[2];
@@ -552,7 +552,7 @@ int dev_bu_open(struct FCB *fcb, char *name, int flags)
 			return 1;
 	}
 	if ((flags & 0x200) == 0x200) {
-		_c0_1d(0);
+		_c0_1a(0);
 		idx = bu_find_file(fcb->disk_id, 0, name);
 		if (idx != -1) {
 			fcb->err = 17;
@@ -610,7 +610,7 @@ int dev_bu_open(struct FCB *fcb, char *name, int flags)
 			return 1;
 		}
 	} else {
-		_c0_1d(0);
+		_c0_1a(0);
 		idx = bu_find_file(fcb->disk_id, 0, name);
 		if (idx == -1) {
 			fcb->err = 2;
@@ -879,7 +879,7 @@ static int bu_find_file(int chan, int start_idx, char *pat)
 	dir = g_card_dir[chan / 16];
 	for (; start_idx < 15; start_idx++) {
 		entry = &dir[start_idx];
-		if (_c0_1b() == 0) {
+		if (_c0_1d() == 0) {
 			if (entry->state == 0x51 &&
 			    strlen(entry->name) != 0 &&
 			    bu_match_pattern(entry->name, pat) != 0) {
@@ -915,7 +915,7 @@ int dev_bu_erase(struct FCB *fcb, char *name)
 	bu_clear_events();
 	if (bu_check_card(chan) == 0)
 		return 1;
-	_c0_1d(0);
+	_c0_1a(0);
 	idx = bu_find_file(chan, 0, name);
 	if (idx == -1) {
 		fcb->err = 2;
@@ -968,7 +968,7 @@ int dev_bu_rename(struct FCB *fcb, char *oldname, struct FCB *fcb2, char *newnam
 	bu_clear_events();
 	if (bu_check_card(chan) == 0)
 		return 1;
-	_c0_1d(0);
+	_c0_1a(0);
 	if (bu_find_file(chan, 0, newname) != -1) {
 		fcb->err = 17;
 		return 1;
@@ -1008,14 +1008,14 @@ int dev_bu_undelete(struct FCB *fcb, char *name)
 	bu_clear_events();
 	if (bu_check_card(chan) == 0)
 		return 1;
-	_c0_1d(0);
+	_c0_1a(0);
 	if (bu_find_file(chan, 0, name) != -1) {
 		fcb->err = 17;
 		return 1;
 	}
-	_c0_1d(1);
+	_c0_1a(1);
 	idx = bu_find_file(chan, 0, name);
-	_c0_1d(0);
+	_c0_1a(0);
 	if (idx == -1)
 		goto not_found;
 	if (g_card_dir[port][idx].state != 0xa1)

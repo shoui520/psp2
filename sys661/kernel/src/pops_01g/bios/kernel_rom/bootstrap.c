@@ -26,7 +26,7 @@ extern void EnqueueTimerAndVblankIrqs();
 extern void InitDefInt();
 extern void sys_init_evcb();
 extern void sys_init_tcb();
-extern void SetupFileIO();
+extern void EnqueueSyscallHandler();
 extern void CdInit();
 extern int open();
 extern int read();
@@ -214,7 +214,7 @@ boot_main(cnf_path, exe_path)
 	InitDefInt(3);
 	sys_init_evcb(g_sysConf.evcb);
 	sys_init_tcb(1, g_sysConf.tcb);
-	SetupFileIO(1);
+	EnqueueSyscallHandler(1);
 	MUTE_SPU();
 	if (setjmp(g_bootJmpBuf) != 0)
 		boot_error(901);
@@ -306,7 +306,7 @@ _boot()
 	InitDefInt(3);
 	sys_init_evcb(g_sysConf.evcb);
 	sys_init_tcb(1, g_sysConf.tcb);
-	SetupFileIO(1);
+	EnqueueSyscallHandler(1);
 	printf(s_bootFileFmt, g_bootFile);
 	if (setjmp(g_bootJmpBuf) != 0)
 		boot_error(902);
@@ -353,7 +353,7 @@ kernel_setup()
 	InitDefInt(3);
 	sys_init_evcb(g_sysConf.evcb);
 	sys_init_tcb(1, g_sysConf.tcb);
-	SetupFileIO(1);
+	EnqueueSyscallHandler(1);
 	cd_fs_init();
 }
 

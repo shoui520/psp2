@@ -95,8 +95,8 @@ EnterCriticalSection:
 	C0_STUB SysInitMemory, 0x08
 	C0_STUB EnqueueTimerAndVblankIrqs, 0x01
 	C0_STUB InitDefInt, 0x0c
-	C0_STUB EnqueueTimerAndVblankIrqs0, 0x00
-	C0_STUB SetupFileIO, 0x1a
+	C0_STUB EnqueueSyscallHandler, 0x00
+	C0_STUB _c0_1a, 0x1a
 	C0_STUB _c0_1d, 0x1d
 	C0_STUB _c0_1b, 0x1b
 	C0_STUB _c0_15, 0x15
