@@ -7,6 +7,38 @@ ntohs.c, which stage 2 links; with NetBSD's macros (there since 2002-08-13) the 
 would be inline. Which header Sony changed for it is not known: this patch drops the four
 macros where NetBSD defines them.
 
+libsa/stand.h: Sony's file systems have more methods: struct fs_ops gains ioctl, opendir,
+readdir, closedir, link, mkdir, unlink, rmdir, rename, mknod, chmod, chown and utimes (in the
+order of the commands that use them) and the file system's name; struct devsw gains a method
+and the device's type; struct open_file the unit a device opened (f_devunit, set by the network
+device) and three more words. Two more open flags: F_NOINFLATE (0x200), a file read as stored,
+not inflated by cread, and F_VOLUME (0x800), a device opened with a file system but no file
+name. stand.h declares Sony's atoi() and basename().
+
+libsa/netif.h, netif.c: a network driver has a shutdown method (and two more words, unused),
+each of its interfaces records which of its units were opened (dif_active), and a netif knows
+the index of its driver (nif_index). netif_match() takes the driver's index from the hint
+("<n>"); netif_open() opens a copy of the interface it selected for each socket, marks it
+active, and fails with ENODEV where NetBSD panics. netif_shutdown_all() closes every socket and
+shuts every active interface down, before the loaded program runs.
+
+libsa/arp.c: arpwhohas() returns NULL, after a message, where NetBSD panics.
+
+libsa/cread.c: open() reads a mode without F_READ or F_WRITE as F_READ, and inflates only
+files opened for reading without F_NOINFLATE; close(), read() and lseek() pass F_NOINFLATE
+files to the plain calls.
+
+libsa/fstat.c, write.c: a volume (F_VOLUME) has no file to stat or write: EINVAL. write()
+reports a bad descriptor ("%s:%s(fd %d, dest %p, size 0x%x)", the file and function), does not
+twiddle, moves a device's offset by whole sectors, and returns the count written.
+
+libsa/in_cksum.c: in_cksum() declares v before oddbyte, which orders their stack slots.
+
+libsa/subr_prf.c: printf takes a field width ("%8x"), zero padding ("%08x"; a second 0 adds
+10 to the width) and 64-bit numbers ("%lld", "%llu", "%llo", "%llx", printed by kprintq()),
+"%p" prints eight digits, and "%%" prints one %.
+
+
 --- a/sys/arch/arm/include/endian_machdep.h
 +++ b/sys/arch/arm/include/endian_machdep.h
 @@ -13,8 +13,2 @@
@@ -18,3 +50,554 @@ macros where NetBSD defines them.
 -#define	htons(x)	((in_port_t)__byte_swap_16((in_port_t)(x)))
 -#endif
  
+--- a/sys/lib/libsa/stand.h
++++ b/sys/lib/libsa/stand.h
+@@ -107,6 +107,20 @@
+ 			     size_t size, size_t *resid));
+ 	off_t	(*seek) __P((struct open_file *f, off_t offset, int where));
+ 	int	(*stat) __P((struct open_file *f, struct stat *sb));
++	int	(*ioctl) __P((struct open_file *f, u_long cmd, void *data));
++	int	(*opendir) __P((struct open_file *f, const char *path));
++	int	(*readdir) __P((struct open_file *f, void *dirent));
++	int	(*closedir) __P((struct open_file *f));
++	int	(*link) __P((struct open_file *f, const char *from, const char *to));
++	int	(*mkdir) __P((struct open_file *f, const char *path, int mode));
++	int	(*unlink) __P((struct open_file *f, const char *path));
++	int	(*rmdir) __P((struct open_file *f, const char *path));
++	int	(*rename) __P((struct open_file *f, const char *from, const char *to));
++	int	(*mknod) __P((struct open_file *f, const char *path, int mode, int dev));
++	int	(*chmod) __P((struct open_file *f, const char *path, int mode));
++	int	(*chown) __P((struct open_file *f, const char *path, int uid, int gid));
++	int	(*utimes) __P((struct open_file *f, const char *path, const void *times));
++	const char *fs_name;
+ };
+ 
+ extern struct fs_ops file_system[];
+@@ -155,6 +169,8 @@
+ 	int	(*dv_open) __P((struct open_file *f, ...));
+ 	int	(*dv_close) __P((struct open_file *f));
+ 	int	(*dv_ioctl) __P((struct open_file *f, u_long cmd, void *data));
++	int	(*dv_extra) __P((void));
++	int	dv_type;
+ };
+ 
+ extern struct devsw devsw[];	/* device array */
+@@ -195,6 +211,8 @@
+ #if !defined(LIBSA_NO_RAW_ACCESS)
+ 	off_t		f_offset;	/* current file offset (F_RAW) */
+ #endif
++	int		f_devunit;
++	int		f_spare[3];
+ };
+ 
+ #define	SOPEN_MAX	4
+@@ -207,6 +225,8 @@
+ #define	F_RAW		0x0004	/* raw device open - no file system */
+ #endif
+ #define F_NODEV		0x0008	/* network open - no device */
++#define F_NOINFLATE	0x0200	/* read as stored - not inflated */
++#define F_VOLUME	0x0800	/* file system open - no file */
+ 
+ int	devopen __P((struct open_file *, const char *, char **));
+ #ifdef HEAP_VARIABLE
+@@ -227,6 +247,8 @@
+ void	twiddle __P((void));
+ void	gets __P((char *));
+ int	getfile __P((char *prompt, int mode));
++int	atoi __P((const char *));
++char	*basename __P((const char *));
+ char	*strerror __P((int));
+ __dead void	exit __P((int)) __attribute__((noreturn));
+ __dead void	panic __P((const char *, ...)) __attribute__((noreturn));
+--- a/sys/lib/libsa/netif.h
++++ b/sys/lib/libsa/netif.h
+@@ -14,6 +14,8 @@
+ 	int	(*netif_get) __P((struct iodesc *, void *, size_t, time_t));
+ 	int	(*netif_put) __P((struct iodesc *, void *, size_t));
+ 	void	(*netif_end) __P((struct netif *));
++	int	(*netif_shutdown) __P((struct netif *));
++	void	*netif_reserved[2];
+ 	struct	netif_dif *netif_ifs;
+ 	int	netif_nifs;
+ };
+@@ -25,6 +27,7 @@
+ 	void		*dif_private;
+ 	/* the following fields are used internally by the netif layer */
+ 	u_long		dif_used;
++	u_long		dif_active;
+ };
+ 
+ struct netif_stats {
+@@ -42,6 +45,7 @@
+ 	int			nif_unit;
+ 	int			nif_sel;
+ 	void			*nif_devdata;
++	int			nif_index;
+ };
+ 
+ extern struct netif_driver	*netif_drivers[];	/* machdep */
+@@ -59,6 +63,7 @@
+ 
+ int		netif_open __P((void *));
+ int		netif_close __P((int));
++int		netif_shutdown_all __P((void));
+ 
+ struct iodesc	*socktodesc __P((int));
+ 	
+--- a/sys/lib/libsa/arp.c
++++ b/sys/lib/libsa/arp.c
+@@ -151,8 +151,9 @@
+ 	    arpsend, &wbuf.data, sizeof(wbuf.data),
+ 	    arprecv, &rbuf.data, sizeof(rbuf.data));
+ 	if (i == -1) {
+-		panic("arp: no response for %s",
++		printf("arp: no response for %s\n",
+ 			  inet_ntoa(addr));
++		return (NULL);
+ 	}
+ 
+ 	/* Store ethernet address in cache */
+--- a/sys/lib/libsa/cread.c
++++ b/sys/lib/libsa/cread.c
+@@ -241,7 +241,10 @@
+ 	int fd;
+ 	struct sd *s = 0;
+ 
+-	if (((fd = oopen(fname, mode)) == -1) || (mode != 0))
++	if ((mode & (F_READ | F_WRITE)) == 0)
++		mode |= F_READ;
++	if (((fd = oopen(fname, mode)) < 0) ||
++	    (mode & (F_NOINFLATE | F_READ)) != F_READ)
+ 		/* compression only for read */
+ 		return (fd);
+ 
+@@ -285,6 +288,8 @@
+ #endif
+ 	f = &files[fd];
+ 
++	if ((f->f_flags & F_NOINFLATE) != 0)
++		return (oclose(fd));
+ 	if ((f->f_flags & F_READ) == 0)
+ 		return (oclose(fd));
+ 
+@@ -307,6 +312,8 @@
+ 	struct sd *s;
+ 	unsigned char *start = buf; /* starting point for crc computation */
+ 
++	if ((files[fd].f_flags & F_NOINFLATE) != 0)
++		return (oread(fd, buf, len));
+ 	s = ss[fd];
+ 
+ 	if (s->z_err == Z_DATA_ERROR || s->z_err == Z_ERRNO)
+@@ -406,6 +413,8 @@
+ #endif
+ 	f = &files[fd];
+ 
++	if ((f->f_flags & F_NOINFLATE) != 0)
++		return (olseek(fd, offset, where));
+ 	if ((f->f_flags & F_READ) == 0)
+ 		return (olseek(fd, offset, where));
+ 
+--- a/sys/lib/libsa/fstat.c
++++ b/sys/lib/libsa/fstat.c
+@@ -51,6 +51,11 @@
+ 	}
+ #endif
+ 
++	if (f->f_flags & F_VOLUME) {
++		errno = EINVAL;
++		return (-1);
++	}
++
+ #if !defined(LIBSA_NO_RAW_ACCESS)
+ 	/* operation not defined on raw devices */
+ 	if (f->f_flags & F_RAW) {
+--- a/sys/lib/libsa/in_cksum.c
++++ b/sys/lib/libsa/in_cksum.c
+@@ -68,7 +68,7 @@
+ 	void *p;
+ 	int len;
+ {
+-	int sum = 0, oddbyte = 0, v = 0;
++	int sum = 0, v = 0, oddbyte = 0;
+ 	u_char *cp = p;
+ 
+ 	/* we assume < 2^16 bytes being summed */
+--- a/sys/lib/libsa/netif.c
++++ b/sys/lib/libsa/netif.c
+@@ -83,12 +83,20 @@
+ 	void *machdep_hint;
+ {
+ 	struct netif_driver *drv = nif->nif_driver;
++	char *hint = machdep_hint;
++	int index;
+ 
+ #if 0
+ 	if (netif_debug)
+ 		printf("%s%d: netif_match (%d)\n", drv->netif_bname,
+ 		    nif->nif_unit, nif->nif_sel);
+ #endif
++	index = *hint;
++	if (index != '\0')
++		index = atoi(hint);
++	if (drv != netif_drivers[index])
++		return (-1);
++	nif->nif_index = index;
+ 	return drv->netif_match(nif, machdep_hint);
+ }
+ 
+@@ -297,6 +305,8 @@
+ 	return (&sockets[sock]);
+ }
+ 
++static struct netif netifs[SOPEN_MAX];
++
+ int
+ netif_open(machdep_hint)
+ 	void *machdep_hint;
+@@ -316,8 +326,13 @@
+ 	bzero(s, sizeof(*s));
+ 	netif_init();
+ 	nif = netif_select(machdep_hint);
+-	if (!nif) 
+-		panic("netboot: no interfaces left untried");
++	if (!nif) {
++		printf("netboot: no interfaces left untried\n");
++		errno = ENODEV;
++		return (-1);
++	}
++	netifs[fd] = *nif;
++	nif = &netifs[fd];
+ 	if (netif_probe(nif, machdep_hint)) {
+ 		printf("netboot: couldn't probe %s%d\n",
+ 		    nif->nif_driver->netif_bname, nif->nif_unit);
+@@ -325,6 +340,8 @@
+ 		return(-1);
+ 	}
+ 	netif_attach(nif, s, machdep_hint);
++	nif->nif_driver->netif_ifs[nif->nif_unit].dif_active |=
++	    (1 << nif->nif_sel);
+ 
+ 	return(fd);
+ }
+@@ -344,3 +361,34 @@
+ 
+ 	return(0);
+ }
++
++int
++netif_shutdown_all()
++{
++	struct netif_driver *drv;
++	struct netif_dif *dif;
++	struct netif *nif;
++	struct iodesc *s;
++	char hint[32];
++	int fd, d, count;
++
++	for (fd = 0, s = sockets; fd < SOPEN_MAX; fd++, s++)
++		if (s->io_netif != NULL)
++			netif_close(fd);
++	netif_init();
++	count = 0;
++	for (d = 0; d < n_netif_drivers; d++) {
++		snprintf(hint, sizeof(hint), "%d", d);
++		nif = netif_select(hint);
++		if (nif == NULL)
++			continue;
++		drv = nif->nif_driver;
++		dif = &drv->netif_ifs[nif->nif_unit];
++		if (drv->netif_shutdown == NULL ||
++		    (dif->dif_active & (1 << nif->nif_sel)) == 0)
++			continue;
++		count += drv->netif_shutdown(nif);
++		dif->dif_active &= ~(1 << nif->nif_sel);
++	}
++	return (count);
++}
+--- a/sys/lib/libsa/subr_prf.c
++++ b/sys/lib/libsa/subr_prf.c
+@@ -68,7 +68,8 @@
+ 
+ #include "stand.h"
+ 
+-static void kprintn __P((void (*)(int), u_long, int));
++static void kprintn __P((void (*)(int), u_long, int, int, int));
++static void kprintq __P((void (*)(int), u_quad_t, int, int, int));
+ static void sputchar __P((int));
+ static void kdoprnt __P((void (*)(int), const char *, va_list));
+ 
+@@ -109,7 +110,8 @@
+ 	char *p;
+ 	int ch, n;
+ 	unsigned long ul;
+-	int lflag, set;
++	u_quad_t uq;
++	int lflag, qflag, zero, width, set;
+ 
+ 	for (;;) {
+ 		while ((ch = *fmt++) != '%') {
+@@ -118,93 +120,161 @@
+ 			put(ch);
+ 		}
+ 		lflag = 0;
+-reswitch:	switch (ch = *fmt++) {
+-		case '\0':
+-			/* XXX print the last format character? */
+-			return;
+-		case 'l':
+-			lflag = 1;
+-			goto reswitch;
+-		case 'b':
+-			ul = va_arg(ap, int);
+-			p = va_arg(ap, char *);
+-			kprintn(put, ul, *p++);
+-
+-			if (!ul)
+-				break;
+-
+-			for (set = 0; (n = *p++);) {
+-				if (ul & (1 << (n - 1))) {
+-					put(set ? ',' : '<');
+-					for (; (n = *p) > ' '; ++p)
+-						put(n);
+-					set = 1;
+-				} else
+-					for (; *p > ' '; ++p);
++		qflag = 0;
++		zero = 0;
++		width = 0;
++		for (;;) {
++			ch = *fmt++;
++			if (ch >= '1' && ch <= '9') {
++				width = width * 10 + ch - '0';
++				continue;
+ 			}
+-			if (set)
+-				put('>');
+-			break;
+-		case 'c':
+-			ch = va_arg(ap, int);
++			if (ch == '0' && zero) {
++				width += 10;
++				continue;
++			}
++			switch (ch) {
++			case '\0':
++				return;
++			case '0':
++				zero = 1;
++				continue;
++			case 'l':
++				if (lflag == 1)
++					qflag = 1;
++				lflag = 1;
++				continue;
++			case '%':
++				put(ch);
++				break;
++			case 'b':
++				ul = va_arg(ap, int);
++				p = va_arg(ap, char *);
++				kprintn(put, ul, *p++, width, zero);
++
++				if (!ul)
++					break;
++
++				for (set = 0; (n = *p++);) {
++					if (ul & (1 << (n - 1))) {
++						put(set ? ',' : '<');
++						for (; (n = *p) > ' '; ++p)
++							put(n);
++						set = 1;
++					} else
++						for (; *p > ' '; ++p);
++				}
++				if (set)
++					put('>');
++				break;
++			case 'c':
++				ch = va_arg(ap, int);
+ 				put(ch & 0x7f);
+-			break;
+-		case 's':
+-			p = va_arg(ap, char *);
+-			while ((ch = *p++))
++				break;
++			case 's':
++				p = va_arg(ap, char *);
++				while ((ch = *p++))
++					put(ch);
++				break;
++			case 'd':
++				if (qflag) {
++					uq = va_arg(ap, quad_t);
++					if ((quad_t)uq < 0) {
++						put('-');
++						uq = -(quad_t)uq;
++					}
++					kprintq(put, uq, 10, width, zero);
++					break;
++				}
++				ul = lflag ?
++				    va_arg(ap, long) : va_arg(ap, int);
++				if ((long)ul < 0) {
++					put('-');
++					ul = -(long)ul;
++				}
++				kprintn(put, ul, 10, width, zero);
++				break;
++			case 'o':
++				if (qflag) {
++					kprintq(put, va_arg(ap, u_quad_t), 8, width, zero);
++					break;
++				}
++				ul = lflag ?
++				    va_arg(ap, u_long) : va_arg(ap, u_int);
++				kprintn(put, ul, 8, width, zero);
++				break;
++			case 'u':
++				if (qflag) {
++					kprintq(put, va_arg(ap, u_quad_t), 10, width, zero);
++					break;
++				}
++				ul = lflag ?
++				    va_arg(ap, u_long) : va_arg(ap, u_int);
++				kprintn(put, ul, 10, width, zero);
++				break;
++			case 'p':
++				put('0');
++				put('x');
++				zero = 1;
++				width = 8;
++				/* fall through */
++			case 'x':
++				if (qflag) {
++					kprintq(put, va_arg(ap, u_quad_t), 16, width, zero);
++					break;
++				}
++				ul = lflag ?
++				    va_arg(ap, u_long) : va_arg(ap, u_int);
++				kprintn(put, ul, 16, width, zero);
++				break;
++			default:
++				put('%');
++				if (lflag)
++					put('l');
+ 				put(ch);
+-			break;
+-		case 'd':
+-			ul = lflag ?
+-			    va_arg(ap, long) : va_arg(ap, int);
+-			if ((long)ul < 0) {
+-				put('-');
+-				ul = -(long)ul;
+ 			}
+-			kprintn(put, ul, 10);
+-			break;
+-		case 'o':
+-			ul = lflag ?
+-			    va_arg(ap, u_long) : va_arg(ap, u_int);
+-			kprintn(put, ul, 8);
+ 			break;
+-		case 'u':
+-			ul = lflag ?
+-			    va_arg(ap, u_long) : va_arg(ap, u_int);
+-			kprintn(put, ul, 10);
+-			break;
+-		case 'p':
+-			put('0');
+-			put('x');
+-			lflag = 1;
+-			/* fall through */
+-		case 'x':
+-			ul = lflag ?
+-			    va_arg(ap, u_long) : va_arg(ap, u_int);
+-			kprintn(put, ul, 16);
+-			break;
+-		default:
+-			put('%');
+-			if (lflag)
+-				put('l');
+-			put(ch);
+ 		}
+ 	}
+ }
+ 
+ static void
+-kprintn(put, ul, base)
++kprintn(put, ul, base, width, zero)
+ 	void (*put)__P((int));
+ 	unsigned long ul;
+-	int base;
++	int base, width, zero;
+ {
+ 					/* hold a long in base 8 */
+ 	char *p, buf[(sizeof(long) * NBBY / 3) + 1];
++	int n;
+ 
+ 	p = buf;
+ 	do {
+ 		*p++ = "0123456789abcdef"[ul % base];
+ 	} while (ul /= base);
++	for (n = p - buf; n < width; n++)
++		put(zero ? '0' : ' ');
++	do {
++		put(*--p);
++	} while (p > buf);
++}
++
++static void
++kprintq(put, uq, base, width, zero)
++	void (*put)__P((int));
++	u_quad_t uq;
++	int base, width, zero;
++{
++					/* hold a quad in base 8 */
++	char *p, buf[(sizeof(quad_t) * NBBY / 3) + 1];
++	int n;
++
++	p = buf;
++	do {
++		*p++ = "0123456789abcdef"[uq % base];
++	} while (uq /= base);
++	for (n = p - buf; n < width; n++)
++		put(zero ? '0' : ' ');
+ 	do {
+ 		put(*--p);
+ 	} while (p > buf);
+--- a/sys/lib/libsa/write.c
++++ b/sys/lib/libsa/write.c
+@@ -79,24 +79,27 @@
+ #if !defined(LIBSA_NO_FD_CHECKING)
+ 	if ((unsigned)fd >= SOPEN_MAX || !(f->f_flags & F_WRITE)) {
+ 		errno = EBADF;
++		printf("%s:%s(fd %d, dest %p, size 0x%x)\n",
++		    basename(__FILE__), __func__, fd, dest, bcount);
+ 		return (-1);
+ 	}
+ #endif
++	if (f->f_flags & F_VOLUME) {
++		errno = EINVAL;
++		return (-1);
++	}
+ #if !defined(LIBSA_NO_RAW_ACCESS)
+ 	if (f->f_flags & F_RAW) {
+-#if !defined(LIBSA_NO_TWIDDLE)
+-		twiddle();
+-#endif
+ 		errno = DEV_STRATEGY(f->f_dev)(f->f_devdata, F_WRITE,
+ 			btodb(f->f_offset), bcount, dest, &resid);
+ 		if (errno)
+ 			return (-1);
+-		f->f_offset += resid;
++		f->f_offset += roundup(resid, DEV_BSIZE);
+ 		return (resid);
+ 	}
+ #endif
+ 	resid = bcount;
+ 	if ((errno = FS_WRITE(f->f_ops)(f, dest, bcount, &resid)))
+ 		return (-1);
+-	return (0);
++	return (resid);
+ }

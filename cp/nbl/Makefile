@@ -5,7 +5,7 @@
 #
 # Stage 2 runs at 0xc1f01000 (DRAM 0x31f01000, mapped by its start code). It is Sony's code
 # on open-source libraries, each built from its pristine release:
-#   NetBSD-current's libkern of 2002-11 (contrib/cp/netbsd-current-20021111, with Sony's
+#   NetBSD-current's libkern and libsa of 2002-11 (contrib/cp/netbsd-current-20021111, with Sony's
 #   netbsd-current-20021111-nbl.patch)
 #   zlib 1.1.4 (contrib/cp/zlib-1.1.4): adler32 and the decompressor
 #   OpenSSL 0.9.8k (contrib/cp/openssl-0.9.8k, with Sony's openssl-0.9.8k-nbl.patch): bn, rsa
@@ -53,7 +53,15 @@ KERN_OBJS := bcmp.o bcopy.o bswap16.o bswap32.o ffs.o htonl.o htons.o inet_addr.
 	strcpy.o strlen.o strncasecmp.o strncmp.o strncpy.o strrchr.o strtoul.o udivdi3.o umoddi3.o \
 	divsi3.o memcpy.o memset.o
 
-OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(O)/zlib/,$(ZLIB_OBJS)) \
+# libsa, in stage 2's order (NetBSD's files; Sony's own are in their own folder), built in its
+# folder as Sony's was (write.c's messages name the file): cread wraps open, close, read and
+# lseek; panic() does not close the files; cread's lseek checks its offset (DEBUG)
+SA_OBJS := arp.o bzero.o closeall.o cread.o dev.o ether.o fstat.o in_cksum.o net.o netif.o \
+	panic.o printf.o snprintf.o sprintf.o strerror.o subr_prf.o twiddle.o udp.o write.o
+SA_FLAGS := -D__INTERNAL_LIBSA_CREAD -DLIBSA_NO_CLOSE -DDEBUG -I. -I$(abspath $(NB_O))/sys/lib/libz \
+	-nostdinc -D_STANDALONE -I$(abspath $(NB_O))/include -I$(abspath $(NB_O))/sys
+
+OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) $(addprefix $(O)/zlib/,$(ZLIB_OBJS)) \
 	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS))
 
 all: objs
@@ -80,6 +88,10 @@ $(NB_O)/obj/divsi3.o $(NB_O)/obj/memcpy.o $(NB_O)/obj/memset.o: $(NB_O)/obj/%.o:
 	@mkdir -p $(dir $@)
 	$(CC) $(NB_FLAGS) -D_LOCORE -D_KERNEL -mabi=aapcs-linux -march=armv6k -marm \
 		-c $(NB_O)/sys/lib/libkern/arch/arm/$*.S -o $@
+
+$(NB_O)/sa/%.o: $(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd $(NB_O)/sys/lib/libsa && $(CC) $(CFLAGS) $(SA_FLAGS) -c $*.c -o $(abspath $@)
 
 $(SSL_O)/.patched: $(SSL_PATCH)
 	rm -rf $(SSL_O) && mkdir -p $(SSL_O)/include/openssl
