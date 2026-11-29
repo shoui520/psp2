@@ -352,10 +352,10 @@ SsVmKeyOn(short seq, short vabid, short prog, short note, short vol, char pan)
 
 		rel_note = g_vm.note - g_vm.tone_center + 60;
 		fine_idx = (u_short)(g_vm.tone_shift / 8);
-		if (fine_idx >= 16)
-			fine_idx = 15;
 		quot = rel_note / 12;
 		rem = rel_note % 12;
+		if (fine_idx >= 16)
+			fine_idx = 15;
 		pitch = g_pitchTbl[rem][fine_idx];
 		oct = quot - 5;
 		if (oct > 0)
@@ -378,7 +378,7 @@ SsVmKeyOff(short seq, short vabid, short prog, u_short note)
 	u_char cnt = 0;
 
 	for (i = 0; i < g_maxVoices; i++) {
-		if (g_voices[i].note == (short)note &&
+		if ((u_short)g_voices[i].note == note &&
 		    g_voices[i].prog == prog &&
 		    g_voices[i].seq == seq &&
 		    g_voices[i].vab_id == vabid) {
@@ -391,9 +391,9 @@ SsVmKeyOff(short seq, short vabid, short prog, u_short note)
 				hi = 1 << (i - 16);
 			g_keyOffLo |= lo;
 			g_keyOffHi |= hi;
-			g_voices[i].vag_id = 0;
-			g_voices[i].pitch = 0;
-			g_voices[i].active = 0;
+			g_voices[g_vm.voice].vag_id = 0;
+			g_voices[g_vm.voice].pitch = 0;
+			g_voices[g_vm.voice].active = 0;
 			cnt++;
 		}
 	}
@@ -826,7 +826,7 @@ SsVmAllocVoice(void)
 			if (g_voices[i].envx == 0)
 				return i;
 			if (g_voices[i].prior < best_off_prior) {
-				best_off_prior = (u_short)g_voices[i].prior;
+				best_off_prior = g_voices[i].prior;
 				best_off_env = g_voices[i].envx;
 				best_off = i;
 			} else if (g_voices[i].prior == best_off_prior && g_voices[i].envx < best_off_env) {
@@ -836,7 +836,7 @@ SsVmAllocVoice(void)
 		} else if (best_off == 99) {
 			if ((char)g_vm.tone_prior >= g_voices[i].prior) {
 				if (g_voices[i].prior < best_on_prior) {
-					best_on_prior = (u_short)g_voices[i].prior;
+					best_on_prior = g_voices[i].prior;
 					best_on_env = g_voices[i].envx;
 					best_on = i;
 				} else if (g_voices[i].prior == best_on_prior && g_voices[i].envx < best_on_env) {
