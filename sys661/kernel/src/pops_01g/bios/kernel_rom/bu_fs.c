@@ -1494,7 +1494,7 @@ static void dev_bu_null(void)
 {
 }
 
-static int bu_unused_data[8] = { 0, 0, 0, 0, -2, -1, 1, -2 };
+static int bu_unused_data[5] = { 0, -2, -1, 1, -2 };
 
 static struct DCB bu_dcb = {
 	"bu",

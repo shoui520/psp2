@@ -10,6 +10,9 @@ extern void GPU_cwp();
 extern void wbflush();
 extern void wait_vblank();
 
+static volatile unsigned int *g_cbGpuData = (volatile unsigned int *)0x1f801810;
+static volatile unsigned int *g_cbGpuStat = (volatile unsigned int *)0x1f801814;
+
 void fill_screen_rgb();
 void clear_vram();
 void draw_rect();

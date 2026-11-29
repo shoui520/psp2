@@ -267,3 +267,7 @@ copy_and_start_kernel_ram:
 	jr	$a0
 	nop
 	nop
+
+	.data
+	.word	0xa000b040
+	.word	0, 0, 0

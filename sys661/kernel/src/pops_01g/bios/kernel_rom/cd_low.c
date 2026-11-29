@@ -32,6 +32,12 @@ static volatile unsigned int *cd_dicr = (volatile unsigned int *)0x1f8010f4;
 static volatile unsigned int *cd_dma3 = (volatile unsigned int *)0x1f8010b0;
 static volatile unsigned int *cd_istat = (volatile unsigned int *)0x1f801070;
 
+static unsigned int cd_month_secs[12] = {
+	0x0051bd00, 0x0049d400, 0x0051bd00, 0x004f1a00,
+	0x0051bd00, 0x004f1a00, 0x0051bd00, 0x0051bd00,
+	0x004f1a00, 0x0051bd00, 0x004f1a00, 0x0051bd00,
+};
+
 static unsigned int cd_irq_status;
 static int cd_cur_cmd;
 static int cd_next_cmd;

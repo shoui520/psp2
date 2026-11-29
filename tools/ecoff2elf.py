@@ -182,12 +182,22 @@ def convert(in_path: str, out_path: str) -> None:
         scn_sym_idx[es["orig_name"]] = len(syms)
         syms.append((0, 0, 0, (STB_LOCAL << 4) | STT_SECTION, 0, idx))
 
+    ref_ext = set()
+    for es in elf_scns:
+        for _, symndx, rtype, ext in es["ecoff_rels"]:
+            if rtype != 0 and ext == 1:
+                ref_ext.add(symndx)
+
     first_global = len(syms)
     ext_to_elf_sym = {}
     for e_i, sym in enumerate(ext_syms):
         sc = sym["sc"]
         st = sym["st"]
         val = sym["val"]
+        if sc == 0 and e_i not in ref_ext:
+            # ECOFF puts unreferenced scNil / stStaticProc entries in ext_syms
+            # for forward-declared static functions; omit them from ELF .symtab.
+            continue
         if sc in (6, 21):  # scUndefined, scSUndefined
             shndx = SHN_UNDEF
             sval = 0

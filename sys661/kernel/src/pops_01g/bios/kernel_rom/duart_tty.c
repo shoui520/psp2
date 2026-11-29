@@ -352,7 +352,7 @@ static int tty_getc_poll(int unit)
 		wbflush();
 		g_tty_active = 1;
 		tty_set_baud(unit);
-		printf("\n\n%s baud rate set to %d\n\n",
+		printf(" \n\n%s baud rate set to %d\n\n",
 		       (bp != &g_tty_baud[0]) ? "s2681(1)" : "s2681(0)",
 		       *bp);
 		return 0;
