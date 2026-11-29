@@ -90,9 +90,13 @@ SB_FLAGS := -fno-inline-functions -DSUPPORT_BOOTP -DSUPPORT_DHCP
 $(NB_O)/sb/alloc.o $(NB_O)/sb/cons.o $(NB_O)/sb/env.o $(NB_O)/sb/load_srec.o $(NB_O)/sb/mbr.o \
 	$(NB_O)/sb/passwd.o: SB_FLAGS += -fno-unit-at-a-time
 
+# UVFAT, Sony's FAT library, and NBL's file system on it (uvfat.c), after OpenSSL
+UVFAT_O := $(O)/uvfat
+UVFAT_OBJS := uvfat.o
+
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
 	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(ZLIB_O)/,$(ZLIB_OBJS)) \
-	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS))
+	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS)) $(addprefix $(UVFAT_O)/,$(UVFAT_OBJS))
 
 all: objs
 
@@ -151,6 +155,11 @@ $(addprefix $(NB_O)/sb/,$(SB_SONY)): $(NB_O)/sb/%.o: libsa/%.c $(NB_O)/.patched
 	cd libsa && $(CC) $(CFLAGS) $(SB_FLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa \
 		-c $*.c -o $(abspath $@)
 
+$(addprefix $(UVFAT_O)/,$(UVFAT_OBJS)): $(UVFAT_O)/%.o: uvfat/%.c $(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd uvfat && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
+		-c $*.c -o $(abspath $@)
+
 $(SSL_O)/.patched: $(SSL_PATCH)
 	rm -rf $(SSL_O) && mkdir -p $(SSL_O)/include/openssl
 	cp -a $(SSL)/. $(SSL_O)/
@@ -167,6 +176,6 @@ $(SSL_O)/obj/rsa_%.o: $(SSL_O)/.patched
 	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/rsa/rsa_$*.c -o $@
 
 clean:
-	rm -rf $(OBJS) $(SSL_O) $(NB_O) $(ZLIB_O)
+	rm -rf $(OBJS) $(SSL_O) $(NB_O) $(ZLIB_O) $(UVFAT_O)
 
 .PHONY: all objs clean

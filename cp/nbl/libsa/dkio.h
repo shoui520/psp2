@@ -1,0 +1,33 @@
+/*
+ * The disk drivers' ioctls (mmc, emmc), as their dv_ioctl answers them
+ */
+#ifndef _DKIO_H_
+#define _DKIO_H_
+
+#define	DIOCGSECSIZE	0x4401	/* int: the sector size (512) */
+#define	DIOCGPART	0x4402	/* struct dkpart: the partition opened */
+#define	DIOCGBLKSIZE	0x4403	/* int: the erase block (0x8000) */
+#define	DIOCGGEOM	0x4407	/* struct dkgeom: the disk's CHS geometry */
+
+/* a disk device's dv_type */
+#define	DV_RDONLY	1	/* read only */
+#define	DV_RDWR		2	/* read and written */
+#define	DV_ACCESS	3
+
+/* a partition */
+struct dkpart {
+	u_char	dp_index;	/* its number */
+	u_char	dp_type;	/* MBR_PTYPE_* */
+	u_long	dp_start;	/* its first sector */
+	u_long	dp_size;	/* its sectors */
+	u_char	dp_flag;	/* MBR_FLAGS_ACTIVE for the boot partition */
+};
+
+/* the geometry a disk's partition table is laid out on */
+struct dkgeom {
+	u_char	dg_heads;
+	u_char	dg_sectors;	/* per track */
+	u_long	dg_cylinders;
+};
+
+#endif /* _DKIO_H_ */
