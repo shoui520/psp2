@@ -143,9 +143,12 @@ static void
 _spu_write_pio(u_short *addr, u_long size)
 {
 	u_short stat;
+	u_short tmp;
+	u_short *p;
 
 	stat = g_spuReg[215] & 0x7ff;
 	g_spuReg[211] = g_spuTsa;
+	p = addr;
 	SPU_WAIT_DELAY();
 	SPU_WAIT_STAT(0x7ff, stat, "wait (tsa/W-I/O)");
 
@@ -157,9 +160,12 @@ _spu_write_pio(u_short *addr, u_long size)
 			chunk = 64;
 
 		for (i = 0; i < chunk; i += 2)
-			g_spuReg[212] = *addr++;
+			g_spuReg[212] = *p++;
 
-		g_spuReg[213] = (g_spuReg[213] & 0xffcf) | 0x10;
+		tmp = g_spuReg[213];
+		tmp &= 0xffcf;
+		tmp |= 0x10;
+		g_spuReg[213] = tmp;
 		SPU_WAIT_DELAY();
 		SPU_WAIT_STAT(0x400, 0, "wait (wrdy H -> L)");
 		SPU_WAIT_DELAY();
@@ -167,7 +173,9 @@ _spu_write_pio(u_short *addr, u_long size)
 		size -= chunk;
 	}
 
-	g_spuReg[213] &= 0xffcf;
+	tmp = g_spuReg[213];
+	tmp &= 0xffcf;
+	g_spuReg[213] = tmp;
 	SPU_WAIT_STAT(0x7ff, stat, "wait (dmaf clear/W)");
 }
 
@@ -177,6 +185,8 @@ _spu_ioctl(int mode, int cmd, void *arg)
 {
 	u_short stat = g_spuReg[215] & 0x7ff;
 	int shift = (g_spuReg[214] & 0x0e) >> 1;
+	u_short tmp;
+	int a;
 
 	(void)mode;
 	switch (cmd) {
@@ -184,10 +194,10 @@ _spu_ioctl(int mode, int cmd, void *arg)
 		_spu_init();
 		break;
 	case 1:
-		if (arg != 0)
-			g_spuReg[213] &= ~0x4000;
-		else
+		if (arg == 0)
 			g_spuReg[213] |= 0x4000;
+		else
+			g_spuReg[213] &= ~0x4000;
 		break;
 	case 2:
 		if ((g_spuReg[213] & 0x4000) == 0)
@@ -196,29 +206,21 @@ _spu_ioctl(int mode, int cmd, void *arg)
 			*(long *)arg = 0;
 		break;
 	case 16:
-		if (arg != 0)
-			g_spuReg[213] |= 0x40;
-		else
-			g_spuReg[213] &= ~0x40;
+		if (arg == 0) {
+			tmp = g_spuReg[213];
+			tmp &= ~0x40;
+			g_spuReg[213] = tmp;
+		} else {
+			tmp = g_spuReg[213];
+			tmp |= 0x40;
+			g_spuReg[213] = tmp;
+		}
 		break;
 	case 22:
 		if ((g_spuReg[213] & 0x40) != 0)
 			*(long *)arg = 1;
 		else
 			*(long *)arg = 0;
-		break;
-	case 34:
-		g_spuReg[213] &= 0xffcf;
-		SPU_WAIT_DELAY();
-		break;
-	case 36: {
-		u_short v = *(u_short *)arg;
-		if (((g_spuReg[214] & 0x0e) >> 1) != v)
-			g_spuReg[214] = (v << 1) | (g_spuReg[214] & 1);
-		break;
-	}
-	case 37:
-		*(u_short *)arg = (g_spuReg[214] & 0x0e) >> 1;
 		break;
 	case 32:
 	case 41:
@@ -230,8 +232,8 @@ _spu_ioctl(int mode, int cmd, void *arg)
 		break;
 	case 40:
 	case 42: {
-		int a = *(int *)arg;
 		u_short v;
+		a = *(int *)arg;
 		if (shift != 0 && (a % shift) != 0)
 			a += shift;
 		v = (a >> (shift + 1)) & 0xffff;
@@ -243,13 +245,12 @@ _spu_ioctl(int mode, int cmd, void *arg)
 		SPU_WAIT_STAT(0x7ff, stat, "wait (ioctl/tsa-2)");
 		break;
 	}
-	case 43: {
-		int a = *(int *)arg;
+	case 43:
+		a = *(int *)arg;
 		if (shift != 0 && (a % shift) != 0)
 			a += shift;
 		g_spuTsa = (u_short)(a >> (shift + 1));
 		break;
-	}
 	case 44:
 		*(u_short *)arg = g_spuTsa;
 		break;
@@ -263,49 +264,76 @@ _spu_ioctl(int mode, int cmd, void *arg)
 	case 47:
 		*(int *)arg = g_spuTransMode;
 		break;
+	case 34:
+		g_spuReg[213] &= 0xffcf;
+		SPU_WAIT_DELAY();
+		break;
+	case 36: {
+		u_short v = *(u_short *)arg;
+		tmp = (g_spuReg[214] & 0x0e) >> 1;
+		if (tmp != v) {
+			tmp = g_spuReg[214] & 1;
+			g_spuReg[214] = (v << 1) | tmp;
+		}
+		break;
+	}
+	case 37:
+		*(u_short *)arg = (g_spuReg[214] & 0x0e) >> 1;
+		break;
 	case 96:
-		g_spuReg[213] = (g_spuReg[213] & 0xff7f) | ((*(u_short *)arg & 1) << 7);
+		tmp = g_spuReg[213];
+		tmp &= 0xff7f;
+		tmp |= (*(u_short *)arg & 1) << 7;
+		g_spuReg[213] = tmp;
+		break;
+	case 106:
+		tmp = g_spuReg[213];
+		if ((tmp & 0x80) != 0)
+			*(long *)arg = 1;
+		else
+			*(long *)arg = 0;
 		break;
 	case 97:
 		g_spuReg[209] = *(u_short *)arg;
 		break;
-	case 98:
-		*(u_short *)arg = g_spuReg[209];
-		break;
-	case 99:
-		_spu_set_rev_regs((struct spu_rev_regs *)arg);
-		break;
-	case 101: {
-		u_short lo = *(u_short *)arg;
-		u_char hi = *((u_char *)arg + 2);
-		g_spuReg[204] |= lo;
-		g_spuReg[205] |= hi;
-		break;
-	}
-	case 102:
-		*(u_long *)arg = ((u_long)(g_spuReg[205] & 0xff) << 16) | g_spuReg[204];
-		break;
-	case 103:
-		g_spuReg[204] &= ~*(u_short *)arg;
-		g_spuReg[205] &= ~*((u_char *)arg + 2);
-		break;
 	case 104: {
-		int a = *(int *)arg;
 		u_long v;
+		a = *(int *)arg;
 		if (shift != 0 && (a % shift) != 0)
 			a += shift;
 		v = (u_short)(a >> (shift + 1));
 		g_spuReg[209] = v;
 		break;
 	}
-	case 105:
-		*(u_long *)arg = (u_long)g_spuReg[209] << (shift + 1);
+	case 98:
+		*(u_short *)arg = g_spuReg[209];
 		break;
-	case 106:
-		if ((g_spuReg[213] & 0x80) != 0)
-			*(long *)arg = 1;
-		else
-			*(long *)arg = 0;
+	case 105:
+		tmp = g_spuReg[209];
+		a = (u_long)tmp << (shift + 1);
+		*(u_long *)arg = a;
+		break;
+	case 99:
+		_spu_set_rev_regs((struct spu_rev_regs *)arg);
+		break;
+	case 101:
+		tmp = g_spuReg[204];
+		tmp |= *(u_long *)arg & 0xffff;
+		g_spuReg[204] = tmp;
+		tmp = g_spuReg[205];
+		tmp |= (*(u_long *)arg >> 16) & 0xff;
+		g_spuReg[205] = tmp;
+		break;
+	case 102:
+		*(u_long *)arg = ((u_long)(g_spuReg[205] & 0xff) << 16) | g_spuReg[204];
+		break;
+	case 103:
+		tmp = g_spuReg[204];
+		tmp &= ~(*(u_long *)arg & 0xffff);
+		g_spuReg[204] = tmp;
+		tmp = g_spuReg[205];
+		tmp &= ~((*(u_long *)arg >> 16) & 0xff);
+		g_spuReg[205] = tmp;
 		break;
 	case 256:
 		_spu_set_common_attr((struct spu_common_attr *)arg);
