@@ -10,6 +10,14 @@
 #define	NBLCFG_KERNEL	2	/* the recovery or the normal kernel */
 #define	NBLCFG_RETRY	3	/* the boot retries left */
 
+/* NBLCFG_BOOT's values */
+#define	NBLCFG_BOOTING	1
+#define	NBLCFG_BOOTDONE	2
+
+/* NBLCFG_KERNEL's values */
+#define	NBLCFG_RECOVERY	1
+#define	NBLCFG_NORMAL	2
+
 /* bootsel.c */
 int	boot_select __P((int));
 int	boot_recovery __P((void));

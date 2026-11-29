@@ -308,7 +308,7 @@ after the line's terminating NUL too.
  char	*strerror __P((int));
  __dead void	exit __P((int)) __attribute__((noreturn));
  __dead void	panic __P((const char *, ...)) __attribute__((noreturn));
-@@ -245,6 +288,21 @@
+@@ -245,6 +288,23 @@
  int	ioctl __P((int, u_long, char *));
  int	stat __P((const char *, struct stat *));
  int	fstat __P((int, struct stat *));
@@ -323,6 +323,8 @@ after the line's terminating NUL too.
 +int	rmdir __P((const char *));
 +int	rename __P((const char *, const char *));
 +int	mknod __P((const char *, int, int));
++int	mkfs __P((const char *, void *));
++int	fsck __P((const char *, int));
 +
 +/* NBL's error message: " # [file.c] function():line: ..." */
 +#define	NBL_ERR(fmt, args...) \
@@ -330,7 +332,7 @@ after the line's terminating NUL too.
  
  extern int opterr, optind, optopt, optreset;
  extern char *optarg;
-@@ -270,6 +328,19 @@
+@@ -270,6 +330,19 @@
  void	machdep_start __P((char *, int, char *, char *, char *));
  int	getchar __P((void));
  void	putchar __P((int));    

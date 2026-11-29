@@ -267,6 +267,7 @@ typedef struct {
 	u_int8_t	FatType;
 	u_int8_t	FatNum;
 	u_int32_t	BlockSize;
+	u_int32_t	reserved;	/* nothing reads or writes it (mkfs clears it) */
 } UVFAT_FORMAT_OPT;
 
 /* whether a file or a busy slot uses vol, in `busy' */
