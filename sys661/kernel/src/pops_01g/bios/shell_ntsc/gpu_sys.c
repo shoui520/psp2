@@ -368,15 +368,8 @@ gpu_load_image(RECT *rect, u_long *p)
 	int words, blocks, rem;
 
 	gpu_set_timeout();
-	if (rect->w < 0)
-		rect->w = 0;
-	else if (rect->w > g_gpuEnv.max_w)
-		rect->w = g_gpuEnv.max_w;
-
-	if (rect->h < 0)
-		rect->h = 0;
-	else if (rect->h > g_gpuEnv.max_h)
-		rect->h = g_gpuEnv.max_h;
+	rect->w = (rect->w < 0) ? 0 : (rect->w > g_gpuEnv.max_w) ? g_gpuEnv.max_w : rect->w;
+	rect->h = (rect->h < 0) ? 0 : (rect->h > g_gpuEnv.max_h) ? g_gpuEnv.max_h : rect->h;
 
 	words = (rect->w * rect->h + 1) / 2;
 	if (words <= 0)
@@ -415,15 +408,8 @@ gpu_store_image(RECT *rect, u_long *p)
 	int words, blocks, rem;
 
 	gpu_set_timeout();
-	if (rect->w < 0)
-		rect->w = 0;
-	else if (rect->w > g_gpuEnv.max_w)
-		rect->w = g_gpuEnv.max_w;
-
-	if (rect->h < 0)
-		rect->h = 0;
-	else if (rect->h > g_gpuEnv.max_h)
-		rect->h = g_gpuEnv.max_h;
+	rect->w = (rect->w < 0) ? 0 : (rect->w > g_gpuEnv.max_w) ? g_gpuEnv.max_w : rect->w;
+	rect->h = (rect->h < 0) ? 0 : (rect->h > g_gpuEnv.max_h) ? g_gpuEnv.max_h : rect->h;
 
 	words = (rect->w * rect->h + 1) / 2;
 	if (words <= 0)
@@ -656,9 +642,9 @@ SetGraphDebug(int level)
 	int old = g_gpuEnv.debug;
 
 	g_gpuEnv.debug = level;
-	if (level != 0)
+	if (g_gpuEnv.debug != 0)
 		g_gpuPrintf("SetGraphDebug:level:%d,type:%d reverse:%d\n",
-			level, g_gpuEnv.version, g_gpuEnv.reverse);
+			g_gpuEnv.debug, g_gpuEnv.version, g_gpuEnv.reverse);
 	return old;
 }
 
@@ -1118,31 +1104,26 @@ gpu_set_draw_env_bg(DR_ENV *dr_env, DRAWENV *env)
 
 		r.x = env->clip.x;
 		r.y = env->clip.y;
-		if (env->clip.w < 0)
-			r.w = 0;
-		else if (env->clip.w > g_gpuEnv.max_w - 1)
-			r.w = g_gpuEnv.max_w - 1;
-		else
-			r.w = env->clip.w;
-		if (env->clip.h < 0)
-			r.h = 0;
-		else if (env->clip.h > g_gpuEnv.max_h - 1)
-			r.h = g_gpuEnv.max_h - 1;
-		else
-			r.h = env->clip.h;
+		r.w = env->clip.w;
+		r.h = env->clip.h;
+		r.w = (r.w < 0) ? 0 : (r.w > g_gpuEnv.max_w - 1) ? g_gpuEnv.max_w - 1 : r.w;
+		r.h = (r.h < 0) ? 0 : (r.h > g_gpuEnv.max_h - 1) ? g_gpuEnv.max_h - 1 : r.h;
 
 		if ((r.x & 0x3f) != 0 || (r.w & 0x3f) != 0) {
 			r.x -= env->ofs[0];
 			r.y -= env->ofs[1];
 			dr_env->code[6] = 0x60000000 | ((u_long)env->b0 << 16) |
 			                  ((u_long)env->g0 << 8) | env->r0;
+			dr_env->code[7] = *(u_long *)&r.x;
+			dr_env->code[8] = *(u_long *)&r.w;
+			len = 10;
 		} else {
 			dr_env->code[6] = 0x02000000 | ((u_long)env->b0 << 16) |
 			                  ((u_long)env->g0 << 8) | env->r0;
+			dr_env->code[7] = *(u_long *)&r.x;
+			dr_env->code[8] = *(u_long *)&r.w;
+			len = 10;
 		}
-		dr_env->code[7] = *(u_long *)&r.x;
-		dr_env->code[8] = *(u_long *)&r.w;
-		len = 10;
 	}
 	((P_TAG *)dr_env)->len = len - 1;
 	return len;
