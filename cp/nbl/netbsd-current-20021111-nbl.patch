@@ -7,6 +7,12 @@ ntohs.c, which stage 2 links; with NetBSD's macros (there since 2002-08-13) the 
 would be inline. Which header Sony changed for it is not known: this patch drops the four
 macros where NetBSD defines them.
 
+evbarm/loadfile_machdep.h: the 2002 tree has no loadfile_machdep.h for the arm, which
+loadfile.h includes. Sony's has the form of the other ports' (sparc's 1.6 here): it defines
+BOOT_ELF32 and loads at the addresses the ELF file gives, reading with read() and copying and
+clearing with memcpy() and memset(). (Its text is not known; only its effect on loadfile and
+loadfile_elf32 is.)
+
 libsa/stand.h: Sony's file systems have more methods: struct fs_ops gains ioctl, opendir,
 readdir, closedir, link, mkdir, unlink, rmdir, rename, mknod, chmod, chown and utimes (in the
 order of the commands that use them) and the file system's name; struct devsw gains a method
@@ -43,6 +49,9 @@ libsa/fstat.c, write.c: a volume (F_VOLUME) has no file to stat or write: EINVAL
 reports a bad descriptor ("%s:%s(fd %d, dest %p, size 0x%x)", the file and function), does not
 twiddle, moves a device's offset by whole sectors, and returns the count written.
 
+libsa/loadfile.c: loadfile() closes the file after loading it and returns 0, not the open
+descriptor.
+
 libsa/read.c, lseek.c: a volume (F_VOLUME) cannot be read or seeked: EINVAL. A device read
 does not twiddle, and moves the offset by whole sectors.
 
@@ -72,6 +81,71 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
 -#define	htons(x)	((in_port_t)__byte_swap_16((in_port_t)(x)))
 -#endif
  
+--- a/sys/arch/evbarm/include/loadfile_machdep.h
++++ b/sys/arch/evbarm/include/loadfile_machdep.h
+@@ -0,0 +1,62 @@
++/*-
++ * Copyright (c) 1999 The NetBSD Foundation, Inc.
++ * All rights reserved.
++ *
++ * This code is derived from software contributed to The NetBSD Foundation
++ * by Christos Zoulas.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ * 3. All advertising materials mentioning features or use of this software
++ *    must display the following acknowledgement:
++ *	This product includes software developed by the NetBSD
++ *	Foundation, Inc. and its contributors.
++ * 4. Neither the name of The NetBSD Foundation nor the names of its
++ *    contributors may be used to endorse or promote products derived
++ *    from this software without specific prior written permission.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE NETBSD FOUNDATION, INC. AND CONTRIBUTORS
++ * ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
++ * TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE FOUNDATION OR CONTRIBUTORS
++ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
++ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
++ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
++ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
++ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
++ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
++ * POSSIBILITY OF SUCH DAMAGE.
++ */
++
++/*
++ * NBL's: sparc's loadfile_machdep.h (1.6) for the arm, which loads an ELF file at the
++ * addresses it gives.
++ */
++
++#define BOOT_ELF32
++
++#define LOAD_KERNEL	LOAD_ALL
++#define COUNT_KERNEL	COUNT_ALL
++
++#ifdef _STANDALONE
++
++#define LOADADDR(a)		((u_long)(a))
++#define ALIGNENTRY(a)		((u_long)(a))
++#define READ(f, b, c)		read((f), (void *)LOADADDR(b), (c))
++#define BCOPY(s, d, c)		memcpy((void *)LOADADDR(d), (void *)(s), (c))
++#define BZERO(d, c)		memset((void *)LOADADDR(d), 0, (c))
++#define	WARN(a)			(void)(printf a, \
++				    printf((errno ? ": %s\n" : "\n"), \
++				    strerror(errno)))
++#define PROGRESS(a)		(void) printf a
++#define ALLOC(a)		alloc(a)
++#define FREE(a, b)		free(a, b)
++#define OKMAGIC(a)		((a) == OMAGIC)
++
++#endif
 --- a/sys/lib/libsa/stand.h
 +++ b/sys/lib/libsa/stand.h
 @@ -107,6 +107,20 @@
@@ -403,6 +477,18 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  	u_char *cp = p;
  
  	/* we assume < 2^16 bytes being summed */
+--- a/sys/lib/libsa/loadfile.c
++++ b/sys/lib/libsa/loadfile.c
+@@ -166,7 +166,8 @@
+ 
+ 	if (rval == 0) {
+ 		PROGRESS(("=0x%lx\n", marks[MARK_END] - marks[MARK_START]));
+-		return fd;
++		(void)close(fd);
++		return 0;
+ 	}
+ err:
+ 	(void)close(fd);
 --- a/sys/lib/libsa/lseek.c
 +++ b/sys/lib/libsa/lseek.c
 @@ -85,6 +85,11 @@

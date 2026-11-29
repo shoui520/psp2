@@ -58,8 +58,8 @@ KERN_OBJS := bcmp.o bcopy.o bswap16.o bswap32.o ffs.o htonl.o htons.o inet_addr.
 # lseek; panic() does not close the files. tftp.c reads the C library's <arpa/tftp.h> (glibc's,
 # contrib/cp/glibc-2.7)
 SA_OBJS := arp.o bzero.o closeall.o cread.o dev.o errno.o ether.o format_bytes.o files.o fstat.o \
-	globals.o in_cksum.o lseek.o net.o netif.o panic.o printf.o read.o snprintf.o sprintf.o \
-	strerror.o subr_prf.o tftp.o twiddle.o udp.o write.o
+	globals.o in_cksum.o loadfile.o loadfile_elf32.o lseek.o memcmp.o net.o netif.o panic.o printf.o \
+	read.o snprintf.o sprintf.o strerror.o subr_prf.o tftp.o twiddle.o udp.o write.o
 GLIBC := $(R)/contrib/cp/glibc-2.7
 SA_FLAGS := -D__INTERNAL_LIBSA_CREAD -DLIBSA_NO_CLOSE -I. -I$(abspath $(NB_O))/sys/lib/libz \
 	-nostdinc -D_STANDALONE -I$(abspath $(NB_O))/include -I$(abspath $(NB_O))/sys -I$(GLIBC)/inet
