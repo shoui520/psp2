@@ -23,8 +23,9 @@ not inflated by cread, and F_VOLUME (0x800), a device opened with a file system 
 name. stand.h declares Sony's atoi(), basename() and suffixcmp(), the humanize_number() and
 format_bytes() of format_bytes.c, alloc.c's second heap (setsheap(), salloc(), sfree()),
 setheap() whatever HEAP_VARIABLE says, the directory calls (opendir(), readdir() of a name and
-its stat, closedir()), chmod(), chown() and qsort(), and NBL's message macro, " # [file.c]
-function():line: ".
+its stat, closedir()), chmod(), chown() and qsort(), NBL's console (ischar(), the console
+driver's calls, the output kept until the console is up, the log file) and NBL's message macro,
+" # [file.c] function():line: ".
 
 libsa/netif.h, netif.c: a network driver has a shutdown method (and two more words, unused),
 each of its interfaces records which of its units were opened (dif_active), and a netif knows
@@ -40,9 +41,9 @@ sendudp() routes by its interface's netmask and gateway, and fails when arpwhoha
 address.
 
 Stage 2 links NetBSD's libsa in two runs. The second, after Sony's files of the same folder
-in alphabetical order (alloc, bootp, chmod, chown, clock_subr, close, closedir, complete ...),
-is built without automatic inlining (-fno-inline-functions) and with SUPPORT_DHCP; alloc.c
-also in source order (-fno-unit-at-a-time). sys/dev's clock_subr.c is in it unchanged.
+in alphabetical order (alloc, bootp, chmod, chown, clock_subr, close, closedir, complete, cons,
+dev_net ...), is built without automatic inlining (-fno-inline-functions) and with SUPPORT_BOOTP
+and SUPPORT_DHCP; alloc.c also in source order (-fno-unit-at-a-time). sys/dev's clock_subr.c is in it unchanged.
 
 libsa/alloc.c: two heaps, the program's (setheap(), alloc(), free()) and a large one for
 images and buffers (setsheap(), salloc(), sfree()). Blocks are aligned to 8 bytes; a free block
@@ -55,6 +56,13 @@ taken from the last four bytes of the interface's MAC address. A server address 
 kept; the root address defaults to the server's. bootp() prints the address and mask it got
 ("'myip' is", "'serverip' is", "mask:") and a bad subnet mask, and net_open's list gains the
 root address before the server address.
+
+libsa/dev_net.c, dev_net.h: the network device opens an interface by unit ("net0:"; the
+default is 0; EBADF past NNETIF), and keeps a socket and an open count per unit. It does not
+mount NFS: net_open() takes the addresses from the interface, runs BOOTP when the interface's
+address or the server's is still zero (saying which), and fails unless the server or the
+gateway is on the interface's network. A new method, net_parse(), passes the rest of the name to
+net_open() as the device's name.
 
 libsa/close.c: a volume (F_VOLUME) has no file system close.
 
@@ -269,6 +277,26 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  
  extern int opterr, optind, optopt, optreset;
  extern char *optarg;
+@@ -270,6 +306,19 @@
+ void	machdep_start __P((char *, int, char *, char *, char *));
+ int	getchar __P((void));
+ void	putchar __P((int));    
++int	ischar __P((void));
++
++/* NBL's console: its output is kept until the console is up, and copied to a log file */
++int	cons_direct __P((void));
++void	cons_release __P((void));
++void	cons_flush __P((void));
++int	log_open __P((const char *));
++int	log_close __P((void));
++
++/* the console driver */
++void	cnputc __P((int));
++int	cngetc __P((void));
++int	cnischar __P((void));
+ 
+ #ifdef __INTERNAL_LIBSA_CREAD
+ int	oopen __P((const char *, int));
 --- a/sys/lib/libsa/netif.h
 +++ b/sys/lib/libsa/netif.h
 @@ -14,6 +14,8 @@
@@ -1639,6 +1667,290 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
 -	return (0);
 +	return (resid);
  }
+--- a/sys/lib/libsa/dev_net.c
++++ b/sys/lib/libsa/dev_net.c
+@@ -66,14 +66,13 @@
+ #include "stand.h"
+ #include "net.h"
+ #include "netif.h"
+-#include "nfs.h"
+-#include "bootparam.h"
+ #include "dev_net.h"
+ 
+-extern int nfs_root_node[];	/* XXX - get from nfs_mount() */
+-
+-static int netdev_sock = -1;
+-static int netdev_opens;
++static int netdev_init = 1;
++static struct netdev {
++	int	sock;
++	int	opens;
++} netdev[NNETIF];
+ 
+ static int net_getparams __P((int sock));
+ 
+@@ -87,7 +86,16 @@
+ {
+ 	va_list ap;
+ 	char *devname;		/* Device part of file name (or NULL). */
+-	int error = 0;
++	struct netdev *nd;
++	int unit, i, error;
++
++	if (netdev_init) {
++		for (i = 0; i < NNETIF; i++) {
++			netdev[i].sock = -1;
++			netdev[i].opens = 0;
++		}
++		netdev_init = 0;
++	}
+ 
+ 	va_start(ap, f);
+ 	devname = va_arg(ap, char*);
+@@ -98,12 +106,22 @@
+ 		printf("net_open: %s\n", devname);
+ #endif
+ 
++	unit = 0;
++	if (*devname != '\0') {
++		if (!isdigit(*devname) || (unit = atoi(devname)) < 0)
++			return (ENOENT);
++	}
++	if (n_netif_drivers <= unit)
++		return (ENOENT);
++	f->f_devunit = unit;
++	nd = &netdev[unit];
++
+ 	/* On first open, do netif open, mount, etc. */
+-	if (netdev_opens == 0) {
++	if (nd->opens == 0) {
+ 		/* Find network interface. */
+-		if (netdev_sock < 0) {
+-			netdev_sock = netif_open(devname);
+-			if (netdev_sock < 0) {
++		if (nd->sock < 0) {
++			nd->sock = netif_open(devname);
++			if (nd->sock < 0) {
+ 				printf("net_open: netif_open() failed\n");
+ 				return (ENXIO);
+ 			}
+@@ -112,61 +130,53 @@
+ 				printf("net_open: netif_open() succeeded\n");
+ #endif
+ 		}
+-		if (rootip.s_addr == 0) {
+-			/* Get root IP address, and path, etc. */
+-			error = net_getparams(netdev_sock);
+-			if (error) {
+-				/* getparams makes its own noise */
+-				goto fail;
+-			}
+-			/* Get the NFS file handle (mountd). */
+-			error = nfs_mount(netdev_sock, rootip, rootpath);
+-			if (error) {
+-				printf("net_open: NFS mount error=%d\n", error);
+-				rootip.s_addr = 0;
+-			fail:
+-				netif_close(netdev_sock);
+-				netdev_sock = -1;
+-				return (error);
+-			}
+-#ifdef NETIF_DEBUG
+-			if (debug)
+-				printf("net_open: NFS mount succeeded\n");
+-#endif
++		/* Get our IP address, the server's and the gateway's. */
++		error = net_getparams(nd->sock);
++		if (error) {
++			/* getparams makes its own noise */
++			netif_close(nd->sock);
++			nd->sock = -1;
++			return (error);
+ 		}
+ 	}
+-	netdev_opens++;
+-	f->f_devdata = nfs_root_node;
+-	return (error);
++	nd->opens++;
++	f->f_devdata = nd;
++	return (0);
+ }
+ 
+ int
+ net_close(f)
+ 	struct open_file *f;
+ {
++	struct netdev *nd;
++	int unit = f->f_devunit;
++
++	if ((u_int)unit >= NNETIF)
++		return (EBADF);
++	nd = &netdev[unit];
+ 
+ #ifdef	NETIF_DEBUG
+ 	if (debug)
+-		printf("net_close: opens=%d\n", netdev_opens);
++		printf("net_close: opens=%d\n", nd->opens);
+ #endif
+ 
+ 	/* On last close, do netif close, etc. */
+ 	f->f_devdata = NULL;
+ 	/* Extra close call? */
+-	if (netdev_opens <= 0)
++	if (nd->opens <= 0)
+ 		return (0);
+-	netdev_opens--;
++	nd->opens--;
+ 	/* Not last close? */
+-	if (netdev_opens > 0)
++	if (nd->opens > 0)
+ 		return(0);
+ 	rootip.s_addr = 0;
+-	if (netdev_sock >= 0) {
++	if (nd->sock >= 0) {
+ #ifdef NETIF_DEBUG
+ 		if (debug)
+ 			printf("net_close: calling netif_close()\n");
+ #endif
+-		netif_close(netdev_sock);
+-		netdev_sock = -1;
++		netif_close(nd->sock);
++		nd->sock = -1;
+ 	}
+ 	return (0);
+ }
+@@ -192,17 +202,24 @@
+ 	return EIO;
+ }
+ 
++/*
++ * The rest of a "net" device name is the interface's unit, given to net_open().
++ */
++int
++net_parse(name, devname, unit, part)
++	char *name, **devname;
++	int *unit, *part;
++{
++	*devname = name;
++	*part = 0;
++	*unit = 0;
++	return (0);
++}
++
+ 
+ /*
+- * Get info for NFS boot: our IP address, our hostname,
+- * server IP address, and our root path on the server.
+- * There are two ways to do this:  The old, Sun way,
+- * and the more modern, BOOTP way. (RFC951, RFC1048)
+- *
+- * The default is to use the Sun bootparams RPC
+- * (because that is what the kernel will do).
+- * MD code can make try_bootp initialied data,
+- * which will override this common definition.
++ * Get our IP address, the server's and the gateway's: the interface's,
++ * or BOOTP's for those not set yet. (RFC951, RFC1048)
+  */
+ #ifdef	SUPPORT_BOOTP
+ int try_bootp;
+@@ -213,70 +230,33 @@
+ net_getparams(sock)
+ 	int sock;
+ {
+-	char buf[MAXHOSTNAMELEN];
+-	n_long smask;
+-
+-#ifdef	SUPPORT_BOOTP
+-	/*
+-	 * Try to get boot info using BOOTP.  If we succeed, then
+-	 * the server IP address, gateway, and root path will all
+-	 * be initialized.  If any remain uninitialized, we will
+-	 * use RARP and RPC/bootparam (the Sun way) to get them.
+-	 */
+-	if (try_bootp)
+-		bootp(sock);
+-	if (myip.s_addr != 0)
+-		return (0);
+-#ifdef NETIF_DEBUG
+-	if (debug)
+-		printf("net_open: BOOTP failed, trying RARP/RPC...\n");
+-#endif
+-#endif
++	struct iodesc *d;
++	int index;
+ 
+-	/*
+-	 * Use RARP to get our IP address.  This also sets our
+-	 * netmask to the "natural" default for our address.
+-	 */
+-	if (rarp_getipaddress(sock)) {
+-		printf("net_open: RARP failed\n");
++	if ((d = socktodesc(sock)) == NULL) {
++		printf("net_open: bad socket: %d\n", sock);
+ 		return (EIO);
+ 	}
+-	printf("net_open: client addr: %s\n", inet_ntoa(myip));
++	index = d->io_netif->nif_index;
+ 
+-	/* Get our hostname, server IP address, gateway. */
+-	if (bp_whoami(sock)) {
+-		printf("net_open: bootparam/whoami RPC failed\n");
++	/* BOOTP gives the addresses not set yet */
++	if (myip[index].s_addr == 0) {
++		printf("%s:%s: enable bootp because IP==0\n", __FILE__, __func__);
++		try_bootp = 1;
++	} else if (servip[index].s_addr == 0) {
++		printf("%s:%s: enable bootp because SERVIP==0\n", __FILE__, __func__);
++		try_bootp = 1;
++	} else
++		try_bootp = 0;
++	if (try_bootp)
++		bootp(sock);
++	if (myip[index].s_addr == 0)
+ 		return (EIO);
+-	}
+-	printf("net_open: client name: %s\n", hostname);
+ 
+-	/*
+-	 * Ignore the gateway from whoami (unreliable).
+-	 * Use the "gateway" parameter instead.
+-	 */
+-	smask = 0;
+-	gateip.s_addr = 0;
+-	if (bp_getfile(sock, "gateway", &gateip, buf))
+-		printf("nfs_open: gateway bootparam missing\n");
+-	else {
+-		/* Got it!  Parse the netmask. */
+-		smask = inet_addr(buf);
+-	}
+-	if (smask) {
+-		netmask = smask;
+-		printf("net_open: subnet mask: %s\n", intoa(netmask));
+-	}
+-	if (gateip.s_addr)
+-		printf("net_open: net gateway: %s\n", inet_ntoa(gateip));
+-
+-	/* Get the root server and pathname. */
+-	if (bp_getfile(sock, "root", &rootip, rootpath)) {
+-		printf("net_open: bootparam/getfile RPC failed\n");
++	if (!SAMENET(myip[index], servip[index], netmask[index]) &&
++	    !SAMENET(myip[index], gateip[index], netmask[index])) {
++		printf("net_open: server/gateway is not on the same network\n");
+ 		return (EIO);
+ 	}
+-
+-	printf("net_open: server addr: %s\n", inet_ntoa(rootip));
+-	printf("net_open: server path: %s\n", rootpath);
+-
+ 	return (0);
+ }
+--- a/sys/lib/libsa/dev_net.h
++++ b/sys/lib/libsa/dev_net.h
+@@ -4,3 +4,4 @@
+ int	net_close __P((struct open_file *));
+ int	net_ioctl __P((struct open_file *, u_long, void *));
+ int	net_strategy __P((void *, int , daddr_t , size_t, void *, size_t *));
++int	net_parse __P((char *, char **, int *, int *));
 --- a/usr.bin/ftp/complete.c
 +++ b/usr.bin/ftp/complete.c
 @@ -47,23 +47,23 @@
