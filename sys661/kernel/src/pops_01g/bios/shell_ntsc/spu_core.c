@@ -443,23 +443,19 @@ _spu_write_vag(int dummy, u_char *addr)
 static int
 _spu_get_common_attr(struct spu_common_attr *a)
 {
-	u_short ctrl;
-
 	a->mvol_l = g_spuReg[192];
 	a->mvol_r = g_spuReg[193];
 	a->rvol_l = g_spuReg[194];
 	a->rvol_r = g_spuReg[195];
 	a->cd_l = g_spuReg[216];
 	a->cd_r = g_spuReg[217];
-	ctrl = g_spuReg[213];
-	a->cd_reverb = (ctrl & 4) != 0;
-	a->cd_mix = ctrl & 1;
+	a->cd_reverb = (g_spuReg[213] & 4) != 0;
+	a->cd_mix = g_spuReg[213] & 1;
 	a->ext_l = g_spuReg[218];
 	a->ext_r = g_spuReg[219];
-	ctrl = g_spuReg[213];
-	a->ext_reverb = (ctrl & 8) != 0;
-	a->ext_mix = (ctrl & 2) != 0;
-	a->noise_clock = (ctrl & 0x3f00) >> 8;
+	a->ext_reverb = (g_spuReg[213] & 8) != 0;
+	a->ext_mix = (g_spuReg[213] & 2) != 0;
+	a->noise_clock = (g_spuReg[213] & 0x3f00) >> 8;
 	a->rev_enable = (g_spuReg[213] & 0x80) != 0;
 	a->irq_enable = (g_spuReg[214] & 0x0e) >> 1;
 	a->dma_mode = g_spuReg[214] & 1;
