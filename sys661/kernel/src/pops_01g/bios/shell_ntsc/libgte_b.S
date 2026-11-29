@@ -203,3 +203,9 @@ SetDQB:
 	jr	$ra
 	nop
 	nop
+
+	.bss
+	.balign 4
+	.globl g_patchGteRa
+g_patchGteRa:
+	.space	4

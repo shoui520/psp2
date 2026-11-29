@@ -83,3 +83,9 @@ SetFarColor:
 	ctc2	$a2, $23
 	jr	$ra
 	nop
+
+	.data
+	.balign 16
+	.globl g_gteSaveRa
+g_gteSaveRa:
+	.word	0, 0, 0, 0

@@ -65,7 +65,7 @@ static int g_spuUnused;
 
 static void _spu_write_pio(u_short *addr, u_long size);
 static int _spu_set_rev_regs(struct spu_rev_regs *r);
-static int _spu_set_common_attr(struct spu_common_attr *a);
+int _spu_set_common_attr(struct spu_common_attr *a);
 static int _spu_get_common_attr(struct spu_common_attr *a);
 
 /* 0x80036A30 */
@@ -340,7 +340,7 @@ _spu_set_rev_regs(struct spu_rev_regs *r)
 }
 
 /* 0x80037DEC */
-static int
+int
 _spu_set_common_attr(struct spu_common_attr *a)
 {
 	u_long m = a->mask;

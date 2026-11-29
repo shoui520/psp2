@@ -12,7 +12,7 @@ static void build_license_sprites(void);
 static void init_license_prims(void);
 
 /* .data */
-SHELL_DB *g_curDb = &g_db[0];
+SHELL_DB *g_curDb __attribute__((section(".data.curdb"))) = &g_db[0];
 
 extern u_long g_timScei[];
 
@@ -168,7 +168,7 @@ init_license_prims(void)
 		s->r0 = 0x80;
 		s->g0 = 0x80;
 		s->b0 = 0x80;
-		SetSemiTrans(s, 0);
+		SetShadeTex(s, 0);
 		s->clut = GetClut(d->clut.x, d->clut.y);
 	}
 }
