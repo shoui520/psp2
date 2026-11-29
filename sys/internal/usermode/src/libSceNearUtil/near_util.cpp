@@ -16,7 +16,8 @@
 #include "near_util_internal.h"
 
 #ifdef NEAR_DIALOG_UTIL
-#define NEAR_API(name) sceNearUtility##name
+#define NEAR_API(name) nearUtil##name
+#define NEAR_LAUNCH_CMD_UPDATE_DIALOG 13
 #else
 #define NEAR_API(name) sceNear##name
 #endif
@@ -472,6 +473,15 @@ SceInt32 nearUtilBuildDownloadUri(char *uriBuf, SceNearGiftDiscoveringId discove
 		sceClibMspaceFree(g_mspace, commIdStr);
 	return ret;
 }
+
+#ifdef NEAR_DIALOG_UTIL
+SceInt32 nearUtilBuildUpdateUri(char *uriBuf)
+{
+	sceClibMemset(uriBuf, 0, 128);
+	sceClibSnprintf(uriBuf, 128, "near:%03d", NEAR_LAUNCH_CMD_UPDATE_DIALOG);
+	return 0;
+}
+#endif
 
 static SceInt32 nearUtilFetchAllState(NearUtilClient *client, SceUInt32 *outDiscoveredCount,
 				      SceUInt8 *outHasGift, SceInt32 *outNeighborCount)
@@ -1297,6 +1307,7 @@ SceInt32 NEAR_API(Refresh)(const SceNpCommunicationId *pCommId)
 	return 0;
 }
 
+#ifndef NEAR_DIALOG_UTIL
 SceInt32 NEAR_API(LaunchNearAppForUpdate)(void)
 {
 	char uri[128];
@@ -1322,6 +1333,7 @@ SceInt32 NEAR_API(LaunchNearAppForDownload)(SceNearGiftDiscoveringId giftDiscove
 	nearUtilFillLaunchOption(&option);
 	return sceAppMgrLaunchAppByUri2(uri, &option);
 }
+#endif
 
 SceInt32 NEAR_API(SetGift2)(SceNearGiftId giftId, SceUInt32 giftInfoNum,
 			    const SceNearGiftInfo2 *pGiftInfoArray,
