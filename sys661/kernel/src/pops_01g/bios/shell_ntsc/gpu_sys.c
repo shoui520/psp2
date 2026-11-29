@@ -157,8 +157,13 @@ static u_long g_imaskReset = 0;
 static int g_maxW[3] = { 1024, 1024, 1024 };
 static int g_maxH[3] = { 512, 512, 1024 };
 
+#if defined(__GNUC__) && __GNUC__ >= 3
+u_long g_clearPkt[10] __attribute__((section(".bss.clearpkt")));
+u_long g_clearPkt2[4] __attribute__((section(".bss.clearpkt")));
+#else
 u_long g_clearPkt[10];
 u_long g_clearPkt2[4];
+#endif
 static volatile struct gpu_qentry g_gpuQueue[64];
 
 static inline void

@@ -84,7 +84,7 @@ $(OUT_DIR)/spu_core.o: spu_core.c psx_shell.h | $(OUT_DIR)
 $(OUT_DIR)/spu_init.o: spu_init.c psx_shell.h | $(OUT_DIR)
 	$(GCC) $(CFLAGS_O2R) -fno-common -c -o $@ $<
 $(OUT_DIR)/spu_malloc.o: spu_malloc.c psx_shell.h | $(OUT_DIR)
-	$(GCC) $(CFLAGS_O2R) -c -o $@ $<
+	$(GCC) $(CFLAGS_O2R) -fno-common -c -o $@ $<
 $(OUT_DIR)/spu_trans.o: spu_trans.c psx_shell.h | $(OUT_DIR)
 	$(GCC) $(CFLAGS_O2R) -falign-functions=16 -c -o $@ $<
 $(OUT_DIR)/spu_reverb.o: spu_reverb.c psx_shell.h | $(OUT_DIR)

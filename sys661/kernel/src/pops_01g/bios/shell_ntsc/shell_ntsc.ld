@@ -133,6 +133,7 @@ SECTIONS
 		. = 0x0000;
 		*logo_main.o(.bss)
 		. = 0x0010;
+		*logo_snd.o(.bss.snd_common)
 		*logo_snd.o(COMMON)
 		. = 0x0020;
 		*snd_vm.o(.bss.snd_common)
@@ -161,6 +162,7 @@ SECTIONS
 		. = 0x62d0;
 		*libgte_b.o(.bss)
 		. = 0x62e0;
+		*gpu_sys.o(.bss.clearpkt)
 		*gpu_sys.o(COMMON)
 		. = 0x6330;
 		*gpu_tim.o(.bss)

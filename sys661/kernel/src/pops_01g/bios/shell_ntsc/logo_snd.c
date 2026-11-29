@@ -38,12 +38,12 @@ static struct chime_event g_chimeSeq[] = {
 	{ 9999, 0,  0,  0, 64 },
 };
 
-short g_sndState0;
-short g_chordPlaying;
-short g_sndState2;
-short g_sndState3;
-short g_sndState4;
-short g_vabId;
+short g_sndState0 __attribute__((section(".bss.snd_common")));
+short g_chordPlaying __attribute__((section(".bss.snd_common")));
+short g_sndState2 __attribute__((section(".bss.snd_common")));
+short g_sndState3 __attribute__((section(".bss.snd_common")));
+short g_sndState4 __attribute__((section(".bss.snd_common")));
+short g_vabId __attribute__((section(".bss.snd_common")));
 
 static int g_seqIdx;
 static int g_seqTick;
@@ -150,8 +150,8 @@ snd_mute(void)
 	}
 	SsSetMVol(127, 127);
 	SsSetSerialVol(0, 0x7fff, 0x7fff);
-	spu[199] = -1;
 	spu[198] = -1;
+	spu[199] = -1;
 }
 
 void
@@ -186,8 +186,8 @@ snd_mute2(void)
 	}
 	SsSetMVol(127, 127);
 	SsSetSerialVol(0, 0x7fff, 0x7fff);
-	spu[199] = -1;
 	spu[198] = -1;
+	spu[199] = -1;
 }
 
 void
