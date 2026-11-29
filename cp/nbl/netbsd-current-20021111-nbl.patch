@@ -72,6 +72,13 @@ libsa/close.c: a volume (F_VOLUME) has no file system close.
 
 libsa/ioctl.c: a volume's ioctl (F_VOLUME) goes to its file system.
 
+libsa/open.c: the file opens by readyfd(), which opens the device and the file system the name
+gives ("device:filesystem:file"), not by trying every file system. A mode that has F_READ or
+F_WRITE is taken as it is (with Sony's other flags); only 0, 1 and 2 are converted. A name
+without a file opens the volume (F_VOLUME) when it names a file system, the raw device
+(F_RAW) otherwise. A device opened for a file that does not open is closed only when it is
+there.
+
 libsa/arp.c: arpwhohas() returns NULL, after a message, where NetBSD panics.
 
 usr.bin/ftp/complete.c: the shell's completion. complete_command() and complete_filename() are
@@ -2010,6 +2017,105 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  	errno = EIO;
  	return (-1);
  }
+--- a/sys/lib/libsa/open.c
++++ b/sys/lib/libsa/open.c
+@@ -85,9 +85,6 @@
+ {
+ 	struct open_file *f;
+ 	int fd, error;
+-#if !defined(LIBSA_SINGLE_FILESYSTEM)
+-	int i, besterror;
+-#endif
+ 	char *file;
+ 
+ 	/* find a free file descriptor */
+@@ -98,64 +95,33 @@
+ 	return (-1);
+ fnd:
+ 	/*
+-	 * Try to open the device.
+-	 * Convert open mode (0,1,2) to F_READ, F_WRITE.
++	 * Try to open the device and the file system its name gives.
++	 * Convert open mode (0,1,2) to F_READ, F_WRITE; a mode of F_READ or
++	 * F_WRITE (with other F_ flags) is taken as it is.
+ 	 */
+-	f->f_flags = mode + 1;
+-#if !defined(LIBSA_SINGLE_DEVICE)
+-	f->f_dev = (struct devsw *)0;
+-#endif
+-#if !defined(LIBSA_SINGLE_FILESYSTEM)
+-	f->f_ops = (struct fs_ops *)0;
+-#endif
+-#if !defined(LIBSA_NO_RAW_ACCESS)
+-	f->f_offset = 0;
+-#endif
++	f->f_flags = mode;
++	if ((mode & (F_READ | F_WRITE)) == 0)
++		f->f_flags = mode + 1;
+ 	file = (char *)0;
+-	error = devopen(f, fname, &file);
+-	if (error
+-#if !defined(LIBSA_SINGLE_DEVICE)
+-	    || (((f->f_flags & F_NODEV) == 0) &&
+-		f->f_dev == (struct devsw *)0)
+-#endif
+-	    )
+-		goto err;
+-
+-#if !defined(LIBSA_NO_RAW_ACCESS)
+-	/* see if we opened a raw device; otherwise, 'file' is the file name. */
+-	if (file == (char *)0 || *file == '\0') {
+-		f->f_flags |= F_RAW;
+-		return (fd);
+-	}
+-#endif
+-
+-	/* pass file name to the different filesystem open routines */
+-#if !defined(LIBSA_SINGLE_FILESYSTEM)
+-	besterror = ENOENT;
+-	for (i = 0; i < nfsys; i++) {
+-		error = FS_OPEN(&file_system[i])(file, f);
+-		if (error == 0) {
+-			f->f_ops = &file_system[i];
++	if (readyfd(f, fname, &file) == 0) {
++		/* a raw device, or a file system without a file */
++		if (file == (char *)0 || *file == '\0') {
++			if (f->f_ops != (struct fs_ops *)0)
++				f->f_flags |= F_VOLUME;
++			else
++				f->f_flags |= F_RAW;
+ 			return (fd);
+ 		}
+-		if (error != EINVAL)
+-			besterror = error;
+-	}
+-	error = besterror;
+-#else
+-	error = FS_OPEN(&file_system[i])(file, f);
+-	if (error == 0)
+-		return (fd);
+-	else if (error == EINVAL)
+-		error = ENOENT;
+-#endif
++		if (f->f_ops == (struct fs_ops *)0)
++			error = ENOENT;
++		else if ((error = FS_OPEN(f->f_ops)(file, f)) == 0)
++			return (fd);
++	} else
++		error = errno;
+ 
+-	if ((f->f_flags & F_NODEV) == 0)
+-#if !defined(LIBSA_SINGLE_DEVICE)
+-		if (DEV_CLOSE(f->f_dev) != NULL)
+-#endif
+-			(void)DEV_CLOSE(f->f_dev)(f);
+-err:
++	if ((f->f_flags & F_NODEV) == 0 && f->f_dev != (struct devsw *)0 &&
++	    DEV_CLOSE(f->f_dev) != NULL)
++		(void)DEV_CLOSE(f->f_dev)(f);
+ 	f->f_flags = 0;
+ 	errno = error;
+ 	return (-1);
 --- a/usr.bin/ftp/complete.c
 +++ b/usr.bin/ftp/complete.c
 @@ -47,23 +47,23 @@
