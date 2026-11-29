@@ -41,10 +41,11 @@ static u_char *g_cdTestResBuf;
 static u_char *g_cdTestArgBuf;
 static int g_cdReadCount;
 static int g_cdDmaCount;
-static u_long g_cdReadPtr;
-static u_long g_cdCurDmaAddr;
+static u_char *g_cdReadPtr;
+static u_char *g_cdCurDmaAddr;
 static int g_cdMode;
 static int g_cdSectorWords;
+static int g_cdPad0;
 static u_char *g_cdLocLBuf;
 static u_char *g_cdTocBuf;
 static u_char *g_cdIdBuf;
@@ -57,6 +58,7 @@ static u_char g_cdTdTrack;
 static int g_cdInitFlag;
 static int g_cdBusyFlag;
 static int g_cdUnusedFlag;
+static int g_cdPad1;
 static u_char g_cdAudioReport[8];
 static u_char g_cdLastStatus;
 static u_char *g_cdLocPBuf;
@@ -83,7 +85,7 @@ static void cd_int2_setsession(void);
 static void cd_int3_gettd0(void);
 static void cd_int3_gettn(void);
 static void cd_int3_gettd(void);
-static void cd_dma3_start(u_long addr, int words);
+static void cd_dma3_start(void *addr, int words);
 static void cd_nop_error(void);
 static void cd_clear_param(void);
 
@@ -203,6 +205,8 @@ cd_irq_verifier1(void)
 static void
 cd_irq_int3(void)
 {
+	u_char stat;
+
 	if (g_cdCmd == 0x10) {
 		cd_int3_getlocl();
 		return;
@@ -213,41 +217,32 @@ cd_irq_int3(void)
 	}
 
 	g_cdLastStatus = *g_cdReg1;
+	stat = g_cdLastStatus;
 
 	switch (g_cdCmd) {
 	case 0x01:
-		cd_int3_getstat(g_cdLastStatus);
+		cd_int3_getstat(stat);
 		break;
 	case 0x03:
 	case 0x04:
 	case 0x05:
-	case 0xe6:
-	case 0xeb:
-	case 0xf6:
-	case 0xfb:
 		g_cdCmdAck = 1;
 		break;
 	case 0x07:
 	case 0x08:
 	case 0x09:
-	case 0x0a:
-	case 0x12:
-	case 0x15:
-	case 0x16:
-	case 0x1a:
-	case CD_CMD_ABORT_S:
-	case CD_CMD_PAUSE_S:
 		break;
 	case 0x0b:
 	case 0x0c:
 		cd_int3_mute();
 		break;
 	case 0x0e:
-	case 0x17:
 		cd_int3_setmode();
 		break;
 	case 0x0f:
 		cd_int3_getparam();
+		break;
+	case 0x12:
 		break;
 	case 0x13:
 		cd_int3_gettn();
@@ -255,8 +250,16 @@ cd_irq_int3(void)
 	case 0x14:
 		cd_int3_gettd();
 		break;
+	case 0x15:
+	case 0x16:
+		break;
+	case 0x17:
+		cd_int3_setmode();
+		break;
 	case 0x19:
-		cd_int3_test(g_cdLastStatus);
+		cd_int3_test(stat);
+		break;
+	case 0x1a:
 		break;
 	case 0x50:
 		cd_int3_resume();
@@ -264,15 +267,31 @@ cd_irq_int3(void)
 	case 0xe2:
 		cd_issue_seek(1);
 		break;
+	case 0xe6:
+	case 0xeb:
+		g_cdCmdAck = 1;
+		break;
+	case 0xee:
+		cd_int3_start_read();
+		break;
 	case 0xf2:
 		cd_issue_seek(0);
 		break;
-	case 0xee:
+	case 0xf6:
+	case 0xfb:
+		g_cdCmdAck = 1;
+		break;
 	case 0xfe:
 		cd_int3_start_read();
 		break;
+	case CD_CMD_INIT_S:
+		break;
+	case CD_CMD_ABORT_S:
+		break;
 	case CD_CMD_GETTD0_S:
 		cd_int3_gettd0();
+		break;
+	case CD_CMD_PAUSE_S:
 		break;
 	case CD_CMD_NONE:
 		DeliverEvent(CD_EVENT_CLASS, 0x200);
@@ -289,15 +308,12 @@ cd_irq_int2(void)
 	u_char stat = *g_cdReg1;
 	int i;
 
-	switch (g_cdCmd) {
-	case 0x12:
+	if (g_cdCmd == 0x12) {
 		cd_int2_setsession();
 		return;
-	case 0x1a:
-		g_cdIdBuf[0] = stat;
-		for (i = 1; i < 8; i++)
-			g_cdIdBuf[i] = *g_cdReg1;
-		break;
+	}
+
+	switch (g_cdCmd) {
 	case 0x08:
 	case 0x09:
 	case 0x15:
@@ -322,6 +338,11 @@ cd_irq_int2(void)
 	case CD_CMD_NONE:
 		DeliverEvent(CD_EVENT_CLASS, 0x200);
 		return;
+	case 0x1a:
+		g_cdIdBuf[0] = stat;
+		for (i = 1; i < 8; i++)
+			g_cdIdBuf[i] = *g_cdReg1;
+		break;
 	default:
 		break;
 	}
@@ -334,32 +355,28 @@ cd_irq_int2(void)
 static void
 cd_irq_int5(void)
 {
-	u_char err1;
 	volatile int i;
-	volatile int *p = 0;
 
-	err1 = *g_cdReg1;
-	g_cdInt5Err1 = err1;
+	g_cdInt5Err1 = *g_cdReg1;
 	g_cdInt5Err2 = *g_cdReg1;
 
 	if (g_cdCmd == 0x1a) {
-		g_cdIdErrBuf[0] = err1;
+		g_cdIdErrBuf[0] = g_cdInt5Err1;
 		g_cdIdErrBuf[1] = g_cdInt5Err2;
 		for (i = 2; i < 4; i++)
 			g_cdIdErrBuf[i] = *g_cdReg1;
 		g_cdCmd = CD_CMD_NONE;
 		g_cdSavedCmd = CD_CMD_NONE;
+		DeliverEvent(CD_EVENT_CLASS, 0x8000);
 	} else if (g_cdCmd == CD_CMD_INIT_S) {
 		g_cdInitFlag = 2;
 		g_cdCmd = CD_CMD_NONE;
-		return;
 	} else {
 		g_cdCmd = g_cdSavedCmd;
 		g_cdSavedCmd = CD_CMD_NONE;
 		g_cdBusyFlag = 0;
+		DeliverEvent(CD_EVENT_CLASS, 0x8000);
 	}
-
-	DeliverEvent(CD_EVENT_CLASS, 0x8000);
 }
 
 /* 0x80032D80 */
@@ -407,11 +424,11 @@ cd_irq_int4(void)
 			g_cdSavedCmd = CD_CMD_NONE;
 	}
 
-	if (g_cdCmd == 3 || g_cdCmd == 4 || g_cdCmd == 5) {
+	if (g_cdCmd != 3 && g_cdCmd != 4 && g_cdCmd != 5) {
+		DeliverEvent(CD_EVENT_CLASS, 0x200);
+	} else {
 		DeliverEvent(CD_EVENT_CLASS, 0x80);
 		g_cdCmd = CD_CMD_NONE;
-	} else {
-		DeliverEvent(CD_EVENT_CLASS, 0x200);
 	}
 }
 
@@ -494,12 +511,18 @@ cd_int3_start_read(void)
 {
 	cd_clear_param();
 	*g_cdReg0 = 0;
-	if ((g_cdMode & 0x100) != 0) {
-		g_cdCmd = (g_cdCmd == 0xfe) ? 0xfb : 0xeb;
-		*g_cdReg1 = 0x1b;
-	} else {
-		g_cdCmd = (g_cdCmd == 0xfe) ? 0xf6 : 0xe6;
+	if ((g_cdMode & 0x100) == 0) {
+		if (g_cdCmd == 0xfe)
+			g_cdCmd = 0xf6;
+		else
+			g_cdCmd = 0xe6;
 		*g_cdReg1 = 0x06;
+	} else {
+		if (g_cdCmd == 0xfe)
+			g_cdCmd = 0xfb;
+		else
+			g_cdCmd = 0xeb;
+		*g_cdReg1 = 0x1b;
 	}
 }
 
@@ -556,13 +579,16 @@ static void
 cd_int3_test(u_char stat)
 {
 	u_char rem;
-	int i;
+	int i = 0;
 
 	g_cdTestResBuf[0] = stat;
 	rem = g_cdTestResBuf[1] - 1;
-	for (i = 0; rem != 0; i++) {
-		rem = (u_char)(rem - 1);
+	for (;;) {
+		if (rem == 0)
+			break;
+		rem--;
 		g_cdTestResBuf[i + 2] = *g_cdReg1;
+		i++;
 	}
 	g_cdCmd = CD_CMD_NONE;
 	DeliverEvent(CD_EVENT_CLASS, 0x20);
@@ -626,12 +652,11 @@ static void
 cd_int3_gettn(void)
 {
 	u_char raw1, raw2;
-	u_char first, bcd;
+	u_char bcd;
 
 	raw1 = *g_cdReg1;
-	first = (raw1 >> 4) * 10 + (raw1 & 0x0f);
-	g_cdTnFirst = first;
-	g_cdTdTrack = first;
+	g_cdTnFirst = (raw1 >> 4) * 10 + (raw1 & 0x0f);
+	g_cdTdTrack = g_cdTnFirst;
 	raw2 = *g_cdReg1;
 	g_cdTnLast = (raw2 >> 4) * 10 + (raw2 & 0x0f);
 
@@ -640,8 +665,8 @@ cd_int3_gettn(void)
 		return;
 	}
 
-	g_cdTdTrack = first + 1;
-	bcd = (first / 10) * 16 + (first % 10);
+	bcd = (g_cdTdTrack / 10) * 16 + (g_cdTdTrack % 10);
+	g_cdTdTrack++;
 	cd_clear_param();
 	*g_cdReg0 = 0;
 	*g_cdReg2 = bcd;
@@ -681,14 +706,14 @@ cd_int3_gettd(void)
 
 /* 0x800338DC */
 static void
-cd_dma3_start(u_long addr, int words)
+cd_dma3_start(void *addr, int words)
 {
 	volatile u_long *p;
 
 	*g_dmaDicr = (*g_dmaDicr & 0x00ffffff) | 0x00880000;
 	*g_dmaDpcr |= 0x8000;
 	p = g_dma3Reg;
-	*p++ = addr;
+	*p++ = (u_long)addr;
 	*p++ = (u_long)words | 0x10000;
 	*p = 0x11000000;
 }
@@ -859,21 +884,20 @@ cd_cmd_getparam(u_char *buf)
 
 /* 0x80033E78 */
 int
-cd_cmd_read(int count, void *buf, int mode)
+cd_cmd_read(u_char count, void *buf, int mode)
 {
 	int words;
+	u_char m;
 
-	count &= 0xff;
-	if (g_cdCmd != CD_CMD_NONE)
-		return 0;
-	if (count == 0)
+	if (g_cdCmd != CD_CMD_NONE || count == 0)
 		return 0;
 
-	g_cdReadPtr = (u_long)buf;
+	g_cdReadPtr = (u_char *)buf;
 	g_cdReadCount = count;
 	g_cdDmaCount = count;
-	g_cdMode = (u_char)mode;
+	g_cdMode = mode;
 	g_cdCmdAck = 0;
+	m = (u_char)mode;
 
 	if ((mode & 0x10) != 0)
 		words = 582;
@@ -888,7 +912,7 @@ cd_cmd_read(int count, void *buf, int mode)
 
 	cd_clear_param();
 	*g_cdReg0 = 0;
-	*g_cdReg2 = (u_char)mode;
+	*g_cdReg2 = m;
 	g_cdCmd = 0xfe;
 	*g_cdReg1 = 0x0e;
 	return 1;
@@ -947,7 +971,7 @@ cd_cmd_get_sector(void *buf)
 	*g_cdReg3 = 0x80;
 	*g_cdDelay = 0x00020943;
 	*g_comDelay = 0x0000132c;
-	cd_dma3_start((u_long)buf, g_cdSectorWords);
+	cd_dma3_start(buf, g_cdSectorWords);
 	return 1;
 }
 
