@@ -103,7 +103,7 @@ DDB_FLAGS := -DDDB_HISTORY_SIZE=1024 -DDB_MAX_LINE=0 -I$(abspath $(NB_O))/sys/li
 
 # the shell's commands, after ddb, one file each, in alphabetical order
 CMD_O := $(O)/commands
-CMD_OBJS := aboot.o boot.o exec.o load.o
+CMD_OBJS := aboot.o boot.o bootprof_cmds.o exec.o load.o
 
 # NBL's own files, after the drivers, in alphabetical order; bootprof.c is the boot profile
 # code the bootprof program has too, its header in sdmdrv's bootprof/
@@ -186,7 +186,7 @@ $(addprefix $(NB_O)/ddb/,$(DDB_OBJS)): $(NB_O)/ddb/%.o: $(NB_O)/.patched
 $(addprefix $(CMD_O)/,$(CMD_OBJS)): $(CMD_O)/%.o: commands/%.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	cd commands && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
-		-I$(CURDIR) -c $*.c -o $(abspath $@)
+		-I$(CURDIR) -I$(BOOTPROF) -c $*.c -o $(abspath $@)
 
 $(addprefix $(MAIN_O)/,$(MAIN_OBJS)): $(MAIN_O)/%.o: %.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)
