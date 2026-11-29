@@ -141,7 +141,7 @@ snd_reset_seq(void)
 void
 snd_mute(void)
 {
-	volatile short *spu = (volatile short *)0x1f801c00;
+	short *spu = (short *)0x1f801c00;
 	int i;
 
 	for (i = 0; i < 24; i++) {
@@ -177,7 +177,7 @@ snd_init(int reset)
 void
 snd_mute2(void)
 {
-	volatile short *spu = (volatile short *)0x1f801c00;
+	short *spu = (short *)0x1f801c00;
 	int i;
 
 	for (i = 0; i < 24; i++) {
@@ -193,7 +193,7 @@ snd_mute2(void)
 void
 snd_load_vab(void)
 {
-	g_vabId = SsVabOpen(g_vabChime);
+	g_vabId = SsVabOpen(g_vabChime, 0);
 }
 
 void

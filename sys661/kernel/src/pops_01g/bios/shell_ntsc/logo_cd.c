@@ -19,12 +19,14 @@ int
 cd_read_sector(int count, int lba, void *buf)
 {
 	u_char loc[8];
+	u_char pad[8];
 	volatile int tmp;
 	int rem;
 	int retry;
 	int r;
 	int done;
 
+	(void)pad;
 	lba += 150;
 	tmp = lba / 4500;
 	loc[0] = (tmp / 10) * 16 + (tmp % 10);
@@ -52,8 +54,10 @@ cd_read_sector(int count, int lba, void *buf)
 	done = 0;
 	while (retry > 0) {
 		if (TestEvent(g_cdEvComp) == 1) {
-			if (++done > 0)
-				return count;
+			if (++done > 0) {
+				r = count;
+				break;
+			}
 		}
 		if (TestEvent(g_cdEvErr) == 1 || TestEvent(g_cdEvEnd) == 1)
 			return -1;

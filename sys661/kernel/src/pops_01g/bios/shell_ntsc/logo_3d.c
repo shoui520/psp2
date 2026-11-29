@@ -29,10 +29,10 @@ static MATRIX g_rotMat = {
 static int g_logoFrame = 0;
 
 /* .bss / COMMON */
-static POLY_F3 g_polyBuf[2][600];
-static TMD_POLY g_tmdPolys[600];
+POLY_F3 g_polyBuf[2][600];
+TMD_POLY g_tmdPolys[600];
 
-int
+void
 draw_3d_diamond(void)
 {
 	RECT rect;
@@ -58,7 +58,7 @@ draw_3d_diamond(void)
 	SetDefDispEnv(&g_db[0].disp, 0, 2, 640, 478);
 	SetDefDispEnv(&g_db[1].disp, 0, 2, 640, 478);
 	g_db[0].disp.screen.h = g_db[1].disp.screen.h = 236;
-	g_db[0].draw.isbg = g_db[1].draw.isbg = 0;
+	g_db[0].draw.dfe = g_db[1].draw.dfe = 0;
 
 	SetGeomOffset(320, 240);
 	SetGeomScreen(1024);
@@ -108,24 +108,22 @@ draw_3d_diamond(void)
 	} while (g_logoFrame < 91);
 
 	snd_play_chord2();
-	return 0;
 }
 
 static int
 load_tmd_model(u_long *tmd)
 {
-	u_long *obj;
 	u_long *verts;
 	u_long *norms;
 	u_long *prim;
 	int nprim;
 	int i;
 
-	obj = tmd + 3;
-	verts = obj + (obj[0] >> 2);
-	norms = obj + (obj[2] >> 2);
-	nprim = obj[5];
-	prim = obj + 7;
+	tmd += 3;
+	verts = tmd + (tmd[0] >> 2);
+	norms = tmd + (tmd[2] >> 2);
+	nprim = tmd[5];
+	prim = tmd + 7;
 
 	for (i = 0; i < nprim; i++) {
 		u_char mode = ((u_char *)prim)[3];
@@ -134,18 +132,22 @@ load_tmd_model(u_long *tmd)
 			SVECTOR *v1 = (SVECTOR *)&verts[2 * (prim[3] & 0xffff)];
 			SVECTOR *v2 = (SVECTOR *)&verts[2 * ((prim[3] >> 16) & 0xffff)];
 			SVECTOR *n0 = (SVECTOR *)&norms[2 * (prim[2] & 0xffff)];
-			g_tmdPolys[i].v0.vx = v0->vx;
-			g_tmdPolys[i].v0.vy = v0->vy;
-			g_tmdPolys[i].v0.vz = v0->vz;
-			g_tmdPolys[i].v1.vx = v1->vx;
-			g_tmdPolys[i].v1.vy = v1->vy;
-			g_tmdPolys[i].v1.vz = v1->vz;
-			g_tmdPolys[i].v2.vx = v2->vx;
-			g_tmdPolys[i].v2.vy = v2->vy;
-			g_tmdPolys[i].v2.vz = v2->vz;
-			g_tmdPolys[i].n0.vx = n0->vx;
-			g_tmdPolys[i].n0.vy = n0->vy;
-			g_tmdPolys[i].n0.vz = n0->vz;
+			short v0x = v0->vx, v0y = v0->vy, v0z = v0->vz;
+			short v1x = v1->vx, v1y = v1->vy, v1z = v1->vz;
+			short v2x = v2->vx, v2y = v2->vy, v2z = v2->vz;
+			short n0x = n0->vx, n0y = n0->vy, n0z = n0->vz;
+			g_tmdPolys[i].v0.vx = v0x;
+			g_tmdPolys[i].v0.vy = v0y;
+			g_tmdPolys[i].v0.vz = v0z;
+			g_tmdPolys[i].v1.vx = v1x;
+			g_tmdPolys[i].v1.vy = v1y;
+			g_tmdPolys[i].v1.vz = v1z;
+			g_tmdPolys[i].v2.vx = v2x;
+			g_tmdPolys[i].v2.vy = v2y;
+			g_tmdPolys[i].v2.vz = v2z;
+			g_tmdPolys[i].n0.vx = n0x;
+			g_tmdPolys[i].n0.vy = n0y;
+			g_tmdPolys[i].n0.vz = n0z;
 			*(u_long *)&g_tmdPolys[i].col = prim[1];
 			prim += 4;
 		} else if (mode == 0x30) {
@@ -158,16 +160,19 @@ load_tmd_model(u_long *tmd)
 			u_int nx = (n0[0] & 0xffff) + (n1[0] & 0xffff) + (n2[0] & 0xffff);
 			u_int ny = (n0[0] >> 16) + (n1[0] >> 16) + (n2[0] >> 16);
 			u_int nz = n0[1] + n1[1] + n2[1];
+			short v0x = v0->vx, v0y = v0->vy, v0z = v0->vz;
+			short v1x = v1->vx, v1y = v1->vy, v1z = v1->vz;
+			short v2x = v2->vx, v2y = v2->vy, v2z = v2->vz;
 			*(u_long *)&g_tmdPolys[i].col = prim[1];
-			g_tmdPolys[i].v0.vx = v0->vx;
-			g_tmdPolys[i].v0.vy = v0->vy;
-			g_tmdPolys[i].v0.vz = v0->vz;
-			g_tmdPolys[i].v1.vx = v1->vx;
-			g_tmdPolys[i].v1.vy = v1->vy;
-			g_tmdPolys[i].v1.vz = v1->vz;
-			g_tmdPolys[i].v2.vx = v2->vx;
-			g_tmdPolys[i].v2.vy = v2->vy;
-			g_tmdPolys[i].v2.vz = v2->vz;
+			g_tmdPolys[i].v0.vx = v0x;
+			g_tmdPolys[i].v0.vy = v0y;
+			g_tmdPolys[i].v0.vz = v0z;
+			g_tmdPolys[i].v1.vx = v1x;
+			g_tmdPolys[i].v1.vy = v1y;
+			g_tmdPolys[i].v1.vz = v1z;
+			g_tmdPolys[i].v2.vx = v2x;
+			g_tmdPolys[i].v2.vy = v2y;
+			g_tmdPolys[i].v2.vz = v2z;
 			g_tmdPolys[i].n0.vx = nx / 3;
 			g_tmdPolys[i].n0.vy = ny / 3;
 			g_tmdPolys[i].n0.vz = nz / 3;

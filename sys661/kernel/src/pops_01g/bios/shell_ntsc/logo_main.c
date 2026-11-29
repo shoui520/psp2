@@ -151,11 +151,11 @@ static void
 init_license_prims(void)
 {
 	int i;
-	SPRT *s;
 	SPRITE_DESC *d;
+	SPRT *s;
 
-	s = g_sprt;
 	d = g_licenseSprites;
+	s = g_sprt;
 	for (i = 0; i < 6; i++, s++, d++) {
 		((u_char *)s)[3] = 4;
 		s->code = 0x64;

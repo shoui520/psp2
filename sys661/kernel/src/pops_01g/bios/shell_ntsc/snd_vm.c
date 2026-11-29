@@ -244,7 +244,7 @@ SsVmInit(char voices)
 
 /* 0x80034EE0 */
 int
-SsVmKeyOn(short seq, short vabid, short prog, u_short note, short vol, char pan)
+SsVmKeyOn(short seq, short vabid, short prog, short note, short vol, char pan)
 {
 	u_char tone_vags[128];
 	u_char tone_ids[128];
@@ -612,7 +612,7 @@ SsVabClose(short vabid)
 
 /* 0x80035F10 */
 short
-SsVabOpen(u_char *addr)
+SsVabOpen(u_char *addr, void *buf)
 {
 	short id;
 
