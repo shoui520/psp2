@@ -75,8 +75,8 @@ extern int AddDevice(struct DCB *dcb);
 extern int rom_nop(void);
 
 static int g_tty_baud[2];
-static int g_tty_active;
 static volatile struct s2681_chan *g_tty_chan[2];
+static int g_tty_active;
 struct CircBuf g_tty_buf[2];
 
 volatile struct s2681 *g_duart_base = (volatile struct s2681 *)0x1f802020;
