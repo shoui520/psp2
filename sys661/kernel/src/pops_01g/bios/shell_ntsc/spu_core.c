@@ -42,10 +42,11 @@ static u_char g_spuDummyBlock[16] = {
 	7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
 };
 
-/* .bss */
+/* .bss (0x800571E0..0x800571F4) */
 int g_spuTimeout;
-volatile u_short g_spuTsa;
+u_short g_spuTsa;
 volatile int g_spuTransMode;
+int g_spuPad;
 volatile int g_spuUnused;
 
 #define SPU_WAIT_DELAY() do { \
@@ -74,6 +75,9 @@ _spu_init(void)
 {
 	volatile u_short *v;
 	int i;
+	int unused_buf[8];
+
+	(void)unused_buf;
 
 	g_spuTransMode = 0;
 	g_spuUnused = 0;
@@ -146,8 +150,11 @@ _spu_write_pio(u_short *addr, u_long size)
 	SPU_WAIT_STAT(0x7ff, stat, "wait (tsa/W-I/O)");
 
 	while (size != 0) {
-		int chunk = (size > 64) ? 64 : (int)size;
+		int chunk = (int)size;
 		int i;
+
+		if (size > 64)
+			chunk = 64;
 
 		for (i = 0; i < chunk; i += 2)
 			g_spuReg[212] = *addr++;
@@ -200,6 +207,19 @@ _spu_ioctl(int mode, int cmd, void *arg)
 		else
 			*(long *)arg = 0;
 		break;
+	case 34:
+		g_spuReg[213] &= 0xffcf;
+		SPU_WAIT_DELAY();
+		break;
+	case 36: {
+		u_short v = *(u_short *)arg;
+		if (((g_spuReg[214] & 0x0e) >> 1) != v)
+			g_spuReg[214] = (v << 1) | (g_spuReg[214] & 1);
+		break;
+	}
+	case 37:
+		*(u_short *)arg = (g_spuReg[214] & 0x0e) >> 1;
+		break;
 	case 32:
 	case 41:
 		g_spuTsa = *(u_short *)arg;
@@ -208,30 +228,15 @@ _spu_ioctl(int mode, int cmd, void *arg)
 		SPU_WAIT_DELAY();
 		SPU_WAIT_STAT(0x7ff, stat, "wait (ioctl/tsa-1)");
 		break;
-	case 33:
-	case 46:
-		g_spuTransMode = *(int *)arg;
-		break;
-	case 34:
-		g_spuReg[213] &= 0xffcf;
-		SPU_WAIT_DELAY();
-		break;
-	case 36: {
-		u_short v = *(u_short *)arg;
-		if (((g_spuReg[214] & 0x0e) >> 1) != v)
-			g_spuReg[214] = (g_spuReg[214] & 1) | (v << 1);
-		break;
-	}
-	case 37:
-		*(u_short *)arg = (g_spuReg[214] & 0x0e) >> 1;
-		break;
 	case 40:
 	case 42: {
 		int a = *(int *)arg;
+		u_short v;
 		if (shift != 0 && (a % shift) != 0)
 			a += shift;
-		g_spuTsa = (u_short)(a >> (shift + 1));
-		g_spuReg[211] = g_spuTsa;
+		v = (a >> (shift + 1)) & 0xffff;
+		g_spuTsa = v;
+		g_spuReg[211] = v;
 		SPU_WAIT_DELAY();
 		SPU_WAIT_DELAY();
 		SPU_WAIT_DELAY();
@@ -251,6 +256,10 @@ _spu_ioctl(int mode, int cmd, void *arg)
 	case 45:
 		*(u_long *)arg = (u_long)g_spuTsa << (shift + 1);
 		break;
+	case 33:
+	case 46:
+		g_spuTransMode = *(int *)arg;
+		break;
 	case 47:
 		*(int *)arg = g_spuTransMode;
 		break;
@@ -266,10 +275,13 @@ _spu_ioctl(int mode, int cmd, void *arg)
 	case 99:
 		_spu_set_rev_regs((struct spu_rev_regs *)arg);
 		break;
-	case 101:
-		g_spuReg[204] |= *(u_short *)arg;
-		g_spuReg[205] |= *((u_char *)arg + 2);
+	case 101: {
+		u_short lo = *(u_short *)arg;
+		u_char hi = *((u_char *)arg + 2);
+		g_spuReg[204] |= lo;
+		g_spuReg[205] |= hi;
 		break;
+	}
 	case 102:
 		*(u_long *)arg = ((u_long)(g_spuReg[205] & 0xff) << 16) | g_spuReg[204];
 		break;
@@ -279,9 +291,11 @@ _spu_ioctl(int mode, int cmd, void *arg)
 		break;
 	case 104: {
 		int a = *(int *)arg;
+		u_long v;
 		if (shift != 0 && (a % shift) != 0)
 			a += shift;
-		g_spuReg[209] = (u_short)(a >> (shift + 1));
+		v = (u_short)(a >> (shift + 1));
+		g_spuReg[209] = v;
 		break;
 	}
 	case 105:
@@ -362,30 +376,30 @@ _spu_set_common_attr(struct spu_common_attr *a)
 	if (all || (m & 0x0010)) g_spuReg[216] = a->cd_l;
 	if (all || (m & 0x0020)) g_spuReg[217] = a->cd_r;
 	if (all || (m & 0x0100)) {
-		if (a->cd_reverb != 0)
-			g_spuReg[213] |= 4;
-		else
+		if (a->cd_reverb == 0)
 			g_spuReg[213] &= ~4;
+		else
+			g_spuReg[213] |= 4;
 	}
 	if (all || (m & 0x0400)) {
-		if (a->cd_mix != 0)
-			g_spuReg[213] |= 1;
-		else
+		if (a->cd_mix == 0)
 			g_spuReg[213] &= ~1;
+		else
+			g_spuReg[213] |= 1;
 	}
 	if (all || (m & 0x0040)) g_spuReg[218] = a->ext_l;
 	if (all || (m & 0x0080)) g_spuReg[219] = a->ext_r;
 	if (all || (m & 0x0200)) {
-		if (a->ext_reverb != 0)
-			g_spuReg[213] |= 8;
-		else
+		if (a->ext_reverb == 0)
 			g_spuReg[213] &= ~8;
+		else
+			g_spuReg[213] |= 8;
 	}
 	if (all || (m & 0x0800)) {
-		if (a->ext_mix != 0)
-			g_spuReg[213] |= 2;
-		else
+		if (a->ext_mix == 0)
 			g_spuReg[213] &= ~2;
+		else
+			g_spuReg[213] |= 2;
 	}
 	if (all || (m & 0x1000)) {
 		g_spuReg[213] &= 0xc0ff;
