@@ -7,7 +7,8 @@
 # on open-source libraries, each built from its pristine release:
 #   NetBSD-current's libkern and libsa of 2002-11 (contrib/cp/netbsd-current-20021111, with Sony's
 #   netbsd-current-20021111-nbl.patch), and glibc 2.7's <arpa/tftp.h> (contrib/cp/glibc-2.7)
-#   zlib 1.1.4 (contrib/cp/zlib-1.1.4): adler32 and the decompressor
+#   zlib 1.1.4 (contrib/cp/zlib-1.1.4, with Sony's zlib-1.1.4-nbl.patch): adler32, crc32 and
+#   the decompressor
 #   OpenSSL 0.9.8k (contrib/cp/openssl-0.9.8k, with Sony's openssl-0.9.8k-nbl.patch): bn, rsa
 #
 # Not linked yet: Sony's files are being written (objs builds what there is).
@@ -24,8 +25,11 @@ CFLAGS := -Os -fno-common -fno-strict-aliasing -fno-omit-frame-pointer -fno-opti
 	-mno-thumb-interwork -msoft-float -Wall
 INCLUDES := -nostdinc -isystem $(shell $(CC) -print-file-name=include) -I$(CURDIR)/include
 
+# zlib: the release copied to $(O)/zlib/src and patched
 ZLIB := $(R)/contrib/cp/zlib-1.1.4
-ZLIB_OBJS := adler32.o infblock.o infcodes.o inffast.o inflate.o inftrees.o infutil.o
+ZLIB_PATCH := $(CURDIR)/zlib-1.1.4-nbl.patch
+ZLIB_O := $(O)/zlib
+ZLIB_OBJS := adler32.o crc32.o infblock.o infcodes.o inffast.o inflate.o inftrees.o infutil.o
 
 # OpenSSL: the release copied to $(O)/openssl and patched; its headers where <openssl/...>
 # finds them, but NBL's opensslconf.h (include/openssl)
@@ -76,27 +80,32 @@ SB_LIBC := qsort.o
 SB_SONY := atoi.o basename.o chmod.o chown.o closedir.o cons.o devopen.o env.o fileparse.o \
 	fsck.o getsecs.o link.o load.o load_srec.o load_trf.o mbr.o mkdir.o mkfs.o mknod.o mpool.o \
 	opendir.o passwd.o ping.o popcount.o readdir.o rename.o rmdir.o statfs.o \
-	stringlist.o syslogfs.o
+	stringlist.o syslogfs.o sysmem.o unlink.o update.o update_sdm.o utimes.o
 SB_OBJS := alloc.o atoi.o basename.o bootp.o chmod.o chown.o clock_subr.o close.o closedir.o \
 	complete.o cons.o dev_net.o devopen.o env.o fileparse.o fsck.o getsecs.o ioctl.o \
 	link.o load.o load_srec.o load_trf.o mbr.o mkdir.o mkfs.o mknod.o mpool.o open.o opendir.o \
 	passwd.o ping.o popcount.o qsort.o readdir.o rename.o rmdir.o statfs.o stringlist.o \
-	syslogfs.o
+	syslogfs.o sysmem.o unlink.o update.o update_sdm.o utimes.o
 SB_FLAGS := -fno-inline-functions -DSUPPORT_BOOTP -DSUPPORT_DHCP
 $(NB_O)/sb/alloc.o $(NB_O)/sb/cons.o $(NB_O)/sb/env.o $(NB_O)/sb/load_srec.o $(NB_O)/sb/mbr.o \
 	$(NB_O)/sb/passwd.o: SB_FLAGS += -fno-unit-at-a-time
 
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
-	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(O)/zlib/,$(ZLIB_OBJS)) \
+	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(ZLIB_O)/,$(ZLIB_OBJS)) \
 	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS))
 
 all: objs
 
 objs: $(OBJS)
 
-$(O)/zlib/%.o: $(ZLIB)/%.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+$(ZLIB_O)/.patched: $(ZLIB_PATCH)
+	rm -rf $(ZLIB_O)/src && mkdir -p $(ZLIB_O)/src
+	cp -a $(ZLIB)/. $(ZLIB_O)/src/
+	cd $(ZLIB_O)/src && patch -s --strip=1 < $(ZLIB_PATCH)
+	touch $@
+
+$(ZLIB_O)/%.o: $(ZLIB_O)/.patched
+	$(CC) $(CFLAGS) $(INCLUDES) -c $(ZLIB_O)/src/$*.c -o $@
 
 $(NB_O)/.patched: $(NETBSD_PATCH)
 	rm -rf $(NB_O) && mkdir -p $(NB_O)/include
@@ -158,6 +167,6 @@ $(SSL_O)/obj/rsa_%.o: $(SSL_O)/.patched
 	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/rsa/rsa_$*.c -o $@
 
 clean:
-	rm -rf $(OBJS) $(SSL_O) $(NB_O)
+	rm -rf $(OBJS) $(SSL_O) $(NB_O) $(ZLIB_O)
 
 .PHONY: all objs clean

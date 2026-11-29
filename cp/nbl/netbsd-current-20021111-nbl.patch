@@ -276,7 +276,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  void	*alloc __P((unsigned int));
  void	free __P((void *, unsigned int));
 +void	*salloc __P((unsigned int));
-+void	sfree __P((void *));
++void	sfree __P((void *, unsigned int));
  struct	disklabel;
  char	*getdisklabel __P((const char *, struct disklabel *));
  int	dkcksum __P((struct disklabel *));
@@ -403,7 +403,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  /*
   * Each block actually has ALIGN(unsigned) + ALIGN(size) bytes allocated
   * to it, as follows:
-@@ -110,47 +112,65 @@
+@@ -110,47 +112,66 @@
  struct fl {
  	unsigned	size;
  	struct fl	*next;
@@ -461,8 +461,9 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
 +}
 +
 +void
-+sfree(ptr)
++sfree(ptr, size)
 +	void *ptr;
++	unsigned size; /* only for consistence check */
 +{
 +	struct fl *f =
 +	    (struct fl *)((char *)ptr - ALIGN(sizeof(unsigned)));
@@ -489,11 +490,11 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
 -#endif
  	char *help;
 -	int failed;
- 
+-
 -#ifdef ALLOC_TRACE
 -	printf("alloc(%u)", size);
 -#endif
--
+ 
 -#ifdef ALLOC_FIRST_FIT
 -	while (*f != (struct fl *)0 && (*f)->size < size)
 -		f = &((*f)->next);
@@ -503,7 +504,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  	/* scan freelist */
  	while (*f) {
  		if ((*f)->size >= size) {
-@@ -159,79 +179,81 @@
+@@ -159,79 +180,81 @@
  
  			if ((*f)->size < bestsize) {
  				/* keep best fit */
