@@ -103,7 +103,7 @@ static int g_card_find_idx;
 static int g_card_auto_format;
 static char g_card_find_pat[128];
 
-int g_card_ev_flag[5];
+volatile int g_card_ev_flag[5];
 int g_card_bad_sectors[2][20];
 struct BuDirEntry g_card_dir[2][15];
 unsigned char g_card_secbuf[2][128];
@@ -317,9 +317,9 @@ static int bu_check_chain(int port, int idx)
 	else
 		return 0;
 
+	ok = 1;
 	nblocks = (int)de->size / 8192 - 1;
 	first_next = de->next;
-	ok = 1;
 	n = nblocks;
 	cur = first_next;
 	while (n > 0 && cur != 0xffff) {
@@ -570,9 +570,9 @@ int dev_bu_open(struct FCB *fcb, char *name, int flags)
 		dir = g_card_dir[port];
 		free_cnt = 0;
 		for (i = 0; i < 15; i++) {
-			dirty[i] = 0;
 			if ((dir[i].state & 0xf0) == 0xa0)
 				free_cnt++;
+			dirty[i] = 0;
 		}
 		fcb->size = ((flags >> 16) & 0xffff) << 13;
 		if ((unsigned int)(free_cnt << 13) >= fcb->size) {
@@ -592,10 +592,10 @@ int dev_bu_open(struct FCB *fcb, char *name, int flags)
 						idx = i;
 					} else {
 						dir[prev_blk].next = i;
-						dir[i].state = 0x52;
-						prev_blk = i;
 						if (dirty[i] != 0x51)
 							dirty[i] = 0x52;
+						dir[i].state = 0x52;
+						prev_blk = i;
 					}
 					alloc_cnt++;
 					if (alloc_cnt >= need_blocks) {
@@ -651,8 +651,8 @@ int dev_bu_read(struct FCB *fcb, unsigned char *buf, int len)
 	int done_secs;
 	int chunk;
 	int sec;
-	int remapped;
 	int orig_len;
+	int remapped;
 	int nbytes;
 
 	port = (int)fcb->disk_id / 16;
@@ -727,8 +727,8 @@ int dev_bu_write(struct FCB *fcb, unsigned char *buf, int len)
 	int done_secs;
 	int chunk;
 	int sec;
-	int remapped;
 	int orig_len;
+	int remapped;
 	int nbytes;
 
 	port = (int)fcb->disk_id / 16;
@@ -891,13 +891,15 @@ static int bu_find_file(int chan, int start_idx, char *pat)
 	for (i = start_idx; i < 15; i++) {
 		entry = &g_card_dir[chan / 16][i];
 		if (_c0_1b() == 0) {
-			if (entry->state == 0x51 && strlen(entry->name) != 0 &&
+			if (entry->state == 0x51 &&
+			    strlen(entry->name) != 0 &&
 			    bu_match_pattern(entry->name, pat) != 0) {
 				g_card_find_idx = i;
 				return i;
 			}
 		} else {
-			if (entry->state == 0xa1 && strlen(entry->name) != 0 &&
+			if (entry->state == 0xa1 &&
+			    strlen(entry->name) != 0 &&
 			    bu_match_pattern(entry->name, pat) != 0) {
 				g_card_find_idx = i;
 				return i;
@@ -909,13 +911,12 @@ static int bu_find_file(int chan, int start_idx, char *pat)
 
 int dev_bu_erase(struct FCB *fcb, char *name)
 {
-	int dirty[15];
-	int chan;
-	int port;
-	int idx;
 	int i;
+	int idx;
+	int dirty[15];
+	int port;
+	int chan;
 	int n;
-	int next;
 
 	chan = fcb->disk_id;
 	fcb->err = 16;
@@ -938,10 +939,9 @@ int dev_bu_erase(struct FCB *fcb, char *name)
 	n = (int)g_card_dir[port][idx].size / 8192 - 1;
 	idx = g_card_dir[port][idx].next;
 	while (n > 0 && g_card_dir[port][idx].next != 0xffff && g_card_dir[port][idx].state == 0x52) {
-		next = g_card_dir[port][idx].next;
 		g_card_dir[port][idx].state = 0xa2;
 		dirty[idx] = 0x52;
-		idx = next;
+		idx = g_card_dir[port][idx].next;
 		n--;
 	}
 	if (n > 0 && g_card_dir[port][idx].next == 0xffff && g_card_dir[port][idx].state == 0x53) {
@@ -965,14 +965,16 @@ int dev_bu_erase(struct FCB *fcb, char *name)
 
 int dev_bu_rename(struct FCB *fcb, char *oldname, struct FCB *fcb2, char *newname)
 {
+	int i;
 	int idx;
 	int dirty[15];
 	int chan;
-	int i;
+	int port;
 
 	chan = fcb->disk_id;
 	fcb->err = 16;
-	if (g_card_state[chan / 16] != 0)
+	port = chan / 16;
+	if (g_card_state[port] != 0)
 		return 1;
 	bu_clear_events();
 	if (bu_check_card(chan) == 0)
@@ -989,10 +991,10 @@ int dev_bu_rename(struct FCB *fcb, char *oldname, struct FCB *fcb2, char *newnam
 	}
 	for (i = 0; i < 15; i++)
 		dirty[i] = 0;
-	strcpy(g_card_dir[chan / 16][idx].name, newname);
+	strcpy(g_card_dir[port][idx].name, newname);
 	dirty[idx] = 0x51;
 	if (bu_write_directory(chan, dirty) != 0) {
-		strcpy(g_card_dir[chan / 16][idx].name, oldname);
+		strcpy(g_card_dir[port][idx].name, oldname);
 		fcb->err = 16;
 		return 1;
 	}
@@ -1002,14 +1004,12 @@ int dev_bu_rename(struct FCB *fcb, char *oldname, struct FCB *fcb2, char *newnam
 
 int dev_bu_undelete(struct FCB *fcb, char *name)
 {
+	int i;
 	int idx;
 	int dirty[15];
+	int n;
 	int chan;
 	int port;
-	int i;
-	int n;
-	int first_next;
-	int cur;
 
 	chan = fcb->disk_id;
 	fcb->err = 16;
@@ -1031,25 +1031,23 @@ int dev_bu_undelete(struct FCB *fcb, char *name)
 		goto not_found;
 	if (g_card_dir[port][idx].state != 0xa1)
 		goto not_found;
-	first_next = g_card_dir[port][idx].next;
-	if (first_next == 0xffff) {
-		cur = idx;
-	} else {
-		cur = first_next;
+	i = idx;
+	if (g_card_dir[port][idx].next != 0xffff) {
 		n = (int)g_card_dir[port][idx].size / 8192 - 1;
-		while (n > 0 && g_card_dir[port][cur].next != 0xffff && g_card_dir[port][cur].state == 0xa2) {
-			cur = g_card_dir[port][cur].next;
+		i = g_card_dir[port][idx].next;
+		while (n > 0 && g_card_dir[port][i].next != 0xffff && g_card_dir[port][i].state == 0xa2) {
+			i = g_card_dir[port][i].next;
 			n--;
 		}
 	}
-	if (g_card_dir[port][cur].state != 0xa1 && g_card_dir[port][cur].state != 0xa3)
+	if (g_card_dir[port][i].state != 0xa1 && g_card_dir[port][i].state != 0xa3)
 		goto not_found;
 	n = (int)g_card_dir[port][idx].size / 8192 - 1;
 	for (i = 0; i < 15; i++)
 		dirty[i] = 0;
 	g_card_dir[port][idx].state = 0x51;
 	dirty[idx] = 0x51;
-	idx = first_next;
+	idx = g_card_dir[port][idx].next;
 	while (n > 0 && idx != 0xffff && g_card_dir[port][idx].state == 0xa2) {
 		g_card_dir[port][idx].state = 0x52;
 		dirty[idx] = 0x52;
@@ -1142,39 +1140,38 @@ static void bu_cb_write_error(void)
 {
 	int chan;
 	int port;
-	int state;
-	int sec;
 	int remapped;
 	int i;
-	int *bad;
 
 	chan = _init_card_b0();
 	port = chan / 16;
-	state = g_card_state[port];
-	if (state == 0)
-		return;
-	if (state == 3 || state == 5 || state == 6) {
-		g_card_state[port] = 5;
-		sec = bu_sector_of_offset(port, g_card_async_fcb[port]->first_block,
-					  g_card_async_sec[port] - 1);
-		remapped = bu_remap_sector(port, sec);
-		if (remapped == -1)
-			remapped = sec;
-		bad = g_card_bad_sectors[port];
-		for (i = 0; i < 20; i++) {
-			if (bad[i] == -1)
-				break;
-		}
-		if (i < 20 &&
-		    _card_write_b0(chan, i + 36, g_card_async_buf[port] - 128) == 1) {
-			bad[i] = -2;
-			g_card_bad_idx[port] = i;
-			g_card_bad_sec[port] = remapped;
-			g_card_ev_flag[4] = 0;
-			return;
+	if (g_card_state[port] != 0) {
+		if (g_card_state[port] == 3 || g_card_state[port] == 5 ||
+		    g_card_state[port] == 6) {
+			g_card_state[port] = 5;
+			i = bu_sector_of_offset(port, g_card_async_fcb[port]->first_block,
+						g_card_async_sec[port] - 1);
+			remapped = bu_remap_sector(port, i);
+			if (remapped == -1)
+				remapped = i;
+			for (i = 0; i < 20; i++) {
+				if (g_card_bad_sectors[port][i] == -1)
+					break;
+			}
+			if (i < 20 &&
+			    _card_write_b0(chan, i + 36, g_card_async_buf[port] - 128) == 1) {
+				g_card_bad_sectors[port][i] = -2;
+				g_card_bad_idx[port] = i;
+				g_card_bad_sec[port] = remapped;
+				g_card_ev_flag[4] = 0;
+			} else {
+				goto fail;
+			}
+		} else {
+fail:
+			bu_finish_async(port, 0x8000);
 		}
 	}
-	bu_finish_async(port, 0x8000);
 }
 
 static void bu_cb_timeout(void)
@@ -1208,24 +1205,19 @@ static void bu_cb_complete(void)
 {
 	int chan;
 	int port;
-	int state;
 	int sec;
 	int remapped;
 	int i;
 	int n;
-	unsigned short next;
-	unsigned char *secbuf;
-	struct BuDirEntry *dir;
-	int *bad;
+	int next;
 	int mark[15];
 
 	chan = _init_card_b0();
 	port = chan / 16;
-	state = g_card_state[port];
-	if (state == 0)
+	if (g_card_state[port] == 0)
 		return;
 
-	switch (state) {
+	switch (g_card_state[port]) {
 	case 2:
 		if (--g_card_async_cnt[port] == 0) {
 			bu_finish_async(port, 4);
@@ -1277,11 +1269,10 @@ static void bu_cb_complete(void)
 	case 5:
 		g_card_state[port] = 6;
 		g_card_bad_sectors[port][g_card_bad_idx[port]] = g_card_bad_sec[port];
-		secbuf = g_card_secbuf[port];
-		bzero(secbuf, 128);
-		memcpy(secbuf, &g_card_bad_sec[port], 4);
-		bu_set_checksum(secbuf);
-		if (_card_write_b0(chan, g_card_bad_idx[port] + 16, secbuf) != 1) {
+		bzero(g_card_secbuf[port], 128);
+		memcpy(g_card_secbuf[port], &g_card_bad_sec[port], 4);
+		bu_set_checksum(g_card_secbuf[port]);
+		if (_card_write_b0(chan, g_card_bad_idx[port] + 16, g_card_secbuf[port]) != 1) {
 			g_card_ev_flag[0] = 0;
 			g_card_ev_flag[1] = 1;
 			bu_finish_async(port, 0x8000);
@@ -1304,19 +1295,17 @@ static void bu_cb_complete(void)
 	case 4:
 		switch (g_card_load_sub[port]) {
 		case 1:
-			secbuf = g_card_secbuf[port];
-			if (secbuf[0] != 'M' || secbuf[1] != 'C') {
+			if (g_card_secbuf[port][0] != 'M' || g_card_secbuf[port][1] != 'C') {
 				g_card_ev_flag[0] = 0;
 				g_card_ev_flag[3] = 1;
 				bu_finish_async(port, 0x2000);
 				break;
 			}
-			dir = g_card_dir[port];
 			for (i = 0; i < 15; i++) {
-				bzero(&dir[i], 32);
-				dir[i].size = 0;
-				dir[i].next = 0xffff;
-				dir[i].state = 0xa0;
+				bzero(&g_card_dir[port][i], 32);
+				g_card_dir[port][i].size = 0;
+				g_card_dir[port][i].next = 0xffff;
+				g_card_dir[port][i].state = 0xa0;
 			}
 			if (_card_read_b0(chan, 1, g_card_secbuf[port]) != 1) {
 				g_card_ev_flag[0] = 0;
@@ -1329,21 +1318,19 @@ static void bu_cb_complete(void)
 			break;
 
 		case 2:
-			secbuf = g_card_secbuf[port];
-			if (bu_verify_checksum(secbuf) != 0) {
+			if (bu_verify_checksum(g_card_secbuf[port]) != 0) {
 				memcpy(&g_card_dir[port][g_card_load_idx[port]],
-				       secbuf, 32);
+				       g_card_secbuf[port], 32);
 			}
 			if (++g_card_load_idx[port] < 15) {
 				if (_card_read_b0(chan, g_card_load_idx[port] + 1,
-						  secbuf) != 1) {
+						  g_card_secbuf[port]) != 1) {
 					g_card_ev_flag[0] = 0;
 					g_card_ev_flag[1] = 1;
 					bu_finish_async(port, 0x8000);
 				}
 				break;
 			}
-			dir = g_card_dir[port];
 			for (i = 0; i < 15; i++) {
 				mark[i] = 0;
 				if (bu_check_chain(port, i) == 1)
@@ -1352,39 +1339,37 @@ static void bu_cb_complete(void)
 			for (i = 0; i < 15; i++)
 				mark[i] = 0;
 			for (i = 0; i < 15; i++) {
-				if (dir[i].state == 0x51) {
+				if (g_card_dir[port][i].state == 0x51) {
 					mark[i] = 1;
-					n = (int)dir[i].size / 8192 - 1;
-					next = dir[i].next;
+					n = (int)g_card_dir[port][i].size / 8192 - 1;
+					next = g_card_dir[port][i].next;
 					while (n > 0 && next != 0xffff) {
 						mark[next]++;
-						next = dir[next].next;
+						next = g_card_dir[port][next].next;
 						n--;
 					}
 				}
 			}
 			for (i = 0; i < 15; i++) {
 				if (mark[i] == 0)
-					dir[i].state = 0xa0;
+					g_card_dir[port][i].state = 0xa0;
 			}
-			bad = g_card_bad_sectors[port];
 			for (i = 0; i < 20; i++)
-				bad[i] = -1;
-			if (_card_read_b0(chan, 16, secbuf) != 1)
+				g_card_bad_sectors[port][i] = -1;
+			if (_card_read_b0(chan, 16, g_card_secbuf[port]) != 1)
 				bu_finish_async(port, 0x8000);
 			g_card_load_idx[port] = 0;
 			g_card_load_sub[port] = 3;
 			break;
 
 		case 3:
-			secbuf = g_card_secbuf[port];
-			if (bu_verify_checksum(secbuf) != 0) {
+			if (bu_verify_checksum(g_card_secbuf[port]) != 0) {
 				memcpy(&g_card_bad_sectors[port][g_card_load_idx[port]],
-				       secbuf, 4);
+				       g_card_secbuf[port], 4);
 			}
 			if (++g_card_load_idx[port] < 20) {
 				if (_card_read_b0(chan, g_card_load_idx[port] + 16,
-						  secbuf) != 1) {
+						  g_card_secbuf[port]) != 1) {
 					g_card_ev_flag[0] = 0;
 					g_card_ev_flag[1] = 1;
 					bu_finish_async(port, 0x8000);
