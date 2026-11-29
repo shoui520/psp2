@@ -165,8 +165,8 @@ extern long RotAverageNclip3(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2,
 extern void NormalColorDpq(SVECTOR *v0, CVECTOR *v1, long p, CVECTOR *v2);
 
 /* krom2tim */
-extern int Krom2Tim(u_char *sjis, u_long *taddr, short dx, short dy,
-	short cdx, short cdy, u_int fg, u_int bg, int mode);
+extern int Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy,
+	int cdx, int cdy, u_int fg, u_int bg, int mode);
 
 /* libcd */
 extern int cd_cmd_seekl(u_char *loc);
