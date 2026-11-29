@@ -119,17 +119,21 @@ build_license_sprites(void)
 	for (; i < 128; i++)
 		buf[i] = ' ';
 
-	if (len == 70) {
+	switch (len) {
+	case 70:
 		g_numLicenseSprites = 6;
 		g_licenseSprites[3].x = 118;
 		g_licenseSprites[4].x = 306;
 		g_licenseSprites[5].x = 482;
-	} else if (len == 64) {
+		break;
+	case 64:
 		g_numLicenseSprites = 5;
 		g_licenseSprites[3].x = 154;
 		g_licenseSprites[4].x = 342;
-	} else {
+		break;
+	default:
 		g_numLicenseSprites = 5;
+		break;
 	}
 
 	i = g_numLicenseSprites - 1;
@@ -159,15 +163,15 @@ init_license_prims(void)
 	for (i = 0; i < 6; i++, s++, d++) {
 		((u_char *)s)[3] = 4;
 		s->code = 0x64;
+		s->r0 = 0x80;
+		s->g0 = 0x80;
+		s->b0 = 0x80;
 		s->x0 = d->x;
 		s->y0 = d->y;
 		s->w = d->w;
 		s->h = d->h;
 		s->u0 = d->pix.x - 640;
 		s->v0 = d->pix.y;
-		s->r0 = 0x80;
-		s->g0 = 0x80;
-		s->b0 = 0x80;
 		SetShadeTex(s, 0);
 		s->clut = GetClut(d->clut.x, d->clut.y);
 	}
