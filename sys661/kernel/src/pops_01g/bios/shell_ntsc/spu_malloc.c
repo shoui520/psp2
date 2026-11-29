@@ -7,8 +7,17 @@
 
 extern int printf(const char *fmt, ...);
 
+struct spu_rev_attr {
+	u_long mask;
+	long mode;
+	short depth_l;
+	short depth_r;
+	long delay;
+	long feedback;
+};
+
 extern int g_spuRevReserved;
-extern int g_spuRevMode;
+extern struct spu_rev_attr g_spuRevAttr;
 extern u_long g_spuRevWorkAddr[10];
 
 #define SPU_MALLOC_FREE		0x80000000UL
@@ -44,7 +53,7 @@ SpuMalloc(long size)
 	u_long req;
 
 	if (g_spuRevReserved != 0)
-		rev_size = (0x10000UL - g_spuRevWorkAddr[g_spuRevMode]) << g_spuAddrShift;
+		rev_size = (0x10000UL - g_spuRevWorkAddr[g_spuRevAttr.mode]) << g_spuAddrShift;
 
 	align_mask = (1UL << g_spuAddrShift) - 1;
 	if ((size & ~align_mask) != 0)
@@ -112,7 +121,7 @@ SpuMallocWithStartAddr(u_long addr, long size)
 	int i;
 
 	if (g_spuRevReserved != 0)
-		rev_size = (0x10000UL - g_spuRevWorkAddr[g_spuRevMode]) << g_spuAddrShift;
+		rev_size = (0x10000UL - g_spuRevWorkAddr[g_spuRevAttr.mode]) << g_spuAddrShift;
 
 	align_mask = (1UL << g_spuAddrShift) - 1;
 	if ((size & ~align_mask) != 0)
@@ -308,7 +317,7 @@ _spu_split_block(int idx, u_long addr, u_long size)
 	long avail;
 
 	if (g_spuRevReserved != 0)
-		rev_size = (0x10000UL - g_spuRevWorkAddr[g_spuRevMode]) << g_spuAddrShift;
+		rev_size = (0x10000UL - g_spuRevWorkAddr[g_spuRevAttr.mode]) << g_spuAddrShift;
 
 	avail = (long)(orig_size - gap);
 	if ((orig_addr & SPU_MALLOC_TOP) != 0)

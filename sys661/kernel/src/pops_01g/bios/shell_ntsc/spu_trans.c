@@ -15,8 +15,19 @@ extern int g_spuRevReserved;
 long
 SpuSetTransferMode(long mode)
 {
-	int val = (mode != 1);
+	int val;
 
+	switch (mode) {
+	case 0:
+		val = 1;
+		break;
+	case 1:
+		val = 0;
+		break;
+	default:
+		val = 1;
+		break;
+	}
 	g_spuTransType = mode;
 	return _spu_ioctl(g_spuFd, 33, &val);
 }
@@ -25,14 +36,12 @@ SpuSetTransferMode(long mode)
 u_long
 SpuSetTransferStartAddr(u_long addr)
 {
-	u_long a = addr;
-
 	if (addr > 0x7f000 || addr < 0x1000)
 		return 0;
 	if ((addr & 7) != 0)
-		a = (addr + 8) & ~4UL;
-	_spu_ioctl(g_spuFd, 43, &a);
-	return a;
+		addr = (addr + 8) & ~4UL;
+	_spu_ioctl(g_spuFd, 43, &addr);
+	return addr;
 }
 
 /* 0x80039390 */
@@ -50,10 +59,8 @@ SpuWrite(u_char *addr, u_long size)
 long
 SpuSetReverb(long on_off)
 {
-	long v = on_off;
-
 	g_spuRevOn = on_off;
 	g_spuRevReserved = on_off;
-	_spu_ioctl(g_spuFd, 96, &v);
+	_spu_ioctl(g_spuFd, 96, &on_off);
 	return g_spuRevOn;
 }

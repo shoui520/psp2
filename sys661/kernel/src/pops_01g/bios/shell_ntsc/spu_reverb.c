@@ -93,11 +93,7 @@ static struct spu_rev_regs g_spuRevPresets[10] = {
 
 static volatile u_short *g_spuRevReg = (volatile u_short *)0x1f801c00;
 
-int g_spuRevMode;
-short g_spuRevDepthL;
-short g_spuRevDepthR;
-int g_spuRevDelay;
-int g_spuRevFeedback;
+struct spu_rev_attr g_spuRevAttr;
 
 /* 0x80039430 */
 long
@@ -121,24 +117,24 @@ SpuSetReverbModeParam(struct spu_rev_attr *attr)
 		if ((u_long)attr->mode >= 10 ||
 		    _spu_is_in_malloc(g_spuRevWorkAddr[attr->mode] << (shift + 1)) != 0) {
 			all = 1;
-			g_spuRevMode = 0;
+			g_spuRevAttr.mode = 0;
 			ret = -1;
 			was_on = 0;
 		} else {
-			g_spuRevMode = attr->mode;
+			g_spuRevAttr.mode = attr->mode;
 			ret = 0;
 		}
-		g_spuRevDelay = 0;
-		g_spuRevFeedback = 0;
-		_spu_ioctl(g_spuFd, 97, &g_spuRevWorkAddr[g_spuRevMode]);
-		regs = g_spuRevPresets[g_spuRevMode];
-		if (g_spuRevMode == 7) {
-			g_spuRevDelay = 255;
-			g_spuRevFeedback = 255;
-		} else if (g_spuRevMode == 8) {
-			g_spuRevDelay = 255;
-			g_spuRevFeedback = 0;
-		} else if (g_spuRevMode == 0) {
+		g_spuRevAttr.delay = 0;
+		g_spuRevAttr.feedback = 0;
+		_spu_ioctl(g_spuFd, 97, &g_spuRevWorkAddr[g_spuRevAttr.mode]);
+		regs = g_spuRevPresets[g_spuRevAttr.mode];
+		if (g_spuRevAttr.mode == 7) {
+			g_spuRevAttr.delay = 255;
+			g_spuRevAttr.feedback = 255;
+		} else if (g_spuRevAttr.mode == 8) {
+			g_spuRevAttr.delay = 255;
+			g_spuRevAttr.feedback = 0;
+		} else if (g_spuRevAttr.mode == 0) {
 			was_on = 0;
 		}
 		g_spuRevReg[194] = 0;
@@ -146,41 +142,41 @@ SpuSetReverbModeParam(struct spu_rev_attr *attr)
 	}
 
 	if (all || (mask & 8) != 0) {
-		if (g_spuRevMode == 7 || g_spuRevMode == 8) {
+		if (g_spuRevAttr.mode == 7 || g_spuRevAttr.mode == 8) {
 			int d;
 			did_delay = 1;
 			if (did_mode == 0) {
-				regs = g_spuRevPresets[g_spuRevMode];
+				regs = g_spuRevPresets[g_spuRevAttr.mode];
 				regs.mask = 0x0c011c00;
 			}
-			g_spuRevDelay = attr->delay;
-			d = (g_spuRevDelay << 12) / 127;
-			regs.reg[10] = (short)((g_spuRevDelay << 13) / 127 - regs.reg[0]);
+			g_spuRevAttr.delay = attr->delay;
+			d = (g_spuRevAttr.delay << 12) / 127;
+			regs.reg[10] = (short)((g_spuRevAttr.delay << 13) / 127 - regs.reg[0]);
 			regs.reg[11] = (short)(d - regs.reg[1]);
 			regs.reg[12] = (short)(regs.reg[13] + d);
 			regs.reg[16] = (short)(regs.reg[17] + d);
 			regs.reg[26] = (short)(regs.reg[28] + d);
 			regs.reg[27] = (short)(regs.reg[29] + d);
 		} else {
-			g_spuRevDelay = 0;
+			g_spuRevAttr.delay = 0;
 		}
 	}
 
 	if (all || (mask & 16) != 0) {
-		if (g_spuRevMode == 7 || g_spuRevMode == 8) {
+		if (g_spuRevAttr.mode == 7 || g_spuRevAttr.mode == 8) {
 			did_fb = 1;
 			if (did_mode == 0) {
 				if (did_delay != 0) {
 					regs.mask |= 0x80;
 				} else {
-					regs = g_spuRevPresets[g_spuRevMode];
+					regs = g_spuRevPresets[g_spuRevAttr.mode];
 					regs.mask = 0x80;
 				}
 			}
-			g_spuRevFeedback = attr->feedback;
-			regs.reg[7] = (short)(33024 * g_spuRevFeedback / 127);
+			g_spuRevAttr.feedback = attr->feedback;
+			regs.reg[7] = (short)(33024 * g_spuRevAttr.feedback / 127);
 		} else {
-			g_spuRevFeedback = 0;
+			g_spuRevAttr.feedback = 0;
 		}
 	}
 
@@ -190,11 +186,11 @@ SpuSetReverbModeParam(struct spu_rev_attr *attr)
 	if (did_mode == 0) {
 		if (all || (mask & 2) != 0) {
 			g_spuRevReg[194] = attr->depth_l;
-			g_spuRevDepthL = attr->depth_l;
+			g_spuRevAttr.depth_l = attr->depth_l;
 		}
 		if (all || (mask & 4) != 0) {
 			g_spuRevReg[195] = attr->depth_r;
-			g_spuRevDepthR = attr->depth_r;
+			g_spuRevAttr.depth_r = attr->depth_r;
 		}
 	}
 
@@ -212,10 +208,10 @@ SpuSetReverbDepth(struct spu_rev_attr *attr)
 
 	if (all || (mask & 2) != 0) {
 		g_spuRevReg[194] = attr->depth_l;
-		g_spuRevDepthL = attr->depth_l;
+		g_spuRevAttr.depth_l = attr->depth_l;
 	}
 	if (all || (mask & 4) != 0) {
 		g_spuRevReg[195] = attr->depth_r;
-		g_spuRevDepthR = attr->depth_r;
+		g_spuRevAttr.depth_r = attr->depth_r;
 	}
 }

@@ -113,67 +113,59 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 	}
 
 	for (line = 0; line < 16; line++) {
-		int base = line * 16;
 		int in_bounds = 0;
 
 		for (row = 0; row < 16; row++) {
 			pad = 0;
 			for (col = 0; col < 16; col++) {
-				int ch = base + col;
-
-				in_bounds = (ch < count);
-				if (in_bounds) {
+				in_bounds = (line * 16 + col < count);
+				if (!in_bounds) {
+					out_idx += 4;
+				} else {
 					if (bold != 0) {
-						u_short w = font_buf[ch][row];
-						u_short p0, p1, p2, p3;
+						u_short w = font_buf[line * 16 + col][row];
 
-						p0 = (((w >> 7) & 1) | ((w >> 8) & 1))
-						   | ((((w >> 6) & 1) | ((w >> 7) & 1)) << 4)
-						   | ((((w >> 5) & 1) | ((w >> 6) & 1)) << 8)
-						   | ((((w >> 4) & 1) | ((w >> 5) & 1)) << 12);
-						p1 = (((w >> 3) & 1) | ((w >> 4) & 1))
-						   | ((((w >> 2) & 1) | ((w >> 3) & 1)) << 4)
-						   | ((((w >> 1) & 1) | ((w >> 2) & 1)) << 8)
-						   | ((((w >> 0) & 1) | ((w >> 1) & 1)) << 12);
-						p2 = (((w >> 15) & 1) | ((w >> 0) & 1))
-						   | ((((w >> 14) & 1) | ((w >> 15) & 1)) << 4)
-						   | ((((w >> 13) & 1) | ((w >> 14) & 1)) << 8)
-						   | ((((w >> 12) & 1) | ((w >> 13) & 1)) << 12);
-						p3 = (((w >> 11) & 1) | ((w >> 12) & 1))
+						tim_buf[out_idx + 3] = (((w >> 11) & 1) | ((w >> 12) & 1))
 						   | ((((w >> 10) & 1) | ((w >> 11) & 1)) << 4)
 						   | ((((w >> 9) & 1) | ((w >> 10) & 1)) << 8)
 						   | ((((w >> 8) & 1) | ((w >> 9) & 1)) << 12);
-						tim_buf[out_idx + 3] = p3;
-						tim_buf[out_idx + 0] = p0;
-						tim_buf[out_idx + 1] = p1;
-						tim_buf[out_idx + 2] = p2;
+						tim_buf[out_idx + 0] = (((w >> 7) & 1) | ((w >> 8) & 1))
+						   | ((((w >> 6) & 1) | ((w >> 7) & 1)) << 4)
+						   | ((((w >> 5) & 1) | ((w >> 6) & 1)) << 8)
+						   | ((((w >> 4) & 1) | ((w >> 5) & 1)) << 12);
+						tim_buf[out_idx + 1] = (((w >> 3) & 1) | ((w >> 4) & 1))
+						   | ((((w >> 2) & 1) | ((w >> 3) & 1)) << 4)
+						   | ((((w >> 1) & 1) | ((w >> 2) & 1)) << 8)
+						   | ((((w >> 0) & 1) | ((w >> 1) & 1)) << 12);
+						tim_buf[out_idx + 2] = (((w >> 15) & 1) | ((w >> 0) & 1))
+						   | ((((w >> 14) & 1) | ((w >> 15) & 1)) << 4)
+						   | ((((w >> 13) & 1) | ((w >> 14) & 1)) << 8)
+						   | ((((w >> 12) & 1) | ((w >> 13) & 1)) << 12);
 					} else {
-						u_short w = font_buf[ch][row];
+						u_short w = font_buf[line * 16 + col][row];
 
 						tim_buf[out_idx + 3] = ((w >> 11) & 1)
-						       | (((w >> 10) & 1) << 4)
-						       | (((w >> 9) & 1) << 8)
-						       | (((w >> 8) & 1) << 12);
+						   | (((w >> 10) & 1) << 4)
+						   | (((w >> 9) & 1) << 8)
+						   | (((w >> 8) & 1) << 12);
 						tim_buf[out_idx + 0] = ((w >> 7) & 1)
-						       | (((w >> 6) & 1) << 4)
-						       | (((w >> 5) & 1) << 8)
-						       | (((w >> 4) & 1) << 12);
+						   | (((w >> 6) & 1) << 4)
+						   | (((w >> 5) & 1) << 8)
+						   | (((w >> 4) & 1) << 12);
 						tim_buf[out_idx + 1] = ((w >> 3) & 1)
-						       | (((w >> 2) & 1) << 4)
-						       | (((w >> 1) & 1) << 8)
-						       | (((w >> 0) & 1) << 12);
+						   | (((w >> 2) & 1) << 4)
+						   | (((w >> 1) & 1) << 8)
+						   | (((w >> 0) & 1) << 12);
 						tim_buf[out_idx + 2] = ((w >> 15) & 1)
-						       | (((w >> 14) & 1) << 4)
-						       | (((w >> 13) & 1) << 8)
-						       | (((w >> 12) & 1) << 12);
+						   | (((w >> 14) & 1) << 4)
+						   | (((w >> 13) & 1) << 8)
+						   | (((w >> 12) & 1) << 12);
 					}
 					{
-						int adv = widths[ch] >> 2;
+						int adv = widths[line * 16 + col] >> 2;
 						pad += 4 - adv;
 						out_idx += adv;
 					}
-				} else {
-					out_idx += 4;
 				}
 			}
 			out_idx += pad;
@@ -209,22 +201,19 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 	if (count < 16) {
 		int src_idx = 0;
 		int src_row = 0;
-		int i;
 		int row_lim = count * 4;
 
-		for (i = 0; i < words; i++) {
+		for (row = 0; row < words; row++) {
 			if (src_idx % 64 >= row_lim) {
 				src_row++;
 				src_idx = src_row * 64;
 			}
-			taddr[16 + i] = tim_buf[src_idx] | ((u_long)tim_buf[src_idx + 1] << 16);
+			taddr[16 + row] = tim_buf[src_idx] | ((u_long)tim_buf[src_idx + 1] << 16);
 			src_idx += 2;
 		}
 	} else {
-		int i;
-
-		for (i = 0; i < words * 2; i += 2)
-			taddr[16 + i / 2] = tim_buf[i] | ((u_long)tim_buf[i + 1] << 16);
+		for (row = 0; row < words * 2; row += 2)
+			taddr[16 + row / 2] = tim_buf[row] | ((u_long)tim_buf[row + 1] << 16);
 	}
 
 	return 0;

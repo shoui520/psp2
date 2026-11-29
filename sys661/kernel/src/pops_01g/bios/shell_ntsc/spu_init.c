@@ -10,11 +10,16 @@ extern int _spu_open(const char *name, int flags);
 extern void EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 
-extern int g_spuRevMode;
-extern short g_spuRevDepthL;
-extern short g_spuRevDepthR;
-extern int g_spuRevDelay;
-extern int g_spuRevFeedback;
+struct spu_rev_attr {
+	u_long mask;
+	long mode;
+	short depth_l;
+	short depth_r;
+	long delay;
+	long feedback;
+};
+
+extern struct spu_rev_attr g_spuRevAttr;
 
 /* .data (0x8004F790) */
 static int g_spuInited = 0;
@@ -31,17 +36,18 @@ int g_spuFd;
 void
 SpuInit(void)
 {
-	int mode = 1;
+	int mode;
 
 	_spu_init();
 	g_spuFd = _spu_open("spu0", 3);
-	g_spuRevFeedback = 0;
+	g_spuRevAttr.feedback = 0;
 	g_spuRevOn = 0;
 	g_spuTransType = 0;
-	g_spuRevMode = 0;
-	g_spuRevDepthL = 0;
-	g_spuRevDepthR = 0;
-	g_spuRevDelay = 0;
+	g_spuRevAttr.mode = 0;
+	g_spuRevAttr.depth_l = 0;
+	g_spuRevAttr.depth_r = 0;
+	g_spuRevAttr.delay = 0;
+	mode = 1;
 	_spu_ioctl(g_spuFd, 33, &mode);
 	g_spuInTransfer = 1;
 	if (g_spuInited == 0) {
@@ -78,7 +84,10 @@ SpuIsTransferCompleted(long flag)
 void
 _spu_set_in_transfer(int flag)
 {
-	g_spuInTransfer = (flag != 1);
+	if (flag == 1)
+		g_spuInTransfer = 0;
+	else
+		g_spuInTransfer = 1;
 }
 
 /* 0x800385BC */
