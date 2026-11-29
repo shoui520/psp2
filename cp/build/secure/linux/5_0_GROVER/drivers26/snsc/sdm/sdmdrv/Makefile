@@ -57,5 +57,6 @@ else
 	CFLAGS_sdm.o := -fno-unit-at-a-time -fno-inline
 	# also built one function at a time: its functions are in source order
 	CFLAGS_sdm_nblargs.o := -fno-unit-at-a-time
+	CFLAGS_sdm_file.o := -fno-unit-at-a-time
 
 endif

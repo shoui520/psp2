@@ -43,6 +43,9 @@
 #define SDM_DISK_ATTR_ERASE	(1 << 0)	/* its sectors are erased before they are written */
 #define SDM_DISK_ATTR_OVERWRITE	(1 << 1)	/* a sector can be rewritten in place */
 
+/* a disk's type (sdm_disk_info.type) the driver sets itself */
+#define SDM_DISK_TYPE_FILE	8		/* a block device file, sdm_file.c */
+
 /* the image type of the regions a target asks for */
 #define SDM_IMAGE_TYPE_REGION	0x20
 
