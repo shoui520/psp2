@@ -17,6 +17,7 @@ upstream. When a build needs another file, add it from the same release.
 | bsd-stdio-net2-5.47 | 4.3BSD Net/2 `vfprintf.c` 5.47 | the file | sysclib (`bsd_prnt.c` + patch) |
 | bsd-stdlib-7.0.0 | FreeBSD 7.0 `strtoll.c` | the file | sysclib |
 | bsd-string-1998 | FreeBSD 7.0 `strlcpy.c` | the file | sysclib |
+| cp/linux-2.6.23.17 | Linux 2.6.23.17 (linux-stable) | the files the devkit CP kernel's build reads, and `include/` for its external modules (`PROVENANCE.md`) | the CP kernel (`cp/Makefile`, with `cp/build/secure/linux/5_0_GROVER/kernel26/linux-2.6.23.17-sce.patch`) and the CP modules built against it |
 | bzip2-1.0.4 | bzip2 1.0.4 | the decompressor: `bzlib.c`, `decompress.c`, `huffman.c`, `crctable.c`, `randtable.c` and their headers | bbmc (updater, with patches) |
 | dlmalloc-2.8.3 | Doug Lea's malloc 2.8.3 | `malloc.c` | libkernel (heap) |
 | dlmalloc-2.8.4 | Doug Lea's malloc 2.8.4 | `malloc.c` | sysmem, libpaf |
@@ -40,6 +41,9 @@ upstream. When a build needs another file, add it from the same release.
 | tiff-3.9.5 | LibTIFF 3.9.5 | the library sources libpaf links, headers, COPYRIGHT, README, VERSION (`PROVENANCE.md`) | libpaf (`vsh/paf/src/misc/image/libtiff`, with Sony's patch) |
 | xnu-1456.1.26 | Apple's xnu (Mac OS X 10.6), FreeBSD's blist and 4.4BSD's qsort | `bsd/dev/dtrace/blist.c`, `blist.h`, `bsd/kern/qsort.c` (`PROVENANCE.md`) | deci4p_dtracep (with patches in `dtrace/bsd/`) |
 | zlib-1.2.5 | zlib 1.2.5 | the library sources | post_ss_mgr (`post_ss_mgr/zlib`), libhttp, libpaf (`vsh/paf/src/misc/zlib`) |
+
+The devkit Communication Processor (`cp/`) runs Linux and much open-source code; its trees
+are kept together in `contrib/cp/`.
 
 Upstream code that no module builds from yet is not vendored; it is added here when a
 module first compiles from it. Search for uses with `#include` as well as CMake: gpu_es4

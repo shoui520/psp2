@@ -33,6 +33,8 @@
 *.out
 *.d
 build/
+# Sony's own folder of that name (the CP's build/secure/linux/...)
+!/cp/build/
 
 # IDA databases
 *.i64
@@ -99,7 +101,10 @@ __pycache__/
 
 # Licence texts are kept whatever their extension (COPYING.LIB, COPYING3.LIB)
 !COPYING*
+# Kbuild's makefile
+!Makefile.lib
 
 # Toolchains built by toolchains/ when PSP2_TOOLCHAINS is not set
 /toolchains/install/
 /build-mep/
+/build-cp/
