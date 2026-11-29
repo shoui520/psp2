@@ -51,4 +51,9 @@ else
 	$(SDMDRV_MODULE_NAME)-objs := $(SDMDRV_OBJS)
 	obj-m := $(SDMDRV_MODULE_NAME).o
 
+	# the boot loader's storage manager, built one function at a time and without
+	# inlining: its functions are in source order, and only its inline functions are
+	# inlined (sdm_defaultcapflags() stays a call)
+	CFLAGS_sdm.o := -fno-unit-at-a-time -fno-inline
+
 endif
