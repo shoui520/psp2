@@ -67,18 +67,20 @@ SA_FLAGS := -D__INTERNAL_LIBSA_CREAD -DLIBSA_NO_CLOSE -I. -I$(abspath $(NB_O))/s
 # The library after libsa, in stage 2's order: NetBSD's libsa files Sony changed (built in
 # libsa's folder of the patched tree, with sys/dev's clock_subr.c and usr.bin/ftp's complete.c)
 # and Sony's own (libsa/), built without automatic inlining and with BOOTP and DHCP; alloc.c,
-# cons.c, env.c, load_srec.c and mbr.c in source order (without unit-at-a-time)
+# cons.c, env.c, load_srec.c, mbr.c and passwd.c in source order (without unit-at-a-time)
 SB_NETBSD := alloc.o bootp.o close.o dev_net.o ioctl.o open.o
 SB_DEV := clock_subr.o
 SB_FTP := complete.o
 SB_SONY := atoi.o basename.o chmod.o chown.o closedir.o cons.o devopen.o env.o fileparse.o \
-	fsck.o getsecs.o link.o load.o load_srec.o load_trf.o mbr.o mkdir.o mkfs.o mknod.o mpool.o
+	fsck.o getsecs.o link.o load.o load_srec.o load_trf.o mbr.o mkdir.o mkfs.o mknod.o mpool.o \
+	opendir.o passwd.o
 SB_OBJS := alloc.o atoi.o basename.o bootp.o chmod.o chown.o clock_subr.o close.o closedir.o \
 	complete.o cons.o dev_net.o devopen.o env.o fileparse.o fsck.o getsecs.o ioctl.o \
-	link.o load.o load_srec.o load_trf.o mbr.o mkdir.o mkfs.o mknod.o mpool.o open.o
+	link.o load.o load_srec.o load_trf.o mbr.o mkdir.o mkfs.o mknod.o mpool.o open.o opendir.o \
+	passwd.o
 SB_FLAGS := -fno-inline-functions -DSUPPORT_BOOTP -DSUPPORT_DHCP
-$(NB_O)/sb/alloc.o $(NB_O)/sb/cons.o $(NB_O)/sb/env.o $(NB_O)/sb/load_srec.o $(NB_O)/sb/mbr.o: \
-	SB_FLAGS += -fno-unit-at-a-time
+$(NB_O)/sb/alloc.o $(NB_O)/sb/cons.o $(NB_O)/sb/env.o $(NB_O)/sb/load_srec.o $(NB_O)/sb/mbr.o \
+	$(NB_O)/sb/passwd.o: SB_FLAGS += -fno-unit-at-a-time
 
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
 	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(O)/zlib/,$(ZLIB_OBJS)) \

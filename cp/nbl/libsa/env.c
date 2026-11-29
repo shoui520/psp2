@@ -7,6 +7,7 @@
 
 #include "stand.h"
 #include "net.h"
+#include "passwd.h"
 
 /*
  * NBL's environment: named values kept by a store (the SDM registry), read by getenv(),
@@ -59,9 +60,6 @@ int	sdr_hide __P((const char *));
 int	sdr_protect __P((const char *));
 int	sdr_unprotect __P((const char *));
 
-char	*passwd_name __P((void));
-char	*passwd_salt_name __P((void));
-
 static int sdrenv_open __P((void));
 static int sdrenv_close __P((void));
 static int sdrenv_set __P((const char *, const char *, int, int));
@@ -89,7 +87,7 @@ static int envattrinit = 1;
 static struct envsw *curenv;	/* the store open */
 static int envopen;
 static char passwdname[12];
-static char passwdsaltname[32];
+static char passwdautoname[32];
 
 /*
  * Open the first store that opens.
@@ -185,8 +183,8 @@ env_attr(name)
 				strcpy(passwdname, passwd_name());
 				ea->ea_name = passwdname;
 			} else if (strcmp(ea->ea_name, "__rsvd0001__") == 0) {
-				strcpy(passwdsaltname, passwd_salt_name());
-				ea->ea_name = passwdsaltname;
+				strcpy(passwdautoname, passwd_auto_name());
+				ea->ea_name = passwdautoname;
 			} else
 				continue;
 			ea->ea_attr = ENV_HIDDEN;

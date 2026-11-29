@@ -17,6 +17,7 @@ struct nbl_mach {
 extern struct nbl_mach nbl_mach;
 
 u_int	get_msec __P((void));
+void	udelay __P((u_int));
 int	is_valid_addr __P((u_long));
 int	is_valid_range __P((u_long, u_long));
 

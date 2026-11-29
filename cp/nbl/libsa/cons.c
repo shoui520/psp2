@@ -69,15 +69,15 @@ cons_flush(void)
 }
 
 int
-getchar(void)
-{
-	return (cngetc());
-}
-
-int
 ischar(void)
 {
 	return (cnischar());
+}
+
+int
+getchar(void)
+{
+	return (cngetc());
 }
 
 void
