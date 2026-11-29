@@ -120,7 +120,7 @@ DIAG_OBJS := diag.o ethernet.o macaddr.o memtest.o mii.o mmc.o
 MAIN_O := $(O)/main
 MAIN_OBJS := boot_time.o bootprof.o bootprof_auth.o bootprof_sdmwl.o bootprof_sdmwl_nbl.o \
 	bootsel.o fsimage.o initrd.o log.o main.o nbl_exec.o nbl_mach.o nbl_sdmwl.o nblargs.o \
-	nblcfg_sdmwl.o
+	nblcfg_sdmwl.o nblver_nblargs.o
 MAIN_BOOTPROF := bootprof_sdmwl.o
 MAIN_SDMDRV := nblcfg_sdmwl.o
 SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
@@ -219,6 +219,18 @@ $(addprefix $(MAIN_O)/,$(MAIN_BOOTPROF)): $(MAIN_O)/%.o: $(BOOTPROF)/%.c $(NB_O)
 	cd $(BOOTPROF) && $(CC) $(CFLAGS) $(SA_FLAGS) \
 		-isystem $(shell $(CC) -print-file-name=include) -I$(abspath $(NB_O))/sys/lib/libsa \
 		-I$(CURDIR)/libsa -c $*.c -o $(abspath $@)
+
+# Sony's <linux/nblver_nblargs.h>, which NBL shares with the kernel (with NBL defined), from
+# Linux's changes
+LINUX_PATCH := $(R)/cp/build/secure/linux/5_0_GROVER/kernel26/linux-2.6.23.17-sce.patch
+LINUX_INC := $(O)/linux/include
+$(MAIN_O)/nblver_nblargs.o: CFLAGS += -DNBL -I$(abspath $(LINUX_INC))
+$(MAIN_O)/nblver_nblargs.o: $(LINUX_INC)/linux/nblver_nblargs.h
+$(LINUX_INC)/linux/nblver_nblargs.h: $(LINUX_PATCH)
+	@mkdir -p $(dir $@)
+	awk '/^\+\+\+ b\/include\/linux\/nblver_nblargs\.h/ { f = 1; next } \
+		f && /^(diff|@@)/ { if ($$1 == "diff") exit; next } f { print substr($$0, 2) }' \
+		$< > $@
 
 $(addprefix $(MAIN_O)/,$(MAIN_SDMDRV)): $(MAIN_O)/%.o: $(SDMDRV)/%.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)

@@ -249,7 +249,7 @@ loader(void)
 
 	boot_time_add("NBL: loader()");
 	nbl_mach.version.base = NBL_BASE_VERSION;
-	nbl_mach.version.build = NBL_BUILD_VERSION;
+	nbl_mach.version.rel = NBL_BUILD_VERSION;
 	nbl_hw_setup();
 	boot_time_add("NBL: H/W setup done");
 	env_getnetparams();

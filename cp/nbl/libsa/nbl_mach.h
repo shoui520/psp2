@@ -14,11 +14,11 @@ struct timestamp {
 	u_long	count_hi;
 };
 
-/* NBL's version, for the programs it runs (nbl_get_version) */
+/* NBL's version, for the programs it runs (nbl_get_version) and Linux (nblver_nblargs.c) */
 struct nbl_version {
 	const char	*base;		/* the release it is built on: "5.0-GROVER_20100930" */
-	const char	*build;		/* "Build #4" */
-	const char	*reserved;	/* not set */
+	const char	*rel;		/* "Build #4" */
+	const char	*extra;		/* not set */
 };
 
 struct nbl_mach {

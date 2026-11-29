@@ -31,6 +31,12 @@ struct nblargs {
 	struct nblargs_entry	first_entry;
 };
 
+/*
+ * platform.c: the sysmem the entries' data is kept in ("NBLArgs param"): the SDM info
+ * (sdm_nblargs.c, SDM_NBLARGS_SIZE bytes), then NBL's version (nblver_nblargs.c)
+ */
+extern char *nblargs_param;
+
 /* nblargs.c: nblargs_get's entry n; 0 past the last entry, -1 on an error */
 int	nblargs_add __P((char *, u_int32_t, u_int32_t, char *));
 int	nblargs_set __P((u_int, struct nblargs_entry *));
