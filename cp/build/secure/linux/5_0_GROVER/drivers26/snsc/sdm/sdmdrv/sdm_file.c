@@ -263,7 +263,7 @@ static inline int sdm_file_register_disk(int devnum)
 			 devnum, dev->filename);
 		disk->type = SDM_DISK_TYPE_FILE;
 		disk->attr = 0;
-		disk->reserved = 0;
+		disk->memflags = 0;
 		disk->sector_size = sector_size;
 		disk->start_sector = 0;
 		disk->total_sectors = total_size / sector_size;

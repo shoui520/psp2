@@ -17,15 +17,24 @@
 #include <lib/libz/zlib.h>
 #endif
 
+#ifdef __KERNEL__
 #define SDM_ERR(fmt, args...)	printk(KERN_ERR fmt, ##args)
+#else
+#define SDM_ERR(fmt, args...)	NBL_ERR(fmt, ##args)
+#endif
 
 #define SDM_MAGIC		0x53446973	/* the table's and every used descriptor's */
 #define SDM_NAME_LEN		16
 #define SDM_DESCRIPTION_LEN	128
 
 #define SDM_MAX_DISKS		1
+#ifdef __KERNEL__
 #define SDM_MAX_HANDLES		5
 #define SDM_DEFAULT_MAX_DESCS	5
+#else
+#define SDM_MAX_HANDLES		4		/* NBL's */
+#define SDM_DEFAULT_MAX_DESCS	6
+#endif
 #define SDM_CHUNK_SIZE		0x10000		/* the buffer sdm_compare() and sdm_close() read through */
 
 /* the table format sdm.c writes: version 2, revision 6; the header checksum since 2.4 */
@@ -46,6 +55,10 @@
 /* a disk's attributes (sdm_disk_info.attr, from NBL) */
 #define SDM_DISK_ATTR_ERASE	(1 << 0)	/* its sectors are erased before they are written */
 #define SDM_DISK_ATTR_OVERWRITE	(1 << 1)	/* a sector can be rewritten in place */
+
+/* sdm_disk_info.memflags */
+/* NBL: the disk's buffers from the program's heap (alloc()), not salloc()'s */
+#define SDM_DISK_MEM_HEAP	(1 << 0)
 
 /* a disk's type (sdm_disk_info.type) the driver sets itself */
 #define SDM_DISK_TYPE_FILE	8		/* a block device file, sdm_file.c */
@@ -106,7 +119,7 @@ struct sdm_disk_info {
 	char description[SDM_DESCRIPTION_LEN];
 	unsigned int type;
 	unsigned int attr;
-	unsigned int reserved;
+	unsigned int memflags;		/* SDM_DISK_MEM_*: where NBL takes its buffers */
 	unsigned int sector_size;
 	unsigned int start_sector;
 	unsigned int total_sectors;

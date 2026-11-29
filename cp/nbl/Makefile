@@ -120,9 +120,9 @@ DIAG_OBJS := diag.o ethernet.o macaddr.o memtest.o mii.o mmc.o
 MAIN_O := $(O)/main
 MAIN_OBJS := boot_time.o bootprof.o bootprof_auth.o bootprof_sdmwl.o bootprof_sdmwl_nbl.o \
 	bootsel.o fsimage.o initrd.o log.o main.o nbl_exec.o nbl_mach.o nbl_sdmwl.o nblargs.o \
-	nblcfg_sdmwl.o nblver_nblargs.o
+	nblcfg_sdmwl.o nblver_nblargs.o rtt.o sdm.o
 MAIN_BOOTPROF := bootprof_sdmwl.o
-MAIN_SDMDRV := nblcfg_sdmwl.o
+MAIN_SDMDRV := nblcfg_sdmwl.o sdm.o
 SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
 BOOTPROF := $(SDMDRV)/bootprof
 
@@ -232,6 +232,9 @@ $(LINUX_INC)/linux/nblver_nblargs.h: $(LINUX_PATCH)
 		f && /^(diff|@@)/ { if ($$1 == "diff") exit; next } f { print substr($$0, 2) }' \
 		$< > $@
 
+# sdm.c: only its inline functions are inlined (sdm_defaultcapflags() stays a call), as in the
+# kernel's build of it
+$(MAIN_O)/sdm.o: CFLAGS += -fno-inline-functions
 $(addprefix $(MAIN_O)/,$(MAIN_SDMDRV)): $(MAIN_O)/%.o: $(SDMDRV)/%.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	cd $(SDMDRV) && $(CC) $(CFLAGS) $(SA_FLAGS) \

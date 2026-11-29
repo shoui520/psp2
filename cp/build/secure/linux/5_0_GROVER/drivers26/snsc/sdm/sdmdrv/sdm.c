@@ -7,11 +7,36 @@
  * handle (sdm_open()); a handle keeps the running CRC of what it writes, which becomes the
  * image's checksum when it is closed.
  */
+#ifdef __KERNEL__
 #include <linux/kernel.h>
 #include <linux/string.h>
 #include <linux/mm.h>
+#else
+#include <sys/param.h>
+#include <lib/libkern/libkern.h>
+#endif
 
+#include "sdmdrv.h"
 #include "sdm.h"
+#ifndef __KERNEL__
+#include "nbl.h"
+#endif
+
+/* the table's memory, a buffer of size bytes for disk, and their release */
+#ifdef __KERNEL__
+#define sdm_alloc_buf(disk, size)	((void *)__get_free_pages(GFP_KERNEL, get_order(size)))
+#define sdm_free_buf(disk, buf, size)	free_pages((unsigned long)(buf), get_order(size))
+#define sdm_alloc_table(size)		((struct sdm_table *)__get_free_pages(GFP_KERNEL, \
+					 get_order(size)))
+#define sdm_free_table(table, size)	free_pages((unsigned long)(table), get_order(size))
+#else
+#define sdm_alloc_table(size)		((struct sdm_table *)alloc(size))
+#define sdm_free_table(table, size)	free(table, size)
+#define sdm_alloc_buf(disk, size) \
+	((disk)->memflags & SDM_DISK_MEM_HEAP ? alloc(size) : salloc(size))
+#define sdm_free_buf(disk, buf, size) \
+	((disk)->memflags & SDM_DISK_MEM_HEAP ? free(buf, size) : sfree(buf, size))
+#endif
 
 /* the table, its target and its disks (sdm_register_target(), sdm_register()) */
 static struct {
@@ -124,11 +149,11 @@ int sdm_defaultcapflags(unsigned int *flags)
 	return 0;
 }
 
+/* the cache, if it holds a sector from start up to end */
 static inline void sdm_invalidate_sector_cache(struct sdm_disk_info *disk,
-					       unsigned int sector, unsigned int count)
+					       unsigned int start, unsigned int end)
 {
-	if (disk->cache_valid && disk->cache_sector >= sector &&
-	    disk->cache_sector < sector + count)
+	if (disk->cache_valid && disk->cache_sector >= start && disk->cache_sector < end)
 		disk->cache_valid = 0;
 }
 
@@ -146,7 +171,7 @@ static inline int sdm_disk_write_sectors(struct sdm_disk_info *disk, unsigned in
 	if (disk->write_sectors == NULL)
 		return 0;
 	if (buf != disk->cache)
-		sdm_invalidate_sector_cache(disk, sector, count);
+		sdm_invalidate_sector_cache(disk, sector, sector + count);
 	return disk->write_sectors(disk, sector, buf, count);
 }
 
@@ -155,7 +180,7 @@ static inline int sdm_disk_erase_sectors(struct sdm_disk_info *disk, unsigned in
 {
 	if (disk->erase_sectors == NULL)
 		return 0;
-	sdm_invalidate_sector_cache(disk, sector, count);
+	sdm_invalidate_sector_cache(disk, sector, sector + count);
 	return disk->erase_sectors(disk, sector, count);
 }
 
@@ -191,7 +216,7 @@ static void *sdm_get_sector_cache(struct sdm_disk_info *disk)
 	void *cache;
 
 	if (disk->cache == NULL) {
-		cache = (void *)__get_free_pages(GFP_KERNEL, get_order(disk->sector_size));
+		cache = sdm_alloc_buf(disk, disk->sector_size);
 		if (cache == NULL)
 			printk("cannot alloc sector cache\n");
 		disk->cache_valid = 0;
@@ -272,9 +297,31 @@ int sdm_query_sectorsize(int devindex)
 	return sdm_disks[devindex].disk->sector_size;
 }
 
+#ifdef __KERNEL__
 /* tables since version 2.4 sum their header */
 #define SDM_TABLE_HAS_HEADER_CKSUM(table) \
 	((table)->version > 2 || ((table)->version == 2 && (table)->revision > 3))
+#else
+/* a table format: version and revision */
+struct sdm_table_format {
+	unsigned char version;
+	unsigned char revision;
+};
+
+/* the table is of format or a later one */
+static int sdm_table_since(struct sdm_table *table, const struct sdm_table_format *format)
+{
+	if (table->version > format->version)
+		return 1;
+	if (table->version != format->version)
+		return 0;
+	return table->revision >= format->revision;
+}
+
+/* tables since version 2.4 sum their header */
+#define SDM_TABLE_HAS_HEADER_CKSUM(table) \
+	sdm_table_since(table, &(struct sdm_table_format){ 2, 4 })
+#endif
 
 static inline unsigned int sdm_header_cksum(struct sdm_table *table)
 {
@@ -536,7 +583,7 @@ int __sdm_create(const char *name, int devindex, unsigned int length,
 		case 6:
 		case 7:
 		case 8:
-			buf = (void *)__get_free_pages(GFP_KERNEL, get_order(disk->sector_size));
+			buf = sdm_alloc_buf(disk, disk->sector_size);
 			if (buf == NULL) {
 				printk("cannot alloc buffer.\n");
 				return -1;
@@ -545,7 +592,7 @@ int __sdm_create(const char *name, int devindex, unsigned int length,
 			sector = start + data_sectors;
 			for (i = data_sectors; i < num_sectors; i++, sector++)
 				sdm_disk_write_sectors(disk, sector, buf, 1);
-			free_pages((unsigned long)buf, get_order(disk->sector_size));
+			sdm_free_buf(disk, buf, disk->sector_size);
 			break;
 		default:
 			printk("unknown SDM device type!\n");
@@ -598,12 +645,18 @@ static inline int create_region(const struct sdm_region *region)
 			 roundup(length, sector_size), NULL,
 			 region->offset != 0 ? &start : NULL, NULL, NULL, 1, 0,
 			 SDM_IMAGE_TYPE_REGION) != 0) {
+#ifndef __KERNEL__
+#line 796	/* NBL's sdm.c */
+#endif
 		SDM_ERR("__sdm_create failed (%s)\n", region->name);
 		return -1;
 	}
 	if (region->protect) {
 		desc = sdm_find_image(region->name);
 		if (desc == NULL) {
+#ifndef __KERNEL__
+#line 804
+#endif
 			SDM_ERR("failed to protect %s\n", region->name);
 			return -1;
 		}
@@ -699,7 +752,7 @@ static int sdm_load_table(void)
 
 	/* a table that could not be read or initialized is freed, and never loaded again */
 	if (sdm.table != NULL) {
-		free_pages((unsigned long)sdm.table, get_order(sdm.alloc_size));
+		sdm_free_table(sdm.table, sdm.alloc_size);
 		sdm.table = NULL;
 	}
 	sdm.state = SDM_STATE_FAILED;
@@ -731,7 +784,7 @@ int sdm_partition_erase(struct sdm_image_desc *desc, unsigned int offset,
 	case 6:
 	case 7:
 	case 8:
-		buf = (void *)__get_free_pages(GFP_KERNEL, get_order(sector_size));
+		buf = sdm_alloc_buf(disk, sector_size);
 		if (buf == NULL) {
 			printk("cannot alloc buffer.\n");
 			return -1;
@@ -743,7 +796,7 @@ int sdm_partition_erase(struct sdm_image_desc *desc, unsigned int offset,
 			if (ret != 0)
 				break;
 		}
-		free_pages((unsigned long)buf, get_order(disk->sector_size));
+		sdm_free_buf(disk, buf, disk->sector_size);
 		return ret;
 	default:
 		return sdm_disk_erase_sectors(disk, desc->start_sector + first, count);
@@ -1165,7 +1218,7 @@ int sdm_register_target(int numdev, int master, int max_descs, struct sdm_target
 	sdm.state = -1;
 	sdm.max_descs = max_descs;
 	sdm.table_size = sizeof(struct sdm_table) + max_descs * sizeof(struct sdm_image_desc);
-	sdm.table = (struct sdm_table *)__get_free_pages(GFP_KERNEL, get_order(sdm.alloc_size));
+	sdm.table = sdm_alloc_table(sdm.alloc_size);
 	if (sdm.table == NULL) {
 		printk("# cannot allocate sdm table\n");
 		return -1;
@@ -1203,7 +1256,7 @@ int sdm_register(struct sdm_disk_info *disks, int numdev, int master, int max_de
 	sdm.alloc_size = sizeof(struct sdm_table) + max_descs * sizeof(struct sdm_image_desc);
 	sdm.max_descs = max_descs;
 	sdm.table_size = sizeof(struct sdm_table) + max_descs * sizeof(struct sdm_image_desc);
-	sdm.table = (struct sdm_table *)__get_free_pages(GFP_KERNEL, get_order(sdm.alloc_size));
+	sdm.table = sdm_alloc_table(sdm.alloc_size);
 	if (sdm.table == NULL) {
 		printk("# cannot allocate sdm table\n");
 		return -1;
@@ -1216,7 +1269,7 @@ int sdm_unregister(void)
 	int i;
 
 	if (sdm.table != NULL) {
-		free_pages((unsigned long)sdm.table, get_order(sdm.alloc_size));
+		sdm_free_table(sdm.table, sdm.alloc_size);
 		sdm.table = NULL;
 	}
 	for (i = 0; i < sdm.numdev; i++)
@@ -1251,7 +1304,7 @@ int sdm_compare(const char *name, const void *buf, unsigned int len)
 
 	d = &sdm_disks[desc->devindex];
 	size = d->chunk_sectors * d->disk->sector_size;
-	tmp = (void *)__get_free_pages(GFP_KERNEL, get_order(size));
+	tmp = sdm_alloc_buf(d->disk, size);
 	if (tmp == NULL) {
 		printk("cannot allocate buffer\n");
 		return -1;
@@ -1271,7 +1324,7 @@ int sdm_compare(const char *name, const void *buf, unsigned int len)
 		num_sectors -= count;
 		len -= bytes;
 		if (sdm_disk_read_sectors(d->disk, sector, tmp, count) < 0) {
-			free_pages((unsigned long)tmp, get_order(size));
+			sdm_free_buf(d->disk, tmp, size);
 			return -1;
 		}
 		sector += count;
@@ -1280,7 +1333,7 @@ int sdm_compare(const char *name, const void *buf, unsigned int len)
 		if (diff != 0)
 			break;
 	}
-	free_pages((unsigned long)tmp, get_order(size));
+	sdm_free_buf(d->disk, tmp, size);
 	if (diff != 0)
 		return -1;
 	return 0;
@@ -1291,6 +1344,9 @@ int sdm_load(const char *name, unsigned int *mem_addr_p, int show_cksum, int dec
 {
 	struct sdm_image_desc *desc;
 	unsigned int mem_addr;
+#ifndef __KERNEL__
+	unsigned int cksum;
+#endif
 
 	if (sdm_load_table() != 0)
 		return -1;
@@ -1307,6 +1363,18 @@ int sdm_load(const char *name, unsigned int *mem_addr_p, int show_cksum, int dec
 	if (sdm_disk_read_sectors(sdm_disks[desc->devindex].disk, desc->start_sector,
 				  (void *)mem_addr, desc->num_sectors) < 0)
 		return -1;
+#ifndef __KERNEL__
+	/* NBL sums what it loaded: shown, and checked, if show_cksum */
+	cksum = ~sdm_linux_crc32(~0, (void *)mem_addr, desc->data_length);
+	if (show_cksum)
+		printk("Checksum: 0x%x\n", cksum);
+	if (desc->checksum != 0 && cksum != desc->checksum) {
+		printk("** Warning - checksum failure.  stored: 0x%x, computed: 0x%x\n",
+		       desc->checksum, cksum);
+		if (show_cksum)
+			return -1;
+	}
+#endif
 	if (entry_p != NULL)
 		*entry_p = desc->entry_point;
 	return desc->data_length;
@@ -1509,8 +1577,7 @@ int sdm_close(unsigned int fd)
 	if (!(sdm_handles[fd].info.mode & SDM_MODE_NOCRC)) {
 		if (sdm_handles[fd].info.crc_invalid ||
 		    sdm_handles[fd].info.pos != sdm_handles[fd].info.desc->data_length) {
-			buf = (void *)__get_free_pages(GFP_KERNEL,
-						       get_order(sector_size * d->chunk_sectors));
+			buf = sdm_alloc_buf(d->disk, sector_size * d->chunk_sectors);
 			if (buf != NULL) {
 				crc = 0;
 				len = info->desc->data_length;
@@ -1530,8 +1597,7 @@ int sdm_close(unsigned int fd)
 					sector += count;
 					crc = ~sdm_linux_crc32(~crc, buf, bytes);
 				}
-				free_pages((unsigned long)buf,
-					   get_order(sector_size * d->chunk_sectors));
+				sdm_free_buf(d->disk, buf, sector_size * d->chunk_sectors);
 			} else {
 				printk("failed to alloc buffer for CRC calculation");
 			}
