@@ -22,6 +22,15 @@
 void	boot_time_init __P((void));
 void	boot_time_add __P((char *));
 
+/* bootprof_auth.c: a boot profile's signature */
+int	bootprof_auth __P((const char *));
+
+/*
+ * the check of a signature (sign, signlen bytes) over data and the file path, with
+ * exec_enabled()
+ */
+int	verify_signature __P((const void *, int, const u_char *, int, const char *));
+
 /* bootsel.c */
 int	boot_select __P((int));
 int	boot_recovery __P((void));

@@ -117,7 +117,7 @@ DIAG_OBJS := diag.o ethernet.o macaddr.o memtest.o mii.o mmc.o
 # NBL's own files, after the drivers, in alphabetical order; bootprof.c is the boot profile
 # code the bootprof program has too, its header in sdmdrv's bootprof/
 MAIN_O := $(O)/main
-MAIN_OBJS := boot_time.o bootprof.o
+MAIN_OBJS := boot_time.o bootprof.o bootprof_auth.o
 SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
 BOOTPROF := $(SDMDRV)/bootprof
 
