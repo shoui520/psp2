@@ -16,15 +16,15 @@ const char *dump_examples[] = {
 	NULL
 };
 
-static char *base = (char *)-1;
-static int length = 16;
-static int width = 4;
-static int rflag;
-static int cflag;
-
 int
 shell_dump(int argc, char **argv)
 {
+	/* kept from one dump to the next */
+	static char *base = (char *)-1;
+	static int length = 16;
+	static int width = 4;
+	static int cflag;
+	static int rflag;
 	u_char line[16];
 	char *p;
 	u_int len;
@@ -54,15 +54,14 @@ shell_dump(int argc, char **argv)
 	}
 	if (base == (char *)-1)
 		return (-1);
-	if (width != 1 && width != 4 && width != 2)
+	if (width != 2 && width != 4 && width != 1)
 		width = 4;
 	printf("Dump: base=%p, length=0x%x, width=%d\n", base, length, width);
-	p = base;
 	len = length;
-	w = width;
 
 	if (cflag) {
 		/* 16 bytes a line: their values, then the bytes as text */
+		p = base;
 		for (left = len; left > 0; left -= n) {
 			printf("0x%08x: ", p);
 			n = left < 16 ? left : 16;
@@ -84,6 +83,8 @@ shell_dump(int argc, char **argv)
 	}
 
 	/* 16 bytes a line, a space between the values, two at each 8 (and 4 but in words) */
+	p = base;
+	w = width;
 	for (off = 0; off < len; off += w) {
 		if ((off & 15) == 0)
 			printf("\n0x%08x:  ", p);

@@ -103,7 +103,9 @@ DDB_FLAGS := -DDDB_HISTORY_SIZE=1024 -DDB_MAX_LINE=0 -I$(abspath $(NB_O))/sys/li
 
 # the shell's commands, after ddb, one file each, in alphabetical order
 CMD_O := $(O)/commands
-CMD_OBJS := aboot.o boot.o bootprof_cmds.o cat.o chmod.o chown.o cksum.o clearenv.o cp.o dump.o echo.o exec.o fdisk.o load.o
+CMD_OBJS := aboot.o boot.o bootprof_cmds.o cat.o chmod.o chown.o cksum.o clearenv.o \
+	cp.o dump.o echo.o exec.o fdisk.o fill.o fsck.o help.o ifconfig.o ln.o load.o \
+	log.o ls.o
 
 # NBL's own files, after the drivers, in alphabetical order; bootprof.c is the boot profile
 # code the bootprof program has too, its header in sdmdrv's bootprof/

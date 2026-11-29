@@ -18,6 +18,7 @@ struct cmd {
 
 extern int ncmds;		/* the commands in cmdtab[] */
 extern struct cmd cmdtab[];
+struct cmd	*cmd_lookup __P((const char *));	/* by its name, NULL if none */
 
 /* the arguments of a command line, and splitting one */
 extern char argbuf[MAXARGS][MAXARGLEN];
