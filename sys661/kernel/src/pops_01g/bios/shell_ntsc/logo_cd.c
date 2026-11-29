@@ -18,8 +18,8 @@ char g_licenseStr[76];
 int
 cd_read_sector(int count, int lba, void *buf)
 {
-	u_char loc[8];
 	u_char pad[8];
+	u_char loc[8];
 	volatile int tmp;
 	int rem;
 	int retry;
@@ -29,12 +29,12 @@ cd_read_sector(int count, int lba, void *buf)
 	(void)pad;
 	lba += 150;
 	tmp = lba / 4500;
-	loc[0] = (tmp / 10) * 16 + (tmp % 10);
+	loc[0] = (tmp % 10) + ((tmp / 10) << 4);
 	rem = lba - tmp * 4500;
 	tmp = rem / 75;
-	loc[1] = (tmp / 10) * 16 + (tmp % 10);
+	loc[1] = (tmp % 10) + ((tmp / 10) << 4);
 	tmp = rem - tmp * 75;
-	loc[2] = (tmp / 10) * 16 + (tmp % 10);
+	loc[2] = (tmp % 10) + ((tmp / 10) << 4);
 
 	while (cd_cmd_seekl(loc) == 0)
 		;

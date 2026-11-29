@@ -44,7 +44,7 @@ struct gpu_env {
 	int draw_busy;
 	void (*sync_cb)(void);
 	DRAWENV draw_env;
-	DISPENV disp_env;
+	volatile DISPENV disp_env;
 };
 
 struct gpu_qentry {
@@ -117,7 +117,7 @@ static struct gpu_vtable g_gpuVtable = {
 
 static struct gpu_vtable *g_gpu = &g_gpuVtable;
 static int (*g_gpuPrintf)(const char *, ...) = printf;
-static struct gpu_env g_gpuEnv = { 0 };
+struct gpu_env g_gpuEnv = { 0 };
 
 static u_long g_movePkt[5] = { 0x04ffffff, 0x80000000, 0, 0, 0 };
 static u_long g_otTerm[5] = { 0x04ffffff, 0, 0, 0, 0 };
@@ -157,7 +157,8 @@ static u_long g_imaskReset = 0;
 static int g_maxW[3] = { 1024, 1024, 1024 };
 static int g_maxH[3] = { 512, 512, 1024 };
 
-u_long g_clearPkt[14];
+static u_long g_clearPkt[10];
+static u_long g_clearPkt2[4];
 static struct gpu_qentry g_gpuQueue[64];
 
 static inline void
@@ -206,68 +207,70 @@ PutDispEnv(DISPENV *env)
 		if (g_gpuEnv.reverse)
 			mode |= 0x80;
 
-		if (env->disp.w >= 561)
-			mode |= 3;
-		else if (env->disp.w >= 401)
-			mode |= 2;
-		else if (env->disp.w >= 353)
-			mode |= 0x40;
-		else if (env->disp.w >= 281)
+		if (env->disp.w <= 280)
+			;
+		else if (env->disp.w <= 352)
 			mode |= 1;
+		else if (env->disp.w <= 400)
+			mode |= 0x40;
+		else if (env->disp.w <= 560)
+			mode |= 2;
+		else
+			mode |= 3;
 
-		if (env->pad0 == 0 ? (env->disp.h >= 257) : (env->disp.h >= 289))
+		if (env->disp.h > (env->pad0 ? 288 : 256))
 			mode |= 0x24;
 
 		g_gpu->cwc(mode);
 		env->pad0 = 8;
 	}
 
-	if (g_gpuEnv.disp_env.screen.x != env->screen.x ||
-	    g_gpuEnv.disp_env.screen.y != env->screen.y ||
-	    g_gpuEnv.disp_env.screen.w != env->screen.w ||
-	    g_gpuEnv.disp_env.screen.h != env->screen.h ||
-	    env->pad0 == 8) {
-		int y0, y1, x0, x1;
-		int idx, base_x, span;
-		short cx0, cx1, cy0, cy1;
+	{
+		volatile RECT *sr = &g_gpuEnv.disp_env.screen;
+		if (sr->x != env->screen.x || sr->y != env->screen.y ||
+		    sr->w != env->screen.w || sr->h != env->screen.h ||
+		    env->pad0 == 8) {
+			int y0, y1, x0, x1;
+			int idx, base_x, span;
 
-		env->pad0 = (u_char)GetVideoMode();
-		y0 = env->screen.y + (env->pad0 == 0 ? 16 : 19);
-		y1 = y0 + (env->screen.h == 0 ? 240 : env->screen.h);
+			env->pad0 = (u_char)GetVideoMode();
+			y0 = env->screen.y + (env->pad0 ? 19 : 16);
+			y1 = y0 + (env->screen.h == 0 ? 240 : env->screen.h);
 
-		if (env->disp.w >= 561)
-			idx = 4;
-		else if (env->disp.w >= 401)
-			idx = 3;
-		else if (env->disp.w >= 353)
-			idx = 2;
-		else if (env->disp.w >= 281)
-			idx = 1;
-		else
-			idx = 0;
+			if (env->disp.w <= 280)
+				idx = 0;
+			else if (env->disp.w <= 352)
+				idx = 1;
+			else if (env->disp.w <= 400)
+				idx = 2;
+			else if (env->disp.w <= 560)
+				idx = 3;
+			else
+				idx = 4;
 
-		base_x = g_dispRange[env->pad0][idx].x0;
-		span = g_dispRange[env->pad0][idx].x1 - base_x;
-		x0 = base_x + env->screen.x * g_dispDot[idx];
-		if (env->screen.w != 0)
-			x1 = x0 + ((span * env->screen.w) >> 8);
-		else
-			x1 = x0 + span;
+			base_x = g_dispRange[env->pad0][idx].x0;
+			span = g_dispRange[env->pad0][idx].x1 - base_x;
+			x0 = base_x + env->screen.x * g_dispDot[idx];
+			if (env->screen.w != 0)
+				x1 = x0 + ((span * env->screen.w) >> 8);
+			else
+				x1 = x0 + span;
 
-		if (env->pad0 != 0) {
-			cx0 = (x0 < 540) ? 540 : (x0 > 3220) ? 3220 : x0;
-			cx1 = (x1 < cx0 + 4 * g_dispDot[idx]) ? cx0 + 4 * g_dispDot[idx] : (x1 > 3260) ? 3260 : x1;
-			cy0 = (y0 < 19) ? 19 : (y0 > 303) ? 303 : y0;
-			cy1 = (y1 < cy0 + 2) ? cy0 + 2 : (y1 > 305) ? 305 : y1;
-		} else {
-			cx0 = (x0 < 500) ? 500 : (x0 > 3250) ? 3250 : x0;
-			cx1 = (x1 < cx0 + 4 * g_dispDot[idx]) ? cx0 + 4 * g_dispDot[idx] : (x1 > 3290) ? 3290 : x1;
-			cy0 = (y0 < 16) ? 16 : (y0 > 257) ? 257 : y0;
-			cy1 = (y1 < cy0 + 2) ? cy0 + 2 : (y1 > 258) ? 258 : y1;
+			if (env->pad0 != 0) {
+				x0 = (x0 < 540) ? 540 : (x0 > 3220) ? 3220 : x0;
+				x1 = (x1 < x0 + 4 * g_dispDot[idx]) ? x0 + 4 * g_dispDot[idx] : (x1 > 3260) ? 3260 : x1;
+				y0 = (y0 < 19) ? 19 : (y0 > 303) ? 303 : y0;
+				y1 = (y1 < y0 + 2) ? y0 + 2 : (y1 > 305) ? 305 : y1;
+			} else {
+				x0 = (x0 < 500) ? 500 : (x0 > 3250) ? 3250 : x0;
+				x1 = (x1 < x0 + 4 * g_dispDot[idx]) ? x0 + 4 * g_dispDot[idx] : (x1 > 3290) ? 3290 : x1;
+				y0 = (y0 < 16) ? 16 : (y0 > 257) ? 257 : y0;
+				y1 = (y1 < y0 + 2) ? y0 + 2 : (y1 > 258) ? 258 : y1;
+			}
+
+			g_gpu->cwc(0x06000000 | ((x1 & 0xfff) << 12) | (x0 & 0xfff));
+			g_gpu->cwc(0x07000000 | ((y1 & 0x3ff) << 10) | (y0 & 0x3ff));
 		}
-
-		g_gpu->cwc(0x06000000 | ((cx1 & 0xfff) << 12) | (cx0 & 0xfff));
-		g_gpu->cwc(0x07000000 | ((cy1 & 0x3ff) << 10) | (cy0 & 0x3ff));
 	}
 
 	g_gpuEnv.disp_env = *env;
@@ -278,7 +281,10 @@ PutDispEnv(DISPENV *env)
 u_long
 get_mode(int dfe, int dtd, u_short tpage)
 {
-	return 0xe1000000 | (tpage & 0x9ff) | (dtd ? 0x200 : 0) | (dfe ? 0x400 : 0);
+	u_long r = 0xe1000000 | (dtd ? 0x200 : 0);
+
+	r |= (tpage & 0x9ff);
+	return r | (dfe ? 0x400 : 0);
 }
 
 /* 0x8003A30C */
@@ -315,17 +321,18 @@ get_tw(RECT *tw)
 	volatile int t[4];
 	int x, y, w, h;
 
-	if (tw == 0)
-		return 0;
-	x = ((u_char)tw->x) >> 3;
-	y = ((u_char)tw->y) >> 3;
-	w = ((-tw->w) & 0xff) >> 3;
-	h = ((-tw->h) & 0xff) >> 3;
-	t[0] = x;
-	t[2] = w;
-	t[1] = y;
-	t[3] = h;
-	return 0xe2000000 | (y << 15) | (x << 10) | (h << 5) | w;
+	if (tw != 0) {
+		x = ((u_char)tw->x) >> 3;
+		y = ((u_char)tw->y) >> 3;
+		w = ((-tw->w) & 0xff) >> 3;
+		h = ((-tw->h) & 0xff) >> 3;
+		t[0] = x;
+		t[2] = w;
+		t[1] = y;
+		t[3] = h;
+		return 0xe2000000 | (y << 15) | (x << 10) | (h << 5) | w;
+	}
+	return 0;
 }
 
 /* 0x8003A4C8 */
@@ -336,7 +343,7 @@ gpu_clear_image(RECT *rect, u_long rgb)
 	rect->h = (rect->h < 0) ? 0 : (rect->h > g_gpuEnv.max_h - 1) ? g_gpuEnv.max_h - 1 : rect->h;
 
 	if ((rect->x & 0x3f) != 0 || (rect->w & 0x3f) != 0) {
-		g_clearPkt[0] = ((u_long)&g_clearPkt[10] & 0xffffff) | 0x08000000;
+		g_clearPkt[0] = ((u_long)g_clearPkt2 & 0xffffff) | 0x08000000;
 		g_clearPkt[1] = 0xe3000000;
 		g_clearPkt[2] = 0xe4ffffff;
 		g_clearPkt[3] = 0xe5000000;
@@ -345,10 +352,10 @@ gpu_clear_image(RECT *rect, u_long rgb)
 		g_clearPkt[6] = 0x60000000 | (rgb & 0xffffff);
 		g_clearPkt[7] = *(u_long *)&rect->x;
 		g_clearPkt[8] = *(u_long *)&rect->w;
-		g_clearPkt[10] = 0x03ffffff;
-		g_clearPkt[11] = gpu_get_info(3) | 0xe3000000;
-		g_clearPkt[12] = gpu_get_info(4) | 0xe4000000;
-		g_clearPkt[13] = gpu_get_info(5) | 0xe5000000;
+		g_clearPkt2[0] = 0x03ffffff;
+		g_clearPkt2[1] = gpu_get_info(3) | 0xe3000000;
+		g_clearPkt2[2] = gpu_get_info(4) | 0xe4000000;
+		g_clearPkt2[3] = gpu_get_info(5) | 0xe5000000;
 	} else {
 		g_clearPkt[0] = 0x05ffffff;
 		g_clearPkt[1] = 0xe6000000;
@@ -565,13 +572,13 @@ static int
 gpu_get_type(int mode)
 {
 	if (gpu_get_info(7) == 2) {
-		if ((mode & 8) != 0) {
-			*g_gpuStat = 0x09000001;
-			return 2;
-		}
-		return 1;
+		if ((mode & 8) == 0)
+			return 1;
+		*g_gpuStat = 0x09000001;
+		return 2;
 	} else {
-		*g_gpuData = 0xe1001000 | (*g_gpuStat & 0x2fff);
+		*g_gpuData = 0xe1001000 | (*g_gpuStat & 0x3fff);
+		(void)*g_gpuData;
 		return 0;
 	}
 }
@@ -626,7 +633,7 @@ ResetGraph(int mode)
 		g_gpuEnv.max_w = g_maxW[g_gpuEnv.version];
 		g_gpuEnv.max_h = g_maxH[g_gpuEnv.version];
 		gpu_bset(&g_gpuEnv.draw_env, -1, sizeof(g_gpuEnv.draw_env));
-		gpu_bset(&g_gpuEnv.disp_env, -1, sizeof(g_gpuEnv.disp_env));
+		gpu_bset((void *)&g_gpuEnv.disp_env, -1, sizeof(g_gpuEnv.disp_env));
 		return g_gpuEnv.version;
 	default:
 		if (g_gpuEnv.debug >= 2)
@@ -691,8 +698,8 @@ SetDispMask(int mask)
 	if (g_gpuEnv.debug >= 2)
 		g_gpuPrintf("SetDispMask(%d)...\n", mask);
 	if (mask == 0)
-		gpu_bset(&g_gpuEnv.disp_env, -1, sizeof(g_gpuEnv.disp_env));
-	g_gpu->cwc(0x03000000 | (mask == 0));
+		gpu_bset((void *)&g_gpuEnv.disp_env, -1, sizeof(g_gpuEnv.disp_env));
+	g_gpu->cwc(mask ? 0x03000000 : 0x03000001);
 }
 
 /* 0x8003B758 */
@@ -850,7 +857,7 @@ GetODE(void)
 void
 SetDrawArea(DR_AREA *p, RECT *r)
 {
-	((P_TAG *)p)->len = 2;
+	((u_char *)p)[3] = 2;
 	p->code[0] = get_tw_tl(r->x, r->y);
 	p->code[1] = get_tw_br(r->x + r->w - 1, r->y + r->h - 1);
 }
@@ -859,7 +866,7 @@ SetDrawArea(DR_AREA *p, RECT *r)
 void
 SetDrawOffset(DR_OFFSET *p, u_short *ofs)
 {
-	((P_TAG *)p)->len = 2;
+	((u_char *)p)[3] = 2;
 	p->code[0] = get_ofs(ofs[0], ofs[1]);
 	p->code[1] = 0;
 }
@@ -1023,8 +1030,7 @@ static int
 gpu_reset(int mode)
 {
 	g_imaskReset = SetIntrMask(0);
-	g_qTail = 0;
-	g_qHead = 0;
+	g_qHead = g_qTail = 0;
 
 	switch (mode & 7) {
 	case 0:

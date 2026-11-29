@@ -157,6 +157,7 @@ cd_irq_verifier1(void)
 	u_char saved_idx;
 	int irq_type;
 	volatile int i;
+	volatile int *p = 0;
 
 	if ((g_irqReg[1] & 4) == 0)
 		return 0;
@@ -193,7 +194,7 @@ cd_irq_verifier1(void)
 	*g_cdReg0 = 1;
 	*g_cdReg3 = 7;
 	for (i = 0; i < 4; i++)
-		*(volatile int *)0 = i;
+		*p = i;
 	*g_cdReg0 = saved_idx;
 	return 1;
 }
@@ -335,6 +336,7 @@ cd_irq_int5(void)
 {
 	u_char err1;
 	volatile int i;
+	volatile int *p = 0;
 
 	err1 = *g_cdReg1;
 	g_cdInt5Err1 = err1;
@@ -364,7 +366,9 @@ cd_irq_int5(void)
 static void
 cd_irq_int1(void)
 {
-	g_cdLastStatus = *g_cdReg1;
+	u_char stat = *g_cdReg1;
+
+	g_cdLastStatus = stat;
 
 	if (g_cdCmd == 0xf6 || g_cdCmd == 0xfb ||
 	    g_cdSavedCmd == 0xf6 || g_cdSavedCmd == 0xfb) {
@@ -374,7 +378,7 @@ cd_irq_int1(void)
 		cd_int1_stream_sector();
 	} else if (g_cdCmd == 3 || g_cdCmd == 4 || g_cdCmd == 5 ||
 	           g_cdCmd == 9 || g_cdCmd == CD_CMD_NONE) {
-		cd_int1_audio_report(g_cdLastStatus);
+		cd_int1_audio_report(stat);
 	} else {
 		DeliverEvent(CD_EVENT_CLASS, 0x200);
 	}
@@ -433,7 +437,7 @@ cd_int3_getlocl(void)
 	g_cdLocLBuf[0] = *g_cdReg1;
 	g_cdLocLBuf[1] = *g_cdReg1;
 	g_cdLocLBuf[2] = *g_cdReg1;
-	for (i = 0; i < 4; i++)
+	for (i = 0; i < 5; i++)
 		(void)*g_cdReg1;
 
 	if (g_cdSavedCmd == CD_CMD_NONE) {
@@ -556,8 +560,10 @@ cd_int3_test(u_char stat)
 
 	g_cdTestResBuf[0] = stat;
 	rem = g_cdTestResBuf[1] - 1;
-	for (i = 0; rem--; i++)
+	for (i = 0; rem != 0; i++) {
+		rem = (u_char)(rem - 1);
 		g_cdTestResBuf[i + 2] = *g_cdReg1;
+	}
 	g_cdCmd = CD_CMD_NONE;
 	DeliverEvent(CD_EVENT_CLASS, 0x20);
 }
@@ -698,11 +704,12 @@ static void
 cd_clear_param(void)
 {
 	volatile int i;
+	volatile int *p = 0;
 
 	*g_cdReg0 = 1;
 	*g_cdReg3 = 0x40;
 	for (i = 0; i < 4; i++)
-		*(volatile int *)0 = i;
+		*p = i;
 }
 
 /* 0x800339BC */
@@ -710,6 +717,7 @@ void
 cd_low_init(void)
 {
 	volatile int i;
+	volatile int *p = 0;
 
 	g_cdBusyFlag = 0;
 	g_cdUnusedFlag = 0;
@@ -727,7 +735,7 @@ cd_low_init(void)
 	*g_cdReg0 = 1;
 	*g_cdReg3 = 0x1f;
 	for (i = 0; i < 4; i++)
-		*(volatile int *)0 = i;
+		*p = i;
 	*g_cdReg0 = 1;
 	*g_cdReg2 = 0x1f;
 	g_irqReg[0] = ~4UL;
@@ -822,16 +830,16 @@ cd_cmd_getlocp(u_char *buf)
 int
 cd_cmd_getstat(u_char *buf)
 {
-	if (g_cdCmd == CD_CMD_NONE || g_cdCmd == 3) {
-		g_cdStatBuf = buf;
-		cd_clear_param();
-		*g_cdReg0 = 0;
-		g_cdCmd = 1;
-		*g_cdReg1 = 1;
-		return 1;
+	if (g_cdCmd != CD_CMD_NONE && g_cdCmd != 3) {
+		*buf = g_cdLastStatus;
+		return 0;
 	}
-	*buf = g_cdLastStatus;
-	return 0;
+	g_cdStatBuf = buf;
+	cd_clear_param();
+	*g_cdReg0 = 0;
+	g_cdCmd = 1;
+	*g_cdReg1 = 1;
+	return 1;
 }
 
 /* 0x80033E10 */

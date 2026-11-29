@@ -384,17 +384,20 @@ SsVmKeyOff(short seq, short vabid, short prog, u_short note)
 	u_char cnt = 0;
 
 	for (i = 0; i < g_maxVoices; i++) {
-		if ((u_short)g_voices[i].note == note &&
+		if (g_voices[i].note == note &&
 		    g_voices[i].prog == prog &&
 		    g_voices[i].seq == seq &&
 		    g_voices[i].vab_id == vabid) {
-			u_short lo = 0, hi = 0;
+			u_short lo, hi;
 
 			g_vm.voice = i;
-			if (i < 16)
+			if (i < 16) {
 				lo = 1 << i;
-			else
+				hi = 0;
+			} else {
 				hi = 1 << (i - 16);
+				lo = 0;
+			}
 			g_keyOffLo |= lo;
 			g_keyOffHi |= hi;
 			g_voices[g_vm.voice].vag_id = 0;
