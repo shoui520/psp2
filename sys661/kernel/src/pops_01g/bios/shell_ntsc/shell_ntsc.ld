@@ -129,6 +129,51 @@ SECTIONS
 	}
 
 	.bss (NOLOAD) : {
+		/* Small globals (0x80050F40..0x80050FB0) */
+		. = 0x80050f40;
+		*logo_main.o(.bss)
+		. = 0x80050f50;
+		*logo_snd.o(COMMON)
+		. = 0x80050f60;
+		*snd_vm.o(COMMON)
+		. = 0x80050f90;
+		*spu_init.o(COMMON)
+
+		/* Static .bss in TU order (0x80050FB0..0x80057280) */
+		. = 0x80050fb0;
+		*logo_3d.o(.bss)
+		. = 0x80056d70;
+		*logo_cd.o(.bss)
+		. = 0x80056d90;
+		*logo_snd.o(.bss)
+		. = 0x80056da0;
+		*cd_low.o(.bss)
+		. = 0x80056e20;
+		*snd_vm.o(.bss)
+		. = 0x800571e0;
+		*spu_core.o(COMMON)
+		*spu_core.o(.bss)
+		. = 0x80057200;
+		*spu_malloc.o(COMMON)
+		*spu_malloc.o(.bss)
+		. = 0x80057210;
+		*libgte_b.o(.bss)
+		. = 0x80057220;
+		*gpu_sys.o(COMMON)
+		. = 0x80057270;
+		*gpu_tim.o(.bss)
+
+		/* Large COMMON arrays in TU order (0x80057280..0x80060140) */
+		. = 0x80057280;
+		*logo_main.o(COMMON)
+		. = 0x80059410;
+		*logo_3d.o(COMMON)
+		. = 0x8005e8b0;
+		*logo_cd.o(COMMON)
+		. = 0x8005e920;
+		*spu_reverb.o(COMMON)
+		. = 0x8005e940;
+		*gpu_sys.o(.bss)
 		*(.bss*)
 		*(COMMON)
 	}

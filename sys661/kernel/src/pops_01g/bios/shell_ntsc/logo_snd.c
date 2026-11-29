@@ -38,12 +38,12 @@ static struct chime_event g_chimeSeq[] = {
 	{ 9999, 0,  0,  0, 64 },
 };
 
-static short g_sndState0;
-static short g_chordPlaying;
-static short g_sndState2;
-static short g_sndState3;
-static short g_sndState4;
-static short g_vabId;
+short g_sndState0;
+short g_chordPlaying;
+short g_sndState2;
+short g_sndState3;
+short g_sndState4;
+short g_vabId;
 
 static int g_seqIdx;
 static int g_seqTick;

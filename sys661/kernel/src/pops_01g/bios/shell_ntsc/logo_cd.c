@@ -12,7 +12,7 @@ static u_long g_cdEvEnd;
 static u_long g_cdEvErr;
 static u_long g_cdEvData;
 
-static INTRP g_cdIntRP[2];
+INTRP g_cdIntRP[2];
 char g_licenseStr[76];
 
 int

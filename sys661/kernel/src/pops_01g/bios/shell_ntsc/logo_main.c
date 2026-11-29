@@ -28,7 +28,7 @@ static SPRITE_DESC g_licenseSprites[6] = {
 /* .bss / COMMON */
 static int g_numLicenseSprites;
 SHELL_DB g_db[2];
-static SPRT g_sprt[6];
+SPRT g_sprt[6];
 
 int
 main(void)

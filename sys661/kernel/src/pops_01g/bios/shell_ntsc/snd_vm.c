@@ -191,7 +191,7 @@ static PROG_ATR *g_vabProg[1];
 static VAG_ATR *g_vabTone[1];
 static u_long g_vabSpuAddr[1];
 static u_long g_vabSpuSize[1];
-static char g_spuMallocRec[32 * 8 + 8];
+static char g_spuMallocRec[16];
 
 static void SsVmDoAllocate(int n, u_short pitch);
 static int SsVmAllocVoice();
@@ -225,10 +225,13 @@ SsVmInit(char voices)
 	for (i = 0; i < 1; i++)
 		g_vabState[i] = 0;
 
-	if ((u_short)(short)voices >= 24)
-		g_maxVoices = 24;
-	else
-		g_maxVoices = voices;
+	{
+		u_short v = (u_short)voices;
+		if (v < 24)
+			g_maxVoices = (char)v;
+		else
+			g_maxVoices = 24;
+	}
 
 	for (i = 0; i < g_maxVoices; i++) {
 		g_voices[i].tone = 255;
@@ -823,7 +826,7 @@ SsVmAllocVoice(void)
 			if (g_voices[i].envx == 0)
 				return i;
 			if (g_voices[i].prior < best_off_prior) {
-				best_off_prior = g_voices[i].prior;
+				best_off_prior = (u_short)g_voices[i].prior;
 				best_off_env = g_voices[i].envx;
 				best_off = i;
 			} else if (g_voices[i].prior == best_off_prior && g_voices[i].envx < best_off_env) {
@@ -833,7 +836,7 @@ SsVmAllocVoice(void)
 		} else if (best_off == 99) {
 			if ((char)g_vm.tone_prior >= g_voices[i].prior) {
 				if (g_voices[i].prior < best_on_prior) {
-					best_on_prior = g_voices[i].prior;
+					best_on_prior = (u_short)g_voices[i].prior;
 					best_on_env = g_voices[i].envx;
 					best_on = i;
 				} else if (g_voices[i].prior == best_on_prior && g_voices[i].envx < best_on_env) {

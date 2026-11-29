@@ -17,7 +17,7 @@ struct glyph_metric {
 	u_short width;
 };
 
-static struct glyph_metric g_glyphMetrics[63] = {
+struct glyph_metric g_glyphMetrics[63] = {
 	{ 0, 16 }, { 2,  8 }, { 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 },
 	{ 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 },
 	{ 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 },
@@ -85,24 +85,22 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 
 		if (rom_base == 0xbfc66000 && idx >= 147 && idx < 209) {
 			u_short *dst = font_buf[count];
-			u_short shift = g_glyphMetrics[idx - 147].shift;
 
 			widths[count] = (u_char)g_glyphMetrics[idx - 147].width;
 			bcopy_local(rom_ptr, (u_char *)dst, 30);
 			for (row = 0; row < 15; row++) {
 				u_short w = ((dst[row] & 0xff) << 8) | (dst[row] >> 8);
-				w <<= shift;
+				w <<= g_glyphMetrics[idx - 147].shift;
 				dst[row] = ((w & 0xff) << 8) | (w >> 8);
 			}
 		} else if (rom_base == 0xbfc66000 && idx == 0) {
 			u_short *dst = font_buf[count];
-			u_short shift = g_glyphMetrics[62].shift;
 
 			widths[count] = (u_char)g_glyphMetrics[62].width;
 			bcopy_local(rom_ptr, (u_char *)dst, 30);
 			for (row = 0; row < 15; row++) {
 				u_short w = ((dst[row] & 0xff) << 8) | (dst[row] >> 8);
-				w <<= shift;
+				w <<= g_glyphMetrics[62].shift;
 				dst[row] = ((w & 0xff) << 8) | (w >> 8);
 			}
 		} else {
@@ -113,7 +111,7 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 	}
 
 	for (line = 0; line < 16; line++) {
-		int in_bounds = 0;
+		int in_bounds;
 
 		for (row = 0; row < 16; row++) {
 			pad = 0;
@@ -174,12 +172,12 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 			break;
 	}
 
-	if (count >= 16)
-		words = (((count - 1) / 16) + 1) * 512;
-	else
+	if (count < 16)
 		words = count * 32;
+	else
+		words = (((count - 1) / 16) + 1) * 512;
 
-	bzero_local((u_char *)taddr, (words + 16) * 4);
+	bzero_local((u_char *)taddr, words * 4 + 64);
 	taddr[0] = 0x10;
 	taddr[1] = 0x08;
 	taddr[2] = 0x2c;

@@ -29,7 +29,7 @@ static MATRIX g_rotMat = {
 static int g_logoFrame = 0;
 
 /* .bss / COMMON */
-POLY_F3 g_polyBuf[2][600];
+static POLY_F3 g_polyBuf[2][600];
 TMD_POLY g_tmdPolys[600];
 
 void
