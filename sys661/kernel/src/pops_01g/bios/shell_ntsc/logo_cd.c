@@ -5,6 +5,7 @@
 
 #include "psx_shell.h"
 
+extern int cd_cmd_seekp(u_char *loc);
 extern int cd_cmd_read(int count, void *buf, int mode);
 
 static u_long g_cdEvAck;
@@ -38,7 +39,7 @@ cd_read_sector(int count, int lba, void *buf)
 	tmp = rem - tmp * 75;
 	loc[2] = (tmp % 10) + ((tmp / 10) << 4);
 
-	while (cd_cmd_seekl(loc) == 0)
+	while ((r = cd_cmd_seekp(loc)) == 0)
 		;
 	while (TestEvent(g_cdEvComp) != 1) {
 		if (TestEvent(g_cdEvErr) == 1)
