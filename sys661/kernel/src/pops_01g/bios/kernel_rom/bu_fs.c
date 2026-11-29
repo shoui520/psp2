@@ -221,79 +221,77 @@ static int bu_check_card(int chan)
 
 static int bu_load_directory(int chan)
 {
-	int port;
 	int i;
 	int n;
 	int next;
-	unsigned char *secbuf;
+	int unused1;
+	int unused2;
 	int mark[15];
 
 	_new_card_b0();
-	port = chan / 16;
-	secbuf = g_card_secbuf[port];
-	if (_card_read_b0(chan, 0, secbuf) != 1 || bu_wait_ok() == 0)
+	if (_card_read_b0(chan, 0, g_card_secbuf[chan / 16]) != 1 || bu_wait_ok() == 0)
 		goto fail;
-	if (secbuf[0] != 'M' || secbuf[1] != 'C') {
+	if (g_card_secbuf[chan / 16][0] != 'M' || g_card_secbuf[chan / 16][1] != 'C') {
 		if (g_card_auto_format == 1)
 			return bu_format_card(chan);
 		goto fail;
 	}
 	_new_card_b0();
-	_card_write_b0(chan, 63, secbuf);
+	_card_write_b0(chan, 63, g_card_secbuf[chan / 16]);
 	bu_wait_ok();
 
 	for (i = 0; i < 15; i++) {
-		bzero(&g_card_dir[port][i], 32);
-		g_card_dir[port][i].state = 0xa0;
-		g_card_dir[port][i].size = 0;
+		bzero(&g_card_dir[chan / 16][i], 32);
+		g_card_dir[chan / 16][i].state = 0xa0;
+		g_card_dir[chan / 16][i].size = 0;
 	}
 	for (i = 0; i < 15; i++) {
-		if (_card_read_b0(chan, i + 1, secbuf) != 1 || bu_wait_ok() == 0)
+		if (_card_read_b0(chan, i + 1, g_card_secbuf[chan / 16]) != 1 || bu_wait_ok() == 0)
 			goto fail;
-		if (bu_verify_checksum(secbuf) == 0)
+		if (bu_verify_checksum(g_card_secbuf[chan / 16]) == 0)
 			goto fail;
-		memcpy(&g_card_dir[port][i], secbuf, 32);
+		memcpy(&g_card_dir[chan / 16][i], g_card_secbuf[chan / 16], 32);
 	}
 	for (i = 0; i < 15; i++) {
 		mark[i] = 0;
-		if (bu_check_chain(port, i) == 1)
+		if (bu_check_chain(chan / 16, i) == 1)
 			mark[i] = 0x52;
 	}
 	for (i = 0; i < 15; i++)
 		mark[i] = 0;
 	for (i = 0; i < 15; i++) {
-		if (g_card_dir[port][i].state == 0x51 || g_card_dir[port][i].state == 0xa1) {
+		if (g_card_dir[chan / 16][i].state == 0x51 || g_card_dir[chan / 16][i].state == 0xa1) {
 			mark[i] = 1;
-			n = (int)g_card_dir[port][i].size / 8192 - 1;
-			next = g_card_dir[port][i].next;
+			n = (int)g_card_dir[chan / 16][i].size / 8192 - 1;
+			next = g_card_dir[chan / 16][i].next;
 			while (n > 0 && next != 0xffff) {
 				mark[next]++;
-				next = g_card_dir[port][next].next;
+				next = g_card_dir[chan / 16][next].next;
 				n--;
 			}
 		}
 	}
 	for (i = 0; i < 15; i++) {
 		if (mark[i] == 0) {
-			g_card_dir[port][i].size = 0;
-			g_card_dir[port][i].state = 0xa0;
-			g_card_dir[port][i].next = 0xffff;
+			g_card_dir[chan / 16][i].size = 0;
+			g_card_dir[chan / 16][i].state = 0xa0;
+			g_card_dir[chan / 16][i].next = 0xffff;
 		}
 	}
 	for (i = 0; i < 20; i++) {
-		if (_card_read_b0(chan, i + 16, secbuf) != 1 || bu_wait_ok() == 0)
+		if (_card_read_b0(chan, i + 16, g_card_secbuf[chan / 16]) != 1 || bu_wait_ok() == 0)
 			goto fail;
-		if (bu_verify_checksum(secbuf) == 0)
+		if (bu_verify_checksum(g_card_secbuf[chan / 16]) == 0)
 			goto fail;
-		memcpy(&g_card_bad_sectors[port][i], secbuf, 4);
+		memcpy(&g_card_bad_sectors[chan / 16][i], g_card_secbuf[chan / 16], 4);
 	}
 	return 1;
 
 fail:
 	for (i = 0; i < 15; i++)
-		bzero(&g_card_dir[port][i], 32);
+		bzero(&g_card_dir[chan / 16][i], 32);
 	for (i = 0; i < 20; i++)
-		g_card_bad_sectors[port][i] = -1;
+		g_card_bad_sectors[chan / 16][i] = -1;
 	return 0;
 }
 
@@ -1193,7 +1191,6 @@ static void bu_cb_complete(void)
 {
 	int chan;
 	int port;
-	int sec;
 	int remapped;
 	int i;
 	int n;
@@ -1202,9 +1199,7 @@ static void bu_cb_complete(void)
 
 	chan = _init_card_b0();
 	port = chan / 16;
-	if (g_card_state[port] == 0)
-		return;
-
+	if (g_card_state[port] != 0)
 	switch (g_card_state[port]) {
 	case 2:
 		if (--g_card_async_cnt[port] == 0) {
@@ -1215,11 +1210,11 @@ static void bu_cb_complete(void)
 		g_card_async_buf[port] += 128;
 		g_card_async_fcb[port]->offset += 128;
 		g_card_async_sec[port]++;
-		sec = bu_sector_of_offset(port, g_card_async_fcb[port]->first_block,
-					  g_card_async_sec[port]);
-		remapped = bu_remap_sector(port, sec);
+		i = bu_sector_of_offset(port, g_card_async_fcb[port]->first_block,
+					g_card_async_sec[port]);
+		remapped = bu_remap_sector(port, i);
 		if (remapped == -1)
-			remapped = sec;
+			remapped = i;
 		if (_card_read_b0(chan, remapped, g_card_async_buf[port]) != 1) {
 			g_card_ev_flag[0] = 0;
 			g_card_ev_flag[1] = 1;
@@ -1241,11 +1236,11 @@ static void bu_cb_complete(void)
 		g_card_async_buf[port] += 128;
 		g_card_async_fcb[port]->offset += 128;
 		g_card_async_sec[port]++;
-		sec = bu_sector_of_offset(port, g_card_async_fcb[port]->first_block,
-					  g_card_async_sec[port]);
-		remapped = bu_remap_sector(port, sec);
+		i = bu_sector_of_offset(port, g_card_async_fcb[port]->first_block,
+					g_card_async_sec[port]);
+		remapped = bu_remap_sector(port, i);
 		if (remapped == -1)
-			remapped = sec;
+			remapped = i;
 		g_card_last_write_sec[port] = remapped;
 		if (_card_write_b0(chan, remapped, g_card_async_buf[port]) != 1) {
 			g_card_ev_flag[0] = 0;
@@ -1299,15 +1294,16 @@ static void bu_cb_complete(void)
 				g_card_ev_flag[0] = 0;
 				g_card_ev_flag[1] = 1;
 				bu_finish_async(port, 0x8000);
-				break;
+			} else {
+				g_card_load_idx[port] = 0;
+				g_card_load_sub[port] = 2;
 			}
-			g_card_load_idx[port] = 0;
-			g_card_load_sub[port] = 2;
 			break;
 
 		case 2:
 			if (bu_verify_checksum(g_card_secbuf[port]) != 0) {
-				memcpy(&g_card_dir[port][g_card_load_idx[port]],
+				i = g_card_load_idx[port];
+				memcpy(&g_card_dir[port][i],
 				       g_card_secbuf[port], 32);
 			}
 			if (++g_card_load_idx[port] < 15) {
