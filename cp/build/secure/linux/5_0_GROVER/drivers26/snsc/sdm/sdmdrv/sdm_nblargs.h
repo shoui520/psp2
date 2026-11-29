@@ -18,7 +18,7 @@
 #define SDM_NBLARGS_MIN_SIZE	0x100		/* the header */
 
 struct sdm_nblargs {
-	unsigned int nbl_attr;		/* 0x8000 from NBL; not read here */
+	unsigned int sdmreg_size;	/* the SDM registry's, 0x8000 (sdmreg_get_registry_size()) */
 	unsigned short magic;
 	unsigned short version;
 	unsigned int numdev;
