@@ -10,8 +10,8 @@ snapshot, pristine, kept to the files a build reads. It is the CP's own copy:
 `contrib/netbsd-2.1` and `contrib/netbsd-3.0` hold the files net_ps builds.
 
 Upstream: the NetBSD source repository's git mirror (https://github.com/NetBSD/src), commit
-0722fc85a07ced44c8b73118a15b3407b68ad296 (2002-11-11 23:56:46 UTC), its `sys`, `usr.bin` and
-`include` folders kept here under their names. Each file's git blob hash was checked against
+0722fc85a07ced44c8b73118a15b3407b68ad296 (2002-11-11 23:56:46 UTC), its `sys`, `usr.bin`, `lib`
+and `include` folders kept here under their names. Each file's git blob hash was checked against
 that commit's. Files unchanged.
 
 Which snapshot: stage 2's code fixes its date between two changes to the tree.
@@ -35,21 +35,21 @@ udp, write) and its headers; and the headers they read from `sys/sys` (exec.h, e
 exec_elf.h among them), `sys/net`, `sys/netinet`, `sys/netinet6`, `sys/altq`, `sys/lib/libz`
 (zlib.h, zconf.h), `sys/arch/arm/include` and `sys/arch/evbarm/include` (the build's `machine`);
 `sys/dev/clock_subr.c` and `clock_subr.h`, with `sys/sys/systm.h`; `sys/sys/disklabel_mbr.h`
-(NBL's MBR code); `usr.bin/ftp/complete.c` (1.38) and `include/stringlist.h`. Left out: every
-other file of the tree.
+(NBL's MBR code); `usr.bin/ftp/complete.c` (1.38), `lib/libc/stdlib/qsort.c` (1.12) and
+`include/stringlist.h`. Left out: every other file of the tree.
 
 Built by the NBL build (`cp/nbl/Makefile`), with Sony's changes
 (`cp/nbl/netbsd-current-20021111-nbl.patch`: endian_machdep.h, Sony's evbarm loadfile_machdep.h,
 and libsa's stand.h, net.h, netif, alloc, arp, bootp, close, cread, dev_net, fstat, globals,
 in_cksum, ioctl, loadfile, lseek, open, read, subr_prf, tftp, udp and write, Sony's
-format_bytes.c, and complete.c) applied to a copy in the build folder; tftp.c reads glibc 2.7's
-`<arpa/tftp.h>` (`contrib/cp/glibc-2.7`). Every libkern function and the three assembly files
-then compile to the original's bytes with Sony CE Linux's GCC 4.1.2 (5.0.2.8), and so do the
-libsa functions except subr_prf's kprintn, kprintq and kdoprnt, bootp's bootp(), open.c's
-oopen() and complete.c's complete_filename() (the same code in another register allocation or
-block layout). The exception in libkern is `__qdivrem`, whose stack slots come out in another
-order: GCC breaks ties between them by declaration order, and the headers Sony built with
-declared more than this tree's (two more inline functions in sys/endian.h are enough to give the
-original's bytes). The code is the same otherwise.
+format_bytes.c, complete.c and qsort.c) applied to a copy in the build folder; tftp.c reads
+glibc 2.7's `<arpa/tftp.h>` (`contrib/cp/glibc-2.7`). Every libkern function and the three
+assembly files then compile to the original's bytes with Sony CE Linux's GCC 4.1.2 (5.0.2.8),
+and so do the libsa functions except subr_prf's kprintn, kprintq and kdoprnt, bootp's bootp(),
+open.c's oopen(), qsort() and complete.c's complete_filename() (the same code in another
+register allocation or block layout). The exception in libkern is `__qdivrem`, whose stack slots
+come out in another order: GCC breaks ties between them by declaration order, and the headers
+Sony built with declared more than this tree's (two more inline functions in sys/endian.h are
+enough to give the original's bytes). The code is the same otherwise.
 
 License: the BSD licenses in the files (`LICENSE`).

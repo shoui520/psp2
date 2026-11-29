@@ -1,5 +1,5 @@
-Sony's changes to NetBSD's sys/lib (libkern, libsa) and usr.bin/ftp's complete.c for NBL, the
-CP's boot loader.
+Sony's changes to NetBSD's sys/lib (libkern, libsa), usr.bin/ftp's complete.c and libc's
+qsort.c for NBL, the CP's boot loader.
 Applied with patch --strip=1 in the vendored tree's folder (contrib/cp/netbsd-current-20021111).
 
 arm/endian_machdep.h: htonl, htons, ntohl and ntohs are not macros. Every caller in stage 2
@@ -71,6 +71,9 @@ net_open() as the device's name; net_parse_unit(), which nothing calls, reads a 
 libsa/close.c: a volume (F_VOLUME) has no file system close.
 
 libsa/ioctl.c: a volume's ioctl (F_VOLUME) goes to its file system.
+
+lib/libc/stdlib/qsort.c (1.12): built in the library, on libsa's stand.h instead of the C
+library's headers, without its _DIAGASSERT()s.
 
 libsa/open.c: the file opens by readyfd(), which opens the device and the file system the name
 gives ("device:filesystem:file"), not by trying every file system. A mode that has F_READ or
@@ -2633,3 +2636,26 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
 -}
 -
  #endif /* !NO_EDITCOMPLETE */
+--- a/lib/libc/stdlib/qsort.c
++++ b/lib/libc/stdlib/qsort.c
+@@ -44,9 +44,7 @@
+ 
+ #include <sys/types.h>
+ 
+-#include <assert.h>
+-#include <errno.h>
+-#include <stdlib.h>
++#include "stand.h"
+ 
+ static __inline char	*med3 __P((char *, char *, char *,
+     int (*)(const void *, const void *)));
+@@ -112,9 +110,6 @@
+ 	char *pa, *pb, *pc, *pd, *pl, *pm, *pn;
+ 	int d, r, swaptype, swap_cnt;
+ 
+-	_DIAGASSERT(a != NULL);
+-	_DIAGASSERT(cmp != NULL);
+-
+ loop:	SWAPINIT(a, es);
+ 	swap_cnt = 0;
+ 	if (n < 7) {
