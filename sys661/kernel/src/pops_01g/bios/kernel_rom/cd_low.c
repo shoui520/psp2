@@ -762,13 +762,10 @@ static void
 cd_int1_play(status)
 	unsigned char status;
 {
-	register int i;
+	int i;
 
 	g_cdPlayReport[0] = status;
-	g_cdPlayReport[1] = *cd_reg1;
-	g_cdPlayReport[2] = *cd_reg1;
-	g_cdPlayReport[3] = *cd_reg1;
-	for (i = 4; i < 8; i++)
+	for (i = 1; i < 8; i++)
 		g_cdPlayReport[i] = *cd_reg1;
 	DeliverEvent(EVENT_CDROM, 0x40);
 }
@@ -846,32 +843,27 @@ cd_int3_gettn()
 {
 	unsigned char bcd1;
 	unsigned char bcd2;
-	register int first;
-	register int last;
 	unsigned char st;
+	unsigned int x;
 
 	bcd1 = *cd_reg1;
-	first = bcd1 >> 4;
-	first = (first * 10) & 0xff;
-	first = (first + (bcd1 & 0xf)) & 0xff;
-	cd_toc_first = first;
+	cd_toc_cur = (bcd1 >> 4) * 10;
+	cd_toc_cur += bcd1 & 0xf;
+	cd_toc_first = cd_toc_cur;
 	bcd2 = *cd_reg1;
-	last = bcd2 >> 4;
-	last = (last * 10) & 0xff;
-	last = (last + (bcd2 & 0xf)) & 0xff;
-	cd_toc_last = last;
+	cd_toc_last = (bcd2 >> 4) * 10;
+	cd_toc_last += bcd2 & 0xf;
 	st = *cd_reg0;
+	x = cd_toc_cur & 0xff;
 	if ((st & 0x10) != 0x10) {
-		cd_toc_cur = first;
 		cd_abort_reset();
 		return;
 	}
 	*cd_reg0 = 0;
-	*cd_reg2 = ((((unsigned char)first / 10) << 4) & 0xff) + ((unsigned char)first % 10);
+	*cd_reg2 = (((x / 10) << 4) & 0xff) + (x % 10);
 	cd_cur_cmd = 0x14;
+	cd_toc_cur++;
 	*cd_reg1 = 0x14;
-	first = (first + 1) & 0xff;
-	cd_toc_cur = first;
 }
 
 static void
@@ -896,8 +888,8 @@ cd_int3_gettd()
 	bcd = ((((cd_toc_cur / 10) << 4) & 0xff) + (cd_toc_cur % 10)) & 0xff;
 	*cd_reg2 = bcd;
 	cd_cur_cmd = 0x14;
-	*cd_reg1 = 0x14;
 	cd_toc_cur++;
+	*cd_reg1 = 0x14;
 }
 
 static void

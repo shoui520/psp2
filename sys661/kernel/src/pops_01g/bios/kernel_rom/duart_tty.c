@@ -234,21 +234,19 @@ int dev_tty_ioctl(struct FCB *fcb, int cmd, int arg)
 
 static void tty_set_baud(int unit)
 {
-	int *bp;
 	int code;
 	volatile struct s2681_chan *ch;
 	int cnt;
-	int pad;
+	unsigned char sr;
 	volatile unsigned char mr1;
 	volatile unsigned char mr2;
 
-	bp = &g_tty_baud[unit];
-	code = tty_baud_code(*bp);
+	code = tty_baud_code(g_tty_baud[unit]);
 	if (code < 0)
 		return;
-	ch = g_tty_chan[unit];
 	code |= code << 4;
-	if (*bp == 110)
+	ch = g_tty_chan[unit];
+	if (g_tty_baud[unit] == 110)
 		mr2 = 0x0f;
 	else
 		mr2 = 0x07;
@@ -266,7 +264,7 @@ static void tty_set_baud(int unit)
 	post_status(unit + 10);
 	DELAY(30000);
 	cnt = 999;
-	while (ch->sr_csr & 1) {
+	for (sr = ch->sr_csr; sr & 1; sr = ch->sr_csr) {
 		DELAY(300);
 		(void)ch->rhr_thr;
 		if (--cnt <= 0)
@@ -342,19 +340,17 @@ static int tty_getc_poll(int unit)
 		return 0;
 	}
 	if (sr & 0xc0) {
-		int *bp;
 		ch->cr = 0x50;
 		wbflush();
 		ch->cr = 0x40;
 		wbflush();
-		bp = &g_tty_baud[unit];
-		*bp = tty_next_baud(*bp);
+		g_tty_baud[unit] = tty_next_baud(g_tty_baud[unit]);
 		wbflush();
 		g_tty_active = 1;
 		tty_set_baud(unit);
 		printf(" \n\n%s baud rate set to %d\n\n",
-		       (bp != &g_tty_baud[0]) ? "s2681(1)" : "s2681(0)",
-		       *bp);
+		       (unit != 0) ? "s2681(1)" : "s2681(0)",
+		       g_tty_baud[unit]);
 		return 0;
 	}
 	c = ch->rhr_thr;

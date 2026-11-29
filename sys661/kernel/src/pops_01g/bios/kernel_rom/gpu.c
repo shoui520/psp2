@@ -56,7 +56,7 @@ gpu_send_dma(x, y, w, h, src)
 	gpu_sync();
 	*g_gpuData = 0xa0000000;
 	*g_gpuData = (y << 16) | (x & 0xffff);
-	*g_gpuData = (w & 0xffff) | (h << 16);
+	*g_gpuData = (h << 16) | (w & 0xffff);
 	*g_gpuStat = 0x04000002;
 	*g_dmaDpcr |= 0x0800;
 	*g_dma2Madr = src;
