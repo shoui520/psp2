@@ -109,7 +109,6 @@ build_license_sprites(void)
 {
 	TIM_IMAGE tim;
 	char buf[128];
-	char *p;
 	int len;
 	int i;
 
@@ -119,27 +118,22 @@ build_license_sprites(void)
 	for (; i < 128; i++)
 		buf[i] = ' ';
 
-	switch (len) {
-	case 70:
+	if (len == 70) {
 		g_numLicenseSprites = 6;
 		g_licenseSprites[3].x = 118;
 		g_licenseSprites[4].x = 306;
 		g_licenseSprites[5].x = 482;
-		break;
-	case 64:
+	} else if (len == 64) {
 		g_numLicenseSprites = 5;
 		g_licenseSprites[3].x = 154;
 		g_licenseSprites[4].x = 342;
-		break;
-	default:
+	} else {
 		g_numLicenseSprites = 5;
-		break;
 	}
 
-	i = g_numLicenseSprites - 1;
-	p = &buf[(i - 1) * 16];
-	for (; i >= 0; i--, p -= 16) {
+	for (i = g_numLicenseSprites - 1; i >= 0; i--) {
 		if (i > 0) {
+			char *p = &buf[(i - 1) * 16];
 			p[16] = '\0';
 			Krom2Tim((u_char *)p, (u_long *)0x801e0000,
 				640, 0, 640, 482, 0xdad6, 0, 1);
@@ -163,15 +157,15 @@ init_license_prims(void)
 	for (i = 0; i < 6; i++, s++, d++) {
 		((u_char *)s)[3] = 4;
 		s->code = 0x64;
-		s->r0 = 0x80;
-		s->g0 = 0x80;
-		s->b0 = 0x80;
 		s->x0 = d->x;
 		s->y0 = d->y;
 		s->w = d->w;
 		s->h = d->h;
 		s->u0 = d->pix.x - 640;
 		s->v0 = d->pix.y;
+		s->r0 = 0x80;
+		s->g0 = 0x80;
+		s->b0 = 0x80;
 		SetShadeTex(s, 0);
 		s->clut = GetClut(d->clut.x, d->clut.y);
 	}

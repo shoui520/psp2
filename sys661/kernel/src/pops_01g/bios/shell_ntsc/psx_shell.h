@@ -145,6 +145,7 @@ extern void AddPrim(void *ot, void *p);
 extern int OpenTIM(u_long *addr);
 extern TIM_IMAGE *ReadTIM(TIM_IMAGE *timimg);
 extern void SetSemiTrans(void *p, int abe);
+extern void SetShadeTex(void *p, int tge);
 extern u_short GetClut(int x, int y);
 extern void SetPolyF4(POLY_F4 *p);
 extern void SetPolyF3(POLY_F3 *p);

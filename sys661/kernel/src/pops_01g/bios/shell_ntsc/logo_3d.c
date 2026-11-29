@@ -113,29 +113,29 @@ draw_3d_diamond(void)
 static int
 load_tmd_model(u_long *tmd)
 {
-	u_long *verts;
-	u_long *norms;
+	u_long verts;
+	u_long norms;
 	u_long *prim;
 	int nprim;
 	int i;
 
 	tmd += 3;
-	verts = tmd + (tmd[0] >> 2);
-	norms = tmd + (tmd[2] >> 2);
+	verts = (u_long)(tmd + (tmd[0] >> 2));
+	norms = (u_long)(tmd + (tmd[2] >> 2));
 	nprim = tmd[5];
 	prim = tmd + 7;
 
 	for (i = 0; i < nprim; i++) {
 		u_char mode = ((u_char *)prim)[3];
 		if (mode == 0x20) {
-			SVECTOR *v0 = (SVECTOR *)&verts[2 * ((prim[2] >> 16) & 0xffff)];
-			SVECTOR *v1 = (SVECTOR *)&verts[2 * (prim[3] & 0xffff)];
-			SVECTOR *v2 = (SVECTOR *)&verts[2 * ((prim[3] >> 16) & 0xffff)];
-			SVECTOR *n0 = (SVECTOR *)&norms[2 * (prim[2] & 0xffff)];
-			short v0x = v0->vx, v0y = v0->vy, v0z = v0->vz;
-			short v1x = v1->vx, v1y = v1->vy, v1z = v1->vz;
-			short v2x = v2->vx, v2y = v2->vy, v2z = v2->vz;
-			short n0x = n0->vx, n0y = n0->vy, n0z = n0->vz;
+			SVECTOR *v0 = (SVECTOR *)((((prim[2] >> 16) & 0xffff) << 3) + verts);
+			SVECTOR *v1 = (SVECTOR *)(((prim[3] & 0xffff) << 3) + verts);
+			SVECTOR *v2 = (SVECTOR *)((((prim[3] >> 16) & 0xffff) << 3) + verts);
+			SVECTOR *n0 = (SVECTOR *)(((prim[2] & 0xffff) << 3) + norms);
+			u_short v0x = v0->vx, v0y = v0->vy, v0z = v0->vz;
+			u_short v1x = v1->vx, v1y = v1->vy, v1z = v1->vz;
+			u_short v2x = v2->vx, v2y = v2->vy, v2z = v2->vz;
+			u_short n0x = n0->vx, n0y = n0->vy, n0z = n0->vz;
 			g_tmdPolys[i].v0.vx = v0x;
 			g_tmdPolys[i].v0.vy = v0y;
 			g_tmdPolys[i].v0.vz = v0z;
@@ -151,18 +151,19 @@ load_tmd_model(u_long *tmd)
 			*(u_long *)&g_tmdPolys[i].col = prim[1];
 			prim += 4;
 		} else if (mode == 0x30) {
-			u_long *n0 = &norms[2 * (prim[2] & 0xffff)];
-			u_long *n1 = &norms[2 * (prim[3] & 0xffff)];
-			u_long *n2 = &norms[2 * (prim[4] & 0xffff)];
-			SVECTOR *v0 = (SVECTOR *)&verts[2 * ((prim[2] >> 16) & 0xffff)];
-			SVECTOR *v1 = (SVECTOR *)&verts[2 * ((prim[3] >> 16) & 0xffff)];
-			SVECTOR *v2 = (SVECTOR *)&verts[2 * ((prim[4] >> 16) & 0xffff)];
-			u_int nx = (n0[0] & 0xffff) + (n1[0] & 0xffff) + (n2[0] & 0xffff);
-			u_int ny = (n0[0] >> 16) + (n1[0] >> 16) + (n2[0] >> 16);
+			u_long *n0 = (u_long *)(((prim[2] & 0xffff) << 3) + norms);
+			u_long *n1 = (u_long *)(((prim[3] & 0xffff) << 3) + norms);
+			u_long *n2 = (u_long *)(((prim[4] & 0xffff) << 3) + norms);
+			SVECTOR *v0 = (SVECTOR *)((((prim[2] >> 16) & 0xffff) << 3) + verts);
+			SVECTOR *v1 = (SVECTOR *)((((prim[3] >> 16) & 0xffff) << 3) + verts);
+			SVECTOR *v2 = (SVECTOR *)((((prim[4] >> 16) & 0xffff) << 3) + verts);
+			u_long w0 = n0[0], w1 = n1[0], w2 = n2[0];
+			u_int nx = (w0 & 0xffff) + (w1 & 0xffff) + (w2 & 0xffff);
+			u_int ny = (w0 >> 16) + (w1 >> 16) + (w2 >> 16);
 			u_int nz = n0[1] + n1[1] + n2[1];
-			short v0x = v0->vx, v0y = v0->vy, v0z = v0->vz;
-			short v1x = v1->vx, v1y = v1->vy, v1z = v1->vz;
-			short v2x = v2->vx, v2y = v2->vy, v2z = v2->vz;
+			u_short v0x = v0->vx, v0y = v0->vy, v0z = v0->vz;
+			u_short v1x = v1->vx, v1y = v1->vy, v1z = v1->vz;
+			u_short v2x = v2->vx, v2y = v2->vy, v2z = v2->vz;
 			*(u_long *)&g_tmdPolys[i].col = prim[1];
 			g_tmdPolys[i].v0.vx = v0x;
 			g_tmdPolys[i].v0.vy = v0y;

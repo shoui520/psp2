@@ -70,9 +70,11 @@ cd_read_sector(int count, int lba, void *buf)
 int
 cd_read_license(void)
 {
+	u_char pad[16];
 	int i;
 	char *src = (char *)0xa0010000;
 
+	(void)pad;
 	if (cd_read_sector(1, 4, src) <= 0)
 		return -1;
 	for (i = 0; i < 72; i++) {
