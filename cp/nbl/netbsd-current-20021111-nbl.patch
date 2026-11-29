@@ -1,0 +1,20 @@
+Sony's changes to NetBSD's sys/lib (libkern, libsa) for NBL, the CP's boot loader.
+Applied with patch --strip=1 in the vendored tree's folder (contrib/cp/netbsd-current-20021111).
+
+arm/endian_machdep.h: htonl, htons, ntohl and ntohs are not macros. Every caller in stage 2
+(inet_addr, intoa and libsa's network code) calls libkern's htonl.c, htons.c, ntohl.c and
+ntohs.c, which stage 2 links; with NetBSD's macros (there since 2002-08-13) the byte swaps
+would be inline. Which header Sony changed for it is not known: this patch drops the four
+macros where NetBSD defines them.
+
+--- a/sys/arch/arm/include/endian_machdep.h
++++ b/sys/arch/arm/include/endian_machdep.h
+@@ -13,8 +13,2 @@
+ 
+-#if _BYTE_ORDER == _LITTLE_ENDIAN
+-#define	ntohl(x)	((in_addr_t)__byte_swap_32((in_addr_t)(x)))
+-#define	ntohs(x)	((in_port_t)__byte_swap_16((in_port_t)(x)))
+-#define	htonl(x)	((in_addr_t)__byte_swap_32((in_addr_t)(x)))
+-#define	htons(x)	((in_port_t)__byte_swap_16((in_port_t)(x)))
+-#endif
+ 

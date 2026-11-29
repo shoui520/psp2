@@ -5,7 +5,8 @@
 #
 # Stage 2 runs at 0xc1f01000 (DRAM 0x31f01000, mapped by its start code). It is Sony's code
 # on open-source libraries, each built from its pristine release:
-#   NetBSD 3.0's libkern (contrib/cp/netbsd-3.0, with Sony's netbsd-3.0-nbl.patch)
+#   NetBSD-current's libkern of 2002-11 (contrib/cp/netbsd-current-20021111, with Sony's
+#   netbsd-current-20021111-nbl.patch)
 #   zlib 1.1.4 (contrib/cp/zlib-1.1.4): adler32 and the decompressor
 #   OpenSSL 0.9.8k (contrib/cp/openssl-0.9.8k, with Sony's openssl-0.9.8k-nbl.patch): bn, rsa
 #
@@ -42,15 +43,15 @@ SSL_OBJS := bn_lib.o rsa_lib.o rsa_eng.o rsa_eay.o rsa_none.o rsa_pk1.o bn_ctx.o
 SSL_FLAGS := -DNBL -I$(SSL_O)/include -I$(SSL_O)/crypto -I$(SSL_O)
 
 # NetBSD: sys/ copied to $(O)/netbsd and patched; machine/ is evbarm's headers, arm/ arm's
-NETBSD := $(R)/contrib/cp/netbsd-3.0
-NETBSD_PATCH := $(CURDIR)/netbsd-3.0-nbl.patch
+NETBSD := $(R)/contrib/cp/netbsd-current-20021111
+NETBSD_PATCH := $(CURDIR)/netbsd-current-20021111-nbl.patch
 NB_O := $(O)/netbsd
 NB_FLAGS := -nostdinc -D_STANDALONE -I$(NB_O)/include -I$(NB_O)/sys
 # libkern, in stage 2's order
 KERN_OBJS := bcmp.o bcopy.o bswap16.o bswap32.o ffs.o htonl.o htons.o inet_addr.o intoa.o \
 	memchr.o ntohl.o ntohs.o qdivrem.o random.o sha1.o strcasecmp.o strcat.o strchr.o strcmp.o \
 	strcpy.o strlen.o strncasecmp.o strncmp.o strncpy.o strrchr.o strtoul.o udivdi3.o umoddi3.o \
-	divsi3.o memmove.o
+	divsi3.o memcpy.o memset.o
 
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(O)/zlib/,$(ZLIB_OBJS)) \
 	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS))
@@ -75,7 +76,7 @@ $(NB_O)/obj/%.o: $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(NB_FLAGS) -c $(NB_O)/sys/lib/libkern/$*.c -o $@
 
-$(NB_O)/obj/divsi3.o $(NB_O)/obj/memmove.o: $(NB_O)/obj/%.o: $(NB_O)/.patched
+$(NB_O)/obj/divsi3.o $(NB_O)/obj/memcpy.o $(NB_O)/obj/memset.o: $(NB_O)/obj/%.o: $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	$(CC) $(NB_FLAGS) -D_LOCORE -D_KERNEL -mabi=aapcs-linux -march=armv6k -marm \
 		-c $(NB_O)/sys/lib/libkern/arch/arm/$*.S -o $@
