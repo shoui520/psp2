@@ -1548,7 +1548,7 @@ int sdm_close(unsigned int fd)
 	return 0;
 }
 
-int sdm_seek(unsigned int fd, int offset, int whence)
+off_t sdm_seek(unsigned int fd, off_t offset, int whence)
 {
 	struct sdm_handle_info *info;
 	long long pos;

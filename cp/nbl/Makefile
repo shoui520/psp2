@@ -119,7 +119,7 @@ DIAG_OBJS := diag.o ethernet.o macaddr.o memtest.o mii.o mmc.o
 # files of sdmdrv that NBL builds as well, from their folders there
 MAIN_O := $(O)/main
 MAIN_OBJS := boot_time.o bootprof.o bootprof_auth.o bootprof_sdmwl.o bootprof_sdmwl_nbl.o \
-	bootsel.o fsimage.o initrd.o log.o main.o nbl_exec.o nbl_mach.o
+	bootsel.o fsimage.o initrd.o log.o main.o nbl_exec.o nbl_mach.o nbl_sdmwl.o
 MAIN_BOOTPROF := bootprof_sdmwl.o
 SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
 BOOTPROF := $(SDMDRV)/bootprof
@@ -185,7 +185,7 @@ $(addprefix $(NB_O)/sb/,$(SB_LIBC)): $(NB_O)/sb/%.o: $(NB_O)/.patched
 $(addprefix $(NB_O)/sb/,$(SB_SONY)): $(NB_O)/sb/%.o: libsa/%.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	cd libsa && $(CC) $(CFLAGS) $(SB_FLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa \
-		-c $*.c -o $(abspath $@)
+		-I$(SDMDRV) -c $*.c -o $(abspath $@)
 
 $(addprefix $(UVFAT_O)/,$(UVFAT_OBJS)): $(UVFAT_O)/%.o: uvfat/%.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)

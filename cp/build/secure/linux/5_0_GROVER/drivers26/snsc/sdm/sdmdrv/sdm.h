@@ -210,7 +210,7 @@ int sdm_get_protect_mode(unsigned int fd, int *mode);
 int sdm_setparam_fd(unsigned int fd, int param, unsigned long value);
 int sdm_getparam_fd(unsigned int fd, int param, void *value);
 int sdm_close(unsigned int fd);
-int sdm_seek(unsigned int fd, int offset, int whence);
+off_t sdm_seek(unsigned int fd, off_t offset, int whence);
 int sdm_erase(unsigned int fd, unsigned int offset, unsigned int count);
 
 #ifdef __KERNEL__

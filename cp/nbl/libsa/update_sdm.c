@@ -55,7 +55,7 @@ update_sdm(dev, type, spare, buf, len)
 		return (-ENODEV);
 	}
 
-	blksize = sdm_blksize(fd);
+	blksize = sdm_sector_size(fd);
 #line 80
 	if ((blk = UPDATE_SDM_ALLOC(blksize)) == NULL) {
 		NBL_ERR("failed to UPDATE_SDM_ALLOC()\n");
