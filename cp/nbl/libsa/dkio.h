@@ -13,6 +13,15 @@
 #define	DIOCGGEOM	0x4407	/* struct dkgeom: the disk's CHS geometry */
 #define	SAIOD_CHECKMBR	0x4408	/* int: the MBR is valid (Sony's name, in fdisk's message) */
 
+/* an MMC or SD card's registers (dev_mmc.c's, for diag mmc) */
+#define	DIOCMMCGCID	0x4481	/* u_int32_t[4]: the CID, its most significant word first */
+#define	DIOCMMCGCSD	0x4482	/* u_int32_t[4]: the CSD */
+#define	DIOCMMCGEXTCSD	0x4483	/* u_char[512]: an MMC's EXT_CSD */
+#define	DIOCMMCGTYPE	0x4484	/* int: the card's MMC_TYPE_* */
+
+#define	MMC_TYPE_MMC	1
+#define	MMC_TYPE_SD	2
+
 /* a disk device's dv_type */
 #define	DV_RDONLY	1	/* read only */
 #define	DV_RDWR		2	/* read and written */

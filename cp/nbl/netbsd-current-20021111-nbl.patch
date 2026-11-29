@@ -31,12 +31,13 @@ its stat, closedir()), link(), mkdir(), unlink(), rmdir(), rename(), mknod(), ch
 and qsort(), NBL's console (ischar(), the console driver's calls, the output kept until the
 console is up, the log file) and NBL's message macro, " # [file.c] function():line: ".
 
-libsa/netif.h, netif.c: a network driver has a shutdown method (and two more words, unused),
-each of its interfaces records which of its units were opened (dif_active), and a netif knows
-the index of its driver (nif_index). netif_match() takes the driver's index from the hint
-("<n>"); netif_open() opens a copy of the interface it selected for each socket, marks it
-active, and fails with ENODEV where NetBSD panics. netif_shutdown_all() closes every socket and
-shuts every active interface down, before the loaded program runs.
+libsa/netif.h, netif.c: a network driver has a shutdown method and reads and writes its PHY's
+registers (diag mii), each of its interfaces records which of its units were opened
+(dif_active), and a netif knows the index of its driver (nif_index). netif_match() takes the
+driver's index from the hint ("<n>"); netif_open() opens a copy of the interface it selected
+for each socket, marks it active, and fails with ENODEV where NetBSD panics.
+netif_shutdown_all() closes every socket and shuts every active interface down, before the
+loaded program runs.
 
 libsa/net.h, globals.c, udp.c: the addresses of an interface are per interface: myip, gateip,
 servip and netmask are arrays of NNETIF (1) entries, indexed by the interface's nif_index, and
@@ -354,16 +355,17 @@ after the line's terminating NUL too.
  int	oopen __P((const char *, int));
 --- a/sys/lib/libsa/netif.h
 +++ b/sys/lib/libsa/netif.h
-@@ -14,6 +14,8 @@
+@@ -14,6 +14,9 @@
  	int	(*netif_get) __P((struct iodesc *, void *, size_t, time_t));
  	int	(*netif_put) __P((struct iodesc *, void *, size_t));
  	void	(*netif_end) __P((struct netif *));
 +	int	(*netif_shutdown) __P((struct netif *));
-+	void	*netif_reserved[2];
++	int	(*netif_phy_read) __P((struct netif *, int, int));
++	int	(*netif_phy_write) __P((struct netif *, int, int, int));
  	struct	netif_dif *netif_ifs;
  	int	netif_nifs;
  };
-@@ -25,6 +27,7 @@
+@@ -25,6 +28,7 @@
  	void		*dif_private;
  	/* the following fields are used internally by the netif layer */
  	u_long		dif_used;
@@ -371,7 +373,7 @@ after the line's terminating NUL too.
  };
  
  struct netif_stats {
-@@ -42,6 +45,7 @@
+@@ -42,6 +46,7 @@
  	int			nif_unit;
  	int			nif_sel;
  	void			*nif_devdata;
@@ -379,7 +381,7 @@ after the line's terminating NUL too.
  };
  
  extern struct netif_driver	*netif_drivers[];	/* machdep */
-@@ -59,6 +63,7 @@
+@@ -59,6 +64,7 @@
  
  int		netif_open __P((void *));
  int		netif_close __P((int));

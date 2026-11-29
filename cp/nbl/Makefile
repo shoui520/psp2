@@ -109,6 +109,11 @@ CMD_OBJS := aboot.o boot.o bootprof_cmds.o cat.o chmod.o chown.o cksum.o clearen
 	passwd.o ping.o printenv.o repeat.o reset.o rm.o rmdir.o save.o sdmlog_cmds.o \
 	setenv.o sleep.o stat.o time.o update.o version.o
 
+# diag's commands (the diag command and the hardware tests it runs), after the commands, in
+# alphabetical order
+DIAG_O := $(O)/diag
+DIAG_OBJS := diag.o ethernet.o macaddr.o memtest.o mii.o mmc.o
+
 # NBL's own files, after the drivers, in alphabetical order; bootprof.c is the boot profile
 # code the bootprof program has too, its header in sdmdrv's bootprof/
 MAIN_O := $(O)/main
@@ -120,7 +125,7 @@ OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS
 	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(ZLIB_O)/,$(ZLIB_OBJS)) \
 	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS)) $(addprefix $(UVFAT_O)/,$(UVFAT_OBJS)) \
 	$(addprefix $(NB_O)/ddb/,$(DDB_OBJS)) $(addprefix $(CMD_O)/,$(CMD_OBJS)) \
-	$(addprefix $(MAIN_O)/,$(MAIN_OBJS))
+	$(addprefix $(DIAG_O)/,$(DIAG_OBJS)) $(addprefix $(MAIN_O)/,$(MAIN_OBJS))
 
 all: objs
 
@@ -192,6 +197,11 @@ $(addprefix $(CMD_O)/,$(CMD_OBJS)): $(CMD_O)/%.o: commands/%.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	cd commands && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
 		-I$(CURDIR) -I$(BOOTPROF) -I$(SDMDRV) -c $*.c -o $(abspath $@)
+
+$(addprefix $(DIAG_O)/,$(DIAG_OBJS)): $(DIAG_O)/%.o: diag/%.c $(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd diag && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
+		-I$(CURDIR) -I$(CURDIR)/commands -c $*.c -o $(abspath $@)
 
 $(addprefix $(MAIN_O)/,$(MAIN_OBJS)): $(MAIN_O)/%.o: %.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)
