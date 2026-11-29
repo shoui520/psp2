@@ -1,0 +1,141 @@
+/*
+ * Linker script for PlayStation 1 System ROM PAL Shell (0x80030000..0x80050AD0).
+ * Split at +0x16120 into psx_shell_pal.bin (PAL overlay) + pal_tail.bin (shared ROM).
+ */
+OUTPUT_FORMAT("elf32-littlemips")
+OUTPUT_ARCH(mips)
+ENTRY(start)
+
+SECTIONS
+{
+	. = 0x80030000;
+
+	.text : SUBALIGN(16) {
+		*pal_main.o(.text)
+		*pal_3d.o(.text)
+		*pal_cd.o(.text)
+		*pal_snd.o(.text)
+		*pal_license.o(.text)
+		*krom2tim.o(.text)
+		*cd_low.o(.text)
+		*snd_vm.o(.text)
+		*snd_mvol.o(.text)
+		*snd_vol.o(.text)
+		*snd_attr.o(.text)
+		*spu_init.o(.text)
+		*spu_core.o(.text)
+		*spu_reverb.o(.text)
+		*spu_trans.o(.text)
+		*spu_malloc.o(.text)
+		*libgte_a.o(.text)
+		*gte_fog.o(.text)
+		*libgte_b.o(.text)
+		*gpu_sys.o(.text)
+		*gpu_ext.o(.text)
+		*gpu_tim.o(.text)
+		*gpu_prim.o(.text)
+		*gpu_ascii.o(.text)
+		*gpu_sjis.o(.text)
+		*etc_intr.o(.text)
+		*etc_vmode.o(.text)
+		*etc_vsync.o(.text)
+		*etc_intr_vb.o(.text)
+		*etc_intr_dma.o(.text)
+		*pal_libapi.o(.text)
+		. = ALIGN(16);
+	}
+
+	.rodata : SUBALIGN(16) {
+		*pal_main.o(.rodata*)
+		*pal_3d.o(.rodata*)
+		*pal_cd.o(.rodata*)
+		*pal_snd.o(.rodata*)
+		*pal_license.o(.rodata*)
+		*krom2tim.o(.rodata*)
+		*gpu_sys.o(.rodata*)
+		*gpu_ext.o(.rodata*)
+		*gpu_tim.o(.rodata*)
+		*gpu_prim.o(.rodata*)
+		*gpu_ascii.o(.rodata*)
+		*gpu_sjis.o(.rodata*)
+		*etc_intr.o(.rodata*)
+		*etc_vmode.o(.rodata*)
+		*etc_vsync.o(.rodata*)
+		*etc_intr_vb.o(.rodata*)
+		*etc_intr_dma.o(.rodata*)
+		. = ALIGN(16);
+	}
+
+	.data : {
+		*pal_main.o(.data)
+		. = ALIGN(16);
+		*pal_assets.o(.data.asset_tmd)
+		*pal_3d.o(.data)
+		. = ALIGN(16);
+		*pal_assets.o(.data.asset_vab)
+		*pal_snd.o(.data)
+		. = ALIGN(16);
+		*pal_assets.o(.data.asset_tim)
+		*pal_license.o(.data)
+		. = ALIGN(16);
+		*krom2tim.o(.data)
+		. = ALIGN(16);
+		*cd_low.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*snd_vm.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*snd_mvol.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*snd_vol.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*snd_attr.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*spu_init.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*spu_core.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*spu_reverb.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*spu_trans.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*spu_malloc.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*libgte_a.o(.data)
+		. = ALIGN(16);
+		*pal_assets.o(.data.gte_marker)
+		*gpu_sys.o(.data)
+		. = ALIGN(16);
+		*gpu_sjis.o(.data)
+		. = ALIGN(16);
+		*gpu_ascii.o(.data)
+		. = ALIGN(16);
+		*pal_assets.o(.data.libetc_copy)
+		*etc_intr.o(.data)
+		. = ALIGN(16);
+		*pal_assets.o(.data.etc_marker)
+		*etc_vmode.o(.data)
+		. = ALIGN(16);
+		*etc_vsync.o(.data)
+		. = ALIGN(16);
+		*etc_intr_vb.o(.data)
+		. = ALIGN(16);
+		*etc_intr_dma.o(.data)
+		. = ALIGN(16);
+	}
+
+	.bss (NOLOAD) : {
+		*(.bss*)
+		*(.sbss*)
+		*(COMMON)
+	}
+
+	/DISCARD/ : {
+		*(.MIPS.abiflags)
+		*(.pdr)
+		*(.gnu.attributes)
+		*(.reginfo)
+		*(.mdebug*)
+		*(.comment)
+		*(.note*)
+	}
+}

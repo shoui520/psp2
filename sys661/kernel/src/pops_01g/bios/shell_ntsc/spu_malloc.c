@@ -287,7 +287,8 @@ _spu_gc_spu(void)
 				break;
 			if ((g_spuMallocTbl[j].addr & SPU_MALLOC_ADDR_MASK) <
 			    (g_spuMallocTbl[i].addr & SPU_MALLOC_ADDR_MASK)) {
-				struct spu_mblock tmp = g_spuMallocTbl[i];
+				struct spu_mblock tmp;
+				tmp = g_spuMallocTbl[i];
 				g_spuMallocTbl[i] = g_spuMallocTbl[j];
 				g_spuMallocTbl[j] = tmp;
 			}
