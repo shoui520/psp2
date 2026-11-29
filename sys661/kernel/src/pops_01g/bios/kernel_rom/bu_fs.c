@@ -873,24 +873,25 @@ struct DirEntry *dev_bu_firstfile(struct FCB *fcb, char *pat, struct DirEntry *d
 
 static int bu_find_file(int chan, int start_idx, char *pat)
 {
-	int i;
+	struct BuDirEntry *dir;
 	struct BuDirEntry *entry;
 
-	for (i = start_idx; i < 15; i++) {
-		entry = &g_card_dir[chan / 16][i];
+	dir = g_card_dir[chan / 16];
+	for (; start_idx < 15; start_idx++) {
+		entry = &dir[start_idx];
 		if (_c0_1b() == 0) {
 			if (entry->state == 0x51 &&
 			    strlen(entry->name) != 0 &&
 			    bu_match_pattern(entry->name, pat) != 0) {
-				g_card_find_idx = i;
-				return i;
+				g_card_find_idx = start_idx;
+				return start_idx;
 			}
 		} else {
 			if (entry->state == 0xa1 &&
 			    strlen(entry->name) != 0 &&
 			    bu_match_pattern(entry->name, pat) != 0) {
-				g_card_find_idx = i;
-				return i;
+				g_card_find_idx = start_idx;
+				return start_idx;
 			}
 		}
 	}
