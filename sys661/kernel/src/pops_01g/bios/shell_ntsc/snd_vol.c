@@ -15,9 +15,10 @@ typedef struct {
 	short ext_l, ext_r;
 	long ext_reverb;
 	long ext_mix;
+	long pad[4];
 } SPU_COMMON_ATTR;
 
-extern long _spu_set_common_attr(int mode, int cmd, void *arg);
+extern long _spu_ioctl(int mode, int cmd, void *arg);
 
 void
 SsSetSerialVol(char s_num, short voll, short volr)
@@ -34,5 +35,5 @@ SsSetSerialVol(char s_num, short voll, short volr)
 		attr.ext_l = voll;
 		attr.ext_r = volr;
 	}
-	_spu_set_common_attr(0, 0x100, &attr);
+	_spu_ioctl(0, 0x100, &attr);
 }

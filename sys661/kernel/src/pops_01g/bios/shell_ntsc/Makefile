@@ -70,11 +70,11 @@ $(OUT_DIR)/logo_snd.o: logo_snd.c psx_shell.h | $(OUT_DIR)
 $(OUT_DIR)/krom2tim.o: krom2tim.c psx_shell.h | $(OUT_DIR)
 	$(GCC) $(CFLAGS_O3) -c -o $@ $<
 $(OUT_DIR)/cd_low.o: cd_low.c psx_shell.h | $(OUT_DIR)
-	$(GCC) $(CFLAGS_O3) -c -o $@ $<
+	$(GCC) $(CFLAGS_O2R) -c -o $@ $<
 $(OUT_DIR)/snd_vol.o: snd_vol.c psx_shell.h | $(OUT_DIR)
 	$(GCC) $(CFLAGS_O2R) -c -o $@ $<
 $(OUT_DIR)/snd_vm.o: snd_vm.c psx_shell.h | $(OUT_DIR)
-	$(GCC) $(CFLAGS_O3) -c -o $@ $<
+	$(GCC) $(CFLAGS_O2R) -c -o $@ $<
 $(OUT_DIR)/snd_mvol.o: snd_mvol.c psx_shell.h | $(OUT_DIR)
 	$(GCC) $(CFLAGS_O2R) -c -o $@ $<
 $(OUT_DIR)/snd_attr.o: snd_attr.c psx_shell.h | $(OUT_DIR)

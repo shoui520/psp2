@@ -193,11 +193,17 @@ static u_long g_vabSpuAddr[1];
 static u_long g_vabSpuSize[1];
 static char g_spuMallocRec[16];
 
-static void SsVmDoAllocate(int n, u_short pitch);
-static int SsVmAllocVoice();
+void SsVmDoAllocate(int n, u_short pitch);
+int SsVmAllocVoice();
 int SsVmKeyOff(short seq, short vabid, short prog, u_short note);
 
-static int
+#ifdef __GNUC__
+#define VM_INLINE static __inline__
+#else
+#define VM_INLINE static
+#endif
+
+VM_INLINE int
 vm_select_vab(short vabid, short prog)
 {
 	if (vabid != 0 || g_vabState[0] != 1 || prog >= g_vabMaxProg)
@@ -618,7 +624,7 @@ SsVabClose(short vabid)
 	}
 }
 
-static short
+VM_INLINE short
 vab_trans_body(u_char *addr, short vabid)
 {
 	if ((u_short)vabid >= 2)
@@ -747,7 +753,7 @@ SsVmFlush(void)
 }
 
 /* 0x800363F8 */
-static void
+void
 SsVmDoAllocate(int n, u_short pitch)
 {
 	u_long vl, vr;
@@ -810,7 +816,7 @@ SsVmDoAllocate(int n, u_short pitch)
 }
 
 /* 0x8003671C */
-static int
+int
 SsVmAllocVoice(void)
 {
 	int best_off_prior = 0xffff;

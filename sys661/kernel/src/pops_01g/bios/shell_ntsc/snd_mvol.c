@@ -8,10 +8,10 @@
 typedef struct {
 	u_long mask;
 	short mvol_l, mvol_r;
-	short pad[16];
+	short pad[24];
 } SPU_MVOL_ATTR;
 
-extern long _spu_set_common_attr(int mode, int cmd, void *arg);
+extern long _spu_ioctl(int mode, int cmd, void *arg);
 
 void
 SsSetMVol(short voll, short volr)
@@ -21,5 +21,5 @@ SsSetMVol(short voll, short volr)
 	attr.mask = 3;
 	attr.mvol_l = voll * 129;
 	attr.mvol_r = volr * 129;
-	_spu_set_common_attr(0, 0x100, &attr);
+	_spu_ioctl(0, 0x100, &attr);
 }
