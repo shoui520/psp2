@@ -1,5 +1,5 @@
-Sony's changes to NetBSD's sys/lib (libkern, libsa), usr.bin/ftp's complete.c and libc's
-qsort.c for NBL, the CP's boot loader.
+Sony's changes to NetBSD's sys/lib (libkern, libsa), sys/ddb's line editor, usr.bin/ftp's
+complete.c and libc's qsort.c for NBL, the CP's boot loader.
 Applied with patch --strip=1 in the vendored tree's folder (contrib/cp/netbsd-current-20021111).
 
 arm/endian_machdep.h: htonl, htons, ntohl and ntohs are not macros. Every caller in stage 2
@@ -126,6 +126,19 @@ of a written file whose last block was full sends the empty block that ends the 
 seek() of a written file is EINVAL. Sony built it with the C library's packed <arpa/tftp.h>
 (glibc 2.7, contrib/cp/glibc-2.7).
 
+
+ddb/db_input.c, db_output.c, db_output.h: NBL's shell reads its command lines with ddb's line
+editor, db_readline(), and keeps ddb's output code, without the rest of ddb. They build on libsa
+(cnputc and cngetc are its putchar and getchar) and libkern's isalpha and isdigit; db_printf is
+printf, and db_error() prints "db_error: " and its message and stops, as there is no command
+loop to go back to. db_radix (16) is defined in db_output.c, with no db_lex.c. The build gives
+db_input.c a history of 1024 bytes (DDB_HISTORY_SIZE) and db_output.c no pager (DB_MAX_LINE 0).
+db_readline() adds Meta keys after ESC (b, f and d: back up, forward and erase a word, a word
+being letters and digits) and the cursor keys (ESC [ A, B, C, D: ^P, ^N, ^F, ^B); Tab completes
+the command (the first word) or the file name at the cursor with complete.c, writing the rest of
+a single name into the line and, after a list, the prompt "NBL> " and the line again. A line is
+compared with the previous one a character at a time, and the history's last-line pointer wraps
+after the line's terminating NUL too.
 
 --- a/sys/arch/arm/include/endian_machdep.h
 +++ b/sys/arch/arm/include/endian_machdep.h
@@ -2667,3 +2680,284 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  loop:	SWAPINIT(a, es);
  	swap_cnt = 0;
  	if (n < 7) {
+--- a/sys/ddb/db_input.c
++++ b/sys/ddb/db_input.c
+@@ -32,19 +32,16 @@
+ #include <sys/cdefs.h>
+ __KERNEL_RCSID(0, "$NetBSD: db_input.c,v 1.19 2002/11/04 06:24:41 itohy Exp $");
+ 
+-#include "opt_ddbparam.h"
++#include <sys/types.h>
++#include <lib/libkern/libkern.h>
+ 
+-#include <sys/param.h>
+-#include <sys/proc.h>
+-
+-#include <machine/db_machdep.h>
++#include "stand.h"
++#include "cmd.h"
+ 
+ #include <ddb/db_output.h>
+-#include <ddb/db_command.h>
+-#include <ddb/db_sym.h>
+-#include <ddb/db_extern.h>
+ 
+-#include <dev/cons.h>
++#define	cnputc		putchar
++#define	cngetc		getchar
+ 
+ #ifndef DDB_HISTORY_SIZE
+ #define DDB_HISTORY_SIZE 0
+@@ -59,6 +56,8 @@
+  * since input always ends with a new-line.  We just
+  * reset the line position at the end.
+  */
++static int	db_csi;		/* ESC [ read: a cursor key follows */
++static int	db_escape;	/* ESC read: a Meta key follows */
+ static char    *db_lbuf_start;	/* start of input line buffer */
+ static char    *db_lbuf_end;	/* end of input line buffer */
+ static char    *db_lc;		/* current character */
+@@ -76,6 +75,8 @@
+ #define	isspace(c)	((c) == ' ' || (c) == '\t')
+ #define	BLANK		' '
+ #define	BACKUP		'\b'
++#define	ESC		'\033'
++#define	isalnum(c)	(isalpha(c) || isdigit(c))
+ 
+ static int	cnmaygetc(void);
+ static void	db_putstring(char *, int);
+@@ -152,6 +153,65 @@
+ static int
+ db_inputchar(int c)
+ {
++	int argc = 0, argo = -1;
++
++	if (db_escape) {
++		/* Meta keys: words are letters and digits */
++		db_escape = 0;
++		switch (c) {
++		case 'b':
++			/* back up one word */
++			while (db_lc > db_lbuf_start && !isalnum(db_lc[-1])) {
++				cnputc(BACKUP);
++				db_lc--;
++			}
++			while (db_lc > db_lbuf_start && isalnum(db_lc[-1])) {
++				cnputc(BACKUP);
++				db_lc--;
++			}
++			break;
++		case 'f':
++			/* forward one word */
++			while (db_lc < db_le && !isalnum(*db_lc)) {
++				cnputc(*db_lc);
++				db_lc++;
++			}
++			while (db_lc < db_le && isalnum(*db_lc)) {
++				cnputc(*db_lc);
++				db_lc++;
++			}
++			break;
++		case 'd':
++			/* erase next word */
++			while (db_lc < db_le && !isalnum(*db_lc))
++				db_delete(1, DEL_FWD);
++			while (db_lc < db_le && isalnum(*db_lc))
++				db_delete(1, DEL_FWD);
++			break;
++		case '[':
++			db_csi = 1;
++			break;
++		}
++		return (0);
++	}
++	if (db_csi) {
++		/* the cursor keys */
++		db_csi = 0;
++		switch (c) {
++		case 'A':
++			c = CTRL('p');
++			break;
++		case 'B':
++			c = CTRL('n');
++			break;
++		case 'C':
++			c = CTRL('f');
++			break;
++		case 'D':
++			c = CTRL('b');
++			break;
++		}
++	}
+ 	switch (c) {
+ 	case CTRL('b'):
+ 		/* back up one character */
+@@ -291,20 +351,20 @@
+ 			/* Is it unmodified */
+ 			for (pp = db_history_prev, pc = db_lbuf_start;
+ 			     pc != db_le && *pp; pp++, pc++) {
+-				if (*pp != *pc)
+-					break;
+-				if (++pp == db_history + db_history_size) {
++				if (pp == db_history + db_history_size) {
+ 					pp = db_history;
+ 				}
+-				if (++pc == db_history + db_history_size) {
++				if (pc == db_history + db_history_size) {
+ 					pc = db_history;
+ 				}
++				if (*pp != *pc)
++					break;
+ 			}
+ 			if (!*pp && pc == db_le) {
+ 				/* Repeted previous line, not saved */
+ 				db_history_curr = db_history_last;
+ 				*db_le++ = c;
+-				return (TRUE);
++				return (1);
+ 			}
+ 		}
+ 		if (db_le != db_lbuf_start) {
+@@ -318,11 +378,68 @@
+ 				}
+ 			}
+ 			*db_history_last++ = '\0';
++			if (db_history_last == db_history + db_history_size) {
++				db_history_last = db_history;
++			}
+ 		}
+ 		db_history_curr = db_history_last;
+ #endif
+ 		*db_le++ = c;
+ 		return (1);
++	case '\t':
++		/* complete the command or the file name at the cursor */
++		{
++			char *argv[MAXARGS];
++			char *p, *q;
++			size_t len, n, tail;
++			int i, count;
++
++			for (i = 0; i < MAXARGS; i++)
++				argv[i] = argbuf[i];
++			*db_le = '\0';
++			makeargv(db_lbuf_start, argv, db_lc, &argc, &argo);
++			if (argo == -1) {
++				len = 0;
++				argv[argc][0] = '\0';
++				argo = 0;
++			} else {
++				len = strlen(argv[argc]);
++				for (i = argo; i < len; i++) {
++					c = argv[argc][i];
++					*db_lc++ = c;
++					cnputc(c);
++				}
++			}
++			if (argc == 0)
++				count = complete_command(argv[0], 0);
++			else
++				count = complete_filename(argv[argc], 0);
++			if (count == 1) {
++				/* one name: insert the rest of it */
++				p = argv[argc] + len;
++				tail = db_le - db_lc;
++				n = strlen(p);
++				for (i = 0, q = db_le - 1; i < tail; i++, q--)
++					q[n] = *q;
++				db_le += n;
++				for (i = 0; i < n; i++) {
++					c = p[i];
++					*db_lc++ = c;
++					cnputc(c);
++				}
++				db_putstring(db_lc, db_le - db_lc);
++				db_putnchars(BACKUP, db_le - db_lc);
++			} else if (count > 1) {
++				/* the names were listed: show the line again */
++				printf("NBL> ");
++				db_putstring(db_lbuf_start, db_le - db_lbuf_start);
++				db_putnchars(BACKUP, db_le - db_lc);
++			}
++		}
++		break;
++	case ESC:
++		db_escape = 1;
++		break;
+ 	default:
+ 		if (db_le == db_lbuf_end) {
+ 			cnputc('\007');
+--- a/sys/ddb/db_output.c
++++ b/sys/ddb/db_output.c
+@@ -33,20 +33,14 @@
+ #include <sys/cdefs.h>
+ __KERNEL_RCSID(0, "$NetBSD: db_output.c,v 1.27 2002/02/15 07:33:51 simonb Exp $");
+ 
+-#include <sys/param.h>
+-#include <sys/systm.h>
++#include <sys/types.h>
+ 
+-#include <machine/stdarg.h>
++#include "stand.h"
+ 
+-#include <dev/cons.h>
+-
+-#include <machine/db_machdep.h>
+-
+-#include <ddb/db_command.h>
+ #include <ddb/db_output.h>
+-#include <ddb/db_interface.h>
+-#include <ddb/db_sym.h>
+-#include <ddb/db_extern.h>
++
++#define	cnputc		putchar
++#define	cngetc		getchar
+ 
+ /*
+  *	Character output - tracks position in line.
+@@ -76,6 +70,7 @@
+ int	db_tab_stop_width = 8;			/* how wide are tab stops? */
+ int	db_max_line = DB_MAX_LINE;		/* output max lines */
+ int	db_max_width = DB_MAX_WIDTH;		/* output line width */
++int	db_radix = 16;				/* radix of numbers */
+ 
+ static int	db_output_position = 0;		/* output column */
+ static int	db_last_non_space = 0;		/* last non-space character */
+--- a/sys/ddb/db_output.h
++++ b/sys/ddb/db_output.h
+@@ -35,18 +35,32 @@
+ void	db_force_whitespace(void);
+ void	db_putchar(int);
+ int	db_print_position(void);
+-void	db_printf(const char *, ...)
+-	    __attribute__((__format__(__printf__,1,2)));
+-void	db_vprintf __P((const char *, _BSD_VA_LIST_));
++#define	db_printf	printf
+ void	db_format_radix(char *, size_t, quad_t, int);
+ void	db_format_hex(char *, size_t, quad_t, int);
+ void	db_end_line(void);
+ 
++/* db_input.c */
++int	db_readline(char *, int);
++void	db_check_interrupt(void);
++
+ extern int	db_max_line;
+ extern int	db_max_width;
+ extern int	db_output_line;
+ extern int	db_radix;
+ extern int	db_tab_stop_width;
+ 
++/* no command loop to go back to: report and stop */
++static __inline void
++db_error(char *s)
++{
++
++	printf("db_error: ");
++	if (s)
++		printf(s);
++	for (;;)
++		continue;
++}
++
+ #define	DB_NEXT_TAB(i) \
+ 	((((i) + db_tab_stop_width) / db_tab_stop_width) * db_tab_stop_width)

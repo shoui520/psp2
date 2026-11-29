@@ -13,8 +13,15 @@ struct cmd {
 	const char	**c_examples;
 };
 
+#define	MAXARGS		20	/* "Too many arguments. (Max. %d)" */
+#define	MAXARGLEN	256	/* an argument's buffer */
+
 extern int ncmds;		/* the commands in cmdtab[] */
 extern struct cmd cmdtab[];
+
+/* the arguments of a command line, and splitting one */
+extern char argbuf[MAXARGS][MAXARGLEN];
+int	makeargv __P((char *, char **, char *, int *, int *));
 
 /* complete.c */
 int	complete_command __P((char *, int));

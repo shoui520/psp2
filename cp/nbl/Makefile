@@ -5,8 +5,9 @@
 #
 # Stage 2 runs at 0xc1f01000 (DRAM 0x31f01000, mapped by its start code). It is Sony's code
 # on open-source libraries, each built from its pristine release:
-#   NetBSD-current's libkern and libsa of 2002-11 (contrib/cp/netbsd-current-20021111, with Sony's
-#   netbsd-current-20021111-nbl.patch), and glibc 2.7's <arpa/tftp.h> (contrib/cp/glibc-2.7)
+#   NetBSD-current's libkern, libsa and ddb's line editor of 2002-11
+#   (contrib/cp/netbsd-current-20021111, with Sony's netbsd-current-20021111-nbl.patch), and
+#   glibc 2.7's <arpa/tftp.h> (contrib/cp/glibc-2.7)
 #   zlib 1.1.4 (contrib/cp/zlib-1.1.4, with Sony's zlib-1.1.4-nbl.patch): adler32, crc32 and
 #   the decompressor
 #   OpenSSL 0.9.8k (contrib/cp/openssl-0.9.8k, with Sony's openssl-0.9.8k-nbl.patch): bn, rsa
@@ -94,9 +95,16 @@ $(NB_O)/sb/alloc.o $(NB_O)/sb/cons.o $(NB_O)/sb/env.o $(NB_O)/sb/load_srec.o $(N
 UVFAT_O := $(O)/uvfat
 UVFAT_OBJS := uvfat.o uvfat_if.o uvfat_port.o uvfat_rawio.o uvfat_util.o
 
+# ddb's line editor and output code, the shell's, after UVFAT: built in the patched tree's sys/ddb
+# with a history of 1024 bytes and no pager
+DDB_OBJS := db_input.o db_output.o
+DDB_FLAGS := -DDDB_HISTORY_SIZE=1024 -DDB_MAX_LINE=0 -I$(abspath $(NB_O))/sys/lib/libsa \
+	-I$(CURDIR)/libsa
+
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
 	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(ZLIB_O)/,$(ZLIB_OBJS)) \
-	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS)) $(addprefix $(UVFAT_O)/,$(UVFAT_OBJS))
+	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS)) $(addprefix $(UVFAT_O)/,$(UVFAT_OBJS)) \
+	$(addprefix $(NB_O)/ddb/,$(DDB_OBJS))
 
 all: objs
 
@@ -159,6 +167,10 @@ $(addprefix $(UVFAT_O)/,$(UVFAT_OBJS)): $(UVFAT_O)/%.o: uvfat/%.c $(NB_O)/.patch
 	@mkdir -p $(dir $@)
 	cd uvfat && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
 		-c $*.c -o $(abspath $@)
+
+$(addprefix $(NB_O)/ddb/,$(DDB_OBJS)): $(NB_O)/ddb/%.o: $(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd $(NB_O)/sys/ddb && $(CC) $(CFLAGS) $(SA_FLAGS) $(DDB_FLAGS) -c $*.c -o $(abspath $@)
 
 $(SSL_O)/.patched: $(SSL_PATCH)
 	rm -rf $(SSL_O) && mkdir -p $(SSL_O)/include/openssl
