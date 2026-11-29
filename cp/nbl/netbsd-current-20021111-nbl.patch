@@ -1,4 +1,5 @@
-Sony's changes to NetBSD's sys/lib (libkern, libsa) for NBL, the CP's boot loader.
+Sony's changes to NetBSD's sys/lib (libkern, libsa) and usr.bin/ftp's complete.c for NBL, the
+CP's boot loader.
 Applied with patch --strip=1 in the vendored tree's folder (contrib/cp/netbsd-current-20021111).
 
 arm/endian_machdep.h: htonl, htons, ntohl and ntohs are not macros. Every caller in stage 2
@@ -20,8 +21,10 @@ and the device's type; struct open_file the unit a device opened (f_devunit, set
 device) and three more words. Two more open flags: F_NOINFLATE (0x200), a file read as stored,
 not inflated by cread, and F_VOLUME (0x800), a device opened with a file system but no file
 name. stand.h declares Sony's atoi(), basename() and suffixcmp(), the humanize_number() and
-format_bytes() of format_bytes.c, and alloc.c's second heap (setsheap(), salloc(), sfree()),
-and setheap() whatever HEAP_VARIABLE says.
+format_bytes() of format_bytes.c, alloc.c's second heap (setsheap(), salloc(), sfree()),
+setheap() whatever HEAP_VARIABLE says, the directory calls (opendir(), readdir() of a name and
+its stat, closedir()), chmod(), chown() and qsort(), and NBL's message macro, " # [file.c]
+function():line: ".
 
 libsa/netif.h, netif.c: a network driver has a shutdown method (and two more words, unused),
 each of its interfaces records which of its units were opened (dif_active), and a netif knows
@@ -37,8 +40,9 @@ sendudp() routes by its interface's netmask and gateway, and fails when arpwhoha
 address.
 
 Stage 2 links NetBSD's libsa in two runs. The second, after Sony's files of the same folder
-in alphabetical order (alloc, bootp, close ...), is built without automatic inlining
-(-fno-inline-functions) and in source order (-fno-unit-at-a-time).
+in alphabetical order (alloc, bootp, chmod, chown, clock_subr, close, closedir, complete ...),
+is built without automatic inlining (-fno-inline-functions) and with SUPPORT_DHCP; alloc.c
+also in source order (-fno-unit-at-a-time). sys/dev's clock_subr.c is in it unchanged.
 
 libsa/alloc.c: two heaps, the program's (setheap(), alloc(), free()) and a large one for
 images and buffers (setsheap(), salloc(), sfree()). Blocks are aligned to 8 bytes; a free block
@@ -46,9 +50,24 @@ is reused when it fits exactly, or when the best fit is under 4 KiB or at most t
 "heap(%d) full" names the heap. free() and sfree() ignore an address outside their heap after
 a message.
 
+libsa/bootp.c: the addresses are its interface's (index nif_index), and the transaction ID is
+taken from the last four bytes of the interface's MAC address. A server address already set is
+kept; the root address defaults to the server's. bootp() prints the address and mask it got
+("'myip' is", "'serverip' is", "mask:") and a bad subnet mask, and net_open's list gains the
+root address before the server address.
+
 libsa/close.c: a volume (F_VOLUME) has no file system close.
 
 libsa/arp.c: arpwhohas() returns NULL, after a message, where NetBSD panics.
+
+usr.bin/ftp/complete.c: the shell's completion. complete_command() and complete_filename() are
+called with the word to complete and whether to list the choices; a unique choice or a longer
+common prefix is appended to the word (with a backslash before white space), otherwise the
+choices are listed, sorted, on one line, and the result is their number (1 for an insertion, 0
+for none). complete_filename() completes a device ("mmc"), a device's file system ("mmc:uvfat")
+or a path in it, read with opendir() and readdir() (whose directory names end in '/'), and
+keeps the names in a 4 KiB pool instead of strdup(). There is no editline, globbing, option or
+remote completion.
 
 libsa/cread.c: open() reads a mode without F_READ or F_WRITE as F_READ, and inflates only
 files opened for reading without F_NOINFLATE; close(), read() and lseek() pass F_NOINFLATE
@@ -219,8 +238,11 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  struct	disklabel;
  char	*getdisklabel __P((const char *, struct disklabel *));
  int	dkcksum __P((struct disklabel *));
-@@ -227,6 +248,11 @@
+@@ -225,8 +246,14 @@
+ int	vsprintf __P((char *, const char *, _BSD_VA_LIST_));
+ int	vsnprintf __P((char *, size_t, const char *, _BSD_VA_LIST_));
  void	twiddle __P((void));
++void	qsort __P((void *, size_t, size_t, int (*)(const void *, const void *)));
  void	gets __P((char *));
  int	getfile __P((char *prompt, int mode));
 +int	atoi __P((const char *));
@@ -231,6 +253,22 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  char	*strerror __P((int));
  __dead void	exit __P((int)) __attribute__((noreturn));
  __dead void	panic __P((const char *, ...)) __attribute__((noreturn));
+@@ -245,6 +272,15 @@
+ int	ioctl __P((int, u_long, char *));
+ int	stat __P((const char *, struct stat *));
+ int	fstat __P((int, struct stat *));
++int	opendir __P((const char *));
++int	readdir __P((int, char *, struct stat *));
++int	closedir __P((int));
++int	chmod __P((const char *, int));
++int	chown __P((const char *, int, int));
++
++/* NBL's error message: " # [file.c] function():line: ..." */
++#define	NBL_ERR(fmt, args...) \
++	printf(" # [" __FILE__ "] %s():%d: " fmt, __func__, __LINE__, ##args)
+ 
+ extern int opterr, optind, optopt, optreset;
+ extern char *optarg;
 --- a/sys/lib/libsa/netif.h
 +++ b/sys/lib/libsa/netif.h
 @@ -14,6 +14,8 @@
@@ -539,6 +577,162 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  	}
  
  	/* Store ethernet address in cache */
+--- a/sys/lib/libsa/bootp.c
++++ b/sys/lib/libsa/bootp.c
+@@ -54,7 +54,6 @@
+ #include "netif.h"
+ #include "bootp.h"
+ 
+-struct in_addr servip;
+ #ifdef SUPPORT_LINUX
+ char linuxcmdline[256];
+ #ifndef TAG_LINUX_CMDLINE
+@@ -74,7 +73,7 @@
+ /* Local forwards */
+ static	ssize_t bootpsend __P((struct iodesc *, void *, size_t));
+ static	ssize_t bootprecv __P((struct iodesc *, void *, size_t, time_t));
+-static	int vend_rfc1048 __P((u_char *, u_int));
++static	int vend_rfc1048 __P((struct iodesc *, u_char *, u_int));
+ #ifdef BOOTP_VEND_CMU
+ static	void vend_cmu __P((u_char *));
+ #endif
+@@ -97,6 +96,7 @@
+ {
+ 	struct iodesc *d;
+ 	struct bootp *bp;
++	int index;
+ 	struct {
+ 		u_char header[HEADER_SIZE];
+ 		struct bootp wbootp;
+@@ -121,6 +121,7 @@
+ 		printf("bootp: bad socket. %d\n", sock);
+ 		return;
+ 	}
++	index = d->io_netif->nif_index;
+ #ifdef BOOTP_DEBUG
+  	if (debug)
+ 		printf("bootp: d=%lx\n", (long)d);
+@@ -132,6 +133,7 @@
+ 	bp->bp_op = BOOTREQUEST;
+ 	bp->bp_htype = 1;		/* 10Mb Ethernet (48 bits) */
+ 	bp->bp_hlen = 6;
++	bcopy(&d->myea[2], &d->xid, sizeof(d->xid));
+ 	bp->bp_xid = htonl(d->xid);
+ 	MACPY(d->myea, bp->bp_chaddr);
+ 	strncpy(bp->bp_file, bootfile, sizeof(bp->bp_file));
+@@ -207,16 +209,19 @@
+ 	}
+ #endif
+ 
+-	myip = d->myip = rbuf.rbootp.bp_yiaddr;
+-	servip = rbuf.rbootp.bp_siaddr;
++	myip[index] = d->myip = rbuf.rbootp.bp_yiaddr;
++	printf("%s: 'myip' is %s\n", __func__, inet_ntoa(myip[index]));
++	if (servip[index].s_addr == INADDR_ANY)
++		servip[index] = rbuf.rbootp.bp_siaddr;
++	printf("'serverip' is %s\n", inet_ntoa(servip[index]));
+ 	if (rootip.s_addr == INADDR_ANY)
+-		rootip = servip;
++		rootip = servip[index];
+ 	bcopy(rbuf.rbootp.bp_file, bootfile, sizeof(bootfile));
+ 	bootfile[sizeof(bootfile) - 1] = '\0';
+ 
+-	if (IN_CLASSA(myip.s_addr))
++	if (IN_CLASSA(myip[index].s_addr))
+ 		nmask = IN_CLASSA_NET;
+-	else if (IN_CLASSB(myip.s_addr))
++	else if (IN_CLASSB(myip[index].s_addr))
+ 		nmask = IN_CLASSB_NET;
+ 	else
+ 		nmask = IN_CLASSC_NET;
+@@ -227,24 +232,18 @@
+ 
+ 	/* Check subnet mask against net mask; toss if bogus */
+ 	if ((nmask & smask) != nmask) {
+-#ifdef BOOTP_DEBUG
+-		if (debug)
+-			printf("subnet mask (%s) bad\n", intoa(smask));
+-#endif
++		printf("subnet mask (%s) bad, got natural mask\n", intoa(smask));
+ 		smask = 0;
+ 	}
+ 
+ 	/* Get subnet (or natural net) mask */
+-	netmask = nmask;
++	netmask[index] = nmask;
+ 	if (smask)
+-		netmask = smask;
+-#ifdef BOOTP_DEBUG
+-	if (debug)
+-		printf("mask: %s\n", intoa(netmask));
+-#endif
++		netmask[index] = smask;
++	printf("%s: mask: %s\n", __func__, intoa(netmask[index]));
+ 
+ 	/* We need a gateway if root is on a different net */
+-	if (!SAMENET(myip, rootip, netmask)) {
++	if (!SAMENET(myip[index], rootip, netmask[index])) {
+ #ifdef BOOTP_DEBUG
+ 		if (debug)
+ 			printf("need gateway for root ip\n");
+@@ -252,20 +251,21 @@
+ 	}
+ 
+ 	/* Toss gateway if on a different net */
+-	if (!SAMENET(myip, gateip, netmask)) {
++	if (!SAMENET(myip[index], gateip[index], netmask[index])) {
+ #ifdef BOOTP_DEBUG
+ 		if (debug)
+-			printf("gateway ip (%s) bad\n", inet_ntoa(gateip));
++			printf("gateway ip (%s) bad\n", inet_ntoa(gateip[index]));
+ #endif
+-		gateip.s_addr = 0;
++		gateip[index].s_addr = 0;
+ 	}
+ 
+-	printf("net_open: client addr: %s\n", inet_ntoa(myip));
++	printf("net_open: client addr: %s\n", inet_ntoa(myip[index]));
+ 	if (smask)
+ 		printf("net_open: subnet mask: %s\n", intoa(smask));
+-	if (gateip.s_addr != 0)
+-		printf("net_open: net gateway: %s\n", inet_ntoa(gateip));
+-	printf("net_open: server addr: %s\n", inet_ntoa(rootip));
++	if (gateip[index].s_addr != 0)
++		printf("net_open: net gateway: %s\n", inet_ntoa(gateip[index]));
++	printf("net_open: root addr: %s\n", inet_ntoa(rootip));
++	printf("net_open: server addr: %s\n", inet_ntoa(servip[index]));
+ 	if (rootpath[0] != '\0')
+ 		printf("net_open: server path: %s\n", rootpath);
+ 	if (bootfile[0] != '\0')
+@@ -348,7 +348,7 @@
+ 
+ 	/* Suck out vendor info */
+ 	if (bcmp(vm_rfc1048, bp->bp_vend, sizeof(vm_rfc1048)) == 0) {
+-		if (vend_rfc1048(bp->bp_vend, sizeof(bp->bp_vend)) != 0)
++		if (vend_rfc1048(d, bp->bp_vend, sizeof(bp->bp_vend)) != 0)
+ 			goto bad;
+ 	}
+ #ifdef BOOTP_VEND_CMU
+@@ -365,7 +365,8 @@
+ }
+ 
+ static int
+-vend_rfc1048(cp, len)
++vend_rfc1048(d, cp, len)
++	struct iodesc *d;
+ 	u_char *cp;
+ 	u_int len;
+ {
+@@ -392,7 +393,8 @@
+ 			bcopy(cp, &smask, sizeof(smask));
+ 		}
+ 		if (tag == TAG_GATEWAY) {
+-			bcopy(cp, &gateip.s_addr, sizeof(gateip.s_addr));
++			bcopy(cp, &gateip[d->io_netif->nif_index].s_addr,
++			    sizeof(gateip[d->io_netif->nif_index].s_addr));
+ 		}
+ 		if (tag == TAG_SWAPSERVER) {
+ 			/* let it override bp_siaddr */
 --- a/sys/lib/libsa/close.c
 +++ b/sys/lib/libsa/close.c
 @@ -89,7 +89,8 @@
@@ -1445,3 +1639,520 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
 -	return (0);
 +	return (resid);
  }
+--- a/usr.bin/ftp/complete.c
++++ b/usr.bin/ftp/complete.c
+@@ -47,23 +47,23 @@
+ 
+ #include <sys/stat.h>
+ 
+-#include <ctype.h>
+-#include <err.h>
+-#include <dirent.h>
+-#include <stdio.h>
+-#include <stdlib.h>
+-#include <string.h>
++#include <lib/libkern/libkern.h>
++#include <stringlist.h>
+ 
+-#include "ftp_var.h"
++#include "stand.h"
++#include "cmd.h"
+ 
+ #ifndef NO_EDITCOMPLETE
+ 
++#define	MAXWORDLEN	256	/* a word completed, a directory's path or name */
++
+ static int	     comparstr		(const void *, const void *);
+-static unsigned char complete_ambiguous	(char *, int, StringList *);
+-static unsigned char complete_command	(char *, int);
+-static unsigned char complete_local	(char *, int);
+-static unsigned char complete_option	(char *, int);
+-static unsigned char complete_remote	(char *, int);
++static char	    *localdir_dup	(const char *, int);
++static int	     complete_ambiguous	(char *, int, StringList *);
++
++/* the names of a local directory, for one completion */
++static char localdir[4096];
++static char *localdirp = localdir;
+ 
+ static int
+ comparstr(const void *a, const void *b)
+@@ -72,6 +72,28 @@
+ }
+ 
+ /*
++ * Copy `name' into localdir[]: the copy, or NULL when it is full. reset (1) empties it.
++ */
++static char *
++localdir_dup(const char *name, int reset)
++{
++	char *p = NULL;
++	size_t len;
++
++	if (reset == 1) {
++		localdirp = localdir;
++		return (p);
++	}
++	len = strlen(name) + 1;
++	if (len <= localdir + sizeof(localdir) - localdirp) {
++		strcpy(localdirp, name);
++		p = localdirp;
++		localdirp += len;
++	}
++	return (p);
++}
++
++/*
+  * Determine if complete is ambiguous. If unique, insert.
+  * If no choices, error. If unambiguous prefix, insert that.
+  * Otherwise, list choices. words is assumed to be filtered
+@@ -80,33 +102,32 @@
+  *	word	word which started the match
+  *	list	list by default
+  *	words	stringlist containing possible matches
+- * Returns a result as per el_set(EL_ADDFN, ...)
++ * Returns the number of choices listed, 1 when one was inserted, 0 for none
+  */
+-static unsigned char
++static int
+ complete_ambiguous(char *word, int list, StringList *words)
+ {
+-	char insertstr[MAXPATHLEN];
+-	char *lastmatch, *p;
++	char insertstr[MAXWORDLEN];
++	char *lastmatch;
+ 	int i, j;
+ 	size_t matchlen, wordlen;
+ 
+ 	wordlen = strlen(word);
+ 	if (words->sl_cur == 0)
+-		return (CC_ERROR);	/* no choices available */
++		return (0);	/* no choices available */
+ 
+ 	if (words->sl_cur == 1) {	/* only once choice available */
+-		p = words->sl_str[0] + wordlen;
+-		if (*p == '\0')		/* at end of word? */
+-			return (CC_REFRESH);
+-		ftpvis(insertstr, sizeof(insertstr), p, strlen(p));
+-		if (el_insertstr(el, insertstr) == -1)
+-			return (CC_ERROR);
+-		else
+-			return (CC_REFRESH);
++		for (i = 0, j = 0; words->sl_str[0][i] != '\0'; i++) {
++			if (isspace(words->sl_str[0][i]))
++				insertstr[j++] = '\\';
++			insertstr[j++] = words->sl_str[0][i];
++		}
++		insertstr[j] = '\0';
++		strcat(word, insertstr + wordlen);
++		return (1);
+ 	}
+ 
+ 	if (!list) {
+-		matchlen = 0;
+ 		lastmatch = words->sl_str[0];
+ 		matchlen = strlen(lastmatch);
+ 		for (i = 1 ; i < words->sl_cur ; i++) {
+@@ -117,319 +138,128 @@
+ 				matchlen = j;
+ 		}
+ 		if (matchlen > wordlen) {
+-			ftpvis(insertstr, sizeof(insertstr),
+-			    lastmatch + wordlen, matchlen - wordlen);
+-			if (el_insertstr(el, insertstr) == -1)
+-				return (CC_ERROR);
+-			else
+-				return (CC_REFRESH_BEEP);
++			strncpy(insertstr, lastmatch, matchlen);
++			insertstr[matchlen] = '\0';
++			strcat(word, insertstr + wordlen);
++			return (1);
+ 		}
+ 	}
+ 
+-	putc('\n', ttyout);
++	printf("\n");
+ 	qsort(words->sl_str, words->sl_cur, sizeof(char *), comparstr);
+-	list_vertical(words);
+-	return (CC_REDISPLAY);
++	for (i = 0; i < words->sl_cur; i++)
++		printf(" %s", words->sl_str[i]);
++	printf("\n");
++	return (words->sl_cur);
+ }
+ 
+ /*
+  * Complete a command
+  */
+-static unsigned char
++int
+ complete_command(char *word, int list)
+ {
+-	struct cmd *c;
+ 	StringList *words;
+ 	size_t wordlen;
+-	unsigned char rv;
++	int i, rv;
+ 
+-	words = xsl_init();
++	words = sl_init();
+ 	wordlen = strlen(word);
+ 
+-	for (c = cmdtab; c->c_name != NULL; c++) {
+-		if (wordlen > strlen(c->c_name))
++	for (i = 0; i < ncmds; i++) {
++		if (wordlen > strlen(cmdtab[i].c_name))
+ 			continue;
+-		if (strncmp(word, c->c_name, wordlen) == 0)
+-			xsl_add(words, c->c_name);
++		if (strncmp(word, cmdtab[i].c_name, wordlen) == 0)
++			sl_add(words, cmdtab[i].c_name);
+ 	}
+ 
+ 	rv = complete_ambiguous(word, list, words);
+-	if (rv == CC_REFRESH) {
+-		if (el_insertstr(el, " ") == -1)
+-			rv = CC_ERROR;
+-	}
+ 	sl_free(words, 0);
+ 	return (rv);
+ }
+ 
+ /*
+- * Complete a local file
++ * Complete a file name: "device:", "device:file system:" or "device:file system:path"
+  */
+-static unsigned char
+-complete_local(char *word, int list)
++int
++complete_filename(char *word, int list)
+ {
+ 	StringList *words;
+-	char dir[MAXPATHLEN];
+-	char *file;
+-	DIR *dd;
+-	struct dirent *dp;
+-	unsigned char rv;
++	char dir[MAXWORDLEN], name[MAXWORDLEN];
++	struct stat sb;
++	char *file, *p, *tcp;
++	int ncolon, fd, i, rv;
+ 	size_t len;
+ 
+-	if ((file = strrchr(word, '/')) == NULL) {
+-		dir[0] = '.';
+-		dir[1] = '\0';
+-		file = word;
+-	} else {
+-		if (file == word) {
+-			dir[0] = '/';
+-			dir[1] = '\0';
+-		} else
+-			(void)strlcpy(dir, word, file - word + 1);
+-		file++;
+-	}
+-	if (dir[0] == '~') {
+-		char *p;
+-
+-		if ((p = globulize(dir)) == NULL)
+-			return (CC_ERROR);
+-		(void)strlcpy(dir, p, sizeof(dir));
+-		free(p);
+-	}
+-
+-	if ((dd = opendir(dir)) == NULL)
+-		return (CC_ERROR);
+-
+-	words = xsl_init();
+-	len = strlen(file);
+-
+-	for (dp = readdir(dd); dp != NULL; dp = readdir(dd)) {
+-		if (!strcmp(dp->d_name, ".") || !strcmp(dp->d_name, ".."))
+-			continue;
+-
+-#if defined(DIRENT_MISSING_D_NAMLEN)
+-		if (len > strlen(dp->d_name))
+-			continue;
+-#else
+-		if (len > dp->d_namlen)
+-			continue;
+-#endif
+-		if (strncmp(file, dp->d_name, len) == 0) {
+-			char *tcp;
+-
+-			tcp = xstrdup(dp->d_name);
+-			xsl_add(words, tcp);
+-		}
+-	}
+-	closedir(dd);
+-
+-	rv = complete_ambiguous(file, list, words);
+-	if (rv == CC_REFRESH) {
+-		struct stat sb;
+-		char path[MAXPATHLEN];
+-
+-		(void)strlcpy(path, dir,		sizeof(path));
+-		(void)strlcat(path, "/",		sizeof(path));
+-		(void)strlcat(path, words->sl_str[0],	sizeof(path));
+-
+-		if (stat(path, &sb) >= 0) {
+-			char suffix[2] = " ";
+-
+-			if (S_ISDIR(sb.st_mode))
+-				suffix[0] = '/';
+-			if (el_insertstr(el, suffix) == -1)
+-				rv = CC_ERROR;
++	ncolon = 0;
++	file = word;
++	for (p = word; *p != '\0'; p++)
++		if (*p == ':') {
++			file = p + 1;
++			ncolon++;
++		}
++
++	switch (ncolon) {
++	case 2:		/* a path */
++		if ((p = strrchr(file, '/')) == NULL) {
++			if (*file != '\0')
++				return (0);
++			file[0] = '/';
++			file[1] = '\0';
++			return (1);
+ 		}
+-	}
+-	sl_free(words, 1);
+-	return (rv);
+-}
+-/*
+- * Complete an option
+- */
+-static unsigned char
+-complete_option(char *word, int list)
+-{
+-	struct option *o;
+-	StringList *words;
+-	size_t wordlen;
+-	unsigned char rv;
+-
+-	words = xsl_init();
+-	wordlen = strlen(word);
+-
+-	for (o = optiontab; o->name != NULL; o++) {
+-		if (wordlen > strlen(o->name))
+-			continue;
+-		if (strncmp(word, o->name, wordlen) == 0)
+-			xsl_add(words, o->name);
+-	}
+-
+-	rv = complete_ambiguous(word, list, words);
+-	if (rv == CC_REFRESH) {
+-		if (el_insertstr(el, " ") == -1)
+-			rv = CC_ERROR;
+-	}
+-	sl_free(words, 0);
+-	return (rv);
+-}
+-
+-/*
+- * Complete a remote file
+- */
+-static unsigned char
+-complete_remote(char *word, int list)
+-{
+-	static StringList *dirlist;
+-	static char	 lastdir[MAXPATHLEN];
+-	StringList	*words;
+-	char		 dir[MAXPATHLEN];
+-	char		*file, *cp;
+-	int		 i;
+-	unsigned char	 rv;
+-
+-	char *dummyargv[] = { "complete", NULL, NULL };
+-	dummyargv[1] = dir;
+-
+-	if ((file = strrchr(word, '/')) == NULL) {
+-		dir[0] = '\0';
+-		file = word;
+-	} else {
+-		cp = file;
+-		while (*cp == '/' && cp > word)
+-			cp--;
+-		(void)strlcpy(dir, word, cp - word + 2);
+-		file++;
+-	}
+-
+-	if (dirchange || dirlist == NULL ||
+-	    strcmp(dir, lastdir) != 0) {		/* dir not cached */
+-		char *emesg;
+-
+-		if (dirlist != NULL)
+-			sl_free(dirlist, 1);
+-		dirlist = xsl_init();
+-
+-		mflag = 1;
+-		emesg = NULL;
+-		while ((cp = remglob(dummyargv, 0, &emesg)) != NULL) {
+-			char *tcp;
+-
+-			if (!mflag)
++		if (p == file)
++			strcpy(dir, word);
++		else
++			strncpy(dir, word, p - word);
++		dir[p - word] = '\0';
++		file = p + 1;
++
++		if ((fd = opendir(dir)) < 0)
++			return (0);
++		words = sl_init();
++		while (readdir(fd, name, &sb) == 0) {
++			if (!strcmp(name, "./") || !strcmp(name, "../"))
+ 				continue;
+-			if (*cp == '\0') {
+-				mflag = 0;
++			if (strlen(file) > strlen(name))
+ 				continue;
++			if (strncmp(file, name, strlen(file)) == 0) {
++				if ((tcp = localdir_dup(name, 0)) == NULL) {
++					NBL_ERR("Can't allocate memory for local dir");
++					break;
++				}
++				sl_add(words, tcp);
+ 			}
+-			tcp = strrchr(cp, '/');
+-			if (tcp)
+-				tcp++;
+-			else
+-				tcp = cp;
+-			tcp = xstrdup(tcp);
+-			xsl_add(dirlist, tcp);
+ 		}
+-		if (emesg != NULL) {
+-			fprintf(ttyout, "\n%s\n", emesg);
+-			return (CC_REDISPLAY);
++		closedir(fd);
++		rv = complete_ambiguous(file, list, words);
++		localdir_dup(NULL, 1);
++		break;
++	case 1:		/* a file system */
++		words = sl_init();
++		len = strlen(file);
++		for (i = 0; i < nfsys; i++) {
++			if (len > strlen(file_system[i].fs_name))
++				continue;
++			if (strncmp(file, file_system[i].fs_name, len) == 0)
++				sl_add(words, (char *)file_system[i].fs_name);
+ 		}
+-		(void)strlcpy(lastdir, dir, sizeof(lastdir));
+-		dirchange = 0;
+-	}
+-
+-	words = xsl_init();
+-	for (i = 0; i < dirlist->sl_cur; i++) {
+-		cp = dirlist->sl_str[i];
+-		if (strlen(file) > strlen(cp))
+-			continue;
+-		if (strncmp(file, cp, strlen(file)) == 0)
+-			xsl_add(words, cp);
++		rv = complete_ambiguous(file, list, words);
++		break;
++	default:	/* a device */
++		words = sl_init();
++		len = strlen(file);
++		for (i = 0; i < ndevs; i++) {
++			if (len > strlen(devsw[i].dv_name))
++				continue;
++			if (strncmp(file, devsw[i].dv_name, len) == 0)
++				sl_add(words, devsw[i].dv_name);
++		}
++		rv = complete_ambiguous(file, list, words);
++		break;
+ 	}
+-	rv = complete_ambiguous(file, list, words);
+ 	sl_free(words, 0);
+ 	return (rv);
+ }
+ 
+-/*
+- * Generic complete routine
+- */
+-unsigned char
+-complete(EditLine *el, int ch)
+-{
+-	static char word[FTPBUFLEN];
+-	static int lastc_argc, lastc_argo;
+-
+-	struct cmd *c;
+-	const LineInfo *lf;
+-	int celems, dolist, cmpltype;
+-	size_t len;
+-
+-	lf = el_line(el);
+-	len = lf->lastchar - lf->buffer;
+-	if (len >= sizeof(line))
+-		return (CC_ERROR);
+-	(void)strlcpy(line, lf->buffer, len + 1);
+-	cursor_pos = line + (lf->cursor - lf->buffer);
+-	lastc_argc = cursor_argc;	/* remember last cursor pos */
+-	lastc_argo = cursor_argo;
+-	makeargv();			/* build argc/argv of current line */
+-
+-	if (cursor_argo >= sizeof(word))
+-		return (CC_ERROR);
+-
+-	dolist = 0;
+-			/* if cursor and word is same, list alternatives */
+-	if (lastc_argc == cursor_argc && lastc_argo == cursor_argo
+-	    && strncmp(word, margv[cursor_argc] ? margv[cursor_argc] : "",
+-			cursor_argo) == 0)
+-		dolist = 1;
+-	else if (cursor_argc < margc)
+-		(void)strlcpy(word, margv[cursor_argc], cursor_argo + 1);
+-	word[cursor_argo] = '\0';
+-
+-	if (cursor_argc == 0)
+-		return (complete_command(word, dolist));
+-
+-	c = getcmd(margv[0]);
+-	if (c == (struct cmd *)-1 || c == 0)
+-		return (CC_ERROR);
+-	celems = strlen(c->c_complete);
+-
+-		/* check for 'continuation' completes (which are uppercase) */
+-	if ((cursor_argc > celems) && (celems > 0)
+-	    && isupper((unsigned char) c->c_complete[celems-1]))
+-		cursor_argc = celems;
+-
+-	if (cursor_argc > celems)
+-		return (CC_ERROR);
+-
+-	cmpltype = c->c_complete[cursor_argc - 1];
+-	switch (cmpltype) {
+-		case 'c':			/* command complete */
+-		case 'C':
+-			return (complete_command(word, dolist));
+-		case 'l':			/* local complete */
+-		case 'L':
+-			return (complete_local(word, dolist));
+-		case 'n':			/* no complete */
+-		case 'N':			/* no complete */
+-			return (CC_ERROR);
+-		case 'o':			/* local complete */
+-		case 'O':
+-			return (complete_option(word, dolist));
+-		case 'r':			/* remote complete */
+-		case 'R':
+-			if (connected != -1) {
+-				fputs("\nMust be logged in to complete.\n",
+-				    ttyout);
+-				return (CC_REDISPLAY);
+-			}
+-			return (complete_remote(word, dolist));
+-		default:
+-			errx(1, "unknown complete type `%c'", cmpltype);
+-			return (CC_ERROR);
+-	}
+-	/* NOTREACHED */
+-}
+-
+ #endif /* !NO_EDITCOMPLETE */
