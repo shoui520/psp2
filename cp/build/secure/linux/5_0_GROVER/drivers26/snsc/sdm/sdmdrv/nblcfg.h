@@ -43,4 +43,10 @@ struct nblcfg_info {
 #define NBLCFG_IOC_KSEL			_IO(NBLCFG_IOC_MAGIC, 1)	/* ksel = arg */
 #define NBLCFG_IOC_SHOW			_IO(NBLCFG_IOC_MAGIC, 3)	/* arg: a struct nblcfg_info */
 
+#ifndef __KERNEL__
+/* nblcfg_sdmwl.c: the platform's nbl_mach.nblcfg_get and nbl_mach.nblcfg_set */
+int nblcfg_sdmwl_get(int item);
+void nblcfg_sdmwl_set(int item, int value);
+#endif
+
 #endif /* NBLCFG_H */

@@ -119,8 +119,10 @@ DIAG_OBJS := diag.o ethernet.o macaddr.o memtest.o mii.o mmc.o
 # files of sdmdrv that NBL builds as well, from their folders there
 MAIN_O := $(O)/main
 MAIN_OBJS := boot_time.o bootprof.o bootprof_auth.o bootprof_sdmwl.o bootprof_sdmwl_nbl.o \
-	bootsel.o fsimage.o initrd.o log.o main.o nbl_exec.o nbl_mach.o nbl_sdmwl.o nblargs.o
+	bootsel.o fsimage.o initrd.o log.o main.o nbl_exec.o nbl_mach.o nbl_sdmwl.o nblargs.o \
+	nblcfg_sdmwl.o
 MAIN_BOOTPROF := bootprof_sdmwl.o
+MAIN_SDMDRV := nblcfg_sdmwl.o
 SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
 BOOTPROF := $(SDMDRV)/bootprof
 
@@ -206,7 +208,7 @@ $(addprefix $(DIAG_O)/,$(DIAG_OBJS)): $(DIAG_O)/%.o: diag/%.c $(NB_O)/.patched
 	cd diag && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
 		-I$(CURDIR) -I$(CURDIR)/commands -c $*.c -o $(abspath $@)
 
-$(addprefix $(MAIN_O)/,$(filter-out $(MAIN_BOOTPROF),$(MAIN_OBJS))): $(MAIN_O)/%.o: %.c \
+$(addprefix $(MAIN_O)/,$(filter-out $(MAIN_BOOTPROF) $(MAIN_SDMDRV),$(MAIN_OBJS))): $(MAIN_O)/%.o: %.c \
 		$(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
@@ -217,6 +219,12 @@ $(addprefix $(MAIN_O)/,$(MAIN_BOOTPROF)): $(MAIN_O)/%.o: $(BOOTPROF)/%.c $(NB_O)
 	cd $(BOOTPROF) && $(CC) $(CFLAGS) $(SA_FLAGS) \
 		-isystem $(shell $(CC) -print-file-name=include) -I$(abspath $(NB_O))/sys/lib/libsa \
 		-I$(CURDIR)/libsa -c $*.c -o $(abspath $@)
+
+$(addprefix $(MAIN_O)/,$(MAIN_SDMDRV)): $(MAIN_O)/%.o: $(SDMDRV)/%.c $(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd $(SDMDRV) && $(CC) $(CFLAGS) $(SA_FLAGS) \
+		-isystem $(shell $(CC) -print-file-name=include) -I$(abspath $(NB_O))/sys/lib/libsa \
+		-I$(CURDIR)/libsa -I$(CURDIR) -c $*.c -o $(abspath $@)
 
 $(SSL_O)/.patched: $(SSL_PATCH)
 	rm -rf $(SSL_O) && mkdir -p $(SSL_O)/include/openssl
