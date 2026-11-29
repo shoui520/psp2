@@ -3,7 +3,7 @@
  * Write-buffer flush helper: wbflush (compiled with cc2.11 -EL -O2 -G 0).
  */
 
-extern unsigned int g_wbflushWord;
+unsigned int g_wbflushWord;
 
 void
 wbflush()

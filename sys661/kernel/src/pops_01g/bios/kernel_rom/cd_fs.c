@@ -110,7 +110,7 @@ static int cd_firstfile_flag;
 static int cd_search_idx;
 static int cd_search_dir;
 static char cd_fullpath[128];
-static char cd_pattern[20];
+static char cd_pattern[128];
 
 int g_cdErrno;
 int g_cdEvDma;
@@ -133,29 +133,6 @@ static int cd_find_dir_in_path_table();
 static int cd_load_dir();
 static int cd_wildcard_match();
 static int cd_find_file();
-
-static struct DeviceControlBlock s_cdromDcb = {
-	"cdrom",
-	0x00000014,
-	0x00000800,
-	"CD-ROM",
-	rom_nop,
-	dev_cd_open,
-	rom_nop,
-	dev_cd_close,
-	rom_nop,
-	dev_cd_read,
-	rom_nop,
-	rom_nop,
-	rom_nop,
-	(int (*)())dev_cd_firstfile,
-	(int (*)())dev_cd_nextfile,
-	rom_nop,
-	dev_cd_chdir,
-	rom_nop,
-	(int (*)())CdRemove,
-	rom_nop,
-};
 
 void
 cd_fs_init()
@@ -715,6 +692,29 @@ cd_find_file(start_idx, path)
 	}
 	return -1;
 }
+
+static struct DeviceControlBlock s_cdromDcb = {
+	"cdrom",
+	0x00000014,
+	0x00000800,
+	"CD-ROM",
+	rom_nop,
+	dev_cd_open,
+	rom_nop,
+	dev_cd_close,
+	rom_nop,
+	dev_cd_read,
+	rom_nop,
+	rom_nop,
+	rom_nop,
+	(int (*)())dev_cd_firstfile,
+	(int (*)())dev_cd_nextfile,
+	rom_nop,
+	dev_cd_chdir,
+	rom_nop,
+	(int (*)())CdRemove,
+	rom_nop,
+};
 
 void
 AddCDROMDevice()

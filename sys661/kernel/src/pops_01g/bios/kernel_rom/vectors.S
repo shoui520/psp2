@@ -143,17 +143,17 @@ g_a0Table:
 	.word	dev_cd_firstfile	/* 0x62 */
 	.word	dev_cd_nextfile		/* 0x63 */
 	.word	dev_cd_chdir		/* 0x64 */
-	.word	dev_card_open		/* 0x65 */
-	.word	dev_card_read		/* 0x66 */
-	.word	dev_card_write		/* 0x67 */
-	.word	dev_card_close		/* 0x68 */
-	.word	dev_card_firstfile	/* 0x69 */
-	.word	dev_card_nextfile	/* 0x6a */
-	.word	dev_card_erase		/* 0x6b */
-	.word	dev_card_undelete	/* 0x6c */
-	.word	dev_card_format		/* 0x6d */
-	.word	dev_card_rename		/* 0x6e */
-	.word	dev_card_clear_err	/* 0x6f */
+	.word	dev_bu_open		/* 0x65 */
+	.word	dev_bu_read		/* 0x66 */
+	.word	dev_bu_write		/* 0x67 */
+	.word	dev_bu_close		/* 0x68 */
+	.word	dev_bu_firstfile	/* 0x69 */
+	.word	dev_bu_nextfile		/* 0x6a */
+	.word	dev_bu_erase		/* 0x6b */
+	.word	dev_bu_undelete		/* 0x6c */
+	.word	dev_bu_format		/* 0x6d */
+	.word	dev_bu_rename		/* 0x6e */
+	.word	dev_bu_check		/* 0x6f */
 	.word	_bu_init		/* 0x70 */
 	.word	CdInit			/* 0x71 */
 	.word	CdRemove		/* 0x72 */
@@ -209,15 +209,15 @@ g_a0Table:
 	.word	CdGetLbn		/* 0xa4 */
 	.word	CdReadSector		/* 0xa5 */
 	.word	CdGetStatus		/* 0xa6 */
-	.word	bu_callback_okay	/* 0xa7 */
-	.word	bu_callback_err_write	/* 0xa8 */
-	.word	bu_callback_err_busy	/* 0xa9 */
-	.word	bu_callback_err_eject	/* 0xaa */
-	.word	_card_info		/* 0xab */
-	.word	_card_async_load_directory /* 0xac */
-	.word	set_card_auto_format	/* 0xad */
-	.word	bu_callback_err_prev_write /* 0xae */
-	.word	card_write_test		/* 0xaf */
+	.word	bu_ev_cb_0		/* 0xa7 */
+	.word	bu_ev_cb_1		/* 0xa8 */
+	.word	bu_ev_cb_2		/* 0xa9 */
+	.word	bu_ev_cb_3		/* 0xaa */
+	.word	_card_info_subfunc	/* 0xab */
+	.word	_card_load		/* 0xac */
+	.word	_card_auto		/* 0xad */
+	.word	bu_ev_cb_4		/* 0xae */
+	.word	_card_write_test	/* 0xaf */
 	.word	rom_nop			/* 0xb0 */
 	.word	rom_nop			/* 0xb1 */
 	.word	ioabort_raw		/* 0xb2 */

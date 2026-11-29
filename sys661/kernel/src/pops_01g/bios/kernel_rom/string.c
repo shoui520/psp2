@@ -5,8 +5,8 @@
  * strtok, strstr (compiled with cc2.11 -EL -O2 -G 0).
  */
 
-extern char g_strtokBuf[256];
-extern char *g_strtokPtr;
+static char g_strtokBuf[256];
+static char *g_strtokPtr;
 
 char *
 strcat(dst, src)

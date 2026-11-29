@@ -12,7 +12,7 @@ extern char _ctype_[];
 #define IS_DIGIT(c) ((_ctype_ + 1)[(unsigned char)(c)] & 0x04)
 #define IS_SPACE(c) ((_ctype_ + 1)[(unsigned char)(c)] & 0x08)
 
-static int
+int
 todigit(c)
 	char c;
 {

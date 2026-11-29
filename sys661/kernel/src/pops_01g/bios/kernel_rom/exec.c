@@ -33,12 +33,13 @@ struct ExeHeader {
 	unsigned int saved_s0;
 };
 
+static unsigned int g_execPad;
 static unsigned int g_savedStackBase;
 static unsigned int g_savedStackSize;
 
-extern char g_exeSectorBuf[2048];
-extern struct ExeHeader g_exeHdr;
-extern char *g_bootFileName;
+extern char g_cnfBuf[2048];
+extern struct ExeHeader g_bootHeader;
+extern char *g_bootFile;
 
 static int read_exe_header();
 
@@ -105,23 +106,23 @@ LoadExec(name, stack_base, stack_offset)
 	if (*src == 0)
 		strcat(path, ";1");
 
-	g_savedStackBase = g_exeHdr.s_addr;
-	g_savedStackSize = g_exeHdr.s_size;
+	g_savedStackBase = g_bootHeader.s_addr;
+	g_savedStackSize = g_bootHeader.s_size;
 	ExitCriticalSection();
-	if (Load(path, &g_exeHdr) == 1) {
-		g_exeHdr.s_addr = stack_base;
-		g_exeHdr.s_size = stack_offset;
-		Exec(&g_exeHdr, 1, 0);
+	if (Load(path, &g_bootHeader) == 1) {
+		g_bootHeader.s_addr = stack_base;
+		g_bootHeader.s_size = stack_offset;
+		Exec(&g_bootHeader, 1, 0);
 	} else {
 		printf("No EXE-file !\n");
 	}
 
-	printf("Execute the boot file %s.\n", g_bootFileName);
+	printf("Execute the boot file %s.\n", g_bootFile);
 	ExitCriticalSection();
-	if (Load(g_bootFileName, &g_exeHdr) == 1) {
-		g_exeHdr.s_addr = g_savedStackBase;
-		g_exeHdr.s_size = g_savedStackSize;
-		Exec(&g_exeHdr, 1, 0);
+	if (Load(g_bootFile, &g_bootHeader) == 1) {
+		g_bootHeader.s_addr = g_savedStackBase;
+		g_bootHeader.s_size = g_savedStackSize;
+		Exec(&g_bootHeader, 1, 0);
 	}
 	dst = path;
 	src = path;
@@ -135,8 +136,8 @@ read_exe_header(fd, hdr)
 	int fd;
 	struct ExeHeader *hdr;
 {
-	if (read(fd, g_exeSectorBuf, 2048) < 2048)
+	if (read(fd, g_cnfBuf, 2048) < 2048)
 		return 0;
-	memcpy(hdr, g_exeSectorBuf + 16, 60);
+	memcpy(hdr, g_cnfBuf + 16, 60);
 	return 1;
 }

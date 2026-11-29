@@ -7,8 +7,8 @@ extern unsigned char *malloc();
 extern void free();
 extern unsigned char *memcpy();
 
-extern unsigned char *g_qsortBase;
-extern unsigned char *g_qsortTemp;
+static unsigned char *g_qsortBase;
+static unsigned char *g_qsortTemp;
 
 static void qsort_swap();
 

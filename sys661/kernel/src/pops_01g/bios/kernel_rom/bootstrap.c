@@ -10,10 +10,10 @@ extern int setjmp();
 extern char *strcpy();
 extern char *strcat();
 extern void *memcpy();
-extern void SetPost();
-extern unsigned int GetSR();
-extern void SetSR();
-extern void copy_kernel_ram();
+extern void post_status();
+extern unsigned int GetSr();
+extern void SetSr();
+extern void copy_and_start_kernel_ram();
 extern void install_a0_table();
 extern void install_a0_stub();
 extern void AdjustA0Table();
@@ -31,12 +31,12 @@ extern void CdInit();
 extern int open();
 extern int read();
 extern int close();
-extern void parse_cnf();
+extern void parse_system_cnf();
 extern void FlushCache();
-extern void FlushCache2();
+extern void clear_user_ram();
 extern int Load();
 extern void EnterCriticalSection();
-extern void Exec();
+extern void cd_exec();
 extern void _a0_a1();
 extern void cd_fs_init();
 
@@ -179,18 +179,18 @@ boot_main(cnf_path, exe_path)
 	int n;
 	unsigned int *istat;
 
-	SetPost(1);
-	SetSR(GetSR() & ~0x0401);
+	post_status(1);
+	SetSr(GetSr() & ~0x0401);
 	MUTE_SPU();
-	SetPost(2);
-	copy_kernel_ram();
-	SetPost(3);
+	post_status(2);
+	copy_and_start_kernel_ram();
+	post_status(3);
 	install_a0_table();
 	install_a0_stub();
 	AdjustA0Table();
 	InstallExceptionHandlers();
 	SetDefaultExitFromException();
-	SetPost(4);
+	post_status(4);
 	{
 		volatile unsigned short *spu = (volatile unsigned short *)0x1f801c00;
 		spu[0x186 / 2] = 0;
@@ -202,9 +202,9 @@ boot_main(cnf_path, exe_path)
 	istat[1] = 0;
 	istat[0] = 0;
 	InstallDevices(g_ttyFlag);
-	SetPost(5);
+	post_status(5);
 	printf(s_kernelBanner);
-	SetPost(6);
+	post_status(6);
 	MUTE_SPU();
 	memcpy(&g_sysConf, &s_defaultConf, sizeof(struct SysConf));
 	printf(s_kernelSetupMsg);
@@ -218,9 +218,9 @@ boot_main(cnf_path, exe_path)
 	MUTE_SPU();
 	if (setjmp(g_bootJmpBuf) != 0)
 		boot_error(901);
-	SetPost(7);
+	post_status(7);
 	run_rom_shell();
-	SetPost(8);
+	post_status(8);
 	istat = (unsigned int *)0x1f801070;
 	istat[1] = 0;
 	istat[0] = 0;
@@ -232,7 +232,7 @@ boot_main(cnf_path, exe_path)
 	printf(s_bootstrapBanner);
 	if (setjmp(g_bootJmpBuf) != 0)
 		boot_error(902);
-	SetPost(9);
+	post_status(9);
 	if (setjmp(g_bootJmpBuf) != 0)
 		boot_error(903);
 	fd = open(cnf_path, 1);
@@ -249,7 +249,7 @@ boot_main(cnf_path, exe_path)
 			close(fd);
 			if (setjmp(g_bootJmpBuf) != 0)
 				boot_error(912);
-			parse_cnf(g_cnfBuf, &g_sysConf, g_bootFile);
+			parse_system_cnf(g_cnfBuf, &g_sysConf, g_bootFile);
 		}
 	} else {
 		if (setjmp(g_bootJmpBuf) != 0)
@@ -264,7 +264,7 @@ boot_main(cnf_path, exe_path)
 	printf(s_bootFileFmt, g_bootFile);
 	if (setjmp(g_bootJmpBuf) != 0)
 		boot_error(905);
-	FlushCache2();
+	clear_user_ram();
 	if (Load(g_bootFile, &g_bootHeader) == 0)
 		boot_error(906);
 	printf("EXEC:PC0(%08x)  T_ADDR(%08x)  T_SIZE(%08x)\n",
@@ -277,7 +277,7 @@ boot_main(cnf_path, exe_path)
 	EnterCriticalSection();
 	if (setjmp(g_bootJmpBuf) != 0)
 		boot_error(907);
-	Exec(&g_bootHeader, 1, 0);
+	cd_exec(&g_bootHeader, 1, 0);
 	printf("End of Main\n");
 	boot_error(908);
 }
@@ -288,8 +288,8 @@ _boot()
 	volatile unsigned int *istat;
 
 	MUTE_SPU();
-	SetSR(GetSR() & ~0x0401);
-	copy_kernel_ram();
+	SetSr(GetSr() & ~0x0401);
+	copy_and_start_kernel_ram();
 	install_a0_table();
 	install_a0_stub();
 	AdjustA0Table();
@@ -299,7 +299,7 @@ _boot()
 	istat[0] = 0;
 	InstallDevices(g_ttyFlag);
 	printf(s_kernelBanner);
-	SetPost(6);
+	post_status(6);
 	SysInitMemory((void *)0xa000e000, 0x2000);
 	sys_init_excb(4);
 	EnqueueTimerAndVblankIrqs(0);
@@ -313,7 +313,7 @@ _boot()
 	CdInit();
 	if (setjmp(g_bootJmpBuf) != 0)
 		boot_error(905);
-	FlushCache2();
+	clear_user_ram();
 	if (Load(g_bootFile, &g_bootHeader) == 0)
 		boot_error(906);
 	printf("EXEC:PC0(%08x)  T_ADDR(%08x)  T_SIZE(%08x)\n",
@@ -326,7 +326,7 @@ _boot()
 	EnterCriticalSection();
 	if (setjmp(g_bootJmpBuf) != 0)
 		boot_error(907);
-	Exec(&g_bootHeader, 1, 0);
+	cd_exec(&g_bootHeader, 1, 0);
 	printf("End of Main\n");
 	boot_error(908);
 }
@@ -334,11 +334,11 @@ _boot()
 void
 rom_main()
 {
-	SetPost(15);
+	post_status(15);
 	MUTE_SPU();
 	if (check_pio_preboot() == 1)
 		run_pio_preboot();
-	SetPost(14);
+	post_status(14);
 	g_ttyFlag = 0;
 	boot_cdrom();
 }
@@ -361,7 +361,7 @@ void
 boot_error(code)
 	int code;
 {
-	SetPost(15);
+	post_status(15);
 	_a0_a1(0x42, code);
 }
 

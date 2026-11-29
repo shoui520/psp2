@@ -8,7 +8,7 @@ struct EXEC;
 extern void ExitCriticalSection(void);
 extern void EnterCriticalSection(void);
 extern void _a0_a1(int type, int code);
-extern int exec_go(struct EXEC *header, int argc, char **argv);
+extern int Exec(struct EXEC *header, int argc, char **argv);
 
 static volatile unsigned char *cd_reg0 = (volatile unsigned char *)0x1f801800;
 static volatile unsigned char *cd_reg1 = (volatile unsigned char *)0x1f801801;
@@ -18,7 +18,7 @@ static volatile unsigned char *cd_reg3 = (volatile unsigned char *)0x1f801803;
 static int cd_exec_readtoc(void);
 static int cd_exec_getid(void);
 
-int Exec(struct EXEC *header, int argc, char **argv)
+int cd_exec(struct EXEC *header, int argc, char **argv)
 {
 	ExitCriticalSection();
 	if (*(volatile int *)0xa000dffc != 0) {
@@ -28,7 +28,7 @@ int Exec(struct EXEC *header, int argc, char **argv)
 			_a0_a1(0x44, 0x38b);
 	}
 	EnterCriticalSection();
-	return exec_go(header, argc, argv);
+	return Exec(header, argc, argv);
 }
 
 static void cd_exec_ack(void)

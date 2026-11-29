@@ -85,7 +85,7 @@ extern void InitCard2(int pad);
 extern void StartCard2(void);
 extern void _c0_1d(int flag);
 extern int _c0_1b(void);
-extern int null_dev_op(void);
+extern int rom_nop(void);
 
 static int g_card_state[2];
 static int g_card_load_sub[2];
@@ -101,7 +101,7 @@ static int g_card_err[2];
 static short g_card_last_write_sec[2];
 static int g_card_find_idx;
 static int g_card_auto_format;
-static char g_card_find_pat[24];
+static char g_card_find_pat[128];
 
 int g_card_ev_flag[5];
 int g_card_bad_sectors[2][20];
@@ -1501,11 +1501,11 @@ static struct DCB bu_dcb = {
 	20,
 	128,
 	"MEMORY CARD",
-	null_dev_op,
+	rom_nop,
 	dev_bu_open,
-	null_dev_op,
+	rom_nop,
 	dev_bu_close,
-	null_dev_op,
+	rom_nop,
 	dev_bu_read,
 	dev_bu_write,
 	dev_bu_erase,

@@ -65,19 +65,19 @@ struct DCB {
 
 extern void wbflush(void);
 extern void bzero(void *dst, int len);
-extern void post_led(int code);
+extern void post_status(int code);
 extern int printf(char *fmt, ...);
 extern void _c0_15(struct CircBuf *cb, int ch);
 extern void _c0_16(void);
 extern int _c0_17(struct CircBuf *cb);
 extern int _c0_19(char *msg);
 extern int AddDevice(struct DCB *dcb);
-extern int null_dev_op(void);
+extern int rom_nop(void);
 
-extern int g_tty_baud[2];
-extern volatile struct s2681_chan *g_tty_chan[2];
-extern int g_tty_active;
-extern struct CircBuf g_tty_buf[2];
+static int g_tty_baud[2];
+static int g_tty_active;
+static volatile struct s2681_chan *g_tty_chan[2];
+struct CircBuf g_tty_buf[2];
 
 volatile struct s2681 *g_duart_base = (volatile struct s2681 *)0x1f802020;
 
@@ -142,7 +142,7 @@ int dev_tty_open(struct FCB *fcb)
 	volatile struct s2681_chan *ch;
 
 	unit = fcb->disk_id;
-	post_led(12);
+	post_status(12);
 	if (unit >= 2) {
 		fcb->err = 6;
 		return -1;
@@ -263,7 +263,7 @@ static void tty_set_baud(int unit)
 	wbflush();
 	g_duart_base->sopbc = 1;
 	wbflush();
-	post_led(unit + 10);
+	post_status(unit + 10);
 	DELAY(30000);
 	cnt = 999;
 	while (ch->sr_csr & 1) {
@@ -277,7 +277,7 @@ static void tty_set_baud(int unit)
 	ch->cr = 0x40;
 	wbflush();
 	g_tty_buf[unit].in_ptr = g_tty_buf[unit].out_ptr = g_tty_buf[unit].buf;
-	post_led(11);
+	post_status(11);
 }
 
 static int tty_baud_code(int baud)
@@ -391,19 +391,19 @@ static struct DCB tty_dcb = {
 	dev_tty_init,
 	dev_tty_open,
 	dev_tty_in_out,
-	null_dev_op,
+	rom_nop,
 	dev_tty_ioctl,
-	null_dev_op,
-	null_dev_op,
-	null_dev_op,
-	null_dev_op,
-	null_dev_op,
-	null_dev_op,
-	null_dev_op,
-	null_dev_op,
-	null_dev_op,
-	null_dev_op,
-	null_dev_op,
+	rom_nop,
+	rom_nop,
+	rom_nop,
+	rom_nop,
+	rom_nop,
+	rom_nop,
+	rom_nop,
+	rom_nop,
+	rom_nop,
+	rom_nop,
+	rom_nop,
 };
 
 void AddDuartTtyDevice(void)

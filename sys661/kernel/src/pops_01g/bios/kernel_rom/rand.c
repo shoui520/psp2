@@ -3,7 +3,7 @@
  * Linear congruential PRNG: rand, srand (compiled with cc2.11 -EL -O2 -G 0).
  */
 
-extern unsigned long g_randSeed;
+static unsigned long g_randSeed;
 
 int
 rand()

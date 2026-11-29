@@ -6,8 +6,8 @@
 	.set noreorder
 	.text
 
-	.globl exec_go
-exec_go:
+	.globl Exec
+Exec:
 	sw	$s0, 56($a0)
 	lw	$t0, 28($a0)		/* b_size */
 	sw	$ra, 52($a0)

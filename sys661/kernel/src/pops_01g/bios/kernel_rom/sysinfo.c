@@ -3,7 +3,7 @@
  * GetSystemInfo(index) BIOS query table.
  */
 
-extern char g_rom_version[];
+extern char g_romVersionShort[];
 
 static short sys_info_table[15] = {
 	0, 0, 0, 0, 0, 0, 0, 1024,
@@ -20,7 +20,7 @@ int GetSystemInfo(int index)
 		ret = ((int *)0xbfc00100)[index];
 		break;
 	case 2:
-		ret = (int)g_rom_version;
+		ret = (int)g_romVersionShort;
 		break;
 	case 5:
 		ret = (*(int *)0x60) << 10;
