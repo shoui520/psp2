@@ -106,13 +106,15 @@ CMD_O := $(O)/commands
 CMD_OBJS := aboot.o boot.o bootprof_cmds.o cat.o chmod.o chown.o cksum.o clearenv.o \
 	cp.o dump.o echo.o exec.o fdisk.o fill.o fsck.o help.o ifconfig.o ln.o load.o \
 	log.o ls.o memcmp.o mkdir.o mkfs.o mknod.o mv.o nblargs.o nblconfig.o nsh.o \
-	passwd.o
+	passwd.o ping.o printenv.o repeat.o reset.o rm.o rmdir.o save.o sdmlog_cmds.o \
+	setenv.o sleep.o stat.o time.o update.o version.o
 
 # NBL's own files, after the drivers, in alphabetical order; bootprof.c is the boot profile
 # code the bootprof program has too, its header in sdmdrv's bootprof/
 MAIN_O := $(O)/main
 MAIN_OBJS := bootprof.o
-BOOTPROF := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv/bootprof
+SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
+BOOTPROF := $(SDMDRV)/bootprof
 
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
 	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(ZLIB_O)/,$(ZLIB_OBJS)) \
@@ -189,7 +191,7 @@ $(addprefix $(NB_O)/ddb/,$(DDB_OBJS)): $(NB_O)/ddb/%.o: $(NB_O)/.patched
 $(addprefix $(CMD_O)/,$(CMD_OBJS)): $(CMD_O)/%.o: commands/%.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	cd commands && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
-		-I$(CURDIR) -I$(BOOTPROF) -c $*.c -o $(abspath $@)
+		-I$(CURDIR) -I$(BOOTPROF) -I$(SDMDRV) -c $*.c -o $(abspath $@)
 
 $(addprefix $(MAIN_O)/,$(MAIN_OBJS)): $(MAIN_O)/%.o: %.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)

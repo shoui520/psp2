@@ -28,7 +28,7 @@ struct update_region {
 	u_int32_t	ur_spare;	/* passed to update_sdm(), which ignores it */
 };
 
-int	update __P((int, struct update_header *, int, int));
+int	update __P((int, struct update_header *, int, int, int, int));
 int	update_sdm __P((int, u_int, u_long, const void *, int));
 
 #endif /* _UPDATE_H_ */

@@ -59,12 +59,13 @@ chk_crc(hdr)
 
 /*
  * Write the regions of the image `hdr' to sdm device `dev', after asking unless `force'.
+ * `recovery' (update -r) and `spare' (0) are passed and not read.
  */
 int
-update(dev, hdr, force, ignore_target)
+update(dev, hdr, force, ignore_target, recovery, spare)
 	int dev;
 	struct update_header *hdr;
-	int force, ignore_target;
+	int force, ignore_target, recovery, spare;
 {
 	struct update_region *ur;
 	int c, error;

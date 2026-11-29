@@ -407,6 +407,16 @@ after the line's terminating NUL too.
  
  extern	int debug;			/* defined in the machdep sources */
  
+@@ -103,6 +105,9 @@
+ 
+ ssize_t	sendudp __P((struct iodesc *, void *, size_t));
+ ssize_t	readudp __P((struct iodesc *, void *, size_t, time_t));
++
++/* ICMP echo (ping.c) */
++int	ping __P((struct iodesc *, u_short, u_short, size_t, int *));
+ ssize_t	sendrecv __P((struct iodesc *,
+ 		      ssize_t (*)(struct iodesc *, void *, size_t),
+ 			void *, size_t,
 --- a/sys/lib/libsa/alloc.c
 +++ b/sys/lib/libsa/alloc.c
 @@ -87,6 +87,8 @@

@@ -12,7 +12,9 @@
 #ifndef SDMLOG_H
 #define SDMLOG_H
 
+#ifdef __KERNEL__
 #include <asm/semaphore.h>
+#endif
 
 /* the log's errors */
 #define SDMLOG_ERR_NOTOPEN	(-2001)		/* not open, or the image did not open */
@@ -22,7 +24,9 @@
 #define SDMLOG_ERR_NOMEM	(-2005)
 
 /* sdmlog_proc.c: the log's lock, memory and time, from the platform */
+#ifdef __KERNEL__
 extern struct semaphore sdmlog_semlock;
+#endif
 extern unsigned long sdmlog_flags_saved;	/* sdmlog_intr_lock()'s interrupt state */
 
 void sdmlog_copy_to_user(char *to, const char *from, unsigned int n);

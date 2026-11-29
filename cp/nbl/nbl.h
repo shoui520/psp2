@@ -26,10 +26,14 @@ int	boot_normal __P((void));
 /* initrd.c */
 int	initrd_load __P((char *));
 
+/* the banner: NBL's version, the machine and its RAM */
+void	show_version __P((void));
+
 /* main.c */
 int	invoke_linux __P((char *, int));
 int	nblcfg_get __P((int));
 int	nblcfg_set __P((int, int));
+void	nbl_reset __P((void));	/* the platform's reset (nbl_mach), if it has one */
 int	target_info __P((int));
 
 /* target_fdisk.c: the partitions fdisk -a makes */
