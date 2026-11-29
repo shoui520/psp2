@@ -230,19 +230,17 @@ cd_read_pvd()
 		return 0;
 	if (strncmp((char *)(g_cnfBuf + 1), "CD001", 5) != 0)
 		return 0;
+	cd_vol_info.root_lbn = g_cnfBuf[0xa1];
+	cd_vol_info.root_lbn <<= 8;
+	cd_vol_info.root_lbn += g_cnfBuf[0xa0];
 	cd_vol_info.path_table_size = *(unsigned int *)(g_cnfBuf + 0x84);
-	lbn = g_cnfBuf[0xa1];
-	lbn <<= 8;
-	lbn += g_cnfBuf[0xa0];
-	lbn <<= 8;
-	lbn += g_cnfBuf[0x9f];
-	lbn <<= 8;
-	lbn += g_cnfBuf[0x9e];
-	cd_vol_info.root_lbn = lbn;
+	cd_vol_info.root_lbn <<= 8;
+	cd_vol_info.root_lbn += g_cnfBuf[0x9f];
+	cd_vol_info.root_lbn <<= 8;
+	cd_vol_info.root_lbn += g_cnfBuf[0x9e];
 	cd_vol_info.vol_id = *(unsigned int *)(g_cnfBuf + 0x50);
-	val = *(unsigned int *)(g_cnfBuf + 0x8c);
-	cd_vol_info.path_table_lbn = val;
-	if (CdReadSector(1, val, g_cnfBuf) != 1)
+	cd_vol_info.path_table_lbn = *(unsigned int *)(g_cnfBuf + 0x8c);
+	if (CdReadSector(1, cd_vol_info.path_table_lbn, g_cnfBuf) != 1)
 		return 0;
 	for (wp = (unsigned int *)g_cnfBuf; wp < (unsigned int *)(g_cnfBuf + 2048); wp++)
 		cd_vol_info.vol_id ^= *wp;
