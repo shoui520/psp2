@@ -118,7 +118,8 @@ DIAG_OBJS := diag.o ethernet.o macaddr.o memtest.o mii.o mmc.o
 # code the bootprof program has too, its header in sdmdrv's bootprof/. Among them the
 # files of sdmdrv that NBL builds as well, from their folders there
 MAIN_O := $(O)/main
-MAIN_OBJS := boot_time.o bootprof.o bootprof_auth.o bootprof_sdmwl.o
+MAIN_OBJS := boot_time.o bootprof.o bootprof_auth.o bootprof_sdmwl.o bootprof_sdmwl_nbl.o \
+	bootsel.o
 MAIN_BOOTPROF := bootprof_sdmwl.o
 SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
 BOOTPROF := $(SDMDRV)/bootprof

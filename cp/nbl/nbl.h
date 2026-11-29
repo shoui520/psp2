@@ -31,10 +31,19 @@ int	bootprof_auth __P((const char *));
  */
 int	verify_signature __P((const void *, int, const u_char *, int, const char *));
 
-/* bootsel.c */
+/* bootsel.c: the kernel to boot, by the boot configuration or the target */
+#define	BOOTMODE_NONE		(-1)	/* not decided yet */
+#define	BOOTMODE_RECOVERY	0
+#define	BOOTMODE_NORMAL		1
+
+int	get_bootmode __P((void));
 int	boot_select __P((int));
 int	boot_recovery __P((void));
 int	boot_normal __P((void));
+void	bootsel __P((int));
+
+/* fsimage.c */
+int	fsimage_load __P((char *));
 
 /* initrd.c */
 int	initrd_load __P((char *));
@@ -42,8 +51,20 @@ int	initrd_load __P((char *));
 /* the banner: NBL's version, the machine and its RAM */
 void	show_version __P((void));
 
+/* target_info(TARGET_BOOT): how the target boots (bootsel) */
+#define	TARGET_BOOT		1
+#define	TARGET_BOOT_USER	1	/* the user program */
+#define	TARGET_BOOT_RECOVERY	2	/* the recovery kernel */
+#define	TARGET_BOOT_NORMAL	3	/* the normal kernel */
+#define	TARGET_BOOT_SELECT	4	/* boot_select(), with force */
+
 /* main.c */
 int	invoke_linux __P((char *, int));
+void	nbl_fatal __P((const char *));	/* "# FATAL error: %s", after the platform's hook */
+void	nbl_normal_mode __P((void));	/* the platform's hooks for the kernel it boots */
+void	nbl_recovery_mode __P((void));
+int	console_requested __P((void));	/* the environment's console=on */
+void	console_enable __P((void));	/* the console on, and the banner */
 int	nblcfg_get __P((int));
 int	nblcfg_set __P((int, int));
 void	nbl_reset __P((void));	/* the platform's reset (nbl_mach), if it has one */

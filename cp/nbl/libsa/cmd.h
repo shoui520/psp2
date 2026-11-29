@@ -31,12 +31,14 @@ extern char boot_option[256];
 extern char initrd[128];
 extern int boottimeout;
 extern int load_type;		/* -t: LOAD_SREC, LOAD_BINARY, LOAD_ELF */
+extern int load_decompress;	/* -d: inflate a raw binary (-nd: as stored) */
 int	get_boot_option __P((int *, char **));
 
 /* libsa's load.c: the image it loaded, by its type */
 extern u_long marks[];
 int	load __P((char *, int, u_long *));
 int	exec_enabled __P((void));	/* the image loaded may run (no exec_disable since) */
+void	exec_disable __P((void));	/* a new image is not yet allowed to run */
 
 /* go.c */
 int	exec_nup __P((int, char **));
