@@ -25,7 +25,6 @@ SECTIONS
 		*spu_malloc.o(.text)
 		*spu_trans.o(.text)
 		*spu_reverb.o(.text)
-		*shell_assets.o(.text.spu_marker)
 		*libgte_a.o(.text)
 		*gte_fog.o(.text)
 		*libgte_b.o(.text)
@@ -33,7 +32,8 @@ SECTIONS
 		*gpu_ext.o(.text)
 		*gpu_tim.o(.text)
 		*gpu_prim.o(.text)
-		*gpu_font.o(.text)
+		*gpu_sjis.o(.text)
+		*gpu_ascii.o(.text)
 		*etc_intr.o(.text)
 		*etc_vsync.o(.text)
 		*etc_vmode.o(.text)
@@ -63,7 +63,8 @@ SECTIONS
 		*gpu_ext.o(.rodata*)
 		*gpu_tim.o(.rodata*)
 		*gpu_prim.o(.rodata*)
-		*gpu_font.o(.rodata*)
+		*gpu_sjis.o(.rodata*)
+		*gpu_ascii.o(.rodata*)
 		*etc_intr.o(.rodata*)
 		*etc_vsync.o(.rodata*)
 		*etc_vmode.o(.rodata*)
@@ -74,31 +75,55 @@ SECTIONS
 
 	.data : {
 		*logo_main.o(.data.curdb)
+		. = ALIGN(16);
 		*shell_assets.o(.data.asset_tim)
 		*logo_main.o(.data)
+		. = ALIGN(16);
 		*shell_assets.o(.data.asset_tmd)
 		*logo_3d.o(.data)
+		. = ALIGN(16);
 		*shell_assets.o(.data.asset_vab)
 		*logo_snd.o(.data)
+		. = ALIGN(16);
 		*krom2tim.o(.data)
+		. = ALIGN(16);
 		*cd_low.o(.data)
+		. = ALIGN(16);
 		*snd_vol.o(.data)
+		. = ALIGN(16);
 		*snd_vm.o(.data)
+		. = ALIGN(16);
 		*snd_mvol.o(.data)
+		. = ALIGN(16);
 		*snd_attr.o(.data)
+		. = ALIGN(16);
 		*spu_core.o(.data)
+		. = ALIGN(16);
 		*spu_init.o(.data)
+		. = ALIGN(16);
 		*spu_malloc.o(.data)
+		. = ALIGN(16);
 		*spu_reverb.o(.data)
+		. = ALIGN(16);
 		*libgte_a.o(.data)
+		. = ALIGN(16);
 		*shell_assets.o(.data.gte_marker)
 		*gpu_sys.o(.data)
-		*gpu_font.o(.data)
+		. = ALIGN(16);
+		*gpu_sjis.o(.data)
+		. = ALIGN(16);
+		*gpu_ascii.o(.data)
+		. = ALIGN(16);
 		*shell_assets.o(.data.libetc_copy)
 		*etc_intr.o(.data)
+		. = ALIGN(16);
+		*shell_assets.o(.data.etc_marker)
 		*etc_vsync.o(.data)
+		. = ALIGN(16);
 		*etc_vmode.o(.data)
+		. = ALIGN(16);
 		*etc_intr_vb.o(.data)
+		. = ALIGN(16);
 		*etc_intr_dma.o(.data)
 		. = ALIGN(16);
 	}

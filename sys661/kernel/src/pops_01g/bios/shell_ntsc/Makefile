@@ -41,7 +41,8 @@ OBJS := \
 	$(OUT_DIR)/gpu_ext.o \
 	$(OUT_DIR)/gpu_tim.o \
 	$(OUT_DIR)/gpu_prim.o \
-	$(OUT_DIR)/gpu_font.o \
+	$(OUT_DIR)/gpu_sjis.o \
+	$(OUT_DIR)/gpu_ascii.o \
 	$(OUT_DIR)/etc_intr.o \
 	$(OUT_DIR)/etc_vsync.o \
 	$(OUT_DIR)/etc_vmode.o \
@@ -98,8 +99,10 @@ $(OUT_DIR)/gpu_tim.o: gpu_tim.c psx_shell.h | $(OUT_DIR)
 	$(GCC) $(CFLAGS_O3) -c -o $@ $<
 $(OUT_DIR)/gpu_prim.o: gpu_prim.c psx_shell.h | $(OUT_DIR)
 	$(GCC) $(CFLAGS_O3) -falign-functions=16 -c -o $@ $<
-$(OUT_DIR)/gpu_font.o: gpu_font.c psx_shell.h | $(OUT_DIR)
-	$(GCC) $(CFLAGS_O3) -falign-functions=16 -c -o $@ $<
+$(OUT_DIR)/gpu_sjis.o: gpu_sjis.c psx_shell.h | $(OUT_DIR)
+	$(GCC) $(CFLAGS_O3) -c -o $@ $<
+$(OUT_DIR)/gpu_ascii.o: gpu_ascii.c psx_shell.h | $(OUT_DIR)
+	$(GCC) $(CFLAGS_O3) -c -o $@ $<
 $(OUT_DIR)/etc_intr.o: etc_intr.c psx_shell.h | $(OUT_DIR)
 	$(GCC) $(CFLAGS_O3) -c -o $@ $<
 $(OUT_DIR)/etc_vsync.o: etc_vsync.c psx_shell.h | $(OUT_DIR)

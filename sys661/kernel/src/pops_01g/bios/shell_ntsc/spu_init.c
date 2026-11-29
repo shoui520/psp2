@@ -6,7 +6,7 @@
 #include "psx_shell.h"
 
 extern int _spu_init(void);
-extern int _spu_open(void);
+extern int _spu_open(const char *name, int flags);
 extern void EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 
@@ -34,7 +34,7 @@ SpuInit(void)
 	int mode = 1;
 
 	_spu_init();
-	g_spuFd = _spu_open();
+	g_spuFd = _spu_open("spu0", 3);
 	g_spuRevFeedback = 0;
 	g_spuRevOn = 0;
 	g_spuTransType = 0;

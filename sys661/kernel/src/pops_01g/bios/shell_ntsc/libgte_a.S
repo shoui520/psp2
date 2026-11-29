@@ -7,6 +7,8 @@
 	.set noat
 	.text
 
+	.word	0x00097350, 0x00460000
+
 	.globl InitGeom
 InitGeom:
 	lui	$at, %hi(g_gteSaveRa)

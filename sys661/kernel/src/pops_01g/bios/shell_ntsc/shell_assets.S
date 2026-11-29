@@ -34,6 +34,6 @@ g_vabChime:
 	.asciz "Library Programs (c) 1993-1997 Sony Computer Entertainment Inc., All Rights Reserved."
 	.balign 8
 
-	.section .text.spu_marker, "ax", @progbits
+	.section .data.etc_marker, "aw", @progbits
 	.balign 16
-	.word 0x00097350, 0x00460000
+	.word 0x00067350, 0x00460000
