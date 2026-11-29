@@ -116,10 +116,11 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 		for (row = 0; row < 16; row++) {
 			pad = 0;
 			for (col = 0; col < 16; col++) {
-				in_bounds = (line * 16 + col < count);
-				if (!in_bounds) {
+				if (line * 16 + col >= count) {
+					in_bounds = 0;
 					out_idx += 4;
 				} else {
+					in_bounds = 1;
 					if (bold != 0) {
 						u_short w = font_buf[line * 16 + col][row];
 
@@ -142,22 +143,22 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 					} else {
 						u_short w = font_buf[line * 16 + col][row];
 
-						tim_buf[out_idx + 0] = ((w & 0x0080) >> 7)
-						   | ((w & 0x0040) >> 2)
-						   | ((w & 0x0020) << 3)
-						   | ((w & 0x0010) << 8);
-						tim_buf[out_idx + 1] = ((w & 0x0008) >> 3)
-						   | ((w & 0x0004) << 2)
-						   | ((w & 0x0002) << 7)
-						   | ((w & 0x0001) << 12);
-						tim_buf[out_idx + 2] = ((w & 0x8000) >> 15)
-						   | ((w & 0x4000) >> 10)
-						   | ((w & 0x2000) >> 5)
+						tim_buf[out_idx + 0] = ((w >> 7) & 1)
+						   | (((w >> 6) & 1) << 4)
+						   | (((w >> 5) & 1) << 8)
+						   | (((w >> 4) & 1) << 12);
+						tim_buf[out_idx + 1] = ((w >> 3) & 1)
+						   | (((w >> 2) & 1) << 4)
+						   | (((w >> 1) & 1) << 8)
+						   | ((w & 1) << 12);
+						tim_buf[out_idx + 2] = ((w >> 15) & 1)
+						   | (((w >> 14) & 1) << 4)
+						   | (((w >> 13) & 1) << 8)
 						   | (w & 0x1000);
-						tim_buf[out_idx + 3] = ((w & 0x0800) >> 11)
-						   | ((w & 0x0400) >> 6)
-						   | ((w & 0x0200) >> 1)
-						   | ((w & 0x0100) << 4);
+						tim_buf[out_idx + 3] = ((w >> 11) & 1)
+						   | (((w >> 10) & 1) << 4)
+						   | (((w >> 9) & 1) << 8)
+						   | (((w >> 8) & 1) << 12);
 					}
 					{
 						int adv = widths[line * 16 + col] >> 2;
@@ -175,7 +176,7 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 	if (count < 16)
 		words = count * 32;
 	else
-		words = (((count - 1) / 16) + 1) * 512;
+		words = ((count - 1) / 16) * 512 + 512;
 
 	bzero_local((u_char *)taddr, words * 4 + 64);
 	taddr[0] = 0x10;
@@ -188,12 +189,9 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 	taddr[14] = (dy << 16) | dx;
 	{
 		int lines = (count - 1) / 16;
-		u_long hpart = ((lines + 1) * 16) << 16;
+		u_long hpart = (lines * 16 + 16) << 16;
 
-		if (count < 17)
-			taddr[15] = hpart | (((count - 1) - lines * 16 + 1) * 4);
-		else
-			taddr[15] = hpart | 64;
+		taddr[15] = hpart | (count < 17 ? ((count - 1) - lines * 16) * 4 + 4 : 64);
 	}
 
 	if (count < 16) {
