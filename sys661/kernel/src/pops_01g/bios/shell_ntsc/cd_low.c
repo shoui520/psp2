@@ -55,9 +55,9 @@ static u_char g_cdInt5Err2;
 static u_char g_cdTnFirst;
 static u_char g_cdTnLast;
 static u_char g_cdTdTrack;
-static int g_cdInitFlag;
-static int g_cdBusyFlag;
-static int g_cdUnusedFlag;
+static volatile int g_cdInitFlag;
+static volatile int g_cdBusyFlag;
+static volatile int g_cdUnusedFlag;
 static int g_cdPad1;
 static u_char g_cdAudioReport[8];
 static u_char g_cdLastStatus;
@@ -718,10 +718,16 @@ cd_int3_gettd(void)
 static void
 cd_dma3_start(void *addr, int words)
 {
+	u_long tmp;
 	volatile u_long *p;
 
-	*g_dmaDicr = (*g_dmaDicr & 0x00ffffff) | 0x00880000;
-	*g_dmaDpcr |= 0x8000;
+	tmp = *g_dmaDicr;
+	tmp &= 0x00ffffff;
+	tmp |= 0x00880000;
+	*g_dmaDicr = tmp;
+	tmp = *g_dmaDpcr;
+	tmp |= 0x8000;
+	*g_dmaDpcr = tmp;
 	p = g_dma3Reg;
 	*p++ = (u_long)addr;
 	*p++ = (u_long)words | 0x10000;
@@ -753,16 +759,21 @@ cd_low_init(void)
 {
 	volatile int i;
 	volatile int *p = 0;
+	u_long mask, tmp;
 
+	mask = g_irqReg[1] & ~4UL;
 	g_cdBusyFlag = 0;
 	g_cdUnusedFlag = 0;
-	g_irqReg[1] &= ~4UL;
+	g_irqReg[1] = mask;
 	g_irqReg[1] &= ~8UL;
 	g_cdInitFlag = 0;
 	g_irqReg[0] = ~4UL;
 	g_irqReg[0] = ~8UL;
 	*g_dmaDpcr = 0x00009099;
-	*g_dmaDicr = (*g_dmaDicr & 0x00ffffff) | 0x88000000;
+	tmp = *g_dmaDicr;
+	tmp &= 0x00ffffff;
+	tmp |= 0x88000000;
+	*g_dmaDicr = tmp;
 	g_cdSavedCmd = CD_CMD_NONE;
 	g_cdCmd = CD_CMD_INIT_S;
 	g_cdDmaBusy = 0;
