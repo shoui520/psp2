@@ -415,7 +415,10 @@ cd_irq_int4(void)
 static void
 cd_issue_seek(int is_seekl)
 {
-	g_cdCmd = is_seekl ? 0x16 : 0x15;
+	if (is_seekl == 0)
+		g_cdCmd = 0x15;
+	else
+		g_cdCmd = 0x16;
 	cd_clear_param();
 	*g_cdReg0 = 0;
 	*g_cdReg1 = (u_char)g_cdCmd;
@@ -548,15 +551,13 @@ cd_int1_audio_report(u_char stat)
 static void
 cd_int3_test(u_char stat)
 {
-	int rem;
+	u_char rem;
 	int i;
 
 	g_cdTestResBuf[0] = stat;
-	rem = (u_char)(g_cdTestResBuf[1] - 1);
-	for (i = 0; rem != 0; i++) {
-		rem = (u_char)(rem - 1);
+	rem = g_cdTestResBuf[1] - 1;
+	for (i = 0; rem--; i++)
 		g_cdTestResBuf[i + 2] = *g_cdReg1;
-	}
 	g_cdCmd = CD_CMD_NONE;
 	DeliverEvent(CD_EVENT_CLASS, 0x20);
 }
@@ -863,7 +864,7 @@ cd_cmd_read(int count, void *buf, int mode)
 	g_cdReadPtr = (u_long)buf;
 	g_cdReadCount = count;
 	g_cdDmaCount = count;
-	g_cdMode = mode;
+	g_cdMode = (u_char)mode;
 	g_cdCmdAck = 0;
 
 	if ((mode & 0x10) != 0)
@@ -894,7 +895,7 @@ cd_cmd_read_stream(int mode)
 	if (g_cdCmd != CD_CMD_NONE)
 		return 0;
 
-	g_cdMode = mode;
+	g_cdMode = (u_char)mode;
 	g_cdDmaBusy = 0;
 	g_cdCmdAck = 0;
 
@@ -949,7 +950,7 @@ cd_cmd_setmode(int mode)
 	if (g_cdCmd != CD_CMD_NONE && g_cdCmd != 3)
 		return 0;
 
-	g_cdMode = mode;
+	g_cdMode = (u_char)mode;
 	if ((*g_cdReg0 & 8) == 0)
 		return 0;
 
