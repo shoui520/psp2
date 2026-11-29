@@ -1,0 +1,12 @@
+Index: gcc-4.1.1/gcc/config/mips/mips.h
+===================================================================
+--- gcc-4.1.1.orig/gcc/config/mips/mips.h
++++ gcc-4.1.1/gcc/config/mips/mips.h
+@@ -575,7 +575,6 @@ extern const struct mips_rtx_cost_data *
+ 				  || ISA_MIPS32	                        \
+ 				  || ISA_MIPS32R2                       \
+ 				  || ISA_MIPS64)			\
+-                                 && !TARGET_MIPS5500                    \
+ 				 && !TARGET_MIPS16)
+ 
+ /* ISA has the mips4 FP condition code instructions: FP-compare to CC,

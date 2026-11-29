@@ -1,0 +1,28 @@
+http://gcc.gnu.org/bugzilla/show_bug.cgi?id=28935
+
+2006-09-05  Richard Guenther  <rguenther@suse.de>
+
+PR middle-end/28935
+	* tree-ssa-ccp.c (fold_stmt_r): Make sure to fold the condition
+	of a COND_EXPR.
+--- trunk/gcc/tree-ssa-ccp.c	2006/09/05 07:49:08	116694
++++ trunk/gcc/tree-ssa-ccp.c	2006/09/05 08:34:00	116695
+@@ -2043,6 +2043,18 @@
+       t = maybe_fold_tmr (expr);
+       break;
+ 
++    case COND_EXPR:
++      if (COMPARISON_CLASS_P (TREE_OPERAND (expr, 0)))
++        {
++	  tree op0 = TREE_OPERAND (expr, 0);
++          tree tem = fold_binary (TREE_CODE (op0), TREE_TYPE (op0),
++				  TREE_OPERAND (op0, 0), TREE_OPERAND (op0, 1));
++	  if (tem && is_gimple_condexpr (tem))
++	    TREE_OPERAND (expr, 0) = tem;
++	  t = expr;
++          break;
++        }
++
+     default:
+       return NULL_TREE;
+     }

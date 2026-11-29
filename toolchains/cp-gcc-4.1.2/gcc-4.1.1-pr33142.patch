@@ -1,0 +1,86 @@
+http://gcc.gnu.org/bugzilla/show_bug.cgi?id=33142
+
+2007-08-22  Richard Guenther  <rguenther@suse.de>
+
+        PR tree-optimization/33142
+        * tree-vrp.c (extract_range_from_unary_expr): Compare with
+        TYPE_MIN/MAX_VALUE using tree_int_cst_equal.
+
+Index: gcc-4.1.1-patch/gcc/testsuite/gcc.c-torture/execute/pr33142.c
+===================================================================
+--- /dev/null
++++ gcc-4.1.1-patch/gcc/testsuite/gcc.c-torture/execute/pr33142.c
+@@ -0,0 +1,16 @@
++int abs(int j);
++extern void abort(void);
++
++__attribute__((noinline)) int lisp_atan2(long dy, long dx) {
++    if (dx <= 0)
++        if (dy > 0)
++            return abs(dx) <= abs(dy);
++    return 0;
++}
++
++int main() {   
++    volatile long dy = 63, dx = -77;
++    if (lisp_atan2(dy, dx))
++        abort();
++    return 0;
++}
+Index: gcc-4.1.1-patch/gcc/tree-vrp.c
+===================================================================
+--- gcc-4.1.1-patch.orig/gcc/tree-vrp.c
++++ gcc-4.1.1-patch/gcc/tree-vrp.c
+@@ -1577,13 +1577,15 @@ extract_range_from_unary_expr (value_ran
+       && !TYPE_UNSIGNED (TREE_TYPE (expr)))
+     {
+       /* NEGATE_EXPR flips the range around.  */
+-      min = (vr0.max == TYPE_MAX_VALUE (TREE_TYPE (expr)) && !flag_wrapv)
+-	     ? TYPE_MIN_VALUE (TREE_TYPE (expr))
+-	     : fold_unary_to_constant (code, TREE_TYPE (expr), vr0.max);
+-
+-      max = (vr0.min == TYPE_MIN_VALUE (TREE_TYPE (expr)) && !flag_wrapv)
+-	     ? TYPE_MAX_VALUE (TREE_TYPE (expr))
+-	     : fold_unary_to_constant (code, TREE_TYPE (expr), vr0.min);
++      min = tree_int_cst_equal (vr0.max, TYPE_MIN_VALUE (TREE_TYPE (expr)))
++	   ? TYPE_MIN_VALUE (TREE_TYPE (expr))
++	   : fold_unary_to_constant (code, TREE_TYPE (expr), vr0.max);
++
++      max = tree_int_cst_equal (vr0.min, TYPE_MIN_VALUE (TREE_TYPE (expr)))
++	   ? (vr0.type == VR_ANTI_RANGE || flag_wrapv
++	      ? TYPE_MIN_VALUE (TREE_TYPE (expr))
++	      : TYPE_MAX_VALUE (TREE_TYPE (expr)))
++	   : fold_unary_to_constant (code, TREE_TYPE (expr), vr0.min);
+     }
+   else if (code == ABS_EXPR
+            && !TYPE_UNSIGNED (TREE_TYPE (expr)))
+@@ -1592,9 +1594,9 @@ extract_range_from_unary_expr (value_ran
+          useful range.  */
+       if (flag_wrapv
+ 	  && ((vr0.type == VR_RANGE
+-	       && vr0.min == TYPE_MIN_VALUE (TREE_TYPE (expr)))
++	       && tree_int_cst_equal (vr0.min, TYPE_MIN_VALUE (TREE_TYPE (expr))))
+ 	      || (vr0.type == VR_ANTI_RANGE
+-	          && vr0.min != TYPE_MIN_VALUE (TREE_TYPE (expr))
++	          && !tree_int_cst_equal (vr0.min, TYPE_MIN_VALUE (TREE_TYPE (expr)))
+ 		  && !range_includes_zero_p (&vr0))))
+ 	{
+ 	  set_value_range_to_varying (vr);
+@@ -1603,7 +1605,7 @@ extract_range_from_unary_expr (value_ran
+ 	
+       /* ABS_EXPR may flip the range around, if the original range
+ 	 included negative values.  */
+-      min = (vr0.min == TYPE_MIN_VALUE (TREE_TYPE (expr)))
++      min = (tree_int_cst_equal (vr0.min, TYPE_MIN_VALUE (TREE_TYPE (expr))))
+ 	    ? TYPE_MAX_VALUE (TREE_TYPE (expr))
+ 	    : fold_unary_to_constant (code, TREE_TYPE (expr), vr0.min);
+ 
+@@ -1627,7 +1629,7 @@ extract_range_from_unary_expr (value_ran
+ 	         or ~[-INF + 1, min (abs(MIN), abs(MAX))] when
+ 		 flag_wrapv is set and the original anti-range doesn't include
+ 	         TYPE_MIN_VALUE, remember -TYPE_MIN_VALUE = TYPE_MIN_VALUE.  */
+-	      min = (flag_wrapv && vr0.min != type_min_value
++	      min = (flag_wrapv && !tree_int_cst_equal (vr0.min, type_min_value)
+ 		     ? int_const_binop (PLUS_EXPR,
+ 					type_min_value,
+ 					integer_one_node, 0)

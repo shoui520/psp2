@@ -1,0 +1,46 @@
+http://gcc.gnu.org/bugzilla/show_bug.cgi?id=11468
+
+ PR c++/11468
+	* init.c (build_new_1): Handle error_mark_nodes returned by
+	build_java_class_ref.
+	(build_java_class_ref): Do not abort compilation, but return
+	error_mark_node.  Improve error message.  Fix indentation.
+--- trunk/gcc/cp/init.c	2006/06/23 15:38:02	114936
++++ trunk/gcc/cp/init.c	2006/06/23 15:59:51	114937
+@@ -2148,8 +2151,10 @@
+     {
+       jclass_node = IDENTIFIER_GLOBAL_VALUE (get_identifier ("jclass"));
+       if (jclass_node == NULL_TREE)
+-	fatal_error ("call to Java constructor, while %<jclass%> undefined");
+-
++	{
++	  error ("call to Java constructor, while %<jclass%> undefined");
++	  return error_mark_node;
++	}
+       jclass_node = TREE_TYPE (jclass_node);
+     }
+ 
+@@ -2164,8 +2169,11 @@
+ 	  break;
+ 	}
+     if (!field)
+-      internal_error ("can't find class$");
+-    }
++      {
++	error ("can't find %<class$%> in %qT", type);
++	return error_mark_node;
++      }
++  }
+ 
+   class_decl = IDENTIFIER_GLOBAL_VALUE (name);
+   if (class_decl == NULL_TREE)
+@@ -2696,6 +2696,9 @@
+       tree class_decl = build_java_class_ref (elt_type);
+       static const char alloc_name[] = "_Jv_AllocObject";
+ 
++      if (class_decl == error_mark_node)
++	return error_mark_node;
++
+       use_java_new = 1;
+       if (!get_global_value_if_present (get_identifier (alloc_name),
+ 					&alloc_fn))

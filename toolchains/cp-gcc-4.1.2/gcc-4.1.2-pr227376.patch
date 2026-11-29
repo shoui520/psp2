@@ -1,0 +1,17 @@
+http://gcc.gnu.org/ml/gcc-patches/2007-02/msg01127.html
+
+	* dwarf2out.c (dwarf2out_finish): Accept namespaces as context of
+	limbo die nodes.
+--- branches/gcc-4_1-branch/gcc/dwarf2out.c	2007/03/17 04:52:44	123011
++++ branches/gcc-4_1-branch/gcc/dwarf2out.c	2007/06/30 04:54:06	126139
+@@ -14151,7 +14151,9 @@
+ 	      else if (TYPE_P (node->created_for))
+ 		context = TYPE_CONTEXT (node->created_for);
+ 
+-	      gcc_assert (context && TREE_CODE (context) == FUNCTION_DECL);
++	      gcc_assert (context
++			  && (TREE_CODE (context) == FUNCTION_DECL
++			      || TREE_CODE (context) == NAMESPACE_DECL));
+ 
+ 	      origin = lookup_decl_die (context);
+ 	      if (origin)

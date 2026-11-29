@@ -1,0 +1,35 @@
+http://gcc.gnu.org/ml/gcc-patches/2006-01/msg01848.html
+
+2006-01-26  Paul Brook  <paul@codesourcery.com>
+
+        * function.c (assign_parm_setup_reg): Use function argument promotion
+        rules.
+        * expr.c (expand_expr_real_1): Use function argument promotion rules
+        for PARM_DECLs.
+============================================================================
+--- gcc-4.1.1.orig/gcc/function.c	2006-01-04 09:13:56.000000000 +0000
++++ gcc-4.1.1/gcc/function.c	2007-01-29 09:53:17.000000000 +0000
+@@ -2624,8 +2624,10 @@
+   /* Store the parm in a pseudoregister during the function, but we may
+      need to do it in a wider mode.  */
+ 
++  /* This is not really promoting for a call.  However we need to be
++     consistent with assign_parm_find_data_types and expand_expr_real_1.  */
+   promoted_nominal_mode
+-    = promote_mode (data->nominal_type, data->nominal_mode, &unsignedp, 0);
++    = promote_mode (data->nominal_type, data->nominal_mode, &unsignedp, 1);
+ 
+   parmreg = gen_reg_rtx (promoted_nominal_mode);
+ 
+--- gcc-4.1.1.orig/gcc/expr.c	2006-05-17 16:03:25.000000000 +0000
++++ gcc-4.1.1/gcc/expr.c	2007-01-29 09:53:17.000000000 +0000
+@@ -6759,7 +6759,8 @@
+ 	  /* Get the signedness used for this variable.  Ensure we get the
+ 	     same mode we got when the variable was declared.  */
+ 	  pmode = promote_mode (type, DECL_MODE (exp), &unsignedp,
+-				(TREE_CODE (exp) == RESULT_DECL ? 1 : 0));
++				(TREE_CODE (exp) == RESULT_DECL
++				 || TREE_CODE (exp) == PARM_DECL) ? 1 : 0);
+ 	  gcc_assert (GET_MODE (DECL_RTL (exp)) == pmode);
+ 
+ 	  temp = gen_lowpart_SUBREG (mode, DECL_RTL (exp));

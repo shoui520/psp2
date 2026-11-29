@@ -1,0 +1,34 @@
+http://gcc.gnu.org/bugzilla/show_bug.cgi?id=30433
+
+2007-03-12  Roger Sayle  <roger@eyesopen.com>
+	    Andrew Pinski  <andrew_pinski@playstation.sony.com>
+
+PR middle-end/30433
+	* fold-const.c (fold_relational_const): Add back compile-time
+	evaluation of complex constant equality/inequality comparisons.
+--- branches/gcc-4_1-branch/gcc/fold-const.c	2007/03/12 18:31:39	122851
++++ branches/gcc-4_1-branch/gcc/fold-const.c	2007/03/12 18:40:56	122852
+@@ -11549,6 +11549,23 @@
+       return constant_boolean_node (real_compare (code, c0, c1), type);
+     }
+ 
++  /* Handle equality/inequality of complex constants.  */
++  if (TREE_CODE (op0) == COMPLEX_CST && TREE_CODE (op1) == COMPLEX_CST)
++    {
++      tree rcond = fold_relational_const (code, type,
++					  TREE_REALPART (op0),
++					  TREE_REALPART (op1));
++      tree icond = fold_relational_const (code, type,
++					  TREE_IMAGPART (op0),
++					  TREE_IMAGPART (op1));
++      if (code == EQ_EXPR)
++	return fold_build2 (TRUTH_ANDIF_EXPR, type, rcond, icond);
++      else if (code == NE_EXPR)
++	return fold_build2 (TRUTH_ORIF_EXPR, type, rcond, icond);
++      else
++	return NULL_TREE;
++    }
++
+   /* From here on we only handle LT, LE, GT, GE, EQ and NE.
+ 
+      To compute GT, swap the arguments and do LT.

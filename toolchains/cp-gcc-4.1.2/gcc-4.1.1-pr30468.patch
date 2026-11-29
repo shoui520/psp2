@@ -1,0 +1,32 @@
+Obtained from gcc bugzilla:
+http://gcc.gnu.org/bugzilla/show_bug.cgi?id=30468
+
+ 2007-01-30  Tom Tromey  <tromey@redhat.com>
+	PR preprocessor/30468:
+	* mkdeps.c (apply_vpath): Strip successive '/'s if we stripped
+	'./'.
+
+--- trunk/libcpp/mkdeps.c	2007/01/30 15:46:01	121340
++++ trunk/libcpp/mkdeps.c	2007/01/30 15:50:00	121341
+@@ -1,5 +1,5 @@
+ /* Dependency generator for Makefile fragments.
+-   Copyright (C) 2000, 2001, 2003 Free Software Foundation, Inc.
++   Copyright (C) 2000, 2001, 2003, 2007 Free Software Foundation, Inc.
+    Contributed by Zack Weinberg, Mar 2000
+ 
+ This program is free software; you can redistribute it and/or modify it
+@@ -141,7 +141,13 @@
+ 
+   /* Remove leading ./ in any case.  */
+   while (t[0] == '.' && IS_DIR_SEPARATOR (t[1]))
+-    t += 2;
++    {
++      t += 2;
++      /* If we removed a leading ./, then also remove any /s after the
++	 first.  */
++      while (IS_DIR_SEPARATOR (t[0]))
++	++t;
++    }
+ 
+   return t;
+ }

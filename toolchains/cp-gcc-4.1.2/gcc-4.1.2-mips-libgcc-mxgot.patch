@@ -1,0 +1,19 @@
+---
+ gcc/Makefile.in |    2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+Index: gcc-4.1.2/gcc/mklibgcc.in
+===================================================================
+--- gcc-4.1.2.orig/gcc/mklibgcc.in
++++ gcc-4.1.2/gcc/mklibgcc.in
+@@ -103,8 +103,8 @@ fi
+ 
+ # Build lines.
+ 
+-gcc_compile='$(GCC_FOR_TARGET) $(LIBGCC2_CFLAGS) $(INCLUDES)'
+-gcc_s_compile="$gcc_compile -DSHARED"
++gcc_compile='$(GCC_FOR_TARGET) $(LIBGCC2_CFLAGS) $(INCLUDES) -mxgot'
++gcc_s_compile='$(GCC_FOR_TARGET) $(LIBGCC2_CFLAGS) $(INCLUDES) -DSHARED'
+ make_compile='$(MAKE) GCC_FOR_TARGET="$(GCC_FOR_TARGET)" \
+ 	  AR_FOR_TARGET="$(AR_FOR_TARGET)" \
+ 	  AR_CREATE_FOR_TARGET="$(AR_CREATE_FOR_TARGET)" \

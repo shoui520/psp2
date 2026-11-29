@@ -1,0 +1,64 @@
+http://gcc.gnu.org/ml/gcc-patches/2007-07/msg00052.html
+
+Power object attributes
+
+    * From: "Joseph S. Myers" <joseph at codesourcery dot com>
+    * To: gcc-patches at gcc dot gnu dot org
+    * Date: Sun, 1 Jul 2007 22:00:48 +0000 (UTC)
+    * Subject: Power object attributes
+
+Further to my patch to use object attributes on MIPS
+<http://gcc.gnu.org/ml/gcc-patches/2007-06/msg02155.html>, here is one to
+use them on Power.  This patch marks the floating-point ABI; it's only
+relevant to 32-bit.
+
+Tested with no regressions with cross to powerpc-linux-gnu.  OK to commit?
+
+2007-07-01  Joseph Myers  <joseph@codesourcery.com>
+
+        * configure.ac: Check for .gnu_attribute on Power.
+        * configure: Regenerate.
+        * config/rs6000/rs6000.c (rs6000_file_start): If supported, output
+        attribute for floating-point ABI.
+
+
+---
+ gcc/config/rs6000/rs6000.c |    6 	6 +	0 -	0 !
+ gcc/configure.ac           |    7 	7 +	0 -	0 !
+ 2 files changed, 13 insertions(+)
+
+Index: b/gcc/config/rs6000/rs6000.c
+===================================================================
+--- a/gcc/config/rs6000/rs6000.c
++++ b/gcc/config/rs6000/rs6000.c
+@@ -1945,6 +1945,12 @@ rs6000_file_start (void)
+ 	putc ('\n', file);
+     }
+ 
++#ifdef HAVE_AS_GNU_ATTRIBUTE
++  if (TARGET_32BIT && DEFAULT_ABI == ABI_V4)
++    fprintf (file, "\t.gnu_attribute 4, %d\n",
++	     (TARGET_HARD_FLOAT && TARGET_FPRS) ? 1 : 2);
++#endif
++
+   if (DEFAULT_ABI == ABI_AIX || (TARGET_ELF && flag_pic == 2))
+     {
+       toc_section ();
+Index: b/gcc/configure.ac
+===================================================================
+--- a/gcc/configure.ac
++++ b/gcc/configure.ac
+@@ -2826,6 +2826,13 @@ LCF0:
+       [$conftest_s],,
+       [AC_DEFINE(HAVE_AS_REL16, 1,
+ 	  [Define if your assembler supports R_PPC_REL16 relocs.])])
++
++    gcc_GAS_CHECK_FEATURE([.gnu_attribute support],
++      gcc_cv_as_powerpc_gnu_attribute, [2,18,0],,
++      [.gnu_attribute 4,1],,
++      [AC_DEFINE(HAVE_AS_GNU_ATTRIBUTE, 1,
++         [Define if your assembler supports .gnu_attribute.])])
++
+     ;;
+ 
+   mips*-*-*)

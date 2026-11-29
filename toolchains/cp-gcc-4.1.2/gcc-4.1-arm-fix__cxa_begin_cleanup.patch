@@ -1,0 +1,20 @@
+http://gcc.gnu.org/ml/libstdc++/2006-06/msg00071.html
+
+2006-16-06  Vladimir Prus  <vladimir@codesourcery.com>
+
+	* libsupc++/eh_arm.cc (__cxa_begin_cleanup): Always return 'true'.
+
+
+Index: libstdc++-v3/libsupc++/eh_arm.cc
+===================================================================
+--- libstdc++-v3/libsupc++/eh_arm.cc	(revision 114710)
++++ libstdc++-v3/libsupc++/eh_arm.cc	(working copy)
+@@ -113,7 +113,7 @@ __cxa_begin_cleanup(_Unwind_Exception* u
+       globals->propagatingExceptions = header;
+     }
+ 
+-  return !native;
++  return true;
+ }
+ 
+ // Do the work for __cxa_end_cleanup.  Returns the currently propagating

@@ -1,0 +1,25 @@
+http://gcc.gnu.org/bugzilla/show_bug.cgi?id=31448
+
+2007-04-22  Andrew Pinski  <andrew_pinski@playstation.sony.com>
+
+PR middle-end/31448
+	* expr.c (reduce_to_bit_field_precision): Handle
+	CONST_INT rtx's.
+--- branches/gcc-4_1-branch/gcc/expr.c	2007/04/23 01:57:48	124055
++++ branches/gcc-4_1-branch/gcc/expr.c	2007/04/23 01:58:55	124056
+@@ -8569,7 +8569,14 @@
+   HOST_WIDE_INT prec = TYPE_PRECISION (type);
+   if (target && GET_MODE (target) != GET_MODE (exp))
+     target = 0;
+-  if (TYPE_UNSIGNED (type))
++  /* For constant values, reduce using build_int_cst_type. */
++  if (GET_CODE (exp) == CONST_INT)
++    {
++      HOST_WIDE_INT value = INTVAL (exp);
++      tree t = build_int_cst_type (type, value);
++      return expand_expr (t, target, VOIDmode, EXPAND_NORMAL);
++    }
++  else if (TYPE_UNSIGNED (type))
+     {
+       rtx mask;
+       if (prec < HOST_BITS_PER_WIDE_INT)

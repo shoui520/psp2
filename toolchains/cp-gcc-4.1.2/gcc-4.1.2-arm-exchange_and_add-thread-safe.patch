@@ -1,0 +1,19 @@
+ARM libstdc++ __exchange_and_add thread safe bugfix patch.
+
+---
+ libstdc++-v3/include/bits/concurrence.h |    2 	2 +	0 -	0 !
+ 1 file changed, 2 insertions(+)
+
+Index: b/libstdc++-v3/include/bits/concurrence.h
+===================================================================
+--- a/libstdc++-v3/include/bits/concurrence.h
++++ b/libstdc++-v3/include/bits/concurrence.h
+@@ -36,6 +36,8 @@
+ #ifndef _CONCURRENCE_H
+ #define _CONCURRENCE_H 1
+ 
++#include "bits/c++config.h"
++
+ // GCC's thread abstraction layer
+ #include "bits/gthr.h"
+ 

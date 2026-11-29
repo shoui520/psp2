@@ -1,0 +1,22 @@
+diff -uNr gcc-4.1.2.org/gcc/cppdefault.c gcc-4.1.2/gcc/cppdefault.c
+--- gcc-4.1.2.org/gcc/cppdefault.c	2005-06-25 11:02:01.000000000 +0900
++++ gcc-4.1.2/gcc/cppdefault.c	2008-07-20 10:28:23.000000000 +0900
+@@ -48,15 +48,15 @@
+ = {
+ #ifdef GPLUSPLUS_INCLUDE_DIR
+     /* Pick up GNU C++ generic include files.  */
+-    { GPLUSPLUS_INCLUDE_DIR, "G++", 1, 1, 0 },
++    { GPLUSPLUS_INCLUDE_DIR, "G++", 1, 1, 1 },
+ #endif
+ #ifdef GPLUSPLUS_TOOL_INCLUDE_DIR
+     /* Pick up GNU C++ target-dependent include files.  */
+-    { GPLUSPLUS_TOOL_INCLUDE_DIR, "G++", 1, 1, 0 },
++    { GPLUSPLUS_TOOL_INCLUDE_DIR, "G++", 1, 1, 1 },
+ #endif
+ #ifdef GPLUSPLUS_BACKWARD_INCLUDE_DIR
+     /* Pick up GNU C++ backward and deprecated include files.  */
+-    { GPLUSPLUS_BACKWARD_INCLUDE_DIR, "G++", 1, 1, 0 },
++    { GPLUSPLUS_BACKWARD_INCLUDE_DIR, "G++", 1, 1, 1 },
+ #endif
+ #ifdef LOCAL_INCLUDE_DIR
+     /* /usr/local/include comes before the fixincluded header files.  */

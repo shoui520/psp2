@@ -1,0 +1,37 @@
+http://gcc.gnu.org/bugzilla/show_bug.cgi?id=30221
+
+2007-04-28  Andrew Pinski  <andrew_pinski@playstation.sony.com>
+
+PR C++/30221
+	* decl.c (reshape_init_r): Don't reshape the first element if it
+	is a pointer to member function.
+--- branches/gcc-4_1-branch/gcc/cp/decl.c	2007/04/29 06:27:27	124272
++++ branches/gcc-4_1-branch/gcc/cp/decl.c	2007/04/29 06:30:53	124273
+@@ -4510,19 +4510,24 @@
+     {
+       if (TREE_CODE (init) == CONSTRUCTOR)
+ 	{
++	  if (TREE_TYPE (init) && TYPE_PTRMEMFUNC_P (TREE_TYPE (init)))
++	    /* There is no need to reshape pointer-to-member function
++	       initializers, as they are always constructed correctly
++	       by the front end.  */
++           ;
++	  else if (COMPOUND_LITERAL_P (init))
+ 	  /* For a nested compound literal, there is no need to reshape since
+ 	     brace elision is not allowed. Even if we decided to allow it,
+ 	     we should add a call to reshape_init in finish_compound_literal,
+ 	     before calling digest_init, so changing this code would still
+ 	     not be necessary.  */
+-	  if (!COMPOUND_LITERAL_P (init))
++	    gcc_assert (!BRACE_ENCLOSED_INITIALIZER_P (init));
++	  else
+ 	    {
+ 	      ++d->cur;
+ 	      gcc_assert (BRACE_ENCLOSED_INITIALIZER_P (init));
+ 	      return reshape_init (type, init);
+ 	    }
+-	  else
+-	    gcc_assert (!BRACE_ENCLOSED_INITIALIZER_P (init));
+ 	}
+ 
+       warning (OPT_Wmissing_braces, "missing braces around initializer for %qT",

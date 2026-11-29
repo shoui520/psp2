@@ -1,0 +1,81 @@
+diff -uprN rpmdir/SOURCES/gcc-4.1.2/gcc/c-typeck.c gcc-4.1.2/gcc/c-typeck.c
+--- /gcc/c-typeck.c	2006-10-25 13:41:26.000000000 +0530
++++ /gcc/c-typeck.c	2009-01-02 16:59:49.000000000 +0530
+@@ -8043,12 +8043,35 @@ build_binary_op (enum tree_code code, tr
+       if (shorten && none_complex)
+ 	{
+ 	  int unsigned0, unsigned1;
+-	  tree arg0 = get_narrower (op0, &unsigned0);
+-	  tree arg1 = get_narrower (op1, &unsigned1);
+-	  /* UNS is 1 if the operation to be done is an unsigned one.  */
+-	  int uns = TYPE_UNSIGNED (result_type);
++	  tree arg0, arg1;
++	  int uns;
+ 	  tree type;
+ 
++	  /* Cast OP0 and OP1 to RESULT_TYPE.  Doing so prevents
++	     excessive narrowing when we call get_narrower below.  For
++	     example, suppose that OP0 is of unsigned int extended
++	     from signed char and that RESULT_TYPE is long long int.
++	     If we explicitly cast OP0 to RESULT_TYPE, OP0 would look
++	     like
++
++	       (long long int) (unsigned int) signed_char
++
++	     which get_narrower would narrow down to
++
++	       (unsigned int) signed char
++
++	     If we do not cast OP0 first, get_narrower would return
++	     signed_char, which is inconsistent with the case of the
++	     explicit cast.  */
++	  op0 = convert (result_type, op0);
++	  op1 = convert (result_type, op1);
++
++	  arg0 = get_narrower (op0, &unsigned0);
++	  arg1 = get_narrower (op1, &unsigned1);
++
++	  /* UNS is 1 if the operation to be done is an unsigned one.  */
++	  uns = TYPE_UNSIGNED (result_type);
++
+ 	  final_type = result_type;
+ 
+ 	  /* Handle the case that OP0 (or OP1) does not *contain* a conversion
+--- /gcc/testsuite/gcc.c-torture/execute/pr19606.c	1970-01-01 05:30:00.000000000 +0530
++++ /gcc/testsuite/gcc.c-torture/execute/pr19606.c	2009-01-02 17:00:37.000000000 +0530
+@@ -0,0 +1,35 @@
++/* PR c/19606
++   The C front end used to shorten the type of a division to a type
++   that does not preserve the semantics of the original computation.
++   Make sure that won't happen.  */
++
++signed char a = -4;
++
++int
++foo (void)
++{
++  return ((unsigned int) (signed int) a) / 2LL;
++}
++
++int
++bar (void)
++{
++  return ((unsigned int) (signed int) a) % 5LL;
++}
++
++int
++main (void)
++{
++  int r;
++
++  r = foo ();
++  if (r != ((unsigned int) (signed int) (signed char) -4) / 2LL)
++    abort ();
++
++  r = bar ();
++  if (r != ((unsigned int) (signed int) (signed char) -4) % 5LL)
++    abort ();
++
++  exit (0);
++}
++

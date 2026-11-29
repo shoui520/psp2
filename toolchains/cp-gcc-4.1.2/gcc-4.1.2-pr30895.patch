@@ -1,0 +1,19 @@
+http://gcc.gnu.org/bugzilla/show_bug.cgi?id=30895
+
+2007-03-05  Simon Martin  <simartin@users.sourceforge.net>
+
+PR c++/30895
+	* tree.c (cp_tree_equal): Properly handle COMPLEX_CST trees.
+--- branches/gcc-4_1-branch/gcc/cp/tree.c	2007/03/05 22:08:03	122577
++++ branches/gcc-4_1-branch/gcc/cp/tree.c	2007/03/05 22:55:58	122578
+@@ -1442,6 +1442,10 @@
+ 	&& !memcmp (TREE_STRING_POINTER (t1), TREE_STRING_POINTER (t2),
+ 		    TREE_STRING_LENGTH (t1));
+ 
++    case COMPLEX_CST:
++      return cp_tree_equal (TREE_REALPART (t1), TREE_REALPART (t2))
++	&& cp_tree_equal (TREE_IMAGPART (t1), TREE_IMAGPART (t2));
++
+     case CONSTRUCTOR:
+       /* We need to do this when determining whether or not two
+ 	 non-type pointer to member function template arguments

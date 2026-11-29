@@ -1,0 +1,86 @@
+http://gcc.gnu.org/bugzilla/show_bug.cgi?id=19319
+
+This patch is un-official. see links for detail.
+
+Index: gcc/gcc/tree-mudflap.c
+===================================================================
+--- gcc/gcc/tree-mudflap.c	(revision 81)
++++ gcc/gcc/tree-mudflap.c	(working copy)
+@@ -60,7 +60,7 @@
+ static void execute_mudflap_function_ops (void);
+ 
+ /* Addressable variables instrumentation.  */
+-static void mf_xform_decls (tree, tree);
++static void mf_xform_decls (tree, tree, tree);
+ static tree mx_xfn_xform_decls (tree *, int *, void *);
+ static void mx_register_decls (tree, tree *);
+ static void execute_mudflap_function_decls (void);
+@@ -699,15 +699,21 @@
+ static int
+ mf_decl_eligible_p (tree decl)
+ {
+-  return ((TREE_CODE (decl) == VAR_DECL || TREE_CODE (decl) == PARM_DECL)
++  return (
++      /* Deal with variables and parameters */
++      ((TREE_CODE (decl) == VAR_DECL || TREE_CODE (decl) == PARM_DECL)
+           /* The decl must have its address taken.  In the case of
+              arrays, this flag is also set if the indexes are not
+              compile-time known valid constants.  */
+           && TREE_ADDRESSABLE (decl)    /* XXX: not sufficient: return-by-value structs! */
+           /* The type of the variable must be complete.  */
+           && COMPLETE_OR_VOID_TYPE_P (TREE_TYPE (decl))
+-	  /* The decl hasn't been decomposed somehow.  */
+-	  && !DECL_HAS_VALUE_EXPR_P (decl));
++          /* The decl hasn't been decomposed somehow.  */
++          && !DECL_HAS_VALUE_EXPR_P (decl))
++      /* Deal with return values */
++      || (TREE_CODE (decl) == RESULT_DECL
++          && TREE_ADDRESSABLE (decl)
++          && COMPLETE_OR_VOID_TYPE_P (TREE_TYPE (decl))));
+ }
+ 
+ 
+@@ -952,7 +958,8 @@
+   push_gimplify_context ();
+ 
+   mf_xform_decls (DECL_SAVED_TREE (current_function_decl),
+-                  DECL_ARGUMENTS (current_function_decl));
++                  DECL_ARGUMENTS (current_function_decl),
++                  DECL_RESULT (current_function_decl));
+ 
+   pop_gimplify_context (NULL);
+ }
+@@ -963,6 +970,7 @@
+ struct mf_xform_decls_data
+ {
+   tree param_decls;
++  tree result_decl;
+ };
+ 
+ 
+@@ -1079,9 +1087,11 @@
+     {
+     case BIND_EXPR:
+       {
+-        /* Process function parameters now (but only once).  */
++        /* Process function parameters and return value now (but only once).  */
+         mx_register_decls (d->param_decls, &BIND_EXPR_BODY (*t));
++        mx_register_decls (d->result_decl, &BIND_EXPR_BODY (*t));
+         d->param_decls = NULL_TREE;
++        d->result_decl = NULL_TREE;
+ 
+         mx_register_decls (BIND_EXPR_VARS (*t), &BIND_EXPR_BODY (*t));
+       }
+@@ -1103,10 +1113,11 @@
+ */
+ 
+ static void
+-mf_xform_decls (tree fnbody, tree fnparams)
++mf_xform_decls (tree fnbody, tree fnparams, tree fnresult)
+ {
+   struct mf_xform_decls_data d;
+   d.param_decls = fnparams;
++  d.result_decl = fnresult; /* Hold DECL for function's <retval> */
+   walk_tree_without_duplicates (&fnbody, mx_xfn_xform_decls, &d);
+ }
+ 
