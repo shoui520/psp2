@@ -34,7 +34,14 @@ extern int load_type;		/* -t: LOAD_SREC, LOAD_BINARY, LOAD_ELF */
 extern int load_decompress;	/* -d: inflate a raw binary (-nd: as stored) */
 int	get_boot_option __P((int *, char **));
 
-/* libsa's load.c: the image it loaded, by its type */
+/*
+ * libsa's load.c: the image it loaded, by its type; after NetBSD's marks, the initrd and
+ * the root file system image NBL loaded for the kernel (-1 for none)
+ */
+#define	MARK_INITRD_START	(MARK_MAX + 0)
+#define	MARK_INITRD_SIZE	(MARK_MAX + 1)
+#define	MARK_ROOTFS_START	(MARK_MAX + 2)
+#define	MARK_ROOTFS_SIZE	(MARK_MAX + 3)
 extern u_long marks[];
 int	load __P((char *, int, u_long *));
 int	exec_enabled __P((void));	/* the image loaded may run (no exec_disable since) */

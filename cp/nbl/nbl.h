@@ -42,8 +42,10 @@ int	boot_recovery __P((void));
 int	boot_normal __P((void));
 void	bootsel __P((int));
 
-/* fsimage.c */
+/* fsimage.c: the file system images a profile loads, for the kernel's command line */
 int	fsimage_load __P((char *));
+int	fsimage_get_image_num __P((void));
+int	fsimage_get_image_param __P((int, char *, u_int));
 
 /* initrd.c */
 int	initrd_load __P((char *));
@@ -69,6 +71,15 @@ int	nblcfg_get __P((int));
 int	nblcfg_set __P((int, int));
 void	nbl_reset __P((void));	/* the platform's reset (nbl_mach), if it has one */
 int	target_info __P((int));
+
+/* target.c: where the file system images may load (physical addresses) */
+u_long	target_fsimage_start __P((void));
+u_long	target_fsimage_end __P((void));
+
+/* the RAM, at RAM_PHYS_BASE; NBL sees it at RAM_VIRT_BASE, as the kernel does */
+#define	RAM_PHYS_BASE		0x30000000
+#define	RAM_VIRT_BASE		0xc0000000
+#define	PHYS_TO_VIRT(pa)	((pa) - RAM_PHYS_BASE + RAM_VIRT_BASE)
 
 /* target_fdisk.c: the partitions fdisk -a makes */
 struct dkpart;

@@ -4,18 +4,7 @@
 
 #include "stand.h"
 #include "nbl_mach.h"
-
-/*
- * The TRF library's calls, declared here until its file is written: an open TRF file, its
- * entry point, load address and length, and its image loaded at an address.
- */
-struct trf;
-int	trf_open __P((struct trf **, const char *));
-int	trf_get_entry __P((struct trf *, u_long *));
-int	trf_get_load_addr __P((struct trf *, u_long *));
-int	trf_get_size __P((struct trf *, u_long *));
-int	trf_load __P((struct trf *, u_long, int));
-int	trf_close __P((struct trf *));
+#include "trf.h"
 
 /*
  * Load the TRF file `name' at its load address: its marks in `marks'. 0, or -1 after the
