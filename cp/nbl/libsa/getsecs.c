@@ -2,8 +2,7 @@
 #include <lib/libkern/libkern.h>
 
 #include "stand.h"
-
-u_int	getmsecs __P((void));
+#include "nbl_mach.h"
 
 /*
  * The seconds since NBL started, for libsa's timeouts.
@@ -11,5 +10,5 @@ u_int	getmsecs __P((void));
 time_t
 getsecs(void)
 {
-	return (getmsecs() / 1000);
+	return (get_msec() / 1000);
 }
