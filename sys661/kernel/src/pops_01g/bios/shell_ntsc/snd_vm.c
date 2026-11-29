@@ -3,6 +3,7 @@
  * PS-X SDK libsnd voice manager & VAB loader (vm.c / vab.c).
  */
 
+#define SND_VM_IMPL
 #include "psx_shell.h"
 
 extern void _spu_set_in_transfer(int flag);
@@ -103,7 +104,7 @@ struct rev_attr {
 
 /* .data (0x8004F5D0..0x8004F760) */
 static short g_vabMaxProg = 128;
-static volatile u_short *g_spuBase = (volatile u_short *)0x1f801c00;
+static u_short *g_spuBase = (u_short *)0x1f801c00;
 static short g_sndMono = 0;
 
 static u_short g_pitchTbl[12][16] = {
@@ -137,7 +138,11 @@ static u_short g_sndScale = 0x2000;
 static short g_sndAdsr2 = 0;
 
 /* .bss / COMMON (0x80050F60..0x80050F82) */
+#ifdef __GNUC__
 #define SND_COM __attribute__((section(".bss.snd_common")))
+#else
+#define SND_COM
+#endif
 VAB_HDR *g_curVabHdr SND_COM;
 PROG_ATR *g_curProgTbl SND_COM;
 u_short g_keyOnHi SND_COM;
@@ -237,14 +242,13 @@ SsVmInit(char voices)
 
 	{
 		u_short v = (u_short)voices;
-		if (v < 24)
-			g_maxVoices = (char)v;
-		else
+		if (v >= 24)
 			g_maxVoices = 24;
+		else
+			g_maxVoices = (char)v;
 	}
 
 	for (i = 0; i < g_maxVoices; i++) {
-		g_voices[i].tone = 255;
 		g_voices[i].age = 24;
 		g_voices[i].vag_id = 255;
 		g_voices[i].active = 0;
@@ -253,14 +257,15 @@ SsVmInit(char voices)
 		g_voices[i].seq = 255;
 		g_voices[i].prog_idx = 0;
 		g_voices[i].prog = 0;
+		g_voices[i].tone = 255;
 		g_vm.voice = i;
 	}
 
 	for (i = 0; i < 33; i++) {
-		g_seqVol[i].pan = 64;
 		g_seqVol[i].vol = 127;
 		g_seqVol[i].voll = 127;
 		g_seqVol[i].volr = 127;
+		g_seqVol[i].pan = 64;
 	}
 
 	g_keyOnLo = 0;
@@ -269,18 +274,18 @@ SsVmInit(char voices)
 	g_revOnLo = 0;
 	g_revOnHi = 0;
 	g_revAttr.mask = 0;
+	g_revAttr.depth_r = 0x3fff;
 	g_revAttr.mode = 0;
 	g_revAttr.depth_l = 0x3fff;
-	g_revAttr.depth_r = 0x3fff;
 }
 
 /* 0x80034EE0 */
 int
-SsVmKeyOn(short seq, short vabid, short prog, short note, short vol, char pan)
+SsVmKeyOn(short seq, short vabid, short prog, u_short note, u_short vol, u_short pan)
 {
 	u_char tone_vags[128];
 	u_char tone_ids[128];
-	int ret = 0;
+	int ret;
 	u_char found;
 	u_char i;
 
@@ -300,6 +305,7 @@ SsVmKeyOn(short seq, short vabid, short prog, short note, short vol, char pan)
 	if ((int)g_vm.prog_idx >= (int)g_curVabHdr->ps)
 		return -1;
 
+	ret = 0;
 	if (vol == 0) {
 		SsVmKeyOff(seq, vabid, prog, note);
 		return 0;
@@ -395,9 +401,9 @@ vm_keyoff_now(void)
 	}
 	g_keyOffLo |= lo;
 	g_keyOffHi |= hi;
-	g_voices[v].vag_id = 0;
 	g_voices[v].pitch = 0;
 	g_voices[v].active = 0;
+	g_voices[v].vag_id = 0;
 }
 
 /* 0x80035468 */
@@ -614,8 +620,9 @@ SsUtFlush(void)
 	for (i = 0; i < g_maxVoices; i++)
 		g_voices[i].envx = g_spuBase[i * 8 + 6];
 
+	g_keyOffLo &= ~g_keyOnLo;
 	g_keyOffHi &= ~g_keyOnHi;
-	g_spuBase[198] = g_keyOffLo & ~g_keyOnLo;
+	g_spuBase[198] = g_keyOffLo;
 	g_spuBase[199] = g_keyOffHi;
 	g_spuBase[196] = g_keyOnLo;
 	g_spuBase[197] = g_keyOnHi;
@@ -643,15 +650,18 @@ vab_trans_body(u_char *addr, short vabid)
 {
 	if ((u_short)vabid >= 2)
 		return -1;
-	if (g_vabState[vabid] == 2) {
+	if (g_vabState[vabid] != 2)
+		return -1;
+	{
+		u_long spu_addr = g_vabSpuAddr[vabid];
+
 		SpuSetTransferMode(1);
-		SpuSetTransferStartAddr(g_vabSpuAddr[vabid]);
-		if (SpuWrite(addr, g_vabSpuSize[vabid]) == g_vabSpuSize[vabid]) {
-			g_vabState[vabid] = 1;
-			return vabid;
-		}
+		SpuSetTransferStartAddr(spu_addr);
+		if (SpuWrite(addr, g_vabSpuSize[vabid]) != g_vabSpuSize[vabid])
+			return -1;
+		g_vabState[vabid] = 1;
+		return vabid;
 	}
-	return -1;
 }
 
 /* 0x80035F10 */
@@ -662,9 +672,9 @@ SsVabOpen(u_char *addr, void *buf)
 
 	(void)buf;
 	id = SsVabOpenHead(addr, -1);
-	if (id == -1)
-		return -1;
-	return vab_trans_body(g_vabBodyPtr[id], id);
+	if (id != -1)
+		id = vab_trans_body(g_vabBodyPtr[id], id);
+	return id;
 }
 
 /* 0x80036004 */
@@ -687,14 +697,11 @@ SsUtKeyOffV(short voice, short vabid, short prog, short tone, short note)
 {
 	u_short lo, hi;
 
-	if (g_voices[voice].active != 1 ||
-	    g_voices[voice].vab_id != vabid ||
-	    g_voices[voice].prog != prog ||
-	    g_voices[voice].tone != tone ||
-	    g_voices[voice].note != note)
-		return -1;
-
-	{
+	if (g_voices[voice].active == 1 &&
+	    g_voices[voice].vab_id == vabid &&
+	    g_voices[voice].prog == prog &&
+	    g_voices[voice].tone == tone &&
+	    g_voices[voice].note == note) {
 		u_short v = (u_short)voice;
 		g_vm.voice = voice;
 		if (v < 16) {
@@ -706,11 +713,12 @@ SsUtKeyOffV(short voice, short vabid, short prog, short tone, short note)
 		}
 		g_keyOffLo |= lo;
 		g_keyOffHi |= hi;
-		g_voices[v].vag_id = 0;
 		g_voices[v].pitch = 0;
 		g_voices[v].active = 0;
+		g_voices[v].vag_id = 0;
+		return 0;
 	}
-	return 0;
+	return -1;
 }
 
 /* 0x8003620C */
@@ -744,8 +752,8 @@ SsUtSetReverbType(short type)
 void
 SsUtSetReverbDepth(short ldepth, short rdepth)
 {
-	g_spuBase[195] = (short)(0x7fff * rdepth / 127);
 	g_spuBase[194] = (short)(0x7fff * ldepth / 127);
+	g_spuBase[195] = (short)(0x7fff * rdepth / 127);
 }
 
 /* 0x80036310 */
@@ -757,8 +765,9 @@ SsVmFlush(void)
 	for (i = 0; i < g_maxVoices; i++)
 		g_voices[i].envx = g_spuBase[i * 8 + 6];
 
+	g_keyOffLo &= ~g_keyOnLo;
 	g_keyOffHi &= ~g_keyOnHi;
-	g_spuBase[198] = g_keyOffLo & ~g_keyOnLo;
+	g_spuBase[198] = g_keyOffLo;
 	g_spuBase[199] = g_keyOffHi;
 	g_spuBase[196] = g_keyOnLo;
 	g_spuBase[197] = g_keyOnHi;
@@ -844,12 +853,12 @@ SsVmDoAllocate(int n, u_short pitch)
 int
 SsVmAllocVoice(void)
 {
-	int best_off_prior = 0xffff;
-	int best_on_prior = 0xffff;
-	u_int best_off_env = 0xffff;
-	u_int best_on_env = 0xffff;
-	int best_off = 99;
-	int best_on = 99;
+	u_short best_off_prior = 0xffff;
+	u_short best_on_prior = 0xffff;
+	u_short best_off_env = 0xffff;
+	u_short best_on_env = 0xffff;
+	short best_off = 99;
+	short best_on = 99;
 	u_char i;
 
 	for (i = 0; i < g_maxVoices; i++) {

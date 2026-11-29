@@ -188,7 +188,9 @@ extern void SsSetMute(char mode);
 extern void SpuInit(void);
 extern int SsVmInit(char voices);
 extern short SsVabOpen(u_char *addr, void *buf);
+#ifndef SND_VM_IMPL
 extern int SsVmKeyOn(short seq, short vabid, short prog, short note, short vol, char pan);
+#endif
 extern void SsVmFlush(void);
 extern long _spu_ioctl(int mode, int cmd, void *arg);
 extern u_long _spu_write(u_char *addr, u_long size);

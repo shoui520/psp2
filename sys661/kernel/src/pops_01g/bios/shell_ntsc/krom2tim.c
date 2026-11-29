@@ -183,9 +183,10 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 	}
 
 	if (count < 16) {
-		int src_row = 0;
+		int src_row;
 
 		src_idx = 0;
+		src_row = 0;
 		for (row = 0; row < words; row++) {
 			if (src_idx % 64 >= count * 4) {
 				src_row++;
