@@ -32,12 +32,14 @@
 #define	UVFAT_ETYPE		(-6)	/* a directory where a file is wanted, or not one */
 #define	UVFAT_ECHAIN		(-7)	/* past the cluster chain's end */
 #define	UVFAT_EROFS		(-8)	/* the volume is read-only */
+#define	UVFAT_EEXIST		(-9)	/* the file exists */
 #define	UVFAT_ENOSPC		(-10)	/* no free cluster, or no free volume */
 #define	UVFAT_ENOMEM		(-15)
 #define	UVFAT_E2BIG		(-16)	/* more clusters than the FAT buffer holds */
-#define	UVFAT_ESECSIZE		(-17)	/* the sector is not UVFAT_SECTOR_SIZE */
+#define	UVFAT_ESECSIZE		(-17)	/* a sector or FAT size the volume cannot take */
 #define	UVFAT_EFORMAT		(-21)	/* no such FAT type to format */
 #define	UVFAT_EMFILE		(-22)	/* every file is open */
+#define	UVFAT_ENOTEMPTY		(-31)	/* the directory holds files */
 #define	UVFAT_EINVAL		(-32)
 #define	UVFAT_EIO		(-34)
 #define	UVFAT_EBUSY		(-48)	/* the volume is mounted */
@@ -124,6 +126,28 @@ typedef struct {
 		UVFAT_PBR32	Fat32;
 	} Ext;
 } UVFAT_PBR;
+
+/* a FAT12 or FAT16 volume's partition boot record: the 64 bytes such a volume keeps */
+typedef struct {
+	u_int8_t	Jmp[3];
+	char		Version[8];
+	u_int8_t	SectorSizeLo;
+	u_int8_t	SectorSizeHi;
+	u_int8_t	SectorsPerCluster;
+	u_int16_t	ReserveSectorNum;
+	u_int8_t	FATNum;
+	u_int8_t	RootDirEntryLo;
+	u_int8_t	RootDirEntryHi;
+	u_int8_t	LogicalSectorLo;
+	u_int8_t	LogicalSectorHi;
+	u_int8_t	MediaID;
+	u_int16_t	SectorsPerFAT;
+	u_int16_t	SectorsPerHead;
+	u_int16_t	HeadNum;
+	u_int32_t	HiddenSectors;
+	u_int32_t	LogicalSector2;
+	UVFAT_PBR16	Fat16;
+} UVFAT_PBR_FAT16;
 
 /* a directory entry */
 typedef struct {
@@ -223,6 +247,19 @@ typedef struct {
 	struct open_file *Device;	/* the device the volumes are on */
 } UVFAT_CONTEXT;
 
+/* UVFAT_Fsck()'s options */
+#define	UVFAT_FSCK_REPAIR	0x01	/* repair what the check finds */
+
+/* UVFAT_Format()'s modes */
+#define	UVFAT_FORMAT_NORMAL	4
+#define	UVFAT_FORMAT_CLEAR	5	/* the device is cleared first */
+
+/* UVFAT_FORMAT_OPT's FatType */
+#define	UVFAT_FORMAT_FAT12	0x01
+#define	UVFAT_FORMAT_FAT16	0x02
+#define	UVFAT_FORMAT_UVFAT12	0x11
+#define	UVFAT_FORMAT_UVFAT16	0x12
+
 /* UVFAT_Format()'s options */
 typedef struct {
 	u_int8_t	Verbose;
@@ -316,7 +353,7 @@ int	UVFAT_WriteCluster __P((UVFAT_CONTEXT *, u_int32_t, UVFAT_VOLUME *, const vo
 int	UVFAT_FStat __P((UVFAT_CONTEXT *, u_int, UVFAT_STAT *));
 
 /* uvfat_util.c */
-int	UVFAT_Fsck __P((UVFAT_CONTEXT *, char *, void *));
+int	UVFAT_Fsck __P((UVFAT_CONTEXT *, char *, u_int *));
 int	UVFAT_Format __P((UVFAT_CONTEXT *, char *, int, UVFAT_FORMAT_OPT *));
 int	UVFAT_SetStat __P((UVFAT_CONTEXT *, const char *, UVFAT_STAT *));
 int	UVFAT_GetStat __P((UVFAT_CONTEXT *, const char *, UVFAT_STAT *));

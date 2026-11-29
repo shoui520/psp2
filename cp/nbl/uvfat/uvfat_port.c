@@ -10,9 +10,6 @@
  * status, and the FAT a volume's partition boot record describes.
  */
 
-/* the bytes of the PBR a FAT12 or FAT16 volume writes back */
-#define	UVFAT_PBR16_BYTES	64
-
 /*
  * UVFAT_WriteFAT()'s cluster buffer is full: written at `sector' if the PBR or the FAT
  * changed, and cleared for the next cluster.
@@ -280,7 +277,8 @@ UVFAT_WriteFAT(UVFAT_CONTEXT *ctx, UVFAT_VOLUME *vol)
 
 	csize = pbr->SectorsPerCluster << 9;
 	memset(ctx->File[0].Buffer, 0, csize);
-	memcpy(ctx->File[0].Buffer, pbr, vol->FatType == 32 ? sizeof(*pbr) : UVFAT_PBR16_BYTES);
+	memcpy(ctx->File[0].Buffer, pbr,
+	    vol->FatType == 32 ? sizeof(*pbr) : sizeof(UVFAT_PBR_FAT16));
 	ctx->File[0].Buffer[510] = 0x55;
 	ctx->File[0].Buffer[511] = 0xaa;
 	if (pbr->FATNum * (pbr->SectorsPerFAT << 9) >= csize) {
