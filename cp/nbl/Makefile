@@ -76,11 +76,12 @@ SB_LIBC := qsort.o
 SB_SONY := atoi.o basename.o chmod.o chown.o closedir.o cons.o devopen.o env.o fileparse.o \
 	fsck.o getsecs.o link.o load.o load_srec.o load_trf.o mbr.o mkdir.o mkfs.o mknod.o mpool.o \
 	opendir.o passwd.o ping.o popcount.o readdir.o rename.o rmdir.o statfs.o \
-	stringlist.o
+	stringlist.o syslogfs.o
 SB_OBJS := alloc.o atoi.o basename.o bootp.o chmod.o chown.o clock_subr.o close.o closedir.o \
 	complete.o cons.o dev_net.o devopen.o env.o fileparse.o fsck.o getsecs.o ioctl.o \
 	link.o load.o load_srec.o load_trf.o mbr.o mkdir.o mkfs.o mknod.o mpool.o open.o opendir.o \
-	passwd.o ping.o popcount.o qsort.o readdir.o rename.o rmdir.o statfs.o stringlist.o
+	passwd.o ping.o popcount.o qsort.o readdir.o rename.o rmdir.o statfs.o stringlist.o \
+	syslogfs.o
 SB_FLAGS := -fno-inline-functions -DSUPPORT_BOOTP -DSUPPORT_DHCP
 $(NB_O)/sb/alloc.o $(NB_O)/sb/cons.o $(NB_O)/sb/env.o $(NB_O)/sb/load_srec.o $(NB_O)/sb/mbr.o \
 	$(NB_O)/sb/passwd.o: SB_FLAGS += -fno-unit-at-a-time

@@ -35,9 +35,9 @@ udp, write) and its headers; and the headers they read from `sys/sys` (exec.h, e
 exec_elf.h among them), `sys/net`, `sys/netinet`, `sys/netinet6`, `sys/altq`, `sys/lib/libz`
 (zlib.h, zconf.h), `sys/arch/arm/include` and `sys/arch/evbarm/include` (the build's `machine`);
 `sys/dev/clock_subr.c` and `clock_subr.h`, with `sys/sys/systm.h`; `sys/sys/disklabel_mbr.h`
-(NBL's MBR code) and `sys/netinet/ip_icmp.h` (1.17, its ping); `usr.bin/ftp/complete.c` (1.38),
-`lib/libc/stdlib/qsort.c` (1.12) and `include/stringlist.h`. Left out: every other file of the
-tree.
+(NBL's MBR code), `sys/netinet/ip_icmp.h` (1.17, its ping) and `sys/sys/syslog.h` (1.23, the
+names of its syslog file system); `usr.bin/ftp/complete.c` (1.38), `lib/libc/stdlib/qsort.c`
+(1.12) and `include/stringlist.h`. Left out: every other file of the tree.
 
 Built by the NBL build (`cp/nbl/Makefile`), with Sony's changes
 (`cp/nbl/netbsd-current-20021111-nbl.patch`: endian_machdep.h, Sony's evbarm loadfile_machdep.h,
