@@ -148,16 +148,16 @@ static volatile u_long *g_dmaDpcr = (volatile u_long *)0x1f8010f0;
 
 static volatile int g_qHead = 0;
 static volatile int g_qTail = 0;
-static volatile u_long g_imaskAdd = 0;
-static volatile u_long g_imaskExe = 0;
-static volatile int g_timeoutVsync = 0;
-static volatile int g_timeoutCnt = 0;
-static volatile u_long g_imaskReset = 0;
+static u_long g_imaskAdd = 0;
+static u_long g_imaskExe = 0;
+static int g_timeoutVsync = 0;
+static int g_timeoutCnt = 0;
+static u_long g_imaskReset = 0;
 
 static int g_maxW[3] = { 1024, 1024, 1024 };
 static int g_maxH[3] = { 512, 512, 1024 };
 
-static u_long g_clearPkt[14];
+u_long g_clearPkt[14];
 static struct gpu_qentry g_gpuQueue[64];
 
 static inline void
@@ -255,61 +255,15 @@ PutDispEnv(DISPENV *env)
 			x1 = x0 + span;
 
 		if (env->pad0 != 0) {
-			if (x0 < 540)
-				cx0 = 540;
-			else if (x0 > 3220)
-				cx0 = 3220;
-			else
-				cx0 = x0;
-
-			if (x1 < cx0 + 4 * g_dispDot[idx])
-				cx1 = cx0 + 4 * g_dispDot[idx];
-			else if (x1 > 3260)
-				cx1 = 3260;
-			else
-				cx1 = x1;
-
-			if (y0 < 19)
-				cy0 = 19;
-			else if (y0 > 303)
-				cy0 = 303;
-			else
-				cy0 = y0;
-
-			if (y1 < cy0 + 2)
-				cy1 = cy0 + 2;
-			else if (y1 > 305)
-				cy1 = 305;
-			else
-				cy1 = y1;
+			cx0 = (x0 < 540) ? 540 : (x0 > 3220) ? 3220 : x0;
+			cx1 = (x1 < cx0 + 4 * g_dispDot[idx]) ? cx0 + 4 * g_dispDot[idx] : (x1 > 3260) ? 3260 : x1;
+			cy0 = (y0 < 19) ? 19 : (y0 > 303) ? 303 : y0;
+			cy1 = (y1 < cy0 + 2) ? cy0 + 2 : (y1 > 305) ? 305 : y1;
 		} else {
-			if (x0 < 500)
-				cx0 = 500;
-			else if (x0 > 3250)
-				cx0 = 3250;
-			else
-				cx0 = x0;
-
-			if (x1 < cx0 + 4 * g_dispDot[idx])
-				cx1 = cx0 + 4 * g_dispDot[idx];
-			else if (x1 > 3290)
-				cx1 = 3290;
-			else
-				cx1 = x1;
-
-			if (y0 < 16)
-				cy0 = 16;
-			else if (y0 > 257)
-				cy0 = 257;
-			else
-				cy0 = y0;
-
-			if (y1 < cy0 + 2)
-				cy1 = cy0 + 2;
-			else if (y1 > 258)
-				cy1 = 258;
-			else
-				cy1 = y1;
+			cx0 = (x0 < 500) ? 500 : (x0 > 3250) ? 3250 : x0;
+			cx1 = (x1 < cx0 + 4 * g_dispDot[idx]) ? cx0 + 4 * g_dispDot[idx] : (x1 > 3290) ? 3290 : x1;
+			cy0 = (y0 < 16) ? 16 : (y0 > 257) ? 257 : y0;
+			cy1 = (y1 < cy0 + 2) ? cy0 + 2 : (y1 > 258) ? 258 : y1;
 		}
 
 		g_gpu->cwc(0x06000000 | ((cx1 & 0xfff) << 12) | (cx0 & 0xfff));
@@ -331,21 +285,8 @@ get_mode(int dfe, int dtd, u_short tpage)
 u_long
 get_tw_tl(short x, short y)
 {
-	short cx, cy;
-
-	if (x < 0)
-		cx = 0;
-	else if (x > g_gpuEnv.max_w - 1)
-		cx = g_gpuEnv.max_w - 1;
-	else
-		cx = x;
-
-	if (y < 0)
-		cy = 0;
-	else if (y > g_gpuEnv.max_h - 1)
-		cy = g_gpuEnv.max_h - 1;
-	else
-		cy = y;
+	short cx = (x < 0) ? 0 : (x > g_gpuEnv.max_w - 1) ? g_gpuEnv.max_w - 1 : x;
+	short cy = (y < 0) ? 0 : (y > g_gpuEnv.max_h - 1) ? g_gpuEnv.max_h - 1 : y;
 
 	return 0xe3000000 | ((cy & 0x3ff) << 10) | (cx & 0x3ff);
 }
@@ -354,21 +295,8 @@ get_tw_tl(short x, short y)
 u_long
 get_tw_br(short x, short y)
 {
-	short cx, cy;
-
-	if (x < 0)
-		cx = 0;
-	else if (x > g_gpuEnv.max_w - 1)
-		cx = g_gpuEnv.max_w - 1;
-	else
-		cx = x;
-
-	if (y < 0)
-		cy = 0;
-	else if (y > g_gpuEnv.max_h - 1)
-		cy = g_gpuEnv.max_h - 1;
-	else
-		cy = y;
+	short cx = (x < 0) ? 0 : (x > g_gpuEnv.max_w - 1) ? g_gpuEnv.max_w - 1 : x;
+	short cy = (y < 0) ? 0 : (y > g_gpuEnv.max_h - 1) ? g_gpuEnv.max_h - 1 : y;
 
 	return 0xe4000000 | ((cy & 0x3ff) << 10) | (cx & 0x3ff);
 }
@@ -404,15 +332,8 @@ get_tw(RECT *tw)
 static int
 gpu_clear_image(RECT *rect, u_long rgb)
 {
-	if (rect->w < 0)
-		rect->w = 0;
-	else if (rect->w > g_gpuEnv.max_w - 1)
-		rect->w = g_gpuEnv.max_w - 1;
-
-	if (rect->h < 0)
-		rect->h = 0;
-	else if (rect->h > g_gpuEnv.max_h - 1)
-		rect->h = g_gpuEnv.max_h - 1;
+	rect->w = (rect->w < 0) ? 0 : (rect->w > g_gpuEnv.max_w - 1) ? g_gpuEnv.max_w - 1 : rect->w;
+	rect->h = (rect->h < 0) ? 0 : (rect->h > g_gpuEnv.max_h - 1) ? g_gpuEnv.max_h - 1 : rect->h;
 
 	if ((rect->x & 0x3f) != 0 || (rect->w & 0x3f) != 0) {
 		g_clearPkt[0] = ((u_long)&g_clearPkt[10] & 0xffffff) | 0x08000000;
@@ -978,14 +899,8 @@ SetDrawEnv(DR_ENV *dr_env, DRAWENV *env)
 		r.y = env->clip.y;
 		r.w = env->clip.w;
 		r.h = env->clip.h;
-		if (r.w < 0)
-			r.w = 0;
-		else if (r.w > g_gpuEnv.max_w - 1)
-			r.w = g_gpuEnv.max_w - 1;
-		if (r.h < 0)
-			r.h = 0;
-		else if (r.h > g_gpuEnv.max_h - 1)
-			r.h = g_gpuEnv.max_h - 1;
+		r.w = (r.w < 0) ? 0 : (r.w > g_gpuEnv.max_w - 1) ? g_gpuEnv.max_w - 1 : r.w;
+		r.h = (r.h < 0) ? 0 : (r.h > g_gpuEnv.max_h - 1) ? g_gpuEnv.max_h - 1 : r.h;
 		r.x -= env->ofs[0];
 		r.y -= env->ofs[1];
 		dr_env->code[6] = 0x60000000 | ((u_long)env->b0 << 16) |
