@@ -10,8 +10,12 @@
 #ifndef SDM_H
 #define SDM_H
 
+#ifdef __KERNEL__
 #include <linux/kernel.h>
 #include <asm/semaphore.h>
+#else
+#include <lib/libz/zlib.h>
+#endif
 
 #define SDM_ERR(fmt, args...)	printk(KERN_ERR fmt, ##args)
 
@@ -209,6 +213,7 @@ int sdm_close(unsigned int fd);
 int sdm_seek(unsigned int fd, int offset, int whence);
 int sdm_erase(unsigned int fd, unsigned int offset, unsigned int count);
 
+#ifdef __KERNEL__
 /* sdm_linux.c */
 extern struct semaphore sdm_lock_sem;	/* held around every call into sdm.c */
 
@@ -216,5 +221,9 @@ void sdm_linux_crc32_init(void);
 unsigned int sdm_linux_crc32(unsigned int crc, const void *buf, unsigned int len);
 void sdm_linux_unregister_disk(struct sdm_disk_info *pdisk);
 int sdm_linux_register_disk(struct sdm_disk_info *pdisk);
+#else
+/* NBL's CRC is zlib's */
+#define sdm_linux_crc32(crc, buf, len)	crc32(crc, (const Bytef *)(buf), len)
+#endif
 
 #endif /* SDM_H */

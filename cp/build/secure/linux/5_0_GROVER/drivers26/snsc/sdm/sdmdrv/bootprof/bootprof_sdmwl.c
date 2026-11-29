@@ -5,7 +5,8 @@
  * padded with 0xff, then the chunk's magic, sdmwl's color and a CRC of the whole chunk.
  * Each read or write opens the log and closes it again. NBL builds this file too, for the
  * profiles it boots by: the memory a chunk is kept in comes from BOOTPROF_SDMWL_ALLOC()
- * and BOOTPROF_SDMWL_FREE(), here kmalloc() and kfree().
+ * and BOOTPROF_SDMWL_FREE(), kmalloc() and kfree() in the kernel, salloc() and sfree() in
+ * NBL.
  *
  * The chunk:
  *	0x0000	the packed profiles (bootprof_pack_data() in the program and in NBL)
@@ -14,29 +15,38 @@
  *	0x7ffc	the CRC, sdm_linux_crc32() of the chunk with the CRC 0
  *	0x8000	the next chunk, or the sector's end
  */
+#ifdef __KERNEL__
 #include <linux/kernel.h>
 #include <linux/errno.h>
 #include <linux/slab.h>
 #include <linux/string.h>
 #include <linux/stddef.h>
+#else
+#include <sys/types.h>
+#include <sys/errno.h>
+#include <lib/libkern/libkern.h>
+#include <stddef.h>
+#endif
 
 #include "../sdmdrv.h"
 #include "../sdm.h"
 #include "../sdmwl.h"
 #include "bootprof.h"
 
+#ifdef __KERNEL__
 #define BOOTPROF_SDMWL_ALLOC(size)	kmalloc(size, GFP_KERNEL)
-#define BOOTPROF_SDMWL_FREE(ptr)	kfree(ptr)
+#define BOOTPROF_SDMWL_FREE(ptr, size)	kfree(ptr)
+#else
+#define BOOTPROF_SDMWL_ALLOC(size)	salloc(size)
+#define BOOTPROF_SDMWL_FREE(ptr, size)	sfree(ptr, size)
+#endif
 
 #define BOOTPROF_SDMWL_NAME		"bootprof"
 #define BOOTPROF_SDMWL_MAGIC		0x4250		/* "PB" */
 #define BOOTPROF_SDMWL_CHUNK_SIZE	0x8000
 #define BOOTPROF_SDMWL_DATA_MAX		0x7ff8		/* the data before the trailer */
 
-/*
- * a chunk of the log: the packed profiles and the trailer; the data is as long as the
- * program packed it, the rest of the data area 0xff
- */
+/* a chunk of the log: the packed profiles, the rest of the data area 0xff, the trailer */
 struct bootprof_sdmwl_chunk {
 	unsigned char data[BOOTPROF_SDMWL_DATA_MAX];
 	unsigned short magic;		/* BOOTPROF_SDMWL_MAGIC */
@@ -50,9 +60,7 @@ struct bootprof_sdmwl {
 	unsigned char buf[BOOTPROF_SDMWL_CHUNK_SIZE];
 };
 
-/*
- * the CRC is of the whole chunk with the CRC itself 0; the chunk is left as it was
- */
+/* the CRC is of the whole chunk with the CRC itself 0; the chunk is left as it was */
 static unsigned int bootprof_sdmwl_chunk_calc_crc(struct bootprof_sdmwl_chunk *chunk)
 {
 	unsigned int saved, crc;
@@ -64,9 +72,7 @@ static unsigned int bootprof_sdmwl_chunk_calc_crc(struct bootprof_sdmwl_chunk *c
 	return crc;
 }
 
-/*
- * sdmwl's setcrc(): called on every chunk before sdmwl writes it
- */
+/* sdmwl's setcrc(): called on every chunk before sdmwl writes it */
 static int bootprof_sdmwl_chunk_setcrc(void *buf)
 {
 	struct bootprof_sdmwl_chunk *chunk = buf;
@@ -74,10 +80,7 @@ static int bootprof_sdmwl_chunk_setcrc(void *buf)
 	return chunk->crc = bootprof_sdmwl_chunk_calc_crc(chunk);
 }
 
-/*
- * sdmwl's isvalid(): a chunk of the log is valid when it has the magic and its CRC is
- * right; sdmwl skips the chunks that are not (a write cut short leaves one)
- */
+/* sdmwl's isvalid(): the magic and a right CRC; sdmwl skips a chunk cut short */
 static int bootprof_sdmwl_chunk_isvalid(void *buf)
 {
 	struct bootprof_sdmwl_chunk *chunk = buf;
@@ -103,10 +106,7 @@ static int bootprof_sdmwl_init(struct bootprof_sdmwl **sdmwlp)
 	struct sdmwl_chunk chunk;
 	int ret, err;
 
-	/*
-	 * the log and its chunk buffer, freed again when the log is closed: nothing is
-	 * kept between requests
-	 */
+	/* the log and its chunk buffer, freed when the log is closed */
 	ret = -ENOMEM;
 	sdmwl = BOOTPROF_SDMWL_ALLOC(sizeof(*sdmwl));
 	if (sdmwl == NULL) {
@@ -135,7 +135,7 @@ static int bootprof_sdmwl_init(struct bootprof_sdmwl **sdmwlp)
 				SDMDRV_ERR("failed to sdmwl_open()\n");
 				ret = -EIO;
 			}
-			BOOTPROF_SDMWL_FREE(sdmwl);
+			BOOTPROF_SDMWL_FREE(sdmwl, sizeof(*sdmwl));
 		}
 	}
 	return ret;
@@ -157,7 +157,7 @@ static int bootprof_sdmwl_cleanup(struct bootprof_sdmwl *sdmwl)
 		SDMDRV_ERR("failed to sdmwl_close()\n");
 		return -EIO;
 	}
-	BOOTPROF_SDMWL_FREE(sdmwl);
+	BOOTPROF_SDMWL_FREE(sdmwl, sizeof(*sdmwl));
 	return 0;
 }
 
@@ -194,7 +194,7 @@ void bootprof_sdmwl_free_data(void *data, unsigned int data_len)
 		SDMDRV_ERR("invalid data_len %d\n", data_len);
 		return;
 	}
-	BOOTPROF_SDMWL_FREE(data);
+	BOOTPROF_SDMWL_FREE(data, BOOTPROF_SDMWL_CHUNK_SIZE);
 }
 
 /*

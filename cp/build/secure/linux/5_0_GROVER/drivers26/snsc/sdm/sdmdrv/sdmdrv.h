@@ -8,17 +8,29 @@
 #ifndef SDMDRV_H
 #define SDMDRV_H
 
+#ifdef __KERNEL__
 #include <linux/fs.h>
 #include <linux/kernel.h>
 #include <linux/proc_fs.h>
+#else
+#include "stand.h"
+#endif
 
 #define SDMDRV_NAME		"sdmdrv"
 #define SDMDRV_VERSION		"5.0-GROVER_20100930"
 #define SDMDRV_NR_MINORS	9
 
+#ifdef __KERNEL__
 #define SDMDRV_ERR(fmt, args...) \
 	printk(KERN_ERR " # [%s] %s():%d: " fmt, __FILE__, __FUNCTION__, __LINE__, ##args)
+#else
+/* the driver's files NBL builds: NBL's message, and printf() for printk() */
+#define SDMDRV_ERR(fmt, args...)	NBL_ERR(fmt, ##args)
+#define printk				printf
+#define KERN_WARNING			""
+#endif
 
+#ifdef __KERNEL__
 /* sdmdrv_module.c */
 struct proc_dir_entry *sdmdrv_proc_get_root(void);
 int sdmdrv_cdev_add(unsigned int minor, struct file_operations *fops);
@@ -42,5 +54,6 @@ int sdmregdrv_init(void);
 void sdmregdrv_exit(void);
 int sdmlog_proc_init(void);
 void sdmlog_proc_exit(void);
+#endif /* __KERNEL__ */
 
 #endif /* SDMDRV_H */
