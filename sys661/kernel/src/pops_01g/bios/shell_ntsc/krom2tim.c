@@ -5,19 +5,14 @@
 
 #include "psx_shell.h"
 
-extern u_short _ascii2sjis(int c);
+extern int _ascii2sjis(int c);
 extern int _sjis2index(u_short sjis);
 extern int printf(const char *fmt, ...);
 
 static void bcopy_local(const u_char *src, u_char *dst, int n);
 static void bzero_local(u_char *dst, int n);
 
-struct glyph_metric {
-	u_short shift;
-	u_short width;
-};
-
-struct glyph_metric g_glyphMetrics[63] = {
+u_short g_glyphMetrics[63][2] = {
 	{ 0, 16 }, { 2,  8 }, { 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 },
 	{ 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 },
 	{ 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 }, { 0, 16 },
@@ -45,6 +40,7 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 	int line;
 	int pad;
 	int words;
+	int src_idx;
 	u_short code;
 	u_long rom_base;
 	int idx;
@@ -57,8 +53,8 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 	out_idx = 0;
 	while (*sjis != 0 && count < 256) {
 		if (*sjis == '\n') {
-			sjis++;
 			count = (count / 16) * 16 + 16;
+			sjis++;
 			continue;
 		}
 		if (*sjis >= 0x81 && *sjis <= 0x98) {
@@ -83,25 +79,21 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 		idx = _sjis2index(code);
 		rom_ptr = (const u_char *)(rom_base + idx * 30);
 
-		if (rom_base == 0xbfc66000 && idx >= 147 && idx < 209) {
-			u_short *dst = font_buf[count];
-
-			widths[count] = (u_char)g_glyphMetrics[idx - 147].width;
-			bcopy_local(rom_ptr, (u_char *)dst, 30);
+		if (rom_base == 0xbfc66000 && (idx >= 147 && idx < 209)) {
+			widths[count] = (u_char)g_glyphMetrics[idx - 147][1];
+			bcopy_local(rom_ptr, (u_char *)font_buf[count], 30);
 			for (row = 0; row < 15; row++) {
-				u_short w = ((dst[row] & 0xff) << 8) | (dst[row] >> 8);
-				w <<= g_glyphMetrics[idx - 147].shift;
-				dst[row] = ((w & 0xff) << 8) | (w >> 8);
+				u_short w = ((font_buf[count][row] & 0xff) << 8) | (font_buf[count][row] >> 8);
+				w <<= g_glyphMetrics[idx - 147][0];
+				font_buf[count][row] = ((w & 0xff) << 8) | (w >> 8);
 			}
 		} else if (rom_base == 0xbfc66000 && idx == 0) {
-			u_short *dst = font_buf[count];
-
-			widths[count] = (u_char)g_glyphMetrics[62].width;
-			bcopy_local(rom_ptr, (u_char *)dst, 30);
+			widths[count] = (u_char)g_glyphMetrics[62][1];
+			bcopy_local(rom_ptr, (u_char *)font_buf[count], 30);
 			for (row = 0; row < 15; row++) {
-				u_short w = ((dst[row] & 0xff) << 8) | (dst[row] >> 8);
-				w <<= g_glyphMetrics[62].shift;
-				dst[row] = ((w & 0xff) << 8) | (w >> 8);
+				u_short w = ((font_buf[count][row] & 0xff) << 8) | (font_buf[count][row] >> 8);
+				w <<= g_glyphMetrics[62][0];
+				font_buf[count][row] = ((w & 0xff) << 8) | (w >> 8);
 			}
 		} else {
 			widths[count] = 16;
@@ -116,52 +108,48 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 		for (row = 0; row < 16; row++) {
 			pad = 0;
 			for (col = 0; col < 16; col++) {
-				if (line * 16 + col >= count) {
-					in_bounds = 0;
+				src_idx = line * 16 + col;
+				in_bounds = (src_idx < count);
+				if (!in_bounds) {
 					out_idx += 4;
 				} else {
-					in_bounds = 1;
 					if (bold != 0) {
-						u_short w = font_buf[line * 16 + col][row];
-
-						tim_buf[out_idx + 0] = ((w >> 7) & 1) | ((w >> 8) & 1)
-						   | (((w >> 6) & 1) << 4) | (((w >> 7) & 1) << 4)
-						   | (((w >> 5) & 1) << 8) | (((w >> 6) & 1) << 8)
-						   | (((w >> 4) & 1) << 12) | (((w >> 5) & 1) << 12);
-						tim_buf[out_idx + 1] = ((w >> 3) & 1) | ((w >> 4) & 1)
-						   | (((w >> 2) & 1) << 4) | (((w >> 3) & 1) << 4)
-						   | (((w >> 1) & 1) << 8) | (((w >> 2) & 1) << 8)
-						   | ((w & 1) << 12) | (((w >> 1) & 1) << 12);
-						tim_buf[out_idx + 2] = ((w >> 15) & 1) | (w & 1)
-						   | (((w >> 14) & 1) << 4) | (((w >> 15) & 1) << 4)
-						   | (((w >> 13) & 1) << 8) | (((w >> 14) & 1) << 8)
-						   | (w & 0x1000) | (((w >> 13) & 1) << 12);
-						tim_buf[out_idx + 3] = ((w >> 11) & 1) | ((w >> 12) & 1)
-						   | (((w >> 10) & 1) << 4) | (((w >> 11) & 1) << 4)
-						   | (((w >> 9) & 1) << 8) | (((w >> 10) & 1) << 8)
-						   | (((w >> 8) & 1) << 12) | (((w >> 9) & 1) << 12);
+						tim_buf[out_idx + 0] = ((font_buf[src_idx][row] >> 7) & 1) | ((font_buf[src_idx][row] >> 8) & 1)
+						   | (((font_buf[src_idx][row] >> 6) & 1) << 4) | (((font_buf[src_idx][row] >> 7) & 1) << 4)
+						   | (((font_buf[src_idx][row] >> 5) & 1) << 8) | (((font_buf[src_idx][row] >> 6) & 1) << 8)
+						   | (((font_buf[src_idx][row] >> 4) & 1) << 12) | (((font_buf[src_idx][row] >> 5) & 1) << 12);
+						tim_buf[out_idx + 1] = ((font_buf[src_idx][row] >> 3) & 1) | ((font_buf[src_idx][row] >> 4) & 1)
+						   | (((font_buf[src_idx][row] >> 2) & 1) << 4) | (((font_buf[src_idx][row] >> 3) & 1) << 4)
+						   | (((font_buf[src_idx][row] >> 1) & 1) << 8) | (((font_buf[src_idx][row] >> 2) & 1) << 8)
+						   | ((font_buf[src_idx][row] & 1) << 12) | (((font_buf[src_idx][row] >> 1) & 1) << 12);
+						tim_buf[out_idx + 2] = ((font_buf[src_idx][row] >> 15) & 1) | (font_buf[src_idx][row] & 1)
+						   | (((font_buf[src_idx][row] >> 14) & 1) << 4) | (((font_buf[src_idx][row] >> 15) & 1) << 4)
+						   | (((font_buf[src_idx][row] >> 13) & 1) << 8) | (((font_buf[src_idx][row] >> 14) & 1) << 8)
+						   | (((font_buf[src_idx][row] >> 12) & 1) << 12) | (((font_buf[src_idx][row] >> 13) & 1) << 12);
+						tim_buf[out_idx + 3] = ((font_buf[src_idx][row] >> 11) & 1) | ((font_buf[src_idx][row] >> 12) & 1)
+						   | (((font_buf[src_idx][row] >> 10) & 1) << 4) | (((font_buf[src_idx][row] >> 11) & 1) << 4)
+						   | (((font_buf[src_idx][row] >> 9) & 1) << 8) | (((font_buf[src_idx][row] >> 10) & 1) << 8)
+						   | (((font_buf[src_idx][row] >> 8) & 1) << 12) | (((font_buf[src_idx][row] >> 9) & 1) << 12);
 					} else {
-						u_short w = font_buf[line * 16 + col][row];
-
-						tim_buf[out_idx + 0] = ((w >> 7) & 1)
-						   | (((w >> 6) & 1) << 4)
-						   | (((w >> 5) & 1) << 8)
-						   | (((w >> 4) & 1) << 12);
-						tim_buf[out_idx + 1] = ((w >> 3) & 1)
-						   | (((w >> 2) & 1) << 4)
-						   | (((w >> 1) & 1) << 8)
-						   | ((w & 1) << 12);
-						tim_buf[out_idx + 2] = ((w >> 15) & 1)
-						   | (((w >> 14) & 1) << 4)
-						   | (((w >> 13) & 1) << 8)
-						   | (w & 0x1000);
-						tim_buf[out_idx + 3] = ((w >> 11) & 1)
-						   | (((w >> 10) & 1) << 4)
-						   | (((w >> 9) & 1) << 8)
-						   | (((w >> 8) & 1) << 12);
+						tim_buf[out_idx + 0] = ((font_buf[src_idx][row] >> 7) & 1)
+						   | (((font_buf[src_idx][row] >> 6) & 1) << 4)
+						   | (((font_buf[src_idx][row] >> 5) & 1) << 8)
+						   | (((font_buf[src_idx][row] >> 4) & 1) << 12);
+						tim_buf[out_idx + 1] = ((font_buf[src_idx][row] >> 3) & 1)
+						   | (((font_buf[src_idx][row] >> 2) & 1) << 4)
+						   | (((font_buf[src_idx][row] >> 1) & 1) << 8)
+						   | ((font_buf[src_idx][row] & 1) << 12);
+						tim_buf[out_idx + 2] = ((font_buf[src_idx][row] >> 15) & 1)
+						   | (((font_buf[src_idx][row] >> 14) & 1) << 4)
+						   | (((font_buf[src_idx][row] >> 13) & 1) << 8)
+						   | (((font_buf[src_idx][row] >> 12) & 1) << 12);
+						tim_buf[out_idx + 3] = ((font_buf[src_idx][row] >> 11) & 1)
+						   | (((font_buf[src_idx][row] >> 10) & 1) << 4)
+						   | (((font_buf[src_idx][row] >> 9) & 1) << 8)
+						   | (((font_buf[src_idx][row] >> 8) & 1) << 12);
 					}
 					{
-						int adv = widths[line * 16 + col] >> 2;
+						int adv = widths[src_idx] >> 2;
 						pad += 4 - adv;
 						out_idx += adv;
 					}
@@ -191,16 +179,15 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 		int lines = (count - 1) / 16;
 		u_long hpart = (lines * 16 + 16) << 16;
 
-		taddr[15] = hpart | (count < 17 ? ((count - 1) - lines * 16) * 4 + 4 : 64);
+		taddr[15] = hpart | (count < 17 ? ((count - 1) % 16) * 4 + 4 : 64);
 	}
 
 	if (count < 16) {
-		int src_idx = 0;
 		int src_row = 0;
-		int row_lim = count * 4;
 
+		src_idx = 0;
 		for (row = 0; row < words; row++) {
-			if (src_idx % 64 >= row_lim) {
+			if (src_idx % 64 >= count * 4) {
 				src_row++;
 				src_idx = src_row * 64;
 			}
