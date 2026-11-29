@@ -5,7 +5,7 @@
 
 #include "psx_shell.h"
 
-extern u_short _ascii2sjis(u_char c);
+extern u_short _ascii2sjis(int c);
 extern int _sjis2index(u_short sjis);
 extern int printf(const char *fmt, ...);
 
@@ -119,7 +119,9 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 			pad = 0;
 			for (col = 0; col < 16; col++) {
 				in_bounds = (line * 16 + col < count);
-				if (in_bounds) {
+				if (!in_bounds) {
+					out_idx += 4;
+				} else {
 					if (bold != 0) {
 						u_short w = font_buf[line * 16 + col][row];
 
@@ -164,8 +166,6 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 						pad += 4 - adv;
 						out_idx += adv;
 					}
-				} else {
-					out_idx += 4;
 				}
 			}
 			out_idx += pad;
@@ -179,7 +179,7 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 	else
 		words = count * 32;
 
-	bzero_local((u_char *)taddr, words * 4 + 64);
+	bzero_local((u_char *)taddr, (words + 16) * 4);
 	taddr[0] = 0x10;
 	taddr[1] = 0x08;
 	taddr[2] = 0x2c;
@@ -189,13 +189,13 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 	taddr[13] = words * 4 + 12;
 	taddr[14] = (dy << 16) | dx;
 	{
-		int rows16 = ((count - 1) / 16) * 16;
-		u_long hpart = (rows16 + 16) << 16;
+		int lines = (count - 1) / 16;
+		u_long hpart = ((lines + 1) * 16) << 16;
 
-		if (count >= 17)
-			taddr[15] = hpart | 64;
+		if (count < 17)
+			taddr[15] = hpart | (((count - 1) - lines * 16 + 1) * 4);
 		else
-			taddr[15] = hpart | (((count - 1) - rows16) * 4 + 4);
+			taddr[15] = hpart | 64;
 	}
 
 	if (count < 16) {

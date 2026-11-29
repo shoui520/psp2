@@ -43,10 +43,10 @@ static u_char g_spuDummyBlock[16] = {
 };
 
 /* .bss */
-static int g_spuTimeout;
-static u_short g_spuTsa;
-static int g_spuTransMode;
-static int g_spuUnused;
+int g_spuTimeout;
+volatile u_short g_spuTsa;
+volatile int g_spuTransMode;
+volatile int g_spuUnused;
 
 #define SPU_WAIT_DELAY() do { \
 	volatile int _i, _d; \
@@ -116,14 +116,14 @@ _spu_init(void)
 		v += 8;
 	}
 
-	g_spuReg[196] = 0xffff;
+	g_spuReg[196] |= 0xffff;
 	g_spuReg[197] |= 0xff;
 	SPU_WAIT_DELAY();
 	SPU_WAIT_DELAY();
 	SPU_WAIT_DELAY();
 	SPU_WAIT_DELAY();
 
-	g_spuReg[198] = 0xffff;
+	g_spuReg[198] |= 0xffff;
 	g_spuReg[199] |= 0xff;
 	SPU_WAIT_DELAY();
 	SPU_WAIT_DELAY();
@@ -183,7 +183,10 @@ _spu_ioctl(int mode, int cmd, void *arg)
 			g_spuReg[213] |= 0x4000;
 		break;
 	case 2:
-		*(long *)arg = ((g_spuReg[213] & 0x4000) == 0);
+		if ((g_spuReg[213] & 0x4000) == 0)
+			*(long *)arg = 1;
+		else
+			*(long *)arg = 0;
 		break;
 	case 16:
 		if (arg != 0)
@@ -192,7 +195,10 @@ _spu_ioctl(int mode, int cmd, void *arg)
 			g_spuReg[213] &= ~0x40;
 		break;
 	case 22:
-		*(long *)arg = ((g_spuReg[213] & 0x40) != 0);
+		if ((g_spuReg[213] & 0x40) != 0)
+			*(long *)arg = 1;
+		else
+			*(long *)arg = 0;
 		break;
 	case 32:
 	case 41:
@@ -282,7 +288,10 @@ _spu_ioctl(int mode, int cmd, void *arg)
 		*(u_long *)arg = (u_long)g_spuReg[209] << (shift + 1);
 		break;
 	case 106:
-		*(long *)arg = ((g_spuReg[213] & 0x80) != 0);
+		if ((g_spuReg[213] & 0x80) != 0)
+			*(long *)arg = 1;
+		else
+			*(long *)arg = 0;
 		break;
 	case 256:
 		_spu_set_common_attr((struct spu_common_attr *)arg);

@@ -146,13 +146,13 @@ static volatile u_long *g_dma6Bcr = (volatile u_long *)0x1f8010e4;
 static volatile u_long *g_dma6Chcr = (volatile u_long *)0x1f8010e8;
 static volatile u_long *g_dmaDpcr = (volatile u_long *)0x1f8010f0;
 
-static int g_qHead = 0;
-static int g_qTail = 0;
-static u_long g_imaskAdd = 0;
-static u_long g_imaskExe = 0;
-static int g_timeoutVsync = 0;
-static int g_timeoutCnt = 0;
-static u_long g_imaskReset = 0;
+static volatile int g_qHead = 0;
+static volatile int g_qTail = 0;
+static volatile u_long g_imaskAdd = 0;
+static volatile u_long g_imaskExe = 0;
+static volatile int g_timeoutVsync = 0;
+static volatile int g_timeoutCnt = 0;
+static volatile u_long g_imaskReset = 0;
 
 static int g_maxW[3] = { 1024, 1024, 1024 };
 static int g_maxH[3] = { 512, 512, 1024 };
@@ -384,13 +384,20 @@ get_ofs(short x, short y)
 u_long
 get_tw(RECT *tw)
 {
+	volatile int t[4];
+	int x, y, w, h;
+
 	if (tw == 0)
 		return 0;
-	return 0xe2000000 |
-	       (((u_char)tw->y >> 3) << 15) |
-	       (((u_char)tw->x >> 3) << 10) |
-	       (((u_char)(-(u_char)tw->h) >> 3) << 5) |
-	       ((u_char)(-(u_char)tw->w) >> 3);
+	x = ((u_char)tw->x) >> 3;
+	y = ((u_char)tw->y) >> 3;
+	w = ((-tw->w) & 0xff) >> 3;
+	h = ((-tw->h) & 0xff) >> 3;
+	t[0] = x;
+	t[2] = w;
+	t[1] = y;
+	t[3] = h;
+	return 0xe2000000 | (y << 15) | (x << 10) | (h << 5) | w;
 }
 
 /* 0x8003A4C8 */
@@ -631,11 +638,11 @@ static int
 gpu_check_timeout(void)
 {
 	if (VSync(-1) > g_timeoutVsync || g_timeoutCnt++ > 983040) {
+		(void)*g_gpuStat;
 		printf("GPU timeout:que=%d,stat=%08x,chcr=%08x,madr=%08x\n",
 			(g_qHead - g_qTail) & 0x3f, *g_gpuStat, *g_dma2Chcr, *g_dma2Madr);
 		g_imaskReset = SetIntrMask(0);
-		g_qTail = 0;
-		g_qHead = 0;
+		g_qHead = g_qTail = 0;
 		*g_dma2Chcr = 0x401;
 		*g_dmaDpcr |= 0x800;
 		*g_gpuStat = 0x02000000;
@@ -678,25 +685,32 @@ ResetGraph(int mode)
 {
 	int m = mode & 7;
 
-	if (m == 0 || m == 3 || m == 5) {
+	switch (m) {
+	case 0:
+	case 3:
 		printf("ResetGraph:jtb=%08x,env=%08x\n", &g_gpuVtable, &g_gpuEnv);
+	case 5:
 		gpu_bset(&g_gpuEnv, 0, sizeof(g_gpuEnv));
 		ResetCallback();
 		GPU_cw((u_long)g_gpu & 0xffffff);
 
 		g_imaskReset = SetIntrMask(0);
-		g_qTail = 0;
-		g_qHead = 0;
-		if (m == 3) {
-			*g_dma2Chcr = 0x401;
-			*g_dmaDpcr |= 0x800;
-			*g_gpuStat = 0x02000000;
-			*g_gpuStat = 0x01000000;
-		} else {
+		g_qHead = g_qTail = 0;
+		switch (m) {
+		case 0:
+		case 5:
 			*g_dma2Chcr = 0x401;
 			*g_dmaDpcr |= 0x800;
 			*g_gpuStat = 0;
 			gpu_bset(g_gpuQueue, 0, sizeof(g_gpuQueue));
+			break;
+		case 1:
+		case 3:
+			*g_dma2Chcr = 0x401;
+			*g_dmaDpcr |= 0x800;
+			*g_gpuStat = 0x02000000;
+			*g_gpuStat = 0x01000000;
+			break;
 		}
 		SetIntrMask(g_imaskReset);
 
@@ -707,11 +721,11 @@ ResetGraph(int mode)
 		gpu_bset(&g_gpuEnv.draw_env, -1, sizeof(g_gpuEnv.draw_env));
 		gpu_bset(&g_gpuEnv.disp_env, -1, sizeof(g_gpuEnv.disp_env));
 		return g_gpuEnv.version;
+	default:
+		if (g_gpuEnv.debug >= 2)
+			g_gpuPrintf("ResetGraph(%d)...\n", mode);
+		return g_gpu->reset(1);
 	}
-
-	if (g_gpuEnv.debug >= 2)
-		g_gpuPrintf("ResetGraph(%d)...\n", mode);
-	return g_gpu->reset(1);
 }
 
 /* 0x8003B518 */
@@ -960,7 +974,10 @@ SetDrawEnv(DR_ENV *dr_env, DRAWENV *env)
 	if (env->isbg != 0) {
 		RECT r;
 
-		r = env->clip;
+		r.x = env->clip.x;
+		r.y = env->clip.y;
+		r.w = env->clip.w;
+		r.h = env->clip.h;
 		if (r.w < 0)
 			r.w = 0;
 		else if (r.w > g_gpuEnv.max_w - 1)
