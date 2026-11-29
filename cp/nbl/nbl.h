@@ -1,0 +1,26 @@
+/*
+ * nbl.h - NBL's boot code (main.c, bootsel.c, initrd.c), for the shell's commands
+ */
+#ifndef _NBL_H_
+#define _NBL_H_
+
+/* the items of the boot configuration (nblcfg_get, nblcfg_set) */
+#define	NBLCFG_BOOT	1	/* booting or bootdone */
+#define	NBLCFG_KERNEL	2	/* the recovery or the normal kernel */
+#define	NBLCFG_RETRY	3	/* the boot retries left */
+
+/* bootsel.c */
+int	boot_select __P((int));
+int	boot_recovery __P((void));
+int	boot_normal __P((void));
+
+/* initrd.c */
+int	initrd_load __P((char *));
+
+/* main.c */
+int	invoke_linux __P((char *, int));
+int	nblcfg_get __P((int));
+int	nblcfg_set __P((int, int));
+int	target_info __P((int));
+
+#endif /* !_NBL_H_ */

@@ -23,6 +23,21 @@ extern struct cmd cmdtab[];
 extern char argbuf[MAXARGS][MAXARGLEN];
 int	makeargv __P((char *, char **, char *, int *, int *));
 
+/* the boot options: the environment's boot_option, initrd and boottimeout; -c, -initrd, -to */
+extern char boot_option[256];
+extern char initrd[128];
+extern int boottimeout;
+extern int load_type;		/* -t: LOAD_SREC, LOAD_BINARY, LOAD_ELF */
+int	get_boot_option __P((int *, char **));
+
+/* libsa's load.c: the image it loaded, by its type */
+extern u_long marks[];
+int	load __P((char *, int, u_long *));
+
+/* the commands boot runs */
+int	shell_load __P((int, char **));
+int	exec_linux __P((void));
+
 /* complete.c */
 int	complete_command __P((char *, int));
 int	complete_filename __P((char *, int));
