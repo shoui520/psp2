@@ -8,6 +8,19 @@
 #ifndef _NBL_MACH_H_
 #define _NBL_MACH_H_
 
+/* a timer reading (get_timestamp), converted by timestamp_to_usec */
+struct timestamp {
+	u_long	count_lo;
+	u_long	count_hi;
+};
+
+/* NBL's version, for the programs it runs (nbl_get_version) */
+struct nbl_version {
+	const char	*base;		/* the release it is built on: "5.0-GROVER_20100930" */
+	const char	*build;		/* "Build #4" */
+	const char	*reserved;	/* not set */
+};
+
 struct nbl_mach {
 	u_long	unmapped_head[4];
 	u_long	ram_start;	/* "RAM: 0x%08x-0x%08x available": where images load */
@@ -19,30 +32,85 @@ struct nbl_mach {
 	u_long	initrd_size;	/* the largest initrd ("too large initrd size") */
 	void	*boottime_addr;	/* the boot time log (boot_time.c), reserved by platform.c */
 	u_long	boottime_size;
-};
+	struct nbl_version version;	/* set by loader() */
 
-/* a timer reading (get_timestamp), converted by timestamp_to_usec */
-struct timestamp {
-	u_long	count_lo;
-	u_long	count_hi;
+	/* the platform's calls; a NULL one is done without, or stops NBL */
+	void	(*hw_setup) __P((void));
+	void	(*reset) __P((void));
+	void	(*halt) __P((void));
+	void	(*invoke_user) __P((void));
+	void	(*invoke_linux) __P((u_long, char *));	/* the kernel's entry, its cmdline */
+	int	(*nblcfg_get) __P((int));
+	void	(*nblcfg_set) __P((int, int));
+	int	(*target_info) __P((int));
+	void	(*set_boot_timeout) __P((int));	/* the kernel's time to boot, seconds */
+	void	(*putchar) __P((int));
+	int	(*getchar) __P((void));
+	int	(*getchar_nowait) __P((void));
+	int	(*is_valid_addr) __P((u_long));
+	int	(*is_valid_range) __P((u_long, u_long));
+	u_long	(*virt_to_phys) __P((u_long));
+	u_long	(*virt_to_bus) __P((u_long));
+	void	(*cache_disable) __P((void));
+	void	(*cache_enable) __P((void));
+	void	(*dcache_inv_all) __P((void));
+	void	(*dcache_wb_all) __P((void));
+	void	(*icache_sync_all) __P((void));
+	void	(*icache_sync_range) __P((u_long, u_long));
+	void	(*dcache_wbinv_all) __P((void));
+	void	(*dcache_wbinv_range) __P((u_long, u_long));
+	void	(*udelay) __P((u_int));
+	void	(*get_timestamp) __P((struct timestamp *));
+	int	(*timestamp_to_usec) __P((struct timestamp *));
+	int	(*get_msec) __P((void));
+	u_int	(*get_sec) __P((void));
+	void	(*normal_mode) __P((void));	/* the platform's hooks for the kernel booted */
+	void	(*recovery_mode) __P((void));
+	void	(*fatal) __P((void));		/* before nbl_fatal() stops */
+	u_long	(*query) __P((void));		/* a word of the platform's, by nbl_query() */
 };
 
 extern struct nbl_mach nbl_mach;
 
-u_int	get_msec __P((void));
-void	udelay __P((u_int));
-void	get_timestamp __P((struct timestamp *));
-int	timestamp_to_usec __P((struct timestamp *));
+/*
+ * nbl_mach.c: the calls of nbl_mach. Those the platform may leave out are done without
+ * (the cache calls fall back to the whole cache) or have a default; the others stop NBL.
+ * The console's calls, cnputc, cngetc and cnischar, are libsa's (stand.h)
+ */
+void	nbl_hw_setup __P((void));
+void	nbl_reset __P((void));
+void	nbl_halt __P((void)) __attribute__((__noreturn__));	/* else a loop */
+int	nblcfg_get __P((int));
+void	nblcfg_set __P((int, int));
+int	target_info __P((int));
+void	nbl_set_boot_timeout __P((int));
+void	cache_disable __P((void));
+void	cache_enable __P((void));
+void	dcache_inv_all __P((void));
+void	dcache_wb_all __P((void));
+void	icache_sync_all __P((void));
+void	icache_sync_range __P((u_long, u_long));	/* the instructions written there */
 void	dcache_wbinv_all __P((void));	/* write back and invalidate the data cache */
 void	dcache_wbinv_range __P((u_long, u_long));
-void	icache_sync_range __P((u_long, u_long));	/* the instructions written there */
-/* the platform's halt (nbl_mach), else a loop */
-void	nbl_halt __P((void)) __attribute__((__noreturn__));
+void	nbl_normal_mode __P((void));	/* the platform's hooks for the kernel it boots */
+void	nbl_recovery_mode __P((void));
+int	nbl_query __P((u_long *));
+struct nbl_version *nbl_get_version __P((void));
+void	nbl_fatal __P((const char *));	/* "# FATAL error: %s", after the platform's hook */
+u_int	get_sec __P((void));
+int	get_msec __P((void));
+int	timestamp_to_usec __P((struct timestamp *));
+void	get_timestamp __P((struct timestamp *));
+u_long	virt_to_bus __P((u_long));
+u_long	virt_to_phys __P((u_long));
+int	is_valid_range __P((u_long, u_long));
+int	is_valid_addr __P((u_long));
+void	udelay __P((u_int));
+void	nbl_invoke_linux __P((u_long, char *));
+void	nbl_invoke_user __P((void));
 
 /* platform.c's */
 int	platform_check_target __P((int));
-int	is_valid_addr __P((u_long));
-int	is_valid_range __P((u_long, u_long));
 
 /* the board's ethernet address of interface `unit' (wrappers of if_lan9118.c's) */
 int	read_macaddr __P((u_char *, int));

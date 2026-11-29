@@ -7,9 +7,8 @@
 #include "stand.h"
 #include "dkio.h"
 #include "cmd.h"
+#include "nbl.h"
 #include "diag.h"
-
-#define TARGET_DIAG_MODE	4	/* target_info()'s: 1 in diag mode */
 
 /* diag mmc's commands */
 #define DIAG_MMC_CID		0

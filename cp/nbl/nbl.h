@@ -1,9 +1,11 @@
 /*
- * nbl.h - NBL's boot and target code (boot_time.c, main.c, bootsel.c, initrd.c,
+ * nbl.h - NBL's boot and target code (boot_time.c, log.c, main.c, bootsel.c, initrd.c,
  * target_fdisk.c), for the shell's commands
  */
 #ifndef _NBL_H_
 #define _NBL_H_
+
+#include "nbl_mach.h"
 
 /* the items of the boot configuration (nblcfg_get, nblcfg_set) */
 #define	NBLCFG_BOOT	1	/* booting or bootdone */
@@ -50,27 +52,46 @@ int	fsimage_get_image_param __P((int, char *, u_int));
 /* initrd.c */
 int	initrd_load __P((char *));
 
-/* the banner: NBL's version, the machine and its RAM */
+/* the banner: NBL's version, the machine and its RAM (main.c) */
 void	show_version __P((void));
 
-/* target_info(TARGET_BOOT): how the target boots (bootsel) */
-#define	TARGET_BOOT		1
+/* nblver_nblargs.c: NBL's version for Linux, in NBLArgs */
+int	nblver_nblargs_add __P((void));
+
+/* sdm_nblargs.c: the SDM table and disks for Linux, in NBLArgs ("sdminfo") */
+int	sdm_nblargs_add __P((void));
+
+/* sdm_flash.c */
+int	sdm_unregister_flash __P((void));
+
+/* what target_info() tells */
+#define	TARGET_BOOT		1	/* how the target boots (bootsel) */
+#define	TARGET_CONSOLE		2	/* 1: the console may be on (console_requested) */
+#define	TARGET_DIAG_MODE	4	/* 1: in diag mode */
+#define	TARGET_SD_PROGRAM	6	/* 1: run the SD card's program first (loader) */
+
+/* TARGET_BOOT's values */
 #define	TARGET_BOOT_USER	1	/* the user program */
 #define	TARGET_BOOT_RECOVERY	2	/* the recovery kernel */
 #define	TARGET_BOOT_NORMAL	3	/* the normal kernel */
 #define	TARGET_BOOT_SELECT	4	/* boot_select(), with force */
 
+/* log.c */
+int	nbl_sdmlog_open __P((void));
+int	nbl_sdmlog_add_async __P((const char *, ...));
+int	nbl_sdmlog_add_intr __P((const char *, ...));	/* printed, and in the SDM log */
+int	nbl_sdmlog_sync __P((void));
+
+/* nbl_exec.c: the SD card's program; 1 when it ran */
+int	exec_sd_program __P((void));
+
 /* main.c */
-int	invoke_linux __P((char *, int));
-void	nbl_fatal __P((const char *));	/* "# FATAL error: %s", after the platform's hook */
-void	nbl_normal_mode __P((void));	/* the platform's hooks for the kernel it boots */
-void	nbl_recovery_mode __P((void));
+void	loader __P((void));	/* NBL after the platform's start; does not return */
+int	nbl_get_bootmode __P((void));
 int	console_requested __P((void));	/* the environment's console=on */
 void	console_enable __P((void));	/* the console on, and the banner */
-int	nblcfg_get __P((int));
-int	nblcfg_set __P((int, int));
-void	nbl_reset __P((void));	/* the platform's reset (nbl_mach), if it has one */
-int	target_info __P((int));
+int	nbl_shutdown __P((void));	/* before Linux: the environment, log, network, flash */
+int	invoke_linux __P((char *, int));
 
 /* target.c: where the file system images may load (physical addresses) */
 u_long	target_fsimage_start __P((void));

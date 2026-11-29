@@ -46,6 +46,8 @@ extern u_long marks[];
 int	load __P((char *, int, u_long *));
 int	exec_enabled __P((void));	/* the image loaded may run (no exec_disable since) */
 void	exec_disable __P((void));	/* a new image is not yet allowed to run */
+void	exec_failed __P((void));	/* "cannot exec kernel": stops NBL */
+int	verify_key_file __P((const char *));	/* a folder's key file is the target's */
 
 /* go.c */
 int	exec_nup __P((int, char **));

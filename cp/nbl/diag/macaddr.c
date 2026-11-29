@@ -7,14 +7,12 @@
 
 #include "stand.h"
 #include "netif.h"
-#include "nbl_mach.h"
 #include "cmd.h"
 #include "nbl.h"
 #include "diag.h"
 
 #define	ETHER_ADDR_LEN		6
 #define	ETHER_ADDR_STRLEN	17	/* "xx:xx:xx:xx:xx:xx" */
-#define	TARGET_DIAG_MODE	4	/* target_info()'s: 1 in diag mode */
 
 /* the value of the hex digit `c' */
 static __inline int
