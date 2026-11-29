@@ -47,7 +47,7 @@ int g_spuTimeout;
 u_short g_spuTsa;
 volatile int g_spuTransMode;
 int g_spuPad;
-volatile int g_spuUnused;
+u_long g_spuUnused;
 
 #define SPU_WAIT_DELAY() do { \
 	volatile int _i, _d; \
