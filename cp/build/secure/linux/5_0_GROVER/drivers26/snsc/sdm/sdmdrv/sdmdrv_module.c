@@ -75,10 +75,6 @@
 
 #include "sdmdrv.h"
 
-MODULE_DESCRIPTION("SDM driver");
-MODULE_AUTHOR("Sony Corporation");
-MODULE_LICENSE("Proprietary");
-
 /*
  * Parameters
  */
@@ -86,6 +82,10 @@ MODULE_LICENSE("Proprietary");
 /* the major number of the driver's character devices */
 static unsigned int major = 252;
 module_param(major, uint, 0);
+
+MODULE_LICENSE("Proprietary");
+MODULE_AUTHOR("Sony Corporation");
+MODULE_DESCRIPTION("SDM driver");
 
 static int sdmdrv_proc_init(void);
 static void sdmdrv_proc_cleanup(void);
@@ -195,18 +195,18 @@ static int __init sdmdrv_subsys_init(void)
 			ret = sdmdrv_subsys[i].init();
 			if (ret < 0) {
 				SDMDRV_ERR("failed to init()\n");
-				goto err;
+
+				/* the parts already up are taken down again */
+				for (i--; i >= 0; i--) {
+					if (sdmdrv_subsys[i].exit != NULL)
+						sdmdrv_subsys[i].exit();
+				}
+				return ret;
 			}
 		}
 	}
-	return 0;
 
- err:
-	for (i--; i >= 0; i--) {
-		if (sdmdrv_subsys[i].exit != NULL)
-			sdmdrv_subsys[i].exit();
-	}
-	return ret;
+	return 0;
 }
 
 /**

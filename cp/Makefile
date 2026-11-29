@@ -23,8 +23,11 @@
 # deci/driver and sce_usb in DECI_USB=/home/xmokuno/PSP2/CP/SR/sys/trunk/internal/deci/driver;
 # the drivers are copied to those folders (default: under OUT) before they are built.
 #
-# Still skeletons: the programs, sdmdrv, nbl, miniboot, the file system images and the
-# package.
+#   sdmdrv    $(OUT)/modules/sdmdrv.ko: the SDM driver, with OpenSSL 0.9.8g's AES (contrib/cp)
+#             copied in; Sony built it in SDM=/home/build/work/src/ngp/cp/trunk/build/secure/
+#             linux/5_0_GROVER/drivers26 (default: under OUT)
+#
+# Still skeletons: the programs, nbl, miniboot, the file system images and the package.
 
 R := $(abspath $(CURDIR)/..)
 TC ?= $(or $(PSP2_TOOLCHAINS),$(R)/toolchains/install)
@@ -39,6 +42,9 @@ KERNEL_SRC := $(R)/contrib/cp/linux-2.6.23.17
 KERNEL_PATCH := $(CURDIR)/build/secure/linux/5_0_GROVER/kernel26/linux-2.6.23.17-sce.patch
 
 DECI := $(R)/sys/internal/deci/driver
+SDM_SRC := $(CURDIR)/build/secure/linux/5_0_GROVER/drivers26
+SDM ?= $(OUT)/sdm/drivers26
+SSL := $(R)/contrib/cp/openssl-0.9.8g
 DECI_GPIO ?= $(OUT)/deci-gpio/driver
 DECI_SD ?= $(OUT)/deci-sd/driver
 DECI_USB ?= $(OUT)/deci-usb/driver
@@ -50,7 +56,7 @@ PROGRAMS := confidential/scei/bin/dfcpm confidential/scei/bin/i2c \
 	confidential/sony/bin/cuiutil confidential/sony/bin/nblconfig \
 	confidential/sony/bin/nblenv confidential/sony/bin/nblupdate
 
-all: kernel modules
+all: kernel modules sdmdrv
 
 # the kernel: pristine Linux, Sony's patch, Sony's .config (in the patch)
 $(KERNEL)/.patched: $(KERNEL_PATCH)
@@ -78,7 +84,18 @@ modules: $(KERNEL)/arch/arm/boot/Image
 	$(call deci_module,sce_sdio,sd/cp,$(DECI_SD),$(CC_5028))
 	$(call deci_module,sce_usb,usb/cp,$(DECI_USB),$(CC_5022))
 
+# the SDM driver, against the kernel's tree; OpenSSL's AES as its Makefile says
+sdmdrv: $(KERNEL)/arch/arm/boot/Image
+	rm -rf $(SDM) && mkdir -p $(SDM) && cp -a $(SDM_SRC)/. $(SDM)/
+	cp $(SSL)/crypto/aes/aes_core.c $(SSL)/crypto/aes/aes_cbc.c $(SSL)/crypto/aes/aes_locl.h \
+		$(SDM)/snsc/sdm/sdmdrv/
+	cp $(SSL)/crypto/aes/aes.h $(SSL)/e_os2.h $(SDM)/snsc/sdm/sdmdrv/include/openssl/
+	$(KBUILD) $(CC_5028) $(SDM)/snsc/sdm/sdmdrv KERNELDIR=$(KERNEL) modules
+	mkdir -p $(OUT)/modules
+	$(CC_5028)/arm-sony-linux-gnueabi-dev-strip --strip-unneeded -o $(OUT)/modules/sdmdrv.ko \
+		$(SDM)/snsc/sdm/sdmdrv/sdmdrv.ko
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules clean
+.PHONY: all kernel modules sdmdrv clean

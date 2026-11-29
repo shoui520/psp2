@@ -242,3 +242,23 @@ void __exit sdmregdrv_exit(void)
 	if (ret < 0)
 		SDMREGDRV_PRINTK("# sdmreg_close error: %d\n", ret);
 }
+
+/* the registry's interface, for the other drivers (sdmreg.c is NBL's too, and exports nothing) */
+EXPORT_SYMBOL(sdmreg_open);
+EXPORT_SYMBOL(sdmreg_close);
+EXPORT_SYMBOL(sdmreg_add);
+EXPORT_SYMBOL(sdmreg_add_async);
+EXPORT_SYMBOL(sdmreg_del);
+EXPORT_SYMBOL(sdmreg_del_async);
+EXPORT_SYMBOL(sdmreg_clear);
+EXPORT_SYMBOL(sdmreg_clear_async);
+EXPORT_SYMBOL(sdmreg_sync);
+EXPORT_SYMBOL(sdmreg_get);
+EXPORT_SYMBOL(sdmreg_query_len);
+EXPORT_SYMBOL(sdmreg_dump);
+EXPORT_SYMBOL(sdmreg_protect);
+EXPORT_SYMBOL(sdmreg_protect_async);
+EXPORT_SYMBOL(sdmreg_hide);
+EXPORT_SYMBOL(sdmreg_hide_async);
+EXPORT_SYMBOL(sdmreg_malloc);
+EXPORT_SYMBOL(sdmreg_free);

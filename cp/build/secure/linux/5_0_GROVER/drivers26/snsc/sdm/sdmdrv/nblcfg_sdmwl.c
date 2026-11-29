@@ -200,3 +200,6 @@ void __exit nblcfg_sdmwl_cleanup(void)
 	kfree(nblcfg_buf);
 	kfree(nblcfg);
 }
+
+EXPORT_SYMBOL(nblcfg_sdmwl_init);
+EXPORT_SYMBOL(nblcfg_sdmwl_cleanup);
