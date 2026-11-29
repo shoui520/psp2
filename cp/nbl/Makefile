@@ -104,7 +104,7 @@ DDB_FLAGS := -DDDB_HISTORY_SIZE=1024 -DDB_MAX_LINE=0 -I$(abspath $(NB_O))/sys/li
 # the shell's commands, after ddb, one file each, in alphabetical order
 CMD_O := $(O)/commands
 CMD_OBJS := aboot.o boot.o bootprof_cmds.o cat.o chmod.o chown.o cksum.o clearenv.o \
-	cp.o dump.o echo.o exec.o fdisk.o fill.o fsck.o help.o ifconfig.o ln.o load.o \
+	cp.o dump.o echo.o exec.o fdisk.o fill.o fsck.o go.o help.o ifconfig.o ln.o load.o \
 	log.o ls.o memcmp.o mkdir.o mkfs.o mknod.o mv.o nblargs.o nblconfig.o nsh.o \
 	passwd.o ping.o printenv.o repeat.o reset.o rm.o rmdir.o save.o sdmlog_cmds.o \
 	setenv.o sleep.o stat.o time.o update.o version.o
@@ -117,7 +117,7 @@ DIAG_OBJS := diag.o ethernet.o macaddr.o memtest.o mii.o mmc.o
 # NBL's own files, after the drivers, in alphabetical order; bootprof.c is the boot profile
 # code the bootprof program has too, its header in sdmdrv's bootprof/
 MAIN_O := $(O)/main
-MAIN_OBJS := bootprof.o
+MAIN_OBJS := boot_time.o bootprof.o
 SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
 BOOTPROF := $(SDMDRV)/bootprof
 

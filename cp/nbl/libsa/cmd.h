@@ -36,6 +36,10 @@ int	get_boot_option __P((int *, char **));
 /* libsa's load.c: the image it loaded, by its type */
 extern u_long marks[];
 int	load __P((char *, int, u_long *));
+int	exec_enabled __P((void));	/* the image loaded may run (no exec_disable since) */
+
+/* go.c */
+int	exec_nup __P((int, char **));
 
 /* the commands boot runs */
 int	shell_load __P((int, char **));

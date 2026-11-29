@@ -1,6 +1,6 @@
 /*
- * nbl.h - NBL's boot and target code (main.c, bootsel.c, initrd.c, target_fdisk.c), for the
- * shell's commands
+ * nbl.h - NBL's boot and target code (boot_time.c, main.c, bootsel.c, initrd.c,
+ * target_fdisk.c), for the shell's commands
  */
 #ifndef _NBL_H_
 #define _NBL_H_
@@ -17,6 +17,10 @@
 /* NBLCFG_KERNEL's values */
 #define	NBLCFG_RECOVERY	1
 #define	NBLCFG_NORMAL	2
+
+/* boot_time.c: the boot time log the kernel keeps on (Sony's snsc_boot_time) */
+void	boot_time_init __P((void));
+void	boot_time_add __P((char *));
 
 /* bootsel.c */
 int	boot_select __P((int));
