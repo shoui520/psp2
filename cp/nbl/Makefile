@@ -71,9 +71,9 @@ SA_FLAGS := -D__INTERNAL_LIBSA_CREAD -DLIBSA_NO_CLOSE -I. -I$(abspath $(NB_O))/s
 SB_NETBSD := alloc.o bootp.o close.o dev_net.o
 SB_DEV := clock_subr.o
 SB_FTP := complete.o
-SB_SONY := atoi.o basename.o chmod.o chown.o closedir.o cons.o
+SB_SONY := atoi.o basename.o chmod.o chown.o closedir.o cons.o devopen.o fileparse.o
 SB_OBJS := alloc.o atoi.o basename.o bootp.o chmod.o chown.o clock_subr.o close.o closedir.o \
-	complete.o cons.o dev_net.o
+	complete.o cons.o dev_net.o devopen.o fileparse.o
 SB_FLAGS := -fno-inline-functions -DSUPPORT_BOOTP -DSUPPORT_DHCP
 $(NB_O)/sb/alloc.o $(NB_O)/sb/cons.o: SB_FLAGS += -fno-unit-at-a-time
 

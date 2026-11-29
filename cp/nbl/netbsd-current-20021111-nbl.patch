@@ -17,8 +17,10 @@ loadfile_elf32 is.)
 libsa/stand.h: Sony's file systems have more methods: struct fs_ops gains ioctl, opendir,
 readdir, closedir, link, mkdir, unlink, rmdir, rename, mknod, chmod, chown and utimes (in the
 order of the commands that use them) and the file system's name; struct devsw gains a method
-and the device's type; struct open_file the unit a device opened (f_devunit, set by the network
-device) and three more words. Two more open flags: F_NOINFLATE (0x200), a file read as stored,
+that reads the rest of a device's name (its unit, slice and partition) and the device's type;
+struct open_file the unit, slice and partition a device opened (the network device sets the
+unit itself) and one more word. devopen() takes no file name: Sony's devopen.c opens a device by
+name, and fileparse.c's readyfd() splits "device:filesystem:file" and opens both. Two more open flags: F_NOINFLATE (0x200), a file read as stored,
 not inflated by cread, and F_VOLUME (0x800), a device opened with a file system but no file
 name. stand.h declares Sony's atoi(), basename() and suffixcmp(), the humanize_number() and
 format_bytes() of format_bytes.c, alloc.c's second heap (setsheap(), salloc(), sfree()),
@@ -62,7 +64,7 @@ default is 0; EBADF past NNETIF), and keeps a socket and an open count per unit.
 mount NFS: net_open() takes the addresses from the interface, runs BOOTP when the interface's
 address or the server's is still zero (saying which), and fails unless the server or the
 gateway is on the interface's network. A new method, net_parse(), passes the rest of the name to
-net_open() as the device's name.
+net_open() as the device's name; net_parse_unit(), which nothing calls, reads a one-digit unit.
 
 libsa/close.c: a volume (F_VOLUME) has no file system close.
 
@@ -209,33 +211,43 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  };
  
  extern struct fs_ops file_system[];
-@@ -155,6 +169,8 @@
+@@ -155,6 +169,9 @@
  	int	(*dv_open) __P((struct open_file *f, ...));
  	int	(*dv_close) __P((struct open_file *f));
  	int	(*dv_ioctl) __P((struct open_file *f, u_long cmd, void *data));
-+	int	(*dv_extra) __P((void));
++	int	(*dv_parse) __P((const char *name, int *unit, int *slice,
++				 int *part));
 +	int	dv_type;
  };
  
  extern struct devsw devsw[];	/* device array */
-@@ -195,6 +211,8 @@
+@@ -195,6 +212,10 @@
  #if !defined(LIBSA_NO_RAW_ACCESS)
  	off_t		f_offset;	/* current file offset (F_RAW) */
  #endif
-+	int		f_devunit;
-+	int		f_spare[3];
++	int		f_devunit;	/* the unit, slice and partition opened */
++	int		f_devslice;
++	int		f_devpart;
++	int		f_spare;
  };
  
  #define	SOPEN_MAX	4
-@@ -207,13 +225,16 @@
+@@ -207,13 +228,22 @@
  #define	F_RAW		0x0004	/* raw device open - no file system */
  #endif
  #define F_NODEV		0x0008	/* network open - no device */
 +#define F_NOINFLATE	0x0200	/* read as stored - not inflated */
 +#define F_VOLUME	0x0800	/* file system open - no file */
  
- int	devopen __P((struct open_file *, const char *, char **));
+-int	devopen __P((struct open_file *, const char *, char **));
 -#ifdef HEAP_VARIABLE
++int	devopen __P((struct open_file *, const char *));
++int	devparse __P((const char *, int *, int *, int *, int *));
++int	devparse_args __P((const char *, int *, int *, int *));
++int	devparse_disk __P((const char *, int *, int *, int *));
++int	devparse_default __P((const char *, int *, int *, int *));
++int	fileparse __P((const char *, char *, char *, char **));
++int	readyfd __P((struct open_file *, const char *, char **));
  void	setheap __P((void *, void *));
 -#endif
 +void	setsheap __P((void *, void *));
@@ -246,7 +258,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  struct	disklabel;
  char	*getdisklabel __P((const char *, struct disklabel *));
  int	dkcksum __P((struct disklabel *));
-@@ -225,8 +246,14 @@
+@@ -225,8 +255,14 @@
  int	vsprintf __P((char *, const char *, _BSD_VA_LIST_));
  int	vsnprintf __P((char *, size_t, const char *, _BSD_VA_LIST_));
  void	twiddle __P((void));
@@ -261,7 +273,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  char	*strerror __P((int));
  __dead void	exit __P((int)) __attribute__((noreturn));
  __dead void	panic __P((const char *, ...)) __attribute__((noreturn));
-@@ -245,6 +272,15 @@
+@@ -245,6 +281,15 @@
  int	ioctl __P((int, u_long, char *));
  int	stat __P((const char *, struct stat *));
  int	fstat __P((int, struct stat *));
@@ -277,7 +289,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  
  extern int opterr, optind, optopt, optreset;
  extern char *optarg;
-@@ -270,6 +306,19 @@
+@@ -270,6 +315,19 @@
  void	machdep_start __P((char *, int, char *, char *, char *));
  int	getchar __P((void));
  void	putchar __P((int));    
@@ -1669,7 +1681,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  }
 --- a/sys/lib/libsa/dev_net.c
 +++ b/sys/lib/libsa/dev_net.c
-@@ -66,14 +66,13 @@
+@@ -66,18 +66,32 @@
  #include "stand.h"
  #include "net.h"
  #include "netif.h"
@@ -1689,7 +1701,26 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  
  static int net_getparams __P((int sock));
  
-@@ -87,7 +86,16 @@
+ /*
++ * A one-digit unit ("0").
++ */
++int
++net_parse_unit(name, unit, slice, part)
++	char *name;
++	int *unit, *slice, *part;
++{
++	if (!isdigit(*name))
++		return (-1);
++	*unit = *name - '0';
++	*slice = *part = 0;
++	return (0);
++}
++
++/*
+  * Called by devopen after it sets f->f_dev to our devsw entry.
+  * This opens the low-level device and sets f->f_devdata.
+  * This is declared with variable arguments...
+@@ -87,7 +101,16 @@
  {
  	va_list ap;
  	char *devname;		/* Device part of file name (or NULL). */
@@ -1707,7 +1738,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  
  	va_start(ap, f);
  	devname = va_arg(ap, char*);
-@@ -98,12 +106,22 @@
+@@ -98,12 +121,22 @@
  		printf("net_open: %s\n", devname);
  #endif
  
@@ -1734,7 +1765,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  				printf("net_open: netif_open() failed\n");
  				return (ENXIO);
  			}
-@@ -112,61 +130,53 @@
+@@ -112,61 +145,53 @@
  				printf("net_open: netif_open() succeeded\n");
  #endif
  		}
@@ -1819,7 +1850,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  	}
  	return (0);
  }
-@@ -192,17 +202,24 @@
+@@ -192,17 +217,24 @@
  	return EIO;
  }
  
@@ -1827,13 +1858,13 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
 + * The rest of a "net" device name is the interface's unit, given to net_open().
 + */
 +int
-+net_parse(name, devname, unit, part)
++net_parse(name, devname, slice, part)
 +	char *name, **devname;
-+	int *unit, *part;
++	int *slice, *part;
 +{
 +	*devname = name;
 +	*part = 0;
-+	*unit = 0;
++	*slice = 0;
 +	return (0);
 +}
 +
@@ -1853,7 +1884,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
   */
  #ifdef	SUPPORT_BOOTP
  int try_bootp;
-@@ -213,70 +230,33 @@
+@@ -213,70 +245,33 @@
  net_getparams(sock)
  	int sock;
  {
@@ -1946,11 +1977,12 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  }
 --- a/sys/lib/libsa/dev_net.h
 +++ b/sys/lib/libsa/dev_net.h
-@@ -4,3 +4,4 @@
+@@ -4,3 +4,5 @@
  int	net_close __P((struct open_file *));
  int	net_ioctl __P((struct open_file *, u_long, void *));
  int	net_strategy __P((void *, int , daddr_t , size_t, void *, size_t *));
 +int	net_parse __P((char *, char **, int *, int *));
++int	net_parse_unit __P((char *, int *, int *, int *));
 --- a/usr.bin/ftp/complete.c
 +++ b/usr.bin/ftp/complete.c
 @@ -47,23 +47,23 @@

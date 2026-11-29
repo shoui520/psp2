@@ -23,7 +23,7 @@ chmod(path, mode)
 	}
 
 	f->f_flags = F_WRITE;
-	if (devopen(f, path, &file) != 0)
+	if (readyfd(f, path, &file) != 0)
 		error = errno;
 	else {
 		if (f->f_ops != NULL && f->f_ops->chmod != NULL)
