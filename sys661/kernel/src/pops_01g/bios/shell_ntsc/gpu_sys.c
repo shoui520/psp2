@@ -7,7 +7,7 @@
 
 extern int ResetCallback(void);
 extern int DMACallback(int ch, void (*fn)(void));
-extern u_long SetIntrMask(u_long mask);
+extern long SetIntrMask(long mask);
 extern int VSync(int mode);
 extern long GetVideoMode(void);
 extern void GPU_cw(u_long cmd);
@@ -94,7 +94,7 @@ static int gpu_clear_otag_r(u_long *ot, int n);
 static int gpu_reset(int mode);
 static u_long gpu_status(void);
 static int gpu_sync(int mode);
-static int gpu_set_draw_env_bg(DR_ENV *dr_env, DRAWENV *env);
+static void gpu_set_draw_env_bg(DR_ENV *dr_env, DRAWENV *env);
 
 static struct gpu_vtable g_gpuVtable = {
 	"$Id: sys.c,v 1.140 1998/01/12 07:52:27 noda Exp yos $",
@@ -157,8 +157,8 @@ static u_long g_imaskReset = 0;
 static int g_maxW[3] = { 1024, 1024, 1024 };
 static int g_maxH[3] = { 512, 512, 1024 };
 
-static u_long g_clearPkt[10];
-static u_long g_clearPkt2[4];
+u_long g_clearPkt[10];
+u_long g_clearPkt2[4];
 static struct gpu_qentry g_gpuQueue[64];
 
 static inline void
@@ -166,7 +166,7 @@ check_rect(const char *name, RECT *rect)
 {
 	if (g_gpuEnv.debug == 1) {
 		if (rect->w > g_gpuEnv.max_w ||
-		    rect->x + rect->w > g_gpuEnv.max_w ||
+		    rect->w + rect->x > g_gpuEnv.max_w ||
 		    rect->y > g_gpuEnv.max_h ||
 		    rect->y + rect->h > g_gpuEnv.max_h ||
 		    rect->w <= 0 || rect->x < 0 || rect->y < 0 || rect->h <= 0) {
@@ -343,8 +343,8 @@ gpu_clear_image(RECT *rect, u_long rgb)
 	rect->h = (rect->h < 0) ? 0 : (rect->h > g_gpuEnv.max_h - 1) ? g_gpuEnv.max_h - 1 : rect->h;
 
 	if ((rect->x & 0x3f) != 0 || (rect->w & 0x3f) != 0) {
-		g_clearPkt[0] = ((u_long)g_clearPkt2 & 0xffffff) | 0x08000000;
 		g_clearPkt[1] = 0xe3000000;
+		g_clearPkt[0] = ((u_long)g_clearPkt2 & 0xffffff) | 0x08000000;
 		g_clearPkt[2] = 0xe4ffffff;
 		g_clearPkt[3] = 0xe5000000;
 		g_clearPkt[4] = 0xe6000000;
@@ -571,16 +571,20 @@ gpu_check_timeout(void)
 static int
 gpu_get_type(int mode)
 {
+	int ret = 0;
+
 	if (gpu_get_info(7) == 2) {
-		if ((mode & 8) == 0)
-			return 1;
-		*g_gpuStat = 0x09000001;
-		return 2;
+		if ((mode & 8) == 0) {
+			ret = 1;
+		} else {
+			*g_gpuStat = 0x09000001;
+			ret = 2;
+		}
 	} else {
 		*g_gpuData = 0xe1001000 | (*g_gpuStat & 0x3fff);
 		(void)*g_gpuData;
-		return 0;
 	}
+	return ret;
 }
 
 /* 0x8003B264 */
@@ -591,6 +595,39 @@ gpu_bset(void *dst, int val, int n)
 
 	while (n--)
 		*p++ = (u_char)val;
+}
+
+static __inline__ int
+gpu_reset_in(int mode)
+{
+	int m = mode & 7;
+
+	g_imaskReset = SetIntrMask(0);
+	g_qHead = g_qTail = 0;
+
+	switch (m) {
+	case 0:
+	case 5:
+		*g_dma2Chcr = 0x401;
+		*g_dmaDpcr |= 0x800;
+		*g_gpuStat = 0;
+		gpu_bset(g_gpuQueue, 0, sizeof(g_gpuQueue));
+		break;
+	case 1:
+	case 3:
+		*g_dma2Chcr = 0x401;
+		*g_dmaDpcr |= 0x800;
+		*g_gpuStat = 0x02000000;
+		*g_gpuStat = 0x01000000;
+		break;
+	default:
+		break;
+	}
+
+	SetIntrMask(g_imaskReset);
+	if (m == 0)
+		return gpu_get_type(mode);
+	return 0;
 }
 
 /* 0x8003B28C */
@@ -608,27 +645,7 @@ ResetGraph(int mode)
 		ResetCallback();
 		GPU_cw((u_long)g_gpu & 0xffffff);
 
-		g_imaskReset = SetIntrMask(0);
-		g_qHead = g_qTail = 0;
-		switch (m) {
-		case 0:
-		case 5:
-			*g_dma2Chcr = 0x401;
-			*g_dmaDpcr |= 0x800;
-			*g_gpuStat = 0;
-			gpu_bset(g_gpuQueue, 0, sizeof(g_gpuQueue));
-			break;
-		case 1:
-		case 3:
-			*g_dma2Chcr = 0x401;
-			*g_dmaDpcr |= 0x800;
-			*g_gpuStat = 0x02000000;
-			*g_gpuStat = 0x01000000;
-			break;
-		}
-		SetIntrMask(g_imaskReset);
-
-		g_gpuEnv.version = (m == 0) ? (u_char)gpu_get_type(mode) : 0;
+		g_gpuEnv.version = gpu_reset_in(mode);
 		g_gpuEnv.que_mode = 1;
 		g_gpuEnv.max_w = g_maxW[g_gpuEnv.version];
 		g_gpuEnv.max_h = g_maxH[g_gpuEnv.version];
@@ -878,7 +895,7 @@ SetDrawEnv(DR_ENV *dr_env, DRAWENV *env)
 	int len;
 
 	dr_env->code[0] = get_tw_tl(env->clip.x, env->clip.y);
-	dr_env->code[1] = get_tw_br(env->clip.x + env->clip.w - 1,
+	dr_env->code[1] = get_tw_br(env->clip.w + env->clip.x - 1,
 	                            env->clip.y + env->clip.h - 1);
 	dr_env->code[2] = get_ofs(env->ofs[0], env->ofs[1]);
 	dr_env->code[3] = get_mode(env->dfe, env->dtd, env->tpage);
@@ -1092,13 +1109,13 @@ gpu_sync(int mode)
 }
 
 /* 0x8003D354 */
-static int
+static void
 gpu_set_draw_env_bg(DR_ENV *dr_env, DRAWENV *env)
 {
 	int len;
 
 	dr_env->code[0] = get_tw_tl(env->clip.x, env->clip.y);
-	dr_env->code[1] = get_tw_br(env->clip.x + env->clip.w - 1,
+	dr_env->code[1] = get_tw_br(env->clip.w + env->clip.x - 1,
 	                            env->clip.y + env->clip.h - 1);
 	dr_env->code[2] = get_ofs(env->ofs[0], env->ofs[1]);
 	dr_env->code[3] = get_mode(env->dfe, env->dtd, env->tpage);
@@ -1132,5 +1149,4 @@ gpu_set_draw_env_bg(DR_ENV *dr_env, DRAWENV *env)
 		}
 	}
 	((P_TAG *)dr_env)->len = len - 1;
-	return len;
 }
