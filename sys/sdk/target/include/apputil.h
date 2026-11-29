@@ -201,6 +201,14 @@ typedef struct SceAppUtilNpActivityParam {
 	SceChar8 reserved[32];
 } SceAppUtilNpActivityParam;
 
+typedef struct SceAppUtilNearGiftParam {
+	SceNpCommunicationId commId;
+	SceUInt32 giftId;
+	SceNpId npId;
+	SceUInt32 version;
+	SceUChar8 param[256];
+} SceAppUtilNearGiftParam;
+
 typedef struct SceAppUtilTeleportParam {
 	SceChar8 param[SCE_APPUTIL_TELEPORT_PARAM_MAXSIZE];
 	SceChar8 reserved[32];

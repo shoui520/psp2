@@ -157,14 +157,6 @@ typedef struct SceAppUtilNpBasicJoinablePresenceParam {
 	SceNpId npId;				/* from jid= */
 } SceAppUtilNpBasicJoinablePresenceParam;
 
-typedef struct SceAppUtilNearGiftParam {
-	SceNpCommunicationId commId;
-	SceUInt32 giftId;
-	SceNpId npId;				/* the sender, from jid= */
-	SceUInt32 version;
-	SceUChar8 param[256];
-} SceAppUtilNearGiftParam;
-
 typedef struct SceAppUtilUserDefinedParam {
 	SceChar8 arg[1000];
 } SceAppUtilUserDefinedParam;
