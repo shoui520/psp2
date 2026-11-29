@@ -5,7 +5,10 @@
 # sdmdrv_module.c, bootprof/bootprof_linux.c, bootprof/bootprof_sdmwl.c,
 # bootprof/bootprof_sdmwl_linux.c, nblupdate/nblupdate_linux.c and nblupdate/update_sdm.c;
 # the boot loader's name sdm.c, sdm_file.c, sdm_nblargs.c, nblcfg_sdmwl.c and platform.c; the
-# rest are named by their functions' prefix. AES is OpenSSL's (aes_core.c, aes_cbc.c).
+# rest are named by their functions' prefix. AES is OpenSSL 0.9.8g's (aes_core.c,
+# aes_cbc.c), unchanged: the build copies them from contrib/cp/openssl-0.9.8g into this
+# folder, its crypto/aes/aes.h and e_os2.h into include/openssl/, where include/ has the
+# few C library headers they include.
 #
 
 SDMDRV_MODULE_NAME = sdmdrv
@@ -58,5 +61,10 @@ else
 	# also built one function at a time: its functions are in source order
 	CFLAGS_sdm_nblargs.o := -fno-unit-at-a-time
 	CFLAGS_sdm_file.o := -fno-unit-at-a-time
+	# OpenSSL's AES and its user, the boot loader's platform.c, also built one function at
+	# a time (platform_get_scattered_tlp_info() stays a call)
+	CFLAGS_platform.o := -fno-unit-at-a-time -I$(src)/include
+	CFLAGS_aes_cbc.o := -I$(src)/include
+	CFLAGS_aes_core.o := -I$(src)/include
 
 endif
