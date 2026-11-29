@@ -1,30 +1,11 @@
 Sony's change to zlib 1.1.4 for NBL, the CP's boot loader.
 
 crc32.c: crc32() does not test for a null buffer (zlib returns 0 for one, the value to start a
-CRC with), and get_crc_table() is not built: nothing in NBL asks for the table. Applied with
-patch --strip=1 in the release's folder.
+CRC with). Applied with patch --strip=1 in the release's folder.
 
 --- a/crc32.c
 +++ b/crc32.c
-@@ -121,17 +121,6 @@
- };
- #endif
- 
--/* =========================================================================
-- * This function can be used by asm versions of crc32()
-- */
--const uLongf * ZEXPORT get_crc_table()
--{
--#ifdef DYNAMIC_CRC_TABLE
--  if (crc_table_empty) make_crc_table();
--#endif
--  return (const uLongf *)crc_table;
--}
--
- /* ========================================================================= */
- #define DO1(buf) crc = crc_table[((int)crc ^ (*buf++)) & 0xff] ^ (crc >> 8);
- #define DO2(buf)  DO1(buf); DO1(buf);
-@@ -144,7 +133,6 @@
+@@ -144,7 +144,6 @@
      const Bytef *buf;
      uInt len;
  {
