@@ -13,7 +13,8 @@ order of the commands that use them) and the file system's name; struct devsw ga
 and the device's type; struct open_file the unit a device opened (f_devunit, set by the network
 device) and three more words. Two more open flags: F_NOINFLATE (0x200), a file read as stored,
 not inflated by cread, and F_VOLUME (0x800), a device opened with a file system but no file
-name. stand.h declares Sony's atoi() and basename().
+name. stand.h declares Sony's atoi() and basename(), and the humanize_number() and
+format_bytes() of format_bytes.c.
 
 libsa/netif.h, netif.c: a network driver has a shutdown method (and two more words, unused),
 each of its interfaces records which of its units were opened (dif_active), and a netif knows
@@ -22,21 +23,42 @@ the index of its driver (nif_index). netif_match() takes the driver's index from
 active, and fails with ENODEV where NetBSD panics. netif_shutdown_all() closes every socket and
 shuts every active interface down, before the loaded program runs.
 
+libsa/net.h, globals.c, udp.c: the addresses of an interface are per interface: myip, gateip,
+servip and netmask are arrays of NNETIF (1) entries, indexed by the interface's nif_index, and
+globals.c defines servip (NetBSD's tftp.c expects it from the program) and leaves netmask zero.
+sendudp() routes by its interface's netmask and gateway, and fails when arpwhohas() finds no
+address.
+
 libsa/arp.c: arpwhohas() returns NULL, after a message, where NetBSD panics.
 
 libsa/cread.c: open() reads a mode without F_READ or F_WRITE as F_READ, and inflates only
 files opened for reading without F_NOINFLATE; close(), read() and lseek() pass F_NOINFLATE
-files to the plain calls.
+files to the plain calls. lseek() of an inflated file panics when it cannot reach the
+offset, which NetBSD checks only under DEBUG.
+
+libsa/format_bytes.c (a file of Sony's, named here after its function): humanize_number() and
+format_bytes() from NetBSD's sys/kern/kern_subr.c, with 32-bit numbers ("%u").
 
 libsa/fstat.c, write.c: a volume (F_VOLUME) has no file to stat or write: EINVAL. write()
 reports a bad descriptor ("%s:%s(fd %d, dest %p, size 0x%x)", the file and function), does not
 twiddle, moves a device's offset by whole sectors, and returns the count written.
+
+libsa/read.c, lseek.c: a volume (F_VOLUME) cannot be read or seeked: EINVAL. A device read
+does not twiddle, and moves the offset by whole sectors.
 
 libsa/in_cksum.c: in_cksum() declares v before oddbyte, which orders their stack slots.
 
 libsa/subr_prf.c: printf takes a field width ("%8x"), zero padding ("%08x"; a second 0 adds
 10 to the width) and 64-bit numbers ("%lld", "%llu", "%llo", "%llx", printed by kprintq()),
 "%p" prints eight digits, and "%%" prints one %.
+
+libsa/tftp.c: the TFTP client also writes. open() sends a read request for F_READ and a write
+request for F_WRITE (EINVAL otherwise), from its interface's myip to its servip. recvtftp()
+takes the acknowledgement of the block it waits for, and the block numbers are compared as
+16-bit. write() sends 512-byte data blocks from a block boundary, each acknowledged; close()
+of a written file whose last block was full sends the empty block that ends the transfer;
+seek() of a written file is EINVAL. Sony built it with the C library's packed <arpa/tftp.h>
+(glibc 2.7, contrib/cp/glibc-2.7).
 
 
 --- a/sys/arch/arm/include/endian_machdep.h
@@ -100,12 +122,14 @@ libsa/subr_prf.c: printf takes a field width ("%8x"), zero padding ("%08x"; a se
  
  int	devopen __P((struct open_file *, const char *, char **));
  #ifdef HEAP_VARIABLE
-@@ -227,6 +247,8 @@
+@@ -227,6 +247,10 @@
  void	twiddle __P((void));
  void	gets __P((char *));
  int	getfile __P((char *prompt, int mode));
 +int	atoi __P((const char *));
 +char	*basename __P((const char *));
++int	humanize_number __P((char *, size_t, u_long, const char *, int));
++int	format_bytes __P((char *, size_t, u_long));
  char	*strerror __P((int));
  __dead void	exit __P((int)) __attribute__((noreturn));
  __dead void	panic __P((const char *, ...)) __attribute__((noreturn));
@@ -144,6 +168,26 @@ libsa/subr_prf.c: printf takes a field width ("%8x"), zero padding ("%08x"; a se
  
  struct iodesc	*socktodesc __P((int));
  	
+--- a/sys/lib/libsa/net.h
++++ b/sys/lib/libsa/net.h
+@@ -79,12 +79,14 @@
+ extern	char ifname[IFNAME_SIZE];
+ 
+ /* All of these are in network order. */
+-extern	struct in_addr myip;
++#define	NNETIF	1			/* network interfaces configured */
++extern	struct in_addr myip[NNETIF];
++extern	struct in_addr gateip[NNETIF];
++extern	struct in_addr servip[NNETIF];
++extern	n_long netmask[NNETIF];
+ extern	struct in_addr rootip;
+ extern	struct in_addr swapip;
+-extern	struct in_addr gateip;
+ extern	struct in_addr nameip;
+-extern	n_long netmask;
+ 
+ extern	int debug;			/* defined in the machdep sources */
+ 
 --- a/sys/lib/libsa/arp.c
 +++ b/sys/lib/libsa/arp.c
 @@ -151,8 +151,9 @@
@@ -198,6 +242,126 @@ libsa/subr_prf.c: printf takes a field width ("%8x"), zero padding ("%08x"; a se
  	if ((f->f_flags & F_READ) == 0)
  		return (olseek(fd, offset, where));
  
+@@ -462,10 +471,8 @@
+ 				toskip -= len;
+ 			}
+ 		}
+-#ifdef DEBUG
+ 		if (offset != s->stream.total_out)
+ 			panic("lseek compressed");
+-#endif
+ 		return (offset);
+ 	case SEEK_END:
+ 		errno = EOFFSET;
+--- a/sys/lib/libsa/format_bytes.c
++++ b/sys/lib/libsa/format_bytes.c
+@@ -0,0 +1,106 @@
++/*-
++ * Copyright (c) 1997, 1998, 1999, 2002 The NetBSD Foundation, Inc.
++ * All rights reserved.
++ *
++ * This code is derived from software contributed to The NetBSD Foundation
++ * by Jason R. Thorpe of the Numerical Aerospace Simulation Facility,
++ * NASA Ames Research Center, and by Luke Mewburn.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ * 3. All advertising materials mentioning features or use of this software
++ *    must display the following acknowledgement:
++ *	This product includes software developed by the NetBSD
++ *	Foundation, Inc. and its contributors.
++ * 4. Neither the name of The NetBSD Foundation nor the names of its
++ *    contributors may be used to endorse or promote products derived
++ *    from this software without specific prior written permission.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE NETBSD FOUNDATION, INC. AND CONTRIBUTORS
++ * ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
++ * TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE FOUNDATION OR CONTRIBUTORS
++ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
++ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
++ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
++ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
++ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
++ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
++ * POSSIBILITY OF SUCH DAMAGE.
++ */
++
++/*
++ * humanize_number() and format_bytes(), NetBSD's sys/kern/kern_subr.c functions
++ * for the standalone library, with 32-bit sizes.
++ */
++
++#include <sys/param.h>
++#include <lib/libkern/libkern.h>
++
++#include "stand.h"
++
++/*
++ * snprintf() `bytes' into `buf', reformatting it so that the number,
++ * plus a possible `x' + suffix extension) fits into len bytes (including
++ * the terminating NUL).
++ * Returns the number of bytes stored in buf, or -1 if there was a problem.
++ */
++int
++humanize_number(buf, len, bytes, suffix, divisor)
++	char		*buf;
++	size_t		 len;
++	u_long		 bytes;
++	const char	*suffix;
++	int 		divisor;
++{
++       	/* prefixes are: (none), kilo, Mega, Giga, Tera, Peta, Exa */
++	static const char prefixes[] = " KMGTPE";
++	int		r;
++	u_long		max;
++	size_t		i, suffixlen;
++
++	if (buf == NULL || suffix == NULL)
++		return (-1);
++	if (len > 0)
++		buf[0] = '\0';
++	suffixlen = strlen(suffix);
++	/* check if enough room for `x y' + suffix + `\0' */
++	if (len < 4 + suffixlen)
++		return (-1);
++
++	max = 1;
++	for (i = 0; i < len - suffixlen - 3; i++)
++		max *= 10;
++	for (i = 0; bytes >= max && i < sizeof(prefixes); i++)
++		bytes /= divisor;
++
++	r = snprintf(buf, len, "%u%s%c%s", bytes,
++	    i == 0 ? "" : " ", prefixes[i], suffix);
++
++	return (r);
++}
++
++int
++format_bytes(buf, len, bytes)
++	char		*buf;
++	size_t		 len;
++	u_long		 bytes;
++{
++	int	rv;
++	size_t	nlen;
++
++	rv = humanize_number(buf, len, bytes, "B", 1024);
++	if (rv != -1) {
++			/* nuke the trailing ` B' if it exists */
++		nlen = strlen(buf) - 2;
++		if (strcmp(&buf[nlen], " B") == 0)
++			buf[nlen] = '\0';
++	}
++	return (rv);
++}
 --- a/sys/lib/libsa/fstat.c
 +++ b/sys/lib/libsa/fstat.c
 @@ -51,6 +51,11 @@
@@ -212,6 +376,22 @@ libsa/subr_prf.c: printf takes a field width ("%8x"), zero padding ("%08x"; a se
  #if !defined(LIBSA_NO_RAW_ACCESS)
  	/* operation not defined on raw devices */
  	if (f->f_flags & F_RAW) {
+--- a/sys/lib/libsa/globals.c
++++ b/sys/lib/libsa/globals.c
+@@ -23,9 +23,10 @@
+ char	domainname[FNAME_SIZE];		/* our DNS domain */
+ int	domainnamelen;
+ char	ifname[IFNAME_SIZE];		/* name of interface (e.g. "le0") */
+-struct	in_addr myip;			/* my ip address */
++struct	in_addr myip[NNETIF];		/* my ip address */
+ struct	in_addr nameip;			/* DNS server ip address */
+ struct	in_addr rootip;			/* root ip address */
+ struct	in_addr swapip;			/* swap ip address */
+-struct	in_addr gateip;			/* swap ip address */
+-n_long	netmask = 0xffffff00;		/* subnet or net mask */
++struct	in_addr gateip[NNETIF];		/* gateway ip address */
++struct	in_addr servip[NNETIF];		/* server ip address */
++n_long	netmask[NNETIF];		/* subnet or net mask */
 --- a/sys/lib/libsa/in_cksum.c
 +++ b/sys/lib/libsa/in_cksum.c
 @@ -68,7 +68,7 @@
@@ -223,6 +403,20 @@ libsa/subr_prf.c: printf takes a field width ("%8x"), zero padding ("%08x"; a se
  	u_char *cp = p;
  
  	/* we assume < 2^16 bytes being summed */
+--- a/sys/lib/libsa/lseek.c
++++ b/sys/lib/libsa/lseek.c
+@@ -85,6 +85,11 @@
+ 	}
+ #endif
+ 
++	if (f->f_flags & F_VOLUME) {
++		errno = EINVAL;
++		return (-1);
++	}
++
+ #if !defined(LIBSA_NO_RAW_ACCESS)
+ 	if (f->f_flags & F_RAW) {
+ 		/*
 --- a/sys/lib/libsa/netif.c
 +++ b/sys/lib/libsa/netif.c
 @@ -83,12 +83,20 @@
@@ -315,6 +509,30 @@ libsa/subr_prf.c: printf takes a field width ("%8x"), zero padding ("%08x"; a se
 +	}
 +	return (count);
 +}
+--- a/sys/lib/libsa/read.c
++++ b/sys/lib/libsa/read.c
+@@ -86,16 +86,17 @@
+ 		return (-1);
+ 	}
+ #endif
++	if (f->f_flags & F_VOLUME) {
++		errno = EINVAL;
++		return (-1);
++	}
+ #if !defined(LIBSA_NO_RAW_ACCESS)
+ 	if (f->f_flags & F_RAW) {
+-#if !defined(LIBSA_NO_TWIDDLE)
+-		twiddle();
+-#endif
+ 		errno = DEV_STRATEGY(f->f_dev)(f->f_devdata, F_READ,
+ 			btodb(f->f_offset), bcount, dest, &resid);
+ 		if (errno)
+ 			return (-1);
+-		f->f_offset += resid;
++		f->f_offset += roundup(resid, DEV_BSIZE);
+ 		return (resid);
+ 	}
+ #endif
 --- a/sys/lib/libsa/subr_prf.c
 +++ b/sys/lib/libsa/subr_prf.c
 @@ -68,7 +68,8 @@
@@ -566,6 +784,270 @@ libsa/subr_prf.c: printf takes a field width ("%8x"), zero padding ("%08x"; a se
  	do {
  		put(*--p);
  	} while (p > buf);
+--- a/sys/lib/libsa/tftp.c
++++ b/sys/lib/libsa/tftp.c
+@@ -67,8 +67,6 @@
+ 
+ #include "tftp.h"
+ 
+-extern struct in_addr servip;
+-
+ static int      tftpport = 2000;
+ 
+ #define RSPACE 520		/* max data packet, rounded up */
+@@ -99,7 +97,7 @@
+ };
+ 
+ static ssize_t recvtftp __P((struct iodesc *, void *, size_t, time_t));
+-static int tftp_makereq __P((struct tftp_handle *));
++static int tftp_makereq __P((struct tftp_handle *, u_short));
+ static int tftp_getnextblock __P((struct tftp_handle *));
+ #ifndef TFTP_NOTERMINATE
+ static void tftp_terminate __P((struct tftp_handle *));
+@@ -125,7 +123,7 @@
+ 	t = (struct tftphdr *) pkt;
+ 	switch (ntohs(t->th_opcode)) {
+ 	case DATA:
+-		if (htons(t->th_block) != d->xid) {
++		if (htons(t->th_block) != (u_short) d->xid) {
+ 			/*
+ 			 * Expected block?
+ 			 */
+@@ -140,6 +138,22 @@
+ 			d->destport = uh->uh_sport;
+ 		} /* else check uh_sport has not changed??? */
+ 		return (n - (t->th_data - (char *)t));
++	case ACK:
++		if (htons(t->th_block) != (u_short) d->xid) {
++			/*
++			 * Expected block?
++			 */
++			return (-1);
++		}
++		if (d->xid == 0) {
++			/*
++			 * First acknowledgement from new port.
++			 */
++			struct udphdr *uh;
++			uh = (struct udphdr *) pkt - 1;
++			d->destport = uh->uh_sport;
++		}
++		return (0);
+ 	case ERROR:
+ 		if ((unsigned) ntohs(t->th_code) >= 8) {
+ 			printf("illegal tftp error %d\n", ntohs(t->th_code));
+@@ -161,8 +175,9 @@
+ 
+ /* send request, expect first block (or error) */
+ static int 
+-tftp_makereq(h)
++tftp_makereq(h, op)
+ 	struct tftp_handle *h;
++	u_short op;
+ {
+ 	struct {
+ 		u_char header[HEADER_SIZE];
+@@ -174,7 +189,7 @@
+ 	ssize_t         res;
+ 	struct tftphdr *t;
+ 
+-	wbuf.t.th_opcode = htons((u_short) RRQ);
++	wbuf.t.th_opcode = htons(op);
+ 	wtail = wbuf.t.th_stuff;
+ 	l = strlen(h->path);
+ 	bcopy(h->path, wtail, l + 1);
+@@ -187,7 +202,10 @@
+ 	/* h->iodesc->myport = htons(--tftpport); */
+ 	h->iodesc->myport = htons(tftpport + (getsecs() & 0x3ff));
+ 	h->iodesc->destport = htons(IPPORT_TFTP);
+-	h->iodesc->xid = 1;	/* expected block */
++	if (op == RRQ)
++		h->iodesc->xid = 1;	/* expected block */
++	else
++		h->iodesc->xid = 0;	/* acknowledgement */
+ 
+ 	res = sendrecv(h->iodesc, sendudp, &wbuf.t, wtail - (char *) &wbuf.t,
+ 		       recvtftp, t, sizeof(*t) + RSPACE);
+@@ -198,7 +216,7 @@
+ 	h->currblock = 1;
+ 	h->validsize = res;
+ 	h->islastblock = 0;
+-	if (res < SEGSIZE)
++	if (op == RRQ && res < SEGSIZE)
+ 		h->islastblock = 1;	/* very short file */
+ 	return (0);
+ }
+@@ -268,18 +286,30 @@
+ {
+ 	struct tftp_handle *tftpfile;
+ 	struct iodesc  *io;
+-	int             res;
++	int             res, op;
++
++	switch (f->f_flags & (F_READ | F_WRITE)) {
++	case F_READ:
++		op = RRQ;
++		break;
++	case F_WRITE:
++		op = WRQ;
++		break;
++	default:
++		return (EINVAL);
++	}
+ 
+ 	tftpfile = (struct tftp_handle *) alloc(sizeof(*tftpfile));
+ 	if (!tftpfile)
+ 		return (ENOMEM);
+ 
+ 	tftpfile->iodesc = io = socktodesc(*(int *) (f->f_devdata));
+-	io->destip = servip;
++	io->myip = myip[io->io_netif->nif_index];
++	io->destip = servip[io->io_netif->nif_index];
+ 	tftpfile->off = 0;
+ 	tftpfile->path = path;	/* XXXXXXX we hope it's static */
+ 
+-	res = tftp_makereq(tftpfile);
++	res = tftp_makereq(tftpfile, op);
+ 
+ 	if (res) {
+ 		free(tftpfile, sizeof(*tftpfile));
+@@ -316,7 +346,7 @@
+ #ifndef TFTP_NOTERMINATE
+ 			tftp_terminate(tftpfile);
+ #endif
+-			tftp_makereq(tftpfile);	/* no error check, it worked
++			tftp_makereq(tftpfile, RRQ);	/* no error check, it worked
+ 						 * for open */
+ 		}
+ 
+@@ -376,14 +406,29 @@
+ tftp_close(f)
+ 	struct open_file *f;
+ {
++	struct {
++		u_char header[HEADER_SIZE];
++		struct tftphdr t;
++	} wbuf;
+ 	struct tftp_handle *tftpfile;
+ 	tftpfile = (struct tftp_handle *) f->f_fsdata;
+ 
++	if (f->f_flags & F_READ) {
+ #ifdef TFTP_NOTERMINATE
+-	/* let it time out ... */
++		/* let it time out ... */
+ #else
+-	tftp_terminate(tftpfile);
++		tftp_terminate(tftpfile);
+ #endif
++	} else if (tftpfile->islastblock) {
++		/* the last block was full: an empty one ends the file */
++		wbuf.t.th_opcode = htons((u_short) DATA);
++		wbuf.t.th_block = htons((u_short) tftpfile->currblock);
++		tftpfile->iodesc->xid = tftpfile->currblock;	/* expected ack */
++		(void) sendrecv(tftpfile->iodesc, sendudp, &wbuf.t,
++		    (char *) &wbuf.t.th_data - (char *) &wbuf.t,
++		    recvtftp, &tftpfile->lastdata.t,
++		    sizeof(tftpfile->lastdata.t) + RSPACE);
++	}
+ 
+ 	free(tftpfile, sizeof(*tftpfile));
+ 	return (0);
+@@ -396,7 +441,49 @@
+ 	size_t          size;
+ 	size_t         *resid;	/* out */
+ {
+-	return (EROFS);
++	struct {
++		u_char header[HEADER_SIZE];
++		struct tftphdr t;
++		u_char space[RSPACE];
++	} wbuf;
++	struct tftp_handle *tftpfile;
++	struct tftphdr *t;
++	char *wtail;
++	size_t count, written;
++
++	tftpfile = (struct tftp_handle *) f->f_fsdata;
++	t = &tftpfile->lastdata.t;
++
++	if (tftpfile->off % SEGSIZE != 0)
++		return (EINVAL);	/* whole blocks only */
++
++	written = 0;
++	tftpfile->islastblock = 0;
++	while (size > 0) {
++		count = (size < SEGSIZE ? size : SEGSIZE);
++
++		tftpfile->iodesc->xid = tftpfile->currblock;	/* expected ack */
++		wbuf.t.th_opcode = htons((u_short) DATA);
++		wbuf.t.th_block = htons((u_short) tftpfile->currblock);
++		wtail = wbuf.t.th_data;
++		bcopy((caddr_t)start + written, wtail, count);
++		written += count;
++
++		if (sendrecv(tftpfile->iodesc, sendudp, &wbuf.t,
++		    wtail - (char *) &wbuf.t + count, recvtftp, t,
++		    sizeof(*t) + RSPACE) == -1)
++			return (errno);
++
++		size -= count;
++		tftpfile->currblock++;
++		tftpfile->off += count;
++		if (count == SEGSIZE && size == 0)
++			tftpfile->islastblock = 1;	/* close ends it */
++	}
++
++	if (resid)
++		*resid = written;
++	return (0);
+ }
+ 
+ int 
+@@ -424,6 +511,11 @@
+ 	struct tftp_handle *tftpfile;
+ 	tftpfile = (struct tftp_handle *) f->f_fsdata;
+ 
++	if (f->f_flags & F_WRITE) {
++		errno = EINVAL;
++		return (-1);
++	}
++
+ 	switch (where) {
+ 	case SEEK_SET:
+ 		tftpfile->off = offset;
+--- a/sys/lib/libsa/udp.c
++++ b/sys/lib/libsa/udp.c
+@@ -60,6 +60,7 @@
+ 
+ #include "stand.h"
+ #include "net.h"
++#include "netif.h"
+ 
+ 
+ /* Caller must leave room for ethernet, ip and udp headers in front!! */
+@@ -73,6 +74,7 @@
+ 	struct ip *ip;
+ 	struct udphdr *uh;
+ 	u_char *ea;
++	int index = d->io_netif->nif_index;
+ 
+ #ifdef NET_DEBUG
+  	if (debug) {
+@@ -121,10 +123,12 @@
+ #endif
+ 
+ 	if (ip->ip_dst.s_addr == INADDR_BROADCAST || ip->ip_src.s_addr == 0 ||
+-	    netmask == 0 || SAMENET(ip->ip_src, ip->ip_dst, netmask))
++	    netmask[index] == 0 || SAMENET(ip->ip_src, ip->ip_dst, netmask[index]))
+ 		ea = arpwhohas(d, ip->ip_dst);
+ 	else
+-		ea = arpwhohas(d, gateip);
++		ea = arpwhohas(d, gateip[index]);
++	if (ea == NULL)
++		return (-1);
+ 
+ 	cc = sendether(d, ip, len, ea, ETHERTYPE_IP);
+ 	if (cc == -1)
 --- a/sys/lib/libsa/write.c
 +++ b/sys/lib/libsa/write.c
 @@ -79,24 +79,27 @@

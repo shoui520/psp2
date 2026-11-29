@@ -23,23 +23,25 @@ ether_sprintf() inside ether.c (its own file since 2003-03-12); and C strcmp (ar
 came on 2002-11-16). Any commit of the window will do; this is its last.
 
 Kept: libkern's C files that NBL links (bcmp, bcopy, bswap16, bswap32, ffs, htonl, htons,
-inet_addr, intoa, memchr, ntohl, ntohs, qdivrem, random, sha1, strcasecmp, strcat, strchr, strcmp,
-strcpy, strlen, strncasecmp, strncmp, strncpy, strrchr, strtoul, udivdi3, umoddi3),
+inet_addr, intoa, memchr, ntohl, ntohs, qdivrem, random, sha1, strcasecmp, strcat, strchr,
+strcmp, strcpy, strlen, strncasecmp, strncmp, strncpy, strrchr, strtoul, udivdi3, umoddi3),
 `arch/arm/divsi3.S`, `memcpy.S` (memcpy and memmove) and `memset.S`, `libkern.h`, `quad.h`;
-libsa's files NBL links so far (arp, bzero, closeall, cread, dev, ether, fstat, in_cksum, net,
-netif, panic, printf, snprintf, sprintf, strerror, subr_prf, twiddle, udp, write) and its
-headers; and the headers they read from `sys/sys`, `sys/net`, `sys/netinet`, `sys/netinet6`,
-`sys/altq`, `sys/lib/libz` (zlib.h, zconf.h), `sys/arch/arm/include` and
-`sys/arch/evbarm/include` (the build's `machine`). Left out: every other file of the tree.
+libsa's files NBL links so far (arp, bzero, closeall, cread, dev, errno, ether, files, fstat,
+globals, in_cksum, lseek, net, netif, panic, printf, read, snprintf, sprintf, strerror,
+subr_prf, tftp, twiddle, udp, write) and its headers; and the headers they read from `sys/sys`,
+`sys/net`, `sys/netinet`, `sys/netinet6`, `sys/altq`, `sys/lib/libz` (zlib.h, zconf.h),
+`sys/arch/arm/include` and `sys/arch/evbarm/include` (the build's `machine`). Left out: every
+other file of the tree.
 
 Built by the NBL build (`cp/nbl/Makefile`), with Sony's changes
-(`cp/nbl/netbsd-current-20021111-nbl.patch`: endian_machdep.h, and libsa's stand.h, netif,
-arp, cread, fstat, in_cksum, subr_prf and write) applied to a copy in the build folder. Every
-libkern function and the three assembly files then compile to the original's bytes with Sony
-CE Linux's GCC 4.1.2 (5.0.2.8), and so do the libsa functions except subr_prf's kprintn,
-kprintq and kdoprnt (the same code in another register allocation) and udp's sendudp (Sony's
-per-interface addresses, not written yet). The exception in libkern is `__qdivrem`, whose stack slots come out
-in another order: GCC breaks ties between them by declaration order, and the headers Sony built
+(`cp/nbl/netbsd-current-20021111-nbl.patch`: endian_machdep.h, and libsa's stand.h, net.h,
+netif, arp, cread, fstat, globals, in_cksum, lseek, read, subr_prf, tftp, udp and write, and
+Sony's format_bytes.c) applied to a copy in the build folder; tftp.c reads glibc 2.7's
+`<arpa/tftp.h>` (`contrib/cp/glibc-2.7`). Every libkern function and the three assembly files
+then compile to the original's bytes with Sony CE Linux's GCC 4.1.2 (5.0.2.8), and so do the
+libsa functions except subr_prf's kprintn, kprintq and kdoprnt (the same code in another
+register allocation). The exception in libkern is `__qdivrem`, whose stack slots come out in
+another order: GCC breaks ties between them by declaration order, and the headers Sony built
 with declared more than this tree's (two more inline functions in sys/endian.h are enough to
 give the original's bytes). The code is the same otherwise.
 

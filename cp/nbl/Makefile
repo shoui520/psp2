@@ -6,7 +6,7 @@
 # Stage 2 runs at 0xc1f01000 (DRAM 0x31f01000, mapped by its start code). It is Sony's code
 # on open-source libraries, each built from its pristine release:
 #   NetBSD-current's libkern and libsa of 2002-11 (contrib/cp/netbsd-current-20021111, with Sony's
-#   netbsd-current-20021111-nbl.patch)
+#   netbsd-current-20021111-nbl.patch), and glibc 2.7's <arpa/tftp.h> (contrib/cp/glibc-2.7)
 #   zlib 1.1.4 (contrib/cp/zlib-1.1.4): adler32 and the decompressor
 #   OpenSSL 0.9.8k (contrib/cp/openssl-0.9.8k, with Sony's openssl-0.9.8k-nbl.patch): bn, rsa
 #
@@ -55,11 +55,14 @@ KERN_OBJS := bcmp.o bcopy.o bswap16.o bswap32.o ffs.o htonl.o htons.o inet_addr.
 
 # libsa, in stage 2's order (NetBSD's files; Sony's own are in their own folder), built in its
 # folder as Sony's was (write.c's messages name the file): cread wraps open, close, read and
-# lseek; panic() does not close the files; cread's lseek checks its offset (DEBUG)
-SA_OBJS := arp.o bzero.o closeall.o cread.o dev.o ether.o fstat.o in_cksum.o net.o netif.o \
-	panic.o printf.o snprintf.o sprintf.o strerror.o subr_prf.o twiddle.o udp.o write.o
-SA_FLAGS := -D__INTERNAL_LIBSA_CREAD -DLIBSA_NO_CLOSE -DDEBUG -I. -I$(abspath $(NB_O))/sys/lib/libz \
-	-nostdinc -D_STANDALONE -I$(abspath $(NB_O))/include -I$(abspath $(NB_O))/sys
+# lseek; panic() does not close the files. tftp.c reads the C library's <arpa/tftp.h> (glibc's,
+# contrib/cp/glibc-2.7)
+SA_OBJS := arp.o bzero.o closeall.o cread.o dev.o errno.o ether.o format_bytes.o files.o fstat.o \
+	globals.o in_cksum.o lseek.o net.o netif.o panic.o printf.o read.o snprintf.o sprintf.o \
+	strerror.o subr_prf.o tftp.o twiddle.o udp.o write.o
+GLIBC := $(R)/contrib/cp/glibc-2.7
+SA_FLAGS := -D__INTERNAL_LIBSA_CREAD -DLIBSA_NO_CLOSE -I. -I$(abspath $(NB_O))/sys/lib/libz \
+	-nostdinc -D_STANDALONE -I$(abspath $(NB_O))/include -I$(abspath $(NB_O))/sys -I$(GLIBC)/inet
 
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) $(addprefix $(O)/zlib/,$(ZLIB_OBJS)) \
 	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS))
