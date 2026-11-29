@@ -55,5 +55,7 @@ else
 	# inlining: its functions are in source order, and only its inline functions are
 	# inlined (sdm_defaultcapflags() stays a call)
 	CFLAGS_sdm.o := -fno-unit-at-a-time -fno-inline
+	# also built one function at a time: its functions are in source order
+	CFLAGS_sdm_nblargs.o := -fno-unit-at-a-time
 
 endif
