@@ -11,16 +11,13 @@ Upstream: the linux-stable tag v2.6.23.17, as git.kernel.org's snapshot
 `linux-2.6.23.17.tar.gz` (sha256
 da735dbb99d362afa69a6d39324dcf85437255c78060ef3b6c5d3fc84e1d49a6). Files unchanged.
 
-Kept: every file the build of Sony's configuration (`grover_defconfig`, targets `Image` and
-`modules`) reads: the sources and headers its dependency records list, every Makefile,
-Kbuild and Kconfig file, `scripts/`, `arch/arm/boot/`, `arch/arm/tools/`, and the top-level
-COPYING, CREDITS, MAINTAINERS, README and REPORTING-BUGS; and the headers external modules
-build against: all of `include/` but the other architectures' `include/asm-*`. Left out:
-everything else (other architectures, drivers and file systems the configuration does not
-build, Documentation/), and the four netfilter headers whose names differ from another's
-only in case (`netfilter/xt_DSCP.h`, `xt_dscp.h`, `netfilter_ipv4/ipt_MARK.h`, `ipt_mark.h`;
-nothing the configuration builds includes them), so the tree checks out on a
-case-insensitive file system.
+Kept: exactly the files the CP's build opens (traced with `strace -e trace=file` over a clean
+`make -C cp`, the kernel's `Image` and `modules` with Sony's configuration, SCE's three DECI
+modules and the SDM driver's objects), and COPYING. Left out: every other file of the
+release (21,000 of them: other architectures, drivers and file systems the configuration
+does not build, the Makefiles and Kconfig files of folders it never enters, headers nothing
+includes, the developer scripts, Documentation/). When a build needs another file, it is
+added from the same release.
 
 Built by `cp/Makefile` (`kernel`): the tree, Sony's patch on it, `tools/cpkbuild.sh` with
 Sony CE Linux's GCC (`toolchains/build-cp-gcc.sh`). The resulting `arch/arm/boot/Image` is

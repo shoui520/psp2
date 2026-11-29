@@ -17,7 +17,7 @@ upstream. When a build needs another file, add it from the same release.
 | bsd-stdio-net2-5.47 | 4.3BSD Net/2 `vfprintf.c` 5.47 | the file | sysclib (`bsd_prnt.c` + patch) |
 | bsd-stdlib-7.0.0 | FreeBSD 7.0 `strtoll.c` | the file | sysclib |
 | bsd-string-1998 | FreeBSD 7.0 `strlcpy.c` | the file | sysclib |
-| cp/linux-2.6.23.17 | Linux 2.6.23.17 (linux-stable) | the files the devkit CP kernel's build reads, and `include/` for its external modules (`PROVENANCE.md`) | the CP kernel (`cp/Makefile`, with `cp/build/secure/linux/5_0_GROVER/kernel26/linux-2.6.23.17-sce.patch`) and the CP modules built against it |
+| cp/linux-2.6.23.17 | Linux 2.6.23.17 (linux-stable) | the files the devkit CP's build opens: the kernel and the modules built against it (traced; `PROVENANCE.md`) | the CP kernel (`cp/Makefile`, with `cp/build/secure/linux/5_0_GROVER/kernel26/linux-2.6.23.17-sce.patch`) and the CP modules built against it |
 | bzip2-1.0.4 | bzip2 1.0.4 | the decompressor: `bzlib.c`, `decompress.c`, `huffman.c`, `crctable.c`, `randtable.c` and their headers | bbmc (updater, with patches) |
 | dlmalloc-2.8.3 | Doug Lea's malloc 2.8.3 | `malloc.c` | libkernel (heap) |
 | dlmalloc-2.8.4 | Doug Lea's malloc 2.8.4 | `malloc.c` | sysmem, libpaf |

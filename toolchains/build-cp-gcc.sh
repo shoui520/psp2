@@ -1,9 +1,13 @@
 #!/bin/bash
 # Sony CE Linux 5.0's cross compiler for the devkit CP (cp/): GCC 4.1.2 with Sony's patch set
 # (the sony-cross-gcc-for-dev 4.1.2-05000204 source RPM, in cp-gcc-4.1.2/ with its spec),
-# applied in the spec's order, and GNU binutils 2.18, for arm-sony-linux-gnueabi with the
-# tool prefix arm-sony-linux-gnueabi-dev-. The originals' .comment reads
-# "GCC: (GNU) 4.1.2 20100202 (Sony CE Linux 5.0.2.8)"; the version suffix is set to it.
+# applied in the spec's order. The source RPM is not from the CP's own GPL release (which
+# has only its kernel and SCE's drivers) but from Sony's release for the NW-E06x/S76x/A86x
+# Walkman players, built on the same NEC EMMA Mobile 1 and Sony CE Linux 5.0; with it the
+# CP's kernel and modules rebuild byte-identical, so it is the CP's compiler. With GNU
+# binutils 2.18, for arm-sony-linux-gnueabi with the tool prefix arm-sony-linux-gnueabi-dev-.
+# The originals' .comment reads "GCC: (GNU) 4.1.2 20100202 (Sony CE Linux 5.0.2.8)"; the
+# version suffix is set to it.
 # Sony's binutils is older than 2.18 (its modules carry no .note.gnu.build-id, which the
 # kernel's Makefile asks for when the linker has --build-id); 2.18 with the note switched off
 # (tools/cpkbuild.sh) links the kernel and the modules byte-identical to Sony's.
@@ -11,7 +15,8 @@
 # Sony shipped code from an earlier build of the same compiler too,
 # "4.1.2 20090317 (Sony CE Linux 5.0.2.2)" (sce_usb.ko, zlib, parts of sdmdrv and of the
 # programs). The spec's changelog has one entry after 2009-03-17, the pr27144 patch
-# (2010-01-25): CP_GCC=5.0.2.2 builds the recipe without it, with that suffix, into
+# (2010-01-25): CP_GCC=5.0.2.2 builds the recipe without it (an inference from the
+# changelog: no 5.0.2.2 source RPM was released), with that suffix, into
 # <PSP2_TOOLCHAINS>/cp-gcc-4.1.2-5.0.2.2.
 #
 # This stage is the freestanding C compiler (no C library yet): enough for the kernel, the
