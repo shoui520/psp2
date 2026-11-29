@@ -15,18 +15,19 @@ clearing with memcpy() and memset(). (Its text is not known; only its effect on 
 loadfile_elf32 is.)
 
 libsa/stand.h: Sony's file systems have more methods: struct fs_ops gains ioctl, opendir,
-readdir, closedir, link, mkdir, unlink, rmdir, rename, mknod, chmod, chown and utimes (in the
-order of the commands that use them) and the file system's name; struct devsw gains a method
-that reads the rest of a device's name (its unit, slice and partition) and the device's type;
-struct open_file the unit, slice and partition a device opened (the network device sets the unit
-itself) and one more word. devopen() takes no file name: Sony's devopen.c opens a device by
-name, and fileparse.c's readyfd() splits "device:filesystem:file" and opens both. stand.h also
-declares the environment's calls (Sony's env.c: getenv(), setenv(), printenv(), clearenv()). Two
-more open flags: F_NOINFLATE (0x200), a file read as stored, not inflated by cread, and F_VOLUME
-(0x800), a device opened with a file system but no file name. stand.h declares Sony's atoi(),
-basename() and suffixcmp(), the humanize_number() and format_bytes() of format_bytes.c,
-alloc.c's second heap (setsheap(), salloc(), sfree()), setheap() whatever HEAP_VARIABLE says,
-the directory calls (opendir(), readdir() of a name and its stat, closedir()), chmod(), chown()
+readdir (a name and its stat), closedir, link, mkdir, unlink, rmdir, rename, mknod, chmod, chown
+and utimes (in the order of the commands that use them) and the file system's name; struct devsw
+gains a method that reads the rest of a device's name (its unit, slice and partition) and the
+device's type; struct open_file the unit, slice and partition a device opened (the network
+device sets the unit itself) and one more word. devopen() takes no file name: Sony's devopen.c
+opens a device by name, and fileparse.c's readyfd() splits "device:filesystem:file" and opens
+both. stand.h also declares the environment's calls (Sony's env.c: getenv(), setenv(),
+printenv(), clearenv()). Two more open flags: F_NOINFLATE (0x200), a file read as stored, not
+inflated by cread, and F_VOLUME (0x800), a device opened with a file system but no file name.
+stand.h declares Sony's atoi(), basename() and suffixcmp(), the humanize_number() and
+format_bytes() of format_bytes.c, alloc.c's second heap (setsheap(), salloc(), sfree()),
+setheap() whatever HEAP_VARIABLE says, the directory calls (opendir(), readdir() of a name and
+its stat, closedir()), link(), mkdir(), unlink(), rmdir(), rename(), mknod(), chmod(), chown()
 and qsort(), NBL's console (ischar(), the console driver's calls, the output kept until the
 console is up, the log file) and NBL's message macro, " # [file.c] function():line: ".
 
@@ -210,7 +211,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  	int	(*stat) __P((struct open_file *f, struct stat *sb));
 +	int	(*ioctl) __P((struct open_file *f, u_long cmd, void *data));
 +	int	(*opendir) __P((struct open_file *f, const char *path));
-+	int	(*readdir) __P((struct open_file *f, void *dirent));
++	int	(*readdir) __P((struct open_file *f, char *name, struct stat *sb));
 +	int	(*closedir) __P((struct open_file *f));
 +	int	(*link) __P((struct open_file *f, const char *from, const char *to));
 +	int	(*mkdir) __P((struct open_file *f, const char *path, int mode));
@@ -294,7 +295,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  char	*strerror __P((int));
  __dead void	exit __P((int)) __attribute__((noreturn));
  __dead void	panic __P((const char *, ...)) __attribute__((noreturn));
-@@ -245,6 +288,15 @@
+@@ -245,6 +288,21 @@
  int	ioctl __P((int, u_long, char *));
  int	stat __P((const char *, struct stat *));
  int	fstat __P((int, struct stat *));
@@ -303,6 +304,12 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
 +int	closedir __P((int));
 +int	chmod __P((const char *, int));
 +int	chown __P((const char *, int, int));
++int	link __P((const char *, const char *));
++int	mkdir __P((const char *, int));
++int	unlink __P((const char *));
++int	rmdir __P((const char *));
++int	rename __P((const char *, const char *));
++int	mknod __P((const char *, int, int));
 +
 +/* NBL's error message: " # [file.c] function():line: ..." */
 +#define	NBL_ERR(fmt, args...) \
@@ -310,7 +317,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  
  extern int opterr, optind, optopt, optreset;
  extern char *optarg;
-@@ -270,6 +322,19 @@
+@@ -270,6 +328,19 @@
  void	machdep_start __P((char *, int, char *, char *, char *));
  int	getchar __P((void));
  void	putchar __P((int));    
