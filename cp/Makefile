@@ -26,8 +26,11 @@
 #   sdmdrv    $(OUT)/modules/sdmdrv.ko: the SDM driver, with OpenSSL 0.9.8g's AES (contrib/cp)
 #             copied in; Sony built it in SDM=/home/build/work/src/ngp/cp/trunk/build/secure/
 #             linux/5_0_GROVER/drivers26 (default: under OUT)
+#   miniboot  $(OUT)/miniboot/miniboot.bin: the boot loader's first stage; tools/mknui.py packs
+#             it with stage 2 into nbl.nui ($(OUT)/nbl.nui, once nbl/ builds), with Sony's
+#             salt, iv and key (NBL_SALT, NBL_IV, NBL_KEY) and grover's board id (NBL_SEED)
 #
-# Still skeletons: the programs, nbl, miniboot, the file system images and the package.
+# Still skeletons: the programs, nbl, the file system images and the package.
 
 R := $(abspath $(CURDIR)/..)
 TC ?= $(or $(PSP2_TOOLCHAINS),$(R)/toolchains/install)
@@ -50,13 +53,20 @@ DECI_SD ?= $(OUT)/deci-sd/driver
 DECI_USB ?= $(OUT)/deci-usb/driver
 # sce_gpio prints the revision Sony's build was made from
 GPIO_SVN_REVISION := 79662
+MINIBOOT := $(OUT)/miniboot
+# nbl.nui's parameter block, as Sony's: the chain's first word, stage 2's iv and key, and the
+# board id its keys come from (grover's strapping pins)
+NBL_SALT := 0xcd56c506
+NBL_IV := 0x3d0e58a3
+NBL_KEY := 0xded7c26c
+NBL_SEED := 0x5a
 
 PROGRAMS := confidential/scei/bin/dfcpm confidential/scei/bin/i2c \
 	confidential/scei/bin/battery_command confidential/sony/bin/bootprof \
 	confidential/sony/bin/cuiutil confidential/sony/bin/nblconfig \
 	confidential/sony/bin/nblenv confidential/sony/bin/nblupdate
 
-all: kernel modules sdmdrv
+all: kernel modules sdmdrv miniboot
 
 # the kernel: pristine Linux, Sony's patch, Sony's .config (in the patch)
 $(KERNEL)/.patched: $(KERNEL_PATCH)
@@ -95,7 +105,16 @@ sdmdrv: $(KERNEL)/arch/arm/boot/Image
 	$(CC_5028)/arm-sony-linux-gnueabi-dev-strip --strip-unneeded -o $(OUT)/modules/sdmdrv.ko \
 		$(SDM)/snsc/sdm/sdmdrv/sdmdrv.ko
 
+# the boot loader's first stage, and its package with stage 2 (NBL=<stage 2 image>)
+miniboot:
+	mkdir -p $(MINIBOOT)
+	$(MAKE) -C miniboot CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- O=$(MINIBOOT)
+
+$(OUT)/nbl.nui: miniboot $(NBL)
+	python3 $(R)/tools/mknui.py --miniboot $(MINIBOOT)/miniboot.bin --nbl $(NBL) -o $@ \
+		--salt $(NBL_SALT) --iv $(NBL_IV) --key $(NBL_KEY) --seed $(NBL_SEED)
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv clean
+.PHONY: all kernel modules sdmdrv miniboot clean
