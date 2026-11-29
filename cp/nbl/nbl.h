@@ -1,5 +1,6 @@
 /*
- * nbl.h - NBL's boot code (main.c, bootsel.c, initrd.c), for the shell's commands
+ * nbl.h - NBL's boot and target code (main.c, bootsel.c, initrd.c, target_fdisk.c), for the
+ * shell's commands
  */
 #ifndef _NBL_H_
 #define _NBL_H_
@@ -22,5 +23,9 @@ int	invoke_linux __P((char *, int));
 int	nblcfg_get __P((int));
 int	nblcfg_set __P((int, int));
 int	target_info __P((int));
+
+/* target_fdisk.c: the partitions fdisk -a makes */
+struct dkpart;
+int	get_default_partitions __P((int, struct dkpart *, int *));
 
 #endif /* !_NBL_H_ */

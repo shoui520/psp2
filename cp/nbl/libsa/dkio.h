@@ -7,7 +7,11 @@
 #define	DIOCGSECSIZE	0x4401	/* int: the sector size (512) */
 #define	DIOCGPART	0x4402	/* struct dkpart: the partition opened */
 #define	DIOCGBLKSIZE	0x4403	/* int: the erase block (0x8000) */
+#define	DIOCGMAXPART	0x4404	/* int: the last partition's number */
+#define	DIOCGPARTN	0x4405	/* struct dkpart: partition dp_index */
+#define	DIOCSPARTN	0x4406	/* struct dkpart: partition dp_index written */
 #define	DIOCGGEOM	0x4407	/* struct dkgeom: the disk's CHS geometry */
+#define	SAIOD_CHECKMBR	0x4408	/* int: the MBR is valid (Sony's name, in fdisk's message) */
 
 /* a disk device's dv_type */
 #define	DV_RDONLY	1	/* read only */
