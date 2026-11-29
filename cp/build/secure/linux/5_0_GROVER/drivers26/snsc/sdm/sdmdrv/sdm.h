@@ -11,6 +11,7 @@
 #define SDM_H
 
 #include <linux/kernel.h>
+#include <asm/semaphore.h>
 
 #define SDM_ERR(fmt, args...)	printk(KERN_ERR fmt, ##args)
 
@@ -202,7 +203,11 @@ int sdm_seek(unsigned int fd, int offset, int whence);
 int sdm_erase(unsigned int fd, unsigned int offset, unsigned int count);
 
 /* sdm_linux.c */
+extern struct semaphore sdm_lock_sem;	/* held around every call into sdm.c */
+
 void sdm_linux_crc32_init(void);
 unsigned int sdm_linux_crc32(unsigned int crc, const void *buf, unsigned int len);
+void sdm_linux_unregister_disk(struct sdm_disk_info *pdisk);
+int sdm_linux_register_disk(struct sdm_disk_info *pdisk);
 
 #endif /* SDM_H */
