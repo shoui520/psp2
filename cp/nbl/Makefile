@@ -68,12 +68,14 @@ SA_FLAGS := -D__INTERNAL_LIBSA_CREAD -DLIBSA_NO_CLOSE -I. -I$(abspath $(NB_O))/s
 # libsa's folder of the patched tree, with sys/dev's clock_subr.c and usr.bin/ftp's complete.c)
 # and Sony's own (libsa/), built without automatic inlining and with BOOTP and DHCP; alloc.c, cons.c and
 # env.c in source order (without unit-at-a-time)
-SB_NETBSD := alloc.o bootp.o close.o dev_net.o
+SB_NETBSD := alloc.o bootp.o close.o dev_net.o ioctl.o
 SB_DEV := clock_subr.o
 SB_FTP := complete.o
-SB_SONY := atoi.o basename.o chmod.o chown.o closedir.o cons.o devopen.o env.o fileparse.o
+SB_SONY := atoi.o basename.o chmod.o chown.o closedir.o cons.o devopen.o env.o fileparse.o \
+	fsck.o getsecs.o link.o
 SB_OBJS := alloc.o atoi.o basename.o bootp.o chmod.o chown.o clock_subr.o close.o closedir.o \
-	complete.o cons.o dev_net.o devopen.o env.o fileparse.o
+	complete.o cons.o dev_net.o devopen.o env.o fileparse.o fsck.o getsecs.o ioctl.o \
+	link.o
 SB_FLAGS := -fno-inline-functions -DSUPPORT_BOOTP -DSUPPORT_DHCP
 $(NB_O)/sb/alloc.o $(NB_O)/sb/cons.o $(NB_O)/sb/env.o: SB_FLAGS += -fno-unit-at-a-time
 

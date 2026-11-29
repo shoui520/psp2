@@ -29,19 +29,19 @@ inet_addr, intoa, memchr, ntohl, ntohs, qdivrem, random, sha1, strcasecmp, strca
 strcmp, strcpy, strlen, strncasecmp, strncmp, strncpy, strrchr, strtoul, udivdi3, umoddi3),
 `arch/arm/divsi3.S`, `memcpy.S` (memcpy and memmove) and `memset.S`, `libkern.h`, `quad.h`;
 libsa's files NBL links so far (alloc, arp, bootp, bzero, close, closeall, cread, dev, dev_net,
-errno, ether, files, fstat, globals, in_cksum, loadfile, loadfile_elf32, lseek, memcmp, net, netif,
-panic, printf, read, snprintf, sprintf, strerror, subr_prf, tftp, twiddle, udp, write) and its
-headers; and the headers they read from `sys/sys` (exec.h, exec_aout.h and exec_elf.h among
-them), `sys/net`, `sys/netinet`, `sys/netinet6`, `sys/altq`, `sys/lib/libz` (zlib.h, zconf.h),
-`sys/arch/arm/include` and `sys/arch/evbarm/include` (the build's `machine`);
+errno, ether, files, fstat, globals, in_cksum, ioctl, loadfile, loadfile_elf32, lseek, memcmp,
+net, netif, panic, printf, read, snprintf, sprintf, strerror, subr_prf, tftp, twiddle, udp,
+write) and its headers; and the headers they read from `sys/sys` (exec.h, exec_aout.h and
+exec_elf.h among them), `sys/net`, `sys/netinet`, `sys/netinet6`, `sys/altq`, `sys/lib/libz`
+(zlib.h, zconf.h), `sys/arch/arm/include` and `sys/arch/evbarm/include` (the build's `machine`);
 `sys/dev/clock_subr.c` and `clock_subr.h`, with `sys/sys/systm.h`; `usr.bin/ftp/complete.c`
 (1.38) and `include/stringlist.h`. Left out: every other file of the tree.
 
 Built by the NBL build (`cp/nbl/Makefile`), with Sony's changes
 (`cp/nbl/netbsd-current-20021111-nbl.patch`: endian_machdep.h, Sony's evbarm loadfile_machdep.h,
-and libsa's stand.h, net.h, netif, alloc, arp, bootp, close, cread, dev_net, fstat, globals, in_cksum,
-loadfile, lseek, read, subr_prf, tftp, udp and write, Sony's format_bytes.c, and complete.c)
-applied to a copy in the build folder; tftp.c reads glibc 2.7's `<arpa/tftp.h>`
+and libsa's stand.h, net.h, netif, alloc, arp, bootp, close, cread, dev_net, fstat, globals,
+in_cksum, ioctl, loadfile, lseek, read, subr_prf, tftp, udp and write, Sony's format_bytes.c,
+and complete.c) applied to a copy in the build folder; tftp.c reads glibc 2.7's `<arpa/tftp.h>`
 (`contrib/cp/glibc-2.7`). Every libkern function and the three assembly files then compile to
 the original's bytes with Sony CE Linux's GCC 4.1.2 (5.0.2.8), and so do the libsa functions
 except subr_prf's kprintn, kprintq and kdoprnt, bootp's bootp() and complete.c's

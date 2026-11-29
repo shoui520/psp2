@@ -70,6 +70,8 @@ net_open() as the device's name; net_parse_unit(), which nothing calls, reads a 
 
 libsa/close.c: a volume (F_VOLUME) has no file system close.
 
+libsa/ioctl.c: a volume's ioctl (F_VOLUME) goes to its file system.
+
 libsa/arp.c: arpwhohas() returns NULL, after a message, where NetBSD panics.
 
 usr.bin/ftp/complete.c: the shell's completion. complete_command() and complete_filename() are
@@ -1992,6 +1994,22 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  int	net_strategy __P((void *, int , daddr_t , size_t, void *, size_t *));
 +int	net_parse __P((char *, char **, int *, int *));
 +int	net_parse_unit __P((char *, int *, int *, int *));
+--- a/sys/lib/libsa/ioctl.c
++++ b/sys/lib/libsa/ioctl.c
+@@ -90,6 +90,13 @@
+ 		return (0);
+ 	}
+ #endif
++	/* a volume: the file system's */
++	if ((f->f_flags & F_VOLUME) && f->f_ops != NULL) {
++		errno = f->f_ops->ioctl(f, cmd, arg);
++		if (errno)
++			return (-1);
++		return (0);
++	}
+ 	errno = EIO;
+ 	return (-1);
+ }
 --- a/usr.bin/ftp/complete.c
 +++ b/usr.bin/ftp/complete.c
 @@ -47,23 +47,23 @@
