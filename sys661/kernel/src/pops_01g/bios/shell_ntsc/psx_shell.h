@@ -186,7 +186,7 @@ extern void SsSetSerialVol(char s_num, short voll, short volr);
 extern void SsSetSerialAttr(char s_num, char attr, char mode);
 extern void SsSetMute(char mode);
 extern void SpuInit(void);
-extern int SsVmInit(char voices);
+extern void SsVmInit(char voices);
 extern short SsVabOpen(u_char *addr, void *buf);
 #ifndef SND_VM_IMPL
 extern int SsVmKeyOn(short seq, short vabid, short prog, short note, short vol, char pan);

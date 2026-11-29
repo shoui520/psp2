@@ -219,15 +219,94 @@ vm_select_vab(short vabid, short prog)
 		return -1;
 	g_vm.vab_id = 0;
 	g_vm.prog = (u_char)prog;
-	g_vm.prog_idx = (u_char)g_vabProg[0][prog].reserved1;
 	g_curVabHdr = g_vabHdr[0];
 	g_curToneTbl = g_vabTone[0];
 	g_curProgTbl = g_vabProg[0];
+	g_vm.prog_idx = (u_char)g_curProgTbl[prog].reserved1;
 	return 0;
 }
 
+VM_INLINE void
+vm_set_spu(void)
+{
+	g_vm.spu_off = g_vm.voice * 8;
+	g_vm.tone_idx = g_vm.prog_idx * 16 + g_vm.tone;
+	if ((g_vm.vag_id & 1) > 0)
+		g_spuBase[g_vm.spu_off + 3] = g_curProgTbl[(g_vm.vag_id - 1) / 2].vag_addr[0];
+	else
+		g_spuBase[g_vm.spu_off + 3] = g_curProgTbl[(g_vm.vag_id - 1) / 2].vag_addr[1];
+	g_spuBase[g_vm.spu_off + 4] = g_curToneTbl[g_vm.prog_idx * 16 + g_vm.tone].adsr1;
+	g_spuBase[g_vm.spu_off + 5] = g_curToneTbl[g_vm.prog_idx * 16 + g_vm.tone].adsr2 + g_sndAdsrOffset;
+}
+
+VM_INLINE u_short
+vm_note2pitch(u_short note, u_short fine)
+{
+	short idx = g_vm.prog_idx * 16 + g_vm.tone;
+	short fine_idx;
+	short rel_note;
+	short quot, rem, oct;
+	u_short pitch;
+
+	fine_idx = ((int)fine + (int)g_curToneTbl[idx].shift) / 8;
+	rel_note = 0;
+	if (fine_idx >= 16) {
+		fine_idx -= 16;
+		rel_note = 1;
+	}
+	rel_note += (short)(note - g_curToneTbl[idx].center + 60);
+	quot = rel_note / 12;
+	rem = rel_note % 12;
+	pitch = g_pitchTbl[rem][fine_idx];
+	oct = quot - 5;
+	if (oct > 0)
+		pitch <<= oct;
+	else if (oct < 0)
+		pitch >>= -oct;
+	return pitch;
+}
+
+VM_INLINE u_short
+vm_note2pitch_seq(void)
+{
+	short rel_note;
+	u_short fine_idx;
+	short quot, rem, oct;
+	u_short pitch;
+
+	rel_note = g_vm.note - g_vm.tone_center + 60;
+	fine_idx = (u_short)(g_vm.tone_shift / 8);
+	rem = rel_note % 12;
+	quot = rel_note / 12;
+	if (fine_idx >= 16)
+		fine_idx = 15;
+	pitch = g_pitchTbl[rem][fine_idx];
+	oct = quot - 5;
+	if (oct > 0)
+		pitch <<= oct;
+	else if (oct < 0)
+		pitch >>= -oct;
+	return pitch;
+}
+
+VM_INLINE u_char
+vm_find_tones(u_char *tone_ids, u_char *tone_vags)
+{
+	char i;
+	u_char found = 0;
+
+	for (i = 0; i < g_vm.prog_tones; i++) {
+		VAG_ATR *t = &g_curToneTbl[g_vm.prog_idx * 16 + i];
+		if (g_vm.note >= t->min && g_vm.note <= t->max) {
+			tone_vags[found] = (u_char)t->vag;
+			tone_ids[found++] = (u_char)i;
+		}
+	}
+	return found;
+}
+
 /* 0x80034D50 */
-int
+void
 SsVmInit(char voices)
 {
 	u_short i;
@@ -274,9 +353,9 @@ SsVmInit(char voices)
 	g_revOnLo = 0;
 	g_revOnHi = 0;
 	g_revAttr.mask = 0;
+	g_revAttr.depth_l = 0x3fff;
 	g_revAttr.depth_r = 0x3fff;
 	g_revAttr.mode = 0;
-	g_revAttr.depth_l = 0x3fff;
 }
 
 /* 0x80034EE0 */
@@ -292,95 +371,61 @@ SsVmKeyOn(short seq, short vabid, short prog, u_short note, u_short vol, u_short
 	if (vm_select_vab(vabid, prog) != 0)
 		return -1;
 
-	g_vm.pan = (u_char)pan;
 	g_vm.seq = (u_char)seq;
 	g_vm.note = (u_char)note;
 	g_vm.fine = 0;
 	g_vm.vol = (u_char)vol;
+	g_vm.pan = (u_char)pan;
 
 	g_vm.prog_vol = g_curProgTbl[prog].mvol;
 	g_vm.prog_pan = g_curProgTbl[prog].mpan;
 	g_vm.prog_tones = g_curProgTbl[prog].tones;
 
+	ret = 0;
 	if ((int)g_vm.prog_idx >= (int)g_curVabHdr->ps)
 		return -1;
 
-	ret = 0;
 	if (vol == 0) {
 		SsVmKeyOff(seq, vabid, prog, note);
-		return 0;
-	}
+	} else {
+		found = vm_find_tones(tone_ids, tone_vags);
 
-	found = 0;
-	for (i = 0; i < (int)(char)g_vm.prog_tones; i++) {
-		VAG_ATR *t = &g_curToneTbl[g_vm.prog_idx * 16 + i];
-		if ((char)note >= t->min && (char)note <= t->max) {
-			tone_vags[found] = (u_char)t->vag;
-			tone_ids[found] = i;
-			found++;
+		for (i = 0; i < found; i++) {
+			u_short idx;
+			u_short pitch;
+
+			g_vm.tone = tone_ids[i];
+			g_vm.vag_id = tone_vags[i];
+			idx = g_vm.prog_idx * 16 + g_vm.tone;
+			g_vm.tone_prior = g_curToneTbl[idx].prior;
+			g_vm.tone_vol = g_curToneTbl[idx].vol;
+			g_vm.tone_pan = g_curToneTbl[idx].pan;
+			g_vm.tone_center = g_curToneTbl[idx].center;
+			g_vm.tone_shift = g_curToneTbl[idx].shift;
+			g_vm.tone_mode = g_curToneTbl[idx].mode;
+			g_vm.tone_min = g_curToneTbl[idx].min;
+			g_vm.tone_max = g_curToneTbl[idx].max;
+
+			g_vm.voice = (short)SsVmAllocVoice();
+			if (g_vm.voice >= g_maxVoices)
+				continue;
+
+			g_voices[g_vm.voice].active = 1;
+			g_voices[g_vm.voice].seq = g_vm.seq;
+			g_voices[g_vm.voice].vab_id = g_vm.vab_id;
+			g_voices[g_vm.voice].prog_idx = g_vm.prog_idx;
+			g_voices[g_vm.voice].tone = g_vm.tone;
+			g_voices[g_vm.voice].prior = g_vm.tone_prior;
+			g_voices[g_vm.voice].age = 0;
+			g_voices[g_vm.voice].prog = prog;
+			g_voices[g_vm.voice].note = note;
+			g_voices[g_vm.voice].vag_id = g_vm.vag_id;
+
+			vm_set_spu();
+			pitch = vm_note2pitch_seq();
+			SsVmDoAllocate(found, pitch);
+			ret = (ret << 4) | g_vm.voice;
 		}
-	}
-
-	for (i = 0; i < found; i++) {
-		VAG_ATR *t;
-		short vc;
-		short rel_note;
-		u_short fine_idx;
-		u_short pitch;
-		short quot, rem, oct;
-
-		g_vm.tone = tone_ids[i];
-		g_vm.vag_id = tone_vags[i];
-		t = &g_curToneTbl[(short)(g_vm.prog_idx * 16 + (char)g_vm.tone)];
-		g_vm.tone_prior = t->prior;
-		g_vm.tone_vol = t->vol;
-		g_vm.tone_pan = t->pan;
-		g_vm.tone_center = t->center;
-		g_vm.tone_shift = (char)t->shift;
-		g_vm.tone_mode = t->mode;
-		g_vm.tone_min = t->min;
-		g_vm.tone_max = t->max;
-
-		vc = (short)SsVmAllocVoice();
-		g_vm.voice = vc;
-		if (vc >= g_maxVoices)
-			continue;
-
-		g_vm.tone_idx = g_vm.prog_idx * 16 + (char)g_vm.tone;
-		g_vm.spu_off = vc * 8;
-		g_voices[vc].active = 1;
-		g_voices[vc].seq = g_vm.seq;
-		g_voices[vc].vab_id = g_vm.vab_id;
-		g_voices[vc].prog_idx = g_vm.prog_idx;
-		g_voices[vc].tone = g_vm.tone;
-		g_voices[vc].prior = g_vm.tone_prior;
-		g_voices[vc].vag_id = g_vm.vag_id;
-		g_voices[vc].age = 0;
-		g_voices[vc].prog = prog;
-		g_voices[vc].note = note;
-
-		if (g_vm.vag_id % 2 > 0)
-			g_spuBase[g_vm.spu_off + 3] = g_curProgTbl[(g_vm.vag_id - 1) / 2].vag_addr[0];
-		else
-			g_spuBase[g_vm.spu_off + 3] = g_curProgTbl[(g_vm.vag_id - 1) / 2].vag_addr[1];
-		g_spuBase[g_vm.spu_off + 4] = g_curToneTbl[g_vm.prog_idx * 16 + g_vm.tone].adsr1;
-		g_spuBase[g_vm.spu_off + 5] = g_curToneTbl[g_vm.prog_idx * 16 + g_vm.tone].adsr2 + g_sndAdsrOffset;
-
-		rel_note = g_vm.note - g_vm.tone_center + 60;
-		fine_idx = (u_short)(g_vm.tone_shift / 8);
-		quot = rel_note / 12;
-		rem = rel_note % 12;
-		if (fine_idx >= 16)
-			fine_idx = 15;
-		pitch = g_pitchTbl[rem][fine_idx];
-		oct = quot - 5;
-		if (oct > 0)
-			pitch <<= oct;
-		else if (oct < 0)
-			pitch >>= -oct;
-
-		SsVmDoAllocate(found, pitch);
-		ret = (ret << 4) | g_vm.voice;
 	}
 
 	return ret;
@@ -431,13 +476,12 @@ short
 SsVabOpenHead(u_char *addr, short vabid)
 {
 	u_long vag_sizes[256];
-	short id = -1;
-	VAB_HDR *hdr;
-	PROG_ATR *progs;
-	VAG_ATR *tones;
-	u_short *vag_tbl;
-	int i, pcnt, nvags;
-	u_long total, spu_addr, off;
+	short id;
+	int i;
+	u_long sum, spu_addr;
+	u_char *p;
+	long form;
+	u_char nvags;
 
 	if (_spu_is_in_transfer() == 1)
 		return -1;
@@ -451,95 +495,106 @@ SsVabOpenHead(u_char *addr, short vabid)
 	if (vabid == -1) {
 		for (i = 0; i < 1; i++) {
 			if (g_vabState[i] == 0) {
-				id = (short)i;
 				g_vabState[i] = 1;
 				g_vabCount++;
+				id = (short)i;
 				break;
 			}
 		}
 	} else if (g_vabState[vabid] == 0) {
-		id = vabid;
 		g_vabState[vabid] = 1;
 		g_vabCount++;
+		id = vabid;
 	}
 
-	if (id > 0 || id < 0)
-		goto fail;
+	if (id > 0) {
+		g_vabState[vabid] = 0;
+		_spu_set_in_transfer(0);
+		g_vabCount--;
+		return -1;
+	}
 
-	hdr = (VAB_HDR *)addr;
-	g_vabHdr[id] = hdr;
-	g_curVabHdr = hdr;
-	if (hdr->form != 0x56414220 && hdr->form != 0x56414270)
-		goto fail;
+	g_vabHdr[id] = (VAB_HDR *)addr;
+	g_curVabHdr = (VAB_HDR *)addr;
+	p = addr + 32;
+	form = g_curVabHdr->form;
+	if (form != 0x56414220 && form != 0x56414270) {
+		g_vabState[vabid] = 0;
+		_spu_set_in_transfer(0);
+		g_vabCount--;
+		return -1;
+	}
 
-	g_vabMaxProg = (hdr->form == 0x56414220 || hdr->ver < 5) ? 64 : 128;
-	if (g_vabMaxProg < (int)hdr->ps)
-		goto fail;
+	if (form == 0x56414220 || g_curVabHdr->ver < 5)
+		g_vabMaxProg = 64;
+	else
+		g_vabMaxProg = 128;
 
-	progs = (PROG_ATR *)(addr + 32);
-	g_vabProg[id] = progs;
-	g_curProgTbl = progs;
+	if (g_vabMaxProg < (int)g_curVabHdr->ps) {
+		g_vabState[vabid] = 0;
+		_spu_set_in_transfer(0);
+		g_vabCount--;
+		return -1;
+	}
 
-	pcnt = 0;
+	g_vabProg[id] = (PROG_ATR *)p;
+	g_curProgTbl = (PROG_ATR *)p;
+	p += g_vabMaxProg * 16;
+
+	sum = 0;
 	for (i = 0; i < g_vabMaxProg; i++) {
-		progs[i].reserved1 = pcnt;
-		if (progs[i].tones != 0)
-			pcnt++;
+		g_curProgTbl[i].reserved1 = sum;
+		if (g_curProgTbl[i].tones != 0)
+			sum++;
 	}
 
-	tones = (VAG_ATR *)((u_char *)progs + g_vabMaxProg * 16);
-	g_vabTone[id] = tones;
-	g_curToneTbl = tones;
+	g_vabTone[id] = (VAG_ATR *)p;
+	g_curToneTbl = (VAG_ATR *)p;
 
-	nvags = hdr->vs;
-	vag_tbl = (u_short *)((u_char *)tones + (hdr->ps << 9));
-	total = 0;
+	p += g_curVabHdr->ps * 512;
+	nvags = (u_char)g_curVabHdr->vs;
+	sum = 0;
 	for (i = 0; i < 256; i++) {
 		if (i <= nvags) {
-			vag_sizes[i] = (hdr->ver >= 5) ? (u_long)vag_tbl[i] * 8 : (u_long)vag_tbl[i] * 4;
-			total += vag_sizes[i];
+			u_short sz = *(u_short *)p;
+			if (g_curVabHdr->ver < 5)
+				vag_sizes[i] = (u_long)sz << 2;
+			else
+				vag_sizes[i] = (u_long)sz << 3;
+			sum += vag_sizes[i];
 		}
+		p += 2;
 	}
-	g_vabBodyPtr[id] = (u_char *)(vag_tbl + 256);
+	g_vabBodyPtr[id] = p;
 
-	spu_addr = SpuMalloc(total);
-	if ((long)spu_addr == -1 || spu_addr + total > 0x80000)
-		goto fail;
+	spu_addr = SpuMalloc(sum);
+	if ((long)spu_addr == -1 || spu_addr + sum > 0x80000) {
+		g_vabState[vabid] = 0;
+		_spu_set_in_transfer(0);
+		g_vabCount--;
+		return -1;
+	}
 
 	g_vabSpuAddr[id] = spu_addr;
-	off = 0;
-	for (i = 0; i <= (u_short)nvags; i++) {
-		u_short blk;
-
-		off += vag_sizes[i];
-		blk = (u_short)((spu_addr + off) >> 3);
-		if (i & 1)
-			g_curProgTbl[i / 2].vag_addr[1] = blk;
+	sum = 0;
+	for (i = 0; i <= nvags; i++) {
+		sum += vag_sizes[i];
+		if ((i & 1) == 0)
+			g_curProgTbl[i / 2].vag_addr[0] = (u_short)((spu_addr + sum) >> 3);
 		else
-			g_curProgTbl[i / 2].vag_addr[0] = blk;
+			g_curProgTbl[i / 2].vag_addr[1] = (u_short)((spu_addr + sum) >> 3);
 	}
-	g_vabSpuSize[id] = off;
+	g_vabSpuSize[id] = sum;
 	g_vabState[id] = 2;
 	return id;
-
-fail:
-	g_vabState[vabid] = 0;
-	_spu_set_in_transfer(0);
-	g_vabCount--;
-	return -1;
 }
 
 /* 0x8003594C */
 short
 SsUtKeyOn(short vabid, short prog, short tone, short note, short fine, short voll, short volr)
 {
-	VAG_ATR *t;
 	short vc;
-	short fine_idx;
-	int carry;
-	short rel_note;
 	u_short pitch;
-	short quot, rem, oct;
 
 	if (vm_select_vab(vabid, prog) != 0)
 		return -1;
@@ -550,19 +605,21 @@ SsUtKeyOn(short vabid, short prog, short tone, short note, short fine, short vol
 	g_vm.fine = (u_char)fine;
 
 	if (voll == volr) {
-		g_vm.vol = (u_char)volr;
 		g_vm.pan = 64;
-	} else if (volr < voll) {
-		g_vm.vol = (u_char)voll;
-		g_vm.pan = (u_char)((volr << 6) / voll);
-	} else {
 		g_vm.vol = (u_char)volr;
+	} else if (volr < voll) {
+		g_vm.pan = (u_char)((volr << 6) / voll);
+		g_vm.vol = (u_char)voll;
+	} else {
 		g_vm.pan = (u_char)(127 - (voll << 6) / volr);
+		g_vm.vol = (u_char)volr;
 	}
 
-	t = &g_curToneTbl[(short)(g_vm.prog_idx * 16 + (char)g_vm.tone)];
-	g_vm.tone_prior = t->prior;
-	g_vm.vag_id = (short)t->vag;
+	{
+		short idx = g_vm.prog_idx * 16 + g_vm.tone;
+		g_vm.tone_prior = g_curToneTbl[idx].prior;
+		g_vm.vag_id = (short)g_curToneTbl[idx].vag;
+	}
 	if (g_vm.vag_id == 0)
 		return -1;
 
@@ -570,43 +627,19 @@ SsUtKeyOn(short vabid, short prog, short tone, short note, short fine, short vol
 	if (vc == g_maxVoices)
 		return -1;
 
-	g_vm.tone_idx = g_vm.prog_idx * 16 + (char)g_vm.tone;
-	g_vm.spu_off = vc * 8;
 	g_vm.voice = vc;
-	g_voices[vc].prog = prog;
 	g_voices[vc].seq = 32;
 	g_voices[vc].vab_id = vabid;
 	g_voices[vc].prog_idx = g_vm.prog_idx;
+	g_voices[vc].prog = prog;
 	g_voices[vc].tone = g_vm.tone;
-	g_voices[vc].active = 1;
-	g_voices[vc].age = 0;
 	g_voices[vc].vag_id = g_vm.vag_id;
+	g_voices[vc].active = 1;
 	g_voices[vc].note = note;
+	g_voices[vc].age = 0;
 
-	if (g_vm.vag_id % 2 > 0)
-		g_spuBase[g_vm.spu_off + 3] = g_curProgTbl[(g_vm.vag_id - 1) / 2].vag_addr[0];
-	else
-		g_spuBase[g_vm.spu_off + 3] = g_curProgTbl[(g_vm.vag_id - 1) / 2].vag_addr[1];
-	g_spuBase[g_vm.spu_off + 4] = g_curToneTbl[g_vm.prog_idx * 16 + g_vm.tone].adsr1;
-	g_spuBase[g_vm.spu_off + 5] = g_curToneTbl[g_vm.prog_idx * 16 + g_vm.tone].adsr2 + g_sndAdsrOffset;
-
-	t = &g_curToneTbl[(short)(g_vm.prog_idx * 16 + (char)g_vm.tone)];
-	fine_idx = (short)(((u_short)fine + t->shift) / 8);
-	carry = 0;
-	if (fine_idx >= 16) {
-		fine_idx -= 16;
-		carry = 1;
-	}
-	rel_note = carry + (u_short)note - t->center + 60;
-	quot = rel_note / 12;
-	rem = rel_note % 12;
-	pitch = g_pitchTbl[rem][fine_idx];
-	oct = quot - 5;
-	if (oct > 0)
-		pitch <<= oct;
-	else if (oct < 0)
-		pitch >>= -oct;
-
+	vm_set_spu();
+	pitch = vm_note2pitch((u_short)note, (u_short)fine);
 	SsVmDoAllocate(1, pitch);
 	return vc;
 }
@@ -783,35 +816,38 @@ SsVmFlush(void)
 void
 SsVmDoAllocate(int n, u_short pitch)
 {
-	u_long vl, vr, vr0, vl0;
+	u_long vl, vr, vl0, vr0;
 	u_short spu_off;
 	u_short lo, hi;
-	volatile u_short *vreg;
+	u_char pan;
 
 	(void)n;
-	vr0 = (int)(g_seqVol[(int)g_vm.seq].volr * g_vm.vol) * 0x3fffL / 16129;
 	vl0 = (int)(g_seqVol[(int)g_vm.seq].voll * g_vm.vol) * 0x3fffL / 16129;
-	vr0 = (u_long)(vr0 * g_vm.prog_vol) / 127;
+	vr0 = (int)(g_seqVol[(int)g_vm.seq].volr * g_vm.vol) * 0x3fffL / 16129;
 	vl0 = (u_long)(vl0 * g_vm.prog_vol) / 127;
+	vr0 = (u_long)(vr0 * g_vm.prog_vol) / 127;
 	spu_off = g_vm.voice * 8;
 
-	if ((u_char)g_vm.tone_pan < 64) {
-		vr = (vr0 * (u_char)g_vm.tone_pan) >> 6;
+	pan = (u_char)g_vm.tone_pan;
+	if (pan < 64) {
+		vr = (vr0 * pan) >> 6;
 		vl = vl0;
 	} else {
-		vl = (vl0 * (127 - (u_char)g_vm.tone_pan)) >> 6;
+		vl = (vl0 * (127 - pan)) >> 6;
 		vr = vr0;
 	}
 
-	if ((u_char)g_vm.prog_pan < 64)
-		vr = (vr * (u_char)g_vm.prog_pan) >> 6;
+	pan = (u_char)g_vm.prog_pan;
+	if (pan < 64)
+		vr = (vr * pan) >> 6;
 	else
-		vl = (vl * (127 - (u_char)g_vm.prog_pan)) >> 6;
+		vl = (vl * (127 - pan)) >> 6;
 
-	if ((u_char)g_vm.pan < 64)
-		vr = (vr * (u_char)g_vm.pan) >> 6;
+	pan = (u_char)g_vm.pan;
+	if (pan < 64)
+		vr = (vr * pan) >> 6;
 	else
-		vl = (vl * (127 - (u_char)g_vm.pan)) >> 6;
+		vl = (vl * (127 - pan)) >> 6;
 
 	if (g_sndMono == 1) {
 		if (vl < vr)
@@ -820,15 +856,14 @@ SsVmDoAllocate(int n, u_short pitch)
 			vr = vl;
 	}
 
-	vreg = &g_spuBase[spu_off];
-	vreg[2] = pitch;
-	vr = vr * vr / 0x3fff;
-	vreg[1] = (u_short)vr;
-	vl = vl * vl / 0x3fff;
-	vreg[0] = (u_short)vl;
+	g_spuBase[spu_off + 2] = pitch;
+	vl = (vl * vl) / 0x3fff;
+	g_spuBase[spu_off + 0] = (u_short)vl;
+	vr = (vr * vr) / 0x3fff;
+	g_spuBase[spu_off + 1] = (u_short)vr;
 
-	g_voices[g_vm.voice].active = 1;
 	g_voices[g_vm.voice].pitch = pitch;
+	g_voices[g_vm.voice].active = 1;
 
 	if (g_vm.voice < 16) {
 		lo = 1 << g_vm.voice;
@@ -893,16 +928,13 @@ SsVmAllocVoice(void)
 	if (best_on != 99)
 		return best_on;
 
-	{
-		int max_age = 0;
-		int victim = (u_char)g_maxVoices;
-
-		for (i = 0; i < g_maxVoices; i++) {
-			if ((char)g_vm.tone_prior >= g_voices[i].prior && g_voices[i].age > max_age) {
-				max_age = g_voices[i].age;
-				victim = i;
-			}
+	best_on_env = 0;
+	best_on = (u_char)g_maxVoices;
+	for (i = 0; i < g_maxVoices; i++) {
+		if (g_voices[i].prior <= (char)g_vm.tone_prior && g_voices[i].age > best_on_env) {
+			best_on_env = g_voices[i].age;
+			best_on = i;
 		}
-		return victim;
 	}
+	return best_on;
 }
