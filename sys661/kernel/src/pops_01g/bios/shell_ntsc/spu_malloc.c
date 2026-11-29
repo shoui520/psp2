@@ -206,7 +206,6 @@ _spu_is_in_malloc(u_long addr)
 
 	for (p = g_spuMallocTbl; ; p++) {
 		u_long a = p->addr;
-		u_long base = a & SPU_MALLOC_ADDR_MASK;
 		ret = 1;
 		if ((a & SPU_MALLOC_FREE) != 0)
 			continue;
@@ -214,9 +213,9 @@ _spu_is_in_malloc(u_long addr)
 			ret = 0;
 			break;
 		}
-		if (base >= addr)
+		if ((a & SPU_MALLOC_ADDR_MASK) >= addr)
 			break;
-		if (addr < base + p->size)
+		if (addr < (a & SPU_MALLOC_ADDR_MASK) + p->size)
 			break;
 	}
 	return ret;
@@ -373,11 +372,11 @@ _spu_split_block(int idx, u_long addr, u_long size)
 		g_spuMallocTbl[g_spuMallocTop].addr = ((orig_addr & SPU_MALLOC_ADDR_MASK) + gap + size) | SPU_MALLOC_TOP;
 		g_spuMallocTbl[g_spuMallocTop].size = rem - size;
 	} else if (gap > 0) {
-		if (avail != (long)size) {
-			if (g_spuMallocTop > g_spuMallocMax - 1)
+		if (avail == (long)size) {
+			if (g_spuMallocTop > g_spuMallocMax - 2)
 				return -1;
 		} else {
-			if (g_spuMallocTop > g_spuMallocMax - 2)
+			if (g_spuMallocTop > g_spuMallocMax - 1)
 				return -1;
 		}
 		g_spuMallocTbl[idx].size = gap;

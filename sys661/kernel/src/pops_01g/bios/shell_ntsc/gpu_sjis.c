@@ -45,7 +45,7 @@ _sjis2index(u_short code)
 	u_short tmp = code;
 	u_char b[2];
 	int idx;
-	struct sjis_range *tbl;
+	struct sjis_range *p;
 
 	bcopy(&tmp, b, 2);
 	switch (b[1]) {
@@ -66,7 +66,7 @@ _sjis2index(u_short code)
 			idx = 6;
 		else
 			return -1;
-		tbl = g_nonKanjiTbl;
+		p = &g_nonKanjiTbl[idx];
 		break;
 	case 0x82:
 		if (b[0] >= 0x4f && b[0] <= 0x58)
@@ -79,7 +79,7 @@ _sjis2index(u_short code)
 			idx = 10;
 		else
 			return -1;
-		tbl = g_nonKanjiTbl;
+		p = &g_nonKanjiTbl[idx];
 		break;
 	case 0x83:
 		if (b[0] >= 0x40 && b[0] <= 0x7e)
@@ -92,7 +92,7 @@ _sjis2index(u_short code)
 			idx = 14;
 		else
 			return -1;
-		tbl = g_nonKanjiTbl;
+		p = &g_nonKanjiTbl[idx];
 		break;
 	case 0x84:
 		if (b[0] >= 0x40 && b[0] <= 0x60)
@@ -105,7 +105,7 @@ _sjis2index(u_short code)
 			idx = 18;
 		else
 			return -1;
-		tbl = g_nonKanjiTbl;
+		p = &g_nonKanjiTbl[idx];
 		break;
 	case 0x85:
 		if (b[0] >= 0x40 && b[0] <= 0x44)
@@ -124,7 +124,7 @@ _sjis2index(u_short code)
 			idx = 6;
 		else
 			return -1;
-		tbl = g_extTbl;
+		p = &g_extTbl[idx];
 		break;
 	case 0x86:
 		if (b[0] >= 0x40 && b[0] <= 0x41)
@@ -147,7 +147,7 @@ _sjis2index(u_short code)
 			idx = 15;
 		else
 			return -1;
-		tbl = g_extTbl;
+		p = &g_extTbl[idx];
 		break;
 	case 0x87:
 		if (b[0] >= 0x40 && b[0] <= 0x5a)
@@ -158,26 +158,21 @@ _sjis2index(u_short code)
 			idx = 18;
 		else
 			return -1;
-		tbl = g_extTbl;
+		p = &g_extTbl[idx];
 		break;
 	default:
-		if (b[1] > 0x98)
+		if (b[1] > 0x98 || (b[1] == 0x98 && b[0] > 0x72) ||
+		    b[1] < 0x88 || (b[1] == 0x88 && b[0] < 0x9f) ||
+		    b[0] > 0xfc || b[0] < 0x40 || b[0] == 0x7f)
 			return -1;
-		if (b[1] == 0x98 && b[0] > 0x72)
-			return -1;
-		if (b[1] < 0x88)
-			return -1;
-		if (b[1] == 0x88 && b[0] < 0x9f)
-			return -1;
-		if (b[0] > 0xfc || b[0] < 0x40 || b[0] == 0x7f)
-			return -1;
-		if (b[0] >= 0x7f)
-			idx = (u_char)(b[1] * 2 - 0x10);
+		idx = (b[1] - 0x88) * 2;
+		if (b[0] < 0x7f)
+			idx = (u_char)(idx - 1);
 		else
-			idx = (u_char)(b[1] * 2 - 0x11);
-		tbl = g_kanjiTbl;
+			idx = (u_char)idx;
+		p = &g_kanjiTbl[idx];
 		break;
 	}
 
-	return tmp - tbl[idx].base + tbl[idx].offset;
+	return tmp - p->base + p->offset;
 }

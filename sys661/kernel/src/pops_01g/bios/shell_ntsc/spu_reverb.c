@@ -100,8 +100,8 @@ long
 SpuSetReverbModeParam(struct spu_rev_attr *attr)
 {
 	struct spu_rev_regs regs;
-	long was_on, zero = 0;
-	int ret = 0;
+	long was_on;
+	int ret;
 	u_long shift = (g_spuRevReg[214] & 0x0e) >> 1;
 	u_long mask = attr->mask;
 	int all = (mask == 0);
@@ -109,13 +109,16 @@ SpuSetReverbModeParam(struct spu_rev_attr *attr)
 
 	regs.mask = 0;
 	_spu_ioctl(g_spuFd, 106, &was_on);
-	if (was_on != 0)
+	shift++;
+	if (was_on != 0) {
+		long zero = 0;
 		_spu_ioctl(g_spuFd, 96, &zero);
+	}
 
 	if (all || (mask & 1) != 0) {
 		did_mode = 1;
 		if ((u_long)attr->mode >= 10 ||
-		    _spu_is_in_malloc(g_spuRevWorkAddr[attr->mode] << (shift + 1)) != 0) {
+		    _spu_is_in_malloc(g_spuRevWorkAddr[attr->mode] << shift) != 0) {
 			all = 1;
 			g_spuRevAttr.mode = 0;
 			ret = -1;
@@ -128,14 +131,18 @@ SpuSetReverbModeParam(struct spu_rev_attr *attr)
 		g_spuRevAttr.feedback = 0;
 		_spu_ioctl(g_spuFd, 97, &g_spuRevWorkAddr[g_spuRevAttr.mode]);
 		regs = g_spuRevPresets[g_spuRevAttr.mode];
-		if (g_spuRevAttr.mode == 7) {
-			g_spuRevAttr.delay = 255;
+		switch (g_spuRevAttr.mode) {
+		case 0:
+			was_on = 0;
+			break;
+		case 7:
 			g_spuRevAttr.feedback = 255;
-		} else if (g_spuRevAttr.mode == 8) {
+			g_spuRevAttr.delay = 255;
+			break;
+		case 8:
 			g_spuRevAttr.delay = 255;
 			g_spuRevAttr.feedback = 0;
-		} else if (g_spuRevAttr.mode == 0) {
-			was_on = 0;
+			break;
 		}
 		g_spuRevReg[194] = 0;
 		g_spuRevReg[195] = 0;
@@ -143,20 +150,18 @@ SpuSetReverbModeParam(struct spu_rev_attr *attr)
 
 	if (all || (mask & 8) != 0) {
 		if (g_spuRevAttr.mode == 7 || g_spuRevAttr.mode == 8) {
-			int d;
 			did_delay = 1;
 			if (did_mode == 0) {
 				regs = g_spuRevPresets[g_spuRevAttr.mode];
 				regs.mask = 0x0c011c00;
 			}
 			g_spuRevAttr.delay = attr->delay;
-			d = (g_spuRevAttr.delay << 12) / 127;
 			regs.reg[10] = (short)((g_spuRevAttr.delay << 13) / 127 - regs.reg[0]);
-			regs.reg[11] = (short)(d - regs.reg[1]);
-			regs.reg[12] = (short)(regs.reg[13] + d);
-			regs.reg[16] = (short)(regs.reg[17] + d);
-			regs.reg[26] = (short)(regs.reg[28] + d);
-			regs.reg[27] = (short)(regs.reg[29] + d);
+			regs.reg[11] = (short)((g_spuRevAttr.delay << 12) / 127 - regs.reg[1]);
+			regs.reg[12] = (short)(regs.reg[13] + (g_spuRevAttr.delay << 12) / 127);
+			regs.reg[16] = (short)(regs.reg[17] + (g_spuRevAttr.delay << 12) / 127);
+			regs.reg[26] = (short)(regs.reg[28] + (g_spuRevAttr.delay << 12) / 127);
+			regs.reg[27] = (short)(regs.reg[29] + (g_spuRevAttr.delay << 12) / 127);
 		} else {
 			g_spuRevAttr.delay = 0;
 		}
@@ -166,11 +171,11 @@ SpuSetReverbModeParam(struct spu_rev_attr *attr)
 		if (g_spuRevAttr.mode == 7 || g_spuRevAttr.mode == 8) {
 			did_fb = 1;
 			if (did_mode == 0) {
-				if (did_delay != 0) {
-					regs.mask |= 0x80;
-				} else {
+				if (did_delay == 0) {
 					regs = g_spuRevPresets[g_spuRevAttr.mode];
 					regs.mask = 0x80;
+				} else {
+					regs.mask |= 0x80;
 				}
 			}
 			g_spuRevAttr.feedback = attr->feedback;
