@@ -86,10 +86,10 @@ struct snd_voice {
 };
 
 struct seq_vol {
-	short vol;
-	short voll;
-	short volr;
-	short pan;
+	u_short vol;
+	u_short voll;
+	u_short volr;
+	u_short pan;
 };
 
 struct rev_attr {
@@ -136,16 +136,20 @@ static u_short g_pitchTbl[12][16] = {
 static u_short g_sndScale = 0x2000;
 static short g_sndAdsr2 = 0;
 
-/* .bss / COMMON */
-VAB_HDR *g_curVabHdr;
-PROG_ATR *g_curProgTbl;
-u_short g_keyOnHi;
-u_short g_keyOffHi;
-u_short g_revOnLo;
-VAG_ATR *g_curToneTbl;
-u_short g_keyOnLo;
-u_short g_keyOffLo;
-u_short g_revOnHi;
+/* .bss / COMMON (0x80050F60..0x80050F82) */
+#define SND_COM __attribute__((section(".bss.snd_common")))
+VAB_HDR *g_curVabHdr SND_COM;
+PROG_ATR *g_curProgTbl SND_COM;
+u_short g_keyOnHi SND_COM;
+u_short g_keyOffHi SND_COM;
+static int g_sndPad0 SND_COM;
+u_short g_revOnLo SND_COM;
+VAG_ATR *g_curToneTbl SND_COM;
+static int g_sndPad1 SND_COM;
+u_short g_keyOnLo SND_COM;
+u_short g_keyOffLo SND_COM;
+u_short g_revOnHi SND_COM;
+#undef SND_COM
 
 struct vm_state {
 	char seq;
@@ -156,10 +160,10 @@ struct vm_state {
 	char pan;
 	char prog;
 	char prog_idx;
+	char pad8;
+	char pad9;
 	char prog_vol;
 	char prog_pan;
-	char pad10;
-	char pad11;
 	char prog_tones;
 	char tone;
 	char tone_vol;
@@ -376,6 +380,26 @@ SsVmKeyOn(short seq, short vabid, short prog, short note, short vol, char pan)
 	return ret;
 }
 
+VM_INLINE void
+vm_keyoff_now(void)
+{
+	u_short lo, hi;
+	u_short v = (u_short)g_vm.voice;
+
+	if (v < 16) {
+		lo = 1 << v;
+		hi = 0;
+	} else {
+		lo = 0;
+		hi = 1 << (v - 16);
+	}
+	g_keyOffLo |= lo;
+	g_keyOffHi |= hi;
+	g_voices[v].vag_id = 0;
+	g_voices[v].pitch = 0;
+	g_voices[v].active = 0;
+}
+
 /* 0x80035468 */
 int
 SsVmKeyOff(short seq, short vabid, short prog, u_short note)
@@ -388,21 +412,8 @@ SsVmKeyOff(short seq, short vabid, short prog, u_short note)
 		    g_voices[i].prog == prog &&
 		    g_voices[i].seq == seq &&
 		    g_voices[i].vab_id == vabid) {
-			u_short lo, hi;
-
 			g_vm.voice = i;
-			if (i < 16) {
-				lo = 1 << i;
-				hi = 0;
-			} else {
-				hi = 1 << (i - 16);
-				lo = 0;
-			}
-			g_keyOffLo |= lo;
-			g_keyOffHi |= hi;
-			g_voices[g_vm.voice].vag_id = 0;
-			g_voices[g_vm.voice].pitch = 0;
-			g_voices[g_vm.voice].active = 0;
+			vm_keyoff_now();
 			cnt++;
 		}
 	}
@@ -651,9 +662,9 @@ SsVabOpen(u_char *addr, void *buf)
 
 	(void)buf;
 	id = SsVabOpenHead(addr, -1);
-	if (id != -1)
-		id = vab_trans_body(g_vabBodyPtr[id], id);
-	return id;
+	if (id == -1)
+		return -1;
+	return vab_trans_body(g_vabBodyPtr[id], id);
 }
 
 /* 0x80036004 */
@@ -683,19 +694,22 @@ SsUtKeyOffV(short voice, short vabid, short prog, short tone, short note)
 	    g_voices[voice].note != note)
 		return -1;
 
-	g_vm.voice = voice;
-	if ((u_short)voice < 16) {
-		lo = 1 << voice;
-		hi = 0;
-	} else {
-		lo = 0;
-		hi = 1 << (voice - 16);
+	{
+		u_short v = (u_short)voice;
+		g_vm.voice = voice;
+		if (v < 16) {
+			lo = 1 << v;
+			hi = 0;
+		} else {
+			lo = 0;
+			hi = 1 << (v - 16);
+		}
+		g_keyOffLo |= lo;
+		g_keyOffHi |= hi;
+		g_voices[v].vag_id = 0;
+		g_voices[v].pitch = 0;
+		g_voices[v].active = 0;
 	}
-	g_keyOffLo |= lo;
-	g_keyOffHi |= hi;
-	g_voices[voice].vag_id = 0;
-	g_voices[voice].pitch = 0;
-	g_voices[voice].active = 0;
 	return 0;
 }
 
@@ -717,12 +731,13 @@ SsUtReverbOff(void)
 short
 SsUtSetReverbType(short type)
 {
-	if ((u_short)type >= 10)
-		return -1;
-	g_revAttr.mask = 1;
-	g_revAttr.mode = type;
-	SpuSetReverbModeParam(&g_revAttr);
-	return type;
+	if ((u_short)type < 10) {
+		g_revAttr.mask = 1;
+		g_revAttr.mode = type;
+		SpuSetReverbModeParam(&g_revAttr);
+		return type;
+	}
+	return -1;
 }
 
 /* 0x800362A4 */
@@ -759,20 +774,25 @@ SsVmFlush(void)
 void
 SsVmDoAllocate(int n, u_short pitch)
 {
-	u_long vl, vr;
+	u_long vl, vr, vr0, vl0;
 	u_short spu_off;
 	u_short lo, hi;
 	volatile u_short *vreg;
 
 	(void)n;
+	vr0 = (int)(g_seqVol[(int)g_vm.seq].volr * g_vm.vol) * 0x3fffL / 16129;
+	vl0 = (int)(g_seqVol[(int)g_vm.seq].voll * g_vm.vol) * 0x3fffL / 16129;
+	vr0 = (u_long)(vr0 * g_vm.prog_vol) / 127;
+	vl0 = (u_long)(vl0 * g_vm.prog_vol) / 127;
 	spu_off = g_vm.voice * 8;
-	vl = (u_long)(0x3fffL * g_seqVol[(int)g_vm.seq].voll * g_vm.vol / 16129 * g_vm.prog_vol) / 127;
-	vr = (u_long)(0x3fffL * g_seqVol[(int)g_vm.seq].volr * g_vm.vol / 16129 * g_vm.prog_vol) / 127;
 
-	if ((u_char)g_vm.tone_pan < 64)
-		vr = (vr * (u_char)g_vm.tone_pan) >> 6;
-	else
-		vl = (vl * (127 - (u_char)g_vm.tone_pan)) >> 6;
+	if ((u_char)g_vm.tone_pan < 64) {
+		vr = (vr0 * (u_char)g_vm.tone_pan) >> 6;
+		vl = vl0;
+	} else {
+		vl = (vl0 * (127 - (u_char)g_vm.tone_pan)) >> 6;
+		vr = vr0;
+	}
 
 	if ((u_char)g_vm.prog_pan < 64)
 		vr = (vr * (u_char)g_vm.prog_pan) >> 6;
@@ -793,8 +813,10 @@ SsVmDoAllocate(int n, u_short pitch)
 
 	vreg = &g_spuBase[spu_off];
 	vreg[2] = pitch;
-	vreg[1] = (u_short)(vr * vr / 0x3fff);
-	vreg[0] = (u_short)(vl * vl / 0x3fff);
+	vr = vr * vr / 0x3fff;
+	vreg[1] = (u_short)vr;
+	vl = vl * vl / 0x3fff;
+	vreg[0] = (u_short)vl;
 
 	g_voices[g_vm.voice].active = 1;
 	g_voices[g_vm.voice].pitch = pitch;

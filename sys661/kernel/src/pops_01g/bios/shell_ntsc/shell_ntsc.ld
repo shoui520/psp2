@@ -135,6 +135,7 @@ SECTIONS
 		. = 0x0010;
 		*logo_snd.o(COMMON)
 		. = 0x0020;
+		*snd_vm.o(.bss.snd_common)
 		*snd_vm.o(COMMON)
 		. = 0x0050;
 		*spu_init.o(.bss)
