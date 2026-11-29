@@ -68,7 +68,7 @@ devparse_default(name, unit, slice, part)
 }
 
 /*
- * A disk: its letter and partition ("a", "b1"), or as devparse_args() reads it.
+ * A disk: its letter, then its partition's number (none for 0), or as devparse_args() reads it.
  */
 int
 devparse_disk(name, unit, slice, part)
