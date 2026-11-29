@@ -87,11 +87,11 @@ snd_set_reverb(int mode)
 	case 6:
 		for (i = 0; i < 1024; i++)
 			zero_buf[i] = 0;
-		SpuSetCommonAttr(0, 33, &transfer_mode);
+		_spu_ioctl(0, 33, &transfer_mode);
 		for (i = 0; i < 16; i++) {
 			addr = 0xe000 + i * 512;
-			SpuSetCommonAttr(0, 32, &addr);
-			SpuWrite((u_char *)zero_buf, 4096);
+			_spu_ioctl(0, 32, &addr);
+			_spu_write((u_char *)zero_buf, 4096);
 		}
 		SsUtSetReverbType(6);
 		SsSetSerialVol(0, 0x3fff, 0x3fff);
@@ -112,7 +112,7 @@ snd_tick(void)
 	if (g_chimeSeq[g_seqIdx].time != 9999) {
 		if (g_seqNextTime == g_seqTick) {
 			do {
-				SsUtKeyOn(0, g_vabId,
+				SsVmKeyOn(0, g_vabId,
 					g_chimeSeq[g_seqIdx].prog,
 					g_chimeSeq[g_seqIdx].note,
 					g_chimeSeq[g_seqIdx].vol,
@@ -121,7 +121,7 @@ snd_tick(void)
 				g_seqNextTime = g_chimeSeq[g_seqIdx].time;
 			} while (g_seqNextTime == g_seqTick);
 		}
-		SsUtAllKeyOff();
+		SsVmFlush();
 		g_seqTick++;
 		return 1;
 	}
@@ -131,8 +131,8 @@ snd_tick(void)
 void
 snd_reset_seq(void)
 {
-	SsInit();
-	SsSetTableSize(24);
+	SpuInit();
+	SsVmInit(24);
 	g_seqNextTime = g_chimeSeq[0].time;
 	g_seqIdx = 0;
 	g_seqTick = 0;
@@ -193,16 +193,16 @@ snd_mute2(void)
 void
 snd_load_vab(void)
 {
-	g_vabId = SsVabOpen(g_vabChime, 0);
+	g_vabId = SsVabOpen(g_vabChime);
 }
 
 void
 snd_play_chord1(void)
 {
 	if (g_chordPlaying == 0) {
-		SsUtKeyOn(0, g_vabId, 2, 31, 127, 64);
-		SsUtKeyOn(0, g_vabId, 0, 36, 60, 64);
-		SsUtAllKeyOff();
+		SsVmKeyOn(0, g_vabId, 2, 31, 127, 64);
+		SsVmKeyOn(0, g_vabId, 0, 36, 60, 64);
+		SsVmFlush();
 		g_chordPlaying = 1;
 	}
 }
@@ -211,9 +211,9 @@ void
 snd_play_chord2(void)
 {
 	if (g_chordPlaying == 1) {
-		SsUtKeyOn(0, g_vabId, 2, 31, 0, 64);
-		SsUtKeyOn(0, g_vabId, 0, 36, 0, 64);
-		SsUtAllKeyOff();
+		SsVmKeyOn(0, g_vabId, 2, 31, 0, 64);
+		SsVmKeyOn(0, g_vabId, 0, 36, 0, 64);
+		SsVmFlush();
 		g_chordPlaying = 0;
 	}
 }

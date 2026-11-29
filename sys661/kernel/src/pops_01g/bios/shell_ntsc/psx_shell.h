@@ -178,20 +178,20 @@ extern int cd_irq_handler2(void);
 extern int cd_irq_verifier2(void);
 
 /* libsnd / libspu */
-extern void SsUtSetReverbType(short type);
-extern void SsUtReverbOn(void);
+extern short SsUtSetReverbType(short type);
+extern long SsUtReverbOn(void);
 extern void SsUtSetReverbDepth(short ldepth, short rdepth);
 extern void SsSetMVol(short voll, short volr);
-extern void SsSetSerialVol(short s_num, short voll, short volr);
+extern void SsSetSerialVol(char s_num, short voll, short volr);
 extern void SsSetSerialAttr(char s_num, char attr, char mode);
 extern void SsSetMute(char mode);
-extern void SsInit(void);
-extern void SsSetTableSize(int voices);
-extern short SsVabOpen(u_char *addr, short vabid);
-extern void SsUtKeyOn(int seq, short vabid, int prog, int note, int vol, int pan);
-extern void SsUtAllKeyOff(void);
-extern long SpuSetCommonAttr(int mode, int cmd, void *arg);
-extern u_long SpuWrite(u_char *addr, u_long size);
+extern void SpuInit(void);
+extern void SsVmInit(char voices);
+extern short SsVabOpen(u_char *addr);
+extern int SsVmKeyOn(short seq, short vabid, short prog, u_short note, short vol, char pan);
+extern void SsVmFlush(void);
+extern long _spu_ioctl(int mode, int cmd, void *arg);
+extern u_long _spu_write(u_char *addr, u_long size);
 
 /* Boot app cross-TU symbols */
 extern SHELL_DB g_db[2];
