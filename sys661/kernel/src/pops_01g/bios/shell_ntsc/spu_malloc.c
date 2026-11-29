@@ -195,12 +195,15 @@ _spu_is_in_malloc(u_long addr)
 	struct spu_mblock *p;
 
 	for (p = g_spuMallocTbl; ; p++) {
-		u_long base = p->addr & SPU_MALLOC_ADDR_MASK;
-		if ((p->addr & SPU_MALLOC_FREE) != 0)
+		u_long a = p->addr;
+		u_long base = a & SPU_MALLOC_ADDR_MASK;
+		if ((a & SPU_MALLOC_FREE) != 0)
 			continue;
-		if ((p->addr & SPU_MALLOC_TOP) != 0)
+		if ((a & SPU_MALLOC_TOP) != 0)
 			return 0;
-		if (base >= addr || addr < base + p->size)
+		if (base >= addr)
+			return 1;
+		if (addr < base + p->size)
 			return 1;
 	}
 }
@@ -209,18 +212,17 @@ _spu_is_in_malloc(u_long addr)
 long
 SpuInitMalloc(long num, char *top)
 {
-	int shift;
-
-	if (num <= 0)
-		return 0;
-	shift = ((g_spuReg[214] & 0x0e) >> 1) + 1;
-	g_spuMallocTop = 0;
-	g_spuMallocTbl = (struct spu_mblock *)top;
-	g_spuMallocTbl[0].addr = SPU_MALLOC_TOP | 0x1000;
-	g_spuMallocMax = num;
-	g_spuAddrShift = shift;
-	g_spuMallocTbl[0].size = (0x10000UL << shift) - 0x1000;
-	return num;
+	if (num > 0) {
+		int shift = ((g_spuReg[214] & 0x0e) >> 1) + 1;
+		g_spuMallocTop = 0;
+		g_spuMallocTbl = (struct spu_mblock *)top;
+		g_spuMallocTbl[0].addr = SPU_MALLOC_TOP | 0x1000;
+		g_spuMallocMax = num;
+		g_spuAddrShift = shift;
+		g_spuMallocTbl[0].size = (0x10000UL << shift) - 0x1000;
+		return num;
+	}
+	return 0;
 }
 
 /* 0x80038C04 */
@@ -234,8 +236,7 @@ SpuFree(u_long addr)
 			break;
 		if (g_spuMallocTbl[i].addr == addr) {
 			g_spuMallocTbl[i].addr = addr | SPU_MALLOC_FREE;
-			_spu_gc_spu();
-			return;
+			break;
 		}
 	}
 	_spu_gc_spu();
@@ -262,21 +263,21 @@ _spu_gc_spu(void)
 {
 	int i, j;
 
-	for (i = 0; i < g_spuMallocMax; ) {
+	for (i = 0; i < g_spuMallocMax; i++) {
 		if ((g_spuMallocTbl[i].addr & SPU_MALLOC_FREE) != 0) {
-			j = i + 1;
-			while (g_spuMallocTbl[j].addr == SPU_MALLOC_GARBAGE)
+			j = i;
+			do {
 				j++;
+			} while (g_spuMallocTbl[j].addr == SPU_MALLOC_GARBAGE);
 			if ((long)g_spuMallocTbl[j].addr < 0) {
-				u_long end_i = (g_spuMallocTbl[i].addr & SPU_MALLOC_ADDR_MASK) + g_spuMallocTbl[i].size;
-				if ((g_spuMallocTbl[j].addr & SPU_MALLOC_ADDR_MASK) == end_i) {
+				if ((g_spuMallocTbl[j].addr & SPU_MALLOC_ADDR_MASK) ==
+				    (g_spuMallocTbl[i].addr & SPU_MALLOC_ADDR_MASK) + g_spuMallocTbl[i].size) {
 					g_spuMallocTbl[i].size += g_spuMallocTbl[j].size;
 					g_spuMallocTbl[j].addr = SPU_MALLOC_GARBAGE;
-					continue;
+					i--;
 				}
 			}
 		}
-		i++;
 	}
 
 	for (i = 0; i < g_spuMallocMax; i++) {
@@ -287,10 +288,12 @@ _spu_gc_spu(void)
 				break;
 			if ((g_spuMallocTbl[j].addr & SPU_MALLOC_ADDR_MASK) <
 			    (g_spuMallocTbl[i].addr & SPU_MALLOC_ADDR_MASK)) {
-				struct spu_mblock tmp;
-				tmp = g_spuMallocTbl[i];
-				g_spuMallocTbl[i] = g_spuMallocTbl[j];
-				g_spuMallocTbl[j] = tmp;
+				u_long ta = g_spuMallocTbl[i].addr;
+				u_long ts = g_spuMallocTbl[i].size;
+				g_spuMallocTbl[i].addr = g_spuMallocTbl[j].addr;
+				g_spuMallocTbl[i].size = g_spuMallocTbl[j].size;
+				g_spuMallocTbl[j].addr = ta;
+				g_spuMallocTbl[j].size = ts;
 			}
 		}
 	}
@@ -299,7 +302,8 @@ _spu_gc_spu(void)
 		if ((g_spuMallocTbl[i].addr & SPU_MALLOC_TOP) != 0)
 			break;
 		if (g_spuMallocTbl[i].addr == SPU_MALLOC_GARBAGE) {
-			g_spuMallocTbl[i] = g_spuMallocTbl[g_spuMallocTop];
+			g_spuMallocTbl[i].addr = g_spuMallocTbl[g_spuMallocTop].addr;
+			g_spuMallocTbl[i].size = g_spuMallocTbl[g_spuMallocTop].size;
 			g_spuMallocTop = i;
 			break;
 		}
@@ -310,9 +314,8 @@ _spu_gc_spu(void)
 static long
 _spu_split_block(int idx, u_long addr, u_long size)
 {
-	struct spu_mblock *blk = &g_spuMallocTbl[idx];
-	u_long orig_addr = blk->addr;
-	u_long orig_size = blk->size;
+	u_long orig_addr = g_spuMallocTbl[idx].addr;
+	u_long orig_size = g_spuMallocTbl[idx].size;
 	long gap = (long)(addr - (orig_addr & SPU_MALLOC_ADDR_MASK));
 	u_long rev_size = 0;
 	long avail;
@@ -329,22 +332,19 @@ _spu_split_block(int idx, u_long addr, u_long size)
 
 	if ((orig_addr & SPU_MALLOC_TOP) != 0) {
 		if (gap > 0) {
-			struct spu_mblock *t;
 			if (g_spuMallocTop > g_spuMallocMax - 2)
 				return -1;
-			t = &g_spuMallocTbl[g_spuMallocTop];
-			t[0].addr = (t[0].addr & SPU_MALLOC_ADDR_MASK) | SPU_MALLOC_FREE;
-			t[0].size = gap;
+			g_spuMallocTbl[g_spuMallocTop].addr =
+				(g_spuMallocTbl[g_spuMallocTop].addr & SPU_MALLOC_ADDR_MASK) | SPU_MALLOC_FREE;
+			g_spuMallocTbl[g_spuMallocTop].size = gap;
 			g_spuMallocTop++;
-			t[1].addr = addr;
-			t[1].size = size;
+			g_spuMallocTbl[g_spuMallocTop].addr = addr;
+			g_spuMallocTbl[g_spuMallocTop].size = size;
 		} else {
-			struct spu_mblock *t;
 			if (g_spuMallocTop > g_spuMallocMax - 1)
 				return -1;
-			t = &g_spuMallocTbl[g_spuMallocTop];
-			t[0].addr &= SPU_MALLOC_ADDR_MASK;
-			t[0].size = size;
+			g_spuMallocTbl[g_spuMallocTop].addr &= SPU_MALLOC_ADDR_MASK;
+			g_spuMallocTbl[g_spuMallocTop].size = size;
 		}
 		g_spuMallocTop++;
 		g_spuMallocTbl[g_spuMallocTop].addr = ((orig_addr & SPU_MALLOC_ADDR_MASK) + gap + size) | SPU_MALLOC_TOP;
@@ -353,33 +353,33 @@ _spu_split_block(int idx, u_long addr, u_long size)
 	} else if (gap <= 0) {
 		if ((long)size < avail && g_spuMallocTop > g_spuMallocMax - 1)
 			return -1;
-		blk->addr &= SPU_MALLOC_ADDR_MASK;
-		blk->size = size;
+		g_spuMallocTbl[idx].addr &= SPU_MALLOC_ADDR_MASK;
+		g_spuMallocTbl[idx].size = size;
 		if ((long)size < avail) {
-			struct spu_mblock *t = &g_spuMallocTbl[g_spuMallocTop];
-			t[1] = t[0];
-			t[0].addr = ((orig_addr & SPU_MALLOC_ADDR_MASK) + size) | SPU_MALLOC_FREE;
-			t[0].size = avail - size;
+			g_spuMallocTbl[g_spuMallocTop + 1].addr = g_spuMallocTbl[g_spuMallocTop].addr;
+			g_spuMallocTbl[g_spuMallocTop + 1].size = g_spuMallocTbl[g_spuMallocTop].size;
+			g_spuMallocTbl[g_spuMallocTop].addr = ((orig_addr & SPU_MALLOC_ADDR_MASK) + size) | SPU_MALLOC_FREE;
+			g_spuMallocTbl[g_spuMallocTop].size = avail - size;
 			g_spuMallocTop++;
 		}
 		return (long)addr;
 	} else {
 		int lim = (avail == (long)size) ? g_spuMallocMax - 2 : g_spuMallocMax - 1;
-		struct spu_mblock *t;
 
 		if (g_spuMallocTop > lim)
 			return -1;
-		blk->size = gap;
-		t = &g_spuMallocTbl[g_spuMallocTop];
-		t[1] = t[0];
-		t[0].addr = addr;
-		t[0].size = size;
+		g_spuMallocTbl[idx].size = gap;
+		g_spuMallocTbl[g_spuMallocTop + 1].addr = g_spuMallocTbl[g_spuMallocTop].addr;
+		g_spuMallocTbl[g_spuMallocTop + 1].size = g_spuMallocTbl[g_spuMallocTop].size;
+		g_spuMallocTbl[g_spuMallocTop].addr = addr;
+		g_spuMallocTbl[g_spuMallocTop].size = size;
 		g_spuMallocTop++;
 		if (avail >= (long)size) {
-			t = &g_spuMallocTbl[g_spuMallocTop];
-			t[1] = t[0];
-			t[0].addr = ((orig_addr & SPU_MALLOC_ADDR_MASK) + gap + size) | SPU_MALLOC_FREE;
-			t[0].size = avail - size;
+			g_spuMallocTbl[g_spuMallocTop + 1].addr = g_spuMallocTbl[g_spuMallocTop].addr;
+			g_spuMallocTbl[g_spuMallocTop + 1].size = g_spuMallocTbl[g_spuMallocTop].size;
+			g_spuMallocTbl[g_spuMallocTop].addr =
+				((orig_addr & SPU_MALLOC_ADDR_MASK) + gap + size) | SPU_MALLOC_FREE;
+			g_spuMallocTbl[g_spuMallocTop].size = avail - size;
 			g_spuMallocTop++;
 		}
 		return (long)addr;
