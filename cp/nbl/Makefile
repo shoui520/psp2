@@ -92,7 +92,7 @@ $(NB_O)/sb/alloc.o $(NB_O)/sb/cons.o $(NB_O)/sb/env.o $(NB_O)/sb/load_srec.o $(N
 
 # UVFAT, Sony's FAT library, and NBL's file system on it (uvfat.c), after OpenSSL
 UVFAT_O := $(O)/uvfat
-UVFAT_OBJS := uvfat.o
+UVFAT_OBJS := uvfat.o uvfat_if.o uvfat_port.o uvfat_rawio.o
 
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
 	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(ZLIB_O)/,$(ZLIB_OBJS)) \

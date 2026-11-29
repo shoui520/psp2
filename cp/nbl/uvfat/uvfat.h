@@ -21,6 +21,9 @@
 /* the FAT's last-cluster mark, as the library keeps it whatever the FAT */
 #define	UVFAT_EOC		0x0fffffff
 
+/* the root directory's cluster in a path's lookup */
+#define	UVFAT_ROOT		0xfff0
+
 /* the library's errors */
 #define	UVFAT_EOPEN		(-1)	/* the file is open */
 #define	UVFAT_EBADF		(-2)	/* the file is not open that way */
@@ -177,7 +180,7 @@ typedef struct {
 	char		*Name;		/* the path it is mounted at */
 	int		Removable;	/* its FAT is read again on each use */
 	int		State;		/* 2 mounted */
-	u_int16_t	DataStart;	/* the root directory's sector (FAT12, FAT16), or the data's */
+	u_int16_t	DataStart;	/* the root directory's sector; FAT32: the data's */
 	u_int16_t	RootSectors;
 	u_int32_t	Clusters;
 	UVFAT_PBR	*Pbr;
@@ -217,7 +220,7 @@ typedef struct {
 	UVFAT_FILE	File[UVFAT_MAX_FILE];
 	UVFAT_BUSY	Busy[UVFAT_MAX_BUSY];
 	char		Cwd[UVFAT_PATH_MAX];
-	void		*Device;	/* the open_file of the device the volume is on */
+	struct open_file *Device;	/* the device the volumes are on */
 } UVFAT_CONTEXT;
 
 /* UVFAT_Format()'s options */
@@ -229,6 +232,20 @@ typedef struct {
 	u_int32_t	BlockSize;
 } UVFAT_FORMAT_OPT;
 
+/* whether a file or a busy slot uses vol, in `busy' */
+#define	UVFAT_VOLUME_BUSY(ctx, vol, busy) do {					\
+	int i_;									\
+										\
+	(busy) = (ctx)->File[0].State != UVFAT_CLOSED && (ctx)->File[0].Volume == (vol); \
+	if ((ctx)->File[1].State != UVFAT_CLOSED && (ctx)->File[1].Volume == (vol))	\
+		(busy) = 1;							\
+	if ((ctx)->File[2].State != UVFAT_CLOSED && (ctx)->File[2].Volume == (vol))	\
+		(busy) = 1;							\
+	for (i_ = 0; i_ < UVFAT_MAX_BUSY; i_++)					\
+		if ((ctx)->Busy[i_].State != 0 && (ctx)->Busy[i_].Volume == (vol))	\
+			(busy) = 1;						\
+} while (0)
+
 /* uvfat_if.c */
 int	UVFAT_Initialize __P((UVFAT_CONTEXT *));
 int	UVFAT_Mount __P((UVFAT_CONTEXT *, char *, int));
@@ -236,7 +253,7 @@ int	UVFAT_Open __P((UVFAT_CONTEXT *, const char *, u_int));
 int	UVFAT_Close __P((UVFAT_CONTEXT *, u_int));
 int	UVFAT_Read __P((UVFAT_CONTEXT *, u_int, void *, u_int));
 int	UVFAT_Write __P((UVFAT_CONTEXT *, u_int, const void *, u_int));
-int	UVFAT_Seek __P((UVFAT_CONTEXT *, u_int, u_int, int, int *));
+int	UVFAT_Seek __P((UVFAT_CONTEXT *, u_int, u_int, u_int, int *));
 int	UVFAT_OpenDir __P((UVFAT_CONTEXT *, const char *));
 int	UVFAT_ReadDir __P((UVFAT_CONTEXT *, u_int, char *, UVFAT_STAT *));
 int	UVFAT_CloseDir __P((UVFAT_CONTEXT *, u_int));
@@ -245,9 +262,57 @@ int	UVFAT_GetFreeSectors __P((UVFAT_CONTEXT *, char *, u_int32_t *));
 u_int32_t	UVFAT_GetNextCluster __P((UVFAT_CONTEXT *, u_int32_t, UVFAT_VOLUME *));
 int	UVFAT_GetSectorSize __P((UVFAT_CONTEXT *));
 u_int32_t	UVFAT_GetSectors __P((UVFAT_CONTEXT *));
+u_int32_t	UVFAT_GetFreeCluster __P((UVFAT_CONTEXT *, UVFAT_VOLUME *));
+void	UVFAT_GetShortName __P((UVFAT_CONTEXT *, const u_int8_t *, char *));
+int	UVFAT_MakeShortName __P((UVFAT_CONTEXT *, const char *, u_int8_t *, u_int));
+int	UVFAT_StartDir __P((UVFAT_CONTEXT *, u_int, u_int32_t, UVFAT_VOLUME *));
+int	UVFAT_BackDir __P((UVFAT_CONTEXT *, u_int));
+int	UVFAT_GetFullPath __P((UVFAT_CONTEXT *, const char *, char *));
+int	UVFAT_FlushDir __P((UVFAT_CONTEXT *, u_int));
+int	UVFAT_WriteDirEntry __P((UVFAT_CONTEXT *, u_int, const UVFAT_DIRENT *,
+	    const UVFAT_LFNENT *));
+int	UVFAT_ReadDirEntry __P((UVFAT_CONTEXT *, u_int, UVFAT_DIRENT *, UVFAT_LFNENT *));
+u_int32_t	UVFAT_GetClusterBytes __P((UVFAT_VOLUME *));
+int	UVFAT_LookupDir __P((UVFAT_CONTEXT *, const char *, u_int32_t, UVFAT_VOLUME *,
+	    UVFAT_STAT *));
+int	UVFAT_LookupPath __P((UVFAT_CONTEXT *, const char *, u_int32_t *, UVFAT_VOLUME **,
+	    UVFAT_STAT *));
+int	UVFAT_GetDefaultTime __P((UVFAT_CONTEXT *, UVFAT_TIME *));
+int	UVFAT_GetTime __P((UVFAT_CONTEXT *, UVFAT_TIME *));
+u_int16_t	UVFAT_PackDate __P((UVFAT_CONTEXT *, const UVFAT_TIME *));
+u_int16_t	UVFAT_PackTime __P((UVFAT_CONTEXT *, const UVFAT_TIME *));
+int	UVFAT_SetEntryStat __P((UVFAT_CONTEXT *, const UVFAT_STAT *, UVFAT_DIRENT *,
+	    UVFAT_VOLUME *));
+int	UVFAT_Flush __P((UVFAT_CONTEXT *, u_int));
+int	UVFAT_OpenDevice __P((UVFAT_CONTEXT *, int));
+int	UVFAT_CloseDevice __P((UVFAT_CONTEXT *));
+int	UVFAT_ClearDevice __P((UVFAT_CONTEXT *));
+int	UVFAT_ReadSector __P((UVFAT_CONTEXT *, daddr_t, size_t, void *));
+int	UVFAT_WriteSector __P((UVFAT_CONTEXT *, daddr_t, size_t, const void *));
+u_int32_t	UVFAT_GetDeviceSize __P((UVFAT_CONTEXT *));
+int	UVFAT_GetBlockSize __P((UVFAT_CONTEXT *));
+int	UVFAT_CloseAll __P((UVFAT_CONTEXT *));
+int	UVFAT_GetFreeSize __P((UVFAT_CONTEXT *, char *));
+int	UVFAT_ReleaseVolume __P((UVFAT_CONTEXT *, UVFAT_VOLUME *, int));
+void	UVFAT_FreeFAT __P((UVFAT_CONTEXT *, UVFAT_VOLUME *));
+int	UVFAT_ReadFAT __P((UVFAT_CONTEXT *, UVFAT_VOLUME *));
+int	UVFAT_WriteFAT __P((UVFAT_CONTEXT *, UVFAT_VOLUME *));
+int	UVFAT_CreateEntry __P((UVFAT_CONTEXT *, const char *, u_int32_t, UVFAT_VOLUME *,
+	    UVFAT_STAT *));
+int	UVFAT_UpdateEntry __P((UVFAT_CONTEXT *, const char *, u_int32_t, UVFAT_VOLUME *,
+	    UVFAT_STAT *));
+int	UVFAT_DeleteEntry __P((UVFAT_CONTEXT *, const char *, u_int32_t, UVFAT_VOLUME *,
+	    u_int32_t *));
+int	UVFAT_GetEntryStat __P((UVFAT_CONTEXT *, const UVFAT_DIRENT *, UVFAT_STAT *,
+	    UVFAT_VOLUME *));
+void	UVFAT_UnpackTime __P((UVFAT_CONTEXT *, UVFAT_TIME *, u_int16_t, u_int16_t));
 
 /* uvfat_rawio.c */
 int	UVFAT_AllocateFATBuf __P((UVFAT_CONTEXT *, UVFAT_VOLUME *));
+u_int32_t	UVFAT_GetDeviceClusters __P((UVFAT_CONTEXT *, UVFAT_VOLUME *));
+int	UVFAT_LoadVolume __P((UVFAT_CONTEXT *, const char *, int));
+int	UVFAT_ReadCluster __P((UVFAT_CONTEXT *, u_int32_t, UVFAT_VOLUME *, void *));
+int	UVFAT_WriteCluster __P((UVFAT_CONTEXT *, u_int32_t, UVFAT_VOLUME *, const void *));
 int	UVFAT_FStat __P((UVFAT_CONTEXT *, u_int, UVFAT_STAT *));
 
 /* uvfat_util.c */
