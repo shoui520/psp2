@@ -110,7 +110,7 @@ typedef struct {
 
 typedef struct intrp {
 	struct intrp *next;
-	int (*handler)();
+	void (*handler)();
 	int (*verifier)();
 	int pad;
 } INTRP;
@@ -172,9 +172,9 @@ extern int Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy,
 /* libcd */
 extern int cd_cmd_seekl(u_char *loc);
 extern void cd_low_init(void);
-extern int cd_irq_handler1(void);
+extern void cd_irq_handler1(void);
 extern int cd_irq_verifier1(void);
-extern int cd_irq_handler2(void);
+extern void cd_irq_handler2(void);
 extern int cd_irq_verifier2(void);
 
 /* libsnd / libspu */
