@@ -39,6 +39,10 @@
 #define SDM_CAP_RPCRPAIR		(1 << 6)
 #define SDM_CAP_INITRD			(1 << 7)
 
+/* a disk's attributes (sdm_disk_info.attr, from NBL) */
+#define SDM_DISK_ATTR_ERASE	(1 << 0)	/* its sectors are erased before they are written */
+#define SDM_DISK_ATTR_OVERWRITE	(1 << 1)	/* a sector can be rewritten in place */
+
 /* the image type of the regions a target asks for */
 #define SDM_IMAGE_TYPE_REGION	0x20
 
