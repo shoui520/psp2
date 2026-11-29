@@ -64,7 +64,16 @@ GLIBC := $(R)/contrib/cp/glibc-2.7
 SA_FLAGS := -D__INTERNAL_LIBSA_CREAD -DLIBSA_NO_CLOSE -I. -I$(abspath $(NB_O))/sys/lib/libz \
 	-nostdinc -D_STANDALONE -I$(abspath $(NB_O))/include -I$(abspath $(NB_O))/sys -I$(GLIBC)/inet
 
-OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) $(addprefix $(O)/zlib/,$(ZLIB_OBJS)) \
+# The library after libsa, in stage 2's order: NetBSD's libsa files Sony changed (built in
+# libsa's folder of the patched tree) and Sony's own (libsa/), built without automatic
+# inlining, in source order
+SB_NETBSD := alloc.o close.o
+SB_SONY := atoi.o basename.o
+SB_OBJS := alloc.o atoi.o basename.o close.o
+SB_FLAGS := -fno-unit-at-a-time -fno-inline-functions
+
+OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
+	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(O)/zlib/,$(ZLIB_OBJS)) \
 	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS))
 
 all: objs
@@ -95,6 +104,14 @@ $(NB_O)/obj/divsi3.o $(NB_O)/obj/memcpy.o $(NB_O)/obj/memset.o: $(NB_O)/obj/%.o:
 $(NB_O)/sa/%.o: $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	cd $(NB_O)/sys/lib/libsa && $(CC) $(CFLAGS) $(SA_FLAGS) -c $*.c -o $(abspath $@)
+
+$(addprefix $(NB_O)/sb/,$(SB_NETBSD)): $(NB_O)/sb/%.o: $(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd $(NB_O)/sys/lib/libsa && $(CC) $(CFLAGS) $(SB_FLAGS) $(SA_FLAGS) -c $*.c -o $(abspath $@)
+
+$(addprefix $(NB_O)/sb/,$(SB_SONY)): $(NB_O)/sb/%.o: libsa/%.c $(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(SB_FLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -c $< -o $@
 
 $(SSL_O)/.patched: $(SSL_PATCH)
 	rm -rf $(SSL_O) && mkdir -p $(SSL_O)/include/openssl

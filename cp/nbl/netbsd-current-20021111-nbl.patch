@@ -19,8 +19,9 @@ order of the commands that use them) and the file system's name; struct devsw ga
 and the device's type; struct open_file the unit a device opened (f_devunit, set by the network
 device) and three more words. Two more open flags: F_NOINFLATE (0x200), a file read as stored,
 not inflated by cread, and F_VOLUME (0x800), a device opened with a file system but no file
-name. stand.h declares Sony's atoi() and basename(), and the humanize_number() and
-format_bytes() of format_bytes.c.
+name. stand.h declares Sony's atoi(), basename() and suffixcmp(), the humanize_number() and
+format_bytes() of format_bytes.c, and alloc.c's second heap (setsheap(), salloc(), sfree()),
+and setheap() whatever HEAP_VARIABLE says.
 
 libsa/netif.h, netif.c: a network driver has a shutdown method (and two more words, unused),
 each of its interfaces records which of its units were opened (dif_active), and a netif knows
@@ -34,6 +35,18 @@ servip and netmask are arrays of NNETIF (1) entries, indexed by the interface's 
 globals.c defines servip (NetBSD's tftp.c expects it from the program) and leaves netmask zero.
 sendudp() routes by its interface's netmask and gateway, and fails when arpwhohas() finds no
 address.
+
+Stage 2 links NetBSD's libsa in two runs. The second, after Sony's files of the same folder
+in alphabetical order (alloc, bootp, close ...), is built without automatic inlining
+(-fno-inline-functions) and in source order (-fno-unit-at-a-time).
+
+libsa/alloc.c: two heaps, the program's (setheap(), alloc(), free()) and a large one for
+images and buffers (setsheap(), salloc(), sfree()). Blocks are aligned to 8 bytes; a free block
+is reused when it fits exactly, or when the best fit is under 4 KiB or at most twice the size;
+"heap(%d) full" names the heap. free() and sfree() ignore an address outside their heap after
+a message.
+
+libsa/close.c: a volume (F_VOLUME) has no file system close.
 
 libsa/arp.c: arpwhohas() returns NULL, after a message, where NetBSD panics.
 
@@ -187,7 +200,7 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  };
  
  #define	SOPEN_MAX	4
-@@ -207,6 +225,8 @@
+@@ -207,13 +225,16 @@
  #define	F_RAW		0x0004	/* raw device open - no file system */
  #endif
  #define F_NODEV		0x0008	/* network open - no device */
@@ -195,13 +208,24 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
 +#define F_VOLUME	0x0800	/* file system open - no file */
  
  int	devopen __P((struct open_file *, const char *, char **));
- #ifdef HEAP_VARIABLE
-@@ -227,6 +247,10 @@
+-#ifdef HEAP_VARIABLE
+ void	setheap __P((void *, void *));
+-#endif
++void	setsheap __P((void *, void *));
+ void	*alloc __P((unsigned int));
+ void	free __P((void *, unsigned int));
++void	*salloc __P((unsigned int));
++void	sfree __P((void *));
+ struct	disklabel;
+ char	*getdisklabel __P((const char *, struct disklabel *));
+ int	dkcksum __P((struct disklabel *));
+@@ -227,6 +248,11 @@
  void	twiddle __P((void));
  void	gets __P((char *));
  int	getfile __P((char *prompt, int mode));
 +int	atoi __P((const char *));
 +char	*basename __P((const char *));
++int	suffixcmp __P((const char *, const char *));
 +int	humanize_number __P((char *, size_t, u_long, const char *, int));
 +int	format_bytes __P((char *, size_t, u_long));
  char	*strerror __P((int));
@@ -262,6 +286,246 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  
  extern	int debug;			/* defined in the machdep sources */
  
+--- a/sys/lib/libsa/alloc.c
++++ b/sys/lib/libsa/alloc.c
+@@ -87,6 +87,8 @@
+ #include <sys/param.h>
+ #include "stand.h"
+ 
++#define	NHEAP	2
++
+ /*
+  * Each block actually has ALIGN(unsigned) + ALIGN(size) bytes allocated
+  * to it, as follows:
+@@ -110,47 +112,65 @@
+ struct fl {
+ 	unsigned	size;
+ 	struct fl	*next;
+-} *freelist;
++} *freelist[NHEAP];
+ 
+-#ifdef HEAP_VARIABLE
+-static char *top, *heapstart, *heaplimit;
+-void setheap(start, limit)
+-void *start, *limit;
+-{
+-    heapstart = top = start;
+-    heaplimit = limit;
+-}
+-#define HEAP_START heapstart
+-#define HEAP_LIMIT heaplimit
+-#else /* !HEAP_VARIABLE */
+-#ifndef HEAP_START
+-extern char end[];
+-#define HEAP_START end
+-#endif
+-static char *top = (char*)HEAP_START;
+-#endif /* HEAP_VARIABLE */
++/*
++ * Two heaps: the program's (0), and a large one for images and buffers (1).
++ * Blocks are aligned to 8 bytes.
++ */
++#undef ALIGN
++#define	ALIGN(p)	(((u_int)(p) + 7) & ~7)
+ 
+-void *
+-alloc(size)
++static char *top[NHEAP], *heapstart[NHEAP], *heaplimit[NHEAP];
++
++static int
++inheap(ptr, heap)
++	void *ptr;
++	int heap;
++{
++
++	if ((char *)ptr < heapstart[heap])
++		return (0);
++	if ((char *)ptr >= top[heap])
++		return (0);
++	return (1);
++}
++
++void
++setheap(start, limit)
++	void *start, *limit;
++{
++
++	heapstart[0] = top[0] = start;
++	heaplimit[0] = limit;
++}
++
++void
++sfree(ptr)
++	void *ptr;
++{
++	struct fl *f =
++	    (struct fl *)((char *)ptr - ALIGN(sizeof(unsigned)));
++
++	if (!inheap(ptr, 1)) {
++		printf("# sfree(): invalid address %p\n", ptr);
++		return;
++	}
++
++	/* put into freelist */
++	f->next = freelist[1];
++	freelist[1] = f;
++}
++
++static void *
++heapalloc(size, heap)
+ 	unsigned size;
++	int heap;
+ {
+-	struct fl **f = &freelist, **bestf = NULL;
+-#ifndef ALLOC_FIRST_FIT
++	struct fl **f = &freelist[heap], **bestf = NULL;
+ 	unsigned bestsize = 0xffffffff;	/* greater than any real size */
+-#endif
+ 	char *help;
+-	int failed;
+ 
+-#ifdef ALLOC_TRACE
+-	printf("alloc(%u)", size);
+-#endif
+-
+-#ifdef ALLOC_FIRST_FIT
+-	while (*f != (struct fl *)0 && (*f)->size < size)
+-		f = &((*f)->next);
+-	bestf = f;
+-	failed = (*bestf == (struct fl *)0);
+-#else
+ 	/* scan freelist */
+ 	while (*f) {
+ 		if ((*f)->size >= size) {
+@@ -159,79 +179,81 @@
+ 
+ 			if ((*f)->size < bestsize) {
+ 				/* keep best fit */
+-	                        bestf = f;
+-	                        bestsize = (*f)->size;
+-	                }
+-	        }
+-	        f = &((*f)->next);
++				bestf = f;
++				bestsize = (*f)->size;
++			}
++		}
++		f = &((*f)->next);
+ 	}
+ 
+-	/* no match in freelist if bestsize unchanged */
+-	failed = (bestsize == 0xffffffff);
+-#endif
+-
+-	if (failed) { /* nothing found */
+-	        /*
++	/* no match in freelist if bestsize unchanged, or the best is far too big */
++	if (bestsize == 0xffffffff ||
++	    (bestsize >= 0x1000 && bestsize > size * 2)) {
++		/*
+ 		 * allocate from heap, keep chunk len in
+ 		 * first word
+ 		 */
+-	        help = top;
++		help = top[heap];
+ 
+ 		/* make _sure_ the region can hold a struct fl. */
+ 		if (size < ALIGN(sizeof (struct fl *)))
+ 			size = ALIGN(sizeof (struct fl *));
+-		top += ALIGN(sizeof(unsigned)) + ALIGN(size);
+-#ifdef HEAP_LIMIT
+-		if (top > (char*)HEAP_LIMIT)
+-		        panic("heap full (0x%lx+%u)", help, size);
+-#endif
++		top[heap] += ALIGN(sizeof(unsigned)) + ALIGN(size);
++		if (top[heap] > heaplimit[heap])
++			panic("heap(%d) full (0x%lx+%u)", heap, help, size);
+ 		*(unsigned *)help = ALIGN(size);
+-#ifdef ALLOC_TRACE
+-		printf("=%lx\n", (u_long)help + ALIGN(sizeof(unsigned)));
+-#endif
+ 		return(help + ALIGN(sizeof(unsigned)));
+ 	}
+ 
+ 	/* we take the best fit */
+ 	f = bestf;
+ 
+-#ifndef ALLOC_FIRST_FIT
+ found:
+-#endif
+-        /* remove from freelist */
+-        help = (char*)*f;
++	/* remove from freelist */
++	help = (char *)*f;
+ 	*f = (*f)->next;
+-#ifdef ALLOC_TRACE
+-	printf("=%lx (origsize %u)\n", (u_long)help + ALIGN(sizeof(unsigned)),
+-	    *(unsigned *)help);
+-#endif
+ 	return(help + ALIGN(sizeof(unsigned)));
+ }
+ 
++void *
++salloc(size)
++	unsigned size;
++{
++
++	return (heapalloc(size, 1));
++}
++
++void *
++alloc(size)
++	unsigned size;
++{
++
++	return (heapalloc(size, 0));
++}
++
+ void
+ free(ptr, size)
+ 	void *ptr;
+ 	unsigned size; /* only for consistence check */
+ {
+ 	struct fl *f =
+-	    (struct fl *)((char*)ptr - ALIGN(sizeof(unsigned)));
+-#ifdef ALLOC_TRACE
+-	printf("free(%lx, %u) (origsize %u)\n", (u_long)ptr, size, f->size);
+-#endif
+-#ifdef DEBUG
+-        if (size > f->size)
+-	        printf("free %u bytes @%lx, should be <=%u\n",
+-		    size, (u_long)ptr, f->size);
+-
+-	if (ptr < (void *)HEAP_START)
+-		printf("free: %lx before start of heap.\n", (u_long)ptr);
+-
+-#ifdef HEAP_LIMIT
+-	if (ptr > (void *)HEAP_LIMIT)
+-		printf("free: %lx beyond end of heap.\n", (u_long)ptr);
+-#endif
+-#endif /* DEBUG */
++	    (struct fl *)((char *)ptr - ALIGN(sizeof(unsigned)));
++
++	if (!inheap(ptr, 0)) {
++		printf("# free(): invalid address %p\n", ptr);
++		return;
++	}
++
+ 	/* put into freelist */
+-	f->next = freelist;
+-	freelist = f;
++	f->next = freelist[0];
++	freelist[0] = f;
++}
++
++void
++setsheap(start, limit)
++	void *start, *limit;
++{
++
++	heapstart[1] = top[1] = start;
++	heaplimit[1] = limit;
+ }
 --- a/sys/lib/libsa/arp.c
 +++ b/sys/lib/libsa/arp.c
 @@ -151,8 +151,9 @@
@@ -275,6 +539,18 @@ seek() of a written file is EINVAL. Sony built it with the C library's packed <a
  	}
  
  	/* Store ethernet address in cache */
+--- a/sys/lib/libsa/close.c
++++ b/sys/lib/libsa/close.c
+@@ -89,7 +89,8 @@
+ #if !defined(LIBSA_SINGLE_FILESYSTEM)
+ 		if (f->f_ops != NULL)
+ #endif
+-			err1 = FS_CLOSE(f->f_ops)(f);
++			if (!(f->f_flags & F_VOLUME))
++				err1 = FS_CLOSE(f->f_ops)(f);
+ 	if (!(f->f_flags & F_NODEV))
+ #if !defined(LIBSA_SINGLE_DEVICE)
+ 		if (f->f_dev != NULL)
 --- a/sys/lib/libsa/cread.c
 +++ b/sys/lib/libsa/cread.c
 @@ -241,7 +241,10 @@
