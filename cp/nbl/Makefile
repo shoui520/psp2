@@ -6,6 +6,7 @@
 # Stage 2 runs at 0xc1f01000 (DRAM 0x31f01000, mapped by its start code). It is Sony's code
 # on open-source libraries, each built from its pristine release:
 #   zlib 1.1.4 (contrib/cp/zlib-1.1.4): adler32 and the decompressor
+#   OpenSSL 0.9.8k (contrib/cp/openssl-0.9.8k, with Sony's openssl-0.9.8k-nbl.patch): bn, rsa
 #
 # Not linked yet: Sony's files are being written (objs builds what there is).
 #
@@ -24,7 +25,22 @@ INCLUDES := -nostdinc -isystem $(shell $(CC) -print-file-name=include) -I$(CURDI
 ZLIB := $(R)/contrib/cp/zlib-1.1.4
 ZLIB_OBJS := adler32.o infblock.o infcodes.o inffast.o inflate.o inftrees.o infutil.o
 
-OBJS := $(addprefix $(O)/zlib/,$(ZLIB_OBJS))
+# OpenSSL: the release copied to $(O)/openssl and patched; its headers where <openssl/...>
+# finds them, but NBL's opensslconf.h (include/openssl)
+SSL := $(R)/contrib/cp/openssl-0.9.8k
+SSL_PATCH := $(CURDIR)/openssl-0.9.8k-nbl.patch
+SSL_O := $(O)/openssl
+SSL_HEADERS := crypto/crypto.h crypto/opensslv.h crypto/ossl_typ.h crypto/symhacks.h \
+	crypto/asn1/asn1.h crypto/bio/bio.h crypto/buffer/buffer.h crypto/err/err.h \
+	crypto/lhash/lhash.h crypto/rand/rand.h crypto/stack/stack.h crypto/stack/safestack.h \
+	crypto/bn/bn.h crypto/rsa/rsa.h e_os2.h
+# Sony's link order
+SSL_OBJS := bn_lib.o rsa_lib.o rsa_eng.o rsa_eay.o rsa_none.o rsa_pk1.o bn_ctx.o bn_mont.o \
+	bn_exp.o bn_gcd.o bn_add.o bn_mul.o bn_div.o bn_word.o bn_mod.o bn_shift.o bn_sqr.o \
+	bn_recp.o bn_asm.o
+SSL_FLAGS := -DNBL -I$(SSL_O)/include -I$(SSL_O)/crypto -I$(SSL_O)
+
+OBJS := $(addprefix $(O)/zlib/,$(ZLIB_OBJS)) $(addprefix $(SSL_O)/obj/,$(SSL_OBJS))
 
 all: objs
 
@@ -34,7 +50,22 @@ $(O)/zlib/%.o: $(ZLIB)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
+$(SSL_O)/.patched: $(SSL_PATCH)
+	rm -rf $(SSL_O) && mkdir -p $(SSL_O)/include/openssl
+	cp -a $(SSL)/. $(SSL_O)/
+	cd $(SSL_O) && patch -s --strip=1 < $(SSL_PATCH)
+	cp $(addprefix $(SSL_O)/,$(SSL_HEADERS)) $(SSL_O)/include/openssl/
+	touch $@
+
+$(SSL_O)/obj/bn_%.o: $(SSL_O)/.patched
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/bn/bn_$*.c -o $@
+
+$(SSL_O)/obj/rsa_%.o: $(SSL_O)/.patched
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/rsa/rsa_$*.c -o $@
+
 clean:
-	rm -f $(OBJS)
+	rm -rf $(OBJS) $(SSL_O)
 
 .PHONY: all objs clean

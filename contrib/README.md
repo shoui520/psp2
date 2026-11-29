@@ -19,6 +19,7 @@ upstream. When a build needs another file, add it from the same release.
 | bsd-string-1998 | FreeBSD 7.0 `strlcpy.c` | the file | sysclib |
 | cp/linux-2.6.23.17 | Linux 2.6.23.17 (linux-stable) | the files the devkit CP's build opens: the kernel and the modules built against it (traced; `PROVENANCE.md`) | the CP kernel (`cp/Makefile`, with `cp/build/secure/linux/5_0_GROVER/kernel26/linux-2.6.23.17-sce.patch`) and the CP modules built against it |
 | cp/openssl-0.9.8g | OpenSSL 0.9.8g | AES (`crypto/aes/aes.h`, `aes_locl.h`, `aes_core.c`, `aes_cbc.c`), `e_os2.h`, LICENSE (`PROVENANCE.md`) | the CP's SDM driver (`cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv`) |
+| cp/openssl-0.9.8k | OpenSSL 0.9.8k | bn and rsa: the 19 sources NBL links and the headers they read, LICENSE (`PROVENANCE.md`) | the CP's boot loader, NBL (`cp/nbl/Makefile`, with `cp/nbl/openssl-0.9.8k-nbl.patch`) |
 | cp/zlib-1.1.4 | zlib 1.1.4 | adler32.c and the decompressor (`infblock`, `infcodes`, `inffast`, `inflate`, `inftrees`, `infutil`), their headers, README (`PROVENANCE.md`) | the CP's boot loader, NBL (`cp/nbl/Makefile`) |
 | bzip2-1.0.4 | bzip2 1.0.4 | the decompressor: `bzlib.c`, `decompress.c`, `huffman.c`, `crctable.c`, `randtable.c` and their headers | bbmc (updater, with patches) |
 | dlmalloc-2.8.3 | Doug Lea's malloc 2.8.3 | `malloc.c` | libkernel (heap) |

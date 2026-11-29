@@ -1,0 +1,294 @@
+Sony's changes to OpenSSL 0.9.8k for NBL, the CP's boot loader (bn and rsa).
+
+NBL has no stdio and no random source. In every file that includes them, Sony's copy has
+`#include <stdio.h>` and `#include <openssl/rand.h>` each replaced by a block four lines longer:
+the __LINE__ values stage 2 passes to CRYPTO_malloc() and ERR_put_error() are 4 higher than
+upstream's in the bn files that include <stdio.h> (bn_lib, bn_ctx, bn_div, bn_mont), 8 higher in
+the rsa files (both includes), and unchanged in bn_exp, bn_gcd and bn_mod (neither). The blocks'
+contents are ours: only their length is in the binary. Applied with patch --strip=1 in the release's
+folder.
+
+diff -ru a/crypto/bn/bn_add.c b/crypto/bn/bn_add.c
+--- a/crypto/bn/bn_add.c
++++ b/crypto/bn/bn_add.c
+@@ -56,7 +56,11 @@
+  * [including the GNU Public Licence.]
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include "cryptlib.h"
+ #include "bn_lcl.h"
+ 
+diff -ru a/crypto/bn/bn_asm.c b/crypto/bn/bn_asm.c
+--- a/crypto/bn/bn_asm.c
++++ b/crypto/bn/bn_asm.c
+@@ -61,7 +61,11 @@
+ # define NDEBUG
+ #endif
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include <assert.h>
+ #include "cryptlib.h"
+ #include "bn_lcl.h"
+diff -ru a/crypto/bn/bn_ctx.c b/crypto/bn/bn_ctx.c
+--- a/crypto/bn/bn_ctx.c
++++ b/crypto/bn/bn_ctx.c
+@@ -60,7 +60,11 @@
+ #endif
+ #endif
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include <assert.h>
+ 
+ #include "cryptlib.h"
+diff -ru a/crypto/bn/bn_div.c b/crypto/bn/bn_div.c
+--- a/crypto/bn/bn_div.c
++++ b/crypto/bn/bn_div.c
+@@ -56,7 +56,11 @@
+  * [including the GNU Public Licence.]
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include <openssl/bn.h>
+ #include "cryptlib.h"
+ #include "bn_lcl.h"
+diff -ru a/crypto/bn/bn_lib.c b/crypto/bn/bn_lib.c
+--- a/crypto/bn/bn_lib.c
++++ b/crypto/bn/bn_lib.c
+@@ -63,7 +63,11 @@
+ 
+ #include <assert.h>
+ #include <limits.h>
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include "cryptlib.h"
+ #include "bn_lcl.h"
+ 
+diff -ru a/crypto/bn/bn_mont.c b/crypto/bn/bn_mont.c
+--- a/crypto/bn/bn_mont.c
++++ b/crypto/bn/bn_mont.c
+@@ -116,7 +116,11 @@
+  * sections 3.8 and 4.2 in http://security.ece.orst.edu/koc/papers/r01rsasw.pdf
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include "cryptlib.h"
+ #include "bn_lcl.h"
+ 
+diff -ru a/crypto/bn/bn_mul.c b/crypto/bn/bn_mul.c
+--- a/crypto/bn/bn_mul.c
++++ b/crypto/bn/bn_mul.c
+@@ -61,7 +61,11 @@
+ # define NDEBUG
+ #endif
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include <assert.h>
+ #include "cryptlib.h"
+ #include "bn_lcl.h"
+diff -ru a/crypto/bn/bn_recp.c b/crypto/bn/bn_recp.c
+--- a/crypto/bn/bn_recp.c
++++ b/crypto/bn/bn_recp.c
+@@ -56,7 +56,11 @@
+  * [including the GNU Public Licence.]
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include "cryptlib.h"
+ #include "bn_lcl.h"
+ 
+diff -ru a/crypto/bn/bn_shift.c b/crypto/bn/bn_shift.c
+--- a/crypto/bn/bn_shift.c
++++ b/crypto/bn/bn_shift.c
+@@ -56,7 +56,11 @@
+  * [including the GNU Public Licence.]
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include "cryptlib.h"
+ #include "bn_lcl.h"
+ 
+diff -ru a/crypto/bn/bn_sqr.c b/crypto/bn/bn_sqr.c
+--- a/crypto/bn/bn_sqr.c
++++ b/crypto/bn/bn_sqr.c
+@@ -56,7 +56,11 @@
+  * [including the GNU Public Licence.]
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include "cryptlib.h"
+ #include "bn_lcl.h"
+ 
+diff -ru a/crypto/bn/bn_word.c b/crypto/bn/bn_word.c
+--- a/crypto/bn/bn_word.c
++++ b/crypto/bn/bn_word.c
+@@ -56,7 +56,11 @@
+  * [including the GNU Public Licence.]
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include "cryptlib.h"
+ #include "bn_lcl.h"
+ 
+diff -ru a/crypto/rsa/rsa_eay.c b/crypto/rsa/rsa_eay.c
+--- a/crypto/rsa/rsa_eay.c
++++ b/crypto/rsa/rsa_eay.c
+@@ -109,11 +109,19 @@
+  *
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include "cryptlib.h"
+ #include <openssl/bn.h>
+ #include <openssl/rsa.h>
++#ifndef NBL
+ #include <openssl/rand.h>
++#else
++/* NBL has no random source: the paddings that need one are not linked */
++#endif
+ 
+ #if !defined(RSA_NULL) && !defined(OPENSSL_FIPS)
+ 
+diff -ru a/crypto/rsa/rsa_eng.c b/crypto/rsa/rsa_eng.c
+--- a/crypto/rsa/rsa_eng.c
++++ b/crypto/rsa/rsa_eng.c
+@@ -56,13 +56,21 @@
+  * [including the GNU Public Licence.]
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include <openssl/crypto.h>
+ #include "cryptlib.h"
+ #include <openssl/lhash.h>
+ #include <openssl/bn.h>
+ #include <openssl/rsa.h>
++#ifndef NBL
+ #include <openssl/rand.h>
++#else
++/* NBL has no random source: the paddings that need one are not linked */
++#endif
+ #ifndef OPENSSL_NO_ENGINE
+ #include <openssl/engine.h>
+ #endif
+diff -ru a/crypto/rsa/rsa_lib.c b/crypto/rsa/rsa_lib.c
+--- a/crypto/rsa/rsa_lib.c
++++ b/crypto/rsa/rsa_lib.c
+@@ -56,13 +56,21 @@
+  * [including the GNU Public Licence.]
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include <openssl/crypto.h>
+ #include "cryptlib.h"
+ #include <openssl/lhash.h>
+ #include <openssl/bn.h>
+ #include <openssl/rsa.h>
++#ifndef NBL
+ #include <openssl/rand.h>
++#else
++/* NBL has no random source: the paddings that need one are not linked */
++#endif
+ #ifndef OPENSSL_NO_ENGINE
+ #include <openssl/engine.h>
+ #endif
+diff -ru a/crypto/rsa/rsa_none.c b/crypto/rsa/rsa_none.c
+--- a/crypto/rsa/rsa_none.c
++++ b/crypto/rsa/rsa_none.c
+@@ -56,11 +56,19 @@
+  * [including the GNU Public Licence.]
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include "cryptlib.h"
+ #include <openssl/bn.h>
+ #include <openssl/rsa.h>
++#ifndef NBL
+ #include <openssl/rand.h>
++#else
++/* NBL has no random source: the paddings that need one are not linked */
++#endif
+ 
+ int RSA_padding_add_none(unsigned char *to, int tlen,
+ 	const unsigned char *from, int flen)
+diff -ru a/crypto/rsa/rsa_pk1.c b/crypto/rsa/rsa_pk1.c
+--- a/crypto/rsa/rsa_pk1.c
++++ b/crypto/rsa/rsa_pk1.c
+@@ -56,11 +56,19 @@
+  * [including the GNU Public Licence.]
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
+ #include "cryptlib.h"
+ #include <openssl/bn.h>
+ #include <openssl/rsa.h>
++#ifndef NBL
+ #include <openssl/rand.h>
++#else
++/* NBL has no random source: the paddings that need one are not linked */
++#endif
+ 
+ int RSA_padding_add_PKCS1_type_1(unsigned char *to, int tlen,
+ 	     const unsigned char *from, int flen)
