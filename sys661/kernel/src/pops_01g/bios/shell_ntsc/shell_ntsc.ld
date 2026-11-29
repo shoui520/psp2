@@ -137,6 +137,7 @@ SECTIONS
 		. = 0x0020;
 		*snd_vm.o(COMMON)
 		. = 0x0050;
+		*spu_init.o(.bss)
 		*spu_init.o(COMMON)
 
 		/* Static .bss in TU order (0x80050FB0..0x80057280) */

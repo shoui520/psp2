@@ -36,7 +36,9 @@ SpuSetTransferMode(long mode)
 u_long
 SpuSetTransferStartAddr(u_long addr)
 {
-	if (addr > 0x7f000 || addr < 0x1000)
+	if (addr > 0x7f000)
+		return 0;
+	if (addr < 0x1000)
 		return 0;
 	if ((addr & 7) != 0)
 		addr = (addr + 8) & ~4UL;

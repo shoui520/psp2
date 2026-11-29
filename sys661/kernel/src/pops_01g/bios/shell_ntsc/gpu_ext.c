@@ -16,19 +16,19 @@ SetDefDrawEnv(DRAWENV *env, int x, int y, int w, int h)
 	env->clip.y = y;
 	env->clip.w = w;
 	env->clip.h = h;
-	env->ofs[0] = x;
-	env->ofs[1] = y;
 	env->tw.x = 0;
 	env->tw.y = 0;
 	env->tw.w = 0;
 	env->tw.h = 0;
-	env->tpage = 0x0a;
 	env->dtd = 1;
-	env->dfe = (mode == 0) ? (h <= 256) : (h <= 288);
-	env->isbg = 0;
 	env->r0 = 0;
 	env->g0 = 0;
 	env->b0 = 0;
+	env->dfe = (mode != 0) ? (h <= 288) : (h <= 256);
+	env->ofs[0] = x;
+	env->ofs[1] = y;
+	env->isbg = 0;
+	env->tpage = 0x0a;
 	return env;
 }
 
@@ -43,8 +43,8 @@ SetDefDispEnv(DISPENV *env, int x, int y, int w, int h)
 	env->screen.y = 0;
 	env->screen.w = 0;
 	env->screen.h = 0;
-	env->isinter = 0;
 	env->isrgb24 = 0;
+	env->isinter = 0;
 	env->pad1 = 0;
 	env->pad0 = 0;
 	return env;

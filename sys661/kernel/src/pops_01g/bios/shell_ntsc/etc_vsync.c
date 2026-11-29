@@ -47,8 +47,11 @@ VSync(int mode)
 	if (mode == 1)
 		return elapsed;
 
-	v_wait(mode > 0 ? g_lastVSync + mode - 1 : g_lastVSync,
-	       (mode > 0 ? mode - 1 : 0) << 15);
+	{
+		int target = (mode > 0) ? (g_lastVSync + mode - 1) : g_lastVSync;
+		int t = (mode > 0) ? (mode - 1) : 0;
+		v_wait(target, t << 15);
+	}
 
 	stat = *g_gpuStat;
 	v_wait(g_vsyncCount + 1, 0x8000);

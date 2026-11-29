@@ -24,10 +24,10 @@ static u_short g_asciiPunctTbl[33] = {
 	0x8150,
 };
 
-u_short
+int
 _ascii2sjis(u_char c)
 {
-	int range = 0;
+	int range;
 	int sub = 0;
 
 	if (c >= 0x20 && c <= 0x2f) {

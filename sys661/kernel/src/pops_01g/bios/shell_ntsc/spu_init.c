@@ -40,13 +40,13 @@ SpuInit(void)
 
 	_spu_init();
 	g_spuFd = _spu_open("spu0", 3);
-	g_spuRevAttr.feedback = 0;
-	g_spuRevOn = 0;
-	g_spuTransType = 0;
 	g_spuRevAttr.mode = 0;
 	g_spuRevAttr.depth_l = 0;
 	g_spuRevAttr.depth_r = 0;
 	g_spuRevAttr.delay = 0;
+	g_spuRevAttr.feedback = 0;
+	g_spuRevOn = 0;
+	g_spuTransType = 0;
 	mode = 1;
 	_spu_ioctl(g_spuFd, 33, &mode);
 	g_spuInTransfer = 1;
@@ -70,8 +70,11 @@ SpuIsTransferCompleted(long flag)
 
 	done = TestEvent(g_spuDmaEvent);
 	if (flag == 1) {
-		while (done == 0)
-			done = TestEvent(g_spuDmaEvent);
+		if (done == 0) {
+			do {
+				done = TestEvent(g_spuDmaEvent);
+			} while (done == 0);
+		}
 		g_spuInTransfer = 1;
 		return done;
 	}
