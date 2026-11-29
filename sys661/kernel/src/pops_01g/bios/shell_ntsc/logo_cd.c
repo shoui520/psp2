@@ -5,6 +5,8 @@
 
 #include "psx_shell.h"
 
+extern int cd_cmd_read(int count, void *buf, int mode);
+
 static u_long g_cdEvAck;
 static u_long g_cdEvComp;
 static u_long g_cdEvReady;

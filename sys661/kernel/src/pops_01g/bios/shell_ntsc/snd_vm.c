@@ -222,7 +222,7 @@ vm_select_vab(short vabid, short prog)
 }
 
 /* 0x80034D50 */
-void
+int
 SsVmInit(char voices)
 {
 	u_short i;

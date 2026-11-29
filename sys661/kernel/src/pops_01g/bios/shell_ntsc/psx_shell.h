@@ -170,7 +170,6 @@ extern int Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy,
 
 /* libcd */
 extern int cd_cmd_seekl(u_char *loc);
-extern int cd_cmd_read(u_char count, void *buf, int mode);
 extern void cd_low_init(void);
 extern int cd_irq_handler1(void);
 extern int cd_irq_verifier1(void);
@@ -186,7 +185,7 @@ extern void SsSetSerialVol(char s_num, short voll, short volr);
 extern void SsSetSerialAttr(char s_num, char attr, char mode);
 extern void SsSetMute(char mode);
 extern void SpuInit(void);
-extern void SsVmInit(char voices);
+extern int SsVmInit(char voices);
 extern short SsVabOpen(u_char *addr, void *buf);
 extern int SsVmKeyOn(short seq, short vabid, short prog, short note, short vol, char pan);
 extern void SsVmFlush(void);

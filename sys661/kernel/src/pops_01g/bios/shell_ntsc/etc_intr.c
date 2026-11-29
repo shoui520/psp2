@@ -5,10 +5,10 @@
 
 #include "psx_shell.h"
 
-extern void EnterCriticalSection(void);
+extern int EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern void ReturnFromException(void);
-extern void HookEntryInt(void *jmpbuf);
+extern int HookEntryInt(void *jmpbuf);
 extern void ResetEntryInt(void);
 extern void _96_remove(void *arg);
 extern void ChangeClearRCnt(int t, int flag);
