@@ -1,0 +1,27 @@
+--- a/lib/libc/stdlib/unsetenv.c
++++ b/lib/libc/stdlib/unsetenv.c
+@@ -57,7 +57,7 @@
+  * unsetenv(name) --
+  *	Delete environmental variable "name".
+  */
+-int
++void
+ unsetenv(name)
+ 	const char *name;
+ {
+@@ -68,7 +68,7 @@
+ 
+ 	if (name == NULL || *name == '\0' || strchr(name, '=') != NULL) {
+ 		errno = EINVAL;
+-		return -1;
++		return;
+ 	}
+ 
+ 	rwlock_wrlock(&__environ_lock);
+@@ -77,6 +77,4 @@
+ 			if (!(*p = *(p + 1)))
+ 				break;
+ 	rwlock_unlock(&__environ_lock);
+-
+-	return 0;
+ }

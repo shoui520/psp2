@@ -1,5 +1,5 @@
-NetBSD 4.0 (for NBL)
-====================
+NetBSD 4.0 (for NBL and libsonyc)
+=================================
 
 NBL's ARM cache and TLB code: three of NetBSD's `sys/arch/arm/arm` files linked whole into
 stage 2, after the exception reports and before the cache setup that fills their variables:
@@ -21,5 +21,24 @@ build's `machine`). Left out: every other file of the release.
 
 Built by the NBL build (`cp/nbl/Makefile`) for the ARM1136 (`-mcpu=arm1136j-s`, so that
 `asm.h`'s `RET` is `bx lr` as in stage 2): each file then assembles to the original's bytes.
+
+libsonyc
+--------
+
+The CP's C library, libsonyc.so (NetBSD 3.1's libc on Linux's system calls,
+`contrib/cp/netbsd-3.1`), has some sources of later revisions; 18 of them are this release's
+by the revisions its `.ident` section lists: `gen/_vwarnx.c`, `_warnx.c`, `errlist.c`,
+`execl.c`, `execle.c`, `execlp.c`, `execv.c`, `fts.c`, `glob.c`, `nftw.c`, `popen.c`,
+`syslog.c`, `net/ip6opt.c`, `rthdr.c`, `stdio/perror.c`, `stdlib/unsetenv.c`,
+`string/strerror.c` and `strerror_r.c` (of `lib/libc`), with the private headers they read
+from their own release (`include/namespace.h`, `include/extern.h`, `stdlib/local.h`): 21
+files.
+
+Upstream: the same release's `src.tgz` (`NetBSD-4.0/source/sets/src.tgz`, sha256
+6d0f598063b0ca4fd1ae14149fa2b5d5994c243316744644b85339e522327ebb). Files unchanged.
+
+Built by `cp/lib/libsonyc/Makefile`, with Sony's changes as a patch
+(`cp/lib/libsonyc/netbsd-4.0-libsonyc.patch`); `fts.c`, `glob.c`, `nftw.c` and `syslog.c` are
+not built yet (they need this release's `fts.h`, `glob.h`, `ftw.h` and `syslog.h`).
 
 License: the BSD licenses in the files (`LICENSE`).

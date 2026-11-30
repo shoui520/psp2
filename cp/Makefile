@@ -36,6 +36,8 @@
 #   programs  $(OUT)/confidential/sony/bin/<program>/*.o: Sony's programs of /confidential
 #             (confidential/Makefile), compiled against libsonyc's headers (lib/libsonyc),
 #             OpenSSL 0.9.8g's and zlib 1.2.3's (contrib/cp); not linked yet
+#   libsonyc  $(OUT)/libsonyc/obj/*.o: the C library's NetBSD sources (lib/libsonyc/Makefile);
+#             Sony's own sources are not written, the library is not linked yet
 #
 # Still skeletons: SCEI's programs, the file system images and the package.
 
@@ -143,7 +145,11 @@ programs: $(SSL_INCLUDE)/.installed
 	$(MAKE) -C confidential CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/confidential INCLUDE=$(OUT)/libsonyc/include SSL_INCLUDE=$(SSL_INCLUDE)
 
+libsonyc:
+	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/libsonyc headers startfiles objects
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc clean

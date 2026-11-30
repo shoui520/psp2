@@ -1,3 +1,20 @@
+--- a/include/assert.h
++++ b/include/assert.h
+@@ -55,12 +55,10 @@
+ #else /* !NDEBUG */
+ # if __STDC__
+ #  define assert(e)							\
+-	((e) ? __static_cast(void,0) : __assert13(__FILE__, __LINE__,	\
+-	                                          __assert_function__, #e))
++	((e) ? __static_cast(void,0) : __assert(__FILE__, __LINE__, #e))
+ # else	/* PCC */
+ #  define assert(e)							\
+-	((e) ? __static_cast(void,0) : __assert13(__FILE__, __LINE__,	\
+-	                                          __assert_function__, "e"))
++	((e) ? __static_cast(void,0) : __assert(__FILE__, __LINE__, "e"))
+ # endif /* !__STDC__ */
+ #endif /* NDEBUG */
+ 
 --- a/include/errno.h
 +++ b/include/errno.h
 @@ -50,8 +50,8 @@
@@ -11,6 +28,96 @@
  #endif
  __END_DECLS
  
+--- a/include/netdb.h
++++ b/include/netdb.h
+@@ -125,9 +125,11 @@
+ #endif
+ #endif
+ 
++/* libsonyc: h_errno is reached through a call, which a thread library replaces */
+ __BEGIN_DECLS
+-extern int h_errno;
++int *addr_of_h_errno(void);
+ __END_DECLS
++#define	h_errno	(*addr_of_h_errno())
+ 
+ /*
+  * Structures returned by network data base library.  All addresses are
+@@ -228,20 +230,21 @@
+  */
+ #if (_POSIX_C_SOURCE - 0) >= 200112L || (_XOPEN_SOURCE - 0) >= 520 || \
+     defined(_NETBSD_SOURCE)
+-#define	EAI_ADDRFAMILY	 1	/* address family for hostname not supported */
+-#define	EAI_AGAIN	 2	/* temporary failure in name resolution */
+-#define	EAI_BADFLAGS	 3	/* invalid value for ai_flags */
+-#define	EAI_FAIL	 4	/* non-recoverable failure in name resolution */
+-#define	EAI_FAMILY	 5	/* ai_family not supported */
+-#define	EAI_MEMORY	 6	/* memory allocation failure */
+-#define	EAI_NODATA	 7	/* no address associated with hostname */
+-#define	EAI_NONAME	 8	/* hostname nor servname provided, or not known */
+-#define	EAI_SERVICE	 9	/* servname not supported for ai_socktype */
+-#define	EAI_SOCKTYPE	10	/* ai_socktype not supported */
+-#define	EAI_SYSTEM	11	/* system error returned in errno */
+-#define	EAI_BADHINTS	12
+-#define	EAI_PROTOCOL	13
+-#define	EAI_MAX		14
++/* libsonyc: the GNU library's numbers */
++#define	EAI_BADFLAGS	 -1	/* invalid value for ai_flags */
++#define	EAI_NONAME	 -2	/* hostname nor servname provided, or not known */
++#define	EAI_AGAIN	 -3	/* temporary failure in name resolution */
++#define	EAI_FAIL	 -4	/* non-recoverable failure in name resolution */
++#define	EAI_NODATA	 -5	/* no address associated with hostname */
++#define	EAI_FAMILY	 -6	/* ai_family not supported */
++#define	EAI_SOCKTYPE	 -7	/* ai_socktype not supported */
++#define	EAI_SERVICE	 -8	/* servname not supported for ai_socktype */
++#define	EAI_ADDRFAMILY	 -9	/* address family for hostname not supported */
++#define	EAI_MEMORY	-10	/* memory allocation failure */
++#define	EAI_SYSTEM	-11	/* system error returned in errno */
++#define	EAI_BADHINTS	-12
++#define	EAI_PROTOCOL	-13
++#define	EAI_MAX		-15
+ #endif /* _POSIX_C_SOURCE >= 200112 || _XOPEN_SOURCE >= 520 || _NETBSD_SOURCE */
+ 
+ /*
+@@ -330,6 +333,17 @@
+ struct servent	*getservbyport(int, const char *);
+ struct servent	*getservent(void);
+ #if defined(_NETBSD_SOURCE)
++/* libsonyc: the reentrant calls as the GNU library has them */
++int		getprotobyname_r(const char *, struct protoent *, char *, size_t,
++		    struct protoent **);
++int		getprotobynumber_r(int, struct protoent *, char *, size_t,
++		    struct protoent **);
++int		getprotoent_r(struct protoent *, char *, size_t, struct protoent **);
++int		getservbyname_r(const char *, const char *, struct servent *, char *,
++		    size_t, struct servent **);
++int		getservbyport_r(int, const char *, struct servent *, char *, size_t,
++		    struct servent **);
++int		getservent_r(struct servent *, char *, size_t, struct servent **);
+ void		herror(const char *);
+ const char	*hstrerror(int);
+ #endif
+--- a/include/resolv.h
++++ b/include/resolv.h
+@@ -186,6 +186,7 @@
+ 		char	pad[72 - 4*sizeof (int) - 2*sizeof (void *)];
+ 		struct {
+ 			u_int16_t		nscount;
++			char			reserved[30];	/* libsonyc */
+ 			u_int16_t		nstimes[MAXNS];	/* ms. */
+ 			int			nssocks[MAXNS];
+ 			struct __res_state_ext *ext;	/* extention for IPv6 */
+--- a/include/rpc/rpc.h
++++ b/include/rpc/rpc.h
+@@ -77,7 +77,7 @@
+ #include <rpc/rpcent.h>
+ 
+ __BEGIN_DECLS
+-extern int get_myaddress(struct sockaddr_in *);
++extern void get_myaddress(struct sockaddr_in *);
+ extern int bindresvport(int, struct sockaddr_in *);
+ extern int registerrpc(int, int, int, char *(*)(char [UDPMSGSIZE]),
+     xdrproc_t, xdrproc_t);
 --- a/include/signal.h
 +++ b/include/signal.h
 @@ -91,67 +91,16 @@
@@ -164,6 +271,1513 @@
  #endif
  
  #ifndef __AUDIT__
+@@ -319,6 +319,7 @@
+ int	 initgroups(const char *, gid_t);
+ int	 iruserok(u_int32_t, int, const char *, const char *);
+ int      issetugid(void);
++#define	 issetugid()	0		/* libsonyc: Linux has none */
+ int	 nfssvc(int, void *);
+ int	 profil(char *, size_t, u_long, u_int);
+ #ifndef __PSIGNAL_DECLARED
+--- a/lib/libc/compat-43/setpgrp.c
++++ b/lib/libc/compat-43/setpgrp.c
+@@ -42,7 +42,7 @@
+ #include <unistd.h>
+ 
+ int
+-setpgrp(pid_t pid, pid_t pgid)
++setpgrp(void)
+ {
+-	return(setpgid(pid, pgid));
++	return(setpgid(0, 0));
+ }
+--- a/lib/libc/gen/alarm.c
++++ b/lib/libc/gen/alarm.c
+@@ -59,8 +59,8 @@
+ 	timerclear(&itp->it_interval);
+ 	itp->it_value.tv_sec = secs;
+ 	itp->it_value.tv_usec = 0;
+-	if (setitimer(ITIMER_REAL, itp, &oitv) == -1)
+-		return (unsigned int) -1;
++	if (setitimer(ITIMER_REAL, itp, &oitv) < 0)
++		return 0;
+ 	if (oitv.it_value.tv_usec)
+ 		oitv.it_value.tv_sec++;
+ 	return (unsigned int)oitv.it_value.tv_sec;
+--- a/lib/libc/gen/nice.c
++++ b/lib/libc/gen/nice.c
+@@ -57,12 +57,18 @@
+ 	int incr;
+ {
+ 	int prio;
++	int saved_errno;
+ 
++	saved_errno = errno;
+ 	errno = 0;
+ 	prio = getpriority(PRIO_PROCESS, 0);
+ 	if (prio == -1 && errno)
+ 		return (-1);
+-	if (setpriority(PRIO_PROCESS, 0, prio + incr) != 0)
++	errno = saved_errno;
++	if (setpriority(PRIO_PROCESS, 0, prio + incr) == -1) {
++		if (errno == EACCES)
++			errno = EPERM;
+ 		return (-1);
++	}
+ 	return (getpriority(PRIO_PROCESS, 0));
+ }
+--- a/lib/libc/gen/scandir.c
++++ b/lib/libc/gen/scandir.c
+@@ -54,6 +54,7 @@
+ #include <dirent.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include "reentrant.h"
+ 
+ #ifdef __weak_alias
+ __weak_alias(scandir,_scandir)
+@@ -71,6 +72,48 @@
+ 	((sizeof(struct dirent) - sizeof(dp)->d_name) +			\
+ 	    (((dp)->d_namlen + 1 + 3) &~ 3))
+ 
++/* libsonyc: what is to be freed when the thread is cancelled in scandir() */
++struct scandir_cancel_struct {
++	size_t cnt;
++	void *v;
++	DIR *dp;
++};
++
++void __scandir_cancel_handler(void *) __attribute__((__visibility__("hidden")));
++void __scandir64_cancel_handler(void *) __attribute__((__visibility__("hidden")));
++
++/*
++ * libsonyc: what a cancelled scandir() leaves is given back, the names and the
++ * directory (the second is scandir64()'s).
++ */
++void
++__scandir64_cancel_handler(arg)
++	void *arg;
++{
++	struct scandir_cancel_struct *cp = arg;
++	size_t i;
++	void **v = cp->v;
++
++	for (i = 0; i < cp->cnt; ++i)
++		free(v[i]);
++	free(v);
++	(void)closedir(cp->dp);
++}
++
++void
++__scandir_cancel_handler(arg)
++	void *arg;
++{
++	struct scandir_cancel_struct *cp = arg;
++	size_t i;
++	void **v = cp->v;
++
++	for (i = 0; i < cp->cnt; ++i)
++		free(v[i]);
++	free(v);
++	(void)closedir(cp->dp);
++}
++
+ int
+ scandir(dirname, namelist, select, dcomp)
+ 	const char *dirname;
+@@ -79,28 +122,30 @@
+ 	int (*dcomp) __P((const void *, const void *));
+ {
+ 	struct dirent *d, *p, **names, **newnames;
+-	size_t nitems, arraysz;
+-	struct stat stb;
++	size_t arraysz, dsize;
++	struct scandir_cancel_struct c;
+ 	DIR *dirp;
++	int save;
+ 
+ 	_DIAGASSERT(dirname != NULL);
+ 	_DIAGASSERT(namelist != NULL);
+ 
++	save = errno;
++	errno = 0;
+ 	if ((dirp = opendir(dirname)) == NULL)
+ 		return (-1);
+-	if (fstat(dirp->dd_fd, &stb) < 0)
+-		goto bad;
+ 
+-	/*
+-	 * estimate the array size by taking the size of the directory file
+-	 * and dividing it by a multiple of the minimum size entry. 
+-	 */
+-	arraysz = (size_t)(stb.st_size / 24);
++	c.dp = dirp;
++	c.v = NULL;
++	__libc_cleanup_push(__scandir_cancel_handler, &c);
++
++	arraysz = 15;
+ 	names = malloc(arraysz * sizeof(struct dirent *));
+ 	if (names == NULL)
+ 		goto bad;
++	c.cnt = 0;
++	c.v = names;
+ 
+-	nitems = 0;
+ 	while ((d = readdir(dirp)) != NULL) {
+ 		if (select != NULL && !(*select)(d))
+ 			continue;	/* just selected names */
+@@ -109,41 +154,46 @@
+ 		 * Check to make sure the array has space left and
+ 		 * realloc the maximum size.
+ 		 */
+-		if (nitems >= arraysz) {
+-			if (fstat(dirp->dd_fd, &stb) < 0)
+-				goto bad2;	/* just might have grown */
+-			arraysz = (size_t)(stb.st_size / 12);
++		if (c.cnt == arraysz) {
++			arraysz *= 2;
+ 			newnames = realloc(names,
+ 			    arraysz * sizeof(struct dirent *));
+ 			if (newnames == NULL)
+ 				goto bad2;
+ 			names = newnames;
++			c.v = names;
+ 		}
+ 
+ 		/*
+-		 * Make a minimum size copy of the data
++		 * Make a copy of the data
+ 		 */
+-		p = (struct dirent *)malloc(DIRSIZ(d));
++		dsize = &d->d_name[strlen(d->d_name)] - (char *)(void *)d + 1;
++		p = (struct dirent *)malloc(sizeof(struct dirent));
+ 		if (p == NULL)
+ 			goto bad2;
+ 		p->d_fileno = d->d_fileno;
++		p->d_off = d->d_off;
+ 		p->d_reclen = d->d_reclen;
+ 		p->d_type = d->d_type;
+-		p->d_namlen = d->d_namlen;
+-		memmove(p->d_name, d->d_name, (size_t)(p->d_namlen + 1));
+-		names[nitems++] = p;
++		memmove(p->d_name, d->d_name, dsize);
++		names[c.cnt++] = p;
+ 	}
+ 	closedir(dirp);
+-	if (nitems && dcomp != NULL)
+-		qsort(names, nitems, sizeof(struct dirent *), dcomp);
++	if (errno != 0)
++		goto bad2;
++	if (c.cnt && dcomp != NULL)
++		qsort(names, c.cnt, sizeof(struct dirent *), dcomp);
+ 	*namelist = names;
+-	return (nitems);
++	errno = save;
++	__libc_cleanup_pop(0);
++	return (c.cnt);
+ 
+ bad2:
+-	while (nitems-- > 0)
+-		free(names[nitems]);
++	while (c.cnt-- > 0)
++		free(names[c.cnt]);
+ 	free(names);
+ bad:
++	__libc_cleanup_pop(0);
+ 	closedir(dirp);
+ 	return (-1);
+ }
+--- a/lib/libc/include/reentrant.h
++++ b/lib/libc/include/reentrant.h
+@@ -202,6 +202,10 @@
+ #define	thr_keydelete(k)	__libc_thr_keydelete((k))
+ 
+ __BEGIN_DECLS
++/* libsonyc: what a cancelled thread is to do first; nothing without threads */
++void	__libc_cleanup_push(void (*)(void *), void *);
++void	__libc_cleanup_pop(int);
++
+ int	__libc_thr_once(once_t *, void (*)(void));
+ int	__libc_thr_sigsetmask(int, const sigset_t *, sigset_t *);
+ thr_t	__libc_thr_self(void);
+--- a/lib/libc/net/getaddrinfo.c
++++ b/lib/libc/net/getaddrinfo.c
+@@ -83,6 +83,7 @@
+ #endif /* LIBC_SCCS and not lint */
+ 
+ #include "namespace.h"
++#include "reentrant.h"
+ #include <sys/types.h>
+ #include <sys/param.h>
+ #include <sys/socket.h>
+@@ -250,22 +251,29 @@
+ static int res_querydomainN(const char *, const char *,
+ 	struct res_target *, res_state);
+ 
+-static const char * const ai_errlist[] = {
+-	"Success",
+-	"Address family for hostname not supported",	/* EAI_ADDRFAMILY */
+-	"Temporary failure in name resolution",		/* EAI_AGAIN      */
+-	"Invalid value for ai_flags",		       	/* EAI_BADFLAGS   */
+-	"Non-recoverable failure in name resolution", 	/* EAI_FAIL       */
+-	"ai_family not supported",			/* EAI_FAMILY     */
+-	"Memory allocation failure", 			/* EAI_MEMORY     */
+-	"No address associated with hostname", 		/* EAI_NODATA     */
+-	"hostname nor servname provided, or not known",	/* EAI_NONAME     */
+-	"servname not supported for ai_socktype",	/* EAI_SERVICE    */
+-	"ai_socktype not supported", 			/* EAI_SOCKTYPE   */
+-	"System error returned in errno", 		/* EAI_SYSTEM     */
+-	"Invalid value for hints",			/* EAI_BADHINTS	  */
+-	"Resolved protocol is unknown",			/* EAI_PROTOCOL   */
+-	"Unknown error", 				/* EAI_MAX        */
++#ifdef _REENTRANT
++/* libsonyc: one look-up through the name services at a time */
++static mutex_t explore_fqdn_mutex = MUTEX_INITIALIZER;
++#endif
++
++/* libsonyc: the messages by their codes, the GNU library's */
++struct {
++	int code;
++	const char *msg;
++} ai_errlist[] __attribute__((__visibility__("hidden"))) = {
++	{ EAI_MAX, "no error" },
++	{ EAI_ADDRFAMILY, "Address family for hostname not supported" },
++	{ EAI_AGAIN, "Temporary failure in name resolution" },
++	{ EAI_BADFLAGS, "Bad value for ai_flags" },
++	{ EAI_FAIL, "Non-recoverable failure in name resolution" },
++	{ EAI_FAMILY, "ai_family not supported" },
++	{ EAI_MEMORY, "Memory allocation failure" },
++	{ EAI_NODATA, "No address associated with hostname" },
++	{ EAI_NONAME, "Name or service not known" },
++	{ EAI_SERVICE, "Servname not supported for ai_socktype" },
++	{ EAI_SOCKTYPE, "ai_socktype not supported" },
++	{ EAI_SYSTEM, "System error" },
++	{ 0, NULL }
+ };
+ 
+ /* XXX macros that make external reference is BAD. */
+@@ -312,9 +320,13 @@
+ const char *
+ gai_strerror(int ecode)
+ {
+-	if (ecode < 0 || ecode > EAI_MAX)
+-		ecode = EAI_MAX;
+-	return ai_errlist[ecode];
++	int i;
++
++	for (i = 0; ai_errlist[i].msg != NULL; i++) {
++		if (ecode == ai_errlist[i].code)
++			return ai_errlist[i].msg;
++	}
++	return "Unknown error";
+ }
+ 
+ void
+@@ -581,8 +593,11 @@
+ 	/*
+ 	 * if the servname does not match socktype/protocol, ignore it.
+ 	 */
+-	if (get_portmatch(pai, servname) != 0)
++	mutex_lock(&explore_fqdn_mutex);
++	if (get_portmatch(pai, servname) != 0) {
++		mutex_unlock(&explore_fqdn_mutex);
+ 		return 0;
++	}
+ 
+ 	switch (nsdispatch(&result, dtab, NSDB_HOSTS, "getaddrinfo",
+ 			default_dns_files, hostname, pai)) {
+@@ -605,12 +620,14 @@
+ 	}
+ 
+ 	*res = result;
++	mutex_unlock(&explore_fqdn_mutex);
+ 
+ 	return 0;
+ 
+ free:
+ 	if (result)
+ 		freeaddrinfo(result);
++	mutex_unlock(&explore_fqdn_mutex);
+ 	return error;
+ }
+ 
+@@ -874,7 +891,6 @@
+ 	memcpy(ai, pai, sizeof(struct addrinfo));
+ 	ai->ai_addr = (struct sockaddr *)(void *)(ai + 1);
+ 	memset(ai->ai_addr, 0, (size_t)afd->a_socklen);
+-	ai->ai_addr->sa_len = afd->a_socklen;
+ 	ai->ai_addrlen = afd->a_socklen;
+ #if defined (__alpha__) || (defined(__i386__) && defined(_LP64)) || defined(__sparc64__)
+ 	ai->__ai_pad0 = 0;
+--- a/lib/libc/net/getnameinfo.c
++++ b/lib/libc/net/getnameinfo.c
+@@ -147,6 +147,8 @@
+ {
+ 	const struct afd *afd;
+ 	struct servent *sp;
++	struct servent servent;
++	char servbuf[1024];
+ 	struct hostent *hp;
+ 	u_short port;
+ 	int family, i;
+@@ -194,8 +196,9 @@
+ 		if (flags & NI_NUMERICSERV)
+ 			sp = NULL;
+ 		else {
+-			sp = getservbyport(port,
+-				(flags & NI_DGRAM) ? "udp" : "tcp");
++			getservbyport_r(port,
++				(flags & NI_DGRAM) ? "udp" : "tcp",
++				&servent, servbuf, sizeof(servbuf), &sp);
+ 		}
+ 		if (sp) {
+ 			if (strlen(sp->s_name) + 1 > servlen)
+--- a/lib/libc/net/getprotobyname_r.c
++++ b/lib/libc/net/getprotobyname_r.c
+@@ -46,10 +46,6 @@
+ 
+ #include "protoent.h"
+ 
+-#ifdef __weak_alias
+-__weak_alias(getprotobyname_r,_getprotobyname_r)
+-#endif
+-
+ struct protoent *
+ getprotobyname_r(const char *name, struct protoent *pr,
+     struct protoent_data *pd)
+--- a/lib/libc/net/getprotobynumber_r.c
++++ b/lib/libc/net/getprotobynumber_r.c
+@@ -44,10 +44,6 @@
+ 
+ #include "protoent.h"
+ 
+-#ifdef __weak_alias
+-__weak_alias(getprotobynumber_r,_getprotobynumber_r)
+-#endif
+-
+ struct protoent *
+ getprotobynumber_r(int proto, struct protoent *pr, struct protoent_data *pd)
+ {
+--- a/lib/libc/net/getprotoent_r.c
++++ b/lib/libc/net/getprotoent_r.c
+@@ -47,12 +47,6 @@
+ 
+ #include "protoent.h"
+ 
+-#ifdef __weak_alias
+-__weak_alias(endprotoent_r,_endprotoent_r)
+-__weak_alias(getprotoent_r,_getprotoent_r)
+-__weak_alias(setprotoent_r,_setprotoent_r)
+-#endif
+-
+ void
+ setprotoent_r(int f, struct protoent_data *pd)
+ {
+--- a/lib/libc/net/getservbyname_r.c
++++ b/lib/libc/net/getservbyname_r.c
+@@ -45,10 +45,6 @@
+ 
+ #include "servent.h"
+ 
+-#ifdef __weak_alias
+-__weak_alias(getservbyname_r,_getservbyname_r)
+-#endif
+-
+ struct servent *
+ getservbyname_r(const char *name, const char *proto, struct servent *sp,
+     struct servent_data *sd)
+--- a/lib/libc/net/getservbyport_r.c
++++ b/lib/libc/net/getservbyport_r.c
+@@ -44,10 +44,6 @@
+ 
+ #include "servent.h"
+ 
+-#ifdef __weak_alias
+-__weak_alias(getservbyport_r,_getservbyport_r)
+-#endif
+-
+ struct servent *
+ getservbyport_r(int port, const char *proto, struct servent *sp,
+     struct servent_data *sd)
+--- a/lib/libc/net/getservent_r.c
++++ b/lib/libc/net/getservent_r.c
+@@ -47,12 +47,6 @@
+ 
+ #include "servent.h"
+ 
+-#ifdef __weak_alias
+-__weak_alias(endservent_r,_endservent_r)
+-__weak_alias(getservent_r,_getservent_r)
+-__weak_alias(setservent_r,_setservent_r)
+-#endif
+-
+ void
+ setservent_r(int f, struct servent_data *sd)
+ {
+--- a/lib/libc/net/protoent.h
++++ b/lib/libc/net/protoent.h
+@@ -48,6 +48,21 @@
+ 	void *dummy;
+ };
+ 
++/*
++ * libsonyc: the public calls of these names are the GNU library's (a buffer and its
++ * size, the entry returned through a pointer); NetBSD's own, below, are the library's.
++ */
++#undef getprotoent_r
++#define getprotoent_r	_bsd_getprotoent_r
++#undef getprotobyname_r
++#define getprotobyname_r	_bsd_getprotobyname_r
++#undef getprotobynumber_r
++#define getprotobynumber_r	_bsd_getprotobynumber_r
++#undef setprotoent_r
++#define setprotoent_r	_bsd_setprotoent_r
++#undef endprotoent_r
++#define endprotoent_r	_bsd_endprotoent_r
++
+ struct protoent	*getprotoent_r(struct protoent *, struct protoent_data *);
+ struct protoent	*getprotobyname_r(const char *,
+     struct protoent *, struct protoent_data *);
+--- a/lib/libc/net/rcmd.c
++++ b/lib/libc/net/rcmd.c
+@@ -140,12 +140,8 @@
+ 	 * RCMD_CMD environment.
+ 	 */
+ 	sp = getservbyname("shell", "tcp");
+-	if (sp != NULL && sp->s_port == rport)
+-		error = rshrcmd(ahost, (u_int32_t)rport,
+-		    locuser, remuser, cmd, fd2p, getenv("RCMD_CMD"));
+-	else
+-		error = resrcmd(res, ahost, (u_int32_t)rport,
+-		    locuser, remuser, cmd, fd2p);
++	error = resrcmd(res, ahost, (u_int32_t)rport,
++	    locuser, remuser, cmd, fd2p);
+ 	freeaddrinfo(res);
+ 	return (error);
+ }
+--- a/lib/libc/net/servent.h
++++ b/lib/libc/net/servent.h
+@@ -48,6 +48,21 @@
+ 	void *dummy;
+ };
+ 
++/*
++ * libsonyc: the public calls of these names are the GNU library's (a buffer and its
++ * size, the entry returned through a pointer); NetBSD's own, below, are the library's.
++ */
++#undef getservent_r
++#define getservent_r	_bsd_getservent_r
++#undef getservbyname_r
++#define getservbyname_r	_bsd_getservbyname_r
++#undef getservbyport_r
++#define getservbyport_r	_bsd_getservbyport_r
++#undef setservent_r
++#define setservent_r	_bsd_setservent_r
++#undef endservent_r
++#define endservent_r	_bsd_endservent_r
++
+ struct servent	*getservent_r(struct servent *, struct servent_data *);
+ struct servent	*getservbyname_r(const char *, const char *,
+     struct servent *, struct servent_data *);
+--- a/lib/libc/resolv/h_errno.c
++++ b/lib/libc/resolv/h_errno.c
+@@ -56,3 +56,12 @@
+ {
+ 	h_errno = res->res_h_errno = err;
+ }
++
++/* libsonyc: where h_errno is; the thread library has its own of this */
++int *addr_of_h_errno(void) __attribute__((__weak__));
++
++int *
++addr_of_h_errno(void)
++{
++	return &h_errno;
++}
+--- a/lib/libc/rpc/bindresvport.c
++++ b/lib/libc/rpc/bindresvport.c
+@@ -61,6 +61,11 @@
+ __weak_alias(bindresvport_sa,_bindresvport_sa)
+ #endif
+ 
++/* libsonyc: the ports tried, as the GNU library's bindresvport() tries them */
++#define STARTPORT	600
++#define ENDPORT		(IPPORT_RESERVED - 1)
++#define NPORTS		(ENDPORT - STARTPORT + 1)
++
+ /*
+  * Bind a socket to a privileged IP port
+  */
+@@ -90,6 +95,8 @@
+ 	u_int16_t *portp;
+ 	socklen_t salen;
+ 	int af;
++	u_int16_t port;
++	int i;
+ 
+ 	if (sa == NULL) {
+ 		salen = sizeof(myaddr);
+@@ -127,7 +134,6 @@
+ 		return (-1);
+ 	}
+ 	sa->sa_family = af;
+-	sa->sa_len = salen;
+ 
+ 	if (*portp == 0) {
+ 		socklen_t oldlen = sizeof(old);
+@@ -141,7 +147,26 @@
+ 			return (error);
+ 	}
+ 
++	port = ntohs(*portp);
++	if (port == 0) {
++		port = (getpid() % NPORTS) + STARTPORT;
++		brsin->sin_port = htons(port);
++	}
++	if (port >= IPPORT_RESERVED) {
++		port = (port % NPORTS) + STARTPORT;
++		brsin->sin_port = htons(port);
++	}
++
+ 	error = bind(sd, sa, salen);
++	for (i = 0; error < 0 && i < NPORTS; i++) {
++		port++;
++		if (errno != EADDRINUSE)
++			break;
++		brsin->sin_port = htons(port);
++		if (port >= IPPORT_RESERVED)
++			*portp = htons(STARTPORT);
++		error = bind(sd, sa, salen);
++	}
+ 
+ 	if (*portp == 0) {
+ 		int saved_errno = errno;
+--- a/lib/libc/rpc/clnt_bcast.c
++++ b/lib/libc/rpc/clnt_bcast.c
+@@ -169,7 +169,7 @@
+ 		    (ifap->ifa_flags & IFF_BROADCAST) &&
+ 		    ifap->ifa_broadaddr) {
+ 			memcpy(&bip->broadaddr, ifap->ifa_broadaddr,
+-			    (size_t)ifap->ifa_broadaddr->sa_len);
++			    sizeof(ifap->ifa_broadaddr));
+ 			gbsin = (struct sockaddr_in *)(void *)&bip->broadaddr;
+ 			gbsin->sin_port =
+ 			    ((struct sockaddr_in *)
+@@ -180,7 +180,6 @@
+ 			sin6 = (struct sockaddr_in6 *)(void *)&bip->broadaddr;
+ 			inet_pton(af, RPCB_MULTICAST_ADDR, &sin6->sin6_addr);
+ 			sin6->sin6_family = af;
+-			sin6->sin6_len = sizeof *sin6;
+ 			sin6->sin6_port =
+ 			    ((struct sockaddr_in6 *)
+ 			    (void *)res->ai_addr)->sin6_port;
+@@ -602,7 +601,7 @@
+ 						bsin->sin_port =
+ 						    htons((u_short)port);
+ 						taddr.len = taddr.maxlen = 
+-						    fdlist[i].raddr.ss_len;
++						    sizeof(fdlist[i].raddr);
+ 						taddr.buf = &fdlist[i].raddr;
+ 						done = (*eachresult)(resultsp,
+ 						    &taddr, fdlist[i].nconf);
+--- a/lib/libc/rpc/clnt_dg.c
++++ b/lib/libc/rpc/clnt_dg.c
+@@ -328,7 +328,6 @@
+ #endif
+ 	sigset_t newmask;
+ 	ssize_t recvlen = 0;
+-	struct timespec ts;
+ 
+ 	_DIAGASSERT(cl != NULL);
+ 
+@@ -394,8 +393,8 @@
+ 
+ 
+ 	for (;;) {
+-		TIMEVAL_TO_TIMESPEC(&retransmit_time, &ts);
+-		switch (pollts(&cu->pfdp, 1, &ts, maskp)) {
++		switch (poll(&cu->pfdp, 1, (int)((retransmit_time.tv_usec * 1000 +
++		    retransmit_time.tv_sec) * 1000))) {
+ 		case 0:
+ 			time_waited.tv_sec += retransmit_time.tv_sec;
+ 			time_waited.tv_usec += retransmit_time.tv_usec;
+--- a/lib/libc/rpc/getnetconfig.c
++++ b/lib/libc/rpc/getnetconfig.c
+@@ -141,10 +141,24 @@
+ static struct netconfig *dup_ncp __P((struct netconfig *));
+ 
+ 
+-static FILE *nc_file;		/* for netconfig db */
+ static struct netconfig_info	ni = { 0, 0, NULL, NULL};
+ 
+-#define MAXNETCONFIGLINE    1000
++#define MAXNETCONFIGLINE    40
++
++/* SCE: the netconfig db is built in, there is no /etc/netconfig */
++#define NC_DB_ENTRIES	    6
++
++static const char *nc_db[NC_DB_ENTRIES] = {
++	"udp6\ttpi_clts\tv\t\tinet6\tudp\t-\t- ",
++	"tcp6\ttpi_cots_ord\tv\t\tinet6\ttcp\t-\t- ",
++	"udp\ttpi_clts\tv\t\tinet\tudp\t-\t- ",
++	"tcp\ttpi_cots_ord\tv\t\tinet\ttcp\t-\t- ",
++	"rawip\ttpi_raw\t\t-\t\tinet\t-\t-\t- ",
++	"local\ttpi_cots_ord\tloopback\t-\t-\t-\t- "
++};
++static int nc_db_index;		/* next entry of the netconfig db */
++static int nc_db_opened;
++char nc_db_line[MAXNETCONFIGLINE];
+ 
+ #ifdef _REENTRANT
+ static thread_key_t nc_key;
+@@ -221,7 +235,8 @@
+ 	 * handle without reopening the netconfig db.
+ 	 */
+ 	ni.ref++;
+-	if ((nc_file != NULL) || (nc_file = fopen(NETCONFIG, "r")) != NULL) {
++	if (nc_db_opened == 0 || nc_db_opened == 1) {
++		nc_db_opened = 1;
+ 		nc_vars->valid = NC_VALID;
+ 		nc_vars->flag = 0;
+ 		nc_vars->nc_configs = ni.head;
+@@ -254,7 +269,7 @@
+ 	/*
+ 	 * Verify that handle is valid
+ 	 */
+-	if (ncp == NULL || nc_file == NULL) {
++	if (ncp == NULL) {
+ 		nc_error = NC_NOTINIT;
+ 		return (NULL);
+ 	}
+@@ -306,15 +321,11 @@
+ #endif
+ 
+ 	/*
+-	 * Read a line from netconfig file.
++	 * Read a line from netconfig db.
+ 	 */
+-	do {
+-		if (fgets(stringp, MAXNETCONFIGLINE, nc_file) == NULL) {
+-			free(stringp);
+-			ni.eof = 1;
+-			return (NULL);
+-		}
+-	} while (*stringp == '#');
++	strcpy(stringp, nc_db[nc_db_index++]);
++	if (nc_db_index == NC_DB_ENTRIES)
++		ni.eof = 1;
+ 
+ 	list = (struct netconfig_list *) malloc(sizeof (struct netconfig_list));
+ 	if (list == NULL) {
+@@ -408,8 +419,6 @@
+ 	}
+ 	free(nc_handlep);
+ 
+-	fclose(nc_file);
+-	nc_file = NULL;
+ 	return (0);
+ }
+ 
+@@ -425,7 +434,6 @@
+ getnetconfigent(netid)
+ 	char *netid;
+ {
+-	FILE *file;			/* NETCONFIG db's file pointer */
+ 	char *linep;			/* holds current netconfig line */
+ 	char *stringp;			/* temporary string pointer */
+ 	struct netconfig *ncp = NULL;   /* returned value */
+@@ -452,23 +460,15 @@
+ 			return(NULL);
+ 	}
+ 
+-	if ((file = fopen(NETCONFIG, "r")) == NULL)
+-	    return (NULL);
+-
+-	if ((linep = malloc(MAXNETCONFIGLINE)) == NULL) {
+-		fclose(file);
++	if ((linep = malloc(MAXNETCONFIGLINE)) == NULL)
+ 		return (NULL);
+-	}
+ 	do {
+ 		ptrdiff_t len;
+ 		char *tmpp;	/* tmp string pointer */
+ 
+-		do {
+-			if ((stringp = fgets(linep, MAXNETCONFIGLINE, file))
+-			    == NULL)
+-				break;
+-		} while (*stringp == '#');
+-		if (stringp == NULL)	/* eof */
++		stringp = linep = nc_db_line;
++		strcpy(linep, nc_db[nc_db_index++]);
++		if (nc_db_index == NC_DB_ENTRIES)	/* eof */
+ 			break;
+ 		if ((tmpp = strpbrk(stringp, "\t ")) == NULL) {
+ 					/* can't parse file */
+@@ -488,9 +488,6 @@
+ 			break;
+ 		}
+ 	} while (stringp != NULL);
+-	if (ncp == NULL)
+-		free(linep);
+-	fclose(file);
+ 	return(ncp);
+ }
+ 
+--- a/lib/libc/rpc/pmap_clnt.c
++++ b/lib/libc/rpc/pmap_clnt.c
+@@ -65,61 +65,67 @@
+ __weak_alias(pmap_unset,_pmap_unset)
+ #endif
+ 
++/*
++ * libsonyc: the port mapper is asked directly, over UDP, as before the transport
++ * independent RPC (4.4BSD's pmap_clnt.c); the socket goes with the client.
++ */
++static struct timeval timeout = { 5, 0 };
++static struct timeval tottimeout = { 60, 0 };
++
++/*
++ * Set a mapping between program,version and port.
++ * Calls the pmap service remotely to do the mapping.
++ */
+ bool_t
+ pmap_set(u_long program, u_long version, int protocol, int port)
+ {
++	struct sockaddr_in myaddress;
++	int socket = -1;
++	CLIENT *client;
++	struct pmap parms;
+ 	bool_t rslt;
+-	struct netbuf *na;
+-	struct netconfig *nconf;
+-	char buf[32];
+ 
+-	if ((protocol != IPPROTO_UDP) && (protocol != IPPROTO_TCP)) {
++	get_myaddress(&myaddress);
++	client = clntudp_bufcreate(&myaddress, PMAPPROG, PMAPVERS,
++	    timeout, &socket, RPCSMALLMSGSIZE, RPCSMALLMSGSIZE);
++	if (client == NULL)
+ 		return (FALSE);
+-	}
+-	nconf = __rpc_getconfip(protocol == IPPROTO_UDP ? "udp" : "tcp");
+-	if (nconf == NULL) {
++	parms.pm_prog = program;
++	parms.pm_vers = version;
++	parms.pm_prot = protocol;
++	parms.pm_port = port;
++	if (CLNT_CALL(client, PMAPPROC_SET, (xdrproc_t)xdr_pmap, &parms,
++	    (xdrproc_t)xdr_bool, &rslt, tottimeout) != RPC_SUCCESS) {
++		clnt_perror(client, "Cannot register service");
+ 		return (FALSE);
+ 	}
+-	snprintf(buf, sizeof buf, "0.0.0.0.%d.%d", 
+-	    (((u_int32_t)port) >> 8) & 0xff, port & 0xff);
+-	na = uaddr2taddr(nconf, buf);
+-	if (na == NULL) {
+-		freenetconfigent(nconf);
+-		return (FALSE);
+-	}
+-	rslt = rpcb_set((rpcprog_t)program, (rpcvers_t)version, nconf, na);
+-	free(na);
+-	freenetconfigent(nconf);
++	CLNT_DESTROY(client);
+ 	return (rslt);
+ }
+ 
+ /*
+- * Remove the mapping between program, version and port.
++ * Remove the mapping between program,version and port.
+  * Calls the pmap service remotely to do the un-mapping.
+  */
+ bool_t
+ pmap_unset(u_long program, u_long version)
+ {
+-	struct netconfig *nconf;
+-	bool_t udp_rslt = FALSE;
+-	bool_t tcp_rslt = FALSE;
++	struct pmap parms;
++	bool_t rslt;
++	struct sockaddr_in myaddress;
++	int socket = -1;
++	CLIENT *client;
+ 
+-	nconf = __rpc_getconfip("udp");
+-	if (nconf != NULL) {
+-		udp_rslt = rpcb_unset((rpcprog_t)program, (rpcvers_t)version,
+-		    nconf);
+-		freenetconfigent(nconf);
+-	}
+-	nconf = __rpc_getconfip("tcp");
+-	if (nconf != NULL) {
+-		tcp_rslt = rpcb_unset((rpcprog_t)program, (rpcvers_t)version,
+-		    nconf);
+-		freenetconfigent(nconf);
+-	}
+-	/*
+-	 * XXX: The call may still succeed even if only one of the
+-	 * calls succeeded.  This was the best that could be
+-	 * done for backward compatibility.
+-	 */
+-	return (tcp_rslt || udp_rslt);
++	get_myaddress(&myaddress);
++	client = clntudp_bufcreate(&myaddress, PMAPPROG, PMAPVERS,
++	    timeout, &socket, RPCSMALLMSGSIZE, RPCSMALLMSGSIZE);
++	if (client == NULL)
++		return (FALSE);
++	parms.pm_prog = program;
++	parms.pm_vers = version;
++	parms.pm_port = parms.pm_prot = 0;
++	CLNT_CALL(client, PMAPPROC_UNSET, (xdrproc_t)xdr_pmap, &parms,
++	    (xdrproc_t)xdr_bool, &rslt, tottimeout);
++	CLNT_DESTROY(client);
++	return (rslt);
+ }
+--- a/lib/libc/rpc/rpc_generic.c
++++ b/lib/libc/rpc/rpc_generic.c
+@@ -310,7 +310,6 @@
+ 				}
+ 			}
+ 		}
+-		endnetconfig(confighandle);
+ 	}
+ 	if (strcmp(nettype, "udp") == 0)
+ 		netid = netid_udp;
+@@ -733,7 +732,7 @@
+ 			ret = NULL;
+ 			goto out;
+ 		}
+-		sinp->sin_len = ret->maxlen = ret->len = sizeof *sinp;
++		ret->maxlen = ret->len = sizeof *sinp;
+ 		ret->buf = sinp;
+ 		break;
+ #ifdef INET6
+@@ -750,7 +749,7 @@
+ 			ret = NULL;
+ 			goto out;
+ 		}
+-		sin6->sin6_len = ret->maxlen = ret->len = sizeof *sin6;
++		ret->maxlen = ret->len = sizeof *sin6;
+ 		ret->buf = sin6;
+ 		break;
+ #endif
+@@ -761,7 +760,7 @@
+ 		memset(sun, 0, sizeof *sun);
+ 		sun->sun_family = AF_LOCAL;
+ 		strncpy(sun->sun_path, addrstr, sizeof(sun->sun_path) - 1);
+-		ret->len = ret->maxlen = sun->sun_len = SUN_LEN(sun);
++		ret->len = ret->maxlen = SUN_LEN(sun);
+ 		ret->buf = sun;
+ 		break;
+ 	default:
+--- a/lib/libc/rpc/rpc_soc.c
++++ b/lib/libc/rpc/rpc_soc.c
+@@ -61,6 +61,8 @@
+ #include "reentrant.h"
+ #include <sys/types.h>
+ #include <sys/socket.h>
++#include <sys/ioctl.h>
++#include <net/if.h>
+ #include <stdio.h>
+ #include <rpc/rpc.h>
+ #include <rpc/pmap_clnt.h>
+@@ -280,7 +282,8 @@
+ 	memset(&sccsin, 0, sizeof sccsin);
+ 	sccsin.sin_family = AF_INET;
+ 	bindresvport(fd, &sccsin);
+-	listen(fd, SOMAXCONN);
++	if (strcmp(netid, "tcp") == 0)
++		listen(fd, SOMAXCONN);
+ 	svc = svc_tli_create(fd, nconf, NULL, sendsize, recvsize);
+ 	(void) freenetconfigent(nconf);
+ 	if (svc == NULL) {
+@@ -333,18 +336,52 @@
+ 	return svc_raw_create();
+ }
+ 
+-int
++void
+ get_myaddress(addr)
+ 	struct sockaddr_in *addr;
+ {
++	int s;
++	char buf[BUFSIZ];
++	struct ifconf ifc;
++	struct ifreq ifreq, *ifr;
++	int len, loopback;
+ 
+ 	_DIAGASSERT(addr != NULL);
+ 
+ 	memset((void *) addr, 0, sizeof(*addr));
+-	addr->sin_family = AF_INET;
+-	addr->sin_port = htons(PMAPPORT);
+-	addr->sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+-	return (0);
++	if ((s = socket(AF_INET, SOCK_DGRAM, 0)) < 0) {
++		perror("get_myaddress: socket");
++		exit(1);
++	}
++	ifc.ifc_len = sizeof(buf);
++	ifc.ifc_buf = buf;
++	if (ioctl(s, SIOCGIFCONF, (char *)&ifc) < 0) {
++		perror("get_myaddress(): ioctl couldn't get interface configuration");
++		exit(1);
++	}
++	for (loopback = 0;; loopback++) {
++		ifr = ifc.ifc_req;
++		for (len = ifc.ifc_len; len; len -= sizeof(ifreq)) {
++			ifreq = *ifr;
++			if (ioctl(s, SIOCGIFFLAGS, (char *)&ifreq) < 0) {
++				perror("get_myaddress(): ioctl couldn't get interface flags");
++				exit(1);
++			}
++			if ((ifreq.ifr_flags & IFF_UP) &&
++			    ifr->ifr_addr.sa_family == AF_INET &&
++			    (!(ifreq.ifr_flags & IFF_LOOPBACK) ||
++			    (loopback == 1 && (ifreq.ifr_flags & IFF_LOOPBACK)))) {
++				*addr = *((struct sockaddr_in *)(void *)&ifr->ifr_addr);
++				addr->sin_port = htons(PMAPPORT);
++				(void)close(s);
++				return;
++			}
++			ifr++;
++		}
++		if (loopback != 0)
++			break;
++	}
++	(void)close(s);
+ }
+ 
+ /*
+--- a/lib/libc/rpc/rpcb_clnt.c
++++ b/lib/libc/rpc/rpcb_clnt.c
+@@ -457,7 +457,7 @@
+ 		goto try_nconf;
+ 	sun.sun_family = AF_LOCAL;
+ 	strcpy(sun.sun_path, _PATH_RPCBINDSOCK);
+-	nbuf.len = sun.sun_len = SUN_LEN(&sun);
++	nbuf.len = SUN_LEN(&sun);
+ 	nbuf.maxlen = sizeof (struct sockaddr_un);
+ 	nbuf.buf = &sun;
+ 
+--- a/lib/libc/rpc/svc_generic.c
++++ b/lib/libc/rpc/svc_generic.c
+@@ -244,7 +244,6 @@
+ 			if (bindresvport(fd, NULL) < 0) {
+ 				memset(&ss, 0, sizeof ss);
+ 				ss.ss_family = si.si_af;
+-				ss.ss_len = si.si_alen;
+ 				if (bind(fd, (struct sockaddr *)(void *)&ss,
+ 				    (socklen_t)si.si_alen) < 0) {
+ 					warnx(
+@@ -252,7 +251,8 @@
+ 					goto freedata;
+ 				}
+ 			}
+-			listen(fd, SOMAXCONN);
++			if (si.si_socktype == SOCK_STREAM)
++				listen(fd, SOMAXCONN);
+ 		} else {
+ 			if (bind(fd,
+ 			    (struct sockaddr *)bindaddr->addr.buf,
+@@ -261,7 +261,8 @@
+ 		"svc_tli_create: could not bind to requested address");
+ 				goto freedata;
+ 			}
+-			listen(fd, (int)bindaddr->qlen);
++			if (si.si_socktype == SOCK_STREAM)
++				listen(fd, (int)bindaddr->qlen);
+ 		}
+ 			
+ 	}
+--- a/lib/libc/rpc/svc_vc.c
++++ b/lib/libc/rpc/svc_vc.c
+@@ -182,13 +182,13 @@
+ 		if (setsockopt(fd, 0, LOCAL_CREDS, &one, sizeof one) < 0)
+ 			goto cleanup_svc_vc_create;
+ 
+-	xprt->xp_ltaddr.maxlen = xprt->xp_ltaddr.len = sslocal.ss_len;
+-	xprt->xp_ltaddr.buf = mem_alloc((size_t)sslocal.ss_len);
++	xprt->xp_ltaddr.maxlen = xprt->xp_ltaddr.len = sizeof(sslocal);
++	xprt->xp_ltaddr.buf = mem_alloc(sizeof(sslocal));
+ 	if (xprt->xp_ltaddr.buf == NULL) {
+ 		warnx("svc_vc_create: no mem for local addr");
+ 		goto cleanup_svc_vc_create;
+ 	}
+-	memcpy(xprt->xp_ltaddr.buf, &sslocal, (size_t)sslocal.ss_len);
++	memcpy(xprt->xp_ltaddr.buf, &sslocal, sizeof(sslocal));
+ 
+ 	xprt->xp_rtaddr.maxlen = sizeof (struct sockaddr_storage);
+ 	xprt_register(xprt);
+@@ -224,26 +224,26 @@
+ 		warnx("svc_fd_create: could not retrieve local addr");
+ 		goto freedata;
+ 	}
+-	ret->xp_ltaddr.maxlen = ret->xp_ltaddr.len = ss.ss_len;
+-	ret->xp_ltaddr.buf = mem_alloc((size_t)ss.ss_len);
++	ret->xp_ltaddr.maxlen = ret->xp_ltaddr.len = sizeof(ss);
++	ret->xp_ltaddr.buf = mem_alloc(sizeof(ss));
+ 	if (ret->xp_ltaddr.buf == NULL) {
+ 		warnx("svc_fd_create: no mem for local addr");
+ 		goto freedata;
+ 	}
+-	memcpy(ret->xp_ltaddr.buf, &ss, (size_t)ss.ss_len);
++	memcpy(ret->xp_ltaddr.buf, &ss, sizeof(ss));
+ 
+ 	slen = sizeof (struct sockaddr_storage);
+ 	if (getpeername(fd, (struct sockaddr *)(void *)&ss, &slen) < 0) {
+ 		warnx("svc_fd_create: could not retrieve remote addr");
+ 		goto freedata;
+ 	}
+-	ret->xp_rtaddr.maxlen = ret->xp_rtaddr.len = ss.ss_len;
+-	ret->xp_rtaddr.buf = mem_alloc((size_t)ss.ss_len);
++	ret->xp_rtaddr.maxlen = ret->xp_rtaddr.len = sizeof(ss);
++	ret->xp_rtaddr.buf = mem_alloc(sizeof(ss));
+ 	if (ret->xp_rtaddr.buf == NULL) {
+ 		warnx("svc_fd_create: no mem for local addr");
+ 		goto freedata;
+ 	}
+-	memcpy(ret->xp_rtaddr.buf, &ss, (size_t)ss.ss_len);
++	memcpy(ret->xp_rtaddr.buf, &ss, sizeof(ss));
+ #ifdef PORTMAP
+ 	if (ss.ss_family == AF_INET) {
+ 		ret->xp_raddr = *(struct sockaddr_in *)ret->xp_rtaddr.buf;
+--- a/lib/libc/stdio/fgetpos.c
++++ b/lib/libc/stdio/fgetpos.c
+@@ -54,5 +54,7 @@
+ 	_DIAGASSERT(fp != NULL);
+ 	_DIAGASSERT(pos != NULL);
+ 
+-	return((*pos = (off_t)ftello(fp)) == (off_t)-1);
++	if ((*pos = (off_t)ftello(fp)) == (off_t)-1)
++		return (-1);
++	return (0);
+ }
+--- a/lib/libc/stdio/fputs.c
++++ b/lib/libc/stdio/fputs.c
+@@ -70,7 +70,6 @@
+ 	uio.uio_iov = &iov;
+ 	uio.uio_iovcnt = 1;
+ 	FLOCKFILE(fp);
+-	_SET_ORIENTATION(fp, -1);
+ 	r = __sfvwrite(fp, &uio);
+ 	FUNLOCKFILE(fp);
+ 	return r;
+--- a/lib/libc/stdio/ftell.c
++++ b/lib/libc/stdio/ftell.c
+@@ -54,7 +54,7 @@
+ ftell(fp)
+ 	FILE *fp;
+ {
+-	fpos_t pos;
++	__off64_t pos;		/* libsonyc: wider than what comes back */
+ 
+ 
+ 	FLOCKFILE(fp);
+@@ -97,5 +97,9 @@
+ 		pos += fp->_p - fp->_bf._base;
+ 	}
+ 	FUNLOCKFILE(fp);
++	if (pos != (long)pos) {
++		errno = EOVERFLOW;
++		return (-1L);
++	}
+ 	return (long)(pos);
+ }
+--- a/lib/libc/stdio/ftello.c
++++ b/lib/libc/stdio/ftello.c
+@@ -55,7 +55,7 @@
+ ftello(fp)
+ 	FILE *fp;
+ {
+-	fpos_t pos;
++	__off64_t pos;		/* libsonyc: wider than what comes back */
+ 
+ 
+ 	FLOCKFILE(fp);
+@@ -98,5 +98,9 @@
+ 		pos += fp->_p - fp->_bf._base;
+ 	}
+ 	FUNLOCKFILE(fp);
++	if (pos != (off_t)pos) {
++		errno = EOVERFLOW;
++		return ((off_t)-1);
++	}
+ 	return (pos);
+ }
+--- a/lib/libc/stdio/mkdtemp.c
++++ b/lib/libc/stdio/mkdtemp.c
+@@ -51,6 +51,7 @@
+ #include <errno.h>
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <string.h>
+ #include <unistd.h>
+ #include "reentrant.h"
+ #include "local.h"
+@@ -61,8 +62,20 @@
+ mkdtemp(path)
+ 	char *path;
+ {
++	char suffix[] = "XXXXXX";
++	int length, suffix_length;
++
+ 	_DIAGASSERT(path != NULL);
+ 
++	/* libsonyc: the template ends in six X's, as Linux has it */
++	length = strlen(path);
++	suffix_length = strlen(suffix);
++	if (length < suffix_length ||
++	    strcmp(path + (length - suffix_length), suffix) != 0) {
++		errno = EINVAL;
++		return (NULL);
++	}
++
+ 	return (GETTEMP(path, (int *)NULL, 1) ? path : (char *)NULL);
+ }
+ 
+--- a/lib/libc/stdio/mkstemp.c
++++ b/lib/libc/stdio/mkstemp.c
+@@ -53,6 +53,7 @@
+ #include <errno.h>
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <string.h>
+ #include <unistd.h>
+ #include "reentrant.h"
+ #include "local.h"
+@@ -68,9 +69,20 @@
+ 	char *path;
+ {
+ 	int fd;
++	char suffix[] = "XXXXXX";
++	int length, suffix_length;
+ 
+ 	_DIAGASSERT(path != NULL);
+ 
++	/* libsonyc: the template ends in six X's, as Linux has it */
++	length = strlen(path);
++	suffix_length = strlen(suffix);
++	if (length < suffix_length ||
++	    strcmp(path + (length - suffix_length), suffix) != 0) {
++		errno = EINVAL;
++		return (-1);
++	}
++
+ 	return (GETTEMP(path, &fd, 0) ? fd : -1);
+ }
+ 
+--- a/lib/libc/stdio/mktemp.c
++++ b/lib/libc/stdio/mktemp.c
+@@ -42,6 +42,7 @@
+ #include <errno.h>
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <string.h>
+ #include <unistd.h>
+ #include "reentrant.h"
+ #include "local.h"
+@@ -50,9 +51,20 @@
+ _mktemp(path)
+ 	char *path;
+ {
++	char suffix[] = "XXXXXX";
++	int length, suffix_length;
+ 
+ 	_DIAGASSERT(path != NULL);
+ 
++	/* libsonyc: the template ends in six X's, as Linux has it */
++	length = strlen(path);
++	suffix_length = strlen(suffix);
++	if (length < suffix_length ||
++	    strcmp(path + (length - suffix_length), suffix) != 0) {
++		errno = EINVAL;
++		return (NULL);
++	}
++
+ 	return (__gettemp(path, (int *)NULL, 0) ? path : (char *)NULL);
+ }
+ 
+@@ -63,8 +75,19 @@
+ mktemp(path)
+ 	char *path;
+ {
++	char suffix[] = "XXXXXX";
++	int length, suffix_length;
+ 
+ 	_DIAGASSERT(path != NULL);
+ 
++	/* libsonyc: the template ends in six X's, as Linux has it */
++	length = strlen(path);
++	suffix_length = strlen(suffix);
++	if (length < suffix_length ||
++	    strcmp(path + (length - suffix_length), suffix) != 0) {
++		errno = EINVAL;
++		return (NULL);
++	}
++
+ 	return (__gettemp(path, (int *)NULL, 0) ? path : (char *)NULL);
+ }
+--- a/lib/libc/stdio/remove.c
++++ b/lib/libc/stdio/remove.c
+@@ -53,19 +53,16 @@
+ remove(file)
+ 	const char *file;
+ {
+-	struct stat sb;
++	int error;
+ 
+ 	_DIAGASSERT(file != NULL);
+ 
+-	if (lstat(file, &sb) < 0)
+-		return (-1);
+-
+-	/*
+-	 * The file system may prohibit using unlink(2) on directories,
+-	 * so always use rmdir(2) in that case.
+-	 */
+-	if (S_ISDIR(sb.st_mode))
+-		return (rmdir(file));
+-	else
+-		return (unlink(file));
++	/* Linux's unlink(2) says which names are directories */
++	error = unlink(file);
++	if (error != -1 || errno == EISDIR) {
++		if (errno == EISDIR)
++			return (rmdir(file));
++		error = 0;
++	}
++	return (error);
+ }
+--- a/lib/libc/stdio/vfprintf.c
++++ b/lib/libc/stdio/vfprintf.c
+@@ -67,7 +67,7 @@
+ 
+ static int __sprint __P((FILE *, struct __suio *));
+ static int __sbprintf __P((FILE *, const char *, va_list)) 
+-     __attribute__((__format__(__printf__, 2, 0)));
++     __attribute__((__format__(__printf__, 2, 0), __noinline__));
+ 
+ /*
+  * Flush out all the vectors defined by the given uio,
+--- a/lib/libc/stdio/wbuf.c
++++ b/lib/libc/stdio/wbuf.c
+@@ -72,6 +72,7 @@
+ 	 */
+ 	fp->_w = fp->_lbfsize;
+ 	if (cantwrite(fp)) {
++		fp->_flags |= __SERR;	/* libsonyc: the stream is in error too */
+ 		errno = EBADF;
+ 		return (EOF);
+ 	}
+--- a/lib/libc/stdlib/abort.c
++++ b/lib/libc/stdlib/abort.c
+@@ -42,15 +42,20 @@
+ #include <signal.h>
+ #include <stdlib.h>
+ #include <unistd.h>
++#include "reentrant.h"
+ 
+ extern void (*__cleanup) __P((void));
+ static int aborting = 0;
++#ifdef _REENTRANT
++mutex_t __abort_mutex = MUTEX_INITIALIZER;	/* libsonyc: one thread aborts at a time */
++#endif
+ 
+ void
+ abort()
+ {
+ 	sigset_t mask;
+ 
++	mutex_lock(&__abort_mutex);
+ 	sigfillset(&mask);
+ 	/*
+ 	 * don't block SIGABRT to give any handler a chance; we ignore
+@@ -70,6 +75,7 @@
+ 		if (__cleanup)
+ 			(*__cleanup)();
+ 	}
++	mutex_unlock(&__abort_mutex);
+ 
+ 	(void)kill(getpid(), SIGABRT);
+ 
+--- a/lib/libc/stdlib/strtol.c
++++ b/lib/libc/stdlib/strtol.c
+@@ -65,6 +65,14 @@
+ 	_DIAGASSERT(nptr != NULL);
+ 	/* endptr may be NULL */
+ 
++	/* libsonyc: no string is an error, and so is a base no number has */
++	if (nptr == NULL)
++		return (-1);
++	if (base < 0 || base == 1 || base > 36) {
++		errno = EINVAL;
++		return (0);
++	}
++
+ 	/*
+ 	 * Skip white space and pick up leading +/- sign if any.
+ 	 * If base is 0, allow 0x for hex and 0 for octal, else
+--- a/lib/libc/stdlib/strtoll.c
++++ b/lib/libc/stdlib/strtoll.c
+@@ -85,6 +85,12 @@
+ 	_DIAGASSERT(nptr != NULL);
+ 	/* endptr may be NULL */
+ 
++	/* libsonyc: a base no number has is an error */
++	if (base < 0 || base == 1 || base > 36) {
++		errno = EINVAL;
++		return (0);
++	}
++
+ #ifdef __GNUC__
+ 	/* This outrageous construct just to shut up a GCC warning. */
+ 	(void) &acc; (void) &cutoff;
+--- a/lib/libc/stdlib/strtoul.c
++++ b/lib/libc/stdlib/strtoul.c
+@@ -64,6 +64,12 @@
+ 	_DIAGASSERT(nptr != NULL);
+ 	/* endptr may be NULL */
+ 
++	/* libsonyc: a base no number has is an error */
++	if (base < 0 || base == 1 || base > 36) {
++		errno = EINVAL;
++		return (0);
++	}
++
+ 	/*
+ 	 * See strtol for comments as to the logic used.
+ 	 */
+--- a/lib/libc/stdlib/strtoull.c
++++ b/lib/libc/stdlib/strtoull.c
+@@ -71,6 +71,12 @@
+ 	_DIAGASSERT(nptr != NULL);
+ 	/* endptr may be NULL */
+ 
++	/* libsonyc: a base no number has is an error */
++	if (base < 0 || base == 1 || base > 36) {
++		errno = EINVAL;
++		return (0);
++	}
++
+ 	/*
+ 	 * See strtol for comments as to the logic used.
+ 	 */
+--- a/lib/libc/time/localtime.c
++++ b/lib/libc/time/localtime.c
+@@ -309,6 +309,10 @@
+ 		tzname[ttisp->tt_isdst] =
+ 			&sp->chars[ttisp->tt_abbrind];
+ 	}
++	if (strcmp(tzname[0], wildabbr) == 0)
++		tzname[0] = sp->chars;
++	if (strcmp(tzname[1], wildabbr) == 0)
++		tzname[1] = tzname[0];
+ }
+ 
+ static int
+@@ -332,7 +336,7 @@
+ 		** to hold the longest file name string that the implementation
+ 		** guarantees can be opened."
+ 		*/
+-		char		fullname[FILENAME_MAX + 1];
++		char *		fullname;
+ 
+ 		if (name[0] == ':')
+ 			++name;
+@@ -340,8 +344,9 @@
+ 		if (!doaccess) {
+ 			if ((p = TZDIR) == NULL)
+ 				return -1;
+-			if ((strlen(p) + strlen(name) + 1) >= sizeof fullname)
++			if ((strlen(p) + strlen(name)) >= FILENAME_MAX)
+ 				return -1;
++			fullname = alloca(strlen(p) + strlen(name) + 1);
+ 			(void) strcpy(fullname, p);	/* XXX strcpy is safe */
+ 			(void) strcat(fullname, "/");	/* XXX strcat is safe */
+ 			(void) strcat(fullname, name);	/* XXX strcat is safe */
+@@ -365,23 +370,25 @@
+ 	}
+ 	{
+ 		struct tzhead *	tzhp;
+-		union {
+-			struct tzhead	tzhead;
+-			char		buf[sizeof *sp + sizeof *tzhp];
+-		} u;
++		struct stat	stbuf;
++		char *		buf;
+ 		int		ttisstdcnt;
+ 		int		ttisgmtcnt;
+ 
+-		i = read(fid, u.buf, sizeof u.buf);
++		if (fstat(fid, &stbuf) != 0)
++			return -1;
++		buf = alloca(stbuf.st_size);
++		i = read(fid, buf, stbuf.st_size);
+ 		if (close(fid) != 0)
+ 			return -1;
+-		ttisstdcnt = (int) detzcode(u.tzhead.tzh_ttisstdcnt);
+-		ttisgmtcnt = (int) detzcode(u.tzhead.tzh_ttisgmtcnt);
+-		sp->leapcnt = (int) detzcode(u.tzhead.tzh_leapcnt);
+-		sp->timecnt = (int) detzcode(u.tzhead.tzh_timecnt);
+-		sp->typecnt = (int) detzcode(u.tzhead.tzh_typecnt);
+-		sp->charcnt = (int) detzcode(u.tzhead.tzh_charcnt);
+-		p = u.tzhead.tzh_charcnt + sizeof u.tzhead.tzh_charcnt;
++		tzhp = (struct tzhead *) buf;
++		ttisstdcnt = (int) detzcode(tzhp->tzh_ttisstdcnt);
++		ttisgmtcnt = (int) detzcode(tzhp->tzh_ttisgmtcnt);
++		sp->leapcnt = (int) detzcode(tzhp->tzh_leapcnt);
++		sp->timecnt = (int) detzcode(tzhp->tzh_timecnt);
++		sp->typecnt = (int) detzcode(tzhp->tzh_typecnt);
++		sp->charcnt = (int) detzcode(tzhp->tzh_charcnt);
++		p = tzhp->tzh_charcnt + sizeof tzhp->tzh_charcnt;
+ 		if (sp->leapcnt < 0 || sp->leapcnt > TZ_MAX_LEAPS ||
+ 			sp->typecnt <= 0 || sp->typecnt > TZ_MAX_TYPES ||
+ 			sp->timecnt < 0 || sp->timecnt > TZ_MAX_TIMES ||
+@@ -389,7 +396,7 @@
+ 			(ttisstdcnt != sp->typecnt && ttisstdcnt != 0) ||
+ 			(ttisgmtcnt != sp->typecnt && ttisgmtcnt != 0))
+ 				return -1;
+-		if (i - (p - u.buf) < sp->timecnt * 4 +	/* ats */
++		if (i - (p - buf) < sp->timecnt * 4 +	/* ats */
+ 			sp->timecnt +			/* types */
+ 			sp->typecnt * (4 + 2) +		/* ttinfos */
+ 			sp->charcnt +			/* chars */
+@@ -1105,7 +1112,6 @@
+ 	*/
+ 	timesub(&t, ttisp->tt_gmtoff, sp, tmp);
+ 	tmp->tm_isdst = ttisp->tt_isdst;
+-	tzname[tmp->tm_isdst] = &sp->chars[ttisp->tt_abbrind];
+ #ifdef TM_ZONE
+ 	tmp->TM_ZONE = &sp->chars[ttisp->tt_abbrind];
+ #endif /* defined TM_ZONE */
+--- a/lib/libc/yp/yplib.c
++++ b/lib/libc/yp/yplib.c
+@@ -172,8 +172,6 @@
+ 			}
+ 			(void)memset(&ysd->dom_server_addr, 0,
+ 				     sizeof ysd->dom_server_addr);
+-			ysd->dom_server_addr.sin_len =
+-				sizeof(struct sockaddr_in);
+ 			ysd->dom_server_addr.sin_family = AF_INET;
+ 			bn = &ybr.ypbind_respbody.ypbind_bindinfo;
+ 			ysd->dom_server_addr.sin_port =
+@@ -197,7 +195,6 @@
+ 	if (ysd->dom_vers == -1 || ysd->dom_vers == 0) {
+ 		struct ypbind_binding *bn;
+ 		(void)memset(&clnt_sin, 0, sizeof clnt_sin);
+-		clnt_sin.sin_len = sizeof(struct sockaddr_in);
+ 		clnt_sin.sin_family = AF_INET;
+ 		clnt_sin.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+ 
+@@ -228,7 +225,6 @@
+ 
+ 		(void)memset(&ysd->dom_server_addr, 0, 
+ 			     sizeof ysd->dom_server_addr);
+-		ysd->dom_server_addr.sin_len = sizeof(struct sockaddr_in);
+ 		ysd->dom_server_addr.sin_family = AF_INET;
+ 		bn = &ypbr.ypbind_respbody.ypbind_bindinfo;
+ 		ysd->dom_server_addr.sin_port =
 --- a/lib/libpthread/pthread_types.h
 +++ b/lib/libpthread/pthread_types.h
 @@ -89,72 +89,54 @@
@@ -281,7 +1895,7 @@
 -#define	_BSD_TIME_T_		int		/* time() */
 +#define	_BSD_PTRDIFF_T_		int		/* ptr1 - ptr2 */
 +#define	_BSD_SIZE_T_		unsigned int	/* sizeof() */
-+#define	_BSD_SSIZE_T_		int		/* byte count or error */
++#define	_BSD_SSIZE_T_		long int	/* byte count or error (libsonyc) */
 +#define	_BSD_TIME_T_		long		/* time() (libsonyc: as Linux has it) */
  #else
  #define	_BSD_CLOCK_T_		unsigned long	/* clock() */
@@ -297,6 +1911,26 @@
  	sa_family_t	sin_family;
  	in_port_t	sin_port;
  	struct in_addr	sin_addr;
+@@ -265,7 +265,7 @@
+ #define	IP_MULTICAST_LOOP	11   /* u_char; set/get IP multicast loopback */
+ #define	IP_ADD_MEMBERSHIP	12   /* ip_mreq; add an IP group membership */
+ #define	IP_DROP_MEMBERSHIP	13   /* ip_mreq; drop an IP group membership */
+-#define	IP_PORTRANGE		19   /* int; range to use for ephemeral port */
++#define	IP_PORTRANGE		2    /* libsonyc: the number its bindresvport() passes */
+ #define	IP_RECVIF		20   /* bool; receive reception if w/dgram */
+ #define	IP_ERRORMTU		21   /* int; get MTU of last xmit = EMSGSIZE */
+ #if 1 /*IPSEC*/
+--- a/sys/netinet6/in6.h
++++ b/sys/netinet6/in6.h
+@@ -139,7 +139,7 @@
+ #define SIN6_LEN
+ #endif
+ struct sockaddr_in6 {
+-	uint8_t		sin6_len;	/* length of this struct(socklen_t)*/
++	/* libsonyc: Linux's, no sin6_len */
+ 	sa_family_t	sin6_family;	/* AF_INET6 (sa_family_t) */
+ 	in_port_t	sin6_port;	/* Transport layer port */
+ 	uint32_t	sin6_flowinfo;	/* IP6 flow information */
 --- a/sys/sys/ansi.h
 +++ b/sys/sys/ansi.h
 @@ -46,9 +46,10 @@
@@ -358,7 +1992,7 @@
  #endif	/* !_SYS_DIRENT_H_ */
 --- a/sys/sys/errno.h
 +++ b/sys/sys/errno.h
-@@ -39,135 +39,8 @@
+@@ -39,135 +39,11 @@
  #ifndef _SYS_ERRNO_H_
  #define _SYS_ERRNO_H_
  
@@ -395,7 +2029,9 @@
 -#define	EROFS		30		/* Read-only file system */
 -#define	EMLINK		31		/* Too many links */
 -#define	EPIPE		32		/* Broken pipe */
--
++/* libsonyc: the errors are Linux's, by Linux's names and numbers */
++#include <asm/errno.h>
+ 
 -/* math software */
 -#define	EDOM		33		/* Numerical argument out of domain */
 -#define	ERANGE		34		/* Result too large or too small */
@@ -491,8 +2127,8 @@
 -#define	ENOATTR		93		/* Attribute not found */
 -
 -#define	ELAST		93		/* Must equal largest errno */
-+/* libsonyc: the errors are Linux's, by Linux's names and numbers */
-+#include <asm/errno.h>
++#define	ENOTSUP		EOPNOTSUPP	/* Not supported */
++#define	EFTYPE		130		/* Inappropriate file type or format */
  
  #ifdef _KERNEL
  /* pseudo-errors returned inside kernel to modify return to process */
@@ -650,6 +2286,47 @@
  #endif
  int	mlock(const void *, size_t);
  int	munlock(const void *, size_t);
+--- a/sys/sys/param.h
++++ b/sys/sys/param.h
+@@ -44,7 +44,6 @@
+  */
+ #define	BSD	199506		/* System version (year & month). */
+ #define	BSD4_3	1
+-#define	BSD4_4	1
+ 
+ /*
+  *	#define __NetBSD_Version__ MMmmrrpp00
+--- a/sys/sys/resource.h
++++ b/sys/sys/resource.h
+@@ -82,22 +82,22 @@
+ /*
+  * Resource limits
+  */
+-#define	RLIMIT_CPU	0		/* cpu time in milliseconds */
++#define	RLIMIT_CPU	0		/* cpu time in seconds */
+ #define	RLIMIT_FSIZE	1		/* maximum file size */
+ #define	RLIMIT_DATA	2		/* data size */
+ #define	RLIMIT_STACK	3		/* stack size */
+ #define	RLIMIT_CORE	4		/* core file size */
+ #define	RLIMIT_RSS	5		/* resident set size */
+-#define	RLIMIT_MEMLOCK	6		/* locked-in-memory address space */
+-#define	RLIMIT_NPROC	7		/* number of processes */
+-#define	RLIMIT_NOFILE	8		/* number of open files */
+-#define	RLIMIT_SBSIZE	9		/* maximum size of all socket buffers */
++#define	RLIMIT_NPROC	6		/* number of processes */
++#define	RLIMIT_NOFILE	7		/* number of open files */
++#define	RLIMIT_MEMLOCK	8		/* locked-in-memory address space */
++#define	RLIMIT_AS	9		/* address space */
+ 
+ #if defined(_NETBSD_SOURCE)
+ #define	RLIM_NLIMITS	10		/* number of resource limits */
+ #endif
+ 
+-#define	RLIM_INFINITY	(~((u_quad_t)1 << 63))	/* no limit */
++#define	RLIM_INFINITY	(~(rlim_t)0)		/* no limit */
+ #define	RLIM_SAVED_MAX	RLIM_INFINITY	/* unrepresentable hard limit */
+ #define	RLIM_SAVED_CUR	RLIM_INFINITY	/* unrepresentable soft limit */
+ 
 --- a/sys/sys/signal.h
 +++ b/sys/sys/signal.h
 @@ -54,6 +54,7 @@
@@ -813,6 +2490,15 @@
   * Address families.
   */
  #define	AF_UNSPEC	0		/* unspecified */
+@@ -181,7 +154,7 @@
+ #define pseudo_AF_RTIP	22		/* Help Identify RTIP packets */
+ #endif
+ #define	AF_IPX		23		/* Novell Internet Protocol */
+-#define	AF_INET6	24		/* IP version 6 */
++#define	AF_INET6	10		/* IP version 6 (libsonyc: Linux's number) */
+ #if defined(_NETBSD_SOURCE)
+ #define pseudo_AF_PIP	25		/* Help Identify PIP packets */
+ #endif
 @@ -202,7 +175,7 @@
   * addresses.
   */
@@ -822,6 +2508,14 @@
  	sa_family_t	sa_family;	/* address family */
  	char		sa_data[14];	/* actually longer; address value */
  };
+@@ -230,7 +203,6 @@
+ 
+ #if (_XOPEN_SOURCE - 0) >= 500 || defined(_NETBSD_SOURCE)
+ struct sockaddr_storage {
+-	__uint8_t	ss_len;		/* address length */
+ 	sa_family_t	ss_family;	/* address family */
+ 	char		__ss_pad1[_SS_PAD1SIZE];
+ 	__int64_t     __ss_align;/* force desired structure storage alignment */
 --- a/sys/sys/sockio.h
 +++ b/sys/sys/sockio.h
 @@ -36,92 +36,10 @@
@@ -1251,6 +2945,22 @@
 -#if defined(_NETBSD_SOURCE)
 -#include <sys/ttydefaults.h>
 -#endif
+--- a/sys/sys/time.h
++++ b/sys/sys/time.h
+@@ -163,9 +163,10 @@
+ };
+ 
+ #define	CLOCK_REALTIME	0
+-#define	CLOCK_VIRTUAL	1
+-#define	CLOCK_PROF	2
+-#define	CLOCK_MONOTONIC	3
++/* libsonyc: Linux's numbers */
++#define	CLOCK_MONOTONIC	1
++#define	CLOCK_PROCESS_CPUTIME_ID	2
++#define	CLOCK_THREAD_CPUTIME_ID	3
+ 
+ #define	TIMER_RELTIME	0x0	/* relative timer */
+ #define	TIMER_ABSTIME	0x1	/* absolute timer */
 --- a/sys/sys/ttycom.h
 +++ b/sys/sys/ttycom.h
 @@ -42,124 +42,9 @@
@@ -1391,6 +3101,15 @@
  #endif
  
  #ifndef	pid_t
+@@ -182,7 +183,7 @@
+ #define	pid_t		__pid_t
+ #endif
+ typedef int32_t		lwpid_t;	/* LWP id */
+-typedef quad_t		rlim_t;		/* resource limit */
++typedef unsigned long	rlim_t;		/* resource limit */
+ typedef	int32_t		segsz_t;	/* segment size */
+ typedef	int32_t		swblk_t;	/* swap offset */
+ 
 @@ -298,7 +299,7 @@
   * specify them.
   */
@@ -1427,6 +3146,17 @@
  #if __GNUC_PREREQ__(2, 95)
  #define	FD_ZERO(p)	(void)__builtin_memset((p), 0, sizeof(*(p)))
  #else
+--- a/sys/sys/un.h
++++ b/sys/sys/un.h
+@@ -46,7 +46,7 @@
+  * Definitions for UNIX IPC domain.
+  */
+ struct	sockaddr_un {
+-	u_int8_t	sun_len;	/* total sockaddr length */
++	/* libsonyc: Linux's, no sun_len */
+ 	sa_family_t	sun_family;	/* AF_LOCAL */
+ 	char		sun_path[104];	/* path name (gag) */
+ };
 --- a/sys/sys/unistd.h
 +++ b/sys/sys/unistd.h
 @@ -126,75 +126,76 @@
