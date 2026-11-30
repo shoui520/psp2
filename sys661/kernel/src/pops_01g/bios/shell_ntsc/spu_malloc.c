@@ -125,6 +125,7 @@ SpuMallocWithStartAddr(long addr, long size)
 	long a;
 	long end;
 	long ret;
+	long rem;
 	int i;
 
 	align_mask = 1L << g_spuAddrShift;
@@ -154,7 +155,7 @@ SpuMallocWithStartAddr(long addr, long size)
 
 	if ((g_spuMallocTbl[0].addr & SPU_MALLOC_TOP) != 0) {
 		long gap = a - 0x1000;
-		long rem = (long)g_spuMallocTbl[0].size - a;
+		rem = (long)g_spuMallocTbl[0].size - a;
 		rem -= size;
 		rem += 0x1000;
 		if (gap > 0) {
@@ -190,14 +191,16 @@ SpuMallocWithStartAddr(long addr, long size)
 					i++;
 					continue;
 				}
-				if ((long)(g_spuMallocTbl[i].size - (a - (g_spuMallocTbl[i].addr & SPU_MALLOC_ADDR_MASK))) >= size) {
+				rem = (long)(g_spuMallocTbl[i].size - (a - (g_spuMallocTbl[i].addr & SPU_MALLOC_ADDR_MASK)));
+				if (rem >= size) {
 					ret = _spu_split_block(i, a, size);
 					break;
 				}
 				i++;
 				continue;
 			} else {
-				if ((long)g_spuMallocTbl[i].size < size) {
+				rem = (long)g_spuMallocTbl[i].size;
+				if (rem < size) {
 					i++;
 					continue;
 				}
@@ -205,7 +208,8 @@ SpuMallocWithStartAddr(long addr, long size)
 				break;
 			}
 		} else if ((g_spuMallocTbl[i].addr & SPU_MALLOC_TOP) != 0) {
-			if ((long)(g_spuMallocTbl[i].size - rev_size) < size)
+			rem = (long)(g_spuMallocTbl[i].size - rev_size);
+			if (rem < size)
 				return -1;
 			ret = _spu_split_block(i, g_spuMallocTbl[i].addr & SPU_MALLOC_ADDR_MASK, size);
 			break;
