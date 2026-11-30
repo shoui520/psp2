@@ -78,17 +78,19 @@ SB_NETBSD := alloc.o bootp.o close.o dev_net.o ioctl.o open.o
 SB_DEV := clock_subr.o
 SB_FTP := complete.o
 SB_LIBC := qsort.o
-SB_SONY := atoi.o basename.o chmod.o chown.o closedir.o cons.o devopen.o env.o fileparse.o \
-	fsck.o getsecs.o link.o load.o load_srec.o load_trf.o mbr.o mkdir.o mkfs.o mknod.o mpool.o \
+SB_SONY := atoi.o basename.o chmod.o chown.o closedir.o cons.o dev_mmc.o devopen.o env.o \
+	fileparse.o fsck.o getsecs.o globals.o link.o load.o load_srec.o load_trf.o mbr.o mkdir.o \
+	mkfs.o mknod.o mpool.o \
 	opendir.o passwd.o ping.o popcount.o readdir.o rename.o rmdir.o statfs.o \
 	stringlist.o syslogfs.o sysmem.o unlink.o update.o update_sdm.o utimes.o
 SB_OBJS := alloc.o atoi.o basename.o bootp.o chmod.o chown.o clock_subr.o close.o closedir.o \
-	complete.o cons.o dev_net.o devopen.o env.o fileparse.o fsck.o getsecs.o ioctl.o \
+	complete.o cons.o dev_mmc.o dev_net.o devopen.o env.o fileparse.o fsck.o getsecs.o \
+	globals.o ioctl.o \
 	link.o load.o load_srec.o load_trf.o mbr.o mkdir.o mkfs.o mknod.o mpool.o open.o opendir.o \
 	passwd.o ping.o popcount.o qsort.o readdir.o rename.o rmdir.o statfs.o stringlist.o \
 	syslogfs.o sysmem.o unlink.o update.o update_sdm.o utimes.o
 SB_FLAGS := -fno-inline-functions -DSUPPORT_BOOTP -DSUPPORT_DHCP
-$(NB_O)/sb/alloc.o $(NB_O)/sb/cons.o $(NB_O)/sb/env.o $(NB_O)/sb/load_srec.o $(NB_O)/sb/mbr.o \
+$(NB_O)/sb/alloc.o $(NB_O)/sb/cons.o $(NB_O)/sb/dev_mmc.o $(NB_O)/sb/env.o $(NB_O)/sb/load_srec.o $(NB_O)/sb/mbr.o \
 	$(NB_O)/sb/passwd.o: SB_FLAGS += -fno-unit-at-a-time
 
 # UVFAT, Sony's FAT library, and NBL's file system on it (uvfat.c), after OpenSSL
@@ -231,7 +233,7 @@ $(addprefix $(NB_O)/sb/,$(SB_LIBC)): $(NB_O)/sb/%.o: $(NB_O)/.patched
 $(addprefix $(NB_O)/sb/,$(SB_SONY)): $(NB_O)/sb/%.o: libsa/%.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	cd libsa && $(CC) $(CFLAGS) $(SB_FLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa \
-		-I$(SDMDRV) -c $*.c -o $(abspath $@)
+		-I$(SDMDRV) -I$(CURDIR) -c $*.c -o $(abspath $@)
 
 $(addprefix $(UVFAT_O)/,$(UVFAT_OBJS)): $(UVFAT_O)/%.o: uvfat/%.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)
