@@ -10,6 +10,7 @@
 #include "hw_info.h"
 #include "log.h"
 #include "spi0.h"
+#include "syscon.h"
 
 #define SPI0_TARGET		6	/* a byte: bit 4 is set while the target is up */
 #define BOARD_ID_NONE		0xffffffff
@@ -17,24 +18,23 @@
 
 int main_target_down(void);
 void main_set_hw_info(int hw_info);
-int uart_read_hw_info(int *hw_info);
 
 static unsigned int board_id = BOARD_ID_NONE;
 static int board_class;		/* nothing sets it: above the id in what the target is told */
 static bool stopped;
 static unsigned int state;
-static int target_hw_info;
+static struct syscon_hw_info target;	/* as the system controller told it */
 
 void
 hw_info_set(int hw_info)
 {
-	target_hw_info = hw_info;
+	target.hw_info = hw_info;
 }
 
 int
 hw_info_get(void)
 {
-	return target_hw_info;
+	return target.hw_info;
 }
 
 void
@@ -99,7 +99,7 @@ hw_info_init(int hw_info)
 			return -1;
 		board_id = (u_int8_t)digit[0] - 'a' + 10;
 	}
-	target_hw_info = hw_info;
+	target.hw_info = hw_info;
 	if (hw_info != -1)
 		state = HW_INFO_GIVEN;
 	else
@@ -112,7 +112,7 @@ int
 hw_info_read(void)
 {
 	char text[LOG_LINE_SIZE];
-	int given = target_hw_info;
+	int given = target.hw_info;
 	int tries;
 
 	if (state == HW_INFO_NONE)
@@ -126,11 +126,11 @@ hw_info_read(void)
 		}
 		if (stopped)
 			return -1;
-		if (uart_read_hw_info(&target_hw_info) == 0) {
+		if (syscon_read_hw_info(&target) == 0) {
 			int answer;
 
 			log_code(text, LOG_FILE_HW_INFO, 82);
-			answer = target_hw_info;
+			answer = target.hw_info;
 			if (state == HW_INFO_GIVEN && given == answer)
 				log_line(LOG_FILE_HW_INFO, 92, "%08x %08x\n", answer);
 			else
@@ -157,11 +157,11 @@ hw_info_update(void)
 	if (state <= HW_INFO_GIVEN) {
 		hw_info_read();
 		if (state != HW_INFO_NONE) {
-			hw_info = target_hw_info;
+			hw_info = target.hw_info;
 			main_set_hw_info(hw_info);
 		}
 	} else if (state == HW_INFO_READ) {
-		hw_info = target_hw_info;
+		hw_info = target.hw_info;
 	}
 	return hw_info;
 }
