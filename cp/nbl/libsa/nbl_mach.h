@@ -22,7 +22,11 @@ struct nbl_version {
 };
 
 struct nbl_mach {
-	u_long	unmapped_head[4];
+	u_long	reserved_head;
+	u_long	fs_word;	/* the programs' through the BIOS (bios.c), among its file
+				   system calls; 0 */
+	u_long	update_word;	/* the same, beside its update call; 0 */
+	u_long	reserved_tail;
 	u_long	ram_start;	/* "RAM: 0x%08x-0x%08x available": where images load */
 	u_long	ram_end;
 	u_long	sysmem_top;	/* where the system memory (sysmem.c) ends: NBL's start */

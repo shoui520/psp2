@@ -40,7 +40,8 @@ exec_elf.h among them), `sys/net`, `sys/netinet`, `sys/netinet6`, `sys/altq`, `s
 names of its syslog file system); `sys/ddb/db_input.c` (1.19), `db_output.c` (1.27) and
 `db_output.h` (the shell's line editor); `usr.bin/ftp/complete.c` (1.38),
 `lib/libc/stdlib/qsort.c` (1.12) and `include/stringlist.h`; `sys/dev/mii/mii_bitbang.c` (1.5),
-`mii_bitbang.h` and `mii.h` (the MII bit-bang code NBL links with its drivers). Left out: every
+`mii_bitbang.h` and `mii.h` (the MII bit-bang code NBL links with its drivers); `sys/arch/arm/include/armreg.h` (1.21, the
+CP15 cache type register's fields for NBL's cache setup). Left out: every
 other file of the tree.
 
 Built by the NBL build (`cp/nbl/Makefile`), with Sony's changes

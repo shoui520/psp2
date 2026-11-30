@@ -133,12 +133,23 @@ DEV_O := $(O)/dev
 DEV_OBJS := 16550.o if_lan9118.o mii_bitbang.o csi.o mmc.o mmcif.o
 DEV_NETBSD := mii_bitbang.o
 
+# the CPU's files, after the drivers: the BIOS and the exception reports, NetBSD 4.0's cache and
+# TLB code (contrib/cp/netbsd-4.0, unchanged, assembled for the ARM1136), the cache setup,
+# Linux's boot
+ARM_O := $(O)/arm
+ARM_OBJS := bios.o cpufunc_asm.o cpufunc_asm_arm11.o cpufunc_asm_armv5.o cpufunc_cp15.o linux.o \
+	locore.o
+ARM_ASM := locore.o
+ARM_NETBSD := cpufunc_asm.o cpufunc_asm_arm11.o cpufunc_asm_armv5.o
+NETBSD4 := $(R)/contrib/cp/netbsd-4.0
+NB4_O := $(O)/netbsd-4.0
+
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
 	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(ZLIB_O)/,$(ZLIB_OBJS)) \
 	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS)) $(addprefix $(UVFAT_O)/,$(UVFAT_OBJS)) \
 	$(addprefix $(NB_O)/ddb/,$(DDB_OBJS)) $(addprefix $(CMD_O)/,$(CMD_OBJS)) \
 	$(addprefix $(DIAG_O)/,$(DIAG_OBJS)) $(addprefix $(MAIN_O)/,$(MAIN_OBJS)) \
-	$(addprefix $(DEV_O)/,$(DEV_OBJS))
+	$(addprefix $(DEV_O)/,$(DEV_OBJS)) $(addprefix $(ARM_O)/,$(ARM_OBJS))
 
 all: objs
 
@@ -233,6 +244,31 @@ $(addprefix $(DEV_O)/,$(DEV_NETBSD)): $(DEV_O)/%.o: $(NB_O)/.patched
 	cd $(NB_O)/sys/dev/mii && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa \
 		-I$(CURDIR)/libsa -c $*.c -o $(abspath $@)
 
+$(addprefix $(ARM_O)/,$(filter-out $(ARM_NETBSD) $(ARM_ASM),$(ARM_OBJS))): $(ARM_O)/%.o: arm/%.c \
+		$(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd arm && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
+		-I$(CURDIR) -I$(BOOTPROF) -c $*.c -o $(abspath $@)
+$(addprefix $(ARM_O)/,$(ARM_ASM)): $(ARM_O)/%.o: arm/%.S
+	@mkdir -p $(dir $@)
+	$(CC) -mabi=aapcs-linux -march=armv6k -marm -c $< -o $@
+# linux.c: Linux's <asm/setup.h>, the boot parameters' tags (contrib/cp/linux-2.6.23.17)
+LINUX := $(R)/contrib/cp/linux-2.6.23.17
+$(ARM_O)/linux.o: CFLAGS += -I$(abspath $(O))/linux/arm/include
+$(ARM_O)/linux.o: $(O)/linux/arm/include/asm
+$(O)/linux/arm/include/asm:
+	@mkdir -p $(dir $@)
+	ln -sfn $(LINUX)/include/asm-arm $@
+$(NB4_O)/include/.links:
+	@mkdir -p $(dir $@)
+	ln -sfn $(NETBSD4)/sys/arch/evbarm/include $(NB4_O)/include/machine
+	ln -sfn $(NETBSD4)/sys/arch/arm/include $(NB4_O)/include/arm
+	touch $@
+$(addprefix $(ARM_O)/,$(ARM_NETBSD)): $(ARM_O)/%.o: $(NETBSD4)/sys/arch/arm/arm/%.S \
+		$(NB4_O)/include/.links
+	@mkdir -p $(dir $@)
+	$(CC) -nostdinc -D_STANDALONE -D_LOCORE -mabi=aapcs-linux -mcpu=arm1136j-s -marm \
+		-I$(NB4_O)/include -c $< -o $@
 $(addprefix $(MAIN_O)/,$(MAIN_BOOTPROF)): $(MAIN_O)/%.o: $(BOOTPROF)/%.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	cd $(BOOTPROF) && $(CC) $(CFLAGS) $(SA_FLAGS) \
