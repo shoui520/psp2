@@ -384,9 +384,13 @@ $(O)/libsonyc.map: libsonyc.exports
 	mkdir -p $(@D)
 	{ echo '{'; echo 'global:'; sed -e 's/.*/	&;/' $<; echo 'local:'; echo '	*;'; echo '};'; } > $@
 
+# its two functions alone: a program linked with it would otherwise export the names the
+# linker itself defines (_end, __bss_start), which a library without an export list has
 $(LIB)/libsonyld.so: libsonyld-stub.S
 	mkdir -p $(@D)
-	$(CC) -shared -nostdlib -Wl,-soname,libsonyld.so -o $@ $<
+	echo '{ global: _sony_rtld_exidx; sony_rtld_pagesz; local: *; };' > $(O)/libsonyld.map
+	$(CC) -shared -nostdlib -Wl,-soname,libsonyld.so \
+		-Wl,--version-script=$(O)/libsonyld.map -o $@ $<
 
 $(O)/libsonyc_pic.o: $(LIBC_OBJS) libsonyc.order
 	$(LD) -r -o $@ $(addprefix $(OBJ)/,$(LINK_ORDER))

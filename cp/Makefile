@@ -35,7 +35,8 @@
 #
 #   programs  $(OUT)/confidential/sony/bin/<program>/*.o: Sony's programs of /confidential
 #             (confidential/Makefile), compiled against libsonyc's headers (lib/libsonyc),
-#             OpenSSL 0.9.8g's and zlib 1.2.3's (contrib/cp); not linked yet
+#             OpenSSL 0.9.8g's and zlib 1.2.3's (contrib/cp); bootprof, nblconfig, nblenv,
+#             battery_command and i2c linked against libsonyc.so, the others not yet
 #   libsonyc  $(OUT)/libsonyc/lib/libsonyc.so: the C library (lib/libsonyc/Makefile), NetBSD's,
 #             FreeBSD's and glibc's sources with Sony's changes and Sony's own, linked as the
 #             original was; the name service switch's lexer and parser are not in it yet
@@ -142,9 +143,10 @@ $(SSL_INCLUDE)/.installed:
 
 programs: $(SSL_INCLUDE)/.installed
 	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
-		O=$(OUT)/libsonyc headers startfiles
+		O=$(OUT)/libsonyc headers startfiles library
 	$(MAKE) -C confidential CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
-		O=$(OUT)/confidential INCLUDE=$(OUT)/libsonyc/include SSL_INCLUDE=$(SSL_INCLUDE)
+		O=$(OUT)/confidential INCLUDE=$(OUT)/libsonyc/include SSL_INCLUDE=$(SSL_INCLUDE) \
+		LIB=$(OUT)/libsonyc/lib
 
 libsonyc:
 	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \

@@ -14,7 +14,15 @@
 # Built with Sony CE Linux's GCC 4.1.2 (5.0.2.8), -O2, against libsonyc's headers (INCLUDE,
 # from ../lib/libsonyc), OpenSSL's (SSL_INCLUDE: a folder with openssl/) and zlib's. Each file
 # is compiled in its folder, so that the messages made of __FILE__ carry its name alone.
-# The objects only: the programs are not linked until the C library they link to is built.
+# The programs that need the C library alone are linked (LINKED), as Sony's compiler links a
+# program by itself: between the library's and the compiler's start files, with the dynamic
+# linker /lib/libsonyld.so, against libsonyc.so (LIB, from ../lib/libsonyc) and the
+# compiler's runtime, then stripped. Not linked yet: cuiutil (OpenSSL's libcrypto),
+# nblupdate (libz) and dfcpm (libsonypthread, libsonystdc++, libsonym, libsonygcc_s).
+# Two things stand in until the rest of /lib is built: libsonyc.so still lacks the name
+# service switch's parser, so the link lets a library's symbols be undefined; and Sony's
+# compiler names its shared runtime (libsonygcc_s) as-needed before the C library, which
+# only moves the library's name within the programs' dynamic strings.
 
 R := $(abspath $(CURDIR)/../..)
 O ?= $(R)/build-cp/confidential
@@ -25,6 +33,15 @@ SSL_INCLUDE ?= $(R)/build-cp/openssl/include
 ZLIB := $(R)/contrib/cp/zlib-1.2.3
 SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
 NBL := $(R)/cp/nbl
+
+LIB ?= $(R)/build-cp/libsonyc/lib
+STRIP := $(CROSS_COMPILE)strip
+LIBGCC := $(shell $(CC) -print-libgcc-file-name)
+# <output> <objects>
+link = $(CC) -nostdlib -o $(1) -Wl,-dynamic-linker,/lib/libsonyld.so -Wl,--hash-style=gnu \
+	-Wl,-rpath-link,$(LIB) -Wl,--allow-shlib-undefined $(LIB)/crt1.o $(LIB)/crti.o \
+	$(shell $(CC) -print-file-name=crtbegin.o) $(2) $(LIBGCC) -L$(LIB) -lsonyc $(LIBGCC) \
+	$(shell $(CC) -print-file-name=crtend.o) $(LIB)/crtn.o && $(STRIP) $(1)
 
 CFLAGS := -O2 -Wall -nostdinc -isystem $(shell $(CC) -print-file-name=include) \
 	-I$(INCLUDE) -I$(SSL_INCLUDE) -I$(ZLIB) -I$(SDMDRV) -I$(SDMDRV)/bootprof -I$(NBL)/libsa
@@ -47,7 +64,17 @@ dfcpm := main.cpp nblenv.cpp spi0.cpp hw_info.cpp rtc.cpp cpupdate.cpp gpio.cpp 
 SCEI := $(O)/scei/bin/battery_command/battery_command.o $(O)/scei/bin/i2c/i2c.o \
 	$(addprefix $(O)/scei/bin/dfcpm/,$(dfcpm:.cpp=.o))
 
-all: $(foreach p,$(PROGRAMS),$(call objects,$(p))) $(SCEI)
+# the programs linked: the ones libsonyc.so is all of what they need
+LINKED := $(foreach p,bootprof nblconfig nblenv,$(O)/sony/bin/$(p)/$(p)) \
+	$(O)/scei/bin/battery_command/battery_command $(O)/scei/bin/i2c/i2c
+
+all: $(foreach p,$(PROGRAMS),$(call objects,$(p))) $(SCEI) $(LINKED)
+
+$(O)/scei/bin/battery_command/battery_command: $(O)/scei/bin/battery_command/battery_command.o
+	$(call link,$@,$^)
+
+$(O)/scei/bin/i2c/i2c: $(O)/scei/bin/i2c/i2c.o
+	$(call link,$@,$^)
 
 # SCEI's programs, as i2c's own Makefile builds it: -O2 alone
 SCEI_CC := $(CC) -O2 -nostdinc -isystem $(shell $(CC) -print-file-name=include) -I$(INCLUDE)
@@ -81,6 +108,8 @@ $(O)/sony/bin/$(1)/%.o: $(NBL)/%.c
 $(O)/sony/bin/$(1)/%.o: $(NBL)/libsa/%.c
 	mkdir -p $$(@D)
 	cd $$(<D) && $(CC) $(CFLAGS) -I$(CURDIR)/sony/bin/$(1) -c $$(<F) -o $$(abspath $$@)
+$(O)/sony/bin/$(1)/$(1): $(call objects,$(1))
+	$$(call link,$$@,$$^)
 endef
 $(foreach p,$(PROGRAMS),$(eval $(call program,$(p))))
 

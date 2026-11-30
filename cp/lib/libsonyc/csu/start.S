@@ -3,7 +3,12 @@
  * NetBSD's start code takes them, and the C library's ___start() gets them with the
  * dynamic loader's object and cleanup function, the program's main() and the functions
  * that run its constructors and destructors (elf-init.c).
+ *
+ * The build attribute for speed optimization is Sony's object's: the linker takes it from
+ * a link's first object, which this is for a program, and every program has it.
  */
+
+	.eabi_attribute 30, 2
 
 	.text
 	.align	2
@@ -42,7 +47,10 @@ _start:
 	.fnend
 	.size	_start, . - _start
 
+/*
+ * Where a program's initialized data starts: the name alone. (A program's first data word
+ * is the compiler's own start file's, crtbegin.o's __dso_handle.)
+ */
 	.data
 	.globl	__data_start
 __data_start:
-	.long	0
