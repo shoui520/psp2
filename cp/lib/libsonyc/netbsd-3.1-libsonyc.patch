@@ -523,6 +523,16 @@
  int	__libc_thr_once(once_t *, void (*)(void));
  int	__libc_thr_sigsetmask(int, const sigset_t *, sigset_t *);
  thr_t	__libc_thr_self(void);
+--- a/lib/libc/net/__cmsg_alignbytes.c
++++ b/lib/libc/net/__cmsg_alignbytes.c
+@@ -44,7 +44,6 @@
+ #include "namespace.h"
+ #include <sys/types.h>
+ #include <sys/param.h>
+-#include <sys/sysctl.h>
+ #include <sys/socket.h>
+ 
+ int
 --- a/lib/libc/net/getaddrinfo.c
 +++ b/lib/libc/net/getaddrinfo.c
 @@ -83,6 +83,7 @@
@@ -2768,7 +2778,7 @@
  	mode_t	  st_mode;		/* inode protection mode */
  	nlink_t	  st_nlink;		/* number of hard links */
  	uid_t	  st_uid;		/* user ID of the file's owner */
-@@ -115,33 +116,19 @@
+@@ -115,33 +116,48 @@
  	struct	  timespec st_mtimespec;/* time of last data modification */
  	struct	  timespec st_ctimespec;/* time of last file status change */
  #else
@@ -2790,23 +2800,49 @@
 -	u_int32_t st_flags;		/* user defined flags for file */
 -	u_int32_t st_gen;		/* file generation number */
 -	u_int32_t st_spare0;
--#if defined(_NETBSD_SOURCE)
++	u_int32_t st_flags;		/* not filled */
++	u_int32_t st_gen;		/* not filled */
++	int64_t	  st_qspare[2];		/* not filled (0x58 bytes in all) */
++};
++
++/* libsonyc: the same with the inode number, the size and the blocks whole (stat64()) */
++struct stat64 {
++	dev_t	  st_dev;		/* inode's device */
++	ino64_t	  st_ino;		/* inode's number */
++	mode_t	  st_mode;		/* inode protection mode */
++	nlink_t	  st_nlink;		/* number of hard links */
++	uid_t	  st_uid;		/* user ID of the file's owner */
++	gid_t	  st_gid;		/* group ID of the file's group */
++	dev_t	  st_rdev;		/* device type */
+ #if defined(_NETBSD_SOURCE)
 -	struct timespec st_birthtimespec;
--#else
++	struct	  timespec st_atimespec;/* time of last access */
++	struct	  timespec st_mtimespec;/* time of last data modification */
++	struct	  timespec st_ctimespec;/* time of last file status change */
+ #else
 -	time_t	  st_birthtime;
 -	__STATPAD(__pad4)
 -	long	  st_birthtimensec;
 -#endif
 -#if !defined(_LP64)
 -	int	__pad5;
--#endif
++	time_t	  st_atime;		/* time of last access */
++	long	  st_atimensec;		/* nsec of last access */
++	time_t	  st_mtime;		/* time of last data modification */
++	long	  st_mtimensec;		/* nsec of last data modification */
++	time_t	  st_ctime;		/* time of last file status change */
++	long	  st_ctimensec;		/* nsec of last file status change */
+ #endif
++	off64_t	  st_size;		/* file size, in bytes */
++	int64_t	  st_blocks;		/* blocks allocated for file */
++	blksize_t st_blksize;		/* optimal blocksize for I/O */
 +	u_int32_t st_flags;		/* not filled */
 +	u_int32_t st_gen;		/* not filled */
-+	int64_t	  st_qspare[2];		/* not filled (0x58 bytes in all) */
++	int64_t	  st_qspare[2];		/* not filled (0x70 bytes in all) */
  };
  
  #undef __STATPAD
-@@ -153,8 +140,6 @@
+@@ -153,8 +169,6 @@
  #define	st_mtimensec		st_mtimespec.tv_nsec
  #define	st_ctime		st_ctimespec.tv_sec
  #define	st_ctimensec		st_ctimespec.tv_nsec
@@ -2815,7 +2851,7 @@
  #endif
  
  #define	S_ISUID	0004000			/* set user id on execution */
-@@ -285,8 +270,8 @@
+@@ -285,8 +299,8 @@
  int	__stat13(const char *, struct stat *);
  int	__fstat13(int, struct stat *);
  #else
@@ -2826,15 +2862,20 @@
  #endif
  mode_t	umask(mode_t);
  #if defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE)
-@@ -295,7 +280,7 @@
+@@ -295,8 +309,12 @@
  int	lstat(const char *, struct stat12 *);
  int	__lstat13(const char *, struct stat *);
  #else
 -int	lstat(const char *, struct stat *) __RENAME(__lstat13);
 +int	lstat(const char *, struct stat *);
  #endif
++/* libsonyc: the 64-bit calls */
++int	stat64(const char *, struct stat64 *);
++int	fstat64(int, struct stat64 *);
++int	lstat64(const char *, struct stat64 *);
  int	mknod(const char *, mode_t, dev_t);
  #endif /* defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE) */
+ 
 --- a/sys/sys/syslimits.h
 +++ b/sys/sys/syslimits.h
 @@ -47,12 +47,12 @@
@@ -2845,7 +2886,8 @@
 +#define	NGROUPS_MAX		65536	/* max supplemental group id's (libsonyc: Linux's) */
  #define	UID_MAX		   2147483647U	/* max value for a uid_t (2^31-2) */
  #ifndef OPEN_MAX
- #define	OPEN_MAX		   64	/* max open files per process */
+-#define	OPEN_MAX		   64	/* max open files per process */
++#define	OPEN_MAX		  256	/* max open files per process (libsonyc: Linux's) */
  #endif
 -#define	PATH_MAX		 1024	/* max bytes in pathname */
 +#define	PATH_MAX		 4096	/* max bytes in pathname (libsonyc: Linux's) */
@@ -3233,15 +3275,16 @@
  #endif /* !_SYS_TTYCOM_H_ */
 --- a/sys/sys/types.h
 +++ b/sys/sys/types.h
-@@ -175,6 +175,7 @@
+@@ -175,6 +175,8 @@
  #ifndef	off_t
  typedef	__off_t		off_t;		/* file offset */
  #define	off_t		__off_t
 +typedef	__off64_t	off64_t;	/* libsonyc: file offset of the 64-bit calls */
++typedef	uint64_t	ino64_t;	/* libsonyc: inode number of the 64-bit calls */
  #endif
  
  #ifndef	pid_t
-@@ -182,7 +183,7 @@
+@@ -182,7 +184,7 @@
  #define	pid_t		__pid_t
  #endif
  typedef int32_t		lwpid_t;	/* LWP id */
@@ -3250,7 +3293,7 @@
  typedef	int32_t		segsz_t;	/* segment size */
  typedef	int32_t		swblk_t;	/* swap offset */
  
-@@ -298,7 +299,7 @@
+@@ -298,7 +300,7 @@
   * specify them.
   */
  #define	__NBBY	8		/* number of bits in a byte */
@@ -3259,7 +3302,7 @@
  
  /* bits per mask */
  #define __NFDBITS	((unsigned int)sizeof(__fd_mask) * __NBBY)
-@@ -316,19 +317,22 @@
+@@ -316,19 +318,22 @@
   * be enough for most uses.
   */
  #ifndef	FD_SETSIZE

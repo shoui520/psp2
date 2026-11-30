@@ -1,3 +1,68 @@
+--- a/include/fts.h
++++ b/include/fts.h
+@@ -69,7 +69,7 @@
+ #define	FTS_PHYSICAL	0x010		/* physical walk */
+ #define	FTS_SEEDOT	0x020		/* return dot and dot-dot */
+ #define	FTS_XDEV	0x040		/* don't cross devices */
+-#define	FTS_WHITEOUT	0x080		/* return whiteout information */
++/* libsonyc: no FTS_WHITEOUT, Linux has no whiteout entries */
+ #define	FTS_OPTIONMASK	0x0ff		/* valid user option mask */
+ 
+ #define	FTS_NAMEONLY	0x100		/* (private) child names only */
+--- a/lib/libc/gen/fts.c
++++ b/lib/libc/gen/fts.c
+@@ -55,9 +55,7 @@
+ #include <string.h>
+ #include <unistd.h>
+ 
+-#if ! HAVE_NBTOOL_CONFIG_H
+-#define HAVE_STRUCT_DIRENT_D_NAMLEN 1
+-#endif
++/* libsonyc: Linux's struct dirent has no d_namlen */
+ 
+ static FTSENT	*fts_alloc(FTS *, const char *, size_t);
+ static FTSENT	*fts_build(FTS *, int);
+@@ -887,6 +885,7 @@
+ 	__fts_ino_t ino;
+ 	__fts_stat_t *sbp, sb;
+ 	int saved_errno;
++	DIR *dirp;
+ 
+ 	_DIAGASSERT(sp != NULL);
+ 	_DIAGASSERT(p != NULL);
+@@ -910,7 +909,7 @@
+ 	 * a stat(2).  If that fails, check for a non-existent symlink.  If
+ 	 * fail, set the errno from the stat call.
+ 	 */
+-	if (ISSET(FTS_LOGICAL) || follow) {
++	if ((ISSET(FTS_LOGICAL) || follow) && !ISSET(FTS_PHYSICAL)) {
+ 		if (stat(p->fts_accpath, sbp)) {
+ 			saved_errno = errno;
+ 			if (!lstat(p->fts_accpath, sbp)) {
+@@ -934,6 +933,13 @@
+ 		 * understood that these fields are only referenced if fts_info
+ 		 * is set to FTS_D.
+ 		 */
++		/* libsonyc: a directory that cannot be opened is told here */
++		if ((dirp = opendir(p->fts_accpath)) == NULL) {
++			p->fts_info = FTS_DNR;
++			p->fts_errno = errno;
++			return (FTS_DNR);
++		}
++		(void)closedir(dirp);
+ 		dev = p->fts_dev = sbp->st_dev;
+ 		ino = p->fts_ino = sbp->st_ino;
+ 		p->fts_nlink = sbp->st_nlink;
+--- a/lib/libc/gen/syslog.c
++++ b/lib/libc/gen/syslog.c
+@@ -369,7 +369,6 @@
+ 	/* AF_UNIX address of local logger */
+ 	static const struct sockaddr_un sun = {
+ 		.sun_family = AF_LOCAL,
+-		.sun_len = sizeof(sun),
+ 		.sun_path = _PATH_LOG,
+ 	};
+ 
 --- a/lib/libc/stdlib/unsetenv.c
 +++ b/lib/libc/stdlib/unsetenv.c
 @@ -57,7 +57,7 @@

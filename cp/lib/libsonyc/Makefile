@@ -26,8 +26,12 @@
 #                WITH_RUNE, the time code's ALL_STATE). rpc/rpcb_prot.h is rpcgen's, from
 #                rpcb_prot.x, as in NetBSD's build.
 #
-# The library is not linked yet: Sony's own sources (the Linux system calls and what stands
-# in for NetBSD's kernel interfaces) and the files of NetBSD-current are not written.
+#                sonylibc/ holds the library's own sources: so far fts64.c and nftw64.c,
+#                NetBSD's fts.c and nftw.c compiled again for struct stat64.
+#
+# The library is not linked yet: the rest of Sony's own sources (the Linux system calls and
+# what stands in for NetBSD's kernel interfaces) and the files of NetBSD-current are not
+# written.
 
 R := $(abspath $(CURDIR)/../../..)
 O ?= $(R)/build-cp/libsonyc
@@ -52,6 +56,9 @@ INCDIRS := include: include/arpa:arpa include/rpc:rpc include/rpcsvc:rpcsvc sys/
 INCSYMLINKS := fcntl.h poll.h stdint.h syslog.h termios.h
 # and the machine's headers NetBSD links there
 MACHINESYMLINKS := float.h stdarg.h varargs.h
+# the headers taken from NetBSD 4.0, which the library's sources of that release need
+HEADERS40 := include/fts.h:fts.h include/ftw.h:ftw.h include/glob.h:glob.h \
+	sys/sys/syslog.h:sys/syslog.h
 RPCGEN ?= rpcgen
 
 headers: $(INC)/.installed
@@ -63,11 +70,12 @@ $(SRC)/.patched: netbsd-3.1-libsonyc.patch
 	cd $(SRC) && patch -s --strip=1 < $(CURDIR)/netbsd-3.1-libsonyc.patch
 	touch $@
 
-$(INC)/.installed: $(SRC)/.patched
+$(INC)/.installed: $(SRC)/.patched $(SRC40)/.patched
 	mkdir -p $(INC)
 	for d in $(INCDIRS); do \
 		mkdir -p $(INC)/$${d#*:} && cp $(SRC)/$${d%%:*}/*.h $(INC)/$${d#*:}/ || exit 1; \
 	done
+	for h in $(HEADERS40); do cp $(SRC40)/$${h%%:*} $(INC)/$${h#*:} || exit 1; done
 	cp $(SRC)/lib/libpthread/pthread.h $(SRC)/lib/libpthread/pthread_types.h $(INC)/
 	mkdir -p $(INC)/linux $(INC)/asm $(INC)/asm-generic
 	cp $(LINUX)/linux/*.h $(INC)/linux/
@@ -84,7 +92,8 @@ include libc.mk
 
 $(SRC40)/.patched: netbsd-4.0-libsonyc.patch
 	mkdir -p $(SRC40)
-	cp -a $(NETBSD40)/lib $(SRC40)/
+	cp -a $(NETBSD40)/lib $(NETBSD40)/include $(SRC40)/
+	mkdir -p $(SRC40)/sys/sys && cp $(NETBSD40)/sys/sys/syslog.h $(SRC40)/sys/sys/
 	cd $(SRC40) && patch -s --strip=1 < $(CURDIR)/netbsd-4.0-libsonyc.patch
 	touch $@
 
@@ -114,6 +123,17 @@ LIBC_OBJS += $(OBJ)/$(basename $(notdir $(3))).o
 endef
 $(foreach s,$(LIBC31),$(eval $(call LIBC_RULE,$(SRC),$(LIBC_INCLUDES_31),$(s))))
 $(foreach s,$(LIBC40),$(eval $(call LIBC_RULE,$(SRC40),$(LIBC_INCLUDES_40),$(s))))
+
+# the library's own sources, with NetBSD 4.0's private headers before 3.1's
+SONYLIBC := fts64.c nftw64.c
+define SONYLIBC_RULE
+$(OBJ)/$(basename $(1)).o: sonylibc/$(1) $(wildcard sonylibc/*.h) $(SRC)/.patched \
+		$(SRC40)/.patched $(INC)/.installed
+	@mkdir -p $(OBJ)
+	cd sonylibc && $(CC) $(LIBC_CFLAGS) $(LIBC_INCLUDES_40) -c $(1) -o $$@
+LIBC_OBJS += $(OBJ)/$(basename $(1)).o
+endef
+$(foreach s,$(SONYLIBC),$(eval $(call SONYLIBC_RULE,$(s))))
 
 objects: $(LIBC_OBJS)
 

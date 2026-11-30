@@ -43,8 +43,12 @@ library has at the library's bytes. The release's other gdtoa files (`gdtoa.c`, 
 Upstream: the same release's `src.tgz` (`NetBSD-4.0/source/sets/src.tgz`, sha256
 6d0f598063b0ca4fd1ae14149fa2b5d5994c243316744644b85339e522327ebb). Files unchanged.
 
+`fts.c`, `glob.c`, `nftw.c` and `syslog.c` need this release's `include/fts.h`, `ftw.h`,
+`glob.h` and `sys/sys/syslog.h`, which the library's build installs over NetBSD 3.1's: 4 more
+files. `fts.c` and `nftw.c` are compiled twice, the second time for `struct stat64`
+(`cp/lib/libsonyc/sonylibc/fts64.c`, `nftw64.c`).
+
 Built by `cp/lib/libsonyc/Makefile`, with Sony's changes as a patch
-(`cp/lib/libsonyc/netbsd-4.0-libsonyc.patch`); `fts.c`, `glob.c`, `nftw.c` and `syslog.c` are
-not built yet (they need this release's `fts.h`, `glob.h`, `ftw.h` and `syslog.h`).
+(`cp/lib/libsonyc/netbsd-4.0-libsonyc.patch`).
 
 License: the BSD licenses in the files (`LICENSE`).
