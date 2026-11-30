@@ -92,7 +92,8 @@ settings_cache::list_event_logs(unsigned int *count, struct settings_event_log *
 			found++;
 			if (log + 1 > end)
 				return SETTINGS_NO_ROOM;
-			*log++ = *kept;
+			memcpy(log, kept, sizeof(*log));
+			log++;
 		}
 		kept++;
 	}
@@ -282,6 +283,7 @@ settings_cache::add_event_log(struct settings_event_log *log)
 int
 settings_table_find(struct settings_entry *table, u_int32_t *name)
 {
+	int free_index;
 	int i;
 
 	if (name != NULL) {
@@ -295,9 +297,9 @@ settings_table_find(struct settings_entry *table, u_int32_t *name)
 		}
 		return -1;
 	}
-	for (i = 0; i != SETTINGS_ENTRIES; i++) {
-		if (table[i].used == 0)
-			return i;
+	for (free_index = 0; free_index != SETTINGS_ENTRIES; free_index++) {
+		if (table[free_index].used == 0)
+			return free_index;
 	}
 	return -1;
 }
@@ -313,18 +315,11 @@ settings_cache_set_syncing(int id, int syncing)
 
 	if (cache == NULL)
 		return SETTINGS_NO_CACHE;
-	if (cache->ready_after_sync == 1) {
-		if (syncing == 0) {
-			cache->ready_after_sync = 0;
-			cache->unready = cache->loading;
-			cache->syncing = 0;
-			return SETTINGS_OK;
-		}
-	} else if (syncing == 0) {
-		cache->syncing = 0;
-		return SETTINGS_OK;
+	if (cache->ready_after_sync == 1 && syncing == 0) {
+		cache->ready_after_sync = 0;
+		cache->unready = cache->loading;
 	}
-	cache->syncing = 1;
+	cache->syncing = syncing != 0;
 	return SETTINGS_OK;
 }
 
@@ -400,9 +395,9 @@ settings_cache_destroy(int id)
 	}
 	info_first = cache->info_first_block.bytes;
 	info_second = cache->info_second_block.bytes;
-	sw_info = cache->sw_info_block.bytes;
 	if (cache->previous != NULL)
 		cache->previous->next = cache->next;
+	sw_info = cache->sw_info_block.bytes;
 	cache->~settings_cache();
 	free(info_second);
 	free(info_first);
@@ -479,7 +474,11 @@ settings_cache::copy_ui_file(void **bytes, size_t *size)
 {
 	void *copy;
 
-	if (unready != 0 || loading != 0 || ui_file == NULL)
+	if (unready != 0)
+		return SETTINGS_UNREADY;
+	if (loading != 0)
+		return SETTINGS_UNREADY;
+	if (ui_file == NULL)
 		return SETTINGS_UNREADY;
 	if (ui_file_size == 0)
 		return SETTINGS_NO_ROOM;
@@ -523,8 +522,9 @@ int
 settings_cache::take(struct settings_entry *table, unsigned int *count, void **keys,
     size_t *size, bool free_them)
 {
+	size_t room = *size;
 	size_t total = 0;
-	unsigned int found = 0;
+	int found = 0;
 	unsigned int i;
 	int result;
 
@@ -534,7 +534,7 @@ settings_cache::take(struct settings_entry *table, unsigned int *count, void **k
 
 			found++;
 			total += padded;
-			if (found >= *count || *size < padded + total)
+			if (found >= (int)*count || room < padded + total)
 				break;
 		}
 	}
@@ -1008,76 +1008,66 @@ settings_cache::load(char *bytes, size_t size)
 	int result;
 
 	pthread_mutex_lock(&mutex);
+	result = SETTINGS_BAD_FILE;
 	from = settings_get_word(&version, from, end);
-	if (from == NULL || version != SETTINGS_FILE_VERSION
-	    || (from = settings_get_word(&waiting, from, end)) == NULL
-	    || (from = settings_get_word(&waiting_count, from, end)) == NULL) {
-		result = SETTINGS_BAD_FILE;
-		unready = 1;
-		pthread_mutex_unlock(&mutex);
-		return result;
-	}
-	/* what waited when the file was written is not kept */
-	waiting_count = 0;
-	waiting = 0;
-	if ((from = settings_block_read(&info_second_block, from, end)) == NULL
-	    || (from = settings_block_read(&info_first_block, from, end)) == NULL
-	    || (from = settings_block_read(&sw_info_block, from, end)) == NULL) {
-		result = SETTINGS_BAD_FILE;
-		unready = 1;
-		pthread_mutex_unlock(&mutex);
-		return result;
-	}
-	while (from < end) {
-		struct settings_entry *saved = (struct settings_entry *)from;
-		char *key = (char *)(saved + 1);
+	if (from != NULL && version == SETTINGS_FILE_VERSION
+	    && (from = settings_get_word(&waiting, from, end)) != NULL
+	    && (from = settings_get_word(&waiting_count, from, end)) != NULL) {
+		/* what waited when the file was written is not kept */
+		waiting_count = 0;
+		waiting = 0;
+		if ((from = settings_block_read(&info_second_block, from, end)) != NULL
+		    && (from = settings_block_read(&info_first_block, from, end)) != NULL
+		    && (from = settings_block_read(&sw_info_block, from, end)) != NULL) {
+			result = SETTINGS_OK;
+			while (from < end) {
+				struct settings_entry *saved = (struct settings_entry *)from;
+				char *key = (char *)(saved + 1);
+				size_t key_size = saved->size;
+				int used = saved->used;
 
-		if ((char *)end < key + saved->size) {
-			result = SETTINGS_BAD_FILE;
-			unready = 1;
-			pthread_mutex_unlock(&mutex);
-			return result;
-		}
-		switch (saved->kind) {
-		case SETTINGS_INFO:
-			from = (u_int32_t *)settings_entry_set(&info[info_count], saved->size,
-			    SETTINGS_INFO, saved->used, key);
-			info_count++;
-			break;
-		case SETTINGS_SW_INFO:
-			from = (u_int32_t *)settings_entry_set(&sw_info[sw_info_count],
-			    saved->size, SETTINGS_SW_INFO, saved->used, key);
-			sw_info_count++;
-			break;
-		case SETTINGS_REGISTRY:
-			from = (u_int32_t *)settings_entry_set(&registry[registry_count],
-			    saved->size, SETTINGS_REGISTRY, saved->used, key);
-			registry_count++;
-			break;
-		case SETTINGS_OVERRIDES:
-			from = (u_int32_t *)settings_entry_set(&overrides[overrides_count],
-			    saved->size, SETTINGS_OVERRIDES, saved->used, key);
-			overrides_count++;
-			break;
-		case SETTINGS_WAITING:
-			from = (u_int32_t *)settings_entry_set(
-			    &waiting_keys[waiting_keys_count], saved->size, SETTINGS_WAITING,
-			    saved->used, key);
-			waiting_keys_count++;
-			break;
-		default:
-			from = NULL;
-			break;
-		}
-		if (from == NULL) {
-			result = SETTINGS_NO_ROOM;
-			unready = 1;
-			pthread_mutex_unlock(&mutex);
-			return result;
+				if ((char *)end < key + key_size) {
+					result = SETTINGS_BAD_FILE;
+					break;
+				}
+				switch (saved->kind) {
+				case SETTINGS_INFO:
+					key = settings_entry_set(&info[info_count++], key_size,
+					    SETTINGS_INFO, used, key);
+					break;
+				case SETTINGS_SW_INFO:
+					key = settings_entry_set(&sw_info[sw_info_count++],
+					    key_size, SETTINGS_SW_INFO, used, key);
+					break;
+				case SETTINGS_REGISTRY:
+					key = settings_entry_set(&registry[registry_count++],
+					    key_size, SETTINGS_REGISTRY, used, key);
+					break;
+				case SETTINGS_OVERRIDES:
+					key = settings_entry_set(&overrides[overrides_count++],
+					    key_size, SETTINGS_OVERRIDES, used, key);
+					break;
+				case SETTINGS_WAITING:
+					key = settings_entry_set(
+					    &waiting_keys[waiting_keys_count++], key_size,
+					    SETTINGS_WAITING, used, key);
+					break;
+				default:
+					key = NULL;
+					break;
+				}
+				if (key == NULL) {
+					result = SETTINGS_NO_ROOM;
+					break;
+				}
+				from = (u_int32_t *)key;
+			}
 		}
 	}
-	result = SETTINGS_OK;
-	dirty = 0;
+	if (result == SETTINGS_OK)
+		dirty = 0;
+	else
+		unready = 1;
 	pthread_mutex_unlock(&mutex);
 	return result;
 }
