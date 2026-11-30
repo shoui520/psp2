@@ -15,7 +15,11 @@ typedef struct {
 	short ext_l, ext_r;
 	long ext_reverb;
 	long ext_mix;
+#ifdef PAL_SHELL
+	long pad[4];
+#else
 	long pad[5];
+#endif
 } SPU_ATTR_BUF;
 
 void
@@ -46,8 +50,10 @@ SsSetSerialAttr(char s_num, char attr, char mode)
 	_spu_ioctl(0, 256, &buf);
 }
 
+#ifndef PAL_SHELL
 void
 SsSetMute(char mode)
 {
 	_spu_ioctl(0, 1, (void *)(long)mode);
 }
+#endif

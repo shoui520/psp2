@@ -1,0 +1,232 @@
+/*
+ * PlayStation 1 System ROM (PAL Shell 0x800388C0..0x80038ED0)
+ * PS-X SDK libspu reverb presets & mode/depth control (SpuSetReverbModeParam / SpuSetReverbDepth).
+ */
+
+#include "psx_shell.h"
+
+extern int _spu_is_in_malloc(u_long addr);
+extern void *memcpy(void *dst, void *src, int n);
+extern int g_spuFd;
+
+struct spu_rev_regs {
+	u_long mask;
+	u_short reg[32];
+};
+
+struct spu_rev_attr {
+	u_long mask;
+	long mode;
+	short depth_l;
+	short depth_r;
+	long delay;
+	long feedback;
+};
+
+/* .data (0x8004F320..0x8004F5F4) */
+u_long g_spuRevWorkAddr[10] = {
+	0xfff0, 0xfb28, 0xfc18, 0xf6f8, 0xf204,
+	0xea44, 0xe128, 0xcff8, 0xcff8, 0xfc8c,
+};
+
+static struct spu_rev_regs g_spuRevPresets[10] = {
+	{ 0x00000000, {
+		0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+		0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+		0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+		0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+	} },
+	{ 0x00000000, {
+		0x007d, 0x005b, 0x6d80, 0x54b8, 0xbed0, 0x0000, 0x0000, 0xba80,
+		0x5800, 0x5300, 0x04d6, 0x0333, 0x03f0, 0x0227, 0x0374, 0x01ef,
+		0x0334, 0x01b5, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+		0x0000, 0x0000, 0x01b4, 0x0136, 0x00b8, 0x005c, 0x8000, 0x8000,
+	} },
+	{ 0x00000000, {
+		0x0033, 0x0025, 0x70f0, 0x4fa8, 0xbce0, 0x4410, 0xc0f0, 0x9c00,
+		0x5280, 0x4ec0, 0x03e4, 0x031b, 0x03a4, 0x02af, 0x0372, 0x0266,
+		0x031c, 0x025d, 0x025c, 0x018e, 0x022f, 0x0135, 0x01d2, 0x00b7,
+		0x018f, 0x00b5, 0x00b4, 0x0080, 0x004c, 0x0026, 0x8000, 0x8000,
+	} },
+	{ 0x00000000, {
+		0x00b1, 0x007f, 0x70f0, 0x4fa8, 0xbce0, 0x4510, 0xbef0, 0xb4c0,
+		0x5280, 0x4ec0, 0x0904, 0x076b, 0x0824, 0x065f, 0x07a2, 0x0616,
+		0x076c, 0x05ed, 0x05ec, 0x042e, 0x050f, 0x0305, 0x0462, 0x02b7,
+		0x042f, 0x0265, 0x0264, 0x01b2, 0x0100, 0x0080, 0x8000, 0x8000,
+	} },
+	{ 0x00000000, {
+		0x00e3, 0x00a9, 0x6f60, 0x4fa8, 0xbce0, 0x4510, 0xbef0, 0xa680,
+		0x5680, 0x52c0, 0x0dfb, 0x0b58, 0x0d09, 0x0a3c, 0x0bd9, 0x0973,
+		0x0b59, 0x08da, 0x08d9, 0x05e9, 0x07ec, 0x04b0, 0x06ef, 0x03d2,
+		0x05ea, 0x031d, 0x031c, 0x0238, 0x0154, 0x00aa, 0x8000, 0x8000,
+	} },
+	{ 0x00000000, {
+		0x01a5, 0x0139, 0x6000, 0x5000, 0x4c00, 0xb800, 0xbc00, 0xc000,
+		0x6000, 0x5c00, 0x15ba, 0x11bb, 0x14c2, 0x10bd, 0x11bc, 0x0dc1,
+		0x11c0, 0x0dc3, 0x0dc0, 0x09c1, 0x0bc4, 0x07c1, 0x0a00, 0x06cd,
+		0x09c2, 0x05c1, 0x05c0, 0x041a, 0x0274, 0x013a, 0x8000, 0x8000,
+	} },
+	{ 0x00000000, {
+		0x033d, 0x0231, 0x7e00, 0x5000, 0xb400, 0xb000, 0x4c00, 0xb000,
+		0x6000, 0x5400, 0x1ed6, 0x1a31, 0x1d14, 0x183b, 0x1bc2, 0x16b2,
+		0x1a32, 0x15ef, 0x15ee, 0x1055, 0x1334, 0x0f2d, 0x11f6, 0x0c5d,
+		0x1056, 0x0ae1, 0x0ae0, 0x07a2, 0x0464, 0x0232, 0x8000, 0x8000,
+	} },
+	{ 0x00000000, {
+		0x0001, 0x0001, 0x7fff, 0x7fff, 0x0000, 0x0000, 0x0000, 0x8100,
+		0x0000, 0x0000, 0x1fff, 0x0fff, 0x1005, 0x0005, 0x0000, 0x0000,
+		0x1005, 0x0005, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+		0x0000, 0x0000, 0x1004, 0x1002, 0x0004, 0x0002, 0x8000, 0x8000,
+	} },
+	{ 0x00000000, {
+		0x0001, 0x0001, 0x7fff, 0x7fff, 0x0000, 0x0000, 0x0000, 0x0000,
+		0x0000, 0x0000, 0x1fff, 0x0fff, 0x1005, 0x0005, 0x0000, 0x0000,
+		0x1005, 0x0005, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+		0x0000, 0x0000, 0x1004, 0x1002, 0x0004, 0x0002, 0x8000, 0x8000,
+	} },
+	{ 0x00000000, {
+		0x0017, 0x0013, 0x70f0, 0x4fa8, 0xbce0, 0x4510, 0xbef0, 0x8500,
+		0x5f80, 0x54c0, 0x0371, 0x02af, 0x02e5, 0x01df, 0x02b0, 0x01d7,
+		0x0358, 0x026a, 0x01d6, 0x011e, 0x012d, 0x00b1, 0x011f, 0x0059,
+		0x01a0, 0x00e3, 0x0058, 0x0040, 0x0028, 0x0014, 0x8000, 0x8000,
+	} },
+};
+
+volatile u_short *g_spuRevReg = (volatile u_short *)0x1f801c00;
+
+struct spu_rev_attr g_spuRevAttr;
+
+/* 0x800388C0 */
+long
+SpuSetReverbModeParam(struct spu_rev_attr *attr)
+{
+	struct spu_rev_regs regs;
+	u_long mask = attr->mask;
+	int all = (mask == 0) ? 1 : 0;
+	int ret;
+	long was_on;
+	long zero;
+	int did_mode = 0, did_delay = 0, did_fb = 0;
+	u_long shift = (g_spuRevReg[214] & 0x0e) >> 1;
+
+	regs.mask = 0;
+	shift++;
+	_spu_ioctl(g_spuFd, 106, &was_on);
+	if (was_on != 0) {
+		zero = 0;
+		_spu_ioctl(g_spuFd, 96, &zero);
+	}
+
+	if (all || (mask & 1) != 0) {
+		did_mode = 1;
+		if (attr->mode >= 10 || attr->mode < 0 ||
+		    _spu_is_in_malloc(g_spuRevWorkAddr[attr->mode] << shift) != 0) {
+			was_on = 0;
+			g_spuRevAttr.mode = 0;
+			ret = -1;
+			all = 1;
+		} else {
+			g_spuRevAttr.mode = attr->mode;
+			ret = 0;
+		}
+		g_spuRevAttr.delay = 0;
+		g_spuRevAttr.feedback = 0;
+		_spu_ioctl(g_spuFd, 97, &g_spuRevWorkAddr[g_spuRevAttr.mode]);
+		memcpy(&regs, &g_spuRevPresets[g_spuRevAttr.mode], sizeof(regs));
+		switch (g_spuRevAttr.mode) {
+		case 0:
+			was_on = 0;
+			break;
+		case 7:
+			g_spuRevAttr.feedback = 255;
+			g_spuRevAttr.delay = 255;
+			break;
+		case 8:
+			g_spuRevAttr.feedback = 0;
+			g_spuRevAttr.delay = 255;
+			break;
+		}
+		g_spuRevReg[194] = 0;
+		g_spuRevReg[195] = 0;
+	}
+
+	if (all || (mask & 8) != 0) {
+		switch (g_spuRevAttr.mode) {
+		case 7:
+		case 8:
+			did_delay = 1;
+			if (did_mode == 0) {
+				memcpy(&regs, &g_spuRevPresets[g_spuRevAttr.mode], sizeof(regs));
+				regs.mask = 0x0c011c00;
+			}
+			g_spuRevAttr.delay = attr->delay;
+			regs.reg[10] = (u_short)((g_spuRevAttr.delay << 13) / 127 - regs.reg[0]);
+			regs.reg[11] = (u_short)((g_spuRevAttr.delay << 12) / 127 - regs.reg[1]);
+			regs.reg[12] = (u_short)((g_spuRevAttr.delay << 12) / 127 + regs.reg[13]);
+			regs.reg[16] = (u_short)((g_spuRevAttr.delay << 12) / 127 + regs.reg[17]);
+			regs.reg[26] = (u_short)((g_spuRevAttr.delay << 12) / 127 + regs.reg[28]);
+			regs.reg[27] = (u_short)((g_spuRevAttr.delay << 12) / 127 + regs.reg[29]);
+			break;
+		default:
+			g_spuRevAttr.delay = 0;
+			break;
+		}
+	}
+
+	if (all || (mask & 16) != 0) {
+		switch (g_spuRevAttr.mode) {
+		case 7:
+		case 8:
+			did_fb = 1;
+			if (did_mode == 0) {
+				if (did_delay == 0) {
+					memcpy(&regs, &g_spuRevPresets[g_spuRevAttr.mode], sizeof(regs));
+					regs.mask = 0x80;
+				} else {
+					regs.mask |= 0x80;
+				}
+			}
+			g_spuRevAttr.feedback = attr->feedback;
+			regs.reg[7] = (u_short)(33024 * g_spuRevAttr.feedback / 127);
+			break;
+		default:
+			g_spuRevAttr.feedback = 0;
+			break;
+		}
+	}
+
+	if (did_mode || did_delay || did_fb)
+		_spu_ioctl(g_spuFd, 99, &regs);
+
+	if (did_mode == 0) {
+		if (all || (mask & 2) != 0) {
+			g_spuRevReg[194] = attr->depth_l;
+			g_spuRevAttr.depth_l = attr->depth_l;
+		}
+		if (all || (mask & 4) != 0) {
+			g_spuRevReg[195] = attr->depth_r;
+			g_spuRevAttr.depth_r = attr->depth_r;
+		}
+	}
+
+	if (was_on != 0)
+		_spu_ioctl(g_spuFd, 96, &was_on);
+	return ret;
+}
+
+/* 0x80038E38 */
+void
+SpuSetReverbDepth(struct spu_rev_attr *attr)
+{
+	u_long mask = attr->mask;
+	int all = (mask == 0) ? 1 : 0;
+
+	if (all || (mask & 2) != 0) {
+		g_spuRevReg[194] = attr->depth_l;
+		g_spuRevAttr.depth_l = attr->depth_l;
+	}
+	if (all || (mask & 4) != 0) {
+		g_spuRevReg[195] = attr->depth_r;
+		g_spuRevAttr.depth_r = attr->depth_r;
+	}
+}

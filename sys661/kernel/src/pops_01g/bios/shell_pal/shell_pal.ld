@@ -22,10 +22,15 @@ SECTIONS
 		*snd_mvol.o(.text)
 		*snd_vol.o(.text)
 		*snd_attr.o(.text)
-		*spu_init.o(.text)
+		*pal_snd_mute.o(.text)
+		*pal_spu_init.o(.text)
 		*spu_core.o(.text)
-		*spu_reverb.o(.text)
-		*spu_trans.o(.text)
+		*pal_spu_r.o(.text)
+		*pal_spu_reverb.o(.text)
+		*pal_spu_w.o(.text)
+		*pal_spu_stm.o(.text)
+		*pal_spu_stsa.o(.text)
+		*pal_spu_itc.o(.text)
 		*spu_malloc.o(.text)
 		*libgte_a.o(.text)
 		*gte_fog.o(.text)
@@ -91,13 +96,23 @@ SECTIONS
 		. = ALIGN(16);
 		*snd_attr.o(.data .rdata .sdata)
 		. = ALIGN(16);
-		*spu_init.o(.data .rdata .sdata)
+		*pal_snd_mute.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*pal_spu_init.o(.data .rdata .sdata)
 		. = ALIGN(16);
 		*spu_core.o(.data .rdata .sdata)
 		. = ALIGN(16);
-		*spu_reverb.o(.data .rdata .sdata)
+		*pal_spu_r.o(.data .rdata .sdata)
 		. = ALIGN(16);
-		*spu_trans.o(.data .rdata .sdata)
+		*pal_spu_reverb.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*pal_spu_w.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*pal_spu_stm.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*pal_spu_stsa.o(.data .rdata .sdata)
+		. = ALIGN(16);
+		*pal_spu_itc.o(.data .rdata .sdata)
 		. = ALIGN(16);
 		*spu_malloc.o(.data .rdata .sdata)
 		. = ALIGN(16);

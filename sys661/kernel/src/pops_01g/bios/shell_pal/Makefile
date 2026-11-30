@@ -31,10 +31,15 @@ OBJS := \
 	$(OUT_DIR)/snd_mvol.o \
 	$(OUT_DIR)/snd_vol.o \
 	$(OUT_DIR)/snd_attr.o \
-	$(OUT_DIR)/spu_init.o \
+	$(OUT_DIR)/pal_snd_mute.o \
+	$(OUT_DIR)/pal_spu_init.o \
 	$(OUT_DIR)/spu_core.o \
-	$(OUT_DIR)/spu_reverb.o \
-	$(OUT_DIR)/spu_trans.o \
+	$(OUT_DIR)/pal_spu_r.o \
+	$(OUT_DIR)/pal_spu_reverb.o \
+	$(OUT_DIR)/pal_spu_w.o \
+	$(OUT_DIR)/pal_spu_stm.o \
+	$(OUT_DIR)/pal_spu_stsa.o \
+	$(OUT_DIR)/pal_spu_itc.o \
 	$(OUT_DIR)/spu_malloc.o \
 	$(OUT_DIR)/libgte_a.o \
 	$(OUT_DIR)/gte_fog.o \
@@ -59,6 +64,14 @@ all: $(OUT_DIR)/shell_pal.bin $(OUT_DIR)/psx_shell_pal.bin $(OUT_DIR)/pal_tail.b
 
 $(OUT_DIR):
 	mkdir -p $(OUT_DIR)
+
+# PAL-specific libspu/libsnd sources compiled with MIPS cc2.11 -> ECOFF-to-ELF
+$(OUT_DIR)/pal_spu_%.o: pal_spu_%.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
+	$(CC211) $(CFLAGS_211) -c -o $(OUT_DIR)/pal_spu_$*.ecoff $<
+	python3 $(TOOLS_DIR)/ecoff2elf.py $(OUT_DIR)/pal_spu_$*.ecoff $@
+$(OUT_DIR)/pal_snd_%.o: pal_snd_%.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
+	$(CC211) $(CFLAGS_211) -c -o $(OUT_DIR)/pal_snd_$*.ecoff $<
+	python3 $(TOOLS_DIR)/ecoff2elf.py $(OUT_DIR)/pal_snd_$*.ecoff $@
 
 # PAL Boot App (GCC 2.7.2)
 $(OUT_DIR)/pal_%.o: pal_%.c pal_shell.h $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
