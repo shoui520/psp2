@@ -31,6 +31,9 @@
 #                sonylibc/ holds the library's own sources: so far fts64.c and nftw64.c,
 #                NetBSD's fts.c and nftw.c compiled again for struct stat64.
 #
+#                The allocator is FreeBSD's (contrib/cp/freebsd-current-20081201: malloc.c
+#                with rb.h), with Sony's port to the library (freebsd-current-libsonyc.patch).
+#
 # The library is not linked yet: the rest of Sony's own sources (the Linux system calls and
 # what stands in for NetBSD's kernel interfaces) is not written.
 
@@ -40,9 +43,11 @@ NETBSD := $(R)/contrib/cp/netbsd-3.1
 LINUX := $(R)/contrib/cp/linux-2.6.23.17/include
 NETBSD40 := $(R)/contrib/cp/netbsd-4.0
 NETBSDCUR := $(R)/contrib/cp/netbsd-current-20070720
+FREEBSD := $(R)/contrib/cp/freebsd-current-20081201
 SRC := $(O)/src
 SRC40 := $(O)/src-4.0
 SRCCUR := $(O)/src-current
+SRCFREEBSD := $(O)/src-freebsd
 OBJ := $(O)/obj
 INC := $(O)/include
 LIB := $(O)/lib
@@ -147,6 +152,20 @@ $(OBJ)/$(basename $(notdir $(1))).o: $(SRCCUR)/.patched $(SRC40)/.patched $(SRC)
 LIBC_OBJS += $(OBJ)/$(basename $(notdir $(1))).o
 endef
 $(foreach s,$(LIBCCUR),$(eval $(call LIBCCUR_RULE,$(s))))
+
+# FreeBSD's allocator, built as FreeBSD builds its shared library's (PIC: with thread-local
+# storage), with NetBSD's private headers
+$(SRCFREEBSD)/.patched: freebsd-current-libsonyc.patch
+	mkdir -p $(SRCFREEBSD)
+	cp -a $(FREEBSD)/lib $(SRCFREEBSD)/
+	cd $(SRCFREEBSD) && patch -s --strip=1 < $(CURDIR)/freebsd-current-libsonyc.patch
+	touch $@
+
+$(OBJ)/malloc.o: $(SRCFREEBSD)/.patched $(SRC)/.patched $(SRC40)/.patched $(INC)/.installed
+	@mkdir -p $(OBJ)
+	cd $(SRCFREEBSD)/lib/libc/stdlib && $(CC) $(LIBC_CFLAGS) -DPIC $(LIBC_INCLUDES_40) \
+		-c malloc.c -o $@
+LIBC_OBJS += $(OBJ)/malloc.o
 
 # the library's own sources, with NetBSD 4.0's private headers before 3.1's
 SONYLIBC := fts64.c nftw64.c

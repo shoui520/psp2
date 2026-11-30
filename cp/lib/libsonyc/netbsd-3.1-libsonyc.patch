@@ -2442,6 +2442,15 @@
  #endif /* !_SYS_IOCCOM_H_ */
 --- a/sys/sys/mman.h
 +++ b/sys/sys/mman.h
+@@ -94,7 +94,7 @@
+  * Mapping type
+  */
+ #define	MAP_FILE	0x0000	/* map from file (default) */
+-#define	MAP_ANON	0x1000	/* allocated from memory, swap space */
++#define	MAP_ANON	0x0020	/* allocated from memory, swap space (libsonyc: Linux's) */
+ 
+ /*
+  * Alignment (expressed in log2).  Must be >= log2(PAGE_SIZE) and
 @@ -162,7 +162,7 @@
  int	msync(void *, size_t);
  int	__msync13(void *, size_t, int);
@@ -3301,16 +3310,15 @@
  #endif /* !_SYS_TTYCOM_H_ */
 --- a/sys/sys/types.h
 +++ b/sys/sys/types.h
-@@ -175,6 +175,8 @@
- #ifndef	off_t
+@@ -176,13 +176,15 @@
  typedef	__off_t		off_t;		/* file offset */
  #define	off_t		__off_t
+ #endif
 +typedef	__off64_t	off64_t;	/* libsonyc: file offset of the 64-bit calls */
 +typedef	uint64_t	ino64_t;	/* libsonyc: inode number of the 64-bit calls */
- #endif
  
  #ifndef	pid_t
-@@ -182,7 +184,7 @@
+ typedef	__pid_t		pid_t;		/* process id */
  #define	pid_t		__pid_t
  #endif
  typedef int32_t		lwpid_t;	/* LWP id */

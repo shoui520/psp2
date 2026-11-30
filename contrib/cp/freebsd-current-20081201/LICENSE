@@ -1,0 +1,2 @@
+FreeBSD's libc allocator (lib/libc/stdlib/malloc.c, rb.h). Each file keeps its own copyright
+and license notice: the two-clause BSD license of Jason Evans.
