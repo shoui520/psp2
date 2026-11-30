@@ -34,8 +34,14 @@
 #                The allocator is FreeBSD's (contrib/cp/freebsd-current-20081201: malloc.c
 #                with rb.h), with Sony's port to the library (freebsd-current-libsonyc.patch).
 #
-# The library is not linked yet: the rest of Sony's own sources (the Linux system calls and
-# what stands in for NetBSD's kernel interfaces) is not written.
+#                sonylibc/sys holds the system calls: the list the stubs are written from
+#                (syscalls.list; the stubs' macros are NetBSD's SYS.h, which the patch turns
+#                to Linux, their error routine NetBSD's cerror.S), and the macros the GNU C
+#                Library's clone, mmap, syscall, signal restorers and __aeabi_read_tp
+#                (contrib/cp/glibc-ports-2.7, glibc-ports-2.7-libsonyc.patch) build with.
+#
+# The library is not linked yet: the rest of Sony's own sources (what stands in for NetBSD's
+# kernel interfaces) is not written.
 
 R := $(abspath $(CURDIR)/../../..)
 O ?= $(R)/build-cp/libsonyc
@@ -44,10 +50,13 @@ LINUX := $(R)/contrib/cp/linux-2.6.23.17/include
 NETBSD40 := $(R)/contrib/cp/netbsd-4.0
 NETBSDCUR := $(R)/contrib/cp/netbsd-current-20070720
 FREEBSD := $(R)/contrib/cp/freebsd-current-20081201
+GLIBCPORTS := $(R)/contrib/cp/glibc-ports-2.7
 SRC := $(O)/src
 SRC40 := $(O)/src-4.0
 SRCCUR := $(O)/src-current
 SRCFREEBSD := $(O)/src-freebsd
+SRCGLIBC := $(O)/src-glibc-ports
+SRCSYS := $(O)/src-sys
 OBJ := $(O)/obj
 INC := $(O)/include
 LIB := $(O)/lib
@@ -177,6 +186,60 @@ $(OBJ)/$(basename $(1)).o: sonylibc/$(1) $(wildcard sonylibc/*.h) $(SRC)/.patche
 LIBC_OBJS += $(OBJ)/$(basename $(1)).o
 endef
 $(foreach s,$(SONYLIBC),$(eval $(call SONYLIBC_RULE,$(s))))
+
+# The system calls. A stub's source is one line of SYS.h's macros, as NetBSD's
+# lib/libc/sys/Makefile.inc writes them, from its line of sonylibc/sys/syscalls.list.
+SYSLIST := sonylibc/sys/syscalls.list
+SYSCALLS := $(shell sed -e '/^\#/d' $(SYSLIST) | cut -d' ' -f1)
+SYS_CFLAGS := $(LIBC_CFLAGS) -DPIC $(LIBC_INCLUDES_31)
+
+$(SRCSYS)/.generated: $(SYSLIST)
+	mkdir -p $(SRCSYS)
+	awk '!/^#/ && NF { \
+		macro = $$3 == 5 ? "PSEUDO_FIVE" : $$3 == 6 ? "PSEUDO_SIX" : "PSEUDO"; \
+		file = "$(SRCSYS)/" $$1 ".S"; \
+		print "#include \"SYS.h\"" > file; \
+		if ($$4 != "-") print macro "(" $$4 "," $$2 ")" > file; \
+		if ($$4 != "-" && $$5 != "-") print "WSYSCALL(" $$5 "," $$4 ")" > file; \
+		if ($$4 == "-") print macro "(" $$5 "," $$2 ")\n\t.weak\t" $$5 > file; \
+		close(file) }' $(SYSLIST)
+	touch $@
+
+$(patsubst %,$(OBJ)/sys/%.o,$(SYSCALLS)): $(OBJ)/sys/%.o: $(SRCSYS)/.generated $(SRC)/.patched \
+		$(INC)/.installed
+	@mkdir -p $(OBJ)/sys
+	$(CC) $(SYS_CFLAGS) -c $(SRCSYS)/$*.S -o $@
+
+# the stubs' error routine, NetBSD's
+$(OBJ)/sys/cerror.o: $(SRC)/.patched $(INC)/.installed
+	@mkdir -p $(OBJ)/sys
+	$(CC) $(SYS_CFLAGS) -c $(SRC)/lib/libc/arch/arm/sys/cerror.S -o $@
+
+# The calls that are not such stubs are the GNU C Library's, built with the library's macros
+# for glibc's (sonylibc/sys/glibc).
+$(SRCGLIBC)/.patched: glibc-ports-2.7-libsonyc.patch
+	mkdir -p $(SRCGLIBC)
+	cp -a $(GLIBCPORTS)/sysdeps $(SRCGLIBC)/
+	cd $(SRCGLIBC) && patch -s --strip=1 < $(CURDIR)/glibc-ports-2.7-libsonyc.patch
+	touch $@
+
+GLIBC_ARM := $(SRCGLIBC)/sysdeps/unix/sysv/linux/arm
+GLIBC_SYS := clone.S mmap.S eabi/sigrestorer.S eabi/syscall.S aeabi_read_tp.S
+define GLIBC_RULE
+$(OBJ)/sys/$(basename $(notdir $(1))).o: $(SRCGLIBC)/.patched $(SRC)/.patched \
+		$(INC)/.installed $(wildcard sonylibc/sys/glibc/*.h)
+	@mkdir -p $(OBJ)/sys
+	$(CC) $(SYS_CFLAGS) -DHAVE_TLS_SUPPORT -I$(CURDIR)/sonylibc/sys/glibc \
+		-c $(GLIBC_ARM)/$(1) -o $$@
+endef
+$(foreach s,$(GLIBC_SYS),$(eval $(call GLIBC_RULE,$(s))))
+
+# In the library's order: the stubs sorted by their objects' names, the error routine among
+# them, glibc's four between sigaltstack and socket, and the thread pointer's last.
+SYS_ORDER := $(shell sed -e '/^\#/d' $(SYSLIST) | cut -d' ' -f1 | sed -e 's/^capset$$/& cerror/' \
+	-e 's/^sigaltstack$$/& clone mmap sigrestorer syscall/') aeabi_read_tp
+SYS_OBJS := $(patsubst %,$(OBJ)/sys/%.o,$(SYS_ORDER))
+LIBC_OBJS += $(SYS_OBJS)
 
 objects: $(LIBC_OBJS)
 

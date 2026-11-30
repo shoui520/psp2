@@ -1,0 +1,100 @@
+--- a/sysdeps/unix/sysv/linux/arm/aeabi_read_tp.S
++++ b/sysdeps/unix/sysv/linux/arm/aeabi_read_tp.S
+@@ -42,7 +42,6 @@
+    a normal function call) in a high page of memory; tail call to the
+    helper.  */
+ 
+-	.hidden __aeabi_read_tp
+ ENTRY (__aeabi_read_tp)
+ 	mov	r0, #0xffff0fff
+ 	sub	pc, r0, #31
+--- a/sysdeps/unix/sysv/linux/arm/clone.S
++++ b/sysdeps/unix/sysv/linux/arm/clone.S
+@@ -32,7 +32,7 @@
+ 	     pid_t *ptid, struct user_desc *tls, pid_t *ctid); */
+ 
+         .text
+-ENTRY(__clone)
++ENTRY(clone)
+ 	@ sanity check args
+ 	cmp	r0, #0
+ 	cmpne	r1, #0
+@@ -72,7 +72,7 @@
+ 	ldr	r4, [sp], #8
+ #endif
+ 	blt	PLTJMP(C_SYMBOL_NAME(__syscall_error))
+-	RETINSTR(, lr)
++	RETINSTR(ne, lr)
+ 
+ 1:
+ #ifdef RESET_PID
+@@ -102,6 +102,4 @@
+ 	@ and we are done, passing the return value through r0
+ 	b	PLTJMP(_exit)
+ 
+-PSEUDO_END (__clone)
+-
+-weak_alias (__clone, clone)
++PSEUDO_END (clone)
+--- a/sysdeps/unix/sysv/linux/arm/eabi/sigrestorer.S
++++ b/sysdeps/unix/sysv/linux/arm/eabi/sigrestorer.S
+@@ -45,11 +45,26 @@
+ 	.fnend
+ #endif
+ 
++#ifdef __NR_rt_sigreturn
++
++	.fnstart
++	.save {r0-r15}
++	.pad #160
++	nop
++ENTRY(__default_rt_sa_restorer_v2)
++	.hidden __default_rt_sa_restorer_v2
++	mov	r7, $SYS_ify(rt_sigreturn)
++	swi	0x0
++	.fnend
++
++#endif
++
+ 	.fnstart
+ 	.save {r0-r15}
+ 	.pad #32
+ 	nop
+ ENTRY(__default_sa_restorer_v2)
++	.hidden __default_sa_restorer_v2
+ 	mov	r7, $SYS_ify(sigreturn)
+ 	swi	0x0
+ 	.fnend
+@@ -67,13 +82,4 @@
+ 	.fnend
+ #endif
+ 
+-	.fnstart
+-	.save {r0-r15}
+-	.pad #160
+-	nop
+-ENTRY(__default_rt_sa_restorer_v2)
+-	mov	r7, $SYS_ify(rt_sigreturn)
+-	swi	0x0
+-	.fnend
+-
+ #endif
+--- a/sysdeps/unix/sysv/linux/arm/mmap.S
++++ b/sysdeps/unix/sysv/linux/arm/mmap.S
+@@ -23,7 +23,8 @@
+ 
+ 	.text
+ 
+-ENTRY (__mmap)
++ENTRY (mmap)
++	.weak mmap
+ # ifdef __ASSUME_MMAP2_SYSCALL
+ 	/* This code is actually a couple of cycles slower than the
+ 	   sys_mmap version below, so it might seem like a loss.  But the
+@@ -87,6 +88,3 @@
+ 	b	PLTJMP(syscall_error);
+ #endif
+ 
+-PSEUDO_END (__mmap)
+-
+-weak_alias (__mmap, mmap)
