@@ -130,7 +130,7 @@ BOOTPROF := $(SDMDRV)/bootprof
 # the drivers, after NBL's own files: dev/ (the UART and the LAN9118), with NetBSD's
 # mii_bitbang.c (sys/dev/mii, built in the patched tree)
 DEV_O := $(O)/dev
-DEV_OBJS := 16550.o if_lan9118.o mii_bitbang.o csi.o
+DEV_OBJS := 16550.o if_lan9118.o mii_bitbang.o csi.o mmc.o mmcif.o
 DEV_NETBSD := mii_bitbang.o
 
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
@@ -250,6 +250,10 @@ $(LINUX_INC)/linux/nblver_nblargs.h: $(LINUX_PATCH)
 	awk '/^\+\+\+ b\/include\/linux\/nblver_nblargs\.h/ { f = 1; next } \
 		f && /^(diff|@@)/ { if ($$1 == "diff") exit; next } f { print substr($$0, 2) }' \
 		$< > $@
+
+# mmcif.c: built without automatic inlining (mmc_get_handle() calls
+# mmc_bus_get_mode())
+$(DEV_O)/mmcif.o: CFLAGS += -fno-inline-functions
 
 # sdm.c: only its inline functions are inlined (sdm_defaultcapflags() stays a call), as in the
 # kernel's build of it
