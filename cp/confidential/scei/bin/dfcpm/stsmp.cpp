@@ -366,22 +366,26 @@ int
 stsmp_send(int handle, int destination, int type, int code, u_int32_t id_first,
     u_int32_t id_second, const void *body, size_t size, u_int8_t upper)
 {
+	void *bytes;
 	struct transport_send_buffer *buffer;
 	struct stsmp_packet *packet;
-	void *bytes;
 	u_int16_t source = route_address;
+	size_t total = size + sizeof(*packet);
 	int result;
 
-	if ((size + sizeof(*packet) > PROTOCOL_PACKET_MAX) | (size > PROTOCOL_PACKET_MAX)) {
+	if (size > PROTOCOL_PACKET_MAX || total > PROTOCOL_PACKET_MAX) {
 		protocol_drop(STSMP_PROTOCOL);
 		return -1;
 	}
-	result = transport_send_get(handle, size + sizeof(*packet), &bytes, &buffer, false);
-	if (result != 0 || bytes == NULL)
+	bytes = NULL;
+	buffer = NULL;
+	result = transport_send_get(handle, total, &bytes, &buffer, false);
+	if (result != 0)
+		return -1;
+	if (bytes == NULL)
 		return -1;
 	packet = (struct stsmp_packet *)bytes;
-	packet->header.size = ((size + sizeof(*packet)) & PROTOCOL_SIZE_MASK) |
-	    PROTOCOL_VERSION << 24;
+	packet->header.size = (total & PROTOCOL_SIZE_MASK) | PROTOCOL_VERSION << 24;
 	packet->header.nodes = source | destination << 16;
 	packet->header.protocol = STSMP_PROTOCOL;
 	packet->words.message = type | code << 8 | upper << 16;
@@ -391,7 +395,7 @@ stsmp_send(int handle, int destination, int type, int code, u_int32_t id_first,
 	if (size != 0)
 		memcpy(packet->words.body, body, size);
 	transport_send_put(handle, buffer);
-	return result;
+	return 0;
 }
 
 /*
@@ -402,19 +406,19 @@ stsmp_send_parameters(int handle, u_int32_t id_first, u_int32_t id_second, u_int
     int size, const void *parameters)
 {
 	u_int32_t *body;
-	int result = -1;
+	int result;
 
-	if (stsmp_fits(size, sizeof(*body))) {
-		body = (u_int32_t *)protocol_allocate(size + sizeof(*body));
-		if (body != NULL) {
-			body[0] = count;
-			memcpy(&body[1], parameters, size);
-			result = stsmp_send(handle, NODE_TARGET, STSMP_BOOT_PARAM,
-			    STSMP_BOOT_PARAM_SET, id_first, id_second, body,
-			    size + sizeof(*body), 0);
-			free(body);
-		}
-	}
+	if (!stsmp_fits(size, sizeof(*body)))
+		return -1;
+	body = (u_int32_t *)protocol_allocate(size + sizeof(*body));
+	if (body == NULL)
+		return -1;
+	body[0] = count;
+	memcpy(&body[1], parameters, size);
+	result = stsmp_send(handle, NODE_TARGET, STSMP_BOOT_PARAM,
+	    STSMP_BOOT_PARAM_SET, id_first, id_second, body,
+	    size + sizeof(*body), 0);
+	free(body);
 	return result;
 }
 

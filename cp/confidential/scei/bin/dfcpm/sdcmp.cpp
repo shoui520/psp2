@@ -175,9 +175,9 @@ sdcmp_receive_message(int handle, unsigned int type, unsigned int code, u_int32_
 int
 sdcmp_send(int handle, int destination, int type, int code, const void *body, int size)
 {
+	void *bytes;
 	struct transport_send_buffer *buffer;
 	struct sdcmp_packet *packet;
-	void *bytes;
 	u_int16_t source = route_address;
 	int result;
 
@@ -186,7 +186,9 @@ sdcmp_send(int handle, int destination, int type, int code, const void *body, in
 		return -1;
 	}
 	result = transport_send_get(handle, size + sizeof(*packet), &bytes, &buffer, false);
-	if (result != 0 || bytes == NULL)
+	if (result != 0)
+		return -1;
+	if (bytes == NULL)
 		return -1;
 	packet = (struct sdcmp_packet *)bytes;
 	packet->header.size = ((size + sizeof(*packet)) & PROTOCOL_SIZE_MASK) |
@@ -198,7 +200,7 @@ sdcmp_send(int handle, int destination, int type, int code, const void *body, in
 	if (body != NULL)
 		memcpy(packet->body, body, size);
 	transport_send_put(handle, buffer);
-	return result;
+	return 0;
 }
 
 int
@@ -239,18 +241,18 @@ sdcmp_send_echo(int handle, int id, int sequence, const void *bytes, int size,
     bool to_target)
 {
 	u_int32_t *body;
-	int result = -1;
+	int result;
 
-	if (sdcmp_fits(size, sizeof(*body))) {
-		body = (u_int32_t *)protocol_allocate(size + sizeof(*body));
-		if (body != NULL) {
-			body[0] = id | sequence << 16;
-			memcpy(&body[1], bytes, size);
-			result = sdcmp_send(handle, to_target ? NODE_TARGET : NODE_HOST,
-			    SDCMP_ECHO, to_target ? SDCMP_ECHO_TARGET : SDCMP_ECHO_HOST, body,
-			    size + sizeof(*body));
-			free(body);
-		}
-	}
+	if (!sdcmp_fits(size, sizeof(*body)))
+		return -1;
+	body = (u_int32_t *)protocol_allocate(size + sizeof(*body));
+	if (body == NULL)
+		return -1;
+	body[0] = id | sequence << 16;
+	memcpy(&body[1], bytes, size);
+	result = sdcmp_send(handle, to_target ? NODE_TARGET : NODE_HOST,
+	    SDCMP_ECHO, to_target ? SDCMP_ECHO_TARGET : SDCMP_ECHO_HOST, body,
+	    size + sizeof(*body));
+	free(body);
 	return result;
 }

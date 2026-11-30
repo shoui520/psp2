@@ -13,6 +13,7 @@
 
 #define LOG_LINE_SIZE		128
 
+#define LOG_FILE_PROTOCOL	0x0406
 #define LOG_FILE_ROUTE		0x041f
 
 #define LOG_CODE(file, line)	(((file) << 16) | (line))

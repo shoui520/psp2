@@ -26,6 +26,11 @@
 #define PROTOCOL_PASSED		1	/* not for it: the receiver of all protocols gets it */
 #define PROTOCOL_SHORT		2	/* the message is shorter than its type says */
 
+/* what protocol_forward() answers, 0 when the packet is sent */
+#define PROTOCOL_FORWARD_TOO_BIG	2
+#define PROTOCOL_FORWARD_NO_BYTES	3
+#define PROTOCOL_FORWARD_BUSY		4
+
 struct protocol_header {
 	u_int32_t size;		/* PROTOCOL_VERSION << 24 | the packet's size, header and all */
 	u_int32_t nodes;	/* the node it comes from, and 16 bits up the one it goes to */
@@ -35,6 +40,9 @@ struct protocol_header {
 
 /* a packet of the protocol: its channel, the header's reserved byte, the bytes after it */
 typedef int (*protocol_receive_t)(int handle, int channel, int reserved,
+    struct protocol_header *packet, void *body, size_t size);
+/* a packet no protocol took, with its whole protocol number */
+typedef int (*protocol_receive_all_t)(int handle, u_int32_t protocol, int reserved,
     struct protocol_header *packet, void *body, size_t size);
 /* DCMP's word that a packet of the protocol went wrong, with what followed its header */
 typedef int (*protocol_error_t)(int handle, int code, u_int32_t *body, size_t size);
@@ -48,14 +56,26 @@ typedef void (*protocol_wake_t)(void *waiter, int error);
 /* something DCMP learned of a protocol, or of all (PROTOCOL_ALL) */
 typedef void (*protocol_notify_t)(u_int32_t protocol, int event);
 
+struct protocol;
+
+struct protocol *protocol_find(u_int32_t protocol);
+protocol_receive_all_t protocol_set_receive_all(protocol_receive_all_t receive);
+void protocol_set_hooks(protocol_match_t match_hook, protocol_wake_t wake_hook,
+    protocol_notify_t notify_hook);
 protocol_match_t protocol_get_match(void);
 protocol_wake_t protocol_get_wake(void);
 protocol_notify_t protocol_get_notify(void);
 int protocol_deliver(int handle, void *waiter, protocol_handler_t handler, void *message);
 int protocol_drop(u_int32_t protocol);
+void protocol_term(void);
+int protocol_init(void);
+void protocol_empty(void);
 protocol_error_t protocol_get_error(u_int32_t protocol);
 int protocol_register(u_int32_t protocol, protocol_receive_t receive,
     protocol_error_t error);
+int protocol_forward(int handle, struct protocol_header *packet, u_int32_t protocol,
+    bool wait);
+int protocol_receive(int handle, void *bytes, size_t length);
 
 /*
  * Zeroed bytes for a message's body, NULL for none.
