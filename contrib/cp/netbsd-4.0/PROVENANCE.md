@@ -27,7 +27,7 @@ NetBSD 4.0 (for libsonyc's headers)
 
 The C library of the CP's root file system, libsonyc.so, is NetBSD 4.0's libc on Linux's
 system calls (its `.ident` section lists 309 `$NetBSD$` revisions, the newest of 2007-07-20).
-The programs built against it read NetBSD 4.0's headers: 93 files of `include` (with `arpa/`),
+The programs built against it read NetBSD 4.0's headers: 96 files of `include` (with `arpa/`),
 `sys/sys`, `sys/netinet`, `sys/netinet6`, `sys/arch/arm/include` (with `arm32/`),
 `sys/arch/evbarm/include`, `common/include/prop` and `lib/libpthread` (`pthread.h`, `pthread_types.h`), the ones the programs of /confidential
 include.
