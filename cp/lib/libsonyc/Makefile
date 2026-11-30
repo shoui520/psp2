@@ -8,7 +8,12 @@
 # (linux/, asm/, asm-generic/: errno.h and sys/socket.h read Linux's numbers there, and
 # programs include them, as i2c does <linux/types.h>).
 #
-#   headers   $(O)/include
+#   headers      $(O)/include
+#   startfiles   $(O)/lib/crt1.o, crti.o, crtn.o: what a program is linked between (csu/).
+#                crt1.o is _start, which hands the program to the library's ___start(), with
+#                the functions that run the program's constructors and destructors, built as
+#                the library is (position independent, with frame pointers), and the note
+#                naming the kernel; crti.o and crtn.o open and close _init() and _fini().
 #
 # The library itself is not built yet.
 
@@ -18,6 +23,10 @@ NETBSD := $(R)/contrib/cp/netbsd-4.0
 LINUX := $(R)/contrib/cp/linux-2.6.23.17/include
 SRC := $(O)/src
 INC := $(O)/include
+LIB := $(O)/lib
+CROSS_COMPILE ?= arm-sony-linux-gnueabi-dev-
+CC := $(CROSS_COMPILE)gcc
+LD := $(CROSS_COMPILE)ld
 
 # <folder of the NetBSD tree>:<folder under include>
 INCDIRS := include: include/arpa:arpa sys/sys:sys sys/netinet:netinet sys/netinet6:netinet6 \
@@ -48,4 +57,20 @@ $(INC)/.installed: $(SRC)/.patched
 	for h in $(INCSYMLINKS); do ln -sf sys/$$h $(INC)/$$h || exit 1; done
 	touch $@
 
-.PHONY: headers
+startfiles: $(LIB)/crt1.o $(LIB)/crti.o $(LIB)/crtn.o
+
+$(LIB)/csu/%.o: csu/%.S
+	mkdir -p $(@D)
+	$(CC) -c $< -o $@
+
+$(LIB)/csu/elf-init.o: csu/elf-init.c
+	mkdir -p $(@D)
+	$(CC) -O2 -fPIC -fno-omit-frame-pointer -c $< -o $@
+
+$(LIB)/crt1.o: $(LIB)/csu/start.o $(LIB)/csu/elf-init.o $(LIB)/csu/abi-note.o
+	$(LD) -r -o $@ $^
+
+$(LIB)/crt%.o: $(LIB)/csu/crt%.o
+	cp $< $@
+
+.PHONY: headers startfiles

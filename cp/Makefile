@@ -138,7 +138,8 @@ $(SSL_INCLUDE)/.installed:
 	touch $@
 
 programs: $(SSL_INCLUDE)/.installed
-	$(MAKE) -C lib/libsonyc O=$(OUT)/libsonyc headers
+	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/libsonyc headers startfiles
 	$(MAKE) -C confidential CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/confidential INCLUDE=$(OUT)/libsonyc/include SSL_INCLUDE=$(SSL_INCLUDE)
 
