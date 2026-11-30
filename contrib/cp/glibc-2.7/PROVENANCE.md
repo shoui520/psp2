@@ -28,11 +28,18 @@ libsonyc.so's `getlogin` is glibc 2.7's `sysdeps/unix/getlogin.c` (sha256
 the terminal name copied before the file is opened, a return from each branch) are
 `cp/lib/libsonyc/glibc-2.7-libsonyc.patch`, with which it compiles to the library's bytes.
 
+libsonyc.so's `lckpwdf` and `ulckpwdf` are glibc 2.7's `shadow/lckpwdf.c` (sha256
+57711ca670353876d57aea93aca9fc05d36df5c8c58308fc44c6e9090a172b5b, from the same
+`glibc-2.7.tar.bz2`), pristine here; the library's changes to it (NetBSD's mutex, -100 as the
+descriptor of no lock, the descriptor's flags set to 0, one exit, the lock file closed only
+after it was opened) are in the same patch: `ulckpwdf` compiles to the library's bytes,
+`lckpwdf` to the same behaviour.
+
 Kept: `inet/arpa/tftp.h`, `sysdeps/unix/sysv/linux/kernel_sigaction.h`,
-`sysdeps/unix/getlogin.c`. Left out: every other file of the release.
+`sysdeps/unix/getlogin.c`, `shadow/lckpwdf.c`. Left out: every other file of the release.
 
 Built by the NBL build (`cp/nbl/Makefile`), which puts `inet` on libsa's include path, and
-by `cp/lib/libsonyc/Makefile` for `sigaction` and `getlogin`.
+by `cp/lib/libsonyc/Makefile` for `sigaction`, `getlogin` and `lckpwdf`.
 
 License: `inet/arpa/tftp.h`, the BSD license in the file (University of California);
 `kernel_sigaction.h`, the LGPL as said above.

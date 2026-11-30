@@ -1,3 +1,296 @@
+--- a/shadow/lckpwdf.c
++++ b/shadow/lckpwdf.c
+@@ -19,8 +19,6 @@
+    02111-1307 USA.  */
+ 
+ #include <fcntl.h>
+-#include <bits/libc-lock.h>
+-#include <shadow.h>
+ #include <signal.h>
+ #include <string.h>
+ #include <unistd.h>
+@@ -28,6 +26,8 @@
+ 
+ #include <kernel-features.h>
+ 
++#include "reentrant.h"
++
+ 
+ /* Name of the lock file.  */
+ #define PWD_LOCKFILE "/etc/.pwd.lock"
+@@ -37,11 +37,14 @@
+ #define TIMEOUT 15 /* sec */
+ 
+ 
++/* The value of the descriptor while there is no lock.  */
++#define UNLOCKED -100
++
+ /* File descriptor for lock file.  */
+-static int lock_fd = -1;
++static int lock_fd = UNLOCKED;
+ 
+ /* Prevent problems in multithreaded program by using mutex.  */
+-__libc_lock_define_initialized (static, lock)
++static mutex_t lock = MUTEX_INITIALIZER;
+ 
+ 
+ /* Prototypes for local functions.  */
+@@ -50,155 +53,149 @@
+ 
+ /* We cannot simply return in error cases.  We have to close the file
+    and perhaps restore the signal handler.  */
+-#define RETURN_CLOSE_FD(code)						      \
++#define CLOSE_FD(code)							      \
+   do {									      \
+-    if ((code) < 0 && lock_fd >= 0)					      \
+-      {									      \
+-	__close (lock_fd);						      \
+-	lock_fd = -1;							      \
+-      }									      \
+-    __libc_lock_unlock (lock);						      \
+-    return (code);							      \
++    close (lock_fd);							      \
++    lock_fd = UNLOCKED;							      \
++    mutex_unlock (&lock);						      \
++    result = (code);						      \
+   } while (0)
+ 
+-#define RETURN_RESTORE_HANDLER(code)					      \
++#define RESTORE_HANDLER(code)						      \
+   do {									      \
+     /* Restore old action handler for alarm.  We don't need to know	      \
+        about the current one.  */					      \
+-    __sigaction (SIGALRM, &saved_act, NULL);				      \
+-    RETURN_CLOSE_FD (code);						      \
++    sigaction (SIGALRM, &saved_act, NULL);				      \
++    CLOSE_FD (code);						      \
+   } while (0)
+ 
+-#define RETURN_CLEAR_ALARM(code)					      \
++#define CLEAR_ALARM(code)						      \
+   do {									      \
+     /* Clear alarm.  */							      \
+     alarm (0);								      \
+     /* Restore old set of handled signals.  We don't need to know	      \
+        about the current one.*/						      \
+-    __sigprocmask (SIG_SETMASK, &saved_set, NULL);			      \
+-    RETURN_RESTORE_HANDLER (code);					      \
++    sigprocmask (SIG_SETMASK, &saved_set, NULL);			      \
++    RESTORE_HANDLER (code);					      \
+   } while (0)
+ 
+ 
+ int
+-__lckpwdf (void)
++lckpwdf (void)
+ {
+-  int flags;
+   sigset_t saved_set;			/* Saved set of caught signals.  */
+-  struct sigaction saved_act;		/* Saved signal action.  */
+-  sigset_t new_set;			/* New set of caught signals.  */
+   struct sigaction new_act;		/* New signal action.  */
++  sigset_t new_set;			/* New set of caught signals.  */
++  struct sigaction saved_act;		/* Saved signal action.  */
+   struct flock fl;			/* Information struct for locking.  */
+-  int result;
++  int result = -1;
++  int status;
+ 
+-  if (lock_fd != -1)
++  if (lock_fd != UNLOCKED)
+     /* Still locked by own process.  */
+     return -1;
+ 
+   /* Prevent problems caused by multiple threads.  */
+-  __libc_lock_lock (lock);
++  mutex_lock (&lock);
+ 
+-  int oflags = O_WRONLY | O_CREAT;
+-#ifdef O_CLOEXEC
+-  oflags |= O_CLOEXEC;
+-#endif
+-  lock_fd = __open (PWD_LOCKFILE, oflags, 0600);
+-  if (lock_fd == -1)
+-    /* Cannot create lock file.  */
+-    RETURN_CLOSE_FD (-1);
+-
+-#ifndef __ASSUME_O_CLOEXEC
+-# ifdef O_CLOEXEC
+-  if (__have_o_cloexec <= 0)
+-# endif
++  status = open (PWD_LOCKFILE, O_WRONLY | O_CREAT, 0600);
++  lock_fd = status;
++  if (status == -1)
+     {
+-      /* Make sure file gets correctly closed when process finished.  */
+-      flags = __fcntl (lock_fd, F_GETFD, 0);
+-      if (flags == -1)
+-	/* Cannot get file flags.  */
+-	RETURN_CLOSE_FD (-1);
+-# ifdef O_CLOEXEC
+-      if (__have_o_cloexec == 0)
+-	__have_o_cloexec = (flags & FD_CLOEXEC) == 0 ? -1 : 1;
+-      if (__have_o_cloexec < 0)
+-# endif
++      /* Cannot create lock file.  */
++      lock_fd = UNLOCKED;
++      mutex_unlock (&lock);
++      result = status;
++    }
++  /* Make sure file gets correctly closed when process finished.  */
++  else if ((status = fcntl (lock_fd, F_GETFD, 0)) == -1
++	   || (status = fcntl (lock_fd, F_SETFD, 0)) == -1)
++    /* Cannot get file flags, or cannot set new flags.  */
++    CLOSE_FD (status);
++  else
++    {
++      /* Now we have to get exclusive write access.  Since multiple
++	 process could try this we won't stop when it first fails.
++	 Instead we set a timeout for the system call.  Once the timer
++	 expires it is likely that there are some problems which cannot be
++	 resolved by waiting.
++
++	 It is important that we don't change the signal state.  We must
++	 restore the old signal behaviour.  */
++      memset (&new_act, '\0', sizeof (struct sigaction));
++      new_act.sa_handler = noop_handler;
++      sigfillset (&new_act.sa_mask);
++      new_act.sa_flags = 0ul;
++
++      /* Install new action handler for alarm and save old.  */
++      if (sigaction (SIGALRM, &new_act, &saved_act) < 0)
++	/* Cannot install signal handler.  */
++	CLOSE_FD (-1);
++      else
+ 	{
+-	  flags |= FD_CLOEXEC;		/* Close on exit.  */
+-	  if (__fcntl (lock_fd, F_SETFD, flags) < 0)
+-	    /* Cannot set new flags.  */
+-	    RETURN_CLOSE_FD (-1);
++	  /* Now make sure the alarm signal is not blocked.  */
++	  sigemptyset (&new_set);
++	  sigaddset (&new_set, SIGALRM);
++	  if (sigprocmask (SIG_UNBLOCK, &new_set, &saved_set) < 0)
++	    RESTORE_HANDLER (-1);
++	  else
++	    {
++	      /* Start timer.  If we cannot get the lock in the specified time
++		 we get a signal.  */
++	      alarm (TIMEOUT);
++
++	      /* Try to get the lock.  */
++	      memset (&fl, '\0', sizeof (struct flock));
++	      fl.l_type = F_WRLCK;
++	      fl.l_whence = SEEK_SET;
++	      status = fcntl (lock_fd, F_SETLKW, &fl);
++	      if (status == -1)
++		CLEAR_ALARM (status);
++	      else
++		{
++		  /* The lock is held: the alarm and the signal state as
++		     they were.  */
++		  alarm (0);
++		  sigprocmask (SIG_SETMASK, &saved_set, NULL);
++		  sigaction (SIGALRM, &saved_act, NULL);
++		  mutex_unlock (&lock);
++		  result = 0;
++		}
++	    }
+ 	}
+     }
+-#endif
+ 
+-  /* Now we have to get exclusive write access.  Since multiple
+-     process could try this we won't stop when it first fails.
+-     Instead we set a timeout for the system call.  Once the timer
+-     expires it is likely that there are some problems which cannot be
+-     resolved by waiting.
+-
+-     It is important that we don't change the signal state.  We must
+-     restore the old signal behaviour.  */
+-  memset (&new_act, '\0', sizeof (struct sigaction));
+-  new_act.sa_handler = noop_handler;
+-  __sigfillset (&new_act.sa_mask);
+-  new_act.sa_flags = 0ul;
+-
+-  /* Install new action handler for alarm and save old.  */
+-  if (__sigaction (SIGALRM, &new_act, &saved_act) < 0)
+-    /* Cannot install signal handler.  */
+-    RETURN_CLOSE_FD (-1);
+-
+-  /* Now make sure the alarm signal is not blocked.  */
+-  __sigemptyset (&new_set);
+-  __sigaddset (&new_set, SIGALRM);
+-  if (__sigprocmask (SIG_UNBLOCK, &new_set, &saved_set) < 0)
+-    RETURN_RESTORE_HANDLER (-1);
+-
+-  /* Start timer.  If we cannot get the lock in the specified time we
+-     get a signal.  */
+-  alarm (TIMEOUT);
+-
+-  /* Try to get the lock.  */
+-  memset (&fl, '\0', sizeof (struct flock));
+-  fl.l_type = F_WRLCK;
+-  fl.l_whence = SEEK_SET;
+-  result = __fcntl (lock_fd, F_SETLKW, &fl);
+-
+-  RETURN_CLEAR_ALARM (result);
++  return result;
+ }
+-weak_alias (__lckpwdf, lckpwdf)
+ 
+ 
+ int
+-__ulckpwdf (void)
++ulckpwdf (void)
+ {
+-  int result;
++  int result = -1;
++  int status;
+ 
+-  if (lock_fd == -1)
+-    /* There is no lock set.  */
+-    result = -1;
+-  else
++  if (lock_fd != UNLOCKED)
+     {
+       /* Prevent problems caused by multiple threads.  */
+-      __libc_lock_lock (lock);
+-
+-      result = __close (lock_fd);
++      mutex_lock (&lock);
+ 
+-      /* Mark descriptor as unused.  */
+-      lock_fd = -1;
++      status = close (lock_fd);
++      if (status == -1)
++	{
++	  mutex_unlock (&lock);
++	  result = status;
++	}
++      else
++	{
++	  /* Mark descriptor as unused.  */
++	  lock_fd = UNLOCKED;
+ 
+-      /* Clear mutex.  */
+-      __libc_lock_unlock (lock);
++	  /* Clear mutex.  */
++	  mutex_unlock (&lock);
++	  result = 0;
++	}
+     }
+ 
+   return result;
+ }
+-weak_alias (__ulckpwdf, ulckpwdf)
+-
+-
+-static void
+-noop_handler (int sig)
+-{
+-  /* We simply return which makes the `fcntl' call return with an error.  */
+-}
 --- a/sysdeps/unix/getlogin.c
 +++ b/sysdeps/unix/getlogin.c
 @@ -33,7 +33,6 @@

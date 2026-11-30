@@ -961,6 +961,230 @@
  	closedir(dirp);
  	return (-1);
  }
+--- a/lib/libc/gen/utmp.c
++++ b/lib/libc/gen/utmp.c
+@@ -41,23 +41,159 @@
+ __RCSID("$NetBSD: utmp.c,v 1.6 2004/05/09 11:25:52 kleink Exp $");
+ #endif /* LIBC_SCCS and not lint */
+ 
++#define _GNU_SOURCE	/* libsonyc: Linux's functions */
++
+ #include "namespace.h"
+ #include <sys/types.h>
+ #include <sys/param.h>
++#include <fcntl.h>
+ #include <stdio.h>
+ #include <string.h>
+ #include <time.h>
+ #include <utmp.h>
++#include <unistd.h>
+ 
+ static struct utmp utmp;
+ static FILE *ut;
+ static char utfile[MAXPATHLEN] = _PATH_UTMP;
+ 
++/* libsonyc: the file's lock (sonylibc/utmp_lock.c) */
++extern int utmp_lock_file(int, int);
++extern int utmp_unlock_file(int);
++
++/*
++ * libsonyc: an entry written over the one of its kind, or added to the file under the
++ * file's lock.
++ */
++struct utmp *
++pututline(const struct utmp *entry)
++{
++	struct utmp copy;
++	struct utmp *result = NULL;
++	int locked = 0;
++	int placed = 1;
++
++	if (entry == NULL)
++		return NULL;
++	memcpy(&copy, entry, sizeof(copy));
++
++	if (ut == NULL) {
++		(void)getutent();
++		if (ut == NULL)
++			return NULL;
++	}
++
++	if (getutid(&copy) != NULL || (setutent(), getutid(&copy) != NULL)) {
++		/* over the entry that was read */
++		if (fseek(ut, -(long)sizeof(copy), SEEK_CUR) == -1)
++			return NULL;
++	} else {
++		/* after the last entry, which another process may add meanwhile */
++		if (utmp_lock_file(fileno(ut), F_WRLCK) == -1)
++			return NULL;
++		locked = 1;
++		if (fseek(ut, 0L, SEEK_END) == -1)
++			placed = 0;
++	}
++
++	if (placed) {
++		if (fwrite(&copy, sizeof(copy), 1, ut) == 1) {
++			if (fflush(ut) != -1)
++				result = memcpy(&utmp, &copy, sizeof(utmp));
++		}
++	}
++
++	if (locked) {
++		if (utmp_unlock_file(fileno(ut)) == -1)
++			result = NULL;
++	}
++	return result;
++}
++
++/* libsonyc: the next entry of an entry's kind: of its type, or of its inittab name */
++struct utmp *
++getutid(const struct utmp *id)
++{
++	setutent();
++	if (id->ut_type == EMPTY)
++		return NULL;
++
++	while (getutent() != NULL) {
++		if (utmp.ut_type == EMPTY)
++			continue;
++		switch (id->ut_type) {
++		case RUN_LVL:
++		case BOOT_TIME:
++		case NEW_TIME:
++		case OLD_TIME:
++			if (utmp.ut_type == id->ut_type)
++				return &utmp;
++			break;
++		case INIT_PROCESS:
++		case LOGIN_PROCESS:
++		case USER_PROCESS:
++		case DEAD_PROCESS:
++			switch (utmp.ut_type) {
++			case INIT_PROCESS:
++			case LOGIN_PROCESS:
++			case USER_PROCESS:
++			case DEAD_PROCESS:
++				if (memcmp(utmp.ut_id, id->ut_id,
++				    sizeof(utmp.ut_id)) == 0)
++					return &utmp;
++				break;
++			}
++			break;
++		default:
++			return NULL;
++		}
++	}
++	return NULL;
++}
++
++/* libsonyc: the entry of a login on a terminal, read under the file's lock */
++int
++getutline_r(const struct utmp *line, struct utmp *buffer, struct utmp **result)
++{
++	setutent();
++	if (utmp_lock_file(fileno(ut), F_RDLCK) == -1) {
++		*result = NULL;
++		return -1;
++	}
++
++	while (getutent() != NULL) {
++		switch (utmp.ut_type) {
++		case LOGIN_PROCESS:
++		case USER_PROCESS:
++			if (strncmp(utmp.ut_line, line->ut_line,
++			    sizeof(utmp.ut_line)) == 0) {
++				memcpy(buffer, &utmp, sizeof(utmp));
++				*result = buffer;
++				utmp_unlock_file(fileno(ut));
++				return (*result == NULL) ? -1 : 0;
++			}
++			break;
++		}
++	}
++
++	if (utmp_unlock_file(fileno(ut)) == -1) {
++		*result = NULL;
++		return -1;
++	}
++	*result = NULL;
++	return -1;
++}
++
++/* libsonyc: the entry is cleared, and the file opened where it is not */
+ void
+ setutent(void)
+ {
+-	if (ut == NULL)
+-		return;
++	memset(&utmp, 0, sizeof(utmp));
++	if (ut == NULL) {
++		if ((ut = fopen(utfile, "r+")) == NULL &&
++		    (ut = fopen(utfile, "r")) == NULL)
++			return;
++	}
+ 	(void)fseeko(ut, (off_t)0, SEEK_SET);
+ }
+ 
+@@ -65,23 +201,19 @@
+ getutent(void)
+ {
+ 	if (ut == NULL) {
+-		if ((ut = fopen(utfile, "r")) == NULL)
++		/* libsonyc: for writing too, where that is allowed */
++		if ((ut = fopen(utfile, "r+")) == NULL &&
++		    (ut = fopen(utfile, "r")) == NULL) {
++			memset(&utmp, 0, sizeof(utmp));
+ 			return NULL;
++		}
+ 	}
+ 	if (fread(&utmp, sizeof(utmp), 1, ut) == 1)
+ 		return &utmp;
++	memset(&utmp, 0, sizeof(utmp));
+ 	return NULL;
+ }
+ 
+-void
+-endutent(void)
+-{
+-	if (ut != NULL) {
+-		(void)fclose(ut);
+-		ut = NULL;
+-	}
+-}
+-
+ int
+ utmpname(const char *fname)
+ {
+@@ -98,3 +230,29 @@
+ 	endutent();
+ 	return 1;
+ }
++
++void
++endutent(void)
++{
++	memset(&utmp, 0, sizeof(utmp));
++	if (ut != NULL) {
++		(void)fclose(ut);
++		ut = NULL;
++	}
++}
++
++/* libsonyc: an entry added to a file of entries, under the file's lock */
++void
++updwtmp(const char *file, const struct utmp *entry)
++{
++	int fd;
++
++	fd = open(file, O_WRONLY | O_APPEND);
++	if (fd == -1)
++		return;
++	if (utmp_lock_file(fd, F_WRLCK) != -1) {
++		(void)write(fd, entry, sizeof(*entry));
++		utmp_unlock_file(fd);
++	}
++	(void)close(fd);
++}
 --- a/lib/libc/include/extern.h
 +++ b/lib/libc/include/extern.h
 @@ -38,6 +38,7 @@
@@ -2923,7 +3147,35 @@
  #if defined(_NETBSD_SOURCE)
  #define	F_CLOSEM	10		/* close all fds >= to the one given */
  #define	F_MAXFD		11		/* return the max open fd */
-@@ -262,6 +264,7 @@
+@@ -179,9 +181,9 @@
+ #define	FD_CLOEXEC	1		/* close-on-exec flag */
+ 
+ /* record locking flags (F_GETLK, F_SETLK, F_SETLKW) */
+-#define	F_RDLCK		1		/* shared or read lock */
++#define	F_RDLCK		0		/* shared or read lock (libsonyc: Linux's values) */
+ #define	F_UNLCK		2		/* unlock */
+-#define	F_WRLCK		3		/* exclusive or write lock */
++#define	F_WRLCK		1		/* exclusive or write lock */
+ #ifdef _KERNEL
+ #define	F_WAIT		0x010		/* Wait until lock is granted */
+ #define	F_FLOCK		0x020	 	/* Use flock(2) semantics for lock */
+@@ -229,12 +231,13 @@
+  * Advisory file segment locking data type -
+  * information passed to system by user
+  */
++/* libsonyc: Linux's order */
+ struct flock {
++	short	l_type;		/* lock type: read/write, etc. */
++	short	l_whence;	/* type of l_start */
+ 	off_t	l_start;	/* starting offset */
+ 	off_t	l_len;		/* len = 0 means until end of file */
+ 	pid_t	l_pid;		/* lock owner */
+-	short	l_type;		/* lock type: read/write, etc. */
+-	short	l_whence;	/* type of l_start */
+ };
+ 
+ 
+@@ -262,6 +265,7 @@
  
  __BEGIN_DECLS
  int	open(const char *, int, ...);
@@ -4029,22 +4281,22 @@
  };
 --- a/sys/sys/unistd.h
 +++ b/sys/sys/unistd.h
-@@ -139,62 +139,64 @@
+@@ -139,62 +139,75 @@
  #define	_PC_SYNC_IO		10
  #define	_PC_FILESIZEBITS	11
  
-+/* libsonyc: the names' numbers are the GNU C library's, which Linux programs know
-+ * (the pathname variables above keep NetBSD's, which pathconf() switches on) */
- /* configurable system variables; use as argument to sysconf(3) */
+-/* configurable system variables; use as argument to sysconf(3) */
  /*
-  * XXX The value of _SC_CLK_TCK is embedded in <time.h>.
-  * XXX The value of _SC_PAGESIZE is embedded in <sys/shm.h>.
+- * XXX The value of _SC_CLK_TCK is embedded in <time.h>.
+- * XXX The value of _SC_PAGESIZE is embedded in <sys/shm.h>.
++ * libsonyc: the system variables are those its sysconf() knows, with its numbers: the GNU
++ * C library's up to 20, and after that its names in its order with some left out. A name
++ * is given to a number by the value sysconf() returns for it. (The pathname variables
++ * above keep NetBSD's numbers, which pathconf() switches on.)
   */
 -#define	_SC_ARG_MAX		 1
 -#define	_SC_CHILD_MAX		 2
-+#define	_SC_ARG_MAX		 0
-+#define	_SC_CHILD_MAX		 1
- #define	_O_SC_CLK_TCK		 3 /* Old version, always 100 */
+-#define	_O_SC_CLK_TCK		 3 /* Old version, always 100 */
 -#define	_SC_NGROUPS_MAX		 4
 -#define	_SC_OPEN_MAX		 5
 -#define	_SC_JOB_CONTROL		 6
@@ -4070,32 +4322,7 @@
 -#define	_SC_STREAM_MAX		26
 -#define	_SC_TZNAME_MAX		27
 -#define	_SC_PAGESIZE		28
-+#define	_SC_NGROUPS_MAX		 3
-+#define	_SC_OPEN_MAX		 4
-+#define	_SC_JOB_CONTROL		 7
-+#define	_SC_SAVED_IDS		 8
-+#define	_SC_VERSION		 29
-+#define	_SC_BC_BASE_MAX		 36
-+#define	_SC_BC_DIM_MAX		37
-+#define	_SC_BC_SCALE_MAX	38
-+#define	_SC_BC_STRING_MAX	39
-+#define	_SC_COLL_WEIGHTS_MAX	40
-+#define	_SC_EXPR_NEST_MAX	42
-+#define	_SC_LINE_MAX		43
-+#define	_SC_RE_DUP_MAX		44
-+#define	_SC_2_VERSION		46
-+#define	_SC_2_C_BIND		47
-+#define	_SC_2_C_DEV		48
-+#define	_SC_2_CHAR_TERM		95
-+#define	_SC_2_FORT_DEV		49
-+#define	_SC_2_FORT_RUN		50
-+#define	_SC_2_LOCALEDEF		52
-+#define	_SC_2_SW_DEV		51
-+#define	_SC_2_UPE		97
-+#define	_SC_STREAM_MAX		5
-+#define	_SC_TZNAME_MAX		6
-+#define	_SC_PAGESIZE		30
- #define	_SC_PAGE_SIZE		_SC_PAGESIZE	/* 1170 compatibility */
+-#define	_SC_PAGE_SIZE		_SC_PAGESIZE	/* 1170 compatibility */
 -#define	_SC_FSYNC		29
 -#define	_SC_XOPEN_SHM		30
 -#define	_SC_SYNCHRONIZED_IO	31
@@ -4116,26 +4343,67 @@
 -#define	_SC_READER_WRITER_LOCKS	46
 -#define	_SC_GETGR_R_SIZE_MAX	47
 -#define	_SC_GETPW_R_SIZE_MAX	48
-+#define	_SC_FSYNC		15
-+#define	_SC_XOPEN_SHM		94
-+#define	_SC_SYNCHRONIZED_IO	14
-+#define	_SC_IOV_MAX		60
-+#define	_SC_MAPPED_FILES	16
-+#define	_SC_MEMLOCK		17
-+#define	_SC_MEMLOCK_RANGE	18
-+#define	_SC_MEMORY_PROTECTION	19
-+#define	_SC_LOGIN_NAME_MAX	71
-+#define	_SC_MONOTONIC_CLOCK	149
-+#define	_SC_CLK_TCK		2 /* New, variable version */
-+#define	_SC_ATEXIT_MAX		87
-+#define	_SC_THREADS		67
-+#define	_SC_SEMAPHORES		21
-+#define	_SC_BARRIERS		133
-+#define	_SC_TIMERS		11
-+#define	_SC_SPIN_LOCKS		154
-+#define	_SC_READER_WRITER_LOCKS	153
-+#define	_SC_GETGR_R_SIZE_MAX	69
-+#define	_SC_GETPW_R_SIZE_MAX	70
++/* configurable system variables; use as argument to sysconf(3) */
++#define	_SC_ARG_MAX			0
++#define	_SC_CHILD_MAX			1
++#define	_SC_CLK_TCK			2
++#define	_SC_NGROUPS_MAX			3
++#define	_SC_OPEN_MAX			4
++#define	_SC_STREAM_MAX			5
++#define	_SC_TZNAME_MAX			6
++#define	_SC_JOB_CONTROL			7
++#define	_SC_SAVED_IDS			8
++#define	_SC_REALTIME_SIGNALS		9
++#define	_SC_PRIORITY_SCHEDULING		10
++#define	_SC_TIMERS			11
++#define	_SC_ASYNCHRONOUS_IO		12
++#define	_SC_PRIORITIZED_IO		13
++#define	_SC_SYNCHRONIZED_IO		14
++#define	_SC_FSYNC			15
++#define	_SC_MAPPED_FILES		16
++#define	_SC_MEMLOCK			17
++#define	_SC_MEMLOCK_RANGE		18
++#define	_SC_MEMORY_PROTECTION		19
++#define	_SC_MESSAGE_PASSING		20
++#define	_SC_VERSION			21
++#define	_SC_PAGESIZE			22
++#define	_SC_RTSIG_MAX			23
++#define	_SC_SEM_NSEMS_MAX		24
++#define	_SC_SEM_VALUE_MAX		25
++#define	_SC_BC_BASE_MAX			26
++#define	_SC_BC_DIM_MAX			27
++#define	_SC_BC_SCALE_MAX		28
++#define	_SC_BC_STRING_MAX		29
++#define	_SC_COLL_WEIGHTS_MAX		30
++#define	_SC_EXPR_NEST_MAX		32
++#define	_SC_LINE_MAX			33
++#define	_SC_RE_DUP_MAX			34
++#define	_SC_2_VERSION			36
++#define	_SC_2_C_BIND			37
++#define	_SC_2_C_DEV			38
++#define	_SC_2_FORT_DEV			39
++#define	_SC_2_FORT_RUN			40
++#define	_SC_2_SW_DEV			41
++#define	_SC_2_LOCALEDEF			42
++#define	_SC_THREADS			57
++#define	_SC_THREAD_SAFE_FUNCTIONS	58
++#define	_SC_GETGR_R_SIZE_MAX		59
++#define	_SC_GETPW_R_SIZE_MAX		60
++#define	_SC_LOGIN_NAME_MAX		61
++#define	_SC_THREAD_DESTRUCTOR_ITERATIONS	62
++#define	_SC_THREAD_KEYS_MAX		63
++#define	_SC_THREAD_STACK_MIN		64
++#define	_SC_THREAD_THREADS_MAX		65
++#define	_SC_THREAD_ATTR_STACKADDR	66
++#define	_SC_NPROCESSORS_CONF		69
++#define	_SC_NPROCESSORS_ONLN		70
++#define	_SC_PHYS_PAGES			71
++#define	_SC_AVPHYS_PAGES		72
++#define	_SC_ATEXIT_MAX			73
++#define	_SC_PASS_MAX			74
++#define	_SC_XOPEN_VERSION		75
++#define	_SC_XOPEN_XCU_VERSION		76
++#define	_SC_PAGE_SIZE			_SC_PAGESIZE
  
  /* configurable system strings */
 -#define	_CS_PATH		 1
