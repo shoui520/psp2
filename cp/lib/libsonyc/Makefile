@@ -50,6 +50,8 @@ INCDIRS := include: include/arpa:arpa include/rpc:rpc include/rpcsvc:rpcsvc sys/
 	sys/arch/evbarm/include:machine
 # sys/sys/Makefile's INCSYMLINKS, for the headers there are
 INCSYMLINKS := fcntl.h poll.h stdint.h syslog.h termios.h
+# and the machine's headers NetBSD links there
+MACHINESYMLINKS := float.h stdarg.h varargs.h
 RPCGEN ?= rpcgen
 
 headers: $(INC)/.installed
@@ -72,6 +74,7 @@ $(INC)/.installed: $(SRC)/.patched
 	cp $(LINUX)/asm-arm/*.h $(INC)/asm/
 	cp $(LINUX)/asm-generic/*.h $(INC)/asm-generic/
 	for h in $(INCSYMLINKS); do ln -sf sys/$$h $(INC)/$$h || exit 1; done
+	for h in $(MACHINESYMLINKS); do ln -sf machine/$$h $(INC)/$$h || exit 1; done
 	rm -f $(INC)/rpc/rpcb_prot.h
 	$(RPCGEN) -C -h -o $(INC)/rpc/rpcb_prot.h $(SRC)/include/rpc/rpcb_prot.x
 	touch $@
@@ -99,6 +102,7 @@ LIBC_DEFS_time := -DUSG_COMPAT
 LIBC_DEFS_rpc := -DPORTMAP
 LIBC_DEFS_regex := -DPOSIX_MISTAKE
 LIBC_DEFS_db := -D__DBINTERFACE_PRIVATE
+LIBC_DEFS_gdtoa := -DNO_FENV_H -I$(SRC40)/lib/libc/arch/arm/gdtoa
 
 # $(1) the tree, $(2) its includes, $(3) the source under lib/libc
 define LIBC_RULE

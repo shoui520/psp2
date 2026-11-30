@@ -11,7 +11,7 @@ NetBSD 3.1.
 
 This tree holds what the library's build reads (`cp/lib/libsonyc/Makefile`): 306 files of
 `lib/libc`, the library's sources that are this release's (267 `.c` and `.S` files, the ARM
-ones of `arch/arm`) with the private headers they include, and 166 headers of `include` (with
+ones of `arch/arm`) with the private headers they include, and 173 headers of `include` (with
 `arpa/`, `rpc/` and `rpc/rpcb_prot.x`, which rpcgen makes `rpcb_prot.h` from, `rpcsvc/`),
 `sys/sys`, `sys/net`, `sys/netinet`, `sys/netinet6`, `sys/altq`, `sys/arch/arm/include` (with
 `arm32/`), `sys/arch/evbarm/include` and `lib/libpthread` (`pthread.h`, `pthread_types.h`):

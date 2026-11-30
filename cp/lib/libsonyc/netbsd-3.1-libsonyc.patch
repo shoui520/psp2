@@ -304,6 +304,19 @@
  	if (oitv.it_value.tv_usec)
  		oitv.it_value.tv_sec++;
  	return (unsigned int)oitv.it_value.tv_sec;
+--- a/lib/libc/gen/fnmatch.c
++++ b/lib/libc/gen/fnmatch.c
+@@ -65,8 +65,8 @@
+ foldcase(int ch, int flags)
+ {
+ 
+-	if ((flags & FNM_CASEFOLD) != 0 && isupper(ch))
+-		return (tolower(ch));
++	if ((flags & FNM_CASEFOLD) != 0 && (unsigned int)(ch - 'A') < 26)
++		return (_tolower(ch));
+ 	return (ch);
+ }
+ 
 --- a/lib/libc/gen/nice.c
 +++ b/lib/libc/gen/nice.c
 @@ -57,12 +57,18 @@
@@ -487,6 +500,16 @@
  	closedir(dirp);
  	return (-1);
  }
+--- a/lib/libc/include/extern.h
++++ b/lib/libc/include/extern.h
+@@ -38,6 +38,7 @@
+ const char *__strerror __P((int , char *, size_t));
+ const char *__strsignal __P((int , char *, size_t));
+ char *__dtoa __P((double, int, int, int *, int *, char **));
++void __freedtoa __P((char *));
+ int __sysctl __P((int *, unsigned int, void *, size_t *, void *, size_t));
+ 
+ struct sigaction;
 --- a/lib/libc/include/reentrant.h
 +++ b/lib/libc/include/reentrant.h
 @@ -202,6 +202,10 @@
@@ -1560,6 +1583,52 @@
  
  /*
   * Flush out all the vectors defined by the given uio,
+@@ -219,6 +219,7 @@
+ 	int expsize = 0;	/* character count for expstr */
+ 	int ndig;		/* actual number of digits returned by cvt */
+ 	char expstr[7];		/* buffer for exponent string */
++	char *dtoaresult = NULL;
+ #endif
+ 
+ #ifdef __GNUC__			/* gcc has builtin quad type (long long) SOS */
+@@ -292,6 +293,7 @@
+ 	    flags&SIZEINT ? va_arg(ap, ssize_t) : /* XXX */ \
+ 	    flags&QUADINT ? va_arg(ap, quad_t) : \
+ 	    flags&LONGINT ? va_arg(ap, long) : \
++	    flags&LONGDBL ? va_arg(ap, quad_t) : \
+ 	    flags&SHORTINT ? (long)(short)va_arg(ap, int) : \
+ 	    (long)va_arg(ap, int))
+ #define	UARG() \
+@@ -300,6 +302,7 @@
+ 	    flags&SIZEINT ? va_arg(ap, size_t) : \
+ 	    flags&QUADINT ? va_arg(ap, u_quad_t) : \
+ 	    flags&LONGINT ? va_arg(ap, u_long) : \
++	    flags&LONGDBL ? va_arg(ap, u_quad_t) : \
+ 	    flags&SHORTINT ? (u_long)(u_short)va_arg(ap, int) : \
+ 	    (u_long)va_arg(ap, u_int))
+ 
+@@ -502,7 +505,9 @@
+ 			}
+ 
+ 			flags |= FPT;
+-			cp = cvt(_double, prec, flags, &softsign,
++			if (dtoaresult)
++				__freedtoa(dtoaresult);
++			cp = dtoaresult = cvt(_double, prec, flags, &softsign,
+ 				&expt, ch, &ndig);
+ 			if (ch == 'g' || ch == 'G') {
+ 				if (expt <= -4 || expt > prec)
+@@ -782,6 +787,10 @@
+ done:
+ 	FLUSH();
+ error:
++#ifdef FLOATING_POINT
++	if (dtoaresult)
++		__freedtoa(dtoaresult);
++#endif
+ 	if (__sferror(fp))
+ 		ret = -1;
+ 	return (ret);
 --- a/lib/libc/stdio/wbuf.c
 +++ b/lib/libc/stdio/wbuf.c
 @@ -72,6 +72,7 @@
@@ -1601,6 +1670,43 @@
  
  	(void)kill(getpid(), SIGABRT);
  
+--- a/lib/libc/stdlib/getopt_long.c
++++ b/lib/libc/stdlib/getopt_long.c
+@@ -58,9 +58,8 @@
+ #include <stdlib.h>
+ #include <string.h>
+ 
+-#if HAVE_NBTOOL_CONFIG_H && !HAVE_GETOPT_LONG && !HAVE_DECL_OPTIND
++/* libsonyc: getopt() is this file's */
+ #define REPLACE_GETOPT
+-#endif
+ 
+ #ifdef REPLACE_GETOPT
+ #ifdef __weak_alias
+@@ -439,10 +438,7 @@
+ 				 * XXX: GNU sets optopt to val regardless of
+ 				 * flag
+ 				 */
+-				if (long_options[match].flag == NULL)
+-					optopt = long_options[match].val;
+-				else
+-					optopt = 0;
++				optopt = long_options[match].val;
+ 				return BADARG;
+ 			}
+ 			if (long_options[match].has_arg == required_argument ||
+@@ -470,10 +466,7 @@
+ 				 * XXX: GNU sets optopt to val regardless
+ 				 * of flag
+ 				 */
+-				if (long_options[match].flag == NULL)
+-					optopt = long_options[match].val;
+-				else
+-					optopt = 0;
++				optopt = long_options[match].val;
+ 				--optind;
+ 				return BADARG;
+ 			}
 --- a/lib/libc/stdlib/strtol.c
 +++ b/lib/libc/stdlib/strtol.c
 @@ -65,6 +65,14 @@
@@ -1751,6 +1857,19 @@
  #ifdef TM_ZONE
  	tmp->TM_ZONE = &sp->chars[ttisp->tt_abbrind];
  #endif /* defined TM_ZONE */
+--- a/lib/libc/time/strftime.c
++++ b/lib/libc/time/strftime.c
+@@ -24,10 +24,6 @@
+ ** conforming C application may leave them in undefined state.
+ */
+ 
+-#ifdef _LIBC
+-#undef TM_ZONE
+-#undef TM_GMTOFF
+-#endif
+ 
+ /*
+ ** Copyright (c) 1989, 1993
 --- a/lib/libc/yp/yplib.c
 +++ b/lib/libc/yp/yplib.c
 @@ -172,8 +172,6 @@
@@ -1900,6 +2019,16 @@
  #else
  #define	_BSD_CLOCK_T_		unsigned long	/* clock() */
  #define	_BSD_PTRDIFF_T_		int		/* ptr1 - ptr2 */
+--- a/sys/arch/arm/include/math.h
++++ b/sys/arch/arm/include/math.h
+@@ -1,3 +1,7 @@
+ /*	$NetBSD: math.h,v 1.2 2002/02/19 13:08:14 simonb Exp $	*/
+ 
+ #define	__HAVE_NANF
++
++/* libsonyc: the compiler's own tests, an unordered comparison and a call of isinf() */
++#define	__isinf(__x)	__builtin_isinf(__x)
++#define	__isnan(__x)	__builtin_isnan(__x)
 --- a/sys/netinet/in.h
 +++ b/sys/netinet/in.h
 @@ -223,7 +223,7 @@
@@ -2337,7 +2466,7 @@
  #define	SIGHUP		1	/* hangup */
  #define	SIGINT		2	/* interrupt */
  #define	SIGQUIT		3	/* quit */
-@@ -61,32 +62,31 @@
+@@ -61,36 +62,36 @@
  #define	SIGTRAP		5	/* trace trap (not reset when caught) */
  #define	SIGABRT		6	/* abort() */
  #define	SIGIOT		SIGABRT	/* compatibility */
@@ -2376,13 +2505,22 @@
 -#define	SIGUSR1		30	/* user defined signal 1 */
 -#define	SIGUSR2		31	/* user defined signal 2 */
 -#define	SIGPWR		32	/* power fail/restart (not reset when caught) */
+-#ifdef _KERNEL
+-#define	SIGRTMIN	33	/* Kernel only; not exposed to userland yet */
+-#define	SIGRTMAX	63	/* Kernel only; not exposed to userland yet */
+-#endif
 +#define	SIGIO		29	/* input/output possible signal */
 +#define	SIGPWR		30	/* power fail/restart (not reset when caught) */
 +#define	SIGSYS		31	/* bad argument to system call */
- #ifdef _KERNEL
- #define	SIGRTMIN	33	/* Kernel only; not exposed to userland yet */
- #define	SIGRTMAX	63	/* Kernel only; not exposed to userland yet */
-@@ -148,6 +148,7 @@
++/* libsonyc: the real time signals the library leaves to programs, asked of it */
++int	sonylibc_current_sigrtmin(void);
++int	sonylibc_current_sigrtmax(void);
++#define	SIGRTMIN	(sonylibc_current_sigrtmin())
++#define	SIGRTMAX	(sonylibc_current_sigrtmax())
+ 
+ #ifndef _KERNEL
+ #include <sys/cdefs.h>
+@@ -148,6 +149,7 @@
  	} _sa_u;	/* signal handler */
  	sigset_t sa_mask;		/* signal mask to apply */
  	int	sa_flags;		/* see signal options below */
@@ -2390,7 +2528,7 @@
  };
  
  #define sa_handler _sa_u._sa_handler
-@@ -160,17 +161,18 @@
+@@ -160,17 +162,18 @@
  
  #if (defined(_XOPEN_SOURCE) && defined(_XOPEN_SOURCE_EXTENDED)) || \
      (_XOPEN_SOURCE - 0) >= 500 || defined(_NETBSD_SOURCE)
@@ -2416,7 +2554,7 @@
  #endif /* (_POSIX_C_SOURCE - 0) >= 199309L || ... */
  #ifdef _KERNEL
  #define	SA_ALLBITS	0x007f
-@@ -179,9 +181,9 @@
+@@ -179,9 +182,9 @@
  /*
   * Flags for sigprocmask():
   */
@@ -2630,7 +2768,7 @@
  	mode_t	  st_mode;		/* inode protection mode */
  	nlink_t	  st_nlink;		/* number of hard links */
  	uid_t	  st_uid;		/* user ID of the file's owner */
-@@ -115,33 +116,17 @@
+@@ -115,33 +116,19 @@
  	struct	  timespec st_mtimespec;/* time of last data modification */
  	struct	  timespec st_ctimespec;/* time of last file status change */
  #else
@@ -2662,11 +2800,13 @@
 -#if !defined(_LP64)
 -	int	__pad5;
 -#endif
-+	uint32_t  st_spare[6];		/* not filled (0x58 bytes in all) */
++	u_int32_t st_flags;		/* not filled */
++	u_int32_t st_gen;		/* not filled */
++	int64_t	  st_qspare[2];		/* not filled (0x58 bytes in all) */
  };
  
  #undef __STATPAD
-@@ -153,8 +138,6 @@
+@@ -153,8 +140,6 @@
  #define	st_mtimensec		st_mtimespec.tv_nsec
  #define	st_ctime		st_ctimespec.tv_sec
  #define	st_ctimensec		st_ctimespec.tv_nsec
@@ -2675,7 +2815,7 @@
  #endif
  
  #define	S_ISUID	0004000			/* set user id on execution */
-@@ -285,8 +268,8 @@
+@@ -285,8 +270,8 @@
  int	__stat13(const char *, struct stat *);
  int	__fstat13(int, struct stat *);
  #else
@@ -2686,7 +2826,7 @@
  #endif
  mode_t	umask(mode_t);
  #if defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE)
-@@ -295,7 +278,7 @@
+@@ -295,7 +280,7 @@
  int	lstat(const char *, struct stat12 *);
  int	__lstat13(const char *, struct stat *);
  #else

@@ -32,7 +32,13 @@ by the revisions its `.ident` section lists: `gen/_vwarnx.c`, `_warnx.c`, `errli
 `syslog.c`, `net/ip6opt.c`, `rthdr.c`, `stdio/perror.c`, `stdlib/unsetenv.c`,
 `string/strerror.c` and `strerror_r.c` (of `lib/libc`), with the private headers they read
 from their own release (`include/namespace.h`, `include/extern.h`, `stdlib/local.h`): 21
-files.
+files. Its floating point conversions are this release's too, David Gay's gdtoa
+(`lib/libc/gdtoa`: `strtod.c`, `dtoa.c`, `dmisc.c`, `gethex.c`, `gmisc.c`, `hd_init.c`,
+`hexnan.c`, `misc.c`, `smisc.c`, `strtodg.c`, `strtord.c`, `sum.c`, `ulp.c`, `gdtoa_locks.c`,
+with `gdtoa.h`, `gdtoaimp.h` and the ARM's `arch/arm/gdtoa/arith.h` and `gd_qnan.h`): 18 files,
+no revision of theirs in `.ident` (the files have no RCS string), every function of them the
+library has at the library's bytes. The release's other gdtoa files (`gdtoa.c`, `ldtoa.c`,
+`hdtoa.c`, `strtof.c`, ...) are not in the library.
 
 Upstream: the same release's `src.tgz` (`NetBSD-4.0/source/sets/src.tgz`, sha256
 6d0f598063b0ca4fd1ae14149fa2b5d5994c243316744644b85339e522327ebb). Files unchanged.

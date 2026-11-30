@@ -60,9 +60,11 @@ LIBC31 := \
 
 # NetBSD 4.0
 LIBC40 := \
-	gen/_vwarnx.c gen/_warnx.c gen/errlist.c gen/execl.c gen/execle.c gen/execlp.c \
-	gen/execv.c gen/popen.c net/ip6opt.c net/rthdr.c stdio/perror.c stdlib/unsetenv.c \
-	string/strerror.c string/strerror_r.c
+	gdtoa/dmisc.c gdtoa/dtoa.c gdtoa/gdtoa_locks.c gdtoa/gethex.c gdtoa/gmisc.c \
+	gdtoa/hd_init.c gdtoa/hexnan.c gdtoa/misc.c gdtoa/smisc.c gdtoa/strtod.c gdtoa/strtodg.c \
+	gdtoa/strtord.c gdtoa/sum.c gdtoa/ulp.c gen/_vwarnx.c gen/_warnx.c gen/errlist.c \
+	gen/execl.c gen/execle.c gen/execlp.c gen/execv.c gen/popen.c net/ip6opt.c net/rthdr.c \
+	stdio/perror.c stdlib/unsetenv.c string/strerror.c string/strerror_r.c
 
 # not built yet: these need headers of NetBSD 4.0 the tree does not have
 # gen/fts.c gen/glob.c gen/nftw.c gen/syslog.c net/__cmsg_alignbytes.c
