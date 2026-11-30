@@ -201,7 +201,9 @@ extern SHELL_DB *g_curDb;
 extern char g_licenseStr[];
 
 extern void draw_3d_diamond(void);
+#ifndef PAL_SHELL
 extern int cd_read_license(void);
+#endif
 extern void cd_init(void);
 extern void cd_deinit();
 extern void snd_init(int reset);

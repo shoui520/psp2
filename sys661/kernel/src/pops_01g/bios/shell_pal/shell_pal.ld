@@ -52,6 +52,7 @@ SECTIONS
 		*pal_snd.o(.rodata*)
 		*pal_license.o(.rodata*)
 		*krom2tim.o(.rodata*)
+		*cd_low.o(.rodata*)
 		*gpu_sys.o(.rodata*)
 		*gpu_ext.o(.rodata*)
 		*gpu_tim.o(.rodata*)
@@ -105,16 +106,16 @@ SECTIONS
 		*pal_assets.o(.data.gte_marker)
 		*gpu_sys.o(.data)
 		. = ALIGN(16);
-		*gpu_sjis.o(.data)
-		. = ALIGN(16);
 		*gpu_ascii.o(.data)
+		. = ALIGN(16);
+		*gpu_sjis.o(.data)
 		. = ALIGN(16);
 		*pal_assets.o(.data.libetc_copy)
 		*etc_intr.o(.data)
 		. = ALIGN(16);
-		*pal_assets.o(.data.etc_marker)
 		*etc_vmode.o(.data)
 		. = ALIGN(16);
+		*pal_assets.o(.data.etc_marker)
 		*etc_vsync.o(.data)
 		. = ALIGN(16);
 		*etc_intr_vb.o(.data)

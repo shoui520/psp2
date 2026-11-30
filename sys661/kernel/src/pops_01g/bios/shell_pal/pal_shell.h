@@ -6,6 +6,9 @@
 #ifndef PAL_SHELL_H
 #define PAL_SHELL_H
 
+#ifndef PAL_SHELL
+#define PAL_SHELL 1
+#endif
 #include "../shell_ntsc/psx_shell.h"
 
 extern void SystemError(int type, int code);
@@ -34,12 +37,12 @@ extern u_char g_timTm[];
 extern int boot_check_disc(void);
 extern int check_rom_region(void);
 extern void draw_3d_diamond(void);
-extern int cd_read_license(void);
+extern int cd_read_license(int *disc_type);
 extern int cd_get_id(u_char *stat, u_char *result);
 extern int cd_read_sector(int count, int lba, void *buf);
 extern void cd_init(void);
-extern void cd_deinit(void *rp);
+extern void cd_deinit();
 extern void snd_scale_pal(int is_pal);
-extern int draw_license_screen(void);
+extern void draw_license_screen(void);
 
 #endif

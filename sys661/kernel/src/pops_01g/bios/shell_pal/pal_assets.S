@@ -27,13 +27,13 @@ g_timTm:
 
 	.section .data.gte_marker, "aw", @progbits
 	.balign 16
-	.word 0x00077350, 0x00460000
+	.word 0x00077350, 0x00470000
 
 	.section .data.libetc_copy, "aw", @progbits
 	.balign 16
 	.asciz "Library Programs (c) 1993-1997 Sony Computer Entertainment Inc., All Rights Reserved."
-	.balign 8
+	.balign 16
 
 	.section .data.etc_marker, "aw", @progbits
 	.balign 16
-	.word 0x00067350, 0x00460000
+	.word 0x00067350, 0x00470000

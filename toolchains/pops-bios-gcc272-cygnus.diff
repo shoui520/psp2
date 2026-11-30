@@ -1,0 +1,506 @@
+Cygnus / Psy-Q ccpsx (gcc-2.7.2-970404 era) backports for POPS PSX BIOS PAL Shell:
+- loop.c (combine_givs, Oct 23 1996, Joern Rennecke @ Cygnus): preserve DEST_ADDR
+  benefit instead of summing when combining single-use DEST_REG givs.
+- combine.c (find_split_point, set_nonzero_bits_and_sign_copies, try_combine,
+  Jan 29 1997, Ian Lance Taylor @ Cygnus): check SET_DEST split point, track
+  nonzero bits on single-set pseudos, clear reg_n_refs when i2dest is absent from newi2pat.
+- cse.c (find_best_addr): compare ADDRESS_COST before substituting folded addresses.
+- expr.c (expand_expr NOP_EXPR): allow subword narrowing loads without flag_force_mem copy.
+- reload1.c (reload, alter_reg, Feb 5 1997, Ian Lance Taylor @ Cygnus): avoid
+  BIGGEST_ALIGNMENT rounding on non-paradoxical spill slots; round frame per reload pass;
+  track used_spill_regs for reorg.
+- reorg.c & toplev.c (find_dead_or_set_registers, Apr 15 1996, Richard Kenner):
+  look past conditional branches when checking dead/set regs in delay-slot filling;
+  declare negate_rtx() for 64-bit host safety.
+- config/mips/mips.md: avoid pre-reload splitting of negative large_int constants so
+  loop-hoisted unsigned division magic constants (0xaaaaaaab) rematerialize in reload.
+
+--- a/loop.c
++++ b/loop.c
+@@ -5514,14 +5514,20 @@
+ 	    /* g2->new_reg set by `combine_givs_p'  */
+ 	    g2->same = g1;
+ 	    g1->combined_with = 1;
+-	    g1->benefit += g2->benefit;
+-	    /* ??? The new final_[bg]iv_value code does a much better job
+-	       of finding replaceable giv's, and hence this code may no
+-	       longer be necessary.  */
++	    if (g2->giv_type == DEST_REG
++		&& n_times_used[REGNO (g2->dest_reg)] == 1
++		&& reg_mentioned_p (g2->dest_reg, PATTERN (g1->insn)))
++	      g1->benefit = g2->benefit;
++	    else if (g1->giv_type != DEST_REG
++		     || n_times_used[REGNO (g1->dest_reg)] != 1
++		     || ! reg_mentioned_p (g1->dest_reg, PATTERN (g2->insn)))
++	      {
++		g1->benefit += g2->benefit;
++		g1->times_used += g2->times_used;
++	      }
+ 	    if (! g2->replaceable && REG_USERVAR_P (g2->dest_reg))
+ 	      g1->benefit -= copy_cost;
+ 	    g1->lifetime += g2->lifetime;
+-	    g1->times_used += g2->times_used;
+ 
+ 	    if (loop_dump_stream)
+ 	      fprintf (loop_dump_stream, "giv at %d combined with giv at %d\n",
+--- a/combine.c
++++ b/combine.c
+@@ -723,8 +723,6 @@
+ 
+   if (GET_CODE (x) == REG
+       && REGNO (x) >= FIRST_PSEUDO_REGISTER
+-      && reg_n_sets[REGNO (x)] > 1
+-      && reg_basic_block[REGNO (x)] < 0
+       /* If this register is undefined at the start of the file, we can't
+ 	 say what its contents were.  */
+       && ! (basic_block_live_at_start[0][REGNO (x) / REGSET_ELT_BITS]
+@@ -2303,7 +2301,9 @@
+ 
+ 	/* If the reg formerly set in I2 died only once and that was in I3,
+ 	   zero its use count so it won't make `reload' do any work.  */
+-	if (! added_sets_2 && newi2pat == 0 && ! i2dest_in_i2src)
++	if (! added_sets_2
++	    && (newi2pat == 0 || ! reg_mentioned_p (i2dest, newi2pat))
++	    && ! i2dest_in_i2src)
+ 	  {
+ 	    regno = REGNO (i2dest);
+ 	    reg_n_sets[regno]--;
+@@ -2531,6 +2531,11 @@
+       if (split && split != &SET_SRC (x))
+ 	return split;
+ 
++      /* See if we can split SET_DEST as it stands.  */
++      split = find_split_point (&SET_DEST (x), insn);
++      if (split && split != &SET_DEST (x))
++	return split;
++
+       /* See if this is a bitfield assignment with everything constant.  If
+ 	 so, this is an IOR of an AND, so split it into that.  */
+       if (GET_CODE (SET_DEST (x)) == ZERO_EXTRACT
+--- a/cse.c
++++ b/cse.c
+@@ -2660,9 +2660,21 @@
+      sometimes simplify the expression.  Many simplifications
+      will not be valid, but some, usually applying the associative rule, will
+      be valid and produce better code.  */
+-  if (GET_CODE (addr) != REG
+-      && validate_change (insn, loc, fold_rtx (addr, insn), 0))
+-    addr = *loc;
++  if (GET_CODE (addr) != REG)
++    {
++      rtx folded = fold_rtx (copy_rtx (addr), NULL_RTX);
++
++      if (1
++#ifdef ADDRESS_COST
++	  && (ADDRESS_COST (folded) < ADDRESS_COST (addr)
++	      || (ADDRESS_COST (folded) == ADDRESS_COST (addr)
++		  && rtx_cost (folded, MEM) > rtx_cost (addr, MEM)))
++#else
++	  && rtx_cost (folded, MEM) < rtx_cost (addr, MEM)
++#endif
++	  && validate_change (insn, loc, folded, 0))
++	addr = folded;
++    }
+ 	
+   /* If this address is not in the hash table, we can't look for equivalences
+      of the whole address.  Also, ignore if volatile.  */
+--- a/expr.c
++++ b/expr.c
+@@ -5143,9 +5143,6 @@
+       if (modifier == EXPAND_INITIALIZER)
+ 	return gen_rtx (unsignedp ? ZERO_EXTEND : SIGN_EXTEND, mode, op0);
+ 
+-      if (flag_force_mem && GET_CODE (op0) == MEM)
+-	op0 = copy_to_reg (op0);
+-
+       if (target == 0)
+ 	return
+ 	  convert_to_mode (mode, op0,
+--- a/reload1.c
++++ b/reload1.c
+@@ -164,6 +164,7 @@
+    (spill_reg_order prevents these registers from being used to start a
+    group.)  */
+ static HARD_REG_SET bad_spill_regs;
++HARD_REG_SET used_spill_regs;
+ 
+ /* Describes order of use of registers for reloading
+    of spilled pseudo-registers.  `spills' is the number of
+@@ -657,10 +658,6 @@
+   for (i = LAST_VIRTUAL_REGISTER + 1; i < max_regno; i++)
+     alter_reg (i, -1);
+ 
+-  /* Round size of stack frame to BIGGEST_ALIGNMENT.  This must be done here
+-     because the stack size may be a part of the offset computation for
+-     register elimination.   */
+-  assign_stack_local (BLKmode, 0, 0);
+ 
+   /* If we have some registers we think can be eliminated, scan all insns to
+      see if there is an insn that sets one of these registers to something
+@@ -792,6 +789,12 @@
+ 	 changes from 0 to 1 in this pass.  */
+       new_basic_block_needs = 0;
+ 
++      /* Round size of stack frame to BIGGEST_ALIGNMENT.  This must be done
++	 here because the stack size may be a part of the offset computation
++	 for register elimination, and there might have been new stack slots
++	 created in the last iteration of this loop.   */
++      assign_stack_local (BLKmode, 0, 0);
++
+       /* Reset all offsets on eliminable registers to their initial values.  */
+ #ifdef ELIMINABLE_REGS
+       for (ep = reg_eliminate; ep < &reg_eliminate[NUM_ELIMINABLE_REGS]; ep++)
+@@ -2023,6 +2026,10 @@
+     free (scratch_block);
+   scratch_block = 0;
+ 
++  CLEAR_HARD_REG_SET (used_spill_regs);
++  for (i = 0; i < n_spills; i++)
++    SET_HARD_REG_BIT (used_spill_regs, spill_regs[i]);
++
+   return failure;
+ }
+ 
+@@ -2349,7 +2356,8 @@
+       if (from_reg == -1)
+ 	{
+ 	  /* No known place to spill from => no slot to reuse.  */
+-	  x = assign_stack_local (GET_MODE (regno_reg_rtx[i]), total_size, -1);
++	  x = assign_stack_local (GET_MODE (regno_reg_rtx[i]), total_size,
++				  inherent_size == total_size ? 0 : -1);
+ 	  if (BYTES_BIG_ENDIAN)
+ 	    /* Cancel the  big-endian correction done in assign_stack_local.
+ 	       Get the address of the beginning of the slot.
+@@ -2381,7 +2389,8 @@
+ 		total_size = spill_stack_slot_width[from_reg];
+ 	    }
+ 	  /* Make a slot with that size.  */
+-	  x = assign_stack_local (mode, total_size, -1);
++	  x = assign_stack_local (mode, total_size,
++				  inherent_size == total_size ? 0 : -1);
+ 	  stack_slot = x;
+ 	  if (BYTES_BIG_ENDIAN)
+ 	    {
+--- a/reorg.c
++++ b/reorg.c
+@@ -118,6 +118,7 @@
+ #include <stdio.h>
+ #include "config.h"
+ #include "rtl.h"
++extern rtx negate_rtx ();
+ #include "insn-config.h"
+ #include "conditions.h"
+ #include "hard-reg-set.h"
+@@ -129,6 +130,8 @@
+ #include "output.h"
+ #include "obstack.h"
+ #include "insn-attr.h"
++extern HARD_REG_SET used_spill_regs;
++extern int max_label_num_after_reload;
+ 
+ #ifdef DELAY_SLOTS
+ 
+@@ -2437,6 +2440,188 @@
+    Because we can be called many times on the same target, save our results
+    in a hash table indexed by INSN_UID.  */
+ 
++/* A subroutine of mark_target_live_regs.  Search forward from TARGET
++   looking for registers that are set before they are used.  These are dead. 
++   Stop after passing a few conditional jumps, and/or a small
++   number of unconditional branches.  */
++
++static rtx
++find_dead_or_set_registers (target, res, jump_target, jump_count, set, needed)
++     rtx target;
++     struct resources *res;
++     rtx *jump_target;
++     int jump_count;
++     struct resources set, needed;
++{
++  HARD_REG_SET scratch;
++  rtx insn, next;
++  rtx jump_insn = 0;
++  int i;
++
++  for (insn = target; insn; insn = next)
++    {
++      rtx this_jump_insn = insn;
++
++      next = NEXT_INSN (insn);
++      switch (GET_CODE (insn))
++	{
++	case CODE_LABEL:
++	  /* After a label, any pending dead registers that weren't yet
++	     used can be made dead.  */
++	  AND_COMPL_HARD_REG_SET (pending_dead_regs, needed.regs);
++	  AND_COMPL_HARD_REG_SET (res->regs, pending_dead_regs);
++	  CLEAR_HARD_REG_SET (pending_dead_regs);
++
++	  if (CODE_LABEL_NUMBER (insn) < max_label_num_after_reload)
++	    {
++	      /* All spill registers are dead at a label, so kill all of the
++		 ones that aren't needed also.  */
++	      COPY_HARD_REG_SET (scratch, used_spill_regs);
++	      AND_COMPL_HARD_REG_SET (scratch, needed.regs);
++	      AND_COMPL_HARD_REG_SET (res->regs, scratch);
++	    }
++	  continue;
++
++	case BARRIER:
++	case NOTE:
++	  continue;
++
++	case INSN:
++	  if (GET_CODE (PATTERN (insn)) == USE)
++	    {
++	      /* If INSN is a USE made by update_block, we care about the
++		 underlying insn.  Any registers set by the underlying insn
++		 are live since the insn is being done somewhere else.  */
++	      if (GET_RTX_CLASS (GET_CODE (XEXP (PATTERN (insn), 0))) == 'i')
++		mark_set_resources (XEXP (PATTERN (insn), 0), res, 0, 1);
++
++	      /* All other USE insns are to be ignored.  */
++	      continue;
++	    }
++	  else if (GET_CODE (PATTERN (insn)) == CLOBBER)
++	    continue;
++	  else if (GET_CODE (PATTERN (insn)) == SEQUENCE)
++	    {
++	      /* An unconditional jump can be used to fill the delay slot
++		 of a call, so search for a JUMP_INSN in any position.  */
++	      for (i = 0; i < XVECLEN (PATTERN (insn), 0); i++)
++		{
++		  this_jump_insn = XVECEXP (PATTERN (insn), 0, i);
++		  if (GET_CODE (this_jump_insn) == JUMP_INSN)
++		    break;
++		}
++	    }
++	}
++
++      if (GET_CODE (this_jump_insn) == JUMP_INSN)
++	{
++	  if (jump_count++ < 10)
++	    {
++	      if (simplejump_p (this_jump_insn)
++		  || GET_CODE (PATTERN (this_jump_insn)) == RETURN)
++		{
++		  next = JUMP_LABEL (this_jump_insn);
++		  if (jump_insn == 0)
++		    {
++		      jump_insn = insn;
++		      if (jump_target)
++			*jump_target = JUMP_LABEL (this_jump_insn);
++		    }
++		}
++	      else if (condjump_p (this_jump_insn)
++		       || condjump_in_parallel_p (this_jump_insn))
++		{
++		  struct resources target_set, target_res;
++		  struct resources fallthrough_res;
++
++		  /* We can handle conditional branches here by following
++		     both paths, and then IOR the results of the two paths
++		     together, which will give us registers that are dead
++		     on both paths.  Since this is expensive, we give it
++		     a much higher cost than unconditional branches.  The
++		     cost was chosen so that we will follow at most 1
++		     conditional branch.  */
++
++		  jump_count += 4;
++		  if (jump_count >= 10)
++		    break;
++
++		  mark_referenced_resources (insn, &needed, 1);
++
++		  /* For an annulled branch, mark_set_resources ignores slots
++		     filled by instructions from the target.  This is correct
++		     if the branch is not taken.  Since we are following both
++		     paths from the branch, we must also compute correct info
++		     if the branch is taken.  We do this by inverting all of
++		     the INSN_FROM_TARGET_P bits, calling mark_set_resources,
++		     and then inverting the INSN_FROM_TARGET_P bits again.  */
++
++		  if (GET_CODE (PATTERN (insn)) == SEQUENCE
++		      && INSN_ANNULLED_BRANCH_P (this_jump_insn))
++		    {
++		      for (i = 1; i < XVECLEN (PATTERN (insn), 0); i++)
++			INSN_FROM_TARGET_P (XVECEXP (PATTERN (insn), 0, i))
++			  = ! INSN_FROM_TARGET_P (XVECEXP (PATTERN (insn), 0, i));
++
++		      target_set = set;
++		      mark_set_resources (insn, &target_set, 0, 1);
++
++		      for (i = 1; i < XVECLEN (PATTERN (insn), 0); i++)
++			INSN_FROM_TARGET_P (XVECEXP (PATTERN (insn), 0, i))
++			  = ! INSN_FROM_TARGET_P (XVECEXP (PATTERN (insn), 0, i));
++
++		      mark_set_resources (insn, &set, 0, 1);
++		    }
++		  else
++		    {
++		      mark_set_resources (insn, &set, 0, 1);
++		      target_set = set;
++		    }
++
++		  target_res = *res;
++		  COPY_HARD_REG_SET (scratch, target_set.regs);
++		  AND_COMPL_HARD_REG_SET (scratch, needed.regs);
++		  AND_COMPL_HARD_REG_SET (target_res.regs, scratch);
++
++		  fallthrough_res = *res;
++		  COPY_HARD_REG_SET (scratch, set.regs);
++		  AND_COMPL_HARD_REG_SET (scratch, needed.regs);
++		  AND_COMPL_HARD_REG_SET (fallthrough_res.regs, scratch);
++
++		  find_dead_or_set_registers (JUMP_LABEL (this_jump_insn),
++					      &target_res, 0, jump_count,
++					      target_set, needed);
++		  find_dead_or_set_registers (next,
++					      &fallthrough_res, 0, jump_count,
++					      set, needed);
++		  IOR_HARD_REG_SET (fallthrough_res.regs, target_res.regs);
++		  AND_HARD_REG_SET (res->regs, fallthrough_res.regs);
++		  break;
++		}
++	      else
++		break;
++	    }
++	  else
++	    {
++	      /* Don't try this optimization if we expired our jump count
++		 above, since that would mean there may be an infinite loop
++		 in the function being compiled.  */
++	      jump_insn = 0;
++	      break;
++	    }
++	}
++
++      mark_referenced_resources (insn, &needed, 1);
++      mark_set_resources (insn, &set, 0, 1);
++
++      COPY_HARD_REG_SET (scratch, set.regs);
++      AND_COMPL_HARD_REG_SET (scratch, needed.regs);
++      AND_COMPL_HARD_REG_SET (res->regs, scratch);
++    }
++
++  return jump_insn;
++}
++
+ static void
+ mark_target_live_regs (target, res)
+      rtx target;
+@@ -2669,82 +2854,11 @@
+        in use.  This should happen only extremely rarely.  */
+     SET_HARD_REG_SET (res->regs);
+ 
+-  /* Now step forward from TARGET looking for registers that are set before
+-     they are used.  These are dead.  If we pass a label, any pending dead
+-     registers that weren't yet used can be made dead.  Stop when we pass a
+-     conditional JUMP_INSN; follow the first few unconditional branches.  */
+-
+   CLEAR_RESOURCE (&set);
+   CLEAR_RESOURCE (&needed);
+ 
+-  for (insn = target; insn; insn = next)
+-    {
+-      rtx this_jump_insn = insn;
+-
+-      next = NEXT_INSN (insn);
+-      switch (GET_CODE (insn))
+-	{
+-	case CODE_LABEL:
+-	  AND_COMPL_HARD_REG_SET (pending_dead_regs, needed.regs);
+-	  AND_COMPL_HARD_REG_SET (res->regs, pending_dead_regs);
+-	  CLEAR_HARD_REG_SET (pending_dead_regs);
+-	  continue;
+-
+-	case BARRIER:
+-	case NOTE:
+-	  continue;
+-
+-	case INSN:
+-	  if (GET_CODE (PATTERN (insn)) == USE)
+-	    {
+-	      /* If INSN is a USE made by update_block, we care about the
+-		 underlying insn.  Any registers set by the underlying insn
+-		 are live since the insn is being done somewhere else.  */
+-	      if (GET_RTX_CLASS (GET_CODE (XEXP (PATTERN (insn), 0))) == 'i')
+-		mark_set_resources (XEXP (PATTERN (insn), 0), res, 0, 1);
+-
+-	      /* All other USE insns are to be ignored.  */
+-	      continue;
+-	    }
+-	  else if (GET_CODE (PATTERN (insn)) == CLOBBER)
+-	    continue;
+-	  else if (GET_CODE (PATTERN (insn)) == SEQUENCE)
+-	    {
+-	      /* An unconditional jump can be used to fill the delay slot
+-		 of a call, so search for a JUMP_INSN in any position.  */
+-	      for (i = 0; i < XVECLEN (PATTERN (insn), 0); i++)
+-		{
+-		  this_jump_insn = XVECEXP (PATTERN (insn), 0, i);
+-		  if (GET_CODE (this_jump_insn) == JUMP_INSN)
+-		    break;
+-		}
+-	    }
+-	}
+-
+-      if (GET_CODE (this_jump_insn) == JUMP_INSN)
+-	{
+-	  if (jump_count++ < 10
+-	      && (simplejump_p (this_jump_insn)
+-		  || GET_CODE (PATTERN (this_jump_insn)) == RETURN))
+-	    {
+-	      next = next_active_insn (JUMP_LABEL (this_jump_insn));
+-	      if (jump_insn == 0)
+-		{
+-		  jump_insn = insn;
+-		  jump_target = JUMP_LABEL (this_jump_insn);
+-		}
+-	    }
+-	  else
+-	    break;
+-	}
+-
+-      mark_referenced_resources (insn, &needed, 1);
+-      mark_set_resources (insn, &set, 0, 1);
+-
+-      COPY_HARD_REG_SET (scratch, set.regs);
+-      AND_COMPL_HARD_REG_SET (scratch, needed.regs);
+-      AND_COMPL_HARD_REG_SET (res->regs, scratch);
+-    }
++  jump_insn = find_dead_or_set_registers (target, res, &jump_target, 0,
++					  set, needed);
+ 
+   /* If we hit an unconditional branch, we have another way of finding out
+      what is live: we can see what is live at the branch target and include
+--- a/toplev.c
++++ b/toplev.c
+@@ -243,6 +243,7 @@
+    based on this variable.  */
+ 
+ int optimize = 0;
++int max_label_num_after_reload;
+ 
+ /* Number of error messages and warning messages so far.  */
+ 
+@@ -2080,6 +2081,8 @@
+   if (global_reg_dump)
+     global_reg_dump_file = open_dump_file (dump_base_name, ".greg");
+ 
++  max_label_num_after_reload = max_label_num ();
++
+   /* If 2nd scheduling dump desired, open the output file.  */
+   if (sched2_dump)
+     sched2_dump_file = open_dump_file (dump_base_name, ".sched2");
+--- a/config/mips/mips.md
++++ b/config/mips/mips.md
+@@ -3208,7 +3208,7 @@
+ (define_split
+   [(set (match_operand:SI 0 "register_operand" "")
+ 	(match_operand:SI 1 "large_int" ""))]
+-  "!TARGET_DEBUG_D_MODE"
++  "!TARGET_DEBUG_D_MODE && (reload_completed || (int) INTVAL (operands[1]) >= 0)"
+   [(set (match_dup 0)
+ 	(match_dup 2))
+    (set (match_dup 0)

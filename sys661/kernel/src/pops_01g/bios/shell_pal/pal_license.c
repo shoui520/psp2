@@ -24,12 +24,13 @@ int g_numLicenseSprites;
 static SPRT g_sprt[8];
 
 /* 0x80031850 */
-int
+void
 draw_license_screen(void)
 {
 	int frame;
 	int i;
-	u_char col;
+	int col;
+	SPRT *sp;
 
 	ResetGraph(3);
 	SetDefDrawEnv(&g_db[0].draw, 0, 2, 640, g_dispH - 2);
@@ -38,35 +39,35 @@ draw_license_screen(void)
 	SetDefDispEnv(&g_db[1].disp, 0, 2, 640, g_dispH - 2);
 	g_db[0].draw.tpage = g_db[1].draw.tpage = GetTPage(0, 0, 640, 0);
 	if (g_isPal != 0) {
-		g_db[1].disp.screen.x = g_db[0].disp.screen.x = 3;
-		g_db[1].disp.screen.y = g_db[0].disp.screen.y = 27;
-		g_db[1].disp.screen.w = g_db[0].disp.screen.w = 0;
-		g_db[1].disp.pad0 = g_db[0].disp.pad0 = 1;
+		g_db[0].disp.screen.x = g_db[1].disp.screen.x = 3;
+		g_db[0].disp.screen.y = g_db[1].disp.screen.y = 27;
+		g_db[0].disp.screen.w = g_db[1].disp.screen.w = 0;
+		g_db[0].disp.pad0 = g_db[1].disp.pad0 = 1;
 	}
-	g_db[1].disp.screen.h = g_db[0].disp.screen.h = (g_dispH - 2) / 2;
+	g_db[1].disp.screen.h = (g_dispH - 2) / 2;
+	g_db[0].disp.screen.h = (g_dispH - 2) / 2;
 
 	build_license_sprites();
 	init_license_prims();
 
 	col = 0;
-	for (frame = 0; frame < 30; frame++) {
+	for (frame = 0; frame < 30; frame++, col += 5) {
+		sp = g_sprt;
 		g_curDb = (g_curDb == &g_db[0]) ? &g_db[1] : &g_db[0];
 		ClearOTagR(g_curDb->ot, 1024);
-		g_sprt[0].r0 = col;
-		g_sprt[0].g0 = col;
-		g_sprt[0].b0 = col;
+		sp->r0 = col;
+		sp->g0 = col;
+		sp->b0 = col;
 		for (i = 0; i < g_numLicenseSprites; i++) {
 			if ((i != 1 && i != 2) || g_regionCode[0] != ' ')
-				AddPrim(&g_curDb->ot[5], &g_sprt[i]);
+				AddPrim(&g_curDb->ot[5], &sp[i]);
 		}
 		VSync(0);
 		PutDispEnv(&g_curDb->disp);
 		PutDrawEnv(&g_curDb->draw);
 		DrawOTag(&g_curDb->ot[1023]);
-		col += 5;
 		snd_tick();
 	}
-	return 0;
 }
 
 /* 0x80031AB8 */
@@ -84,40 +85,35 @@ build_license_sprites(void)
 	for (; i < 128; i++)
 		buf[i] = ' ';
 
-	switch (len) {
-	case 70:
+	if (len == 70) {
 		g_numLicenseSprites = 8;
 		g_licenseSprites[5].x = 118;
 		g_licenseSprites[6].x = 306;
 		g_licenseSprites[7].x = 482;
-		break;
-	case 64:
+	} else if (len == 64) {
 		g_numLicenseSprites = 7;
 		g_licenseSprites[5].x = 154;
 		g_licenseSprites[6].x = 342;
-		break;
-	case 67:
+	} else if (len == 67) {
 		g_numLicenseSprites = 8;
 		g_licenseSprites[5].x = 128;
 		g_licenseSprites[6].x = 316;
 		g_licenseSprites[7].x = 508;
-		break;
-	default:
+	} else {
 		g_numLicenseSprites = 7;
-		break;
 	}
 
 	for (i = g_numLicenseSprites - 1; i >= 0; i--) {
 		if (i >= 2) {
-			u_char *str;
 			if (i == 2) {
-				str = (u_char *)g_regionCode;
+				Krom2Tim((u_char *)g_regionCode, (u_long *)0x801e0000,
+					640, 0, 640, 482, 0xdad6, 0, 1);
 			} else {
-				str = (u_char *)&buf[(i - 3) * 16];
-				buf[(i - 3) * 16 + 16] = '\0';
+				u_char *str = (u_char *)&buf[(i - 3) * 16];
+				str[16] = '\0';
+				Krom2Tim(str, (u_long *)0x801e0000,
+					640, 0, 640, 482, 0xdad6, 0, 1);
 			}
-			Krom2Tim(str, (u_long *)0x801e0000,
-				640, 0, 640, 482, 0xdad6, 0, 1);
 		}
 		OpenTIM((u_long *)g_licenseSprites[i].tim);
 		ReadTIM(&tim);
@@ -133,18 +129,19 @@ init_license_prims(void)
 	int i;
 
 	for (i = 0; i < 8; i++) {
-		((u_char *)&g_sprt[i])[3] = 4;
-		g_sprt[i].code = 0x64;
-		g_sprt[i].r0 = 0x80;
-		g_sprt[i].g0 = 0x80;
-		g_sprt[i].b0 = 0x80;
-		g_sprt[i].x0 = g_licenseSprites[i].x;
-		g_sprt[i].y0 = g_licenseSprites[i].y;
-		g_sprt[i].w = g_licenseSprites[i].w;
-		g_sprt[i].h = g_licenseSprites[i].h;
-		g_sprt[i].u0 = g_licenseSprites[i].pix.x - 640;
-		g_sprt[i].v0 = g_licenseSprites[i].pix.y;
-		SetShadeTex(&g_sprt[i], 0);
-		g_sprt[i].clut = GetClut(g_licenseSprites[i].clut.x, g_licenseSprites[i].clut.y);
+		SPRT *p = &g_sprt[i];
+		((u_char *)p)[3] = 4;
+		p->code = 0x64;
+		p->r0 = 0x80;
+		p->g0 = 0x80;
+		p->b0 = 0x80;
+		p->x0 = g_licenseSprites[i].x;
+		p->y0 = g_licenseSprites[i].y;
+		p->w = g_licenseSprites[i].w;
+		p->h = g_licenseSprites[i].h;
+		p->u0 = g_licenseSprites[i].pix.x - 640;
+		p->v0 = g_licenseSprites[i].pix.y;
+		SetShadeTex(p, 0);
+		p->clut = GetClut(g_licenseSprites[i].clut.x, g_licenseSprites[i].clut.y);
 	}
 }

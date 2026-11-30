@@ -11,8 +11,8 @@
 set -e
 . "$(dirname "$0")/common.sh"
 
-V=2.7.2
-P=${PREFIX:-$TC/pops-bios-gcc-$V}
+V=2.7.2.3
+P=${PREFIX:-$TC/pops-bios-gcc-2.7.2}
 BINUTILS=${POPS_BINUTILS:-$TC/pops-bios-binutils/bin}
 if [ ! -x "$BINUTILS/mipsel-unknown-elf-as" ]; then
 	echo "pops-bios-binutils not found in $BINUTILS; run build-pops-bios-binutils.sh first" >&2
@@ -22,17 +22,20 @@ fi
 W=$HOME/pops-bios-build
 mkdir -p "$W" && cd "$W"
 
-TARBALL="$TC/downloads/gcc2/gcc-$V.tar.bz2"
-[ -f "$TARBALL" ] || TARBALL="$TC/downloads/gcc-$V.tar.bz2"
+TARBALL="$TC/downloads/gcc2/gcc-$V.tar.gz"
+[ -f "$TARBALL" ] || TARBALL="$TC/downloads/gcc-$V.tar.gz"
 if [ ! -f "$TARBALL" ]; then
-	TARBALL="$W/gcc-$V.tar.bz2"
-	[ -f "$TARBALL" ] || curl -fSL "https://gcc.gnu.org/pub/gcc/old-releases/gcc-2/gcc-$V.tar.bz2" -o "$TARBALL"
+	TARBALL="$W/gcc-$V.tar.gz"
+	[ -f "$TARBALL" ] || curl -fSL "https://gcc.gnu.org/pub/gcc/old-releases/gcc-2/gcc-$V.tar.gz" -o "$TARBALL"
 fi
 
 SRC=$W/gcc-$V
 rm -rf "$SRC"
-tar -xjf "$TARBALL" -C "$W"
+tar -xzf "$TARBALL" -C "$W"
 chmod -R u+w "$SRC"
+
+# Apply Cygnus gcc-2.7.2-970404 (Psy-Q ccpsx) backports for POPS PSX BIOS PAL Shell.
+patch -p1 -d "$SRC" < "$R/toolchains/pops-bios-gcc272-cygnus.diff"
 
 # Fix GNU C lvalue-cast increments in vintage obstack.h and sys_nerr in gcc.c for modern glibc/GCC hosts.
 python3 - "$SRC/obstack.h" "$SRC/gcc.c" <<'PY'
@@ -85,10 +88,10 @@ printf '#!/bin/sh\nexit 0\n' > "$GCC_LIB/mips-tfile"
 chmod +x "$GCC_LIB/mips-tfile"
 
 # Wrapper invoking cpp + cc1 + mipsel-unknown-elf-as cleanly for R3000A C code.
-cat > "$P/bin/pops-gcc272" <<'EOF'
+cat > "$P/bin/pops-gcc272" <<EOF
 #!/bin/sh
-DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-exec "$DIR/bin/mipsel-ecoff-gcc" -B"$DIR/lib/gcc-lib/mipsel-unknown-ecoff/2.7.2/" "$@"
+DIR=\$(CDPATH= cd -- "\$(dirname -- "\$0")/.." && pwd)
+exec "\$DIR/bin/mipsel-ecoff-gcc" -B"\$DIR/lib/gcc-lib/mipsel-unknown-ecoff/$V/" "\$@"
 EOF
 chmod +x "$P/bin/pops-gcc272"
 echo "[pops-bios-gcc-2.7.2] Installed to $P"

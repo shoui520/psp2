@@ -89,7 +89,7 @@ snd_reset_seq(void)
 void
 snd_mute(void)
 {
-	short *spu = (short *)0x1f801c00;
+	u_short *spu = (u_short *)0x1f801c00;
 	int i;
 
 	for (i = 0; i < 24; i++) {
@@ -98,8 +98,8 @@ snd_mute(void)
 	}
 	SsSetMVol(127, 127);
 	SsSetSerialVol(0, 0x7fff, 0x7fff);
-	spu[198] = -1;
-	spu[199] = -1;
+	spu[198] = 0xffff;
+	spu[199] = 0xffff;
 }
 
 /* 0x80031490 */
@@ -223,9 +223,11 @@ void
 snd_scale_pal(int is_pal)
 {
 	int i;
+	u_int t;
 
 	if (is_pal != 0) {
-		for (i = 0; g_chimeSeq[i].time != 9999; i++)
-			g_chimeSeq[i].time = (u_int)(g_chimeSeq[i].time * 5) / 6;
+		for (i = 0; (t = g_chimeSeq[i].time) != 9999; i++) {
+			g_chimeSeq[i].time = (t * 5) / 6;
+		}
 	}
 }

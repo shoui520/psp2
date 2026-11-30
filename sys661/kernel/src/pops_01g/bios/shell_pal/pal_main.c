@@ -34,7 +34,7 @@ start(void)
 	cd_init();
 	while (boot_check_disc() != 0)
 		;
-	cd_deinit(0);
+	cd_deinit();
 	return 0;
 }
 
@@ -44,7 +44,7 @@ boot_check_disc(void)
 {
 	int i;
 
-	if (cd_read_license() < 0)
+	if (cd_read_license(&g_bootDiscType) < 0)
 		return -1;
 	if (g_checkLicense != 0) {
 		if (g_isPal == 1) {
@@ -75,34 +75,35 @@ boot_check_disc(void)
 int
 check_rom_region(void)
 {
-	char ver[64];
-	char copy[64];
-	char *p;
+	u_char ver[64];
+	u_char copy[64];
+	u_char *p = (u_char *)0xbfc7ff32;
 	int i;
 
 	bzero(ver, 64);
 	bzero(copy, 64);
-	p = (char *)0xbfc7ff32;
-	for (i = 0; *p != '\0'; i++, p++)
-		ver[i] = *p;
+	i = 0;
+	while (*p != '\0')
+		ver[i++] = *p++;
 	ver[i] = '\0';
 	p++;
-	for (i = 0; *p != '\0'; i++, p++)
-		copy[i] = *p;
+	i = 0;
+	while (*p != '\0')
+		copy[i++] = *p++;
 	copy[i] = '\0';
 
-	if (ver[0] != '\0') {
-		printf("%s\n", ver);
-		printf("%s\n", copy);
-	} else {
+	if (ver[0] == '\0') {
 		printf("System ROM Version 1.0\n");
 		printf("Copyright 1993,1994 (C) Sony Computer Entertainment Inc.\n");
+	} else {
+		printf("%s\n", ver);
+		printf("%s\n", copy);
 	}
 
 	g_checkLicense = 1;
-	if (ver[strlen(ver) - 1] == 'E')
+	if (ver[strlen((char *)ver) - 1] == 'E')
 		return 1;
-	if (ver[strlen(ver) - 1] == 'A')
+	if (ver[strlen((char *)ver) - 1] == 'A')
 		g_checkLicense = 0;
 	return 0;
 }
