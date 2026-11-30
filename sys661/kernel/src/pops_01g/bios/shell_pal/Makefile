@@ -27,7 +27,7 @@ OBJS := \
 	$(OUT_DIR)/pal_license.o \
 	$(OUT_DIR)/krom2tim.o \
 	$(OUT_DIR)/cd_low.o \
-	$(OUT_DIR)/snd_vm.o \
+	$(OUT_DIR)/pal_snd_vm.o \
 	$(OUT_DIR)/snd_mvol.o \
 	$(OUT_DIR)/snd_vol.o \
 	$(OUT_DIR)/snd_attr.o \
