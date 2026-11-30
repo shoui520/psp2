@@ -4,6 +4,8 @@
  * library has in its own words.
  */
 
+#define _GNU_SOURCE
+
 #include "namespace.h"
 
 #include <sys/types.h>
