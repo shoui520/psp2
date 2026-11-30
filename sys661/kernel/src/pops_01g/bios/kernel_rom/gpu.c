@@ -28,6 +28,7 @@ GPU_dw(x, y, w, h, src)
 	int count;
 	int timeout;
 
+	count = (unsigned int)(w * h) >> 1;
 	timeout = 0x100000;
 	while ((*g_gpuStat & 0x04000000) == 0) {
 		if (timeout-- == 0)
@@ -36,11 +37,8 @@ GPU_dw(x, y, w, h, src)
 	*g_gpuData = 0xa0000000;
 	*g_gpuData = (y << 16) | (x & 0xffff);
 	*g_gpuData = (h << 16) | (w & 0xffff);
-	count = (unsigned int)(w * h) >> 1;
-	while (count--) {
+	for (; count--; src++)
 		*g_gpuData = *src;
-		src++;
-	}
 }
 
 void
@@ -54,13 +52,13 @@ gpu_send_dma(x, y, w, h, src)
 	int words;
 
 	gpu_sync();
+	words = (unsigned int)(w * h) >> 1;
 	*g_gpuData = 0xa0000000;
 	*g_gpuData = (y << 16) | (x & 0xffff);
 	*g_gpuData = (h << 16) | (w & 0xffff);
 	*g_gpuStat = 0x04000002;
 	*g_dmaDpcr |= 0x0800;
 	*g_dma2Madr = src;
-	words = (unsigned int)(w * h) >> 1;
 	*g_dma2Bcr = ((words / 16) << 16) | 0x10;
 	*g_dma2Chcr = 0x01000201;
 }

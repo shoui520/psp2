@@ -84,7 +84,7 @@ volatile struct s2681 *g_duart_base = (volatile struct s2681 *)0x1f802020;
 static void tty_set_baud(int unit);
 static int tty_baud_code(int baud);
 static int tty_next_baud(int baud);
-static int tty_getc_poll(int unit);
+static int tty_getc_poll();
 static void tty_putc(char c, int unit);
 
 #define DELAY(n) do { volatile int _d = (n); while (--_d > 0); } while (0)
@@ -199,7 +199,10 @@ int dev_tty_in_out(struct FCB *fcb, int mode)
 	return _c0_19("tty(s2681) bad function");
 }
 
-int dev_tty_ioctl(struct FCB *fcb, int cmd, int arg)
+int dev_tty_ioctl(fcb, cmd, arg)
+	struct FCB *fcb;
+	int cmd;
+	int arg;
 {
 	int pad;
 	struct CircBuf *cb;

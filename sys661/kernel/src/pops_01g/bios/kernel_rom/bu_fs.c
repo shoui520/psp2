@@ -363,20 +363,21 @@ static int bu_read_sectors(int chan, int sec, int count, unsigned char *buf)
 {
 	int i;
 	int total;
-	int remapped;
-	int ev;
+	int tmp;
+	int port;
 
 	i = 0;
 	total = 0;
+	port = chan / 16;
 	for (; i < count; i++, buf += 128, total += 128, sec++) {
-		remapped = bu_remap_sector(chan / 16, sec);
-		if (remapped == -1)
-			remapped = sec;
-		if (_card_read_b0(chan, remapped, buf) != 1)
+		tmp = bu_remap_sector(port, sec);
+		if (tmp == -1)
+			tmp = sec;
+		if (_card_read_b0(chan, tmp, buf) != 1)
 			return 0;
-		ev = bu_wait_event();
-		if (ev != 0) {
-			g_card_err[chan / 16] = ev;
+		tmp = bu_wait_event();
+		if (tmp != 0) {
+			g_card_err[port] = tmp;
 			return total;
 		}
 	}

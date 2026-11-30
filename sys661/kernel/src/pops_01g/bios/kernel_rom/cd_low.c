@@ -885,10 +885,10 @@ cd_int3_gettd()
 		return;
 	}
 	*cd_reg0 = 0;
-	bcd = ((((cd_toc_cur / 10) << 4) & 0xff) + (cd_toc_cur % 10)) & 0xff;
+	bcd = (unsigned char)((unsigned char)((cd_toc_cur / 10) << 4) + (cd_toc_cur % 10));
+	cd_toc_cur++;
 	*cd_reg2 = bcd;
 	cd_cur_cmd = 0x14;
-	cd_toc_cur++;
 	*cd_reg1 = 0x14;
 }
 
