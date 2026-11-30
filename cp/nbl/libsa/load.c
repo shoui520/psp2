@@ -3,13 +3,8 @@
 #include <lib/libsa/loadfile.h>
 
 #include "stand.h"
+#include "cmd.h"
 #include "nbl_mach.h"
-
-/* what load() reads a file as */
-#define LOAD_SREC	1	/* Motorola S-records */
-#define LOAD_BINARY	2	/* a raw binary */
-#define LOAD_ELF	3	/* ELF, by loadfile() */
-#define LOAD_TRF	4	/* Sony's TRF image */
 
 /*
  * A file system's ioctl: the file's image, where it loads and starts and its length (no file
@@ -28,12 +23,6 @@ struct imageinfo {
 /* the -direct load's second open, with the file as stored */
 #define F_DIRECT	0x0400
 
-/* the boot command's options, declared here until its file is written */
-extern int load_direct;		/* -direct: read the image straight into memory */
-extern int load_decompress;	/* -d: inflate a raw binary (-nd: as stored) */
-extern u_long marks[];		/* the image boot loaded */
-
-void	exec_disable __P((void));	/* a new image is not yet allowed to run */
 int	loadfile_binary __P((int, const char *, u_long));
 int	loadfile_srec __P((int, const char *, u_long *));
 int	loadfile_trf __P((const char *, u_long *));

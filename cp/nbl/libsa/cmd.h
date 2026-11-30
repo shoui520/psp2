@@ -22,17 +22,34 @@ struct cmd	*cmd_lookup __P((const char *));	/* by its name, NULL if none */
 int	cmd_exec __P((char *));		/* run a command line: its result */
 int	nsh __P((char *, int));		/* run a file's command lines (nsh.c) */
 
+/* what load() reads a file as */
+#define	LOAD_SREC	1	/* Motorola S-records */
+#define	LOAD_BINARY	2	/* a raw binary */
+#define	LOAD_ELF	3	/* ELF, by loadfile() */
+#define	LOAD_TRF	4	/* Sony's TRF image */
+
+/*
+ * the boot options (shell.c): the environment's boot_option, initrd and boottimeout; -c,
+ * -initrd, -to
+ */
+extern int load_direct;		/* -direct: read the image straight into memory */
+extern int load_type;		/* -t: LOAD_SREC, LOAD_BINARY, LOAD_ELF; -r: LOAD_BINARY */
+extern int boottimeout;
+extern char boot_option[256];
+extern int load_decompress;	/* -d: inflate a raw binary (-nd: as stored) */
+extern char initrd[128];
+int	get_boot_option __P((int *, char **));
+
 /* the arguments of a command line, and splitting one */
 extern char argbuf[MAXARGS][MAXARGLEN];
 int	makeargv __P((char *, char **, char *, int *, int *));
 
-/* the boot options: the environment's boot_option, initrd and boottimeout; -c, -initrd, -to */
-extern char boot_option[256];
-extern char initrd[128];
-extern int boottimeout;
-extern int load_type;		/* -t: LOAD_SREC, LOAD_BINARY, LOAD_ELF */
-extern int load_decompress;	/* -d: inflate a raw binary (-nd: as stored) */
-int	get_boot_option __P((int *, char **));
+/* the shell: argv after removing n arguments at index i, or inserting one; its new argc */
+int	argv_delete __P((int, char **, int, int));
+int	argv_insert __P((int, char **, int, char *));
+char	*getarg __P((char *, char *));		/* one argument; past it, or where it was */
+char	*getargs __P((char *, int *, char **, int));	/* a command's; past it, or NULL */
+int	shell __P((void));			/* the "NBL> " loop */
 
 /*
  * libsa's load.c: the image it loaded, by its type; after NetBSD's marks, the initrd and
