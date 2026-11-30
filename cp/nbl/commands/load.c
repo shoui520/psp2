@@ -7,6 +7,10 @@
 #include "stand.h"
 #include "cmd.h"
 
+const char *load_examples[] = {
+	NULL
+};
+
 int
 shell_load(int argc, char **argv)
 {

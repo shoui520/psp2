@@ -6,6 +6,11 @@
 #include "stand.h"
 #include "cmd.h"
 
+const char *boot_examples[] = {
+	"boot net:tftp:sample.srec",
+	NULL
+};
+
 int
 shell_boot(int argc, char **argv)
 {

@@ -70,8 +70,57 @@ int	verify_key_file __P((const char *));	/* a folder's key file is the target's 
 int	exec_nup __P((int, char **));
 
 /* the commands boot runs */
-int	shell_load __P((int, char **));
 int	exec_linux __P((void));
+
+/* the commands' handlers, one file each (commands/, diag/; boot_time.c's boottime) */
+int	shell_aboot __P((int, char **));
+int	shell_boot __P((int, char **));
+int	shell_bootprof __P((int, char **));
+int	shell_boottime __P((int, char **));
+int	shell_cat __P((int, char **));
+int	shell_chmod __P((int, char **));
+int	shell_chown __P((int, char **));
+int	shell_cksum __P((int, char **));
+int	shell_clearenv __P((int, char **));
+int	shell_cp __P((int, char **));
+int	shell_diag __P((int, char **));
+int	shell_dump __P((int, char **));
+int	shell_echo __P((int, char **));
+int	shell_exec __P((int, char **));
+int	shell_fdisk __P((int, char **));
+int	shell_fill __P((int, char **));
+int	shell_fsck __P((int, char **));
+int	shell_go __P((int, char **));
+int	shell_halt __P((int, char **));
+int	shell_help __P((int, char **));
+int	shell_ifconfig __P((int, char **));
+int	shell_ln __P((int, char **));
+int	shell_load __P((int, char **));
+int	shell_log __P((int, char **));
+int	shell_ls __P((int, char **));
+int	shell_memcmp __P((int, char **));
+int	shell_mkdir __P((int, char **));
+int	shell_mknod __P((int, char **));
+int	shell_mkfs __P((int, char **));
+int	shell_mv __P((int, char **));
+int	shell_nblargs __P((int, char **));
+int	shell_nblconfig __P((int, char **));
+int	shell_nsh __P((int, char **));
+int	shell_passwd __P((int, char **));
+int	shell_ping __P((int, char **));
+int	shell_printenv __P((int, char **));
+int	shell_repeat __P((int, char **));
+int	shell_reset __P((int, char **));
+int	shell_rm __P((int, char **));
+int	shell_rmdir __P((int, char **));
+int	shell_save __P((int, char **));
+int	shell_sdmlog __P((int, char **));
+int	shell_setenv __P((int, char **));
+int	shell_sleep __P((int, char **));
+int	shell_stat __P((int, char **));
+int	shell_time __P((int, char **));
+int	shell_update __P((int, char **));
+int	shell_version __P((int, char **));
 
 /* complete.c */
 int	complete_command __P((char *, int));

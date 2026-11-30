@@ -104,7 +104,7 @@ DDB_FLAGS := -DDDB_HISTORY_SIZE=1024 -DDB_MAX_LINE=0 -I$(abspath $(NB_O))/sys/li
 # the shell's commands, after ddb, one file each, in alphabetical order
 CMD_O := $(O)/commands
 CMD_OBJS := aboot.o boot.o bootprof_cmds.o cat.o chmod.o chown.o cksum.o clearenv.o \
-	cp.o dump.o echo.o exec.o fdisk.o fill.o fsck.o go.o help.o ifconfig.o ln.o load.o \
+	cp.o dump.o echo.o exec.o fdisk.o fill.o fsck.o functab.o go.o help.o ifconfig.o ln.o load.o \
 	log.o ls.o memcmp.o mkdir.o mkfs.o mknod.o mv.o nblargs.o nblconfig.o nsh.o \
 	passwd.o ping.o printenv.o repeat.o reset.o rm.o rmdir.o save.o sdmlog_cmds.o \
 	setenv.o sleep.o stat.o time.o update.o version.o
