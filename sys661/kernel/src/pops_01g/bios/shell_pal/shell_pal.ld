@@ -17,7 +17,7 @@ SECTIONS
 		*pal_snd.o(.text)
 		*pal_license.o(.text)
 		*krom2tim.o(.text)
-		*cd_low.o(.text)
+		*pal_cd_low.o(.text)
 		*pal_snd_vm.o(.text)
 		*snd_mvol.o(.text)
 		*snd_vol.o(.text)
@@ -86,7 +86,7 @@ SECTIONS
 		. = ALIGN(16);
 		*krom2tim.o(.data)
 		. = ALIGN(16);
-		*cd_low.o(.data .rdata .sdata)
+		*pal_cd_low.o(.data .rdata .sdata)
 		. = ALIGN(16);
 		*pal_snd_vm.o(.data .rdata .sdata)
 		. = ALIGN(16);

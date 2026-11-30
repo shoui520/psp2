@@ -26,7 +26,7 @@ OBJS := \
 	$(OUT_DIR)/pal_snd.o \
 	$(OUT_DIR)/pal_license.o \
 	$(OUT_DIR)/krom2tim.o \
-	$(OUT_DIR)/cd_low.o \
+	$(OUT_DIR)/pal_cd_low.o \
 	$(OUT_DIR)/pal_snd_vm.o \
 	$(OUT_DIR)/snd_mvol.o \
 	$(OUT_DIR)/snd_vol.o \
@@ -72,6 +72,9 @@ $(OUT_DIR)/pal_spu_%.o: pal_spu_%.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
 $(OUT_DIR)/pal_snd_%.o: pal_snd_%.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
 	$(CC211) $(CFLAGS_211) -c -o $(OUT_DIR)/pal_snd_$*.ecoff $<
 	python3 $(TOOLS_DIR)/ecoff2elf.py $(OUT_DIR)/pal_snd_$*.ecoff $@
+$(OUT_DIR)/pal_cd_low.o: pal_cd_low.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
+	$(CC211) $(CFLAGS_211) -c -o $(OUT_DIR)/pal_cd_low.ecoff $<
+	python3 $(TOOLS_DIR)/ecoff2elf.py $(OUT_DIR)/pal_cd_low.ecoff $@
 
 # PAL Boot App (GCC 2.7.2)
 $(OUT_DIR)/pal_%.o: pal_%.c pal_shell.h $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
