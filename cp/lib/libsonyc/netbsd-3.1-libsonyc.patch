@@ -388,6 +388,24 @@
  #endif
  
  int	 posix_openpt(int);
+--- a/include/string.h
++++ b/include/string.h
+@@ -86,6 +86,15 @@
+ size_t	 strlcpy(char *, const char *, size_t);
+ char	*strsep(char **, const char *);
+ #endif
++
++/* libsonyc: the GNU C library's functions it has */
++#if defined(_GNU_SOURCE)
++void	*mempcpy(void *, const void *, size_t);
++char	*stpcpy(char *, const char *);
++char	*strchrnul(const char *, int);
++char	*strndup(const char *, size_t);
++size_t	 strnlen(const char *, size_t);
++#endif
+ __END_DECLS
+ 
+ #endif /* !defined(_STRING_H_) */
 --- a/include/time.h
 +++ b/include/time.h
 @@ -70,7 +70,7 @@
@@ -4798,4 +4816,50 @@
 -	    (*(const struct dirent *const *)d2)->d_name));
 +	return (strcmp((*(const struct dirent64 *const *)d1)->d_name,
 +	    (*(const struct dirent64 *const *)d2)->d_name));
+ }
+--- a/lib/libc/string/mempcpy.c
++++ b/lib/libc/string/mempcpy.c
+@@ -63,18 +63,11 @@
+  * This is the routine that actually implements
+  * (the portable versions of) bcopy, memcpy, and memmove.
+  */
+-#ifdef MEMCOPY
+-void *
+-memcpy(dst0, src0, length)
+-#else
+-#ifdef MEMMOVE
++/*
++ * libsonyc: the copy that returns where it ended.
++ */
+ void *
+-memmove(dst0, src0, length)
+-#else
+-void
+-bcopy(src0, dst0, length)
+-#endif
+-#endif
++mempcpy(dst0, src0, length)
+ 	void *dst0;
+ 	const void *src0;
+ 	size_t length;
+@@ -83,6 +76,7 @@
+ 	const char *src = src0;
+ 	size_t t;
+ 	unsigned long u;
++	size_t length0 = length;
+ 
+ 	_DIAGASSERT(dst0 != 0);
+ 	_DIAGASSERT(src0 != 0);
+@@ -145,9 +139,7 @@
+ 		TLOOP(*--dst = *--src);
+ 	}
+ done:
+-#if defined(MEMCOPY) || defined(MEMMOVE)
+-	return (dst0);
+-#else
+-	return;
+-#endif
++	if (length0 == 0)
++		return (dst0);
++	return ((char *)dst0 + length0);
  }

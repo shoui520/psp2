@@ -58,7 +58,7 @@ LIBC31 := \
 	stdlib/rand_r.c stdlib/random.c stdlib/setenv.c stdlib/srand48.c stdlib/strtoimax.c \
 	stdlib/strtol.c stdlib/strtoll.c stdlib/strtoul.c stdlib/strtoull.c stdlib/strtoumax.c \
 	stdlib/system.c string/__strsignal.c string/bcmp.c string/bcopy.c string/index.c \
-	string/memchr.c string/rindex.c string/strcasecmp.c string/strcat.c string/strcoll.c \
+	string/memchr.c string/mempcpy.c string/rindex.c string/strcasecmp.c string/strcat.c string/strcoll.c \
 	string/strcpy.c string/strcspn.c string/strdup.c string/strlcat.c string/strlcpy.c \
 	string/strncat.c string/strncpy.c string/strpbrk.c string/strrchr.c string/strsep.c \
 	string/strsignal.c string/strspn.c string/strstr.c string/strtok.c string/strtok_r.c \

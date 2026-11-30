@@ -81,9 +81,11 @@ MACHINESYMLINKS := float.h stdarg.h varargs.h
 # NetBSD-current need
 HEADERS40 := include/fts.h:fts.h include/ftw.h:ftw.h include/glob.h:glob.h \
 	include/nsswitch.h:nsswitch.h sys/sys/syslog.h:sys/syslog.h
-# NetBSD's files the library has again for 64-bit offsets: copied, then changed by the patch
+# NetBSD's files the library has again (for 64-bit offsets, and bcopy.c as mempcpy):
+# copied, then changed by the patch
 COPIES64 := stdio/fopen.c:stdio/fopen64.c stdio/fseeko.c:stdio/fseeko64.c \
-	stdio/ftello.c:stdio/ftello64.c gen/scandir.c:gen/scandir64.c
+	stdio/ftello.c:stdio/ftello64.c gen/scandir.c:gen/scandir64.c \
+	string/bcopy.c:string/mempcpy.c
 RPCGEN ?= rpcgen
 
 headers: $(INC)/.installed
@@ -191,15 +193,17 @@ LIBC_OBJS += $(OBJ)/malloc.o
 SONYLIBC := allocrtsig.c brk.c clock.c clock_nanosleep.c closedir.c endpwent.c endspent.c error.c \
 	execve.c fcntl.c fgetgrent_r.c fgetpwent_r.c fgetspent_r.c fpathconf.c fstat.c \
 	fstat64.c ftruncate64.c fts64.c getdents.c getdents64.c getdomainname.c gethostname.c \
-	getpagesize.c getpriority.c getpwnam.c getpwuid.c getspnam.c ioctl.c keyctl.c \
+	getpagesize.c getpriority.c getpwnam.c getpwuid.c getspnam.c ioctl.c itoa_digits.c \
+	keyctl.c \
 	lseek64.c lstat.c lstat64.c mkfifo.c mknod.c mmap64.c mntent.c mq_close.c mq_getattr.c \
 	mq_open.c mq_unlink.c msgctl.c msgrcv.c msgsnd.c nftw64.c open64.c opendir.c \
 	pathconf.c phys_pages.c prctl.c pread.c pread64.c profile_func.c putgrent.c putpwent.c \
 	putspent.c pwrite.c pwrite64.c readdir.c readdir64.c readdir_r.c readv.c reboot.c \
 	rewinddir.c sbrk.c seekdir.c semctl.c setegid.c seteuid.c shmctl.c sigpending.c \
 	sigprocmask.c sigqueue.c sigqueue_aio.c sigsetmask.c sigsuspend.c sigtimedwait.c \
-	sigwait.c sigwaitinfo.c sleep.c sseek64.c stat.c stat64.c statfs64.c stime.c sysconf.c \
-	telldir.c umount.c utmp_lock.c
+	sigwait.c sigwaitinfo.c sleep.c sseek64.c stat.c stat64.c statfs64.c stime.c \
+	sysconf.c stpcpy.c strchrnul.c strndup.c strnlen.c telldir.c ttyname.c umount.c usleep.c \
+	utmp_lock.c
 define SONYLIBC_RULE
 $(OBJ)/$(basename $(1)).o: sonylibc/$(1) $(wildcard sonylibc/*.h sonylibc/sys/*.h sonylibc/sys/glibc/*.h) \
 		$(SRC)/.patched $(SRC40)/.patched $(SRCGLIBC)/.patched $(INC)/.installed
