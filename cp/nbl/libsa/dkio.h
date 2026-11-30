@@ -15,6 +15,7 @@
 #define	SAIOD_CHECKMBR	0x4408	/* int: the MBR is valid (Sony's name, in fdisk's message) */
 #define	DIOCSRO		0x4409	/* int: the device read-only (1) or writable (0) */
 #define	DIOCGRO		0x440a	/* int: whether the device is read-only */
+#define	DIOCGDEVID	0x440b	/* struct dkbuf: the device's ID (an MMC's CID, 16 bytes) */
 
 /* an MMC or SD card's registers (dev_mmc.c's, for diag mmc) */
 #define	DIOCMMCGCID	0x4481	/* u_int32_t[4]: the CID, its most significant word first */
@@ -44,6 +45,12 @@ struct dkpart {
 	u_long	dp_start;	/* its first sector */
 	u_long	dp_size;	/* its sectors */
 	u_char	dp_flag;	/* MBR_FLAGS_ACTIVE for the boot partition */
+};
+
+/* a buffer an ioctl fills: its size going in, the bytes filled coming out */
+struct dkbuf {
+	u_char	*db_buf;
+	u_int	db_len;
 };
 
 /* the geometry a disk's partition table is laid out on */

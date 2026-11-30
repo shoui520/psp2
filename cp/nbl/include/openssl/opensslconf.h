@@ -1,6 +1,7 @@
 /*
  * opensslconf.h - NBL's configuration of OpenSSL 0.9.8k (bn, rsa): 32-bit words with a 64-bit
- * product (BN_LLONG), no ENGINE (struct rsa_st as stage 2 has it), no FILE functions
+ * product (BN_LLONG), no ENGINE (struct rsa_st as stage 2 has it), no FILE functions, no locks
+ * (one thread)
  */
 #ifndef OPENSSL_NO_ENGINE
 #define OPENSSL_NO_ENGINE
@@ -10,6 +11,9 @@
 #endif
 #ifndef OPENSSL_NO_ASM
 #define OPENSSL_NO_ASM
+#endif
+#ifndef OPENSSL_NO_LOCKING
+#define OPENSSL_NO_LOCKING
 #endif
 
 #undef OPENSSL_UNISTD

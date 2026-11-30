@@ -10,6 +10,7 @@
 void *memcpy(void *dst, const void *src, size_t len);
 void *memmove(void *dst, const void *src, size_t len);
 void *memset(void *dst, int c, size_t len);
+void *memchr(const void *ptr, int c, size_t len);
 int memcmp(const void *left, const void *right, size_t len);
 size_t strlen(const char *str);
 char *strcpy(char *dst, const char *src);

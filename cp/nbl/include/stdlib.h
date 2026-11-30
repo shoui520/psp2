@@ -1,5 +1,6 @@
 /*
- * stdlib.h - NBL's allocator (libsa's alloc(), free()), for the open-source code it builds
+ * stdlib.h - the C library's allocator as the open-source code NBL builds declares it
+ * (OpenSSL's mem.c maps it onto tlp/tlp_malloc.c's)
  */
 #ifndef NBL_STDLIB_H
 #define NBL_STDLIB_H

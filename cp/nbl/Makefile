@@ -40,11 +40,11 @@ SSL_O := $(O)/openssl
 SSL_HEADERS := crypto/crypto.h crypto/opensslv.h crypto/ossl_typ.h crypto/symhacks.h \
 	crypto/asn1/asn1.h crypto/bio/bio.h crypto/buffer/buffer.h crypto/err/err.h \
 	crypto/lhash/lhash.h crypto/rand/rand.h crypto/stack/stack.h crypto/stack/safestack.h \
-	crypto/bn/bn.h crypto/rsa/rsa.h e_os2.h
+	crypto/bn/bn.h crypto/rsa/rsa.h crypto/aes/aes.h e_os2.h
 # Sony's link order
 SSL_OBJS := bn_lib.o rsa_lib.o rsa_eng.o rsa_eay.o rsa_none.o rsa_pk1.o bn_ctx.o bn_mont.o \
 	bn_exp.o bn_gcd.o bn_add.o bn_mul.o bn_div.o bn_word.o bn_mod.o bn_shift.o bn_sqr.o \
-	bn_recp.o bn_asm.o
+	bn_recp.o bn_asm.o err.o mem_clr.o mem.o aes_cbc.o aes_core.o
 SSL_FLAGS := -DNBL -I$(SSL_O)/include -I$(SSL_O)/crypto -I$(SSL_O)
 
 # NetBSD: sys/ copied to $(O)/netbsd and patched; machine/ is evbarm's headers, arm/ arm's
@@ -156,13 +156,25 @@ PLATFORM_OBJS := $(GROVER_O)/console.o $(GROVER_O)/platform.o $(EM1_O)/clock.o $
 $(addprefix $(ARM_O)/,$(filter-out $(ARM_NETBSD) $(ARM_ASM),$(ARM_OBJS))) \
 	$(addprefix $(GROVER_O)/,$(GROVER_OBJS)): CFLAGS += -fno-unit-at-a-time
 
+# the secure boot code, after the platform's files: sdmdrv's TLP files, built from their
+# folder there (tlp.c with the SDM registry's headers, platform.c and platform_crypt.c with
+# the C library's and OpenSSL's)
+TLP_O := $(O)/tlp
+TLP_SDMDRV := tlp.o
+TLP_PLATFORM := platform.o platform_crypt.o
+TLP_SSL := tlp_rsa.o
+TLP_NBL := tlp_key.o tlp_exec.o platform_nbl.o tlp_sha1.o hmac.o tlp_digest.o tlp_malloc.o
+TLP_OBJS := tlp_if.o $(TLP_SDMDRV) $(TLP_SSL) $(TLP_PLATFORM) $(TLP_NBL)
+# NBL's files built one function at a time, in source order
+$(addprefix $(TLP_O)/,tlp_if.o tlp_rsa.o $(TLP_NBL)): CFLAGS += -fno-unit-at-a-time
+
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
 	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(ZLIB_O)/,$(ZLIB_OBJS)) \
 	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS)) $(addprefix $(UVFAT_O)/,$(UVFAT_OBJS)) \
 	$(addprefix $(NB_O)/ddb/,$(DDB_OBJS)) $(addprefix $(CMD_O)/,$(CMD_OBJS)) \
 	$(addprefix $(DIAG_O)/,$(DIAG_OBJS)) $(addprefix $(MAIN_O)/,$(MAIN_OBJS)) \
 	$(addprefix $(DEV_O)/,$(DEV_OBJS)) $(addprefix $(ARM_O)/,$(ARM_OBJS)) \
-	$(PLATFORM_OBJS)
+	$(PLATFORM_OBJS) $(addprefix $(TLP_O)/,$(TLP_OBJS))
 
 all: objs
 
@@ -332,6 +344,23 @@ $(addprefix $(MAIN_O)/,$(MAIN_SDMDRV)): $(MAIN_O)/%.o: $(SDMDRV)/%.c $(NB_O)/.pa
 		-isystem $(shell $(CC) -print-file-name=include) -I$(abspath $(NB_O))/sys/lib/libsa \
 		-I$(CURDIR)/libsa -I$(CURDIR) -c $*.c -o $(abspath $@)
 
+$(addprefix $(TLP_O)/,$(filter-out $(TLP_SDMDRV) $(TLP_PLATFORM) $(TLP_SSL),$(TLP_OBJS))): \
+		$(TLP_O)/%.o: tlp/%.c $(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd tlp && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
+		-I$(CURDIR) -I$(SDMDRV) -c $*.c -o $(abspath $@)
+$(addprefix $(TLP_O)/,$(TLP_SSL)): $(TLP_O)/%.o: tlp/%.c $(SSL_O)/.patched
+	@mkdir -p $(dir $@)
+	cd tlp && $(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $*.c -o $(abspath $@)
+$(addprefix $(TLP_O)/,$(TLP_SDMDRV)): $(TLP_O)/%.o: $(SDMDRV)/%.c $(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd $(SDMDRV) && $(CC) $(CFLAGS) $(SA_FLAGS) \
+		-isystem $(shell $(CC) -print-file-name=include) -I$(abspath $(NB_O))/sys/lib/libsa \
+		-I$(CURDIR)/libsa -I$(CURDIR) -c $*.c -o $(abspath $@)
+$(addprefix $(TLP_O)/,$(TLP_PLATFORM)): $(TLP_O)/%.o: $(SDMDRV)/%.c $(SSL_O)/.patched
+	@mkdir -p $(dir $@)
+	cd $(SDMDRV) && $(CC) $(CFLAGS) $(INCLUDES) -I$(SSL_O)/include -c $*.c -o $(abspath $@)
+
 $(SSL_O)/.patched: $(SSL_PATCH)
 	rm -rf $(SSL_O) && mkdir -p $(SSL_O)/include/openssl
 	cp -a $(SSL)/. $(SSL_O)/
@@ -342,6 +371,18 @@ $(SSL_O)/.patched: $(SSL_PATCH)
 $(SSL_O)/obj/bn_%.o: $(SSL_O)/.patched
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/bn/bn_$*.c -o $@
+
+$(SSL_O)/obj/aes_%.o: $(SSL_O)/.patched
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/aes/aes_$*.c -o $@
+
+$(SSL_O)/obj/mem_clr.o $(SSL_O)/obj/mem.o: $(SSL_O)/obj/%.o: $(SSL_O)/.patched
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/$*.c -o $@
+
+$(SSL_O)/obj/err.o: $(SSL_O)/.patched
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/err/err.c -o $@
 
 $(SSL_O)/obj/rsa_%.o: $(SSL_O)/.patched
 	@mkdir -p $(dir $@)

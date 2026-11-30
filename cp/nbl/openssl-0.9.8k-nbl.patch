@@ -1,12 +1,20 @@
-Sony's changes to OpenSSL 0.9.8k for NBL, the CP's boot loader (bn and rsa).
+Sony's changes to OpenSSL 0.9.8k for NBL, the CP's boot loader (bn, rsa, mem.c and err.c).
 
-NBL has no stdio and no random source. In every file that includes them, Sony's copy has
-`#include <stdio.h>` and `#include <openssl/rand.h>` each replaced by a block four lines longer:
-the __LINE__ values stage 2 passes to CRYPTO_malloc() and ERR_put_error() are 4 higher than
-upstream's in the bn files that include <stdio.h> (bn_lib, bn_ctx, bn_div, bn_mont), 8 higher in
-the rsa files (both includes), and unchanged in bn_exp, bn_gcd and bn_mod (neither). The blocks'
-contents are ours: only their length is in the binary. Applied with patch --strip=1 in the release's
-folder.
+NBL has no stdio, no random source and one thread, and it only verifies signatures: in every
+file that includes it, Sony's copy has `#include <stdio.h>` replaced by a block four lines
+longer, and in the rsa files `#include <openssl/rand.h>` by one two lines longer (the __LINE__
+values stage 2 passes to CRYPTO_malloc() and ERR_put_error() are 4 higher than upstream's in
+the bn files that include <stdio.h> (bn_lib, bn_ctx, bn_div, bn_mont), unchanged in bn_exp,
+bn_gcd and bn_mod, and 6 higher at the top of the rsa files). struct rsa_st has no ENGINE,
+ex_data, blinding or locked BIGNUM data (64 bytes: n at 12, references at 44), and only
+RSA_public_decrypt()'s path is built: RSA_eay_public_decrypt() with PKCS #1 type 1 or no
+padding, RSA_size(), and RSA_new()/RSA_free() without the removed fields; the other paddings,
+the private-key operations and blinding are left out (each block measured by the __LINE__
+values after it). mem.c keeps CRYPTO_malloc(), CRYPTO_free() and CRYPTO_remalloc() over the
+TLP library's tlp_malloc() and tlp_free() (CRYPTO_remalloc()'s __LINE__ is 440), and err.c is
+an empty ERR_put_error(). The blocks' contents are ours: only their length is in the binary.
+Applied with patch --strip=1 in the release's folder; NBL's opensslconf.h (no ENGINE, no
+locking) goes with it.
 
 diff -ru a/crypto/bn/bn_add.c b/crypto/bn/bn_add.c
 --- a/crypto/bn/bn_add.c
@@ -173,10 +181,211 @@ diff -ru a/crypto/bn/bn_word.c b/crypto/bn/bn_word.c
  #include "cryptlib.h"
  #include "bn_lcl.h"
  
+diff -ru a/crypto/err/err.c b/crypto/err/err.c
+--- a/crypto/err/err.c
++++ b/crypto/err/err.c
+@@ -109,6 +109,7 @@
+  *
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
+ #include <stdarg.h>
+ #include <string.h>
+@@ -414,3 +415,11 @@
+ 	}
+ 
+ #endif
++#else
++/* NBL: no error queue (nothing reads one): a failure is only its caller's return value */
++#include <openssl/err.h>
++
++void ERR_put_error(int lib, int func, int reason, const char *file, int line)
++	{
++	}
++#endif
+diff -ru a/crypto/mem.c b/crypto/mem.c
+--- a/crypto/mem.c
++++ b/crypto/mem.c
+@@ -56,19 +56,35 @@
+  * [including the GNU Public Licence.]
+  */
+ 
++#ifndef NBL
+ #include <stdio.h>
++#else
++#include <stddef.h>
++#endif
++#ifndef NBL
+ #include <stdlib.h>
++#else
++/* NBL: OpenSSL's blocks come from NBL's second heap, through the BIOS (tlp_malloc.c),
++ * and nothing changes the functions: the pointers below are the ones called, and the
++ * debug ones stay NULL */
++void *tlp_malloc(size_t);
++void tlp_free(void *);
++#define	malloc	tlp_malloc
++#define	free	tlp_free
++#endif
+ #include <openssl/crypto.h>
+ #include "cryptlib.h"
+ 
+ 
+ static int allow_customize = 1;      /* we provide flexible functions for */
++#ifndef NBL
+ static int allow_customize_debug = 1;/* exchanging memory-related functions at
+                                       * run-time, but this must be done
+                                       * before any blocks are actually
+                                       * allocated; or we'll run into huge
+                                       * problems when malloc/free pairs
+                                       * don't match etc. */
++#endif
+ 
+ 
+ 
+@@ -80,15 +96,18 @@
+ static void *(*malloc_ex_func)(size_t, const char *file, int line)
+         = default_malloc_ex;
+ 
++#ifndef NBL
+ static void *(*realloc_func)(void *, size_t)= realloc;
+ static void *default_realloc_ex(void *str, size_t num,
+         const char *file, int line)
+ 	{ return realloc_func(str,num); }
+ static void *(*realloc_ex_func)(void *, size_t, const char *file, int line)
+         = default_realloc_ex;
++#endif
+ 
+ static void (*free_func)(void *)            = free;
+ 
++#ifndef NBL
+ static void *(*malloc_locked_func)(size_t)  = malloc;
+ static void *default_malloc_locked_ex(size_t num, const char *file, int line)
+ 	{ return malloc_locked_func(num); }
+@@ -96,6 +115,7 @@
+         = default_malloc_locked_ex;
+ 
+ static void (*free_locked_func)(void *)     = free;
++#endif
+ 
+ 
+ 
+@@ -122,9 +142,12 @@
+ /* applications can use CRYPTO_malloc_debug_init() to select above case
+  * at run-time */
+ static void (*malloc_debug_func)(void *,int,const char *,int,int) = NULL;
++#ifndef NBL
+ static void (*realloc_debug_func)(void *,void *,int,const char *,int,int)
+ 	= NULL;
++#endif
+ static void (*free_debug_func)(void *,int) = NULL;
++#ifndef NBL
+ static void (*set_debug_options_func)(long) = NULL;
+ static long (*get_debug_options_func)(void) = NULL;
+ 
+@@ -133,10 +156,12 @@
+ 	= NULL;
+ static int  (*pop_info_func)(void) = NULL;
+ static int (*remove_all_info_func)(void) = NULL;
++#endif
+ 
+ #endif
+ 
+ 
++#ifndef NBL
+ int CRYPTO_set_mem_functions(void *(*m)(size_t), void *(*r)(void *, size_t),
+ 	void (*f)(void *))
+ 	{
+@@ -311,6 +336,7 @@
+ 	if (free_debug_func != NULL)
+ 		free_debug_func(NULL, 1);
+ 	}
++#endif
+ 
+ void *CRYPTO_malloc(int num, const char *file, int line)
+ 	{
+@@ -322,7 +348,9 @@
+ 	allow_customize = 0;
+ 	if (malloc_debug_func != NULL)
+ 		{
++#ifndef NBL
+ 		allow_customize_debug = 0;
++#endif
+ 		malloc_debug_func(NULL, num, file, line, 0);
+ 		}
+ 	ret = malloc_ex_func(num,file,line);
+@@ -341,6 +369,7 @@
+ 	return ret;
+ 	}
+ 
++#ifndef NBL
+ void *CRYPTO_realloc(void *str, int num, const char *file, int line)
+ 	{
+ 	void *ret = NULL;
+@@ -391,6 +420,7 @@
+ 
+ 	return ret;
+ 	}
++#endif
+ 
+ void CRYPTO_free(void *str)
+ 	{
+@@ -411,6 +441,7 @@
+ 	return(a);
+ 	}
+ 
++#ifndef NBL
+ void CRYPTO_set_mem_debug_options(long bits)
+ 	{
+ 	if (set_debug_options_func != NULL)
+@@ -444,3 +475,4 @@
+ 		return remove_all_info_func();
+ 	return 1;
+ 	}
++#endif
+diff -ru a/crypto/rsa/rsa.h b/crypto/rsa/rsa.h
+--- a/crypto/rsa/rsa.h
++++ b/crypto/rsa/rsa.h
+@@ -151,8 +151,10 @@
+ 	int pad;
+ 	long version;
+ 	const RSA_METHOD *meth;
++#ifndef NBL
+ 	/* functional reference if 'meth' is ENGINE-provided */
+ 	ENGINE *engine;
++#endif
+ 	BIGNUM *n;
+ 	BIGNUM *e;
+ 	BIGNUM *d;
+@@ -161,8 +163,10 @@
+ 	BIGNUM *dmp1;
+ 	BIGNUM *dmq1;
+ 	BIGNUM *iqmp;
++#ifndef NBL
+ 	/* be careful using this if the RSA structure is shared */
+ 	CRYPTO_EX_DATA ex_data;
++#endif
+ 	int references;
+ 	int flags;
+ 
+@@ -171,11 +175,13 @@
+ 	BN_MONT_CTX *_method_mod_p;
+ 	BN_MONT_CTX *_method_mod_q;
+ 
++#ifndef NBL
+ 	/* all BIGNUM values are actually in the following data, if it is not
+ 	 * NULL */
+ 	char *bignum_data;
+ 	BN_BLINDING *blinding;
+ 	BN_BLINDING *mt_blinding;
++#endif
+ 	};
+ 
+ #ifndef OPENSSL_RSA_MAX_MODULUS_BITS
 diff -ru a/crypto/rsa/rsa_eay.c b/crypto/rsa/rsa_eay.c
 --- a/crypto/rsa/rsa_eay.c
 +++ b/crypto/rsa/rsa_eay.c
-@@ -109,11 +109,19 @@
+@@ -109,31 +109,48 @@
   *
   */
  
@@ -190,16 +399,83 @@ diff -ru a/crypto/rsa/rsa_eay.c b/crypto/rsa/rsa_eay.c
  #include <openssl/rsa.h>
 +#ifndef NBL
  #include <openssl/rand.h>
-+#else
-+/* NBL has no random source: the paddings that need one are not linked */
 +#endif
  
  #if !defined(RSA_NULL) && !defined(OPENSSL_FIPS)
  
++#ifndef NBL
+ static int RSA_eay_public_encrypt(int flen, const unsigned char *from,
+ 		unsigned char *to, RSA *rsa,int padding);
+ static int RSA_eay_private_encrypt(int flen, const unsigned char *from,
+ 		unsigned char *to, RSA *rsa,int padding);
++#endif
+ static int RSA_eay_public_decrypt(int flen, const unsigned char *from,
+ 		unsigned char *to, RSA *rsa,int padding);
++#ifndef NBL
+ static int RSA_eay_private_decrypt(int flen, const unsigned char *from,
+ 		unsigned char *to, RSA *rsa,int padding);
++#endif
+ static int RSA_eay_mod_exp(BIGNUM *r0, const BIGNUM *i, RSA *rsa, BN_CTX *ctx);
+ static int RSA_eay_init(RSA *rsa);
+ static int RSA_eay_finish(RSA *rsa);
+ static RSA_METHOD rsa_pkcs1_eay_meth={
+ 	"Eric Young's PKCS#1 RSA",
++#ifndef NBL
+ 	RSA_eay_public_encrypt,
+ 	RSA_eay_public_decrypt, /* signature verification */
+ 	RSA_eay_private_encrypt, /* signing */
+ 	RSA_eay_private_decrypt,
++#else
++	NULL,
++	RSA_eay_public_decrypt, /* signature verification */
++	NULL,
++	NULL,
++#endif
+ 	RSA_eay_mod_exp,
+ 	BN_mod_exp_mont, /* XXX probably we should not use Montgomery if  e == 3 */
+ 	RSA_eay_init,
+@@ -150,6 +167,7 @@
+ 	return(&rsa_pkcs1_eay_meth);
+ 	}
+ 
++#ifndef NBL
+ static int RSA_eay_public_encrypt(int flen, const unsigned char *from,
+ 	     unsigned char *to, RSA *rsa, int padding)
+ 	{
+@@ -251,7 +269,9 @@
+ 		}
+ 	return(r);
+ 	}
++#endif
+ 
++#ifndef NBL
+ static BN_BLINDING *rsa_get_blinding(RSA *rsa, int *local, BN_CTX *ctx)
+ {
+ 	BN_BLINDING *ret;
+@@ -604,6 +624,7 @@
+ 		}
+ 	return(r);
+ 	}
++#endif
+ 
+ /* signature verification */
+ static int RSA_eay_public_decrypt(int flen, const unsigned char *from,
+@@ -683,9 +704,11 @@
+ 	case RSA_PKCS1_PADDING:
+ 		r=RSA_padding_check_PKCS1_type_1(to,num,buf,i,num);
+ 		break;
++#ifndef NBL
+ 	case RSA_X931_PADDING:
+ 		r=RSA_padding_check_X931(to,num,buf,i,num);
+ 		break;
++#endif
+ 	case RSA_NO_PADDING:
+ 		r=RSA_padding_check_none(to,num,buf,i,num);
+ 		break;
 diff -ru a/crypto/rsa/rsa_eng.c b/crypto/rsa/rsa_eng.c
 --- a/crypto/rsa/rsa_eng.c
 +++ b/crypto/rsa/rsa_eng.c
-@@ -56,13 +56,21 @@
+@@ -56,13 +56,19 @@
   * [including the GNU Public Licence.]
   */
  
@@ -215,16 +491,81 @@ diff -ru a/crypto/rsa/rsa_eng.c b/crypto/rsa/rsa_eng.c
  #include <openssl/rsa.h>
 +#ifndef NBL
  #include <openssl/rand.h>
-+#else
-+/* NBL has no random source: the paddings that need one are not linked */
 +#endif
  #ifndef OPENSSL_NO_ENGINE
  #include <openssl/engine.h>
  #endif
+@@ -139,6 +145,10 @@
+ 	return 1;
+ 	}
+ 
++/*
++ * NBL: struct rsa_st has no ENGINE, ex_data, blinding or locked BIGNUM data; RSA_new_method()
++ * and RSA_free() leave them out, and the functions that use them are not built.
++ */
+ RSA *RSA_new_method(ENGINE *engine)
+ 	{
+ 	RSA *ret;
+@@ -204,18 +214,24 @@
+ 	ret->_method_mod_n=NULL;
+ 	ret->_method_mod_p=NULL;
+ 	ret->_method_mod_q=NULL;
++#ifndef NBL
+ 	ret->blinding=NULL;
+ 	ret->mt_blinding=NULL;
+ 	ret->bignum_data=NULL;
++#endif
+ 	ret->flags=ret->meth->flags;
++#ifndef NBL
+ 	CRYPTO_new_ex_data(CRYPTO_EX_INDEX_RSA, ret, &ret->ex_data);
++#endif
+ 	if ((ret->meth->init != NULL) && !ret->meth->init(ret))
+ 		{
+ #ifndef OPENSSL_NO_ENGINE
+ 		if (ret->engine)
+ 			ENGINE_finish(ret->engine);
+ #endif
++#ifndef NBL
+ 		CRYPTO_free_ex_data(CRYPTO_EX_INDEX_RSA, ret, &ret->ex_data);
++#endif
+ 		OPENSSL_free(ret);
+ 		ret=NULL;
+ 		}
+@@ -248,7 +264,9 @@
+ 		ENGINE_finish(r->engine);
+ #endif
+ 
++#ifndef NBL
+ 	CRYPTO_free_ex_data(CRYPTO_EX_INDEX_RSA, r, &r->ex_data);
++#endif
+ 
+ 	if (r->n != NULL) BN_clear_free(r->n);
+ 	if (r->e != NULL) BN_clear_free(r->e);
+@@ -258,12 +276,15 @@
+ 	if (r->dmp1 != NULL) BN_clear_free(r->dmp1);
+ 	if (r->dmq1 != NULL) BN_clear_free(r->dmq1);
+ 	if (r->iqmp != NULL) BN_clear_free(r->iqmp);
++#ifndef NBL
+ 	if (r->blinding != NULL) BN_BLINDING_free(r->blinding);
+ 	if (r->mt_blinding != NULL) BN_BLINDING_free(r->mt_blinding);
+ 	if (r->bignum_data != NULL) OPENSSL_free_locked(r->bignum_data);
++#endif
+ 	OPENSSL_free(r);
+ 	}
+ 
++#ifndef NBL
+ int RSA_up_ref(RSA *r)
+ 	{
+ 	int i = CRYPTO_add(&r->references, 1, CRYPTO_LOCK_RSA);
+@@ -346,3 +367,4 @@
+ 	r->bignum_data=p;
+ 	return(1);
+ 	}
++#endif
 diff -ru a/crypto/rsa/rsa_lib.c b/crypto/rsa/rsa_lib.c
 --- a/crypto/rsa/rsa_lib.c
 +++ b/crypto/rsa/rsa_lib.c
-@@ -56,13 +56,21 @@
+@@ -56,17 +56,24 @@
   * [including the GNU Public Licence.]
   */
  
@@ -240,16 +581,40 @@ diff -ru a/crypto/rsa/rsa_lib.c b/crypto/rsa/rsa_lib.c
  #include <openssl/rsa.h>
 +#ifndef NBL
  #include <openssl/rand.h>
-+#else
-+/* NBL has no random source: the paddings that need one are not linked */
 +#endif
  #ifndef OPENSSL_NO_ENGINE
  #include <openssl/engine.h>
  #endif
+ 
++#ifndef NBL
+ int RSA_public_encrypt(int flen, const unsigned char *from, unsigned char *to,
+ 	     RSA *rsa, int padding)
+ 	{
+@@ -91,6 +98,7 @@
+ 	{
+ 	return(rsa->meth->rsa_priv_dec(flen, from, to, rsa, padding));
+ 	}
++#endif
+ 
+ int RSA_public_decrypt(int flen, const unsigned char *from, unsigned char *to,
+ 	     RSA *rsa, int padding)
+@@ -110,6 +118,7 @@
+ 	return(BN_num_bytes(r->n));
+ 	}
+ 
++#ifndef NBL
+ void RSA_blinding_off(RSA *rsa)
+ 	{
+ 	if (rsa->blinding != NULL)
+@@ -232,3 +241,4 @@
+ 
+ 	return ret;
+ }
++#endif
 diff -ru a/crypto/rsa/rsa_none.c b/crypto/rsa/rsa_none.c
 --- a/crypto/rsa/rsa_none.c
 +++ b/crypto/rsa/rsa_none.c
-@@ -56,11 +56,19 @@
+@@ -56,12 +56,19 @@
   * [including the GNU Public Licence.]
   */
  
@@ -263,16 +628,24 @@ diff -ru a/crypto/rsa/rsa_none.c b/crypto/rsa/rsa_none.c
  #include <openssl/rsa.h>
 +#ifndef NBL
  #include <openssl/rand.h>
-+#else
-+/* NBL has no random source: the paddings that need one are not linked */
 +#endif
  
++#ifndef NBL
  int RSA_padding_add_none(unsigned char *to, int tlen,
  	const unsigned char *from, int flen)
+ 	{
+@@ -80,6 +87,7 @@
+ 	memcpy(to,from,(unsigned int)flen);
+ 	return(1);
+ 	}
++#endif
+ 
+ int RSA_padding_check_none(unsigned char *to, int tlen,
+ 	const unsigned char *from, int flen, int num)
 diff -ru a/crypto/rsa/rsa_pk1.c b/crypto/rsa/rsa_pk1.c
 --- a/crypto/rsa/rsa_pk1.c
 +++ b/crypto/rsa/rsa_pk1.c
-@@ -56,11 +56,19 @@
+@@ -56,12 +56,19 @@
   * [including the GNU Public Licence.]
   */
  
@@ -286,9 +659,31 @@ diff -ru a/crypto/rsa/rsa_pk1.c b/crypto/rsa/rsa_pk1.c
  #include <openssl/rsa.h>
 +#ifndef NBL
  #include <openssl/rand.h>
-+#else
-+/* NBL has no random source: the paddings that need one are not linked */
 +#endif
  
++#ifndef NBL
  int RSA_padding_add_PKCS1_type_1(unsigned char *to, int tlen,
  	     const unsigned char *from, int flen)
+ 	{
+@@ -87,6 +94,7 @@
+ 	memcpy(p,from,(unsigned int)flen);
+ 	return(1);
+ 	}
++#endif
+ 
+ int RSA_padding_check_PKCS1_type_1(unsigned char *to, int tlen,
+ 	     const unsigned char *from, int flen, int num)
+@@ -140,6 +148,7 @@
+ 	return(j);
+ 	}
+ 
++#ifndef NBL
+ int RSA_padding_add_PKCS1_type_2(unsigned char *to, int tlen,
+ 	     const unsigned char *from, int flen)
+ 	{
+@@ -221,4 +230,4 @@
+ 
+ 	return(j);
+ 	}
+-
++#endif

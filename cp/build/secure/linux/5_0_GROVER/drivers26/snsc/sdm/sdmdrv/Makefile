@@ -33,6 +33,8 @@ SDMDRV_OBJS += sdmlog.o
 SDMDRV_OBJS += sdmlog_proc.o
 SDMDRV_OBJS += tlp.o
 SDMDRV_OBJS += platform.o
+SDMDRV_OBJS += platform_linux.o
+SDMDRV_OBJS += platform_crypt.o
 SDMDRV_OBJS += aes_cbc.o
 SDMDRV_OBJS += aes_core.o
 
@@ -61,9 +63,9 @@ else
 	# also built one function at a time: its functions are in source order
 	CFLAGS_sdm_nblargs.o := -fno-unit-at-a-time
 	CFLAGS_sdm_file.o := -fno-unit-at-a-time
-	# OpenSSL's AES and its user, the boot loader's platform.c, also built one function at
-	# a time (platform_get_scattered_tlp_info() stays a call)
-	CFLAGS_platform.o := -fno-unit-at-a-time -I$(src)/include
+	# OpenSSL's AES and its user, with the few C library headers they include
+	CFLAGS_platform.o := -I$(src)/include
+	CFLAGS_platform_crypt.o := -I$(src)/include
 	CFLAGS_aes_cbc.o := -I$(src)/include
 	CFLAGS_aes_core.o := -I$(src)/include
 

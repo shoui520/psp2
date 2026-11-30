@@ -22,8 +22,6 @@ u_long	bios_get_fs_word __P((void));
 u_long	bios_get_update_word __P((void));
 int	bios_get_errno __P((void));
 void	bios_unsupported __P((void));
-void	bios_sfree __P((void *, unsigned int));
-void	*bios_salloc __P((unsigned int));
 
 struct nbl_bios nbl_bios __attribute__((__section__(".bios"))) = {
 	NBL_BIOS_MAGIC,

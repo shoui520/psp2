@@ -95,6 +95,10 @@ struct exception_frame {
 					   or SWI, at an aborted or interrupted one */
 };
 
+/* the BIOS's allocator: NBL's second heap */
+void	bios_sfree __P((void *, unsigned int));
+void	*bios_salloc __P((unsigned int));
+
 void	fiq_handler __P((struct exception_frame *));
 void	irq_handler __P((struct exception_frame *));
 void	data_abort_handler __P((struct exception_frame *));
