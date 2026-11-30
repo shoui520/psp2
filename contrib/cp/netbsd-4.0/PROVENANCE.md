@@ -22,21 +22,4 @@ build's `machine`). Left out: every other file of the release.
 Built by the NBL build (`cp/nbl/Makefile`) for the ARM1136 (`-mcpu=arm1136j-s`, so that
 `asm.h`'s `RET` is `bx lr` as in stage 2): each file then assembles to the original's bytes.
 
-NetBSD 4.0 (for libsonyc's headers)
------------------------------------
-
-The C library of the CP's root file system, libsonyc.so, is NetBSD 4.0's libc on Linux's
-system calls (its `.ident` section lists 309 `$NetBSD$` revisions, the newest of 2007-07-20).
-The programs built against it read NetBSD 4.0's headers: 96 files of `include` (with `arpa/`),
-`sys/sys`, `sys/netinet`, `sys/netinet6`, `sys/arch/arm/include` (with `arm32/`),
-`sys/arch/evbarm/include`, `common/include/prop` and `lib/libpthread` (`pthread.h`, `pthread_types.h`), the ones the programs of /confidential
-include.
-
-Upstream: the NetBSD 4.0 release, `src.tgz` (`NetBSD-4.0/source/sets/src.tgz`, sha256
-6d0f598063b0ca4fd1ae14149fa2b5d5994c243316744644b85339e522327ebb) for `include`, `common` and
-`lib`, and `syssrc.tgz` (above) for `sys`. Files unchanged.
-
-Built by `cp/lib/libsonyc/Makefile`, which installs them as NetBSD's build does, with what
-the library changes for Linux as a patch (`cp/lib/libsonyc/netbsd-4.0-libsonyc.patch`).
-
 License: the BSD licenses in the files (`LICENSE`).

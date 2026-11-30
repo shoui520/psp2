@@ -1,0 +1,955 @@
+--- a/include/errno.h
++++ b/include/errno.h
+@@ -50,8 +50,8 @@
+ #endif
+ 
+ #if defined(_NETBSD_SOURCE)
+-extern __const int sys_nerr __RENAME(__sys_nerr14);
+-extern __const char *__const *sys_errlist __RENAME(__sys_errlist14);
++extern __const int sys_nerr;
++extern __const char *__const *sys_errlist;
+ #endif
+ __END_DECLS
+ 
+--- a/include/signal.h
++++ b/include/signal.h
+@@ -91,15 +91,15 @@
+ int	sigsuspend(const sigset13_t *);
+ int	__sigsuspend14(const sigset_t *);
+ #else /* !__LIBC12_SOURCE__ */
+-int	sigaction(int, const struct sigaction *, struct sigaction *) __RENAME(__sigaction14);
+-int	sigaddset(sigset_t *, int) __RENAME(__sigaddset14);
+-int	sigdelset(sigset_t *, int) __RENAME(__sigdelset14);
+-int	sigemptyset(sigset_t *) __RENAME(__sigemptyset14);
+-int	sigfillset(sigset_t *) __RENAME(__sigfillset14);
+-int	sigismember(const sigset_t *, int) __RENAME(__sigismember14);
+-int	sigpending(sigset_t *) __RENAME(__sigpending14);
+-int	sigprocmask(int, const sigset_t *, sigset_t *) __RENAME(__sigprocmask14);
+-int	sigsuspend(const sigset_t *) __RENAME(__sigsuspend14);
++int	sigaction(int, const struct sigaction *, struct sigaction *);
++int	sigaddset(sigset_t *, int);
++int	sigdelset(sigset_t *, int);
++int	sigemptyset(sigset_t *);
++int	sigfillset(sigset_t *);
++int	sigismember(const sigset_t *, int);
++int	sigpending(sigset_t *);
++int	sigprocmask(int, const sigset_t *, sigset_t *);
++int	sigsuspend(const sigset_t *);
+ 
+ #if defined(__GNUC__) && defined(__STDC__)
+ #ifndef errno
+@@ -166,7 +166,7 @@
+ int	sigaltstack(const struct sigaltstack13 *, struct sigaltstack13 *);
+ int	__sigaltstack14(const stack_t *, stack_t *);
+ #else
+-int	sigaltstack(const stack_t *, stack_t *) __RENAME(__sigaltstack14);
++int	sigaltstack(const stack_t *, stack_t *);
+ #endif
+ int	sighold(int);
+ int	sigignore(int);
+--- a/include/stdio.h
++++ b/include/stdio.h
+@@ -322,11 +322,13 @@
+     (defined(_XOPEN_SOURCE) && defined(_XOPEN_SOURCE_EXTENDED)) || \
+     ((_XOPEN_SOURCE - 0) >= 500) || \
+     defined(_ISOC99_SOURCE) || defined(_NETBSD_SOURCE)
++__BEGIN_DECLS	/* libsonyc: C functions for C++ too (as NetBSD since 4.0) */
+ int	 snprintf(char * __restrict, size_t, const char * __restrict, ...)
+ 	    __attribute__((__format__(__printf__, 3, 4)));
+ int	 vsnprintf(char * __restrict, size_t, const char * __restrict,
+ 	    _BSD_VA_LIST_)
+ 	    __attribute__((__format__(__printf__, 3, 0)));
++__END_DECLS
+ #endif
+ 
+ /*
+--- a/include/stdlib.h
++++ b/include/stdlib.h
+@@ -224,7 +224,7 @@
+ void	 unsetenv(const char *);
+ int	 __unsetenv13(const char *);
+ #else
+-int	 unsetenv(const char *) __RENAME(__unsetenv13);
++int	 unsetenv(const char *);
+ #endif
+ 
+ int	 posix_openpt(int);
+--- a/include/unistd.h
++++ b/include/unistd.h
+@@ -273,7 +273,7 @@
+ pid_t	 vfork(void);
+ pid_t	 __vfork14(void);
+ #else
+-pid_t	 vfork(void) __RENAME(__vfork14);
++pid_t	 vfork(void);
+ #endif
+ 
+ #ifndef __AUDIT__
+--- a/lib/libpthread/pthread_types.h
++++ b/lib/libpthread/pthread_types.h
+@@ -89,41 +89,32 @@
+ 	void	*pta_private;
+ };
+ 
+-struct	__pthread_mutex_st {
+-	unsigned int	ptm_magic;
+-
+-	/* Not a real spinlock; will never be spun on. Locked with
+-	 * pthread__simple_lock_try() or not at all. Therefore, not
+-	 * subject to preempted-spinlock-continuation.
+-	 * 
+-	 * Open research question: Would it help threaded applications if
+-	 * preempted-lock-continuation were applied to mutexes?
+-	 */
+-	pthread_spin_t	ptm_lock; 
++/* libsonyc: Sony's thread library's, 44 bytes, a copy of the attributes first */
++struct	__pthread_mutexattr_st {
++	int	ptma_protocol;
++	int	ptma_pshared;
++	int	ptma_type;
++	int	ptma_prioceiling;
++};
+ 
+-	/* Protects the owner and blocked queue */
+-	pthread_spin_t	ptm_interlock;
++struct	__pthread_mutex_st {
++	struct __pthread_mutexattr_st ptm_attr;
++	int	ptm_type;
+ 	pthread_t	ptm_owner;
+-	struct pthread_queue_t	ptm_blocked;
+-	void	*ptm_private;
++	int	ptm_lock;
++	int	ptm_waiters;
++	int	ptm_recursed;
++	int	ptm_private[2];
+ };
+ 
+ #define	_PT_MUTEX_MAGIC	0x33330003
+ #define	_PT_MUTEX_DEAD	0xDEAD0003
+ 
+-#define _PTHREAD_MUTEX_INITIALIZER { _PT_MUTEX_MAGIC, 			\
+-				    __SIMPLELOCK_UNLOCKED,		\
+-				    __SIMPLELOCK_UNLOCKED,		\
+-				    NULL,				\
+-				    {NULL, NULL},			\
+-				    NULL				\
++#define _PTHREAD_MUTEX_DEFAULT	3
++#define _PTHREAD_MUTEX_INITIALIZER { { 0, 0, _PTHREAD_MUTEX_DEFAULT, 0 },	\
++				    _PTHREAD_MUTEX_DEFAULT,		\
++				    NULL, 0, 0, 0, { 0, 0 }		\
+ 				  }
+-	
+-
+-struct	__pthread_mutexattr_st {
+-	unsigned int	ptma_magic;
+-	void	*ptma_private;
+-};
+ 
+ #define _PT_MUTEXATTR_MAGIC	0x44440004
+ #define _PT_MUTEXATTR_DEAD	0xDEAD0004
+--- a/sys/netinet/in.h
++++ b/sys/netinet/in.h
+@@ -223,7 +223,7 @@
+  * Socket address, internet style.
+  */
+ struct sockaddr_in {
+-	uint8_t		sin_len;
++	/* libsonyc: Linux's, no sin_len */
+ 	sa_family_t	sin_family;
+ 	in_port_t	sin_port;
+ 	struct in_addr	sin_addr;
+--- a/sys/sys/ansi.h
++++ b/sys/sys/ansi.h
+@@ -46,9 +46,9 @@
+ typedef __uint32_t	__in_addr_t;	/* IP(v4) address */
+ typedef __uint16_t	__in_port_t;	/* "Internet" port number */
+ typedef __uint32_t	__mode_t;	/* file permissions */
+-typedef __int64_t	__off_t;	/* file offset */
++typedef long		__off_t;	/* file offset (libsonyc: Linux's 32 bits) */
+ typedef __int32_t	__pid_t;	/* process id */
+-typedef __uint8_t	__sa_family_t;	/* socket address family */
++typedef __uint16_t	__sa_family_t;	/* socket address family; libsonyc: Linux's */
+ typedef unsigned int	__socklen_t;	/* socket-related datum length */
+ typedef __uint32_t	__uid_t;	/* user id */
+ typedef	__uint64_t	__fsblkcnt_t;	/* fs block count (statvfs) */
+--- a/sys/sys/cdefs.h
++++ b/sys/sys/cdefs.h
+@@ -37,6 +37,9 @@
+ #ifndef	_SYS_CDEFS_H_
+ #define	_SYS_CDEFS_H_
+ 
++/* libsonyc: the types are the library's, not the ones Linux's headers define */
++#define	__KERNEL_STRICT_NAMES
++
+ /*
+  * Macro to test if we're using a GNU C compiler of a specific vintage
+  * or later, for e.g. features that appeared in a particular version
+--- a/sys/sys/errno.h
++++ b/sys/sys/errno.h
+@@ -39,135 +39,8 @@
+ #ifndef _SYS_ERRNO_H_
+ #define _SYS_ERRNO_H_
+ 
+-#define	EPERM		1		/* Operation not permitted */
+-#define	ENOENT		2		/* No such file or directory */
+-#define	ESRCH		3		/* No such process */
+-#define	EINTR		4		/* Interrupted system call */
+-#define	EIO		5		/* Input/output error */
+-#define	ENXIO		6		/* Device not configured */
+-#define	E2BIG		7		/* Argument list too long */
+-#define	ENOEXEC		8		/* Exec format error */
+-#define	EBADF		9		/* Bad file descriptor */
+-#define	ECHILD		10		/* No child processes */
+-#define	EDEADLK		11		/* Resource deadlock avoided */
+-					/* 11 was EAGAIN */
+-#define	ENOMEM		12		/* Cannot allocate memory */
+-#define	EACCES		13		/* Permission denied */
+-#define	EFAULT		14		/* Bad address */
+-#define	ENOTBLK		15		/* Block device required */
+-#define	EBUSY		16		/* Device busy */
+-#define	EEXIST		17		/* File exists */
+-#define	EXDEV		18		/* Cross-device link */
+-#define	ENODEV		19		/* Operation not supported by device */
+-#define	ENOTDIR		20		/* Not a directory */
+-#define	EISDIR		21		/* Is a directory */
+-#define	EINVAL		22		/* Invalid argument */
+-#define	ENFILE		23		/* Too many open files in system */
+-#define	EMFILE		24		/* Too many open files */
+-#define	ENOTTY		25		/* Inappropriate ioctl for device */
+-#define	ETXTBSY		26		/* Text file busy */
+-#define	EFBIG		27		/* File too large */
+-#define	ENOSPC		28		/* No space left on device */
+-#define	ESPIPE		29		/* Illegal seek */
+-#define	EROFS		30		/* Read-only file system */
+-#define	EMLINK		31		/* Too many links */
+-#define	EPIPE		32		/* Broken pipe */
+-
+-/* math software */
+-#define	EDOM		33		/* Numerical argument out of domain */
+-#define	ERANGE		34		/* Result too large or too small */
+-
+-/* non-blocking and interrupt i/o */
+-#define	EAGAIN		35		/* Resource temporarily unavailable */
+-#define	EWOULDBLOCK	EAGAIN		/* Operation would block */
+-#define	EINPROGRESS	36		/* Operation now in progress */
+-#define	EALREADY	37		/* Operation already in progress */
+-
+-/* ipc/network software -- argument errors */
+-#define	ENOTSOCK	38		/* Socket operation on non-socket */
+-#define	EDESTADDRREQ	39		/* Destination address required */
+-#define	EMSGSIZE	40		/* Message too long */
+-#define	EPROTOTYPE	41		/* Protocol wrong type for socket */
+-#define	ENOPROTOOPT	42		/* Protocol not available */
+-#define	EPROTONOSUPPORT	43		/* Protocol not supported */
+-#define	ESOCKTNOSUPPORT	44		/* Socket type not supported */
+-#define	EOPNOTSUPP	45		/* Operation not supported */
+-#define	EPFNOSUPPORT	46		/* Protocol family not supported */
+-#define	EAFNOSUPPORT	47		/* Address family not supported by protocol family */
+-#define	EADDRINUSE	48		/* Address already in use */
+-#define	EADDRNOTAVAIL	49		/* Can't assign requested address */
+-
+-/* ipc/network software -- operational errors */
+-#define	ENETDOWN	50		/* Network is down */
+-#define	ENETUNREACH	51		/* Network is unreachable */
+-#define	ENETRESET	52		/* Network dropped connection on reset */
+-#define	ECONNABORTED	53		/* Software caused connection abort */
+-#define	ECONNRESET	54		/* Connection reset by peer */
+-#define	ENOBUFS		55		/* No buffer space available */
+-#define	EISCONN		56		/* Socket is already connected */
+-#define	ENOTCONN	57		/* Socket is not connected */
+-#define	ESHUTDOWN	58		/* Can't send after socket shutdown */
+-#define	ETOOMANYREFS	59		/* Too many references: can't splice */
+-#define	ETIMEDOUT	60		/* Operation timed out */
+-#define	ECONNREFUSED	61		/* Connection refused */
+-
+-#define	ELOOP		62		/* Too many levels of symbolic links */
+-#define	ENAMETOOLONG	63		/* File name too long */
+-
+-/* should be rearranged */
+-#define	EHOSTDOWN	64		/* Host is down */
+-#define	EHOSTUNREACH	65		/* No route to host */
+-#define	ENOTEMPTY	66		/* Directory not empty */
+-
+-/* quotas & mush */
+-#define	EPROCLIM	67		/* Too many processes */
+-#define	EUSERS		68		/* Too many users */
+-#define	EDQUOT		69		/* Disc quota exceeded */
+-
+-/* Network File System */
+-#define	ESTALE		70		/* Stale NFS file handle */
+-#define	EREMOTE		71		/* Too many levels of remote in path */
+-#define	EBADRPC		72		/* RPC struct is bad */
+-#define	ERPCMISMATCH	73		/* RPC version wrong */
+-#define	EPROGUNAVAIL	74		/* RPC prog. not avail */
+-#define	EPROGMISMATCH	75		/* Program version wrong */
+-#define	EPROCUNAVAIL	76		/* Bad procedure for program */
+-
+-#define	ENOLCK		77		/* No locks available */
+-#define	ENOSYS		78		/* Function not implemented */
+-
+-#define	EFTYPE		79		/* Inappropriate file type or format */
+-#define	EAUTH		80		/* Authentication error */
+-#define	ENEEDAUTH	81		/* Need authenticator */
+-
+-/* SystemV IPC */
+-#define	EIDRM		82		/* Identifier removed */
+-#define	ENOMSG		83		/* No message of desired type */
+-#define	EOVERFLOW	84		/* Value too large to be stored in data type */
+-
+-/* Wide/multibyte-character handling, ISO/IEC 9899/AMD1:1995 */
+-#define	EILSEQ		85		/* Illegal byte sequence */
+-
+-/* From IEEE Std 1003.1-2001 */
+-/* Base, Realtime, Threads or Thread Priority Scheduling option errors */
+-#define ENOTSUP		86		/* Not supported */
+-
+-/* Realtime option errors */
+-#define ECANCELED	87		/* Operation canceled */
+-
+-/* Realtime, XSI STREAMS option errors */
+-#define EBADMSG		88		/* Bad or Corrupt message */
+-
+-/* XSI STREAMS option errors  */
+-#define ENODATA		89		/* No message available */
+-#define ENOSR		90		/* No STREAM resources */
+-#define ENOSTR		91		/* Not a STREAM */
+-#define ETIME		92		/* STREAM ioctl timeout */
+-
+-/* File system extended attribute errors */
+-#define	ENOATTR		93		/* Attribute not found */
+-
+-#define	ELAST		93		/* Must equal largest errno */
++/* libsonyc: the errors are Linux's, by Linux's names and numbers */
++#include <asm/errno.h>
+ 
+ #ifdef _KERNEL
+ /* pseudo-errors returned inside kernel to modify return to process */
+--- a/sys/sys/fcntl.h
++++ b/sys/sys/fcntl.h
+@@ -60,7 +60,7 @@
+  * are inter-convertible using OFLAGS(fflags) and FFLAGS(oflags).
+  * Open/fcntl flags begin with O_; kernel-internal flags begin with F.
+  */
+-/* open-only flags */
++/* open-only flags (libsonyc: Linux's values, on ARM) */
+ #define	O_RDONLY	0x00000000	/* open for reading only */
+ #define	O_WRONLY	0x00000001	/* open for writing only */
+ #define	O_RDWR		0x00000002	/* open for reading and writing */
+@@ -78,25 +78,25 @@
+ #define	FREAD		0x00000001
+ #define	FWRITE		0x00000002
+ #endif
+-#define	O_NONBLOCK	0x00000004	/* no delay */
+-#define	O_APPEND	0x00000008	/* set append mode */
++#define	O_NONBLOCK	0x00000800	/* no delay */
++#define	O_APPEND	0x00000400	/* set append mode */
+ #if defined(_NETBSD_SOURCE)
+ #define	O_SHLOCK	0x00000010	/* open with shared file lock */
+ #define	O_EXLOCK	0x00000020	/* open with exclusive file lock */
+-#define	O_ASYNC		0x00000040	/* signal pgrp when data ready */
++#define	O_ASYNC		0x00002000	/* signal pgrp when data ready */
+ #endif
+ #if (_POSIX_C_SOURCE - 0) >= 199309L || \
+     (defined(_XOPEN_SOURCE) && defined(_XOPEN_SOURCE_EXTENDED)) || \
+     (_XOPEN_SOURCE - 0) >= 500 || defined(_NETBSD_SOURCE)
+-#define	O_SYNC		0x00000080	/* synchronous writes */
++#define	O_SYNC		0x00001000	/* synchronous writes */
+ #endif
+ #if defined(_NETBSD_SOURCE)
+-#define	O_NOFOLLOW	0x00000100	/* don't follow symlinks on the last */
++#define	O_NOFOLLOW	0x00008000	/* don't follow symlinks on the last */
+ 					/* path component */
+ #endif
+-#define	O_CREAT		0x00000200	/* create if nonexistent */
+-#define	O_TRUNC		0x00000400	/* truncate to zero length */
+-#define	O_EXCL		0x00000800	/* error if already exists */
++#define	O_CREAT		0x00000040	/* create if nonexistent */
++#define	O_TRUNC		0x00000200	/* truncate to zero length */
++#define	O_EXCL		0x00000080	/* error if already exists */
+ 
+ #if (_POSIX_C_SOURCE - 0) >= 199309L || (_XOPEN_SOURCE - 0) >= 500 || \
+     defined(_NETBSD_SOURCE)
+@@ -164,12 +164,12 @@
+ #define	F_SETFL		4		/* set file status flags */
+ #if (_POSIX_C_SOURCE - 0) >= 200112L || (_XOPEN_SOURCE - 0) >= 500 || \
+     defined(_NETBSD_SOURCE)
+-#define	F_GETOWN	5		/* get SIGIO/SIGURG proc/pgrp */
+-#define	F_SETOWN	6		/* set SIGIO/SIGURG proc/pgrp */
++#define	F_GETOWN	9		/* get SIGIO/SIGURG proc/pgrp */
++#define	F_SETOWN	8		/* set SIGIO/SIGURG proc/pgrp */
+ #endif
+-#define	F_GETLK		7		/* get record locking information */
+-#define	F_SETLK		8		/* set record locking information */
+-#define	F_SETLKW	9		/* F_SETLK; wait if blocked */
++#define	F_GETLK		5		/* get record locking information */
++#define	F_SETLK		6		/* set record locking information */
++#define	F_SETLKW	7		/* F_SETLK; wait if blocked */
+ #if defined(_NETBSD_SOURCE)
+ #define	F_CLOSEM	10		/* close all fds >= to the one given */
+ #define	F_MAXFD		11		/* return the max open fd */
+@@ -262,6 +262,7 @@
+ 
+ __BEGIN_DECLS
+ int	open(const char *, int, ...);
++int	open64(const char *, int, ...);	/* libsonyc: the library has it, as Linux does */
+ int	creat(const char *, mode_t);
+ int	fcntl(int, int, ...);
+ #if defined(_NETBSD_SOURCE)
+--- a/sys/sys/ioccom.h
++++ b/sys/sys/ioccom.h
+@@ -39,29 +39,23 @@
+  * any in or out parameters in the upper word.  The high 3 bits of the
+  * upper word are used to encode the in/out status of the parameter.
+  */
+-#define	IOCPARM_MASK	0x1fff		/* parameter length, at most 13 bits */
++/* Linux's ioctl commands: nr in bits 0-7, type in 8-15, size in 16-29, direction in 30-31 */
++#define	IOCPARM_MASK	0x3fff		/* parameter length, at most 14 bits */
+ #define	IOCPARM_LEN(x)	(((x) >> 16) & IOCPARM_MASK)
+ #define	IOCBASECMD(x)	((x) & ~(IOCPARM_MASK << 16))
+ #define	IOCGROUP(x)	(((x) >> 8) & 0xff)
+ 
+-#define	IOCPARM_MAX	NBPG	/* max size of ioctl args, mult. of NBPG */
+-				/* no parameters */
+-#define	IOC_VOID	(unsigned long)0x20000000
+-				/* copy parameters out */
+-#define	IOC_OUT		(unsigned long)0x40000000
+-				/* copy parameters in */
+-#define	IOC_IN		(unsigned long)0x80000000
+-				/* copy parameters in and out */
++#define	IOC_VOID	(unsigned long)0x00000000
++#define	IOC_IN		(unsigned long)0x40000000
++#define	IOC_OUT		(unsigned long)0x80000000
+ #define	IOC_INOUT	(IOC_IN|IOC_OUT)
+-				/* mask for IN/OUT/VOID */
+-#define	IOC_DIRMASK	(unsigned long)0xe0000000
++#define	IOC_DIRMASK	(unsigned long)0xc0000000
+ 
+ #define	_IOC(inout,group,num,len) \
+ 	(inout | ((len & IOCPARM_MASK) << 16) | ((group) << 8) | (num))
+ #define	_IO(g,n)	_IOC(IOC_VOID,	(g), (n), 0)
+ #define	_IOR(g,n,t)	_IOC(IOC_OUT,	(g), (n), sizeof(t))
+ #define	_IOW(g,n,t)	_IOC(IOC_IN,	(g), (n), sizeof(t))
+-/* this should be _IORW, but stdio got there first */
+ #define	_IOWR(g,n,t)	_IOC(IOC_INOUT,	(g), (n), sizeof(t))
+ 
+ #endif /* !_SYS_IOCCOM_H_ */
+--- a/sys/sys/mman.h
++++ b/sys/sys/mman.h
+@@ -162,7 +162,7 @@
+ int	msync(void *, size_t);
+ int	__msync13(void *, size_t, int);
+ #else
+-int	msync(void *, size_t, int) __RENAME(__msync13);
++int	msync(void *, size_t, int);
+ #endif
+ int	mlock(const void *, size_t);
+ int	munlock(const void *, size_t);
+--- a/sys/sys/signal.h
++++ b/sys/sys/signal.h
+@@ -54,6 +54,7 @@
+ 
+ #endif /* _NETBSD_SOURCE */
+ 
++/* libsonyc: Linux's numbers */
+ #define	SIGHUP		1	/* hangup */
+ #define	SIGINT		2	/* interrupt */
+ #define	SIGQUIT		3	/* quit */
+@@ -61,32 +62,31 @@
+ #define	SIGTRAP		5	/* trace trap (not reset when caught) */
+ #define	SIGABRT		6	/* abort() */
+ #define	SIGIOT		SIGABRT	/* compatibility */
+-#define	SIGEMT		7	/* EMT instruction */
++#define	SIGBUS		7	/* bus error */
+ #define	SIGFPE		8	/* floating point exception */
+ #define	SIGKILL		9	/* kill (cannot be caught or ignored) */
+-#define	SIGBUS		10	/* bus error */
++#define	SIGUSR1		10	/* user defined signal 1 */
+ #define	SIGSEGV		11	/* segmentation violation */
+-#define	SIGSYS		12	/* bad argument to system call */
++#define	SIGUSR2		12	/* user defined signal 2 */
+ #define	SIGPIPE		13	/* write on a pipe with no one to read it */
+ #define	SIGALRM		14	/* alarm clock */
+ #define	SIGTERM		15	/* software termination signal from kill */
+-#define	SIGURG		16	/* urgent condition on IO channel */
+-#define	SIGSTOP		17	/* sendable stop signal not from tty */
+-#define	SIGTSTP		18	/* stop signal from tty */
+-#define	SIGCONT		19	/* continue a stopped process */
+-#define	SIGCHLD		20	/* to parent on child stop or exit */
++#define	SIGSTKFLT	16	/* stack fault */
++#define	SIGCHLD		17	/* to parent on child stop or exit */
++#define	SIGCONT		18	/* continue a stopped process */
++#define	SIGSTOP		19	/* sendable stop signal not from tty */
++#define	SIGTSTP		20	/* stop signal from tty */
+ #define	SIGTTIN		21	/* to readers pgrp upon background tty read */
+ #define	SIGTTOU		22	/* like TTIN for output if (tp->t_local&LTOSTOP) */
+-#define	SIGIO		23	/* input/output possible signal */
++#define	SIGURG		23	/* urgent condition on IO channel */
+ #define	SIGXCPU		24	/* exceeded CPU time limit */
+ #define	SIGXFSZ		25	/* exceeded file size limit */
+ #define	SIGVTALRM	26	/* virtual time alarm */
+ #define	SIGPROF		27	/* profiling time alarm */
+ #define	SIGWINCH	28	/* window size changes */
+-#define	SIGINFO		29	/* information request */
+-#define	SIGUSR1		30	/* user defined signal 1 */
+-#define	SIGUSR2		31	/* user defined signal 2 */
+-#define	SIGPWR		32	/* power fail/restart (not reset when caught) */
++#define	SIGIO		29	/* input/output possible signal */
++#define	SIGPWR		30	/* power fail/restart (not reset when caught) */
++#define	SIGSYS		31	/* bad argument to system call */
+ #ifdef _KERNEL
+ #define	SIGRTMIN	33	/* Kernel only; not exposed to userland yet */
+ #define	SIGRTMAX	63	/* Kernel only; not exposed to userland yet */
+@@ -148,6 +148,7 @@
+ 	} _sa_u;	/* signal handler */
+ 	sigset_t sa_mask;		/* signal mask to apply */
+ 	int	sa_flags;		/* see signal options below */
++	void	(*sa_restorer)(void);	/* libsonyc: Linux's */
+ };
+ 
+ #define sa_handler _sa_u._sa_handler
+@@ -160,17 +161,18 @@
+ 
+ #if (defined(_XOPEN_SOURCE) && defined(_XOPEN_SOURCE_EXTENDED)) || \
+     (_XOPEN_SOURCE - 0) >= 500 || defined(_NETBSD_SOURCE)
+-#define SA_ONSTACK	0x0001	/* take signal on signal stack */
+-#define SA_RESTART	0x0002	/* restart system on signal return */
+-#define SA_RESETHAND	0x0004	/* reset to SIG_DFL when taking signal */
+-#define SA_NODEFER	0x0010	/* don't mask the signal we're delivering */
++/* libsonyc: Linux's values */
++#define SA_ONSTACK	0x08000000	/* take signal on signal stack */
++#define SA_RESTART	0x10000000	/* restart system on signal return */
++#define SA_RESETHAND	0x80000000	/* reset to SIG_DFL when taking signal */
++#define SA_NODEFER	0x40000000	/* don't mask the signal we're delivering */
+ #endif /* _XOPEN_SOURCE_EXTENDED || XOPEN_SOURCE >= 500 || _NETBSD_SOURCE */
+ /* Only valid for SIGCHLD. */
+-#define SA_NOCLDSTOP	0x0008	/* do not generate SIGCHLD on child stop */
+-#define SA_NOCLDWAIT	0x0020	/* do not generate zombies on unwaited child */
++#define SA_NOCLDSTOP	0x0001	/* do not generate SIGCHLD on child stop */
++#define SA_NOCLDWAIT	0x0002	/* do not generate zombies on unwaited child */
+ #if (_POSIX_C_SOURCE - 0) >= 199309L || (_XOPEN_SOURCE - 0) >= 500 || \
+     defined(_NETBSD_SOURCE)
+-#define SA_SIGINFO	0x0040	/* take sa_sigaction handler */
++#define SA_SIGINFO	0x0004	/* take sa_sigaction handler */
+ #endif /* (_POSIX_C_SOURCE - 0) >= 199309L || ... */
+ #ifdef _KERNEL
+ #define	SA_ALLBITS	0x007f
+--- a/sys/sys/sigtypes.h
++++ b/sys/sys/sigtypes.h
+@@ -75,7 +75,7 @@
+ #endif /* __LIBC12_SOURCE__ || _KERNEL */
+ 
+ typedef struct {
+-	__uint32_t	__bits[4];
++	__uint32_t	__bits[32];	/* libsonyc: 1024 signals' worth, as glibc's */
+ } sigset_t;
+ 
+ /*
+--- a/sys/sys/socket.h
++++ b/sys/sys/socket.h
+@@ -108,32 +108,10 @@
+ #define	SOCK_SEQPACKET	5		/* sequenced packet stream */
+ 
+ /*
+- * Option flags per-socket.
++ * Option flags per-socket, and the level SOL_SOCKET.
++ * libsonyc: Linux's (asm-arm/socket.h).
+  */
+-#define	SO_DEBUG	0x0001		/* turn on debugging info recording */
+-#define	SO_ACCEPTCONN	0x0002		/* socket has had listen() */
+-#define	SO_REUSEADDR	0x0004		/* allow local address reuse */
+-#define	SO_KEEPALIVE	0x0008		/* keep connections alive */
+-#define	SO_DONTROUTE	0x0010		/* just use interface addresses */
+-#define	SO_BROADCAST	0x0020		/* permit sending of broadcast msgs */
+-#define	SO_USELOOPBACK	0x0040		/* bypass hardware when possible */
+-#define	SO_LINGER	0x0080		/* linger on close if data present */
+-#define	SO_OOBINLINE	0x0100		/* leave received OOB data in line */
+-#define	SO_REUSEPORT	0x0200		/* allow local address & port reuse */
+-#define	SO_TIMESTAMP	0x0400		/* timestamp received dgram traffic */
+-
+-/*
+- * Additional options, not kept in so_options.
+- */
+-#define SO_SNDBUF	0x1001		/* send buffer size */
+-#define SO_RCVBUF	0x1002		/* receive buffer size */
+-#define SO_SNDLOWAT	0x1003		/* send low-water mark */
+-#define SO_RCVLOWAT	0x1004		/* receive low-water mark */
+-#define SO_SNDTIMEO	0x1005		/* send timeout */
+-#define SO_RCVTIMEO	0x1006		/* receive timeout */
+-#define	SO_ERROR	0x1007		/* get error status and clear */
+-#define	SO_TYPE		0x1008		/* get socket type */
+-#define	SO_OVERFLOWED	0x1009		/* datagrams: return packets dropped */
++#include <asm/socket.h>
+ 
+ /*
+  * Structure used for manipulating linger option.
+@@ -144,11 +122,6 @@
+ };
+ 
+ /*
+- * Level number for (get/set)sockopt() to apply to socket itself.
+- */
+-#define	SOL_SOCKET	0xffff		/* options for socket level */
+-
+-/*
+  * Address families.
+  */
+ #define	AF_UNSPEC	0		/* unspecified */
+@@ -202,7 +175,7 @@
+  * addresses.
+  */
+ struct sockaddr {
+-	__uint8_t	sa_len;		/* total length */
++	/* libsonyc: Linux's, no sa_len */
+ 	sa_family_t	sa_family;	/* address family */
+ 	char		sa_data[14];	/* actually longer; address value */
+ };
+--- a/sys/sys/stat.h
++++ b/sys/sys/stat.h
+@@ -102,9 +102,10 @@
+ #define	__STATPAD(x)	/* nothing */
+ #endif
+ 
++/* libsonyc: what its stat() family fills from Linux's stat64 */
+ struct stat {
+ 	dev_t	  st_dev;		/* inode's device */
+-	ino_t	  st_ino;		/* inode's number */
++	uint32_t  st_ino;		/* inode's number */
+ 	mode_t	  st_mode;		/* inode protection mode */
+ 	nlink_t	  st_nlink;		/* number of hard links */
+ 	uid_t	  st_uid;		/* user ID of the file's owner */
+@@ -115,33 +116,17 @@
+ 	struct	  timespec st_mtimespec;/* time of last data modification */
+ 	struct	  timespec st_ctimespec;/* time of last file status change */
+ #else
+-	__STATPAD(__pad0)
+ 	time_t	  st_atime;		/* time of last access */
+-	__STATPAD(__pad1)
+ 	long	  st_atimensec;		/* nsec of last access */
+ 	time_t	  st_mtime;		/* time of last data modification */
+-	__STATPAD(__pad2)
+ 	long	  st_mtimensec;		/* nsec of last data modification */
+ 	time_t	  st_ctime;		/* time of last file status change */
+-	__STATPAD(__pad3)
+ 	long	  st_ctimensec;		/* nsec of last file status change */
+ #endif
+ 	off_t	  st_size;		/* file size, in bytes */
+-	blkcnt_t  st_blocks;		/* blocks allocated for file */
++	long	  st_blocks;		/* blocks allocated for file */
+ 	blksize_t st_blksize;		/* optimal blocksize for I/O */
+-	u_int32_t st_flags;		/* user defined flags for file */
+-	u_int32_t st_gen;		/* file generation number */
+-	u_int32_t st_spare0;
+-#if defined(_NETBSD_SOURCE)
+-	struct timespec st_birthtimespec;
+-#else
+-	time_t	  st_birthtime;
+-	__STATPAD(__pad4)
+-	long	  st_birthtimensec;
+-#endif
+-#if !defined(_LP64)
+-	int	__pad5;
+-#endif
++	uint32_t  st_spare[7];		/* not filled (0x5c bytes in all) */
+ };
+ 
+ #undef __STATPAD
+@@ -153,8 +138,6 @@
+ #define	st_mtimensec		st_mtimespec.tv_nsec
+ #define	st_ctime		st_ctimespec.tv_sec
+ #define	st_ctimensec		st_ctimespec.tv_nsec
+-#define st_birthtime		st_birthtimespec.tv_sec
+-#define st_birthtimensec	st_birthtimespec.tv_nsec
+ #endif
+ 
+ #define	S_ISUID	0004000			/* set user id on execution */
+@@ -285,8 +268,8 @@
+ int	__stat13(const char *, struct stat *);
+ int	__fstat13(int, struct stat *);
+ #else
+-int	stat(const char *, struct stat *) __RENAME(__stat13);
+-int	fstat(int, struct stat *) __RENAME(__fstat13);
++int	stat(const char *, struct stat *);
++int	fstat(int, struct stat *);
+ #endif
+ mode_t	umask(mode_t);
+ #if defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE)
+@@ -295,7 +278,7 @@
+ int	lstat(const char *, struct stat12 *);
+ int	__lstat13(const char *, struct stat *);
+ #else
+-int	lstat(const char *, struct stat *) __RENAME(__lstat13);
++int	lstat(const char *, struct stat *);
+ #endif
+ int	mknod(const char *, mode_t, dev_t);
+ #endif /* defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE) */
+--- a/sys/sys/termios.h
++++ b/sys/sys/termios.h
+@@ -38,220 +38,13 @@
+ #include <sys/featuretest.h>
+ 
+ /*
+- * Special Control Characters
+- *
+- * Index into c_cc[] character array.
+- *
+- *	Name	     Subscript	Enabled by
++ * libsonyc: the terminal settings are Linux's (struct termios, the flags, the speeds,
++ * the control characters, the tcsetattr() and tcflush() arguments).
+  */
+-#define	VEOF		0	/* ICANON */
+-#define	VEOL		1	/* ICANON */
+-#if defined(_NETBSD_SOURCE)
+-#define	VEOL2		2	/* ICANON */
+-#endif
+-#define	VERASE		3	/* ICANON */
+-#if defined(_NETBSD_SOURCE)
+-#define VWERASE 	4	/* ICANON */
+-#endif
+-#define VKILL		5	/* ICANON */
+-#if defined(_NETBSD_SOURCE)
+-#define	VREPRINT 	6	/* ICANON */
+-#endif
+-/*			7	   spare 1 */
+-#define VINTR		8	/* ISIG */
+-#define VQUIT		9	/* ISIG */
+-#define VSUSP		10	/* ISIG */
+-#if defined(_NETBSD_SOURCE)
+-#define VDSUSP		11	/* ISIG */
+-#endif
+-#define VSTART		12	/* IXON, IXOFF */
+-#define VSTOP		13	/* IXON, IXOFF */
+-#if defined(_NETBSD_SOURCE)
+-#define	VLNEXT		14	/* IEXTEN */
+-#define	VDISCARD	15	/* IEXTEN */
+-#endif
+-#define VMIN		16	/* !ICANON */
+-#define VTIME		17	/* !ICANON */
+-#if defined(_NETBSD_SOURCE)
+-#define VSTATUS		18	/* ICANON */
+-/*			19	   spare 2 */
+-#endif
+-#define	NCCS		20
+-
+-#define _POSIX_VDISABLE	((unsigned char)'\377')
+-
+-#if defined(_NETBSD_SOURCE)
+-#define CCEQ(val, c)	(c == val ? val != _POSIX_VDISABLE : 0)
+-#endif
+-
+-/*
+- * Input flags - software input processing
+- */
+-#define	IGNBRK		0x00000001	/* ignore BREAK condition */
+-#define	BRKINT		0x00000002	/* map BREAK to SIGINTR */
+-#define	IGNPAR		0x00000004	/* ignore (discard) parity errors */
+-#define	PARMRK		0x00000008	/* mark parity and framing errors */
+-#define	INPCK		0x00000010	/* enable checking of parity errors */
+-#define	ISTRIP		0x00000020	/* strip 8th bit off chars */
+-#define	INLCR		0x00000040	/* map NL into CR */
+-#define	IGNCR		0x00000080	/* ignore CR */
+-#define	ICRNL		0x00000100	/* map CR to NL (ala CRMOD) */
+-#define	IXON		0x00000200	/* enable output flow control */
+-#define	IXOFF		0x00000400	/* enable input flow control */
+-#if defined(_NETBSD_SOURCE)
+-#define	IXANY		0x00000800	/* any char will restart after stop */
+-#endif
+-#if defined(_NETBSD_SOURCE)
+-#define IMAXBEL		0x00002000	/* ring bell on input queue full */
+-#endif
+-
+-/*
+- * Output flags - software output processing
+- */
+-#define	OPOST		0x00000001	/* enable following output processing */
+-#if defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE)
+-#define ONLCR		0x00000002	/* map NL to CR-NL (ala CRMOD) */
+-#endif
+-#if defined(_NETBSD_SOURCE)
+-#define OXTABS		0x00000004	/* expand tabs to spaces */
+-#define ONOEOT		0x00000008	/* discard EOT's (^D) on output */
+-#endif
+-#if defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE)
+-#define OCRNL		0x00000010	/* map CR to NL */
+-#define ONOCR		0x00000020	/* discard CR's when on column 0 */
+-#define ONLRET		0x00000040	/* move to column 0 on CR */
+-#endif  /* defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE) */
+-
+-/*
+- * Control flags - hardware control of terminal
+- */
+-#if defined(_NETBSD_SOURCE)
+-#define	CIGNORE		0x00000001	/* ignore control flags */
+-#endif
+-#define CSIZE		0x00000300	/* character size mask */
+-#define     CS5		    0x00000000	    /* 5 bits (pseudo) */
+-#define     CS6		    0x00000100	    /* 6 bits */
+-#define     CS7		    0x00000200	    /* 7 bits */
+-#define     CS8		    0x00000300	    /* 8 bits */
+-#define CSTOPB		0x00000400	/* send 2 stop bits */
+-#define CREAD		0x00000800	/* enable receiver */
+-#define PARENB		0x00001000	/* parity enable */
+-#define PARODD		0x00002000	/* odd parity, else even */
+-#define HUPCL		0x00004000	/* hang up on last close */
+-#define CLOCAL		0x00008000	/* ignore modem status lines */
+-#if defined(_NETBSD_SOURCE)
+-#define	CRTSCTS		0x00010000	/* RTS/CTS full-duplex flow control */
+-#define	CRTS_IFLOW	CRTSCTS		/* XXX compat */
+-#define	CCTS_OFLOW	CRTSCTS		/* XXX compat */
+-#define	CDTRCTS		0x00020000	/* DTR/CTS full-duplex flow control */
+-#define	MDMBUF		0x00100000	/* DTR/DCD hardware flow control */
+-#define	CHWFLOW		(MDMBUF|CRTSCTS|CDTRCTS) /* all types of hw flow control */
+-#endif
+-
+-
+-/*
+- * "Local" flags - dumping ground for other state
+- *
+- * Warning: some flags in this structure begin with
+- * the letter "I" and look like they belong in the
+- * input flag.
+- */
+-
+-#if defined(_NETBSD_SOURCE)
+-#define	ECHOKE		0x00000001	/* visual erase for line kill */
+-#endif
+-#define	ECHOE		0x00000002	/* visually erase chars */
+-#define	ECHOK		0x00000004	/* echo NL after line kill */
+-#define ECHO		0x00000008	/* enable echoing */
+-#define	ECHONL		0x00000010	/* echo NL even if ECHO is off */
+-#if defined(_NETBSD_SOURCE)
+-#define	ECHOPRT		0x00000020	/* visual erase mode for hardcopy */
+-#define ECHOCTL  	0x00000040	/* echo control chars as ^(Char) */
+-#endif  /* defined(_NETBSD_SOURCE) */
+-#define	ISIG		0x00000080	/* enable signals INTR, QUIT, [D]SUSP */
+-#define	ICANON		0x00000100	/* canonicalize input lines */
+-#if defined(_NETBSD_SOURCE)
+-#define ALTWERASE	0x00000200	/* use alternate WERASE algorithm */
+-#endif /* defined(_NETBSD_SOURCE) */
+-#define	IEXTEN		0x00000400	/* enable DISCARD and LNEXT */
+-#if defined(_NETBSD_SOURCE)
+-#define EXTPROC         0x00000800      /* external processing */
+-#endif /* defined(_NETBSD_SOURCE) */
+-#define TOSTOP		0x00400000	/* stop background jobs on output */
+-#if defined(_NETBSD_SOURCE)
+-#define FLUSHO		0x00800000	/* output being flushed (state) */
+-#define	NOKERNINFO	0x02000000	/* no kernel output from VSTATUS */
+-#define PENDIN		0x20000000	/* re-echo input buffer at next read */
+-#endif /* defined(_NETBSD_SOURCE) */
+-#define	NOFLSH		0x80000000	/* don't flush output on signal */
+-
+-typedef unsigned int	tcflag_t;
+-typedef unsigned char	cc_t;
+-typedef unsigned int	speed_t;
+-
+-struct termios {
+-	tcflag_t	c_iflag;	/* input flags */
+-	tcflag_t	c_oflag;	/* output flags */
+-	tcflag_t	c_cflag;	/* control flags */
+-	tcflag_t	c_lflag;	/* local flags */
+-	cc_t		c_cc[NCCS];	/* control chars */
+-	int		c_ispeed;	/* input speed */
+-	int		c_ospeed;	/* output speed */
+-};
+-
+-/*
+- * Commands passed to tcsetattr() for setting the termios structure.
+- */
+-#define	TCSANOW		0		/* make change immediate */
+-#define	TCSADRAIN	1		/* drain output, then change */
+-#define	TCSAFLUSH	2		/* drain output, flush input */
+-#if defined(_NETBSD_SOURCE)
+-#define TCSASOFT	0x10		/* flag - don't alter h.w. state */
+-#endif
+-
+-/*
+- * Standard speeds
+- */
+-#define B0	0
+-#define B50	50
+-#define B75	75
+-#define B110	110
+-#define B134	134
+-#define B150	150
+-#define B200	200
+-#define B300	300
+-#define B600	600
+-#define B1200	1200
+-#define	B1800	1800
+-#define B2400	2400
+-#define B4800	4800
+-#define B9600	9600
+-#define B19200	19200
+-#define B38400	38400
+-#if defined(_NETBSD_SOURCE)
+-#define B7200	7200
+-#define B14400	14400
+-#define B28800	28800
+-#define B57600	57600
+-#define B76800	76800
+-#define B115200	115200
+-#define B230400	230400
+-#define B460800	460800
+-#define B921600	921600
+-#define EXTA	19200
+-#define EXTB	38400
+-#endif  /* defined(_NETBSD_SOURCE) */
++#include <asm/termbits.h>
+ 
+ #ifndef _KERNEL
+ 
+-#define	TCIFLUSH	1
+-#define	TCOFLUSH	2
+-#define TCIOFLUSH	3
+-#define	TCOOFF		1
+-#define	TCOON		2
+-#define TCIOFF		3
+-#define TCION		4
+-
+ #if defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE)
+ #ifndef	pid_t
+ typedef	__pid_t		pid_t;
+@@ -299,6 +92,3 @@
+  */
+ #endif /* !_SYS_TERMIOS_H_ */
+ 
+-#if defined(_NETBSD_SOURCE)
+-#include <sys/ttydefaults.h>
+-#endif
+--- a/sys/sys/types.h
++++ b/sys/sys/types.h
+@@ -298,7 +298,7 @@
+  * specify them.
+  */
+ #define	__NBBY	8		/* number of bits in a byte */
+-typedef int32_t	__fd_mask;
++typedef unsigned long	__fd_mask;	/* libsonyc: Linux's */
+ 
+ /* bits per mask */
+ #define __NFDBITS	((unsigned int)sizeof(__fd_mask) * __NBBY)
+@@ -316,19 +316,22 @@
+  * be enough for most uses.
+  */
+ #ifndef	FD_SETSIZE
+-#define	FD_SETSIZE	256
++#define	FD_SETSIZE	1024		/* libsonyc: Linux's */
+ #endif
+ 
+ typedef	struct fd_set {
+ 	__fd_mask	fds_bits[__howmany(FD_SETSIZE, __NFDBITS)];
+ } fd_set;
+ 
++/* libsonyc: Linux's __FD_SET, __FD_CLR and __FD_ISSET (asm-arm/posix_types.h) */
++#define	__NFDSHIFT	5
++#define	__NFDMASK	(__NFDBITS - 1)
+ #define	FD_SET(n, p)	\
+-    ((p)->fds_bits[(n)/__NFDBITS] |= (1 << ((n) % __NFDBITS)))
++    ((p)->fds_bits[(n) >> __NFDSHIFT] |= (1 << ((n) & __NFDMASK)))
+ #define	FD_CLR(n, p)	\
+-    ((p)->fds_bits[(n)/__NFDBITS] &= ~(1 << ((n) % __NFDBITS)))
++    ((p)->fds_bits[(n) >> __NFDSHIFT] &= ~(1 << ((n) & __NFDMASK)))
+ #define	FD_ISSET(n, p)	\
+-    ((p)->fds_bits[(n)/__NFDBITS] & (1 << ((n) % __NFDBITS)))
++    (((p)->fds_bits[(n) >> __NFDSHIFT] & (1 << ((n) & __NFDMASK))) != 0)
+ #if __GNUC_PREREQ__(2, 95)
+ #define	FD_ZERO(p)	(void)__builtin_memset((p), 0, sizeof(*(p)))
+ #else
