@@ -116,8 +116,8 @@ void	nbl_invoke_user __P((void));
 /* target.c's: the board's type (0 and 1 have the LAN9118) */
 int	target_get_type __P((void));
 
-/* platform.c's */
-int	platform_check_target __P((int));
+/* target_update.c's: an update image's target minor is the target's */
+int	target_check_update __P((int));
 
 /* the board's ethernet address of interface `unit' (wrappers of if_lan9118.c's) */
 int	read_macaddr __P((u_char *, int));

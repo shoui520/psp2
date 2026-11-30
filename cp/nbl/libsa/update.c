@@ -30,7 +30,7 @@ chk_hdr(hdr, ignore_target)
 	}
 
 	/* the minor, the platform's */
-	if (platform_check_target(hdr->uh_target & 0xff) < 0) {
+	if (target_check_update(hdr->uh_target & 0xff) < 0) {
 		NBL_ERR("invalid target ID(minor)\n");
 		return (-1);
 	}

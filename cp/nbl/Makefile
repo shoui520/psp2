@@ -138,7 +138,7 @@ DEV_NETBSD := mii_bitbang.o
 # Linux's boot
 ARM_O := $(O)/arm
 ARM_OBJS := bios.o cpufunc_asm.o cpufunc_asm_arm11.o cpufunc_asm_armv5.o cpufunc_cp15.o linux.o \
-	locore.o target.o
+	locore.o target.o target_fdisk.o target_update.o
 ARM_ASM := locore.o
 ARM_NETBSD := cpufunc_asm.o cpufunc_asm_arm11.o cpufunc_asm_armv5.o
 NETBSD4 := $(R)/contrib/cp/netbsd-4.0
