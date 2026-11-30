@@ -1,10 +1,14 @@
-# The programs of /confidential (fsimage1): Sony's NBL and SDM tools.
+# The programs of /confidential (fsimage1): Sony's NBL and SDM tools, and SCEI's.
 #
 #   sony/bin/bootprof    the boot profiles (NBL's bootprof.c, the SDM driver's /dev/bootprof)
 #   sony/bin/cuiutil     CP update images looked at and decrypted (OpenSSL 0.9.8g)
 #   sony/bin/nblconfig   the boot config (/dev/nblcfg)
 #   sony/bin/nblenv      NBL's environment, the SDM registry (/dev/sdmreg)
 #   sony/bin/nblupdate   an NBL update image written (NBL's update.c, /dev/nblupdate, zlib)
+#   scei/bin/battery_command   the battery gauge's registers the CP's I2C slave port answers
+#                        with (the kernel's /proc/sce_i2c_slave_w and _r)
+#   scei/bin/i2c         an I2C device read and written (/dev/i2c-0): SCEI's released source,
+#                        sys/internal/deci/driver/i2c/cp
 #
 # Built with Sony CE Linux's GCC 4.1.2 (5.0.2.8), -O2, against libsonyc's headers (INCLUDE,
 # from ../lib/libsonyc), OpenSSL's (SSL_INCLUDE: a folder with openssl/) and zlib's. Each file
@@ -32,9 +36,24 @@ nblenv := nblenv.c sdmregdev.c
 nblupdate := nblupdate.c $(NBL)/libsa/update.c
 PROGRAMS := bootprof cuiutil nblconfig nblenv nblupdate
 
+DECI := $(R)/sys/internal/deci/driver
+
 objects = $(addprefix $(O)/sony/bin/$(1)/,$(notdir $($(1):.c=.o)))
 
-all: $(foreach p,$(PROGRAMS),$(call objects,$(p)))
+SCEI := $(O)/scei/bin/battery_command/battery_command.o $(O)/scei/bin/i2c/i2c.o
+
+all: $(foreach p,$(PROGRAMS),$(call objects,$(p))) $(SCEI)
+
+# SCEI's programs, as i2c's own Makefile builds it: -O2 alone
+SCEI_CC := $(CC) -O2 -nostdinc -isystem $(shell $(CC) -print-file-name=include) -I$(INCLUDE)
+
+$(O)/scei/bin/battery_command/%.o: scei/bin/battery_command/%.c
+	mkdir -p $(@D)
+	cd $(<D) && $(SCEI_CC) -c $(<F) -o $(abspath $@)
+
+$(O)/scei/bin/i2c/i2c.o: $(DECI)/i2c/cp/i2c.c $(DECI)/i2c/cp/i2c-dev.h
+	mkdir -p $(@D)
+	cd $(<D) && $(SCEI_CC) -c $(<F) -o $(abspath $@)
 
 define program	# <name>
 $(O)/sony/bin/$(1)/%.o: sony/bin/$(1)/%.c

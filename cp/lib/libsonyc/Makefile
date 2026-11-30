@@ -2,16 +2,18 @@
 # 4.0's libc on Linux's system calls. So far its headers only, for the programs built against
 # it: NetBSD 4.0's (contrib/cp/netbsd-4.0, the files those programs read) with what the
 # library changes for Linux (netbsd-4.0-libsonyc.patch: 32-bit file offsets, its struct stat,
-# Linux's open flags and ioctl commands), installed as NetBSD's own build installs them.
+# Linux's open flags, ioctl commands and error numbers), installed as NetBSD's own build
+# installs them, with the kernel's headers beside them (linux/, asm/, asm-generic/: errno.h
+# reads Linux's numbers there, and programs include them, as i2c does <linux/types.h>).
 #
 #   headers   $(O)/include
 #
-# Not converted yet: errno.h has NetBSD's numbers (the library returns Linux's; the two agree
-# up to 34), and the library itself is not built.
+# The library itself is not built yet.
 
 R := $(abspath $(CURDIR)/../../..)
 O ?= $(R)/build-cp/libsonyc
 NETBSD := $(R)/contrib/cp/netbsd-4.0
+LINUX := $(R)/contrib/cp/linux-2.6.23.17/include
 SRC := $(O)/src
 INC := $(O)/include
 
@@ -36,6 +38,10 @@ $(INC)/.installed: $(SRC)/.patched
 		mkdir -p $(INC)/$${d#*:} && cp $(SRC)/$${d%%:*}/*.h $(INC)/$${d#*:}/ || exit 1; \
 	done
 	cp $(SRC)/lib/libpthread/pthread_types.h $(INC)/
+	mkdir -p $(INC)/linux $(INC)/asm $(INC)/asm-generic
+	cp $(LINUX)/linux/*.h $(INC)/linux/
+	cp $(LINUX)/asm-arm/*.h $(INC)/asm/
+	cp $(LINUX)/asm-generic/*.h $(INC)/asm-generic/
 	for h in $(INCSYMLINKS); do ln -sf sys/$$h $(INC)/$$h || exit 1; done
 	touch $@
 
