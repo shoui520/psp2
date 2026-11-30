@@ -270,6 +270,10 @@ stsmp_receive_message(int handle, unsigned int type, unsigned int code, u_int32_
 		return handler_of_others(handle, &message);
 	}
 
+	/* the waiter's record of the message, which protocol_deliver gets too */
+	if (waiter == NULL)
+		record = NULL;
+
 	if (type == STSMP_BOOT_PARAM) {
 		struct stsmp_parameter_words *words = (struct stsmp_parameter_words *)body;
 		struct stsmp_parameter_words *copied = (struct stsmp_parameter_words *)copy;
@@ -299,7 +303,7 @@ stsmp_receive_message(int handle, unsigned int type, unsigned int code, u_int32_
 		parameters.size = stsmp_parameters_size(words->parameters,
 		    words->count != 0 ? words->count : 1, size - sizeof(*words));
 		parameters.parameters = words->parameters;
-		if (waiter != NULL && waited != NULL) {
+		if (waited != NULL) {
 			waited->id[0] = id_first;
 			waited->id[1] = id_second;
 			waited->count = copied->count != 0 ? copied->count : 1;
@@ -307,7 +311,7 @@ stsmp_receive_message(int handle, unsigned int type, unsigned int code, u_int32_
 			waited->size = stsmp_parameters_size(copied->parameters,
 			    copied->count != 0 ? copied->count : 1, size - sizeof(*words));
 		}
-		return protocol_deliver(handle, waiter, handler, &parameters);
+		return protocol_deliver(handle, waiter, handler, &parameters, waited);
 	}
 	if (type == STSMP_TARGET_STATUS) {
 		struct stsmp_target_status *waited = (struct stsmp_target_status *)record;
@@ -320,12 +324,12 @@ stsmp_receive_message(int handle, unsigned int type, unsigned int code, u_int32_
 		status.status = body[0];
 		status.id[0] = id_first;
 		status.id[1] = id_second;
-		if (waiter != NULL && waited != NULL) {
+		if (waited != NULL) {
 			waited->id[0] = id_first;
 			waited->id[1] = id_second;
 			waited->status = copied[0];
 		}
-		return protocol_deliver(handle, waiter, handler, &status);
+		return protocol_deliver(handle, waiter, handler, &status, waited);
 	}
 	if (type == STSMP_WORD && code == STSMP_WORD_CODE) {
 		struct stsmp_word *waited = (struct stsmp_word *)record;
@@ -336,12 +340,12 @@ stsmp_receive_message(int handle, unsigned int type, unsigned int code, u_int32_
 		word.word = body[0];
 		word.id[0] = id_first;
 		word.id[1] = id_second;
-		if (waiter != NULL && waited != NULL) {
+		if (waited != NULL) {
 			waited->id[0] = id_first;
 			waited->id[1] = id_second;
 			waited->word = copied[0];
 		}
-		return protocol_deliver(handle, waiter, handler, &word);
+		return protocol_deliver(handle, waiter, handler, &word, waited);
 	}
 	return PROTOCOL_PASSED;
 }

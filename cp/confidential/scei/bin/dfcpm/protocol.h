@@ -66,7 +66,8 @@ void protocol_set_hooks(protocol_match_t match_hook, protocol_wake_t wake_hook,
 protocol_match_t protocol_get_match(void);
 protocol_wake_t protocol_get_wake(void);
 protocol_notify_t protocol_get_notify(void);
-int protocol_deliver(int handle, void *waiter, protocol_handler_t handler, void *message);
+int protocol_deliver(int handle, void *waiter, protocol_handler_t handler, void *message,
+    void *record);
 int protocol_drop(u_int32_t protocol);
 void protocol_term(void);
 int protocol_init(void);

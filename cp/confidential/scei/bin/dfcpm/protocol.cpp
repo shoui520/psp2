@@ -85,10 +85,12 @@ protocol_get_notify(void)
 
 /*
  * A message for its waiter, when there is one, and for its handler: what the handler
- * answers, PROTOCOL_PASSED without one.
+ * answers, PROTOCOL_PASSED without one. The waiter's record of the message, which the
+ * callers pass, is not used.
  */
 int
-protocol_deliver(int handle, void *waiter, protocol_handler_t handler, void *message)
+protocol_deliver(int handle, void *waiter, protocol_handler_t handler, void *message,
+    void *record)
 {
 	if (wake != NULL && waiter != NULL)
 		wake(waiter, 0);
