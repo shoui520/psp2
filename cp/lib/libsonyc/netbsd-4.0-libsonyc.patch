@@ -231,7 +231,7 @@
  #define	F_MAXFD		11		/* return the max open fd */
 --- a/sys/sys/fd_set.h
 +++ b/sys/sys/fd_set.h
-@@ -57,7 +57,7 @@
+@@ -57,19 +57,22 @@
   * be enough for most uses.
   */
  #ifndef	FD_SETSIZE
@@ -240,6 +240,24 @@
  #endif
  
  typedef	struct fd_set {
+ 	__fd_mask	fds_bits[__howmany(FD_SETSIZE, __NFDBITS)];
+ } fd_set;
+ 
++/* libsonyc: by shift and mask */
++#define	__NFDSHIFT	5
++#define	__NFDMASK	(__NFDBITS - 1)
+ #define	FD_SET(n, p)	\
+-    ((p)->fds_bits[(n)/__NFDBITS] |= (1 << ((n) % __NFDBITS)))
++    ((p)->fds_bits[(n) >> __NFDSHIFT] |= (1 << ((n) & __NFDMASK)))
+ #define	FD_CLR(n, p)	\
+-    ((p)->fds_bits[(n)/__NFDBITS] &= ~(1 << ((n) % __NFDBITS)))
++    ((p)->fds_bits[(n) >> __NFDSHIFT] &= ~(1 << ((n) & __NFDMASK)))
+ #define	FD_ISSET(n, p)	\
+-    ((p)->fds_bits[(n)/__NFDBITS] & (1 << ((n) % __NFDBITS)))
++    ((p)->fds_bits[(n) >> __NFDSHIFT] & (1 << ((n) & __NFDMASK)))
+ #if __GNUC_PREREQ__(2, 95)
+ #define	FD_ZERO(p)	(void)__builtin_memset((p), 0, sizeof(*(p)))
+ #else
 --- a/sys/sys/ioccom.h
 +++ b/sys/sys/ioccom.h
 @@ -39,29 +39,23 @@
