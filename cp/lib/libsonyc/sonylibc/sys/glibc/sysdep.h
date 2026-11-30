@@ -1,8 +1,8 @@
 /*
  * glibc's <sysdep.h> for the library. What the GNU C Library's ARM assembly sources
  * (contrib/cp/glibc-ports-2.7: clone.S, mmap.S, eabi/syscall.S, eabi/sigrestorer.S,
- * aeabi_read_tp.S) take from it is said with the library's own macros, NetBSD's
- * <machine/asm.h> and SYS.h.
+ * aeabi_read_tp.S, the setjmp family) take from it is said with the library's own macros,
+ * NetBSD's <machine/asm.h> and SYS.h.
  */
 #ifndef _SYSDEP_H_
 #define _SYSDEP_H_
@@ -16,6 +16,7 @@
 #define C_SYMBOL_NAME(name)	name
 #define PLTJMP(name)		PIC_SYM(name, PLT)
 #define RETINSTR(cond, reg)	bx ## cond	reg
+#define LOADREGS(cond, base, reglist...)	ldm ## cond	base, reglist
 #define DO_CALL(name, args)	SYSTRAP(name)
 #define END(name)		SYSCALL_END(name)
 #define PSEUDO_END(name)	SYSCALL_END(name)

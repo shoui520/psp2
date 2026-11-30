@@ -41,6 +41,12 @@ that run its constructors and destructors as arguments, starts the allocator and
 stubs, and uses the library's `write()` and `_exit()`; `_start` itself is in the programs'
 `crt1.o` (`cp/lib/libsonyc/csu/start.S`).
 
+`include/setjmp.h` with `setjmp.h` of `sys/arch/arm/include` and `sys/arch/evbarm/include`
+(from `src.tgz` and `syssrc.tgz`): the library's `setjmp()` and `longjmp()` are the GNU C
+Library's (`contrib/cp/glibc-ports-2.7`, `contrib/cp/glibc-2.7`), and the patch gives the
+header their buffer (the registers' 64 words, whether the signal mask was saved, the mask)
+and the functions their plain names, the three that jump said not to return.
+
 Kept: those files. Left out: every other file of the release.
 
 Built by `cp/lib/libsonyc/Makefile`, which installs the headers as NetBSD's build does and

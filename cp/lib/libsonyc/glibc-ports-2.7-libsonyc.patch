@@ -1,3 +1,44 @@
+--- a/sysdeps/arm/__longjmp.S
++++ b/sysdeps/arm/__longjmp.S
+@@ -24,10 +24,15 @@
+ 
+ /* __longjmp(jmpbuf, val) */
+ 
+-ENTRY (__longjmp)
++/*
++ * libsonyc: under a name the compiler does not take for longjmp() (siglongjmp() jumps
++ * here, which it does not do to a function it knows not to return), and the library's own
++ */
++	.hidden	__longjmp_registers
++ENTRY (__longjmp_registers)
+ 	mov	ip, r0
+ 	movs	r0, r1		/* get the return value in place */
+ 	moveq	r0, #1		/* can't let setjmp() return zero! */
+ 
+ 	LOADREGS(ia, ip, {v1-v6, sl, fp, sp, pc})
+-END (__longjmp)
++END (__longjmp_registers)
+--- a/sysdeps/arm/bsd-_setjmp.S
++++ b/sysdeps/arm/bsd-_setjmp.S
+@@ -25,6 +25,6 @@
+ 
+ ENTRY (_setjmp)
+ 	mov	r1, #0
+-	b	PLTJMP(C_SYMBOL_NAME(__sigsetjmp))
++	/* libsonyc: the function is sigsetjmp itself */
++	b	PLTJMP(C_SYMBOL_NAME(sigsetjmp))
+ END (_setjmp)
+-libc_hidden_def (_setjmp)
+--- a/sysdeps/arm/bsd-setjmp.S
++++ b/sysdeps/arm/bsd-setjmp.S
+@@ -25,5 +25,6 @@
+ 
+ ENTRY (setjmp)
+ 	mov	r1, #1
+-	b	PLTJMP(C_SYMBOL_NAME(__sigsetjmp))
++	/* libsonyc: the function is sigsetjmp itself */
++	b	PLTJMP(C_SYMBOL_NAME(sigsetjmp))
+ END (setjmp)
 --- a/sysdeps/arm/eabi/aeabi_assert.c
 +++ b/sysdeps/arm/eabi/aeabi_assert.c
 @@ -23,5 +23,5 @@
@@ -107,6 +148,22 @@
 +  *pcount = exidx_len / 8;
 +  return exidx_start;
  }
+--- a/sysdeps/arm/setjmp.S
++++ b/sysdeps/arm/setjmp.S
+@@ -22,10 +22,11 @@
+ #define _ASM
+ #include <bits/setjmp.h>
+ 
+-ENTRY (__sigsetjmp)
++/* libsonyc: the function is sigsetjmp itself */
++ENTRY (sigsetjmp)
+ 	/* Save registers */
+ 	stmia	r0, {v1-v6, sl, fp, sp, lr}
+ 
+ 	/* Make a tail call to __sigjmp_save; it takes the same args.  */
+ 	B	PLTJMP(C_SYMBOL_NAME(__sigjmp_save))
+-END (__sigsetjmp)
++END (sigsetjmp)
 --- a/sysdeps/unix/sysv/linux/arm/aeabi_read_tp.S
 +++ b/sysdeps/unix/sysv/linux/arm/aeabi_read_tp.S
 @@ -42,7 +42,6 @@

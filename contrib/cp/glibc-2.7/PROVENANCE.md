@@ -60,14 +60,35 @@ file's other functions (`user2netname`, `getnetname`, `netname2user`, `netname2h
 through glibc's name service switch and are not in the library; the patch takes them out. The
 function compiles to the library's bytes.
 
+libsonyc.so's `rexec_af` (0x74334) is the one of `inet/rexec.c` (sha256
+693623f2cb2827abbd854727b392383302e7b0c13b1471268c0da4d7d9d31712, from the same
+`glibc-2.7.tar.bz2`, pristine here), changed: messages of its own through `warn()` where
+glibc calls `perror()`, a host without a canonical name is gone on with, the address
+`accept()` fills is an IPv4 one, `accept()` is not called again when a signal interrupts it,
+the name, the password and the command go out in three writes, the port number is not set
+before `getnameinfo()` gives it, and the declarations stand in another order. `rexec()` and
+`rexecoptions` are not this file's in the library but NetBSD's (libcompat's `rexec.c`); the
+patch takes them out. The function compiles to the library's bytes.
+
+The C halves of the library's `sigsetjmp` and `siglongjmp` are `setjmp/sigjmp.c` (sha256
+b043e9af2c9cdfefadfe07c1e72663f02088fea9cea1705cd9db11ed152c832e) and `setjmp/longjmp.c` (sha256
+d8e230d33fc4e42c0d2a869cb23d521d9657a32fd0d91c9d7ab2edb8b75e7fc0), from the same
+archive, pristine here; the assembly halves are glibc-ports' (`contrib/cp/glibc-ports-2.7`).
+The patch gives them the library's form: the function is `siglongjmp` itself, with `longjmp`
+and `_longjmp` as its weak names, no frame is unwound first, the value and the saved mask
+are tested with an `if` and an `else`, and the routine that restores the registers has the
+name `__longjmp_registers` (ours: the library has no name for it; the compiler takes any
+`__longjmp` for a function that does not return and would not jump to it as the library
+does). Both compile to the library's bytes (0x18ad0, 0x18b1c).
+
 Kept: `inet/arpa/tftp.h`, `sysdeps/unix/sysv/linux/kernel_sigaction.h`,
 `sysdeps/unix/getlogin.c`, `shadow/lckpwdf.c`, `sysdeps/unix/sysv/linux/ifaddrs.c`,
-`if_index.c` and `netlinkaccess.h`, `sunrpc/netname.c`. Left out: every other file of the
-release.
+`if_index.c` and `netlinkaccess.h`, `sunrpc/netname.c`, `inet/rexec.c`, `setjmp/sigjmp.c`,
+`setjmp/longjmp.c`. Left out: every other file of the release.
 
 Built by the NBL build (`cp/nbl/Makefile`), which puts `inet` on libsa's include path, and
 by `cp/lib/libsonyc/Makefile` for `sigaction`, `getlogin`, `lckpwdf`, `ifaddrs`,
-`if_index` and `netname`.
+`if_index`, `netname`, `rexec_af`, `sigjmp` and `longjmp`.
 
 License: `inet/arpa/tftp.h`, the BSD license in the file (University of California);
 `kernel_sigaction.h`, the LGPL as said above.

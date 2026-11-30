@@ -211,8 +211,8 @@ SONYLIBC := allocrtsig.c brk.c clock.c clock_nanosleep.c closedir.c dprintf.c en
 	pwrite64.c readdir.c readdir64.c readdir_r.c readv.c reboot.c rewinddir.c sbrk.c \
 	seekdir.c semctl.c setegid.c seteuid.c shmctl.c sigpending.c sigprocmask.c sigqueue.c \
 	sigqueue_aio.c sigsetmask.c sigsuspend.c sigtimedwait.c sigwait.c sigwaitinfo.c \
-	sleep.c sseek64.c stat.c stat64.c statfs64.c stime.c stpcpy.c strchrnul.c strndup.c \
-	strnlen.c sysconf.c telldir.c termios.c tls_get_addr.c ttyname.c umount.c usleep.c \
+	sleep.c sseek64.c stat.c stat64.c statfs64.c stime.c stpcpy.c strchrnul.c strlen.S \
+	strndup.c strnlen.c sysconf.c telldir.c termios.c tls_get_addr.c ttyname.c umount.c usleep.c \
 	utmp_lock.c
 define SONYLIBC_RULE
 $(OBJ)/$(basename $(1)).o: sonylibc/$(1) $(wildcard sonylibc/*.h sonylibc/sys/*.h sonylibc/sys/glibc/*.h) \
@@ -249,9 +249,13 @@ $(OBJ)/sigaction.o: $(SRCGLIBC)/.patched $(SRC)/.patched $(SRC40)/.patched \
 LIBC_OBJS += $(OBJ)/sigaction.o
 
 # glibc 2.7's getlogin(), password file lock, getifaddrs() and interface name functions
-# (over netlink), with the library's changes
+# (over netlink), host2netname(), rexec_af(), siglongjmp() and the signal mask's half of
+# sigsetjmp(), with the library's changes
 GLIBC27_OBJS := $(addprefix $(OBJ)/,getlogin.o if_index.o ifaddrs.o lckpwdf.o \
-	netname.o)
+	longjmp.o netname.o rexec_af.o sigjmp.o)
+$(OBJ)/rexec_af.o: GLIBC27_SRC := inet/rexec.c
+$(OBJ)/longjmp.o: GLIBC27_SRC := setjmp/longjmp.c
+$(OBJ)/sigjmp.o: GLIBC27_SRC := setjmp/sigjmp.c
 $(OBJ)/lckpwdf.o: GLIBC27_SRC := shadow/lckpwdf.c
 $(OBJ)/netname.o: GLIBC27_SRC := sunrpc/netname.c
 $(OBJ)/getlogin.o: GLIBC27_SRC := sysdeps/unix/getlogin.c
@@ -296,9 +300,11 @@ $(OBJ)/sys/cerror.o: $(SRC)/.patched $(INC)/.installed
 # The calls that are not such stubs are the GNU C Library's, built with the library's macros
 # for glibc's (sonylibc/sys/glibc).
 $(SRCGLIBC27)/.patched: glibc-2.7-libsonyc.patch \
-		$(shell find $(GLIBC)/shadow $(GLIBC)/sunrpc $(GLIBC)/sysdeps -type f)
-	mkdir -p $(SRCGLIBC27)
-	cp -a $(GLIBC)/shadow $(GLIBC)/sunrpc $(GLIBC)/sysdeps $(SRCGLIBC27)/
+		$(shell find $(GLIBC)/inet/rexec.c $(GLIBC)/setjmp $(GLIBC)/shadow \
+			$(GLIBC)/sunrpc $(GLIBC)/sysdeps -type f)
+	mkdir -p $(SRCGLIBC27)/inet
+	cp -a $(GLIBC)/inet/rexec.c $(SRCGLIBC27)/inet/
+	cp -a $(GLIBC)/setjmp $(GLIBC)/shadow $(GLIBC)/sunrpc $(GLIBC)/sysdeps $(SRCGLIBC27)/
 	cd $(SRCGLIBC27) && patch -s --strip=1 < $(CURDIR)/glibc-2.7-libsonyc.patch
 	touch $@
 
@@ -318,6 +324,19 @@ $(OBJ)/sys/$(basename $(notdir $(1))).o: $(SRCGLIBC)/.patched $(SRC)/.patched \
 		-c $(GLIBC_ARM)/$(1) -o $$@
 endef
 $(foreach s,$(GLIBC_SYS),$(eval $(call GLIBC_RULE,$(s))))
+
+# glibc's setjmp() and longjmp() for ARM, the ones that keep no coprocessor's registers;
+# the C halves (sigjmp.c, longjmp.c) are among glibc's sources above
+GLIBC_SETJMP := bsd-_setjmp.S __longjmp.S bsd-setjmp.S setjmp.S
+define GLIBC_SETJMP_RULE
+$(OBJ)/$(basename $(1)).o: $(SRCGLIBC)/.patched $(SRC)/.patched \
+		$(INC)/.installed $(wildcard sonylibc/sys/glibc/*.h)
+	@mkdir -p $(OBJ)
+	$(CC) $(SYS_CFLAGS) -I$(CURDIR)/sonylibc/sys/glibc -I$(SRCGLIBC)/sysdeps/arm/eabi \
+		-c $(SRCGLIBC)/sysdeps/arm/$(1) -o $$@
+LIBC_OBJS += $(OBJ)/$(basename $(1)).o
+endef
+$(foreach s,$(GLIBC_SETJMP),$(eval $(call GLIBC_SETJMP_RULE,$(s))))
 
 # In the library's order: the stubs sorted by their objects' names, the error routine among
 # them, glibc's four between sigaltstack and socket, and the thread pointer's last.

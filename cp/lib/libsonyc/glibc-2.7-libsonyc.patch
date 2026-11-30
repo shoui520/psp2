@@ -1,3 +1,274 @@
+--- a/inet/rexec.c
++++ b/inet/rexec.c
+@@ -36,17 +36,20 @@
+ 
+ #include <netinet/in.h>
+ 
+-#include <alloca.h>
++#include <err.h>
+ #include <stdio.h>
+ #include <netdb.h>
+ #include <errno.h>
+ #include <stdlib.h>
+ #include <string.h>
+ #include <unistd.h>
+-#include <sys/uio.h>
+ 
+-int	rexecoptions;
+-libc_freeres_ptr (static char *ahostbuf);
++/* libsonyc: rexec() and rexecoptions are NetBSD's (libcompat's rexec.c) */
++int	ruserpass(const char *, char **, char **);
++int	rexec_af(char **, int, const char *, const char *, const char *, int *,
++	    sa_family_t);
++
++static char *ahostbuf;
+ 
+ int
+ rexec_af(ahost, rport, name, pass, cmd, fd2p, af)
+@@ -56,17 +59,19 @@
+ 	int *fd2p;
+ 	sa_family_t af;
+ {
+-	struct sockaddr_storage sa2, from;
++	struct sockaddr_storage sa2;
++	struct sockaddr_in from;	/* libsonyc */
++	socklen_t len;
++	char servbuff[NI_MAXSERV];
+ 	struct addrinfo hints, *res0;
+ 	const char *orig_name = name;
+ 	const char *orig_pass = pass;
+-	u_short port = 0;
++	u_short port;		/* libsonyc: not set before the first use */
+ 	int s, timo = 1, s3;
+ 	char c;
+ 	int gai;
+-	char servbuff[NI_MAXSERV];
+ 
+-	__snprintf(servbuff, sizeof(servbuff), "%d", ntohs(rport));
++	snprintf(servbuff, sizeof(servbuff), "%d", ntohs(rport));
+ 	servbuff[sizeof(servbuff) - 1] = '\0';
+ 
+ 	memset(&hints, '\0', sizeof(hints));
+@@ -83,69 +88,64 @@
+ 		free (ahostbuf);
+ 		ahostbuf = strdup (res0->ai_canonname);
+ 		if (ahostbuf == NULL) {
+-			perror ("rexec: strdup");
++			warn("strdup fail in rexec_af()");
+ 			return (-1);
+ 		}
+ 		*ahost = ahostbuf;
+ 	} else {
++		/* libsonyc: goes on without a name */
+ 		*ahost = NULL;
+-		__set_errno (ENOENT);
+-		return -1;
+ 	}
+ 	ruserpass(res0->ai_canonname, &name, &pass);
+ retry:
+-	s = __socket(res0->ai_family, res0->ai_socktype, 0);
+-	if (s < 0) {
+-		perror("rexec: socket");
++	s = socket(res0->ai_family, res0->ai_socktype, 0);
++	if (s == -1) {
++		warn("Cannot create socket");
+ 		return (-1);
+ 	}
+-	if (__connect(s, res0->ai_addr, res0->ai_addrlen) < 0) {
++	if (connect(s, res0->ai_addr, res0->ai_addrlen) == -1) {
+ 		if (errno == ECONNREFUSED && timo <= 16) {
+-			(void) __close(s);
+-			__sleep(timo);
++			(void) close(s);
++			sleep(timo);
+ 			timo *= 2;
+ 			goto retry;
+ 		}
+-		perror(res0->ai_canonname);
++		warn("Cannot connect to %s", res0->ai_canonname);
+ 		return (-1);
+ 	}
+ 	if (fd2p == 0) {
+-		(void) __write(s, "", 1);
++		(void) write(s, "", 1);
+ 		port = 0;
+ 	} else {
+ 		char num[32];
+ 		int s2;
+ 		socklen_t sa2len;
+ 
+-		s2 = __socket(res0->ai_family, res0->ai_socktype, 0);
+-		if (s2 < 0) {
+-			(void) __close(s);
++		s2 = socket(res0->ai_family, res0->ai_socktype, 0);
++		if (s2 == -1) {
++			warn("Error creating socket");
++			(void) close(s);
+ 			return (-1);
+ 		}
+-		__listen(s2, 1);
++		listen(s2, 1);
+ 		sa2len = sizeof (sa2);
+-		if (__getsockname(s2, (struct sockaddr *)&sa2, &sa2len) < 0) {
+-			perror("getsockname");
+-			(void) __close(s2);
+-			goto bad;
+-		} else if (sa2len != SA_LEN((struct sockaddr *)&sa2)) {
+-			__set_errno(EINVAL);
+-			(void) __close(s2);
++		if (getsockname(s2, (struct sockaddr *)&sa2, &sa2len) == -1 ||
++		    sa2len != sizeof (sa2)) {
++			warn("Failed to get socket name");
++			(void) close(s2);
+ 			goto bad;
+ 		}
+-		port = 0;
+ 		if (!getnameinfo((struct sockaddr *)&sa2, sa2len,
+ 				 NULL, 0, servbuff, sizeof(servbuff),
+ 				 NI_NUMERICSERV))
+ 			port = atoi(servbuff);
+-		(void) sprintf(num, "%u", port);
+-		(void) __write(s, num, strlen(num)+1);
+-		{ socklen_t len = sizeof (from);
+-		  s3 = TEMP_FAILURE_RETRY (accept(s2, (struct sockaddr *)&from,
+-						  &len));
+-		  __close(s2);
++		(void) snprintf(num, sizeof(num), "%u", port);
++		(void) write(s, num, strlen(num)+1);
++		{ len = sizeof (from);
++		  s3 = accept(s2, (struct sockaddr *)&from, &len);
++		  close(s2);
+ 		  if (s3 < 0) {
+-			perror("accept");
++			warn("Failed in accept");
+ 			port = 0;
+ 			goto bad;
+ 		  }
+@@ -153,14 +153,11 @@
+ 		*fd2p = s3;
+ 	}
+ 
+-	struct iovec iov[3] =
+-	  {
+-	    [0] = { .iov_base = (void *) name, .iov_len = strlen (name) + 1 },
+-	    /* should public key encypt the password here */
+-	    [1] = { .iov_base = (void *) pass, .iov_len = strlen (pass) + 1 },
+-	    [2] = { .iov_base = (void *) cmd, .iov_len = strlen (cmd) + 1 }
+-	  };
+-	(void) TEMP_FAILURE_RETRY (__writev (s, iov, 3));
++	/* libsonyc: three writes */
++	(void) write(s, name, strlen(name) + 1);
++	/* should public key encypt the password here */
++	(void) write(s, pass, strlen(pass) + 1);
++	(void) write(s, cmd, strlen(cmd) + 1);
+ 
+ 	/* We don't need the memory allocated for the name and the password
+ 	   in ruserpass anymore.  */
+@@ -169,13 +166,13 @@
+ 	if (pass != orig_pass)
+ 	  free ((char *) pass);
+ 
+-	if (__read(s, &c, 1) != 1) {
+-		perror(*ahost);
++	if (read(s, &c, 1) != 1) {
++		warn("Error reading from %s", *ahost);
+ 		goto bad;
+ 	}
+ 	if (c != 0) {
+-		while (__read(s, &c, 1) == 1) {
+-			(void) __write(2, &c, 1);
++		while (read(s, &c, 1) == 1) {
++			(void) write(2, &c, 1);
+ 			if (c == '\n')
+ 				break;
+ 		}
+@@ -185,19 +182,8 @@
+ 	return (s);
+ bad:
+ 	if (port)
+-		(void) __close(*fd2p);
+-	(void) __close(s);
++		(void) close(*fd2p);
++	(void) close(s);
+ 	freeaddrinfo(res0);
+ 	return (-1);
+ }
+-libc_hidden_def (rexec_af)
+-
+-int
+-rexec(ahost, rport, name, pass, cmd, fd2p)
+-	char **ahost;
+-	int rport;
+-	const char *name, *pass, *cmd;
+-	int *fd2p;
+-{
+-	return rexec_af(ahost, rport, name, pass, cmd, fd2p, AF_INET);
+-}
+--- a/setjmp/longjmp.c
++++ b/setjmp/longjmp.c
+@@ -24,23 +24,26 @@
+ /* Set the signal mask to the one specified in ENV, and jump
+    to the position specified in ENV, causing the setjmp
+    call there to return VAL, or 1 if VAL is 0.  */
++/* libsonyc: glibc's __longjmp (include/setjmp.h) under the name it has in the library,
++   not said to be without return */
++extern void __longjmp_registers (__jmp_buf __env, int __val)
++     __attribute__ ((__visibility__ ("hidden")));
++
++/* libsonyc: the function is siglongjmp itself, and no frame is unwound */
+ void
+-__libc_siglongjmp (sigjmp_buf env, int val)
++siglongjmp (sigjmp_buf env, int val)
+ {
+-  /* Perform any cleanups needed by the frames being unwound.  */
+-  _longjmp_unwind (env, val);
+-
+   if (env[0].__mask_was_saved)
+     /* Restore the saved signal mask.  */
+-    (void) __sigprocmask (SIG_SETMASK, &env[0].__saved_mask,
+-			  (sigset_t *) NULL);
++    (void) sigprocmask (SIG_SETMASK, &env[0].__saved_mask,
++			(sigset_t *) NULL);
+ 
+   /* Call the machine-dependent function to restore machine state.  */
+-  __longjmp (env[0].__jmpbuf, val ?: 1);
++  if (val != 0)
++    __longjmp_registers (env[0].__jmpbuf, val);
++  else
++    __longjmp_registers (env[0].__jmpbuf, 1);
+ }
+ 
+-strong_alias (__libc_siglongjmp, __libc_longjmp)
+-libc_hidden_def (__libc_longjmp)
+-weak_alias (__libc_siglongjmp, _longjmp)
+-weak_alias (__libc_siglongjmp, longjmp)
+-weak_alias (__libc_siglongjmp, siglongjmp)
++weak_alias (siglongjmp, _longjmp)
++weak_alias (siglongjmp, longjmp)
+--- a/setjmp/sigjmp.c
++++ b/setjmp/sigjmp.c
+@@ -24,12 +24,18 @@
+    before doing a `__setjmp' on ENV[0].__jmpbuf.
+    Always return zero.  */
+ 
++/* libsonyc: the library's own, as glibc has it */
++int __sigjmp_save (sigjmp_buf, int) __attribute__ ((__visibility__ ("hidden")));
++
+ int
+ __sigjmp_save (sigjmp_buf env, int savemask)
+ {
+-  env[0].__mask_was_saved = (savemask &&
+-			     __sigprocmask (SIG_BLOCK, (sigset_t *) NULL,
+-					    &env[0].__saved_mask) == 0);
++  /* libsonyc: the two cases apart */
++  if (savemask)
++    env[0].__mask_was_saved = sigprocmask (SIG_BLOCK, (sigset_t *) NULL,
++					   &env[0].__saved_mask) == 0;
++  else
++    env[0].__mask_was_saved = 0;
+ 
+   return 0;
+ }
 --- a/shadow/lckpwdf.c
 +++ b/shadow/lckpwdf.c
 @@ -19,8 +19,6 @@

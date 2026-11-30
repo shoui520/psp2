@@ -73,4 +73,23 @@ ccbfcca6ce4cfc9c7454b40169a3e333c3894d891a481ce1269e640b4d40bdd8) is the library
 and declares the handler type NetBSD's `<signal.h>` lacks. Same behaviour as the library's
 (the library stores the chosen restorer in each branch, ours once).
 
+The library's `_setjmp` (0xb160), `setjmp` (0xb178), `sigsetjmp` (0xb180) and the routine
+`siglongjmp` jumps to (0xb168) are glibc's for ARM without a coprocessor's registers,
+instruction for instruction, under `sysdeps/arm` (not the EABI's, which keep the VFP and
+iWMMXt registers too):
+
+| file | sha256 |
+|---|---|
+| `bsd-_setjmp.S` | 4c14acda06d516619746476998e2cdd3b75238007f06f2177c18d5258329baf7 |
+| `__longjmp.S` | 171394ad8da869baf5a35bd4b2ac0e8adad10dec8ec17e08f71d55fa5e6fbac9 |
+| `bsd-setjmp.S` | f97e48141f33fe9b9079966f4e68dab43114abe35d5b77a80b1ded5886373d7a |
+| `setjmp.S` | fab57274ecdd9676767551a4cabd5493590d685bff7992051ed834098af10843 |
+| `eabi/bits/setjmp.h` | ca92b6a20d2681bb4af04f5b5b1fca9d4ad574e9dfcb560648652becd555942e |
+
+`eabi/bits/setjmp.h` is the buffer the two that include it are built with (64 words, as the
+library's `<setjmp.h>` has it). The patch gives the function that saves the registers the
+name `sigsetjmp` (glibc's is `__sigsetjmp`, with `sigsetjmp` a macro), and the one that
+restores them the name `__longjmp_registers`, hidden (see `contrib/cp/glibc-2.7`). All four
+build to the library's bytes; the C halves are glibc's `setjmp/sigjmp.c` and `longjmp.c`.
+
 License: the GNU Lesser General Public License 2.1 or later (`LICENSE`).
