@@ -3770,35 +3770,12 @@
  };
 --- a/sys/sys/unistd.h
 +++ b/sys/sys/unistd.h
-@@ -126,75 +126,76 @@
- #define	FDISKSYNC	0x0040	/* flush disk caches after sync */
- #endif
+@@ -139,62 +139,64 @@
+ #define	_PC_SYNC_IO		10
+ #define	_PC_FILESIZEBITS	11
  
-+/* libsonyc: the names' numbers are the GNU C library's, which Linux programs know */
- /* configurable pathname variables; use as argument to pathconf(3) */
--#define	_PC_LINK_MAX		 1
--#define	_PC_MAX_CANON		 2
--#define	_PC_MAX_INPUT		 3
--#define	_PC_NAME_MAX		 4
--#define	_PC_PATH_MAX		 5
--#define	_PC_PIPE_BUF		 6
--#define	_PC_CHOWN_RESTRICTED	 7
--#define	_PC_NO_TRUNC		 8
--#define	_PC_VDISABLE		 9
--#define	_PC_SYNC_IO		10
--#define	_PC_FILESIZEBITS	11
-+#define	_PC_LINK_MAX		 0
-+#define	_PC_MAX_CANON		 1
-+#define	_PC_MAX_INPUT		 2
-+#define	_PC_NAME_MAX		 3
-+#define	_PC_PATH_MAX		 4
-+#define	_PC_PIPE_BUF		 5
-+#define	_PC_CHOWN_RESTRICTED	 6
-+#define	_PC_NO_TRUNC		 7
-+#define	_PC_VDISABLE		 8
-+#define	_PC_SYNC_IO		9
-+#define	_PC_FILESIZEBITS	13
- 
++/* libsonyc: the names' numbers are the GNU C library's, which Linux programs know
++ * (the pathname variables above keep NetBSD's, which pathconf() switches on) */
  /* configurable system variables; use as argument to sysconf(3) */
  /*
   * XXX The value of _SC_CLK_TCK is embedded in <time.h>.

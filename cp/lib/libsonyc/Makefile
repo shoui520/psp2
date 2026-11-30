@@ -28,9 +28,10 @@
 #                WITH_RUNE, the time code's ALL_STATE). rpc/rpcb_prot.h is rpcgen's, from
 #                rpcb_prot.x, as in NetBSD's build.
 #
-#                sonylibc/ holds the library's own sources: so far fts64.c and nftw64.c
-#                (NetBSD's fts.c and nftw.c compiled again for struct stat64) and the
-#                directory functions for Linux (opendir.c to telldir.c).
+#                sonylibc/ holds the library's own sources: fts64.c and nftw64.c (NetBSD's
+#                fts.c and nftw.c compiled again for struct stat64), the directory
+#                functions for Linux (opendir.c to telldir.c) and the system calls
+#                written in C (brk.c to umount.c), one function to a file.
 #
 #                The allocator is FreeBSD's (contrib/cp/freebsd-current-20081201: malloc.c
 #                with rb.h), with Sony's port to the library (freebsd-current-libsonyc.patch).
@@ -179,9 +180,12 @@ LIBC_OBJS += $(OBJ)/malloc.o
 
 # the library's own sources, with NetBSD 4.0's private headers before 3.1's, and glibc's
 # <sysdep.h> for the calls they make in line (sonylibc/sys/glibc, over glibc's ARM headers)
-SONYLIBC := brk.c closedir.c fts64.c getpriority.c ioctl.c mkfifo.c mknod.c nftw64.c \
-	opendir.c prctl.c readdir.c readdir_r.c reboot.c rewinddir.c sbrk.c seekdir.c setegid.c \
-	seteuid.c stime.c telldir.c umount.c
+SONYLIBC := brk.c clock_nanosleep.c closedir.c fcntl.c fpathconf.c fstat.c fts64.c \
+	getdents.c getpriority.c ioctl.c keyctl.c lstat.c mkfifo.c mknod.c mq_close.c \
+	mq_getattr.c mq_open.c mq_unlink.c msgctl.c msgrcv.c msgsnd.c nftw64.c opendir.c \
+	pathconf.c prctl.c pread.c profile_func.c pwrite.c readdir.c readdir_r.c readv.c \
+	reboot.c rewinddir.c sbrk.c seekdir.c setegid.c seteuid.c stat.c stime.c telldir.c \
+	umount.c
 define SONYLIBC_RULE
 $(OBJ)/$(basename $(1)).o: sonylibc/$(1) $(wildcard sonylibc/*.h sonylibc/sys/*.h sonylibc/sys/glibc/*.h) \
 		$(SRC)/.patched $(SRC40)/.patched $(SRCGLIBC)/.patched $(INC)/.installed
@@ -191,6 +195,20 @@ $(OBJ)/$(basename $(1)).o: sonylibc/$(1) $(wildcard sonylibc/*.h sonylibc/sys/*.
 LIBC_OBJS += $(OBJ)/$(basename $(1)).o
 endef
 $(foreach s,$(SONYLIBC),$(eval $(call SONYLIBC_RULE,$(s))))
+
+# glibc's own C sources in the library (the ARM EABI's helpers, the unwinder's table
+# search), with glibc's symbol macros read first as its build does (libc-symbols.h)
+GLIBC_EABI := aeabi_assert.c aeabi_errno_addr.c aeabi_localeconv.c aeabi_mb_cur_max.c \
+	aeabi_memclr.c aeabi_memcpy.c aeabi_memmove.c aeabi_memset.c find_exidx.c
+define GLIBC_EABI_RULE
+$(OBJ)/$(basename $(1)).o: $(SRCGLIBC)/.patched $(SRC)/.patched $(SRC40)/.patched \
+		$(INC)/.installed $(wildcard sonylibc/sys/glibc/*.h)
+	@mkdir -p $(OBJ)
+	$(CC) $(LIBC_CFLAGS) $(LIBC_INCLUDES_40) -I$(CURDIR)/sonylibc/sys/glibc \
+		-include libc-symbols.h -c $(SRCGLIBC)/sysdeps/arm/eabi/$(1) -o $$@
+LIBC_OBJS += $(OBJ)/$(basename $(1)).o
+endef
+$(foreach s,$(GLIBC_EABI),$(eval $(call GLIBC_EABI_RULE,$(s))))
 
 # The system calls. A stub's source is one line of SYS.h's macros, as NetBSD's
 # lib/libc/sys/Makefile.inc writes them, from its line of sonylibc/sys/syscalls.list.

@@ -44,4 +44,26 @@ glibc's system call in line, `INTERNAL_SYSCALL` with the number in r7: the libra
 wrappers written in C (`ioctl`, `brk`, `mknod`, `prctl`, ...) have that code. They are read
 unchanged, through the library's `<sysdep.h>`.
 
+Nine C sources under `sysdeps/arm/eabi` are the library's too, pristine here: the ARM EABI's
+helpers (`__aeabi_assert` at 0x3ba30 to `__aeabi_memset`) and the unwinder's table search
+(`__gnu_Unwind_Find_exidx`, 0x3bc6c).
+
+| file | sha256 |
+|---|---|
+| `aeabi_assert.c` | 76a2cf488ebb03098d9e0acfe35fe9d6d1a7105799ab6e36217d4fd9849442f5 |
+| `aeabi_errno_addr.c` | d54284f43bd5ff827edd544a58b5c4aef65233841884375022ba85b2ab004ea9 |
+| `aeabi_localeconv.c` | 00ca713d59b8d30c056b61fd4fdda96214fdbdde0b32c9267b581160d696a76d |
+| `aeabi_mb_cur_max.c` | e4d8a42e8fc5da05e3aaa62f32b8b70afe182de0c9794146961333d30db6176c |
+| `aeabi_memclr.c` | 54b5b49ebe3e8bf833267ac4d1d1b73411f96a1b4059ac0f725096cc0ce2c6de |
+| `aeabi_memcpy.c` | 92956d5b37d2948a5ea31d4ca372e88a31aff9fbd472b2d4407beabdd057be3c |
+| `aeabi_memmove.c` | 117a2f07d6d340fef24c0cf034378c100465b60ebcfaf1b5b0f6578a1936eeb8 |
+| `aeabi_memset.c` | 4c09ef9d041998e6154f298a798059c1e835edfaef6e9402862227ff09eedc5f |
+| `find_exidx.c` | c04461ca696769b7921bd199f87fefd198847cb4dece8cab19ec8446ea99145c |
+
+The patch gives them the library's changes: `__aeabi_assert` calls NetBSD's `__assert13`,
+`__aeabi_memclr` calls `memset`, `__aeabi_MB_CUR_MAX` reads NetBSD's `<stdlib.h>` alone, and
+the table search asks the run-time linker (`_sony_rtld_exidx`) and walks no program headers.
+All nine build to the library's bytes, with glibc's symbol macros read first
+(`cp/lib/libsonyc/sonylibc/sys/glibc/libc-symbols.h`).
+
 License: the GNU Lesser General Public License 2.1 or later (`LICENSE`).

@@ -1,3 +1,112 @@
+--- a/sysdeps/arm/eabi/aeabi_assert.c
++++ b/sysdeps/arm/eabi/aeabi_assert.c
+@@ -23,5 +23,5 @@
+ __aeabi_assert (const char *assertion, const char *file,
+ 		unsigned int line)
+ {
+-  __assert_fail (assertion, file, line, NULL);
++  __assert13 (file, line, NULL, assertion);
+ }
+--- a/sysdeps/arm/eabi/aeabi_mb_cur_max.c
++++ b/sysdeps/arm/eabi/aeabi_mb_cur_max.c
+@@ -16,10 +16,8 @@
+    Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
+    02111-1307 USA.  */
+ 
+-#include <langinfo.h>
+ #include <locale.h>
+ #include <stdlib.h>
+-#include <locale/localeinfo.h>
+ 
+ int
+ __aeabi_MB_CUR_MAX (void)
+--- a/sysdeps/arm/eabi/aeabi_memclr.c
++++ b/sysdeps/arm/eabi/aeabi_memclr.c
+@@ -23,7 +23,7 @@
+ void
+ __aeabi_memclr (void *dest, size_t n)
+ {
+-  __bzero (dest, n);
++  memset (dest, 0, n);
+ }
+ 
+ /* Versions of the above which may assume memory alignment.  */
+--- a/sysdeps/arm/eabi/find_exidx.c
++++ b/sysdeps/arm/eabi/find_exidx.c
+@@ -16,51 +16,11 @@
+    Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
+    02111-1307 USA.  */
+ 
+-#include <link.h>
+ #include <unwind.h>
+ 
+-struct unw_eh_callback_data
+-{
+-  _Unwind_Ptr pc;
+-  _Unwind_Ptr exidx_start;
+-  int exidx_len;
+-};
+-
+-
+-/* Callback to determins if the PC lies within an object, and remember the
+-   location of the exception index table if it does.  */
+-
+-static int
+-find_exidx_callback (struct dl_phdr_info * info, size_t size, void * ptr)
+-{
+-  struct unw_eh_callback_data * data;
+-  const ElfW(Phdr) *phdr;
+-  int i;
+-  int match;
+-  _Unwind_Ptr load_base;
+-
+-  data = (struct unw_eh_callback_data *) ptr;
+-  load_base = info->dlpi_addr;
+-  phdr = info->dlpi_phdr;
+-
+-  match = 0;
+-  for (i = info->dlpi_phnum; i > 0; i--, phdr++)
+-    {
+-      if (phdr->p_type == PT_LOAD)
+-        {
+-          _Unwind_Ptr vaddr = phdr->p_vaddr + load_base;
+-          if (data->pc >= vaddr && data->pc < vaddr + phdr->p_memsz)
+-            match = 1;
+-        }
+-      else if (phdr->p_type == PT_ARM_EXIDX)
+-	{
+-	  data->exidx_start = (_Unwind_Ptr) (phdr->p_vaddr + load_base);
+-	  data->exidx_len = phdr->p_memsz;
+-	}
+-    }
+-
+-  return match;
+-}
++/* libsonyc: the run-time linker knows the objects and their tables.  */
++extern int _sony_rtld_exidx (_Unwind_Ptr pc, _Unwind_Ptr *exidx_start,
++			     int *exidx_len);
+ 
+ 
+ /* Find the exception index table containing PC.  */
+@@ -68,13 +28,12 @@
+ _Unwind_Ptr
+ __gnu_Unwind_Find_exidx (_Unwind_Ptr pc, int * pcount)
+ {
+-  struct unw_eh_callback_data data;
++  _Unwind_Ptr exidx_start;
++  int exidx_len;
+ 
+-  data.pc = pc;
+-  data.exidx_start = 0;
+-  if (dl_iterate_phdr (find_exidx_callback, &data) <= 0)
++  if (_sony_rtld_exidx (pc, &exidx_start, &exidx_len) == 0)
+     return 0;
+ 
+-  *pcount = data.exidx_len / 8;
+-  return data.exidx_start;
++  *pcount = exidx_len / 8;
++  return exidx_start;
+ }
 --- a/sysdeps/unix/sysv/linux/arm/aeabi_read_tp.S
 +++ b/sysdeps/unix/sysv/linux/arm/aeabi_read_tp.S
 @@ -42,7 +42,6 @@

@@ -14,7 +14,7 @@ This tree holds what the library's build reads (`cp/lib/libsonyc/Makefile`): 333
 ones of `arch/arm`; 23 of them are not in `.ident`, most carrying no revision string: the ARM
 `memcpy`, `memmove`, `memset`, `bzero` and byte swaps, `fabs`, `flt_rounds`, the `rand48`
 family's five, `atexit.c`, `tolower_.c`, `toupper_.c`, `_errno.c`, `wait.c`, `strrchr.c`, `ctypeio.c`, `arc4random.c`, `__sigsetops14.c`, `thread-stub.c`, all at the library's bytes, the last three with the library's changes) with the private headers they include, the system-call stubs' macros and error routine (`arch/arm/SYS.h`, `arch/arm/sys/cerror.S`, which the patch turns to Linux), the three of `lib/libcompat`
-(`4.1/ftime.c`, `4.3/rexec.c`, `4.3/ruserpass.c`), and 179 headers of `include` (with
+(`4.1/ftime.c`, `4.3/rexec.c`, `4.3/ruserpass.c`), and 182 headers of `include` (with
 `arpa/`, `rpc/` and `rpc/rpcb_prot.x`, which rpcgen makes `rpcb_prot.h` from, `rpcsvc/`),
 `sys/sys`, `sys/net`, `sys/netinet`, `sys/netinet6`, `sys/altq`, `sys/arch/arm/include` (with
 `arm32/`), `sys/arch/evbarm/include` and `lib/libpthread` (`pthread.h`, `pthread_types.h`):
