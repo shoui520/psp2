@@ -177,14 +177,17 @@ $(OBJ)/malloc.o: $(SRCFREEBSD)/.patched $(SRC)/.patched $(SRC40)/.patched $(INC)
 		-c malloc.c -o $@
 LIBC_OBJS += $(OBJ)/malloc.o
 
-# the library's own sources, with NetBSD 4.0's private headers before 3.1's
-SONYLIBC := closedir.c fts64.c nftw64.c opendir.c readdir.c readdir_r.c rewinddir.c seekdir.c \
-	telldir.c
+# the library's own sources, with NetBSD 4.0's private headers before 3.1's, and glibc's
+# <sysdep.h> for the calls they make in line (sonylibc/sys/glibc, over glibc's ARM headers)
+SONYLIBC := brk.c closedir.c fts64.c getpriority.c ioctl.c mkfifo.c mknod.c nftw64.c \
+	opendir.c prctl.c readdir.c readdir_r.c reboot.c rewinddir.c sbrk.c seekdir.c setegid.c \
+	seteuid.c stime.c telldir.c umount.c
 define SONYLIBC_RULE
-$(OBJ)/$(basename $(1)).o: sonylibc/$(1) $(wildcard sonylibc/*.h) $(SRC)/.patched \
-		$(SRC40)/.patched $(INC)/.installed
+$(OBJ)/$(basename $(1)).o: sonylibc/$(1) $(wildcard sonylibc/*.h sonylibc/sys/*.h sonylibc/sys/glibc/*.h) \
+		$(SRC)/.patched $(SRC40)/.patched $(SRCGLIBC)/.patched $(INC)/.installed
 	@mkdir -p $(OBJ)
-	cd sonylibc && $(CC) $(LIBC_CFLAGS) $(LIBC_INCLUDES_40) -c $(1) -o $$@
+	cd sonylibc && $(CC) $(LIBC_CFLAGS) $(LIBC_INCLUDES_40) -I$(CURDIR)/sonylibc/sys/glibc \
+		-I$(SRCGLIBC)/sysdeps/unix/sysv/linux -c $(1) -o $$@
 LIBC_OBJS += $(OBJ)/$(basename $(1)).o
 endef
 $(foreach s,$(SONYLIBC),$(eval $(call SONYLIBC_RULE,$(s))))
@@ -204,6 +207,7 @@ $(SRCSYS)/.generated: $(SYSLIST)
 		if ($$4 != "-") print macro "(" $$4 "," $$2 ")" > file; \
 		if ($$4 != "-" && $$5 != "-") print "WSYSCALL(" $$5 "," $$4 ")" > file; \
 		if ($$4 == "-") print macro "(" $$5 "," $$2 ")\n\t.weak\t" $$5 > file; \
+		if ($$6 == "hidden") print "\t.hidden\t" $$4 > file; \
 		close(file) }' $(SYSLIST)
 	touch $@
 
@@ -219,7 +223,7 @@ $(OBJ)/sys/cerror.o: $(SRC)/.patched $(INC)/.installed
 
 # The calls that are not such stubs are the GNU C Library's, built with the library's macros
 # for glibc's (sonylibc/sys/glibc).
-$(SRCGLIBC)/.patched: glibc-ports-2.7-libsonyc.patch
+$(SRCGLIBC)/.patched: glibc-ports-2.7-libsonyc.patch $(shell find $(GLIBCPORTS) -type f)
 	mkdir -p $(SRCGLIBC)
 	cp -a $(GLIBCPORTS)/sysdeps $(SRCGLIBC)/
 	cd $(SRCGLIBC) && patch -s --strip=1 < $(CURDIR)/glibc-ports-2.7-libsonyc.patch

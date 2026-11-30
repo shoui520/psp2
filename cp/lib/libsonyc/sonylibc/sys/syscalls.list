@@ -8,8 +8,9 @@
 #           stack to r4 and r5
 # strong    the global symbol, "-" where the weak one is the only symbol
 # weak      the weak symbol, "-" for none
+# hidden    "hidden" where the library keeps the strong symbol to itself
 #
-# file                  syscall                 args    strong                  weak
+# file                  syscall                 args    strong                  weak    hidden
 _exit                   exit                    1       _exit                   -
 _newselect              _newselect              5       select                  -
 accept                  accept                  3       slibc_accept            accept
@@ -42,6 +43,7 @@ flock                   flock                   2       flock                   
 fork                    fork                    0       slibc_fork              fork
 fremovexattr            fremovexattr            2       fremovexattr            -
 fsetxattr               fsetxattr               5       fsetxattr               -
+fstatfs                 fstatfs                 2       __syscall_fstatfs       -       hidden
 fsync                   fsync                   1       slibc_fsync             fsync
 ftruncate               ftruncate               2       ftruncate               -
 futex                   futex                   4       futex                   -
@@ -66,6 +68,7 @@ gettimeofday            gettimeofday            2       gettimeofday            
 getuid                  getuid32                0       getuid                  -
 getxattr                getxattr                4       getxattr                -
 init_module             init_module             3       init_module             -
+ioctl                   ioctl                   3       __syscall_ioctl         -       hidden
 kill                    kill                    2       kill                    -
 lchown                  lchown32                3       lchown                  -
 lgetxattr               lgetxattr               4       lgetxattr               -
@@ -79,6 +82,7 @@ lsetxattr               lsetxattr               5       lsetxattr               
 madvise                 madvise                 3       madvise                 -
 mincore                 mincore                 3       mincore                 -
 mkdir                   mkdir                   2       mkdir                   -
+mknod                   mknod                   3       __syscall_mknod         -       hidden
 mlock                   mlock                   2       mlock                   -
 mlockall                mlockall                1       mlockall                -
 mount                   mount                   5       -                       mount
@@ -124,6 +128,7 @@ sendfile                sendfile                4       sendfile                
 sendfile64              sendfile64              4       sendfile64              -
 sendmsg                 sendmsg                 3       -                       sendmsg
 sendto                  sendto                  6       slibc_sendto            sendto
+set_tls                 set_tls                 1       __syscall_set_tls       -       hidden
 setdomainname           setdomainname           2       setdomainname           -
 setfsgid                setfsgid                1       setfsgid                -
 setfsuid                setfsuid                1       setfsuid                -
@@ -134,6 +139,8 @@ setitimer               setitimer               3       setitimer               
 setpgid                 setpgid                 2       setpgid                 -
 setpriority             setpriority             3       setpriority             -
 setregid                setregid32              2       setregid                -
+setresgid               setresgid32             3       __syscall_setresgid     -       hidden
+setresuid               setresuid32             3       __syscall_setresuid     -       hidden
 setreuid                setreuid32              2       setreuid                -
 setrlimit               setrlimit               2       setrlimit               -
 setsid                  setsid                  0       setsid                  -
@@ -167,6 +174,7 @@ umount2                 umount2                 2       umount2                 
 uname                   uname                   1       uname                   -
 unlink                  unlink                  1       unlink                  -
 uselib                  uselib                  1       uselib                  -
+utimes                  utimes                  2       __syscall_utimes        -       hidden
 vfork                   vfork                   0       -                       vfork
 wait4                   wait4                   4       wait4                   -
 write                   write                   3       slibc_write             write

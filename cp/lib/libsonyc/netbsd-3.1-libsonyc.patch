@@ -340,7 +340,7 @@
  #ifndef __PSIGNAL_DECLARED
 --- a/lib/libc/arch/arm/SYS.h
 +++ b/lib/libc/arch/arm/SYS.h
-@@ -35,30 +35,54 @@
+@@ -35,30 +35,57 @@
   */
  
  #include <machine/asm.h>
@@ -353,6 +353,9 @@
 -#else
 -#define SYSTRAP(x)	swi SWI_OS_NETBSD | SYS_/**/x
 -#endif
++/* the ARM kernel's own calls are numbered apart */
++#define	__NR_set_tls	__ARM_NR_set_tls
++
 +/*
 + * Linux, the EABI's convention: the call's number in r7, which the caller's code keeps.
 + */
@@ -409,7 +412,7 @@
  
  #define SYSCALL_NOERROR(x)						\
  	_SYSCALL_NOERROR(x,x)
-@@ -69,11 +93,27 @@
+@@ -69,11 +96,27 @@
  
  #define PSEUDO_NOERROR(x,y)						\
  	_SYSCALL_NOERROR(x,y);						\
@@ -440,7 +443,7 @@
  
  
  #define RSYSCALL_NOERROR(x)						\
-@@ -82,13 +122,11 @@
+@@ -82,13 +125,11 @@
  #define RSYSCALL(x)							\
  	PSEUDO(x,x)
  
