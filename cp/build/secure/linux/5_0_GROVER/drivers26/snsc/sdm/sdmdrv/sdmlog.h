@@ -23,10 +23,9 @@
 #define SDMLOG_ERR_TRUNCATED	(-2004)		/* the message's end did not fit */
 #define SDMLOG_ERR_NOMEM	(-2005)
 
-/* sdmlog_proc.c: the log's lock, memory and time, from the platform */
 #ifdef __KERNEL__
+/* sdmlog_proc.c: the log's lock, memory and time, from the platform */
 extern struct semaphore sdmlog_semlock;
-#endif
 extern unsigned long sdmlog_flags_saved;	/* sdmlog_intr_lock()'s interrupt state */
 
 void sdmlog_copy_to_user(char *to, const char *from, unsigned int n);
@@ -35,6 +34,15 @@ void sdmlog_intr_unlock(void);
 void sdmlog_intr_lock(void);
 void sdmlog_free(void *ptr, unsigned int size);
 void *sdmlog_malloc(unsigned int size);
+#else
+/* NBL runs alone, without a clock (SDMLOG_TIME_NBL), from the program's heap */
+#define sdmlog_intr_lock()
+#define sdmlog_intr_unlock()
+#define sdmlog_gettime()			(-1)
+#define sdmlog_malloc(size)			alloc(size)
+#define sdmlog_free(ptr, size)			free(ptr, size)
+#define sdmlog_copy_to_user(to, from, n)	memcpy(to, from, n)
+#endif
 
 /* sdmlog.c */
 int sdmlog_sync(void);

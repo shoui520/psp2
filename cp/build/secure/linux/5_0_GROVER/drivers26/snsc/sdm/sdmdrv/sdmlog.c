@@ -9,14 +9,28 @@
  * next chunk once a message does not fit any more, or by sdmlog_sync(). Reading the log
  * prints every message with the time of its chunk, newest chunk first.
  */
+#ifdef __KERNEL__
 #include <linux/kernel.h>
 #include <linux/string.h>
 #include <linux/stddef.h>
 #include <asm/semaphore.h>
+#else
+#include <sys/param.h>
+#include <lib/libkern/libkern.h>
+
+#include "sdmdrv.h"
+#endif
 
 #include "sdm.h"
 #include "sdmwl.h"
 #include "sdmlog.h"
+#ifndef __KERNEL__
+#include "nbl.h"
+
+/* nothing else runs beside NBL */
+#define down(sem)
+#define up(sem)
+#endif
 
 #define SDMLOG_IMAGE_NAME	"sdmlog"
 #define SDMLOG_MAGIC		0x535c
@@ -49,8 +63,6 @@ struct sdmlog_tm {
 };
 
 #define SDMLOG_SECS_PER_DAY	86400
-#define SDMLOG_IS_LEAP(year) \
-	((year) % 4 == 0 && ((year) % 100 != 0 || (year) % 400 == 0))
 
 static const int sdmlog_days_in_month[12] = {
 	31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
@@ -65,6 +77,11 @@ static char *sdmlog_buf;		/* the chunk in memory */
 static int sdmlog_writing;		/* sdmlog_wbuf is being written */
 static struct sdmwl_desc sdmlog_desc;
 
+static inline int sdmlog_is_leap(int year)
+{
+	return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+}
+
 /* the date of time, in seconds since 1970 */
 static void sdmlog_time_to_tm(unsigned int time, struct sdmlog_tm *tm)
 {
@@ -78,7 +95,7 @@ static void sdmlog_time_to_tm(unsigned int time, struct sdmlog_tm *tm)
 	tm->hour = secs / 3600;
 
 	for (year = 1970; ; year++) {
-		len = SDMLOG_IS_LEAP(year) ? 366 : 365;
+		len = sdmlog_is_leap(year) ? 366 : 365;
 		if (days < len)
 			break;
 		days -= len;
@@ -86,7 +103,7 @@ static void sdmlog_time_to_tm(unsigned int time, struct sdmlog_tm *tm)
 	tm->year = year - 1900;
 
 	for (mon = 0; ; mon++) {
-		if (mon == 1 && SDMLOG_IS_LEAP(year))
+		if (mon == 1 && sdmlog_is_leap(year))
 			len = 29;
 		else
 			len = sdmlog_days_in_month[mon];

@@ -120,9 +120,9 @@ DIAG_OBJS := diag.o ethernet.o macaddr.o memtest.o mii.o mmc.o
 MAIN_O := $(O)/main
 MAIN_OBJS := boot_time.o bootprof.o bootprof_auth.o bootprof_sdmwl.o bootprof_sdmwl_nbl.o \
 	bootsel.o fsimage.o initrd.o log.o main.o nbl_exec.o nbl_mach.o nbl_sdmwl.o nblargs.o \
-	nblcfg_sdmwl.o nblver_nblargs.o rtt.o sdm.o sdm_file.o sdm_flash.o sdm_nblargs.o
+	nblcfg_sdmwl.o nblver_nblargs.o rtt.o sdm.o sdm_file.o sdm_flash.o sdm_nblargs.o sdmlog.o
 MAIN_BOOTPROF := bootprof_sdmwl.o
-MAIN_SDMDRV := nblcfg_sdmwl.o sdm.o
+MAIN_SDMDRV := nblcfg_sdmwl.o sdm.o sdmlog.o
 SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
 BOOTPROF := $(SDMDRV)/bootprof
 
