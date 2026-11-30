@@ -6,8 +6,6 @@
 
 #define _GNU_SOURCE
 
-#include "namespace.h"
-
 #include <sys/types.h>
 
 #include <errno.h>

@@ -15,6 +15,8 @@
 #include "sys/pwd_file.h"
 
 struct passwd *getpwuid(uid_t) __attribute__((__weak__));
+/* NetBSD's sources in the library call it by its internal name */
+__strong_alias(_getpwuid,getpwuid)
 
 struct passwd *
 getpwuid(uid_t uid)

@@ -4,8 +4,6 @@
  * thing, -1 with EINVAL that the library does not know the variable.
  */
 
-#include "namespace.h"
-
 #include <sys/types.h>
 #include <sys/resource.h>
 

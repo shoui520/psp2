@@ -13,6 +13,7 @@ LIBC31 := \
 	gen/assert.c gen/basename.c gen/ctype_.c gen/daemon.c gen/dirname.c gen/fnmatch.c \
 	gen/fpclassifyd_ieee754.c gen/fpclassifyf_ieee754.c gen/ftok.c gen/getcwd.c \
 	gen/getgrent.c gen/getgrouplist.c gen/getgroupmembership.c gen/getprogname.c \
+	gen/infinity_ieee754.c gen/infinityf_ieee754.c gen/infinityl_dbl_ieee754.c \
 	gen/initgroups.c gen/isascii.c gen/isatty.c gen/isctype.c gen/isfinited_ieee754.c \
 	gen/isfinitef_ieee754.c gen/isinfd_ieee754.c gen/isinff_ieee754.c gen/isnand_ieee754.c \
 	gen/isnanf_ieee754.c gen/ldexp_ieee754.c gen/nice.c gen/raise.c gen/randomid.c \
@@ -20,6 +21,7 @@ LIBC31 := \
 	gen/utmp.c gen/wait.c gen/wait3.c gen/waitpid.c inet/inet_addr.c inet/inet_makeaddr.c \
 	inet/inet_network.c inet/inet_ntoa.c inet/inet_ntop.c inet/inet_pton.c inet/nsap_addr.c \
 	isc/assertions.c isc/ev_streams.c isc/ev_timers.c locale/__mb_cur_max.c \
+	locale/_def_monetary.c locale/_def_numeric.c locale/_def_time.c \
 	locale/aliasname.c locale/ctypeio.c locale/localeconv.c locale/multibyte_sb.c \
 	locale/setlocale.c locale/setlocale1.c locale/setlocale32.c md/md5c.c \
 	nameser/ns_name.c \
@@ -58,12 +60,14 @@ LIBC31 := \
 	stdlib/lldiv.c stdlib/mrand48.c stdlib/putenv.c stdlib/qsort.c stdlib/rand.c \
 	stdlib/rand_r.c stdlib/random.c stdlib/setenv.c stdlib/srand48.c stdlib/strtoimax.c \
 	stdlib/strtol.c stdlib/strtoll.c stdlib/strtoul.c stdlib/strtoull.c stdlib/strtoumax.c \
-	stdlib/system.c string/__strsignal.c string/bcmp.c string/bcopy.c string/index.c \
-	string/memchr.c string/mempcpy.c string/rindex.c string/strcasecmp.c string/strcat.c string/strcoll.c \
+	stdlib/system.c string/__strsignal.c string/bcmp.c \
+	string/memchr.c string/mempcpy.c string/strcasecmp.c string/strcat.c string/strchr.c \
+	string/strcoll.c \
 	string/strcpy.c string/strcspn.c string/strdup.c string/strlcat.c string/strlcpy.c \
 	string/strncat.c string/strncpy.c string/strpbrk.c string/strrchr.c string/strsep.c \
 	string/strsignal.c string/strspn.c string/strstr.c string/strtok.c string/strtok_r.c \
-	string/strxfrm.c termios/tcgetpgrp.c termios/tcsetpgrp.c thread-stub/thread-stub.c \
+	string/strxfrm.c termios/tcgetpgrp.c termios/tcsetpgrp.c thread-stub/__isthreaded.c \
+	thread-stub/thread-stub.c \
 	time/asctime.c time/difftime.c time/localtime.c time/strftime.c time/strptime.c \
 	yp/yplib.c
 

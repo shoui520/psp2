@@ -38,6 +38,9 @@ int	getservbyport_r(int, const char *, struct servent *, char *, size_t,
 int	getservbyname_r(const char *, const char *, struct servent *, char *, size_t,
 	    struct servent **) WEAK;
 
+/* NetBSD's sources in the library call it by its internal name */
+__strong_alias(_getservbyport_r,getservbyport_r)
+
 static __inline int	servent_result(struct servent *, struct servent *, char *, size_t,
 			    struct servent **);
 

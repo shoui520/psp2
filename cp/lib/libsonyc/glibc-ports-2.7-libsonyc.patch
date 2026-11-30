@@ -48,6 +48,38 @@
 -  __assert_fail (assertion, file, line, NULL);
 +  __assert13 (file, line, NULL, assertion);
  }
+--- a/sysdeps/arm/eabi/aeabi_lcsts.c
++++ b/sysdeps/arm/eabi/aeabi_lcsts.c
+@@ -45,8 +45,9 @@
+ #include <stdio.h>
+ #include <time.h>
+ 
+-#define eabi_constant2(X,Y) const int __aeabi_##X attribute_hidden = Y
+-#define eabi_constant(X) const int __aeabi_##X attribute_hidden = X
++/* libsonyc: the library exports them */
++#define eabi_constant2(X,Y) const int __aeabi_##X = Y
++#define eabi_constant(X) const int __aeabi_##X = X
+ 
+ eabi_constant (EDOM);
+ eabi_constant (ERANGE);
+--- a/sysdeps/arm/eabi/aeabi_math.c
++++ b/sysdeps/arm/eabi/aeabi_math.c
+@@ -35,8 +35,10 @@
+ 
+ #include <math.h>
+ 
+-const double __aeabi_HUGE_VAL attribute_hidden = HUGE_VAL;
+-const long double __aeabi_HUGE_VALL attribute_hidden = HUGE_VALL;
+-const float __aeabi_HUGE_VALF attribute_hidden = HUGE_VALF;
+-const float __aeabi_INFINITY attribute_hidden = INFINITY;
+-const float __aeabi_NAN attribute_hidden = NAN;
++/* libsonyc: the library exports them. NetBSD's <math.h> names objects of the library
++   for the five; the constants are the compiler's */
++const double __aeabi_HUGE_VAL = __builtin_huge_val ();
++const long double __aeabi_HUGE_VALL = __builtin_huge_vall ();
++const float __aeabi_HUGE_VALF = __builtin_huge_valf ();
++const float __aeabi_INFINITY = __builtin_inff ();
++const float __aeabi_NAN = __builtin_nanf ("");
 --- a/sysdeps/arm/eabi/aeabi_mb_cur_max.c
 +++ b/sysdeps/arm/eabi/aeabi_mb_cur_max.c
 @@ -16,10 +16,8 @@
@@ -72,6 +104,27 @@
  }
  
  /* Versions of the above which may assume memory alignment.  */
+--- a/sysdeps/arm/eabi/aeabi_sighandlers.S
++++ b/sysdeps/arm/eabi/aeabi_sighandlers.S
+@@ -38,17 +38,15 @@
+ 
+ #include <sysdep.h>
+ 
++/* libsonyc: the library exports them */
+ 	.global __aeabi_SIG_DFL
+-	.hidden __aeabi_SIG_DFL
+ 	.type __aeabi_SIG_DFL, %function
+ 	.set __aeabi_SIG_DFL, 0
+ 
+ 	.global __aeabi_SIG_IGN
+-	.hidden __aeabi_SIG_IGN
+ 	.type __aeabi_SIG_IGN, %function
+ 	.set __aeabi_SIG_IGN, 1
+ 
+ 	.global __aeabi_SIG_ERR
+-	.hidden __aeabi_SIG_ERR
+ 	.type __aeabi_SIG_ERR, %function
+ 	.set __aeabi_SIG_ERR, -1
 --- a/sysdeps/arm/eabi/find_exidx.c
 +++ b/sysdeps/arm/eabi/find_exidx.c
 @@ -16,51 +16,11 @@

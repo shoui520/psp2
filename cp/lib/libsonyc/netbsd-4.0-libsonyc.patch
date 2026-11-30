@@ -9,6 +9,306 @@
  #define	FTS_OPTIONMASK	0x0ff		/* valid user option mask */
  
  #define	FTS_NAMEONLY	0x100		/* (private) child names only */
+--- a/include/glob.h
++++ b/include/glob.h
+@@ -97,9 +97,10 @@
+ 
+ __BEGIN_DECLS
+ #ifndef __LIBC12_SOURCE__
++/* libsonyc: under their plain names */
+ int	glob(const char * __restrict, int,
+-    int (*)(const char *, int), glob_t * __restrict)	 __RENAME(__glob30);
+-void	globfree(glob_t *)				 __RENAME(__globfree30);
++    int (*)(const char *, int), glob_t * __restrict);
++void	globfree(glob_t *);
+ #endif
+ __END_DECLS
+ 
+--- a/lib/libc/gen/errlist.c
++++ b/lib/libc/gen/errlist.c
+@@ -40,139 +40,150 @@
+ 
+ #include <errno.h>
+ 
+-static const char *const errlist[] = {
+-	"Undefined error: 0",			/*  0 - ENOERROR */
+-	"Operation not permitted",		/*  1 - EPERM */
+-	"No such file or directory",		/*  2 - ENOENT */
+-	"No such process",			/*  3 - ESRCH */
+-	"Interrupted system call",		/*  4 - EINTR */
+-	"Input/output error",			/*  5 - EIO */
+-	"Device not configured",		/*  6 - ENXIO */
+-	"Argument list too long",		/*  7 - E2BIG */
+-	"Exec format error",			/*  8 - ENOEXEC */
+-	"Bad file descriptor",			/*  9 - EBADF */
+-	"No child processes",			/* 10 - ECHILD */
+-	"Resource deadlock avoided",		/* 11 - EDEADLK */
+-	"Cannot allocate memory",		/* 12 - ENOMEM */
+-	"Permission denied",			/* 13 - EACCES */
+-	"Bad address",				/* 14 - EFAULT */
+-	"Block device required",		/* 15 - ENOTBLK */
+-	"Device busy",				/* 16 - EBUSY */
+-	"File exists",				/* 17 - EEXIST */
+-	"Cross-device link",			/* 18 - EXDEV */
+-	"Operation not supported by device",	/* 19 - ENODEV */
+-	"Not a directory",			/* 20 - ENOTDIR */
+-	"Is a directory",			/* 21 - EISDIR */
+-	"Invalid argument",			/* 22 - EINVAL */
+-	"Too many open files in system",	/* 23 - ENFILE */
+-	"Too many open files",			/* 24 - EMFILE */
+-	"Inappropriate ioctl for device",	/* 25 - ENOTTY */
+-	"Text file busy",			/* 26 - ETXTBSY */
+-	"File too large",			/* 27 - EFBIG */
+-	"No space left on device",		/* 28 - ENOSPC */
+-	"Illegal seek",				/* 29 - ESPIPE */
+-	"Read-only file system",		/* 30 - EROFS */
+-	"Too many links",			/* 31 - EMLINK */
+-	"Broken pipe",				/* 32 - EPIPE */
+-
+-/* math software */
+-	"Numerical argument out of domain",	/* 33 - EDOM */
+-	"Result too large or too small",	/* 34 - ERANGE */
+-
+-/* non-blocking and interrupt i/o */
+-	"Resource temporarily unavailable",	/* 35 - EAGAIN */
+-						/* 35 - EWOULDBLOCK */
+-	"Operation now in progress",		/* 36 - EINPROGRESS */
+-	"Operation already in progress",	/* 37 - EALREADY */
+-
+-/* ipc/network software -- argument errors */
+-	"Socket operation on non-socket",	/* 38 - ENOTSOCK */
+-	"Destination address required",		/* 39 - EDESTADDRREQ */
+-	"Message too long",			/* 40 - EMSGSIZE */
+-	"Protocol wrong type for socket",	/* 41 - EPROTOTYPE */
+-	"Protocol option not available",	/* 42 - ENOPROTOOPT */
+-	"Protocol not supported",		/* 43 - EPROTONOSUPPORT */
+-	"Socket type not supported",		/* 44 - ESOCKTNOSUPPORT */
+-	"Operation not supported",		/* 45 - EOPNOTSUPP */
+-	"Protocol family not supported",	/* 46 - EPFNOSUPPORT */
+-						/* 47 - EAFNOSUPPORT */
+-	"Address family not supported by protocol family",
+-	"Address already in use",		/* 48 - EADDRINUSE */
+-	"Can't assign requested address",	/* 49 - EADDRNOTAVAIL */
+-
+-/* ipc/network software -- operational errors */
+-	"Network is down",			/* 50 - ENETDOWN */
+-	"Network is unreachable",		/* 51 - ENETUNREACH */
+-	"Network dropped connection on reset",	/* 52 - ENETRESET */
+-	"Software caused connection abort",	/* 53 - ECONNABORTED */
+-	"Connection reset by peer",		/* 54 - ECONNRESET */
+-	"No buffer space available",		/* 55 - ENOBUFS */
+-	"Socket is already connected",		/* 56 - EISCONN */
+-	"Socket is not connected",		/* 57 - ENOTCONN */
+-	"Can't send after socket shutdown",	/* 58 - ESHUTDOWN */
+-	"Too many references: can't splice",	/* 59 - ETOOMANYREFS */
+-	"Operation timed out",			/* 60 - ETIMEDOUT */
+-	"Connection refused",			/* 61 - ECONNREFUSED */
+-
+-	"Too many levels of symbolic links",	/* 62 - ELOOP */
+-	"File name too long",			/* 63 - ENAMETOOLONG */
+-
+-/* should be rearranged */
+-	"Host is down",				/* 64 - EHOSTDOWN */
+-	"No route to host",			/* 65 - EHOSTUNREACH */
+-	"Directory not empty",			/* 66 - ENOTEMPTY */
+-
+-/* quotas & mush */
+-	"Too many processes",			/* 67 - EPROCLIM */
+-	"Too many users",			/* 68 - EUSERS */
+-	"Disc quota exceeded",			/* 69 - EDQUOT */
+-
+-/* Network File System */
+-	"Stale NFS file handle",		/* 70 - ESTALE */
+-	"Too many levels of remote in path",	/* 71 - EREMOTE */
+-	"RPC struct is bad",			/* 72 - EBADRPC */
+-	"RPC version wrong",			/* 73 - ERPCMISMATCH */
+-	"RPC prog. not avail",			/* 74 - EPROGUNAVAIL */
+-	"Program version wrong",		/* 75 - EPROGMISMATCH */
+-	"Bad procedure for program",		/* 76 - EPROCUNAVAIL */
+-
+-	"No locks available",			/* 77 - ENOLCK */
+-	"Function not implemented",		/* 78 - ENOSYS */
++/*
++ * libsonyc: the errors are Linux's, by Linux's numbers (<asm-generic/errno.h>), and the
++ * list has the names NetBSD had for it before as weak ones.
++ */
++#ifdef __weak_alias
++__weak_alias(_sys_errlist, sys_errlist)
++__weak_alias(__sys_errlist, sys_errlist)
++__weak_alias(_sys_nerr, sys_nerr)
++__weak_alias(__sys_nerr, sys_nerr)
++#endif
+ 
+-	"Inappropriate file type or format",	/* 79 - EFTYPE */
+-	"Authentication error",			/* 80 - EAUTH */
+-	"Need authenticator",			/* 81 - ENEEDAUTH */
+-
+-/* SystemV IPC */
+-	"Identifier removed",			/* 82 - EIDRM */
+-	"No message of desired type",		/* 83 - ENOMSG */
+-						/* 84 - EOVERFLOW */
+-	"Value too large to be stored in data type",
+-
+-/* Wide/multibyte-character handling, ISO/IEC 9899/AMD1:1995 */
+-	"Illegal byte sequence",		/* 85 - EILSEQ */
+-
+-/* Base, Realtime, Threads or Thread Priority Scheduling option errors */
+-	"Not supported",			/* 86 - ENOTSUP */
+-
+-/* Realtime option errors */
+-	"Operation Canceled",			/* 87 - ECANCELED */
+-
+-/* Realtime, XSI STREAMS option errors */
+-	"Bad or Corrupt message",		/* 88 - EBADMSG */
+-
+-/* XSI STREAMS option errors  */
+-	"No message available",			/* 89 - ENODATA */
+-	"No STREAM resources",			/* 90 - ENOSR */
+-	"Not a STREAM",				/* 91 - ENOSTR */
+-	"STREAM ioctl timeout",			/* 92 - ETIME */
+-
+-/* File system extended attribute errors */
+-	"Attribute not found",			/* 93 - ENOATTR */
+-
+-	"Multihop attempted",			/* 94 - EMULTIHOP */
+-	"Link has been severed",		/* 95 - ENOLINK */
+-	"Protocol error"			/* 96 - EPROTO */
++static const char *const errlist[] = {
++	"Success",				/*   0 - no error */
++	"Operation not permitted",		/*   1 - EPERM */
++	"No such file or directory",		/*   2 - ENOENT */
++	"No such process",			/*   3 - ESRCH */
++	"Interrupted system call",		/*   4 - EINTR */
++	"Input/output error",			/*   5 - EIO */
++	"No such device or address",		/*   6 - ENXIO */
++	"Argument list too long",		/*   7 - E2BIG */
++	"Exec format error",			/*   8 - ENOEXEC */
++	"Bad file descriptor",			/*   9 - EBADF */
++	"No child processes",			/*  10 - ECHILD */
++	"Resource temporarily unavailable",	/*  11 - EAGAIN */
++	"Cannot allocate memory",		/*  12 - ENOMEM */
++	"Permission denied",			/*  13 - EACCES */
++	"Bad address",				/*  14 - EFAULT */
++	"Block device required",		/*  15 - ENOTBLK */
++	"Device or resource busy",		/*  16 - EBUSY */
++	"File Exists",				/*  17 - EEXIST */
++	"Invalid cross-device link",		/*  18 - EXDEV */
++	"No such device",			/*  19 - ENODEV */
++	"Not a directory",			/*  20 - ENOTDIR */
++	"Is a directory",			/*  21 - EISDIR */
++	"Invalid argument",			/*  22 - EINVAL */
++	"Too many open files in system",	/*  23 - ENFILE */
++	"Too many open files",			/*  24 - EMFILE */
++	"Inappropriate ioctl for device",	/*  25 - ENOTTY */
++	"Text file busy",			/*  26 - ETXTBSY */
++	"File too large",			/*  27 - EFBIG */
++	"No space left on device",		/*  28 - ENOSPC */
++	"Illegal seek",				/*  29 - ESPIPE */
++	"Read-only file system",		/*  30 - EROFS */
++	"Too many links",			/*  31 - EMLINK */
++	"Broken pipe",				/*  32 - EPIPE */
++	"Numerical argument out of domain",	/*  33 - EDOM */
++	"Numerical result out of range",	/*  34 - ERANGE */
++	"No locks available",			/*  35 - EDEADLK */
++	"File name too long",			/*  36 - ENAMETOOLONG */
++	"File locking deadlock error",		/*  37 - ENOLCK */
++	"Function not implemented",		/*  38 - ENOSYS */
++	"Directory not empty",			/*  39 - ENOTEMPTY */
++	"Too many symbolic links encountered",	/*  40 - ELOOP */
++	"Operation would block",		/*  41 - unused */
++	"No message of desired type",		/*  42 - ENOMSG */
++	"Identifier removed",			/*  43 - EIDRM */
++	"Channel number out of range",		/*  44 - ECHRNG */
++	"Level 2 not synchronized",		/*  45 - EL2NSYNC */
++	"Level 3 halted",			/*  46 - EL3HLT */
++	"Level 3 reset",			/*  47 - EL3RST */
++	"Link number out of range",		/*  48 - ELNRNG */
++	"Protocol driver not attached",		/*  49 - EUNATCH */
++	"No CSI structure available",		/*  50 - ENOCSI */
++	"Level 2 halted",			/*  51 - EL2HLT */
++	"Invalid exchange",			/*  52 - EBADE */
++	"Invalid request descriptor",		/*  53 - EBADR */
++	"Exchange full",			/*  54 - EXFULL */
++	"No anode",				/*  55 - ENOANO */
++	"Invalid request code",			/*  56 - EBADRQC */
++	"Invalid slot",				/*  57 - EBADSLT */
++	"File locking deadlock error",		/*  58 - unused */
++	"Bad font file format",			/*  59 - EBFONT */
++	"Device not a stream",			/*  60 - ENOSTR */
++	"No data available",			/*  61 - ENODATA */
++	"Timer expired",			/*  62 - ETIME */
++	"Out of streams resources",		/*  63 - ENOSR */
++	"Machine is not on the network",	/*  64 - ENONET */
++	"Package not installed",		/*  65 - ENOPKG */
++	"Object is remote",			/*  66 - EREMOTE */
++	"Link has been severed",		/*  67 - ENOLINK */
++	"Advertise error",			/*  68 - EADV */
++	"Srmount error",			/*  69 - ESRMNT */
++	"Communication error on send",		/*  70 - ECOMM */
++	"Protocol error",			/*  71 - EPROTO */
++	"Multihop attempted",			/*  72 - EMULTIHOP */
++	"RFS specific error",			/*  73 - EDOTDOT */
++	"Bad message",				/*  74 - EBADMSG */
++	"Value too large for defined data type",	/*  75 - EOVERFLOW */
++	"Name not unique on network",		/*  76 - ENOTUNIQ */
++	"File descriptor in bad state",		/*  77 - EBADFD */
++	"Remote address changed",		/*  78 - EREMCHG */
++	"Can not access a needed shared library",	/*  79 - ELIBACC */
++	"Accessing a corrupted shared library",	/*  80 - ELIBBAD */
++	".lib section in a.out corrupted",	/*  81 - ELIBSCN */
++	"Attempting to link in too many shared libraries",	/*  82 - ELIBMAX */
++	"Cannot exec a shared library directly",	/*  83 - ELIBEXEC */
++	"Invalid or incomplete multibyte or wide character",	/*  84 - EILSEQ */
++	"Interrupted system call should be restarted",	/*  85 - ERESTART */
++	"Streams pipe error",			/*  86 - ESTRPIPE */
++	"Too many users",			/*  87 - EUSERS */
++	"Socket operation on non-socket",	/*  88 - ENOTSOCK */
++	"Destination address required",		/*  89 - EDESTADDRREQ */
++	"Message too long",			/*  90 - EMSGSIZE */
++	"Protocol wrong type for socket",	/*  91 - EPROTOTYPE */
++	"Protocol not available",		/*  92 - ENOPROTOOPT */
++	"Protocol not supported",		/*  93 - EPROTONOSUPPORT */
++	"Socket type not supported",		/*  94 - ESOCKTNOSUPPORT */
++	"Operation not supported",		/*  95 - EOPNOTSUPP */
++	"Protocol family not supported",	/*  96 - EPFNOSUPPORT */
++	"Address family not supported by protocol",	/*  97 - EAFNOSUPPORT */
++	"Address already in use",		/*  98 - EADDRINUSE */
++	"Cannot assign requested address",	/*  99 - EADDRNOTAVAIL */
++	"Network is down",			/* 100 - ENETDOWN */
++	"Network is unreachable",		/* 101 - ENETUNREACH */
++	"Network dropped connection because of reset",	/* 102 - ENETRESET */
++	"Software caused connection abort",	/* 103 - ECONNABORTED */
++	"Connection reset by peer",		/* 104 - ECONNRESET */
++	"No buffer space available",		/* 105 - ENOBUFS */
++	"Transport endpoint is already connected",	/* 106 - EISCONN */
++	"Transport endpoint is not connected",	/* 107 - ENOTCONN */
++	"Cannot send after transport endpoint shutdown",	/* 108 - ESHUTDOWN */
++	"Too many references: cannot splice",	/* 109 - ETOOMANYREFS */
++	"Connection timed out",			/* 110 - ETIMEDOUT */
++	"Connection refused",			/* 111 - ECONNREFUSED */
++	"Host is down",				/* 112 - EHOSTDOWN */
++	"No route to host",			/* 113 - EHOSTUNREACH */
++	"Operation already in progress",	/* 114 - EALREADY */
++	"Operation now in progress",		/* 115 - EINPROGRESS */
++	"Stale NFS file handle",		/* 116 - ESTALE */
++	"Structure needs cleaning",		/* 117 - EUCLEAN */
++	"Not a XENIX named type file",		/* 118 - ENOTNAM */
++	"No XENIX semaphores available",	/* 119 - ENAVAIL */
++	"Is a named type file",			/* 120 - EISNAM */
++	"Remote I/O error",			/* 121 - EREMOTEIO */
++	"Disk quota exceeded",			/* 122 - EDQUOT */
++	"No medium found ",			/* 123 - ENOMEDIUM */
++	"Wrong medium type ",			/* 124 - EMEDIUMTYPE */
++	"Operation Canceled ",			/* 125 - ECANCELED */
++	"Required key not available ",		/* 126 - ENOKEY */
++	"Key has expired",			/* 127 - EKEYEXPIRED */
++	"Key has been revoked ",		/* 128 - EKEYREVOKED */
++	"Key was rejected by service",		/* 129 - EKEYREJECTED */
++	"Owner died",				/* 130 - EOWNERDEAD */
++	"State not recoverable"			/* 131 - ENOTRECOVERABLE */
+ };
+ 
+ const int sys_nerr = sizeof(errlist) / sizeof(errlist[0]);
 --- a/lib/libc/gen/fts.c
 +++ b/lib/libc/gen/fts.c
 @@ -55,9 +55,7 @@
@@ -55,7 +355,20 @@
  		p->fts_nlink = sbp->st_nlink;
 --- a/lib/libc/gen/glob.c
 +++ b/lib/libc/gen/glob.c
-@@ -82,6 +82,8 @@
+@@ -67,6 +67,12 @@
+ #include <sys/param.h>
+ #include <sys/stat.h>
+ 
++/* libsonyc: glob() and globfree() under their plain names, weak */
++#ifdef __weak_alias
++__weak_alias(glob,_glob)
++__weak_alias(globfree,_globfree)
++#endif
++
+ #include <assert.h>
+ #include <ctype.h>
+ #include <dirent.h>
+@@ -82,6 +88,8 @@
  #define NO_GETPW_R
  #endif
  
@@ -76,7 +389,16 @@
  
 --- a/lib/libc/stdlib/unsetenv.c
 +++ b/lib/libc/stdlib/unsetenv.c
-@@ -57,7 +57,7 @@
+@@ -53,11 +53,16 @@
+ 
+ extern char **environ;
+ 
++/* libsonyc: the public name is a weak one */
++#ifdef __weak_alias
++__weak_alias(unsetenv,_unsetenv)
++#endif
++
+ /*
   * unsetenv(name) --
   *	Delete environmental variable "name".
   */
@@ -85,7 +407,7 @@
  unsetenv(name)
  	const char *name;
  {
-@@ -68,7 +68,7 @@
+@@ -68,7 +73,7 @@
  
  	if (name == NULL || *name == '\0' || strchr(name, '=') != NULL) {
  		errno = EINVAL;
@@ -94,10 +416,90 @@
  	}
  
  	rwlock_wrlock(&__environ_lock);
-@@ -77,6 +77,4 @@
+@@ -77,6 +82,4 @@
  			if (!(*p = *(p + 1)))
  				break;
  	rwlock_unlock(&__environ_lock);
 -
 -	return 0;
  }
+--- a/lib/libc/include/namespace.h
++++ b/lib/libc/include/namespace.h
+@@ -49,14 +49,12 @@
+ #ifdef _REENTRANT
+ #define fileno		_fileno
+ #endif /* _REENTRANT */
+-#define fork		_fork
+ #define fseeko		_fseeko
+ #define ftello		_ftello
+ #define getcontext	_getcontext
+ #define getenv_r	_getenv_r
+ #define inet_aton	_inet_aton
+ #define inet_pton	_inet_pton
+-#define pipe		_pipe
+ #define sbrk		_sbrk
+ #define strerror_r	_strerror_r
+ #define strlcat		_strlcat
+@@ -67,11 +65,13 @@
+ #define strtoll		_strtoll
+ #define strtoull	_strtoull
+ #define strtoumax	_strtoumax
++/* libsonyc: scandir, wait, waitpid (the library's slibc_ functions), sysconf, and the
++   system calls the library makes by a stub of its own or of glibc's (fork, pipe, kill,
++   lseek, mmap, send) and tcgetattr have their plain names */
+ #define sys_errlist	_sys_errlist
+ #define sys_nerr	_sys_nerr
+ #define sys_siglist	_sys_siglist
+ #define	sys_nsig	_sys_nsig
+-#define sysconf		__sysconf
+ #define verr		_verr
+ #define verrx		_verrx
+ #define vwarn		_vwarn
+@@ -403,7 +403,6 @@
+ #define innetgr			_innetgr
+ #define isatty			_isatty
+ #define jrand48			_jrand48
+-#define kill			_kill
+ #define l64a			_l64a
+ #define l64a_r			_l64a_r
+ #define lcong48			_lcong48
+@@ -412,10 +411,8 @@
+ #define localtime_r		_localtime_r
+ #define lockf			_lockf
+ #define lrand48			_lrand48
+-#define lseek			_lseek
+ #define mergesort		_mergesort
+ #define mkstemp			_mkstemp
+-#define mmap			_mmap
+ #define mpool_close		_mpool_close
+ #define mpool_filter		_mpool_filter
+ #define mpool_get		_mpool_get
+@@ -485,10 +482,8 @@
+ #define rpcb_taddr2uaddr	_rpcb_taddr2uaddr
+ #define rpcb_uaddr2taddr	_rpcb_uaddr2taddr
+ #define rpcb_unset		_rpcb_unset
+-#define scandir			_scandir
+ #define seed48			_seed48
+ #define seekdir			_seekdir
+-#define send			_send
+ #define setdomainname		_setdomainname
+ #define setenv			_setenv
+ #define setfsent		_setfsent
+@@ -594,7 +589,6 @@
+ #define tcdrain			_tcdrain
+ #define tcflow			_tcflow
+ #define tcflush			_tcflush
+-#define tcgetattr		_tcgetattr
+ #define tcgetpgrp		_tcgetpgrp
+ #define tcgetsid		_tcgetsid
+ #define tcsendbreak		_tcsendbreak
+@@ -630,9 +624,7 @@
+ #define vsyslog			_vsyslog
+ #define vsyslog_r		_vsyslog_r
+ #define vsyslog_ss		_vsyslog_ss
+-#define wait			_wait
+ #define wait3			_wait3
+-#define waitpid			_waitpid
+ #define wcscasecmp		_wcscasecmp
+ #define wcsdup			_wcsdup
+ #define wcsncasecmp		_wcsncasecmp

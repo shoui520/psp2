@@ -11,6 +11,8 @@
 #include <unistd.h>
 
 int gethostname(char *, size_t) __attribute__((__weak__));
+/* NetBSD's sources in the library call it by its internal name */
+__strong_alias(_gethostname,gethostname)
 
 int
 gethostname(char *name, size_t len)

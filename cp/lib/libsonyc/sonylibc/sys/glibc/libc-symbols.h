@@ -12,6 +12,7 @@
 
 /* pointers are plain ones (glibc's <bp-checks.h>) */
 #define __ptrvalue(pointer)	(pointer)
+#define attribute_hidden	__attribute__ ((visibility ("hidden")))
 
 /* glibc's own sources see all of its declarations */
 #define _GNU_SOURCE	1

@@ -15,6 +15,8 @@
 #include "sys/pwd_file.h"
 
 struct passwd *getpwnam(const char *) __attribute__((__weak__));
+/* NetBSD's sources in the library call it by its internal name */
+__strong_alias(_getpwnam,getpwnam)
 
 struct passwd *
 getpwnam(const char *name)

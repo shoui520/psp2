@@ -92,4 +92,21 @@ name `sigsetjmp` (glibc's is `__sigsetjmp`, with `sigsetjmp` a macro), and the o
 restores them the name `__longjmp_registers`, hidden (see `contrib/cp/glibc-2.7`). All four
 build to the library's bytes; the C halves are glibc's `setjmp/sigjmp.c` and `longjmp.c`.
 
+The ARM EABI's portability constants of the library (0x79f88-0x7a00c: `__aeabi_EDOM`,
+`__aeabi_JMP_BUF_SIZE`, the `LC_`, signal and `<stdio.h>` values, `__aeabi_HUGE_VAL`,
+`__aeabi_NAN`, ...) and its `__aeabi_SIG_DFL`, `__aeabi_SIG_IGN` and `__aeabi_SIG_ERR`
+(absolute 0, 1, -1) are those of `sysdeps/arm/eabi`:
+
+| file | sha256 |
+|---|---|
+| `aeabi_lcsts.c` | be8bce45ba139a943f51c88983b15b3d6caec8899c7d70f2392a3aaa69dac286 |
+| `aeabi_math.c` | 7b2190ecbe8f7ee7c1fa31b2ee5d4f743ee431b814303a9d23728d9b25489c33 |
+| `aeabi_sighandlers.S` | e70d213233a6deacefd14e34f940308fcf851f2a10368f0325677cc6e7497c21 |
+
+glibc keeps them hidden; the library exports them, which is the patch's change. Built against
+the library's NetBSD headers they give the library's values (`ERANGE` 34, `EILSEQ` 84,
+`MB_LEN_MAX` 32, `TMP_MAX` 308915776, a `jmp_buf` of 50 doublewords, ...); `aeabi_math.c`'s
+five are written with the compiler's constants, since NetBSD's `<math.h>` names objects of
+the library for them. All compare equal to the library's.
+
 License: the GNU Lesser General Public License 2.1 or later (`LICENSE`).

@@ -25,6 +25,11 @@
 #define lstat		lstat64
 #define fstat		fstat64
 
+/* the directories are opened and marked by the 64-bit calls */
+#define open		open64
+#define fcntl		fcntl64
+int	fcntl64(int, int, ...);
+
 /* the directories are read with 64-bit entries too */
 #define dirent		dirent64
 #undef readdir

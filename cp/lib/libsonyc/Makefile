@@ -226,8 +226,9 @@ $(foreach s,$(SONYLIBC),$(eval $(call SONYLIBC_RULE,$(s))))
 
 # glibc's own C sources in the library (the ARM EABI's helpers, the unwinder's table
 # search), with glibc's symbol macros read first as its build does (libc-symbols.h)
-GLIBC_EABI := aeabi_assert.c aeabi_errno_addr.c aeabi_localeconv.c aeabi_mb_cur_max.c \
-	aeabi_memclr.c aeabi_memcpy.c aeabi_memmove.c aeabi_memset.c find_exidx.c
+GLIBC_EABI := aeabi_assert.c aeabi_errno_addr.c aeabi_lcsts.c aeabi_localeconv.c \
+	aeabi_math.c aeabi_mb_cur_max.c aeabi_memclr.c aeabi_memcpy.c aeabi_memmove.c \
+	aeabi_memset.c aeabi_sighandlers.S find_exidx.c
 define GLIBC_EABI_RULE
 $(OBJ)/$(basename $(1)).o: $(SRCGLIBC)/.patched $(SRC)/.patched $(SRC40)/.patched \
 		$(INC)/.installed $(wildcard sonylibc/sys/glibc/*.h)
@@ -250,9 +251,12 @@ LIBC_OBJS += $(OBJ)/sigaction.o
 
 # glibc 2.7's getlogin(), password file lock, getifaddrs() and interface name functions
 # (over netlink), host2netname(), rexec_af(), siglongjmp() and the signal mask's half of
-# sigsetjmp(), with the library's changes
-GLIBC27_OBJS := $(addprefix $(OBJ)/,getlogin.o if_index.o ifaddrs.o lckpwdf.o \
-	longjmp.o netname.o rexec_af.o sigjmp.o)
+# sigsetjmp(), and the C locale's character tables behind __ctype_b, __ctype_tolower and
+# __ctype_toupper, with the library's changes
+GLIBC27_OBJS := $(addprefix $(OBJ)/,C-ctype.o ctype-info.o getlogin.o if_index.o \
+	ifaddrs.o lckpwdf.o longjmp.o netname.o rexec_af.o sigjmp.o)
+$(OBJ)/C-ctype.o: GLIBC27_SRC := locale/C-ctype.c
+$(OBJ)/ctype-info.o: GLIBC27_SRC := ctype/ctype-info.c
 $(OBJ)/rexec_af.o: GLIBC27_SRC := inet/rexec.c
 $(OBJ)/longjmp.o: GLIBC27_SRC := setjmp/longjmp.c
 $(OBJ)/sigjmp.o: GLIBC27_SRC := setjmp/sigjmp.c
@@ -300,11 +304,12 @@ $(OBJ)/sys/cerror.o: $(SRC)/.patched $(INC)/.installed
 # The calls that are not such stubs are the GNU C Library's, built with the library's macros
 # for glibc's (sonylibc/sys/glibc).
 $(SRCGLIBC27)/.patched: glibc-2.7-libsonyc.patch \
-		$(shell find $(GLIBC)/inet/rexec.c $(GLIBC)/setjmp $(GLIBC)/shadow \
-			$(GLIBC)/sunrpc $(GLIBC)/sysdeps -type f)
+		$(shell find $(GLIBC)/ctype $(GLIBC)/inet/rexec.c $(GLIBC)/locale \
+			$(GLIBC)/setjmp $(GLIBC)/shadow $(GLIBC)/sunrpc $(GLIBC)/sysdeps -type f)
 	mkdir -p $(SRCGLIBC27)/inet
 	cp -a $(GLIBC)/inet/rexec.c $(SRCGLIBC27)/inet/
-	cp -a $(GLIBC)/setjmp $(GLIBC)/shadow $(GLIBC)/sunrpc $(GLIBC)/sysdeps $(SRCGLIBC27)/
+	cp -a $(GLIBC)/ctype $(GLIBC)/locale $(GLIBC)/setjmp $(GLIBC)/shadow $(GLIBC)/sunrpc \
+		$(GLIBC)/sysdeps $(SRCGLIBC27)/
 	cd $(SRCGLIBC27) && patch -s --strip=1 < $(CURDIR)/glibc-2.7-libsonyc.patch
 	touch $@
 

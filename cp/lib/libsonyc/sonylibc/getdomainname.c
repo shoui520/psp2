@@ -9,6 +9,8 @@
 #include <unistd.h>
 
 int getdomainname(char *, size_t) __attribute__((__weak__));
+/* NetBSD's sources in the library call it by its internal name */
+__strong_alias(_getdomainname,getdomainname)
 
 int
 getdomainname(char *name, size_t len)

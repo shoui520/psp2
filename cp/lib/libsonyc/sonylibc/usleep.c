@@ -8,6 +8,8 @@
 #include <unistd.h>
 
 int	usleep(useconds_t) __attribute__((__weak__));
+/* NetBSD's sources in the library call it by its internal name */
+__strong_alias(_usleep,usleep)
 
 int
 usleep(useconds_t useconds)

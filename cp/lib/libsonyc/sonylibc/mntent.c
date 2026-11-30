@@ -4,8 +4,6 @@
  * cuts the line where it lies, in the one buffer the library has for it.
  */
 
-#include "namespace.h"
-
 #include <sys/types.h>
 
 #include <stdio.h>

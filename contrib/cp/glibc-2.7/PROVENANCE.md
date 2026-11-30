@@ -81,14 +81,25 @@ name `__longjmp_registers` (ours: the library has no name for it; the compiler t
 `__longjmp` for a function that does not return and would not jump to it as the library
 does). Both compile to the library's bytes (0x18ad0, 0x18b1c).
 
+The three tables behind the library's `__ctype_b`, `__ctype_tolower` and `__ctype_toupper`
+(0x79088, 0x79388, 0x79988: 384 entries each, the classes as 16-bit words, the two maps as
+32-bit ones with -1 for EOF) are the C locale's of `locale/C-ctype.c` (sha256
+0b208562e9300aac9af31b440b1c3db02d36cbe540663dae3dac65c69b141a1f), byte for byte, and the
+pointers (0x8bd34, 128 entries into each) those of `ctype/ctype-info.c` (sha256
+bf492b072a3ee6afc1120d325fe5d0030ed3bf77ef1cf2fac8d29f0e3e4072df), from the same archive,
+pristine here. The library's character functions are NetBSD's; these are there for programs
+built against glibc's old interface. The patch keeps the three tables, in the library's order
+(classes, lower, upper), and the three pointers as plain symbols, and takes out the rest of
+the locale's data and the wide-character pointers, which the library does not have.
+
 Kept: `inet/arpa/tftp.h`, `sysdeps/unix/sysv/linux/kernel_sigaction.h`,
 `sysdeps/unix/getlogin.c`, `shadow/lckpwdf.c`, `sysdeps/unix/sysv/linux/ifaddrs.c`,
 `if_index.c` and `netlinkaccess.h`, `sunrpc/netname.c`, `inet/rexec.c`, `setjmp/sigjmp.c`,
-`setjmp/longjmp.c`. Left out: every other file of the release.
+`setjmp/longjmp.c`, `locale/C-ctype.c`, `ctype/ctype-info.c`. Left out: every other file of the release.
 
 Built by the NBL build (`cp/nbl/Makefile`), which puts `inet` on libsa's include path, and
 by `cp/lib/libsonyc/Makefile` for `sigaction`, `getlogin`, `lckpwdf`, `ifaddrs`,
-`if_index`, `netname`, `rexec_af`, `sigjmp` and `longjmp`.
+`if_index`, `netname`, `rexec_af`, `sigjmp`, `longjmp`, `C-ctype` and `ctype-info`.
 
 License: `inet/arpa/tftp.h`, the BSD license in the file (University of California);
 `kernel_sigaction.h`, the LGPL as said above.
