@@ -130,7 +130,7 @@ BOOTPROF := $(SDMDRV)/bootprof
 # the drivers, after NBL's own files: dev/ (the UART and the LAN9118), with NetBSD's
 # mii_bitbang.c (sys/dev/mii, built in the patched tree)
 DEV_O := $(O)/dev
-DEV_OBJS := 16550.o mii_bitbang.o
+DEV_OBJS := 16550.o if_lan9118.o mii_bitbang.o
 DEV_NETBSD := mii_bitbang.o
 
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \

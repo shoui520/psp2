@@ -109,6 +109,9 @@ void	udelay __P((u_int));
 void	nbl_invoke_linux __P((u_long, char *));
 void	nbl_invoke_user __P((void));
 
+/* target.c's: the board's type (0 and 1 have the LAN9118) */
+int	target_get_type __P((void));
+
 /* platform.c's */
 int	platform_check_target __P((int));
 
