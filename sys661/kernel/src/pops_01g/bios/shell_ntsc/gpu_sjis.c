@@ -44,7 +44,12 @@ _sjis2index(u_short code)
 {
 	u_short tmp = code;
 	u_char b[2];
+#ifdef PAL_SHELL
+	u_char idx;
+	int ret;
+#else
 	int idx;
+#endif
 
 	bcopy(&tmp, b, 2);
 	switch (b[1]) {
@@ -65,7 +70,12 @@ _sjis2index(u_short code)
 			idx = 6;
 		else
 			return -1;
+#ifdef PAL_SHELL
+		ret = tmp - g_nonKanjiTbl[idx].base + g_nonKanjiTbl[idx].offset;
+		break;
+#else
 		return tmp - g_nonKanjiTbl[idx].base + g_nonKanjiTbl[idx].offset;
+#endif
 	case 0x82:
 		if (b[0] >= 0x4f && b[0] <= 0x58)
 			idx = 7;
@@ -77,7 +87,12 @@ _sjis2index(u_short code)
 			idx = 10;
 		else
 			return -1;
+#ifdef PAL_SHELL
+		ret = tmp - g_nonKanjiTbl[idx].base + g_nonKanjiTbl[idx].offset;
+		break;
+#else
 		return tmp - g_nonKanjiTbl[idx].base + g_nonKanjiTbl[idx].offset;
+#endif
 	case 0x83:
 		if (b[0] >= 0x40 && b[0] <= 0x7e)
 			idx = 11;
@@ -89,7 +104,12 @@ _sjis2index(u_short code)
 			idx = 14;
 		else
 			return -1;
+#ifdef PAL_SHELL
+		ret = tmp - g_nonKanjiTbl[idx].base + g_nonKanjiTbl[idx].offset;
+		break;
+#else
 		return tmp - g_nonKanjiTbl[idx].base + g_nonKanjiTbl[idx].offset;
+#endif
 	case 0x84:
 		if (b[0] >= 0x40 && b[0] <= 0x60)
 			idx = 15;
@@ -101,7 +121,12 @@ _sjis2index(u_short code)
 			idx = 18;
 		else
 			return -1;
+#ifdef PAL_SHELL
+		ret = tmp - g_nonKanjiTbl[idx].base + g_nonKanjiTbl[idx].offset;
+		break;
+#else
 		return tmp - g_nonKanjiTbl[idx].base + g_nonKanjiTbl[idx].offset;
+#endif
 	case 0x85:
 		if (b[0] >= 0x40 && b[0] <= 0x44)
 			idx = 0;
@@ -119,7 +144,12 @@ _sjis2index(u_short code)
 			idx = 6;
 		else
 			return -1;
+#ifdef PAL_SHELL
+		ret = tmp - g_extTbl[idx].base + g_extTbl[idx].offset;
+		break;
+#else
 		return tmp - g_extTbl[idx].base + g_extTbl[idx].offset;
+#endif
 	case 0x86:
 		if (b[0] >= 0x40 && b[0] <= 0x41)
 			idx = 7;
@@ -141,7 +171,12 @@ _sjis2index(u_short code)
 			idx = 15;
 		else
 			return -1;
+#ifdef PAL_SHELL
+		ret = tmp - g_extTbl[idx].base + g_extTbl[idx].offset;
+		break;
+#else
 		return tmp - g_extTbl[idx].base + g_extTbl[idx].offset;
+#endif
 	case 0x87:
 		if (b[0] >= 0x40 && b[0] <= 0x5a)
 			idx = 16;
@@ -151,8 +186,28 @@ _sjis2index(u_short code)
 			idx = 18;
 		else
 			return -1;
+#ifdef PAL_SHELL
+		ret = tmp - g_extTbl[idx].base + g_extTbl[idx].offset;
+		break;
+#else
 		return tmp - g_extTbl[idx].base + g_extTbl[idx].offset;
+#endif
 	default:
+#ifdef PAL_SHELL
+		if (b[1] > 0x98 || (b[1] == 0x98 && b[0] > 0x72) ||
+		    b[1] < 0x88 || (b[1] == 0x88 && b[0] < 0x9f) ||
+		    b[0] > 0xfc)
+			return -1;
+		if (b[0] < 0x40 || b[0] == 0x7f)
+			return -1;
+		{
+			int t = (b[1] - 0x88) * 2;
+			int d = (b[0] < 0x7f);
+			idx = t - d;
+		}
+		ret = tmp - g_kanjiTbl[idx].base + g_kanjiTbl[idx].offset;
+		break;
+#else
 		if (b[1] > 0x98 || (b[1] == 0x98 && b[0] > 0x72) ||
 		    b[1] < 0x88 || (b[1] == 0x88 && b[0] < 0x9f) ||
 		    b[0] > 0xfc || b[0] < 0x40 || b[0] == 0x7f)
@@ -163,5 +218,9 @@ _sjis2index(u_short code)
 		else
 			idx = (u_char)idx;
 		return tmp - g_kanjiTbl[idx].base + g_kanjiTbl[idx].offset;
+#endif
 	}
+#ifdef PAL_SHELL
+	return ret;
+#endif
 }

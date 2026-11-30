@@ -69,14 +69,83 @@ static volatile u_short *g_iMask = (volatile u_short *)0x1f801074;
 static volatile u_long *g_dpcr = (volatile u_long *)0x1f8010f0;
 static int g_intrTimeout = 0;
 
+#ifdef PAL_SHELL
+int
+ResetCallback(void)
+{
+	return (int)g_cbPtr->start_intr();
+}
+
+intr_fn
+InterruptCallback(int irq, intr_fn fn)
+{
+	return g_cbPtr->intr_cb(irq, fn);
+}
+
+int
+DMACallback(int ch, intr_fn fn)
+{
+	return g_cbPtr->dma_cb(ch, fn);
+}
+
+intr_fn
+VSyncCallback(intr_fn fn)
+{
+	return g_cbPtr->vsync_cb(4, fn);
+}
+
+intr_fn
+VSyncCallbacks(int ch, intr_fn fn)
+{
+	return g_cbPtr->vsync_cb(ch, fn);
+}
+
+int
+StopCallback(void)
+{
+	return (int)g_cbPtr->stop_intr();
+}
+
+int
+RestartCallback(void)
+{
+	return (int)g_cbPtr->restart_intr();
+}
+
+int
+CheckCallback(void)
+{
+	return g_intrEnv.in_intr;
+}
+
+u_long
+GetIntrMask(void)
+{
+	return *g_iMask;
+}
+
+u_long
+SetIntrMask(u_long mask)
+{
+	u_long old = *g_iMask;
+
+	*g_iMask = mask;
+	return old;
+}
+#endif
+
 static void *
 startIntr(void)
 {
 	if (g_intrEnv.active != 0)
 		return 0;
 
+#ifdef PAL_SHELL
+	*g_iStat = *g_iMask = 0;
+#else
 	*g_iMask = 0;
 	*g_iStat = *g_iMask;
+#endif
 	*g_dpcr = 0x33333333;
 	memclr((u_long *)&g_intrEnv, sizeof(g_intrEnv) / 4);
 
@@ -106,7 +175,11 @@ trapIntr(void)
 
 	g_intrEnv.in_intr = 1;
 	while ((pending = g_intrEnv.mask & *g_iStat & *g_iMask) != 0) {
+#ifdef PAL_SHELL
+		for (i = 0; pending != 0 && i < 11; i++, pending >>= 1) {
+#else
 		for (i = 0; pending != 0 && i < 11; pending >>= 1, i++) {
+#endif
 			if (pending & 1) {
 				*g_iStat = ~(1 << i);
 				if (g_intrEnv.cb[i] != 0)
@@ -136,6 +209,33 @@ setIntrCallback(int irq, intr_fn fn)
 	u_long mask;
 
 	old = g_intrEnv.cb[irq];
+#ifdef PAL_SHELL
+	if (fn != old && g_intrEnv.active != 0) {
+		mask = *g_iMask;
+		*g_iMask = 0;
+		if (fn != 0) {
+			g_intrEnv.cb[irq] = fn;
+			mask |= 1 << irq;
+			g_intrEnv.mask |= 1 << irq;
+		} else {
+			g_intrEnv.cb[irq] = 0;
+			mask &= ~(1 << irq);
+			g_intrEnv.mask &= ~(1 << irq);
+		}
+		if (irq == 0) {
+			ChangeClearPAD(fn == 0);
+			ChangeClearRCnt(3, fn == 0);
+		}
+		if (irq == 4)
+			ChangeClearRCnt(0, fn == 0);
+		if (irq == 5)
+			ChangeClearRCnt(1, fn == 0);
+		if (irq == 6)
+			ChangeClearRCnt(2, fn == 0);
+		*g_iMask = mask;
+	}
+	return old;
+#else
 	if (fn == old || g_intrEnv.active == 0)
 		return old;
 
@@ -162,8 +262,10 @@ setIntrCallback(int irq, intr_fn fn)
 		ChangeClearRCnt(2, fn == 0);
 	*g_iMask = mask;
 	return old;
+#endif
 }
 
+#ifndef PAL_SHELL
 static void
 memclr(u_long *p, int n)
 {
@@ -233,6 +335,7 @@ SetIntrMask(u_long mask)
 	*g_iMask = mask;
 	return old;
 }
+#endif
 
 static void *
 stopIntr(void)
@@ -243,8 +346,12 @@ stopIntr(void)
 	EnterCriticalSection();
 	g_intrEnv.saved_mask = *g_iMask;
 	g_intrEnv.saved_dpcr = *g_dpcr;
+#ifdef PAL_SHELL
+	*g_iStat = *g_iMask = 0;
+#else
 	*g_iMask = 0;
 	*g_iStat = *g_iMask;
+#endif
 	*g_dpcr &= 0x77777777;
 	ResetEntryInt();
 	g_intrEnv.active = 0;
@@ -264,3 +371,12 @@ restartIntr(void)
 	ExitCriticalSection();
 	return &g_intrEnv;
 }
+
+#ifdef PAL_SHELL
+static void
+memclr(u_long *p, int n)
+{
+	while (n--)
+		*p++ = 0;
+}
+#endif

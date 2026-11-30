@@ -5,7 +5,11 @@
 
 #include "psx_shell.h"
 
+#ifdef PAL_SHELL
+extern int _ascii2sjis(u_char c);
+#else
 extern int _ascii2sjis(int c);
+#endif
 extern int _sjis2index(u_short sjis);
 extern int printf(const char *fmt, ...);
 
@@ -46,14 +50,26 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 	int idx;
 	const u_char *rom_ptr;
 
+#ifdef PAL_SHELL
+	count = 0;
+	bzero_local((u_char *)font_buf, sizeof(font_buf));
+	bzero_local((u_char *)tim_buf, sizeof(tim_buf));
+
+	out_idx = 0;
+#else
 	bzero_local((u_char *)font_buf, sizeof(font_buf));
 	bzero_local((u_char *)tim_buf, sizeof(tim_buf));
 
 	count = 0;
 	out_idx = 0;
+#endif
 	while (*sjis != 0 && count < 256) {
 		if (*sjis == '\n') {
+#ifdef PAL_SHELL
+			count = (count / 16 + 1) * 16;
+#else
 			count = (count / 16) * 16 + 16;
+#endif
 			sjis++;
 			continue;
 		}
@@ -103,16 +119,24 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 	}
 
 	for (line = 0; line < 16; line++) {
+#ifndef PAL_SHELL
 		int in_bounds;
+#endif
 
 		for (row = 0; row < 16; row++) {
 			pad = 0;
 			for (col = 0; col < 16; col++) {
 				src_idx = line * 16 + col;
+#ifdef PAL_SHELL
+				if (src_idx >= count) {
+					out_idx += 4;
+				} else {
+#else
 				in_bounds = (src_idx < count);
 				if (!in_bounds) {
 					out_idx += 4;
 				} else {
+#endif
 					if (bold != 0) {
 						tim_buf[out_idx + 0] = ((font_buf[src_idx][row] >> 7) & 1) | ((font_buf[src_idx][row] >> 8) & 1)
 						   | (((font_buf[src_idx][row] >> 6) & 1) << 4) | (((font_buf[src_idx][row] >> 7) & 1) << 4)
@@ -148,38 +172,66 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 						   | (((font_buf[src_idx][row] >> 9) & 1) << 8)
 						   | (((font_buf[src_idx][row] >> 8) & 1) << 12);
 					}
+#ifdef PAL_SHELL
+					pad += 4 - (widths[src_idx] / 4);
+					out_idx += widths[src_idx] / 4;
+#else
 					{
 						int adv = widths[src_idx] >> 2;
 						pad += 4 - adv;
 						out_idx += adv;
 					}
+#endif
 				}
 			}
 			out_idx += pad;
 		}
+#ifdef PAL_SHELL
+		if (src_idx >= count)
+			break;
+#else
 		if (!in_bounds)
 			break;
+#endif
 	}
 
 	if (count < 16)
 		words = count * 32;
 	else
+#ifdef PAL_SHELL
+		words = ((count - 1) / 16 + 1) * 512;
+#else
 		words = ((count - 1) / 16) * 512 + 512;
+#endif
 
+#ifdef PAL_SHELL
+	bzero_local((u_char *)taddr, (words + 16) * 4);
+#else
 	bzero_local((u_char *)taddr, words * 4 + 64);
+#endif
 	taddr[0] = 0x10;
 	taddr[1] = 0x08;
 	taddr[2] = 0x2c;
 	taddr[3] = (cdy << 16) | cdx;
 	taddr[4] = 0x00010010;
 	taddr[5] = (fg << 16) | bg;
+#ifdef PAL_SHELL
+	taddr[13] = (words + 3) * 4;
+#else
 	taddr[13] = words * 4 + 12;
+#endif
 	taddr[14] = (dy << 16) | dx;
 	{
 		int lines = (count - 1) / 16;
+#ifdef PAL_SHELL
+		u_long hpart = ((lines + 1) * 16) << 16;
+
+		taddr[15] = hpart | (count < 17 ? ((count - 1) % 16 + 1) * 4 : 64);
+#else
 		u_long hpart = (lines * 16 + 16) << 16;
 
 		taddr[15] = hpart | (count < 17 ? ((count - 1) % 16) * 4 + 4 : 64);
+#endif
 	}
 
 	if (count < 16) {
@@ -187,6 +239,17 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 
 		src_idx = 0;
 		src_row = 0;
+#ifdef PAL_SHELL
+		row = 0;
+		while (row < words) {
+			if (src_idx % 64 >= count * 4) {
+				src_row++;
+				src_idx = src_row * 64;
+			}
+			taddr[16 + row++] = tim_buf[src_idx] | ((u_long)tim_buf[src_idx + 1] << 16);
+			src_idx += 2;
+		}
+#else
 		for (row = 0; row < words; row++) {
 			if (src_idx % 64 >= count * 4) {
 				src_row++;
@@ -195,6 +258,7 @@ Krom2Tim(u_char *sjis, u_long *taddr, int dx, int dy, int cdx, int cdy,
 			taddr[16 + row] = tim_buf[src_idx] | ((u_long)tim_buf[src_idx + 1] << 16);
 			src_idx += 2;
 		}
+#endif
 	} else {
 		for (row = 0; row < words * 2; row += 2)
 			taddr[16 + row / 2] = tim_buf[row] | ((u_long)tim_buf[row + 1] << 16);

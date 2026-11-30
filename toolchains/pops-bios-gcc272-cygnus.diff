@@ -2,10 +2,19 @@ Cygnus / Psy-Q ccpsx (gcc-2.7.2-970404 era) backports for POPS PSX BIOS PAL Shel
 - loop.c (combine_givs, Oct 23 1996, Joern Rennecke @ Cygnus): preserve DEST_ADDR
   benefit instead of summing when combining single-use DEST_REG givs.
 - combine.c (find_split_point, set_nonzero_bits_and_sign_copies, try_combine,
-  Jan 29 1997, Ian Lance Taylor @ Cygnus): check SET_DEST split point, track
-  nonzero bits on single-set pseudos, clear reg_n_refs when i2dest is absent from newi2pat.
-- cse.c (find_best_addr): compare ADDRESS_COST before substituting folded addresses.
-- expr.c (expand_expr NOP_EXPR): allow subword narrowing loads without flag_force_mem copy.
+  expand_compound_operation, Oct 28 1996 & Jan 29 1997, Ian Lance Taylor @ Cygnus):
+  check SET_DEST split point, track nonzero bits on single-set pseudos, clear
+  reg_n_refs when i2dest is absent from newi2pat, optimize ZERO_EXTEND of SUBREG/TRUNCATE.
+- local-alloc.c (update_equiv_regs, Jan 31 1997, Ian Lance Taylor @ Cygnus):
+  when a single-use equivalent pseudo cannot be substituted into its use and is not
+  in a loop, move its initialization immediately before its use.
+- cse.c (find_best_addr; COST/notreg_cost, Jan 23 1997, Ian Lance Taylor @ Cygnus):
+  compare ADDRESS_COST before substituting folded addresses; compute cost of free
+  lowpart SUBREG of REG properly so CSE reuses registers instead of reloading MEM.
+- expr.c (expand_expr NOP_EXPR; expand_increment, Sep 23 1996, Joern Rennecke @ Cygnus)
+  & optabs.c (emit_unop_insn, Dec 10 1996, Ian Lance Taylor @ Cygnus):
+  allow subword narrowing/extending loads from MEM without flag_force_mem copy;
+  load MEM address into reg and enqueue increment/store for postincrement on MEM.
 - reload1.c (reload, alter_reg, Feb 5 1997, Ian Lance Taylor @ Cygnus): avoid
   BIGGEST_ALIGNMENT rounding on non-paradoxical spill slots; round frame per reload pass;
   track used_spill_regs for reorg.
@@ -14,8 +23,10 @@ Cygnus / Psy-Q ccpsx (gcc-2.7.2-970404 era) backports for POPS PSX BIOS PAL Shel
   look past conditional branches when checking dead/set regs in delay-slot filling;
   try filling unconditional jump delay slots from target in fill_simple_delay_slots;
   declare negate_rtx() for 64-bit host safety.
-- config/mips/mips.md: avoid pre-reload splitting of negative large_int constants so
-  loop-hoisted unsigned division magic constants (0xaaaaaaab) rematerialize in reload.
+- config/mips/mips.md & sched.c: sign-extend 32-bit upper half of split large_int
+  constants on 64-bit hosts so bit-31 constants match the 'L' constraint (length 1,
+  delay-slot eligible); avoid splitting single-set multi-BB constant loads before
+  reload so loop-hoisted constants remain rematerializable via REG_EQUIV.
 
 --- a/loop.c
 +++ b/loop.c
@@ -79,9 +90,254 @@ Cygnus / Psy-Q ccpsx (gcc-2.7.2-970404 era) backports for POPS PSX BIOS PAL Shel
        /* See if this is a bitfield assignment with everything constant.  If
  	 so, this is an IOR of an AND, so split it into that.  */
        if (GET_CODE (SET_DEST (x)) == ZERO_EXTRACT
+@@ -4849,6 +4854,78 @@
+     default:
+       return x;
+     }
++
++  /* We can optimize some special cases of ZERO_EXTEND.  */
++  if (GET_CODE (x) == ZERO_EXTEND)
++    {
++      /* (zero_extend:DI (truncate:SI foo:DI)) is just foo:DI if we
++         know that the last value didn't have any inappropriate bits
++         set.  */
++      if (GET_CODE (XEXP (x, 0)) == TRUNCATE
++	  && GET_MODE (XEXP (XEXP (x, 0), 0)) == GET_MODE (x)
++	  && GET_MODE_BITSIZE (GET_MODE (x)) <= HOST_BITS_PER_WIDE_INT
++	  && (nonzero_bits (XEXP (XEXP (x, 0), 0), GET_MODE (x))
++	      & ~ GET_MODE_MASK (GET_MODE (XEXP (x, 0)))) == 0)
++	return XEXP (XEXP (x, 0), 0);
++
++      /* Likewise for (zero_extend:DI (subreg:SI foo:DI 0)).  */
++      if (GET_CODE (XEXP (x, 0)) == SUBREG
++	  && GET_MODE (SUBREG_REG (XEXP (x, 0))) == GET_MODE (x)
++	  && subreg_lowpart_p (XEXP (x, 0))
++	  && GET_MODE_BITSIZE (GET_MODE (x)) <= HOST_BITS_PER_WIDE_INT
++	  && (nonzero_bits (SUBREG_REG (XEXP (x, 0)), GET_MODE (x))
++	      & ~ GET_MODE_MASK (GET_MODE (SUBREG_REG (x)))) == 0)
++	return SUBREG_REG (XEXP (x, 0));
++
++      /* (zero_extend:DI (truncate:SI foo:DI)) is just foo:DI when foo
++         is a comparison and STORE_FLAG_VALUE permits.  This is like
++         the first case, but it works even when GET_MODE (x) is larger
++         than HOST_WIDE_INT.  */
++      if (GET_CODE (XEXP (x, 0)) == TRUNCATE
++	  && GET_MODE (XEXP (XEXP (x, 0), 0)) == GET_MODE (x)
++	  && GET_RTX_CLASS (GET_CODE (XEXP (XEXP (x, 0), 0))) == '<'
++	  && (GET_MODE_BITSIZE (GET_MODE (XEXP (x, 0)))
++	      <= HOST_BITS_PER_WIDE_INT)
++	  && ((HOST_WIDE_INT) STORE_FLAG_VALUE
++	      & ~ GET_MODE_MASK (GET_MODE (XEXP (x, 0)))) == 0)
++	return XEXP (XEXP (x, 0), 0);
++
++      /* Likewise for (zero_extend:DI (subreg:SI foo:DI 0)).  */
++      if (GET_CODE (XEXP (x, 0)) == SUBREG
++	  && GET_MODE (SUBREG_REG (XEXP (x, 0))) == GET_MODE (x)
++	  && subreg_lowpart_p (XEXP (x, 0))
++	  && GET_RTX_CLASS (GET_CODE (SUBREG_REG (XEXP (x, 0)))) == '<'
++	  && (GET_MODE_BITSIZE (GET_MODE (XEXP (x, 0)))
++	      <= HOST_BITS_PER_WIDE_INT)
++	  && ((HOST_WIDE_INT) STORE_FLAG_VALUE
++	      & ~ GET_MODE_MASK (GET_MODE (XEXP (x, 0)))) == 0)
++	return SUBREG_REG (XEXP (x, 0));
++
++      /* If sign extension is cheaper than zero extension, then use it
++	 if we know that no extraneous bits are set, and that the high
++	 bit is not set.  */
++      if (flag_expensive_optimizations
++	  && ((GET_MODE_BITSIZE (GET_MODE (x)) <= HOST_BITS_PER_WIDE_INT
++	       && ((nonzero_bits (XEXP (x, 0), GET_MODE (x))
++		    & ~ (((unsigned HOST_WIDE_INT)
++			  GET_MODE_MASK (GET_MODE (XEXP (x, 0))))
++			 >> 1))
++		   == 0))
++	      || (GET_RTX_CLASS (GET_CODE (XEXP (x, 0))) == '<'
++		  && (GET_MODE_BITSIZE (GET_MODE (XEXP (x, 0)))
++		      <= HOST_BITS_PER_WIDE_INT)
++		  && (((HOST_WIDE_INT) STORE_FLAG_VALUE
++		       & ~ (((unsigned HOST_WIDE_INT)
++			     GET_MODE_MASK (GET_MODE (XEXP (x, 0))))
++			    >> 1))
++		      == 0))))
++	{
++	  rtx temp = gen_rtx (SIGN_EXTEND, GET_MODE (x), XEXP (x, 0));
++
++	  if (rtx_cost (temp, SET) < rtx_cost (x, SET))
++	    return expand_compound_operation (temp);
++	}
++    }
+ 
+   /* If we reach here, we want to return a pair of shifts.  The inner
+      shift is a left shift of BITSIZE - POS - LEN bits.  The outer
+--- a/local-alloc.c
++++ b/local-alloc.c
+@@ -949,6 +949,7 @@
+   rtx *reg_equiv_init_insn = (rtx *) alloca (max_regno * sizeof (rtx *));
+   rtx *reg_equiv_replacement = (rtx *) alloca (max_regno * sizeof (rtx *));
+   rtx insn;
++  int block, depth;
+ 
+   bzero ((char *) reg_equiv_init_insn, max_regno * sizeof (rtx *));
+   bzero ((char *) reg_equiv_replacement, max_regno * sizeof (rtx *));
+@@ -1083,35 +1084,96 @@
+ 	}
+     }
+ 
+-  /* Now scan all regs killed in an insn to see if any of them are registers
+-     only used that once.  If so, see if we can replace the reference with
+-     the equivalent from.  If we can, delete the initializing reference
+-     and this register will go away.  */
+-  for (insn = next_active_insn (get_insns ());
+-       insn;
+-       insn = next_active_insn (insn))
++  /* Now scan all regs killed in an insn to see if any of them are
++     registers only used that once.  If so, see if we can replace the
++     reference with the equivalent from.  If we can, delete the
++     initializing reference and this register will go away.  If we
++     can't replace the reference, and the instruction is not in a
++     loop, then move the register initialization just before the use,
++     so that they are in the same basic block.  */
++  block = -1;
++  depth = 0;
++  for (insn = get_insns (); insn; insn = NEXT_INSN (insn))
+     {
+       rtx link;
+ 
++      /* Keep track of which basic block we are in.  */
++      if (block + 1 < n_basic_blocks
++	  && basic_block_head[block + 1] == insn)
++	++block;
++
++      if (GET_RTX_CLASS (GET_CODE (insn)) != 'i')
++	{
++	  if (GET_CODE (insn) == NOTE)
++	    {
++	      if (NOTE_LINE_NUMBER (insn) == NOTE_INSN_LOOP_BEG)
++		++depth;
++	      else if (NOTE_LINE_NUMBER (insn) == NOTE_INSN_LOOP_END)
++		{
++		  --depth;
++		  if (depth < 0)
++		    abort ();
++		}
++	    }
++
++	  continue;
++	}
++
+       for (link = REG_NOTES (insn); link; link = XEXP (link, 1))
+ 	if (REG_NOTE_KIND (link) == REG_DEAD
+ 	    /* Make sure this insn still refers to the register.  */
+ 	    && reg_mentioned_p (XEXP (link, 0), PATTERN (insn)))
+ 	  {
+ 	    int regno = REGNO (XEXP (link, 0));
++	    rtx equiv_insn;
+ 
+-	    if (reg_equiv_replacement[regno]
+-		&& validate_replace_rtx (regno_reg_rtx[regno],
+-					 reg_equiv_replacement[regno], insn))
++	    if (! reg_equiv_replacement[regno])
++	      continue;
++
++	    equiv_insn = reg_equiv_init_insn[regno];
++
++	    if (validate_replace_rtx (regno_reg_rtx[regno],
++				      reg_equiv_replacement[regno], insn))
+ 	      {
+-		rtx equiv_insn = reg_equiv_init_insn[regno];
+-
+ 		remove_death (regno, insn);
+ 		reg_n_refs[regno] = 0;
+ 		PUT_CODE (equiv_insn, NOTE);
+ 		NOTE_LINE_NUMBER (equiv_insn) = NOTE_INSN_DELETED;
+ 		NOTE_SOURCE_FILE (equiv_insn) = 0;
+ 	      }
++	    /* If we aren't in a loop, and there are no calls in
++	       INSN or in the initialization of the register, then
++	       move the initialization of the register to just
++	       before INSN.  Update the flow information.  */
++	    else if (depth == 0
++		     && GET_CODE (equiv_insn) == INSN
++		     && GET_CODE (insn) == INSN
++		     && reg_basic_block[regno] < 0)
++	      {
++		int l;
++
++		emit_insn_before (copy_rtx (PATTERN (equiv_insn)), insn);
++		REG_NOTES (PREV_INSN (insn)) = REG_NOTES (equiv_insn);
++
++		PUT_CODE (equiv_insn, NOTE);
++		NOTE_LINE_NUMBER (equiv_insn) = NOTE_INSN_DELETED;
++		NOTE_SOURCE_FILE (equiv_insn) = 0;
++		REG_NOTES (equiv_insn) = 0;
++
++		if (block < 0)
++		  reg_basic_block[regno] = 0;
++		else
++		  reg_basic_block[regno] = block;
++		reg_n_calls_crossed[regno] = 0;
++		reg_live_length[regno] = 2;
++
++		if (block >= 0 && insn == basic_block_head[block])
++		  basic_block_head[block] = PREV_INSN (insn);
++
++		for (l = 0; l < n_basic_blocks; l++)
++		  basic_block_live_at_start[l][regno / REGSET_ELT_BITS]
++		    &= ~((REGSET_ELT_TYPE) 1 << (regno % REGSET_ELT_BITS));
++	      }
+ 	  }
+     }
+ }
 --- a/cse.c
 +++ b/cse.c
-@@ -2660,9 +2660,21 @@
+@@ -482,8 +482,8 @@
+   (GET_CODE (X) == REG					\
+    ? (CHEAP_REG (X) ? 0					\
+       : REGNO (X) >= FIRST_PSEUDO_REGISTER ? 1		\
+       : 2)						\
+-   : rtx_cost (X, SET) * 2)
++   : notreg_cost (X))
+ 
+ /* Determine if the quantity number for register X represents a valid index
+    into the `qty_...' variables.  */
+@@ -665,6 +665,7 @@
+ static void cse_set_around_loop	PROTO((rtx, rtx, rtx));
+ static rtx cse_basic_block	PROTO((rtx, rtx, struct branch_path *, int));
+ static void count_reg_usage	PROTO((rtx, int *, rtx, int));
++static int notreg_cost		PROTO((rtx));
+ 
+ extern int rtx_equal_function_value_matters;
+ 
+@@ -673,6 +674,28 @@
+    Another is in rtl generation, to pick the cheapest way to multiply.
+    Other uses like the latter are expected in the future.  */
+ 
++/* Internal function, to compute cost when X is not a register; called
++   from COST macro to keep it simple.  */
++
++static int
++notreg_cost (x)
++     rtx x;
++{
++  return ((GET_CODE (x) == SUBREG
++	   && GET_CODE (SUBREG_REG (x)) == REG
++	   && GET_MODE_CLASS (GET_MODE (x)) == MODE_INT
++	   && GET_MODE_CLASS (GET_MODE (SUBREG_REG (x))) == MODE_INT
++	   && (GET_MODE_SIZE (GET_MODE (x))
++	       < GET_MODE_SIZE (GET_MODE (SUBREG_REG (x))))
++	   && subreg_lowpart_p (x)
++	   && TRULY_NOOP_TRUNCATION (GET_MODE_BITSIZE (GET_MODE (x)),
++				     GET_MODE_BITSIZE (GET_MODE (SUBREG_REG (x)))))
++	  ? (CHEAP_REG (SUBREG_REG (x)) ? 0
++	     : (REGNO (SUBREG_REG (x)) >= FIRST_PSEUDO_REGISTER ? 1
++		: 2))
++	  : rtx_cost (x, SET) * 2);
++}
++
+ /* Return the right cost to give to an operation
+    to make the cost of the corresponding register-to-register instruction
+    N times that of a fast register-to-register instruction.  */
+@@ -2660,9 +2682,21 @@
       sometimes simplify the expression.  Many simplifications
       will not be valid, but some, usually applying the associative rule, will
       be valid and produce better code.  */
@@ -118,6 +374,45 @@ Cygnus / Psy-Q ccpsx (gcc-2.7.2-970404 era) backports for POPS PSX BIOS PAL Shel
        if (target == 0)
  	return
  	  convert_to_mode (mode, op0,
+@@ -8640,6 +8637,24 @@
+ 
+ 	  return enqueue_insn (op0, GEN_FCN (icode) (op0, op0, op1));
+ 	}
++      if (icode != (int) CODE_FOR_nothing && GET_CODE (op0) == MEM)
++	{
++	  rtx addr = (general_operand (XEXP (op0, 0), mode)
++		      ? force_reg (Pmode, XEXP (op0, 0))
++		      : copy_to_reg (XEXP (op0, 0)));
++	  rtx temp, result;
++
++	  op0 = change_address (op0, VOIDmode, addr);
++	  temp = force_reg (GET_MODE (op0), op0);
++	  if (! (*insn_operand_predicate[icode][2]) (op1, mode))
++	    op1 = force_reg (mode, op1);
++
++	  /* The increment queue is LIFO, thus we have to `queue'
++	     the instructions in reverse order.  */
++	  enqueue_insn (op0, gen_move_insn (op0, temp));
++	  result = enqueue_insn (temp, GEN_FCN (icode) (temp, temp, op1));
++	  return result;
++	}
+     }
+ 
+   /* Preincrement, or we can't increment with one simple insn.  */
+--- a/optabs.c
++++ b/optabs.c
+@@ -2374,7 +2374,10 @@
+ 
+   op0 = protect_from_queue (op0, 0);
+ 
+-  if (flag_force_mem)
++  /* Sign and zero extension from memory is often done specially on
++     RISC machines, so forcing into a register here can pessimize
++     code.  */
++  if (flag_force_mem && code != SIGN_EXTEND && code != ZERO_EXTEND)
+     op0 = force_not_mem (op0);
+ 
+   /* Now, if insn does not accept our operands, put them into pseudos.  */
 --- a/reload1.c
 +++ b/reload1.c
 @@ -164,6 +164,7 @@
@@ -524,14 +819,39 @@ Cygnus / Psy-Q ccpsx (gcc-2.7.2-970404 era) backports for POPS PSX BIOS PAL Shel
    /* If 2nd scheduling dump desired, open the output file.  */
    if (sched2_dump)
      sched2_dump_file = open_dump_file (dump_base_name, ".sched2");
+--- a/sched.c
++++ b/sched.c
+@@ -4822,7 +4822,12 @@
+ 
+ 	  /* Split insns here to get max fine-grain parallelism.  */
+ 	  prev = PREV_INSN (insn);
+-	  if (reload_completed == 0)
++	  if (reload_completed == 0
++	      && ! (set && GET_CODE (SET_DEST (set)) == REG
++		    && REGNO (SET_DEST (set)) >= FIRST_PSEUDO_REGISTER
++		    && reg_n_sets[REGNO (SET_DEST (set))] == 1
++		    && reg_basic_block[REGNO (SET_DEST (set))] < 0
++		    && CONSTANT_P (SET_SRC (set))))
+ 	    {
+ 	      rtx last, first = PREV_INSN (insn);
+ 	      rtx notes = REG_NOTES (insn);
 --- a/config/mips/mips.md
 +++ b/config/mips/mips.md
-@@ -3208,7 +3208,7 @@
+@@ -3208,15 +3208,16 @@
  (define_split
    [(set (match_operand:SI 0 "register_operand" "")
  	(match_operand:SI 1 "large_int" ""))]
 -  "!TARGET_DEBUG_D_MODE"
-+  "!TARGET_DEBUG_D_MODE && (reload_completed || (int) INTVAL (operands[1]) >= 0)"
++  "!TARGET_DEBUG_D_MODE && !reload_completed"
    [(set (match_dup 0)
  	(match_dup 2))
     (set (match_dup 0)
+      	(ior:SI (match_dup 0)
+ 		(match_dup 3)))]
+   "
+ {
+-  operands[2] = gen_rtx (CONST_INT, VOIDmode, INTVAL (operands[1]) & 0xffff0000);
++  operands[2] = gen_rtx (CONST_INT, VOIDmode,
++			 (HOST_WIDE_INT) (int) (INTVAL (operands[1]) & 0xffff0000));
+   operands[3] = gen_rtx (CONST_INT, VOIDmode, INTVAL (operands[1]) & 0x0000ffff);
+ }")
