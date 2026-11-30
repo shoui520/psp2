@@ -33,7 +33,7 @@ OBJS := \
 	$(OUT_DIR)/snd_attr.o \
 	$(OUT_DIR)/pal_snd_mute.o \
 	$(OUT_DIR)/pal_spu_init.o \
-	$(OUT_DIR)/spu_core.o \
+	$(OUT_DIR)/pal_spu_core.o \
 	$(OUT_DIR)/pal_spu_r.o \
 	$(OUT_DIR)/pal_spu_reverb.o \
 	$(OUT_DIR)/pal_spu_w.o \

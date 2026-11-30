@@ -24,7 +24,7 @@ SECTIONS
 		*snd_attr.o(.text)
 		*pal_snd_mute.o(.text)
 		*pal_spu_init.o(.text)
-		*spu_core.o(.text)
+		*pal_spu_core.o(.text)
 		*pal_spu_r.o(.text)
 		*pal_spu_reverb.o(.text)
 		*pal_spu_w.o(.text)
@@ -100,7 +100,7 @@ SECTIONS
 		. = ALIGN(16);
 		*pal_spu_init.o(.data .rdata .sdata)
 		. = ALIGN(16);
-		*spu_core.o(.data .rdata .sdata)
+		*pal_spu_core.o(.data .rdata .sdata)
 		. = ALIGN(16);
 		*pal_spu_r.o(.data .rdata .sdata)
 		. = ALIGN(16);
