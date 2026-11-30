@@ -516,8 +516,9 @@ SsVabOpenHead(u_char *addr, short vabid)
 
 	g_vabHdr[id] = (VAB_HDR *)addr;
 	g_curVabHdr = (VAB_HDR *)addr;
-	p = addr + 32;
+	p = addr;
 	form = g_curVabHdr->form;
+	p += 32;
 	if (form != 0x56414220 && form != 0x56414270) {
 		g_vabState[vabid] = 0;
 		_spu_set_in_transfer(0);
@@ -568,7 +569,13 @@ SsVabOpenHead(u_char *addr, short vabid)
 	g_vabBodyPtr[id] = p;
 
 	spu_addr = SpuMalloc(sum);
-	if ((long)spu_addr == -1 || spu_addr + sum > 0x80000) {
+	if ((long)spu_addr == -1) {
+		g_vabState[vabid] = 0;
+		_spu_set_in_transfer(0);
+		g_vabCount--;
+		return -1;
+	}
+	if (spu_addr + sum > 0x80000) {
 		g_vabState[vabid] = 0;
 		_spu_set_in_transfer(0);
 		g_vabCount--;
