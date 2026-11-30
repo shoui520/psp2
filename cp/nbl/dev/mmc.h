@@ -59,6 +59,9 @@
 #define	MMC_RSP_R6		(MMC_RSP_PRESENT | MMC_RSP_CRC)	/* without the opcode */
 #define	MMC_RSP_R7		(MMC_RSP_PRESENT | MMC_RSP_CRC)
 
+#define	mmc_resp_type(cmd)	((cmd)->flags & \
+	(MMC_RSP_PRESENT | MMC_RSP_136 | MMC_RSP_CRC | MMC_RSP_BUSY | MMC_RSP_OPCODE))
+
 /* a command's error */
 #define	MMC_ERR_NONE		0
 #define	MMC_ERR_TIMEOUT		1
@@ -193,7 +196,7 @@ struct mmc_host_ops {
 	int	(*get_ro) __P((struct mmc_bus *));		/* it is write protected */
 	int	(*set_power) __P((struct mmc_bus *, int));	/* MMC_POWER_* */
 	int	(*set_vdd) __P((struct mmc_bus *, int));	/* an OCR bit */
-	int	(*set_bus_clock) __P((struct mmc_host *, u_int));
+	int	(*set_bus_clock) __P((struct mmc_host *, int));		/* Hz */
 	int	(*set_bus_width) __P((struct mmc_host *, int));	/* MMC_BUS_WIDTH_* */
 	int	(*set_bus_mode) __P((struct mmc_host *, int));	/* MMC_BUSMODE_* */
 	int	(*set_timing) __P((struct mmc_host *, int));	/* MMC_TIMING_* */

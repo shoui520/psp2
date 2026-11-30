@@ -17,6 +17,19 @@ struct em1_dmac_hndl {
 	int	intbank;	/* its status in the second interrupt block (+0x400) */
 };
 
+#define	DMAC_LENG_MAX		0x00ffffff	/* a transfer's bytes */
+
+/* the transfer modes (the kernel's arch-mp200 dma.h): the width and the byte lanes */
+#define	MP200_DMAC_AMODE_BIT32	(0x0 << 4)
+#define	MP200_DMAC_AMODE_BIT16	(0x1 << 4)
+#define	MP200_DMAC_AMODE_BIT8	(0x2 << 4)
+#define	MP200_DMAC_ENDI_R	16
+#define	MP200_DMAC_ENDI_W	24
+#define	MP200_DMAC_ENDI(HH, HL, LH, LL, RW)	\
+	((((HH) << 6) | ((HL) << 4) | ((LH) << 2) | (LL)) << (RW))
+#define	MP200_DMAC_ENDI_R3210	MP200_DMAC_ENDI(3, 2, 1, 0, MP200_DMAC_ENDI_R)
+#define	MP200_DMAC_ENDI_W3210	MP200_DMAC_ENDI(3, 2, 1, 0, MP200_DMAC_ENDI_W)
+
 int	em1_dmac_init_hndl __P((struct em1_dmac_hndl *, u_int, u_int, int));
 int	em1_dmac_is_complete __P((struct em1_dmac_hndl *));	/* 1, 0, or an errno */
 int	em1_dmac_wait_complete __P((struct em1_dmac_hndl *, int));	/* for usec */

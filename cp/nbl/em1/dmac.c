@@ -70,7 +70,6 @@ typedef struct {
 #define	MP200_DMAC_INT_LENG_WR	0x10	/* a logical channel's status: its length written */
 #define	MP200_DMAC_INT_RD	0x03	/* its read statuses, not cleared */
 
-#define	DMAC_LENG_MAX		0x00ffffff
 #define	DMAC_SIZE_MAX		0x0000ffff
 #define	DMAC_STOP_WAIT		10000	/* usec */
 

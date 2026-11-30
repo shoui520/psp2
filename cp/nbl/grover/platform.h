@@ -9,6 +9,10 @@
 #define	IO_ADDRESS(pa)	\
 	(((pa) & 0xf0000000) == 0xc0000000 ? ((pa) & 0x0fffffff) + 0xe0000000 : (pa))
 
+/* RAM's physical address of a NBL address (the kernel's PHYS_OFFSET) */
+#define	PHYS_OFFSET	0x30000000
+#define	VIRT_TO_PHYS(va)	(((va) & 0x0fffffff) | PHYS_OFFSET)
+
 /* platform.c */
 void	platform_init __P((void));		/* NBL's start, from the start code */
 u_long	platform_io_address __P((u_long));	/* IO_ADDRESS */

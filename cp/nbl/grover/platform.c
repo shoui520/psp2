@@ -27,8 +27,6 @@
 #define	MACH_TYPE_GROVER	2071	/* Linux's machine type (arch/arm/tools/mach-types) */
 
 /* the memory as NBL maps it: the RAM at 0xc0000000 (physical 0x30000000) */
-#define	PHYS_OFFSET		0x30000000	/* the kernel's */
-#define	VIRT_TO_PHYS(va)	(((va) & 0x0fffffff) | PHYS_OFFSET)
 #define	RAM_START		0xc0008000	/* where images load: the kernel's place */
 #define	RAM_END			0xc1e00000
 #define	SYSMEM_TOP		0xc1f00000	/* NBL's start */

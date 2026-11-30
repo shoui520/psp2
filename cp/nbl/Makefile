@@ -145,10 +145,13 @@ NETBSD4 := $(R)/contrib/cp/netbsd-4.0
 NB4_O := $(O)/netbsd-4.0
 # Grover's platform, after the CPU's: its console and nbl_mach
 GROVER_O := $(O)/grover
-GROVER_OBJS := console.o platform.o
+GROVER_OBJS := console.o platform.o macaddr.o
 # the EMMA Mobile 1's drivers, after the platform's: its clocks, DMA controller and SD interfaces
 EM1_O := $(O)/em1
-EM1_OBJS := clock.o dmac.o
+EM1_OBJS := clock.o dmac.o sdi.o
+# in stage 2's order: the board's ethernet address after the SoC's DMA controller
+PLATFORM_OBJS := $(GROVER_O)/console.o $(GROVER_O)/platform.o $(EM1_O)/clock.o $(EM1_O)/dmac.o \
+	$(GROVER_O)/macaddr.o $(EM1_O)/sdi.o
 # the CPU's and the platform's C files in source order (without unit-at-a-time)
 $(addprefix $(ARM_O)/,$(filter-out $(ARM_NETBSD) $(ARM_ASM),$(ARM_OBJS))) \
 	$(addprefix $(GROVER_O)/,$(GROVER_OBJS)): CFLAGS += -fno-unit-at-a-time
@@ -159,7 +162,7 @@ OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS
 	$(addprefix $(NB_O)/ddb/,$(DDB_OBJS)) $(addprefix $(CMD_O)/,$(CMD_OBJS)) \
 	$(addprefix $(DIAG_O)/,$(DIAG_OBJS)) $(addprefix $(MAIN_O)/,$(MAIN_OBJS)) \
 	$(addprefix $(DEV_O)/,$(DEV_OBJS)) $(addprefix $(ARM_O)/,$(ARM_OBJS)) \
-	$(addprefix $(GROVER_O)/,$(GROVER_OBJS)) $(addprefix $(EM1_O)/,$(EM1_OBJS))
+	$(PLATFORM_OBJS)
 
 all: objs
 
