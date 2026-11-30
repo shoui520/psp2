@@ -127,11 +127,18 @@ MAIN_SDMDRV := nblcfg_sdmwl.o sdm.o sdmlog.o sdmreg.o sdmwl.o
 SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
 BOOTPROF := $(SDMDRV)/bootprof
 
+# the drivers, after NBL's own files: dev/ (the UART and the LAN9118), with NetBSD's
+# mii_bitbang.c (sys/dev/mii, built in the patched tree)
+DEV_O := $(O)/dev
+DEV_OBJS := 16550.o mii_bitbang.o
+DEV_NETBSD := mii_bitbang.o
+
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
 	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(ZLIB_O)/,$(ZLIB_OBJS)) \
 	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS)) $(addprefix $(UVFAT_O)/,$(UVFAT_OBJS)) \
 	$(addprefix $(NB_O)/ddb/,$(DDB_OBJS)) $(addprefix $(CMD_O)/,$(CMD_OBJS)) \
-	$(addprefix $(DIAG_O)/,$(DIAG_OBJS)) $(addprefix $(MAIN_O)/,$(MAIN_OBJS))
+	$(addprefix $(DIAG_O)/,$(DIAG_OBJS)) $(addprefix $(MAIN_O)/,$(MAIN_OBJS)) \
+	$(addprefix $(DEV_O)/,$(DEV_OBJS))
 
 all: objs
 
@@ -215,6 +222,17 @@ $(addprefix $(MAIN_O)/,$(filter-out $(MAIN_BOOTPROF) $(MAIN_SDMDRV),$(MAIN_OBJS)
 	$(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
 		-I$(BOOTPROF) -I$(SDMDRV) -c $*.c -o $(abspath $@)
 
+$(addprefix $(DEV_O)/,$(filter-out $(DEV_NETBSD),$(DEV_OBJS))): $(DEV_O)/%.o: dev/%.c \
+		$(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd dev && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
+		-I$(CURDIR) -c $*.c -o $(abspath $@)
+
+$(addprefix $(DEV_O)/,$(DEV_NETBSD)): $(DEV_O)/%.o: $(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd $(NB_O)/sys/dev/mii && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa \
+		-I$(CURDIR)/libsa -c $*.c -o $(abspath $@)
+
 $(addprefix $(MAIN_O)/,$(MAIN_BOOTPROF)): $(MAIN_O)/%.o: $(BOOTPROF)/%.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	cd $(BOOTPROF) && $(CC) $(CFLAGS) $(SA_FLAGS) \
@@ -258,6 +276,6 @@ $(SSL_O)/obj/rsa_%.o: $(SSL_O)/.patched
 	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/rsa/rsa_$*.c -o $@
 
 clean:
-	rm -rf $(OBJS) $(SSL_O) $(NB_O) $(ZLIB_O) $(UVFAT_O) $(CMD_O) $(MAIN_O)
+	rm -rf $(OBJS) $(SSL_O) $(NB_O) $(ZLIB_O) $(UVFAT_O) $(CMD_O) $(MAIN_O) $(DEV_O)
 
 .PHONY: all objs clean

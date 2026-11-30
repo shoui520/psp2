@@ -39,14 +39,16 @@ exec_elf.h among them), `sys/net`, `sys/netinet`, `sys/netinet6`, `sys/altq`, `s
 (NBL's MBR code), `sys/netinet/ip_icmp.h` (1.17, its ping) and `sys/sys/syslog.h` (1.23, the
 names of its syslog file system); `sys/ddb/db_input.c` (1.19), `db_output.c` (1.27) and
 `db_output.h` (the shell's line editor); `usr.bin/ftp/complete.c` (1.38),
-`lib/libc/stdlib/qsort.c` (1.12) and `include/stringlist.h`. Left out: every other file of the
-tree.
+`lib/libc/stdlib/qsort.c` (1.12) and `include/stringlist.h`; `sys/dev/mii/mii_bitbang.c` (1.5),
+`mii_bitbang.h` and `mii.h` (the MII bit-bang code NBL links with its drivers). Left out: every
+other file of the tree.
 
 Built by the NBL build (`cp/nbl/Makefile`), with Sony's changes
 (`cp/nbl/netbsd-current-20021111-nbl.patch`: endian_machdep.h, Sony's evbarm loadfile_machdep.h,
 and libsa's stand.h, net.h, netif, alloc, arp, bootp, close, cread, dev_net, fstat, globals,
 in_cksum, ioctl, loadfile, lseek, open, read, subr_prf, tftp, udp and write, Sony's
-format_bytes.c, complete.c and qsort.c, and ddb's db_input.c, db_output.c and db_output.h)
+format_bytes.c, complete.c and qsort.c, ddb's db_input.c, db_output.c and db_output.h, and
+mii_bitbang.c and mii_bitbang.h: the ops alone, without a device, and udelay() for delay())
 applied to a copy in the build folder; tftp.c reads glibc 2.7's `<arpa/tftp.h>`
 (`contrib/cp/glibc-2.7`). Every libkern function and the three assembly files then compile to
 the original's bytes with Sony CE Linux's GCC 4.1.2 (5.0.2.8), and so do ddb's and the libsa
