@@ -16,6 +16,7 @@
 	.text
 	.globl _start
 	.globl lzss_decompress
+	.globl _lzss_payload
 
 _start:
 	/* Copy compressed payload from 0x800301B0 to 0x80191000 */

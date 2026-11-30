@@ -128,7 +128,7 @@ $(OUT_DIR)/lzss_stub.o: lzss_stub.S | $(OUT_DIR)
 
 $(OUT_DIR)/lzss_stub.bin: $(OUT_DIR)/lzss_stub.o $(OUT_DIR)/shell_ntsc.lzss
 	$(LD) -EL -G 0 -Ttext=0x80030000 \
-		--defsym _lzss_payload_size=$$(expr $$(wc -c < $(OUT_DIR)/shell_ntsc.lzss) - 4) \
+		--defsym _lzss_payload_size=_lzss_payload+$$(expr $$(wc -c < $(OUT_DIR)/shell_ntsc.lzss) - 4) \
 		-o $(OUT_DIR)/lzss_stub.elf $(OUT_DIR)/lzss_stub.o
 	$(OBJCOPY) -j .text -O binary $(OUT_DIR)/lzss_stub.elf $@
 
