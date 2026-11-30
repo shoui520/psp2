@@ -66,4 +66,11 @@ the table search asks the run-time linker (`_sony_rtld_exidx`) and walks no prog
 All nine build to the library's bytes, with glibc's symbol macros read first
 (`cp/lib/libsonyc/sonylibc/sys/glibc/libc-symbols.h`).
 
+`sysdeps/unix/sysv/linux/arm/sigaction.c` (sha256
+ccbfcca6ce4cfc9c7454b40169a3e333c3894d891a481ce1269e640b4d40bdd8) is the library's
+`sigaction` (0x3cbf8): the kernel's real-time call alone, the restorers chosen by
+`SA_SIGINFO`. The patch gives it the one name `sigaction`, drops `__libc_missing_rt_sigs`
+and declares the handler type NetBSD's `<signal.h>` lacks. Same behaviour as the library's
+(the library stores the chosen restorer in each branch, ours once).
+
 License: the GNU Lesser General Public License 2.1 or later (`LICENSE`).

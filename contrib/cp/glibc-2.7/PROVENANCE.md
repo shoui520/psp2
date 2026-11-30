@@ -1,5 +1,5 @@
-GNU C Library 2.7 (inet/arpa/tftp.h for NBL)
-============================================
+GNU C Library 2.7 (a header for NBL, one for libsonyc)
+======================================================
 
 The devkit Communication Processor's boot loader (NBL, stage 2 of nbl.nui) has a TFTP client,
 NetBSD libsa's tftp.c, which Sony compiled against the C library header of their CE Linux
@@ -15,8 +15,18 @@ file is in the `glibc-2.7.tar.bz2` of Sony CE Linux's glibc source package
 4224a522ac4ee0fd89eb337e7505e280dfb05e2fe1ad44339ba8874081c0451a), whose patches do not touch
 it. File unchanged.
 
-Kept: `inet/arpa/tftp.h`. Left out: every other file of the release.
+The CP's C library, libsonyc.so, has glibc-ports 2.7's `sigaction` for ARM
+(`contrib/cp/glibc-ports-2.7`), which fills the kernel's structure as glibc declares it:
+`sysdeps/unix/sysv/linux/kernel_sigaction.h` of the same release (sha256
+4af48ce9601f1150608e8994a249300b9ffe91112d1749f5e7bf471c8302e7f4, from the
+`glibc-2.7.tar.bz2` named above), pristine here; its license is the GNU Lesser General Public
+License 2.1 or later (`contrib/cp/glibc-ports-2.7/LICENSE` is glibc 2.7's `COPYING.LIB`).
 
-Built by the NBL build (`cp/nbl/Makefile`), which puts `inet` on libsa's include path.
+Kept: `inet/arpa/tftp.h`, `sysdeps/unix/sysv/linux/kernel_sigaction.h`. Left out: every other
+file of the release.
 
-License: the BSD license in the file (University of California).
+Built by the NBL build (`cp/nbl/Makefile`), which puts `inet` on libsa's include path, and
+by `cp/lib/libsonyc/Makefile` for `sigaction`.
+
+License: `inet/arpa/tftp.h`, the BSD license in the file (University of California);
+`kernel_sigaction.h`, the LGPL as said above.

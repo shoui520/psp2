@@ -53,6 +53,7 @@ NETBSD40 := $(R)/contrib/cp/netbsd-4.0
 NETBSDCUR := $(R)/contrib/cp/netbsd-current-20070720
 FREEBSD := $(R)/contrib/cp/freebsd-current-20081201
 GLIBCPORTS := $(R)/contrib/cp/glibc-ports-2.7
+GLIBC := $(R)/contrib/cp/glibc-2.7
 SRC := $(O)/src
 SRC40 := $(O)/src-4.0
 SRCCUR := $(O)/src-current
@@ -180,12 +181,13 @@ LIBC_OBJS += $(OBJ)/malloc.o
 
 # the library's own sources, with NetBSD 4.0's private headers before 3.1's, and glibc's
 # <sysdep.h> for the calls they make in line (sonylibc/sys/glibc, over glibc's ARM headers)
-SONYLIBC := brk.c clock_nanosleep.c closedir.c fcntl.c fpathconf.c fstat.c fts64.c \
-	getdents.c getpriority.c ioctl.c keyctl.c lstat.c mkfifo.c mknod.c mq_close.c \
+SONYLIBC := allocrtsig.c brk.c clock_nanosleep.c closedir.c fcntl.c fpathconf.c fstat.c \
+	fts64.c getdents.c getpriority.c ioctl.c keyctl.c lstat.c mkfifo.c mknod.c mq_close.c \
 	mq_getattr.c mq_open.c mq_unlink.c msgctl.c msgrcv.c msgsnd.c nftw64.c opendir.c \
 	pathconf.c prctl.c pread.c profile_func.c pwrite.c readdir.c readdir_r.c readv.c \
-	reboot.c rewinddir.c sbrk.c seekdir.c setegid.c seteuid.c stat.c stime.c telldir.c \
-	umount.c
+	reboot.c rewinddir.c sbrk.c seekdir.c semctl.c setegid.c seteuid.c shmctl.c \
+	sigpending.c sigprocmask.c sigqueue.c sigqueue_aio.c sigsetmask.c sigsuspend.c \
+	sigtimedwait.c sigwait.c sigwaitinfo.c stat.c stime.c telldir.c umount.c
 define SONYLIBC_RULE
 $(OBJ)/$(basename $(1)).o: sonylibc/$(1) $(wildcard sonylibc/*.h sonylibc/sys/*.h sonylibc/sys/glibc/*.h) \
 		$(SRC)/.patched $(SRC40)/.patched $(SRCGLIBC)/.patched $(INC)/.installed
@@ -209,6 +211,16 @@ $(OBJ)/$(basename $(1)).o: $(SRCGLIBC)/.patched $(SRC)/.patched $(SRC40)/.patche
 LIBC_OBJS += $(OBJ)/$(basename $(1)).o
 endef
 $(foreach s,$(GLIBC_EABI),$(eval $(call GLIBC_EABI_RULE,$(s))))
+
+# glibc's sigaction() for ARM, over the kernel's structure as glibc 2.7 declares it
+$(OBJ)/sigaction.o: $(SRCGLIBC)/.patched $(SRC)/.patched $(SRC40)/.patched \
+		$(INC)/.installed $(wildcard sonylibc/sys/glibc/*.h sonylibc/sys/glibc/sys/*.h)
+	@mkdir -p $(OBJ)
+	$(CC) $(LIBC_CFLAGS) -I$(CURDIR)/sonylibc/sys/glibc -include libc-symbols.h \
+		$(LIBC_INCLUDES_40) -I$(SRCGLIBC)/sysdeps/unix/sysv/linux \
+		-I$(GLIBC)/sysdeps/unix/sysv/linux \
+		-c $(SRCGLIBC)/sysdeps/unix/sysv/linux/arm/sigaction.c -o $@
+LIBC_OBJS += $(OBJ)/sigaction.o
 
 # The system calls. A stub's source is one line of SYS.h's macros, as NetBSD's
 # lib/libc/sys/Makefile.inc writes them, from its line of sonylibc/sys/syscalls.list.
