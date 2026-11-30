@@ -7,9 +7,16 @@
  * it, flipping the color when it wraps to slot 0. On a device that erases (flash), a
  * sector is erased when the first chunk in it is written.
  */
+#ifdef __KERNEL__
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/string.h>
+#else
+#include <sys/types.h>
+#include <lib/libkern/libkern.h>
+
+#include "sdmdrv.h"
+#endif
 
 #include "sdmwl.h"
 
@@ -290,9 +297,11 @@ int sdmwl_register_dev(const struct sdmwl_dev *dev)
 	return 0;
 }
 
+#ifdef __KERNEL__
 EXPORT_SYMBOL(sdmwl_register_dev);
 EXPORT_SYMBOL(sdmwl_open);
 EXPORT_SYMBOL(sdmwl_query_numchunk);
 EXPORT_SYMBOL(sdmwl_read_chunk);
 EXPORT_SYMBOL(sdmwl_write_chunk);
 EXPORT_SYMBOL(sdmwl_close);
+#endif
