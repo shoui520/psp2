@@ -9,15 +9,27 @@ typedef void (*vb_fn)(void);
 extern vb_fn InterruptCallback(int irq, vb_fn fn);
 
 static vb_fn g_vbCallbacks[8] = { 0 };
+#ifdef PAL_SHELL
+int g_vsyncCount = 0;
+#else
 volatile int g_vsyncCount = 0;
+#endif
 static volatile u_long *g_rcnt1Mode = (volatile u_long *)0x1f801114;
 
 static void trapIntrVSync(void);
 static vb_fn setVSyncCallback(int ch, vb_fn fn);
+#ifdef PAL_SHELL
+static void clear_table(vb_fn *p, int n);
+#endif
 
 void *
 startIntrVSync(void)
 {
+#ifdef PAL_SHELL
+	*g_rcnt1Mode = 0x100;
+	g_vsyncCount = 0;
+	clear_table(g_vbCallbacks, 8);
+#else
 	vb_fn *p;
 	int i;
 
@@ -27,6 +39,7 @@ startIntrVSync(void)
 	i = 8;
 	while (i--)
 		*p++ = 0;
+#endif
 	InterruptCallback(0, trapIntrVSync);
 	return (void *)setVSyncCallback;
 }
@@ -52,3 +65,12 @@ setVSyncCallback(int ch, vb_fn fn)
 		g_vbCallbacks[ch] = fn;
 	return old;
 }
+
+#ifdef PAL_SHELL
+static void
+clear_table(vb_fn *p, int n)
+{
+	while (n--)
+		*p++ = 0;
+}
+#endif

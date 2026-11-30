@@ -16,12 +16,17 @@ SetShadeTex(void *p, int tge)
 		b[7] &= ~1;
 }
 
+#ifdef PAL_SHELL
+__asm__(".text\n\t.balign 16");
+#endif
+
 u_short
 GetClut(int x, int y)
 {
 	return (u_short)((y << 6) | ((x >> 4) & 0x3f));
 }
 
+#ifndef PAL_SHELL
 void
 SetPolyF4(POLY_F4 *p)
 {
@@ -35,3 +40,4 @@ SetPolyF3(POLY_F3 *p)
 	((u_char *)p)[3] = 4;
 	p->code = 0x20;
 }
+#endif

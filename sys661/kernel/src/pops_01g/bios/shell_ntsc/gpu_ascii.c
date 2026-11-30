@@ -27,8 +27,13 @@ static u_short g_asciiPunctTbl[33] = {
 int
 _ascii2sjis(u_char c)
 {
+#ifdef PAL_SHELL
+	u_char sub = 0;
+	u_char range;
+#else
 	int range;
 	int sub = 0;
+#endif
 
 	if (c >= 0x20 && c <= 0x2f) {
 		sub = 1;
@@ -49,7 +54,17 @@ _ascii2sjis(u_char c)
 		return 0;
 	}
 
+#ifdef PAL_SHELL
+	if (sub == 0) {
+		return g_asciiRangeTbl[range].sjis_base + c - g_asciiRangeTbl[range].ascii_base;
+	} else {
+		int ch = c;
+		int off = sub + 0x1f;
+		return g_asciiPunctTbl[ch - off];
+	}
+#else
 	if (sub != 0)
 		return g_asciiPunctTbl[c - 0x20 - sub + 1];
 	return g_asciiRangeTbl[range].sjis_base + c - g_asciiRangeTbl[range].ascii_base;
+#endif
 }

@@ -35,10 +35,41 @@ static int
 set_tim_info(u_long *addr, TIM_IMAGE *tim)
 {
 	u_long id;
+#ifndef PAL_SHELL
 	u_long *p;
+#endif
 	int clen;
 	int plen;
 
+#ifdef PAL_SHELL
+	id = *addr++;
+	if (id != 0x10)
+		return -1;
+
+	tim->mode = *addr++;
+	if (GetGraphDebug() == 2)
+		printf("id  =%08x\n", id);
+	if (GetGraphDebug() == 2)
+		printf("mode=%08x\n", tim->mode);
+	if (GetGraphDebug() == 2)
+		printf("timaddr=%08x\n", addr);
+
+	if ((tim->mode & 8) != 0) {
+		clen = *addr >> 2;
+		tim->crect = (RECT *)(addr + 1);
+		tim->caddr = addr + 3;
+		addr += clen;
+	} else {
+		tim->crect = 0;
+		tim->caddr = 0;
+		clen = 0;
+	}
+
+	plen = (*addr >> 2) + 2;
+	tim->prect = (RECT *)(addr + 1);
+	tim->paddr = addr + 3;
+	return clen + plen;
+#else
 	p = addr;
 	id = *p++;
 	if (id != 0x10)
@@ -67,4 +98,5 @@ set_tim_info(u_long *addr, TIM_IMAGE *tim)
 	tim->prect = (RECT *)(p + 1);
 	tim->paddr = p + 3;
 	return clen + plen + 2;
+#endif
 }

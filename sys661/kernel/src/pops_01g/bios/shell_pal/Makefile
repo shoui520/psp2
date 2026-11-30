@@ -13,9 +13,9 @@ AS      := $(PSP2_TOOLCHAINS)/pops-bios-binutils/bin/mipsel-unknown-elf-as
 LD      := $(PSP2_TOOLCHAINS)/pops-bios-binutils/bin/mipsel-unknown-elf-ld
 OBJCOPY := $(PSP2_TOOLCHAINS)/pops-bios-binutils/bin/mipsel-unknown-elf-objcopy
 
-CFLAGS_272 := -O2 -G 0 -mcpu=r3000 -I. -I$(NTSC_DIR)
-CFLAGS_211 := -EL -O2 -G 0 -I. -I$(NTSC_DIR)
-ASFLAGS    := -EL -G 0 -march=r3000 -I$(ASSETS_DIR)
+CFLAGS_272 := -O2 -G 0 -mcpu=r3000 -DPAL_SHELL=1 -I. -I$(NTSC_DIR)
+CFLAGS_211 := -EL -O2 -G 0 -DPAL_SHELL=1 -I. -I$(NTSC_DIR)
+ASFLAGS    := -EL -G 0 -march=r3000 --defsym PAL_SHELL=1 -I$(ASSETS_DIR)
 
 OUT_DIR ?= build
 
@@ -67,8 +67,15 @@ $(OUT_DIR)/pal_%.o: pal_%.c pal_shell.h $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
 # Shared SDK sources compiled with GCC 2.7.2
 $(OUT_DIR)/krom2tim.o: $(NTSC_DIR)/krom2tim.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
 	$(GCC272) $(CFLAGS_272) -c -o $@ $<
+# gte_fog.c contains the sole signed division in PAL GCC code; binutils 2.7
+# expanded `div $4,$2,$5` with `div` before `bnez` instead of in its delay slot.
 $(OUT_DIR)/gte_fog.o: $(NTSC_DIR)/gte_fog.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
-	$(GCC272) $(CFLAGS_272) -c -o $@ $<
+	$(GCC272) $(CFLAGS_272) -S -o $(OUT_DIR)/gte_fog.s $<
+	python3 -c 's = open("$(OUT_DIR)/gte_fog.s").read(); \
+		old = "\tdiv\t$$4,$$2,$$5\n"; \
+		new = "\t.set\tnoreorder\n\t.set\tnoat\n\tdiv\t$$0,$$2,$$5\n\tbnez\t$$5,1f\n\tnop\n\tbreak\t7\n1:\tli\t$$1,-1\n\tbne\t$$5,$$1,2f\n\tlui\t$$1,0x8000\n\tbne\t$$2,$$1,2f\n\tnop\n\tbreak\t6\n2:\tmflo\t$$4\n\t.set\tat\n\t.set\treorder\n"; \
+		assert old in s; open("$(OUT_DIR)/gte_fog.s", "w").write(s.replace(old, new, 1))'
+	$(AS) $(ASFLAGS) -o $@ $(OUT_DIR)/gte_fog.s
 $(OUT_DIR)/gpu_%.o: $(NTSC_DIR)/gpu_%.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
 	$(GCC272) $(CFLAGS_272) -c -o $@ $<
 $(OUT_DIR)/etc_%.o: $(NTSC_DIR)/etc_%.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)

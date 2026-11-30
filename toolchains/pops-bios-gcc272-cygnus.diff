@@ -9,8 +9,10 @@ Cygnus / Psy-Q ccpsx (gcc-2.7.2-970404 era) backports for POPS PSX BIOS PAL Shel
 - reload1.c (reload, alter_reg, Feb 5 1997, Ian Lance Taylor @ Cygnus): avoid
   BIGGEST_ALIGNMENT rounding on non-paradoxical spill slots; round frame per reload pass;
   track used_spill_regs for reorg.
-- reorg.c & toplev.c (find_dead_or_set_registers, Apr 15 1996, Richard Kenner):
+- reorg.c & toplev.c (find_dead_or_set_registers, Apr 15 1996, Richard Kenner;
+  fill_simple_delay_slots, Dec 31 1995, Jeffrey A. Law @ Cygnus):
   look past conditional branches when checking dead/set regs in delay-slot filling;
+  try filling unconditional jump delay slots from target in fill_simple_delay_slots;
   declare negate_rtx() for 64-bit host safety.
 - config/mips/mips.md: avoid pre-reload splitting of negative large_int constants so
   loop-hoisted unsigned division magic constants (0xaaaaaaab) rematerialize in reload.
@@ -474,6 +476,35 @@ Cygnus / Psy-Q ccpsx (gcc-2.7.2-970404 era) backports for POPS PSX BIOS PAL Shel
  
    /* If we hit an unconditional branch, we have another way of finding out
       what is live: we can see what is live at the branch target and include
+@@ -2804,7 +2918,7 @@
+   register int i, j;
+   int num_unfilled_slots = unfilled_slots_next - unfilled_slots_base;
+   struct resources needed, set;
+-  register int slots_to_fill, slots_filled;
++  int slots_to_fill, slots_filled;
+   rtx delay_list;
+ 
+   for (i = 0; i < num_unfilled_slots; i++)
+@@ -3136,6 +3250,19 @@
+ 		    }
+ 		}
+ 
++      /* If this is an unconditional jump, then try to get insns from the
++	 target of the jump.  */
++      if (GET_CODE (insn) == JUMP_INSN
++	  && simplejump_p (insn)
++	  && slots_filled != slots_to_fill)
++	delay_list
++	  = fill_slots_from_thread (insn, const_true_rtx,
++				    next_active_insn (JUMP_LABEL (insn)),
++				    NULL, 1, 1,
++				    own_thread_p (JUMP_LABEL (insn),
++						  JUMP_LABEL (insn), 0),
++				    0, slots_to_fill, &slots_filled);
++
+       if (delay_list)
+ 	unfilled_slots_base[i]
+ 	  = emit_delay_sequence (insn, delay_list,
 --- a/toplev.c
 +++ b/toplev.c
 @@ -243,6 +243,7 @@

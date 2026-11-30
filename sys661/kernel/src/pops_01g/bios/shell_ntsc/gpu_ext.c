@@ -20,6 +20,17 @@ SetDefDrawEnv(DRAWENV *env, int x, int y, int w, int h)
 	env->tw.y = 0;
 	env->tw.w = 0;
 	env->tw.h = 0;
+#ifdef PAL_SHELL
+	env->r0 = 0;
+	env->g0 = 0;
+	env->b0 = 0;
+	env->dtd = 1;
+	env->dfe = (mode != 0) ? (h <= 288) : (h <= 256);
+	env->ofs[0] = x;
+	env->ofs[1] = y;
+	env->tpage = 0x0a;
+	env->isbg = 0;
+#else
 	env->dtd = 1;
 	env->r0 = 0;
 	env->g0 = 0;
@@ -29,8 +40,13 @@ SetDefDrawEnv(DRAWENV *env, int x, int y, int w, int h)
 	env->ofs[1] = y;
 	env->isbg = 0;
 	env->tpage = 0x0a;
+#endif
 	return env;
 }
+
+#ifdef PAL_SHELL
+__asm__(".text\n\t.balign 16");
+#endif
 
 DISPENV *
 SetDefDispEnv(DISPENV *env, int x, int y, int w, int h)
@@ -50,6 +66,48 @@ SetDefDispEnv(DISPENV *env, int x, int y, int w, int h)
 	return env;
 }
 
+#ifdef PAL_SHELL
+__asm__(".text\n\t.balign 16");
+
+void
+AddPrim(void *ot, void *p)
+{
+	typedef struct {
+		unsigned addr : 24;
+		unsigned len : 8;
+	} P_TAG;
+
+	((P_TAG *)p)->addr = ((P_TAG *)ot)->addr;
+	((P_TAG *)ot)->addr = (u_long)p;
+}
+
+__asm__(".text\n\t.balign 16");
+
+void
+SetPolyF4(POLY_F4 *p)
+{
+	((u_char *)p)[3] = 5;
+	p->code = 0x28;
+}
+
+__asm__(".text\n\t.balign 16");
+
+void
+SetPolyF3(POLY_F3 *p)
+{
+	((u_char *)p)[3] = 4;
+	p->code = 0x20;
+}
+
+__asm__(".text\n\t.balign 16");
+
+u_short
+GetTPage(int tp, int abr, int x, int y)
+{
+	return ((tp & 3) << 7) | ((abr & 3) << 5) | ((y & 0x100) >> 4) |
+	       ((x & 0x3ff) >> 6) | ((y & 0x200) << 2);
+}
+#else
 u_short
 GetTPage(int tp, int abr, int x, int y)
 {
@@ -68,3 +126,4 @@ AddPrim(void *ot, void *p)
 	((P_TAG *)p)->addr = ((P_TAG *)ot)->addr;
 	((P_TAG *)ot)->addr = (u_long)p;
 }
+#endif

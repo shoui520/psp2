@@ -15,6 +15,9 @@ static volatile u_long *g_rcnt1Val = (volatile u_long *)0x1f801110;
 static volatile u_long g_lastRCnt = 0;
 static int g_lastVSync = 0;
 
+#ifdef PAL_SHELL
+static void v_wait(int target, int timeout);
+#else
 static void
 v_wait(int target, int timeout)
 {
@@ -29,6 +32,7 @@ v_wait(int target, int timeout)
 		}
 	}
 }
+#endif
 
 int
 VSync(int mode)
@@ -48,13 +52,23 @@ VSync(int mode)
 		return elapsed;
 
 	{
+#ifdef PAL_SHELL
+		int tmp;
+		v_wait((mode > 0) ? ((tmp = g_lastVSync - 1), tmp + mode) : g_lastVSync,
+		       (mode > 0) ? (mode - 1) : 0);
+#else
 		int target = (mode > 0) ? (g_lastVSync + mode - 1) : g_lastVSync;
 		int t = (mode > 0) ? (mode - 1) : 0;
 		v_wait(target, t << 15);
+#endif
 	}
 
 	stat = *g_gpuStat;
+#ifdef PAL_SHELL
+	v_wait(g_vsyncCount + 1, 1);
+#else
 	v_wait(g_vsyncCount + 1, 0x8000);
+#endif
 
 	if (stat & 0x400000) {
 		while (((stat ^ *g_gpuStat) & 0x80000000) == 0)
@@ -68,3 +82,20 @@ VSync(int mode)
 
 	return elapsed;
 }
+
+#ifdef PAL_SHELL
+static void
+v_wait(int target, int timeout)
+{
+	volatile int cnt = timeout << 15;
+
+	while (g_vsyncCount < target) {
+		if (--cnt == -1) {
+			puts("VSync: timeout\n");
+			ChangeClearPAD(0);
+			ChangeClearRCnt(3, 0);
+			return;
+		}
+	}
+}
+#endif

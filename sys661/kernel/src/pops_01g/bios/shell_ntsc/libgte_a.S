@@ -7,7 +7,11 @@
 	.set noat
 	.text
 
+.ifdef PAL_SHELL
+	.word	0x00097350, 0x00470000
+.else
 	.word	0x00097350, 0x00460000
+.endif
 
 	.globl InitGeom
 InitGeom:
