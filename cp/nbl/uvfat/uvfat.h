@@ -149,6 +149,16 @@ typedef struct {
 	UVFAT_PBR16	Fat16;
 } UVFAT_PBR_FAT16;
 
+/* a partition's entry in the master boot record */
+typedef struct {
+	u_int8_t	BootID;
+	u_int8_t	StartCHS[3];		/* head, sector, cylinder */
+	u_int8_t	SystemID;
+	u_int8_t	EndCHS[3];
+	u_int32_t	StartSector;
+	u_int32_t	Sectors;
+} UVFAT_PARTITION;
+
 /* a directory entry */
 typedef struct {
 	u_int8_t	Name[8];

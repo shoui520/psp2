@@ -10,16 +10,17 @@ char *
 basename(path)
 	const char *path;
 {
+	static char dot[] = ".";
 	const char *cp, *base;
 
 	if (path == NULL)
-		return (".");
+		return (dot);
 	base = path;
 	for (cp = path; *cp != '\0'; )
 		if (*cp++ == '/')
 			base = cp;
 	if (*base == '\0')
-		return (".");
+		return (dot);
 	return ((char *)base);
 }
 

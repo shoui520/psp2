@@ -10,6 +10,48 @@
  * its path (its status, removing, renaming, and making and removing a directory).
  */
 
+/*
+ * A card's partition and partition boot record by its size, 4 MB to 256 MB, their 16-bit and
+ * 32-bit numbers big-endian: tables UVFAT's source carries, which nothing in NBL reads
+ * (UVFAT_Format() works a volume's record out from Pbr16Template).
+ */
+#define	UVFAT_BE16(x)	((u_int16_t)((x) >> 8 | (x) << 8))
+#define	UVFAT_BE32(x)							\
+	((u_int32_t)(x) >> 24 | ((x) >> 8 & 0xff00) | ((x) & 0xff00) << 8 | (x) << 24)
+
+const UVFAT_PARTITION UVFAT_FormatPartition[] = {
+	{ 0, { 0, 0, 0 }, 0, { 0, 0, 0 }, 0, 0 },
+	{ 0x80, { 1, 12, 0 }, 0x01, { 1, 16, 0xf5 }, UVFAT_BE32(27), UVFAT_BE32(7845) },
+	{ 0x80, { 1, 10, 0 }, 0x01, { 1, 80, 0xed }, UVFAT_BE32(25), UVFAT_BE32(15783) },
+	{ 0x80, { 1, 10, 0 }, 0x01, { 3, 80, 0xed }, UVFAT_BE32(25), UVFAT_BE32(31591) },
+	{ 0x80, { 1, 4, 0 }, 0x01, { 3, 208, 0xdd }, UVFAT_BE32(19), UVFAT_BE32(63341) },
+	{ 0x80, { 1, 4, 0 }, 0x01, { 3, 208, 0xdd }, UVFAT_BE32(57), UVFAT_BE32(63303) },
+	{ 0x80, { 2, 8, 0 }, 0x01, { 7, 208, 0xdd }, UVFAT_BE32(39), UVFAT_BE32(126681) },
+	{ 0x80, { 2, 8, 0 }, 0x01, { 7, 208, 0xdd }, UVFAT_BE32(51), UVFAT_BE32(126669) },
+	{ 0x80, { 2, 2, 0 }, 0x06, { 15, 208, 0xdd }, UVFAT_BE32(33), UVFAT_BE32(253407) },
+	{ 0x80, { 2, 2, 0 }, 0x06, { 15, 208, 0xdd }, UVFAT_BE32(31), UVFAT_BE32(250752) },
+	{ 0x80, { 2, 2, 0 }, 0x06, { 15, 208, 0xdd }, UVFAT_BE32(63), UVFAT_BE32(501632) },
+};
+
+#define	UVFAT_FORMAT_PBR(cluster, entries, sectors, fat, track, heads, hidden, large, type) \
+	{ { 0xe9, 0x00, 0x00 }, "ABK     ", 0x00, 0x02, cluster, UVFAT_BE16(1), 2,	\
+	    (entries) & 0xff, (entries) >> 8, (sectors) & 0xff, (sectors) >> 8, 0xf8,	\
+	    UVFAT_BE16(fat), UVFAT_BE16(track), UVFAT_BE16(heads), UVFAT_BE32(hidden),	\
+	    UVFAT_BE32(large), { 0, 0, 0x29, { 0, 0, 0, 0 }, "", type } }
+
+const UVFAT_PBR_FAT16 UVFAT_FormatPbr[] = {
+	UVFAT_FORMAT_PBR(16, 512, 7845, 2, 16, 2, 27, 0, "FAT12   "),
+	UVFAT_FORMAT_PBR(16, 512, 15783, 3, 16, 2, 25, 0, "FAT12   "),
+	UVFAT_FORMAT_PBR(32, 512, 31591, 3, 32, 4, 25, 0, "FAT12   "),
+	UVFAT_FORMAT_PBR(32, 512, 63341, 6, 32, 4, 19, 0, "FAT12   "),
+	UVFAT_FORMAT_PBR(64, 1024, 63303, 3, 64, 4, 57, 0, "UVFAT12 "),
+	UVFAT_FORMAT_PBR(32, 512, 0, 12, 32, 8, 39, 126681, "FAT12   "),
+	UVFAT_FORMAT_PBR(64, 1024, 0, 6, 64, 8, 51, 126669, "UVFAT12 "),
+	UVFAT_FORMAT_PBR(32, 512, 0, 31, 32, 16, 33, 253407, "FAT16   "),
+	UVFAT_FORMAT_PBR(64, 1024, 0, 16, 64, 16, 31, 250752, "UVFAT16 "),
+	UVFAT_FORMAT_PBR(64, 1024, 0, 32, 64, 32, 63, 501632, "UVFAT16 "),
+};
+
 /* the partition boot record UVFAT_Format() starts a volume's from */
 static const UVFAT_PBR_FAT16 Pbr16Template = {
 	{ 0xe9, 0x00, 0x00 },		/* Jmp */

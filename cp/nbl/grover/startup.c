@@ -76,7 +76,7 @@ struct drive_param {
 #define	DRIVE0_KEEP		0x000ffc00
 
 extern u_char __bios_start[], __bios_end[], __bios_load[];
-extern u_char __bss_start[], __bss_end[];
+extern u_char __bss_start[], end[];
 extern u_char exception_vectors[], exception_vectors_end[];
 
 void	memcpy32 __P((void *, const void *, u_int));
@@ -631,7 +631,7 @@ startup_sections()
 	u_int control = 0;
 
 	memcpy32(__bios_start, __bios_load, __bios_end - __bios_start);
-	memset32(__bss_start, 0, __bss_end - __bss_start);
+	memset32(__bss_start, 0, end - __bss_start);
 	memcpy32((void *)VECTOR_PAGE, exception_vectors,
 	    exception_vectors_end - exception_vectors);
 	cache_sync();

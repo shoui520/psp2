@@ -3135,6 +3135,17 @@ after the line's terminating NUL too.
  int	 scanc __P((u_int, const u_char *, const u_char *, int));
  int	 skpc __P((int, size_t, u_char *));
  int	 strcasecmp __P((const char *, const char *));
+--- a/sys/lib/libkern/strlen.c
++++ b/sys/lib/libkern/strlen.c
+@@ -48,6 +48,8 @@
+ #include <lib/libkern/libkern.h>
+ #endif
+ 
++#undef strlen		/* libkern.h's, the compiler's builtin */
++
+ size_t
+ strlen(str)
+ 	const char *str;
 --- a/sys/lib/libkern/arch/arm/divsi3.S
 +++ b/sys/lib/libkern/arch/arm/divsi3.S
 @@ -61,6 +61,10 @@

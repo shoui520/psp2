@@ -1,7 +1,7 @@
 #
 # Makefile - NBL, the CP's boot loader (stage 2 of nbl.nui, NBL 5.0-GROVER_20100930)
 #
-#   make CROSS_COMPILE=<prefix> [O=<output folder>]
+#   make CROSS_COMPILE=<prefix> TLP_INFO=<file> [O=<output folder>]
 #
 # Stage 2 runs at 0xc1f01000 (DRAM 0x31f01000, mapped by its start code). It is Sony's code
 # on open-source libraries, each built from its pristine release:
@@ -12,7 +12,9 @@
 #   the decompressor
 #   OpenSSL 0.9.8k (contrib/cp/openssl-0.9.8k, with Sony's openssl-0.9.8k-nbl.patch): bn, rsa
 #
-# Not linked yet: Sony's files are being written (objs builds what there is).
+# $(O)/nbl-stage2.bin is the image the miniboot loads (arm/ldscript): the start code, the
+# objects in stage 2's order, and the platform's scattered TLP information (TLP_INFO: the
+# device family's keys, 4096 bytes no source holds). objs builds the objects only.
 #
 
 CROSS_COMPILE ?= arm-sony-linux-gnueabi-dev-
@@ -41,11 +43,10 @@ SSL_HEADERS := crypto/crypto.h crypto/opensslv.h crypto/ossl_typ.h crypto/symhac
 	crypto/asn1/asn1.h crypto/bio/bio.h crypto/buffer/buffer.h crypto/err/err.h \
 	crypto/lhash/lhash.h crypto/rand/rand.h crypto/stack/stack.h crypto/stack/safestack.h \
 	crypto/bn/bn.h crypto/rsa/rsa.h crypto/aes/aes.h e_os2.h
-# Sony's link order
 SSL_OBJS := bn_lib.o rsa_lib.o rsa_eng.o rsa_eay.o rsa_none.o rsa_pk1.o bn_ctx.o bn_mont.o \
 	bn_exp.o bn_gcd.o bn_add.o bn_mul.o bn_div.o bn_word.o bn_mod.o bn_shift.o bn_sqr.o \
 	bn_recp.o bn_asm.o err.o mem_clr.o mem.o aes_cbc.o aes_core.o
-SSL_FLAGS := -DNBL -I$(SSL_O)/include -I$(SSL_O)/crypto -I$(SSL_O)
+SSL_FLAGS := -DNBL -I$(abspath $(SSL_O))/include -I$(abspath $(SSL_O))/crypto -I$(abspath $(SSL_O))
 
 # NetBSD: sys/ copied to $(O)/netbsd and patched; machine/ is evbarm's headers, arm/ arm's
 NETBSD := $(R)/contrib/cp/netbsd-current-20021111
@@ -78,13 +79,13 @@ SB_NETBSD := alloc.o bootp.o close.o dev_net.o ioctl.o open.o
 SB_DEV := clock_subr.o
 SB_FTP := complete.o
 SB_LIBC := qsort.o
-SB_SONY := atoi.o basename.o chmod.o chown.o closedir.o cons.o dev_mmc.o devopen.o env.o \
+SB_SONY := atoi.o basename.o chmod.o chown.o closedir.o conf.o cons.o dev_mmc.o devopen.o env.o \
 	fileparse.o fsck.o getsecs.o globals.o link.o load.o load_srec.o load_trf.o mbr.o mkdir.o \
 	mkfs.o mknod.o mpool.o \
 	opendir.o passwd.o ping.o popcount.o readdir.o rename.o rmdir.o statfs.o \
 	stringlist.o syslogfs.o sysmem.o unlink.o update.o update_sdm.o utimes.o
 SB_OBJS := alloc.o atoi.o basename.o bootp.o chmod.o chown.o clock_subr.o close.o closedir.o \
-	complete.o cons.o dev_mmc.o dev_net.o devopen.o env.o fileparse.o fsck.o getsecs.o \
+	complete.o conf.o cons.o dev_mmc.o dev_net.o devopen.o env.o fileparse.o fsck.o getsecs.o \
 	globals.o ioctl.o \
 	link.o load.o load_srec.o load_trf.o mbr.o mkdir.o mkfs.o mknod.o mpool.o open.o opendir.o \
 	passwd.o ping.o popcount.o qsort.o readdir.o rename.o rmdir.o statfs.o stringlist.o \
@@ -170,17 +171,50 @@ TLP_OBJS := tlp_if.o $(TLP_SDMDRV) $(TLP_SSL) $(TLP_PLATFORM) $(TLP_NBL)
 # NBL's files built one function at a time, in source order
 $(addprefix $(TLP_O)/,tlp_if.o tlp_rsa.o $(TLP_NBL)): CFLAGS += -fno-unit-at-a-time
 
+# the secure boot code in stage 2's order: the TLP library's and OpenSSL's objects as Sony's
+# link took them from their archives, each where the objects before it first need it
+SECURE_OBJS := $(addprefix $(TLP_O)/,tlp_if.o tlp.o tlp_rsa.o platform.o tlp_key.o tlp_exec.o \
+	platform_nbl.o tlp_sha1.o) $(addprefix $(SSL_O)/obj/,bn_lib.o rsa_lib.o rsa_eng.o) \
+	$(addprefix $(TLP_O)/,hmac.o platform_crypt.o tlp_digest.o) \
+	$(addprefix $(SSL_O)/obj/,err.o mem_clr.o mem.o rsa_eay.o rsa_none.o rsa_pk1.o aes_cbc.o \
+	aes_core.o) $(TLP_O)/tlp_malloc.o \
+	$(addprefix $(SSL_O)/obj/,bn_ctx.o bn_mont.o bn_exp.o bn_gcd.o bn_add.o bn_mul.o bn_div.o \
+	bn_word.o bn_mod.o bn_shift.o bn_sqr.o bn_recp.o bn_asm.o)
+
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
 	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(ZLIB_O)/,$(ZLIB_OBJS)) \
-	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS)) $(addprefix $(UVFAT_O)/,$(UVFAT_OBJS)) \
+	$(addprefix $(UVFAT_O)/,$(UVFAT_OBJS)) \
 	$(addprefix $(NB_O)/ddb/,$(DDB_OBJS)) $(addprefix $(CMD_O)/,$(CMD_OBJS)) \
 	$(addprefix $(DIAG_O)/,$(DIAG_OBJS)) $(addprefix $(MAIN_O)/,$(MAIN_OBJS)) \
 	$(addprefix $(DEV_O)/,$(DEV_OBJS)) $(addprefix $(ARM_O)/,$(ARM_OBJS)) \
-	$(PLATFORM_OBJS) $(addprefix $(TLP_O)/,$(TLP_OBJS))
+	$(PLATFORM_OBJS) $(SECURE_OBJS)
 
-all: objs
+# the start code, linked where the miniboot loads the image (arm/ldscript)
+START_OBJS := $(ARM_O)/start.o $(GROVER_O)/startup.o $(GROVER_O)/fatal.o $(ARM_O)/mmu.o
 
-objs: $(OBJS)
+# the platform's scattered TLP information, the image's last 4096 bytes: the device family's
+# keys, which no source holds (TLP_INFO names the file)
+TLP_INFO_O := $(TLP_O)/scattered_tlp_info.o
+
+all: $(O)/nbl-stage2.bin
+
+objs: $(START_OBJS) $(OBJS)
+
+$(TLP_INFO_O): $(TLP_INFO)
+	@test -n "$(TLP_INFO)" || { echo "TLP_INFO: the scattered TLP information's file" >&2; exit 1; }
+	@mkdir -p $(dir $@)
+	cp $(TLP_INFO) $(TLP_O)/scattered_tlp_info
+	cd $(TLP_O) && $(CROSS_COMPILE)objcopy -I binary -O elf32-littlearm -B arm \
+		--rename-section .data=.tlpinfo,alloc,load,data,contents \
+		--redefine-sym _binary_scattered_tlp_info_start=platform_scattered_tlp_info \
+		scattered_tlp_info $@
+
+$(O)/nbl-stage2.elf: arm/ldscript $(START_OBJS) $(OBJS) $(TLP_INFO_O)
+	$(CROSS_COMPILE)ld -T arm/ldscript -Map $(O)/nbl-stage2.map -o $@ \
+		$(START_OBJS) $(filter-out $(START_OBJS),$(OBJS)) $(TLP_INFO_O)
+
+$(O)/nbl-stage2.bin: $(O)/nbl-stage2.elf
+	$(CROSS_COMPILE)objcopy -O binary $< $@
 
 $(ZLIB_O)/.patched: $(ZLIB_PATCH)
 	rm -rf $(ZLIB_O)/src && mkdir -p $(ZLIB_O)/src
@@ -373,25 +407,26 @@ $(SSL_O)/.patched: $(SSL_PATCH)
 
 $(SSL_O)/obj/bn_%.o: $(SSL_O)/.patched
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/bn/bn_$*.c -o $@
+	cd $(SSL_O)/crypto/bn && $(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c bn_$*.c -o $(abspath $@)
 
 $(SSL_O)/obj/aes_%.o: $(SSL_O)/.patched
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/aes/aes_$*.c -o $@
+	cd $(SSL_O)/crypto/aes && $(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c aes_$*.c -o $(abspath $@)
 
 $(SSL_O)/obj/mem_clr.o $(SSL_O)/obj/mem.o: $(SSL_O)/obj/%.o: $(SSL_O)/.patched
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/$*.c -o $@
+	cd $(SSL_O)/crypto && $(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $*.c -o $(abspath $@)
 
 $(SSL_O)/obj/err.o: $(SSL_O)/.patched
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/err/err.c -o $@
+	cd $(SSL_O)/crypto/err && $(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c err.c -o $(abspath $@)
 
 $(SSL_O)/obj/rsa_%.o: $(SSL_O)/.patched
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c $(SSL_O)/crypto/rsa/rsa_$*.c -o $@
+	cd $(SSL_O)/crypto/rsa && $(CC) $(CFLAGS) $(INCLUDES) $(SSL_FLAGS) -c rsa_$*.c -o $(abspath $@)
 
 clean:
-	rm -rf $(OBJS) $(SSL_O) $(NB_O) $(ZLIB_O) $(UVFAT_O) $(CMD_O) $(MAIN_O) $(DEV_O)
+	rm -rf $(START_OBJS) $(OBJS) $(SSL_O) $(NB_O) $(ZLIB_O) $(UVFAT_O) $(CMD_O) $(MAIN_O) $(DEV_O) \
+		$(TLP_O) $(O)/nbl-stage2.elf $(O)/nbl-stage2.map $(O)/nbl-stage2.bin
 
 .PHONY: all objs clean

@@ -26,11 +26,14 @@
 #   sdmdrv    $(OUT)/modules/sdmdrv.ko: the SDM driver, with OpenSSL 0.9.8g's AES (contrib/cp)
 #             copied in; Sony built it in SDM=/home/build/work/src/ngp/cp/trunk/build/secure/
 #             linux/5_0_GROVER/drivers26 (default: under OUT)
-#   miniboot  $(OUT)/miniboot/miniboot.bin: the boot loader's first stage; tools/mknui.py packs
-#             it with stage 2 into nbl.nui ($(OUT)/nbl.nui, once nbl/ builds), with Sony's
-#             salt, iv and key (NBL_SALT, NBL_IV, NBL_KEY) and grover's board id (NBL_SEED)
+#   miniboot  $(OUT)/miniboot/miniboot.bin: the boot loader's first stage
+#   nbl       $(OUT)/nbl/nbl-stage2.bin: the boot loader's stage 2 (nbl/Makefile); it ends with
+#             the platform's scattered TLP information, the device family's keys, which no
+#             source holds: TLP_INFO names its file (4096 bytes, the end of Sony's stage 2)
+#   nbl.nui   $(OUT)/nbl.nui: tools/mknui.py packs the two stages, with Sony's salt, iv and
+#             key (NBL_SALT, NBL_IV, NBL_KEY) and grover's board id (NBL_SEED)
 #
-# Still skeletons: the programs, nbl, the file system images and the package.
+# Still skeletons: the programs, the file system images and the package.
 
 R := $(abspath $(CURDIR)/..)
 TC ?= $(or $(PSP2_TOOLCHAINS),$(R)/toolchains/install)
@@ -54,6 +57,7 @@ DECI_USB ?= $(OUT)/deci-usb/driver
 # sce_gpio prints the revision Sony's build was made from
 GPIO_SVN_REVISION := 79662
 MINIBOOT := $(OUT)/miniboot
+NBL := $(OUT)/nbl/nbl-stage2.bin
 # nbl.nui's parameter block, as Sony's: the chain's first word, stage 2's iv and key, and the
 # board id its keys come from (grover's strapping pins)
 NBL_SALT := 0xcd56c506
@@ -105,16 +109,23 @@ sdmdrv: $(KERNEL)/arch/arm/boot/Image
 	$(CC_5028)/arm-sony-linux-gnueabi-dev-strip --strip-unneeded -o $(OUT)/modules/sdmdrv.ko \
 		$(SDM)/snsc/sdm/sdmdrv/sdmdrv.ko
 
-# the boot loader's first stage, and its package with stage 2 (NBL=<stage 2 image>)
+# the boot loader's two stages and their package
 miniboot:
 	mkdir -p $(MINIBOOT)
 	$(MAKE) -C miniboot CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- O=$(MINIBOOT)
 
-$(OUT)/nbl.nui: miniboot $(NBL)
+nbl:
+	mkdir -p $(OUT)/nbl
+	$(MAKE) -C nbl CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- O=$(OUT)/nbl \
+		TLP_INFO=$(TLP_INFO)
+
+nbl.nui: $(OUT)/nbl.nui
+
+$(OUT)/nbl.nui: miniboot nbl
 	python3 $(R)/tools/mknui.py --miniboot $(MINIBOOT)/miniboot.bin --nbl $(NBL) -o $@ \
 		--salt $(NBL_SALT) --iv $(NBL_IV) --key $(NBL_KEY) --seed $(NBL_SEED)
 
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui clean

@@ -1,0 +1,63 @@
+/*
+ * ldscript - NBL's stage 2, as the miniboot loads it: one image at DRAM 0x31f01000
+ *
+ * The start code runs there, with the MMU off, and is linked at its physical addresses with
+ * its own data; everything else is linked where the start code maps the DRAM (0xc0000000).
+ * The BIOS table is loaded after the data and copied to its address by the start code; the
+ * platform's scattered TLP information ends the image.
+ */
+OUTPUT_FORMAT("elf32-littlearm")
+OUTPUT_ARCH(arm)
+ENTRY(_start)
+
+NBL_LOAD = 0x31f01000;
+NBL_OFFSET = 0x90000000;	/* the DRAM's virtual address less its physical one */
+NBL_BIOS = 0xc1fff000;
+
+SECTIONS
+{
+	. = NBL_LOAD;
+	.start : {
+		*/arm/start.o(.text)
+		*/grover/startup.o(.text)
+		*/grover/fatal.o(.text)
+		*/arm/mmu.o(.text)
+		*/grover/startup.o(.rodata)
+		*/grover/startup.o(.data)
+	}
+
+	. += NBL_OFFSET;
+	.text : AT(ADDR(.text) - NBL_OFFSET) {
+		*(.text)
+	}
+	.rodata : AT(ADDR(.rodata) - NBL_OFFSET) {
+		*(.rodata*)
+	}
+	.data : AT(ADDR(.data) - NBL_OFFSET) {
+		*(.data)
+	}
+	__bios_load = .;
+	.bios NBL_BIOS : AT(__bios_load - NBL_OFFSET) {
+		__bios_start = .;
+		*(.bios)
+		__bios_end = .;
+	}
+	. = __bios_load + SIZEOF(.bios);
+	.tlpinfo : AT(ADDR(.tlpinfo) - NBL_OFFSET) {
+		*(.tlpinfo)
+	}
+	.bss : {
+		__bss_start = .;
+		*(.bss)
+		*(COMMON)
+		. = ALIGN(4);
+	}
+	end = .;
+
+	/DISCARD/ : {
+		*(.comment)
+		*(.ident)
+		*(.ARM.attributes)
+		*(.note.*)
+	}
+}
