@@ -337,12 +337,13 @@ SpuMallocWithStartAddr(long addr, long size)
 	for (;;) {
 		if ((g_spuMallocTbl[i].addr & SPU_MALLOC_FREE) != 0) {
 			if ((u_long)a >= (g_spuMallocTbl[i].addr & SPU_MALLOC_ADDR_MASK)) {
-				if ((u_long)a >= (g_spuMallocTbl[i].addr & SPU_MALLOC_ADDR_MASK) + g_spuMallocTbl[i].size &&
+				ret = g_spuMallocTbl[i].size;
+				if ((u_long)a >= (g_spuMallocTbl[i].addr & SPU_MALLOC_ADDR_MASK) + ret &&
 				    (g_spuMallocTbl[i + 1].addr & SPU_MALLOC_TOP) == 0) {
 					i++;
 					continue;
 				}
-				rem = (long)(g_spuMallocTbl[i].size - (a - (g_spuMallocTbl[i].addr & SPU_MALLOC_ADDR_MASK)));
+				rem = (long)(ret - (a - (g_spuMallocTbl[i].addr & SPU_MALLOC_ADDR_MASK)));
 				if (rem < size) {
 					i++;
 					continue;
