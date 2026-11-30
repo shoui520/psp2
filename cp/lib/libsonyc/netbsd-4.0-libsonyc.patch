@@ -293,6 +293,15 @@
  #define	F_MAXFD		11		/* return the max open fd */
 --- a/sys/sys/fd_set.h
 +++ b/sys/sys/fd_set.h
+@@ -43,7 +43,7 @@
+  * specify them.
+  */
+ #define	__NBBY		8		/* number of bits in a byte */
+-typedef __int32_t	__fd_mask;
++typedef unsigned long	__fd_mask;	/* libsonyc: Linux's */
+ 
+ /* bits per mask */
+ #define __NFDBITS	((unsigned int)sizeof(__fd_mask) * __NBBY)
 @@ -57,19 +57,22 @@
   * be enough for most uses.
   */
@@ -305,7 +314,7 @@
  	__fd_mask	fds_bits[__howmany(FD_SETSIZE, __NFDBITS)];
  } fd_set;
  
-+/* libsonyc: by shift and mask */
++/* libsonyc: Linux's __FD_SET, __FD_CLR and __FD_ISSET (asm-arm/posix_types.h) */
 +#define	__NFDSHIFT	5
 +#define	__NFDMASK	(__NFDBITS - 1)
  #define	FD_SET(n, p)	\
@@ -316,7 +325,7 @@
 +    ((p)->fds_bits[(n) >> __NFDSHIFT] &= ~(1 << ((n) & __NFDMASK)))
  #define	FD_ISSET(n, p)	\
 -    ((p)->fds_bits[(n)/__NFDBITS] & (1 << ((n) % __NFDBITS)))
-+    ((p)->fds_bits[(n) >> __NFDSHIFT] & (1 << ((n) & __NFDMASK)))
++    (((p)->fds_bits[(n) >> __NFDSHIFT] & (1 << ((n) & __NFDMASK))) != 0)
  #if __GNUC_PREREQ__(2, 95)
  #define	FD_ZERO(p)	(void)__builtin_memset((p), 0, sizeof(*(p)))
  #else

@@ -235,7 +235,7 @@ public:
 	}
 	void *get(size_t size, serial_send **buffer);
 	void put();
-	int write(int fd);
+	int write(int fd) __attribute__((noinline));
 };
 
 class serial_connection {
@@ -290,13 +290,13 @@ public:
 	serial_connection *find(int handle);
 	int close();
 	int listen_close();
-	int listen(const char *path, int flow_control);
+	int listen(const char *path, int flow_control) __attribute__((noinline));
 	int send_get(int handle, size_t size, void **bytes, serial_send **buffer);
 	int send_put(int handle, serial_send *buffer);
 	int remove(serial_connection *connection);
 	int run(int reserved);
 	serial_connection *add(int fd, u_int32_t address, int peer);
-	int open(const char *path, int flow_control);
+	int open(const char *path, int flow_control) __attribute__((noinline));
 	int start(const char *path, int number);
 	void listen_run() __attribute__((noreturn));
 	void clear();
@@ -663,7 +663,7 @@ serial_receive::step(int fd, int handle)
 		return 0;
 	length = *(u_int32_t *)bytes & PACKET_SIZE_MASK;
 	if (callback != NULL) {
-		count = callback(handle);
+		count = callback(handle, bytes, length);
 		if (taken) {
 			bytes = (u_int8_t *)os_malloc(BUFFER_SIZE);
 			if (bytes == NULL)

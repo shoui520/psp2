@@ -20,6 +20,7 @@
 /* what a port's event callback is told of a connection */
 #define TRANSPORT_EVENT_CLOSED		0
 #define TRANSPORT_EVENT_OPENED		1
+#define TRANSPORT_EVENT_WRITABLE	3
 #define TRANSPORT_EVENT_RECEIVED	5
 
 /* -3: no buffer to send in */
@@ -36,7 +37,7 @@ typedef ssize_t (*transport_read_t)(struct transport_connection *connection, voi
 typedef int (*transport_connect_t)(struct transport_connection *connection,
     transport_write_t write, transport_read_t read, void **context);
 typedef void (*transport_event_t)(int handle, int event);
-typedef int (*transport_receive_t)(int handle);
+typedef int (*transport_receive_t)(int handle, void *bytes, size_t length);
 typedef void (*transport_byte_t)(u_int8_t *byte);
 typedef void (*transport_monitor_t)(void *argument, int direction, int fd, int reserved,
     int status, const void *bytes, size_t size);

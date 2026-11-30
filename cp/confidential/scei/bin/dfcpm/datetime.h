@@ -25,7 +25,8 @@ int datetime_from_seconds(struct datetime *datetime, unsigned int seconds);
 int datetime_from_local_seconds(struct datetime *datetime, unsigned int seconds, int offset,
     int *negative);
 int datetime_month_day(unsigned int yday, unsigned int year, u_int8_t *month, u_int8_t *day);
-unsigned int datetime_seconds(const struct datetime *datetime);
+unsigned int datetime_seconds(const struct datetime *datetime)
+    __attribute__((noinline));
 int datetime_now(unsigned int *seconds);
 int datetime_to_seconds(const struct datetime *datetime, unsigned int *seconds);
 
