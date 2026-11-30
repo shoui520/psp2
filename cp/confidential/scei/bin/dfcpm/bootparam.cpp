@@ -20,7 +20,7 @@ static struct bootparam_bit bits[] = {
 	{ "/release_check_mode_console", 129 },
 	{ "/enable_extra_tty", 184 },
 	{ "/platform_emulation_dolce", 152 },
-	{ NULL, 0 }
+	{ NULL, -1 }
 };
 
 static inline u_int8_t *

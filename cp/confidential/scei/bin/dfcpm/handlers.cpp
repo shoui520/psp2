@@ -609,7 +609,7 @@ handle_stsmp_target_status_set(int handle, struct stsmp_target_status *status)
 	return 0;
 }
 
-static const struct handler dcmp_handlers[] = {
+static struct handler dcmp_handlers[] = {
 	{ DCMP_STATUS, DCMP_STATUS_PROTOCOL, (protocol_handler_t)handle_dcmp_status_protocol },
 	{ DCMP_STATUS, DCMP_STATUS_POWER, (protocol_handler_t)handle_dcmp_status_power },
 	{ DCMP_ECHO, DCMP_ECHO_TARGET, (protocol_handler_t)handle_dcmp_echo },
@@ -621,7 +621,7 @@ static const struct handler dcmp_handlers[] = {
 	{ DCMP_TYPES, DCMP_CODES, NULL }
 };
 
-static const struct handler sdcmp_handlers[] = {
+static struct handler sdcmp_handlers[] = {
 	{ SDCMP_STATUS, SDCMP_STATUS_PROTOCOL,
 	    (protocol_handler_t)handle_sdcmp_status_protocol },
 	{ SDCMP_STATUS, SDCMP_STATUS_POWER, (protocol_handler_t)handle_sdcmp_status_power },
@@ -631,7 +631,7 @@ static const struct handler sdcmp_handlers[] = {
 	{ SDCMP_TYPES, SDCMP_CODES, NULL }
 };
 
-static const struct handler tsmp_handlers[] = {
+static struct handler tsmp_handlers[] = {
 	{ TSMP_CP, TSMP_CP_GET_INFO, (protocol_handler_t)handle_tsmp_cp_get_info },
 	{ TSMP_CP, TSMP_CP_SET_INFO, (protocol_handler_t)handle_tsmp_cp_set_info },
 	{ TSMP_CP, TSMP_CP_GET_SW_INFO, (protocol_handler_t)handle_tsmp_cp_get_sw_info },
@@ -669,15 +669,15 @@ static const struct handler tsmp_handlers[] = {
 	{ TSMP_TYPES, TSMP_CODES, NULL }
 };
 
-static const struct handler stsmp_handlers[] = {
+static struct handler stsmp_handlers[] = {
 	{ STSMP_BOOT_PARAM, STSMP_BOOT_PARAM_SET,
 	    (protocol_handler_t)handle_stsmp_boot_param_set },
 	{ STSMP_TARGET_STATUS, STSMP_TARGET_STATUS_SET,
 	    (protocol_handler_t)handle_stsmp_target_status_set },
-	{ STSMP_TYPES, STSMP_CODES, NULL }
+	{ TSMP_TYPES, TSMP_CODES, NULL }	/* TSMP's (sic) */
 };
 
-static const struct code_handler cpup_handlers[] = {
+static struct code_handler cpup_handlers[] = {
 	{ CPUP_INQUIRE_VERSION, (protocol_handler_t)handle_cpup_inquire_version },
 	{ CPUP_ENTER_UPDATE, (protocol_handler_t)handle_cpup_enter_update },
 	{ CPUP_ABORT_UPDATE, (protocol_handler_t)handle_cpup_abort_update },
@@ -692,7 +692,7 @@ static const struct code_handler cpup_handlers[] = {
 	{ CPUP_CODES, NULL }
 };
 
-static const struct code_handler powerp_handlers[] = {
+static struct code_handler powerp_handlers[] = {
 	{ POWERP_LIST_PARAMETERS, (protocol_handler_t)handle_powerp_list_parameters },
 	{ POWERP_GET_MEASURES, (protocol_handler_t)handle_powerp_get_measures },
 	{ POWERP_GET_MEASURE_STATES, (protocol_handler_t)handle_powerp_get_measure_states },

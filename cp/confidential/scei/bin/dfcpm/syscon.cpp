@@ -620,7 +620,7 @@ syscon_read_hw_info(struct syscon_hw_info *info)
 	return result;
 }
 
-static inline void
+static inline void __attribute__((noreturn))
 hang(void)
 {
 	for (;;)

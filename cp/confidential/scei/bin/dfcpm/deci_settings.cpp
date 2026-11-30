@@ -54,7 +54,7 @@ static const struct setting settings[] = {
 	    deci_settings_apply_clear_settings, 0 },
 	{ DECI_SETTINGS_CP, TSMP_VALUE_INTEGER, "/clear_cache",
 	    deci_settings_apply_clear_cache, 0 },
-	{ 0, 0, NULL, NULL, 0 }
+	{ 0, 0, "", NULL, 0 }
 };
 
 static inline int

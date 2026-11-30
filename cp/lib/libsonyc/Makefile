@@ -2,7 +2,8 @@
 # 4.0's libc on Linux's system calls. So far its headers only, for the programs built against
 # it: NetBSD 4.0's (contrib/cp/netbsd-4.0, the files those programs read) with what the
 # library changes for Linux (netbsd-4.0-libsonyc.patch: 32-bit file offsets, its struct stat,
-# Linux's open flags, ioctl commands, error numbers, socket addresses and socket options),
+# Linux's open flags, ioctl commands, error numbers, socket addresses and socket options, and
+# the plain names of the functions NetBSD links under versioned ones: stat, sigaction, socket),
 # installed as NetBSD's own build installs them, with the kernel's headers beside them
 # (linux/, asm/, asm-generic/: errno.h and sys/socket.h read Linux's numbers there, and
 # programs include them, as i2c does <linux/types.h>).

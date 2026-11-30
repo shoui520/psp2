@@ -1,3 +1,76 @@
+--- a/include/errno.h
++++ b/include/errno.h
+@@ -51,8 +51,8 @@
+ 
+ #if defined(_NETBSD_SOURCE)
+ #ifndef __LIBC12_SOURCE__
+-extern const int sys_nerr __RENAME(__sys_nerr14);
+-extern const char *const *sys_errlist __RENAME(__sys_errlist14);
++extern const int sys_nerr;
++extern const char *const *sys_errlist;
+ #endif
+ #endif
+ __END_DECLS
+--- a/include/signal.h
++++ b/include/signal.h
+@@ -76,16 +76,15 @@
+ 
+ #ifndef __LIBC12_SOURCE__
+ int	sigaction(int, const struct sigaction * __restrict,
+-    struct sigaction * __restrict) __RENAME(__sigaction14);
+-int	sigaddset(sigset_t *, int) __RENAME(__sigaddset14);
+-int	sigdelset(sigset_t *, int) __RENAME(__sigdelset14);
+-int	sigemptyset(sigset_t *) __RENAME(__sigemptyset14);
+-int	sigfillset(sigset_t *) __RENAME(__sigfillset14);
+-int	sigismember(const sigset_t *, int) __RENAME(__sigismember14);
+-int	sigpending(sigset_t *) __RENAME(__sigpending14);
+-int	sigprocmask(int, const sigset_t * __restrict, sigset_t * __restrict)
+-    __RENAME(__sigprocmask14);
+-int	sigsuspend(const sigset_t *) __RENAME(__sigsuspend14);
++    struct sigaction * __restrict);
++int	sigaddset(sigset_t *, int);
++int	sigdelset(sigset_t *, int);
++int	sigemptyset(sigset_t *);
++int	sigfillset(sigset_t *);
++int	sigismember(const sigset_t *, int);
++int	sigpending(sigset_t *);
++int	sigprocmask(int, const sigset_t * __restrict, sigset_t * __restrict);
++int	sigsuspend(const sigset_t *);
+ 
+ #if (defined(__GNUC__) && defined(__STDC__)) || defined(_SIGINLINE)
+ #ifndef errno
+@@ -152,8 +151,7 @@
+ int	siginterrupt(int, int);
+ int	sigstack(const struct sigstack *, struct sigstack *);
+ #ifndef __LIBC12_SOURCE__
+-int	sigaltstack(const stack_t * __restrict, stack_t * __restrict)
+-    __RENAME(__sigaltstack14);
++int	sigaltstack(const stack_t * __restrict, stack_t * __restrict);
+ #endif
+ int	sighold(int);
+ int	sigignore(int);
+--- a/include/stdlib.h
++++ b/include/stdlib.h
+@@ -225,7 +225,7 @@
+     defined(_NETBSD_SOURCE)
+ int	 setenv(const char *, const char *, int);
+ #ifndef __LIBC12_SOURCE__
+-int	 unsetenv(const char *) __RENAME(__unsetenv13);
++int	 unsetenv(const char *);
+ #endif
+ 
+ int	 posix_openpt(int);
+--- a/include/unistd.h
++++ b/include/unistd.h
+@@ -278,7 +278,7 @@
+ useconds_t ualarm(useconds_t, useconds_t);
+ int	 usleep(useconds_t);
+ #ifndef __LIBC12_SOURCE__
+-pid_t	 vfork(void) __RENAME(__vfork14);
++pid_t	 vfork(void);
+ #endif
+ 
+ #ifndef __AUDIT__
 --- a/lib/libpthread/pthread_types.h
 +++ b/lib/libpthread/pthread_types.h
 @@ -89,41 +89,32 @@
@@ -381,6 +454,17 @@
  #define	_IOWR(g,n,t)	_IOC(IOC_INOUT,	(g), (n), sizeof(t))
  
  #endif /* !_SYS_IOCCOM_H_ */
+--- a/sys/sys/mman.h
++++ b/sys/sys/mman.h
+@@ -160,7 +160,7 @@
+ int	munmap(void *, size_t);
+ int	mprotect(void *, size_t, int);
+ #ifndef __LIBC12_SOURCE__
+-int	msync(void *, size_t, int) __RENAME(__msync13);
++int	msync(void *, size_t, int);
+ #endif
+ int	mlock(const void *, size_t);
+ int	munlock(const void *, size_t);
 --- a/sys/sys/signal.h
 +++ b/sys/sys/signal.h
 @@ -49,6 +49,7 @@
@@ -541,6 +625,19 @@
  	sa_family_t	sa_family;	/* address family */
  	char		sa_data[14];	/* actually longer; address value */
  };
+@@ -558,11 +530,7 @@
+ int	setsockopt(int, int, int, const void *, socklen_t);
+ int	shutdown(int, int);
+ int	sockatmark(int);
+-int	socket(int, int, int)
+-#if !defined(__LIBC12_SOURCE__) && !defined(_STANDALONE)
+-__RENAME(__socket30)
+-#endif
+-			     ;
++int	socket(int, int, int);
+ int	socketpair(int, int, int, int *);
+ __END_DECLS
+ #endif /* !_KERNEL */
 --- a/sys/sys/stat.h
 +++ b/sys/sys/stat.h
 @@ -60,10 +60,11 @@

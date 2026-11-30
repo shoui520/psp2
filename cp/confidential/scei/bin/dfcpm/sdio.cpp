@@ -76,7 +76,7 @@ static struct transport_host host;
 
 /* the devices a listening port takes, and the address each one's connection has */
 static char device_names[DEVICE_COUNT][3] = { "00", "01", "02", "03", "1" };
-static u_int32_t device_addresses[DEVICE_COUNT] = { 0, 0, 0, 0, 1 };
+u_int32_t device_addresses[DEVICE_COUNT] = { 0, 0, 0, 0, 1 };
 
 inline void *
 operator new(__SIZE_TYPE__ size, void *memory)
