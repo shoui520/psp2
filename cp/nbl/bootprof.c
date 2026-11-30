@@ -15,12 +15,35 @@
  *	  cmdline   : <command line>
  *	  ...
  */
+#ifdef _STANDALONE
 #include <sys/types.h>
 #include <lib/libkern/libkern.h>
 #include <machine/stdarg.h>
 
 #include "stand.h"
+#else
+#include <errno.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#endif
 #include "bootprof.h"
+
+/* NBL's heap, and the SDM image itself; the bootprof program's, and the SDM driver */
+#ifdef _STANDALONE
+#define BOOTPROF_ALLOC(size)		alloc(size)
+#define BOOTPROF_FREE(ptr, size)	free(ptr, size)
+#define BOOTPROF_SAVE()			bootprof_sdmwl_save()
+#define BOOTPROF_LOAD()			bootprof_sdmwl_load()
+#define BOOTPROF_INLINE			__inline
+#else
+#define BOOTPROF_ALLOC(size)		malloc(size)
+#define BOOTPROF_FREE(ptr, size)	free(ptr)
+#define BOOTPROF_SAVE()			bootprof_ioctl_save()
+#define BOOTPROF_LOAD()			bootprof_ioctl_load()
+#define BOOTPROF_INLINE			/* the program's build keeps its helpers whole */
+#endif
 
 #define BOOTPROF_EXPARAM_NUM	(sizeof(bootprof_exparams) / sizeof(bootprof_exparams[0]))
 
@@ -147,10 +170,11 @@ bootprof_cleanup(void)
 		exparam = prof->exparams;
 		if (exparam != NULL) {
 			if (exparam->exparam->type == BOOTPROF_EXPARAM_STRING) {
-				free(exparam->value.str, exparam->exparam->size);
+				BOOTPROF_FREE(exparam->value.str, exparam->exparam->size);
 				exparam->value.str = NULL;
 			}
-			free(prof->exparams, BOOTPROF_EXPARAM_NUM * sizeof(*prof->exparams));
+			BOOTPROF_FREE(prof->exparams,
+			    BOOTPROF_EXPARAM_NUM * sizeof(*prof->exparams));
 			prof->exparams = NULL;
 		}
 		prof->used = 0;
@@ -171,7 +195,8 @@ bootprof_init_profile(struct bootprof_profile *prof)
 	prof->next = NULL;
 	prof->used = 0;
 	if (prof->exparams == NULL) {
-		prof->exparams = alloc(BOOTPROF_EXPARAM_NUM * sizeof(*prof->exparams));
+		prof->exparams =
+		    BOOTPROF_ALLOC(BOOTPROF_EXPARAM_NUM * sizeof(*prof->exparams));
 		if (prof->exparams == NULL)
 			return (-ENOMEM);
 		memset(prof->exparams, 0, BOOTPROF_EXPARAM_NUM * sizeof(*prof->exparams));
@@ -181,7 +206,8 @@ bootprof_init_profile(struct bootprof_profile *prof)
 		switch (bootprof_exparams[i].type) {
 		case BOOTPROF_EXPARAM_STRING:
 			if (exparam->value.str == NULL) {
-				exparam->value.str = alloc(bootprof_exparams[i].size);
+				exparam->value.str =
+				    BOOTPROF_ALLOC(bootprof_exparams[i].size);
 				if (exparam->value.str == NULL)
 					return (-ENOMEM);
 			}
@@ -473,14 +499,14 @@ int
 bootprof_save_profile(void)
 {
 
-	return (bootprof_sdmwl_save());
+	return (BOOTPROF_SAVE());
 }
 
 int
 bootprof_load_profile(void)
 {
 
-	return (bootprof_sdmwl_load());
+	return (BOOTPROF_LOAD());
 }
 
 /*
@@ -807,6 +833,7 @@ bootprof_set_param(const char *name, int id, const void *value)
 	return (0);
 }
 
+#ifdef _STANDALONE
 /*
  * the name of the normal or the recovery profile into buf
  */
@@ -822,6 +849,7 @@ bootprof_copy_bootname(int which, char *buf, unsigned int size)
 	snprintf(buf, size, "%s", name);
 	return (0);
 }
+#endif
 
 int
 bootprof_set_bootname(int which, const char *name)
@@ -1039,7 +1067,7 @@ bootprof_import(const char *text, int len, int reset)
 /*
  * the largest value a parameter takes
  */
-static __inline int
+static BOOTPROF_INLINE int
 bootprof_param_size(int id)
 {
 
@@ -1108,7 +1136,7 @@ bootprof_unpack_data(const void *data, int data_len)
 		case BOOTPROF_TYPE_PROFILE:
 			switch (id) {
 			case BOOTPROF_NAME:
-				if (len > BOOTPROF_NAME_MAX) {
+				if (len > bootprof_param_size(id)) {
 					bootprof_init();
 					return (-EINVAL);
 				}

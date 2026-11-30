@@ -1,0 +1,52 @@
+# The programs of /confidential (fsimage1): Sony's NBL and SDM tools.
+#
+#   sony/bin/bootprof    the boot profiles (NBL's bootprof.c, the SDM driver's /dev/bootprof)
+#   sony/bin/cuiutil     CP update images looked at and decrypted (OpenSSL 0.9.8g)
+#   sony/bin/nblconfig   the boot config (/dev/nblcfg)
+#   sony/bin/nblenv      NBL's environment, the SDM registry (/dev/sdmreg)
+#   sony/bin/nblupdate   an NBL update image written (NBL's update.c, /dev/nblupdate, zlib)
+#
+# Built with Sony CE Linux's GCC 4.1.2 (5.0.2.8), -O2, against libsonyc's headers (INCLUDE,
+# from ../lib/libsonyc), OpenSSL's (SSL_INCLUDE: a folder with openssl/) and zlib's. Each file
+# is compiled in its folder, so that the messages made of __FILE__ carry its name alone.
+# The objects only: the programs are not linked until the C library they link to is built.
+
+R := $(abspath $(CURDIR)/../..)
+O ?= $(R)/build-cp/confidential
+CROSS_COMPILE ?= arm-sony-linux-gnueabi-dev-
+CC := $(CROSS_COMPILE)gcc
+INCLUDE ?= $(R)/build-cp/libsonyc/include
+SSL_INCLUDE ?= $(R)/build-cp/openssl/include
+ZLIB := $(R)/contrib/cp/zlib-1.2.3
+SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
+NBL := $(R)/cp/nbl
+
+CFLAGS := -O2 -Wall -nostdinc -isystem $(shell $(CC) -print-file-name=include) \
+	-I$(INCLUDE) -I$(SSL_INCLUDE) -I$(ZLIB) -I$(SDMDRV) -I$(SDMDRV)/bootprof -I$(NBL)/libsa
+
+# each program's files, in link order; a path is a file of NBL's that the program builds too
+bootprof := $(NBL)/bootprof.c bootprof_main.c bootprof_ioctl.c
+cuiutil := cuiutil.c
+nblconfig := nblconfig.c nblconfig_lib.c nblconfig_linux.c
+nblenv := nblenv.c sdmregdev.c
+nblupdate := nblupdate.c $(NBL)/libsa/update.c
+PROGRAMS := bootprof cuiutil nblconfig nblenv nblupdate
+
+objects = $(addprefix $(O)/sony/bin/$(1)/,$(notdir $($(1):.c=.o)))
+
+all: $(foreach p,$(PROGRAMS),$(call objects,$(p)))
+
+define program	# <name>
+$(O)/sony/bin/$(1)/%.o: sony/bin/$(1)/%.c
+	mkdir -p $$(@D)
+	cd $$(<D) && $(CC) $(CFLAGS) -I$(CURDIR)/sony/bin/$(1) -c $$(<F) -o $$(abspath $$@)
+$(O)/sony/bin/$(1)/%.o: $(NBL)/%.c
+	mkdir -p $$(@D)
+	cd $$(<D) && $(CC) $(CFLAGS) -I$(CURDIR)/sony/bin/$(1) -c $$(<F) -o $$(abspath $$@)
+$(O)/sony/bin/$(1)/%.o: $(NBL)/libsa/%.c
+	mkdir -p $$(@D)
+	cd $$(<D) && $(CC) $(CFLAGS) -I$(CURDIR)/sony/bin/$(1) -c $$(<F) -o $$(abspath $$@)
+endef
+$(foreach p,$(PROGRAMS),$(eval $(call program,$(p))))
+
+.PHONY: all

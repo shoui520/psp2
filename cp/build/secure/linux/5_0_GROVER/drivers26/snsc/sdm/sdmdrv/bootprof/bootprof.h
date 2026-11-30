@@ -147,6 +147,10 @@ int bootprof_pack_data(void *buf, unsigned int size);
 int bootprof_sdmwl_save(void);
 int bootprof_sdmwl_load(void);
 
+/* bootprof_ioctl.c: the bootprof program's, through /dev/bootprof */
+int bootprof_ioctl_save(void);
+int bootprof_ioctl_load(void);
+
 /* bootprof_sdmwl.c */
 void *bootprof_sdmwl_alloc_data(unsigned int data_len);
 void bootprof_sdmwl_free_data(void *data, unsigned int data_len);

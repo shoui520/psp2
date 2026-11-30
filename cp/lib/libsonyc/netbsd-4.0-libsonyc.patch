@@ -1,0 +1,166 @@
+--- a/sys/sys/ansi.h
++++ b/sys/sys/ansi.h
+@@ -46,7 +46,7 @@
+ typedef __uint32_t	__in_addr_t;	/* IP(v4) address */
+ typedef __uint16_t	__in_port_t;	/* "Internet" port number */
+ typedef __uint32_t	__mode_t;	/* file permissions */
+-typedef __int64_t	__off_t;	/* file offset */
++typedef long		__off_t;	/* file offset (libsonyc: Linux's 32 bits) */
+ typedef __int32_t	__pid_t;	/* process id */
+ typedef __uint8_t	__sa_family_t;	/* socket address family */
+ typedef unsigned int	__socklen_t;	/* socket-related datum length */
+--- a/sys/sys/fcntl.h
++++ b/sys/sys/fcntl.h
+@@ -60,7 +60,7 @@
+  * are inter-convertible using OFLAGS(fflags) and FFLAGS(oflags).
+  * Open/fcntl flags begin with O_; kernel-internal flags begin with F.
+  */
+-/* open-only flags */
++/* open-only flags (libsonyc: Linux's values, on ARM) */
+ #define	O_RDONLY	0x00000000	/* open for reading only */
+ #define	O_WRONLY	0x00000001	/* open for writing only */
+ #define	O_RDWR		0x00000002	/* open for reading and writing */
+@@ -78,25 +78,25 @@
+ #define	FREAD		0x00000001
+ #define	FWRITE		0x00000002
+ #endif
+-#define	O_NONBLOCK	0x00000004	/* no delay */
+-#define	O_APPEND	0x00000008	/* set append mode */
++#define	O_NONBLOCK	0x00000800	/* no delay */
++#define	O_APPEND	0x00000400	/* set append mode */
+ #if defined(_NETBSD_SOURCE)
+ #define	O_SHLOCK	0x00000010	/* open with shared file lock */
+ #define	O_EXLOCK	0x00000020	/* open with exclusive file lock */
+-#define	O_ASYNC		0x00000040	/* signal pgrp when data ready */
++#define	O_ASYNC		0x00002000	/* signal pgrp when data ready */
+ #endif
+ #if (_POSIX_C_SOURCE - 0) >= 199309L || \
+     (defined(_XOPEN_SOURCE) && defined(_XOPEN_SOURCE_EXTENDED)) || \
+     (_XOPEN_SOURCE - 0) >= 500 || defined(_NETBSD_SOURCE)
+-#define	O_SYNC		0x00000080	/* synchronous writes */
++#define	O_SYNC		0x00001000	/* synchronous writes */
+ #endif
+ #if defined(_NETBSD_SOURCE)
+-#define	O_NOFOLLOW	0x00000100	/* don't follow symlinks on the last */
++#define	O_NOFOLLOW	0x00008000	/* don't follow symlinks on the last */
+ 					/* path component */
+ #endif
+-#define	O_CREAT		0x00000200	/* create if nonexistent */
+-#define	O_TRUNC		0x00000400	/* truncate to zero length */
+-#define	O_EXCL		0x00000800	/* error if already exists */
++#define	O_CREAT		0x00000040	/* create if nonexistent */
++#define	O_TRUNC		0x00000200	/* truncate to zero length */
++#define	O_EXCL		0x00000080	/* error if already exists */
+ 
+ #if (_POSIX_C_SOURCE - 0) >= 199309L || (_XOPEN_SOURCE - 0) >= 500 || \
+     defined(_NETBSD_SOURCE)
+--- a/sys/sys/ioccom.h
++++ b/sys/sys/ioccom.h
+@@ -39,29 +39,23 @@
+  * any in or out parameters in the upper word.  The high 3 bits of the
+  * upper word are used to encode the in/out status of the parameter.
+  */
+-#define	IOCPARM_MASK	0x1fff		/* parameter length, at most 13 bits */
++/* Linux's ioctl commands: nr in bits 0-7, type in 8-15, size in 16-29, direction in 30-31 */
++#define	IOCPARM_MASK	0x3fff		/* parameter length, at most 14 bits */
+ #define	IOCPARM_LEN(x)	(((x) >> 16) & IOCPARM_MASK)
+ #define	IOCBASECMD(x)	((x) & ~(IOCPARM_MASK << 16))
+ #define	IOCGROUP(x)	(((x) >> 8) & 0xff)
+ 
+-#define	IOCPARM_MAX	NBPG	/* max size of ioctl args, mult. of NBPG */
+-				/* no parameters */
+-#define	IOC_VOID	(unsigned long)0x20000000
+-				/* copy parameters out */
+-#define	IOC_OUT		(unsigned long)0x40000000
+-				/* copy parameters in */
+-#define	IOC_IN		(unsigned long)0x80000000
+-				/* copy parameters in and out */
++#define	IOC_VOID	(unsigned long)0x00000000
++#define	IOC_IN		(unsigned long)0x40000000
++#define	IOC_OUT		(unsigned long)0x80000000
+ #define	IOC_INOUT	(IOC_IN|IOC_OUT)
+-				/* mask for IN/OUT/VOID */
+-#define	IOC_DIRMASK	(unsigned long)0xe0000000
++#define	IOC_DIRMASK	(unsigned long)0xc0000000
+ 
+ #define	_IOC(inout,group,num,len) \
+ 	(inout | ((len & IOCPARM_MASK) << 16) | ((group) << 8) | (num))
+ #define	_IO(g,n)	_IOC(IOC_VOID,	(g), (n), 0)
+ #define	_IOR(g,n,t)	_IOC(IOC_OUT,	(g), (n), sizeof(t))
+ #define	_IOW(g,n,t)	_IOC(IOC_IN,	(g), (n), sizeof(t))
+-/* this should be _IORW, but stdio got there first */
+ #define	_IOWR(g,n,t)	_IOC(IOC_INOUT,	(g), (n), sizeof(t))
+ 
+ #endif /* !_SYS_IOCCOM_H_ */
+--- a/sys/sys/stat.h
++++ b/sys/sys/stat.h
+@@ -60,10 +60,11 @@
+ #define	__STATPAD(x)	/* nothing */
+ #endif
+ 
++/* libsonyc: what its stat() family fills from Linux's stat64 */
+ struct stat {
+ 	dev_t	  st_dev;		/* inode's device */
++	uint32_t  st_ino;		/* inode's number */
+ 	mode_t	  st_mode;		/* inode protection mode */
+-	ino_t	  st_ino;		/* inode's number */
+ 	nlink_t	  st_nlink;		/* number of hard links */
+ 	uid_t	  st_uid;		/* user ID of the file's owner */
+ 	gid_t	  st_gid;		/* group ID of the file's group */
+@@ -72,27 +73,18 @@
+ 	struct	  timespec st_atimespec;/* time of last access */
+ 	struct	  timespec st_mtimespec;/* time of last data modification */
+ 	struct	  timespec st_ctimespec;/* time of last file status change */
+-	struct 	  timespec st_birthtimespec; /* time of creation */
+ #else
+ 	time_t	  st_atime;		/* time of last access */
+-	__STATPAD(__pad0)
+ 	long	  st_atimensec;		/* nsec of last access */
+ 	time_t	  st_mtime;		/* time of last data modification */
+-	__STATPAD(__pad1)
+ 	long	  st_mtimensec;		/* nsec of last data modification */
+ 	time_t	  st_ctime;		/* time of last file status change */
+-	__STATPAD(__pad2)
+ 	long	  st_ctimensec;		/* nsec of last file status change */
+-	time_t	  st_birthtime;		/* time of creation */
+-	__STATPAD(__pad3)
+-	long	  st_birthtimensec;	/* nsec of time of creation */
+ #endif
+ 	off_t	  st_size;		/* file size, in bytes */
+-	blkcnt_t  st_blocks;		/* blocks allocated for file */
++	long	  st_blocks;		/* blocks allocated for file */
+ 	blksize_t st_blksize;		/* optimal blocksize for I/O */
+-	uint32_t  st_flags;		/* user defined flags for file */
+-	uint32_t  st_gen;		/* file generation number */
+-	uint32_t  st_spare[2];
++	uint32_t  st_spare[7];		/* not filled (0x5c bytes in all) */
+ };
+ 
+ #undef __STATPAD
+@@ -104,8 +96,6 @@
+ #define	st_mtimensec		st_mtimespec.tv_nsec
+ #define	st_ctime		st_ctimespec.tv_sec
+ #define	st_ctimensec		st_ctimespec.tv_nsec
+-#define st_birthtime		st_birthtimespec.tv_sec
+-#define st_birthtimensec	st_birthtimespec.tv_nsec
+ #endif
+ 
+ #define	S_ISUID	0004000			/* set user id on execution */
+@@ -233,14 +223,14 @@
+ int	mkdir(const char *, mode_t);
+ int	mkfifo(const char *, mode_t);
+ #ifndef __LIBC12_SOURCE__
+-int	stat(const char *, struct stat *) __RENAME(__stat30);
+-int	fstat(int, struct stat *) __RENAME(__fstat30);
++int	stat(const char *, struct stat *);
++int	fstat(int, struct stat *);
+ #endif
+ mode_t	umask(mode_t);
+ #if defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE)
+ int	fchmod(int, mode_t);
+ #ifndef __LIBC12_SOURCE__
+-int	lstat(const char *, struct stat *) __RENAME(__lstat30);
++int	lstat(const char *, struct stat *);
+ #endif
+ int	mknod(const char *, mode_t, dev_t);
+ #endif /* defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE) */

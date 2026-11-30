@@ -24,8 +24,10 @@ struct nblupdate_arg {
 #define NBLUPDATE_IOC_MAGIC	'U'
 #define NBLUPDATE_IOC_UPDATE	_IOW(NBLUPDATE_IOC_MAGIC, 1, struct nblupdate_arg)
 
+#ifdef __KERNEL__
 /* update_sdm.c */
 int update_sdm(int devnum, unsigned char type, unsigned int reserved, const void *buf,
 	       int len);
+#endif
 
 #endif /* NBLUPDATE_H */

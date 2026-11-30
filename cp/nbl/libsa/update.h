@@ -29,6 +29,15 @@ struct update_region {
 };
 
 int	update __P((int, struct update_header *, int, int, int, int));
+
+/* what writes a region: NBL itself, or on Linux the SDM driver for the nblupdate program */
 int	update_sdm __P((int, u_int, u_long, const void *, int));
+int	update_ioctl __P((int, u_int, u_long, const void *, int));
+
+#ifdef _STANDALONE
+#define	UPDATE_REGION	update_sdm
+#else
+#define	UPDATE_REGION	update_ioctl
+#endif
 
 #endif /* _UPDATE_H_ */

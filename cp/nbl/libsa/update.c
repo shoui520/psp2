@@ -1,13 +1,25 @@
+/*
+ * update.c - an NBL update image checked and written, region by region: by NBL itself
+ * (update_sdm()), and by the nblupdate program on Linux (its update_ioctl())
+ */
+#ifdef _STANDALONE
 #include <sys/param.h>
 #include <lib/libkern/libkern.h>
 #include <lib/libz/zlib.h>
 
 #include "stand.h"
 #include "nbl_mach.h"
+#else
+#include <sys/types.h>
+#include <stdio.h>
+#include <zlib.h>
+
+#include "nbl_user.h"
+#endif
 #include "update.h"
 
 /*
- * Check the image's magic and, unless `ignore_target', that it is for this target.
+ * Check the image's magic and, in NBL unless `ignore_target', that it is for this target.
  */
 #line 56
 static int
@@ -19,7 +31,7 @@ chk_hdr(hdr, ignore_target)
 		NBL_ERR("invalid magic\n");
 		return (-1);
 	}
-
+#ifdef _STANDALONE
 	if (ignore_target)
 		return (0);
 
@@ -34,6 +46,7 @@ chk_hdr(hdr, ignore_target)
 		NBL_ERR("invalid target ID(minor)\n");
 		return (-1);
 	}
+#endif
 	return (0);
 }
 
@@ -78,7 +91,9 @@ update(dev, hdr, force, ignore_target, recovery, spare)
 	if (!force) {
 		printf("** About to update the Flash - are you sure(y/n)? ");
 		c = getchar();
+#ifdef _STANDALONE
 		printf("\n");
+#endif
 		if (c != 'y' && c != 'Y') {
 			printf(" aborted\n");
 			return (0);
@@ -87,7 +102,7 @@ update(dev, hdr, force, ignore_target, recovery, spare)
 
 	for (ur = (struct update_region *)((char *)hdr + hdr->uh_table);
 	    ur->ur_type != UPDATE_TYPE_END; ur++)
-		if ((error = update_sdm(dev, ur->ur_type, ur->ur_spare,
+		if ((error = UPDATE_REGION(dev, ur->ur_type, ur->ur_spare,
 		    (char *)hdr + ur->ur_offset, ur->ur_len)) < 0)
 			return (error);
 	return (0);

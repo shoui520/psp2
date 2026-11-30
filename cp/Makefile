@@ -33,7 +33,11 @@
 #   nbl.nui   $(OUT)/nbl.nui: tools/mknui.py packs the two stages, with Sony's salt, iv and
 #             key (NBL_SALT, NBL_IV, NBL_KEY) and grover's board id (NBL_SEED)
 #
-# Still skeletons: the programs, the file system images and the package.
+#   programs  $(OUT)/confidential/sony/bin/<program>/*.o: Sony's programs of /confidential
+#             (confidential/Makefile), compiled against libsonyc's headers (lib/libsonyc),
+#             OpenSSL 0.9.8g's and zlib 1.2.3's (contrib/cp); not linked yet
+#
+# Still skeletons: SCEI's programs, the file system images and the package.
 
 R := $(abspath $(CURDIR)/..)
 TC ?= $(or $(PSP2_TOOLCHAINS),$(R)/toolchains/install)
@@ -125,7 +129,20 @@ $(OUT)/nbl.nui: miniboot nbl
 	python3 $(R)/tools/mknui.py --miniboot $(MINIBOOT)/miniboot.bin --nbl $(NBL) -o $@ \
 		--salt $(NBL_SALT) --iv $(NBL_IV) --key $(NBL_KEY) --seed $(NBL_SEED)
 
+# Sony's programs, against the C library's headers and OpenSSL's as its build installs them
+SSL_INCLUDE := $(OUT)/openssl/include
+
+$(SSL_INCLUDE)/.installed:
+	mkdir -p $(SSL_INCLUDE)/openssl
+	cp $(SSL)/e_os2.h $(SSL)/crypto/*.h $(SSL)/crypto/*/*.h $(SSL_INCLUDE)/openssl/
+	touch $@
+
+programs: $(SSL_INCLUDE)/.installed
+	$(MAKE) -C lib/libsonyc O=$(OUT)/libsonyc headers
+	$(MAKE) -C confidential CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/confidential INCLUDE=$(OUT)/libsonyc/include SSL_INCLUDE=$(SSL_INCLUDE)
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs clean
