@@ -143,13 +143,20 @@ ARM_ASM := locore.o
 ARM_NETBSD := cpufunc_asm.o cpufunc_asm_arm11.o cpufunc_asm_armv5.o
 NETBSD4 := $(R)/contrib/cp/netbsd-4.0
 NB4_O := $(O)/netbsd-4.0
+# Grover's platform, after the CPU's: its console and nbl_mach
+GROVER_O := $(O)/grover
+GROVER_OBJS := console.o platform.o
+# the CPU's and the platform's C files in source order (without unit-at-a-time)
+$(addprefix $(ARM_O)/,$(filter-out $(ARM_NETBSD) $(ARM_ASM),$(ARM_OBJS))) \
+	$(addprefix $(GROVER_O)/,$(GROVER_OBJS)): CFLAGS += -fno-unit-at-a-time
 
 OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS)) \
 	$(addprefix $(NB_O)/sb/,$(SB_OBJS)) $(addprefix $(ZLIB_O)/,$(ZLIB_OBJS)) \
 	$(addprefix $(SSL_O)/obj/,$(SSL_OBJS)) $(addprefix $(UVFAT_O)/,$(UVFAT_OBJS)) \
 	$(addprefix $(NB_O)/ddb/,$(DDB_OBJS)) $(addprefix $(CMD_O)/,$(CMD_OBJS)) \
 	$(addprefix $(DIAG_O)/,$(DIAG_OBJS)) $(addprefix $(MAIN_O)/,$(MAIN_OBJS)) \
-	$(addprefix $(DEV_O)/,$(DEV_OBJS)) $(addprefix $(ARM_O)/,$(ARM_OBJS))
+	$(addprefix $(DEV_O)/,$(DEV_OBJS)) $(addprefix $(ARM_O)/,$(ARM_OBJS)) \
+	$(addprefix $(GROVER_O)/,$(GROVER_OBJS))
 
 all: objs
 
@@ -249,6 +256,10 @@ $(addprefix $(ARM_O)/,$(filter-out $(ARM_NETBSD) $(ARM_ASM),$(ARM_OBJS))): $(ARM
 	@mkdir -p $(dir $@)
 	cd arm && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa -I$(CURDIR)/libsa \
 		-I$(CURDIR) -I$(BOOTPROF) -c $*.c -o $(abspath $@)
+$(addprefix $(GROVER_O)/,$(GROVER_OBJS)): $(GROVER_O)/%.o: grover/%.c $(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd grover && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa \
+		-I$(CURDIR)/libsa -I$(CURDIR) -c $*.c -o $(abspath $@)
 $(addprefix $(ARM_O)/,$(ARM_ASM)): $(ARM_O)/%.o: arm/%.S
 	@mkdir -p $(dir $@)
 	$(CC) -mabi=aapcs-linux -march=armv6k -marm -c $< -o $@
@@ -293,6 +304,10 @@ $(ARM_O)/target.o: $(LINUX_INC)/asm/arch/grover/board.h
 $(LINUX_INC)/asm/arch/grover/board.h: $(LINUX_PATCH)
 	@mkdir -p $(dir $@)
 	$(call PATCH_FILE,include/asm-arm/arch-mp200/grover/board.h) > $@
+# platform.c: Grover's board.h, Linux's <asm/setup.h> (linux.h) and sdmdrv's nblcfg.h
+$(GROVER_O)/platform.o: CFLAGS += -I$(abspath $(LINUX_INC)) -I$(abspath $(O))/linux/arm/include \
+	-I$(SDMDRV)
+$(GROVER_O)/platform.o: $(LINUX_INC)/asm/arch/grover/board.h $(O)/linux/arm/include/asm
 
 # mmcif.c: built without automatic inlining (mmc_get_handle() calls
 # mmc_bus_get_mode())

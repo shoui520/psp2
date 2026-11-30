@@ -11,6 +11,7 @@
 #define _NBL_MMC_H_
 
 #define	MMC_MAX_CARDS		1	/* on a bus */
+#define	MMC_MAX_SLOTS		1	/* buses on a controller */
 
 /* the commands */
 #define	MMC_GO_IDLE_STATE	0
@@ -74,6 +75,7 @@
 /* the operating conditions register */
 #define	MMC_CARD_BUSY		0x80000000	/* the card has powered up */
 #define	SD_OCR_HCS		0x40000000	/* the host supports high capacity cards */
+#define	MMC_VDD_30_31		0x00040000	/* 3.0 to 3.1 V */
 #define	MMC_OCR_VDD_MASK	0x3fffffff
 
 #define	SD_IF_COND_VHS_27_36	1	/* SD_SEND_IF_COND's voltage: 2.7 to 3.6 V */
@@ -229,6 +231,27 @@ struct mmc_bus {
 	int	refcount;		/* its opens */
 	u_int	types;			/* MMC_BUS_*: the cards to look for */
 };
+
+/* a controller and its slots' buses */
+struct mmc_controller {
+	struct mmc_host	host;
+	struct mmc_bus	bus[MMC_MAX_SLOTS];
+};
+
+/* a unit of a device ("mmc", "emmc"): its controller, slot and card */
+struct mmc_unit {
+	int	controller;		/* in mmc_controllers */
+	int	slot;
+	u_int	rca;
+};
+
+/* the board's (target.c) */
+extern struct mmc_controller *mmc_controllers;
+extern const int mmc_ncontrollers;
+extern const struct mmc_unit mmc_units[];	/* "mmc" */
+extern const int mmc_nunits;
+extern const struct mmc_unit emmc_units[];	/* "emmc" */
+extern const int emmc_nunits;
 
 /* a card's registers, decoded */
 struct mmc_cid {

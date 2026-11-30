@@ -1,8 +1,9 @@
 /*
  * target.c - Grover, the target: its board's type and switches from the GPIO block, how it
  * boots, the key its programs are verified with and its default password (both scrambled),
- * its memory, and the platform's hooks: the file systems checked at start, the LAN
- * controller out of reset, the TLP information cleared or passed on
+ * its memory, its SD interfaces and the MMC devices' units on them, and the platform's
+ * hooks: the file systems checked at start, the LAN controller out of reset, the TLP
+ * information cleared or passed on
  */
 #include <sys/types.h>
 #include <lib/libkern/libkern.h>
@@ -15,6 +16,8 @@
 #include "dkio.h"
 #include "gpio.h"
 #include "target.h"
+#include "dev/mmc.h"
+#include "em1/sdi.h"
 
 /* the TLP information (as sdmdrv's platform_terminate_tlp_info()), cleared or set for Linux */
 int	tlp_terminate __P((void));
@@ -33,6 +36,38 @@ static const u_char scrambled_passwd[12] = {
 static int boot = -1;			/* TARGET_BOOT_*, once read */
 static u_char diag_mode;		/* DIPSW1 was on */
 static char default_passwd[PASSWD_MAX + 1];
+
+/* the SD interfaces (the kernel's arch-mp200 names): the card slots, then the eMMC */
+#define	MP200_SDIA_BASE	0x50050000
+#define	MP200_SDIB_BASE	0x50060000
+#define	MP200_SDIC_BASE	0x50090000
+
+#define	SDI_HOST(base) {						\
+	.regs		= (base),					\
+	.ops		= &em1sdi_ops,					\
+	.ocr_avail	= SD_OCR_HCS | MMC_VDD_30_31,			\
+	.caps		= MMC_CAP_4_BIT_DATA | MMC_CAP_HS,		\
+	.nslots		= MMC_MAX_SLOTS,				\
+}
+
+static struct mmc_controller sdi_controllers[] = {
+	{ SDI_HOST(MP200_SDIA_BASE), { { .types = MMC_BUS_SD | MMC_BUS_MMC } } },
+	{ SDI_HOST(MP200_SDIB_BASE), { { .types = MMC_BUS_SD | MMC_BUS_MMC } } },
+	{ SDI_HOST(MP200_SDIC_BASE), { { .types = MMC_BUS_MMC } } },
+};
+
+/* "mmc": the card slots' cards; "emmc": the eMMC */
+const struct mmc_unit mmc_units[] = {
+	{ 0, 0, 1 },
+	{ 1, 0, 1 },
+};
+const struct mmc_unit emmc_units[] = {
+	{ 2, 0, 1 },
+};
+const int mmc_nunits = sizeof(mmc_units) / sizeof(mmc_units[0]);
+const int emmc_nunits = sizeof(emmc_units) / sizeof(emmc_units[0]);
+const int mmc_ncontrollers = sizeof(sdi_controllers) / sizeof(sdi_controllers[0]);
+struct mmc_controller *mmc_controllers = sdi_controllers;
 
 int
 target_get_verify_key(key, len)
@@ -222,13 +257,6 @@ do_fsck(devname)
 }
 
 void
-target_hw_setup_early()
-{
-
-	target_read_dipsw();
-}
-
-void
 target_hw_setup_late()
 {
 
@@ -244,6 +272,13 @@ target_hw_setup_late()
 		GIO_REG(GP_OLHH) = GP_OUT_HIGH(GROVER_GPIO_LAN_RESET);
 		udelay(1);
 	}
+}
+
+void
+target_hw_setup_early()
+{
+
+	target_read_dipsw();
 }
 
 u_long

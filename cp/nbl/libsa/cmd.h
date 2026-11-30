@@ -60,6 +60,7 @@ int	shell __P((void));			/* the "NBL> " loop */
 #define	MARK_ROOTFS_START	(MARK_MAX + 2)
 #define	MARK_ROOTFS_SIZE	(MARK_MAX + 3)
 extern u_long marks[];
+void	clear_marks __P((void));	/* every mark -1 */
 int	load __P((char *, int, u_long *));
 int	exec_enabled __P((void));	/* the image loaded may run (no exec_disable since) */
 void	exec_disable __P((void));	/* a new image is not yet allowed to run */

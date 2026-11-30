@@ -78,6 +78,18 @@ arm_set_atag_revision(struct tag *tag, u_long rev)
 	return (tag_next(tag));
 }
 
+/* the kernel entered at its physical address, its parameters' with it */
+void
+arm_invoke_linux(struct linux_boot *boot)
+{
+	void (*start) __P((struct linux_boot *));
+
+	start = (void (*) __P((struct linux_boot *)))virt_to_phys((u_long)arm_start_linux);
+	boot = (struct linux_boot *)virt_to_phys((u_long)boot);
+	cache_disable();
+	(*start)(boot);
+}
+
 /* none for an empty command line */
 struct tag *
 arm_set_atag_cmdline(struct tag *tag, const char *cmdline)
@@ -96,16 +108,4 @@ arm_set_atag_cmdline(struct tag *tag, const char *cmdline)
 	tag->hdr.size = (sizeof(struct tag_header) + len + 1 + 3) >> 2;
 	snprintf(tag->u.cmdline.cmdline, COMMAND_LINE_SIZE, "%s", cmdline);
 	return (tag_next(tag));
-}
-
-/* the kernel entered at its physical address, its parameters' with it */
-void
-arm_invoke_linux(struct linux_boot *boot)
-{
-	void (*start) __P((struct linux_boot *));
-
-	start = (void (*) __P((struct linux_boot *)))virt_to_phys((u_long)arm_start_linux);
-	boot = (struct linux_boot *)virt_to_phys((u_long)boot);
-	cache_disable();
-	(*start)(boot);
 }

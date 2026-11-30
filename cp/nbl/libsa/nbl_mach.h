@@ -22,11 +22,11 @@ struct nbl_version {
 };
 
 struct nbl_mach {
-	u_long	reserved_head;
+	u_long	cpu_mhz;	/* the CPU's clock */
 	u_long	fs_word;	/* the programs' through the BIOS (bios.c), among its file
 				   system calls; 0 */
 	u_long	update_word;	/* the same, beside its update call; 0 */
-	u_long	reserved_tail;
+	u_long	ram_size;	/* the board's RAM, bytes */
 	u_long	ram_start;	/* "RAM: 0x%08x-0x%08x available": where images load */
 	u_long	ram_end;
 	u_long	sysmem_top;	/* where the system memory (sysmem.c) ends: NBL's start */
@@ -112,6 +112,10 @@ int	is_valid_addr __P((u_long));
 void	udelay __P((u_int));
 void	nbl_invoke_linux __P((u_long, char *));
 void	nbl_invoke_user __P((void));
+
+/* sysmem.c: the system memory below sysmem_top, which the platform reserves from */
+void	*sysmem_alloc __P((u_long, u_long));	/* size, alignment: NULL when full */
+void	sysmem_init __P((u_long));		/* its size */
 
 /* target.c's: the board's type (0 and 1 have the LAN9118) */
 int	target_get_type __P((void));

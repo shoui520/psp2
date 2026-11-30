@@ -82,6 +82,9 @@ int	sdm_unregister_flash __P((void));
 #define	TARGET_BOOT_NORMAL	3	/* the normal kernel */
 #define	TARGET_BOOT_SELECT	4	/* boot_select(), with force */
 
+/* nbl_sdmwl.c: SDM's images as sdmwl's device */
+int	nbl_sdmwl_init __P((void));
+
 /* log.c */
 int	nbl_sdmlog_open __P((void));
 int	nbl_sdmlog_add_async __P((const char *, ...));
