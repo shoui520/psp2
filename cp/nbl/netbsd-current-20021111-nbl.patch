@@ -3098,3 +3098,84 @@ after the line's terminating NUL too.
 -	    int, int, int));
 +int	mii_bitbang_readreg __P((mii_bitbang_ops_t, int, int));
 +void	mii_bitbang_writereg __P((mii_bitbang_ops_t, int, int, int));
+--- a/sys/lib/libkern/random.c
++++ b/sys/lib/libkern/random.c
+@@ -37,6 +37,16 @@
+ 
+ #include <lib/libkern/libkern.h>
+ 
++static u_long randseed = 1;
++
++void
++srandom(seed)
++	u_long seed;
++{
++
++	randseed = seed;
++}
++
+ /*
+  * Pseudo-random number generator for randomizing the profiling clock,
+  * and whatever else we might use it for.  The result is uniform on
+@@ -45,7 +55,6 @@
+ u_long
+ random()
+ {
+-	static u_long randseed = 1;
+ 	long x, hi, lo, t;
+ 
+ 	/*
+--- a/sys/lib/libkern/libkern.h
++++ b/sys/lib/libkern/libkern.h
+@@ -282,6 +282,7 @@
+ u_int32_t arc4random __P((void));
+ void	 arc4randbytes __P((void *, size_t));
+ u_long	 random __P((void));
++void	 srandom __P((u_long));
+ int	 scanc __P((u_int, const u_char *, const u_char *, int));
+ int	 skpc __P((int, size_t, u_char *));
+ int	 strcasecmp __P((const char *, const char *));
+--- a/sys/lib/libkern/arch/arm/divsi3.S
++++ b/sys/lib/libkern/arch/arm/divsi3.S
+@@ -61,6 +61,10 @@
+ #endif
+ 
+ ENTRY(__udivsi3)
++	/* the EABI's names: the quotient in r0, the remainder in r1 */
++	.global	__aeabi_uidiv, __aeabi_uidivmod
++__aeabi_uidiv:
++__aeabi_uidivmod:
+ .L_udivide:				/* r0 = r0 / r1; r1 = r0 % r1 */
+ 	eor     r0, r1, r0 
+ 	eor     r1, r0, r1 
+@@ -87,6 +91,9 @@
+ #endif
+ 
+ ENTRY(__divsi3)
++	.global	__aeabi_idiv, __aeabi_idivmod
++__aeabi_idiv:
++__aeabi_idivmod:
+ .L_divide:				/* r0 = r0 / r1; r1 = r0 % r1 */
+ 	eor     r0, r1, r0 
+ 	eor     r1, r0, r1 
+--- a/sys/lib/libkern/arch/arm/aeabi_uldivmod.S
++++ b/sys/lib/libkern/arch/arm/aeabi_uldivmod.S
+@@ -0,0 +1,18 @@
++/*
++ * aeabi_uldivmod.S - the EABI's 64-bit unsigned division on libkern's __qdivrem()
++ */
++
++#include <machine/asm.h>
++
++/*
++ * r0:r1 / r2:r3: the quotient in r0:r1, the remainder in r2:r3. __qdivrem()'s fifth argument,
++ * where it leaves the remainder, is the two words under the saved lr.
++ */
++ENTRY(__aeabi_uldivmod)
++	stmfd	sp!, {lr}
++	sub	sp, sp, #8
++	stmfd	sp!, {sp}
++	bl	__qdivrem
++	add	sp, sp, #4
++	ldmfd	sp!, {r2, r3, lr}
++	mov	pc, lr

@@ -56,7 +56,7 @@ NB_FLAGS := -nostdinc -D_STANDALONE -I$(NB_O)/include -I$(NB_O)/sys
 KERN_OBJS := bcmp.o bcopy.o bswap16.o bswap32.o ffs.o htonl.o htons.o inet_addr.o intoa.o \
 	memchr.o ntohl.o ntohs.o qdivrem.o random.o sha1.o strcasecmp.o strcat.o strchr.o strcmp.o \
 	strcpy.o strlen.o strncasecmp.o strncmp.o strncpy.o strrchr.o strtoul.o udivdi3.o umoddi3.o \
-	divsi3.o memcpy.o memset.o
+	divsi3.o memcpy.o memset.o aeabi_uldivmod.o
 
 # libsa, in stage 2's order (NetBSD's files; Sony's own are in their own folder), built in its
 # folder as Sony's was (write.c's messages name the file): cread wraps open, close, read and
@@ -140,14 +140,14 @@ DEV_NETBSD := mii_bitbang.o
 # Linux's boot
 ARM_O := $(O)/arm
 ARM_OBJS := bios.o cpufunc_asm.o cpufunc_asm_arm11.o cpufunc_asm_armv5.o cpufunc_cp15.o linux.o \
-	locore.o target.o target_fdisk.o target_update.o
-ARM_ASM := locore.o
+	locore.o mmu.o target.o target_fdisk.o target_update.o
+ARM_ASM := locore.o start.o
 ARM_NETBSD := cpufunc_asm.o cpufunc_asm_arm11.o cpufunc_asm_armv5.o
 NETBSD4 := $(R)/contrib/cp/netbsd-4.0
 NB4_O := $(O)/netbsd-4.0
 # Grover's platform, after the CPU's: its console and nbl_mach
 GROVER_O := $(O)/grover
-GROVER_OBJS := console.o platform.o macaddr.o
+GROVER_OBJS := console.o platform.o macaddr.o startup.o fatal.o
 # the EMMA Mobile 1's drivers, after the platform's: its clocks, DMA controller and SD interfaces
 EM1_O := $(O)/em1
 EM1_OBJS := clock.o dmac.o sdi.o
@@ -203,7 +203,8 @@ $(NB_O)/obj/%.o: $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(NB_FLAGS) -c $(NB_O)/sys/lib/libkern/$*.c -o $@
 
-$(NB_O)/obj/divsi3.o $(NB_O)/obj/memcpy.o $(NB_O)/obj/memset.o: $(NB_O)/obj/%.o: $(NB_O)/.patched
+$(addprefix $(NB_O)/obj/,divsi3.o memcpy.o memset.o aeabi_uldivmod.o): $(NB_O)/obj/%.o: \
+		$(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	$(CC) $(NB_FLAGS) -D_LOCORE -D_KERNEL -mabi=aapcs-linux -march=armv6k -marm \
 		-c $(NB_O)/sys/lib/libkern/arch/arm/$*.S -o $@
