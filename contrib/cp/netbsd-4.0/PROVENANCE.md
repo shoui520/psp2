@@ -48,6 +48,11 @@ Upstream: the same release's `src.tgz` (`NetBSD-4.0/source/sets/src.tgz`, sha256
 files. `fts.c` and `nftw.c` are compiled twice, the second time for `struct stat64`
 (`cp/lib/libsonyc/sonylibc/fts64.c`, `nftw64.c`).
 
+The library's sources of NetBSD-current (`contrib/cp/netbsd-current-20070720`) read this
+release's private headers before NetBSD 3.1's: regex's `regex2.h`, `utils.h`, `cclass.h` and
+`cname.h`, stdio's `local.h`, `fileext.h` and `wcio.h`; and `gethnamaddr.c` and
+`getnetnamadr.c` its `include/nsswitch.h`, installed like the four above: 8 more files.
+
 Built by `cp/lib/libsonyc/Makefile`, with Sony's changes as a patch
 (`cp/lib/libsonyc/netbsd-4.0-libsonyc.patch`).
 

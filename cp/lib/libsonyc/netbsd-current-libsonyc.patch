@@ -1,0 +1,55 @@
+--- a/lib/libc/net/gethnamaddr.c
++++ b/lib/libc/net/gethnamaddr.c
+@@ -63,6 +63,7 @@
+ 
+ #if defined(_LIBC)
+ #include "namespace.h"
++#include "reentrant.h"
+ #endif
+ #include <sys/param.h>
+ #include <sys/socket.h>
+@@ -564,7 +565,7 @@
+ 		size = IN6ADDRSZ;
+ 		break;
+ 	default:
+-		h_errno = NETDB_INTERNAL;
++		h_errno = HOST_NOT_FOUND;
+ 		errno = EAFNOSUPPORT;
+ 		return NULL;
+ 	}
+@@ -653,8 +654,10 @@
+ 	hp = NULL;
+ 	h_errno = NETDB_INTERNAL;
+ 	if (nsdispatch(&hp, dtab, NSDB_HOSTS, "gethostbyname",
+-	    default_dns_files, name, strlen(name), af) != NS_SUCCESS)
++	    default_dns_files, name, strlen(name), af) != NS_SUCCESS) {
++		h_errno = HOST_NOT_FOUND;
+ 		return NULL;
++	}
+ 	h_errno = NETDB_SUCCESS;
+ 	return hp;
+ }
+@@ -666,6 +669,7 @@
+ 	const u_char *uaddr = (const u_char *)addr;
+ 	socklen_t size;
+ 	struct hostent *hp;
++	static mutex_t _gethostbyaddr_mutex = MUTEX_INITIALIZER;
+ 	static const ns_dtab dtab[] = {
+ 		NS_FILES_CB(_gethtbyaddr, NULL)
+ 		{ NSSRC_DNS, _dns_gethtbyaddr, NULL },	/* force -DHESIOD */
+@@ -709,10 +713,14 @@
+ 	}
+ 	hp = NULL;
+ 	h_errno = NETDB_INTERNAL;
++	mutex_lock(&_gethostbyaddr_mutex);
+ 	if (nsdispatch(&hp, dtab, NSDB_HOSTS, "gethostbyaddr",
+-	    default_dns_files, uaddr, len, af) != NS_SUCCESS)
++	    default_dns_files, uaddr, len, af) != NS_SUCCESS) {
++		mutex_unlock(&_gethostbyaddr_mutex);
+ 		return NULL;
++	}
+ 	h_errno = NETDB_SUCCESS;
++	mutex_unlock(&_gethostbyaddr_mutex);
+ 	return hp;
+ }
+ 

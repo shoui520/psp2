@@ -97,6 +97,22 @@
  void		herror(const char *);
  const char	*hstrerror(int);
  #endif
+--- a/include/regex.h
++++ b/include/regex.h
+@@ -84,9 +84,12 @@
+ typedef size_t regoff_t;
+ #endif
+ 
++/* libsonyc: its own order, in 32 bytes; nothing of the library uses the words left open */
+ typedef struct {
+-	int re_magic;
++	long re_unused_head[3];
+ 	size_t re_nsub;		/* number of parenthesized subexpressions */
++	long re_unused;
++	int re_magic;
+ 	const char *re_endp;	/* end pointer for REG_PEND */
+ 	struct re_guts *re_g;	/* none of your business :-) */
+ } regex_t;
 --- a/include/resolv.h
 +++ b/include/resolv.h
 @@ -186,6 +186,7 @@
@@ -1907,6 +1923,16 @@
  		ysd->dom_server_addr.sin_family = AF_INET;
  		bn = &ypbr.ypbind_respbody.ypbind_bindinfo;
  		ysd->dom_server_addr.sin_port =
+--- a/lib/libcompat/4.3/rexec.c
++++ b/lib/libcompat/4.3/rexec.c
+@@ -91,7 +91,6 @@
+ 		return (-1);
+ 	}
+ 	rsin.sin_family = hp->h_addrtype;
+-	rsin.sin_len = sizeof(rsin);
+ 	rsin.sin_port = rport;
+ 	/* Avoid data corruption from bogus DNS results */
+ 	if (hp->h_length > (int) sizeof(rsin.sin_addr))
 --- a/lib/libpthread/pthread_types.h
 +++ b/lib/libpthread/pthread_types.h
 @@ -89,72 +89,54 @@

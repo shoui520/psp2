@@ -17,8 +17,10 @@
 #                the library is (position independent, with frame pointers), and the note
 #                naming the kernel; crti.o and crtn.o open and close _init() and _fini().
 #
-#   objects      $(O)/obj/*.o: the library's NetBSD sources (libc.mk), NetBSD 3.1's and 4.0's
-#                with Sony's changes (netbsd-3.1-libsonyc.patch, netbsd-4.0-libsonyc.patch),
+#   objects      $(O)/obj/*.o: the library's NetBSD sources (libc.mk), NetBSD 3.1's, 4.0's and
+#                NetBSD-current's of 2007 (contrib/cp/netbsd-current-20070720) with Sony's
+#                changes (netbsd-3.1-libsonyc.patch, netbsd-4.0-libsonyc.patch,
+#                netbsd-current-libsonyc.patch),
 #                compiled as the library's are: position independent, with frame pointers, each
 #                from its own folder (an assert names its file as "clnt_vc.c") with the
 #                definitions NetBSD's Makefile.inc of that folder gives, less the ones the
@@ -30,16 +32,17 @@
 #                NetBSD's fts.c and nftw.c compiled again for struct stat64.
 #
 # The library is not linked yet: the rest of Sony's own sources (the Linux system calls and
-# what stands in for NetBSD's kernel interfaces) and the files of NetBSD-current are not
-# written.
+# what stands in for NetBSD's kernel interfaces) is not written.
 
 R := $(abspath $(CURDIR)/../../..)
 O ?= $(R)/build-cp/libsonyc
 NETBSD := $(R)/contrib/cp/netbsd-3.1
 LINUX := $(R)/contrib/cp/linux-2.6.23.17/include
 NETBSD40 := $(R)/contrib/cp/netbsd-4.0
+NETBSDCUR := $(R)/contrib/cp/netbsd-current-20070720
 SRC := $(O)/src
 SRC40 := $(O)/src-4.0
+SRCCUR := $(O)/src-current
 OBJ := $(O)/obj
 INC := $(O)/include
 LIB := $(O)/lib
@@ -56,9 +59,10 @@ INCDIRS := include: include/arpa:arpa include/rpc:rpc include/rpcsvc:rpcsvc sys/
 INCSYMLINKS := fcntl.h poll.h stdint.h syslog.h termios.h
 # and the machine's headers NetBSD links there
 MACHINESYMLINKS := float.h stdarg.h varargs.h
-# the headers taken from NetBSD 4.0, which the library's sources of that release need
+# the headers taken from NetBSD 4.0, which the library's sources of that release and of
+# NetBSD-current need
 HEADERS40 := include/fts.h:fts.h include/ftw.h:ftw.h include/glob.h:glob.h \
-	sys/sys/syslog.h:sys/syslog.h
+	include/nsswitch.h:nsswitch.h sys/sys/syslog.h:sys/syslog.h
 RPCGEN ?= rpcgen
 
 headers: $(INC)/.installed
@@ -97,6 +101,12 @@ $(SRC40)/.patched: netbsd-4.0-libsonyc.patch
 	cd $(SRC40) && patch -s --strip=1 < $(CURDIR)/netbsd-4.0-libsonyc.patch
 	touch $@
 
+$(SRCCUR)/.patched: netbsd-current-libsonyc.patch
+	mkdir -p $(SRCCUR)
+	cp -a $(NETBSDCUR)/lib $(SRCCUR)/
+	cd $(SRCCUR) && patch -s --strip=1 < $(CURDIR)/netbsd-current-libsonyc.patch
+	touch $@
+
 LIBC_CFLAGS := -O2 -fPIC -fno-omit-frame-pointer -nostdinc -isystem $(INC) \
 	-isystem $(shell $(CC) -print-file-name=include) \
 	-D_LIBC -DLIBC_SCCS -D_REENTRANT -DINET6 -Wwrite-strings
@@ -123,6 +133,20 @@ LIBC_OBJS += $(OBJ)/$(basename $(notdir $(3))).o
 endef
 $(foreach s,$(LIBC31),$(eval $(call LIBC_RULE,$(SRC),$(LIBC_INCLUDES_31),$(s))))
 $(foreach s,$(LIBC40),$(eval $(call LIBC_RULE,$(SRC40),$(LIBC_INCLUDES_40),$(s))))
+
+# a source of NetBSD-current: the private headers of its folder that the tree lacks are the
+# releases'
+define LIBCCUR_RULE
+$(OBJ)/$(basename $(notdir $(1))).o: $(SRCCUR)/.patched $(SRC40)/.patched $(SRC)/.patched \
+		$(INC)/.installed
+	@mkdir -p $(OBJ)
+	cd $(SRCCUR)/lib/libc/$(dir $(1)) && $(CC) $(LIBC_CFLAGS) \
+		$(call libc_includes,$(SRCCUR)) $(LIBC_INCLUDES_40) \
+		-I$(SRC40)/lib/libc/$(dir $(1)) -I$(SRC)/lib/libc/$(dir $(1)) \
+		$(LIBC_DEFS_$(notdir $(patsubst %/,%,$(dir $(1))))) -c $(notdir $(1)) -o $$@
+LIBC_OBJS += $(OBJ)/$(basename $(notdir $(1))).o
+endef
+$(foreach s,$(LIBCCUR),$(eval $(call LIBCCUR_RULE,$(s))))
 
 # the library's own sources, with NetBSD 4.0's private headers before 3.1's
 SONYLIBC := fts64.c nftw64.c
