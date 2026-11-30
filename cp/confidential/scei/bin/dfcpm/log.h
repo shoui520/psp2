@@ -16,6 +16,7 @@
 #define LOG_FILE_PROTOCOL	0x0406
 #define LOG_FILE_ROUTE		0x041f
 #define LOG_FILE_HW_INFO	0x1004
+#define LOG_FILE_SENSOR		0x1006
 
 #define LOG_CODE(file, line)	(((file) << 16) | (line))
 

@@ -17,7 +17,7 @@ struct update_status {
 	int status;
 };
 
-static struct update_status update_statuses[] = {
+static const struct update_status update_statuses[] = {
 	{ "success:OK", CPUPDATE_OK },
 	{ "fail:preparation", CPUPDATE_FAIL(CPUPDATE_PREPARATION) },
 	{ "fail:extract", CPUPDATE_FAIL(CPUPDATE_EXTRACT) },
