@@ -138,7 +138,7 @@ DEV_NETBSD := mii_bitbang.o
 # Linux's boot
 ARM_O := $(O)/arm
 ARM_OBJS := bios.o cpufunc_asm.o cpufunc_asm_arm11.o cpufunc_asm_armv5.o cpufunc_cp15.o linux.o \
-	locore.o
+	locore.o target.o
 ARM_ASM := locore.o
 ARM_NETBSD := cpufunc_asm.o cpufunc_asm_arm11.o cpufunc_asm_armv5.o
 NETBSD4 := $(R)/contrib/cp/netbsd-4.0
@@ -281,11 +281,18 @@ LINUX_PATCH := $(R)/cp/build/secure/linux/5_0_GROVER/kernel26/linux-2.6.23.17-sc
 LINUX_INC := $(O)/linux/include
 $(MAIN_O)/nblver_nblargs.o: CFLAGS += -DNBL -I$(abspath $(LINUX_INC))
 $(MAIN_O)/nblver_nblargs.o: $(LINUX_INC)/linux/nblver_nblargs.h
+# a file Linux's changes add, $(1) (in the patch's tree), as the kernel's includes see it
+PATCH_FILE = awk -v p='+++ b/$(1)' 'index($$0, p) == 1 { f = 1; next } \
+	f && /^(diff|@@)/ { if ($$1 == "diff") exit; next } f { print substr($$0, 2) }' $(LINUX_PATCH)
 $(LINUX_INC)/linux/nblver_nblargs.h: $(LINUX_PATCH)
 	@mkdir -p $(dir $@)
-	awk '/^\+\+\+ b\/include\/linux\/nblver_nblargs\.h/ { f = 1; next } \
-		f && /^(diff|@@)/ { if ($$1 == "diff") exit; next } f { print substr($$0, 2) }' \
-		$< > $@
+	$(call PATCH_FILE,include/linux/nblver_nblargs.h) > $@
+# target.c: Grover's <asm/arch/grover/board.h>, its pins and board types
+$(ARM_O)/target.o: CFLAGS += -I$(abspath $(LINUX_INC))
+$(ARM_O)/target.o: $(LINUX_INC)/asm/arch/grover/board.h
+$(LINUX_INC)/asm/arch/grover/board.h: $(LINUX_PATCH)
+	@mkdir -p $(dir $@)
+	$(call PATCH_FILE,include/asm-arm/arch-mp200/grover/board.h) > $@
 
 # mmcif.c: built without automatic inlining (mmc_get_handle() calls
 # mmc_bus_get_mode())

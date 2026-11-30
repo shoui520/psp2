@@ -2,8 +2,7 @@
 #include <lib/libkern/libkern.h>
 
 #include "stand.h"
-
-#define	FIOFSCK		0x4608	/* the file system's ioctl: check it */
+#include "dkio.h"
 
 /*
  * Check the file system of `path' ("device:filesystem:"); `flags' go to its check.

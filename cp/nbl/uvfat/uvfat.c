@@ -13,13 +13,6 @@
  * file on it is first opened; every call names the device it acts on to the library.
  */
 
-/* the file system's ioctls */
-#define	FIOMKFS		0x4604	/* make it (UVFAT_FORMAT_OPT) */
-#define	FIOFSCK		0x4608	/* check it */
-#define	FIOSTATFS	0x4609	/* its sector size, sectors and free sectors */
-#define	FIOBLKSIZE	0x460b	/* its cluster size */
-#define	FIONEXTCLUSTER	0x4681	/* the cluster after one (struct uvfat_cluster) */
-
 /* an open flag: the file is written in place */
 #define	F_UPDATE	0x0100
 

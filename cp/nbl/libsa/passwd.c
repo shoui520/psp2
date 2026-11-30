@@ -31,7 +31,7 @@ static char namebuf[sizeof(name)];
 static char autonamebuf[sizeof(autoname)];
 
 /* the platform's default password (platform.c's, declared here until it is written) */
-char	*platform_default_passwd __P((void));
+char	*target_default_passwd __P((void));
 
 /*
  * Unscramble the `len' bytes of `src' into `dst'.
@@ -163,7 +163,7 @@ passwd_get(hash)
 	if (getenv(passwd_auto_name(), autodefault, sizeof(autodefault)) > 0 &&
 	    strcmp(autodefault, "off") == 0)
 		return (-1);
-	if ((error = passwd_make(hash, platform_default_passwd())) >= 0)
+	if ((error = passwd_make(hash, target_default_passwd())) >= 0)
 		return (0);
 	if (error == PASSWD_ESHORT)
 		NBL_ERR("default %s is too short\n", passwd_name());

@@ -1,5 +1,6 @@
 /*
- * The disk drivers' ioctls (mmc, emmc), as their dv_ioctl answers them
+ * The disk drivers' ioctls (mmc, emmc), as their dv_ioctl answers them, and the file
+ * systems' (uvfat's fo_ioctl)
  */
 #ifndef _DKIO_H_
 #define _DKIO_H_
@@ -23,6 +24,13 @@
 
 #define	MMC_TYPE_MMC	1
 #define	MMC_TYPE_SD	2
+
+/* a file system's */
+#define	FIOMKFS		0x4604	/* make it (UVFAT_FORMAT_OPT) */
+#define	FIOFSCK		0x4608	/* check it */
+#define	FIOSTATFS	0x4609	/* its sector size, sectors and free sectors */
+#define	FIOBLKSIZE	0x460b	/* its cluster size */
+#define	FIONEXTCLUSTER	0x4681	/* the cluster after one (struct uvfat_cluster) */
 
 /* a disk device's dv_type */
 #define	DV_RDONLY	1	/* read only */

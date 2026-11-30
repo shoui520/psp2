@@ -2,8 +2,7 @@
 #include <lib/libkern/libkern.h>
 
 #include "stand.h"
-
-#define	FIOSTATFS	0x4609	/* the file system's ioctl: its statistics */
+#include "dkio.h"
 
 /*
  * The statistics of the file system of `path' ("device:filesystem:"), into `buf'.

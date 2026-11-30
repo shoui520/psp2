@@ -2,8 +2,7 @@
 #include <lib/libkern/libkern.h>
 
 #include "stand.h"
-
-#define	FIOMKFS		0x4604	/* the file system's ioctl: make it */
+#include "dkio.h"
 
 /*
  * Make the file system `path' names ("device:filesystem:"), as `args' says (NULL: the
