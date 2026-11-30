@@ -21,6 +21,21 @@ struct cpup_packet {
 	struct cpup_message_words words;
 };
 
+/* the body of CPUP_GET_SERIAL_ID's answer */
+struct cpup_serial_id_words {
+	u_int32_t error;
+	u_int32_t size;
+	u_int8_t bytes[0];
+};
+
+/* the body of CPUP_TRANSFER_PACKAGE */
+struct cpup_package_words {
+	u_int32_t context;
+	u_int32_t offset;
+	u_int32_t size;
+	u_int8_t bytes[0];
+};
+
 static protocol_handler_t handlers[CPUP_CODES];
 static protocol_handler_t handler_of_others;
 
@@ -168,20 +183,20 @@ int
 cpup_send_serial_id(int handle, u_int32_t id_first, u_int32_t id_second, size_t size,
     const void *bytes)
 {
-	u_int32_t *body;
-	int result = -1;
+	struct cpup_serial_id_words *body;
+	int result;
 
-	if (cpup_fits(size, 2 * sizeof(*body))) {
-		result = -1;
-		body = (u_int32_t *)protocol_allocate(size + 2 * sizeof(*body));
-		if (body != NULL) {
-			body[1] = size;
-			memcpy(&body[2], bytes, size);
-			result = cpup_send(handle, NODE_CP, CPUP_GET_SERIAL_ID + CPUP_ANSWER,
-			    id_first, id_second, body, size + 2 * sizeof(*body));
-			free(body);
-		}
-	}
+	if (!cpup_fits(size, sizeof(*body)))
+		return -1;
+	body = (struct cpup_serial_id_words *)protocol_malloc(size + sizeof(*body));
+	if (body == NULL)
+		return -1;
+	memset(body, 0, size + sizeof(*body));
+	body->size = size;
+	memcpy(body->bytes, bytes, size);
+	result = cpup_send(handle, NODE_CP, CPUP_GET_SERIAL_ID + CPUP_ANSWER, id_first,
+	    id_second, body, size + sizeof(*body));
+	free(body);
 	return result;
 }
 
@@ -269,22 +284,22 @@ int
 cpup_send_package(int handle, u_int32_t id_first, u_int32_t id_second, u_int32_t context,
     u_int32_t offset, size_t size, const void *bytes)
 {
-	u_int32_t *body;
-	int result = -1;
+	struct cpup_package_words *body;
+	int result;
 
-	if (cpup_fits(size, 3 * sizeof(*body))) {
-		result = -1;
-		body = (u_int32_t *)protocol_allocate(size + 3 * sizeof(*body));
-		if (body != NULL) {
-			body[0] = context;
-			body[1] = offset;
-			body[2] = size;
-			memcpy(&body[3], bytes, size);
-			result = cpup_send(handle, NODE_CP, CPUP_TRANSFER_PACKAGE, id_first,
-			    id_second, body, size + 3 * sizeof(*body));
-			free(body);
-		}
-	}
+	if (!cpup_fits(size, sizeof(*body)))
+		return -1;
+	body = (struct cpup_package_words *)protocol_malloc(size + sizeof(*body));
+	if (body == NULL)
+		return -1;
+	memset(body, 0, size + sizeof(*body));
+	body->context = context;
+	body->offset = offset;
+	body->size = size;
+	memcpy(body->bytes, bytes, size);
+	result = cpup_send(handle, NODE_CP, CPUP_TRANSFER_PACKAGE, id_first, id_second, body,
+	    size + sizeof(*body));
+	free(body);
 	return result;
 }
 

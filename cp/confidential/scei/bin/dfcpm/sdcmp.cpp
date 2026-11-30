@@ -31,6 +31,11 @@ struct sdcmp_packet {
 	u_int32_t body[0];
 };
 
+struct sdcmp_echo_words {
+	u_int32_t id;
+	u_int8_t bytes[0];
+};
+
 static protocol_handler_t handlers[SDCMP_TYPES][SDCMP_CODES];
 static protocol_handler_t handler_of_others;
 
@@ -240,16 +245,17 @@ int
 sdcmp_send_echo(int handle, int id, int sequence, const void *bytes, int size,
     bool to_host)
 {
-	u_int32_t *body;
+	struct sdcmp_echo_words *body;
 	int result;
 
 	if (!sdcmp_fits(size, sizeof(*body)))
 		return -1;
-	body = (u_int32_t *)protocol_allocate(size + sizeof(*body));
+	body = (struct sdcmp_echo_words *)protocol_malloc(size + sizeof(*body));
 	if (body == NULL)
 		return -1;
-	body[0] = id | sequence << 16;
-	memcpy(&body[1], bytes, size);
+	memset(body, 0, size + sizeof(*body));
+	body->id = id | sequence << 16;
+	memcpy(body->bytes, bytes, size);
 	result = sdcmp_send(handle, to_host ? NODE_HOST : NODE_TARGET,
 	    SDCMP_ECHO, to_host ? SDCMP_ECHO_HOST : SDCMP_ECHO_TARGET, body,
 	    size + sizeof(*body));

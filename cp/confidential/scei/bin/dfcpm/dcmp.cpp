@@ -24,6 +24,16 @@ struct dcmp_message_words {
 	u_int32_t body[0];
 };
 
+struct dcmp_echo_words {
+	u_int32_t id;
+	u_int8_t bytes[0];
+};
+
+struct dcmp_bytes_words {
+	u_int32_t size;
+	u_int8_t bytes[0];
+};
+
 static protocol_handler_t handlers[DCMP_TYPES][DCMP_CODES];
 static protocol_handler_t handler_of_others;
 
@@ -176,9 +186,10 @@ dcmp_send_protocol_bytes(int handle, u_int32_t protocol, int size, const void *b
 
 	if (!dcmp_fits(size, 2 * sizeof(*body)))
 		return -1;
-	body = (u_int32_t *)protocol_allocate(size + 2 * sizeof(*body));
+	body = (u_int32_t *)protocol_malloc(size + 2 * sizeof(*body));
 	if (body == NULL)
 		return -1;
+	memset(body, 0, size + 2 * sizeof(*body));
 	body[0] = protocol;
 	body[1] = size;
 	memcpy(&body[2], bytes, size);
@@ -194,16 +205,17 @@ dcmp_send_protocol_bytes(int handle, u_int32_t protocol, int size, const void *b
 int
 dcmp_send_bytes(int handle, int size, const void *bytes)
 {
-	u_int32_t *body;
+	struct dcmp_bytes_words *body;
 	int result;
 
 	if (!dcmp_fits(size, sizeof(*body)))
 		return -1;
-	body = (u_int32_t *)protocol_allocate(size + sizeof(*body));
+	body = (struct dcmp_bytes_words *)protocol_malloc(size + sizeof(*body));
 	if (body == NULL)
 		return -1;
-	body[0] = size;
-	memcpy(&body[1], bytes, size);
+	memset(body, 0, size + sizeof(*body));
+	body->size = size;
+	memcpy(body->bytes, bytes, size);
 	result = dcmp_send(handle, 0, DCMP_STATUS, DCMP_STATUS_BYTES, body,
 	    size + sizeof(*body));
 	free(body);
@@ -242,16 +254,17 @@ dcmp_send_protocol_status(int handle, u_int32_t protocol, u_int32_t version,
 int
 dcmp_send_echo(int handle, int id, int sequence, const void *bytes, int size, bool to_host)
 {
-	u_int32_t *body;
+	struct dcmp_echo_words *body;
 	int result;
 
 	if (!dcmp_fits(size, sizeof(*body)))
 		return -1;
-	body = (u_int32_t *)protocol_allocate(size + sizeof(*body));
+	body = (struct dcmp_echo_words *)protocol_malloc(size + sizeof(*body));
 	if (body == NULL)
 		return -1;
-	body[0] = id | sequence << 16;
-	memcpy(&body[1], bytes, size);
+	memset(body, 0, size + sizeof(*body));
+	body->id = id | sequence << 16;
+	memcpy(body->bytes, bytes, size);
 	result = dcmp_send(handle, to_host ? NODE_HOST : NODE_TARGET,
 	    DCMP_ECHO, to_host ? DCMP_ECHO_HOST : DCMP_ECHO_TARGET, body,
 	    size + sizeof(*body));

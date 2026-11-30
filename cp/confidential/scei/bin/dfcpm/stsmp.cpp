@@ -36,6 +36,11 @@ struct stsmp_parameter_words {
 #define PARAMETER_VALUE_WORD	2
 #define PARAMETER_VALUE		3
 
+struct stsmp_parameters_body {
+	u_int32_t count;
+	u_int8_t parameters[0];
+};
+
 static protocol_handler_t handlers[STSMP_TYPES][STSMP_CODES];
 static protocol_handler_t handler_of_others;
 
@@ -409,16 +414,17 @@ int
 stsmp_send_parameters(int handle, u_int32_t id_first, u_int32_t id_second, u_int32_t count,
     int size, const void *parameters)
 {
-	u_int32_t *body;
+	struct stsmp_parameters_body *body;
 	int result;
 
 	if (!stsmp_fits(size, sizeof(*body)))
 		return -1;
-	body = (u_int32_t *)protocol_allocate(size + sizeof(*body));
+	body = (struct stsmp_parameters_body *)protocol_malloc(size + sizeof(*body));
 	if (body == NULL)
 		return -1;
-	body[0] = count;
-	memcpy(&body[1], parameters, size);
+	memset(body, 0, size + sizeof(*body));
+	body->count = count;
+	memcpy(body->parameters, parameters, size);
 	result = stsmp_send(handle, NODE_HOST, STSMP_BOOT_PARAM,
 	    STSMP_BOOT_PARAM_SET, id_first, id_second, body,
 	    size + sizeof(*body), 0);

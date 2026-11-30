@@ -80,18 +80,15 @@ int protocol_forward(int handle, struct protocol_header *packet, u_int32_t proto
 int protocol_receive(int handle, void *bytes, size_t length);
 
 /*
- * Zeroed bytes for a message's body, NULL for none.
+ * Bytes for a message's body, NULL for none.
  */
 static inline void *
-protocol_allocate(size_t size)
+protocol_malloc(size_t size)
 {
 	void *bytes = NULL;
 
-	if (size != 0) {
+	if (size != 0)
 		bytes = malloc(size);
-		if (bytes != NULL)
-			memset(bytes, 0, size);
-	}
 	return bytes;
 }
 
