@@ -224,74 +224,75 @@ static int bu_load_directory(int chan)
 	int i;
 	int n;
 	int next;
-	int unused1;
+	int port;
 	int unused2;
 	int mark[15];
 
+	port = chan / 16;
 	_new_card_b0();
-	if (_card_read_b0(chan, 0, g_card_secbuf[chan / 16]) != 1 || bu_wait_ok() == 0)
+	if (_card_read_b0(chan, 0, g_card_secbuf[port]) != 1 || bu_wait_ok() == 0)
 		goto fail;
-	if (g_card_secbuf[chan / 16][0] != 'M' || g_card_secbuf[chan / 16][1] != 'C') {
+	if (g_card_secbuf[port][0] != 'M' || g_card_secbuf[port][1] != 'C') {
 		if (g_card_auto_format == 1)
 			return bu_format_card(chan);
 		goto fail;
 	}
 	_new_card_b0();
-	_card_write_b0(chan, 63, g_card_secbuf[chan / 16]);
+	_card_write_b0(chan, 63, g_card_secbuf[port]);
 	bu_wait_ok();
 
 	for (i = 0; i < 15; i++) {
-		bzero(&g_card_dir[chan / 16][i], 32);
-		g_card_dir[chan / 16][i].state = 0xa0;
-		g_card_dir[chan / 16][i].size = 0;
+		bzero(&g_card_dir[port][i], 32);
+		g_card_dir[port][i].state = 0xa0;
+		g_card_dir[port][i].size = 0;
 	}
 	for (i = 0; i < 15; i++) {
-		if (_card_read_b0(chan, i + 1, g_card_secbuf[chan / 16]) != 1 || bu_wait_ok() == 0)
+		if (_card_read_b0(chan, i + 1, g_card_secbuf[port]) != 1 || bu_wait_ok() == 0)
 			goto fail;
-		if (bu_verify_checksum(g_card_secbuf[chan / 16]) == 0)
+		if (bu_verify_checksum(g_card_secbuf[port]) == 0)
 			goto fail;
-		memcpy(&g_card_dir[chan / 16][i], g_card_secbuf[chan / 16], 32);
+		memcpy(&g_card_dir[port][i], g_card_secbuf[port], 32);
 	}
 	for (i = 0; i < 15; i++) {
 		mark[i] = 0;
-		if (bu_check_chain(chan / 16, i) == 1)
+		if (bu_check_chain(port, i) == 1)
 			mark[i] = 0x52;
 	}
 	for (i = 0; i < 15; i++)
 		mark[i] = 0;
 	for (i = 0; i < 15; i++) {
-		if (g_card_dir[chan / 16][i].state == 0x51 || g_card_dir[chan / 16][i].state == 0xa1) {
+		if (g_card_dir[port][i].state == 0x51 || g_card_dir[port][i].state == 0xa1) {
 			mark[i] = 1;
-			n = (int)g_card_dir[chan / 16][i].size / 8192 - 1;
-			next = g_card_dir[chan / 16][i].next;
+			n = (int)g_card_dir[port][i].size / 8192 - 1;
+			next = g_card_dir[port][i].next;
 			while (n > 0 && next != 0xffff) {
 				mark[next]++;
-				next = g_card_dir[chan / 16][next].next;
+				next = g_card_dir[port][next].next;
 				n--;
 			}
 		}
 	}
 	for (i = 0; i < 15; i++) {
 		if (mark[i] == 0) {
-			g_card_dir[chan / 16][i].size = 0;
-			g_card_dir[chan / 16][i].state = 0xa0;
-			g_card_dir[chan / 16][i].next = 0xffff;
+			g_card_dir[port][i].size = 0;
+			g_card_dir[port][i].state = 0xa0;
+			g_card_dir[port][i].next = 0xffff;
 		}
 	}
 	for (i = 0; i < 20; i++) {
-		if (_card_read_b0(chan, i + 16, g_card_secbuf[chan / 16]) != 1 || bu_wait_ok() == 0)
+		if (_card_read_b0(chan, i + 16, g_card_secbuf[port]) != 1 || bu_wait_ok() == 0)
 			goto fail;
-		if (bu_verify_checksum(g_card_secbuf[chan / 16]) == 0)
+		if (bu_verify_checksum(g_card_secbuf[port]) == 0)
 			goto fail;
-		memcpy(&g_card_bad_sectors[chan / 16][i], g_card_secbuf[chan / 16], 4);
+		memcpy(&g_card_bad_sectors[port][i], g_card_secbuf[port], 4);
 	}
 	return 1;
 
 fail:
 	for (i = 0; i < 15; i++)
-		bzero(&g_card_dir[chan / 16][i], 32);
+		bzero(&g_card_dir[port][i], 32);
 	for (i = 0; i < 20; i++)
-		g_card_bad_sectors[chan / 16][i] = -1;
+		g_card_bad_sectors[port][i] = -1;
 	return 0;
 }
 
