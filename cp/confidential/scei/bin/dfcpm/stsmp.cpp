@@ -399,7 +399,7 @@ stsmp_send(int handle, int destination, int type, int code, u_int32_t id_first,
 }
 
 /*
- * Sends the target `count' parameters, written one after the other: 0, or -1.
+ * Sends the host's node `count' parameters, written one after the other: 0, or -1.
  */
 int
 stsmp_send_parameters(int handle, u_int32_t id_first, u_int32_t id_second, u_int32_t count,
@@ -415,7 +415,7 @@ stsmp_send_parameters(int handle, u_int32_t id_first, u_int32_t id_second, u_int
 		return -1;
 	body[0] = count;
 	memcpy(&body[1], parameters, size);
-	result = stsmp_send(handle, NODE_TARGET, STSMP_BOOT_PARAM,
+	result = stsmp_send(handle, NODE_HOST, STSMP_BOOT_PARAM,
 	    STSMP_BOOT_PARAM_SET, id_first, id_second, body,
 	    size + sizeof(*body), 0);
 	free(body);

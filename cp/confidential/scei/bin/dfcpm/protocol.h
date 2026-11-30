@@ -18,8 +18,9 @@
 #define PROTOCOL_ALL		0xffffffff
 
 /* the nodes packets go to */
-#define NODE_TARGET		0x4000
-#define NODE_HOST		0x8000
+#define NODE_HOST		0x4000
+#define NODE_CP			0x6000
+#define NODE_TARGET		0x8000
 
 /* what a protocol's receiver answers */
 #define PROTOCOL_TAKEN		0

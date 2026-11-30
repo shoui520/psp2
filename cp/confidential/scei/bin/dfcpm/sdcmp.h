@@ -17,8 +17,8 @@
 #define SDCMP_CONNECT_UP	0
 #define SDCMP_CONNECT_DOWN	1
 #define SDCMP_ECHO		1
-#define SDCMP_ECHO_HOST		0	/* the code of an echo for the host, */
-#define SDCMP_ECHO_TARGET	1	/* and of one for the target */
+#define SDCMP_ECHO_TARGET	0	/* the code of an echo for the target, */
+#define SDCMP_ECHO_HOST		1	/* and of one for the host */
 #define SDCMP_STATUS		2
 #define SDCMP_STATUS_CONNECTION	0
 #define SDCMP_STATUS_PROTOCOL	1
@@ -71,6 +71,6 @@ int sdcmp_send(int handle, int destination, int type, int code, const void *body
 int sdcmp_init(void);
 int sdcmp_send_word(int handle, int destination, u_int32_t word, int type, u_int8_t code);
 int sdcmp_send_echo(int handle, int id, int sequence, const void *bytes, int size,
-    bool to_target);
+    bool to_host);
 
 #endif /* SDCMP_H */

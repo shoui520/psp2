@@ -90,8 +90,8 @@ sdcmp_receive_message(int handle, unsigned int type, unsigned int code, u_int32_
 	struct sdcmp_power_status power;
 	u_int32_t operation;
 	u_int32_t result;
-	struct sdcmp_echo host_echo;
 	struct sdcmp_echo target_echo;
+	struct sdcmp_echo host_echo;
 	struct sdcmp_message message;
 	struct sdcmp_protocol_status protocol;
 	protocol_handler_t handler;
@@ -118,18 +118,18 @@ sdcmp_receive_message(int handle, unsigned int type, unsigned int code, u_int32_
 		break;
 	case SDCMP_ECHO:
 		switch (code) {
-		case SDCMP_ECHO_HOST:
-			host_echo.id = body[0];
-			host_echo.sequence = body[0] >> 16;
-			host_echo.bytes = &body[1];
-			host_echo.size = size - sizeof(body[0]);
-			return handler(handle, &host_echo);
 		case SDCMP_ECHO_TARGET:
 			target_echo.id = body[0];
 			target_echo.sequence = body[0] >> 16;
 			target_echo.bytes = &body[1];
 			target_echo.size = size - sizeof(body[0]);
 			return handler(handle, &target_echo);
+		case SDCMP_ECHO_HOST:
+			host_echo.id = body[0];
+			host_echo.sequence = body[0] >> 16;
+			host_echo.bytes = &body[1];
+			host_echo.size = size - sizeof(body[0]);
+			return handler(handle, &host_echo);
 		}
 		break;
 	case SDCMP_STATUS:
@@ -238,7 +238,7 @@ sdcmp_receive(int handle, int channel, int reserved, struct protocol_header *pac
  */
 int
 sdcmp_send_echo(int handle, int id, int sequence, const void *bytes, int size,
-    bool to_target)
+    bool to_host)
 {
 	u_int32_t *body;
 	int result;
@@ -250,8 +250,8 @@ sdcmp_send_echo(int handle, int id, int sequence, const void *bytes, int size,
 		return -1;
 	body[0] = id | sequence << 16;
 	memcpy(&body[1], bytes, size);
-	result = sdcmp_send(handle, to_target ? NODE_TARGET : NODE_HOST,
-	    SDCMP_ECHO, to_target ? SDCMP_ECHO_TARGET : SDCMP_ECHO_HOST, body,
+	result = sdcmp_send(handle, to_host ? NODE_HOST : NODE_TARGET,
+	    SDCMP_ECHO, to_host ? SDCMP_ECHO_HOST : SDCMP_ECHO_TARGET, body,
 	    size + sizeof(*body));
 	free(body);
 	return result;

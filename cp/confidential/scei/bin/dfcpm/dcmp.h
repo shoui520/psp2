@@ -20,8 +20,8 @@
 #define DCMP_CONNECT_STOP	5
 #define DCMP_CONNECT_PAIR	6	/* two bytes */
 #define DCMP_ECHO		1
-#define DCMP_ECHO_HOST		0	/* the code of an echo for the host, */
-#define DCMP_ECHO_TARGET	1	/* and of one for the target */
+#define DCMP_ECHO_TARGET	0	/* the code of an echo for the target, */
+#define DCMP_ECHO_HOST		1	/* and of one for the host */
 #define DCMP_STATUS		2
 #define DCMP_STATUS_CONNECTION	0
 #define DCMP_STATUS_PROTOCOL	1
@@ -137,7 +137,7 @@ int dcmp_send_alias(int handle, u_int32_t protocol, u_int32_t alias);
 int dcmp_send_protocol_status(int handle, u_int32_t protocol, u_int32_t version,
     u_int32_t subversion, u_int32_t node, u_int32_t status);
 int dcmp_send_echo(int handle, int id, int sequence, const void *bytes, int size,
-    bool to_target);
+    bool to_host);
 int dcmp_send_word(int handle, int destination, u_int32_t word, int type, u_int8_t code);
 int dcmp_receive_message(int handle, unsigned int type, unsigned int code, u_int32_t *body,
     size_t size);

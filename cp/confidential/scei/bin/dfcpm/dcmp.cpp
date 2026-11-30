@@ -77,7 +77,7 @@ dcmp_set_handler(unsigned int type, unsigned int code, protocol_handler_t handle
 }
 
 /*
- * An echo for the host, written where the caller has room for it.
+ * An echo for the target, written where the caller has room for it.
  */
 void
 dcmp_make_echo(struct dcmp_packet *packet, int source, int destination, size_t size,
@@ -90,7 +90,7 @@ dcmp_make_echo(struct dcmp_packet *packet, int source, int destination, size_t s
 	packet->header.size = (total & PROTOCOL_SIZE_MASK) | PROTOCOL_VERSION << 24;
 	packet->header.reserved = 0;
 	if (total >= size + sizeof(packet->message)) {
-		packet->message = DCMP_ECHO | DCMP_ECHO_HOST << 8;
+		packet->message = DCMP_ECHO | DCMP_ECHO_TARGET << 8;
 		if (bytes != NULL)
 			memcpy(packet->body, bytes, size);
 	}
@@ -217,7 +217,7 @@ dcmp_send_alias(int handle, u_int32_t protocol, u_int32_t alias)
 
 	status.alias = alias;
 	status.protocol = protocol;
-	return dcmp_send(handle, NODE_TARGET, DCMP_STATUS, DCMP_STATUS_ALIAS, &status,
+	return dcmp_send(handle, NODE_HOST, DCMP_STATUS, DCMP_STATUS_ALIAS, &status,
 	    sizeof(status));
 }
 
@@ -232,7 +232,7 @@ dcmp_send_protocol_status(int handle, u_int32_t protocol, u_int32_t version,
 	words.subversion = subversion;
 	words.node = node;
 	words.status = status;
-	return dcmp_send(handle, NODE_TARGET, DCMP_STATUS, DCMP_STATUS_PROTOCOL, &words,
+	return dcmp_send(handle, NODE_HOST, DCMP_STATUS, DCMP_STATUS_PROTOCOL, &words,
 	    sizeof(words));
 }
 
@@ -240,7 +240,7 @@ dcmp_send_protocol_status(int handle, u_int32_t protocol, u_int32_t version,
  * Sends an echo, to the target or to the host: 0, or -1.
  */
 int
-dcmp_send_echo(int handle, int id, int sequence, const void *bytes, int size, bool to_target)
+dcmp_send_echo(int handle, int id, int sequence, const void *bytes, int size, bool to_host)
 {
 	u_int32_t *body;
 	int result;
@@ -252,8 +252,8 @@ dcmp_send_echo(int handle, int id, int sequence, const void *bytes, int size, bo
 		return -1;
 	body[0] = id | sequence << 16;
 	memcpy(&body[1], bytes, size);
-	result = dcmp_send(handle, to_target ? NODE_TARGET : NODE_HOST,
-	    DCMP_ECHO, to_target ? DCMP_ECHO_TARGET : DCMP_ECHO_HOST, body,
+	result = dcmp_send(handle, to_host ? NODE_HOST : NODE_TARGET,
+	    DCMP_ECHO, to_host ? DCMP_ECHO_HOST : DCMP_ECHO_TARGET, body,
 	    size + sizeof(*body));
 	free(body);
 	return result;
@@ -278,8 +278,8 @@ dcmp_receive_message(int handle, unsigned int type, unsigned int code, u_int32_t
 	struct dcmp_pair pair;
 	struct dcmp_alias_status alias;
 	struct dcmp_bytes bytes;
-	struct dcmp_echo host_echo;
 	struct dcmp_echo target_echo;
+	struct dcmp_echo host_echo;
 	struct dcmp_protocol_bytes protocol_bytes;
 	struct dcmp_system_error system_error;
 	struct dcmp_error error;
@@ -338,14 +338,6 @@ dcmp_receive_message(int handle, unsigned int type, unsigned int code, u_int32_t
 		break;
 	case DCMP_ECHO:
 		switch (code) {
-		case DCMP_ECHO_HOST:
-			if (size < sizeof(body[0]) + DCMP_ECHO_SIZE)
-				return PROTOCOL_SHORT;
-			host_echo.id = body[0];
-			host_echo.sequence = body[0] >> 16;
-			host_echo.bytes = &body[1];
-			host_echo.size = size - sizeof(body[0]);
-			return handler(handle, &host_echo);
 		case DCMP_ECHO_TARGET:
 			if (size < sizeof(body[0]) + DCMP_ECHO_SIZE)
 				return PROTOCOL_SHORT;
@@ -354,6 +346,14 @@ dcmp_receive_message(int handle, unsigned int type, unsigned int code, u_int32_t
 			target_echo.bytes = &body[1];
 			target_echo.size = size - sizeof(body[0]);
 			return handler(handle, &target_echo);
+		case DCMP_ECHO_HOST:
+			if (size < sizeof(body[0]) + DCMP_ECHO_SIZE)
+				return PROTOCOL_SHORT;
+			host_echo.id = body[0];
+			host_echo.sequence = body[0] >> 16;
+			host_echo.bytes = &body[1];
+			host_echo.size = size - sizeof(body[0]);
+			return handler(handle, &host_echo);
 		}
 		break;
 	case DCMP_STATUS:
