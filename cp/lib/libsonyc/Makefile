@@ -21,7 +21,7 @@ INC := $(O)/include
 INCDIRS := include: sys/sys:sys sys/arch/arm/include:arm sys/arch/arm/include/arm32:arm/arm32 \
 	sys/arch/evbarm/include:machine common/include/prop:prop
 # sys/sys/Makefile's INCSYMLINKS, for the headers there are
-INCSYMLINKS := fcntl.h
+INCSYMLINKS := fcntl.h termios.h
 
 headers: $(INC)/.installed
 
