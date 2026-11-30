@@ -1,0 +1,345 @@
+--- a/dlfcn/dlerror.c
++++ b/dlfcn/dlerror.c
+@@ -17,70 +17,87 @@
+    Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
+    02111-1307 USA.  */
+ 
++/* libsonydl: the dynamic linker (sonyld) keeps the text of its last error, which
++   the library's functions hand over after each call (_dlerror_record) to be kept
++   for the calling thread; the thread functions are libsonyc's.  */
++
+ #include <dlfcn.h>
+-#include <libintl.h>
+-#include <stdbool.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+-#include <bits/libc-lock.h>
+-#include <ldsodefs.h>
+-
+-#if !defined SHARED && defined IS_IN_libdl
+-
+-char *
+-dlerror (void)
+-{
+-  return __dlerror ();
+-}
+-
+-#else
++#include "reentrant.h"
++#include "libsonydl.h"
+ 
+ /* Type for storing results of dynamic loading actions.  */
+ struct dl_action_result
+   {
+-    int errcode;
+     int returned;
+-    bool malloced;
+-    const char *objname;
+     const char *errstring;
+   };
++/* This is the key for the thread specific memory.  */
++static thread_key_t key;
+ static struct dl_action_result last_result;
+ static struct dl_action_result *static_buf;
++static once_t once = ONCE_INITIALIZER;
+ 
+-/* This is the key for the thread specific memory.  */
+-static __libc_key_t key;
+-__libc_once_define (static, once);
++/* The lock around every call of the dynamic linker.  Its second word is 1,
++   the one value pthread_mutexattr_setpshared() of Sony's thread library
++   takes.  */
++mutex_t __dl_mutex =
++  {
++    { 0, 1, _PTHREAD_MUTEX_DEFAULT, 0 }, _PTHREAD_MUTEX_DEFAULT
++  };
+ 
+ /* Destructor for the thread-specific data.  */
++static void init_once (void);
+ static void init (void);
+ static void free_key_mem (void *mem);
+ 
++/* A key made: -1 is a failure like any other answer but 0.  */
++#define key_create(KEY, DESTRUCTOR) \
++  ({ int __error = thr_keycreate (KEY, DESTRUCTOR); __error == -1 ? 1 : __error; })
++
++/* Keep a copy of the error's text, not yet returned.  */
++#define store_error(RESULT, ERRSTRING) \
++  do {									      \
++    size_t __len = strlen (ERRSTRING) + 1;				      \
++    (RESULT)->errstring = malloc (__len);				      \
++    if ((RESULT)->errstring == NULL)					      \
++      (RESULT)->errstring = "out of memory";				      \
++    else								      \
++      memcpy ((char *) (RESULT)->errstring, ERRSTRING, __len);		      \
++    (RESULT)->returned = 0;						      \
++  } while (0)
++
++char *
++dlerror (void)
++{
++  return __dlerror ();
++}
+ 
+ char *
+ __dlerror (void)
+ {
+-  char *buf = NULL;
+   struct dl_action_result *result;
+ 
+-# ifdef SHARED
+-  if (__builtin_expect (_dlfcn_hook != NULL, 0))
+-    return _dlfcn_hook->dlerror ();
+-# endif
+-
+   /* If we have not yet initialized the buffer do it now.  */
+-  __libc_once (once, init);
++  init_once ();
+ 
+   /* Get error string.  */
+-  result = (struct dl_action_result *) __libc_getspecific (key);
+-  if (result == NULL)
++  if (static_buf != NULL)
+     result = &last_result;
++  else
++    {
++      result = (struct dl_action_result *) thr_getspecific (key);
++      if (result == NULL)
++	return NULL;
++    }
+ 
+   /* Test whether we already returned the string.  */
+   if (result->returned != 0)
+     {
+       /* We can now free the string.  */
+-      if (result->errstring != NULL)
++      if (result != &last_result && result->errstring != NULL)
+ 	{
+ 	  if (strcmp (result->errstring, "out of memory") != 0)
+ 	    free ((char *) result->errstring);
+@@ -89,164 +106,105 @@
+     }
+   else if (result->errstring != NULL)
+     {
+-      buf = (char *) result->errstring;
+-      int n;
+-      if (result->errcode == 0)
+-	n = __asprintf (&buf, "%s%s%s",
+-			result->objname,
+-			result->objname[0] == '\0' ? "" : ": ",
+-			_(result->errstring));
+-      else
+-	n = __asprintf (&buf, "%s%s%s: %s",
+-			result->objname,
+-			result->objname[0] == '\0' ? "" : ": ",
+-			_(result->errstring),
+-			strerror (result->errcode));
+-      if (n != -1)
+-	{
+-	  /* We don't need the error string anymore.  */
+-	  if (strcmp (result->errstring, "out of memory") != 0)
+-	    free ((char *) result->errstring);
+-	  result->errstring = buf;
+-	}
+-
+       /* Mark the error as returned.  */
+       result->returned = 1;
++      return (char *) result->errstring;
+     }
+ 
+-  return buf;
++  return NULL;
+ }
+-# ifdef SHARED
+-strong_alias (__dlerror, dlerror)
+-# endif
+-
+-int
+-internal_function
+-_dlerror_run (void (*operate) (void *), void *args)
++
++void
++_dlerror_record (const char *errstring)
+ {
+   struct dl_action_result *result;
++  int error;
++
++  if (errstring == NULL)
++    return;
+ 
+   /* If we have not yet initialized the buffer do it now.  */
+-  __libc_once (once, init);
++  init_once ();
+ 
+-  /* Get error string and number.  */
+   if (static_buf != NULL)
+-    result = static_buf;
+-  else
+     {
+-      /* We don't use the static buffer and so we have a key.  Use it
+-	 to get the thread-specific buffer.  */
+-      result = __libc_getspecific (key);
++      static_buf->errstring = errstring;
++      static_buf->returned = 0;
++      return;
++    }
++
++  /* We don't use the static buffer and so we have a key.  Use it
++     to get the thread-specific buffer.  */
++  result = thr_getspecific (key);
++  if (result == NULL)
++    {
++      result = (struct dl_action_result *) calloc (1, sizeof (*result));
+       if (result == NULL)
+ 	{
+-	  result = (struct dl_action_result *) calloc (1, sizeof (*result));
+-	  if (result == NULL)
+-	    /* We are out of memory.  Since this is no really critical
+-	       situation we carry on by using the global variable.
+-	       This might lead to conflicts between the threads but
+-	       they soon all will have memory problems.  */
+-	    result = &last_result;
+-	  else
+-	    /* Set the tsd.  */
+-	    __libc_setspecific (key, result);
++	  /* We are out of memory.  Since this is no really critical
++	     situation we carry on by using the global variable.
++	     This might lead to conflicts between the threads but
++	     they soon all will have memory problems.  */
++	  last_result.errstring = errstring;
++	  last_result.returned = 0;
++	  return;
+ 	}
++
++      /* Set the tsd.  */
++      error = thr_setspecific (key, result);
++      store_error (result, errstring);
++      if (error != 0)
++	{
++	  last_result.errstring = errstring;
++	  last_result.returned = 0;
++	}
++      return;
+     }
+ 
+-  if (result->errstring != NULL)
++  if (result->errstring != NULL
++      && strcmp (result->errstring, "out of memory") != 0)
+     {
+       /* Free the error string from the last failed command.  This can
+ 	 happen if `dlerror' was not run after an error was found.  */
+-      if (result->malloced)
+-	free ((char *) result->errstring);
++      free ((char *) result->errstring);
+       result->errstring = NULL;
+     }
+-
+-  result->errcode = GLRO(dl_catch_error) (&result->objname, &result->errstring,
+-					  &result->malloced, operate, args);
+-
+-  /* If no error we mark that no error string is available.  */
+-  result->returned = result->errstring == NULL;
+-
+-  return result->errstring != NULL;
++  store_error (result, errstring);
+ }
+ 
++static void
++init_once (void)
++{
++  if (thr_once (&once, init) == -1 && once.pto_done == 0)
++    {
++      init ();
++      once.pto_done = 1;
++    }
++}
+ 
+ /* Initialize buffers for results.  */
+ static void
+ init (void)
+ {
+-  if (__libc_key_create (&key, free_key_mem))
++  last_result.returned = 0;
++  last_result.errstring = NULL;
++
++  if (key_create (&key, free_key_mem))
+     /* Creating the key failed.  This means something really went
+        wrong.  In any case use a static buffer which is better than
+        nothing.  */
+     static_buf = &last_result;
+ }
+ 
+-
+-static void
+-check_free (struct dl_action_result *rec)
+-{
+-  if (rec->errstring != NULL
+-      && strcmp (rec->errstring, "out of memory") != 0)
+-    {
+-      /* We can free the string only if the allocation happened in the
+-	 C library used by the dynamic linker.  This means, it is
+-	 always the C library in the base namespave.  */
+-      struct link_map *map = NULL;
+-      Dl_info info;
+-      if (_dl_addr (check_free, &info, &map, NULL) != 0
+-	  && map != NULL && map->l_ns == 0)
+-	free ((char *) rec->errstring);
+-    }
+-}
+-
+-
+-static void
+-__attribute__ ((destructor))
+-fini (void)
+-{
+-  check_free (&last_result);
+-}
+-
+-
+ /* Free the thread specific data, this is done if a thread terminates.  */
+ static void
+ free_key_mem (void *mem)
+ {
+-  check_free ((struct dl_action_result *) mem);
++  struct dl_action_result *result = mem;
+ 
++  if (result->errstring != NULL
++      && strcmp (result->errstring, "out of memory") != 0)
++    free ((char *) result->errstring);
+   free (mem);
+-  __libc_setspecific (key, NULL);
+-}
+-
+-# ifdef SHARED
+-
+-struct dlfcn_hook *_dlfcn_hook __attribute__((nocommon));
+-libdl_hidden_data_def (_dlfcn_hook)
+-
+-# else
+-
+-static struct dlfcn_hook _dlfcn_hooks =
+-  {
+-    .dlopen = __dlopen,
+-    .dlclose = __dlclose,
+-    .dlsym = __dlsym,
+-    .dlvsym = __dlvsym,
+-    .dlerror = __dlerror,
+-    .dladdr = __dladdr,
+-    .dladdr1 = __dladdr1,
+-    .dlinfo = __dlinfo,
+-    .dlmopen = __dlmopen
+-  };
+-
+-void
+-__libc_register_dlfcn_hook (struct link_map *map)
+-{
+-  struct dlfcn_hook **hook;
+-
+-  hook = (struct dlfcn_hook **) __libc_dlsym_private (map, "_dlfcn_hook");
+-  if (hook != NULL)
+-    *hook = &_dlfcn_hooks;
++  thr_setspecific (key, NULL);
+ }
+-# endif
+-#endif

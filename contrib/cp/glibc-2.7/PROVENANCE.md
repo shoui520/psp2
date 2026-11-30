@@ -109,3 +109,12 @@ defined as `_name` with the public name weak, over `_name`, through NetBSD's `na
 and `__weak_alias`, as the library's symbol table has them (`_getifaddrs` global,
 `getifaddrs` weak, and so for `freeifaddrs`, `if_nameindex`, `if_freenameindex`,
 `if_nametoindex`, `if_indextoname`).
+
+libsonydl.so's `dlerror` is glibc 2.7's `dlfcn/dlerror.c` (sha256
+a50faee861d0c0c61acaec09d8b6dfb96973b02bf884155f9d6df3feb6470802, from the same
+`glibc-2.7.tar.bz2`), pristine here: the per-thread result behind a key made once, the static
+result when no key can be made, the destructor that frees a thread's result, the "out of
+memory" text that is never freed. Sony's changes (the result without error number and object
+name, libsonyc's thread functions, the error's text taken from the dynamic linker and copied,
+in `_dlerror_record()` where glibc has `_dlerror_run()`) are
+`cp/lib/libsonydl/glibc-2.7-libsonydl.patch`, with which it compiles to the library's bytes.

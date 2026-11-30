@@ -23,6 +23,11 @@ program's names a header's revision; the headers are taken from the release the 
 sources are from. The library's files of NetBSD 4.0 are in `contrib/cp/netbsd-4.0`, those of
 NetBSD-current in `contrib/cp/netbsd-current-20070720`.
 
+`lib/libcrypt` holds the sources of libsonycrypt.so (`cp/lib/libsonycrypt/Makefile`), which
+its `.ident` names: `crypt.c` 1.22, `md5crypt.c` 1.8 and `util.c` 1.1, with `crypt.h`. Left
+out: `bcrypt.c`, `blowfish.c`, `crypt-sha1.c` and `pw_gensalt.c`, which Sony's library was
+built without.
+
 Upstream: the NetBSD 3.1 release, `src.tgz` (`NetBSD-3.1/source/sets/src.tgz`, sha256
 6887ad61b42ee5bc8be1ce1206b1f2682b94f94ada5149406d6d20a39f5bf870, MD5
 0617c8b88294f916f8c399f920d0b22e as the release's `MD5` file lists it) for `include` and `lib`,

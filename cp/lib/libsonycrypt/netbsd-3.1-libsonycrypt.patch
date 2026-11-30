@@ -1,0 +1,19 @@
+--- a/lib/libcrypt/crypt.c
++++ b/lib/libcrypt/crypt.c
+@@ -488,15 +488,7 @@
+ 
+ 	/* Non-DES encryption schemes hook in here. */
+ 	if (setting[0] == _PASSWORD_NONDES) {
+-		switch (setting[1]) {
+-		case '2':
+-			return (__bcrypt(key, setting));
+-		case 's':
+-			return (__crypt_sha1(key, setting));
+-		case '1':
+-		default:
+-			return (__md5crypt(key, setting));
+-		}
++		return (__md5crypt(key, setting));
+ 	}
+ 
+ 	for (i = 0; i < 8; i++) {

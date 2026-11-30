@@ -40,6 +40,11 @@
 #   libsonyc  $(OUT)/libsonyc/lib/libsonyc.so: the C library (lib/libsonyc/Makefile), NetBSD's,
 #             FreeBSD's and glibc's sources with Sony's changes and Sony's own, linked as the
 #             original was; the name service switch's lexer and parser are not in it yet
+#   libsonycrypt  $(OUT)/libsonycrypt/lib/libsonycrypt.so: crypt(), NetBSD 3.1's libcrypt
+#             with Sony's change (lib/libsonycrypt/Makefile), linked against libsonyc.so
+#   libsonydl  $(OUT)/libsonydl/lib/libsonydl.so: dlopen() and the rest of <dlfcn.h> over the
+#             dynamic linker's functions (lib/libsonydl/Makefile), dlerror.c glibc 2.7's
+#             with Sony's changes
 #
 # Still skeletons: SCEI's programs, the file system images and the package.
 
@@ -152,7 +157,15 @@ libsonyc:
 	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/libsonyc headers startfiles objects library
 
+libsonycrypt: libsonyc
+	$(MAKE) -C lib/libsonycrypt CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/libsonycrypt LIBC=$(OUT)/libsonyc
+
+libsonydl: libsonyc
+	$(MAKE) -C lib/libsonydl CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/libsonydl LIBC=$(OUT)/libsonyc
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl clean
