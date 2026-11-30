@@ -76,6 +76,8 @@ $(OUT_DIR)/gte_fog.o: $(NTSC_DIR)/gte_fog.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
 		new = "\t.set\tnoreorder\n\t.set\tnoat\n\tdiv\t$$0,$$2,$$5\n\tbnez\t$$5,1f\n\tnop\n\tbreak\t7\n1:\tli\t$$1,-1\n\tbne\t$$5,$$1,2f\n\tlui\t$$1,0x8000\n\tbne\t$$2,$$1,2f\n\tnop\n\tbreak\t6\n2:\tmflo\t$$4\n\t.set\tat\n\t.set\treorder\n"; \
 		assert old in s; open("$(OUT_DIR)/gte_fog.s", "w").write(s.replace(old, new, 1))'
 	$(AS) $(ASFLAGS) -o $@ $(OUT_DIR)/gte_fog.s
+$(OUT_DIR)/gpu_sys.o: pal_gpu_sys.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
+	$(GCC272) $(CFLAGS_272) -c -o $@ $<
 $(OUT_DIR)/gpu_%.o: $(NTSC_DIR)/gpu_%.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
 	$(GCC272) $(CFLAGS_272) -c -o $@ $<
 $(OUT_DIR)/etc_%.o: $(NTSC_DIR)/etc_%.c $(NTSC_DIR)/psx_shell.h | $(OUT_DIR)
