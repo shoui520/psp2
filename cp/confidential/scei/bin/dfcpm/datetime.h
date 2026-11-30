@@ -15,6 +15,17 @@ struct datetime {
 	u_int8_t minute;
 	u_int8_t second;
 	u_int8_t weekday;		/* 0: Sunday */
+
+	datetime()
+	{
+		year = 0;
+		month = 0;
+		day = 0;
+		hour = 0;
+		minute = 0;
+		second = 0;
+		weekday = 0;
+	}
 };
 
 void datetime_term(void);
@@ -22,8 +33,7 @@ int datetime_days_before_year(unsigned int year);
 int datetime_days_to_month(unsigned int year, unsigned int month);
 int datetime_days(unsigned int year, int month, int day);
 int datetime_from_seconds(struct datetime *datetime, unsigned int seconds);
-int datetime_from_local_seconds(struct datetime *datetime, unsigned int seconds, int offset,
-    int *negative);
+int datetime_set(struct datetime *datetime, unsigned int seconds);
 int datetime_month_day(unsigned int yday, unsigned int year, u_int8_t *month, u_int8_t *day);
 unsigned int datetime_seconds(const struct datetime *datetime)
     __attribute__((noinline));

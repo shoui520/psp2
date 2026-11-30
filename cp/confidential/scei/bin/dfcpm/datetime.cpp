@@ -121,11 +121,10 @@ datetime_from_seconds(struct datetime *datetime, unsigned int seconds)
 }
 
 /*
- * The same: the offset from UTC is not applied.
+ * The same, under the name the clock's code calls.
  */
 int
-datetime_from_local_seconds(struct datetime *datetime, unsigned int seconds, int offset,
-    int *negative)
+datetime_set(struct datetime *datetime, unsigned int seconds)
 {
 	return datetime_from_seconds(datetime, seconds);
 }
