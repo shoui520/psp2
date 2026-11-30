@@ -43,7 +43,7 @@ DECI := $(R)/sys/internal/deci/driver
 objects = $(addprefix $(O)/sony/bin/$(1)/,$(notdir $($(1):.c=.o)))
 
 # dfcpm's files, in link order
-dfcpm := logbuf.cpp
+dfcpm := print.cpp logbuf.cpp
 SCEI := $(O)/scei/bin/battery_command/battery_command.o $(O)/scei/bin/i2c/i2c.o \
 	$(addprefix $(O)/scei/bin/dfcpm/,$(dfcpm:.cpp=.o))
 

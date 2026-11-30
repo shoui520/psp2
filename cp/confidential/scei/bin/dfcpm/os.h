@@ -16,4 +16,7 @@ os_malloc(size_t size)
 	return malloc(size);
 }
 
+int os_gets(char *line, unsigned int size);
+int os_puts(const char *string, int length);
+
 #endif /* OS_H */
