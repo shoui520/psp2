@@ -7,8 +7,6 @@
 
 #define _GNU_SOURCE
 
-#include "namespace.h"
-
 #include <sys/types.h>
 
 #include <errno.h>
@@ -73,7 +71,8 @@ fgetspent_r(FILE *stream, struct spwd *spbuf, char *buf, size_t buflen,
 	spbuf->sp_inact = strtol(field, NULL, 10);
 	field = strtok_r(NULL, ":", &last);
 	spbuf->sp_expire = strtol(field, NULL, 10);
-	field = strtok_r(NULL, "", &last);
+	/* the last field runs to the line's end: no delimiter but the end itself */
+	field = strtok_r(NULL, "\0", &last);
 	spbuf->sp_flag = strtol(field, NULL, 10);
 
 	*spbufp = spbuf;

@@ -7,8 +7,6 @@
 
 #define _GNU_SOURCE
 
-#include "namespace.h"
-
 #include <sys/types.h>
 
 #include <errno.h>
@@ -69,13 +67,16 @@ fgetgrent_r(FILE *stream, struct group *grbuf, char *buf, size_t buflen,
 	field = strtok_r(NULL, ":", &last);
 	grbuf->gr_gid = atoi(field);
 
-	/* the members, in the one array the library has for them */
+	/*
+	 * The members, in the one array the library has for them. The delimiters of the
+	 * members after the first name the line's end too, which strtok_r() stops at anyway.
+	 */
 	grbuf->gr_mem = group_members;
 	count = 0;
 	field = strtok_r(NULL, ",", &last);
 	grbuf->gr_mem[count++] = field;
 	while (field != NULL) {
-		field = strtok_r(NULL, ",", &last);
+		field = strtok_r(NULL, ",\0", &last);
 		grbuf->gr_mem[count++] = field;
 	}
 	grbuf->gr_mem[count] = NULL;

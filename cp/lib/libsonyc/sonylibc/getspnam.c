@@ -3,8 +3,6 @@
  * into the library's own storage. NULL when there is none.
  */
 
-#include "namespace.h"
-
 #include <sys/types.h>
 
 #include <stdio.h>

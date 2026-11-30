@@ -13,3 +13,4 @@ ENTRY(strlen)
 	bne	1b
 	sub	r0, r2, r0
 	RET
+END(strlen)

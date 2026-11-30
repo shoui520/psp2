@@ -7,8 +7,6 @@
 
 #define _GNU_SOURCE
 
-#include "namespace.h"
-
 #include <sys/types.h>
 
 #include <errno.h>
@@ -68,7 +66,8 @@ fgetpwent_r(FILE *stream, struct passwd *pwbuf, char *buf, size_t buflen,
 	pwbuf->pw_gecos = field;
 	field = strtok_r(NULL, ":", &last);
 	pwbuf->pw_dir = field;
-	field = strtok_r(NULL, "", &last);
+	/* the last field runs to the line's end: no delimiter but the end itself */
+	field = strtok_r(NULL, "\0", &last);
 	pwbuf->pw_shell = field;
 
 	*pwbufp = pwbuf;

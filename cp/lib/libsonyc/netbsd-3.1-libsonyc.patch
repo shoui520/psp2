@@ -771,15 +771,15 @@
  
  #define	_FATAL(str)				\
  do {						\
-@@ -67,7 +67,6 @@
+@@ -67,6 +67,7 @@
  
  char	**environ;
  char	*__progname = "";
--struct ps_strings *__ps_strings = 0;
++/* libsonyc: kept, though Linux hands a program no such structure and nothing sets it */
+ struct ps_strings *__ps_strings = 0;
  
  extern void	_init(void);
- extern void	_fini(void);
-@@ -91,4 +90,3 @@
+@@ -91,4 +92,3 @@
  extern unsigned char _etext, _eprol;
  #endif /* MCRT0 */
  
@@ -907,6 +907,81 @@
  
  	.globl	CERROR
 +	.hidden	CERROR
+--- a/lib/libc/arch/arm/gen/byte_swap_2.S
++++ b/lib/libc/arch/arm/gen/byte_swap_2.S
+@@ -46,3 +46,6 @@
+ 	mov		r0, r0, lsr #8
+ 	orr		r0, r0, r1, lsl #8
+ 	RET
++END(__bswap16)
++END(ntohs)
++END(htons)
+--- a/lib/libc/arch/arm/gen/byte_swap_4.S
++++ b/lib/libc/arch/arm/gen/byte_swap_4.S
+@@ -47,3 +47,6 @@
+ 	mov		r0, r0, ror #8
+ 	eor		r0, r0, r1, lsr #8
+ 	RET
++END(__bswap32)
++END(ntohl)
++END(htonl)
+--- a/lib/libc/arch/arm/string/ffs.S
++++ b/lib/libc/arch/arm/string/ffs.S
+@@ -83,3 +83,4 @@
+ 	.byte	31,  0,  0,  0,  0, 24,  0, 20  /* 48-55 */
+ 	.byte   30,  0, 23, 19, 29, 18, 17,  0  /* 56-63 */
+ #endif
++END(ffs)
+--- a/lib/libc/arch/arm/string/memcmp.S
++++ b/lib/libc/arch/arm/string/memcmp.S
+@@ -178,3 +178,4 @@
+ 	sub	r0, r3, r2		/* r0 = b1#5 - b2#5 */
+ 	RET
+ #endif
++END(memcmp)
+--- a/lib/libc/arch/arm/string/memcpy_arm.S
++++ b/lib/libc/arch/arm/string/memcpy_arm.S
+@@ -337,3 +337,4 @@
+ .Lmemcpy_srcul3l4:
+ 	sub	r1, r1, #1
+ 	b	.Lmemcpy_l4
++END(memcpy)
+--- a/lib/libc/arch/arm/string/memmove.S
++++ b/lib/libc/arch/arm/string/memmove.S
+@@ -586,3 +586,8 @@
+ .Lmemmove_bsrcul1l4:
+ 	add	r1, r1, #1
+ 	b	.Lmemmove_bl4
++#ifndef _BCOPY
++END(memmove)
++#else
++END(bcopy)
++#endif
+--- a/lib/libc/arch/arm/string/memset.S
++++ b/lib/libc/arch/arm/string/memset.S
+@@ -233,3 +233,8 @@
+ 	strgeb	r3, [ip], #0x01		/* Set another byte */
+ 	strgtb	r3, [ip]		/* and a third */
+ 	RET				/* Exit */
++#ifdef _BZERO
++END(bzero)
++#else
++END(memset)
++#endif
+--- a/lib/libc/arch/arm/string/strcmp.S
++++ b/lib/libc/arch/arm/string/strcmp.S
+@@ -41,3 +41,4 @@
+ 	beq	1b
+ 	sub	r0, r2, r3
+ 	RET
++END(strcmp)
+--- a/lib/libc/arch/arm/string/strncmp.S
++++ b/lib/libc/arch/arm/string/strncmp.S
+@@ -49,3 +49,4 @@
+ 	beq	1b
+ 	sub	r0, r2, r3
+ 	RET
++END(strncmp)
 --- a/lib/libc/arch/arm/sys/cerror.S
 +++ b/lib/libc/arch/arm/sys/cerror.S
 @@ -35,12 +35,12 @@
@@ -1042,6 +1117,108 @@
  	return (ch);
  }
  
+--- a/lib/libc/gen/getcwd.c
++++ b/lib/libc/gen/getcwd.c
+@@ -51,6 +51,8 @@
+ #include <string.h>
+ #include <unistd.h>
+ 
++#include <sysdep.h>
++
+ #include "extern.h"
+ 
+ #ifdef __weak_alias
+@@ -59,6 +61,51 @@
+ #endif
+ 
+ /*
++ * libsonyc: getcwd() by the kernel's call. A buffer of the caller's needs a size; without
++ * one, a buffer of the size (4096 bytes when that is 0) is allocated, and shortened to the
++ * name's length.
++ */
++/* namespace.h's name for getcwd is what the call's macro makes its number from */
++#define	__NR__getcwd	__NR_getcwd
++
++char *
++getcwd(char *buf, size_t size)
++{
++	char *path;
++	int allocated;
++	int retval;
++
++	if (buf == NULL) {
++		if (size == 0)
++			size = 4096;
++		path = malloc(size);
++		if (path == NULL)
++			return (NULL);
++		allocated = 1;
++	} else {
++		if (size == 0) {
++			errno = EINVAL;
++			return (NULL);
++		}
++		path = buf;
++		allocated = 0;
++	}
++
++	retval = INLINE_SYSCALL(getcwd, 2, path, size);
++	if (retval < 0) {
++		if (allocated)
++			free(path);
++		return (NULL);
++	}
++
++	if (allocated)
++		buf = realloc(path, (size_t)retval);
++	if (buf == NULL)
++		buf = path;
++	return (buf);
++}
++
++/*
+  * char *realpath(const char *path, char resolved[MAXPATHLEN]);
+  *
+  * Find the real name of path, by removing all ".", ".." and symlink
+@@ -198,38 +245,3 @@
+ 	path = q;
+ 	goto loop;
+ }
+-
+-char *
+-getcwd(char *pt, size_t size)
+-{
+-	char *npt;
+-
+-	/*
+-	 * If a buffer is specified, the size has to be non-zero.
+-	 */
+-	if (pt != NULL) {
+-		if (size == 0) {
+-			/* __getcwd(pt, 0) results ERANGE. */
+-			errno = EINVAL;
+-			return (NULL);
+-		}
+-		if (__getcwd(pt, size) >= 0)
+-			return (pt);
+-		return (NULL);
+-	}
+-
+-	/*
+-	 * If no buffer specified by the user, allocate one as necessary.
+-	 */
+-	size = 1024 >> 1;
+-	do {
+-		if ((npt = realloc(pt, size <<= 1)) == NULL)
+-			break;
+-		pt = npt;
+-		if (__getcwd(pt, size) >= 0)
+-			return (pt);
+-	} while (size <= MAXPATHLEN * 4 && errno == ERANGE);
+-
+-	free(pt);
+-	return (NULL);
+-}
 --- a/lib/libc/gen/nice.c
 +++ b/lib/libc/gen/nice.c
 @@ -57,12 +57,18 @@
@@ -1616,6 +1793,17 @@
  int	__libc_thr_once(once_t *, void (*)(void));
  int	__libc_thr_sigsetmask(int, const sigset_t *, sigset_t *);
  thr_t	__libc_thr_self(void);
+--- a/lib/libc/nameser/ns_print.c
++++ b/lib/libc/nameser/ns_print.c
+@@ -26,6 +26,8 @@
+ #endif
+ #endif
+ 
++/* libsonyc: the library's file is two lines longer above addlen()'s assertion, which
++   reports line 876; these are the two */
+ /* Import. */
+ 
+ #include "port_before.h"
 --- a/lib/libc/net/__cmsg_alignbytes.c
 +++ b/lib/libc/net/__cmsg_alignbytes.c
 @@ -44,7 +44,6 @@
@@ -1877,7 +2065,23 @@
      struct protoent *, struct protoent_data *);
 --- a/lib/libc/net/rcmd.c
 +++ b/lib/libc/net/rcmd.c
-@@ -140,12 +140,8 @@
+@@ -74,15 +74,10 @@
+ 	    int *));
+ int	orcmd_af __P((char **, u_int, const char *, const char *, const char *,
+ 	    int *, int));
+-int	__ivaliduser __P((FILE *, u_int32_t, const char *, const char *));
+-int	__ivaliduser_sa __P((FILE *, struct sockaddr *, socklen_t, const char *,
+-	    const char *));
+ static	int rshrcmd __P((char **, u_int32_t, const char *, const char *,
+ 	    const char *, int *, const char *));
+ static	int resrcmd __P((struct addrinfo *, char **, u_int32_t, const char *,
+ 	    const char *, const char *, int *));
+-static	int __icheckhost __P((struct sockaddr *, socklen_t, const char *));
+-static	char *__gethostloop __P((struct sockaddr *, socklen_t));
+ 
+ int
+ rcmd(ahost, rport, locuser, remuser, cmd, fd2p)
+@@ -140,12 +135,8 @@
  	 * RCMD_CMD environment.
  	 */
  	sp = getservbyname("shell", "tcp");
@@ -1892,6 +2096,455 @@
  	freeaddrinfo(res);
  	return (error);
  }
+@@ -580,446 +571,5 @@
+ 	}
+ }
+ 
+-int	__check_rhosts_file = 1;
+-char	*__rcmd_errstr;
+-
+-int
+-ruserok(rhost, superuser, ruser, luser)
+-	const char *rhost, *ruser, *luser;
+-	int superuser;
+-{
+-	struct addrinfo hints, *res, *r;
+-	int error;
+-
+-	_DIAGASSERT(rhost != NULL);
+-	_DIAGASSERT(ruser != NULL);
+-	_DIAGASSERT(luser != NULL);
+-
+-	memset(&hints, 0, sizeof(hints));
+-	hints.ai_family = PF_UNSPEC;
+-	hints.ai_socktype = SOCK_DGRAM;	/*dummy*/
+-	error = getaddrinfo(rhost, "0", &hints, &res);
+-	if (error)
+-		return (-1);
+-
+-	for (r = res; r; r = r->ai_next) {
+-		if (iruserok_sa(r->ai_addr, (int)r->ai_addrlen, superuser,
+-		    ruser, luser) == 0) {
+-			freeaddrinfo(res);
+-			return (0);
+-		}
+-	}
+-	freeaddrinfo(res);
+-	return (-1);
+-}
+-
+-/*
+- * New .rhosts strategy: We are passed an ip address. We spin through
+- * hosts.equiv and .rhosts looking for a match. When the .rhosts only
+- * has ip addresses, we don't have to trust a nameserver.  When it
+- * contains hostnames, we spin through the list of addresses the nameserver
+- * gives us and look for a match.
+- *
+- * Returns 0 if ok, -1 if not ok.
+- */
+-int
+-iruserok(raddr, superuser, ruser, luser)
+-	u_int32_t raddr;
+-	int superuser;
+-	const char *ruser, *luser;
+-{
+-	struct sockaddr_in irsin;
+-
+-	memset(&irsin, 0, sizeof(irsin));
+-	irsin.sin_family = AF_INET;
+-#ifdef BSD4_4
+-	irsin.sin_len = sizeof(struct sockaddr_in);
+-#endif
+-	memcpy(&irsin.sin_addr, &raddr, sizeof(irsin.sin_addr));
+-	return iruserok_sa(&irsin, sizeof(struct sockaddr_in), superuser, ruser,
+-		    luser);
+-}
+-
+-/*
+- * 2nd and 3rd arguments are typed like this, to avoid dependency between
+- * unistd.h and sys/socket.h.  There's no better way.
+- */
+-int
+-iruserok_sa(raddr, rlen, superuser, ruser, luser)
+-	const void *raddr;
+-	int rlen;
+-	int superuser;
+-	const char *ruser, *luser;
+-{
+-	struct sockaddr *sa;
+-	struct stat sbuf;
+-	struct passwd *pwd, pwres;
+-	FILE *hostf;
+-	uid_t uid;
+-	gid_t gid;
+-	int isvaliduser;
+-	char pbuf[MAXPATHLEN];
+-	char pwbuf[1024];
+-
+-	_DIAGASSERT(raddr != NULL);
+-	_DIAGASSERT(ruser != NULL);
+-	_DIAGASSERT(luser != NULL);
+-
+-	/*LINTED const castaway*/
+-	sa = (struct sockaddr *)(void *)raddr;
+-
+-	__rcmd_errstr = NULL;
+-
+-	hostf = superuser ? NULL : fopen(_PATH_HEQUIV, "r");
+-
+-	if (hostf) {
+-		if (__ivaliduser_sa(hostf, sa, (socklen_t)rlen, luser,
+-		    ruser) == 0) {
+-			(void)fclose(hostf);
+-			return (0);
+-		}
+-		(void)fclose(hostf);
+-	}
+-
+-	isvaliduser = -1;
+-	if (__check_rhosts_file || superuser) {
+-
+-		if (getpwnam_r(luser, &pwres, pwbuf, sizeof(pwbuf), &pwd) != 0
+-		    || pwd == NULL)
+-			return (-1);
+-		(void)strlcpy(pbuf, pwd->pw_dir, sizeof(pbuf));
+-		(void)strlcat(pbuf, "/.rhosts", sizeof(pbuf));
+-
+-		/*
+-		 * Change effective uid while opening and reading .rhosts.
+-		 * If root and reading an NFS mounted file system, can't
+-		 * read files that are protected read/write owner only.
+-		 */
+-		uid = geteuid();
+-		gid = getegid();
+-		(void)setegid(pwd->pw_gid);
+-		initgroups(pwd->pw_name, pwd->pw_gid);
+-		(void)seteuid(pwd->pw_uid);
+-		hostf = fopen(pbuf, "r");
+-
+-		if (hostf != NULL) {
+-			/*
+-			 * If not a regular file, or is owned by someone other
+-			 * than user or root or if writable by anyone but the
+-			 * owner, quit.
+-			 */
+-			if (lstat(pbuf, &sbuf) < 0)
+-				__rcmd_errstr = ".rhosts lstat failed";
+-			else if (!S_ISREG(sbuf.st_mode))
+-				__rcmd_errstr = ".rhosts not regular file";
+-			else if (fstat(fileno(hostf), &sbuf) < 0)
+-				__rcmd_errstr = ".rhosts fstat failed";
+-			else if (sbuf.st_uid && sbuf.st_uid != pwd->pw_uid)
+-				__rcmd_errstr = "bad .rhosts owner";
+-			else if (sbuf.st_mode & (S_IWGRP|S_IWOTH))
+-				__rcmd_errstr =
+-					".rhosts writable by other than owner";
+-			else 
+-				isvaliduser =
+-				    __ivaliduser_sa(hostf, sa, (socklen_t)rlen,
+-						    luser, ruser);
+-
+-			(void)fclose(hostf);
+-		}
+-		(void)seteuid(uid);
+-		(void)setegid(gid);
+-
+-	}
+-	return (isvaliduser);
+-}
+-
+-/*
+- * XXX
+- * Don't make static, used by lpd(8).  We will be able to change the function
+- * into static function, when we bump libc major #.
+- *
+- * Returns 0 if ok, -1 if not ok.
+- */
+-#ifdef notdef	/*_LIBC*/
+-static
+-#endif
+-int
+-__ivaliduser(hostf, raddr, luser, ruser)
+-	FILE *hostf;
+-	u_int32_t raddr;
+-	const char *luser, *ruser;
+-{
+-	struct sockaddr_in ivusin;
+-
+-	memset(&ivusin, 0, sizeof(ivusin));
+-	ivusin.sin_family = AF_INET;
+-#ifdef BSD4_4
+-	ivusin.sin_len = sizeof(struct sockaddr_in);
+-#endif
+-	memcpy(&ivusin.sin_addr, &raddr, sizeof(ivusin.sin_addr));
+-	return __ivaliduser_sa(hostf, (struct sockaddr *)(void *)&ivusin,
+-	    sizeof(struct sockaddr_in), luser, ruser);
+-}
+-
+-#ifdef notdef	/*_LIBC*/
+-static
+-#endif
+-int
+-__ivaliduser_sa(hostf, raddr, salen, luser, ruser)
+-	FILE *hostf;
+-	struct sockaddr *raddr;
+-	socklen_t salen;
+-	const char *luser, *ruser;
+-{
+-	register char *user, *p;
+-	int ch;
+-	char buf[MAXHOSTNAMELEN + 128];		/* host + login */
+-	const char *auser, *ahost;
+-	int hostok, userok;
+-	char *rhost = NULL;
+-	int firsttime = 1;
+-	char domain[MAXHOSTNAMELEN];
+-
+-	getdomainname(domain, sizeof(domain));
+-
+-	_DIAGASSERT(hostf != NULL);
+-	_DIAGASSERT(luser != NULL);
+-	_DIAGASSERT(ruser != NULL);
+-
+-	while (fgets(buf, sizeof(buf), hostf)) {
+-		p = buf;
+-		/* Skip lines that are too long. */
+-		if (strchr(p, '\n') == NULL) {
+-			while ((ch = getc(hostf)) != '\n' && ch != EOF)
+-				;
+-			continue;
+-		}
+-		while (*p != '\n' && *p != ' ' && *p != '\t' && *p != '\0') {
+-			*p = isupper((unsigned char)*p) ?
+-			    tolower((unsigned char)*p) : *p;
+-			p++;
+-		}
+-		if (*p == ' ' || *p == '\t') {
+-			*p++ = '\0';
+-			while (*p == ' ' || *p == '\t')
+-				p++;
+-			user = p;
+-			while (*p != '\n' && *p != ' ' &&
+-			    *p != '\t' && *p != '\0')
+-				p++;
+-		} else
+-			user = p;
+-		*p = '\0';
+-
+-		if (p == buf)
+-			continue;
+-
+-		auser = *user ? user : luser;
+-		ahost = buf;
+-
+-		if (ahost[0] == '+')
+-			switch (ahost[1]) {
+-			case '\0':
+-				hostok = 1;
+-				break;
+-
+-			case '@':
+-				if (firsttime) {
+-					rhost = __gethostloop(raddr, salen);
+-					firsttime = 0;
+-				}
+-				if (rhost)
+-					hostok = innetgr(&ahost[2], rhost,
+-					    NULL, domain);
+-				else
+-					hostok = 0;
+-				break;
+-
+-			default:
+-				hostok = __icheckhost(raddr, salen, &ahost[1]);
+-				break;
+-			}
+-		else if (ahost[0] == '-')
+-			switch (ahost[1]) {
+-			case '\0':
+-				hostok = -1;
+-				break;
+-
+-			case '@':
+-				if (firsttime) {
+-					rhost = __gethostloop(raddr, salen);
+-					firsttime = 0;
+-				}
+-				if (rhost)
+-					hostok = -innetgr(&ahost[2], rhost,
+-					    NULL, domain);
+-				else
+-					hostok = 0;
+-				break;
+-
+-			default:
+-				hostok = -__icheckhost(raddr, salen, &ahost[1]);
+-				break;
+-			}
+-		else
+-			hostok = __icheckhost(raddr, salen, ahost);
+-
+-
+-		if (auser[0] == '+')
+-			switch (auser[1]) {
+-			case '\0':
+-				userok = 1;
+-				break;
+-
+-			case '@':
+-				userok = innetgr(&auser[2], NULL, ruser,
+-				    domain);
+-				break;
+-
+-			default:
+-				userok = strcmp(ruser, &auser[1]) == 0;
+-				break;
+-			}
+-		else if (auser[0] == '-')
+-			switch (auser[1]) {
+-			case '\0':
+-				userok = -1;
+-				break;
+-
+-			case '@':
+-				userok = -innetgr(&auser[2], NULL, ruser,
+-				    domain);
+-				break;
+-
+-			default:
+-				userok =
+-				    -(strcmp(ruser, &auser[1]) == 0 ? 1 : 0);
+-				break;
+-			}
+-		else
+-			userok = strcmp(ruser, auser) == 0;
+-
+-		/* Check if one component did not match */
+-		if (hostok == 0 || userok == 0)
+-			continue;
+-
+-		/* Check if we got a forbidden pair */
+-		if (userok == -1 || hostok == -1)
+-			return -1;
+-
+-		/* Check if we got a valid pair */
+-		if (hostok == 1 && userok == 1)
+-			return 0;
+-	}
+-	return -1;
+-}
+-
+-/*
+- * Returns "true" if match, 0 if no match.
+- */
+-static int
+-__icheckhost(raddr, salen, lhost)
+-	struct sockaddr *raddr;
+-	socklen_t salen;
+-	const char *lhost;
+-{
+-	struct addrinfo hints, *res, *r;
+-	char h1[NI_MAXHOST], h2[NI_MAXHOST];
+-	int error;
+-	const int niflags = NI_NUMERICHOST;
+-
+-	_DIAGASSERT(raddr != NULL);
+-	_DIAGASSERT(lhost != NULL);
+-
+-	h1[0] = '\0';
+-	if (getnameinfo(raddr, salen, h1, sizeof(h1), NULL, 0,
+-	    niflags) != 0)
+-		return (0);
+-
+-	/* Resolve laddr into sockaddr */
+-	memset(&hints, 0, sizeof(hints));
+-	hints.ai_family = raddr->sa_family;
+-	hints.ai_socktype = SOCK_DGRAM;	/*dummy*/
+-	res = NULL;
+-	error = getaddrinfo(lhost, "0", &hints, &res);
+-	if (error)
+-		return (0);
+-
+-	/*
+-	 * Try string comparisons between raddr and laddr.
+-	 */
+-	for (r = res; r; r = r->ai_next) {
+-		h2[0] = '\0';
+-		if (getnameinfo(r->ai_addr, r->ai_addrlen, h2, sizeof(h2),
+-		    NULL, 0, niflags) != 0)
+-			continue;
+-		if (strcmp(h1, h2) == 0) {
+-			freeaddrinfo(res);
+-			return (1);
+-		}
+-	}
+-
+-	/* No match. */
+-	freeaddrinfo(res);
+-	return (0);
+-}
+-
+-/*
+- * Return the hostname associated with the supplied address.
+- * Do a reverse lookup as well for security. If a loop cannot
+- * be found, pack the numeric IP address into the string.
+- */
+-static char *
+-__gethostloop(raddr, salen)
+-	struct sockaddr *raddr;
+-	socklen_t salen;
+-{
+-	static char remotehost[NI_MAXHOST];
+-	char h1[NI_MAXHOST], h2[NI_MAXHOST];
+-	struct addrinfo hints, *res, *r;
+-	int error;
+-	const int niflags = NI_NUMERICHOST;
+-
+-	_DIAGASSERT(raddr != NULL);
+-
+-	h1[0] = remotehost[0] = '\0';
+-	if (getnameinfo(raddr, salen, remotehost, sizeof(remotehost),
+-	    NULL, 0, NI_NAMEREQD) != 0)
+-		return (NULL);
+-	if (getnameinfo(raddr, salen, h1, sizeof(h1), NULL, 0,
+-	    niflags) != 0)
+-		return (NULL);
+-
+-	/*
+-	 * Look up the name and check that the supplied
+-	 * address is in the list
+-	 */
+-	memset(&hints, 0, sizeof(hints));
+-	hints.ai_family = raddr->sa_family;
+-	hints.ai_socktype = SOCK_DGRAM;	/*dummy*/
+-	hints.ai_flags = AI_CANONNAME;
+-	res = NULL;
+-	error = getaddrinfo(remotehost, "0", &hints, &res);
+-	if (error)
+-		return (NULL);
+-
+-	for (r = res; r; r = r->ai_next) {
+-		h2[0] = '\0';
+-		if (getnameinfo(r->ai_addr, r->ai_addrlen, h2, sizeof(h2),
+-		    NULL, 0, niflags) != 0)
+-			continue;
+-		if (strcmp(h1, h2) == 0) {
+-			freeaddrinfo(res);
+-			return (remotehost);
+-		}
+-	}
+-
+-	/*
+-	 * either the DNS adminstrator has made a configuration
+-	 * mistake, or someone has attempted to spoof us
+-	 */
+-	syslog(LOG_NOTICE, "rcmd: address %s not listed for host %s",
+-	    h1, res->ai_canonname ? res->ai_canonname : remotehost);
+-	freeaddrinfo(res);
+-	return (NULL);
+-}
++/* libsonyc: ruserok(), iruserok(), iruserok_sa() and the .rhosts check under them are
++   not in the library */
 --- a/lib/libc/net/servent.h
 +++ b/lib/libc/net/servent.h
 @@ -48,6 +48,21 @@
@@ -2491,6 +3144,198 @@
  #ifdef PORTMAP
  	if (ss.ss_family == AF_INET) {
  		ret->xp_raddr = *(struct sockaddr_in *)ret->xp_rtaddr.buf;
+--- a/lib/libc/rpc/xdr.c
++++ b/lib/libc/rpc/xdr.c
+@@ -66,25 +66,19 @@
+ __weak_alias(xdr_char,_xdr_char)
+ __weak_alias(xdr_enum,_xdr_enum)
+ __weak_alias(xdr_free,_xdr_free)
+-__weak_alias(xdr_hyper,_xdr_hyper)
+ __weak_alias(xdr_int,_xdr_int)
+ __weak_alias(xdr_int16_t,_xdr_int16_t)
+ __weak_alias(xdr_int32_t,_xdr_int32_t)
+-__weak_alias(xdr_int64_t,_xdr_int64_t)
+ __weak_alias(xdr_long,_xdr_long)
+-__weak_alias(xdr_longlong_t,_xdr_longlong_t)
+ __weak_alias(xdr_netobj,_xdr_netobj)
+ __weak_alias(xdr_opaque,_xdr_opaque)
+ __weak_alias(xdr_short,_xdr_short)
+ __weak_alias(xdr_string,_xdr_string)
+ __weak_alias(xdr_u_char,_xdr_u_char)
+-__weak_alias(xdr_u_hyper,_xdr_u_hyper)
+ __weak_alias(xdr_u_int,_xdr_u_int)
+ __weak_alias(xdr_u_int16_t,_xdr_u_int16_t)
+ __weak_alias(xdr_u_int32_t,_xdr_u_int32_t)
+-__weak_alias(xdr_u_int64_t,_xdr_u_int64_t)
+ __weak_alias(xdr_u_long,_xdr_u_long)
+-__weak_alias(xdr_u_longlong_t,_xdr_u_longlong_t)
+ __weak_alias(xdr_u_short,_xdr_u_short)
+ __weak_alias(xdr_union,_xdr_union)
+ __weak_alias(xdr_void,_xdr_void)
+@@ -843,161 +837,5 @@
+ 	return xdr_string(xdrs, cpp, LASTUNSIGNED);
+ }
+ 
+-/*
+- * NOTE: xdr_hyper(), xdr_u_hyper(), xdr_longlong_t(), and xdr_u_longlong_t()
+- * are in the "non-portable" section because they require that a `long long'
+- * be a 64-bit type.
+- *
+- *	--thorpej@NetBSD.org, November 30, 1999
+- */
+-
+-/*
+- * XDR 64-bit integers
+- */
+-bool_t
+-xdr_int64_t(xdrs, llp)
+-	XDR *xdrs;
+-	int64_t *llp;
+-{
+-	u_long ul[2];
+-
+-	_DIAGASSERT(xdrs != NULL);
+-	_DIAGASSERT(llp != NULL);
+-
+-	switch (xdrs->x_op) {
+-	case XDR_ENCODE:
+-		ul[0] = (u_long)((u_int64_t)*llp >> 32) & 0xffffffff;
+-		ul[1] = (u_long)((u_int64_t)*llp) & 0xffffffff;
+-		if (XDR_PUTLONG(xdrs, (long *)&ul[0]) == FALSE)
+-			return (FALSE);
+-		return (XDR_PUTLONG(xdrs, (long *)&ul[1]));
+-	case XDR_DECODE:
+-		if (XDR_GETLONG(xdrs, (long *)&ul[0]) == FALSE)
+-			return (FALSE);
+-		if (XDR_GETLONG(xdrs, (long *)&ul[1]) == FALSE)
+-			return (FALSE);
+-		*llp = (int64_t)
+-		    (((u_int64_t)ul[0] << 32) | ((u_int64_t)ul[1]));
+-		return (TRUE);
+-	case XDR_FREE:
+-		return (TRUE);
+-	}
+-	/* NOTREACHED */
+-	return (FALSE);
+-}
+-
+-
+-/*
+- * XDR unsigned 64-bit integers
+- */
+-bool_t
+-xdr_u_int64_t(xdrs, ullp)
+-	XDR *xdrs;
+-	u_int64_t *ullp;
+-{
+-	u_long ul[2];
+-
+-	_DIAGASSERT(xdrs != NULL);
+-	_DIAGASSERT(ullp != NULL);
+-
+-	switch (xdrs->x_op) {
+-	case XDR_ENCODE:
+-		ul[0] = (u_long)(*ullp >> 32) & 0xffffffff;
+-		ul[1] = (u_long)(*ullp) & 0xffffffff;
+-		if (XDR_PUTLONG(xdrs, (long *)&ul[0]) == FALSE)
+-			return (FALSE);
+-		return (XDR_PUTLONG(xdrs, (long *)&ul[1]));
+-	case XDR_DECODE:
+-		if (XDR_GETLONG(xdrs, (long *)&ul[0]) == FALSE)
+-			return (FALSE);
+-		if (XDR_GETLONG(xdrs, (long *)&ul[1]) == FALSE)
+-			return (FALSE);
+-		*ullp = (u_int64_t)
+-		    (((u_int64_t)ul[0] << 32) | ((u_int64_t)ul[1]));
+-		return (TRUE);
+-	case XDR_FREE:
+-		return (TRUE);
+-	}
+-	/* NOTREACHED */
+-	return (FALSE);
+-}
+-
+-
+-/*
+- * XDR hypers
+- */
+-bool_t
+-xdr_hyper(xdrs, llp)
+-	XDR *xdrs;
+-	longlong_t *llp;
+-{
+-
+-	_DIAGASSERT(xdrs != NULL);
+-	_DIAGASSERT(llp != NULL);
+-
+-	/*
+-	 * Don't bother open-coding this; it's a fair amount of code.  Just
+-	 * call xdr_int64_t().
+-	 */
+-	return (xdr_int64_t(xdrs, (int64_t *)llp));
+-}
+-
+-
+-/*
+- * XDR unsigned hypers
+- */
+-bool_t
+-xdr_u_hyper(xdrs, ullp)
+-	XDR *xdrs;
+-	u_longlong_t *ullp;
+-{
+-
+-	_DIAGASSERT(xdrs != NULL);
+-	_DIAGASSERT(ullp != NULL);
+-
+-	/*
+-	 * Don't bother open-coding this; it's a fair amount of code.  Just
+-	 * call xdr_u_int64_t().
+-	 */
+-	return (xdr_u_int64_t(xdrs, (u_int64_t *)ullp));
+-}
+-
+-
+-/*
+- * XDR longlong_t's
+- */
+-bool_t
+-xdr_longlong_t(xdrs, llp)
+-	XDR *xdrs;
+-	longlong_t *llp;
+-{
+-
+-	_DIAGASSERT(xdrs != NULL);
+-	_DIAGASSERT(llp != NULL);
+-
+-	/*
+-	 * Don't bother open-coding this; it's a fair amount of code.  Just
+-	 * call xdr_int64_t().
+-	 */
+-	return (xdr_int64_t(xdrs, (int64_t *)llp));
+-}
+-
+-
+-/*
+- * XDR u_longlong_t's
+- */
+-bool_t
+-xdr_u_longlong_t(xdrs, ullp)
+-	XDR *xdrs;
+-	u_longlong_t *ullp;
+-{
+-
+-	_DIAGASSERT(xdrs != NULL);
+-	_DIAGASSERT(ullp != NULL);
+-
+-	/*
+-	 * Don't bother open-coding this; it's a fair amount of code.  Just
+-	 * call xdr_u_int64_t().
+-	 */
+-	return (xdr_u_int64_t(xdrs, (u_int64_t *)ullp));
+-}
++/* libsonyc: the 64-bit integers (xdr_int64_t(), xdr_u_int64_t(), xdr_hyper(),
++   xdr_u_hyper(), xdr_longlong_t(), xdr_u_longlong_t()) are not in the library */
 --- a/lib/libc/stdio/fgetpos.c
 +++ b/lib/libc/stdio/fgetpos.c
 @@ -54,5 +54,7 @@
@@ -2566,6 +3411,17 @@
 +	}
  	return (pos);
  }
+--- a/lib/libc/stdio/gets.c
++++ b/lib/libc/stdio/gets.c
+@@ -47,7 +47,7 @@
+ #include "reentrant.h"
+ #include "local.h"
+ 
+-__warn_references(gets, "warning: this program uses gets(), which is unsafe.")
++/* libsonyc: the library has no link-time warning for gets() */
+ 
+ char *
+ gets(buf)
 --- a/lib/libc/stdio/mkdtemp.c
 +++ b/lib/libc/stdio/mkdtemp.c
 @@ -51,6 +51,7 @@
@@ -2936,7 +3792,7 @@
  
  int
  __libc_rwlock_init_stub(rwlock_t *l, rwlockattr_t *a)
-@@ -335,27 +334,29 @@
+@@ -335,27 +334,30 @@
  void	__libc_thr_exit_stub(void *);
  int	*__libc_thr_errno_stub(void);
  int	__libc_thr_setcancelstate_stub(int, int *);
@@ -2955,6 +3811,7 @@
  __weak_alias(__libc_thr_setcancelstate,__libc_thr_setcancelstate_stub)
 +/* libsonyc */
 +__weak_alias(__libc_thr_initialize,__libc_thr_initialize_stub)
++__weak_alias(__libc_thr_setcanceltype,__libc_thr_setcanceltype_stub)
 +__weak_alias(__libc_thr_terminate_other_threads_np,__libc_thr_terminate_other_threads_np_stub)
  
  
@@ -2973,7 +3830,7 @@
  
  	return (0);
  }
-@@ -384,6 +385,50 @@
+@@ -384,6 +386,50 @@
  	return (0);
  }
  
@@ -3127,31 +3984,306 @@
  ** Copyright (c) 1989, 1993
 --- a/lib/libc/yp/yplib.c
 +++ b/lib/libc/yp/yplib.c
-@@ -172,8 +172,6 @@
- 			}
- 			(void)memset(&ysd->dom_server_addr, 0,
- 				     sizeof ysd->dom_server_addr);
+@@ -68,248 +68,14 @@
+ 	1000000 * (YPLIB_TIMEOUT % YPLIB_RPC_RETRIES) / YPLIB_RPC_RETRIES };
+ int _yplib_nerrs = 5;
+ 
++/* libsonyc: of this file's functions the library has yp_get_default_domain() alone;
++   binding to a server (_yp_dobind(), yp_bind(), yp_unbind(), _yp_check(),
++   _yp_invalid_domain()) is not in it. Its data is all there. */
++
+ #ifdef __weak_alias
+-__weak_alias(yp_bind, _yp_bind)
+-__weak_alias(yp_unbind, _yp_unbind)
+ __weak_alias(yp_get_default_domain, _yp_get_default_domain)
+ #endif
+ 
+-#ifdef _REENTRANT
+-static 	mutex_t			_ypmutex = MUTEX_INITIALIZER;
+-#define YPLOCK()		mutex_lock(&_ypmutex)
+-#define YPUNLOCK()		mutex_unlock(&_ypmutex)
+-#else
+-#define YPLOCK()
+-#define YPUNLOCK()
+-#endif
+-
+-int
+-_yp_dobind(dom, ypdb)
+-	const char     *dom;
+-	struct dom_binding **ypdb;
+-{
+-	static int      pid = -1;
+-	char            path[MAXPATHLEN];
+-	struct dom_binding *ysd, *ysd2;
+-	struct ypbind_resp ypbr;
+-	struct sockaddr_in clnt_sin;
+-	int             clnt_sock, fd, gpid;
+-	CLIENT         *client;
+-	int             new = 0;
+-	int             nerrs = 0;
+-	ssize_t		r;
+-
+-	if (dom == NULL || *dom == '\0')
+-		return YPERR_BADARGS;
+-
+-	/*
+-	 * test if YP is running or not
+-	 */
+-	if ((fd = open(YPBINDLOCK, O_RDONLY)) == -1)
+-		return YPERR_YPBIND;
+-	if (!(flock(fd, LOCK_EX | LOCK_NB) == -1 && errno == EWOULDBLOCK)) {
+-		(void)close(fd);
+-		return YPERR_YPBIND;
+-	}
+-	(void)close(fd);
+-
+-	gpid = getpid();
+-	if (!(pid == -1 || pid == gpid)) {
+-		ysd = _ypbindlist;
+-		while (ysd) {
+-			if (ysd->dom_client)
+-				clnt_destroy(ysd->dom_client);
+-			ysd2 = ysd->dom_pnext;
+-			free(ysd);
+-			ysd = ysd2;
+-		}
+-		_ypbindlist = NULL;
+-	}
+-	pid = gpid;
+-
+-	if (ypdb != NULL)
+-		*ypdb = NULL;
+-
+-	for (ysd = _ypbindlist; ysd; ysd = ysd->dom_pnext)
+-		if (strcmp(dom, ysd->dom_domain) == 0)
+-			break;
+-	if (ysd == NULL) {
+-		if ((ysd = malloc(sizeof *ysd)) == NULL)
+-			return YPERR_YPERR;
+-		(void)memset(ysd, 0, sizeof *ysd);
+-		ysd->dom_socket = -1;
+-		ysd->dom_vers = 0;
+-		new = 1;
+-	}
+-again:
+-	if (ysd->dom_vers == 0) {
+-		(void) snprintf(path, sizeof(path), "%s/%s.%d",
+-				BINDINGDIR, dom, 2);
+-		if ((fd = open(path, O_RDONLY)) == -1) {
+-			/*
+-			 * no binding file, YP is dead, or not yet fully
+-			 * alive.
+-			 */
+-			goto trynet;
+-		}
+-		if (flock(fd, LOCK_EX | LOCK_NB) == -1 &&
+-		    errno == EWOULDBLOCK) {
+-			struct iovec    iov[2];
+-			struct ypbind_resp ybr;
+-			u_short         ypb_port;
+-			struct ypbind_binding *bn;
+-
+-			iov[0].iov_base = &ypb_port;
+-			iov[0].iov_len = sizeof ypb_port;
+-			iov[1].iov_base = &ybr;
+-			iov[1].iov_len = sizeof ybr;
+-
+-			r = readv(fd, iov, 2);
+-			if (r != (ssize_t)(iov[0].iov_len + iov[1].iov_len)) {
+-				(void)close(fd);
+-				ysd->dom_vers = -1;
+-				goto again;
+-			}
+-			(void)memset(&ysd->dom_server_addr, 0,
+-				     sizeof ysd->dom_server_addr);
 -			ysd->dom_server_addr.sin_len =
 -				sizeof(struct sockaddr_in);
- 			ysd->dom_server_addr.sin_family = AF_INET;
- 			bn = &ybr.ypbind_respbody.ypbind_bindinfo;
- 			ysd->dom_server_addr.sin_port =
-@@ -197,7 +195,6 @@
- 	if (ysd->dom_vers == -1 || ysd->dom_vers == 0) {
- 		struct ypbind_binding *bn;
- 		(void)memset(&clnt_sin, 0, sizeof clnt_sin);
+-			ysd->dom_server_addr.sin_family = AF_INET;
+-			bn = &ybr.ypbind_respbody.ypbind_bindinfo;
+-			ysd->dom_server_addr.sin_port =
+-				bn->ypbind_binding_port;
+-				
+-			ysd->dom_server_addr.sin_addr =
+-				bn->ypbind_binding_addr;
+-
+-			ysd->dom_server_port = ysd->dom_server_addr.sin_port;
+-			(void)close(fd);
+-			goto gotit;
+-		} else {
+-			/* no lock on binding file, YP is dead. */
+-			(void)close(fd);
+-			if (new)
+-				free(ysd);
+-			return YPERR_YPBIND;
+-		}
+-	}
+-trynet:
+-	if (ysd->dom_vers == -1 || ysd->dom_vers == 0) {
+-		struct ypbind_binding *bn;
+-		(void)memset(&clnt_sin, 0, sizeof clnt_sin);
 -		clnt_sin.sin_len = sizeof(struct sockaddr_in);
- 		clnt_sin.sin_family = AF_INET;
- 		clnt_sin.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
- 
-@@ -228,7 +225,6 @@
- 
- 		(void)memset(&ysd->dom_server_addr, 0, 
- 			     sizeof ysd->dom_server_addr);
+-		clnt_sin.sin_family = AF_INET;
+-		clnt_sin.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+-
+-		clnt_sock = RPC_ANYSOCK;
+-		client = clnttcp_create(&clnt_sin, YPBINDPROG, YPBINDVERS,
+-					&clnt_sock, 0, 0);
+-		if (client == NULL) {
+-			clnt_pcreateerror("clnttcp_create");
+-			if (new)
+-				free(ysd);
+-			return YPERR_YPBIND;
+-		}
+-		r = clnt_call(client, (rpcproc_t)YPBINDPROC_DOMAIN,
+-		    (xdrproc_t)xdr_ypdomain_wrap_string, &dom,
+-		    (xdrproc_t)xdr_ypbind_resp, &ypbr, _yplib_timeout);
+-		if (r != RPC_SUCCESS) {
+-			if (new == 0 && ++nerrs == _yplib_nerrs) {
+-				nerrs = 0;
+-				fprintf(stderr,
+-		    "YP server for domain %s not responding, still trying\n",
+-				    dom);
+-			}
+-			clnt_destroy(client);
+-			ysd->dom_vers = -1;
+-			goto again;
+-		}
+-		clnt_destroy(client);
+-
+-		(void)memset(&ysd->dom_server_addr, 0, 
+-			     sizeof ysd->dom_server_addr);
 -		ysd->dom_server_addr.sin_len = sizeof(struct sockaddr_in);
- 		ysd->dom_server_addr.sin_family = AF_INET;
- 		bn = &ypbr.ypbind_respbody.ypbind_bindinfo;
- 		ysd->dom_server_addr.sin_port =
+-		ysd->dom_server_addr.sin_family = AF_INET;
+-		bn = &ypbr.ypbind_respbody.ypbind_bindinfo;
+-		ysd->dom_server_addr.sin_port =
+-			bn->ypbind_binding_port;
+-		ysd->dom_server_addr.sin_addr.s_addr =
+-			bn->ypbind_binding_addr.s_addr;
+-		ysd->dom_server_port =
+-			bn->ypbind_binding_port;
+-gotit:
+-		ysd->dom_vers = YPVERS;
+-		(void)strlcpy(ysd->dom_domain, dom, sizeof(ysd->dom_domain));
+-	}
+-	if (ysd->dom_client)
+-		clnt_destroy(ysd->dom_client);
+-	ysd->dom_socket = RPC_ANYSOCK;
+-	ysd->dom_client = clntudp_create(&ysd->dom_server_addr,
+-	    YPPROG, YPVERS, _yplib_rpc_timeout, &ysd->dom_socket);
+-	if (ysd->dom_client == NULL) {
+-		clnt_pcreateerror("clntudp_create");
+-		ysd->dom_vers = -1;
+-		goto again;
+-	}
+-	if (fcntl(ysd->dom_socket, F_SETFD, 1) == -1)
+-		perror("fcntl: F_SETFD");
+-
+-	if (new) {
+-		ysd->dom_pnext = _ypbindlist;
+-		_ypbindlist = ysd;
+-	}
+-	if (ypdb != NULL)
+-		*ypdb = ysd;
+-	return 0;
+-}
+-
+-void
+-__yp_unbind(ypb)
+-	struct dom_binding *ypb;
+-{
+-
+-	_DIAGASSERT(ypb != NULL);
+-
+-	clnt_destroy(ypb->dom_client);
+-	ypb->dom_client = NULL;
+-	ypb->dom_socket = -1;
+-}
+-
+-int
+-yp_bind(dom)
+-	const char     *dom;
+-{
+-	if (_yp_invalid_domain(dom))
+-		return YPERR_BADARGS;
+-
+-	return _yp_dobind(dom, NULL);
+-}
+-
+-void
+-yp_unbind(dom)
+-	const char     *dom;
+-{
+-	struct dom_binding *ypb, *ypbp;
+-
+-	if (_yp_invalid_domain(dom))
+-		return;
+-
+-	ypbp = NULL;
+-	for (ypb = _ypbindlist; ypb; ypb = ypb->dom_pnext) {
+-		if (strcmp(dom, ypb->dom_domain) == 0) {
+-			clnt_destroy(ypb->dom_client);
+-			if (ypbp)
+-				ypbp->dom_pnext = ypb->dom_pnext;
+-			else
+-				_ypbindlist = ypb->dom_pnext;
+-			free(ypb);
+-			return;
+-		}
+-		ypbp = ypb;
+-	}
+-	return;
+-}
+-
+ int
+ yp_get_default_domain(domp)
+ 	char          **domp;
+@@ -323,46 +89,3 @@
+ 	*domp = _yp_domain;
+ 	return 0;
+ }
+-
+-int
+-_yp_check(dom)
+-	char          **dom;
+-{
+-	char           *unused;
+-	int 		good;
+-
+-	YPLOCK();
+-
+-	if (_yp_domain[0] == '\0')
+-		if (yp_get_default_domain(&unused)) {
+-			good = 0;
+-			goto done;
+-		}
+-	if (dom)
+-		*dom = _yp_domain;
+-
+-	good = yp_bind(_yp_domain) == 0;
+-done:
+-	YPUNLOCK();
+-	return good;
+-}
+-
+-/*
+- * _yp_invalid_domain: check if given domainname isn't legal.
+- * returns non-zero if invalid
+- */
+-int
+-_yp_invalid_domain(dom)
+-	const char *dom;
+-{
+-	if (dom == NULL || *dom == '\0')
+-		return 1;
+-
+-	if (strlen(dom) > YPMAXDOMAIN)
+-		return 1;
+-
+-	if (strchr(dom, '/') != NULL)
+-		return 1;
+-
+-	return 0;
+-}
 --- a/lib/libcompat/4.3/rexec.c
 +++ b/lib/libcompat/4.3/rexec.c
 @@ -91,7 +91,6 @@
@@ -3164,7 +4296,7 @@
  	if (hp->h_length > (int) sizeof(rsin.sin_addr))
 --- a/lib/libpthread/pthread_types.h
 +++ b/lib/libpthread/pthread_types.h
-@@ -89,72 +89,54 @@
+@@ -89,81 +89,63 @@
  	void	*pta_private;
  };
  
@@ -3267,6 +4399,17 @@
  #define	_PT_CONDATTR_MAGIC	0x66660006
  #define	_PT_CONDATTR_DEAD	0xDEAD0006
  
++/* libsonyc: Sony's thread library's, one word, zero until the routine has run */
+ struct	__pthread_once_st {
+-	pthread_mutex_t	pto_mutex;
+ 	int	pto_done;
+ };
+ 
+-#define _PTHREAD_ONCE_INIT	{ PTHREAD_MUTEX_INITIALIZER, 0 }
++#define _PTHREAD_ONCE_INIT	{ 0 }
+ 
+ struct	__pthread_spinlock_st {
+ 	unsigned int	pts_magic;
 --- a/sys/arch/arm/include/ansi.h
 +++ b/sys/arch/arm/include/ansi.h
 @@ -49,10 +49,10 @@
@@ -3284,6 +4427,17 @@
  #else
  #define	_BSD_CLOCK_T_		unsigned long	/* clock() */
  #define	_BSD_PTRDIFF_T_		int		/* ptr1 - ptr2 */
+--- a/sys/arch/arm/include/asm.h
++++ b/sys/arch/arm/include/asm.h
+@@ -87,6 +87,8 @@
+ #define	ENTRY_NP(y)	_ENTRY(_C_LABEL(y))
+ #define	ASENTRY(y)	_ENTRY(_ASM_LABEL(y)); _PROF_PROLOGUE
+ #define	ASENTRY_NP(y)	_ENTRY(_ASM_LABEL(y))
++/* libsonyc: the library's assembly functions have their sizes */
++#define	END(y)		.size _C_LABEL(y), . - _C_LABEL(y)
+ 
+ #define	ASMSTR		.asciz
+ 
 --- a/sys/arch/arm/include/math.h
 +++ b/sys/arch/arm/include/math.h
 @@ -1,3 +1,7 @@

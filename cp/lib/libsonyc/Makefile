@@ -42,8 +42,12 @@
 #                Library's clone, mmap, syscall, signal restorers and __aeabi_read_tp
 #                (contrib/cp/glibc-ports-2.7, glibc-ports-2.7-libsonyc.patch) build with.
 #
-# The library is not linked yet: the rest of Sony's own sources (what stands in for NetBSD's
-# kernel interfaces) is not written.
+#   library      $(O)/lib/libsonyc.so: the objects linked as the library's were, exporting
+#                the library's names (libsonyc.exports) in its object order
+#                (libsonyc.order), against a stand-in for the dynamic linker's library
+#                (libsonyld-stub.S) until sonyld is built. Not in it yet: the name service
+#                switch's lexer and parser (NetBSD's nslexer.l and nsparser.y, which need
+#                lex and yacc), so nsdispatch's _nsyyparse and _nsyyin stay undefined.
 
 R := $(abspath $(CURDIR)/../../..)
 O ?= $(R)/build-cp/libsonyc
@@ -67,6 +71,7 @@ LIB := $(O)/lib
 CROSS_COMPILE ?= arm-sony-linux-gnueabi-dev-
 CC := $(CROSS_COMPILE)gcc
 LD := $(CROSS_COMPILE)ld
+STRIP := $(CROSS_COMPILE)strip
 
 # <folder of the NetBSD tree>:<folder under include>
 INCDIRS := include: include/arpa:arpa include/rpc:rpc include/rpcsvc:rpcsvc sys/sys:sys \
@@ -133,7 +138,10 @@ $(SRCCUR)/.patched: netbsd-current-libsonyc.patch
 	cd $(SRCCUR) && patch -s --strip=1 < $(CURDIR)/netbsd-current-libsonyc.patch
 	touch $@
 
-LIBC_CFLAGS := -O2 -fPIC -fno-omit-frame-pointer -nostdinc -isystem $(INC) \
+# A function to a section, as the library's objects were built: its link puts the sections
+# of one name together (see "The library" below).
+LIBC_CFLAGS := -O2 -fPIC -fno-omit-frame-pointer -ffunction-sections -nostdinc \
+	-isystem $(INC) \
 	-isystem $(shell $(CC) -print-file-name=include) \
 	-D_LIBC -DLIBC_SCCS -D_REENTRANT -DINET6 -Wwrite-strings
 # what a source finds its private headers by, in a tree's lib/libc
@@ -148,13 +156,17 @@ LIBC_DEFS_rpc := -DPORTMAP
 LIBC_DEFS_regex := -DPOSIX_MISTAKE
 LIBC_DEFS_db := -D__DBINTERFACE_PRIVATE
 LIBC_DEFS_gdtoa := -DNO_FENV_H -I$(SRC40)/lib/libc/arch/arm/gdtoa
+# a file's own: getcwd() makes the kernel's call in line (<sysdep.h>)
+LIBC_FILE_getcwd := -I$(CURDIR)/sonylibc/sys/glibc -I$(SRCGLIBC)/sysdeps/unix/sysv/linux
+$(OBJ)/getcwd.o: $(SRCGLIBC)/.patched
 
 # $(1) the tree, $(2) its includes, $(3) the source under lib/libc
 define LIBC_RULE
 $(OBJ)/$(basename $(notdir $(3))).o: $(1)/.patched $(INC)/.installed
 	@mkdir -p $(OBJ)
 	cd $(1)/lib/libc/$(dir $(3)) && $(CC) $(LIBC_CFLAGS) $(2) \
-		$(LIBC_DEFS_$(notdir $(patsubst %/,%,$(dir $(3))))) -c $(notdir $(3)) -o $$@
+		$(LIBC_DEFS_$(notdir $(patsubst %/,%,$(dir $(3))))) \
+		$(LIBC_FILE_$(basename $(notdir $(3)))) -c $(notdir $(3)) -o $$@
 LIBC_OBJS += $(OBJ)/$(basename $(notdir $(3))).o
 endef
 $(foreach s,$(LIBC31),$(eval $(call LIBC_RULE,$(SRC),$(LIBC_INCLUDES_31),$(s))))
@@ -352,6 +364,42 @@ LIBC_OBJS += $(SYS_OBJS)
 
 objects: $(LIBC_OBJS)
 
+# The library. Its objects are first made one (a relocatable link, which puts sections of
+# one name together: all the assembly's code first, static functions of one name from
+# different files side by side), in the order the library has them (libsonyc.order: folder
+# by folder, mostly by name; the objects without code where their data is in the library).
+# That one object is then linked between the compiler's and the library's own start files
+# with the dynamic linker's library and the compiler's runtime, exporting the names in
+# libsonyc.exports alone, and stripped.
+LINK_ORDER := $(shell cat libsonyc.order)
+ifneq ($(sort $(LINK_ORDER)),$(sort $(patsubst $(OBJ)/%,%,$(LIBC_OBJS))))
+$(error libsonyc.order does not list the library's objects: \
+	$(filter-out $(LINK_ORDER),$(patsubst $(OBJ)/%,%,$(LIBC_OBJS))) \
+	$(filter-out $(patsubst $(OBJ)/%,%,$(LIBC_OBJS)),$(LINK_ORDER)))
+endif
+
+library: $(LIB)/libsonyc.so
+
+$(O)/libsonyc.map: libsonyc.exports
+	mkdir -p $(@D)
+	{ echo '{'; echo 'global:'; sed -e 's/.*/	&;/' $<; echo 'local:'; echo '	*;'; echo '};'; } > $@
+
+$(LIB)/libsonyld.so: libsonyld-stub.S
+	mkdir -p $(@D)
+	$(CC) -shared -nostdlib -Wl,-soname,libsonyld.so -o $@ $<
+
+$(O)/libsonyc_pic.o: $(LIBC_OBJS) libsonyc.order
+	$(LD) -r -o $@ $(addprefix $(OBJ)/,$(LINK_ORDER))
+
+$(LIB)/libsonyc.so: $(O)/libsonyc_pic.o $(O)/libsonyc.map $(LIB)/libsonyld.so \
+		$(LIB)/crti.o $(LIB)/crtn.o
+	$(CC) -shared -nostdlib -o $@ -Wl,-soname,libsonyc.so -Wl,--hash-style=gnu -Wl,-O1 \
+		-Wl,--version-script=$(O)/libsonyc.map $(LIB)/crti.o \
+		$(shell $(CC) -print-file-name=crtbeginS.o) $(O)/libsonyc_pic.o \
+		-L$(LIB) -lsonyld $(shell $(CC) -print-libgcc-file-name) \
+		$(shell $(CC) -print-file-name=crtendS.o) $(LIB)/crtn.o
+	$(STRIP) $@
+
 startfiles: $(LIB)/crt1.o $(LIB)/crti.o $(LIB)/crtn.o
 
 $(LIB)/csu/%.o: csu/%.S
@@ -368,4 +416,4 @@ $(LIB)/crt1.o: $(LIB)/csu/start.o $(LIB)/csu/elf-init.o $(LIB)/csu/abi-note.o
 $(LIB)/crt%.o: $(LIB)/csu/crt%.o
 	cp $< $@
 
-.PHONY: headers startfiles objects
+.PHONY: headers startfiles objects library

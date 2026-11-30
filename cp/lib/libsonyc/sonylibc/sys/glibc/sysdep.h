@@ -18,6 +18,7 @@
 #define RETINSTR(cond, reg)	bx ## cond	reg
 #define LOADREGS(cond, base, reglist...)	ldm ## cond	base, reglist
 #define DO_CALL(name, args)	SYSTRAP(name)
+#undef END			/* NetBSD's <machine/asm.h> has one of its own */
 #define END(name)		SYSCALL_END(name)
 #define PSEUDO_END(name)	SYSCALL_END(name)
 

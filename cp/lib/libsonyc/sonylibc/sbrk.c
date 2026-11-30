@@ -13,6 +13,7 @@ void *__sbrk(intptr_t);
 __weak_alias(sbrk,__sbrk)
 
 extern void *__curbrk;
+int __brk(void *);
 
 void *
 __sbrk(intptr_t increment)
@@ -21,7 +22,7 @@ __sbrk(intptr_t increment)
 
 	/* the first call asks the kernel where the segment ends */
 	if (__curbrk == NULL) {
-		if (brk(NULL) < 0)
+		if (__brk(NULL) < 0)
 			return (void *)-1;
 	}
 
@@ -29,7 +30,7 @@ __sbrk(intptr_t increment)
 		return __curbrk;
 
 	oldbrk = __curbrk;
-	if (brk(increment + (char *)oldbrk) < 0)
+	if (__brk(increment + (char *)oldbrk) < 0)
 		return (void *)-1;
 
 	return oldbrk;

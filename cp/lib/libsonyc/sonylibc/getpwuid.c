@@ -4,6 +4,8 @@
  * than its storage.
  */
 
+#include "namespace.h"
+
 #include <sys/types.h>
 
 #include <errno.h>
@@ -14,9 +16,9 @@
 
 #include "sys/pwd_file.h"
 
-struct passwd *getpwuid(uid_t) __attribute__((__weak__));
-/* NetBSD's sources in the library call it by its internal name */
-__strong_alias(_getpwuid,getpwuid)
+#ifdef __weak_alias
+__weak_alias(getpwuid,_getpwuid)
+#endif
 
 struct passwd *
 getpwuid(uid_t uid)

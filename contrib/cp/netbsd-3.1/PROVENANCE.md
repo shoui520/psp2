@@ -9,12 +9,12 @@ family, glob, fts, nftw, popen, syslog, strerror, ip6opt, rthdr, ...) and NetBSD
 2007 (err, warn, execvp, regex, the `*_ss` printf functions, gethnamaddr, getnetnamadr). The
 base is NetBSD 3.1.
 
-This tree holds what the library's build reads (`cp/lib/libsonyc/Makefile`): 340 files of
-`lib/libc`, the library's sources that are this release's (299 `.c` and `.S` files, the ARM
+This tree holds what the library's build reads (`cp/lib/libsonyc/Makefile`): 343 files of
+`lib/libc`, the library's sources that are this release's (303 `.c` and `.S` files, the ARM
 ones of `arch/arm`; 23 of them are not in `.ident`, most carrying no revision string: the ARM
 `memcpy`, `memmove`, `memset`, `bzero` and byte swaps, `fabs`, `flt_rounds`, the `rand48`
 family's five, `atexit.c`, `tolower_.c`, `toupper_.c`, `_errno.c`, `wait.c`, `strrchr.c`, `ctypeio.c`, `arc4random.c`, `__sigsetops14.c`, `thread-stub.c`, all at the library's bytes, the last three with the library's changes) with the private headers they include, the system-call stubs' macros and error routine (`arch/arm/SYS.h`, `arch/arm/sys/cerror.S`, which the patch turns to Linux), the three of `lib/libcompat`
-(`4.1/ftime.c`, `4.3/rexec.c`, `4.3/ruserpass.c`), and 183 headers of `include` (with
+(`4.1/ftime.c`, `4.3/rexec.c`, `4.3/ruserpass.c`), and 192 headers of `include` (with
 `arpa/`, `rpc/` and `rpc/rpcb_prot.x`, which rpcgen makes `rpcb_prot.h` from, `rpcsvc/`),
 `sys/sys`, `sys/net`, `sys/netinet`, `sys/netinet6`, `sys/altq`, `sys/arch/arm/include` (with
 `arm32/`), `sys/arch/evbarm/include` and `lib/libpthread` (`pthread.h`, `pthread_types.h`):
@@ -51,8 +51,21 @@ The library's data that is this release's and carries no revision string in `.id
 `gen/infinity_ieee754.c`, `infinityf_ieee754.c` and `infinityl_dbl_ieee754.c` (`__infinity`,
 `__infinityf`, `__infinityl`), `locale/_def_monetary.c`, `_def_numeric.c` and `_def_time.c`
 (the C locale's tables), `thread-stub/__isthreaded.c`; all compare equal to the library's.
-`string/strchr.c` builds `index.c` as `strchr` and `strrchr.c` `rindex.c` as `strrchr`: the
-library has those two and neither `index`, `rindex` nor `bcopy`.
+`gen/errno.c` is the library's `errno` itself. `string/strchr.c` builds `index.c` as `strchr`
+and `strrchr.c` `rindex.c` as `strrchr`: the library has those two and neither `index`,
+`rindex` nor `bcopy`; `string/bcopy.c` is here for `mempcpy`, which the library makes of it
+(the Makefile's copy, changed by the patch).
+
+What the library leaves out of files it has, the patch removes (the library's link drops
+nothing: functions it neither exports nor calls are in it, `MD5Init` and `__diagassert`
+among them): `net/rcmd.c`'s `ruserok`, `iruserok`, `iruserok_sa` and what only they call,
+`rpc/xdr.c`'s 64-bit functions, `yp/yplib.c`'s functions but `yp_get_default_domain` (its
+data stays: `_yplib_timeout`, `_yplib_rpc_timeout`, `_yplib_nerrs` are in the library's
+data, unreferenced), `stdio/gets.c`'s link-time warning. The ARM assembly's functions get
+their sizes (`END`, a macro the patch adds to `machine/asm.h`), as the library's symbols
+have them. `lib/libpthread/pthread_types.h` has Sony's thread library's types where the
+C library's own objects show them: the 44-byte mutex, and `pthread_once_t` as one word that
+is zero until the routine has run (the library keeps its `once` objects in `.bss`).
 
 Kept: those files. Left out: every other file of the release.
 

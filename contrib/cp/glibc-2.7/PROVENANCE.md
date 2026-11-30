@@ -103,3 +103,9 @@ by `cp/lib/libsonyc/Makefile` for `sigaction`, `getlogin`, `lckpwdf`, `ifaddrs`,
 
 License: `inet/arpa/tftp.h`, the BSD license in the file (University of California);
 `kernel_sigaction.h`, the LGPL as said above.
+
+The interface functions are in the library under NetBSD's name scheme (the patch): each is
+defined as `_name` with the public name weak, over `_name`, through NetBSD's `namespace.h`
+and `__weak_alias`, as the library's symbol table has them (`_getifaddrs` global,
+`getifaddrs` weak, and so for `freeifaddrs`, `if_nameindex`, `if_freenameindex`,
+`if_nametoindex`, `if_indextoname`).

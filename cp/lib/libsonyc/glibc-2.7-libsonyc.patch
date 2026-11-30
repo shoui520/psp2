@@ -1440,14 +1440,18 @@
  }
 --- a/sysdeps/unix/sysv/linux/if_index.c
 +++ b/sysdeps/unix/sysv/linux/if_index.c
-@@ -17,186 +17,114 @@
+@@ -17,186 +17,125 @@
     Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
     02111-1307 USA.  */
  
 -#include <alloca.h>
++#ifndef _GNU_SOURCE
 +#define _GNU_SOURCE	/* libsonyc: mempcpy */
++#endif
 +#define _NETBSD_SOURCE
 +
++/* libsonyc: NetBSD's name scheme, the internal names defined and the public ones weak */
++#include "namespace.h"
  #include <errno.h>
  #include <string.h>
  #include <stdio.h>
@@ -1470,8 +1474,13 @@
 -static int old_siocgifconf;
 -#else
 -# define old_siocgifconf 0
--#endif
--
++#ifdef __weak_alias
++__weak_alias(if_nametoindex,_if_nametoindex)
++__weak_alias(if_nameindex,_if_nameindex)
++__weak_alias(if_freenameindex,_if_freenameindex)
++__weak_alias(if_indextoname,_if_indextoname)
+ #endif
+ 
 +/* libsonyc: Linux's name of the request's member, which NetBSD's <net/if.h>
 +   does not have.  */
 +#define ifr_ifindex	ifr_metric
@@ -1515,10 +1524,10 @@
 +  close (fd);
    return ifr.ifr_ifindex;
 -#endif
--}
+ }
 -libc_hidden_def (if_nametoindex)
--
--
+ 
+ 
 -void
 -if_freenameindex (struct if_nameindex *ifn)
 -{
@@ -1529,10 +1538,10 @@
 -      ++ptr;
 -    }
 -  free (ifn);
- }
+-}
 -libc_hidden_def (if_freenameindex)
- 
- 
+-
+-
 -#if __ASSUME_NETLINK_SUPPORT == 0
 -static struct if_nameindex *
 -if_nameindex_ioctl (void)
@@ -1690,7 +1699,7 @@
      {
        struct nlmsghdr *nlh;
        size_t size = nlp->size;
-@@ -206,31 +134,36 @@
+@@ -206,31 +145,36 @@
  
        /* Walk through all entries we got from the kernel and look, which
           message type they contain.  */
@@ -1736,7 +1745,7 @@
      {
        struct nlmsghdr *nlh;
        size_t size = nlp->size;
-@@ -240,37 +173,47 @@
+@@ -240,37 +184,47 @@
  
        /* Walk through all entries we got from the kernel and look, which
           message type they contain.  */
@@ -1798,7 +1807,7 @@
  			}
  		      break;
  		    }
-@@ -278,198 +221,186 @@
+@@ -278,198 +232,182 @@
  		  rta = RTA_NEXT (rta, rtasize);
  		}
  
@@ -1827,13 +1836,7 @@
  
 -struct if_nameindex *
 -if_nameindex (void)
-+/* libsonyc: the request sent and its responses read, here with the interface
-+   name functions (glibc has them in ifaddrs.c).  A response is put at the
-+   list's end before its messages are looked at.  */
-+int
-+__netlink_request (int fd, pid_t pid, uint32_t seq,
-+		   struct netlink_res **nlm_list, int type)
- {
+-{
 -#ifndef SIOCGIFINDEX
 -  __set_errno (ENOSYS);
 -  return NULL;
@@ -1847,6 +1850,34 @@
 -#endif
 -}
 -libc_hidden_def (if_nameindex)
+-
+-
+-char *
+-if_indextoname (unsigned int ifindex, char *ifname)
++/* libsonyc: the request sent and its responses read, here with the interface
++   name functions (glibc has them in ifaddrs.c).  A response is put at the
++   list's end before its messages are looked at.  */
++int
++__netlink_request (int fd, pid_t pid, uint32_t seq,
++		   struct netlink_res **nlm_list, int type)
+ {
+-#if !defined SIOCGIFINDEX && __ASSUME_SIOCGIFNAME == 0
+-  __set_errno (ENOSYS);
+-  return NULL;
+-#else
+-# if __ASSUME_SIOCGIFNAME == 0
+-  struct if_nameindex *idx;
+-  struct if_nameindex *p;
+-  char *result = NULL;
+-# endif
+-
+-# if defined SIOCGIFNAME || __ASSUME_SIOCGIFNAME > 0
+-  /* We may be able to do the conversion directly, rather than searching a
+-     list.  This ioctl is not present in kernels before version 2.1.50.  */
+-  struct ifreq ifr;
+-  int fd;
+-#  if __ASSUME_SIOCGIFNAME == 0
+-  static int siocgifname_works_not;
 +  struct req
 +  {
 +    struct nlmsghdr nlh;
@@ -1874,28 +1905,6 @@
 +	      (struct sockaddr *) &snladdr, sizeof (snladdr)) < 0)
 +    return -1;
  
--
--char *
--if_indextoname (unsigned int ifindex, char *ifname)
--{
--#if !defined SIOCGIFINDEX && __ASSUME_SIOCGIFNAME == 0
--  __set_errno (ENOSYS);
--  return NULL;
--#else
--# if __ASSUME_SIOCGIFNAME == 0
--  struct if_nameindex *idx;
--  struct if_nameindex *p;
--  char *result = NULL;
--# endif
--
--# if defined SIOCGIFNAME || __ASSUME_SIOCGIFNAME > 0
--  /* We may be able to do the conversion directly, rather than searching a
--     list.  This ioctl is not present in kernels before version 2.1.50.  */
--  struct ifreq ifr;
--  int fd;
--#  if __ASSUME_SIOCGIFNAME == 0
--  static int siocgifname_works_not;
--
 -  if (!siocgifname_works_not)
 -#  endif
 +  do
@@ -2136,21 +2145,21 @@
 +  return strncpy (ifname, ifr.ifr_name, IFNAMSIZ);
  }
 -#endif
-+
-+/* libsonyc: NetBSD's sources in the library call them by their internal names */
-+__strong_alias(_if_nametoindex,if_nametoindex)
-+__strong_alias(_if_indextoname,if_indextoname)
 --- a/sysdeps/unix/sysv/linux/ifaddrs.c
 +++ b/sysdeps/unix/sysv/linux/ifaddrs.c
-@@ -17,43 +17,31 @@
+@@ -17,43 +17,40 @@
     Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
     02111-1307 USA.  */
  
 -#include <alloca.h>
 -#include <assert.h>
++#ifndef _GNU_SOURCE
 +#define _GNU_SOURCE	/* libsonyc: mempcpy */
++#endif
 +#define _NETBSD_SOURCE
 +
++/* libsonyc: NetBSD's name scheme, the internal names defined and the public ones weak */
++#include "namespace.h"
 +#include <sys/types.h>
  #include <errno.h>
  #include <ifaddrs.h>
@@ -2171,7 +2180,7 @@
  
  #include "netlinkaccess.h"
  
- 
+-
 -/* We don't know if we have NETLINK support compiled in in our
 -   Kernel, so include the old implementation as fallback.  */
 -#if __ASSUME_NETLINK_SUPPORT == 0
@@ -2180,9 +2189,12 @@
 -# define getifaddrs fallback_getifaddrs
 -# include "sysdeps/gnu/ifaddrs.c"
 -# undef getifaddrs
--#endif
--
--
++#ifdef __weak_alias
++__weak_alias(getifaddrs,_getifaddrs)
++__weak_alias(freeifaddrs,_freeifaddrs)
+ #endif
+ 
+ 
 -/* struct to hold the data for one ifaddrs entry, so we can allocate
 -   everything at once.  */
 +/* libsonyc: what one ifaddrs entry points to.  The entries are an array of
@@ -2194,7 +2206,7 @@
    union
    {
      /* Save space for the biggest of the four used sockaddr types and
-@@ -63,227 +51,18 @@
+@@ -63,227 +60,18 @@
      struct sockaddr_in s4;
      struct sockaddr_in6 s6;
    } addr, netmask, broadaddr;
@@ -2425,7 +2437,7 @@
  {
    int i;
  
-@@ -292,55 +71,79 @@
+@@ -292,55 +80,79 @@
        if (map[i] == -1)
  	{
  	  map[i] = index;
@@ -2527,7 +2539,7 @@
      }
  
    /* Now ask the kernel for all addresses which are assigned
-@@ -348,17 +151,17 @@
+@@ -348,17 +160,17 @@
       Since we store the addresses after the interfaces in the
       list, we will later always find the interface before the
       corresponding addresses.  */
@@ -2550,7 +2562,7 @@
      {
        struct nlmsghdr *nlh;
        size_t size = nlp->size;
-@@ -368,15 +171,16 @@
+@@ -368,15 +180,16 @@
  
        /* Walk through all entries we got from the kernel and look, which
  	 message type they contain.  */
@@ -2572,7 +2584,7 @@
  	  if (nlh->nlmsg_type == RTM_NEWLINK)
  	    {
  	      /* A RTM_NEWLINK message can have IFLA_STATS data. We need to
-@@ -386,6 +190,7 @@
+@@ -386,6 +199,7 @@
  	      struct rtattr *rta = IFLA_RTA (ifim);
  	      size_t rtasize = IFLA_PAYLOAD (nlh);
  
@@ -2580,7 +2592,7 @@
  	      while (RTA_OK (rta, rtasize))
  		{
  		  size_t rta_payload = RTA_PAYLOAD (rta);
-@@ -398,38 +203,71 @@
+@@ -398,38 +212,71 @@
  		  else
  		    rta = RTA_NEXT (rta, rtasize);
  		}
@@ -2622,7 +2634,7 @@
 +      __netlink_free_handle (nlm_list);
 +      close (fd);
 +      return -1;
-     }
++    }
 +  memset (ifas, '\0',
 +	  (newlink + newaddr) * sizeof (struct ifaddrs) + ifa_data_size);
 +
@@ -2635,7 +2647,7 @@
 +      __netlink_free_handle (nlm_list);
 +      close (fd);
 +      return -1;
-+    }
+     }
 +  memset (storage, '\0',
 +	  (newlink + newaddr) * sizeof (struct ifaddrs_storage));
  
@@ -2665,7 +2677,7 @@
      {
        struct nlmsghdr *nlh;
        size_t size = nlp->size;
-@@ -441,17 +279,18 @@
+@@ -441,17 +288,18 @@
  	 message, we need RTM_NEWLINK/RTM_NEWADDR and stop if we reach
  	 the end or we find the end marker (in this case we ignore the
  	 following data.  */
@@ -2689,7 +2701,7 @@
  	  if (nlh->nlmsg_type == RTM_NEWLINK)
  	    {
  	      /* We found a new interface. Now extract everything from the
-@@ -463,76 +302,72 @@
+@@ -463,76 +311,72 @@
  	      /* Interfaces are stored in the first "newlink" entries
  		 of our list, starting in the order as we got from the
  		 kernel.  */
@@ -2820,7 +2832,7 @@
  		    }
  
  		  rta = RTA_NEXT (rta, rtasize);
-@@ -543,17 +378,27 @@
+@@ -543,17 +387,27 @@
  	      struct ifaddrmsg *ifam = (struct ifaddrmsg *) NLMSG_DATA (nlh);
  	      struct rtattr *rta = IFA_RTA (ifam);
  	      size_t rtasize = IFA_PAYLOAD (nlh);
@@ -2852,7 +2864,7 @@
  	      ++newaddr_idx;
  
  	      while (RTA_OK (rta, rtasize))
-@@ -567,7 +412,7 @@
+@@ -567,7 +421,7 @@
  		      {
  			struct sockaddr *sa;
  
@@ -2861,7 +2873,7 @@
  			  {
  			    /* In a point-to-poing network IFA_ADDRESS
  			       contains the destination address, local
-@@ -575,152 +420,103 @@
+@@ -575,152 +429,103 @@
  			       destination address and broadcast address
  			       are stored in an union, so it doesn't matter
  			       which name we use.  */
@@ -3070,7 +3082,7 @@
  		    default:
  		      break;
  		    }
-@@ -730,94 +526,93 @@
+@@ -730,94 +535,89 @@
  
  	      /* If we didn't get the interface name with the
  		 address, use the name from the interface entry.  */
@@ -3212,10 +3224,6 @@
  }
 -libc_hidden_def (freeifaddrs)
 -#endif
-+
-+/* libsonyc: NetBSD's sources in the library call them by their internal names */
-+__strong_alias(_getifaddrs,getifaddrs)
-+__strong_alias(_freeifaddrs,freeifaddrs)
 --- a/sysdeps/unix/sysv/linux/netlinkaccess.h
 +++ b/sysdeps/unix/sysv/linux/netlinkaccess.h
 @@ -19,11 +19,28 @@
