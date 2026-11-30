@@ -12,6 +12,8 @@
 #define	DIOCSPARTN	0x4406	/* struct dkpart: partition dp_index written */
 #define	DIOCGGEOM	0x4407	/* struct dkgeom: the disk's CHS geometry */
 #define	SAIOD_CHECKMBR	0x4408	/* int: the MBR is valid (Sony's name, in fdisk's message) */
+#define	DIOCSRO		0x4409	/* int: the device read-only (1) or writable (0) */
+#define	DIOCGRO		0x440a	/* int: whether the device is read-only */
 
 /* an MMC or SD card's registers (dev_mmc.c's, for diag mmc) */
 #define	DIOCMMCGCID	0x4481	/* u_int32_t[4]: the CID, its most significant word first */

@@ -61,7 +61,13 @@ int	nblver_nblargs_add __P((void));
 /* sdm_nblargs.c: the SDM table and disks for Linux, in NBLArgs ("sdminfo") */
 int	sdm_nblargs_add __P((void));
 
-/* sdm_flash.c */
+/* sdm_file.c: the eMMC's partition as the SDM disk "file0" */
+struct sdm_disk_info;
+int	sdm_file_create_disk_info __P((struct sdm_disk_info *, int));
+int	sdm_file_cleanup_disk_info __P((int));
+
+/* sdm_flash.c: the SDM disk and its target's images */
+int	sdm_register_flash __P((void));
 int	sdm_unregister_flash __P((void));
 
 /* what target_info() tells */
