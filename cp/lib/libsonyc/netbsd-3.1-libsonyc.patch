@@ -1554,6 +1554,18 @@
 +{
 +	return &h_errno;
 +}
+--- a/lib/libc/resolv/res_data.c
++++ b/lib/libc/resolv/res_data.c
+@@ -271,6 +271,9 @@
+ 
+ void
+ res_close(void) {
++	/* libsonyc: nothing to close before the resolver is set up */
++	if ((_nres.options & RES_INIT) == 0)
++		return;
+ 	res_nclose(&_nres);
+ }
+ 
 --- a/lib/libc/rpc/bindresvport.c
 +++ b/lib/libc/rpc/bindresvport.c
 @@ -61,6 +61,11 @@

@@ -48,7 +48,7 @@ getdents64(int fd, char *buf, size_t nbytes)
 		reclen = (kernel_reclen + 7) & ~7;
 		entry->d_type = kernel->d_type;
 		entry->d_off = kernel->d_off;
-		entry->d_fileno = kernel->d_ino;
+		memcpy(&entry->d_fileno, &kernel->d_ino, sizeof(entry->d_fileno));
 		entry->d_reclen = reclen;
 		memmove(entry->d_name, kernel->d_name, kernel_reclen - DIRENT64_NAME);
 		kernel = (struct kernel_dirent64 *)((char *)kernel + kernel_reclen);

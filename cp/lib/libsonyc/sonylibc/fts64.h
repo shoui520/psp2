@@ -7,6 +7,10 @@
 #ifndef FTS64_H
 #define FTS64_H
 
+#ifndef _LARGEFILE64_SOURCE
+#define _LARGEFILE64_SOURCE
+#endif
+
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <dirent.h>
@@ -20,6 +24,11 @@
 #define stat		stat64
 #define lstat		lstat64
 #define fstat		fstat64
+
+/* the directories are read with 64-bit entries too */
+#define dirent		dirent64
+#undef readdir
+#define readdir		readdir64
 
 #undef fts_children
 #define fts_children	__fts_children64
