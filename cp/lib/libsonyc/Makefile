@@ -193,7 +193,7 @@ LIBC_OBJS += $(OBJ)/malloc.o
 SONYLIBC := allocrtsig.c brk.c clock.c clock_nanosleep.c closedir.c dprintf.c endpwent.c \
 	endspent.c error.c execve.c fcntl.c fgetgrent_r.c fgetpwent_r.c fgetspent_r.c fpathconf.c \
 	fstat.c fstat64.c ftruncate64.c fts64.c getdents.c getdents64.c getdomainname.c \
-	gethostname.c getpagesize.c getpriority.c getpwnam.c getpwuid.c getspnam.c ioctl.c \
+	gethostname.c getpagesize.c getpriority.c getproto_r.c getpwnam.c getpwuid.c getserv_r.c getspnam.c ioctl.c \
 	itoa_digits.c keyctl.c lseek64.c lstat.c lstat64.c mkfifo.c mknod.c mmap64.c mntent.c \
 	mq_close.c mq_getattr.c mq_open.c mq_unlink.c msgctl.c msgrcv.c msgsnd.c nftw64.c open64.c \
 	opendir.c pathconf.c phys_pages.c prctl.c pread.c pread64.c profile_func.c pty.c putgrent.c \
@@ -238,8 +238,10 @@ LIBC_OBJS += $(OBJ)/sigaction.o
 
 # glibc 2.7's getlogin(), password file lock, getifaddrs() and interface name functions
 # (over netlink), with the library's changes
-GLIBC27_OBJS := $(addprefix $(OBJ)/,getlogin.o if_index.o ifaddrs.o lckpwdf.o)
+GLIBC27_OBJS := $(addprefix $(OBJ)/,getlogin.o if_index.o ifaddrs.o lckpwdf.o \
+	netname.o)
 $(OBJ)/lckpwdf.o: GLIBC27_SRC := shadow/lckpwdf.c
+$(OBJ)/netname.o: GLIBC27_SRC := sunrpc/netname.c
 $(OBJ)/getlogin.o: GLIBC27_SRC := sysdeps/unix/getlogin.c
 $(OBJ)/if_index.o: GLIBC27_SRC := sysdeps/unix/sysv/linux/if_index.c
 $(OBJ)/ifaddrs.o: GLIBC27_SRC := sysdeps/unix/sysv/linux/ifaddrs.c
@@ -282,9 +284,9 @@ $(OBJ)/sys/cerror.o: $(SRC)/.patched $(INC)/.installed
 # The calls that are not such stubs are the GNU C Library's, built with the library's macros
 # for glibc's (sonylibc/sys/glibc).
 $(SRCGLIBC27)/.patched: glibc-2.7-libsonyc.patch \
-		$(shell find $(GLIBC)/shadow $(GLIBC)/sysdeps -type f)
+		$(shell find $(GLIBC)/shadow $(GLIBC)/sunrpc $(GLIBC)/sysdeps -type f)
 	mkdir -p $(SRCGLIBC27)
-	cp -a $(GLIBC)/shadow $(GLIBC)/sysdeps $(SRCGLIBC27)/
+	cp -a $(GLIBC)/shadow $(GLIBC)/sunrpc $(GLIBC)/sysdeps $(SRCGLIBC27)/
 	cd $(SRCGLIBC27) && patch -s --strip=1 < $(CURDIR)/glibc-2.7-libsonyc.patch
 	touch $@
 

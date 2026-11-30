@@ -291,6 +291,211 @@
 -{
 -  /* We simply return which makes the `fcntl' call return with an error.  */
 -}
+--- a/sunrpc/netname.c
++++ b/sunrpc/netname.c
+@@ -22,59 +22,38 @@
+ #include <string.h>
+ #include <rpc/rpc.h>
+ 
+-#include "nsswitch.h"
+-
+-#define	OPSYS_LEN 4
+-#define	MAXIPRINT (11)		/* max length of printed integer */
+-static const char OPSYS[] = "unix";
+-
+-int
+-user2netname (char netname[MAXNETNAMELEN + 1], const uid_t uid,
+-	      const char *domain)
+-{
+-  char dfltdom[MAXNETNAMELEN + 1];
+-  size_t i;
+-
+-  if (domain == NULL)
+-    {
+-      if (getdomainname (dfltdom, sizeof (dfltdom)) < 0)
+-	return 0;
+-    }
+-  else
+-    {
+-      strncpy (dfltdom, domain, MAXNETNAMELEN);
+-      dfltdom[MAXNETNAMELEN] = '\0';
+-    }
+-
+-  if ((strlen (dfltdom) + OPSYS_LEN + 3 + MAXIPRINT) > (size_t) MAXNETNAMELEN)
+-    return 0;
+-
+-  sprintf (netname, "%s.%d@%s", OPSYS, uid, dfltdom);
+-  i = strlen (netname);
+-  if (netname[i - 1] == '.')
+-    netname[i - 1] = '\0';
+-  return 1;
+-}
+-libc_hidden_def (user2netname)
+-
++/* libsonyc: the name's length is counted where it is used, and the library
++   name is not static, so the dynamic linker finds it.  */
++#define	OPSYS_LEN strlen (OPSYS)
++const char OPSYS[] = "unix";
++
++/* libsonyc: what is taken of a host's and of a domain's name.  */
++#define	HOSTNAMELEN 64
++
++/* libsonyc: of the names made here the library has the host's only.  The
++   buffers are cleared, the host's and the domain's name are taken for 64
++   characters, and a name the system does not give ends the call.  */
+ int
+ host2netname (char netname[MAXNETNAMELEN + 1], const char *host,
+ 	      const char *domain)
+ {
+   char *p;
+-  char hostname[MAXHOSTNAMELEN + 1];
+-  char domainname[MAXHOSTNAMELEN + 1];
++  char hostname[MAXNETNAMELEN + 1];
++  char domainname[MAXNETNAMELEN + 1];
+   char *dot_in_host;
+   size_t i;
+ 
+-  netname[0] = '\0';		/* make null first (no need for memset) */
++  memset (netname, '\0', MAXNETNAMELEN + 1);
+ 
+   if (host == NULL)
+-    __gethostname (hostname, MAXHOSTNAMELEN);
++    {
++      if (gethostname (hostname, HOSTNAMELEN) == -1)
++	return 0;
++    }
+   else
+     {
+-      strncpy (hostname, host, MAXHOSTNAMELEN);
+-      hostname[MAXHOSTNAMELEN] = '\0';
++      strncpy (hostname, host, HOSTNAMELEN - 1);
++      hostname[HOSTNAMELEN] = '\0';
+     }
+ 
+   dot_in_host = strchr (hostname, '.');
+@@ -84,19 +63,20 @@
+       if (p)
+ 	{
+ 	  ++p;
+-	  strncpy (domainname, p, MAXHOSTNAMELEN);
+-	  domainname[MAXHOSTNAMELEN] = '\0';
++	  strncpy (domainname, p, HOSTNAMELEN - 1);
++	  domainname[HOSTNAMELEN] = '\0';
+ 	}
+       else
+ 	{
+-	  domainname[0] = 0;
+-	  getdomainname (domainname, MAXHOSTNAMELEN);
++	  memset (domainname, '\0', sizeof (domainname));
++	  if (getdomainname (domainname, HOSTNAMELEN) == -1)
++	    return 0;
+ 	}
+     }
+   else
+     {
+-      strncpy (domainname, domain, MAXHOSTNAMELEN);
+-      domainname[MAXHOSTNAMELEN] = '\0';
++      strncpy (domainname, domain, HOSTNAMELEN);
++      domainname[HOSTNAMELEN] = '\0';
+     }
+ 
+   i = strlen (domainname);
+@@ -116,95 +96,3 @@
+   sprintf (netname, "%s.%s@%s", OPSYS, hostname, domainname);
+   return 1;
+ }
+-libc_hidden_def (host2netname)
+-
+-int
+-getnetname (char name[MAXNETNAMELEN + 1])
+-{
+-  uid_t uid;
+-  int dummy;
+-
+-  uid = __geteuid ();
+-  if (uid == 0)
+-    dummy = host2netname (name, NULL, NULL);
+-  else
+-    dummy = user2netname (name, uid, NULL);
+-  return (dummy);
+-}
+-libc_hidden_def (getnetname)
+-
+-/* Type of the lookup function for netname2user.  */
+-typedef int (*netname2user_function) (const char netname[MAXNETNAMELEN + 1],
+-				      uid_t *, gid_t *, int *, gid_t *);
+-/* The lookup function for the first entry of this service.  */
+-extern int __nss_publickey_lookup (service_user ** nip, const char *name,
+-				   void **fctp) internal_function;
+-
+-int
+-netname2user (const char netname[MAXNETNAMELEN + 1], uid_t * uidp, gid_t * gidp,
+-	      int *gidlenp, gid_t * gidlist)
+-{
+-  static service_user *startp;
+-  static netname2user_function start_fct;
+-  service_user *nip;
+-  union
+-  {
+-    netname2user_function f;
+-    void *ptr;
+-  } fct;
+-  enum nss_status status = NSS_STATUS_UNAVAIL;
+-  int no_more;
+-
+-  if (startp == NULL)
+-    {
+-      no_more = __nss_publickey_lookup (&nip, "netname2user", &fct.ptr);
+-      if (no_more)
+-	startp = (service_user *) - 1;
+-      else
+-	{
+-	  startp = nip;
+-	  start_fct = fct.f;
+-	}
+-    }
+-  else
+-    {
+-      fct.f = start_fct;
+-      no_more = (nip = startp) == (service_user *) - 1;
+-    }
+-
+-  while (!no_more)
+-    {
+-      status = (*fct.f) (netname, uidp, gidp, gidlenp, gidlist);
+-
+-      no_more = __nss_next (&nip, "netname2user", &fct.ptr, status, 0);
+-    }
+-
+-  return status == NSS_STATUS_SUCCESS;
+-}
+-libc_hidden_def (netname2user)
+-
+-int
+-netname2host (const char netname[MAXNETNAMELEN + 1], char *hostname,
+-	      const int hostlen)
+-{
+-  char *p1, *p2;
+-  char buffer[MAXNETNAMELEN + 1];
+-
+-  p1 = strchr (buffer, '.');
+-  if (p1 == NULL)
+-    return 0;
+-  p1++;
+-
+-  p2 = strchr (p1, '@');
+-  if (p2 == NULL)
+-    return 0;
+-  *p2 = '\0';
+-
+-  if (hostlen > MAXNETNAMELEN)
+-    return 0;
+-
+-  strncpy (hostname, p1, hostlen);
+-  hostname[hostlen] = '\0';
+-
+-  return 1;
+-}
 --- a/sysdeps/unix/getlogin.c
 +++ b/sysdeps/unix/getlogin.c
 @@ -33,7 +33,6 @@

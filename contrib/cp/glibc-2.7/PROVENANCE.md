@@ -51,13 +51,23 @@ is put on the list before its messages are looked at, as glibc 2.3 had it. `if_f
 functions compile to the library's bytes, `getifaddrs` and `if_nameindex` to the same
 behaviour.
 
+libsonyc.so's `host2netname` is the one of `sunrpc/netname.c` (sha256
+c535a24a24cf480fa5ea9fb774755d0bc7b769687148dcf07a669a385156cbec, from the same
+`glibc-2.7.tar.bz2`, pristine here), changed: the buffers are cleared, the host's and the
+domain's name are taken for 64 characters, a name the system does not give ends the call, and
+the system's name `OPSYS` is not static, so its length is counted when the function runs. The
+file's other functions (`user2netname`, `getnetname`, `netname2user`, `netname2host`) go
+through glibc's name service switch and are not in the library; the patch takes them out. The
+function compiles to the library's bytes.
+
 Kept: `inet/arpa/tftp.h`, `sysdeps/unix/sysv/linux/kernel_sigaction.h`,
 `sysdeps/unix/getlogin.c`, `shadow/lckpwdf.c`, `sysdeps/unix/sysv/linux/ifaddrs.c`,
-`if_index.c` and `netlinkaccess.h`. Left out: every other file of the release.
+`if_index.c` and `netlinkaccess.h`, `sunrpc/netname.c`. Left out: every other file of the
+release.
 
 Built by the NBL build (`cp/nbl/Makefile`), which puts `inet` on libsa's include path, and
-by `cp/lib/libsonyc/Makefile` for `sigaction`, `getlogin`, `lckpwdf`, `ifaddrs` and
-`if_index`.
+by `cp/lib/libsonyc/Makefile` for `sigaction`, `getlogin`, `lckpwdf`, `ifaddrs`,
+`if_index` and `netname`.
 
 License: `inet/arpa/tftp.h`, the BSD license in the file (University of California);
 `kernel_sigaction.h`, the LGPL as said above.
