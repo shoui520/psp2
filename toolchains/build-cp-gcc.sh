@@ -19,8 +19,8 @@
 # changelog: no 5.0.2.2 source RPM was released), with that suffix, into
 # <PSP2_TOOLCHAINS>/cp-gcc-4.1.2-5.0.2.2.
 #
-# This stage is the freestanding C compiler (no C library yet): enough for the kernel, the
-# kernel modules and NBL.
+# This stage is the freestanding C and C++ compilers (no C library yet): enough for the kernel,
+# the kernel modules, NBL and the programs' objects (dfcpm is C++ that uses no C++ library).
 #
 # Run on Linux (see common.sh):
 #   python3 tools/host.py linux -- bash toolchains/build-cp-gcc.sh
@@ -106,7 +106,7 @@ cd "$W/build-gcc"
 PATH=$P/bin:$PATH ../gcc-$GV/configure $HOSTOPT --target=$TARGET --prefix="$P" \
 	--program-transform-name="s,^,$TP," --with-cpu=arm926ej-s \
 	--with-as="$P/bin/${TP}as" --with-ld="$P/bin/${TP}ld" \
-	--enable-languages=c --without-headers --disable-shared --disable-threads \
+	--enable-languages=c,c++ --without-headers --disable-shared --disable-threads \
 	--disable-multilib --disable-nls --disable-libssp --disable-libmudflap \
 	--enable-__cxa_atexit \
 	> configure.log 2>&1 || { tail -30 configure.log; exit 1; }

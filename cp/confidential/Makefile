@@ -7,6 +7,8 @@
 #   sony/bin/nblupdate   an NBL update image written (NBL's update.c, /dev/nblupdate, zlib)
 #   scei/bin/battery_command   the battery gauge's registers the CP's I2C slave port answers
 #                        with (the kernel's /proc/sce_i2c_slave_w and _r)
+#   scei/bin/dfcpm       the DECI bridge between the host and the Vita; C++, the files written
+#                        so far
 #   scei/bin/i2c         an I2C device read and written (/dev/i2c-0): SCEI's released source,
 #                        sys/internal/deci/driver/i2c/cp
 #
@@ -40,7 +42,10 @@ DECI := $(R)/sys/internal/deci/driver
 
 objects = $(addprefix $(O)/sony/bin/$(1)/,$(notdir $($(1):.c=.o)))
 
-SCEI := $(O)/scei/bin/battery_command/battery_command.o $(O)/scei/bin/i2c/i2c.o
+# dfcpm's files, in link order
+dfcpm := logbuf.cpp
+SCEI := $(O)/scei/bin/battery_command/battery_command.o $(O)/scei/bin/i2c/i2c.o \
+	$(addprefix $(O)/scei/bin/dfcpm/,$(dfcpm:.cpp=.o))
 
 all: $(foreach p,$(PROGRAMS),$(call objects,$(p))) $(SCEI)
 
@@ -50,6 +55,14 @@ SCEI_CC := $(CC) -O2 -nostdinc -isystem $(shell $(CC) -print-file-name=include) 
 $(O)/scei/bin/battery_command/%.o: scei/bin/battery_command/%.c
 	mkdir -p $(@D)
 	cd $(<D) && $(SCEI_CC) -c $(<F) -o $(abspath $@)
+
+# dfcpm: -O3 (its loops are unswitched and its small functions inlined), no exception tables;
+# the C library's headers as system headers (C++ takes their wchar_t only so)
+$(O)/scei/bin/dfcpm/%.o: scei/bin/dfcpm/%.cpp
+	mkdir -p $(@D)
+	cd $(<D) && $(CROSS_COMPILE)g++ -O3 -Wall -fno-exceptions -nostdinc \
+		-isystem $(shell $(CC) -print-file-name=include) -isystem $(INCLUDE) \
+		-c $(<F) -o $(abspath $@)
 
 $(O)/scei/bin/i2c/i2c.o: $(DECI)/i2c/cp/i2c.c $(DECI)/i2c/cp/i2c-dev.h
 	mkdir -p $(@D)

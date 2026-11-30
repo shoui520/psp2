@@ -37,7 +37,7 @@ $(INC)/.installed: $(SRC)/.patched
 	for d in $(INCDIRS); do \
 		mkdir -p $(INC)/$${d#*:} && cp $(SRC)/$${d%%:*}/*.h $(INC)/$${d#*:}/ || exit 1; \
 	done
-	cp $(SRC)/lib/libpthread/pthread_types.h $(INC)/
+	cp $(SRC)/lib/libpthread/pthread.h $(SRC)/lib/libpthread/pthread_types.h $(INC)/
 	mkdir -p $(INC)/linux $(INC)/asm $(INC)/asm-generic
 	cp $(LINUX)/linux/*.h $(INC)/linux/
 	cp $(LINUX)/asm-arm/*.h $(INC)/asm/
