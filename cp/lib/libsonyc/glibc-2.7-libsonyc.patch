@@ -1,0 +1,48 @@
+--- a/sysdeps/unix/getlogin.c
++++ b/sysdeps/unix/getlogin.c
+@@ -33,7 +33,6 @@
+ {
+   char tty_pathname[2 + 2 * NAME_MAX];
+   char *real_tty_path = tty_pathname;
+-  char *result = NULL;
+   static char name[UT_NAMESIZE + 1];
+   struct utmp *ut, line, buffer;
+ 
+@@ -46,28 +45,25 @@
+      thing to do.  Note that ttyname(open("/dev/tty")) on those
+      systems returns /dev/tty, so that is not a possible solution for
+      getlogin().  */
+-  if (__ttyname_r (0, real_tty_path, sizeof (tty_pathname)) != 0)
++  if (ttyname_r (0, real_tty_path, sizeof (tty_pathname)) != 0)
+     return NULL;
+ 
+   real_tty_path += 5;		/* Remove "/dev/".  */
+ 
+-  __setutent ();
+   strncpy (line.ut_line, real_tty_path, sizeof line.ut_line);
+-  if (__getutline_r (&line, &buffer, &ut) < 0)
++  setutent ();
++  if (getutline_r (&line, &buffer, &ut) < 0)
+     {
+       if (errno == ESRCH)
+ 	/* The caller expects ENOENT if nothing is found.  */
+ 	__set_errno (ENOENT);
+-      result = NULL;
+-    }
+-  else
+-    {
+-      strncpy (name, ut->ut_user, UT_NAMESIZE);
+-      name[UT_NAMESIZE] = '\0';
+-      result = name;
++      endutent ();
++      return NULL;
+     }
+ 
+-  __endutent ();
++  strncpy (name, ut->ut_user, UT_NAMESIZE);
++  name[UT_NAMESIZE] = '\0';
++  endutent ();
+ 
+-  return result;
++  return name;
+ }

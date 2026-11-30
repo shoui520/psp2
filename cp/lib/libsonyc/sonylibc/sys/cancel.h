@@ -11,6 +11,9 @@
 
 int	__libc_thr_setcanceltype_stub(int, int *);
 
+/* before a new program image: the calling thread is to be the only one */
+void	__libc_thr_terminate_other_threads_np(void);
+
 #define LIBC_CANCEL_ASYNC(oldtype) \
 	__libc_thr_setcanceltype_stub(CANCELTYPE_BLOCKING, &(oldtype))
 #define LIBC_CANCEL_RESET(oldtype) \

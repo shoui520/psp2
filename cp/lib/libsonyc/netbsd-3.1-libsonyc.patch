@@ -93,6 +93,21 @@
  #endif
  __END_DECLS
  
+--- a/include/grp.h
++++ b/include/grp.h
+@@ -79,6 +79,12 @@
+ 				    struct group * (*)(const char *),
+ 				    struct group * (*)(gid_t));
+ #endif
++#ifdef _GNU_SOURCE	/* libsonyc: what Linux has more */
++#include <stdio.h>
++int		 fgetgrent_r(FILE *, struct group *, char *, size_t,
++    struct group **);
++int		 putgrent(const struct group *, FILE *);
++#endif
+ __END_DECLS
+ 
+ #endif /* !_GRP_H_ */
 --- a/include/netdb.h
 +++ b/include/netdb.h
 @@ -125,9 +125,11 @@
@@ -162,6 +177,35 @@
  void		herror(const char *);
  const char	*hstrerror(int);
  #endif
+--- a/include/pwd.h
++++ b/include/pwd.h
+@@ -109,12 +109,10 @@
+ 	__aconst char *pw_passwd;	/* encrypted password */
+ 	uid_t	    pw_uid;		/* user uid */
+ 	gid_t	    pw_gid;		/* user gid */
+-	time_t	    pw_change;		/* password change time */
+-	__aconst char *pw_class;	/* user login class */
++	/* libsonyc: Linux's password file has no change time, class or expiration */
+ 	__aconst char *pw_gecos;	/* general information */
+ 	__aconst char *pw_dir;		/* home directory */
+ 	__aconst char *pw_shell;	/* default shell */
+-	time_t	    pw_expire;		/* account expiration */
+ };
+ 
+ __BEGIN_DECLS
+@@ -143,6 +141,12 @@
+ 				struct passwd * (*)(const char *),
+ 				struct passwd * (*)(uid_t));
+ #endif
++#ifdef _GNU_SOURCE	/* libsonyc: what Linux has more */
++#include <stdio.h>
++int		 fgetpwent_r(FILE *, struct passwd *, char *, size_t,
++    struct passwd **);
++int		 putpwent(const struct passwd *, FILE *);
++#endif
+ __END_DECLS
+ 
+ #endif /* !_PWD_H_ */
 --- a/include/regex.h
 +++ b/include/regex.h
 @@ -84,9 +84,12 @@
@@ -344,6 +388,17 @@
  #endif
  
  int	 posix_openpt(int);
+--- a/include/time.h
++++ b/include/time.h
+@@ -70,7 +70,7 @@
+ #undef	_BSD_TIMER_T_
+ #endif
+ 
+-#define CLOCKS_PER_SEC	100
++#define CLOCKS_PER_SEC	1000000		/* libsonyc: as Linux has it */
+ 
+ struct tm {
+ 	int	tm_sec;		/* seconds after the minute [0-61] */
 --- a/include/unistd.h
 +++ b/include/unistd.h
 @@ -166,6 +166,13 @@
@@ -386,6 +441,85 @@
  int	 nfssvc(int, void *);
  int	 profil(char *, size_t, u_long, u_int);
  #ifndef __PSIGNAL_DECLARED
+--- a/include/utmp.h
++++ b/include/utmp.h
+@@ -39,13 +39,17 @@
+ #ifndef	_UTMP_H_
+ #define	_UTMP_H_
+ 
++#include <sys/types.h>
++#include <sys/time.h>
++
+ #define	_PATH_UTMP	"/var/run/utmp"
+ #define	_PATH_WTMP	"/var/log/wtmp"
+ #define	_PATH_LASTLOG	"/var/log/lastlog"
+ 
+-#define	UT_NAMESIZE	8
+-#define	UT_LINESIZE	8
+-#define	UT_HOSTSIZE	16
++/* libsonyc: the file is Linux's, with its sizes and its entry */
++#define	UT_NAMESIZE	32
++#define	UT_LINESIZE	32
++#define	UT_HOSTSIZE	256
+ 
+ struct lastlog {
+ 	time_t	ll_time;
+@@ -53,18 +57,51 @@
+ 	char	ll_host[UT_HOSTSIZE];
+ };
+ 
++struct exit_status {
++	short	e_termination;	/* how the process ended */
++	short	e_exit;		/* its exit status */
++};
++
+ struct utmp {
+-	char	ut_line[UT_LINESIZE];
+-	char	ut_name[UT_NAMESIZE];
+-	char	ut_host[UT_HOSTSIZE];
+-	time_t	ut_time;
++	short	ut_type;		/* kind of entry */
++	pid_t	ut_pid;			/* the login process */
++	char	ut_line[UT_LINESIZE];	/* terminal, without "/dev/" */
++	char	ut_id[4];		/* the entry's name in inittab */
++	char	ut_user[UT_NAMESIZE];	/* user name */
++	char	ut_host[UT_HOSTSIZE];	/* host of a remote login */
++	struct exit_status ut_exit;	/* of a DEAD_PROCESS entry */
++	long	ut_session;		/* session */
++	struct timeval ut_tv;		/* when the entry was made */
++	int32_t	ut_addr_v6[4];		/* address of the remote host */
++	char	ut_reserved[20];		
+ };
+ 
++#define	ut_name	ut_user
++#define	ut_time	ut_tv.tv_sec
++
++/* ut_type */
++#define	EMPTY		0
++#define	RUN_LVL		1
++#define	BOOT_TIME	2
++#define	NEW_TIME	3
++#define	OLD_TIME	4
++#define	INIT_PROCESS	5
++#define	LOGIN_PROCESS	6
++#define	USER_PROCESS	7
++#define	DEAD_PROCESS	8
++#define	ACCOUNTING	9
++
+ __BEGIN_DECLS
+ int utmpname(const char *);
+ void setutent(void);
+ struct utmp *getutent(void);
+ void endutent(void);
++#ifdef _GNU_SOURCE	/* libsonyc: what Linux has more */
++int getutline_r(const struct utmp *, struct utmp *, struct utmp **);
++struct utmp *getutid(const struct utmp *);
++struct utmp *pututline(const struct utmp *);
++void updwtmp(const char *, const struct utmp *);
++#endif
+ __END_DECLS
+ 
+ #endif /* !_UTMP_H_ */
 --- a/lib/libc/arch/arm/SYS.h
 +++ b/lib/libc/arch/arm/SYS.h
 @@ -35,30 +35,57 @@
@@ -4008,6 +4142,25 @@
 +#define	_CS_PATH		 0
  
  #endif /* !_SYS_UNISTD_H_ */
+--- a/sys/sys/utsname.h
++++ b/sys/sys/utsname.h
+@@ -39,7 +39,7 @@
+ 
+ #include <sys/featuretest.h>
+ 
+-#define	_SYS_NMLN	256
++#define	_SYS_NMLN	65	/* libsonyc: Linux's */
+ 
+ #if defined(_NETBSD_SOURCE)
+ #define	SYS_NMLN	_SYS_NMLN
+@@ -51,6 +51,7 @@
+ 	char	release[_SYS_NMLN];	/* Release level. */
+ 	char	version[_SYS_NMLN];	/* Version level. */
+ 	char	machine[_SYS_NMLN];	/* Hardware type. */
++	char	domainname[_SYS_NMLN];	/* libsonyc: Linux's NIS domain name. */
+ };
+ 
+ #include <sys/cdefs.h>
 --- a/lib/libc/stdio/fopen64.c
 +++ b/lib/libc/stdio/fopen64.c
 @@ -41,6 +41,7 @@

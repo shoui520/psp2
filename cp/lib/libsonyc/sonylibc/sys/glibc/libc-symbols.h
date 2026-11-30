@@ -13,4 +13,10 @@
 /* pointers are plain ones (glibc's <bp-checks.h>) */
 #define __ptrvalue(pointer)	(pointer)
 
+/* glibc's own sources see all of its declarations */
+#define _GNU_SOURCE	1
+
+/* glibc's <errno.h> has this for its own sources */
+#define __set_errno(value)	(errno = (value))
+
 #endif /* _LIBC_SYMBOLS_H */

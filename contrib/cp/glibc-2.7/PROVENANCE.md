@@ -1,5 +1,5 @@
-GNU C Library 2.7 (a header for NBL, one for libsonyc)
-======================================================
+GNU C Library 2.7 (a header for NBL, a header and a source for libsonyc)
+========================================================================
 
 The devkit Communication Processor's boot loader (NBL, stage 2 of nbl.nui) has a TFTP client,
 NetBSD libsa's tftp.c, which Sony compiled against the C library header of their CE Linux
@@ -22,11 +22,17 @@ The CP's C library, libsonyc.so, has glibc-ports 2.7's `sigaction` for ARM
 `glibc-2.7.tar.bz2` named above), pristine here; its license is the GNU Lesser General Public
 License 2.1 or later (`contrib/cp/glibc-ports-2.7/LICENSE` is glibc 2.7's `COPYING.LIB`).
 
-Kept: `inet/arpa/tftp.h`, `sysdeps/unix/sysv/linux/kernel_sigaction.h`. Left out: every other
-file of the release.
+libsonyc.so's `getlogin` is glibc 2.7's `sysdeps/unix/getlogin.c` (sha256
+326ff23dfa231f17ab505b5c1a15caa3509577359f8f9b95d7c44e3f52e7f967, from the same
+`glibc-2.7.tar.bz2`), pristine here; the library's changes to it (the plain names of the calls,
+the terminal name copied before the file is opened, a return from each branch) are
+`cp/lib/libsonyc/glibc-2.7-libsonyc.patch`, with which it compiles to the library's bytes.
+
+Kept: `inet/arpa/tftp.h`, `sysdeps/unix/sysv/linux/kernel_sigaction.h`,
+`sysdeps/unix/getlogin.c`. Left out: every other file of the release.
 
 Built by the NBL build (`cp/nbl/Makefile`), which puts `inet` on libsa's include path, and
-by `cp/lib/libsonyc/Makefile` for `sigaction`.
+by `cp/lib/libsonyc/Makefile` for `sigaction` and `getlogin`.
 
 License: `inet/arpa/tftp.h`, the BSD license in the file (University of California);
 `kernel_sigaction.h`, the LGPL as said above.
