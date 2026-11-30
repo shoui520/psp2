@@ -191,8 +191,8 @@ _spu_split_block(int idx, long addr, long size)
 	long gap;
 	long rev_size;
 	long rem, avail;
-	u_long orig_addr = g_spuMallocTbl[idx].addr;
-	u_long orig_size = g_spuMallocTbl[idx].size;
+	long orig_addr = g_spuMallocTbl[idx].addr;
+	long orig_size = g_spuMallocTbl[idx].size;
 
 	gap = addr - (long)(orig_addr & SPU_MALLOC_ADDR_MASK);
 

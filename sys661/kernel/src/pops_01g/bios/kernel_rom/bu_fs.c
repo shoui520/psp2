@@ -855,7 +855,6 @@ struct DirEntry *dev_bu_firstfile(struct FCB *fcb, char *pat, struct DirEntry *d
 	if (strlen(pat) == 0) {
 		while (dst < g_card_find_pat + 20)
 			*dst++ = '?';
-		*dst = 0;
 	} else {
 		while (*p != 0) {
 			if (*p == '*')
@@ -866,8 +865,8 @@ struct DirEntry *dev_bu_firstfile(struct FCB *fcb, char *pat, struct DirEntry *d
 			while (dst < g_card_find_pat + 20)
 				*dst++ = '?';
 		}
-		*dst = 0;
 	}
+	*dst = 0;
 	g_card_find_idx = -1;
 	return dev_bu_nextfile(fcb, de);
 }
