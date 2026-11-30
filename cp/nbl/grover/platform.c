@@ -381,7 +381,7 @@ platform_timer_init()
 	u_int rate;
 
 	*(volatile u_int32_t *)SMU_TI0TIN_SEL = 0;
-	rate = em1_clock_set_rate(EM1_CLOCK_TIM, TIMER_RATE, 1);
+	rate = em1_clock_set_rate(EM1_CLOCK_TIM, TIMER_RATE, EM1_CLOCK_EVEN);
 	timer_rate = rate;
 	timer_mhz = howmany(rate, 1000000);
 	timer_khz = howmany(rate, 1000);

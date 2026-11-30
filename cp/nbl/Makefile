@@ -146,6 +146,9 @@ NB4_O := $(O)/netbsd-4.0
 # Grover's platform, after the CPU's: its console and nbl_mach
 GROVER_O := $(O)/grover
 GROVER_OBJS := console.o platform.o
+# the EMMA Mobile 1's drivers, after the platform's: its clocks, DMA controller and SD interfaces
+EM1_O := $(O)/em1
+EM1_OBJS := clock.o dmac.o
 # the CPU's and the platform's C files in source order (without unit-at-a-time)
 $(addprefix $(ARM_O)/,$(filter-out $(ARM_NETBSD) $(ARM_ASM),$(ARM_OBJS))) \
 	$(addprefix $(GROVER_O)/,$(GROVER_OBJS)): CFLAGS += -fno-unit-at-a-time
@@ -156,7 +159,7 @@ OBJS := $(addprefix $(NB_O)/obj/,$(KERN_OBJS)) $(addprefix $(NB_O)/sa/,$(SA_OBJS
 	$(addprefix $(NB_O)/ddb/,$(DDB_OBJS)) $(addprefix $(CMD_O)/,$(CMD_OBJS)) \
 	$(addprefix $(DIAG_O)/,$(DIAG_OBJS)) $(addprefix $(MAIN_O)/,$(MAIN_OBJS)) \
 	$(addprefix $(DEV_O)/,$(DEV_OBJS)) $(addprefix $(ARM_O)/,$(ARM_OBJS)) \
-	$(addprefix $(GROVER_O)/,$(GROVER_OBJS))
+	$(addprefix $(GROVER_O)/,$(GROVER_OBJS)) $(addprefix $(EM1_O)/,$(EM1_OBJS))
 
 all: objs
 
@@ -259,6 +262,10 @@ $(addprefix $(ARM_O)/,$(filter-out $(ARM_NETBSD) $(ARM_ASM),$(ARM_OBJS))): $(ARM
 $(addprefix $(GROVER_O)/,$(GROVER_OBJS)): $(GROVER_O)/%.o: grover/%.c $(NB_O)/.patched
 	@mkdir -p $(dir $@)
 	cd grover && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa \
+		-I$(CURDIR)/libsa -I$(CURDIR) -c $*.c -o $(abspath $@)
+$(addprefix $(EM1_O)/,$(EM1_OBJS)): $(EM1_O)/%.o: em1/%.c $(NB_O)/.patched
+	@mkdir -p $(dir $@)
+	cd em1 && $(CC) $(CFLAGS) $(SA_FLAGS) -I$(abspath $(NB_O))/sys/lib/libsa \
 		-I$(CURDIR)/libsa -I$(CURDIR) -c $*.c -o $(abspath $@)
 $(addprefix $(ARM_O)/,$(ARM_ASM)): $(ARM_O)/%.o: arm/%.S
 	@mkdir -p $(dir $@)

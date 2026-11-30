@@ -49,7 +49,7 @@ uart_setup()
 {
 	u_int rate;
 
-	if ((rate = em1_clock_set_div(EM1_CLOCK_U70, UART_DIV, 1)) == 0) {
+	if ((rate = em1_clock_set_div(EM1_CLOCK_U70, UART_DIV, EM1_CLOCK_EVEN)) == 0) {
 #line 78
 		NBL_ERR("Failed to set UART divisor(%d)\n", UART_DIV);
 		return;
