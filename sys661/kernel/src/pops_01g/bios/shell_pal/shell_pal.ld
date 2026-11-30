@@ -31,7 +31,7 @@ SECTIONS
 		*pal_spu_stm.o(.text)
 		*pal_spu_stsa.o(.text)
 		*pal_spu_itc.o(.text)
-		*spu_malloc.o(.text)
+		*pal_spu_malloc.o(.text)
 		*libgte_a.o(.text)
 		*gte_fog.o(.text)
 		*libgte_b.o(.text)
@@ -114,7 +114,7 @@ SECTIONS
 		. = ALIGN(16);
 		*pal_spu_itc.o(.data .rdata .sdata)
 		. = ALIGN(16);
-		*spu_malloc.o(.data .rdata .sdata)
+		*pal_spu_malloc.o(.data .rdata .sdata)
 		. = ALIGN(16);
 		*libgte_a.o(.data)
 		. = ALIGN(16);

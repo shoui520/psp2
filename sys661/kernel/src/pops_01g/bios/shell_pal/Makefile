@@ -40,7 +40,7 @@ OBJS := \
 	$(OUT_DIR)/pal_spu_stm.o \
 	$(OUT_DIR)/pal_spu_stsa.o \
 	$(OUT_DIR)/pal_spu_itc.o \
-	$(OUT_DIR)/spu_malloc.o \
+	$(OUT_DIR)/pal_spu_malloc.o \
 	$(OUT_DIR)/libgte_a.o \
 	$(OUT_DIR)/gte_fog.o \
 	$(OUT_DIR)/libgte_b.o \
