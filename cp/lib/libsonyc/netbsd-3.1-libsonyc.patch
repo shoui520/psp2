@@ -243,6 +243,19 @@
  extern int bindresvport(int, struct sockaddr_in *);
  extern int registerrpc(int, int, int, char *(*)(char [UDPMSGSIZE]),
      xdrproc_t, xdrproc_t);
+--- a/include/rpc/rpcent.h
++++ b/include/rpc/rpcent.h
+@@ -54,7 +54,9 @@
+ __BEGIN_DECLS
+ extern struct rpcent *getrpcbyname_r(const char *, struct rpcent *,
+ 					  char *, int);
+-extern struct rpcent *getrpcbynumber_r(int, struct rpcent *, char *, int);
++/* libsonyc: the GNU C library's interface, the one of the three the library has */
++extern int getrpcbynumber_r(int, struct rpcent *, char *, size_t,
++			    struct rpcent **);
+ extern struct rpcent *getrpcent_r(struct rpcent *, char *, int);
+ 
+ /* Old interfaces that return a pointer to a static area;  MT-unsafe */
 --- a/include/signal.h
 +++ b/include/signal.h
 @@ -91,67 +91,16 @@
