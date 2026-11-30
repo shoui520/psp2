@@ -1,0 +1,13 @@
+--- a/lib/libm/src/math_private.h
++++ b/lib/libm/src/math_private.h
+@@ -19,6 +19,10 @@
+ 
+ #include <sys/types.h>
+ 
++/* libsonym: the library's error handling is POSIX's, fixed when it is built */
++#undef _LIB_VERSION
++#define _LIB_VERSION	_POSIX_
++
+ /* The original fdlibm code used statements like:
+ 	n0 = ((*(int*)&one)>>29)^1;		* index of high word *
+ 	ix0 = *(n0+(int*)&x);			* high word of x *

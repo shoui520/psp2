@@ -45,6 +45,8 @@
 #   libsonydl  $(OUT)/libsonydl/lib/libsonydl.so: dlopen() and the rest of <dlfcn.h> over the
 #             dynamic linker's functions (lib/libsonydl/Makefile), dlerror.c glibc 2.7's
 #             with Sony's changes
+#   libsonym  $(OUT)/libsonym/lib/libsonym.so: the math library, NetBSD 3.1's libm with the
+#             error mode fixed (lib/libsonym/Makefile)
 #
 # Still skeletons: SCEI's programs, the file system images and the package.
 
@@ -165,7 +167,11 @@ libsonydl: libsonyc
 	$(MAKE) -C lib/libsonydl CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/libsonydl LIBC=$(OUT)/libsonyc
 
+libsonym: libsonyc
+	$(MAKE) -C lib/libsonym CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/libsonym LIBC=$(OUT)/libsonyc
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym clean

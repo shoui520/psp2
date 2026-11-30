@@ -28,6 +28,12 @@ its `.ident` names: `crypt.c` 1.22, `md5crypt.c` 1.8 and `util.c` 1.1, with `cry
 out: `bcrypt.c`, `blowfish.c`, `crypt-sha1.c` and `pw_gensalt.c`, which Sony's library was
 built without.
 
+`lib/libm/src` holds the sources of libsonym.so (`cp/lib/libsonym/Makefile`): 69 `.c` files
+and `math_private.h`, the ones whose functions are in the library (each compiles to the
+library's bytes; the library names no revision, its sources were built without
+`LIBM_SCCS`). Left out: the other 99 sources of `src`, `s_lib_version.c` among them, the
+`arch` and `noieee_src` folders and the manual pages.
+
 Upstream: the NetBSD 3.1 release, `src.tgz` (`NetBSD-3.1/source/sets/src.tgz`, sha256
 6887ad61b42ee5bc8be1ce1206b1f2682b94f94ada5149406d6d20a39f5bf870, MD5
 0617c8b88294f916f8c399f920d0b22e as the release's `MD5` file lists it) for `include` and `lib`,
