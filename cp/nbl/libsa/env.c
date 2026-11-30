@@ -8,6 +8,7 @@
 #include "stand.h"
 #include "net.h"
 #include "passwd.h"
+#include "sdmreg.h"
 
 /*
  * NBL's environment: named values kept by a store (the SDM registry), read by getenv(),
@@ -37,28 +38,6 @@ struct envattr {
 	int	ea_attr;
 };
 
-/* the SDM registry's calls; they return an error negated */
-#define	SDR_ENOTOPEN	1001	/* the registry is not open */
-#define	SDR_EINVAL	1002
-#define	SDR_ENOSPC	1003
-#define	SDR_ENOENT	1004
-#define	SDR_ENOMEM	1005
-#define	SDR_EIO		1006
-#define	SDR_EACCES	1007	/* the entry is protected */
-
-int	sdr_open __P((void));
-int	sdr_close __P((void));
-int	sdr_sync __P((void));
-int	sdr_print __P((void));
-int	sdr_length __P((const char *));
-int	sdr_get __P((const char *, char *, int));
-int	sdr_clear __P((void));
-int	sdr_delete __P((const char *));
-int	sdr_add __P((const char *, const char *, int));
-int	sdr_add_locked __P((const char *, const char *, int, int));
-int	sdr_hide __P((const char *));
-int	sdr_protect __P((const char *));
-int	sdr_unprotect __P((const char *));
 
 static int sdrenv_open __P((void));
 static int sdrenv_close __P((void));
@@ -355,19 +334,19 @@ sdr_errno(error)
 	int error;
 {
 	switch (-error) {
-	case SDR_ENOTOPEN:
+	case -SDMREG_ERR_GENERIC:
 		return (ENXIO);
-	case SDR_ENOSPC:
+	case -SDMREG_ERR_NOSPACE:
 		return (ENOSPC);
-	case SDR_ENOENT:
+	case -SDMREG_ERR_NOENT:
 		return (ENOENT);
-	case SDR_ENOMEM:
+	case -SDMREG_ERR_NOMEM:
 		return (ENOMEM);
-	case SDR_EIO:
+	case -SDMREG_ERR_IO:
 		return (EIO);
-	case SDR_EACCES:
+	case -SDMREG_ERR_PERM:
 		return (EACCES);
-	case SDR_EINVAL:
+	case -SDMREG_ERR_INVAL:
 	default:
 		return (EINVAL);
 	}
@@ -378,7 +357,7 @@ sdrenv_close(void)
 {
 	int error;
 
-	if ((error = sdr_close()) < 0) {
+	if ((error = sdmreg_close()) < 0) {
 		errno = sdr_errno(error);
 		return (-1);
 	}
@@ -390,7 +369,7 @@ sdrenv_open(void)
 {
 	int error;
 
-	if ((error = sdr_open()) < 0) {
+	if ((error = sdmreg_open()) < 0) {
 		errno = sdr_errno(error);
 		return (-1);
 	}
@@ -402,7 +381,7 @@ sdrenv_sync(void)
 {
 	int error;
 
-	if ((error = sdr_sync()) < 0) {
+	if ((error = sdmreg_sync()) < 0) {
 		errno = sdr_errno(error);
 		return (-1);
 	}
@@ -417,20 +396,20 @@ sdrenv_print(name)
 	int len, error;
 
 	if (name == NULL) {
-		if ((error = sdr_print()) < 0) {
+		if ((error = sdmreg_dump()) < 0) {
 			errno = sdr_errno(error);
 			return (-1);
 		}
 		return (0);
 	}
 
-	if ((len = sdr_length(name)) < 0)
+	if ((len = sdmreg_query_len(name)) < 0)
 		return (0);
 	if ((value = alloc(len + 1)) == NULL) {
 		errno = EINVAL;
 		return (-1);
 	}
-	if ((error = sdr_get(name, value, len)) < 0) {
+	if ((error = sdmreg_get(name, value, len)) < 0) {
 		free(value, len);
 		errno = sdr_errno(error);
 		return (-1);
@@ -446,7 +425,7 @@ sdrenv_clear(void)
 {
 	int error;
 
-	if ((error = sdr_clear()) < 0) {
+	if ((error = sdmreg_clear_async()) < 0) {
 		errno = sdr_errno(error);
 		return (-1);
 	}
@@ -459,7 +438,7 @@ sdrenv_unprotect(name)
 {
 	int error;
 
-	if ((error = sdr_unprotect(name)) < 0) {
+	if ((error = sdmreg_unprotect_async(name)) < 0) {
 		errno = sdr_errno(error);
 		return (-1);
 	}
@@ -472,7 +451,7 @@ sdrenv_protect(name)
 {
 	int error;
 
-	if ((error = sdr_protect(name)) < 0) {
+	if ((error = sdmreg_protect_async(name)) < 0) {
 		errno = sdr_errno(error);
 		return (-1);
 	}
@@ -487,7 +466,7 @@ sdrenv_get(name, buf, len, attr)
 {
 	int error;
 
-	if ((error = sdr_get(name, buf, len)) < 0) {
+	if ((error = sdmreg_get(name, buf, len)) < 0) {
 		errno = sdr_errno(error);
 		return (-1);
 	}
@@ -506,14 +485,14 @@ sdrenv_set(name, value, len, attr)
 			errno = EACCES;
 			return (-1);
 		}
-		error = sdr_delete(name);
+		error = sdmreg_del_async(name);
 	} else if (attr & ENV_RDONLY)
-		error = sdr_add_locked(name, value, len, attr & ENV_HIDDEN);
+		error = sdmreg_add_locked_async(name, value, len, attr & ENV_HIDDEN);
 	else {
-		error = sdr_add(name, value, len);
+		error = sdmreg_add_async(name, value, len);
 		if (error >= 0 && (attr & ENV_HIDDEN) != 0) {
-			if ((error = sdr_hide(name)) < 0) {
-				sdr_delete(name);
+			if ((error = sdmreg_hide_async(name)) < 0) {
+				sdmreg_del_async(name);
 				errno = sdr_errno(error);
 				return (-1);
 			}

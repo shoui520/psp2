@@ -10,7 +10,9 @@
 #ifndef SDMREG_H
 #define SDMREG_H
 
+#ifdef __KERNEL__
 #include <asm/semaphore.h>
+#endif
 
 #define SDMREG_NAME_LEN		32		/* an entry's name, without its 0 */
 #define SDMREG_PRINTK_NAME	"SDMreg"	/* the driver's messages start with it */
@@ -58,12 +60,19 @@ struct sdmreg_get_arg {
 #define SDMREG_IOC_HIDE		_IOW(SDMREG_IOC_MAGIC, 14, char *)
 #define SDMREG_IOC_HIDE_ASYNC	_IOW(SDMREG_IOC_MAGIC, 15, char *)
 
+#ifdef __KERNEL__
 /* sdmregdrv.c: the registry's lock, memory and size, from the platform */
 extern struct semaphore sdmreg_sem;
 
 void sdmreg_free(void *ptr, unsigned int size);
 int sdmreg_get_registry_size(void);
 void *sdmreg_malloc(unsigned int size);
+#else
+/* NBL: the program's heap, and a registry of 8 sectors (NBL hands its size to Linux) */
+#define sdmreg_malloc(size)		alloc(size)
+#define sdmreg_free(ptr, size)		free(ptr, size)
+#define sdmreg_get_registry_size()	0x8000
+#endif
 
 /* sdmreg.c */
 int sdmreg_hide_async(const char *name);
@@ -82,6 +91,17 @@ int sdmreg_open(void);
 int sdmreg_close(void);
 int sdmreg_get(const char *name, void *val, int len);
 int sdmreg_query_len(const char *name);
+#ifndef __KERNEL__
+/* NBL's environment's too: a fixed entry, and attributes taken back */
+int sdmreg_fix_async(const char *name);
+int sdmreg_unhide_async(const char *name);
+int sdmreg_unprotect_async(const char *name);
+int sdmreg_add_locked_async(const char *name, const void *val, int len, int attr);
+int sdmreg_add_locked(const char *name, const void *val, int len, int attr);
+int sdmreg_fix(const char *name);
+int sdmreg_unhide(const char *name);
+int sdmreg_unprotect(const char *name);
+#endif
 
 /* tlp.c: the registry's encryption */
 int tlp_sdmreg_get_encunit(void);

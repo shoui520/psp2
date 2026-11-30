@@ -14,16 +14,36 @@
  * The first registries (version 1) kept each value as text ended by a newline; they are
  * still read, and written back in the current form.
  */
+#ifdef __KERNEL__
 #include <linux/kernel.h>
 #include <linux/string.h>
 #include <linux/bitops.h>
 #include <linux/jiffies.h>
 #include <linux/stddef.h>
 #include <asm/semaphore.h>
+#else
+#include <sys/param.h>
+#include <lib/libkern/libkern.h>
+
+#include "sdmdrv.h"
+#endif
 
 #include "sdm.h"
 #include "sdmwl.h"
 #include "sdmreg.h"
+#ifndef __KERNEL__
+#include "nbl.h"
+
+/* nothing else runs beside NBL, which has no clock: the image's seed and fill are random */
+#define down(sem)
+#define up(sem)
+#define jiffies		random()
+
+static inline unsigned int ror32(unsigned int word, unsigned int shift)
+{
+	return word >> shift | word << (32 - shift);
+}
+#endif
 
 #define SDR_IMAGE_NAME		"sdmreg"
 #define SDR_MAGIC		0x7353		/* "Ss", written */
@@ -79,9 +99,8 @@ static struct sdmwl_desc sdr_desc;
  * the buffer an image is encoded in: the header, then the data rounded up to the
  * encryption's unit
  */
-static inline int sdr_get_buf_size(void)
+static inline int sdr_get_buf_size(int size)
 {
-	int size = sdr_size;
 	int encunit = tlp_sdmreg_get_encunit();
 
 	return ((size - SDR_HEADER_SIZE + encunit - 1) & ~(encunit - 1)) + SDR_HEADER_SIZE;
@@ -142,10 +161,29 @@ static int sdr_set_attr(const char *name, unsigned short clear, unsigned short s
 	return 0;
 }
 
+#ifndef __KERNEL__
+int sdmreg_fix_async(const char *name)
+{
+	return sdr_set_attr(name, 0, SDMREG_ATTR_FIXED);
+}
+
+int sdmreg_unhide_async(const char *name)
+{
+	return sdr_set_attr(name, SDMREG_ATTR_HIDE, 0);
+}
+#endif
+
 int sdmreg_hide_async(const char *name)
 {
 	return sdr_set_attr(name, 0, SDMREG_ATTR_HIDE);
 }
+
+#ifndef __KERNEL__
+int sdmreg_unprotect_async(const char *name)
+{
+	return sdr_set_attr(name, SDMREG_ATTR_PROTECT, 0);
+}
+#endif
 
 int sdmreg_protect_async(const char *name)
 {
@@ -263,11 +301,18 @@ static int sdr_new_entry(const char *name, const void *val, unsigned short len,
 }
 
 /* add or replace an entry; a replaced one keeps its attributes */
+#ifdef __KERNEL__
 static int sdr_add_async(const char *name, const void *val, int len)
 {
 	struct sdr_entry *entry;
 	unsigned short attr = 0;
 	int ret;
+#else
+static int sdr_add_async(const char *name, const void *val, int len, unsigned short attr)
+{
+	struct sdr_entry *entry;
+	int ret;
+#endif
 
 	down(&sdmreg_sem);
 	if (!sdr_opened) {
@@ -284,7 +329,7 @@ static int sdr_add_async(const char *name, const void *val, int len)
 			up(&sdmreg_sem);
 			return SDMREG_ERR_NOSPACE;
 		}
-		attr = entry->attr;
+		attr |= entry->attr;
 		if (sdr_del_entry(entry) < 0) {
 			SDR_PRINTK("# something wrong: error occurs in deleting");
 			up(&sdmreg_sem);
@@ -300,6 +345,7 @@ static int sdr_add_async(const char *name, const void *val, int len)
 	return ret;
 }
 
+#ifdef __KERNEL__
 int sdmreg_add_async(const char *name, const void *val, int len)
 {
 	if (name == NULL || val == NULL || len <= 0 || len > 0xffff ||
@@ -307,6 +353,28 @@ int sdmreg_add_async(const char *name, const void *val, int len)
 		return SDMREG_ERR_INVAL;
 	return sdr_add_async(name, val, len);
 }
+#else
+static int sdr_add_attr_async(const char *name, const void *val, int len,
+			      unsigned short attr)
+{
+	if (name == NULL || val == NULL || len <= 0 || len > 0xffff ||
+	    strlen(name) > SDMREG_NAME_LEN)
+		return SDMREG_ERR_INVAL;
+	return sdr_add_async(name, val, len, attr);
+}
+
+/* an entry nothing changes or deletes */
+int sdmreg_add_locked_async(const char *name, const void *val, int len, int attr)
+{
+	return sdr_add_attr_async(name, val, len,
+				  attr | SDMREG_ATTR_FIXED | SDMREG_ATTR_PROTECT);
+}
+
+int sdmreg_add_async(const char *name, const void *val, int len)
+{
+	return sdr_add_attr_async(name, val, len, 0);
+}
+#endif
 
 /*
  * the list into an image's data: the entries, SDR_END, then bytes of jiffies; returns
@@ -325,7 +393,11 @@ static int sdr_encode_registry(unsigned char *buf)
 	memset(header, 0xff, sizeof(*header));
 	header->magic = SDR_MAGIC;
 	header->version = SDR_VERSION;
+#ifdef __KERNEL__
 	header->seed = jiffies ^ ror32(jiffies, 11);
+#else
+	header->seed = ror32(jiffies, 11) ^ jiffies;	/* the rotated number is the first */
+#endif
 
 	end = data + (sdr_size - SDR_HEADER_SIZE);
 	memset(data, 0, sdr_size - SDR_HEADER_SIZE);
@@ -366,7 +438,7 @@ static int sdr_dev_write(void)
 	if (!sdr_dirty)
 		return 0;
 
-	buf = sdmreg_malloc(sdr_get_buf_size());
+	buf = sdmreg_malloc(sdr_get_buf_size(sdr_size));
 	if (buf == NULL) {
 		SDR_PRINTK("# buffer cannot be allocated\n");
 		return SDMREG_ERR_GENERIC;
@@ -384,7 +456,7 @@ static int sdr_dev_write(void)
 			}
 		}
 	}
-	sdmreg_free(buf, sdr_get_buf_size());
+	sdmreg_free(buf, sdr_get_buf_size(sdr_size));
 	return ret;
 }
 
@@ -402,6 +474,38 @@ int sdmreg_sync(void)
 	return ret;
 }
 
+#ifndef __KERNEL__
+int sdmreg_add_locked(const char *name, const void *val, int len, int attr)
+{
+	int ret;
+
+	ret = sdmreg_add_locked_async(name, val, len, attr);
+	if (ret == 0)
+		ret = sdmreg_sync();
+	return ret;
+}
+
+int sdmreg_fix(const char *name)
+{
+	int ret;
+
+	ret = sdmreg_fix_async(name);
+	if (ret == 0)
+		ret = sdmreg_sync();
+	return ret;
+}
+
+int sdmreg_unhide(const char *name)
+{
+	int ret;
+
+	ret = sdmreg_unhide_async(name);
+	if (ret == 0)
+		ret = sdmreg_sync();
+	return ret;
+}
+#endif
+
 int sdmreg_hide(const char *name)
 {
 	int ret;
@@ -411,6 +515,18 @@ int sdmreg_hide(const char *name)
 		ret = sdmreg_sync();
 	return ret;
 }
+
+#ifndef __KERNEL__
+int sdmreg_unprotect(const char *name)
+{
+	int ret;
+
+	ret = sdmreg_unprotect_async(name);
+	if (ret == 0)
+		ret = sdmreg_sync();
+	return ret;
+}
+#endif
 
 int sdmreg_protect(const char *name)
 {
@@ -621,7 +737,7 @@ static int sdr_dev_read(void)
 	unsigned char *buf;
 	int ret;
 
-	buf = sdmreg_malloc(sdr_get_buf_size());
+	buf = sdmreg_malloc(sdr_get_buf_size(sdr_size));
 	if (buf == NULL) {
 		SDR_PRINTK("# buffer cannot be allocated\n");
 		return SDMREG_ERR_NOMEM;
@@ -639,7 +755,7 @@ static int sdr_dev_read(void)
 		if (ret >= 0)
 			ret = sdr_decode_registry(buf);
 	}
-	sdmreg_free(buf, sdr_get_buf_size());
+	sdmreg_free(buf, sdr_get_buf_size(sdr_size));
 	return ret;
 }
 

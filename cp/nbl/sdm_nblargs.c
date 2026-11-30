@@ -13,9 +13,8 @@
 #include "nblargs.h"
 #include "sdm.h"
 #include "sdm_nblargs.h"
+#include "sdmreg.h"
 #include "nbl.h"
-
-#define SDM_NBLARGS_SDMREG_SIZE	0x8000	/* the SDM registry's (sdmreg_get_registry_size()) */
 
 /* the SDM table and disks in NBLArgs; nblargs_add()'s result, or -1 */
 int
@@ -32,7 +31,7 @@ sdm_nblargs_add(void)
 	param = nblargs_param;
 	info = (struct sdm_nblargs *)param;
 	memset(info, 0, SDM_NBLARGS_MIN_SIZE);
-	info->sdmreg_size = SDM_NBLARGS_SDMREG_SIZE;
+	info->sdmreg_size = sdmreg_get_registry_size();
 	info->magic = SDM_NBLARGS_MAGIC;
 	info->version = SDM_NBLARGS_VERSION;
 	info->numdev = sdm_get_numdev();
