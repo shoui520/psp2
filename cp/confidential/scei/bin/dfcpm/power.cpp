@@ -1,7 +1,7 @@
 /*
  * The target's power: it is started, stopped and reset through its system controller
- * and its reset line, as the host asks and as the line of pin F0006 allows, and its
- * supplies are measured while it runs.
+ * and its reset line, as the host asks, and followed on its power line (pin F0006, high
+ * while the target is on); its supplies are measured while it runs.
  */
 
 #include <sys/types.h>
@@ -25,9 +25,9 @@
 
 #define GPIO_DEVICE		"/dev/sce_gpio"		/* signals the edges of F0006 */
 #define GPIO_LINE		"/proc/sce_gpio/F0006"
-#define GPIO_LINE_UP		"/proc/sce_gpio/F001b"	/* the three that show the line */
-#define GPIO_LINE_DOWN		"/proc/sce_gpio/F001c"
-#define GPIO_LINE_DOWN_TOO	"/proc/sce_gpio/F001d"
+#define GPIO_SHOW_ON		"/proc/sce_gpio/F001b"	/* the three that show the power */
+#define GPIO_SHOW_OFF		"/proc/sce_gpio/F001c"
+#define GPIO_SHOW_OFF_TOO	"/proc/sce_gpio/F001d"
 #define GPIO_RESET		"/proc/sce_gpio/F0021"	/* low resets the target */
 #define GPIO_START		"/proc/sce_gpio/F0023"
 #define GPIO_SENSORS		"/proc/sce_gpio/F0045"
@@ -57,7 +57,7 @@
 #define SENSORS_STOPPED		3
 
 #define IS_STARTING(state) \
-	((state) == POWER_STATE_ALTERNATE_STARTING || (state) == POWER_STATE_STARTING)
+	((state) == POWER_STATE_RESUMING || (state) == POWER_STATE_STARTING)
 /* the target is neither off nor suspended */
 #define IS_UP(target) \
 	((target) != SYSCON_STATE_OFF_ALT && (target) > SYSCON_STATE_SUSPEND)
@@ -71,20 +71,20 @@ int main_event_ignored(void);
 void main_state_changed(unsigned int state, unsigned int before);
 int main_get_status(void);
 
-static unsigned int state = POWER_STATE_IDLE;
-static char shows_line = 1;
+static unsigned int state = POWER_STATE_OFF;
+static char shows_power = 1;
 static float rated[SENSOR_CHANNELS] = { 1.1f, 1.02f, 1.04f, 1.09f };
 
-static int settle_pending;	/* the line fell: the timer thread waits a second */
+static int settle_pending;	/* the power fell: the timer thread waits a second */
 static int retry_pending;	/* a start failed: the timer thread waits for the target */
-static volatile bool reset_held;	/* asked with the line up, done when it falls */
+static volatile bool reset_held;	/* asked with the power on, done when it falls */
 static volatile bool shutdown_held;
-static int line_up;
+static int powered;
 static char sensors_enabled;
 static char disabled;
 static volatile int sensors;
 static u_int16_t readings[SENSOR_CHANNELS];	/* the mean of the last ten samples */
-static unsigned int alternate;
+static unsigned int suspending;
 static unsigned int start_method;
 static pthread_t line_thread;
 static pthread_t timer_thread;
@@ -114,19 +114,19 @@ int
 power_state_status(unsigned int state)
 {
 	switch (state) {
-	case POWER_STATE_LINE_UP:
-	case POWER_STATE_LINE_UP_STOPPED:
-		return POWER_STATUS_LINE_UP;
-	case POWER_STATE_IDLE:
-	case POWER_STATE_SETTLING:
-	case POWER_STATE_SETTLING_START:
+	case POWER_STATE_ON:
+	case POWER_STATE_ON_STOPPING:
+		return POWER_STATUS_ON;
+	case POWER_STATE_OFF:
+	case POWER_STATE_OFF_SETTLING:
+	case POWER_STATE_OFF_SETTLING_START:
 	case POWER_STATE_STARTING:
-	case POWER_STATE_WAITING:
-		return POWER_STATUS_NORMAL;
-	case POWER_STATE_ALTERNATE_IDLE:
-	case POWER_STATE_ALTERNATE_STARTING:
-	case POWER_STATE_ALTERNATE_WAITING:
-		return POWER_STATUS_ALTERNATE;
+	case POWER_STATE_START_WAITING:
+		return POWER_STATUS_OFF;
+	case POWER_STATE_SUSPENDED:
+	case POWER_STATE_RESUMING:
+	case POWER_STATE_RESUME_WAITING:
+		return POWER_STATUS_SUSPENDED;
 	default:
 		return POWER_STATUS_BAD;
 	}
@@ -139,9 +139,9 @@ power_enable_sensors(void)
 }
 
 int
-power_line_is_up(void)
+power_is_on(void)
 {
-	return line_up;
+	return powered;
 }
 
 void
@@ -158,7 +158,7 @@ power_set_start_method(unsigned int method)
 	return 0;
 }
 
-/* held by who asks for a start, a stop or a reset, and while the line's edge is handled */
+/* held by who asks for a start, a stop or a reset, and while an edge is handled */
 int
 power_lock(void)
 {
@@ -184,22 +184,22 @@ power_reset_deassert(void)
 }
 
 void
-power_show_line_down(void)
+power_show_off(void)
 {
-	if (shows_line) {
-		gpio_write(GPIO_LINE_DOWN_TOO, GPIO_HIGH);
-		gpio_write(GPIO_LINE_DOWN, GPIO_HIGH);
-		gpio_write(GPIO_LINE_UP, GPIO_LOW);
+	if (shows_power) {
+		gpio_write(GPIO_SHOW_OFF_TOO, GPIO_HIGH);
+		gpio_write(GPIO_SHOW_OFF, GPIO_HIGH);
+		gpio_write(GPIO_SHOW_ON, GPIO_LOW);
 	}
 }
 
 void
-power_show_line_up(void)
+power_show_on(void)
 {
-	if (shows_line) {
-		gpio_write(GPIO_LINE_UP, GPIO_HIGH);
-		gpio_write(GPIO_LINE_DOWN, GPIO_LOW);
-		gpio_write(GPIO_LINE_DOWN_TOO, GPIO_LOW);
+	if (shows_power) {
+		gpio_write(GPIO_SHOW_ON, GPIO_HIGH);
+		gpio_write(GPIO_SHOW_OFF, GPIO_LOW);
+		gpio_write(GPIO_SHOW_OFF_TOO, GPIO_LOW);
 	}
 }
 
@@ -290,14 +290,14 @@ power_get_readings(u_int16_t *values, int count)
 }
 
 int
-power_set_alternate(unsigned int value)
+power_set_suspending(unsigned int value)
 {
 	int result = -1;
 
 	pthread_mutex_lock(&state_mutex);
 	if (value <= 1) {
 		result = 0;
-		alternate = value;
+		suspending = value;
 	}
 	pthread_mutex_unlock(&state_mutex);
 	return result;
@@ -349,9 +349,9 @@ power_stop(void)
 	return result;
 }
 
-/* these boards are reset whenever the line falls */
+/* these boards are reset whenever their power falls */
 int
-power_board_needs_reset(void)
+power_board_resets_when_off(void)
 {
 	int hw_info;
 
@@ -372,7 +372,7 @@ power_board_needs_reset(void)
 int
 power_reset_is_held(void)
 {
-	if (power_board_needs_reset())
+	if (power_board_resets_when_off())
 		return 1;
 	return reset_held;
 }
@@ -461,19 +461,19 @@ power_sensor_thread(void *argument)
 		sleep(1);
 }
 
-/* the signal of an edge on the line: the line thread does the rest */
+/* the signal of an edge on the power line: the line thread does the rest */
 void
 power_line_changed(int signal)
 {
 	if ((++line_edges & 1) == 0)
-		power_show_line_down();
+		power_show_off();
 	else
-		power_show_line_up();
+		power_show_on();
 }
 
-/* the first boards: a target found with its line up is reset, shortly */
+/* the first boards: a target found on is reset, shortly */
 void
-power_reset_if_line_up(unsigned int board_id)
+power_reset_if_on(unsigned int board_id)
 {
 	char text[LOG_LINE_SIZE];
 	char level[] = "\0";
@@ -531,14 +531,14 @@ power_boot(void)
 }
 
 int
-power_init(unsigned int board_id, char is_disabled, char does_show_line, int boot)
+power_init(unsigned int board_id, char is_disabled, char does_show_power, int boot)
 {
 	disabled = is_disabled;
-	shows_line = does_show_line;
-	state = POWER_STATE_IDLE;
+	shows_power = does_show_power;
+	state = POWER_STATE_OFF;
 	settle_pending = 0;
 	os_open_signalled(GPIO_DEVICE, power_line_changed);
-	power_reset_if_line_up(board_id);
+	power_reset_if_on(board_id);
 	pthread_mutex_init(&state_mutex, NULL);
 	pthread_mutex_init(&request_mutex, NULL);
 	battery_init();
@@ -557,7 +557,7 @@ power_handle_starting(unsigned int event)
 	case POWER_EVENT_SHUT_DOWN:
 		power_shut_down();
 		break;
-	case POWER_EVENT_STARTED:
+	case POWER_EVENT_START_TIMEOUT:
 		break;
 	case POWER_EVENT_RESET:
 		power_reset();
@@ -565,46 +565,46 @@ power_handle_starting(unsigned int event)
 	default:
 		return -1;
 	}
-	set_state(POWER_STATE_IDLE);
+	set_state(POWER_STATE_OFF);
 	return 0;
 }
 
 int
-power_handle_settling_start(unsigned int event)
+power_handle_off_settling_start(unsigned int event)
 {
 	if (event != POWER_EVENT_SETTLED)
 		return -1;
 	if (main_target_down()) {
-		set_state(POWER_STATE_IDLE);
+		set_state(POWER_STATE_OFF);
 	} else if (power_start() == 0) {
 		set_state(POWER_STATE_STARTING);
 	} else {
 		retry_pending = 1;
-		set_state(POWER_STATE_WAITING);
+		set_state(POWER_STATE_START_WAITING);
 	}
 	return 0;
 }
 
 int
-power_handle_settling(unsigned int event)
+power_handle_off_settling(unsigned int event)
 {
 	int result;
 
 	if (event != POWER_EVENT_START) {
 		result = -1;
 		if (event == POWER_EVENT_SETTLED) {
-			set_state(POWER_STATE_IDLE);
+			set_state(POWER_STATE_OFF);
 			result = 0;
 		}
 	} else {
-		set_state(POWER_STATE_SETTLING_START);
+		set_state(POWER_STATE_OFF_SETTLING_START);
 		result = 0;
 	}
 	return result;
 }
 
 int
-power_handle_idle(unsigned int event)
+power_handle_off(unsigned int event)
 {
 	if (event == POWER_EVENT_RESET) {
 		power_reset();
@@ -622,35 +622,35 @@ power_handle_idle(unsigned int event)
 		set_state(POWER_STATE_STARTING);
 	} else {
 		retry_pending = 1;
-		set_state(POWER_STATE_WAITING);
+		set_state(POWER_STATE_START_WAITING);
 	}
 	return 0;
 }
 
 int
-power_handle_line_up_stopped(unsigned int event)
+power_handle_on_stopping(unsigned int event)
 {
-	if (event != POWER_EVENT_LINE_DOWN)
+	if (event != POWER_EVENT_POWERED_OFF)
 		return -1;
 	settle_pending = 1;
-	set_state(POWER_STATE_SETTLING);
+	set_state(POWER_STATE_OFF_SETTLING);
 	return 0;
 }
 
 int
-power_handle_alternate_starting(unsigned int event)
+power_handle_resuming(unsigned int event)
 {
-	return power_handle_started(event);
+	return power_handle_start_ending(event);
 }
 
 int
-power_handle_started(unsigned int event)
+power_handle_start_ending(unsigned int event)
 {
 	switch (event) {
 	case POWER_EVENT_SHUT_DOWN:
 		power_shut_down();
 		break;
-	case POWER_EVENT_STARTED:
+	case POWER_EVENT_START_TIMEOUT:
 		break;
 	case POWER_EVENT_RESET:
 		power_reset();
@@ -658,13 +658,13 @@ power_handle_started(unsigned int event)
 	default:
 		return -1;
 	}
-	set_state(POWER_STATE_IDLE);
+	set_state(POWER_STATE_OFF);
 	return 0;
 }
 
-/* what is asked while the line is up stops the target, and is done when the line falls */
+/* what is asked of a target that is on stops it, and is done when its power falls */
 int
-power_handle_line_up(unsigned int event)
+power_handle_on(unsigned int event)
 {
 	switch (event) {
 	case POWER_EVENT_RESET:
@@ -678,23 +678,23 @@ power_handle_line_up(unsigned int event)
 	default:
 		return -1;
 	}
-	set_state(POWER_STATE_LINE_UP_STOPPED);
+	set_state(POWER_STATE_ON_STOPPING);
 	power_stop();
 	return 0;
 }
 
 int
-power_handle_alternate_waiting(unsigned int event)
+power_handle_resume_waiting(unsigned int event)
 {
 	if (event != POWER_EVENT_RETRY)
 		return -1;
-	set_state(POWER_STATE_ALTERNATE_STARTING);
+	set_state(POWER_STATE_RESUMING);
 	power_start();
 	return 0;
 }
 
 int
-power_handle_waiting(unsigned int event)
+power_handle_start_waiting(unsigned int event)
 {
 	if (event != POWER_EVENT_RETRY)
 		return -1;
@@ -704,16 +704,16 @@ power_handle_waiting(unsigned int event)
 }
 
 int
-power_handle_alternate_idle(unsigned int event)
+power_handle_suspended(unsigned int event)
 {
 	if (event == POWER_EVENT_RESET) {
 		power_reset();
-		set_state(POWER_STATE_IDLE);
+		set_state(POWER_STATE_OFF);
 		return 0;
 	}
 	if (event == POWER_EVENT_SHUT_DOWN) {
 		power_shut_down();
-		set_state(POWER_STATE_IDLE);
+		set_state(POWER_STATE_OFF);
 		return 0;
 	}
 	if (event != POWER_EVENT_START)
@@ -721,16 +721,17 @@ power_handle_alternate_idle(unsigned int event)
 	if (main_target_down())
 		return -1;
 	if (power_start() == 0) {
-		set_state(POWER_STATE_ALTERNATE_STARTING);
+		set_state(POWER_STATE_RESUMING);
 	} else {
 		retry_pending = 1;
-		set_state(POWER_STATE_ALTERNATE_WAITING);
+		set_state(POWER_STATE_RESUME_WAITING);
 	}
 	return 0;
 }
 
 /*
- * An event goes to the state's handler; the line's edges are taken in every state.
+ * An event goes to the state's handler; the power line's edges are taken in every
+ * state: on, and off or suspended as the target said before.
  * main is told when the state changed.
  */
 int
@@ -745,35 +746,35 @@ power_event(unsigned int event)
 	before = state;
 	pthread_mutex_lock(&state_mutex);
 	switch (state) {
-	case POWER_STATE_LINE_UP:
-		result = power_handle_line_up(event);
+	case POWER_STATE_ON:
+		result = power_handle_on(event);
 		break;
-	case POWER_STATE_IDLE:
-		result = power_handle_idle(event);
+	case POWER_STATE_OFF:
+		result = power_handle_off(event);
 		break;
-	case POWER_STATE_SETTLING:
-		result = power_handle_settling(event);
+	case POWER_STATE_OFF_SETTLING:
+		result = power_handle_off_settling(event);
 		break;
-	case POWER_STATE_SETTLING_START:
-		result = power_handle_settling_start(event);
+	case POWER_STATE_OFF_SETTLING_START:
+		result = power_handle_off_settling_start(event);
 		break;
-	case POWER_STATE_ALTERNATE_IDLE:
-		result = power_handle_alternate_idle(event);
+	case POWER_STATE_SUSPENDED:
+		result = power_handle_suspended(event);
 		break;
 	case POWER_STATE_STARTING:
 		result = power_handle_starting(event);
 		break;
-	case POWER_STATE_LINE_UP_STOPPED:
-		result = power_handle_line_up_stopped(event);
+	case POWER_STATE_ON_STOPPING:
+		result = power_handle_on_stopping(event);
 		break;
-	case POWER_STATE_ALTERNATE_STARTING:
-		result = power_handle_alternate_starting(event);
+	case POWER_STATE_RESUMING:
+		result = power_handle_resuming(event);
 		break;
-	case POWER_STATE_WAITING:
-		result = power_handle_waiting(event);
+	case POWER_STATE_START_WAITING:
+		result = power_handle_start_waiting(event);
 		break;
-	case POWER_STATE_ALTERNATE_WAITING:
-		result = power_handle_alternate_waiting(event);
+	case POWER_STATE_RESUME_WAITING:
+		result = power_handle_resume_waiting(event);
 		break;
 	default:
 		result = -1;
@@ -781,16 +782,16 @@ power_event(unsigned int event)
 	}
 	handled = true;
 	if (result != 0) {
-		if (event == POWER_EVENT_LINE_UP) {
+		if (event == POWER_EVENT_POWERED_ON) {
 			result = 0;
-			set_state(POWER_STATE_LINE_UP);
-		} else if (event == POWER_EVENT_LINE_DOWN) {
+			set_state(POWER_STATE_ON);
+		} else if (event == POWER_EVENT_POWERED_OFF) {
 			result = 0;
-			if (alternate == 0) {
+			if (suspending == 0) {
 				settle_pending = 1;
-				set_state(POWER_STATE_SETTLING);
-			} else if (alternate == 1) {
-				set_state(POWER_STATE_ALTERNATE_IDLE);
+				set_state(POWER_STATE_OFF_SETTLING);
+			} else if (suspending == 1) {
+				set_state(POWER_STATE_SUSPENDED);
 			}
 		} else {
 			handled = false;
@@ -803,8 +804,8 @@ power_event(unsigned int event)
 }
 
 /*
- * Each edge of the line, in turn: when the line falls, what was held is done and the
- * target's state settles; when it rises, the target is taken as gone.
+ * Each edge of the power line, in turn: when it falls, what was held is done and the
+ * target's state settles; when it rises, the target is on.
  */
 void
 power_line_thread(void *argument)
@@ -816,20 +817,20 @@ power_line_thread(void *argument)
 
 		for (; seen != edges; seen++) {
 			pthread_mutex_lock(&request_mutex);
-			line_up = line_up != 1;
-			log_line(LOG_FILE_POWER, 780, "%08x %08x %08x %08x\n", line_up, seen,
+			powered = powered != 1;
+			log_line(LOG_FILE_POWER, 780, "%08x %08x %08x %08x\n", powered, seen,
 			    edges);
-			if (line_up == 0) {
-				if (power_board_needs_reset() || reset_held) {
+			if (powered == 0) {
+				if (power_board_resets_when_off() || reset_held) {
 					power_reset();
 					reset_held = 0;
 				} else if (shutdown_held) {
 					power_shut_down();
 					shutdown_held = 0;
 				}
-				power_event(POWER_EVENT_LINE_DOWN);
-			} else if (line_up == 1) {
-				power_event(POWER_EVENT_LINE_UP);
+				power_event(POWER_EVENT_POWERED_OFF);
+			} else if (powered == 1) {
+				power_event(POWER_EVENT_POWERED_ON);
 			}
 			pthread_mutex_unlock(&request_mutex);
 		}
@@ -838,7 +839,7 @@ power_line_thread(void *argument)
 }
 
 /*
- * The waits of the states: a second after the line fell, a second after a start, and,
+ * The waits of the states: a second after the power fell, a second after a start, and,
  * after a start that failed, until the target is down (a second at most).
  */
 void
@@ -872,7 +873,7 @@ power_timer_thread(void *argument)
 				usleep(POLL);
 				if (polls >= POLLS) {
 					log_code(text, LOG_FILE_POWER, 540);
-					power_event(POWER_EVENT_STARTED);
+					power_event(POWER_EVENT_START_TIMEOUT);
 				}
 				pthread_mutex_lock(&state_mutex);
 				current = state;
