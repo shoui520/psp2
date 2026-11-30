@@ -16,14 +16,6 @@ const char *tsmp_prefixes[TSMP_DOMAINS + 1] = {
 
 static char prefixed_name[TSMP_NAME_ROOM];
 
-/* the value of a key, after its name */
-static inline struct tsmp_value *
-tsmp_key_value(u_int32_t *key)
-{
-	return (struct tsmp_value *)tsmp_word_at(key,
-	    ((key[KEY_NAME_SIZE] + 3) & ~3) + KEY_VALUE_WORD * sizeof(key[0]));
-}
-
 /* the domain whose prefix a name of `size' bytes starts with, and the prefix's length */
 static inline unsigned int
 tsmp_domain_of(const void *name, size_t size, size_t *prefix_length)

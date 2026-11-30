@@ -461,6 +461,14 @@ int tsmp_send_word_bytes(int handle, u_int32_t id_first, u_int32_t id_second,
     u_int32_t word, size_t size, const void *bytes, u_int8_t type, u_int8_t code);
 int tsmp_send_cp_sw_info(int handle, u_int32_t id_first, u_int32_t id_second,
     u_int32_t result, u_int32_t count, const void *keys, size_t size);
+/* the value of a key, after its name */
+static inline struct tsmp_value *
+tsmp_key_value(u_int32_t *key)
+{
+	return (struct tsmp_value *)tsmp_word_at(key,
+	    ((key[KEY_NAME_SIZE] + 3) & ~3) + KEY_VALUE_WORD * sizeof(key[0]));
+}
+
 int tsmp_receive_message(int handle, unsigned int type, unsigned int code,
     u_int32_t id_first, u_int32_t id_second, u_int32_t *body, size_t size);
 
