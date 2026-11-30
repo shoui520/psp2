@@ -564,6 +564,141 @@
  __END_DECLS
  
  #endif /* !_UTMP_H_ */
+--- a/lib/csu/arm_elf/crt0.c
++++ b/lib/csu/arm_elf/crt0.c
+@@ -40,45 +40,28 @@
+ 
+ #include "common.h"
+ 
+-extern	void		_start(void);
+-	void		___start(int, char *[], char *[], struct ps_strings *,
+-				const Obj_Entry *, void (*)(void));
+-
+-__asm("	.text			\n"
+-"	.align	0		\n"
+-"	.globl	_start		\n"
+-"	.globl	__start		\n"
+-"_start:			\n"
+-"__start:			\n"
+-"	mov	r5, r2		/* cleanup */		\n"
+-"	mov	r4, r1		/* obj_main */		\n"
+-"	mov	r3, r0		/* ps_strings */	\n"
+-"	/* Get argc, argv, and envp from stack */	\n"
+-"	ldr	r0, [sp, #0x0000]	\n"
+-"	add	r1, sp, #0x0004		\n"
+-"	add	r2, r1, r0, lsl #2	\n"
+-"	add	r2, r2, #0x0004		\n"
+-"\n"
+-"	/* Ensure the stack is properly aligned before calling C code. */\n"
+-"	bic	sp, sp, #" ___STRING(STACKALIGNBYTES) "	\n"
+-"	sub	sp, sp, #8	\n"
+-"	str	r5, [sp, #4]	\n"
+-"	str	r4, [sp, #0]	\n"
+-"\n"
+-"	b	" ___STRING(_C_LABEL(___start)) " ");
++/*
++ * libsonyc: the library has ___start() itself. A program's own start code (crt1.o) takes
++ * the arguments off the stack and passes them on with the dynamic linker's object and
++ * cleanup function, the program's main() and the functions that run its constructors and
++ * destructors; a function to call before those is passed last, and may be none.
++ */
++	void		___start(int, char *[], char *[], const Obj_Entry *,
++				void (*)(void), int (*)(int, char *[], char *[]),
++				void (*)(void), void (*)(void), void (*)(void));
+ 
+ #if defined(LIBC_SCCS) && !defined(lint)
+ __RCSID("$NetBSD: crt0.c,v 1.6 2002/01/01 01:31:06 thorpej Exp $");
+ #endif /* LIBC_SCCS and not lint */
+ 
+ void
+-___start(int argc, char **argv, char **envp, struct ps_strings *ps_strings,
+-	const Obj_Entry *obj, void (*cleanup)(void))
++___start(int argc, char **argv, char **envp, const Obj_Entry *obj,
++	void (*cleanup)(void), int (*main)(int, char *[], char *[]),
++	void (*init)(void), void (*fini)(void), void (*before_init)(void))
+ {
+ 	char *ap;
+ 
+  	environ = envp;
+-	__ps_strings = ps_strings;
+ 
+ 	if ((ap = argv[0])) {
+ 		if ((__progname = _strrchr(ap, '/')) == NULL)
+@@ -87,25 +70,18 @@
+ 			++__progname;
+ 	}
+ 
+-#ifdef	DYNAMIC
+-	/* ld(1) convention: if DYNAMIC = 0 then statically linked */
+-#ifdef	stupid_gcc
+-	if (&_DYNAMIC)
+-#else
+-	if ( ({volatile caddr_t x = (caddr_t)&_DYNAMIC; x; }) )
+-#endif
+-                _rtld_setup(cleanup, obj);
+-#endif	/* DYNAMIC */
+-
+-#ifdef MCRT0
+-	atexit(_mcleanup);
+-	monstartup((u_long)&_eprol, (u_long)&_etext);
+-#endif	/* MCRT0 */
++	/* libsonyc: the allocator and the thread library's stubs first */
++	initialize_malloc();
++	__libc_thr_initialize();
+ 
+-	atexit(_fini);
+-	_init();
++	_rtld_setup(cleanup, obj);
++
++	if (before_init)
++		before_init();
++
++	atexit(fini);
++	init();
+ 
+-__asm("__callmain:");		/* Defined for the benefit of debuggers */
+ 	exit(main(argc, argv, envp));
+ }
+ 
+--- a/lib/csu/common_elf/common.h
++++ b/lib/csu/common_elf/common.h
+@@ -35,8 +35,6 @@
+  */
+ 
+ #include <sys/types.h>
+-#include <sys/exec.h>
+-#include <sys/syscall.h>
+ 
+ #include <stdlib.h>
+ #ifdef DYNAMIC
+@@ -53,9 +51,11 @@
+ typedef void Obj_Entry;
+ #endif
+ 
+-extern int	__syscall(quad_t, ...);
+-#define	_exit(v)	__syscall(SYS_exit, (v))
+-#define	write(fd, s, n)	__syscall(SYS_write, (fd), (s), (n))
++/* libsonyc: the library's own write() and _exit() */
++#include <unistd.h>
++
++extern void	initialize_malloc(void);
++extern void	__libc_thr_initialize(void);
+ 
+ #define	_FATAL(str)				\
+ do {						\
+@@ -67,7 +67,6 @@
+ 
+ char	**environ;
+ char	*__progname = "";
+-struct ps_strings *__ps_strings = 0;
+ 
+ extern void	_init(void);
+ extern void	_fini(void);
+@@ -91,4 +90,3 @@
+ extern unsigned char _etext, _eprol;
+ #endif /* MCRT0 */
+ 
+-int main(int, char **, char **);
 --- a/lib/libc/arch/arm/SYS.h
 +++ b/lib/libc/arch/arm/SYS.h
 @@ -35,30 +35,57 @@

@@ -21,7 +21,8 @@ LIBC31 := \
 	inet/inet_network.c inet/inet_ntoa.c inet/inet_ntop.c inet/inet_pton.c inet/nsap_addr.c \
 	isc/assertions.c isc/ev_streams.c isc/ev_timers.c locale/__mb_cur_max.c \
 	locale/aliasname.c locale/ctypeio.c locale/localeconv.c locale/multibyte_sb.c \
-	locale/setlocale.c locale/setlocale1.c locale/setlocale32.c nameser/ns_name.c \
+	locale/setlocale.c locale/setlocale1.c locale/setlocale32.c md/md5c.c \
+	nameser/ns_name.c \
 	nameser/ns_netint.c nameser/ns_parse.c nameser/ns_print.c nameser/ns_samedomain.c \
 	nameser/ns_ttl.c net/__cmsg_alignbytes.c net/base64.c net/getaddrinfo.c net/getnameinfo.c \
 	net/getnetent.c net/getprotobyname.c net/getprotobyname_r.c net/getprotobynumber.c \

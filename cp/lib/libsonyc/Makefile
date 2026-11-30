@@ -74,7 +74,7 @@ INCDIRS := include: include/arpa:arpa include/rpc:rpc include/rpcsvc:rpcsvc sys/
 	sys/arch/arm/include:arm sys/arch/arm/include/arm32:arm/arm32 \
 	sys/arch/evbarm/include:machine
 # sys/sys/Makefile's INCSYMLINKS, for the headers there are
-INCSYMLINKS := fcntl.h poll.h stdint.h syslog.h termios.h
+INCSYMLINKS := fcntl.h md5.h poll.h stdint.h syslog.h termios.h
 # and the machine's headers NetBSD links there
 MACHINESYMLINKS := float.h stdarg.h varargs.h
 # the headers taken from NetBSD 4.0, which the library's sources of that release and of
@@ -93,7 +93,7 @@ headers: $(INC)/.installed
 # the pristine files copied over whatever an earlier run patched, then Sony's changes
 $(SRC)/.patched: netbsd-3.1-libsonyc.patch
 	mkdir -p $(SRC)
-	cp -a $(NETBSD)/include $(NETBSD)/sys $(NETBSD)/lib $(SRC)/
+	cp -a $(NETBSD)/include $(NETBSD)/sys $(NETBSD)/lib $(NETBSD)/libexec $(SRC)/
 	for c in $(COPIES64); do \
 		cp $(SRC)/lib/libc/$${c%%:*} $(SRC)/lib/libc/$${c#*:} || exit 1; \
 	done
@@ -160,6 +160,15 @@ endef
 $(foreach s,$(LIBC31),$(eval $(call LIBC_RULE,$(SRC),$(LIBC_INCLUDES_31),$(s))))
 $(foreach s,$(LIBC40),$(eval $(call LIBC_RULE,$(SRC40),$(LIBC_INCLUDES_40),$(s))))
 
+# ___start(): NetBSD's start code, which the library has itself. Compiled a function at a
+# time: the library has the file's functions in the source's order and _strrchr() called.
+$(OBJ)/crt0.o: $(SRC)/.patched $(INC)/.installed
+	@mkdir -p $(OBJ)
+	cd $(SRC)/lib/csu/arm_elf && $(CC) $(LIBC_CFLAGS) -fno-unit-at-a-time -DDYNAMIC \
+		-DELFSIZE=32 -I../common_elf -I$(SRC)/libexec/ld.elf_so $(LIBC_INCLUDES_31) \
+		-c crt0.c -o $@
+LIBC_OBJS += $(OBJ)/crt0.o
+
 # a source of NetBSD-current: the private headers of its folder that the tree lacks are the
 # releases'
 define LIBCCUR_RULE
@@ -192,18 +201,19 @@ LIBC_OBJS += $(OBJ)/malloc.o
 # <sysdep.h> for the calls they make in line (sonylibc/sys/glibc, over glibc's ARM headers)
 SONYLIBC := allocrtsig.c brk.c clock.c clock_nanosleep.c closedir.c dprintf.c endpwent.c \
 	endspent.c error.c execve.c fcntl.c fgetgrent_r.c fgetpwent_r.c fgetspent_r.c \
-	fpathconf.c fstat.c fstat64.c ftruncate64.c fts64.c getdents.c getdents64.c \
-	getdomainname.c gethostbyname2_r.c gethostname.c getpagesize.c getpriority.c \
-	getproto_r.c getpwnam.c getpwuid.c getrpcbynumber_r.c getserv_r.c getspnam.c innetgr.c \
-	ioctl.c itoa_digits.c keyctl.c lseek64.c lstat.c lstat64.c mkfifo.c mknod.c mmap64.c \
-	mntent.c mq_close.c mq_getattr.c mq_open.c mq_unlink.c msgctl.c msgrcv.c msgsnd.c \
-	nftw64.c open64.c opendir.c pathconf.c phys_pages.c prctl.c pread.c pread64.c \
-	profile_func.c pty.c putgrent.c putpwent.c putspent.c pwrite.c pwrite64.c readdir.c \
-	readdir64.c readdir_r.c readv.c reboot.c rewinddir.c sbrk.c seekdir.c semctl.c \
-	setegid.c seteuid.c shmctl.c sigpending.c sigprocmask.c sigqueue.c sigqueue_aio.c \
-	sigsetmask.c sigsuspend.c sigtimedwait.c sigwait.c sigwaitinfo.c sleep.c sseek64.c \
-	stat.c stat64.c statfs64.c stime.c stpcpy.c strchrnul.c strndup.c strnlen.c sysconf.c \
-	telldir.c termios.c ttyname.c umount.c usleep.c utmp_lock.c
+	fpathconf.c fpgetround.c fstat.c fstat64.c ftruncate64.c fts64.c getdents.c \
+	getdents64.c getdomainname.c gethostbyname2_r.c gethostname.c getpagesize.c \
+	getpriority.c getproto_r.c getpwnam.c getpwuid.c getrpcbynumber_r.c getserv_r.c \
+	getspnam.c innetgr.c ioctl.c itoa_digits.c keyctl.c lseek64.c lstat.c lstat64.c \
+	mkfifo.c mknod.c mmap64.c mntent.c mq_close.c mq_getattr.c mq_open.c mq_unlink.c \
+	msgctl.c msgrcv.c msgsnd.c nftw64.c open64.c opendir.c pathconf.c phys_pages.c prctl.c \
+	pread.c pread64.c profile_func.c pty.c putgrent.c putpwent.c putspent.c pwrite.c \
+	pwrite64.c readdir.c readdir64.c readdir_r.c readv.c reboot.c rewinddir.c sbrk.c \
+	seekdir.c semctl.c setegid.c seteuid.c shmctl.c sigpending.c sigprocmask.c sigqueue.c \
+	sigqueue_aio.c sigsetmask.c sigsuspend.c sigtimedwait.c sigwait.c sigwaitinfo.c \
+	sleep.c sseek64.c stat.c stat64.c statfs64.c stime.c stpcpy.c strchrnul.c strndup.c \
+	strnlen.c sysconf.c telldir.c termios.c tls_get_addr.c ttyname.c umount.c usleep.c \
+	utmp_lock.c
 define SONYLIBC_RULE
 $(OBJ)/$(basename $(1)).o: sonylibc/$(1) $(wildcard sonylibc/*.h sonylibc/sys/*.h sonylibc/sys/glibc/*.h) \
 		$(SRC)/.patched $(SRC40)/.patched $(SRCGLIBC)/.patched $(INC)/.installed

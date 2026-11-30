@@ -29,6 +29,18 @@ Upstream: the NetBSD 3.1 release, `src.tgz` (`NetBSD-3.1/source/sets/src.tgz`, s
 and `syssrc.tgz` (sha256 1de6647d340f05e10a61118e445ed11d259b02988b100c7e15bd08caff7ba9c6, MD5
 e9b22e7fe68e57f3e690f3b58b343146) for `sys`. Files unchanged.
 
+Also from `src.tgz`, for code the library has without a revision string in `.ident`:
+`lib/libc/md/md5c.c` (MD5, at the library's bytes; nothing in the library calls it and it
+exports none of it) with its header `sys/sys/md5.h` (from `syssrc.tgz`; installed as `md5.h`
+too, as NetBSD's build links it), and the start code the library has itself, `___start()`:
+`lib/csu/arm_elf/crt0.c` with `lib/csu/common_elf/common.c` and `common.h`, the dynamic
+linker's `libexec/ld.elf_so/rtld.h` and `rtldenv.h` they include, and `elf_machdep.h` of
+`sys/arch/arm/include` and `sys/arch/evbarm/include` (from `syssrc.tgz`). The patch gives the
+start code the library's form: `___start()` takes the program's `main()` and the functions
+that run its constructors and destructors as arguments, starts the allocator and the thread
+stubs, and uses the library's `write()` and `_exit()`; `_start` itself is in the programs'
+`crt1.o` (`cp/lib/libsonyc/csu/start.S`).
+
 Kept: those files. Left out: every other file of the release.
 
 Built by `cp/lib/libsonyc/Makefile`, which installs the headers as NetBSD's build does and
