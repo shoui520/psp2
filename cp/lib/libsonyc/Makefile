@@ -28,8 +28,9 @@
 #                WITH_RUNE, the time code's ALL_STATE). rpc/rpcb_prot.h is rpcgen's, from
 #                rpcb_prot.x, as in NetBSD's build.
 #
-#                sonylibc/ holds the library's own sources: so far fts64.c and nftw64.c,
-#                NetBSD's fts.c and nftw.c compiled again for struct stat64.
+#                sonylibc/ holds the library's own sources: so far fts64.c and nftw64.c
+#                (NetBSD's fts.c and nftw.c compiled again for struct stat64) and the
+#                directory functions for Linux (opendir.c to telldir.c).
 #
 #                The allocator is FreeBSD's (contrib/cp/freebsd-current-20081201: malloc.c
 #                with rb.h), with Sony's port to the library (freebsd-current-libsonyc.patch).
@@ -177,7 +178,8 @@ $(OBJ)/malloc.o: $(SRCFREEBSD)/.patched $(SRC)/.patched $(SRC40)/.patched $(INC)
 LIBC_OBJS += $(OBJ)/malloc.o
 
 # the library's own sources, with NetBSD 4.0's private headers before 3.1's
-SONYLIBC := fts64.c nftw64.c
+SONYLIBC := closedir.c fts64.c nftw64.c opendir.c readdir.c readdir_r.c rewinddir.c seekdir.c \
+	telldir.c
 define SONYLIBC_RULE
 $(OBJ)/$(basename $(1)).o: sonylibc/$(1) $(wildcard sonylibc/*.h) $(SRC)/.patched \
 		$(SRC40)/.patched $(INC)/.installed

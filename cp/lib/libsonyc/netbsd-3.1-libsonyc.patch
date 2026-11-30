@@ -15,6 +15,49 @@
  # endif /* !__STDC__ */
  #endif /* NDEBUG */
  
+--- a/include/dirent.h
++++ b/include/dirent.h
+@@ -51,30 +51,24 @@
+ 
+ #if defined(_NETBSD_SOURCE)
+ 
+-/* definitions for library routines operating on directories. */
+-#define	DIRBLKSIZ	1024
++/*
++ * libsonyc: the stream of the library's directory functions, laid out as the GNU C
++ * library's (2.3): the entries getdents() read follow the structure.
++ */
++#include <pthread_types.h>
+ 
+-/* structure describing an open directory. */
+ struct _dirdesc {
+ 	int	dd_fd;		/* file descriptor associated with directory */
+-	long	dd_loc;		/* offset in current buffer */
+-	long	dd_size;	/* amount of data returned by getdents */
+ 	char	*dd_buf;	/* data buffer */
+-	int	dd_len;		/* size of data buffer */
+-	off_t	dd_seek;	/* magic cookie returned by getdents */
+-	long	dd_rewind;	/* magic cookie for rewinding */
+-	int	dd_flags;	/* flags for readdir */
+-	void	*dd_lock;	/* lock for concurrent access */
++	size_t	dd_len;		/* size of data buffer */
++	size_t	dd_size;	/* amount of data returned by getdents */
++	size_t	dd_loc;		/* offset in current buffer */
++	off_t	dd_seek;	/* where the entry after the last one read is */
++	pthread_mutex_t dd_lock;	/* lock for concurrent access */
+ };
+ 
+ #define	dirfd(dirp)	((dirp)->dd_fd)
+ 
+-/* flags for __opendir2() */
+-#define DTF_HIDEW	0x0001	/* hide whiteout entries */
+-#define DTF_NODUP	0x0002	/* don't return duplicate names */
+-#define DTF_REWIND	0x0004	/* rewind after reading union stack */
+-#define __DTF_READALL	0x0008	/* everything has been read */
+-
+ #include <sys/null.h>
+ 
+ #endif
 --- a/include/errno.h
 +++ b/include/errno.h
 @@ -50,8 +50,8 @@
@@ -2623,7 +2666,7 @@
  #define	O_RDONLY	0x00000000	/* open for reading only */
  #define	O_WRONLY	0x00000001	/* open for writing only */
  #define	O_RDWR		0x00000002	/* open for reading and writing */
-@@ -78,25 +78,25 @@
+@@ -78,25 +78,26 @@
  #define	FREAD		0x00000001
  #define	FWRITE		0x00000002
  #endif
@@ -2647,6 +2690,7 @@
 -#define	O_NOFOLLOW	0x00000100	/* don't follow symlinks on the last */
 +#define	O_NOFOLLOW	0x00008000	/* don't follow symlinks on the last */
  					/* path component */
++#define	O_DIRECTORY	0x00004000	/* libsonyc: fail if not a directory */
  #endif
 -#define	O_CREAT		0x00000200	/* create if nonexistent */
 -#define	O_TRUNC		0x00000400	/* truncate to zero length */
@@ -2657,7 +2701,7 @@
  
  #if (_POSIX_C_SOURCE - 0) >= 199309L || (_XOPEN_SOURCE - 0) >= 500 || \
      defined(_NETBSD_SOURCE)
-@@ -164,12 +164,12 @@
+@@ -164,12 +165,12 @@
  #define	F_SETFL		4		/* set file status flags */
  #if (_POSIX_C_SOURCE - 0) >= 200112L || (_XOPEN_SOURCE - 0) >= 500 || \
      defined(_NETBSD_SOURCE)
@@ -2675,7 +2719,7 @@
  #if defined(_NETBSD_SOURCE)
  #define	F_CLOSEM	10		/* close all fds >= to the one given */
  #define	F_MAXFD		11		/* return the max open fd */
-@@ -262,6 +262,7 @@
+@@ -262,6 +263,7 @@
  
  __BEGIN_DECLS
  int	open(const char *, int, ...);
