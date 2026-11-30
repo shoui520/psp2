@@ -17,6 +17,20 @@
 #include "tsmp.h"
 #include "ttyp.h"
 
+/* the CP's own update */
+#define UPDATE_NONE		0
+#define UPDATE_TRANSFERRING	1
+#define UPDATE_TRANSFERRED	2	/* the package is whole, and written to its file */
+#define UPDATE_UPDATING		3
+#define UPDATE_DONE		4
+#define UPDATE_SWITCHED		5	/* the new bank is the active one */
+#define UPDATE_FAILED		6
+
+/* the CP's own restart */
+#define RESTART_NONE		2
+#define RESTART_WAITING		3	/* until the target is off, or the deadline */
+#define RESTART_NOW		4
+
 int handlers_update_check_idle(void);
 int handlers_get_restart_argument(void);
 int handlers_get_update_phase(void);
@@ -68,7 +82,7 @@ int handle_cpup_get_progress(int handle, struct cpup_word *request);
 int handle_powerp_list_parameters(int handle, struct powerp_request *request);
 int handle_dcmp_status_protocol(int handle, struct dcmp_protocol_status *status);
 int handlers_start_target(int locked);
-int handlers_get_restart_phase(void);
+int handlers_get_restart_phase(int);
 int handle_tsmp_event_log_get_time(int handle, struct tsmp_request *request);
 int handlers_ask_target(int handle, u_int32_t control);
 int handlers_power_off_target(void);

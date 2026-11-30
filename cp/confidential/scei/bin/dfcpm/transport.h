@@ -80,6 +80,12 @@ struct transport_host {
 typedef int (*transport_entry_t)(const struct transport **transport,
     const struct transport_host *host);
 
+/* the transports there are: each is given to transport_register() */
+int tcp_entry(const struct transport **transport, const struct transport_host *host);
+int usb_entry(const struct transport **transport, const struct transport_host *host);
+int sdio_entry(const struct transport **transport, const struct transport_host *host);
+int serial_entry(const struct transport **transport, const struct transport_host *host);
+
 int transport_start(int port, const char *path, int number);
 void transport_stop(int port);
 int transport_set_byte(int port, transport_byte_t byte);

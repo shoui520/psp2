@@ -11,6 +11,7 @@
 
 #include "bootparam.h"
 #include "deci_settings.h"
+#include "main.h"
 #include "settings_cache.h"
 #include "tsmp.h"
 
@@ -24,29 +25,6 @@
 #define SETTING_BOOTPARAM \
 	{ DECI_SETTINGS_BOOTPARAM, TSMP_VALUE_BYTES, BOOTPARAM_KEY, \
 	    deci_settings_apply_bootparam, 0 }
-
-/* what main_get_setting() gives the settings by */
-#define MAIN_USBDIRECT		1
-#define MAIN_LOG_VIA_CTTYP	2
-#define MAIN_LOG_VIA_NTTYP	3
-#define MAIN_TIMER_EN		4
-#define MAIN_DL_RECOVERY	5
-#define MAIN_BOOTPARAM_STATUS	6
-
-/* main's, until main is written */
-const void *main_get_bootparam(void);
-void main_set_usbdirect(int on);
-void main_set_log_via_cttyp(int on);
-void main_set_log_via_nttyp(int on);
-u_int32_t main_get_bootparam_status(void);
-void main_set_timer_en(int on);
-int main_env_get(const char *name, char *text, int size);
-void main_set_dl_recovery(int on);
-void main_env_set(const char *name, const char *text);
-void main_clear_cache(int all);
-int main_before_start(void);
-u_int32_t main_get_setting(int which);
-void main_set_bootparam(const void *bytes);
 
 struct setting {
 	int domain;

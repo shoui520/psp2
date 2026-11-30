@@ -6,11 +6,6 @@
 
 #include "text.h"
 
-int tcp_entry(const struct transport **transport, const struct transport_host *manager);
-int usb_entry(const struct transport **transport, const struct transport_host *manager);
-int sdio_entry(const struct transport **transport, const struct transport_host *manager);
-int serial_entry(const struct transport **transport, const struct transport_host *manager);
-
 static inline const int &
 smaller(const int &first, const int &second)
 {

@@ -8,13 +8,11 @@
 #include <string.h>
 
 #include "bootparam.h"
+#include "main.h"
 #include "tsmp.h"
 
 #define BIT_PREFIX		"bootparam:"
 #define BIT_NAME_MAX		255
-
-/* main's, until main is written */
-const void *main_get_bootparam(void);
 
 static struct bootparam_bit bits[] = {
 	{ "/development_mode", 159 },

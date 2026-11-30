@@ -183,6 +183,7 @@ int settings_cache_clear(int id, int kind);
 int settings_cache_save_info(int id, void **bytes, size_t *size);
 int settings_cache_save(int id, void **bytes, size_t *size);
 int settings_cache_load(int id, char *bytes, size_t size);
+int settings_cache_load_info(int id, char *bytes, size_t size);
 int settings_cache_put(int id, int kind, int count, struct tsmp_key *keys,
     int *waiting_count);
 int settings_cache_get(int id, int kind, int count, u_int32_t *names, void **keys,

@@ -15,6 +15,7 @@
 #include "gpio.h"
 #include "hw_info.h"
 #include "log.h"
+#include "main.h"
 #include "os.h"
 #include "power.h"
 #include "sensor.h"
@@ -61,15 +62,6 @@
 /* the target is neither off nor suspended */
 #define IS_UP(target) \
 	((target) != SYSCON_STATE_OFF_ALT && (target) > SYSCON_STATE_SUSPEND)
-
-/* main's, until main is written */
-int main_target_down(void);
-int main_power_changing(int stopping);
-int main_before_start(void);
-void main_after_reset(void);
-int main_event_ignored(void);
-void main_state_changed(unsigned int state, unsigned int before);
-int main_get_status(void);
 
 static unsigned int state = POWER_STATE_OFF;
 static char shows_power = 1;

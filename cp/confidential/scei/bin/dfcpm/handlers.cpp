@@ -26,6 +26,7 @@
 #include "log.h"
 #include "logbuf.h"
 #include "logp.h"
+#include "main.h"
 #include "power.h"
 #include "powerp.h"
 #include "protocol.h"
@@ -148,26 +149,12 @@
 #define LOGP_HOST_PROTOCOL	0x80001101
 #define TTYP_SECOND_PROTOCOL	0x90030000
 
-/* the CP's own update */
-#define UPDATE_NONE		0
-#define UPDATE_TRANSFERRING	1
-#define UPDATE_TRANSFERRED	2	/* the package is whole, and written to its file */
-#define UPDATE_UPDATING		3
-#define UPDATE_DONE		4
-#define UPDATE_SWITCHED		5	/* the new bank is the active one */
-#define UPDATE_FAILED		6
-
 #define UPDATE_OPTION_POWER_ON	1	/* the target is started when the CP is up again */
 #define UPDATE_OPTION_TARGET_OFF 2	/* the target is asked to turn off first */
 
 #define UPDATE_PACKAGE		"/tmp/cpupdate.bin"
 #define UPDATE_KEY		"/confidential/cpupdate_key.pub"
 #define UPDATE_WORK		"/tmp"
-
-/* the CP's own restart */
-#define RESTART_NONE		2
-#define RESTART_WAITING		3	/* until the target is off, or the deadline */
-#define RESTART_NOW		4
 
 #define NODES_MAX		0x100
 #define LOG_ENTRIES		16
@@ -176,28 +163,6 @@
 #define BATTERY_MODE_MAX	4
 #define BATTERY_MINUTES_UNKNOWN	0xffff
 
-/* main's, until main is written */
-int main_target_down(void);
-int main_get_log_via_nttyp(void);
-int main_is_development_mode(void);
-const void *main_get_cpid(void);
-const void *main_get_serial_id(void);
-const void *main_get_activation_key(void);
-int main_save_settings_info(void);
-int main_get_expiry(int *remain, int *base);
-int main_set_expiry(int seconds);
-int main_save_rtc_difference(void);
-void main_set_activation_key(const u_int32_t *key);
-int main_put_tty_line(const char *line);
-void main_copy_bootparam(void *bytes);
-int main_set_auto_power_on(int on);
-void main_before_restart(void);
-int main_set_settings_dirty(int dirty);
-int main_save_settings(void);
-int main_enable_settings_save(void);
-int main_save_event_log(const char *name, const void *bytes, size_t size);
-int main_load_event_log(const char *name, void **bytes, size_t *size);
-int main_load_event_log_default(void **bytes, size_t *size, u_int32_t *more);
 
 struct handler {
 	unsigned int type;
@@ -1224,7 +1189,7 @@ handlers_start_target(int locked)
 }
 
 int
-handlers_get_restart_phase(void)
+handlers_get_restart_phase(int)
 {
 	if (restart_phase == RESTART_WAITING) {
 		struct timeval now;

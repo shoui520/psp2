@@ -9,6 +9,7 @@
 
 #include "hw_info.h"
 #include "log.h"
+#include "main.h"
 #include "spi0.h"
 #include "syscon.h"
 
@@ -16,8 +17,6 @@
 #define BOARD_ID_NONE		0xffffffff
 #define BOARD_ID_NO_TARGET_BIT	2	/* the last board whose controller does not tell */
 
-int main_target_down(void);
-void main_set_hw_info(int hw_info);
 
 static unsigned int board_id = BOARD_ID_NONE;
 static int board_class;		/* nothing sets it: above the id in what the target is told */

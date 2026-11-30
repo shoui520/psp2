@@ -7,8 +7,7 @@
 #   sony/bin/nblupdate   an NBL update image written (NBL's update.c, /dev/nblupdate, zlib)
 #   scei/bin/battery_command   the battery gauge's registers the CP's I2C slave port answers
 #                        with (the kernel's /proc/sce_i2c_slave_w and _r)
-#   scei/bin/dfcpm       the DECI bridge between the host and the Vita; C++, the files written
-#                        so far
+#   scei/bin/dfcpm       the DECI bridge between the host and the Vita; C++
 #   scei/bin/i2c         an I2C device read and written (/dev/i2c-0): SCEI's released source,
 #                        sys/internal/deci/driver/i2c/cp
 #
@@ -43,7 +42,7 @@ DECI := $(R)/sys/internal/deci/driver
 objects = $(addprefix $(O)/sony/bin/$(1)/,$(notdir $($(1):.c=.o)))
 
 # dfcpm's files, in link order
-dfcpm := nblenv.cpp spi0.cpp hw_info.cpp rtc.cpp cpupdate.cpp gpio.cpp power.cpp sensor.cpp battery.cpp syscon.cpp handlers.cpp deci_settings.cpp bootparam.cpp settings_cache.cpp event_log.cpp text.cpp protocol.cpp cpup.cpp powerp.cpp ttyp.cpp logp.cpp tsmp.cpp tsmp_message.cpp \
+dfcpm := main.cpp nblenv.cpp spi0.cpp hw_info.cpp rtc.cpp cpupdate.cpp gpio.cpp power.cpp sensor.cpp battery.cpp syscon.cpp handlers.cpp deci_settings.cpp bootparam.cpp settings_cache.cpp event_log.cpp text.cpp protocol.cpp cpup.cpp powerp.cpp ttyp.cpp logp.cpp tsmp.cpp tsmp_message.cpp \
 	stsmp.cpp dcmp.cpp sdcmp.cpp route.cpp store.cpp transport.cpp tcp.cpp usb.cpp sdio.cpp serial.cpp print.cpp datetime.cpp logbuf.cpp os.cpp
 SCEI := $(O)/scei/bin/battery_command/battery_command.o $(O)/scei/bin/i2c/i2c.o \
 	$(addprefix $(O)/scei/bin/dfcpm/,$(dfcpm:.cpp=.o))

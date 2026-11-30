@@ -1082,6 +1082,17 @@ settings_cache_load(int id, char *bytes, size_t size)
 	return cache->load(bytes, size);
 }
 
+/* the same, for the file that holds the information alone */
+int
+settings_cache_load_info(int id, char *bytes, size_t size)
+{
+	settings_cache *cache = settings_cache_find(id);
+
+	if (cache == NULL)
+		return SETTINGS_NO_CACHE;
+	return cache->load(bytes, size);
+}
+
 /*
  * The keys of a table copied one after the other, each padded to a word: all of them, or
  * those the names list.
