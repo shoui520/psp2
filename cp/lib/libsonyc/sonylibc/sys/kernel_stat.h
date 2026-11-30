@@ -68,4 +68,27 @@ kernel_stat64_conv(const struct kernel_stat64 *kernel, struct stat *buf)
 	return 0;
 }
 
+/* Copies the kernel's answer into the library's struct stat64, which holds all of it. */
+static __inline void
+kernel_stat64_copy(const struct kernel_stat64 *kernel, struct stat64 *buf)
+{
+
+	buf->st_dev = kernel->st_dev;
+	buf->st_ino = kernel->st_ino;
+	buf->st_mode = kernel->st_mode;
+	buf->st_nlink = kernel->st_nlink;
+	buf->st_uid = kernel->st_uid;
+	buf->st_gid = kernel->st_gid;
+	buf->st_rdev = kernel->st_rdev;
+	buf->st_atimespec.tv_sec = kernel->st_atime_sec;
+	buf->st_atimespec.tv_nsec = kernel->st_atime_nsec;
+	buf->st_mtimespec.tv_sec = kernel->st_mtime_sec;
+	buf->st_mtimespec.tv_nsec = kernel->st_mtime_nsec;
+	buf->st_ctimespec.tv_sec = kernel->st_ctime_sec;
+	buf->st_ctimespec.tv_nsec = kernel->st_ctime_nsec;
+	buf->st_size = kernel->st_size;
+	buf->st_blocks = kernel->st_blocks;
+	buf->st_blksize = kernel->st_blksize;
+}
+
 #endif /* _SONYLIBC_SYS_KERNEL_STAT_H_ */

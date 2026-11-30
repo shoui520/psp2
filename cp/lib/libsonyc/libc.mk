@@ -16,7 +16,7 @@ LIBC31 := \
 	gen/initgroups.c gen/isascii.c gen/isatty.c gen/isctype.c gen/isfinited_ieee754.c \
 	gen/isfinitef_ieee754.c gen/isinfd_ieee754.c gen/isinff_ieee754.c gen/isnand_ieee754.c \
 	gen/isnanf_ieee754.c gen/ldexp_ieee754.c gen/nice.c gen/raise.c gen/randomid.c \
-	gen/scandir.c gen/signal.c gen/time.c gen/tolower_.c gen/toupper_.c gen/utime.c \
+	gen/scandir.c gen/scandir64.c gen/signal.c gen/time.c gen/tolower_.c gen/toupper_.c gen/utime.c \
 	gen/utmp.c gen/wait.c gen/wait3.c gen/waitpid.c inet/inet_addr.c inet/inet_makeaddr.c \
 	inet/inet_network.c inet/inet_ntoa.c inet/inet_ntop.c inet/inet_pton.c inet/nsap_addr.c \
 	isc/assertions.c isc/ev_streams.c isc/ev_timers.c locale/__mb_cur_max.c \
@@ -41,10 +41,10 @@ LIBC31 := \
 	rpc/xdr_array.c rpc/xdr_mem.c rpc/xdr_rec.c rpc/xdr_reference.c rpc/xdr_stdio.c \
 	stdio/asprintf.c stdio/clrerr.c stdio/fclose.c stdio/fdopen.c stdio/feof.c stdio/ferror.c \
 	stdio/fflush.c stdio/fgetc.c stdio/fgetln.c stdio/fgetpos.c stdio/fgets.c stdio/fgetstr.c \
-	stdio/fileno.c stdio/findfp.c stdio/flags.c stdio/flockfile.c stdio/fopen.c \
+	stdio/fileno.c stdio/findfp.c stdio/flags.c stdio/flockfile.c stdio/fopen.c stdio/fopen64.c \
 	stdio/fparseln.c stdio/fprintf.c stdio/fputc.c stdio/fputs.c stdio/fread.c \
-	stdio/freopen.c stdio/fscanf.c stdio/fseek.c stdio/fseeko.c stdio/fsetpos.c stdio/ftell.c \
-	stdio/ftello.c stdio/fvwrite.c stdio/fwalk.c stdio/fwrite.c stdio/getc.c stdio/getchar.c \
+	stdio/freopen.c stdio/fscanf.c stdio/fseek.c stdio/fseeko.c stdio/fseeko64.c stdio/fsetpos.c stdio/ftell.c \
+	stdio/ftello.c stdio/ftello64.c stdio/fvwrite.c stdio/fwalk.c stdio/fwrite.c stdio/getc.c stdio/getchar.c \
 	stdio/gets.c stdio/gettemp.c stdio/makebuf.c stdio/mkdtemp.c stdio/mkstemp.c \
 	stdio/mktemp.c stdio/printf.c stdio/putc.c stdio/putchar.c stdio/puts.c stdio/refill.c \
 	stdio/remove.c stdio/rewind.c stdio/rget.c stdio/scanf.c stdio/setbuf.c stdio/setvbuf.c \

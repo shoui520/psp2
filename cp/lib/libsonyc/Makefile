@@ -80,6 +80,9 @@ MACHINESYMLINKS := float.h stdarg.h varargs.h
 # NetBSD-current need
 HEADERS40 := include/fts.h:fts.h include/ftw.h:ftw.h include/glob.h:glob.h \
 	include/nsswitch.h:nsswitch.h sys/sys/syslog.h:sys/syslog.h
+# NetBSD's files the library has again for 64-bit offsets: copied, then changed by the patch
+COPIES64 := stdio/fopen.c:stdio/fopen64.c stdio/fseeko.c:stdio/fseeko64.c \
+	stdio/ftello.c:stdio/ftello64.c gen/scandir.c:gen/scandir64.c
 RPCGEN ?= rpcgen
 
 headers: $(INC)/.installed
@@ -88,6 +91,9 @@ headers: $(INC)/.installed
 $(SRC)/.patched: netbsd-3.1-libsonyc.patch
 	mkdir -p $(SRC)
 	cp -a $(NETBSD)/include $(NETBSD)/sys $(NETBSD)/lib $(SRC)/
+	for c in $(COPIES64); do \
+		cp $(SRC)/lib/libc/$${c%%:*} $(SRC)/lib/libc/$${c#*:} || exit 1; \
+	done
 	cd $(SRC) && patch -s --strip=1 < $(CURDIR)/netbsd-3.1-libsonyc.patch
 	touch $@
 
@@ -181,13 +187,15 @@ LIBC_OBJS += $(OBJ)/malloc.o
 
 # the library's own sources, with NetBSD 4.0's private headers before 3.1's, and glibc's
 # <sysdep.h> for the calls they make in line (sonylibc/sys/glibc, over glibc's ARM headers)
-SONYLIBC := allocrtsig.c brk.c clock_nanosleep.c closedir.c fcntl.c fpathconf.c fstat.c \
-	fts64.c getdents.c getpriority.c ioctl.c keyctl.c lstat.c mkfifo.c mknod.c mq_close.c \
-	mq_getattr.c mq_open.c mq_unlink.c msgctl.c msgrcv.c msgsnd.c nftw64.c opendir.c \
-	pathconf.c prctl.c pread.c profile_func.c pwrite.c readdir.c readdir_r.c readv.c \
-	reboot.c rewinddir.c sbrk.c seekdir.c semctl.c setegid.c seteuid.c shmctl.c \
+SONYLIBC := allocrtsig.c brk.c clock_nanosleep.c closedir.c fcntl.c fpathconf.c fstat.c fstat64.c \
+	ftruncate64.c fts64.c getdents.c getdents64.c getpriority.c ioctl.c keyctl.c lseek64.c \
+	lstat.c lstat64.c mkfifo.c mknod.c mmap64.c mq_close.c mq_getattr.c mq_open.c \
+	mq_unlink.c msgctl.c msgrcv.c msgsnd.c nftw64.c open64.c opendir.c pathconf.c prctl.c \
+	pread.c pread64.c profile_func.c pwrite.c pwrite64.c readdir.c readdir64.c readdir_r.c \
+	readv.c reboot.c rewinddir.c sbrk.c seekdir.c semctl.c setegid.c seteuid.c shmctl.c \
 	sigpending.c sigprocmask.c sigqueue.c sigqueue_aio.c sigsetmask.c sigsuspend.c \
-	sigtimedwait.c sigwait.c sigwaitinfo.c stat.c stime.c telldir.c umount.c
+	sigtimedwait.c sigwait.c sigwaitinfo.c sseek64.c stat.c stat64.c statfs64.c stime.c \
+	telldir.c umount.c
 define SONYLIBC_RULE
 $(OBJ)/$(basename $(1)).o: sonylibc/$(1) $(wildcard sonylibc/*.h sonylibc/sys/*.h sonylibc/sys/glibc/*.h) \
 		$(SRC)/.patched $(SRC40)/.patched $(SRCGLIBC)/.patched $(INC)/.installed
