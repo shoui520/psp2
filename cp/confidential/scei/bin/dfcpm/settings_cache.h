@@ -138,6 +138,8 @@ settings_cache *settings_cache_find(int id);
 u_int32_t *settings_get_word(u_int32_t *word, u_int32_t *from, u_int32_t *end);
 u_int32_t *settings_put_word(u_int32_t word, u_int32_t *to);
 int settings_cache_empty(void);
+size_t settings_table_keys_size(const struct settings_entry *table, int *count, size_t room);
+size_t settings_table_file_size(const struct settings_entry *table);
 void settings_block_write(struct settings_block *block, size_t *out);
 int settings_block_set(struct settings_block *block, const void *bytes, size_t size);
 u_int32_t *settings_block_read(struct settings_block *block, u_int32_t *from,

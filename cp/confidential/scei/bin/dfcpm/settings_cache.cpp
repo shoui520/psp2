@@ -27,6 +27,46 @@ clear_padding(char *bytes, size_t size)
 	*(size_t *)(bytes + ((size - 1) & ~3)) = 0;
 }
 
+/*
+ * The room the first keys of a table take, each rounded to whole words: counted until
+ * as many as asked are passed, or another of the last one's size would not fit. Nothing
+ * calls it.
+ */
+size_t
+settings_table_keys_size(const struct settings_entry *table, int *count, size_t room)
+{
+	size_t total = 0;
+	int keys = 0;
+	int index;
+
+	for (index = 0; index < SETTINGS_ENTRIES; index++) {
+		if (table[index].used) {
+			size_t size = (table[index].size + 3) & ~3;
+
+			keys++;
+			total += size;
+			if (keys >= *count || size + total > room)
+				break;
+		}
+	}
+	*count = keys;
+	return total;
+}
+
+/* the room a table takes in a file: its entries' words and keys. Nothing calls it. */
+size_t
+settings_table_file_size(const struct settings_entry *table)
+{
+	size_t total = 0;
+	int index;
+
+	for (index = 0; index < SETTINGS_ENTRIES; index++) {
+		if (table[index].used)
+			total += table[index].size + sizeof(struct settings_entry);
+	}
+	return total;
+}
+
 settings_cache *
 settings_cache_find(int id)
 {
