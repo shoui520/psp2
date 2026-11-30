@@ -9,21 +9,22 @@ LIBC31 := \
 	arch/arm/string/ffs.S arch/arm/string/memcmp.S arch/arm/string/memcpy.S \
 	arch/arm/string/memmove.S arch/arm/string/memset.S arch/arm/string/strcmp.S \
 	arch/arm/string/strncmp.S compat-43/creat.c compat-43/killpg.c compat-43/setpgrp.c \
-	gen/__siglist14.c gen/alarm.c gen/assert.c gen/basename.c gen/ctype_.c gen/daemon.c \
-	gen/dirname.c gen/fnmatch.c gen/fpclassifyd_ieee754.c gen/fpclassifyf_ieee754.c \
-	gen/ftok.c gen/getcwd.c gen/getgrent.c gen/getgrouplist.c gen/getgroupmembership.c \
-	gen/getprogname.c gen/initgroups.c gen/isascii.c gen/isatty.c gen/isctype.c \
-	gen/isfinited_ieee754.c gen/isfinitef_ieee754.c gen/isinfd_ieee754.c gen/isinff_ieee754.c \
-	gen/isnand_ieee754.c gen/isnanf_ieee754.c gen/ldexp_ieee754.c gen/nice.c gen/raise.c \
-	gen/randomid.c gen/scandir.c gen/signal.c gen/time.c gen/tolower_.c gen/toupper_.c \
-	gen/utime.c gen/utmp.c gen/wait3.c gen/waitpid.c inet/inet_addr.c inet/inet_makeaddr.c \
+	gen/__siglist14.c gen/__sigsetops14.c gen/_errno.c gen/alarm.c gen/arc4random.c \
+	gen/assert.c gen/basename.c gen/ctype_.c gen/daemon.c gen/dirname.c gen/fnmatch.c \
+	gen/fpclassifyd_ieee754.c gen/fpclassifyf_ieee754.c gen/ftok.c gen/getcwd.c \
+	gen/getgrent.c gen/getgrouplist.c gen/getgroupmembership.c gen/getprogname.c \
+	gen/initgroups.c gen/isascii.c gen/isatty.c gen/isctype.c gen/isfinited_ieee754.c \
+	gen/isfinitef_ieee754.c gen/isinfd_ieee754.c gen/isinff_ieee754.c gen/isnand_ieee754.c \
+	gen/isnanf_ieee754.c gen/ldexp_ieee754.c gen/nice.c gen/raise.c gen/randomid.c \
+	gen/scandir.c gen/signal.c gen/time.c gen/tolower_.c gen/toupper_.c gen/utime.c \
+	gen/utmp.c gen/wait.c gen/wait3.c gen/waitpid.c inet/inet_addr.c inet/inet_makeaddr.c \
 	inet/inet_network.c inet/inet_ntoa.c inet/inet_ntop.c inet/inet_pton.c inet/nsap_addr.c \
 	isc/assertions.c isc/ev_streams.c isc/ev_timers.c locale/__mb_cur_max.c \
-	locale/aliasname.c locale/localeconv.c locale/multibyte_sb.c locale/setlocale.c \
-	locale/setlocale1.c locale/setlocale32.c nameser/ns_name.c nameser/ns_netint.c \
-	nameser/ns_parse.c nameser/ns_print.c nameser/ns_samedomain.c nameser/ns_ttl.c \
-	net/__cmsg_alignbytes.c net/base64.c net/getaddrinfo.c net/getnameinfo.c net/getnetent.c \
-	net/getprotobyname.c net/getprotobyname_r.c net/getprotobynumber.c \
+	locale/aliasname.c locale/ctypeio.c locale/localeconv.c locale/multibyte_sb.c \
+	locale/setlocale.c locale/setlocale1.c locale/setlocale32.c nameser/ns_name.c \
+	nameser/ns_netint.c nameser/ns_parse.c nameser/ns_print.c nameser/ns_samedomain.c \
+	nameser/ns_ttl.c net/__cmsg_alignbytes.c net/base64.c net/getaddrinfo.c net/getnameinfo.c \
+	net/getnetent.c net/getprotobyname.c net/getprotobyname_r.c net/getprotobynumber.c \
 	net/getprotobynumber_r.c net/getprotoent.c net/getprotoent_r.c net/getservbyname.c \
 	net/getservbyname_r.c net/getservbyport.c net/getservbyport_r.c net/getservent.c \
 	net/getservent_r.c net/nsdispatch.c net/rcmd.c net/sethostent.c net/vars6.c \
@@ -59,10 +60,11 @@ LIBC31 := \
 	stdlib/system.c string/__strsignal.c string/bcmp.c string/bcopy.c string/index.c \
 	string/memchr.c string/rindex.c string/strcasecmp.c string/strcat.c string/strcoll.c \
 	string/strcpy.c string/strcspn.c string/strdup.c string/strlcat.c string/strlcpy.c \
-	string/strncat.c string/strncpy.c string/strpbrk.c string/strsep.c string/strsignal.c \
-	string/strspn.c string/strstr.c string/strtok.c string/strtok_r.c string/strxfrm.c \
-	termios/tcgetpgrp.c termios/tcsetpgrp.c time/asctime.c time/difftime.c time/localtime.c \
-	time/strftime.c time/strptime.c yp/yplib.c
+	string/strncat.c string/strncpy.c string/strpbrk.c string/strrchr.c string/strsep.c \
+	string/strsignal.c string/strspn.c string/strstr.c string/strtok.c string/strtok_r.c \
+	string/strxfrm.c termios/tcgetpgrp.c termios/tcsetpgrp.c thread-stub/thread-stub.c \
+	time/asctime.c time/difftime.c time/localtime.c time/strftime.c time/strptime.c \
+	yp/yplib.c
 
 # NetBSD 4.0
 LIBC40 := \

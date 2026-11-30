@@ -9,11 +9,11 @@ family, glob, fts, nftw, popen, syslog, strerror, ip6opt, rthdr, ...) and NetBSD
 2007 (err, warn, execvp, regex, the `*_ss` printf functions, gethnamaddr, getnetnamadr). The
 base is NetBSD 3.1.
 
-This tree holds what the library's build reads (`cp/lib/libsonyc/Makefile`): 326 files of
-`lib/libc`, the library's sources that are this release's (285 `.c` and `.S` files, the ARM
-ones of `arch/arm`; 16 of them carry no revision string and are not in `.ident`: the ARM
+This tree holds what the library's build reads (`cp/lib/libsonyc/Makefile`): 333 files of
+`lib/libc`, the library's sources that are this release's (292 `.c` and `.S` files, the ARM
+ones of `arch/arm`; 23 of them are not in `.ident`, most carrying no revision string: the ARM
 `memcpy`, `memmove`, `memset`, `bzero` and byte swaps, `fabs`, `flt_rounds`, the `rand48`
-family's five, `atexit.c`, `tolower_.c`, `toupper_.c`, all at the library's bytes) with the private headers they include, the system-call stubs' macros and error routine (`arch/arm/SYS.h`, `arch/arm/sys/cerror.S`, which the patch turns to Linux), the three of `lib/libcompat`
+family's five, `atexit.c`, `tolower_.c`, `toupper_.c`, `_errno.c`, `wait.c`, `strrchr.c`, `ctypeio.c`, `arc4random.c`, `__sigsetops14.c`, `thread-stub.c`, all at the library's bytes, the last three with the library's changes) with the private headers they include, the system-call stubs' macros and error routine (`arch/arm/SYS.h`, `arch/arm/sys/cerror.S`, which the patch turns to Linux), the three of `lib/libcompat`
 (`4.1/ftime.c`, `4.3/rexec.c`, `4.3/ruserpass.c`), and 179 headers of `include` (with
 `arpa/`, `rpc/` and `rpc/rpcb_prot.x`, which rpcgen makes `rpcb_prot.h` from, `rpcsvc/`),
 `sys/sys`, `sys/net`, `sys/netinet`, `sys/netinet6`, `sys/altq`, `sys/arch/arm/include` (with

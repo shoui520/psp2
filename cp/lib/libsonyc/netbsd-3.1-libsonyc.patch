@@ -443,6 +443,77 @@
 -	return(setpgid(pid, pgid));
 +	return(setpgid(0, 0));
  }
+--- a/lib/libc/gen/__sigsetops14.c
++++ b/lib/libc/gen/__sigsetops14.c
+@@ -40,10 +40,9 @@
+ #endif
+ #endif /* LIBC_SCCS and not lint */
+ 
+-#define	__LIBC12_SOURCE__
+-
+ #include <errno.h>
+ #include <signal.h>
++#include <stddef.h>
+ 
+ #undef sigemptyset
+ #undef sigfillset
+@@ -52,25 +51,35 @@
+ #undef sigismember
+ 
+ int
+-__sigemptyset14(set)
++sigemptyset(set)
+ 	sigset_t *set;
+ {
+ 
++	/* libsonyc */
++	if (set == NULL) {
++		errno = EINVAL;
++		return (-1);
++	}
+ 	__sigemptyset(set);
+ 	return (0);
+ }
+ 
+ int
+-__sigfillset14(set)
++sigfillset(set)
+ 	sigset_t *set;
+ {
+ 
++	/* libsonyc */
++	if (set == NULL) {
++		errno = EINVAL;
++		return (-1);
++	}
+ 	__sigfillset(set);
+ 	return (0);
+ }
+ 
+ int
+-__sigaddset14(set, signo)
++sigaddset(set, signo)
+ 	sigset_t *set;
+ 	int signo;
+ {
+@@ -83,7 +92,7 @@
+ }
+ 
+ int
+-__sigdelset14(set, signo)
++sigdelset(set, signo)
+ 	sigset_t *set;
+ 	int signo;
+ {
+@@ -96,7 +105,7 @@
+ }
+ 
+ int
+-__sigismember14(set, signo)
++sigismember(set, signo)
+ 	const sigset_t *set;
+ 	int signo;
+ {
 --- a/lib/libc/gen/alarm.c
 +++ b/lib/libc/gen/alarm.c
 @@ -59,8 +59,8 @@
@@ -456,6 +527,16 @@
  	if (oitv.it_value.tv_usec)
  		oitv.it_value.tv_sec++;
  	return (unsigned int)oitv.it_value.tv_sec;
+--- a/lib/libc/gen/arc4random.c
++++ b/lib/libc/gen/arc4random.c
+@@ -32,7 +32,6 @@
+ #include <sys/types.h>
+ #include <sys/param.h>
+ #include <sys/time.h>
+-#include <sys/sysctl.h>
+ 
+ #ifdef __weak_alias
+ __weak_alias(arc4random,_arc4random)
 --- a/lib/libc/gen/fnmatch.c
 +++ b/lib/libc/gen/fnmatch.c
 @@ -65,8 +65,8 @@
@@ -1931,6 +2012,104 @@
  	/*
  	 * See strtol for comments as to the logic used.
  	 */
+--- a/lib/libc/thread-stub/thread-stub.c
++++ b/lib/libc/thread-stub/thread-stub.c
+@@ -212,7 +212,6 @@
+ __weak_alias(__libc_rwlock_tryrdlock,__libc_rwlock_catchall_stub)
+ __weak_alias(__libc_rwlock_trywrlock,__libc_rwlock_catchall_stub)
+ __weak_alias(__libc_rwlock_unlock,__libc_rwlock_catchall_stub)
+-__weak_alias(__libc_rwlock_destroy,__libc_rwlock_catchall_stub)
+ 
+ int
+ __libc_rwlock_init_stub(rwlock_t *l, rwlockattr_t *a)
+@@ -335,27 +334,29 @@
+ void	__libc_thr_exit_stub(void *);
+ int	*__libc_thr_errno_stub(void);
+ int	__libc_thr_setcancelstate_stub(int, int *);
++/* libsonyc */
++void	__libc_thr_initialize_stub(void);
++int	__libc_thr_setcanceltype_stub(int, int *);
++void	__libc_thr_terminate_other_threads_np_stub(void);
+ 
+ __weak_alias(__libc_thr_once,__libc_thr_once_stub)
+ __weak_alias(__libc_thr_sigsetmask,__libc_thr_sigsetmask_stub)
+ __weak_alias(__libc_thr_self,__libc_thr_self_stub)
+-__weak_alias(__libc_thr_yield,__libc_thr_yield_stub)
+ __weak_alias(__libc_thr_create,__libc_thr_create_stub)
+-__weak_alias(__libc_thr_exit,__libc_thr_exit_stub)
+ __weak_alias(__libc_thr_errno,__libc_thr_errno_stub)
+ __weak_alias(__libc_thr_setcancelstate,__libc_thr_setcancelstate_stub)
++/* libsonyc */
++__weak_alias(__libc_thr_initialize,__libc_thr_initialize_stub)
++__weak_alias(__libc_thr_terminate_other_threads_np,__libc_thr_terminate_other_threads_np_stub)
+ 
+ 
+ int
+ __libc_thr_once_stub(once_t *o, void (*r)(void))
+ {
+ 
+-	/* XXX Knowledge of libpthread types. */
+-
+-	if (o->pto_done == 0) {
++	/* libsonyc: the routine runs when there is no control, and only then */
++	if (o == NULL)
+ 		(*r)();
+-		o->pto_done = 1;
+-	}
+ 
+ 	return (0);
+ }
+@@ -384,6 +385,50 @@
+ 	return (0);
+ }
+ 
++/*
++ * libsonyc: what the thread library does for these is not needed without threads.
++ */
++void
++__libc_cleanup_push(void (*routine)(void *), void *arg)
++{
++	/* LINTED deliberate lack of effect */
++	(void)routine;
++	/* LINTED deliberate lack of effect */
++	(void)arg;
++}
++
++void
++__libc_cleanup_pop(int execute)
++{
++	/* LINTED deliberate lack of effect */
++	(void)execute;
++}
++
++void
++__libc_thr_initialize_stub(void)
++{
++
++	/* Nothing to do. */
++}
++
++int
++__libc_thr_setcanceltype_stub(int new, int *old)
++{
++	/* LINTED deliberate lack of effect */
++	(void)new;
++	/* LINTED deliberate lack of effect */
++	(void)old;
++
++	return (0);
++}
++
++void
++__libc_thr_terminate_other_threads_np_stub(void)
++{
++
++	/* Nothing to do. */
++}
++
+ int
+ __libc_thr_create_stub(thr_t *tp, const thrattr_t *ta,
+     void *(*f)(void *), void *a)
 --- a/lib/libc/time/localtime.c
 +++ b/lib/libc/time/localtime.c
 @@ -309,6 +309,10 @@
@@ -2759,6 +2938,38 @@
  } sigset_t;
  
  /*
+@@ -86,18 +86,23 @@
+ #define	__sigaddset(s, n)	((s)->__bits[__sigword(n)] |= __sigmask(n))
+ #define	__sigdelset(s, n)	((s)->__bits[__sigword(n)] &= ~__sigmask(n))
+ #define	__sigismember(s, n)	(((s)->__bits[__sigword(n)] & __sigmask(n)) != 0)
+-#define	__sigemptyset(s)	((s)->__bits[0] = 0x00000000, \
+-				 (s)->__bits[1] = 0x00000000, \
+-				 (s)->__bits[2] = 0x00000000, \
+-				 (s)->__bits[3] = 0x00000000)
++/* libsonyc: every word of the set, as glibc's macros */
++#define	__sigemptyset(s)						\
++	do {								\
++		int __cnt = 32;						\
++		while (--__cnt >= 0)					\
++			(s)->__bits[__cnt] = 0x00000000;		\
++	} while (/* CONSTCOND */ 0)
+ #define __sigsetequal(s1,s2)	((s1)->__bits[0] == (s2)->__bits[0] && \
+ 				 (s1)->__bits[1] == (s2)->__bits[1] && \
+ 				 (s1)->__bits[2] == (s2)->__bits[2] && \
+ 				 (s1)->__bits[3] == (s2)->__bits[3])
+-#define	__sigfillset(s)		((s)->__bits[0] = 0xffffffff, \
+-				 (s)->__bits[1] = 0xffffffff, \
+-				 (s)->__bits[2] = 0xffffffff, \
+-				 (s)->__bits[3] = 0xffffffff)
++#define	__sigfillset(s)							\
++	do {								\
++		int __cnt = 32;						\
++		while (--__cnt >= 0)					\
++			(s)->__bits[__cnt] = 0xffffffff;		\
++	} while (/* CONSTCOND */ 0)
+ #define	__sigplusset(s, t) \
+ 	do {						\
+ 		(t)->__bits[0] |= (s)->__bits[0];	\
 --- a/sys/sys/socket.h
 +++ b/sys/sys/socket.h
 @@ -108,32 +108,10 @@
