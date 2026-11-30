@@ -12,7 +12,7 @@ static u_long g_cdEvEnd;
 static u_long g_cdEvErr;
 static u_long g_cdEvData;
 
-static INTRP g_cdIntRP[2];
+INTRP g_cdIntRP[2];
 char g_licenseStr[76];
 
 /* 0x80030BC0 */
@@ -116,7 +116,7 @@ cd_read_sector(int count, int lba, void *buf)
 	tmp = lba;
 	loc[2] = (tmp % 10) + ((tmp / 10) << 4);
 
-	while ((r = cd_cmd_seekl(loc)) == 0)
+	while ((r = cd_cmd_seekp(loc)) == 0)
 		;
 	while (1) {
 		if (TestEvent(g_cdEvComp) == 1)

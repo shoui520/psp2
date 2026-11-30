@@ -204,7 +204,7 @@ def convert(in_path: str, out_path: str) -> None:
             stt = STT_NOTYPE
         elif sc in (17, 18):  # scCommon, scSCommon
             shndx = SHN_COMMON
-            sval = 4  # alignment for SHN_COMMON
+            sval = 1 if val == 1 else (2 if val == 2 else 4)  # natural alignment for SHN_COMMON
             stt = STT_OBJECT
         elif sc == 5:  # scAbs
             shndx = SHN_ABS

@@ -57,7 +57,7 @@ SECTIONS
 		*pal_snd.o(.rodata*)
 		*pal_license.o(.rodata*)
 		*krom2tim.o(.rodata*)
-		*cd_low.o(.rodata*)
+		*pal_cd_low.o(.rodata*)
 		*gpu_sys.o(.rodata*)
 		*gpu_ext.o(.rodata*)
 		*gpu_tim.o(.rodata*)
@@ -139,7 +139,43 @@ SECTIONS
 		. = ALIGN(16);
 	}
 
-	.bss (NOLOAD) : {
+	.bss 0x80050ad0 (NOLOAD) : {
+		/* Small globals / .sbss region (0x80050AD0..0x80050B58) */
+		*pal_assets.o(.bss.pal_sbss)
+
+		/* Module .bss sections (0x80050B60..0x80056E30) */
+		. = 0x0090; /* 0x80050b60 */
+		*pal_3d.o(.bss*)
+		. = ALIGN(16);
+		*pal_cd.o(.bss*)
+		. = ALIGN(16);
+		*pal_snd.o(.bss*)
+		. = ALIGN(16);
+		*pal_cd_low.o(.bss*)
+		. = ALIGN(16);
+		*pal_snd_vm.o(.bss*)
+		. = ALIGN(16);
+		*pal_spu_core.o(.bss*)
+		. = ALIGN(16);
+		*pal_spu_malloc.o(.bss*)
+		. = ALIGN(16);
+		*libgte_b.o(.bss*)
+		. = ALIGN(16);
+		*pal_assets.o(.bss.gpu_clearpkt)
+		. = 0x6350; /* 0x80056e20 */
+		*gpu_tim.o(.bss*)
+
+		/* Large COMMON / .bss buffers (0x80056E30..0x8005FD10) */
+		. = 0x6360; /* 0x80056e30 */
+		*pal_assets.o(.bss.pal_3d_common)
+		. = 0xd910; /* 0x8005e3e0 */
+		*pal_assets.o(.bss.pal_cd_common)
+		. = 0xd980; /* 0x8005e450 */
+		*pal_license.o(.bss*)
+		. = 0xda20; /* 0x8005e4f0 */
+		*pal_spu_reverb.o(COMMON)
+		. = 0xda40; /* 0x8005e510 */
+		*gpu_sys.o(.bss*)
 		*(.bss*)
 		*(.sbss*)
 		*(COMMON)

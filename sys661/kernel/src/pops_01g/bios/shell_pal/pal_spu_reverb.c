@@ -103,9 +103,11 @@ SpuSetReverbModeParam(struct spu_rev_attr *attr)
 	struct spu_rev_regs regs;
 	u_long mask = attr->mask;
 	int all = (mask == 0) ? 1 : 0;
+	int pad1[2];
 	int ret;
 	long was_on;
 	long zero;
+	int pad2[2];
 	int did_mode = 0, did_delay = 0, did_fb = 0;
 	u_long shift = (g_spuRevReg[214] & 0x0e) >> 1;
 

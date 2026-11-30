@@ -160,9 +160,9 @@ static volatile int g_qHead = 0;
 static volatile int g_qTail = 0;
 static u_long g_imaskAdd = 0;
 static u_long g_imaskExe = 0;
+static u_long g_imaskReset = 0;
 static int g_timeoutVsync = 0;
 static int g_timeoutCnt = 0;
-static u_long g_imaskReset = 0;
 
 #if defined(__GNUC__) && __GNUC__ >= 3
 u_long g_clearPkt[10] __attribute__((section(".bss.clearpkt")));

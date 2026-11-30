@@ -37,12 +37,12 @@ static struct chime_event g_chimeSeq[] = {
 	{ 9999, 0,  0,  0, 64 },
 };
 
-static short g_sndState0;
-static short g_chordPlaying;
-static short g_sndState2;
-static short g_sndState3;
-static short g_sndState4;
-static short g_vabId;
+short g_sndState0;
+short g_chordPlaying;
+short g_sndState2;
+short g_sndState3;
+short g_sndState4;
+short g_vabId;
 
 static int g_seqIdx;
 static int g_seqTick;
@@ -67,7 +67,7 @@ snd_tick(void)
 				g_seqNextTime = g_chimeSeq[g_seqIdx].time;
 			} while (g_seqNextTime == g_seqTick);
 		}
-		SsVmFlush();
+		SsUtFlush();
 		g_seqTick++;
 		return 1;
 	}
@@ -201,7 +201,7 @@ snd_play_chord1(void)
 	if (g_chordPlaying == 0) {
 		SsVmKeyOn(0, g_vabId, 2, 31, 127, 64);
 		SsVmKeyOn(0, g_vabId, 0, 36, 60, 64);
-		SsVmFlush();
+		SsUtFlush();
 		g_chordPlaying = 1;
 	}
 }
@@ -213,7 +213,7 @@ snd_play_chord2(void)
 	if (g_chordPlaying == 1) {
 		SsVmKeyOn(0, g_vabId, 2, 31, 0, 64);
 		SsVmKeyOn(0, g_vabId, 0, 36, 0, 64);
-		SsVmFlush();
+		SsUtFlush();
 		g_chordPlaying = 0;
 	}
 }

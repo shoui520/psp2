@@ -31,7 +31,7 @@ static SVECTOR g_unusedRot = { 260, -30, 0, 0 };
 static long g_unusedTrans[3] = { 0, -340, 5888 };
 
 /* .bss */
-POLY_F3 g_polyBuf[2][600];
+static POLY_F3 g_polyBuf[2][600];
 SHELL_DB g_db[2];
 TMD_POLY g_tmdPolys[600];
 

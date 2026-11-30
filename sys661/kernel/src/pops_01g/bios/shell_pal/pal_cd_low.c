@@ -97,9 +97,9 @@ cd_low_init(void)
 {
 	u_long tmp;
 
+	g_cdInitFlag = 0;
 	g_cdBusyFlag = 0;
 	g_cdUnusedFlag = 0;
-	g_cdInitFlag = 0;
 	g_irqReg[1] &= ~4UL;
 	g_irqReg[1] &= ~8UL;
 	g_irqReg[0] = ~4UL;
