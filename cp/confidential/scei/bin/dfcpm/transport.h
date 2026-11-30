@@ -39,8 +39,9 @@ typedef int (*transport_connect_t)(struct transport_connection *connection,
 typedef void (*transport_event_t)(int handle, int event);
 typedef int (*transport_receive_t)(int handle, void *bytes, size_t length);
 typedef void (*transport_byte_t)(u_int8_t *byte);
-typedef void (*transport_monitor_t)(void *argument, int direction, int fd, int reserved,
-    int status, const void *bytes, size_t size);
+/* a packet's bytes, with the address and port (or descriptor) they go to and come from */
+typedef void (*transport_monitor_t)(void *argument, u_int32_t to_address, int to_port,
+    u_int32_t from_address, int from_port, const void *bytes, size_t size);
 
 /* a transport, as its file gives it to transport_register() */
 struct transport {

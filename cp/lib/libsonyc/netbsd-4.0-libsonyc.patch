@@ -60,17 +60,31 @@
  
  #define _PT_MUTEXATTR_MAGIC	0x44440004
  #define _PT_MUTEXATTR_DEAD	0xDEAD0004
+--- a/sys/netinet/in.h
++++ b/sys/netinet/in.h
+@@ -234,7 +234,7 @@
+  * Socket address, internet style.
+  */
+ struct sockaddr_in {
+-	uint8_t		sin_len;
++	/* libsonyc: Linux's, no sin_len */
+ 	sa_family_t	sin_family;
+ 	in_port_t	sin_port;
+ 	struct in_addr	sin_addr;
 --- a/sys/sys/ansi.h
 +++ b/sys/sys/ansi.h
-@@ -46,7 +46,7 @@
+@@ -46,9 +46,9 @@
  typedef __uint32_t	__in_addr_t;	/* IP(v4) address */
  typedef __uint16_t	__in_port_t;	/* "Internet" port number */
  typedef __uint32_t	__mode_t;	/* file permissions */
 -typedef __int64_t	__off_t;	/* file offset */
 +typedef long		__off_t;	/* file offset (libsonyc: Linux's 32 bits) */
  typedef __int32_t	__pid_t;	/* process id */
- typedef __uint8_t	__sa_family_t;	/* socket address family */
+-typedef __uint8_t	__sa_family_t;	/* socket address family */
++typedef __uint16_t	__sa_family_t;	/* socket address family; libsonyc: Linux's */
  typedef unsigned int	__socklen_t;	/* socket-related datum length */
+ typedef __uint32_t	__uid_t;	/* user id */
+ typedef	__uint64_t	__fsblkcnt_t;	/* fs block count (statvfs) */
 --- a/sys/sys/cdefs.h
 +++ b/sys/sys/cdefs.h
 @@ -37,6 +37,9 @@
@@ -467,6 +481,66 @@
  } sigset_t;
  
  /*
+--- a/sys/sys/socket.h
++++ b/sys/sys/socket.h
+@@ -108,33 +108,10 @@
+ #define	SOCK_SEQPACKET	5		/* sequenced packet stream */
+ 
+ /*
+- * Option flags per-socket.
++ * Option flags per-socket, and the level SOL_SOCKET.
++ * libsonyc: Linux's (asm-arm/socket.h).
+  */
+-#define	SO_DEBUG	0x0001		/* turn on debugging info recording */
+-#define	SO_ACCEPTCONN	0x0002		/* socket has had listen() */
+-#define	SO_REUSEADDR	0x0004		/* allow local address reuse */
+-#define	SO_KEEPALIVE	0x0008		/* keep connections alive */
+-#define	SO_DONTROUTE	0x0010		/* just use interface addresses */
+-#define	SO_BROADCAST	0x0020		/* permit sending of broadcast msgs */
+-#define	SO_USELOOPBACK	0x0040		/* bypass hardware when possible */
+-#define	SO_LINGER	0x0080		/* linger on close if data present */
+-#define	SO_OOBINLINE	0x0100		/* leave received OOB data in line */
+-#define	SO_REUSEPORT	0x0200		/* allow local address & port reuse */
+-#define	SO_TIMESTAMP	0x0400		/* timestamp received dgram traffic */
+-
+-
+-/*
+- * Additional options, not kept in so_options.
+- */
+-#define SO_SNDBUF	0x1001		/* send buffer size */
+-#define SO_RCVBUF	0x1002		/* receive buffer size */
+-#define SO_SNDLOWAT	0x1003		/* send low-water mark */
+-#define SO_RCVLOWAT	0x1004		/* receive low-water mark */
+-#define SO_SNDTIMEO	0x1005		/* send timeout */
+-#define SO_RCVTIMEO	0x1006		/* receive timeout */
+-#define	SO_ERROR	0x1007		/* get error status and clear */
+-#define	SO_TYPE		0x1008		/* get socket type */
+-#define	SO_OVERFLOWED	0x1009		/* datagrams: return packets dropped */
++#include <asm/socket.h>
+ 
+ /*
+  * Structure used for manipulating linger option.
+@@ -145,11 +122,6 @@
+ };
+ 
+ /*
+- * Level number for (get/set)sockopt() to apply to socket itself.
+- */
+-#define	SOL_SOCKET	0xffff		/* options for socket level */
+-
+-/*
+  * Address families.
+  */
+ #define	AF_UNSPEC	0		/* unspecified */
+@@ -204,7 +176,7 @@
+  * addresses.
+  */
+ struct sockaddr {
+-	__uint8_t	sa_len;		/* total length */
++	/* libsonyc: Linux's, no sa_len */
+ 	sa_family_t	sa_family;	/* address family */
+ 	char		sa_data[14];	/* actually longer; address value */
+ };
 --- a/sys/sys/stat.h
 +++ b/sys/sys/stat.h
 @@ -60,10 +60,11 @@

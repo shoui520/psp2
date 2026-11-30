@@ -2,9 +2,10 @@
 # 4.0's libc on Linux's system calls. So far its headers only, for the programs built against
 # it: NetBSD 4.0's (contrib/cp/netbsd-4.0, the files those programs read) with what the
 # library changes for Linux (netbsd-4.0-libsonyc.patch: 32-bit file offsets, its struct stat,
-# Linux's open flags, ioctl commands and error numbers), installed as NetBSD's own build
-# installs them, with the kernel's headers beside them (linux/, asm/, asm-generic/: errno.h
-# reads Linux's numbers there, and programs include them, as i2c does <linux/types.h>).
+# Linux's open flags, ioctl commands, error numbers, socket addresses and socket options),
+# installed as NetBSD's own build installs them, with the kernel's headers beside them
+# (linux/, asm/, asm-generic/: errno.h and sys/socket.h read Linux's numbers there, and
+# programs include them, as i2c does <linux/types.h>).
 #
 #   headers   $(O)/include
 #
@@ -18,7 +19,8 @@ SRC := $(O)/src
 INC := $(O)/include
 
 # <folder of the NetBSD tree>:<folder under include>
-INCDIRS := include: sys/sys:sys sys/arch/arm/include:arm sys/arch/arm/include/arm32:arm/arm32 \
+INCDIRS := include: include/arpa:arpa sys/sys:sys sys/netinet:netinet sys/netinet6:netinet6 \
+	sys/arch/arm/include:arm sys/arch/arm/include/arm32:arm/arm32 \
 	sys/arch/evbarm/include:machine common/include/prop:prop
 # sys/sys/Makefile's INCSYMLINKS, for the headers there are
 INCSYMLINKS := fcntl.h termios.h
