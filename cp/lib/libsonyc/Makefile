@@ -236,15 +236,19 @@ $(OBJ)/sigaction.o: $(SRCGLIBC)/.patched $(SRC)/.patched $(SRC40)/.patched \
 		-c $(SRCGLIBC)/sysdeps/unix/sysv/linux/arm/sigaction.c -o $@
 LIBC_OBJS += $(OBJ)/sigaction.o
 
-# glibc 2.7's getlogin() and password file lock, with the library's changes
+# glibc 2.7's getlogin(), password file lock, getifaddrs() and interface name functions
+# (over netlink), with the library's changes
+GLIBC27_OBJS := $(addprefix $(OBJ)/,getlogin.o if_index.o ifaddrs.o lckpwdf.o)
 $(OBJ)/lckpwdf.o: GLIBC27_SRC := shadow/lckpwdf.c
 $(OBJ)/getlogin.o: GLIBC27_SRC := sysdeps/unix/getlogin.c
-$(OBJ)/getlogin.o $(OBJ)/lckpwdf.o: $(SRCGLIBC27)/.patched $(SRC)/.patched $(SRC40)/.patched \
+$(OBJ)/if_index.o: GLIBC27_SRC := sysdeps/unix/sysv/linux/if_index.c
+$(OBJ)/ifaddrs.o: GLIBC27_SRC := sysdeps/unix/sysv/linux/ifaddrs.c
+$(GLIBC27_OBJS): $(SRCGLIBC27)/.patched $(SRC)/.patched $(SRC40)/.patched \
 		$(INC)/.installed $(wildcard sonylibc/sys/glibc/*.h)
 	@mkdir -p $(OBJ)
 	$(CC) $(LIBC_CFLAGS) -I$(CURDIR)/sonylibc/sys/glibc -include libc-symbols.h \
 		$(LIBC_INCLUDES_40) -c $(SRCGLIBC27)/$(GLIBC27_SRC) -o $@
-LIBC_OBJS += $(OBJ)/getlogin.o $(OBJ)/lckpwdf.o
+LIBC_OBJS += $(GLIBC27_OBJS)
 
 # The system calls. A stub's source is one line of SYS.h's macros, as NetBSD's
 # lib/libc/sys/Makefile.inc writes them, from its line of sonylibc/sys/syscalls.list.

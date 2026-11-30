@@ -3684,7 +3684,25 @@
  	sa_family_t	ss_family;	/* address family */
  	char		__ss_pad1[_SS_PAD1SIZE];
  	__int64_t     __ss_align;/* force desired structure storage alignment */
-@@ -474,6 +446,9 @@
+@@ -450,11 +422,12 @@
+ #define	MSG_OOB		0x1		/* process out-of-band data */
+ #define	MSG_PEEK	0x2		/* peek at incoming message */
+ #define	MSG_DONTROUTE	0x4		/* send without using routing tables */
+-#define	MSG_EOR		0x8		/* data completes record */
+-#define	MSG_TRUNC	0x10		/* data discarded before delivery */
+-#define	MSG_CTRUNC	0x20		/* control data lost before delivery */
+-#define	MSG_WAITALL	0x40		/* wait for full request or error */
+-#define	MSG_DONTWAIT	0x80		/* this message should be nonblocking */
++/* libsonyc: Linux's numbers of the next five */
++#define	MSG_EOR		0x80		/* data completes record */
++#define	MSG_TRUNC	0x20		/* data discarded before delivery */
++#define	MSG_CTRUNC	0x8		/* control data lost before delivery */
++#define	MSG_WAITALL	0x100		/* wait for full request or error */
++#define	MSG_DONTWAIT	0x40		/* this message should be nonblocking */
+ #define	MSG_BCAST	0x100		/* this message was rcvd using link-level brdcst */
+ #define	MSG_MCAST	0x200		/* this message was rcvd using link-level mcast */
+ 
+@@ -474,6 +447,9 @@
  /* given pointer to struct cmsghdr, return pointer to data */
  #define	CMSG_DATA(cmsg) \
  	((u_char *)(void *)(cmsg) + __CMSG_ALIGN(sizeof(struct cmsghdr)))

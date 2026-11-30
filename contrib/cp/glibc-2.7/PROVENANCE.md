@@ -1,5 +1,5 @@
-GNU C Library 2.7 (a header for NBL, a header and a source for libsonyc)
-========================================================================
+GNU C Library 2.7 (a header for NBL, a header and sources for libsonyc)
+=======================================================================
 
 The devkit Communication Processor's boot loader (NBL, stage 2 of nbl.nui) has a TFTP client,
 NetBSD libsa's tftp.c, which Sony compiled against the C library header of their CE Linux
@@ -35,11 +35,29 @@ descriptor of no lock, the descriptor's flags set to 0, one exit, the lock file 
 after it was opened) are in the same patch: `ulckpwdf` compiles to the library's bytes,
 `lckpwdf` to the same behaviour.
 
+libsonyc.so's `getifaddrs`, `freeifaddrs`, `if_nameindex`, `if_freenameindex`,
+`if_nametoindex` and `if_indextoname` are the GNU C Library's netlink code,
+`sysdeps/unix/sysv/linux/ifaddrs.c` (sha256
+d215c9ebe8635324967c0527f0c1d7cea908a215294386337ca7dd23e712f6b0), `if_index.c` (sha256
+a97959dc7e89d62b8ed4f3ed6bc510d16003a48ebc250476b12c14e241aff00d) and `netlinkaccess.h` (sha256
+d964d0ce33fca6b97612bda746dd6d2f9d75f9b3c9417c61727c1523c8407445), from the same
+`glibc-2.7.tar.bz2`, pristine here. The library has them in a much changed form, which the
+same patch gives: no handle structure and no ioctl fallback, the request and list functions
+beside the interface name functions, the entries and what they point to in two arrays, while
+loops, ENOBUFS and -1 where glibc aborts or asserts. Which release Sony started from the
+library does not say: 2.7 is taken because its other glibc files are 2.7's, though a response
+is put on the list before its messages are looked at, as glibc 2.3 had it. `if_freenameindex`,
+`if_nametoindex`, `if_indextoname`, `freeifaddrs`, the map of link indexes and the two netlink
+functions compile to the library's bytes, `getifaddrs` and `if_nameindex` to the same
+behaviour.
+
 Kept: `inet/arpa/tftp.h`, `sysdeps/unix/sysv/linux/kernel_sigaction.h`,
-`sysdeps/unix/getlogin.c`, `shadow/lckpwdf.c`. Left out: every other file of the release.
+`sysdeps/unix/getlogin.c`, `shadow/lckpwdf.c`, `sysdeps/unix/sysv/linux/ifaddrs.c`,
+`if_index.c` and `netlinkaccess.h`. Left out: every other file of the release.
 
 Built by the NBL build (`cp/nbl/Makefile`), which puts `inet` on libsa's include path, and
-by `cp/lib/libsonyc/Makefile` for `sigaction`, `getlogin` and `lckpwdf`.
+by `cp/lib/libsonyc/Makefile` for `sigaction`, `getlogin`, `lckpwdf`, `ifaddrs` and
+`if_index`.
 
 License: `inet/arpa/tftp.h`, the BSD license in the file (University of California);
 `kernel_sigaction.h`, the LGPL as said above.
