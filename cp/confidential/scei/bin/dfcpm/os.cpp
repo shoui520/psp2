@@ -233,13 +233,13 @@ os_puts(const char *string, int length)
 }
 
 ssize_t
-os_write(int fd, const void *bytes, size_t size)
+os_write(int fd, const void *bytes, size_t size, int flags)
 {
 	return write(fd, bytes, size);
 }
 
 ssize_t
-os_read(int fd, void *bytes, size_t size)
+os_read(int fd, void *bytes, size_t size, int flags)
 {
 	return read(fd, bytes, size);
 }

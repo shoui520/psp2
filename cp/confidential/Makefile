@@ -43,7 +43,7 @@ DECI := $(R)/sys/internal/deci/driver
 objects = $(addprefix $(O)/sony/bin/$(1)/,$(notdir $($(1):.c=.o)))
 
 # dfcpm's files, in link order
-dfcpm := transport.cpp sdio.cpp serial.cpp print.cpp datetime.cpp logbuf.cpp os.cpp
+dfcpm := transport.cpp usb.cpp sdio.cpp serial.cpp print.cpp datetime.cpp logbuf.cpp os.cpp
 SCEI := $(O)/scei/bin/battery_command/battery_command.o $(O)/scei/bin/i2c/i2c.o \
 	$(addprefix $(O)/scei/bin/dfcpm/,$(dfcpm:.cpp=.o))
 
@@ -58,11 +58,12 @@ $(O)/scei/bin/battery_command/%.o: scei/bin/battery_command/%.c
 
 # dfcpm: -O3 (its loops are unswitched and its small functions inlined), no exception tables;
 # the C library's headers as system headers (C++ takes their wchar_t only so)
+# the USB driver's notification records (dev_notify_defs.h) from its own tree
 $(O)/scei/bin/dfcpm/%.o: scei/bin/dfcpm/%.cpp
 	mkdir -p $(@D)
 	cd $(<D) && $(CROSS_COMPILE)g++ -O3 -Wall -fno-exceptions -nostdinc \
 		-isystem $(shell $(CC) -print-file-name=include) -isystem $(INCLUDE) \
-		-c $(<F) -o $(abspath $@)
+		-I$(DECI)/usb/include -c $(<F) -o $(abspath $@)
 
 $(O)/scei/bin/i2c/i2c.o: $(DECI)/i2c/cp/i2c.c $(DECI)/i2c/cp/i2c-dev.h
 	mkdir -p $(@D)
