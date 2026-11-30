@@ -582,9 +582,9 @@ deci_settings_apply_clear_cache(u_int32_t *key)
 	u_int32_t value = tsmp_key_value(key)->bytes[0];
 
 	if (value == 1) {
-		settings_cache_clear(0, 5);
-		settings_cache_clear(0, 7);
-		settings_cache_clear(0, 8);
+		settings_cache_clear(0, SETTINGS_REGISTRY);
+		settings_cache_clear(0, SETTINGS_WAITING);
+		settings_cache_clear(0, SETTINGS_UI_FILE);
 		main_clear_cache(value);
 	}
 	return -1;
