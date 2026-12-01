@@ -18,7 +18,9 @@
 # program by itself: between the library's and the compiler's start files, with the dynamic
 # linker /lib/libsonyld.so, against libsonyc.so (LIB, from ../lib/libsonyc) and the
 # compiler's runtime, then stripped; nblupdate with zlib before the C library (LIBZ:
-# libz.so.1.2.3, from ../rootfs). Not linked yet: cuiutil (OpenSSL's libcrypto).
+# libz.so.1.2.3, from ../rootfs), cuiutil with OpenSSL's library (LIBCRYPTO:
+# libcrypto.so.0.9.8, from ../rootfs). cuiutil's three objects, like its start files, carry
+# the earlier compiler's string: it is compiled and linked by that one (CROSS_5022).
 # The start files (START) are an earlier build's of the library: Sony's programs carry the
 # strings of the 5.0.2.2 compiler for crt1.o, crti.o and crtn.o. Sony's compiler names its
 # shared runtime as-needed before the C library (GCC_S: libsonygcc_s.so.1, from
@@ -48,21 +50,26 @@ comma := ,
 LIBGCC_A ?= $(shell $(CC) -print-libgcc-file-name)
 LIBGCC := $(LIBGCC_A) \
 	$(if $(GCC_S),-Wl$(comma)--as-needed $(GCC_S) -Wl$(comma)--no-as-needed)
-# <output> <objects> <libraries>
-link = $(CC) -nostdlib -o $(1) -Wl,-dynamic-linker,/lib/libsonyld.so -Wl,--hash-style=gnu \
-	-Wl,-rpath-link,$(LIB) -Wl,--allow-shlib-undefined $(START)/crt1.o $(START)/crti.o \
-	$(shell $(CC) -print-file-name=crtbegin.o) $(2) $(3) $(LIBGCC) -L$(LIB) -lsonyc $(LIBGCC) \
-	$(shell $(CC) -print-file-name=crtend.o) $(START)/crtn.o && $(STRIP) $(1)
+# <output> <objects> <libraries> <compiler, where it is not CC>
+link = $(or $(4),$(CC)) -nostdlib -o $(1) -Wl,-dynamic-linker,/lib/libsonyld.so \
+	-Wl,--hash-style=gnu -Wl,-rpath-link,$(LIB) -Wl,--allow-shlib-undefined \
+	$(START)/crt1.o $(START)/crti.o \
+	$(shell $(or $(4),$(CC)) -print-file-name=crtbegin.o) $(2) $(3) $(LIBGCC) -L$(LIB) \
+	-lsonyc $(LIBGCC) $(shell $(or $(4),$(CC)) -print-file-name=crtend.o) \
+	$(START)/crtn.o && $(STRIP) $(1)
 
 CFLAGS := -O2 -Wall -nostdinc -isystem $(shell $(CC) -print-file-name=include) \
 	-I$(INCLUDE) -I$(SSL_INCLUDE) -I$(ZLIB) -I$(SDMDRV) -I$(SDMDRV)/bootprof -I$(NBL)/libsa
 
 # each program's files, in link order; a path is a file of NBL's that the program builds too
 bootprof := $(NBL)/bootprof.c bootprof_main.c bootprof_ioctl.c
-cuiutil := cuiutil.c
+cuiutil := cuiutil.c cuiutil_info.c cuiutil_decrypt.c
 nblconfig := nblconfig.c nblconfig_lib.c nblconfig_linux.c
 nblenv := nblenv.c sdmregdev.c
 nblupdate := nblupdate.c $(NBL)/libsa/update.c
+# cuiutil is the earlier compiler's (5.0.2.2) throughout, where it is given
+CROSS_5022 ?=
+cuiutil_CC := $(if $(CROSS_5022),$(CROSS_5022)gcc)
 PROGRAMS := bootprof cuiutil nblconfig nblenv nblupdate
 
 DECI := $(R)/sys/internal/deci/driver
@@ -89,6 +96,11 @@ LIBZ ?=
 ifneq ($(LIBZ),)
 nblupdate_LIBS := $(LIBZ)
 LINKED += $(O)/sony/bin/nblupdate/nblupdate
+endif
+LIBCRYPTO ?=
+ifneq ($(LIBCRYPTO),)
+cuiutil_LIBS := $(LIBCRYPTO)
+LINKED += $(O)/sony/bin/cuiutil/cuiutil
 endif
 .DEFAULT_GOAL := all
 ifneq ($(and $(GCC_S),$(STDCXX),$(PTHREAD),$(MATH)),)
@@ -135,15 +147,15 @@ $(O)/scei/bin/i2c/i2c.o: $(DECI)/i2c/cp/i2c.c $(DECI)/i2c/cp/i2c-dev.h
 define program	# <name>
 $(O)/sony/bin/$(1)/%.o: sony/bin/$(1)/%.c
 	mkdir -p $$(@D)
-	cd $$(<D) && $(CC) $(CFLAGS) -I$(CURDIR)/sony/bin/$(1) -c $$(<F) -o $$(abspath $$@)
+	cd $$(<D) && $$(or $$($(1)_CC),$(CC)) $(CFLAGS) -I$(CURDIR)/sony/bin/$(1) -c $$(<F) -o $$(abspath $$@)
 $(O)/sony/bin/$(1)/%.o: $(NBL)/%.c
 	mkdir -p $$(@D)
-	cd $$(<D) && $(CC) $(CFLAGS) -I$(CURDIR)/sony/bin/$(1) -c $$(<F) -o $$(abspath $$@)
+	cd $$(<D) && $$(or $$($(1)_CC),$(CC)) $(CFLAGS) -I$(CURDIR)/sony/bin/$(1) -c $$(<F) -o $$(abspath $$@)
 $(O)/sony/bin/$(1)/%.o: $(NBL)/libsa/%.c
 	mkdir -p $$(@D)
-	cd $$(<D) && $(CC) $(CFLAGS) -I$(CURDIR)/sony/bin/$(1) -c $$(<F) -o $$(abspath $$@)
+	cd $$(<D) && $$(or $$($(1)_CC),$(CC)) $(CFLAGS) -I$(CURDIR)/sony/bin/$(1) -c $$(<F) -o $$(abspath $$@)
 $(O)/sony/bin/$(1)/$(1): $(call objects,$(1))
-	$$(call link,$$@,$$^,$$($(1)_LIBS))
+	$$(call link,$$@,$$^,$$($(1)_LIBS),$$($(1)_CC))
 endef
 $(foreach p,$(PROGRAMS),$(eval $(call program,$(p))))
 
