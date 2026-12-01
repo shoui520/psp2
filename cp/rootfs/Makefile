@@ -13,6 +13,21 @@
 #          Sony's text): the root file system carries them, and they are what the flags
 #          above are read from (the objects are Sony's byte for byte but three functions).
 #
+#   openssl  $(O)/usr/lib/libcrypto.so.0.9.8, libssl.so.0.9.8 and ssl/engines/*.so: OpenSSL
+#          0.9.8g (contrib/cp/openssl-0.9.8g) as Debian packaged it, revision 0.9.8g-1
+#          (contrib/cp/openssl-0.9.8g-debian: its `debian-arm` target, the version script
+#          that gives every symbol the version OPENSSL_0.9.8), with the security fixes
+#          Sony added from later 0.9.8 releases and -lsonydl in place of -ldl
+#          (openssl-0.9.8g-sce.patch). Built by OpenSSL's own Configure and makefiles in a
+#          copy of the sources ($(O)/src/openssl), as Debian's rules configure it, without
+#          zlib and without ec, ecdh, ecdsa and md2; the compiler is tools/cpcc.py under
+#          the name the libraries record (arm-sony-linux-gnueabi-gcc), by the later
+#          compiler (5.0.2.8, CROSS_5028), and `date` gives the day of Sony's build, which
+#          the library records too. With them /usr/lib/pkgconfig's three files,
+#          /usr/lib/ssl/misc's scripts and /etc/ssl/openssl.cnf, as OpenSSL's install
+#          places them. GCCLIBS: the compiler's runtime built against libsonyc (gcclibs),
+#          DL: libsonydl's output.
+#
 # CROSS_COMPILE: Sony CE Linux's GCC 4.1.2, the 5.0.2.2 build. LIBC: libsonyc's output
 # (../lib/libsonyc), START: its start files built by this compiler.
 
@@ -81,4 +96,70 @@ $(OPTINFO)/build: usr/lib/optinfo/zlib/build
 	mkdir -p $(@D)
 	cp $< $@
 
-.PHONY: all libz
+OPENSSL := $(R)/contrib/cp/openssl-0.9.8g
+OPENSSL_DEBIAN := $(R)/contrib/cp/openssl-0.9.8g-debian/openssl_0.9.8g-1.diff
+OPENSSL_SRC := $(O)/src/openssl
+OPENSSL_BIN := $(O)/src/openssl-bin
+OPENSSL_DATE := Fri Feb  8 21:46:49 JST 2013
+CROSS_5028 ?= $(CROSS_COMPILE)
+GCCLIBS ?= $(R)/build-cp/gcclibs
+DL ?= $(R)/build-cp/libsonydl
+OPENSSL_ENV := PATH=$(OPENSSL_BIN):$$PATH CP_CC=$(CROSS_5028)gcc CP_LIBC=$(LIBC) \
+	CP_LIBGCC=$(GCCLIBS)/lib/libgcc.a CP_GCC_S=$(GCCLIBS)/lib/libsonygcc_s.so.1 \
+	CP_DL=$(DL)/lib/libsonydl.so
+OPENSSL_MAKE := $(OPENSSL_ENV) $(MAKE) -C $(OPENSSL_SRC) CC=arm-sony-linux-gnueabi-gcc \
+	AR="arm-sony-linux-gnueabi-ar r" RANLIB=arm-sony-linux-gnueabi-ranlib
+ENGINES := 4758cca aep atalla chil cswift gmp nuron sureware ubsec
+
+openssl: $(O)/usr/lib/libcrypto.so.0.9.8
+
+# the release's files, Debian's packaging diff, Sony's changes
+$(OPENSSL_SRC)/.patched: $(OPENSSL_DEBIAN) openssl-0.9.8g-sce.patch
+	rm -rf $(@D)
+	mkdir -p $(@D)
+	cp -R $(OPENSSL)/. $(@D)/
+	cd $(@D) && patch -s -p1 < $(OPENSSL_DEBIAN)
+	cd $(@D) && patch -s -p1 < $(CURDIR)/openssl-0.9.8g-sce.patch
+	touch $@
+
+# the commands OpenSSL's build runs, under the names Sony's build had them
+$(OPENSSL_BIN)/.installed: $(R)/tools/cpcc.py
+	mkdir -p $(@D)
+	printf '#!/bin/sh\nexec python3 $(R)/tools/cpcc.py "$$@"\n' \
+		> $(@D)/arm-sony-linux-gnueabi-gcc
+	printf '#!/bin/sh\necho "$(OPENSSL_DATE)"\n' > $(@D)/date
+	printf '#!/bin/sh\nexec $(CROSS_5028)ar "$$@"\n' > $(@D)/arm-sony-linux-gnueabi-ar
+	printf '#!/bin/sh\nexec $(CROSS_5028)ranlib "$$@"\n' \
+		> $(@D)/arm-sony-linux-gnueabi-ranlib
+	chmod +x $(@D)/arm-sony-linux-gnueabi-gcc $(@D)/date $(@D)/arm-sony-linux-gnueabi-ar \
+		$(@D)/arm-sony-linux-gnueabi-ranlib
+	touch $@
+
+$(OPENSSL_SRC)/.configured: $(OPENSSL_SRC)/.patched $(OPENSSL_BIN)/.installed
+	cd $(OPENSSL_SRC) && $(OPENSSL_ENV) perl ./Configure shared --prefix=/usr \
+		--openssldir=/usr/lib/ssl no-idea no-mdc2 no-rc5 no-ec no-ecdh no-ecdsa no-md2 \
+		debian-arm > configure.log 2>&1
+	# the release's archive holds include/openssl's links for every part; Configure
+	# makes them again without the parts left out, which the makefiles still name
+	for part in ec ecdh ecdsa idea md2; do ln -sf ../../crypto/$$part/$$part.h \
+		$(OPENSSL_SRC)/include/openssl/$$part.h || exit 1; done
+	touch $@
+
+$(O)/usr/lib/libcrypto.so.0.9.8: $(OPENSSL_SRC)/.configured
+	+$(OPENSSL_MAKE) build_libs libcrypto.pc libssl.pc openssl.pc > $(OPENSSL_SRC)/make.log 2>&1
+	mkdir -p $(@D)/ssl/engines $(@D)/ssl/misc $(@D)/pkgconfig $(O)/etc/ssl
+	$(CROSS_5028)strip -o $(@D)/libssl.so.0.9.8 $(OPENSSL_SRC)/libssl.so.0.9.8
+	for name in $(ENGINES); do $(CROSS_5028)strip -o $(@D)/ssl/engines/lib$$name.so \
+		$(OPENSSL_SRC)/engines/lib$$name.so || exit 1; done
+	cp $(OPENSSL_SRC)/libcrypto.pc $(OPENSSL_SRC)/libssl.pc $(OPENSSL_SRC)/openssl.pc \
+		$(@D)/pkgconfig/
+	cp $(OPENSSL_SRC)/apps/CA.sh \
+		$(addprefix $(OPENSSL_SRC)/tools/,c_hash c_info c_issuer c_name) $(@D)/ssl/misc/
+	# Configure writes the build host's perl into CA.pl: Sony's had it in /usr/local/bin
+	sed '1s%.*%#!/usr/local/bin/perl%' $(OPENSSL_SRC)/apps/CA.pl > $(@D)/ssl/misc/CA.pl
+	cp $(OPENSSL_SRC)/apps/openssl.cnf $(O)/etc/ssl/openssl.cnf
+	for lib in crypto ssl; do ln -sf lib$$lib.so.0.9.8 $(@D)/lib$$lib.so.0 && \
+		ln -sf lib$$lib.so.0.9.8 $(@D)/lib$$lib.so || exit 1; done
+	$(CROSS_5028)strip -o $@ $(OPENSSL_SRC)/libcrypto.so.0.9.8
+
+.PHONY: all libz openssl

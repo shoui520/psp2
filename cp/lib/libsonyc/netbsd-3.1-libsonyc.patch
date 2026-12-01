@@ -480,10 +480,15 @@
  #endif
  #define	L_tmpnam	1024	/* XXX must be == PATH_MAX */
  /* Always ensure that this is consistent with <limits.h> */
-@@ -221,6 +221,11 @@
+@@ -220,7 +220,16 @@
+ int	 fgetc(FILE *);
  int	 fgetpos(FILE * __restrict, fpos_t * __restrict);
  char	*fgets(char * __restrict, int, FILE * __restrict);
++#if (_FILE_OFFSET_BITS - 0) == 64	/* libsonyc: fopen64 under its name, as Linux */
++FILE	*fopen(const char * __restrict , const char * __restrict) __RENAME(fopen64);
++#else
  FILE	*fopen(const char * __restrict , const char * __restrict);
++#endif
 +#ifdef _LARGEFILE64_SOURCE	/* libsonyc: the 64-bit calls, as Linux has them */
 +FILE	*fopen64(const char * __restrict , const char * __restrict);
 +int	 fseeko64(FILE *, __off64_t, int);
@@ -492,7 +497,7 @@
  int	 fprintf(FILE * __restrict , const char * __restrict, ...);
  int	 fputc(int, FILE *);
  int	 fputs(const char * __restrict, FILE * __restrict);
-@@ -322,11 +327,13 @@
+@@ -322,11 +331,13 @@
      (defined(_XOPEN_SOURCE) && defined(_XOPEN_SOURCE_EXTENDED)) || \
      ((_XOPEN_SOURCE - 0) >= 500) || \
      defined(_ISOC99_SOURCE) || defined(_NETBSD_SOURCE)
@@ -506,7 +511,7 @@
  #endif
  
  /*
-@@ -381,6 +388,12 @@
+@@ -381,6 +392,12 @@
  int	 vasprintf(char ** __restrict, const char * __restrict,
  	    _BSD_VA_LIST_)
  	    __attribute__((__format__(__printf__, 2, 0)));
@@ -4700,14 +4705,16 @@
  #endif	/* _LIB_PTHREAD_TYPES_H */
 --- a/sys/arch/arm/include/ansi.h
 +++ b/sys/arch/arm/include/ansi.h
-@@ -49,10 +49,10 @@
+@@ -48,11 +48,11 @@
+  *	#endif
   */
  #ifdef __ELF__
- #define	_BSD_CLOCK_T_		unsigned int	/* clock() */
+-#define	_BSD_CLOCK_T_		unsigned int	/* clock() */
 -#define	_BSD_PTRDIFF_T_		long int	/* ptr1 - ptr2 */
 -#define	_BSD_SIZE_T_		unsigned long int /* sizeof() */
 -#define	_BSD_SSIZE_T_		long int	/* byte count or error */
 -#define	_BSD_TIME_T_		int		/* time() */
++#define	_BSD_CLOCK_T_		long		/* clock() (libsonyc: as Linux has it) */
 +#define	_BSD_PTRDIFF_T_		int		/* ptr1 - ptr2 */
 +#define	_BSD_SIZE_T_		unsigned int	/* sizeof() */
 +#define	_BSD_SSIZE_T_		long int	/* byte count or error (libsonyc) */
@@ -5047,6 +5054,15 @@
  
  #if (_POSIX_C_SOURCE - 0) >= 199309L || (_XOPEN_SOURCE - 0) >= 500 || \
      defined(_NETBSD_SOURCE)
+@@ -109,7 +111,7 @@
+ #endif
+ 
+ /* defined by POSIX 1003.1; BSD default, but required to be bitwise distinct */
+-#define	O_NOCTTY	0x00008000	/* don't assign controlling terminal */
++#define	O_NOCTTY	0x00000100	/* don't assign controlling terminal */
+ 
+ #ifdef _KERNEL
+ /* convert from open() flags to/from fflags; convert O_RD/WR to FREAD/FWRITE */
 @@ -164,12 +166,12 @@
  #define	F_SETFL		4		/* set file status flags */
  #if (_POSIX_C_SOURCE - 0) >= 200112L || (_XOPEN_SOURCE - 0) >= 500 || \

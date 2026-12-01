@@ -57,6 +57,9 @@
 #             Sony's changes, linked against libsonyc's objects (lib/libsonyld/Makefile)
 #   rootfs    $(OUT)/rootfs: the root file system's other parts (rootfs/Makefile); so far
 #             /usr/lib/libz.so.1.2.3, zlib 1.2.3 (contrib/cp)
+#   openssl   $(OUT)/rootfs/usr/lib/libcrypto.so.0.9.8, libssl.so.0.9.8, ssl/engines, with
+#             pkgconfig, ssl/misc and /etc/ssl/openssl.cnf: OpenSSL 0.9.8g as Debian packaged
+#             it, with Sony's changes (rootfs/Makefile; after libsonydl and gcclibs)
 #   gcclibs   $(OUT)/gcclibs/lib/libsonygcc_s.so.1, libsonystdc++.so.6.0.8 and
 #             libsonysupc++.so.6.0.8: the compiler's runtime libraries, from GCC built again
 #             against libsonyc (toolchains/build-cp-gcc-libs.sh, after build-cp-gcc.sh)
@@ -217,10 +220,16 @@ rootfs: startfiles-5022
 	$(MAKE) -C rootfs CROSS_COMPILE=$(CC_5022)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/rootfs LIBC=$(OUT)/libsonyc START=$(START_5022)
 
+# OpenSSL links the compiler's runtime, so gcclibs has to be built first
+openssl: libsonydl
+	$(MAKE) -C rootfs openssl CROSS_COMPILE=$(CC_5022)/arm-sony-linux-gnueabi-dev- \
+		CROSS_5028=$(CC_5028)/arm-sony-linux-gnueabi-dev- O=$(OUT)/rootfs \
+		LIBC=$(OUT)/libsonyc START=$(START_5022) GCCLIBS=$(OUT)/gcclibs DL=$(OUT)/libsonydl
+
 gcclibs: libsonyc libsonym libsonypthread
 	CP_OUT=$(OUT) PSP2_TOOLCHAINS=$(TC) bash $(R)/toolchains/build-cp-gcc-libs.sh
 
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db libsonyld gcclibs startfiles-5022 rootfs clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db libsonyld gcclibs startfiles-5022 rootfs openssl clean

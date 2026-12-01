@@ -117,6 +117,7 @@ $(INC)/.installed: $(SRC)/.patched $(SRC40)/.patched
 	done
 	for h in $(HEADERS40); do cp $(SRC40)/$${h%%:*} $(INC)/$${h#*:} || exit 1; done
 	cp $(SRC)/lib/libpthread/pthread.h $(SRC)/lib/libpthread/pthread_types.h $(INC)/
+	cp include/*.h $(INC)/
 	mkdir -p $(INC)/linux $(INC)/asm $(INC)/asm-generic
 	cp $(LINUX)/linux/*.h $(INC)/linux/
 	cp $(LINUX)/asm-arm/*.h $(INC)/asm/

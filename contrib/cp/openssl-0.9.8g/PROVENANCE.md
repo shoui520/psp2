@@ -10,11 +10,23 @@ pristine upstream release, kept to the files a build reads.
 Upstream: openssl.org's `openssl-0.9.8g.tar.gz` (sha256
 0e26886845de95716c9f1b9b75c0e06e9d4075d2bdc9e11504eaa5f7ee901cf0). Files unchanged.
 
-Kept: `crypto/aes/aes.h`, `aes_locl.h`, `aes_core.c` and `aes_cbc.c`, `e_os2.h` (aes.h's
-include), the headers Sony's cuiutil program reads (`crypto/crypto.h`, `opensslconf.h`,
-`opensslv.h`, `ossl_typ.h`, `symhacks.h`, `asn1/asn1.h`, `bio/bio.h`, `bn/bn.h`, `rsa/rsa.h`,
-`sha/sha.h`, `stack/stack.h`, `stack/safestack.h`), and LICENSE. Left out: every other file of
-the release.
+Kept: what the libraries' build reads. `Configure`, `config`, `Makefile`, `Makefile.org`,
+`Makefile.shared`, `e_os.h`, `e_os2.h`; `crypto/`, `ssl/`, `engines/`, `util/`, `apps/` and
+`tools/` whole; `test/Makefile` (Configure's `make links` enters the folder); the five files
+of other folders that Debian's packaging diff changes (`VMS/VMSify-conf.pl`,
+`Netware/do_tests.pl`, `os2/backwardify.pl`, `ms/uplink.pl`, `demos/tunala/configure.in`), so
+that the diff applies whole; LICENSE. Left out: the rest of `test/`, `doc/`, `demos/`,
+`certs/`, `times/`, `bugs/`, `perl/`, `shlib/`, `MacOS/`, `VMS/`, `Netware/`, `os2/` and `ms/`
+but for the files named, the release's notes (README, INSTALL, CHANGES, NEWS, FAQ, ...), the
+three binary sample files of `crypto/pkcs7/p7/` (`cert.p7c`, `smime.p7m`, `smime.p7s`), and
+the archive's symbolic links (`include/openssl/*.h`, `apps/md4.c`, `test/*.c`): Configure
+makes the links again, and the build adds the five it leaves out for the parts not built.
+
+Built by the root file system's build (`cp/rootfs/Makefile`, `openssl`): a copy of this tree
+with Debian's packaging diff of revision 0.9.8g-1 (`contrib/cp/openssl-0.9.8g-debian`) and
+Sony's changes (`cp/rootfs/openssl-0.9.8g-sce.patch`), configured and built by OpenSSL's own
+Configure and makefiles: libcrypto.so.0.9.8, libssl.so.0.9.8, the nine engines, the three
+pkg-config files, /usr/lib/ssl/misc and /etc/ssl/openssl.cnf.
 
 Built by the SDM driver's build (`cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv`,
 its Makefile): aes_core.c and aes_cbc.c are copied into the driver's folder and compiled
