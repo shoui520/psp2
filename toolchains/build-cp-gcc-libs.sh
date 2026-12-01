@@ -26,7 +26,9 @@
 # Run on Linux (see common.sh), after build-cp-gcc.sh (it uses its source tree) and after
 # cp/'s libsonyc, libsonym and libsonypthread are built:
 #   python3 tools/host.py linux -- env CP_OUT=<cp's OUT> bash toolchains/build-cp-gcc-libs.sh
-# Writes the three libraries to $CP_OUT/gcclibs/lib (GCCLIBS_OUT).
+# Writes the three libraries to $CP_OUT/gcclibs/lib (GCCLIBS_OUT), with this build's
+# static libgcc.a and libgcc_eh.a: a program that needs libsonygcc_s is linked with them
+# (build-cp-gcc.sh's libgcc.a has the unwinder inside).
 set -e
 . "$(dirname "$0")/common.sh"
 
@@ -138,6 +140,8 @@ $XGCC $HEAD $SUPC $LIBS $TAIL -Wl,-soname,libsonysupc++.so.6 -o "$D/libsonysupc+
 "$P/bin/${TP}strip" -o "$O/libsonystdc++.so.6.0.8" "$D/libsonystdc++.so.6.0.8"
 "$P/bin/${TP}strip" -o "$O/libsonysupc++.so.6.0.8" "$D/libsonysupc++.so.6.0.8"
 "$P/bin/${TP}strip" -o "$O/libsonygcc_s.so.1" "$B/gcc/libgcc_s.so.1"
+# the static libgcc that goes with the shared one: without the unwinder
+cp "$B/gcc/libgcc.a" "$B/gcc/libgcc_eh.a" "$O/"
 ln -sf libsonystdc++.so.6.0.8 "$O/libsonystdc++.so.6"
 ln -sf libsonysupc++.so.6.0.8 "$O/libsonysupc++.so.6"
 echo "[cp-gcc-libs] written to $O"

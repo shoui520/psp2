@@ -17,13 +17,15 @@
 # The programs that need the C library alone are linked (LINKED), as Sony's compiler links a
 # program by itself: between the library's and the compiler's start files, with the dynamic
 # linker /lib/libsonyld.so, against libsonyc.so (LIB, from ../lib/libsonyc) and the
-# compiler's runtime, then stripped. Not linked yet: cuiutil (OpenSSL's libcrypto),
-# nblupdate (libz) and dfcpm (libsonypthread, libsonystdc++, libsonym, libsonygcc_s).
+# compiler's runtime, then stripped. Not linked yet: cuiutil (OpenSSL's libcrypto) and
+# nblupdate (libz).
 # The start files (START) are an earlier build's of the library: Sony's programs carry the
 # strings of the 5.0.2.2 compiler for crt1.o, crti.o and crtn.o. Sony's compiler names its
 # shared runtime as-needed before the C library (GCC_S: libsonygcc_s.so.1, from
-# toolchains/build-cp-gcc-libs.sh; no program needs it, its name only orders the dynamic
-# strings). libsonyc.so still lacks the name service switch's parser, so the link lets a
+# toolchains/build-cp-gcc-libs.sh; the C programs do not need it, its name only orders
+# their dynamic strings). dfcpm is linked as the C++ compiler links a program with
+# -lpthread, when the libraries it needs are there (GCC_S, STDCXX: libsonystdc++.so.6.0.8,
+# PTHREAD and MATH: libsonypthread.so's and libsonym.so's folders). libsonyc.so still lacks the name service switch's parser, so the link lets a
 # library's symbols be undefined.
 
 R := $(abspath $(CURDIR)/../..)
@@ -41,7 +43,9 @@ STRIP := $(CROSS_COMPILE)strip
 START ?= $(LIB)
 GCC_S ?=
 comma := ,
-LIBGCC := $(shell $(CC) -print-libgcc-file-name) \
+# the static libgcc: the one built with the shared runtime, when it is there
+LIBGCC_A ?= $(shell $(CC) -print-libgcc-file-name)
+LIBGCC := $(LIBGCC_A) \
 	$(if $(GCC_S),-Wl$(comma)--as-needed $(GCC_S) -Wl$(comma)--no-as-needed)
 # <output> <objects>
 link = $(CC) -nostdlib -o $(1) -Wl,-dynamic-linker,/lib/libsonyld.so -Wl,--hash-style=gnu \
@@ -73,6 +77,24 @@ SCEI := $(O)/scei/bin/battery_command/battery_command.o $(O)/scei/bin/i2c/i2c.o 
 # the programs linked: the ones libsonyc.so is all of what they need
 LINKED := $(foreach p,bootprof nblconfig nblenv,$(O)/sony/bin/$(p)/$(p)) \
 	$(O)/scei/bin/battery_command/battery_command $(O)/scei/bin/i2c/i2c
+
+# dfcpm: the thread library, the C++ library and the math library, then the compiler's
+# runtime as in a C program (the divisions from the static library; the shared one is
+# needed here, for the unwinder's personality routine) and the C library
+STDCXX ?=
+PTHREAD ?=
+MATH ?=
+.DEFAULT_GOAL := all
+ifneq ($(and $(GCC_S),$(STDCXX),$(PTHREAD),$(MATH)),)
+LINKED += $(O)/scei/bin/dfcpm/dfcpm
+$(O)/scei/bin/dfcpm/dfcpm: $(addprefix $(O)/scei/bin/dfcpm/,$(dfcpm:.cpp=.o))
+	$(CC) -nostdlib -o $@ -Wl,-dynamic-linker,/lib/libsonyld.so -Wl,--hash-style=gnu \
+		-Wl,-rpath-link,$(LIB) -Wl,--allow-shlib-undefined $(START)/crt1.o \
+		$(START)/crti.o $(shell $(CC) -print-file-name=crtbegin.o) $^ \
+		-L$(PTHREAD) -lsonypthread $(STDCXX) -L$(MATH) -lsonym $(LIBGCC) \
+		-L$(LIB) -lsonyc $(LIBGCC) $(shell $(CC) -print-file-name=crtend.o) \
+		$(START)/crtn.o && $(STRIP) $@
+endif
 
 all: $(foreach p,$(PROGRAMS),$(call objects,$(p))) $(SCEI) $(LINKED)
 

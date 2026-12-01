@@ -163,7 +163,7 @@ $(SSL_INCLUDE)/.installed:
 	cp $(SSL)/e_os2.h $(SSL)/crypto/*.h $(SSL)/crypto/*/*.h $(SSL_INCLUDE)/openssl/
 	touch $@
 
-programs: $(SSL_INCLUDE)/.installed
+programs: $(SSL_INCLUDE)/.installed libsonym libsonypthread
 	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/libsonyc headers startfiles library
 	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
@@ -171,7 +171,10 @@ programs: $(SSL_INCLUDE)/.installed
 		START_CC=$(CC_5022)/arm-sony-linux-gnueabi-dev-gcc startfiles
 	$(MAKE) -C confidential CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/confidential INCLUDE=$(OUT)/libsonyc/include SSL_INCLUDE=$(SSL_INCLUDE) \
-		LIB=$(OUT)/libsonyc/lib START=$(START_5022) GCC_S=$(wildcard $(GCC_S))
+		LIB=$(OUT)/libsonyc/lib START=$(START_5022) GCC_S=$(wildcard $(GCC_S)) \
+		STDCXX=$(wildcard $(OUT)/gcclibs/lib/libsonystdc++.so.6.0.8) \
+		PTHREAD=$(OUT)/libsonypthread/lib MATH=$(OUT)/libsonym/lib \
+		$(addprefix LIBGCC_A=,$(wildcard $(OUT)/gcclibs/lib/libgcc.a))
 
 libsonyc:
 	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
