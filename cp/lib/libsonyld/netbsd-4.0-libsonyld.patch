@@ -1,0 +1,1523 @@
+--- a/libexec/ld.elf_so/arch/arm/mdreloc.c
++++ b/libexec/ld.elf_so/arch/arm/mdreloc.c
+@@ -10,6 +10,7 @@
+ 
+ #include <string.h>
+ 
++#include "pthread_private.h"
+ #include "debug.h"
+ #include "rtld.h"
+ 
+@@ -28,7 +29,9 @@
+ _rtld_relocate_nonplt_self(Elf_Dyn *dynp, Elf_Addr relocbase)
+ {
+ 	const Elf_Rel *rel = 0, *rellim;
+-	Elf_Addr relsz = 0;
++	const Elf_Rela *rela = 0, *relalim;
++	Elf_Addr relsz = 0, relasz = 0;
++	Elf_Word prelinked = 0;
+ 	Elf_Addr *where;
+ 
+ 	for (; dynp->d_tag != DT_NULL; dynp++) {
+@@ -39,13 +42,30 @@
+ 		case DT_RELSZ:
+ 			relsz = dynp->d_un.d_val;
+ 			break;
++		case DT_RELA:
++			rela = (const Elf_Rela *)(relocbase + dynp->d_un.d_ptr);
++			break;
++		case DT_RELASZ:
++			relasz = dynp->d_un.d_val;
++			break;
++		case DT_GNU_PRELINKED:
++			prelinked = dynp->d_un.d_val;
++			break;
+ 		}
+ 	}
++	/* prelinked, and loaded where it was prelinked for */
++	if (relocbase == 0 && prelinked != 0)
++		return;
+ 	rellim = (const Elf_Rel *)((caddr_t)rel + relsz);
+ 	for (; rel < rellim; rel++) {
+ 		where = (Elf_Addr *)(relocbase + rel->r_offset);
+ 		*where += (Elf_Addr)relocbase;
+ 	}
++	relalim = (const Elf_Rela *)((caddr_t)rela + relasz);
++	for (; rela < relalim; rela++) {
++		where = (Elf_Addr *)(relocbase + rela->r_offset);
++		*where = (Elf_Addr)relocbase + rela->r_addend;
++	}
+ }
+ 
+ /*
+@@ -55,16 +75,6 @@
+ #define	RELOC_ALIGNED_P(x) \
+ 	(((uintptr_t)(x) & (sizeof(void *) - 1)) == 0)
+ 
+-static inline Elf_Addr
+-load_ptr(void *where)
+-{
+-	Elf_Addr res;
+-
+-	memcpy(&res, where, sizeof(res));
+-
+-	return (res);
+-}
+-
+ static inline void
+ store_ptr(void *where, Elf_Addr val)
+ {
+@@ -72,125 +82,183 @@
+ 	memcpy(where, &val, sizeof(val));
+ }
+ 
+-int
+-_rtld_relocate_nonplt_objects(const Obj_Entry *obj)
++/* One relocation, its addend taken out of the place already. */
++static int
++_rtld_relocate_nonplt_object(const Obj_Entry *obj, const Elf_Rela *rela)
+ {
+-	const Elf_Rel *rel;
+-
+-	for (rel = obj->rel; rel < obj->rellim; rel++) {
+-		Elf_Addr        *where;
+-		const Elf_Sym   *def;
+-		const Obj_Entry *defobj;
+-		Elf_Addr         tmp;
+-		unsigned long	 symnum;
+-
+-		where = (Elf_Addr *)(obj->relocbase + rel->r_offset);
+-		symnum = ELF_R_SYM(rel->r_info);
+-
+-		switch (ELF_R_TYPE(rel->r_info)) {
+-		case R_TYPE(NONE):
+-			break;
++	Elf_Addr        *where;
++	const Elf_Sym   *def;
++	const Obj_Entry *defobj;
++	Elf_Addr         tmp;
++	unsigned long	 symnum;
++	int		 result = 0;
++
++	where = (Elf_Addr *)(obj->relocbase + rela->r_offset);
++	symnum = ELF_R_SYM(rela->r_info);
++
++	switch (ELF_R_TYPE(rela->r_info)) {
++	case R_TYPE(NONE):
++		break;
+ 
+ #if 1 /* XXX should not occur */
+-		case R_TYPE(PC24): {	/* word32 S - P + A */
+-			Elf32_Sword addend;
+-
+-			/*
+-			 * Extract addend and sign-extend if needed.
+-			 */
+-			addend = *where;
+-			if (addend & 0x00800000)
+-				addend |= 0xff000000;
++	case R_TYPE(PC24): {	/* word32 S - P + A */
++		Elf32_Sword addend;
+ 
+-			def = _rtld_find_symdef(symnum, obj, &defobj, false);
+-			if (def == NULL)
+-				return -1;
+-			tmp = (Elf_Addr)obj->relocbase + def->st_value
+-			    - (Elf_Addr)where + (addend << 2);
+-			if ((tmp & 0xfe000000) != 0xfe000000 &&
+-			    (tmp & 0xfe000000) != 0) {
+-				_rtld_error(
+-				"%s: R_ARM_PC24 relocation @ %p to %s failed "
+-				"(displacement %ld (%#lx) out of range)",
+-				    obj->path, where,
+-				    obj->strtab + obj->symtab[symnum].st_name,
+-				    (long) tmp, (long) tmp);
+-				return -1;
+-			}
+-			tmp >>= 2;
+-			*where = (*where & 0xff000000) | (tmp & 0x00ffffff);
+-			rdbg(("PC24 %s in %s --> %p @ %p in %s",
++		/*
++		 * Extract addend and sign-extend if needed.
++		 */
++		addend = rela->r_addend;
++		if (addend & 0x00800000)
++			addend |= 0xff000000;
++
++		def = _rtld_find_symdef(symnum, obj, &defobj, false);
++		if (def == NULL) {
++			result = -1;
++			break;
++		}
++		tmp = (Elf_Addr)obj->relocbase + def->st_value
++		    - (Elf_Addr)where + (addend << 2);
++		if ((tmp & 0xfe000000) != 0xfe000000 &&
++		    (tmp & 0xfe000000) != 0) {
++			_rtld_error(
++			"%s: R_ARM_PC24 relocation @ %p to %s failed "
++			"(displacement %ld (%#lx) out of range)",
++			    obj->path, where,
+ 			    obj->strtab + obj->symtab[symnum].st_name,
+-			    obj->path, (void *)*where, where, defobj->path));
++			    (long) tmp, (long) tmp);
++			result = -1;
+ 			break;
+ 		}
++		tmp >>= 2;
++		*where = (rela->r_addend & 0xff000000) | (tmp & 0x00ffffff);
++		rdbg(("PC24 %s in %s --> %p @ %p in %s",
++		    obj->strtab + obj->symtab[symnum].st_name,
++		    obj->path, (void *)*where, where, defobj->path));
++		break;
++	}
+ #endif
+ 
+-		case R_TYPE(ABS32):	/* word32 B + S + A */
+-		case R_TYPE(GLOB_DAT):	/* word32 B + S */
+-			def = _rtld_find_symdef(symnum, obj, &defobj, false);
+-			if (def == NULL)
+-				return -1;
+-			if (__predict_true(RELOC_ALIGNED_P(where))) {
+-				tmp = *where + (Elf_Addr)defobj->relocbase +
+-				    def->st_value;
+-				/* Set the Thumb bit, if needed.  */
+-				if (ELF_ST_TYPE(def->st_info) == STT_ARM_TFUNC)
+-				    tmp |= 1;
+-				*where = tmp;
+-			} else {
+-				tmp = load_ptr(where) +
+-				    (Elf_Addr)defobj->relocbase +
+-				    def->st_value;
+-				/* Set the Thumb bit, if needed.  */
+-				if (ELF_ST_TYPE(def->st_info) == STT_ARM_TFUNC)
+-				    tmp |= 1;
+-				store_ptr(where, tmp);
+-			}
+-			rdbg(("ABS32/GLOB_DAT %s in %s --> %p @ %p in %s",
+-			    obj->strtab + obj->symtab[symnum].st_name,
+-			    obj->path, (void *)tmp, where, defobj->path));
++	case R_TYPE(ABS32):	/* word32 B + S + A */
++		def = _rtld_find_symdef(symnum, obj, &defobj, false);
++		if (def == NULL) {
++			result = -1;
+ 			break;
+-
+-		case R_TYPE(RELATIVE):	/* word32 B + A */
+-			if (__predict_true(RELOC_ALIGNED_P(where))) {
+-				tmp = *where + (Elf_Addr)obj->relocbase;
+-				*where = tmp;
+-			} else {
+-				tmp = load_ptr(where) +
+-				    (Elf_Addr)obj->relocbase;
+-				store_ptr(where, tmp);
+-			}
+-			rdbg(("RELATIVE in %s --> %p", obj->path,
+-			    (void *)tmp));
++		}
++		if (__predict_true(RELOC_ALIGNED_P(where))) {
++			tmp = rela->r_addend + (Elf_Addr)defobj->relocbase +
++			    def->st_value;
++			/* Set the Thumb bit, if needed.  */
++			if (ELF_ST_TYPE(def->st_info) == STT_ARM_TFUNC)
++			    tmp |= 1;
++			*where = tmp;
++		} else {
++			tmp = rela->r_addend +
++			    (Elf_Addr)defobj->relocbase +
++			    def->st_value;
++			/* Set the Thumb bit, if needed.  */
++			if (ELF_ST_TYPE(def->st_info) == STT_ARM_TFUNC)
++			    tmp |= 1;
++			store_ptr(where, tmp);
++		}
++		rdbg(("ABS32 %s in %s --> %p @ %p in %s",
++		    obj->strtab + obj->symtab[symnum].st_name,
++		    obj->path, (void *)tmp, where, defobj->path));
++		break;
++
++	case R_TYPE(GLOB_DAT):	/* word32 B + S */
++		def = _rtld_find_symdef(symnum, obj, &defobj, false);
++		if (def == NULL) {
++			result = -1;
+ 			break;
+-
+-		case R_TYPE(COPY):
+-			/*
+-			 * These are deferred until all other relocations have
+-			 * been done.  All we do here is make sure that the
+-			 * COPY relocation is not in a shared library.  They
+-			 * are allowed only in executable files.
+-			 */
+-			if (obj->isdynamic) {
+-				_rtld_error(
+-			"%s: Unexpected R_COPY relocation in shared library",
+-				    obj->path);
+-				return -1;
+-			}
+-			rdbg(("COPY (avoid in main)"));
++		}
++		tmp = (Elf_Addr)defobj->relocbase + def->st_value;
++		/* Set the Thumb bit, if needed.  */
++		if (ELF_ST_TYPE(def->st_info) == STT_ARM_TFUNC)
++			tmp |= 1;
++		if (__predict_true(RELOC_ALIGNED_P(where)))
++			*where = tmp;
++		else
++			store_ptr(where, tmp);
++		rdbg(("GLOB_DAT %s in %s --> %p @ %p in %s",
++		    obj->strtab + obj->symtab[symnum].st_name,
++		    obj->path, (void *)tmp, where, defobj->path));
++		break;
++
++	case R_TYPE(RELATIVE):	/* word32 B + A */
++		if (__predict_true(RELOC_ALIGNED_P(where))) {
++			tmp = rela->r_addend + (Elf_Addr)obj->relocbase;
++			*where = tmp;
++		} else {
++			tmp = rela->r_addend + (Elf_Addr)obj->relocbase;
++			store_ptr(where, tmp);
++		}
++		rdbg(("RELATIVE in %s --> %p", obj->path,
++		    (void *)tmp));
++		break;
++
++	case R_TYPE(COPY):
++		/*
++		 * These are deferred until all other relocations have
++		 * been done.  All we do here is make sure that the
++		 * COPY relocation is not in a shared library.  They
++		 * are allowed only in executable files.
++		 */
++		if (obj->isdynamic) {
++			_rtld_error(
++		"%s: Unexpected R_COPY relocation in shared library",
++			    obj->path);
++			result = -1;
+ 			break;
++		}
++		rdbg(("COPY (avoid in main)"));
++		break;
+ 
+-		default:
+-			rdbg(("sym = %lu, type = %lu, offset = %p, "
+-			    "contents = %p, symbol = %s",
+-			    symnum, (u_long)ELF_R_TYPE(rel->r_info),
+-			    (void *)rel->r_offset, (void *)load_ptr(where),
+-			    obj->strtab + obj->symtab[symnum].st_name));
++	default:
++		/* thread-local storage, or nothing known */
++		if (_rtld_tls_relocate(obj, rela) != 0) {
+ 			_rtld_error("%s: Unsupported relocation type %ld "
+ 			    "in non-PLT relocations\n",
+-			    obj->path, (u_long) ELF_R_TYPE(rel->r_info));
+-			return -1;
++			    obj->path, (u_long) ELF_R_TYPE(rela->r_info));
++			result = -1;
++		}
++		break;
++	}
++	return result;
++}
++
++int
++_rtld_relocate_nonplt_objects(const Obj_Entry *obj)
++{
++	const Elf_Rel *rel;
++	const Elf_Rela *rela;
++
++	rel = obj->rel;
++	if (rel != NULL) {
++		/* a prelinked object's relative relocations are done */
++		if (obj->relocbase == 0 && obj->relcount != 0)
++			rel += obj->relcount;
++		for (; rel < obj->rellim; rel++) {
++			Elf_Rela         local;
++
++			local.r_info = rel->r_info;
++			local.r_offset = rel->r_offset;
++			if (ELF_R_TYPE(local.r_info) == R_TYPE(NONE))
++				local.r_addend = 0;
++			else
++				local.r_addend = *(Elf_Addr *)(obj->relocbase +
++				    rel->r_offset);
++			if (_rtld_relocate_nonplt_object(obj, &local) < 0)
++				return -1;
++		}
++	}
++	rela = obj->rela;
++	if (rela != NULL) {
++		if (obj->relocbase == 0 && obj->relacount != 0 &&
++		    obj->prelinked != 0)
++			rela += obj->relacount;
++		for (; rela < obj->relalim; rela++) {
++			if (_rtld_relocate_nonplt_object(obj, rela) < 0)
++				return -1;
+ 		}
+ 	}
+ 	return 0;
+@@ -201,7 +269,8 @@
+ {
+ 	const Elf_Rel *rel;
+ 
+-	if (!obj->relocbase)
++	/* a prelinked object keeps the address of its PLT in the GOT */
++	if (!obj->relocbase && (obj->pltgot == NULL || obj->pltgot[1] == 0))
+ 		return 0;
+ 
+ 	for (rel = obj->pltrel; rel < obj->pltrellim; rel++) {
+@@ -210,40 +279,16 @@
+ 		assert(ELF_R_TYPE(rel->r_info) == R_TYPE(JUMP_SLOT));
+ 
+ 		/* Just relocate the GOT slots pointing into the PLT */
+-		*where += (Elf_Addr)obj->relocbase;
++		if (obj->pltgot != NULL && obj->pltgot[1] != 0)
++			*where = obj->pltgot[1] + (Elf_Addr)obj->relocbase;
++		else
++			*where += (Elf_Addr)obj->relocbase;
+ 		rdbg(("fixup !main in %s --> %p", obj->path, (void *)*where));
+ 	}
+ 
+ 	return 0;
+ }
+ 
+-caddr_t
+-_rtld_bind(const Obj_Entry *obj, Elf_Word reloff)
+-{
+-	const Elf_Rel *rel = (const Elf_Rel *)((caddr_t)obj->pltrel + reloff);
+-	Elf_Addr *where = (Elf_Addr *)(obj->relocbase + rel->r_offset);
+-	Elf_Addr new_value;
+-	const Elf_Sym  *def;
+-	const Obj_Entry *defobj;
+-
+-	assert(ELF_R_TYPE(rel->r_info) == R_TYPE(JUMP_SLOT));
+-
+-	def = _rtld_find_symdef(ELF_R_SYM(rel->r_info), obj, &defobj, true);
+-	if (def == NULL)
+-		_rtld_die();
+-
+-	new_value = (Elf_Addr)(defobj->relocbase + def->st_value);
+-	/* Set the Thumb bit, if needed.  */
+-	if (ELF_ST_TYPE(def->st_info) == STT_ARM_TFUNC)
+-		new_value |= 1;
+-	rdbg(("bind now/fixup in %s --> old=%p new=%p",
+-	    defobj->strtab + def->st_name, (void *)*where, (void *)new_value));
+-	if (*where != new_value)
+-		*where = new_value;
+-
+-	return (caddr_t)new_value;
+-}
+-
+ int
+ _rtld_relocate_plt_objects(const Obj_Entry *obj)
+ {
+@@ -274,3 +319,35 @@
+ 	}
+ 	return 0;
+ }
++
++caddr_t
++_rtld_bind(const Obj_Entry *obj, Elf_Word reloff)
++{
++	const Elf_Rel *rel = (const Elf_Rel *)((caddr_t)obj->pltrel + reloff);
++	Elf_Addr *where = (Elf_Addr *)(obj->relocbase + rel->r_offset);
++	Elf_Addr new_value;
++	const Elf_Sym  *def;
++	const Obj_Entry *defobj;
++	int canceltype;
++
++	assert(ELF_R_TYPE(rel->r_info) == R_TYPE(JUMP_SLOT));
++
++	_rtld_cancel_defer(canceltype);
++	_rtld_lock();
++	def = _rtld_find_symdef(ELF_R_SYM(rel->r_info), obj, &defobj, true);
++	if (def == NULL)
++		_rtld_die();
++
++	new_value = (Elf_Addr)(defobj->relocbase + def->st_value);
++	/* Set the Thumb bit, if needed.  */
++	if (ELF_ST_TYPE(def->st_info) == STT_ARM_TFUNC)
++		new_value |= 1;
++	rdbg(("bind now/fixup in %s --> old=%p new=%p",
++	    defobj->strtab + def->st_name, (void *)*where, (void *)new_value));
++	if (*where != new_value)
++		*where = new_value;
++	_rtld_unlock();
++	_rtld_cancel_restore(canceltype);
++
++	return (caddr_t)new_value;
++}
+--- a/libexec/ld.elf_so/headers.c
++++ b/libexec/ld.elf_so/headers.c
+@@ -145,6 +145,25 @@
+ 			}
+ 			break;
+ 
++		case DT_GNU_HASH:
++			{
++				const Elf_Word *hashtab = (const Elf_Word *)
++				(obj->relocbase + dynp->d_un.d_ptr);
++				Elf_Word symoffset, maskwords;
++
++				obj->gnu_nbuckets = *hashtab++;
++				symoffset = *hashtab++;
++				maskwords = *hashtab++;
++				obj->gnu_bloom_mask = maskwords - 1;
++				obj->gnu_shift = *hashtab++;
++				obj->gnu_bloom = (const Elf_Addr *)hashtab;
++				hashtab += maskwords;
++				obj->gnu_buckets = hashtab;
++				hashtab += obj->gnu_nbuckets;
++				obj->gnu_chain_zero = hashtab - symoffset;
++			}
++			break;
++
+ 		case DT_NEEDED:
+ 			{
+ 				Needed_Entry *nep = NEW(Needed_Entry);
+@@ -192,6 +211,67 @@
+ 			fini = dynp->d_un.d_ptr;
+ 			break;
+ 
++		case DT_INIT_ARRAY:
++			obj->init_array = (Elf_Addr *)
++			    (obj->relocbase + dynp->d_un.d_ptr);
++			break;
++
++		case DT_FINI_ARRAY:
++			obj->fini_array = (Elf_Addr *)
++			    (obj->relocbase + dynp->d_un.d_ptr);
++			break;
++
++		case DT_INIT_ARRAYSZ:
++			obj->init_arraysz = dynp->d_un.d_val;
++			break;
++
++		case DT_FINI_ARRAYSZ:
++			obj->fini_arraysz = dynp->d_un.d_val;
++			break;
++
++		case DT_PREINIT_ARRAY:
++			obj->preinit_array = (Elf_Addr *)
++			    (obj->relocbase + dynp->d_un.d_ptr);
++			break;
++
++		case DT_PREINIT_ARRAYSZ:
++			obj->preinit_arraysz = dynp->d_un.d_val;
++			break;
++
++		case DT_GNU_PRELINKED:
++			obj->prelinked = dynp->d_un.d_val;
++			break;
++
++		case DT_CHECKSUM:
++			obj->checksum = dynp->d_un.d_val;
++			break;
++
++		case DT_GNU_LIBLIST:
++			obj->liblist = (const void *)
++			    (obj->relocbase + dynp->d_un.d_ptr);
++			break;
++
++		case DT_GNU_LIBLISTSZ:
++			obj->liblistsz = dynp->d_un.d_val;
++			break;
++
++		case DT_GNU_CONFLICT:
++			obj->conflict = (const Elf_Rela *)
++			    (obj->relocbase + dynp->d_un.d_ptr);
++			break;
++
++		case DT_GNU_CONFLICTSZ:
++			obj->conflictsz = dynp->d_un.d_val;
++			break;
++
++		case DT_RELACOUNT:
++			obj->relacount = dynp->d_un.d_val;
++			break;
++
++		case DT_RELCOUNT:
++			obj->relcount = dynp->d_un.d_val;
++			break;
++
+ 		/*
+ 		 * Don't process DT_DEBUG on MIPS as the dynamic section
+ 		 * is mapped read-only. DT_MIPS_RLD_MAP is used instead.
+@@ -318,6 +398,10 @@
+ 		case PT_DYNAMIC:
+ 			obj->dynamic = (Elf_Dyn *) ph->p_vaddr;
+ 			break;
++
++		case PT_TLS:
++			_rtld_tls_digest_phdr(obj, ph);
++			break;
+ 		}
+ 	}
+ 	assert(nsegs == 2);
+--- a/libexec/ld.elf_so/load.c
++++ b/libexec/ld.elf_so/load.c
+@@ -54,7 +54,6 @@
+ #include <sys/types.h>
+ #include <sys/param.h>
+ #include <sys/mman.h>
+-#include <sys/sysctl.h>
+ #include <dirent.h>
+ 
+ #include "debug.h"
+@@ -183,34 +182,15 @@
+ 		char s[16];
+ 	} val;
+ 
++	/* SCE: every program names the dynamic linker itself */
++	if (strcmp(name, "libsonyld.so") == 0)
++		return true;
++
+ 	dbg(("load by name %s %p", name, x));
+ 	for (; x; x = x->next) {
+ 		if (strcmp(x->name, name) != 0)
+ 			continue;
+ 
+-		j = sizeof(val);
+-		if ((i = _rtld_sysctl(x->ctlname, &val, &j)) == -1) {
+-			xwarnx(_PATH_LD_HINTS ": invalid/unknown sysctl for %s (%d)",
+-			    name, errno);
+-			break;
+-		}
+-
+-		switch (i) {
+-		case CTLTYPE_QUAD:
+-			xsnprintf(val.s, sizeof(val.s), "%" PRIu64, val.q);
+-			break;
+-		case CTLTYPE_INT:
+-			xsnprintf(val.s, sizeof(val.s), "%d", val.i);
+-			break;
+-		case CTLTYPE_STRING:
+-			break;
+-		default:
+-			xwarnx("unsupported sysctl type %d", (int)i);
+-			break;
+-		}
+-
+-		dbg(("sysctl returns %s", val.s));
+-
+ 		for (i = 0; i < RTLD_MAX_ENTRY && x->entry[i].value != NULL;
+ 		    i++) {
+ 			dbg(("entry %ld", (unsigned long)i));
+--- a/libexec/ld.elf_so/map_object.c
++++ b/libexec/ld.elf_so/map_object.c
+@@ -48,6 +48,7 @@
+ 
+ #include "rtld.h"
+ 
++
+ static int protflags(int);	/* Elf flags -> mmap protection */
+ 
+ /*
+@@ -167,6 +168,10 @@
+ 		case PT_DYNAMIC:
+ 			obj->dynamic = (void *)phdr->p_vaddr;
+ 			break;
++
++		case PT_TLS:
++			_rtld_tls_digest_phdr(obj, phdr);
++			break;
+ 		}
+ 
+ 		++phdr;
+@@ -230,11 +235,7 @@
+ 	}
+ #endif
+ 
+-#ifdef RTLD_LOADER
+-	base_addr = obj->isdynamic ? NULL : (caddr_t)base_vaddr;
+-#else
+-	base_addr = NULL;
+-#endif
++	base_addr = (caddr_t)base_vaddr;	/* SCE */
+ 	mapsize = base_vlimit - base_vaddr;
+ 	mapbase = mmap(base_addr, mapsize, text_flags,
+ 	    mapflags | MAP_FILE | MAP_PRIVATE, fd, base_offset);
+@@ -254,8 +255,10 @@
+ 	}
+ 
+ 	/* Overlay the bss segment onto the proper region. */
+-	if (mmap(mapbase + data_vlimit - base_vaddr, base_vlimit - data_vlimit,
+-	    data_flags, MAP_ANON | MAP_PRIVATE | MAP_FIXED, -1, 0) ==
++	/* SCE: when there is one, and with the file's descriptor */
++	if (base_vlimit != data_vlimit &&
++	    mmap(mapbase + data_vlimit - base_vaddr, base_vlimit - data_vlimit,
++	    data_flags, MAP_ANON | MAP_PRIVATE | MAP_FIXED, fd, 0) ==
+ 	    MAP_FAILED) {
+ 		_rtld_error("mmap of bss failed: %s", xstrerror(errno));
+ 		goto bad;
+--- a/libexec/ld.elf_so/paths.c
++++ b/libexec/ld.elf_so/paths.c
+@@ -43,15 +43,8 @@
+ #include <unistd.h>
+ #include <sys/types.h>
+ #include <sys/param.h>
+-#include <sys/sysctl.h>
+ #include <sys/mman.h>
+ #include <sys/stat.h>
+-#include <sys/gmon.h>
+-#include <sys/socket.h>
+-#include <sys/mount.h>
+-#include <sys/mbuf.h>
+-#include <sys/resource.h>
+-#include <machine/cpu.h>
+ 
+ #include "debug.h"
+ #include "rtld.h"
+@@ -387,72 +380,3 @@
+ 
+ 	(void)munmap(buf, sz);
+ }
+-
+-/* Basic name -> sysctl MIB translation */
+-int
+-_rtld_sysctl(const char *name, void *oldp, size_t *oldlen)
+-{
+-	const char *node, *ep;
+-	struct sysctlnode query, *result, *newresult;
+-	int mib[CTL_MAXNAME], i, r;
+-	size_t res_size, n;
+-	u_int miblen = 0;
+-
+-	/* Start with 16 entries, will grow it up as needed. */
+-	res_size = 16 * sizeof(struct sysctlnode);
+-	result = (struct sysctlnode *)malloc(res_size);
+-	if (result == NULL)
+-		return (-1);
+-
+-	ep = name + strlen(name);
+-	do {
+-		i = -1;
+-		while (*name == '/' || *name == '.')
+-			name++;
+-		if (name >= ep)
+-			break;
+-
+-		mib[miblen] = CTL_QUERY;
+-		memset(&query, 0, sizeof(query));
+-		query.sysctl_flags = SYSCTL_VERSION;
+-
+-		n = res_size;
+-		if (sysctl(mib, miblen+1, result, &n, &query,
+-		    sizeof(query)) == -1) {
+-			if (errno != ENOMEM)
+-				goto bad;
+-			/* Grow up result */
+-			res_size = n;
+-			newresult = (struct sysctlnode *)realloc(result, res_size);
+-			if (newresult == NULL)
+-				goto bad;
+-			result = newresult;
+-			if (sysctl(mib, miblen+1, result, &n, &query,
+-			    sizeof(query)) == -1)
+-				goto bad;
+-		}
+-		n /= sizeof(struct sysctlnode);
+-
+-		node = getstr(&name, ep, "./");
+-
+-		for (i = 0; i < n; i++)
+-			if (matchstr(result[i].sysctl_name, node, name)) {
+-				mib[miblen] = result[i].sysctl_num;
+-				miblen++;
+-				break;
+-			}
+-	} while (name < ep && miblen <= CTL_MAXNAME);
+-
+-	if (name < ep || i == -1)
+-		goto bad;
+-	r = SYSCTL_TYPE(result[i].sysctl_flags);
+-
+-	free(result);
+-	if (sysctl(mib, miblen, oldp, oldlen, NULL, 0) == -1)
+-		return (-1);
+-	return r;
+-
+-bad:
+-	free(result);
+-	return (-1);
+-}
+--- a/libexec/ld.elf_so/reloc.c
++++ b/libexec/ld.elf_so/reloc.c
+@@ -67,13 +67,15 @@
+ 	const Elf_Sym  *dstsym = dstobj->symtab + ELF_R_SYM(rela->r_info);
+ 	const char     *name = dstobj->strtab + dstsym->st_name;
+ 	unsigned long   hash = _rtld_elf_hash(name);
++	unsigned long   gnuhash = _rtld_gnu_hash(name);
+ 	size_t          size = dstsym->st_size;
+ 	const void     *srcaddr;
+ 	const Elf_Sym  *srcsym = NULL;
+ 	Obj_Entry      *srcobj;
+ 
+ 	for (srcobj = dstobj->next; srcobj != NULL; srcobj = srcobj->next)
+-		if ((srcsym = _rtld_symlook_obj(name, hash, srcobj, false)) != NULL)
++		if ((srcsym = _rtld_symlook_obj(name, hash, gnuhash, srcobj,
++		    false)) != NULL)
+ 			break;
+ 
+ 	if (srcobj == NULL) {
+@@ -147,9 +149,7 @@
+ 	int ok = 1;
+ 
+ 	for (obj = first; obj != NULL; obj = obj->next) {
+-		if (obj->nbuckets == 0 || obj->nchains == 0 ||
+-		    obj->buckets == NULL || obj->symtab == NULL ||
+-		    obj->strtab == NULL) {
++		if (obj->symtab == NULL || obj->strtab == NULL) {
+ 			_rtld_error("%s: Shared object has no run-time"
+ 			    " symbol table", obj->path);
+ 			return -1;
+@@ -204,11 +204,11 @@
+ 		obj->version = RTLD_VERSION;
+ 
+ 		/* Fill in the dynamic linker entry points. */
+-		obj->dlopen = dlopen;
+-		obj->dlsym = dlsym;
++		obj->dlopen = __dlopen;
++		obj->dlsym = __dlsym;
+ 		obj->dlerror = dlerror;
+-		obj->dlclose = dlclose;
+-		obj->dladdr = dladdr;
++		obj->dlclose = __dlclose;
++		obj->dladdr = __dladdr;
+ 
+ 		dbg(("fixing up PLTGOT"));
+ 		/* Set the special PLTGOT entries. */
+--- a/libexec/ld.elf_so/rtld.c
++++ b/libexec/ld.elf_so/rtld.c
+@@ -61,10 +61,6 @@
+ #include "debug.h"
+ #include "rtld.h"
+ 
+-#if !defined(lint)
+-#include "sysident.h"
+-#endif
+-
+ /*
+  * Function declarations.
+  */
+@@ -108,6 +104,8 @@
+ #endif
+ #endif /* RTLD_DEBUG */
+ extern Elf_Dyn  _DYNAMIC;
++/* SCE: the linker's own ELF header, a symbol of its link */
++extern char     __ehdr_start[] __attribute__((__visibility__("hidden")));
+ 
+ static void _rtld_call_fini_functions(Obj_Entry *);
+ static void _rtld_call_init_functions(Obj_Entry *);
+@@ -117,16 +115,77 @@
+ static void _rtld_objlist_remove(Objlist *, Obj_Entry *);
+ static void _rtld_unload_object(Obj_Entry *, bool);
+ static void _rtld_unref_dag(Obj_Entry *);
+-static Obj_Entry *_rtld_obj_from_addr(const void *);
++
++
++/*
++ * One symbol of dladdr()'s walk: true when it lies exactly at the address.
++ */
++static __inline bool
++_rtld_dladdr_symbol(const Obj_Entry *obj, const Elf_Sym *def, const void *addr,
++    Dl_info *info)
++{
++	void *symbol_addr;
++
++	/*
++	 * For skip the symbol if st_shndx is either SHN_UNDEF or
++	 * SHN_COMMON.
++	 */
++	if (def->st_shndx == SHN_UNDEF || def->st_shndx == SHN_COMMON)
++		return false;
++
++	/*
++	 * If the symbol is greater than the specified address, or if it
++	 * is further away from addr than the current nearest symbol,
++	 * then reject it.
++	 */
++	symbol_addr = obj->relocbase + def->st_value;
++	if (symbol_addr > addr || symbol_addr < info->dli_saddr)
++		return false;
++
++	/* Update our idea of the nearest symbol. */
++	info->dli_sname = obj->strtab + def->st_name;
++	info->dli_saddr = symbol_addr;
++
++	/* Exact match? */
++	return info->dli_saddr == addr;
++}
++
++/* SCE: the lists of objects made empty, as their initializers leave them */
++int
++_rtld_objlist_init(void)
++{
++	SIMPLEQ_INIT(&_rtld_list_main);
++	SIMPLEQ_INIT(&_rtld_list_global);
++	return 0;
++}
++
++/* SCE: the page size, for the thread library */
++int
++sony_rtld_pagesz(void)
++{
++	return _rtld_pagesz;
++}
+ 
+ static void
+ _rtld_call_fini_functions(Obj_Entry *first)
+ {
+ 	Obj_Entry *obj;
+ 
+-	for (obj = first; obj != NULL; obj = obj->next)
++	for (obj = first; obj != NULL; obj = obj->next) {
++		/* SCE: DT_FINI_ARRAY, from its end */
++		Elf_Addr *array = obj->fini_array;
++
++		if (array != NULL) {
++			size_t n = obj->fini_arraysz / sizeof(Elf_Addr);
++			size_t i;
++
++			array += n - 1;
++			for (i = 0; i < n; i++)
++				(*(void (*)(void))*array--)();
++		}
+ 		if (obj->fini != NULL)
+ 			(*obj->fini)();
++	}
+ }
+ 
+ static void
+@@ -137,15 +196,23 @@
+ 		_rtld_call_init_functions(first->next);
+ 		if (first->init != NULL)
+ 			(*first->init)();
++		/* SCE: DT_INIT_ARRAY */
++		Elf_Addr *array = first->init_array;
++
++		if (array != NULL) {
++			size_t n = first->init_arraysz / sizeof(Elf_Addr);
++			size_t i;
++
++			for (i = 0; i < n; i++)
++				(*(void (*)(void))array[i])();
++		}
+ 	}
+ }
+ 
+ /*
+  * Initialize the dynamic linker.  The argument is the address at which
+  * the dynamic linker has been mapped into memory.  The primary task of
+- * this function is to create an Obj_Entry for the dynamic linker and
+- * to resolve the PLT relocation for platforms that need it (those that
+- * define __HAVE_FUNCTION_DESCRIPTORS
++ * this function is to relocate the dynamic linker.
+  */
+ static void
+ _rtld_init(caddr_t mapbase, caddr_t relocbase)
+@@ -155,7 +222,8 @@
+ 	_rtld_objself.path = _rtld_path;
+ 	_rtld_objself.pathlen = strlen(_rtld_path);
+ 	_rtld_objself.rtld = true;
+-	_rtld_objself.mapbase = mapbase;
++	/* SCE: where the linker itself begins */
++	_rtld_objself.mapbase = __ehdr_start;
+ 	_rtld_objself.relocbase = relocbase;
+ 	_rtld_objself.dynamic = (Elf_Dyn *) &_DYNAMIC;
+ 
+@@ -175,6 +243,7 @@
+ #endif
+ 
+ 	_rtld_add_paths(&_rtld_default_paths, RTLD_DEFAULT_LIBRARY_PATH);
++	_rtld_add_paths(&_rtld_default_paths, "/lib");
+ 
+ 	/*
+ 	 * Set up the _rtld_objlist pointer, so that rtld symbols can be found.
+@@ -408,6 +477,7 @@
+ 
+ 	++_rtld_objmain->refcount;
+ 	_rtld_objmain->mainref = 1;
++	_rtld_objlist_init();
+ 	_rtld_objlist_add(&_rtld_list_main, _rtld_objmain);
+ 
+ 	/* Initialize a fake symbol for resolving undefined weak references. */
+@@ -429,13 +499,23 @@
+ 	if (_rtld_load_needed_objects(_rtld_objmain, RTLD_MAIN) == -1)
+ 		_rtld_die();
+ 
+-	dbg(("relocating objects"));
+-	if (_rtld_relocate_objects(_rtld_objmain, bind_now) == -1)
+-		_rtld_die();
++	/* SCE: thread-local storage, ldd, and a prelinked program left as it is */
++	_rtld_tls_init();
++	_rtld_trace_loaded_objects();
++
++	if (_rtld_objmain->liblist != NULL &&
++	    _rtld_prelink_verify(_rtld_objmain, &_rtld_objself) == 0) {
++		_rtld_prelink_conflicts(_rtld_objmain);
++		_rtld_set_dlfuncs(_rtld_objmain);
++	} else {
++		dbg(("relocating objects"));
++		if (_rtld_relocate_objects(_rtld_objmain, bind_now) == -1)
++			_rtld_die();
+ 
+-	dbg(("doing copy relocations"));
+-	if (_rtld_do_copy_relocations(_rtld_objmain) == -1)
+-		_rtld_die();
++		dbg(("doing copy relocations"));
++		if (_rtld_do_copy_relocations(_rtld_objmain) == -1)
++			_rtld_die();
++	}
+ 
+ 	/*
+ 	 * Set the __progname,  environ and, __mainprog_obj before
+@@ -462,6 +542,17 @@
+ 	if (real___mainprog_obj)
+ 		*real___mainprog_obj = _rtld_objmain;
+ 
++	/* SCE: DT_PREINIT_ARRAY */
++	if (_rtld_objmain->preinit_array != NULL &&
++	    _rtld_objmain->preinit_arraysz != 0) {
++		Elf_Addr *array = _rtld_objmain->preinit_array;
++		size_t n = _rtld_objmain->preinit_arraysz / sizeof(Elf_Addr);
++		size_t i;
++
++		for (i = 0; i < n; i++)
++			(*(void (*)(void))array[i])();
++	}
++
+ 	dbg(("calling _init functions"));
+ 	_rtld_call_init_functions(_rtld_objmain->next);
+ 
+@@ -547,8 +638,22 @@
+ 		/* Finalize objects that are about to be unmapped. */
+ 		if (do_fini_funcs)
+ 			for (obj = _rtld_objlist->next;  obj != NULL;  obj = obj->next)
+-				if (obj->refcount == 0 && obj->fini != NULL)
+-					(*obj->fini)();
++				if (obj->refcount == 0) {
++					/* SCE: DT_FINI_ARRAY, from its end */
++					Elf_Addr *array = obj->fini_array;
++
++					if (array != NULL) {
++						size_t n = obj->fini_arraysz /
++						    sizeof(Elf_Addr);
++						size_t i;
++
++						array += n - 1;
++						for (i = 0; i < n; i++)
++							(*(void (*)(void))*array--)();
++					}
++					if (obj->fini != NULL)
++						(*obj->fini)();
++				}
+ 
+ 		/* Remove the DAG from all objects' DAG lists. */
+ 		SIMPLEQ_FOREACH(elm, &root->dagmembers, link)
+@@ -597,9 +702,8 @@
+ 	}
+ }
+ 
+-__strong_alias(__dlclose,dlclose)
+ int
+-dlclose(void *handle)
++__dlclose(void *handle)
+ {
+ 	Obj_Entry *root = _rtld_dlcheck(handle);
+ 
+@@ -611,6 +715,7 @@
+ 
+ 	--root->dl_refcount;
+ 	_rtld_unload_object(root, true);
++	_rtld_tls_free(root);
+ 
+ 	_rtld_debug.r_state = RT_CONSISTENT;
+ 	_rtld_debug_state();
+@@ -618,7 +723,9 @@
+ 	return 0;
+ }
+ 
+-__strong_alias(__dlerror,dlerror)
++/* SCE: the name the C library calls; the linker itself calls dlerror() */
++__strong_alias(rtld_dlerror,dlerror)
++
+ char *
+ dlerror(void)
+ {
+@@ -628,9 +735,8 @@
+ 	return msg;
+ }
+ 
+-__strong_alias(__dlopen,dlopen)
+ void *
+-dlopen(const char *name, int mode)
++__dlopen(const char *name, int mode)
+ {
+ 	Obj_Entry **old_obj_tail = _rtld_objtail;
+ 	Obj_Entry *obj = NULL;
+@@ -638,6 +744,7 @@
+ 	_rtld_debug.r_state = RT_ADD;
+ 	_rtld_debug_state();
+ 
++	_rtld_lock();
+ 	if (name == NULL) {
+ 		obj = _rtld_objmain;
+ 		obj->refcount++;
+@@ -662,6 +769,7 @@
+ 	}
+ 	_rtld_debug.r_state = RT_CONSISTENT;
+ 	_rtld_debug_state();
++	_rtld_unlock();
+ 
+ 	return obj;
+ }
+@@ -673,30 +781,33 @@
+ _rtld_objmain_sym(const char *name)
+ {
+ 	unsigned long hash;
++	unsigned long gnuhash;
+ 	const Elf_Sym *def;
+ 	const Obj_Entry *obj;
+ 
+ 	hash = _rtld_elf_hash(name);
++	gnuhash = _rtld_gnu_hash(name);
+ 	obj = _rtld_objmain;
+ 
+-	def = _rtld_symlook_list(name, hash, &_rtld_list_main, &obj, false);
++	def = _rtld_symlook_list(name, hash, gnuhash, &_rtld_list_main, &obj, false);
+ 
+ 	if (def != NULL)
+ 		return obj->relocbase + def->st_value;
+ 	return(NULL);
+ }
+ 
+-__strong_alias(__dlsym,dlsym)
+ void *
+-dlsym(void *handle, const char *name)
++__dlsym(void *handle, const char *name, void *retaddr)
+ {
+ 	const Obj_Entry *obj;
+ 	unsigned long hash;
++	unsigned long gnuhash;
+ 	const Elf_Sym *def;
+ 	const Obj_Entry *defobj;
+-	void *retaddr;
+-	
++
++	_rtld_lock();
+ 	hash = _rtld_elf_hash(name);
++	gnuhash = _rtld_gnu_hash(name);
+ 	def = NULL;
+ 	defobj = NULL;
+ 	
+@@ -705,15 +816,16 @@
+ 	case (intptr_t)RTLD_NEXT:
+ 	case (intptr_t)RTLD_DEFAULT:
+ 	case (intptr_t)RTLD_SELF:
+-		retaddr = __builtin_return_address(0); /* __GNUC__ only */
++		/* SCE: the caller's address comes from libsonydl */
+ 		if ((obj = _rtld_obj_from_addr(retaddr)) == NULL) {
+ 			_rtld_error("Cannot determine caller's shared object");
++			_rtld_unlock();
+ 			return NULL;
+ 		}
+ 
+ 		switch ((intptr_t)handle) {
+ 		case (intptr_t)NULL:	 /* Just the caller's shared object. */
+-			def = _rtld_symlook_obj(name, hash, obj, false);
++			def = _rtld_symlook_obj(name, hash, gnuhash, obj, false);
+ 			defobj = obj;
+ 			break;
+ 
+@@ -723,7 +835,7 @@
+ 
+ 		case (intptr_t)RTLD_SELF:	/* Caller included */
+ 			for (; obj; obj = obj->next) {
+-				if ((def = _rtld_symlook_obj(name, hash, obj,
++				if ((def = _rtld_symlook_obj(name, hash, gnuhash, obj,
+ 				    false)) != NULL) {
+ 					defobj = obj;
+ 					break;
+@@ -732,34 +844,38 @@
+ 			break;
+ 
+ 		case (intptr_t)RTLD_DEFAULT:
+-			def = _rtld_symlook_default(name, hash, obj, &defobj,
++			def = _rtld_symlook_default(name, hash, gnuhash, obj, &defobj,
+ 			    false);
+ 			break;
+ 
+ 		default:
++			_rtld_unlock();
+ 			abort();
+ 		}
+ 		break;
+ 
+ 	default:
+-		if ((obj = _rtld_dlcheck(handle)) == NULL)
++		if ((obj = _rtld_dlcheck(handle)) == NULL) {
++			_rtld_unlock();
+ 			return NULL;
++		}
+ 		
+ 		if (obj->mainprog) {
+ 			/* Search main program and all libraries loaded by it */
+-			def = _rtld_symlook_list(name, hash, &_rtld_list_main,
++			def = _rtld_symlook_list(name, hash, gnuhash, &_rtld_list_main,
+ 			    &defobj, false);
+ 		} else {
+ 			/*
+ 			 * XXX - This isn't correct.  The search should include
+ 			 * the whole DAG rooted at the given object.
+ 			 */
+-			def = _rtld_symlook_obj(name, hash, obj, false);
++			def = _rtld_symlook_obj(name, hash, gnuhash, obj, false);
+ 			defobj = obj;
+ 		}
+ 		break;
+ 	}
+ 	
++	_rtld_unlock();
+ 	if (def != NULL) {
+ #ifdef __HAVE_FUNCTION_DESCRIPTORS
+ 		if (ELF_ST_TYPE(def->st_info) == STT_FUNC)
+@@ -773,22 +889,22 @@
+ 	return NULL;
+ }
+ 
+-__strong_alias(__dladdr,dladdr)
+ int
+-dladdr(const void *addr, Dl_info *info)
++__dladdr(const void *addr, Dl_info *info)
+ {
+ 	const Obj_Entry *obj;
+ 	const Elf_Sym *def, *best_def;
+-	void *symbol_addr;
+ 	unsigned long symoffset;
+ 	
+ #ifdef __HAVE_FUNCTION_DESCRIPTORS
+ 	addr = _rtld_function_descriptor_function(addr);
+ #endif /* __HAVE_FUNCTION_DESCRIPTORS */
+ 
++	_rtld_lock();
+ 	obj = _rtld_obj_from_addr(addr);
+ 	if (obj == NULL) {
+ 		_rtld_error("No shared object contains address");
++		_rtld_unlock();
+ 		return 0;
+ 	}
+ 	info->dli_fname = obj->path;
+@@ -801,34 +917,34 @@
+ 	 * closest to the address sent in.
+ 	 */
+ 	best_def = NULL;
+-	for (symoffset = 0; symoffset < obj->nchains; symoffset++) {
+-		def = obj->symtab + symoffset;
+-
+-		/*
+-		 * For skip the symbol if st_shndx is either SHN_UNDEF or
+-		 * SHN_COMMON.
+-		 */
+-		if (def->st_shndx == SHN_UNDEF || def->st_shndx == SHN_COMMON)
+-			continue;
+-
+-		/*
+-		 * If the symbol is greater than the specified address, or if it
+-		 * is further away from addr than the current nearest symbol,
+-		 * then reject it.
+-		 */
+-		symbol_addr = obj->relocbase + def->st_value;
+-		if (symbol_addr > addr || symbol_addr < info->dli_saddr)
+-			continue;
+-
+-		/* Update our idea of the nearest symbol. */
+-		info->dli_sname = obj->strtab + def->st_name;
+-		info->dli_saddr = symbol_addr;
+-		best_def = def;
+-
+-		/* Exact match? */
+-		if (info->dli_saddr == addr)
+-			break;
++	if (obj->gnu_nbuckets != 0) {
++		/* SCE: by the chains of the GNU hash table */
++		unsigned long bucket;
++
++		for (bucket = 0; bucket < obj->gnu_nbuckets; bucket++) {
++			const Elf_Word *hasharr;
++
++			symoffset = obj->gnu_buckets[bucket];
++			if (symoffset == 0)
++				continue;
++			hasharr = &obj->gnu_chain_zero[symoffset];
++			do {
++				def = obj->symtab + symoffset;
++				if (_rtld_dladdr_symbol(obj, def, addr, info)) {
++					_rtld_unlock();
++					return 1;
++				}
++				symoffset++;
++			} while (!(*hasharr++ & 1));
++		}
++	} else {
++		for (symoffset = 0; symoffset < obj->nchains; symoffset++) {
++			def = obj->symtab + symoffset;
++			if (_rtld_dladdr_symbol(obj, def, addr, info))
++				break;
++		}
+ 	}
++	_rtld_unlock();
+ 
+ #ifdef __HAVE_FUNCTION_DESCRIPTORS
+ 	if (best_def != NULL && ELF_ST_TYPE(best_def->st_info) == STT_FUNC)
+@@ -911,7 +1027,7 @@
+ 		l->l_next->l_prev = l->l_prev;
+ }
+ 
+-static Obj_Entry *
++Obj_Entry *
+ _rtld_obj_from_addr(const void *addr)
+ {
+ 	Obj_Entry *obj;
+--- a/libexec/ld.elf_so/rtld.h
++++ b/libexec/ld.elf_so/rtld.h
+@@ -44,6 +44,19 @@
+ #include "rtldenv.h"
+ #include "link.h"
+ 
++#ifndef STT_TLS
++#define	STT_TLS		6
++#endif
++
++/* SCE: an entry of prelink's list of the libraries an object was prelinked with */
++typedef struct {
++	Elf32_Word	l_name;		/* in the string table */
++	Elf32_Word	l_time_stamp;
++	Elf32_Word	l_checksum;
++	Elf32_Word	l_version;
++	Elf32_Word	l_flags;
++} Elf_Lib;
++
+ #if defined(_RTLD_SOURCE)
+ 
+ #ifndef	RTLD_DEFAULT_LIBRARY_PATH
+@@ -100,6 +113,24 @@
+ 	} entry[RTLD_MAX_ENTRY];
+ } Library_Xform;
+ 
++/* SCE: what <sys/exec_elf.h> does not have */
++#ifndef PT_TLS
++#define	PT_TLS			7
++#endif
++#ifndef DT_PREINIT_ARRAY
++#define	DT_PREINIT_ARRAY	32
++#define	DT_PREINIT_ARRAYSZ	33
++#endif
++#define	DT_GNU_PRELINKED	0x6ffffdf5
++#define	DT_GNU_CONFLICTSZ	0x6ffffdf6
++#define	DT_GNU_LIBLISTSZ	0x6ffffdf7
++#define	DT_CHECKSUM		0x6ffffdf8
++#define	DT_GNU_HASH		0x6ffffef5
++#define	DT_GNU_CONFLICT		0x6ffffef8
++#define	DT_GNU_LIBLIST		0x6ffffef9
++#define	DT_RELACOUNT		0x6ffffff9
++#define	DT_RELCOUNT		0x6ffffffa
++
+ /*
+  * Shared object descriptor.
+  *
+@@ -155,15 +186,39 @@
+ 	const Elf_Word *chains;		/* Hash table chain array */
+ 	unsigned long   nchains;	/* Number of chains */
+ 
++	/* SCE: the GNU hash table (DT_GNU_HASH) */
++	const Elf_Addr *gnu_bloom;	/* Bloom filter words */
++	Elf_Word        gnu_bloom_mask;	/* Number of filter words - 1 */
++	Elf_Word        gnu_shift;	/* Second filter hash shift */
++	const Elf_Word *gnu_buckets;	/* Hash table buckets array */
++	Elf_Word        gnu_nbuckets;	/* Number of buckets */
++	const Elf_Word *gnu_chain_zero;	/* Chain array, by symbol number */
++
++	/* SCE: thread-local storage (PT_TLS) */
++	const Elf_Phdr *tlsphdr;	/* The segment's header */
++	Elf_Addr        tlsinit;	/* Initialization image */
++	size_t          tlsinitsize;	/* Size of the image in bytes */
++	size_t          tlssize;	/* Size of the block in bytes */
++	size_t          tlsalign;	/* Alignment of the block */
++	size_t          tlsindex;	/* Module index */
++	size_t          tlsoffset;	/* Offset in the static block */
++
+ 	Search_Path    *rpaths;		/* Search path specified in object */
+ 	Needed_Entry   *needed;		/* Shared objects needed by this (%) */
+ 
+ 	void            (*init)(void); 	/* Initialization function to call */
+ 	void            (*fini)(void);	/* Termination function to call */
++	/* SCE: the arrays of such functions */
++	Elf_Addr       *init_array;	/* DT_INIT_ARRAY */
++	Elf_Addr       *fini_array;	/* DT_FINI_ARRAY */
++	size_t          init_arraysz;	/* Size of init_array in bytes */
++	size_t          fini_arraysz;	/* Size of fini_array in bytes */
++	Elf_Addr       *preinit_array;	/* DT_PREINIT_ARRAY */
++	size_t          preinit_arraysz; /* Size of preinit_array in bytes */
+ 
+ 	/* Entry points for dlopen() and friends. */
+ 	void           *(*dlopen)(const char *, int);
+-	void           *(*dlsym)(void *, const char *);
++	void           *(*dlsym)(void *, const char *, void *);
+ 	char           *(*dlerror)(void);
+ 	int             (*dlclose)(void *);
+ 	int             (*dladdr)(const void *, Dl_info *);
+@@ -187,6 +242,16 @@
+ 	Objlist         dagmembers;	/* DAG has these members (%) */
+ 	dev_t           dev;		/* Object's filesystem's device */
+ 	ino_t           ino;		/* Object's inode number */
++
++	/* SCE: what prelink left in the dynamic section */
++	Elf_Word        prelinked;	/* DT_GNU_PRELINKED: when */
++	Elf_Word        checksum;	/* DT_CHECKSUM */
++	const Elf_Lib  *liblist;	/* DT_GNU_LIBLIST */
++	size_t          liblistsz;	/* Size of liblist in bytes */
++	const Elf_Rela *conflict;	/* DT_GNU_CONFLICT */
++	size_t          conflictsz;	/* Size of conflict in bytes */
++	Elf_Word        relacount;	/* DT_RELACOUNT */
++	Elf_Word        relcount;	/* DT_RELCOUNT */
+ } Obj_Entry;
+ 
+ #if defined(_RTLD_SOURCE)
+@@ -207,17 +272,22 @@
+ /* rtld.c */
+ 
+ /*
+- * We export these symbols using _rtld_symbol_lookup and is_exported.
++ * SCE: the entry points, for libsonydl; __dlsym() is given its caller's
++ * return address.
+  */
+ char *dlerror(void);
+-void *dlopen(const char *, int);
+-void *dlsym(void *, const char *);
+-int dlclose(void *);
+-int dladdr(const void *, Dl_info *);
++char *rtld_dlerror(void);
++void *__dlopen(const char *, int);
++void *__dlsym(void *, const char *, void *);
++int __dlclose(void *);
++int __dladdr(const void *, Dl_info *);
++int sony_rtld_pagesz(void);
++int _rtld_objlist_init(void);
+ 
+ void _rtld_error(const char *, ...)
+      __attribute__((__format__(__printf__,1,2)));
+ void _rtld_die(void) __attribute__((__noreturn__));
++Obj_Entry *_rtld_obj_from_addr(const void *);
+ void *_rtld_objmain_sym(const char *);
+ void _rtld_debug_state(void);
+ void _rtld_linkmap_add(Obj_Entry *);
+@@ -227,6 +297,66 @@
+ 
+ /* headers.c */
+ void _rtld_digest_dynamic(Obj_Entry *);
++
++/* SCE: sony_rtld.c */
++struct __pthread_st;
++
++extern int (*_rtld_setcanceltype)(int, int *);
++extern struct __pthread_st *_rtld_main_thread;
++extern const char *_rtld_warn;
++extern const char *_rtld_debug_env;
++extern bool _rtld_warn_unresolved;
++
++void _rtld_trace_loaded_objects(void);
++void _rtld_prelink_conflicts(const Obj_Entry *);
++void _rtld_set_dlfuncs(Obj_Entry *);
++int _rtld_prelink_verify(const Obj_Entry *, const Obj_Entry *);
++int _sony_rtld_exidx(const void *, Elf_Addr *, int *);
++void _rtld_unlock(void);
++void _rtld_lock(void);
++
++/*
++ * SCE: a binding must not be cut short by an asynchronous cancellation: the calling
++ * thread's cancel type is made deferred while the linker works, with the thread
++ * library's function.
++ */
++#define	_rtld_thread_self(tp)						\
++	((tp) == _rtld_main_thread->pt_tp ? _rtld_main_thread :	\
++	    (struct __pthread_st *)((char *)(tp) - _rtld_tls_tp_offset +	\
++	    PTHREAD_TLS_SIZE))
++
++#define	_rtld_cancel_defer(oldtype)					\
++	do {								\
++		if (_rtld_setcanceltype != NULL) {			\
++			void *cancel_tp = __aeabi_read_tp();		\
++			struct __pthread_st *cancel_self =		\
++			    _rtld_thread_self(cancel_tp);		\
++									\
++			if (cancel_self->pt_cancel.cancel.type ==	\
++			    PTHREAD_CANCEL_ASYNCHRONOUS)		\
++				(*_rtld_setcanceltype)(			\
++				    PTHREAD_CANCEL_DEFERRED, &(oldtype)); \
++			else						\
++				(oldtype) = PTHREAD_CANCEL_DEFERRED;	\
++		}							\
++	} while (/*CONSTCOND*/0)
++
++#define	_rtld_cancel_restore(oldtype)					\
++	do {								\
++		if (_rtld_setcanceltype != NULL &&			\
++		    (oldtype) == PTHREAD_CANCEL_ASYNCHRONOUS)		\
++			(*_rtld_setcanceltype)((oldtype), NULL);	\
++	} while (/*CONSTCOND*/0)
++
++/* SCE: sony_tls.c */
++extern int _rtld_tls_tp_offset;
++
++int _rtld_tls_free(const Obj_Entry *);
++int _rtld_tls_setup_image_of_obj(void *, void *);
++int _rtld_tls_setup_image(void *, void **);
++int _rtld_tls_init(void);
++int _rtld_tls_digest_phdr(Obj_Entry *, const Elf_Phdr *);
++int _rtld_tls_relocate(const Obj_Entry *, const Elf_Rela *);
+ Obj_Entry *_rtld_digest_phdr(const Elf_Phdr *, int, caddr_t);
+ 
+ /* load.c */
+@@ -252,15 +382,27 @@
+ 
+ /* symbol.c */
+ unsigned long _rtld_elf_hash(const char *);
+-const Elf_Sym *_rtld_symlook_obj(const char *, unsigned long,
++const Elf_Sym *_rtld_symlook_obj(const char *, unsigned long, unsigned long,
+     const Obj_Entry *, bool);
+ const Elf_Sym *_rtld_find_symdef(unsigned long, const Obj_Entry *,
+     const Obj_Entry **, bool);
+-const Elf_Sym *_rtld_symlook_list(const char *, unsigned long,
++const Elf_Sym *_rtld_symlook_list(const char *, unsigned long, unsigned long,
+     const Objlist *, const Obj_Entry **, bool);
+-const Elf_Sym *_rtld_symlook_default(const char *, unsigned long,
++const Elf_Sym *_rtld_symlook_default(const char *, unsigned long, unsigned long,
+     const Obj_Entry *, const Obj_Entry **, bool);
+ 
++/* SCE: the hash of the GNU hash table */
++static unsigned long
++_rtld_gnu_hash(const char *name)
++{
++	unsigned long h = 5381;
++	unsigned char c;
++
++	for (c = *name; c != '\0'; c = *++name)
++		h = h * 33 + c;
++	return h;
++}
++
+ /* map_object.c */
+ Obj_Entry *_rtld_map_object(const char *, int, const struct stat *);
+ void _rtld_obj_free(Obj_Entry *);
+--- a/libexec/ld.elf_so/rtldenv.h
++++ b/libexec/ld.elf_so/rtldenv.h
+@@ -36,6 +36,9 @@
+ void    *xcalloc(size_t);
+ void    *xmalloc(size_t);
+ char    *xstrdup(const char *);
++/* SCE: the linker frees with its own allocator */
++void     xfree(void *);
++#define free(pointer)   xfree(pointer)
+ 
+ #ifdef RTLD_LOADER
+ void xprintf(const char *, ...)

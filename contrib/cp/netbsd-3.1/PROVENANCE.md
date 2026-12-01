@@ -88,4 +88,11 @@ Built by `cp/lib/libsonyc/Makefile`, which installs the headers as NetBSD's buil
 compiles the sources, with what the library changes as a patch
 (`cp/lib/libsonyc/netbsd-3.1-libsonyc.patch`).
 
+libsonyld
+---------
+
+`libexec/ld.elf_so/xprintf.c` (1.17, from `src.tgz`): the CP's dynamic linker, a NetBSD 4.0
+`ld.elf_so` (`contrib/cp/netbsd-4.0`), has this release's revision of the file by its `.ident`
+section (NetBSD 4.0's 1.18 prints `%c` too). Unchanged; built by `cp/lib/libsonyld/Makefile`.
+
 License: the BSD licenses in the files (`LICENSE`).

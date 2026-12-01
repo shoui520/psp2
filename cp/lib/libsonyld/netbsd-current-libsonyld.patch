@@ -1,0 +1,269 @@
+--- a/libexec/ld.elf_so/symbol.c
++++ b/libexec/ld.elf_so/symbol.c
+@@ -58,30 +58,6 @@
+ #include "debug.h"
+ #include "rtld.h"
+ 
+-typedef void (*fptr_t)(void);
+-
+-static bool
+-_rtld_is_exported(const Elf_Sym *def)
+-{
+-	static fptr_t _rtld_exports[] = {
+-		(fptr_t)dlopen,
+-		(fptr_t)dlclose,
+-		(fptr_t)dlsym,
+-		(fptr_t)dlerror,
+-		(fptr_t)dladdr,
+-		NULL
+-	};
+-	int i;
+-	fptr_t value;
+-
+-	value = (fptr_t)(_rtld_objself.relocbase + def->st_value);
+-	for (i = 0; _rtld_exports[i] != NULL; i++) {
+-		if (value == _rtld_exports[i])
+-			return true;
+-	}
+-	return false;
+-}
+-
+ /*
+  * Hash function for symbol table lookup.  Don't even think about changing
+  * this.  It is specified by the System V ABI.
+@@ -106,8 +82,8 @@
+ }
+ 
+ const Elf_Sym *
+-_rtld_symlook_list(const char *name, unsigned long hash, const Objlist *objlist,
+-    const Obj_Entry **defobj_out, bool in_plt)
++_rtld_symlook_list(const char *name, unsigned long hash, unsigned long gnuhash,
++    const Objlist *objlist, const Obj_Entry **defobj_out, bool in_plt)
+ {
+ 	const Elf_Sym *symp;
+ 	const Elf_Sym *def;
+@@ -118,8 +94,8 @@
+ 	defobj = NULL;
+ 	SIMPLEQ_FOREACH(elm, objlist, link) {
+ 		rdbg(("search object %p (%s)", elm->obj, elm->obj->path));
+-		if ((symp = _rtld_symlook_obj(name, hash, elm->obj, in_plt))
+-		    != NULL) {
++		if ((symp = _rtld_symlook_obj(name, hash, gnuhash, elm->obj,
++		    in_plt)) != NULL) {
+ 			if ((def == NULL) ||
+ 			    (ELF_ST_BIND(symp->st_info) != STB_WEAK)) {
+ 				def = symp;
+@@ -135,6 +111,47 @@
+ }
+ 
+ /*
++ * SCE: the search of a single object by its GNU hash table.
++ */
++static __inline const Elf_Sym *
++_rtld_symlook_obj_gnu(const char *name, unsigned long gnuhash,
++    const Obj_Entry *obj)
++{
++	const Elf_Word *hasharr;
++	unsigned long symnum;
++	Elf_Addr bloom;
++	Elf_Word chainhash;
++
++	bloom = obj->gnu_bloom[(gnuhash >> 5) & obj->gnu_bloom_mask];
++	if ((bloom >> (gnuhash & 31)) &
++	    (bloom >> ((gnuhash >> obj->gnu_shift) & 31)) & 1) {
++		symnum = obj->gnu_buckets[gnuhash % obj->gnu_nbuckets];
++		if (symnum != 0) {
++			hasharr = &obj->gnu_chain_zero[symnum];
++			do {
++				const Elf_Sym  *symp;
++				const char     *strp;
++
++				chainhash = *hasharr++;
++				if ((chainhash & ~1) == (gnuhash & ~1)) {
++					symp = obj->symtab + symnum;
++					strp = obj->strtab + symp->st_name;
++					if ((symp->st_value != 0 ||
++					    ELF_ST_TYPE(symp->st_info) == STT_TLS) &&
++					    symp->st_shndx != SHN_UNDEF &&
++					    (ELF_ST_TYPE(symp->st_info) <= STT_FUNC ||
++					    ELF_ST_TYPE(symp->st_info) == STT_TLS) &&
++					    !strcmp(name, strp))
++						return symp;
++				}
++				symnum++;
++			} while (!(chainhash & 1));
++		}
++	}
++	return NULL;
++}
++
++/*
+  * Search the symbol table of a single shared object for a symbol of
+  * the given name.  Returns a pointer to the symbol, or NULL if no
+  * definition was found.
+@@ -143,45 +160,51 @@
+  * eliminates many recomputations of the hash value.
+  */
+ const Elf_Sym *
+-_rtld_symlook_obj(const char *name, unsigned long hash,
++_rtld_symlook_obj(const char *name, unsigned long hash, unsigned long gnuhash,
+     const Obj_Entry *obj, bool in_plt)
+ {
+ 	unsigned long symnum;
+ 
+-	for (symnum = obj->buckets[hash % obj->nbuckets];
+-	     symnum != ELF_SYM_UNDEFINED;
+-	     symnum = obj->chains[symnum]) {
+-		const Elf_Sym  *symp;
+-		const char     *strp;
+-
+-		assert(symnum < obj->nchains);
+-		symp = obj->symtab + symnum;
+-		strp = obj->strtab + symp->st_name;
+-		rdbg(("check \"%s\" vs \"%s\" in %p", name, strp, obj));
+-		if (name[1] == strp[1] && !strcmp(name, strp)) {
+-			if (symp->st_shndx != SHN_UNDEF)
+-				return symp;
+-#ifndef __mips__
+-			/*
+-			 * XXX DANGER WILL ROBINSON!
+-			 * If we have a function pointer in the executable's
+-			 * data section, it points to the executable's PLT
+-			 * slot, and there is NO relocation emitted.  To make
+-			 * the function pointer comparable to function pointers
+-			 * in shared libraries, we must resolve data references
+-			 * in the libraries to point to PLT slots in the
+-			 * executable, if they exist.
+-			 */
+-			else if (!in_plt && symp->st_value != 0 &&
+-			     ELF_ST_TYPE(symp->st_info) == STT_FUNC)
+-				return symp;
+-#endif
+-			else
+-				return NULL;
++	/* SCE: by the GNU hash table, where the object has one */
++	if (obj->gnu_nbuckets == 0) {
++		write(1, "No gnu hash object\n", 20);
++
++		for (symnum = obj->buckets[hash % obj->nbuckets];
++		     symnum != ELF_SYM_UNDEFINED;
++		     symnum = obj->chains[symnum]) {
++			const Elf_Sym  *symp;
++			const char     *strp;
++
++			assert(symnum < obj->nchains);
++			symp = obj->symtab + symnum;
++			strp = obj->strtab + symp->st_name;
++			rdbg(("check \"%s\" vs \"%s\" in %p", name, strp, obj));
++			if (name[1] == strp[1] && !strcmp(name, strp)) {
++				if (symp->st_shndx != SHN_UNDEF)
++					return symp;
++	#ifndef __mips__
++				/*
++				 * XXX DANGER WILL ROBINSON!
++				 * If we have a function pointer in the executable's
++				 * data section, it points to the executable's PLT
++				 * slot, and there is NO relocation emitted.  To make
++				 * the function pointer comparable to function pointers
++				 * in shared libraries, we must resolve data references
++				 * in the libraries to point to PLT slots in the
++				 * executable, if they exist.
++				 */
++				else if (!in_plt && symp->st_value != 0 &&
++				     ELF_ST_TYPE(symp->st_info) == STT_FUNC)
++					return symp;
++	#endif
++				else
++					return NULL;
++			}
+ 		}
+-	}
+ 
+-	return NULL;
++		return NULL;
++	}
++	return _rtld_symlook_obj_gnu(name, gnuhash, obj);
+ }
+ 
+ /*
+@@ -199,6 +222,7 @@
+ 	const Obj_Entry *defobj;
+ 	const char     *name;
+ 	unsigned long   hash;
++	unsigned long   gnuhash;
+ 
+ #ifdef COMBRELOC
+ 	/*
+@@ -235,8 +259,10 @@
+         	}
+ 
+ 		hash = _rtld_elf_hash(name);
++		gnuhash = _rtld_gnu_hash(name);
+ 		defobj = NULL;
+-		def = _rtld_symlook_default(name, hash, refobj, &defobj, in_plt);
++		def = _rtld_symlook_default(name, hash, gnuhash, refobj, &defobj,
++		    in_plt);
+ 	} else {
+ 		rdbg(("STB_LOCAL symbol %s in %s", name, refobj->path));
+ 		def = ref;
+@@ -282,7 +308,7 @@
+  * defining object via the reference parameter DEFOBJ_OUT.
+  */
+ const Elf_Sym *
+-_rtld_symlook_default(const char *name, unsigned long hash,
++_rtld_symlook_default(const char *name, unsigned long hash, unsigned long gnuhash,
+     const Obj_Entry *refobj, const Obj_Entry **defobj_out, bool in_plt)
+ {
+ 	const Elf_Sym *def;
+@@ -296,7 +322,7 @@
+ 	/* Look first in the referencing object if linked symbolically. */
+ 	if (refobj->symbolic) {
+ 		rdbg(("search referencing object"));
+-		symp = _rtld_symlook_obj(name, hash, refobj, in_plt);
++		symp = _rtld_symlook_obj(name, hash, gnuhash, refobj, in_plt);
+ 		if (symp != NULL) {
+ 			def = symp;
+ 			defobj = refobj;
+@@ -306,8 +332,8 @@
+ 	/* Search all objects loaded at program start up. */
+ 	if (def == NULL || ELF_ST_BIND(def->st_info) == STB_WEAK) {
+ 		rdbg(("search _rtld_list_main"));
+-		symp = _rtld_symlook_list(name, hash, &_rtld_list_main, &obj,
+-		    in_plt);
++		symp = _rtld_symlook_list(name, hash, gnuhash, &_rtld_list_main,
++		    &obj, in_plt);
+ 		if (symp != NULL &&
+ 		    (def == NULL || ELF_ST_BIND(symp->st_info) != STB_WEAK)) {
+ 			def = symp;
+@@ -318,7 +344,7 @@
+ 	/* Search all RTLD_GLOBAL objects. */
+ 	if (def == NULL || ELF_ST_BIND(def->st_info) == STB_WEAK) {
+ 		rdbg(("search _rtld_list_global"));
+-		symp = _rtld_symlook_list(name, hash, &_rtld_list_global,
++		symp = _rtld_symlook_list(name, hash, gnuhash, &_rtld_list_global,
+ 		    &obj, in_plt);
+ 		if (symp != NULL &&
+ 		    (def == NULL || ELF_ST_BIND(symp->st_info) != STB_WEAK)) {
+@@ -333,8 +359,8 @@
+ 			break;
+ 		rdbg(("search DAG with root %p (%s)", elm->obj,
+ 		    elm->obj->path));
+-		symp = _rtld_symlook_list(name, hash, &elm->obj->dagmembers,
+-		    &obj, in_plt);
++		symp = _rtld_symlook_list(name, hash, gnuhash,
++		    &elm->obj->dagmembers, &obj, in_plt);
+ 		if (symp != NULL &&
+ 		    (def == NULL || ELF_ST_BIND(symp->st_info) != STB_WEAK)) {
+ 			def = symp;
+@@ -351,8 +377,9 @@
+ 	 */
+ 	if (def == NULL || ELF_ST_BIND(def->st_info) == STB_WEAK) {
+ 		rdbg(("Search the dynamic linker itself."));
+-		symp = _rtld_symlook_obj(name, hash, &_rtld_objself, in_plt);
+-		if (symp != NULL && _rtld_is_exported(symp)) {
++		symp = _rtld_symlook_obj(name, hash, gnuhash, &_rtld_objself,
++		    in_plt);
++		if (symp != NULL) {
+ 			def = symp;
+ 			defobj = &_rtld_objself;
+ 		}

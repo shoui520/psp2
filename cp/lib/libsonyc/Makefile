@@ -45,7 +45,8 @@
 #   library      $(O)/lib/libsonyc.so: the objects linked as the library's were, exporting
 #                the library's names (libsonyc.exports) in its object order
 #                (libsonyc.order), against a stand-in for the dynamic linker's library
-#                (libsonyld-stub.S) until sonyld is built. Not in it yet: the name service
+#                (libsonyld-stub.S): the linker itself is linked from this library's
+#                objects (../libsonyld). Not in it yet: the name service
 #                switch's lexer and parser (NetBSD's nslexer.l and nsparser.y, which need
 #                lex and yacc), so nsdispatch's _nsyyparse and _nsyyin stay undefined.
 

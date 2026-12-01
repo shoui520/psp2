@@ -43,4 +43,14 @@ Left out: every other file of the tree.
 Built by `cp/lib/libsonyc/Makefile`, with Sony's changes as a patch
 (`cp/lib/libsonyc/netbsd-current-libsonyc.patch`).
 
+libsonyld
+---------
+
+`libexec/ld.elf_so/symbol.c`, revision 1.42 of 2007/02/23 (sha256
+25f1fc80335cf41deba00435c3d6de3213fb980e8dee9d4e91060993e9070cea), from cvsweb like the files
+above: the CP's dynamic linker, a NetBSD 4.0 `ld.elf_so` (`contrib/cp/netbsd-4.0`), has this
+revision by its `.ident` section, the development tree's from then until the end of 2007.
+Unchanged; built by `cp/lib/libsonyld/Makefile`, with Sony's changes as a patch
+(`cp/lib/libsonyld/netbsd-current-libsonyld.patch`).
+
 License: the BSD licenses in the files (`LICENSE`).

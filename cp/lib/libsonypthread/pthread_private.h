@@ -223,9 +223,9 @@ extern int __isthreaded;
 
 /* the dynamic linker's thread-local storage (libsonyld) */
 void	*__aeabi_read_tp(void);
-void	_rtld_tls_set_pthread_parms(int (*)(void *));
-void	_rtld_tls_setup_image_pth(void *, void **);
-void	_rtld_tls_setup_image_of_obj_pth(void *, void *);
+int	_rtld_tls_set_pthread_parms(int (*)(void *));
+int	_rtld_tls_setup_image_pth(void *, void **);
+int	_rtld_tls_setup_image_of_obj_pth(void *, void *);
 void	_rtld_set_cancel_val(int (*)(int, int *), struct __pthread_st *);
 
 /* the first object */

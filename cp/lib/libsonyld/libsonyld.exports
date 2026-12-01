@@ -1,0 +1,12 @@
+__dladdr
+__dlclose
+__dlopen
+__dlsym
+__rtld_getmutexaddr
+_rtld_set_cancel_val
+_rtld_tls_set_pthread_parms
+_rtld_tls_setup_image_of_obj_pth
+_rtld_tls_setup_image_pth
+_sony_rtld_exidx
+rtld_dlerror
+sony_rtld_pagesz

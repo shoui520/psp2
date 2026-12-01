@@ -1,3 +1,5 @@
 NetBSD 4.0's kernel sources (sys/). Each file keeps its own copyright and
 license notice: the BSD licenses of the Regents of the University of California, The NetBSD
 Foundation and the other authors named in the files.
+libexec/ld.elf_so: the BSD licenses of John D. Polstra, Matt Thomas, Charles M. Hannum and
+The NetBSD Foundation, in the files.

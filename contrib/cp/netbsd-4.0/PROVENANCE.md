@@ -56,4 +56,21 @@ release's private headers before NetBSD 3.1's: regex's `regex2.h`, `utils.h`, `c
 Built by `cp/lib/libsonyc/Makefile`, with Sony's changes as a patch
 (`cp/lib/libsonyc/netbsd-4.0-libsonyc.patch`).
 
+libsonyld
+---------
+
+The CP's dynamic linker, /lib/sonyld.so (soname libsonyld.so), is NetBSD's `ld.elf_so`. Its
+`.ident` section lists the revisions of its files; ten are this release's: `debug.c` 1.6,
+`headers.c` 1.20, `load.c` 1.31, `map_object.c` 1.34, `paths.c` 1.33, `reloc.c` 1.95, `rtld.c`
+1.111.2.1, `search.c` 1.21 (of `libexec/ld.elf_so`, from `src.tgz`), and without a revision
+string in `.ident` the ARM's `arch/arm/mdreloc.c` and `arch/arm/rtld_start.S`, with the
+headers they read, `rtld.h`, `rtldenv.h` and `debug.h`: 13 files, unchanged. `xprintf.c` is
+NetBSD 3.1's (`contrib/cp/netbsd-3.1`), `symbol.c` NetBSD-current's
+(`contrib/cp/netbsd-current-20070720`) and `xmalloc.c` the matt-armv6 branch's
+(`contrib/cp/netbsd-matt-armv6-20071106`). Left out: the other machines' folders, the
+linker's Makefile, `sysident.h` (the original has no note sections) and its manual page.
+
+Built by `cp/lib/libsonyld/Makefile`, with Sony's changes as a patch
+(`cp/lib/libsonyld/netbsd-4.0-libsonyld.patch`).
+
 License: the BSD licenses in the files (`LICENSE`).

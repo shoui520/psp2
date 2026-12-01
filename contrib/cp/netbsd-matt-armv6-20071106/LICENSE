@@ -1,0 +1,3 @@
+NetBSD's dynamic linker allocator (libexec/ld.elf_so/xmalloc.c) of the matt-armv6 branch.
+The file keeps its own copyright and license notices: the BSD licenses of John D. Polstra and
+Matt Thomas, and of the Regents of the University of California for the allocator in it.
