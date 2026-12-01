@@ -252,7 +252,7 @@ int cfVerifyRsaSignature(const void *hdrBuf, uint32_t sigInputLen,
 		const void *signature, const uint8_t *rootPubKey);
 int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 		CfGetKeysCallback getKeysCb, void *getKeysArg,
-		int allowUnsignedOrDev, int16_t expectedAttribute,
+		int allowUnsignedOrDev, uint16_t expectedAttribute,
 		SelfHeaderReadCallback readCb, void *readCbArg,
 		int32_t expectedHeaderSize, const int64_t *expectedFileOffset);
 int selfInitAndVerifyHeader(const SelfAuthContext *ctx, const void *metaKey,
@@ -319,14 +319,14 @@ void smSrvTeardownAll(SmServiceContext *ctx);
 int smSrvRunLoop(SmServiceContext *ctx);
 int smSrvUnlinkNode(SmServiceContext *ctx, SmServiceHookNode *target);
 void smMemBarrier(void);
-int smSyscall1(uint32_t a1, uint32_t a2, uint32_t a3);
-int smSyscall2(uint32_t a1, uint32_t a2, uint32_t a3);
-int smSyscall3(uint32_t a1, uint32_t a2, uint32_t a3);
-int smSyscall4(uint32_t a1, uint32_t a2, uint32_t a3);
-int smSyscall5(uint32_t a1, uint32_t a2, uint32_t a3);
-int smSyscall6(uint32_t a1, uint32_t a2, uint32_t a3);
-int smSyscall7(uint32_t a1, uint32_t a2, uint32_t a3);
-int smSyscall8(uint32_t a1, uint32_t a2, uint32_t a3);
+int smSyscall1(uint32_t arg0, uint32_t arg1, uint32_t arg2);
+int smSyscall2(void);
+int smSyscall3(void);
+int smSyscall4(uint32_t arg0, uint32_t arg1, uint32_t arg2);
+int smSyscall5(uint32_t arg0, uint32_t arg1, uint32_t arg2);
+int smSyscall6(uint32_t arg0, uint32_t arg1);
+int smSyscall7(void);
+int smSyscall8(void);
 void smWatchdogStart(void);
 void smWatchdogStop(void);
 uint32_t smWatchdogGetControl(void);
@@ -389,7 +389,7 @@ int aimgrIsTest(const uint8_t *cid);
 int aimgrIsDex(const uint8_t *cid);
 int aimgrIsTestSub4(const uint8_t *cid);
 int aimgrIsCexSub2(const uint8_t *cid);
-uint16_t aimgrExtractProductSubCode(const uint8_t *cid, uint32_t rawWord2);
+int32_t aimgrExtractProductSubCode(const uint8_t *cid, uint32_t rawWord2);
 int aimgrIsCexSub16Factory36(const uint8_t *cid);
 int aimgrIsRetailOrChord(const uint8_t *cid);
 int aimgrGetConsoleId(const uint8_t *rawCid, uint8_t *outCid);
@@ -398,15 +398,15 @@ int aimgrIsDolceHardware(void);
 int aimgrIsNotDolceHardware(void);
 int aimgrIsGenuineVshTarget(const uint8_t *cid);
 int aimgrIsValidProductTarget(const uint8_t *cid);
-uint16_t htole16Sm(uint16_t v);
-uint16_t le16tohSm(uint16_t v);
+uint32_t htole16Sm(uint32_t v);
+uint32_t le16tohSm(uint32_t v);
 uint32_t htole32Sm(uint32_t v);
 uint32_t le32tohSm(uint32_t v);
 uint64_t *htole64Sm(uint64_t *out, const uint64_t *in);
 uint64_t *le64tohSm(uint64_t *out, const uint64_t *in);
-int16_t bswap16Sm(uint16_t v);
-int16_t htobe16Sm(uint16_t v);
-int16_t be16tohSm(uint16_t v);
+int32_t bswap16Sm(uint32_t v);
+int32_t htobe16Sm(uint32_t v);
+int32_t be16tohSm(uint32_t v);
 uint32_t bswap32Sm(uint32_t v);
 uint32_t htobe32Sm(uint32_t v);
 uint32_t be32tohSm(uint32_t v);

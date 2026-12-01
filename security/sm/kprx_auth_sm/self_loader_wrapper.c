@@ -87,11 +87,10 @@ int selfExtractKblParam(const SelfAuthContext *ctx,
 		return SCE_SBL_ERROR_CF_INVALID_VALUE;
 
 	authId = *(const uint64_t *)appInfo;
-	*(uint64_t *)&outParam->progAttr = authId;
-
 	if ((int8_t)ctx->hdrBuf[8] < 0) {
 		const uint8_t *capTemplate;
 
+		*(uint64_t *)&outParam->progAttr = authId;
 		if (authId == 0x2f00000000000001ULL) {
 			memcpy(devAttr, s_devAttrAuth1, 32u);
 			capTemplate = (useQaCap == 0) ?
@@ -104,6 +103,8 @@ int selfExtractKblParam(const SelfAuthContext *ctx,
 			return SCE_SBL_ERROR_CF_BAD_HEADER;
 		}
 		memcpy(devCap, capTemplate, 32u);
+	} else {
+		*(uint64_t *)&outParam->progAttr = authId;
 	}
 
 	if ((int8_t)ctx->hdrBuf[8] < 0) {
@@ -124,11 +125,14 @@ int selfExtractKblParam(const SelfAuthContext *ctx,
 	}
 	memcpy(outParam->capability, src, 32u);
 
-	if ((int8_t)ctx->hdrBuf[8] < 0 ||
-	    selfFindControlInfo(ctx, &ctrlInfo7, 7u) != 0) {
-		memset(outParam->sharedSecret0, 0, 16u);
-	} else {
-		memcpy(outParam->sharedSecret0, ctrlInfo7 + 0x10u, 16u);
+	{
+		int ctrlRc = selfFindControlInfo(ctx, &ctrlInfo7, 7u);
+
+		if ((int8_t)ctx->hdrBuf[8] < 0 || ctrlRc != 0) {
+			memset(outParam->sharedSecret0, 0, 16u);
+		} else {
+			memcpy(outParam->sharedSecret0, ctrlInfo7 + 0x10u, 16u);
+		}
 	}
 	return 0;
 }
@@ -138,6 +142,7 @@ int selfExtractSelfAuthInfo(const SelfAuthContext *ctx, SceSmSelfAuthInfo *outIn
 {
 	const uint8_t *appInfo = NULL;
 	const uint8_t *ctrlInfo = NULL;
+	int ctrlRc;
 
 	outInfo->size = 0x80u;
 	outInfo->version = 1u;
@@ -148,15 +153,19 @@ int selfExtractSelfAuthInfo(const SelfAuthContext *ctx, SceSmSelfAuthInfo *outIn
 	outInfo->programAuthorityId = *(const uint64_t *)(appInfo + 0x10u);
 
 	if ((int8_t)ctx->hdrBuf[8] < 0) {
-		uint32_t socVer;
+		union {
+			uint8_t b[4];
+			uint32_t w;
+		} socVer;
 
 		memset(outInfo->digest, 0, 32u);
-		socVer = (uint32_t)REG8(0xe00621c0u) |
-			 ((uint32_t)REG8(0xe00621c1u) << 8) |
-			 ((uint32_t)REG8(0xe00621c2u) << 16) |
-			 ((uint32_t)REG8(0xe00621c3u) << 24);
-		outInfo->minSysver = ((uint64_t)(socVer >> 16) << 32) |
-				     (uint64_t)(socVer << 16);
+		socVer.w = 0u;
+		socVer.b[0] = REG8(0xe00621c0u);
+		socVer.b[1] = REG8(0xe00621c1u);
+		socVer.b[2] = REG8(0xe00621c2u);
+		socVer.b[3] = REG8(0xe00621c3u);
+		outInfo->minSysver = ((uint64_t)(socVer.w >> 16) << 32) |
+				     (uint64_t)(socVer.w << 16);
 	} else {
 		if (selfFindControlInfo(ctx, &ctrlInfo, 4u) != 0)
 			return SCE_SBL_ERROR_CF_INVALID_VALUE;
@@ -164,8 +173,8 @@ int selfExtractSelfAuthInfo(const SelfAuthContext *ctx, SceSmSelfAuthInfo *outIn
 		outInfo->minSysver = *(const uint64_t *)(ctrlInfo + 0x48u);
 	}
 
-	if ((int8_t)ctx->hdrBuf[8] < 0 ||
-	    selfFindControlInfo(ctx, &ctrlInfo, 7u) != 0) {
+	ctrlRc = selfFindControlInfo(ctx, &ctrlInfo, 7u);
+	if ((int8_t)ctx->hdrBuf[8] < 0 || ctrlRc != 0) {
 		memset(outInfo->secret0, 0, 16u);
 		memset(outInfo->secret1, 0, 16u);
 		memset(outInfo->secret2, 0, 16u);

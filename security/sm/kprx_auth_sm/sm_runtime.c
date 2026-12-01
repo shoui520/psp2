@@ -281,11 +281,11 @@ void smMemBarrier(void)
 }
 
 /* 0x80eb2e (name ours) */
-int smSyscall1(uint32_t a1, uint32_t a2, uint32_t a3)
+int smSyscall1(uint32_t arg0, uint32_t arg1, uint32_t arg2)
 {
-	register uint32_t r1 __asm__("$1") = a1;
-	register uint32_t r2 __asm__("$2") = a2;
-	register uint32_t r3 __asm__("$3") = a3;
+	register uint32_t r1 __asm__("$1") = arg0;
+	register uint32_t r2 __asm__("$2") = arg1;
+	register uint32_t r3 __asm__("$3") = arg2;
 	register uint32_t r4 __asm__("$4") = 1u;
 	register int r0 __asm__("$0");
 
@@ -297,43 +297,37 @@ int smSyscall1(uint32_t a1, uint32_t a2, uint32_t a3)
 }
 
 /* 0x80eb34 (name ours) */
-int smSyscall2(uint32_t a1, uint32_t a2, uint32_t a3)
+int smSyscall2(void)
 {
-	register uint32_t r1 __asm__("$1") = a1;
-	register uint32_t r2 __asm__("$2") = a2;
-	register uint32_t r3 __asm__("$3") = a3;
 	register uint32_t r4 __asm__("$4") = 2u;
 	register int r0 __asm__("$0");
 
 	__asm__ volatile("swi 0x0"
 		: "=r"(r0)
-		: "r"(r1), "r"(r2), "r"(r3), "r"(r4)
+		: "r"(r4)
 		: "memory");
 	return r0;
 }
 
 /* 0x80eb3a (name ours) */
-int smSyscall3(uint32_t a1, uint32_t a2, uint32_t a3)
+int smSyscall3(void)
 {
-	register uint32_t r1 __asm__("$1") = a1;
-	register uint32_t r2 __asm__("$2") = a2;
-	register uint32_t r3 __asm__("$3") = a3;
 	register uint32_t r4 __asm__("$4") = 3u;
 	register int r0 __asm__("$0");
 
 	__asm__ volatile("swi 0x0"
 		: "=r"(r0)
-		: "r"(r1), "r"(r2), "r"(r3), "r"(r4)
+		: "r"(r4)
 		: "memory");
 	return r0;
 }
 
 /* 0x80eb40 (name ours) */
-int smSyscall4(uint32_t a1, uint32_t a2, uint32_t a3)
+int smSyscall4(uint32_t arg0, uint32_t arg1, uint32_t arg2)
 {
-	register uint32_t r1 __asm__("$1") = a1;
-	register uint32_t r2 __asm__("$2") = a2;
-	register uint32_t r3 __asm__("$3") = a3;
+	register uint32_t r1 __asm__("$1") = arg0;
+	register uint32_t r2 __asm__("$2") = arg1;
+	register uint32_t r3 __asm__("$3") = arg2;
 	register uint32_t r4 __asm__("$4") = 4u;
 	register int r0 __asm__("$0");
 
@@ -345,11 +339,11 @@ int smSyscall4(uint32_t a1, uint32_t a2, uint32_t a3)
 }
 
 /* 0x80eb46 (name ours) */
-int smSyscall5(uint32_t a1, uint32_t a2, uint32_t a3)
+int smSyscall5(uint32_t arg0, uint32_t arg1, uint32_t arg2)
 {
-	register uint32_t r1 __asm__("$1") = a1;
-	register uint32_t r2 __asm__("$2") = a2;
-	register uint32_t r3 __asm__("$3") = a3;
+	register uint32_t r1 __asm__("$1") = arg0;
+	register uint32_t r2 __asm__("$2") = arg1;
+	register uint32_t r3 __asm__("$3") = arg2;
 	register uint32_t r4 __asm__("$4") = 5u;
 	register int r0 __asm__("$0");
 
@@ -361,49 +355,42 @@ int smSyscall5(uint32_t a1, uint32_t a2, uint32_t a3)
 }
 
 /* 0x80eb4c (name ours) */
-int smSyscall6(uint32_t a1, uint32_t a2, uint32_t a3)
+int smSyscall6(uint32_t arg0, uint32_t arg1)
 {
-	register uint32_t r1 __asm__("$1") = a1;
-	register uint32_t r2 __asm__("$2") = a2;
-	register uint32_t r3 __asm__("$3") = a3;
+	register uint32_t r1 __asm__("$1") = arg0;
+	register uint32_t r2 __asm__("$2") = arg1;
 	register uint32_t r4 __asm__("$4") = 6u;
 	register int r0 __asm__("$0");
 
 	__asm__ volatile("swi 0x0"
 		: "=r"(r0)
-		: "r"(r1), "r"(r2), "r"(r3), "r"(r4)
+		: "r"(r1), "r"(r2), "r"(r4)
 		: "memory");
 	return r0;
 }
 
 /* 0x80eb52 (name ours) */
-int smSyscall7(uint32_t a1, uint32_t a2, uint32_t a3)
+int smSyscall7(void)
 {
-	register uint32_t r1 __asm__("$1") = a1;
-	register uint32_t r2 __asm__("$2") = a2;
-	register uint32_t r3 __asm__("$3") = a3;
 	register uint32_t r4 __asm__("$4") = 7u;
 	register int r0 __asm__("$0");
 
 	__asm__ volatile("swi 0x0"
 		: "=r"(r0)
-		: "r"(r1), "r"(r2), "r"(r3), "r"(r4)
+		: "r"(r4)
 		: "memory");
 	return r0;
 }
 
 /* 0x80eb58 (name ours) */
-int smSyscall8(uint32_t a1, uint32_t a2, uint32_t a3)
+int smSyscall8(void)
 {
-	register uint32_t r1 __asm__("$1") = a1;
-	register uint32_t r2 __asm__("$2") = a2;
-	register uint32_t r3 __asm__("$3") = a3;
 	register uint32_t r4 __asm__("$4") = 8u;
 	register int r0 __asm__("$0");
 
 	__asm__ volatile("swi 0x0"
 		: "=r"(r0)
-		: "r"(r1), "r"(r2), "r"(r3), "r"(r4)
+		: "r"(r4)
 		: "memory");
 	return r0;
 }

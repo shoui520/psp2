@@ -1,7 +1,7 @@
 /*
  * rsa_srvk.c: Bigmac AES-ECB / AES-CBC / AES-CTR / SHA-256 / HMAC-SHA256
  * driver, MeP hardware Bignum modular exponentiation driver (0xe0040000), and
- * ASN.1 DER PKCS#1 v1.5 RSA signature verification (0x80ef02..0x80fcf4).
+ * ASN.1 DER PKCS#1 1.5 RSA signature verification (0x80ef02..0x80fcf4).
  *
  * Internal function and structure names are ours.
  */
@@ -30,8 +30,9 @@ typedef struct BigmacChannelRegs {
 	volatile uint32_t iv;			/* 0x14 */
 	volatile uint32_t rng;			/* 0x18 */
 	volatile uint32_t trigger;		/* 0x1c */
-	volatile uint32_t status;		/* 0x20 */
-	volatile uint32_t rsvd24[23];		/* 0x24..0x7f */
+	volatile uint32_t rsvd20;		/* 0x20 */
+	volatile uint32_t status;		/* 0x24 */
+	volatile uint32_t rsvd28[22];		/* 0x28..0x7f */
 } BigmacChannelRegs;
 
 typedef struct BigmacRegs {
@@ -161,10 +162,12 @@ int bigmacGetChannelStatus(const uint32_t *ctrl, uint32_t *outStatus)
 int bigmacWaitChannelDone(const uint32_t *ctrl)
 {
 	uint32_t ch = ctrl[0] & 1u;
+	uint32_t st;
 
-	while ((BIGMAC->ch[ch].status & 1u) != 0u)
-		;
-	if (BIGMAC->ch[ch].status != 0u)
+	do {
+		st = BIGMAC->ch[ch].status;
+	} while ((st & 1u) != 0u);
+	if (st != 0u)
 		return (int)0x800f0005;
 	return 0;
 }
@@ -684,10 +687,14 @@ int bignumModExpStep(void *dst, const void *base,
 			dstPtr = (uint32_t *)dst + (outWords - 1u);
 			srcPtr = bnResult;
 			for (i = outWords; i != 0u; i--) {
-				uint32_t val = *srcPtr++;
+				uint32_t w0 = *srcPtr;
+				uint32_t w1 = *srcPtr;
+				uint32_t w2 = *srcPtr;
+				uint32_t w3 = *srcPtr;
 
-				*dstPtr-- = (val >> 24) | (val << 24) |
-					    ((val & 0xff00u) << 8) | ((val >> 8) & 0xff00u);
+				srcPtr++;
+				*dstPtr-- = (w0 << 24) | ((w1 << 8) & 0x00ff0000u) |
+					    ((w2 >> 8) & 0x0000ff00u) | (w3 >> 24);
 			}
 			return 0;
 		}

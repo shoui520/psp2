@@ -5,12 +5,13 @@
 
 	.section .text.entry, "ax", @progbits
 	.global _start
-	.global call_ctors
-	.global call_dtors
+	.global __do_global_ctors
+	.global __do_global_dtors
 	.global __stack_chk_fail
 	.global __stack_chk_fail_local
 
 /* 0x80b000 */
+	.type _start, @function
 _start:
 	movh	$sp, %hi(__stack_top)
 	add3	$sp, $sp, %lo(__stack_top)
@@ -26,7 +27,7 @@ _start:
 	movu	$2, __stack_chk_guard
 	lw	$3, ($1)
 	sw	$3, ($2)
-	bsr	call_ctors
+	bsr	__do_global_ctors
 	lw	$4, 0xc($sp)
 	lw	$3, 0x8($sp)
 	lw	$2, 0x4($sp)
@@ -35,7 +36,7 @@ _start:
 	bsr	sm_main
 	add	$sp, -4
 	sw	$0, ($sp)
-	bsr	call_dtors
+	bsr	__do_global_dtors
 	mov	$4, 1
 	lw	$1, ($sp)
 	add	$sp, 4
@@ -44,10 +45,12 @@ _start:
 .Lsleep_loop:
 	sleep
 	bra	.Lsleep_loop
+	.size _start, .-_start
 
 	.section .text.ctors, "ax", @progbits
 /* 0x80b052 */
-call_ctors:
+	.type __do_global_ctors, @function
+__do_global_ctors:
 	add	$sp, -28
 	ldc	$1, $lp
 	sw	$1, ($sp)
@@ -63,9 +66,11 @@ call_ctors:
 	lw	$1, ($sp)
 	add	$sp, 28
 	jmp	$1
+	.size __do_global_ctors, .-__do_global_ctors
 
 /* 0x80b072 */
-call_dtors:
+	.type __do_global_dtors, @function
+__do_global_dtors:
 	add	$sp, -28
 	ldc	$1, $lp
 	sw	$1, ($sp)
@@ -81,14 +86,17 @@ call_dtors:
 	lw	$1, ($sp)
 	add	$sp, 28
 	jmp	$1
+	.size __do_global_dtors, .-__do_global_dtors
 
 /* 0x80b092 */
+	.type __stack_chk_fail, @function
 __stack_chk_fail:
 __stack_chk_fail_local:
 	ldc	$1, $lp
 	bsr	smSyscall7
 .Lpanic_hang:
 	jmp	.Lpanic_hang
+	.size __stack_chk_fail, .-__stack_chk_fail
 
 	.section .data.guard, "aw", @progbits
 	.global __stack_chk_guard

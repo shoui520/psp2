@@ -61,10 +61,15 @@ void aimgrReadConsoleIdAlias2(void *out16)
 	aimgrReadConsoleId(out16);
 }
 
+static inline __attribute__((always_inline)) uint16_t aimgrReadLe16(const uint8_t *p)
+{
+	return (uint16_t)((uint32_t)p[0] | ((uint32_t)p[1] << 8));
+}
+
 /* 0x80fd80 (name ours) */
 int aimgrIsTool(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(cid + 4u));
+	uint16_t prodCode = (uint16_t)bswap16Sm(aimgrReadLe16(cid + 4u));
 
 	return (prodCode == 0x0100u);
 }
@@ -72,7 +77,7 @@ int aimgrIsTool(const uint8_t *cid)
 /* 0x80fda4 (name ours) */
 int aimgrIsTest(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(cid + 4u));
+	uint16_t prodCode = (uint16_t)bswap16Sm(aimgrReadLe16(cid + 4u));
 
 	return (prodCode == 0x0101u);
 }
@@ -80,7 +85,7 @@ int aimgrIsTest(const uint8_t *cid)
 /* 0x80fdc8 (name ours) */
 int aimgrIsDex(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(cid + 4u));
+	uint16_t prodCode = (uint16_t)bswap16Sm(aimgrReadLe16(cid + 4u));
 
 	return (prodCode == 0x0102u);
 }
@@ -88,10 +93,10 @@ int aimgrIsDex(const uint8_t *cid)
 /* 0x80fdec (name ours) */
 int aimgrIsTestSub4(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(cid + 4u));
+	uint16_t prodCode = (uint16_t)bswap16Sm(aimgrReadLe16(cid + 4u));
 
 	if (prodCode == 0x0101u) {
-		uint16_t subCode = (uint16_t)be16tohSm(*(const uint16_t *)(cid + 6u));
+		uint16_t subCode = (uint16_t)bswap16Sm(aimgrReadLe16(cid + 6u));
 
 		return (subCode == 4u);
 	}
@@ -101,10 +106,10 @@ int aimgrIsTestSub4(const uint8_t *cid)
 /* 0x80fe32 (name ours) */
 int aimgrIsCexSub2(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(cid + 4u));
+	uint16_t prodCode = (uint16_t)bswap16Sm(aimgrReadLe16(cid + 4u));
 
 	if (prodCode == 0x0103u) {
-		uint16_t subCode = (uint16_t)be16tohSm(*(const uint16_t *)(cid + 6u));
+		uint16_t subCode = (uint16_t)bswap16Sm(aimgrReadLe16(cid + 6u));
 
 		return (subCode == 2u);
 	}
@@ -112,21 +117,21 @@ int aimgrIsCexSub2(const uint8_t *cid)
 }
 
 /* 0x80fe78 (name ours) */
-uint16_t aimgrExtractProductSubCode(const uint8_t *cid, uint32_t rawWord2)
+int32_t aimgrExtractProductSubCode(const uint8_t *cid, uint32_t rawWord2)
 {
 	(void)cid;
-	return (uint16_t)htobe16Sm((uint16_t)(be32tohSm(rawWord2) >> 26));
+	return bswap16Sm(bswap32Sm(rawWord2) >> 26);
 }
 
 /* 0x80fe92 (name ours) */
 int aimgrIsCexSub16Factory36(const uint8_t *cid)
 {
-	uint16_t extraCode = aimgrExtractProductSubCode(cid, *(const uint32_t *)(cid + 8u));
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(cid + 4u));
+	uint32_t extraCode = (uint32_t)aimgrExtractProductSubCode(cid, *(const uint32_t *)(cid + 8u)) & 0xffffu;
+	uint16_t prodCode = (uint16_t)bswap16Sm(aimgrReadLe16(cid + 4u));
 
 	if (prodCode == 0x0103u &&
-	    (uint16_t)be16tohSm(*(const uint16_t *)(cid + 6u)) == 0x0010u) {
-		return ((uint16_t)be16tohSm(extraCode) == 0x0024u);
+	    (uint16_t)bswap16Sm(aimgrReadLe16(cid + 6u)) == 0x0010u) {
+		return ((uint16_t)bswap16Sm(extraCode) == 0x0024u);
 	}
 	return 0;
 }
@@ -134,9 +139,8 @@ int aimgrIsCexSub16Factory36(const uint8_t *cid)
 /* 0x80fef6 (name ours) */
 int aimgrIsRetailOrChord(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(cid + 4u));
-
-	if (prodCode < 0x0103u || prodCode > 0x0111u)
+	if ((uint16_t)bswap16Sm(aimgrReadLe16(cid + 4u)) < 0x0103u ||
+	    (uint16_t)bswap16Sm(aimgrReadLe16(cid + 4u)) > 0x0111u)
 		return 0;
 	return (aimgrIsCexSub16Factory36(cid) == 0);
 }
@@ -147,35 +151,41 @@ int aimgrGetConsoleId(const uint8_t *rawCid, uint8_t *outCid)
 	uint16_t f2;
 	uint16_t f4;
 	uint16_t f6;
-	uint32_t w8;
-	uint32_t wc;
+	uint8_t b8, b9, b10, b11;
+	uint8_t b12, b13, b14, b15;
 
 	outCid[0] = rawCid[0];
 	outCid[1] = rawCid[1];
 
-	f2 = (uint16_t)be16tohSm(*(const uint16_t *)(rawCid + 2u));
+	f2 = (uint16_t)bswap16Sm(aimgrReadLe16(rawCid + 2u));
 	outCid[2] = (uint8_t)f2;
 	outCid[3] = (uint8_t)(f2 >> 8);
 
-	f4 = (uint16_t)be16tohSm(*(const uint16_t *)(rawCid + 4u));
+	f4 = (uint16_t)bswap16Sm(aimgrReadLe16(rawCid + 4u));
 	outCid[4] = (uint8_t)f4;
 	outCid[5] = (uint8_t)(f4 >> 8);
 
-	f6 = (uint16_t)be16tohSm(*(const uint16_t *)(rawCid + 6u));
+	f6 = (uint16_t)bswap16Sm(aimgrReadLe16(rawCid + 6u));
 	outCid[6] = (uint8_t)f6;
 	outCid[7] = (uint8_t)(f6 >> 8);
 
-	w8 = *(const uint32_t *)(rawCid + 8u);
-	outCid[8] = (uint8_t)w8;
-	outCid[9] = (uint8_t)(w8 >> 8);
-	outCid[10] = (uint8_t)(w8 >> 16);
-	outCid[11] = (uint8_t)(w8 >> 24);
+	b8 = rawCid[8];
+	b9 = rawCid[9];
+	b10 = rawCid[10];
+	b11 = rawCid[11];
+	outCid[8] = b8;
+	outCid[9] = b9;
+	outCid[10] = b10;
+	outCid[11] = b11;
 
-	wc = *(const uint32_t *)(rawCid + 12u);
-	outCid[12] = (uint8_t)wc;
-	outCid[13] = (uint8_t)(wc >> 8);
-	outCid[14] = (uint8_t)(wc >> 16);
-	outCid[15] = (uint8_t)(wc >> 24);
+	b12 = rawCid[12];
+	b13 = rawCid[13];
+	b14 = rawCid[14];
+	b15 = rawCid[15];
+	outCid[12] = b12;
+	outCid[13] = b13;
+	outCid[14] = b14;
+	outCid[15] = b15;
 	return 0;
 }
 
@@ -193,14 +203,20 @@ int aimgrGetOpenPsId(uint32_t unused, void *outOpenPsId16)
 /* 0x810056 (name ours) */
 int aimgrIsDolceHardware(void)
 {
-	uint8_t b2;
+	union {
+		uint8_t b[4];
+		uint32_t w;
+	} hw;
+	uint32_t m;
 
-	(void)REG8(0xe0062360u);
-	(void)REG8(0xe0062361u);
-	b2 = REG8(0xe0062362u);
-	(void)REG8(0xe0062363u);
+	hw.w = 0u;
+	hw.b[0] = REG8(0xe0062360u);
+	hw.b[1] = REG8(0xe0062361u);
+	hw.b[2] = REG8(0xe0062362u);
+	hw.b[3] = REG8(0xe0062363u);
 
-	return (b2 == (uint8_t)'p' || b2 == (uint8_t)'r' || b2 == (uint8_t)'Q');
+	m = hw.w & 0x00ff0000u;
+	return (m == 0x00700000u || m == 0x00720000u || m == 0x00510000u);
 }
 
 /* 0x8100be (name ours) */
@@ -212,11 +228,11 @@ int aimgrIsNotDolceHardware(void)
 /* 0x8100ce (name ours) */
 int aimgrIsGenuineVshTarget(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(cid + 4u));
+	uint16_t prodCode = (uint16_t)bswap16Sm(aimgrReadLe16(cid + 4u));
 
 	if ((prodCode == 0x0100u &&
-	     (uint16_t)be16tohSm(*(const uint16_t *)(cid + 6u)) == 0x0408u) ||
-	    ((uint16_t)be16tohSm(*(const uint16_t *)(cid + 6u)) & 0x0200u) != 0u) {
+	     (uint16_t)bswap16Sm(aimgrReadLe16(cid + 6u)) == 0x0408u) ||
+	    ((uint16_t)bswap16Sm(aimgrReadLe16(cid + 6u)) & 0x0200u) != 0u) {
 		return 1;
 	}
 	if (aimgrIsCexSub16Factory36(cid) == 0)
@@ -227,9 +243,9 @@ int aimgrIsGenuineVshTarget(const uint8_t *cid)
 /* 0x810142 (name ours) */
 int aimgrIsValidProductTarget(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(cid + 4u));
-
-	if (prodCode < 0x0100u || prodCode > 0x0111u || aimgrIsGenuineVshTarget(cid) != 0) {
+	if ((uint16_t)bswap16Sm(aimgrReadLe16(cid + 4u)) < 0x0100u ||
+	    (uint16_t)bswap16Sm(aimgrReadLe16(cid + 4u)) > 0x0111u ||
+	    aimgrIsGenuineVshTarget(cid) != 0) {
 		if (aimgrIsCexSub16Factory36(cid) == 0)
 			return 0;
 		return (aimgrIsNotDolceHardware() != 0);
@@ -242,15 +258,15 @@ int aimgrIsValidProductTarget(const uint8_t *cid)
  * ============================================================================ */
 
 /* 0x8101a4 (name ours) */
-uint16_t htole16Sm(uint16_t v)
+uint32_t htole16Sm(uint32_t v)
 {
-	return v;
+	return v & 0xffffu;
 }
 
 /* 0x8101aa (name ours) */
-uint16_t le16tohSm(uint16_t v)
+uint32_t le16tohSm(uint32_t v)
 {
-	return v;
+	return v & 0xffffu;
 }
 
 /* 0x8101b0 (name ours) */
@@ -280,26 +296,27 @@ uint64_t *le64tohSm(uint64_t *out, const uint64_t *in)
 }
 
 /* 0x8101d8 (name ours) */
-int16_t bswap16Sm(uint16_t v)
+int32_t bswap16Sm(uint32_t v)
 {
 	union {
 		uint8_t b[2];
 		int16_t s;
 	} u;
 
+	__asm__ volatile ("");
 	u.b[0] = (uint8_t)(v >> 8);
 	u.b[1] = (uint8_t)v;
-	return u.s;
+	return (int32_t)u.s;
 }
 
 /* 0x8101f0 (name ours) */
-int16_t htobe16Sm(uint16_t v)
+int32_t htobe16Sm(uint32_t v)
 {
 	return bswap16Sm(v);
 }
 
 /* 0x8101f4 (name ours) */
-int16_t be16tohSm(uint16_t v)
+int32_t be16tohSm(uint32_t v)
 {
 	return bswap16Sm(v);
 }

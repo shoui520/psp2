@@ -1,5 +1,5 @@
 /*
- * self_loader.c: Certified File (v3) / SELF header authentication, metadata
+ * self_loader.c: Certified File (version 3) / SELF header authentication, metadata
  * decryption, and scatter-gather segment streaming for kprx_auth_sm.self
  * (0x80b09c..0x80cbf0, .rodata 0x810438..0x8104d0).
  *
@@ -172,7 +172,7 @@ int cfProcessUnalignedSegmentBlock(CfSegmentDecryptState *state,
 	uint8_t *workBlock;
 	int status;
 
-	if (state == NULL || (lenLo & ~0xfu) != 0u || lenHi != 0u)
+	if (state == NULL || ((lenLo & ~0xfu) | lenHi) != 0u)
 		return SCE_SBL_ERROR_CF_INVALID_VALUE;
 
 	readOffset = state->curOffset;
@@ -395,13 +395,15 @@ int cfSegmentDecryptInit(CfSegmentDecryptState *state,
 	state->headLen = 0u;
 
 	if (sec->size != 0ULL) {
+		uint8_t *kp;
 		uint32_t hIdx;
 
 		if (sec->hashAlgorithm != 6u)
 			return SCE_SBL_ERROR_CF_UNSUPPORTED_ALGO;
 
+		kp = cfGetMetadataKeyPool(ctx);
 		hIdx = sec->hashKeyIndex;
-		state->expectedDigest = cfGetMetadataKeyPool(ctx) + hIdx * 0x10u;
+		state->expectedDigest = kp + hIdx * 0x10u;
 		if (cfHmacSha256InitShortKey(&state->hmacCtx,
 				cfGetMetadataKeyPool(ctx) + (hIdx + 2u) * 0x10u,
 				0x20u) != 0) {
@@ -456,7 +458,7 @@ int cfVerifyRsaSignature(const void *hdrBuf, uint32_t sigInputLen,
 /* 0x80b8e0 (name ours) */
 int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 		CfGetKeysCallback getKeysCb, void *getKeysCbArg,
-		int allowDevelopment, int16_t expectedCategory,
+		int allowDevelopment, uint16_t expectedCategory,
 		SelfHeaderReadCallback readCb, void *readCbArg,
 		int32_t expectedExtHeaderSize, const int64_t *expectedHeaderLen)
 {
@@ -493,9 +495,9 @@ int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 
 	scratchSize = ctx->hdrBufSize;
 	if (cfHdr->magic != 0x00454353u || cfHdr->version != 3u ||
-	    ((uint8_t)cfHdr->attribute & 0x40u) == 0u ||
-	    ((int8_t)(uint8_t)cfHdr->attribute < 0 && allowDevelopment == 0) ||
-	    (int16_t)cfHdr->category != expectedCategory) {
+	    (ctx->hdrBuf[8] & 0x40u) == 0u ||
+	    ((int8_t)ctx->hdrBuf[8] < 0 && allowDevelopment == 0) ||
+	    cfHdr->category != expectedCategory) {
 		return SCE_SBL_ERROR_CF_BAD_HEADER;
 	}
 
@@ -663,7 +665,7 @@ int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 	return status;
 }
 
-/* 0x80bddc (name ours; Sony method self_loader::open) */
+/* 0x80bdde (name ours; Sony method self_loader::open) */
 int selfInitAndVerifyHeader(const SelfAuthContext *ctx, const void *metaKey,
 		const void *rootPubKey, uint32_t sigType, int allowDevelopment,
 		uint16_t expectedCategory, SelfHeaderReadCallback readCb,
@@ -860,6 +862,13 @@ int cfStreamSegmentUpdateRange(CfSegmentDecryptState *state,
 		return SCE_SBL_ERROR_CF_INVALID_VALUE;
 	}
 
+	state->readCb = readCb;
+	state->readCbArg = readCbArg;
+	state->doneCb = doneCb;
+	state->doneCbArg = doneCbArg;
+	state->curOffset = reqOff;
+	state->remSize = reqSize;
+
 	return cfSegmentDecryptUpdate(state, &reqOff, &reqSize,
 			readCb, readCbArg, doneCb, doneCbArg);
 }
@@ -876,7 +885,6 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 	uint32_t segInfoOff;
 	uint32_t sceVerOff;
 	uint32_t ctrlInfoOff;
-	uint32_t ctrlInfoSize;
 	const uint8_t *base;
 	const Elf32_Ehdr *ehdr;
 	uint32_t phnum;
@@ -931,7 +939,7 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 	}
 
 	ctrlInfoOff = extHdr[14];
-	if (ctrlInfoOff != 0u || extHdr[15] != 0u) {
+	if (*(const uint64_t *)&extHdr[14] != 0ULL) {
 		if ((ctrlInfoOff & 0xfu) != 0u || extHdr[15] != 0u ||
 		    ctrlInfoOff > maxExtEnd || ctrlInfoOff + 0x10u < ctrlInfoOff ||
 		    ctrlInfoOff + 0x10u > maxExtEnd || ctrlInfoOff <= 0x7fu) {
@@ -955,26 +963,28 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 
 	phdrOff = extHdr[6];
 	fixedHdrOverhead = 0xb0u;
-	if (phdrOff != 0u || extHdr[7] != 0u) {
+	if (*(const uint64_t *)&extHdr[6] != 0ULL) {
+		uint32_t alignedPhdrSize = (phdrTableSize + 0xfu) & ~0xfu;
+
 		if ((phdrOff & 0xfu) != 0u || extHdr[7] != 0u || phdrOff > maxExtEnd ||
-		    phdrTableSize + 0xfu < phdrTableSize || phdrTableSize > metaOffset ||
-		    phdrTableSize + phdrOff < phdrTableSize ||
-		    phdrTableSize + phdrOff > maxExtEnd || phdrOff <= 0x7fu) {
+		    phdrTableSize + 0xfu < phdrTableSize ||
+		    alignedPhdrSize > metaOffset ||
+		    alignedPhdrSize + phdrOff < alignedPhdrSize ||
+		    alignedPhdrSize + phdrOff > maxExtEnd || phdrOff <= 0x7fu) {
 			return SCE_SBL_ERROR_CF_BAD_HEADER;
 		}
-		fixedHdrOverhead = phdrTableSize + 0xb0u;
+		fixedHdrOverhead = alignedPhdrSize + 0xb0u;
 	}
 
-	ctrlInfoSize = extHdr[16];
 	{
 		uint32_t verExtra = *(const uint32_t *)(base + sceVerOff + 4u);
-		uint64_t totalExt = (uint64_t)ctrlInfoSize + 0x10ULL +
+		uint64_t ctrlInfo64 = *(const uint64_t *)&extHdr[16];
+		uint64_t totalExt = (ctrlInfo64 + 0x10ULL) +
 				    (uint64_t)phdrTableSize +
 				    (uint64_t)verExtra * 0x30ULL +
 				    (uint64_t)fixedHdrOverhead;
 
-		if ((totalExt >> 32) != 0ULL || extHdr[17] != 0u ||
-		    (uint32_t)totalExt > metaOffset || ctrlInfoSize > metaOffset) {
+		if (totalExt > (uint64_t)metaOffset || ctrlInfo64 > (uint64_t)metaOffset) {
 			return SCE_SBL_ERROR_CF_BAD_HEADER;
 		}
 	}
@@ -1053,7 +1063,7 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 				curCtrlOff += entrySize;
 				if (curCtrlOff > totalCtrlSize)
 					return SCE_SBL_ERROR_CF_BAD_HEADER;
-				if (ci[2] == 0u && ci[3] == 0u)
+				if (*(const uint64_t *)&ci[2] == 0ULL)
 					break;
 			}
 			if (curCtrlOff != totalCtrlSize)
@@ -1075,7 +1085,7 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 
 			if (ohType == 2u) {
 				nextOptOff = curOptOff + 0x110u;
-			} else if (ohType == 1u || ohType == 3u) {
+			} else if (ohType == 3u || ohType == 1u) {
 				nextOptOff = curOptOff + 0x30u;
 			} else {
 				return SCE_SBL_ERROR_CF_BAD_HEADER;
@@ -1084,7 +1094,7 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 			if (nextOptOff < curOptOff || nextOptOff > optHdrSize)
 				return SCE_SBL_ERROR_CF_BAD_HEADER;
 			curOptOff = nextOptOff;
-			if (oh[2] == 0u && oh[3] == 0u)
+			if (*(const uint64_t *)&oh[2] == 0ULL)
 				break;
 		}
 		if (curOptOff != optHdrSize)
@@ -1118,19 +1128,15 @@ int selfGetElfHeader(const SelfAuthContext *ctx, const void **outEhdr)
 int selfGetProgramHeaders(const SelfAuthContext *ctx, const void **outPhdrs)
 {
 	const uint8_t *base;
-	uint32_t phdrOffLo;
-	uint32_t phdrOffHi;
 
 	if (ctx == NULL || outPhdrs == NULL)
 		return SCE_SBL_ERROR_CF_INVALID_VALUE;
 
 	base = ctx->hdrBuf;
-	phdrOffLo = *(const uint32_t *)(base + 0x48u);
-	phdrOffHi = *(const uint32_t *)(base + 0x4cu);
-	if (phdrOffLo == 0u && phdrOffHi == 0u)
+	if (*(const uint64_t *)(base + 0x48u) == 0ULL)
 		return SCE_SBL_ERROR_CF_NOT_FOUND;
 
-	*outPhdrs = base + phdrOffLo;
+	*outPhdrs = base + *(const uint32_t *)(base + 0x48u);
 	return 0;
 }
 
@@ -1190,17 +1196,25 @@ int selfFindControlInfo(const SelfAuthContext *ctx, const uint8_t **outCtrlInfo,
 			*outCtrlInfo = ctrlBase + (uint32_t)curOff;
 			return 0;
 		}
-		if (ciType == 5u || ciType == 6u)
+		if (ciType == 5u) {
 			entrySize = 0x110u;
-		else if (ciType == 4u || ciType == 7u)
+		} else if (ciType > 5u) {
+			if (ciType == 6u)
+				entrySize = 0x110u;
+			else if (ciType == 7u)
+				entrySize = 0x50u;
+			else
+				return SCE_SBL_ERROR_CF_BAD_HEADER;
+		} else if (ciType == 4u) {
 			entrySize = 0x50u;
-		else
+		} else {
 			return SCE_SBL_ERROR_CF_BAD_HEADER;
+		}
 
 		curOff += entrySize;
 		if (curOff > totalCtrlSize)
 			return SCE_SBL_ERROR_CF_BAD_HEADER;
-		if (ci[2] == 0u && ci[3] == 0u)
+		if (*(const uint64_t *)&ci[2] == 0ULL)
 			break;
 	}
 
@@ -1232,7 +1246,7 @@ int selfFindExtHeader(const SelfAuthContext *ctx, const uint8_t **outExtHdr,
 		}
 		if (ohType == 2u) {
 			nextOff = curOff + 0x110u;
-		} else if (ohType == 1u || ohType == 3u) {
+		} else if (ohType == 3u || ohType == 1u) {
 			nextOff = curOff + 0x30u;
 		} else {
 			return SCE_SBL_ERROR_CF_BAD_HEADER;
@@ -1241,7 +1255,7 @@ int selfFindExtHeader(const SelfAuthContext *ctx, const uint8_t **outExtHdr,
 		if (nextOff < curOff || nextOff > optHdrSize)
 			return SCE_SBL_ERROR_CF_BAD_HEADER;
 		curOff = nextOff;
-		if (oh[2] == 0u && oh[3] == 0u)
+		if (*(const uint64_t *)&oh[2] == 0ULL)
 			break;
 	}
 

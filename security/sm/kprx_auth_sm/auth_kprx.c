@@ -40,7 +40,7 @@ typedef struct SceSelfHeader {
 
 _Static_assert(sizeof(SceSelfHeader) == 0x80, "SceSelfHeader size");
 
-typedef int (*AuthKprxCmdMethod)(void *mgr, void *packetBuf);
+typedef void (*AuthKprxCmdMethod)(void *mgr, void *packetBuf);
 
 typedef struct SmMemberFnPtr {
 	AuthKprxCmdMethod fn;			/* 0x00 */
@@ -85,7 +85,7 @@ _Static_assert(sizeof(AuthKprxManager) == 0x608, "AuthKprxManager size");
 
 /* Forward declarations of command handlers and helpers */
 void authKprxStaticInit(void);
-int authKprxHookInvoke(void *closure, void *packetBuf);
+void authKprxHookInvoke(void *closure, void *packetBuf);
 int authKprxAddHook(SmServiceContext *srvCtx, uint32_t cmdId,
 		AuthKprxManager *mgr, const SmMemberFnPtr *fnPtr,
 		SmServiceHookNode **outNode);
@@ -95,11 +95,11 @@ void authKprxMgrCtor(AuthKprxManager *mgr);
 void authKprxMgrDtorD2(AuthKprxManager *mgr);
 void authKprxMgrDtor(AuthKprxManager *mgr);
 int authKprxVerifyHeaderCore(AuthKprxManager *mgr, uint8_t *pkt);
-int authKprxCmdVerifyHeader(void *mgr, void *packetBuf);
+void authKprxCmdVerifyHeader(void *mgr, void *packetBuf);
 int authKprxSetupSegmentLoadCore(AuthKprxManager *mgr, uint8_t *pkt);
-int authKprxCmdSetupSegment(void *mgr, void *packetBuf);
+void authKprxCmdSetupSegment(void *mgr, void *packetBuf);
 int authKprxLoadSegmentBlockCore(AuthKprxManager *mgr, uint8_t *pkt);
-int authKprxCmdLoadSegment(void *mgr, void *packetBuf);
+void authKprxCmdLoadSegment(void *mgr, void *packetBuf);
 uint32_t authKprxCheckQaFlagBit0b04(void);
 uint32_t authKprxCheckQaFlagBit0f01(void);
 int authKprxScatterReadHeader(AuthKprxManager *mgr, SelfAuthSubContext *subCtx,
@@ -124,7 +124,7 @@ int authKprxCheckSpsfoExtHeaderBounds(AuthKprxManager *mgr,
 		const uint32_t *extHdr, uint32_t totalScatterSize);
 int authKprxLoadSpsfoSegments(AuthKprxManager *mgr, uint8_t *pkt);
 int authKprxVerifySpsfoCore(AuthKprxManager *mgr, const void *packetBuf);
-int authKprxCmdVerifySpsfo(void *mgr, void *packetBuf);
+void authKprxCmdVerifySpsfo(void *mgr, void *packetBuf);
 int authKprxMapRetailSpsfoKeyRev(uint16_t rawRev, uint16_t *outIdx);
 int authKprxResolveSpsfoKey(AuthKprxManager *mgr, const uint8_t **outMetaKey,
 		const uint8_t **outRootPubKey, uint32_t *outSigType,
@@ -133,7 +133,11 @@ int authKprxResolveSpsfoKeyCb(const uint8_t **outMetaKey,
 		const uint8_t **outRootPubKey, uint32_t *outSigType,
 		const uint8_t **outRootKey, void *arg);
 int authKprxInitKeys(AuthKprxManager *mgr);
+#if FW_VERSION < 0x03650000
+int authKprxIsAllowedAuthId(const uint64_t *authId, uint32_t keyRev);
+#else
 int authKprxIsAllowedAuthId(const uint64_t *authId);
+#endif
 int authKprxResolveKprxKey(SelfAuthSubContext *subCtx, const uint8_t **outMetaKey,
 		const uint8_t **outRootPubKey, uint32_t *outSigType,
 		const uint8_t **outRootKey);
@@ -142,15 +146,15 @@ int authKprxResolveKprxKeyCb(const uint8_t **outMetaKey,
 		const uint8_t **outRootKey, void *arg);
 int authKprxValidateArmRange(AuthKprxManager *mgr, uint32_t addr, uint32_t size);
 int authKprxAes128EcbDecryptWithSyscall(void *buf, uint32_t size, const void *key);
-int authKprxCmdDecryptEkc(void *mgr, void *packetBuf);
+void authKprxCmdDecryptEkc(void *mgr, void *packetBuf);
 int authKprxWriteDmac5KeyringSlot(const uint32_t *keyWords, uint32_t wordCount,
 		uint32_t slotId);
-int authKprxCmdDecryptBindData(void *mgr, void *packetBuf);
+void authKprxCmdDecryptBindData(void *mgr, void *packetBuf);
 int authKprxAes128CbcEncryptWithSyscall(void *buf, uint32_t size,
 		const void *key, const void *iv);
 int authKprxSha256ThenAes128CbcEncryptWithSyscall(void *buf, uint32_t size,
 		const void *key, const void *iv);
-int authKprxCmdSetDmac5Key(void *mgr, void *packetBuf);
+void authKprxCmdSetDmac5Key(void *mgr, void *packetBuf);
 int authKprxLookupKprxKey(uint16_t keyRev, uint32_t appType, void *outAes48,
 		void *outRsa264, void *inOutRootBlock16, uint32_t isRetail);
 int authKprxIsRestrictedAppType0dKeyRev(uint32_t keyRev);
@@ -211,14 +215,14 @@ static const uint64_t s_allowedKprxAuthIds[75] = {
 
 /* 0x810914..0x810994: 8 mailbox command hook specifications */
 static SmHookSpec s_authKprxHookSpecs[8] = {
-	{ 0x00010001u, NULL, authKprxCmdVerifyHeader,   0 },
-	{ 0x00020001u, NULL, authKprxCmdSetupSegment,   0 },
-	{ 0x00030001u, NULL, authKprxCmdLoadSegment,    0 },
+	{ 0x00010001u, NULL, (AuthKprxCmdMethod)authKprxCmdVerifyHeader,   0 },
+	{ 0x00020001u, NULL, (AuthKprxCmdMethod)authKprxCmdSetupSegment,   0 },
+	{ 0x00030001u, NULL, (AuthKprxCmdMethod)authKprxCmdLoadSegment,    0 },
 	{ 0x00040001u, NULL, authKprxCmdDecryptEkc,     0 },
 	{ 0x00050001u, NULL, authKprxCmdSetDmac5Key,    0 },
 	{ 0x00060001u, NULL, authKprxCmdSetDmac5Key,    0 },
 	{ 0x00070001u, NULL, authKprxCmdDecryptBindData, 0 },
-	{ 0x00080001u, NULL, authKprxCmdVerifySpsfo,    0 },
+	{ 0x00080001u, NULL, (AuthKprxCmdMethod)authKprxCmdVerifySpsfo,    0 },
 };
 
 /* 0x810994: Signed param.sfo (SPSFO) dev/prototype keys (keyRev 0..5) */
@@ -1309,7 +1313,7 @@ static KprxAppType08KeyEntry s_kprxAppType08RetailKeys[6] = {
  * .ctors (0x813060) & .bss (0x813080..0x814480)
  * ============================================================================ */
 
-static void (* const s_authKprxCtorList[1])(void)
+static void (*s_authKprxCtorList[1])(void)
 	__attribute__((section(".ctors"), used)) = {
 	authKprxStaticInit
 };
@@ -1376,7 +1380,7 @@ void authKprxStaticInit(void)
 }
 
 /* 0x80ccd0 (name ours; virtual invoke method on SmServiceHookNode::vtable) */
-int authKprxHookInvoke(void *closure, void *packetBuf)
+void authKprxHookInvoke(void *closure, void *packetBuf)
 {
 	uintptr_t *words = (uintptr_t *)closure;
 	uint8_t *obj = (uint8_t *)words[1];
@@ -1391,7 +1395,7 @@ int authKprxHookInvoke(void *closure, void *packetBuf)
 	} else {
 		fn = (AuthKprxCmdMethod)fnVal;
 	}
-	return fn(obj + adj, packetBuf);
+	fn(obj + adj, packetBuf);
 }
 
 /* 0x80cd04 (name ours) */
@@ -1408,11 +1412,15 @@ int authKprxAddHook(SmServiceContext *srvCtx, uint32_t cmdId,
 
 	node->cmdId = cmdId;
 	node->next = NULL;
-	if (&node->vtable != NULL) {
-		node->vtable = &s_authKprxHookVtable[2];
-		node->obj = mgr;
-		node->fn = (void *)(uintptr_t)fnPtr->fn;
-		node->adj = fnPtr->adj;
+	{
+		uintptr_t closureAddr = (uintptr_t)node + offsetof(SmServiceHookNode, vtable);
+
+		if (closureAddr != 0u) {
+			node->vtable = &s_authKprxHookVtable[2];
+			node->obj = mgr;
+			node->fn = (void *)(uintptr_t)fnPtr->fn;
+			node->adj = fnPtr->adj;
+		}
 	}
 	*outNode = node;
 	node->next = srvCtx->head;
@@ -1461,12 +1469,14 @@ void authKprxMgrCtor(AuthKprxManager *mgr)
 void authKprxMgrDtorD2(AuthKprxManager *mgr)
 {
 	(void)mgr;
+	__asm__ volatile ("");
 }
 
 /* 0x80ce8c (name ours) */
 void authKprxMgrDtor(AuthKprxManager *mgr)
 {
 	(void)mgr;
+	__asm__ volatile ("");
 }
 
 /* 0x80ce8e (name ours) */
@@ -1491,9 +1501,10 @@ int authKprxVerifyHeaderCore(AuthKprxManager *mgr, uint8_t *pkt)
 		goto cleanup;
 	}
 
-	allowDevOrUnsigned = (aimgrIsTest(cid) != 0 ||
-			      aimgrIsTool(cid) != 0 ||
-			      aimgrIsDex(cid) != 0) ? 1 : 0;
+	if (aimgrIsTest(cid) != 0 || aimgrIsTool(cid) != 0 || aimgrIsDex(cid) != 0)
+		allowDevOrUnsigned = 1;
+	else
+		allowDevOrUnsigned = 0;
 
 	customIvLen = *(const uint32_t *)(pkt + 0x158u);
 	if (customIvLen != 0u) {
@@ -1521,13 +1532,13 @@ int authKprxVerifyHeaderCore(AuthKprxManager *mgr, uint8_t *pkt)
 	memset(&authInfo, 0, sizeof(authInfo));
 
 	status = selfLoaderWrapperGetAllSelfAuthInfo(&mgr->kprx.base,
-			&kblParam, smSyscall8(0u, 0u, 0u),
+			&kblParam, smSyscall8(),
 			&authInfo, (uint32_t *)(metaCopy + 4u));
 	if (status != 0)
 		goto cleanup;
 
 	status = smSyscall6((uint32_t)(uintptr_t)metaCopy,
-			(uint32_t)(uintptr_t)&authInfo, 0u);
+			(uint32_t)(uintptr_t)&authInfo);
 	if (status != 0)
 		goto cleanup;
 
@@ -1539,20 +1550,19 @@ cleanup:
 }
 
 /* 0x80cfea (name ours; mailbox command 0x10001) */
-int authKprxCmdVerifyHeader(void *mgrPtr, void *packetBuf)
+void authKprxCmdVerifyHeader(void *mgrPtr, void *packetBuf)
 {
 	AuthKprxManager *mgr = (AuthKprxManager *)mgrPtr;
 	uint8_t *pkt = (uint8_t *)packetBuf;
 	int status;
 
 	mgr->stateFlags = 0u;
-	smSyscall2(0u, 0u, 0u);
+	smSyscall2();
 	status = authKprxVerifyHeaderCore(mgr, pkt);
-	smSyscall3(0u, 0u, 0u);
+	smSyscall3();
 	if (status == 0)
 		mgr->stateFlags |= 1u;
 	*(int *)(pkt + 8u) = status;
-	return status;
 }
 
 /* 0x80d02e (name ours) */
@@ -1583,29 +1593,38 @@ int authKprxSetupSegmentLoadCore(AuthKprxManager *mgr, uint8_t *pkt)
 	segIdx = *(const uint32_t *)(pkt + 0x40u);
 	segEntry = segInfos + segIdx * 8u;
 
-	mgr->kprx.srcScatterList = NULL;
-	mgr->kprx.dstScatterList = NULL;
-	mgr->kprx.segOffset = *(const uint64_t *)&segEntry[0];
-	mgr->kprx.segSize = *(const uint64_t *)&segEntry[2];
-	mgr->kprx.curOffset = *(const uint64_t *)&segEntry[0];
+	{
+		uint64_t segOff = *(const uint64_t *)&segEntry[0];
+		uint64_t segSz = *(const uint64_t *)&segEntry[2];
+		uint32_t segComp = segEntry[4];
+		const uint8_t *hdrBuf = mgr->kprx.base.hdrBuf;
+		int8_t attr8;
 
-	synthSec.offset = mgr->kprx.segOffset;
-	synthSec.size = mgr->kprx.segSize;
-	synthSec.type = 2u;
-	synthSec.index = segIdx;
-	synthSec.hashAlgorithm = 6u;
-	synthSec.hashKeyIndex = 0u;
-	synthSec.encryptionAlgorithm = 1u;
-	synthSec.keyIndex = 0xffffffffu;
-	synthSec.ivIndex = 0xffffffffu;
-	synthSec.compressionAlgorithm = segEntry[4];
+		mgr->kprx.srcScatterList = NULL;
+		attr8 = (int8_t)hdrBuf[8];
+		mgr->kprx.dstScatterList = NULL;
+		mgr->kprx.segOffset = segOff;
+		mgr->kprx.segSize = segSz;
+		mgr->kprx.curOffset = segOff;
 
-	if ((int8_t)mgr->kprx.base.hdrBuf[8] >= 0) {
-		status = cfStreamSegmentInitByTypeAndIndex(&mgr->kprx.streamState,
-				&mgr->kprx.base, 2u, segIdx);
-	} else {
-		status = cfStreamSegmentInitThunk(&mgr->kprx.streamState,
-				&mgr->kprx.base, segIdx, &synthSec);
+		synthSec.offset = segOff;
+		synthSec.size = segSz;
+		synthSec.type = 2u;
+		synthSec.index = segIdx;
+		synthSec.hashAlgorithm = 6u;
+		synthSec.hashKeyIndex = 0u;
+		synthSec.encryptionAlgorithm = 1u;
+		synthSec.keyIndex = 0xffffffffu;
+		synthSec.ivIndex = 0xffffffffu;
+		synthSec.compressionAlgorithm = segComp;
+
+		if (attr8 >= 0) {
+			status = cfStreamSegmentInitByTypeAndIndex(&mgr->kprx.streamState,
+					&mgr->kprx.base, 2u, segIdx);
+		} else {
+			status = cfStreamSegmentInitThunk(&mgr->kprx.streamState,
+					&mgr->kprx.base, segIdx, &synthSec);
+		}
 	}
 	if (status != 0)
 		return status;
@@ -1624,22 +1643,21 @@ int authKprxSetupSegmentLoadCore(AuthKprxManager *mgr, uint8_t *pkt)
 }
 
 /* 0x80d138 (name ours; mailbox command 0x20001) */
-int authKprxCmdSetupSegment(void *mgrPtr, void *packetBuf)
+void authKprxCmdSetupSegment(void *mgrPtr, void *packetBuf)
 {
 	AuthKprxManager *mgr = (AuthKprxManager *)mgrPtr;
 	uint8_t *pkt = (uint8_t *)packetBuf;
 	int status = SCE_SBL_ERROR_NOT_INITIALIZED;
 
 	if ((mgr->stateFlags & 1u) != 0u) {
-		smSyscall2(0u, 0u, 0u);
+		smSyscall2();
 		status = authKprxSetupSegmentLoadCore(mgr, pkt);
 		if (status != 0)
-			smSyscall3(0u, 0u, 0u);
+			smSyscall3();
 		else
 			mgr->stateFlags |= 2u;
 	}
 	*(int *)(pkt + 8u) = status;
-	return status;
 }
 
 /* 0x80d18a (name ours) */
@@ -1649,45 +1667,53 @@ int authKprxLoadSegmentBlockCore(AuthKprxManager *mgr, uint8_t *pkt)
 	uint64_t reqSize;
 	uint32_t srcCount;
 	uint32_t dstCount;
-	const SceSmScatterList *srcList;
+	const SceSmScatterList *srcList = (const SceSmScatterList *)(pkt + 0x40u);
+	const SceSmScatterList *dstList = (const SceSmScatterList *)(pkt + 0x48u);
 	uint32_t i;
 	int status;
 
-	mgr->kprx.srcScatterList = (const SceSmScatterList *)(pkt + 0x40u);
-	mgr->kprx.dstScatterList = (const SceSmScatterList *)(pkt + 0x48u);
+	mgr->kprx.srcScatterList = srcList;
+	mgr->kprx.dstScatterList = dstList;
 
-	srcCount = (uint32_t)mgr->kprx.srcScatterList->count;
+	srcCount = (uint32_t)srcList->count;
 	if (srcCount > 65u)
 		return SCE_SBL_ERROR_INVALID_VALUE;
 
-	dstCount = (uint32_t)mgr->kprx.dstScatterList->count;
+	dstCount = (uint32_t)dstList->count;
 	if (dstCount > 65u)
 		return SCE_SBL_ERROR_INVALID_VALUE;
 
-	if (authKprxValidateArmRange(mgr,
-			(uint32_t)(uintptr_t)mgr->kprx.srcScatterList->entries,
-			srcCount * sizeof(SceSmRangeEntry)) == 0) {
-		return SCE_SBL_ERROR_INVALID_VALUE;
-	}
-	if (authKprxValidateArmRange(mgr,
-			(uint32_t)(uintptr_t)mgr->kprx.dstScatterList->entries,
-			dstCount * sizeof(SceSmRangeEntry)) == 0) {
-		return SCE_SBL_ERROR_INVALID_VALUE;
+	{
+		uint32_t dstEntriesAddr = (uint32_t)(uintptr_t)dstList->entries;
+
+		if (authKprxValidateArmRange(mgr,
+				(uint32_t)(uintptr_t)srcList->entries,
+				srcCount * sizeof(SceSmRangeEntry)) == 0) {
+			return SCE_SBL_ERROR_INVALID_VALUE;
+		}
+		if (authKprxValidateArmRange(mgr,
+				dstEntriesAddr,
+				dstCount * sizeof(SceSmRangeEntry)) == 0) {
+			return SCE_SBL_ERROR_INVALID_VALUE;
+		}
 	}
 
-	srcList = mgr->kprx.srcScatterList;
 	reqSize = 0ULL;
-	for (i = 0u; (int32_t)i < srcList->count; i++)
-		reqSize += (uint64_t)srcList->entries[i].size;
+	for (i = 0u; (int32_t)i < mgr->kprx.srcScatterList->count; i++)
+		reqSize += (uint64_t)mgr->kprx.srcScatterList->entries[i].size;
 
 	if (reqSize > 0x40000ULL)
 		return SCE_SBL_ERROR_INVALID_VALUE;
 
-	reqOffset = mgr->kprx.curOffset;
-	status = cfStreamSegmentUpdateRange(&mgr->kprx.streamState,
-			&reqOffset, &reqSize,
-			authKprxReadKprxSegmentCb, mgr,
-			NULL, NULL);
+	{
+		uint64_t reqSizeCopy = reqSize;
+
+		reqOffset = mgr->kprx.curOffset;
+		status = cfStreamSegmentUpdateRange(&mgr->kprx.streamState,
+				&reqOffset, &reqSizeCopy,
+				authKprxReadKprxSegmentCb, mgr,
+				NULL, NULL);
+	}
 	if (status != 0)
 		return status;
 
@@ -1701,7 +1727,7 @@ int authKprxLoadSegmentBlockCore(AuthKprxManager *mgr, uint8_t *pkt)
 }
 
 /* 0x80d2bc (name ours; mailbox command 0x30001) */
-int authKprxCmdLoadSegment(void *mgrPtr, void *packetBuf)
+void authKprxCmdLoadSegment(void *mgrPtr, void *packetBuf)
 {
 	AuthKprxManager *mgr = (AuthKprxManager *)mgrPtr;
 	uint8_t *pkt = (uint8_t *)packetBuf;
@@ -1710,12 +1736,11 @@ int authKprxCmdLoadSegment(void *mgrPtr, void *packetBuf)
 	if ((mgr->stateFlags & 3u) == 3u) {
 		status = authKprxLoadSegmentBlockCore(mgr, pkt);
 		if (status != 0)
-			smSyscall3(0u, 0u, 0u);
+			smSyscall3();
 		if (status > 0)
 			status = 0;
 	}
 	*(int *)(pkt + 8u) = status;
-	return status;
 }
 
 /* 0x80d2fa (name ours) */
@@ -1777,8 +1802,8 @@ int authKprxScatterReadHeader(AuthKprxManager *mgr, SelfAuthSubContext *subCtx,
 
 		for (;;) {
 			uint64_t avail = (uint64_t)entrySize - inEntryOff;
-			uint32_t chunk = (avail < remToRead) ?
-					 (uint32_t)avail : (uint32_t)remToRead;
+			uint32_t chunk = (remToRead < avail) ?
+					 (uint32_t)remToRead : (uint32_t)avail;
 
 			memcpy((void *)(dstAddr + (uint32_t)copied),
 					(const void *)(uintptr_t)(entryAddr + (uint32_t)inEntryOff),
@@ -1858,51 +1883,56 @@ int authKprxScatterResolveSegment(AuthKprxManager *mgr, SelfAuthSubContext *subC
 		return SCE_SBL_ERROR_INVALID_ADDR;
 
 	srcList = subCtx->srcScatterList;
-	if (authKprxValidateArmRange(mgr, (uint32_t)(uintptr_t)srcList->entries,
-			(uint32_t)srcList->count * sizeof(SceSmRangeEntry)) == 0) {
-		return SCE_SBL_ERROR_INVALID_ADDR;
-	}
-
-	relFromCurBatch = reqOff - subCtx->curOffset;
 	{
+		const SceSmRangeEntry *srcEntries = srcList->entries;
+		int32_t srcCount = srcList->count;
 		uint64_t curPos = 0ULL;
 
-		for (i = 0; i < srcList->count; i++) {
-			srcEntryAddr = srcList->entries[i].paddr;
-			srcEntrySize = srcList->entries[i].size;
+		if (authKprxValidateArmRange(mgr, (uint32_t)(uintptr_t)srcEntries,
+				(uint32_t)srcCount * sizeof(SceSmRangeEntry)) == 0) {
+			return SCE_SBL_ERROR_INVALID_ADDR;
+		}
+
+		for (i = 0; i < srcCount; i++) {
+			srcEntryAddr = srcEntries[i].paddr;
+			srcEntrySize = srcEntries[i].size;
 			if (authKprxValidateArmRange(mgr, srcEntryAddr, srcEntrySize) == 0)
 				return SCE_SBL_ERROR_INVALID_ADDR;
+			relFromCurBatch = reqOff - subCtx->curOffset;
 			if (curPos + (uint64_t)srcEntrySize > relFromCurBatch) {
 				srcInEntryOff = relFromCurBatch - curPos;
 				break;
 			}
 			curPos += (uint64_t)srcEntrySize;
 		}
-		if (i == srcList->count)
+		if (i == srcCount)
 			return SCE_SBL_ERROR_INVALID_ADDR;
 	}
 
 	dstList = subCtx->dstScatterList;
-	if (authKprxValidateArmRange(mgr, (uint32_t)(uintptr_t)dstList->entries,
-			(uint32_t)dstList->count * sizeof(SceSmRangeEntry)) == 0) {
-		return SCE_SBL_ERROR_INVALID_ADDR;
-	}
-
 	{
+		const SceSmRangeEntry *dstEntries = dstList->entries;
+		int32_t dstCount = dstList->count;
 		uint64_t curPos = 0ULL;
 
-		for (i = 0; i < dstList->count; i++) {
-			dstEntryAddr = dstList->entries[i].paddr;
-			dstEntrySize = dstList->entries[i].size;
+		if (authKprxValidateArmRange(mgr, (uint32_t)(uintptr_t)dstEntries,
+				(uint32_t)dstCount * sizeof(SceSmRangeEntry)) == 0) {
+			return SCE_SBL_ERROR_INVALID_ADDR;
+		}
+
+		for (i = 0; i < dstCount; i++) {
+			dstEntryAddr = dstEntries[i].paddr;
+			dstEntrySize = dstEntries[i].size;
 			if (authKprxValidateArmRange(mgr, dstEntryAddr, dstEntrySize) == 0)
 				return SCE_SBL_ERROR_INVALID_ADDR;
+			relFromCurBatch = reqOff - subCtx->curOffset;
 			if (curPos + (uint64_t)dstEntrySize > relFromCurBatch) {
 				dstInEntryOff = relFromCurBatch - curPos;
 				break;
 			}
 			curPos += (uint64_t)dstEntrySize;
 		}
-		if (i == dstList->count)
+		if (i == dstCount)
 			return SCE_SBL_ERROR_INVALID_ADDR;
 	}
 
@@ -1910,11 +1940,15 @@ int authKprxScatterResolveSegment(AuthKprxManager *mgr, SelfAuthSubContext *subC
 	*outDstAddr = (uint64_t)dstEntryAddr + dstInEntryOff;
 
 	dstAvail = (uint64_t)dstEntrySize - dstInEntryOff;
-	chunk = (dstAvail < (uint64_t)size) ? (uint32_t)dstAvail : size;
-
 	srcAvail = (uint64_t)srcEntrySize - srcInEntryOff;
-	if (srcAvail < (uint64_t)size && (uint32_t)srcAvail < chunk)
-		chunk = (uint32_t)srcAvail;
+	{
+		uint32_t dstChunk = ((uint64_t)size < dstAvail) ? size : (uint32_t)dstAvail;
+		uint32_t srcChunk = ((uint64_t)size < srcAvail) ? size : (uint32_t)srcAvail;
+
+		if (srcChunk < dstChunk)
+			dstChunk = srcChunk;
+		chunk = dstChunk;
+	}
 
 	*outChunk = chunk;
 	*outFlag = 0u;
@@ -1994,9 +2028,10 @@ int authKprxVerifySpsfoHeader(AuthKprxManager *mgr, uint8_t *pkt)
 		goto cleanup;
 	}
 
-	allowDevOrUnsigned = (aimgrIsTest(cid) != 0 ||
-			      aimgrIsTool(cid) != 0 ||
-			      aimgrIsDex(cid) != 0) ? 1 : 0;
+	if (aimgrIsTest(cid) != 0 || aimgrIsTool(cid) != 0 || aimgrIsDex(cid) != 0)
+		allowDevOrUnsigned = 1;
+	else
+		allowDevOrUnsigned = 0;
 
 	status = cfAuthenticateAndDecryptHeaderWithKeyCb(&mgr->spsfo.base,
 			authKprxResolveSpsfoKeyCb, mgr,
@@ -2016,12 +2051,13 @@ int authKprxCheckSpsfoExtHeaderBounds(AuthKprxManager *mgr,
 	const SceSelfHeader *selfHdr = (const SceSelfHeader *)mgr->spsfo.base.hdrBuf;
 
 	if (extHdr[0] == 1u && extHdr[1] == 0x200u) {
-		uint64_t totalEnd = selfHdr->headerLen +
-				    (uint64_t)extHdr[2] +
-				    (uint64_t)extHdr[1];
+		uint64_t basePlusData = selfHdr->headerLen + (uint64_t)extHdr[2];
+		uint64_t totalEnd = basePlusData + (uint64_t)extHdr[1];
 
-		if (totalEnd == (uint64_t)totalScatterSize)
+		if (totalEnd == (uint64_t)totalScatterSize &&
+		    basePlusData >= (uint64_t)extHdr[2]) {
 			return 0;
+		}
 	}
 	return SCE_SBL_ERROR_BAD_DATA;
 }
@@ -2042,8 +2078,8 @@ int authKprxLoadSpsfoSegments(AuthKprxManager *mgr, uint8_t *pkt)
 	uint32_t i;
 	int status;
 
-	mgr->spsfo.hdrScatterList = scatterList;
 	count = (uint32_t)scatterList->count;
+	mgr->spsfo.hdrScatterList = scatterList;
 	selfHdr = (const SceSelfHeader *)mgr->spsfo.base.hdrBuf;
 
 	if (count > 9u)
@@ -2059,7 +2095,7 @@ int authKprxLoadSpsfoSegments(AuthKprxManager *mgr, uint8_t *pkt)
 
 	if (totalSize - 0x200u > 0x7e00u)
 		return SCE_SBL_ERROR_INVALID_VALUE;
-	if ((uint64_t)(totalSize - 0x200u) < selfHdr->headerLen)
+	if ((uint64_t)totalSize - 0x200ULL < selfHdr->headerLen)
 		return SCE_SBL_ERROR_INVALID_VALUE;
 
 	if ((int8_t)mgr->spsfo.base.hdrBuf[8] >= 0) {
@@ -2102,7 +2138,8 @@ int authKprxLoadSpsfoSegments(AuthKprxManager *mgr, uint8_t *pkt)
 	}
 	if (sec0->offset + sec0->size > (uint64_t)totalSize ||
 	    sec1->offset + sec1->size > (uint64_t)totalSize ||
-	    sec0->size != 0x200ULL) {
+	    (uint32_t)(sec0->size >> 32) != 0u ||
+	    (uint32_t)sec0->size > 0x200u) {
 		return SCE_SBL_ERROR_BAD_DATA;
 	}
 
@@ -2141,8 +2178,19 @@ int authKprxLoadSpsfoSegments(AuthKprxManager *mgr, uint8_t *pkt)
 
 			mgr->spsfo.srcScatterList = scatterList;
 			mgr->spsfo.dstScatterList = scatterList;
-			mgr->spsfo.segOffset = curSec->offset;
-			mgr->spsfo.segSize = curSec->size;
+			{
+				uint32_t offLo = (uint32_t)curSec->offset;
+				uint32_t offHi = (uint32_t)(curSec->offset >> 32);
+				uint32_t szLo;
+				uint32_t szHi;
+
+				((uint32_t *)&mgr->spsfo.segOffset)[0] = offLo;
+				szLo = (uint32_t)curSec->size;
+				((uint32_t *)&mgr->spsfo.segOffset)[1] = offHi;
+				szHi = (uint32_t)(curSec->size >> 32);
+				((uint32_t *)&mgr->spsfo.segSize)[0] = szLo;
+				((uint32_t *)&mgr->spsfo.segSize)[1] = szHi;
+			}
 			mgr->spsfo.curOffset = 0ULL;
 
 			if ((int8_t)mgr->spsfo.base.hdrBuf[8] >= 0) {
@@ -2192,33 +2240,34 @@ int authKprxVerifySpsfoCore(AuthKprxManager *mgr, const void *packetBuf)
 }
 
 /* 0x80dd52 (name ours; mailbox command 0x80001) */
-int authKprxCmdVerifySpsfo(void *mgrPtr, void *packetBuf)
+void authKprxCmdVerifySpsfo(void *mgrPtr, void *packetBuf)
 {
 	AuthKprxManager *mgr = (AuthKprxManager *)mgrPtr;
 	uint8_t *pkt = (uint8_t *)packetBuf;
 	int status;
 
-	smSyscall2(0u, 0u, 0u);
+	smSyscall2();
 	status = authKprxVerifySpsfoCore(mgr, pkt);
 	memset(mgr->spsfo.base.hdrBuf, 0, mgr->spsfo.base.hdrBufSize);
-	smSyscall3(0u, 0u, 0u);
+	smSyscall3();
 	*(int *)(pkt + 8u) = status;
-	return status;
 }
 
 /* 0x80dd90 (name ours) */
 int authKprxMapRetailSpsfoKeyRev(uint16_t rawRev, uint16_t *outIdx)
 {
-	if (rawRev == 3u) {
+	uint32_t rev = rawRev;
+
+	if (rev == 3u) {
 		*outIdx = 1u;
 		return 0;
 	}
-	if (rawRev > 3u) {
-		if (rawRev == 5u) {
+	if (rev > 3u) {
+		if (rev == 5u) {
 			*outIdx = 2u;
 			return 0;
 		}
-	} else if (rawRev <= 1u) {
+	} else if (rev <= 1u) {
 		*outIdx = 0u;
 		return 0;
 	}
@@ -2287,7 +2336,7 @@ int authKprxResolveSpsfoKeyCb(const uint8_t **outMetaKey,
 int authKprxInitKeys(AuthKprxManager *mgr)
 {
 	(void)mgr;
-	smSyscall2(0u, 0u, 0u);
+	smSyscall2();
 	if (authKprxCheckQaFlagBit0b04() == 0u) {
 		memcpy(&s_kprxAppType08RetailKeys[0],
 				&s_kprxAppType08DevKeys[0],
@@ -2295,11 +2344,35 @@ int authKprxInitKeys(AuthKprxManager *mgr)
 		memcpy(s_spsfoRetailKeys, s_spsfoDevKeys,
 				sizeof(s_spsfoRetailKeys));
 	}
-	smSyscall3(0u, 0u, 0u);
+	smSyscall3();
 	return 0;
 }
 
 /* 0x80df0e (name ours) */
+#if FW_VERSION < 0x03650000
+int authKprxIsAllowedAuthId(const uint64_t *authId, uint32_t keyRev)
+{
+	uint64_t target = *authId;
+	const uint64_t *table;
+	uint32_t count;
+	uint32_t i;
+
+	if (keyRev == 1u) {
+		table = &s_allowedKprxAuthIds[0];
+		count = 8u;
+	} else if (keyRev == 3u) {
+		table = &s_allowedKprxAuthIds[8];
+		count = 67u;
+	} else {
+		return 0;
+	}
+	for (i = 0u; i < count; i++) {
+		if (table[i] == target)
+			return 1;
+	}
+	return 0;
+}
+#else
 int authKprxIsAllowedAuthId(const uint64_t *authId)
 {
 	uint64_t target = *authId;
@@ -2311,6 +2384,7 @@ int authKprxIsAllowedAuthId(const uint64_t *authId)
 	}
 	return 0;
 }
+#endif
 
 /* 0x80df38 (name ours) */
 int authKprxResolveKprxKey(SelfAuthSubContext *subCtx, const uint8_t **outMetaKey,
@@ -2355,8 +2429,13 @@ int authKprxResolveKprxKey(SelfAuthSubContext *subCtx, const uint8_t **outMetaKe
 	    authKprxIsRestrictedAppType0dKeyRev(keyRev) != 0) {
 		uint64_t authId = *(const uint64_t *)appInfo;
 
+#if FW_VERSION < 0x03650000
+		if (authKprxIsAllowedAuthId(&authId, keyRev) == 0)
+			return SCE_SBL_ERROR_NOT_ALLOWED;
+#else
 		if (authKprxIsAllowedAuthId(&authId) == 0)
 			return SCE_SBL_ERROR_NOT_ALLOWED;
+#endif
 	}
 
 	*outMetaKey = subCtx->aesKeys;
@@ -2440,19 +2519,19 @@ int authKprxAes128EcbDecryptWithSyscall(void *buf, uint32_t size, const void *ke
 	uint32_t bmCtrl[2];
 	int status = SCE_SBL_ERROR_INVALID_VALUE;
 
-	smSyscall2(0u, 0u, 0u);
+	smSyscall2();
 	if (buf != NULL && key != NULL && (size & 0x0fu) == 0u) {
 		bigmacInitChannel0(bmCtrl);
 		status = bigmacStartAes128EcbDecrypt(buf, buf, size, key, bmCtrl);
 		if (status == 0)
 			status = bigmacWaitChannelDone(bmCtrl);
 	}
-	smSyscall3(0u, 0u, 0u);
+	smSyscall3();
 	return status;
 }
 
 /* 0x80e1c8 (name ours; mailbox command 0x40001) */
-int authKprxCmdDecryptEkc(void *mgrPtr, void *packetBuf)
+void authKprxCmdDecryptEkc(void *mgrPtr, void *packetBuf)
 {
 	uint8_t localPkt[0x150];
 	uint8_t *pkt = (uint8_t *)packetBuf;
@@ -2466,7 +2545,7 @@ int authKprxCmdDecryptEkc(void *mgrPtr, void *packetBuf)
 	keyIdx = *(const uint32_t *)(localPkt + 0x144u);
 
 	if (*(const uint32_t *)(localPkt + 4u) == 0x00040001u &&
-	    (dataSize & 0x0fu) == 0u && dataSize != 0u && dataSize <= 0x100u &&
+	    (dataSize & 0x0fu) == 0u && dataSize <= 0x100u && dataSize != 0u &&
 	    keyIdx < 3u) {
 		int status = authKprxAes128EcbDecryptWithSyscall(localPkt + 0x40u,
 				dataSize, &s_ekcKeys[keyIdx * 32u]);
@@ -2475,12 +2554,11 @@ int authKprxCmdDecryptEkc(void *mgrPtr, void *packetBuf)
 			memcpy(pkt + 0x40u, localPkt + 0x40u,
 					*(const uint32_t *)(localPkt + 0x140u));
 			*(int *)(pkt + 8u) = 0;
-			return 0;
+			return;
 		}
 	}
 
 	*(int *)(pkt + 8u) = SCE_SBL_ERROR_INVALID_VALUE;
-	return 0;
 }
 
 /* 0x80e26a (name ours) */
@@ -2491,9 +2569,9 @@ int authKprxWriteDmac5KeyringSlot(const uint32_t *keyWords, uint32_t wordCount,
 	uint32_t count;
 	uint32_t i;
 
-	smSyscall2(0u, 0u, 0u);
+	smSyscall2();
 	if (keyWords == NULL || wordCount > 8u || slotId > 31u || slotId == 27u) {
-		smSyscall3(0u, 0u, 0u);
+		smSyscall3();
 		return SCE_SBL_ERROR_INVALID_VALUE;
 	}
 
@@ -2502,12 +2580,12 @@ int authKprxWriteDmac5KeyringSlot(const uint32_t *keyWords, uint32_t wordCount,
 	for (i = 0u; i < count; i++)
 		slotBase[i] = keyWords[i];
 
-	smSyscall3(0u, 0u, 0u);
+	smSyscall3();
 	return 0;
 }
 
 /* 0x80e2d6 (name ours; mailbox command 0x70001) */
-int authKprxCmdDecryptBindData(void *mgrPtr, void *packetBuf)
+void authKprxCmdDecryptBindData(void *mgrPtr, void *packetBuf)
 {
 	AuthKprxManager *mgr = (AuthKprxManager *)mgrPtr;
 	uint8_t *pkt = (uint8_t *)packetBuf;
@@ -2530,20 +2608,20 @@ int authKprxCmdDecryptBindData(void *mgrPtr, void *packetBuf)
 
 	if (localPkt[1] != 0x00070001u || keySlot != 0u || localPkt[21] != 0u ||
 	    (encAddr & 0x3fu) != 0u || (encSize & 0x0fu) != 0u ||
-	    encSize == 0u || encSize > 0x1000u ||
+	    encSize > 0x1000u || encSize == 0u ||
 	    (seedAddr & 0x3fu) != 0u || (seedSize & 0x0fu) != 0u ||
-	    seedSize == 0u || seedSize > 0x1000u) {
+	    seedSize > 0x1000u || seedSize == 0u) {
 		*(int *)(pkt + 8u) = SCE_SBL_ERROR_INVALID_VALUE;
-		return 0;
+		return;
 	}
 
 	if (authKprxValidateArmRange(mgr, encAddr, encSize) == 0 ||
 	    authKprxValidateArmRange(mgr, seedAddr, seedSize) == 0) {
 		*(int *)(pkt + 8u) = SCE_SBL_ERROR_INVALID_ADDR;
-		return 0;
+		return;
 	}
 
-	smSyscall2(0u, 0u, 0u);
+	smSyscall2();
 	if (bigmacInitChannel0(bmCtrl) == 0) {
 		memset(hmacKeyBuf, 0, sizeof(hmacKeyBuf));
 		memcpy(hmacKeyBuf, &s_bindDataHmacKey[localPkt[20] * 32u], 16u);
@@ -2569,8 +2647,7 @@ int authKprxCmdDecryptBindData(void *mgrPtr, void *packetBuf)
 wipe_keys:
 	byteMemset(derivedKeyAndIv, 0, sizeof(derivedKeyAndIv));
 	byteMemset(hmacKeyBuf, 0, sizeof(hmacKeyBuf));
-	smSyscall3(0u, 0u, 0u);
-	return 0;
+	smSyscall3();
 }
 
 /* 0x80e43e (name ours) */
@@ -2582,13 +2659,13 @@ int authKprxAes128CbcEncryptWithSyscall(void *buf, uint32_t size,
 
 	if (buf != NULL && ((uintptr_t)buf % 3u) == 0u &&
 	    (size & 0x0fu) == 0u && key != NULL && iv != NULL) {
-		smSyscall2(0u, 0u, 0u);
+		smSyscall2();
 		bigmacMemcpy(localIv, iv, sizeof(localIv));
 		if (bigmacAes128CbcEncryptSync(buf, buf, size, key, localIv) == 0) {
-			smSyscall3(0u, 0u, 0u);
+			smSyscall3();
 			status = 0;
 		} else {
-			smSyscall3(0u, 0u, 0u);
+			smSyscall3();
 			status = SCE_SBL_ERROR_IO;
 		}
 	}
@@ -2605,14 +2682,14 @@ int authKprxSha256ThenAes128CbcEncryptWithSyscall(void *buf, uint32_t size,
 
 	if (buf != NULL && ((uintptr_t)buf % 3u) == 0u &&
 	    size == 32u && key != NULL && iv != NULL) {
-		smSyscall2(0u, 0u, 0u);
+		smSyscall2();
 		bigmacMemcpy(localIv, iv, sizeof(localIv));
 		if (bigmacSha256(digest, buf, 32u) == 0 &&
 		    bigmacAes128CbcEncryptSync(buf, digest, 32u, key, localIv) == 0) {
-			smSyscall3(0u, 0u, 0u);
+			smSyscall3();
 			status = 0;
 		} else {
-			smSyscall3(0u, 0u, 0u);
+			smSyscall3();
 			status = SCE_SBL_ERROR_IO;
 		}
 	}
@@ -2620,7 +2697,7 @@ int authKprxSha256ThenAes128CbcEncryptWithSyscall(void *buf, uint32_t size,
 }
 
 /* 0x80e568 (name ours; mailbox commands 0x50001 and 0x60001) */
-int authKprxCmdSetDmac5Key(void *mgrPtr, void *packetBuf)
+void authKprxCmdSetDmac5Key(void *mgrPtr, void *packetBuf)
 {
 	uint8_t *pkt = (uint8_t *)packetBuf;
 	uint8_t localPkt[0x150];
@@ -2638,11 +2715,27 @@ int authKprxCmdSetDmac5Key(void *mgrPtr, void *packetBuf)
 	if ((keySize & 0x0fu) != 0u || (cmdId == 0x00050001u && keySize == 0u))
 		goto err_invalid;
 
-	if (keyType != 0u && keyType != 0x00010000u &&
-	    keyType != 0x00020000u && keyType != 0x00020001u) {
-		if (keyType != 0x00010001u || authKprxCheckQaFlagBit0f01() == 0u)
+	if (keyType != 0u && keyType != 0x00010000u) {
+#if FW_VERSION >= 0x03650000 && FW_VERSION < 0x04000000
+		if (keyType != 0x00010001u && keyType != 0x00020000u &&
+		    keyType != 0x00020001u) {
 			goto err_invalid;
+		}
+#else
+		if (keyType == 0x00010001u) {
+			if (authKprxCheckQaFlagBit0f01() == 0u)
+				goto err_invalid;
+		} else if (keyType != 0x00020000u && keyType != 0x00020001u) {
+			goto err_invalid;
+		}
+#endif
 	}
+#if FW_VERSION >= 0x03650000 && FW_VERSION < 0x04000000
+	if ((*(const uint32_t *)(localPkt + 0x148u) - 12u) >= 12u)
+		goto err_invalid;
+	if (keyType == 0x00010001u && authKprxCheckQaFlagBit0f01() == 0u)
+		goto err_invalid;
+#endif
 
 	memset(workKey, 0, sizeof(workKey));
 	cmdId = *(const uint32_t *)(localPkt + 4u);
@@ -2684,7 +2777,7 @@ int authKprxCmdSetDmac5Key(void *mgrPtr, void *packetBuf)
 
 check_prev_status:
 		if (*(const int *)(pkt + 8u) != 0)
-			return 0;
+			return;
 		keySize = *(const uint32_t *)(localPkt + 0x140u);
 	} else if (cmdId == 0x00060001u) {
 		byteMemset(workKey, 0, sizeof(workKey));
@@ -2696,11 +2789,10 @@ check_prev_status:
 	*(int *)(pkt + 8u) = authKprxWriteDmac5KeyringSlot(workKey,
 			keySize >> 2,
 			*(const uint32_t *)(localPkt + 0x148u));
-	return 0;
+	return;
 
 err_invalid:
 	*(int *)(pkt + 8u) = SCE_SBL_ERROR_INVALID_VALUE;
-	return 0;
 }
 
 /* 0x80e6d0 (name ours) */
@@ -2731,18 +2823,22 @@ int authKprxLookupKprxKey(uint16_t keyRev, uint32_t appType, void *outAes48,
 		} else {
 			entry = (const KprxCfKeyEntry *)s_kprxAppType08RetailKeys[keyRev].aesKeys;
 		}
+	} else if (appType > 8u) {
+		if (appType == 0x0du) {
+			if (keyRev > 5u)
+				return SCE_SBL_ERROR_INVALID_VALUE;
+			entry = &s_kprxAppType0dKeys[keyRev];
+		} else if (appType == 0x0eu) {
+			if (keyRev > 1u)
+				return SCE_SBL_ERROR_INVALID_VALUE;
+			entry = &s_kprxAppType0eKey;
+		} else {
+			return SCE_SBL_ERROR_INVALID_VALUE;
+		}
 	} else if (appType == 7u) {
 		if (keyRev > 1u)
 			return SCE_SBL_ERROR_INVALID_VALUE;
 		entry = &s_kprxAppType07Key;
-	} else if (appType == 0x0eu) {
-		if (keyRev > 1u)
-			return SCE_SBL_ERROR_INVALID_VALUE;
-		entry = &s_kprxAppType0eKey;
-	} else if (appType == 0x0du) {
-		if (keyRev > 5u)
-			return SCE_SBL_ERROR_INVALID_VALUE;
-		entry = &s_kprxAppType0dKeys[keyRev];
 	} else {
 		return SCE_SBL_ERROR_INVALID_VALUE;
 	}
