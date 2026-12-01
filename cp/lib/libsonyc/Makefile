@@ -47,9 +47,8 @@
 #                the library's names (libsonyc.exports) in its object order
 #                (libsonyc.order), against a stand-in for the dynamic linker's library
 #                (libsonyld-stub.S): the linker itself is linked from this library's
-#                objects (../libsonyld). Not in it yet: the name service
-#                switch's lexer and parser (NetBSD's nslexer.l and nsparser.y, which need
-#                lex and yacc), so nsdispatch's _nsyyparse and _nsyyin stay undefined.
+#                objects (../libsonyld). The name service switch's lexer
+#                and parser are made by the build host's lex and yacc (see their rule).
 
 R := $(abspath $(CURDIR)/../../..)
 O ?= $(R)/build-cp/libsonyc
@@ -177,6 +176,29 @@ LIBC_OBJS += $(OBJ)/$(basename $(notdir $(3))).o
 endef
 $(foreach s,$(LIBC31),$(eval $(call LIBC_RULE,$(SRC),$(LIBC_INCLUDES_31),$(s))))
 $(foreach s,$(LIBC40),$(eval $(call LIBC_RULE,$(SRC40),$(LIBC_INCLUDES_40),$(s))))
+
+# The name service switch's lexer and parser: NetBSD's nslexer.l and nsparser.y, made C as
+# NetBSD's makefile makes them (the prefix _nsyy, the parser's header for the lexer) by the
+# build host's lex and yacc (LEX, YACC). The library's were made by NetBSD 3.1's own lex
+# and yacc; another generator's skeleton and tables are not theirs, so these two objects
+# are the same grammar and actions, not the library's bytes. namespace.h goes ahead of
+# the generator's own includes, as it is ahead of every header in the lexer's source.
+LEX ?= lex
+YACC ?= yacc
+NS := $(SRC)/lib/libc/net
+
+$(NS)/nsparser.c: $(SRC)/.patched
+	cd $(NS) && $(YACC) -d -p_nsyy -o nsparser.c nsparser.y
+
+$(NS)/nslexer.c: $(NS)/nsparser.c
+	cd $(NS) && $(LEX) -P_nsyy -onslexer.c nslexer.l
+
+$(OBJ)/nslexer.o $(OBJ)/nsparser.o: $(OBJ)/%.o: $(NS)/%.c $(NS)/nsparser.c \
+		$(INC)/.installed
+	@mkdir -p $(OBJ)
+	cd $(NS) && $(CC) $(LIBC_CFLAGS) $(LIBC_INCLUDES_31) -include namespace.h \
+		-c $(<F) -o $@
+LIBC_OBJS += $(OBJ)/nslexer.o $(OBJ)/nsparser.o
 
 # ___start(): NetBSD's start code, which the library has itself. Compiled a function at a
 # time: the library has the file's functions in the source's order and _strrchr() called.

@@ -27,8 +27,9 @@
 # toolchains/build-cp-gcc-libs.sh; the C programs do not need it, its name only orders
 # their dynamic strings). dfcpm is linked as the C++ compiler links a program with
 # -lpthread, when the libraries it needs are there (GCC_S, STDCXX: libsonystdc++.so.6.0.8,
-# PTHREAD and MATH: libsonypthread.so's and libsonym.so's folders). libsonyc.so still lacks the name service switch's parser, so the link lets a
-# library's symbols be undefined.
+# PTHREAD and MATH: libsonypthread.so's and libsonym.so's folders). libsonyc.so takes two
+# names from the dynamic linker at run time, so the link lets a library's symbols be
+# undefined.
 
 R := $(abspath $(CURDIR)/../..)
 O ?= $(R)/build-cp/confidential

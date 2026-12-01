@@ -563,6 +563,8 @@ getservent.o
 getservent_r.o
 ip6opt.o
 nsdispatch.o
+nslexer.o
+nsparser.o
 rcmd.o
 rthdr.o
 sethostent.o
