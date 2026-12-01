@@ -4317,9 +4317,36 @@
  
  int	pthread_spin_init(pthread_spinlock_t *, int);
  int	pthread_spin_destroy(pthread_spinlock_t *);
+@@ -194,8 +186,14 @@
+ #define PTHREAD_INHERIT_SCHED	0
+ #define PTHREAD_EXPLICIT_SCHED	1
+ 
+-#define PTHREAD_SCOPE_PROCESS	0
+-#define PTHREAD_SCOPE_SYSTEM	1
++/* libsonyc: the numbers of Sony's thread library */
++#define PTHREAD_SCOPE_SYSTEM	0
++#define PTHREAD_SCOPE_PROCESS	1
++
++/* libsonyc: the protocols of a mutex; Sony's thread library has the first */
++#define PTHREAD_PRIO_NONE	0
++#define PTHREAD_PRIO_INHERIT	1
++#define PTHREAD_PRIO_PROTECT	2
+ 
+ #define PTHREAD_PROCESS_PRIVATE	0
+ #define PTHREAD_PROCESS_SHARED	1
+@@ -206,7 +204,8 @@
+ #define PTHREAD_CANCEL_ENABLE		0
+ #define PTHREAD_CANCEL_DISABLE		1
+ 
+-#define PTHREAD_BARRIER_SERIAL_THREAD	1234567
++/* libsonyc: Sony's thread library's answer */
++#define PTHREAD_BARRIER_SERIAL_THREAD	(-1)
+ 
+ /*
+  * POSIX 1003.1-2001, section 2.5.9.3: "The symbolic constant
 --- a/lib/libpthread/pthread_types.h
 +++ b/lib/libpthread/pthread_types.h
-@@ -82,88 +82,78 @@
+@@ -82,104 +82,86 @@
  typedef struct __pthread_barrierattr_st pthread_barrierattr_t;
  typedef int pthread_key_t;
  
@@ -4404,23 +4431,25 @@
 -	/* Protects the queue of waiters */
 -	pthread_spin_t	ptc_lock;
 -	struct pthread_queue_t	ptc_waiters;
--
--	pthread_mutex_t	*ptc_mutex;	/* Current mutex */
--	void	*ptc_private;
 +/* libsonyc: Sony's thread library's, two words */
 +struct	__pthread_condattr_st {
 +	int	ptca_reserved;
 +	int	ptca_pshared;
- };
++};
  
--#define	_PT_COND_MAGIC	0x55550005
--#define	_PT_COND_DEAD	0xDEAD0005
+-	pthread_mutex_t	*ptc_mutex;	/* Current mutex */
+-	void	*ptc_private;
 +/* libsonyc: Sony's own condition variable, 36 bytes, kept by futexes */
 +struct	__pthread_cond_st {
 +	struct __pthread_condattr_st ptc_attr;
 +	int	ptc_lock;
 +	int	ptc_private[6];
-+};
+ };
+ 
+-#define	_PT_COND_MAGIC	0x55550005
+-#define	_PT_COND_DEAD	0xDEAD0005
++#define _PT_COND_MAGIC	0x55550005
++#define _PT_COND_DEAD	0xDEAD0005
  
 -#define _PTHREAD_COND_INITIALIZER { _PT_COND_MAGIC,			\
 -				   __SIMPLELOCK_UNLOCKED,		\
@@ -4428,9 +4457,7 @@
 -				   NULL,				\
 -				   NULL  				\
 -				 }
-+#define _PT_COND_MAGIC	0x55550005
-+#define _PT_COND_DEAD	0xDEAD0005
- 
+-
 -struct	__pthread_condattr_st {
 -	unsigned int	ptca_magic;
 -	void	*ptca_private;
@@ -4449,8 +4476,83 @@
 -#define _PTHREAD_ONCE_INIT	{ PTHREAD_MUTEX_INITIALIZER, 0 }
 +#define _PTHREAD_ONCE_INIT	{ 0 }
  
++/* libsonyc: Sony's thread library's, one word, nonzero while held */
  struct	__pthread_spinlock_st {
- 	unsigned int	pts_magic;
+-	unsigned int	pts_magic;
+-	pthread_spin_t	pts_spin;
+-	int		pts_flags;
+-};
+-	
+-#define	_PT_SPINLOCK_MAGIC	0x77770007
+-#define	_PT_SPINLOCK_DEAD	0xDEAD0007
+-#define _PT_SPINLOCK_PSHARED	0x00000001
++	int	pts_lock;
++};
+ 
+ /* PTHREAD_SPINLOCK_INITIALIZER is an extension not specified by POSIX. */
+-#define _PTHREAD_SPINLOCK_INITIALIZER { _PT_SPINLOCK_MAGIC,		\
+-				       __SIMPLELOCK_UNLOCKED,		\
+-				       0				\
+-				     }
++#define _PTHREAD_SPINLOCK_INITIALIZER { 0 }
+ 
+ struct	__pthread_rwlock_st {
+ 	unsigned int	ptr_magic;
+@@ -206,37 +188,32 @@
+ 				     NULL,				\
+ 				   }
+ 
++/* libsonyc: Sony's thread library's, two words */
+ struct	__pthread_rwlockattr_st {
+-	unsigned int	ptra_magic;
+-	void *ptra_private;
++	int	ptra_reserved;
++	int	ptra_pshared;
+ };
+ 
+ #define _PT_RWLOCKATTR_MAGIC	0x99990909
+ #define _PT_RWLOCKATTR_DEAD	0xDEAD0909
+ 
+-struct	__pthread_barrier_st {
+-	unsigned int	ptb_magic;
+-
+-	/* Protects data below */
+-	pthread_spin_t	ptb_lock;
+-
+-	struct pthread_queue_t	ptb_waiters;
+-	unsigned int	ptb_initcount;
+-	unsigned int	ptb_curcount;
+-	unsigned int	ptb_generation;
+-
+-	void		*ptb_private;
++/* libsonyc: Sony's thread library's, two words */
++struct	__pthread_barrierattr_st {
++	int	ptba_reserved;
++	int	ptba_pshared;
+ };
+ 
+-#define	_PT_BARRIER_MAGIC	0x88880008
+-#define	_PT_BARRIER_DEAD	0xDEAD0008
+-
+-struct	__pthread_barrierattr_st {
+-	unsigned int	ptba_magic;
+-	void		*ptba_private;
++/* libsonyc: Sony's own barrier, 32 bytes, kept by a lock word and a futex */
++struct	__pthread_barrier_st {
++	struct __pthread_barrierattr_st ptb_attr;
++	unsigned int	ptb_magic;
++	int		ptb_lock;
++	int		ptb_event;
++	int	ptb_waiting;
++	unsigned int	ptb_leaving;
++	unsigned int	ptb_count;
+ };
+ 
+-#define	_PT_BARRIERATTR_MAGIC	0x88880808
+-#define	_PT_BARRIERATTR_DEAD	0xDEAD0808
++#define	_PT_BARRIER_MAGIC	0x62617272
+ 
+ #endif	/* _LIB_PTHREAD_TYPES_H */
 --- a/sys/arch/arm/include/ansi.h
 +++ b/sys/arch/arm/include/ansi.h
 @@ -49,10 +49,10 @@

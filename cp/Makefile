@@ -49,6 +49,8 @@
 #             error mode fixed (lib/libsonym/Makefile)
 #   libsonyrt  $(OUT)/libsonyrt/lib/libsonyrt.so: <aio.h>'s functions, Sony's own, over
 #             threads (lib/libsonyrt/Makefile)
+#   libsonypthread  $(OUT)/libsonypthread/obj: the thread library, Sony's own; the
+#             files written so far, compiled (lib/libsonypthread/Makefile)
 #
 # Still skeletons: SCEI's programs, the file system images and the package.
 
@@ -177,7 +179,11 @@ libsonyrt: libsonyc
 	$(MAKE) -C lib/libsonyrt CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/libsonyrt LIBC=$(OUT)/libsonyc
 
+libsonypthread: libsonyc
+	$(MAKE) -C lib/libsonypthread CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/libsonypthread LIBC=$(OUT)/libsonyc
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread clean
