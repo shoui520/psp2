@@ -32,6 +32,10 @@ upstream. When a build needs another file, add it from the same release.
 | cp/openssl-0.9.8k | OpenSSL 0.9.8k | bn and rsa: the 19 sources NBL links and the headers they read, LICENSE (`PROVENANCE.md`) | the CP's boot loader, NBL (`cp/nbl/Makefile`, with `cp/nbl/openssl-0.9.8k-nbl.patch`) |
 | cp/zlib-1.1.4 | zlib 1.1.4 | adler32.c and the decompressor (`infblock`, `infcodes`, `inffast`, `inflate`, `inftrees`, `infutil`), their headers, README (`PROVENANCE.md`) | the CP's boot loader, NBL (`cp/nbl/Makefile`) |
 | cp/zlib-1.2.3 | zlib 1.2.3 | the library's 12 sources, its two example programs and 11 headers, README (`PROVENANCE.md`) | the CP's `/usr/lib/libz.so.1.2.3` and `/usr/lib/optinfo/zlib` (`cp/rootfs/Makefile`) and Sony's nblupdate program (`cp/confidential/Makefile`) |
+| cp/busybox-1.4.2 | BusyBox 1.4.2 (`busybox-1.4.2.tar.bz2`) | the release without `docs/`, `testsuite/` and `examples/` (`PROVENANCE.md`) | the CP's `/bin/busybox` (`cp/rootfs/Makefile`, with `cp/rootfs/bin/busybox-1.4.2-sce.patch` and `busybox.config`) |
+| cp/busybox-1.5.1 | BusyBox 1.5.1 (`busybox-1.5.1.tar.bz2`) | `editors/sed.c`, the sed applet Sony's BusyBox 1.4.2 has, LICENSE (`PROVENANCE.md`) | the CP's `/bin/busybox` (`cp/rootfs/Makefile`) |
+| cp/util-linux-2.12r | util-linux 2.12r (Debian's orig tarball) | `fdisk/sfdisk.c`, `common.h`, `partname.c`, `disksize.c`, COPYING (`PROVENANCE.md`) | the sfdisk applet of the CP's `/bin/busybox` (`cp/rootfs/Makefile`, with `cp/rootfs/bin/util-linux-2.12r-sfdisk-sce.patch`) |
+| cp/netbsd-current-20001220 | NetBSD-current, 2000-12-20 (CVS) | `lib/libc/time/strptime.c` 1.22 (`PROVENANCE.md`) | the strptime() the CP's `/bin/busybox` carries (`cp/rootfs/Makefile`) |
 | bzip2-1.0.4 | bzip2 1.0.4 | the decompressor: `bzlib.c`, `decompress.c`, `huffman.c`, `crctable.c`, `randtable.c` and their headers | bbmc (updater, with patches) |
 | dlmalloc-2.8.3 | Doug Lea's malloc 2.8.3 | `malloc.c` | libkernel (heap) |
 | dlmalloc-2.8.4 | Doug Lea's malloc 2.8.4 | `malloc.c` | sysmem, libpaf |
