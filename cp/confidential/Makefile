@@ -34,7 +34,8 @@ CROSS_COMPILE ?= arm-sony-linux-gnueabi-dev-
 CC := $(CROSS_COMPILE)gcc
 INCLUDE ?= $(R)/build-cp/libsonyc/include
 SSL_INCLUDE ?= $(R)/build-cp/openssl/include
-ZLIB := $(R)/contrib/cp/zlib-1.2.3
+# zlib.h and zconf.h: the installed ones (../rootfs), else the release's
+ZLIB ?= $(R)/contrib/cp/zlib-1.2.3
 SDMDRV := $(R)/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
 NBL := $(R)/cp/nbl
 

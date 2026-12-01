@@ -172,7 +172,7 @@ programs: $(SSL_INCLUDE)/.installed libsonym libsonypthread startfiles-5022 root
 		STDCXX=$(wildcard $(OUT)/gcclibs/lib/libsonystdc++.so.6.0.8) \
 		PTHREAD=$(OUT)/libsonypthread/lib MATH=$(OUT)/libsonym/lib \
 		$(addprefix LIBGCC_A=,$(wildcard $(OUT)/gcclibs/lib/libgcc.a)) \
-		LIBZ=$(OUT)/rootfs/usr/lib/libz.so.1.2.3
+		LIBZ=$(OUT)/rootfs/usr/lib/libz.so.1.2.3 ZLIB=$(OUT)/rootfs/usr/include
 
 libsonyc:
 	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \

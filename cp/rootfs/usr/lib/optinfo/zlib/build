@@ -1,0 +1,36 @@
+#!/bin/sh
+#
+#  Usage:  build <archdir> <archprefix> <dest> <strip> <object>...
+#
+
+# Base of architecture-dependent directory
+ARCHDIR=$1
+
+# Prefix of architecture-dependent tools
+ARCHPREFIX="`echo $2 | sed "s/dev-$//"`"
+
+# Pathname of library file to generate
+DEST=$3
+
+# "strip" or "nostrip"
+STRIP=$4
+
+shift 4
+
+TOOLPREFIX=${ARCHDIR}/bin/${ARCHPREFIX}
+
+LINE="$*"
+TMPDIR=${LINE%% *}
+TMPDIR=${TMPDIR%/*}
+
+if [ ${TMPDIR:0:8} != "/var/tmp" ] ; then
+    LDOPTION=""
+else
+    LDOPTION="-Wl,--version-script,${TMPDIR}/shared.def"
+fi
+
+${TOOLPREFIX}gcc -shared -Wl,-soname -Wl,libz.so.1 -o ${DEST} $* ${LDOPTION}
+
+if [ "$STRIP" = "strip" ] ; then
+    ${TOOLPREFIX}strip -R .note -R .comment ${DEST}
+fi
