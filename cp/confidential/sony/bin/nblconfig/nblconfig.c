@@ -65,5 +65,3 @@ main(int argc, char **argv)
 	}
 	exit(0);
 }
-
-const char *const nblconfig_version = "2.0";

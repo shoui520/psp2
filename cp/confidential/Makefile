@@ -65,7 +65,7 @@ CFLAGS := -O2 -Wall -nostdinc -isystem $(shell $(CC) -print-file-name=include) \
 # each program's files, in link order; a path is a file of NBL's that the program builds too
 bootprof := $(NBL)/bootprof.c bootprof_main.c bootprof_ioctl.c
 cuiutil := cuiutil.c cuiutil_info.c cuiutil_decrypt.c
-nblconfig := nblconfig.c nblconfig_lib.c nblconfig_linux.c
+nblconfig := nblconfig.c nblconfig_version.c nblconfig_lib.c nblconfig_linux.c
 nblenv := nblenv.c sdmregdev.c
 nblupdate := nblupdate.c $(NBL)/libsa/update.c
 # cuiutil is the earlier compiler's (5.0.2.2) throughout, where it is given
