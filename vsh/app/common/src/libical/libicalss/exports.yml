@@ -12,8 +12,8 @@ SceLibicalss:
       version: 1
       nid: 0x4E2E4D8D
       functions:
-        - libicalss_0F52D1FF: 0x0F52D1FF
-        - libicalss_447AC528: 0x447AC528
-        - libicalss_6A41C39E: 0x6A41C39E
-        - libicalss_D2386CAD: 0xD2386CAD
-        - libicalss_F7FC10E7: 0xF7FC10E7
+        - icalset_new: 0x0F52D1FF
+        - icalset_get_first_component: 0x447AC528
+        - icalcomponent_get_dtstart: 0x6A41C39E
+        - icalset_get_next_component: 0xD2386CAD
+        - icalset_free: 0xF7FC10E7

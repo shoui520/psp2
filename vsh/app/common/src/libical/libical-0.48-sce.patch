@@ -1,0 +1,110 @@
+diff -ruN a/include/libical/ical.h b/include/libical/ical.h
+--- a/include/libical/ical.h	2026-12-01 21:05:21.812383000 +0000
++++ b/include/libical/ical.h	2026-12-01 21:41:51.270120795 +0000
+@@ -360,7 +360,8 @@
+ 
+ /** @brief Returns true if the two spans overlap **/
+ int icaltime_span_overlaps(icaltime_span *s1,
+-			   icaltime_span *s2);
++			   icaltime_span *s2,
++			   int is_start_only);
+ 
+ /** @brief Returns true if the span is totally within the containing
+  *  span
+@@ -2824,7 +2825,8 @@
+                                          struct icaltime_span *span,
+                                          void *data),
+ 			      void *callback_data,
+-				  int limit_num);
++				  int limit_num,
++				  int is_start_only);
+ 
+ 
+ /*************** Type Specific routines ***************/
+diff -ruN a/include/libical/icalcomponent.h b/include/libical/icalcomponent.h
+--- a/include/libical/icalcomponent.h	2026-12-01 21:05:21.812718000 +0000
++++ b/include/libical/icalcomponent.h	2026-12-01 21:41:51.270254209 +0000
+@@ -270,7 +270,8 @@
+                                          struct icaltime_span *span, 
+                                          void *data),
+ 			      void *callback_data,
+-				  int limit_num);
++				  int limit_num,
++				  int is_start_only);
+ 
+ 
+ /*************** Type Specific routines ***************/
+diff -ruN a/src/libical/icalcomponent.c b/src/libical/icalcomponent.c
+--- a/src/libical/icalcomponent.c	2026-12-01 21:05:21.839643000 +0000
++++ b/src/libical/icalcomponent.c	2026-12-01 21:41:51.271463017 +0000
+@@ -997,7 +997,8 @@
+ struct icaltime_span *span, 
+ 	void *data),
+ 	void *callback_data,
+-	int limit_num)
++	int limit_num,
++	int is_start_only)
+ {
+ 	struct icaltimetype dtstart, dtend;
+ 	icaltime_span recurspan, basespan, limit_span;
+@@ -1052,7 +1053,7 @@
+ 
+ 	if (!icalproperty_recurrence_is_excluded(comp, &dtstart, &dtstart)) {
+ 		/** call callback action **/
+-		if (icaltime_span_overlaps(&basespan, &limit_span)) {
++		if (icaltime_span_overlaps(&basespan, &limit_span, is_start_only)) {
+ 			counter++;
+ 			(*callback) (comp, &basespan, callback_data);
+ 		}
+@@ -1098,7 +1099,7 @@
+ 
+ 				if (!icalproperty_recurrence_is_excluded(comp, &dtstart, &rrule_time)) {
+ 					/** call callback action **/
+-					if (icaltime_span_overlaps(&recurspan, &limit_span)) {
++					if (icaltime_span_overlaps(&recurspan, &limit_span, is_start_only)) {
+ 						counter++;
+ 						(*callback) (comp, &recurspan, callback_data);
+ 					}
+@@ -1135,7 +1136,7 @@
+ 
+ 			if (!icalproperty_recurrence_is_excluded(comp, &dtstart, &rdate_period.time)) {
+ 				/** call callback action **/
+-				if (icaltime_span_overlaps(&recurspan, &limit_span)) {
++				if (icaltime_span_overlaps(&recurspan, &limit_span, is_start_only)) {
+ 					counter++;
+ 					(*callback) (comp, &recurspan, callback_data);
+ 				}
+diff -ruN a/src/libical/icaltime.c b/src/libical/icaltime.c
+--- a/src/libical/icaltime.c	2026-12-01 21:05:21.938957000 +0000
++++ b/src/libical/icaltime.c	2026-12-01 21:41:51.270573827 +0000
+@@ -1260,12 +1260,16 @@
+  */
+ 
+ int icaltime_span_overlaps(icaltime_span *s1, 
+-			   icaltime_span *s2)
++			   icaltime_span *s2,
++			   int is_start_only)
+ {
+   /* s1->start in s2 */
+   if (s1->start > s2->start && s1->start < s2->end)
+     return 1;
+ 
++  if (is_start_only == 1)
++    return 0;
++
+   /* s1->end in s2 */
+   if (s1->end > s2->start && s1->end < s2->end)
+     return 1;
+diff -ruN a/src/libical/icaltime.h b/src/libical/icaltime.h
+--- a/src/libical/icaltime.h	2026-12-01 21:05:21.941991000 +0000
++++ b/src/libical/icaltime.h	2026-12-01 21:41:51.270398122 +0000
+@@ -288,7 +288,8 @@
+ 
+ /** @brief Returns true if the two spans overlap **/
+ int icaltime_span_overlaps(icaltime_span *s1, 
+-			   icaltime_span *s2);
++			   icaltime_span *s2,
++			   int is_start_only);
+ 
+ /** @brief Returns true if the span is totally within the containing
+  *  span 
