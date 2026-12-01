@@ -17,8 +17,8 @@
 # The programs that need the C library alone are linked (LINKED), as Sony's compiler links a
 # program by itself: between the library's and the compiler's start files, with the dynamic
 # linker /lib/libsonyld.so, against libsonyc.so (LIB, from ../lib/libsonyc) and the
-# compiler's runtime, then stripped. Not linked yet: cuiutil (OpenSSL's libcrypto) and
-# nblupdate (libz).
+# compiler's runtime, then stripped; nblupdate with zlib before the C library (LIBZ:
+# libz.so.1.2.3, from ../rootfs). Not linked yet: cuiutil (OpenSSL's libcrypto).
 # The start files (START) are an earlier build's of the library: Sony's programs carry the
 # strings of the 5.0.2.2 compiler for crt1.o, crti.o and crtn.o. Sony's compiler names its
 # shared runtime as-needed before the C library (GCC_S: libsonygcc_s.so.1, from
@@ -47,10 +47,10 @@ comma := ,
 LIBGCC_A ?= $(shell $(CC) -print-libgcc-file-name)
 LIBGCC := $(LIBGCC_A) \
 	$(if $(GCC_S),-Wl$(comma)--as-needed $(GCC_S) -Wl$(comma)--no-as-needed)
-# <output> <objects>
+# <output> <objects> <libraries>
 link = $(CC) -nostdlib -o $(1) -Wl,-dynamic-linker,/lib/libsonyld.so -Wl,--hash-style=gnu \
 	-Wl,-rpath-link,$(LIB) -Wl,--allow-shlib-undefined $(START)/crt1.o $(START)/crti.o \
-	$(shell $(CC) -print-file-name=crtbegin.o) $(2) $(LIBGCC) -L$(LIB) -lsonyc $(LIBGCC) \
+	$(shell $(CC) -print-file-name=crtbegin.o) $(2) $(3) $(LIBGCC) -L$(LIB) -lsonyc $(LIBGCC) \
 	$(shell $(CC) -print-file-name=crtend.o) $(START)/crtn.o && $(STRIP) $(1)
 
 CFLAGS := -O2 -Wall -nostdinc -isystem $(shell $(CC) -print-file-name=include) \
@@ -84,6 +84,11 @@ LINKED := $(foreach p,bootprof nblconfig nblenv,$(O)/sony/bin/$(p)/$(p)) \
 STDCXX ?=
 PTHREAD ?=
 MATH ?=
+LIBZ ?=
+ifneq ($(LIBZ),)
+nblupdate_LIBS := $(LIBZ)
+LINKED += $(O)/sony/bin/nblupdate/nblupdate
+endif
 .DEFAULT_GOAL := all
 ifneq ($(and $(GCC_S),$(STDCXX),$(PTHREAD),$(MATH)),)
 LINKED += $(O)/scei/bin/dfcpm/dfcpm
@@ -137,7 +142,7 @@ $(O)/sony/bin/$(1)/%.o: $(NBL)/libsa/%.c
 	mkdir -p $$(@D)
 	cd $$(<D) && $(CC) $(CFLAGS) -I$(CURDIR)/sony/bin/$(1) -c $$(<F) -o $$(abspath $$@)
 $(O)/sony/bin/$(1)/$(1): $(call objects,$(1))
-	$$(call link,$$@,$$^)
+	$$(call link,$$@,$$^,$$($(1)_LIBS))
 endef
 $(foreach p,$(PROGRAMS),$(eval $(call program,$(p))))
 

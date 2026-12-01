@@ -29,7 +29,7 @@ upstream. When a build needs another file, add it from the same release.
 | cp/openssl-0.9.8g | OpenSSL 0.9.8g | AES (`crypto/aes/aes.h`, `aes_locl.h`, `aes_core.c`, `aes_cbc.c`), `e_os2.h`, the 12 headers cuiutil reads, LICENSE (`PROVENANCE.md`) | the CP's SDM driver (`cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv`) and Sony's cuiutil program (`cp/confidential/Makefile`) |
 | cp/openssl-0.9.8k | OpenSSL 0.9.8k | bn and rsa: the 19 sources NBL links and the headers they read, LICENSE (`PROVENANCE.md`) | the CP's boot loader, NBL (`cp/nbl/Makefile`, with `cp/nbl/openssl-0.9.8k-nbl.patch`) |
 | cp/zlib-1.1.4 | zlib 1.1.4 | adler32.c and the decompressor (`infblock`, `infcodes`, `inffast`, `inflate`, `inftrees`, `infutil`), their headers, README (`PROVENANCE.md`) | the CP's boot loader, NBL (`cp/nbl/Makefile`) |
-| cp/zlib-1.2.3 | zlib 1.2.3 | `zlib.h`, `zconf.h`, README (`PROVENANCE.md`) | Sony's nblupdate program (`cp/confidential/Makefile`) |
+| cp/zlib-1.2.3 | zlib 1.2.3 | the library's 12 sources and 10 headers, README (`PROVENANCE.md`) | the CP's `/usr/lib/libz.so.1.2.3` (`cp/rootfs/Makefile`) and Sony's nblupdate program (`cp/confidential/Makefile`) |
 | bzip2-1.0.4 | bzip2 1.0.4 | the decompressor: `bzlib.c`, `decompress.c`, `huffman.c`, `crctable.c`, `randtable.c` and their headers | bbmc (updater, with patches) |
 | dlmalloc-2.8.3 | Doug Lea's malloc 2.8.3 | `malloc.c` | libkernel (heap) |
 | dlmalloc-2.8.4 | Doug Lea's malloc 2.8.4 | `malloc.c` | sysmem, libpaf |

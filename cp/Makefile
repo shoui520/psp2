@@ -55,6 +55,8 @@
 #             loads to see the threads (lib/libsonythread_db/Makefile)
 #   libsonyld  $(OUT)/libsonyld/lib/sonyld.so: the dynamic linker, NetBSD's ld.elf_so with
 #             Sony's changes, linked against libsonyc's objects (lib/libsonyld/Makefile)
+#   rootfs    $(OUT)/rootfs: the root file system's other parts (rootfs/Makefile); so far
+#             /usr/lib/libz.so.1.2.3, zlib 1.2.3 (contrib/cp)
 #   gcclibs   $(OUT)/gcclibs/lib/libsonygcc_s.so.1, libsonystdc++.so.6.0.8 and
 #             libsonysupc++.so.6.0.8: the compiler's runtime libraries, from GCC built again
 #             against libsonyc (toolchains/build-cp-gcc-libs.sh, after build-cp-gcc.sh)
@@ -163,18 +165,14 @@ $(SSL_INCLUDE)/.installed:
 	cp $(SSL)/e_os2.h $(SSL)/crypto/*.h $(SSL)/crypto/*/*.h $(SSL_INCLUDE)/openssl/
 	touch $@
 
-programs: $(SSL_INCLUDE)/.installed libsonym libsonypthread
-	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
-		O=$(OUT)/libsonyc headers startfiles library
-	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
-		O=$(OUT)/libsonyc START=$(START_5022) \
-		START_CC=$(CC_5022)/arm-sony-linux-gnueabi-dev-gcc startfiles
+programs: $(SSL_INCLUDE)/.installed libsonym libsonypthread startfiles-5022 rootfs
 	$(MAKE) -C confidential CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/confidential INCLUDE=$(OUT)/libsonyc/include SSL_INCLUDE=$(SSL_INCLUDE) \
 		LIB=$(OUT)/libsonyc/lib START=$(START_5022) GCC_S=$(wildcard $(GCC_S)) \
 		STDCXX=$(wildcard $(OUT)/gcclibs/lib/libsonystdc++.so.6.0.8) \
 		PTHREAD=$(OUT)/libsonypthread/lib MATH=$(OUT)/libsonym/lib \
-		$(addprefix LIBGCC_A=,$(wildcard $(OUT)/gcclibs/lib/libgcc.a))
+		$(addprefix LIBGCC_A=,$(wildcard $(OUT)/gcclibs/lib/libgcc.a)) \
+		LIBZ=$(OUT)/rootfs/usr/lib/libz.so.1.2.3
 
 libsonyc:
 	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
@@ -208,10 +206,21 @@ libsonypthread: libsonyc
 	$(MAKE) -C lib/libsonypthread CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/libsonypthread LIBC=$(OUT)/libsonyc
 
+# the 5.0.2.2 compiler's start files, which the programs and the root file system's other
+# libraries are linked between
+startfiles-5022: libsonyc
+	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/libsonyc START=$(START_5022) \
+		START_CC=$(CC_5022)/arm-sony-linux-gnueabi-dev-gcc startfiles
+
+rootfs: startfiles-5022
+	$(MAKE) -C rootfs CROSS_COMPILE=$(CC_5022)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/rootfs LIBC=$(OUT)/libsonyc START=$(START_5022)
+
 gcclibs: libsonyc libsonym libsonypthread
 	CP_OUT=$(OUT) PSP2_TOOLCHAINS=$(TC) bash $(R)/toolchains/build-cp-gcc-libs.sh
 
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db libsonyld gcclibs clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db libsonyld gcclibs startfiles-5022 rootfs clean
