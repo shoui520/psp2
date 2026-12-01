@@ -68,7 +68,16 @@
 #             libsonysupc++.so.6.0.8: the compiler's runtime libraries, from GCC built again
 #             against libsonyc (toolchains/build-cp-gcc-libs.sh, after build-cp-gcc.sh)
 #
-# Still skeletons: SCEI's programs, the file system images and the package.
+#   fsimage0, fsimage1  $(OUT)/fsimage0/fsimage0.axfs, $(OUT)/fsimage1/fsimage1.axfs: the
+#             two file systems' trees gathered from the outputs above and made AXFS images
+#             (tools/mkaxfs.py, rootfs/fsimage0.list and confidential/fsimage1.list)
+#   fsimage0.trf, fsimage1.trf, vmlinux.trf  $(OUT)/*.trf: the images and the kernel in
+#             their containers (tools/mktrf.py); the RSA blocks are inputs, see the rules
+#   cpupdate  $(OUT)/cpupdate.cui: the package (tools/mkcpup.py, package/cpupdate.list)
+#
+# Made of the original's containers' RSA blocks and header bytes, the three containers and
+# the package are checked against the originals by their tools: each packs the original's
+# contents to the original's bytes.
 
 R := $(abspath $(CURDIR)/..)
 TC ?= $(or $(PSP2_TOOLCHAINS),$(R)/toolchains/install)
@@ -241,7 +250,107 @@ busybox: libsonydl libsonycrypt libsonym gcclibs startfiles-5022
 gcclibs: libsonyc libsonym libsonypthread
 	CP_OUT=$(OUT) PSP2_TOOLCHAINS=$(TC) bash $(R)/toolchains/build-cp-gcc-libs.sh
 
+# The file system images, their containers and the package.
+#
+# Each image's files are gathered from the builds' outputs into a tree; tools/mkaxfs.py makes
+# the AXFS image of it with the manifest's modes, owners, devices and links
+# (rootfs/fsimage0.list, confidential/fsimage1.list), and tools/mktrf.py packs each image and
+# the kernel into its TRF container.
+#
+# A container's RSA block is its maker's, so it is an input. TRF_MODULUS names the modulus
+# (256 bytes, big endian) and either TRF_PRIVATE the private exponent of one's own key pair
+# (TRF_KEY: --iv and --key options for the encrypted image), or FSIMAGE0_RSA, FSIMAGE1_RSA
+# and VMLINUX_RSA an original container's block, its last 256 bytes. FSIMAGE0_RESERVED,
+# FSIMAGE1_RESERVED and VMLINUX_RESERVED name the 260 header bytes the loader does not read
+# (zero without them). Without a key fsimage0.trf and vmlinux.trf are unsigned, which NBL
+# loads only when it does not verify, and fsimage1.trf, whose key the block carries, is not
+# made.
+FS0 := $(OUT)/fsimage0
+FS1 := $(OUT)/fsimage1
+SONYLIBS := libsonyc libsonycrypt libsonydl libsonym libsonypthread libsonyrt \
+	libsonythread_db
+MKTRF := python3 $(R)/tools/mktrf.py
+TRF_MODULUS ?=
+TRF_PRIVATE ?=
+TRF_KEY ?=
+# <NAME>: the options of a container's header bytes and RSA block
+trf_sign = $(if $($(1)_RESERVED),--reserved $($(1)_RESERVED)) \
+	$(if $($(1)_RSA),--rsa-block $($(1)_RSA) --modulus $(TRF_MODULUS),$(if \
+	$(TRF_PRIVATE),--modulus $(TRF_MODULUS) --private $(TRF_PRIVATE) $(TRF_KEY)))
+
+fsimage0: libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db \
+		libsonyld gcclibs rootfs openssl eeprom etc busybox
+	rm -rf $(FS0)
+	mkdir -p $(FS0)/root/lib $(FS0)/root/sbin $(FS0)/root/usr
+	cp -R $(OUT)/rootfs/bin $(OUT)/rootfs/etc $(FS0)/root/
+	cp -R $(OUT)/rootfs/usr/lib $(FS0)/root/usr/
+	for lib in $(SONYLIBS); do \
+		cp $(OUT)/$$lib/lib/$$lib.so $(FS0)/root/lib/ || exit 1; done
+	cp $(OUT)/libsonyld/lib/sonyld.so $(OUT)/gcclibs/lib/libsonygcc_s.so.1 \
+		$(OUT)/gcclibs/lib/libsonystdc++.so.6.0.8 \
+		$(OUT)/gcclibs/lib/libsonysupc++.so.6.0.8 $(FS0)/root/lib/
+	cp rootfs/sbin/init $(FS0)/root/sbin/
+	python3 $(R)/tools/mkaxfs.py rootfs/fsimage0.list $(FS0)/root $(FS0)/fsimage0.axfs
+
+fsimage1: programs modules sdmdrv
+	rm -rf $(FS1)
+	mkdir -p $(FS1)/root/scei/bin $(FS1)/root/scei/lib $(FS1)/root/sony/bin \
+		$(FS1)/root/sony/lib
+	python3 -c 'import sys; sys.stdout.buffer.write(bytes.fromhex(sys.stdin.read()))' \
+		< confidential/cpupdate_key.pub.hex > $(FS1)/root/cpupdate_key.pub
+	for program in battery_command dfcpm i2c; do \
+		cp $(OUT)/confidential/scei/bin/$$program/$$program $(FS1)/root/scei/bin/ \
+		|| exit 1; done
+	for program in bootprof cuiutil nblconfig nblenv nblupdate; do \
+		cp $(OUT)/confidential/sony/bin/$$program/$$program $(FS1)/root/sony/bin/ \
+		|| exit 1; done
+	cp confidential/sony/bin/cpupdate $(FS1)/root/sony/bin/
+	cp $(OUT)/modules/sce_gpio.ko $(OUT)/modules/sce_sdio.ko $(OUT)/modules/sce_usb.ko \
+		$(FS1)/root/scei/lib/
+	cp $(OUT)/modules/sdmdrv.ko $(FS1)/root/sony/lib/
+	python3 $(R)/tools/mkaxfs.py confidential/fsimage1.list $(FS1)/root \
+		$(FS1)/fsimage1.axfs
+
+fsimage0.trf: fsimage0
+	$(MKTRF) --data $(FS0)/fsimage0.axfs -o $(OUT)/fsimage0.trf $(call trf_sign,FSIMAGE0)
+
+fsimage1.trf: fsimage1
+	$(MKTRF) --data $(FS1)/fsimage1.axfs -o $(OUT)/fsimage1.trf --encrypt \
+		$(call trf_sign,FSIMAGE1)
+
+vmlinux.trf: kernel
+	$(MKTRF) --data $(KERNEL)/arch/arm/boot/Image -o $(OUT)/vmlinux.trf \
+		$(call trf_sign,VMLINUX)
+
+# The CP update package: the boot loader, the kernel and the two file systems with the
+# package's own files (package/), archived, compressed and encrypted (tools/mkcpup.py; the
+# compressed bytes are GNU gzip's). Its RSA block is its maker's too: CPUP_RSA names the
+# original package's (its last 256 bytes), which opens with the key /confidential carries
+# (CPUP_MODULUS, default: that one), or CPUP_PRIVATE the private exponent of one's own key
+# pair with CPUP_MODULUS and CPUP_KEY (--iv and --key options). CPUP_PADDING: the bytes
+# that fill the archive's last block, the original's by default; they are cut off again.
+CPUP := $(OUT)/package
+CPUP_MODULUS ?= $(CPUP)/cpupdate_key.pub
+CPUP_RSA ?=
+CPUP_PRIVATE ?=
+CPUP_KEY ?=
+CPUP_PADDING ?= 3514416dfbfc
+
+cpupdate: nbl.nui vmlinux.trf fsimage0.trf fsimage1.trf
+	rm -rf $(CPUP)
+	mkdir -p $(CPUP)/files
+	cp $(OUT)/nbl.nui $(OUT)/vmlinux.trf $(OUT)/fsimage0.trf $(OUT)/fsimage1.trf \
+		package/normal0.txt package/normal1.txt package/pre.sh package/post.sh \
+		package/spec $(CPUP)/files/
+	python3 -c 'import sys; sys.stdout.buffer.write(bytes.fromhex(sys.stdin.read()))' \
+		< confidential/cpupdate_key.pub.hex > $(CPUP)/cpupdate_key.pub
+	python3 $(R)/tools/mkcpup.py --manifest package/cpupdate.list --root $(CPUP)/files \
+		-o $(OUT)/cpupdate.cui --tar-gz $(CPUP)/cpupdate.tar.gz \
+		--padding $(CPUP_PADDING) --modulus $(CPUP_MODULUS) \
+		$(if $(CPUP_RSA),--rsa-block $(CPUP_RSA),--private $(CPUP_PRIVATE) $(CPUP_KEY))
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db libsonyld gcclibs startfiles-5022 rootfs openssl eeprom etc busybox clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db libsonyld gcclibs startfiles-5022 rootfs openssl eeprom etc busybox \
+	fsimage0 fsimage1 fsimage0.trf fsimage1.trf vmlinux.trf cpupdate clean
