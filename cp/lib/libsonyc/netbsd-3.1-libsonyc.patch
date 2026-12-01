@@ -4319,11 +4319,34 @@
  int	pthread_spin_destroy(pthread_spinlock_t *);
 --- a/lib/libpthread/pthread_types.h
 +++ b/lib/libpthread/pthread_types.h
-@@ -89,81 +89,66 @@
- 	void	*pta_private;
+@@ -82,88 +82,78 @@
+ typedef struct __pthread_barrierattr_st pthread_barrierattr_t;
+ typedef int pthread_key_t;
+ 
++/* libsonyc: Sony's thread library's, 32 bytes */
+ struct	__pthread_attr_st {
+-	unsigned int	pta_magic;
++	int	pta_schedpolicy;
++	int	pta_schedpriority;
++	int	pta_detachstate;
++	int	pta_scope;
++	int	pta_inheritsched;
++	void	*pta_stackaddr;
++	unsigned int	pta_stacksize;
++	unsigned int	pta_guardsize;
++};
+ 
+-	int	pta_flags;
+-	void	*pta_private;
++/* libsonyc: Sony's thread library's, 44 bytes, a copy of the attributes first */
++struct	__pthread_mutexattr_st {
++	int	ptma_protocol;
++	int	ptma_pshared;
++	int	ptma_type;
++	int	ptma_prioceiling;
  };
  
--struct	__pthread_mutex_st {
+ struct	__pthread_mutex_st {
 -	unsigned int	ptm_magic;
 -
 -	/* Not a real spinlock; will never be spun on. Locked with
@@ -4334,17 +4357,9 @@
 -	 * preempted-lock-continuation were applied to mutexes?
 -	 */
 -	pthread_spin_t	ptm_lock; 
-+/* libsonyc: Sony's thread library's, 44 bytes, a copy of the attributes first */
-+struct	__pthread_mutexattr_st {
-+	int	ptma_protocol;
-+	int	ptma_pshared;
-+	int	ptma_type;
-+	int	ptma_prioceiling;
-+};
- 
+-
 -	/* Protects the owner and blocked queue */
 -	pthread_spin_t	ptm_interlock;
-+struct	__pthread_mutex_st {
 +	struct __pthread_mutexattr_st ptm_attr;
 +	int	ptm_type;
  	pthread_t	ptm_owner;

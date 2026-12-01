@@ -47,6 +47,8 @@
 #             with Sony's changes
 #   libsonym  $(OUT)/libsonym/lib/libsonym.so: the math library, NetBSD 3.1's libm with the
 #             error mode fixed (lib/libsonym/Makefile)
+#   libsonyrt  $(OUT)/libsonyrt/lib/libsonyrt.so: <aio.h>'s functions, Sony's own, over
+#             threads (lib/libsonyrt/Makefile)
 #
 # Still skeletons: SCEI's programs, the file system images and the package.
 
@@ -171,7 +173,11 @@ libsonym: libsonyc
 	$(MAKE) -C lib/libsonym CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/libsonym LIBC=$(OUT)/libsonyc
 
+libsonyrt: libsonyc
+	$(MAKE) -C lib/libsonyrt CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/libsonyrt LIBC=$(OUT)/libsonyc
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt clean
