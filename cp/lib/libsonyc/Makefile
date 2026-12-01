@@ -16,6 +16,7 @@
 #                the functions that run the program's constructors and destructors, built as
 #                the library is (position independent, with frame pointers), and the note
 #                naming the kernel; crti.o and crtn.o open and close _init() and _fini().
+#                START=<folder> START_CC=<compiler> builds a second set elsewhere.
 #
 #   objects      $(O)/obj/*.o: the library's NetBSD sources (libc.mk), NetBSD 3.1's, 4.0's and
 #                NetBSD-current's of 2007 (contrib/cp/netbsd-current-20070720) with Sony's
@@ -73,6 +74,9 @@ CROSS_COMPILE ?= arm-sony-linux-gnueabi-dev-
 CC := $(CROSS_COMPILE)gcc
 LD := $(CROSS_COMPILE)ld
 STRIP := $(CROSS_COMPILE)strip
+# the start files' folder and compiler: the programs' are an earlier build's (cp/Makefile)
+START ?= $(LIB)
+START_CC ?= $(CC)
 
 # <folder of the NetBSD tree>:<folder under include>
 INCDIRS := include: include/arpa:arpa include/rpc:rpc include/rpcsvc:rpcsvc sys/sys:sys \
@@ -408,20 +412,21 @@ $(LIB)/libsonyc.so: $(O)/libsonyc_pic.o $(O)/libsonyc.map $(LIB)/libsonyld.so \
 		$(shell $(CC) -print-file-name=crtendS.o) $(LIB)/crtn.o
 	$(STRIP) $@
 
-startfiles: $(LIB)/crt1.o $(LIB)/crti.o $(LIB)/crtn.o
+startfiles: $(START)/crt1.o $(START)/crti.o $(START)/crtn.o
 
-$(LIB)/csu/%.o: csu/%.S
+$(START)/csu/%.o: csu/%.S
 	mkdir -p $(@D)
-	$(CC) -c $< -o $@
+	$(START_CC) -c $< -o $@
 
-$(LIB)/csu/elf-init.o: csu/elf-init.c
+$(START)/csu/elf-init.o: csu/elf-init.c
 	mkdir -p $(@D)
-	$(CC) -O2 -fPIC -fno-omit-frame-pointer -c $< -o $@
+	$(START_CC) -O2 -fPIC -fno-omit-frame-pointer -c $< -o $@
 
-$(LIB)/crt1.o: $(LIB)/csu/start.o $(LIB)/csu/elf-init.o $(LIB)/csu/abi-note.o
+$(START)/crt1.o: $(START)/csu/start.o $(START)/csu/elf-init.o $(START)/csu/abi-note.o
 	$(LD) -r -o $@ $^
 
-$(LIB)/crt%.o: $(LIB)/csu/crt%.o
-	cp $< $@
+$(START)/crt%.o: csu/crt%.c
+	mkdir -p $(@D)
+	$(START_CC) -O2 -c $< -o $@
 
 .PHONY: headers startfiles objects library

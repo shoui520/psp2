@@ -19,10 +19,12 @@
 # linker /lib/libsonyld.so, against libsonyc.so (LIB, from ../lib/libsonyc) and the
 # compiler's runtime, then stripped. Not linked yet: cuiutil (OpenSSL's libcrypto),
 # nblupdate (libz) and dfcpm (libsonypthread, libsonystdc++, libsonym, libsonygcc_s).
-# Two things stand in until the rest of /lib is built: libsonyc.so still lacks the name
-# service switch's parser, so the link lets a library's symbols be undefined; and Sony's
-# compiler names its shared runtime (libsonygcc_s) as-needed before the C library, which
-# only moves the library's name within the programs' dynamic strings.
+# The start files (START) are an earlier build's of the library: Sony's programs carry the
+# strings of the 5.0.2.2 compiler for crt1.o, crti.o and crtn.o. Sony's compiler names its
+# shared runtime as-needed before the C library (GCC_S: libsonygcc_s.so.1, from
+# toolchains/build-cp-gcc-libs.sh; no program needs it, its name only orders the dynamic
+# strings). libsonyc.so still lacks the name service switch's parser, so the link lets a
+# library's symbols be undefined.
 
 R := $(abspath $(CURDIR)/../..)
 O ?= $(R)/build-cp/confidential
@@ -36,12 +38,16 @@ NBL := $(R)/cp/nbl
 
 LIB ?= $(R)/build-cp/libsonyc/lib
 STRIP := $(CROSS_COMPILE)strip
-LIBGCC := $(shell $(CC) -print-libgcc-file-name)
+START ?= $(LIB)
+GCC_S ?=
+comma := ,
+LIBGCC := $(shell $(CC) -print-libgcc-file-name) \
+	$(if $(GCC_S),-Wl$(comma)--as-needed $(GCC_S) -Wl$(comma)--no-as-needed)
 # <output> <objects>
 link = $(CC) -nostdlib -o $(1) -Wl,-dynamic-linker,/lib/libsonyld.so -Wl,--hash-style=gnu \
-	-Wl,-rpath-link,$(LIB) -Wl,--allow-shlib-undefined $(LIB)/crt1.o $(LIB)/crti.o \
+	-Wl,-rpath-link,$(LIB) -Wl,--allow-shlib-undefined $(START)/crt1.o $(START)/crti.o \
 	$(shell $(CC) -print-file-name=crtbegin.o) $(2) $(LIBGCC) -L$(LIB) -lsonyc $(LIBGCC) \
-	$(shell $(CC) -print-file-name=crtend.o) $(LIB)/crtn.o && $(STRIP) $(1)
+	$(shell $(CC) -print-file-name=crtend.o) $(START)/crtn.o && $(STRIP) $(1)
 
 CFLAGS := -O2 -Wall -nostdinc -isystem $(shell $(CC) -print-file-name=include) \
 	-I$(INCLUDE) -I$(SSL_INCLUDE) -I$(ZLIB) -I$(SDMDRV) -I$(SDMDRV)/bootprof -I$(NBL)/libsa

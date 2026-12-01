@@ -67,6 +67,10 @@ OUT ?= $(R)/build-cp
 CC_5028 := $(TC)/cp-gcc-4.1.2/bin
 CC_5022 := $(TC)/cp-gcc-4.1.2-5.0.2.2/bin
 CP_MAKE := $(CC_5028)/make
+# the programs' start files, built by the earlier compiler, and the compiler's shared
+# runtime their links name when gcclibs has built it
+START_5022 := $(OUT)/libsonyc/start-5.0.2.2
+GCC_S := $(OUT)/gcclibs/lib/libsonygcc_s.so.1
 KBUILD := CP_MAKE=$(CP_MAKE) $(R)/tools/cpkbuild.sh
 
 KERNEL := $(OUT)/kernel26
@@ -162,9 +166,12 @@ $(SSL_INCLUDE)/.installed:
 programs: $(SSL_INCLUDE)/.installed
 	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/libsonyc headers startfiles library
+	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/libsonyc START=$(START_5022) \
+		START_CC=$(CC_5022)/arm-sony-linux-gnueabi-dev-gcc startfiles
 	$(MAKE) -C confidential CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/confidential INCLUDE=$(OUT)/libsonyc/include SSL_INCLUDE=$(SSL_INCLUDE) \
-		LIB=$(OUT)/libsonyc/lib
+		LIB=$(OUT)/libsonyc/lib START=$(START_5022) GCC_S=$(wildcard $(GCC_S))
 
 libsonyc:
 	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
