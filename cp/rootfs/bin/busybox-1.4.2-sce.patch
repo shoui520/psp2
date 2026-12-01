@@ -1,0 +1,2096 @@
+--- a/Makefile.flags
++++ b/Makefile.flags
+@@ -16,7 +16,7 @@
+ 	-D"BB_VER=KBUILD_STR($(BB_VER))" -DBB_BT=AUTOCONF_TIMESTAMP
+ 
+ CFLAGS += \
+-	-Wall -Wstrict-prototypes -Wshadow -Werror -Wundef \
++	-Wall -Wstrict-prototypes -Wshadow -Wundef \
+ 	-funsigned-char -fno-builtin-strlen -finline-limit=0 -static-libgcc \
+ 	-Os -falign-functions=1 -falign-jumps=1 -falign-loops=1 \
+ 	-fomit-frame-pointer -ffunction-sections -fdata-sections
+--- a/applets/applets.c
++++ b/applets/applets.c
+@@ -438,37 +438,44 @@
+ #define unpack_usage_messages() usage_messages
+ #endif /* ENABLE_FEATURE_COMPRESS_USAGE */
+ 
+-void bb_show_usage(void)
++static int applet_name_compare(const void *name, const void *vapplet)
++{
++	const struct BB_applet *applet = vapplet;
++
++	return strcmp(name, applet->name);
++}
++
++struct BB_applet *find_applet_by_name(const char *name)
++{
++	return bsearch(name, applets, NUM_APPLETS, sizeof(struct BB_applet),
++				applet_name_compare);
++}
++
++int bb_print_usage(void)
+ {
+ 	if (ENABLE_SHOW_USAGE) {
+ 		const char *format_string;
+ 		const char *usage_string = unpack_usage_messages();
+ 		int i;
+ 
+-		for (i = applet_using - applets; i > 0;)
++		const struct BB_applet *applet = find_applet_by_name(applet_name);
++
++		for (i = applet - applets; i > 0;)
+ 			if (!*usage_string++) --i;
+ 
+ 		format_string = "%s\n\nUsage: %s %s\n\n";
+ 		if (*usage_string == '\b')
+ 			format_string = "%s\n\nNo help available.\n\n";
+ 		fprintf(stderr, format_string, bb_msg_full_version,
+-			applet_using->name, usage_string);
++			applet->name, usage_string);
+ 	}
+ 
+-	exit(xfunc_error_retval);
++	return xfunc_error_retval;
+ }
+ 
+-static int applet_name_compare(const void *name, const void *vapplet)
+-{
+-	const struct BB_applet *applet = vapplet;
+-
+-	return strcmp(name, applet->name);
+-}
+-
+-struct BB_applet *find_applet_by_name(const char *name)
++void bb_show_usage(void)
+ {
+-	return bsearch(name, applets, NUM_APPLETS, sizeof(struct BB_applet),
+-				applet_name_compare);
++	exit(bb_print_usage());
+ }
+ 
+ void run_applet_by_name(const char *name, int argc, char **argv)
+--- a/archival/gzip.c
++++ b/archival/gzip.c
+@@ -2173,7 +2173,7 @@
+ 				path = xasprintf("%s.gz", argv[i]);
+ 
+ 				/* Open output file */
+-#if defined(__GLIBC__) && __GLIBC__ >= 2 && __GLIBC_MINOR__ >= 1 && defined(O_NOFOLLOW)
++#if defined(O_NOFOLLOW)
+ 				outFileNum = open(path, O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW);
+ #else
+ 				outFileNum = open(path, O_RDWR | O_CREAT | O_EXCL);
+--- a/coreutils/cp.c
++++ b/coreutils/cp.c
+@@ -41,6 +41,8 @@
+ 	// -a = -pdR
+ 	opt_complementary = "?:l--s:s--l:Pd:rR:apdR";
+ 	flags = getopt32(argc, argv, FILEUTILS_CP_OPTSTR "arPHL");
++	if (flags < 0)
++		return EXIT_FAILURE;
+ 	/* Default behavior of cp is to dereference, so we don't have to do
+ 	 * anything special when we are given -L.
+ 	 * The behavior of -H is *almost* like -L, but not quite, so let's
+@@ -52,7 +54,7 @@
+ 	flags ^= FILEUTILS_DEREFERENCE;		/* The sense of this flag was reversed. */
+ 
+ 	if (optind + 2 > argc) {
+-		bb_show_usage();
++		return bb_print_usage();
+ 	}
+ 
+ 	last = argv[argc - 1];
+--- a/coreutils/echo.c
++++ b/coreutils/echo.c
+@@ -115,7 +115,7 @@
+ int echo_main(int argc, char** argv)
+ {
+ 	(void)bb_echo(argv);
+-	fflush_stdout_and_exit(EXIT_SUCCESS);
++	return fflush_stdout_and_return(EXIT_SUCCESS);
+ }
+ 
+ /*-
+--- a/coreutils/mkdir.c
++++ b/coreutils/mkdir.c
+@@ -41,6 +41,8 @@
+ 	applet_long_options = mkdir_long_options;
+ #endif
+ 	opt = getopt32(argc, argv, "m:p", &smode);
++	if (opt & BB_GETOPT_ERROR)
++		return EXIT_FAILURE;
+ 	if (opt & 1) {
+ 		mode = 0777;
+ 		if (!bb_parse_mode(smode, &mode)) {
+@@ -51,7 +53,8 @@
+ 		flags |= FILEUTILS_RECUR;
+ 
+ 	if (optind == argc) {
+-		bb_show_usage();
++		bb_print_usage();
++		return EXIT_FAILURE;
+ 	}
+ 
+ 	argv += optind;
+--- a/coreutils/tail.c
++++ b/coreutils/tail.c
+@@ -44,13 +44,13 @@
+ static ssize_t tail_read(int fd, char *buf, size_t count)
+ {
+ 	ssize_t r;
+-	off_t current, end;
++	off_t current;
+ 	struct stat sbuf;
+ 
+-	end = current = lseek(fd, 0, SEEK_CUR);
+-	if (!fstat(fd, &sbuf))
+-		end = sbuf.st_size;
+-	lseek(fd, end < current ? 0 : current, SEEK_SET);
++	current = lseek(fd, 0, SEEK_CUR);
++	if (!fstat(fd, &sbuf) && sbuf.st_size && sbuf.st_size < current)
++		current = 0;
++	lseek(fd, current, SEEK_SET);
+ 	r = safe_read(fd, buf, count);
+ 	if (r < 0) {
+ 		bb_perror_msg(bb_msg_read_error);
+--- a/include/applets.h
++++ b/include/applets.h
+@@ -250,6 +250,7 @@
+ USE_RUNSVDIR(APPLET(runsvdir, _BB_DIR_USR_BIN, _BB_SUID_NEVER))
+ USE_RX(APPLET(rx, _BB_DIR_USR_BIN, _BB_SUID_NEVER))
+ USE_SED(APPLET(sed, _BB_DIR_BIN, _BB_SUID_NEVER))
++USE_SFDISK(APPLET(sfdisk, _BB_DIR_SBIN, _BB_SUID_NEVER))
+ USE_SEQ(APPLET(seq, _BB_DIR_USR_BIN, _BB_SUID_NEVER))
+ USE_SETARCH(APPLET(setarch, _BB_DIR_BIN, _BB_SUID_NEVER))
+ USE_SETCONSOLE(APPLET(setconsole, _BB_DIR_SBIN, _BB_SUID_NEVER))
+--- a/include/libbb.h
++++ b/include/libbb.h
+@@ -375,6 +375,7 @@
+ extern void die_if_ferror_stdout(void);
+ extern void xfflush_stdout(void);
+ extern void fflush_stdout_and_exit(int retval) ATTRIBUTE_NORETURN;
++extern int fflush_stdout_and_return(int retval);
+ extern int fclose_if_not_stdin(FILE *file);
+ extern FILE *xfopen(const char *filename, const char *mode);
+ /* Prints warning to stderr and returns NULL on failure: */
+@@ -462,6 +463,10 @@
+ extern int xfunc_error_retval;
+ extern void sleep_and_die(void) ATTRIBUTE_NORETURN;
+ extern void bb_show_usage(void) ATTRIBUTE_NORETURN ATTRIBUTE_EXTERNALLY_VISIBLE;
++/* The usage message without the exit, for an applet that runs as a builtin of the
++ * shell (applet_is_builtin): the status to return */
++extern int bb_print_usage(void);
++extern int applet_is_builtin;
+ extern void bb_error_msg(const char *s, ...) __attribute__ ((format (printf, 1, 2)));
+ extern void bb_error_msg_and_die(const char *s, ...) __attribute__ ((noreturn, format (printf, 1, 2)));
+ extern void bb_perror_msg(const char *s, ...) __attribute__ ((format (printf, 1, 2)));
+--- a/include/usage.h
++++ b/include/usage.h
+@@ -2775,6 +2775,37 @@
+ #define last_full_usage \
+        "Show listing of the last users that logged into the system"
+ 
++#define sfdisk_trivial_usage \
++       "sfdisk [options] device"
++#define sfdisk_full_usage \
++       "Partition table manipulator\n" \
++       "Options:\n" \
++       "\t-s  [or --show-size]: list size of a partition \n" \
++       "\t-c [or --id]:        print or change partition Id \n" \
++       "\t-l [or --list]:      list partitions of each device \n" \
++       "\t-d [or --dump]:      idem, but in a format suitable for later input\n" \
++       "\t-i [or --increment]: number cylinders etc. from 1 instead of from 0 \n" \
++       "\t-uS, -uB, -uC, -uM:  accept/report in units of sectors/blocks/cylinders/MB \n" \
++       "\t-T [or --list-types]:list the known partition types \n" \
++       "\t-D [or --DOS]:       for DOS-compatibility: waste a little space \n" \
++       "\t-R [or --re-read]:   make kernel reread partition table \n" \
++       "\t-N# :                change only the partition with number # \n" \
++       "\t-n :                 do not actually write to disk \n" \
++       "\t-O file :            save the sectors that will be overwritten to file \n" \
++       "\t-I file :            restore these sectors again \n" \
++       "\t-v [or --version]:   print version \n" \
++       "\t-? [or --help]:      print this message \n" \
++       "dangerous Options:\n" \
++       "\t-b sectorsize: Specify the sector size of the disk. Valid values are 512,1024 or 2048\n" \
++       "\t-g [or --show-geometry]: print the kernel's idea of the geometry \n" \
++       "\t-x [or --show-extended]: also list extended partitions on output \n" \
++       "\t-L  [or --Linux]:      do not complain about things irrelevant for Linux \n" \
++       "\t-q  [or --quiet]:      suppress warning messages \n" \
++       "\t-C# [or --cylinders #]:set the number of cylinders to use \n" \
++       "\t-H# [or --heads #]:    set the number of heads to use \n" \
++       "\t-S# [or --sectors #]:  set the number of sectors to use \n" \
++       "\t-f  [or --force]:      do what I say, even if it is stupid"
++
+ #define sha1sum_trivial_usage \
+        "[OPTION] [FILEs...]" \
+ 	USE_FEATURE_MD5_SHA1_SUM_CHECK("\n   or: sha1sum [OPTION] -c [FILE]")
+--- a/libbb/Kbuild
++++ b/libbb/Kbuild
+@@ -74,6 +74,9 @@
+ lib-y += simplify_path.o
+ lib-y += skip_whitespace.o
+ lib-y += speed_table.o
++lib-y += strptime.o
++lib-y += strtoull.o
++lib-y += syscalls.o
+ lib-y += trim.o
+ lib-y += u_signal_names.o
+ lib-y += uuencode.o
+--- a/libbb/copy_file.c
++++ b/libbb/copy_file.c
+@@ -152,6 +152,7 @@
+ 			char *link_name;
+ 
+ 			if (!FLAGS_DEREF
++			 && source_stat.st_nlink > 1
+ 			 && is_in_ino_dev_hashtable(&source_stat, &link_name)
+ 			) {
+ 				if (link(link_name, dest) < 0) {
+--- a/libbb/fflush_stdout_and_exit.c
++++ b/libbb/fflush_stdout_and_exit.c
+@@ -19,3 +19,14 @@
+ 		sleep_and_die();
+ 	exit(retval);
+ }
++
++/* The same for an applet that may be a builtin of the shell: the status to return */
++int fflush_stdout_and_return(int retval)
++{
++	if (fflush(stdout)) {
++		if (die_sleep)
++			sleep(die_sleep);
++		return xfunc_error_retval;
++	}
++	return retval;
++}
+--- a/libbb/getopt32.c
++++ b/libbb/getopt32.c
+@@ -308,6 +308,15 @@
+ 
+ uint32_t option_mask32;
+ 
++/* A builtin of the shell gets the error back */
++static ATTRIBUTE_ALWAYS_INLINE uint32_t getopt32_usage(uint32_t flags)
++{
++	if (!applet_is_builtin)
++		bb_show_usage();
++	bb_print_usage();
++	return flags | BB_GETOPT_ERROR;
++}
++
+ uint32_t
+ getopt32(int argc, char **argv, const char *applet_opts, ...)
+ {
+@@ -469,11 +478,11 @@
+ 		for (on_off = complementary; on_off->opt != c; on_off++) {
+ 			/* c==0 if long opt have non NULL flag */
+ 			if (on_off->opt == 0 && c != 0)
+-				bb_show_usage();
++				return getopt32_usage(flags);
+ 		}
+ 		if (flags & on_off->incongruously) {
+ 			if ((spec_flgs & SHOW_USAGE_IF_ERROR))
+-				bb_show_usage();
++				return getopt32_usage(flags);
+ 			flags |= BB_GETOPT_ERROR;
+ 		}
+ 		trigger = on_off->switch_on & on_off->switch_off;
+@@ -514,13 +523,13 @@
+ 	for (on_off = complementary; on_off->opt; on_off++) {
+ 		if (on_off->requires && (flags & on_off->switch_on) &&
+ 					(flags & on_off->requires) == 0)
+-			bb_show_usage();
++			return getopt32_usage(flags);
+ 	}
+ 	if (requires && (flags & requires) == 0)
+-		bb_show_usage();
++		return getopt32_usage(flags);
+ 	argc -= optind;
+ 	if (argc < min_arg || (max_arg >= 0 && argc > max_arg))
+-		bb_show_usage();
++		return getopt32_usage(flags);
+ 
+ 	option_mask32 = flags;
+ 	return flags;
+--- a/libbb/setup_environment.c
++++ b/libbb/setup_environment.c
+@@ -61,7 +61,6 @@
+ 		/* Leave TERM unchanged.  Set HOME, SHELL, USER, LOGNAME, PATH.
+ 		   Unset all other environment variables.  */
+ 		term = getenv("TERM");
+-		clearenv();
+ 		if (term)
+ 			xsetenv("TERM", term);
+ 		xsetenv("HOME",    pw->pw_dir);
+--- /dev/null
++++ b/libbb/syscalls.c
+@@ -0,0 +1,24 @@
++/*
++ * The system calls libsonyc has no function for.
++ */
++#include <sys/syscall.h>
++#include <unistd.h>
++
++int umount2(const char *target, int flags);
++int klogctl(int type, char *buffer, int length);
++int pivot_root(const char *new_root, const char *put_old);
++
++int pivot_root(const char *new_root, const char *put_old)
++{
++	return syscall(__NR_pivot_root, new_root, put_old);
++}
++
++int klogctl(int type, char *buffer, int length)
++{
++	return syscall(__NR_syslog, type, buffer, length);
++}
++
++int umount2(const char *target, int flags)
++{
++	return syscall(__NR_umount2, target, flags);
++}
+--- a/libbb/xconnect.c
++++ b/libbb/xconnect.c
+@@ -173,7 +173,7 @@
+ 
+ static len_and_sockaddr* dotted2sockaddr(const char *host, int port)
+ {
+-	return str2sockaddr(host, port, NI_NUMERICHOST);
++	return str2sockaddr(host, port, AI_NUMERICHOST);
+ }
+ 
+ int xsocket_stream(len_and_sockaddr **lsap)
+@@ -245,26 +245,30 @@
+ 	return fd;
+ }
+ 
++/* What sockaddr2str() prints after the address */
++enum {
++	SOCKADDR2STR_NO_PORT,
++	SOCKADDR2STR_PORT
++};
++
+ static char* sockaddr2str(const struct sockaddr *sa, socklen_t salen, int flags)
+ {
++	const struct sockaddr_in *sin = (const struct sockaddr_in *) sa;
+ 	char host[128];
+-	char serv[16];
+-	int rc = getnameinfo(sa, salen,
+-			host, sizeof(host),
+-			serv, sizeof(serv),
+-			flags | NI_NUMERICSERV /* do not resolve port# */
+-	);
+-	if (rc) return NULL;
+-// We probably need to use [%s]:%s for IPv6...
+-	return xasprintf("%s:%s", host, serv);
++
++	if (!inet_ntop(sa->sa_family, &sin->sin_addr, host, sizeof(host)))
++		return NULL;
++	if (flags == SOCKADDR2STR_PORT)
++		return xasprintf("%s:%hd", host, ntohs(sin->sin_port));
++	return xasprintf("%s:", host);
+ }
+ 
+ char* xmalloc_sockaddr2host(const struct sockaddr *sa, socklen_t salen)
+ {
+-	return sockaddr2str(sa, salen, 0);
++	return sockaddr2str(sa, salen, SOCKADDR2STR_NO_PORT);
+ }
+ 
+ char* xmalloc_sockaddr2dotted(const struct sockaddr *sa, socklen_t salen)
+ {
+-	return sockaddr2str(sa, salen, NI_NUMERICHOST);
++	return sockaddr2str(sa, salen, SOCKADDR2STR_PORT);
+ }
+--- a/loginutils/login.c
++++ b/loginutils/login.c
+@@ -395,8 +395,17 @@
+ 	 * Need to find out what standards say about /bin/login -
+ 	 * should it leave SIGINT etc enabled or disabled? */
+ 	signal(SIGINT, SIG_DFL);
++	signal(SIGQUIT, SIG_DFL);
++	signal(SIGTERM, SIG_DFL);
++	signal(SIGHUP, SIG_DFL);
+ 
+ 	run_shell(tmp, 1, 0, 0);	/* exec the shell finally */
+ 
+ 	return EXIT_FAILURE;
+ }
++
++/* libsonyc has no difftime() */
++double difftime(time_t time1, time_t time0)
++{
++	return (double) time1 - (double) time0;
++}
+--- a/modutils/insmod.c
++++ b/modutils/insmod.c
+@@ -4260,6 +4260,62 @@
+ 	}
+ }
+ 
++/* xmalloc_open_read_close() without the exits: NULL where that one dies */
++void *malloc_open_read_close(const char *filename, size_t *sizep);
++
++void *malloc_open_read_close(const char *filename, size_t *sizep)
++{
++	char *buf;
++	off_t len;
++	int fd;
++
++	fd = open(filename, O_RDONLY, 0666);
++	if (fd < 0) {
++		bb_perror_msg("%s", filename);
++		return NULL;
++	}
++	/* a failure leaves the loop: before the file is read, with the file open */
++	do {
++		len = lseek(fd, 0, SEEK_END);
++		if (len == (off_t) -1) {
++			bb_perror_msg("lseek");
++			break;
++		}
++		if (lseek(fd, 0, SEEK_SET) == (off_t) -1) {
++			bb_perror_msg("lseek(0)");
++			break;
++		}
++		len += 256;
++		if (len > *sizep) {
++			bb_error_msg("file '%s' is too big", filename);
++			break;
++		}
++		*sizep = len;
++		buf = malloc(*sizep + 1);
++		if (!buf) {
++			bb_error_msg(bb_msg_memory_exhausted);
++			break;
++		}
++		*sizep = read_close(fd, buf, *sizep);
++		do {
++			if ((ssize_t)*sizep < 0) {
++				bb_perror_msg("'%s'", filename);
++				break;
++			}
++			if (!realloc(buf, *sizep + 1)) {
++				bb_error_msg(bb_msg_memory_exhausted);
++				break;
++			}
++			buf[*sizep] = '\0';
++			return buf;
++		} while (0);
++		free(buf);
++		return NULL;
++	} while (0);
++	close(fd);
++	return NULL;
++}
++
+ int insmod_ng_main(int argc, char **argv)
+ {
+ 	long ret;
+@@ -4268,8 +4324,10 @@
+ 	char *filename, *options;
+ 
+ 	filename = *++argv;
+-	if (!filename)
+-		bb_show_usage();
++	if (!filename) {
++		bb_print_usage();
++		return EXIT_FAILURE;
++	}
+ 
+ 	/* Rest is options */
+ 	options = xstrdup("");
+@@ -4280,36 +4338,23 @@
+ 		sprintf(options + optlen, (strchr(*argv,' ') ? "\"%s\" " : "%s "), *argv);
+ 	}
+ 
+-#if 0
+-	/* Any special reason why mmap? It isn't performace critical... */
+-	int fd;
+-	struct stat st;
+-	unsigned long len;
+-	fd = xopen(filename, O_RDONLY);
+-	fstat(fd, &st);
+-	len = st.st_size;
+-	map = mmap(NULL, len, PROT_READ, MAP_PRIVATE, fd, 0);
+-	if (map == MAP_FAILED) {
+-		bb_perror_msg_and_die("cannot mmap '%s'", filename);
+-	}
+-
+-	/* map == NULL on Blackfin, probably on other MMU-less systems too. Workaround. */
+-	if (map == NULL) {
+-		map = xmalloc(len);
+-		xread(fd, map, len);
+-	}
+-#else
+ 	len = MAXINT(ssize_t);
+-	map = xmalloc_open_read_close(filename, &len);
+-#endif
+-
+-	ret = syscall(__NR_init_module, map, len, options);
+-	if (ret != 0) {
+-		bb_perror_msg_and_die("cannot insert '%s': %s (%li)",
+-				filename, moderror(errno), ret);
++	map = malloc_open_read_close(filename, &len);
++	if (map) {
++		ret = syscall(__NR_init_module, map, len, options);
++		if (ret != 0) {
++			bb_perror_msg("cannot insert '%s': %s (%li)",
++					filename, moderror(errno), ret);
++		} else {
++			free(map);
++			return 0;
++		}
+ 	}
+-
+-	return 0;
++	if (options)
++		free(options);
++	if (map)
++		free(map);
++	return EXIT_FAILURE;
+ }
+ 
+ #endif
+--- a/networking/ifconfig.c
++++ b/networking/ifconfig.c
+@@ -39,10 +39,6 @@
+ #include "inet_common.h"
+ #include "busybox.h"
+ 
+-#if ENABLE_FEATURE_IFCONFIG_SLIP
+-# include <net/if_slip.h>
+-#endif
+-
+ /* I don't know if this is needed for busybox or not.  Anyone? */
+ #define QUESTIONABLE_ALIAS_CASE
+ 
+@@ -261,7 +257,11 @@
+  * Our main function.
+  */
+ 
+-int ifconfig_main(int argc, char **argv)
++/*
++ * Configures the interface argv[0] names over sockfd. Returns the applet's exit
++ * status: the applet may be a builtin of the shell, which goes on after a failure.
++ */
++static ATTRIBUTE_ALWAYS_INLINE int ifconfig_set(int sockfd, char **argv)
+ {
+ 	struct ifreq ifr;
+ 	struct sockaddr_in sai;
+@@ -273,7 +273,6 @@
+ #endif
+ 	const struct arg1opt *a1op;
+ 	const struct options *op;
+-	int sockfd;			/* socket fd we use to manipulate stuff with */
+ 	int selector;
+ #if ENABLE_FEATURE_IFCONFIG_BROADCAST_PLUS
+ 	unsigned int mask;
+@@ -293,29 +292,6 @@
+ 	sai_netmask = 0;
+ #endif
+ 
+-	/* skip argv[0] */
+-	++argv;
+-	--argc;
+-
+-#if ENABLE_FEATURE_IFCONFIG_STATUS
+-	if (argc > 0 && (argv[0][0] == '-' && argv[0][1] == 'a' && !argv[0][2])) {
+-		interface_opt_a = 1;
+-		--argc;
+-		++argv;
+-	}
+-#endif
+-
+-	if (argc <= 1) {
+-#if ENABLE_FEATURE_IFCONFIG_STATUS
+-		return display_interfaces(argc ? *argv : NULL);
+-#else
+-		bb_error_msg_and_die("no support for status display");
+-#endif
+-	}
+-
+-	/* Create a channel to the NET kernel. */
+-	sockfd = xsocket(AF_INET, SOCK_DGRAM, 0);
+-
+ 	/* get interface name */
+ 	safe_strncpy(ifr.ifr_name, *argv, IFNAMSIZ);
+ 
+@@ -334,7 +310,8 @@
+ 					goto FOUND_ARG;
+ 				/* If we get here, there was a valid arg with an */
+ 				/* invalid '-' prefix. */
+-				bb_error_msg_and_die("bad: '%s'", p-1);
++				bb_error_msg("bad: '%s'", p-1);
++				return EXIT_FAILURE;
+ 			}
+ 		}
+ 
+@@ -347,11 +324,15 @@
+ 		if (mask & ARG_MASK) {
+ 			mask = op->arg_flags;
+ 			a1op = Arg1Opt + (op - OptArray);
+-			if (mask & A_NETMASK & did_flags)
+-				bb_show_usage();
++			if (mask & A_NETMASK & did_flags) {
++				bb_print_usage();
++				return EXIT_FAILURE;
++			}
+ 			if (*++argv == NULL) {
+-				if (mask & A_ARG_REQ)
+-					bb_show_usage();
++				if (mask & A_ARG_REQ) {
++					bb_print_usage();
++					return EXIT_FAILURE;
++				}
+ 				--argv;
+ 				mask &= A_SET_AFTER;	/* just for broadcast */
+ 			} else {	/* got an arg so process it */
+@@ -398,13 +379,23 @@
+ 									sizeof(struct in6_addr));
+ 
+ 							/* Create a channel to the NET kernel. */
+-							sockfd6 = xsocket(AF_INET6, SOCK_DGRAM, 0);
+-							if (ioctl(sockfd6, SIOGIFINDEX, &ifr) < 0)
+-								bb_perror_msg_and_die("SIOGIFINDEX");
++							sockfd6 = socket(AF_INET6, SOCK_DGRAM, 0);
++							if (sockfd6 < 0) {
++								bb_perror_msg("socket");
++								return EXIT_FAILURE;
++							}
++							if (ioctl(sockfd6, SIOGIFINDEX, &ifr) < 0) {
++								close(sockfd6);
++								bb_perror_msg("SIOGIFINDEX");
++								return EXIT_FAILURE;
++							}
+ 							ifr6.ifr6_ifindex = ifr.ifr_ifindex;
+ 							ifr6.ifr6_prefixlen = prefix_len;
+-							if (ioctl(sockfd6, a1op->selector, &ifr6) < 0)
+-								bb_perror_msg_and_die(a1op->name);
++							if (ioctl(sockfd6, a1op->selector, &ifr6) < 0) {
++								close(sockfd6);
++								bb_perror_msg(a1op->name);
++								return EXIT_FAILURE;
++							}
+ 							continue;
+ 						}
+ #endif
+@@ -424,12 +415,16 @@
+ #if ENABLE_FEATURE_IFCONFIG_HW
+ 					} else {	/* A_CAST_HOST_COPY_IN_ETHER */
+ 						/* This is the "hw" arg case. */
+-						if (strcmp("ether", *argv) || !*++argv)
+-							bb_show_usage();
++						if (strcmp("ether", *argv) || !*++argv) {
++							bb_print_usage();
++							return EXIT_FAILURE;
++						}
+ 						/*safe_strncpy(host, *argv, sizeof(host));*/
+ 						host = *argv;
+-						if (in_ether(host, &sa))
+-							bb_error_msg_and_die("invalid hw-addr %s", host);
++						if (in_ether(host, &sa)) {
++							bb_error_msg("invalid hw-addr %s", host);
++							return EXIT_FAILURE;
++						}
+ 						p = (char *) &sa;
+ 					}
+ #endif
+@@ -441,8 +436,10 @@
+ 					p = ((char *)&ifr) + a1op->ifr_offset;
+ #if ENABLE_FEATURE_IFCONFIG_MEMSTART_IOADDR_IRQ
+ 					if (mask & A_MAP_TYPE) {
+-						if (ioctl(sockfd, SIOCGIFMAP, &ifr) < 0)
+-							bb_perror_msg_and_die("SIOCGIFMAP");
++						if (ioctl(sockfd, SIOCGIFMAP, &ifr) < 0) {
++							bb_perror_msg("SIOCGIFMAP");
++							return EXIT_FAILURE;
++						}
+ 						if ((mask & A_MAP_UCHAR) == A_MAP_UCHAR)
+ 							*((unsigned char *) p) = i;
+ 						else if (mask & A_MAP_USHORT)
+@@ -457,8 +454,10 @@
+ 						*((int *) p) = i;
+ 				}
+ 
+-				if (ioctl(sockfd, a1op->selector, &ifr) < 0)
+-					bb_perror_msg_and_die(a1op->name);
++				if (ioctl(sockfd, a1op->selector, &ifr) < 0) {
++					bb_perror_msg(a1op->name);
++					return EXIT_FAILURE;
++				}
+ #ifdef QUESTIONABLE_ALIAS_CASE
+ 				if (mask & A_COLON_CHK) {
+ 					/*
+@@ -483,20 +482,59 @@
+ 			mask = N_SET;
+ 		}
+ 
+-		if (ioctl(sockfd, SIOCGIFFLAGS, &ifr) < 0)
+-			bb_perror_msg_and_die("SIOCGIFFLAGS");
++		if (ioctl(sockfd, SIOCGIFFLAGS, &ifr) < 0) {
++			bb_perror_msg("SIOCGIFFLAGS");
++			return EXIT_FAILURE;
++		}
+ 		selector = op->selector;
+ 		if (mask & SET_MASK)
+ 			ifr.ifr_flags |= selector;
+ 		else
+ 			ifr.ifr_flags &= ~selector;
+-		if (ioctl(sockfd, SIOCSIFFLAGS, &ifr) < 0)
+-			bb_perror_msg_and_die("SIOCSIFFLAGS");
++		if (ioctl(sockfd, SIOCSIFFLAGS, &ifr) < 0) {
++			bb_perror_msg("SIOCSIFFLAGS");
++			return EXIT_FAILURE;
++		}
+ 	} /* while () */
+ 
+-	if (ENABLE_FEATURE_CLEAN_UP)
+-		close(sockfd);
+-	return 0;
++	return EXIT_SUCCESS;
++}
++
++int ifconfig_main(int argc, char **argv)
++{
++	int sockfd;			/* socket fd we use to manipulate stuff with */
++	int status;
++
++	/* skip argv[0] */
++	++argv;
++	--argc;
++
++#if ENABLE_FEATURE_IFCONFIG_STATUS
++	if (argc > 0 && (argv[0][0] == '-' && argv[0][1] == 'a' && !argv[0][2])) {
++		interface_opt_a = 1;
++		--argc;
++		++argv;
++	}
++#endif
++
++	if (argc <= 1) {
++#if ENABLE_FEATURE_IFCONFIG_STATUS
++		return display_interfaces(argc ? *argv : NULL);
++#else
++		bb_error_msg_and_die("no support for status display");
++#endif
++	}
++
++	/* Create a channel to the NET kernel. */
++	sockfd = socket(AF_INET, SOCK_DGRAM, 0);
++	if (sockfd < 0) {
++		bb_perror_msg("socket");
++		status = EXIT_FAILURE;
++	} else {
++		status = ifconfig_set(sockfd, argv);
++	}
++	close(sockfd);
++	return status;
+ }
+ 
+ #if ENABLE_FEATURE_IFCONFIG_HW
+--- a/networking/interface.c
++++ b/networking/interface.c
+@@ -360,6 +360,7 @@
+ int interface_opt_a;	/* show all interfaces          */
+ 
+ static struct interface *int_list, *int_last;
++static int proc_read;
+ static int skfd = -1;	/* generic raw socket desc.     */
+ 
+ 
+@@ -403,19 +404,17 @@
+ 	return sfd;
+ }
+ 
+-#ifdef CONFIG_FEATURE_CLEAN_UP
+ static void sockets_close(void)
+ {
+ 	struct aftype * const *aft;
+ 	for (aft = aftypes; *aft != NULL; aft++) {
+ 		struct aftype *af = *aft;
+-		if( af->fd != -1 ) {
++		if (af->fd != -1 && af->fd != 0) {
+ 			close(af->fd);
+ 			af->fd = -1;
+ 		}
+ 	}
+ }
+-#endif
+ #if 0
+ /* like strcmp(), but knows about numbers */
+ except that the freshly added calls to xatoul() brf on ethernet aliases with
+@@ -620,7 +619,6 @@
+ 
+ static int if_readlist_proc(char *target)
+ {
+-	static int proc_read;
+ 	FILE *fh;
+ 	char buf[512];
+ 	struct interface *ife;
+@@ -1265,17 +1263,27 @@
+ 
+ int display_interfaces(char *ifname)
+ {
++	struct interface *ife, *next;
+ 	int status;
+ 
+ 	/* Create a channel to the NET kernel. */
+ 	if ((skfd = sockets_open(0)) < 0) {
+-		bb_perror_msg_and_die("socket");
++		bb_perror_msg("socket");
++		sockets_close();
++		return EXIT_FAILURE;
+ 	}
+ 
+ 	/* Do we have to show the current setup? */
+ 	status = if_print(ifname);
+-#ifdef CONFIG_FEATURE_CLEAN_UP
+ 	sockets_close();
+-#endif
+-	exit(status < 0);
++
++	/* The next run reads the interfaces again */
++	for (ife = int_list; ife; ife = next) {
++		next = ife->next;
++		free(ife);
++	}
++	proc_read = 0;
++	int_list = NULL;
++	int_last = NULL;
++	return (status < 0);
+ }
+--- a/networking/netstat.c
++++ b/networking/netstat.c
+@@ -15,7 +15,7 @@
+ #include "inet_common.h"
+ 
+ #ifdef CONFIG_ROUTE
+-extern void displayroutes(int noresolve, int netstatfmt);
++extern int displayroutes(int noresolve, int netstatfmt);
+ #endif
+ 
+ #define NETSTAT_CONNECTED       0x01
+--- a/networking/route.c
++++ b/networking/route.c
+@@ -138,7 +138,7 @@
+ 				*pargs += 1;
+ 				if (kwtbl[1] & KW_TAKES_ARG) {
+ 					if (!**pargs) {	/* No more args! */
+-						bb_show_usage();
++						return -1;
+ 					}
+ 					*pargs += 1; /* Calling routine will use args[-1]. */
+ 				}
+@@ -152,18 +152,20 @@
+ 
+ /* Add or delete a route, depending on action. */
+ 
+-static void INET_setroute(int action, char **args)
++static int INET_setroute(int action, char **args)
+ {
+ 	struct rtentry rt;
+ 	const char *netmask = NULL;
+ 	int skfd, isnet, xflag;
++	int status = EXIT_SUCCESS;
+ 
+ 	/* Grab the -net or -host options.  Remember they were transformed. */
+ 	xflag = kw_lookup(tbl_hash_net_host, &args);
+ 
+ 	/* If we did grab -net or -host, make sure we still have an arg left. */
+-	if (*args == NULL) {
+-		bb_show_usage();
++	if (xflag < 0 || *args == NULL) {
++		bb_print_usage();
++		return EXIT_FAILURE;
+ 	}
+ 
+ 	/* Clean out the RTREQ structure. */
+@@ -192,7 +194,8 @@
+ 		isnet = INET_resolve(target, (struct sockaddr_in *) &rt.rt_dst,
+ 							 (xflag & HOST_FLAG));
+ 		if (isnet < 0) {
+-			bb_error_msg_and_die("resolving %s", target);
++			bb_error_msg("resolving %s", target);
++			return EXIT_FAILURE;
+ 		}
+ 		if(prefix) {
+ 			/* do not destroy prefix for process args */
+@@ -211,6 +214,11 @@
+ 		int k = kw_lookup(tbl_ipvx, &args);
+ 		const char *args_m1 = args[-1];
+ 
++		if (k < 0) {
++			bb_print_usage();
++			return EXIT_FAILURE;
++		}
++
+ 		if (k & KW_IPVx_FLAG_ONLY) {
+ 			rt.rt_flags |= flags_ipvx[k & 3];
+ 			continue;
+@@ -227,13 +235,15 @@
+ 			struct sockaddr mask;
+ 
+ 			if (mask_in_addr(rt)) {
+-				bb_show_usage();
++				bb_print_usage();
++				return EXIT_FAILURE;
+ 			}
+ 
+ 			netmask = args_m1;
+ 			isnet = INET_resolve(netmask, (struct sockaddr_in *) &mask, 0);
+ 			if (isnet < 0) {
+-				bb_error_msg_and_die("resolving %s", netmask);
++				bb_error_msg("resolving %s", netmask);
++				return EXIT_FAILURE;
+ 			}
+ 			rt.rt_genmask = full_mask(mask);
+ 			continue;
+@@ -241,7 +251,8 @@
+ 
+ 		if (k == KW_IPVx_GATEWAY) {
+ 			if (rt.rt_flags & RTF_GATEWAY) {
+-				bb_show_usage();
++				bb_print_usage();
++				return EXIT_FAILURE;
+ 			}
+ 
+ 			isnet = INET_resolve(args_m1,
+@@ -250,9 +261,11 @@
+ 
+ 			if (isnet) {
+ 				if (isnet < 0) {
+-					bb_error_msg_and_die("resolving %s", args_m1);
++					bb_error_msg("resolving %s", args_m1);
++					return EXIT_FAILURE;
+ 				}
+-				bb_error_msg_and_die("gateway %s is a NETWORK", args_m1);
++				bb_error_msg("gateway %s is a NETWORK", args_m1);
++				return EXIT_FAILURE;
+ 			}
+ 			continue;
+ 		}
+@@ -292,7 +305,8 @@
+ 		}
+ 
+ 		/* Nothing matched. */
+-		bb_show_usage();
++		bb_print_usage();
++		return EXIT_FAILURE;
+ 	}
+ 
+ #ifdef RTF_REJECT
+@@ -307,15 +321,18 @@
+ 
+ 		mask = ~ntohl(mask);
+ 		if ((rt.rt_flags & RTF_HOST) && mask != 0xffffffff) {
+-			bb_error_msg_and_die("netmask %.8x and host route conflict",
++			bb_error_msg("netmask %.8x and host route conflict",
+ 								 (unsigned int) mask);
++			return EXIT_FAILURE;
+ 		}
+ 		if (mask & (mask + 1)) {
+-			bb_error_msg_and_die("bogus netmask %s", netmask);
++			bb_error_msg("bogus netmask %s", netmask);
++			return EXIT_FAILURE;
+ 		}
+ 		mask = ((struct sockaddr_in *) &rt.rt_dst)->sin_addr.s_addr;
+ 		if (mask & ~mask_in_addr(rt)) {
+-			bb_error_msg_and_die("netmask and route address conflict");
++			bb_error_msg("netmask and route address conflict");
++			return EXIT_FAILURE;
+ 		}
+ 	}
+ 
+@@ -325,22 +342,29 @@
+ 	}
+ 
+ 	/* Create a socket to the INET kernel. */
+-	skfd = xsocket(AF_INET, SOCK_DGRAM, 0);
++	skfd = socket(AF_INET, SOCK_DGRAM, 0);
++	if (skfd < 0) {
++		bb_perror_msg("socket");
++		return EXIT_FAILURE;
++	}
+ 
+ 	if (ioctl(skfd, ((action==RTACTION_ADD) ? SIOCADDRT : SIOCDELRT), &rt)<0) {
+-		bb_perror_msg_and_die("SIOC[ADD|DEL]RT");
++		bb_perror_msg("SIOC[ADD|DEL]RT");
++		status = EXIT_FAILURE;
+ 	}
+ 
+-	if (ENABLE_FEATURE_CLEAN_UP) close(skfd);
++	close(skfd);
++	return status;
+ }
+ 
+ #ifdef CONFIG_FEATURE_IPV6
+ 
+-static void INET6_setroute(int action, char **args)
++static int INET6_setroute(int action, char **args)
+ {
+ 	struct sockaddr_in6 sa6;
+ 	struct in6_rtmsg rt;
+ 	int prefix_len, skfd;
++	int status = EXIT_SUCCESS;
+ 	const char *devname;
+ 
+ 		/* We know args isn't NULL from the check in route_main. */
+@@ -358,7 +382,8 @@
+ 				prefix_len = 128;
+ 			}
+ 			if (INET6_resolve(target, (struct sockaddr_in6 *) &sa6) < 0) {
+-				bb_error_msg_and_die("resolving %s", target);
++				bb_error_msg("resolving %s", target);
++				return EXIT_FAILURE;
+ 			}
+ 		}
+ 
+@@ -378,6 +403,11 @@
+ 		int k = kw_lookup(tbl_ipvx, &args);
+ 		const char *args_m1 = args[-1];
+ 
++		if (k < 0) {
++			bb_print_usage();
++			return EXIT_FAILURE;
++		}
++
+ 		if ((k == KW_IPVx_MOD) || (k == KW_IPVx_DYN)) {
+ 			rt.rtmsg_flags |= flags_ipvx[k & 3];
+ 			continue;
+@@ -390,11 +420,13 @@
+ 
+ 		if (k == KW_IPVx_GATEWAY) {
+ 			if (rt.rtmsg_flags & RTF_GATEWAY) {
+-				bb_show_usage();
++				bb_print_usage();
++				return EXIT_FAILURE;
+ 			}
+ 
+ 			if (INET6_resolve(args_m1, (struct sockaddr_in6 *) &sa6) < 0) {
+-				bb_error_msg_and_die("resolving %s", args_m1);
++				bb_error_msg("resolving %s", args_m1);
++				return EXIT_FAILURE;
+ 			}
+ 			memcpy(&rt.rtmsg_gateway, sa6.sin6_addr.s6_addr,
+ 				   sizeof(struct in6_addr));
+@@ -411,11 +443,16 @@
+ 		}
+ 
+ 		/* Nothing matched. */
+-		bb_show_usage();
++		bb_print_usage();
++		return EXIT_FAILURE;
+ 	}
+ 
+ 	/* Create a socket to the INET6 kernel. */
+-	skfd = xsocket(AF_INET6, SOCK_DGRAM, 0);
++	skfd = socket(AF_INET6, SOCK_DGRAM, 0);
++	if (skfd < 0) {
++		bb_perror_msg("socket");
++		return EXIT_FAILURE;
++	}
+ 
+ 	rt.rtmsg_ifindex = 0;
+ 
+@@ -425,17 +462,21 @@
+ 		strncpy(ifr.ifr_name, devname, sizeof(ifr.ifr_name));
+ 
+ 		if (ioctl(skfd, SIOGIFINDEX, &ifr) < 0) {
+-			bb_perror_msg_and_die("SIOGIFINDEX");
++			bb_perror_msg("SIOGIFINDEX");
++			status = EXIT_FAILURE;
++		} else {
++			rt.rtmsg_ifindex = ifr.ifr_ifindex;
+ 		}
+-		rt.rtmsg_ifindex = ifr.ifr_ifindex;
+ 	}
+ 
+ 	/* Tell the kernel to accept this route. */
+-	if (ioctl(skfd, ((action==RTACTION_ADD) ? SIOCADDRT : SIOCDELRT), &rt)<0) {
+-		bb_perror_msg_and_die("SIOC[ADD|DEL]RT");
++	if (status == EXIT_SUCCESS && ioctl(skfd, ((action==RTACTION_ADD) ? SIOCADDRT : SIOCDELRT), &rt)<0) {
++		bb_perror_msg("SIOC[ADD|DEL]RT");
++		status = EXIT_FAILURE;
+ 	}
+ 
+-	if (ENABLE_FEATURE_CLEAN_UP) close(skfd);
++	close(skfd);
++	return status;
+ }
+ #endif
+ 
+@@ -476,15 +517,20 @@
+ }
+ 
+ /* also used in netstat */
+-void displayroutes(int noresolve, int netstatfmt)
++int displayroutes(int noresolve, int netstatfmt)
+ {
+ 	char devname[64], flags[16], sdest[16], sgw[16];
+ 	unsigned long int d, g, m;
+ 	int flgs, ref, use, metric, mtu, win, ir;
+ 	struct sockaddr_in s_addr;
+ 	struct in_addr mask;
++	int status = EXIT_SUCCESS;
++	FILE *fp = fopen("/proc/net/route", "r");
+ 
+-	FILE *fp = xfopen("/proc/net/route", "r");
++	if (!fp) {
++		bb_perror_msg("/proc/net/route");
++		return EXIT_FAILURE;
++	}
+ 
+ 	printf("Kernel IP routing table\n"
+ 	       "Destination     Gateway         Genmask         Flags %s Iface\n",
+@@ -503,7 +549,9 @@
+ 				break;
+ 			}
+  ERROR:
+-			bb_error_msg_and_die("fscanf");
++			bb_error_msg("fscanf");
++			status = EXIT_FAILURE;
++			break;
+ 		}
+ 
+ 		if (!(flgs & RTF_UP)) { /* Skip interfaces that are down. */
+@@ -535,11 +583,13 @@
+ 			printf("%-6d %-2d %7d %s\n", metric, ref, use, devname);
+ 		}
+ 	}
++	fclose(fp);
++	return status;
+ }
+ 
+ #ifdef CONFIG_FEATURE_IPV6
+ 
+-static void INET6_displayroutes(int noresolve)
++static int INET6_displayroutes(int noresolve)
+ {
+ 	char addr6[128], naddr6[128];
+ 	/* In addr6x, we store both 40-byte ':'-delimited ipv6 addresses.
+@@ -552,8 +602,13 @@
+ 	char iface[16], flags[16];
+ 	int iflags, metric, refcnt, use, prefix_len, slen;
+ 	struct sockaddr_in6 snaddr6;
++	int status = EXIT_SUCCESS;
++	FILE *fp = fopen("/proc/net/ipv6_route", "r");
+ 
+-	FILE *fp = xfopen("/proc/net/ipv6_route", "r");
++	if (!fp) {
++		bb_perror_msg("/proc/net/ipv6_route");
++		return EXIT_FAILURE;
++	}
+ 
+ 	printf("Kernel IPv6 routing table\n%-44s%-40s"
+ 			  "Flags Metric Ref    Use Iface\n",
+@@ -569,7 +624,9 @@
+ 				break;
+ 			}
+  ERROR:
+-			bb_error_msg_and_die("fscanf");
++			bb_error_msg("fscanf");
++			status = EXIT_FAILURE;
++			break;
+ 		}
+ 
+ 		/* Do the addr6x shift-and-insert changes to ':'-delimit addresses.
+@@ -622,6 +679,8 @@
+ 			}
+ 		} while (1);
+ 	}
++	fclose(fp);
++	return status;
+ }
+ 
+ #endif
+@@ -643,6 +702,7 @@
+ {
+ 	unsigned opt;
+ 	int what;
++	int status;
+ 	char *family;
+ 	char **p;
+ 
+@@ -655,6 +715,8 @@
+ 	}
+ 
+ 	opt = getopt32(argc, argv, "A:ne", &family);
++	if (opt & BB_GETOPT_ERROR)
++		return EXIT_FAILURE;
+ 
+ 	if ((opt & ROUTE_OPT_A) && strcmp(family, "inet")) {
+ #ifdef CONFIG_FEATURE_IPV6
+@@ -662,7 +724,10 @@
+ 			opt |= ROUTE_OPT_INET6;	/* Set flag for ipv6. */
+ 		} else
+ #endif
+-		bb_show_usage();
++		{
++			bb_print_usage();
++			return EXIT_FAILURE;
++		}
+ 	}
+ 
+ 	argv += optind;
+@@ -672,26 +737,24 @@
+ 		int noresolve = (opt & ROUTE_OPT_n) ? 0x0fff : 0;
+ #ifdef CONFIG_FEATURE_IPV6
+ 		if (opt & ROUTE_OPT_INET6)
+-			INET6_displayroutes(noresolve);
++			status = INET6_displayroutes(noresolve);
+ 		else
+ #endif
+-			displayroutes(noresolve, opt & ROUTE_OPT_e);
++			status = displayroutes(noresolve, opt & ROUTE_OPT_e);
+ 
+-		fflush_stdout_and_exit(EXIT_SUCCESS);
++		return fflush_stdout_and_return(status);
+ 	}
+ 
+ 	/* Check verb.  At the moment, must be add, del, or delete. */
+ 	what = kw_lookup(tbl_verb, &argv);
+-	if (!what || !*argv) {		/* Unknown verb or no more args. */
+-		bb_show_usage();
++	if (what <= 0 || !*argv) {	/* Unknown verb or no more args. */
++		bb_print_usage();
++		return EXIT_FAILURE;
+ 	}
+ 
+ #ifdef CONFIG_FEATURE_IPV6
+ 	if (opt & ROUTE_OPT_INET6)
+-		INET6_setroute(what, argv);
+-	else
++		return INET6_setroute(what, argv);
+ #endif
+-		INET_setroute(what, argv);
+-
+-	return EXIT_SUCCESS;
++	return INET_setroute(what, argv);
+ }
+--- a/networking/telnet.c
++++ b/networking/telnet.c
+@@ -80,6 +80,16 @@
+ #define G (*Gptr)
+ #endif
+ 
++/* libsonyc does not have it */
++void cfmakeraw(struct termios *t)
++{
++	t->c_iflag &= ~(IMAXBEL|IGNBRK|BRKINT|PARMRK|ISTRIP|INLCR|IGNCR|ICRNL|IXON);
++	t->c_oflag &= ~OPOST;
++	t->c_lflag &= ~(ECHO|ECHONL|ICANON|ISIG|IEXTEN);
++	t->c_cflag &= ~(CSIZE|PARENB);
++	t->c_cflag |= CS8;
++}
++
+ static void iacflush(void)
+ {
+ 	write(G.netfd, G.iacbuf, G.iaclen);
+--- a/procps/pidof.c
++++ b/procps/pidof.c
+@@ -30,6 +30,8 @@
+ 	opt = getopt32(argc, argv, ""
+ 			USE_FEATURE_PIDOF_SINGLE ("s")
+ 			USE_FEATURE_PIDOF_OMIT("o:", &omits));
++	if (opt & BB_GETOPT_ERROR)
++		return EXIT_FAILURE;
+ 
+ #if ENABLE_FEATURE_PIDOF_OMIT
+ 	/* fill omit list.  */
+--- a/shell/ash.c
++++ b/shell/ash.c
+@@ -1221,12 +1221,16 @@
+ #endif
+ static int dotcmd(int, char **);
+ static int evalcmd(int, char **);
+-#ifdef CONFIG_ASH_BUILTIN_ECHO
++static int cpcmd(int, char **);
+ static int echocmd(int, char **);
+-#endif
+-#ifdef CONFIG_ASH_BUILTIN_TEST
++static int ifconfigcmd(int, char **);
++static int insmodcmd(int, char **);
++static int mkdircmd(int, char **);
++static int mountcmd(int, char **);
++static int pidofcmd(int, char **);
++static int routecmd(int, char **);
+ static int testcmd(int, char **);
+-#endif
++static int umountcmd(int, char **);
+ static int execcmd(int, char **);
+ static int exitcmd(int, char **);
+ static int exportcmd(int, char **);
+@@ -1288,15 +1292,15 @@
+ 
+ 
+ #define COMMANDCMD (builtincmd + 5 + \
+-	2 * ENABLE_ASH_BUILTIN_TEST + \
++	2 + \
+ 	ENABLE_ASH_ALIAS + \
+ 	ENABLE_ASH_JOB_CONTROL)
+ #define EXECCMD (builtincmd + 7 + \
+-	2 * ENABLE_ASH_BUILTIN_TEST + \
++	2 + \
+ 	ENABLE_ASH_ALIAS + \
+ 	ENABLE_ASH_JOB_CONTROL + \
+ 	ENABLE_ASH_CMDCMD + \
+-	ENABLE_ASH_BUILTIN_ECHO)
++	2)	/* cp, echo */
+ 
+ #define BUILTIN_NOSPEC  "0"
+ #define BUILTIN_SPECIAL "1"
+@@ -1315,10 +1319,8 @@
+ static const struct builtincmd builtincmd[] = {
+ 	{ BUILTIN_SPEC_REG      ".", dotcmd },
+ 	{ BUILTIN_SPEC_REG      ":", truecmd },
+-#ifdef CONFIG_ASH_BUILTIN_TEST
+ 	{ BUILTIN_REGULAR	"[", testcmd },
+ 	{ BUILTIN_REGULAR	"[[", testcmd },
+-#endif
+ #ifdef CONFIG_ASH_ALIAS
+ 	{ BUILTIN_REG_ASSG      "alias", aliascmd },
+ #endif
+@@ -1332,9 +1334,8 @@
+ 	{ BUILTIN_REGULAR       "command", commandcmd },
+ #endif
+ 	{ BUILTIN_SPEC_REG      "continue", breakcmd },
+-#ifdef CONFIG_ASH_BUILTIN_ECHO
++	{ BUILTIN_REGULAR       "cp", cpcmd },
+ 	{ BUILTIN_REGULAR       "echo", echocmd },
+-#endif
+ 	{ BUILTIN_SPEC_REG      "eval", evalcmd },
+ 	{ BUILTIN_SPEC_REG      "exec", execcmd },
+ 	{ BUILTIN_SPEC_REG      "exit", exitcmd },
+@@ -1350,6 +1351,8 @@
+ #ifndef CONFIG_FEATURE_SH_EXTRA_QUIET
+ 	{ BUILTIN_NOSPEC        "help", helpcmd },
+ #endif
++	{ BUILTIN_REGULAR       "ifconfig", ifconfigcmd },
++	{ BUILTIN_REGULAR       "insmod", insmodcmd },
+ #if JOBS
+ 	{ BUILTIN_REGULAR       "jobs", jobscmd },
+ 	{ BUILTIN_REGULAR       "kill", killcmd },
+@@ -1358,22 +1361,25 @@
+ 	{ BUILTIN_NOSPEC        "let", letcmd },
+ #endif
+ 	{ BUILTIN_ASSIGN        "local", localcmd },
++	{ BUILTIN_REGULAR       "mkdir", mkdircmd },
++	{ BUILTIN_REGULAR       "mount", mountcmd },
++	{ BUILTIN_REGULAR       "pidof", pidofcmd },
+ 	{ BUILTIN_NOSPEC        "pwd", pwdcmd },
+ 	{ BUILTIN_REGULAR       "read", readcmd },
+ 	{ BUILTIN_SPEC_REG_ASSG "readonly", exportcmd },
+ 	{ BUILTIN_SPEC_REG      "return", returncmd },
++	{ BUILTIN_REGULAR       "route", routecmd },
+ 	{ BUILTIN_SPEC_REG      "set", setcmd },
+ 	{ BUILTIN_SPEC_REG      "shift", shiftcmd },
+ 	{ BUILTIN_SPEC_REG      "source", dotcmd },
+-#ifdef CONFIG_ASH_BUILTIN_TEST
+ 	{ BUILTIN_REGULAR	"test", testcmd },
+-#endif
+ 	{ BUILTIN_SPEC_REG      "times", timescmd },
+ 	{ BUILTIN_SPEC_REG      "trap", trapcmd },
+ 	{ BUILTIN_REGULAR       "true", truecmd },
+ 	{ BUILTIN_NOSPEC        "type", typecmd },
+ 	{ BUILTIN_NOSPEC        "ulimit", ulimitcmd },
+ 	{ BUILTIN_REGULAR       "umask", umaskcmd },
++	{ BUILTIN_REGULAR       "umount", umountcmd },
+ #ifdef CONFIG_ASH_ALIAS
+ 	{ BUILTIN_REGULAR       "unalias", unaliascmd },
+ #endif
+@@ -2032,41 +2038,6 @@
+ static void exitshell(void) ATTRIBUTE_NORETURN;
+ 
+ 
+-static int is_safe_applet(char *name)
+-{
+-	/* It isn't a bug to have non-existent applet here... */
+-	/* ...just a waste of space... */
+-	static const char safe_applets[][8] = {
+-		"["
+-		USE_AWK    (, "awk"    )
+-		USE_CAT    (, "cat"    )
+-		USE_CHMOD  (, "chmod"  )
+-		USE_CHOWN  (, "chown"  )
+-		USE_CP     (, "cp"     )
+-		USE_CUT    (, "cut"    )
+-		USE_DD     (, "dd"     )
+-		USE_ECHO   (, "echo"   )
+-		USE_FIND   (, "find"   )
+-		USE_HEXDUMP(, "hexdump")
+-		USE_LN     (, "ln"     )
+-		USE_LS     (, "ls"     )
+-		USE_MKDIR  (, "mkdir"  )
+-		USE_RM     (, "rm"     )
+-		USE_SORT   (, "sort"   )
+-		USE_TEST   (, "test"   )
+-		USE_TOUCH  (, "touch"  )
+-		USE_XARGS  (, "xargs"  )
+-	};
+-	int n = sizeof(safe_applets) / sizeof(safe_applets[0]);
+-	int i;
+-	for (i = 0; i < n; i++)
+-		if (strcmp(safe_applets[i], name) == 0)
+-			return 1;
+-
+-	return 0;
+-}
+-
+-
+ /*
+  * This routine is called when an error or an interrupt occurs in an
+  * interactive shell and control is returned to the main command loop.
+@@ -3050,6 +3021,26 @@
+  * Compute the names of the files in a redirection list.
+  */
+ 
++/*
++ * The file a pipeline's first command only copies into the pipe ("cat FILE"), opened
++ * for reading. Returns -1 where the command is anything else.
++ */
++static int
++opencatfile(union node *n)
++{
++	union node *argp;
++
++	if (n == NULL || n->type != NCMD)
++		return -1;
++	argp = n->ncmd.args;
++	if (argp == NULL || strcmp(argp->narg.text, "cat") != 0)
++		return -1;
++	argp = argp->narg.next;
++	if (argp == NULL || argp->narg.text[0] == '-' || argp->narg.next != NULL)
++		return -1;
++	return open(argp->narg.text, O_RDONLY);
++}
++
+ static void
+ expredir(union node *n)
+ {
+@@ -3112,6 +3103,11 @@
+ 		prehash(lp->n);
+ 		pip[1] = -1;
+ 		if (lp->next) {
++			if (prevfd < 0) {
++				prevfd = opencatfile(lp->n);
++				if (prevfd >= 0)
++					continue;
++			}
+ 			if (pipe(pip) < 0) {
+ 				close(prevfd);
+ 				sh_error("Pipe call failed");
+@@ -3159,11 +3155,11 @@
+ {
+ 	int saveherefd;
+ 
+-	result->fd = -1;
++	result->fd = opencatfile(n);
+ 	result->buf = NULL;
+ 	result->nleft = 0;
+ 	result->jp = NULL;
+-	if (n == NULL) {
++	if (n == NULL || result->fd >= 0) {
+ 		goto out;
+ 	}
+ 
+@@ -3717,7 +3713,7 @@
+ 
+ 	clearredir(1);
+ 	envp = environment();
+-	if (strchr(argv[0], '/') || is_safe_applet(argv[0])
++	if (strchr(argv[0], '/')
+ #ifdef CONFIG_FEATURE_SH_STANDALONE_SHELL
+ 	 || find_applet_by_name(argv[0])
+ #endif
+@@ -3760,21 +3756,7 @@
+ tryexec(char *cmd, char **argv, char **envp)
+ {
+ 	int repeated = 0;
+-	struct BB_applet *a;
+-	int argc = 0;
+-	char **c;
+-
+-	if (strchr(cmd, '/') == NULL
+-	 && (a = find_applet_by_name(cmd)) != NULL
+-	 && is_safe_applet(cmd)
+-	) {
+-		c = argv;
+-		while (*c != NULL) {
+-			c++; argc++;
+-		}
+-		applet_name = cmd;
+-		exit(a->main(argc, argv));
+-	}
++
+ #ifdef CONFIG_FEATURE_SH_STANDALONE_SHELL
+ 	if (find_applet_by_name(cmd) != NULL) {
+ 		/* re-exec ourselves with the new arguments */
+@@ -3957,12 +3939,6 @@
+ 	}
+ #endif
+ 
+-	if (is_safe_applet(name)) {
+-		entry->cmdtype = CMDNORMAL;
+-		entry->u.index = -1;
+-		return;
+-	}
+-
+ 	updatetbl = (path == pathval());
+ 	if (!updatetbl) {
+ 		act |= DO_ALTPATH;
+@@ -5001,7 +4977,8 @@
+ 		ckfree(in.buf);
+ 	if (in.fd >= 0) {
+ 		close(in.fd);
+-		back_exitstatus = waitforjob(in.jp);
++		if (in.jp)
++			back_exitstatus = waitforjob(in.jp);
+ 	}
+ 	INTON;
+ 
+@@ -8185,21 +8162,37 @@
+ 	/* NOTREACHED */
+ }
+ 
+-#ifdef CONFIG_ASH_BUILTIN_ECHO
+-static int
+-echocmd(int argc, char **argv)
+-{
+-	return bb_echo(argv);
+-}
+-#endif
++/*
++ * Applets that run as builtins: they return where they would exit
++ * (applet_is_builtin tells getopt32() so).
++ */
++int applet_is_builtin;
+ 
+-#ifdef CONFIG_ASH_BUILTIN_TEST
+-static int
+-testcmd(int argc, char **argv)
+-{
+-	return bb_test(argc, argv);
+-}
+-#endif
++#define BUILTIN_APPLET(name)					\
++static int							\
++name##cmd(int argc, char **argv)				\
++{								\
++	int status;						\
++								\
++	applet_name = argv[0];					\
++	applet_is_builtin = 1;					\
++	optind = 0;						\
++	status = name##_main(argc, argv);			\
++	applet_is_builtin = 0;					\
++	optind = 0;						\
++	return status;						\
++}
++
++BUILTIN_APPLET(cp)
++BUILTIN_APPLET(echo)
++BUILTIN_APPLET(ifconfig)
++BUILTIN_APPLET(insmod)
++BUILTIN_APPLET(mkdir)
++BUILTIN_APPLET(mount)
++BUILTIN_APPLET(pidof)
++BUILTIN_APPLET(route)
++BUILTIN_APPLET(test)
++BUILTIN_APPLET(umount)
+ 
+ /*      memalloc.c        */
+ 
+--- a/sysklogd/logger.c
++++ b/sysklogd/logger.c
+@@ -102,8 +102,6 @@
+ 	if (option_mask32 & 0x1) /* -p */
+ 		i = pencode(str_p);
+ 
+-	argc -= optind;
+-	argv += optind;
+ 	if (!argc) {
+ 		while (fgets(bb_common_bufsiz1, BUFSIZ, stdin)) {
+ 			if (bb_common_bufsiz1[0]
+@@ -115,15 +113,23 @@
+ 		}
+ 	} else {
+ 		char *message = NULL;
+-		int len = 1; /* for NUL */
+-		int pos = 0;
+-		do {
+-			len += strlen(*argv) + 1;
++		int len = argc - optind; /* for the space between the args
++					    and  '\0' */
++		int opt = len;
++		int n;
++
++		argv += optind;
++		for (n = 0; n < opt; n++) {
++			len += strlen(*argv);
+ 			message = xrealloc(message, len);
+-			sprintf(message + pos, " %s", *argv),
+-			pos = len;
+-		} while (*++argv);
+-		syslog(i, "%s", message + 1); /* skip leading " " */
++			if(!n)
++				message[0] = '\0';
++			else
++				strcat(message, " ");
++			strcat(message, *argv);
++			argv++;
++		}
++		syslog(i, "%s", message);
+ 	}
+ 
+ 	closelog();
+--- a/util-linux/Config.in
++++ b/util-linux/Config.in
+@@ -434,6 +434,12 @@
+ 	  this util on a system that supports both 64bit and 32bit userland
+ 	  (like amd64/x86, ppc64/ppc, sparc64/sparc, etc...).
+ 
++config SFDISK
++	bool "sfdisk"
++	default n
++	help
++	  The sfdisk utility is a partition table manipulator.
++
+ config SWAPONOFF
+ 	bool "swaponoff"
+ 	default n
+--- a/util-linux/Kbuild
++++ b/util-linux/Kbuild
+@@ -27,6 +27,7 @@
+ lib-$(CONFIG_RDATE)		+=rdate.o
+ lib-$(CONFIG_READPROFILE)	+=readprofile.o
+ lib-$(CONFIG_SETARCH)		+=setarch.o
++lib-$(CONFIG_SFDISK)		+=sfdisk.o partname.o disksize.o
+ lib-$(CONFIG_SWAPONOFF)		+=swaponoff.o
+ lib-$(CONFIG_SWITCH_ROOT)	+=switch_root.o
+ lib-$(CONFIG_UMOUNT)		+=umount.o
+--- a/util-linux/mount.c
++++ b/util-linux/mount.c
+@@ -31,18 +31,18 @@
+ #include <rpc/pmap_clnt.h>
+ 
+ 
+-#if defined(__dietlibc__)
+-/* 16.12.2006, Sampo Kellomaki (sampo@iki.fi)
+- * dietlibc-0.30 does not have implementation of getmntent_r() */
++/* libsonyc does not have getmntent_r() either (as dietlibc-0.30, 16.12.2006, Sampo
++ * Kellomaki (sampo@iki.fi)) */
+ /* OTOH: why we use getmntent_r instead of getmntent? TODO... */
+ struct mntent *getmntent_r(FILE* stream, struct mntent* result, char* buffer, int bufsize)
+ {
+ 	/* *** XXX FIXME WARNING: This hack is NOT thread safe. --Sampo */
+ 	struct mntent* ment = getmntent(stream);
+-	memcpy(result, ment, sizeof(struct mntent));
++	if (!ment)
++		return NULL;
++	*result = *ment;
+ 	return result;
+ }
+-#endif
+ 
+ 
+ // Not real flags, but we want to be able to check for this.
+@@ -148,7 +148,7 @@
+ 			while (newopts[0] == ',') newopts++;
+ 		}
+ 	} else {
+-		if (ENABLE_FEATURE_CLEAN_UP) free(*oldopts);
++		free(*oldopts);
+ 		*oldopts = xstrdup(newopts);
+ 	}
+ }
+@@ -223,7 +223,7 @@
+ 			llist_add_to_end(&list, xstrdup(fs));
+ 			free(buf);
+ 		}
+-		if (ENABLE_FEATURE_CLEAN_UP) fclose(f);
++		fclose(f);
+ 	}
+ 
+ 	return list;
+@@ -231,14 +231,10 @@
+ 
+ llist_t *fslist = 0;
+ 
+-#if ENABLE_FEATURE_CLEAN_UP
+ static void delete_block_backed_filesystems(void)
+ {
+ 	llist_free(fslist, free);
+ }
+-#else
+-void delete_block_backed_filesystems(void);
+-#endif
+ 
+ #if ENABLE_FEATURE_MTAB_SUPPORT
+ static int useMtab = 1;
+@@ -271,7 +267,7 @@
+ 	// Abort entirely if permission denied.
+ 
+ 	if (rc && errno == EPERM)
+-		bb_error_msg_and_die(bb_msg_perm_denied_are_you_root);
++		bb_error_msg(bb_msg_perm_denied_are_you_root);
+ 
+ 	/* If the mount was successful, and we're maintaining an old-style
+ 	 * mtab file by hand, add the new entry to it now. */
+@@ -1320,6 +1316,7 @@
+ 	auth_destroy(mclient->cl_auth);
+ 	clnt_destroy(mclient);
+ 	close(msock);
++	close(fsock);
+ 
+ 	if (bg) {
+ 		/* We must wait until mount directory is available */
+@@ -1428,7 +1425,7 @@
+ 
+ 		mp->mnt_type = "cifs";
+ 		rc = mount_it_now(mp, vfsflags, filteropts);
+-		if (ENABLE_FEATURE_CLEAN_UP) free(mp->mnt_fsname);
++		free(mp->mnt_fsname);
+ 		goto report_error;
+ 	}
+ 
+@@ -1485,7 +1482,7 @@
+ 
+ 		if (!fslist) {
+ 			fslist = get_block_backed_filesystems();
+-			if (ENABLE_FEATURE_CLEAN_UP && fslist)
++			if (fslist)
+ 				atexit(delete_block_backed_filesystems);
+ 		}
+ 
+@@ -1500,14 +1497,12 @@
+ 
+ 	if (ENABLE_FEATURE_MOUNT_LOOP && rc && loopFile) {
+ 		del_loop(mp->mnt_fsname);
+-		if (ENABLE_FEATURE_CLEAN_UP) {
+-			free(loopFile);
+-			free(mp->mnt_fsname);
+-		}
++		free(loopFile);
++		free(mp->mnt_fsname);
+ 	}
+ 
+ report_error:
+-	if (ENABLE_FEATURE_CLEAN_UP) free(filteropts);
++	free(filteropts);
+ 
+ 	if (rc && errno == EBUSY && ignore_busy) rc = 0;
+ 	if (rc < 0)
+@@ -1550,6 +1545,10 @@
+ 	// Parse remaining options
+ 
+ 	opt = getopt32(argc, argv, "o:t:rwanfvs", &opt_o, &fstype);
++	if (opt & BB_GETOPT_ERROR) {
++		rc = EXIT_FAILURE;
++		goto clean_up;
++	}
+ 	if (opt & 0x1) append_mount_options(&cmdopts, opt_o); // -o
+ 	//if (opt & 0x2) // -t
+ 	if (opt & 0x4) append_mount_options(&cmdopts, "ro"); // -r
+@@ -1564,7 +1563,11 @@
+ 
+ 	// Three or more non-option arguments?  Die with a usage message.
+ 
+-	if (argc > 2) bb_show_usage();
++	if (argc > 2) {
++		bb_print_usage();
++		rc = EXIT_FAILURE;
++		goto clean_up;
++	}
+ 
+ 	// If we have no arguments, show currently mounted filesystems
+ 
+@@ -1572,7 +1575,11 @@
+ 		if (!(opt & OPT_ALL)) {
+ 			FILE *mountTable = setmntent(bb_path_mtab_file, "r");
+ 
+-			if (!mountTable) bb_error_msg_and_die("no %s", bb_path_mtab_file);
++			if (!mountTable) {
++				bb_error_msg("no %s", bb_path_mtab_file);
++				rc = EXIT_FAILURE;
++				goto clean_up;
++			}
+ 
+ 			while (getmntent_r(mountTable, mtpair, bb_common_bufsiz1,
+ 								sizeof(bb_common_bufsiz1)))
+@@ -1586,7 +1593,8 @@
+ 							mtpair->mnt_dir, mtpair->mnt_type,
+ 							mtpair->mnt_opts);
+ 			}
+-			if (ENABLE_FEATURE_CLEAN_UP) endmntent(mountTable);
++			endmntent(mountTable);
++			free(cmdopts);
+ 			return EXIT_SUCCESS;
+ 		}
+ 	} else storage_path = bb_simplify_path(argv[0]);
+@@ -1601,8 +1609,9 @@
+ 		mtpair->mnt_fsname = argv[0];
+ 		mtpair->mnt_dir = argv[1];
+ 		mtpair->mnt_type = fstype;
+-		mtpair->mnt_opts = cmdopts;
++		mtpair->mnt_opts = xstrdup(cmdopts);
+ 		rc = singlemount(mtpair, 0);
++		free(mtpair->mnt_opts);
+ 		goto clean_up;
+ 	}
+ 
+@@ -1616,7 +1625,10 @@
+ 			(i & (MS_SHARED | MS_PRIVATE | MS_SLAVE | MS_UNBINDABLE)))
+ 	{
+ 		rc = mount("", argv[0], "", i, "");
+-		if (rc) bb_perror_msg_and_die("%s", argv[0]);
++		if (rc) {
++			bb_perror_msg("%s", argv[0]);
++			rc = EXIT_FAILURE;
++		}
+ 		goto clean_up;
+ 	}
+ 
+@@ -1627,8 +1639,11 @@
+ 		fstabname = bb_path_mtab_file;
+ 	}
+ 	fstab = setmntent(fstabname, "r");
+-	if (!fstab)
+-		bb_perror_msg_and_die("cannot read %s", fstabname);
++	if (!fstab) {
++		bb_perror_msg("cannot read %s", fstabname);
++		rc = EXIT_FAILURE;
++		goto clean_up;
++	}
+ 
+ 	// Loop through entries until we find what we're looking for.
+ 
+@@ -1648,9 +1663,12 @@
+ 
+ 				// If we didn't find anything, complain.
+ 
+-				if (!mtnext->mnt_fsname)
+-					bb_error_msg_and_die("can't find %s in %s",
++				if (!mtnext->mnt_fsname) {
++					bb_error_msg("can't find %s in %s",
+ 						argv[0], fstabname);
++					rc = EXIT_FAILURE;
++					goto clean_up;
++				}
+ 
+ 				mtcur = mtnext;
+ 				if (nonroot) {
+@@ -1721,10 +1739,8 @@
+ 
+ clean_up:
+ 
+-	if (ENABLE_FEATURE_CLEAN_UP) {
+-		free(storage_path);
+-		free(cmdopts);
+-	}
++	free(storage_path);
++	free(cmdopts);
+ 
+ 	return rc;
+ }
+--- a/util-linux/umount.c
++++ b/util-linux/umount.c
+@@ -37,6 +37,8 @@
+ 	/* Parse any options */
+ 
+ 	opt = getopt32(argc, argv, OPTION_STRING);
++	if (opt & BB_GETOPT_ERROR)
++		return EXIT_FAILURE;
+ 
+ 	argc -= optind;
+ 	argv += optind;
+@@ -54,97 +56,104 @@
+ 	/* If we're umounting all, then m points to the start of the list and
+ 	 * the argument list should be empty (which will match all). */
+ 
+-	fp = setmntent(bb_path_mtab_file, "r");
+-	if (!fp) {
+-		if (opt & OPT_ALL)
+-			bb_error_msg_and_die("cannot open %s", bb_path_mtab_file);
+-	} else {
+-		while (getmntent_r(fp, &me, path, sizeof(path))) {
+-			m = xmalloc(sizeof(struct mtab_list));
+-			m->next = mtl;
+-			m->device = xstrdup(me.mnt_fsname);
+-			m->dir = xstrdup(me.mnt_dir);
+-			mtl = m;
++	do {
++		fp = setmntent(bb_path_mtab_file, "r");
++		if (!fp) {
++			if (opt & OPT_ALL) {
++				bb_error_msg("cannot open %s", bb_path_mtab_file);
++				status = EXIT_FAILURE;
++				break;
++			}
++		} else {
++			while (getmntent_r(fp, &me, path, sizeof(path))) {
++				m = xmalloc(sizeof(struct mtab_list));
++				m->next = mtl;
++				m->device = xstrdup(me.mnt_fsname);
++				m->dir = xstrdup(me.mnt_dir);
++				mtl = m;
++			}
++			endmntent(fp);
++		}
++
++		/* If we're not umounting all, we need at least one argument. */
++		if (!(opt & OPT_ALL)) {
++			m = 0;
++			if (!argc) {
++				bb_print_usage();
++				status = EXIT_FAILURE;
++				break;
++			}
+ 		}
+-		endmntent(fp);
+-	}
+ 
+-	/* If we're not umounting all, we need at least one argument. */
+-	if (!(opt & OPT_ALL)) {
+-		m = 0;
+-		if (!argc) bb_show_usage();
+-	}
+-
+-	// Loop through everything we're supposed to umount, and do so.
+-	for (;;) {
+-		int curstat;
+-		char *zapit = *argv;
+-
+-		// Do we already know what to umount this time through the loop?
+-		if (m) safe_strncpy(path, m->dir, PATH_MAX);
+-		// For umount -a, end of mtab means time to exit.
+-		else if (opt & OPT_ALL) break;
+-		// Get next command line argument (and look it up in mtab list)
+-		else if (!argc--) break;
+-		else {
+-			argv++;
+-			realpath(zapit, path);
+-			for (m = mtl; m; m = m->next)
+-				if (!strcmp(path, m->dir) || !strcmp(path, m->device))
++		// Loop through everything we're supposed to umount, and do so.
++		for (;;) {
++			int curstat;
++			char *zapit = *argv;
++
++			// Do we already know what to umount this time through the loop?
++			if (m) safe_strncpy(path, m->dir, PATH_MAX);
++			// For umount -a, end of mtab means time to exit.
++			else if (opt & OPT_ALL) break;
++			// Get next command line argument (and look it up in mtab list)
++			else if (!argc--) break;
++			else {
++				argv++;
++				realpath(zapit, path);
++				for (m = mtl; m; m = m->next)
++					if (!strcmp(path, m->dir) || !strcmp(path, m->device))
++						break;
++			}
++			// If we couldn't find this sucker in /etc/mtab, punt by passing our
++			// command line argument straight to the umount syscall.  Otherwise,
++			// umount the directory even if we were given the block device.
++			if (m) zapit = m->dir;
++
++			// Let's ask the thing nicely to unmount.
++			curstat = umount(zapit);
++
++			// Force the unmount, if necessary.
++			if (curstat && doForce) {
++				curstat = umount2(zapit, doForce);
++				if (curstat)
++					bb_error_msg("forced umount of %s failed!", zapit);
++			}
++
++			// If still can't umount, maybe remount read-only?
++			if (curstat && (opt & OPT_REMOUNT) && errno == EBUSY && m) {
++				curstat = mount(m->device, zapit, NULL, MS_REMOUNT|MS_RDONLY, NULL);
++				bb_error_msg(curstat ? "cannot remount %s read-only" :
++							 "%s busy - remounted read-only", m->device);
++			}
++
++			if (curstat) {
++				status = EXIT_FAILURE;
++				bb_perror_msg("cannot umount %s", zapit);
++			} else {
++				/* De-allocate the loop device.  This ioctl should be ignored on
++				 * any non-loop block devices. */
++				if (ENABLE_FEATURE_MOUNT_LOOP && !(opt & OPT_DONTFREELOOP) && m)
++					del_loop(m->device);
++				if (ENABLE_FEATURE_MTAB_SUPPORT && !(opt & OPT_NO_MTAB) && m)
++					erase_mtab(m->dir);
++			}
++
++			// Find next matching mtab entry for -a or umount /dev
++			// Note this means that "umount /dev/blah" will unmount all instances
++			// of /dev/blah, not just the most recent.
++			while (m && (m = m->next))
++				if ((opt & OPT_ALL) || !strcmp(path, m->device))
+ 					break;
+ 		}
+-		// If we couldn't find this sucker in /etc/mtab, punt by passing our
+-		// command line argument straight to the umount syscall.  Otherwise,
+-		// umount the directory even if we were given the block device.
+-		if (m) zapit = m->dir;
+-
+-		// Let's ask the thing nicely to unmount.
+-		curstat = umount(zapit);
+-
+-		// Force the unmount, if necessary.
+-		if (curstat && doForce) {
+-			curstat = umount2(zapit, doForce);
+-			if (curstat)
+-				bb_error_msg("forced umount of %s failed!", zapit);
+-		}
+-
+-		// If still can't umount, maybe remount read-only?
+-		if (curstat && (opt & OPT_REMOUNT) && errno == EBUSY && m) {
+-			curstat = mount(m->device, zapit, NULL, MS_REMOUNT|MS_RDONLY, NULL);
+-			bb_error_msg(curstat ? "cannot remount %s read-only" :
+-						 "%s busy - remounted read-only", m->device);
+-		}
+-
+-		if (curstat) {
+-			status = EXIT_FAILURE;
+-			bb_perror_msg("cannot umount %s", zapit);
+-		} else {
+-			/* De-allocate the loop device.  This ioctl should be ignored on
+-			 * any non-loop block devices. */
+-			if (ENABLE_FEATURE_MOUNT_LOOP && !(opt & OPT_DONTFREELOOP) && m)
+-				del_loop(m->device);
+-			if (ENABLE_FEATURE_MTAB_SUPPORT && !(opt & OPT_NO_MTAB) && m)
+-				erase_mtab(m->dir);
+-		}
+-
+-		// Find next matching mtab entry for -a or umount /dev
+-		// Note this means that "umount /dev/blah" will unmount all instances
+-		// of /dev/blah, not just the most recent.
+-		while (m && (m = m->next))
+-			if ((opt & OPT_ALL) || !strcmp(path, m->device))
+-				break;
+-	}
++	} while (0);
+ 
+ 	// Free mtab list if necessary
+ 
+-	if (ENABLE_FEATURE_CLEAN_UP) {
+-		while (mtl) {
+-			m = mtl->next;
+-			free(mtl->device);
+-			free(mtl->dir);
+-			free(mtl);
+-			mtl = m;
+-		}
++	while (mtl) {
++		m = mtl->next;
++		free(mtl->device);
++		free(mtl->dir);
++		free(mtl);
++		mtl = m;
+ 	}
+ 
+ 	return status;

@@ -38,6 +38,21 @@
 #          $(O)/etc/eeprom/usb-hub-config.img: the image it writes, the SMSC USB2512's
 #          configuration registers (etc/eeprom/usb-hub-config.c, compiled; the image is
 #          the object's data).
+#
+#   busybox  $(O)/bin/busybox: BusyBox 1.4.2 (contrib/cp/busybox-1.4.2) with Sony's
+#          configuration (bin/busybox.config) and Sony's changes (bin/busybox-1.4.2-sce.patch:
+#          commands that return and free what they allocated where BusyBox exits, mount,
+#          route, ifconfig, the shell's "$(cat FILE)", tail's truncated file, numeric
+#          addresses, and what libsonyc needs in place of glibc), the sed applet of BusyBox
+#          1.5.1 (contrib/cp/busybox-1.5.1), util-linux 2.12r's sfdisk as an applet
+#          (contrib/cp/util-linux-2.12r, bin/util-linux-2.12r-sfdisk-sce.patch), and the
+#          program's own copies of NetBSD's strptime and strtoull. Built by BusyBox's own
+#          makefiles in a copy of the sources ($(O)/src/busybox), by the earlier compiler
+#          (5.0.2.2) through tools/cpcc.py; the build time BusyBox prints is set to the day
+#          of Sony's build. Of the program's 851 functions 827 are the original's bytes,
+#          the rest the same behaviour. Ours, not Sony's: scripts/trylink run by bash, and
+#          no -Werror. CRYPT, M: libsonycrypt's and libsonym's outputs; CP_MAKE: the make
+#          BusyBox's makefiles need (3.81).
 #   etc      $(O)/etc/group, hosts, nsswitch.conf, passwd: Sony's text files (etc/).
 #
 # CROSS_COMPILE: Sony CE Linux's GCC 4.1.2, the 5.0.2.2 build. LIBC: libsonyc's output
@@ -218,4 +233,72 @@ $(O)/etc/%: etc/%
 	mkdir -p $(@D)
 	cp $< $@
 
-.PHONY: all libz openssl eeprom etc
+BUSYBOX := $(R)/contrib/cp/busybox-1.4.2
+BUSYBOX_SRC := $(O)/src/busybox
+BUSYBOX_BIN := $(O)/src/busybox-bin
+BUSYBOX_DATE := 2009-03-17 21:45:22 JST
+BUSYBOX_TOOLS := ar nm strip objcopy objdump as ld ranlib
+CP_MAKE ?= $(MAKE)
+CRYPT ?= $(R)/build-cp/libsonycrypt
+M ?= $(R)/build-cp/libsonym
+BUSYBOX_ENV := PATH=$(BUSYBOX_BIN):$$PATH CP_CC=$(CC) CP_LIBC=$(LIBC) CP_START=$(START) \
+	CP_LIBGCC=$(GCCLIBS)/lib/libgcc.a CP_GCC_S=$(GCCLIBS)/lib/libsonygcc_s.so.1 \
+	CP_DL=$(DL)/lib/libsonydl.so CP_CRYPT=$(CRYPT)/lib/libsonycrypt.so \
+	CP_M=$(M)/lib/libsonym.so
+# without this build's own variables (O is Kbuild's output folder too)
+BUSYBOX_MAKE := env -u MAKEFLAGS -u MFLAGS -u MAKEOVERRIDES $(BUSYBOX_ENV) $(CP_MAKE) \
+	-C $(BUSYBOX_SRC) CROSS_COMPILE=arm-sony-linux-gnueabi- \
+	LDFLAGS=-Wl,--allow-shlib-undefined
+
+busybox: $(O)/bin/busybox
+
+# the release's files with Sony's changes, sed.c of BusyBox 1.5.1, the two functions of
+# NetBSD's libc the program has copies of its own of (built as libc builds them, with its
+# namespace.h), and util-linux's sfdisk as an applet
+$(BUSYBOX_SRC)/.patched: bin/busybox-1.4.2-sce.patch bin/util-linux-2.12r-sfdisk-sce.patch
+	rm -rf $(@D)
+	mkdir -p $(@D)/fdisk
+	cp -R $(BUSYBOX)/. $(@D)/
+	cd $(@D) && patch -s -p1 < $(CURDIR)/bin/busybox-1.4.2-sce.patch
+	cp $(R)/contrib/cp/busybox-1.5.1/editors/sed.c $(@D)/editors/sed.c
+	cp $(R)/contrib/cp/netbsd-current-20001220/lib/libc/time/strptime.c \
+		$(R)/contrib/cp/netbsd-3.1/lib/libc/stdlib/strtoull.c \
+		$(LIBC)/src/lib/libc/include/namespace.h $(@D)/libbb/
+	cp $(addprefix $(R)/contrib/cp/util-linux-2.12r/fdisk/,sfdisk.c common.h partname.c \
+		disksize.c) $(@D)/fdisk/
+	cd $(@D) && patch -s -p1 < $(CURDIR)/bin/util-linux-2.12r-sfdisk-sce.patch
+	mv $(@D)/fdisk/sfdisk.c $(@D)/fdisk/common.h $(@D)/fdisk/partname.c \
+		$(@D)/fdisk/disksize.c $(@D)/util-linux/
+	rmdir $(@D)/fdisk
+	# scripts/trylink is a bash script (its `function`)
+	sed '1s|^#!/bin/sh|#!/bin/bash|' $(BUSYBOX)/scripts/trylink > $(@D)/scripts/trylink
+	touch $@
+
+# the commands BusyBox's build runs, under the names of its CROSS_COMPILE
+$(BUSYBOX_BIN)/.installed: $(R)/tools/cpcc.py
+	mkdir -p $(@D)
+	printf '#!/bin/sh\nexec python3 $(R)/tools/cpcc.py "$$@"\n' \
+		> $(@D)/arm-sony-linux-gnueabi-gcc
+	chmod +x $(@D)/arm-sony-linux-gnueabi-gcc
+	for tool in $(BUSYBOX_TOOLS); do printf '#!/bin/sh\nexec $(CROSS_COMPILE)%s "$$@"\n' \
+		$$tool > $(@D)/arm-sony-linux-gnueabi-$$tool && \
+		chmod +x $(@D)/arm-sony-linux-gnueabi-$$tool || exit 1; done
+	touch $@
+
+# Sony's configuration; the configuration program writes the time into autoconf.h, which
+# BusyBox prints as its build's: the day of Sony's build
+$(BUSYBOX_SRC)/.configured: $(BUSYBOX_SRC)/.patched $(BUSYBOX_BIN)/.installed \
+		bin/busybox.config
+	cp bin/busybox.config $(BUSYBOX_SRC)/.config
+	yes "" | $(BUSYBOX_MAKE) oldconfig > $(BUSYBOX_SRC)/oldconfig.log 2>&1
+	$(BUSYBOX_MAKE) include/autoconf.h > $(BUSYBOX_SRC)/autoconf.log 2>&1
+	sed -i 's|^#define AUTOCONF_TIMESTAMP .*|#define AUTOCONF_TIMESTAMP "$(BUSYBOX_DATE)"|' \
+		$(BUSYBOX_SRC)/include/autoconf.h
+	touch $@
+
+$(O)/bin/busybox: $(BUSYBOX_SRC)/.configured
+	$(BUSYBOX_MAKE) V=1 > $(BUSYBOX_SRC)/make.log 2>&1
+	mkdir -p $(@D)
+	cp $(BUSYBOX_SRC)/busybox $@
+
+.PHONY: all libz openssl eeprom etc busybox

@@ -1,0 +1,510 @@
+--- a/fdisk/common.h
++++ b/fdisk/common.h
+@@ -20,13 +20,6 @@
+ #define HDIO_GETGEO		0x0301	/* get device geometry */
+ 
+ 
+-struct systypes {
+-	unsigned char type;
+-	char *name;
+-};
+-
+-extern struct systypes i386_sys_types[];
+-
+ extern char *partname(char *dev, int pno, int lth);
+ 
+ int disksize(int fd, unsigned long long *sectors);
+--- a/fdisk/sfdisk.c
++++ b/fdisk/sfdisk.c
+@@ -42,14 +42,14 @@
+ #include <unistd.h>		/* read, write */
+ #include <fcntl.h>		/* O_RDWR */
+ #include <errno.h>		/* ERANGE */
+-#include <string.h>		/* index() */
++#include <string.h>		/* strchr() */
+ #include <ctype.h>
+ #include <getopt.h>
+ #include <sys/ioctl.h>
+ #include <sys/stat.h>
+ #include <sys/utsname.h>
+-#include <linux/unistd.h>	/* _syscall */
+-#include "nls.h"
++#define _(Text) (Text)
++#define N_(Text) (Text)
+ #include "common.h"
+ 
+ #define SIZE(a)	(sizeof(a)/sizeof(a[0]))
+@@ -70,6 +70,10 @@
+ 
+ int force = 0;		/* 1: do what I say, even if it is stupid ... */
+ int quiet = 0;		/* 1: suppress all warnings */
++#define DEFAULT_SECTOR_SIZE	512
++#define MAX_SECTOR_SIZE		2048
++unsigned int sector_size = DEFAULT_SECTOR_SIZE;	/* -b, or the device's */
++unsigned int user_set_sector_size = 0;
+ /* IA-64 gcc spec file currently does -DLinux... */
+ #undef Linux
+ int Linux = 0;		/* 1: suppress warnings irrelevant for Linux */
+@@ -84,54 +88,13 @@
+ char *save_sector_file = NULL;
+ char *restore_sector_file = NULL;
+ 
+-static void
+-do_warn(char *s, ...) {
+-    va_list p;
+-
+-    va_start(p, s);
+-    fflush(stdout);
+-    vfprintf(stderr, s, p);
+-    fflush(stderr);
+-    va_end(p);
+-}
+-
+-static void
+-warn(char *s, ...) {
+-    va_list p;
+-
+-    va_start(p, s);
+-    if (!quiet) {
+-	fflush(stdout);
+-	vfprintf(stderr, s, p);
+-	fflush(stderr);
+-    }
+-    va_end(p);
+-}
+-
+-static void
+-error(char *s, ...) {
+-    va_list p;
+-
+-    va_start(p, s);
+-    fflush(stdout);
+-    fprintf(stderr, "\n" PROGNAME ": ");
+-    vfprintf(stderr, s, p);
+-    fflush(stderr);
+-    va_end(p);
+-}
+-
+-static void
+-fatal(char *s, ...) {
+-    va_list p;
+-
+-    va_start(p, s);
+-    fflush(stdout);
+-    fprintf(stderr, "\n" PROGNAME ": ");
+-    vfprintf(stderr, s, p);
+-    fflush(stderr);
+-    va_end(p);
+-    exit(1);
+-}
++/* messages: BusyBox's and the C library's functions */
++extern void bb_error_msg(const char *s, ...);
++extern void bb_error_msg_and_die(const char *s, ...);
++#define do_warn		printf
++#define warn(...)	fprintf(stderr, __VA_ARGS__)
++#define error		printf
++#define fatal		bb_error_msg_and_die
+ 
+ /*
+  * GCC nonsense - needed for GCC 3.4.x with -O2
+@@ -176,34 +139,19 @@
+ #define use_lseek
+ #endif
+ 
+-#ifndef use_lseek
+-static __attribute__used
+-_syscall5(int,  _llseek,  unsigned int,  fd, ulong, hi, ulong, lo,
+-       loff_t *, res, unsigned int, wh);
+-#endif
+ 
+ static int
+ sseek(char *dev, unsigned int fd, unsigned long s) {
+-    loff_t in, out;
+-    in = ((loff_t) s << 9);
++    off_t in, out;
++    in = ((off_t) s * sector_size);
+     out = 1;
+ 
+-#ifndef use_lseek
+-    if (_llseek (fd, in>>32, in & 0xffffffff, &out, SEEK_SET) != 0) {
+-#else
+     if ((out = lseek(fd, in, SEEK_SET)) != in) {
+-#endif
+-	perror("llseek");
++	perror("lseek");
+ 	error(_("seek error on %s - cannot seek to %lu\n"), dev, s);
+ 	return 0;
+     }
+ 
+-    if (in != out) {
+-	error(_("seek error: wanted 0x%08x%08x, got 0x%08x%08x\n"),
+-	       (unsigned int)(in>>32), (unsigned int)(in & 0xffffffff),
+-	       (unsigned int)(out>>32), (unsigned int)(out & 0xffffffff));
+-	return 0;
+-    }
+     return 1;
+ }
+ 
+@@ -219,7 +167,7 @@
+     struct sector *next;
+     unsigned long sectornumber;
+     int to_be_written;
+-    char data[512];
++    char data[MAX_SECTOR_SIZE];
+ } *sectorhead;
+ 
+ static void
+@@ -315,7 +263,7 @@
+ static int
+ save_sectors(char *dev, int fdin) {
+     struct sector *s;
+-    char ss[516];
++    char ss[4 + MAX_SECTOR_SIZE];
+     int fdout;
+ 
+     fdout = open(save_sector_file, O_WRONLY | O_CREAT, 0444);
+@@ -331,7 +279,7 @@
+ 	    ulong_to_chars(s->sectornumber, ss);
+ 	    if (!sseek(dev, fdin, s->sectornumber))
+ 		return 0;
+-	    if (read(fdin, ss+4, 512) != 512) {
++	    if (read(fdin, ss+4, sector_size) != sector_size) {
+ 		perror("read");
+ 		error(_("read error on %s - cannot read sector %lu\n"),
+ 		       dev, s->sectornumber);
+@@ -361,7 +309,7 @@
+ 	       restore_sector_file);
+ 	return 0;
+     }
+-    if (statbuf.st_size % 516) {
++    if (statbuf.st_size % (sector_size + 4)) {
+ 	error(_("partition restore file has wrong size - not restoring\n"));
+ 	return 0;
+     }
+@@ -390,17 +338,17 @@
+     }
+ 
+     ss0 = ss;
+-    ct = statbuf.st_size/516;
++    ct = statbuf.st_size/(sector_size + 4);
+     while(ct--) {
+ 	sno = chars_to_ulong(ss);
+ 	if (!sseek(dev, fdout, sno))
+ 	  return 0;
+-	if (write(fdout, ss+4, 512) != 512) {
++	if (write(fdout, ss+4, sector_size) != sector_size) {
+ 	    perror(dev);
+ 	    error(_("error writing sector %lu on %s\n"), sno, dev);
+ 	    return 0;
+ 	}
+-	ss += 516;
++	ss += sector_size + 4;
+     }
+     free(ss0);
+ 
+@@ -440,6 +388,22 @@
+ 	unsigned long start;
+ } B, F, U;
+ 
++static int linux_version_code(void);
++#define MAKE_VERSION(p,q,r)     (65536*(p) + 256*(q) + (r))
++
++static void
++get_sectorsize(int fd) {
++    if (!user_set_sector_size &&
++	linux_version_code() >= MAKE_VERSION(2,3,3)) {
++	int arg;
++	if (ioctl(fd, BLKSSZGET, &arg) == 0)
++	    sector_size = arg;
++	if (sector_size != DEFAULT_SECTOR_SIZE)
++	    printf(_("# Note: sector size is %d (not %d)\n"),
++		   sector_size, DEFAULT_SECTOR_SIZE);
++    }
++}
++
+ static struct geometry
+ get_geometry(char *dev, int fd, int silent) {
+     struct hd_geometry g;
+@@ -447,6 +411,8 @@
+     unsigned long long sectors;
+     struct geometry R;
+ 
++    get_sectorsize(fd);
++
+     if (ioctl(fd, HDIO_GETGEO, &g)) {
+ 	g.heads = g.sectors = g.cylinders = g.start = 0;
+ 	if (!silent)
+@@ -639,25 +605,133 @@
+ #define BSD_PARTITION		0xa5
+ #define NETBSD_PARTITION	0xa9
+ 
+-/* List of partition types now in i386_sys_types.c */
++/* List of partition types */
++
++struct systypes {
++	const char *name;
++};
++
++static const struct systypes i386_sys_types[] = {
++	{ "\x00" "Empty" },
++	{ "\x01" "FAT12" },
++	{ "\x04" "FAT16 <32M" },
++	{ "\x05" "Extended" },         /* DOS 3.3+ extended partition */
++	{ "\x06" "FAT16" },            /* DOS 16-bit >=32M */
++	{ "\x07" "HPFS/NTFS" },        /* OS/2 IFS, eg, HPFS or NTFS or QNX */
++	{ "\x0a" "OS/2 Boot Manager" },/* OS/2 Boot Manager */
++	{ "\x0b" "Win95 FAT32" },
++	{ "\x0c" "Win95 FAT32 (LBA)" },/* LBA really is 'Extended Int 13h' */
++	{ "\x0e" "Win95 FAT16 (LBA)" },
++	{ "\x0f" "Win95 Ext'd (LBA)" },
++	{ "\x11" "Hidden FAT12" },
++	{ "\x12" "Compaq diagnostics" },
++	{ "\x14" "Hidden FAT16 <32M" },
++	{ "\x16" "Hidden FAT16" },
++	{ "\x17" "Hidden HPFS/NTFS" },
++	{ "\x1b" "Hidden Win95 FAT32" },
++	{ "\x1c" "Hidden Win95 FAT32 (LBA)" },
++	{ "\x1e" "Hidden Win95 FAT16 (LBA)" },
++	{ "\x3c" "PartitionMagic recovery" },
++	{ "\x41" "PPC PReP Boot" },
++	{ "\x42" "SFS" },
++	{ "\x63" "GNU HURD or SysV" }, /* GNU HURD or Mach or Sys V/386 (such as ISC UNIX) */
++	{ "\x80" "Old Minix" },        /* Minix 1.4a and earlier */
++	{ "\x81" "Minix / old Linux" },/* Minix 1.4b and later */
++	{ "\x82" "Linux swap" },       /* also Solaris */
++	{ "\x83" "Linux" },
++	{ "\x84" "OS/2 hidden C: drive" },
++	{ "\x85" "Linux extended" },
++	{ "\x86" "NTFS volume set" },
++	{ "\x87" "NTFS volume set" },
++	{ "\x8e" "Linux LVM" },
++	{ "\x9f" "BSD/OS" },           /* BSDI */
++	{ "\xa0" "IBM Thinkpad hibernation" },
++	{ "\xa5" "FreeBSD" },          /* various BSD flavours */
++	{ "\xa6" "OpenBSD" },
++	{ "\xa8" "Darwin UFS" },
++	{ "\xa9" "NetBSD" },
++	{ "\xab" "Darwin boot" },
++	{ "\xb7" "BSDI fs" },
++	{ "\xb8" "BSDI swap" },
++	{ "\xbe" "Solaris boot" },
++	{ "\xeb" "BeOS fs" },
++	{ "\xee" "EFI GPT" },          /* Intel EFI GUID Partition Table */
++	{ "\xef" "EFI (FAT-12/16/32)" },/* Intel EFI System Partition */
++	{ "\xf0" "Linux/PA-RISC boot" },/* Linux/PA-RISC boot loader */
++	{ "\xf2" "DOS secondary" },    /* DOS 3.3+ secondary */
++	{ "\xfd" "Linux raid autodetect" },/* New (2.2.x) raid partition with
++						autodetect using persistent
++						superblock */
++#if 0 /* ENABLE_WEIRD_PARTITION_TYPES */
++	{ "\x02" "XENIX root" },
++	{ "\x03" "XENIX usr" },
++	{ "\x08" "AIX" },              /* AIX boot (AIX -- PS/2 port) or SplitDrive */
++	{ "\x09" "AIX bootable" },     /* AIX data or Coherent */
++	{ "\x10" "OPUS" },
++	{ "\x18" "AST SmartSleep" },
++	{ "\x24" "NEC DOS" },
++	{ "\x39" "Plan 9" },
++	{ "\x40" "Venix 80286" },
++	{ "\x4d" "QNX4.x" },
++	{ "\x4e" "QNX4.x 2nd part" },
++	{ "\x4f" "QNX4.x 3rd part" },
++	{ "\x50" "OnTrack DM" },
++	{ "\x51" "OnTrack DM6 Aux1" }, /* (or Novell) */
++	{ "\x52" "CP/M" },             /* CP/M or Microport SysV/AT */
++	{ "\x53" "OnTrack DM6 Aux3" },
++	{ "\x54" "OnTrackDM6" },
++	{ "\x55" "EZ-Drive" },
++	{ "\x56" "Golden Bow" },
++	{ "\x5c" "Priam Edisk" },
++	{ "\x61" "SpeedStor" },
++	{ "\x64" "Novell Netware 286" },
++	{ "\x65" "Novell Netware 386" },
++	{ "\x70" "DiskSecure Multi-Boot" },
++	{ "\x75" "PC/IX" },
++	{ "\x93" "Amoeba" },
++	{ "\x94" "Amoeba BBT" },       /* (bad block table) */
++	{ "\xa7" "NeXTSTEP" },
++	{ "\xbb" "Boot Wizard hidden" },
++	{ "\xc1" "DRDOS/sec (FAT-12)" },
++	{ "\xc4" "DRDOS/sec (FAT-16 < 32M)" },
++	{ "\xc6" "DRDOS/sec (FAT-16)" },
++	{ "\xc7" "Syrinx" },
++	{ "\xda" "Non-FS data" },
++	{ "\xdb" "CP/M / CTOS / ..." },/* CP/M or Concurrent CP/M or
++					Concurrent DOS or CTOS */
++	{ "\xde" "Dell Utility" },     /* Dell PowerEdge Server utilities */
++	{ "\xdf" "BootIt" },           /* BootIt EMBRM */
++	{ "\xe1" "DOS access" },       /* DOS access or SpeedStor 12-bit FAT
++					extended partition */
++	{ "\xe3" "DOS R/O" },          /* DOS R/O or SpeedStor */
++	{ "\xe4" "SpeedStor" },        /* SpeedStor 16-bit FAT extended
++					partition < 1024 cyl. */
++	{ "\xf1" "SpeedStor" },
++	{ "\xf4" "SpeedStor" },        /* SpeedStor large partition */
++	{ "\xfe" "LANstep" },          /* SpeedStor >1024 cyl. or LANstep */
++	{ "\xff" "BBT" },              /* Xenix Bad Block Table */
++#endif
++	{ 0 }
++};
+ 
+ static const char *
+ sysname(unsigned char type) {
+-    struct systypes *s;
++    int i;
+ 
+-    for (s = i386_sys_types; s->name; s++)
+-      if (s->type == type)
+-	return _(s->name);
++    for (i = 0; i386_sys_types[i].name; i++)
++      if ((unsigned char)i386_sys_types[i].name[0] == type)
++	return i386_sys_types[i].name + 1;
+     return _("Unknown");
+ }
+ 
+ static void
+ list_types(void) {
+-    struct systypes *s;
++    int i;
+ 
+     printf(_("Id  Name\n\n"));
+-    for (s = i386_sys_types; s->name; s++)
+-      printf("%2x  %s\n", s->type, _(s->name));
++    for (i = 0; i386_sys_types[i].name; i++)
++      printf("%2x  %s\n", (unsigned char)i386_sys_types[i].name[0],
++	     i386_sys_types[i].name + 1);
+ }
+ 
+ static int
+@@ -945,8 +1019,8 @@
+ 	}
+ 	/* fall through */
+       case F_SECTOR:
+-	printf(_("Units = sectors of 512 bytes, counting from %d\n\n"),
+-	       increment);
++	printf(_("Units = sectors of %d  bytes, counting from %d\n\n"),
++	       sector_size, increment);
+ 	printf(_("   Device Boot    Start       End   #sectors  Id  System\n"));
+ 	break;
+       case F_BLOCK:
+@@ -1501,8 +1575,6 @@
+ 	z->partno = pno;
+ }
+ 
+-#define MAKE_VERSION(p,q,r)     (65536*(p) + 256*(q) + (r))
+-
+ static int
+ linux_version_code(void) {
+         struct utsname my_utsname;
+@@ -1730,12 +1802,12 @@
+ 	eof = 1;
+ 	return RD_EOF;
+     }
+-    if (!(lp = index(lp, '\n')))
++    if (!(lp = strchr(lp, '\n')))
+       fatal(_("long or incomplete input line - quitting\n"));
+     *lp = 0;
+ 
+     /* remove comments, if any */
+-    if ((lp = index(line+2, '#')) != 0)
++    if ((lp = strchr(line+2, '#')) != 0)
+       *lp = 0;
+ 
+     /* recognize a few commands - to be expanded */
+@@ -1745,7 +1817,7 @@
+     }
+ 
+     /* dump style? - then bad input is fatal */
+-    if ((ip = index(line+2, ':')) != 0) {
++    if ((ip = strchr(line+2, ':')) != 0) {
+ 	struct dumpfld *d;
+ 
+       nxtfld:
+@@ -2299,8 +2371,7 @@
+  */
+ 
+ static void version(void) {
+-    printf("%s %s %s (aeb@cwi.nl, %s) from util-linux-"
+-	   UTIL_LINUX_VERSION "\n",
++    printf("%s %s %s (aeb@cwi.nl, %s)\n",
+ 	   PROGNAME, _("version"), VERSION, DATE);
+ }
+ 
+@@ -2326,6 +2397,8 @@
+     puts (_("    -v [or --version]:   print version"));
+     puts (_("    -? [or --help]:      print this message"));
+     puts (_("dangerous options:"));
++    puts (_("    -b sectorsize : Specify the sector size of the disk. Valid values\n"
++	    "                                               are 512, 1024, or 2048"));
+     puts (_("    -g [or --show-geometry]: print the kernel's idea of the geometry"));
+     puts (_("    -G [or --show-pt-geometry]: print geometry guessed from the partition table"));
+     puts (_("    -x [or --show-extended]: also list extended partitions on output\n"
+@@ -2355,12 +2428,13 @@
+     exit(1);
+ }
+ 
+-static char short_opts[] = "cdfgilnqsu:vx?1A::C:DGH:I:LN:O:RS:TU::V";
++static char short_opts[] = "b:cdfgilnqsu:vx?1A::C:DGH:I:LN:O:RS:TU::V";
+ 
+ #define PRINT_ID 0400
+ #define CHANGE_ID 01000
+ 
+ static const struct option long_opts[] = {
++    { "sector-size",	  required_argument, NULL, 'b' },
+     { "change-id",	  no_argument, NULL, 'c' + CHANGE_ID },
+     { "print-id",	  no_argument, NULL, 'c' + PRINT_ID },
+     { "id",		  no_argument, NULL, 'c' },
+@@ -2492,8 +2566,10 @@
+ 
+ unsigned long long total_size;
+ 
++int sfdisk_main(int argc, char **argv);
++
+ int
+-main(int argc, char **argv) {
++sfdisk_main(int argc, char **argv) {
+     char *progn;
+     int c;
+     char *dev;
+@@ -2508,13 +2584,9 @@
+     char *activatearg = 0;
+     char *unhidearg = 0;
+ 
+-    setlocale(LC_ALL, "");
+-    bindtextdomain(PACKAGE, LOCALEDIR);
+-    textdomain(PACKAGE);
+-
+     if (argc < 1)
+       fatal(_("no command?\n"));
+-    if ((progn = rindex(argv[0], '/')) == NULL)
++    if ((progn = strrchr(argv[0], '/')) == NULL)
+       progn = argv[0];
+     else
+       progn++;
+@@ -2529,6 +2601,15 @@
+ 
+     while ((c = getopt_long (argc, argv, short_opts, long_opts, NULL)) != -1) {
+ 	switch (c) {
++	  case 'b':
++	    sector_size = atoi(optarg);
++	    if (sector_size != 512 && sector_size != 1024 &&
++		sector_size != 2048) {
++		usage();
++		break;
++	    }
++	    user_set_sector_size = 1;
++	    break;
+ 	  case 'f':
+ 	    force = 1; break;	/* does not imply quiet */
+ 	  case 'g':
+@@ -3095,8 +3176,8 @@
+     reread_disk_partition(dev, fd);
+     
+     warn(_("If you created or changed a DOS partition, /dev/foo7, say, then use dd(1)\n"
+-	 "to zero the first 512 bytes:  dd if=/dev/zero of=/dev/foo7 bs=512 count=1\n"
+-	 "(See fdisk(8).)\n"));
++	 "to zero the first %d bytes:  dd if=/dev/zero of=/dev/foo7 bs=%d count=1\n"
++	 "(See fdisk(8).)\n"), sector_size, sector_size);
+     
+     sync();			/* superstition */
+     sleep(3);

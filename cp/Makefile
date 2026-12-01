@@ -36,7 +36,8 @@
 #   programs  $(OUT)/confidential/sony/bin/<program>/*.o: Sony's programs of /confidential
 #             (confidential/Makefile), compiled against libsonyc's headers (lib/libsonyc),
 #             OpenSSL 0.9.8g's and zlib 1.2.3's (contrib/cp); bootprof, nblconfig, nblenv,
-#             battery_command and i2c linked against libsonyc.so, the others not yet
+#             all linked: against libsonyc.so, nblupdate with libz, cuiutil with libcrypto,
+#             dfcpm with the thread, C++ and math libraries
 #   libsonyc  $(OUT)/libsonyc/lib/libsonyc.so: the C library (lib/libsonyc/Makefile), NetBSD's,
 #             FreeBSD's and glibc's sources with Sony's changes and Sony's own, linked as the
 #             original was; the name service switch's lexer and parser are not in it yet
@@ -55,11 +56,14 @@
 #             loads to see the threads (lib/libsonythread_db/Makefile)
 #   libsonyld  $(OUT)/libsonyld/lib/sonyld.so: the dynamic linker, NetBSD's ld.elf_so with
 #             Sony's changes, linked against libsonyc's objects (lib/libsonyld/Makefile)
-#   rootfs    $(OUT)/rootfs: the root file system's other parts (rootfs/Makefile); so far
+#   rootfs    $(OUT)/rootfs: the root file system's other parts (rootfs/Makefile):
 #             /usr/lib/libz.so.1.2.3, zlib 1.2.3 (contrib/cp)
 #   openssl   $(OUT)/rootfs/usr/lib/libcrypto.so.0.9.8, libssl.so.0.9.8, ssl/engines, with
 #             pkgconfig, ssl/misc and /etc/ssl/openssl.cnf: OpenSSL 0.9.8g as Debian packaged
 #             it, with Sony's changes (rootfs/Makefile; after libsonydl and gcclibs)
+#   eeprom, etc  $(OUT)/rootfs/etc: the USB hub's EEPROM program and image, /etc's text files
+#   busybox   $(OUT)/rootfs/bin/busybox: BusyBox 1.4.2 with Sony's changes and configuration
+#             (rootfs/Makefile; built by BusyBox's makefiles with the make of its day)
 #   gcclibs   $(OUT)/gcclibs/lib/libsonygcc_s.so.1, libsonystdc++.so.6.0.8 and
 #             libsonysupc++.so.6.0.8: the compiler's runtime libraries, from GCC built again
 #             against libsonyc (toolchains/build-cp-gcc-libs.sh, after build-cp-gcc.sh)
@@ -175,7 +179,9 @@ programs: $(SSL_INCLUDE)/.installed libsonym libsonypthread startfiles-5022 root
 		STDCXX=$(wildcard $(OUT)/gcclibs/lib/libsonystdc++.so.6.0.8) \
 		PTHREAD=$(OUT)/libsonypthread/lib MATH=$(OUT)/libsonym/lib \
 		$(addprefix LIBGCC_A=,$(wildcard $(OUT)/gcclibs/lib/libgcc.a)) \
-		LIBZ=$(OUT)/rootfs/usr/lib/libz.so.1.2.3 ZLIB=$(OUT)/rootfs/usr/include
+		LIBZ=$(OUT)/rootfs/usr/lib/libz.so.1.2.3 ZLIB=$(OUT)/rootfs/usr/include \
+		LIBCRYPTO=$(wildcard $(OUT)/rootfs/usr/lib/libcrypto.so.0.9.8) \
+		CROSS_5022=$(CC_5022)/arm-sony-linux-gnueabi-dev-
 
 libsonyc:
 	$(MAKE) -C lib/libsonyc CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
@@ -226,10 +232,16 @@ openssl eeprom etc: libsonydl startfiles-5022
 		CROSS_5028=$(CC_5028)/arm-sony-linux-gnueabi-dev- O=$(OUT)/rootfs \
 		LIBC=$(OUT)/libsonyc START=$(START_5022) GCCLIBS=$(OUT)/gcclibs DL=$(OUT)/libsonydl
 
+# BusyBox's own makefiles need the make of their day (CP_MAKE)
+busybox: libsonydl libsonycrypt libsonym gcclibs startfiles-5022
+	$(MAKE) -C rootfs $@ CROSS_COMPILE=$(CC_5022)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/rootfs LIBC=$(OUT)/libsonyc START=$(START_5022) GCCLIBS=$(OUT)/gcclibs \
+		DL=$(OUT)/libsonydl CRYPT=$(OUT)/libsonycrypt M=$(OUT)/libsonym CP_MAKE=$(CP_MAKE)
+
 gcclibs: libsonyc libsonym libsonypthread
 	CP_OUT=$(OUT) PSP2_TOOLCHAINS=$(TC) bash $(R)/toolchains/build-cp-gcc-libs.sh
 
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db libsonyld gcclibs startfiles-5022 rootfs openssl eeprom etc clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db libsonyld gcclibs startfiles-5022 rootfs openssl eeprom etc busybox clean
