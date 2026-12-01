@@ -370,7 +370,7 @@ battery_update(unsigned int reading, unsigned int scale)
 			unsigned int minutes;
 
 			if (millivolts != 0) {
-				unsigned long long factor;
+				long long factor;
 
 				if (reading > 0x95)
 					factor = (38932000 - 51 * reading) / 10000;
