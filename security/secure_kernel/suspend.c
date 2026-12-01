@@ -60,11 +60,11 @@ void deriveSuspendKeyToSlot(uint32_t channel, const void *srcSeed16)
 	uint32_t status;
 
 	if (channel == 0u) {
-		dstKeySlot = 0x346u;
-		srcKeySlot = 0x22u;
+		dstKeySlot = 0x22u;
+		srcKeySlot = 0x346u;
 	} else {
-		dstKeySlot = 0x347u;
-		srcKeySlot = 0x23u;
+		dstKeySlot = 0x23u;
+		srcKeySlot = 0x347u;
 	}
 
 	dmac5StartCmd(channel, (void *)(uintptr_t)dstKeySlot, srcSeed16, 16u,

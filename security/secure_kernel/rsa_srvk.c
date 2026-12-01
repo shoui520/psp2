@@ -1,7 +1,7 @@
 /*
  * rsa_srvk.c: Bigmac AES-CBC / AES-CTR / AES-CMAC / SHA-256 / HMAC-SHA256
  * driver, MeP hardware Bignum modular exponentiation driver (0xe0040000), and
- * ASN.1 DER PKCS#1 v1.5 RSA signature verification (0x8064e0..0x80720b).
+ * ASN.1 DER PKCS#1 version 1.5 RSA signature verification (0x8064e0..0x80720b).
  *
  * Internal function and structure names are ours.
  */
@@ -147,10 +147,12 @@ int bigmacGetChannelStatus(const BigmacContext *ctx, uint32_t *outStatus)
 int bigmacWaitChannel(const BigmacContext *ctx)
 {
 	uint32_t ch = ctx->channel & 1u;
+	uint32_t st;
 
-	while ((BIGMAC->ch[ch].status & 1u) != 0u)
-		;
-	if (BIGMAC->ch[ch].status != 0u)
+	do {
+		st = BIGMAC->ch[ch].status;
+	} while ((st & 1u) != 0u);
+	if (st != 0u)
 		return (int)0x800f0005;
 	return 0;
 }
@@ -617,10 +619,11 @@ int bignumModExpStep(void *dst, const void *base,
 			dstPtr = (uint32_t *)dst + (outWords - 1u);
 			srcPtr = bnResult;
 			for (i = outWords; i != 0u; i--) {
-				uint32_t val = *srcPtr++;
-
-				*dstPtr-- = (val >> 24) | (val << 24) |
-					    ((val & 0xff00u) << 8) | ((val >> 8) & 0xff00u);
+				*dstPtr-- = (*srcPtr << 24) |
+					    ((*srcPtr & 0xff00u) << 8) |
+					    ((*srcPtr >> 8) & 0xff00u) |
+					    (*srcPtr >> 24);
+				srcPtr++;
 			}
 			return 0;
 		}

@@ -238,7 +238,7 @@ void skIntcInit(void);
 void skEnableSwiException(void);
 uint32_t skGetActiveIrqNumber(void);
 void skEnableAllIrqChannels(void);
-void skTriggerArmInterrupt(uint16_t code);
+void skTriggerArmInterrupt(uint32_t code);
 
 /* ============================================================================
  * main.c (0x8003d8..0x8004f3)
@@ -252,7 +252,7 @@ void __stack_chk_fail(uint32_t callerLp);
  * handler.c (0x8004f4..0x801055)
  * ============================================================================ */
 
-int sceSblSkLoadSecureModule(void);
+void sceSblSkLoadSecureModule(void);
 void sceSblSkHandlerCmdIrq(void);
 int sceSblSkHandlerSwi(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t swiNum);
 void *byteMemcpy(void *dst, const void *src, uint32_t size);
@@ -466,7 +466,7 @@ int aimgrIsTest(const uint8_t *cid);
 int aimgrIsDex(const uint8_t *cid);
 int aimgrIsTestSub4(const uint8_t *cid);
 int aimgrIsCexSub2(const uint8_t *cid);
-uint16_t aimgrExtractProductSubCode(const uint8_t *cid, uint32_t rawWord2);
+int32_t aimgrExtractProductSubCode(const uint8_t *cid, uint32_t rawWord2);
 int aimgrIsCexSub16Factory36(const uint8_t *cid);
 int aimgrIsRetailOrChord(const uint8_t *cid);
 int aimgrGetConsoleId(const uint8_t *rawCid, uint8_t *outCid);
@@ -475,15 +475,15 @@ int aimgrIsDolceHardware(void);
 int aimgrIsNotDolceHardware(void);
 int aimgrIsGenuineVshTarget(const uint8_t *cid);
 int aimgrIsValidProductTarget(const uint8_t *cid);
-uint16_t htole16Sk(uint16_t v);
-uint16_t le16tohSk(uint16_t v);
+uint32_t htole16Sk(uint32_t v);
+uint32_t le16tohSk(uint32_t v);
 uint32_t htole32Sk(uint32_t v);
 uint32_t le32tohSk(uint32_t v);
 uint64_t *htole64Sk(uint64_t *out, const uint64_t *in);
 uint64_t *le64tohSk(uint64_t *out, const uint64_t *in);
-int16_t bswap16Sk(uint16_t v);
-int16_t htobe16Sk(uint16_t v);
-int16_t be16tohSk(uint16_t v);
+int32_t bswap16Sk(uint32_t v);
+int32_t htobe16Sk(uint32_t v);
+int32_t be16tohSk(uint32_t v);
 uint32_t bswap32Sk(uint32_t v);
 uint32_t htobe32Sk(uint32_t v);
 uint32_t be32tohSk(uint32_t v);

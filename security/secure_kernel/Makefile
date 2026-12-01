@@ -24,7 +24,7 @@ DATA_MODEL := -mm
 CFLAGS = -mel -Os -mno-opts -fno-inline -fno-ipa-cp -fno-ipa-sra -fstack-protector -fno-merge-constants \
 	-fno-zero-initialized-in-bss $(DATA_MODEL) \
 	-std=gnu99 -Wall -fno-strict-aliasing -ffreestanding -fno-builtin -fno-toplevel-reorder \
-	-DSK_FW_VERSION=$(SK_FW_VERSION) \
+	-DSK_FW_VERSION=$(SK_FW_VERSION) -DSK_SVN_REV=\"$(SK_SVN_REV)\" \
 	-I../../sys/internal/include -I../../sys/internal/secure/sbl_smsched \
 	-I../../sys/sdk/target/include
 ASFLAGS := -mel

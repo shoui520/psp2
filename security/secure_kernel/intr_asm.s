@@ -165,6 +165,6 @@ skTriggerArmInterrupt:
 	syncm
 	erepeat	1f
 	lw	$2, ($3)
-	and3	$2, $2, 0xffff
-1:	beqz	$2, 2f
+1:	and3	$2, $2, 0xffff
+	beqz	$2, 2f
 2:	ret

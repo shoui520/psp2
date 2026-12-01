@@ -144,7 +144,7 @@ int sceSblACLibIsLoadable(const SceSkSmAuthContext *authCtx,
 	uint64_t hwVer;
 	uint32_t targetClass;
 	uint32_t modType;
-	uint32_t bitIdx;
+	int32_t bitIdx;
 	int modStatus;
 	int qafBit0;
 	int qaByte13Bit0;
@@ -165,9 +165,9 @@ int sceSblACLibIsLoadable(const SceSkSmAuthContext *authCtx,
 	if (authCtx == NULL || targetSelfInfo == NULL || srvkDesc == NULL)
 		return (int)0x800f0b16;
 
-	if (checkRangeInSkSram((uint32_t)(uintptr_t)authCtx, sizeof(*authCtx)) == 0 ||
-	    checkRangeInSkSram((uint32_t)(uintptr_t)targetSelfInfo, sizeof(*targetSelfInfo)) == 0 ||
-	    checkRangeInSkSram((uint32_t)(uintptr_t)srvkDesc, sizeof(*srvkDesc)) == 0) {
+	if (checkRangeInCmepSram((uint32_t)(uintptr_t)authCtx, sizeof(*authCtx)) == 0 ||
+	    checkRangeInCmepSram((uint32_t)(uintptr_t)targetSelfInfo, sizeof(*targetSelfInfo)) == 0 ||
+	    checkRangeInCmepSram((uint32_t)(uintptr_t)srvkDesc, sizeof(*srvkDesc)) == 0) {
 		skPanic("%08x\n", 1u);
 	}
 
@@ -179,9 +179,7 @@ int sceSblACLibIsLoadable(const SceSkSmAuthContext *authCtx,
 
 	/* Target hardware class capability check */
 	targetClass = (uint32_t)srvkGetTargetTypeClass();
-	if (!(targetClass == 4u &&
-	      ((authCtx->target.cap3[3] & 1u) != 0u ||
-	       (authCtx->target.cap3[3] & 2u) != 0u))) {
+	if (!(targetClass == 4u && (authCtx->target.cap3[3] & 3u) != 0u)) {
 		if (targetClass - 1u > 3u)
 			return (int)0x800f0b31;
 		bitIdx = s_aclibTargetCapBits[targetClass].bitIndex;

@@ -237,8 +237,8 @@ int checkMemoryRangeWithValidator(uint32_t addr, uint32_t size,
 		endAddr = addr;
 	}
 
-	if (validator(addr) == 0)
-		return 0;
+	if (validator(addr) != 0)
+		return 1;
 	return (validator(endAddr) != 0);
 }
 

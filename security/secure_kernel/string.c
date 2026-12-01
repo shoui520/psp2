@@ -75,12 +75,16 @@ int timingsafeBcmp(const void *b1, const void *b2, size_t len)
 /* 0x8072b8 (name ours): returns 0 if *a < *b, 1 if *a == *b, 2 if *a > *b */
 int cmpU64(const uint64_t *a, const uint64_t *b)
 {
-	uint64_t va = *a;
-	uint64_t vb = *b;
+	uint32_t hiA = (uint32_t)(*a >> 32);
+	uint32_t loA = (uint32_t)*a;
+	uint32_t hiB = (uint32_t)(*b >> 32);
+	uint32_t loB = (uint32_t)*b;
 
-	if (va > vb)
+	if (hiA < hiB)
+		return 0;
+	if (hiA > hiB)
 		return 2;
-	if (va == vb)
-		return 1;
-	return 0;
+	if (loA < loB)
+		return 0;
+	return (loA > loB) ? 2 : 1;
 }

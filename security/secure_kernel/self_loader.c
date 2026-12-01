@@ -1,5 +1,5 @@
 /*
- * self_loader.c: Secure Module (SM) Certified File (v3) / SELF header
+ * self_loader.c: Secure Module (SM) Certified File (version 3) / SELF header
  * authentication, metadata decryption, scatter-gather segment loading, and
  * authority / SELF auth info extraction (0x802926..0x804c3d).
  *
@@ -24,7 +24,7 @@
 _Static_assert(sizeof(SceSelfSegmentInfo) == 0x20, "SceSelfSegmentInfo");
 
 /* ============================================================================
- * Certified File (CF) v3 Metadata & Internal Structures (names ours)
+ * Certified File (CF) version 3 Metadata & Internal Structures (names ours)
  * ============================================================================ */
 
 typedef struct SceCfMetadataHeader {
@@ -333,7 +333,7 @@ int selfLoaderWrapperLoadSm(const SceSkLoadSmCmdArgs *cmdArgs, SceSkSmAuthContex
 
 	for (pIdx = 0u; pIdx < ehdr->e_phnum; pIdx++) {
 		const Elf32_Phdr *ph = &phdrs[pIdx];
-		uint32_t vaddr = ph->p_vaddr;
+		uint32_t vaddr = ph->p_paddr;
 		uint32_t filesz = ph->p_filesz;
 
 		if (ph->p_type == PT_LOAD && filesz != 0u) {
@@ -563,7 +563,7 @@ int cfProcessUnalignedSegmentBlock(CfSegmentDecryptState *state,
 	uint8_t *workBlock;
 	int status;
 
-	if (state == NULL || (lenLo & ~0xfu) != 0u || lenHi != 0u)
+	if (state == NULL || ((lenLo & ~0xfu) | lenHi) != 0u)
 		return (int)0x800f0616;
 
 	readOffset = state->curOffset;
@@ -784,13 +784,15 @@ int cfSegmentDecryptInit(CfSegmentDecryptState *state,
 	state->headLen = 0u;
 
 	if (sec->size != 0ULL) {
+		uint8_t *kp;
 		uint32_t hIdx;
 
 		if (sec->hashAlgorithm != 6u)
 			return (int)0x800f0625;
 
+		kp = cfGetMetadataKeyPool(ctx);
 		hIdx = sec->hashKeyIndex;
-		state->expectedDigest = cfGetMetadataKeyPool(ctx) + hIdx * 0x10u;
+		state->expectedDigest = kp + hIdx * 0x10u;
 		if (cfHmacSha256InitShortKey(&state->hmacCtx,
 				cfGetMetadataKeyPool(ctx) + (hIdx + 2u) * 0x10u,
 				0x20u) != 0) {
@@ -806,7 +808,7 @@ int cfSegmentDecryptInit(CfSegmentDecryptState *state,
 					cfGetMetadataKeyPool(ctx) + sec->ivIndex * 0x10u,
 					0x10u, copyDesc);
 			if (status != 0)
-				return status;
+				return (int)0x800f0605;
 		} else if (sec->encryptionAlgorithm == 1u) {
 			state->cipherKey = NULL;
 		} else {
@@ -884,8 +886,8 @@ int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 
 	scratchSize = ctx->scratchSize;
 	if (cfHdr->magic != 0x00454353u || cfHdr->version != 3u ||
-	    ((uint8_t)cfHdr->attribute & 0x40u) == 0u ||
-	    ((int8_t)(uint8_t)cfHdr->attribute < 0 && allowDevelopment == 0) ||
+	    (((const uint8_t *)ctx->scratchBuf)[8] & 0x40u) == 0u ||
+	    ((int8_t)((const uint8_t *)ctx->scratchBuf)[8] < 0 && allowDevelopment == 0) ||
 	    cfHdr->category != expectedCategory) {
 		return (int)0x800f0624;
 	}
@@ -1247,6 +1249,13 @@ int cfStreamSegmentUpdateRange(CfSegmentDecryptState *state,
 		return (int)0x800f0616;
 	}
 
+	state->readCb = readCb;
+	state->readCbArg = readCbArg;
+	state->doneCb = doneCb;
+	state->doneCbArg = doneCbArg;
+	state->curOffset = reqOff;
+	state->remSize = reqSize;
+
 	return cfSegmentDecryptUpdate(state, &reqOff, &reqSize,
 			readCb, readCbArg, doneCb, doneCbArg);
 }
@@ -1263,7 +1272,6 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 	uint32_t segInfoOff;
 	uint32_t sceVerOff;
 	uint32_t ctrlInfoOff;
-	uint32_t ctrlInfoSize;
 	const uint8_t *base;
 	const Elf32_Ehdr *ehdr;
 	uint32_t phnum;
@@ -1318,7 +1326,7 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 	}
 
 	ctrlInfoOff = extHdr[14];
-	if (ctrlInfoOff != 0u || extHdr[15] != 0u) {
+	if (*(const uint64_t *)&extHdr[14] != 0ULL) {
 		if ((ctrlInfoOff & 0xfu) != 0u || extHdr[15] != 0u ||
 		    ctrlInfoOff > maxExtEnd || ctrlInfoOff + 0x10u < ctrlInfoOff ||
 		    ctrlInfoOff + 0x10u > maxExtEnd || ctrlInfoOff <= 0x7fu) {
@@ -1342,26 +1350,28 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 
 	phdrOff = extHdr[6];
 	fixedHdrOverhead = 0xb0u;
-	if (phdrOff != 0u || extHdr[7] != 0u) {
+	if (*(const uint64_t *)&extHdr[6] != 0ULL) {
+		uint32_t alignedPhdrSize = (phdrTableSize + 0xfu) & ~0xfu;
+
 		if ((phdrOff & 0xfu) != 0u || extHdr[7] != 0u || phdrOff > maxExtEnd ||
-		    phdrTableSize + 0xfu < phdrTableSize || phdrTableSize > metaOffset ||
-		    phdrTableSize + phdrOff < phdrTableSize ||
-		    phdrTableSize + phdrOff > maxExtEnd || phdrOff <= 0x7fu) {
+		    phdrTableSize + 0xfu < phdrTableSize ||
+		    alignedPhdrSize > metaOffset ||
+		    alignedPhdrSize + phdrOff < alignedPhdrSize ||
+		    alignedPhdrSize + phdrOff > maxExtEnd || phdrOff <= 0x7fu) {
 			return (int)0x800f0624;
 		}
-		fixedHdrOverhead = phdrTableSize + 0xb0u;
+		fixedHdrOverhead = alignedPhdrSize + 0xb0u;
 	}
 
-	ctrlInfoSize = extHdr[16];
 	{
 		uint32_t verExtra = *(const uint32_t *)(base + sceVerOff + 4u);
-		uint64_t totalExt = (uint64_t)ctrlInfoSize + 0x10ULL +
+		uint64_t ctrlInfo64 = *(const uint64_t *)&extHdr[16];
+		uint64_t totalExt = (ctrlInfo64 + 0x10ULL) +
 				    (uint64_t)phdrTableSize +
 				    (uint64_t)verExtra * 0x30ULL +
 				    (uint64_t)fixedHdrOverhead;
 
-		if ((totalExt >> 32) != 0ULL || extHdr[17] != 0u ||
-		    (uint32_t)totalExt > metaOffset || ctrlInfoSize > metaOffset) {
+		if (totalExt > (uint64_t)metaOffset || ctrlInfo64 > (uint64_t)metaOffset) {
 			return (int)0x800f0624;
 		}
 	}
@@ -1434,7 +1444,7 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 				curCtrlOff += entrySize;
 				if (curCtrlOff > totalCtrlSize)
 					return (int)0x800f0624;
-				if (ci[2] == 0u && ci[3] == 0u)
+				if (*(const uint64_t *)&ci[2] == 0ULL)
 					break;
 			}
 			if (curCtrlOff != totalCtrlSize)
@@ -1456,7 +1466,7 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 
 			if (ohType == 2u) {
 				nextOptOff = curOptOff + 0x110u;
-			} else if (ohType == 1u || ohType == 3u) {
+			} else if (ohType == 3u || ohType == 1u) {
 				nextOptOff = curOptOff + 0x30u;
 			} else {
 				return (int)0x800f0624;
@@ -1465,7 +1475,7 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 			if (nextOptOff < curOptOff || nextOptOff > optHdrSize)
 				return (int)0x800f0624;
 			curOptOff = nextOptOff;
-			if (oh[2] == 0u && oh[3] == 0u)
+			if (*(const uint64_t *)&oh[2] == 0ULL)
 				break;
 		}
 		if (curOptOff != optHdrSize)
@@ -1501,19 +1511,15 @@ int selfGetElfHeader(const SelfAuthContext *ctx, const void **outEhdr)
 int selfGetProgramHeaders(const SelfAuthContext *ctx, const void **outPhdrs)
 {
 	const uint8_t *base;
-	uint32_t phdrOffLo;
-	uint32_t phdrOffHi;
 
 	if (ctx == NULL || outPhdrs == NULL)
 		return (int)0x800f0616;
 
 	base = (const uint8_t *)ctx->scratchBuf;
-	phdrOffLo = *(const uint32_t *)(base + 0x48u);
-	phdrOffHi = *(const uint32_t *)(base + 0x4cu);
-	if (phdrOffLo == 0u && phdrOffHi == 0u)
+	if (*(const uint64_t *)(base + 0x48u) == 0ULL)
 		return (int)0x800f0602;
 
-	*outPhdrs = base + phdrOffLo;
+	*outPhdrs = base + *(const uint32_t *)(base + 0x48u);
 	return 0;
 }
 
@@ -1574,17 +1580,25 @@ int selfFindControlInfo(const SelfAuthContext *ctx, const uint8_t **outCtrlInfo,
 			*outCtrlInfo = ctrlBase + (uint32_t)curOff;
 			return 0;
 		}
-		if (ciType == 5u || ciType == 6u)
+		if (ciType == 5u) {
 			entrySize = 0x110u;
-		else if (ciType == 4u || ciType == 7u)
+		} else if (ciType > 5u) {
+			if (ciType == 6u)
+				entrySize = 0x110u;
+			else if (ciType == 7u)
+				entrySize = 0x50u;
+			else
+				return (int)0x800f0624;
+		} else if (ciType == 4u) {
 			entrySize = 0x50u;
-		else
+		} else {
 			return (int)0x800f0624;
+		}
 
 		curOff += entrySize;
 		if (curOff > totalCtrlSize)
 			return (int)0x800f0624;
-		if (ci[2] == 0u && ci[3] == 0u)
+		if (*(const uint64_t *)&ci[2] == 0ULL)
 			break;
 	}
 
@@ -1616,7 +1630,7 @@ int selfFindExtHeader(const SelfAuthContext *ctx, const uint8_t **outExtHdr,
 		}
 		if (ohType == 2u) {
 			nextOff = curOff + 0x110u;
-		} else if (ohType == 1u || ohType == 3u) {
+		} else if (ohType == 3u || ohType == 1u) {
 			nextOff = curOff + 0x30u;
 		} else {
 			return (int)0x800f0624;
@@ -1625,7 +1639,7 @@ int selfFindExtHeader(const SelfAuthContext *ctx, const uint8_t **outExtHdr,
 		if (nextOff < curOff || nextOff > optHdrSize)
 			return (int)0x800f0624;
 		curOff = nextOff;
-		if (oh[2] == 0u && oh[3] == 0u)
+		if (*(const uint64_t *)&oh[2] == 0ULL)
 			break;
 	}
 
@@ -1692,11 +1706,14 @@ int selfExtractKblParam(const SelfAuthContext *ctx,
 	}
 	memcpy(outAuth->cap3, capSrc, 32u);
 
-	if ((int8_t)((const uint8_t *)ctx->scratchBuf)[8] < 0 ||
-	    selfFindControlInfo(ctx, &ctrlInfo7, 7u) != 0) {
-		memset(outAuth->sharedSecret0, 0, 16u);
-	} else {
-		memcpy(outAuth->sharedSecret0, ctrlInfo7 + 0x10u, 16u);
+	{
+		int ctrlRc = selfFindControlInfo(ctx, &ctrlInfo7, 7u);
+
+		if ((int8_t)((const uint8_t *)ctx->scratchBuf)[8] < 0 || ctrlRc != 0) {
+			memset(outAuth->sharedSecret0, 0, 16u);
+		} else {
+			memcpy(outAuth->sharedSecret0, ctrlInfo7 + 0x10u, 16u);
+		}
 	}
 	return 0;
 }
@@ -1706,6 +1723,7 @@ int selfExtractSelfAuthInfo(const SelfAuthContext *ctx, SceSkSelfAuthInfo *outIn
 {
 	const uint8_t *appInfo = NULL;
 	const uint8_t *ctrlInfo = NULL;
+	int ctrlRc;
 
 	outInfo->size = 0x80u;
 	outInfo->version = 1u;
@@ -1716,15 +1734,19 @@ int selfExtractSelfAuthInfo(const SelfAuthContext *ctx, SceSkSelfAuthInfo *outIn
 	outInfo->programVersion = *(const uint64_t *)(appInfo + 0x10u);
 
 	if ((int8_t)((const uint8_t *)ctx->scratchBuf)[8] < 0) {
-		uint32_t socVer;
+		union {
+			uint8_t b[4];
+			uint32_t w;
+		} socVer;
 
 		memset(outInfo->digest, 0, 32u);
-		socVer = (uint32_t)REG8(0xe00621c0u) |
-			 ((uint32_t)REG8(0xe00621c1u) << 8) |
-			 ((uint32_t)REG8(0xe00621c2u) << 16) |
-			 ((uint32_t)REG8(0xe00621c3u) << 24);
-		outInfo->requiredSysVersion = ((uint64_t)(socVer >> 16) << 32) |
-					      (uint64_t)(socVer << 16);
+		socVer.w = 0u;
+		socVer.b[0] = REG8(0xe00621c0u);
+		socVer.b[1] = REG8(0xe00621c1u);
+		socVer.b[2] = REG8(0xe00621c2u);
+		socVer.b[3] = REG8(0xe00621c3u);
+		outInfo->requiredSysVersion = ((uint64_t)(socVer.w >> 16) << 32) |
+					      (uint64_t)(socVer.w << 16);
 	} else {
 		if (selfFindControlInfo(ctx, &ctrlInfo, 4u) != 0)
 			return (int)0x800f0616;
@@ -1732,8 +1754,8 @@ int selfExtractSelfAuthInfo(const SelfAuthContext *ctx, SceSkSelfAuthInfo *outIn
 		outInfo->requiredSysVersion = *(const uint64_t *)(ctrlInfo + 0x48u);
 	}
 
-	if ((int8_t)((const uint8_t *)ctx->scratchBuf)[8] < 0 ||
-	    selfFindControlInfo(ctx, &ctrlInfo, 7u) != 0) {
+	ctrlRc = selfFindControlInfo(ctx, &ctrlInfo, 7u);
+	if ((int8_t)((const uint8_t *)ctx->scratchBuf)[8] < 0 || ctrlRc != 0) {
 		memset(outInfo->sharedSecret[0], 0, 16u);
 		memset(outInfo->sharedSecret[1], 0, 16u);
 		memset(outInfo->sharedSecret[2], 0, 16u);

@@ -95,8 +95,8 @@ skClearIcacheCfgBits:
 skWipeSramAndSleep:
 	repeat	$1, 1f
 	nop
-	sw	$3, ($0)
-1:	add	$0, 4
+1:	sw	$3, ($0)
+	add	$0, 4
 	xor	$0, $0
 	xor	$1, $1
 	xor	$2, $2
@@ -260,7 +260,6 @@ __stack_chk_fail_local:
 	ldc	$1, $lp
 	bsr	__stack_chk_fail
 	ret
-	nop
 
 	/*
 	 * __do_global_ctors (0x800220)

@@ -52,9 +52,9 @@ uint32_t getSocRevisionCached(void)
 }
 
 /* 0x80055e (name ours) */
-void triggerArmInterrupt(uint16_t code)
+void triggerArmInterrupt(uint32_t code)
 {
-	REG32(0xe0000000u) = (uint32_t)code;
+	REG32(0xe0000000u) = code & 0xffffu;
 	(void)REG32(0xe0000000u);
 	__asm__ volatile ("nop\n\tsyncm" ::: "memory");
 
@@ -156,7 +156,7 @@ void cmdStopSmImmediate(void)
 }
 
 /* 0x800736 (name ours) */
-void cleanupFailedSmLoad(uint16_t errCode)
+void cleanupFailedSmLoad(uint32_t errCode)
 {
 	clearSmRegionSram();
 	triggerArmInterrupt(errCode);
@@ -214,7 +214,7 @@ void cmdSetDebugLogBuffer(void)
 	setDebugLogBufferAddr(logDesc.addr);
 	setDebugLogBufferSize(logDesc.size);
 	triggerArmInterrupt(0x0001u);
-	skDebugPrintf("rev %s\n", "6862");
+	skDebugPrintf("rev %s\n", SK_SVN_REV);
 }
 
 /* 0x800846 (name ours) */
@@ -332,7 +332,7 @@ static inline __attribute__((always_inline)) void sceSblSkRunSecureModule(void)
 }
 
 /* 0x800970 (Sony name) */
-int sceSblSkLoadSecureModule(void)
+void sceSblSkLoadSecureModule(void)
 {
 	SceSkLoadSmCmdArgs cmdArgs;
 	SceSkSmAuthContext authCtx;
@@ -345,7 +345,7 @@ int sceSblSkLoadSecureModule(void)
 	    checkRangeInAnyDram(cmdArgs.returnStatusPaddr, 4u) == 0 ||
 	    checkRangeInAnyDram(cmdArgs.rangesPaddr, 8u) == 0) {
 		triggerArmInterrupt(0x8016u);
-		return 0;
+		return;
 	}
 
 	setSkState(4u);
@@ -357,14 +357,13 @@ int sceSblSkLoadSecureModule(void)
 	res = selfLoaderWrapperLoadSm(&cmdArgs, &authCtx);
 	if (res != 1) {
 		cleanupFailedSmLoad((uint16_t)(((uint32_t)res & 0xffu) | 0x8000u));
-		return res;
+		return;
 	}
 
 	setSmReturnStatusAddr(cmdArgs.returnStatusPaddr);
 	setSkState(5u);
 	triggerArmInterrupt(0x0103u);
 	sceSblSkRunSecureModule();
-	return res;
 }
 
 /* 0x800aa6 (name ours) */
@@ -516,7 +515,7 @@ void sceSblSkHandlerCmdIrq(void)
 		handlerFn = cmdSuspendSm;
 		break;
 	case 0x500201u:
-		handlerFn = (void (*)(void))sceSblSkLoadSecureModule;
+		handlerFn = sceSblSkLoadSecureModule;
 		break;
 	default:
 		triggerArmInterrupt(0x802au);

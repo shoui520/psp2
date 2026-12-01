@@ -35,7 +35,7 @@ int sceSblSkMain(void)
 
 		do {
 			armHandshakeVal = REG32(0xe0000010u);
-		} while ((armHandshakeVal & 1u) != 0u);
+		} while ((armHandshakeVal & 1u) == 0u);
 
 		setSkState(2u);
 		commBufAddr = armHandshakeVal & ~3u;

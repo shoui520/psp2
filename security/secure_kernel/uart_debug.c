@@ -163,43 +163,57 @@ int vsnprintfCore(char **bufPtr, size_t size, const char *fmt, va_list ap)
 		int i;
 
 		if (*fmt != '%') {
-			written += bufPutChar(bufPtr, &rem, size, (uint8_t)*fmt);
+			written += bufPutChar(bufPtr, &rem, size, *fmt);
 			if (*fmt != '\0')
 				fmt++;
 			continue;
 		}
 
 		for (;;) {
-			char c;
-
 			fmt++;
-			c = *fmt;
-			if (c == '-') {
+			switch (*fmt) {
+			case '-':
 				flags |= 0x01u;
-			} else if (c == '+') {
+				continue;
+			case '+':
 				flags |= 0x02u;
-			} else if (c == '0') {
+				continue;
+			case '0':
 				flags |= 0x04u;
-			} else if (c == ' ') {
+				continue;
+			case ' ':
 				flags |= 0x08u;
-			} else if (c == '#') {
+				continue;
+			case '#':
 				flags |= 0x10u;
-			} else if (c >= '1' && c <= '9') {
+				continue;
+			case '1':
+			case '2':
+			case '3':
+			case '4':
+			case '5':
+			case '6':
+			case '7':
+			case '8':
+			case '9': {
 				int w = 0;
 
-				while (*fmt >= '0' && *fmt <= '9') {
+				do {
 					w = w * 10 + (*fmt - '0');
 					fmt++;
-				}
+				} while (*fmt >= '0' && *fmt <= '9');
 				width = w;
 				if (*fmt == '\0')
 					goto fmt_done;
 				fmt--;
-			} else if (c == '*') {
+				continue;
+			}
+			case '*':
 				width = va_arg(ap, int);
 				if (width < 0)
 					width = -1;
-			} else if (c == '.') {
+				continue;
+			case '.':
 				flags |= 0x20u;
 				fmt++;
 				if (*fmt == '*') {
@@ -207,173 +221,182 @@ int vsnprintfCore(char **bufPtr, size_t size, const char *fmt, va_list ap)
 					if (prec < 0)
 						prec = -1;
 				} else {
-					int p = 0;
+					uint32_t p = 0u;
 
 					while (*fmt >= '0' && *fmt <= '9') {
-						p = p * 10 + (*fmt - '0');
+						p = p * 10u + (uint32_t)(*fmt - '0');
 						fmt++;
 					}
 					if (*fmt == '\0')
 						goto fmt_done;
-					if (p < 0)
-						p = -1;
-					prec = p;
+					if ((int)p < 0)
+						p = (uint32_t)-1;
+					prec = (int)p;
 					fmt--;
 				}
-			} else if (c == 'l') {
-				flags |= 0x40u;
-			} else if (c == 'h') {
-				flags |= 0x80u;
-			} else {
-				break;
-			}
-		}
-
-		if (*fmt == 'o') {
-			uint64_t val;
-			char *p;
-
-			if ((flags & 0x40u) != 0u)
-				val = va_arg(ap, uint64_t);
-			else if ((flags & 0x80u) != 0u)
-				val = (uint16_t)va_arg(ap, uint32_t);
-			else
-				val = va_arg(ap, uint32_t);
-
-			p = &convBuf[63];
-			if (val == 0ULL) {
-				if ((flags & 0x20u) == 0u || prec != 0)
-					*p-- = '0';
-			} else {
-				do {
-					*p-- = (char)('0' + ((uint32_t)val & 7u));
-					val >>= 3;
-				} while (val != 0ULL);
-				if ((flags & 0x10u) != 0u)
-					*p-- = '0';
-			}
-			strPtr = p + 1;
-			strLen = (int)(&convBuf[63] - p);
-			prefixLen = 0;
-		} else if (*fmt == 'x' || *fmt == 'X') {
-			const char *digits;
-			uint64_t val;
-			char *p;
-
-			if (*fmt == 'X') {
-				if ((flags & 0x10u) != 0u) {
-					prefixBuf[0] = '0';
-					prefixBuf[1] = 'X';
-					prefixLen = 2;
-				} else {
-					prefixLen = 0;
-				}
-				digits = "0123456789ABCDEF";
-			} else {
-				if ((flags & 0x10u) != 0u) {
-					prefixBuf[0] = '0';
-					prefixBuf[1] = *fmt;
-					prefixLen = 2;
-				} else {
-					prefixLen = 0;
-				}
-				digits = "0123456789abcdef";
-			}
-
-			if ((flags & 0x40u) != 0u)
-				val = va_arg(ap, uint64_t);
-			else if ((flags & 0x80u) != 0u)
-				val = (uint16_t)va_arg(ap, uint32_t);
-			else
-				val = va_arg(ap, uint32_t);
-
-			p = &convBuf[63];
-			if (val == 0ULL) {
-				if ((flags & 0x20u) == 0u || prec != 0)
-					*p-- = '0';
-				prefixLen = 0;
-			} else {
-				do {
-					*p-- = digits[(uint32_t)val & 0xfu];
-					val >>= 4;
-				} while (val != 0ULL);
-			}
-			strPtr = p + 1;
-			strLen = (int)(&convBuf[63] - p);
-		} else if (*fmt == 's') {
-			strPtr = va_arg(ap, const char *);
-			if (strPtr == NULL) {
-				(void)bufPutChar(bufPtr, &rem, size, '(');
-				(void)bufPutChar(bufPtr, &rem, size, 'n');
-				(void)bufPutChar(bufPtr, &rem, size, 'u');
-				(void)bufPutChar(bufPtr, &rem, size, 'l');
-				(void)bufPutChar(bufPtr, &rem, size, 'l');
-				(void)bufPutChar(bufPtr, &rem, size, ')');
-				if (*fmt != '\0')
-					fmt++;
 				continue;
-			}
-			strLen = 0;
-			if ((flags & 0x20u) != 0u) {
-				int maxChars = (prec >= 0) ? prec : 0;
+			case 'l':
+				flags |= 0x40u;
+				continue;
+			case 'h':
+				flags |= 0x80u;
+				continue;
+			case 'o': {
+				uint64_t val;
+				char *p;
 
-				while (maxChars > 0 && strPtr[strLen] != '\0') {
-					strLen++;
-					maxChars--;
+				if ((flags & 0x40u) != 0u)
+					val = va_arg(ap, uint64_t);
+				else if ((flags & 0x80u) != 0u)
+					val = (uint16_t)va_arg(ap, uint32_t);
+				else
+					val = va_arg(ap, uint32_t);
+
+				p = &convBuf[63];
+				if (val == 0ULL) {
+					if ((flags & 0x20u) == 0u || prec != 0)
+						*p-- = '0';
+				} else {
+					do {
+						*p-- = (char)('0' + ((uint32_t)val & 7u));
+						val >>= 3;
+					} while (val != 0ULL);
+					if ((flags & 0x10u) != 0u)
+						*p-- = '0';
 				}
-			} else {
-				while (strPtr[strLen] != '\0')
-					strLen++;
-			}
-			prec = 0;
-			prefixLen = 0;
-		} else if (*fmt == 'c') {
-			int ch = va_arg(ap, int);
-
-			flags |= 0x100u;
-			convBuf[63] = (char)ch;
-			strPtr = &convBuf[63];
-			if ((flags & 0x04u) != 0u)
-				flags = (flags & ~0x04u) | 0x08u;
-			prefixLen = 0;
-			prec = 1;
-			strLen = 1;
-		} else if (*fmt == 'p') {
-			const char *digits = "0123456789abcdef";
-			uint64_t val;
-			char *p;
-
-			if ((flags & 0x40u) != 0u)
-				val = va_arg(ap, uint64_t);
-			else if ((flags & 0x80u) != 0u)
-				val = (uint16_t)va_arg(ap, uint32_t);
-			else
-				val = va_arg(ap, uint32_t);
-
-			p = &convBuf[63];
-			if (val == 0ULL) {
-				if ((flags & 0x20u) == 0u || prec != 0)
-					*p-- = '0';
-			} else {
-				do {
-					*p-- = digits[(uint32_t)val & 0xfu];
-					val >>= 4;
-				} while (val != 0ULL);
-			}
-			prefixBuf[0] = '0';
-			prefixBuf[1] = 'x';
-			prefixLen = 2;
-			strPtr = p + 1;
-			strLen = (int)(&convBuf[63] - p);
-		} else {
-			if (*fmt == '\0')
+				strPtr = p + 1;
+				strLen = (int)(&convBuf[63] - p);
+				prefixLen = 0;
 				break;
-			convBuf[63] = *fmt;
-			flags |= 0x100u;
-			prefixLen = 0;
-			prec = 1;
-			strPtr = &convBuf[63];
-			strLen = 1;
+			}
+			case 'x':
+			case 'X': {
+				const char *digits;
+				uint64_t val;
+				char *p;
+
+				if (*fmt == 'X') {
+					if ((flags & 0x10u) != 0u) {
+						prefixBuf[0] = '0';
+						prefixBuf[1] = 'X';
+						prefixLen = 2;
+					} else {
+						prefixLen = 0;
+					}
+					digits = "0123456789ABCDEF";
+				} else {
+					if ((flags & 0x10u) != 0u) {
+						prefixBuf[0] = '0';
+						prefixBuf[1] = *fmt;
+						prefixLen = 2;
+					} else {
+						prefixLen = 0;
+					}
+					digits = "0123456789abcdef";
+				}
+
+				if ((flags & 0x40u) != 0u)
+					val = va_arg(ap, uint64_t);
+				else if ((flags & 0x80u) != 0u)
+					val = (uint16_t)va_arg(ap, uint32_t);
+				else
+					val = va_arg(ap, uint32_t);
+
+				p = &convBuf[63];
+				if (val == 0ULL) {
+					if ((flags & 0x20u) == 0u || prec != 0)
+						*p-- = '0';
+					prefixLen = 0;
+				} else {
+					do {
+						*p-- = digits[(uint32_t)val & 0xfu];
+						val >>= 4;
+					} while (val != 0ULL);
+				}
+				strPtr = p + 1;
+				strLen = (int)(&convBuf[63] - p);
+				break;
+			}
+			case 's':
+				strPtr = va_arg(ap, const char *);
+				if (strPtr == NULL) {
+					(void)bufPutChar(bufPtr, &rem, size, '(');
+					(void)bufPutChar(bufPtr, &rem, size, 'n');
+					(void)bufPutChar(bufPtr, &rem, size, 'u');
+					(void)bufPutChar(bufPtr, &rem, size, 'l');
+					(void)bufPutChar(bufPtr, &rem, size, 'l');
+					(void)bufPutChar(bufPtr, &rem, size, ')');
+					goto fmt_done;
+				}
+				strLen = 0;
+				if ((flags & 0x20u) != 0u) {
+					int maxChars = (prec >= 0) ? prec : 0;
+
+					while (maxChars > 0 && strPtr[strLen] != '\0') {
+						strLen++;
+						maxChars--;
+					}
+				} else {
+					while (strPtr[strLen] != '\0')
+						strLen++;
+				}
+				prec = 0;
+				prefixLen = 0;
+				break;
+			case 'c': {
+				int ch = va_arg(ap, int);
+
+				flags |= 0x100u;
+				convBuf[63] = (char)ch;
+				strPtr = &convBuf[63];
+				if ((flags & 0x04u) != 0u)
+					flags = (flags & ~0x04u) | 0x08u;
+				prefixLen = 0;
+				prec = 1;
+				strLen = 1;
+				break;
+			}
+			case 'p': {
+				const char *digits = "0123456789abcdef";
+				uint64_t val;
+				char *p;
+
+				if ((flags & 0x40u) != 0u)
+					val = va_arg(ap, uint64_t);
+				else if ((flags & 0x80u) != 0u)
+					val = (uint16_t)va_arg(ap, uint32_t);
+				else
+					val = va_arg(ap, uint32_t);
+
+				p = &convBuf[63];
+				if (val == 0ULL) {
+					if ((flags & 0x20u) == 0u || prec != 0)
+						*p-- = '0';
+				} else {
+					do {
+						*p-- = digits[(uint32_t)val & 0xfu];
+						val >>= 4;
+					} while (val != 0ULL);
+				}
+				prefixBuf[0] = '0';
+				prefixBuf[1] = 'x';
+				prefixLen = 2;
+				strPtr = p + 1;
+				strLen = (int)(&convBuf[63] - p);
+				break;
+			}
+			default:
+				if (*fmt == '\0')
+					goto fmt_done;
+				convBuf[63] = *fmt;
+				flags |= 0x100u;
+				prefixLen = 0;
+				prec = 1;
+				strPtr = &convBuf[63];
+				strLen = 1;
+				break;
+			}
+			break;
 		}
 
 		zeroPad = (strLen < prec) ? (prec - strLen) : 0;
@@ -385,33 +408,38 @@ int vsnprintfCore(char **bufPtr, size_t size, const char *fmt, va_list ap)
 			padCh = ((flags & 0x24u) == 0x04u && width >= 1) ? '0' : ' ';
 		}
 
-		if ((flags & 0x01u) != 0u) {
-			for (i = 0; i < prefixLen; i++)
-				written += bufPutChar(bufPtr, &rem, size, (uint8_t)prefixBuf[i]);
-			for (i = 0; i < zeroPad; i++)
-				written += bufPutChar(bufPtr, &rem, size, '0');
-			for (i = 0; i < strLen; i++)
-				written += bufPutChar(bufPtr, &rem, size, (uint8_t)strPtr[i]);
-			for (i = 0; i < width; i++)
-				written += bufPutChar(bufPtr, &rem, size, ' ');
-		} else if ((flags & 0x04u) != 0u && padCh == '0') {
-			for (i = 0; i < prefixLen; i++)
-				written += bufPutChar(bufPtr, &rem, size, (uint8_t)prefixBuf[i]);
-			for (i = 0; i < width; i++)
-				written += bufPutChar(bufPtr, &rem, size, '0');
-			for (i = 0; i < zeroPad; i++)
-				written += bufPutChar(bufPtr, &rem, size, '0');
-			for (i = 0; i < strLen; i++)
-				written += bufPutChar(bufPtr, &rem, size, (uint8_t)strPtr[i]);
-		} else {
-			for (i = 0; i < width; i++)
-				written += bufPutChar(bufPtr, &rem, size, (uint8_t)padCh);
-			for (i = 0; i < prefixLen; i++)
-				written += bufPutChar(bufPtr, &rem, size, (uint8_t)prefixBuf[i]);
-			for (i = 0; i < zeroPad; i++)
-				written += bufPutChar(bufPtr, &rem, size, '0');
-			for (i = 0; i < strLen; i++)
-				written += bufPutChar(bufPtr, &rem, size, (uint8_t)strPtr[i]);
+		{
+			const char *strEnd = strPtr + strLen;
+			const char *sp;
+
+			if ((flags & 0x01u) != 0u) {
+				for (i = 0; i < prefixLen; i++)
+					written += bufPutChar(bufPtr, &rem, size, prefixBuf[i]);
+				for (i = 0; i < zeroPad; i++)
+					written += bufPutChar(bufPtr, &rem, size, '0');
+				for (sp = strPtr; sp < strEnd; sp++)
+					written += bufPutChar(bufPtr, &rem, size, *sp);
+				for (i = 0; i < width; i++)
+					written += bufPutChar(bufPtr, &rem, size, ' ');
+			} else if ((flags & 0x04u) != 0u && padCh == '0') {
+				for (i = 0; i < prefixLen; i++)
+					written += bufPutChar(bufPtr, &rem, size, prefixBuf[i]);
+				for (i = 0; i < width; i++)
+					written += bufPutChar(bufPtr, &rem, size, '0');
+				for (i = 0; i < zeroPad; i++)
+					written += bufPutChar(bufPtr, &rem, size, '0');
+				for (sp = strPtr; sp < strEnd; sp++)
+					written += bufPutChar(bufPtr, &rem, size, *sp);
+			} else {
+				for (i = 0; i < width; i++)
+					written += bufPutChar(bufPtr, &rem, size, padCh);
+				for (i = 0; i < prefixLen; i++)
+					written += bufPutChar(bufPtr, &rem, size, prefixBuf[i]);
+				for (i = 0; i < zeroPad; i++)
+					written += bufPutChar(bufPtr, &rem, size, '0');
+				for (sp = strPtr; sp < strEnd; sp++)
+					written += bufPutChar(bufPtr, &rem, size, *sp);
+			}
 		}
 
 fmt_done:
@@ -419,7 +447,7 @@ fmt_done:
 			fmt++;
 	}
 
-	(void)bufPutChar(bufPtr, &rem, size, 256);
+	(void)bufPutChar(bufPtr, &rem, size, *fmt);
 	return written;
 }
 

@@ -16,11 +16,12 @@ typedef struct SceSrvkHeader {
 	uint32_t magic;				/* 0x00: 5 */
 	uint32_t version;			/* 0x04: 1 */
 	uint16_t reserved08;			/* 0x08 */
-	uint32_t socVersion;			/* 0x0a: unaligned 32-bit SoC version */
+	uint16_t socVersionLo;			/* 0x0a: unaligned 32-bit SoC version (low 16) */
+	uint16_t socVersionHi;			/* 0x0c: unaligned 32-bit SoC version (high 16) */
 	uint16_t reserved0e;			/* 0x0e */
 	uint32_t entryCount;			/* 0x10 */
 	uint32_t reserved14[3];			/* 0x14..0x1f */
-} __attribute__((packed)) SceSrvkHeader;
+} SceSrvkHeader;
 
 _Static_assert(sizeof(SceSrvkHeader) == 0x20, "SceSrvkHeader size");
 
@@ -73,7 +74,7 @@ static const SceSrvkVersionEntry s_smFwVersionRule = {
 	0u,
 	0x2800000000000000ULL,
 	0xfffffffffffff000ULL,
-	0x0000040000000000ULL,
+	((uint64_t)SK_FW_VERSION << 16),
 	1u,
 	0u,
 };
@@ -166,7 +167,7 @@ int srvkGetTargetTypeClass(void)
 	uint32_t matchCount = 0u;
 	uint32_t targetClass = 0u;
 
-	readConsoleIdRaw16Alias2(cid);
+	readConsoleIdRaw16Alias1(cid);
 	if (aimgrIsRetailOrChord(cid) != 0) {
 		matchCount = 1u;
 		targetClass = 1u;
@@ -196,7 +197,7 @@ int srvkIsDevelopmentTarget(void)
 	uint8_t cid[16];
 	int res;
 
-	readConsoleIdRaw16Alias2(cid);
+	readConsoleIdRaw16Alias1(cid);
 	res = aimgrIsTestSub4(cid);
 	wipeConsoleIdBuffer16(cid);
 	return res;
@@ -208,7 +209,7 @@ int srvkIsRetailOrToolTarget(void)
 	uint8_t cid[16];
 	int res;
 
-	readConsoleIdRaw16Alias2(cid);
+	readConsoleIdRaw16Alias1(cid);
 	res = aimgrIsRetailOrChord(cid);
 	wipeConsoleIdBuffer16(cid);
 	return res;
@@ -318,8 +319,9 @@ int srvkMatchVersionEntry(uint32_t entryType, const SceSrvkVersionEntry *entry,
 	if ((*authId & entry->authIdMask) != entry->targetAuthId)
 		return 0;
 
+	const uint8_t *rawEntry = (const uint8_t *)entry;
 	refVer = entry->versionRef;
-	cmpOp = entry->cmpOp;
+	cmpOp = (uint16_t)rawEntry[0x1c] | ((uint16_t)rawEntry[0x1d] << 8);
 	maxOp = 5ULL;
 	opVal = (uint64_t)cmpOp;
 	if ((uint32_t)cmpU64(&opVal, &maxOp) >= 2u)
@@ -359,7 +361,7 @@ int srvkScanEntries(const uint8_t *entriesBase, uint32_t entryCount,
 		if (checkRangeInSkSram((uint32_t)(uintptr_t)cur, 2u) == 0)
 			skPanic("%08x\n", 0x25u);
 
-		type = *(const uint16_t *)cur;
+		type = (uint16_t)((uint32_t)cur[0] | ((uint32_t)cur[1] << 8));
 		if (type == 2u) {
 			const SceSrvkDigestEntry *dEntry = (const SceSrvkDigestEntry *)cur;
 
@@ -473,13 +475,10 @@ int srvkAuthenticateAndLoad(uint32_t rangesPaddr, uint32_t numRanges,
 		return status;
 
 	/* Verify sections do not overlap and fit within dstSize */
-	if (sec2->offset >= sec1->offset) {
-		if (sec1->offset + sec1->size > sec2->offset)
-			return (int)0x800f0b24;
-	} else {
-		if (sec2->offset + sec2->size > sec1->offset)
-			return (int)0x800f0b24;
-	}
+	if (sec1->offset <= sec2->offset && sec1->offset + sec1->size > sec2->offset)
+		return (int)0x800f0b24;
+	if (sec2->offset <= sec1->offset && sec2->offset + sec2->size > sec1->offset)
+		return (int)0x800f0b24;
 
 	if (sec1->offset + sec1->size > (uint64_t)dstSize ||
 	    sec2->offset + sec2->size > (uint64_t)dstSize) {
@@ -501,7 +500,7 @@ int srvkAuthenticateAndLoad(uint32_t rangesPaddr, uint32_t numRanges,
 	srvkHdr = (const SceSrvkHeader *)(dstBase + (uint32_t)sec1->offset);
 	if (srvkHdr->magic != 5u)
 		return (int)0x800f0b24;
-	if (checkSocVersionMatches(srvkHdr->socVersion) != 1)
+	if (checkSocVersionMatches(((uint32_t)srvkHdr->socVersionHi << 16) | srvkHdr->socVersionLo) != 1)
 		return (int)0x800f0337;
 	if (srvkHdr->version != 1u)
 		return (int)0x800f0b24;
@@ -530,10 +529,13 @@ int srvkAuthenticateAndLoad(uint32_t rangesPaddr, uint32_t numRanges,
 
 		if (curOff >= listSize)
 			return (int)0x800f0b24;
-		type = *(const uint16_t *)(listBase + curOff);
+		{
+			const uint8_t *p = (const uint8_t *)(listBase + curOff);
+			type = (uint16_t)p[0] | ((uint16_t)p[1] << 8);
+		}
 		if (type == 2u)
 			curOff += sizeof(SceSrvkDigestEntry);
-		else if (type == 1u || type == 3u)
+		else if (type == 3u || type == 1u)
 			curOff += sizeof(SceSrvkVersionEntry);
 		else
 			return (int)0x800f0b24;

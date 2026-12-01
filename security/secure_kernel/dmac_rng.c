@@ -73,24 +73,26 @@ void freeSeqnoNode(void *nodePtr)
 uint32_t allocateSeqno(void)
 {
 	uint32_t seqno = s_nextSeqnoCounter;
-	SceSkSeqnoNode *oldHead = s_seqnoListHead;
-	uint32_t r2 = s_nextSeqnoCounter;
 	SceSkSeqnoNode *newNode = NULL;
 	uint32_t i;
 
-	while (r2 == 0u) {
+	if (seqno == 0u) {
+		uint32_t w0, w1, w2;
+
 		do {
-			do {
-				s_rngTempWords[0] = BIGMAC->ch[0].rng;
-				s_rngTempWords[1] = BIGMAC->ch[0].rng;
-				s_rngTempWords[2] = BIGMAC->ch[0].rng;
-			} while (s_rngTempWords[0] == 0u);
-			r2 = s_rngTempWords[2];
-		} while (s_rngTempWords[1] == 0u);
+			w0 = BIGMAC->ch[0].rng;
+			w1 = BIGMAC->ch[0].rng;
+			w2 = BIGMAC->ch[0].rng;
+		} while (w0 == 0u || w1 == 0u || w2 == 0u);
+		s_rngTempWords[0] = w0;
+		s_rngTempWords[1] = w1;
+		s_rngTempWords[2] = w2;
 	}
 
 	if (s_seqnoAllocCount == 4u) {
-		s_seqnoListHead = s_seqnoListHead->next;
+		SceSkSeqnoNode *oldHead = s_seqnoListHead;
+
+		s_seqnoListHead = oldHead->next;
 		freeSeqnoNode(oldHead);
 	}
 
@@ -105,7 +107,7 @@ uint32_t allocateSeqno(void)
 
 	if (newNode != NULL) {
 		newNode->next = NULL;
-		newNode->seqno = seqno;
+		newNode->seqno = s_nextSeqnoCounter;
 		memcpy(newNode->randomWords, s_rngTempWords, sizeof(s_rngTempWords));
 		s_seqnoAllocCount++;
 	}
@@ -218,15 +220,8 @@ uint32_t dmac5WaitChannel(uint32_t channel)
 /* 0x805d7e (name ours) */
 uint32_t dmac5CopyCh0(void *dst, const void *src, uint32_t size)
 {
-	uint32_t status;
-
 	dmac5StartCmd(0u, dst, NULL, (uint32_t)(uintptr_t)src, 0u, 0u, 4u, size);
-	do {
-		status = BIGMAC->ch[0].status;
-	} while ((status & 1u) != 0u);
-
-	BIGMAC->memMode = 0u;
-	return status;
+	return dmac5WaitChannel(0u);
 }
 
 /* 0x805da8 (name ours) */
@@ -241,7 +236,6 @@ uint32_t dmac5FillCh0(void *dst, uint32_t fillVal, uint32_t size, uint32_t memMo
 uint32_t dmac5MemcpyWithModeCh0(void *dst, const void *src, uint32_t size, uint32_t memMode)
 {
 	uint32_t psw;
-	uint32_t status;
 
 	__asm__ volatile ("ldc %0, $psw" : "=r"(psw));
 	if ((psw & 1u) != 0u) {
@@ -256,12 +250,7 @@ uint32_t dmac5MemcpyWithModeCh0(void *dst, const void *src, uint32_t size, uint3
 	BIGMAC->memMode = memMode;
 	BIGMAC->ch[0].trigger = 1u;
 
-	do {
-		status = BIGMAC->ch[0].status;
-	} while ((status & 1u) != 0u);
-
-	BIGMAC->memMode = 0u;
-	return status;
+	return dmac5WaitChannel(0u);
 }
 
 /* ============================================================================
