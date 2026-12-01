@@ -87,6 +87,7 @@ int mlndlCheckRegistration(const MlndlConfig *config, int mode, MlndlSession *se
 	return err;
 }
 
+#ifndef MLNDL_VSH
 int mlndlPersonalize(const MlndlConfig *config, int mode, MlndlSession *session,
 	MlndlStatusInfo *statusInfo)
 {
@@ -103,6 +104,7 @@ int mlndlPersonalize(const MlndlConfig *config, int mode, MlndlSession *session,
 	}
 	return err;
 }
+#endif
 
 int mlndlRegister(const MlndlConfig *config, int mode, MlndlSession *session,
 	MlndlStatusInfo *statusInfo)

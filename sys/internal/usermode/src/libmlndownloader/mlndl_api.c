@@ -47,6 +47,7 @@ int module_stop(uint32_t arglen, const void *argp)
 	return 0;
 }
 
+#ifndef MLNDL_VSH
 int mlndl_27E075AF(void *memory, uint32_t size)
 {
 	return mlndlHeapInit(0, memory, size);
@@ -57,6 +58,7 @@ int mlndl_41AC7B0D(void)
 	mlndlHeapTerm(0);
 	return 0;
 }
+#endif
 
 int mlndlOpenSession(MlndlSession **outSession)
 {
@@ -153,6 +155,10 @@ int mlndl_C0F382A6(int32_t *outMaxConsole, int32_t *outCurrentConsole, const cha
 
 	mlndlCloseSession(session);
 	mlndlMarlinTerm();
+#ifdef MLNDL_VSH
+	if (err == (int)0x80104207)
+		ScePafMisc_DFF0CA06("tm0:nphome");
+#endif
 	return err;
 }
 
@@ -255,6 +261,10 @@ int mlndl_05D8AAAD(const char *contentId, const char *token, uint32_t *outSize, 
 
 	mlndlCloseSession(session);
 	mlndlMarlinTerm();
+#ifdef MLNDL_VSH
+	if ((licenseSize | (uint32_t)err) == 0)
+		err = (int)0x80103818;
+#endif
 	return err;
 }
 
@@ -286,6 +296,7 @@ int mlndl_C2783A9F(void)
 	return 0;
 }
 
+#ifndef MLNDL_VSH
 int mlndl_BC6A8671(void)
 {
 	MlndlSession *session = NULL;
@@ -318,6 +329,7 @@ int mlndl_BC6A8671(void)
 	mlndlMarlinTerm();
 	return err;
 }
+#endif
 
 int mlndl_14538FCC(int32_t *outMaxConsole, int32_t *outCurrentConsole)
 {

@@ -274,8 +274,10 @@ int mlndlMarlinInit(void);
 int mlndlMarlinTerm(void);
 int mlndlCheckRegistration(const MlndlConfig *config, int mode, MlndlSession *session,
 	int *outStatus);
+#ifndef MLNDL_VSH
 int mlndlPersonalize(const MlndlConfig *config, int mode, MlndlSession *session,
 	MlndlStatusInfo *statusInfo);
+#endif
 int mlndlRegister(const MlndlConfig *config, int mode, MlndlSession *session,
 	MlndlStatusInfo *statusInfo);
 int mlndlDeregister(const MlndlConfig *config, int mode, MlndlSession *session,
@@ -363,6 +365,38 @@ int mlndlProtoPersonalize(const MlndlConfig *config, int mode, MlndlMarlinKind *
 int mlndlProtoPersonalizeChecked(const MlndlConfig *config, int mode, MlndlMarlinKind *kind,
 	void *marlinHandle, MlndlStatusInfo *statusInfo);
 
+#ifdef MLNDL_VSH
+/* VSH builds use ScePafStdc / ScePafMisc directly instead of mlndl_mem.c */
+void *sce_paf_malloc(size_t size);
+void *ScePafStdc_0ADEA3AD(void *ptr, size_t size);
+void sce_paf_free(void *ptr);
+void *sce_paf_memset(void *dest, int value, size_t count);
+int sce_paf_memcmp(const void *left, const void *right, size_t count);
+void *sce_paf_memcpy(void *dest, const void *src, size_t count);
+void *ScePafStdc_5883A6E3(void *dest, const void *src, size_t count);
+int sce_paf_snprintf(char *dest, size_t maxLen, const char *format, ...);
+char *sce_paf_strncpy(char *dest, const char *src, size_t count);
+int sce_paf_strncmp(const char *left, const char *right, size_t count);
+int ScePafMisc_DFF0CA06(const char *path);
+
+#define mlndlMemSet(dest, value, count) sce_paf_memset((dest), (value), (count))
+#define mlndlMemCmp(left, right, count) sce_paf_memcmp((left), (right), (count))
+#define mlndlMemCpy(dest, src, count) sce_paf_memcpy((dest), (src), (count))
+#define mlndlAlloc(poolSelector, size) sce_paf_malloc((size))
+#define mlndlRealloc(poolSelector, block, size) ScePafStdc_0ADEA3AD((block), (size))
+#define mlndlFree(poolSelector, block) sce_paf_free((block))
+#define mlndlCopyBytes(dest, src, count) ScePafStdc_5883A6E3((dest), (src), (count))
+#define mlndlFormatString(dest, maxLen, ...) sce_paf_snprintf((dest), (maxLen), __VA_ARGS__)
+#define mlndlStrNCpy(dest, src, count) sce_paf_strncpy((dest), (src), (count))
+#define mlndlStrNCmp(left, right, count) sce_paf_strncmp((left), (right), (count))
+
+/* VSH network/NP/Commerce2 initialization (mlndl_vsh_net.c) */
+int mlndlVshNetInit(void);
+int mlndlVshNpTerm(void);
+int mlndlVshCommerceInit(void);
+int mlndlVshCommerceTerm(void);
+int mlndlVshCommerceIsInit(void);
+#else
 /* Memory & string utilities (mlndl_mem.c) */
 void *mlndlMemSet(void *dest, uint8_t value, uint32_t count);
 int mlndlMemCmp(const void *left, const void *right, uint32_t count);
@@ -376,6 +410,7 @@ void *mlndlCopyBytes(void *dest, const void *src, uint32_t count);
 int mlndlFormatString(char *dest, int maxLen, const char *format, ...);
 char *mlndlStrNCpy(char *dest, const char *src, uint32_t count);
 int mlndlStrNCmp(const char *left, const char *right, uint32_t count);
+#endif
 
 /* NP commerce & configuration (mlndl_np.c) */
 int mlndlFetchNpToken(char *outToken, uint32_t tokenBufSize);

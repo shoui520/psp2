@@ -49,6 +49,10 @@ int mlndlFetchNpToken(char *outToken, uint32_t tokenBufSize)
 	int sessionCreated = 0;
 	int err;
 
+#ifdef MLNDL_VSH
+	workBuf = NULL;
+	if (mlndlVshCommerceIsInit() != 0 || (err = mlndlVshCommerceInit()) >= 0) {
+#endif
 	workBuf = mlndlAlloc(0, MLNDL_NP_WORK_BUF_SIZE);
 	if (workBuf == NULL) {
 		err = MLNDL_ERR_OUT_OF_MEMORY;
@@ -99,6 +103,9 @@ int mlndlFetchNpToken(char *outToken, uint32_t tokenBufSize)
 			}
 		}
 	}
+#ifdef MLNDL_VSH
+	}
+#endif
 
 	if (sessionCreated) {
 		uint32_t closeReqId = 0;
@@ -112,6 +119,9 @@ int mlndlFetchNpToken(char *outToken, uint32_t tokenBufSize)
 	}
 
 	SceNpCommerce2_1EC16D19(ctxId);
+#ifdef MLNDL_VSH
+	mlndlVshCommerceTerm();
+#endif
 	if (workBuf != NULL)
 		mlndlFree(0, workBuf);
 	return err;
