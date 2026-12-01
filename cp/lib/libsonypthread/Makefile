@@ -5,8 +5,8 @@
 # defined here again around libsonyc's slibc_ forms.
 # Compiled as libsonyc is (../libsonyc/Makefile). The files written so far are compiled,
 # in the library's order; the library is linked once all of them are (the conditions,
-# keys, mutexes, the threads themselves, the read-write locks, the semaphores and the
-# signals are to come).
+# keys, mutexes, pthread_once(), the read-write locks, the semaphores and the signals are
+# to come).
 #
 #   make -C cp/lib/libsonypthread CROSS_COMPILE=<prefix> [O=<output>] [LIBC=<libsonyc's output>]
 #
@@ -27,8 +27,8 @@ CFLAGS := -O2 -fPIC -fno-omit-frame-pointer -ffunction-sections -nostdinc \
 	-I$(LIBC)/src/lib/libc/include -I$(CURDIR)
 
 # the library's object order
-OBJECTS := $(addprefix $(OBJ)/,atfork.o attr.o barrier.o barrierattr.o condattr.o \
-	mutexattr.o rwlockattr.o spin.o)
+OBJECTS := $(addprefix $(OBJ)/,arch.o atfork.o attr.o barrier.o barrierattr.o cancel.o \
+	condattr.o mutexattr.o pthread.o rwlockattr.o spin.o sysdep.o)
 
 all: $(OBJECTS)
 

@@ -7,10 +7,15 @@
 #ifndef _PTHREAD_PRIVATE_H_
 #define _PTHREAD_PRIVATE_H_
 
+/* the functions under their own names, not the C library's names for them */
+#define	__LIBPTHREAD_SOURCE__
+
 #include <sys/types.h>
 #include <sys/time.h>
 #include <errno.h>
 #include <pthread.h>
+#include <netinet/in.h>
+#include <resolv.h>
 #include <stdlib.h>
 
 /* futex()'s operations */
@@ -111,14 +116,156 @@ pthread_cas(int *address, int expected, int replacement)
 		(node)->next = (node);					\
 	} while (0)
 
+/* a handler pthread_cleanup_push() registered */
+struct pthread_cleanup {
+	struct pthread_cleanup	*next;
+	void			(*function)(void *);
+	void			*argument;
+};
+
+/*
+ * A thread. The library's own threads lie at the top of their stacks, each stack in a
+ * slot of 2 MiB below the main thread's.
+ */
+struct __pthread_st {
+	pid_t			pt_pid;		/* the thread is a process */
+	pthread_mutex_t		pt_mutex;
+	pthread_attr_t		pt_attr;
+	struct pthread_cleanup	*pt_cleanup;
+	struct pthread_cleanup	*pt_cond_cleanup;	/* while it waits on a condition */
+	union {
+		struct {
+			short	state;
+			short	type;
+		} cancel;
+		int	word;
+	} pt_cancel;
+	int			pt_cancel_requested;
+	int			pt_exiting;
+	char			*pt_stackaddr;	/* the lowest address */
+	size_t			pt_stacksize;
+	void			*pt_stackptr;	/* what the thread starts with */
+	size_t			pt_guardsize;
+	void			*(*pt_start)(void *);
+	void			*pt_argument;
+	void			*pt_result;
+	int			pt_exited;
+	int			pt_detached;
+	int			pt_nspecific;
+	void			**pt_specific;	/* the values of the keys */
+	int			pt_errno;
+	int			pt_h_errno;
+	struct __res_state	pt_res_state;
+	int			pt_alive;	/* cleared by the kernel at the end */
+	int			pt_sigwait_signal;
+	pid_t			pt_creator;
+	void			*pt_tp;		/* the thread pointer */
+};
+
+#define	PTHREAD_SLOT_SIZE	0x200000
+#define	PTHREAD_SLOTS_MAX	1024
+/* the thread's static storage lies below it, and its stack starts below that */
+#define	PTHREAD_TLS_SIZE	3408
+
+/* cancel state enabled and type asynchronous, as pt_cancel's word */
+#define	PTHREAD_CANCEL_NOW	(PTHREAD_CANCEL_ASYNCHRONOUS << 16)
+/* the signal that cancels a thread, and the one after it, kept from the applications */
+#define	PTHREAD_SIGNAL_CANCEL	33
+#define	PTHREAD_SIGNAL_SPARE	34
+
+/* one thread on x_pthread_entries' lists */
+struct pthread_entry {
+	struct pthread_list	link;
+	struct __pthread_st	*thread;
+	pid_t			pid;		/* of a dead thread still to wait for */
+	pid_t			creator;
+	int			exit_stack[8];	/* the thread ends on it, its own unmapped */
+};
+
+struct pthread_entries {
+	struct pthread_list	threads;
+	struct pthread_list	dead;
+	pthread_mutex_t		mutex;
+	int			terminating;
+};
+
+/* what the debugger reads at xxx_create_event() and xxx_death_event() */
+struct pthread_event_msg {
+	struct __pthread_st	*thread;
+	int			event;
+};
+
+#define	PTHREAD_EVENT_CREATE	8
+#define	PTHREAD_EVENT_DEATH	9
+
+extern pthread_mutex_t		pthread_event_mutex;
+extern struct pthread_event_msg	event_msg;
+
 /* the dynamic linker's lock, and the allocator's around fork() (libsonyld, libsonyc) */
 int	*__rtld_getmutexaddr(void);
 void	_malloc_prefork(void);
 void	_malloc_postfork(void);
+void	_malloc_thread_cleanup(void);
 pid_t	slibc_fork(void);
+pid_t	slibc_waitpid(pid_t, int *, int);
+extern int __isthreaded;
+
+/* the dynamic linker's thread-local storage (libsonyld) */
+void	*__aeabi_read_tp(void);
+void	_rtld_tls_set_pthread_parms(int (*)(void *));
+void	_rtld_tls_setup_image_pth(void *, void **);
+void	_rtld_tls_setup_image_of_obj_pth(void *, void *);
+void	_rtld_set_cancel_val(int (*)(int, int *), struct __pthread_st *);
+
+/* the first object */
+void	pthread_exit_unmap(void *, size_t, void *);
+
+/* cancel.c */
+void	pthread_cleanup_run(struct __pthread_st *, int);
+void	pthread_cleanup_run_all(struct __pthread_st *);
+
+/* key.c */
+void	pthread_key_destroy_values(struct __pthread_st *);
 
 /* pthread.c */
+struct __pthread_st *pthread_thread_self(void);
+int	thr_main(void);
+int	pthread_stack_slot_free(unsigned int);
+int	pthread_stack_slot_free_at(unsigned long);
+void	pthread_key_clear(int);
+int	pthread_thread_valid(struct __pthread_st *);
+int	pthread_thread_unlist(struct __pthread_st *);
+void	pthread_terminate_others(int);
+int	pthread_stack_free(struct __pthread_st *);
+void	pthread_reap(struct __pthread_st *);
+void	pthread_thread_exit(struct __pthread_st *, void *);
 void	pthread_fork_child(void);
+void	slibc_pthread_initialize(void);
+
+/* sysdep.c */
+int	pthread_signal_cancel(struct __pthread_st *);
+void	pthread_cancel_handler_install(void);
+void	pthread_cancel_handler(int);
+void	xxx_create_event(void);
+void	xxx_death_event(void);
+int	pthread_thread_kill(struct __pthread_st *, int);
+pid_t	pthread_wait_pid(pid_t);
+pid_t	pthread_thread_reap(struct __pthread_st *);
+int	pthread_thread_wait(struct __pthread_st *);
+int	pthread_thread_set_pid(struct __pthread_st *);
+int	pthread_thread_start(struct __pthread_st **, const pthread_attr_t *,
+	    void *(*)(void *), void *);
+
+/* The kernel's memory barrier helper, at 0xffff0fa0. */
+static __inline void
+pthread_memory_barrier(void)
+{
+	__asm__ __volatile__(
+	    "mvn\tip, #0xf000\n"
+	    "\tmov\tlr, pc\n"
+	    "\tsub\tpc, ip, #95"
+	    : : : "ip", "lr", "cc");
+}
 
 /* The lock taken; the caller sleeps in the kernel while another thread holds it. */
 static __inline void

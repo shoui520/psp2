@@ -256,6 +256,18 @@
  extern struct rpcent *getrpcent_r(struct rpcent *, char *, int);
  
  /* Old interfaces that return a pointer to a static area;  MT-unsafe */
+--- a/include/sched.h
++++ b/include/sched.h
+@@ -79,7 +79,8 @@
+  */
+ 
+ __BEGIN_DECLS
+-pid_t	 clone(int (*)(void *), void *, int, void *);
++/* libsonyc: Linux's, with the thread ids and the thread pointer after the argument */
++pid_t	 clone(int (*)(void *), void *, int, void *, ...);
+ pid_t	__clone(int (*)(void *), void *, int, void *);
+ __END_DECLS
+ 
 --- a/include/setjmp.h
 +++ b/include/setjmp.h
 @@ -43,41 +43,47 @@
@@ -4296,7 +4308,17 @@
  	if (hp->h_length > (int) sizeof(rsin.sin_addr))
 --- a/lib/libpthread/pthread.h
 +++ b/lib/libpthread/pthread.h
-@@ -141,17 +141,9 @@
+@@ -51,7 +51,8 @@
+ int	pthread_create(pthread_t * __restrict,
+ 	    const pthread_attr_t * __restrict, void *(*)(void *),
+ 	    void * __restrict);
+-void	pthread_exit(void *) __attribute__((__noreturn__));
++/* libsonyc: not marked as never returning (the thread library ends with a jump to it) */
++void	pthread_exit(void *);
+ int	pthread_join(pthread_t, void **);
+ int	pthread_equal(pthread_t, pthread_t);
+ pthread_t	pthread_self(void);
+@@ -141,17 +142,9 @@
  	void	*pad[4];
  };
  
@@ -4317,7 +4339,7 @@
  
  int	pthread_spin_init(pthread_spinlock_t *, int);
  int	pthread_spin_destroy(pthread_spinlock_t *);
-@@ -194,8 +186,14 @@
+@@ -194,19 +187,26 @@
  #define PTHREAD_INHERIT_SCHED	0
  #define PTHREAD_EXPLICIT_SCHED	1
  
@@ -4334,7 +4356,11 @@
  
  #define PTHREAD_PROCESS_PRIVATE	0
  #define PTHREAD_PROCESS_SHARED	1
-@@ -206,7 +204,8 @@
+ 
+ #define PTHREAD_CANCEL_DEFERRED		0
+-#define PTHREAD_CANCEL_ASYNCHRONOUS	1
++#define PTHREAD_CANCEL_ASYNCHRONOUS	2	/* libsonyc: Sony's number */
+ 
  #define PTHREAD_CANCEL_ENABLE		0
  #define PTHREAD_CANCEL_DISABLE		1
  
@@ -4344,6 +4370,15 @@
  
  /*
   * POSIX 1003.1-2001, section 2.5.9.3: "The symbolic constant
+@@ -214,7 +214,7 @@
+  * whose value matches no pointer to an object in memory nor the value
+  * NULL."
+  */
+-#define PTHREAD_CANCELED	((void *) 1)
++#define PTHREAD_CANCELED	((void *) -1)	/* libsonyc: Sony's value */
+ 
+ /*
+  * Maximum length of a thread's name, including the terminating NUL.
 --- a/lib/libpthread/pthread_types.h
 +++ b/lib/libpthread/pthread_types.h
 @@ -82,104 +82,86 @@
