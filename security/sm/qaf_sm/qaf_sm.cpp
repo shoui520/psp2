@@ -10,23 +10,34 @@
 
 #include "qaf_sm.h"
 
+__attribute__((always_inline)) inline void *operator new(size_t, void *ptr) throw()
+{
+	return ptr;
+}
+
+typedef int (QafKeyContext::*QafCmdMethod)(void *);
+
+struct QafHookBase {
+	__attribute__((always_inline)) inline QafHookBase() {}
+	virtual void invoke(void *commBuf) = 0;
+};
+
+struct QafHookImpl : public QafHookBase {
+	QafKeyContext *ctx;
+	QafCmdMethod method;
+
+	__attribute__((always_inline)) inline QafHookImpl(QafKeyContext *c, QafCmdMethod fn)
+		: ctx(c), method(fn) {}
+
+	virtual void invoke(void *commBuf)
+	{
+		(ctx->*method)(commBuf);
+	}
+};
+
 /* ============================================================================
- * .rodata (0x80ec5c..0x80edc8)
+ * .rodata (0x80ec80..0x80edc8)
  * ============================================================================ */
-
-static const uintptr_t s_qafHookVtable[4] = {
-	0u,
-	0u,
-	(uintptr_t)qafHookInvoke,
-	0u,
-};
-
-static const uintptr_t s_qafBaseHookVtable[4] __attribute__((used)) = {
-	0u,
-	0u,
-	(uintptr_t)__cxa_pure_virtual,
-	0u,
-};
 
 /* 0x80ec80..0x80ed80: 256-byte RSA-2048 modulus for QA token signatures */
 static const uint32_t s_qafRsaModulus[64] = {
@@ -89,16 +100,19 @@ static const uintptr_t s_qafSnvsCipherVtable[4] = {
 	(uintptr_t)qafSnvsCipherDtorD0,
 };
 
-/* 0x80edb0..0x80edc8: bitwise-inverted magic strings (~"SNVS", ~"qafv", ~"qaf\0NO_FLAGS\0") */
+/* 0x80edb0..0x80edc8: bitwise-inverted magic strings (~"SNVS", ~"qafv", ~"qaf\0", ~"NO_FLAGS\0") */
 static const uint8_t s_qafInvMagicSnvs[4] = {
 	0xacu, 0xb1u, 0xa9u, 0xacu,
 };
 static const uint8_t s_qafInvMagicQafv[4] = {
 	0x8eu, 0x9eu, 0x99u, 0x89u,
 };
-static const uint8_t s_qafInvMagicQafNoFlags[16] = {
-	0x8eu, 0x9eu, 0x99u, 0xffu, 0xb1u, 0xb0u, 0xa0u, 0xb9u,
-	0xb3u, 0xbeu, 0xb8u, 0xacu, 0xffu, 0x00u, 0x00u, 0x00u,
+static const uint8_t s_qafInvMagicQaf[4] = {
+	0x8eu, 0x9eu, 0x99u, 0xffu,
+};
+static const uint8_t s_qafInvMagicNoFlags[12] = {
+	0xb1u, 0xb0u, 0xa0u, 0xb9u, 0xb3u, 0xbeu, 0xb8u, 0xacu,
+	0xffu, 0x00u, 0x00u, 0x00u,
 };
 
 /* ============================================================================
@@ -126,6 +140,8 @@ static uint8_t s_qafSnvsKey3[32] __attribute__((aligned(16)));
  * Keyring Accessor & Main Entry Point (0x80b09c..0x80b380)
  * ============================================================================ */
 
+extern "C" {
+
 /* 0x80b09c (name ours) */
 void qafReadKeyringSlot32(uint32_t slotIndex, uint32_t *outWords8)
 {
@@ -144,9 +160,9 @@ void qafReadKeyringSlot32(uint32_t slotIndex, uint32_t *outWords8)
 /* 0x80b0e6 */
 int sm_main(void)
 {
-	register int cmdReg __asm__("$1");
+	register uint32_t cmdReg __asm__("$1");
 	register void *argReg __asm__("$2");
-	int cmd = cmdReg;
+	uint32_t cmd = cmdReg;
 	void *arg = argReg;
 	SmServiceContext srvCtx;
 	uint8_t rawCid[16];
@@ -230,11 +246,12 @@ int sm_main(void)
 		break;
 	case SCE_SBL_QAF_BOOT_CMD_SERVICE:
 	{
-		SmMemberFnPtr fn1 = { qafCmd1HandleSnvsSlot0, 0 };
-		SmMemberFnPtr fn2 = { qafCmd2HandleSnvsAllSlots, 0 };
+		SmMemberFnPtr fn1 = { (SmCmdMethod)qafCmd1HandleSnvsSlot0, 0 };
+		SmMemberFnPtr fn2 = { (SmCmdMethod)qafCmd2HandleSnvsAllSlots, 0 };
 		SmMemberFnPtr fn12 = { qafCmd12VerifyToken, 0 };
 		SmMemberFnPtr fn13 = { qafCmd13VerifyAndApplyToken, 0 };
 
+		status = SCE_SBL_ERROR_QAF_CID_ERROR;
 		if (qafRegisterHook(&srvCtx, SCE_SBL_QAF_CMD_SNVS_SLOT0,
 				&keyCtx, &fn1, &node) == 0 &&
 		    qafRegisterHook(&srvCtx, SCE_SBL_QAF_CMD_SNVS_ALL_SLOTS,
@@ -244,8 +261,8 @@ int sm_main(void)
 		    qafRegisterHook(&srvCtx, SCE_SBL_QAF_CMD_APPLY_TOKEN,
 				&keyCtx, &fn13, &node) == 0) {
 			smSrvRunLoop(&srvCtx);
+			status = SCE_SBL_ERROR_QAF_INVALID_VALUE;
 		}
-		status = SCE_SBL_ERROR_QAF_INVALID_VALUE;
 		break;
 	}
 	default:
@@ -261,31 +278,16 @@ cleanup:
 	return status;
 }
 
-/* 0x80b380 (name ours) */
-void qafHookInvoke(void *self, void *commBuf)
-{
-	uint8_t *closure = (uint8_t *)self;
-	uintptr_t fnVal = *(const uintptr_t *)(const void *)(closure + 8u);
-	uintptr_t objBase = *(const uintptr_t *)(const void *)(closure + 4u);
-	int32_t adj = *(const int32_t *)(const void *)(closure + 12u);
-	SmCmdMethod fn;
-
-	if ((fnVal & 1u) != 0u) {
-		uintptr_t vptr = *(const uintptr_t *)(objBase + (uintptr_t)adj);
-
-		fn = *(const SmCmdMethod *)(vptr + fnVal - 1u);
-	} else {
-		fn = (SmCmdMethod)fnVal;
-	}
-	fn((void *)(objBase + (uintptr_t)adj), commBuf);
-}
-
 /* 0x80b3b4 (name ours) */
 int qafRegisterHook(SmServiceContext *srvCtx, uint32_t cmdId,
 		QafKeyContext *keyCtx, const SmMemberFnPtr *fnPtr,
 		SmServiceHookNode **outNode)
 {
 	SmServiceHookNode *node;
+	union {
+		SmMemberFnPtr raw;
+		QafCmdMethod pmf;
+	} methodConv;
 
 	*outNode = NULL;
 	node = smSrvAllocNode(srvCtx);
@@ -294,12 +296,9 @@ int qafRegisterHook(SmServiceContext *srvCtx, uint32_t cmdId,
 
 	node->cmdId = cmdId;
 	node->next = NULL;
-	if (&node->vtable != NULL) {
-		node->vtable = &s_qafHookVtable[2];
-		node->handler = keyCtx;
-		node->arg0 = (void *)fnPtr->fn;
-		node->adj = fnPtr->adj;
-	}
+	methodConv.raw = *fnPtr;
+	new ((void *)((uintptr_t)node + offsetof(SmServiceHookNode, vtable)))
+		QafHookImpl(keyCtx, methodConv.pmf);
 	*outNode = node;
 	node->next = srvCtx->head;
 	srvCtx->head = node;
@@ -340,9 +339,10 @@ void qafKeyCtxDtorD2(QafKeyContext *ctx)
 }
 
 /* 0x80b4e0 (name ours) */
-void qafKeyCtxDtorD1(QafKeyContext *ctx)
+__attribute__((noinline)) void qafKeyCtxDtorD1(QafKeyContext *ctx)
 {
 	(void)ctx;
+	__asm__ volatile("" ::: "memory");
 }
 
 /* ============================================================================
@@ -492,7 +492,7 @@ int qafBootCmd6CheckFlagBit1(QafKeyContext *ctx, const uint8_t *inRec32)
 	status = qafEnsureSnvsCryptoInitialized();
 	if (status == 0) {
 		status = qafReadSnvsRecord21(w1, w0, inRec32);
-		if (status == 0 && (w0[0] & 2u) != 0u)
+		if (status == 0 && (((uint32_t)(uint8_t)~w0[0]) & 2u) == 0u)
 			return SCE_SBL_ERROR_QAF_BIT1_SET;
 	}
 	return status;
@@ -545,7 +545,7 @@ int qafBootCmd8SetFlagBit1(QafKeyContext *ctx, uint8_t *inOutRec32)
 }
 
 /* 0x80b842 (name ours; mailbox command 1) */
-int qafCmd1HandleSnvsSlot0(void *ctxPtr, void *commBuf)
+void qafCmd1HandleSnvsSlot0(void *ctxPtr, void *commBuf)
 {
 	uint8_t *pkt = (uint8_t *)commBuf;
 	uint32_t subCmd;
@@ -558,72 +558,71 @@ int qafCmd1HandleSnvsSlot0(void *ctxPtr, void *commBuf)
 	status = qafEnsureSnvsCryptoInitialized();
 	if (status != 0) {
 		*(int *)(void *)(pkt + 8u) = status;
-		return status;
+		return;
 	}
 
 	qafReadHardwareCounter2240((uint8_t *)(void *)&counter);
 	memset(s_qafSnvsBufA, 0, 992u);
 	subCmd = *(const uint32_t *)(const void *)(pkt + 0x40u);
 
-	if (subCmd == 0u) {
-		status = qafBuildSnvsMacChallenge(counter, 0u, pkt + 0x50u);
-		if (status != 0) {
-			*(int *)(void *)(pkt + 8u) = status;
-			return status;
-		}
-	} else if (subCmd == 1u) {
+	if (subCmd == 1u) {
 		status = qafVerifyAndUnwrapSnvsSectorWrite(&counter, &sectorIdx,
 				sectorBuf, 32u, pkt + 0x80u);
 		counter = qafIncrementSnvsCounter(counter);
 		memset(pkt + 0x80u, 0, 48u);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		if (sectorIdx != 0u) {
 			*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_QAF_INVALID_VALUE;
-			return SCE_SBL_ERROR_QAF_INVALID_VALUE;
+			return;
 		}
 		status = qafReadSnvsRecord21(pkt + 0x48u, pkt + 0x4cu, sectorBuf);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
+		}
+	} else if (subCmd == 0u) {
+		status = qafBuildSnvsMacChallenge(counter, 0u, pkt + 0x50u);
+		if (status != 0) {
+			*(int *)(void *)(pkt + 8u) = status;
+			return;
 		}
 	} else if (subCmd == 2u) {
 		status = qafWriteSnvsRecord21(pkt + 0x48u, pkt + 0x4cu, sectorBuf);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		status = qafWrapSnvsSectorReadResponse(counter, 0u, sectorBuf,
 				32u, pkt + 0x50u);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 	} else if (subCmd == 3u) {
 		status = qafVerifySnvsCommitPacket(&counter, &sectorIdx, pkt + 0x80u);
 		counter = qafIncrementSnvsCounter(counter);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		memset(pkt + 0x80u, 0, 48u);
 		if (sectorIdx != 0u) {
 			*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_QAF_INVALID_VALUE;
-			return SCE_SBL_ERROR_QAF_INVALID_VALUE;
+			return;
 		}
 	} else {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_QAF_INVALID_VALUE;
-		return SCE_SBL_ERROR_QAF_INVALID_VALUE;
+		return;
 	}
 
 	*(int *)(void *)(pkt + 8u) = 0;
-	return 0;
 }
 
 /* 0x80b966 (name ours; mailbox command 2) */
-int qafCmd2HandleSnvsAllSlots(void *ctxPtr, void *commBuf)
+void qafCmd2HandleSnvsAllSlots(void *ctxPtr, void *commBuf)
 {
 	QafKeyContext *ctx = (QafKeyContext *)ctxPtr;
 	uint8_t *pkt = (uint8_t *)commBuf;
@@ -636,7 +635,7 @@ int qafCmd2HandleSnvsAllSlots(void *ctxPtr, void *commBuf)
 	status = qafEnsureSnvsCryptoInitialized();
 	if (status != 0) {
 		*(int *)(void *)(pkt + 8u) = status;
-		return status;
+		return;
 	}
 
 	qafReadHardwareCounter2240((uint8_t *)(void *)&counter);
@@ -644,74 +643,73 @@ int qafCmd2HandleSnvsAllSlots(void *ctxPtr, void *commBuf)
 	subCmd = *(const uint32_t *)(const void *)(pkt + 0x40u);
 	reqSector = *(const uint32_t *)(const void *)(pkt + 0x44u);
 
-	if (subCmd == 0u) {
-		status = qafBuildSnvsMacChallenge(counter, reqSector, pkt + 0x68u);
-		if (status != 0) {
-			*(int *)(void *)(pkt + 8u) = status;
-			return status;
-		}
-	} else if (subCmd == 1u) {
+	if (subCmd == 1u) {
 		status = qafVerifyAndUnwrapSnvsSectorWrite(&counter, &sectorIdx,
 				s_qafSnvsBufA, 32u, pkt + 0x98u);
 		counter = qafIncrementSnvsCounter(counter);
 		memset(pkt + 0x98u, 0, 48u);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		if (reqSector != sectorIdx) {
 			*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_QAF_INVALID_VALUE;
-			return SCE_SBL_ERROR_QAF_INVALID_VALUE;
+			return;
 		}
 		status = qafDecryptSnvsSectors(reqSector, s_qafSnvsBufA,
 				s_qafSnvsBufB, 1u);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		if (qafVerifySnvsRecordCmac(s_qafSnvsBufB, ctx->slot506) == 0) {
 			*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_QAF_BAD_MAC;
-			return SCE_SBL_ERROR_QAF_BAD_MAC;
+			return;
 		}
 		memcpy(pkt + 0x48u, s_qafSnvsBufB, 992u);
+	} else if (subCmd == 0u) {
+		status = qafBuildSnvsMacChallenge(counter, reqSector, pkt + 0x68u);
+		if (status != 0) {
+			*(int *)(void *)(pkt + 8u) = status;
+			return;
+		}
 	} else if (subCmd == 2u) {
 		status = qafBuildDefaultSnvsRecord(pkt + 0x48u, pkt[0x4cu],
 				ctx->slot506);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		status = qafEncryptSnvsSectors(reqSector, pkt + 0x48u,
 				s_qafSnvsBufA, 1u);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		status = qafWrapSnvsSectorReadResponse(counter, reqSector,
 				s_qafSnvsBufA, 32u, pkt + 0x68u);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 	} else if (subCmd == 3u) {
 		status = qafVerifySnvsCommitPacket(&counter, &sectorIdx, pkt + 0x98u);
 		counter = qafIncrementSnvsCounter(counter);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		memset(pkt + 0x98u, 0, 48u);
 		if (reqSector != sectorIdx) {
 			*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_QAF_INVALID_VALUE;
-			return SCE_SBL_ERROR_QAF_INVALID_VALUE;
+			return;
 		}
 	} else {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_QAF_INVALID_VALUE;
-		return SCE_SBL_ERROR_QAF_INVALID_VALUE;
+		return;
 	}
 
 	*(int *)(void *)(pkt + 8u) = 0;
-	return 0;
 }
 
 /* ============================================================================
@@ -721,7 +719,16 @@ int qafCmd2HandleSnvsAllSlots(void *ctxPtr, void *commBuf)
 /* 0x80bac6 (name ours) */
 void qafReadKeyringSlot32Alias(uint32_t slotIndex, uint32_t *outWords8)
 {
-	qafReadKeyringSlot32(slotIndex, outWords8);
+	uint32_t off = slotIndex * 0x20u;
+
+	outWords8[0] = REG32(0xe0058000u + off);
+	outWords8[1] = REG32(0xe0058004u + off);
+	outWords8[2] = REG32(0xe0058008u + off);
+	outWords8[3] = REG32(0xe005800cu + off);
+	outWords8[4] = REG32(0xe0058010u + off);
+	outWords8[5] = REG32(0xe0058014u + off);
+	outWords8[6] = REG32(0xe0058018u + off);
+	outWords8[7] = REG32(0xe005801cu + off);
 }
 
 /* 0x80bb10 (name ours) */
@@ -746,8 +753,8 @@ int qafEnsureSnvsCryptoInitialized(void)
 		qafReadKeyringSlot32Alias(0x503u, (uint32_t *)(void *)s_qafSnvsKey2);
 		qafReadKeyringSlot32Alias(0x504u, (uint32_t *)(void *)s_qafSnvsKey3);
 		status = qafSnvsCipherInit(&s_qafSnvsCipher,
-				s_qafSnvsKey1, s_qafSnvsKey2, s_qafSnvsKey3,
-				128u, 128u);
+				s_qafSnvsKey1, s_qafSnvsKey2, 128u,
+				s_qafSnvsKey3, 128u);
 		if (status == 0)
 			s_qafSnvsInitialized = 1u;
 	}
@@ -856,7 +863,7 @@ int qafBuildSnvsMacChallenge(uint32_t counter, uint32_t sectorIdx,
 	outChallenge16[6] = (uint8_t)(counter >> 16);
 	outChallenge16[7] = (uint8_t)(counter >> 24);
 
-	for (i = 0u; i < 13u; i++)
+	for (i = 0u; i < 14u; i++)
 		sum = (uint16_t)(sum + outChallenge16[i]);
 	sum = (uint16_t)~sum;
 	outChallenge16[14] = (uint8_t)sum;
@@ -888,7 +895,7 @@ int qafVerifyAndUnwrapSnvsSectorWrite(uint32_t *inOutCounter,
 	int status;
 
 	if (inOutCounter == NULL || outSectorIdx == NULL ||
-	    outSectorData32 == NULL || inOutPacket48 == NULL ||
+	    inOutPacket48 == NULL || outSectorData32 == NULL ||
 	    sectorSize != 32u) {
 		return SCE_SBL_ERROR_INVALID_VALUE;
 	}
@@ -904,7 +911,7 @@ int qafVerifyAndUnwrapSnvsSectorWrite(uint32_t *inOutCounter,
 	if (status != 0)
 		return status;
 
-	for (i = 0u; i < 45u; i++)
+	for (i = 0u; i < 46u; i++)
 		sum = (uint16_t)(sum + inOutPacket48[i]);
 	sum = (uint16_t)~sum;
 	pktSum = (uint16_t)inOutPacket48[46] | ((uint16_t)inOutPacket48[47] << 8);
@@ -936,13 +943,13 @@ uint32_t qafIncrementSnvsCounter(uint32_t counter)
 }
 
 /* 0x80bf24 (name ours) */
-void qafStaticInitThunk(void)
+__attribute__((constructor)) void qafStaticInitThunk(void)
 {
 	qafStaticInitOrDtor(1);
 }
 
 /* 0x80bf2a (name ours) */
-void qafStaticDtorThunk(void)
+__attribute__((destructor)) void qafStaticDtorThunk(void)
 {
 	qafStaticInitOrDtor(0);
 }
@@ -994,8 +1001,8 @@ void qafSnvsCipherDtorD1(QafSnvsCipher *c)
 
 /* 0x80bf86 (name ours) */
 int qafSnvsCipherInit(QafSnvsCipher *c, const uint8_t *dataKey,
-		const uint8_t *tweakKey, const uint8_t *cmacKey,
-		uint32_t dataKeyBits, uint32_t cmacKeyBits)
+		const uint8_t *tweakKey, uint32_t dataKeyBits,
+		const uint8_t *cmacKey, uint32_t cmacKeyBits)
 {
 	if (dataKey == NULL || tweakKey == NULL || cmacKey == NULL)
 		return SCE_SBL_ERROR_INVALID_VALUE;
@@ -1044,6 +1051,7 @@ int qafFormatSectorTweak(const QafSnvsCipher *c, uint32_t sectorIdx,
 		uint64_t *outTweak16)
 {
 	uint64_t val;
+	uint64_t tmp;
 
 	(void)c;
 	if (outTweak16 == NULL)
@@ -1051,7 +1059,8 @@ int qafFormatSectorTweak(const QafSnvsCipher *c, uint32_t sectorIdx,
 
 	memset(outTweak16, 0, 16u);
 	val = (uint64_t)sectorIdx << 1;
-	le64tohSm(outTweak16, &val);
+	le64tohSm(&tmp, &val);
+	*outTweak16 = tmp;
 	return 0;
 }
 
@@ -1085,8 +1094,8 @@ void qafSnvsCipherNoop1(void)
 }
 
 /* 0x80c16a (name ours) */
-int qafXtsDecryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
-		const uint8_t *tweakIv, uint32_t keyBits, uint32_t sectorBytes,
+int qafXtsDecryptSector(const uint8_t *tweakIv, const uint8_t *dataKey,
+		const uint8_t *tweakKey, uint32_t keyBits, uint32_t sectorBytes,
 		const uint8_t *src, uint8_t *dst)
 {
 	uint32_t bmCtrl[2];
@@ -1096,7 +1105,7 @@ int qafXtsDecryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
 	uint32_t offset = 0u;
 	uint32_t i;
 
-	if (sectorBytes < 16u)
+	if (sectorBytes <= 16u)
 		return -1;
 
 	bigmacInitChannel0(bmCtrl);
@@ -1209,18 +1218,26 @@ int qafXtsDecryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
 		uint32_t wordsPerSector, const uint8_t *src, uint8_t *dst)
 {
 	uint8_t curTweak[16];
-	uint32_t sectorBytes = wordsPerSector << 4;
-	uint32_t numSectors = (totalBytes / sectorBytes) +
-			      ((totalBytes % sectorBytes) != 0u ? 1u : 0u);
+	uint32_t sectorBytes;
+	uint32_t numSectors;
 	uint32_t remBytes = totalBytes;
 	uint32_t offset = 0u;
 	uint32_t i;
 
 	memcpy(curTweak, tweakIv, 16u);
+	sectorBytes = wordsPerSector << 4;
+	{
+		uint32_t fullSectors = totalBytes / sectorBytes;
+		uint32_t remTail;
+
+		__asm__ volatile("" : "+r"(fullSectors));
+		remTail = totalBytes % sectorBytes;
+		numSectors = fullSectors + (remTail != 0u ? 1u : 0u);
+	}
 	for (i = 0u; i < numSectors; i++) {
 		uint32_t chunk = (i == numSectors - 1u) ? remBytes : sectorBytes;
 
-		qafXtsDecryptSector(tweakKey, dataKey, curTweak, keyBits,
+		qafXtsDecryptSector(curTweak, dataKey, tweakKey, keyBits,
 				chunk, src + offset, dst + offset);
 		offset += chunk;
 		qafIncrementTweak128(curTweak, 16u);
@@ -1273,7 +1290,6 @@ int qafWriteSnvsRecord21(const void *inWord0, const void *inWord1,
 	for (i = 0u; i < 4u; i++)
 		rec[i] = (uint8_t)~rec[i];
 	rec[4] = 1u;
-	memset(rec + 5u, 0, 3u);
 	memcpy(rec + 8u, inWord0, 4u);
 	memcpy(rec + 12u, inWord1, 4u);
 
@@ -1315,7 +1331,7 @@ int qafWrapSnvsSectorReadResponse(uint32_t counter, uint32_t sectorIdx,
 	outPacket48[7] = (uint8_t)(counter >> 24);
 	memcpy(outPacket48 + 14u, sectorData32, 32u);
 
-	for (i = 0u; i < 45u; i++)
+	for (i = 0u; i < 46u; i++)
 		sum = (uint16_t)(sum + outPacket48[i]);
 	sum = (uint16_t)~sum;
 	outPacket48[46] = (uint8_t)sum;
@@ -1359,7 +1375,7 @@ int qafVerifySnvsCommitPacket(uint32_t *inOutCounter, uint32_t *outSectorIdx,
 	if (status != 0)
 		return status;
 
-	for (i = 0u; i < 13u; i++)
+	for (i = 0u; i < 14u; i++)
 		sum = (uint16_t)(sum + inOutPacket16[i]);
 	sum = (uint16_t)~sum;
 	pktSum = (uint16_t)inOutPacket16[14] | ((uint16_t)inOutPacket16[15] << 8);
@@ -1404,8 +1420,8 @@ int qafSnvsEncryptSectors(const QafSnvsCipher *c, const void *src,
 }
 
 /* 0x80c908 (name ours) */
-int qafXtsEncryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
-		const uint8_t *tweakIv, uint32_t keyBits, uint32_t sectorBytes,
+int qafXtsEncryptSector(const uint8_t *tweakIv, const uint8_t *dataKey,
+		const uint8_t *tweakKey, uint32_t keyBits, uint32_t sectorBytes,
 		const uint8_t *src, uint8_t *dst)
 {
 	uint32_t bmCtrl[2];
@@ -1414,7 +1430,7 @@ int qafXtsEncryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
 	uint32_t offset = 0u;
 	uint32_t i;
 
-	if (sectorBytes < 16u)
+	if (sectorBytes <= 16u)
 		return -1;
 
 	bigmacInitChannel0(bmCtrl);
@@ -1486,18 +1502,26 @@ int qafXtsEncryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
 		uint32_t wordsPerSector, const uint8_t *src, uint8_t *dst)
 {
 	uint8_t curTweak[16];
-	uint32_t sectorBytes = wordsPerSector << 4;
-	uint32_t numSectors = (totalBytes / sectorBytes) +
-			      ((totalBytes % sectorBytes) != 0u ? 1u : 0u);
+	uint32_t sectorBytes;
+	uint32_t numSectors;
 	uint32_t remBytes = totalBytes;
 	uint32_t offset = 0u;
 	uint32_t i;
 
 	memcpy(curTweak, tweakIv, 16u);
+	sectorBytes = wordsPerSector << 4;
+	{
+		uint32_t fullSectors = totalBytes / sectorBytes;
+		uint32_t remTail;
+
+		__asm__ volatile("" : "+r"(fullSectors));
+		remTail = totalBytes % sectorBytes;
+		numSectors = fullSectors + (remTail != 0u ? 1u : 0u);
+	}
 	for (i = 0u; i < numSectors; i++) {
 		uint32_t chunk = (i == numSectors - 1u) ? remBytes : sectorBytes;
 
-		qafXtsEncryptSector(tweakKey, dataKey, curTweak, keyBits,
+		qafXtsEncryptSector(curTweak, dataKey, tweakKey, keyBits,
 				chunk, src + offset, dst + offset);
 		offset += chunk;
 		qafIncrementTweak128(curTweak, 16u);
@@ -1563,13 +1587,15 @@ int qafVerifyQaTokenRsaSignature(const void *token128, const void *sig256,
 {
 	uint8_t workBuf[256];
 	uint8_t digest[32];
+	int status;
 
 	memset(workBuf, 0, sizeof(workBuf));
 	if (bigmacSha256(digest, token128, 128u) != 0)
 		return (int)0x800f0027u;
-	if (bignumVerifyRsaPkcs1v15(workBuf, sig256, pubKey, digest, 4u) < 1)
-		return (int)0x800f0027u;
-	return 0;
+	status = bignumVerifyRsaPkcs1v15(workBuf, sig256, pubKey, digest, 4u);
+	if (status > 0)
+		status = 0;
+	return status;
 }
 
 /* 0x80cd56 (name ours) */
@@ -1607,7 +1633,38 @@ int qafVerifyTokenConsoleId(const uint8_t *token128, const uint8_t *cid16)
 /* 0x80cdfe (name ours) */
 int qafFormatConsoleIdForToken(uint8_t *outCid16, const uint8_t *inCid16)
 {
-	return aimgrGetConsoleId(inCid16, outCid16);
+	uint16_t w;
+	uint32_t d;
+
+	outCid16[0] = inCid16[0];
+	outCid16[1] = inCid16[1];
+
+	w = bswap16Sm(((uint32_t)inCid16[3] << 8) | inCid16[2]);
+	outCid16[2] = (uint8_t)w;
+	outCid16[3] = (uint8_t)(w >> 8);
+
+	w = bswap16Sm(((uint32_t)inCid16[5] << 8) | inCid16[4]);
+	outCid16[4] = (uint8_t)w;
+	outCid16[5] = (uint8_t)(w >> 8);
+
+	w = bswap16Sm(((uint32_t)inCid16[7] << 8) | inCid16[6]);
+	outCid16[6] = (uint8_t)w;
+	outCid16[7] = (uint8_t)(w >> 8);
+
+	d = ((uint32_t)inCid16[11] << 24) | ((uint32_t)inCid16[10] << 16) |
+	    ((uint32_t)inCid16[9] << 8) | inCid16[8];
+	outCid16[8] = (uint8_t)d;
+	outCid16[9] = (uint8_t)(d >> 8);
+	outCid16[10] = (uint8_t)(d >> 16);
+	outCid16[11] = (uint8_t)(d >> 24);
+
+	d = ((uint32_t)inCid16[15] << 24) | ((uint32_t)inCid16[14] << 16) |
+	    ((uint32_t)inCid16[13] << 8) | inCid16[12];
+	outCid16[12] = (uint8_t)d;
+	outCid16[13] = (uint8_t)(d >> 8);
+	outCid16[14] = (uint8_t)(d >> 16);
+	outCid16[15] = (uint8_t)(d >> 24);
+	return 0;
 }
 
 /* 0x80cee4 (name ours) */
@@ -1627,12 +1684,16 @@ int qafEncryptDefaultQaToken(uint8_t *inOutToken128, const void *aesKey32,
 	uint8_t iv[16];
 	uint32_t bmCtrl[2];
 	uint32_t i;
+	uint32_t allMismatch = 1u;
 	int status;
 
 	for (i = 0u; i < 4u; i++) {
-		if (inOutToken128[i] != (uint8_t)~s_qafInvMagicQafv[i])
-			return SCE_SBL_ERROR_QAF_BAD_MAGIC;
+		int expected = ~(int)(int8_t)s_qafInvMagicQaf[i];
+
+		allMismatch &= (uint32_t)~(uint32_t)((int)(int8_t)inOutToken128[i] == expected);
 	}
+	if (allMismatch != 0u)
+		return SCE_SBL_ERROR_QAF_BAD_MAGIC;
 
 	memcpy(iv, aesIv16, 16u);
 	bigmacInitChannel0(bmCtrl);
@@ -1653,10 +1714,10 @@ int qafBuildDefaultNoFlagsToken(uint8_t *outToken128, const void *cmacKey32,
 	int status;
 
 	memset(outToken128, 0, 128u);
-	qafDecodeInvertedBytes(outToken128, s_qafInvMagicQafv, 4u);
+	qafDecodeInvertedBytes(outToken128, s_qafInvMagicQaf, 4u);
 	outToken128[5] = 0u;
 	*(uint16_t *)(void *)(outToken128 + 6u) = 1u;
-	qafDecodeInvertedBytes(outToken128 + 8u, s_qafInvMagicQafNoFlags, 9u);
+	qafDecodeInvertedBytes(outToken128 + 8u, s_qafInvMagicNoFlags, 9u);
 	qafFormatConsoleIdForToken(formattedCid, cid16);
 	memcpy(outToken128 + 0x20u, formattedCid, 16u);
 
@@ -1680,7 +1741,7 @@ int qafBuildDefaultSnvsRecord(uint8_t *outRec32, uint8_t flagByte,
 	int status;
 
 	memset(outRec32, 0xff, 32u);
-	qafDecodeInvertedBytes(outRec32, s_qafInvMagicSnvs, 4u);
+	qafDecodeInvertedBytes(outRec32, s_qafInvMagicQafv, 4u);
 	outRec32[4] = flagByte;
 
 	memset(calcMac, 0xaa, sizeof(calcMac));
@@ -1694,3 +1755,5 @@ int qafBuildDefaultSnvsRecord(uint8_t *outRec32, uint8_t flagByte,
 	}
 	return status;
 }
+
+} /* extern "C" */

@@ -10,6 +10,10 @@
 
 #include "sm_common.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* ============================================================================
  * QAF Error Codes & Command IDs
  * ============================================================================ */
@@ -62,7 +66,6 @@ _Static_assert(sizeof(QafSnvsCipher) == 0x18, "QafSnvsCipher size");
 
 void qafReadKeyringSlot32(uint32_t slotIndex, uint32_t *outWords8);
 int sm_main(void);
-void qafHookInvoke(void *self, void *commBuf);
 int qafRegisterHook(SmServiceContext *srvCtx, uint32_t cmdId,
 		QafKeyContext *keyCtx, const SmMemberFnPtr *fnPtr,
 		SmServiceHookNode **outNode);
@@ -84,8 +87,8 @@ int qafBootCmd5GenerateRecord(QafKeyContext *ctx, uint8_t *inOutRec32,
 int qafBootCmd6CheckFlagBit1(QafKeyContext *ctx, const uint8_t *inRec32);
 int qafBootCmd7ClearFlagBit1(QafKeyContext *ctx, uint8_t *inOutRec32);
 int qafBootCmd8SetFlagBit1(QafKeyContext *ctx, uint8_t *inOutRec32);
-int qafCmd1HandleSnvsSlot0(void *ctxPtr, void *commBuf);
-int qafCmd2HandleSnvsAllSlots(void *ctxPtr, void *commBuf);
+void qafCmd1HandleSnvsSlot0(void *ctxPtr, void *commBuf);
+void qafCmd2HandleSnvsAllSlots(void *ctxPtr, void *commBuf);
 void qafReadKeyringSlot32Alias(uint32_t slotIndex, uint32_t *outWords8);
 void qafStaticInitOrDtor(int isInit);
 int qafEnsureSnvsCryptoInitialized(void);
@@ -110,16 +113,16 @@ void qafSnvsCipherCtorC2(QafSnvsCipher *c);
 void qafSnvsCipherCtorC1(QafSnvsCipher *c);
 void qafSnvsCipherDtorD1(QafSnvsCipher *c);
 int qafSnvsCipherInit(QafSnvsCipher *c, const uint8_t *dataKey,
-		const uint8_t *tweakKey, const uint8_t *cmacKey,
-		uint32_t dataKeyBits, uint32_t cmacKeyBits);
+		const uint8_t *tweakKey, uint32_t dataKeyBits,
+		const uint8_t *cmacKey, uint32_t cmacKeyBits);
 int qafSnvsSignRecordCmac(const QafSnvsCipher *c, uint8_t *inOutRec32);
 int qafFormatSectorTweak(const QafSnvsCipher *c, uint32_t sectorIdx,
 		uint64_t *outTweak16);
 int qafSnvsDecryptSectors(const QafSnvsCipher *c, const void *src,
 		void *dst, uint32_t totalBytes, uint32_t startSector);
 void qafSnvsCipherNoop1(void);
-int qafXtsDecryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
-		const uint8_t *tweakIv, uint32_t keyBits, uint32_t sectorBytes,
+int qafXtsDecryptSector(const uint8_t *tweakIv, const uint8_t *dataKey,
+		const uint8_t *tweakKey, uint32_t keyBits, uint32_t sectorBytes,
 		const uint8_t *src, uint8_t *dst);
 int qafIncrementTweak128(uint8_t *tweak, uint32_t len);
 int qafXtsDecryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
@@ -137,8 +140,8 @@ int qafVerifySnvsCommitPacket(uint32_t *inOutCounter, uint32_t *outSectorIdx,
 		uint8_t *inOutPacket16);
 int qafSnvsEncryptSectors(const QafSnvsCipher *c, const void *src,
 		void *dst, uint32_t totalBytes, uint32_t startSector);
-int qafXtsEncryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
-		const uint8_t *tweakIv, uint32_t keyBits, uint32_t sectorBytes,
+int qafXtsEncryptSector(const uint8_t *tweakIv, const uint8_t *dataKey,
+		const uint8_t *tweakKey, uint32_t keyBits, uint32_t sectorBytes,
 		const uint8_t *src, uint8_t *dst);
 int qafXtsEncryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
 		const uint8_t *tweakKey, uint32_t keyBits, uint32_t totalBytes,
@@ -160,5 +163,9 @@ int qafBuildDefaultNoFlagsToken(uint8_t *outToken128, const void *cmacKey32,
 		const uint8_t *cid16);
 int qafBuildDefaultSnvsRecord(uint8_t *outRec32, uint8_t flagByte,
 		const void *cmacKey32);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* QAF_SM_H */

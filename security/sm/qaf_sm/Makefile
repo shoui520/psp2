@@ -1,6 +1,6 @@
 MODULE := qaf_sm
 SOURCES := \
-	qaf_sm.c \
+	qaf_sm.cpp \
 	../aimgr.c \
 	../sm_heap.c \
 	../sm_runtime.c \

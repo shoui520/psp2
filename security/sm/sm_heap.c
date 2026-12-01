@@ -42,7 +42,7 @@ void *operatorNewArray(size_t size)
 void *operatorNewArrayNothrow(size_t size, const void *nothrow)
 {
 	(void)nothrow;
-	return operatorNewArray(size);
+	return operatorNew(size);
 }
 
 /* 0x80c40c (name ours; C++ operator delete(void*)) */
@@ -190,10 +190,10 @@ uint8_t smHeapAreBlocksAdjacentInPage(const SmHeapBlock *b1, const SmHeapBlock *
 		return 0u;
 	}
 
-	if ((uintptr_t)low->userPtr + low->size + low->padBytes != (uintptr_t)high)
+	if ((uintptr_t)low + sizeof(SmHeapBlock) + low->size + low->padBytes != (uintptr_t)high)
 		return 0u;
 
-	return ((((uintptr_t)low->userPtr ^ (uintptr_t)high->userPtr) & ~0xfffu) == 0u) ? 1u : 0u;
+	return ((((uintptr_t)low ^ (uintptr_t)high) & ~0xfffu) == 0u) ? 1u : 0u;
 }
 
 /* 0x80c55a (name ours) */
@@ -282,11 +282,7 @@ void smHeapCoalesceBlock(SmHeapBlock *blk)
 	if (smHeapAreBlocksAdjacentInPage(blk, next) != 0u)
 		adjMask += 2u;
 
-	if (adjMask == 1u) {
-		smHeapUnlinkBlock(prev, &s_heapFreeList);
-		smHeapUnlinkBlock(blk, &s_heapFreeList);
-		merged = smHeapMergeBlocks(prev, blk);
-	} else if (adjMask == 2u) {
+	if (adjMask == 2u) {
 		smHeapUnlinkBlock(blk, &s_heapFreeList);
 		smHeapUnlinkBlock(next, &s_heapFreeList);
 		merged = smHeapMergeBlocks(blk, next);
@@ -296,6 +292,10 @@ void smHeapCoalesceBlock(SmHeapBlock *blk)
 		smHeapUnlinkBlock(next, &s_heapFreeList);
 		merged = smHeapMergeBlocks(prev, blk);
 		merged = smHeapMergeBlocks(merged, next);
+	} else if (adjMask == 1u) {
+		smHeapUnlinkBlock(prev, &s_heapFreeList);
+		smHeapUnlinkBlock(blk, &s_heapFreeList);
+		merged = smHeapMergeBlocks(prev, blk);
 	} else {
 		return;
 	}
@@ -340,7 +340,7 @@ void *smHeapMalloc(size_t size)
 	SmHeapBlock *cur;
 	SmHeapBlock *best;
 
-	if (s_heapTotalBytes == 0u || size - 1u >= 0xffffffe5u)
+	if (s_heapTotalBytes == 0u || size - 1u > 0xffffffe5u)
 		return NULL;
 
 	alignPad = (uint32_t)(-(int32_t)size) & 3u;
@@ -475,7 +475,7 @@ void smHeapFree(void *ptr)
 		return;
 
 	blk = (SmHeapBlock *)((uint8_t *)ptr - 24);
-	expectedUser = (int64_t)(intptr_t)ptr;
+	expectedUser = (int64_t)(intptr_t)blk + 24ll;
 	actualUser = (int64_t)(intptr_t)blk->userPtr;
 	if (actualUser != expectedUser)
 		return;
@@ -500,8 +500,8 @@ void smHeapFree(void *ptr)
 
 		if (samePageCount != 0u) {
 			blk->prev = NULL;
-			blk->padBytes = 0u;
 			blk->size += blk->padBytes;
+			blk->padBytes = 0u;
 			blk->next = NULL;
 			smHeapInsertSorted(blk, &s_heapFreeList);
 			smHeapCoalesceBlock(blk);
