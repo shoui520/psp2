@@ -4294,9 +4294,32 @@
  	rsin.sin_port = rport;
  	/* Avoid data corruption from bogus DNS results */
  	if (hp->h_length > (int) sizeof(rsin.sin_addr))
+--- a/lib/libpthread/pthread.h
++++ b/lib/libpthread/pthread.h
+@@ -141,17 +141,9 @@
+ 	void	*pad[4];
+ };
+ 
+-#define pthread_cleanup_push(routine, arg)			\
+-        {							\
+-		struct pthread_cleanup_store __store;		\
+-		pthread__cleanup_push((routine),(arg), &__store);
+-
+-#define pthread_cleanup_pop(execute)				\
+-		pthread__cleanup_pop((execute), &__store);	\
+-	}
+-
+-void	pthread__cleanup_push(void (*)(void *), void *, void *);
+-void	pthread__cleanup_pop(int, void *);
++/* libsonyc: functions in Sony's thread library, which keeps the handlers itself */
++void	pthread_cleanup_push(void (*)(void *), void *);
++void	pthread_cleanup_pop(int);
+ 
+ int	pthread_spin_init(pthread_spinlock_t *, int);
+ int	pthread_spin_destroy(pthread_spinlock_t *);
 --- a/lib/libpthread/pthread_types.h
 +++ b/lib/libpthread/pthread_types.h
-@@ -89,81 +89,63 @@
+@@ -89,81 +89,66 @@
  	void	*pta_private;
  };
  
@@ -4343,7 +4366,9 @@
 -				    {NULL, NULL},			\
 -				    NULL				\
 +#define _PTHREAD_MUTEX_DEFAULT	3
-+#define _PTHREAD_MUTEX_INITIALIZER { { 0, 0, _PTHREAD_MUTEX_DEFAULT, 0 },	\
++/* libsonyc: ptma_pshared is 1 in every mutex the libraries initialize, the one
++   value Sony's pthread_mutexattr_setpshared() takes */
++#define _PTHREAD_MUTEX_INITIALIZER { { 0, 1, _PTHREAD_MUTEX_DEFAULT, 0 },	\
 +				    _PTHREAD_MUTEX_DEFAULT,		\
 +				    NULL, 0, 0, 0, { 0, 0 }		\
  				  }
@@ -4367,35 +4392,36 @@
 -
 -	pthread_mutex_t	*ptc_mutex;	/* Current mutex */
 -	void	*ptc_private;
--};
--
--#define	_PT_COND_MAGIC	0x55550005
--#define	_PT_COND_DEAD	0xDEAD0005
--
--#define _PTHREAD_COND_INITIALIZER { _PT_COND_MAGIC,			\
--				   __SIMPLELOCK_UNLOCKED,		\
--				   {NULL, NULL},			\
--				   NULL,				\
--				   NULL  				\
--				 }
--
- struct	__pthread_condattr_st {
- 	unsigned int	ptca_magic;
- 	void	*ptca_private;
++/* libsonyc: Sony's thread library's, two words */
++struct	__pthread_condattr_st {
++	int	ptca_reserved;
++	int	ptca_pshared;
  };
  
+-#define	_PT_COND_MAGIC	0x55550005
+-#define	_PT_COND_DEAD	0xDEAD0005
 +/* libsonyc: Sony's own condition variable, 36 bytes, kept by futexes */
 +struct	__pthread_cond_st {
 +	struct __pthread_condattr_st ptc_attr;
 +	int	ptc_lock;
 +	int	ptc_private[6];
 +};
-+
+ 
+-#define _PTHREAD_COND_INITIALIZER { _PT_COND_MAGIC,			\
+-				   __SIMPLELOCK_UNLOCKED,		\
+-				   {NULL, NULL},			\
+-				   NULL,				\
+-				   NULL  				\
+-				 }
 +#define _PT_COND_MAGIC	0x55550005
 +#define _PT_COND_DEAD	0xDEAD0005
-+
-+#define _PTHREAD_COND_INITIALIZER { { 0, NULL }, 0, { 0, 0, 0, 0, 0, 0 } }
-+
+ 
+-struct	__pthread_condattr_st {
+-	unsigned int	ptca_magic;
+-	void	*ptca_private;
+-};
++#define _PTHREAD_COND_INITIALIZER { { 0, 1 }, 0, { 0, 0, 0, 0, 0, 0 } }
+ 
  #define	_PT_CONDATTR_MAGIC	0x66660006
  #define	_PT_CONDATTR_DEAD	0xDEAD0006
  
@@ -5133,6 +5159,31 @@
  
  #if defined(_NETBSD_SOURCE)
  typedef	void (*sig_t)(int);	/* type of signal function */
+@@ -241,18 +244,19 @@
+ 
+ #if (_POSIX_C_SOURCE - 0) >= 199309L || (_XOPEN_SOURCE - 0) >= 500 || \
+     defined(_NETBSD_SOURCE)
++/* libsonyc: Linux's sigevent, 64 bytes, and its numbers */
+ struct	sigevent {
+-	int	sigev_notify;
+-	int	sigev_signo;
+ 	union sigval	sigev_value;
++	int	sigev_signo;
++	int	sigev_notify;
+ 	void	(*sigev_notify_function)(union sigval *);
+ 	void /* pthread_attr_t */	*sigev_notify_attributes;
++	int	sigev_pad[11];
+ };
+ 
+-#define SIGEV_NONE	0
+-#define SIGEV_SIGNAL	1
++#define SIGEV_SIGNAL	0
++#define SIGEV_NONE	1
+ #define SIGEV_THREAD	2
+-#define SIGEV_SA	3
+ #endif /* (_POSIX_C_SOURCE - 0) >= 199309L || ... */
+ 
+ #endif	/* _POSIX_C_SOURCE || _XOPEN_SOURCE || _NETBSD_SOURCE */
 --- a/sys/sys/sigtypes.h
 +++ b/sys/sys/sigtypes.h
 @@ -75,7 +75,7 @@
