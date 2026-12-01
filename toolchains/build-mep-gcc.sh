@@ -1,8 +1,8 @@
 #!/bin/bash
-# GCC C compiler (cc1 and the driver only, no libraries) for Toshiba MeP (mep-elf), to
-# find and reproduce the compiler of the Venezia and VIP firmware images. MeP was in FSF
-# GCC from 4.5 to 6 (removed in 7). Run on Linux (see common.sh) after
-# build-mep-binutils.sh.
+# GCC C and C++ compilers (cc1, cc1plus and the drivers, plus libgcc) for Toshiba MeP
+# (mep-elf), matching Sony's F00D toolchain (second_loader, secure_kernel, kprx_auth_sm,
+# os0:sm) and building Venezia/VIP firmware. MeP was in FSF GCC from 4.5 to 6 (removed
+# in 7). Run on Linux (see common.sh) after build-mep-binutils.sh.
 #   V=4.5.4 build-mep-gcc.sh         FSF release from ftp.gnu.org (the project's: 4.5.4)
 #   SRC=<gcc source tree> NAME=<n> build-mep-gcc.sh   an existing tree (e.g. Linaro 4.8)
 # Installs to <toolchains>/mep-gcc-<V or NAME>.
@@ -28,7 +28,7 @@ rm -rf $B && mkdir -p $B && cd $B
 # (the flags build-csl.sh uses for the ARM 4.8)
 export CC="gcc -std=gnu89 -fcommon -w" CXX="g++ -std=gnu++98 -fpermissive -w" MAKEINFO=true
 $SRC/configure --target=mep-elf --prefix=$P --with-as=$BU/bin/mep-elf-as --with-ld=$BU/bin/mep-elf-ld \
-	--enable-languages=c --disable-nls --disable-werror --disable-libssp --disable-multilib \
+	--enable-languages=c,c++ --disable-nls --disable-werror --disable-libssp --disable-multilib \
 	--without-headers --with-newlib --disable-shared --disable-threads --disable-bootstrap \
 	> configure.log 2>&1
 make -j8 all-gcc MAKEINFO=true > make.log 2>&1 || { tail -30 make.log; exit 1; }

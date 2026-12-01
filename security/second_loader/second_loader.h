@@ -33,6 +33,7 @@
 #include <kernel_boot_loader/kbl_param.h>
 #include <sbls.h>
 #include <snvs.h>
+#include <modulemgr/self.h>
 #include <modulemgr/elf.h>
 
 /* Short integer typedefs used across loader / driver units */
@@ -365,14 +366,6 @@ _Static_assert(sizeof(PartitionStorageOps) == 0x20, "PartitionStorageOps");
 /* SELF authentication & loading contexts (loader.c / self_auth.c; names ours) */
 typedef Elf32_Ehdr SceElf32Ehdr;
 typedef Elf32_Phdr SceElf32Phdr;
-
-typedef struct SceSelfSegmentInfo {
-	uint64_t offset;			/* 0x00 */
-	uint64_t length;			/* 0x08 */
-	uint32_t compression;			/* 0x10 */
-	uint32_t encryption;			/* 0x14 */
-	uint64_t reserved;			/* 0x18 */
-} SceSelfSegmentInfo;
 
 _Static_assert(sizeof(SceSelfSegmentInfo) == 0x20, "SceSelfSegmentInfo");
 

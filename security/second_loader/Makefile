@@ -20,7 +20,8 @@ AS := $(BINUTILS)as
 LD := $(BINUTILS)ld
 OBJCOPY := $(BINUTILS)objcopy
 
-CFLAGS := -mel -O2 -mno-opts -fstack-protector -fno-zero-initialized-in-bss -mtiny=0 -mdc \
+DATA_MODEL := -mm
+CFLAGS = -mel -Os -mno-opts -fstack-protector -fno-zero-initialized-in-bss $(DATA_MODEL) \
 	-std=gnu99 -Wall -fno-strict-aliasing -ffreestanding -fno-builtin -fno-toplevel-reorder \
 	-DSL_FW_VERSION=$(SL_FW_VERSION) \
 	-I../../sys/internal/include -I../../sys/internal/secure/sbl_smsched \
@@ -33,7 +34,7 @@ $(O)/$(FW)/second_loader/syscon.c.o \
 $(O)/$(FW)/second_loader/blockdev.c.o \
 $(O)/$(FW)/second_loader/sdif_emmc.c.o \
 $(O)/$(FW)/second_loader/ddrc.c.o \
-$(O)/$(FW)/second_loader/pervasive_clk.c.o: CFLAGS += -mtiny=4 -mdc
+$(O)/$(FW)/second_loader/pervasive_clk.c.o: DATA_MODEL := -mtiny=4 -mdc
 
 CSRCS := \
 	boot.c \

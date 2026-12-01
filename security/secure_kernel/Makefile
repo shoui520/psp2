@@ -20,8 +20,9 @@ AS := $(BINUTILS)as
 LD := $(BINUTILS)ld
 OBJCOPY := $(BINUTILS)objcopy
 
-CFLAGS := -mel -O2 -mno-opts -fno-inline -fno-ipa-cp -fno-ipa-sra -fstack-protector -fno-merge-constants \
-	-fno-zero-initialized-in-bss -mtiny=0 -mdc \
+DATA_MODEL := -mm
+CFLAGS = -mel -Os -mno-opts -fno-inline -fno-ipa-cp -fno-ipa-sra -fstack-protector -fno-merge-constants \
+	-fno-zero-initialized-in-bss $(DATA_MODEL) \
 	-std=gnu99 -Wall -fno-strict-aliasing -ffreestanding -fno-builtin -fno-toplevel-reorder \
 	-DSK_FW_VERSION=$(SK_FW_VERSION) \
 	-I../../sys/internal/include -I../../sys/internal/secure/sbl_smsched \
@@ -32,7 +33,11 @@ ASFLAGS := -mel
 $(O)/$(FW)/secure_kernel/handler.c.o \
 $(O)/$(FW)/secure_kernel/uart_debug.c.o \
 $(O)/$(FW)/secure_kernel/mem_region.c.o \
-$(O)/$(FW)/secure_kernel/sm_state.c.o: CFLAGS += -mtiny=4 -mdc -fzero-initialized-in-bss
+$(O)/$(FW)/secure_kernel/sm_state.c.o: DATA_MODEL := -mtiny=4 -mdc
+$(O)/$(FW)/secure_kernel/handler.c.o \
+$(O)/$(FW)/secure_kernel/uart_debug.c.o \
+$(O)/$(FW)/secure_kernel/mem_region.c.o \
+$(O)/$(FW)/secure_kernel/sm_state.c.o: CFLAGS += -fzero-initialized-in-bss
 
 # Units compiled with .bss for zero-initialized globals (-mtiny=0 -mdc)
 $(O)/$(FW)/secure_kernel/suspend.c.o \

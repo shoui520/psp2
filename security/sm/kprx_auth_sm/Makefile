@@ -15,8 +15,8 @@ AS      := $(BINUTILS)as
 LD      := $(BINUTILS)ld
 OBJCOPY := $(BINUTILS)objcopy
 
-CFLAGS  := -mel -O2 -fno-inline -fno-ipa-cp -fno-ipa-sra -fstack-protector \
-           -fno-merge-constants -fno-zero-initialized-in-bss -mtiny=0 -mdc \
+CFLAGS  := -mel -Os -mno-opts -fno-inline -fno-ipa-cp -fno-ipa-sra -fstack-protector \
+           -fno-merge-constants -fno-zero-initialized-in-bss -mm \
            -std=gnu99 -Wall -Wextra -Wno-unused-parameter -Wno-overlength-strings \
            -fno-strict-aliasing -ffreestanding -fno-builtin -fno-common \
            -fno-toplevel-reorder \
