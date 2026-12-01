@@ -8,8 +8,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <psp2/kernel/clib.h>
-#include <psp2/kernel/processmgr.h>
+#include <scetypes.h>
+#include <kernel/processmgr.h>
+#include <libkernel/libkernel.h>
 #include <sqlite/sqlite3_util.h>
 
 #define STRLEN_MAX	0x800		/* longest string strlen measures */

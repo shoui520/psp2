@@ -14,11 +14,13 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-#include <psp2/types.h>
-#include <psp2/io/fcntl.h>
-#include <psp2/io/stat.h>
-#include <psp2/kernel/processmgr.h>
-#include <psp2/kernel/threadmgr.h>
+#include <fw.h>
+#include <scetypes.h>
+#include <kernel/iofilemgr.h>
+#include <kernel/iofilemgr_stat.h>
+#include <kernel/processmgr.h>
+#include <kernel/threadmgr.h>
+#include <libkernel/libkernel.h>
 #include "vfs_time.h"
 #include <appmgr/appmgr_savedata.h>
 #include "sqlite3.h"
@@ -44,9 +46,18 @@
 #define PSP2_SECTOR_SIZE		512
 
 /* Sony's messages carry the build path and the line of os_psp2.c */
-#define PSP2_SOURCE	"W:\\Build\\J01509658\\vsh\\app\\common\\src\\sqlite_sdk\\os_psp2.c"
+#if defined(FW_TYPE_CEX)
+#define PSP2_BUILD_JOB		"J01509657"
+#elif FW_BEFORE(0x03650000)
+#define PSP2_BUILD_JOB		"J01508051"
+#else
+#define PSP2_BUILD_JOB		"J01509658"
+#endif
+#define PSP2_SOURCE	"W:\\Build\\" PSP2_BUILD_JOB "\\vsh\\app\\common\\src\\sqlite_sdk\\os_psp2.c"
 #define PSP2_ERROR(line, fmt, ...) \
 	printf("ERROR: " PSP2_SOURCE "(" #line "): " fmt, ##__VA_ARGS__)
+
+size_t strlcpy(char *dst, const char *src, size_t size);
 
 /* the record all connections to one path share */
 typedef struct psp2Shared {
@@ -791,10 +802,10 @@ static int psp2Access(sqlite3_vfs *pVfs, const char *zPath, int flags,
 	switch (flags) {
 	case SQLITE_ACCESS_EXISTS:
 	case SQLITE_ACCESS_READ:
-		*pResOut = stat.st_mode & SCE_S_IRUSR;
+		*pResOut = stat.st_mode & SCE_STM_RU;
 		break;
 	case SQLITE_ACCESS_READWRITE:
-		*pResOut = stat.st_mode & (SCE_S_IRUSR | SCE_S_IWUSR);
+		*pResOut = stat.st_mode & SCE_STM_RWU;
 		break;
 	}
 	return SQLITE_OK;
