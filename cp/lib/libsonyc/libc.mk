@@ -9,7 +9,7 @@ LIBC31 := \
 	arch/arm/string/ffs.S arch/arm/string/memcmp.S arch/arm/string/memcpy.S \
 	arch/arm/string/memmove.S arch/arm/string/memset.S arch/arm/string/strcmp.S \
 	arch/arm/string/strncmp.S compat-43/creat.c compat-43/killpg.c compat-43/setpgrp.c \
-	gen/__siglist14.c gen/__sigsetops14.c gen/_errno.c gen/errno.c gen/alarm.c gen/arc4random.c \
+	gen/__siglist14.c gen/_errno.c gen/errno.c gen/alarm.c gen/arc4random.c \
 	gen/assert.c gen/basename.c gen/ctype_.c gen/daemon.c gen/dirname.c gen/fnmatch.c \
 	gen/fpclassifyd_ieee754.c gen/fpclassifyf_ieee754.c gen/ftok.c gen/getcwd.c \
 	gen/getgrent.c gen/getgrouplist.c gen/getgroupmembership.c gen/getprogname.c \
