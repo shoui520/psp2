@@ -1,0 +1,24 @@
+# fsimage1, /confidential: its entries for tools/mkaxfs.py
+# (path, type, mode, owner, group, a link's target or a device's numbers)
+/	d	775	500	500
+/cpupdate_key.pub	f	644	0	0
+/scei	d	775	500	500
+/sony	d	775	500	500
+/scei/bin	d	775	500	500
+/scei/lib	d	775	500	500
+/sony/bin	d	775	500	500
+/sony/lib	d	775	500	500
+/scei/bin/battery_command	f	755	0	0
+/scei/bin/cpupdate.sh	l	777	0	0	../../sony/bin/cpupdate
+/scei/bin/dfcpm	f	755	0	0
+/scei/bin/i2c	f	755	0	0
+/scei/lib/sce_gpio.ko	f	755	0	0
+/scei/lib/sce_sdio.ko	f	755	0	0
+/scei/lib/sce_usb.ko	f	755	0	0
+/sony/bin/bootprof	f	755	0	0
+/sony/bin/cpupdate	f	755	0	0
+/sony/bin/cuiutil	f	755	0	0
+/sony/bin/nblconfig	f	755	0	0
+/sony/bin/nblenv	f	755	0	0
+/sony/bin/nblupdate	f	755	0	0
+/sony/lib/sdmdrv.ko	f	755	0	0

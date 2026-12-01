@@ -1,0 +1,335 @@
+# fsimage0, the root file system: its entries for tools/mkaxfs.py
+# (path, type, mode, owner, group, a link's target or a device's numbers)
+/	d	775	500	500
+/bin	d	755	0	0
+/boot	d	755	0	0
+/confidential	d	755	0	0
+/dev	d	755	0	0
+/devel	d	755	0	0
+/etc	d	775	500	500
+/lib	d	755	0	0
+/mnt	d	755	0	0
+/proc	d	755	0	0
+/root	d	4700	0	0
+/sbin	d	775	500	500
+/sys	d	700	0	0
+/tmp	d	1777	0	0
+/usr	d	755	0	0
+/work	d	755	0	0
+/bin/ash	l	777	0	0	busybox
+/bin/busybox	f	755	0	0
+/bin/cat	l	777	0	0	busybox
+/bin/chgrp	l	777	0	0	busybox
+/bin/chmod	l	777	0	0	busybox
+/bin/chown	l	777	0	0	busybox
+/bin/cp	l	777	0	0	busybox
+/bin/cpio	l	777	0	0	busybox
+/bin/date	l	777	0	0	busybox
+/bin/dd	l	777	0	0	busybox
+/bin/dmesg	l	777	0	0	busybox
+/bin/echo	l	777	0	0	busybox
+/bin/egrep	l	777	0	0	busybox
+/bin/false	l	777	0	0	busybox
+/bin/fgrep	l	777	0	0	busybox
+/bin/grep	l	777	0	0	busybox
+/bin/gunzip	l	777	0	0	busybox
+/bin/gzip	l	777	0	0	busybox
+/bin/kill	l	777	0	0	busybox
+/bin/ln	l	777	0	0	busybox
+/bin/login	l	777	0	0	busybox
+/bin/ls	l	777	0	0	busybox
+/bin/mkdir	l	777	0	0	busybox
+/bin/mknod	l	777	0	0	busybox
+/bin/mktemp	l	777	0	0	busybox
+/bin/mount	l	777	0	0	busybox
+/bin/mv	l	777	0	0	busybox
+/bin/pidof	l	777	0	0	busybox
+/bin/ping	l	777	0	0	busybox
+/bin/ping6	l	777	0	0	busybox
+/bin/pwd	l	777	0	0	busybox
+/bin/rm	l	777	0	0	busybox
+/bin/rmdir	l	777	0	0	busybox
+/bin/sed	l	777	0	0	busybox
+/bin/sleep	l	777	0	0	busybox
+/bin/sync	l	777	0	0	busybox
+/bin/tar	l	777	0	0	busybox
+/bin/touch	l	777	0	0	busybox
+/bin/true	l	777	0	0	busybox
+/bin/umount	l	777	0	0	busybox
+/bin/uname	l	777	0	0	busybox
+/bin/usleep	l	777	0	0	busybox
+/bin/zcat	l	777	0	0	busybox
+/dev/bootimg	c	600	0	0	10,191
+/dev/bootprof	c	644	0	0	252,6
+/dev/console	c	600	0	5	5,1
+/dev/core	l	777	0	0	/proc/kcore
+/dev/crash	c	600	0	0	10,190
+/dev/fd	l	777	0	0	/proc/self/fd
+/dev/full	c	666	0	0	1,7
+/dev/i2c-0	c	644	0	0	89,0
+/dev/i2c-1	c	644	0	0	89,1
+/dev/kmem	c	640	0	9	1,2
+/dev/loop0	b	660	0	6	7,0
+/dev/loop1	b	660	0	6	7,1
+/dev/loop2	b	660	0	6	7,2
+/dev/loop3	b	660	0	6	7,3
+/dev/loop4	b	660	0	6	7,4
+/dev/loop5	b	660	0	6	7,5
+/dev/loop6	b	660	0	6	7,6
+/dev/loop7	b	660	0	6	7,7
+/dev/mem	c	640	0	9	1,1
+/dev/mmcblk0	b	644	0	0	179,0
+/dev/mmcblk0p1	b	644	0	0	179,1
+/dev/mmcblk0p5	b	644	0	0	179,5
+/dev/mmcblk0p6	b	644	0	0	179,6
+/dev/mmcblk0p7	b	644	0	0	179,7
+/dev/mmcblk0p8	b	644	0	0	179,8
+/dev/mmcblk1	b	644	0	0	179,16
+/dev/mmcblk1p1	b	644	0	0	179,17
+/dev/nblcfg	c	644	0	0	252,5
+/dev/nblupdate	c	644	0	0	252,4
+/dev/null	c	666	0	0	1,3
+/dev/port	c	640	0	9	1,4
+/dev/ptmx	c	666	0	0	5,2
+/dev/pts	d	755	0	0
+/dev/ram0	b	660	0	6	1,0
+/dev/ram1	b	660	0	6	1,1
+/dev/ram10	b	660	0	6	1,10
+/dev/ram11	b	660	0	6	1,11
+/dev/ram12	b	660	0	6	1,12
+/dev/ram13	b	660	0	6	1,13
+/dev/ram14	b	660	0	6	1,14
+/dev/ram15	b	660	0	6	1,15
+/dev/ram16	b	660	0	6	1,16
+/dev/ram2	b	660	0	6	1,2
+/dev/ram3	b	660	0	6	1,3
+/dev/ram4	b	660	0	6	1,4
+/dev/ram5	b	660	0	6	1,5
+/dev/ram6	b	660	0	6	1,6
+/dev/ram7	b	660	0	6	1,7
+/dev/ram8	b	660	0	6	1,8
+/dev/ram9	b	660	0	6	1,9
+/dev/random	c	444	0	0	1,8
+/dev/rmon	c	600	0	0	10,222
+/dev/sce_gpio	c	666	0	0	10,251
+/dev/sce_sdio_t00	c	666	0	0	153,0
+/dev/sce_sdio_t01	c	666	0	0	153,1
+/dev/sce_sdio_t02	c	666	0	0	153,2
+/dev/sce_sdio_t03	c	666	0	0	153,3
+/dev/sce_sdio_t04	c	666	0	0	153,4
+/dev/sce_sdio_t05	c	666	0	0	153,5
+/dev/sce_sdio_t06	c	666	0	0	153,6
+/dev/sce_sdio_t07	c	666	0	0	153,7
+/dev/sce_sdio_t1	c	666	0	0	153,16
+/dev/sce_usb	c	444	0	10	251,0
+/dev/sce_usb_h00	c	666	0	10	251,1
+/dev/sdmlog	c	644	0	0	252,8
+/dev/sdmreg	c	644	0	0	252,7
+/dev/stderr	l	777	0	0	fd/2
+/dev/stdin	l	777	0	0	fd/0
+/dev/stdout	l	777	0	0	fd/1
+/dev/tty	c	666	0	5	5,0
+/dev/tty0	c	600	0	5	4,0
+/dev/tty1	c	666	0	5	4,1
+/dev/tty10	c	666	0	5	4,10
+/dev/tty11	c	666	0	5	4,11
+/dev/tty12	c	666	0	5	4,12
+/dev/tty13	c	666	0	5	4,13
+/dev/tty14	c	666	0	5	4,14
+/dev/tty15	c	666	0	5	4,15
+/dev/tty16	c	666	0	5	4,16
+/dev/tty17	c	666	0	5	4,17
+/dev/tty18	c	666	0	5	4,18
+/dev/tty19	c	666	0	5	4,19
+/dev/tty2	c	666	0	5	4,2
+/dev/tty3	c	666	0	5	4,3
+/dev/tty4	c	666	0	5	4,4
+/dev/tty5	c	666	0	5	4,5
+/dev/tty6	c	666	0	5	4,6
+/dev/tty7	c	666	0	5	4,7
+/dev/tty8	c	666	0	5	4,8
+/dev/tty9	c	666	0	5	4,9
+/dev/ttyS0	c	660	0	14	4,64
+/dev/ttyS1	c	660	0	14	4,65
+/dev/ttyS2	c	660	0	14	4,66
+/dev/ttyS3	c	660	0	14	4,67
+/dev/urandom	c	444	0	0	1,9
+/dev/vcs	l	777	0	0	vcs0
+/dev/vcs0	c	600	0	0	7,0
+/dev/vcs1	c	600	0	0	7,1
+/dev/vcs10	c	600	0	0	7,10
+/dev/vcs11	c	600	0	0	7,11
+/dev/vcs12	c	600	0	0	7,12
+/dev/vcs13	c	600	0	0	7,13
+/dev/vcs14	c	600	0	0	7,14
+/dev/vcs15	c	600	0	0	7,15
+/dev/vcs16	c	600	0	0	7,16
+/dev/vcs17	c	600	0	0	7,17
+/dev/vcs18	c	600	0	0	7,18
+/dev/vcs19	c	600	0	0	7,19
+/dev/vcs2	c	600	0	0	7,2
+/dev/vcs3	c	600	0	0	7,3
+/dev/vcs4	c	600	0	0	7,4
+/dev/vcs5	c	600	0	0	7,5
+/dev/vcs6	c	600	0	0	7,6
+/dev/vcs7	c	600	0	0	7,7
+/dev/vcs8	c	600	0	0	7,8
+/dev/vcs9	c	600	0	0	7,9
+/dev/vcsa	l	777	0	0	vcsa0
+/dev/vcsa0	c	600	0	0	7,128
+/dev/vcsa1	c	600	0	0	7,129
+/dev/vcsa10	c	600	0	0	7,138
+/dev/vcsa11	c	600	0	0	7,139
+/dev/vcsa12	c	600	0	0	7,140
+/dev/vcsa13	c	600	0	0	7,141
+/dev/vcsa14	c	600	0	0	7,142
+/dev/vcsa15	c	600	0	0	7,143
+/dev/vcsa16	c	600	0	0	7,144
+/dev/vcsa17	c	600	0	0	7,145
+/dev/vcsa18	c	600	0	0	7,146
+/dev/vcsa19	c	600	0	0	7,147
+/dev/vcsa2	c	600	0	0	7,130
+/dev/vcsa3	c	600	0	0	7,131
+/dev/vcsa4	c	600	0	0	7,132
+/dev/vcsa5	c	600	0	0	7,133
+/dev/vcsa6	c	600	0	0	7,134
+/dev/vcsa7	c	600	0	0	7,135
+/dev/vcsa8	c	600	0	0	7,136
+/dev/vcsa9	c	600	0	0	7,137
+/dev/zero	c	666	0	0	1,5
+/etc/default	d	755	0	0
+/etc/eeprom	d	775	500	500
+/etc/group	f	644	0	0
+/etc/hosts	f	644	0	0
+/etc/mtab	l	777	0	0	/proc/mounts
+/etc/nsswitch.conf	f	644	0	0
+/etc/passwd	f	644	0	0
+/etc/ssl	d	755	0	0
+/lib/libsonyc.so	f	755	0	0
+/lib/libsonycrypt.so	f	755	0	0
+/lib/libsonydl.so	f	755	0	0
+/lib/libsonygcc_s.so	l	777	0	0	libsonygcc_s.so.1
+/lib/libsonygcc_s.so.1	f	755	0	0
+/lib/libsonyld.so	l	777	0	0	sonyld.so
+/lib/libsonym.so	f	755	0	0
+/lib/libsonypthread.so	f	755	0	0
+/lib/libsonyrt.so	f	755	0	0
+/lib/libsonystdc++.so	l	777	0	0	libsonystdc++.so.6.0.8
+/lib/libsonystdc++.so.6	l	777	0	0	libsonystdc++.so.6.0.8
+/lib/libsonystdc++.so.6.0.8	f	755	0	0
+/lib/libsonysupc++.so	l	777	0	0	libsonysupc++.so.6.0.8
+/lib/libsonysupc++.so.6	l	777	0	0	libsonysupc++.so.6.0.8
+/lib/libsonysupc++.so.6.0.8	f	755	0	0
+/lib/libsonythread_db.so	f	755	0	0
+/lib/sonyld.so	f	755	0	0
+/sbin/freeramdisk	l	777	0	0	../bin/busybox
+/sbin/getty	l	777	0	0	../bin/busybox
+/sbin/halt	l	777	0	0	../bin/busybox
+/sbin/ifconfig	l	777	0	0	../bin/busybox
+/sbin/init	f	775	500	500
+/sbin/insmod	l	777	0	0	../bin/busybox
+/sbin/klogd	l	777	0	0	../bin/busybox
+/sbin/lsmod	l	777	0	0	../bin/busybox
+/sbin/modprobe	l	777	0	0	../bin/busybox
+/sbin/pivot_root	l	777	0	0	../bin/busybox
+/sbin/poweroff	l	777	0	0	../bin/busybox
+/sbin/reboot	l	777	0	0	../bin/busybox
+/sbin/rmmod	l	777	0	0	../bin/busybox
+/sbin/route	l	777	0	0	../bin/busybox
+/sbin/sfdisk	l	777	0	0	../bin/busybox
+/sbin/swapoff	l	777	0	0	../bin/busybox
+/sbin/swapon	l	777	0	0	../bin/busybox
+/sbin/switch_root	l	777	0	0	../bin/busybox
+/sbin/syslogd	l	777	0	0	../bin/busybox
+/sbin/vconfig	l	777	0	0	../bin/busybox
+/usr/bin	d	755	0	0
+/usr/include	d	755	0	0
+/usr/lib	d	755	0	0
+/usr/sbin	d	755	0	0
+/usr/share	d	755	0	0
+/etc/eeprom/eeprom	f	755	0	0
+/etc/eeprom/usb-hub-config.img	f	644	0	0
+/etc/ssl/certs	d	755	0	0
+/etc/ssl/openssl.cnf	f	644	0	0
+/etc/ssl/private	d	755	0	0
+/usr/bin/[	l	777	0	0	../../bin/busybox
+/usr/bin/[[	l	777	0	0	../../bin/busybox
+/usr/bin/basename	l	777	0	0	../../bin/busybox
+/usr/bin/bunzip2	l	777	0	0	../../bin/busybox
+/usr/bin/bzcat	l	777	0	0	../../bin/busybox
+/usr/bin/cmp	l	777	0	0	../../bin/busybox
+/usr/bin/cut	l	777	0	0	../../bin/busybox
+/usr/bin/dirname	l	777	0	0	../../bin/busybox
+/usr/bin/env	l	777	0	0	../../bin/busybox
+/usr/bin/expr	l	777	0	0	../../bin/busybox
+/usr/bin/ftpget	l	777	0	0	../../bin/busybox
+/usr/bin/ftpput	l	777	0	0	../../bin/busybox
+/usr/bin/killall	l	777	0	0	../../bin/busybox
+/usr/bin/logger	l	777	0	0	../../bin/busybox
+/usr/bin/md5sum	l	777	0	0	../../bin/busybox
+/usr/bin/mkfifo	l	777	0	0	../../bin/busybox
+/usr/bin/readlink	l	777	0	0	../../bin/busybox
+/usr/bin/sha1sum	l	777	0	0	../../bin/busybox
+/usr/bin/sort	l	777	0	0	../../bin/busybox
+/usr/bin/tail	l	777	0	0	../../bin/busybox
+/usr/bin/telnet	l	777	0	0	../../bin/busybox
+/usr/bin/test	l	777	0	0	../../bin/busybox
+/usr/bin/uniq	l	777	0	0	../../bin/busybox
+/usr/bin/wc	l	777	0	0	../../bin/busybox
+/usr/bin/xargs	l	777	0	0	../../bin/busybox
+/usr/include/openssl	d	755	0	0
+/usr/lib/libcrypto.so	l	777	0	0	libcrypto.so.0.9.8
+/usr/lib/libcrypto.so.0	l	777	0	0	libcrypto.so.0.9.8
+/usr/lib/libcrypto.so.0.9.8	f	644	0	0
+/usr/lib/libssl.so	l	777	0	0	libssl.so.0.9.8
+/usr/lib/libssl.so.0	l	777	0	0	libssl.so.0.9.8
+/usr/lib/libssl.so.0.9.8	f	644	0	0
+/usr/lib/libz.so	l	777	0	0	libz.so.1
+/usr/lib/libz.so.1	l	777	0	0	libz.so.1.2.3
+/usr/lib/libz.so.1.2.3	f	644	0	0
+/usr/lib/optinfo	d	755	0	0
+/usr/lib/pkgconfig	d	755	0	0
+/usr/lib/ssl	d	755	0	0
+/usr/sbin/chroot	l	777	0	0	../../bin/busybox
+/usr/sbin/telnetd	l	777	0	0	../../bin/busybox
+/usr/lib/optinfo/zlib	d	755	0	0
+/usr/lib/pkgconfig/libcrypto.pc	f	644	0	0
+/usr/lib/pkgconfig/libssl.pc	f	644	0	0
+/usr/lib/pkgconfig/openssl.pc	f	644	0	0
+/usr/lib/ssl/certs	l	777	0	0	../../../etc/ssl/certs
+/usr/lib/ssl/engines	d	755	0	0
+/usr/lib/ssl/misc	d	755	0	0
+/usr/lib/ssl/openssl.cnf	l	777	0	0	../../../etc/ssl/openssl.cnf
+/usr/lib/ssl/private	l	777	0	0	../../../etc/ssl/private
+/usr/lib/optinfo/zlib/adler32.o	f	644	0	0
+/usr/lib/optinfo/zlib/build	f	755	0	0
+/usr/lib/optinfo/zlib/compress.o	f	644	0	0
+/usr/lib/optinfo/zlib/crc32.o	f	644	0	0
+/usr/lib/optinfo/zlib/deflate.o	f	644	0	0
+/usr/lib/optinfo/zlib/example.o	f	644	0	0
+/usr/lib/optinfo/zlib/gzio.o	f	644	0	0
+/usr/lib/optinfo/zlib/index	f	644	0	0
+/usr/lib/optinfo/zlib/infback.o	f	644	0	0
+/usr/lib/optinfo/zlib/inffast.o	f	644	0	0
+/usr/lib/optinfo/zlib/inflate.o	f	644	0	0
+/usr/lib/optinfo/zlib/inftrees.o	f	644	0	0
+/usr/lib/optinfo/zlib/minigzip.o	f	644	0	0
+/usr/lib/optinfo/zlib/path	f	644	0	0
+/usr/lib/optinfo/zlib/trees.o	f	644	0	0
+/usr/lib/optinfo/zlib/uncompr.o	f	644	0	0
+/usr/lib/optinfo/zlib/zutil.o	f	644	0	0
+/usr/lib/ssl/engines/lib4758cca.so	f	644	0	0
+/usr/lib/ssl/engines/libaep.so	f	644	0	0
+/usr/lib/ssl/engines/libatalla.so	f	644	0	0
+/usr/lib/ssl/engines/libchil.so	f	644	0	0
+/usr/lib/ssl/engines/libcswift.so	f	644	0	0
+/usr/lib/ssl/engines/libgmp.so	f	644	0	0
+/usr/lib/ssl/engines/libnuron.so	f	644	0	0
+/usr/lib/ssl/engines/libsureware.so	f	644	0	0
+/usr/lib/ssl/engines/libubsec.so	f	644	0	0
+/usr/lib/ssl/misc/CA.pl	f	644	0	0
+/usr/lib/ssl/misc/CA.sh	f	644	0	0
+/usr/lib/ssl/misc/c_hash	f	644	0	0
+/usr/lib/ssl/misc/c_info	f	644	0	0
+/usr/lib/ssl/misc/c_issuer	f	644	0	0
+/usr/lib/ssl/misc/c_name	f	644	0	0
