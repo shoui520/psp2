@@ -433,7 +433,7 @@ alloc_new_page:
 			uint32_t pageRem = (uint32_t)(-(int32_t)totalNeeded) & 0xfffu;
 
 			if (pageRem >= 25u) {
-				SmHeapBlock *tailBlk = (SmHeapBlock *)((uint8_t *)best->userPtr + size + alignPad);
+				SmHeapBlock *tailBlk = (SmHeapBlock *)((uint8_t *)best + 24u + size + alignPad);
 
 				tailBlk->pageCount = 1u;
 				tailBlk->userPtr = (uint8_t *)tailBlk + 24u;

@@ -375,12 +375,14 @@ void spkgCmdVerifyHeaderAndSegments(void *commBuf)
 }
 
 /* 0x80b182 (name ours) */
+__attribute__((constructor))
 void spkgStaticInitThunk(void)
 {
 	spkgStaticInitOrDtor(1);
 }
 
 /* 0x80b188 (name ours) */
+__attribute__((destructor))
 void spkgStaticDtorThunk(void)
 {
 	spkgStaticInitOrDtor(0);
@@ -484,9 +486,11 @@ void spkgVerifierDtorD1(SpkgVerifier *v)
 }
 
 /* 0x80b3ee (name ours) */
+__attribute__((noinline))
 void spkgVerifierCleanup(SpkgVerifier *v)
 {
 	(void)v;
+	__asm__ volatile("" ::: "memory");
 }
 
 /* 0x80b3f0 (name ours) */
@@ -522,7 +526,7 @@ int spkgCheckMinVersionFloor(SpkgVerifier *v, const SpkgExtHeader *extHdr)
 	int status = 0;
 
 	(void)v;
-	aimgrClearConsoleId2(cid);
+	aimgrReadConsoleIdAlias1(cid);
 	if (extHdr->pkgType == 1u || extHdr->pkgType == 9u) {
 		uint32_t minSysver;
 		uint16_t prodCode;
@@ -533,13 +537,13 @@ int spkgCheckMinVersionFloor(SpkgVerifier *v, const SpkgExtHeader *extHdr)
 		minSysver = slotBuf[0];
 		spkgReadKeyringSlot32(0x509u, slotBuf);
 
-		prodCode = (uint16_t)be16tohSm(*(const uint16_t *)((const uint8_t *)slotBuf + 4u));
+		prodCode = (uint16_t)bswap16Sm(*(const uint16_t *)((const uint8_t *)slotBuf + 4u));
 		if (prodCode == 0x0101u) {
-			subCode = (uint16_t)be16tohSm(*(const uint16_t *)((const uint8_t *)slotBuf + 6u));
+			subCode = (uint16_t)bswap16Sm(*(const uint16_t *)((const uint8_t *)slotBuf + 6u));
 			if (subCode == 0x0004u)
 				isTestSub4 = 1;
 		}
-		if (aimgrIsTool(cid) == 0 && !isTestSub4 && extHdr->version < minSysver)
+		if (aimgrIsCexSub16Factory36(cid) == 0 && !isTestSub4 && extHdr->version < minSysver)
 			status = SCE_SBL_ERROR_SPKG_VERSION_FLOOR;
 	}
 	aimgrClearConsoleId(cid);
@@ -554,20 +558,19 @@ int spkgReturnZero(void)
 
 /* 0x80b4cc (name ours) */
 int spkgFindRangeEntry(const SceSmRangeEntry *entries, uint32_t count,
-		const uint64_t *targetOffset, uint32_t *outIdx,
+		uint64_t targetOffset, uint32_t *outIdx,
 		uint32_t *outAccumLow, uint64_t *outInEntryOffset)
 {
-	uint64_t target = *targetOffset;
 	uint64_t accum = 0ULL;
 	uint32_t i;
 
 	for (i = 0u; i < count; i++) {
 		uint64_t nextAccum = accum + (uint64_t)entries[i].size;
 
-		if (nextAccum > target) {
+		if (nextAccum > targetOffset) {
 			*outIdx = i;
 			*outAccumLow = (uint32_t)accum;
-			*outInEntryOffset = target - accum;
+			*outInEntryOffset = targetOffset - accum;
 			return 0;
 		}
 		accum = nextAccum;
@@ -604,7 +607,7 @@ int spkgReadSegmentCallback(const uint64_t *offset, uint32_t size,
 		while (cbCtx->listIdx < (uint64_t)req->listCount) {
 			curDesc = &req->u.lists[(uint32_t)cbCtx->listIdx];
 			if (spkgFindRangeEntry(curDesc->entries,
-					curDesc->byteSize >> 3, &remOff,
+					curDesc->byteSize >> 3, remOff,
 					&entryIdx, &accumLow, &inEntryOff) == 0) {
 				break;
 			}
@@ -618,7 +621,7 @@ int spkgReadSegmentCallback(const uint64_t *offset, uint32_t size,
 		ent = &curDesc->entries[entryIdx];
 	} else {
 		if (spkgFindRangeEntry(req->u.inlineEntries,
-				req->inlineEntryCount, offset,
+				req->inlineEntryCount, *offset,
 				&entryIdx, &accumLow, &inEntryOff) != 0) {
 			return SCE_SBL_ERROR_SPKG_INVALID_ADDR;
 		}
@@ -652,12 +655,12 @@ int spkgReadSegmentCallback(const uint64_t *offset, uint32_t size,
 	*outDstAddr = resolvedAddr;
 
 	remInEntry = (uint64_t)entrySize - inEntryOff;
-	*outChunk = (remInEntry < (uint64_t)size) ? (uint32_t)remInEntry : size;
+	*outChunk = ((uint64_t)size < remInEntry) ? size : (uint32_t)remInEntry;
 	*outFlag = 0u;
 
 	if (cbCtx->segType == 1u) {
 		if (cbCtx->segIdx == 1u && *outChunk == 64u) {
-			void *dst = &req->decryptedExtHdr1;
+			void *dst = &cbCtx->req->decryptedExtHdr1;
 
 			memcpy(dst, (const void *)(uintptr_t)*outSrcAddr, 64u);
 			*outDstAddr = (uint64_t)(int64_t)(intptr_t)dst;
@@ -665,7 +668,7 @@ int spkgReadSegmentCallback(const uint64_t *offset, uint32_t size,
 		}
 	} else if (cbCtx->segType == 2u) {
 		if (cbCtx->segIdx == 2u && *outChunk == 64u) {
-			void *dst = req->decryptedSeg2;
+			void *dst = cbCtx->req->decryptedSeg2;
 
 			memcpy(dst, (const void *)(uintptr_t)*outSrcAddr, 64u);
 			*outDstAddr = (uint64_t)(int64_t)(intptr_t)dst;
@@ -677,11 +680,10 @@ int spkgReadSegmentCallback(const uint64_t *offset, uint32_t size,
 
 /* 0x80b7b0 (name ours) */
 int spkgCopyFromScatterEntries(const SceSmRangeEntry *entries, uint32_t count,
-		uintptr_t dstAddr, const uint64_t *offset, uint32_t size,
+		uintptr_t dstAddr, uint64_t offset, uint32_t size,
 		uint32_t *outRead)
 {
 	uint64_t inEntryOff = 0ULL;
-	uint32_t accumLow = 0u;
 	uint32_t entryIdx = 0u;
 	uint64_t remToRead = (uint64_t)size;
 	uint64_t copied = 0ULL;
@@ -689,7 +691,7 @@ int spkgCopyFromScatterEntries(const SceSmRangeEntry *entries, uint32_t count,
 	uint32_t entrySize;
 
 	if (spkgFindRangeEntry(entries, count, offset,
-			&entryIdx, &accumLow, &inEntryOff) != 0) {
+			&entryIdx, outRead, &inEntryOff) != 0) {
 		return SCE_SBL_ERROR_SPKG_INVALID_ADDR;
 	}
 
@@ -703,10 +705,10 @@ int spkgCopyFromScatterEntries(const SceSmRangeEntry *entries, uint32_t count,
 			return SCE_SBL_ERROR_SPKG_INVALID_VALUE;
 
 		avail = (uint64_t)entrySize - inEntryOff;
-		chunk = (avail < remToRead) ? (uint32_t)avail : (uint32_t)remToRead;
-		cfCopyBytes((void *)(dstAddr + (uint32_t)copied),
+		chunk = (remToRead < avail) ? (uint32_t)remToRead : (uint32_t)avail;
+		bigmacMemcpy((void *)(dstAddr + (uint32_t)copied),
 				(const void *)(uintptr_t)(paddr + (uint32_t)inEntryOff),
-				chunk, NULL);
+				chunk);
 
 		remToRead -= (uint64_t)chunk;
 		copied += (uint64_t)chunk;
@@ -741,7 +743,6 @@ int spkgReadHeaderCallback(uintptr_t dstAddr, const uint64_t *offset,
 
 		for (i = 0u; i < req->listCount; i++) {
 			const SpkgScatterListDesc *desc = &req->u.lists[i];
-			uint32_t listRead = 0u;
 			int status;
 
 			if (spkgValidateArmRange((uint32_t)(uintptr_t)desc->entries,
@@ -750,12 +751,13 @@ int spkgReadHeaderCallback(uintptr_t dstAddr, const uint64_t *offset,
 			}
 			status = spkgCopyFromScatterEntries(desc->entries,
 					desc->byteSize >> 3,
-					dstAddr + totalRead, &remOff,
-					size - totalRead, &listRead);
+					dstAddr + totalRead,
+					remOff - (uint64_t)totalRead,
+					size - totalRead, outRead);
 			if (status != 0) {
-				remOff -= (uint64_t)listRead;
+				remOff -= (uint64_t)*outRead;
 			} else {
-				totalRead += listRead;
+				totalRead += *outRead;
 				if (totalRead == size)
 					break;
 			}
@@ -768,7 +770,7 @@ int spkgReadHeaderCallback(uintptr_t dstAddr, const uint64_t *offset,
 	}
 
 	return spkgCopyFromScatterEntries(req->u.inlineEntries,
-			req->inlineEntryCount, dstAddr, offset, size, outRead);
+			req->inlineEntryCount, dstAddr, *offset, size, outRead);
 }
 
 /* 0x80b9b0 (name ours) */
@@ -842,7 +844,7 @@ int spkgCheckTargetCompatibility(SpkgVerifier *v, const SpkgExtHeader *extHdr)
 	int status = SCE_SBL_ERROR_SPKG_TARGET_MISMATCH;
 
 	(void)v;
-	aimgrClearConsoleId2(cid);
+	aimgrReadConsoleIdAlias1(cid);
 	if (extHdr->targetFlags == 0u) {
 		status = 0;
 		goto done;
@@ -894,17 +896,17 @@ int spkgLookupHardwareRevEntry(SpkgVerifier *v, uint32_t *outIdx)
 	int status;
 
 	(void)v;
-	aimgrClearConsoleId2(rawCid);
+	aimgrReadConsoleIdAlias1(rawCid);
 	status = aimgrGetConsoleId(rawCid, decodedCid);
 	if (status == 0) {
-		if (aimgrIsTool(rawCid) != 0) {
+		if (aimgrIsCexSub16Factory36(rawCid) != 0) {
 			ruleIdx = 1u;
 		} else {
 			uint16_t prodCode = *(const uint16_t *)(const void *)(decodedCid + 4u);
 			uint16_t subCode = *(const uint16_t *)(const void *)(decodedCid + 6u);
 			uint32_t i;
 
-			for (i = 0u; i < 88u; i++) {
+			for (i = 0u; i < 89u; i++) {
 				if (prodCode >= s_spkgHwRevMap[i].minProdCode &&
 				    prodCode <= s_spkgHwRevMap[i].maxProdCode &&
 				    subCode == s_spkgHwRevMap[i].subCode) {
@@ -920,10 +922,10 @@ int spkgLookupHardwareRevEntry(SpkgVerifier *v, uint32_t *outIdx)
 }
 
 /* 0x80bc1e (name ours) */
-uint32_t spkgGetHardwareAttrMask(SpkgVerifier *v, uint32_t idx)
+uint32_t spkgGetHardwareAttrMask(SpkgVerifier *v, int idx)
 {
 	(void)v;
-	if (idx < 90u)
+	if (idx < 90)
 		return s_spkgHwRevRules[idx].attrMask;
 	return 0u;
 }
@@ -962,7 +964,7 @@ int spkgCheckPkgVersionAndChassis(SpkgVerifier *v, const SpkgExtHeader *extHdr)
 	uint8_t allowDowngradeBit;
 	int status = 0;
 
-	aimgrClearConsoleId2(cid);
+	aimgrReadConsoleIdAlias1(cid);
 	if (extHdr->pkgType == 1u) {
 		spkgReadKeyringSlot32(0x518u, slotBuf);
 		defaultMinVer = slotBuf[0];

@@ -430,6 +430,7 @@ int bigmacHmacSha256Final(void *outDigest32, CfHmacContext *ctx)
 	return bigmacHmacExtractDigest(6u, (uint8_t *)outDigest32, ctx, bmCtrl);
 }
 
+#ifndef SM_NO_SHA256_STREAM
 /* (name ours) */
 static int bigmacHashStartHw(uint32_t hashAlgo, CfHmacContext *ctx,
 		const void *src, uint32_t size, uint32_t isFinal,
@@ -585,6 +586,7 @@ int bigmacSha256Final(void *outDigest32, const CfHmacContext *ctx)
 		out[i] = ctx->digest[i];
 	return 0;
 }
+#endif
 
 /* (name ours) */
 int bignumModExp2048(void *dst, const void *base, const BignumPublicKey *pubKey)

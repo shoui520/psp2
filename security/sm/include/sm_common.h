@@ -378,23 +378,13 @@ uint8_t *cfGetMetadataKeyPool(const SelfAuthContext *ctx);
 int cfDefaultGetKeysCallback(const uint8_t **outMetaKey, const uint8_t **outRootPubKey,
 		uint32_t *outSigType, const uint8_t **outRootKey, void *arg);
 int cfGetSignatureSize(uint32_t sigType, uint32_t *outSize);
-int cfValidateMetadataHeaderBounds(const uint8_t *hdr, const SceCfMetadataHeader *metaHdr,
-		uint32_t expectedSigType, const int64_t *expectedHeaderLen);
 int cfProcessUnalignedSegmentBlock(CfSegmentDecryptState *state,
 		const uint64_t *blockSizePtr, uint8_t *scratchBuf, int updateHmac);
-int cfSegmentDecryptUpdate(CfSegmentDecryptState *state,
-		const uint64_t *startOffset, const uint64_t *totalSize,
-		SelfSegmentReadCallback readCb, void *readCbArg,
-		SelfSegmentDoneCallback doneCb, void *doneCbArg);
-int cfSegmentDecryptFinal(CfSegmentDecryptState *state);
-int cfSegmentDecryptInit(CfSegmentDecryptState *state,
-		const SelfAuthContext *ctx, uint32_t sectionIndex,
-		const SceCfMetadataSection *explicitSection);
 int cfVerifyRsaSignature(const void *hdrBuf, uint32_t sigInputLen,
 		const void *signature, const uint8_t *rootPubKey);
 int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 		CfGetKeysCallback getKeysCb, void *getKeysArg,
-		int allowUnsignedOrDev, int16_t expectedAttribute,
+		int allowUnsignedOrDev, uint16_t expectedAttribute,
 		SelfHeaderReadCallback readCb, void *readCbArg,
 		int32_t expectedHeaderSize, const int64_t *expectedFileOffset);
 int selfInitAndVerifyHeader(const SelfAuthContext *ctx, const void *metaKey,
@@ -405,9 +395,6 @@ int selfInitAndVerifyHeader(const SelfAuthContext *ctx, const void *metaKey,
 int cfGetSectionCount(const SelfAuthContext *ctx, uint32_t *outCount);
 int cfGetSectionEntry(const SelfAuthContext *ctx, uint32_t index,
 		const SceCfMetadataSection **outSection);
-int cfFindSectionEntryByTypeAndIndex(const SelfAuthContext *ctx,
-		uint32_t type, uint32_t index,
-		const SceCfMetadataSection **outSection);
 int cfGetExtHeaderAndMetaOffset(const SelfAuthContext *ctx,
 		const uint8_t **outExtHdr, uint32_t *outMetaOffset);
 int cfGetOptHeaders(const SelfAuthContext *ctx,
@@ -417,16 +404,6 @@ int cfDecryptAndVerifySection(const SelfAuthContext *ctx, uint32_t sectionIndex,
 		SelfSegmentDoneCallback doneCb, void *doneCbArg);
 int selfDecryptAndLoadSegment(const SelfAuthContext *ctx, uint32_t segType,
 		uint32_t segIndex, SelfSegmentReadCallback readCb, void *readCbArg,
-		SelfSegmentDoneCallback doneCb, void *doneCbArg);
-int cfStreamSegmentInitThunk(CfSegmentDecryptState *state,
-		const SelfAuthContext *ctx, uint32_t sectionIndex,
-		const SceCfMetadataSection *explicitSection);
-int cfStreamSegmentInitByTypeAndIndex(CfSegmentDecryptState *state,
-		const SelfAuthContext *ctx, uint32_t type, uint32_t index);
-int cfStreamSegmentFinal(CfSegmentDecryptState *state);
-int cfStreamSegmentUpdateRange(CfSegmentDecryptState *state,
-		const uint64_t *offset, const uint64_t *size,
-		SelfSegmentReadCallback readCb, void *readCbArg,
 		SelfSegmentDoneCallback doneCb, void *doneCbArg);
 int cfAesCipher(uint32_t chainSelect, uint32_t dirSelect, uint32_t keyBitsSelect,
 		void *dst, const void *src, uint32_t size, const void *key,

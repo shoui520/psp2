@@ -131,13 +131,13 @@ int spkgCheckExtHeaderMagic(SpkgVerifier *v, const SpkgExtHeader *extHdr);
 int spkgCheckMinVersionFloor(SpkgVerifier *v, const SpkgExtHeader *extHdr);
 int spkgReturnZero(void);
 int spkgFindRangeEntry(const SceSmRangeEntry *entries, uint32_t count,
-		const uint64_t *targetOffset, uint32_t *outIdx,
+		uint64_t targetOffset, uint32_t *outIdx,
 		uint32_t *outAccumLow, uint64_t *outInEntryOffset);
 int spkgReadSegmentCallback(const uint64_t *offset, uint32_t size,
 		uint64_t *outSrcAddr, uint64_t *outDstAddr,
 		uint32_t *outChunk, uint32_t *outFlag, void *arg);
 int spkgCopyFromScatterEntries(const SceSmRangeEntry *entries, uint32_t count,
-		uintptr_t dstAddr, const uint64_t *offset, uint32_t size,
+		uintptr_t dstAddr, uint64_t offset, uint32_t size,
 		uint32_t *outRead);
 int spkgReadHeaderCallback(uintptr_t dstAddr, const uint64_t *offset,
 		uint32_t size, uint32_t *outRead, void *arg);
@@ -147,7 +147,7 @@ int spkgValidateUnencryptedHeaders(SpkgVerifier *v, SpkgVerifyRequest *req);
 int spkgVerifierPrepare(SpkgVerifier *v, SpkgVerifyRequest *req);
 int spkgCheckTargetCompatibility(SpkgVerifier *v, const SpkgExtHeader *extHdr);
 int spkgLookupHardwareRevEntry(SpkgVerifier *v, uint32_t *outIdx);
-uint32_t spkgGetHardwareAttrMask(SpkgVerifier *v, uint32_t idx);
+uint32_t spkgGetHardwareAttrMask(SpkgVerifier *v, int idx);
 int spkgIsVersionBelowHwMin(SpkgVerifier *v, uint32_t pkgType,
 		uint32_t pkgVer, uint32_t defaultMinVer);
 int spkgCheckPkgVersionAndChassis(SpkgVerifier *v, const SpkgExtHeader *extHdr);

@@ -113,14 +113,14 @@ int cfGetSignatureSize(uint32_t sigType, uint32_t *outSize)
 	return 0;
 }
 
-/* 0x80b14a (name ours) */
+static inline __attribute__((always_inline))
 int cfValidateMetadataHeaderBounds(const uint8_t *hdrBytes,
 		const SceCfMetadataHeader *mh, uint32_t expectedSigType,
 		const int64_t *expectedHeaderLen)
 {
 	const cf_header *hdr = (const cf_header *)hdrBytes;
 	int64_t expHdrLen = *expectedHeaderLen;
-	int32_t sigSize = 0;
+	int32_t sigSize;
 	uint64_t totalMetaEnd;
 	uint64_t maxSigInput;
 
@@ -163,16 +163,16 @@ int cfProcessUnalignedSegmentBlock(CfSegmentDecryptState *state,
 	uint32_t lenLo = (uint32_t)*reqLen;
 	uint32_t lenHi = (uint32_t)(*reqLen >> 32);
 	uint64_t readOffset;
-	uint64_t dstAddr = 0ULL;
-	uint64_t srcAddr = 0ULL;
-	uint32_t bytesRead = 0u;
-	uint32_t cbFlags = 0u;
+	uint64_t dstAddr;
+	uint64_t srcAddr;
+	uint32_t bytesRead;
+	uint32_t cbFlags;
 	uint32_t copyDesc[3];
 	uint8_t localBlock[16];
 	uint8_t *workBlock;
 	int status;
 
-	if (state == NULL || (lenLo & ~0xfu) != 0u || lenHi != 0u)
+	if (state == NULL || (*reqLen & ~0xfULL) != 0ULL)
 		return SCE_SBL_ERROR_CF_INVALID_VALUE;
 
 	readOffset = state->curOffset;
@@ -241,7 +241,7 @@ int cfProcessUnalignedSegmentBlock(CfSegmentDecryptState *state,
 	return 0;
 }
 
-/* 0x80b490 (name ours) */
+static inline __attribute__((always_inline))
 int cfSegmentDecryptUpdate(CfSegmentDecryptState *state,
 		const uint64_t *offset, const uint64_t *size,
 		SelfSegmentReadCallback readCb, void *readCbArg,
@@ -347,7 +347,7 @@ int cfSegmentDecryptUpdate(CfSegmentDecryptState *state,
 	return 0;
 }
 
-/* 0x80b6ce (name ours) */
+static inline __attribute__((always_inline))
 int cfSegmentDecryptFinal(CfSegmentDecryptState *state)
 {
 	uint8_t calcDigest[32];
@@ -365,14 +365,13 @@ int cfSegmentDecryptFinal(CfSegmentDecryptState *state)
 
 	status = bigmacHmacSha256Final(calcDigest, &state->hmacCtx);
 	if (status == 0 &&
-	    timingsafeBcmp(calcDigest, state->expectedDigest, 32u) != 0 &&
-	    (int8_t)state->selfCtx->hdrBuf[8] >= 0) {
+	    timingsafeBcmp(calcDigest, state->expectedDigest, 32u) != 0) {
 		status = SCE_SBL_ERROR_CF_BAD_DIGEST;
 	}
 	return status;
 }
 
-/* 0x80b75e (name ours) */
+static inline __attribute__((always_inline))
 int cfSegmentDecryptInit(CfSegmentDecryptState *state,
 		const SelfAuthContext *ctx, uint32_t sectionIndex,
 		const SceCfMetadataSection *secOverride)
@@ -456,7 +455,7 @@ int cfVerifyRsaSignature(const void *hdrBuf, uint32_t sigInputLen,
 /* 0x80b8e0 (name ours) */
 int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 		CfGetKeysCallback getKeysCb, void *getKeysCbArg,
-		int allowDevelopment, int16_t expectedCategory,
+		int allowDevelopment, uint16_t expectedCategory,
 		SelfHeaderReadCallback readCb, void *readCbArg,
 		int32_t expectedExtHeaderSize, const int64_t *expectedHeaderLen)
 {
@@ -466,14 +465,14 @@ int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 	cf_header *cfHdr;
 	uint32_t scratchSize;
 	uint32_t extHdrSize;
-	uint32_t minHeaderEnd;
+	uint64_t minHeaderEnd;
 	uint32_t headerLenLo;
 	const uint8_t *metaKey = NULL;
 	const uint8_t *rootPubKey = NULL;
 	uint32_t sigType = 0u;
 	const uint8_t *rootKey = NULL;
 	uint32_t cipherDesc[3];
-	int32_t sigSize = 0;
+	int32_t sigSize;
 	SceCfMetadataHeader *mh;
 	uint8_t *metaKeyBlock;
 	uint32_t sigInputLen;
@@ -493,9 +492,9 @@ int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 
 	scratchSize = ctx->hdrBufSize;
 	if (cfHdr->magic != 0x00454353u || cfHdr->version != 3u ||
-	    ((uint8_t)cfHdr->attribute & 0x40u) == 0u ||
-	    ((int8_t)(uint8_t)cfHdr->attribute < 0 && allowDevelopment == 0) ||
-	    (int16_t)cfHdr->category != expectedCategory) {
+	    (((const uint8_t *)cfHdr)[8] & 0x40u) == 0u ||
+	    ((int8_t)((const uint8_t *)cfHdr)[8] < 0 && allowDevelopment == 0) ||
+	    cfHdr->category != expectedCategory) {
 		return SCE_SBL_ERROR_CF_BAD_HEADER;
 	}
 
@@ -508,19 +507,19 @@ int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 	if (expHdrLen >= 0 && (int64_t)cfHdr->file_offset != expHdrLen)
 		return SCE_SBL_ERROR_CF_BAD_HEADER;
 
-	minHeaderEnd = extHdrSize + 0x90u;
-	if (minHeaderEnd < extHdrSize || minHeaderEnd > scratchSize)
+	minHeaderEnd = (uint64_t)extHdrSize + 0x90ULL;
+	if (minHeaderEnd > (uint64_t)scratchSize)
 		return SCE_SBL_ERROR_CF_BAD_HEADER;
 
-	headerLenLo = (uint32_t)cfHdr->file_offset;
-	if ((headerLenLo & 0xfu) != 0u)
+	if ((cfHdr->file_offset & 0xfULL) != 0ULL)
 		return SCE_SBL_ERROR_CF_BAD_HEADER;
-	if ((cfHdr->file_offset >> 32) != 0u || headerLenLo < minHeaderEnd ||
-	    headerLenLo > scratchSize) {
+	if (cfHdr->file_offset < minHeaderEnd ||
+	    cfHdr->file_offset > (uint64_t)scratchSize) {
 		return SCE_SBL_ERROR_CF_BAD_HEADER;
 	}
 	if (*(const uint64_t *)cfHdr->versionExtension != 0ULL)
 		return SCE_SBL_ERROR_CF_BAD_HEADER;
+	headerLenLo = (uint32_t)cfHdr->file_offset;
 	if (headerLenLo > scratchSize)
 		return SCE_SBL_ERROR_CF_INVALID_VALUE;
 
@@ -568,22 +567,10 @@ int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 	if (cfGetSignatureSize(sigType, (uint32_t *)&sigSize) != 0)
 		return SCE_SBL_ERROR_CF_INVALID_VALUE;
 
-	if ((int8_t)ctx->hdrBuf[8] < 0) {
-		int64_t expCopy = expHdrLen;
+	if ((int8_t)ctx->hdrBuf[8] < 0)
+		return SCE_SBL_ERROR_CF_UNSUPPORTED_ALGO;
 
-		mh = cfGetMetadataHeader(ctx);
-		mh->signatureInputLength = cfHdr->file_offset - (uint64_t)(int64_t)sigSize;
-		mh->signatureType = sigType;
-		mh->sectionCount = 0u;
-		mh->keyCount = 4u;
-		mh->optHeaderSize = 0u;
-		mh->reserved = 0ULL;
-		status = cfValidateMetadataHeaderBounds((const uint8_t *)cfHdr, mh,
-				sigType, &expCopy);
-		if (status != 0)
-			return status;
-		sigInputLen = (uint32_t)mh->signatureInputLength;
-	} else {
+	{
 		SceCfMetadataSection *sections;
 		int64_t expCopy = expHdrLen;
 		uint32_t i;
@@ -649,17 +636,12 @@ int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 		sigInputLen = (uint32_t)mh->signatureInputLength;
 	}
 
-	if (sigType == 5u) {
+	if (mh->signatureType == 5u) {
 		status = cfVerifyRsaSignature(ctx->hdrBuf, sigInputLen,
 				ctx->hdrBuf + sigInputLen, rootPubKey);
-		if (status == 0)
-			return 0;
 	} else {
 		status = SCE_SBL_ERROR_CF_UNSUPPORTED_ALGO;
 	}
-
-	if ((int8_t)ctx->hdrBuf[8] < 0)
-		return 0;
 	return status;
 }
 
@@ -677,7 +659,7 @@ int selfInitAndVerifyHeader(const SelfAuthContext *ctx, const void *metaKey,
 	keyParams.rootPubKey = rootPubKey;
 	keyParams.sigType = sigType;
 	return cfAuthenticateAndDecryptHeaderWithKeyCb(ctx, cfDefaultGetKeysCallback,
-			&keyParams, allowDevelopment, (int16_t)expectedCategory,
+			&keyParams, allowDevelopment, expectedCategory,
 			readCb, readCbArg, expectedExtHeaderSize, &expLen);
 }
 
@@ -697,38 +679,11 @@ int cfGetSectionEntry(const SelfAuthContext *ctx, uint32_t index,
 {
 	if (ctx == NULL || outSection == NULL)
 		return SCE_SBL_ERROR_CF_INVALID_VALUE;
-	if ((int8_t)ctx->hdrBuf[8] < 0)
-		return SCE_SBL_ERROR_CF_NOT_FOUND;
 	if (index >= cfGetMetadataHeader(ctx)->sectionCount)
 		return SCE_SBL_ERROR_CF_INVALID_VALUE;
 
 	*outSection = &cfGetMetadataSections(ctx)[index];
 	return 0;
-}
-
-/* 0x80beae (name ours) */
-int cfFindSectionEntryByTypeAndIndex(const SelfAuthContext *ctx,
-		uint32_t segType, uint32_t segIndex,
-		const SceCfMetadataSection **outSection)
-{
-	uint32_t secCount;
-	uint32_t i;
-
-	if (ctx == NULL || outSection == NULL)
-		return SCE_SBL_ERROR_CF_INVALID_VALUE;
-	if ((int8_t)ctx->hdrBuf[8] < 0)
-		return SCE_SBL_ERROR_CF_NOT_FOUND;
-
-	secCount = cfGetMetadataHeader(ctx)->sectionCount;
-	for (i = 0u; i < secCount; i++) {
-		const SceCfMetadataSection *sec = &cfGetMetadataSections(ctx)[i];
-
-		if (sec->type == segType && sec->index == segIndex) {
-			*outSection = sec;
-			return 0;
-		}
-	}
-	return SCE_SBL_ERROR_CF_NOT_FOUND;
 }
 
 /* 0x80bf3c (name ours) */
@@ -808,60 +763,6 @@ int selfDecryptAndLoadSegment(const SelfAuthContext *ctx, uint32_t segType,
 		}
 	}
 	return SCE_SBL_ERROR_CF_NOT_FOUND;
-}
-
-/* 0x80c108 (name ours) */
-int cfStreamSegmentInitThunk(CfSegmentDecryptState *state,
-		const SelfAuthContext *ctx, uint32_t sectionIndex,
-		const SceCfMetadataSection *secOverride)
-{
-	return cfSegmentDecryptInit(state, ctx, sectionIndex, secOverride);
-}
-
-/* 0x80c10c (name ours) */
-int cfStreamSegmentInitByTypeAndIndex(CfSegmentDecryptState *state,
-		const SelfAuthContext *ctx, uint32_t segType, uint32_t segIndex)
-{
-	uint32_t secCount = cfGetMetadataHeader(ctx)->sectionCount;
-	uint32_t i;
-
-	for (i = 0u; i < secCount; i++) {
-		const SceCfMetadataSection *sec = &cfGetMetadataSections(ctx)[i];
-
-		if (sec->type == segType && sec->index == segIndex)
-			return cfSegmentDecryptInit(state, ctx, i, NULL);
-	}
-	return SCE_SBL_ERROR_CF_NOT_FOUND;
-}
-
-/* 0x80c18c (name ours) */
-int cfStreamSegmentFinal(CfSegmentDecryptState *state)
-{
-	if (state == NULL)
-		return SCE_SBL_ERROR_CF_INVALID_VALUE;
-	return cfSegmentDecryptFinal(state);
-}
-
-/* 0x80c1a2 (name ours) */
-int cfStreamSegmentUpdateRange(CfSegmentDecryptState *state,
-		const uint64_t *offset, const uint64_t *size,
-		SelfSegmentReadCallback readCb, void *readCbArg,
-		SelfSegmentDoneCallback doneCb, void *doneCbArg)
-{
-	uint64_t reqOff = *offset;
-	uint64_t reqSize = *size;
-
-	if (state == NULL || readCb == NULL)
-		return SCE_SBL_ERROR_CF_INVALID_VALUE;
-	if (reqOff < state->section.offset ||
-	    reqOff >= state->section.offset + state->section.size ||
-	    reqSize > state->section.size ||
-	    reqOff - state->section.offset > state->section.size - reqSize) {
-		return SCE_SBL_ERROR_CF_INVALID_VALUE;
-	}
-
-	return cfSegmentDecryptUpdate(state, &reqOff, &reqSize,
-			readCb, readCbArg, doneCb, doneCbArg);
 }
 
 /* 0x80c998 (name ours) */
