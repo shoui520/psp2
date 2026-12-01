@@ -1,3 +1,13 @@
+--- a/include/arpa/inet.h
++++ b/include/arpa/inet.h
+@@ -73,6 +73,7 @@
+ #ifndef socklen_t
+ typedef __socklen_t	socklen_t;
+ #define socklen_t	__socklen_t
++#define __socklen_t_defined		/* libsonyc: as Linux programs test it */
+ #endif
+ #endif /* _POSIX_C_SOURCE >= 200112 || XOPEN_SOURCE >= 520 || _NETBSD_SOURCE */
+ 
 --- a/include/assert.h
 +++ b/include/assert.h
 @@ -55,12 +55,10 @@
@@ -108,9 +118,24 @@
  __END_DECLS
  
  #endif /* !_GRP_H_ */
+--- a/include/malloc.h
++++ b/include/malloc.h
+@@ -1,3 +1,4 @@
+ /*	$NetBSD: malloc.h,v 1.3 1994/10/26 00:56:03 cgd Exp $	*/
+ 
++#include <stddef.h>		/* libsonyc: offsetof(), as with Linux's <malloc.h> */
+ #include <stdlib.h>
 --- a/include/netdb.h
 +++ b/include/netdb.h
-@@ -125,9 +125,11 @@
+@@ -100,6 +100,7 @@
+ #ifndef socklen_t
+ typedef __socklen_t	socklen_t;
+ #define	socklen_t	__socklen_t
++#define	__socklen_t_defined		/* libsonyc: as Linux programs test it */
+ #endif
+ 
+ #ifdef  _BSD_SIZE_T_
+@@ -125,9 +126,11 @@
  #endif
  #endif
  
@@ -123,7 +148,7 @@
  
  /*
   * Structures returned by network data base library.  All addresses are
-@@ -228,20 +230,21 @@
+@@ -228,20 +231,21 @@
   */
  #if (_POSIX_C_SOURCE - 0) >= 200112L || (_XOPEN_SOURCE - 0) >= 520 || \
      defined(_NETBSD_SOURCE)
@@ -159,7 +184,7 @@
  #endif /* _POSIX_C_SOURCE >= 200112 || _XOPEN_SOURCE >= 520 || _NETBSD_SOURCE */
  
  /*
-@@ -330,6 +333,17 @@
+@@ -330,6 +334,17 @@
  struct servent	*getservbyport(int, const char *);
  struct servent	*getservent(void);
  #if defined(_NETBSD_SOURCE)
@@ -208,7 +233,13 @@
  #endif /* !_PWD_H_ */
 --- a/include/regex.h
 +++ b/include/regex.h
-@@ -84,9 +84,12 @@
+@@ -79,14 +79,17 @@
+ 
+ /* types */
+ #if 1  /* __LIBC12_SOURCE__ - should go away */
+-typedef off_t regoff_t;
++typedef __off_t regoff_t;	/* libsonyc: 32 bits, whatever off_t is */
+ #else
  typedef size_t regoff_t;
  #endif
  
@@ -511,7 +542,21 @@
  #endif
  
  /*
-@@ -381,6 +392,12 @@
+@@ -349,8 +360,13 @@
+ #if (_XOPEN_SOURCE - 0) >= 500 || defined(_LARGEFILE_SOURCE) || \
+     defined(_NETBSD_SOURCE)
+ #ifndef	off_t
++#if (_FILE_OFFSET_BITS - 0) == 64	/* libsonyc: the 64-bit offset */
++typedef	__off64_t	off_t;
++#define	off_t		__off64_t
++#else
+ typedef	__off_t		off_t;
+ #define	off_t		__off_t
++#endif
+ #endif /* off_t */
+ 
+ __BEGIN_DECLS
+@@ -381,6 +397,12 @@
  int	 vasprintf(char ** __restrict, const char * __restrict,
  	    _BSD_VA_LIST_)
  	    __attribute__((__format__(__printf__, 2, 0)));
@@ -564,7 +609,17 @@
  
  struct tm {
  	int	tm_sec;		/* seconds after the minute [0-61] */
-@@ -106,12 +106,12 @@
+@@ -97,6 +97,9 @@
+ size_t strftime(char * __restrict, size_t, const char * __restrict,
+     const struct tm * __restrict);
+ time_t time(time_t *);
++#if defined(_GNU_SOURCE)
++int stime(const time_t *);		/* libsonyc: Linux's */
++#endif
+ 
+ #if defined(_POSIX_C_SOURCE) || defined(_XOPEN_SOURCE) || \
+     defined(_NETBSD_SOURCE)
+@@ -106,12 +109,12 @@
  #else
  
  /*
@@ -622,6 +677,27 @@
  int	 nfssvc(int, void *);
  int	 profil(char *, size_t, u_long, u_int);
  #ifndef __PSIGNAL_DECLARED
+@@ -327,7 +335,7 @@
+ void	psignal(unsigned int, const char *);
+ #endif /* __PSIGNAL_DECLARED */
+ int	 rcmd(char **, int, const char *, const char *, const char *, int *);
+-int	 reboot(int, char *);
++int	 reboot(int);				/* libsonyc: Linux's */
+ int	 revoke(const char *);
+ int	 rresvport(int *);
+ int	 ruserok(const char *, int, const char *, const char *);
+@@ -343,7 +351,10 @@
+ void	 strmode(mode_t, char *);
+ __aconst char *strsignal(int);
+ int	 swapctl(int, const void *, int);
+-int	 swapon(const char *);			/* obsoleted by swapctl() */
++int	 swapon(const char *, int);		/* libsonyc: Linux's */
++#if defined(_GNU_SOURCE)
++int	 swapoff(const char *);
++#endif
+ int	 syscall(int, ...);
+ quad_t	 __syscall(quad_t, ...);
+ int	 undelete(const char *);
 --- a/include/utmp.h
 +++ b/include/utmp.h
 @@ -39,13 +39,17 @@
@@ -4743,6 +4819,103 @@
 +/* libsonyc: the compiler's own tests, an unordered comparison and a call of isinf() */
 +#define	__isinf(__x)	__builtin_isinf(__x)
 +#define	__isnan(__x)	__builtin_isnan(__x)
+--- a/sys/net/if.h
++++ b/sys/net/if.h
+@@ -71,6 +71,7 @@
+ #define _NET_IF_H_
+ 
+ #include <sys/featuretest.h>
++#include <sys/types.h>		/* libsonyc: the header alone is enough */
+ 
+ /*
+  * Length of interface external name, including terminating '\0'.
+@@ -321,6 +322,8 @@
+ #define	IFF_ALLMULTI	0x0200		/* receive all multicast packets */
+ #define	IFF_OACTIVE	0x0400		/* transmission in progress */
+ #define	IFF_SIMPLEX	0x0800		/* can't hear own transmissions */
++#define	IFF_MASTER	0x0400		/* libsonyc: Linux's, master of a load balancer */
++#define	IFF_SLAVE	0x0800		/* libsonyc: Linux's, slave of a load balancer */
+ #define	IFF_LINK0	0x1000		/* per link layer defined bit */
+ #define	IFF_LINK1	0x2000		/* per link layer defined bit */
+ #define	IFF_LINK2	0x4000		/* per link layer defined bit */
+@@ -495,12 +498,26 @@
+  * definitions which begin with ifr_name.  The
+  * remainder may be interface specific.
+  */
++/* libsonyc: Linux's device mapping, a member of its interface request */
++struct	ifmap {
++	unsigned long	mem_start;
++	unsigned long	mem_end;
++	unsigned short	base_addr;
++	unsigned char	irq;
++	unsigned char	dma;
++	unsigned char	port;
++};
++
+ struct	ifreq {
+ 	char	ifr_name[IFNAMSIZ];		/* if name, e.g. "en0" */
+ 	union {
+ 		struct	sockaddr ifru_addr;
+ 		struct	sockaddr ifru_dstaddr;
+ 		struct	sockaddr ifru_broadaddr;
++		struct	sockaddr ifru_netmask;	/* libsonyc: Linux's members */
++		struct	sockaddr ifru_hwaddr;
++		int	ifru_ivalue;
++		struct	ifmap ifru_map;
+ 		short	ifru_flags;
+ 		int	ifru_metric;
+ 		int	ifru_mtu;
+@@ -518,6 +535,11 @@
+ #define	ifr_value	ifr_ifru.ifru_value	/* generic value */
+ #define	ifr_media	ifr_ifru.ifru_metric	/* media options (overload) */
+ #define	ifr_data	ifr_ifru.ifru_data	/* for use by interface */
++#define	ifr_netmask	ifr_ifru.ifru_netmask	/* libsonyc: Linux's members */
++#define	ifr_hwaddr	ifr_ifru.ifru_hwaddr
++#define	ifr_map		ifr_ifru.ifru_map
++#define	ifr_ifindex	ifr_ifru.ifru_ivalue
++#define	ifr_qlen	ifr_ifru.ifru_ivalue
+ };
+ 
+ struct ifcapreq {
+--- a/sys/net/if_arp.h
++++ b/sys/net/if_arp.h
+@@ -51,6 +51,14 @@
+ #define ARPHRD_FRELAY 	15	/* frame relay hardware format */
+ #define ARPHRD_STRIP 	23	/* Ricochet Starmode Radio hardware format */
+ #define	ARPHRD_IEEE1394	24	/* IEEE 1394 (FireWire) hardware format */
++/* libsonyc: Linux's types of the interfaces that have no address resolution */
++#define	ARPHRD_SLIP	256
++#define	ARPHRD_CSLIP	257
++#define	ARPHRD_SLIP6	258
++#define	ARPHRD_CSLIP6	259
++#define	ARPHRD_PPP	512
++#define	ARPHRD_SIT	776
++#define	ARPHRD_LOOPBACK	772
+ 	u_int16_t ar_pro;	/* format of protocol address */
+ 	u_int8_t  ar_hln;	/* length of hardware address */
+ 	u_int8_t  ar_pln;	/* length of protocol address */
+--- a/sys/netinet/icmp6.h
++++ b/sys/netinet/icmp6.h
+@@ -65,6 +65,9 @@
+ #ifndef _NETINET_ICMP6_H_
+ #define _NETINET_ICMP6_H_
+ 
++#include <sys/types.h>		/* libsonyc: the header alone is enough */
++#include <netinet/in.h>
++
+ #define ICMPV6_PLD_MAXLEN	1232	/* IPV6_MMTU - sizeof(struct ip6_hdr)
+ 					   - sizeof(struct icmp6_hdr) */
+ 
+--- a/sys/netinet/if_ether.h
++++ b/sys/netinet/if_ether.h
+@@ -51,6 +51,7 @@
+ /* pull in Ethernet-specific definitions and packet structures */
+ 
+ #include <net/if_ether.h>
++#include <linux/if_ether.h>	/* libsonyc: ETH_ALEN, ETH_P_* and struct ethhdr */
+ 
+ /* pull in ARP-specific definitions and packet structures */
+ 
 --- a/sys/netinet/in.h
 +++ b/sys/netinet/in.h
 @@ -223,7 +223,7 @@
@@ -4763,6 +4936,71 @@
  #define	IP_RECVIF		20   /* bool; receive reception if w/dgram */
  #define	IP_ERRORMTU		21   /* int; get MTU of last xmit = EMSGSIZE */
  #if 1 /*IPSEC*/
+--- a/sys/netinet/ip.h
++++ b/sys/netinet/ip.h
+@@ -41,6 +41,29 @@
+ #define	IPVERSION	4
+ 
+ /*
++ * libsonyc: the header under Linux's name and member names.
++ */
++struct iphdr {
++#if BYTE_ORDER == LITTLE_ENDIAN
++	unsigned int ihl:4;
++	unsigned int version:4;
++#endif
++#if BYTE_ORDER == BIG_ENDIAN
++	unsigned int version:4;
++	unsigned int ihl:4;
++#endif
++	u_int8_t  tos;
++	u_int16_t tot_len;
++	u_int16_t id;
++	u_int16_t frag_off;
++	u_int8_t  ttl;
++	u_int8_t  protocol;
++	u_int16_t check;
++	u_int32_t saddr;
++	u_int32_t daddr;
++};
++
++/*
+  * Structure of an internet header, naked of options.
+  */
+ struct ip {
+--- a/sys/netinet/ip_icmp.h
++++ b/sys/netinet/ip_icmp.h
+@@ -34,6 +34,11 @@
+ #ifndef _NETINET_IP_ICMP_H_
+ #define _NETINET_IP_ICMP_H_
+ 
++#include <sys/types.h>		/* libsonyc: the header alone is enough */
++#include <netinet/in.h>
++#include <netinet/in_systm.h>
++#include <netinet/ip.h>
++
+ 
+ /*
+  * Interface Control Message Protocol Definitions.
+@@ -165,6 +170,18 @@
+ #define	ICMP_MASKREQ		17		/* address mask request */
+ #define	ICMP_MASKREPLY		18		/* address mask reply */
+ 
++/* libsonyc: the types under Linux's names */
++#define	ICMP_DEST_UNREACH	3
++#define	ICMP_SOURCE_QUENCH	4
++#define	ICMP_TIME_EXCEEDED	11
++#define	ICMP_PARAMETERPROB	12
++#define	ICMP_TIMESTAMP		13
++#define	ICMP_TIMESTAMPREPLY	14
++#define	ICMP_INFO_REQUEST	15
++#define	ICMP_INFO_REPLY		16
++#define	ICMP_ADDRESS		17
++#define	ICMP_ADDRESSREPLY	18
++
+ #define	ICMP_MAXTYPE		18
+ 
+ #define	ICMP_INFOTYPE(type) \
 --- a/sys/netinet6/in6.h
 +++ b/sys/netinet6/in6.h
 @@ -139,7 +139,7 @@
@@ -4774,9 +5012,17 @@
  	sa_family_t	sin6_family;	/* AF_INET6 (sa_family_t) */
  	in_port_t	sin6_port;	/* Transport layer port */
  	uint32_t	sin6_flowinfo;	/* IP6 flow information */
-@@ -399,9 +399,10 @@
+@@ -393,17 +393,21 @@
+ #define IPV6_JOIN_GROUP		12 /* ip6_mreq; join a group membership */
+ #define IPV6_LEAVE_GROUP	13 /* ip6_mreq; leave a group membership */
+ #define IPV6_PORTRANGE		14 /* int; range to choose for unspec port */
+-#if defined(_NETBSD_SOURCE)
+-#define ICMP6_FILTER		18 /* icmp6_filter; icmp6 filter */
+-#endif
++/* libsonyc: no ICMP6_FILTER; Linux's numbers of the hop limit and checksum options */
  #define IPV6_PKTINFO		19 /* bool; send/rcv if, src/dst addr */
- #define IPV6_HOPLIMIT		20 /* bool; hop limit */
+-#define IPV6_HOPLIMIT		20 /* bool; hop limit */
++#define IPV6_HOPLIMIT		8  /* bool; hop limit */
  #define IPV6_NEXTHOP		21 /* bool; next hop addr */
 -#define IPV6_HOPOPTS		22 /* bool; hop-by-hop option */
 -#define IPV6_DSTOPTS		23 /* bool; destination option */
@@ -4786,8 +5032,16 @@
 +#define IPV6_DSTOPTS		4  /* bool; destination option */
 +#define IPV6_RTHDR		5  /* bool; routing header */
  #define IPV6_PKTOPTIONS		25 /* buf/cmsghdr; set/get IPv6 options */
- #define IPV6_CHECKSUM		26 /* int; checksum offset for raw socket */
+-#define IPV6_CHECKSUM		26 /* int; checksum offset for raw socket */
++#define IPV6_CHECKSUM		7  /* int; checksum offset for raw socket */
++
++/* libsonyc: Linux's names of the levels */
++#define SOL_IPV6		41
++#define SOL_ICMPV6		58
++#define SOL_RAW			255
  #define IPV6_V6ONLY		27 /* bool; make AF_INET6 sockets v6 only */
+ 
+ #if 1 /* IPSEC */
 --- a/sys/sys/ansi.h
 +++ b/sys/sys/ansi.h
 @@ -46,9 +46,10 @@
@@ -5063,7 +5317,7 @@
  
  #ifdef _KERNEL
  /* convert from open() flags to/from fflags; convert O_RD/WR to FREAD/FWRITE */
-@@ -164,12 +166,12 @@
+@@ -164,12 +166,18 @@
  #define	F_SETFL		4		/* set file status flags */
  #if (_POSIX_C_SOURCE - 0) >= 200112L || (_XOPEN_SOURCE - 0) >= 500 || \
      defined(_NETBSD_SOURCE)
@@ -5071,17 +5325,23 @@
 -#define	F_SETOWN	6		/* set SIGIO/SIGURG proc/pgrp */
 +#define	F_GETOWN	9		/* get SIGIO/SIGURG proc/pgrp */
 +#define	F_SETOWN	8		/* set SIGIO/SIGURG proc/pgrp */
++#endif
++#if (_FILE_OFFSET_BITS - 0) == 64	/* libsonyc: Linux's commands for 64-bit offsets */
++#define	F_GETLK		12		/* get record locking information */
++#define	F_SETLK		13		/* set record locking information */
++#define	F_SETLKW	14		/* F_SETLK; wait if blocked */
++#else
++#define	F_GETLK		5		/* get record locking information */
++#define	F_SETLK		6		/* set record locking information */
++#define	F_SETLKW	7		/* F_SETLK; wait if blocked */
  #endif
 -#define	F_GETLK		7		/* get record locking information */
 -#define	F_SETLK		8		/* set record locking information */
 -#define	F_SETLKW	9		/* F_SETLK; wait if blocked */
-+#define	F_GETLK		5		/* get record locking information */
-+#define	F_SETLK		6		/* set record locking information */
-+#define	F_SETLKW	7		/* F_SETLK; wait if blocked */
  #if defined(_NETBSD_SOURCE)
  #define	F_CLOSEM	10		/* close all fds >= to the one given */
  #define	F_MAXFD		11		/* return the max open fd */
-@@ -179,9 +181,9 @@
+@@ -179,9 +187,9 @@
  #define	FD_CLOEXEC	1		/* close-on-exec flag */
  
  /* record locking flags (F_GETLK, F_SETLK, F_SETLKW) */
@@ -5093,7 +5353,7 @@
  #ifdef _KERNEL
  #define	F_WAIT		0x010		/* Wait until lock is granted */
  #define	F_FLOCK		0x020	 	/* Use flock(2) semantics for lock */
-@@ -229,12 +231,13 @@
+@@ -229,12 +237,13 @@
   * Advisory file segment locking data type -
   * information passed to system by user
   */
@@ -5109,7 +5369,7 @@
  };
  
  
-@@ -262,6 +265,7 @@
+@@ -262,6 +271,7 @@
  
  __BEGIN_DECLS
  int	open(const char *, int, ...);
@@ -5191,7 +5451,22 @@
  #endif /* !_SYS_IOCCOM_H_ */
 --- a/sys/sys/mman.h
 +++ b/sys/sys/mman.h
-@@ -94,21 +94,9 @@
+@@ -51,9 +51,14 @@
+ #endif
+ 
+ #ifndef	off_t
++#if (_FILE_OFFSET_BITS - 0) == 64	/* libsonyc: the 64-bit offset */
++typedef	__off64_t	off_t;
++#define	off_t		__off64_t
++#else
+ typedef	__off_t		off_t;		/* file offset */
+ #define	off_t		__off_t
+ #endif
++#endif
+ 
+ 
+ /*
+@@ -94,21 +99,9 @@
   * Mapping type
   */
  #define	MAP_FILE	0x0000	/* map from file (default) */
@@ -5215,7 +5490,7 @@
  
  /*
   * Error indicator returned by mmap(2)
-@@ -156,13 +144,16 @@
+@@ -156,13 +149,16 @@
  
  __BEGIN_DECLS
  void   *mmap(void *, size_t, int, int, int, off_t);
@@ -5245,7 +5520,7 @@
   *	#define __NetBSD_Version__ MMmmrrpp00
 --- a/sys/sys/resource.h
 +++ b/sys/sys/resource.h
-@@ -82,22 +82,22 @@
+@@ -82,22 +82,23 @@
  /*
   * Resource limits
   */
@@ -5264,16 +5539,28 @@
 +#define	RLIMIT_NOFILE	7		/* number of open files */
 +#define	RLIMIT_MEMLOCK	8		/* locked-in-memory address space */
 +#define	RLIMIT_AS	9		/* address space */
++#define	RLIMIT_LOCKS	10		/* file locks */
  
  #if defined(_NETBSD_SOURCE)
  #define	RLIM_NLIMITS	10		/* number of resource limits */
  #endif
  
 -#define	RLIM_INFINITY	(~((u_quad_t)1 << 63))	/* no limit */
-+#define	RLIM_INFINITY	(~(rlim_t)0)		/* no limit */
++#define	RLIM_INFINITY	(~0UL)			/* no limit */
  #define	RLIM_SAVED_MAX	RLIM_INFINITY	/* unrepresentable hard limit */
  #define	RLIM_SAVED_CUR	RLIM_INFINITY	/* unrepresentable soft limit */
  
+@@ -110,8 +111,8 @@
+ #endif
+ 
+ struct rlimit {
+-	rlim_t	rlim_cur;		/* current (soft) limit */
+-	rlim_t	rlim_max;		/* maximum value for rlim_cur */
++	unsigned long rlim_cur;		/* current (soft) limit (libsonyc: Linux's) */
++	unsigned long rlim_max;		/* maximum value for rlim_cur */
+ };
+ 
+ #if defined(_NETBSD_SOURCE)
 --- a/sys/sys/sem.h
 +++ b/sys/sys/sem.h
 @@ -234,7 +234,7 @@
@@ -5351,7 +5638,7 @@
  #define	SIGHUP		1	/* hangup */
  #define	SIGINT		2	/* interrupt */
  #define	SIGQUIT		3	/* quit */
-@@ -61,36 +62,36 @@
+@@ -61,36 +62,37 @@
  #define	SIGTRAP		5	/* trace trap (not reset when caught) */
  #define	SIGABRT		6	/* abort() */
  #define	SIGIOT		SIGABRT	/* compatibility */
@@ -5374,6 +5661,7 @@
 -#define	SIGCHLD		20	/* to parent on child stop or exit */
 +#define	SIGSTKFLT	16	/* stack fault */
 +#define	SIGCHLD		17	/* to parent on child stop or exit */
++#define	SIGCLD		SIGCHLD	/* libsonyc: System V's name, as Linux has it */
 +#define	SIGCONT		18	/* continue a stopped process */
 +#define	SIGSTOP		19	/* sendable stop signal not from tty */
 +#define	SIGTSTP		20	/* stop signal from tty */
@@ -5405,7 +5693,7 @@
  
  #ifndef _KERNEL
  #include <sys/cdefs.h>
-@@ -148,6 +149,7 @@
+@@ -148,6 +150,7 @@
  	} _sa_u;	/* signal handler */
  	sigset_t sa_mask;		/* signal mask to apply */
  	int	sa_flags;		/* see signal options below */
@@ -5413,7 +5701,7 @@
  };
  
  #define sa_handler _sa_u._sa_handler
-@@ -160,17 +162,18 @@
+@@ -160,17 +163,18 @@
  
  #if (defined(_XOPEN_SOURCE) && defined(_XOPEN_SOURCE_EXTENDED)) || \
      (_XOPEN_SOURCE - 0) >= 500 || defined(_NETBSD_SOURCE)
@@ -5439,7 +5727,7 @@
  #endif /* (_POSIX_C_SOURCE - 0) >= 199309L || ... */
  #ifdef _KERNEL
  #define	SA_ALLBITS	0x007f
-@@ -179,9 +182,9 @@
+@@ -179,13 +183,16 @@
  /*
   * Flags for sigprocmask():
   */
@@ -5452,7 +5740,14 @@
  
  #if defined(_NETBSD_SOURCE)
  typedef	void (*sig_t)(int);	/* type of signal function */
-@@ -241,18 +244,19 @@
+ #endif
++#if defined(_GNU_SOURCE)
++typedef	void (*sighandler_t)(int);	/* libsonyc: its name in Linux programs */
++#endif
+ 
+ #if (defined(_XOPEN_SOURCE) && defined(_XOPEN_SOURCE_EXTENDED)) || \
+     (_XOPEN_SOURCE - 0) >= 500 || defined(_NETBSD_SOURCE)
+@@ -241,18 +248,19 @@
  
  #if (_POSIX_C_SOURCE - 0) >= 199309L || (_XOPEN_SOURCE - 0) >= 500 || \
      defined(_NETBSD_SOURCE)
@@ -5522,7 +5817,15 @@
  		(t)->__bits[0] |= (s)->__bits[0];	\
 --- a/sys/sys/socket.h
 +++ b/sys/sys/socket.h
-@@ -108,32 +108,10 @@
+@@ -82,6 +82,7 @@
+ #ifndef socklen_t
+ typedef __socklen_t	socklen_t;
+ #define socklen_t	__socklen_t
++#define __socklen_t_defined		/* libsonyc: as Linux's C library says it */
+ #endif
+ 
+ #include <machine/ansi.h>
+@@ -108,32 +109,10 @@
  #define	SOCK_SEQPACKET	5		/* sequenced packet stream */
  
  /*
@@ -5558,7 +5861,7 @@
  
  /*
   * Structure used for manipulating linger option.
-@@ -144,11 +122,6 @@
+@@ -144,11 +123,6 @@
  };
  
  /*
@@ -5570,7 +5873,7 @@
   * Address families.
   */
  #define	AF_UNSPEC	0		/* unspecified */
-@@ -181,7 +154,7 @@
+@@ -181,7 +155,7 @@
  #define pseudo_AF_RTIP	22		/* Help Identify RTIP packets */
  #endif
  #define	AF_IPX		23		/* Novell Internet Protocol */
@@ -5579,7 +5882,7 @@
  #if defined(_NETBSD_SOURCE)
  #define pseudo_AF_PIP	25		/* Help Identify PIP packets */
  #endif
-@@ -202,7 +175,7 @@
+@@ -202,7 +176,7 @@
   * addresses.
   */
  struct sockaddr {
@@ -5588,7 +5891,7 @@
  	sa_family_t	sa_family;	/* address family */
  	char		sa_data[14];	/* actually longer; address value */
  };
-@@ -230,7 +203,6 @@
+@@ -230,7 +204,6 @@
  
  #if (_XOPEN_SOURCE - 0) >= 500 || defined(_NETBSD_SOURCE)
  struct sockaddr_storage {
@@ -5596,7 +5899,7 @@
  	sa_family_t	ss_family;	/* address family */
  	char		__ss_pad1[_SS_PAD1SIZE];
  	__int64_t     __ss_align;/* force desired structure storage alignment */
-@@ -450,11 +422,12 @@
+@@ -450,11 +423,12 @@
  #define	MSG_OOB		0x1		/* process out-of-band data */
  #define	MSG_PEEK	0x2		/* peek at incoming message */
  #define	MSG_DONTROUTE	0x4		/* send without using routing tables */
@@ -5614,7 +5917,7 @@
  #define	MSG_BCAST	0x100		/* this message was rcvd using link-level brdcst */
  #define	MSG_MCAST	0x200		/* this message was rcvd using link-level mcast */
  
-@@ -474,6 +447,9 @@
+@@ -474,6 +448,9 @@
  /* given pointer to struct cmsghdr, return pointer to data */
  #define	CMSG_DATA(cmsg) \
  	((u_char *)(void *)(cmsg) + __CMSG_ALIGN(sizeof(struct cmsghdr)))
@@ -5836,6 +6139,17 @@
  int	mknod(const char *, mode_t, dev_t);
  #endif /* defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE) */
  
+@@ -309,4 +327,10 @@
+ __END_DECLS
+ 
+ #endif /* !_KERNEL && !_STANDALONE */
++
++#if (_FILE_OFFSET_BITS - 0) == 64	/* libsonyc: the 64-bit calls and their structure */
++#define	stat	stat64
++#define	fstat	fstat64
++#define	lstat	lstat64
++#endif
+ #endif /* !_SYS_STAT_H_ */
 --- a/sys/sys/syslimits.h
 +++ b/sys/sys/syslimits.h
 @@ -38,7 +38,7 @@
@@ -5847,7 +6161,7 @@
  #ifndef CHILD_MAX
  #define	CHILD_MAX		  160	/* max simultaneous processes */
  #endif
-@@ -47,12 +47,12 @@
+@@ -47,13 +47,14 @@
  #define	MAX_CANON		  255	/* max bytes in term canon input line */
  #define	MAX_INPUT		  255	/* max bytes in terminal input */
  #define	NAME_MAX		  255	/* max bytes in a file name */
@@ -5859,10 +6173,13 @@
 +#define	OPEN_MAX		  256	/* max open files per process (libsonyc: Linux's) */
  #endif
 -#define	PATH_MAX		 1024	/* max bytes in pathname */
+-#define	PIPE_BUF		  512	/* max bytes for atomic pipe writes */
 +#define	PATH_MAX		 4096	/* max bytes in pathname (libsonyc: Linux's) */
- #define	PIPE_BUF		  512	/* max bytes for atomic pipe writes */
++#define	PIPE_BUF		 4096	/* max bytes for atomic pipe writes (libsonyc:
++					   Linux's) */
  
  #define	BC_BASE_MAX	      INT_MAX	/* max ibase/obase values in bc(1) */
+ #define	BC_DIM_MAX		65535	/* max array elements in bc(1) */
 --- a/sys/sys/termios.h
 +++ b/sys/sys/termios.h
 @@ -38,220 +38,13 @@
@@ -6259,24 +6576,32 @@
  #endif /* !_SYS_TTYCOM_H_ */
 --- a/sys/sys/types.h
 +++ b/sys/sys/types.h
-@@ -176,13 +176,15 @@
+@@ -173,9 +173,24 @@
+ typedef	uint32_t	nlink_t;	/* link count */
+ 
+ #ifndef	off_t
++#if (_FILE_OFFSET_BITS - 0) == 64	/* libsonyc: the 64-bit offset */
++typedef	__off64_t	off_t;
++#define	off_t		__off64_t
++#else
  typedef	__off_t		off_t;		/* file offset */
  #define	off_t		__off_t
  #endif
++#endif
++#if (_FILE_OFFSET_BITS - 0) == 64	/* libsonyc: the 64-bit calls under the plain names */
++#define	lseek		lseek64
++#define	ftruncate	ftruncate64
++#define	open		open64
++#define	pread		pread64
++#define	pwrite		pwrite64
++#define	mmap		mmap64
++#endif
 +typedef	__off64_t	off64_t;	/* libsonyc: file offset of the 64-bit calls */
 +typedef	uint64_t	ino64_t;	/* libsonyc: inode number of the 64-bit calls */
  
  #ifndef	pid_t
  typedef	__pid_t		pid_t;		/* process id */
- #define	pid_t		__pid_t
- #endif
- typedef int32_t		lwpid_t;	/* LWP id */
--typedef quad_t		rlim_t;		/* resource limit */
-+typedef unsigned long	rlim_t;		/* resource limit */
- typedef	int32_t		segsz_t;	/* segment size */
- typedef	int32_t		swblk_t;	/* swap offset */
- 
-@@ -298,7 +300,7 @@
+@@ -298,7 +313,7 @@
   * specify them.
   */
  #define	__NBBY	8		/* number of bits in a byte */
@@ -6285,7 +6610,7 @@
  
  /* bits per mask */
  #define __NFDBITS	((unsigned int)sizeof(__fd_mask) * __NBBY)
-@@ -316,19 +318,22 @@
+@@ -316,19 +331,22 @@
   * be enough for most uses.
   */
  #ifndef	FD_SETSIZE
@@ -6312,6 +6637,23 @@
  #if __GNUC_PREREQ__(2, 95)
  #define	FD_ZERO(p)	(void)__builtin_memset((p), 0, sizeof(*(p)))
  #else
+--- a/sys/sys/uio.h
++++ b/sys/sys/uio.h
+@@ -62,9 +62,14 @@
+ #include <sys/ansi.h>
+ 
+ #ifndef	off_t
++#if (_FILE_OFFSET_BITS - 0) == 64	/* libsonyc: the 64-bit offset */
++typedef	__off64_t	off_t;
++#define	off_t		__off64_t
++#else
+ typedef	__off_t		off_t;	/* file offset */
+ #define	off_t		__off_t
+ #endif
++#endif
+ 
+ enum	uio_rw { UIO_READ, UIO_WRITE };
+ 
 --- a/sys/sys/un.h
 +++ b/sys/sys/un.h
 @@ -46,7 +46,7 @@
@@ -6325,6 +6667,15 @@
  };
 --- a/sys/sys/unistd.h
 +++ b/sys/sys/unistd.h
+@@ -66,7 +66,7 @@
+ 				/* too-long path components generate errors */
+ #define	_POSIX_NO_TRUNC		1
+ 				/* may disable terminal special characters */
+-#define	_POSIX_VDISABLE		((unsigned char)'\377')
++#define	_POSIX_VDISABLE		'\0'	/* libsonyc: Linux's */
+ 				/* file synchronization is available */
+ #define	_POSIX_FSYNC		1
+ 				/* synchronized I/O is available */
 @@ -139,62 +139,75 @@
  #define	_PC_SYNC_IO		10
  #define	_PC_FILESIZEBITS	11
@@ -6889,3 +7240,25 @@
 +		return (dst0);
 +	return ((char *)dst0 + length0);
  }
+--- a/sys/sys/wait.h
++++ b/sys/sys/wait.h
+@@ -51,14 +51,15 @@
+ #define	_W_INT(w)	(*(int *)(void *)&(w))	/* convert union wait to int */
+ #endif
+ 
++/* libsonyc: Linux's forms of the tests */
+ #define	_WSTATUS(x)	(_W_INT(x) & 0177)
+ #define	_WSTOPPED	0177		/* _WSTATUS if process is stopped */
+-#define WIFSTOPPED(x)	(_WSTATUS(x) == _WSTOPPED)
+-#define WSTOPSIG(x)	((int)(((unsigned int)_W_INT(x)) >> 8) & 0xff)
+-#define WIFSIGNALED(x)	(_WSTATUS(x) != _WSTOPPED && _WSTATUS(x) != 0)
++#define WIFSTOPPED(x)	((_W_INT(x) & 0xff) == _WSTOPPED)
++#define WSTOPSIG(x)	WEXITSTATUS(x)
++#define WIFSIGNALED(x)	(!WIFSTOPPED(x) && !WIFEXITED(x))
+ #define WTERMSIG(x)	(_WSTATUS(x))
+ #define WIFEXITED(x)	(_WSTATUS(x) == 0)
+-#define WEXITSTATUS(x)	((int)(((unsigned int)_W_INT(x)) >> 8) & 0xff)
++#define WEXITSTATUS(x)	((_W_INT(x) & 0xff00) >> 8)
+ #if defined(_XOPEN_SOURCE) || defined(_NETBSD_SOURCE) || defined(_KERNEL)
+ #define	WCOREFLAG	0200
+ #define WCOREDUMP(x)	(_W_INT(x) & WCOREFLAG)

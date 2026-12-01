@@ -503,3 +503,14 @@
  #define wcscasecmp		_wcscasecmp
  #define wcsdup			_wcsdup
  #define wcsncasecmp		_wcsncasecmp
+--- a/sys/sys/syslog.h
++++ b/sys/sys/syslog.h
+@@ -34,7 +34,7 @@
+ #ifndef _SYS_SYSLOG_H_
+ #define _SYS_SYSLOG_H_
+ 
+-#define	_PATH_LOG	"/var/run/log"
++#define	_PATH_LOG	"/dev/log"	/* libsonyc: Linux's */
+ 
+ /*
+  * priorities/facilities are encoded into a single 32-bit quantity, where the

@@ -110,14 +110,14 @@ $(SRC)/.patched: netbsd-3.1-libsonyc.patch
 	cd $(SRC) && patch -s --strip=1 < $(CURDIR)/netbsd-3.1-libsonyc.patch
 	touch $@
 
-$(INC)/.installed: $(SRC)/.patched $(SRC40)/.patched
+$(INC)/.installed: $(SRC)/.patched $(SRC40)/.patched $(wildcard include/*.h include/*/*.h)
 	mkdir -p $(INC)
 	for d in $(INCDIRS); do \
 		mkdir -p $(INC)/$${d#*:} && cp $(SRC)/$${d%%:*}/*.h $(INC)/$${d#*:}/ || exit 1; \
 	done
 	for h in $(HEADERS40); do cp $(SRC40)/$${h%%:*} $(INC)/$${h#*:} || exit 1; done
 	cp $(SRC)/lib/libpthread/pthread.h $(SRC)/lib/libpthread/pthread_types.h $(INC)/
-	cp include/*.h $(INC)/
+	cp -R include/. $(INC)/
 	mkdir -p $(INC)/linux $(INC)/asm $(INC)/asm-generic
 	cp $(LINUX)/linux/*.h $(INC)/linux/
 	cp $(LINUX)/asm-arm/*.h $(INC)/asm/
