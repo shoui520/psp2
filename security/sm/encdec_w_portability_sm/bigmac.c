@@ -30,11 +30,13 @@ int bigmacGetChannelStatus(const uint32_t *ctrl, uint32_t *outStatus)
 /* 0x80b592 (name ours) */
 int bigmacWaitChannelDone(const uint32_t *ctrl)
 {
-	uint32_t ch = ctrl[0] & 1u;
+	BigmacChannelRegs *regs = &BIGMAC->ch[ctrl[0] & 1u];
+	uint32_t status;
 
-	while ((BIGMAC->ch[ch].status & 1u) != 0u)
-		;
-	if (BIGMAC->ch[ch].status != 0u)
+	do {
+		status = regs->status;
+	} while ((status & 1u) != 0u);
+	if (status != 0u)
 		return SCE_SBL_ERROR_IO;
 	return 0;
 }

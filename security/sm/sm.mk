@@ -29,7 +29,7 @@ CFLAGS := -std=gnu99 $(COMMON_FLAGS)
 CXXFLAGS := -fno-exceptions -fno-rtti $(COMMON_FLAGS)
 ASFLAGS := -mel $(INCLUDES)
 
-SM_SOURCES := $(SM)crt0.S $(SM)init.c
+SM_SOURCES := $(SM)crt0.S $(SM)ctors.S $(SM)init.c
 OBJ := $(O)/$(FW)/$(MODULE)
 OBJS := $(patsubst %,$(OBJ)/%.o,$(notdir $(basename $(SM_SOURCES) $(SOURCES))))
 

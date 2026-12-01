@@ -108,11 +108,13 @@ int bigmacGetChannelStatus(const uint32_t *ctrl, uint32_t *outStatus)
 /* 0x80bd94 (name ours) */
 int bigmacWaitChannelDone(const uint32_t *ctrl)
 {
-	uint32_t ch = ctrl[0] & 1u;
+	BigmacChannelRegs *regs = &BIGMAC->ch[ctrl[0] & 1u];
+	uint32_t status;
 
-	while ((BIGMAC->ch[ch].status & 1u) != 0u)
-		;
-	if (BIGMAC->ch[ch].status != 0u)
+	do {
+		status = regs->status;
+	} while ((status & 1u) != 0u);
+	if (status != 0u)
 		return (int)0x800f0005;
 	return 0;
 }
@@ -351,8 +353,22 @@ int bignumModExpStep(void *dst, const void *base,
 		} while ((status & 0x04000000u) == 0u);
 	}
 
-	while (((status = *bnStatus) & 0x02000000u) == 0u) {
-		if (*state >= key->exponentWords) {
+	for (;;) {
+		status = *bnStatus;
+		if ((status & 0x02000000u) != 0u)
+			return (int)0x800f0116;
+
+		if (*state < key->exponentWords) {
+			uint32_t expWord;
+
+			if ((status & 0x04000000u) == 0u)
+				return (int)0x800f0010;
+
+			expWord = key->exponent[*state];
+			*bnExpFifo = (expWord >> 24) | (expWord << 24) |
+				     ((expWord & 0xff00u) << 8) | ((expWord >> 8) & 0xff00u);
+			(*state)++;
+		} else {
 			uint32_t outWords;
 			uint32_t *dstPtr;
 			volatile uint32_t *srcPtr;
@@ -368,27 +384,13 @@ int bignumModExpStep(void *dst, const void *base,
 			dstPtr = (uint32_t *)dst + (outWords - 1u);
 			srcPtr = bnResult;
 			for (i = outWords; i != 0u; i--) {
-				uint32_t val = *srcPtr++;
-
-				*dstPtr-- = (val >> 24) | (val << 24) |
-					    ((val & 0xff00u) << 8) | ((val >> 8) & 0xff00u);
+				*dstPtr-- = (*srcPtr << 24) | ((*srcPtr << 8) & 0x00ff0000u) |
+					    ((*srcPtr >> 8) & 0x0000ff00u) | (*srcPtr >> 24);
+				srcPtr++;
 			}
 			return 0;
 		}
-
-		if ((status & 0x04000000u) == 0u)
-			return (int)0x800f0010;
-
-		{
-			uint32_t expWord = key->exponent[*state];
-
-			*bnExpFifo = (expWord >> 24) | (expWord << 24) |
-				     ((expWord & 0xff00u) << 8) | ((expWord >> 8) & 0xff00u);
-			(*state)++;
-		}
 	}
-
-	return (int)0x800f0116;
 }
 
 /* 0x80c350 (name ours) */

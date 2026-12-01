@@ -1,6 +1,6 @@
 MODULE := mgkm_sm
 SOURCES := \
-	mgkm_sm.c \
+	mgkm_sm.cpp \
 	../sm_runtime.c \
 	../aimgr.c \
 	bigmac.c \

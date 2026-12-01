@@ -1,5 +1,5 @@
 /*
- * rmauth_sm.c: PlayStation Vita removable media authentication secure module
+ * rmauth_sm.cpp: PlayStation Vita removable media authentication secure module
  * (os0:sm/rmauth_sm.self) service entry point and command handlers
  * (0x80b09c..0x80b424, .rodata 0x80bb88..0x80bca8).
  *
@@ -11,25 +11,37 @@
 
 #include "rmauth_sm.h"
 
+__attribute__((always_inline)) inline void *operator new(size_t, void *ptr) throw()
+{
+	return ptr;
+}
+
+struct RmauthManager {
+};
+
+typedef void (RmauthManager::*RmauthCmdMethod)(void *);
+
+struct RmauthHookBase {
+	__attribute__((always_inline)) inline RmauthHookBase() {}
+	virtual void invoke(void *packetBuf) = 0;
+};
+
+struct RmauthHookImpl : public RmauthHookBase {
+	RmauthManager *mgr;
+	RmauthCmdMethod method;
+
+	__attribute__((always_inline)) inline RmauthHookImpl(RmauthManager *m, RmauthCmdMethod fn)
+		: mgr(m), method(fn) {}
+
+	virtual void invoke(void *packetBuf)
+	{
+		(mgr->*method)(packetBuf);
+	}
+};
+
 /* ============================================================================
- * .rodata (0x80bb88..0x80bca8)
+ * .rodata (0x80bba8..0x80bca8)
  * ============================================================================ */
-
-/* 0x80bb88: C++ vtable for concrete hook node (vtable pointer points to +8 = 0x80bb90) */
-static const uintptr_t s_rmauthHookVtable[4] = {
-	0u,
-	0u,
-	(uintptr_t)rmauthHookInvoke,
-	0u
-};
-
-/* 0x80bb98: C++ vtable for abstract hook base node */
-static const uintptr_t s_rmauthBaseHookVtable[4] __attribute__((used)) = {
-	0u,
-	0u,
-	(uintptr_t)__cxa_pure_virtual,
-	0u
-};
 
 /* 0x80bba8..0x80bca8: 256-byte removable media key derivation seed table */
 static const uint8_t s_rmauthSeedTable[256] = {
@@ -71,27 +83,29 @@ static const uint8_t s_rmauthSeedTable[256] = {
  * Service Entry & Command Handlers (0x80b09c..0x80b424)
  * ============================================================================ */
 
+extern "C" {
+
 /* 0x80b09c */
 int sm_main(void)
 {
 	SmServiceContext srvCtx;
 	SmMemberFnPtr fnPtr;
 	SmServiceHookNode *outNode;
-	uint8_t mgrDummy;
+	uint8_t mgrInstance;
 	int ret;
 
 	smSrvInit(&srvCtx);
 
-	fnPtr.fn = rmauthCmd2SetupKey;
+	fnPtr.fn = (SmCmdMethod)rmauthCmd2SetupKey;
 	fnPtr.adj = 0;
 	ret = SCE_SBL_ERROR_RMAUTH_INIT_FAILED;
-	if (rmauthAddHook(&srvCtx, RMAUTH_CMD_SETUP_KEY, &mgrDummy, &fnPtr, &outNode) == 0) {
-		fnPtr.fn = rmauthCmd1GetStatus;
+	if (rmauthAddHook(&srvCtx, RMAUTH_CMD_SETUP_KEY, &mgrInstance, &fnPtr, &outNode) == 0) {
+		fnPtr.fn = (SmCmdMethod)rmauthCmd1GetStatus;
 		fnPtr.adj = 0;
-		if (rmauthAddHook(&srvCtx, RMAUTH_CMD_GET_STATUS, &mgrDummy, &fnPtr, &outNode) == 0) {
-			fnPtr.fn = rmauthCmd3ClearKey;
+		if (rmauthAddHook(&srvCtx, RMAUTH_CMD_GET_STATUS, &mgrInstance, &fnPtr, &outNode) == 0) {
+			fnPtr.fn = (SmCmdMethod)rmauthCmd3ClearKey;
 			fnPtr.adj = 0;
-			if (rmauthAddHook(&srvCtx, RMAUTH_CMD_CLEAR_KEY, &mgrDummy, &fnPtr, &outNode) == 0) {
+			if (rmauthAddHook(&srvCtx, RMAUTH_CMD_CLEAR_KEY, &mgrInstance, &fnPtr, &outNode) == 0) {
 				smSrvRunLoop(&srvCtx);
 				ret = 0x55555555;
 			}
@@ -102,30 +116,15 @@ int sm_main(void)
 	return ret;
 }
 
-/* 0x80b158 (name ours) */
-int rmauthHookInvoke(void *closure, void *packetBuf)
-{
-	uintptr_t *words = (uintptr_t *)closure;
-	uint8_t *obj = (uint8_t *)words[1];
-	uintptr_t fnVal = words[2];
-	int32_t adj = (int32_t)words[3];
-	SmCmdMethod fn;
-
-	if ((fnVal & 1u) != 0u) {
-		uintptr_t vptr = *(const uintptr_t *)(const void *)(obj + adj);
-
-		fn = *(const SmCmdMethod *)(const void *)(vptr + fnVal - 1u);
-	} else {
-		fn = (SmCmdMethod)fnVal;
-	}
-	return fn(obj + adj, packetBuf);
-}
-
 /* 0x80b18c (name ours) */
 int rmauthAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 		const SmMemberFnPtr *fnPtr, SmServiceHookNode **outNode)
 {
 	SmServiceHookNode *node;
+	union {
+		SmMemberFnPtr raw;
+		RmauthCmdMethod pmf;
+	} methodConv;
 
 	*outNode = NULL;
 	node = smSrvAllocNode(srvCtx);
@@ -134,12 +133,9 @@ int rmauthAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 
 	node->cmdId = cmdId;
 	node->next = NULL;
-	if (&node->vtable != NULL) {
-		node->vtable = &s_rmauthHookVtable[2];
-		node->handler = mgr;
-		node->arg0 = (void *)(uintptr_t)fnPtr->fn;
-		node->adj = fnPtr->adj;
-	}
+	methodConv.raw = *fnPtr;
+	new ((void *)((uintptr_t)node + offsetof(SmServiceHookNode, vtable)))
+		RmauthHookImpl((RmauthManager *)mgr, methodConv.pmf);
 	*outNode = node;
 	node->next = srvCtx->head;
 	srvCtx->head = node;
@@ -147,7 +143,7 @@ int rmauthAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 }
 
 /* 0x80b206 (name ours; mailbox command 1) */
-int rmauthCmd1GetStatus(void *mgr, void *packetBuf)
+void rmauthCmd1GetStatus(void *mgr, void *packetBuf)
 {
 	SceRmauthCommPacket *pkt = (SceRmauthCommPacket *)packetBuf;
 	uint32_t status = 0u;
@@ -155,11 +151,10 @@ int rmauthCmd1GetStatus(void *mgr, void *packetBuf)
 	(void)mgr;
 	memcpy(&pkt->statusOut, &status, sizeof(status));
 	pkt->result = 0;
-	return 0;
 }
 
 /* 0x80b230 (name ours) */
-int rmauthWriteKeyringSlot28(void *mgr, uint32_t slot, const void *src,
+int rmauthWriteKeyringSlot(void *mgr, uint32_t slot, const void *src,
 		uint32_t size)
 {
 	uint32_t bmCtrl[2];
@@ -190,21 +185,20 @@ int rmauthWriteKeyringSlot28(void *mgr, uint32_t slot, const void *src,
 }
 
 /* 0x80b2d2 (name ours; mailbox command 3) */
-int rmauthCmd3ClearKey(void *mgr, void *packetBuf)
+void rmauthCmd3ClearKey(void *mgr, void *packetBuf)
 {
 	SceRmauthCommPacket *pkt = (SceRmauthCommPacket *)packetBuf;
 	uint8_t zeroKey[32];
 	int ret;
 
 	memset(zeroKey, 0, sizeof(zeroKey));
-	ret = rmauthWriteKeyringSlot28(mgr, RMAUTH_KEYRING_SLOT, zeroKey, sizeof(zeroKey));
+	ret = rmauthWriteKeyringSlot(mgr, RMAUTH_KEYRING_SLOT, zeroKey, sizeof(zeroKey));
 	pkt->result = ret;
-	return ret;
 }
 
 /* 0x80b31e (name ours) */
-int rmauthAes128CbcEncryptZeroIv(void *mgr, const void *key, void *dst,
-		const void *src, uint32_t size)
+int rmauthAes128CbcEncryptZeroIv(void *mgr, const void *src, void *dst,
+		const void *key, uint32_t size)
 {
 	uint32_t bmCtrl[2];
 	uint8_t zeroIv[16];
@@ -212,18 +206,18 @@ int rmauthAes128CbcEncryptZeroIv(void *mgr, const void *key, void *dst,
 
 	(void)mgr;
 	bigmacInitChannel0(bmCtrl);
-	if (key == NULL || dst == NULL || size < 16u || (size & 0xfu) != 0u)
+	if (src == NULL || dst == NULL || size < 16u || (size & 0xfu) != 0u)
 		return SCE_SBL_ERROR_RMAUTH_INVALID_ARG;
 
 	memset(zeroIv, 0, sizeof(zeroIv));
-	ret = bigmacStartAes128CbcEncrypt(dst, key, size, src, zeroIv, bmCtrl);
+	ret = bigmacStartAes128CbcEncrypt(dst, src, size, key, zeroIv, bmCtrl);
 	if (ret == 0)
 		ret = bigmacWaitChannelDone(bmCtrl);
 	return ret;
 }
 
 /* 0x80b39e (name ours; mailbox command 2) */
-int rmauthCmd2SetupKey(void *mgr, void *packetBuf)
+void rmauthCmd2SetupKey(void *mgr, void *packetBuf)
 {
 	SceRmauthCommPacket *pkt = (SceRmauthCommPacket *)packetBuf;
 	uint8_t seedBuf[32];
@@ -239,10 +233,11 @@ int rmauthCmd2SetupKey(void *mgr, void *packetBuf)
 		ret = rmauthAes128CbcEncryptZeroIv(mgr, userKey, derivedKey + 16u,
 				seedBuf + 16u, 16u);
 		if (ret == 0)
-			ret = rmauthWriteKeyringSlot28(mgr, RMAUTH_KEYRING_SLOT,
+			ret = rmauthWriteKeyringSlot(mgr, RMAUTH_KEYRING_SLOT,
 					derivedKey, sizeof(derivedKey));
 	}
 
 	pkt->result = ret;
-	return ret;
 }
+
+} /* extern "C" */

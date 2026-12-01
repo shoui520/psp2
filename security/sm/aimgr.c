@@ -8,58 +8,81 @@
 
 #include "sm_common.h"
 
-/* (name ours) */
-void aimgrReadKeyringSlot32(uint32_t slotIndex, uint32_t *outWords8)
-{
-	uint32_t off = slotIndex * 0x20u;
+typedef struct SceAimgrConsoleId {
+	uint8_t headerBytes[2];		/* 0x00..0x01 */
+	uint8_t companyCode[2];		/* 0x02..0x03 (big-endian) */
+	uint8_t productCode[2];		/* 0x04..0x05 (big-endian) */
+	uint8_t productSubCode[2];	/* 0x06..0x07 (big-endian) */
+	uint32_t factoryWord;		/* 0x08..0x0b */
+	uint32_t serialWord;		/* 0x0c..0x0f */
+} SceAimgrConsoleId;
 
-	outWords8[0] = REG32(0xe0058000u + off);
-	outWords8[1] = REG32(0xe0058004u + off);
-	outWords8[2] = REG32(0xe0058008u + off);
-	outWords8[3] = REG32(0xe005800cu + off);
-	outWords8[4] = REG32(0xe0058010u + off);
-	outWords8[5] = REG32(0xe0058014u + off);
-	outWords8[6] = REG32(0xe0058018u + off);
-	outWords8[7] = REG32(0xe005801cu + off);
+_Static_assert(sizeof(SceAimgrConsoleId) == 16, "SceAimgrConsoleId size");
+
+static __attribute__((always_inline)) inline uint16_t readPairU16(const uint8_t pair[2])
+{
+	return (uint16_t)((uint16_t)pair[0] | ((uint16_t)pair[1] << 8));
+}
+
+static __attribute__((always_inline)) inline void writePairU16(uint8_t pair[2], uint16_t val)
+{
+	pair[0] = (uint8_t)val;
+	pair[1] = (uint8_t)(val >> 8);
 }
 
 /* (name ours) */
-void aimgrClearConsoleId(void *buf16)
+void aimgrReadKeyringSlot(uint32_t slotIndex, uint32_t *outWords)
 {
-	memset(buf16, 0, 16u);
+	uint32_t byteOffset = slotIndex * 0x20u;
+
+	outWords[0] = REG32(0xe0058000u + byteOffset);
+	outWords[1] = REG32(0xe0058004u + byteOffset);
+	outWords[2] = REG32(0xe0058008u + byteOffset);
+	outWords[3] = REG32(0xe005800cu + byteOffset);
+	outWords[4] = REG32(0xe0058010u + byteOffset);
+	outWords[5] = REG32(0xe0058014u + byteOffset);
+	outWords[6] = REG32(0xe0058018u + byteOffset);
+	outWords[7] = REG32(0xe005801cu + byteOffset);
 }
 
 /* (name ours) */
-void aimgrClearConsoleId2(void *buf16)
+void aimgrClearConsoleId(void *cidBuf)
 {
-	memset(buf16, 0, 16u);
+	memset(cidBuf, 0, 16u);
 }
 
 /* (name ours) */
-void aimgrReadConsoleId(void *out16)
+void aimgrClearConsoleId2(void *cidBuf)
 {
-	uint32_t slot509[8];
-
-	aimgrReadKeyringSlot32(0x509u, slot509);
-	memcpy(out16, slot509, 16u);
+	memset(cidBuf, 0, 16u);
 }
 
 /* (name ours) */
-void aimgrReadConsoleIdAlias1(void *out16)
+void aimgrReadConsoleId(void *outCid)
 {
-	aimgrReadConsoleId(out16);
+	uint32_t keyringBuf[8];
+
+	aimgrReadKeyringSlot(0x509u, keyringBuf);
+	memcpy(outCid, keyringBuf, 16u);
 }
 
 /* (name ours) */
-void aimgrReadConsoleIdAlias2(void *out16)
+void aimgrReadConsoleIdAlias1(void *outCid)
 {
-	aimgrReadConsoleId(out16);
+	aimgrReadConsoleId(outCid);
+}
+
+/* (name ours) */
+void aimgrReadConsoleIdAlias2(void *outCid)
+{
+	aimgrReadConsoleId(outCid);
 }
 
 /* (name ours) */
 int aimgrIsTool(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 4u));
+	const SceAimgrConsoleId *id = (const SceAimgrConsoleId *)cid;
+	uint16_t prodCode = (uint16_t)bswap16Sm(readPairU16(id->productCode));
 
 	return (prodCode == 0x0100u);
 }
@@ -67,7 +90,8 @@ int aimgrIsTool(const uint8_t *cid)
 /* (name ours) */
 int aimgrIsTest(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 4u));
+	const SceAimgrConsoleId *id = (const SceAimgrConsoleId *)cid;
+	uint16_t prodCode = (uint16_t)bswap16Sm(readPairU16(id->productCode));
 
 	return (prodCode == 0x0101u);
 }
@@ -75,18 +99,20 @@ int aimgrIsTest(const uint8_t *cid)
 /* (name ours) */
 int aimgrIsDex(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 4u));
+	const SceAimgrConsoleId *id = (const SceAimgrConsoleId *)cid;
+	uint16_t prodCode = (uint16_t)bswap16Sm(readPairU16(id->productCode));
 
 	return (prodCode == 0x0102u);
 }
 
 /* (name ours) */
-int aimgrIsTestSub4(const uint8_t *cid)
+int aimgrIsTestSubcodeFour(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 4u));
+	const SceAimgrConsoleId *id = (const SceAimgrConsoleId *)cid;
+	uint16_t prodCode = (uint16_t)bswap16Sm(readPairU16(id->productCode));
 
 	if (prodCode == 0x0101u) {
-		uint16_t subCode = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 6u));
+		uint16_t subCode = (uint16_t)bswap16Sm(readPairU16(id->productSubCode));
 
 		return (subCode == 4u);
 	}
@@ -94,12 +120,13 @@ int aimgrIsTestSub4(const uint8_t *cid)
 }
 
 /* (name ours) */
-int aimgrIsCexSub2(const uint8_t *cid)
+int aimgrIsCexSubcodeTwo(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 4u));
+	const SceAimgrConsoleId *id = (const SceAimgrConsoleId *)cid;
+	uint16_t prodCode = (uint16_t)bswap16Sm(readPairU16(id->productCode));
 
 	if (prodCode == 0x0103u) {
-		uint16_t subCode = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 6u));
+		uint16_t subCode = (uint16_t)bswap16Sm(readPairU16(id->productSubCode));
 
 		return (subCode == 2u);
 	}
@@ -107,21 +134,22 @@ int aimgrIsCexSub2(const uint8_t *cid)
 }
 
 /* (name ours) */
-uint16_t aimgrExtractProductSubCode(const uint8_t *cid, uint32_t rawWord2)
+int16_t aimgrExtractProductSubCode(const uint8_t *cid, uint32_t factoryWord)
 {
 	(void)cid;
-	return (uint16_t)htobe16Sm((uint16_t)(be32tohSm(rawWord2) >> 26));
+	return bswap16Sm((uint16_t)(bswap32Sm(factoryWord) >> 26));
 }
 
 /* (name ours) */
 int aimgrIsCexSub16Factory36(const uint8_t *cid)
 {
-	uint16_t extraCode = aimgrExtractProductSubCode(cid, *(const uint32_t *)(const void *)(cid + 8u));
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 4u));
+	const SceAimgrConsoleId *id = (const SceAimgrConsoleId *)cid;
+	uint32_t extraCode = (uint16_t)aimgrExtractProductSubCode(cid, id->factoryWord);
+	uint16_t prodCode = (uint16_t)bswap16Sm(readPairU16(id->productCode));
 
 	if (prodCode == 0x0103u &&
-	    (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 6u)) == 0x0010u) {
-		return ((uint16_t)be16tohSm(extraCode) == 0x0024u);
+	    (uint16_t)bswap16Sm(readPairU16(id->productSubCode)) == 0x0010u) {
+		return ((uint16_t)bswap16Sm((uint16_t)extraCode) == 0x0024u);
 	}
 	return 0;
 }
@@ -129,9 +157,10 @@ int aimgrIsCexSub16Factory36(const uint8_t *cid)
 /* (name ours) */
 int aimgrIsRetailOrChord(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 4u));
+	const SceAimgrConsoleId *id = (const SceAimgrConsoleId *)cid;
 
-	if (prodCode < 0x0103u || prodCode > 0x0111u)
+	if ((uint16_t)bswap16Sm(readPairU16(id->productCode)) < 0x0103u ||
+	    (uint16_t)bswap16Sm(readPairU16(id->productCode)) > 0x0111u)
 		return 0;
 	return (aimgrIsCexSub16Factory36(cid) == 0);
 }
@@ -139,63 +168,65 @@ int aimgrIsRetailOrChord(const uint8_t *cid)
 /* (name ours) */
 int aimgrGetConsoleId(const uint8_t *rawCid, uint8_t *outCid)
 {
-	uint16_t f2;
-	uint16_t f4;
-	uint16_t f6;
-	uint32_t w8;
-	uint32_t wc;
+	const SceAimgrConsoleId *src = (const SceAimgrConsoleId *)rawCid;
+	SceAimgrConsoleId *dst = (SceAimgrConsoleId *)outCid;
+	uint8_t facA, facB, facC, facD;
+	uint8_t serA, serB, serC, serD;
 
-	outCid[0] = rawCid[0];
-	outCid[1] = rawCid[1];
-
-	f2 = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(rawCid + 2u));
-	outCid[2] = (uint8_t)f2;
-	outCid[3] = (uint8_t)(f2 >> 8);
-
-	f4 = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(rawCid + 4u));
-	outCid[4] = (uint8_t)f4;
-	outCid[5] = (uint8_t)(f4 >> 8);
-
-	f6 = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(rawCid + 6u));
-	outCid[6] = (uint8_t)f6;
-	outCid[7] = (uint8_t)(f6 >> 8);
-
-	w8 = *(const uint32_t *)(const void *)(rawCid + 8u);
-	outCid[8] = (uint8_t)w8;
-	outCid[9] = (uint8_t)(w8 >> 8);
-	outCid[10] = (uint8_t)(w8 >> 16);
-	outCid[11] = (uint8_t)(w8 >> 24);
-
-	wc = *(const uint32_t *)(const void *)(rawCid + 12u);
-	outCid[12] = (uint8_t)wc;
-	outCid[13] = (uint8_t)(wc >> 8);
-	outCid[14] = (uint8_t)(wc >> 16);
-	outCid[15] = (uint8_t)(wc >> 15 ? (wc >> 24) : (wc >> 24));
+	dst->headerBytes[0] = src->headerBytes[0];
+	dst->headerBytes[1] = src->headerBytes[1];
+	writePairU16(dst->companyCode, (uint16_t)bswap16Sm(readPairU16(src->companyCode)));
+	writePairU16(dst->productCode, (uint16_t)bswap16Sm(readPairU16(src->productCode)));
+	writePairU16(dst->productSubCode, (uint16_t)bswap16Sm(readPairU16(src->productSubCode)));
+	facA = rawCid[8];
+	facB = rawCid[9];
+	facC = rawCid[10];
+	facD = rawCid[11];
+	outCid[8] = facA;
+	outCid[9] = facB;
+	outCid[10] = facC;
+	outCid[11] = facD;
+	serA = rawCid[12];
+	serB = rawCid[13];
+	serC = rawCid[14];
+	serD = rawCid[15];
+	outCid[12] = serA;
+	outCid[13] = serB;
+	outCid[14] = serC;
+	outCid[15] = serD;
 	return 0;
 }
 
 /* (name ours) */
-int aimgrGetOpenPsId(uint32_t unused, void *outOpenPsId16)
+int aimgrGetOpenPsId(uint32_t unused, void *outOpenPsId)
 {
-	uint32_t slot50d[8];
+	uint32_t keyringBuf[8];
 
 	(void)unused;
-	aimgrReadKeyringSlot32(0x50du, slot50d);
-	memcpy(outOpenPsId16, slot50d, 16u);
+	aimgrReadKeyringSlot(0x50du, keyringBuf);
+	memcpy(outOpenPsId, keyringBuf, 16u);
 	return 0;
 }
 
 /* (name ours) */
 int aimgrIsDolceHardware(void)
 {
-	uint8_t b2;
+	union {
+		uint8_t bytes[4];
+		uint32_t word;
+	} hwInfo;
+	uint32_t hwClass;
 
-	(void)REG8(0xe0062360u);
-	(void)REG8(0xe0062361u);
-	b2 = REG8(0xe0062362u);
-	(void)REG8(0xe0062363u);
+	hwInfo.word = 0u;
+	hwInfo.bytes[0] = REG8(0xe0062360u);
+	hwInfo.bytes[1] = REG8(0xe0062361u);
+	hwInfo.bytes[2] = REG8(0xe0062362u);
+	hwInfo.bytes[3] = REG8(0xe0062363u);
 
-	return (b2 == (uint8_t)'p' || b2 == (uint8_t)'r' || b2 == (uint8_t)'Q');
+	hwClass = hwInfo.word & 0x00ff0000u;
+	if (hwClass == 0x00700000u || hwClass == 0x00720000u || hwClass == 0x00510000u)
+		return 1;
+	return 0;
 }
 
 /* (name ours) */
@@ -207,11 +238,12 @@ int aimgrIsNotDolceHardware(void)
 /* (name ours) */
 int aimgrIsGenuineVshTarget(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 4u));
+	const SceAimgrConsoleId *id = (const SceAimgrConsoleId *)cid;
+	uint16_t prodCode = (uint16_t)bswap16Sm(readPairU16(id->productCode));
 
 	if ((prodCode == 0x0100u &&
-	     (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 6u)) == 0x0408u) ||
-	    ((uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 6u)) & 0x0200u) != 0u) {
+	     (uint16_t)bswap16Sm(readPairU16(id->productSubCode)) == 0x0408u) ||
+	    ((uint16_t)bswap16Sm(readPairU16(id->productSubCode)) & 0x0200u) != 0u) {
 		return 1;
 	}
 	if (aimgrIsCexSub16Factory36(cid) == 0)
@@ -222,9 +254,11 @@ int aimgrIsGenuineVshTarget(const uint8_t *cid)
 /* (name ours) */
 int aimgrIsValidProductTarget(const uint8_t *cid)
 {
-	uint16_t prodCode = (uint16_t)be16tohSm(*(const uint16_t *)(const void *)(cid + 4u));
+	const SceAimgrConsoleId *id = (const SceAimgrConsoleId *)cid;
 
-	if (prodCode < 0x0100u || prodCode > 0x0111u || aimgrIsGenuineVshTarget(cid) != 0) {
+	if ((uint16_t)bswap16Sm(readPairU16(id->productCode)) < 0x0100u ||
+	    (uint16_t)bswap16Sm(readPairU16(id->productCode)) > 0x0111u ||
+	    aimgrIsGenuineVshTarget(cid) != 0) {
 		if (aimgrIsCexSub16Factory36(cid) == 0)
 			return 0;
 		return (aimgrIsNotDolceHardware() != 0);
@@ -233,27 +267,27 @@ int aimgrIsValidProductTarget(const uint8_t *cid)
 }
 
 /* (name ours) */
-uint16_t htole16Sm(uint16_t v)
+uint32_t htole16Sm(uint32_t val)
 {
-	return v;
+	return val & 0xffffu;
 }
 
 /* (name ours) */
-uint16_t le16tohSm(uint16_t v)
+uint32_t le16tohSm(uint32_t val)
 {
-	return v;
+	return val & 0xffffu;
 }
 
 /* (name ours) */
-uint32_t htole32Sm(uint32_t v)
+uint32_t htole32Sm(uint32_t val)
 {
-	return v;
+	return val;
 }
 
 /* (name ours) */
-uint32_t le32tohSm(uint32_t v)
+uint32_t le32tohSm(uint32_t val)
 {
-	return v;
+	return val;
 }
 
 /* (name ours) */
@@ -271,69 +305,70 @@ uint64_t *le64tohSm(uint64_t *out, const uint64_t *in)
 }
 
 /* (name ours) */
-int16_t bswap16Sm(uint16_t v)
+int16_t bswap16Sm(uint32_t val)
 {
-	union {
-		uint8_t b[2];
+	volatile union {
+		uint8_t bytes[2];
 		int16_t s;
-	} u;
+	} conv;
+	uint16_t half = (uint16_t)val;
 
-	u.b[0] = (uint8_t)(v >> 8);
-	u.b[1] = (uint8_t)v;
-	return u.s;
+	conv.bytes[0] = (uint8_t)(half >> 8);
+	conv.bytes[1] = (uint8_t)half;
+	return conv.s;
 }
 
 /* (name ours) */
-int16_t htobe16Sm(uint16_t v)
+int16_t htobe16Sm(uint32_t val)
 {
-	return bswap16Sm(v);
+	return bswap16Sm(val);
 }
 
 /* (name ours) */
-int16_t be16tohSm(uint16_t v)
+int16_t be16tohSm(uint32_t val)
 {
-	return bswap16Sm(v);
+	return bswap16Sm(val);
 }
 
 /* (name ours) */
-uint32_t bswap32Sm(uint32_t v)
+uint32_t bswap32Sm(uint32_t val)
 {
 	union {
-		uint8_t b[4];
+		uint8_t bytes[4];
 		uint32_t w;
-	} u;
+	} conv;
 
-	u.b[0] = (uint8_t)(v >> 24);
-	u.b[1] = (uint8_t)(v >> 16);
-	u.b[2] = (uint8_t)(v >> 8);
-	u.b[3] = (uint8_t)v;
-	return u.w;
+	conv.bytes[0] = (uint8_t)(val >> 24);
+	conv.bytes[1] = (uint8_t)(val >> 16);
+	conv.bytes[2] = (uint8_t)(val >> 8);
+	conv.bytes[3] = (uint8_t)val;
+	return conv.w;
 }
 
 /* (name ours) */
-uint32_t htobe32Sm(uint32_t v)
+uint32_t htobe32Sm(uint32_t val)
 {
-	return bswap32Sm(v);
+	return bswap32Sm(val);
 }
 
 /* (name ours) */
-uint32_t be32tohSm(uint32_t v)
+uint32_t be32tohSm(uint32_t val)
 {
-	return bswap32Sm(v);
+	return bswap32Sm(val);
 }
 
 /* (name ours) */
 uint64_t *bswap64Sm(uint64_t *out, const uint64_t *in)
 {
-	uint8_t *b = (uint8_t *)out;
+	uint8_t *bytes = (uint8_t *)out;
 	uint32_t i;
 
 	*out = *in;
 	for (i = 0u; i < 4u; i++) {
-		uint8_t tmp = b[i];
+		uint8_t saved = bytes[i];
 
-		b[i] = b[7u - i];
-		b[7u - i] = tmp;
+		bytes[i] = bytes[7u - i];
+		bytes[7u - i] = saved;
 	}
 	return out;
 }

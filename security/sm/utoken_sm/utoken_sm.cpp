@@ -1,6 +1,6 @@
 /*
- * utoken_sm.c: PlayStation Vita User Token secure module (os0:sm/utoken_sm.self)
- * service entry point, AES-128-CBC token decryption, RSA-2048 PKCS#1 v1.5
+ * utoken_sm.cpp: PlayStation Vita User Token secure module (os0:sm/utoken_sm.self)
+ * service entry point, AES-256-CBC token decryption, RSA-2048 PKCS#1 v1.5
  * signature verification, field validation, and hardware flag programming
  * (0x80b09c..0x80b65a, .rodata 0x80c978..0x80caf0).
  *
@@ -9,34 +9,55 @@
 
 #include "utoken_sm.h"
 
+__attribute__((always_inline)) inline void *operator new(size_t, void *ptr) throw()
+{
+	return ptr;
+}
+
+struct UtokenManager {
+};
+
+typedef void (UtokenManager::*UtokenCmdMethod)(void *);
+
+struct UtokenHookBase {
+	__attribute__((always_inline)) inline UtokenHookBase() {}
+	virtual void invoke(void *packetBuf) = 0;
+};
+
+struct UtokenHookImpl : public UtokenHookBase {
+	UtokenManager *mgr;
+	UtokenCmdMethod method;
+
+	__attribute__((always_inline)) inline UtokenHookImpl(UtokenManager *m, UtokenCmdMethod fn)
+		: mgr(m), method(fn) {}
+
+	virtual void invoke(void *packetBuf)
+	{
+		(mgr->*method)(packetBuf);
+	}
+};
+
+typedef struct SceUtokenHeader {
+	uint8_t clearHeader[16];		/* 0x00..0x0f */
+	uint32_t flags;				/* 0x10 */
+	uint32_t hwParam;			/* 0x14 */
+	uint32_t expiration;			/* 0x18 */
+	uint32_t reserved1c;			/* 0x1c */
+	uint8_t openPsId[16];			/* 0x20..0x2f */
+} SceUtokenHeader;
+
 /* ============================================================================
- * .rodata (0x80c978..0x80caf0)
+ * .rodata (0x80c9a0..0x80caf0)
  * ============================================================================ */
 
-/* 0x80c978: C++ vtable for concrete hook node (vtable pointer points to +8 = 0x80c980) */
-static const uintptr_t s_utokenHookVtable[4] = {
-	0u,
-	0u,
-	(uintptr_t)utokenSmHookInvoke,
-	0u
-};
-
-/* 0x80c988: C++ vtable for abstract hook base node */
-static const uintptr_t s_utokenBaseHookVtable[4] __attribute__((used)) = {
-	0u,
-	0u,
-	(uintptr_t)__cxa_pure_virtual,
-	0u
-};
-
-/* 0x80c9a0..0x80c9b0: 16-byte all-zero wildcard Console ID */
+/* 0x80c9a0..0x80c9b0: 16-byte all-zero wildcard OpenPSID */
 static const uint8_t s_utokenZeroCid[16] __attribute__((aligned(16))) = {
 	0u
 };
 
 /* 0x80c9b0..0x80cabc: RSA-2048 public key for User Token signature verification */
 static const SceUtokenRsaPublicKey s_utokenRsaPublicKey __attribute__((aligned(16))) = {
-	.modulus = {
+	{
 #if FW_DEBUG
 		0xeau, 0x91u, 0xd8u, 0x24u, 0x11u, 0x9fu, 0xaau, 0x50u,
 		0xa2u, 0xb8u, 0x30u, 0x29u, 0xb4u, 0xf1u, 0xabu, 0x25u,
@@ -69,7 +90,7 @@ static const SceUtokenRsaPublicKey s_utokenRsaPublicKey __attribute__((aligned(1
 		0x37u, 0x22u, 0x6fu, 0x6fu, 0xdau, 0xa1u, 0xebu, 0xfau,
 		0x1du, 0xeau, 0x74u, 0x85u, 0x22u, 0x92u, 0x31u, 0xf9u,
 		0xa1u, 0xbeu, 0x68u, 0x9du, 0x0bu, 0xb4u, 0x9fu, 0x5cu,
-		0xaau, 0x85u, 0x4du, 0x8eu, 0x74u, 0xd2u, 0xaau, 0xadu,
+		0xaau, 0x85u, 0x4du, 0x8eu, 0x74u, 0xd2u, 0xaau, 0xadu
 #else
 		0xb3u, 0x49u, 0xcbu, 0xe8u, 0xecu, 0xf2u, 0x41u, 0x4du,
 		0x71u, 0x3du, 0x48u, 0x42u, 0x0du, 0xc3u, 0x0eu, 0xc1u,
@@ -102,16 +123,16 @@ static const SceUtokenRsaPublicKey s_utokenRsaPublicKey __attribute__((aligned(1
 		0x4fu, 0xc2u, 0x23u, 0xafu, 0xb6u, 0x9au, 0x89u, 0x97u,
 		0x87u, 0xbcu, 0x7cu, 0xcdu, 0x30u, 0x99u, 0xbdu, 0x29u,
 		0x99u, 0x9du, 0xcdu, 0x81u, 0x6bu, 0xb5u, 0x1bu, 0x24u,
-		0xb1u, 0x70u, 0x20u, 0xd4u, 0x92u, 0x6du, 0x7eu, 0xadu,
+		0xb1u, 0x70u, 0x20u, 0xd4u, 0x92u, 0x6du, 0x7eu, 0xadu
 #endif
 	},
-	.modulusSize = 0x100u,
-	.exponent = { 0x00u, 0x01u, 0x00u, 0x01u },
-	.exponentSize = 0x04u,
+	0x100u,
+	{ 0x00u, 0x01u, 0x00u, 0x01u },
+	0x04u
 };
 
-/* 0x80cac0..0x80cad0: 16-byte AES-128-CBC key for User Token decryption */
-static const uint8_t s_utokenAesKey[16] __attribute__((aligned(16))) = {
+/* 0x80cac0..0x80cae0: 32-byte AES-256-CBC key for User Token decryption */
+static const uint8_t s_utokenAesKey[32] __attribute__((aligned(16))) = {
 #if FW_DEBUG
 	0x5cu, 0xa9u, 0x7bu, 0x8fu, 0xa1u, 0xc0u, 0x31u, 0x69u,
 	0x71u, 0x71u, 0x3du, 0xe7u, 0xb0u, 0xffu, 0xfeu, 0x0bu,
@@ -119,28 +140,26 @@ static const uint8_t s_utokenAesKey[16] __attribute__((aligned(16))) = {
 	0xabu, 0x37u, 0x75u, 0x9fu, 0x20u, 0xfau, 0xcau, 0xb6u,
 	0x1au, 0x4cu, 0x51u, 0xb3u, 0x83u, 0x22u, 0x22u, 0x08u,
 #endif
-};
-
-/* 0x80cad0..0x80cae0: 16-byte auxiliary constant */
-static const uint8_t s_utokenAuxKey[16] __attribute__((used, aligned(16))) = {
 	0xb8u, 0x0du, 0xfdu, 0x68u, 0x5cu, 0x83u, 0x00u, 0xdeu,
-	0x6au, 0x84u, 0xe5u, 0x87u, 0xd2u, 0x3du, 0xc8u, 0x4fu,
+	0x6au, 0x84u, 0xe5u, 0x87u, 0xd2u, 0x3du, 0xc8u, 0x4fu
 };
 
-/* 0x80cae0..0x80caf0: 16-byte AES-128-CBC IV for User Token decryption */
+/* 0x80cae0..0x80caf0: 16-byte AES-256-CBC IV for User Token decryption */
 static const uint8_t s_utokenAesIv[16] __attribute__((aligned(16))) = {
 #if FW_DEBUG
 	0xe2u, 0xabu, 0xadu, 0x82u, 0x80u, 0xa2u, 0x66u, 0x4fu,
-	0xaau, 0x70u, 0x09u, 0x48u, 0x05u, 0xe5u, 0xc3u, 0x4cu,
+	0xaau, 0x70u, 0x09u, 0x48u, 0x05u, 0xe5u, 0xc3u, 0x4cu
 #else
 	0x15u, 0x6fu, 0x2fu, 0xacu, 0xeau, 0xc5u, 0x75u, 0xf7u,
-	0xb3u, 0xb9u, 0xc4u, 0x62u, 0x04u, 0xe5u, 0xfcu, 0xb9u,
+	0xb3u, 0xb9u, 0xc4u, 0x62u, 0x04u, 0xe5u, 0xfcu, 0xb9u
 #endif
 };
 
 /* ============================================================================
  * Functions (0x80b09c..0x80b65a)
  * ============================================================================ */
+
+extern "C" {
 
 /* 0x80b09c */
 int sm_main(void)
@@ -153,11 +172,11 @@ int sm_main(void)
 
 	smSrvInit(&srvCtx);
 
-	fnPtr.fn = utokenCmd1VerifyOnly;
+	fnPtr.fn = (SmCmdMethod)utokenCmd1VerifyOnly;
 	fnPtr.adj = 0;
 	ret = SCE_SBL_ERROR_UTOKEN_FAILED;
 	if (utokenSmAddHook(&srvCtx, UTOKEN_CMD_VERIFY_ONLY, tokenWorkBuf, &fnPtr, &hookNode) == 0) {
-		fnPtr.fn = utokenCmd2VerifyAndApply;
+		fnPtr.fn = (SmCmdMethod)utokenCmd2VerifyAndApply;
 		fnPtr.adj = 0;
 		if (utokenSmAddHook(&srvCtx, UTOKEN_CMD_VERIFY_AND_APPLY, tokenWorkBuf, &fnPtr, &hookNode) == 0) {
 			smSrvRunLoop(&srvCtx);
@@ -169,26 +188,15 @@ int sm_main(void)
 	return ret;
 }
 
-/* 0x80b14e (name ours) */
-int utokenSmHookInvoke(void *closure, void *packetBuf)
-{
-	uintptr_t *words = (uintptr_t *)closure;
-	uintptr_t fn = words[2];
-	uintptr_t self = words[1] + words[3];
-
-	if ((fn & 1u) != 0u) {
-		uintptr_t vtable = *(const uintptr_t *)self;
-
-		fn = *(const uintptr_t *)(vtable + fn - 1u);
-	}
-	return ((SmCmdMethod)fn)((void *)self, packetBuf);
-}
-
 /* 0x80b182 (name ours) */
 int utokenSmAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 		const SmMemberFnPtr *fnPtr, SmServiceHookNode **outNode)
 {
 	SmServiceHookNode *node;
+	union {
+		SmMemberFnPtr raw;
+		UtokenCmdMethod pmf;
+	} methodConv;
 
 	*outNode = NULL;
 	node = smSrvAllocNode(srvCtx);
@@ -197,11 +205,9 @@ int utokenSmAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 
 	node->cmdId = cmdId;
 	node->next = NULL;
-	node->vtable = (const void *)&s_utokenHookVtable[2];
-	node->handler = mgr;
-	node->arg0 = (void *)fnPtr->fn;
-	node->adj = fnPtr->adj;
-
+	methodConv.raw = *fnPtr;
+	new ((void *)((uintptr_t)node + offsetof(SmServiceHookNode, vtable)))
+		UtokenHookImpl((UtokenManager *)mgr, methodConv.pmf);
 	*outNode = node;
 	node->next = srvCtx->head;
 	srvCtx->head = node;
@@ -214,7 +220,7 @@ int utokenDecryptToken(void *mgr, const uint8_t *src, uint8_t *dst,
 {
 	(void)mgr;
 	memcpy(dst, src, UTOKEN_HEADER_CLEAR_SIZE);
-	return bigmacAes128CbcDecryptSync(dst + UTOKEN_HEADER_CLEAR_SIZE,
+	return bigmacAes256CbcDecryptSync(dst + UTOKEN_HEADER_CLEAR_SIZE,
 			src + UTOKEN_HEADER_CLEAR_SIZE,
 			size - UTOKEN_HEADER_CLEAR_SIZE,
 			s_utokenAesKey, (void *)s_utokenAesIv);
@@ -244,9 +250,9 @@ int utokenVerifyRsaSignature(void *mgr, const void *sig, uint32_t sigSize,
 	if (sig == NULL || sigSize != 256u || digest == NULL || digestSize != 32u)
 		return SCE_SBL_ERROR_UTOKEN_INVALID_ARG;
 
-	rsaKey.modulus = (const uint32_t *)s_utokenRsaPublicKey.modulus;
+	rsaKey.modulus = (const uint32_t *)(const void *)s_utokenRsaPublicKey.modulus;
 	rsaKey.modulusWords = 64u;
-	rsaKey.exponent = (const uint32_t *)s_utokenRsaPublicKey.exponent;
+	rsaKey.exponent = (const uint32_t *)(const void *)s_utokenRsaPublicKey.exponent;
 	rsaKey.exponentWords = 1u;
 
 	if (bignumVerifyRsaPkcs1v15(workBuf, sig, &rsaKey, digest, 4u) < 0)
@@ -256,29 +262,30 @@ int utokenVerifyRsaSignature(void *mgr, const void *sig, uint32_t sigSize,
 
 /* 0x80b312 (name ours) */
 int utokenValidateFields(void *mgr, const uint8_t *tokenBuf, uint32_t tokenSize,
-		uint32_t reqValue, const uint8_t *consoleId)
+		uint32_t reqValue, const uint8_t *openPsId)
 {
+	const SceUtokenHeader *hdr = (const SceUtokenHeader *)(const void *)tokenBuf;
 	uint32_t expField;
 	uint32_t expStatus;
 	uint32_t cidStatus;
 	uint32_t flags;
 
 	(void)mgr;
-	if (tokenSize < 0x30u)
+	if (tokenSize < sizeof(SceUtokenHeader))
 		return SCE_SBL_ERROR_UTOKEN_INVALID_SIZE;
 
-	expField = *(const uint32_t *)(tokenBuf + 0x18);
+	expField = hdr->expiration;
 	if (expField != 0u)
 		expStatus = (expField < reqValue) ? 0u : 1u;
 	else
 		expStatus = 2u;
 
-	if (timingsafeBcmp(tokenBuf + 0x20, s_utokenZeroCid, 16u) != 0)
-		cidStatus = (timingsafeBcmp(tokenBuf + 0x20, consoleId, 16u) == 0) ? 1u : 0u;
+	if (timingsafeBcmp(hdr->openPsId, s_utokenZeroCid, 16u) != 0)
+		cidStatus = (timingsafeBcmp(hdr->openPsId, openPsId, 16u) == 0) ? 1u : 0u;
 	else
 		cidStatus = 2u;
 
-	flags = *(const uint32_t *)(tokenBuf + 0x10);
+	flags = hdr->flags;
 	if ((flags & 1u) != 0u) {
 		if (cidStatus != 1u)
 			return SCE_SBL_ERROR_UTOKEN_CID_MISMATCH;
@@ -305,7 +312,7 @@ int utokenValidateFields(void *mgr, const uint8_t *tokenBuf, uint32_t tokenSize,
 }
 
 /* 0x80b408 (name ours) */
-int utokenProcessCommand(uint8_t *tokenWorkBuf, SceUtokenCommPacket *pkt,
+void utokenProcessCommand(uint8_t *tokenWorkBuf, SceUtokenCommPacket *pkt,
 		uint32_t applyFlag)
 {
 	volatile const int8_t * const mmioBase =
@@ -317,7 +324,7 @@ int utokenProcessCommand(uint8_t *tokenWorkBuf, SceUtokenCommPacket *pkt,
 		uint32_t w;
 	} cfgLimit;
 	uint8_t cidCtx[16];
-	uint8_t consoleId[16];
+	uint8_t openPsId[16];
 	uint8_t digest[32];
 	uint32_t hwWords[8];
 	uint32_t addr = pkt->tokenPhysAddr;
@@ -344,7 +351,7 @@ int utokenProcessCommand(uint8_t *tokenWorkBuf, SceUtokenCommPacket *pkt,
 		    addr + size <= 0x1f008000u) {
 			rangeOk = 1;
 		} else if (addr > 0x1f83ffffu &&
-			   addr > 0x1f85ffffu &&
+			   addr <= 0x1f85ffffu &&
 			   addr + size >= addr &&
 			   addr + size <= 0x1f860000u) {
 			rangeOk = 1;
@@ -353,11 +360,11 @@ int utokenProcessCommand(uint8_t *tokenWorkBuf, SceUtokenCommPacket *pkt,
 
 	if (!rangeOk) {
 		pkt->result = SCE_SBL_ERROR_UTOKEN_INVALID_ARG;
-		return 0;
+		return;
 	}
 
 	aimgrReadConsoleIdAlias1(cidCtx);
-	status = aimgrGetConsoleId(cidCtx, consoleId);
+	status = aimgrGetOpenPsId((uint32_t)(uintptr_t)cidCtx, openPsId);
 	if (status != 0) {
 		pkt->result = status;
 		goto cleanup;
@@ -389,7 +396,7 @@ int utokenProcessCommand(uint8_t *tokenWorkBuf, SceUtokenCommPacket *pkt,
 	}
 
 	status = utokenValidateFields(tokenWorkBuf, tokenWorkBuf, size,
-			reqValue, consoleId);
+			reqValue, openPsId);
 	if (status != 0) {
 		pkt->result = status;
 		goto cleanup;
@@ -415,17 +422,18 @@ int utokenProcessCommand(uint8_t *tokenWorkBuf, SceUtokenCommPacket *pkt,
 
 cleanup:
 	aimgrClearConsoleId(cidCtx);
-	return 0;
 }
 
 /* 0x80b64e (name ours) */
-int utokenCmd2VerifyAndApply(void *mgr, void *packetBuf)
+void utokenCmd2VerifyAndApply(void *mgr, void *packetBuf)
 {
-	return utokenProcessCommand((uint8_t *)mgr, (SceUtokenCommPacket *)packetBuf, 1u);
+	utokenProcessCommand((uint8_t *)mgr, (SceUtokenCommPacket *)packetBuf, 1u);
 }
 
 /* 0x80b654 (name ours) */
-int utokenCmd1VerifyOnly(void *mgr, void *packetBuf)
+void utokenCmd1VerifyOnly(void *mgr, void *packetBuf)
 {
-	return utokenProcessCommand((uint8_t *)mgr, (SceUtokenCommPacket *)packetBuf, 0u);
+	utokenProcessCommand((uint8_t *)mgr, (SceUtokenCommPacket *)packetBuf, 0u);
 }
+
+} /* extern "C" */

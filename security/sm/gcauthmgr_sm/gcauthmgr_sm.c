@@ -2467,6 +2467,9 @@ uint32_t sm_syscall_panic(uint32_t a1)
 	return cmep_syscall(7u, a1, 0u, 0u);
 }
 
+int smSyscall7(uint32_t a1, uint32_t a2, uint32_t a3)
+	__attribute__((alias("sm_syscall_panic")));
+
 uint32_t sm_syscall_8(uint32_t a1, uint32_t a2, uint32_t a3)
 {
 	return cmep_syscall(8u, a1, a2, a3);

@@ -7,6 +7,10 @@
 
 #define SM_LOAD_ADDRESS		0x80b000
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern unsigned int __stack_chk_guard;
 extern void (*__ctors_start[])(void);
 extern void (*__ctors_end[])(void);
@@ -16,5 +20,9 @@ extern void (*__dtors_end[])(void);
 void call_ctors(void);
 void call_dtors(void);
 int sm_main(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

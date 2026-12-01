@@ -10,6 +10,10 @@
 
 #include "sm_common.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define SCE_SBL_ERROR_COMPAT_AUTH_FAILED	((int)0x800f0f01u)
 #define SCE_SBL_ERROR_COMPAT_IO_ERROR		((int)0x800f0f05u)
 #define SCE_SBL_ERROR_COMPAT_LOAD_FAILED	((int)0x800f0f0cu)
@@ -55,5 +59,9 @@ void compatCmd30006VerifyChallengeCore(void *mgr, SceCompatCommPacket *pkt);
 int compatCmd30006VerifyChallenge(void *mgr, void *packetBuf);
 void compatCmd10006LoadBootRomCore(void *mgr, SceCompatCommPacket *pkt);
 int compatCmd10006LoadBootRom(void *mgr, void *packetBuf);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* COMPAT_SM_H */

@@ -16,43 +16,43 @@ static const uint32_t s_bigmacAesKeySizes[4] = {
 int bigmacInitChannel0(uint32_t *ctrl)
 {
 	ctrl[0] = 0u;
-	ctrl[1] = 0u;
+	ctrl[1] = 0x2080u;
 	return 0;
 }
 
 /* 0x80b774 (name ours) */
 int bigmacGetChannelStatus(const uint32_t *ctrl, uint32_t *outStatus)
 {
-	*outStatus = BIGMAC->ch[ctrl[0]].status;
+	*outStatus = BIGMAC->ch[ctrl[0] & 1u].status;
 	return 0;
 }
 
 /* 0x80b78e (name ours) */
 int bigmacWaitChannelDone(const uint32_t *ctrl)
 {
-	uint32_t status = 0u;
+	volatile uint32_t *statusReg = &BIGMAC->ch[ctrl[0] & 1u].status;
+	uint32_t status;
 
 	do {
-		int err = bigmacGetChannelStatus(ctrl, &status);
-
-		if (err != 0)
-			return err;
+		status = *statusReg;
 	} while ((status & 1u) != 0u);
+	if (status != 0u)
+		return SCE_SBL_ERROR_IO;
 	return 0;
 }
 
 /* 0x80b7bc (name ours) */
-int bigmacStartAes128CbcEncrypt(void *dst, const void *keyOrSlot, uint32_t size,
-		const void *src, const void *iv, const uint32_t *bmCtrl)
+int bigmacStartAes128CbcEncrypt(void *dst, const void *src, uint32_t size,
+		const void *keyOrSlot, const void *iv, const uint32_t *bmCtrl)
 {
-	return bigmacStartAesCipher(dst, src, size, keyOrSlot, iv, 0u, 1u, 128u, bmCtrl);
+	return bigmacStartAesCipher(dst, src, size, keyOrSlot, iv, 1u, 1u, 1u, bmCtrl);
 }
 
 /* 0x80b7de (name ours) */
-int bigmacStartAes128CbcDecrypt(void *dst, const void *keyOrSlot, uint32_t size,
-		const void *src, const void *iv, const uint32_t *bmCtrl)
+int bigmacStartAes128CbcDecrypt(void *dst, const void *src, uint32_t size,
+		const void *keyOrSlot, const void *iv, const uint32_t *bmCtrl)
 {
-	return bigmacStartAesCipher(dst, src, size, keyOrSlot, iv, 1u, 1u, 128u, bmCtrl);
+	return bigmacStartAesCipher(dst, src, size, keyOrSlot, iv, 2u, 1u, 1u, bmCtrl);
 }
 
 /* 0x80b802 (name ours) */
@@ -60,17 +60,17 @@ int bigmacStartMemcpy(void *dst, const void *src, uint32_t size,
 		const uint32_t *bmCtrl)
 {
 	uint32_t ch = bmCtrl[0];
-	BigmacChannelRegs *regs = &BIGMAC->ch[ch];
+	uint32_t flags = bmCtrl[1];
+	BigmacChannelRegs *regs;
 
-	if ((regs->status & 1u) != 0u)
-		return SCE_SBL_ERROR_BUSY;
+	if (size - 1u > 0xfffffeu)
+		return SCE_SBL_ERROR_INVALID_VALUE;
 
+	regs = &BIGMAC->ch[ch & 1u];
 	regs->src = (uint32_t)(uintptr_t)src;
 	regs->dst = (uint32_t)(uintptr_t)dst;
 	regs->length = size;
-	regs->func = (bmCtrl[1] & 0xf0000000u) | 0x00000800u;
-	regs->rng = bmCtrl[1] >> 27;
-	smMemBarrier();
+	regs->func = flags & ~7u;
 	regs->trigger = 1u;
 	return 0;
 }
@@ -90,54 +90,43 @@ int bigmacMemcpy(void *dst, const void *src, uint32_t size)
 
 /* 0x80b89c (name ours) */
 int bigmacStartAesCipher(void *dst, const void *src, uint32_t size,
-		const void *keyOrSlot, const void *iv, uint32_t cipherMode,
-		uint32_t useExternalKey, uint32_t keyBits, const uint32_t *bmCtrl)
+		const void *keyOrSlot, const void *iv, uint32_t dir,
+		uint32_t chainMode, uint32_t keySizeIdx, const uint32_t *bmCtrl)
 {
+	uint32_t keySizes[4];
 	uint32_t ch = bmCtrl[0];
-	BigmacChannelRegs *regs = &BIGMAC->ch[ch];
-	uint32_t keySizeIdx;
+	uint32_t flags = bmCtrl[1];
+	uint32_t chIdx;
 	uint32_t funcCmd;
 
-	if ((regs->status & 1u) != 0u)
-		return SCE_SBL_ERROR_BUSY;
-	if (((uintptr_t)keyOrSlot & 3u) != 0u)
+	memcpy(keySizes, s_bigmacAesKeySizes, sizeof(keySizes));
+	if (((uintptr_t)dst & 3u) != 0u || (((uintptr_t)iv | (uintptr_t)src) & 3u) != 0u)
 		return SCE_SBL_ERROR_INVALID_VALUE;
 
-	keySizeIdx = (keyBits >> 6) - 1u;
-	if (keySizeIdx == 0u || keySizeIdx > 3u)
-		return SCE_SBL_ERROR_INVALID_VALUE;
-
-	funcCmd = (bmCtrl[1] & 0xf0000000u) | (keySizeIdx << 2) | 1u;
-	if (cipherMode == 1u)
-		funcCmd |= 2u;
-	else if (cipherMode == 2u)
-		funcCmd |= 0x80u;
-	else if (cipherMode != 0u)
-		return SCE_SBL_ERROR_INVALID_VALUE;
-
+	chIdx = ch & 1u;
+	BIGMAC->ch[chIdx].src = (uint32_t)(uintptr_t)src;
+	BIGMAC->ch[chIdx].dst = (uint32_t)(uintptr_t)dst;
+	BIGMAC->ch[chIdx].length = size;
+	funcCmd = (((flags & ~0x3fu) | (dir & 7u) | ((chainMode << 3) & 0x38u)) & ~0x300u) |
+		  ((keySizeIdx << 8) & 0x300u);
+	BIGMAC->ch[chIdx].func = funcCmd;
 	if (iv != NULL)
-		funcCmd |= 0x200u;
+		BIGMAC->ch[chIdx].iv = (uint32_t)(uintptr_t)iv;
 
-	if (useExternalKey != 0u) {
-		uint32_t keyWords = s_bigmacAesKeySizes[keySizeIdx] >> 2;
-		volatile uint32_t *extKeyDst = &BIGMAC->externalKey[ch << 5];
-		const uint32_t *keySrc = (const uint32_t *)keyOrSlot;
-		uint32_t i;
-
-		for (i = 0u; i < keyWords; i++)
-			extKeyDst[i] = keySrc[i];
+	if ((funcCmd & 0x80u) == 0u) {
+		BIGMAC->ch[chIdx].keySlot = *(const uint32_t *)keyOrSlot;
 	} else {
-		funcCmd |= 0x100u;
-		regs->keySlot = (uint32_t)(uintptr_t)keyOrSlot;
+		uint32_t keyBytes = keySizes[keySizeIdx];
+		volatile uint32_t *extKeyDst = &BIGMAC->externalKey[chIdx << 5];
+		const uint32_t *keySrc;
+
+		for (keySrc = (const uint32_t *)keyOrSlot;
+		     (uint32_t)((uintptr_t)keySrc - (uintptr_t)keyOrSlot) < keyBytes;
+		     keySrc++) {
+			*extKeyDst++ = *keySrc;
+		}
 	}
 
-	regs->src = (uint32_t)(uintptr_t)src;
-	regs->dst = (uint32_t)(uintptr_t)dst;
-	regs->length = size;
-	regs->func = funcCmd;
-	regs->iv = (uint32_t)(uintptr_t)iv;
-	regs->rng = bmCtrl[1] >> 27;
-	smMemBarrier();
-	regs->trigger = 1u;
+	BIGMAC->ch[chIdx].trigger = 1u;
 	return 0;
 }

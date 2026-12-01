@@ -25,33 +25,27 @@ int smSyscall1(uint32_t a1, uint32_t a2, uint32_t a3)
 }
 
 /* Syscall 2 (name ours) */
-int smSyscall2(uint32_t a1, uint32_t a2, uint32_t a3)
+int smSyscall2(void)
 {
-	register uint32_t r1 __asm__("$1") = a1;
-	register uint32_t r2 __asm__("$2") = a2;
-	register uint32_t r3 __asm__("$3") = a3;
 	register uint32_t r4 __asm__("$4") = 2u;
 	register int r0 __asm__("$0");
 
 	__asm__ volatile("swi 0x0"
 		: "=r"(r0)
-		: "r"(r1), "r"(r2), "r"(r3), "r"(r4)
+		: "r"(r4)
 		: "memory");
 	return r0;
 }
 
 /* Syscall 3 (name ours) */
-int smSyscall3(uint32_t a1, uint32_t a2, uint32_t a3)
+int smSyscall3(void)
 {
-	register uint32_t r1 __asm__("$1") = a1;
-	register uint32_t r2 __asm__("$2") = a2;
-	register uint32_t r3 __asm__("$3") = a3;
 	register uint32_t r4 __asm__("$4") = 3u;
 	register int r0 __asm__("$0");
 
 	__asm__ volatile("swi 0x0"
 		: "=r"(r0)
-		: "r"(r1), "r"(r2), "r"(r3), "r"(r4)
+		: "r"(r4)
 		: "memory");
 	return r0;
 }

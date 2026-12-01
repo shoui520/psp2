@@ -1,6 +1,6 @@
 MODULE := act_sm
 SOURCES := \
-	act_sm.c \
+	act_sm.cpp \
 	../sm_runtime.c \
 	crypto.c \
 	../aimgr.c \

@@ -1673,15 +1673,15 @@ int pmXtsEncryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
  * ============================================================================ */
 
 /* 0x80cbd8 */
-uint16_t htole16Sm(uint16_t val)
+uint32_t htole16Sm(uint32_t val)
 {
-	return val;
+	return val & 0xffffu;
 }
 
 /* 0x80cbde */
-uint16_t le16tohSm(uint16_t val)
+uint32_t le16tohSm(uint32_t val)
 {
-	return val;
+	return val & 0xffffu;
 }
 
 /* 0x80cbe4 */
@@ -1711,23 +1711,27 @@ uint64_t *le64tohSm(uint64_t *dst, const uint64_t *src)
 }
 
 /* 0x80cc0c */
-int16_t bswap16Sm(uint16_t val)
+int16_t bswap16Sm(uint32_t val)
 {
-	uint8_t bytes[2];
+	volatile union {
+		uint8_t bytes[2];
+		int16_t s;
+	} conv;
+	uint16_t half = (uint16_t)val;
 
-	bytes[0] = (uint8_t)(val >> 8);
-	bytes[1] = (uint8_t)val;
-	return *(int16_t *)(void *)bytes;
+	conv.bytes[0] = (uint8_t)(half >> 8);
+	conv.bytes[1] = (uint8_t)half;
+	return conv.s;
 }
 
 /* 0x80cc24 */
-int16_t htobe16Sm(uint16_t val)
+int16_t htobe16Sm(uint32_t val)
 {
 	return bswap16Sm(val);
 }
 
 /* 0x80cc28 */
-int16_t be16tohSm(uint16_t val)
+int16_t be16tohSm(uint32_t val)
 {
 	return bswap16Sm(val);
 }

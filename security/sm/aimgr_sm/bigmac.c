@@ -128,13 +128,15 @@ int bigmacStartAesCipher(void *dst, const void *src, uint32_t size,
 	if ((funcCmd & 0x80u) == 0u) {
 		regs->keySlot = *(const uint32_t *)keyOrSlot;
 	} else {
-		uint32_t keyBytes = keySizes[keySizeIdx - 1u];
+		uint32_t keyBytes = keySizes[keySizeIdx];
 		volatile uint32_t *extKeyDst = &BIGMAC->externalKey[ch << 5];
-		const uint32_t *keySrc = (const uint32_t *)keyOrSlot;
-		uint32_t i;
+		const uint32_t *keySrc;
 
-		for (i = 0u; i < (keyBytes >> 2); i++)
-			extKeyDst[i] = keySrc[i];
+		for (keySrc = (const uint32_t *)keyOrSlot;
+		     (uint32_t)((uintptr_t)keySrc - (uintptr_t)keyOrSlot) < keyBytes;
+		     keySrc++) {
+			*extKeyDst++ = *keySrc;
+		}
 	}
 
 	regs->trigger = 1u;
@@ -173,17 +175,17 @@ int bigmacStartMemcpy(void *dst, const void *src, uint32_t size,
 		const uint32_t *bmCtrl)
 {
 	uint32_t ch = bmCtrl[0];
-	BigmacChannelRegs *regs = &BIGMAC->ch[ch];
+	uint32_t flags = bmCtrl[1];
+	BigmacChannelRegs *regs;
 
-	if ((regs->status & 1u) != 0u)
-		return SCE_SBL_ERROR_BUSY;
+	if (size - 1u > 0xfffffeu)
+		return SCE_SBL_ERROR_INVALID_VALUE;
 
+	regs = &BIGMAC->ch[ch & 1u];
 	regs->src = (uint32_t)(uintptr_t)src;
 	regs->dst = (uint32_t)(uintptr_t)dst;
 	regs->length = size;
-	regs->func = (bmCtrl[1] & 0xf0000000u) | 0x00000800u;
-	regs->rng = bmCtrl[1] >> 27;
-	smMemBarrier();
+	regs->func = flags & ~7u;
 	regs->trigger = 1u;
 	return 0;
 }

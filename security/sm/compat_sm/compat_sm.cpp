@@ -1,5 +1,5 @@
 /*
- * compat_sm.c: PlayStation Vita ePSP (Allegrex) compatibility secure module
+ * compat_sm.cpp: PlayStation Vita ePSP (Allegrex) compatibility secure module
  * (os0:sm/compat_sm.self) service entry point and command handlers
  * (0x80b09c..0x80b5a4, .rodata 0x80c190..0x80d230).
  *
@@ -8,25 +8,42 @@
 
 #include "compat_sm.h"
 
+__attribute__((always_inline)) inline void *operator new(size_t, void *ptr) throw()
+{
+	return ptr;
+}
+
+struct CompatManager {
+};
+
+typedef int (CompatManager::*CompatCmdMethod)(void *);
+
+struct CompatHookBase {
+	__attribute__((always_inline)) inline CompatHookBase() {}
+	virtual int invoke(void *packetBuf) = 0;
+};
+
+struct CompatHookImpl : public CompatHookBase {
+	CompatManager *mgr;
+	CompatCmdMethod method;
+
+	__attribute__((always_inline)) inline CompatHookImpl(CompatManager *m, CompatCmdMethod fn)
+		: mgr(m), method(fn) {}
+
+	virtual int invoke(void *packetBuf)
+	{
+		return (mgr->*method)(packetBuf);
+	}
+};
+
+static __attribute__((always_inline)) inline void compatSyncM(void)
+{
+	__asm__ volatile("syncm" ::: "memory");
+}
+
 /* ============================================================================
- * .rodata (0x80c190..0x80d230)
+ * .rodata (0x80c1b0..0x80d230)
  * ============================================================================ */
-
-/* 0x80c190: C++ vtable for concrete hook node (vtable pointer points to +8 = 0x80c198) */
-static const uintptr_t s_compatHookVtable[4] = {
-	0u,
-	0u,
-	(uintptr_t)compatHookInvoke,
-	0u
-};
-
-/* 0x80c1a0: C++ vtable for abstract hook base node */
-static const uintptr_t s_compatBaseHookVtable[4] __attribute__((used)) = {
-	0u,
-	0u,
-	(uintptr_t)__cxa_pure_virtual,
-	0u
-};
 
 /* 0x80c1b0..0x80c1f0: 64-byte expected ePSP bootROM response digest */
 static const uint8_t s_compatExpectedResponse[64] = {
@@ -61,6 +78,8 @@ static const uint8_t s_compatBootChallenge[64] = {
 /* ============================================================================
  * Keyring Accessors & Service Entry (0x80b09c..0x80b5a4)
  * ============================================================================ */
+
+extern "C" {
 
 /* 0x80b09c (name ours) */
 void compatReadKeyringSlot32(uint32_t slotIndex, uint32_t *outWords8)
@@ -133,30 +152,15 @@ int sm_main(void)
 	return ret;
 }
 
-/* 0x80b1ee (name ours) */
-int compatHookInvoke(void *closure, void *packetBuf)
-{
-	uintptr_t *words = (uintptr_t *)closure;
-	uint8_t *obj = (uint8_t *)words[1];
-	uintptr_t fnVal = words[2];
-	int32_t adj = (int32_t)words[3];
-	SmCmdMethod fn;
-
-	if ((fnVal & 1u) != 0u) {
-		uintptr_t vptr = *(const uintptr_t *)(const void *)(obj + adj);
-
-		fn = *(const SmCmdMethod *)(const void *)(vptr + fnVal - 1u);
-	} else {
-		fn = (SmCmdMethod)fnVal;
-	}
-	return fn(obj + adj, packetBuf);
-}
-
 /* 0x80b222 (name ours) */
 int compatAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 		const SmMemberFnPtr *fnPtr, SmServiceHookNode **outNode)
 {
 	SmServiceHookNode *node;
+	union {
+		SmMemberFnPtr raw;
+		CompatCmdMethod pmf;
+	} methodConv;
 
 	*outNode = NULL;
 	node = smSrvAllocNode(srvCtx);
@@ -165,12 +169,9 @@ int compatAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 
 	node->cmdId = cmdId;
 	node->next = NULL;
-	if (&node->vtable != NULL) {
-		node->vtable = &s_compatHookVtable[2];
-		node->handler = mgr;
-		node->arg0 = (void *)(uintptr_t)fnPtr->fn;
-		node->adj = fnPtr->adj;
-	}
+	methodConv.raw = *fnPtr;
+	new ((void *)((uintptr_t)node + offsetof(SmServiceHookNode, vtable)))
+		CompatHookImpl((CompatManager *)mgr, methodConv.pmf);
 	*outNode = node;
 	node->next = srvCtx->head;
 	srvCtx->head = node;
@@ -178,27 +179,29 @@ int compatAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 }
 
 /* 0x80b29c (name ours) */
-void compatMgrCtorC2(void *mgr)
+__attribute__((noinline)) void compatMgrCtorC2(void *mgr)
 {
 	(void)mgr;
 }
 
 /* 0x80b29e (name ours) */
-void compatMgrCtor(void *mgr)
+__attribute__((noinline)) void compatMgrCtor(void *mgr)
 {
 	(void)mgr;
+	__asm__ volatile("" ::: "memory");
 }
 
 /* 0x80b2a0 (name ours) */
-void compatMgrDtorD2(void *mgr)
+__attribute__((noinline)) void compatMgrDtorD2(void *mgr)
 {
 	(void)mgr;
 }
 
 /* 0x80b2a2 (name ours) */
-void compatMgrDtor(void *mgr)
+__attribute__((noinline)) void compatMgrDtor(void *mgr)
 {
 	(void)mgr;
+	__asm__ volatile("" ::: "memory");
 }
 
 /* 0x80b2a4 (name ours) */
@@ -206,7 +209,7 @@ int compatSetKermitResetReg(void *mgr, uint32_t val)
 {
 	(void)mgr;
 	REG32(KERMIT_RESET_REG_ADDR) = val;
-	smMemBarrier();
+	compatSyncM();
 	return 0;
 }
 
@@ -282,7 +285,7 @@ void compatCmd30006VerifyChallengeCore(void *mgr, SceCompatCommPacket *pkt)
 	}
 
 	REG32(KERMIT_RESET_REG_ADDR) = 4u;
-	smMemBarrier();
+	compatSyncM();
 
 	if (compatVerifySharedSramChallenge(mgr) >= 0)
 		pkt->result = err;
@@ -290,15 +293,15 @@ void compatCmd30006VerifyChallengeCore(void *mgr, SceCompatCommPacket *pkt)
 		pkt->result = SCE_SBL_ERROR_COMPAT_AUTH_FAILED;
 
 	REG32(KERMIT_RESET_REG_ADDR) = 10u;
-	smMemBarrier();
+	compatSyncM();
 }
 
 /* 0x80b46e (name ours; mailbox command 0x30006) */
 int compatCmd30006VerifyChallenge(void *mgr, void *packetBuf)
 {
-	smSyscall2(0u, 0u, 0u);
+	smSyscall2();
 	compatCmd30006VerifyChallengeCore(mgr, (SceCompatCommPacket *)packetBuf);
-	return smSyscall3(0u, 0u, 0u);
+	return smSyscall3();
 }
 
 /* 0x80b48c (name ours) */
@@ -319,7 +322,7 @@ void compatCmd10006LoadBootRomCore(void *mgr, SceCompatCommPacket *pkt)
 
 	memcpy(bootParam, pkt->bootParam, sizeof(bootParam));
 	REG32(KERMIT_RESET_REG_ADDR) = 4u;
-	smMemBarrier();
+	compatSyncM();
 
 	memset((void *)(uintptr_t)KERMIT_BOOT_SRAM_BASE, 0, KERMIT_BOOT_SRAM_SIZE);
 	if (compatCopyAndVerifySram(mgr, s_compatBootRom, sizeof(s_compatBootRom),
@@ -333,7 +336,7 @@ void compatCmd10006LoadBootRomCore(void *mgr, SceCompatCommPacket *pkt)
 
 	REG32(KERMIT_BOOT_PARAM_ADDR) = *(const uint32_t *)(const void *)bootParam;
 	REG32(KERMIT_RESET_REG_ADDR) = 0u;
-	smMemBarrier();
+	compatSyncM();
 
 	pkt->result = 0;
 	byteMemset(bootParam, 0, sizeof(bootParam));
@@ -344,13 +347,15 @@ fail:
 	memset((void *)(uintptr_t)KERMIT_BOOT_SRAM_BASE, 0, KERMIT_BOOT_SRAM_SIZE);
 	byteMemset(bootParam, 0, sizeof(bootParam));
 	REG32(KERMIT_RESET_REG_ADDR) = 10u;
-	smMemBarrier();
+	compatSyncM();
 }
 
 /* 0x80b586 (name ours; mailbox command 0x10006) */
 int compatCmd10006LoadBootRom(void *mgr, void *packetBuf)
 {
-	smSyscall2(0u, 0u, 0u);
+	smSyscall2();
 	compatCmd10006LoadBootRomCore(mgr, (SceCompatCommPacket *)packetBuf);
-	return smSyscall3(0u, 0u, 0u);
+	return smSyscall3();
 }
+
+} /* extern "C" */

@@ -10,6 +10,10 @@
 
 #include "sm_common.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define SCE_SBL_ERROR_ACT_EXPIRED_OR_INVALID	((int)0x800f1311u)
 #define SCE_SBL_ERROR_ACT_BAD_CMAC		((int)0x800f1327u)
 #define SCE_SBL_ERROR_ACT_FAILED		((int)0x800f1328u)
@@ -43,8 +47,7 @@ typedef struct SceActCommPacket {
 
 _Static_assert(sizeof(SceActCommPacket) == 0x360, "SceActCommPacket size");
 
-/* act_sm.c */
-int actSmHookInvoke(void *closure, void *packetBuf);
+/* act_sm.cpp */
 int actSmAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 		const SmMemberFnPtr *fnPtr, SmServiceHookNode **outNode);
 void actSmReadKeyringSlot32(uint32_t slotIndex, uint32_t *outWords8);
@@ -56,15 +59,15 @@ int actVerifyRsa2048Sha256(void *mgr, const void *sig256, const void *data128);
 int actDecryptPayloadHalf(void *mgr, const void *src128, uint8_t *dst128,
 		const void *aesKey32, const void *aesIv16);
 int actVerifyRecordCmac(void *mgr, const void *record32, const void *cmacKey32);
-int actCmd4VerifyRecord(void *mgr, void *packetBuf);
+void actCmd4VerifyRecord(void *mgr, void *packetBuf);
 int actSignRecordCmac(void *mgr, void *record32, const void *cmacKey32);
 int actVerifyBlobCmac(void *mgr, const uint8_t *blob128, const void *cmacKey32);
 int actDecryptAndValidateBlob(void *mgr, const void *blob128,
 		uint32_t *outFlagByte);
-int actCmd10VerifyAndUpdateRenewal(void *mgr, void *packetBuf);
-int actCmdUnusedUpdateRecord(void *mgr, void *packetBuf);
-int actCmd11VerifyAndApplyActivation(void *mgr, void *packetBuf);
-int actCmdUnusedVerifyAndApply(void *mgr, void *packetBuf);
+void actCmd10VerifyAndUpdateRenewal(void *mgr, void *packetBuf);
+void actCmdUnusedUpdateRecord(void *mgr, void *packetBuf);
+void actCmd11VerifyAndApplyActivation(void *mgr, void *packetBuf);
+void actCmdUnusedVerifyAndApply(void *mgr, void *packetBuf);
 
 /* crypto.c */
 int bigmacInitChannel0(uint32_t *ctrl);
@@ -97,5 +100,9 @@ int verifyRsaPkcs1v15Step(uint8_t *workBuf, const void *sig,
 		uint32_t hashAlgo, uint32_t *state);
 int bigmacStartMemcpy(void *dst, const void *src, uint32_t size,
 		const uint32_t *bmCtrl);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* ACT_SM_H */

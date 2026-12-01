@@ -13,7 +13,11 @@
 #include <stddef.h>
 #include "sm.h"
 
-#if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 201112L
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#if defined(__cplusplus) || !defined(__STDC_VERSION__) || __STDC_VERSION__ < 201112L
 #ifndef _Static_assert
 #define _STATIC_ASSERT_PASTE(a, b) a##b
 #define _STATIC_ASSERT_PASTE2(a, b) _STATIC_ASSERT_PASTE(a, b)
@@ -62,9 +66,12 @@ typedef struct BigmacChannelRegs {
 	volatile uint32_t iv;			/* 0x14 */
 	volatile uint32_t rng;			/* 0x18 */
 	volatile uint32_t trigger;		/* 0x1c */
-	volatile uint32_t status;		/* 0x20 */
-	volatile uint32_t rsvd24[23];		/* 0x24..0x7f */
+	volatile uint32_t config;		/* 0x20 */
+	volatile uint32_t status;		/* 0x24 */
+	volatile uint32_t unusedTail[22];	/* 0x28..0x7f */
 } BigmacChannelRegs;
+
+_Static_assert(sizeof(BigmacChannelRegs) == 0x80, "BigmacChannelRegs size");
 
 typedef struct BigmacRegs {
 	BigmacChannelRegs ch[2];		/* 0x000..0x0ff */
@@ -141,8 +148,8 @@ void smMemBarrier(void);
  * ============================================================================ */
 
 int smSyscall1(uint32_t a1, uint32_t a2, uint32_t a3);
-int smSyscall2(uint32_t a1, uint32_t a2, uint32_t a3);
-int smSyscall3(uint32_t a1, uint32_t a2, uint32_t a3);
+int smSyscall2(void);
+int smSyscall3(void);
 int smSyscall4(uint32_t a1, uint32_t a2, uint32_t a3);
 int smSyscall5(uint32_t a1, uint32_t a2, uint32_t a3);
 int smSyscall6(uint32_t a1, uint32_t a2, uint32_t a3);
@@ -187,18 +194,18 @@ int bigmacStartMemcpy(void *dst, const void *src, uint32_t size,
  * aimgr.c: Console ID / OpenPSID & Endian Helpers (names ours)
  * ============================================================================ */
 
-void aimgrReadKeyringSlot32(uint32_t slotIndex, uint32_t *outWords8);
-void aimgrClearConsoleId(void *buf16);
-void aimgrClearConsoleId2(void *buf16);
-void aimgrReadConsoleId(void *out16);
-void aimgrReadConsoleIdAlias1(void *out16);
-void aimgrReadConsoleIdAlias2(void *out16);
+void aimgrReadKeyringSlot(uint32_t slotIndex, uint32_t *outWords);
+void aimgrClearConsoleId(void *cidBuf);
+void aimgrClearConsoleId2(void *cidBuf);
+void aimgrReadConsoleId(void *outCid);
+void aimgrReadConsoleIdAlias1(void *outCid);
+void aimgrReadConsoleIdAlias2(void *outCid);
 int aimgrIsTool(const uint8_t *cid);
 int aimgrIsTest(const uint8_t *cid);
 int aimgrIsDex(const uint8_t *cid);
-int aimgrIsTestSub4(const uint8_t *cid);
-int aimgrIsCexSub2(const uint8_t *cid);
-uint16_t aimgrExtractProductSubCode(const uint8_t *cid, uint32_t rawWord2);
+int aimgrIsTestSubcodeFour(const uint8_t *cid);
+int aimgrIsCexSubcodeTwo(const uint8_t *cid);
+int16_t aimgrExtractProductSubCode(const uint8_t *cid, uint32_t rawWord2);
 int aimgrIsCexSub16Factory36(const uint8_t *cid);
 int aimgrIsRetailOrChord(const uint8_t *cid);
 int aimgrGetConsoleId(const uint8_t *rawCid, uint8_t *outCid);
@@ -207,15 +214,15 @@ int aimgrIsDolceHardware(void);
 int aimgrIsNotDolceHardware(void);
 int aimgrIsGenuineVshTarget(const uint8_t *cid);
 int aimgrIsValidProductTarget(const uint8_t *cid);
-uint16_t htole16Sm(uint16_t v);
-uint16_t le16tohSm(uint16_t v);
+uint32_t htole16Sm(uint32_t v);
+uint32_t le16tohSm(uint32_t v);
 uint32_t htole32Sm(uint32_t v);
 uint32_t le32tohSm(uint32_t v);
 uint64_t *htole64Sm(uint64_t *out, const uint64_t *in);
 uint64_t *le64tohSm(uint64_t *out, const uint64_t *in);
-int16_t bswap16Sm(uint16_t v);
-int16_t htobe16Sm(uint16_t v);
-int16_t be16tohSm(uint16_t v);
+int16_t bswap16Sm(uint32_t v);
+int16_t htobe16Sm(uint32_t v);
+int16_t be16tohSm(uint32_t v);
 uint32_t bswap32Sm(uint32_t v);
 uint32_t htobe32Sm(uint32_t v);
 uint32_t be32tohSm(uint32_t v);
@@ -472,5 +479,9 @@ int bignumModExp2048(void *dst, const void *base, const BignumPublicKey *pubKey)
 int bignumVerifyRsaPkcs1v15(void *workBuf256, const void *signature256,
 		const BignumPublicKey *pubKey, const void *expectedDigest,
 		uint32_t oidIndex);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* SM_COMMON_H */

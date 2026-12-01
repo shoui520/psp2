@@ -1,5 +1,5 @@
 /*
- * aimgr_sm.c: PlayStation Vita SceSblAIMgr secure module (os0:sm/aimgr_sm.self)
+ * aimgr_sm.cpp: PlayStation Vita SceSblAIMgr secure module (os0:sm/aimgr_sm.self)
  * service entry point, Console ID / OpenPSID / certificate verification, and
  * signed token generation handlers (0x80b09c..0x80b9c6, .rodata 0x80c258..0x80c2dc).
  *
@@ -8,25 +8,43 @@
 
 #include "aimgr_sm.h"
 
+__attribute__((always_inline)) inline void *operator new(size_t, void *ptr) throw()
+{
+	return ptr;
+}
+
+struct AimgrManager {
+};
+
+typedef void (AimgrManager::*AimgrCmdMethod)(void *);
+
+struct AimgrHookBase {
+	__attribute__((always_inline)) inline AimgrHookBase() {}
+	virtual void invoke(void *packetBuf) = 0;
+};
+
+struct AimgrHookImpl : public AimgrHookBase {
+	AimgrManager *mgr;
+	AimgrCmdMethod method;
+
+	__attribute__((always_inline)) inline AimgrHookImpl(AimgrManager *m, AimgrCmdMethod fn)
+		: mgr(m), method(fn) {}
+
+	virtual void invoke(void *packetBuf)
+	{
+		(mgr->*method)(packetBuf);
+	}
+};
+
+#if FW_DEBUG
+#define AIMGR_TOKEN_KEY_REVISION 1u
+#else
+#define AIMGR_TOKEN_KEY_REVISION 2u
+#endif
+
 /* ============================================================================
- * .rodata (0x80c258..0x80c2dc)
+ * .rodata (0x80c278..0x80c2dc)
  * ============================================================================ */
-
-/* 0x80c258: C++ vtable for concrete hook node (vtable pointer points to +8 = 0x80c260) */
-static const uintptr_t s_aimgrHookVtable[4] = {
-	0u,
-	0u,
-	(uintptr_t)aimgrSmHookInvoke,
-	0u
-};
-
-/* 0x80c268: C++ vtable for abstract hook base node */
-static const uintptr_t s_aimgrBaseHookVtable[4] __attribute__((used)) = {
-	0u,
-	0u,
-	(uintptr_t)__cxa_pure_virtual,
-	0u
-};
 
 /* 0x80c278..0x80c288: 16-byte AES-128-CBC key for token encryption */
 static const uint8_t s_aimgrTokenAesKey[16] = {
@@ -67,13 +85,15 @@ static const uint32_t s_aimgrTokenMagic = 0x7070504eu;
 
 /* 0x80c2cc..0x80c2dc: 16-byte encrypted certificate verification key seed */
 static const uint8_t s_aimgrCertKeySeed[16] = {
-	0x4eu, 0x50u, 0x70u, 0x70u, 0x82u, 0x1cu, 0x57u, 0x14u,
-	0x41u, 0x5eu, 0x98u, 0x04u, 0xd6u, 0xaau, 0xe3u, 0x24u
+	0x82u, 0x1cu, 0x57u, 0x14u, 0x41u, 0x5eu, 0x98u, 0x04u,
+	0xd6u, 0xaau, 0xe3u, 0x24u, 0xebu, 0x3du, 0xddu, 0xfeu
 };
 
 /* ============================================================================
  * Service Entry & Command Handlers (0x80b09c..0x80b9c6)
  * ============================================================================ */
+
+extern "C" {
 
 /* 0x80b09c */
 int sm_main(void)
@@ -81,27 +101,27 @@ int sm_main(void)
 	SmServiceContext srvCtx;
 	SmMemberFnPtr fnPtr;
 	SmServiceHookNode *outNode;
-	uint8_t mgrDummy;
+	uint8_t mgrInstance;
 	int ret;
 
 	smSrvInit(&srvCtx);
 
-	fnPtr.fn = aimgrCmd1GetConsoleId;
+	fnPtr.fn = (SmCmdMethod)aimgrCmdGetConsoleId;
 	fnPtr.adj = 0;
 	ret = SCE_SBL_ERROR_AIMGR_FAILED;
-	if (aimgrSmAddHook(&srvCtx, AIMGR_CMD_GET_CONSOLE_ID, &mgrDummy, &fnPtr, &outNode) == 0) {
-		fnPtr.fn = aimgrCmd2GetOpenPsId;
+	if (aimgrSmAddHook(&srvCtx, AIMGR_CMD_GET_CONSOLE_ID, &mgrInstance, &fnPtr, &outNode) == 0) {
+		fnPtr.fn = (SmCmdMethod)aimgrCmdGetOpenPsId;
 		fnPtr.adj = 0;
-		if (aimgrSmAddHook(&srvCtx, AIMGR_CMD_GET_OPEN_PSID, &mgrDummy, &fnPtr, &outNode) == 0) {
-			fnPtr.fn = aimgrCmd3GetSlot600;
+		if (aimgrSmAddHook(&srvCtx, AIMGR_CMD_GET_OPEN_PSID, &mgrInstance, &fnPtr, &outNode) == 0) {
+			fnPtr.fn = (SmCmdMethod)aimgrCmdGetFactoryKey;
 			fnPtr.adj = 0;
-			if (aimgrSmAddHook(&srvCtx, AIMGR_CMD_GET_SLOT_600, &mgrDummy, &fnPtr, &outNode) == 0) {
-				fnPtr.fn = aimgrCmd4ExtractCertTargetInfo;
+			if (aimgrSmAddHook(&srvCtx, AIMGR_CMD_GET_FACTORY_KEY, &mgrInstance, &fnPtr, &outNode) == 0) {
+				fnPtr.fn = (SmCmdMethod)aimgrCmdExtractCertTargetInfo;
 				fnPtr.adj = 0;
-				if (aimgrSmAddHook(&srvCtx, AIMGR_CMD_EXTRACT_CERT_INFO, &mgrDummy, &fnPtr, &outNode) == 0) {
-					fnPtr.fn = aimgrCmd5GenerateSignedToken;
+				if (aimgrSmAddHook(&srvCtx, AIMGR_CMD_EXTRACT_CERT_INFO, &mgrInstance, &fnPtr, &outNode) == 0) {
+					fnPtr.fn = (SmCmdMethod)aimgrCmdGenerateSignedToken;
 					fnPtr.adj = 0;
-					if (aimgrSmAddHook(&srvCtx, AIMGR_CMD_GENERATE_TOKEN, &mgrDummy, &fnPtr, &outNode) == 0) {
+					if (aimgrSmAddHook(&srvCtx, AIMGR_CMD_GENERATE_TOKEN, &mgrInstance, &fnPtr, &outNode) == 0) {
 						smSrvRunLoop(&srvCtx);
 						ret = 0;
 					}
@@ -114,30 +134,15 @@ int sm_main(void)
 	return ret;
 }
 
-/* 0x80b192 (name ours) */
-int aimgrSmHookInvoke(void *closure, void *packetBuf)
-{
-	uintptr_t *words = (uintptr_t *)closure;
-	uint8_t *obj = (uint8_t *)words[1];
-	uintptr_t fnVal = words[2];
-	int32_t adj = (int32_t)words[3];
-	SmCmdMethod fn;
-
-	if ((fnVal & 1u) != 0u) {
-		uintptr_t vptr = *(const uintptr_t *)(const void *)(obj + adj);
-
-		fn = *(const SmCmdMethod *)(const void *)(vptr + fnVal - 1u);
-	} else {
-		fn = (SmCmdMethod)fnVal;
-	}
-	return fn(obj + adj, packetBuf);
-}
-
 /* 0x80b1c6 (name ours) */
 int aimgrSmAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 		const SmMemberFnPtr *fnPtr, SmServiceHookNode **outNode)
 {
 	SmServiceHookNode *node;
+	union {
+		SmMemberFnPtr raw;
+		AimgrCmdMethod pmf;
+	} methodConv;
 
 	*outNode = NULL;
 	node = smSrvAllocNode(srvCtx);
@@ -146,12 +151,9 @@ int aimgrSmAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 
 	node->cmdId = cmdId;
 	node->next = NULL;
-	if (&node->vtable != NULL) {
-		node->vtable = &s_aimgrHookVtable[2];
-		node->handler = mgr;
-		node->arg0 = (void *)(uintptr_t)fnPtr->fn;
-		node->adj = fnPtr->adj;
-	}
+	methodConv.raw = *fnPtr;
+	new ((void *)((uintptr_t)node + offsetof(SmServiceHookNode, vtable)))
+		AimgrHookImpl((AimgrManager *)mgr, methodConv.pmf);
 	*outNode = node;
 	node->next = srvCtx->head;
 	srvCtx->head = node;
@@ -159,171 +161,166 @@ int aimgrSmAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 }
 
 /* 0x80b240 (name ours) */
-void aimgrSmReadKeyringSlot32(uint32_t slotIndex, uint32_t *outWords8)
+void aimgrSmReadKeyringSlot(uint32_t slotIndex, uint32_t *outWords)
 {
-	uint32_t off = slotIndex * 0x20u;
+	uint32_t byteOffset = slotIndex * 0x20u;
 
-	outWords8[0] = REG32(0xe0058000u + off);
-	outWords8[1] = REG32(0xe0058004u + off);
-	outWords8[2] = REG32(0xe0058008u + off);
-	outWords8[3] = REG32(0xe005800cu + off);
-	outWords8[4] = REG32(0xe0058010u + off);
-	outWords8[5] = REG32(0xe0058014u + off);
-	outWords8[6] = REG32(0xe0058018u + off);
-	outWords8[7] = REG32(0xe005801cu + off);
+	outWords[0] = REG32(0xe0058000u + byteOffset);
+	outWords[1] = REG32(0xe0058004u + byteOffset);
+	outWords[2] = REG32(0xe0058008u + byteOffset);
+	outWords[3] = REG32(0xe005800cu + byteOffset);
+	outWords[4] = REG32(0xe0058010u + byteOffset);
+	outWords[5] = REG32(0xe0058014u + byteOffset);
+	outWords[6] = REG32(0xe0058018u + byteOffset);
+	outWords[7] = REG32(0xe005801cu + byteOffset);
 }
 
 /* 0x80b28a (name ours; mailbox command 5) */
-int aimgrCmd5GenerateSignedToken(void *mgr, void *packetBuf)
+void aimgrCmdGenerateSignedToken(void *mgr, void *packetBuf)
 {
 	SceAimgrCommPacket *pkt = (SceAimgrCommPacket *)packetBuf;
-	uint32_t slot509[8];
-	uint8_t tokenBuf[512];
+	uint32_t keyringBuf[8];
+	union {
+		uint8_t raw[512];
+		SceAimgrTokenPacket fields;
+	} tokenBuf;
 	int ret;
 
 	(void)mgr;
-	memset(tokenBuf, 0, sizeof(tokenBuf));
-	aimgrSmReadKeyringSlot32(0x509u, slot509);
-	memcpy(tokenBuf + 32u, slot509, 16u);
+	memset(tokenBuf.raw, 0, sizeof(tokenBuf.raw));
+	aimgrSmReadKeyringSlot(0x509u, keyringBuf);
+	memcpy(tokenBuf.raw + 32u, keyringBuf, 16u);
 
-	ret = aimgrVerifyCertAndExtractPayload(pkt->payload + 0x20u,
-			tokenBuf + 48u, 80u);
+	ret = aimgrVerifyCertAndExtractPayload(pkt->tokenReq.certAndToken,
+			tokenBuf.raw + 48u, 80u);
 	if (ret != 0) {
 		pkt->result = ret;
-		return ret;
+		return;
 	}
 
-	memcpy(tokenBuf + 136u, pkt->payload + 0x10u, 16u);
-	*(uint32_t *)(void *)(tokenBuf + 128u) =
-		*(const uint32_t *)(const void *)(pkt->payload + 0x00u);
-	*(uint32_t *)(void *)(tokenBuf + 132u) =
-		*(const uint32_t *)(const void *)(pkt->payload + 0x04u);
+	memcpy(tokenBuf.fields.nonce, pkt->tokenReq.nonce, sizeof(tokenBuf.fields.nonce));
+	tokenBuf.fields.timestampLow = pkt->tokenReq.timestampLow;
+	tokenBuf.fields.timestampHigh = pkt->tokenReq.timestampHigh;
 
-	ret = aimgrBuildAndSignToken(tokenBuf);
+	ret = aimgrBuildAndSignToken(tokenBuf.raw);
 	if (ret == 0)
-		memcpy(pkt->payload + 0x20u, tokenBuf, sizeof(tokenBuf));
+		memcpy(pkt->tokenReq.certAndToken, tokenBuf.raw, sizeof(tokenBuf.raw));
 
 	pkt->result = ret;
-	return ret;
 }
 
 /* 0x80b342 (name ours; mailbox command 1) */
-int aimgrCmd1GetConsoleId(void *mgr, void *packetBuf)
+void aimgrCmdGetConsoleId(void *mgr, void *packetBuf)
 {
 	SceAimgrCommPacket *pkt = (SceAimgrCommPacket *)packetBuf;
-	uint32_t slot509[8];
+	uint32_t keyringBuf[8];
 
 	(void)mgr;
-	aimgrSmReadKeyringSlot32(0x509u, slot509);
-	memcpy(pkt->payload, slot509, 16u);
+	aimgrSmReadKeyringSlot(0x509u, keyringBuf);
+	memcpy(pkt->payload, keyringBuf, 16u);
 	pkt->result = 0;
-	return 0;
 }
 
 /* 0x80b374 (name ours; mailbox command 2) */
-int aimgrCmd2GetOpenPsId(void *mgr, void *packetBuf)
+void aimgrCmdGetOpenPsId(void *mgr, void *packetBuf)
 {
 	SceAimgrCommPacket *pkt = (SceAimgrCommPacket *)packetBuf;
-	uint32_t slot50d[8];
+	uint32_t keyringBuf[8];
 
 	(void)mgr;
-	aimgrSmReadKeyringSlot32(0x50du, slot50d);
-	memcpy(pkt->payload, slot50d, 16u);
+	aimgrSmReadKeyringSlot(0x50du, keyringBuf);
+	memcpy(pkt->payload, keyringBuf, 16u);
 	pkt->result = 0;
-	return 0;
 }
 
 /* 0x80b3a6 (name ours; mailbox command 3) */
-int aimgrCmd3GetSlot600(void *mgr, void *packetBuf)
+void aimgrCmdGetFactoryKey(void *mgr, void *packetBuf)
 {
 	SceAimgrCommPacket *pkt = (SceAimgrCommPacket *)packetBuf;
-	uint32_t slot600[8];
+	uint32_t keyringBuf[8];
 
 	(void)mgr;
-	aimgrSmReadKeyringSlot32(0x600u, slot600);
-	memcpy(pkt->payload, slot600, 32u);
+	aimgrSmReadKeyringSlot(0x600u, keyringBuf);
+	memcpy(pkt->payload, keyringBuf, 32u);
 	pkt->result = 0;
-	return 0;
 }
 
 /* 0x80b3d8 (name ours; mailbox command 4) */
-int aimgrCmd4ExtractCertTargetInfo(void *mgr, void *packetBuf)
+void aimgrCmdExtractCertTargetInfo(void *mgr, void *packetBuf)
 {
 	SceAimgrCommPacket *pkt = (SceAimgrCommPacket *)packetBuf;
-	uint16_t certHdr[8];
-	uint16_t outInfo[4];
+	SceAimgrCertHeader certHdr;
+	uint16_t outWords[4];
 	int ret;
 
 	(void)mgr;
-	ret = aimgrVerifyCertAndExtract16(16u, certHdr, pkt->payload, 512u);
+	ret = aimgrVerifyCertAndExtractHeader(16u, &certHdr, pkt->payload, 512u);
 	if (ret == 0) {
-		outInfo[0] = certHdr[1];
-		outInfo[1] = certHdr[2];
-		outInfo[2] = certHdr[3];
-		outInfo[3] = (uint16_t)aimgrExtractSubCodeBe(
-				*(const uint32_t *)(const void *)&certHdr[4]);
-		memcpy(pkt->payload, outInfo, sizeof(outInfo));
+		outWords[0] = certHdr.companyCode;
+		outWords[1] = certHdr.productCode;
+		outWords[2] = certHdr.productSubCode;
+		outWords[3] = (uint16_t)aimgrExtractSubCodeBe(certHdr.factoryWord);
+		memcpy(pkt->payload, outWords, sizeof(outWords));
 	}
 	pkt->result = ret;
-	return ret;
 }
 
 /* 0x80b43a (name ours) */
-int aimgrBuildAndSignToken(uint8_t *buf)
+int aimgrBuildAndSignToken(uint8_t *tokenBuf)
 {
 	uint32_t magic = s_aimgrTokenMagic;
 	uint8_t zeroIv[16];
 	uint64_t tsIn;
 	uint64_t tsSwapped;
-	uint32_t v1;
-	uint16_t vLen;
+	uint32_t beWord;
+	uint16_t beLen;
 
-	memcpy(buf, &magic, sizeof(magic));
+	memcpy(tokenBuf, &magic, sizeof(magic));
 
-	v1 = htobe32Sm(1u);
-	buf[4] = (uint8_t)v1;
-	buf[5] = (uint8_t)(v1 >> 8);
-	buf[6] = (uint8_t)(v1 >> 16);
-	buf[7] = (uint8_t)(v1 >> 24);
+	beWord = bswap32Sm(1u);
+	tokenBuf[4] = (uint8_t)beWord;
+	tokenBuf[5] = (uint8_t)(beWord >> 8);
+	tokenBuf[6] = (uint8_t)(beWord >> 16);
+	tokenBuf[7] = (uint8_t)(beWord >> 24);
 
-	vLen = (uint16_t)htobe16Sm(0x200u);
-	buf[8] = (uint8_t)vLen;
-	buf[9] = (uint8_t)(vLen >> 8);
+	beLen = (uint16_t)bswap16Sm(0x200u);
+	tokenBuf[8] = (uint8_t)beLen;
+	tokenBuf[9] = (uint8_t)(beLen >> 8);
 
-	v1 = htobe32Sm(1u);
-	buf[12] = (uint8_t)v1;
-	buf[13] = (uint8_t)(v1 >> 8);
-	buf[14] = (uint8_t)(v1 >> 16);
-	buf[15] = (uint8_t)(v1 >> 24);
+	beWord = bswap32Sm(AIMGR_TOKEN_KEY_REVISION);
+	tokenBuf[12] = (uint8_t)beWord;
+	tokenBuf[13] = (uint8_t)(beWord >> 8);
+	tokenBuf[14] = (uint8_t)(beWord >> 16);
+	tokenBuf[15] = (uint8_t)(beWord >> 24);
 
-	tsIn = ((uint64_t)buf[128]) |
-	       ((uint64_t)buf[129] << 8) |
-	       ((uint64_t)buf[130] << 16) |
-	       ((uint64_t)buf[131] << 24) |
-	       ((uint64_t)buf[132] << 32) |
-	       ((uint64_t)buf[133] << 40) |
-	       ((uint64_t)buf[134] << 48) |
-	       ((uint64_t)buf[135] << 56);
+	tsIn = ((uint64_t)tokenBuf[128]) |
+	       ((uint64_t)tokenBuf[129] << 8) |
+	       ((uint64_t)tokenBuf[130] << 16) |
+	       ((uint64_t)tokenBuf[131] << 24) |
+	       ((uint64_t)tokenBuf[132] << 32) |
+	       ((uint64_t)tokenBuf[133] << 40) |
+	       ((uint64_t)tokenBuf[134] << 48) |
+	       ((uint64_t)tokenBuf[135] << 56);
 	bswap64Sm(&tsSwapped, &tsIn);
-	buf[128] = (uint8_t)tsSwapped;
-	buf[129] = (uint8_t)(tsSwapped >> 8);
-	buf[130] = (uint8_t)(tsSwapped >> 16);
-	buf[131] = (uint8_t)(tsSwapped >> 24);
-	buf[132] = (uint8_t)(tsSwapped >> 32);
-	buf[133] = (uint8_t)(tsSwapped >> 40);
-	buf[134] = (uint8_t)(tsSwapped >> 48);
-	buf[135] = (uint8_t)(tsSwapped >> 56);
+	tokenBuf[128] = (uint8_t)tsSwapped;
+	tokenBuf[129] = (uint8_t)(tsSwapped >> 8);
+	tokenBuf[130] = (uint8_t)(tsSwapped >> 16);
+	tokenBuf[131] = (uint8_t)(tsSwapped >> 24);
+	tokenBuf[132] = (uint8_t)(tsSwapped >> 32);
+	tokenBuf[133] = (uint8_t)(tsSwapped >> 40);
+	tokenBuf[134] = (uint8_t)(tsSwapped >> 48);
+	tokenBuf[135] = (uint8_t)(tsSwapped >> 56);
 
-	if (aimgrFillRandomBytes(buf + 16u, 16u) != 0)
+	if (aimgrFillRandomBytes(tokenBuf + 16u, 16u) != 0)
 		return SCE_SBL_ERROR_AIMGR_FAILED;
 
 	memset(zeroIv, 0, sizeof(zeroIv));
-	if (bigmacAes128CbcEncryptSync(buf + 16u, buf + 16u, 0x1d0u,
+	if (bigmacAes128CbcEncryptSync(tokenBuf + 16u, tokenBuf + 16u, 0x1d0u,
 			s_aimgrTokenAesKey, zeroIv) != 0) {
 		return SCE_SBL_ERROR_AIMGR_FAILED;
 	}
 
-	if (bigmacHmacSha256Sync(buf + 0x1e0u, buf, 0x1e0u,
+	if (bigmacHmacSha256Sync(tokenBuf + 0x1e0u, tokenBuf, 0x1e0u,
 			s_aimgrTokenHmacKey, sizeof(s_aimgrTokenHmacKey)) != 0) {
 		return SCE_SBL_ERROR_AIMGR_FAILED;
 	}
@@ -331,24 +328,24 @@ int aimgrBuildAndSignToken(uint8_t *buf)
 }
 
 /* 0x80b59e (name ours) */
-int aimgrVerifyCertAndExtract16(uint8_t outLen, void *out16,
+int aimgrVerifyCertAndExtractHeader(uint8_t outLen, void *outHeader,
 		const uint8_t *certBuf, uint32_t certSize)
 {
 	uint8_t block[256];
 	int ret;
 
-	if (outLen != 16u || out16 == NULL || certSize != 512u || certBuf == NULL)
+	if (outLen != 16u || outHeader == NULL || certSize != 512u || certBuf == NULL)
 		return SCE_SBL_ERROR_AIMGR_INVALID_ARG;
 
 	memcpy(block, certBuf + 160u, sizeof(block));
 	ret = aimgrDecryptAndVerifyCertBlock(block, sizeof(block), 0u);
 	if (ret == 0)
-		memcpy(out16, block, 16u);
+		memcpy(outHeader, block, 16u);
 	return ret;
 }
 
 /* 0x80b620 (name ours) */
-int aimgrVerifyCertAndExtractPayload(const uint8_t *certBuf, void *out80,
+int aimgrVerifyCertAndExtractPayload(const uint8_t *certBuf, void *outPayload,
 		uint32_t outSize)
 {
 	uint8_t block[256];
@@ -360,12 +357,12 @@ int aimgrVerifyCertAndExtractPayload(const uint8_t *certBuf, void *out80,
 	memcpy(block, certBuf + 160u, sizeof(block));
 	ret = aimgrDecryptAndVerifyCertBlock(block, sizeof(block), 0u);
 	if (ret == 0)
-		memcpy(out80, certBuf + 176u, 80u);
+		memcpy(outPayload, certBuf + 176u, 80u);
 	return ret;
 }
 
 /* 0x80b698 (name ours) */
-int aimgrSetupKeyringSlot204(void)
+int aimgrSetupCertKeyring(void)
 {
 	uint32_t status;
 
@@ -387,12 +384,12 @@ int aimgrSetupKeyringSlot204(void)
 }
 
 /* 0x80b71a (name ours) */
-int aimgrComputeCertCmac(void *outMac16, const void *src, uint32_t size)
+int aimgrComputeCertCmac(void *outMac, const void *src, uint32_t size)
 {
 	uint32_t status;
 
 	REG32(0xe0050000u) = (uint32_t)(uintptr_t)src;
-	REG32(0xe0050004u) = (uint32_t)(uintptr_t)outMac16;
+	REG32(0xe0050004u) = (uint32_t)(uintptr_t)outMac;
 	REG32(0xe0050008u) = size & 0x00ffffffu;
 	REG32(0xe005000cu) = 0x33bu;
 	REG32(0xe0050010u) = 0x212u;
@@ -405,19 +402,19 @@ int aimgrComputeCertCmac(void *outMac16, const void *src, uint32_t size)
 }
 
 /* 0x80b760 (name ours) */
-int aimgrDecryptCertTag(void *outTag16, const void *inTag16, uint32_t size)
+int aimgrDecryptCertTag(void *outTag, const void *inTag, uint32_t size)
 {
 	uint32_t status;
 
-	if (inTag16 == NULL || outTag16 == NULL || size != 16u)
+	if (inTag == NULL || outTag == NULL || size != 16u)
 		return SCE_SBL_ERROR_AIMGR_INVALID_ARG;
 
 	REG32(0xe0030028u) = 0u;
 	if (((REG32(0xe003002cu) & 2u) >> 1) != 1u)
 		return SCE_SBL_ERROR_AIMGR_KEY_NOT_READY;
 
-	REG32(0xe0050000u) = (uint32_t)(uintptr_t)inTag16;
-	REG32(0xe0050004u) = (uint32_t)(uintptr_t)outTag16;
+	REG32(0xe0050000u) = (uint32_t)(uintptr_t)inTag;
+	REG32(0xe0050004u) = (uint32_t)(uintptr_t)outTag;
 	REG32(0xe0050008u) = size;
 	REG32(0xe005000cu) = 0x102u;
 	REG32(0xe0050010u) = 0u;
@@ -430,7 +427,7 @@ int aimgrDecryptCertTag(void *outTag16, const void *inTag16, uint32_t size)
 }
 
 /* 0x80b7d4 (name ours) */
-int aimgrDecryptAndVerifyCertBlock(const uint8_t *block256, uint32_t size,
+int aimgrDecryptAndVerifyCertBlock(const uint8_t *certBlock, uint32_t size,
 		uint32_t unused)
 {
 	uint8_t decryptedTag[16];
@@ -444,15 +441,15 @@ int aimgrDecryptAndVerifyCertBlock(const uint8_t *block256, uint32_t size,
 	memset(computedMac, 0, sizeof(computedMac));
 	memset(decryptedTag, 0, sizeof(decryptedTag));
 
-	ret = aimgrSetupKeyringSlot204();
+	ret = aimgrSetupCertKeyring();
 	if (ret != 0)
 		return ret;
 
-	ret = aimgrComputeCertCmac(computedMac, block256, 216u);
+	ret = aimgrComputeCertCmac(computedMac, certBlock, 216u);
 	if (ret != 0)
 		return ret;
 
-	ret = aimgrDecryptCertTag(decryptedTag, block256 + 216u, 16u);
+	ret = aimgrDecryptCertTag(decryptedTag, certBlock + 216u, 16u);
 	if (ret != 0)
 		return ret;
 
@@ -462,33 +459,33 @@ int aimgrDecryptAndVerifyCertBlock(const uint8_t *block256, uint32_t size,
 }
 
 /* 0x80b852 (name ours) */
-int16_t aimgrExtractSubCodeBe(uint32_t rawWord2)
+int16_t aimgrExtractSubCodeBe(uint32_t factoryWord)
 {
-	return htobe16Sm((uint16_t)(be32tohSm(rawWord2) >> 26));
+	return bswap16Sm((uint16_t)(bswap32Sm(factoryWord) >> 26));
 }
 
 /* 0x80b86a (name ours) */
-uint16_t htole16Sm(uint16_t v)
+uint32_t htole16Sm(uint32_t val)
 {
-	return v;
+	return val & 0xffffu;
 }
 
 /* 0x80b870 (name ours) */
-uint16_t le16tohSm(uint16_t v)
+uint32_t le16tohSm(uint32_t val)
 {
-	return v;
+	return val & 0xffffu;
 }
 
 /* 0x80b876 (name ours) */
-uint32_t htole32Sm(uint32_t v)
+uint32_t htole32Sm(uint32_t val)
 {
-	return v;
+	return val;
 }
 
 /* 0x80b87a (name ours) */
-uint32_t le32tohSm(uint32_t v)
+uint32_t le32tohSm(uint32_t val)
 {
-	return v;
+	return val;
 }
 
 /* 0x80b87e (name ours) */
@@ -506,69 +503,70 @@ uint64_t *le64tohSm(uint64_t *out, const uint64_t *in)
 }
 
 /* 0x80b89e (name ours) */
-int16_t bswap16Sm(uint16_t v)
+int16_t bswap16Sm(uint32_t val)
 {
-	union {
-		uint8_t b[2];
+	volatile union {
+		uint8_t bytes[2];
 		int16_t s;
-	} u;
+	} conv;
+	uint16_t half = (uint16_t)val;
 
-	u.b[0] = (uint8_t)(v >> 8);
-	u.b[1] = (uint8_t)v;
-	return u.s;
+	conv.bytes[0] = (uint8_t)(half >> 8);
+	conv.bytes[1] = (uint8_t)half;
+	return conv.s;
 }
 
 /* 0x80b8b6 (name ours) */
-int16_t htobe16Sm(uint16_t v)
+int16_t htobe16Sm(uint32_t val)
 {
-	return bswap16Sm(v);
+	return bswap16Sm(val);
 }
 
 /* 0x80b8ba (name ours) */
-int16_t be16tohSm(uint16_t v)
+int16_t be16tohSm(uint32_t val)
 {
-	return bswap16Sm(v);
+	return bswap16Sm(val);
 }
 
 /* 0x80b8be (name ours) */
-uint32_t bswap32Sm(uint32_t v)
+uint32_t bswap32Sm(uint32_t val)
 {
-	union {
-		uint8_t b[4];
+	volatile union {
+		uint8_t bytes[4];
 		uint32_t w;
-	} u;
+	} conv;
 
-	u.b[0] = (uint8_t)(v >> 24);
-	u.b[1] = (uint8_t)(v >> 16);
-	u.b[2] = (uint8_t)(v >> 8);
-	u.b[3] = (uint8_t)v;
-	return u.w;
+	conv.bytes[0] = (uint8_t)(val >> 24);
+	conv.bytes[1] = (uint8_t)(val >> 16);
+	conv.bytes[2] = (uint8_t)(val >> 8);
+	conv.bytes[3] = (uint8_t)val;
+	return conv.w;
 }
 
 /* 0x80b8e0 (name ours) */
-uint32_t htobe32Sm(uint32_t v)
+uint32_t htobe32Sm(uint32_t val)
 {
-	return bswap32Sm(v);
+	return bswap32Sm(val);
 }
 
 /* 0x80b8e4 (name ours) */
-uint32_t be32tohSm(uint32_t v)
+uint32_t be32tohSm(uint32_t val)
 {
-	return bswap32Sm(v);
+	return bswap32Sm(val);
 }
 
 /* 0x80b8e8 (name ours) */
 uint64_t *bswap64Sm(uint64_t *out, const uint64_t *in)
 {
-	uint8_t *b = (uint8_t *)out;
+	uint8_t *bytes = (uint8_t *)out;
 	uint32_t i;
 
 	*out = *in;
 	for (i = 0u; i < 4u; i++) {
-		uint8_t tmp = b[i];
+		uint8_t saved = bytes[i];
 
-		b[i] = b[7u - i];
-		b[7u - i] = tmp;
+		bytes[i] = bytes[7u - i];
+		bytes[7u - i] = saved;
 	}
 	return out;
 }
@@ -610,3 +608,5 @@ int aimgrFillRandomBytes(uint8_t *dst, uint32_t size)
 	}
 	return 0;
 }
+
+} /* extern "C" */

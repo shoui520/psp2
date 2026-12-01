@@ -1,6 +1,6 @@
 MODULE := aimgr_sm
 SOURCES := \
-	aimgr_sm.c \
+	aimgr_sm.cpp \
 	../sm_runtime.c \
 	bigmac.c \
 	../sm_syscall.c \

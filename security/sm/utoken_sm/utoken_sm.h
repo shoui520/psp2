@@ -10,6 +10,10 @@
 
 #include "sm_common.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define SCE_SBL_ERROR_UTOKEN_INVALID_ARG	((int)0x800f1a16u)
 #define SCE_SBL_ERROR_UTOKEN_INVALID_SIZE	((int)0x800f1a24u)
 #define SCE_SBL_ERROR_UTOKEN_BAD_SIGNATURE	((int)0x800f1a27u)
@@ -46,8 +50,7 @@ typedef struct SceUtokenCommPacket {
 
 _Static_assert(sizeof(SceUtokenCommPacket) == 0x50, "SceUtokenCommPacket size");
 
-/* utoken_sm.c */
-int utokenSmHookInvoke(void *closure, void *packetBuf);
+/* utoken_sm.cpp */
 int utokenSmAddHook(SmServiceContext *srvCtx, uint32_t cmdId, void *mgr,
 		const SmMemberFnPtr *fnPtr, SmServiceHookNode **outNode);
 int utokenDecryptToken(void *mgr, const uint8_t *src, uint8_t *dst,
@@ -57,16 +60,16 @@ int utokenComputeSha256(void *mgr, const uint8_t *buf, uint32_t size,
 int utokenVerifyRsaSignature(void *mgr, const void *sig, uint32_t sigSize,
 		const void *digest, uint8_t digestSize);
 int utokenValidateFields(void *mgr, const uint8_t *tokenBuf, uint32_t tokenSize,
-		uint32_t reqValue, const uint8_t *consoleId);
-int utokenProcessCommand(uint8_t *tokenWorkBuf, SceUtokenCommPacket *pkt,
+		uint32_t reqValue, const uint8_t *openPsId);
+void utokenProcessCommand(uint8_t *tokenWorkBuf, SceUtokenCommPacket *pkt,
 		uint32_t applyFlag);
-int utokenCmd2VerifyAndApply(void *mgr, void *packetBuf);
-int utokenCmd1VerifyOnly(void *mgr, void *packetBuf);
+void utokenCmd2VerifyAndApply(void *mgr, void *packetBuf);
+void utokenCmd1VerifyOnly(void *mgr, void *packetBuf);
 
 /* crypto.c */
-int bigmacAes128CbcEncryptSync(void *dst, const void *src, uint32_t size,
+int bigmacAes256CbcEncryptSync(void *dst, const void *src, uint32_t size,
 		const void *key, void *iv);
-int bigmacAes128CbcDecryptSync(void *dst, const void *src, uint32_t size,
+int bigmacAes256CbcDecryptSync(void *dst, const void *src, uint32_t size,
 		const void *key, void *iv);
 int bigmacSha256(void *dstDigest, const void *src, uint32_t size);
 int bignumVerifyRsaPkcs1v15(void *workBuf256, const void *signature256,
@@ -92,5 +95,9 @@ int verifyRsaPkcs1v15Step(uint8_t *workBuf, const void *sig,
 		uint32_t hashAlgo, uint32_t *state);
 int bigmacStartMemcpy(void *dst, const void *src, uint32_t size,
 		const uint32_t *bmCtrl);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* UTOKEN_SM_H */

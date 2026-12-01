@@ -1,6 +1,6 @@
 MODULE := utoken_sm
 SOURCES := \
-	utoken_sm.c \
+	utoken_sm.cpp \
 	../sm_runtime.c \
 	../aimgr.c \
 	crypto.c \

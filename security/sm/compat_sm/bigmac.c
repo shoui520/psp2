@@ -24,28 +24,29 @@ int bigmacMemcpy(void *dst, const void *src, uint32_t size)
 int bigmacInitChannel0(uint32_t *ctrl)
 {
 	ctrl[0] = 0u;
-	ctrl[1] = 0u;
+	ctrl[1] = 0x2080u;
 	return 0;
 }
 
 /* 0x80b99c (name ours) */
 int bigmacGetChannelStatus(const uint32_t *ctrl, uint32_t *outStatus)
 {
-	*outStatus = BIGMAC->ch[ctrl[0]].status;
+	*outStatus = BIGMAC->ch[ctrl[0] & 1u].status;
 	return 0;
 }
 
 /* 0x80b9b6 (name ours) */
 int bigmacWaitChannelDone(const uint32_t *ctrl)
 {
-	uint32_t status = 0u;
+	BigmacChannelRegs *regs = &BIGMAC->ch[ctrl[0] & 1u];
+	uint32_t status;
 
 	do {
-		int err = bigmacGetChannelStatus(ctrl, &status);
-
-		if (err != 0)
-			return err;
+		status = regs->status;
 	} while ((status & 1u) != 0u);
+
+	if (status != 0u)
+		return SCE_SBL_ERROR_IO;
 	return 0;
 }
 
@@ -54,17 +55,17 @@ int bigmacStartMemcpy(void *dst, const void *src, uint32_t size,
 		const uint32_t *bmCtrl)
 {
 	uint32_t ch = bmCtrl[0];
-	BigmacChannelRegs *regs = &BIGMAC->ch[ch];
+	uint32_t flags = bmCtrl[1];
+	BigmacChannelRegs *regs;
 
-	if ((regs->status & 1u) != 0u)
-		return SCE_SBL_ERROR_BUSY;
+	if (size - 1u > 0xfffffeu)
+		return SCE_SBL_ERROR_INVALID_VALUE;
 
+	regs = &BIGMAC->ch[ch & 1u];
 	regs->src = (uint32_t)(uintptr_t)src;
 	regs->dst = (uint32_t)(uintptr_t)dst;
 	regs->length = size;
-	regs->func = (bmCtrl[1] & 0xf0000000u) | 0x00000800u;
-	regs->rng = bmCtrl[1] >> 27;
-	smMemBarrier();
+	regs->func = flags & ~7u;
 	regs->trigger = 1u;
 	return 0;
 }

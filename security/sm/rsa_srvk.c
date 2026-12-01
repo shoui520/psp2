@@ -140,11 +140,13 @@ int bigmacGetChannelStatus(const uint32_t *ctrl, uint32_t *outStatus)
 /* 0x80ef2c (name ours) */
 int bigmacWaitChannelDone(const uint32_t *ctrl)
 {
-	uint32_t ch = ctrl[0] & 1u;
+	volatile uint32_t *statusReg = &BIGMAC->ch[ctrl[0] & 1u].status;
+	uint32_t status;
 
-	while ((BIGMAC->ch[ch].status & 1u) != 0u)
-		;
-	if (BIGMAC->ch[ch].status != 0u)
+	do {
+		status = *statusReg;
+	} while ((status & 1u) != 0u);
+	if (status != 0u)
 		return (int)0x800f0005;
 	return 0;
 }
