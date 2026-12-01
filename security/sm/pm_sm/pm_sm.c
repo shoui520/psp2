@@ -23,16 +23,14 @@
  * ============================================================================ */
 
 /* 0x80ed90: Simple hook vtable */
-static const void * const s_pmSimpleHookVtable[4] = {
-	NULL,
-	NULL,
-	(const void *)pmSimpleHookInvoke,
+static const void * const s_pmSimpleHookVtable[2] = {
+	(const void *)pmCtxHookInvoke,
 	NULL,
 };
 
 /* 0x80edb0: Context hook vtable */
 static const void * const s_pmCtxHookVtable[2] = {
-	(const void *)pmCtxHookInvoke,
+	(const void *)pmSimpleHookInvoke,
 	NULL,
 };
 
@@ -187,7 +185,7 @@ static const uint32_t s_pmRsaExp73[1] = {
 };
 
 /* 0x80f14c: Key slot pointer table */
-static uint8_t *s_pmKeyTable[16] = {
+uint8_t *s_pmKeyTable[16] = {
 	[6] = s_pmKeyEntry6,
 	[14] = s_pmKeyEntry14,
 };
@@ -199,8 +197,8 @@ static PmAesEcbFn s_pmXtsEcbEncryptFn;
 static PmAesEcbFn s_pmXtsEcbSecondFn;
 
 /* 0x80f1a8: GP-relative zero IV pointers */
-static const uint8_t *s_pmZeroIvPtr1 = s_pmZeroIvSubcmd;
-static const uint8_t *s_pmZeroIvPtr2 = s_pmZeroIvSubcmd;
+const uint8_t *s_pmZeroIvPtr1 = s_pmZeroIvSubcmd;
+const uint8_t *s_pmZeroIvPtr2 = s_pmZeroIvSubcmd;
 
 /* 0x811000: SNVS scratch buffer (992 bytes) */
 static uint8_t s_pmSnvsScratch[992];
@@ -211,11 +209,6 @@ static uint32_t s_pmSnvsInitialized;
 static uint8_t s_pmSnvsKey1[32];
 static uint8_t s_pmSnvsKey2[32];
 static uint8_t s_pmSnvsKey3[32];
-
-static void (* const s_pmInitArray[])(void)
-	__attribute__((section(".ctors"), used)) = { pmStaticInitThunk };
-static void (* const s_pmFiniArray[])(void)
-	__attribute__((section(".dtors"), used)) = { pmStaticDtorThunk };
 
 /* ============================================================================
  * Entry Point & Command Registration (0x80b09c..0x80b3d9)
@@ -235,7 +228,7 @@ int sm_main(void)
 	pmAuthCtxInitC1(&authCtx);
 	smSrvInit(&srvCtx);
 
-	fnPtr.fn = pmCmd1GetProductMode;
+	fnPtr.fn = (SmCmdMethod)pmCmd1GetProductMode;
 	fnPtr.adj = 0;
 	if (pmRegisterSimpleHook(&srvCtx, SCE_SBL_PM_CMD_GET_FLAG,
 			&dummyTarget, &fnPtr, &hookNode) != 0) {
@@ -243,7 +236,7 @@ int sm_main(void)
 		goto cleanup;
 	}
 
-	fnPtr.fn = pmCmd2SetProductMode;
+	fnPtr.fn = (SmCmdMethod)pmCmd2SetProductMode;
 	fnPtr.adj = 0;
 	if (pmRegisterSimpleHook(&srvCtx, SCE_SBL_PM_CMD_SET_FLAG,
 			&dummyTarget, &fnPtr, &hookNode) != 0) {
@@ -251,7 +244,7 @@ int sm_main(void)
 		goto cleanup;
 	}
 
-	fnPtr.fn = pmCmd3Auth1Init;
+	fnPtr.fn = (SmCmdMethod)pmCmd3Auth1Init;
 	fnPtr.adj = 0;
 	if (pmRegisterCtxHook(&srvCtx, SCE_SBL_PM_CMD_AUTH1_INIT,
 			&authCtx, &fnPtr, &hookNode) != 0) {
@@ -259,7 +252,7 @@ int sm_main(void)
 		goto cleanup;
 	}
 
-	fnPtr.fn = pmCmd4Auth1Challenge;
+	fnPtr.fn = (SmCmdMethod)pmCmd4Auth1Challenge;
 	fnPtr.adj = 0;
 	if (pmRegisterCtxHook(&srvCtx, SCE_SBL_PM_CMD_AUTH1_CHALLENGE,
 			&authCtx, &fnPtr, &hookNode) != 0) {
@@ -267,7 +260,7 @@ int sm_main(void)
 		goto cleanup;
 	}
 
-	fnPtr.fn = pmCmd5Auth1Verify;
+	fnPtr.fn = (SmCmdMethod)pmCmd5Auth1Verify;
 	fnPtr.adj = 0;
 	if (pmRegisterCtxHook(&srvCtx, SCE_SBL_PM_CMD_AUTH1_VERIFY,
 			&authCtx, &fnPtr, &hookNode) != 0) {
@@ -275,7 +268,7 @@ int sm_main(void)
 		goto cleanup;
 	}
 
-	fnPtr.fn = pmCmd6Auth2Challenge;
+	fnPtr.fn = (SmCmdMethod)pmCmd6Auth2Challenge;
 	fnPtr.adj = 0;
 	if (pmRegisterCtxHook(&srvCtx, SCE_SBL_PM_CMD_AUTH2_CHALLENGE,
 			&authCtx, &fnPtr, &hookNode) != 0) {
@@ -283,7 +276,7 @@ int sm_main(void)
 		goto cleanup;
 	}
 
-	fnPtr.fn = pmCmd7Auth2Verify;
+	fnPtr.fn = (SmCmdMethod)pmCmd7Auth2Verify;
 	fnPtr.adj = 0;
 	if (pmRegisterCtxHook(&srvCtx, SCE_SBL_PM_CMD_AUTH2_VERIFY,
 			&authCtx, &fnPtr, &hookNode) != 0) {
@@ -291,7 +284,7 @@ int sm_main(void)
 		goto cleanup;
 	}
 
-	fnPtr.fn = pmCmd8SnvsService;
+	fnPtr.fn = (SmCmdMethod)pmCmd8SnvsService;
 	fnPtr.adj = 0;
 	if (pmRegisterSimpleHook(&srvCtx, SCE_SBL_PM_CMD_SNVS_SERVICE,
 			&dummyTarget, &fnPtr, &hookNode) != 0) {
@@ -299,7 +292,7 @@ int sm_main(void)
 		goto cleanup;
 	}
 
-	fnPtr.fn = pmCmd9RsaChallenge;
+	fnPtr.fn = (SmCmdMethod)pmCmd9RsaChallenge;
 	fnPtr.adj = 0;
 	if (pmRegisterCtxHook(&srvCtx, SCE_SBL_PM_CMD_RSA_CHALLENGE,
 			&authCtx, &fnPtr, &hookNode) != 0) {
@@ -307,7 +300,7 @@ int sm_main(void)
 		goto cleanup;
 	}
 
-	fnPtr.fn = pmCmd10RsaVerify;
+	fnPtr.fn = (SmCmdMethod)pmCmd10RsaVerify;
 	fnPtr.adj = 0;
 	if (pmRegisterCtxHook(&srvCtx, SCE_SBL_PM_CMD_RSA_VERIFY,
 			&authCtx, &fnPtr, &hookNode) != 0) {
@@ -377,11 +370,16 @@ int pmRegisterSimpleHook(SmServiceContext *srvCtx, uint32_t cmdId,
 
 	node->cmdId = cmdId;
 	node->next = NULL;
-	if (&node->vtable != NULL) {
-		node->vtable = &s_pmSimpleHookVtable[2];
-		node->handler = targetObj;
-		node->arg0 = (void *)fnPtr->fn;
-		node->adj = fnPtr->adj;
+	{
+		void *slot = &node->vtable;
+
+		__asm__ volatile("" : "+r"(slot));
+		if (slot != NULL) {
+			node->vtable = &s_pmSimpleHookVtable[0];
+			node->handler = targetObj;
+			node->arg0 = (void *)fnPtr->fn;
+			node->adj = fnPtr->adj;
+		}
 	}
 
 	*outNode = node;
@@ -404,11 +402,16 @@ int pmRegisterCtxHook(SmServiceContext *srvCtx, uint32_t cmdId,
 
 	node->cmdId = cmdId;
 	node->next = NULL;
-	if (&node->vtable != NULL) {
-		node->vtable = &s_pmCtxHookVtable[0];
-		node->handler = authCtx;
-		node->arg0 = (void *)fnPtr->fn;
-		node->adj = fnPtr->adj;
+	{
+		void *slot = &node->vtable;
+
+		__asm__ volatile("" : "+r"(slot));
+		if (slot != NULL) {
+			node->vtable = &s_pmCtxHookVtable[0];
+			node->handler = authCtx;
+			node->arg0 = (void *)fnPtr->fn;
+			node->adj = fnPtr->adj;
+		}
 	}
 
 	*outNode = node;
@@ -422,7 +425,7 @@ int pmRegisterCtxHook(SmServiceContext *srvCtx, uint32_t cmdId,
  * ============================================================================ */
 
 /* 0x80b3da (name ours; Command 1) */
-int pmCmd1GetProductMode(void *targetObj, void *commBuf)
+void pmCmd1GetProductMode(void *targetObj, void *commBuf)
 {
 	uint8_t *pkt = (uint8_t *)commBuf;
 	uint8_t word0[4];
@@ -432,22 +435,21 @@ int pmCmd1GetProductMode(void *targetObj, void *commBuf)
 	(void)targetObj;
 	if (pmEnsureSnvsCryptoInitialized() != 0) {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_CRYPTO_FAILED;
-		return SCE_SBL_ERROR_PM_CRYPTO_FAILED;
+		return;
 	}
 
 	status = pmReadSnvsSector0(word0, word1, pkt + 0x48u);
 	if (status != 0) {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_VERIFY_FAILED;
-		return status;
+		return;
 	}
 
 	*(int *)(void *)(pkt + 8u) = 0;
 	*(uint32_t *)(void *)(pkt + 0x40u) = (uint32_t)word0[0];
-	return 0;
 }
 
 /* 0x80b424 (name ours; Command 2) */
-int pmCmd2SetProductMode(void *targetObj, void *commBuf)
+void pmCmd2SetProductMode(void *targetObj, void *commBuf)
 {
 	uint8_t *pkt = (uint8_t *)commBuf;
 	uint8_t mode = pkt[0x40u];
@@ -458,17 +460,17 @@ int pmCmd2SetProductMode(void *targetObj, void *commBuf)
 	(void)targetObj;
 	if (s_pmAuthAuthorized == 0u && mode == 4u) {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_NOT_AUTHORIZED;
-		return SCE_SBL_ERROR_PM_NOT_AUTHORIZED;
+		return;
 	}
 
 	if (pmEnsureSnvsCryptoInitialized() != 0) {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_CRYPTO_FAILED;
-		return SCE_SBL_ERROR_PM_CRYPTO_FAILED;
+		return;
 	}
 
 	if (pmReadSnvsSector0(word0, word1, pkt + 0x48u) != 0) {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_VERIFY_FAILED;
-		return SCE_SBL_ERROR_PM_VERIFY_FAILED;
+		return;
 	}
 
 	if (mode == 5u) {
@@ -479,12 +481,12 @@ int pmCmd2SetProductMode(void *targetObj, void *commBuf)
 		word0[0] |= 1u;
 	} else {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_INVALID_ARG;
-		return SCE_SBL_ERROR_PM_INVALID_ARG;
+		return;
 	}
 
 	if (pmEnsureSnvsCryptoInitialized() != 0) {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_CRYPTO_FAILED;
-		return SCE_SBL_ERROR_PM_CRYPTO_FAILED;
+		return;
 	}
 
 	status = pmWriteSnvsSector0(word0, word1, pkt + 0x48u);
@@ -492,12 +494,10 @@ int pmCmd2SetProductMode(void *targetObj, void *commBuf)
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_CRYPTO_FAILED;
 	else
 		*(int *)(void *)(pkt + 8u) = 0;
-
-	return status;
 }
 
 /* 0x80b4d2 (name ours; Command 8) */
-int pmCmd8SnvsService(void *targetObj, void *commBuf)
+void pmCmd8SnvsService(void *targetObj, void *commBuf)
 {
 	uint8_t *pkt = (uint8_t *)commBuf;
 	uint8_t *payload = pkt + 0x40u;
@@ -510,7 +510,7 @@ int pmCmd8SnvsService(void *targetObj, void *commBuf)
 	(void)targetObj;
 	if (pmEnsureSnvsCryptoInitialized() != 0) {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_CRYPTO_FAILED;
-		return SCE_SBL_ERROR_PM_CRYPTO_FAILED;
+		return;
 	}
 
 	((uint8_t *)(void *)&counter)[0] = REG8(0xe0062240u);
@@ -525,7 +525,7 @@ int pmCmd8SnvsService(void *targetObj, void *commBuf)
 		status = pmBuildSnvsMacChallenge(counter, 0u, payload + 0x10u);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		break;
 
@@ -536,16 +536,16 @@ int pmCmd8SnvsService(void *targetObj, void *commBuf)
 		memset(payload + 0x40u, 0, 48u);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		if (sectorIdx != 0u) {
 			*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_INVALID_ARG;
-			return SCE_SBL_ERROR_PM_INVALID_ARG;
+			return;
 		}
 		status = pmReadSnvsSector0(payload + 8u, payload + 12u, sectorBuf);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		break;
 
@@ -556,7 +556,7 @@ int pmCmd8SnvsService(void *targetObj, void *commBuf)
 
 		if (s_pmAuthAuthorized == 0u && mode == 4u) {
 			*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_NOT_AUTHORIZED;
-			return SCE_SBL_ERROR_PM_NOT_AUTHORIZED;
+			return;
 		}
 		if (mode == 5u)
 			payload[8] &= (uint8_t)~1u;
@@ -566,19 +566,19 @@ int pmCmd8SnvsService(void *targetObj, void *commBuf)
 			payload[8] |= 1u;
 		else {
 			*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_INVALID_ARG;
-			return SCE_SBL_ERROR_PM_INVALID_ARG;
+			return;
 		}
 
 		status = pmWriteSnvsSector0(payload + 8u, payload + 12u, sectorBuf);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		status = pmWrapSnvsSectorReadResponse(counter, 0u, sectorBuf,
 				32u, payload + 0x10u);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		break;
 	}
@@ -589,22 +589,21 @@ int pmCmd8SnvsService(void *targetObj, void *commBuf)
 		counter = pmIncrementSnvsCounter(counter);
 		if (status != 0) {
 			*(int *)(void *)(pkt + 8u) = status;
-			return status;
+			return;
 		}
 		memset(payload + 0x40u, 0, 48u);
 		if (sectorIdx != 0u) {
 			*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_INVALID_ARG;
-			return SCE_SBL_ERROR_PM_INVALID_ARG;
+			return;
 		}
 		break;
 
 	default:
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_INVALID_ARG;
-		return SCE_SBL_ERROR_PM_INVALID_ARG;
+		return;
 	}
 
 	*(int *)(void *)(pkt + 8u) = 0;
-	return 0;
 }
 
 /* 0x80b67a (name ours) */
@@ -626,13 +625,15 @@ void pmAuthCtxDtorD2(PmAuthContext *ctx)
 }
 
 /* 0x80b688 (name ours) */
+__attribute__((noinline))
 void pmAuthCtxDtorD1(PmAuthContext *ctx)
 {
 	(void)ctx;
+	__asm__ volatile("" ::: "memory");
 }
 
 /* 0x80b68a (name ours; Command 3) */
-int pmCmd3Auth1Init(void *ctxPtr, void *commBuf)
+void pmCmd3Auth1Init(void *ctxPtr, void *commBuf)
 {
 	uint8_t *pkt = (uint8_t *)commBuf;
 	uint32_t keyId = *(const uint32_t *)(const void *)(pkt + 0x40u);
@@ -645,12 +646,10 @@ int pmCmd3Auth1Init(void *ctxPtr, void *commBuf)
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_CRYPTO_FAILED;
 	else
 		*(int *)(void *)(pkt + 8u) = 0;
-
-	return status;
 }
 
 /* 0x80b6d2 (name ours; Command 4) */
-int pmCmd4Auth1Challenge(void *ctxPtr, void *commBuf)
+void pmCmd4Auth1Challenge(void *ctxPtr, void *commBuf)
 {
 	PmAuthContext *ctx = (PmAuthContext *)ctxPtr;
 	uint8_t *pkt = (uint8_t *)commBuf;
@@ -671,16 +670,15 @@ int pmCmd4Auth1Challenge(void *ctxPtr, void *commBuf)
 		if (status == 0) {
 			memcpy(pkt + 0x48u, outBuf, 40u);
 			*(int *)(void *)(pkt + 8u) = 0;
-			return 0;
+			return;
 		}
 	}
 
 	*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_CRYPTO_FAILED;
-	return status;
 }
 
 /* 0x80b772 (name ours; Command 5) */
-int pmCmd5Auth1Verify(void *ctxPtr, void *commBuf)
+void pmCmd5Auth1Verify(void *ctxPtr, void *commBuf)
 {
 	PmAuthContext *ctx = (PmAuthContext *)ctxPtr;
 	uint8_t *pkt = (uint8_t *)commBuf;
@@ -694,12 +692,10 @@ int pmCmd5Auth1Verify(void *ctxPtr, void *commBuf)
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_VERIFY_FAILED;
 	else
 		*(int *)(void *)(pkt + 8u) = 0;
-
-	return status;
 }
 
 /* 0x80b7b8 (name ours; Command 6) */
-int pmCmd6Auth2Challenge(void *ctxPtr, void *commBuf)
+void pmCmd6Auth2Challenge(void *ctxPtr, void *commBuf)
 {
 	PmAuthContext *ctx = (PmAuthContext *)ctxPtr;
 	uint8_t *pkt = (uint8_t *)commBuf;
@@ -715,7 +711,7 @@ int pmCmd6Auth2Challenge(void *ctxPtr, void *commBuf)
 	if (subcmd == 4u) {
 		if (s_pmSessionEstablished == 0u) {
 			*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_NOT_AUTHORIZED;
-			return SCE_SBL_ERROR_PM_NOT_AUTHORIZED;
+			return;
 		}
 		status = pmBuildSubcmd4Challenge(outBuf, s_pmSessionKey,
 				ctx->sessionKey);
@@ -723,21 +719,20 @@ int pmCmd6Auth2Challenge(void *ctxPtr, void *commBuf)
 		status = pmBuildSubcmd6Challenge(outBuf, variant, ctx->sessionKey);
 	} else {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_INVALID_ARG;
-		return SCE_SBL_ERROR_PM_INVALID_ARG;
+		return;
 	}
 
 	if (status != 0) {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_CRYPTO_FAILED;
-		return status;
+		return;
 	}
 
 	memcpy(pkt + 0x48u, outBuf, 40u);
 	*(int *)(void *)(pkt + 8u) = 0;
-	return 0;
 }
 
 /* 0x80b860 (name ours; Command 7) */
-int pmCmd7Auth2Verify(void *ctxPtr, void *commBuf)
+void pmCmd7Auth2Verify(void *ctxPtr, void *commBuf)
 {
 	PmAuthContext *ctx = (PmAuthContext *)ctxPtr;
 	uint8_t *pkt = (uint8_t *)commBuf;
@@ -766,15 +761,12 @@ int pmCmd7Auth2Verify(void *ctxPtr, void *commBuf)
 		}
 		*(int *)(void *)(pkt + 8u) = status;
 	} else {
-		status = SCE_SBL_ERROR_PM_INVALID_ARG;
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_INVALID_ARG;
 	}
-
-	return status;
 }
 
 /* 0x80b902 (name ours; Command 9) */
-int pmCmd9RsaChallenge(void *ctxPtr, void *commBuf)
+void pmCmd9RsaChallenge(void *ctxPtr, void *commBuf)
 {
 	uint8_t *pkt = (uint8_t *)commBuf;
 	uint32_t subcmd = *(const uint32_t *)(const void *)(pkt + 0x40u);
@@ -784,7 +776,7 @@ int pmCmd9RsaChallenge(void *ctxPtr, void *commBuf)
 	(void)ctxPtr;
 	if (subcmd == 72u && s_pmSessionEstablished == 0u) {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_NOT_AUTHORIZED;
-		return SCE_SBL_ERROR_PM_NOT_AUTHORIZED;
+		return;
 	}
 
 	memset(pkt + 0x48u, 0, 260u);
@@ -801,21 +793,19 @@ int pmCmd9RsaChallenge(void *ctxPtr, void *commBuf)
 		rsaKey.exponentWords = 1u;
 	} else {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_INVALID_ARG;
-		return SCE_SBL_ERROR_PM_INVALID_ARG;
+		return;
 	}
 
-	status = pmBuildRsaChallenge((uint8_t)subcmd, pkt + 0x48u,
+	status = pmBuildRsaChallenge(subcmd, pkt + 0x48u,
 			s_pmRsaNonce, &rsaKey);
 	if (status != 0)
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_CRYPTO_FAILED;
 	else
 		*(int *)(void *)(pkt + 8u) = 0;
-
-	return status;
 }
 
 /* 0x80b9bc (name ours; Command 10) */
-int pmCmd10RsaVerify(void *ctxPtr, void *commBuf)
+void pmCmd10RsaVerify(void *ctxPtr, void *commBuf)
 {
 	uint8_t *pkt = (uint8_t *)commBuf;
 	uint32_t subcmd = *(const uint32_t *)(const void *)(pkt + 0x40u);
@@ -836,14 +826,14 @@ int pmCmd10RsaVerify(void *ctxPtr, void *commBuf)
 		rsaKey.exponentWords = 1u;
 	} else {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_INVALID_ARG;
-		return SCE_SBL_ERROR_PM_INVALID_ARG;
+		return;
 	}
 
-	status = pmVerifyRsaResponse((uint8_t)subcmd, pkt + 0x48u,
+	status = pmVerifyRsaResponse(subcmd, pkt + 0x48u,
 			s_pmRsaNonce, payload, &rsaKey);
 	if (status != 0) {
 		*(int *)(void *)(pkt + 8u) = SCE_SBL_ERROR_PM_VERIFY_FAILED;
-		return status;
+		return;
 	}
 
 	if (subcmd == 72u) {
@@ -856,8 +846,6 @@ int pmCmd10RsaVerify(void *ctxPtr, void *commBuf)
 	} else if (subcmd == 73u) {
 		*(int *)(void *)(pkt + 8u) = 0;
 	}
-
-	return status;
 }
 
 /* ============================================================================
@@ -912,8 +900,8 @@ int pmEnsureSnvsCryptoInitialized(void)
 		pmReadKeyringSlot32(0x503u, (uint32_t *)(void *)s_pmSnvsKey2);
 		pmReadKeyringSlot32(0x504u, (uint32_t *)(void *)s_pmSnvsKey3);
 		status = pmSnvsCipherInit(&s_pmSnvsCipher,
-				s_pmSnvsKey1, s_pmSnvsKey2, s_pmSnvsKey3,
-				128u, 128u);
+				s_pmSnvsKey1, s_pmSnvsKey2, 128u,
+				s_pmSnvsKey3, 128u);
 		if (status == 0)
 			s_pmSnvsInitialized = 1u;
 	}
@@ -1022,7 +1010,7 @@ int pmBuildSnvsMacChallenge(uint32_t counter, uint32_t sectorIdx,
 	outChallenge16[6] = (uint8_t)(counter >> 16);
 	outChallenge16[7] = (uint8_t)(counter >> 24);
 
-	for (i = 0u; i < 13u; i++)
+	for (i = 0u; i < 14u; i++)
 		sum = (uint16_t)(sum + outChallenge16[i]);
 	sum = (uint16_t)~sum;
 	outChallenge16[14] = (uint8_t)sum;
@@ -1054,7 +1042,7 @@ int pmVerifyAndUnwrapSnvsSectorWrite(uint32_t *inOutCounter,
 	int status;
 
 	if (inOutCounter == NULL || outSectorIdx == NULL ||
-	    outSectorData32 == NULL || inOutPacket48 == NULL ||
+	    inOutPacket48 == NULL || outSectorData32 == NULL ||
 	    sectorSize != 32u) {
 		return SCE_SBL_ERROR_INVALID_VALUE;
 	}
@@ -1070,7 +1058,7 @@ int pmVerifyAndUnwrapSnvsSectorWrite(uint32_t *inOutCounter,
 	if (status != 0)
 		return status;
 
-	for (i = 0u; i < 45u; i++)
+	for (i = 0u; i < 46u; i++)
 		sum = (uint16_t)(sum + inOutPacket48[i]);
 	sum = (uint16_t)~sum;
 	pktSum = (uint16_t)inOutPacket48[46] | ((uint16_t)inOutPacket48[47] << 8);
@@ -1102,12 +1090,14 @@ uint32_t pmIncrementSnvsCounter(uint32_t counter)
 }
 
 /* 0x80bef4 (name ours) */
+__attribute__((constructor))
 void pmStaticInitThunk(void)
 {
 	pmStaticInitOrDtor(1);
 }
 
 /* 0x80befa (name ours) */
+__attribute__((destructor))
 void pmStaticDtorThunk(void)
 {
 	pmStaticInitOrDtor(0);
@@ -1156,8 +1146,8 @@ void pmSnvsCipherDtorD1(PmSnvsCipher *c)
 
 /* 0x80bf56 (name ours) */
 int pmSnvsCipherInit(PmSnvsCipher *c, const uint8_t *dataKey,
-		const uint8_t *tweakKey, const uint8_t *cmacKey,
-		uint32_t dataKeyBits, uint32_t cmacKeyBits)
+		const uint8_t *tweakKey, uint32_t dataKeyBits,
+		const uint8_t *cmacKey, uint32_t cmacKeyBits)
 {
 	if (dataKey == NULL || tweakKey == NULL || cmacKey == NULL)
 		return SCE_SBL_ERROR_INVALID_VALUE;
@@ -1206,6 +1196,7 @@ int pmFormatSectorTweak(const PmSnvsCipher *c, uint32_t sectorIdx,
 		uint64_t *outTweak16)
 {
 	uint64_t val;
+	uint64_t tmp;
 
 	(void)c;
 	if (outTweak16 == NULL)
@@ -1213,7 +1204,8 @@ int pmFormatSectorTweak(const PmSnvsCipher *c, uint32_t sectorIdx,
 
 	memset(outTweak16, 0, 16u);
 	val = (uint64_t)sectorIdx << 1;
-	le64tohSm(outTweak16, &val);
+	le64tohSm(&tmp, &val);
+	*outTweak16 = tmp;
 	return 0;
 }
 
@@ -1247,8 +1239,8 @@ void pmSnvsCipherNoop1(void)
 }
 
 /* 0x80c13a (name ours) */
-int pmXtsDecryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
-		const uint8_t *tweakIv, uint32_t keyBits, uint32_t sectorBytes,
+int pmXtsDecryptSector(const uint8_t *tweakIv, const uint8_t *dataKey,
+		const uint8_t *tweakKey, uint32_t keyBits, uint32_t sectorBytes,
 		const uint8_t *src, uint8_t *dst)
 {
 	uint32_t bmCtrl[2];
@@ -1258,7 +1250,7 @@ int pmXtsDecryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
 	uint32_t offset = 0u;
 	uint32_t i;
 
-	if (sectorBytes < 16u)
+	if (sectorBytes < 17u)
 		return -1;
 
 	bigmacInitChannel0(bmCtrl);
@@ -1371,18 +1363,22 @@ int pmXtsDecryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
 		uint32_t wordsPerSector, const uint8_t *src, uint8_t *dst)
 {
 	uint8_t curTweak[16];
-	uint32_t sectorBytes = wordsPerSector << 4;
-	uint32_t numSectors = (totalBytes / sectorBytes) +
-			      ((totalBytes % sectorBytes) != 0u ? 1u : 0u);
+	uint32_t sectorBytes;
+	uint32_t quot;
+	uint32_t numSectors;
 	uint32_t remBytes = totalBytes;
 	uint32_t offset = 0u;
 	uint32_t i;
 
 	memcpy(curTweak, tweakIv, 16u);
+	sectorBytes = wordsPerSector << 4;
+	quot = totalBytes / sectorBytes;
+	__asm__ volatile("" : "+r"(quot));
+	numSectors = quot + ((totalBytes % sectorBytes) != 0u ? 1u : 0u);
 	for (i = 0u; i < numSectors; i++) {
 		uint32_t chunk = (i == numSectors - 1u) ? remBytes : sectorBytes;
 
-		pmXtsDecryptSector(tweakKey, dataKey, curTweak, keyBits,
+		pmXtsDecryptSector(curTweak, dataKey, tweakKey, keyBits,
 				chunk, src + offset, dst + offset);
 		offset += chunk;
 		pmIncrementTweak128(curTweak, 16u);
@@ -1477,7 +1473,7 @@ int pmWrapSnvsSectorReadResponse(uint32_t counter, uint32_t sectorIdx,
 	outPacket48[7] = (uint8_t)(counter >> 24);
 	memcpy(outPacket48 + 14u, sectorData32, 32u);
 
-	for (i = 0u; i < 45u; i++)
+	for (i = 0u; i < 46u; i++)
 		sum = (uint16_t)(sum + outPacket48[i]);
 	sum = (uint16_t)~sum;
 	outPacket48[46] = (uint8_t)sum;
@@ -1521,7 +1517,7 @@ int pmVerifySnvsCommitPacket(uint32_t *inOutCounter, uint32_t *outSectorIdx,
 	if (status != 0)
 		return status;
 
-	for (i = 0u; i < 13u; i++)
+	for (i = 0u; i < 14u; i++)
 		sum = (uint16_t)(sum + inOutPacket16[i]);
 	sum = (uint16_t)~sum;
 	pktSum = (uint16_t)inOutPacket16[14] | ((uint16_t)inOutPacket16[15] << 8);
@@ -1566,8 +1562,8 @@ int pmSnvsEncryptSectors(const PmSnvsCipher *c, const void *src,
 }
 
 /* 0x80c8d8 (name ours) */
-int pmXtsEncryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
-		const uint8_t *tweakIv, uint32_t keyBits, uint32_t sectorBytes,
+int pmXtsEncryptSector(const uint8_t *tweakIv, const uint8_t *dataKey,
+		const uint8_t *tweakKey, uint32_t keyBits, uint32_t sectorBytes,
 		const uint8_t *src, uint8_t *dst)
 {
 	uint32_t bmCtrl[2];
@@ -1576,7 +1572,7 @@ int pmXtsEncryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
 	uint32_t offset = 0u;
 	uint32_t i;
 
-	if (sectorBytes < 16u)
+	if (sectorBytes < 17u)
 		return -1;
 
 	bigmacInitChannel0(bmCtrl);
@@ -1648,18 +1644,22 @@ int pmXtsEncryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
 		uint32_t wordsPerSector, const uint8_t *src, uint8_t *dst)
 {
 	uint8_t curTweak[16];
-	uint32_t sectorBytes = wordsPerSector << 4;
-	uint32_t numSectors = (totalBytes / sectorBytes) +
-			      ((totalBytes % sectorBytes) != 0u ? 1u : 0u);
+	uint32_t sectorBytes;
+	uint32_t quot;
+	uint32_t numSectors;
 	uint32_t remBytes = totalBytes;
 	uint32_t offset = 0u;
 	uint32_t i;
 
 	memcpy(curTweak, tweakIv, 16u);
+	sectorBytes = wordsPerSector << 4;
+	quot = totalBytes / sectorBytes;
+	__asm__ volatile("" : "+r"(quot));
+	numSectors = quot + ((totalBytes % sectorBytes) != 0u ? 1u : 0u);
 	for (i = 0u; i < numSectors; i++) {
 		uint32_t chunk = (i == numSectors - 1u) ? remBytes : sectorBytes;
 
-		pmXtsEncryptSector(tweakKey, dataKey, curTweak, keyBits,
+		pmXtsEncryptSector(curTweak, dataKey, tweakKey, keyBits,
 				chunk, src + offset, dst + offset);
 		offset += chunk;
 		pmIncrementTweak128(curTweak, 16u);
@@ -1950,6 +1950,7 @@ int pmClearKeySlot(uint32_t keyId, uint32_t variant)
 		return status;
 
 	slot = (keyId == 6u && variant != 1u) ? 14u : keyId;
+	__asm__ volatile("" : "+r"(slot));
 	if (slot > 15u)
 		return (int)0x800f0022u;
 	if (s_pmKeyTable[slot] == NULL)
@@ -2041,7 +2042,7 @@ int pmSha256HeaderAndNonce(const uint8_t *hdr4, const uint8_t *nonce32,
 }
 
 /* 0x80d1e6 (name ours) */
-int pmBuildRsaChallenge(uint8_t subcmd, uint8_t *out260,
+int pmBuildRsaChallenge(uint32_t subcmd, uint8_t *out260,
 		uint8_t *outServerNonce16, const BignumPublicKey *rsaKey)
 {
 	if (out260 == NULL || outServerNonce16 == NULL ||
@@ -2050,7 +2051,7 @@ int pmBuildRsaChallenge(uint8_t subcmd, uint8_t *out260,
 	}
 
 	out260[0] = 64u;
-	out260[1] = subcmd;
+	out260[1] = (uint8_t)subcmd;
 	out260[2] = 1u;
 	out260[3] = 0u;
 
@@ -2081,7 +2082,7 @@ int pmBuildRsaChallenge(uint8_t subcmd, uint8_t *out260,
 }
 
 /* 0x80d2b6 (name ours) */
-int pmVerifyRsaResponseNoOut(uint8_t subcmd, const uint8_t *in260,
+int pmVerifyRsaResponseNoOut(uint32_t subcmd, const uint8_t *in260,
 		const uint8_t *expectedNonce16, const BignumPublicKey *rsaKey)
 {
 	uint8_t buf[260];
@@ -2118,7 +2119,7 @@ int pmVerifyRsaResponseNoOut(uint8_t subcmd, const uint8_t *in260,
 }
 
 /* 0x80d3ba (name ours) */
-int pmVerifyRsaResponse(uint8_t subcmd, const uint8_t *in260,
+int pmVerifyRsaResponse(uint32_t subcmd, const uint8_t *in260,
 		const uint8_t *expectedNonce16, uint8_t *outPayload16,
 		const BignumPublicKey *rsaKey)
 {
@@ -2280,8 +2281,9 @@ int pmGetRandomNonZeroBytes(uint8_t *dst, uint32_t len)
 
 		for (i = 0u; i < 4u; i++) {
 			if (bytes[i] != 0u) {
-				dst[outIdx++] = bytes[i];
+				dst[outIdx] = bytes[i];
 				len--;
+				outIdx++;
 				if (len == 0u)
 					return 0;
 			}

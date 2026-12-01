@@ -67,20 +67,20 @@ int pmRegisterSimpleHook(SmServiceContext *srvCtx, uint32_t cmdId,
 int pmRegisterCtxHook(SmServiceContext *srvCtx, uint32_t cmdId,
 		PmAuthContext *authCtx, const SmMemberFnPtr *fnPtr,
 		SmServiceHookNode **outNode);
-int pmCmd1GetProductMode(void *targetObj, void *commBuf);
-int pmCmd2SetProductMode(void *targetObj, void *commBuf);
-int pmCmd8SnvsService(void *targetObj, void *commBuf);
+void pmCmd1GetProductMode(void *targetObj, void *commBuf);
+void pmCmd2SetProductMode(void *targetObj, void *commBuf);
+void pmCmd8SnvsService(void *targetObj, void *commBuf);
 void pmAuthCtxInitC2(PmAuthContext *ctx);
 void pmAuthCtxInitC1(PmAuthContext *ctx);
 void pmAuthCtxDtorD2(PmAuthContext *ctx);
 void pmAuthCtxDtorD1(PmAuthContext *ctx);
-int pmCmd3Auth1Init(void *ctxPtr, void *commBuf);
-int pmCmd4Auth1Challenge(void *ctxPtr, void *commBuf);
-int pmCmd5Auth1Verify(void *ctxPtr, void *commBuf);
-int pmCmd6Auth2Challenge(void *ctxPtr, void *commBuf);
-int pmCmd7Auth2Verify(void *ctxPtr, void *commBuf);
-int pmCmd9RsaChallenge(void *ctxPtr, void *commBuf);
-int pmCmd10RsaVerify(void *ctxPtr, void *commBuf);
+void pmCmd3Auth1Init(void *ctxPtr, void *commBuf);
+void pmCmd4Auth1Challenge(void *ctxPtr, void *commBuf);
+void pmCmd5Auth1Verify(void *ctxPtr, void *commBuf);
+void pmCmd6Auth2Challenge(void *ctxPtr, void *commBuf);
+void pmCmd7Auth2Verify(void *ctxPtr, void *commBuf);
+void pmCmd9RsaChallenge(void *ctxPtr, void *commBuf);
+void pmCmd10RsaVerify(void *ctxPtr, void *commBuf);
 int pmCheckKeyId(uint32_t keyId);
 void pmReadKeyringSlot32(uint32_t slotIndex, uint32_t *outWords8);
 void pmStaticInitOrDtor(int isInit);
@@ -106,16 +106,16 @@ void pmSnvsCipherCtorC2(PmSnvsCipher *c);
 void pmSnvsCipherCtorC1(PmSnvsCipher *c);
 void pmSnvsCipherDtorD1(PmSnvsCipher *c);
 int pmSnvsCipherInit(PmSnvsCipher *c, const uint8_t *dataKey,
-		const uint8_t *tweakKey, const uint8_t *cmacKey,
-		uint32_t dataKeyBits, uint32_t cmacKeyBits);
+		const uint8_t *tweakKey, uint32_t dataKeyBits,
+		const uint8_t *cmacKey, uint32_t cmacKeyBits);
 int pmSnvsSignRecordCmac(const PmSnvsCipher *c, uint8_t *inOutRec32);
 int pmFormatSectorTweak(const PmSnvsCipher *c, uint32_t sectorIdx,
 		uint64_t *outTweak16);
 int pmSnvsDecryptSectors(const PmSnvsCipher *c, const void *src,
 		void *dst, uint32_t totalBytes, uint32_t startSector);
 void pmSnvsCipherNoop1(void);
-int pmXtsDecryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
-		const uint8_t *tweakIv, uint32_t keyBits, uint32_t sectorBytes,
+int pmXtsDecryptSector(const uint8_t *tweakIv, const uint8_t *dataKey,
+		const uint8_t *tweakKey, uint32_t keyBits, uint32_t sectorBytes,
 		const uint8_t *src, uint8_t *dst);
 int pmIncrementTweak128(uint8_t *tweak, uint32_t len);
 int pmXtsDecryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
@@ -133,8 +133,8 @@ int pmVerifySnvsCommitPacket(uint32_t *inOutCounter, uint32_t *outSectorIdx,
 		uint8_t *inOutPacket16);
 int pmSnvsEncryptSectors(const PmSnvsCipher *c, const void *src,
 		void *dst, uint32_t totalBytes, uint32_t startSector);
-int pmXtsEncryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
-		const uint8_t *tweakIv, uint32_t keyBits, uint32_t sectorBytes,
+int pmXtsEncryptSector(const uint8_t *tweakIv, const uint8_t *dataKey,
+		const uint8_t *tweakKey, uint32_t keyBits, uint32_t sectorBytes,
 		const uint8_t *src, uint8_t *dst);
 int pmXtsEncryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
 		const uint8_t *tweakKey, uint32_t keyBits, uint32_t totalBytes,
@@ -157,11 +157,11 @@ int pmGetRandomBytes(uint8_t *dst, uint32_t len);
 int pmValidatePkcs1Padding(const uint8_t *buf260);
 int pmSha256HeaderAndNonce(const uint8_t *hdr4, const uint8_t *nonce32,
 		uint8_t *outDigest32);
-int pmBuildRsaChallenge(uint8_t subcmd, uint8_t *out260,
+int pmBuildRsaChallenge(uint32_t subcmd, uint8_t *out260,
 		uint8_t *outServerNonce16, const BignumPublicKey *rsaKey);
-int pmVerifyRsaResponseNoOut(uint8_t subcmd, const uint8_t *in260,
+int pmVerifyRsaResponseNoOut(uint32_t subcmd, const uint8_t *in260,
 		const uint8_t *expectedNonce16, const BignumPublicKey *rsaKey);
-int pmVerifyRsaResponse(uint8_t subcmd, const uint8_t *in260,
+int pmVerifyRsaResponse(uint32_t subcmd, const uint8_t *in260,
 		const uint8_t *expectedNonce16, uint8_t *outPayload16,
 		const BignumPublicKey *rsaKey);
 int pmBuildSubcmd6Challenge(uint8_t *out40, uint32_t variant,

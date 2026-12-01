@@ -533,17 +533,59 @@ static int bigmacHashUpdateBlock(uint32_t hashAlgo, CfHmacContext *ctx,
 }
 
 /* (name ours) */
-int bigmacSha256Init(CfHmacContext *ctx)
+static int bigmacHashInit(uint32_t hashAlgo, CfHmacContext *ctx,
+		uint32_t unused)
 {
 	uint32_t i;
 
+	(void)hashAlgo;
+	(void)unused;
 	ctx->state = 0u;
 	for (i = 0u; i < 32u; i++)
 		ctx->digest[i] = 0u;
 	for (i = 0u; i < 64u; i++)
 		ctx->blockBuf[i] = 0u;
 	ctx->bufUsed = 0u;
+	for (i = 0u; i < 64u; i++)
+		ctx->blockBuf[i] = 0u;
 	return 0;
+}
+
+/* (name ours) */
+static int bigmacHashExtractDigest(uint32_t hashAlgo, uint8_t *outDigest,
+		const CfHmacContext *ctx, const uint32_t *bmCtrl)
+{
+	static const uint32_t s_hashDigestSizes[3] = { 20u, 28u, 32u };
+	uint32_t digestSizes[3];
+	uint32_t len;
+	uint32_t i;
+
+	(void)bmCtrl;
+	memcpy(digestSizes, s_hashDigestSizes, sizeof(digestSizes));
+	len = digestSizes[hashAlgo];
+	for (i = 0u; i < len; i++)
+		outDigest[i] = ctx->digest[i];
+	return 0;
+}
+
+/* (name ours) */
+int bigmacSha256Init(CfHmacContext *ctx)
+{
+	return bigmacHashInit(2u, ctx, 0u);
+}
+
+/* (name ours) */
+int bigmacSha256Block(CfHmacContext *ctx, const void *src, uint32_t size,
+		uint32_t isFinal)
+{
+	uint32_t bmCtrl[2];
+	int status;
+
+	bigmacInitChannel0(bmCtrl);
+	status = bigmacHashStartHw(2u, ctx, src, size, isFinal, bmCtrl);
+	if (status == 0)
+		status = bigmacWaitChannelDone(bmCtrl);
+	return status;
 }
 
 /* (name ours) */
@@ -574,17 +616,7 @@ int bigmacSha256Update(CfHmacContext *ctx, const void *data, uint32_t size,
 /* (name ours) */
 int bigmacSha256Final(void *outDigest32, const CfHmacContext *ctx)
 {
-	static const uint32_t s_hashDigestSizes[3] = { 20u, 28u, 32u };
-	uint32_t digestSizes[3];
-	uint8_t *out = (uint8_t *)outDigest32;
-	uint32_t len;
-	uint32_t i;
-
-	memcpy(digestSizes, s_hashDigestSizes, sizeof(digestSizes));
-	len = digestSizes[2];
-	for (i = 0u; i < len; i++)
-		out[i] = ctx->digest[i];
-	return 0;
+	return bigmacHashExtractDigest(2u, (uint8_t *)outDigest32, ctx, NULL);
 }
 #endif
 
