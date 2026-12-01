@@ -1,5 +1,6 @@
 # os0:sm/update_service_sm.self (SceSblUpdateServiceSm), a secure module. See ../Makefile.
 MODULE := update_service_sm
+EXTRA_CFLAGS := -DSM_NO_SHA256_STREAM
 SOURCES := \
 	update_service_sm.c \
 	../aimgr.c \

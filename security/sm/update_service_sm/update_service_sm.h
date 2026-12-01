@@ -295,16 +295,16 @@ void pmSnvsCipherCtorC2(PmSnvsCipher *c);
 void pmSnvsCipherCtorC1(PmSnvsCipher *c);
 void pmSnvsCipherDtorD1(PmSnvsCipher *c);
 int pmSnvsCipherInit(PmSnvsCipher *c, const uint8_t *dataKey,
-		const uint8_t *tweakKey, const uint8_t *cmacKey,
-		uint32_t dataKeyBits, uint32_t cmacKeyBits);
+		const uint8_t *tweakKey, uint32_t dataKeyBits,
+		const uint8_t *cmacKey, uint32_t cmacKeyBits);
 int pmSnvsSignRecordCmac(const PmSnvsCipher *c, uint8_t *inOutRec32);
 int pmFormatSectorTweak(const PmSnvsCipher *c, uint32_t sectorIdx,
 		uint64_t *outTweak16);
 int pmSnvsDecryptSectors(const PmSnvsCipher *c, const void *src,
 		void *dst, uint32_t totalBytes, uint32_t startSector);
 void pmSnvsCipherNoop1(void);
-int pmXtsDecryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
-		const uint8_t *tweakIv, uint32_t keyBits, uint32_t sectorBytes,
+int pmXtsDecryptSector(const uint8_t *tweakIv, const uint8_t *dataKey,
+		const uint8_t *tweakKey, uint32_t keyBits, uint32_t sectorBytes,
 		const uint8_t *src, uint8_t *dst);
 int pmIncrementTweak128(uint8_t *tweak, uint32_t len);
 int pmXtsDecryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
@@ -322,8 +322,8 @@ int pmVerifySnvsCommitPacket(uint32_t *inOutCounter, uint32_t *outSectorIdx,
 		uint8_t *inOutPacket16);
 int pmSnvsEncryptSectors(const PmSnvsCipher *c, const void *src,
 		void *dst, uint32_t totalBytes, uint32_t startSector);
-int pmXtsEncryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
-		const uint8_t *tweakIv, uint32_t keyBits, uint32_t sectorBytes,
+int pmXtsEncryptSector(const uint8_t *tweakIv, const uint8_t *dataKey,
+		const uint8_t *tweakKey, uint32_t keyBits, uint32_t sectorBytes,
 		const uint8_t *src, uint8_t *dst);
 int pmXtsEncryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
 		const uint8_t *tweakKey, uint32_t keyBits, uint32_t totalBytes,
@@ -424,13 +424,13 @@ int spkgCheckExtHeaderMagic(SpkgVerifier *v, const SpkgExtHeader *extHdr);
 int spkgCheckMinVersionFloor(SpkgVerifier *v, const SpkgExtHeader *extHdr);
 int spkgCheckExtHeaderField30(SpkgVerifier *v, const SpkgExtHeader *extHdr);
 int spkgFindRangeEntry(const SceSmRangeEntry *entries, uint32_t count,
-		const uint64_t *targetOffset, uint32_t *outIdx,
+		uint64_t targetOffset, uint32_t *outIdx,
 		uint32_t *outAccumLow, uint64_t *outInEntryOffset);
 int spkgReadSegmentCallback(const uint64_t *offset, uint32_t size,
 		uint64_t *outSrcAddr, uint64_t *outDstAddr,
 		uint32_t *outChunk, uint32_t *outFlag, void *arg);
 int spkgCopyFromScatterEntries(const SceSmRangeEntry *entries, uint32_t count,
-		uintptr_t dstAddr, const uint64_t *offset, uint32_t size,
+		uintptr_t dstAddr, uint64_t offset, uint32_t size,
 		uint32_t *outRead);
 int spkgReadHeaderCallback(uintptr_t dstAddr, const uint64_t *offset,
 		uint32_t size, uint32_t *outRead, void *arg);
@@ -440,7 +440,7 @@ int spkgValidateUnencryptedHeaders(SpkgVerifier *v, SpkgVerifyRequest *req);
 int spkgVerifierPrepare(SpkgVerifier *v, SpkgVerifyRequest *req);
 int spkgCheckTargetCompatibility(SpkgVerifier *v, const SpkgExtHeader *extHdr);
 int spkgLookupHardwareRevEntry(SpkgVerifier *v, uint32_t *outIdx);
-uint32_t spkgGetHardwareAttrMask(SpkgVerifier *v, uint32_t idx);
+uint32_t spkgGetHardwareAttrMask(SpkgVerifier *v, int idx);
 int spkgIsVersionBelowHwMin(SpkgVerifier *v, uint32_t pkgType,
 		uint32_t pkgVer, uint32_t defaultMinVer);
 int spkgCheckPkgVersionAndChassis(SpkgVerifier *v, const SpkgExtHeader *extHdr);

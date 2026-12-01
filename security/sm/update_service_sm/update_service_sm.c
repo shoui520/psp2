@@ -26,16 +26,12 @@
  * .rodata & .data Constants and Keys (0x8124c0..0x813c5c)
  * ============================================================================ */
 
-static const uintptr_t s_updHookVtable[4] = {
-	0u,
-	0u,
+static const uintptr_t s_updHookVtable[2] = {
 	(uintptr_t)updHookInvoke,
 	0u,
 };
 
-static const uintptr_t s_updBaseHookVtable[4] __attribute__((used)) = {
-	0u,
-	0u,
+static const uintptr_t s_updBaseHookVtable[2] __attribute__((used)) = {
 	(uintptr_t)__cxa_pure_virtual,
 	0u,
 };
@@ -867,7 +863,7 @@ static const uint8_t s_pmSubcmd4Magic[16] = {
 };
 
 /* 0x813ab8: Key slot pointer table (only slot 15 populated) */
-static uint8_t *s_pmKeyTable[16] = {
+uint8_t *s_pmKeyTable[16] = {
 	[15] = s_pmKeyEntry15,
 };
 
@@ -878,7 +874,7 @@ static PmAesEcbFn s_pmXtsEcbSecondFn;
 
 /* 0x812d5c: Update list HMAC-SHA256 key table (1-based index 1..10) */
 static const uint8_t * const s_updListHmacKeyTable[11] = {
-	(const uint8_t *)(uintptr_t)10u,
+	NULL,
 	s_updListHmacKeys[0],
 	s_updListHmacKeys[1],
 	s_updListHmacKeys[2],
@@ -891,8 +887,8 @@ static const uint8_t * const s_updListHmacKeyTable[11] = {
 	s_updListHmacKeys[9],
 };
 
-/* 0x812d88: SCESLB2 magic */
-static const char s_updSlb2Magic[8] = "SCESLB2";
+/* 0x812d88: SCEUF magic */
+static const char s_updSlb2Magic[8] = "SCEUF";
 
 /* 0x813010: UpdListVerifier vtable */
 static const uintptr_t s_updListVerifierVtable[4] = {
@@ -902,9 +898,9 @@ static const uintptr_t s_updListVerifierVtable[4] = {
 	(uintptr_t)updListVerifierDtorD0,
 };
 
-/* 0x813020 & 0x813028: ENC IS / ENC ID package magic strings */
-static const char s_updEncIsMagic[8] = "ENC IS";
-static const char s_updEncIdMagic[8] = "ENC ID";
+/* 0x813020 & 0x813028: SCEWM / SCEAS package magic strings */
+static const char s_updEncIsMagic[8] = "SCEWM";
+static const char s_updEncIdMagic[8] = "SCEAS";
 
 /* 0x813030: SpkgVerifier vtable */
 static const uintptr_t s_spkgVerifierVtable[4] = {
@@ -1163,19 +1159,44 @@ static uint8_t s_updEncIsWorkBuf[0x1000];
 /* 0x81a7e0: 8192-byte SPKG Certified File header buffer */
 static uint8_t s_spkgHdrBuf[0x2000] __attribute__((aligned(16)));
 
-static void (* const s_updInitArray[])(void)
-	__attribute__((section(".ctors"), used)) = {
-	updListStaticInitThunk,
-	spkgStaticInitThunk,
-	pmStaticInitThunk,
-};
+static inline __attribute__((always_inline)) int updValidateArmRangeImpl(
+		uint32_t addr, uint32_t size)
+{
+	union {
+		uint8_t b[4];
+		uint32_t w;
+	} dramSize;
 
-static void (* const s_updFiniArray[])(void)
-	__attribute__((section(".dtors"), used)) = {
-	updListStaticDtorThunk,
-	spkgStaticDtorThunk,
-	pmStaticDtorThunk,
-};
+	dramSize.b[0] = REG8(0xe0062260u);
+	dramSize.b[1] = REG8(0xe0062261u);
+	dramSize.b[2] = REG8(0xe0062262u);
+	dramSize.b[3] = REG8(0xe0062263u);
+
+	if (addr >= 0x40200000u) {
+		uint64_t dramEnd = (uint64_t)dramSize.w + 0x40000000ULL;
+
+		if ((uint64_t)addr < dramEnd) {
+			uint64_t reqEnd = (uint64_t)addr + (uint64_t)size;
+
+			if (reqEnd <= dramEnd)
+				return 1;
+		}
+	} else if (addr <= 0x1effffffu) {
+		return 0;
+	}
+
+	if (addr <= 0x1f007fffu) {
+		uint32_t reqEnd = addr + size;
+
+		if (reqEnd >= size && reqEnd <= 0x1f008000u)
+			return 1;
+	} else if (addr >= 0x1f840000u && addr <= 0x1f85ffffu) {
+		uint32_t reqEnd = addr + size;
+
+		return (reqEnd >= size && reqEnd <= 0x1f860000u);
+	}
+	return 0;
+}
 
 /* ============================================================================
  * Service Entry & Top-Level Command Handlers (0x80b09c..0x80bea1)
@@ -1186,75 +1207,75 @@ int sm_main(void)
 {
 	SmServiceContext srvCtx;
 	SmServiceHookNode *nodes[13];
-	void (*fn)(void *);
+	void (*fns[13])(void *);
 	int status = SCE_SBL_ERROR_UPD_INVALID_VALUE;
 
 	smHeapInit(s_updHeapPool, sizeof(s_updHeapPool));
 	smSrvInit(&srvCtx);
 
-	fn = updCmdVerifyUpdateList;
+	fns[0] = updCmdVerifyUpdateList;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_VERIFY_UPDATE_LIST,
-			&fn, &nodes[0]) != 0)
+			&fns[0], &nodes[0]) != 0)
 		goto cleanup;
 
-	fn = updCmdCheckEntryInUpdateList;
+	fns[1] = updCmdCheckEntryInUpdateList;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_CHECK_UPDATE_ENTRY,
-			&fn, &nodes[1]) != 0)
+			&fns[1], &nodes[1]) != 0)
 		goto cleanup;
 
-	fn = updCmdVerifyEncIs;
+	fns[2] = updCmdVerifyEncIs;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_VERIFY_ENC_IS,
-			&fn, &nodes[2]) != 0)
+			&fns[2], &nodes[2]) != 0)
 		goto cleanup;
 
-	fn = updCmdVerifyEncId;
+	fns[3] = updCmdVerifyEncId;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_VERIFY_ENC_ID,
-			&fn, &nodes[3]) != 0)
+			&fns[3], &nodes[3]) != 0)
 		goto cleanup;
 
-	fn = spkgCmdVerifyHeaderAndSegments;
+	fns[4] = spkgCmdVerifyHeaderAndSegments;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_VERIFY_SPKG,
-			&fn, &nodes[4]) != 0)
+			&fns[4], &nodes[4]) != 0)
 		goto cleanup;
 
-	fn = updCmdDmaCopyScatterList;
+	fns[5] = updCmdDmaCopyScatterList;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_DMA_COPY_SCATTER,
-			&fn, &nodes[5]) != 0)
+			&fns[5], &nodes[5]) != 0)
 		goto cleanup;
 
-	fn = updCmdSnvsWriteSectors;
+	fns[6] = updCmdSnvsWriteSectors;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_SNVS_WRITE_SECTORS,
-			&fn, &nodes[6]) != 0)
+			&fns[6], &nodes[6]) != 0)
 		goto cleanup;
 
-	fn = updCmdSnvsReadSectors;
+	fns[7] = updCmdSnvsReadSectors;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_SNVS_READ_SECTORS,
-			&fn, &nodes[7]) != 0)
+			&fns[7], &nodes[7]) != 0)
 		goto cleanup;
 
-	fn = updCmdSnvsWriteStatus;
+	fns[8] = updCmdSnvsWriteStatus;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_SNVS_WRITE_STATUS,
-			&fn, &nodes[8]) != 0)
+			&fns[8], &nodes[8]) != 0)
 		goto cleanup;
 
-	fn = updCmdSnvsReadStatus;
+	fns[9] = updCmdSnvsReadStatus;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_SNVS_READ_STATUS,
-			&fn, &nodes[9]) != 0)
+			&fns[9], &nodes[9]) != 0)
 		goto cleanup;
 
-	fn = updCmdSnvsSectorProtocol;
+	fns[10] = updCmdSnvsSectorProtocol;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_SNVS_SECTOR_PROTOCOL,
-			&fn, &nodes[10]) != 0)
+			&fns[10], &nodes[10]) != 0)
 		goto cleanup;
 
-	fn = updCmdSnvsHeaderProtocol;
+	fns[11] = updCmdSnvsHeaderProtocol;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_SNVS_HEADER_PROTOCOL,
-			&fn, &nodes[11]) != 0)
+			&fns[11], &nodes[11]) != 0)
 		goto cleanup;
 
-	fn = updCmdAuthKeySlot15;
+	fns[12] = updCmdAuthKeySlot15;
 	if (updRegisterSimpleHook(&srvCtx, SCE_SBL_UPD_CMD_AUTH_KEYSLOT_15,
-			&fn, &nodes[12]) != 0)
+			&fns[12], &nodes[12]) != 0)
 		goto cleanup;
 
 	status = smSrvRunLoop(&srvCtx);
@@ -1277,6 +1298,7 @@ int updRegisterSimpleHook(SmServiceContext *srvCtx, uint32_t cmdId,
 		void (**fnPtr)(void *), SmServiceHookNode **outNode)
 {
 	SmServiceHookNode *node;
+	void *hookObj;
 
 	*outNode = NULL;
 	node = smSrvAllocNode(srvCtx);
@@ -1285,8 +1307,10 @@ int updRegisterSimpleHook(SmServiceContext *srvCtx, uint32_t cmdId,
 
 	node->cmdId = cmdId;
 	node->next = NULL;
-	if (&node->vtable != NULL) {
-		node->vtable = &s_updHookVtable[2];
+	hookObj = (void *)&node->vtable;
+	__asm__ volatile("" : "+r"(hookObj));
+	if (hookObj != NULL) {
+		node->vtable = s_updHookVtable;
 		node->handler = (void *)*fnPtr;
 	}
 	*outNode = node;
@@ -1359,7 +1383,7 @@ void updCmdVerifyEncIs(void *commBuf)
 	if (status != 0)
 		goto free_buf;
 
-	nonceBuf = (uint8_t *)(((uintptr_t)nonceStorage + 63u) & ~(uintptr_t)63u);
+	nonceBuf = (uint8_t *)(((uintptr_t)nonceStorage + 64u) & ~(uintptr_t)63u);
 	memcpy(nonceBuf, pkt + 0x48u, 32u);
 
 	if (*(const uint32_t *)(const void *)(pkgBuf + 0x14u) != 1u) {
@@ -1409,7 +1433,7 @@ void updCmdVerifyEncId(void *commBuf)
 	if (status != 0)
 		goto free_buf;
 
-	nonceBuf = (uint8_t *)(((uintptr_t)nonceStorage + 63u) & ~(uintptr_t)63u);
+	nonceBuf = (uint8_t *)(((uintptr_t)nonceStorage + 64u) & ~(uintptr_t)63u);
 	memcpy(nonceBuf, pkt + 0x48u, 32u);
 
 	if (*(const uint32_t *)(const void *)(pkgBuf + 0x10u) != 1u) {
@@ -1435,12 +1459,14 @@ done:
 }
 
 /* 0x80b544 (name ours) */
+__attribute__((constructor))
 void updListStaticInitThunk(void)
 {
 	updListStaticInitOrDtor(1);
 }
 
 /* 0x80b54a (name ours) */
+__attribute__((destructor))
 void updListStaticDtorThunk(void)
 {
 	updListStaticInitOrDtor(0);
@@ -1470,12 +1496,14 @@ void spkgCmdVerifyHeaderAndSegments(void *commBuf)
 }
 
 /* 0x80b5ac (name ours) */
+__attribute__((constructor))
 void spkgStaticInitThunk(void)
 {
 	spkgStaticInitOrDtor(1);
 }
 
 /* 0x80b5b2 (name ours) */
+__attribute__((destructor))
 void spkgStaticDtorThunk(void)
 {
 	spkgStaticInitOrDtor(0);
@@ -1484,7 +1512,7 @@ void spkgStaticDtorThunk(void)
 /* 0x80b5b8 (name ours) */
 int updDmaValidateArmRange(uint32_t addr, uint32_t size)
 {
-	return spkgValidateArmRange(addr, size);
+	return updValidateArmRangeImpl(addr, size);
 }
 
 /* 0x80b68c (name ours) */
@@ -1728,17 +1756,6 @@ void updCmdSnvsSectorProtocol(void *commBuf)
 	savedCounter = hwCounter;
 	memset(s_pmSnvsScratch, 0, sizeof(s_pmSnvsScratch));
 
-	if (op == 0u) {
-		status = pmBuildSnvsMacChallenge(hwCounter, sectorIdx,
-				pkt + 0x68u);
-		if (status != 0) {
-			*(int *)(void *)(pkt + 8u) = status;
-			return;
-		}
-		*(int *)(void *)(pkt + 8u) = 0;
-		return;
-	}
-
 	if (op == 1u) {
 		status = pmVerifyAndUnwrapSnvsSectorWrite(&hwCounter,
 				&unwrappedSector, s_pmSnvsScratch, 32u,
@@ -1760,6 +1777,17 @@ void updCmdSnvsSectorProtocol(void *commBuf)
 		status = pmDecryptSnvsSectors(sectorIdx, s_pmSnvsScratch,
 				pkt + 0x48u, 1u);
 		*(int *)(void *)(pkt + 8u) = status;
+		return;
+	}
+
+	if (op == 0u) {
+		status = pmBuildSnvsMacChallenge(hwCounter, sectorIdx,
+				pkt + 0x68u);
+		if (status != 0) {
+			*(int *)(void *)(pkt + 8u) = status;
+			return;
+		}
+		*(int *)(void *)(pkt + 8u) = 0;
 		return;
 	}
 
@@ -1814,12 +1842,6 @@ void updCmdSnvsHeaderProtocol(void *commBuf)
 	savedCounter = hwCounter;
 	memset(s_pmSnvsScratch, 0, sizeof(s_pmSnvsScratch));
 
-	if (op == 0u) {
-		status = pmBuildSnvsMacChallenge(hwCounter, 0u, pkt + 0x50u);
-		*(int *)(void *)(pkt + 8u) = status;
-		return;
-	}
-
 	if (op == 1u) {
 		status = pmVerifyAndUnwrapSnvsSectorWrite(&hwCounter,
 				&unwrappedSector, sector0Buf, 32u,
@@ -1840,6 +1862,12 @@ void updCmdSnvsHeaderProtocol(void *commBuf)
 		}
 		status = pmReadSnvsSector0(pkt + 0x48u, pkt + 0x4cu,
 				sector0Buf);
+		*(int *)(void *)(pkt + 8u) = status;
+		return;
+	}
+
+	if (op == 0u) {
+		status = pmBuildSnvsMacChallenge(hwCounter, 0u, pkt + 0x50u);
 		*(int *)(void *)(pkt + 8u) = status;
 		return;
 	}
@@ -2014,8 +2042,8 @@ int pmEnsureSnvsCryptoInitialized(void)
 		pmReadKeyringSlot32(0x503u, (uint32_t *)(void *)s_pmSnvsKey2);
 		pmReadKeyringSlot32(0x504u, (uint32_t *)(void *)s_pmSnvsKey3);
 		status = pmSnvsCipherInit(&s_pmSnvsCipher,
-				s_pmSnvsKey1, s_pmSnvsKey2, s_pmSnvsKey3,
-				128u, 128u);
+				s_pmSnvsKey1, s_pmSnvsKey2, 128u,
+				s_pmSnvsKey3, 128u);
 		if (status == 0)
 			s_pmSnvsInitialized = 1u;
 	}
@@ -2124,7 +2152,7 @@ int pmBuildSnvsMacChallenge(uint32_t counter, uint32_t sectorIdx,
 	outChallenge16[6] = (uint8_t)(counter >> 16);
 	outChallenge16[7] = (uint8_t)(counter >> 24);
 
-	for (i = 0u; i < 13u; i++)
+	for (i = 0u; i < 14u; i++)
 		sum = (uint16_t)(sum + outChallenge16[i]);
 	sum = (uint16_t)~sum;
 	outChallenge16[14] = (uint8_t)sum;
@@ -2156,7 +2184,7 @@ int pmVerifyAndUnwrapSnvsSectorWrite(uint32_t *inOutCounter,
 	int status;
 
 	if (inOutCounter == NULL || outSectorIdx == NULL ||
-	    outSectorData32 == NULL || inOutPacket48 == NULL ||
+	    inOutPacket48 == NULL || outSectorData32 == NULL ||
 	    sectorSize != 32u) {
 		return SCE_SBL_ERROR_INVALID_VALUE;
 	}
@@ -2172,7 +2200,7 @@ int pmVerifyAndUnwrapSnvsSectorWrite(uint32_t *inOutCounter,
 	if (status != 0)
 		return status;
 
-	for (i = 0u; i < 45u; i++)
+	for (i = 0u; i < 46u; i++)
 		sum = (uint16_t)(sum + inOutPacket48[i]);
 	sum = (uint16_t)~sum;
 	pktSum = (uint16_t)inOutPacket48[46] | ((uint16_t)inOutPacket48[47] << 8);
@@ -2204,12 +2232,14 @@ uint32_t pmIncrementSnvsCounter(uint32_t counter)
 }
 
 /* 0x80c424 (name ours) */
+__attribute__((constructor))
 void pmStaticInitThunk(void)
 {
 	pmStaticInitOrDtor(1);
 }
 
 /* 0x80c42a (name ours) */
+__attribute__((destructor))
 void pmStaticDtorThunk(void)
 {
 	pmStaticInitOrDtor(0);
@@ -2258,8 +2288,8 @@ void pmSnvsCipherDtorD1(PmSnvsCipher *c)
 
 /* 0x80c486 (name ours) */
 int pmSnvsCipherInit(PmSnvsCipher *c, const uint8_t *dataKey,
-		const uint8_t *tweakKey, const uint8_t *cmacKey,
-		uint32_t dataKeyBits, uint32_t cmacKeyBits)
+		const uint8_t *tweakKey, uint32_t dataKeyBits,
+		const uint8_t *cmacKey, uint32_t cmacKeyBits)
 {
 	if (dataKey == NULL || tweakKey == NULL || cmacKey == NULL)
 		return SCE_SBL_ERROR_INVALID_VALUE;
@@ -2308,6 +2338,7 @@ int pmFormatSectorTweak(const PmSnvsCipher *c, uint32_t sectorIdx,
 		uint64_t *outTweak16)
 {
 	uint64_t val;
+	uint64_t tmp;
 
 	(void)c;
 	if (outTweak16 == NULL)
@@ -2315,7 +2346,8 @@ int pmFormatSectorTweak(const PmSnvsCipher *c, uint32_t sectorIdx,
 
 	memset(outTweak16, 0, 16u);
 	val = (uint64_t)sectorIdx << 1;
-	le64tohSm(outTweak16, &val);
+	le64tohSm(&tmp, &val);
+	*outTweak16 = tmp;
 	return 0;
 }
 
@@ -2349,8 +2381,8 @@ void pmSnvsCipherNoop1(void)
 }
 
 /* 0x80c66a (name ours) */
-int pmXtsDecryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
-		const uint8_t *tweakIv, uint32_t keyBits, uint32_t sectorBytes,
+int pmXtsDecryptSector(const uint8_t *tweakIv, const uint8_t *dataKey,
+		const uint8_t *tweakKey, uint32_t keyBits, uint32_t sectorBytes,
 		const uint8_t *src, uint8_t *dst)
 {
 	uint32_t bmCtrl[2];
@@ -2360,7 +2392,7 @@ int pmXtsDecryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
 	uint32_t offset = 0u;
 	uint32_t i;
 
-	if (sectorBytes < 16u)
+	if (sectorBytes < 17u)
 		return -1;
 
 	bigmacInitChannel0(bmCtrl);
@@ -2473,18 +2505,22 @@ int pmXtsDecryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
 		uint32_t wordsPerSector, const uint8_t *src, uint8_t *dst)
 {
 	uint8_t curTweak[16];
-	uint32_t sectorBytes = wordsPerSector << 4;
-	uint32_t numSectors = (totalBytes / sectorBytes) +
-			      ((totalBytes % sectorBytes) != 0u ? 1u : 0u);
+	uint32_t sectorBytes;
+	uint32_t quot;
+	uint32_t numSectors;
 	uint32_t remBytes = totalBytes;
 	uint32_t offset = 0u;
 	uint32_t i;
 
 	memcpy(curTweak, tweakIv, 16u);
+	sectorBytes = wordsPerSector << 4;
+	quot = totalBytes / sectorBytes;
+	__asm__ volatile("" : "+r"(quot));
+	numSectors = quot + ((totalBytes % sectorBytes) != 0u ? 1u : 0u);
 	for (i = 0u; i < numSectors; i++) {
 		uint32_t chunk = (i == numSectors - 1u) ? remBytes : sectorBytes;
 
-		pmXtsDecryptSector(tweakKey, dataKey, curTweak, keyBits,
+		pmXtsDecryptSector(curTweak, dataKey, tweakKey, keyBits,
 				chunk, src + offset, dst + offset);
 		offset += chunk;
 		pmIncrementTweak128(curTweak, 16u);
@@ -2579,7 +2615,7 @@ int pmWrapSnvsSectorReadResponse(uint32_t counter, uint32_t sectorIdx,
 	outPacket48[7] = (uint8_t)(counter >> 24);
 	memcpy(outPacket48 + 14u, sectorData32, 32u);
 
-	for (i = 0u; i < 45u; i++)
+	for (i = 0u; i < 46u; i++)
 		sum = (uint16_t)(sum + outPacket48[i]);
 	sum = (uint16_t)~sum;
 	outPacket48[46] = (uint8_t)sum;
@@ -2623,7 +2659,7 @@ int pmVerifySnvsCommitPacket(uint32_t *inOutCounter, uint32_t *outSectorIdx,
 	if (status != 0)
 		return status;
 
-	for (i = 0u; i < 13u; i++)
+	for (i = 0u; i < 14u; i++)
 		sum = (uint16_t)(sum + inOutPacket16[i]);
 	sum = (uint16_t)~sum;
 	pktSum = (uint16_t)inOutPacket16[14] | ((uint16_t)inOutPacket16[15] << 8);
@@ -2668,8 +2704,8 @@ int pmSnvsEncryptSectors(const PmSnvsCipher *c, const void *src,
 }
 
 /* 0x80ce08 (name ours) */
-int pmXtsEncryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
-		const uint8_t *tweakIv, uint32_t keyBits, uint32_t sectorBytes,
+int pmXtsEncryptSector(const uint8_t *tweakIv, const uint8_t *dataKey,
+		const uint8_t *tweakKey, uint32_t keyBits, uint32_t sectorBytes,
 		const uint8_t *src, uint8_t *dst)
 {
 	uint32_t bmCtrl[2];
@@ -2678,7 +2714,7 @@ int pmXtsEncryptSector(const uint8_t *tweakKey, const uint8_t *dataKey,
 	uint32_t offset = 0u;
 	uint32_t i;
 
-	if (sectorBytes < 16u)
+	if (sectorBytes < 17u)
 		return -1;
 
 	bigmacInitChannel0(bmCtrl);
@@ -2750,18 +2786,22 @@ int pmXtsEncryptMultiSectors(const uint8_t *tweakIv, const uint8_t *dataKey,
 		uint32_t wordsPerSector, const uint8_t *src, uint8_t *dst)
 {
 	uint8_t curTweak[16];
-	uint32_t sectorBytes = wordsPerSector << 4;
-	uint32_t numSectors = (totalBytes / sectorBytes) +
-			      ((totalBytes % sectorBytes) != 0u ? 1u : 0u);
+	uint32_t sectorBytes;
+	uint32_t quot;
+	uint32_t numSectors;
 	uint32_t remBytes = totalBytes;
 	uint32_t offset = 0u;
 	uint32_t i;
 
 	memcpy(curTweak, tweakIv, 16u);
+	sectorBytes = wordsPerSector << 4;
+	quot = totalBytes / sectorBytes;
+	__asm__ volatile("" : "+r"(quot));
+	numSectors = quot + ((totalBytes % sectorBytes) != 0u ? 1u : 0u);
 	for (i = 0u; i < numSectors; i++) {
 		uint32_t chunk = (i == numSectors - 1u) ? remBytes : sectorBytes;
 
-		pmXtsEncryptSector(tweakKey, dataKey, curTweak, keyBits,
+		pmXtsEncryptSector(curTweak, dataKey, tweakKey, keyBits,
 				chunk, src + offset, dst + offset);
 		offset += chunk;
 		pmIncrementTweak128(curTweak, 16u);
@@ -2921,6 +2961,7 @@ int pmClearKeySlot(uint32_t keyId, uint32_t variant)
 		return status;
 
 	slot = (keyId == 6u && variant != 1u) ? 14u : keyId;
+	__asm__ volatile("" : "+r"(slot));
 	if (slot > 15u)
 		return (int)0x800f0022u;
 	if (s_pmKeyTable[slot] == NULL)
@@ -3035,7 +3076,7 @@ int pmVerifySubcmd4Response(const uint8_t *in40, uint32_t variant,
 /* 0x80d676 (name ours) */
 int updListValidateArmRange(uint32_t addr, uint32_t size)
 {
-	return spkgValidateArmRange(addr, size);
+	return updValidateArmRangeImpl(addr, size);
 }
 
 /* 0x80d74a (name ours) */
@@ -3055,7 +3096,15 @@ void updListVerifierDtorD2(UpdListVerifier *v)
 /* 0x80d782 (name ours) */
 void updListVerifierDtorD0(UpdListVerifier *v)
 {
-	updListVerifierDtorD2(v);
+	v->vptr = &s_updListVerifierVtable[2];
+	if (v->entryIds != NULL) {
+		smHeapFree(v->entryIds);
+		v->entryIds = NULL;
+	}
+	if (v->entryHashes != NULL) {
+		smHeapFree(v->entryHashes);
+		v->entryHashes = NULL;
+	}
 	operatorDelete(v);
 }
 
@@ -3076,13 +3125,29 @@ void updListVerifierCtorC2(UpdListVerifier *v)
 /* 0x80d812 (name ours) */
 void updListVerifierCtorC1(UpdListVerifier *v)
 {
-	updListVerifierCtorC2(v);
+	v->vptr = &s_updListVerifierVtable[2];
+	v->keyIdx = 0u;
+	v->keyType = 0u;
+	v->flags = 0u;
+	v->entryIds = NULL;
+	v->entryHashes = NULL;
+	memset(v->hmacKey, 0, sizeof(v->hmacKey));
+	memset(&v->header, 0, sizeof(v->header));
+	memset(v->headerHmac, 0, sizeof(v->headerHmac));
 }
 
 /* 0x80d864 (name ours) */
 void updListVerifierDtorD1(UpdListVerifier *v)
 {
-	updListVerifierDtorD2(v);
+	v->vptr = &s_updListVerifierVtable[2];
+	if (v->entryIds != NULL) {
+		smHeapFree(v->entryIds);
+		v->entryIds = NULL;
+	}
+	if (v->entryHashes != NULL) {
+		smHeapFree(v->entryHashes);
+		v->entryHashes = NULL;
+	}
 }
 
 /* 0x80d89c (name ours) */
@@ -3243,6 +3308,26 @@ int updListLoadHeaderAndTables(UpdListVerifier *v, SpkgVerifyRequest *req)
 			sizeof(v->headerHmac));
 }
 
+/* 0x80db00 (name ours) */
+void updListNoop1(void)
+{
+}
+
+/* 0x80db02 (name ours) */
+void updListNoop2(void)
+{
+}
+
+/* 0x80db04 (name ours) */
+void updListNoop3(void)
+{
+}
+
+/* 0x80db06 (name ours) */
+void updListNoop4(void)
+{
+}
+
 /* 0x80db08 (name ours) */
 int updListVerifyScatterHmac(CfHmacContext *hmacCtx,
 		const SpkgVerifyRequest *req, const uint8_t *hmacKey,
@@ -3297,7 +3382,7 @@ int updListVerifyScatterHmac(CfHmacContext *hmacCtx,
 					size -= skipTailBytes;
 				}
 				isLast = (processedEntries == totalEntries) ? 1u : 0u;
-				if (bigmacSha256Update(hmacCtx,
+				if (bigmacHmacSha256Update(hmacCtx,
 						(const void *)(uintptr_t)paddr,
 						size, isLast) != 0) {
 					return SCE_SBL_ERROR_UPD_BAD_DIGEST;
@@ -3324,7 +3409,7 @@ int updListVerifyScatterHmac(CfHmacContext *hmacCtx,
 				size -= skipTailBytes;
 			}
 			isLast = (processedEntries == totalEntries) ? 1u : 0u;
-			if (bigmacSha256Update(hmacCtx,
+			if (bigmacHmacSha256Update(hmacCtx,
 					(const void *)(uintptr_t)paddr,
 					size, isLast) != 0) {
 				return SCE_SBL_ERROR_UPD_BAD_DIGEST;
@@ -3332,7 +3417,7 @@ int updListVerifyScatterHmac(CfHmacContext *hmacCtx,
 		}
 	}
 
-	if (bigmacSha256Final(digest, hmacCtx) != 0)
+	if (bigmacHmacSha256Final(digest, hmacCtx) != 0)
 		return SCE_SBL_ERROR_UPD_BAD_DIGEST;
 
 	if (timingsafeBcmp(digest, expectedHmac, 32u) != 0)
@@ -3370,7 +3455,7 @@ int updListVerifyPackage(UpdListVerifier *v, SpkgVerifyRequest *req)
 	uint8_t cid[16];
 	int status;
 
-	aimgrClearConsoleId2(cid);
+	aimgrReadConsoleIdAlias1(cid);
 	if (req == NULL) {
 		status = SCE_SBL_ERROR_UPD_INVALID_VALUE;
 		goto done;
@@ -3399,7 +3484,7 @@ done:
 /* 0x80dd78 (name ours) */
 int updEncIsValidateArmRange(uint32_t addr, uint32_t size)
 {
-	return spkgValidateArmRange(addr, size);
+	return updValidateArmRangeImpl(addr, size);
 }
 
 /* 0x80de4c (name ours) */
@@ -3429,7 +3514,7 @@ void updEncIsDtorD1(UpdEncPackageVerifier *v)
 /* 0x80de5c (name ours) */
 int updEncIsNotSupported(void)
 {
-	return SCE_SBL_ERROR_NOT_SUPPORTED;
+	return (int)0x800f0025u;
 }
 
 /* 0x80de66 (name ours) */
@@ -3466,18 +3551,22 @@ int updVerifyEncIsPackage(UpdEncPackageVerifier *v, const void *nonceBuf,
 		return SCE_SBL_ERROR_UPD_VERIFY_FAILED;
 	bigmacWaitChannelDone(bmCtrl);
 
-	if (updEncVerifyRsa2048Sig(v, hashBuf, 32u,
-			s_updEncIsWorkBuf + 32u, 256u) != 0) {
-		return SCE_SBL_ERROR_UPD_VERIFY_FAILED;
+	{
+		int status = updEncVerifyRsa2048Sig(v, hashBuf, 32u,
+				s_updEncIsWorkBuf + 32u, 256u);
+		if (status != 0)
+			return status;
 	}
 
 	if (bigmacStartSha256(hashBuf, s_updEncIsWorkBuf, 3840u, bmCtrl) != 0)
 		return SCE_SBL_ERROR_UPD_VERIFY_FAILED;
 	bigmacWaitChannelDone(bmCtrl);
 
-	if (updEncVerifyRsa2048Sig(v, hashBuf, 32u,
-			s_updEncIsWorkBuf + 3840u, 256u) != 0) {
-		return SCE_SBL_ERROR_UPD_VERIFY_FAILED;
+	{
+		int status = updEncVerifyRsa2048Sig(v, hashBuf, 32u,
+				s_updEncIsWorkBuf + 3840u, 256u);
+		if (status != 0)
+			return status;
 	}
 
 	if (outDecrypted != NULL)
@@ -3486,9 +3575,11 @@ int updVerifyEncIsPackage(UpdEncPackageVerifier *v, const void *nonceBuf,
 	return 0;
 }
 
-/* 0x80dfc8 (name ours) */
-int updEncIsCopyFromScatter(UpdEncPackageVerifier *v, void *dst,
-		const UpdEncScatterRequest *req, uint32_t offset, uint32_t size)
+static inline __attribute__((always_inline)) int updEncCopyFromScatterImpl(
+		UpdEncPackageVerifier *v, void *dst,
+		const UpdEncScatterRequest *req, uint32_t offset, uint32_t size,
+		int (*validateFn)(uint32_t, uint32_t),
+		int listErr, int inlineErr)
 {
 	uint8_t *dstBytes = (uint8_t *)dst;
 	uint32_t remSize = size;
@@ -3509,17 +3600,16 @@ int updEncIsCopyFromScatter(UpdEncPackageVerifier *v, void *dst,
 			uint32_t count = desc->byteSize >> 3;
 			uint32_t i;
 
-			if (updEncIsValidateArmRange(
-					(uint32_t)(uintptr_t)desc->entries,
+			if (validateFn((uint32_t)(uintptr_t)desc->entries,
 					desc->byteSize) == 0) {
-				return SCE_SBL_ERROR_UPD_INVALID_VALUE;
+				return listErr;
 			}
 			for (i = 0u; i < count; i++) {
 				uint32_t paddr = desc->entries[i].paddr;
 				uint32_t entrySize = desc->entries[i].size;
 
-				if (updEncIsValidateArmRange(paddr, entrySize) == 0)
-					return SCE_SBL_ERROR_UPD_INVALID_VALUE;
+				if (validateFn(paddr, entrySize) == 0)
+					return listErr;
 
 				if (offset >= curOffset) {
 					if (curOffset + entrySize >= offset) {
@@ -3549,7 +3639,7 @@ int updEncIsCopyFromScatter(UpdEncPackageVerifier *v, void *dst,
 				curOffset += entrySize;
 			}
 		}
-		return SCE_SBL_ERROR_INVALID_VALUE;
+		return 0;
 	}
 
 	{
@@ -3559,8 +3649,8 @@ int updEncIsCopyFromScatter(UpdEncPackageVerifier *v, void *dst,
 			uint32_t paddr = req->u.inlineEntries[i].paddr;
 			uint32_t entrySize = req->u.inlineEntries[i].size;
 
-			if (updEncIsValidateArmRange(paddr, entrySize) == 0)
-				return SCE_SBL_ERROR_INVALID_VALUE;
+			if (validateFn(paddr, entrySize) == 0)
+				return inlineErr;
 
 			if (offset >= curOffset) {
 				if (curOffset + entrySize >= offset) {
@@ -3590,13 +3680,23 @@ int updEncIsCopyFromScatter(UpdEncPackageVerifier *v, void *dst,
 			curOffset += entrySize;
 		}
 	}
-	return SCE_SBL_ERROR_INVALID_VALUE;
+	return 0;
+}
+
+/* 0x80dfc8 (name ours) */
+int updEncIsCopyFromScatter(UpdEncPackageVerifier *v, void *dst,
+		const UpdEncScatterRequest *req, uint32_t offset, uint32_t size)
+{
+	return updEncCopyFromScatterImpl(v, dst, req, offset, size,
+			updEncIsValidateArmRange,
+			SCE_SBL_ERROR_UPD_INVALID_VALUE,
+			SCE_SBL_ERROR_INVALID_VALUE);
 }
 
 /* 0x80e178 (name ours) */
 int updEncIdValidateArmRange(uint32_t addr, uint32_t size)
 {
-	return spkgValidateArmRange(addr, size);
+	return updValidateArmRangeImpl(addr, size);
 }
 
 /* 0x80e24c (name ours) */
@@ -3638,7 +3738,7 @@ void updEncIdDtorD1(UpdEncPackageVerifier *v)
 /* 0x80e288 (name ours) */
 int updEncIdNotSupported(void)
 {
-	return SCE_SBL_ERROR_NOT_SUPPORTED;
+	return (int)0x800f0025u;
 }
 
 /* 0x80e292 (name ours) */
@@ -3673,18 +3773,22 @@ int updVerifyEncIdPackage(UpdEncPackageVerifier *v, const void *nonceBuf,
 		return SCE_SBL_ERROR_UPD_VERIFY_FAILED;
 	updEncIdWaitChannelDone(bmCtrl);
 
-	if (updEncVerifyRsa2048Sig(v, hashBuf, 32u,
-			workBuf + 32u, 256u) != 0) {
-		return SCE_SBL_ERROR_UPD_VERIFY_FAILED;
+	{
+		int status = updEncVerifyRsa2048Sig(v, hashBuf, 32u,
+				workBuf + 32u, 256u);
+		if (status != 0)
+			return status;
 	}
 
 	if (bigmacStartSha256(hashBuf, workBuf, 288u, bmCtrl) != 0)
 		return SCE_SBL_ERROR_UPD_VERIFY_FAILED;
 	updEncIdWaitChannelDone(bmCtrl);
 
-	if (updEncVerifyRsa2048Sig(v, hashBuf, 32u,
-			workBuf + 768u, 256u) != 0) {
-		return SCE_SBL_ERROR_UPD_VERIFY_FAILED;
+	{
+		int status = updEncVerifyRsa2048Sig(v, hashBuf, 32u,
+				workBuf + 768u, 256u);
+		if (status != 0)
+			return status;
 	}
 
 	if (outDecrypted != NULL)
@@ -3697,7 +3801,10 @@ int updVerifyEncIdPackage(UpdEncPackageVerifier *v, const void *nonceBuf,
 int updEncIdCopyFromScatter(UpdEncPackageVerifier *v, void *dst,
 		const UpdEncScatterRequest *req, uint32_t offset, uint32_t size)
 {
-	return updEncIsCopyFromScatter(v, dst, req, offset, size);
+	return updEncCopyFromScatterImpl(v, dst, req, offset, size,
+			updEncIdValidateArmRange,
+			SCE_SBL_ERROR_INVALID_VALUE,
+			SCE_SBL_ERROR_UPD_INVALID_VALUE);
 }
 
 /* 0x80e5ae (name ours) */
@@ -3717,9 +3824,11 @@ void updEncBaseCtorC1(UpdEncPackageVerifier *v)
 }
 
 /* 0x80e5ce (name ours) */
+__attribute__((noinline))
 void updEncBaseDtorD2(UpdEncPackageVerifier *v)
 {
 	(void)v;
+	__asm__ volatile("" ::: "memory");
 }
 
 /* 0x80e5d0 (name ours) */
@@ -3766,7 +3875,7 @@ int updEncSetRsaPubKey(UpdEncPackageVerifier *v, const UpdEncRsaPubKey *pubKey)
 /* 0x80e670 (name ours) */
 int updEncBaseNotSupported(void)
 {
-	return SCE_SBL_ERROR_NOT_SUPPORTED;
+	return (int)0x800f0025u;
 }
 
 /* 0x80e67a (name ours) */
@@ -3829,40 +3938,7 @@ void spkgReadKeyringSlot32(uint32_t slotIndex, uint32_t *outWords8)
 /* 0x80f666 (name ours) */
 int spkgValidateArmRange(uint32_t addr, uint32_t size)
 {
-	union {
-		uint8_t b[4];
-		uint32_t w;
-	} dramSize;
-
-	dramSize.b[0] = REG8(0xe0062260u);
-	dramSize.b[1] = REG8(0xe0062261u);
-	dramSize.b[2] = REG8(0xe0062262u);
-	dramSize.b[3] = REG8(0xe0062263u);
-
-	if (addr >= 0x40200000u) {
-		uint64_t dramEnd = (uint64_t)dramSize.w + 0x40000000ULL;
-
-		if ((uint64_t)addr < dramEnd) {
-			uint64_t reqEnd = (uint64_t)addr + (uint64_t)size;
-
-			if (reqEnd <= dramEnd)
-				return 1;
-		}
-	} else if (addr <= 0x1effffffu) {
-		return 0;
-	}
-
-	if (addr <= 0x1f007fffu) {
-		uint32_t reqEnd = addr + size;
-
-		if (reqEnd >= size && reqEnd <= 0x1f008000u)
-			return 1;
-	} else if (addr >= 0x1f840000u && addr <= 0x1f85ffffu) {
-		uint32_t reqEnd = addr + size;
-
-		return (reqEnd >= size && reqEnd <= 0x1f860000u);
-	}
-	return 0;
+	return updValidateArmRangeImpl(addr, size);
 }
 
 /* 0x80f73a (name ours) */
@@ -3901,9 +3977,11 @@ void spkgVerifierDtorD1(SpkgVerifier *v)
 }
 
 /* 0x80f778 (name ours) */
+__attribute__((noinline))
 void spkgVerifierCleanup(SpkgVerifier *v)
 {
 	(void)v;
+	__asm__ volatile("" ::: "memory");
 }
 
 /* 0x80f77a (name ours) */
@@ -3939,7 +4017,7 @@ int spkgCheckMinVersionFloor(SpkgVerifier *v, const SpkgExtHeader *extHdr)
 	int status = 0;
 
 	(void)v;
-	aimgrClearConsoleId2(cid);
+	aimgrReadConsoleIdAlias1(cid);
 	if (extHdr->pkgType == 1u || extHdr->pkgType == 9u) {
 		uint32_t minSysver;
 		uint16_t prodCode;
@@ -3950,13 +4028,13 @@ int spkgCheckMinVersionFloor(SpkgVerifier *v, const SpkgExtHeader *extHdr)
 		minSysver = slotBuf[0];
 		spkgReadKeyringSlot32(0x509u, slotBuf);
 
-		prodCode = (uint16_t)be16tohSm(*(const uint16_t *)((const uint8_t *)slotBuf + 4u));
+		prodCode = (uint16_t)bswap16Sm(*(const uint16_t *)((const uint8_t *)slotBuf + 4u));
 		if (prodCode == 0x0101u) {
-			subCode = (uint16_t)be16tohSm(*(const uint16_t *)((const uint8_t *)slotBuf + 6u));
+			subCode = (uint16_t)bswap16Sm(*(const uint16_t *)((const uint8_t *)slotBuf + 6u));
 			if (subCode == 0x0004u)
 				isTestSub4 = 1;
 		}
-		if (aimgrIsTool(cid) == 0 && !isTestSub4 && extHdr->version < minSysver)
+		if (aimgrIsCexSub16Factory36(cid) == 0 && !isTestSub4 && extHdr->version < minSysver)
 			status = SCE_SBL_ERROR_UPD_VERSION_FLOOR;
 	}
 	aimgrClearConsoleId(cid);
@@ -3981,20 +4059,19 @@ int spkgCheckExtHeaderField30(SpkgVerifier *v, const SpkgExtHeader *extHdr)
 
 /* 0x80f88c (name ours) */
 int spkgFindRangeEntry(const SceSmRangeEntry *entries, uint32_t count,
-		const uint64_t *targetOffset, uint32_t *outIdx,
+		uint64_t targetOffset, uint32_t *outIdx,
 		uint32_t *outAccumLow, uint64_t *outInEntryOffset)
 {
-	uint64_t target = *targetOffset;
 	uint64_t accum = 0ULL;
 	uint32_t i;
 
 	for (i = 0u; i < count; i++) {
 		uint64_t nextAccum = accum + (uint64_t)entries[i].size;
 
-		if (nextAccum > target) {
+		if (nextAccum > targetOffset) {
 			*outIdx = i;
 			*outAccumLow = (uint32_t)accum;
-			*outInEntryOffset = target - accum;
+			*outInEntryOffset = targetOffset - accum;
 			return 0;
 		}
 		accum = nextAccum;
@@ -4031,7 +4108,7 @@ int spkgReadSegmentCallback(const uint64_t *offset, uint32_t size,
 		while (cbCtx->listIdx < (uint64_t)req->listCount) {
 			curDesc = &req->u.lists[(uint32_t)cbCtx->listIdx];
 			if (spkgFindRangeEntry(curDesc->entries,
-					curDesc->byteSize >> 3, &remOff,
+					curDesc->byteSize >> 3, remOff,
 					&entryIdx, &accumLow, &inEntryOff) == 0) {
 				break;
 			}
@@ -4045,7 +4122,7 @@ int spkgReadSegmentCallback(const uint64_t *offset, uint32_t size,
 		ent = &curDesc->entries[entryIdx];
 	} else {
 		if (spkgFindRangeEntry(req->u.inlineEntries,
-				req->inlineEntryCount, offset,
+				req->inlineEntryCount, *offset,
 				&entryIdx, &accumLow, &inEntryOff) != 0) {
 			return SCE_SBL_ERROR_UPD_INVALID_ADDR;
 		}
@@ -4079,12 +4156,12 @@ int spkgReadSegmentCallback(const uint64_t *offset, uint32_t size,
 	*outDstAddr = resolvedAddr;
 
 	remInEntry = (uint64_t)entrySize - inEntryOff;
-	*outChunk = (remInEntry < (uint64_t)size) ? (uint32_t)remInEntry : size;
+	*outChunk = ((uint64_t)size < remInEntry) ? size : (uint32_t)remInEntry;
 	*outFlag = 0u;
 
 	if (cbCtx->segType == 1u) {
 		if (cbCtx->segIdx == 1u && *outChunk == 64u) {
-			void *dst = &req->decryptedExtHdr1;
+			void *dst = &cbCtx->req->decryptedExtHdr1;
 
 			memcpy(dst, (const void *)(uintptr_t)*outSrcAddr, 64u);
 			*outDstAddr = (uint64_t)(int64_t)(intptr_t)dst;
@@ -4092,7 +4169,7 @@ int spkgReadSegmentCallback(const uint64_t *offset, uint32_t size,
 		}
 	} else if (cbCtx->segType == 2u) {
 		if (cbCtx->segIdx == 2u && *outChunk == 64u) {
-			void *dst = req->decryptedSeg2;
+			void *dst = cbCtx->req->decryptedSeg2;
 
 			memcpy(dst, (const void *)(uintptr_t)*outSrcAddr, 64u);
 			*outDstAddr = (uint64_t)(int64_t)(intptr_t)dst;
@@ -4104,11 +4181,10 @@ int spkgReadSegmentCallback(const uint64_t *offset, uint32_t size,
 
 /* 0x80fb70 (name ours) */
 int spkgCopyFromScatterEntries(const SceSmRangeEntry *entries, uint32_t count,
-		uintptr_t dstAddr, const uint64_t *offset, uint32_t size,
+		uintptr_t dstAddr, uint64_t offset, uint32_t size,
 		uint32_t *outRead)
 {
 	uint64_t inEntryOff = 0ULL;
-	uint32_t accumLow = 0u;
 	uint32_t entryIdx = 0u;
 	uint64_t remToRead = (uint64_t)size;
 	uint64_t copied = 0ULL;
@@ -4116,7 +4192,7 @@ int spkgCopyFromScatterEntries(const SceSmRangeEntry *entries, uint32_t count,
 	uint32_t entrySize;
 
 	if (spkgFindRangeEntry(entries, count, offset,
-			&entryIdx, &accumLow, &inEntryOff) != 0) {
+			&entryIdx, outRead, &inEntryOff) != 0) {
 		return SCE_SBL_ERROR_UPD_INVALID_ADDR;
 	}
 
@@ -4130,10 +4206,10 @@ int spkgCopyFromScatterEntries(const SceSmRangeEntry *entries, uint32_t count,
 			return SCE_SBL_ERROR_UPD_INVALID_VALUE;
 
 		avail = (uint64_t)entrySize - inEntryOff;
-		chunk = (avail < remToRead) ? (uint32_t)avail : (uint32_t)remToRead;
-		cfCopyBytes((void *)(dstAddr + (uint32_t)copied),
+		chunk = (remToRead < avail) ? (uint32_t)remToRead : (uint32_t)avail;
+		bigmacMemcpy((void *)(dstAddr + (uint32_t)copied),
 				(const void *)(uintptr_t)(paddr + (uint32_t)inEntryOff),
-				chunk, NULL);
+				chunk);
 
 		remToRead -= (uint64_t)chunk;
 		copied += (uint64_t)chunk;
@@ -4168,7 +4244,6 @@ int spkgReadHeaderCallback(uintptr_t dstAddr, const uint64_t *offset,
 
 		for (i = 0u; i < req->listCount; i++) {
 			const SpkgScatterListDesc *desc = &req->u.lists[i];
-			uint32_t listRead = 0u;
 			int status;
 
 			if (spkgValidateArmRange((uint32_t)(uintptr_t)desc->entries,
@@ -4177,12 +4252,13 @@ int spkgReadHeaderCallback(uintptr_t dstAddr, const uint64_t *offset,
 			}
 			status = spkgCopyFromScatterEntries(desc->entries,
 					desc->byteSize >> 3,
-					dstAddr + totalRead, &remOff,
-					size - totalRead, &listRead);
+					dstAddr + totalRead,
+					remOff - (uint64_t)totalRead,
+					size - totalRead, outRead);
 			if (status != 0) {
-				remOff -= (uint64_t)listRead;
+				remOff -= (uint64_t)*outRead;
 			} else {
-				totalRead += listRead;
+				totalRead += *outRead;
 				if (totalRead == size)
 					break;
 			}
@@ -4195,7 +4271,7 @@ int spkgReadHeaderCallback(uintptr_t dstAddr, const uint64_t *offset,
 	}
 
 	return spkgCopyFromScatterEntries(req->u.inlineEntries,
-			req->inlineEntryCount, dstAddr, offset, size, outRead);
+			req->inlineEntryCount, dstAddr, *offset, size, outRead);
 }
 
 /* 0x80fd70 (name ours) */
@@ -4271,7 +4347,7 @@ int spkgCheckTargetCompatibility(SpkgVerifier *v, const SpkgExtHeader *extHdr)
 	int status = SCE_SBL_ERROR_UPD_TARGET_MISMATCH;
 
 	(void)v;
-	aimgrClearConsoleId2(cid);
+	aimgrReadConsoleIdAlias1(cid);
 	if (extHdr->targetFlags == 0u) {
 		status = 0;
 		goto done;
@@ -4323,17 +4399,17 @@ int spkgLookupHardwareRevEntry(SpkgVerifier *v, uint32_t *outIdx)
 	int status;
 
 	(void)v;
-	aimgrClearConsoleId2(rawCid);
+	aimgrReadConsoleIdAlias1(rawCid);
 	status = aimgrGetConsoleId(rawCid, decodedCid);
 	if (status == 0) {
-		if (aimgrIsTool(rawCid) != 0) {
+		if (aimgrIsCexSub16Factory36(rawCid) != 0) {
 			ruleIdx = 1u;
 		} else {
 			uint16_t prodCode = *(const uint16_t *)(const void *)(decodedCid + 4u);
 			uint16_t subCode = *(const uint16_t *)(const void *)(decodedCid + 6u);
 			uint32_t i;
 
-			for (i = 0u; i < 88u; i++) {
+			for (i = 0u; i < 89u; i++) {
 				if (prodCode >= s_spkgHwRevMap[i].minProdCode &&
 				    prodCode <= s_spkgHwRevMap[i].maxProdCode &&
 				    subCode == s_spkgHwRevMap[i].subCode) {
@@ -4349,10 +4425,10 @@ int spkgLookupHardwareRevEntry(SpkgVerifier *v, uint32_t *outIdx)
 }
 
 /* 0x80ffe8 (name ours) */
-uint32_t spkgGetHardwareAttrMask(SpkgVerifier *v, uint32_t idx)
+uint32_t spkgGetHardwareAttrMask(SpkgVerifier *v, int idx)
 {
 	(void)v;
-	if (idx < 90u)
+	if (idx < 90)
 		return s_spkgHwRevRules[idx].attrMask;
 	return 0u;
 }
@@ -4391,7 +4467,7 @@ int spkgCheckPkgVersionAndChassis(SpkgVerifier *v, const SpkgExtHeader *extHdr)
 	uint8_t allowDowngradeBit;
 	int status = 0;
 
-	aimgrClearConsoleId2(cid);
+	aimgrReadConsoleIdAlias1(cid);
 	if (extHdr->pkgType == 1u) {
 		spkgReadKeyringSlot32(0x518u, slotBuf);
 		defaultMinVer = slotBuf[0];
@@ -4538,6 +4614,57 @@ int bigmacInitLliChain(BigmacLliDesc *list, uint32_t count, uint32_t funcFlags,
 		list[i].next = (uint32_t)(uintptr_t)&list[i + 1u];
 	}
 	list[count - 1u].next = 0xffffffffu;
+	return 0;
+}
+
+/* 0x811440 (name ours) */
+int bigmacLliSetDst(BigmacLliDesc *desc, uint32_t dst)
+{
+	desc->dst = dst;
+	return 0;
+}
+
+/* 0x811448 (name ours) */
+int bigmacLliSetSrc(BigmacLliDesc *desc, uint32_t src)
+{
+	desc->src = src;
+	return 0;
+}
+
+/* 0x81144e (name ours) */
+int bigmacLliSetSize(BigmacLliDesc *desc, uint32_t size)
+{
+	if ((size & 15u) != 0u || size == 0u)
+		return SCE_SBL_ERROR_INVALID_VALUE;
+	desc->size = size;
+	return 0;
+}
+
+/* 0x811466 (name ours) */
+int bigmacLliSetFunc(BigmacLliDesc *desc, uint32_t func)
+{
+	desc->func = func;
+	return 0;
+}
+
+/* 0x81146e (name ours) */
+int bigmacLliSetKeySlot(BigmacLliDesc *desc, uint32_t keySlot)
+{
+	desc->keySlot = keySlot;
+	return 0;
+}
+
+/* 0x811476 (name ours) */
+int bigmacLliSetIv(BigmacLliDesc *desc, uint32_t iv)
+{
+	desc->iv = iv;
+	return 0;
+}
+
+/* 0x81147e (name ours) */
+int bigmacLliSetNext(BigmacLliDesc *desc, uint32_t next)
+{
+	desc->next = next;
 	return 0;
 }
 
