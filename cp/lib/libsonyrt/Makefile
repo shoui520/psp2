@@ -10,12 +10,14 @@
 # order, exporting the 16 names (libsonyrt.exports).
 #
 #   make -C cp/lib/libsonyrt CROSS_COMPILE=<prefix> [O=<output>] [LIBC=<libsonyc's output>]
+#       [PTHREAD=<libsonypthread's output>]
 #
-# LIBC is ../libsonyc's output folder, built first (headers, startfiles, library).
+# LIBC is ../libsonyc's output folder and PTHREAD ../libsonypthread's, both built first.
 
 R := $(abspath $(CURDIR)/../../..)
 O ?= $(R)/build-cp/libsonyrt
 LIBC ?= $(R)/build-cp/libsonyc
+PTHREAD ?= $(R)/build-cp/libsonypthread
 OBJ := $(O)/obj
 LIB := $(O)/lib
 
@@ -49,24 +51,18 @@ $(O)/libsonyrt.map: libsonyrt.exports
 	mkdir -p $(O)
 	(echo '{ global:'; sed -e 's/$$/;/' $<; echo 'local: *; };') > $@
 
-# the thread library is not built yet: an empty library of its name stands in for it, and
-# the link lets its functions be undefined
-$(O)/stand-in/libsonypthread.so:
-	mkdir -p $(O)/stand-in
-	$(CC) -shared -nostdlib -Wl,-soname,libsonypthread.so -x c /dev/null -o $@
-
-$(LIB)/libsonyrt.so: $(O)/libsonyrt_pic.o $(O)/libsonyrt.map $(O)/stand-in/libsonypthread.so
+$(LIB)/libsonyrt.so: $(O)/libsonyrt_pic.o $(O)/libsonyrt.map
 	mkdir -p $(LIB)
 	$(CC) -shared -nostdlib -o $@ -Wl,-soname,libsonyrt.so -Wl,--hash-style=gnu \
-		-Wl,-O1 -Wl,--version-script=$(O)/libsonyrt.map -Wl,--allow-shlib-undefined \
+		-Wl,-O1 -Wl,--version-script=$(O)/libsonyrt.map \
 		$(LIBC)/lib/crti.o $(shell $(CC) -print-file-name=crtbeginS.o) \
-		$(O)/libsonyrt_pic.o -L$(LIBC)/lib -L$(O)/stand-in -lsonyld -lsonypthread \
+		$(O)/libsonyrt_pic.o -L$(LIBC)/lib -L$(PTHREAD)/lib -lsonyld -lsonypthread \
 		-lsonyc \
 		$(shell $(CC) -print-libgcc-file-name) \
 		$(shell $(CC) -print-file-name=crtendS.o) $(LIBC)/lib/crtn.o
 	$(STRIP) $@
 
 clean:
-	rm -rf $(OBJ) $(LIB) $(O)/stand-in $(O)/libsonyrt_pic.o $(O)/libsonyrt.map
+	rm -rf $(OBJ) $(LIB) $(O)/libsonyrt_pic.o $(O)/libsonyrt.map
 
 .PHONY: all clean

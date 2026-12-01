@@ -51,6 +51,8 @@
 #             threads (lib/libsonyrt/Makefile)
 #   libsonypthread  $(OUT)/libsonypthread/lib/libsonypthread.so: the thread library,
 #             Sony's own (lib/libsonypthread/Makefile)
+#   libsonythread_db  $(OUT)/libsonythread_db/lib/libsonythread_db.so: what a debugger
+#             loads to see the threads (lib/libsonythread_db/Makefile)
 #
 # Still skeletons: SCEI's programs, the file system images and the package.
 
@@ -175,9 +177,13 @@ libsonym: libsonyc
 	$(MAKE) -C lib/libsonym CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/libsonym LIBC=$(OUT)/libsonyc
 
-libsonyrt: libsonyc
+libsonyrt: libsonyc libsonypthread
 	$(MAKE) -C lib/libsonyrt CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
-		O=$(OUT)/libsonyrt LIBC=$(OUT)/libsonyc
+		O=$(OUT)/libsonyrt LIBC=$(OUT)/libsonyc PTHREAD=$(OUT)/libsonypthread
+
+libsonythread_db: libsonyc
+	$(MAKE) -C lib/libsonythread_db CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
+		O=$(OUT)/libsonythread_db LIBC=$(OUT)/libsonyc
 
 libsonypthread: libsonyc
 	$(MAKE) -C lib/libsonypthread CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
@@ -186,4 +192,4 @@ libsonypthread: libsonyc
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db clean
