@@ -268,6 +268,41 @@
  pid_t	__clone(int (*)(void *), void *, int, void *);
  __END_DECLS
  
+--- a/include/semaphore.h
++++ b/include/semaphore.h
+@@ -41,13 +41,21 @@
+ 
+ /* POSIX 1003.1b semaphores */
+ 
+-struct _sem_st;
+-typedef	struct _sem_st *sem_t;
++/* libsonyc: Sony's thread library's, three words, the count kept by a futex */
++struct _sem_st {
++	int	sem_magic;
++	int	sem_count;
++	int	sem_reserved;
++};
++typedef	struct _sem_st sem_t;
++
++#define	_SEM_MAGIC	0x73656d00
+ 
+ #define	SEM_FAILED	((sem_t *)0)
+-#define	SEM_VALUE_MAX	(~0U)
++#define	SEM_VALUE_MAX	0x7fffffff
+ 
+ #include <sys/cdefs.h>
++#include <sys/time.h>
+ 
+ __BEGIN_DECLS
+ int	 sem_close(sem_t *);
+@@ -55,6 +63,7 @@
+ int	 sem_getvalue(sem_t * __restrict, int * __restrict);
+ int	 sem_init(sem_t *, int, unsigned int);
+ int	 sem_post(sem_t *);
++int	 sem_timedwait(sem_t * __restrict, const struct timespec * __restrict);
+ int	 sem_trywait(sem_t *);
+ int	 sem_unlink(const char *);
+ int	 sem_wait(sem_t *);
 --- a/include/setjmp.h
 +++ b/include/setjmp.h
 @@ -43,41 +43,47 @@
@@ -4379,9 +4414,19 @@
  
  /*
   * Maximum length of a thread's name, including the terminating NUL.
+@@ -227,7 +227,8 @@
+ #define	PTHREAD_MUTEX_NORMAL		0
+ #define	PTHREAD_MUTEX_ERRORCHECK	1
+ #define	PTHREAD_MUTEX_RECURSIVE		2
+-#define	PTHREAD_MUTEX_DEFAULT		PTHREAD_MUTEX_NORMAL
++/* libsonyc: a kind of its own in Sony's thread library, which treats it as the normal one */
++#define	PTHREAD_MUTEX_DEFAULT		3
+ 
+ #define PTHREAD_COND_INITIALIZER	_PTHREAD_COND_INITIALIZER
+ #define PTHREAD_MUTEX_INITIALIZER	_PTHREAD_MUTEX_INITIALIZER
 --- a/lib/libpthread/pthread_types.h
 +++ b/lib/libpthread/pthread_types.h
-@@ -82,104 +82,86 @@
+@@ -82,161 +82,136 @@
  typedef struct __pthread_barrierattr_st pthread_barrierattr_t;
  typedef int pthread_key_t;
  
@@ -4428,7 +4473,7 @@
 -	struct pthread_queue_t	ptm_blocked;
 -	void	*ptm_private;
 +	int	ptm_lock;
-+	int	ptm_waiters;
++	int	ptm_spare;
 +	int	ptm_recursed;
 +	int	ptm_private[2];
  };
@@ -4466,25 +4511,27 @@
 -	/* Protects the queue of waiters */
 -	pthread_spin_t	ptc_lock;
 -	struct pthread_queue_t	ptc_waiters;
+-
+-	pthread_mutex_t	*ptc_mutex;	/* Current mutex */
+-	void	*ptc_private;
 +/* libsonyc: Sony's thread library's, two words */
 +struct	__pthread_condattr_st {
 +	int	ptca_reserved;
 +	int	ptca_pshared;
-+};
- 
--	pthread_mutex_t	*ptc_mutex;	/* Current mutex */
--	void	*ptc_private;
-+/* libsonyc: Sony's own condition variable, 36 bytes, kept by futexes */
-+struct	__pthread_cond_st {
-+	struct __pthread_condattr_st ptc_attr;
-+	int	ptc_lock;
-+	int	ptc_private[6];
  };
  
 -#define	_PT_COND_MAGIC	0x55550005
 -#define	_PT_COND_DEAD	0xDEAD0005
-+#define _PT_COND_MAGIC	0x55550005
-+#define _PT_COND_DEAD	0xDEAD0005
++/* libsonyc: Sony's own condition variable, 36 bytes, kept by futexes */
++struct	__pthread_cond_st {
++	struct __pthread_condattr_st ptc_attr;
++	int	ptc_lock;
++	int	ptc_reserved;
++	int	ptc_event;	/* what the waiting threads sleep on */
++	int	ptc_waiters;
++	int	ptc_wakeups;	/* the wakeups no waiting thread has taken yet */
++	int	ptc_spare[2];
++};
  
 -#define _PTHREAD_COND_INITIALIZER { _PT_COND_MAGIC,			\
 -				   __SIMPLELOCK_UNLOCKED,		\
@@ -4492,12 +4539,14 @@
 -				   NULL,				\
 -				   NULL  				\
 -				 }
--
++#define _PT_COND_MAGIC	0x55550005
++#define _PT_COND_DEAD	0xDEAD0005
+ 
 -struct	__pthread_condattr_st {
 -	unsigned int	ptca_magic;
 -	void	*ptca_private;
 -};
-+#define _PTHREAD_COND_INITIALIZER { { 0, 1 }, 0, { 0, 0, 0, 0, 0, 0 } }
++#define _PTHREAD_COND_INITIALIZER { { 0, 1 }, 0, 0, 0, 0, 0, { 0, 0 } }
  
  #define	_PT_CONDATTR_MAGIC	0x66660006
  #define	_PT_CONDATTR_DEAD	0xDEAD0006
@@ -4529,21 +4578,55 @@
 -				       __SIMPLELOCK_UNLOCKED,		\
 -				       0				\
 -				     }
+-
+-struct	__pthread_rwlock_st {
+-	unsigned int	ptr_magic;
 +#define _PTHREAD_SPINLOCK_INITIALIZER { 0 }
  
- struct	__pthread_rwlock_st {
- 	unsigned int	ptr_magic;
-@@ -206,37 +188,32 @@
- 				     NULL,				\
- 				   }
- 
-+/* libsonyc: Sony's thread library's, two words */
- struct	__pthread_rwlockattr_st {
--	unsigned int	ptra_magic;
--	void *ptra_private;
+-	/* Protects data below */
+-	pthread_spin_t	ptr_interlock;
++/* libsonyc: Sony's thread library's, two words; declared before the lock that
++   starts with a copy of them */
++struct	__pthread_rwlockattr_st {
 +	int	ptra_reserved;
 +	int	ptra_pshared;
++};
+ 
+-	struct pthread_queue_t	ptr_rblocked;
+-	struct pthread_queue_t	ptr_wblocked;
+-	unsigned int	ptr_nreaders;
+-	pthread_t	ptr_writer;
+-	void	*ptr_private;
++/* libsonyc: Sony's own read-write lock, 36 bytes, kept by a lock word and two futexes */
++struct	__pthread_rwlock_st {
++	struct __pthread_rwlockattr_st ptr_attr;
++	int	ptr_reserved;
++	int	ptr_lock;
++	int	ptr_state;	/* the readers that hold it, or -1 for a writer */
++	int	ptr_spare;
++	int	ptr_readevent;
++	int	ptr_writeevent;
++	int	ptr_nwriters;	/* the writers that wait */
  };
+ 
+ #define	_PT_RWLOCK_MAGIC	0x99990009
+ #define	_PT_RWLOCK_DEAD		0xDEAD0009
+ 
+-#define _PTHREAD_RWLOCK_INITIALIZER { _PT_RWLOCK_MAGIC,			\
+-				     __SIMPLELOCK_UNLOCKED,		\
+-				     {NULL, NULL},			\
+-				     {NULL, NULL},			\
+-				     0,					\
+-				     NULL,				\
+-				     NULL,				\
+-				   }
+-
+-struct	__pthread_rwlockattr_st {
+-	unsigned int	ptra_magic;
+-	void *ptra_private;
+-};
++/* libsonyc: ptra_pshared is 1 in every lock the libraries initialize */
++#define _PTHREAD_RWLOCK_INITIALIZER { { 0, 1 }, 0, 0, 0, 0, 0, 0, 0 }
  
  #define _PT_RWLOCKATTR_MAGIC	0x99990909
  #define _PT_RWLOCKATTR_DEAD	0xDEAD0909

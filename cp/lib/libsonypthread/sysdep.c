@@ -127,9 +127,12 @@ pthread_wait_pid(pid_t pid)
 	return slibc_waitpid(pid, NULL, WAIT_CLONE | WNOHANG);
 }
 
-/* Waits until the kernel has cleared the thread's word, looking every second. */
-static __inline void
-pthread_wait_alive(struct __pthread_st *thread)
+/*
+ * Both wait until the kernel has cleared the thread's word, looking every second, and
+ * then take the thread's exit status.
+ */
+pid_t
+pthread_thread_reap(struct __pthread_st *thread)
 {
 	int alive;
 
@@ -138,19 +141,19 @@ pthread_wait_alive(struct __pthread_st *thread)
 
 		futex(&thread->pt_alive, FUTEX_WAIT, alive, &timeout);
 	}
-}
-
-pid_t
-pthread_thread_reap(struct __pthread_st *thread)
-{
-	pthread_wait_alive(thread);
 	return slibc_waitpid(thread->pt_pid, NULL, WAIT_CLONE | WNOHANG);
 }
 
 int
 pthread_thread_wait(struct __pthread_st *thread)
 {
-	pthread_wait_alive(thread);
+	int alive;
+
+	while ((alive = thread->pt_alive) != 0) {
+		struct timespec timeout = { 1, 0 };
+
+		futex(&thread->pt_alive, FUTEX_WAIT, alive, &timeout);
+	}
 	if (slibc_waitpid(thread->pt_pid, NULL, WAIT_CLONE | WNOHANG) == 0)
 		slibc_waitpid(thread->pt_pid, NULL, WAIT_CLONE);
 	return 0;

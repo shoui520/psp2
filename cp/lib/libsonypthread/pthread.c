@@ -21,7 +21,8 @@ void	*pthread_getspecific(pthread_key_t);
 int	pthread_setspecific(pthread_key_t, const void *);
 int	pthread_once(pthread_once_t *, void (*)(void));
 
-static const struct pthread_defaults defaults = PTHREAD_DEFAULTS;
+/* what the child of fork() gives the thread list's mutex again */
+static const struct pthread_defaults defaults;
 
 /*
  * The stacks of the library's threads: slots of 2 MiB one below the other, the first
@@ -291,8 +292,9 @@ pthread_terminate_others(int cancel)
 	pthread_signal_cancel(_main_thread);
 }
 
-void
-pthread_kill_other_threads_np(void)
+/* The library's destructor: no thread outlives the one that leaves the process. */
+static void __attribute__((__destructor__))
+pthread_finalize(void)
 {
 	pthread_terminate_others(1);
 }
@@ -494,7 +496,8 @@ slibc_pthread_initialize(void)
 	__isthreaded = 1;
 }
 
-void
+/* The library's constructor. */
+static void __attribute__((__constructor__))
 pthread_initialize(void)
 {
 	slibc_pthread_initialize();
@@ -719,3 +722,5 @@ pthread_fork_child(void)
 		_main_thread = self;
 	pthread_thread_set_pid(_main_thread);
 }
+
+static const struct pthread_defaults defaults = PTHREAD_DEFAULTS;

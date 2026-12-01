@@ -84,21 +84,7 @@ vfork(void)
 	return fork();
 }
 
-static void
-atfork_free(void)
-{
-	struct pthread_list *node, *handler;
-
-	pthread_mutex_lock(&atfork.mutex);
-	node = atfork.list.next;
-	while (node != &atfork.list) {
-		handler = node;
-		node = node->next;
-		pthread_list_remove(handler);
-		free(handler);
-	}
-	pthread_mutex_unlock(&atfork.mutex);
-}
+static void atfork_free(void);
 
 int
 pthread_atfork(void (*prepare)(void), void (*parent)(void), void (*child)(void))
@@ -120,4 +106,20 @@ pthread_atfork(void (*prepare)(void), void (*parent)(void), void (*child)(void))
 		error = 0;
 	}
 	return error;
+}
+
+static void
+atfork_free(void)
+{
+	struct pthread_list *node, *handler;
+
+	pthread_mutex_lock(&atfork.mutex);
+	node = atfork.list.next;
+	while (node != &atfork.list) {
+		handler = node;
+		node = node->next;
+		pthread_list_remove(handler);
+		free(handler);
+	}
+	pthread_mutex_unlock(&atfork.mutex);
 }

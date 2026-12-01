@@ -7,9 +7,6 @@
 #ifndef _PTHREAD_PRIVATE_H_
 #define _PTHREAD_PRIVATE_H_
 
-/* the functions under their own names, not the C library's names for them */
-#define	__LIBPTHREAD_SOURCE__
-
 #include <sys/types.h>
 #include <sys/time.h>
 #include <errno.h>
@@ -115,6 +112,20 @@ pthread_cas(int *address, int expected, int replacement)
 		(node)->prev = (node);					\
 		(node)->next = (node);					\
 	} while (0)
+
+/* A time with its nanoseconds brought into the second. */
+static __inline void
+pthread_timespec_normalize(struct timespec *time)
+{
+	while (time->tv_nsec < 0) {
+		time->tv_sec--;
+		time->tv_nsec += 1000000000;
+	}
+	while (time->tv_nsec >= 1000000000) {
+		time->tv_sec++;
+		time->tv_nsec -= 1000000000;
+	}
+}
 
 /* a handler pthread_cleanup_push() registered */
 struct pthread_cleanup {
@@ -267,25 +278,21 @@ pthread_memory_barrier(void)
 	    : : : "ip", "lr", "cc");
 }
 
-/* The lock taken; the caller sleeps in the kernel while another thread holds it. */
+/*
+ * The wait for a lock another thread holds; the caller is counted as waiting already.
+ * It sleeps in the kernel while the lock is held, and takes it when it is free.
+ */
 static __inline void
-pthread_lowlevel_lock(int *lock)
+pthread_lowlevel_lock_wait(int *lock)
 {
-	int value, new, done;
+	int value, new;
 
 	do {
 		value = *lock;
-		new = value < 0 ? value + 1 : value | LOCK_HELD;
-	} while (!pthread_cas(lock, value, new));
-
-	/* held by someone else: this thread is counted as waiting now */
-	while (!((new & ~value) & LOCK_HELD)) {
-		value = *lock;
-		if (value < 0) {
+		if (value < 0)
 			futex(lock, FUTEX_WAIT, value, NULL);
-			value = *lock;
-		}
 		do {
+			value = *lock;
 			if (value < 0) {
 				new = value;
 			} else {
@@ -295,11 +302,36 @@ pthread_lowlevel_lock(int *lock)
 					new = value - 1;
 				new |= LOCK_HELD;
 			}
-			done = pthread_cas(lock, value, new);
-			if (!done)
-				value = *lock;
-		} while (!done);
-	}
+		} while (!pthread_cas(lock, value, new));
+	} while (!((new & ~value) & LOCK_HELD));
+}
+
+/* The lock taken; the caller waits while another thread holds it. */
+static __inline void
+pthread_lowlevel_lock(int *lock)
+{
+	int value, new;
+
+	do {
+		value = *lock;
+		new = value < 0 ? value + 1 : value | LOCK_HELD;
+	} while (!pthread_cas(lock, value, new));
+	if (!((new & ~value) & LOCK_HELD))
+		pthread_lowlevel_lock_wait(lock);
+}
+
+/* The lock taken if it is free: EBUSY when someone holds it. */
+static __inline int
+pthread_lowlevel_trylock(int *lock)
+{
+	int value;
+
+	do {
+		value = *lock;
+		if (value < 0)
+			return EBUSY;
+	} while (!pthread_cas(lock, value, value | LOCK_HELD));
+	return 0;
 }
 
 /* The lock given up, and one waiting thread woken. */
