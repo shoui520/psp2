@@ -55,6 +55,9 @@
 #             loads to see the threads (lib/libsonythread_db/Makefile)
 #   libsonyld  $(OUT)/libsonyld/lib/sonyld.so: the dynamic linker, NetBSD's ld.elf_so with
 #             Sony's changes, linked against libsonyc's objects (lib/libsonyld/Makefile)
+#   gcclibs   $(OUT)/gcclibs/lib/libsonygcc_s.so.1, libsonystdc++.so.6.0.8 and
+#             libsonysupc++.so.6.0.8: the compiler's runtime libraries, from GCC built again
+#             against libsonyc (toolchains/build-cp-gcc-libs.sh, after build-cp-gcc.sh)
 #
 # Still skeletons: SCEI's programs, the file system images and the package.
 
@@ -195,7 +198,10 @@ libsonypthread: libsonyc
 	$(MAKE) -C lib/libsonypthread CROSS_COMPILE=$(CC_5028)/arm-sony-linux-gnueabi-dev- \
 		O=$(OUT)/libsonypthread LIBC=$(OUT)/libsonyc
 
+gcclibs: libsonyc libsonym libsonypthread
+	CP_OUT=$(OUT) PSP2_TOOLCHAINS=$(TC) bash $(R)/toolchains/build-cp-gcc-libs.sh
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db libsonyld clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db libsonyld gcclibs clean

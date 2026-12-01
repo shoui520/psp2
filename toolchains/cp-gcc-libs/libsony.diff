@@ -1,0 +1,21 @@
+--- a/gcc/config/t-linux
++++ b/gcc/config/t-linux
+@@ -5,7 +5,6 @@
+ 
+ # Override t-slibgcc-elf-ver to export some libgcc symbols with
+ # the symbol versions that glibc used.
+-SHLIB_MAPFILES += $(srcdir)/config/libgcc-glibc.ver
+ 
+ # Use unwind-dw2-fde-glibc
+ LIB2ADDEH = $(srcdir)/unwind-dw2.c $(srcdir)/unwind-dw2-fde-glibc.c \
+--- a/gcc/config/t-slibgcc-elf-ver
++++ b/gcc/config/t-slibgcc-elf-ver
+@@ -12,7 +12,7 @@
+ SHLIB_LC = -lc
+ 
+ SHLIB_LINK = $(GCC_FOR_TARGET) $(LIBGCC2_CFLAGS) -shared -nodefaultlibs \
+-	-Wl,--soname=$(SHLIB_SONAME) \
++	-Wl,--soname=libsonygcc_s.so.$(SHLIB_SOVERSION) -Wl,--hash-style=gnu \
+ 	-Wl,--version-script=$(SHLIB_MAP) \
+ 	-o $(SHLIB_DIR)/$(SHLIB_SONAME).tmp @multilib_flags@ \
+ 	$(SHLIB_OBJS) $(SHLIB_LC) && \

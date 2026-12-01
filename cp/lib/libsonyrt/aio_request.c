@@ -7,7 +7,7 @@
 
 #include "aio_request.h"
 
-mutex_t aio_mutex = { { 0, 1, _PTHREAD_MUTEX_DEFAULT, 0 }, PTHREAD_MUTEX_RECURSIVE };
+mutex_t aio_mutex = PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP;
 cond_t aio_cond = COND_INITIALIZER;
 struct aio_request *aio_request_list = NULL;
 int aio_initialized = 0;
