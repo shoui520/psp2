@@ -17,7 +17,8 @@ SceLibJson:
         - _ZN3sce4Json6StringC2ERKS1_: 0x0E0AA31C
         - _ZN3sce4Json6Parser5parseERNS0_5ValueEPKc: 0x0E4211FC
         - _ZN3sce4Json5ValueC1ERKNS0_5ArrayE: 0x0E917571
-        - _ZN3sce4Json6Object8iteratorC2ERKS2_: 0x0EC42227
+        # C2 and C1 copy constructors have identical semantics (no virtual bases) and fold to one entry in Sony's binary
+        - _ZN3sce4Json6Object8iteratorC1ERKS2_: 0x0EC42227
         - _ZNK3sce4Json5Array3endEv: 0x0F533297
         - _ZN3sce4Json5Array5clearEv: 0x102FE221
         - _ZNK3sce4Json6String5rfindERKS1_j: 0x11F2CB3E
@@ -110,7 +111,7 @@ SceLibJson:
         - _ZN3sce4Json5Array8iteratorppEi: 0x883F0120
         - _ZN3sce4Json6StringpLEh: 0x895CAEBF
         - _ZN3sce4Json5Value10referValueEj: 0x8A817B50
-        - _ZN3sce4Json5Array8iteratorC2ERKS2_: 0x8F200495
+        - _ZN3sce4Json5Array8iteratorC1ERKS2_: 0x8F200495
         - _ZN3sce4Json6ObjectixERKNS0_6StringE: 0x8F2E1720
         - _ZNK3sce4Json6Object8iteratorptEv: 0x8FA78056
         - _ZNK3sce4Json5ValueixERKNS0_6StringE: 0x910E18C0
