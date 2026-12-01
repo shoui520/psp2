@@ -1,0 +1,50 @@
+diff -ruN a/usr.bin/lex/flex.skl b/usr.bin/lex/flex.skl
+--- a/usr.bin/lex/flex.skl	2026-12-01 07:45:58.104082967 +0000
++++ b/usr.bin/lex/flex.skl	2026-12-01 07:45:58.104601744 +0000
+@@ -251,7 +251,7 @@
+ 
+ YY_BUFFER_STATE yy_scan_buffer YY_PROTO(( char *base, yy_size_t size ));
+ YY_BUFFER_STATE yy_scan_string YY_PROTO(( yyconst char *yy_str ));
+-YY_BUFFER_STATE yy_scan_bytes YY_PROTO(( yyconst char *bytes, yy_size_t len ));
++YY_BUFFER_STATE yy_scan_bytes YY_PROTO(( yyconst char *bytes, int len ));
+ %*
+ 
+ #define yy_new_buffer yy_create_buffer
+@@ -1327,16 +1327,17 @@
+ #ifndef YY_NO_SCAN_BYTES
+ %-
+ #ifdef YY_USE_PROTOS
+-YY_BUFFER_STATE yy_scan_bytes( yyconst char *bytes, yy_size_t len )
++YY_BUFFER_STATE yy_scan_bytes( yyconst char *bytes, int len )
+ #else
+ YY_BUFFER_STATE yy_scan_bytes( bytes, len )
+ yyconst char *bytes;
+-yy_size_t len;
++int len;
+ #endif
+ 	{
+ 	YY_BUFFER_STATE b;
+ 	char *buf;
+-	yy_size_t n, i;
++	yy_size_t n;
++	int i;
+ 
+ 	/* Get memory for full buffer, including space for trailing EOB's. */
+ 	n = len + 2;
+diff -ruN a/usr.bin/yacc/skeleton.c b/usr.bin/yacc/skeleton.c
+--- a/usr.bin/yacc/skeleton.c	2026-12-01 07:45:58.103505608 +0000
++++ b/usr.bin/yacc/skeleton.c	2026-12-01 07:45:58.104421457 +0000
+@@ -146,11 +146,11 @@
+     "    else if ((newsize *= 2) > YYMAXDEPTH)",
+     "        newsize = YYMAXDEPTH;",
+     "    i = yyssp - yyss;",
+-    "    if ((newss = (short *)realloc(yyss, newsize * sizeof *newss)) == NULL)",
++    "    if ((newss = yyss ? (short *)realloc(yyss, newsize * sizeof *newss) : (short *)malloc(newsize * sizeof *newss)) == NULL)",
+     "        return -1;",
+     "    yyss = newss;",
+     "    yyssp = newss + i;",
+-    "    if ((newvs = (YYSTYPE *)realloc(yyvs, newsize * sizeof *newvs)) == NULL)",
++    "    if ((newvs = yyvs ? (YYSTYPE *)realloc(yyvs, newsize * sizeof *newvs) : (YYSTYPE *)malloc(newsize * sizeof *newvs)) == NULL)",
+     "        return -1;",
+     "    yyvs = newvs;",
+     "    yyvsp = newvs + i;",

@@ -86,7 +86,11 @@ have them. `lib/libpthread/pthread_types.h` has Sony's thread library's types wh
 C library's own objects show them: the 44-byte mutex, and `pthread_once_t` as one word that
 is zero until the routine has run (the library keeps its `once` objects in `.bss`).
 
-Kept: those files. Left out: every other file of the release.
+Kept: those files, plus `usr.bin/yacc` (13 `.c`/`.h` files) and `usr.bin/lex` (18 files:
+`.c`/`.h`, `parse.y`, `flex.skl`, `mkskel.sh`, `COPYING`) from `src.tgz`, built for the
+build host by `cp/lib/libsonyc/Makefile` (with `netbsd-3.1-hosttools.patch`) to generate
+`nslexer.c` and `nsparser.c` from `lib/libc/net/nslexer.l` and `nsparser.y` at the original
+library's bytes. Left out: every other file of the release.
 
 Built by `cp/lib/libsonyc/Makefile`, which installs the headers as NetBSD's build does and
 compiles the sources, with what the library changes as a patch

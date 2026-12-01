@@ -40,8 +40,8 @@
 #             dfcpm with the thread, C++ and math libraries
 #   libsonyc  $(OUT)/libsonyc/lib/libsonyc.so: the C library (lib/libsonyc/Makefile), NetBSD's,
 #             FreeBSD's and glibc's sources with Sony's changes and Sony's own, linked as the
-#             original was; the name service switch's lexer and parser come from the build
-#             host's lex and yacc
+#             original was; the name service switch's lexer and parser come from NetBSD 3.1's
+#             lex and yacc (built for the host from contrib/cp/netbsd-3.1/usr.bin)
 #   libsonycrypt  $(OUT)/libsonycrypt/lib/libsonycrypt.so: crypt(), NetBSD 3.1's libcrypt
 #             with Sony's change (lib/libsonycrypt/Makefile), linked against libsonyc.so
 #   libsonydl  $(OUT)/libsonydl/lib/libsonydl.so: dlopen() and the rest of <dlfcn.h> over the
