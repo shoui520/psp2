@@ -1,0 +1,15 @@
+# The CP update package's archive (tools/mkcpup.py): its members in the original's order,
+# with the original's modes, owner and times (2013-12-19, the day of the package; the two
+# scripts 2013-04-03).
+#
+# name	type	mode	uid	gid	user	group	mtime
+./	d	775	500	500	build	build	1387443853
+./fsimage0.trf	f	664	500	500	build	build	1387443853
+./nbl.nui	f	664	500	500	build	build	1387443853
+./spec	f	664	500	500	build	build	1387443853
+./post.sh	f	775	500	500	build	build	1364980915
+./fsimage1.trf	f	664	500	500	build	build	1387443853
+./vmlinux.trf	f	664	500	500	build	build	1387443853
+./pre.sh	f	775	500	500	build	build	1364980915
+./normal1.txt	f	664	500	500	build	build	1387443853
+./normal0.txt	f	664	500	500	build	build	1387443853
