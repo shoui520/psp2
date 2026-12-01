@@ -28,6 +28,18 @@
 #          places them. GCCLIBS: the compiler's runtime built against libsonyc (gcclibs),
 #          DL: libsonydl's output.
 #
+#   eeprom   $(O)/etc/eeprom/eeprom: the eepromer program of lm-sensors and i2c-tools
+#          (contrib/cp/i2c-tools-3.0.0), which reads and writes the USB hub's
+#          configuration EEPROM over /dev/i2c-0, with Sony's two changes
+#          (etc/eeprom/i2c-tools-3.0.0-eeprom-sce.patch: the wait for the write cycle, the
+#          -v option). Compiled by the later compiler at -O2 with the user-space
+#          <linux/i2c-dev.h> SCEI's i2c program has (sys/internal/deci/driver/i2c/cp),
+#          linked as Sony's programs are, between the earlier compiler's start files.
+#          $(O)/etc/eeprom/usb-hub-config.img: the image it writes, the SMSC USB2512's
+#          configuration registers (etc/eeprom/usb-hub-config.c, compiled; the image is
+#          the object's data).
+#   etc      $(O)/etc/group, hosts, nsswitch.conf, passwd: Sony's text files (etc/).
+#
 # CROSS_COMPILE: Sony CE Linux's GCC 4.1.2, the 5.0.2.2 build. LIBC: libsonyc's output
 # (../lib/libsonyc), START: its start files built by this compiler.
 
@@ -162,4 +174,48 @@ $(O)/usr/lib/libcrypto.so.0.9.8: $(OPENSSL_SRC)/.configured
 		ln -sf lib$$lib.so.0.9.8 $(@D)/lib$$lib.so || exit 1; done
 	$(CROSS_5028)strip -o $@ $(OPENSSL_SRC)/libcrypto.so.0.9.8
 
-.PHONY: all libz openssl
+EEPROM_SRC := $(O)/src/eeprom
+I2C_DEV := $(R)/sys/internal/deci/driver/i2c/cp/i2c-dev.h
+CC_5028 := $(CROSS_5028)gcc
+
+eeprom: $(O)/etc/eeprom/eeprom
+
+$(EEPROM_SRC)/eeprom.c: $(R)/contrib/cp/i2c-tools-3.0.0/eepromer/eeprom.c \
+		etc/eeprom/i2c-tools-3.0.0-eeprom-sce.patch $(I2C_DEV)
+	mkdir -p $(@D)/linux
+	cp $(I2C_DEV) $(@D)/linux/i2c-dev.h
+	cp $< $@
+	patch -s $@ < etc/eeprom/i2c-tools-3.0.0-eeprom-sce.patch
+
+$(O)/etc/eeprom/eeprom: $(EEPROM_SRC)/eeprom.c
+	mkdir -p $(@D)
+	$(CC_5028) -O2 -nostdinc -isystem $(shell $(CC_5028) -print-file-name=include) \
+		-I$(EEPROM_SRC) -I$(LIBC)/include -c $< -o $(EEPROM_SRC)/eeprom.o
+	$(CC_5028) -nostdlib -o $@ -Wl,-dynamic-linker,/lib/libsonyld.so \
+		-Wl,--hash-style=gnu -Wl,-rpath-link,$(LIBC)/lib -Wl,--allow-shlib-undefined \
+		$(START)/crt1.o $(START)/crti.o \
+		$(shell $(CC_5028) -print-file-name=crtbegin.o) $(EEPROM_SRC)/eeprom.o \
+		$(shell $(CC_5028) -print-libgcc-file-name) -L$(LIBC)/lib -lsonyc \
+		$(shell $(CC_5028) -print-libgcc-file-name) \
+		$(shell $(CC_5028) -print-file-name=crtend.o) $(START)/crtn.o
+	$(CROSS_5028)strip $@
+
+# the hub's configuration: the object's data section
+$(O)/etc/eeprom/usb-hub-config.img: etc/eeprom/usb-hub-config.c
+	mkdir -p $(@D) $(EEPROM_SRC)
+	$(CC_5028) -nostdinc -isystem $(shell $(CC_5028) -print-file-name=include) \
+		-I$(LIBC)/include -c $< -o $(EEPROM_SRC)/usb-hub-config.o
+	$(CROSS_5028)objcopy -O binary -j .data $(EEPROM_SRC)/usb-hub-config.o $@
+
+eeprom: $(O)/etc/eeprom/usb-hub-config.img
+
+# /etc's text files
+ETC := group hosts nsswitch.conf passwd
+
+etc: $(addprefix $(O)/etc/,$(ETC))
+
+$(O)/etc/%: etc/%
+	mkdir -p $(@D)
+	cp $< $@
+
+.PHONY: all libz openssl eeprom etc

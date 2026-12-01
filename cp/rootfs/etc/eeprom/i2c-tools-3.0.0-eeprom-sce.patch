@@ -1,0 +1,85 @@
+--- a/eepromer/eeprom.c
++++ b/eepromer/eeprom.c
+@@ -69,10 +69,32 @@
+ 	    return -1;
+ 	}
+ 
+-	if(len>0)
++	if(len>0){
++	    int tries;
++
+ 	    fprintf(stderr,"Wrote %d bytes to eeprom at 0x%02x, offset %08x\n",
+ 		    len,addr,offset);
+-	else
++
++	    /* SCE: wait for the write cycle; the eeprom answers its address again
++	       once it is over */
++	    msg_rdwr.msgs = &i2cmsg;
++	    msg_rdwr.nmsgs = 1;
++
++	    i2cmsg.addr  = addr;
++	    i2cmsg.flags = 0;
++	    i2cmsg.len   = 0;
++	    i2cmsg.buf   = NULL;
++
++	    for(tries=0;tries<10000;tries++){
++		if((i=ioctl(fd,I2C_RDWR,&msg_rdwr))>=0)
++		    break;
++		if(errno!=EREMOTEIO){
++		    perror("ioctl()");
++		    fprintf(stderr,"ioctl returned %d\n",i);
++		    return -1;
++		}
++	    }
++	} else
+ 	    fprintf(stderr,"Positioned pointer in eeprom at 0x%02x to offset %08x\n",
+ 		    addr,offset);
+ 
+@@ -137,8 +159,9 @@
+     int pages=DEFAULT_NUM_PAGES;
+ 
+     int force=0; /* suppress warning on write! */
++    int verify=0; /* SCE: read each written page back */
+     
+-    while((i=getopt(argc,argv,"d:a:p:wyf:h"))>=0){
++    while((i=getopt(argc,argv,"d:a:p:wyf:hv"))>=0){
+ 	switch(i){
+ 	case 'h':
+ 	    fprintf(stderr,"%s [-d dev] [-a adr] [-p pgs] [-w] [-y] [-f file]\n",argv[0]);
+@@ -146,6 +169,7 @@
+ 	    fprintf(stderr,"\tadr: base address of eeprom, eg 0xA0 (def)\n");
+ 	    fprintf(stderr,"\tpgs: number of pages to read, eg 8 (def)\n");
+ 	    fprintf(stderr,"\t-w : write to eeprom (default is reading!)\n");
++	    fprintf(stderr,"\t-v : verify written data\n");
+ 	    fprintf(stderr,"\t-y : suppress warning when writing (default is to warn!)\n");
+ 	    fprintf(stderr,"\t-f file: copy eeprom contents to/from file\n");
+ 	    fprintf(stderr,"\t         (default for read is test only; for write is all zeros)\n");
+@@ -182,6 +206,9 @@
+ 	case 'y':
+ 	    force++;
+ 	    break;
++	case 'v':
++	    verify++;
++	    break;
+ 	}
+ 
+     }
+@@ -269,6 +296,18 @@
+             for(j=0;j<(BYTES_PER_PAGE/MAX_BYTES);j++)
+ 		if(eeprom_write(d,addr+i,j*MAX_BYTES,buf+(j*MAX_BYTES),MAX_BYTES)<0)
+ 		    exit(1);
++	    if(verify){
++		unsigned char vbuf[BYTES_PER_PAGE];
++
++		for(j=0;j<(BYTES_PER_PAGE/MAX_BYTES);j++)
++		    if(eeprom_read(d,addr+i,j*MAX_BYTES,vbuf+(j*MAX_BYTES),MAX_BYTES)<0)
++			exit(1);
++		if(memcmp(buf,vbuf,MAX_BYTES)){
++		    fprintf(stderr,"Verify error at page %d\n",i);
++		    exit(1);
++		}
++		fprintf(stderr,"Verify OK\n");
++	    }
+ 	} else {
+             for(j=0;j<(BYTES_PER_PAGE/MAX_BYTES);j++)
+ 		if(eeprom_read(d,addr+i,j*MAX_BYTES,buf+(j*MAX_BYTES),MAX_BYTES)<0)

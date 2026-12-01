@@ -221,8 +221,8 @@ rootfs: startfiles-5022
 		O=$(OUT)/rootfs LIBC=$(OUT)/libsonyc START=$(START_5022)
 
 # OpenSSL links the compiler's runtime, so gcclibs has to be built first
-openssl: libsonydl
-	$(MAKE) -C rootfs openssl CROSS_COMPILE=$(CC_5022)/arm-sony-linux-gnueabi-dev- \
+openssl eeprom etc: libsonydl startfiles-5022
+	$(MAKE) -C rootfs $@ CROSS_COMPILE=$(CC_5022)/arm-sony-linux-gnueabi-dev- \
 		CROSS_5028=$(CC_5028)/arm-sony-linux-gnueabi-dev- O=$(OUT)/rootfs \
 		LIBC=$(OUT)/libsonyc START=$(START_5022) GCCLIBS=$(OUT)/gcclibs DL=$(OUT)/libsonydl
 
@@ -232,4 +232,4 @@ gcclibs: libsonyc libsonym libsonypthread
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db libsonyld gcclibs startfiles-5022 rootfs openssl clean
+.PHONY: all kernel modules sdmdrv miniboot nbl nbl.nui programs libsonyc libsonycrypt libsonydl libsonym libsonyrt libsonypthread libsonythread_db libsonyld gcclibs startfiles-5022 rootfs openssl eeprom etc clean
