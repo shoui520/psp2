@@ -235,6 +235,7 @@ public:
 	TextEncodingConverter();
 	~TextEncodingConverter();
 
+	int Utf16ToUtf8(uint8_t *buf, uint32_t byteLen, uint32_t mode, paf::string *outStr);
 	int SjisToUtf8(const paf::string *src, paf::string *dst);
 	static int ConvertMusicPath(paf::string *path, int32_t mode);
 	static int ConvertPathToUx0(paf::string *path);

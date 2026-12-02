@@ -57,6 +57,40 @@ TextEncodingConverter::~TextEncodingConverter()
 {
 }
 
+int TextEncodingConverter::Utf16ToUtf8(uint8_t *buf, uint32_t byteLen, uint32_t mode,
+				       paf::string *outStr)
+{
+	if (buf == NULL || byteLen == 0)
+		return 0;
+
+	uint32_t offset = 0;
+	uint32_t len = byteLen;
+	if (mode == 3 || mode == 2) {
+		if (byteLen == 1)
+			return 1;
+		offset = 2;
+		len = byteLen - 2;
+	}
+
+	if (mode == 2 || mode == 4) {
+		for (uint32_t i = 0; i < byteLen; i++) {
+			if ((i & 1) == 0) {
+				uint8_t tmp = buf[i];
+				buf[i] = buf[i + 1];
+				buf[i + 1] = tmp;
+			}
+		}
+	}
+
+	paf::wstring wide(reinterpret_cast<const wchar_t *>(buf + offset), len >> 1);
+	paf::common::EncodedString enc;
+	ScePafMisc_7709D1B2(&enc, wide, paf::common::EncodedString::Encoding_Utf16);
+	const char *utf8 = ScePafMisc_A7C6AF5C(&enc);
+	*outStr = utf8;
+	ScePafMisc_B45A7521(&enc);
+	return 0;
+}
+
 int TextEncodingConverter::SjisToUtf8(const paf::string *src, paf::string *dst)
 {
 	if (src->empty()) {
