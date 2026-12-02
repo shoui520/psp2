@@ -8,14 +8,14 @@ int TouchUtilGetFirmwareVersion(unsigned int port, unsigned int *version)
 	uint8_t flags = 0;
 
 	if (!updateUseTouchService)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	if (port)
 		hardware = updateSysconTouchDeviceInfo[2];
 	else
 		hardware = updateSysconTouchDeviceInfo[0];
 	if (TouchUtilGetConfigUpdateFlags(port, hardware, &flags)) {
 		updateLastResult = ((uint8_t)port << 16) | 0x0a002011;
-		return (int)0x800f0205;
+		return SCE_SBL_US_ERROR_IO;
 	}
 	if ((hardware & 0xc0c0) == 0xc0c0 ||
 	    ((flags & 1) | (uint8_t)updateTouchRecoveryMode)) {

@@ -11,7 +11,7 @@ int sceSblUsGetUpdateModeForUser(SceUpdateMode *output)
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	result = SpkgUtilGetUpdateMode(&mode);
 	if (result == 0)
@@ -26,7 +26,7 @@ int sceSblUsSetUpdateModeForUser(SceUpdateMode mode)
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	result = SpkgUtilSetUpdateMode(mode);
 	sceSyscallLeave(state);
@@ -38,7 +38,7 @@ int sceSblUsCheckSystemIntegrityForUser(void)
 	unsigned int state;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	sceSyscallLeave(state);
 	return 0;
@@ -50,7 +50,7 @@ int sceSblUsPowerControlForUser(int operation, int flags)
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	result = SpkgUtilPowerControl(operation, flags);
 	sceSyscallLeave(state);
@@ -64,7 +64,7 @@ int sceSblUsGetApplicableVersionForUser(int type, UpdateApplicableVersion *outpu
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	result = SpkgInfoUtilGetApplicableVersion(type, &info);
 	if (result == 0)

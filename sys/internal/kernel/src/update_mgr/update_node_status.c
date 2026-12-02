@@ -1,4 +1,5 @@
 #include <threadmgr/threadmgr.h>
+#include <update_mgr/update_mgr.h>
 #include <threadmgr/fast_mutex_object.h>
 #include "update_objects.h"
 
@@ -11,7 +12,7 @@ int UpdateUtilInitializeNodeStatus(unsigned int nodeType,
 	void *buffer;
 
 	if (nodeType - 1 > 2 || !status)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	node = &updateNodes[nodeType];
 	lockFastMutex((SceKernelFastMutex *)&node->mutex);
 	result = status->result;
@@ -37,12 +38,12 @@ int UpdateUtilUpdateNodeStatus(unsigned int nodeType,
 	SceSblUpdateMgrNode *node;
 
 	if (nodeType - 1 > 2 || !status)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	node = &updateNodes[nodeType];
 	lockFastMutex((SceKernelFastMutex *)&node->mutex);
 	if (node->status.requestId != status->requestId || !node->initialized) {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&node->mutex);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	node->status.seq_no = status->seq_no;
 	node->status.result = status->result;

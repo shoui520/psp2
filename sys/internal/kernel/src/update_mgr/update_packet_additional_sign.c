@@ -19,11 +19,11 @@ int UpdateUtilCreatePacketPayloadPupAS(UpdateDigestPacketPayload **packetOut,
 	int result;
 
 	if (!dataOut || !packetOut)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (!headerDigest || !vectorOut)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (!size || !buffer)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	option.size = sizeof(option);
 	option.mmapKind = 0;
 	option.mmapBase = NULL;
@@ -31,18 +31,18 @@ int UpdateUtilCreatePacketPayloadPupAS(UpdateDigestPacketPayload **packetOut,
 	option.align = 4096;
 	dataVector = sceKernelAllocHeapMemory(heapId, sizeof(*dataVector));
 	if (!dataVector) {
-		result = (int)0x800f020c;
+		result = SCE_SBL_US_ERROR_NO_MEMORY;
 		goto freeData;
 	}
 	dataVector->pRanges = NULL;
 	dataVector->capacity = 0;
 	if (sceSblSsInfraAllocatePARangeVector(buffer, size, heapId, dataVector)) {
-		result = (int)0x800f0205;
+		result = SCE_SBL_US_ERROR_IO;
 		goto freeData;
 	}
 	vectorVector = sceKernelAllocHeapMemoryWithOption(heapId, 64, &option);
 	if (!vectorVector) {
-		result = (int)0x800f020c;
+		result = SCE_SBL_US_ERROR_NO_MEMORY;
 		goto freeData;
 	}
 	dataCount = dataVector->total;
@@ -51,12 +51,12 @@ int UpdateUtilCreatePacketPayloadPupAS(UpdateDigestPacketPayload **packetOut,
 	vectorVector->capacity = 0;
 	if (sceSblSsInfraAllocatePARangeVector(dataRanges,
 			8 * dataCount, heapId, vectorVector)) {
-		result = (int)0x800f0205;
+		result = SCE_SBL_US_ERROR_IO;
 		goto freeVector;
 	}
 	packet = sceKernelAllocHeapMemory(heapId, sizeof(*packet));
 	if (!packet) {
-		result = (int)0x800f020c;
+		result = SCE_SBL_US_ERROR_NO_MEMORY;
 		goto freeVector;
 	}
 	memset(packet, 0, sizeof(*packet));
@@ -64,7 +64,7 @@ int UpdateUtilCreatePacketPayloadPupAS(UpdateDigestPacketPayload **packetOut,
 	packet->dataVector = *dataVector;
 	packet->headerDigest = *headerDigest;
 	if (vectorVector->total >= 482) {
-		result = (int)0x800f020c;
+		result = SCE_SBL_US_ERROR_NO_MEMORY;
 		sceKernelFreeHeapMemory(heapId, packet);
 		goto freeVector;
 	}

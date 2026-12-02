@@ -11,7 +11,7 @@ int SpkgUtilInspectSpackage(int packageType, void *buffer, SceSize size,
 		uint32_t flags, uint32_t *requestId)
 {
 	if (!updateInitialized)
-		return (int)0x800f0229;
+		return SCE_SBL_US_ERROR_INVALID_STATE;
 	return SpkgUtilSpackageTopHalf(2, packageType, buffer, size, flags, requestId);
 }
 

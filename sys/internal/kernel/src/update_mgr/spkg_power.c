@@ -21,7 +21,7 @@ int SpkgUtilPowerControl(int operation, int flags)
 	UpdateUtilLockPupHeader();
 	switch (operation) {
 	case 0:
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		if (flags & 2)
 			result = SpkgUtilCpReboot();
 		if (!(flags & 5))
@@ -39,7 +39,7 @@ int SpkgUtilPowerControl(int operation, int flags)
 			scePowerRequestColdReset();
 		break;
 	case 1:
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		if (flags & 2)
 			result = SpkgUtilCpShutdown(0);
 		if (!(flags & 5))
@@ -100,13 +100,13 @@ int SpkgUtilPowerControl(int operation, int flags)
 		result = 0;
 		if (!SceSblAIMgrForDriver_274663A0() && !SceSblAIMgrForDriver_3B638885())
 			break;
-		result = (int)0x800f0233;
+		result = SCE_SBL_US_ERROR_POWER_RESTRICTED;
 		if (sceKernelCheckDipsw(DIPSW_DECI))
 			result = 0;
 		break;
 	default:
 		UpdateUtilUnlockPupHeader();
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	UpdateUtilUnlockPupHeader();
 	return result;

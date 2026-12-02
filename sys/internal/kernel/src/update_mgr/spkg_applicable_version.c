@@ -11,7 +11,7 @@ int SpkgInfoUtilGetApplicableVersion(int type, UpdateApplicableVersion *info)
 	int result;
 
 	if (!info)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	memset(info, 0, sizeof(*info));
 	if (type != 1 && type != 9)
 		return 0;

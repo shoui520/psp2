@@ -1,4 +1,5 @@
 #include "spkg_peripherals.h"
+#include <update_mgr/update_mgr.h>
 #include "touch_update.h"
 #include "snvs.h"
 
@@ -18,17 +19,17 @@ int TouchUtilCheckFirmwareType(uint64_t hardwareInfo, unsigned int kind)
 	unsigned int failure;
 
 	if (updateSysconDownloader || !updateUseTouchService || kind > 1)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	currentPlatform = SceSysconForDriver_CBD6D8BC();
 	if (platform && (currentPlatform & 0xffffff00) != platform)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	port = (uint32_t)hardwareInfo & 15;
 	if (port == 0)
 		panelHardware = updateSysconTouchDeviceInfo[0];
 	else if (port == 1)
 		panelHardware = updateSysconTouchDeviceInfo[2];
 	else
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	versionLow = updateTouchDeviceInfo[port].detail[1];
 	if (!versionLow)
 		versionLow = 100;
@@ -47,7 +48,7 @@ int TouchUtilCheckFirmwareType(uint64_t hardwareInfo, unsigned int kind)
 	if ((panelHardware & 0xc0c0) != 0xc0c0 && kind == 1) {
 		if (TouchUtilGetConfigUpdateFlags(port, panelHardware, &flags)) {
 			updateLastResult = (port << 16) | 0x0a002011;
-			return (int)0x800f0205;
+			return SCE_SBL_US_ERROR_IO;
 		}
 	}
 	if ((panelHardware & 0xc0c0) == 0xc0c0 || (flags & 1)) {
@@ -57,7 +58,7 @@ int TouchUtilCheckFirmwareType(uint64_t hardwareInfo, unsigned int kind)
 		versionLow = (uint8_t)storedVersion;
 	} else {
 		if ((uint16_t)(panelHardware - 1) > 0xfffd)
-			return (int)0x800f0202;
+			return SCE_SBL_US_ERROR_NOT_FOUND;
 		if (storedHardware != panelHardware || storedVersion != panelVersion) {
 			if (SpkgInfoUtilSetSNVSValue(9, 2, port, &panelHardware,
 				2, 1, -1)) {
@@ -72,12 +73,12 @@ int TouchUtilCheckFirmwareType(uint64_t hardwareInfo, unsigned int kind)
 		}
 	}
 	if (panelHardware != requested >> 16)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	return versionHigh == (uint8_t)requested &&
 		versionLow == (uint16_t)(requested & 0xff00) >> 8 ?
-		0 : (int)0x800f0202;
+		0 : SCE_SBL_US_ERROR_NOT_FOUND;
 
 snvsFailure:
 	updateLastResult = failure | (updateSnvsFailureStage << 8) | (port << 16);
-	return (int)0x800f0205;
+	return SCE_SBL_US_ERROR_IO;
 }

@@ -24,7 +24,7 @@ int PupUtilVerifyPupHeaderAsync(SceSize arglen, PupVerifyThreadArgs *args)
 	int result, ioFlags, loadSm, residentSm, isDex, attributes, hardwareIndex;
 
 	if (arglen != sizeof(*args)) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto exit;
 	}
 	fd = args->fd;
@@ -41,7 +41,7 @@ int PupUtilVerifyPupHeaderAsync(SceSize arglen, PupVerifyThreadArgs *args)
 	if (ioFlags >= 0)
 		ioFlags = SceThreadmgrForDriver_84EB1EA4(ioFlags | 1);
 	if (fd < 0) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto cleanup;
 	}
 	if (sceIoLseek(fd, 0, SCE_SEEK_SET) < 0)
@@ -51,7 +51,7 @@ int PupUtilVerifyPupHeaderAsync(SceSize arglen, PupVerifyThreadArgs *args)
 		goto cleanup;
 	if (timingsafe_memcmp(&pupFileHeader, pupMagic, 7) ||
 	    pupFileHeader.m_segment_num >= 161) {
-		result = (int)0x800f0224;
+		result = SCE_SBL_US_ERROR_BAD_MAGIC;
 		goto cleanup;
 	}
 	pupFileBufferSize = (sizeof(PupSegment) + sizeof(PupSegmentSignature)) *
@@ -87,14 +87,14 @@ int PupUtilVerifyPupHeaderAsync(SceSize arglen, PupVerifyThreadArgs *args)
 	    ((pupFileHeader.m_attribute[0] & 1) &&
 	     !SceQafMgrForDriver_3CB55F98() && !SceSblPostSsMgrForDriver_7ACCAA50() &&
 	     !SceSblPostSsMgrForDriver_9D1D8EE5() && !SceSblPostSsMgrForDriver_9D2E2D39())) {
-		result = (int)0x800f0227;
+		result = SCE_SBL_US_ERROR_MISMATCH;
 		goto cleanup;
 	}
 	if (SceSblSsMgrForKernel_sceSblPmMgrGetProductMode(&updateFlag))
 		updateFlag = 0;
 	attributes = pupFileHeader.m_attribute[0];
 	if ((attributes & 2) && !updateFlag) {
-		result = (int)0x800f0229;
+		result = SCE_SBL_US_ERROR_INVALID_STATE;
 		goto cleanup;
 	}
 	platform = pupFileHeader.platform;
@@ -103,7 +103,7 @@ int PupUtilVerifyPupHeaderAsync(SceSize arglen, PupVerifyThreadArgs *args)
 	    !((SceSblAIMgrForDriver_274663A0() || SceSblAIMgrForDriver_3B638885()) &&
 	      (platform == 1 || (SceQafMgrForDriver_3CB55F98() && (attributes & 1)))) &&
 	    !(isDex && platform == 2 && SceQafMgrForDriver_3CB55F98() && (attributes & 1))) {
-		result = (int)0x800f0231;
+		result = SCE_SBL_US_ERROR_PLATFORM;
 		goto cleanup;
 	}
 	if (SpkgInfoUtilGetHardwareIndex(&hardwareIndex))
@@ -117,7 +117,7 @@ int PupUtilVerifyPupHeaderAsync(SceSize arglen, PupVerifyThreadArgs *args)
 			goto versionError;
 	}
 	if ((pupFileHeader.m_attribute[0] & 4) && pupFileHeader.m_base_version)
-		result = pupFileHeader.m_base_version == version ? 0 : (int)0x800f0237;
+		result = pupFileHeader.m_base_version == version ? 0 : SCE_SBL_US_ERROR_BAD_VERSION;
 cleanup:
 	SceThreadmgrForDriver_84EB1EA4(ioFlags);
 	if (dataVector)
@@ -133,9 +133,9 @@ cleanup:
 exit:
 	return sceKernelExitThread(result);
 readError:
-	result = (int)0x800f0205;
+	result = SCE_SBL_US_ERROR_IO;
 	goto cleanup;
 versionError:
-	result = (int)0x800f0237;
+	result = SCE_SBL_US_ERROR_BAD_VERSION;
 	goto cleanup;
 }

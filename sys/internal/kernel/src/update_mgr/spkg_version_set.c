@@ -10,7 +10,7 @@ int SpkgInfoUtilSetVersion(int packageType, int flags, unsigned int version,
 	int result;
 
 	result = SpkgInfoUtilTranslateParams(packageType, flags, &purpose, &bank);
-	if (result == (int)0x800f0202)
+	if (result == SCE_SBL_US_ERROR_NOT_FOUND)
 		return result;
 	if (result)
 		return result;

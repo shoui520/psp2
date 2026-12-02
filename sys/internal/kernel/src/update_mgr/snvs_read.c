@@ -15,7 +15,7 @@ int SpkgInfoUtilReadSNVSSector(int sectorIndex, SpkgSnvsSector *sector,
 
 	updateSnvsFailureStage = 0;
 	if ((unsigned int)(sectorIndex - 1) > 30) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto finish;
 	}
 	request.mode = 0;

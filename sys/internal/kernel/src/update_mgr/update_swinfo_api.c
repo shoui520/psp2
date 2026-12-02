@@ -18,11 +18,11 @@ int sceSblUsSetSwInfoIntForUser(const char *name, SceSize nameLength,
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	if ((name == NULL) | (nameLength - 1 > 30)) {
 		sceSyscallLeave(state);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	nameBuffer = (union UpdateSwInfoName){0};
 	result = sceKernelCopyFromUser(nameBuffer.text, name, nameLength);
@@ -45,12 +45,12 @@ int sceSblUsSetSwInfoStrForUser(const char *name, SceSize nameLength,
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	if (((nameLength - 1 > 30) | (name == NULL)) ||
 	    ((valueLength - 1 > 126) | (value == NULL))) {
 		sceSyscallLeave(state);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	nameBuffer = (union UpdateSwInfoName){0};
 	memset(valueBuffer, 0, sizeof(valueBuffer));
@@ -80,14 +80,14 @@ int sceSblUsSetSwInfoBinForUser(const char *name, SceSize nameLength,
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	/* The first validation failure retains the entered syscall state. */
 	if ((name == NULL) | (nameLength - 1 > 30))
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if ((value == NULL) | (valueLength - 1 > 126)) {
 		sceSyscallLeave(state);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	nameBuffer = (union UpdateSwInfoName){0};
 	memset(valueBuffer, 0, sizeof(valueBuffer));

@@ -7,7 +7,7 @@ int StorageUtilGetPartitionPath(uint32_t partition, uint8_t active,
 	const char *device, *bank, *name;
 
 	if (!path || size < 64)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	memset(path, 0, size);
 	bank = active & 1 ? "act-" : "ina-";
 	switch (partition) {
@@ -79,7 +79,7 @@ int StorageUtilGetPartitionPath(uint32_t partition, uint8_t active,
 		name = "entire";
 		break;
 	default:
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	snprintf(path, size - 1, "sdstor0:%s-lp-%s%s", device, bank, name);
 	return 0;

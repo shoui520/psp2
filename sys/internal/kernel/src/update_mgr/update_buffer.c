@@ -1,4 +1,5 @@
 #include <sysmem/sysmem.h>
+#include <update_mgr/update_mgr.h>
 #include <threadmgr/threadmgr.h>
 #include <threadmgr/fast_mutex_object.h>
 #include <string.h>
@@ -22,7 +23,7 @@ int UpdateUtilAllocateBuffer(SceSize size, void **buffer, SceUID pid)
 	int result, index;
 
 	if (!buffer || !size)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	result = lockFastMutex((SceKernelFastMutex *)&updateTableMutex);
 	if (result)
 		return result;
@@ -83,7 +84,7 @@ int UpdateUtilAllocateBuffer(SceSize size, void **buffer, SceUID pid)
 	goto unlock;
 
 failed:
-	result = (int)0x800f020c;
+	result = SCE_SBL_US_ERROR_NO_MEMORY;
 unlock:
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)&updateTableMutex);
 	return result;
@@ -95,11 +96,11 @@ int UpdateUtilReleaseBuffer(void *buffer, SceUID pid)
 	int result, freeResult = 0, userFreeResult = 0, kernelFreeResult, index;
 
 	if (!buffer)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	result = lockFastMutex((SceKernelFastMutex *)&updateTableMutex);
 	if (result)
 		return result;
-	result = (int)0x800f0202;
+	result = SCE_SBL_US_ERROR_NOT_FOUND;
 	for (index = 0; index < 4; index++) {
 		entry = &updateBufferTable[index];
 		if (buffer == entry->kernelBuffer && pid == entry->pid &&

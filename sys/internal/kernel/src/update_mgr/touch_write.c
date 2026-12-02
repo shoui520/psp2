@@ -1,4 +1,6 @@
 #include <string.h>
+#include <update_mgr/update_mgr.h>
+#include <syscon/syscon.h>
 #include "spkg_peripherals.h"
 #include "touch_update.h"
 #include "touch_dispatch.h"
@@ -27,16 +29,16 @@ int TouchUtilWriteFirmware(uint64_t hardwareInfo, const void *buffer,
 
 	format = (hardwareInfo >> 60) << 12;
 	if (format != 0x4000 && format != 0x8000)
-		return (int)0x800f0225;
+		return SCE_SBL_US_ERROR_UNSUPPORTED_FORMAT;
 	if (!updateUseTouchService)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	port = (uint32_t)hardwareInfo & 15;
 	if (port == 0)
 		panels = 1;
 	else if (port == 1)
 		panels = 2;
 	else
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (status) {
 		status->progress = 3;
 		status->written_rates = 0;
@@ -45,7 +47,7 @@ int TouchUtilWriteFirmware(uint64_t hardwareInfo, const void *buffer,
 	}
 	if (sceTouchUpdateInit()) {
 		updateLastResult = (port << 16) | 0x0a001003;
-		return (int)0x800f0229;
+		return SCE_SBL_US_ERROR_INVALID_STATE;
 	}
 	operations = &touchPanelOperations[port];
 	if (format == 0x4000) {
@@ -68,7 +70,7 @@ int TouchUtilWriteFirmware(uint64_t hardwareInfo, const void *buffer,
 			if (work.record.blockIndex != 511)
 				continue;
 			if (work.record.dataSize & 31) {
-				result = (int)0x800f0216;
+				result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 				goto leaveUpdate;
 			}
 			chunkCount = work.record.dataSize >> 5;
@@ -101,7 +103,7 @@ int TouchUtilWriteFirmware(uint64_t hardwareInfo, const void *buffer,
 			if (work.record.blockIndex > 510)
 				break;
 			if (work.record.dataSize & 31) {
-				result = (int)0x800f0216;
+				result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 				goto leaveUpdate;
 			}
 			chunkCount = work.record.dataSize >> 5;
@@ -186,7 +188,7 @@ int TouchUtilWriteFirmware(uint64_t hardwareInfo, const void *buffer,
 		recordSize = ((unsigned int)binaryRecord->payloadSizeBigEndian[0] << 8) +
 			binaryRecord->payloadSizeBigEndian[1] + 2;
 		if (recordSize > 278) {
-			result = (int)0x800f0224;
+			result = SCE_SBL_US_ERROR_BAD_MAGIC;
 			goto leaveUpdate;
 		}
 		payload = (const uint8_t *)binaryRecord;
@@ -245,14 +247,14 @@ int TouchUtilWriteFirmware(uint64_t hardwareInfo, const void *buffer,
 	goto leaveUpdate;
 
 deviceFailure:
-	subtype = (result & 0x80250200) == 0x80250200 ? (uint8_t)(result * 2) : 0;
+	subtype = (result & SCE_SYSCON_ERROR_REPLY) == SCE_SYSCON_ERROR_REPLY ? (uint8_t)(result * 2) : 0;
 	updateLastResult = failure | ((subtype | port) << 16);
 	goto leaveUpdate;
 
 commandFailure:
-	subtype = (result & 0x80250200) == 0x80250200 ? (uint8_t)(result * 2) : 0;
+	subtype = (result & SCE_SYSCON_ERROR_REPLY) == SCE_SYSCON_ERROR_REPLY ? (uint8_t)(result * 2) : 0;
 	updateLastResult = failure | ((subtype | port) << 16);
-	result = (int)0x800f0205;
+	result = SCE_SBL_US_ERROR_IO;
 leaveUpdate:
 	SceTouchForDriver_423F26D3();
 	return result;

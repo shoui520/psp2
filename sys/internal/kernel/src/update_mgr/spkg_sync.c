@@ -13,19 +13,19 @@ int SpkgUtilUpdateSpackageSync(SceUID fd, const SceMbr *mbr, int nodeType,
 	int result, size;
 
 	if ((fd < 0) | !mbr)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (!segment || segment->size > 0x18000000 || segment->offset > 0x18000000)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	result = UpdateUtilAllocateBuffer(segment->size, &buffer, sceKernelGetProcessId());
 	if (result)
 		goto release;
 	if (sceIoLseek(fd, segment->offset, 0) < 0) {
-		result = (int)0x800f0205;
+		result = SCE_SBL_US_ERROR_IO;
 		goto release;
 	}
 	size = sceIoRead(fd, buffer, segment->size);
 	if ((uint32_t)size != (uint32_t)segment->size) {
-		result = (int)0x800f0205;
+		result = SCE_SBL_US_ERROR_IO;
 		goto release;
 	}
 	sceKernelDcacheCleanRange(buffer, (size + 63) & ~63);

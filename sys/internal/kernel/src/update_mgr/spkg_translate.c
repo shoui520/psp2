@@ -7,7 +7,7 @@ int SpkgInfoUtilTranslateParams(int packageType, int flags,
 	int result;
 
 	if (!bank || !purpose)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	result = StorageUtilReadMbr(&mbr);
 	if (result)
 		return result;
@@ -77,6 +77,6 @@ int SpkgInfoUtilTranslateParams(int packageType, int flags,
 		*bank = flags == 64;
 		return 0;
 	default:
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	}
 }

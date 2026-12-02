@@ -30,7 +30,7 @@ int SpkgUtilApplyMBR(void)
 	if (result)
 		goto unlock;
 	if (timingsafe_memcmp(&spkgMbr, &mbr, sizeof(mbr))) {
-		result = (int)0x800f0205;
+		result = SCE_SBL_US_ERROR_IO;
 		goto unlock;
 	}
 	spkgMbrLoaded = 0;

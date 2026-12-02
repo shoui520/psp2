@@ -6,7 +6,7 @@ int StorageUtilSwitchOSBank(SceUID heapId, SceMbr *mbr)
 
 	do {
 		if (!partition)
-			return (int)0x800f0216;
+			return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		if (partition->code == 3) {
 			if (partition->active & 1) {
 				partition->active = 0;

@@ -5,7 +5,7 @@ int TouchUtilGetConfigVersion(unsigned int port, uint32_t *version)
 	unsigned int current;
 
 	if (!updateUseTouchService)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	if (port == 0) {
 		current = updateSysconTouchDeviceInfo[1];
 		if ((updateSysconTouchDeviceInfo[0] & 0xf000) == 0x8000)

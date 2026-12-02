@@ -17,7 +17,7 @@ int SpkgInfoUtilGetSNVSValue(int purpose, int valueType, int bank,
 	int result;
 
 	if (size - 1 > 31 || !buffer)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	for (entry = 0; entry < 25; entry++) {
 		if (purpose == spkgSnvsMappings[entry].purpose &&
 		    bank == spkgSnvsMappings[entry].bank &&
@@ -25,7 +25,7 @@ int SpkgInfoUtilGetSNVSValue(int purpose, int valueType, int bank,
 			break;
 	}
 	if (entry == 25)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	useSnvs = updateUseSysconSnvs;
 	sectorIndex = spkgSnvsMappings[entry].sectorIndex;
 	sectorOffset = spkgSnvsMappings[entry].sectorOffset;

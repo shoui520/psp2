@@ -1,4 +1,6 @@
 #include <string.h>
+#include <update_mgr/update_mgr.h>
+#include <bbmc/bbmc.h>
 #include <threadmgr/threadmgr.h>
 #include "bbmc_update.h"
 
@@ -8,7 +10,7 @@ int BbmcUtilInitialize(void)
 	int result;
 
 	if (!BbmcUtilIsAvailable())
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	if (updateBbmcInitialized)
 		return 0;
 	memset(&updateBbmcContext, 0, sizeof(updateBbmcContext));
@@ -30,7 +32,7 @@ int BbmcUtilInitialize(void)
 		3, 5, &pattern, NULL);
 	if (!result) {
 		if (pattern & 2)
-			result = (int)0x800f0229;
+			result = SCE_SBL_US_ERROR_INVALID_STATE;
 		else
 			updateBbmcInitialized = 1;
 	}
@@ -112,7 +114,7 @@ int SceSblUsComUtilCallbackHandler(SceSize args, void *argp)
 				} else {
 					operationResult = sceBbmcTurnOffForDriver(
 						updateBbmcContext.subscriber.subscriberId);
-					if (operationResult != (int)0x80330003 && operationResult < 0)
+					if (operationResult != SCE_BBMC_ERROR_ALREADY_OFF && operationResult < 0)
 						goto failure;
 				}
 			}
@@ -204,7 +206,7 @@ completed:
 failure:
 	updateBbmcContext.state = 0;
 	sceKernelSetEventFlag(updateBbmcContext.resultEventFlagId, 2);
-	result = (int)0x800f0205;
+	result = SCE_SBL_US_ERROR_IO;
 	goto exit;
 deleteEvent:
 	sceKernelDeleteEventFlag(updateBbmcContext.eventFlagId);

@@ -1,4 +1,5 @@
 #include <sysmem/sysmem.h>
+#include <update_mgr/update_mgr.h>
 #include <threadmgr/threadmgr.h>
 #include <threadmgr/fast_mutex_object.h>
 #include "update_objects.h"
@@ -9,11 +10,11 @@ int UpdateUtilSetBufferState(unsigned int state, void *buffer)
 	int index, result, bufferResult;
 
 	if (!buffer)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	result = lockFastMutex((SceKernelFastMutex *)&updateTableMutex);
 	if (result)
 		return result;
-	bufferResult = (int)0x800f0202;
+	bufferResult = SCE_SBL_US_ERROR_NOT_FOUND;
 	for (index = 0; index < 4; index++) {
 		entry = &updateBufferTable[index];
 		if (entry->kernelBuffer == buffer) {

@@ -9,7 +9,7 @@ int SpkgUtilCpShutdown(int mode)
 	if (mode) {
 		if (mode == 1)
 			return SpkgUtilCpReboot();
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	if (updateCpupConnected && updateCpupUpdateTriggered) {
 		if (updateUseCpupExtendedService)

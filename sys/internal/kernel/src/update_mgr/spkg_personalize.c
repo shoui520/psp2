@@ -26,12 +26,12 @@ int SpkgUtilDoPersonalizeSLSK(const char *sourceName,
 			&sourceIndex, &sourceSector, &sourceSize) ||
 	    StorageUtilSblsSearchEntry(sbls, entries, previousName,
 			&previousIndex, &previousSector, &previousSize)) {
-		result = (int)0x800f0224;
+		result = SCE_SBL_US_ERROR_BAD_MAGIC;
 		goto cleanup;
 	}
 	header = (SlskHeader *)((uint8_t *)sbls + (sourceSector << 9));
 	if (header->magic != 0x64b2c8e5) {
-		result = (int)0x800f0224;
+		result = SCE_SBL_US_ERROR_BAD_MAGIC;
 		goto cleanup;
 	}
 	result = UpdateUtilCreatePacketPayload(&packet, &dataVector, &vectorVector,

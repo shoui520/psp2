@@ -12,7 +12,7 @@ int SpkgInfoUtilGetHardwareIndex(int *index)
 	int hardwareIndex;
 
 	if (!index)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	result = sceSblAimgrGetPscode(&pscode);
 	if (result)
 		return result;

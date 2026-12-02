@@ -1,4 +1,5 @@
 #include <iofilemgr/iofilemgr.h>
+#include <sceerror.h>
 #include <sysmem/sysmem.h>
 #include <sysmem/sblaimgr.h>
 #include <sysmem/debug.h>
@@ -30,12 +31,12 @@ int UpdateMgrWritePupSegment(SceUID heapId, SceUID fd,
 	int count, chunk, result;
 
 	if ((heapId <= 0) | ((unsigned int)fd >> 31))
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (!pup || !mbr)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	segmentCount = pup->header.m_segment_num;
 	if (!segmentCount)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	segment = pup->segments;
 	if (segment->segment_id != segmentId) {
 		next = segment + 1;
@@ -43,15 +44,15 @@ int UpdateMgrWritePupSegment(SceUID heapId, SceUID fd,
 		do {
 			segment = next;
 			if (++index == segmentCount)
-				return (int)0x800f0202;
+				return SCE_SBL_US_ERROR_NOT_FOUND;
 			next++;
 		} while (segment->segment_id != segmentId);
 	}
 	if (segment->size > 0x18000000)
-		return (int)0x800f0224;
+		return SCE_SBL_US_ERROR_BAD_MAGIC;
 	buffer = sceKernelAllocHeapMemory(heapId, (SceSize)segment->size);
 	if (!buffer)
-		return (int)0x800f020c;
+		return SCE_SBL_US_ERROR_NO_MEMORY;
 	remaining = segment->size;
 	if (sceIoLseek(fd, segment->offset, SCE_SEEK_SET) < 0)
 		goto readError;
@@ -68,7 +69,7 @@ int UpdateMgrWritePupSegment(SceUID heapId, SceUID fd,
 					mbr, partition, 0, NULL);
 	goto finish;
 readError:
-	result = (int)0x800f0205;
+	result = SCE_SBL_US_ERROR_IO;
 finish:
 	sceKernelFreeHeapMemory(heapId, buffer);
 	return result;
@@ -90,20 +91,20 @@ int UpdateMgrdoUpdate(SceUID heapId, const char *path)
 	memset(&pup, 0, sizeof(pup));
 	fd = sceIoOpen(path, 0x04000001, 0);
 	if (fd < 0) {
-		if (fd == (int)0x80010002)
+		if (fd == SCE_ERROR_ERRNO_ENOENT)
 			SceDebugForDriver_02B04343(0, &updateFileMissingInfo,
 				"[I] 0x%08x : 0x%08x : 0x%04x : 0x%08x\n", 11, 0, 1, fd);
 		else
 			SceDebugForDriver_02B04343(0, &updateOpenErrorInfo,
 				"[E] 0x%08x : 0x%08x : 0x%04x : 0x%08x\n", 11, 0, 1, fd);
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	}
 	if ((SceSblAIMgrForDriver_274663A0() || SceSblAIMgrForDriver_3B638885()) && updateCpupConnected)
 		SceSysrootForDriver_47724459(0);
 	SceDebugForDriver_02B04343(0, &updateFileOpenedInfo,
 		"[I] 0x%08x : 0x%08x : 0x%04x : 0x%08x\n", 11, 0, 1, 0);
 	if (heapId <= 0 || !path) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto pupError;
 	}
 	result = sceSblUsVerifyPup(path);
@@ -144,7 +145,7 @@ int UpdateMgrdoUpdate(SceUID heapId, const char *path)
 			if (segment->segment_id - 0x100 >= 0x200 &&
 			    segment->segment_id - 0x400 >= 0x100 &&
 			    segment->segment_id - 0x2000 >= 0x100) {
-				result = (int)0x800f0202;
+				result = SCE_SBL_US_ERROR_NOT_FOUND;
 				goto finished;
 			}
 			result = 0;
@@ -199,9 +200,9 @@ pupError:
 	stage = 3;
 	goto finished;
 readError:
-	result = (int)0x800f0205;
+	result = SCE_SBL_US_ERROR_IO;
 	goto finished;
 formatError:
-	result = (int)0x800f0224;
+	result = SCE_SBL_US_ERROR_BAD_MAGIC;
 	goto finished;
 }

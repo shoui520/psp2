@@ -3,7 +3,7 @@
 int MotionUtilGetFirmwareVersion(uint32_t *version)
 {
 	if (!updateMotionConnected)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	if (updateMotionFirmwareVersion == 0xffff)
 		*version = 0;
 	else
@@ -14,7 +14,7 @@ int MotionUtilGetFirmwareVersion(uint32_t *version)
 int MotionMagnUtilGetFirmwareVersion(uint32_t *version)
 {
 	if (!updateMotionConnected)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	if (updateMotionFirmwareVersion == 0xffff)
 		*version = 0;
 	else

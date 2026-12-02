@@ -18,7 +18,7 @@ int PupUtilVerifyPupWatermarkMain(SceSize arglen, PupVerifyThreadArgs *args)
 
 	SceKernelSuspendForDriver_4DF40893(0);
 	if (arglen != sizeof(*args)) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto exit;
 	}
 	fd = args->fd;
@@ -34,11 +34,11 @@ int PupUtilVerifyPupWatermarkMain(SceSize arglen, PupVerifyThreadArgs *args)
 	if (ioFlags >= 0)
 		ioFlags = SceThreadmgrForDriver_84EB1EA4(ioFlags | 1);
 	if (fd < 0) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto cleanup;
 	}
 	if (!pupFileBuffer) {
-		result = (int)0x800f0229;
+		result = SCE_SBL_US_ERROR_INVALID_STATE;
 		goto cleanup;
 	}
 	segments = (PupSegment *)(pupFileBuffer + 1);
@@ -56,7 +56,7 @@ int PupUtilVerifyPupWatermarkMain(SceSize arglen, PupVerifyThreadArgs *args)
 		segment++;
 		index++;
 	}
-	result = (int)0x800f0202;
+	result = SCE_SBL_US_ERROR_NOT_FOUND;
 	goto cleanup;
 verify:
 	result = UpdateUtilIoRead(fd, segment->offset, 4096, buffer);

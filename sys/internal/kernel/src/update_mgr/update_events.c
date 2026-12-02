@@ -15,7 +15,7 @@ int UpdateMgrProcessStop(SceUID pid, int eventType,
 			if (UpdateUtilGetNodeStatus(node, &status, 0) == 0 && status.progress != 5)
 				idle = 0;
 		}
-		result = (int)0x800f0229;
+		result = SCE_SBL_US_ERROR_INVALID_STATE;
 		if (idle)
 			result = 0;
 	}
@@ -34,7 +34,7 @@ int UpdateMgrSystemEvent(int resume, int eventId, void *args, void *opt)
 		if (UpdateUtilGetNodeStatus(node, &status, 0) == 0 && status.progress != 5)
 			idle = 0;
 	}
-	return idle ? 0 : (int)0x800f0229;
+	return idle ? 0 : SCE_SBL_US_ERROR_INVALID_STATE;
 }
 
 int UpdateMgrRegisterEventHandlers(void)

@@ -1,4 +1,5 @@
 #include <sysmem/sysclib.h>
+#include <update_mgr/update_mgr.h>
 #include "spkg_peripherals.h"
 #include "bic_update.h"
 #include <syscon/syscon.h>
@@ -18,14 +19,14 @@ int BicUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 
 	(void)version;
 	if (!updateUseBatteryService)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	result = sceSysconBatteryStartBLMode();
-	if (result != (int)0x80250222 && result)
-		return (int)0x800f0205;
+	if (result != SCE_SYSCON_ERROR_BATTERY_BL_ALREADY_ACTIVE && result)
+		return SCE_SBL_US_ERROR_IO;
 	if (totalSize) {
 		line = buffer;
 		if (!line)
-			return (int)0x800f0216;
+			return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		remaining = totalSize;
 		consumed = 0;
 		cmdNo = 1;
@@ -36,9 +37,9 @@ int BicUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 			else if (line[0] == 'C')
 				command.type = 1;
 			else if (line[0] != 'W')
-				return (int)0x800f0224;
+				return SCE_SBL_US_ERROR_BAD_MAGIC;
 			if (line[1] != ':')
-				return (int)0x800f0224;
+				return SCE_SBL_US_ERROR_BAD_MAGIC;
 			position = 2;
 			if (remaining > 2) {
 				tokenCount = 0;
@@ -109,7 +110,7 @@ int BicUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 				if (sceSysconBatteryReadBLCommand(cmdNo, command.compareAddress,
 						command.compareOffset, compareData, command.size) ||
 				    memcmp(compareData, command.data, command.size))
-					return (int)0x800f0205;
+					return SCE_SBL_US_ERROR_IO;
 				cmdNo++;
 			} else if (command.type == 2) {
 				cmdNo++;
@@ -120,11 +121,11 @@ int BicUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 					unit_size = rest >= 16 ? 16 : rest;
 					if (sceSysconBatterySetBLCommand(cmdNo, cmdOff,
 							&command.data[cmdOff], unit_size))
-						return (int)0x800f0205;
+						return SCE_SBL_US_ERROR_IO;
 					rest -= unit_size;
 				}
 				if (sceSysconBatteryExecBLCommand(cmdNo))
-					return (int)0x800f0205;
+					return SCE_SBL_US_ERROR_IO;
 				cmdNo++;
 			}
 			consumed += position;
@@ -137,7 +138,7 @@ int BicUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 			line = (const uint8_t *)buffer + consumed;
 			remaining = totalSize - consumed;
 			if (!line || !remaining)
-				return (int)0x800f0216;
+				return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		}
 	}
 	status->progress = 3;
@@ -145,10 +146,10 @@ int BicUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 	status->seq_no++;
 	UpdateUtilUpdateNodeStatus(nodeType, status);
 	if (sceSysconBatteryStopBLMode())
-		return (int)0x800f0205;
+		return SCE_SBL_US_ERROR_IO;
 	BicUtilWaitCookieStatus();
 	if (sceSysconBatterySWReset())
-		return (int)0x800f0205;
+		return SCE_SBL_US_ERROR_IO;
 	BicUtilWaitCookieStatus();
 	return 0;
 }

@@ -11,7 +11,7 @@ int SpkgInfoUtilSNVSDecryptSectors(int sectorIndex, const SpkgSnvsSector *input,
 	int result;
 
 	if (!sectorIndex || (unsigned int)sectorIndex + 1 > 31) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto finish;
 	}
 	request.sectorIndex = sectorIndex;

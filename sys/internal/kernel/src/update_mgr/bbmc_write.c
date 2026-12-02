@@ -1,4 +1,5 @@
 #include <threadmgr/threadmgr.h>
+#include <update_mgr/update_mgr.h>
 #include "bbmc_update.h"
 
 int BbmcUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
@@ -12,7 +13,7 @@ int BbmcUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 	int result;
 
 	if ((!size | !buffer) || ((chunkCount < chunkIndex) | !status)) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	UpdateUtilLockCom();
@@ -27,7 +28,7 @@ int BbmcUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 	if (!updateBbmcContext.chunkCount)
 		updateBbmcContext.chunkCount = chunkCount;
 	if (updateBbmcContext.chunkIndex + 1 != chunkIndex) {
-		result = (int)0x800f0229;
+		result = SCE_SBL_US_ERROR_INVALID_STATE;
 		goto out;
 	}
 	updateBbmcContext.dataSize = size;
@@ -70,12 +71,12 @@ int BbmcUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 	}
 	if (sceKernelWaitEventFlagCB(updateBbmcContext.resultEventFlagId,
 		3, 5, &pattern, NULL)) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	if (updateBbmcContext.shutdown)
 		updateBbmcContext.complete = 1;
-	result = pattern & 2 ? (int)0x800f0205 : 0;
+	result = pattern & 2 ? SCE_SBL_US_ERROR_IO : 0;
 out:
 	updateBbmcContext.nodeType = 0;
 	updateBbmcContext.status = NULL;

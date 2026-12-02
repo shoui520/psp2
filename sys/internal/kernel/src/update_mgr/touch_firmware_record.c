@@ -1,4 +1,5 @@
 #include "touch_update.h"
+#include <update_mgr/update_mgr.h>
 
 int TouchUtilReadFirmwareRecord(const int8_t *buffer, uint64_t *position,
 	TouchUtilFirmwareRecord *record)
@@ -8,11 +9,11 @@ int TouchUtilReadFirmwareRecord(const int8_t *buffer, uint64_t *position,
 	int i;
 
 	if (!position || !buffer || !record)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	text = (const TouchUtilFirmwareTextRecord *)(buffer + (uint32_t)*position);
 	if (text->marker != ':' || text->carriageReturn != '\r' ||
 	    text->lineFeed != '\n')
-		return (int)0x800f0224;
+		return SCE_SBL_US_ERROR_BAD_MAGIC;
 	(*position)++;
 	record->marker = text->marker;
 	record->recordTag = TouchUtilReadHexByte(buffer, position);
@@ -23,7 +24,7 @@ int TouchUtilReadFirmwareRecord(const int8_t *buffer, uint64_t *position,
 	record->dataSize = high;
 	record->dataSize = TouchUtilReadHexByte(buffer, position) | high;
 	if (record->dataSize != 128)
-		return (int)0x800f0224;
+		return SCE_SBL_US_ERROR_BAD_MAGIC;
 	for (i = 0; i < 128; i++)
 		record->payload[i] = TouchUtilReadHexByte(buffer, position);
 	record->checksum = TouchUtilReadHexByte(buffer, position);

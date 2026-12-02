@@ -1,14 +1,15 @@
 #include "bbmc_update.h"
+#include <update_mgr/update_mgr.h>
 
 int BbmcUtilGetFirmwareVersion(uint32_t *version)
 {
 	int result;
 
 	if (!version)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	UpdateUtilLockCom();
 	if (updateBbmcInitialized) {
-		result = (int)0x800f0202;
+		result = SCE_SBL_US_ERROR_NOT_FOUND;
 	} else {
 		result = BbmcUtilInitialize();
 		if (result) {

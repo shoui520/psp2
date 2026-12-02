@@ -14,7 +14,7 @@ int PupUtilPupGetCachedHeader(PupCachedHeader *header)
 
 	heapId = UpdateUtilGetHeapId();
 	if (!header)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	UpdateUtilLockPupHeader();
 	memcpy(&header->header, &pupFileHeader, sizeof(PupHeader));
 	count = pupFileHeader.m_segment_num;
@@ -22,7 +22,7 @@ int PupUtilPupGetCachedHeader(PupCachedHeader *header)
 		(sizeof(PupSegment) + sizeof(PupSegmentSignature)) * count + sizeof(PupHeaderDigest));
 	if (!segments) {
 		UpdateUtilUnlockPupHeader();
-		return (int)0x800f020c;
+		return SCE_SBL_US_ERROR_NO_MEMORY;
 	}
 	header->allocation = segments;
 	fileHeader = pupFileBuffer;

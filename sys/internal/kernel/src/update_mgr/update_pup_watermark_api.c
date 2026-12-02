@@ -11,13 +11,13 @@ int sceSblUsVerifyPupWatermarkForUser(const char *path)
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	result = sceKernelStrncpyFromUser(buffer, path, sizeof(buffer));
 	if (result >= 0 && result != 1024)
 		result = sceSblUsVerifyPupWatermark(buffer);
 	else
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	sceSyscallLeave(state);
 	return result;
 }

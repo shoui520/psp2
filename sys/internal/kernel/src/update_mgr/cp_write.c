@@ -1,4 +1,5 @@
 #include <threadmgr/threadmgr.h>
+#include <update_mgr/update_mgr.h>
 #include "spkg_peripherals.h"
 #include <deci4p_cpup/cpup.h>
 
@@ -15,14 +16,14 @@ int CpUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 	const uint8_t *data = buffer;
 
 	if (!updateCpupConnected)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	if (sceDeci4pCpupStartUpdateForDriver(version, total,
 		(uint32_t *)&updateCpupContext))
-		return (int)0x800f0205;
+		return SCE_SBL_US_ERROR_IO;
 	updateCpupUpdateStarted = 1;
 	if (!buffer || !total) {
 		SceDeci4pCpupForDriver_02CDA82C(updateCpupContext);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	remaining = total;
 	offset = 0;
@@ -31,7 +32,7 @@ int CpUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 		chunkSize = remaining >= 65536 ? 65536 : remaining;
 		if (sceDeci4pCpupTransferUpdatePackageForDriver(context, offset, chunkSize, data)) {
 			SceDeci4pCpupForDriver_02CDA82C(updateCpupContext);
-			return (int)0x800f0205;
+			return SCE_SBL_US_ERROR_IO;
 		}
 		remaining -= chunkSize;
 		offset += chunkSize;
@@ -46,7 +47,7 @@ int CpUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 	} while (remaining);
 	if (sceDeci4pCpupTriggerUpdateForDriver(updateCpupContext)) {
 		SceDeci4pCpupForDriver_02CDA82C(updateCpupContext);
-		return (int)0x800f0205;
+		return SCE_SBL_US_ERROR_IO;
 	}
 	updateCpupUpdateTriggered = 1;
 	while (!sceDeci4pCpupGetProgressForDriver(updateCpupContext, &result,
@@ -57,5 +58,5 @@ int CpUtilWriteFirmware(const void *buffer, uint64_t size, uint32_t version,
 			break;
 		sceKernelDelayThread(100000);
 	}
-	return (int)0x800f0205;
+	return SCE_SBL_US_ERROR_IO;
 }

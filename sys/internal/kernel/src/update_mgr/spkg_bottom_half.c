@@ -174,7 +174,7 @@ releasePacket:
 		      (!SceQafMgrForDriver_3CB55F98() || !(info.requirements & 1)))) &&
 		    (!isDex || !(info.platform & 0x40000000) ||
 		     !SceQafMgrForDriver_3CB55F98() || !(info.requirements & 1))) {
-			result = (int)0x800f0231;
+			result = SCE_SBL_US_ERROR_PLATFORM;
 			goto error;
 		}
 	}
@@ -235,7 +235,7 @@ releasePacket:
 		goto error;
 	if (args->nodeType != 3) {
 		result = SpkgInfoUtilGetVersion(args->packageType, 16, &version, 1, -1);
-		if (result != (int)0x800f0202 && result)
+		if (result != SCE_SBL_US_ERROR_NOT_FOUND && result)
 			goto error;
 		currentVersion = version;
 		if (!sceSblQafMgrIsAllowForceUpdate()) {
@@ -327,7 +327,7 @@ releasePacket:
 			if (result)
 				goto error;
 			if (info.baseVersion > bootVersion) {
-				result = (int)0x800f0226;
+				result = SCE_SBL_US_ERROR_BASE_VERSION;
 				goto error;
 			}
 		}
@@ -442,7 +442,7 @@ releasePacket:
 		SceSlb2Header *sbls = payload;
 		SceSlb2Entry *last;
 		if (!payloadSize || !sbls) {
-			result = (int)0x800f0216;
+			result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 			goto error;
 		}
 		if (sbls->magic != SCE_SLB2_MAGIC)
@@ -495,16 +495,16 @@ versionUpdated:
 	UpdateUtilUpdateNodeStatus(args->nodeType, &status);
 storeVersion:
 	result = SpkgInfoUtilSetVersion(args->packageType, 32, info.updateVersion, 1, -1);
-	if (result && result != (int)0x800f0202)
+	if (result && result != SCE_SBL_US_ERROR_NOT_FOUND)
 		goto error;
 	if (args->packageType == 24) {
 		result = SpkgInfoUtilSetVersion(28, 64, 0, 1, -1);
-		if (result && result != (int)0x800f0202)
+		if (result && result != SCE_SBL_US_ERROR_NOT_FOUND)
 			goto error;
 	}
 	if (args->packageType == 28) {
 		result = SpkgInfoUtilSetVersion(28, 64, info.updateVersion, 1, -1);
-		if (result && result != (int)0x800f0202)
+		if (result && result != SCE_SBL_US_ERROR_NOT_FOUND)
 			goto error;
 	}
 	result = 0;
@@ -516,19 +516,19 @@ partialComplete:
 	result = 0;
 	goto finish;
 unsupported:
-	result = (int)0x800f0202;
+	result = SCE_SBL_US_ERROR_NOT_FOUND;
 	goto error;
 alreadyModified:
-	result = (int)0x800f0229;
+	result = SCE_SBL_US_ERROR_INVALID_STATE;
 	goto error;
 invalidRequirements:
-	result = (int)0x800f0227;
+	result = SCE_SBL_US_ERROR_MISMATCH;
 	goto error;
 invalidVersion:
-	result = (int)0x800f0237;
+	result = SCE_SBL_US_ERROR_BAD_VERSION;
 	goto error;
 invalidFormat:
-	result = (int)0x800f0224;
+	result = SCE_SBL_US_ERROR_BAD_MAGIC;
 error:
 	memset(args->buffer, 255, args->size);
 finish:

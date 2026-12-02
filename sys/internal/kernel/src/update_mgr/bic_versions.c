@@ -3,7 +3,7 @@
 int BicUtilGetFirmwareVersion(uint32_t *version)
 {
 	if (!updateUseBatteryService)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	*version = updateBatteryFirmwareVersion;
 	return 0;
 }
@@ -11,7 +11,7 @@ int BicUtilGetFirmwareVersion(uint32_t *version)
 int BicUtilGetDataFlashVersion(uint32_t *version)
 {
 	if (!updateUseBatteryService)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	*version = updateBatteryDataFlashVersion;
 	return 0;
 }

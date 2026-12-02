@@ -33,7 +33,7 @@ int SpkgInfoUtilInitForUpdater(uint32_t *status, uint32_t *flags)
 			if (result)
 				return result;
 			if (timingsafe_memcmp(&sector, &input, sizeof(sector)))
-				return (int)0x800f0205;
+				return SCE_SBL_US_ERROR_IO;
 		} else {
 			result = SpkgInfoUtilSNVSEncryptSectors(sectorIndex, &sector,
 					&encrypted, 1, -1);
@@ -89,11 +89,11 @@ int SpkgInfoUtilInitForUpdater(uint32_t *status, uint32_t *flags)
 		if (result)
 			goto cleanup;
 		if (timingsafe_memcmp(&stored.value, status, sizeof(*status))) {
-			result = (int)0x800f0205;
+			result = SCE_SBL_US_ERROR_IO;
 			goto cleanup;
 		}
 		result = timingsafe_memcmp(&verified.value, flags, sizeof(*flags));
-		result = result ? (int)0x800f0205 : 0;
+		result = result ? SCE_SBL_US_ERROR_IO : 0;
 	} else {
 		tries = 3;
 		smId = -1;
@@ -128,7 +128,7 @@ int SpkgInfoUtilInitForUpdater(uint32_t *status, uint32_t *flags)
 							if (!timingsafe_memcmp(&stored.sector,
 									&verified.sector, sizeof(stored.sector)))
 								break;
-							result = (int)0x800f0205;
+							result = SCE_SBL_US_ERROR_IO;
 						}
 					}
 				}

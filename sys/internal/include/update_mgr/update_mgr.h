@@ -81,11 +81,17 @@ typedef struct SceSblUsExtractedSpackage {
 #define SCE_SBL_US_ERROR_NOT_FOUND		((int)0x800f0202)
 #define SCE_SBL_US_ERROR_IO			((int)0x800f0205)
 #define SCE_SBL_US_ERROR_NO_MEMORY		((int)0x800f020c)
+#define SCE_SBL_US_ERROR_BUSY			((int)0x800f0210)
 #define SCE_SBL_US_ERROR_INVALID_ARGUMENT	((int)0x800f0216)
 #define SCE_SBL_US_ERROR_TRY_AGAIN		((int)0x800f0223)
 #define SCE_SBL_US_ERROR_BAD_MAGIC		((int)0x800f0224)
+#define SCE_SBL_US_ERROR_UNSUPPORTED_FORMAT	((int)0x800f0225)
+#define SCE_SBL_US_ERROR_BASE_VERSION		((int)0x800f0226)
 #define SCE_SBL_US_ERROR_MISMATCH		((int)0x800f0227)
+#define SCE_SBL_US_ERROR_INVALID_STATE		((int)0x800f0229)
+#define SCE_SBL_US_ERROR_PERMISSION_DENIED	((int)0x800f022c)
 #define SCE_SBL_US_ERROR_PLATFORM		((int)0x800f0231)
+#define SCE_SBL_US_ERROR_POWER_RESTRICTED	((int)0x800f0233)
 #define SCE_SBL_US_ERROR_BAD_VERSION		((int)0x800f0237)
 
 /* the system calls (sceSblUs*ForUser in update_mgr), weak: a system may not have them */

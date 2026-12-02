@@ -3,7 +3,7 @@
 int CpUtilGetBoardVersion(uint32_t *version)
 {
 	if (!updateCpupConnected)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	*version = updateCpupBoardVersion;
 	return 0;
 }

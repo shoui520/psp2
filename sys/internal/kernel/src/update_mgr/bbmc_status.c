@@ -1,4 +1,5 @@
 #include "bbmc_update.h"
+#include <update_mgr/update_mgr.h>
 #include "spkg_peripherals.h"
 
 int BbmcUtilGetStatus(uint32_t *status)
@@ -8,7 +9,7 @@ int BbmcUtilGetStatus(uint32_t *status)
 	int result;
 
 	result = BbmcUtilGetFirmwareVersion(&version);
-	if (result == (int)0x800f0202) {
+	if (result == SCE_SBL_US_ERROR_NOT_FOUND) {
 		*status = 1;
 		return 0;
 	}

@@ -10,7 +10,7 @@ int PupUtilVerifyPup(SceUID fd)
 	UpdateUtilLockPupHeader();
 	if (fd < 0) {
 		UpdateUtilUnlockPupHeader();
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	result = PupUtilVerifyPupHeader(fd, 1, 1);
 	if (result)

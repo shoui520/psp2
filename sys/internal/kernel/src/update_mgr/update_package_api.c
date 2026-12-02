@@ -15,10 +15,10 @@ int sceSblUsUpdateSpackageForUser(int packageType, const SceKernelSpackageArgs *
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	if (!args || !requestId) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	} else {
 		result = sceKernelCopyFromUser(&request, args, sizeof(request));
 		if (result == 0) {
@@ -45,10 +45,10 @@ int sceSblUsInspectSpackageForUser(int packageType, const SceKernelSpackageArgs 
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	if (!args || !requestId) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	} else {
 		result = sceKernelCopyFromUser(&request, args, sizeof(request));
 		if (result == 0) {
@@ -75,10 +75,10 @@ int sceSblUsExtractSpackageForUser(int packageType, const SceKernelSpackageArgs 
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	if (!args || !requestId) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	} else {
 		result = sceKernelCopyFromUser(&request, args, sizeof(request));
 		if (result == 0) {
@@ -106,7 +106,7 @@ int sceSblUsGetExtractSpackageForUser(int nodeType, uint32_t requestId,
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	result = sceKernelCopyFromUser(&request, args, sizeof(request));
 	if (result == 0) {
@@ -121,7 +121,7 @@ int sceSblUsGetExtractSpackageForUser(int nodeType, uint32_t requestId,
 					result = sceKernelCopyToUser(args, &request, sizeof(request));
 				}
 			} else {
-				result = (int)0x800f0202;
+				result = SCE_SBL_US_ERROR_NOT_FOUND;
 			}
 		}
 	}
@@ -138,7 +138,7 @@ int sceSblUsAllocateBufferForUser(SceSize size, void **output)
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	result = UpdateUtilAllocateBuffer(size, &kernelBuffer, sceKernelGetProcessId());
 	if (result == 0) {
@@ -159,7 +159,7 @@ int sceSblUsReleaseBufferForUser(void *userBuffer)
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	result = UpdateUtilUA2KA(userBuffer, sceKernelGetProcessId(), &kernelBuffer);
 	if (result == 0) {
@@ -182,9 +182,9 @@ int sceSblUsGetStatusForUser(int nodeType, uint32_t requestId,
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	if (!args)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	state = sceSyscallEnter();
 	result = sceKernelCopyFromUser(&request, args, sizeof(request));
 	if (result >= 0) {
@@ -215,14 +215,14 @@ int sceSblUsGetSpkgInfoForUser(int packageType, SceSblUsSpkgInfo *output)
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	if (output) {
 		result = SpkgInfoUtilGetSpkgInfo(packageType, &info);
 		if (result == 0)
 			result = sceKernelCopyToUser(output, &info, sizeof(info));
 	} else {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	sceSyscallLeave(state);
 	return result;

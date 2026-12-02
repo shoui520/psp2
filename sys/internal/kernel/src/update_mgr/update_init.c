@@ -1,4 +1,5 @@
 #include <sysmem/sysmem.h>
+#include <update_mgr/update_mgr.h>
 #include <sysmem/sysclib.h>
 #include <threadmgr/threadmgr.h>
 #include <threadmgr/fast_mutex_object.h>
@@ -47,7 +48,7 @@ unsigned int UpdateUtilInit(void)
 		.flags = HEAP_AUTO_EXTEND,
 	};
 	updateHeapId = sceKernelCreateHeap("SceSblUs", 0x20000, &option);
-	return updateHeapId < 0 ? (int)0x800f020c : 0;
+	return updateHeapId < 0 ? SCE_SBL_US_ERROR_NO_MEMORY : 0;
 }
 
 SceUID UpdateUtilGetHeapId(void)

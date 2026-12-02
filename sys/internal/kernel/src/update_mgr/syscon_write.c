@@ -1,4 +1,6 @@
 #include "spkg_peripherals.h"
+#include <update_mgr/update_mgr.h>
+#include <sceerror.h>
 #include "syscon_update.h"
 #include <syscon/syscon.h>
 #include "syscon_handshake.h"
@@ -19,7 +21,7 @@ int SysconUtilWriteFirmware(int kind, const void *buffer, uint64_t size,
 	int (*sendProgramDataLarge)(const void *, unsigned int, unsigned int) = SceSysconForDriver_734544E4;
 
 	if (!size || !buffer)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	switch (kind) {
 	case 2:
 		runMode = 0x3665;
@@ -32,7 +34,7 @@ int SysconUtilWriteFirmware(int kind, const void *buffer, uint64_t size,
 		updateSysconFirmwareUpdateStarted = 1;
 		break;
 	default:
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	downloaderVersion = updateSysconDownloaderVersion & 0xffff00;
 	if (downloaderVersion >= 0x1700)
@@ -64,7 +66,7 @@ int SysconUtilWriteFirmware(int kind, const void *buffer, uint64_t size,
 		const SysconUpdatePacket *packet = (const SysconUpdatePacket *)cursor;
 
 		if ((int64_t)remaining < 4)
-			return (int)0x800f0216;
+			return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		switch (packet->header.type) {
 		case 1:
 		case 2:
@@ -133,7 +135,7 @@ int SysconUtilWriteFirmware(int kind, const void *buffer, uint64_t size,
 				return result;
 			break;
 		default:
-			return (int)0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 		if (status) {
 			status->progress = 3;

@@ -20,27 +20,27 @@ int StorageUtilSwitchBLBank(SceUID heapId, SceMbr *mbr)
 	header = sceKernelAllocHeapMemory(heapId, 4096);
 	if (!header) {
 		sceKernelSetThreadAccessLevel(permission);
-		return (int)0x800f020c;
+		return SCE_SBL_US_ERROR_NO_MEMORY;
 	}
 	memset(header, 0, 4096);
 	fd = StorageUtileGetPartitionFd(2, 0);
 	if (fd < 0) {
 		updateLastResult = 0x8010002;
-		result = (int)0x800f0205;
+		result = SCE_SBL_US_ERROR_IO;
 		goto cleanup;
 	}
 	if (sceIoRead(fd, header, 4096) != 4096) {
 		updateLastResult = 0x8010003;
-		result = (int)0x800f0205;
+		result = SCE_SBL_US_ERROR_IO;
 		goto cleanup;
 	}
 	if (header->magic != SCE_SLB2_MAGIC) {
-		result = (int)0x800f0224;
+		result = SCE_SBL_US_ERROR_BAD_MAGIC;
 		goto cleanup;
 	}
 	entryCount = header->entryNum;
 	if (!entryCount) {
-		result = (int)0x800f0224;
+		result = SCE_SBL_US_ERROR_BAD_MAGIC;
 		goto cleanup;
 	}
 	entry = header->entryList;
@@ -56,7 +56,7 @@ int StorageUtilSwitchBLBank(SceUID heapId, SceMbr *mbr)
 		entry++;
 	} while (index != entryCount);
 	if (!sectorCount) {
-		result = (int)0x800f0224;
+		result = SCE_SBL_US_ERROR_BAD_MAGIC;
 		goto cleanup;
 	}
 	bank = mbr->bl_bank0_lba;

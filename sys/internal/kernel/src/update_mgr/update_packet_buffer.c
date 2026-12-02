@@ -11,17 +11,17 @@ int UpdateUtilCreatePacketPayloadWithBuffer(void **packet,
 	int result;
 
 	if (!packet || !dataVector)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (!vectorVector || !bufferOut)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (!size)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (UpdateUtilAllocateBuffer(size, &buffer, sceKernelGetProcessId())) {
-		result = (int)0x800f020c;
+		result = SCE_SBL_US_ERROR_NO_MEMORY;
 		goto release;
 	}
 	if (!buffer)
-		return (int)0x800f020c;
+		return SCE_SBL_US_ERROR_NO_MEMORY;
 	result = UpdateUtilCreatePacketPayload((UpdatePacketPayload **)packet,
 			dataVector, vectorVector, buffer, size);
 	if (!result) {

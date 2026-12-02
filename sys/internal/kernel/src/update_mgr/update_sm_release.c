@@ -7,7 +7,7 @@ int UpdateUtilStopSm(int *smId)
 	int result;
 
 	if (!smId || *smId == -1)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	result = UpdateUtilStopSmWithResult(smId, &stopResult);
 	*smId = -1;
 	return result;

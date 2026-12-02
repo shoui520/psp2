@@ -12,7 +12,7 @@ int StorageUtilReadMbr(SceMbr *mbr)
 		return permission;
 	if (!mbr) {
 		sceKernelSetThreadAccessLevel(permission);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	fd = StorageUtileGetPartitionFd(255, 1);
 	if (fd < 0) {
@@ -23,7 +23,7 @@ int StorageUtilReadMbr(SceMbr *mbr)
 	if (sceIoRead(fd, mbr, sizeof(*mbr)) == sizeof(*mbr)) {
 		result = 0;
 	} else {
-		result = (int)0x800f0205;
+		result = SCE_SBL_US_ERROR_IO;
 		updateLastResult = 0x80100ff;
 	}
 	sceIoClose(fd);
@@ -42,7 +42,7 @@ int StorageUtilWriteMbr(const SceMbr *mbr)
 		return permission;
 	if (!mbr) {
 		sceKernelSetThreadAccessLevel(permission);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	fd = StorageUtileGetPartitionFd(255, 1);
 	if (fd < 0) {
@@ -52,7 +52,7 @@ int StorageUtilWriteMbr(const SceMbr *mbr)
 	}
 	if (sceIoWrite(fd, mbr, sizeof(*mbr)) != sizeof(*mbr)) {
 		updateLastResult = 0x80100ff;
-		return (int)0x800f0205;
+		return SCE_SBL_US_ERROR_IO;
 	}
 	result = StorageUtilGetPartitionPath(255, 1, path, sizeof(path));
 	if (result) {

@@ -1,4 +1,6 @@
 #include <string.h>
+#include <update_mgr/update_mgr.h>
+#include <syscon/syscon.h>
 #include "spkg_peripherals.h"
 #include "touch_update.h"
 #include "touch_dispatch.h"
@@ -27,14 +29,14 @@ int TouchUtilWriteConfig(uint64_t hardwareInfo, const void *buffer,
 
 	format = (hardwareInfo >> 60) << 12;
 	if (format != 0x4000 && format != 0x8000)
-		return (int)0x800f0225;
+		return SCE_SBL_US_ERROR_UNSUPPORTED_FORMAT;
 	if (!updateUseTouchService)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	if (format == 0x8000 && size % 3)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	port = (uint32_t)hardwareInfo & 15;
 	if (port > 1)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	panels = port ? 2 : 1;
 	panelHardware = updateSysconTouchDeviceInfo[port * 2];
 	panelVersion = updateSysconTouchDeviceInfo[port * 2 + 1];
@@ -138,7 +140,7 @@ checkText:
 				break;
 			if (retry + 1 <= 1) {
 				updateLastResult = (port << 16) | 0x0a00201c;
-				result = (int)0x800f0229;
+				result = SCE_SBL_US_ERROR_INVALID_STATE;
 				goto leaveUpdate;
 			}
 retryText:
@@ -233,22 +235,22 @@ retryText:
 
 enterFailure:
 	updateLastResult = (port << 16) | 0x0a002003;
-	return (int)0x800f0229;
+	return SCE_SBL_US_ERROR_INVALID_STATE;
 invalidRecord:
 	updateLastResult = failure | (port << 16);
-	result = (int)0x800f0216;
+	result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	goto leaveUpdate;
 commandFailure:
-	subtype = (result & 0x80250200) == 0x80250200 ? (uint8_t)(result * 2) : 0;
+	subtype = (result & SCE_SYSCON_ERROR_REPLY) == SCE_SYSCON_ERROR_REPLY ? (uint8_t)(result * 2) : 0;
 	updateLastResult = failure | ((subtype | port) << 16);
-	result = (int)0x800f0205;
+	result = SCE_SBL_US_ERROR_IO;
 	goto leaveUpdate;
 configFailure:
 	updateLastResult = failure | (port << 16);
-	result = (int)0x800f0205;
+	result = SCE_SBL_US_ERROR_IO;
 	goto leaveUpdate;
 deviceFailure:
-	subtype = (result & 0x80250200) == 0x80250200 ? (uint8_t)(result * 2) : 0;
+	subtype = (result & SCE_SYSCON_ERROR_REPLY) == SCE_SYSCON_ERROR_REPLY ? (uint8_t)(result * 2) : 0;
 	updateLastResult = failure | ((subtype | port) << 16);
 leaveUpdate:
 	SceTouchForDriver_423F26D3();

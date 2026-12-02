@@ -20,6 +20,6 @@ int MotionUtilSendCommand(void)
 				return result;
 		}
 		if (--retries == 0)
-			return (int)0x800f0205;
+			return SCE_SBL_US_ERROR_IO;
 	}
 }

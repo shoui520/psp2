@@ -11,7 +11,7 @@ int SpkgUtilGetUpdateMode(SceUpdateMode *mode)
 	SceKernelSuspendForDriver_4DF40893(0);
 	if (!mode) {
 		SceKernelSuspendForDriver_2BB92967(0);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	if (!updateUseSysconNvsService) {
 		SceKernelSuspendForDriver_2BB92967(0);
@@ -21,7 +21,7 @@ int SpkgUtilGetUpdateMode(SceUpdateMode *mode)
 	result = sceSysconNvsReadData(1184, &value, 1);
 	if (result) {
 		SceKernelSuspendForDriver_2BB92967(0);
-		return (int)0x800f0205;
+		return SCE_SBL_US_ERROR_IO;
 	}
 	*mode = value;
 	SceKernelSuspendForDriver_2BB92967(0);
@@ -53,7 +53,7 @@ int SpkgUtilSetUpdateMode(SceUpdateMode mode)
 			}
 		}
 		if (!--tries) {
-			result = (int)0x800f0205;
+			result = SCE_SBL_US_ERROR_IO;
 			break;
 		}
 	}

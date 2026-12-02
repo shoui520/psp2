@@ -1,4 +1,5 @@
 #include <post_ss_mgr/zlib.h>
+#include <update_mgr/update_mgr.h>
 #include <threadmgr/threadmgr.h>
 #include "update_objects.h"
 
@@ -19,7 +20,7 @@ int UpdateUtilInflateWritePartition(const void *input, uint64_t size,
 		return permission;
 	if (!size || !input || !mbr) {
 		sceKernelSetThreadAccessLevel(permission);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	result = UpdateUtilAllocateBuffer(0x40000, &buffer, pid);
 	if (result)
@@ -28,7 +29,7 @@ int UpdateUtilInflateWritePartition(const void *input, uint64_t size,
 	stream.zalloc = (SceZlibAlloc)UpdateUtilHeapAllocate;
 	stream.zfree = (SceZlibFree)UpdateUtilHeapFree;
 	if (SceZlibForDriver_inflateInitNocheck_(&stream, SCE_ZLIB_VERSION, sizeof(stream))) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto finish;
 	}
 	stream.next_in = input;
@@ -40,7 +41,7 @@ int UpdateUtilInflateWritePartition(const void *input, uint64_t size,
 	for (;;) {
 		inflateResult = inflate(&stream, Z_NO_FLUSH);
 		if (inflateResult > Z_STREAM_END) {
-			result = (int)0x800f0205;
+			result = SCE_SBL_US_ERROR_IO;
 			goto finish;
 		}
 		if (!stream.avail_out || !stream.avail_in) {

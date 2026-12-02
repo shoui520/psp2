@@ -25,7 +25,7 @@ int PupUtilVerifyPupSegmentById(SceUID fd, uint64_t seg_id,
 		segment++;
 		index++;
 	}
-	result = (int)0x800f0202;
+	result = SCE_SBL_US_ERROR_NOT_FOUND;
 	goto cleanup;
 verify:
 	if (need_header_verify)
@@ -39,6 +39,6 @@ cleanup:
 	}
 	return result;
 invalid:
-	result = (int)0x800f0216;
+	result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	goto cleanup;
 }

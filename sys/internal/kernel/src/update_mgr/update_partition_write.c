@@ -1,4 +1,5 @@
 #include <sysmem/sysmem.h>
+#include <update_mgr/update_mgr.h>
 #include <iofilemgr/iofilemgr.h>
 #include <sysmem/sysclib.h>
 #include <threadmgr/threadmgr.h>
@@ -24,7 +25,7 @@ int UpdateUtilWritePartition(const void *buffer, uint64_t size, uint64_t offset,
 		return permission;
 	if (!size || !buffer || !mbr) {
 		sceKernelSetThreadAccessLevel(permission);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	result = StorageUtilGetPartitionPath(partition, 0, path, sizeof(path));
 	if (result) {
@@ -33,13 +34,13 @@ int UpdateUtilWritePartition(const void *buffer, uint64_t size, uint64_t offset,
 	}
 	fd = StorageUtileGetPartitionFd(partition, 0);
 	if (fd < 0) {
-		result = (int)0x800f0205;
+		result = SCE_SBL_US_ERROR_IO;
 		goto restorePermission;
 	}
 	fileSize = sceIoLseek(fd, 0, SCE_SEEK_END);
 	if (fileSize < 0) {
 		updateLastResult = partition | 0x0d010003;
-		result = (int)0x800f0205;
+		result = SCE_SBL_US_ERROR_IO;
 		goto close;
 	}
 	option.mmapKind = 0;
@@ -49,11 +50,11 @@ int UpdateUtilWritePartition(const void *buffer, uint64_t size, uint64_t offset,
 	option.align = 4096;
 	readBuffer = sceKernelAllocHeapMemoryWithOption(heapId, 0x40000, &option);
 	if (!readBuffer) {
-		result = (int)0x800f020c;
+		result = SCE_SBL_US_ERROR_NO_MEMORY;
 		goto close;
 	}
 	if ((uint64_t)fileSize < size) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto free;
 	}
 	remaining = size;
@@ -106,7 +107,7 @@ int UpdateUtilWritePartition(const void *buffer, uint64_t size, uint64_t offset,
 	goto free;
 
 ioError:
-	result = (int)0x800f0205;
+	result = SCE_SBL_US_ERROR_IO;
 	updateLastResult = error | 0x0d010000;
 free:
 	sceKernelFreeHeapMemory(heapId, readBuffer);

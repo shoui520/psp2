@@ -1,4 +1,5 @@
 #include "spkg_peripherals.h"
+#include <update_mgr/update_mgr.h>
 #include <syscon/syscon.h>
 
 int SysconUtilGetConfigVersion(uint32_t *version)
@@ -8,7 +9,7 @@ int SysconUtilGetConfigVersion(uint32_t *version)
 
 	result = SceSysconForDriver_CE48E8EB(information);
 	if (result)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	*version = (uint16_t)((information[0] << 8) | (information[0] >> 8));
 	return result;
 }

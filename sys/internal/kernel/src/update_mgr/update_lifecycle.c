@@ -63,7 +63,7 @@ checkDownloader:
 	}
 	if (SceQafMgrForDriver_3CB55F98() && hostUpdate && updateInitialized) {
 		result = UpdateMgrdoUpdate(UpdateUtilGetHeapId(), "host0:PSP2UPDAT.PUP");
-		if (result != (int)0x800f0202) {
+		if (result != SCE_SBL_US_ERROR_NOT_FOUND) {
 			if (result == 0) {
 				SceSysrootForDriver_93CD44CD(8);
 				sceSblUsPowerControlForKernel(1, 1);

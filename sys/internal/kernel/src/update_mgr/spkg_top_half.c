@@ -78,12 +78,12 @@ authorized:
 		operation = SPKG_OPERATION_UPDATE;
 	if ((unsigned int)packageType - 1 > 27 ||
 			!spkgPackagePolicies[packageType].allowed[operation]) {
-		result = (int)0x800f0202;
+		result = SCE_SBL_US_ERROR_NOT_FOUND;
 		goto restorePermission;
 	}
 	UpdateUtilLockPupHeader();
 	if (UpdateUtilCheckBuffer(size, buffer)) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto unlock;
 	}
 	result = UpdateUtilSetBufferState(1, buffer);
@@ -93,10 +93,10 @@ authorized:
 	if (!id)
 		id = 1;
 	result = UpdateUtilGetNodeStatusLocked(nodeType, &status);
-	if (result != (int)0x800f0229 && result)
+	if (result != SCE_SBL_US_ERROR_INVALID_STATE && result)
 		goto unlock;
 	if (!result && status.progress != 5) {
-		result = (int)0x800f0210;
+		result = SCE_SBL_US_ERROR_BUSY;
 		goto unlock;
 	}
 	status.buffer = buffer;
@@ -133,5 +133,5 @@ restorePermission:
 	return result;
 invalid:
 	sceKernelSetThreadAccessLevel(permission);
-	return (int)0x800f0216;
+	return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 }

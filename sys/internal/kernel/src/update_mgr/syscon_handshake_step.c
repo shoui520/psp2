@@ -29,7 +29,7 @@ int SysconUtilHandshakeStep(unsigned int phase, int smId,
 		send = 0;
 		break;
 	default:
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	if (input)
 		request.input = *input;

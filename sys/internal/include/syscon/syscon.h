@@ -23,6 +23,7 @@
 #define SCE_SYSCON_ERROR_INVALID_FLAGS		0x80250105
 /* name unknown: | the result code syscon replied with (6 bits) */
 #define SCE_SYSCON_ERROR_REPLY			0x80250200
+#define SCE_SYSCON_ERROR_BATTERY_BL_ALREADY_ACTIVE ((int)(SCE_SYSCON_ERROR_REPLY | 0x22))
 /* name unknown: | the command of a packet still queued at suspend */
 #define SCE_SYSCON_ERROR_PACKET_PENDING		0x80258000
 

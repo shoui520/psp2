@@ -18,7 +18,7 @@ int PupUtilVerifyPupSegmentMain(SceSize arglen, PupVerifyThreadArgs *args)
 
 	SceKernelSuspendForDriver_4DF40893(0);
 	if (arglen != sizeof(*args)) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto exit;
 	}
 	fd = args->fd;
@@ -85,6 +85,6 @@ exit:
 	SceKernelSuspendForDriver_2BB92967(0);
 	return sceKernelExitThread(result);
 invalid:
-	result = (int)0x800f0216;
+	result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	goto cleanup;
 }

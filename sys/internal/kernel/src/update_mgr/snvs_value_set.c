@@ -17,7 +17,7 @@ int SpkgInfoUtilSetSNVSValue(int purpose, int valueType, int bank,
 	int result;
 
 	if (!buffer || size - 1 > 31)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	for (entry = 0; entry < 25; entry++) {
 		if (purpose == spkgSnvsMappings[entry].purpose &&
 		    bank == spkgSnvsMappings[entry].bank &&
@@ -25,7 +25,7 @@ int SpkgInfoUtilSetSNVSValue(int purpose, int valueType, int bank,
 			break;
 	}
 	if (entry == 25)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	useSnvs = updateUseSysconSnvs;
 	sectorIndex = spkgSnvsMappings[entry].sectorIndex;
 	sectorOffset = spkgSnvsMappings[entry].sectorOffset;
@@ -47,7 +47,7 @@ int SpkgInfoUtilSetSNVSValue(int purpose, int valueType, int bank,
 		if (!timingsafe_memcmp(&encrypted, &sector, 32))
 			return 0;
 		updateLastResult = 0x06010005;
-		return (int)0x800f0205;
+		return SCE_SBL_US_ERROR_IO;
 	} else {
 		result = sceSysconNvsReadData(32 * sectorIndex, encrypted.words, 16);
 		if (result)
@@ -83,7 +83,7 @@ int SpkgInfoUtilSetSNVSValue(int purpose, int valueType, int bank,
 		if (!timingsafe_memcmp(&encrypted, &sector, 32))
 			return 0;
 		updateLastResult = 0x06020005;
-		return (int)0x800f0205;
+		return SCE_SBL_US_ERROR_IO;
 	}
 snvsReadFailed:
 	updateLastResult = 0x06010001;

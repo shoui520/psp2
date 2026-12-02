@@ -60,7 +60,7 @@ int SpkgInfoUtilGetSpkgInfo(int packageType, SceSblUsSpkgInfo *info)
 		break;
 	}
 	if (result)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	memset(info, result, sizeof(*info));
 	info->size = sizeof(*info);
 	info->version = storedVersion;

@@ -20,21 +20,21 @@ int MotionUtilWriteFirmware(uint64_t hardwareInfo, const void *buffer,
 	uint32_t dataSize, address;
 
 	if (!updateMotionConnected)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	if (hardwareType == 0x10 || hardwareType == 0x20)
 		kind = 1;
 	else if (hardwareType == 0)
 		kind = 0;
 	else
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	if (remaining % motionFlashChunkSizes[kind])
-		return (int)0x800f0224;
+		return SCE_SBL_US_ERROR_BAD_MAGIC;
 	if (!size || !buffer || !status)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (hardwareType == 0x10 || hardwareType == 0x20)
 		kind = 1;
 	else if (hardwareType != 0)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	status->progress = 3;
 	status->written_rates = 0;
 	status->seq_no++;
@@ -42,12 +42,12 @@ int MotionUtilWriteFirmware(uint64_t hardwareInfo, const void *buffer,
 	UpdateUtilUpdateNodeStatus(nodeType, status);
 	eventFlag = sceKernelCreateEventFlag("SceSblUsUpdateMgr", 0, 0, NULL);
 	if (eventFlag < 0)
-		return (int)0x800f020c;
+		return SCE_SBL_US_ERROR_NO_MEMORY;
 	updateMotionEvent.eventFlagId = eventFlag;
 	updateMotionEvent.result = 0;
 	result = sceMotionDevUpdateInit();
 	if (result) {
-		result = (int)0x800f0205;
+		result = SCE_SBL_US_ERROR_IO;
 		goto out;
 	}
 	memset(&updateMotionRequest, 0, sizeof(updateMotionRequest));
@@ -117,7 +117,7 @@ out:
 		sceKernelDeleteEventFlag(eventFlag);
 	if (!result) {
 		if (sceMotionDevUpdateRestart())
-			return (int)0x800f0205;
+			return SCE_SBL_US_ERROR_IO;
 		return 0;
 	}
 	return result;

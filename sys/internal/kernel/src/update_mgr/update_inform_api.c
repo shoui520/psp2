@@ -13,11 +13,11 @@ int sceSblUsInformUpdateStartedForUser(int number1, int number2,
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	if ((len - 1 > 63) | (str == NULL)) {
 		sceSyscallLeave(state);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	memset(buffer, 0, sizeof(buffer));
 	result = sceKernelCopyFromUser(buffer, str, len);
@@ -37,7 +37,7 @@ int sceSblUsInformUpdateOngoingForUser(int number1, int number2)
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	result = DeciUtilInformUpdateOngoing(number1, number2);
 	sceSyscallLeave(state);
@@ -51,11 +51,11 @@ int sceSblUsInformUpdateFinishedForUser(int number, const char *str, SceSize len
 	int result;
 
 	if (!SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0))
-		return (int)0x800f022c;
+		return SCE_SBL_US_ERROR_PERMISSION_DENIED;
 	state = sceSyscallEnter();
 	if ((len - 1 > 63) | (str == NULL)) {
 		sceSyscallLeave(state);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	memset(buffer, 0, sizeof(buffer));
 	result = sceKernelCopyFromUser(buffer, str, len);

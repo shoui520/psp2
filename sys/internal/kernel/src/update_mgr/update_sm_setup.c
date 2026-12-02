@@ -39,11 +39,11 @@ int UpdateUtilSetupSm(unsigned int type, int *smId, int commandId)
 		return permission;
 	if (!smId || *smId != -1 || type > 1) {
 		sceKernelSetThreadAccessLevel(permission);
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	}
 	sm_path = updateSmPaths[type].sm_path;
 	if (sceIoGetstat(sm_path, &stat) || !sm_path) {
-		result = (int)0x800f0216;
+		result = SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 		goto restorePermission;
 	}
 	memset(&auth, 0, sizeof(auth));

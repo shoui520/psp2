@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <scetypes.h>
 
+#define SCE_BBMC_ERROR_ALREADY_OFF	-2144141309	/* 0x80330003 */
+
 typedef struct BbmcSubscribeFeatureIdParam {
 	SceInt32 subscriberId;
 	SceUID callbackId;

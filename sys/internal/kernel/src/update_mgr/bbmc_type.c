@@ -1,4 +1,5 @@
 #include "bbmc_update.h"
+#include <update_mgr/update_mgr.h>
 
 int BbmcUtilCheckFirmwareType(uint64_t hardwareInfo)
 {
@@ -16,10 +17,10 @@ int BbmcUtilCheckFirmwareType(uint64_t hardwareInfo)
 	}
 	UpdateUtilUnlockCom();
 	if (!BbmcUtilIsAvailable())
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	result = getHardware(updateBbmcContext.subscriber.subscriberId,
 		&actualHardware);
 	if (!result && (uint64_t)actualHardware != hardwareInfo)
-		result = (int)0x800f0202;
+		result = SCE_SBL_US_ERROR_NOT_FOUND;
 	return result;
 }

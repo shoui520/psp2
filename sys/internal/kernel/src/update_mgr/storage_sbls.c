@@ -11,20 +11,20 @@ int StorageUtilSblsSearchEntry(const SceSlb2Header *header,
 	int result;
 
 	if (!header || !entry)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (!name || !index)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (!sector || !size)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	current = 0;
 	if (header->magic != SCE_SLB2_MAGIC)
-		return (int)0x800f0224;
+		return SCE_SBL_US_ERROR_BAD_MAGIC;
 	length = strnlen(name, 32);
 	count = header->entryNum;
 	if (length == 32)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (!count)
-		return (int)0x800f0202;
+		return SCE_SBL_US_ERROR_NOT_FOUND;
 	do {
 		result = memcmp(name, entry->m_file_name, length);
 		if (!result) {
@@ -36,7 +36,7 @@ int StorageUtilSblsSearchEntry(const SceSlb2Header *header,
 		current++;
 		entry++;
 	} while (current != count);
-	return (int)0x800f0202;
+	return SCE_SBL_US_ERROR_NOT_FOUND;
 }
 
 int StorageUtilSblsRename(const SceSlb2Header *header, SceSlb2Entry *entries,
@@ -48,12 +48,12 @@ int StorageUtilSblsRename(const SceSlb2Header *header, SceSlb2Entry *entries,
 	int result;
 
 	if (!header || !entries || !oldName || !newName)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	if (strnlen(oldName, 32) == 32)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	length = strnlen(newName, 32);
 	if (length == 32)
-		return (int)0x800f0216;
+		return SCE_SBL_US_ERROR_INVALID_ARGUMENT;
 	result = StorageUtilSblsSearchEntry(header, entries, oldName,
 		&index, &sector, &size);
 	if (!result) {
