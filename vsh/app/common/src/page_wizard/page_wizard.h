@@ -161,8 +161,13 @@ public:
 	WizardPage *FindPage(const paf::IDParam &pageId);
 	WizardPage *GetCurrentPage();
 	int PushPage(const paf::IDParam &pageId, int32_t transitionKind);
+	int PopPage(int32_t transitionKind);
+	int PopToRootPage(int32_t transitionKind);
 
 private:
+#ifndef PAF_BUILD_2014
+	__attribute__((noinline)) int OpenFramePages();
+#endif
 	int StartTransition(const TransitionRequest &request);
 	void CompleteTransition();
 	static void TransitionEndCallback(paf::Timer *timer, paf::ui::AnimListener *listener,

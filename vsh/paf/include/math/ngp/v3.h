@@ -28,7 +28,11 @@ public:
 	{
 	}
 #else
+#ifdef PAF_V3_ALWAYS_INLINE
+	__attribute__((always_inline)) v3(float x, float y, float z) : _impl(x, y, z)
+#else
 	v3(float x, float y, float z) : _impl(x, y, z)
+#endif
 	{
 	}
 

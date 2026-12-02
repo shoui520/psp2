@@ -19,15 +19,9 @@
 
 using namespace paf;
 
-#ifdef PAF_BUILD_2014
 #define PAGE_WIZARD_ERROR_INVALID_ARGUMENT	((int)0x80104101)
 #define PAGE_WIZARD_ERROR_ALREADY_EXISTS	((int)0x80104103)
 #define PAGE_WIZARD_ERROR_BUSY			((int)0x80104105)
-#else
-#define PAGE_WIZARD_ERROR_INVALID_ARGUMENT	((int)0x80104001)
-#define PAGE_WIZARD_ERROR_ALREADY_EXISTS	((int)0x80104003)
-#define PAGE_WIZARD_ERROR_BUSY			((int)0x80104005)
-#endif
 
 #define PAGE_WIZARD_DEFAULT_FG_PRIORITY		140
 #define PAGE_WIZARD_DEFAULT_BG_PRIORITY		150
@@ -348,6 +342,23 @@ PageWizard::~PageWizard()
 {
 }
 
+#ifndef PAF_BUILD_2014
+int PageWizard::OpenFramePages()
+{
+	if (m_plugin == NULL)
+		return PAGE_WIZARD_ERROR_ALREADY_EXISTS;
+
+	Plugin::PageOpenParam bgParam;
+	Plugin::PageOpenParam fgParam;
+
+	bgParam.overwrite_draw_priority = m_initParam.backgroundPriority;
+	fgParam.overwrite_draw_priority = m_initParam.foregroundPriority;
+	m_backgroundScene = m_plugin->PageOpen(m_initParam.backgroundPageId, bgParam);
+	m_foregroundScene = m_plugin->PageOpen(m_initParam.foregroundPageId, fgParam);
+	return 0;
+}
+#endif
+
 int PageWizard::Initialize(Plugin *plugin, const InitParam &param)
 {
 	if (m_pageStack.size() != 0)
@@ -362,6 +373,9 @@ int PageWizard::Initialize(Plugin *plugin, const InitParam &param)
 	if (!(m_initParam.foregroundPageId != IDParam("")))
 		m_initParam.foregroundPageId = IDParam("page_wizard_fg");
 
+#ifndef PAF_BUILD_2014
+	return OpenFramePages();
+#else
 	if (m_plugin != NULL) {
 		Plugin::PageOpenParam bgParam;
 		Plugin::PageOpenParam fgParam;
@@ -372,6 +386,7 @@ int PageWizard::Initialize(Plugin *plugin, const InitParam &param)
 		m_foregroundScene = m_plugin->PageOpen(m_initParam.foregroundPageId, fgParam);
 	}
 	return 0;
+#endif
 }
 
 int PageWizard::CloseAllPages()
@@ -621,6 +636,69 @@ int PageWizard::PushPage(const IDParam &pageId, int32_t transitionKind)
 		if (ret == 0) {
 			nextPage->FadeOut(0.0f, 0.0f);
 			m_activeTransition.incomingPage = nextPage;
+			m_activeTransition.outgoingPage = prevPage;
+			m_activeTransition.transitionKind = transitionKind;
+			StartTransition(m_activeTransition);
+			return 0;
+		}
+	}
+	m_pageStack.pop_back();
+	return ret;
+}
+
+int PageWizard::PopPage(int32_t transitionKind)
+{
+	if (m_plugin == NULL)
+		return PAGE_WIZARD_ERROR_INVALID_ARGUMENT;
+	if (m_transitioning)
+		return PAGE_WIZARD_ERROR_BUSY;
+	if (m_pageStack.size() <= 1)
+		return PAGE_WIZARD_ERROR_ALREADY_EXISTS;
+
+	WizardPage *prevPage = GetCurrentPage();
+
+	if (prevPage == NULL)
+		return PAGE_WIZARD_ERROR_ALREADY_EXISTS;
+
+	m_pageStack.pop_back();
+
+	WizardPage *nextPage = GetCurrentPage();
+
+	if (m_plugin == NULL || nextPage == NULL || nextPage->Open() != 0)
+		return PAGE_WIZARD_ERROR_ALREADY_EXISTS;
+
+	nextPage->FadeOut(0.0f, 0.0f);
+	m_activeTransition.incomingPage = nextPage;
+	m_activeTransition.outgoingPage = prevPage;
+	m_activeTransition.transitionKind = transitionKind;
+	StartTransition(m_activeTransition);
+	return 0;
+}
+
+int PageWizard::PopToRootPage(int32_t transitionKind)
+{
+	if (m_plugin == NULL)
+		return PAGE_WIZARD_ERROR_INVALID_ARGUMENT;
+	if (m_transitioning)
+		return PAGE_WIZARD_ERROR_BUSY;
+	if (m_pageStack.size() <= 1)
+		return PAGE_WIZARD_ERROR_ALREADY_EXISTS;
+
+	WizardPage *prevPage = GetCurrentPage();
+	WizardPage *rootPage = m_pageStack[0];
+
+	while (m_pageStack.size() != 0)
+		m_pageStack.pop_back();
+
+	m_pageStack.push_back(rootPage);
+
+	int ret = PAGE_WIZARD_ERROR_INVALID_ARGUMENT;
+
+	if (m_plugin != NULL && rootPage != NULL) {
+		ret = rootPage->Open();
+		if (ret == 0) {
+			rootPage->FadeOut(0.0f, 0.0f);
+			m_activeTransition.incomingPage = rootPage;
 			m_activeTransition.outgoingPage = prevPage;
 			m_activeTransition.transitionKind = transitionKind;
 			StartTransition(m_activeTransition);
