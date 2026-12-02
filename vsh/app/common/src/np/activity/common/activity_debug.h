@@ -12,8 +12,6 @@ void activityDebugPrint(int level, int line, const char *function, const char *f
 /* Sony's build tree: the file names its checks print, under one build per firmware */
 #if defined(FW_TYPE_CEX)
 #define ACTIVITY_BUILD		"J01509657"
-#elif FW_VERSION == 0x03630011
-#define ACTIVITY_BUILD		"J01508051"
 #else
 #define ACTIVITY_BUILD		"J01509658"
 #endif

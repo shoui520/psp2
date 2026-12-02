@@ -2262,7 +2262,7 @@ int32_t ScePafWidget_931AD41E(paf::ui::Widget *widget, bool release);
 /* lets go of the touch of the port and ID it holds, its release handled when release is set:
    -1 if it does not hold it */
 int32_t ScePafWidget_5ABB3393(paf::ui::Widget *widget, uint32_t port, uint32_t id, bool release);
-/* takes the widget off the list of widgets (0x81315084 in DEBUGGER) it was put on (no name
+/* takes the widget off the list of widgets (0x81315084 in TOOL) it was put on (no name
    found) */
 void ScePafWidget_A89BE22F(paf::ui::Widget *widget);
 /* the vblank waits counted up and down, with paf::graph::s_wait_vblank_count (state.c; no

@@ -1,5 +1,5 @@
 /*
- * paf::ui::ScrollBar2d (DEBUGGER 0x811243f4..0x811253c8): a slider over its base on both axes,
+ * paf::ui::ScrollBar2d (TOOL 0x811243f4..0x811253c8): a slider over its base on both axes,
  * as large against the base as the visible amount is against the maximum and placed as the
  * value is; dragged, it sets the value. No record or string names the file.
  */

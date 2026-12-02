@@ -18,10 +18,8 @@
 
 #if FW_IS_400
 #include "data-4.00-DEBUGGER.h"
-#elif FW_VERSION >= 0x03650000
-#include "data-3.650.011-TOOL.h"
 #else
-#include "data-3.630.011-DEBUGGER.h"
+#include "data-3.650.011-TOOL.h"
 #endif
 #include <sysmem/barrier.h>
 

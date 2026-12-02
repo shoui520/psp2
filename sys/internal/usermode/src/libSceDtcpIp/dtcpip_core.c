@@ -178,14 +178,12 @@ int dtcpIpMapError(int status)
 		g_session.status = status;
 		error = SCE_DTCP_IP_ERROR_IPC_TIMEOUT;
 		break;
-#if FW_VERSION != 0x03630011
 	case 37:
 		error = SCE_DTCP_IP_ERROR_SESSION_CHECK;	/* -2146404583, 0x80107719 */
 		break;
 	case 38:
 		error = SCE_DTCP_IP_ERROR_SESSION_CHECK_2;	/* -2146404584, 0x80107718 */
 		break;
-#endif
 	default:
 		error = SCE_DTCP_IP_ERROR_GENERIC;
 		break;
@@ -225,14 +223,6 @@ int dtcpIpCheckActivation(struct SceDtcpIpMwConnection *connection)
 	dtcpIpUnlock(SCE_DTCP_IP_LOCK_HTTP);
 	dtcpIpIpcDisconnect(ipc);
 
-#if FW_VERSION == 0x03630011
-	g_session.closed = 0;
-	if (status == 0)
-		return dtcpIpMapError(0);
-	if (status == 1 && subStatus != 1)
-		return subStatus;
-	return dtcpIpMapError(status);
-#else
 	if (status == 0) {
 		return dtcpIpMapError(0);
 	} else {
@@ -255,7 +245,6 @@ int dtcpIpCheckActivation(struct SceDtcpIpMwConnection *connection)
 	}
 	g_session.closed = 0;
 	return error;
-#endif
 }
 
 /*
@@ -439,7 +428,6 @@ void dtcpIpSessionClosed(void)
 }
 
 /* clear the sink session, before a sink manager is created or after it is closed */
-#if FW_VERSION != 0x03630011
 void dtcpIpSessionClear(void)
 {
 	g_session.connection = NULL;
@@ -449,11 +437,9 @@ void dtcpIpSessionClear(void)
 	g_session.cancelled = 0;
 }
 
-/* the STOP export asks the worker to cancel what it is holding out on (the 3.630 build
- * keeps its closed word where the later builds keep this flag, so it has no cancel) */
+/* the STOP export asks the worker to cancel what it is holding out on */
 void dtcpIpSessionCancelled(void)
 {
 	g_session.cancelled = 1;
 }
-#endif
 

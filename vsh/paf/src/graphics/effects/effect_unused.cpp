@@ -14,7 +14,7 @@
 namespace paf {
 namespace graph {
 
-/* 0x810d2730 (3.630.011-DEBUGGER): does nothing */
+/* Empty function that nothing calls */
 void EffectUnused()
 {
 }

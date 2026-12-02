@@ -3,8 +3,7 @@
  * (os0:sm/rmauth_sm.self) service entry point and command handlers
  * (0x80b09c..0x80b424, .rodata 0x80bb88..0x80bca8).
  *
- * Identical across 4.00-DEBUGGER, 3.650.011-TOOL, 3.630.011-DEBUGGER, and
- * 3.65-CEX.
+ * Identical across 4.00-DEBUGGER, 3.650.011-TOOL, and 3.65-CEX.
  *
  * Internal function, structure, and table names (except sm_main) are ours.
  */

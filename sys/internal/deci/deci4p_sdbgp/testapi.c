@@ -24,12 +24,9 @@
 #if FW_IS_400
 static const char s_buildDate[] = "2017-02-23 19:46:03+0900";
 static volatile const uint32_t s_svnRevision = 96726;
-#elif FW_VERSION >= 0x03650000
+#else
 static const char s_buildDate[] = "2017-03-17 06:20:48+0900";
 static volatile const uint32_t s_svnRevision = 96745;
-#else
-static const char s_buildDate[] = "2016-10-24 06:26:38+0900";
-static volatile const uint32_t s_svnRevision = 96393;
 #endif
 
 typedef struct TestLoadModuleArg {

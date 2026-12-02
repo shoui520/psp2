@@ -16,11 +16,7 @@
 
 #define ULOBJ_DBG_SOURCE \
 	"W:\\Build\\" ULOBJ_DBG_BUILD "\\sdk-internal-step2\\internal\\usermode\\src\\fiber\\ulobj_dbg.c"
-#if FW_SINCE(0x03650000)
 #define ULOBJ_DBG_BUILD	"J01509655"
-#else
-#define ULOBJ_DBG_BUILD	"J01508048"
-#endif
 
 #define ULOBJ_DBG_MAX_ENTRIES	0x3ffc
 #define ULOBJ_DBG_NO_ENTRY	(ULOBJ_ENTRY_END >> 3)

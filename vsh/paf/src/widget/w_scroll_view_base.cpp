@@ -1,5 +1,5 @@
 /*
- * paf::ui::ScrollViewBase (DEBUGGER 0x81116228..0x81122cec): the base of the widgets that scroll
+ * paf::ui::ScrollViewBase (TOOL 0x81116228..0x81122cec): the base of the widgets that scroll
  * their contents, with its view parent, its timers, its scroll bar controller, its parameters,
  * and the suppliers that hand the analog sticks' and the touch panel's input to every scroll
  * view. No record names the file; the suppliers' names are their strings'

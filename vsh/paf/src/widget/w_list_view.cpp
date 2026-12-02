@@ -1,5 +1,5 @@
 /*
- * paf::ui::ListView (DEBUGGER 0x810f4384..0x81100d0c): a scroll view of segments of cells, the
+ * paf::ui::ListView (TOOL 0x810f4384..0x81100d0c): a scroll view of segments of cells, the
  * cells made by an item factory while they are near the view, and its parameters
  * (listview::Cell, CellList, CellMap, CellSizeList, Segment, SegmentList, ItemFactory,
  * SegmentHeaderFactory). No record or string names the file.

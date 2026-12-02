@@ -931,7 +931,7 @@ static void applauncherIconInfoSaveDataDetailFinish(int result, void *userContex
 		new ui::EventCBListener(applauncherIconInfoItemOnReady, item));
 }
 
-/* SaveData slot chunk reader constants (TOOL/DEBUGGER) */
+/* SaveData slot chunk reader constants (TOOL) */
 #define APPLAUNCHER_SDSLOT_CHUNK_SHIFT		15
 #define APPLAUNCHER_SDSLOT_CHUNK_SIZE		0x8000u
 #define APPLAUNCHER_SDSLOT_CHUNK_MASK		0x7FFFu

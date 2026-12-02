@@ -1,5 +1,5 @@
 /*
- * The draw objects' factories (DEBUGGER 0x810d8a7c..0x810d8b10): the plane and text objects and
+ * The draw objects' factories (TOOL 0x810d8a7c..0x810d8b10): the plane and text objects and
  * their parameters made for Plugin by their parameters' ParamName(), which the Framework
  * registers. No record or string names the file or its functions: those names are ours, the
  * tables' are named as Sony named the widgets' exported ones.

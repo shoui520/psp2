@@ -1,5 +1,5 @@
 /*
- * The wave switch (DEBUGGER 0x810d5580..0x810d5a9e): the waves drawn while a switch is made and
+ * The wave switch (TOOL 0x810d5580..0x810d5a9e): the waves drawn while a switch is made and
  * on, and their presets moved from wave to wave. The preset names and
  * scePafGraphicsUpdateCurrentWave are Sony's; the class, the file's and the other names ours.
  * The effects headers come first: Sony's file constructs their globals (the resource folders, the

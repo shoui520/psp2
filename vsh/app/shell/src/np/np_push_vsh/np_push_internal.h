@@ -89,8 +89,6 @@
 
 #if defined(FW_TYPE_CEX)
 #define NP_PUSH_BUILD_ID "J01509657"
-#elif FW_VERSION == 0x03630011
-#define NP_PUSH_BUILD_ID "J01508051"
 #else
 #define NP_PUSH_BUILD_ID "J01509658"
 #endif

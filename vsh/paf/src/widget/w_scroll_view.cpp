@@ -1,5 +1,5 @@
 /*
- * paf::ui::ScrollView (DEBUGGER 0x81115668..0x81116228): a scroll view whose view box is fitted
+ * paf::ui::ScrollView (TOOL 0x81115668..0x81116228): a scroll view whose view box is fitted
  * to its children and whose snap points are its children's centres. No record or string names
  * the file.
  */

@@ -1,5 +1,5 @@
 /*
- * paf::ui::Button (DEBUGGER 0x810df010..0x810e109c): a ButtonBase with a background plane (0), a
+ * paf::ui::Button (TOOL 0x810df010..0x810e109c): a ButtonBase with a background plane (0), a
  * text label (1), a highlight (67) and a glow (68). Where it adjusts it is sized to its label, its
  * children and the margins of its adjust parameter, its style animator laying the label out; it
  * plays the background's texture animation as it is pressed and released, and scrolls its label

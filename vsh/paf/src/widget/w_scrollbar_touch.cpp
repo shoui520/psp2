@@ -1,5 +1,5 @@
 /*
- * paf::ui::ScrollBarTouch (DEBUGGER 0x811253c8..0x81126504): a ScrollBar whose slider is dragged
+ * paf::ui::ScrollBarTouch (TOOL 0x811253c8..0x81126504): a ScrollBar whose slider is dragged
  * by touch, and which a touch on the bar beside the slider scrolls a page at a time toward the
  * touch, under a glow on the base. No record or string names the file.
  */

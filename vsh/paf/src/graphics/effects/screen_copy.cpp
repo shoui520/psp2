@@ -1,5 +1,5 @@
 /*
- * paf::graph::ScreenCopy (DEBUGGER 0x810d7db0..0x810d8a7c): surfaces drawn over with the screen,
+ * paf::graph::ScreenCopy (TOOL 0x810d7db0..0x810d8a7c): surfaces drawn over with the screen,
  * the offscreen display surface or a surface of their own while they are on. The class and method
  * names are Sony's (the export NIDs hash as them); the file's and the other names are ours. The
  * headers' globals (the tile size, the colours) are constructed in the order gate_blur.cpp's are.

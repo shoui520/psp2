@@ -48,8 +48,6 @@
 /* Sony's messages carry the build path and the line of os_psp2.c */
 #if defined(FW_TYPE_CEX)
 #define PSP2_BUILD_JOB		"J01509657"
-#elif FW_BEFORE(0x03650000)
-#define PSP2_BUILD_JOB		"J01508051"
 #else
 #define PSP2_BUILD_JOB		"J01509658"
 #endif

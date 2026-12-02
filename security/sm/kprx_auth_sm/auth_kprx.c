@@ -133,11 +133,7 @@ int authKprxResolveSpsfoKeyCb(const uint8_t **outMetaKey,
 		const uint8_t **outRootPubKey, uint32_t *outSigType,
 		const uint8_t **outRootKey, void *arg);
 int authKprxInitKeys(AuthKprxManager *mgr);
-#if FW_VERSION < 0x03650000
-int authKprxIsAllowedAuthId(const uint64_t *authId, uint32_t keyRev);
-#else
 int authKprxIsAllowedAuthId(const uint64_t *authId);
-#endif
 int authKprxResolveKprxKey(SelfAuthSubContext *subCtx, const uint8_t **outMetaKey,
 		const uint8_t **outRootPubKey, uint32_t *outSigType,
 		const uint8_t **outRootKey);
@@ -2349,30 +2345,6 @@ int authKprxInitKeys(AuthKprxManager *mgr)
 }
 
 /* 0x80df0e (name ours) */
-#if FW_VERSION < 0x03650000
-int authKprxIsAllowedAuthId(const uint64_t *authId, uint32_t keyRev)
-{
-	uint64_t target = *authId;
-	const uint64_t *table;
-	uint32_t count;
-	uint32_t i;
-
-	if (keyRev == 1u) {
-		table = &s_allowedKprxAuthIds[0];
-		count = 8u;
-	} else if (keyRev == 3u) {
-		table = &s_allowedKprxAuthIds[8];
-		count = 67u;
-	} else {
-		return 0;
-	}
-	for (i = 0u; i < count; i++) {
-		if (table[i] == target)
-			return 1;
-	}
-	return 0;
-}
-#else
 int authKprxIsAllowedAuthId(const uint64_t *authId)
 {
 	uint64_t target = *authId;
@@ -2384,7 +2356,6 @@ int authKprxIsAllowedAuthId(const uint64_t *authId)
 	}
 	return 0;
 }
-#endif
 
 /* 0x80df38 (name ours) */
 int authKprxResolveKprxKey(SelfAuthSubContext *subCtx, const uint8_t **outMetaKey,
@@ -2429,13 +2400,8 @@ int authKprxResolveKprxKey(SelfAuthSubContext *subCtx, const uint8_t **outMetaKe
 	    authKprxIsRestrictedAppType0dKeyRev(keyRev) != 0) {
 		uint64_t authId = *(const uint64_t *)appInfo;
 
-#if FW_VERSION < 0x03650000
-		if (authKprxIsAllowedAuthId(&authId, keyRev) == 0)
-			return SCE_SBL_ERROR_NOT_ALLOWED;
-#else
 		if (authKprxIsAllowedAuthId(&authId) == 0)
 			return SCE_SBL_ERROR_NOT_ALLOWED;
-#endif
 	}
 
 	*outMetaKey = subCtx->aesKeys;
@@ -2716,7 +2682,7 @@ void authKprxCmdSetDmac5Key(void *mgrPtr, void *packetBuf)
 		goto err_invalid;
 
 	if (keyType != 0u && keyType != 0x00010000u) {
-#if FW_VERSION >= 0x03650000 && FW_VERSION < 0x04000000
+#if FW_VERSION < 0x04000000
 		if (keyType != 0x00010001u && keyType != 0x00020000u &&
 		    keyType != 0x00020001u) {
 			goto err_invalid;
@@ -2730,7 +2696,7 @@ void authKprxCmdSetDmac5Key(void *mgrPtr, void *packetBuf)
 		}
 #endif
 	}
-#if FW_VERSION >= 0x03650000 && FW_VERSION < 0x04000000
+#if FW_VERSION < 0x04000000
 	if ((*(const uint32_t *)(localPkt + 0x148u) - 12u) >= 12u)
 		goto err_invalid;
 	if (keyType == 0x00010001u && authKprxCheckQaFlagBit0f01() == 0u)

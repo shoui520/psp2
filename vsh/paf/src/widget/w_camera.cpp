@@ -1,5 +1,5 @@
 /*
- * paf::ui::Camera (DEBUGGER 0x810e3944..0x810e5fd4): what a scene is seen through. It makes
+ * paf::ui::Camera (TOOL 0x810e3944..0x810e5fd4): what a scene is seen through. It makes
  * its view from its world matrix and roll and its projection from its distance and view size,
  * culls the scene's widgets against the scissor rectangle and queues the draws of the ones in
  * view, keeping the clip and scissor rectangles the widgets ask for on two stacks. No record or

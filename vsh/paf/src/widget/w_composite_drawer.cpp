@@ -1,5 +1,5 @@
 /*
- * paf::ui::CompositeDrawer (DEBUGGER 0x810e76b8..0x810e8288): a widget whose draw objects its
+ * paf::ui::CompositeDrawer (TOOL 0x810e76b8..0x810e8288): a widget whose draw objects its
  * style lists, as CompositeButton's are. No record or string names the file.
  */
 #include <stddef.h>

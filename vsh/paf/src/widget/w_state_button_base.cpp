@@ -1,5 +1,5 @@
 /*
- * paf::ui::StateButtonBase (DEBUGGER 0x8112c77c..0x8112e22c): a ButtonBase that is checked or
+ * paf::ui::StateButtonBase (TOOL 0x8112c77c..0x8112e22c): a ButtonBase that is checked or
  * not, with an image (0), a text label (1), a highlight (2) and a glow (3). Checking it sends
  * CB_STBTN_VALUE_CHANGED, plays the image's texture animation and its check or uncheck sound;
  * where it adjusts it is sized in x and y to its draw objects, its children and the margins of

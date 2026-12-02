@@ -1,5 +1,5 @@
 /*
- * paf::ui::PageTurn (DEBUGGER 0x81101170..0x81102c1c): the page turning over: its plane, the
+ * paf::ui::PageTurn (TOOL 0x81101170..0x81102c1c): the page turning over: its plane, the
  * turn object folding its corner and its label, the corner's animations, its transitions and
  * its resource and style parameters, and its factories. No record or string names the file;
  * the names of the static functions are ours.

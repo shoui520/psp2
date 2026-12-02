@@ -151,9 +151,7 @@ int SceDtcpIp_82672A89(void)
 	if (g_dtcpIp.state == SCE_DTCP_IP_STATE_STOPPED)
 		return SCE_DTCP_IP_ERROR_SEQUENCE;
 
-#if FW_VERSION != 0x03630011
 	dtcpIpSessionCancelled();
-#endif
 	if (g_dtcpIp.manager != NULL) {
 		result = g_dtcpIp.manager->pauseStream();
 		if (result != 0)
@@ -949,11 +947,9 @@ int dtcpIpWorkerThread(SceSize args, void *argp)
 			unsigned int sinkType = g_command.createSink.sinkType;
 			const struct SceDtcpIpSinkManager *manager;
 
-#if FW_VERSION != 0x03630011
 			dtcpIpLock(SCE_DTCP_IP_LOCK_MANAGER);
 			dtcpIpSessionClear();
 			dtcpIpUnlock(SCE_DTCP_IP_LOCK_MANAGER);
-#endif
 			g_dtcpIp.manager = NULL;
 			if (sinkType != 0) {
 				if (sinkType > 1)
@@ -984,11 +980,9 @@ int dtcpIpWorkerThread(SceSize args, void *argp)
 				closeResult = g_dtcpIp.manager->close();
 				g_dtcpIp.manager = NULL;
 			}
-#if FW_VERSION != 0x03630011
 			dtcpIpLock(SCE_DTCP_IP_LOCK_MANAGER);
 			dtcpIpSessionClear();
 			dtcpIpUnlock(SCE_DTCP_IP_LOCK_MANAGER);
-#endif
 			g_dtcpIp.state = SCE_DTCP_IP_STATE_IDLE;
 			g_command.common.result = closeResult;
 			break;

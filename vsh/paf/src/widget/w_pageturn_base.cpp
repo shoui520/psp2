@@ -1,5 +1,5 @@
 /*
- * paf::ui::PageTurnBase (DEBUGGER 0x81102c1c..0x81103d98): the page whose top right corner
+ * paf::ui::PageTurnBase (TOOL 0x81102c1c..0x81103d98): the page whose top right corner
  * the touch or the keys drag, the events the drag sends and the state it is in; its style
  * parameter and its factories. No record or string names the file; the names of the static
  * functions are ours.

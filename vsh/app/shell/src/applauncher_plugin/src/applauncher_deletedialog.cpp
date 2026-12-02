@@ -188,8 +188,8 @@ public:
 	int m_unusedState;
 	const LsdbAppInfoPtr *m_appInfo;	/* the context menu's, kept by it */
 	int m_value;			/* the context menu's */
-	SceUID m_targetPid;		/* target process ID for core dump (TOOL/DEBUGGER) */
-	wstring m_coreFilePath;		/* generated core file path (TOOL/DEBUGGER) */
+	SceUID m_targetPid;		/* target process ID for core dump (TOOL) */
+	wstring m_coreFilePath;		/* generated core file path (TOOL) */
 	bool m_umassFiles;		/* ux0:umass holds files of the application */
 };
 

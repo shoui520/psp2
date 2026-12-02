@@ -1,5 +1,5 @@
 /*
- * paf::ui::CornerButton (DEBUGGER 0x810e8288..0x810e92a8): a button in a corner of the screen, its
+ * paf::ui::CornerButton (TOOL 0x810e8288..0x810e92a8): a button in a corner of the screen, its
  * corner object sized to its texture, with the key focus frame of the corner. No record or string
  * names the file.
  */

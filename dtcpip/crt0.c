@@ -42,11 +42,7 @@ void *g_swagnerTlsModuleInfo;
 #define SCE_PROCESS_PARAM_VERSION	6
 #define SCE_LIBC_PARAM_VERSION		9
 #define SCE_LIBC_HEAP_SIZE_DEFAULT	0x40000
-#if FW_VERSION == 0x03630011
-#define SWAGNER_CRT0_SDK_VERSION	0x03100000
-#else
 #define SWAGNER_CRT0_SDK_VERSION	0x03650000
-#endif
 
 struct SwagnerLibcMallocReplace {
 	SceSize size;
@@ -219,12 +215,10 @@ int atexit(void (*func)(void))
 	return __cxa_atexit((void (*)(void *))func, NULL, &__dso_handle);
 }
 
-#if FW_VERSION != 0x03630011
 int at_quick_exit(void (*func)(void))
 {
 	return __at_quick_exit(func, NULL, &__dso_handle);
 }
-#endif
 
 int getargc(void)
 {

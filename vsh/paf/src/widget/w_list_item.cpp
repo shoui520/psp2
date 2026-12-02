@@ -1,5 +1,5 @@
 /*
- * paf::ui::ListItem (DEBUGGER 0x810f352c..0x810f4384): the widget of a list view's cell, and its
+ * paf::ui::ListItem (TOOL 0x810f352c..0x810f4384): the widget of a list view's cell, and its
  * parameters. No record or string names the file.
  */
 #include <stddef.h>

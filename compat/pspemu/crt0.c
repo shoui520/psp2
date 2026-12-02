@@ -17,11 +17,7 @@
 #define SCE_LIBC_PARAM_VERSION		9U
 #define SCE_LIBC_HEAP_SIZE_DEFAULT	0x40000U
 
-#if FW_VERSION == 0x03630011
-#define PSPEMU_CRT0_SDK_VERSION		0x03600000U
-#else
 #define PSPEMU_CRT0_SDK_VERSION		0x03650000U
-#endif
 
 extern void __cxa_set_dso_handle_main(void *handle);
 extern int __cxa_atexit(void (*func)(void *), void *arg, void *dso);

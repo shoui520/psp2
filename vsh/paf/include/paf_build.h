@@ -7,10 +7,8 @@
 
 #if defined(FW_TYPE_CEX)
 #define PAF_BUILD "J01509657"
-#elif defined(FW_TYPE_TOOL)
-#define PAF_BUILD "J01509658"
 #else
-#define PAF_BUILD "J01508051"
+#define PAF_BUILD "J01509658"
 #endif
 
 /* the folder paf's sources were in, as Sony's build wrote it */

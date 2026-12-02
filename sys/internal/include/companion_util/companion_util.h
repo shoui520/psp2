@@ -1,7 +1,7 @@
 /*
  * SceCompanionUtil (vs0:sys/external/libSceCompanionUtil.suprx): the link to a PS4 (PS4 Link,
  * Remote Play) whose keyboard types into the system's text fields. Six exports have Sony's names
- * (the messages PS4 Link prints after them, NPXS10013 3.630.011-DEBUGGER); the rest, and the
+ * (the messages PS4 Link prints after them, NPXS10013 3.650.011-TOOL); the rest, and the
  * types, are ours.
  */
 #ifndef COMPANION_UTIL_COMPANION_UTIL_H

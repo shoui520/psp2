@@ -1,5 +1,5 @@
 /*
- * paf::ui::SlideBar (DEBUGGER 0x81126504..0x81128d50): a slider over its base, placed as the
+ * paf::ui::SlideBar (TOOL 0x81126504..0x81128d50): a slider over its base, placed as the
  * value is between 0 and the maximum, with a bar filled up to it and labels at the slider and
  * the ends. No record or string names the file.
  */

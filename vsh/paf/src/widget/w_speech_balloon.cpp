@@ -1,5 +1,5 @@
 /*
- * paf::ui::SpeechBalloon (DEBUGGER 0x81129d40..0x8112a3f0): a plane drawn as a balloon with a
+ * paf::ui::SpeechBalloon (TOOL 0x81129d40..0x8112a3f0): a plane drawn as a balloon with a
  * tail and a shadow. No record or string names the file.
  */
 #include <stddef.h>

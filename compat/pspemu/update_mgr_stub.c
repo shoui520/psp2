@@ -1,6 +1,6 @@
 /*
  * update_mgr_stub.c: SceSblSsUpdateMgr user-mode syscall wrappers linked into
- * ScePspemu (3.63/3.65 SDK variant using sceClibMemcpy_safe and zlib-compressed
+ * ScePspemu (3.65 SDK variant using sceClibMemcpy_safe and zlib-compressed
  * spkg chunk decompression via sceZlibDecompress, 0x8103a774..0x8103a88b).
  */
 #include <stddef.h>

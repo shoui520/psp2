@@ -97,8 +97,6 @@ typedef void (*AccountLinkFinishedCallback)(const AccountLinkCheckResult *result
 
 #if defined(FW_TYPE_CEX)
 #define BIND_JOB_BUILD_ID "J01509657"
-#elif FW_VERSION == 0x03630011
-#define BIND_JOB_BUILD_ID "J01508051"
 #else
 #define BIND_JOB_BUILD_ID "J01509658"
 #endif

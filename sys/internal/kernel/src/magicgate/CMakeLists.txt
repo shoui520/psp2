@@ -1,5 +1,5 @@
-# Wrapped data is shared by the debug pair and by the retail/release pair.
-if(FW STREQUAL "4.00-DEBUGGER" OR FW STREQUAL "3.630.011-DEBUGGER")
+# Wrapped data differs between the debug build and the retail/release pair.
+if(FW STREQUAL "4.00-DEBUGGER")
 	set(MAGICGATE_WRAPPED_DATA data/wrapped-debug.c)
 else()
 	set(MAGICGATE_WRAPPED_DATA data/wrapped-retail.c)

@@ -162,7 +162,7 @@ int SceDebugForDriver_821A2D59(SceUInt32 level, SceBool cond, const SceKernelDeb
 			       const void *lr, const char *fmt, ...);
 
 /*
- * A line of Sony's source that moved between the 3.6x sources (3.63, 3.65)
+ * A line of Sony's source that moved between the 3.65 sources
  * and the 4.00 ones; it matters for the records release builds keep too.
  */
 #define SCE_LINE(_line36x, _line400)	(FW_IS_400 ? (_line400) : (_line36x))

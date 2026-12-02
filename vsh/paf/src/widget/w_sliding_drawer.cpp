@@ -1,5 +1,5 @@
 /*
- * paf::ui::SlidingDrawer (DEBUGGER 0x81128d50..0x81129d40): a scroll view whose view parent is
+ * paf::ui::SlidingDrawer (TOOL 0x81128d50..0x81129d40): a scroll view whose view parent is
  * dragged within the room its size leaves around its scroll box. No record or string names the
  * file.
  */

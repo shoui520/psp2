@@ -20,14 +20,10 @@ int main(u32 arg0, u32 arg1, u32 arg2, u32 bootMode, u32 bootFlags)
 {
 	u32 previousGp;
 	u32 resumeArg = 0;
-#if FW_VERSION >= 0x03650000
 	u32 bootGp = 0x8860D440;
 
 	resumeArg = HW(IPL_RESUME_ARGUMENT);
 	HW(IPL_RESUME_ARGUMENT) = 0;
-#else
-	u32 bootGp = 0x8860D420;
-#endif
 
 	bootFlags |= 0x01000000;
 	/* GP is fixed by the EABI compiler; -G0 keeps C accesses independent

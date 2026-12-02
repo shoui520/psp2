@@ -1,6 +1,6 @@
 /*
  * SceUsbPspcm: PSP communication over USB. Internal Sony names unknown.
- * Both device paths and all four firmwares share this implementation.
+ * Both device paths and all firmwares share this implementation.
  * Channel and descriptor layouts retain the original ABI and buffer ownership.
  */
 #include <stddef.h>

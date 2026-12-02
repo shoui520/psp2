@@ -1,5 +1,5 @@
 /*
- * paf::ui::Dialog (DEBUGGER 0x810e92a8..0x810e9668): a box that consumes the point and touch
+ * paf::ui::Dialog (TOOL 0x810e92a8..0x810e9668): a box that consumes the point and touch
  * events it is sent, with its parts by index. No record or string names the file.
  */
 #include <stddef.h>

@@ -1,5 +1,5 @@
 /*
- * paf::ui::NumSpin (DEBUGGER 0x81100d0c..0x81101170, its destructors and its parameters' at
+ * paf::ui::NumSpin (TOOL 0x81100d0c..0x81101170, its destructors and its parameters' at
  * 0x8122d3dc..0x8122d77c): a spin widget of numbers. No record or string names the file.
  */
 #include <stddef.h>

@@ -1,5 +1,5 @@
 /*
- * The custom renderer's trail (DEBUGGER 0x810d6934..0x810d7db0): a point the moves queued here
+ * The custom renderer's trail (TOOL 0x810d6934..0x810d7db0): a point the moves queued here
  * move, around a rectangle, held or along a panel's outline, each until its timer finishes,
  * written each frame into the renderer's ring of points while the trail is on. No record names
  * the file or anything in it: every name is ours.

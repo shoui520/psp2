@@ -1,4 +1,4 @@
-/* Wrapped ciphertext shared by 4.00 DEBUGGER and 3.63 DEBUGGER. */
+/* Wrapped ciphertext for 4.00 DEBUGGER. */
 #include "../magicgate_private.h"
 
 const MagicGateKey wrappedTagKey = {

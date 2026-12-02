@@ -1,5 +1,5 @@
 /*
- * paf::ui::Group (DEBUGGER 0x810f013c..0x810f0338): its type, and its factories, which make
+ * paf::ui::Group (TOOL 0x810f013c..0x810f0338): its type, and its factories, which make
  * Widget's parameters. No record or string names the file.
  */
 #include <stddef.h>

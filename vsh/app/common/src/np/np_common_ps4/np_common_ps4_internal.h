@@ -152,8 +152,6 @@ int SceNpCommon_8C21F489(const void *left, const void *right);
 /* the build Sony's assert paths name: one per firmware */
 #if defined(FW_TYPE_CEX)
 #define NP_COMMON_PS4_BUILD "J01509657"
-#elif FW_VERSION == 0x03630011
-#define NP_COMMON_PS4_BUILD "J01508051"
 #else
 #define NP_COMMON_PS4_BUILD "J01509658"
 #endif

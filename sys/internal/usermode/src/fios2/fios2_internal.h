@@ -122,11 +122,7 @@ void fiosPathPrintError(const char *pPath);
 extern "C" size_t sceFiosPathNormalize(char *pBuffer, const char *pPath, size_t bufferSize);
 
 /* where Sony's sources were built: the assertions name their files from there */
-#if FW_SINCE(0x03650000)
 #define FIOS_SOURCE_DIR	"W:\\Build\\J01509655\\sdk-internal-step2\\internal\\usermode\\src\\fios2\\"
-#else
-#define FIOS_SOURCE_DIR	"W:\\Build\\J01508048\\sdk-internal-step2\\internal\\usermode\\src\\fios2\\"
-#endif
 
 static inline const char *fiosPathGet(FiosPath *pPath)
 {

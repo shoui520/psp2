@@ -1,5 +1,5 @@
 /*
- * paf::ui::CheckBox (DEBUGGER 0x810e64b4..0x810e67fc): a StateButtonBase whose decide toggles
+ * paf::ui::CheckBox (TOOL 0x810e64b4..0x810e67fc): a StateButtonBase whose decide toggles
  * its check with its sound. Its focus cursor is 46 by 46 where none is sized, and follows the
  * image to the side the image is aligned to. No record or string names the file.
  */

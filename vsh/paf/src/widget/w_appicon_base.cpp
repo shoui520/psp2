@@ -1,5 +1,5 @@
 /*
- * paf::ui::AppIconBase (DEBUGGER 0x810d8cc4..0x810da97c): an application's icon over its
+ * paf::ui::AppIconBase (TOOL 0x810d8cc4..0x810da97c): an application's icon over its
  * label, the label's height kept below the icon's size.
  */
 #include <system/system.h>

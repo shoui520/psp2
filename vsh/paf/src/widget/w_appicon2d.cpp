@@ -1,5 +1,5 @@
 /*
- * paf::ui::AppIcon2d (DEBUGGER 0x810d8b10..0x810d8cc4): an application icon whose icon is a
+ * paf::ui::AppIcon2d (TOOL 0x810d8b10..0x810d8cc4): an application icon whose icon is a
  * bubble object, lit, in place of the base's first draw object.
  */
 #ifndef PAF_BUILD_2014

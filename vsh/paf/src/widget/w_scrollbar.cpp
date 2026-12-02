@@ -1,5 +1,5 @@
 /*
- * paf::ui::ScrollBar (DEBUGGER 0x81122cec..0x811243f4): a slider over its base, as long against
+ * paf::ui::ScrollBar (TOOL 0x81122cec..0x811243f4): a slider over its base, as long against
  * the base as the visible amount is against the maximum and placed as the value is, with a jet
  * tail stretched behind it and a glow over it. No record or string names the file.
  */

@@ -510,7 +510,6 @@ system:
 	pemSize = 0;
 	len = 0;
 	ret = 0;
-#if FW_SINCE(0x03650000)
 	if (sslStore != NULL) {
 		systemOnly = (context->sslFlags & HTTPS_FLAG_SYSTEM_CA_ONLY) != 0;
 		r = SceSslInternal_3746501F(sslStore, NULL, NULL, 0, &pemSize, systemOnly);
@@ -521,9 +520,7 @@ system:
 		if (r < 0)
 			return r;
 		it->end = 0;
-	} else
-#endif
-	{
+	} else {
 		do {
 			if (it->store == 0 || it->end == 1) {
 				if ((context->sslFlags & HTTPS_FLAG_SYSTEM_CA_ONLY) != 0)
@@ -559,14 +556,11 @@ system:
 		ret = HTTPS_SSL_ERROR_OUT_OF_MEMORY;
 		goto fail;
 	}
-#if FW_SINCE(0x03650000)
 	if (sslStore != NULL) {
 		ret = SceSslInternal_3746501F(sslStore, &pem, buf, pemSize, &len, systemOnly);
 		if (ret < 0)
 			goto fail;
-	} else
-#endif
-	{
+	} else {
 		ret = sceSslInternalGetCertificateAuthority(it->store, it->index, &pem, buf, pemSize,
 							    &len);
 		if (ret < 0)

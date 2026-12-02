@@ -1,5 +1,5 @@
 /*
- * paf::ui::AppIconSimple (DEBUGGER 0x810dab28..0x810dbb74): an application icon of two planes,
+ * paf::ui::AppIconSimple (TOOL 0x810dab28..0x810dbb74): an application icon of two planes,
  * the icon masked by the common 64-pixel icon mask and the highlight frame over it, which
  * shrinks and springs back when it is tapped. The common textures are loaded by the first icon
  * and released with the last. No record or string names the file; the names of the static

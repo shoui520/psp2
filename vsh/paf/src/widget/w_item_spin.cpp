@@ -1,5 +1,5 @@
 /*
- * paf::ui::ItemSpin (DEBUGGER 0x810f3464..0x810f352c, vector<wstring>::operator= and the destructors
+ * paf::ui::ItemSpin (TOOL 0x810f3464..0x810f352c, vector<wstring>::operator= and the destructors
  * at 0x812290b4..0x8122927c): a spin widget of strings. No record or string names the file.
  */
 #include <stddef.h>

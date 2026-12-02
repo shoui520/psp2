@@ -18,8 +18,6 @@ extern void sceNpCommonFreeNpServerName(void *ptr);
 
 #if defined(FW_TYPE_CEX)
 #define NPMANAGER_JOB_BUILD_ID "J01509657"
-#elif FW_VERSION == 0x03630011
-#define NPMANAGER_JOB_BUILD_ID "J01508051"
 #else
 #define NPMANAGER_JOB_BUILD_ID "J01509658"
 #endif

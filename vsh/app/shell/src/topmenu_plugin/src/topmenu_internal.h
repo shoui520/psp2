@@ -368,7 +368,7 @@ public:
 	bool m_pendingStart;					/* +0x64 */
 	bool m_launchedBgPartner;				/* +0x65 */
 #if !defined(FW_TYPE_CEX)
-	LsdbAppInfoPtr m_subAppInfo;				/* +0x68 (TOOL/DEBUGGER) */
+	LsdbAppInfoPtr m_subAppInfo;				/* +0x68 (TOOL) */
 #endif
 	bool m_pendingResume;					/* +0x66 (CEX) / +0x70 (TOOL) */
 };
@@ -580,7 +580,7 @@ public:
 	TopmenuAppProcess *m_gateEffectApp;			/* +0xF4 */
 	paf::intrusive_ptr<paf::graph::Surface> m_appCloseSnapshot;  /* +0xF8 */
 #if !defined(FW_TYPE_CEX)
-	SceInt32 m_appHomeSource;				/* +0xFC (TOOL/DEBUGGER) */
+	SceInt32 m_appHomeSource;				/* +0xFC (TOOL) */
 	paf::string m_appHomeDiscId;				/* +0x100 */
 	paf::string m_appHomeNpCommId;				/* +0x10C */
 #endif

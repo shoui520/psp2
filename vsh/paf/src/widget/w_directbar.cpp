@@ -1,5 +1,5 @@
 /*
- * paf::ui::DirectBar (DEBUGGER 0x810e9668..0x810ee9ec): a bar of entries held from its launch
+ * paf::ui::DirectBar (TOOL 0x810e9668..0x810ee9ec): a bar of entries held from its launch
  * button, its balloon following the touch or the direct keys. No record or string names the
  * file.
  */

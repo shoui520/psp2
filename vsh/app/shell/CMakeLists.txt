@@ -983,13 +983,8 @@ set_source_files_properties(
 	src/trigger_mgr/trigger_mgr.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0)
 # the SDK's start code
-if(FW_VERSION STREQUAL "0x03630011")
-	set(SHELL_CRT0_SDK_VERSION 0x03630011)
-else()
-	set(SHELL_CRT0_SDK_VERSION 0x03650011)
-endif()
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES
-	COMPILE_DEFINITIONS SCE_CRT0_SDK_VERSION=${SHELL_CRT0_SDK_VERSION})
+	COMPILE_DEFINITIONS SCE_CRT0_SDK_VERSION=0x03650011)
 # SNC C mode does not implement C11 _Static_assert used in marlin_hci/rsa.h
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/gcauthmgr/rsa_verify.c

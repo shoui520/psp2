@@ -1,5 +1,5 @@
 /*
- * paf::ui::Canvas (DEBUGGER 0x810e5fd4..0x810e64b4): a plane that shows its painter's picture,
+ * paf::ui::Canvas (TOOL 0x810e5fd4..0x810e64b4): a plane that shows its painter's picture,
  * and the front touch's down, move and up events made into the painter's strokes, the touch
  * position taken from the plane's size to the picture's 1920x1088 half pixels. No record or
  * string names the file; the names of the static functions are ours.

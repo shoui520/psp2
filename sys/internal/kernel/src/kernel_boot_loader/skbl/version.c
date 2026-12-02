@@ -8,12 +8,9 @@
 #if FW_IS_400
 const char bootRevision[] = "r96726";
 const char bootBuildDate[] = "2017-02-23 19:47:57+0900";
-#elif FW_SINCE(0x03650000)
+#else
 const char bootRevision[] = "r96745";
 const char bootBuildDate[] = "2017-03-17 06:22:36+0900";
-#else
-const char bootRevision[] = "r96393";
-const char bootBuildDate[] = "2016-10-24 06:28:25+0900";
 #endif
 
 /* name ours: the build number boot() prints */

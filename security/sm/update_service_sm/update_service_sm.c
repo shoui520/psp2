@@ -1152,7 +1152,7 @@ static uint8_t s_pmSnvsKey2[32];
 static uint8_t s_pmSnvsKey3[32];
 
 #if FW_IS_400
-/* 0x8187c0: 4096-byte ENC IS work buffer (BSS on 4.00, stack on 3.63/3.65) */
+/* 0x8187c0: 4096-byte ENC IS work buffer (BSS on 4.00, stack on 3.65) */
 static uint8_t s_updEncIsWorkBuf[0x1000];
 #endif
 

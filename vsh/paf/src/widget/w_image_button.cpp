@@ -1,5 +1,5 @@
 /*
- * paf::ui::ImageButton (DEBUGGER 0x810f0338..0x810f1f10): a button with an image beside its label,
+ * paf::ui::ImageButton (TOOL 0x810f0338..0x810f1f10): a button with an image beside its label,
  * the image fading in over the one behind it when its texture changes. No record or string names
  * the file.
  */

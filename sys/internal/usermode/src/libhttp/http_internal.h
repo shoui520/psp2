@@ -28,7 +28,6 @@ int sceRegMgrSystemParamGetInt(int id, int *value);
 
 /* vitasdk: sceKernelGetSystemTimeLow */
 extern SceUInt32 SceThreadmgr_47F6DE49(void);
-SceUInt64 sceKernelGetSystemTimeWide(void);
 
 /* sceClib's character classes */
 #define isspace(c)	(sceClibLookCtypeTable(c) & SCE_CLIB_CTYPE_SPACE)

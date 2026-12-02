@@ -1,5 +1,5 @@
 /*
- * paf::ui::BusyIndicator (DEBUGGER 0x810ddf4c..0x810df010): ten plane objects, the head (1) that
+ * paf::ui::BusyIndicator (TOOL 0x810ddf4c..0x810df010): ten plane objects, the head (1) that
  * circles the centre of the widget and the trail (2 to 9) it leaves behind as it moves on, each
  * trail ball fading and shrinking to the ball size; object 0 is the widget's plane. Start grows
  * the circle in, Stop shrinks it away and hides the widget when the last trail ball has faded.

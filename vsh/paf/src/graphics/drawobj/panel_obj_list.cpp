@@ -1,5 +1,5 @@
 /*
- * The panel objects alive (DEBUGGER 0x810d5f88..0x810d6934): the bubbles (kinds 0 and 2) and the
+ * The panel objects alive (TOOL 0x810d5f88..0x810d6934): the bubbles (kinds 0 and 2) and the
  * panels (kind 1) register themselves here, each frame's draws of them are counted, and the
  * layers the panel renderer draws them in are drawn by the scene only while there are some. No
  * record names the file or anything in it: every name is ours.

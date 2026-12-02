@@ -1,5 +1,5 @@
 /*
- * paf::ui::ButtonBase (DEBUGGER 0x810e109c..0x810e3944): what every button shares. Its states
+ * paf::ui::ButtonBase (TOOL 0x810e109c..0x810e3944): what every button shares. Its states
  * (normal, disabled, pressed, pressed out, repeating) follow the touches, keys and gestures it
  * takes; it sends its button events and plays its five sounds, animates its glow object as its
  * state changes, fades to its disable color while disabled, and holds the text auto scroll a

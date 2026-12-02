@@ -1,5 +1,5 @@
 /*
- * paf::ui::Box (DEBUGGER 0x810dbb74..0x810ddf4c): a plane that lays its children out, by hand
+ * paf::ui::Box (TOOL 0x810dbb74..0x810ddf4c): a plane that lays its children out, by hand
  * (each keeps its place, aligned as the box says), in a column from the top or in a row from the
  * left. It sizes children that adjust to it (CHILDREN_ADJUST_*: the widest child's size, a fixed
  * size, the room left, or the size of the box) over a few updates while their contents get

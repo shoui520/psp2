@@ -18,10 +18,8 @@
 /* the build the firmware's vsh was made in, as Sony's paths name it */
 #if defined(FW_TYPE_CEX)
 #define PARTY_GAME_CLIENT_BUILD "J01509657"
-#elif defined(FW_TYPE_TOOL)
-#define PARTY_GAME_CLIENT_BUILD "J01509658"
 #else
-#define PARTY_GAME_CLIENT_BUILD "J01508051"
+#define PARTY_GAME_CLIENT_BUILD "J01509658"
 #endif
 
 /* the assertions of this file, as Sony's build printed them */

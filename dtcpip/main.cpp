@@ -23,10 +23,8 @@
 /* the application's identity, from the parameter after "dtcpip:" */
 char g_swagnerIdentity[16];
 
-#if FW_VERSION != 0x03630011
 extern "C" const unsigned int sce_process_preload_disabled = 0x01d00000;
 extern "C" const unsigned int sceLibcHeapSize = 0x80000;
-#endif
 
 extern "C" int vshSblAimgrIsTool(void);
 extern "C" int vshSblQafMgrIsAllowLoadMagicGate(void);
@@ -43,11 +41,6 @@ extern "C" int swKeyStoreResetAll(void);
 
 extern "C" int main(int argc, char *argv[])
 {
-#if FW_VERSION == 0x03630011
-	(void)argc;
-	(void)argv;
-	return 0;
-#else
 	bool allowReset;
 	bool isTool;
 	bool allowMagicGate;
@@ -84,5 +77,4 @@ extern "C" int main(int argc, char *argv[])
 	res = swagnerMain();
 	sceKernelExitProcess(res);
 	return res;
-#endif
 }

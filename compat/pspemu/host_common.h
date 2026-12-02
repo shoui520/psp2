@@ -34,11 +34,7 @@
 #include <scejpegenc.h>
 #include <rtc.h>
 
-#if FW_VERSION < 0x03650000
-#define PSPEMU_SDK_VERSION  0x03600000U
-#else
 #define PSPEMU_SDK_VERSION  0x03650000U
-#endif
 #include <net.h>
 #include <libnetctl.h>
 #include <libnet/netinternal.h>

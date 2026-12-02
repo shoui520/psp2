@@ -9,7 +9,7 @@
 #include <msif/msif.h>
 
 /* The file service's embedded service key is the module's own data object at
- * 0x810066a0, identical in all four firmwares; the identity key the original
+ * 0x810066a0, identical across all firmwares; the identity key the original
  * builds on the stack with immediate byte stores. */
 const MagicGateKey fileServiceKey = {
 	.bytes = { 0xc1, 0xbd, 0x05, 0xa2, 0xe1, 0x4a, 0x8f, 0x0d,

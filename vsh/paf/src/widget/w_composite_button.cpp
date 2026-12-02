@@ -1,5 +1,5 @@
 /*
- * paf::ui::CompositeButton (DEBUGGER 0x810e67fc..0x810e76b8): a ButtonBase whose draw objects
+ * paf::ui::CompositeButton (TOOL 0x810e67fc..0x810e76b8): a ButtonBase whose draw objects
  * its style lists. Made without a CreateParam it makes none of its own; its focus switch events
  * search from the focused widget. No record or string names the file.
  */

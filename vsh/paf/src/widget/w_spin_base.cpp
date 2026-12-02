@@ -1,5 +1,5 @@
 /*
- * paf::ui::SpinBase and its drum (DEBUGGER 0x8112a3f0..0x8112c77c). No record or string names
+ * paf::ui::SpinBase and its drum (TOOL 0x8112a3f0..0x8112c77c). No record or string names
  * the file.
  */
 #include <stddef.h>

@@ -1,5 +1,5 @@
 /*
- * paf::ui::ImageSlideBar (DEBUGGER 0x810f1f10..0x810f3464): a bar over its base, stretched to
+ * paf::ui::ImageSlideBar (TOOL 0x810f1f10..0x810f3464): a bar over its base, stretched to
  * its value of the maximum, set by a touch along it or by the left and right keys. No record or
  * string names the file.
  */

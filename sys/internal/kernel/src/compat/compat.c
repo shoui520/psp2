@@ -169,9 +169,7 @@ SceRtcTick gCompatRtcDeadline;
 uintptr_t gCompatCacheRangeBase;
 SceSblSmCommId gCompatSecureModuleId;
 SceUInt32 gCompatColorSpaceMode;
-#if FW_VERSION >= 0x03650000
 unsigned int gCompatBootRandom;
-#endif
 unsigned char gCompatActivationReadBuffer[2048];
 char gCompatTitleListBuffer[100];
 
@@ -788,7 +786,6 @@ int compatInitEx(int mode)
 	sceSblFwLoaderClose();
 	sceKernelDcacheCleanRangeForL1WBWA((char *)gCompatMainDdr + 0x600000,
 		loaded);
-#if FW_VERSION >= 0x03650000
 	{
 		unsigned int *bootRandomWord;
 
@@ -799,7 +796,6 @@ int compatInitEx(int mode)
 		sceKernelDcacheCleanRangeForL1WBWA(
 			(char *)gCompatMainDdr + 0x3fff00, 32);
 	}
-#endif
 	if (status < 0)
 		return status;
 	result = scePowerSetCompatClockFrequency(333);
@@ -1251,13 +1247,11 @@ int compatAllocCdramWithHole(SceCompatCdram *cdram)
 	SceSize size;
 	int result;
 	int i;
-#if FW_VERSION >= 0x03650000
 	unsigned int bootRandom;
 
 	result = sceSblRngPseudoRandomNumber(&bootRandom, sizeof(bootRandom));
 	if (result < 0)
 		return result;
-#endif
 	timeout = 5000000;
 	if (sceKernelLockMutex(gCompatMutex, 1, &timeout) < 0)
 		return (int)0x80028005;
@@ -1266,9 +1260,7 @@ int compatAllocCdramWithHole(SceCompatCdram *cdram)
 		return (int)0x80010078;
 	}
 	gCompatProcessId = sceKernelGetProcessId();
-#if FW_VERSION >= 0x03650000
 	gCompatBootRandom = bootRandom;
-#endif
 	sceKernelUnlockMutex(gCompatMutex, 1);
 	for (i = 0; i != 3; ++i) {
 		memset(&opt, 0, sizeof(opt));
