@@ -5,6 +5,7 @@
  */
 
 #include <skeleton.h>
+#include <kernel/error.h>
 #include "audiodec/audiodec_internal.h"
 #include "audioenc/audioenc_internal.h"
 #include "jpeg/jpeg_internal.h"
@@ -334,7 +335,7 @@ int _sceJpegInitMJpegWithParam(const SceJpegMJpegInitParam *pInitParam,
 	if (pInitParam == NULL)
 		return SceAvcodecForDriver_6F1CF77F(NULL);
 	if (arguments.size > sizeof(*initParam))
-		return 0x8002710b;
+		return SCE_KERNEL_ERROR_NO_MEMORY;
 	initParam = __builtin_alloca(sizeof(*initParam));
 	ret = sceKernelCopyFromUser(initParam, pInitParam, arguments.size);
 	if (ret >= 0)
@@ -374,7 +375,7 @@ int _sceJpegEncoderInit(SceJpegEncoderContext context, int iFrameWidth,
 		return SceAvcodecForDriver_1BE9F5A4(NULL, iFrameWidth, iFrameHeight,
 			arguments.pixelFormat, arguments.pJpeg, arguments.oJpegbufSize);
 	if (arguments.contextSize > sizeof(*state))
-		return 0x8002710b;
+		return SCE_KERNEL_ERROR_NO_MEMORY;
 	state = __builtin_alloca(sizeof(*state));
 	memset(state, 0, sizeof(*state));
 	ret = SceAvcodecForDriver_1BE9F5A4(state, iFrameWidth, iFrameHeight,
@@ -396,7 +397,7 @@ int _sceJpegEncoderEncode(SceJpegEncoderContext context, const void *pYCbCr,
 	if (context == NULL)
 		return SceAvcodecForDriver_468949D7(NULL, pYCbCr);
 	if (arguments.contextSize > sizeof(*state))
-		return 0x8002710b;
+		return SCE_KERNEL_ERROR_NO_MEMORY;
 	state = __builtin_alloca(sizeof(*state));
 	memset(state, 0, sizeof(*state));
 	ret = sceKernelCopyFromUser(state, context, arguments.contextSize);
@@ -420,7 +421,7 @@ int _sceJpegEncoderEnd(SceJpegEncoderContext context,
 	if (context == NULL)
 		return SceAvcodecForDriver_86AD5A4F(NULL);
 	if (arguments.contextSize > sizeof(*state))
-		return 0x8002710b;
+		return SCE_KERNEL_ERROR_NO_MEMORY;
 	state = __builtin_alloca(sizeof(*state));
 	memset(state, 0, sizeof(*state));
 	ret = sceKernelCopyFromUser(state, context, arguments.contextSize);
@@ -445,7 +446,7 @@ int _sceJpegEncoderSetValidRegion(SceJpegEncoderContext context,
 	if (context == NULL)
 		return SceAvcodecForDriver_D0647B74(NULL, iFrameWidth, iFrameHeight);
 	if (arguments.contextSize > sizeof(*control))
-		return 0x8002710b;
+		return SCE_KERNEL_ERROR_NO_MEMORY;
 	control = __builtin_alloca(sizeof(*control));
 	*control = (JpegEncoderControl){ 0 };
 	ret = sceKernelCopyFromUser(control, context, arguments.contextSize);
@@ -469,7 +470,7 @@ int _sceJpegEncoderSetCompressionRatio(SceJpegEncoderContext context, int compra
 	if (context == NULL)
 		return SceAvcodecForDriver_91B27CF3(NULL, compratio);
 	if (arguments.contextSize > sizeof(*control))
-		return 0x8002710b;
+		return SCE_KERNEL_ERROR_NO_MEMORY;
 	control = __builtin_alloca(sizeof(*control));
 	*control = (JpegEncoderControl){ 0 };
 	ret = sceKernelCopyFromUser(control, context, arguments.contextSize);
@@ -493,7 +494,7 @@ int _sceJpegEncoderSetHeaderMode(SceJpegEncoderContext context, int headerMode,
 	if (context == NULL)
 		return SceAvcodecForDriver_58835DCB(NULL, headerMode);
 	if (arguments.contextSize > sizeof(*control))
-		return 0x8002710b;
+		return SCE_KERNEL_ERROR_NO_MEMORY;
 	control = __builtin_alloca(sizeof(*control));
 	*control = (JpegEncoderControl){ 0 };
 	ret = sceKernelCopyFromUser(control, context, arguments.contextSize);
@@ -518,7 +519,7 @@ int _sceJpegEncoderSetOutputAddr(SceJpegEncoderContext context, void *pJpeg,
 	if (context == NULL)
 		return SceAvcodecForDriver_2C8271BA(NULL, pJpeg, oJpegbufSize);
 	if (arguments.contextSize > sizeof(*control))
-		return 0x8002710b;
+		return SCE_KERNEL_ERROR_NO_MEMORY;
 	control = __builtin_alloca(sizeof(*control));
 	*control = (JpegEncoderControl){ 0 };
 	ret = sceKernelCopyFromUser(control, context, arguments.contextSize);
@@ -541,7 +542,7 @@ int _sceJpegEncoderCsc(SceJpegEncoderContext context, void *pYCbCr,
 		return ret;
 	if (context != NULL) {
 		if (arguments.contextSize > sizeof(*control))
-			return 0x8002710b;
+			return SCE_KERNEL_ERROR_NO_MEMORY;
 		control = __builtin_alloca(sizeof(*control));
 		ret = sceKernelCopyFromUser(control, context, arguments.contextSize);
 		if (ret < 0)
@@ -565,13 +566,13 @@ int _sceJpegEncoderInitWithParam(SceJpegEncoderContext context,
 		return ret;
 	if (context != NULL) {
 		if (arguments.contextSize > sizeof(*state))
-			return 0x8002710b;
+			return SCE_KERNEL_ERROR_NO_MEMORY;
 		state = __builtin_alloca(sizeof(*state));
 		memset(state, 0, sizeof(*state));
 	}
 	if (pInitParam != NULL) {
 		if (arguments.initParamSize > sizeof(*initParam))
-			return 0x8002710b;
+			return SCE_KERNEL_ERROR_NO_MEMORY;
 		initParam = __builtin_alloca(sizeof(*initParam));
 		ret = sceKernelCopyFromUser(initParam, pInitParam, arguments.initParamSize);
 		if (ret < 0)

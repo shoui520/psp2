@@ -341,7 +341,7 @@ int _audiodecInternalDeleteDecoder(AudiodecWorkManager *manager,
 	if (ret >= 0) {
 		ret = audiodecDeleteCommand(&command);
 		if (ret < 0) {
-			if (((SceUInt32)ret & 0xffff0000U) != 0x807f0000U) {
+			if (((SceUInt32)ret & 0xffff0000U) != AUDIODEC_ERROR_FACILITY_BASE) {
 				manager->pWork[audiodecGetHandleIndex(command.handle)].internalError = ret;
 				ret = SCE_AUDIODEC_ERROR_API_FAIL;
 			}
@@ -554,7 +554,7 @@ int _audiodecInternalCreateDecoder(AudiodecWorkManager *manager,
 		goto deleteDecoder;
 	ret = audiodecCreateCommand(&command);
 	if (ret < 0) {
-		if (((SceUInt32)ret & 0xffff0000U) != 0x807f0000U) {
+		if (((SceUInt32)ret & 0xffff0000U) != AUDIODEC_ERROR_FACILITY_BASE) {
 			manager->pWork[audiodecGetHandleIndex(command.handle)].internalError = ret;
 			ret = SCE_AUDIODEC_ERROR_API_FAIL;
 		}
@@ -594,7 +594,7 @@ int _audiodecInternalDecode(AudiodecWorkManager *manager, SceAudiodecCtrl *ctrl,
 	if (ret >= 0) {
 		ret = audiodecDecodeCommand(&command, nFrames, startSample, nSamples);
 		if (ret < 0) {
-			if (((SceUInt32)ret & 0xffff0000U) != 0x807f0000U) {
+			if (((SceUInt32)ret & 0xffff0000U) != AUDIODEC_ERROR_FACILITY_BASE) {
 				manager->pWork[audiodecGetHandleIndex(command.handle)].internalError = ret;
 				ret = SCE_AUDIODEC_ERROR_API_FAIL;
 			}
@@ -640,7 +640,7 @@ int _audiodecInternalDecodeNStreams(AudiodecWorkManager *const *managers,
 	}
 	ret = audiodecDecodeNStreamsCommand(commands, nStreams);
 	if (ret < 0) {
-		if (((SceUInt32)ret & 0xffff0000U) != 0x807f0000U) {
+		if (((SceUInt32)ret & 0xffff0000U) != AUDIODEC_ERROR_FACILITY_BASE) {
 			currentManager = managers;
 			for (i = 0; i != nStreams; i++) {
 				manager = *currentManager++;
@@ -733,7 +733,7 @@ int _audiodecInternalClearContext(AudiodecWorkManager *manager, SceAudiodecCtrl 
 	}
 	ret = audiodecClearContextCommand(&command);
 	if (ret < 0) {
-		if (((SceUInt32)ret & 0xffff0000U) != 0x807f0000U) {
+		if (((SceUInt32)ret & 0xffff0000U) != AUDIODEC_ERROR_FACILITY_BASE) {
 			index = audiodecGetHandleIndex(command.handle);
 			manager->pWork[index].internalError = ret;
 			ret = SCE_AUDIODEC_ERROR_API_FAIL;

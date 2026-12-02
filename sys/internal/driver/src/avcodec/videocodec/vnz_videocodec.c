@@ -209,7 +209,7 @@ static const int videocodecAvcencErrors[] = {
 
 static inline __attribute__((always_inline)) int videocodecMapCodecEngineError(int result)
 {
-	unsigned int index = (unsigned int)result - 0x80620101;
+	unsigned int index = (unsigned int)result - VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 
 	if (index <= 13)
 		result = videocodecCodecEngineErrors[index];
@@ -218,26 +218,26 @@ static inline __attribute__((always_inline)) int videocodecMapCodecEngineError(i
 
 static inline __attribute__((always_inline)) int videocodecMapDecoderError(int result)
 {
-	unsigned int index = (unsigned int)result - 0x80620201;
+	unsigned int index = (unsigned int)result - DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 
 	if (index <= 16)
 		return videocodecDecoderErrors[index];
-	if (result == (int)0x80620380)
+	if (result == DSP0_VIDEOCODEC_ERROR_AVC_INVALID_STREAM)
 		return SCE_AVCDEC_ERROR_INVALID_STREAM;
-	if (result == (int)0x806203C0)
+	if (result == DSP0_VIDEOCODEC_ERROR_AVC_INVALID_STATE)
 		return SCE_AVCDEC_ERROR_INVALID_STATE;
 	return result;
 }
 
 static inline __attribute__((always_inline)) int videocodecMapM4vdecError(int result)
 {
-	unsigned int index = (unsigned int)result - 0x80620201;
+	unsigned int index = (unsigned int)result - DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 
 	if (index <= 16)
 		return videocodecM4vdecErrors[index];
-	if (result == (int)0x80620480)
+	if (result == DSP0_VIDEOCODEC_ERROR_M4V_INVALID_STREAM)
 		return VIDEOCODEC_M4VDEC_ERROR_INVALID_STREAM;
-	if (result == (int)0x806204C0)
+	if (result == DSP0_VIDEOCODEC_ERROR_M4V_INVALID_STATE)
 		return VIDEOCODEC_M4VDEC_ERROR_INVALID_STATE;
 	return result;
 }
@@ -635,39 +635,39 @@ alreadyUsed:
 
 int videocodecConvertValidationError(int result)
 {
-	unsigned int index = (unsigned int)result - 0x80620101;
+	unsigned int index = (unsigned int)result - VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 
 	if (index <= 13)
 		result = videocodecCodecEngineErrors[index];
-	if (((unsigned int)result & 0xFFFFFF00) == 0x80620000)
+	if (((unsigned int)result & 0xFFFFFF00) == VIDEOCODEC_DECODER_ERROR_BASE)
 		return result | 0x800;
 	return result;
 }
 
 int videocodecConvertCodecEngineError(int result)
 {
-	unsigned int index = (unsigned int)result - 0x80620101;
+	unsigned int index = (unsigned int)result - VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 
 	if (index <= 13)
 		result = videocodecCodecEngineErrors[index];
-	if (((unsigned int)result & 0xFFFFFF00) == 0x80620000)
+	if (((unsigned int)result & 0xFFFFFF00) == VIDEOCODEC_DECODER_ERROR_BASE)
 		return result | 0x800;
 	return result;
 }
 
 int videocodecConvertDecoderError(int result)
 {
-	unsigned int index = (unsigned int)result - 0x80620201;
+	unsigned int index = (unsigned int)result - DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 
 	if (index <= 16) {
 		result = videocodecDecoderErrors[index];
 	} else {
-		if (result == (int)0x80620380)
+		if (result == DSP0_VIDEOCODEC_ERROR_AVC_INVALID_STREAM)
 			result = SCE_AVCDEC_ERROR_INVALID_STREAM;
-		else if (result == (int)0x806203C0)
+		else if (result == DSP0_VIDEOCODEC_ERROR_AVC_INVALID_STATE)
 			result = SCE_AVCDEC_ERROR_INVALID_STATE;
 	}
-	if (((unsigned int)result & 0xFFFFFF00) == 0x80620000)
+	if (((unsigned int)result & 0xFFFFFF00) == VIDEOCODEC_DECODER_ERROR_BASE)
 		return result | 0x800;
 	return result;
 }
@@ -1301,14 +1301,14 @@ int SceAvcodecForDriver_43A9CD35(SceAvcdecCtrl *pCtrl)
 		}
 		sceKernelUnlockFastMutex(global->pAllMutex);
 		ret = dsp0VideocodecAvcDecodeAvailableSize(handle);
-		index = (unsigned int)ret - 0x80620201;
+		index = (unsigned int)ret - DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 		if (index <= 16) {
 			ret = videocodecDecoderErrors[index];
 			if (ret > VIDEOCODEC_M4VDEC_MAX_AVAILABLE_SIZE)
 				ret = VIDEOCODEC_M4VDEC_MAX_AVAILABLE_SIZE;
-		} else if (ret == (int)0x80620380) {
+		} else if (ret == DSP0_VIDEOCODEC_ERROR_AVC_INVALID_STREAM) {
 			ret = SCE_AVCDEC_ERROR_INVALID_STREAM;
-		} else if (ret == (int)0x806203C0) {
+		} else if (ret == DSP0_VIDEOCODEC_ERROR_AVC_INVALID_STATE) {
 			ret = SCE_AVCDEC_ERROR_INVALID_STATE;
 		} else if (ret > VIDEOCODEC_M4VDEC_MAX_AVAILABLE_SIZE) {
 			ret = VIDEOCODEC_M4VDEC_MAX_AVAILABLE_SIZE;
@@ -4606,19 +4606,19 @@ static __attribute__((noinline)) int avcencInitParamToInternal(AvcencInitParamIn
 
 static inline __attribute__((always_inline)) int videocodecMapAvcencErrorInline(int result)
 {
-	unsigned int index = (unsigned int)result - 0x80620201;
+	unsigned int index = (unsigned int)result - DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 
 	if (index <= 16)
 		return videocodecAvcencErrors[index];
-	if (result == (int)0x80620541)
+	if (result == DSP0_VIDEOCODEC_ERROR_AVCENC_PARAM)
 		return VIDEOCODEC_AVCENC_ERROR_DSP0_PARAM;
-	if (result == (int)0x80620542)
+	if (result == DSP0_VIDEOCODEC_ERROR_AVCENC_GOP_LENGTH)
 		return VIDEOCODEC_AVCENC_ERROR_INVALID_GOP_LENGTH;
-	if (result == (int)0x80620543)
+	if (result == DSP0_VIDEOCODEC_ERROR_AVCENC_FRAME_RATE)
 		return VIDEOCODEC_AVCENC_ERROR_INVALID_FRAME_RATE;
-	if (result == (int)0x80620580)
+	if (result == DSP0_VIDEOCODEC_ERROR_AVCENC_INVALID_STREAM)
 		return VIDEOCODEC_AVCENC_ERROR_INVALID_STREAM;
-	if (result == (int)0x806205C0)
+	if (result == DSP0_VIDEOCODEC_ERROR_AVCENC_INVALID_STATE)
 		return VIDEOCODEC_AVCENC_ERROR_INVALID_STATE;
 	return result;
 }

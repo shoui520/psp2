@@ -1,7 +1,7 @@
 #pragma once
 
 #include <vnz_wrapper/vnz_wrapper.h>
-#include "../jpeg.h"
+#include <scejpeg.h>
 #include <threadmgr/fast_mutex_object.h>
 #include <avcodec/avcodec.h>
 
@@ -13,7 +13,7 @@ typedef struct JpegQueryCommand {
 	unsigned int samplingFlags;
 	unsigned int downscale;
 	int outputFormat;
-	struct SceJpegOutputInfo *pOutputInfo;
+	SceJpegOutputInfo *pOutputInfo;
 	SceUInt32 reservedTail[4];
 } JpegQueryCommand;
 

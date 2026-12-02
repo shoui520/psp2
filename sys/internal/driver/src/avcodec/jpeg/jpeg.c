@@ -1,5 +1,7 @@
 /* SceJpeg: no source-file name survives in this module's debug records. */
 #include "../audiodec/audiodec_internal.h"
+#include <scejpeg.h>
+#include <scejpegenc.h>
 #include "jpeg_internal.h"
 #include <sysmem/sysmem.h>
 #include <sysmem/cpu.h>
@@ -170,7 +172,7 @@ success:
 	return 0;
 invalid:
 	sceKernelUnlockRangeWithMode(lockMode, (void *)alignedAddress, alignedSize);
-	return 0x80650053;
+	return SCE_JPEG_ERROR_NOT_PHY_CONTINUOUS_MEMORY;
 }
 
 int jpegLockEncodeBuffer(unsigned int *physicalAddress, const void *buffer,
@@ -230,7 +232,7 @@ success:
 	return 0;
 invalid:
 	sceKernelUnlockRangeWithMode(lockMode, (void *)alignedAddress, alignedSize);
-	return 0x80650206;
+	return SCE_JPEGENC_ERROR_NOT_PHY_CONTINUOUS_MEMORY;
 }
 
 int initializeJpeg(void)
@@ -347,7 +349,7 @@ int SceAvcodecForDriver_48247A20(unsigned int maxSplitDecoder)
 	if (maxSplitDecoder > 8) {
 		_unlockProcessSuspendCore();
 		sceSyscallLeave(syscallState);
-		return 0x80650062;
+		return SCE_JPEG_ERROR_EXCEED_MAX_SPLIT_DECODER;
 	}
 	ret = lockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
 	if (ret < 0) {
@@ -357,18 +359,18 @@ int SceAvcodecForDriver_48247A20(unsigned int maxSplitDecoder)
 	}
 	process = SceProcessmgrForDriver_EE694840(jpegResident.processStorageKey);
 	if (process == NULL) {
-		ret = 0x80650042;
+		ret = SCE_JPEG_ERROR_CANNOT_INIT;
 		goto error;
 	}
 	if (process->state != 0) {
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto error;
 	}
 	if (maxSplitDecoder != 0) {
 		process->pWorkBuffer = SceCodecEngineWrapperForDriver_91535820(1,
 								maxSplitDecoder << 13);
 		if (process->pWorkBuffer == NULL) {
-			ret = 0x80650042;
+			ret = SCE_JPEG_ERROR_CANNOT_INIT;
 			goto error;
 		}
 	}
@@ -403,17 +405,17 @@ int SceAvcodecForDriver_6F1CF77F(const SceJpegMJpegInitParam *pInitParam)
 	if (pInitParam == NULL) {
 		_unlockProcessSuspendCore();
 		sceSyscallLeave(syscallState);
-		return 0x80650010;
+		return SCE_JPEG_ERROR_INVALID_POINTER;
 	}
 	if (pInitParam->size != sizeof(*pInitParam) || (unsigned int)pInitParam->option > 1) {
 		_unlockProcessSuspendCore();
 		sceSyscallLeave(syscallState);
-		return 0x80650067;
+		return SCE_JPEG_ERROR_INVALID_INIT_PARAM;
 	}
 	if ((unsigned int)pInitParam->maxSplitDecoder > 8) {
 		_unlockProcessSuspendCore();
 		sceSyscallLeave(syscallState);
-		return 0x80650062;
+		return SCE_JPEG_ERROR_EXCEED_MAX_SPLIT_DECODER;
 	}
 	ret = lockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
 	if (ret < 0) {
@@ -423,18 +425,18 @@ int SceAvcodecForDriver_6F1CF77F(const SceJpegMJpegInitParam *pInitParam)
 	}
 	process = SceProcessmgrForDriver_EE694840(jpegResident.processStorageKey);
 	if (process == NULL) {
-		ret = 0x80650042;
+		ret = SCE_JPEG_ERROR_CANNOT_INIT;
 		goto error;
 	}
 	if (process->state != 0) {
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto error;
 	}
 	if (pInitParam->maxSplitDecoder > 0) {
 		process->pWorkBuffer = SceCodecEngineWrapperForDriver_91535820(1,
 								pInitParam->maxSplitDecoder << 13);
 		if (process->pWorkBuffer == NULL) {
-			ret = 0x80650042;
+			ret = SCE_JPEG_ERROR_CANNOT_INIT;
 			goto error;
 		}
 	}
@@ -471,7 +473,7 @@ int SceAvcodecForDriver_04080710(void)
 		goto finish;
 	process = SceProcessmgrForDriver_EE694840(jpegResident.processStorageKey);
 	if (process == NULL || process->state != 1 || process->allocatedDecoders != 0) {
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	if (process->pWorkBuffer != NULL) {
@@ -525,7 +527,7 @@ int SceAvcodecForDriver_80F63723(const unsigned char *pJpeg, SceSize isize,
 		return ret;
 	}
 	if (sampling > 1) {
-		ret = 0x80650060;
+		ret = SCE_JPEG_ERROR_INVALID_DECODE_MODE;
 		goto finish;
 	}
 	ret = lockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
@@ -533,7 +535,7 @@ int SceAvcodecForDriver_80F63723(const unsigned char *pJpeg, SceSize isize,
 		goto finish;
 	process = SceProcessmgrForDriver_EE694840(jpegResident.processStorageKey);
 	if (process == NULL || process->state != 1) {
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
 		goto finish;
 	}
@@ -542,24 +544,24 @@ int SceAvcodecForDriver_80F63723(const unsigned char *pJpeg, SceSize isize,
 		goto finish;
 	if (pTempBuffer == NULL || pJpeg == NULL ||
 	    (((unsigned int)pCoefBuffer | (unsigned int)pTempBuffer) & 255)) {
-		ret = 0x80650010;
+		ret = SCE_JPEG_ERROR_INVALID_POINTER;
 		goto finish;
 	}
 	if (tempBufferSize == 0 || isize == 0) {
-		ret = 0x80650041;
+		ret = SCE_JPEG_ERROR_MEMORY_SIZE;
 		goto finish;
 	}
 	samplingFlags = sampling <= 1;
 	if (sampling - 1 <= 1)
 		samplingFlags |= 2;
 	if (decodeMode & 12) {
-		ret = 0x80650060;
+		ret = SCE_JPEG_ERROR_INVALID_DECODE_MODE;
 		goto finish;
 	}
 	if (downscale == 0)
 		downscale = 1;
 	else if (((downscale - 1) & downscale) || (unsigned int)(downscale - 1) > 7) {
-		ret = 0x80650060;
+		ret = SCE_JPEG_ERROR_INVALID_DECODE_MODE;
 		goto finish;
 	}
 	ret = sceKernelLockRangeWithMode(16, (void *)jpegBase, jpegSize);
@@ -644,19 +646,19 @@ int SceAvcodecForDriver_80F63723(const unsigned char *pJpeg, SceSize isize,
 	height = ((unsigned short)decoded + 7) & ~7U;
 	rgbaSize = 4 * width * height;
 	if (rgbaSize > osize) {
-		ret = 0x80650041;
+		ret = SCE_JPEG_ERROR_MEMORY_SIZE;
 		goto finish;
 	}
 	if (pRGBA == NULL || ((unsigned int)pRGBA & 15) || ((unsigned int)pTempBuffer & 255)) {
-		ret = 0x80650010;
+		ret = SCE_JPEG_ERROR_INVALID_POINTER;
 		goto finish;
 	}
 	if (height - 64 > 0x400 || width - 64 > 0x7b0) {
-		ret = 0x80650020;
+		ret = SCE_JPEG_ERROR_UNSUPPORT_IMAGE_SIZE;
 		goto finish;
 	}
 	if (planeSampling - 513 > 1) {
-		ret = 0x80650050;
+		ret = SCE_JPEG_ERROR_INVALID_COLOR_FORMAT;
 		goto finish;
 	}
 	lumaSize = width * height;
@@ -724,7 +726,7 @@ unlockSource:
 		(ycbcrSize + 255 + ((unsigned int)pTempBuffer & 255)) & ~255U);
 	goto finish;
 invalidPhysical:
-	ret = 0x80650053;
+	ret = SCE_JPEG_ERROR_NOT_PHY_CONTINUOUS_MEMORY;
 	goto unlockJpeg;
 unlockTemp:
 	sceKernelUnlockRangeWithMode(32, (void *)((unsigned int)pTempBuffer & ~255U),
@@ -767,7 +769,7 @@ int SceAvcodecForDriver_2A0AF392(const unsigned char *pJpeg, SceSize isize,
 	process = SceProcessmgrForDriver_EE694840(jpegResident.processStorageKey);
 	if (process == NULL || process->state != 1) {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto finish;
 	}
 	ret = sceKernelUnlockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
@@ -775,24 +777,24 @@ int SceAvcodecForDriver_2A0AF392(const unsigned char *pJpeg, SceSize isize,
 		goto finish;
 	if (pYCbCr == NULL || pJpeg == NULL ||
 	    (((unsigned int)pYCbCr | (unsigned int)pCoefBuffer) & 255)) {
-		ret = 0x80650010;
+		ret = SCE_JPEG_ERROR_INVALID_POINTER;
 		goto finish;
 	}
 	if (osize == 0 || isize == 0) {
-		ret = 0x80650041;
+		ret = SCE_JPEG_ERROR_MEMORY_SIZE;
 		goto finish;
 	}
 	samplingFlags = sampling <= 1;
 	if (sampling - 1 <= 1)
 		samplingFlags |= 2;
 	if (decodeMode & 12) {
-		ret = 0x80650060;
+		ret = SCE_JPEG_ERROR_INVALID_DECODE_MODE;
 		goto finish;
 	}
 	if (downscale == 0)
 		downscale = 1;
 	else if (((downscale - 1) & downscale) || (unsigned int)(downscale - 1) > 7) {
-		ret = 0x80650060;
+		ret = SCE_JPEG_ERROR_INVALID_DECODE_MODE;
 		goto finish;
 	}
 	ret = jpegLockDecodeBuffer(&jpegPhysical, pJpeg, isize, 16, 1, process->option);
@@ -864,7 +866,7 @@ int SceAvcodecForDriver_EAAE7737(void *pRGBA, const unsigned char *pYCbCr,
 	process = SceProcessmgrForDriver_EE694840(jpegResident.processStorageKey);
 	if (process == NULL || (bytesShift = process->state) != 1) {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto finish;
 	}
 	ret = sceKernelUnlockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
@@ -874,7 +876,7 @@ int SceAvcodecForDriver_EAAE7737(void *pRGBA, const unsigned char *pYCbCr,
 	width = (((unsigned int)xysize >> 16) + 15) & ~15U;
 	if (pRGBA == NULL || ((unsigned int)pRGBA & 15) ||
 	    pYCbCr == NULL || ((unsigned int)pYCbCr & 255)) {
-		ret = 0x80650010;
+		ret = SCE_JPEG_ERROR_INVALID_POINTER;
 		goto finish;
 	}
 	if (width - 64 > 0x7b0 || height - 64 > 0x400 ||
@@ -882,7 +884,7 @@ int SceAvcodecForDriver_EAAE7737(void *pRGBA, const unsigned char *pYCbCr,
 		goto invalidSize;
 	if (format == 3 || format > 4 || (unsigned int)(colorOption >> 4) > 1 ||
 	    (unsigned int)(sampling - 513) > 1) {
-		ret = 0x80650050;
+		ret = SCE_JPEG_ERROR_INVALID_COLOR_FORMAT;
 		goto finish;
 	}
 	if (!(colorOption & 3)) {
@@ -960,7 +962,7 @@ finish:
 	sceSyscallLeave(syscallState);
 	return ret;
 invalidSize:
-	ret = 0x80650020;
+	ret = SCE_JPEG_ERROR_UNSUPPORT_IMAGE_SIZE;
 	goto finish;
 }
 
@@ -987,7 +989,7 @@ int jpegCscForUser(void *pRGBA, const unsigned char *pYCbCr, int xysize,
 	process = SceProcessmgrForDriver_EE694840(jpegResident.processStorageKey);
 	if (process == NULL || process->state != 1) {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto finish;
 	}
 	ret = sceKernelUnlockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
@@ -995,7 +997,7 @@ int jpegCscForUser(void *pRGBA, const unsigned char *pYCbCr, int xysize,
 		goto finish;
 	if (pRGBA == NULL || ((unsigned int)pRGBA & 255) ||
 	    pYCbCr == NULL || ((unsigned int)pYCbCr & 255)) {
-		ret = 0x80650010;
+		ret = SCE_JPEG_ERROR_INVALID_POINTER;
 		goto finish;
 	}
 	width = (unsigned int)xysize >> 16;
@@ -1004,11 +1006,11 @@ int jpegCscForUser(void *pRGBA, const unsigned char *pYCbCr, int xysize,
 	if ((width & 7) || height == 0 || width <= 7 ||
 	    ((unsigned int)iFrameWidth >> 28) || width > (unsigned int)iFrameWidth ||
 	    outputSize != (unsigned int)outputSize) {
-		ret = 0x80650020;
+		ret = SCE_JPEG_ERROR_UNSUPPORT_IMAGE_SIZE;
 		goto finish;
 	}
 	if ((colorOption & 15) || ((unsigned int)colorOption >> 4) || sampling != 257) {
-		ret = 0x80650050;
+		ret = SCE_JPEG_ERROR_INVALID_COLOR_FORMAT;
 		goto finish;
 	}
 	sourceSize = 3 * height * width;
@@ -1066,15 +1068,15 @@ int SceAvcodecForDriver_F305E3B3(const unsigned char *pJpeg, SceSize isize,
 		return ret;
 	}
 	if (pOutputInfo == NULL || pJpeg == NULL) {
-		ret = 0x80650010;
+		ret = SCE_JPEG_ERROR_INVALID_POINTER;
 		goto finish;
 	}
 	if (isize == 0) {
-		ret = 0x80650041;
+		ret = SCE_JPEG_ERROR_MEMORY_SIZE;
 		goto finish;
 	}
 	if ((unsigned int)(outputFormat + 1) > 1 && outputFormat != 4) {
-		ret = 0x80650050;
+		ret = SCE_JPEG_ERROR_INVALID_COLOR_FORMAT;
 		goto finish;
 	}
 	if (outputFormat != -1) {
@@ -1097,7 +1099,7 @@ int SceAvcodecForDriver_F305E3B3(const unsigned char *pJpeg, SceSize isize,
 	process = SceProcessmgrForDriver_EE694840(jpegResident.processStorageKey);
 	if (process == NULL || process->state != 1) {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto finish;
 	}
 	ret = sceKernelUnlockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
@@ -1136,7 +1138,7 @@ finish:
 	sceSyscallLeave(syscallState);
 	return ret;
 invalidMode:
-	ret = 0x80650060;
+	ret = SCE_JPEG_ERROR_INVALID_DECODE_MODE;
 	goto finish;
 }
 
@@ -1157,20 +1159,20 @@ int SceAvcodecForDriver_361238E2(SceJpegSplitDecodeCtrl *pCtrl)
 	if (pCtrl == NULL || ((unsigned int)pCtrl & 3)) {
 		_unlockProcessSuspendCore();
 		sceSyscallLeave(syscallState);
-		return 0x80650010;
+		return SCE_JPEG_ERROR_INVALID_POINTER;
 	}
 	ret = lockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
 	if (ret < 0)
 		goto finish;
 	process = SceProcessmgrForDriver_EE694840(jpegResident.processStorageKey);
 	if (process == NULL || process->state != 1) {
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	allocated = process->allocatedDecoders;
 	index = 31 - __builtin_clz((allocated + 1) ^ allocated);
 	if (process->maxSplitDecoder <= (unsigned int)index || index < 0) {
-		ret = 0x80650062;
+		ret = SCE_JPEG_ERROR_EXCEED_MAX_SPLIT_DECODER;
 		goto unlock;
 	}
 	input[0] = jpegResident.channel;
@@ -1210,23 +1212,23 @@ int SceAvcodecForDriver_864FC454(SceJpegSplitDecodeCtrl *pCtrl)
 	if (pCtrl == NULL || ((unsigned int)pCtrl << 30)) {
 		_unlockProcessSuspendCore();
 		sceSyscallLeave(syscallState);
-		return 0x80650010;
+		return SCE_JPEG_ERROR_INVALID_POINTER;
 	}
 	ret = lockFastMutex((SceKernelFastMutex *)&jpegResident.mutex);
 	if (ret < 0)
 		goto finish;
 	process = SceProcessmgrForDriver_EE694840(jpegResident.processStorageKey);
 	if (process == NULL || process->state != 1) {
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	index = pCtrl->internalData[2];
 	if (!((process->allocatedDecoders >> index) & 1)) {
-		ret = 0x80650010;
+		ret = SCE_JPEG_ERROR_INVALID_POINTER;
 		goto unlock;
 	}
 	if ((process->busyDecoders >> index) & 1) {
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	input[0] = jpegResident.channel;
@@ -1269,7 +1271,7 @@ int SceAvcodecForDriver_B6882013(SceJpegSplitDecodeCtrl *pCtrl)
 		goto invalidBuffer;
 	mode = pCtrl->internalData[0];
 	if (mode > 3) {
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto finish;
 	}
 	streamBase = (unsigned int)pCtrl->pStreamBuffer;
@@ -1278,7 +1280,7 @@ int SceAvcodecForDriver_B6882013(SceJpegSplitDecodeCtrl *pCtrl)
 	    ((unsigned int)pCtrl->pCoefBuffer & 255))
 		goto invalidBuffer;
 	if (pCtrl->streamBufferSize <= 255) {
-		ret = 0x80650041;
+		ret = SCE_JPEG_ERROR_MEMORY_SIZE;
 		goto finish;
 	}
 	if (!pCtrl->isEndOfStream && (pCtrl->streamBufferSize & 255))
@@ -1293,16 +1295,16 @@ int SceAvcodecForDriver_B6882013(SceJpegSplitDecodeCtrl *pCtrl)
 		goto finish;
 	process = SceProcessmgrForDriver_EE694840(jpegResident.processStorageKey);
 	if (process == NULL || process->state != 1) {
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	index = pCtrl->internalData[2];
 	if (!((process->allocatedDecoders >> index) & 1)) {
-		ret = 0x80650010;
+		ret = SCE_JPEG_ERROR_INVALID_POINTER;
 		goto unlock;
 	}
 	if ((process->busyDecoders >> index) & 1) {
-		ret = 0x80650039;
+		ret = SCE_JPEG_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	process->busyDecoders |= 1U << index;
@@ -1347,9 +1349,9 @@ int SceAvcodecForDriver_B6882013(SceJpegSplitDecodeCtrl *pCtrl)
 	ret = sceVeneziaRpcCallGenericThunk(452, input,
 					jpegPackSplitDecoderCommand, jpegFinishSplitDecoderCommand);
 	if (ret < 0) {
-		if (ret == (int)0x80650063)
+		if (ret == SCE_JPEG_ERROR_INIT_DONE)
 			pCtrl->outputInfo = command.outputInfo;
-		else if (ret != (int)0x80650013 && ret != (int)0x80650016)
+		else if (ret != SCE_JPEG_ERROR_UNSUPPORT_COLORSPACE && ret != SCE_JPEG_ERROR_UNSUPPORT_SAMPLING)
 			goto copyResult;
 		colorSpace = command.outputInfo.colorSpace;
 		if (!(colorSpace & 3))
@@ -1404,6 +1406,6 @@ finish:
 	sceSyscallLeave(syscallState);
 	return ret;
 invalidBuffer:
-	ret = 0x80650010;
+	ret = SCE_JPEG_ERROR_INVALID_POINTER;
 	goto finish;
 }

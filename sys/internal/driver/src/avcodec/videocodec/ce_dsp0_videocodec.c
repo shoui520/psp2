@@ -112,11 +112,11 @@ int dsp0VideocodecCallDecoderCommand(Dsp0VideocodecDecoderCommand *command,
 	ret = sceVeneziaRpcCallGenericThunk(operation, input,
 			dsp0VideocodecPackCommand, dsp0VideocodecFinishCommand);
 	if (ret & 0x10000000)
-		ret = (int)0x80620380;
+		ret = DSP0_VIDEOCODEC_ERROR_AVC_INVALID_STREAM;
 	else if (ret < 0)
-		ret = (int)0x806203c0;
+		ret = DSP0_VIDEOCODEC_ERROR_AVC_INVALID_STATE;
 	else if (ret != 0)
-		ret = ret == 0x2009 ? (int)0x80620380 : 0;
+		ret = ret == 0x2009 ? DSP0_VIDEOCODEC_ERROR_AVC_INVALID_STREAM : 0;
 	command->au[0].bufferAddress = au0Buffer;
 	command->au[0].esAddress = au0Es;
 	command->au[1].bufferAddress = au1Buffer;
@@ -139,7 +139,7 @@ int dsp0VideocodecCallDecoderCommand(Dsp0VideocodecDecoderCommand *command,
 
 /* the coprocessor's errors 0x10008012..0x10008015 */
 static const int dsp0VideocodecEncoderErrors[4] = {
-	(int)0x80620481, (int)0x80620482, (int)0x80620483, (int)0x80620483,
+	DSP0_VIDEOCODEC_ERROR_M4V_ENC_PARAM, DSP0_VIDEOCODEC_ERROR_M4V_ENC_GOP, DSP0_VIDEOCODEC_ERROR_M4V_ENC_RATE, DSP0_VIDEOCODEC_ERROR_M4V_ENC_RATE,
 };
 
 /* The stream's in-buffer pointers move with the buffer between address spaces. */
@@ -188,11 +188,11 @@ int dsp0VideocodecCallEncoderCommand(Dsp0VideocodecEncoderCommand *command,
 			dsp0VideocodecPackCommand, dsp0VideocodecFinishCommand);
 	if (ret & 0x10000000) {
 		if ((unsigned int)(ret - 0x10008012) > 3)
-			ret = (int)0x80620480;
+			ret = DSP0_VIDEOCODEC_ERROR_M4V_INVALID_STREAM;
 		else
 			ret = dsp0VideocodecEncoderErrors[ret - 0x10008012];
 	} else if (ret < 0) {
-		ret = (int)0x806204c0;
+		ret = DSP0_VIDEOCODEC_ERROR_M4V_INVALID_STATE;
 	} else if (ret != 0) {
 		ret &= 0x10000000;
 	}
@@ -279,9 +279,9 @@ __attribute__((noinline)) int dsp0VideocodecInitializeMemory(void *memory)
 			(const unsigned int *)&buffers, dsp0VideocodecPackCommand,
 			dsp0VideocodecFinishCommand);
 	if (ret & 0x10000000)
-		ret = (int)0x80620280;
+		ret = DSP0_VIDEOCODEC_ERROR_LIB_STREAM;
 	else if (ret < 0)
-		ret = (int)0x806202c0;
+		ret = DSP0_VIDEOCODEC_ERROR_LIB_STATE;
 	else if (ret != 0)
 		ret &= 0x10000000;
 	return ret;
@@ -300,9 +300,9 @@ __attribute__((noinline)) int dsp0VideocodecQueryMemory(void *command)
 			(const unsigned int *)&buffers, dsp0VideocodecPackCommand,
 			dsp0VideocodecFinishCommand);
 	if (ret & 0x10000000)
-		ret = (int)0x80620280;
+		ret = DSP0_VIDEOCODEC_ERROR_LIB_STREAM;
 	else if (ret < 0)
-		ret = (int)0x806202c0;
+		ret = DSP0_VIDEOCODEC_ERROR_LIB_STATE;
 	else if (ret != 0)
 		ret &= 0x10000000;
 	return ret;
@@ -322,9 +322,9 @@ __attribute__((noinline)) int dsp0VideocodecCreateDecoder(void *command)
 			(const unsigned int *)&buffers, dsp0VideocodecPackCommand,
 			dsp0VideocodecFinishCommand);
 	if (ret & 0x10000000)
-		ret = (int)0x80620280;
+		ret = DSP0_VIDEOCODEC_ERROR_LIB_STREAM;
 	else if (ret < 0)
-		ret = (int)0x806202c0;
+		ret = DSP0_VIDEOCODEC_ERROR_LIB_STATE;
 	else if (ret != 0)
 		ret &= 0x10000000;
 	return ret;
@@ -343,9 +343,9 @@ __attribute__((noinline)) int dsp0VideocodecDeleteDecoder(void *command)
 			(const unsigned int *)&buffers, dsp0VideocodecPackCommand,
 			dsp0VideocodecFinishCommand);
 	if (ret & 0x10000000)
-		ret = (int)0x80620280;
+		ret = DSP0_VIDEOCODEC_ERROR_LIB_STREAM;
 	else if (ret < 0)
-		ret = (int)0x806202c0;
+		ret = DSP0_VIDEOCODEC_ERROR_LIB_STATE;
 	else if (ret != 0)
 		ret &= 0x10000000;
 	return ret;
@@ -459,9 +459,9 @@ static inline int dsp0VideocodecCallM4vDecoderCommand(Dsp0VideocodecM4vDecoderCo
 	ret = sceVeneziaRpcCallGenericThunk(operation, (const unsigned int *)buffers,
 			dsp0VideocodecPackCommand, dsp0VideocodecFinishCommand);
 	if (ret & 0x10000000)
-		ret = (int)0x80620480;
+		ret = DSP0_VIDEOCODEC_ERROR_M4V_INVALID_STREAM;
 	else if (ret < 0)
-		ret = (int)0x806204c0;
+		ret = DSP0_VIDEOCODEC_ERROR_M4V_INVALID_STATE;
 	else if (ret != 0)
 		ret &= 0x10000000;
 	command->au[0].bufferAddress = buffer0;
@@ -680,7 +680,7 @@ int dsp0VideocodecQueryEncoderMemorySize(Dsp0VideocodecEncoderCommand *command,
 	int ret;
 
 	if (profile != 'N' && profile != 'B')
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (profile == 'B') {
 		mainProfile = 0;
 		profile = 'B';
@@ -746,25 +746,25 @@ int dsp0VideocodecQueryEncoderMemorySize(Dsp0VideocodecEncoderCommand *command,
 int dsp0VideocodecCheckEncoderInitParam(const Dsp0VideocodecEncoderInitParam *param)
 {
 	if (param->horizontal - 64 > 1920 - 64)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (param->vertical - 64 > 1088 - 64)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if ((param->horizontal | param->vertical) & 1)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (param->pitch - 64 > 1920 - 64 || (param->pitch & 15) != 0)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (param->alignedHorizontal - 64 > 1920 - 64)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (param->alignedVertical - 64 > 1088 - 64)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (((param->alignedHorizontal | param->alignedVertical) & 15) != 0 ||
 	    param->horizontal > param->pitch ||
 	    param->horizontal > param->alignedHorizontal ||
 	    param->vertical > param->alignedVertical ||
 	    param->pitch < param->alignedHorizontal)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (param->numOfStreams != 1)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	return 0;
 }
 
@@ -777,7 +777,7 @@ int dsp0VideocodecCalculateLibraryMemory(const Dsp0VideocodecInitParam *param,
 
 	command = dsp0VideocodecAllocMemory(0, sizeof(*command));
 	if (command == NULL)
-		return (int)0x80620203;
+		return DSP0_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 	memset(command, 0, sizeof(*command));
 	command->commandSize = sizeof(*command);
 	command->numOfDecoders = param->numOfStreams;
@@ -787,7 +787,7 @@ int dsp0VideocodecCalculateLibraryMemory(const Dsp0VideocodecInitParam *param,
 	command->coprocessorQueryData[1] = 0;
 	ret = dsp0VideocodecQueryMemory(command);
 	if (ret < 0) {
-		ret = (int)0x8062020d;
+		ret = DSP0_VIDEOCODEC_ERROR_STATE;
 	} else {
 		pictureSize = (((3 * param->vertical * param->horizontal) >> 2) +
 			       255) & 0x7fffff00;
@@ -1041,13 +1041,13 @@ int dsp0VideocodecQueryLibraryMemory(const Dsp0VideocodecInitParam *param,
 			 __builtin_return_address(0));
 #endif
 	if (param == NULL || memorySize == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	if (global->initialized != 0)
-		return (int)0x80620208;
+		return DSP0_VIDEOCODEC_ERROR_ALREADY_USED;
 	if (param->horizontal - 64 > 1216 || param->vertical - 64 > 656 ||
 	    ((param->horizontal | param->vertical) & 15) != 0 ||
 	    param->numOfRefFrames - 1 > 15 || param->numOfStreams - 1 > 3)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret >= 0) {
 		lockFastMutex((SceKernelFastMutex *)global->pMutex);
@@ -1085,13 +1085,13 @@ int dsp0VideocodecInitLibrary(unsigned int *pLibrary, const Dsp0VideocodecLibrar
 			 __builtin_return_address(0));
 #endif
 	if (pMemory == NULL || pLibrary == NULL || (param = pMemory->param) == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	if (global->initialized != 0)
-		return (int)0x80620208;
+		return DSP0_VIDEOCODEC_ERROR_ALREADY_USED;
 	if (param->horizontal - 64 > 1216 || param->vertical - 64 > 656 ||
 	    ((param->horizontal | param->vertical) & 15) != 0 ||
 	    param->numOfRefFrames - 1 > 15 || param->numOfStreams - 1 > 3)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;
@@ -1103,7 +1103,7 @@ int dsp0VideocodecInitLibrary(unsigned int *pLibrary, const Dsp0VideocodecLibrar
 	if (memory == NULL || ((uintptr_t)memory & 255) != 0)
 		goto invalid;
 	if (pMemory->size < requiredSize) {
-		ret = (int)0x80620203;
+		ret = DSP0_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 		goto release;
 	}
 	memset(memory, 0, pMemory->size);
@@ -1221,10 +1221,10 @@ releaseBuffers:
 	dsp0VideocodecReleaseLibraryBuffers(global);
 	goto release;
 failed:
-	ret = (int)0x8062020d;
+	ret = DSP0_VIDEOCODEC_ERROR_STATE;
 	goto release;
 invalid:
-	ret = (int)0x80620209;
+	ret = DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 release:
 	dsp0VideocodecReleaseLibraryBuffers(global);
 	if (global->library != NULL) {
@@ -1259,15 +1259,15 @@ int dsp0VideocodecTermLibraryForProcess(unsigned int codecType, SceUID pid)
 #endif
 	global = storage;
 	if (codecType != 1)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret >= 0) {
 		lockFastMutex((SceKernelFastMutex *)global->pMutex);
 		ret = dsp0VideocodecDeleteDecoder(global->library);
 		if (ret < 0)
-			ret = (int)0x8062020d;
+			ret = DSP0_VIDEOCODEC_ERROR_STATE;
 		dsp0VideocodecReleaseLibraryBuffers(global);
 		if (global->library != NULL) {
 			if (global->library->contextAddress != 0)
@@ -1299,7 +1299,7 @@ int dsp0VideocodecQueryAvcDecoderMemSize(const VideocodecDecoderQuery *pInfo,
 			 __builtin_return_address(0));
 #endif
 	if (frameMemSize == NULL || pInfo == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;
@@ -1321,7 +1321,7 @@ int dsp0VideocodecQueryAvcDecoderMemSize(const VideocodecDecoderQuery *pInfo,
 		}
 		SceCodecEngineWrapperForDriver_3C5E9CC3(0, command, sizeof(*command));
 	} else {
-		ret = (int)0x80620203;
+		ret = DSP0_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 	}
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)global->pMutex);
 	_unlockProcessSuspendCore();
@@ -1345,12 +1345,12 @@ int dsp0VideocodecCreateAvcDecoder(unsigned int codecType, unsigned int *pHandle
 			 __builtin_return_address(0));
 #endif
 	if (codecType != 1)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (param == NULL || pHandle == NULL || param->pFrameBuf == NULL ||
 	    param->pInfo == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;
@@ -1364,7 +1364,7 @@ int dsp0VideocodecCreateAvcDecoder(unsigned int codecType, unsigned int *pHandle
 	    pInfo->info.numOfRefFrames == 0 ||
 	    pInfo->info.numOfRefFrames > global->param.numOfRefFrames ||
 	    pInfo->mode > 2) {
-		ret = (int)0x80620201;
+		ret = DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	library = global->library;
@@ -1377,7 +1377,7 @@ int dsp0VideocodecCreateAvcDecoder(unsigned int codecType, unsigned int *pHandle
 		}
 	}
 	if (decoder == NULL) {
-		ret = (int)0x8062020e;
+		ret = DSP0_VIDEOCODEC_ERROR_IN_USE;
 		goto unlock;
 	}
 	command = decoder->pCommand;
@@ -1394,7 +1394,7 @@ int dsp0VideocodecCreateAvcDecoder(unsigned int codecType, unsigned int *pHandle
 	if (ret < 0)
 		goto unlock;
 	if (command->workSize > decoder->workSize) {
-		ret = (int)0x8062020d;
+		ret = DSP0_VIDEOCODEC_ERROR_STATE;
 		goto unlock;
 	}
 	command->workAddress = decoder->workAddress;
@@ -1433,7 +1433,7 @@ int dsp0VideocodecCreateAvcDecoder(unsigned int codecType, unsigned int *pHandle
 	ret = dsp0VideocodecTerminateDecoder(command, library);
 	decoder->state = 0;
 	if (ret < 0)
-		ret = (int)0x8062020d;
+		ret = DSP0_VIDEOCODEC_ERROR_STATE;
 unlock:
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)global->pMutex);
 	_unlockProcessSuspendCore();
@@ -1463,7 +1463,7 @@ int dsp0VideocodecDeleteAvcDecoder(unsigned int handle, SceUID pid)
 #endif
 	global = storage;
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;
@@ -1480,9 +1480,9 @@ int dsp0VideocodecDeleteAvcDecoder(unsigned int handle, SceUID pid)
 		ret = dsp0VideocodecTerminateDecoder(command, library);
 		decoder->state = 0;
 		if (ret < 0)
-			ret = (int)0x8062020d;
+			ret = DSP0_VIDEOCODEC_ERROR_STATE;
 	} else {
-		ret = (int)0x8062020c;
+		ret = DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	}
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)global->pMutex);
 	_unlockProcessSuspendCore();
@@ -1502,12 +1502,12 @@ unsigned int dsp0VideocodecAvcDecodeAvailableSize(unsigned int handle)
 			 __builtin_return_address(0));
 #endif
 	if (global->initialized != 1)
-		return 0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	decoder = &global->decoders[handle - 257];
 	if (handle - 257 >= global->library->numOfDecoders)
-		return 0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (decoder->state != 256)
-		return 0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	lockFastMutex((SceKernelFastMutex *)decoder->pMutex);
 	command = decoder->pCommand;
 	valid = command->au[command->auIndex].valid;
@@ -1531,18 +1531,18 @@ int dsp0VideocodecAvcDecodeCore(Dsp0VideocodecGlobal *global, unsigned int handl
 	int ret;
 
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (pNumOfOutput == NULL || pArrayPicture == NULL ||
 	    pArrayPicture->pPicture == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	if (pArrayPicture->numOfElm > 1)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	index = handle - 257;
 	if (index >= global->library->numOfDecoders)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	decoder = &global->decoders[index];
 	if (decoder->state != 256)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	command = decoder->pCommand;
 	auIndex = command->auIndex;
 	if (pAu == NULL || pAu->es.pBuf == NULL || command->au[auIndex].valid == 0) {
@@ -1550,7 +1550,7 @@ int dsp0VideocodecAvcDecodeCore(Dsp0VideocodecGlobal *global, unsigned int handl
 		command->au[auIndex].valid = 0;
 	} else {
 		if (decoder->au[auIndex].size < pAu->es.size)
-			return (int)0x8062020f;
+			return DSP0_VIDEOCODEC_ERROR_INVALID_STREAM;
 		ret = SceCodecEngineWrapperForDriver_FAF590A6(
 			(void *)decoder->au[auIndex].address, pAu->es.pBuf,
 			pAu->es.size);
@@ -1569,7 +1569,7 @@ int dsp0VideocodecAvcDecodeCore(Dsp0VideocodecGlobal *global, unsigned int handl
 	if (ret >= 0) {
 		decoder->status = 1;
 		if (pAu != NULL && pAu->es.pBuf != NULL && command->au[auIndex].valid == 0)
-			ret = (int)0x80620210;
+			ret = DSP0_VIDEOCODEC_ERROR_ES_BUFFER_FULL;
 		*pNumOfOutput = command->au[auIndex].numOfOutput > 0 ? command->numOfPicture : 0;
 		if (pNumOfDecoded != NULL)
 			*pNumOfDecoded = command->au[auIndex].numOfOutput;
@@ -1603,7 +1603,7 @@ int dsp0VideocodecAvcDecode(unsigned int handle, const SceAvcdecAu *pAu,
 	numOfDecoded = 0;
 	if (handle - 257 >= global->library->numOfDecoders ||
 	    decoder->state != 256)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	ret = lockFastMutex((SceKernelFastMutex *)decoder->pMutex);
 	if (ret < 0)
 		return ret;
@@ -1611,7 +1611,7 @@ int dsp0VideocodecAvcDecode(unsigned int handle, const SceAvcdecAu *pAu,
 	if (ret >= 0) {
 		ret = dsp0VideocodecAvcDecodeCore(global, handle, pAu,
 				pArrayPicture, pNumOfOutput, &numOfDecoded);
-		if (ret == (int)0x80620210 && pNumOfOutput != NULL) {
+		if (ret == DSP0_VIDEOCODEC_ERROR_ES_BUFFER_FULL && pNumOfOutput != NULL) {
 			if (*pNumOfOutput >= numOfDecoded && pAu != NULL &&
 			    pAu->es.pBuf != NULL) {
 				retryPicture.numOfElm = 1;
@@ -1621,9 +1621,9 @@ int dsp0VideocodecAvcDecode(unsigned int handle, const SceAvcdecAu *pAu,
 						pAu, &retryPicture, &numOfOutput,
 						&numOfDecoded);
 				if (ret >= 0 && numOfOutput != 0)
-					ret = (int)0x80620204;
+					ret = DSP0_VIDEOCODEC_ERROR_INVALID_STATE;
 			} else {
-				ret = (int)0x80620210;
+				ret = DSP0_VIDEOCODEC_ERROR_ES_BUFFER_FULL;
 			}
 		}
 		_unlockProcessSuspendCore();
@@ -1648,17 +1648,17 @@ static inline int dsp0VideocodecAvcDecodeStopInline(unsigned int handle,
 			 __builtin_return_address(0));
 #endif
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (pNumOfOutput == NULL || pArrayPicture == NULL ||
 	    pArrayPicture->pPicture == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	if (pArrayPicture->numOfElm > 1)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	decoder = &global->decoders[handle - 257];
 	if (handle - 257 >= global->library->numOfDecoders)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (decoder->state != 256)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;
@@ -1707,12 +1707,12 @@ int dsp0VideocodecAvcDecodeFlush(unsigned int handle)
 			 __builtin_return_address(0));
 #endif
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	decoder = &global->decoders[handle - 257];
 	if (handle - 257 >= global->library->numOfDecoders)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (decoder->state != 256)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	lockFastMutex((SceKernelFastMutex *)decoder->pMutex);
 	arrayPicture.numOfElm = 1;
 	pPicture = &picture;
@@ -1740,7 +1740,7 @@ int dsp0VideocodecQueryM4vDecoderMemSize(const Dsp0VideocodecM4vDecoderInfo *pIn
 			 __builtin_return_address(0));
 #endif
 	if (frameMemSize == NULL || pInfo == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;
@@ -1760,7 +1760,7 @@ int dsp0VideocodecQueryM4vDecoderMemSize(const Dsp0VideocodecM4vDecoderInfo *pIn
 		}
 		SceCodecEngineWrapperForDriver_3C5E9CC3(0, command, sizeof(*command));
 	} else {
-		ret = (int)0x80620203;
+		ret = DSP0_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 	}
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)global->pMutex);
 	_unlockProcessSuspendCore();
@@ -1784,12 +1784,12 @@ int dsp0VideocodecCreateM4vDecoder(unsigned int codecType, unsigned int *pHandle
 			 __builtin_return_address(0));
 #endif
 	if (codecType != 1)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (param == NULL || pHandle == NULL || param->pFrameBuf == NULL ||
 	    param->pInfo == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;
@@ -1799,7 +1799,7 @@ int dsp0VideocodecCreateM4vDecoder(unsigned int codecType, unsigned int *pHandle
 	    pInfo->vertical < 64 || pInfo->vertical > global->param.vertical ||
 	    ((pInfo->horizontal | pInfo->vertical) & 15) != 0 ||
 	    pInfo->maxEsSize - 2048 > 0x17c000 - 2048) {
-		ret = (int)0x80620201;
+		ret = DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	library = global->library;
@@ -1812,7 +1812,7 @@ int dsp0VideocodecCreateM4vDecoder(unsigned int codecType, unsigned int *pHandle
 		}
 	}
 	if (decoder == NULL) {
-		ret = (int)0x8062020e;
+		ret = DSP0_VIDEOCODEC_ERROR_IN_USE;
 		goto unlock;
 	}
 	command = decoder->pCommand;
@@ -1825,7 +1825,7 @@ int dsp0VideocodecCreateM4vDecoder(unsigned int codecType, unsigned int *pHandle
 	if (ret < 0)
 		goto unlock;
 	if (command->workSize > decoder->workSize) {
-		ret = (int)0x8062020d;
+		ret = DSP0_VIDEOCODEC_ERROR_STATE;
 		goto unlock;
 	}
 	command->contextAddress = decoder->contextAddress;
@@ -1862,7 +1862,7 @@ int dsp0VideocodecCreateM4vDecoder(unsigned int codecType, unsigned int *pHandle
 	ret = dsp0VideocodecTerminateM4vDecoder(command, library);
 	decoder->state = 0;
 	if (ret < 0)
-		ret = (int)0x8062020d;
+		ret = DSP0_VIDEOCODEC_ERROR_STATE;
 unlock:
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)global->pMutex);
 	_unlockProcessSuspendCore();
@@ -1892,7 +1892,7 @@ int dsp0VideocodecDeleteM4vDecoder(unsigned int handle, SceUID pid)
 #endif
 	global = storage;
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;
@@ -1909,9 +1909,9 @@ int dsp0VideocodecDeleteM4vDecoder(unsigned int handle, SceUID pid)
 		ret = dsp0VideocodecTerminateM4vDecoder(command, library);
 		decoder->state = 0;
 		if (ret < 0)
-			ret = (int)0x8062020d;
+			ret = DSP0_VIDEOCODEC_ERROR_STATE;
 	} else {
-		ret = (int)0x8062020c;
+		ret = DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	}
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)global->pMutex);
 	_unlockProcessSuspendCore();
@@ -1931,12 +1931,12 @@ unsigned int dsp0VideocodecM4vDecodeAvailableSize(unsigned int handle)
 			 __builtin_return_address(0));
 #endif
 	if (global->initialized != 1)
-		return 0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	decoder = &global->decoders[handle - 513];
 	if (handle - 513 >= global->library->numOfDecoders)
-		return 0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (decoder->state != 512)
-		return 0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	lockFastMutex((SceKernelFastMutex *)decoder->pMutex);
 	command = decoder->pCommand;
 	valid = command->au[command->auIndex].valid;
@@ -1960,18 +1960,18 @@ int dsp0VideocodecM4vDecodeCore(Dsp0VideocodecGlobal *global, unsigned int handl
 	int ret;
 
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (pNumOfOutput == NULL || pArrayPicture == NULL ||
 	    pArrayPicture->pPicture == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	if (pArrayPicture->numOfElm > 1)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	index = handle - 513;
 	if (index >= global->library->numOfDecoders)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	decoder = &global->decoders[index];
 	if (decoder->state != 512)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	command = decoder->pCommand;
 	auIndex = command->auIndex;
 	if (pAu == NULL || pAu->es.pBuf == NULL ||
@@ -1980,7 +1980,7 @@ int dsp0VideocodecM4vDecodeCore(Dsp0VideocodecGlobal *global, unsigned int handl
 		command->au[auIndex].valid = 0;
 	} else {
 		if (decoder->au[auIndex].size < pAu->es.size)
-			return (int)0x8062020f;
+			return DSP0_VIDEOCODEC_ERROR_INVALID_STREAM;
 		ret = SceCodecEngineWrapperForDriver_FAF590A6(
 			(void *)decoder->au[auIndex].address, pAu->es.pBuf,
 			pAu->es.size);
@@ -2000,7 +2000,7 @@ int dsp0VideocodecM4vDecodeCore(Dsp0VideocodecGlobal *global, unsigned int handl
 		decoder->status = 1;
 		if (pAu != NULL && pAu->es.pBuf != NULL &&
 		    command->au[auIndex].valid == 0)
-			ret = (int)0x80620210;
+			ret = DSP0_VIDEOCODEC_ERROR_ES_BUFFER_FULL;
 		*pNumOfOutput = command->au[auIndex].numOfOutput > 0 ?
 				command->numOfPicture : 0;
 		if (pNumOfDecoded != NULL)
@@ -2153,7 +2153,7 @@ int dsp0VideocodecM4vDecode(unsigned int handle, const SceAvcdecAu *pAu,
 	numOfDecoded = 0;
 	if (handle - 513 >= global->library->numOfDecoders ||
 	    decoder->state != 512)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	ret = lockFastMutex((SceKernelFastMutex *)decoder->pMutex);
 	if (ret < 0)
 		return ret;
@@ -2161,7 +2161,7 @@ int dsp0VideocodecM4vDecode(unsigned int handle, const SceAvcdecAu *pAu,
 	if (ret >= 0) {
 		ret = dsp0VideocodecM4vDecodeCore(global, handle, pAu,
 				pArrayPicture, pNumOfOutput, &numOfDecoded);
-		if (ret == (int)0x80620210 && pNumOfOutput != NULL) {
+		if (ret == DSP0_VIDEOCODEC_ERROR_ES_BUFFER_FULL && pNumOfOutput != NULL) {
 			if (*pNumOfOutput >= numOfDecoded && pAu != NULL &&
 			    pAu->es.pBuf != NULL) {
 				retryPicture.numOfElm = 1;
@@ -2171,9 +2171,9 @@ int dsp0VideocodecM4vDecode(unsigned int handle, const SceAvcdecAu *pAu,
 						pAu, &retryPicture, &numOfOutput,
 						&numOfDecoded);
 				if (ret >= 0 && numOfOutput != 0)
-					ret = (int)0x80620204;
+					ret = DSP0_VIDEOCODEC_ERROR_INVALID_STATE;
 			} else {
-				ret = (int)0x80620210;
+				ret = DSP0_VIDEOCODEC_ERROR_ES_BUFFER_FULL;
 			}
 		}
 		_unlockProcessSuspendCore();
@@ -2198,17 +2198,17 @@ static inline int dsp0VideocodecM4vDecodeStopInline(unsigned int handle,
 			 __builtin_return_address(0));
 #endif
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (pNumOfOutput == NULL || pArrayPicture == NULL ||
 	    pArrayPicture->pPicture == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	if (pArrayPicture->numOfElm > 1)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	decoder = &global->decoders[handle - 513];
 	if (handle - 513 >= global->library->numOfDecoders)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (decoder->state != 512)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;
@@ -2257,12 +2257,12 @@ int dsp0VideocodecM4vDecodeFlush(unsigned int handle)
 			 __builtin_return_address(0));
 #endif
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	decoder = &global->decoders[handle - 513];
 	if (handle - 513 >= global->library->numOfDecoders)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (decoder->state != 512)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	lockFastMutex((SceKernelFastMutex *)decoder->pMutex);
 	arrayPicture.numOfElm = 1;
 	pPicture = &picture;
@@ -2291,9 +2291,9 @@ int dsp0VideocodecQueryEncoderMemSize(const Dsp0VideocodecEncoderInitParam *para
 			 __builtin_return_address(0));
 #endif
 	if (streamSize == NULL || param == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	if (workSize == NULL || bufferSize == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;
@@ -2310,7 +2310,7 @@ int dsp0VideocodecQueryEncoderMemSize(const Dsp0VideocodecEncoderInitParam *para
 			*bufferSize += 2 * ((((3 * param->alignedVertical *
 					       param->pitch) >> 1) + 255) & ~255);
 		} else {
-			ret = (int)0x80620203;
+			ret = DSP0_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 		}
 	}
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)global->pMutex);
@@ -2337,12 +2337,12 @@ int dsp0VideocodecCreateEncoder(unsigned int codecType, unsigned int *pHandle,
 			 __builtin_return_address(0));
 #endif
 	if (codecType != 1)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (param == NULL || pHandle == NULL || param->bufferAddress == 0 ||
 	    param->streamAddress == 0 || param->pInitParam == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	if (param->parameter.bitRate[0] < 32000 ||
 	    param->parameter.bitRate[1] < 32000 ||
 	    param->parameter.cpbSize < 80000 ||
@@ -2350,10 +2350,10 @@ int dsp0VideocodecCreateEncoder(unsigned int codecType, unsigned int *pHandle,
 	    param->parameter.bitRate[0] > 20000000 ||
 	    param->parameter.bitRate[1] > 20000000 ||
 	    param->parameter.cpbSize > 12533760)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (param->parameter.timeScale != 0 &&
 	    param->parameter.timeScale < 2 * param->parameter.numUnitsInTick)
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;
@@ -2372,7 +2372,7 @@ int dsp0VideocodecCreateEncoder(unsigned int codecType, unsigned int *pHandle,
 		}
 	}
 	if (encoder == NULL) {
-		ret = (int)0x8062020e;
+		ret = DSP0_VIDEOCODEC_ERROR_IN_USE;
 		goto unlock;
 	}
 	command = encoder->pCommand;
@@ -2388,12 +2388,12 @@ int dsp0VideocodecCreateEncoder(unsigned int codecType, unsigned int *pHandle,
 	    param->streamSize < streamSize) {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)global->pMutex);
 		_unlockProcessSuspendCore();
-		return (int)0x80620201;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 	}
 	encoder->picture[2].size = param->streamSize;
 	encoder->picture[2].address = param->streamAddress;
 	if (param->streamAddress == 0) {
-		ret = (int)0x80620203;
+		ret = DSP0_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 		goto unlock;
 	}
 	encoder->picture[0].address = param->bufferAddress + bufferSize;
@@ -2458,7 +2458,7 @@ int dsp0VideocodecDeleteEncoder(unsigned int handle, SceUID pid)
 #endif
 	global = storage;
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;
@@ -2474,14 +2474,14 @@ int dsp0VideocodecDeleteEncoder(unsigned int handle, SceUID pid)
 		}
 		ret = dsp0VideocodecTerminateEncoder(command, library);
 		if (ret < 0)
-			ret = (int)0x8062020d;
+			ret = DSP0_VIDEOCODEC_ERROR_STATE;
 		if (encoder->picture[2].address != 0)
 			encoder->picture[2].address = 0;
 		encoder->picture[0].address = 0;
 		encoder->picture[1].address = 0;
 		encoder->state = 0;
 	} else {
-		ret = (int)0x8062020c;
+		ret = DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	}
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)global->pMutex);
 	_unlockProcessSuspendCore();
@@ -2502,14 +2502,14 @@ int dsp0VideocodecGetInputPicture(unsigned int handle,
 			 __builtin_return_address(0));
 #endif
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (pPicture == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	encoder = &global->encoders[handle - 4097];
 	if (handle - 4097 >= global->library->numOfEncoders)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (encoder->state != 4096)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	lockFastMutex((SceKernelFastMutex *)encoder->pMutex);
 	command = encoder->pCommand;
 	index = command->pictureIndex;
@@ -2556,15 +2556,15 @@ int dsp0VideocodecEncodeCore(Dsp0VideocodecGlobal *global, unsigned int handle,
 	int noFrame, ret;
 
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (pNumOfOutput == NULL || pAu == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	index = handle - 4097;
 	encoder = &global->encoders[index];
 	if (index >= global->library->numOfEncoders)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (encoder->state != 4096)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	command = encoder->pCommand;
 	pictureIndex = command->pictureIndex;
 	noFrame = 1;
@@ -2582,7 +2582,7 @@ int dsp0VideocodecEncodeCore(Dsp0VideocodecGlobal *global, unsigned int handle,
 			    pFrame->vertical < command->vertical ||
 			    (pFrame->mode > 1 && pFrame->mode != 32 &&
 			     pFrame->mode != 64 && pFrame->mode != 128))
-				return (int)0x80620201;
+				return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 			if (pFrame->parameter.bitRate[0] < 32000 ||
 			    pFrame->parameter.bitRate[1] < 32000 ||
 			    pFrame->parameter.cpbSize < 80000 ||
@@ -2590,14 +2590,14 @@ int dsp0VideocodecEncodeCore(Dsp0VideocodecGlobal *global, unsigned int handle,
 			    pFrame->parameter.bitRate[0] > 20000000 ||
 			    pFrame->parameter.bitRate[1] > 20000000 ||
 			    pFrame->parameter.cpbSize > 12533760)
-				return (int)0x80620201;
+				return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 			if (pFrame->parameter.timeScale != 0 &&
 			    pFrame->parameter.timeScale <
 			    2 * pFrame->parameter.numUnitsInTick)
-				return (int)0x80620201;
+				return DSP0_VIDEOCODEC_ERROR_INVALID_PARAM;
 			size = (3 * pFrame->vertical * pFrame->pitch) >> 1;
 			if (size > encoder->picture[pictureIndex].size)
-				return (int)0x8062020f;
+				return DSP0_VIDEOCODEC_ERROR_INVALID_STREAM;
 			if (pFrame->pPicture !=
 			    (const void *)encoder->picture[pictureIndex].address)
 				memcpy((void *)encoder->picture[pictureIndex].address,
@@ -2632,7 +2632,7 @@ encode:
 		return ret;
 	encoder->status = 1;
 	if (command->picture[pictureIndex].valid == 0 && noFrame == 0)
-		ret = (int)0x80620210;
+		ret = DSP0_VIDEOCODEC_ERROR_ES_BUFFER_FULL;
 	*pNumOfOutput = command->picture[pictureIndex].numOfOutput != 0 ?
 			command->numOfPicture : 0;
 	if (pNumOfEncoded != NULL)
@@ -2665,7 +2665,7 @@ int dsp0VideocodecEncode(unsigned int handle, Dsp0VideocodecEncodeFrame *pFrame,
 	numOfEncoded = 0;
 	if (handle - 4097 >= global->library->numOfEncoders ||
 	    encoder->state != 4096)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	ret = lockFastMutex((SceKernelFastMutex *)encoder->pMutex);
 	if (ret < 0)
 		return ret;
@@ -2673,15 +2673,15 @@ int dsp0VideocodecEncode(unsigned int handle, Dsp0VideocodecEncodeFrame *pFrame,
 	if (ret >= 0) {
 		ret = dsp0VideocodecEncodeCore(global, handle, pFrame, pAu,
 					       pNumOfOutput, &numOfEncoded);
-		if (ret == (int)0x80620210 && pNumOfOutput != NULL) {
+		if (ret == DSP0_VIDEOCODEC_ERROR_ES_BUFFER_FULL && pNumOfOutput != NULL) {
 			if (*pNumOfOutput >= numOfEncoded && pAu != NULL) {
 				ret = dsp0VideocodecEncodeCore(global, handle,
 						pFrame, &retryAu, &numOfOutput,
 						&numOfEncoded);
 				if (ret >= 0 && numOfOutput != 0)
-					ret = (int)0x80620204;
+					ret = DSP0_VIDEOCODEC_ERROR_INVALID_STATE;
 			} else {
-				ret = (int)0x80620210;
+				ret = DSP0_VIDEOCODEC_ERROR_ES_BUFFER_FULL;
 			}
 		}
 		_unlockProcessSuspendCore();
@@ -2705,14 +2705,14 @@ int dsp0VideocodecEncodeStop(unsigned int handle, Dsp0VideocodecEncodeAu *pAu,
 			 __builtin_return_address(0));
 #endif
 	if (global->initialized != 1)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	if (pNumOfOutput == NULL || pAu == NULL)
-		return (int)0x80620209;
+		return DSP0_VIDEOCODEC_ERROR_INVALID_POINTER;
 	if (handle - 4097 >= global->library->numOfEncoders)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	encoder = &global->encoders[handle - 4097];
 	if (encoder->state != 4096)
-		return (int)0x8062020c;
+		return DSP0_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	ret = SceCodecEngineWrapperForDriver_CB8703D8();
 	if (ret < 0)
 		return ret;

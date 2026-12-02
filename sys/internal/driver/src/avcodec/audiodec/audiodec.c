@@ -130,7 +130,7 @@ int audiodecLockDecodeBuffers(SceAudiodecCtrl *ctrl,
 		samplingRate = ((const AudiodecInfo *)ctrl->pInfo)->silk.samplingRate;
 		if (samplingRate != 12000 && samplingRate != 8000 &&
 		    samplingRate != 16000 && samplingRate != 24000)
-			return (SceInt32)0x807F4001;
+			return AUDIODEC_SILK_ERROR_INVALID_SAMPLING_RATE;
 		samplesPerFrame = 0;
 		maxFrames = 5;
 		maxSkipFrames = 0;
@@ -144,9 +144,9 @@ int audiodecLockDecodeBuffers(SceAudiodecCtrl *ctrl,
 		if (!samplesPerFrame)
 			return SCE_AUDIODEC_ERROR_UNSUPPORTED;
 		if (startSample > samplesPerFrame * maxSkipFrames)
-			return (SceInt32)0x807F0082;
+			return AUDIODEC_ERROR_INVALID_START_SAMPLE;
 		if (nSamples > samplesPerFrame * maxFrames)
-			return (SceInt32)0x807F0083;
+			return AUDIODEC_ERROR_INVALID_NSAMPLES;
 		nFrames = (nSamples - 1 + startSample + samplesPerFrame) /
 			samplesPerFrame;
 	}
@@ -213,9 +213,9 @@ int audiodecValidateDecoder(const SceAudiodecCtrl *ctrl, SceUInt32 codecType,
 		if (samplingRate != 12000) {
 			if (samplingRate <= 12000) {
 				if (samplingRate != 8000)
-					return (SceInt32)0x807F4001;
+					return AUDIODEC_SILK_ERROR_INVALID_SAMPLING_RATE;
 			} else if (samplingRate != 16000 && samplingRate != 24000) {
-				return (SceInt32)0x807F4001;
+				return AUDIODEC_SILK_ERROR_INVALID_SAMPLING_RATE;
 			}
 		}
 		break;
@@ -844,11 +844,11 @@ int sceAudiodecGetContextSizeForUser(const SceAudiodecCtrl *userCtrl,
 		if (samplingRate != 12000) {
 			if (samplingRate <= 12000) {
 				if (samplingRate != 8000) {
-					ret = (SceInt32)0x807F4001;
+					ret = AUDIODEC_SILK_ERROR_INVALID_SAMPLING_RATE;
 					goto unlock;
 				}
 			} else if (samplingRate != 16000 && samplingRate != 24000) {
-				ret = (SceInt32)0x807F4001;
+				ret = AUDIODEC_SILK_ERROR_INVALID_SAMPLING_RATE;
 				goto unlock;
 			}
 		}
@@ -1199,11 +1199,11 @@ int sceAudiodecCreateDecoderResidentForUser(SceAudiodecCtrl *userCtrl, SceUInt32
 		if (samplingRate != 12000) {
 			if (samplingRate <= 12000) {
 				if (samplingRate != 8000) {
-					ret = (SceInt32)0x807F4001;
+					ret = AUDIODEC_SILK_ERROR_INVALID_SAMPLING_RATE;
 					goto unlock;
 				}
 			} else if (samplingRate != 16000 && samplingRate != 24000) {
-				ret = (SceInt32)0x807F4001;
+				ret = AUDIODEC_SILK_ERROR_INVALID_SAMPLING_RATE;
 				goto unlock;
 			}
 		}
@@ -2485,7 +2485,7 @@ invalidCelp:
 		samplingRate = ((AudiodecInfo *)ctrl.pInfo)->silk.samplingRate;
 		if (samplingRate != 12000 && samplingRate != 8000 &&
 		    samplingRate != 16000 && samplingRate != 24000) {
-			ret = (SceInt32)0x807F4001;
+			ret = AUDIODEC_SILK_ERROR_INVALID_SAMPLING_RATE;
 			goto unlock;
 		}
 		break;

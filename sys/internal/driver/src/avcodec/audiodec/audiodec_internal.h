@@ -7,6 +7,11 @@
 #define AUDIODEC_TYPE_SILK 0x1007U
 #define AUDIODEC_TYPE_AAC_MULTICHANNEL 0x1008U
 
+#define AUDIODEC_ERROR_FACILITY_BASE		0x807F0000U
+#define AUDIODEC_ERROR_INVALID_START_SAMPLE	((SceInt32)0x807F0082)
+#define AUDIODEC_ERROR_INVALID_NSAMPLES		((SceInt32)0x807F0083)
+#define AUDIODEC_SILK_ERROR_INVALID_SAMPLING_RATE ((SceInt32)0x807F4001)
+
 int sceAudiodecInitLibraryForUser(SceUInt32 codecType, SceAudiodecInitParam *userParam);
 int sceAudiodecTermLibraryForUser(SceUInt32 codecType);
 int sceAudiodecCreateDecoderForUser(SceAudiodecCtrl *userCtrl, SceUInt32 codecType);

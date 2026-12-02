@@ -314,7 +314,7 @@ int jpegEncoderInitWithParam(SceJpegEncoderContext context,
 		goto invalidPointer;
 	if (pInitParam->size != sizeof(*pInitParam) ||
 	    (unsigned int)pInitParam->option > 1) {
-		ret = 0x80650207;
+		ret = SCE_JPEGENC_ERROR_INVALID_INIT_PARAM;
 		goto finish;
 	}
 	format = (unsigned int)pInitParam->pixelFormat - 8;

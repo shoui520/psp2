@@ -1,5 +1,6 @@
 /* Sony source: videocodec/videocodec_init.c. */
 #include "videocodec_internal.h"
+#include <videodec.h>
 #include <sysmem/debug.h>
 #include <processmgr/processmgr.h>
 #include <sysmem/sysmem.h>
@@ -612,7 +613,7 @@ int SceAvcodecForDriver_C84AFFC4(void (*callback)(SceUID pid, int active))
 	lockFastMutex((SceKernelFastMutex *)&videocodecResident.allMutex);
 	if (videocodecResident.notifyProcessChange != 0) {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&videocodecResident.allMutex);
-		return (int)0x80620808;
+		return SCE_VIDEODEC_ERROR_ALREADY_USED;
 	}
 	videocodecResident.notifyProcessChange = callback;
 	return sceKernelUnlockFastMutex((SceKernelFastMutex *)&videocodecResident.allMutex);
@@ -766,7 +767,7 @@ int videocodecProcessResume(SceUID pid)
 		    videocodecResident.activeProcessId == owner)
 			videocodecResident.activeProcessId = owner;
 		else
-			ret = (int)0x80620808;
+			ret = SCE_VIDEODEC_ERROR_ALREADY_USED;
 	}
 	unlockRet = sceKernelUnlockFastMutex(
 		(SceKernelFastMutex *)&videocodecResident.allMutex);
@@ -853,7 +854,7 @@ int SceAvcodecForDriver_86B1ACC5(unsigned int codecType,
 		ret = VIDEOCODEC_ENCODER_ERROR_INVALID_POINTER;
 	} else {
 		ret = videocodecQueryMemSize(codecType, pInitInfo, pEncoderInfo, pMemInfo);
-		if (((unsigned int)ret & 0xFFFFFF00) == 0x80620800)
+		if (((unsigned int)ret & 0xFFFFFF00) == VIDEOCODEC_VIDEODEC_ERROR_BASE)
 			ret |= 0x1000;
 	}
 	sceSyscallLeave(syscall);
@@ -883,7 +884,7 @@ int SceAvcodecForDriver_32DEE3C5(unsigned int codecType,
 		};
 
 		ret = videocodecQueryMemSize(codecType, &initInfo, pEncoderInfo, pMemInfo);
-		if (((unsigned int)ret & 0xFFFFFF00) == 0x80620800)
+		if (((unsigned int)ret & 0xFFFFFF00) == VIDEOCODEC_VIDEODEC_ERROR_BASE)
 			ret |= 0x1000;
 	}
 	sceSyscallLeave(syscall);
@@ -1439,7 +1440,7 @@ int SceAvcodecForDriver_BC55D10F(unsigned int codecType, SceVideodecCtrl *pCtrl,
 /* The video encoder's errors are the decoder's with 0x1000 set. */
 static inline int videocodecToEncoderError(int ret)
 {
-	if (((unsigned int)ret & 0xFFFFFF00) == 0x80620800)
+	if (((unsigned int)ret & 0xFFFFFF00) == VIDEOCODEC_VIDEODEC_ERROR_BASE)
 		ret |= 0x1000;
 	return ret;
 }
@@ -1585,7 +1586,7 @@ int SceAvcodecForDriver_58F1E353(unsigned int codecType)
 		ret = sceKernelGetProcessId();
 		if (ret >= 0)
 			ret = videocodecTermLibraryForProcess(codecType, 1, ret);
-		if (((unsigned int)ret & 0xFFFFFF00) == 0x80620800)
+		if (((unsigned int)ret & 0xFFFFFF00) == VIDEOCODEC_VIDEODEC_ERROR_BASE)
 			ret |= 0x1000;
 	}
 	sceSyscallLeave(syscall);
@@ -1639,7 +1640,7 @@ int SceAvcodecForDriver_43985AA8(unsigned int codecType, unsigned int flags)
 /* The MPEG-4 decoder's errors: the video codec's with 0x900 set. */
 int videocodecConvertM4vdecError(int result)
 {
-	if (((unsigned int)result & 0xFFFFFF00) == 0x80620000)
+	if (((unsigned int)result & 0xFFFFFF00) == VIDEOCODEC_DECODER_ERROR_BASE)
 		return result | 0x900;
 	return result;
 }
@@ -1647,7 +1648,7 @@ int videocodecConvertM4vdecError(int result)
 /* The AVC encoder's errors: the video codec's with 0x1000 set. */
 int videocodecConvertAvcencError(int result)
 {
-	if (((unsigned int)result & 0xFFFFFF00) == 0x80620000)
+	if (((unsigned int)result & 0xFFFFFF00) == VIDEOCODEC_DECODER_ERROR_BASE)
 		return result | 0x1000;
 	return result;
 }
