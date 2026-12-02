@@ -64,10 +64,12 @@ int __divsi3(int n, int d)
 }
 
 #ifndef LIBSNC_OMIT_MODULO
+#ifndef LIBSNC_OMIT_UMOD
 unsigned int __umodsi3(unsigned int n, unsigned int d)
 {
 	return n - __udivsi3(n, d) * d;
 }
+#endif
 
 int __modsi3(int n, int d)
 {
