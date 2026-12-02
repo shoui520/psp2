@@ -4,29 +4,23 @@ Reimplementation of system software for PSP2 (PlayStation®Vita).
 ## Firmwares
 This project aims to fully reverse engineer and reimplement these PSP2 firmwares:
 
-| Firmware | Platform | Available Partitions |
-| :--- | :--- | :--- |
-| **4.00-DEBUGGER** | Internal system debugger | `os0`, `slb2` only |
-| **3.650.011-TOOL** | Development Kit | Full |
-| **3.650.011-CEX** | Retail | Full |
-| **3.630.011-DEBUGGER** | Internal system debugger | Full |
+| Firmware | Platform | Type | Available Partitions |
+| :--- | :--- | :--- | :--- |
+| **4.000.000-DEBUG** | System Debugger | Internal | `os0`, `slb2` only |
+| **3.650.011-TOOL** | Development Kit | External | Full |
+| **3.650.011-CEX** | Retail | External | Full |
 
-To study the differences between the platforms, CEX, TOOL, and "debugger" builds from 3.6x firmwares were chosen as reverse-engineering targets.  
-The suffix "DEBUGGER" is this project's suffix to describe firmware used by Sony for internal QA/debugging. The "CEX" and "TOOL" names are official and actually appear in the PSP2 operating system.
-
-The firmware version 4.00 (an arbitrary version bump, it's not newer than 3.74) is from an SCE internal system debugger unit. It is an internal debug build of 3.650.011 that's a few weeks older (`3.650.011-TOOL` was built 2017/03/17, `4.00` was built 2017/02/23). It is the best base for reverse engineering as it has the most verbose information out of any 3.6x firmware.   
-Older firmware, such as 3.20, 1.80 and 0.9x prototype firmware also have verbose information, but they are too old as most PSVITA users are using a 3.6x firmware or newer.
-
-The 3.630.011-DEBUGGER firmware was only chosen as it is a 3.6x internal system debugger firmware with vs0 available, to study internal system debugger / QA testing unit VSH differences, if any.
+"DEBUG" is firmware Sony built with debug flags, so it has the most verbose information and is the most valuable reverse engineering target.  
+`4.000.000-DEBUG` was taken from a Sony internal system debugger/QA testing unit. It is internally `3.650.000`, which is a few weeks older build than `3.650.011` (`4.00`: 2017/02/23, `3.650.011`: 2017/03/17).  
 
 The following are out of scope at the moment, but will be added once the full reimplementation of the above is completed:
 * **3.650.011-DEX** (Testing Kit)
-* **3.74-CEX** (retail)
+* **3.740.011-CEX** (retail)
 
 ## Layout
 
-* `sys/`: the kernel core and managers, drivers, driver firmware and usermode libraries. Also, TrustZone-only modules and deci4p debug modules.
-* `security/`: CMeP code, such as `*_sm` modules, `first_loader`, `second_loader`, `secure_kernel`.
+* `sys/`: kernel, managers, drivers+driver firmware, usermode libraries, TrustZone and deci4p.
+* `security/`: CMeP code, such as `*_sm` modules, `first_loader`, `second_loader` and `secure_kernel`.
 * `vsh/`: system software UI, `NPXS*` apps, shell, shell common libraries, etc.
 * `third-party-libs-psp2/`: webcore.
 * `compat/`: the Vita/ARM-side of PspEmu (`NPXS10028`).
@@ -87,7 +81,7 @@ GrapheneCt: ScePaf contributions. IMG DDK drop (PVR_PSP2).
 
 SonicMastr: for the encouragement, and telling me about 4.00.
 
-bythos14: Vita header research, SGX PDS program disassembly, SceLibG729 contributions.
+bythos14: Vita header research, SGX microkernel program disassembly, SceLibG729 contributions.
 
 isage (SarcasticCat): research on GROVER.
 
@@ -106,8 +100,6 @@ zecoxao: key stuff, rl78dec, mep-ida, f00ddec and mepf00dldr IDA plugins.
 CBPS discord: for the goldmine of information
 
 wiki.henkaku.xyz contributors.
-
-
 
 ## Licenses
 The ePSP firmware tree includes code from uOFW, which includes code from PSPSDK, which is licensed under the BSD license. For more copyright and license information about uOFW, see [COPYING](https://github.com/uofw/uofw/blob/master/COPYING).
