@@ -80,12 +80,12 @@ public:
 	MessageDialogListener();
 	virtual ~MessageDialogListener();
 	virtual void PluginOnStart(Plugin *plugin) = 0;
-	virtual void Method3() = 0;
-	virtual void Method4() = 0;
+	virtual void *Method3() = 0;
+	virtual void Method4(bool value) = 0;
 	/* whether the page's input is to be stopped while the dialog is open (WebView sends
 	   setting 0x1031 off when it is) */
 	virtual bool Method5() = 0;
-	virtual void Method6() = 0;
+	virtual void Method6(const wstring &text) = 0;
 	/* the text of the dialog's text field at the index */
 	virtual const wstring *Method7(int index) = 0;
 #ifdef PAF_BUILD_2014
@@ -103,22 +103,21 @@ public:
 	/* whether a dialog is open */
 	virtual bool Method8() = 0;
 	/* opens the dialog asked for */
-	virtual void Method9(MessageDialogParam *param) = 0;
+	virtual int Method9(MessageDialogParam *param) = 0;
 	/* opens the dialog of the kind asked for; negative when it cannot */
 	virtual int Method10(MessageDialogParam *param) = 0;
-	virtual void Method11() = 0;
-	/* opens the date or time dialog asked for; negative when it cannot */
+	virtual int Method11(MessageDialogParam *param) = 0;
+	/* opens the bad SSL certificate dialog asked for; negative when it cannot */
 	virtual int Method12(MessageDialogParam *param) = 0;
-	/* opens the dialog asked for again with the texts given (the web view passes its IME
-	   texts, and 0x5cc) */
-	virtual void Method13(MessageDialogParam *param, void *texts, int arg) = 0;
+	/* opens the bad SSL certificate detail dialog asked for */
+	virtual int Method13(MessageDialogParam *param, void *texts, int arg) = 0;
 	/* opens the dialog asked for with four texts (the web view's user name and password) */
-	virtual void Method14(MessageDialogParam *param, const MessageDialogTexts &texts) = 0;
+	virtual int Method14(MessageDialogParam *param, const MessageDialogTexts &texts) = 0;
 	/* asks whether the origin may have the device's location */
-	virtual void Method15(MessageDialogParam *param, const common::String &origin) = 0;
-	virtual void Method16() = 0;
+	virtual int Method15(MessageDialogParam *param, const common::String &origin) = 0;
+	virtual int Method16(MessageDialogParam *param) = 0;
 	/* the owner's dialog closed */
-	virtual void Method17(MessageDialogParam *param) = 0;
+	virtual int Method17(MessageDialogParam *param) = 0;
 #endif
 };
 

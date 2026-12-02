@@ -265,10 +265,10 @@ public:
 	WebViewDataListener();
 	virtual ~WebViewDataListener();
 	/* the page's select popup opened (name ours) */
-	virtual void OnSelect(WebView *view, const WebViewSelectInfo &info) = 0;
-	virtual void OnSlot3(WebView *view) = 0;
-	virtual void OnSlot4() = 0;
-	virtual void OnData(WebViewDataEvent event, WebView *view) = 0;
+	virtual int OnSelect(WebView *view, const WebViewSelectInfo &info) = 0;
+	virtual int OnSlot3(WebView *view) = 0;
+	virtual int OnSlot4() = 0;
+	virtual int OnData(WebViewDataEvent event, WebView *view) = 0;
 };
 
 /* the view's listener, told of its page's events (the class name and the method names are
@@ -327,13 +327,13 @@ public:
 	WebViewListener();
 	virtual ~WebViewListener();
 	/* the view starting ("[WebViewListener] Initialize (by WebView: 0x%p)") */
-	virtual void Initialize(WebView *view) = 0;
+	virtual int Initialize(WebView *view) = 0;
 	/* the view going away */
-	virtual void Terminate(WebView *view) = 0;
-	virtual void OnSlot4() = 0;
-	virtual void OnSlot5() = 0;
-	virtual void OnSlot6() = 0;
-	virtual void OnSlot7() = 0;
+	virtual int Terminate(WebView *view) = 0;
+	virtual bool OnSlot4() = 0;
+	virtual bool OnSlot5() = 0;
+	virtual int OnSlot6(int mode) = 0;
+	virtual int OnSlot7() = 0;
 };
 
 /* the GXM render target over a surface's memory the page is drawn into (0x8101613a; names ours) */
