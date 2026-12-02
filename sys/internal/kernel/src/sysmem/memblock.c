@@ -1963,7 +1963,8 @@ int sceKernelMemBlockToPAVector(SceUID guid, SceKernelPAVector *vector)
 		return ret;
 	MemBlockGetPhyRangeList(block, vector, cur, end);
 	count = vector->total;
-	count = count < vector->capacity ? count : vector->capacity;
+	if (vector->capacity < count)
+		count = vector->capacity;
 	vector->nDataInVector = count;
 	sceGUIDReleaseObject(guid);
 	return 0;

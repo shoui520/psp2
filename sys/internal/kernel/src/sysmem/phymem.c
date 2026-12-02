@@ -1260,40 +1260,44 @@ int PhyMemSegmentInit(PhyMemSegment *segment, PhyPageTableMgr *mgr, uintptr_t pb
 int PhyMemPartCreatePhyMemPartSegmentByPbaseRaw(PhyMemPart *part, PhyMemSegment *segment,
 						uintptr_t pbase, SceSize psize, SceSize *allocated)
 {
+	uintptr_t base;
 	PhyMemLow *pml;
 	int ret;
 
 	switch (PHYMEM_PART_TYPE(part)) {
 	case PHYMEM_PART_TYPE_LPDDR2:
 		if (pbase == 0) {
-			ret = PhyMemLowMainAlloc(psize, 0, 1, &pbase, allocated);
+			ret = PhyMemLowMainAlloc(psize, 0, 1, &base, allocated);
 			if (ret < 0)
 				return ret;
 		} else {
+			base = pbase;
 			ret = PhyMemLowMainMarkUsed(pbase, psize);
 			if (ret < 0) {
 				SCE_DBG_PRINTF(0xb, 3263,
 					       "PhyMemLpddr2MainAllocByAddr(0x%08x,0x%08x) failed 0x%08x\n",
-					       pbase, psize, ret);
+					       base, psize, ret);
 				return ret;
 			}
 		}
-		ret = PhyMemSegmentInit(segment, s_phyPageTableMgr, pbase, psize);
+		ret = PhyMemSegmentInit(segment, s_phyPageTableMgr, base, psize);
 		return ret < 0 ? ret : 0;
 	case PHYMEM_PART_TYPE_CDRAM:
-		if (pbase == 0)
-			ret = PhyMemLowStaticAlloc(psize, 0, &pbase);
-		else
+		if (pbase == 0) {
+			ret = PhyMemLowStaticAlloc(psize, 0, &base);
+		} else {
+			base = pbase;
 			ret = PhyMemLowStaticMarkUsed(pbase, psize);
+		}
 		if (ret < 0)
 			return ret;
-		ret = PhyMemLowCreate(pbase, psize, &pml);
+		ret = PhyMemLowCreate(base, psize, &pml);
 		if (ret < 0)
 			return ret;
 		if (segment->phyMemLow == NULL) {
-			if ((pbase & 0xfffff) || (psize & 0xfffff))
+			if ((base & 0xfffff) || (psize & 0xfffff))
 				return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
-			segment->pbase = pbase;
+			segment->pbase = base;
 			segment->psize = psize;
 		}
 		segment->phyMemLow = pml;
