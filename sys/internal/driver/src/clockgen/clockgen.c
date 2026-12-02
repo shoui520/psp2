@@ -68,55 +68,41 @@ static inline int writeRegister(unsigned char reg, unsigned char value)
 /* name unknown: the PLL settings revision 4 needs for each spread */
 static inline __attribute__((always_inline)) void writePll(void)
 {
-	unsigned char a, b, c;
+	unsigned int spread;
 
 	if (clockgen.registers[0] != CLOCKGEN_REV4_VENDOR_F)
 		return;
-	switch (clockgen.registers[2] & CLOCKGEN_SPREAD_MASK) {
-	case 1:
-		a = 0xa5;
-		b = 0x5f;
-		c = 0x89;
-		break;
-	case 2:
-		a = 0xa4;
-		b = 0x4d;
-		c = 0x7a;
-		break;
-	case 4:
-		a = 0xa7;
-		b = 0x7b;
-		c = 0x61;
-		break;
-	case 6:
-		a = 0xa3;
-		b = 0x37;
-		c = 0x46;
-		break;
-	default:
-		return;
+	spread = clockgen.registers[2] & CLOCKGEN_SPREAD_MASK;
+	if (spread == 1) {
+		writeRegister(CLOCKGEN_REG_PLL_CONTROL, 0x6d);
+		writeRegister(CLOCKGEN_REG_PLL(0), 0xa5);
+		writeRegister(CLOCKGEN_REG_PLL(1), 0x5f);
+		writeRegister(CLOCKGEN_REG_PLL(2), 0x89);
+	} else if (spread == 2) {
+		writeRegister(CLOCKGEN_REG_PLL_CONTROL, 0x6d);
+		writeRegister(CLOCKGEN_REG_PLL(0), 0xa4);
+		writeRegister(CLOCKGEN_REG_PLL(1), 0x4d);
+		writeRegister(CLOCKGEN_REG_PLL(2), 0x7a);
+	} else if (spread == 4) {
+		writeRegister(CLOCKGEN_REG_PLL_CONTROL, 0x6d);
+		writeRegister(CLOCKGEN_REG_PLL(0), 0xa7);
+		writeRegister(CLOCKGEN_REG_PLL(1), 0x7b);
+		writeRegister(CLOCKGEN_REG_PLL(2), 0x61);
+	} else if (spread == 6) {
+		writeRegister(CLOCKGEN_REG_PLL_CONTROL, 0x6d);
+		writeRegister(CLOCKGEN_REG_PLL(0), 0xa3);
+		writeRegister(CLOCKGEN_REG_PLL(1), 0x37);
+		writeRegister(CLOCKGEN_REG_PLL(2), 0x46);
 	}
-	writeRegister(CLOCKGEN_REG_PLL_CONTROL, 0x6d);
-	writeRegister(CLOCKGEN_REG_PLL(0), a);
-	writeRegister(CLOCKGEN_REG_PLL(1), b);
-	writeRegister(CLOCKGEN_REG_PLL(2), c);
 }
 
 /* name unknown: whether the vendor's part has the spread spectrum output */
-static int supportsSpread(unsigned char id)
+static inline int supportsSpread(unsigned char id)
 {
-	switch (CLOCKGEN_VENDOR(id)) {
-	case 3:
-	case 4:
-	case 7:
-	case 8:
-	case 9:
-	case 12:
-	case 15:
-		return 1;
-	default:
-		return id == 10;	/* never true: the vendor of 10 is 10 */
-	}
+	unsigned int vendor = CLOCKGEN_VENDOR(id);
+
+	return vendor == 15 || vendor == 8 || vendor == 7 || vendor == 9 ||
+	       vendor == 4 || vendor == 3 || vendor == 12 || id == 10;
 }
 
 /* guessed: sceClockgenSetProtocolForDriver */
@@ -129,13 +115,13 @@ int SceClockgenForDriver_EFE8A68C(int singleRead)
 /* guessed: sceClockgenInitForDriver; reads the registers into the cache */
 int SceClockgenForDriver_0BA41732(void)
 {
-	unsigned char command, response[CLOCKGEN_READ_SIZE];
+	unsigned char command[8], response[CLOCKGEN_READ_SIZE];
 	int ret, i;
 
 	if (clockgen.singleRead) {
 		for (i = 0; i < CLOCKGEN_REGISTERS; i++) {
-			command = CLOCKGEN_REG(i);
-			ret = sceI2cMasterTransmitReceive(CLOCKGEN_I2C_BUS, CLOCKGEN_I2C_ADDR, &command, 1,
+			command[0] = CLOCKGEN_REG(i);
+			ret = sceI2cMasterTransmitReceive(CLOCKGEN_I2C_BUS, CLOCKGEN_I2C_ADDR, command, 1,
 						       CLOCKGEN_I2C_ADDR, response, 1);
 			if (ret < 0)
 				return ret;
@@ -143,14 +129,22 @@ int SceClockgenForDriver_0BA41732(void)
 			clockgen.initial[i] = response[0];
 		}
 	} else {
-		command = 0;
-		ret = sceI2cMasterTransmitReceive(CLOCKGEN_I2C_BUS, CLOCKGEN_I2C_ADDR, &command, 1,
+		command[0] = 0;
+		ret = sceI2cMasterTransmitReceive(CLOCKGEN_I2C_BUS, CLOCKGEN_I2C_ADDR, command, 1,
 					       CLOCKGEN_I2C_ADDR, response, sizeof(response));
 		if (ret < 0)
 			return ret;
-		for (i = 0; i < CLOCKGEN_REGISTERS && i < response[0]; i++) {
-			clockgen.registers[i] = response[i + 1];
-			clockgen.initial[i] = response[i + 1];
+		if (response[0] > 0) {
+			clockgen.registers[0] = response[1];
+			clockgen.initial[0] = response[1];
+			if (response[0] > 1) {
+				clockgen.registers[1] = response[2];
+				clockgen.initial[1] = response[2];
+				if (response[0] > 2) {
+					clockgen.registers[2] = response[3];
+					clockgen.initial[2] = response[3];
+				}
+			}
 		}
 	}
 	clockgen.extended = 0;
@@ -265,16 +259,42 @@ int SceClockgenForDriver_F0A0242D(void)
 /* sceClockgenWlanBtClkEnableForDriver */
 int sceClockgenWlanBtClkEnable(void)
 {
+	int ret, old;
+
 	if (clockgen.registers[0] != CLOCKGEN_REV2_VENDOR_F)
 		return 0;
-	return changeBit(CLOCKGEN_WLANBT_CLK, 1);
+	ret = sceKernelLockMutex(clockgen.mutex, 1, NULL);
+	if (ret < 0)
+		return ret;
+	if (clockgen.registers[1] & CLOCKGEN_WLANBT_CLK) {
+		old = 1;
+	} else {
+		old = 0;
+		clockgen.registers[1] |= CLOCKGEN_WLANBT_CLK;
+		writeRegister(CLOCKGEN_REG(1), clockgen.registers[1]);
+	}
+	sceKernelUnlockMutex(clockgen.mutex, 1);
+	return old;
 }
 
 int sceClockgenWlanBtClkDisable(void)
 {
+	int ret, old;
+
 	if (clockgen.registers[0] != CLOCKGEN_REV2_VENDOR_F)
 		return 0;
-	return changeBit(CLOCKGEN_WLANBT_CLK, 0);
+	ret = sceKernelLockMutex(clockgen.mutex, 1, NULL);
+	if (ret < 0)
+		return ret;
+	if (clockgen.registers[1] & CLOCKGEN_WLANBT_CLK) {
+		old = 1;
+		clockgen.registers[1] &= ~CLOCKGEN_WLANBT_CLK;
+		writeRegister(CLOCKGEN_REG(1), clockgen.registers[1]);
+	} else {
+		old = 0;
+	}
+	sceKernelUnlockMutex(clockgen.mutex, 1);
+	return old;
 }
 
 /* sceClockgenCameraClkEnableForDriver */
@@ -319,16 +339,17 @@ int SceClockgenForDriver_A2CA8B65(int spread)
 		if (code == (clockgen.registers[2] & CLOCKGEN_SPREAD_MASK))
 			return spread;
 	} else {
-		if (!supportsSpread(clockgen.registers[0]))
-			return CLOCKGEN_ERROR_NOT_SUPPORTED;
-		if (spread <= 1) {
-			code = 0;
-			result = 0;
-		} else if (spread <= 6) {
-			code = 1;
-			result = 5;
-		} else if (CLOCKGEN_VENDOR(clockgen.registers[0]) == 4) {
-			if (spread <= 11) {
+		unsigned char id = clockgen.registers[0];
+		unsigned int vendor = CLOCKGEN_VENDOR(id);
+
+		if (vendor == 4) {
+			if (spread <= 1) {
+				code = 0;
+				result = 0;
+			} else if (spread <= 6) {
+				code = 1;
+				result = 5;
+			} else if (spread <= 11) {
 				code = 2;
 				result = 10;
 			} else if (spread <= 16) {
@@ -344,15 +365,26 @@ int SceClockgenForDriver_A2CA8B65(int spread)
 				code = 6;
 				result = 30;
 			}
-		} else if (spread <= 14) {
-			code = 2;
-			result = 10;
-		} else if (spread <= 24) {
-			code = 4;
-			result = 20;
+		} else if (vendor == 8 || vendor == 15 || vendor == 7 || vendor == 3 ||
+			   vendor == 9 || vendor == 12 || id == 10) {
+			if (spread <= 1) {
+				code = 0;
+				result = 0;
+			} else if (spread <= 6) {
+				code = 1;
+				result = 5;
+			} else if (spread <= 14) {
+				code = 2;
+				result = 10;
+			} else if (spread <= 24) {
+				code = 4;
+				result = 20;
+			} else {
+				code = 6;
+				result = 30;
+			}
 		} else {
-			code = 6;
-			result = 30;
+			return CLOCKGEN_ERROR_NOT_SUPPORTED;
 		}
 	}
 	ret = sceKernelLockMutex(clockgen.mutex, 1, NULL);
@@ -360,9 +392,11 @@ int SceClockgenForDriver_A2CA8B65(int spread)
 		return ret;
 	clockgen.registers[2] = (clockgen.registers[2] & ~CLOCKGEN_SPREAD_MASK) | code;
 	ret = writeRegister(CLOCKGEN_REG(2), clockgen.registers[2]);
-	sceKernelUnlockMutex(clockgen.mutex, 1);
-	if (ret < 0)
+	if (ret < 0) {
+		sceKernelUnlockMutex(clockgen.mutex, 1);
 		return ret;
+	}
+	sceKernelUnlockMutex(clockgen.mutex, 1);
 	writePll();
 	return result;
 }

@@ -688,6 +688,7 @@ int sceSblAuthMgrAuthHeader(int handle, const void *header, SceSize size, SelfAu
 #if !AUTHMGR_NSKBL
 	SceSblUtMgrTrilithiumBuffer trilithium;
 #endif
+	SceUInt32 rangesPA;
 	int ret, count, mode;
 
 	if (handle != AUTHMGR_HANDLE)
@@ -715,8 +716,9 @@ int sceSblAuthMgrAuthHeader(int handle, const void *header, SceSize size, SelfAu
 	else
 		auth->module.spfsoInfo = 0;
 	memcpy(&packet->auth, auth, sizeof(*auth));
+	rangesPA = s_src_pa_ranges_pa;
 	packet->rangeCount = count;
-	packet->rangesPA = s_src_pa_ranges_pa;
+	packet->rangesPA = rangesPA;
 	sceKernelDcacheCleanRange(header, size);
 	ret = authMgrSendPacketCore(&packet->header, sizeof(*packet), AUTHMGR_CMD_AUTH_HEADER);
 	if (ret < 0)
@@ -724,9 +726,11 @@ int sceSblAuthMgrAuthHeader(int handle, const void *header, SceSize size, SelfAu
 	memcpy(&auth->module, &packet->auth.module, sizeof(auth->module));
 #if !AUTHMGR_NSKBL
 	if ((auth->module.programAuthorityId & 0xfff0000000000000ULL) == 0x2f00000000000000ULL) {
+#define SCE_SBL_ERROR_UT_NOT_FOUND	0x800f1a02
+
 		/* an fself: the utoken's authentication replaces the one it carries */
 		ret = SceSysrootForDriver_D75D4F37(&trilithium);
-		if (ret != (int)0x800f1a02) {
+		if (ret != (int)SCE_SBL_ERROR_UT_NOT_FOUND) {
 			if (ret == 0) {
 				auth->module.programAuthorityId = trilithium.programAuthorityId;
 				__builtin_memcpy(&auth->module.capability, &trilithium.capability, sizeof(trilithium.capability));
