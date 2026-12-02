@@ -93,7 +93,12 @@ int SceUlobjMgrForDriver_6D2C8928(SceUID pid, SceUIntPtr address, UlobjMutexInfo
 	n = getUltWaitThreadIds(pid, mutex.waitList, 0, 0, capacity, *pNumIds, ids);
 	if (n < 0)
 		return n;
-	*pNumIds = (SceUInt32)n < *pNumIds ? (SceUInt32)n : *pNumIds;
+	{
+		SceUInt32 maxIds = *pNumIds;
+		if (maxIds >= (SceUInt32)n)
+			maxIds = (SceUInt32)n;
+		*pNumIds = maxIds;
+	}
 	return packUltMutexInfo(pid, info, address, &mutex, n);
 }
 
@@ -118,7 +123,12 @@ int SceUlobjMgrForDriver_362C9488(SceUID pid, SceUIntPtr address, UlobjCondInfo 
 	n = getUltWaitThreadIds(pid, cond.waitList, 0, 0, capacity, *pNumIds, ids);
 	if (n < 0)
 		return n;
-	*pNumIds = (SceUInt32)n < *pNumIds ? (SceUInt32)n : *pNumIds;
+	{
+		SceUInt32 maxIds = *pNumIds;
+		if (maxIds >= (SceUInt32)n)
+			maxIds = (SceUInt32)n;
+		*pNumIds = maxIds;
+	}
 	packUltCondInfo(info, address, &cond, n);
 	return 0;
 }
@@ -140,7 +150,12 @@ int SceUlobjMgrForDriver_74B9199C(SceUID pid, SceUIntPtr address, UlobjSemaInfo 
 	n = getUltWaitThreadIds(pid, sema.waitList, 0, 0, capacity, *pNumIds, ids);
 	if (n < 0)
 		return n;
-	*pNumIds = (SceUInt32)n < *pNumIds ? (SceUInt32)n : *pNumIds;
+	{
+		SceUInt32 maxIds = *pNumIds;
+		if (maxIds >= (SceUInt32)n)
+			maxIds = (SceUInt32)n;
+		*pNumIds = maxIds;
+	}
 	packUltSemaInfo(info, address, &sema, n);
 	return 0;
 }

@@ -46,9 +46,9 @@ int allocateInfoArray(UlobjProcCB *procCB, SceUInt32 numEntries, SceUInt32 sdkVe
 
 	memset(&opt, 0, sizeof(opt));
 	opt.size = sizeof(opt);
-	opt.attr = SCE_KERNEL_ALLOC_MEMBLOCK_ATTR_HAS_PID;
 	opt.pid = procCB->pid;
-	size = (numEntries * sizeof(SceUInt32) + sizeof(UlobjInfoArray) + 0xfff) & ~0xfff;
+	opt.attr = SCE_KERNEL_ALLOC_MEMBLOCK_ATTR_HAS_PID;
+	size = ((numEntries * sizeof(SceUInt32) + sizeof(UlobjInfoArray) + 0xfff) >> 12) << 12;
 	userMemBlock = sceKernelAllocMemBlockForKernel("SceUlobjMgrUser",
 						       SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, size, &opt);
 	procCB->userMemBlock = userMemBlock;
@@ -57,9 +57,9 @@ int allocateInfoArray(UlobjProcCB *procCB, SceUInt32 numEntries, SceUInt32 sdkVe
 
 	memset(&mirrorOpt, 0, sizeof(mirrorOpt));
 	mirrorOpt.size = sizeof(mirrorOpt);
+	mirrorOpt.mirror_blockid = userMemBlock;
 	mirrorOpt.attr = ULOBJ_MEMBLOCK_ATTR_MIRROR_MAP | SCE_KERNEL_ALLOC_MEMBLOCK_ATTR_HAS_PID |
 			 SCE_KERNEL_ALLOC_MEMBLOCK_ATTR_HAS_MIRROR_BLOCKID;
-	mirrorOpt.mirror_blockid = userMemBlock;
 	mirrorOpt.pid = procCB->pid;
 	procCB->driverMemBlock = sceKernelAllocMemBlockForKernel("SceUlobjMgrDriver",
 							 SCE_KERNEL_MEMBLOCK_TYPE_KERNEL_RW, size,

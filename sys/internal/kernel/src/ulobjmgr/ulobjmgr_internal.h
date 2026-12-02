@@ -100,9 +100,9 @@ typedef struct UltWaitingQueueResourcePool {
 	UltObjectHeader header;
 	SceUInt32 numThreads;
 	SceUInt32 numSyncObjects;
-	SceUInt32 reserved0[2];
+	SceUInt32 headerPadding[2];
 	SceUIntPtr threadList;
-	SceUInt8 reserved1[0x4c - 0x38];
+	SceUInt8 threadListPadding[0x4c - 0x38];
 	SceUIntPtr syncObjectList;
 } UltWaitingQueueResourcePool;
 
@@ -114,13 +114,13 @@ typedef struct UltQueueDataResourcePool {
 	UltObjectHeader header;
 	SceUInt32 numData;
 	SceUInt32 numQueues;
-	SceUInt32 reserved0[2];
+	SceUInt32 headerPadding[2];
 	SceUIntPtr dataList;
-	SceUInt8 reserved1[0x4c - 0x38];
+	SceUInt8 dataListPadding[0x4c - 0x38];
 	SceUIntPtr queueList;
-	SceUInt8 reserved2[0x84 - 0x50];
+	SceUInt8 queueListPadding[0x84 - 0x50];
 	SceUIntPtr waitList;
-	SceUInt8 reserved3[0xa4 - 0x88];
+	SceUInt8 waitListPadding[0xa4 - 0x88];
 	SceUInt32 dataSize;
 	SceUIntPtr waitingQueueResourcePool;
 } UltQueueDataResourcePool;
@@ -132,24 +132,24 @@ typedef struct UltMutex {
 	SceUInt32 ownerThreadType;
 	SceUInt32 lockCount;
 	SceUIntPtr waitList;
-	SceUInt8 reserved1[0x60 - 0x38];
+	SceUInt8 waitListPadding[0x60 - 0x38];
 	SceUIntPtr waitingQueueResourcePool;
 } UltMutex;
 
 typedef struct UltCond {
 	UltObjectHeader header;
-	SceUInt32 reserved0[2];
+	SceUInt32 headerPadding[2];
 	SceUIntPtr waitList;
-	SceUInt8 reserved1[0x40 - 0x30];
+	SceUInt8 waitListPadding[0x40 - 0x30];
 	SceUIntPtr mutex;
 } UltCond;
 
 typedef struct UltSema {
 	UltObjectHeader header;
-	SceUInt32 reserved0;
+	SceUInt32 headerPadding;
 	SceUInt32 count;
 	SceUIntPtr waitList;
-	SceUInt8 reserved1[0x68 - 0x30];
+	SceUInt8 waitListPadding[0x68 - 0x30];
 	SceUIntPtr waitingQueueResourcePool;
 } UltSema;
 
@@ -157,10 +157,10 @@ typedef struct UltRwlock {
 	UltObjectHeader header;
 	SceUInt32 writer;		/* bit 0 set: tid << 1, else address of the tid */
 	SceUInt8 writeLocked;
-	SceUInt8 reserved0;
+	SceUInt8 lockPadding;
 	SceUInt16 numReaders;
 	SceUIntPtr waitList;
-	SceUInt8 reserved1[0x68 - 0x30];
+	SceUInt8 waitListPadding[0x68 - 0x30];
 	SceUIntPtr waitingQueueResourcePool;
 } UltRwlock;
 
@@ -169,11 +169,11 @@ typedef struct UltRwlock {
 
 typedef struct UltQueue {
 	UltObjectHeader header;
-	SceUInt32 reserved0[2];
+	SceUInt32 headerPadding[2];
 	SceUIntPtr waitList;
-	SceUInt8 reserved1[0x4c - 0x30];
+	SceUInt8 waitListPadding[0x4c - 0x30];
 	SceUIntPtr dataList;
-	SceUInt8 reserved2[0x88 - 0x50];
+	SceUInt8 dataListPadding[0x88 - 0x50];
 	SceUIntPtr queueDataResourcePool;
 	SceUIntPtr waitingQueueResourcePool;
 	SceUInt32 dataSize;
