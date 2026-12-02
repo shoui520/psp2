@@ -979,11 +979,17 @@ int ModulemgrGetStubInfo(SceUID pid, SceUInt32 addr, ModulemgrStubInfo *info)
 	info->version[0] = obj->cb.version[0];
 	info->version[1] = obj->cb.version[1];
 	strncpy(info->moduleName, obj->cb.name, sizeof(info->moduleName));
-	info->fingerprint = obj->cb.fingerprint;
-	info->libname = stub->linked->exports->libname;
-	info->reserved0 = 0;
-	info->libVersion = stub->imports->version;
-	info->funcnid = nid;
+	{
+		const char *libname = stub->linked->exports->libname;
+		SceUInt16 libVersion;
+
+		info->fingerprint = obj->cb.fingerprint;
+		info->libname = libname;
+		info->reserved0 = 0;
+		libVersion = stub->imports->version;
+		info->funcnid = nid;
+		info->libVersion = libVersion;
+	}
 	sceGUIDReleaseObject(modid);
 	return 0;
 nolib:

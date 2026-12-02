@@ -2046,7 +2046,7 @@ SceUID vfs_allocate_file(SceVfsVnode *vp, SceVfsFile **file, const char *name)
 	char objName[0x1f + 1];
 	SceUID uid;
 
-	SCE_DBG_ASSERT_CHECK(vp->vdlock.ownerId == sceKernelGetThreadId(), 1682);
+	SCE_DBG_ASSERT_CHECK(sceKernelGetThreadId() == vp->vdlock.ownerId, 1682);
 	data = mnt->mntData;
 	if (name == NULL) {
 		strncpy(objName, "SceVfsFile", 0x1f);

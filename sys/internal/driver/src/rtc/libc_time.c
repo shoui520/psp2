@@ -180,9 +180,9 @@ static int rtcLibcLocaltime(const SceKernelTime *t, ProcessTm *tm)
 
 static int rtcLibcGettimeofday(ProcessTimeval *tv, ProcessTimezone *tz)
 {
-	SceDateTime time;
-	SceRtcTick tick;
 	unsigned int sec;
+	SceRtcTick tick;
+	SceDateTime time;
 
 	sceRtcGetCurrentTick(&tick);
 	sceRtcSetTick(&time, &tick);
@@ -214,8 +214,8 @@ static SceKernelTime rtcLibcTime(SceKernelTime *t)
 
 static int rtcLibcGmtime(const SceKernelTime *t, ProcessTm *tm)
 {
-	SceDateTime time;
 	SceRtcTick tick;
+	SceDateTime time;
 
 	if (t == NULL) {
 		sceRtcGetCurrentTick(&tick);
