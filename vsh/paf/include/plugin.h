@@ -163,6 +163,10 @@ public:
 		{
 		}
 
+		Argument(const char *value) : type(ArgumentType_String), str(value)
+		{
+		}
+
 		/* copies the value both as an int and as a float */
 		Argument(const Argument &src)
 		{
