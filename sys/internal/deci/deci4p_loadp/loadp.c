@@ -116,6 +116,7 @@
 /* Sony's 4.00 build is fortified */
 #if FW_IS_400
 #include <sysmem/fortify.h>
+#include <authmgr/sblauthmgr.h>
 #endif
 
 /* ===== packets ===== */
@@ -434,13 +435,15 @@ static void loadpSendReply(SceUInt8 cmd, SceUInt8 reqCmd, SceUInt32 result)
 		loadpFreeSendBuf(buf);
 }
 
+#define SCE_SHELL_ERROR_APP_NOT_FOUND	(-2146420468)	/* 0x8010390c: shell/topmenu app not found */
+
 /* a kernel error as the host knows it */
 static SceUInt32 pdLoadpKernelErrToLoadpErr(int error)
 {
 	switch (error) {
 	case 0:
 		return LOADP_RESULT_OK;
-	case 0x80802021:
+	case APPMGR_ERROR_DEBUGGER_EVENT_TIMEOUT:
 		return LOADP_RESULT_BUSY;
 	case SCE_ERROR_ERRNO_ENOMEM:
 	case SCE_KERNEL_ERROR_MODULEMGR_NOMEM_LIB:
@@ -453,8 +456,8 @@ static SceUInt32 pdLoadpKernelErrToLoadpErr(int error)
 	case SCE_ERROR_ERRNO_ENOENT:
 	case SCE_ERROR_ERRNO_EINVAL:
 	case SCE_KERNEL_ERROR_MODULEMGR_NOENT:
-	case 0x8010390c:
-	case 0x80800007:
+	case SCE_SHELL_ERROR_APP_NOT_FOUND:
+	case APPMGR_ERROR_INVALID_PATH:
 		return LOADP_RESULT_NOT_ALLOWED;
 	case SCE_KERNEL_ERROR_AUTHFAIL:
 		return LOADP_RESULT_AUTH_FAILED;
@@ -484,43 +487,43 @@ static SceUInt32 pdLoadpKernelErrToLoadpErr(int error)
 	case SCE_KERNEL_ERROR_MODULEMGR_NO_FUNC_NID:
 	case SCE_KERNEL_ERROR_MODULEMGR_NO_VAR_NID:
 		return LOADP_RESULT_NO_NID;
-	case 0x800f0b3a:
+	case SCE_SBL_ERROR_AC_AUTH_ID:
 		return 0x30019;
-	case 0x80800020:
+	case APPMGR_ERROR_MAPFILE_OPEN:
 		return 0x30022;
-	case 0x80800021:
+	case APPMGR_ERROR_MAPFILE_PARSE:
 		return 0x30023;
-	case 0x80800022:
+	case APPMGR_ERROR_INVALID_LAUNCH_DIR:
 		return 0x30024;
-	case 0x80800023:
+	case APPMGR_ERROR_MAPFILE_OVERLAY:
 		return 0x30025;
 	case SCE_KERNEL_ERROR_ILLEGAL_ELF_HEADER:
-	case 0x8080001a:
+	case APPMGR_ERROR_INVALID_SELF:
 		return LOADP_RESULT_BAD_ELF;
-	case 0x800f0627:
+	case SCE_SBL_ERROR_CF_BAD_DIGEST:
 		return 0x30029;
-	case 0x800f0b30:
+	case SCE_SBL_ERROR_AC_REVOKED:
 		return LOADP_RESULT_REVOKED;
-	case 0x800f0b32:
+	case SCE_SBL_ERROR_AC_MODULE_TYPE:
 		return LOADP_RESULT_BAD_MEDIA_TYPE;
-	case 0x800f0537:
-	case 0x800f0b37:
+	case SCE_SBL_ERROR_AM_NEWER_SYSTEM_VERSION:
+	case SCE_SBL_ERROR_AC_NEWER_SYSTEM_VERSION:
 		return 0x30030;
 	case SCE_KERNEL_ERROR_PRELOAD_LIBC_FAILED:
 		return LOADP_RESULT_PRELOAD_LIBC_FAILED;
 	case SCE_KERNEL_ERROR_PRELOAD_FIOS2_FAILED:
 		return LOADP_RESULT_PRELOAD_FIOS2_FAILED;
-	case 0x80800005:
+	case APPMGR_ERROR_KEYSTONE_READ:
 		return 0x30035;
 	case SCE_APPMGR_ERROR_INVALID_PARAM_SFO:
 		return LOADP_RESULT_INVALID_PARAM_SFO;
-	case 0x80800016:
+	case APPMGR_ERROR_NO_SPACE:
 		return 0x30037;
-	case 0x80800017:
+	case APPMGR_ERROR_MOUNT_CONFLICT:
 		return 0x30038;
-	case 0x80800019:
+	case APPMGR_ERROR_SAVEDATA_NO_SPACE:
 		return 0x30039;
-	case 0x80802025:
+	case APPMGR_ERROR_DEBUGGER_SUSPENDED:
 		return 0x3003b;
 	case SCE_KERNEL_ERROR_MODULEMGR_NOT_MAIN_MODULE:
 		return LOADP_RESULT_NOT_MAIN_MODULE;

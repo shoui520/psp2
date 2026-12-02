@@ -10,6 +10,7 @@
 #include <sysmem/sysclib.h>
 #include <threadmgr/threadmgr.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 #define COREDUMP_INFO_MAX	16
 
@@ -59,7 +60,7 @@ int coredumpInfoSave(DbgpProcCB *proc, const CoredumpInfo *info)
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&s_coredumpInfoLock);
 	if (buf->count > COREDUMP_INFO_MAX - 1) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&s_coredumpInfoLock, intr);
-		return (int)0x8008000b;
+		return (int)DFMGR_ERROR_QUEUE_FULL;
 	}
 	write = buf->write;
 	buf->count++;
@@ -89,7 +90,7 @@ int coredumpInfoLoad(DbgpProcCB *proc, CoredumpInfo *info)
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&s_coredumpInfoLock);
 	count = buf->count;
 	if (count <= 0) {
-		result = (int)0x80080008;
+		result = (int)DFMGR_ERROR_NOTHING_TO_SEND;
 	} else {
 		read = buf->read;
 		*info = buf->info[read];

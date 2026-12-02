@@ -11,6 +11,7 @@
 #include <sysmem/sysclib.h>
 #include <sysmem/uid_guid.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 /* the module list and the library list use a larger buffer */
 #define DBGP_LIBRARY_BUF_SIZE	0x32000
@@ -154,19 +155,19 @@ int moduleGetModInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < offsetof(DbgpModuleRequest, modid)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkModuleInfoProcess(pid);
 	if (result != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20054);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	num = sceKernelGetModuleInfoForDebugger(pid, NULL, NULL);
 	info = _dbgpAllocWorkBuf(proc, DBGP_WORK_BUF_SIZE);
@@ -210,26 +211,26 @@ int moduleGetMetaDataCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*request)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	modid = request->modid;
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkInvalidModule(pid, modid);
 	if (result != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20013);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = sceKernelGetMetaDataForDebugger(pid, modid, &metadata, &metaSize);
 	if (result < 0 && result != SCE_KERNEL_ERROR_MODULEMGR_NOENT) {
 		SCE_PRINTF_WITH_INFO(15, 209, "0x%08x\n", result);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	size = sizeof(*response) + ((metaSize + 3) & ~3);
 	response = _dbgpAllocSendBuf(proc, size);
@@ -256,18 +257,18 @@ int moduleGetModuleListCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < offsetof(DbgpModuleRequest, modid)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkAttachedProcess(proc, pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20051);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkIllegalProcessStatus(pid);
 	if (result != 0)
@@ -276,7 +277,7 @@ int moduleGetModuleListCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	if (result < 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      result);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	num = result;
 	size = DBGP_LIBRARY_BUF_SIZE;
@@ -299,5 +300,5 @@ int moduleGetModuleListCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 illegal:
 	dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 0x20050);
-	return (int)0x80080001;
+	return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 }

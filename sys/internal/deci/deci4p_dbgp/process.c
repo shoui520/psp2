@@ -16,6 +16,7 @@
 #include <threadmgr/threadmgr.h>
 #include <threadmgr/threadmgr_debugger.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 /* the stop notification: DBGP group 0x10, type 0xc0 */
 #define DBGP_STOP_GROUP		0x10
@@ -153,7 +154,7 @@ int procSuspendProcess(DbgpProcCB *proc, SceUID pid, SceUID thid,
 		newStatus = 22;
 		goto update_status;
 	default:
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 update_status:
 	if (status == PROCESS_STATE_RUNNING)
@@ -449,13 +450,13 @@ int procGetPrxDebugFlag(SceUID pid, SceUInt32 *flag)
 
 	dbgp = dbgpGetDbgpCB();
 	if (dbgp == NULL)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	if (dbgp->spawn.pid == pid) {
 		*flag = dbgp->spawn.prxDebugFlag;
 	} else {
 		proc = dbgpGetProcCB(pid);
 		if (proc == NULL)
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		*flag = proc->prxDebugFlag;
 	}
 	if (sceRegMgrGetKeyInt("/DEVENV/TOOL", "prx_debug", &value) >= 0 &&
@@ -506,7 +507,7 @@ int procGetProcessInfo(DbgpProcCB *proc, void *info, SceUID pid,
 						out->path, 256);
 	if (result < 0) {
 		SCE_PRINTF_WITH_INFO(15, 959, "0x%08x\n", result);
-		return (int)0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 	length = strnlen(out->path, 256);
 	padding = (length + 1) & 3;
@@ -536,7 +537,7 @@ int procGetProcessInfo(DbgpProcCB *proc, void *info, SceUID pid,
 					&buf.module);
 	if (result < 0) {
 		SCE_PRINTF_WITH_INFO(15, 1006, "0x%08x\n", result);
-		return (int)0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 	unwind->exidxTop = buf.module.exidx_top;
 	unwind->exidxBtm = buf.module.exidx_btm;
@@ -659,7 +660,7 @@ int procCreateStopNotification(DbgpProcCB *proc, SceUInt32 reason)
 	pid = proc->pid;
 	work = _dbgpAllocWorkBuf(proc, DBGP_THREAD_LIST_SIZE);
 	if (work == NULL)
-		return (int)0x8008000b;
+		return (int)DFMGR_ERROR_QUEUE_FULL;
 	size = procGetProcInfoForPacket(proc, pid);
 	if (size < 0) {
 		SCE_PRINTF_WITH_INFO(15, 834, "0x%08x\n", size);

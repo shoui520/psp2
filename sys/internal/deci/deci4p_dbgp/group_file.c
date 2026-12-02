@@ -7,6 +7,7 @@
 #include <iofilemgr/iofilemgr.h>
 #include <sysmem/sysclib.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 typedef struct DbgpFileRequest {
 	DbgpPrefix prefix;
@@ -58,24 +59,24 @@ int fileGetFdInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*request)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkIllegalProcessStatus(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20050);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkAttachedProcess(proc, pid);
 	if (result != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20051);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	work = _dbgpAllocWorkBuf(proc, DBGP_WORK_BUF_SIZE);
 	if (work == NULL)
@@ -107,7 +108,7 @@ int fileGetFdInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 			clear[j] = 0;
 		if (SceIofilemgrForDriver_A1EF2648(work->fds[i].fd,
 						   work->fds[i].pid, &work->info) < 0)
-			return (int)0x80080006;
+			return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 		out->fd = work->fds[i].fd;
 		out->isDir = work->info.isDir;
 		out->flags = work->info.flags;

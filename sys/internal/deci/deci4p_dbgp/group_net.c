@@ -12,6 +12,7 @@
 #include <sysmem/sysclib.h>
 #include <sysmem/sysroot.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 /* SceNetPs's own errors the debugger reports */
 #define NET_PS_ERROR_NOT_ATTACHED	(int)0x8041810d
@@ -112,7 +113,7 @@ int netGetNetSystemInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*packet)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	work = _dbgpAllocWorkBuf(proc, DBGP_WORK_BUF_SIZE);
 	if (work == NULL)
@@ -132,13 +133,13 @@ int netGetNetSystemInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 		error = _changeNetErrorToDbgpError(result);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (ret < 0) {
 		error = _changeNetErrorToDbgpError(ret);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	response = _dbgpAllocSendBuf(proc, sizeof(*response));
 	if (response == NULL)
@@ -163,7 +164,7 @@ int netGetNetSockInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*request)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	work = _dbgpAllocWorkBuf(proc, DBGP_WORK_BUF_SIZE);
@@ -172,7 +173,7 @@ int netGetNetSockInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	client.control = NULL;
 	client.controlUnlocked = NULL;
@@ -190,13 +191,13 @@ int netGetNetSockInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 		error = _changeNetErrorToDbgpError(result);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (ret < 0) {
 		error = _changeNetErrorToDbgpError(ret);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	n = (SceUInt32)(ret - sizeof(SceNetPsDebugSockInfo)) / sizeof(SceNetSockInfo);
 	size = sizeof(*response) + n * sizeof(SceNetSockInfo);
@@ -225,14 +226,14 @@ int netGetNetInterfaceInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*request)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	work = _dbgpAllocWorkBuf(proc, DBGP_WORK_BUF_SIZE);
 	if (work == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
 	if (checkInvalidNetInterface(request->ifnum) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 7);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	client.control = NULL;
 	client.controlUnlocked = NULL;
@@ -250,13 +251,13 @@ int netGetNetInterfaceInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 		error = _changeNetErrorToDbgpError(result);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (ret < 0) {
 		error = _changeNetErrorToDbgpError(ret);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	response = _dbgpAllocSendBuf(proc, sizeof(*response));
 	if (response == NULL)
@@ -280,7 +281,7 @@ int netGetNetResolverInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*packet)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	work = _dbgpAllocWorkBuf(proc, DBGP_WORK_BUF_SIZE);
 	if (work == NULL)
@@ -300,13 +301,13 @@ int netGetNetResolverInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 		error = _changeNetErrorToDbgpError(result);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (ret < 0) {
 		error = _changeNetErrorToDbgpError(ret);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	response = _dbgpAllocSendBuf(proc, sizeof(*response));
 	if (response == NULL)
@@ -329,14 +330,14 @@ int netGetNetEmulationSettingCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*request)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	work = _dbgpAllocWorkBuf(proc, DBGP_WORK_BUF_SIZE);
 	if (work == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
 	if (checkInvalidNetEmulationQuery(request->query) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 7);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	client.control = NULL;
 	client.controlUnlocked = NULL;
@@ -356,13 +357,13 @@ int netGetNetEmulationSettingCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 		error = _changeNetErrorToDbgpError(result);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (ret < 0) {
 		error = _changeNetErrorToDbgpError(ret);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	response = _dbgpAllocSendBuf(proc, ret + sizeof(DbgpResponseHeader));
 	if (response == NULL)
@@ -386,14 +387,14 @@ int netSetNetEmulationSettingCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*request)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	work = _dbgpAllocWorkBuf(proc, sizeof(*work));
 	if (work == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
 	if (checkInvalidNetEmulationRequest(request->request) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 7);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	client.control = NULL;
 	client.controlUnlocked = NULL;
@@ -422,13 +423,13 @@ int netSetNetEmulationSettingCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 		error = _changeNetErrorToDbgpError(result);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (ret < 0) {
 		error = _changeNetErrorToDbgpError(ret);
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	response = _dbgpAllocSendBuf(proc, sizeof(*response));
 	if (response == NULL)

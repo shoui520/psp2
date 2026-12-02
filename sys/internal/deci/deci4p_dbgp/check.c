@@ -9,6 +9,7 @@
 #include <sysmem/cp15.h>
 #include <threadmgr/threadmgr_debugger.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 int dbgpCheckSwbrkptSize(const SceSize *size)
 {
@@ -522,7 +523,7 @@ int checkGetTargetAddrOpcode(const void *address, SceUInt32 cpsr, SceUID pid,
 	ifsr = readIfsr();
 	status = (ifsr & 15) | ((ifsr >> 10) & 1) << 4;
 	if (status != 2)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	if ((cpsr & 0x20) != 0) {
 		*isThumb = 1;
 		result = sceKernelCopyFromUserProc(pid, thumbOpcode, address, 2);

@@ -10,6 +10,7 @@
 #include <threadmgr/threadmgr.h>
 #include <threadmgr/threadmgr_debugger.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 #define THREAD_INFO_MAX		64
 
@@ -55,7 +56,7 @@ int threadInfoSave(DbgpProcCB *proc, const ThreadInfo *info)
 	if (buf->count >= THREAD_INFO_MAX) {
 		SCE_PRINTF_WITH_INFO(15, 42, "0x%08x\n", 0);
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&s_threadInfoLock, intr);
-		return (int)0x8008000b;
+		return (int)DFMGR_ERROR_QUEUE_FULL;
 	}
 	write = buf->write;
 	buf->count++;
@@ -96,7 +97,7 @@ int threadInfoLoad(DbgpProcCB *proc, ThreadInfo *info)
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&s_threadInfoLock);
 	count = buf->count;
 	if (count <= 0) {
-		result = (int)0x80080008;
+		result = (int)DFMGR_ERROR_NOTHING_TO_SEND;
 	} else {
 		read = buf->read;
 		first = &buf->info[read];

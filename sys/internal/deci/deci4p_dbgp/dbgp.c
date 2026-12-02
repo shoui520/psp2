@@ -16,6 +16,7 @@
 #include <appmgr/appmgr.h>
 #include <threadmgr/fast_mutex_object.h>
 #include "dbgp_internal.h"
+#include <authmgr/sblauthmgr.h>
 
 DbgpCB g_dbgp;
 
@@ -1787,13 +1788,15 @@ void dbgpFlushCache(void *address)
 	sceKernelL1IcacheInvalidateEntireAllCore();
 }
 
+#define SCE_SHELL_ERROR_APP_NOT_FOUND	(-2146420468)	/* 0x8010390c: shell/topmenu app not found */
+
 /* The loader protocol uses the same host error values. */
 SceUInt32 dbgpKernelErrToDbgpErr(int error)
 {
 	switch (error) {
 	case 0:
 		return 0;
-	case 0x80802021:
+	case APPMGR_ERROR_DEBUGGER_EVENT_TIMEOUT:
 		return 4;
 	case SCE_ERROR_ERRNO_ENOMEM:
 	case SCE_KERNEL_ERROR_MODULEMGR_NOMEM_LIB:
@@ -1806,8 +1809,8 @@ SceUInt32 dbgpKernelErrToDbgpErr(int error)
 	case SCE_ERROR_ERRNO_ENOENT:
 	case SCE_ERROR_ERRNO_EINVAL:
 	case SCE_KERNEL_ERROR_MODULEMGR_NOENT:
-	case 0x8010390c:
-	case 0x80800007:
+	case SCE_SHELL_ERROR_APP_NOT_FOUND:
+	case APPMGR_ERROR_INVALID_PATH:
 		return 0x3000a;
 	case SCE_KERNEL_ERROR_AUTHFAIL:
 		return 0x3000b;
@@ -1824,7 +1827,7 @@ SceUInt32 dbgpKernelErrToDbgpErr(int error)
 		return 0x30010;
 	case SCE_KERNEL_ERROR_INVALID_PID:
 	case SCE_KERNEL_ERROR_MODULEMGR_NO_PROCESS:
-	case 0x80802002:
+	case SCE_APPMGR_ERROR_PARAM:
 		return 0x30012;
 	case SCE_KERNEL_ERROR_MODULEMGR_NO_MOD:
 		return 0x30014;
@@ -1837,43 +1840,43 @@ SceUInt32 dbgpKernelErrToDbgpErr(int error)
 	case SCE_KERNEL_ERROR_MODULEMGR_NO_FUNC_NID:
 	case SCE_KERNEL_ERROR_MODULEMGR_NO_VAR_NID:
 		return 0x30018;
-	case 0x800f0b3a:
+	case SCE_SBL_ERROR_AC_AUTH_ID:
 		return 0x30019;
-	case 0x80800020:
+	case APPMGR_ERROR_MAPFILE_OPEN:
 		return 0x30022;
-	case 0x80800021:
+	case APPMGR_ERROR_MAPFILE_PARSE:
 		return 0x30023;
-	case 0x80800022:
+	case APPMGR_ERROR_INVALID_LAUNCH_DIR:
 		return 0x30024;
-	case 0x80800023:
+	case APPMGR_ERROR_MAPFILE_OVERLAY:
 		return 0x30025;
 	case SCE_KERNEL_ERROR_ILLEGAL_ELF_HEADER:
-	case 0x8080001a:
+	case APPMGR_ERROR_INVALID_SELF:
 		return 0x30028;
-	case 0x800f0627:
+	case SCE_SBL_ERROR_CF_BAD_DIGEST:
 		return 0x30029;
-	case 0x800f0b30:
+	case SCE_SBL_ERROR_AC_REVOKED:
 		return 0x3002a;
-	case 0x800f0b32:
+	case SCE_SBL_ERROR_AC_MODULE_TYPE:
 		return 0x3002b;
-	case 0x800f0537:
-	case 0x800f0b37:
+	case SCE_SBL_ERROR_AM_NEWER_SYSTEM_VERSION:
+	case SCE_SBL_ERROR_AC_NEWER_SYSTEM_VERSION:
 		return 0x30030;
 	case SCE_KERNEL_ERROR_PRELOAD_LIBC_FAILED:
 		return 0x30031;
 	case SCE_KERNEL_ERROR_PRELOAD_FIOS2_FAILED:
 		return 0x30032;
-	case 0x80800005:
+	case APPMGR_ERROR_KEYSTONE_READ:
 		return 0x30035;
-	case 0x80800015:
+	case SCE_APPMGR_ERROR_INVALID_PARAM_SFO:
 		return 0x30036;
-	case 0x80800016:
+	case APPMGR_ERROR_NO_SPACE:
 		return 0x30037;
-	case 0x80800017:
+	case APPMGR_ERROR_MOUNT_CONFLICT:
 		return 0x30038;
-	case 0x80800019:
+	case APPMGR_ERROR_SAVEDATA_NO_SPACE:
 		return 0x30039;
-	case 0x80802025:
+	case APPMGR_ERROR_DEBUGGER_SUSPENDED:
 		return 0x3003b;
 	case SCE_KERNEL_ERROR_MODULEMGR_NOT_MAIN_MODULE:
 		return 0x3003c;

@@ -10,6 +10,7 @@
 #include <sysmem/sysclib.h>
 #include <sysmem/sysroot.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 /* the dump levels the debugger asks for */
 #define DBGP_COREDUMP_LEVEL_FULL	0x1ef0
@@ -55,28 +56,28 @@ int coredumpTriggerCoredumpCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	if (recvSize < offsetof(DbgpCoredumpRequest, triggerDataSize) ||
 	    recvSize < sizeof(*request) + ((request->triggerDataSize + 3) & ~3)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	if (checkInvalidProcess(request->pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkAttachedProcess(proc, pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20051);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (SceSblACMgrForDriver_4CBD6156(pid) == 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20053);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkIllegalProcessStatus(pid);
 	if (result != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20050);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	size = request->triggerDataSize;
 	dataSize = (size + 3) & ~3;
@@ -143,7 +144,7 @@ int coredumpTriggerCoredumpCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 invalid:
 	dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 7);
-	return (int)0x80080001;
+	return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 }
 
 int coredumpCancelCoredumpCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
@@ -155,29 +156,29 @@ int coredumpCancelCoredumpCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < offsetof(DbgpCoredumpRequest, triggerDataType)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkAttachedProcess(proc, pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20051);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (SceSblACMgrForDriver_4CBD6156(pid) == 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20053);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkIllegalProcessStatus(pid);
 	if (result != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20050);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = sceKernelSysrootCoredumpCancel(request->taskId);
 	if (result < 0) {

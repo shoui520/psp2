@@ -5,6 +5,7 @@
 #include <sysmem/sysclib.h>
 #include <sysmem/debug.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 #define SWBKPT_THUMB		0xbec1		/* bkpt 0xc1 */
 #define SWBKPT_ARM		0xe1200c71	/* bkpt 0xc1 */
@@ -224,7 +225,7 @@ int swbkptSetSpecificSwbkpt(DbgpProcCB *proc, SwbkptSpecificInfo info)
 
 	(void)proc;
 	if (info.size < sizeof(info))
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	if (info.thumb == 0)
 		result = sceKernelCopyToUserProcTextDomainForDBGP(info.pid,
 								  info.address,
@@ -348,7 +349,7 @@ int swbkptGetSpecificSwbkpt(const DbgpProcCB *proc, SceUID pid, SceUID thid,
 	int i;
 
 	if (info->size != sizeof(*info) || info->index > 2)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	info->pid = pid;
 	info->thid = thid;
 	info->address = address;
@@ -379,7 +380,7 @@ int swbkptGetOriginalOpcode(SceUID pid, void *address, SceUInt32 *opcode)
 	proc = dbgpGetProcCB(pid);
 	if (proc == NULL) {
 		SCE_PRINTF_WITH_INFO(15, 863, "0x%08x\n", pid);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	*opcode = 0;
 	for (i = 0; i != 256; ++i) {
@@ -387,7 +388,7 @@ int swbkptGetOriginalOpcode(SceUID pid, void *address, SceUInt32 *opcode)
 			break;
 	}
 	if (i == 256)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	bkpt = &proc->swbkpt[i];
 	if (bkpt->attr & 1) {
 		*opcode += bkpt->original.bytes[1] << 8;
@@ -410,7 +411,7 @@ int swbkptSetNewOpcode(SceUID pid, SceUInt32 address, SceUInt32 instruction)
 	proc = dbgpGetProcCB(pid);
 	if (proc == NULL) {
 		SCE_PRINTF_WITH_INFO(15, 912, "0x%08x\n", pid);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	for (i = 0; i != 256; ++i) {
 		if (proc->swbkpt[i].pid == pid &&
@@ -418,7 +419,7 @@ int swbkptSetNewOpcode(SceUID pid, SceUInt32 address, SceUInt32 instruction)
 			break;
 	}
 	if (i == 256)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	bkpt = &proc->swbkpt[i];
 	if (bkpt->attr & 1) {
 		bkpt->original.bytes[0] = instruction;

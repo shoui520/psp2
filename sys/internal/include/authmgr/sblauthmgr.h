@@ -16,6 +16,11 @@
 #define SCE_SBL_ERROR_AM_SM_NOT_STOPPED		((int)0x800f0529)
 #define SCE_SBL_ERROR_AM_SM_FAILED		((int)0x800f052a)	/* its status */
 #define SCE_SBL_ERROR_AM_NEWER_SYSTEM_VERSION	((int)0x800f0537)
+#define SCE_SBL_ERROR_CF_BAD_DIGEST		((int)0x800f0627)
+#define SCE_SBL_ERROR_AC_REVOKED		((int)0x800f0b30)
+#define SCE_SBL_ERROR_AC_MODULE_TYPE		((int)0x800f0b32)
+#define SCE_SBL_ERROR_AC_NEWER_SYSTEM_VERSION	((int)0x800f0b37)
+#define SCE_SBL_ERROR_AC_AUTH_ID		((int)0x800f0b3a)
 
 /*
  * A SELF's authentication information, as the secure kernel returns it (Sony's "SelfAuthInfo":

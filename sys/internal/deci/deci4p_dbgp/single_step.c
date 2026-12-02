@@ -7,6 +7,7 @@
 #include <sysmem/sysclib.h>
 #include <sysmem/debug.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 #define INLINE static inline __attribute__((always_inline))
 
@@ -69,7 +70,7 @@ int stepThreadSpecificBpPre(DbgpProcCB *proc)
 	if (threads == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
 	if (processWaitThreadSuspendForProcess(pid, threads, 1) < 0)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	dbgpSetProcStatus(proc, 0x100, 1);
 
 	info = (SwbkptSpecificInfo){ .size = sizeof(info) };
@@ -165,7 +166,7 @@ int stepThreadSpecificBpPost(DbgpProcCB *proc)
 	result = processChangeStatusThreadResumeForProcess(pid, threads);
 	if (result < 0) {
 		SCE_PRINTF_WITH_INFO(15, 389, "0x%08x\n", result);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = sceKernelGetProcessStatus(pid, &status);
 	if (result < 0) {
@@ -215,7 +216,7 @@ int stepAutoSkipBpPre(DbgpProcCB *proc, const DbgpThreadListRequest *packet)
 		}
 		if (suspend == 0) {
 			SCE_PRINTF_WITH_INFO(15, 507, "0x%08x\n", userThid);
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		}
 		result = SceThreadmgrForDriver_5022689D(thid, registers);
 		if (result < 0)
@@ -238,7 +239,7 @@ int stepAutoSkipBpPre(DbgpProcCB *proc, const DbgpThreadListRequest *packet)
 		return result;
 	}
 	if (status == 3)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 
 	info = (SwbkptSpecificInfo){ .size = sizeof(info) };
 	result = swbkptGetSpecificSwbkpt(proc, pid, userThid, (void *)pc, &info);
@@ -295,7 +296,7 @@ int stepAutoSkipBpMid(DbgpProcCB *proc)
 	}
 	if (proc->resumePacket == NULL) {
 		SCE_PRINTF_WITH_INFO(15, 762, "\n");
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	pid = thread.pid;
 	proc->resumePid = thread.pid;
@@ -352,7 +353,7 @@ int stepAutoSkipBpPost(DbgpProcCB *proc)
 
 	if (proc->resumePacket == NULL) {
 		SCE_PRINTF_WITH_INFO(15, 874, "\n");
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (proc->resumePid != 0) {
 		pid = proc->resumePid;
@@ -397,7 +398,7 @@ int stepAutoSkipBpPost(DbgpProcCB *proc)
 		result = processChangeStatusThreadResumeForProcess(pid, threads);
 		if (result < 0) {
 			SCE_PRINTF_WITH_INFO(15, 962, "0x%08x\n", result);
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		}
 		dbgpSetProcStatus(proc, 0x20, 0);
 		result = sceKernelGetProcessStatus(pid, &status);

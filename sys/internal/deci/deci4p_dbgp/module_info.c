@@ -12,6 +12,7 @@
 #include <sysmem/sysclib.h>
 #include <threadmgr/threadmgr.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 #define MODULE_INFO_MAX		8
 
@@ -131,7 +132,7 @@ int moduleInfoSave(DbgpProcCB *proc, const ModuleInfo *info)
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&s_moduleInfoLock);
 	if (buf->count > MODULE_INFO_MAX - 1) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&s_moduleInfoLock, intr);
-		return (int)0x8008000b;
+		return (int)DFMGR_ERROR_QUEUE_FULL;
 	}
 	write = buf->write;
 	buf->count++;
@@ -165,7 +166,7 @@ int moduleInfoLoad(DbgpProcCB *proc, ModuleInfo *info)
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&s_moduleInfoLock);
 	count = buf->count;
 	if (count <= 0) {
-		result = (int)0x80080008;
+		result = (int)DFMGR_ERROR_NOTHING_TO_SEND;
 	} else {
 		read = buf->read;
 		*info = buf->info[read];
@@ -267,7 +268,7 @@ int moduleInfoSendPrxLoadNotificationFake(DbgpProcCB *proc)
 	if (threads == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
 	if (processWaitThreadSuspendForProcess(pid, threads, 1) < 0)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	pathAligned = ALIGN4(pathLen + 1);
 	metadataSize = module->metadataSize;
 	size = ALIGN4(metadataSize) + sizeof(DbgpModuleLoadNotification) +

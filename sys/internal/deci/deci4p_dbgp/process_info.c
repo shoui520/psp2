@@ -9,6 +9,7 @@
 #include <sysmem/sysclib.h>
 #include <threadmgr/threadmgr.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 #define PROCESS_INFO_MAX	4
 
@@ -83,7 +84,7 @@ int processInfoSave(DbgpProcCB *proc, const ProcessInfo *info)
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&s_processInfoLock);
 	if (buf->count > PROCESS_INFO_MAX - 1) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&s_processInfoLock, intr);
-		return (int)0x8008000b;
+		return (int)DFMGR_ERROR_QUEUE_FULL;
 	}
 	write = buf->write;
 	buf->count++;
@@ -121,7 +122,7 @@ int processInfoLoad(DbgpProcCB *proc, ProcessInfo *info)
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&s_processInfoLock);
 	count = buf->count;
 	if (count <= 0) {
-		result = (int)0x80080008;
+		result = (int)DFMGR_ERROR_NOTHING_TO_SEND;
 	} else {
 		read = buf->read;
 		*info = buf->info[read];
@@ -164,7 +165,7 @@ int processInfoCreateProcessNotification(DbgpProcCB *proc, void *packet,
 	case PROCESS_INFO_START:
 		dbgp = dbgpGetDbgpCB();
 		if (dbgp == NULL)
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		if (dbgp->spawn.pid == info->parentPid)
 			__builtin_memset(&dbgp->spawn, 0, sizeof(dbgp->spawn));
 		start = packet;
@@ -216,7 +217,7 @@ int processInfoCreateProcessNotification(DbgpProcCB *proc, void *packet,
 	case PROCESS_INFO_EXIT_TO_SPAWN:
 		dbgp = dbgpGetDbgpCB();
 		if (dbgp == NULL)
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		spawnInfo.pid = info->parentPid;
 		spawnInfo.prxDebugFlag = proc->prxDebugFlag;
 		dbgp->spawn = spawnInfo;
@@ -232,7 +233,7 @@ int processInfoCreateProcessNotification(DbgpProcCB *proc, void *packet,
 	case PROCESS_INFO_EXIT_SPAWN:
 		dbgp = dbgpGetDbgpCB();
 		if (dbgp == NULL)
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		if (dbgp->spawn.pid == info->parentPid)
 			__builtin_memset(&dbgp->spawn, 0, sizeof(dbgp->spawn));
 		exitSpawn = packet;

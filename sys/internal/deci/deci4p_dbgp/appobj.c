@@ -13,6 +13,7 @@
 #include <sysmem/debug.h>
 #include <ulobjmgr/ulobjmgr.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 #define INLINE static inline __attribute__((always_inline))
 
@@ -765,7 +766,7 @@ int threadGetAppObjectCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	SCE_DBG_ASSERT(packet != NULL, 557);
 	if (_dbgpGetRecvSize(proc) < sizeof(*request)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	error = checkInvalidProcess(pid);
@@ -773,12 +774,12 @@ int threadGetAppObjectCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 		error = checkAttachedProcess(proc, pid);
 	if (error != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	error = checkIllegalProcessStatus(pid);
 	if (error != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	work = _dbgpAllocWorkBuf(proc, sizeof(*work));
 	if (work == NULL)
@@ -1003,7 +1004,7 @@ int threadGetFiberStackInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	SCE_DBG_ASSERT(packet != NULL, 1290);
 	if (_dbgpGetRecvSize(proc) < sizeof(*request)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	error = checkInvalidProcess(pid);
@@ -1011,12 +1012,12 @@ int threadGetFiberStackInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 		error = checkAttachedProcess(proc, pid);
 	if (error != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	error = checkIllegalProcessStatus(pid);
 	if (error != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, error);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	pid = request->pid;
 	if (sceUlobjMgrRetainInfoArray(pid, &array, &param, &procCB) != 0)

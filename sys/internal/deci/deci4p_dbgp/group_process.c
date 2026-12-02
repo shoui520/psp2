@@ -20,6 +20,7 @@
 #include <threadmgr/threadmgr_debugger.h>
 #include <ulobjmgr/ulobjmgr.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 /* the most processes the host is told about */
 #define DBGP_PROCESS_MAX	16
@@ -58,9 +59,9 @@ static inline int _getProcessInfo(DbgpProcCB *proc, SceUID pid,
 	if (result < 0)
 		return result;
 	if ((SceUInt8)info->status == 4)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	if (SceModulemgrForKernel_79E761B5(info->mainModule, out->path, 256) < 0)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	length = strnlen(out->path, 256) + 1;
 	padding = length & 3;
 	if (padding != 0)
@@ -80,7 +81,7 @@ static inline int _getProcessInfo(DbgpProcCB *proc, SceUID pid,
 	result = procGetProcessAttribute(proc, pid, &out->attr);
 	if (result != 0) {
 		SCE_PRINTF_WITH_INFO(15, 1594, "0x%08x\n", result);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	target = dbgpGetProcCB(pid);
 	if (target == NULL)
@@ -91,7 +92,7 @@ static inline int _getProcessInfo(DbgpProcCB *proc, SceUID pid,
 	if (padding != 0)
 		unwind = (DbgpProcessUnwind *)((char *)unwind + padding);
 	if (sceKernelGetModuleInfo(pid, info->mainModule, &modinfo) < 0)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	unwind->exidxTop = modinfo.exidx_top;
 	unwind->exidxBtm = modinfo.exidx_btm;
 	unwind->extabTop = modinfo.extab_top;
@@ -110,7 +111,7 @@ int processGetProcessInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*packet)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	info = _dbgpAllocWorkBuf(proc, DBGP_WORK_BUF_SIZE);
 	if (info == NULL)
@@ -118,7 +119,7 @@ int processGetProcessInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	memset(pids, 0, sizeof(pids));
 	if (SceProcessmgrForKernel_EFFF2975(3, pids, sizeof(pids), &num) < 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 4);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	response = _dbgpAllocSendBuf(proc, DBGP_WORK_BUF_SIZE);
 	if (response == NULL)
@@ -157,32 +158,32 @@ int processAttachProcessCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 		invalid = 0;
 	if (invalid) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkAlreadyAttachedProcess(pid);
 	if (result != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20052);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (SceSblACMgrForDriver_4CBD6156(pid) == 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20053);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (dbgpCreateWorkerThread(pid) < 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 1);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	target = dbgpGetProcCB(pid);
 	if (target == NULL)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	target->pid = pid;
 	SceUlobjMgrForDriver_332F2E58(pid, dbgpGetDbgpCB(), target, 1, 0);
 	if (recvSize >= sizeof(*request))
@@ -207,34 +208,34 @@ int processSuspendApplicationCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	dbgp = dbgpGetDbgpCB();
 	if (_dbgpGetRecvSize(proc) < offsetof(DbgpProcessRequest, prxDebugFlag)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkAttachedProcess(proc, pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20051);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkApplicationIsSuspendedAlready(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20080);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkProcessIsSuspendedAlready(pid);
 	if (result != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20056);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (dbgpTestStatus(dbgp, 4) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20058);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	dbgpSetProcStatus(proc, 0x40000, 1);
 	ret = sceAppMgrSuspendAppForDebugger(pid);
@@ -243,7 +244,7 @@ int processSuspendApplicationCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20081);
 		dbgpSetProcStatus(proc, 0x40000, 0);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	response = _dbgpAllocSendBuf(proc, sizeof(*response));
 	if (response == NULL)
@@ -264,24 +265,24 @@ int processResumeApplicationCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < offsetof(DbgpProcessRequest, prxDebugFlag)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkAttachedProcess(proc, pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20051);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkIllegalApplicationStatus(pid);
 	if (result != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20081);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	dbgpSetProcStatus(proc, 0x40020, 0);
 	ret = sceAppMgrResumeAppForDebugger(pid);
@@ -290,7 +291,7 @@ int processResumeApplicationCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20081);
 		dbgpSetProcStatus(proc, 0x40020, 1);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	response = _dbgpAllocSendBuf(proc, sizeof(*response));
 	if (response == NULL)
@@ -334,35 +335,35 @@ int processAllocCodePageCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*request)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	size = request->size;
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkAttachedProcess(proc, pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20051);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (SceSblACMgrForDriver_4CBD6156(pid) == 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20053);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkIllegalProcessStatus(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20050);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkInvalidAllocPageSize(size);
 	if (result != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20055);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	memset(&opt, 0, sizeof(opt));
 	opt.size = sizeof(opt);
@@ -372,7 +373,7 @@ int processAllocCodePageCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 						 size, &opt);
 	if (memid < 0 || sceKernelGetMemBlockBase(memid, &base) < 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 1);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	dbgp = dbgpGetDbgpCB();
 	if (dbgp->processDebugInfo != NULL) {
@@ -393,7 +394,7 @@ int processAllocCodePageCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 					     (void **)&dbgp->processDebugInfo) < 0) {
 			dbgpSendError(proc, packet->group, packet->type + 1,
 				      packet->code, 0x20000);
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		}
 		/* Sony clears only the size of the pointer, not the table */
 		clear = (char *)dbgp->processDebugInfo;
@@ -428,35 +429,35 @@ int processAllocDataPageCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*request)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	size = request->size;
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkAttachedProcess(proc, pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20051);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (SceSblACMgrForDriver_4CBD6156(pid) == 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20053);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkIllegalProcessStatus(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20050);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkInvalidAllocPageSize(size);
 	if (result != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20055);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	memset(&opt, 0, sizeof(opt));
 	opt.size = sizeof(opt);
@@ -466,7 +467,7 @@ int processAllocDataPageCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 						 size, &opt);
 	if (memid < 0 || sceKernelGetMemBlockBase(memid, &base) < 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 1);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	response = _dbgpAllocSendBuf(proc, sizeof(*response));
 	if (response == NULL)
@@ -518,7 +519,7 @@ int processGetMemBlockInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < offsetof(DbgpProcessRequest, prxDebugFlag)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	uids = _dbgpAllocWorkBuf(proc, DBGP_WORK_BUF_SIZE);
@@ -527,12 +528,12 @@ int processGetMemBlockInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkAttachedProcess(proc, pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20051);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkIllegalProcessStatus(pid);
 	if (result == 0) {
@@ -545,7 +546,7 @@ int processGetMemBlockInfoCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	}
 	dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 		      0x20050);
-	return (int)0x80080001;
+	return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 list:
 	n = num;
 	size = sizeof(*response) + n * sizeof(DbgpMemBlockInfo);
@@ -746,32 +747,32 @@ int processSuspendProcessCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < offsetof(DbgpProcessRequest, prxDebugFlag)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->pid;
 	if (checkInvalidProcess(pid) != 0 || request->pid == SCE_KERNEL_PROCESS_ID) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkAttachedProcess(proc, pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20051);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkProcessIsSuspendedAlready(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20056);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkApplicationIsSuspended(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20082);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	work = _dbgpAllocWorkBuf(proc, DBGP_WORK_BUF_SIZE);
 	if (work == NULL)
-		return (int)0x8008000b;
+		return (int)DFMGR_ERROR_QUEUE_FULL;
 	result = sceKernelProcessDebugSuspend(pid, 17);
 	if (result < 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
@@ -924,31 +925,31 @@ int processResumeProcessCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*request)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->header.pid;
 	count = request->count;
 	if (checkInvalidProcess(pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkAttachedProcess(proc, pid) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20051);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = checkIllegalProcessStatusResumeProcess(pid);
 	if (result != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20050);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	for (i = 0; i < count; i++) {
 		if (checkInvalidThread(pid, request->thid[i]) != 0) {
 			dbgpSendError(proc, packet->group, packet->type + 1,
 				      packet->code, 0x20012);
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		}
 	}
 	for (i = 0; i < count; i++) {
@@ -956,13 +957,13 @@ int processResumeProcessCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 							  &isBreakpoint) != 0) {
 			dbgpSendError(proc, packet->group, packet->type + 1,
 				      packet->code, 0x20060);
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		}
 	}
 	if (dbgpTestProcStatus(proc, 0x80000) != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20050);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (isBreakpoint != 0) {
 		/* step the threads off their breakpoints first */
@@ -990,12 +991,12 @@ int processResumeProcessCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 		result = processWaitThreadSuspendForProcess(pid, work, 1);
 		if (result < 0) {
 			SCE_PRINTF_WITH_INFO(15, 761, "0x%08x\n", result);
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		}
 		result = processChangeStatusThreadResumeForProcess(pid, work);
 		if (result < 0) {
 			SCE_PRINTF_WITH_INFO(15, 767, "0x%08x\n", result);
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		}
 		dbgpSetProcStatus(proc, 0x30, 0);
 		result = sceKernelGetProcessStatus(pid, &status);
@@ -1072,14 +1073,14 @@ int processDetachProcessCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 
 	if (_dbgpGetRecvSize(proc) < sizeof(*request)) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 9);
-		return (int)0x80080006;
+		return (int)DFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	pid = request->header.pid;
 	result = checkInvalidProcess(pid);
 	if (result != 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code,
 			      0x20011);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (checkAlreadyAttachedProcess(pid) != 0x20052) {
 		/* Sony returns the error code it sends */
@@ -1089,7 +1090,7 @@ int processDetachProcessCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	}
 	target = dbgpGetProcCB(pid);
 	if (target == NULL)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	work = _dbgpAllocWorkBuf(proc, DBGP_WORK_BUF_SIZE);
 	if (work == NULL)
 		return SCE_KERNEL_ERROR_NO_MEMORY;
@@ -1097,7 +1098,7 @@ int processDetachProcessCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	ret = processSuspendProcessByDBGP(pid, &alreadySuspended);
 	if (ret < 0) {
 		if (ret != SCE_KERNEL_ERROR_WAIT_DELETE)
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		/* the process is going */
 		alreadySuspended = 0;
 		deleted = 1;
@@ -1131,11 +1132,11 @@ int processDetachProcessCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	SceUlobjMgrForDriver_332F2E58(pid, dbgp, target, 0, 1);
 	if (request->resume == 1) {
 		if (processThreadStatusIntegration(pid, 2, work) < 0) {
-			result = (int)0x80080001;
+			result = (int)DFMGR_ERROR_INVALID_ARGUMENT;
 			goto resume;
 		}
 		if (processResumeProcessByDBGP(pid, 0) < 0)
-			return (int)0x80080001;
+			return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 		alreadySuspended = 1;
 	}
 	response = _dbgpAllocSendBuf(proc, sizeof(DbgpResponseHeader));
@@ -1147,15 +1148,15 @@ int processDetachProcessCmd(DbgpProcCB *proc, const DbgpPrefix *packet)
 	_dbgpSetSendSize(proc, sizeof(DbgpResponseHeader));
 	dbgpFillResponseHeader(proc, packet->group, 0x13, 0, 0);
 	if (deleted == 0 && processResumeProcessByDBGP(pid, alreadySuspended) < 0)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	if (dbgpDeleteWorkerThread(pid) < 0) {
 		dbgpSendError(proc, packet->group, packet->type + 1, packet->code, 4);
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	return result;
 
 error:
-	result = (int)0x80080001;
+	result = (int)DFMGR_ERROR_INVALID_ARGUMENT;
 resume:
 	processResumeProcessByDBGP(pid, alreadySuspended);
 	return result;
@@ -1193,7 +1194,7 @@ inline int processResumeProcessByDBGP(SceUID pid, int alreadySuspended)
 		return result;
 	status = (SceUInt8)status;
 	if ((status & 0x10) == 0)
-		return (int)0x80080001;
+		return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 	result = sceKernelProcessDebugResume(pid, status);
 	if (result < 0)
 		return result;

@@ -11,6 +11,7 @@
 #include <sysmem/sysclib.h>
 #include <threadmgr/threadmgr.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 #define EXCP_INFO_MAX		32
 
@@ -50,7 +51,7 @@ int excpInfoSave(DbgpProcCB *proc, const DbgpThreadIdentity *thread,
 	dbgpSetProcStatus(proc, 0x20, 1);
 	buf = &proc->stopInfoBuf;
 	if (buf->count >= EXCP_INFO_MAX) {
-		result = (int)0x8008000b;
+		result = (int)DFMGR_ERROR_QUEUE_FULL;
 		goto out;
 	}
 	proc->stoppedThread = thread->thid;
@@ -93,7 +94,7 @@ int excpInfoLoad(DbgpProcCB *proc, DbgpThreadIdentity *thread,
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&s_stopInfoLock);
 	buf = &proc->stopInfoBuf;
 	if (buf->count <= 0) {
-		result = (int)0x80080008;
+		result = (int)DFMGR_ERROR_NOTHING_TO_SEND;
 		goto out;
 	}
 	for (i = 0; i < EXCP_INFO_MAX; i++) {
@@ -236,7 +237,7 @@ int excpInfoCreateStopNotification(DbgpProcCB *proc,
 	}
 	work = _dbgpAllocWorkBuf(proc, DBGP_THREAD_LIST_SIZE);
 	if (work == NULL)
-		return (int)0x8008000b;
+		return (int)DFMGR_ERROR_QUEUE_FULL;
 	size = procGetProcInfoForPacket(proc, pid);
 	if (size < 0) {
 		SCE_PRINTF_WITH_INFO(15, 416, "0x%08x\n", size);

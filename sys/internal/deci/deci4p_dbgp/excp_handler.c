@@ -11,6 +11,7 @@
 #include <sysmem/debug.h>
 #include <deci4p_dbgp/dbgp.h>
 #include "dbgp_internal.h"
+#include <deci4p_dfmgr/deci4p.h>
 
 /* what an exception hook returns to SceExcpmgr */
 #define EXCP_HANDLED		1
@@ -149,7 +150,7 @@ int excpHandlerPrefetchAbort(SceExcpmgrContext *context, SceUInt32 pc,
 						     "0x%08x:0x%08x:0x%08x\n", pc,
 						     thread.pid,
 						     thread.thid);
-				return (int)0x80080001;
+				return (int)DFMGR_ERROR_INVALID_ARGUMENT;
 			}
 			if (kind == 0)
 				proc->swbkpt[id].hitCount++;
