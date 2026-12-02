@@ -7,6 +7,9 @@
 #include <sysmem/qafmgr.h>
 #include <sysmem/sysroot.h>
 
+#define SCE_SBL_ACMGR_ERROR_ACCESS_DENIED	-2146498291	/* 0x800f090d */
+#define SCE_SBL_ACMGR_ERROR_INVALID_ARGUMENT	-2146498282	/* 0x800f0916 */
+
 #ifdef __cplusplus
 extern "C" {
 #endif

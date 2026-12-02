@@ -96,7 +96,7 @@ static inline int set_attr_info_for_check(SceExfatfsDrive *drive,
 		int result;
 
 		if (!drive || !drive->deviceInfo.mount_misc)
-			return (int)0x8001000e;
+			return SCE_ERROR_ERRNO_EFAULT;
 		specialAcl = *attribute;
 		pid = SceThreadmgrForDriver_FA54D49A();
 		inputValue.value = &specialAcl;

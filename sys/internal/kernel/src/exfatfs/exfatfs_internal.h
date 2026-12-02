@@ -1,11 +1,20 @@
 /* FAT/exFAT drive information owned by vfs_exfatfs.c. */
 #pragma once
 
+#include <sceerror.h>
+#include <kernel/error.h>
+#include <acmgr/acmgr.h>
+#include <sdif/sdif.h>
 #include <threadmgr/fast_mutex_object.h>
 #include <threadmgr/threadmgr.h>
 #include <iofilemgr/vfs.h>
 #include <exfatfs/fat_boot.h>
 #include <exfatfs/exfat_directory.h>
+
+/* Filesystem corruption event error codes reported via sceIoSetErrorEvent. */
+#define SCE_EXFATFS_ERROR_BROKEN_CLUSTER_CHAIN	-2138243065	/* 0x808d0007 */
+#define SCE_EXFATFS_ERROR_INVALID_DIR_ENTRY	-2138243064	/* 0x808d0008 */
+#define SCE_EXFATFS_ERROR_DIRECTORY_LOOP	-2138243061	/* 0x808d000b */
 
 struct SceExfatfsFileSystem;
 struct SceExfatfsDrive;

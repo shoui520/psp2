@@ -862,7 +862,7 @@ int _change_path_element(SceExfatfsSharedResource *sharedResource,
 			SCE_DBG_PRINTF_LEVEL(1, 0, 1689,
 				"%s: new full_path is too long, old_length(%d), new_length(%d), keep_length(%d), buffer_length(%d)\n",
 				"_change_path_element", oldLength, fullLength, suffixLength, 260);
-			return 0x8001005b;
+			return SCE_ERROR_ERRNO_ENAMETOOLONG;
 		}
 		memcpy(temporary, &entry->FilePath[oldLength], suffixLength * sizeof(*path));
 		if (newLength)
@@ -1018,7 +1018,7 @@ int _AllocateFdBuffer(SceExfatfsFile *file)
 	file->BufTop = buffer;
 	if (!buffer) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 1972, "%s: No memory\n", "_AllocateFdBuffer");
-		return 0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	}
 	file->Buf = (void *)(((SceUIntPtr)buffer + 511) >> 9 << 9);
 	return 0;

@@ -1,5 +1,6 @@
 /* Common heap used by the FAT and exFAT implementations. */
 #include <scetypes.h>
+#include <sceerror.h>
 #include <sysmem/cpu.h>
 #include <sysmem/sysmem.h>
 #include <sysmem/debug.h>
@@ -27,7 +28,7 @@ int sceFatfsInitializeHeap(int reuseHeap)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 65, "%s: already has heapid[%#x]\n",
 					     "sceFatfsInitializeHeap", g_commonHeapId);
 #endif
-			return 0x80010011;
+			return SCE_ERROR_ERRNO_EEXIST;
 		}
 		heapId = sceKernelCreateHeap("SceExfatfsCommon", 0x7f000, &opt);
 		g_commonHeapId = heapId;
@@ -52,7 +53,7 @@ int sceFatfsFinalizeHeap(int reuseHeap)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 107, "%s: not have heapid[%#x]\n",
 					     "sceFatfsFinalizeHeap", g_commonHeapId);
 #endif
-			return 0x80010002;
+			return SCE_ERROR_ERRNO_ENOENT;
 		}
 		result = sceKernelDeleteHeap(g_commonHeapId);
 		if (result < 0) {

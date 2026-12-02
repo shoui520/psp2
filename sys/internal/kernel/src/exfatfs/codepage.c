@@ -1,5 +1,6 @@
 /* Sony: codepage.c */
 #include <scetypes.h>
+#include <sceerror.h>
 #include <kernel/types.h>
 #include <sysmem/cpu.h>
 #include <sysmem/sysmem.h>
@@ -468,7 +469,7 @@ int utf16ToCodepage(unsigned char *destination, int capacity,
 		convert = _unicodeToBig5;
 		break;
 	default:
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	if (capacity <= 0)
 		return 0;
@@ -550,7 +551,7 @@ int codepageToUtf16(SceUInt16 *destination, int capacity,
 		convert = _big5ToUnicode;
 		break;
 	default:
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	capacity /= 2;
 	if (capacity <= 0)

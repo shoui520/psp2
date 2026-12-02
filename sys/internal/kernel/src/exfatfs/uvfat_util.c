@@ -148,8 +148,8 @@ int _Update_FAT_Size(SceExfatfsFnode *fnode, SceExfatfsStat *stat,
 			}
 			file = _exfatfs_open_common(fnode, 8, sharedResource, &error);
 			if (!file) {
-				result = error == (int)0x8001000c ? -49 :
-					error == (int)0x80010017 ? -22 : -32;
+				result = error == SCE_ERROR_ERRNO_ENOMEM ? -49 :
+					error == SCE_ERROR_ERRNO_ENFILE ? -22 : -32;
 				goto error_flush;
 			}
 			file->Position = currentSize;

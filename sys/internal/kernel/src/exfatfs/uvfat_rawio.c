@@ -143,7 +143,7 @@ static inline int _exfatfs_cleanup_device_file_buffer(SceExfatfsDrive *drive)
 				"%s: drive[%p], assignName(%s), vp[%p], file[%p], sceVopCleanup failed[%#x]\n",
 				"_exfatfs_force_invalidate_device_file_buffer", drive,
 				drive->deviceInfo.mount_misc->assignName, vp, file, result);
-			if (result == (int)0x80010030)
+			if (result == SCE_ERROR_ERRNO_EUNSUP)
 				result = 0;
 		}
 	}
@@ -182,11 +182,11 @@ static inline int _exfatfs_write_device_file(SceExfatfsDrive *drive, const void 
 		} else {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 328, "%s: newoff[%#llx] != offset[%#llx]\n",
 				"_exfatfs_write_device_file", newoff, offset);
-			result = (int)0x80010030;
+			result = SCE_ERROR_ERRNO_EUNSUP;
 		}
 	} else {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 346, "%s: no vop\n", "_exfatfs_write_device_file");
-		result = (int)0x80010030;
+		result = SCE_ERROR_ERRNO_EUNSUP;
 	}
 	return result;
 }
@@ -222,11 +222,11 @@ static inline int _exfatfs_read_device_file(SceExfatfsDrive *drive, void *buffer
 		} else {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 238, "%s: newoff[%#llx] != offset[%#llx]\n",
 				"_exfatfs_read_device_file", newoff, offset);
-			result = (int)0x80010005;
+			result = SCE_ERROR_ERRNO_EIO;
 		}
 	} else {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 257, "%s: no vop\n", "_exfatfs_read_device_file");
-		result = (int)0x80010030;
+		result = SCE_ERROR_ERRNO_EUNSUP;
 	}
 	return result;
 }
@@ -298,7 +298,7 @@ int UVFAT_ReadDevice(SceExfatfsFileSystem *fileSystem, SceUInt64 sector,
 	if (unlockResult < 0)
 		SCE_DBG_PRINTF_LEVEL(1, 0, 1882, "%s: _unlock_device_vnode failed[%#x]\n", "UVFAT_ReadDevice", unlockResult);
 	if (result < 0) {
-		if (result != (int)0x8032001a) {
+		if (result != SCE_SDIF_ERROR_NO_CARD) {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 1890, "%s: convert error[%#x] -> internal error(%d)\n",
 				"UVFAT_ReadDevice", result, -13);
 			result = -13;
@@ -633,7 +633,7 @@ int UVFAT_WriteDevice(SceExfatfsFileSystem *fileSystem, SceUInt64 sector,
 	if (unlockResult < 0)
 		SCE_DBG_PRINTF_LEVEL(1, 0, 2077, "%s: _unlock_device_vnode failed[%#x]\n", "UVFAT_WriteDevice", unlockResult);
 	if (result < 0) {
-		if (result != (int)0x8032001a) {
+		if (result != SCE_SDIF_ERROR_NO_CARD) {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 2085, "%s: convert error[%#x] -> internal error(%d)\n",
 				"UVFAT_WriteDevice", result, -12);
 			result = -12;

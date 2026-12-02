@@ -103,7 +103,7 @@ int sceExfatInitPhase1(SceSize arglen, const void *argp)
 		bootMode = SceSysrootForDriver_7B7F8171();
 		if (bootMode) {
 			result = sceIoMount(0x100, NULL, 0, NULL, 0, 0);
-			if (result == (int)0x8001000d)
+			if (result == SCE_ERROR_ERRNO_EACCES)
 				result = sceIoMount(0x100, NULL, 1, NULL, 0, 0);
 #if FW_IS_400
 			if (result < 0)

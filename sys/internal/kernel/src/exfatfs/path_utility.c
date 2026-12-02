@@ -172,10 +172,10 @@ int sceFatfsParsePath(int unused, SceFatfsNameset *nameset, SceUInt16 *path)
 
 	name = allocateHeapBuffer((SceExfatfsDrive *)unused);
 	if (!name)
-		return 0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	encoded = allocateHeapBuffer((SceExfatfsDrive *)unused);
 	if (!encoded) {
-		result = 0x8001000c;
+		result = SCE_ERROR_ERRNO_ENOMEM;
 		goto freeName;
 	}
 	length = utf16Length(path);
@@ -342,7 +342,7 @@ copyPath:
 	nameset->fileName = nameset->filePath + length;
 	goto freeEncoded;
 invalidPath:
-	result = 0x80010016;
+	result = SCE_ERROR_ERRNO_EINVAL;
 freeEncoded:
 	freeHeapBuffer(unused, encoded);
 freeName:
@@ -369,10 +369,10 @@ int sceFatfsPrepareNameset(int unused, const unsigned char *path,
 	int atSeparator;
 
 	if (!path)
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	decoded = allocateHeapBuffer((SceExfatfsDrive *)unused);
 	if (!decoded)
-		return 0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	utf8ToUtf16(decoded, 0x800, path);
 	for (length = 0; length < 259; ++length) {
 		character = decoded[length];
@@ -385,7 +385,7 @@ int sceFatfsPrepareNameset(int unused, const unsigned char *path,
 		decoded[length - 1] = 0;
 	expanded = allocateHeapBuffer((SceExfatfsDrive *)unused);
 	if (!expanded) {
-		result = 0x8001000c;
+		result = SCE_ERROR_ERRNO_ENOMEM;
 		goto freeDecoded;
 	}
 	output = expanded;
@@ -438,7 +438,7 @@ int sceFatfsPrepareNameset(int unused, const unsigned char *path,
 					}
 					++removed;
 					if (expanded > previous) {
-						result = 0x80010002;
+						result = SCE_ERROR_ERRNO_ENOENT;
 						goto freeExpanded;
 					}
 					if (dotCount <= removed) {
@@ -461,7 +461,7 @@ int sceFatfsPrepareNameset(int unused, const unsigned char *path,
 #if FW_IS_400
 		SCE_DBG_PRINTF_LEVEL_FUNC(2, 15, 701, "_expandPath", "path is too long");
 #endif
-		result = 0x80010016;
+		result = SCE_ERROR_ERRNO_EINVAL;
 		goto freeExpanded;
 	}
 	utf16Copy(decoded, expanded);
@@ -470,12 +470,12 @@ int sceFatfsPrepareNameset(int unused, const unsigned char *path,
 #if FW_IS_400
 		SCE_DBG_PRINTF_LEVEL(2, 15, 112, "path is too long\n");
 #endif
-		result = 0x80010016;
+		result = SCE_ERROR_ERRNO_EINVAL;
 		goto freeDecoded;
 	}
 	*nameset = allocateHeapBuffer((SceExfatfsDrive *)unused);
 	if (!*nameset) {
-		result = 0x8001000c;
+		result = SCE_ERROR_ERRNO_ENOMEM;
 		goto freeDecoded;
 	}
 	result = sceFatfsParsePath(unused, *nameset, decoded);
@@ -499,9 +499,9 @@ int validateDateTime(const SceExfatfsDateTime *dateTime)
 	    (unsigned int)dateTime->month - 1 > 11 ||
 	    (unsigned int)dateTime->day - 1 > 30 ||
 	    dateTime->hour > 23 || dateTime->minute > 59)
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	if (dateTime->second <= 59)
 		return 0;
-	return 0x80010016;
+	return SCE_ERROR_ERRNO_EINVAL;
 }
 

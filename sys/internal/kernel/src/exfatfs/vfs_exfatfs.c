@@ -33,7 +33,7 @@ int exfatfs_vfs_fini(SceVfsOpFiniArgs *argp)
 int exfatfs_vop_ioctl(SceVopIoctlArgs *argp)
 {
 	SCE_DBG_PRINTF_LEVEL(2, 15, 3742, "called IOCTL !!\n");
-	return 0x80010030;
+	return SCE_ERROR_ERRNO_EUNSUP;
 }
 
 /* The release compiler inlines this into mount cleanup and finalization. */
@@ -210,7 +210,7 @@ int exfatfs_vfs_get_root(SceVfsOpGetRootArgs *argp)
 	SCE_DBG_PRINTF_LEVEL(1, 0, 1869, "%s: no vfsData for mnt[%p]\n",
 		"exfatfs_vfs_get_root", mount);
 	if (!drive)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	result = _VopGetstatRootdir(drive, &stat);
 	if (result < 0) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 1881, "%s: _VopGetstatRootdir failed[%#x]\n",
@@ -245,7 +245,7 @@ int _delete_whiteout_entry_core(SceExfatfsDrive *drive)
 	const char *cursor, *character;
 
 	if (!directory)
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	fd = 0;
 	result = sceExfatfsVopDopen(directory, &fd);
 	if (result) {
@@ -282,7 +282,7 @@ int _delete_whiteout_entry_core(SceExfatfsDrive *drive)
 	}
 	result = sceExfatfsVopLookup(directory, entry.d_name, length, &fnode);
 	if (result < 0) {
-		if (result != (int)0x80010002)
+		if (result != SCE_ERROR_ERRNO_ENOENT)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 2275, "%s: _exfatfs_lookup_core failed[%#x]\n",
 				"_delete_whiteout_entry_core", closeResult);
 		return result;
@@ -315,14 +315,14 @@ int exfatfs_vfs_set_root(SceVfsOpSetRootArgs *argp)
 	int result;
 
 	if (!drive)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	result = sceFatfsACGetRootDirAttribute(drive, &attribute);
 	if (result) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 1929,
 			"%s: sceFatfsACGetRootDirAttribute for drive[%p] failed[%#x]\n",
 			"exfatfs_vfs_set_root", drive, result);
-		if (result == (int)0x80010002)
-			result = 0x80010016;
+		if (result == SCE_ERROR_ERRNO_ENOENT)
+			result = SCE_ERROR_ERRNO_EINVAL;
 	} else {
 		result = _sceExfatfsVopSetRoot(drive, &fnode);
 	}
@@ -385,7 +385,7 @@ int _lock_drive_information(SceVfsMount *mount, const char *function)
 	if (!drive) {
 		SCE_DBG_PRINTF_LEVEL_FUNC(2, 0, 1270, "_lock_drive_information",
 			"%s: mp[%p] doesn't have drive\n", function, mount);
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	result = lockFastMutex((SceKernelFastMutex *)&drive->fastmutex);
 	if (result < 0) {
@@ -407,7 +407,7 @@ int _lock_drive_information(SceVfsMount *mount, const char *function)
 	if (error < 0)
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 811, "_unlock_drive_information_core",
 			"%s: sceKernelUnlockFastMutex failed[%#x]\n", function, error);
-	return 0x80010013;
+	return SCE_ERROR_ERRNO_ENODEV;
 }
 #else
 static inline int _lock_drive_information(SceVfsMount *mount, const char *function)
@@ -416,13 +416,13 @@ static inline int _lock_drive_information(SceVfsMount *mount, const char *functi
 	int result;
 
 	if (!drive)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	result = lockFastMutex((SceKernelFastMutex *)&drive->fastmutex);
 	if (result < 0)
 		return result;
 	if (drive != mount->pData || !(drive->state & 1)) {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&drive->fastmutex);
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	return result;
 }
@@ -437,13 +437,13 @@ int exfatfs_vfs_umount(SceVfsOpUmountArgs *argp)
 
 	if (!mount) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 1667, "%s: unexpected NULL mp\n", "exfatfs_vfs_umount");
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	drive = mount->pData;
 	if (!drive) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 1670, "%s: unexpected pData[%p]\n",
 			"exfatfs_vfs_umount", drive);
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	result = _lock_drive_information(mount, "exfatfs_vfs_umount");
 	if (result < 0)
@@ -489,7 +489,7 @@ int exfatfs_vfs_decode_path_elem(SceVfsOpDecodePathElemArgs *argp)
 	int result, error;
 
 	if (!drive)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	result = _lock_drive_information(mount, "exfatfs_vfs_decode_path_elem");
 	*length = 0;
 	if (result < 0)
@@ -544,8 +544,8 @@ int exfatfs_vop_dread(SceVopDreadArgs *argp)
 		goto complete;
 	for (;;) {
 		result = sceExfatfsVopDread(file->fd, entry);
-		if (result == (int)0x800f090d || result == (int)0x800f0916 ||
-			result == (int)0x8001000d) {
+		if (result == SCE_SBL_ACMGR_ERROR_ACCESS_DENIED || result == SCE_SBL_ACMGR_ERROR_INVALID_ARGUMENT ||
+			result == SCE_ERROR_ERRNO_EACCES) {
 			SCE_DBG_PRINTF_LEVEL_FUNC(2, 0, 2485, "_exfatfs_dread",
 				"%s: skip error[%#x]\n", "_exfatfs_dread", result);
 			continue;
@@ -569,7 +569,7 @@ int exfatfs_vop_dread(SceVopDreadArgs *argp)
 			"%s: mp[%p] doesn't have drive\n", "_unlock_drive_information", mount);
 	}
 complete:
-	if (result == (int)0x80010002)
+	if (result == SCE_ERROR_ERRNO_ENOENT)
 		return 0;
 	if (result >= 0)
 		return 1;
@@ -592,7 +592,7 @@ int _exfatfs_rename(SceVfsVnode *vnode, SceExfatfsFnode *parent,
 	whiteout = getWhiteoutDirectory(vnode->core.nodeData);
 	if (vnode->core.nodeData == whiteout) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 2691, "%s: can't rename whiteout directory\n", "_exfatfs_rename");
-		result = 0x80010010;
+		result = SCE_ERROR_ERRNO_EBUSY;
 	} else {
 		const char *name = path->name;
 		SceSize nameLength = path->nameLength;
@@ -602,10 +602,10 @@ int _exfatfs_rename(SceVfsVnode *vnode, SceExfatfsFnode *parent,
 				"%s: NULL parent_data, please report to Bug 30621\n", "_exfatfs_lookup_core");
 		result = sceExfatfsVopLookup(parent, name, nameLength, NULL);
 		if (!result) {
-			result = 0x80010011;
+			result = SCE_ERROR_ERRNO_EEXIST;
 			if (whiteout != parent)
 				SCE_DBG_PRINTF_LEVEL(1, 0, 2704, "%s: already exist\n", "_exfatfs_rename");
-		} else if (result == (int)0x80010002) {
+		} else if (result == SCE_ERROR_ERRNO_ENOENT) {
 			result = sceExfatfsVopRename(vnode->core.nodeData, parent,
 				path->name, path->nameLength, output);
 		} else {
@@ -623,7 +623,7 @@ int _exfatfs_rename(SceVfsVnode *vnode, SceExfatfsFnode *parent,
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 1282, "_unlock_drive_information",
 			"%s: mp[%p] doesn't have drive\n", "_unlock_drive_information", mount);
 	}
-	if (result < 0 && !(result == (int)0x80010011 && whiteout == parent))
+	if (result < 0 && !(result == SCE_ERROR_ERRNO_EEXIST && whiteout == parent))
 		SCE_DBG_PRINTF_LEVEL(1, 0, 2727, "%s: _exfatfs_rename_core failed[%#x]\n",
 			"_exfatfs_rename", result);
 	return result;
@@ -683,10 +683,10 @@ int _exfatfs_create(SceVopCreateArgs *argp)
 			"%s: flag[%#x] without SCE_O_CREAT[%#x]\n", "exfatfs_vop_create", flags, 0x200);
 	result = sceFatfsACSetFSAttributeByPermission(drive, mode, &attribute);
 	if (result < 0) {
-		if (result == (int)0x800f0916) {
+		if (result == SCE_SBL_ACMGR_ERROR_INVALID_ARGUMENT) {
 			SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 4137, "exfatfs_vop_create",
 				"%s: invalid mode[%#o], name(%s)\n", "exfatfs_vop_create", mode, path->name);
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 4140, "exfatfs_vop_create",
 			"%s: sceFatfsACSetFSAttributeByPermission failed[%#x], mode[%#o], name(%s)\n",
@@ -700,7 +700,7 @@ int _exfatfs_create(SceVopCreateArgs *argp)
 	result = 0;
 	if (parent->core.nodeData == getWhiteoutDirectory(parent->core.nodeData)) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 2541, "%s: can't access whiteout directory\n", "_exfatfs_create");
-		result = 0x8001000d;
+		result = SCE_ERROR_ERRNO_EACCES;
 	}
 	if (!parent->core.nodeData)
 		SCE_DBG_PRINTF_LEVEL(1, 0, 2547,
@@ -716,8 +716,8 @@ int _exfatfs_create(SceVopCreateArgs *argp)
 		result = sceExfatfsVopLookup(parentFnode, name, nameLength, NULL);
 		if (!result) {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 2554, "%s: already exist\n", "_exfatfs_create");
-			result = 0x80010011;
-		} else if (result == (int)0x80010002) {
+			result = SCE_ERROR_ERRNO_EEXIST;
+		} else if (result == SCE_ERROR_ERRNO_ENOENT) {
 			fnode = NULL;
 			result = sceExfatfsVopCreate(parent->core.nodeData, path->name,
 				path->nameLength, mode, &fnode);
@@ -810,10 +810,10 @@ int _exfatfs_mkdir(SceVopMkdirArgs *argp)
 		"VOP called MKDIR %s dvp=%p\n", path->name, parent);
 	result = sceFatfsACSetFSAttributeByPermission(parent->core.mnt->pData, mode, &attribute);
 	if (result < 0) {
-		if (result == (int)0x800f0916) {
+		if (result == SCE_SBL_ACMGR_ERROR_INVALID_ARGUMENT) {
 			SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 4189, "exfatfs_vop_mkdir",
 				"%s: invalid mode[%#o], name(%s)\n", "exfatfs_vop_mkdir", mode, path->name);
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 4192, "exfatfs_vop_mkdir",
 			"%s: sceFatfsACSetFSAttributeByPermission failed[%#x], mode[%#o], name(%s)\n",
@@ -826,7 +826,7 @@ int _exfatfs_mkdir(SceVopMkdirArgs *argp)
 		return result;
 	if (parent->core.nodeData == getWhiteoutDirectory(parent->core.nodeData)) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 2592, "%s: can't access whiteout directory\n", "_exfatfs_mkdir");
-		result = 0x8001000d;
+		result = SCE_ERROR_ERRNO_EACCES;
 	} else {
 		result = 0;
 	}
@@ -840,8 +840,8 @@ int _exfatfs_mkdir(SceVopMkdirArgs *argp)
 		result = sceExfatfsVopLookup(parent->core.nodeData, path->name, path->nameLength, NULL);
 		if (!result) {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 2605, "%s: already exist\n", "_exfatfs_mkdir");
-			result = 0x80010011;
-		} else if (result == (int)0x80010002) {
+			result = SCE_ERROR_ERRNO_EEXIST;
+		} else if (result == SCE_ERROR_ERRNO_ENOENT) {
 			fnode = NULL;
 			result = sceExfatfsVopMkdir(parent->core.nodeData, path->name,
 				path->nameLength, mode, &fnode);
@@ -924,7 +924,7 @@ int exfatfs_vop_rename(SceVopRenameArgs *argp)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 4233,
 				"%s: NULL ndvp->nodeData, please report to Bug 30621\n", "exfatfs_vop_rename");
 		if (parent->core.mnt->pData != drive)
-			return 0x80010001;
+			return SCE_ERROR_ERRNO_EPERM;
 	} else {
 		parent = oldParent;
 		if (!oldParent->core.nodeData)
@@ -1044,7 +1044,7 @@ int exfatfs_vop_lookup(SceVopLookupArgs *argp)
 			freeHeapBuffer((int)drive, buffer);
 		} else {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 2931, "%s: sceFatfsCraeteHeap failed\n", "exfatfs_vop_lookup");
-			result = 0x8001000c;
+			result = SCE_ERROR_ERRNO_ENOMEM;
 		}
 	} else {
 		SceExfatfsFnode *parentFnode = parent->core.nodeData;
@@ -1290,7 +1290,7 @@ int _exfatfs_chstat_common(SceVfsVnode *vnode, SceIoStat *stat, unsigned int bit
 	if (bits & 1) {
 		result = sceFatfsACSetFSAttributeByPermission(mount->pData, stat->st_mode, &attribute);
 		if (result < 0) {
-			if (result == (int)0x800f0916) {
+			if (result == SCE_SBL_ACMGR_ERROR_INVALID_ARGUMENT) {
 				SCE_DBG_PRINTF_LEVEL(1, 0, 3786, "%s: invalid mode[%#o]\n",
 					"_exfatfs_chstat_common", stat->st_mode);
 				goto invalidArgument;
@@ -1304,7 +1304,7 @@ int _exfatfs_chstat_common(SceVfsVnode *vnode, SceIoStat *stat, unsigned int bit
 	if (bits & 0x10000) {
 		result = sceFatfsACSetFSAttributeByAttribute(mount->pData, stat->st_attr, &attribute);
 		if (result < 0) {
-			if (result == (int)0x800f0916) {
+			if (result == SCE_SBL_ACMGR_ERROR_INVALID_ARGUMENT) {
 				SCE_DBG_PRINTF_LEVEL(1, 0, 3799, "%s: invalid st_attr[%#x]\n",
 					"_exfatfs_chstat_common", stat->st_attr);
 				goto invalidArgument;
@@ -1321,7 +1321,7 @@ int _exfatfs_chstat_common(SceVfsVnode *vnode, SceIoStat *stat, unsigned int bit
 	if (vnode->core.nodeData == getWhiteoutDirectory(vnode->core.nodeData)) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 3812, "%s: can't access whiteout directory\n",
 			"_exfatfs_chstat_common");
-		result = 0x8001000d;
+		result = SCE_ERROR_ERRNO_EACCES;
 	} else if (!result) {
 		result = _chstat_setup(vnode->core.nodeData, stat, bits);
 		if (!result) {
@@ -1349,7 +1349,7 @@ unlock:
 	}
 	return result;
 invalidArgument:
-	return 0x80010016;
+	return SCE_ERROR_ERRNO_EINVAL;
 }
 
 int exfatfs_vop_fchstat(SceVopFchstatArgs *argp)
@@ -1451,11 +1451,11 @@ int exfatfs_vop_rmdir(SceVopRmdirArgs *argp)
 	fnode = vnode->core.nodeData;
 	if (fnode == whiteout) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 3960, "%s: can't delete whiteout directory\n", "exfatfs_vop_rmdir");
-		result = 0x80010010;
+		result = SCE_ERROR_ERRNO_EBUSY;
 	} else if (!parent) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 3976, "%s: unexpected NULL dvp for directory vp[%p]\n",
 			"exfatfs_vop_rmdir", vnode);
-		result = 0x80010016;
+		result = SCE_ERROR_ERRNO_EINVAL;
 	} else if (locked) {
 		result = _check_empty_directory(parent->core.nodeData, fnode);
 	}
@@ -1487,12 +1487,12 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 	int result, error, access;
 
 	if (!mount->pData)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	switch (command) {
 	case 0x3001:
 		if (SceSblACMgrForDriver_D7AD8471(SceThreadmgrForDriver_FA54D49A(),
 			(const SceChar8 *)mount->mntData->assignName) != 1)
-			return 0x80010030;
+			return SCE_ERROR_ERRNO_EUNSUP;
 		if (arglen)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 4465,
 				"%s(get_drive_information): ignore arglen[%#x], arg[%p], devname(%s)\n",
@@ -1500,7 +1500,7 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 		if (buflen != 24 && buflen != 40) {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 4469, "%s: buflen(%d) != expected(%d or %d)\n",
 				"exfatfs_vfs_devctl", buflen, 24, 40);
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 		function = "_get_drive_information";
 		result = _lock_drive_information(mount, function);
@@ -1518,7 +1518,7 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 		if (buflen != 8) {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 4543, "%s: buflen(%d) != expected(%d)\n",
 				"exfatfs_vfs_devctl", buflen, 8);
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 		function = "_get_file_size_limit";
 		result = _lock_drive_information(mount, function);
@@ -1529,7 +1529,7 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 	case 0x3004:
 		access = SceThreadmgrForDriver_332E127C();
 		if (access != 0x80 && access != 0x40)
-			return 0x80010030;
+			return SCE_ERROR_ERRNO_EUNSUP;
 		if (buflen)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 4504,
 				"%s(set_fake_free): ignore buflen[%#x], bufp[%p], devname(%s)\n",
@@ -1537,7 +1537,7 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 		if (arglen != 24) {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 4507, "%s: arglen(%d) != expected(%d)\n",
 				"exfatfs_vfs_devctl", arglen, 24);
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 		fakeFree = argument->freeSize;
 		function = "_set_fake_free";
@@ -1549,7 +1549,7 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 	case 0x3005:
 		access = SceThreadmgrForDriver_332E127C();
 		if (access != 0x80 && access != 0x40)
-			return 0x80010030;
+			return SCE_ERROR_ERRNO_EUNSUP;
 		if (buflen)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 4520,
 				"%s(clear_fake_free): ignore buflen[%#x], bufp[%p], devname(%s)\n",
@@ -1557,7 +1557,7 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 		if (arglen) {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 4523, "%s: arglen(%d) != expected(%d)\n",
 				"exfatfs_vfs_devctl", arglen, 0);
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 		function = "_clear_fake_free";
 		result = _lock_drive_information(mount, function);
@@ -1568,7 +1568,7 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 	case 0x3803:
 		access = SceThreadmgrForDriver_332E127C();
 		if (access != 0x80 && access != 0x40)
-			return 0x80010030;
+			return SCE_ERROR_ERRNO_EUNSUP;
 		if (arglen | buflen)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 4494,
 				"%s(delete_whiteout_entry): ignore arglen[%#x], arg[%p], buflen[%#x], bufp[%p], devname(%s)\n",
@@ -1582,7 +1582,7 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 	case 0x3802:
 		access = SceThreadmgrForDriver_332E127C();
 		if (access != 0x80 && access != 0x40)
-			return 0x80010030;
+			return SCE_ERROR_ERRNO_EUNSUP;
 		if (arglen | buflen)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 4481,
 				"%s(set_whiteout_directory): ignore arglen[%#x], arg[%p], buflen[%#x], bufp[%p], devname(%s)\n",
@@ -1593,11 +1593,11 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 			return result;
 		drive = mount->pData;
 		error = checkDriveWritable(drive);
-		if (error == (int)0x8001001e) {
+		if (error == SCE_ERROR_ERRNO_EROFS) {
 			result = error;
 		} else if (error) {
-			if (error == (int)0x80010002)
-				result = 0x80010013;
+			if (error == SCE_ERROR_ERRNO_ENOENT)
+				result = SCE_ERROR_ERRNO_ENODEV;
 		} else {
 			SceExfatfsFnode *root = NULL, *whiteout = NULL;
 			result = _sceExfatfsVopGetRoot(drive, &root);
@@ -1609,7 +1609,7 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 					SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 2050, "_exfatfs_lookup_core",
 						"%s: NULL parent_data, please report to Bug 30621\n", "_exfatfs_lookup_core");
 				result = sceExfatfsVopLookup(parentFnode, lookupName, 10, &whiteout);
-				if (result == (int)0x80010002) {
+				if (result == SCE_ERROR_ERRNO_ENOENT) {
 					unsigned char attribute = 0;
 					char mkdirName[] = "SceIoTrash";
 					result = sceFatfsACSetFSAttributeByPermission(drive, 6, &attribute);
@@ -1623,7 +1623,7 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 						if (result) {
 							SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 2369, "_set_whiteout_directory_core",
 								"%s: sceExfatfsVopMkdir failed[%#x]\n", "_set_whiteout_directory_core", result);
-							if (result == (int)0x8001001c) {
+							if (result == SCE_ERROR_ERRNO_ENOSPC) {
 								SceIoDevInfo info;
 								error = exfatfs_get_drive_information(drive, &info, 24);
 								if (error) {
@@ -1631,7 +1631,7 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 									SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 2383, "_set_whiteout_directory_core",
 										"%s: get_drive_information failed[%#x]\n", "_set_whiteout_directory_core", error);
 								} else if (info.freeSize) {
-									result = 0x80010005;
+									result = SCE_ERROR_ERRNO_EIO;
 								}
 							}
 						}
@@ -1652,7 +1652,7 @@ int exfatfs_vfs_devctl(SceVfsOpDevctlArg *argp)
 		}
 		break;
 	default:
-		return 0x80010030;
+		return SCE_ERROR_ERRNO_EUNSUP;
 	}
 	drive = mount->pData;
 	if (drive) {
@@ -1710,7 +1710,7 @@ int lockDriveInformationAllowUnmount(SceVfsMount *mount, int allowUnmount, const
 	if (!drive) {
 		SCE_DBG_PRINTF_LEVEL_FUNC(2, 0, 1270, "_lock_drive_information",
 			"%s: mp[%p] doesn't have drive\n", function, mount);
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	result = lockFastMutex((SceKernelFastMutex *)&drive->fastmutex);
 	if (result < 0) {
@@ -1743,7 +1743,7 @@ unlockFailed:
 	if (error < 0)
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 811, "_unlock_drive_information_core",
 			"%s: sceKernelUnlockFastMutex failed[%#x]\n", function, error);
-	return 0x80010013;
+	return SCE_ERROR_ERRNO_ENODEV;
 }
 #else
 static inline int lockDriveInformationAllowUnmount(SceVfsMount *mount, int allowUnmount,
@@ -1753,13 +1753,13 @@ static inline int lockDriveInformationAllowUnmount(SceVfsMount *mount, int allow
 	int result;
 
 	if (!drive)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	result = lockFastMutex((SceKernelFastMutex *)&drive->fastmutex);
 	if (result < 0)
 		return result;
 	if (drive != mount->pData || (!(drive->state & 1) && !allowUnmount)) {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&drive->fastmutex);
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	return result;
 }
@@ -1775,7 +1775,7 @@ int exfatfs_vop_cleanup(SceVopCleanupArgs *argp)
 
 	result = lockDriveInformationAllowUnmount(mount, 1, "exfatfs_vop_cleanup");
 #if FW_IS_400
-	if (result == (int)0x80010013) {
+	if (result == SCE_ERROR_ERRNO_ENODEV) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 4599, "%s: NULL mnt->pData, after force umount?\n",
 			"exfatfs_vop_cleanup");
 	} else if (result < 0) {
@@ -1783,14 +1783,14 @@ int exfatfs_vop_cleanup(SceVopCleanupArgs *argp)
 	}
 #else
 	if (result < 0) {
-		if (result != (int)0x80010013)
+		if (result != SCE_ERROR_ERRNO_ENODEV)
 			return result;
 		SCE_DBG_PRINTF_LEVEL(1, 0, 4599, "%s: NULL mnt->pData, after force umount?\n",
 			"exfatfs_vop_cleanup");
 	}
 #endif
 	if (!vnode->core.nodeData)
-		result = 0x80010013;
+		result = SCE_ERROR_ERRNO_ENODEV;
 	else if (file)
 		result = sceExfatfsVopCleanup(vnode->core.nodeData, file->fd);
 	else
@@ -1820,7 +1820,7 @@ int exfatfs_vop_sync(SceVopSyncArgs *argp)
 
 	result = lockDriveInformationAllowUnmount(mount, 1, "exfatfs_vop_sync");
 #if FW_IS_400
-	if (result == (int)0x80010013) {
+	if (result == SCE_ERROR_ERRNO_ENODEV) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 4568, "%s: NULL mnt->pData, after force umount?\n",
 			"exfatfs_vop_sync");
 	} else if (result < 0) {
@@ -1828,7 +1828,7 @@ int exfatfs_vop_sync(SceVopSyncArgs *argp)
 	}
 #else
 	if (result < 0) {
-		if (result != (int)0x80010013)
+		if (result != SCE_ERROR_ERRNO_ENODEV)
 			return result;
 		SCE_DBG_PRINTF_LEVEL(1, 0, 4568, "%s: NULL mnt->pData, after force umount?\n",
 			"exfatfs_vop_sync");
@@ -1839,7 +1839,7 @@ int exfatfs_vop_sync(SceVopSyncArgs *argp)
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 2157, "_exfatfs_sync_core",
 			"%s: unexpected NULL nodeData, vp[%p], please report to Bug 29181\n",
 			"_exfatfs_sync_core", vnode);
-		result = 0x80010013;
+		result = SCE_ERROR_ERRNO_ENODEV;
 	} else if (file) {
 		result = sceExfatfsVopSync(fnode, file->fd, flags);
 	} else {
@@ -1869,7 +1869,7 @@ int exfatfs_vfs_sync(SceVfsOpSyncArgs *argp)
 #endif
 	result = lockDriveInformationAllowUnmount(mount, 1, "exfatfs_vfs_sync");
 #if FW_IS_400
-	if (result == (int)0x80010013) {
+	if (result == SCE_ERROR_ERRNO_ENODEV) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 4625, "%s: NULL mnt->pData, after force umount?\n",
 			"exfatfs_vfs_sync");
 	} else if (result < 0) {
@@ -1877,7 +1877,7 @@ int exfatfs_vfs_sync(SceVfsOpSyncArgs *argp)
 	}
 	drive = result == 0 ? mount->pData : NULL;
 #else
-	if (result < 0 && result != (int)0x80010013)
+	if (result < 0 && result != SCE_ERROR_ERRNO_ENODEV)
 		return result;
 	if (result != 0)
 		drive = NULL;
@@ -2103,7 +2103,7 @@ int exfatfs_vop_whiteout(SceVopWhiteoutArgs *argp)
 				"exfatfs_vop_whiteout");
 	}
 	if (!probeWhiteoutDestination(whiteout, path))
-		return 0x80010011;
+		return SCE_ERROR_ERRNO_EEXIST;
 	result = get_new_vnode(parent->core.mnt, &newVnode);
 	if (result < 0)
 		return result;
@@ -2147,7 +2147,7 @@ int exfatfs_vfs_mount(SceVfsOpMountArgs *argp)
 	if (!drive) {
 		drive = allocateCommonHeapMemory(0, sizeof(*drive));
 		if (!drive)
-			return 0x8001000c;
+			return SCE_ERROR_ERRNO_ENOMEM;
 		memset(drive, 0, sizeof(*drive));
 		mountData = mount->mntData;
 		drive->deviceInfo.mount_misc = mountData;
@@ -2227,12 +2227,12 @@ int exfatfs_vfs_mount(SceVfsOpMountArgs *argp)
 				SCE_DBG_PRINTF_LEVEL_FUNC(2, 0, 1013, "_open_device_file",
 					"%s: sceVfsOpDevctl for (%s) failed[%#x]\n",
 					"_open_device_file", path->path, result);
-				if (result != (int)0x80010030) {
+				if (result != SCE_ERROR_ERRNO_EUNSUP) {
 					drive->deviceInfo.device_file->openMode = 3;
 					goto freeFile;
 				}
 			} else if (partitionInfo.writeProtected & 1) {
-				result = 0x8001001e;
+				result = SCE_ERROR_ERRNO_EROFS;
 				drive->deviceInfo.device_file->openMode = 3;
 				goto freeFile;
 			} else if (result) {
@@ -2287,7 +2287,7 @@ opened:
 		_free_all_cluster_cache(drive);
 		drive->state = 0;
 		_cleanup_after_umount(drive);
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	if (drive->state & 0x2000) {
 		drive->state |= 1;
@@ -2361,9 +2361,9 @@ int exfatfs_vop_close(SceVopCloseArgs *argp)
 	result = lockDriveInformationAllowUnmount(mount, 1, "exfatfs_vop_close");
 	SCE_DBG_PRINTF_LEVEL(2, 15, 3202, "called CLOSE vp = %p\n", vnode);
 #if FW_IS_400
-	if (result != (int)0x80010013 && result < 0)
+	if (result != SCE_ERROR_ERRNO_ENODEV && result < 0)
 #else
-	if (result < 0 && result != (int)0x80010013)
+	if (result < 0 && result != SCE_ERROR_ERRNO_ENODEV)
 #endif
 		return result;
 	_file_size_sync_check(vnode, file, "exfatfs_vop_close");
@@ -2416,9 +2416,9 @@ int exfatfs_vop_inactive(SceVopInactiveArgs *argp)
 	result = lockDriveInformationAllowUnmount(vnode->core.mnt, 1, "exfatfs_vop_inactive");
 	SCE_DBG_PRINTF_LEVEL(2, 15, 2795, "called INACTIVE vp = %p\n", vnode);
 #if FW_IS_400
-	if (result != (int)0x80010013 && result < 0)
+	if (result != SCE_ERROR_ERRNO_ENODEV && result < 0)
 #else
-	if (result < 0 && result != (int)0x80010013)
+	if (result < 0 && result != SCE_ERROR_ERRNO_ENODEV)
 #endif
 		return result;
 	if (vnode->core.type == 0x1002)
@@ -2490,7 +2490,7 @@ int exfatfs_vop_dclose(SceVopDcloseArgs *argp)
 	if (vnode != file->vnode)
 		SCE_DBG_PRINTF_LEVEL(1, 0, 2863, "%s: vp[%p] != file->vnode[%p]\n",
 			"exfatfs_vop_dclose", vnode, file->vnode);
-	if (result != (int)0x80010013 && result < 0)
+	if (result != SCE_ERROR_ERRNO_ENODEV && result < 0)
 		return result;
 	result = sceExfatfsVopDclose(file->fd);
 	drive = mount->pData;
@@ -2540,7 +2540,7 @@ int exfatfs_vop_unlink(SceVopUnlinkArgs *argp)
 	int result, error;
 
 	result = lockDriveInformationAllowUnmount(mount, 1, "exfatfs_vop_unlink");
-	if (result != (int)0x80010013 && result < 0)
+	if (result != SCE_ERROR_ERRNO_ENODEV && result < 0)
 		return result;
 	result = sceExfatfsVopUnlink(from->core.nodeData, to->core.nodeData);
 	drive = mount->pData;
@@ -2599,7 +2599,7 @@ void _exfatfs_notify_broken_cluster_chain(SceExfatfsDrive *drive,
 	int result;
 
 	info.mntId = mountData->mntId;
-	info.error = 0x808d0007;
+	info.error = SCE_EXFATFS_ERROR_BROKEN_CLUSTER_CHAIN;
 	info.reserved0[0] = 0;
 	info.reserved0[1] = 0;
 	info.detail = -1;
@@ -2608,7 +2608,7 @@ void _exfatfs_notify_broken_cluster_chain(SceExfatfsDrive *drive,
 	SCE_DBG_PRINTF_LEVEL(1, 0, 280,
 		"%s: broken cluster chain found, cluster[%#x]->[%#x], please check whole (%s), mntId[%#x], error[%#x]\n",
 		"_exfatfs_notify_broken_cluster_chain", cluster, next, mountData->assignName,
-		info.mntId, 0x808d0007);
+		info.mntId, SCE_EXFATFS_ERROR_BROKEN_CLUSTER_CHAIN);
 	result = sceIoSetErrorEvent(mountData->mntId, 1, &info);
 	if (result < 0)
 		SCE_DBG_PRINTF_LEVEL(1, 0, 283, "%s: sceIoSetErrorEvent failed[%#x]\n",
@@ -2623,7 +2623,7 @@ void _exfatfs_notify_invalid_directory_entry(SceExfatfsDrive *drive,
 	int result;
 
 	info.mntId = mountData->mntId;
-	info.error = 0x808d0008;
+	info.error = SCE_EXFATFS_ERROR_INVALID_DIR_ENTRY;
 	info.reserved0[0] = 0;
 	info.reserved0[1] = 0;
 	info.detail = -1;
@@ -2632,7 +2632,7 @@ void _exfatfs_notify_invalid_directory_entry(SceExfatfsDrive *drive,
 	SCE_DBG_PRINTF_LEVEL(1, 0, 305,
 		"%s: invalid directory entry found, first byte[%#x], assignName(%s), mntId[%#x], error[%#x]\n",
 		"_exfatfs_notify_invalid_directory_entry", entry->name[0], mountData->assignName,
-		info.mntId, 0x808d0008);
+		info.mntId, SCE_EXFATFS_ERROR_INVALID_DIR_ENTRY);
 	result = sceIoSetErrorEvent(mountData->mntId, 1, &info);
 	if (result < 0)
 		SCE_DBG_PRINTF_LEVEL(1, 0, 308, "%s: sceIoSetErrorEvent failed[%#x]\n",
@@ -2647,7 +2647,7 @@ void _exfatfs_notify_directory_loop(SceExfatfsDrive *drive, SceUInt32 startClust
 	int result;
 
 	info.mntId = mountData->mntId;
-	info.error = 0x808d000b;
+	info.error = SCE_EXFATFS_ERROR_DIRECTORY_LOOP;
 	info.reserved0[0] = 0;
 	info.reserved0[1] = 0;
 	info.detail = -1;
@@ -2657,7 +2657,7 @@ void _exfatfs_notify_directory_loop(SceExfatfsDrive *drive, SceUInt32 startClust
 		SCE_DBG_PRINTF_LEVEL(1, 0, 329,
 			"%s: directory loop found, start_cluster[%#x], offset[%#llx], assignName(%s), mntId[%#x], error[%#x]\n",
 			"_exfatfs_notify_directory_loop", startCluster, offset, mountData->assignName,
-			info.mntId, 0x808d000b);
+			info.mntId, SCE_EXFATFS_ERROR_DIRECTORY_LOOP);
 		result = sceIoSetErrorEvent(mountData->mntId, 1, &info);
 		if (result < 0)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 332, "%s: sceIoSetErrorEvent failed[%#x]\n",
@@ -2719,7 +2719,7 @@ int _register_exfatfs_vops(SceVfsInfo *info)
 	info->vfsOps = &g_exfatfsVfsOpTable;
 	info->defaultVops = &g_exfatfsVopTable;
 	result = sceVfsAddVfs(info);
-	if (result == (int)0x80010011) {
+	if (result == SCE_ERROR_ERRNO_EEXIST) {
 		result = 0;
 		SCE_DBG_PRINTF_LEVEL(1, 0, 716, "%s: already registered, vfsName(%s), type(%d)\n",
 			"_register_exfatfs_vops", info->vfsName, info->type);

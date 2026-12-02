@@ -719,60 +719,60 @@ void _invalidate_cluster_cache_data(SceExfatfsFnode *fnode)
 int exfatfsErrorToIoError(int error)
 {
 	switch (error) {
-	case (int)0x8032001a:
+	case SCE_SDIF_ERROR_NO_CARD:
 		return error;
 	case -50:
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	case -49:
-		return 0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	case -48:
-		return 0x80010051;
+		return SCE_ERROR_ERRNO_EBADFD;
 	case -47:
-		return 0x80010078;
+		return SCE_ERROR_ERRNO_EALREADY;
 	case -1:
-		return 0x80010078;
+		return SCE_ERROR_ERRNO_EALREADY;
 	case -38:
-		return 0x8001003e;
+		return SCE_ERROR_ERRNO_ETIME;
 	case -36:
-		return 0x80010006;
+		return SCE_ERROR_ERRNO_ENXIO;
 	case -34:
-		return 0x80010005;
+		return SCE_ERROR_ERRNO_EIO;
 	case -20:
-		return 0x80010005;
+		return SCE_ERROR_ERRNO_EIO;
 	case -16:
-		return 0x80010005;
+		return SCE_ERROR_ERRNO_EIO;
 	case -13:
-		return 0x80010005;
+		return SCE_ERROR_ERRNO_EIO;
 	case -12:
-		return 0x80010005;
+		return SCE_ERROR_ERRNO_EIO;
 	case -31:
-		return 0x80010011;
+		return SCE_ERROR_ERRNO_EEXIST;
 	case -9:
-		return 0x80010011;
+		return SCE_ERROR_ERRNO_EEXIST;
 	case -30:
-		return 0x80010047;
+		return SCE_ERROR_ERRNO_EPROTO;
 	case -29:
-		return 0x80010010;
+		return SCE_ERROR_ERRNO_EBUSY;
 	case -22:
-		return 0x80010018;
+		return SCE_ERROR_ERRNO_EMFILE;
 	case -11:
-		return 0x80010087;
+		return SCE_ERROR_ERRNO_ENOMEDIUM;
 	case -10:
-		return 0x8001001c;
+		return SCE_ERROR_ERRNO_ENOSPC;
 	case -8:
-		return 0x80010001;
+		return SCE_ERROR_ERRNO_EPERM;
 	case -3:
-		return 0x80010001;
+		return SCE_ERROR_ERRNO_EPERM;
 	case -6:
-		return 0x80010015;
+		return SCE_ERROR_ERRNO_EISDIR;
 	case -5:
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	case -4:
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	case -2:
-		return 0x80010009;
+		return SCE_ERROR_ERRNO_EBADF;
 	default:
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 }
 
@@ -842,14 +842,14 @@ int _check_free_count(SceExfatfsFnode *fnode, unsigned long long newSize)
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 3222, "_exfatfs_can_change_file_size",
 			"%s: newSize[%#llx] > file size limit of FAT, type(%d)\n",
 			"_exfatfs_can_change_file_size", newSize, fileSystem->fileSystemType);
-		return 0x8001001b;
+		return SCE_ERROR_ERRNO_EFBIG;
 	}
 	if (capacity < newSize) {
 		SCE_DBG_PRINTF_LEVEL_FUNC(2, 0, 3228, "_exfatfs_can_change_file_size",
 			"%s: newSize[%#llx] > capacity[%#llx], cluster_size[%#x], cluster_count[%#lx]\n",
 			"_exfatfs_can_change_file_size", newSize, capacity,
 			(unsigned int)clusterSize, clusterCount);
-		return 0x8001001c;
+		return SCE_ERROR_ERRNO_ENOSPC;
 	}
 	newCount = (clusterSize - 1 + newSize) / clusterSize;
 	oldCount = (fnode->Stat.Size - 1 + clusterSize) / clusterSize;
@@ -866,7 +866,7 @@ int _check_free_count(SceExfatfsFnode *fnode, unsigned long long newSize)
 		if (check > unused) {
 			SCE_DBG_PRINTF_LEVEL(2, 0, 3161,
 				"%s: check[%#lx] > unused[%#lx]\n", "_check_free_count", check, unused);
-			return 0x8001001c;
+			return SCE_ERROR_ERRNO_ENOSPC;
 		}
 		return 0;
 	}
@@ -881,13 +881,13 @@ int _check_free_count(SceExfatfsFnode *fnode, unsigned long long newSize)
 			SCE_DBG_PRINTF_LEVEL(2, 0, 3178,
 				"%s: last check_start[%#lx], found[%#lx], left[%#lx]\n",
 				"_check_free_count", checkStart, found, check);
-			return 0x8001001c;
+			return SCE_ERROR_ERRNO_ENOSPC;
 		}
 		if (clusterCount + 2 <= found) {
 			SCE_DBG_PRINTF_LEVEL(2, 0, 3187,
 				"%s: last check_start[%#lx], result[%#lx], left[%#lx]\n",
 				"_check_free_count", checkStart, found, check);
-			return 0x8001001c;
+			return SCE_ERROR_ERRNO_ENOSPC;
 		}
 		checkStart = found + 1;
 		if (!--check)
@@ -1040,7 +1040,7 @@ int _used_resource_count(SceVfsMount *mount)
 	fileCount = getInitializedFileCount(&g_sharedResource);
 #if FW_IS_400
 	lockResult = sceKernelTryLockFastMutex(&fileSystem->drive->fastmutex);
-	if (lockResult != (int)0x80028162) {
+	if (lockResult != SCE_KERNEL_ERROR_FAST_MUTEX_RECURSIVE) {
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 1261, "_used_fd_count",
 			"%s: unexpected result[%#x]\n", "_used_fd_count", lockResult);
 		SCE_DBG_ASSERT_FUNC(0, 1262, "_used_fd_count");
@@ -1296,8 +1296,8 @@ int _sceExfatfsVopSetRoot(SceExfatfsDrive *drive, SceExfatfsFnode **root)
 			"%s: sceFatfsACGetRootDirAttribute for drive[%p] failed[%#x]\n",
 			"_sceExfatfsVopSetRoot", drive, result);
 #endif
-		if (result == (int)0x80010002)
-			result = (int)0x80010016;
+		if (result == SCE_ERROR_ERRNO_ENOENT)
+			result = SCE_ERROR_ERRNO_EINVAL;
 		return result;
 	}
 	if (g_sharedResource.fileSystems[0].devname &&
@@ -1350,12 +1350,12 @@ int _sceExfatfsVopSetRoot(SceExfatfsDrive *drive, SceExfatfsFnode **root)
 		SCE_DBG_PRINTF_LEVEL(2, 15, 2258, "%s(): Cannot get mountpoint\n",
 			"_sceExfatfsVopSetRoot");
 #endif
-		return (int)0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 	fileSystem = &g_sharedResource.fileSystems[mountIndex];
 	fnode = UVFAT_GetFnode(&g_sharedResource, fileSystem, rootPath);
 	if (!fnode)
-		return (int)0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	__builtin_memcpy(path, "/", 2);
 	nameset = NULL;
 	result = sceFatfsPrepareNameset((int)drive, path, &nameset);
@@ -1521,7 +1521,7 @@ int _sceExfatfsVopGetRoot(SceExfatfsDrive *drive, SceExfatfsFnode **root)
 		SCE_DBG_PRINTF_LEVEL(2, 15, 2414, "%s(): Cannot get mountpoint\n",
 			"_sceExfatfsVopGetRoot");
 #endif
-		return (int)0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 	fileSystem = &g_sharedResource.fileSystems[mountIndex];
 #if FW_IS_400
@@ -1536,7 +1536,7 @@ int _sceExfatfsVopGetRoot(SceExfatfsDrive *drive, SceExfatfsFnode **root)
 		SCE_DBG_PRINTF_LEVEL(1, 0, 2423, "%s: UVFAT_GetFnode failed\n",
 			"_sceExfatfsVopGetRoot");
 #endif
-		return (int)0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 #if FW_IS_400
 	if (fnode->refCount <= 1)
@@ -1635,7 +1635,7 @@ int sceExfatfsVopDecodePathElem(SceExfatfsDrive *drive, const unsigned char *pat
 	}
 	buffer = allocateHeapBuffer(drive);
 	if (!buffer) {
-		result = (int)0x8001000c;
+		result = SCE_ERROR_ERRNO_ENOMEM;
 #if FW_IS_400
 		SCE_DBG_PRINTF_LEVEL(1, 0, 2669, "%s: sceFatfsCreateHeap failed\n",
 			"sceExfatfsVopDecodePathElem");
@@ -1649,7 +1649,7 @@ int sceExfatfsVopDecodePathElem(SceExfatfsDrive *drive, const unsigned char *pat
 			"sceExfatfsVopDecodePathElem", converted);
 #endif
 	if (converted < 0) {
-		result = converted == -1 ? (int)0x8001005b : (int)0x80010016;
+		result = converted == -1 ? SCE_ERROR_ERRNO_ENAMETOOLONG : SCE_ERROR_ERRNO_EINVAL;
 		goto free;
 	}
 	if (buffer[0] != '/') {
@@ -1657,7 +1657,7 @@ int sceExfatfsVopDecodePathElem(SceExfatfsDrive *drive, const unsigned char *pat
 		SCE_DBG_PRINTF_LEVEL(1, 0, 2618, "%s: unexpected start char_code[%#x]\n",
 			"sceExfatfsVopDecodePathElem", buffer[0]);
 #endif
-		result = (int)0x80010016;
+		result = SCE_ERROR_ERRNO_EINVAL;
 		goto free;
 	}
 	input = path + *offset;
@@ -1739,7 +1739,7 @@ int sceExfatfsVopDecodePathElem(SceExfatfsDrive *drive, const unsigned char *pat
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 2543, "_set_case_insensitive_name",
 			"%s: NULL fileSystem, drive[%p]\n", "_set_case_insensitive_name", drive);
 #endif
-		result = (int)0x80010013;
+		result = SCE_ERROR_ERRNO_ENODEV;
 		goto free;
 	}
 	fileSystem = &g_sharedResource.fileSystems[mountIndex];
@@ -1759,12 +1759,12 @@ int sceExfatfsVopDecodePathElem(SceExfatfsDrive *drive, const unsigned char *pat
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 2553, "_set_case_insensitive_name",
 			"%s: UVFAT_ToUpperBuf failed[%#x]\n", "_set_case_insensitive_name", upperResult);
 #endif
-		result = upperResult == (int)0x8001005b ? 0 : upperResult;
+		result = upperResult == SCE_ERROR_ERRNO_ENAMETOOLONG ? 0 : upperResult;
 		goto free;
 	}
 	converted = _utf16_to_utf8(destination, size, name);
 	if (converted == -2)
-		result = (int)0x80010016;
+		result = SCE_ERROR_ERRNO_EINVAL;
 	else if (converted == -1)
 		result = 0;
 	else
@@ -1775,7 +1775,7 @@ notMatch:
 	SCE_DBG_PRINTF_LEVEL(1, 0, 2642, "%s: not match\n", "sceExfatfsVopDecodePathElem");
 #endif
 mismatch:
-	result = (int)0x80010016;
+	result = SCE_ERROR_ERRNO_EINVAL;
 	*offset = 0;
 	*length = 0;
 free:
@@ -1801,13 +1801,13 @@ int _exfatfs_reference_count(SceExfatfsFnode *parent, const SceIoDirent *entry, 
 	if (_deleted_entry(parent)) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 2691, "%s: parent_fnode has been deleted\n",
 			"_exfatfs_reference_count");
-		result = (int)0x80010002;
+		result = SCE_ERROR_ERRNO_ENOENT;
 		goto finish;
 	}
 #else
 	if (!parent->FilePath[0]) {
 		if (parent->fileSystem) {
-			result = (int)0x80010002;
+			result = SCE_ERROR_ERRNO_ENOENT;
 			goto finish;
 		}
 	} else if (!_has_parent_directory(parent)) {
@@ -1837,7 +1837,7 @@ int _exfatfs_reference_count(SceExfatfsFnode *parent, const SceIoDirent *entry, 
 #endif
 	preparedNameset = nameset;
 	if (!preparedNameset) {
-		result = (int)0x8001000c;
+		result = SCE_ERROR_ERRNO_ENOMEM;
 		goto finish;
 	}
 	filePath = preparedNameset->filePath;
@@ -1887,7 +1887,7 @@ int sceExfatfsVopLookup(SceExfatfsFnode *parent, const void *suffix,
 	if (_directory_vnode_check(parent, "sceExfatfsVopLookup") < 0) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 2746, "%s: parent_vnode_data[%p] isn't directory\n",
 			"sceExfatfsVopLookup", parent);
-		return (int)0x80010014;
+		return SCE_ERROR_ERRNO_ENOTDIR;
 	}
 #else
 	if (parent->Stat.st_type != 6) {
@@ -1895,14 +1895,14 @@ int sceExfatfsVopLookup(SceExfatfsFnode *parent, const void *suffix,
 
 		while (*name)
 			++name;
-		return (int)0x80010014;
+		return SCE_ERROR_ERRNO_ENOTDIR;
 	}
 	if (parent->DirCluster == (SceUInt32)-2 &&
 		_root_cluster(parent->fileSystem) != parent->Stat.StartCluster)
-		return (int)0x80010014;
+		return SCE_ERROR_ERRNO_ENOTDIR;
 #endif
 	if (!parent->FileName)
-		return (int)0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	fileSystem = parent->fileSystem;
 	SCE_DBG_ASSERT(suffixLength > 0, 2759);
 	drive = (int)fileSystem->drive;
@@ -1956,10 +1956,10 @@ freePath:
 	if (output)
 		*output = NULL;
 	if (!preparedNameset)
-		return (int)0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	fnode = UVFAT_GetFnode(&g_sharedResource, fileSystem, preparedNameset->filePath);
 	if (!fnode) {
-		result = (int)0x8001000c;
+		result = SCE_ERROR_ERRNO_ENOMEM;
 		goto freeNameset;
 	}
 #if FW_IS_400
@@ -2132,7 +2132,7 @@ freeNameset:
 /* Sony's whiteout destination probe returns ENOENT unconditionally. */
 int probeWhiteoutDestination(SceExfatfsFnode *parent, const SceVfsPath *path)
 {
-	return 0x80010002;
+	return SCE_ERROR_ERRNO_ENOENT;
 }
 
 int sceExfatfsVopGetstat(SceExfatfsFnode *fnode, SceIoStat *stat)
@@ -2427,11 +2427,11 @@ int sceExfatfsVopLseek(unsigned int fd, SceOff offset, int whence, SceOff *posit
 		nextPosition = offset;
 		break;
 	default:
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	if ((SceUInt64)nextPosition >= 0x100000000ULL &&
 	    files[fd].fnode->fileSystem->fileSystemType != 2)
-		return 0x8001001b;
+		return SCE_ERROR_ERRNO_EFBIG;
 	file->Position = nextPosition;
 	*position = nextPosition;
 	return result;
@@ -2577,9 +2577,9 @@ static inline int _check_free_count(SceExfatfsFnode *fnode, unsigned long long n
 	int result;
 
 	if (newSize >= 0x100000000ULL && fileSystem->fileSystemType != 2)
-		return 0x8001001b;
+		return SCE_ERROR_ERRNO_EFBIG;
 	if (clusterSize * clusterCount < newSize)
-		return 0x8001001c;
+		return SCE_ERROR_ERRNO_ENOSPC;
 	newCount = (clusterSize - 1 + newSize) / clusterSize;
 	oldCount = (fnode->Stat.Size - 1 + clusterSize) / clusterSize;
 	if (newCount <= oldCount)
@@ -2590,7 +2590,7 @@ static inline int _check_free_count(SceExfatfsFnode *fnode, unsigned long long n
 		if (result)
 			return exfatfsErrorToIoError(result);
 		if (check > fileSystem->bitmapFreeClusterCount)
-			return 0x8001001c;
+			return SCE_ERROR_ERRNO_ENOSPC;
 		return 0;
 	}
 	if (check <= fileSystem->freeClusterCount)
@@ -2601,7 +2601,7 @@ static inline int _check_free_count(SceExfatfsFnode *fnode, unsigned long long n
 	for (;;) {
 		found = UVFAT_GetFatEmptyClust(fileSystem, checkStart);
 		if (found < checkStart || clusterCount + 2 <= found)
-			return 0x8001001c;
+			return SCE_ERROR_ERRNO_ENOSPC;
 		checkStart = found + 1;
 		if (!--check)
 			return 0;
@@ -2837,7 +2837,7 @@ int sceExfatfsVopDopen(SceExfatfsFnode *fnode, unsigned int *fd)
 		SCE_DBG_PRINTF_LEVEL(1, 0, 3493,
 			"%s: deleted fnode[%p], refCount(%hd), fdCount(%hd)\n",
 			"sceExfatfsVopDopen", fnode, fnode->refCount, fnode->fdCount);
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 #else
 	if (fnode->Stat.st_type != 6) {
@@ -2856,11 +2856,11 @@ int sceExfatfsVopDopen(SceExfatfsFnode *fnode, unsigned int *fd)
 		if (!_has_parent_directory(fnode) && fnode->fileSystem && fnode->Stat.st_type == 6)
 			_root_cluster(fnode->fileSystem);
 	} else if (fnode->fileSystem) {
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 #endif
 	if (!fnode->FileName)
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	if (fnode->DirCluster == fnode->Stat.StartCluster) {
 #if FW_IS_400
 		SCE_DBG_PRINTF_LEVEL(1, 0, 3501,
@@ -2868,7 +2868,7 @@ int sceExfatfsVopDopen(SceExfatfsFnode *fnode, unsigned int *fd)
 			"sceExfatfsVopDopen", fnode, fnode->DirCluster, fnode->DirCluster,
 			fnode->DirOffset, fnode->DirOffClust);
 #endif
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	}
 	descriptor = _ReserveUnusedFd(&g_sharedResource, 3);
 assigned:
@@ -2879,7 +2879,7 @@ assigned:
 		goto error;
 	}
 	if ((unsigned int)descriptor >= getInitializedFileCount(&g_sharedResource)) {
-		result = 0x80010018;
+		result = SCE_ERROR_ERRNO_EMFILE;
 		goto error;
 	}
 	fdCount = fnode->fdCount + 1;
@@ -2968,7 +2968,7 @@ int sceExfatfsVopOpen(SceExfatfsFnode *fnode, int flags, int *fd)
 		SCE_DBG_PRINTF_LEVEL(1, 0, 3655,
 			"%s: deleted fnode[%p], refCount(%hd), fdCount(%hd)\n",
 			"sceExfatfsVopOpen", fnode, fnode->refCount, fnode->fdCount);
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 #else
 	if (fnode->Stat.st_type) {
@@ -2984,7 +2984,7 @@ int sceExfatfsVopOpen(SceExfatfsFnode *fnode, int flags, int *fd)
 		if (!_has_parent_directory(fnode) && fnode->fileSystem && fnode->Stat.st_type == 6)
 			_root_cluster(fnode->fileSystem);
 	} else if (fnode->fileSystem) {
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 	if (descriptor)
 		return exfatfsErrorToIoError(descriptor);
@@ -3003,7 +3003,7 @@ int sceExfatfsVopOpen(SceExfatfsFnode *fnode, int flags, int *fd)
 	if (descriptor < 0)
 		return exfatfsErrorToIoError(descriptor);
 	if ((unsigned int)descriptor >= getInitializedFileCount(&g_sharedResource))
-		return 0x80010018;
+		return SCE_ERROR_ERRNO_EMFILE;
 	fdCount = fnode->fdCount + 1;
 	files = g_sharedResource.files;
 	refCount = fnode->refCount + 1;
@@ -3082,7 +3082,7 @@ int sceExfatfsVopDread(unsigned int fd, SceIoDirent *dirent)
 		_root_cluster(fnode->fileSystem);
 #endif
 	if (fileSystem->file.mode)
-		return 0x80010078;
+		return SCE_ERROR_ERRNO_EALREADY;
 	filename = allocateHeapBuffer(fileSystem->drive);
 	memset(&stat, 0, sizeof(stat));
 	if (!filename) {
@@ -3090,7 +3090,7 @@ int sceExfatfsVopDread(unsigned int fd, SceIoDirent *dirent)
 		SCE_DBG_PRINTF_LEVEL(1, 0, 3932,
 			"%s: sceFatfsCreateHeap for filename failed\n", "sceExfatfsVopDread");
 #endif
-		return 0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	}
 	memset(filename, 0, 2048);
 	if (!fileSystem->file.mode && file->mode == 3) {
@@ -3123,7 +3123,7 @@ int sceExfatfsVopDread(unsigned int fd, SceIoDirent *dirent)
 				"%s: sceFatfsCreateHeapVl failed\n", "sceExfatfsVopDread");
 #endif
 			fileSystem->file.mode = 0;
-			result = 0x8001000c;
+			result = SCE_ERROR_ERRNO_ENOMEM;
 			goto free_filename;
 		}
 		temporary->cache_element_count = 0;
@@ -3190,7 +3190,7 @@ int sceExfatfsVopDread(unsigned int fd, SceIoDirent *dirent)
 	_copy_position_and_fd_cache(file, &fileSystem->file, 1);
 	fileSystem->file.mode = 0;
 	if (readResult == -7) {
-		result = 0x80010002;
+		result = SCE_ERROR_ERRNO_ENOENT;
 		goto free_filename;
 	}
 	if (readResult) {
@@ -3210,8 +3210,8 @@ read_error:
 		SCE_DBG_PRINTF_LEVEL(2, 0, 3992,
 			"%s: ACCheckRDirEntry failed[%#x]\n", "sceExfatfsVopDread", result);
 #endif
-		if (result == (int)0x80010016)
-			result = 0x8001000d;
+		if (result == SCE_ERROR_ERRNO_EINVAL)
+			result = SCE_ERROR_ERRNO_EACCES;
 		memset(&dirent->d_stat, 0, sizeof(dirent->d_stat));
 		goto free_filename;
 	}
@@ -3223,7 +3223,7 @@ read_error:
 		SCE_DBG_PRINTF_LEVEL(1, 0, 4008,
 			"%s: sceFatfsCreateHeap for wname failed\n", "sceExfatfsVopDread");
 #endif
-		result = 0x8001000c;
+		result = SCE_ERROR_ERRNO_ENOMEM;
 		goto free_filename;
 	}
 	if (!filename[0]) {
@@ -3241,7 +3241,7 @@ read_error:
 		if (result >= 0)
 			utf16ToUtf8((unsigned char *)dirent->d_name, 256, (SceUInt16 *)wname);
 	} else {
-		result = 0x80010034;
+		result = SCE_ERROR_ERRNO_EXFULL;
 	}
 free_wname:
 	freeHeapBuffer((int)fileSystem->drive, wname);
@@ -3278,7 +3278,7 @@ int _chstat_setup(SceExfatfsFnode *fnode, SceIoStat *stat, unsigned int bits)
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 4114, "sceExfatfsVopChstat",
 			"%s: deleted fnode[%p], refCount(%hd), fdCount(%hd)\n",
 			"sceExfatfsVopChstat", fnode, fnode->refCount, fnode->fdCount);
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 #else
 	if (!fnode->Stat.st_type) {
@@ -3295,15 +3295,15 @@ int _chstat_setup(SceExfatfsFnode *fnode, SceIoStat *stat, unsigned int bits)
 		if (!_has_parent_directory(fnode) && fnode->fileSystem && fnode->Stat.st_type == 6)
 			_root_cluster(fnode->fileSystem);
 	} else if (fnode->fileSystem) {
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 #endif
 	if (result)
 		return exfatfsErrorToIoError(result);
 	if (!fnode->FileName)
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	if ((bits & 4) && fnode->Stat.st_type == 6)
-		return 0x80010015;
+		return SCE_ERROR_ERRNO_EISDIR;
 	drive = fileSystem->drive;
 	nameset = NULL;
 #if FW_IS_400
@@ -3332,7 +3332,7 @@ int _chstat_setup(SceExfatfsFnode *fnode, SceIoStat *stat, unsigned int bits)
 #endif
 	preparedNameset = nameset;
 	if (!preparedNameset)
-		return 0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	updatedStat = fnode->Stat;
 	oldAttribute = updatedStat.st_attr;
 	result = sceFatfsACCheckRDirEntry(drive, oldAttribute);
@@ -3356,7 +3356,7 @@ int _chstat_setup(SceExfatfsFnode *fnode, SceIoStat *stat, unsigned int bits)
 				"%s: st_attr[%#x] != attr[%#x] from mode[%o]\n",
 				"_chstat_setup", stat->st_attr, newAttribute, stat->st_mode);
 #endif
-			result = 0x80010016;
+			result = SCE_ERROR_ERRNO_EINVAL;
 			goto free_nameset;
 		}
 		applyFatAttributeToStat(drive, attribute, &updatedStat);
@@ -3367,14 +3367,14 @@ int _chstat_setup(SceExfatfsFnode *fnode, SceIoStat *stat, unsigned int bits)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 4067,
 				"%s: invalid attribute[%#x]\n", "_chstat_setup", stat->st_attr);
 #endif
-			result = 0x80010016;
+			result = SCE_ERROR_ERRNO_EINVAL;
 			goto free_nameset;
 		}
 		if ((updatedStat.st_attr ^ stat->st_attr) & 0x10) {
 #if FW_IS_400
 			SCE_DBG_PRINTF_LEVEL(2, 15, 4072, "file != dir\n");
 #endif
-			result = 0x80010016;
+			result = SCE_ERROR_ERRNO_EINVAL;
 			goto free_nameset;
 		}
 		if (sceFatfsACGetDirPermission(drive, stat->st_attr) < 0) {
@@ -3382,7 +3382,7 @@ int _chstat_setup(SceExfatfsFnode *fnode, SceIoStat *stat, unsigned int bits)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 4076,
 				"%s: invalid attribute[%#x]\n", "_chstat_setup", stat->st_attr);
 #endif
-			result = 0x80010016;
+			result = SCE_ERROR_ERRNO_EINVAL;
 			goto free_nameset;
 		}
 		applyFatAttributeToStat(drive, stat->st_attr, &updatedStat);
@@ -3460,9 +3460,9 @@ int checkDriveWritable(SceExfatfsDrive *drive)
 	else if (g_sharedResource.fileSystems[14].devname && drive == g_sharedResource.fileSystems[14].drive)
 		mountIndex = 14;
 	else
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	if ((g_sharedResource.fileSystems[mountIndex].mount_mode & 255) == 1)
-		return 0x8001001e;
+		return SCE_ERROR_ERRNO_EROFS;
 	return 0;
 }
 
@@ -3631,14 +3631,14 @@ int sceExfatfsVopRemove(SceExfatfsFnode *parent_fnode, SceExfatfsFnode *fnode)
 		SCE_DBG_PRINTF_LEVEL(1, 0, 4525,
 			"%s: deleted fnode[%p], refCount(%hd), fdCount(%hd)\n",
 			"sceExfatfsVopRemove", fnode, fnode->refCount, fnode->fdCount);
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 #else
 	if (fnode->FilePath[0]) {
 		if (!_has_parent_directory(fnode) && fnode->fileSystem && fnode->Stat.st_type == 6)
 			_root_cluster(fnode->fileSystem);
 	} else if (fileSystem) {
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 #endif
 	if (fnode->flags & 1) {
@@ -3649,21 +3649,21 @@ int sceExfatfsVopRemove(SceExfatfsFnode *parent_fnode, SceExfatfsFnode *fnode)
 			"%s: NULL parent but fnode[%p] isn't whiteout entry\n",
 			"sceExfatfsVopRemove", fnode);
 #endif
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 #if FW_IS_400
 	if (_directory_vnode_check(parent_fnode, "sceExfatfsVopRemove") < 0)
-		return 0x80010014;
+		return SCE_ERROR_ERRNO_ENOTDIR;
 #else
 	if (parent_fnode->Stat.st_type != 6) {
 		parentPath = parent_fnode->FilePath;
 		while (*parentPath)
 			++parentPath;
-		return 0x80010014;
+		return SCE_ERROR_ERRNO_ENOTDIR;
 	}
 	if (parent_fnode->DirCluster == (SceUInt32)-2 &&
 	    _root_cluster(parent_fnode->fileSystem) != parent_fnode->Stat.StartCluster)
-		return 0x80010014;
+		return SCE_ERROR_ERRNO_ENOTDIR;
 #endif
 	if (parent_fnode->fileSystem != fileSystem) {
 #if FW_IS_400
@@ -3671,14 +3671,14 @@ int sceExfatfsVopRemove(SceExfatfsFnode *parent_fnode, SceExfatfsFnode *fnode)
 			"%s: parent_fnode->FileSystem[%p] != fnode->FileSystem[%p]\n",
 			"sceExfatfsVopRemove", parent_fnode->fileSystem, fileSystem);
 #endif
-		return 0x80010012;
+		return SCE_ERROR_ERRNO_EXDEV;
 	}
 	if (!parent_fnode->FileName || !fnode->FileName)
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	if (fnode->Stat.st_type == 6)
-		return 0x80010015;
+		return SCE_ERROR_ERRNO_EISDIR;
 	if (fileSystem->file.mode)
-		return 0x80010078;
+		return SCE_ERROR_ERRNO_EALREADY;
 	drive = fileSystem->drive;
 	nameset = NULL;
 #if FW_IS_400
@@ -3707,7 +3707,7 @@ int sceExfatfsVopRemove(SceExfatfsFnode *parent_fnode, SceExfatfsFnode *fnode)
 #endif
 	preparedNameset = nameset;
 	if (!preparedNameset)
-		return 0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	startCluster = fnode->Stat.StartCluster;
 	result = UVFAT_UnLinkFromDir(&g_sharedResource, preparedNameset->fileName, fnode->fileSystem, fnode);
 	if (result < 0) {
@@ -3755,31 +3755,31 @@ int _check_empty_directory(SceExfatfsFnode *parent_fnode, SceExfatfsFnode *fnode
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 4639, "sceExfatfsVopRmdir",
 			"%s: deleted fnode[%p], refCount(%hd), fdCount(%hd)\n",
 			"sceExfatfsVopRmdir", fnode, fnode->refCount, fnode->fdCount);
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 #else
 	if (fnode->FilePath[0]) {
 		if (!_has_parent_directory(fnode) && fnode->fileSystem && fnode->Stat.st_type == 6)
 			_root_cluster(fnode->fileSystem);
 	} else if (fileSystem) {
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 #endif
 	if (fnode->flags & 1)
 		parent_fnode = fileSystem->whiteout_directory;
 #if FW_IS_400
 	if (_directory_vnode_check(parent_fnode, "sceExfatfsVopRmdir") < 0)
-		return 0x80010014;
+		return SCE_ERROR_ERRNO_ENOTDIR;
 #else
 	if (parent_fnode->Stat.st_type != 6) {
 		parentPath = parent_fnode->FilePath;
 		while (*parentPath)
 			++parentPath;
-		return 0x80010014;
+		return SCE_ERROR_ERRNO_ENOTDIR;
 	}
 	if (parent_fnode->DirCluster == (SceUInt32)-2 &&
 	    _root_cluster(parent_fnode->fileSystem) != parent_fnode->Stat.StartCluster)
-		return 0x80010014;
+		return SCE_ERROR_ERRNO_ENOTDIR;
 #endif
 	parentFileSystem = parent_fnode->fileSystem;
 	if (parentFileSystem != fileSystem) {
@@ -3788,14 +3788,14 @@ int _check_empty_directory(SceExfatfsFnode *parent_fnode, SceExfatfsFnode *fnode
 			"%s: parent_fnode->FileSystem[%p] != fnode->FileSystem[%p]\n",
 			"sceExfatfsVopRmdir", parentFileSystem, fileSystem);
 #endif
-		return 0x80010012;
+		return SCE_ERROR_ERRNO_EXDEV;
 	}
 	if (!parent_fnode->FileName || !fnode->FileName)
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	if (fnode->Stat.st_type != 6)
-		return 0x80010014;
+		return SCE_ERROR_ERRNO_ENOTDIR;
 	if (fileSystem->file.mode)
-		return 0x80010078;
+		return SCE_ERROR_ERRNO_EALREADY;
 	directoryFileSystem = fnode->fileSystem;
 	startCluster = fnode->Stat.StartCluster;
 #if FW_IS_400
@@ -3843,7 +3843,7 @@ int _check_empty_directory(SceExfatfsFnode *parent_fnode, SceExfatfsFnode *fnode
 	_exfatfs_release_temporal_file(directoryFileSystem);
 checked:
 	if (result == -31)
-		return 0x8001005a;
+		return SCE_ERROR_ERRNO_ENOTEMPTY;
 	if (result != -4)
 		return exfatfsErrorToIoError(result);
 	drive = parentFileSystem->drive;
@@ -3874,7 +3874,7 @@ checked:
 #endif
 	preparedNameset = nameset;
 	if (!preparedNameset)
-		return 0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	startCluster = fnode->Stat.StartCluster;
 	result = UVFAT_UnLinkFromDir(&g_sharedResource, preparedNameset->fileName, fnode->fileSystem, fnode);
 	if (result < 0) {
@@ -3938,7 +3938,7 @@ int sceExfatfsVopMkdir(SceExfatfsFnode *parent, const void *suffix,
 		return exfatfsErrorToIoError(-4);
 #endif
 	if (!parent->FileName)
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	fileSystem = parent->fileSystem;
 	drive = fileSystem->drive;
 	SCE_DBG_ASSERT(suffixLength > 0, 4817);
@@ -3985,14 +3985,14 @@ free_path:
 #endif
 	preparedNameset = nameset;
 	if (!preparedNameset)
-		return 0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	fnode = UVFAT_GetFnode(&g_sharedResource, fileSystem, preparedNameset->filePath);
 	if (!fnode) {
 #if FW_IS_400
 		SCE_DBG_PRINTF_LEVEL(1, 0, 4892,
 			"%s: UVFAT_GetFnode failed\n", "sceExfatfsVopMkdir");
 #endif
-		result = 0x8001000c;
+		result = SCE_ERROR_ERRNO_ENOMEM;
 		goto free_nameset;
 	}
 	if (fnode->refCount == 1) {
@@ -4029,7 +4029,7 @@ free_path:
 		SCE_DBG_PRINTF_LEVEL(1, 0, 4838,
 			"%s: isReadOnlyMntMode, fileSystem[%p]\n", "sceExfatfsVopMkdir", fileSystem);
 #endif
-		result = 0x8001001e;
+		result = SCE_ERROR_ERRNO_EROFS;
 		goto release;
 	}
 	result = UVFAT_MakeDir_vop(&g_sharedResource, parent, preparedNameset, mode, fnode);
@@ -4105,13 +4105,13 @@ int sceExfatfsVopCreate(SceExfatfsFnode *parent, const void *suffix,
 	if (result)
 		return exfatfsErrorToIoError(result);
 	if (!parent->FileName)
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	if ((fileSystem->mount_mode & 255) == 1) {
 #if FW_IS_400
 		SCE_DBG_PRINTF_LEVEL(1, 0, 4979,
 			"%s: isReadOnlyMntMode, fileSystem[%p]\n", "sceExfatfsVopCreate", fileSystem);
 #endif
-		return 0x8001001e;
+		return SCE_ERROR_ERRNO_EROFS;
 	}
 	fnode = NULL;
 	SCE_DBG_ASSERT(suffixLength > 0, 4985);
@@ -4133,7 +4133,7 @@ int sceExfatfsVopCreate(SceExfatfsFnode *parent, const void *suffix,
 #endif
 	preparedNameset = nameset;
 	if (!preparedNameset)
-		return 0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	result = UVFAT_Create(&g_sharedResource, parent, preparedNameset, mode, &fnode);
 	if (result) {
 		result = exfatfsErrorToIoError(result);
@@ -4398,7 +4398,7 @@ int sceExfatfsVopRename(SceExfatfsFnode *oldFnode, SceExfatfsFnode *parent,
 		SCE_DBG_PRINTF_LEVEL(1, 0, 5163,
 			"%s: deleted old_fnode[%p], refCount(%hd), fdCount(%hd)\n",
 			"sceExfatfsVopRename", oldFnode, oldFnode->refCount, oldFnode->fdCount);
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 #else
 	if (oldFnode->FilePath[0]) {
@@ -4406,14 +4406,14 @@ int sceExfatfsVopRename(SceExfatfsFnode *oldFnode, SceExfatfsFnode *parent,
 		    oldFnode->Stat.st_type == 6)
 			_root_cluster(oldFnode->fileSystem);
 	} else if (oldFnode->fileSystem) {
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 #endif
 	if (!oldFnode->FileName) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 5168,
 			"%s: renamed old_fnode[%p], refCount(%hd), fdCount(%hd)\n",
 			"sceExfatfsVopRename", oldFnode, oldFnode->refCount, oldFnode->fdCount);
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 	if (result) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 5173,
@@ -4422,7 +4422,7 @@ int sceExfatfsVopRename(SceExfatfsFnode *oldFnode, SceExfatfsFnode *parent,
 		return exfatfsErrorToIoError(result);
 	}
 	if (!parent->FileName)
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	drive = (int)fileSystem->drive;
 	nameset = NULL;
 #if FW_IS_400
@@ -4469,12 +4469,12 @@ int sceExfatfsVopRename(SceExfatfsFnode *oldFnode, SceExfatfsFnode *parent,
 #endif
 	preparedNameset = nameset;
 	if (!oldNameset || !preparedNameset) {
-		result = 0x8001000c;
+		result = SCE_ERROR_ERRNO_ENOMEM;
 		goto free_namesets;
 	}
 	fnode = UVFAT_GetFnode(&g_sharedResource, fileSystem, preparedNameset->filePath);
 	if (!fnode) {
-		result = 0x8001000c;
+		result = SCE_ERROR_ERRNO_ENOMEM;
 		goto free_namesets;
 	}
 	if (fnode->refCount == 1) {
@@ -4571,7 +4571,7 @@ int _VopGetstatRootdir(SceExfatfsDrive *drive, SceIoStat *output)
 	int result;
 
 	if (sceFatfsACGetRootDirAttribute(drive, &attribute) < 0)
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	if (attribute != 15) {
 		applyFatAttributeToStat(drive, attribute | 16, &stat);
 	} else {
@@ -4580,7 +4580,7 @@ int _VopGetstatRootdir(SceExfatfsDrive *drive, SceIoStat *output)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 5789,
 				"%s: sceFatfsACGetDirPermission for special attr failed[%#x]\n",
 				"_VopGetstatRootdir", permission);
-			return 0x80010002;
+			return SCE_ERROR_ERRNO_ENOENT;
 		}
 		specialAttribute = 0;
 		result = sceFatfsACSetFSAttributeByPermission(drive, permission & 0666, &specialAttribute);
@@ -4588,7 +4588,7 @@ int _VopGetstatRootdir(SceExfatfsDrive *drive, SceIoStat *output)
 			SCE_DBG_PRINTF_LEVEL(1, 0, 5795,
 				"%s: sceFatfsACSetFSAttributeByPermission failed[%#x], check_mode[%#o]\n",
 				"_VopGetstatRootdir", result, permission);
-			return 0x80010002;
+			return SCE_ERROR_ERRNO_ENOENT;
 		}
 		applyFatAttributeToStat(drive, specialAttribute | 16, &stat);
 	}
@@ -4614,7 +4614,7 @@ int sceExfatfsVopSync(SceExfatfsFnode *fnode, SceUInt32 fd, int flags)
 
 	if (!fnode) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 5860, "%s: unexpected NULL fnode\n", "sceExfatfsVopSync");
-		result = 0x80010016;
+		result = SCE_ERROR_ERRNO_EINVAL;
 		goto finish;
 	}
 	fileSystem = fnode->fileSystem;
@@ -4636,7 +4636,7 @@ int sceExfatfsVopSync(SceExfatfsFnode *fnode, SceUInt32 fd, int flags)
 		if (fd >= getInitializedFileCount(&g_sharedResource)) {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 5960, "%s: unexpected file_data[%p]\n",
 				"sceExfatfsVopSync", (void *)fd);
-			result = 0x80010051;
+			result = SCE_ERROR_ERRNO_EBADFD;
 			goto finish;
 		}
 		file = &g_sharedResource.files[fd];
@@ -4668,7 +4668,7 @@ int sceExfatfsVopSync(SceExfatfsFnode *fnode, SceUInt32 fd, int flags)
 	deviceVnode = drive->deviceInfo.device_vnode;
 	deviceFile = drive->deviceInfo.device_file;
 	if (!deviceVnode || drive->deviceInfo.device_fd == -1) {
-		result = 0x80010013;
+		result = SCE_ERROR_ERRNO_ENODEV;
 	} else {
 #if FW_IS_400
 		mount = drive->deviceInfo.mount_misc;
@@ -4715,7 +4715,7 @@ int sceExfatfsVopCleanup(SceExfatfsFnode *fnode, SceUInt32 fd)
 
 	if (!fnode) {
 		SCE_DBG_PRINTF_LEVEL(1, 0, 6034, "%s: unexpected NULL fnode\n", "sceExfatfsVopCleanup");
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	fileSystem = fnode->fileSystem;
 #if FW_IS_400
@@ -4736,7 +4736,7 @@ int sceExfatfsVopCleanup(SceExfatfsFnode *fnode, SceUInt32 fd)
 		if (fd >= getInitializedFileCount(&g_sharedResource)) {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 6058, "%s: unexpected file_data[%p]\n",
 				"sceExfatfsVopCleanup", (void *)fd);
-			return 0x80010051;
+			return SCE_ERROR_ERRNO_EBADFD;
 		}
 		file = &g_sharedResource.files[fd];
 		if ((file->mode & ~4) == 2) {
@@ -4784,7 +4784,7 @@ int _exfatfs_flush_all_data(SceExfatfsDrive *drive)
 	if (!drive) {
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 6246, "exfatfs_flush_all",
 			"%s: NULL drive\n", "exfatfs_flush_all");
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	if (g_sharedResource.fileSystems[0].devname && drive == g_sharedResource.fileSystems[0].drive)
 		index = 0;
@@ -4858,7 +4858,7 @@ int _exfatfs_flush_all_data(SceExfatfsDrive *drive)
 	if ((flushFileSystem->mount_mode & 255) != 1) {
 #if FW_IS_400
 		result = sceKernelTryLockFastMutex(&drive->fastmutex);
-		if (result != (int)0x80028162) {
+		if (result != SCE_KERNEL_ERROR_FAST_MUTEX_RECURSIVE) {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 6154, "%s: unexpected result[%#x]\n",
 				"_exfatfs_flush_all_data", result);
 			SCE_DBG_ASSERT(0, 6155);
@@ -4933,15 +4933,15 @@ int sceExfatfsVopUmount(SceExfatfsDrive *drive, int mode)
 	else {
 		SCE_DBG_PRINTF_LEVEL(2, 0, 1690,
 			"%s: _findRootFileSystemEntry for drive[%p] failed[%#x]\n",
-			"sceExfatfsVopUmount", drive, 0x80010013);
-		return 0x80010013;
+			"sceExfatfsVopUmount", drive, SCE_ERROR_ERRNO_ENODEV);
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	fileSystem = &g_sharedResource.fileSystems[mountIndex];
 	if (!mode) {
 		fileCount = getInitializedFileCount(&g_sharedResource);
 #if FW_IS_400
 		result = sceKernelTryLockFastMutex(&fileSystem->drive->fastmutex);
-		if (result != (int)0x80028162) {
+		if (result != SCE_KERNEL_ERROR_FAST_MUTEX_RECURSIVE) {
 			SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 1261, "_used_fd_count",
 				"%s: unexpected result[%#x]\n", "_used_fd_count", result);
 			SCE_DBG_ASSERT_FUNC(0, 1262, "_used_fd_count");
@@ -4958,13 +4958,13 @@ int sceExfatfsVopUmount(SceExfatfsDrive *drive, int mode)
 		}
 		if (!used)
 			return 0;
-		result = 0x80010010;
+		result = SCE_ERROR_ERRNO_EBUSY;
 		goto failed;
 	}
 	if (mode != 1) {
 		SCE_DBG_PRINTF_LEVEL(2, 0, 1681, "%s: unsupported mode[%#x]\n",
 			"sceExfatfsVopUmount", mode);
-		result = 0x80010016;
+		result = SCE_ERROR_ERRNO_EINVAL;
 		goto failed;
 	}
 	mountedDrive = fileSystem->drive;
@@ -5001,7 +5001,7 @@ int sceExfatfsVopUmount(SceExfatfsDrive *drive, int mode)
 	fileCount = getInitializedFileCount(&g_sharedResource);
 #if FW_IS_400
 	result = sceKernelTryLockFastMutex(&fileSystem->drive->fastmutex);
-	if (result != (int)0x80028162) {
+	if (result != SCE_KERNEL_ERROR_FAST_MUTEX_RECURSIVE) {
 		SCE_DBG_PRINTF_LEVEL_FUNC(1, 0, 1400, "_disconnect_all_fd",
 			"%s: unexpected result[%#x]\n", "_disconnect_all_fd", result);
 		SCE_DBG_ASSERT_FUNC(0, 1401, "_disconnect_all_fd");
@@ -5092,7 +5092,7 @@ int exfatfs_get_drive_information(SceExfatfsDrive *drive, void *information,
 	else {
 		SCE_DBG_PRINTF_LEVEL(2, 15, 6257, "%s(): Cannot get mountpoint\n",
 			"exfatfs_get_drive_information");
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 	return _exfatfs_get_devinf(&g_sharedResource.fileSystems[index], information,
 		informationSize, &g_sharedResource);
@@ -5136,7 +5136,7 @@ int exfatfs_get_file_size_limit(SceExfatfsDrive *drive, SceUInt64 *limit)
 	else {
 		SCE_DBG_PRINTF_LEVEL(2, 15, 6269, "%s(): Cannot get mountpoint\n",
 			"exfatfs_get_file_size_limit");
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	}
 	type = g_sharedResource.fileSystems[index].fileSystemType - 1;
 	*limit = type <= 1 ? g_fileSizeLimits[type] : 0;
@@ -5180,7 +5180,7 @@ int exfatfs_set_fake_free(SceExfatfsDrive *drive, SceUInt64 fakeFree)
 	else {
 		SCE_DBG_PRINTF_LEVEL(2, 15, 6283, "%s(): Cannot get mountpoint\n",
 			"exfatfs_set_fake_free");
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	return _exfatfs_set_fake_free(&g_sharedResource.fileSystems[index],
 		&g_sharedResource, fakeFree, &g_sharedResource);
@@ -5224,7 +5224,7 @@ int exfatfs_clear_fake_free(SceExfatfsDrive *drive)
 			goto found;
 		SCE_DBG_PRINTF_LEVEL(2, 15, 6297, "%s(): Cannot get mountpoint\n",
 			"exfatfs_clear_fake_free");
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 found:
 	g_sharedResource.fileSystems[index].fakeFreeClusterCount = 0;
