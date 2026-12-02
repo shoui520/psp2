@@ -175,12 +175,12 @@ int _sceSdifSendCmdCore(SdifContextGlobal *context, SdifCommand *command,
 	if (notify) {
 		secondary = command->secondaryCommand;
 		if (command->callback) {
-			command->errorCode = 0x8032001a;
+			command->errorCode = SCE_SDIF_ERROR_NO_CARD;
 			command->flags |= 0x40000000;
 			command->callback(command);
 		}
 		if (secondary) {
-			secondary->errorCode = 0x8032001a;
+			secondary->errorCode = SCE_SDIF_ERROR_NO_CARD;
 			secondary->flags |= 0x40000000;
 			if (secondary->callback)
 				secondary->callback(secondary);
@@ -189,12 +189,12 @@ int _sceSdifSendCmdCore(SdifContextGlobal *context, SdifCommand *command,
 		     pending = sdifCommandQueuePop(&port->pendingCommands)) {
 			secondary = pending->secondaryCommand;
 			if (pending->callback) {
-				pending->errorCode = 0x8032001a;
+				pending->errorCode = SCE_SDIF_ERROR_NO_CARD;
 				pending->flags |= 0x40000000;
 				pending->callback(pending);
 			}
 			if (secondary) {
-				secondary->errorCode = 0x8032001a;
+				secondary->errorCode = SCE_SDIF_ERROR_NO_CARD;
 				secondary->flags |= 0x40000000;
 				if (secondary->callback)
 					secondary->callback(secondary);
@@ -215,7 +215,7 @@ int _sceSdifSendCmdCore(SdifContextGlobal *context, SdifCommand *command,
 	port->removedPart = NULL;
 	if (port->index != 2)
 		port->registers->clockControl &= ~4;
-	return 0x80320022;
+	return SCE_SDIF_ERROR_POWER_OFF;
 
 ready:
 	responseType = flags & 0xf8;
@@ -311,7 +311,7 @@ void _sceSdifFinalizeCmd(SdifContextGlobal *context)
 	if (command->errorCode != 0)
 		goto nextCommand;
 	if (command->command == 55 && !(command->response[0] & 0x20)) {
-		command->errorCode = 0x80320105;
+		command->errorCode = SCE_SDIF_ERROR_APP_CMD_NOT_ACCEPTED;
 		goto nextCommand;
 	}
 	next = command->secondaryCommand;
@@ -939,7 +939,7 @@ setClock:
 	while (!(registers->clockControl & 2)) {
 		if (--retries == 0) {
 			sdifSpinUnlock(&port->lock, intrState);
-			return 0x80320004;
+			return SCE_SDIF_ERROR_BUS_BUSY;
 		}
 		for (delay = 25000; delay != 0; --delay)
 			;
@@ -1091,25 +1091,25 @@ int sceSdifInterrupt(int interrupt, SdifContextGlobal *context, unsigned int int
 				volatile SdifHostRegisters *recoveryRegisters;
 
 				if (errorStatus & 1)
-					errorCode = 0x80320002;
+					errorCode = SCE_SDIF_ERROR_CMD_TIMEOUT;
 				else if (errorStatus & 2)
-					errorCode = 0x80320007;
+					errorCode = SCE_SDIF_ERROR_CMD_CRC;
 				else if (errorStatus & 4)
-					errorCode = 0x80320008;
+					errorCode = SCE_SDIF_ERROR_CMD_END_BIT;
 				else if (errorStatus & 8)
-					errorCode = 0x80320009;
+					errorCode = SCE_SDIF_ERROR_CMD_INDEX;
 				else if (errorStatus & 0x10)
-					errorCode = 0x80320003;
+					errorCode = SCE_SDIF_ERROR_DATA_TIMEOUT;
 				else if (errorStatus & 0x20)
-					errorCode = 0x8032000a;
+					errorCode = SCE_SDIF_ERROR_DATA_CRC;
 				else if (errorStatus & 0x40)
-					errorCode = 0x8032000b;
+					errorCode = SCE_SDIF_ERROR_DATA_END_BIT;
 				else if (errorStatus & 0x200)
-					errorCode = 0x8032000c;
+					errorCode = SCE_SDIF_ERROR_ADMA;
 				else if (errorStatus & 0x100)
-					errorCode = 0x8032000d;
+					errorCode = SCE_SDIF_ERROR_AUTO_CMD12;
 				else
-					errorCode = 0x8032001d;
+					errorCode = SCE_SDIF_ERROR_HOST_UNKNOWN;
 				command->errorCode = errorCode;
 				command->flags |= 0x40000000;
 				if (command->command != 3 && command->command != 16 &&
@@ -1201,25 +1201,25 @@ int sceSdifInterrupt(int interrupt, SdifContextGlobal *context, unsigned int int
 
 					port->dataCommand = NULL;
 					if (errorStatus & 1)
-						errorCode = 0x80320002;
+						errorCode = SCE_SDIF_ERROR_CMD_TIMEOUT;
 					else if (errorStatus & 2)
-						errorCode = 0x80320007;
+						errorCode = SCE_SDIF_ERROR_CMD_CRC;
 					else if (errorStatus & 4)
-						errorCode = 0x80320008;
+						errorCode = SCE_SDIF_ERROR_CMD_END_BIT;
 					else if (errorStatus & 8)
-						errorCode = 0x80320009;
+						errorCode = SCE_SDIF_ERROR_CMD_INDEX;
 					else if (errorStatus & 0x10)
-						errorCode = 0x80320003;
+						errorCode = SCE_SDIF_ERROR_DATA_TIMEOUT;
 					else if (errorStatus & 0x20)
-						errorCode = 0x8032000a;
+						errorCode = SCE_SDIF_ERROR_DATA_CRC;
 					else if (errorStatus & 0x40)
-						errorCode = 0x8032000b;
+						errorCode = SCE_SDIF_ERROR_DATA_END_BIT;
 					else if (errorStatus & 0x200)
-						errorCode = 0x8032000c;
+						errorCode = SCE_SDIF_ERROR_ADMA;
 					else if (errorStatus & 0x100)
-						errorCode = 0x8032000d;
+						errorCode = SCE_SDIF_ERROR_AUTO_CMD12;
 					else
-						errorCode = 0x8032001d;
+						errorCode = SCE_SDIF_ERROR_HOST_UNKNOWN;
 					command->errorCode = errorCode;
 					command->flags |= 0x40000000;
 					recoveryRegisters = port->registers;
@@ -1337,12 +1337,12 @@ int sceSdifInterrupt(int interrupt, SdifContextGlobal *context, unsigned int int
 			SdifCommand *secondary = command->secondaryCommand;
 
 			if (command->callback) {
-				command->errorCode = 0x8032001a;
+				command->errorCode = SCE_SDIF_ERROR_NO_CARD;
 				command->flags |= 0x40000000;
 				command->callback(port->currentCommand);
 			}
 			if (secondary) {
-				secondary->errorCode = 0x8032001a;
+				secondary->errorCode = SCE_SDIF_ERROR_NO_CARD;
 				secondary->flags |= 0x40000000;
 				if (secondary->callback)
 					secondary->callback(secondary);
@@ -1353,12 +1353,12 @@ int sceSdifInterrupt(int interrupt, SdifContextGlobal *context, unsigned int int
 			SdifCommand *secondary = command->secondaryCommand;
 
 			if (command->callback) {
-				command->errorCode = 0x8032001a;
+				command->errorCode = SCE_SDIF_ERROR_NO_CARD;
 				command->flags |= 0x40000000;
 				command->callback(command);
 			}
 			if (secondary) {
-				secondary->errorCode = 0x8032001a;
+				secondary->errorCode = SCE_SDIF_ERROR_NO_CARD;
 				secondary->flags |= 0x40000000;
 				if (secondary->callback)
 					secondary->callback(secondary);
@@ -1393,7 +1393,7 @@ SDIF_SYNC_STATIC int sceSdifWaitCmdCompletionCore(SdifCommand *command)
 			intrState = sdifSpinLock(&port->lock);
 			current = port->currentCommand;
 			if (current) {
-				current->errorCode = 0x80320021;
+				current->errorCode = SCE_SDIF_ERROR_WAIT_TIMEOUT;
 				current->flags |= 0x40000000;
 				port->currentCommand = NULL;
 			} else {
@@ -1409,7 +1409,7 @@ SDIF_SYNC_STATIC int sceSdifWaitCmdCompletionCore(SdifCommand *command)
 #endif
 			}
 			sdifSpinUnlock(&port->lock, intrState);
-			result = 0x80320021;
+			result = SCE_SDIF_ERROR_WAIT_TIMEOUT;
 			SceDebugForDriver_02B04343(0, SCE_DBGINFO(2648), "0x%x\n", result);
 		}
 	} else
@@ -1422,7 +1422,7 @@ completed:
 #if !SDIF_NSKBL
 checkResult:
 #endif
-	if (result == (int)0x8032000c) {
+	if (result == SCE_SDIF_ERROR_ADMA) {
 		_sceSdifDumpReg(command->context);
 		sceSdifDumpAdmaInfo(command);
 	}
@@ -1457,7 +1457,7 @@ SDIF_SYNC_STATIC int sceSdifSendSyncCmd(SdifContextGlobal *context, SdifCommand 
 		intrState = sdifSpinLock(&port->lock);
 		if (checkCard && (!(port->registers->powerControl & 1) || !port->deviceType)) {
 			sdifSpinUnlock(&port->lock, intrState);
-			result = 0x8032001a;
+			result = SCE_SDIF_ERROR_NO_CARD;
 			break;
 		}
 		if (port->currentCommand) {
@@ -1474,7 +1474,7 @@ SDIF_SYNC_STATIC int sceSdifSendSyncCmd(SdifContextGlobal *context, SdifCommand 
 		if (!completion)
 			completion = command;
 		result = sceSdifWaitCmdCompletionCore(completion);
-		if (result >= 0 || result == (int)0x8032001a)
+		if (result >= 0 || result == SCE_SDIF_ERROR_NO_CARD)
 			break;
 		command->buffer = buffer;
 		command->flags = flags;
@@ -1524,7 +1524,7 @@ int sdifWaitPendingCommand(SdifContextGlobal *context, unsigned int index,
 		command = sdifCommandQueueFind(&context->port.pendingCommands, index);
 	if (!command) {
 		sdifSpinUnlock(lock, intrState);
-		return 0x80320012;
+		return SCE_SDIF_ERROR_INVALID_COMMAND;
 	}
 	eventFlag = sceKernelCreateEventFlag("SceSdif", 0, 0, NULL);
 	if (eventFlag < 0) {
@@ -1629,7 +1629,7 @@ int sdifSendAsyncCommand(SdifContextGlobal *context, SdifCommand *command,
 		return result;
 	}
 	sdifSpinUnlock(lock, intrState);
-	return 0x8032001a;
+	return SCE_SDIF_ERROR_NO_CARD;
 }
 #endif
 
@@ -1838,7 +1838,7 @@ int sdifGetCardStatusError(uint32_t status)
 
 	if (!errors)
 		return errors;
-	return 0x80320100U + __builtin_ctz(errors);
+	return SCE_SDIF_ERROR_CARD_STATUS_BASE + __builtin_ctz(errors);
 }
 
 int SceSdifForDriver_53518827(SdifContextGlobal *context, uint32_t *status)
@@ -1862,7 +1862,7 @@ int SceSdifForDriver_53518827(SdifContextGlobal *context, uint32_t *status)
 		*status = response;
 	errors = response & 0xfdffe008;
 	if (errors) {
-		result = 0x80320100U + __builtin_ctz(errors);
+		result = SCE_SDIF_ERROR_CARD_STATUS_BASE + __builtin_ctz(errors);
 		if (result < 0)
 			return result;
 	}
@@ -1887,7 +1887,7 @@ int sdifSetBlockLength(SdifContextGlobal *context, uint32_t blockLength)
 	response = command->response[0];
 	errors = response & 0xfdffe008;
 	if (errors) {
-		result = 0x80320100U + __builtin_ctz(errors);
+		result = SCE_SDIF_ERROR_CARD_STATUS_BASE + __builtin_ctz(errors);
 		if (result < 0)
 			return result;
 	}
@@ -1903,7 +1903,7 @@ int SceSdifForDriver_3DF7E207(unsigned int index, SdifHostInfo *info)
 	uint16_t hostVersion;
 
 	if (index > 2)
-		return 0x80320001;
+		return SCE_SDIF_ERROR_INVALID_PORT;
 	port = &gSdifContexts[index].port;
 	registers = port->registers;
 	info->registers = registers;
@@ -1929,10 +1929,10 @@ int SceSdifForDriver_76D2B87B(unsigned int index, SdifDeviceInfo *info)
 	uint32_t operationConditions, deviceType;
 
 	if (index > 2)
-		return 0x80320001;
+		return SCE_SDIF_ERROR_INVALID_PORT;
 	port = &gSdifContexts[index].port;
 	if (!port->part)
-		return 0x8032001a;
+		return SCE_SDIF_ERROR_NO_CARD;
 	operationConditions = port->operationConditions;
 	deviceType = port->deviceType;
 	info->relativeCardAddress = port->relativeCardAddress;
@@ -1953,10 +1953,10 @@ int SceSdifForDriver_6CC8E28D(unsigned int index)
 
 	command = (SdifCommand *)(((uintptr_t)command + 63) & ~63U);
 	if (index > 2)
-		return 0x80320001;
+		return SCE_SDIF_ERROR_INVALID_PORT;
 	context = &gSdifContexts[index];
 	if (index != 1)
-		return 0x80320001;
+		return SCE_SDIF_ERROR_INVALID_PORT;
 	port = &context->port;
 	registers = port->registers;
 	if (!sdifIsPolling(port))
@@ -2012,7 +2012,7 @@ restore:
 unlock:
 	if (!sdifIsPolling(port))
 		sceKernelUnlockFastMutex(&port->mutex);
-	return 0x80320020;
+	return SCE_SDIF_ERROR_RESUME_FAILED;
 }
 
 int SceSdifForDriver_B83F7518(unsigned int index, SdifCommandInfo *info)
@@ -2025,14 +2025,14 @@ int SceSdifForDriver_B83F7518(unsigned int index, SdifCommandInfo *info)
 	int result, intrState;
 
 	if (index > 2)
-		return 0x80320001;
+		return SCE_SDIF_ERROR_INVALID_PORT;
 	context = &gSdifContexts[index];
 	port = &context->port;
 	intrState = sdifSpinLock(&port->lock);
 	command = sdifCommandQueuePop(&port->freeCommands);
 	sdifSpinUnlock(&port->lock, intrState);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->flags = info->flags;
 	command->command = info->command;
 	command->argument = info->argument;
@@ -2087,7 +2087,7 @@ release:
 int SceSdifForDriver_475D8E45(unsigned int index)
 {
 	if (index > 2)
-		return 0x80320001;
+		return SCE_SDIF_ERROR_INVALID_PORT;
 	return sdifResetCard(&gSdifContexts[index]);
 }
 

@@ -1,5 +1,6 @@
 /* SceSdif SD card access (Sony source: sd.c). */
 #include "sdif_internal.h"
+#include <kernel/error.h>
 #include <sysmem/debug.h>
 #include <string.h>
 #include <threadmgr/threadmgr.h>
@@ -33,11 +34,11 @@ int SceSdifForDriver_C1271539(unsigned int index, SdifContextPart **part)
 		*part = NULL;
 	context = SceSdifForDriver_DC8F52F8(index);
 	if (!context)
-		return 0x80320013;
+		return SCE_SDIF_ERROR_NOT_INITIALIZED;
 	if (sceSdifReset(context, 2) < 0)
-		return 0x80320015;
+		return SCE_SDIF_ERROR_RESET_FAILED;
 	if (sdifIsCardInserted(context) <= 0)
-		return 0x8032001a;
+		return SCE_SDIF_ERROR_NO_CARD;
 	voltages = context->port.voltages;
 	if (voltages & 0x300000)
 		powerControl = 14;
@@ -48,7 +49,7 @@ int SceSdifForDriver_C1271539(unsigned int index, SdifContextPart **part)
 	else
 		powerControl = 0;
 	if (sdifPowerOn(context, powerControl) < 0)
-		return 0x80320014;
+		return SCE_SDIF_ERROR_POWER_ON_FAILED;
 	sd = &gSdContexts[context->port.index];
 	memset(sd, 0, sizeof(*sd));
 	sd->state = 0;
@@ -58,16 +59,16 @@ int SceSdifForDriver_C1271539(unsigned int index, SdifContextPart **part)
 	context->port.part = NULL;
 	context->port.relativeCardAddress = 0;
 	if (sdifIdentifyCard(context) < 0)
-		return 0x80320016;
+		return SCE_SDIF_ERROR_IDENTIFY_FAILED;
 	if (context->port.deviceType != 2)
-		return 0x80320017;
+		return SCE_SDIF_ERROR_UNEXPECTED_DEVICE;
 	result = sdifReadCid(sd->contextGlobal, sd->info.cid.word);
 	if (result < 0)
 		return result;
 	commandContext = sd->contextGlobal;
 	command = sdifAllocateCommandLocked(commandContext);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->size = sizeof(*command);
 	command->flags = 0x82;
 	command->command = 3;
@@ -82,7 +83,7 @@ int SceSdifForDriver_C1271539(unsigned int index, SdifContextPart **part)
 		commandContext = sd->contextGlobal;
 		command = sdifAllocateCommandLocked(commandContext);
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->size = sizeof(*command);
 		command->flags = 0x82;
 		command->command = 3;
@@ -100,7 +101,7 @@ int SceSdifForDriver_C1271539(unsigned int index, SdifContextPart **part)
 	commandContext = sd->contextGlobal;
 	command = sdifAllocateCommandLocked(commandContext);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->size = sizeof(*command);
 	command->flags = 0x13;
 	command->command = 42;
@@ -115,7 +116,7 @@ int SceSdifForDriver_C1271539(unsigned int index, SdifContextPart **part)
 	commandContext = sd->contextGlobal;
 	command = sdifAllocateCommandLocked(commandContext);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->size = sizeof(*command);
 	command->buffer = buffer;
 	command->flags = 0x114;
@@ -203,7 +204,7 @@ int SceSdifForDriver_C1271539(unsigned int index, SdifContextPart **part)
 		if (context->port.operationConditions & 0x40000000)
 			sd->state |= 1;
 	} else {
-		return 0x80320013;
+		return SCE_SDIF_ERROR_NOT_INITIALIZED;
 	}
 	parameters->capacity = (uint64_t)parameters->blockCount << parameters->readBlockLength;
 	if (parameters->capacity > 0x20000000000ULL)
@@ -211,7 +212,7 @@ int SceSdifForDriver_C1271539(unsigned int index, SdifContextPart **part)
 	commandContext = sd->contextGlobal;
 	command = sdifAllocateCommandLocked(commandContext);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->size = sizeof(*command);
 	command->buffer = &sd->info.scr;
 	command->flags = 0x114;
@@ -241,7 +242,7 @@ int SceSdifForDriver_C1271539(unsigned int index, SdifContextPart **part)
 		commandContext = sd->contextGlobal;
 		command = sdifAllocateCommandLocked(commandContext);
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->blockSize = 64;
 		command->buffer = buffer;
 		command->blockCount = 0;
@@ -263,7 +264,7 @@ int SceSdifForDriver_C1271539(unsigned int index, SdifContextPart **part)
 		commandContext = sd->contextGlobal;
 		command = sdifAllocateCommandLocked(commandContext);
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->blockSize = 64;
 		command->buffer = buffer;
 		command->blockCount = 0;
@@ -294,7 +295,7 @@ busWidth:
 		commandContext = sd->contextGlobal;
 		command = sdifAllocateCommandLocked(commandContext);
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->buffer = NULL;
 		command->size = sizeof(*command);
 		command->flags = 0x13;
@@ -345,15 +346,15 @@ int SceSdifForDriver_35BA9DF8(unsigned int index, SceUID callback)
 	int byteAddressed;
 
 	if (!context)
-		return 0x80320001;
+		return SCE_SDIF_ERROR_INVALID_PORT;
 	sd = context->port.part;
 	if (!sd)
-		return 0x80320013;
+		return SCE_SDIF_ERROR_NOT_INITIALIZED;
 	if (context->port.deviceType != 2)
-		return 0x80320017;
+		return SCE_SDIF_ERROR_UNEXPECTED_DEVICE;
 	parameters = &sd->parameters;
 	if (!(parameters->commandClasses & 0x20) || parameters->csdStructure > 1)
-		return 0x80320013;
+		return SCE_SDIF_ERROR_NOT_INITIALIZED;
 	if (parameters->eraseSize && parameters->eraseTimeout) {
 		timeout = 2700 - 1000 * parameters->eraseOffset;
 		groups = 1;
@@ -375,7 +376,7 @@ int SceSdifForDriver_35BA9DF8(unsigned int index, SceUID callback)
 	command = sdifAllocateCommandLocked(context);
 	if (!command) {
 		sdifUnlockPort(context);
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	}
 	blockCount = parameters->blockCount;
 	remaining = blockCount;
@@ -420,7 +421,7 @@ int SceSdifForDriver_35BA9DF8(unsigned int index, SceUID callback)
 
 				if (total)
 					progress = (uint32_t)(100ULL * (total - remaining) / total) | 0x640000;
-				if (sceKernelNotifyCallback(callback, progress) == (int)0x800280a1)
+				if (sceKernelNotifyCallback(callback, progress) == SCE_KERNEL_ERROR_UNKNOWN_CALLBACK_ID)
 					callback = -1;
 			}
 			if (!remaining)
@@ -439,7 +440,7 @@ int SceSdifForDriver_FD9E5CFA(unsigned int index)
 
 	if (context)
 		return sdifIsCardInserted(context) > 0;
-	return 0x80320013;
+	return SCE_SDIF_ERROR_NOT_INITIALIZED;
 }
 
 int SceSdifForDriver_AF702FE7(SdifContextPart *sd, uint32_t blockLength)
@@ -462,11 +463,11 @@ int SceSdifForDriver_B9593652(SdifContextPart *sd, uint32_t sector,
 	int result;
 
 	if (!buffer || !sd || !count)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	context = sd->contextGlobal;
 	command = sdifAllocateCommandLocked(context);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	state = sd->state;
 	if (count == 1) {
 		command->flags = 0x514;
@@ -506,13 +507,13 @@ int sceSdWriteSectorInternal(SdifContextPart *sd, uint32_t sector,
 	int result;
 
 	if (!buffer || !sd || !count)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	if (sd->writeProtected)
-		return 0x8032001c;
+		return SCE_SDIF_ERROR_WRITE_PROTECTED;
 	context = sd->contextGlobal;
 	command = sdifAllocateCommandLocked(context);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	if (count == 1) {
 		command->flags = 0x614;
 		command->command = 24;
@@ -553,18 +554,18 @@ int SceSdifForDriver_0203ECDC(SdifContextPart *sd, uint32_t sector,
 	int result;
 
 	if (!count || !sd)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	maximumCount = 16 * (4096U / sd->blockLength);
 	for (;;) {
 		transferCount = count;
 		if (transferCount >= maximumCount)
 			transferCount = maximumCount;
 		if (sd->writeProtected)
-			return 0x8032001c;
+			return SCE_SDIF_ERROR_WRITE_PROTECTED;
 		context = sd->contextGlobal;
 		command = sdifAllocateCommandLocked(context);
 		if (!command) {
-			result = 0x80320011;
+			result = SCE_SDIF_ERROR_COMMAND_ALLOC;
 			goto retry;
 		}
 		command->flags = transferCount == 1 ? 0x614 : 0xe14;
@@ -593,7 +594,7 @@ int SceSdifForDriver_0203ECDC(SdifContextPart *sd, uint32_t sector,
 			}
 		}
 		sdifFreeCommandLocked(context, command);
-		if (result != (int)0x80320011)
+		if (result != SCE_SDIF_ERROR_COMMAND_ALLOC)
 			return result;
 retry:
 		if (!count)
@@ -609,7 +610,7 @@ int SceSdifForDriver_E091BA2E(SdifContextPart *sd, uint32_t sector,
 	if (count)
 		invalid = sd == NULL;
 	if (invalid || !writeProtected)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	if (sd->writeProtected) {
 		*writeProtected = 1;
 		return 0;

@@ -38,15 +38,15 @@ void sdifCompleteIoCommand(SdifCommand *command)
 		status = command->response[0];
 		if (!result.errorCode) {
 			if (status & 0x8000)
-				result.errorCode = 0x80320154;
+				result.errorCode = SCE_SDIF_ERROR_SDIO_CRC;
 			else if (status & 0x4000)
-				result.errorCode = 0x80320153;
+				result.errorCode = SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 			else if (status & 0x800)
-				result.errorCode = 0x80320152;
+				result.errorCode = SCE_SDIF_ERROR_SDIO_GENERAL;
 			else if (status & 0x200)
-				result.errorCode = 0x80320151;
+				result.errorCode = SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 			else if (status & 0x100)
-				result.errorCode = 0x80320150;
+				result.errorCode = SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 		}
 		result.index = command->ioTransfer.index;
 		result.argument = command->ioTransfer.argument;
@@ -69,7 +69,7 @@ int sdifIoReadWriteDirect(SdifContextGlobal *context, uint32_t address,
 	int result;
 
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->buffer = NULL;
 	command->size = sizeof(*command);
 	command->flags = 0x63;
@@ -82,23 +82,23 @@ int sdifIoReadWriteDirect(SdifContextGlobal *context, uint32_t address,
 	status = command->response[0];
 	if (status & 0x8000) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320154;
+		return SCE_SDIF_ERROR_SDIO_CRC;
 	}
 	if (status & 0x4000) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320153;
+		return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 	}
 	if (status & 0x800) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320152;
+		return SCE_SDIF_ERROR_SDIO_GENERAL;
 	}
 	if (status & 0x200) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320151;
+		return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 	}
 	if (status & 0x100) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320150;
+		return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 	}
 	result = (uint8_t)status;
 done:
@@ -118,7 +118,7 @@ int sdifIoReadWriteExtended(SdifSdioContext *sdio, int number, uint32_t address,
 	int result;
 
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	if (size >> 16)
 		length = (uint16_t)size * (size >> 16);
 	blockSize = function->blockSize;
@@ -153,7 +153,7 @@ int sdifIoReadWriteExtended(SdifSdioContext *sdio, int number, uint32_t address,
 			argument = (address & 0x1ffff) << 9;
 			if (!secondary) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320011;
+				return SCE_SDIF_ERROR_COMMAND_ALLOC;
 			}
 			if (!(flags & 2))
 				argument = ((transferred + address) & 0x1ffff) << 9;
@@ -186,27 +186,27 @@ int sdifIoReadWriteExtended(SdifSdioContext *sdio, int number, uint32_t address,
 decodeStatus:
 	sdifFreeCommandLocked(context, command);
 	if (status & 0x8000)
-		return 0x80320154;
+		return SCE_SDIF_ERROR_SDIO_CRC;
 	if (status & 0x4000)
-		return 0x80320153;
+		return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 	if (status & 0x800)
-		return 0x80320152;
+		return SCE_SDIF_ERROR_SDIO_GENERAL;
 	if (status & 0x200)
-		return 0x80320151;
+		return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 	if (status & 0x100)
-		return 0x80320150;
+		return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 	if (!secondary)
 		return 0;
 	if (secondaryStatus & 0x8000)
-		return 0x80320154;
+		return SCE_SDIF_ERROR_SDIO_CRC;
 	if (secondaryStatus & 0x4000)
-		return 0x80320153;
+		return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 	if (secondaryStatus & 0x800)
-		return 0x80320152;
+		return SCE_SDIF_ERROR_SDIO_GENERAL;
 	if (secondaryStatus & 0x200)
-		return 0x80320151;
+		return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 	if (secondaryStatus & 0x100)
-		return 0x80320150;
+		return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 	return 0;
 commandError:
 	sdifFreeCommandLocked(context, command);
@@ -254,7 +254,7 @@ int sdifReadIoCis(SdifSdioContext *sdio, uint8_t *cis, uint32_t address)
 		break;
 	}
 	if (length > 256)
-		return 0x80320016;
+		return SCE_SDIF_ERROR_IDENTIFY_FAILED;
 	cursor = address;
 	position = 0;
 	while (position < length) {
@@ -367,7 +367,7 @@ int SceSdifForDriver_55BAEB2D(SdifSdioFunction *function)
 	int result;
 
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->buffer = NULL;
 	command->size = sizeof(*command);
 	command->flags = 0x63;
@@ -381,23 +381,23 @@ int SceSdifForDriver_55BAEB2D(SdifSdioFunction *function)
 	status = command->response[0];
 	if (status & 0x8000) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320154;
+		return SCE_SDIF_ERROR_SDIO_CRC;
 	}
 	if (status & 0x4000) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320153;
+		return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 	}
 	if (status & 0x800) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320152;
+		return SCE_SDIF_ERROR_SDIO_GENERAL;
 	}
 	if (status & 0x200) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320151;
+		return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 	}
 	if (status & 0x100) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320150;
+		return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 	}
 	sdifFreeCommandLocked(context, command);
 	return !!((1 << function->number) & (uint8_t)status);
@@ -415,7 +415,7 @@ int SceSdifForDriver_FE6F3E7B(SdifSdioFunction *function)
 	context = function->context->contextGlobal;
 	command = sdifAllocateCommandLocked(context);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->buffer = NULL;
 	command->size = sizeof(*command);
 	command->flags = 0x63;
@@ -429,23 +429,23 @@ int SceSdifForDriver_FE6F3E7B(SdifSdioFunction *function)
 	status = command->response[0];
 	if (status & 0x8000) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320154;
+		return SCE_SDIF_ERROR_SDIO_CRC;
 	}
 	if (status & 0x4000) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320153;
+		return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 	}
 	if (status & 0x800) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320152;
+		return SCE_SDIF_ERROR_SDIO_GENERAL;
 	}
 	if (status & 0x200) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320151;
+		return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 	}
 	if (status & 0x100) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320150;
+		return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 	}
 	sdifFreeCommandLocked(context, command);
 	return !!((uint8_t)status & (1 << function->number));
@@ -463,7 +463,7 @@ int SceSdifForDriver_F1A24EDD(SdifSdioFunction *function)
 	context = function->context->contextGlobal;
 	command = sdifAllocateCommandLocked(context);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->buffer = NULL;
 	command->size = sizeof(*command);
 	command->flags = 0x63;
@@ -477,23 +477,23 @@ int SceSdifForDriver_F1A24EDD(SdifSdioFunction *function)
 	status = command->response[0];
 	if (status & 0x8000) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320154;
+		return SCE_SDIF_ERROR_SDIO_CRC;
 	}
 	if (status & 0x4000) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320153;
+		return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 	}
 	if (status & 0x800) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320152;
+		return SCE_SDIF_ERROR_SDIO_GENERAL;
 	}
 	if (status & 0x200) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320151;
+		return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 	}
 	if (status & 0x100) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320150;
+		return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 	}
 	sdifFreeCommandLocked(context, command);
 	return !!((uint8_t)status & (1 << function->number));
@@ -518,7 +518,7 @@ int sceSdioRead(SdifSdioFunction *function, uint32_t address,
 			SdifCommand *command = sdifAllocateCommandLocked(context);
 
 			if (!command)
-				return 0x80320011;
+				return SCE_SDIF_ERROR_COMMAND_ALLOC;
 			command->buffer = NULL;
 			command->size = sizeof(*command);
 			command->flags = 0x63;
@@ -534,23 +534,23 @@ int sceSdioRead(SdifSdioFunction *function, uint32_t address,
 			result = (uint8_t)status;
 			if (status & 0x8000) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320154;
+				return SCE_SDIF_ERROR_SDIO_CRC;
 			}
 			if (status & 0x4000) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320153;
+				return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 			}
 			if (status & 0x800) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320152;
+				return SCE_SDIF_ERROR_SDIO_GENERAL;
 			}
 			if (status & 0x200) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320151;
+				return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 			}
 			if (status & 0x100) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320150;
+				return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 			}
 			sdifFreeCommandLocked(context, command);
 			*buffer++ = result;
@@ -589,7 +589,7 @@ int sceSdioWrite(SdifSdioFunction *function, uint32_t address,
 			context = sdio->contextGlobal;
 			command = sdifAllocateCommandLocked(context);
 			if (!command)
-				return 0x80320011;
+				return SCE_SDIF_ERROR_COMMAND_ALLOC;
 			command->buffer = NULL;
 			command->size = sizeof(*command);
 			command->flags = 0x63;
@@ -604,23 +604,23 @@ int sceSdioWrite(SdifSdioFunction *function, uint32_t address,
 			status = command->response[0];
 			if (status & 0x8000) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320154;
+				return SCE_SDIF_ERROR_SDIO_CRC;
 			}
 			if (status & 0x4000) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320153;
+				return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 			}
 			if (status & 0x800) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320152;
+				return SCE_SDIF_ERROR_SDIO_GENERAL;
 			}
 			if (status & 0x200) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320151;
+				return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 			}
 			if (status & 0x100) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320150;
+				return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 			}
 			sdifFreeCommandLocked(context, command);
 			if (cursor == end)
@@ -642,11 +642,11 @@ int SceSdifForDriver_3B6AB29E(SdifSdioFunction *function,
 
 	if (!transfer || !function || !transfer->completion ||
 	    !transfer->buffer || (transfer->flags & 1))
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	context = function->context->contextGlobal;
 	command = sdifAllocateCommandLocked(context);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	blockSize = function->blockSize;
 	length = transfer->length;
 	fixedAddress = !!(transfer->flags & 2);
@@ -679,7 +679,7 @@ int SceSdifForDriver_3B6AB29E(SdifSdioFunction *function,
 			secondary = sdifAllocateCommandLocked(context);
 			if (!secondary) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320011;
+				return SCE_SDIF_ERROR_COMMAND_ALLOC;
 			}
 			address = transfer->address;
 			if (!fixedAddress)
@@ -724,11 +724,11 @@ int SceSdifForDriver_855C95E1(SdifSdioFunction *function,
 
 	if (!transfer || !function || !transfer->completion ||
 	    !transfer->buffer || (transfer->flags & 1))
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	context = function->context->contextGlobal;
 	command = sdifAllocateCommandLocked(context);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	blockSize = function->blockSize;
 	length = transfer->length;
 	fixedAddress = !!(transfer->flags & 2);
@@ -761,7 +761,7 @@ int SceSdifForDriver_855C95E1(SdifSdioFunction *function,
 			secondary = sdifAllocateCommandLocked(context);
 			if (!secondary) {
 				sdifFreeCommandLocked(context, command);
-				return 0x80320011;
+				return SCE_SDIF_ERROR_COMMAND_ALLOC;
 			}
 			address = transfer->address;
 			if (!fixedAddress)
@@ -798,7 +798,7 @@ int SceSdifForDriver_855C95E1(SdifSdioFunction *function,
 
 int SceSdifForDriver_235AD556(void)
 {
-	return 0x8032000f;
+	return SCE_SDIF_ERROR_NOT_SUPPORTED;
 }
 
 int SceSdifForDriver_0F157F49(SdifSdioFunction *function, uint32_t index)
@@ -807,7 +807,7 @@ int SceSdifForDriver_0F157F49(SdifSdioFunction *function, uint32_t index)
 
 	command = sdifRemovePendingCommand(function->context->contextGlobal, index);
 	if (!command)
-		return 0x80320012;
+		return SCE_SDIF_ERROR_INVALID_COMMAND;
 	sdifFreeCommandLocked(function->context->contextGlobal, command);
 	secondary = command->secondaryCommand;
 	if (secondary)
@@ -850,7 +850,7 @@ int SceSdifForDriver_D3C1E2B6(SdifSdioFunction *function, uint32_t offset,
 
 	if (!buffer || !function || size - 1 > 255 || offset > 256 ||
 	    offset - 1 + size > 256)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	end = buffer + size;
 	if (buffer >= end)
 		return 0;
@@ -861,7 +861,7 @@ int SceSdifForDriver_D3C1E2B6(SdifSdioFunction *function, uint32_t offset,
 		SdifCommand *command = sdifAllocateCommandLocked(context);
 
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->argument = (address & 0x1ffff) << 9;
 		command->size = sizeof(*command);
 		command->flags = 0x63;
@@ -876,23 +876,23 @@ int SceSdifForDriver_D3C1E2B6(SdifSdioFunction *function, uint32_t offset,
 		result = (uint8_t)status;
 		if (status & 0x8000) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320154;
+			return SCE_SDIF_ERROR_SDIO_CRC;
 		}
 		if (status & 0x4000) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320153;
+			return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 		}
 		if (status & 0x800) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320152;
+			return SCE_SDIF_ERROR_SDIO_GENERAL;
 		}
 		if (status & 0x200) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320151;
+			return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 		}
 		if (status & 0x100) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320150;
+			return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 		}
 		sdifFreeCommandLocked(context, command);
 		*buffer++ = result;
@@ -912,7 +912,7 @@ int SceSdifForDriver_5BAC6E70(SdifSdioFunction *function, uint32_t offset,
 
 	if (!buffer || !function || size - 1 > 255 || offset > 256 ||
 	    offset - 1 + size > 256)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	end = buffer + size;
 	address = offset + (function->number << 8);
 	if (buffer >= end)
@@ -926,7 +926,7 @@ int SceSdifForDriver_5BAC6E70(SdifSdioFunction *function, uint32_t offset,
 		command = sdifAllocateCommandLocked(context);
 		data |= ((address++ & 0x1ffff) << 9) | 0x80000000;
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->argument = data;
 		command->size = sizeof(*command);
 		command->flags = 0x63;
@@ -940,23 +940,23 @@ int SceSdifForDriver_5BAC6E70(SdifSdioFunction *function, uint32_t offset,
 		status = command->response[0];
 		if (status & 0x8000) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320154;
+			return SCE_SDIF_ERROR_SDIO_CRC;
 		}
 		if (status & 0x4000) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320153;
+			return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 		}
 		if (status & 0x800) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320152;
+			return SCE_SDIF_ERROR_SDIO_GENERAL;
 		}
 		if (status & 0x200) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320151;
+			return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 		}
 		if (status & 0x100) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320150;
+			return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 		}
 		sdifFreeCommandLocked(context, command);
 		if (++buffer == end)
@@ -968,7 +968,7 @@ int SceSdifForDriver_180E7395(SdifSdioFunction *function, void *buffer,
 			    uint32_t size)
 {
 	if (!buffer || !function || size > 256)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	if (!function->cisLength)
 		sdifReadIoFunctionCis(function->context, function->number);
 	memcpy(buffer, function->cis, size);
@@ -978,7 +978,7 @@ int SceSdifForDriver_180E7395(SdifSdioFunction *function, void *buffer,
 int SceSdifForDriver_1847B18C(SdifSdioFunction *function)
 {
 	if (!function)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	if (!function->cisLength)
 		sdifReadIoFunctionCis(function->context, function->number);
 	return function->cisLength;
@@ -989,7 +989,7 @@ int SceSdifForDriver_01E8EB6C(SdifSdioContext *sdio, void *buffer, uint32_t size
 	int high, middle, low, length;
 
 	if (!buffer || !sdio || size > 256)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	if (!sdio->commonCisLength) {
 		high = sdifIoReadWriteDirect(sdio->contextGlobal, 11, 0, 0);
 		if (high < 0)
@@ -1016,7 +1016,7 @@ int SceSdifForDriver_763F1075(SdifSdioContext *sdio)
 	int high, middle, low, length;
 
 	if (!sdio)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	if (sdio->commonCisLength)
 		return sdio->commonCisLength;
 	high = sdifIoReadWriteDirect(sdio->contextGlobal, 11, 0, 0);
@@ -1045,7 +1045,7 @@ int SceSdifForDriver_DECE963B(SdifSdioContext *sdio, uint32_t offset,
 
 	if (!buffer || !sdio || size - 1 > 255 || offset > 255 ||
 	    offset - 1 + size > 255)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	end = buffer + size;
 	if (buffer >= end)
 		return 0;
@@ -1054,7 +1054,7 @@ int SceSdifForDriver_DECE963B(SdifSdioContext *sdio, uint32_t offset,
 		SdifCommand *command = sdifAllocateCommandLocked(context);
 
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->argument = (address & 0x1ffff) << 9;
 		command->size = sizeof(*command);
 		command->flags = 0x63;
@@ -1069,23 +1069,23 @@ int SceSdifForDriver_DECE963B(SdifSdioContext *sdio, uint32_t offset,
 		result = (uint8_t)status;
 		if (status & 0x8000) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320154;
+			return SCE_SDIF_ERROR_SDIO_CRC;
 		}
 		if (status & 0x4000) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320153;
+			return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 		}
 		if (status & 0x800) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320152;
+			return SCE_SDIF_ERROR_SDIO_GENERAL;
 		}
 		if (status & 0x200) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320151;
+			return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 		}
 		if (status & 0x100) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320150;
+			return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 		}
 		sdifFreeCommandLocked(context, command);
 		*buffer++ = result;
@@ -1104,7 +1104,7 @@ int SceSdifForDriver_5D65E66B(SdifSdioContext *sdio, uint32_t offset,
 
 	if (!buffer || !sdio || size - 1 > 255 || offset > 255 ||
 	    offset - 1 + size > 255)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	end = buffer + size;
 	if (buffer >= end)
 		return 0;
@@ -1116,7 +1116,7 @@ int SceSdifForDriver_5D65E66B(SdifSdioContext *sdio, uint32_t offset,
 		command = sdifAllocateCommandLocked(context);
 		data |= ((address++ & 0x1ffff) << 9) | 0x80000000;
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->argument = data;
 		command->size = sizeof(*command);
 		command->flags = 0x63;
@@ -1130,23 +1130,23 @@ int SceSdifForDriver_5D65E66B(SdifSdioContext *sdio, uint32_t offset,
 		status = command->response[0];
 		if (status & 0x8000) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320154;
+			return SCE_SDIF_ERROR_SDIO_CRC;
 		}
 		if (status & 0x4000) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320153;
+			return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 		}
 		if (status & 0x800) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320152;
+			return SCE_SDIF_ERROR_SDIO_GENERAL;
 		}
 		if (status & 0x200) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320151;
+			return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 		}
 		if (status & 0x100) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320150;
+			return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 		}
 		sdifFreeCommandLocked(context, command);
 		if (++buffer == end)
@@ -1229,11 +1229,11 @@ int sceSdioChangeBusSpeed(SdifSdioContext *sdio, unsigned int mode)
 	if (!highSpeed)
 		return sdifSetClock(sdio->contextGlobal, frequency, highSpeed);
 	if (!sdio)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	context = sdio->contextGlobal;
 	command = sdifAllocateCommandLocked(context);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->buffer = NULL;
 	command->size = sizeof(*command);
 	command->flags = 0x63;
@@ -1247,33 +1247,33 @@ int sceSdioChangeBusSpeed(SdifSdioContext *sdio, unsigned int mode)
 	status = command->response[0];
 	if (status & 0x8000) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320154;
+		return SCE_SDIF_ERROR_SDIO_CRC;
 	}
 	if (status & 0x4000) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320153;
+		return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 	}
 	if (status & 0x800) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320152;
+		return SCE_SDIF_ERROR_SDIO_GENERAL;
 	}
 	if (status & 0x200) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320151;
+		return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 	}
 	if (status & 0x100) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320150;
+		return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 	}
 	value = status;
 	sdifFreeCommandLocked(context, command);
 	if (!(value & 1))
-		return 0x80320013;
+		return SCE_SDIF_ERROR_NOT_INITIALIZED;
 	context = sdio->contextGlobal;
 	value |= 2;
 	command = sdifAllocateCommandLocked(context);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->size = sizeof(*command);
 	command->flags = 0x63;
 	command->command = 52;
@@ -1287,23 +1287,23 @@ int sceSdioChangeBusSpeed(SdifSdioContext *sdio, unsigned int mode)
 	status = command->response[0];
 	if (status & 0x8000) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320154;
+		return SCE_SDIF_ERROR_SDIO_CRC;
 	}
 	if (status & 0x4000) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320153;
+		return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 	}
 	if (status & 0x800) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320152;
+		return SCE_SDIF_ERROR_SDIO_GENERAL;
 	}
 	if (status & 0x200) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320151;
+		return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 	}
 	if (status & 0x100) {
 		sdifFreeCommandLocked(context, command);
-		return 0x80320150;
+		return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 	}
 	sdifFreeCommandLocked(context, command);
 	return sdifSetClock(sdio->contextGlobal, frequency, highSpeed);
@@ -1323,15 +1323,15 @@ int SceSdifForDriver_AABAA0F0(unsigned int index, SdifSdioContext **part)
 	int result, high, middle, low, resumed;
 
 	if (!context) {
-		result = 0x80320013;
+		result = SCE_SDIF_ERROR_NOT_INITIALIZED;
 		goto fail;
 	}
 	if (sceSdifReset(context, 2) < 0) {
-		result = 0x80320015;
+		result = SCE_SDIF_ERROR_RESET_FAILED;
 		goto fail;
 	}
 	if (sdifIsCardInserted(context) <= 0) {
-		result = 0x8032001a;
+		result = SCE_SDIF_ERROR_NO_CARD;
 		goto fail;
 	}
 	voltages = context->port.voltages;
@@ -1344,7 +1344,7 @@ int SceSdifForDriver_AABAA0F0(unsigned int index, SdifSdioContext **part)
 	else
 		powerControl = 0;
 	if (sdifPowerOn(context, powerControl) < 0) {
-		result = 0x80320014;
+		result = SCE_SDIF_ERROR_POWER_ON_FAILED;
 		goto fail;
 	}
 	sdifDelay(context, 20000);
@@ -1376,11 +1376,11 @@ int SceSdifForDriver_AABAA0F0(unsigned int index, SdifSdioContext **part)
 	context->port.part = NULL;
 	context->port.relativeCardAddress = 0;
 	if (sdifIdentifyCard(context) < 0) {
-		result = 0x80320016;
+		result = SCE_SDIF_ERROR_IDENTIFY_FAILED;
 		goto fail;
 	}
 	if (context->port.deviceType != 3) {
-		result = 0x80320017;
+		result = SCE_SDIF_ERROR_UNEXPECTED_DEVICE;
 		goto fail;
 	}
 	sdio->functionCount = (context->port.operationConditions >> 28) & 7;
@@ -1397,7 +1397,7 @@ assignAddress:
 	commandContext = sdio->contextGlobal;
 	command = sdifAllocateCommandLocked(commandContext);
 	if (!command) {
-		result = 0x80320011;
+		result = SCE_SDIF_ERROR_COMMAND_ALLOC;
 		goto fail;
 	}
 	command->size = sizeof(*command);
@@ -1415,7 +1415,7 @@ assignAddress:
 		commandContext = sdio->contextGlobal;
 		command = sdifAllocateCommandLocked(commandContext);
 		if (!command) {
-			result = 0x80320011;
+			result = SCE_SDIF_ERROR_COMMAND_ALLOC;
 			goto fail;
 		}
 		command->size = sizeof(*command);
@@ -1625,7 +1625,7 @@ success:
 	*part = sdio;
 	return 0;
 badCommonCis:
-	result = 0x8032001f;
+	result = SCE_SDIF_ERROR_INVALID_CIS;
 fail:
 	*part = NULL;
 	return result;
@@ -1650,7 +1650,7 @@ int sceSdioSetBlockLen(SdifSdioFunction *function, unsigned int size)
 	int result;
 
 	if (function->maximumBlockSize < size)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	sdio = function->context;
 	address = (function->number << 8) + 16;
 	end = address + sizeof(blockSize);
@@ -1660,7 +1660,7 @@ int sceSdioSetBlockLen(SdifSdioFunction *function, unsigned int size)
 		command = sdifAllocateCommandLocked(context);
 		status = data | ((address++ & 0x1ffff) << 9) | 0x80000000;
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->size = sizeof(*command);
 		command->flags = 0x63;
 		command->command = 52;
@@ -1674,23 +1674,23 @@ int sceSdioSetBlockLen(SdifSdioFunction *function, unsigned int size)
 		status = command->response[0];
 		if (status & 0x8000) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320154;
+			return SCE_SDIF_ERROR_SDIO_CRC;
 		}
 		if (status & 0x4000) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320153;
+			return SCE_SDIF_ERROR_SDIO_ILLEGAL_CMD;
 		}
 		if (status & 0x800) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320152;
+			return SCE_SDIF_ERROR_SDIO_GENERAL;
 		}
 		if (status & 0x200) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320151;
+			return SCE_SDIF_ERROR_SDIO_FUNCTION_NUMBER;
 		}
 		if (status & 0x100) {
 			sdifFreeCommandLocked(context, command);
-			return 0x80320150;
+			return SCE_SDIF_ERROR_SDIO_OUT_OF_RANGE;
 		}
 		sdifFreeCommandLocked(context, command);
 		if (address == end) {

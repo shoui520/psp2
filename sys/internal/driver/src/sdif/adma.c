@@ -27,7 +27,7 @@ int setAdmaDescriptorsForAlignedData(SdifCommand *command)
 		command->trailingLength = 0;
 		command->descriptors = command->defaultDescriptors;
 		if (!remaining)
-			return 0x8032000e;
+			return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 		entries = 0;
 		do {
 			chunk = remaining >= 4096 ? 4096 : remaining;
@@ -48,12 +48,12 @@ int setAdmaDescriptorsForAlignedData(SdifCommand *command)
 	}
 	buffer = (uintptr_t)command->buffer;
 	if (buffer & 3)
-		return 0x8032001b;
+		return SCE_SDIF_ERROR_UNALIGNED_BUFFER;
 	total = command->blockSize;
 	if (command->blockCount)
 		total *= command->blockCount;
 	if ((command->flags & 0x100200) == 0x100000 && ((buffer | total) & 63))
-		return 0x8032001e;
+		return SCE_SDIF_ERROR_UNALIGNED_DMA;
 	command->alignedLength = total;
 	if (buffer & 63) {
 		leading = 64 - (buffer & 63);
@@ -185,7 +185,7 @@ countedRange:
 			SCE_DBG_PRINTF_FUNC(0, 391, "allocateAdmaDescriptorArea",
 				"%s %d Ex ADMA desc area is too large:%d\n",
 				"allocateAdmaDescriptorArea", 391, bytes);
-			return 0x8032000e;
+			return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 		}
 		if (command->flags & 0x100000) {
 			SCE_DBG_PRINTF_FUNC(0, 403, "allocateAdmaDescriptorArea",

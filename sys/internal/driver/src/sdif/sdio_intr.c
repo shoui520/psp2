@@ -10,7 +10,7 @@ void sdifCompleteFunctionMaskWrite(SdifCommand *command)
 
 	sdifFreeCommand(context, command);
 	registers = context->port.registers;
-	if ((uint32_t)errorCode == 0x8032001a) {
+	if ((uint32_t)errorCode == SCE_SDIF_ERROR_NO_CARD) {
 		context->port.pendingFunctions = 0;
 		context->port.interruptDispatchPending = 0;
 	} else {
@@ -43,7 +43,7 @@ void sdifCompleteFunctionMaskRead(SdifCommand *command)
 	port->interruptFunctions = command->response[0];
 	errorCode = command->errorCode;
 	sdifFreeCommand(context, command);
-	if (errorCode == (int)0x8032001a || !sdio) {
+	if (errorCode == SCE_SDIF_ERROR_NO_CARD || !sdio) {
 		registers = port->registers;
 		port->pendingFunctions = 0;
 		port->interruptDispatchPending = 0;
@@ -157,10 +157,10 @@ int sdifEnableFunctionInterrupt(SdifContextGlobal *context, int function)
 		mask |= 1;
 	context->port.enabledFunctions = mask;
 	if (!context->port.deviceType)
-		return 0x8032001a;
+		return SCE_SDIF_ERROR_NO_CARD;
 	command = sdifAllocateCommand(context);
 	if (!command)
-		return 0x80320010;
+		return SCE_SDIF_ERROR_NO_COMMAND_SLOT;
 	command->argument = mask | 0x80000800;
 	command->callback = sdifCompleteFunctionEnable;
 	command->context = context;
@@ -183,10 +183,10 @@ int sdifDisableFunctionInterrupt(SdifContextGlobal *context, int function)
 		mask |= 1;
 	context->port.enabledFunctions = mask;
 	if (!context->port.deviceType)
-		return 0x8032001a;
+		return SCE_SDIF_ERROR_NO_CARD;
 	command = sdifAllocateCommand(context);
 	if (!command)
-		return 0x80320010;
+		return SCE_SDIF_ERROR_NO_COMMAND_SLOT;
 	command->argument = mask | 0x80000800;
 	command->callback = sdifCompleteFunctionDisable;
 	command->context = context;

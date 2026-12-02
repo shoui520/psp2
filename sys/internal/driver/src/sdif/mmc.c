@@ -118,7 +118,7 @@ int sceMmcSetupPartitionAccess(SdifMmcContext *part, unsigned int sector,
 	TRY_MMC_PARTITION(7);
 	TRY_MMC_PARTITION(8);
 #undef TRY_MMC_PARTITION
-	return 0x8032000e;
+	return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 
 selected:
 	accessType = partition->accessType;
@@ -148,7 +148,7 @@ selected:
 		}
 		sdifFreeCommandLocked(context, command);
 	} else {
-		result = 0x80320011;
+		result = SCE_SDIF_ERROR_COMMAND_ALLOC;
 	}
 	SceDebugForDriver_02B04343(0, SCE_DBGINFO(751), "0x%x %d -> %d\n",
 		result, part->currentPartition->accessType, partition->accessType);
@@ -188,7 +188,7 @@ int sceMmcReadSectorInternal(SdifMmcContext *part, unsigned int sector,
 	int result, line;
 
 	if (!context)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	result = sdifLockPort(context);
 	if (result < 0)
 		return result;
@@ -283,7 +283,7 @@ int sceMmcReadSectorInternal(SdifMmcContext *part, unsigned int sector,
 
 noCommand:
 	sdifUnlockPort(context);
-	return 0x80320011;
+	return SCE_SDIF_ERROR_COMMAND_ALLOC;
 commandError:
 	sdifFreeCommandLocked(context, command);
 	info = SCE_DBGINFO(1180);
@@ -304,7 +304,7 @@ error:
 /* Export B32776C7: change the MMC card's block length under the port lock. */
 int SceSdifForDriver_B32776C7(SdifMmcContext *part, uint32_t blockLength)
 {
-	int result = 0x8032000e;
+	int result = SCE_SDIF_ERROR_INVALID_ARGUMENT;
 
 	if (part) {
 		result = sdifLockPort(part->contextGlobal);
@@ -327,7 +327,7 @@ int sceMmcReadSector(SdifMmcContext *part, unsigned int sector, void *buffer,
 	int result;
 
 	if (!buffer || !part || !count)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	if (!part->bug16635Target)
 		return sceMmcReadSectorInternal(part, sector, buffer, count);
 	firstCount = 4096 - (sector & 0xfff);
@@ -371,7 +371,7 @@ int sceMmcWriteSectorInternal(SdifMmcContext *part, unsigned int sector,
 	int result, line;
 
 	if (!buffer || !part || !count || !part->contextGlobal)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	context = part->contextGlobal;
 	result = sdifLockPort(context);
 	if (result < 0)
@@ -450,7 +450,7 @@ int sceMmcWriteSectorInternal(SdifMmcContext *part, unsigned int sector,
 
 noCommand:
 	sdifUnlockPort(context);
-	return 0x80320011;
+	return SCE_SDIF_ERROR_COMMAND_ALLOC;
 error:
 	SceDebugForDriver_02B04343(0, info, "0x%x %d %d 0x%x(%d) %d\n",
 		result, line, context->port.index, sector, sector, count);
@@ -472,12 +472,12 @@ int SceSdifForDriver_60642F49(SdifMmcContext *part, unsigned int sector,
 	int result, line;
 
 	if (!part || !count)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	maximumCount = 16 * (4096U / part->blockLength);
 	for (;;) {
 		context = part->contextGlobal;
 		if (!context)
-			return 0x8032000e;
+			return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 		result = sdifLockPort(context);
 		if (result < 0)
 			goto retry;
@@ -565,7 +565,7 @@ int SceSdifForDriver_60642F49(SdifMmcContext *part, unsigned int sector,
 		continue;
 
 noCommand:
-		result = 0x80320011;
+		result = SCE_SDIF_ERROR_COMMAND_ALLOC;
 		sdifUnlockPort(context);
 		goto retry;
 error:
@@ -573,7 +573,7 @@ error:
 			result, line, context->port.index, sector, sector, transferCount);
 		sdifUnlockPort(context);
 retry:
-		if (result != (int)0x80320011 || !count)
+		if (result != SCE_SDIF_ERROR_COMMAND_ALLOC || !count)
 			return result;
 	}
 }
@@ -586,11 +586,11 @@ int SceSdifForDriver_134E06C4(SdifMmcContext *part, void *buffer, int length)
 	int result;
 
 	if (!buffer || !part || part->blockLength != length)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	context = part->contextGlobal;
 	command = sdifAllocateCommandLocked(context);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->size = sizeof(*command);
 	command->flags = 0x514;
 	command->command = 56;
@@ -628,10 +628,10 @@ int sceMmcSendGeneralCmdData(SdifMmcContext *part, void *buffer, int length)
 			if (result >= 0)
 				return result;
 		} else {
-			result = 0x80320011;
+			result = SCE_SDIF_ERROR_COMMAND_ALLOC;
 		}
 	} else {
-		result = 0x8032000e;
+		result = SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	}
 #if FW_DEBUG
 	SceDebugForDriver_D9703808(1, 0, SCE_DBGINFO(1540),
@@ -652,7 +652,7 @@ int sendWriteProtectStatus(SdifMmcContext *part, unsigned int sector,
 	int result;
 
 	if (!count || !part || !writeProtected)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	endSector = sector - 1 + count;
 	groupSize = ((uint64_t)part->extendedCsd[221] *
 		     part->extendedCsd[224]) << 10;
@@ -660,7 +660,7 @@ int sendWriteProtectStatus(SdifMmcContext *part, unsigned int sector,
 		context = part->contextGlobal;
 		status = 0;
 		if (!context)
-			return 0x8032000e;
+			return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 		result = sdifLockPort(context);
 		if (result < 0)
 			return result;
@@ -676,7 +676,7 @@ int sendWriteProtectStatus(SdifMmcContext *part, unsigned int sector,
 		command = sdifAllocateCommandLocked(context);
 		if (!command) {
 			sdifUnlockPort(context);
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		}
 		command->size = sizeof(*command);
 		command->flags = 0x114;
@@ -711,7 +711,7 @@ int sendWriteProtectStatus(SdifMmcContext *part, unsigned int sector,
 	context = part->contextGlobal;
 	status = 0;
 	if (!context)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	result = sdifLockPort(context);
 	if (result < 0)
 		return result;
@@ -727,7 +727,7 @@ int sendWriteProtectStatus(SdifMmcContext *part, unsigned int sector,
 	command = sdifAllocateCommandLocked(context);
 	if (!command) {
 		sdifUnlockPort(context);
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	}
 	command->size = sizeof(*command);
 	command->flags = 0x114;
@@ -772,14 +772,14 @@ int sdifStartMmcInitialization(unsigned int index, SdifMmcContext **part)
 		*part = NULL;
 	context = SceSdifForDriver_DC8F52F8(index);
 	if (!context)
-		return 0x80320013;
+		return SCE_SDIF_ERROR_NOT_INITIALIZED;
 	if (sceSdifReset(context, 2) < 0)
-		return 0x80320015;
+		return SCE_SDIF_ERROR_RESET_FAILED;
 	result = sdifIsCardInserted(context);
 	if (result < 0)
 		return result;
 	if (!result)
-		return 0x80320013;
+		return SCE_SDIF_ERROR_NOT_INITIALIZED;
 	voltages = context->port.voltages;
 	if (voltages & 0x300000)
 		powerControl = 14;
@@ -797,7 +797,7 @@ int sdifStartMmcInitialization(unsigned int index, SdifMmcContext **part)
 	else if (index == 1)
 		mmc = &gMmcContexts[1];
 	else
-		return 0x80320013;
+		return SCE_SDIF_ERROR_NOT_INITIALIZED;
 	mmc->blockLength = 512;
 	mmc->contextGlobal = context;
 	mmc->state = 0;
@@ -809,9 +809,9 @@ int sdifStartMmcInitialization(unsigned int index, SdifMmcContext **part)
 	context->port.readRetries = retries;
 	context->port.writeRetries = retries;
 	if (sdifIdentifyCard(context) < 0)
-		return 0x80320016;
+		return SCE_SDIF_ERROR_IDENTIFY_FAILED;
 	if (context->port.deviceType != 1)
-		return 0x80320017;
+		return SCE_SDIF_ERROR_UNEXPECTED_DEVICE;
 	result = sdifResetCard(context);
 	if (result < 0)
 		return result;
@@ -821,7 +821,7 @@ int sdifStartMmcInitialization(unsigned int index, SdifMmcContext **part)
 	argument = voltages & 0xff8000 ? 0x40ff8000 : 0x40000080;
 	command = sdifAllocateCommandLocked(commandContext);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->buffer = NULL;
 	command->command = 1;
 	command->argument = argument;
@@ -830,7 +830,7 @@ int sdifStartMmcInitialization(unsigned int index, SdifMmcContext **part)
 	result = sdifSendCheckedSyncCommand(commandContext, command, NULL, 0);
 	if (result < 0) {
 		sdifFreeCommandLocked(commandContext, command);
-		if (result != (int)0x80320002)
+		if (result != SCE_SDIF_ERROR_CMD_TIMEOUT)
 			return result;
 	} else {
 		response = command->response[0];
@@ -861,19 +861,19 @@ int sdifCompleteMmcInitialization(unsigned int index)
 
 	context = SceSdifForDriver_DC8F52F8(index);
 	if (!context)
-		return 0x80320013;
+		return SCE_SDIF_ERROR_NOT_INITIALIZED;
 	if (index == 0)
 		mmc = &gMmcContexts[0];
 	else if (index == 1)
 		mmc = &gMmcContexts[1];
 	else
-		return 0x80320013;
+		return SCE_SDIF_ERROR_NOT_INITIALIZED;
 	if (!context->port.operationConditions) {
 		commandContext = mmc->contextGlobal;
 		argument = context->port.voltages & 0xff8000 ? 0x40ff8000 : 0x40000080;
 		command = sdifAllocateCommandLocked(commandContext);
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->argument = argument;
 		command->buffer = NULL;
 		command->size = sizeof(*command);
@@ -892,7 +892,7 @@ int sdifCompleteMmcInitialization(unsigned int index)
 			sdifDelay(commandContext, 1000);
 			if (--retries == 0) {
 				sdifFreeCommandLocked(commandContext, command);
-				return 0x80320002;
+				return SCE_SDIF_ERROR_CMD_TIMEOUT;
 			}
 		}
 		sdifFreeCommandLocked(commandContext, command);
@@ -906,7 +906,7 @@ int sdifCompleteMmcInitialization(unsigned int index)
 	commandContext = mmc->contextGlobal;
 	command = sdifAllocateCommandLocked(commandContext);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->size = sizeof(*command);
 	command->flags = 0x13;
 	command->command = 3;
@@ -966,7 +966,7 @@ int sdifCompleteMmcInitialization(unsigned int index)
 	commandContext = mmc->contextGlobal;
 	command = sdifAllocateCommandLocked(commandContext);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->size = sizeof(*command);
 	command->flags = 0x2b;
 	command->command = 6;
@@ -978,7 +978,7 @@ int sdifCompleteMmcInitialization(unsigned int index)
 	commandContext = mmc->contextGlobal;
 	command = sdifAllocateCommandLocked(commandContext);
 	if (!command)
-		return 0x80320011;
+		return SCE_SDIF_ERROR_COMMAND_ALLOC;
 	command->blockSize = 512;
 	command->blockCount = 0;
 	command->buffer = mmc->extendedCsd;
@@ -1120,7 +1120,7 @@ int sdifCompleteMmcInitialization(unsigned int index)
 		commandContext = mmc->contextGlobal;
 		command = sdifAllocateCommandLocked(commandContext);
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->size = sizeof(*command);
 		command->flags = 0x2b;
 		command->command = 6;
@@ -1141,7 +1141,7 @@ int sdifCompleteMmcInitialization(unsigned int index)
 		commandContext = mmc->contextGlobal;
 		command = sdifAllocateCommandLocked(commandContext);
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->size = sizeof(*command);
 		command->flags = 0x2b;
 		command->command = 6;
@@ -1157,7 +1157,7 @@ int sdifCompleteMmcInitialization(unsigned int index)
 		commandContext = mmc->contextGlobal;
 		command = sdifAllocateCommandLocked(commandContext);
 		if (!command)
-			return 0x80320011;
+			return SCE_SDIF_ERROR_COMMAND_ALLOC;
 		command->size = sizeof(*command);
 		command->flags = 0x2b;
 		command->command = 6;
@@ -1210,14 +1210,14 @@ int SceSdifForDriver_36A2B01B(unsigned int index)
 	SdifContextGlobal *context = SceSdifForDriver_DC8F52F8(index);
 
 	if (!context)
-		return 0x80320013;
+		return SCE_SDIF_ERROR_NOT_INITIALIZED;
 	return sdifIsCardInserted(context) > 0;
 }
 
 int sddev_get_sd_cid(SdifMmcContext *part, void *cid)
 {
 	if (!part || !cid)
-		return 0x8032000e;
+		return SCE_SDIF_ERROR_INVALID_ARGUMENT;
 	__builtin_memcpy(cid, &part->cid, sizeof(part->cid));
 	return 0;
 }
