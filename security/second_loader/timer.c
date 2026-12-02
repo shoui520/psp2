@@ -69,15 +69,15 @@ void cmepDelayUs(uint32_t microseconds)
 }
 
 /* 0x8051fc */
-uint16_t htole16Sl(uint16_t val)
+uint32_t htole16Sl(uint16_t val)
 {
-	return val;
+	return (uint32_t)val & 0xffffu;
 }
 
 /* 0x805202 */
-uint16_t le16tohSl(uint16_t val)
+uint32_t le16tohSl(uint16_t val)
 {
-	return val;
+	return (uint32_t)val & 0xffffu;
 }
 
 /* 0x805208 */

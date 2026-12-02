@@ -48,8 +48,8 @@ static uint32_t s_snvsSd0Enabled;
  * Forward Declarations (internal to keyring.c)
  * ============================================================================ */
 
-static void keyringInitHook(void);
-static void keyringCleanupHook(void);
+void keyringInitHook(void);
+void keyringCleanupHook(void);
 static int deriveKeyringSlots514And515(void);
 static int initSnvsBaseSlotsThunk(void);
 
@@ -205,8 +205,9 @@ void keyringNoop1(void)
 }
 
 /* 0x802640 */
-static void keyringInitHook(void)
+void keyringInitHook(void)
 {
+	__asm__ volatile ("");
 }
 
 /* 0x802642 */
@@ -215,8 +216,9 @@ void keyringNoop2(void)
 }
 
 /* 0x802644 */
-static void keyringCleanupHook(void)
+void keyringCleanupHook(void)
 {
+	__asm__ volatile ("");
 }
 
 /* 0x802646 */

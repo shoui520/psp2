@@ -38,10 +38,12 @@ int bigmacGetChannelStatus(const BigmacContext *ctx, uint32_t *outStatus)
 int bigmacWaitChannel(const BigmacContext *ctx)
 {
 	uint32_t ch = ctx->channel & 1u;
+	uint32_t status;
 
-	while ((BIGMAC->ch[ch].status & 1u) != 0)
-		;
-	if (BIGMAC->ch[ch].status == 0u)
+	do {
+		status = BIGMAC->ch[ch].status;
+	} while ((status & 1u) != 0);
+	if (status == 0u)
 		return 0;
 	return (int)0x800f0005;
 }
@@ -169,8 +171,8 @@ int bigmacAesCmacWithKey(void *dstMac16, const void *src, uint32_t size,
 		const uint32_t *kWords = (const uint32_t *)keyOrSlot;
 		uint32_t i;
 
-		for (i = 0; i < (keyBytes >> 2); i++)
-			extKey[i] = kWords[i];
+		for (i = 0; i < keyBytes; i += 4u)
+			*extKey++ = *kWords++;
 	}
 	BIGMAC->ch[ch].trigger = 1u;
 	return 0;
@@ -254,8 +256,8 @@ int bigmacStartAesCipher(void *dst, const void *src, uint32_t size,
 		const uint32_t *kWords = (const uint32_t *)keyOrSlot;
 		uint32_t i;
 
-		for (i = 0; i < (keyBytes >> 2); i++)
-			extKey[i] = kWords[i];
+		for (i = 0; i < keyBytes; i += 4u)
+			*extKey++ = *kWords++;
 	}
 	BIGMAC->ch[ch].trigger = 1u;
 	return 0;

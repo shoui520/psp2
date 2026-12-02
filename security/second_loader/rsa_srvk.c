@@ -3,7 +3,7 @@
  *
  * QAF token cryptographic helpers, Bigmac SHA-256 wrapper, MeP hardware
  * Bignum modular exponentiation driver (0xe0040000), and ASN.1 DER
- * PKCS#1 v1.5 RSA signature verification (0x805304..0x805ad7).
+ * PKCS#1 version 1.5 RSA signature verification (0x805304..0x805ad7).
  */
 
 #include "second_loader.h"
@@ -71,7 +71,7 @@ int qafDecryptTokenBody(const void *src, void *dst, const void *key, const void 
 
 	slMemcpy(localIv, iv, sizeof(localIv));
 	bigmacInit(&ctx);
-	ret = bigmacAes256CbcDecrypt((uint8_t *)dst + 0x20, (const uint8_t *)src + 0x20,
+	ret = bigmacAes256CbcDecryptAsync((uint8_t *)dst + 0x20, (const uint8_t *)src + 0x20,
 				     0x60, key, localIv, &ctx);
 	if (ret == 0) {
 		ret = bigmacWait(&ctx);
@@ -110,7 +110,7 @@ int qafVerifyTokenCmac(void *tokenBuf, const void *key)
 }
 
 /*
- * qafVerifyTokenRsa2048 - Verifies the RSA-2048 PKCS#1 v1.5 SHA-256 signature
+ * qafVerifyTokenRsa2048 - Verifies the RSA-2048 PKCS#1 version 1.5 SHA-256 signature
  * over a 0x80-byte QAF token.
  * Address: 0x805414..0x805499 (name ours)
  */
@@ -325,10 +325,9 @@ int bignumModExpStep(void *dst, const void *base, const SceBignumRsaKey *key, ui
 			dstPtr = (uint32_t *)dst + (outWords - 1);
 			srcPtr = bnResult;
 			for (i = outWords; i != 0; i--) {
-				uint32_t val = *srcPtr++;
-
-				*dstPtr-- = (val >> 24) | (val << 24) |
-					    ((val & 0xff00u) << 8) | ((val >> 8) & 0xff00u);
+				*dstPtr-- = (*srcPtr << 24) | ((*srcPtr & 0xff00u) << 8) |
+					    ((*srcPtr >> 8) & 0xff00u) | (*srcPtr >> 24);
+				srcPtr++;
 			}
 			return 0;
 		}
@@ -367,7 +366,7 @@ int bignumWaitInterrupt(void)
 
 /*
  * verifyRsaPkcs1v15Step - Performs modular exponentiation and validates
- * PKCS#1 v1.5 type-1/type-0 padding and ASN.1 DigestInfo structure.
+ * PKCS#1 version 1.5 type-1/type-0 padding and ASN.1 DigestInfo structure.
  * Address: 0x80585c..0x8059cb (name ours)
  */
 int verifyRsaPkcs1v15Step(uint8_t *workBuf, const void *sig, const SceBignumRsaKey *key,

@@ -104,10 +104,11 @@ static int sysconStartPacketTx(SceSysconPacket *pkt)
 			txWords++;
 		}
 	} else {
-		uint16_t cmdWord = txWords[0];
-		uint32_t sum = (cmdWord & 0xffu) + ((cmdWord >> 8) & 0xffu) + 1u;
+		const uint8_t *txBytes = (const uint8_t *)txWords;
+		uint32_t sum;
 
-		spi->transmit = cmdWord;
+		spi->transmit = txWords[0];
+		sum = (uint32_t)txBytes[0] + (uint32_t)txBytes[1] + 1u;
 		spi->transmit = ((~sum & 0xffu) << 8) | 1u;
 	}
 
@@ -168,7 +169,7 @@ int sceSysconAsyncPollInit(void)
 
 	g_sysconCtrl.cmdDelayUs = 4000u;
 	g_sysconCtrl.retryDelayUs = 20000u;
-	g_sysconCtrl.allowQueuedFlag1 = 1u;
+	g_sysconCtrl.allowQueuedFlag2 = 1u;
 
 	sceGpioPortClear(0, 3);
 	sceGpioSetPortMode(0, 3, 0);
@@ -247,7 +248,7 @@ int sceSysconCmdExecAsync(SceSysconPacket *pkt, uint32_t flags,
 	uint8_t *txBuf;
 	uint32_t qIdx;
 	SceSysconPacket *head;
-	unsigned int i;
+	int i;
 
 	if (g_sysconCtrl.suspended != 0)
 		return (int)0x80250102;
@@ -282,14 +283,14 @@ int sceSysconCmdExecAsync(SceSysconPacket *pkt, uint32_t flags,
 		uint32_t len = txBuf[2];
 		uint8_t sum = 0;
 
-		for (i = 0; i <= len + 1u; i++)
+		for (i = 0; i <= (int)len + 1; i++)
 			sum = (uint8_t)(sum + txBuf[i]);
 		txBuf[len + 2u] = (uint8_t)~sum;
-		for (i = len + 3u; i < 32u; i++)
+		for (i = (int)len + 3; i < 32; i++)
 			txBuf[i] = 0xffu;
 	}
 
-	for (i = 0; i < 32u; i++)
+	for (i = 0; i < 32; i++)
 		pkt->rx[i] = 0xffu;
 
 	pkt->extRxReceived = 0u;
@@ -346,9 +347,9 @@ int sceSysconCmdWait(SceSysconPacket *pkt, int noWait)
 			uint32_t i;
 
 			cmepDelayUs((pkt->queueIndex == 17u) ? 4u : g_sysconCtrl.cmdDelayUs);
-			do {
-				cur = g_sysconCtrl.activePacket;
-			} while (sceGpioQueryIntr(0, 4) == 0);
+			while (sceGpioQueryIntr(0, 4) == 0)
+				;
+			cur = g_sysconCtrl.activePacket;
 
 			g_sysconCtrl.activePacket = NULL;
 			g_sysconCtrl.inInterrupt = 1u;
@@ -380,8 +381,11 @@ int sceSysconCmdWait(SceSysconPacket *pkt, int noWait)
 				cur->flags |= 0x200000u;
 			}
 			if ((spi->intStatus & 0x200u) != 0) {
+				uint32_t curFlags = cur->flags;
+
+				__asm__ volatile ("" : "+r"(curFlags));
 				spi->intStatus = 0x200u;
-				cur->flags |= 0x400000u;
+				cur->flags = curFlags | 0x400000u;
 			}
 
 			readOffset = 0u;
@@ -423,84 +427,112 @@ int sceSysconCmdWait(SceSysconPacket *pkt, int noWait)
 				cur->flags |= 0x800000u;
 			} else {
 				uint32_t prevStatus = g_sysconCtrl.lastRxStatus;
-				uint16_t cmdCode;
+				uint32_t cmdCode;
 
 				g_sysconCtrl.lastRxStatus = (uint8_t)rxStatus;
 				g_sysconCtrl.prevRxStatus = (uint8_t)rxStatus;
 				if (((prevStatus ^ rxStatus) & 8u) != 0)
 					sysconDispatchCallback(0x24u, (int)((rxStatus >> 3) & 1u));
 
-				cmdCode = *(const uint16_t *)cur->tx;
-				if (cmdCode == 3u || cmdCode == 4u) {
-					uint8_t *notifPkt = ((cur->flags & 0x400u) == 0) ? cur->rx :
-							    ((cur->extRxReceived == 0) ? cur->extRxBuf : NULL);
-					if (notifPkt != NULL) {
-						uint32_t changedMask = 0u;
+				cmdCode = (uint32_t)cur->tx[0] | ((uint32_t)cur->tx[1] << 8);
+				switch (cmdCode) {
+				case 3u:
+				case 4u: {
+					uint8_t *notifPkt;
+					uint32_t changedMask = 0u;
 
-						g_sysconCtrl.statusWord = ((uint32_t)notifPkt[7] << 24) |
-									  ((uint32_t)notifPkt[6] << 16) |
-									  ((uint32_t)notifPkt[5] << 8) |
-									  (uint32_t)notifPkt[4];
-						for (i = 0; i < 19u; i++) {
-							const SysconNotificationDescriptor *d =
-								&s_sysconStandardNotifications[i];
-							uint8_t bitVal = ((notifPkt[4u + d->byteIndex] & d->mask) != 0) ^
-									 d->polarities;
-							uint8_t oldVal = *d->flag;
+					if ((cur->flags & 0x400u) == 0) {
+						notifPkt = cur->rx;
+					} else {
+						if (cur->extRxReceived != 0)
+							break;
+						notifPkt = cur->extRxBuf;
+					}
 
-							*d->flag = bitVal;
-							if (oldVal == 0xffu || oldVal != bitVal)
-								changedMask |= (1u << i);
-						}
-						for (i = 0; i < 19u; i++) {
-							const SysconNotificationDescriptor *d =
-								&s_sysconStandardNotifications[i];
-							if ((changedMask & (1u << i)) != 0)
-								sysconDispatchCallback(d->subcode, (int)(int8_t)*d->flag);
-						}
-						if ((changedMask & 0x20u) != 0) {
-							if (g_sysconCtrl.notifFlags[5] == 0u) {
-								if (g_sysconCtrl.notifFlags[30] == 1u)
-									g_sysconCtrl.notifFlags[30] = 0u;
-								g_sysconCtrl.extStatusWord = 0x0004ff00u;
-								sysconDispatchCallback(0x25u, (int)g_sysconCtrl.extStatusWord);
-							} else if (g_sysconCtrl.notifFlags[30] == 0u) {
-								g_sysconCtrl.notifFlags[30] = 1u;
-							}
+					g_sysconCtrl.statusWord = ((uint32_t)notifPkt[7] << 24) |
+								  ((uint32_t)notifPkt[6] << 16) |
+								  ((uint32_t)notifPkt[5] << 8) |
+								  (uint32_t)notifPkt[4];
+					for (i = 0; i < 19u; i++) {
+						const SysconNotificationDescriptor *d =
+							&s_sysconStandardNotifications[i];
+						uint8_t bitVal = ((notifPkt[4u + d->byteIndex] & d->mask) != 0) ^
+								 d->polarities;
+						int8_t oldVal = (int8_t)*d->flag;
+
+						*d->flag = bitVal;
+						if (oldVal == -1 || oldVal != (int8_t)bitVal)
+							changedMask |= (1u << i);
+					}
+					for (i = 0; i < 19u; i++) {
+						const SysconNotificationDescriptor *d =
+							&s_sysconStandardNotifications[i];
+						if ((changedMask & (1u << i)) != 0)
+							sysconDispatchCallback(d->subcode, (int)(int8_t)*d->flag);
+					}
+					if ((changedMask & 0x20u) != 0) {
+						if (g_sysconCtrl.notifFlags[5] == 0u) {
+							if (g_sysconCtrl.notifFlags[30] == 1u)
+								g_sysconCtrl.notifFlags[30] = 0u;
+							g_sysconCtrl.extStatusWord = 0x0004ff00u;
+							sysconDispatchCallback(0x25u, (int)g_sysconCtrl.extStatusWord);
+						} else if (g_sysconCtrl.notifFlags[30] == 0u) {
+							g_sysconCtrl.notifFlags[30] = 1u;
 						}
 					}
-				} else if (cmdCode == 0x100u || cmdCode == 0x101u || cmdCode == 0x104u) {
-					uint8_t *notifPkt = ((cur->flags & 0x400u) == 0) ? cur->rx :
-							    ((cur->extRxReceived == 0) ? cur->extRxBuf : NULL);
-					if (notifPkt != NULL) {
-						uint32_t changedMask = 0u;
+					break;
+				}
+				case 0x100u:
+				case 0x101u:
+				case 0x104u: {
+					uint8_t *notifPkt;
+					uint32_t changedMask = 0u;
 
-						for (i = 0; i < 4u; i++) {
-							const SysconNotificationDescriptor *d =
-								&s_sysconExtendedNotifications[i];
-							uint8_t bitVal = ((notifPkt[4u + d->byteIndex] & d->mask) != 0) ^
-									 d->polarities;
-							uint8_t oldVal = *d->flag;
+					if ((cur->flags & 0x400u) == 0) {
+						notifPkt = cur->rx;
+					} else {
+						if (cur->extRxReceived != 0)
+							break;
+						notifPkt = cur->extRxBuf;
+					}
 
-							*d->flag = bitVal;
-							if (oldVal == 0xffu || oldVal != bitVal)
-								changedMask |= (1u << i);
-						}
-						for (i = 0; i < 4u; i++) {
-							const SysconNotificationDescriptor *d =
-								&s_sysconExtendedNotifications[i];
-							if ((changedMask & (1u << i)) != 0)
-								sysconDispatchCallback(d->subcode, (int)(int8_t)*d->flag);
-						}
+					for (i = 0; i < 4u; i++) {
+						const SysconNotificationDescriptor *d =
+							&s_sysconExtendedNotifications[i];
+						uint8_t bitVal = ((notifPkt[4u + d->byteIndex] & d->mask) != 0) ^
+								 d->polarities;
+						int8_t oldVal = (int8_t)*d->flag;
+
+						*d->flag = bitVal;
+						if (oldVal == -1 || oldVal != (int8_t)bitVal)
+							changedMask |= (1u << i);
 					}
-				} else if (cmdCode == 0x103u) {
-					uint8_t *notifPkt = ((cur->flags & 0x400u) == 0) ? cur->rx :
-							    ((cur->extRxReceived == 0) ? cur->extRxBuf : NULL);
-					if (notifPkt != NULL) {
-						slMemcpy(&g_sysconCtrl.extStatusWord, notifPkt + 4u, 4u);
-						g_sysconCtrl.notifFlags[30] = 0u;
-						sysconDispatchCallback(0x25u, (int)g_sysconCtrl.extStatusWord);
+					for (i = 0; i < 4u; i++) {
+						const SysconNotificationDescriptor *d =
+							&s_sysconExtendedNotifications[i];
+						if ((changedMask & (1u << i)) != 0)
+							sysconDispatchCallback(d->subcode, (int)(int8_t)*d->flag);
 					}
+					break;
+				}
+				case 0x103u: {
+					uint8_t *notifPkt;
+
+					if ((cur->flags & 0x400u) == 0) {
+						notifPkt = cur->rx;
+					} else {
+						if (cur->extRxReceived != 0)
+							break;
+						notifPkt = cur->extRxBuf;
+					}
+
+					slMemcpy(&g_sysconCtrl.extStatusWord, notifPkt + 4u, 4u);
+					g_sysconCtrl.notifFlags[30] = 0u;
+					sysconDispatchCallback(0x25u, (int)g_sysconCtrl.extStatusWord);
+					break;
+				}
+				default:
+					break;
 				}
 
 				if ((cur->rx[3] & 0x3fu) == 0 &&
@@ -526,12 +558,14 @@ int sceSysconCmdWait(SceSysconPacket *pkt, int noWait)
 					cur->flags &= ~0x40000u;
 					g_sysconCtrl.pendingMultiCount--;
 				}
-				if (*(const int16_t *)cur->tx == 4) {
+				if (((uint32_t)cur->tx[0] | ((uint32_t)cur->tx[1] << 8)) == 4u) {
 					uint8_t respLen = cur->rx[2];
+					uint8_t pendingMulti = g_sysconCtrl.pendingMultiCount;
 					int pos;
 
 					for (pos = 1; pos < (int)respLen - 6; pos += 2) {
-						uint16_t completedCmd = *(const uint16_t *)&cur->rx[7 + pos];
+						uint16_t completedCmd = (uint16_t)((uint32_t)cur->rx[7 + pos] |
+										   ((uint32_t)cur->rx[8 + pos] << 8));
 
 						if ((completedCmd & 0x8000u) == 0) {
 							uint32_t subQ = (completedCmd >> 8) & 0xffu;
@@ -545,9 +579,12 @@ int sceSysconCmdWait(SceSysconPacket *pkt, int noWait)
 							}
 							qPkt = g_sysconCtrl.queueHead[subQ];
 							if (qPkt != NULL) {
-								if (completedCmd == *(const uint16_t *)qPkt->tx) {
+								uint16_t qCmd = (uint16_t)((uint32_t)qPkt->tx[0] |
+											   ((uint32_t)qPkt->tx[1] << 8));
+
+								if (completedCmd == qCmd) {
 									if ((qPkt->flags & 0x40000u) == 0) {
-										g_sysconCtrl.pendingMultiCount++;
+										pendingMulti++;
 										qPkt->flags |= 0x40000u;
 									}
 								} else {
@@ -556,32 +593,42 @@ int sceSysconCmdWait(SceSysconPacket *pkt, int noWait)
 							}
 						}
 					}
+					g_sysconCtrl.pendingMultiCount = pendingMulti;
 				}
 
-				qIdx = cur->queueIndex;
-				g_sysconCtrl.queueHead[qIdx] = cur->next;
-				if (cur->next == NULL)
-					g_sysconCtrl.queueTail[qIdx] = NULL;
-				cur->next = NULL;
+				{
+					SceSysconPacket *next = cur->next;
+
+					qIdx = cur->queueIndex;
+					g_sysconCtrl.queueHead[qIdx] = next;
+					if (next == NULL)
+						g_sysconCtrl.queueTail[qIdx] = NULL;
+					cur->next = NULL;
+				}
 				cur->flags = (cur->flags & ~0x40090000u) | 0x80000u;
 
 				if (cur->callback != NULL) {
 					int cbAction = cur->callback(cur, cur->callbackArg);
 
-					if (cbAction == 1) {
-						SceSysconPacket *oldHead = g_sysconCtrl.queueHead[qIdx];
+					if (cbAction != 0) {
+						if (cbAction == 1) {
+							uint32_t rqIdx = cur->queueIndex;
+							SceSysconPacket *oldHead = g_sysconCtrl.queueHead[rqIdx];
 
-						g_sysconCtrl.queueHead[qIdx] = cur;
-						if (oldHead == NULL)
-							g_sysconCtrl.queueTail[qIdx] = cur;
-						cur->next = oldHead;
-						cur->flags = (cur->flags & ~0x90000u) | 0x10000u;
-					} else if (cbAction == 2) {
-						if (g_sysconCtrl.queueTail[qIdx] != NULL)
-							g_sysconCtrl.queueTail[qIdx]->next = cur;
-						g_sysconCtrl.queueTail[qIdx] = cur;
-						cur->next = NULL;
-						cur->flags = (cur->flags & ~0x90000u) | 0x10000u;
+							g_sysconCtrl.queueHead[rqIdx] = cur;
+							if (oldHead == NULL)
+								g_sysconCtrl.queueTail[rqIdx] = cur;
+							cur->next = oldHead;
+							cur->flags = (cur->flags & ~0x90000u) | 0x10000u;
+						} else if (cbAction == 2) {
+							uint32_t rqIdx = cur->queueIndex;
+
+							if (g_sysconCtrl.queueTail[rqIdx] != NULL)
+								g_sysconCtrl.queueTail[rqIdx]->next = cur;
+							g_sysconCtrl.queueTail[rqIdx] = cur;
+							cur->next = NULL;
+							cur->flags = (cur->flags & ~0x90000u) | 0x10000u;
+						}
 					}
 				}
 			}
@@ -614,7 +661,7 @@ int sceSysconCmdWait(SceSysconPacket *pkt, int noWait)
 				}
 				cur = firstReady;
 				if (firstReady == NULL && firstPending != NULL &&
-				    (g_sysconCtrl.allowQueuedFlag1 != 0 || g_sysconCtrl.allowQueuedFlag2 != 0)) {
+				    (g_sysconCtrl.allowQueuedFlag2 != 0 || g_sysconCtrl.allowQueuedFlag1 != 0)) {
 					cur = firstPending;
 				}
 found_next:
@@ -693,13 +740,13 @@ static int sysconReadU32Command(uint32_t *outVal, uint16_t cmdCode)
 }
 
 /* 0x8042da */
-uint8_t sceSysconGetBaryonTimestamp(void)
+uint32_t sceSysconGetBaryonTimestamp(void)
 {
 	return g_sysconCtrl.lastRxStatus;
 }
 
 /* 0x8042e4 */
-uint8_t sceSysconGetBaryonModeBit0(void)
+uint32_t sceSysconGetBaryonModeBit0(void)
 {
 	return (g_sysconCtrl.lastRxStatus >> 6) & 1u;
 }
@@ -827,7 +874,7 @@ int sceSysconGetWakeupFactor(uint32_t *outFactor)
 }
 
 /* 0x804530 */
-int sceSysconReadScratchpad(uint16_t offset, void *dst, uint32_t size)
+int sceSysconReadScratchpad(uint32_t offset, void *dst, uint32_t size)
 {
 	uint8_t rxBuf[64];
 	SceSysconPacket pkt;
@@ -881,7 +928,7 @@ int sceSysconSetPowerMode(uint8_t mode, uint32_t mask)
 }
 
 /* 0x804664 */
-int sceSysconSendHandshakePacket(const void *txBuf40, uint32_t txSize)
+int sceSysconSendHandshakePacket(const void *txBuf40, uint8_t txSize)
 {
 	if (txBuf40 == NULL)
 		return (int)0x80250002;
@@ -897,13 +944,13 @@ int sceSysconSendHandshakePacket(const void *txBuf40, uint32_t txSize)
 
 	s_sysconHandshakeTxBuf[0] = 0xa0u;
 	s_sysconHandshakeTxBuf[1] = 0u;
-	s_sysconHandshakeTxBuf[2] = 41u;
-	slMemcpy(&s_sysconHandshakeTxBuf[3], txBuf40, 40u);
+	s_sysconHandshakePkt.extTxBuf[2] = 41u;
+	slMemcpy(s_sysconHandshakePkt.extTxBuf + 3, txBuf40, 40u);
 	return sceSysconCmdSync(&s_sysconHandshakePkt, 0xc00u);
 }
 
 /* 0x804706 */
-int sceSysconReceiveHandshakePacket(void *rxBuf40, uint32_t rxSize)
+int sceSysconReceiveHandshakePacket(void *rxBuf40, uint8_t rxSize)
 {
 	int status;
 

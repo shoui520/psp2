@@ -26,7 +26,7 @@ static const char s_blPrefix[] = "[BL]: ";
 static const char s_revisionPrefix[] = "revision=";
 static const char s_slashStr[] = "/";
 static const char s_datePrefix[] = "date=";
-static const char s_buildDateStr[] = "2017/02/23 19:40:26";
+static const char s_buildDateStr[] = SL_BUILD_DATE;
 
 static const KeyringLockRange s_bootKeyringLockRanges[8] = {
 	{ 0x0000u, 0x007fu },
@@ -44,7 +44,7 @@ static const KeyringLockRange s_bootKeyringLockRanges[8] = {
  * ============================================================================ */
 
 /* SVN revision of Sony's security repository (matches security-revision in index.dat) */
-uint32_t g_bootldrRevision = 6862u;
+uint32_t g_bootldrRevision = SL_BOOTLDR_REV;
 static uint32_t s_reservedData688[2] = { 0u, 0u };
 
 uint32_t __stack_chk_guard = 0u;
@@ -135,13 +135,22 @@ int secondLoaderMain(void)
 	hwInfo = (uint32_t)sceSysconGetHardwareInfo();
 	setDebugLogFlags(hwInfo);
 	hwModel = hwInfo & 0x00ff0000u;
-	if (hwModel == 0x00100000u || hwModel == 0x00310000u ||
-	    hwModel == 0x00410000u || hwModel == 0x00510000u ||
-	    hwModel == 0x00600000u || hwModel == 0x00700000u ||
-	    hwModel == 0x00720000u || hwModel == 0x00800000u ||
-	    hwModel == 0x00820000u || hwModel == 0x00900000u) {
+	switch (hwModel) {
+	case 0x00100000u:
+	case 0x00310000u:
+	case 0x00410000u:
+	case 0x00510000u:
+	case 0x00600000u:
+	case 0x00700000u:
+	case 0x00720000u:
+	case 0x00800000u:
+	case 0x00820000u:
+	case 0x00900000u:
 		enableDevkitFeatureFlag();
 		enableGpioDebugLeds();
+		break;
+	default:
+		break;
 	}
 
 	setGpioDebugLedPostcode('A');
@@ -219,7 +228,7 @@ after_kbl_init:
 		debugLogError(2, 'T', (uint32_t)status, 0);
 		goto finish_boot;
 	}
-	if (mbrTotalSectors >= 0x04000001u) {
+	if (mbrTotalSectors >= SL_FW_VERSION_BASE + 1u) {
 		status = (int)0x800f0030;
 		debugLogError(2, 'T', (uint32_t)status, mbrTotalSectors);
 		goto finish_boot;
@@ -398,7 +407,7 @@ finish_boot:
 	} else {
 		setArmResetHold(0);
 		secondLoaderPrintBannerOnce();
-		debugSetNumberBase(NULL, 16u);
+		debugSetNumberBase(&g_uartDebugStream, 16u);
 		debugPrintNumber(2u);
 		debugPrintString(s_bootFailedMsg);
 		cmepDelayUs(BIGMAC->ch[0].rng & 0xffffu);
@@ -436,11 +445,24 @@ int copyWarmBootVector(void)
 void *slMemset(void *dst, int c, size_t n)
 {
 	uint8_t *p = (uint8_t *)dst;
+	uint8_t *end = p + n;
 	uint8_t b = (uint8_t)c;
-	size_t i;
 
-	for (i = 0; i < n; i++)
-		p[i] = b;
+	if (n >= 8u) {
+		uint16_t b16 = (uint16_t)(((uint32_t)b << 8) | b);
+		uint32_t b32 = ((uint32_t)b16 << 16) | b16;
+		uint8_t *p2 = (uint8_t *)(((uintptr_t)(p + 1)) & ~(uintptr_t)1u);
+		uint32_t *p4 = (uint32_t *)(((uintptr_t)(p2 + 2)) & ~(uintptr_t)3u);
+		uint32_t *end4 = (uint32_t *)((uintptr_t)end & ~(uintptr_t)3u);
+
+		*p = b;
+		*(uint16_t *)(void *)p2 = b16;
+		while (p4 < end4)
+			*p4++ = b32;
+		p = (uint8_t *)p4;
+	}
+	while (p < end)
+		*p++ = b;
 	return dst;
 }
 
@@ -453,9 +475,10 @@ int isIdStorageInitialized(void)
 /* 0x800b06 */
 int runErnieHandshake0BAndLoadIds(void)
 {
-	HandshakePacket txPkt;
-	HandshakePacket rxPkt;
-	uint8_t verifyScratch[32];
+	HandshakePacket txStartPkt;
+	HandshakePacket rxChalPkt;
+	HandshakePacket txReplyPkt;
+	HandshakePacket rxVerifyPkt;
 	uint8_t hostRandom[8];
 	uint8_t rawPsCode[16];
 	uint8_t openPsId[16];
@@ -463,10 +486,10 @@ int runErnieHandshake0BAndLoadIds(void)
 	int psCodeErr;
 	int openPsIdErr;
 
-	status = ernieHandshakeBuildStartPacket(&txPkt, 0x0bu);
+	status = ernieHandshakeBuildStartPacket(&txStartPkt, 0x0bu);
 	if (status != 0)
 		goto fail_early;
-	status = sceSysconSendHandshakePacket(&txPkt, sizeof(txPkt));
+	status = sceSysconSendHandshakePacket(&txStartPkt, sizeof(txStartPkt));
 	if (status != 0)
 		goto fail_early;
 
@@ -477,17 +500,17 @@ int runErnieHandshake0BAndLoadIds(void)
 		writeKeyringSlotBytes(0x509u, rawPsCode, sizeof(rawPsCode));
 	}
 
-	status = sceSysconReceiveHandshakePacket(&rxPkt, sizeof(rxPkt));
+	status = sceSysconReceiveHandshakePacket(&rxChalPkt, sizeof(rxChalPkt));
 	openPsIdErr = (int)0x800f0026;
 	if (status != 0)
 		goto cleanup;
 	status = bigmacGenerateRandom(hostRandom, sizeof(hostRandom));
 	if (status != 0)
 		goto cleanup;
-	status = ernieHandshakeProcessChallenge(&txPkt, &rxPkt, 0x0bu, 1u, hostRandom);
+	status = ernieHandshakeProcessChallenge(&txReplyPkt, &rxChalPkt, 0x0bu, 1u, hostRandom);
 	if (status != 0)
 		goto cleanup;
-	status = sceSysconSendHandshakePacket(&txPkt, sizeof(txPkt));
+	status = sceSysconSendHandshakePacket(&txReplyPkt, sizeof(txReplyPkt));
 	if (status != 0)
 		goto cleanup;
 
@@ -498,10 +521,11 @@ int runErnieHandshake0BAndLoadIds(void)
 		writeKeyringSlotBytes(0x50du, openPsId, sizeof(openPsId));
 	}
 
-	status = sceSysconReceiveHandshakePacket(&rxPkt, sizeof(rxPkt));
+	status = sceSysconReceiveHandshakePacket(&rxVerifyPkt, sizeof(rxVerifyPkt));
 	if (status != 0)
 		goto cleanup;
-	status = ernieHandshakeVerifyAndFinish(&rxPkt, 0x0bu, 1u, verifyScratch, hostRandom, NULL);
+	status = ernieHandshakeVerifyAndFinish(&rxVerifyPkt, 0x0bu, 1u,
+			(const uint8_t *)&rxChalPkt + 8u, hostRandom, NULL);
 	goto cleanup;
 
 fail_early:
@@ -534,11 +558,11 @@ void printSdkBanner(void)
 	debugPrintString(s_copyrightBanner);
 	debugPrintString(s_allRightsReservedBanner);
 	debugPrintString(s_sdkPrefix);
-	debugSetNumberBase(NULL, 16u);
-	debugPrintNumber(4u);
+	debugSetNumberBase(&g_uartDebugStream, 16u);
+	debugPrintNumber(((uint32_t)SL_FW_VERSION >> 24) & 0xffu);
 	debugPrintString(s_dotStr);
-	debugPrintNumber(0u);
-	debugPrintNumber(0u);
+	debugPrintNumber(((uint32_t)SL_FW_VERSION >> 20) & 0xfu);
+	debugPrintNumber(((uint32_t)SL_FW_VERSION >> 16) & 0xfu);
 	debugPrintNumber(0u);
 	debugPrintString(s_newlineStr);
 }
@@ -554,10 +578,10 @@ void printBlRevisionBanner(void)
 	bootTimestamp = sceSysconGetBaryonTimestamp();
 	debugPrintString(s_blPrefix);
 	debugPrintString(s_revisionPrefix);
-	debugSetNumberBase(NULL, 10u);
+	debugSetNumberBase(&g_uartDebugStream, 10u);
 	debugPrintNumber(s_cachedBootldrRevision);
 	debugPrintString(s_slashStr);
-	debugSetNumberBase(NULL, 16u);
+	debugSetNumberBase(&g_uartDebugStream, 16u);
 	debugPrintNumber(baryonVer >> 24);
 	debugPrintString(s_dotStr);
 	debugPrintNumber((baryonVer >> 16) & 0xffu);
@@ -577,6 +601,7 @@ void printBlRevisionBanner(void)
 /* 0x800d9e */
 void printExtraBannerNoop(void)
 {
+	__asm__ volatile ("");
 }
 
 /* 0x800da0 */
@@ -649,10 +674,10 @@ int verifySnvsOsVersion(uint32_t kblMinRequiredVer, uint32_t isWarmBoot)
 	currentVer = osVerTable[curBankIdx];
 	factoryVer = osVerTable[factoryIdx];
 	if (factoryVer == 0xdeadbeefu)
-		factoryVer = 0x04000000u;
+		factoryVer = SL_FW_VERSION_BASE;
 	if (currentVer == 0xdeadbeefu) {
-		currentVer = 0x04000000u;
-	} else if (currentVer != 0x04000000u) {
+		currentVer = SL_FW_VERSION_BASE;
+	} else if (currentVer != SL_FW_VERSION_BASE) {
 		volatile uint32_t *efuseRegs = (volatile uint32_t *)0xe0062160u;
 		unsigned int i;
 
@@ -660,16 +685,16 @@ int verifySnvsOsVersion(uint32_t kblMinRequiredVer, uint32_t isWarmBoot)
 		for (i = 0; i < 8u; i++)
 			efuseWords[i] = efuseRegs[i];
 		if ((efuseWords[1] & 1u) != 0) {
-			currentVer = 0x04000000u;
-			factoryVer = 0x04000000u;
+			currentVer = SL_FW_VERSION_BASE;
+			factoryVer = SL_FW_VERSION_BASE;
 		}
 	}
 
-	if (currentVer != 0x04000000u) {
+	if (currentVer != SL_FW_VERSION_BASE) {
 		debugLogError(0, 'N', currentVer, 1u);
 		return (int)0x800f0037;
 	}
-	if (isWarmBoot == 0 && kblMinRequiredVer != 0x04000000u) {
+	if (isWarmBoot == 0 && kblMinRequiredVer != SL_FW_VERSION_BASE) {
 		debugLogError(0, 'N', kblMinRequiredVer, 2u);
 		return (int)0x800f003a;
 	}

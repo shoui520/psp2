@@ -22,7 +22,7 @@ static const char s_hexDigits[20] = "0123456789abcdef";
 static u32 s_uartDebugInitialized = 0;
 static u32 s_uartDebugFlags = 0;
 static u32 s_uartDebugRadix = 10;
-static u32 s_uartDebugStream = 0;
+u32 g_uartDebugStream = 0;
 
 /* .sdata: 0x80cd1c */
 int (*g_uartPutcharCallback)(int ch) __attribute__((section(".sdata"))) = uartDebugPutchar;
@@ -183,14 +183,14 @@ int uartDebugInit(void)
 void uartDebugReportEvent(u32 category, u32 subcode, u32 errCode, u32 extra)
 {
 	if (extra == 0) {
-		uartDebugSetRadix(&s_uartDebugStream, 16);
+		uartDebugSetRadix(&g_uartDebugStream, 16);
 		uartDebugPrintU32(category & 0xffU);
 		uartDebugPuts(s_uartSepSpace);
 		uartDebugPrintU32(subcode & 0xffU);
 		uartDebugPuts(s_uartSepColon);
 		extra = errCode;
 	} else {
-		uartDebugSetRadix(&s_uartDebugStream, 16);
+		uartDebugSetRadix(&g_uartDebugStream, 16);
 		uartDebugPrintU32(category & 0xffU);
 		uartDebugPuts(s_uartSepSpace);
 		uartDebugPrintU32(subcode & 0xffU);
@@ -254,7 +254,7 @@ void uartDebugFormatUint(u32 val, u32 radix, int width)
 			uartDebugPutc('0');
 			return;
 		}
-	} else if (width > 8) {
+	} else if (width >= 8) {
 		width = 8;
 	}
 

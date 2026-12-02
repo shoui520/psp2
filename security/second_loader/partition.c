@@ -71,14 +71,14 @@ int slb2InitDevice(u32 devId)
 		return SCE_SBL_ERROR_SL_EIO;
 	}
 
-	if (memcmp((const void *)SCE_SECTOR_BOUNCE_ADDR, s_sceMbrMagic, sizeof(s_sceMbrMagic)) != 0) {
+	if (memcmp((const void *)SCE_SECTOR_BOUNCE_ADDR, s_sceMbrMagic, 0x20) != 0) {
 		s_slb2InitState[devId] = SCE_SBL_ERROR_SL_EILLEGAL;
 		return SCE_SBL_ERROR_SL_EILLEGAL;
 	}
 
 	activeSlb2Sector = mbr->current_bl_lba;
-	firstSlb2Sector = mbr->bl_bank0_lba;
 	s_slb2StartSector[devId] = activeSlb2Sector;
+	firstSlb2Sector = mbr->bl_bank1_lba;
 	s_slb2IsFirstSlot[devId] = (activeSlb2Sector == firstSlb2Sector);
 
 	os0InactiveCount = 0;
@@ -236,7 +236,7 @@ s64 partitionStorageLseek(int fd, s64 offset, int whence)
 		else
 			return -1LL;
 
-		if (newOffset >= 0 && (u64)newOffset <= (u64)s_slb2Fds[fd].file_size) {
+		if (newOffset <= (s64)(u64)s_slb2Fds[fd].file_size) {
 			s_slb2Fds[fd].offset = offset;
 			return newOffset;
 		}
@@ -281,11 +281,15 @@ int partitionStorageRead(int fd, void *buf, u32 size)
 			if (res != 0)
 				return -1;
 
-			rem = (s32)(file->offset % 512);
-			if (rem == 0 || (s32)size < 0x200 - rem)
+			if (((u32)file->offset & 0x1ffU) == 0) {
 				chunkSize = size;
-			else
-				chunkSize = (u32)(0x200 - rem);
+			} else {
+				rem = (s32)(file->offset % 512);
+				if ((s32)size < 0x200 - rem)
+					chunkSize = size;
+				else
+					chunkSize = (u32)(0x200 - rem);
+			}
 
 			rem = (s32)(file->offset % 512);
 			bigmacMemcpy((u8 *)buf + bytesRead,

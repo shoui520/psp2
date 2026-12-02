@@ -355,9 +355,13 @@ int sdifProbeAndInitMmc(int hostId, SceSdifMmcDev **outDev)
 	res = sdifSetRelativeAddr(&s_mmcDev, 1);
 	if (res < 0)
 		return res;
-	host->rca = 1;
+	{
+		SceSdifHostContext *devHost = s_mmcDev.host;
 
-	res = sdifCmd9SendCsd(s_mmcDev.host, s_mmcDev.csd);
+		__asm__ volatile ("" : "+r"(devHost));
+		host->rca = 1;
+		res = sdifCmd9SendCsd(devHost, s_mmcDev.csd);
+	}
 	if (res < 0)
 		return res;
 
@@ -671,11 +675,12 @@ int sdifSetBusWidth(SceSdifHostContext *host, int busWidth)
 }
 
 /* 0x8079ae: sdifExecuteCommand (name ours) */
-int sdifExecuteCommand(SceSdifHostContext *host, SceSdifCommand *cmd, int retries)
+int sdifExecuteCommand(SceSdifHostContext *host, SceSdifCommand *cmd, int retries, int waitFlag)
 {
 	void *savedDataBuf;
 	u32 res;
 
+	(void)waitFlag;
 	if ((cmd->flags & 0x400U) != 0) {
 		res = (u32)sdifBuildAdmaDescriptors(cmd);
 		if (res != 0)
@@ -702,33 +707,54 @@ int sdifExecuteCommand(SceSdifHostContext *host, SceSdifCommand *cmd, int retrie
 				;
 		} while (cmdType == 4U && (*(volatile u32 *)(regs + 0x24) & 2U) != 0);
 
-		if (respType == 0x40U || respType == 0x50U)
+		switch (respType) {
+		case 0x40U:
+		case 0x50U:
 			cmdRegFlags = 0x02U;
-		else if (respType == 0x28U || respType == 0x78U)
+			break;
+		case 0x28U:
+		case 0x78U:
 			cmdRegFlags = 0x1bU;
-		else if (respType == 0x30U)
+			break;
+		case 0x30U:
 			cmdRegFlags = 0x09U;
-		else if (respType == 0x10U || respType == 0x60U || respType == 0x80U || respType == 0x90U)
+			break;
+		case 0x10U:
+		case 0x60U:
+		case 0x80U:
+		case 0x90U:
 			cmdRegFlags = 0x1aU;
-		else
+			break;
+		default:
 			cmdRegFlags = 0x00U;
+			break;
+		}
 
-		if (cmdType == 1U || cmdType == 2U || cmdType == 3U) {
+		switch (cmdType) {
+		case 1U:
+		case 2U:
+		case 3U:
 			*(volatile u32 *)(regs + 0x08) = cmd->argument;
 			*(volatile u16 *)(regs + 0x0c) = 0;
 			*(volatile u16 *)(regs + 0x0e) = (u16)((cmd->cmd_index << 8) | cmdRegFlags);
-		} else if (cmdType == 4U) {
+			break;
+		case 4U:
 			if ((flags & 0x400U) != 0) {
 				sdifStartAdmaTransfer(host, cmd, cmdRegFlags);
 			} else {
-				u32 blockCount = cmd->block_count;
+				u32 blockCount;
 				u16 xferMode = (u16)(((flags & 0x3fffffffU) >> 4) & 0x10U);
 
 				host->data_cmd = cmd;
 				*(volatile u8 *)(regs + 0x2e) = 0x0eU;
 				*(volatile u8 *)(regs + 0x28) &= ~0x18U;
-				*(volatile u16 *)(regs + 0x04) = (u16)cmd->block_size | 0x7000U;
-				*(volatile u16 *)(regs + 0x06) = (u16)blockCount;
+				{
+					u16 blkSz = (u16)cmd->block_size | 0x7000U;
+
+					blockCount = cmd->block_count;
+					*(volatile u16 *)(regs + 0x04) = blkSz;
+					*(volatile u16 *)(regs + 0x06) = (u16)blockCount;
+				}
 				if ((flags & 0x800U) != 0)
 					xferMode |= 4U;
 				if (blockCount == 1U)
@@ -739,23 +765,29 @@ int sdifExecuteCommand(SceSdifHostContext *host, SceSdifCommand *cmd, int retrie
 				*(volatile u16 *)(regs + 0x0c) = xferMode;
 				*(volatile u16 *)(regs + 0x0e) = (u16)((cmd->cmd_index << 8) | 0x20U | cmdRegFlags);
 			}
+			break;
+		default:
+			break;
 		}
 
 		while ((cmd->flags & 0xc0000000U) == 0) {
 			if (*(volatile u16 *)(regs + 0x30) != 0 || *(volatile u16 *)(regs + 0x32) != 0) {
 				volatile u8 *hregs = host->regs;
-				u16 normStat = *(volatile u16 *)(hregs + 0x30);
-				u16 errStat = *(volatile u16 *)(hregs + 0x32);
+				u32 normStat = *(volatile u16 *)(hregs + 0x30);
+				u32 errStat = *(volatile u16 *)(hregs + 0x32);
+
+				__asm__ volatile ("" : "+r"(errStat));
 
 				if ((errStat & 0x200U) != 0)
 					*(volatile u16 *)(hregs + 0x32) = 0x200U;
 
 				normStat &= 0xfe3fU;
 				if ((normStat & 1U) != 0 || (errStat & 0x0fU) != 0) {
-					SceSdifCommand *cur = host->cur_cmd;
+					SceSdifCommand *cur;
 
 					*(volatile u16 *)(hregs + 0x30) = 1U;
 					*(volatile u16 *)(hregs + 0x32) = 0x0fU;
+					cur = host->cur_cmd;
 					if (cur != NULL) {
 						if (errStat != 0) {
 							cur->error_code = ((errStat & 1U) != 0)
@@ -765,19 +797,27 @@ int sdifExecuteCommand(SceSdifHostContext *host, SceSdifCommand *cmd, int retrie
 							sdifResetLinesOnError(host, errStat);
 							sdifCompleteCmd(host);
 						} else if ((normStat & 1U) != 0) {
-							u32 rtype = cur->flags & 0xf8U;
+							u32 rtype;
 
 							host->cmd_done_flag = 1;
+							rtype = cur->flags & 0xf8U;
 							cur->error_code = 0;
-							if (rtype == 0x40U || rtype == 0x50U ||
-							    rtype == 0x60U || rtype == 0x78U ||
-							    rtype == 0x80U || rtype == 0x90U) {
+							switch (rtype) {
+							case 0x40U:
+							case 0x50U:
+							case 0x60U:
+							case 0x78U:
+							case 0x80U:
+							case 0x90U:
 								cur->response[0] = *(volatile u32 *)(hregs + 0x10);
-							} else if (rtype == 0x10U || rtype == 0x28U) {
+								break;
+							case 0x10U:
+							case 0x28U:
 								cur->response[0] = *(volatile u32 *)(hregs + 0x10);
 								if ((cur->flags & 0x800U) != 0)
 									cur->response[3] = *(volatile u32 *)(hregs + 0x1c);
-							} else if (rtype == 0x30U) {
+								break;
+							case 0x30U: {
 								u32 r0 = *(volatile u32 *)(hregs + 0x10);
 								u32 r1 = *(volatile u32 *)(hregs + 0x14);
 								u32 r2 = *(volatile u32 *)(hregs + 0x18);
@@ -787,6 +827,10 @@ int sdifExecuteCommand(SceSdifHostContext *host, SceSdifCommand *cmd, int retrie
 								cur->response[1] = (r0 >> 24) | (r1 << 8);
 								cur->response[2] = (r1 >> 24) | (r2 << 8);
 								cur->response[3] = (r2 >> 24) | (r3 << 8);
+								break;
+							}
+							default:
+								break;
 							}
 							if (host->data_cmd == NULL && (cur->flags & 8U) == 0) {
 								cur->flags |= 0x80000000U;
@@ -797,10 +841,11 @@ int sdifExecuteCommand(SceSdifHostContext *host, SceSdifCommand *cmd, int retrie
 				}
 
 				if ((normStat & 0x3aU) != 0 || (errStat & 0x270U) != 0) {
-					SceSdifCommand *cur = host->cur_cmd;
+					SceSdifCommand *cur;
 
 					*(volatile u16 *)(hregs + 0x30) = 0x32U;
 					*(volatile u16 *)(hregs + 0x32) = 0x70U;
+					cur = host->cur_cmd;
 					if (cur != NULL) {
 						if (host->data_cmd == NULL) {
 							if ((normStat & 2U) != 0 && (cur->flags & 8U) != 0) {
@@ -850,7 +895,7 @@ int sdifExecuteCommand(SceSdifHostContext *host, SceSdifCommand *cmd, int retrie
 										offset += 4;
 									}
 								}
-								cur->data_buf = dst + cur->block_size;
+								cur->data_buf = (u8 *)cur->data_buf + cur->block_size;
 							}
 							if ((normStat & 0x10U) != 0 && (cur->flags & 0x700U) == 0x200U) {
 								const u8 *src = (const u8 *)cur->data_buf;
@@ -884,7 +929,7 @@ int sdifExecuteCommand(SceSdifHostContext *host, SceSdifCommand *cmd, int retrie
 										offset += 4;
 									}
 								}
-								cur->data_buf = (void *)(src + blockSize);
+								cur->data_buf = (u8 *)cur->data_buf + blockSize;
 							}
 							if ((normStat & 2U) != 0) {
 								if (host->cmd_done_flag != 0) {
@@ -915,16 +960,15 @@ int sdifExecuteCommand(SceSdifHostContext *host, SceSdifCommand *cmd, int retrie
 }
 
 /* 0x807eee: sdifExecuteCmdNoRetry (name ours) */
-int sdifExecuteCmdNoRetry(SceSdifHostContext *host, SceSdifCommand *cmd, int unusedArg)
+int sdifExecuteCmdNoRetry(SceSdifHostContext *host, SceSdifCommand *cmd, int retries)
 {
-	(void)unusedArg;
-	return sdifExecuteCommand(host, cmd, 1);
+	return sdifExecuteCommand(host, cmd, retries, 1);
 }
 
 /* 0x807ef4: sdifExecuteCmdRetry3 (name ours) */
 int sdifExecuteCmdRetry3(SceSdifHostContext *host, SceSdifCommand *cmd)
 {
-	return sdifExecuteCommand(host, cmd, 1);
+	return sdifExecuteCommand(host, cmd, 3, 1);
 }
 
 /* 0x807efc: sdifGoIdleState (name ours, CMD0) */
@@ -938,7 +982,7 @@ int sdifGoIdleState(SceSdifHostContext *host)
 	cmd.cmd_index = 0;
 	cmd.argument = 0;
 	cmd.data_buf = NULL;
-	res = sdifExecuteCommand(host, &cmd, 0);
+	res = sdifExecuteCommand(host, &cmd, 0, 0);
 	if (res >= 0) {
 		sdifSetBusClock(host, 400000, 0);
 		sdifSetBusWidth(host, 1);
@@ -1287,8 +1331,13 @@ int sdifStartAdmaTransfer(SceSdifHostContext *host, SceSdifCommand *cmd, u16 cmd
 		xferMode |= 0x22U;
 
 	*(volatile u32 *)(regs + 0x58) = (u32)s_sdifAdmaBuf;
-	*(volatile u32 *)(regs + 0x08) = cmd->argument;
-	*(volatile u16 *)(regs + 0x0c) = xferMode | 1U;
-	*(volatile u16 *)(regs + 0x0e) = (u16)((cmd->cmd_index << 8) | 0x20U | cmdRegFlags);
+	{
+		u32 arg = cmd->argument;
+		u32 cmdIdx = cmd->cmd_index;
+
+		*(volatile u32 *)(regs + 0x08) = arg;
+		*(volatile u16 *)(regs + 0x0c) = xferMode | 1U;
+		*(volatile u16 *)(regs + 0x0e) = (u16)((cmdIdx << 8) | 0x20U | cmdRegFlags);
+	}
 	return 0;
 }

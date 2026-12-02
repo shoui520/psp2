@@ -140,7 +140,7 @@ s64 blockdevLseek(int fd, s64 offset, int whence)
 	}
 
 	devCapacity = (s64)((u64)g_blockdevFds[fd].sector_size * (u64)g_blockdevFds[fd].total_sectors);
-	if ((u64)targetOffset > (u64)devCapacity || targetOffset < 0)
+	if (targetOffset > devCapacity)
 		return -1LL;
 
 	g_blockdevFds[fd].offset = (u64)targetOffset;
@@ -148,18 +148,18 @@ s64 blockdevLseek(int fd, s64 offset, int whence)
 }
 
 /* 0x806de0: blockdevReadPartialSector (name ours) */
-int blockdevReadPartialSector(void *dst, u64 offset, u32 size, u32 sectorSize, const SceBlockdevFd *dev)
+int blockdevReadPartialSector(void *dst, s64 offset, u32 size, u32 sectorSize, const SceBlockdevFd *dev)
 {
 	u32 byteInSector;
 	u32 sectorIdx;
 
 	if (dst != NULL && size != 0 && size <= sectorSize &&
 	    dev != NULL && dev->read_sectors != NULL) {
-		byteInSector = (u32)(offset % (u64)sectorSize);
+		byteInSector = (u32)(offset % (s64)(u64)sectorSize);
 		if (byteInSector + size <= sectorSize &&
 		    byteInSector < sectorSize &&
 		    byteInSector + size >= size) {
-			sectorIdx = (u32)(offset / (u64)sectorSize);
+			sectorIdx = (u32)(offset / (s64)(u64)sectorSize);
 			if (dev->read_sectors(s_blockdevBounceBuf, sectorSize, sectorIdx) == 0) {
 				memcpy(dst, s_blockdevBounceBuf + byteInSector, size);
 				return 0;
@@ -173,9 +173,9 @@ int blockdevReadPartialSector(void *dst, u64 offset, u32 size, u32 sectorSize, c
 int blockdevRead(int fd, void *buf, u32 size)
 {
 	SceBlockdevFd *dev;
-	u64 curOffset;
+	s64 curOffset;
 	u32 sectorSize;
-	u64 endSector;
+	s64 endSector;
 	u32 byteInSector;
 	u32 bytesRead;
 	u32 alignedBytes;
@@ -186,13 +186,13 @@ int blockdevRead(int fd, void *buf, u32 size)
 		return -1;
 
 	dev = &g_blockdevFds[fd];
-	curOffset = dev->offset;
+	curOffset = (s64)dev->offset;
 	sectorSize = dev->sector_size;
-	endSector = (curOffset + (u64)size) / (u64)sectorSize;
-	if (endSector > (u64)dev->total_sectors)
+	endSector = (curOffset + (s64)(u64)size) / (s64)(u64)sectorSize;
+	if (endSector > (s64)(u64)dev->total_sectors)
 		return -1;
 
-	byteInSector = (u32)(curOffset % (u64)sectorSize);
+	byteInSector = (u32)(curOffset % (s64)(u64)sectorSize);
 	if (byteInSector == 0) {
 		bytesRead = 0;
 	} else {
@@ -208,7 +208,7 @@ int blockdevRead(int fd, void *buf, u32 size)
 		curOffset += (s64)(s32)bytesRead;
 	}
 
-	startSector = (u32)(curOffset / (u64)sectorSize);
+	startSector = (u32)(curOffset / (s64)(u64)sectorSize);
 	alignedBytes = (size - bytesRead) - ((size - bytesRead) % sectorSize);
 	if (dev->single_sector_mode == 0) {
 		if (dev->read_sectors(buf, alignedBytes, startSector) != 0)

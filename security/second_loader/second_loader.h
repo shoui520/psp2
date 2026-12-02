@@ -11,6 +11,20 @@
 #ifndef SECOND_LOADER_H
 #define SECOND_LOADER_H
 
+#ifndef SL_FW_VERSION
+#define SL_FW_VERSION		0x04000011u
+#endif
+#ifndef SL_BUILD_DATE
+#define SL_BUILD_DATE		"2017/02/23 19:40:26"
+#endif
+#ifndef SL_BOOTLDR_REV
+#define SL_BOOTLDR_REV		6862u
+#endif
+#ifndef SL_RETAIL_KEYS
+#define SL_RETAIL_KEYS		0
+#endif
+#define SL_FW_VERSION_BASE	((uint32_t)(SL_FW_VERSION) & 0xffff0000u)
+
 /* GCC 4.5 predates C11; retain the shared headers' layout checks in C99. */
 #ifndef _Static_assert
 #define SL_JOIN_INNER(a, b) a##b
@@ -66,8 +80,8 @@ typedef int64_t  s64;
 #define SCE_SBL_ERROR_COMMON_EILLEGAL	((int)0x800f0024)
 #define SCE_SBL_ERROR_COMMON_ENOSUP	((int)0x800f0025)
 #define SCE_SBL_ERROR_COMMON_EAUTH	((int)0x800f0027)
-#define SCE_SBL_ERROR_QAF_CMAC		((int)0x800f0027)
-#define SCE_SBL_ERROR_QAF_OPENPSID	((int)0x800f0039)
+#define SCE_SBL_ERROR_QAF_CMAC		((int)0x800f0727)
+#define SCE_SBL_ERROR_QAF_OPENPSID	((int)0x800f0739)
 #define SCE_SBL_ERROR_SL_ENOENT		((int)0x800f0002)
 #define SCE_SBL_ERROR_SL_EIO		((int)0x800f0005)
 #define SCE_SBL_ERROR_SL_EINVAL		((int)0x800f0016)
@@ -87,7 +101,54 @@ typedef int64_t  s64;
 #define RESUME_CONTEXT_PA		0x4001ff00u
 #define RESUME_PAYLOAD_MAGIC		0xacb4acb1u
 
-#define KBL_PARAM			((SceKblParam *)(uintptr_t)KBL_PARAM_PA)
+/* Naturally-aligned mirror of SceKblParam (0x200 bytes; all fields are already aligned). */
+typedef struct SlKblParam {
+	uint16_t version;
+	uint16_t size;
+	uint32_t current_fw_version;
+	uint32_t factory_fw_version;
+	uint32_t reserved0[2];
+	uint8_t reserved1[0xc];
+	uint8_t qa_flags[0x10];
+	uint8_t boot_flags[0x10];
+	union {
+		SceDipsw dipsw;
+		uint32_t dipswWords[8];
+	};
+	SceKernelPARange dram;
+	uint32_t reserved2;
+	uint32_t boot_type_indicator_1;
+	SceKernelOpenPsId openpsid;
+	SceKernelPARange secure_kernel;
+	SceKernelPARange context_auth_sm;
+	SceKernelPARange kprx_auth_sm;
+	SceKernelPARange prog_rvk;
+	ScePsCode pscode;
+	uint32_t __stack_chk_guard;
+	uint32_t reserved3;
+	uint8_t session_id[0x10];
+	uint32_t poweroff_factor;
+	uint32_t wakeup_factor;
+	uint32_t usb_info;
+	uint32_t hold_ctrl;
+	uint32_t suspendinfo_adr;
+	uint32_t hardware_info;
+	uint32_t boot_type_indicator_2;
+	uint32_t reserved4;
+	uint32_t kbl_load_time;
+	uint32_t reserved5;
+	uint8_t hardware_flags[0x10];
+	uint32_t bootldr_revision;
+	uint32_t magic;
+	uint8_t coredump_session_key[0x20];
+	uint8_t unused[0xe0];
+} SlKblParam;
+
+_Static_assert(sizeof(SlKblParam) == sizeof(SceKblParam), "SlKblParam size");
+_Static_assert(offsetof(SlKblParam, boot_type_indicator_2) ==
+	       offsetof(SceKblParam, boot_type_indicator_2), "SlKblParam layout");
+
+#define KBL_PARAM			((SlKblParam *)(uintptr_t)KBL_PARAM_PA)
 #define PERVASIVE_VID			((ScePervasiveVidRegisters *)(uintptr_t)PERVASIVE_VID_BASE)
 
 /* Cmep Secure Bus Controller / Secure Range registers (0xe0020000; name ours) */
@@ -208,7 +269,6 @@ _Static_assert(offsetof(DecryptedResumePayload, cmac) == 0x90, "DecryptedResumeP
 typedef struct SnvsXtsCmacEngine SnvsXtsCmacEngine;
 
 typedef struct SnvsCryptoVtable {
-	uint32_t rttiHeader[2];
 	void (*destroy)(SnvsXtsCmacEngine *eng);
 	void (*deleteObj)(SnvsXtsCmacEngine *eng);
 } SnvsCryptoVtable;
@@ -217,8 +277,8 @@ struct SnvsXtsCmacEngine {
 	const SnvsCryptoVtable *vtable;		/* 0x00: 0x80bf90 */
 	const void *dataKey;			/* 0x04 */
 	const void *tweakKey;			/* 0x08 */
-	int xtsKeyBits;				/* 0x0c */
-	const void *cmacKey;			/* 0x10 */
+	const void *cmacKey;			/* 0x0c */
+	int xtsKeyBits;				/* 0x10 */
 	int cmacKeyBits;			/* 0x14 */
 };
 
@@ -317,8 +377,7 @@ _Static_assert(sizeof(SysconDriverState) == 0x268, "SysconDriverState size");
 
 /* ASN.1 DER element & OID descriptor structures (rsa_srvk.c; names ours) */
 typedef struct SceAsn1Element {
-	uint8_t tag;				/* 0x00 */
-	uint8_t reserved[3];			/* 0x01 */
+	uint32_t tag;				/* 0x00 */
 	uint32_t totalLen;			/* 0x04 */
 	uint32_t contentLen;			/* 0x08 */
 	const uint8_t *data;			/* 0x0c */
@@ -334,7 +393,7 @@ typedef struct SceAsn1DigestOid {
 
 _Static_assert(sizeof(SceAsn1DigestOid) == 0x0c, "SceAsn1DigestOid");
 
-/* RSA public key descriptor passed to PKCS#1 v1.5 / Bignum verifier (size 0x10; name ours) */
+/* RSA public key descriptor passed to PKCS#1 version 1.5 / Bignum verifier (size 0x10; name ours) */
 typedef struct RsaPublicKeyParam {
 	const uint32_t *modulus;		/* 0x00: 64 words (2048 bits) */
 	uint32_t modulusWordCount;		/* 0x04: 64 */
@@ -489,7 +548,7 @@ uint32_t getTargetBootModeFlag(void);
 
 /* kbl_param.c (0x801b38..0x802043) */
 int readIdStoragePsCodeRaw(void *dst16);
-uint16_t formatPsCodeFromLeaf(const uint8_t *raw16, ScePsCode *outPsCode);
+void formatPsCodeFromLeaf(const uint8_t *raw16, ScePsCode *outPsCode);
 int readIdStorageOpenPsId(void *dst16);
 int readEmmcMbrTotalSectors(uint32_t *outSectors);
 uint32_t readBigmacRngWord(void);
@@ -572,8 +631,8 @@ int sceSysconCmdExecAsync(SceSysconPacket *pkt, uint32_t flags,
 		int (*callback)(SceSysconPacket *, void *), void *argp);
 int sceSysconCmdWait(SceSysconPacket *pkt, int noWait);
 int sceSysconCmdSync(SceSysconPacket *pkt, uint32_t flags);
-uint8_t sceSysconGetBaryonTimestamp(void);
-uint8_t sceSysconGetBaryonModeBit0(void);
+uint32_t sceSysconGetBaryonTimestamp(void);
+uint32_t sceSysconGetBaryonModeBit0(void);
 int sceSysconGetSnvsVersionInfo(uint32_t *outVer);
 int sceSysconNvsReadData(uint32_t offset, void *dst, uint32_t size);
 int sceSysconQueryBaryonVersion(uint32_t *outVersion);
@@ -582,11 +641,11 @@ int sceSysconSetAlertLevel(uint32_t level);
 int sceSysconQueryHardwareInfo(uint32_t *outHwInfo);
 int sceSysconReadBootSummary(void *outSummary16);
 int sceSysconGetWakeupFactor(uint32_t *outFactor);
-int sceSysconReadScratchpad(uint16_t offset, void *dst, uint32_t size);
+int sceSysconReadScratchpad(uint32_t offset, void *dst, uint32_t size);
 int sceSysconSetLifecycleMode(uint32_t mode);
 int sceSysconSetPowerMode(uint8_t mode, uint32_t mask);
-int sceSysconSendHandshakePacket(const void *txBuf40, uint32_t txSize);
-int sceSysconReceiveHandshakePacket(void *rxBuf40, uint32_t rxSize);
+int sceSysconSendHandshakePacket(const void *txBuf40, uint8_t txSize);
+int sceSysconReceiveHandshakePacket(void *rxBuf40, uint8_t rxSize);
 int sceSysconStartAsyncBootCallback(int (*callback)(void));
 int sceSysconPollAsyncCallbacks(void);
 int sceSysconWaitAsyncBootCallback(int *outStatus);
@@ -657,8 +716,8 @@ int bigmacMemcpyAsync(void *dst, const void *src, uint32_t size, BigmacContext *
 uint32_t cmepGetClockFrequencyHz(void);
 void cmepDelayTicks(uint32_t ticks);
 void cmepDelayUs(uint32_t microseconds);
-uint16_t htole16Sl(uint16_t val);
-uint16_t le16tohSl(uint16_t val);
+uint32_t htole16Sl(uint16_t val);
+uint32_t le16tohSl(uint16_t val);
 uint32_t htole32Sl(uint32_t val);
 uint32_t le32tohSl(uint32_t val);
 uint64_t htole64Sl(uint64_t val);
@@ -725,12 +784,12 @@ u32 idStorageInitKeyslot204(void);
 u32 idStorageComputeLeafCmac(void *dst, const void *src, u32 size);
 u32 idStorageDecryptLeafMac(void *dst, const void *src, u32 size);
 int idStorageVerifyLeafSection(const void *section, u32 size);
-u32 idStorageExtractKeywordFlag(u32 val);
+int16_t idStorageExtractKeywordFlag(u32 val);
 int idStorageDecryptKeyWithSlot213(void *dstKey, const void *srcKey, const void *iv);
 int idStorageAes256CbcDecrypt(void *dst, const void *src, u32 size, const void *key, const void *iv);
 int idStorageVerifyAndDecryptSmiLeaf(u8 *leaf);
 int readIdStorageSmiLeaf80(void *outBuf, u32 outSize, void *sectorBuf, u32 sectorBufSize);
-int idStorageSetSectorBuf(void *buf, u32 size);
+int idStorageSetSectorBuf(void *buf, int size);
 
 #define readIdStoragePscodeFromPartition	readIdStorageLeaf44
 #define readIdStorageOpenPsIdFromPartition	readIdStorageLeaves46And47
@@ -769,8 +828,8 @@ int sdifSupplyClock(struct SceSdifHostContext *host);
 int sdifGoIdleState(struct SceSdifHostContext *host);
 int sdifSetBusClock(struct SceSdifHostContext *host, u32 targetClockHz, int highSpeed);
 int sdifSetBusWidth(struct SceSdifHostContext *host, int busWidth);
-int sdifExecuteCommand(struct SceSdifHostContext *host, struct SceSdifCommand *cmd, int retries);
-int sdifExecuteCmdNoRetry(struct SceSdifHostContext *host, struct SceSdifCommand *cmd, int unusedArg);
+int sdifExecuteCommand(struct SceSdifHostContext *host, struct SceSdifCommand *cmd, int retries, int waitFlag);
+int sdifExecuteCmdNoRetry(struct SceSdifHostContext *host, struct SceSdifCommand *cmd, int retries);
 int sdifExecuteCmdRetry3(struct SceSdifHostContext *host, struct SceSdifCommand *cmd);
 int sdifCmd2AllSendCid(struct SceSdifHostContext *host, void *outCid);
 int sdifCmd9SendCsd(struct SceSdifHostContext *host, void *outCsd);
@@ -817,6 +876,7 @@ int setSocVoltageForClockStep(u32 clockStep);
 #define pervasiveScaleBusVoltage	setSocVoltageForClockStep
 
 /* uart_debug.c (0x808a44..0x808e3d) */
+extern u32 g_uartDebugStream;
 void uartPortPutc(u32 port, u8 ch);
 int uartDebugPutchar(int ch);
 void uartEnablePort(u32 port);
@@ -843,7 +903,7 @@ void uartDebugFormatUint(u32 val, u32 radix, int width);
 #define setGpioDebugLedPostcode		debugWritePostLedCode
 #define setDebugLogFlags		uartDebugSetFlags
 #define initDebugUartAndClock		uartDebugInit
-#define debugLogError(cat, code, v1, v2) uartDebugReportEvent((u32)(cat), (u32)(code), (u32)(v1), (u32)(v2))
+#define debugLogError(cat, code, arg1, arg2) uartDebugReportEvent((u32)(cat), (u32)(code), (u32)(arg1), (u32)(arg2))
 #define debugSetNumberBase(ctx, base)	uartDebugSetRadix((u32 *)(ctx), (u32)(base))
 #define debugPrintNumber		uartDebugPrintU32
 #define debugPrintString		uartDebugPuts

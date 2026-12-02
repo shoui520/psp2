@@ -17,7 +17,6 @@
 typedef struct SceIdStorageReader SceIdStorageReader;
 
 typedef struct SceIdStorageReaderVtable { /* name ours, C++ vtable for IdStorage reader */
-	u32	reserved;
 	void	(*dtor)(SceIdStorageReader *self);
 	void	(*deleting_dtor)(SceIdStorageReader *self);
 } SceIdStorageReaderVtable;
@@ -134,11 +133,10 @@ u32 IdStorageReader_IsValid(const SceIdStorageReader *self);
 u32 IdStorageReader_ValidateHeader(SceIdStorageReader *self);
 int IdStorageReader_OpenMemory(SceIdStorageReader *self, const void *memBase, u32 flags, u64 baseOffset);
 int IdStorageReader_OpenFd(SceIdStorageReader *self, int fd, u32 flags, u64 baseOffset);
-int IdStorageReader_FindLeafSlot(SceIdStorageReader *self, u16 leafId, u32 *outSlot);
-int IdStorageReader_ReadLeaf(SceIdStorageReader *self, u16 leafId, void *outLeafBuf);
+int IdStorageReader_FindLeafSlot(SceIdStorageReader *self, u32 leafId, u32 *outSlot);
+int IdStorageReader_ReadLeaf(SceIdStorageReader *self, u32 leafId, void *outLeafBuf);
 
 static const SceIdStorageReaderVtable s_idStorageReaderVtable = {
-	0,
 	IdStorageReader_Dtor,
 	IdStorageReader_DeletingDtor
 };
@@ -311,9 +309,9 @@ int idStorageVerifyLeafSection(const void *section, u32 size)
 }
 
 /* 0x806440: idStorageExtractKeywordFlag (name ours) */
-u32 idStorageExtractKeywordFlag(u32 val)
+int16_t idStorageExtractKeywordFlag(u32 val)
 {
-	return zeroExtendByte((u8)(bswap32(val) >> 26));
+	return bswap16((u16)(bswap32(val) >> 26));
 }
 
 /* 0x806458: idStorageDecryptKeyWithSlot213 (name ours) */
@@ -343,7 +341,7 @@ int idStorageAes256CbcDecrypt(void *dst, const void *src, u32 size, const void *
 
 	bigmacInitContext(&ctx);
 	memcpy(ivBuf, iv, sizeof(ivBuf));
-	res = bigmacAes256CbcDecrypt(dst, src, size, key, ivBuf, &ctx);
+	res = bigmacAes256CbcDecryptAsync(dst, src, size, key, ivBuf, &ctx);
 	if (res == 0)
 		res = bigmacWait(&ctx);
 	return res;
@@ -576,7 +574,7 @@ int IdStorageReader_OpenFd(SceIdStorageReader *self, int fd, u32 flags, u64 base
 }
 
 /* 0x8069b4: IdStorageReader_FindLeafSlot (name ours) */
-int IdStorageReader_FindLeafSlot(SceIdStorageReader *self, u16 leafId, u32 *outSlot)
+int IdStorageReader_FindLeafSlot(SceIdStorageReader *self, u32 leafId, u32 *outSlot)
 {
 	u32 sectorIdx;
 	u32 slotIdx;
@@ -606,7 +604,7 @@ int IdStorageReader_FindLeafSlot(SceIdStorageReader *self, u16 leafId, u32 *outS
 		}
 
 		for (i = 0; i < 0x100; i++, slotIdx++) {
-			if (s_idStorageSectorBuf[i] == leafId) {
+			if (s_idStorageSectorBuf[i] == (u16)leafId) {
 				*outSlot = slotIdx;
 				return 0;
 			}
@@ -617,7 +615,7 @@ int IdStorageReader_FindLeafSlot(SceIdStorageReader *self, u16 leafId, u32 *outS
 }
 
 /* 0x806ab0: IdStorageReader_ReadLeaf (name ours) */
-int IdStorageReader_ReadLeaf(SceIdStorageReader *self, u16 leafId, void *outLeafBuf)
+int IdStorageReader_ReadLeaf(SceIdStorageReader *self, u32 leafId, void *outLeafBuf)
 {
 	u32 slotIdx;
 	int res;
@@ -625,7 +623,7 @@ int IdStorageReader_ReadLeaf(SceIdStorageReader *self, u16 leafId, void *outLeaf
 	if (self->is_valid == 0)
 		return SCE_SBL_ERROR_SL_EILLEGAL;
 
-	res = IdStorageReader_FindLeafSlot(self, leafId, &slotIdx);
+	res = IdStorageReader_FindLeafSlot(self, leafId & 0xffffU, &slotIdx);
 	if (res != 0)
 		return res;
 
@@ -645,7 +643,7 @@ int IdStorageReader_ReadLeaf(SceIdStorageReader *self, u16 leafId, void *outLeaf
 }
 
 /* 0x806b58: idStorageSetSectorBuf (name ours) */
-int idStorageSetSectorBuf(void *buf, u32 size)
+int idStorageSetSectorBuf(void *buf, int size)
 {
 	if (buf == NULL)
 		return SCE_SBL_ERROR_SL_EINVAL;

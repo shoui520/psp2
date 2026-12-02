@@ -30,8 +30,13 @@ static const uint8_t s_trngAesIv2[16] = {
 };
 
 static const uint8_t s_trngAesKey2[16] = {
+#if SL_RETAIL_KEYS
+	0x84u, 0x5cu, 0x65u, 0x5bu, 0x50u, 0x3bu, 0x54u, 0x71u,
+	0x7au, 0xddu, 0x49u, 0x99u, 0x43u, 0x6bu, 0x5bu, 0x5bu,
+#else
 	0xfdu, 0xaeu, 0xc6u, 0x85u, 0xafu, 0x75u, 0xf5u, 0x54u,
 	0xb2u, 0x46u, 0xabu, 0x6au, 0xc5u, 0x02u, 0x09u, 0xd8u,
+#endif
 };
 
 /* ============================================================================
@@ -46,18 +51,15 @@ int readIdStoragePsCodeRaw(void *dst16)
 }
 
 /* 0x801b4c */
-uint16_t formatPsCodeFromLeaf(const uint8_t *raw16, ScePsCode *outPsCode)
+void formatPsCodeFromLeaf(const uint8_t *raw16, ScePsCode *outPsCode)
 {
 	uint32_t rawFactory;
-	uint16_t factoryCode;
 
 	outPsCode->company_code = (uint16_t)(((uint16_t)raw16[3] << 8) | raw16[2]);
 	outPsCode->product_code = (uint16_t)(((uint16_t)raw16[5] << 8) | raw16[4]);
 	rawFactory = *(const uint32_t *)(const void *)(raw16 + 8);
 	outPsCode->product_sub_code = (uint16_t)(((uint16_t)raw16[7] << 8) | raw16[6]);
-	factoryCode = (uint16_t)bswap32Mbr(rawFactory);
-	outPsCode->factory_code = factoryCode;
-	return factoryCode;
+	outPsCode->factory_code = (uint16_t)bswap32Mbr(rawFactory);
 }
 
 /* 0x801b98 */
@@ -170,7 +172,7 @@ int populateKblParam(const uint32_t *dipsw, const uint8_t *qaFlags,
 	KBL_PARAM->prog_rvk.size = getBootModuleLoadSize(3);
 
 	KBL_PARAM->bootldr_revision = g_bootldrRevision;
-	KBL_PARAM->current_fw_version = 0x04000000u;
+	KBL_PARAM->current_fw_version = SL_FW_VERSION_BASE;
 	KBL_PARAM->factory_fw_version = minRequiredFwVer;
 	KBL_PARAM->__stack_chk_guard = readBigmacRngWord();
 	KBL_PARAM->reserved3 = readBigmacRngWord();

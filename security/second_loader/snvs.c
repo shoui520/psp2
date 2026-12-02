@@ -17,7 +17,6 @@ static const uint32_t s_snvsReservedRo74 = 0u;
 static const uint8_t s_snvsZeroIv[16] = { 0u };
 
 static const SnvsCryptoVtable s_snvsCryptoVtable = {
-	{ 0u, 0u },
 	SnvsCrypto_destroy,
 	SnvsCrypto_deleteObj
 };
@@ -187,7 +186,7 @@ static int readSnvsSectorsFromNvs(int startSector, void *outBuf, int sectorCount
 	uint32_t offset = 0;
 
 	while (offset < totalBytes) {
-		if (sceSysconNvsReadData((uint16_t)((uint32_t)startSector * 0x20u + offset),
+		if (sceSysconNvsReadData((uint32_t)startSector * 0x20u + offset,
 				(uint8_t *)outBuf + offset, 0x20u) != 0) {
 			return (int)0x800f0005;
 		}
@@ -796,9 +795,9 @@ static int xtsAesDecryptSingleUnit(const void *tweak16, const void *dataKey,
 }
 
 /* 0x803552 */
-static int incrementLe128Counter(uint8_t *counter, int byteLen)
+static int incrementLe128Counter(uint8_t *counter, uint32_t byteLen)
 {
-	int i;
+	uint32_t i;
 
 	for (i = 0; i < byteLen; i++) {
 		if (counter[i] != 0xffu) {
@@ -822,14 +821,21 @@ static int xtsAesDecryptBlocks(const void *initialTweak16, const void *dataKey,
 	uint32_t u;
 
 	slMemcpy(curTweak, initialTweak16, sizeof(curTweak));
-	numUnits = (totalBytes / unitSize) + ((totalBytes % unitSize) != 0 ? 1u : 0u);
+	{
+		uint32_t q = totalBytes / unitSize;
+		uint32_t r;
+
+		__asm__ volatile ("" : "+r"(q));
+		r = totalBytes % unitSize;
+		numUnits = q + (r != 0u);
+	}
 	for (u = 0; u < numUnits; u++) {
 		uint32_t curLen = (u == numUnits - 1u) ? totalBytes : unitSize;
 
 		xtsAesDecryptSingleUnit(curTweak, dataKey, tweakKey, keyBits,
 				curLen, src + offset, dst + offset);
 		offset += curLen;
-		incrementLe128Counter(curTweak, 16);
+		incrementLe128Counter(curTweak, 16u);
 		totalBytes -= unitSize;
 	}
 	return 0;

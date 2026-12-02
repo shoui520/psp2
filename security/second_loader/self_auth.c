@@ -1,5 +1,5 @@
 /*
- * self_auth.c: SCE Certified File (v3) / SELF header authentication, metadata
+ * self_auth.c: SCE Certified File (version 3) / SELF header authentication, metadata
  * decryption, segment decryption, and Bigmac HMAC-SHA256 / AES-CTR helpers
  * (0x809800..0x80b257).
  *
@@ -14,7 +14,7 @@
 #include <modulemgr/elf.h>
 
 /* ============================================================================
- * Certified File (CF) v3 Metadata & Internal Structures (names ours)
+ * Certified File (CF) version 3 Metadata & Internal Structures (names ours)
  * ============================================================================ */
 
 typedef struct SceCfMetadataHeader {
@@ -256,17 +256,15 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 
 	ctrlInfoSize = extHdr[16];
 	{
-		uint32_t step1 = ctrlInfoSize + 0x10u;
-		uint32_t step2 = step1 + phdrTableSize;
+		uint64_t ctrlInfoSize64 = *(const uint64_t *)(const void *)&extHdr[16];
 		uint32_t verExtra = *(const uint32_t *)(base + sceVerOff + 4u);
-		uint64_t totalExt = (uint64_t)ctrlInfoSize + 0x10ULL +
+		uint64_t totalExt = ctrlInfoSize64 + 0x10ULL +
 				    (uint64_t)phdrTableSize +
 				    (uint64_t)verExtra * 0x30ULL +
 				    (uint64_t)fixedHdrOverhead;
 
-		(void)step2;
-		if ((totalExt >> 32) != 0 || extHdr[17] != 0u ||
-		    (uint32_t)totalExt > metaOffset || ctrlInfoSize > metaOffset) {
+		if ((totalExt >> 32) != 0 ||
+		    (uint32_t)totalExt > metaOffset || ctrlInfoSize64 > (uint64_t)metaOffset) {
 			return (int)0x800f0624;
 		}
 	}
@@ -364,7 +362,7 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 
 			if (ohType == 2u) {
 				nextOptOff = curOptOff + 0x110u;
-			} else if (ohType == 1u || ohType == 3u) {
+			} else if (ohType == 3u || ohType == 1u) {
 				nextOptOff = curOptOff + 0x30u;
 			} else {
 				return (int)0x800f0624;
@@ -373,7 +371,7 @@ int selfVerifySvnAndDecryptMetadata(const SelfAuthContext *ctx)
 			if (nextOptOff < curOptOff || nextOptOff > optHdrSize)
 				return (int)0x800f0624;
 			curOptOff = nextOptOff;
-			if (oh[2] == 0u && oh[3] == 0u)
+			if ((oh[2] | oh[3]) == 0u)
 				break;
 		}
 		if (curOptOff != optHdrSize)
@@ -458,7 +456,7 @@ int selfFindExtHeader(const SelfAuthContext *ctx, const uint8_t **outExtHdr, uin
 		}
 		if (ohType == 2u) {
 			nextOff = curOff + 0x110u;
-		} else if (ohType == 1u || ohType == 3u) {
+		} else if (ohType == 3u || ohType == 1u) {
 			nextOff = curOff + 0x30u;
 		} else {
 			return (int)0x800f0624;
@@ -467,7 +465,7 @@ int selfFindExtHeader(const SelfAuthContext *ctx, const uint8_t **outExtHdr, uin
 		if (nextOff < curOff || nextOff > optHdrSize)
 			return (int)0x800f0624;
 		curOff = nextOff;
-		if (oh[2] == 0u && oh[3] == 0u)
+		if ((oh[2] | oh[3]) == 0u)
 			break;
 	}
 
@@ -680,8 +678,8 @@ static int cfAuthenticateAndDecryptHeaderWithKeyCb(const SelfAuthContext *ctx,
 
 	scratchSize = ctx->scratchSize;
 	if (cfHdr->magic != 0x00454353u || cfHdr->version != 3u ||
-	    ((uint8_t)cfHdr->attribute & 0x40u) == 0u ||
-	    ((int8_t)(uint8_t)cfHdr->attribute < 0 && allowDevelopment == 0) ||
+	    (((const uint8_t *)cfHdr)[8] & 0x40u) == 0u ||
+	    ((int8_t)((const uint8_t *)cfHdr)[8] < 0 && allowDevelopment == 0) ||
 	    cfHdr->category != expectedCategory) {
 		return (int)0x800f0624;
 	}
@@ -969,7 +967,7 @@ static int cfDecryptAndVerifySection(const SelfAuthContext *ctx, uint32_t sectio
 					cfGetMetadataKeyPool(ctx) + sec->ivIndex * 0x10u,
 					0x10u, copyDesc);
 			if (status != 0)
-				return status;
+				return (int)0x800f0605;
 		} else if (sec->encryptionAlgorithm == 1u) {
 			state.cipherKey = NULL;
 		} else {

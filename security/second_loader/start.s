@@ -17,6 +17,7 @@ vectors:
 	.endr
 
 	/*
+	 * trampoline_fatal_sleep (0x800100, name ours):
 	 * Copied to 0x5ff00 on boot failure (g_bootExitStatus != 0): triggers Bigmac
 	 * channel 0 to wipe second_loader's SRAM (0x800100..0x81ff00), waits for
 	 * completion, clears registers, and halts the Cmep.
@@ -36,8 +37,10 @@ trampoline_fatal_sleep:
 2:
 	sleep
 	bra	2b
+	.balign	64, 0
 
 	/*
+	 * trampoline_arm_boot (0x800140, name ours):
 	 * Copied to 0x5ff00 on successful boot (g_bootExitStatus == 0): triggers
 	 * Bigmac channel 0 to wipe second_loader's SRAM (0x800100..0x81ff00),
 	 * releases PERVASIVE_RESET->arm (0xe3101000) and, on cold boot ($5 == 1),
@@ -76,8 +79,10 @@ trampoline_arm_boot:
 5:
 	sleep
 	bra	5b
+	.balign	64, 0
 
 	/*
+	 * reset_entry (0x800180, name ours):
 	 * Reset entry at 0x40180 (aliased to 0x800180): overwrites the reset vector
 	 * at 0x40000 with `sleep` (0x0000b000), initializes the Cmep instruction
 	 * cache tag RAM at 0x310000 if present in $ccfg, enables the I-cache in
@@ -126,6 +131,9 @@ reset_entry:
 	bsr	earlyInitHook
 	jmp	_start
 
+	/*
+	 * maskBit0 (0x800200, name ours)
+	 */
 	.section .entry, "ax"
 	.global	maskBit0
 maskBit0:
@@ -133,6 +141,7 @@ maskBit0:
 	ret
 
 	/*
+	 * bigmacSetupMemset (0x800206, name ours):
 	 * Configures Bigmac channel ($4 & 1) to fill ($2 & 0xffffff) bytes at $1
 	 * with byte value $3 (mode 0xc = memset), without starting the channel.
 	 */
@@ -185,6 +194,9 @@ bigmacSetupMemset:
 	nop
 	nop
 
+	/*
+	 * _start (0x800290)
+	 */
 	.global	_start
 _start:
 	movu	$3, 0x81e000
@@ -225,6 +237,9 @@ _start:
 	sw	$0, (g_bootExitStatus)
 	bsr	__do_global_dtors
 
+	/*
+	 * __stack_chk_fail (0x8002fc)
+	 */
 	.global	__stack_chk_fail
 __stack_chk_fail:
 	movu	$1, 0x800100
@@ -290,6 +305,9 @@ __stack_chk_fail:
 	nop
 	nop
 
+	/*
+	 * __do_global_ctors (0x8003a0)
+	 */
 	.global	__do_global_ctors
 __do_global_ctors:
 	add	$sp, -28
@@ -308,6 +326,9 @@ __do_global_ctors:
 	add	$sp, 28
 	jmp	$1
 
+	/*
+	 * __do_global_dtors (0x8003c0)
+	 */
 	.global	__do_global_dtors
 __do_global_dtors:
 	add	$sp, -28

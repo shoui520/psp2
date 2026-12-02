@@ -21,9 +21,12 @@ LD := $(BINUTILS)ld
 OBJCOPY := $(BINUTILS)objcopy
 
 DATA_MODEL := -mm
-CFLAGS = -mel -Os -mno-opts -fstack-protector -fno-zero-initialized-in-bss $(DATA_MODEL) \
+CFLAGS = -mel -Os -mno-opts -fno-inline -fno-ipa-cp -fno-ipa-sra -fstack-protector -fno-merge-constants -fno-zero-initialized-in-bss $(DATA_MODEL) \
 	-std=gnu99 -Wall -fno-strict-aliasing -ffreestanding -fno-builtin -fno-toplevel-reorder \
 	-DSL_FW_VERSION=$(SL_FW_VERSION) \
+	-DSL_BUILD_DATE='"$(SL_BUILD_DATE)"' \
+	-DSL_BOOTLDR_REV=$(SL_BOOTLDR_REV) \
+	-DSL_RETAIL_KEYS=$(SL_RETAIL_KEYS) \
 	-I../../sys/internal/include -I../../sys/internal/secure/sbl_smsched \
 	-I../../sys/internal/driver/src/sdif -I../../sys/sdk/target/include \
 	-I../../sys/internal/kernel/src/update_mgr

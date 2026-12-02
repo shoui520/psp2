@@ -173,8 +173,8 @@ u32 gpioReadInterruptStatus(u32 port, u32 pin)
 
 	ctx = &s_gpioPorts[port];
 	regs = ctx->regs;
-	pending = (regs[15] & ctx->int_mask[1]) |
-		  (regs[14] & ctx->int_mask[0]) |
+	pending = (regs[14] & ctx->int_mask[0]) |
+		  (regs[15] & ctx->int_mask[1]) |
 		  (regs[16] & ctx->int_mask[2]) |
 		  (regs[17] & ctx->int_mask[3]) |
 		  (regs[18] & ctx->int_mask[4]);
