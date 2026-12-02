@@ -1,5 +1,6 @@
 # 3.630.011-DEBUGGER: vs0:vsh/common/np_grief_report.suprx (generated)
 set(MODULE_NID 0xC24C32E2)
+set(MODULE_AUTH_ID 0x280000000002002F)
 set(MODULE_ATTR 0)
 set(MODULE_EXPORTS exports.yml)
 set(MODULE_SDK_VERSION 0x03630011)
