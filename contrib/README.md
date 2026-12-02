@@ -48,6 +48,7 @@ upstream. When a build needs another file, add it from the same release.
 | libmd5-rfc-2002-04-13 | L. Peter Deutsch's MD5 (`md5.c` 1.6, 2002-04-13) | `md5.c`, `md5.h` (`PROVENANCE.md`) | libfios2 (`md5_digest.c`, little-endian, `memcpy` bound to its own `sceClibMemcpy`) |
 | libpng-1.5.10 | libpng 1.5.10 | the library sources libpaf links, headers, `arm/filter_neon.S`, LICENSE, README | libpaf (`vsh/paf/src/misc/image/libpng`, with Sony's configuration) |
 | netbsd-2.1, netbsd-3.0 | NetBSD `syssrc` 2.1 and 3.0 | the network stack files and the system headers net_ps reads | net_ps, net_ps_dev, wlanbt (through `net_ps/include`) |
+| opencv-2.1.0 | OpenCV 2.1.0 (`OpenCV-2.1.0.tar.bz2`, includes bundled `3rdparty/flann`) | `include/opencv/`, `3rdparty/flann/`, and the `src/cxcore/` and `src/cv/` sources Welcome Park links, `license.txt`, `README` (`PROVENANCE.md`) | Welcome Park (`wp/prog/wp`) |
 | rt2860-7bc30c23 | Linux staging rt2860 `cmm_wpa.c` | the file | bootimage wlanbt |
 | stm32f10x-fwlib-2.0.3 | ST's STM32F10x Firmware Library V2.0.3 | the drivers motionC uses | barkley (`src/STM32/EWARMv5`, with `src/STM32/Libraries/fwlib.patch`) |
 | sce-dtrace-cddl-2015.01 | Sony's CDDL DTrace sources (the Vita SDK's libdtrace source package, 2015/01) | the kernel driver files and their headers | deci4p_dtracep |
