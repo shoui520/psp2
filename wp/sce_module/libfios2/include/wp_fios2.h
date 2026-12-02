@@ -231,18 +231,15 @@ extern int32_t sceIoIoctl(SceUID fd, uint32_t cmd, void *inBuf, SceSize inLen, v
 extern int32_t sceIoDevctl(const char *dev, uint32_t cmd, void *inBuf, SceSize inLen, void *outBuf, SceSize outLen);
 
 extern uint64_t sceKernelGetProcessTimeWide(void);
-extern int32_t sceRtcGetCurrentTick(uint64_t *tick);
-extern int32_t sceRtcSetTick(WpSceDateTime *dt, const uint64_t *tick);
-extern int32_t sceRtcGetTick(const WpSceDateTime *dt, uint64_t *tick);
+extern int32_t sceRtcGetCurrentClock(WpSceDateTime *dt, int timeZone);
+extern int32_t sceRtcSetTime64_t(WpSceDateTime *dt, uint64_t timeSec);
+extern int32_t sceRtcGetTime64_t(const WpSceDateTime *dt, uint64_t *outTimeSec);
 extern int32_t sceClibPrintf(const char *fmt, ...);
-extern int32_t sceClibVprintf(const char *fmt, va_list ap);
+extern int32_t sceClibVsnprintf(char *buf, size_t len, const char *fmt, va_list ap);
 extern int32_t sceClibSnprintf(char *buf, size_t len, const char *fmt, ...);
 extern void *sceClibMemcpy(void *dst, const void *src, size_t len);
 extern void *sceClibMemset(void *dst, int value, size_t len);
-extern int32_t sceClibStrcmp(const char *lhs, const char *rhs);
 extern int32_t sceClibStrncmp(const char *lhs, const char *rhs, size_t len);
-extern size_t sceClibStrnlen(const char *str, size_t maxLen);
-extern char *sceClibStrncpy(char *dst, const char *src, size_t len);
 
 #ifdef __cplusplus
 }

@@ -21,3 +21,9 @@ int module_stop(SceSize arglen, const void *argp)
 	}
 	return 0;
 }
+
+int module_exit(void)
+{
+	wpUltFinalizeRuntimeModule();
+	return 0;
+}

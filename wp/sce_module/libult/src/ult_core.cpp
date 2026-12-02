@@ -385,10 +385,10 @@ static void ulthreadFiberTrampoline(uint32_t argOnInit, uint32_t argOnRun)
 	(void)argOnRun;
 	UlthreadImpl *self = (UlthreadImpl *)(uintptr_t)argOnInit;
 	setCurrentUlthread(self);
-	int32_t result = 0;
+	int32_t exitStatus = 0;
 	if (self->entry)
-		result = self->entry(self->entryArg);
-	self->exitCode = result;
+		exitStatus = self->entry(self->entryArg);
+	self->exitCode = exitStatus;
 	atomicStore32(&self->state, kUlthreadExited);
 
 	uint32_t waiter = atomicLoad32(&self->joinWaiterTag);

@@ -100,11 +100,37 @@ static int translateOpenFlags(uint16_t fiosFlags)
 	return ioFlags;
 }
 
+static size_t localStrnlen(const char *s, size_t maxLen)
+{
+	size_t n = 0U;
+	while (n < maxLen && s[n] != '\0')
+		++n;
+	return n;
+}
+
+static void localStrncpy(char *dst, const char *src, size_t maxLen)
+{
+	size_t i = 0U;
+	for (; i < maxLen && src[i] != '\0'; ++i)
+		dst[i] = src[i];
+	for (; i < maxLen; ++i)
+		dst[i] = '\0';
+}
+
+static int32_t localStrcmp(const char *lhs, const char *rhs)
+{
+	while (*lhs && *lhs == *rhs) {
+		++lhs;
+		++rhs;
+	}
+	return (int32_t)(unsigned char)*lhs - (int32_t)(unsigned char)*rhs;
+}
+
 static uint64_t sceDateTimeToFiosDate(const WpSceDateTime *dt)
 {
-	uint64_t tick = 0ULL;
-	if (dt && sceRtcGetTick(dt, &tick) >= 0)
-		return tick * 1000ULL;
+	uint64_t secs = 0ULL;
+	if (dt && sceRtcGetTime64_t(dt, &secs) >= 0)
+		return secs * 1000000000ULL + (uint64_t)dt->microsecond * 1000ULL;
 	return 0ULL;
 }
 
@@ -169,7 +195,7 @@ static WpFiosOp allocateCompletedOp(const WpFiosOpAttr *attr, int32_t err,
 			else
 				entry.attr = sGlobalDefaultAttr;
 			if (path) {
-				sceClibStrncpy(entry.path, path, kMaxPathLen - 1U);
+				localStrncpy(entry.path, path, kMaxPathLen - 1U);
 				entry.path[kMaxPathLen - 1U] = '\0';
 			}
 			return makeHandle(kHandleKindOp, i);
@@ -182,16 +208,16 @@ static void resolveOverlays(const char *inPath, char *outPath, size_t maxLen)
 {
 	if (!inPath || !outPath || maxLen == 0U)
 		return;
-	sceClibStrncpy(outPath, inPath, maxLen - 1U);
+	localStrncpy(outPath, inPath, maxLen - 1U);
 	outPath[maxLen - 1U] = '\0';
 	for (uint32_t i = 0U; i < kMaxOverlays; ++i) {
 		if (!sOverlayUsed[i])
 			continue;
-		size_t dstLen = sceClibStrnlen(sOverlays[i].dst, sizeof(sOverlays[i].dst));
+		size_t dstLen = localStrnlen(sOverlays[i].dst, sizeof(sOverlays[i].dst));
 		if (dstLen > 0U && sceClibStrncmp(outPath, sOverlays[i].dst, dstLen) == 0) {
 			char temp[kMaxPathLen];
 			sceClibSnprintf(temp, sizeof(temp), "%s%s", sOverlays[i].src, outPath + dstLen);
-			sceClibStrncpy(outPath, temp, maxLen - 1U);
+			localStrncpy(outPath, temp, maxLen - 1U);
 			outPath[maxLen - 1U] = '\0';
 			break;
 		}
@@ -259,7 +285,11 @@ int32_t sceFiosVprintf(const char *fmt, va_list ap)
 	typedef int (*VprintfFn)(const char *, va_list);
 	if (sParams.pVprintf)
 		return ((VprintfFn)sParams.pVprintf)(fmt, ap);
-	return sceClibVprintf(fmt, ap);
+	char buf[512];
+	int32_t n = sceClibVsnprintf(buf, sizeof(buf), fmt, ap);
+	if (n > 0)
+		sceClibPrintf("%s", buf);
+	return n;
 }
 
 int32_t sceFiosPrintf(const char *fmt, ...)
@@ -436,9 +466,10 @@ WpFiosTimeInterval sceFiosTimeIntervalFromNanoseconds(int64_t ns)
 
 WpFiosDate sceFiosDateGetCurrent(void)
 {
-	uint64_t tick = 0ULL;
-	if (sceRtcGetCurrentTick(&tick) >= 0)
-		return tick * 1000ULL;
+	WpSceDateTime dt;
+	sceClibMemset(&dt, 0, sizeof(dt));
+	if (sceRtcGetCurrentClock(&dt, 0) >= 0)
+		return sceDateTimeToFiosDate(&dt);
 	return 0ULL;
 }
 
@@ -451,8 +482,9 @@ WpSceDateTime *sceFiosDateToSceDateTime(WpFiosDate date, WpSceDateTime *outDt)
 {
 	if (!outDt)
 		return NULL;
-	uint64_t tick = date / 1000ULL;
-	sceRtcSetTick(outDt, &tick);
+	uint64_t secs = date / 1000000000ULL;
+	sceRtcSetTime64_t(outDt, secs);
+	outDt->microsecond = (uint32_t)((date % 1000000000ULL) / 1000ULL);
 	return outDt;
 }
 
@@ -494,7 +526,7 @@ int32_t sceFiosPathcmp(const char *pathA, const char *pathB)
 {
 	if (!pathA || !pathB)
 		return (pathA == pathB) ? 0 : (pathA ? 1 : -1);
-	return sceClibStrcmp(pathA, pathB);
+	return localStrcmp(pathA, pathB);
 }
 
 int32_t sceFiosPathncmp(const char *pathA, const char *pathB, size_t len)
@@ -554,7 +586,7 @@ int32_t sceFiosFHOpenWithModeSync(const WpFiosOpAttr *attr, WpFiosFH *outFH, con
 				entry.openParams = *openParams;
 			else
 				entry.openParams.openFlags = WP_FIOS_O_RDONLY;
-			sceClibStrncpy(entry.path, resolved, kMaxPathLen - 1U);
+			localStrncpy(entry.path, resolved, kMaxPathLen - 1U);
 			entry.path[kMaxPathLen - 1U] = '\0';
 			*outFH = makeHandle(kHandleKindFH, i);
 			return WP_FIOS_OK;
@@ -843,7 +875,7 @@ int32_t sceFiosFHTruncateSync(const WpFiosOpAttr *attr, WpFiosFH fh, WpFiosOffse
 	WpSceIoStat st;
 	sceClibMemset(&st, 0, sizeof(st));
 	st.size = length;
-	int32_t res = sceIoChstatByFd(entry->fd, &st, 0x0008);
+	int32_t res = sceIoChstat(entry->path, &st, 0x0008);
 	if (res >= 0)
 		entry->size = length;
 	return res;
@@ -904,7 +936,7 @@ int32_t sceFiosDHOpenSync(const WpFiosOpAttr *attr, WpFiosDH *outDH, const char 
 		if (!sDirHandles[i].inUse) {
 			sDirHandles[i].inUse = true;
 			sDirHandles[i].dd = dd;
-			sceClibStrncpy(sDirHandles[i].path, resolved, kMaxPathLen - 1U);
+			localStrncpy(sDirHandles[i].path, resolved, kMaxPathLen - 1U);
 			sDirHandles[i].path[kMaxPathLen - 1U] = '\0';
 			*outDH = makeHandle(kHandleKindDH, i);
 			return WP_FIOS_OK;
@@ -938,12 +970,12 @@ int32_t sceFiosDHReadSync(const WpFiosOpAttr *attr, WpFiosDH dh, WpFiosDirEntry 
 	sceClibMemset(outEntry, 0, sizeof(*outEntry));
 	outEntry->fileSize = dirent.stat.size;
 	outEntry->statFlags = (dirent.stat.mode & 0x1000) ? 1U : 0U;
-	size_t baseLen = sceClibStrnlen(entry->path, kMaxPathLen);
+	size_t baseLen = localStrnlen(entry->path, kMaxPathLen);
 	int fullLen = sceClibSnprintf(outEntry->fullPath, sizeof(outEntry->fullPath), "%s/%s", entry->path, dirent.name);
 	outEntry->fullPathLength = (uint16_t)(fullLen > 0 ? fullLen : 0);
 	outEntry->offsetToName = (uint16_t)(baseLen + 1U);
 	outEntry->nameOffset = outEntry->offsetToName;
-	outEntry->nameLength = (uint16_t)sceClibStrnlen(dirent.name, sizeof(dirent.name));
+	outEntry->nameLength = (uint16_t)localStrnlen(dirent.name, sizeof(dirent.name));
 	return WP_FIOS_OK;
 }
 
@@ -1312,9 +1344,9 @@ WpFiosSize sceFiosOpSyncWaitForIO(WpFiosOp op)
 	OpEntry *entry = lookupOp(op);
 	if (!entry)
 		return WP_FIOS_ERROR_BAD_ID;
-	WpFiosSize result = entry->errorCode < 0 ? (WpFiosSize)entry->errorCode : entry->actualCount;
+	WpFiosSize retCount = entry->errorCode < 0 ? (WpFiosSize)entry->errorCode : entry->actualCount;
 	entry->inUse = false;
-	return result;
+	return retCount;
 }
 
 int32_t sceFiosOpGetError(WpFiosOp op)
