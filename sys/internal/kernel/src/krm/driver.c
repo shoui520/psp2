@@ -345,7 +345,7 @@ int KrmAesCbcDecrypt(const unsigned char *src, unsigned char *dst,
 
 	if (!dst || !src || (size << 28) || !iv || !key ||
 	    ((keyBits & ~0x40U) != 0x80 && keyBits != 0x100))
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	memset(&ctx, 0, sizeof(ctx));
 	ret = KrmAesInitDecrypt(&ctx.aes, 128, keyBits, key);
 	if (ret >= 0 && ctx.aes.blockWords * 4)
@@ -360,19 +360,22 @@ int KrmAesCbcDecrypt(const unsigned char *src, unsigned char *dst,
 
 				vectorEligible = blockBytes > 15 ? vectorEligible & 1 : 0;
 				if (vectorEligible) {
-					plain = *(KrmAesVector *)plainBlock ^
-						*(KrmAesVector *)ctx.chainingBlock;
-					ciphertext = *(const KrmAesVector *)src;
-					*(KrmAesVector *)ctx.chainingBlock = ciphertext;
-					*(KrmAesVector *)dst = plain;
+					KrmAesVector *plainVec = (KrmAesVector *)plainBlock;
+					KrmAesVector *chainVec = (KrmAesVector *)ctx.chainingBlock;
+					const KrmAesVector *srcVec = (const KrmAesVector *)src;
+					KrmAesVector *dstVec = (KrmAesVector *)dst;
+
+					plain = plainVec[0] ^ chainVec[0];
+					ciphertext = srcVec[0];
+					chainVec[0] = ciphertext;
+					dstVec[0] = plain;
 					i = (blockBytes >> 4) << 4;
 					if (blockBytes >> 4 != 1) {
-						plain = *(KrmAesVector *)(plainBlock + 16) ^
-							*(KrmAesVector *)(ctx.chainingBlock + 16);
+						plain = plainVec[1] ^ chainVec[1];
 						__builtin_prefetch(src + 64);
-						ciphertext = *(const KrmAesVector *)(src + 16);
-						*(KrmAesVector *)(ctx.chainingBlock + 16) = ciphertext;
-						*(KrmAesVector *)(dst + 16) = plain;
+						ciphertext = srcVec[1];
+						chainVec[1] = ciphertext;
+						dstVec[1] = plain;
 					}
 					if (i != blockBytes) {
 						do {
@@ -415,7 +418,7 @@ int KrmAesCbcEncrypt(const unsigned char *src, unsigned char *dst,
 
 	if (!dst || !src || (size << 28) || !iv || !key ||
 	    ((keyBits & ~0x40U) != 0x80 && keyBits != 0x100))
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	memset(&ctx, 0, sizeof(ctx));
 	ret = KrmAesInitEncrypt(&ctx.aes, 128, keyBits, key);
 	if (ret >= 0) {
@@ -436,17 +439,15 @@ int KrmAesCbcEncrypt(const unsigned char *src, unsigned char *dst,
 			}
 			{
 				const KrmAesVector *vectorSrc = (const KrmAesVector *)src;
+				KrmAesVector *plainVec = (KrmAesVector *)plainBlock;
+				KrmAesVector *chainVec = (KrmAesVector *)ctx.chainingBlock;
 				KrmAesVector input = *vectorSrc++;
 
 				nextSrc = (const unsigned char *)vectorSrc;
-				*(KrmAesVector *)plainBlock =
-					input ^
-					*(KrmAesVector *)ctx.chainingBlock;
+				plainVec[0] = input ^ chainVec[0];
 				if (vectorCount > 1) {
 					__builtin_prefetch(src + 48);
-					*(KrmAesVector *)(plainBlock + 16) =
-						*vectorSrc ^
-						*(KrmAesVector *)(ctx.chainingBlock + 16);
+					plainVec[1] = *vectorSrc ^ chainVec[1];
 				}
 			}
 xorTail:
@@ -515,7 +516,7 @@ __attribute__((noinline)) int KrmComputeMac(const void *src, SceSize size, void 
 		  SceSize keySize, const void *key)
 {
 	if (keySize != 16)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	return SceKernelUtilsForDriver_1DF3792A(128, 128, key, src, size, mac);
 }
 
@@ -526,12 +527,12 @@ int KrmVerifyMac(const void *src, SceSize size, const void *mac,
 	int ret;
 
 	if (keySize != 16)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	ret = SceKernelUtilsForDriver_1DF3792A(128, 128, key, src, size,
 					    calculatedMac);
 	if (ret == 0)
 		ret = timingsafe_memcmp(mac, calculatedMac, 16) ?
-			(int)0x80a00008 : 0;
+			SCE_KRM_ERROR_CRYPTO_FAILED : 0;
 	return ret;
 }
 
@@ -543,7 +544,7 @@ int KrmDriverVerifySignature(const KrmEccSignature *signature, const void *src,
 	KrmEccPublicKey publicKeyCopy;
 
 	if (!signature || !src || !publicKey)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	__builtin_memcpy(&signatureCopy, signature, sizeof(signatureCopy));
 	__builtin_memcpy(&publicKeyCopy, publicKey, sizeof(publicKeyCopy));
 	return KrmEccVerifyMessage(src, size, &publicKeyCopy, &signatureCopy,
@@ -558,7 +559,7 @@ int KrmDriverSignMessage(KrmEccSignature *signature, const void *src,
 	int ret;
 
 	if (!signature || !src || !privateKey)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	__builtin_memcpy(&privateKeyCopy, privateKey, sizeof(privateKeyCopy));
 	ret = KrmEccSignMessage(src, size, &privateKeyCopy, &signatureCopy,
 				&g_krmEccContext);
@@ -576,7 +577,7 @@ int KrmDriverGenerateKeyPair(KrmEccPublicKey *publicKey,
 
 	ret = KrmEccGenerateKeys(&publicKeyCopy, &privateKeyCopy, &g_krmEccContext);
 	if (__builtin_expect(ret != 0, 1))
-		return (int)0x80a00008;
+		return SCE_KRM_ERROR_CRYPTO_FAILED;
 	__builtin_memcpy(publicKey, &publicKeyCopy, sizeof(publicKeyCopy));
 	__builtin_memcpy(privateKey, &privateKeyCopy, sizeof(privateKeyCopy));
 	return ret;
@@ -647,7 +648,7 @@ int KrmDriverValidatePublicKey(const KrmEccPublicKey *publicKey)
 
 	KrmEccInitialize(&g_krmEccContext);
 	KrmEccImportPoint(publicKey, &point);
-	return KrmEccValidatePoint(&point, &g_krmEccContext) ? (int)0x80a00008 : 0;
+	return KrmEccValidatePoint(&point, &g_krmEccContext) ? SCE_KRM_ERROR_CRYPTO_FAILED : 0;
 }
 
 int KrmDriverGetRandomBytes(unsigned char *dst, unsigned int size)
@@ -710,7 +711,7 @@ int KrmDriverGetOpenPsId(SceKernelOpenPsId *id)
 	int ret;
 
 	if (!id)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	ret = sceSblAimgrGetOpenPsId(&localId);
 	if (ret == 0)
 		*id = localId;
@@ -743,9 +744,9 @@ int KrmDriverGetNetworkTick(uint64_t *tick)
 	SceRtcTick localTick;
 
 	if (!tick)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (sceRtcGetCurrentNetworkTick(&localTick) < 0)
-		return (int)0x80a00009;
+		return SCE_KRM_ERROR_RTC_FAILED;
 	*tick = localTick.tick;
 	return 0;
 }
@@ -761,12 +762,12 @@ int KrmDriverCheckExpiration(const KrmKeyInfo *info)
 	int ret;
 
 	if (!info)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	ret = info->permissions & 8;
 	if (ret) {
 		ret = KrmDriverGetNetworkTick(&tick);
 		if (ret >= 0) {
-			ret = (int)0x80a00006;
+			ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 			if (info->expirationTick >= tick)
 				ret = 0;
 		}
@@ -781,17 +782,17 @@ int KrmDriverEncrypt(const KrmKey *key, unsigned char *iv, const void *src,
 	int ret;
 
 	if (!key || !src)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!dst)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!(key->info.permissions & 0x40))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	if (key->info.permissions & 8) {
 		ret = KrmDriverGetNetworkTick(&tick);
 		if (ret < 0)
 			return ret;
 		if (key->info.expirationTick < tick)
-			return (int)0x80a00006;
+			return SCE_KRM_ERROR_PERMISSION_DENIED;
 	}
 	switch (key->info.algorithm) {
 	case 3:
@@ -801,9 +802,9 @@ int KrmDriverEncrypt(const KrmKey *key, unsigned char *iv, const void *src,
 		break;
 	case 2:
 		if (size != dstSize)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		if (!iv)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		return KrmAesCbcEncrypt(src, dst, size, 32 * key->info.keyWords,
 				       key->material.symmetric, iv);
 	case 1:
@@ -811,9 +812,9 @@ int KrmDriverEncrypt(const KrmKey *key, unsigned char *iv, const void *src,
 			return KrmDriverEncodeEcc(src, dst, &key->material.ecc.publicKey);
 		break;
 	default:
-		return (int)0x80a00007;
+		return SCE_KRM_ERROR_UNSUPPORTED_ALGORITHM;
 	}
-	return (int)0x80a00000;
+	return SCE_KRM_ERROR_INVALID_ARGUMENT;
 }
 
 int KrmDriverDecrypt(const KrmKey *key, unsigned char *iv, const void *src,
@@ -823,24 +824,24 @@ int KrmDriverDecrypt(const KrmKey *key, unsigned char *iv, const void *src,
 	int ret;
 
 	if (!key || !src)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!dst)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!(key->info.permissions & 0x20))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	if (key->info.permissions & 8) {
 		ret = KrmDriverGetNetworkTick(&tick);
 		if (ret < 0)
 			return ret;
 		if (key->info.expirationTick < tick)
-			return (int)0x80a00006;
+			return SCE_KRM_ERROR_PERMISSION_DENIED;
 	}
 	switch (key->info.algorithm) {
 	case 2:
 		if (size != dstSize)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		if (!iv)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		return KrmAesCbcDecrypt(src, dst, size, 32 * key->info.keyWords,
 				       key->material.symmetric, iv);
 	case 3:
@@ -853,9 +854,9 @@ int KrmDriverDecrypt(const KrmKey *key, unsigned char *iv, const void *src,
 			return KrmDriverDecodeEcc(src, dst, &key->material.ecc.privateKey);
 		break;
 	default:
-		return (int)0x80a00007;
+		return SCE_KRM_ERROR_UNSUPPORTED_ALGORITHM;
 	}
-	return (int)0x80a00000;
+	return SCE_KRM_ERROR_INVALID_ARGUMENT;
 }
 
 int KrmDriverSign(const KrmKey *key, const void *src, SceSize size, void *signature,
@@ -865,34 +866,34 @@ int KrmDriverSign(const KrmKey *key, const void *src, SceSize size, void *signat
 	int ret;
 
 	if (!key || !src)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!signature)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!(key->info.permissions & 0x80))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	if (key->info.permissions & 8) {
 		ret = KrmDriverGetNetworkTick(&tick);
 		if (ret < 0)
 			return ret;
 		if (key->info.expirationTick < tick)
-			return (int)0x80a00006;
+			return SCE_KRM_ERROR_PERMISSION_DENIED;
 	}
 	switch (key->info.algorithm) {
 	default:
-		ret = (int)0x80a00007;
+		ret = SCE_KRM_ERROR_UNSUPPORTED_ALGORITHM;
 		break;
 	case 1:
 		if (key->info.keyWords != 8)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		if (signatureSize != 64)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		ret = KrmDriverSignMessage(signature, src, size, &key->material.ecc.privateKey);
 		break;
 	case 4:
 		if (key->info.keyWords != 4)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		if (signatureSize != 16)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		ret = KrmComputeMac(src, size, signature, signatureSize, key->material.symmetric);
 		break;
 	}
@@ -906,33 +907,33 @@ int KrmDriverVerify(const KrmKey *key, const void *src, SceSize size, const void
 	int ret;
 
 	if (!key || !src)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!signature)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!(key->info.permissions & 0x100))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	if (key->info.permissions & 8) {
 		ret = KrmDriverGetNetworkTick(&tick);
 		if (ret < 0)
 			return ret;
 		if (key->info.expirationTick < tick)
-			return (int)0x80a00006;
+			return SCE_KRM_ERROR_PERMISSION_DENIED;
 	}
 	switch (key->info.algorithm) {
 	case 1:
 		if (key->info.keyWords != 8)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		if (signatureSize != 64)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		return KrmDriverVerifySignature(signature, src, size, &key->material.ecc.publicKey);
 	case 4:
 		if (key->info.keyWords != 4)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		if (signatureSize != 16)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		return KrmVerifyMac(src, size, signature, signatureSize, key->material.symmetric);
 	default:
-		return (int)0x80a00007;
+		return SCE_KRM_ERROR_UNSUPPORTED_ALGORITHM;
 	}
 }
 
@@ -943,23 +944,23 @@ int KrmDriverSignHash(const KrmKey *key, const void *src, SceSize size, void *si
 	int ret;
 
 	if (!src || !key || !signature)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!(key->info.permissions & 0x80))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	if (key->info.permissions & 8) {
 		ret = KrmDriverGetNetworkTick(&tick);
 		if (ret < 0)
 			return ret;
 		if (key->info.expirationTick < tick)
-			return (int)0x80a00006;
+			return SCE_KRM_ERROR_PERMISSION_DENIED;
 	}
 	if (key->info.algorithm == 1) {
 		if (key->info.keyWords == 8 && signatureSize == 64 && size == 32)
 			return KrmDriverSignDigest(signature, src, &key->material.ecc.privateKey);
 	} else {
-		return (int)0x80a00007;
+		return SCE_KRM_ERROR_UNSUPPORTED_ALGORITHM;
 	}
-	return (int)0x80a00000;
+	return SCE_KRM_ERROR_INVALID_ARGUMENT;
 }
 
 int KrmDriverVerifyHash(const KrmKey *key, const void *src, SceSize size, const void *signature,
@@ -969,21 +970,21 @@ int KrmDriverVerifyHash(const KrmKey *key, const void *src, SceSize size, const 
 	int ret;
 
 	if (!src || !key || !signature)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!(key->info.permissions & 0x100))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	if (key->info.permissions & 8) {
 		ret = KrmDriverGetNetworkTick(&tick);
 		if (ret < 0)
 			return ret;
 		if (key->info.expirationTick < tick)
-			return (int)0x80a00006;
+			return SCE_KRM_ERROR_PERMISSION_DENIED;
 	}
 	if (key->info.algorithm == 1) {
 		if (key->info.keyWords == 8 && signatureSize == 64 && size == 32)
 			return KrmDriverVerifyDigest(signature, src, &key->material.ecc.publicKey);
 	} else {
-		return (int)0x80a00007;
+		return SCE_KRM_ERROR_UNSUPPORTED_ALGORITHM;
 	}
-	return (int)0x80a00000;
+	return SCE_KRM_ERROR_INVALID_ARGUMENT;
 }

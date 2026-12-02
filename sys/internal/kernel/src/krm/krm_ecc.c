@@ -20,7 +20,7 @@ __attribute__((noinline)) int KrmEccInitializeAllocator(KrmEccContext *ctx)
 		__attribute__((vector_size(8), aligned(4), may_alias));
 
 	if (!ctx)
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	ctx->base = ctx->workspace;
 	*(AllocationVector *)&ctx->allocation = (AllocationVector){0, 0x8800};
 	return 0;
@@ -143,7 +143,7 @@ int KrmEccVerifyDigest(const void *digest, const KrmEccPublicKey *publicKey,
 int KrmEccImportWords(const unsigned char *src, uint32_t words[8])
 {
 	if (!src || !words)
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	__builtin_memset(words, 0, 32);
 #define IMPORT_WORD(index) do { \
 	words[index] ^= src[31 - (index) * 4]; \
@@ -174,11 +174,11 @@ int KrmEccExportWords(const uint32_t *words, unsigned char *dst, unsigned int bi
 	unsigned char *limit;
 
 	if (__builtin_expect(!words, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!dst, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!bits, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	offset = 0;
 	if (wordCount == 0)
 		return 0;
@@ -207,11 +207,11 @@ int KrmEccInternalImportPoint(const unsigned char *src, uint32_t words[8])
 	int ret;
 
 	if (__builtin_expect(!words, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!src, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	ret = KrmEccImportWords(src, words);
-	return (ret >> 31) & (int)0x80040e87;
+	return (ret >> 31) & KRM_ECC_ERROR_CRYPTO_FAILURE;
 }
 
 typedef struct KrmEccReciprocal {
@@ -317,7 +317,7 @@ int KrmEccReduceScalar(const unsigned char *src, const KrmEccCurve *curve,
 		       uint32_t result[8])
 {
 	uint32_t value[8] = {0};
-	int ret = (int)0x80070057;
+	int ret = KRM_ECC_ERROR_INVALID_ARGUMENT;
 
 	if (__builtin_expect(!src, 0))
 		return ret;
@@ -326,10 +326,10 @@ int KrmEccReduceScalar(const unsigned char *src, const KrmEccCurve *curve,
 	if (__builtin_expect(!result, 0))
 		return ret;
 	if (__builtin_expect(KrmEccImportWords(src, value) < 0, 0))
-		ret = (int)0x80040e87;
+		ret = KRM_ECC_ERROR_CRYPTO_FAILURE;
 	else
 		ret = KrmEccReduce(value, 8, curve->order, 8, NULL, NULL, result) ?
-			0 : (int)0x80040e87;
+			0 : KRM_ECC_ERROR_CRYPTO_FAILURE;
 	return ret;
 }
 
@@ -340,7 +340,7 @@ int KrmEccImportScalar(const unsigned char *src, const KrmEccCurve *curve,
 		       uint32_t result[8], KrmEccContext *ctx)
 {
 	uint32_t value[8] = {0};
-	int ret = (int)0x80070057;
+	int ret = KRM_ECC_ERROR_INVALID_ARGUMENT;
 
 	if (__builtin_expect(!src, 0))
 		goto done;
@@ -359,7 +359,7 @@ int KrmEccImportScalar(const unsigned char *src, const KrmEccCurve *curve,
 	ret = KrmEccInternalImportPoint(src, value);
 	if (ret >= 0 && !KrmEccConvertInteger(value, 8, result,
 					     curve->field->modulus, ctx))
-		ret = (int)0x80040e87;
+		ret = KRM_ECC_ERROR_CRYPTO_FAILURE;
 done:
 	return ret;
 }
@@ -369,7 +369,7 @@ int KrmEccImportCoordinates(const KrmEccPublicKey *publicKey,
 	const KrmEccCurve *curve, KrmEccPublicKey *point, KrmEccContext *ctx)
 {
 	uint32_t value[8] = {0};
-	int ret = (int)0x80070057;
+	int ret = KRM_ECC_ERROR_INVALID_ARGUMENT;
 
 	if (__builtin_expect(!publicKey, 0))
 		goto done;
@@ -389,13 +389,13 @@ int KrmEccImportCoordinates(const KrmEccPublicKey *publicKey,
 	if (ret >= 0) {
 		if (!KrmEccConvertInteger(value, 8, point->x,
 					 curve->field->modulus, ctx)) {
-			ret = (int)0x80040e87;
+			ret = KRM_ECC_ERROR_CRYPTO_FAILURE;
 			goto done;
 		}
 		ret = KrmEccInternalImportPoint((const unsigned char *)publicKey->y, value);
 		if (ret >= 0 && !KrmEccConvertInteger(value, 8, point->y,
 						     curve->field->modulus, ctx))
-			ret = (int)0x80040e87;
+			ret = KRM_ECC_ERROR_CRYPTO_FAILURE;
 	}
 done:
 	return ret;
@@ -406,11 +406,11 @@ int KrmEccExportInteger(const uint32_t *words, unsigned char *dst)
 	int ret;
 
 	if (__builtin_expect(!words, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!dst, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	ret = KrmEccExportWords(words, dst, 256);
-	return (ret >> 31) & (int)0x80040e87;
+	return (ret >> 31) & KRM_ECC_ERROR_CRYPTO_FAILURE;
 }
 
 int KrmEccConvertFromMontgomery(const uint32_t *value, uint32_t *result,
@@ -422,22 +422,22 @@ int KrmEccNormalizeScalar(const uint32_t *src, const KrmEccCurve *curve,
 	uint32_t value[8] = {0};
 
 	if (__builtin_expect(!src, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!curve, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!result, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!curve->field, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!curve->field->modulus, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(curve->field->modulus->wordCount != 8, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (!KrmEccConvertFromMontgomery(src, value, curve->field->modulus))
-		return (int)0x80040e87;
+		return KRM_ECC_ERROR_CRYPTO_FAILURE;
 	if (KrmEccReduce(value, 8, curve->order, 8, NULL, NULL, result))
 		return 0;
-	return (int)0x80040e87;
+	return KRM_ECC_ERROR_CRYPTO_FAILURE;
 }
 
 int KrmEccExportNormalizedScalar(const uint32_t *src, unsigned char *dst)
@@ -446,7 +446,7 @@ int KrmEccExportNormalizedScalar(const uint32_t *src, unsigned char *dst)
 	int ret;
 
 	if (__builtin_expect(!src, 0) || __builtin_expect(!dst, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	ret = KrmEccNormalizeScalar(src, &g_krmEccCurve, value);
 	if (ret >= 0)
 		ret = KrmEccExportInteger(value, dst);
@@ -466,7 +466,7 @@ int KrmEccRecoverY(const uint32_t x[8], uint32_t y[8],
 
 	if (__builtin_expect(!x, 0) || __builtin_expect(!y, 0) ||
 	    __builtin_expect(!ctx, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	uint32_t value[16];
 
 	value[0] = 0;
@@ -490,8 +490,8 @@ int KrmEccRecoverY(const uint32_t x[8], uint32_t y[8],
 	    KrmEccMultiplyAdd(x, value, g_krmEccCurveB, value,
 		&g_krmEccField, workspace, ctx) &&
 	    KrmEccSquareRoot(value, y, 1, &g_krmEccField, &hasRoot, ctx))
-		return hasRoot ? 0 : (int)0x80040e89;
-	return (int)0x80040e88;
+		return hasRoot ? 0 : KRM_ECC_ERROR_NO_SQUARE_ROOT;
+	return KRM_ECC_ERROR_POINT_NOT_ON_CURVE;
 }
 
 int KrmEccImportCompressedPoint(const unsigned char *src, const KrmEccCurve *curve,
@@ -501,7 +501,7 @@ int KrmEccImportCompressedPoint(const unsigned char *src, const KrmEccCurve *cur
 
 	if (__builtin_expect(!src, 0) || __builtin_expect(!curve, 0) ||
 	    __builtin_expect(!point, 0) || __builtin_expect(!ctx, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	ret = KrmEccImportScalar(src, curve, point->x, ctx);
 	if (ret >= 0)
 		ret = KrmEccRecoverY(point->x, point->y, workspace, ctx);
@@ -515,24 +515,24 @@ int KrmEccExportCoordinates(const KrmEccPublicKey *point,
 	int ret;
 
 	if (__builtin_expect(!point, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!curve, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!publicKey, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!curve->field, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!curve->field->modulus, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(curve->field->modulus->wordCount != 8, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (!KrmEccConvertFromMontgomery(point->x, value, curve->field->modulus))
-		return (int)0x80040e87;
+		return KRM_ECC_ERROR_CRYPTO_FAILURE;
 	ret = KrmEccExportInteger(value, (unsigned char *)publicKey->x);
 	if (ret < 0)
 		return ret;
 	if (!KrmEccConvertFromMontgomery(point->y, value, curve->field->modulus))
-		return (int)0x80040e87;
+		return KRM_ECC_ERROR_CRYPTO_FAILURE;
 	return KrmEccExportInteger(value, (unsigned char *)publicKey->y);
 }
 
@@ -542,22 +542,22 @@ unsigned int KrmEccExportX(const KrmEccPublicKey *point,
 	uint32_t value[8] = {0};
 
 	if (__builtin_expect(!dst, 0))
-		return 0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!point, 0))
-		return 0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!curve, 0))
-		return 0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!curve->field, 0))
-		return 0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(curve->field->flags != 1, 0))
-		return 0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!curve->field->modulus, 0))
-		return 0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(curve->field->modulus->wordCount != 8, 0))
-		return 0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!KrmEccConvertFromMontgomery(point->x, value,
 						       curve->field->modulus), 0))
-		return 0x80040e87;
+		return KRM_ECC_ERROR_CRYPTO_FAILURE;
 	return KrmEccExportInteger(value, dst);
 }
 
@@ -618,12 +618,12 @@ int KrmEccInternalValidatePoint(const KrmEccPublicKey *point, KrmEccContext *ctx
 	} while (clear != end);
 
 	if (!point || !ctx)
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	if (!KrmEccConvertInteger(point->x, 8, value.x,
 		&g_krmEccModulus, NULL))
-		return (int)0x80040e87;
+		return KRM_ECC_ERROR_CRYPTO_FAILURE;
 	ret = KrmEccRecoverY(value.x, value.y, workspace, ctx);
-	return ret == (int)0x80040e89 ? 1 : ret;
+	return ret == KRM_ECC_ERROR_NO_SQUARE_ROOT ? 1 : ret;
 }
 
 /* Names inferred from the point operations; no Sony identifiers were found. */
@@ -641,7 +641,7 @@ int KrmEccInternalDecode(const KrmEccPrivateKey *privateKey,
 	KrmEccPrivateKey scalar;
 	KrmEccPublicKey first, second, result;
 	unsigned char *wipe;
-	int ret = (int)0x80070057;
+	int ret = KRM_ECC_ERROR_INVALID_ARGUMENT;
 
 	memset(workspace, 0, sizeof(workspace));
 	__builtin_memset(&scalar, 0, sizeof(scalar));
@@ -667,7 +667,7 @@ int KrmEccInternalDecode(const KrmEccPrivateKey *privateKey,
 		&g_krmEccCurve, ctx) ||
 	    !KrmEccAddPoints(&second, &result, &result, -1,
 		&g_krmEccCurve, workspace, ctx)) {
-		ret = (int)0x800480d5;
+		ret = KRM_ECC_ERROR_POINT_OPERATION;
 		goto out;
 	}
 	ret = KrmEccExportX(&result, &g_krmEccCurve, (unsigned char *)value);
@@ -705,7 +705,7 @@ int KrmEccEncodePoint(const KrmEccPublicKey *publicKey,
 	KrmEccPublicKey point, first, second;
 	unsigned char *wipe;
 	volatile unsigned char *erase;
-	int ret = (int)0x80070057;
+	int ret = KRM_ECC_ERROR_INVALID_ARGUMENT;
 
 	if (__builtin_expect(!publicKey, 0) || __builtin_expect(!value, 0) ||
 	    __builtin_expect(!encoded, 0) || __builtin_expect(!workspace, 0) ||
@@ -726,7 +726,7 @@ int KrmEccEncodePoint(const KrmEccPublicKey *publicKey,
 	    !KrmEccMultiplyPoint(&point, scalar.scalar, 8, &second,
 		&g_krmEccCurve, ctx) ||
 	    !KrmEccAddPoints(value, &second, &second, 1, &g_krmEccCurve, workspace, ctx)) {
-		ret = (int)0x800480d5;
+		ret = KRM_ECC_ERROR_POINT_OPERATION;
 		goto out;
 	}
 	ret = KrmEccExportCoordinates(&first, &g_krmEccCurve, &encoded->first);
@@ -747,7 +747,7 @@ int KrmEccInternalEncode(const KrmEccPublicKey *publicKey,
 	unsigned char workspace[632];
 	unsigned char *wipe = (unsigned char *)&point;
 	volatile unsigned char *erase;
-	int ret = (int)0x80070057;
+	int ret = KRM_ECC_ERROR_INVALID_ARGUMENT;
 
 	do
 		*wipe++ = 0;
@@ -782,7 +782,7 @@ int KrmEccInternalGenerateKeys(KrmEccPublicKey *publicKey,
 	memset(&point, 0, sizeof(point));
 	if (__builtin_expect(!privateKey, 0) || __builtin_expect(!publicKey, 0) ||
 	    __builtin_expect(!ctx, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	ret = KrmEccInitialize(ctx);
 	if (ret < 0)
 		return ret;
@@ -790,7 +790,7 @@ int KrmEccInternalGenerateKeys(KrmEccPublicKey *publicKey,
 	    !KrmEccMultiplyPoint(&g_krmEccGenerator, scalar.scalar, 8, &point,
 		&g_krmEccCurve, ctx) ||
 	    !KrmEccIsPointOnCurve(&point, &g_krmEccCurve, 0, workspace, ctx))
-		return (int)0x80040e88;
+		return KRM_ECC_ERROR_POINT_NOT_ON_CURVE;
 	ret = KrmEccExportInteger(scalar.scalar, (unsigned char *)privateKey);
 	if (ret >= 0)
 		ret = KrmEccExportCoordinates(&point, &g_krmEccCurve, publicKey);
@@ -844,7 +844,7 @@ int KrmEccInternalSignDigest(const void *digest, const KrmEccPrivateKey *private
 	uint32_t workspace[158];
 	unsigned int attempt;
 	uint32_t *wipe;
-	int ret = (int)0x80070057;
+	int ret = KRM_ECC_ERROR_INVALID_ARGUMENT;
 
 
 	if (__builtin_expect(!digest, 0) || __builtin_expect(!privateKey, 0) ||
@@ -924,7 +924,7 @@ int KrmEccInternalSignDigest(const void *digest, const KrmEccPrivateKey *private
 		if (--attempt == 0)
 			goto export;
 	}
-	ret = (int)0x80040e8c;
+	ret = KRM_ECC_ERROR_SIGN_OPERATION;
 	goto out;
 export:
 	ret = KrmEccExportInteger(r, (unsigned char *)signature->s);
@@ -950,7 +950,7 @@ int KrmEccInternalSignMessage(const void *src, SceSize size,
 	int ret;
 
 	if (__builtin_expect(!src, 0) || __builtin_expect(!size, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	ret = KrmEccSha256Init(&hash);
 	if (ret < 0)
 		return ret;
@@ -984,7 +984,7 @@ int KrmEccInternalVerifyDigest(const void *digest, const KrmEccPublicKey *public
 
 	if (__builtin_expect(!publicKey, 0) || __builtin_expect(!digest, 0) ||
 	    __builtin_expect(!signature, 0) || __builtin_expect(!ctx, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	CLEAR_ECC_WORDS8(inverse);
 	CLEAR_ECC_WORDS16(gcd);
 	CLEAR_ECC_WORDS8(nativeSignature.r);
@@ -1029,13 +1029,13 @@ int KrmEccInternalVerifyDigest(const void *digest, const KrmEccPublicKey *public
 	      nativeSignature.s[1] || nativeSignature.s[0]) ||
 	    KrmEccCompareIntegers(nativeSignature.r, g_krmEccOrder, 8) >= 0 ||
 	    KrmEccCompareIntegers(nativeSignature.s, g_krmEccOrder, 8) >= 0)
-		return (int)0x80040e8a;
+		return KRM_ECC_ERROR_INVALID_SIGNATURE_VALUE;
 	if (!KrmEccExtendedGcd(nativeSignature.s, 8, g_krmEccOrder, 8,
 		inverse, NULL, gcd, NULL, &gcdWords, workspace, ctx))
-		return (int)0x80040e8b;
+		return KRM_ECC_ERROR_VERIFY_OPERATION;
 	/* The original rejects only when both tests fail. */
 	if (gcdWords != 1 && gcd[0] != 1)
-		return (int)0x80040e8a;
+		return KRM_ECC_ERROR_INVALID_SIGNATURE_VALUE;
 	product[8] = KrmEccMultiplyWord(hash, inverse[0], product, 8);
 	product[9] = KrmEccMultiplyAddWord(hash, inverse[1], product + 1, 8);
 	product[10] = KrmEccMultiplyAddWord(hash, inverse[2], product + 2, 8);
@@ -1046,7 +1046,7 @@ int KrmEccInternalVerifyDigest(const void *digest, const KrmEccPublicKey *public
 	product[15] = KrmEccMultiplyAddWord(hash, inverse[7], product + 7, 8);
 	if (!KrmEccReduce(product, 16, g_krmEccOrder, 8, NULL, NULL, scalar) ||
 	    !KrmEccMultiplyPoint(&g_krmEccGenerator, scalar, 8, &first, &g_krmEccCurve, ctx))
-		return (int)0x80040e8b;
+		return KRM_ECC_ERROR_VERIFY_OPERATION;
 	product[8] = KrmEccMultiplyWord(nativeSignature.r, inverse[0], product, 8);
 	product[9] = KrmEccMultiplyAddWord(nativeSignature.r, inverse[1], product + 1, 8);
 	product[10] = KrmEccMultiplyAddWord(nativeSignature.r, inverse[2], product + 2, 8);
@@ -1058,9 +1058,9 @@ int KrmEccInternalVerifyDigest(const void *digest, const KrmEccPublicKey *public
 	if (!KrmEccReduce(product, 16, g_krmEccOrder, 8, NULL, NULL, scalar) ||
 	    !KrmEccMultiplyPoint(&point, scalar, 8, &second, &g_krmEccCurve, ctx) ||
 	    !KrmEccAddPoints(&first, &second, &first, 1, &g_krmEccCurve, workspace, ctx))
-		return (int)0x80040e8b;
+		return KRM_ECC_ERROR_VERIFY_OPERATION;
 	if (KrmEccIsPointAtInfinity(&first, &g_krmEccCurve, NULL))
-		return (int)0x80040e8a;
+		return KRM_ECC_ERROR_INVALID_SIGNATURE_VALUE;
 	ret = KrmEccExportNormalizedScalar(first.x, encoded);
 	if (ret >= 0) {
 		difference = 0;
@@ -1073,7 +1073,7 @@ int KrmEccInternalVerifyDigest(const void *digest, const KrmEccPublicKey *public
 			difference |= expectedByte ^ actualByte;
 		} while (index != -1);
 		if (difference)
-			ret = (int)0x800480cf;
+			ret = KRM_ECC_ERROR_SIGNATURE_MISMATCH;
 	}
 	return ret;
 }
@@ -1089,7 +1089,7 @@ int KrmEccInternalVerifyMessage(const void *src, SceSize size,
 	int ret;
 
 	if (__builtin_expect(!src, 0) || __builtin_expect(!size, 0))
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	ret = KrmEccSha256Init(&hash);
 	if (ret >= 0)
 		ret = KrmEccSha256Update(&hash, src, size);
@@ -1138,18 +1138,18 @@ __attribute__((noinline)) int KrmEccAllocate(KrmEccContext *ctx,
 	KrmEccAllocationBlock *block;
 
 	if (!ctx || !result || !size)
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	*result = NULL;
 	if (size & 3) {
 		alignedSize = (size & ~3U) + 4;
 		if (size > alignedSize)
-			return (int)0x80070216;
+			return KRM_ECC_ERROR_ARITHMETIC_OVERFLOW;
 	}
 	used = ctx->allocation.used;
 	end = used + alignedSize;
 	if (used >= ctx->allocation.capacity || ctx->allocation.capacity <= end ||
 	    used > end || ctx->allocation.capacity < end + 4 || used > end + 4)
-		return (int)0x80000002;
+		return KRM_ECC_ERROR_OUT_OF_MEMORY;
 	block = (KrmEccAllocationBlock *)(ctx->base + used);
 	block->size[0] = sizeBytes[0];
 	block->size[1] = sizeBytes[1];
@@ -1176,14 +1176,14 @@ __attribute__((noinline)) int KrmEccAllocateAligned(KrmEccContext *ctx, unsigned
 	unsigned char *data;
 
 	if (!ctx || !result || !size || !alignment)
-		return (int)0x80070057;
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
 	*result = NULL;
 	if (allocation)
 		*allocation = NULL;
 	if (size & 3) {
 		alignedSize = (size & ~3U) + 4;
 		if (size > alignedSize)
-			return (int)0x80070216;
+			return KRM_ECC_ERROR_ARITHMETIC_OVERFLOW;
 	}
 	used = ctx->allocation.used;
 	block = (KrmEccAllocationBlock *)(ctx->base + used);
@@ -1193,7 +1193,7 @@ __attribute__((noinline)) int KrmEccAllocateAligned(KrmEccContext *ctx, unsigned
 	remainder = (uintptr_t)data % alignment;
 	if (remainder) {
 		if (alignedSize + alignment < alignedSize)
-			return (int)0x80070216;
+			return KRM_ECC_ERROR_ARITHMETIC_OVERFLOW;
 		alignedSize += alignment;
 		*result = data + alignment - remainder;
 	} else {
@@ -1203,7 +1203,7 @@ __attribute__((noinline)) int KrmEccAllocateAligned(KrmEccContext *ctx, unsigned
 	if (used >= ctx->allocation.capacity || ctx->allocation.capacity <= end ||
 	    used > end || ctx->allocation.capacity < end + 4 || used > end + 4) {
 		*result = NULL;
-		return (int)0x80000002;
+		return KRM_ECC_ERROR_OUT_OF_MEMORY;
 	}
 	block = (KrmEccAllocationBlock *)(ctx->base + used);
 	block->size[0] = sizeBytes[0];
@@ -1220,21 +1220,22 @@ __attribute__((noinline)) int KrmEccAllocateAligned(KrmEccContext *ctx, unsigned
 __attribute__((noinline)) int KrmEccRelease(KrmEccContext *ctx, void *ptr)
 {
 	KrmEccAllocationBlock *block;
+	unsigned char *bytes = ptr;
 	unsigned int size = 0;
 	unsigned char *sizeBytes = (unsigned char *)&size;
 
 	if (!ptr)
-		return (int)0x8004c3e8;
+		return KRM_ECC_ERROR_FREE_NULL;
 	if (!ctx)
-		return (int)0x80070057;
-	block = (KrmEccAllocationBlock *)((unsigned char *)ptr -
+		return KRM_ECC_ERROR_INVALID_ARGUMENT;
+	block = (KrmEccAllocationBlock *)(bytes -
 		__builtin_offsetof(KrmEccAllocationBlock, data));
 	sizeBytes[0] = block->size[0];
 	sizeBytes[1] = block->size[1];
 	sizeBytes[2] = block->size[2];
 	sizeBytes[3] = block->size[3];
-	if ((unsigned char *)ptr + size != ctx->base + ctx->allocation.used)
-		return (int)0x8004c055;
+	if (bytes + size != ctx->base + ctx->allocation.used)
+		return KRM_ECC_ERROR_FREE_OUT_OF_ORDER;
 	ctx->allocation.used = ctx->allocation.used - sizeof(*block) - size;
 	return 0;
 }

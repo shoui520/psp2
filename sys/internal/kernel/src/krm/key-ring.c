@@ -64,10 +64,10 @@ int KrmInitializeState(KrmState *state, const KrmStateConfig *config)
 	unsigned int version;
 
 	if (!state || !config)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	version = KrmDriverGetVersion();
 	if (config->version > version)
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	if (config->maxDataSize <= 4096 && config->keyCount <= 64) {
 		invalidPermissions = config->permissions & ~0x3fU;
 		if (invalidPermissions == 0) {
@@ -77,7 +77,7 @@ int KrmInitializeState(KrmState *state, const KrmStateConfig *config)
 			return invalidPermissions;
 		}
 	}
-	return (int)0x80a00005;
+	return SCE_KRM_ERROR_INVALID_CONFIG;
 }
 
 int KrmSetDefaultKey(KrmState *state, const void *keyId)
@@ -86,9 +86,9 @@ int KrmSetDefaultKey(KrmState *state, const void *keyId)
 	int ret;
 
 	if (!state || !keyId)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (state->config.keyCount <= 0)
-		return (int)0x80a00002;
+		return SCE_KRM_ERROR_KEY_NOT_FOUND;
 	for (;;) {
 		if (state->keys[index].info.keyWords) {
 			ret = timingsafe_memcmp(keyId, state->keys[index].info.id, 16);
@@ -96,10 +96,10 @@ int KrmSetDefaultKey(KrmState *state, const void *keyId)
 				break;
 		}
 		if (++index >= state->config.keyCount)
-			return (int)0x80a00002;
+			return SCE_KRM_ERROR_KEY_NOT_FOUND;
 	}
 	if (state->config.keyCount <= index)
-		return (int)0x80a00002;
+		return SCE_KRM_ERROR_KEY_NOT_FOUND;
 	g_krmDefaultKeyIndex = index;
 	return ret;
 }
@@ -107,10 +107,10 @@ int KrmSetDefaultKey(KrmState *state, const void *keyId)
 int KrmGetDefaultKey(KrmState *state, void *keyId)
 {
 	if (!keyId || !state)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (g_krmDefaultKeyIndex < 0 || g_krmDefaultKeyIndex >= state->config.keyCount ||
 	    !state->keys[g_krmDefaultKeyIndex].info.keyWords)
-		return (int)0x80a00002;
+		return SCE_KRM_ERROR_KEY_NOT_FOUND;
 	__builtin_memcpy(keyId, state->keys[g_krmDefaultKeyIndex].info.id, 16);
 	return 0;
 }
@@ -128,28 +128,28 @@ int KrmImportKey(KrmState *state, const void *wrappingKeyId, const KrmKey *key)
 	int ret;
 
 	if (!state || !key)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (state->config.keyCount <= 0)
-		return (int)0x80a00001;
+		return SCE_KRM_ERROR_KEYRING_FULL;
 	while (state->keys[slot].info.keyWords) {
 		if (++slot == state->config.keyCount)
-			return (int)0x80a00001;
+			return SCE_KRM_ERROR_KEYRING_FULL;
 	}
 	if (!(state->config.permissions & 0x10))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	if (key->info.version != 1)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	for (index = 0; index < state->config.keyCount; ++index) {
 		if (state->keys[index].info.keyWords &&
 		    timingsafe_memcmp(key->info.id, state->keys[index].info.id, 16) == 0)
-			return (int)0x80a00004;
+			return SCE_KRM_ERROR_KEY_ALREADY_EXISTS;
 	}
 	ret = KrmDriverCheckExpiration(&key->info);
 	if (ret < 0)
 		return ret;
 	if (!wrappingKeyId) {
 		if (!(state->config.permissions & 0x20))
-			return (int)0x80a00006;
+			return SCE_KRM_ERROR_PERMISSION_DENIED;
 		memcpy(&local, key, sizeof(local));
 		goto store;
 	}
@@ -177,13 +177,13 @@ int KrmImportKey(KrmState *state, const void *wrappingKeyId, const KrmKey *key)
 		    id[13] != 255 ||
 		    id[14] != 255 ||
 		    id[15] != 255)
-			return (int)0x80a00002;
+			return SCE_KRM_ERROR_KEY_NOT_FOUND;
 		if (!g_krmWrappingKeyInitialized)
-			return (int)0x80a0000a;
+			return SCE_KRM_ERROR_NOT_INITIALIZED;
 		wrappingKey = &g_krmWrappingKey;
 	}
 	if (!(wrappingKey->info.permissions & 0x20))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	ret = KrmDriverCheckExpiration(&wrappingKey->info);
 	if (ret < 0)
 		return ret;
@@ -221,27 +221,27 @@ int KrmExportKey(KrmState *state, const void *wrappingKeyId,
 	int ret;
 
 	if (!state || !key)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!keyId) {
 		index = g_krmDefaultKeyIndex;
 		if (index < 0 || index >= state->config.keyCount ||
 		    !state->keys[index].info.keyWords)
-			return (int)0x80a00002;
+			return SCE_KRM_ERROR_KEY_NOT_FOUND;
 	} else {
 		if (state->config.keyCount <= 0)
-			return (int)0x80a00002;
+			return SCE_KRM_ERROR_KEY_NOT_FOUND;
 		index = 0;
 		for (;;) {
 			if (state->keys[index].info.keyWords &&
 			    timingsafe_memcmp(keyId, state->keys[index].info.id, 16) == 0)
 				break;
 			if (++index >= state->config.keyCount)
-				return (int)0x80a00002;
+				return SCE_KRM_ERROR_KEY_NOT_FOUND;
 		}
 	}
 	selected = &state->keys[index];
 	if (!(state->config.permissions & 1)) {
-		ret = (int)0x80a00006;
+		ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 		goto clear;
 	}
 	ret = KrmDriverCheckExpiration(&selected->info);
@@ -249,7 +249,7 @@ int KrmExportKey(KrmState *state, const void *wrappingKeyId,
 		goto clear;
 	memcpy(&local, selected, sizeof(local));
 	if (!(local.info.permissions & 1)) {
-		ret = (int)0x80a00006;
+		ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 		goto clear;
 	}
 	if (local.info.algorithm == 1 && !(local.info.permissions & 4))
@@ -257,13 +257,13 @@ int KrmExportKey(KrmState *state, const void *wrappingKeyId,
 				 sizeof(local.material.ecc.privateKey));
 	if (!wrappingKeyId) {
 		if (!(state->config.permissions & 2) || !(local.info.permissions & 2)) {
-			ret = (int)0x80a00006;
+			ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 			goto clear;
 		}
 		goto store;
 	}
 	if (state->config.keyCount <= 0) {
-		ret = (int)0x80a00002;
+		ret = SCE_KRM_ERROR_KEY_NOT_FOUND;
 		goto clear;
 	}
 	index = 0;
@@ -272,13 +272,13 @@ int KrmExportKey(KrmState *state, const void *wrappingKeyId,
 		    timingsafe_memcmp(wrappingKeyId, state->keys[index].info.id, 16) == 0)
 			break;
 		if (++index >= state->config.keyCount) {
-			ret = (int)0x80a00002;
+			ret = SCE_KRM_ERROR_KEY_NOT_FOUND;
 			goto clear;
 		}
 	}
 	wrappingKey = &state->keys[index];
 	if (!(local.info.permissions & 0x40)) {
-		ret = (int)0x80a00006;
+		ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 		goto clear;
 	}
 	ret = KrmDriverCheckExpiration(&wrappingKey->info);
@@ -291,7 +291,7 @@ int KrmExportKey(KrmState *state, const void *wrappingKeyId,
 		dstSize = srcSize;
 	} else {
 		if (local.info.algorithm == 1 || local.info.keyWords != 8) {
-			ret = (int)0x80a00000;
+			ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 			goto clear;
 		}
 		ivBytes = NULL;
@@ -317,27 +317,27 @@ int sceKrmInternalGenerateKey(KrmState *state, const KrmKey *key)
 	int ret;
 
 	if (!state || !key)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!(state->config.permissions & 8))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	if (key->info.version != 1 || key->info.keyWords - 4U > 4 ||
 	    key->info.algorithm - 1U > 3 || KrmDriverCheckExpiration(&key->info) < 0)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	for (index = 0; index < state->config.keyCount; ++index) {
 		if (state->keys[index].info.keyWords &&
 		    timingsafe_memcmp(key->info.id, state->keys[index].info.id, 16) == 0)
-			return (int)0x80a00004;
+			return SCE_KRM_ERROR_KEY_ALREADY_EXISTS;
 	}
 	if (state->config.keyCount <= 0)
-		return (int)0x80a00001;
+		return SCE_KRM_ERROR_KEYRING_FULL;
 	for (slot = 0; state->keys[slot].info.keyWords; ++slot) {
 		if (slot + 1 == state->config.keyCount)
-			return (int)0x80a00001;
+			return SCE_KRM_ERROR_KEYRING_FULL;
 	}
 	dst = &state->keys[slot];
 	if (key->info.algorithm == 1) {
 		if (key->info.keyWords != 8)
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		ret = KrmDriverGenerateKeyPair(&dst->material.ecc.publicKey,
 					       &dst->material.ecc.privateKey);
 		if (ret < 0) {
@@ -346,7 +346,7 @@ int sceKrmInternalGenerateKey(KrmState *state, const KrmKey *key)
 				g_krmGenerateEccError,
 				g_krmGenerateKeyName, ret);
 #endif
-			return (int)0x80a00008;
+			return SCE_KRM_ERROR_CRYPTO_FAILED;
 		}
 	} else {
 		attempt = 0;
@@ -359,11 +359,11 @@ int sceKrmInternalGenerateKey(KrmState *state, const KrmKey *key)
 					g_krmGenerateKeyName, ret);
 #endif
 				memset(dst->material.symmetric, 0, 4 * key->info.keyWords);
-				return (int)0x80a00008;
+				return SCE_KRM_ERROR_CRYPTO_FAILED;
 			}
 			if (key->info.keyWords == 8 && (key->info.permissions & 1) &&
 			    KrmDriverValidatePublicKey((const void *)&dst->material) != 0)
-				ret = (int)0x80a00008;
+				ret = SCE_KRM_ERROR_CRYPTO_FAILED;
 		} while ((++attempt <= 15) & (ret != 0));
 	}
 	if (ret != 0)
@@ -379,20 +379,20 @@ int KrmDeleteKey(KrmState *state, const void *keyId)
 	int index;
 
 	if (!state || !keyId)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (state->config.keyCount <= 0)
-		return (int)0x80a00002;
+		return SCE_KRM_ERROR_KEY_NOT_FOUND;
 	index = 0;
 	for (;;) {
 		if (state->keys[index].info.keyWords &&
 		    timingsafe_memcmp(keyId, state->keys[index].info.id, 16) == 0)
 			break;
 		if (++index >= state->config.keyCount)
-			return (int)0x80a00002;
+			return SCE_KRM_ERROR_KEY_NOT_FOUND;
 	}
 	key = &state->keys[index];
 	if (!(key->info.permissions & 0x10))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	memset(key, 0, sizeof(*key));
 	if (g_krmDefaultKeyIndex == index)
 		g_krmDefaultKeyIndex = -1;
@@ -429,18 +429,18 @@ int KrmCryptData(KrmState *state, const void *keyId, const void *src,
 	int ret;
 
 	if (!state || !src)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!dst)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (state->config.maxDataSize < srcSize || state->config.maxDataSize < dstSize)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	index = KrmFindKey(state, keyId);
 	if (index < 0)
-		return (int)0x80a00002;
+		return SCE_KRM_ERROR_KEY_NOT_FOUND;
 	key = &state->keys[index];
 	permission = encrypt ? 0x40 : 0x20;
 	if (!(key->info.permissions & permission))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	ret = KrmDriverCheckExpiration(&key->info);
 	if (ret >= 0) {
 		if (encrypt)
@@ -458,15 +458,15 @@ int KrmSignData(KrmState *state, const void *keyId, const void *src,
 	int ret;
 
 	if (!state || !src)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!signature)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	index = KrmFindKey(state, keyId);
 	if (index < 0)
-		return (int)0x80a00002;
+		return SCE_KRM_ERROR_KEY_NOT_FOUND;
 	key = &state->keys[index];
 	if (!(key->info.permissions & 0x80))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	ret = KrmDriverCheckExpiration(&key->info);
 	if (ret >= 0) {
 		if (digest)
@@ -484,15 +484,15 @@ int KrmVerifyData(KrmState *state, const void *keyId, const void *src,
 	int ret;
 
 	if (!state || !src)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!signature)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	index = KrmFindKey(state, keyId);
 	if (index < 0)
-		return (int)0x80a00002;
+		return SCE_KRM_ERROR_KEY_NOT_FOUND;
 	key = &state->keys[index];
 	if (!(key->info.permissions & 0x100))
-		return (int)0x80a00006;
+		return SCE_KRM_ERROR_PERMISSION_DENIED;
 	ret = KrmDriverCheckExpiration(&key->info);
 	if (ret >= 0) {
 		if (digest)
@@ -509,10 +509,10 @@ int KrmGetKeyInfo(KrmState *state, const void *keyId, KrmKey *result)
 	int ret;
 
 	if (!result || !state)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	index = KrmFindKey(state, keyId);
 	if (index < 0)
-		return (int)0x80a00002;
+		return SCE_KRM_ERROR_KEY_NOT_FOUND;
 	key = &state->keys[index];
 	ret = KrmDriverCheckExpiration(&key->info);
 	if (ret < 0)
@@ -528,12 +528,12 @@ int KrmGetKeyInfoByIndex(KrmState *state, int index, KrmKey *result)
 	int ret;
 
 	if (!state || !result)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (index < 0 || index >= state->config.keyCount)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	key = &state->keys[index];
 	if (!key->info.keyWords)
-		return (int)0x80a00002;
+		return SCE_KRM_ERROR_KEY_NOT_FOUND;
 	ret = KrmDriverCheckExpiration(&key->info);
 	if (ret < 0)
 		return ret;
@@ -548,7 +548,7 @@ int KrmGetKeyCounts(KrmState *state, KrmKeyCounts *counts)
 	int index;
 
 	if (!counts || !state)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	__builtin_memset(counts, 0, sizeof(*counts));
 	counts->total = state->config.keyCount;
 	for (index = 0; index < counts->total; ++index) {
@@ -609,7 +609,7 @@ int KrmCreateSignedNonce(KrmSignedNonce *nonce)
 	int ret;
 
 	if (!nonce)
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	memset(nonce, 0, sizeof(*nonce));
 	ret = KrmDriverGetRandomBytes((unsigned char *)g_krmChallengeNonce, 16);
 	if (ret < 0)
@@ -632,9 +632,9 @@ int KrmVerifyChallenge(const KrmChallenge *challenge)
 				    64, &g_krmChallengePublicKey) < 0 ||
 	    (ret = KrmDriverVerifySignature(&challenge->signature, challenge,
 					    144, &challenge->publicKey)) < 0)
-		ret = (int)0x80a0000c;
+		ret = SCE_KRM_ERROR_INVALID_CHALLENGE;
 	else if (timingsafe_memcmp(challenge->nonce, g_krmChallengeNonce, 16) != 0)
-		ret = (int)0x80a0000c;
+		ret = SCE_KRM_ERROR_INVALID_CHALLENGE;
 	__builtin_memset(g_krmChallengeNonce, 0, 16);
 	return ret;
 }
@@ -662,11 +662,11 @@ int KrmCreateChallengeResponse(const KrmEccPublicKey *publicKey,
 
 	memset(response, 0, sizeof(*response));
 	if (KrmDriverGetRandomBytes(buffer->seed.nonce, 8) < 0) {
-		ret = (int)0x80a00008;
+		ret = SCE_KRM_ERROR_CRYPTO_FAILED;
 		goto clear;
 	}
 	if (KrmDriverGetNetworkTick(&buffer->seed.tick) < 0) {
-		ret = (int)0x80a00009;
+		ret = SCE_KRM_ERROR_RTC_FAILED;
 		goto clear;
 	}
 	buffer->seed.magic = 1279804243;
@@ -696,10 +696,10 @@ clear:
 int KrmLockChallenge(void)
 {
 	if (!g_krmChallengeInitialized)
-		return (int)0x80a0000a;
+		return SCE_KRM_ERROR_NOT_INITIALIZED;
 	if (KrmDriverGetAuthorization(0) != 0)
 		return lockFastMutex(&g_krmChallengeMutex);
-	return (int)0x80a00006;
+	return SCE_KRM_ERROR_PERMISSION_DENIED;
 }
 
 int KrmUnlockChallenge(void)

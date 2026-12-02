@@ -10,7 +10,7 @@ int KrmDriverRespondToChallenge(const KrmChallenge *challenge,
 	if (!challenge || !response ||
 	    !KrmDriverIsAccessible(challenge, sizeof(*challenge), 1) ||
 	    !KrmDriverIsAccessible(response, sizeof(*response), 2))
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	ret = KrmDriverCopyFromUser(&localChallenge, challenge, sizeof(localChallenge));
 	if (ret < 0)
 		return ret;

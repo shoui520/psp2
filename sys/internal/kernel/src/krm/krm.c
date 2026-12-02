@@ -14,10 +14,10 @@ int KrmDriverCryptUserData(const KrmCryptRequest *request, int encrypt)
 	    local.dstSize > g_krmSignedState.state.config.maxDataSize ||
 	    !KrmDriverIsAccessible(local.src, local.srcSize, 1) ||
 	    !KrmDriverIsAccessible(local.dst, local.dstSize, 2))
-		return (int)0x80a00000;
+		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (local.keyId) {
 		if (!KrmDriverIsAccessible(local.keyId, 16, 1))
-			return (int)0x80a00000;
+			return SCE_KRM_ERROR_INVALID_ARGUMENT;
 		ret = KrmDriverCopyFromUser(&keyId, local.keyId, 16);
 		if (ret < 0)
 			goto clearKeyId;
@@ -25,7 +25,7 @@ int KrmDriverCryptUserData(const KrmCryptRequest *request, int encrypt)
 	}
 	localIv = local.iv;
 	if (localIv) {
-		ret = (int)0x80a00000;
+		ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 		if (!KrmDriverIsAccessible(localIv, 16, 3))
 			goto clearKeyId;
 		ret = KrmDriverCopyFromUser(&iv, localIv, 16);
@@ -59,13 +59,13 @@ int KrmDriverLockProcess(void)
 	int ret;
 
 	if (!g_krmKeysInitialized)
-		return (int)0x80a0000a;
+		return SCE_KRM_ERROR_NOT_INITIALIZED;
 	ret = KrmDriverLock();
 	if (ret < 0)
 		return ret;
 	if (!KrmDriverGetState()) {
 		KrmDriverUnlock();
-		return (int)0x80a0000a;
+		return SCE_KRM_ERROR_NOT_INITIALIZED;
 	}
 	pid = KrmDriverGetPID();
 	currentPid = sceKernelGetProcessId();
@@ -82,7 +82,7 @@ int KrmDriverLockProcess(void)
 		return 0;
 	}
 	KrmDriverUnlock();
-	return (int)0x80a00006;
+	return SCE_KRM_ERROR_PERMISSION_DENIED;
 }
 
 int SceKrm_ECE6B5F4(const KrmSignedStateConfig *config)
@@ -94,14 +94,14 @@ int SceKrm_ECE6B5F4(const KrmSignedStateConfig *config)
 	int ret;
 
 	if (!g_krmKeysInitialized) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
 	if (ret < 0)
 		goto leave;
 	if (KrmDriverGetState()) {
-		ret = (int)0x80a0000b;
+		ret = SCE_KRM_ERROR_ALREADY_INITIALIZED;
 		KrmDriverUnlock();
 		goto leave;
 	}
@@ -123,7 +123,7 @@ int SceKrm_ECE6B5F4(const KrmSignedStateConfig *config)
 		if (ret >= 0) {
 			if (KrmDriverVerifySignature(&local.signature, &local.config,
 						     sizeof(local.config), &g_krmConfigPublicKey) < 0) {
-				ret = (int)0x80a00005;
+				ret = SCE_KRM_ERROR_INVALID_CONFIG;
 				memset(&local, 0, sizeof(local));
 			} else {
 				ret = KrmInitializeState(&g_krmSignedState.state, &local.config);
@@ -136,7 +136,7 @@ int SceKrm_ECE6B5F4(const KrmSignedStateConfig *config)
 			}
 		}
 	} else {
-		ret = (int)0x80a00000;
+		ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 	}
 	if (!KrmDriverGetState()) {
 		memset(&g_krmSignedState, 0, sizeof(g_krmSignedState));
@@ -149,7 +149,7 @@ leave:
 	sceSyscallLeave(syscall);
 	return ret;
 denied:
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	KrmDriverUnlock();
 	goto leave;
 }
@@ -162,7 +162,7 @@ int SceKrm_820B45C6(void)
 	int ret;
 
 	if (!g_krmKeysInitialized) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
@@ -171,7 +171,7 @@ int SceKrm_820B45C6(void)
 	if (!KrmDriverGetState()) {
 		KrmDriverUnlock();
 		sceSyscallLeave(syscall);
-		return (int)0x80a0000a;
+		return SCE_KRM_ERROR_NOT_INITIALIZED;
 	}
 	pid = KrmDriverGetPID();
 	currentPid = sceKernelGetProcessId();
@@ -200,7 +200,7 @@ leave:
 	return ret;
 denied:
 	KrmDriverUnlock();
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	goto leave;
 }
 
@@ -214,14 +214,14 @@ int SceKrm_E0AEAE3B(const KrmSignedState *state)
 	int ret;
 
 	if (!g_krmKeysInitialized) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
 	if (ret < 0)
 		goto leave;
 	if (KrmDriverGetState()) {
-		ret = (int)0x80a0000b;
+		ret = SCE_KRM_ERROR_ALREADY_INITIALIZED;
 		KrmDriverUnlock();
 		goto leave;
 	}
@@ -259,7 +259,7 @@ int SceKrm_E0AEAE3B(const KrmSignedState *state)
 								KrmDriverSetState();
 								goto checkState;
 							}
-							ret = (int)0x80a00005;
+							ret = SCE_KRM_ERROR_INVALID_CONFIG;
 						}
 					}
 					memset(&g_krmSignedState, 0, sizeof(g_krmSignedState));
@@ -267,7 +267,7 @@ int SceKrm_E0AEAE3B(const KrmSignedState *state)
 			}
 			memset(&g_krmEncryptedState, 0, sizeof(g_krmEncryptedState));
 		} else {
-			ret = (int)0x80a00000;
+			ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 		}
 	}
 checkState:
@@ -282,7 +282,7 @@ leave:
 	sceSyscallLeave(syscall);
 	return ret;
 denied:
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	KrmDriverUnlock();
 	goto leave;
 }
@@ -298,13 +298,13 @@ int EncryptAndSignState(KrmSignedState *state)
 	if (ret < 0)
 		goto leave;
 	if (__builtin_expect(!KrmDriverIsAccessible(state, sizeof(*state), 2), 0)) {
-		ret = (int)0x80a00000;
+		ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 		goto checkState;
 	}
 	memcpy(&g_krmEncryptedState, &g_krmSignedState, sizeof(g_krmEncryptedState));
 	error = KrmDriverGetRandomBytes(g_krmEncryptedState.state.nonce, 8);
 	if (error < 0) {
-		ret = (int)0x80a00008;
+		ret = SCE_KRM_ERROR_CRYPTO_FAILED;
 #if FW_DEBUG
 		SceDebugForDriver_D9703808(1, 0, &g_krmRandomDebug,
 			g_krmRandomError,
@@ -360,14 +360,14 @@ int SceKrm_10202EB4(const void *keyId)
 	int ret;
 
 	if (!g_krmKeysInitialized) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
 	if (ret < 0)
 		goto leave;
 	if (!KrmDriverGetState()) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		KrmDriverUnlock();
 		goto leave;
 	}
@@ -394,7 +394,7 @@ int SceKrm_10202EB4(const void *keyId)
 	} else if (pid != currentPid) {
 		goto denied;
 	}
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(keyId &&
 			     KrmDriverIsAccessible(keyId, sizeof(localId), 1), 1)) {
 		ret = KrmDriverCopyFromUser(&localId, keyId, sizeof(localId));
@@ -413,7 +413,7 @@ leave:
 	sceSyscallLeave(syscall);
 	return ret;
 denied:
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	KrmDriverUnlock();
 	goto leave;
 }
@@ -427,14 +427,14 @@ int SceKrm_98EEB7F3(void *keyId)
 	int ret;
 
 	if (!g_krmKeysInitialized) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
 	if (ret < 0)
 		goto leave;
 	if (!KrmDriverGetState()) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		KrmDriverUnlock();
 		goto leave;
 	}
@@ -451,7 +451,7 @@ int SceKrm_98EEB7F3(void *keyId)
 	} else if (pid != currentPid) {
 		goto denied;
 	}
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(keyId &&
 			     KrmDriverIsAccessible(keyId, sizeof(localId), 2), 1)) {
 		ret = KrmGetDefaultKey(&g_krmSignedState.state, &localId);
@@ -470,7 +470,7 @@ leave:
 	sceSyscallLeave(syscall);
 	return ret;
 denied:
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	KrmDriverUnlock();
 	goto leave;
 }
@@ -485,7 +485,7 @@ int SceKrm_350C8251(const void *wrappingKeyId, const KrmKey *key)
 	ret = KrmDriverLockProcess();
 	if (ret < 0)
 		goto leave;
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!key, 0))
 		goto checkState;
 	if (__builtin_expect(wrappingKeyId != NULL, 1)) {
@@ -530,7 +530,7 @@ int SceKrm_2528D613(const void *wrappingKeyId, const void *keyId, KrmKey *key)
 	ret = KrmDriverLockProcess();
 	if (ret < 0)
 		goto leave;
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!key || !KrmDriverIsAccessible(key, sizeof(*key), 2), 0))
 		goto checkState;
 	if (wrappingKeyId) {
@@ -543,7 +543,7 @@ int SceKrm_2528D613(const void *wrappingKeyId, const void *keyId, KrmKey *key)
 	}
 	if (keyId) {
 		if (__builtin_expect(!KrmDriverIsAccessible(keyId, 16, 1), 0)) {
-			ret = (int)0x80a00000;
+			ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 			goto checkState;
 		}
 		ret = KrmDriverCopyFromUser(&localId, keyId, 16);
@@ -582,14 +582,14 @@ int SceKrm_949506DC(const KrmKey *key)
 	int ret;
 
 	if (__builtin_expect(!g_krmKeysInitialized, 0)) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
 	if (ret < 0)
 		goto leave;
 	if (__builtin_expect(!KrmDriverGetState(), 0)) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		KrmDriverUnlock();
 		goto leave;
 	}
@@ -606,7 +606,7 @@ int SceKrm_949506DC(const KrmKey *key)
 	} else if (pid != currentPid) {
 		goto denied;
 	}
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(key && KrmDriverIsAccessible(key, sizeof(*key), 1), 1)) {
 		ret = KrmDriverCopyFromUser(&local, key, sizeof(local));
 		if (__builtin_expect(ret == 0, 0))
@@ -624,7 +624,7 @@ leave:
 	sceSyscallLeave(syscall);
 	return ret;
 denied:
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	KrmDriverUnlock();
 	goto leave;
 }
@@ -638,14 +638,14 @@ int SceKrm_18DE25C6(const void *keyId)
 	int ret;
 
 	if (!g_krmKeysInitialized) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
 	if (ret < 0)
 		goto leave;
 	if (!KrmDriverGetState()) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		KrmDriverUnlock();
 		goto leave;
 	}
@@ -662,7 +662,7 @@ int SceKrm_18DE25C6(const void *keyId)
 	} else if (pid != currentPid) {
 		goto denied;
 	}
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(keyId &&
 			     KrmDriverIsAccessible(keyId, sizeof(local), 1), 1)) {
 		ret = KrmDriverCopyFromUser(&local, keyId, sizeof(local));
@@ -681,7 +681,7 @@ leave:
 	sceSyscallLeave(syscall);
 	return ret;
 denied:
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	KrmDriverUnlock();
 	goto leave;
 }
@@ -694,7 +694,7 @@ int SceKrm_5296A954(const KrmCryptRequest *request)
 	int ret;
 
 	if (__builtin_expect(!g_krmKeysInitialized, 0)) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
@@ -703,7 +703,7 @@ int SceKrm_5296A954(const KrmCryptRequest *request)
 	if (!KrmDriverGetState()) {
 		KrmDriverUnlock();
 		sceSyscallLeave(syscall);
-		return (int)0x80a0000a;
+		return SCE_KRM_ERROR_NOT_INITIALIZED;
 	}
 	pid = KrmDriverGetPID();
 	currentPid = sceKernelGetProcessId();
@@ -730,7 +730,7 @@ leave:
 	sceSyscallLeave(syscall);
 	return ret;
 denied:
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	KrmDriverUnlock();
 	goto leave;
 }
@@ -743,7 +743,7 @@ int SceKrm_7251237D(const KrmCryptRequest *request)
 	int ret;
 
 	if (__builtin_expect(!g_krmKeysInitialized, 0)) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
@@ -752,7 +752,7 @@ int SceKrm_7251237D(const KrmCryptRequest *request)
 	if (!KrmDriverGetState()) {
 		KrmDriverUnlock();
 		sceSyscallLeave(syscall);
-		return (int)0x80a0000a;
+		return SCE_KRM_ERROR_NOT_INITIALIZED;
 	}
 	pid = KrmDriverGetPID();
 	currentPid = sceKernelGetProcessId();
@@ -779,7 +779,7 @@ leave:
 	sceSyscallLeave(syscall);
 	return ret;
 denied:
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	KrmDriverUnlock();
 	goto leave;
 }
@@ -795,14 +795,14 @@ int SceKrm_A9201DA3(const KrmSignatureRequest *request)
 	int ret;
 
 	if (!g_krmKeysInitialized) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
 	if (ret < 0)
 		goto leave;
 	if (!KrmDriverGetState()) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		KrmDriverUnlock();
 		goto leave;
 	}
@@ -819,7 +819,7 @@ int SceKrm_A9201DA3(const KrmSignatureRequest *request)
 	} else if (pid != currentPid) {
 		goto denied;
 	}
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!request || !KrmDriverIsAccessible(request, sizeof(*request), 1))
 		goto checkState;
 	if (KrmDriverCopyFromUser(&local, request, sizeof(local)) < 0)
@@ -852,7 +852,7 @@ clearKeyId:
 	__builtin_memset(&keyId, 0, sizeof(keyId));
 	goto clearLocal;
 invalid:
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 clearLocal:
 	__builtin_memset(&local, 0, sizeof(local));
 checkState:
@@ -867,7 +867,7 @@ leave:
 	sceSyscallLeave(syscall);
 	return ret;
 denied:
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	KrmDriverUnlock();
 	goto leave;
 }
@@ -883,14 +883,14 @@ int SceKrm_F0B626E7(const KrmSignatureRequest *request)
 	int ret;
 
 	if (!g_krmKeysInitialized) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
 	if (ret < 0)
 		goto leave;
 	if (!KrmDriverGetState()) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		KrmDriverUnlock();
 		goto leave;
 	}
@@ -907,7 +907,7 @@ int SceKrm_F0B626E7(const KrmSignatureRequest *request)
 	} else if (pid != currentPid) {
 		goto denied;
 	}
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (!request || !KrmDriverIsAccessible(request, sizeof(*request), 1))
 		goto checkState;
 	if (KrmDriverCopyFromUser(&local, request, sizeof(local)) < 0)
@@ -936,7 +936,7 @@ clearKeyId:
 	__builtin_memset(&keyId, 0, sizeof(keyId));
 	goto clearLocal;
 invalid:
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 clearLocal:
 	__builtin_memset(&local, 0, sizeof(local));
 checkState:
@@ -951,7 +951,7 @@ leave:
 	sceSyscallLeave(syscall);
 	return ret;
 denied:
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	KrmDriverUnlock();
 	goto leave;
 }
@@ -966,7 +966,7 @@ int SceKrm_41547BE1(const void *keyId, KrmKey *key)
 	ret = KrmDriverLockProcess();
 	if (ret < 0)
 		goto leave;
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(!key, 0))
 		goto checkState;
 	if (__builtin_expect(keyId != NULL, 1)) {
@@ -1009,14 +1009,14 @@ int SceKrm_7401B932(int index, KrmKey *key)
 	int ret;
 
 	if (!g_krmKeysInitialized) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
 	if (ret < 0)
 		goto leave;
 	if (!KrmDriverGetState()) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		KrmDriverUnlock();
 		goto leave;
 	}
@@ -1033,7 +1033,7 @@ int SceKrm_7401B932(int index, KrmKey *key)
 	} else if (pid != currentPid) {
 		goto denied;
 	}
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(key && KrmDriverIsAccessible(key, sizeof(*key), 2), 1)) {
 		ret = KrmGetKeyInfoByIndex(&g_krmSignedState.state, index, &local);
 		if (__builtin_expect(ret == 0, 0))
@@ -1051,7 +1051,7 @@ leave:
 	sceSyscallLeave(syscall);
 	return ret;
 denied:
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	KrmDriverUnlock();
 	goto leave;
 }
@@ -1065,14 +1065,14 @@ int SceKrm_D7B35BE6(KrmKeyCounts *counts)
 	int ret;
 
 	if (!g_krmKeysInitialized) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		goto leave;
 	}
 	ret = KrmDriverLock();
 	if (ret < 0)
 		goto leave;
 	if (!KrmDriverGetState()) {
-		ret = (int)0x80a0000a;
+		ret = SCE_KRM_ERROR_NOT_INITIALIZED;
 		KrmDriverUnlock();
 		goto leave;
 	}
@@ -1089,7 +1089,7 @@ int SceKrm_D7B35BE6(KrmKeyCounts *counts)
 	} else if (pid != currentPid) {
 		goto denied;
 	}
-	ret = (int)0x80a00000;
+	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (__builtin_expect(counts &&
 			     KrmDriverIsAccessible(counts, sizeof(*counts), 2), 1)) {
 		ret = KrmGetKeyCounts(&g_krmSignedState.state, &local);
@@ -1108,7 +1108,7 @@ leave:
 	sceSyscallLeave(syscall);
 	return ret;
 denied:
-	ret = (int)0x80a00006;
+	ret = SCE_KRM_ERROR_PERMISSION_DENIED;
 	KrmDriverUnlock();
 	goto leave;
 }
@@ -1127,7 +1127,7 @@ int SceKrm_3257BD35(KrmSignedNonce *nonce)
 				ret = KrmDriverCopyToUser(nonce, &local, sizeof(local));
 			memset(&local, 0, sizeof(local));
 		} else {
-			ret = (int)0x80a00000;
+			ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 		}
 		KrmUnlockChallenge();
 	}
