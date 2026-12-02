@@ -1088,8 +1088,10 @@ int PampModuleStart(SceSize arglen, void *argp)
 	protocol.destination = 0;
 	protocol.flags = DFMGR_PROTOCOL_ENABLE;
 	strncpy(protocol.name, "PAMP", sizeof(protocol.name));
-	protocol.flags |= sceKernelCheckDipsw(DIPSW_NO_DBGUSB) ?
-			  DFMGR_PROTOCOL_SDIO : DFMGR_PROTOCOL_USB;
+	if (sceKernelCheckDipsw(DIPSW_NO_DBGUSB))
+		protocol.flags |= DFMGR_PROTOCOL_SDIO;
+	else
+		protocol.flags |= DFMGR_PROTOCOL_USB;
 	ret = sceDfMgrOpen(scePerfArmPmonOpen, &protocol, ctx);
 	if (ret < 0)
 		return 2;
