@@ -609,18 +609,24 @@ int SceUsbstorForDriver_C0944A04(struct UsbstorFunction *fn)
 		return STOR_ERROR_ARGUMENT;
 	if (s.count > 7)
 		return STOR_ERROR_FULL;
-	for (index = 0; index < s.count; index++) {
+	for (index = 0; index < 7; index++) {
+		if (index >= s.count)
+			break;
 		if (s.functions[index] == fn)
 			return STOR_ERROR_DUPLICATE;
 	}
 	if (fn->priority != USBSTOR_PRIORITY_LAST) {
-		for (index = 0; index < s.count; index++) {
+		for (index = 0; index < 7; index++) {
+			if (index >= s.count)
+				break;
 			if (fn->priority < s.functions[index]->priority)
 				break;
 		}
 		if (index < s.count)
 			memmove(s.functions + index + 1, s.functions + index,
 				(s.count - index) * sizeof(s.functions[0]));
+	} else {
+		index = s.count;
 	}
 	s.functions[index] = fn;
 	s.count++;
@@ -642,8 +648,10 @@ int SceUsbstorForDriver_EAC08C24(struct UsbstorFunction *fn)
 		return STOR_ERROR_BUSY;
 	if (!fn || !s.count)
 		return STOR_ERROR_ARGUMENT;
-	for (index = 0; index < s.count && s.functions[index] != fn; index++)
-		;
+	for (index = 0; index < 8; index++) {
+		if (index >= s.count || s.functions[index] == fn)
+			break;
+	}
 	if (index == s.count)
 		return STOR_ERROR_NOT_FOUND;
 	if (index < s.count - 1)
@@ -653,7 +661,9 @@ int SceUsbstorForDriver_EAC08C24(struct UsbstorFunction *fn)
 	if (!(fn->unit & USBSTOR_UNIT_ANY)) {
 		s.units[fn->unit & USBSTOR_UNIT_MASK]--;
 		s.maxUnit = 0;
-		for (int i = 0; i < s.count; i++) {
+		for (int i = 0; i < 8; i++) {
+			if (i >= s.count)
+				break;
 			unsigned unit = s.functions[i]->unit & USBSTOR_UNIT_MASK;
 			if (s.maxUnit < (int)unit)
 				s.maxUnit = unit;
@@ -733,11 +743,14 @@ int SceUsbstorForDriver_ADB2AAF2(const char *product, const char *revision, unsi
 }
 
 /* name unknown: nonzero while a function is busy */
-__attribute__((noinline)) unsigned SceUsbstorForDriver_77B7E69E(void)
+__attribute__((noinline, optimize("O3"))) unsigned SceUsbstorForDriver_77B7E69E(void)
 {
 	unsigned busy = 0;
-	for (int i = 0; i < s.count; i++)
+	for (int i = 0; i < 8; i++) {
+		if (i >= s.count)
+			break;
 		busy |= s.functions[i]->busy;
+	}
 	return busy;
 }
 
