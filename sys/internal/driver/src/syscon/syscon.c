@@ -2851,6 +2851,7 @@ int SceSysconForDriver_8A97E690(const uint32_t *information)
 int SceSysconForDriver_487D97F3(uint32_t offset, void *data, uint32_t size)
 {
 	SceSysconPacket packet;
+	uint32_t count;
 	int result;
 
 	sysconPacketSetCommand(&packet, SYSCON_CMD_LOG_READ_DATA);
@@ -2862,10 +2863,11 @@ int SceSysconForDriver_487D97F3(uint32_t offset, void *data, uint32_t size)
 	result = sceSysconCmdExec(&packet, 0);
 	if (result < 0)
 		return result;
-	if (size < packet.reply.data[2])
+	count = packet.reply.data[2];
+	if (size < count)
 		return SCE_SYSCON_ERROR_ILLEGAL_SIZE;
-	memcpy(data, &packet.reply.data[3], packet.reply.data[2]);
-	return packet.reply.data[2];
+	memcpy(data, &packet.reply.data[3], count);
+	return count;
 }
 
 int sceSysconGetTouchpanelDeviceInfo(uint16_t *information)
@@ -2890,6 +2892,7 @@ int sceSysconGetTouchpanelDeviceInfo(uint16_t *information)
 int SceSysconForDriver_030D447F(SceKernelTouchpanelDeviceInfo2 *info)
 {
 	SceSysconPacket packet;
+	uint16_t fv, fp, ff, rv, rp, rf;
 	int result;
 
 	sysconPacketSetCommand(&packet, SYSCON_CMD_GET_TOUCHPANEL_DEVICE_INFO2);
@@ -2897,16 +2900,22 @@ int SceSysconForDriver_030D447F(SceKernelTouchpanelDeviceInfo2 *info)
 	result = sceSysconCmdExec(&packet, 0);
 	if (result < 0)
 		return result;
-	info->front.vendor = (uint16_t)packet.reply.data[0] << 8 | packet.reply.data[1];
-	info->front.product = (uint16_t)packet.reply.data[2] << 8 | packet.reply.data[3];
-	info->front.firmware = (uint16_t)packet.reply.data[4] << 8 | packet.reply.data[5];
+	fv = ((uint16_t)packet.reply.data[0] << 8) | packet.reply.data[1];
+	fp = ((uint16_t)packet.reply.data[2] << 8) | packet.reply.data[3];
+	ff = ((uint16_t)packet.reply.data[4] << 8) | packet.reply.data[5];
+	rv = ((uint16_t)packet.reply.data[10] << 8) | packet.reply.data[11];
+	rp = ((uint16_t)packet.reply.data[12] << 8) | packet.reply.data[13];
+	rf = ((uint16_t)packet.reply.data[14] << 8) | packet.reply.data[15];
+	info->front.vendor = fv;
+	info->front.product = fp;
+	info->front.firmware = ff;
 	info->front.detail[0] = packet.reply.data[6];
 	info->front.detail[1] = packet.reply.data[7];
 	info->front.reserved[0] = packet.reply.data[8];
 	info->front.reserved[1] = packet.reply.data[9];
-	info->rear.vendor = (uint16_t)packet.reply.data[10] << 8 | packet.reply.data[11];
-	info->rear.product = (uint16_t)packet.reply.data[12] << 8 | packet.reply.data[13];
-	info->rear.firmware = (uint16_t)packet.reply.data[14] << 8 | packet.reply.data[15];
+	info->rear.vendor = rv;
+	info->rear.product = rp;
+	info->rear.firmware = rf;
 	info->rear.detail[0] = packet.reply.data[16];
 	info->rear.detail[1] = packet.reply.data[17];
 	info->rear.reserved[0] = packet.reply.data[18];
@@ -2927,11 +2936,7 @@ int SceSysconForDriver_856DFC0E(uint32_t offset, const void *data, uint32_t size
 	packet.request.data[0] = offset;
 	packet.request.data[1] = offset >> 8;
 	packet.request.data[2] = size;
-	packet.request.data[3] = packet.request.data[4] = 0;
-	packet.request.data[5] = packet.request.data[6] = 0;
-	packet.request.data[7] = packet.request.data[8] = 0;
-	packet.request.data[9] = packet.request.data[10] = 0;
-	packet.request.data[11] = packet.request.data[12] = 0;
+	__builtin_memset(&packet.request.data[3], 0, 10);
 	memcpy(&packet.request.data[3], data, size);
 	result = sceSysconCmdExec(&packet, 0);
 	return result < 0 ? result : 0;
@@ -2950,11 +2955,7 @@ int SceSysconForDriver_E38045F5(uint32_t offset, const void *data, uint32_t size
 	packet.request.data[0] = offset;
 	packet.request.data[1] = offset >> 8;
 	packet.request.data[2] = size;
-	packet.request.data[3] = packet.request.data[4] = 0;
-	packet.request.data[5] = packet.request.data[6] = 0;
-	packet.request.data[7] = packet.request.data[8] = 0;
-	packet.request.data[9] = packet.request.data[10] = 0;
-	packet.request.data[11] = packet.request.data[12] = 0;
+	__builtin_memset(&packet.request.data[3], 0, 10);
 	memcpy(&packet.request.data[3], data, size);
 	result = sceSysconCmdExec(&packet, 0);
 	return result < 0 ? result : 0;
@@ -3048,10 +3049,8 @@ int SceSysconForDriver_965C68C3(uint32_t *information)
 {
 	if (!(s_sysconControl.hardwareInfo & 0x20))
 		return SCE_SYSCON_ERROR_INVALID_POINTER;
-	information[0] = s_sysconControl.hardwareFlags[0];
-	information[1] = s_sysconControl.hardwareFlags[1];
-	information[2] = s_sysconControl.hardwareFlags[2];
-	information[3] = s_sysconControl.hardwareFlags[3];
+	__builtin_memcpy(information, s_sysconControl.hardwareFlags,
+			 sizeof(s_sysconControl.hardwareFlags));
 	return 0;
 }
 

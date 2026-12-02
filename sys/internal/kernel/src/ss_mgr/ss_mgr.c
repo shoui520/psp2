@@ -332,8 +332,10 @@ secure:
 		__builtin_memcpy(dst, &request.output, sizeof(request.output));
 stop:
 	if (id != -1) {
-		SceSblSmCommPair stopResult = { -1, -1 };
+		SceSblSmCommPair stopResult;
 
+		stopResult.result = -1;
+		stopResult.additionalResult = -1;
 		sceSblSmCommStopSm(id, &stopResult);
 	}
 	return ret;
