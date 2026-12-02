@@ -20,6 +20,7 @@
 #include <sysmem/sysmem.h>
 #include <threadmgr/threadmgr.h>
 #include "sdbgp_internal.h"
+#include <sceerror.h>
 
 #if FW_IS_400
 static const char s_buildDate[] = "2017-02-23 19:46:03+0900";
@@ -182,7 +183,7 @@ SceUID sceTestLoadModuleForUser(const char *upath)
 	} else {
 		exitStatus = -1;
 		res = sceKernelWaitThreadEnd(thid, &exitStatus, NULL);
-		if (res != (int)0x80028021 && res < 0) {
+		if (res != SCE_KERNEL_ERROR_UNKNOWN_THREAD_ID && res < 0) {
 			SCE_DBG_PRINTF_LEVEL(1, 0, 263,
 				"*** error: sceKernelWaitThreadEnd(0x%08X)=0x%08X\n",
 				thid, res);
@@ -458,7 +459,7 @@ SceUID sceTestCreateProcessForUser(const char *uname, SceUInt32 type,
 		name = SceSysmemForKernel_85571907(256);
 		res = sceKernelStrncpyFromUser(name, uname, 256);
 		if (res == 256)
-			res = 0x8001005b;
+			res = SCE_ERROR_ERRNO_ENAMETOOLONG;
 		if (res < 0) {
 			writeTpidruro(tpidruro);
 			return res;
@@ -469,7 +470,7 @@ SceUID sceTestCreateProcessForUser(const char *uname, SceUInt32 type,
 		path = SceSysmemForKernel_85571907(256);
 		res = sceKernelStrncpyFromUser(path, upath, 256);
 		if (res == 256)
-			res = 0x8001005b;
+			res = SCE_ERROR_ERRNO_ENAMETOOLONG;
 		if (res < 0) {
 			if (name)
 				SceSysmemForKernel_4233C16D(name);
@@ -586,7 +587,7 @@ SceUID sceTestCreateBudgetForUser(const char *uname, SceUInt32 type,
 	name = SceSysmemForKernel_85571907(256);
 	res = sceKernelStrncpyFromUser(name, uname, 256);
 	if (res == 256)
-		res = 0x8001005b;
+		res = SCE_ERROR_ERRNO_ENAMETOOLONG;
 	if (res >= 0) {
 		int copyRes = sceKernelCopyFromUser(&opt, uopt, sizeof(opt));
 

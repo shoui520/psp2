@@ -19,9 +19,9 @@
 
 SceSize strnlen(const char *s, SceSize maxlen);
 
-#define SDBGP_ERROR_OUT_OF_MEMORY	((int)0x8002710b)
-#define SCE_KERNEL_ERROR_UNKNOWN_MEMBLOCK ((int)0x80024b00)
-#define SCE_KERNEL_ERROR_NO_MOD		((int)0x8002d082)
+#define SDBGP_ERROR_OUT_OF_MEMORY	(SCE_KERNEL_ERROR_NO_MEMORY)
+#define SCE_KERNEL_ERROR_UNKNOWN_MEMBLOCK (SCE_KERNEL_ERROR_SYSMEM_MEMBLOCK_ERROR)
+#define SCE_KERNEL_ERROR_NO_MOD		(SCE_KERNEL_ERROR_LIBRARYDB_NO_MOD)
 
 static int s_seenPartCount;
 static TinyPartition *s_seenPartIds[64];
@@ -1001,6 +1001,36 @@ alloc_reply:
 	return 0;
 }
 
+typedef struct SdbgpFixedHeapCacheEntry {
+	uint16_t max;
+	uint16_t count;
+	uint32_t reserved;
+	uint32_t head;
+	uint32_t tail;
+} SdbgpFixedHeapCacheEntry;
+
+typedef struct SdbgpFixedHeapEntry {
+	uint32_t entrySize;
+	SceUID uid;
+	char name[32];
+	uint32_t attr;
+	uint32_t itemSize;
+	uint32_t totalSize;
+	uint32_t perPage;
+	uint32_t freeCount;
+	uint32_t peakCount;
+	uint32_t cursor;
+	uint16_t totalCount;
+	uint16_t freeCount16;
+	uint16_t usedInPage;
+	uint16_t perPage16;
+	uint32_t pageSize;
+	uint32_t maxPages;
+	uint32_t currentPage;
+	SdbgpFixedHeapCacheEntry caches[FIXED_HEAP_CPUS];
+	uint32_t pageCount;
+} SdbgpFixedHeapEntry;
+
 /* 0x5a: kernel fixed heaps (_getFixedHeapInfo) */
 int _getFixedHeapInfo(SdbgpCpuState *cpu, SdbgpHeader *packet, uint8_t command)
 {
@@ -1036,6 +1066,8 @@ int _getFixedHeapInfo(SdbgpCpuState *cpu, SdbgpHeader *packet, uint8_t command)
 		SceSize entrySize;
 		int c;
 
+		SdbgpFixedHeapEntry *entry = (SdbgpFixedHeapEntry *)dst;
+
 		work->size = sizeof(*work);
 		res = sceKernelGetFixedHeapInfo(uid, work);
 		if (res < 0) {
@@ -1044,36 +1076,36 @@ int _getFixedHeapInfo(SdbgpCpuState *cpu, SdbgpHeader *packet, uint8_t command)
 				res);
 			continue;
 		}
-		*(uint16_t *)(dst + 70) = work->freeCount16;
-		*(uint16_t *)(dst + 72) = work->usedInPage;
-		*(uint16_t *)(dst + 74) = work->perPage16;
-		*(uint32_t *)(dst + 40) = work->attr;
-		*(uint32_t *)(dst + 44) = work->itemSize;
-		*(uint32_t *)(dst + 48) = work->totalSize;
-		*(uint32_t *)(dst + 52) = work->perPage;
-		*(uint32_t *)(dst + 56) = work->freeCount;
-		*(uint32_t *)(dst + 60) = work->peakCount;
-		*(uint32_t *)(dst + 64) = (uintptr_t)work->cursor;
-		*(uint32_t *)(dst + 4) = uid;
-		*(uint16_t *)(dst + 68) = work->totalCount;
-		*(uint32_t *)(dst + 76) = work->pageSize;
-		*(uint32_t *)(dst + 80) = work->maxPages;
-		*(uint32_t *)(dst + 84) = (uintptr_t)work->currentPage;
+		entry->freeCount16 = work->freeCount16;
+		entry->usedInPage = work->usedInPage;
+		entry->perPage16 = work->perPage16;
+		entry->attr = work->attr;
+		entry->itemSize = work->itemSize;
+		entry->totalSize = work->totalSize;
+		entry->perPage = work->perPage;
+		entry->freeCount = work->freeCount;
+		entry->peakCount = work->peakCount;
+		entry->cursor = (uintptr_t)work->cursor;
+		entry->uid = uid;
+		entry->totalCount = work->totalCount;
+		entry->pageSize = work->pageSize;
+		entry->maxPages = work->maxPages;
+		entry->currentPage = (uintptr_t)work->currentPage;
 		count++;
 		for (c = 0; c < FIXED_HEAP_CPUS; c++) {
-			uint8_t *cdst = dst + 88 + c * 16;
+			SdbgpFixedHeapCacheEntry *cdst = &entry->caches[c];
 
-			*(uint16_t *)(cdst + 2) = work->caches[c].count;
-			*(uint16_t *)(cdst + 0) = work->caches[c].max;
-			*(uint32_t *)(cdst + 4) = work->caches[c].reserved;
-			*(uint32_t *)(cdst + 8) = (uintptr_t)work->caches[c].head;
-			*(uint32_t *)(cdst + 12) = (uintptr_t)work->caches[c].tail;
+			cdst->count = work->caches[c].count;
+			cdst->max = work->caches[c].max;
+			cdst->reserved = work->caches[c].reserved;
+			cdst->head = (uintptr_t)work->caches[c].head;
+			cdst->tail = (uintptr_t)work->caches[c].tail;
 		}
-		*(uint32_t *)(dst + 152) = work->pageCount;
-		SceDeci4pSDfMgrForKernel_5996E2DB(dst + 8, work->name, 32);
-		SceDeci4pSDfMgrForKernel_5996E2DB(dst + 156, work->pages,
+		entry->pageCount = work->pageCount;
+		SceDeci4pSDfMgrForKernel_5996E2DB(entry->name, work->name, 32);
+		SceDeci4pSDfMgrForKernel_5996E2DB(dst + sizeof(*entry), work->pages,
 						  work->pageCount * 4);
-		p = dst + 156 + work->pageCount * 4;
+		p = dst + sizeof(*entry) + work->pageCount * 4;
 		SceDeci4pSDfMgrForKernel_5996E2DB(p, work->blocks,
 						  work->pageCount * 4);
 		pageCount = work->pageCount;
@@ -1162,7 +1194,7 @@ int _getFixedHeapInfo(SdbgpCpuState *cpu, SdbgpHeader *packet, uint8_t command)
 			entrySize += words * 4;
 			*(uint32_t *)p = 0;
 		}
-		*(uint32_t *)dst = entrySize;
+		entry->entrySize = entrySize;
 		dst += entrySize;
 		totalSize += entrySize;
 	}

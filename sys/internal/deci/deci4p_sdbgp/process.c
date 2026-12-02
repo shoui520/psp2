@@ -9,6 +9,7 @@
 #include <processmgr/processmgr.h>
 #include <threadmgr/threadmgr.h>
 #include "sdbgp_internal.h"
+#include <kernel/error.h>
 
 int sdbgpGetProcessStopInfo(SdbgpCpuState *cpu, uint32_t *out, SceUID pid)
 {
@@ -129,7 +130,7 @@ int sdbgpGetProcessStateFlags(SdbgpCpuState *cpu, SceUID pid, uint32_t *flags)
 
 	info.size = sizeof(info);
 	if (sceKernelGetProcessInfo(pid, &info) < 0)
-		return (int)0x80029000;
+		return SCE_KERNEL_ERROR_PROCESSMGR_ERROR;
 
 	st = (uint8_t)info.status;
 	info.status = st;

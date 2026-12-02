@@ -19,10 +19,12 @@
 #include <sysmem/uid_class.h>
 
 #include "sdbgp_internal.h"
+#include <deci4p_sdfmgr/sdfmgr.h>
+#include <sceerror.h>
 
 SceSize strnlen(const char *s, SceSize maxlen);
 
-#define SDBGP_ERROR_NOT_SUPPORTED	((int)0x8009000e)
+#define SDBGP_ERROR_NOT_SUPPORTED	(SDFMGR_ERROR_UNKNOWN_PROTOCOL)
 
 typedef struct SdbgpIntrHandlerEntry {
 	SceSize size;				/* 136 */
@@ -437,7 +439,7 @@ int sdbgpCmdF0_0e(SdbgpCpuState *cpu, SdbgpHeader *packet)
 			uint32_t errCode = 0x200e0;
 			int errRet = SDBGP_ERROR_INVALID_ARGUMENT;
 
-			if (ret == (int)0x80010086) {
+			if (ret == SCE_ERROR_ERRNO_ENOTSUP) {
 				errCode = SDBGP_RESULT_NOT_SUPPORTED;
 				errRet = SDBGP_ERROR_NOT_SUPPORTED;
 			}

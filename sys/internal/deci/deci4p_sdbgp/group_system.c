@@ -16,6 +16,7 @@
 #include <processmgr/processmgr.h>
 #include <threadmgr/threadmgr.h>
 #include "sdbgp_internal.h"
+#include <kernel/error.h>
 
 SceSize strnlen(const char *s, SceSize maxlen);
 uint32_t SceSysrootForKernel_EEB867C0(void);
@@ -23,7 +24,7 @@ int SceExcpmgrForKernel_B615A7DA(void);
 
 #define SCE_SDBGP_ERROR_INVALID_ARGUMENT	SDBGP_ERROR_PACKET_SIZE
 #define SCE_SDBGP_ERROR_FAILED			SDBGP_ERROR_INVALID_ARGUMENT
-#define SCE_SDBGP_ERROR_NO_MEMORY		((int)0x8002710b)
+#define SCE_SDBGP_ERROR_NO_MEMORY		(SCE_KERNEL_ERROR_NO_MEMORY)
 #define SDBGP_KERNEL_PID			SDBGP_KERNEL_PROCESS_ID
 #define SDBGP_RESULT_INTERNAL_ERROR		6
 #define SDBGP_RESULT_INVALID_SIZE		SDBGP_RESULT_PACKET_TOO_SHORT

@@ -13,7 +13,7 @@
 #include <sysmem/sysmem.h>
 #include "sdbgp_internal.h"
 
-#define SDBGP_ERROR_OUT_OF_MEMORY	((int)0x8002710b)
+#define SDBGP_ERROR_OUT_OF_MEMORY	(SCE_KERNEL_ERROR_NO_MEMORY)
 
 typedef struct SdbgpModuleRequest {
 	SdbgpRequest header;

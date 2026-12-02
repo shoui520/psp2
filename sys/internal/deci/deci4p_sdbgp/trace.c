@@ -17,6 +17,7 @@
 #include <sysmem/debugled.h>
 #include <sysmem/suspend.h>
 #include <sysmem/sysroot.h>
+#include <threadmgr/threadcb.h>
 #include <threadmgr/threadmgr.h>
 
 #include "sdbgp_internal.h"
@@ -156,7 +157,7 @@ static void traceCommitEntry(uint32_t *entry)
 }
 
 /* 0x81014720 */
-static void tracePowerHook1(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
+static void tracePowerHook1(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	int i;
 	uint32_t *e;
@@ -167,17 +168,17 @@ static void tracePowerHook1(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
 	}
 	e = traceAllocEntry(4, 49);
 	if (e != NULL) {
-		e[4] = a1;
-		e[5] = a2;
-		e[6] = a3;
-		e[7] = a4;
+		e[4] = arg0;
+		e[5] = arg1;
+		e[6] = arg2;
+		e[7] = arg3;
 		e[2] |= 0x01000000u;
 		traceCommitEntry(e);
 	}
 }
 
 /* 0x8101476c */
-static void tracePowerHook0(uint32_t a1, uint32_t a2, uint32_t a3)
+static void tracePowerHook0(uint32_t arg0, uint32_t arg1, uint32_t arg2)
 {
 	int i;
 	uint32_t *e;
@@ -188,15 +189,15 @@ static void tracePowerHook0(uint32_t a1, uint32_t a2, uint32_t a3)
 	}
 	e = traceAllocEntry(4, 49);
 	if (e != NULL) {
-		e[4] = a1;
-		e[5] = a2;
-		e[6] = a3;
+		e[4] = arg0;
+		e[5] = arg1;
+		e[6] = arg2;
 		traceCommitEntry(e);
 	}
 }
 
 /* 0x810147b0 */
-static void traceAppMgrHook(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
+static void traceAppMgrHook(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	int i;
 	uint32_t *e;
@@ -207,10 +208,10 @@ static void traceAppMgrHook(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
 	}
 	e = traceAllocEntry(0x4000, 51);
 	if (e != NULL) {
-		e[4] = a1;
-		e[5] = a2;
-		e[6] = a3;
-		e[7] = a4;
+		e[4] = arg0;
+		e[5] = arg1;
+		e[6] = arg2;
+		e[7] = arg3;
 		traceCommitEntry(e);
 	}
 }
@@ -218,7 +219,6 @@ static void traceAppMgrHook(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
 /* 0x810147f8 */
 static void traceUndefExcpHook(SceExcpmgrContext *context, uint32_t mode)
 {
-	const uint32_t *ctx = (const uint32_t *)context;
 	int i;
 	uint32_t *e;
 
@@ -229,19 +229,19 @@ static void traceUndefExcpHook(SceExcpmgrContext *context, uint32_t mode)
 	}
 	e = traceAllocEntry(0, 56);
 	if (e != NULL) {
-		uintptr_t th = ctx[24];
+		const ThreadCB *thread = context->thread;
 
-		if (th != 0) {
-			e[4] = *(const uint32_t *)(th + 56);
-			e[5] = *(const uint32_t *)(th + 8);
+		if (thread != NULL) {
+			e[4] = (uint32_t)thread->processId;
+			e[5] = (uint32_t)thread->threadId;
 		} else {
 			e[4] = 0;
 			e[5] = 0;
 		}
-		e[6] = ctx[15];
-		e[7] = ctx[13];
-		e[8] = ctx[17];
-		e[9] = ctx[21];
+		e[6] = context->pc;
+		e[7] = context->sp;
+		e[8] = context->cpsr;
+		e[9] = context->contextId;
 		traceCommitEntry(e);
 	}
 }
@@ -249,7 +249,6 @@ static void traceUndefExcpHook(SceExcpmgrContext *context, uint32_t mode)
 /* 0x81014848 */
 static void traceDabtExcpHook(SceExcpmgrContext *context, uint32_t mode)
 {
-	const uint32_t *ctx = (const uint32_t *)context;
 	int i;
 	uint32_t *e;
 
@@ -260,21 +259,21 @@ static void traceDabtExcpHook(SceExcpmgrContext *context, uint32_t mode)
 	}
 	e = traceAllocEntry(0, 55);
 	if (e != NULL) {
-		uintptr_t th = ctx[24];
+		const ThreadCB *thread = context->thread;
 
-		if (th != 0) {
-			e[4] = *(const uint32_t *)(th + 56);
-			e[5] = *(const uint32_t *)(th + 8);
+		if (thread != NULL) {
+			e[4] = (uint32_t)thread->processId;
+			e[5] = (uint32_t)thread->threadId;
 		} else {
 			e[4] = 0;
 			e[5] = 0;
 		}
-		e[6] = ctx[15];
-		e[7] = ctx[13];
-		e[8] = ctx[17];
-		e[9] = ctx[28];
-		e[10] = ctx[30];
-		e[11] = ctx[21];
+		e[6] = context->pc;
+		e[7] = context->sp;
+		e[8] = context->cpsr;
+		e[9] = context->dfsr;
+		e[10] = context->dfar;
+		e[11] = context->contextId;
 		traceCommitEntry(e);
 	}
 }
@@ -282,7 +281,6 @@ static void traceDabtExcpHook(SceExcpmgrContext *context, uint32_t mode)
 /* 0x810148a0 */
 static void tracePabtExcpHook(SceExcpmgrContext *context, uint32_t mode)
 {
-	const uint32_t *ctx = (const uint32_t *)context;
 	int i;
 	uint32_t *e;
 
@@ -293,27 +291,27 @@ static void tracePabtExcpHook(SceExcpmgrContext *context, uint32_t mode)
 	}
 	e = traceAllocEntry(0, 54);
 	if (e != NULL) {
-		uintptr_t th = ctx[24];
+		const ThreadCB *thread = context->thread;
 
-		if (th != 0) {
-			e[4] = *(const uint32_t *)(th + 56);
-			e[5] = *(const uint32_t *)(th + 8);
+		if (thread != NULL) {
+			e[4] = (uint32_t)thread->processId;
+			e[5] = (uint32_t)thread->threadId;
 		} else {
 			e[4] = 0;
 			e[5] = 0;
 		}
-		e[6] = ctx[15];
-		e[7] = ctx[13];
-		e[8] = ctx[17];
-		e[9] = ctx[29];
-		e[10] = ctx[31];
-		e[11] = ctx[21];
+		e[6] = context->pc;
+		e[7] = context->sp;
+		e[8] = context->cpsr;
+		e[9] = context->ifsr;
+		e[10] = context->ifar;
+		e[11] = context->contextId;
 		traceCommitEntry(e);
 	}
 }
 
 /* 0x810148f8 */
-static void traceDebugLedHook1(int a1, int a2, int a3, int a4)
+static void traceDebugLedHook1(int arg0, int arg1, int arg2, int arg3)
 {
 	int i;
 	uint32_t *e;
@@ -324,16 +322,16 @@ static void traceDebugLedHook1(int a1, int a2, int a3, int a4)
 	}
 	e = traceAllocEntry(0, 58);
 	if (e != NULL) {
-		e[4] = (uint32_t)a1;
-		e[5] = (uint32_t)a2;
-		e[6] = (uint32_t)a3;
-		e[7] = (uint32_t)a4;
+		e[4] = (uint32_t)arg0;
+		e[5] = (uint32_t)arg1;
+		e[6] = (uint32_t)arg2;
+		e[7] = (uint32_t)arg3;
 		traceCommitEntry(e);
 	}
 }
 
 /* 0x81014934 */
-static void traceSuspendHook6(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
+static void traceSuspendHook6(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	int i;
 	uint32_t *e;
@@ -344,17 +342,17 @@ static void traceSuspendHook6(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4
 	}
 	e = traceAllocEntry(4, 49);
 	if (e != NULL) {
-		e[4] = a1;
-		e[5] = a2;
-		e[6] = a3;
-		e[7] = a4;
+		e[4] = arg0;
+		e[5] = arg1;
+		e[6] = arg2;
+		e[7] = arg3;
 		e[2] |= 0x07000000u;
 		traceCommitEntry(e);
 	}
 }
 
 /* 0x81014980 */
-static void traceSuspendHook5(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
+static void traceSuspendHook5(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	int i;
 	uint32_t *e;
@@ -365,17 +363,17 @@ static void traceSuspendHook5(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4
 	}
 	e = traceAllocEntry(4, 49);
 	if (e != NULL) {
-		e[4] = a1;
-		e[5] = a2;
-		e[6] = a3;
-		e[7] = a4;
+		e[4] = arg0;
+		e[5] = arg1;
+		e[6] = arg2;
+		e[7] = arg3;
 		e[2] |= 0x06000000u;
 		traceCommitEntry(e);
 	}
 }
 
 /* 0x810149cc */
-static void traceSuspendHook4(uint32_t a1, uint32_t a2, uint32_t a3)
+static void traceSuspendHook4(uint32_t arg0, uint32_t arg1, uint32_t arg2)
 {
 	int i;
 	uint32_t *e;
@@ -386,16 +384,16 @@ static void traceSuspendHook4(uint32_t a1, uint32_t a2, uint32_t a3)
 	}
 	e = traceAllocEntry(4, 49);
 	if (e != NULL) {
-		e[4] = a1;
-		e[5] = a2;
-		e[6] = a3;
+		e[4] = arg0;
+		e[5] = arg1;
+		e[6] = arg2;
 		e[2] |= 0x05000000u;
 		traceCommitEntry(e);
 	}
 }
 
 /* 0x81014a18 */
-static void traceSuspendHook3(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5)
+static void traceSuspendHook3(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)
 {
 	int i;
 	uint32_t *e;
@@ -406,18 +404,18 @@ static void traceSuspendHook3(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4
 	}
 	e = traceAllocEntry(4, 49);
 	if (e != NULL) {
-		e[4] = a1;
-		e[5] = a2;
-		e[6] = a3;
-		e[7] = a4;
+		e[4] = arg0;
+		e[5] = arg1;
+		e[6] = arg2;
+		e[7] = arg3;
 		e[2] |= 0x04000000u;
-		e[8] = a5;
+		e[8] = arg4;
 		traceCommitEntry(e);
 	}
 }
 
 /* 0x81014a68 */
-static void traceSuspendHook2(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5)
+static void traceSuspendHook2(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)
 {
 	int i;
 	uint32_t *e;
@@ -428,18 +426,18 @@ static void traceSuspendHook2(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4
 	}
 	e = traceAllocEntry(4, 49);
 	if (e != NULL) {
-		e[4] = a1;
-		e[5] = a2;
-		e[6] = a3;
-		e[7] = a4;
+		e[4] = arg0;
+		e[5] = arg1;
+		e[6] = arg2;
+		e[7] = arg3;
 		e[2] |= 0x04000000u;
-		e[8] = a5;
+		e[8] = arg4;
 		traceCommitEntry(e);
 	}
 }
 
 /* 0x81014ab8 */
-static void traceSuspendHook1(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
+static void traceSuspendHook1(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	int i;
 	uint32_t *e;
@@ -450,10 +448,10 @@ static void traceSuspendHook1(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4
 	}
 	e = traceAllocEntry(4, 49);
 	if (e != NULL) {
-		e[4] = a1;
-		e[5] = a2;
-		e[6] = a3;
-		e[7] = a4;
+		e[4] = arg0;
+		e[5] = arg1;
+		e[6] = arg2;
+		e[7] = arg3;
 		e[2] |= 0x03000000u;
 		traceCommitEntry(e);
 	}
@@ -909,9 +907,9 @@ static void traceSwitchHook(int sub, int nargs, ...)
 }
 
 /* 0x81015638 */
-static void traceDebugLedHook0(int a1, int a2, int a3, int a4)
+static void traceDebugLedHook0(int arg0, int arg1, int arg2, int arg3)
 {
-	const char *str = (const char *)(uintptr_t)a4;
+	const char *str = (const char *)(uintptr_t)arg3;
 	char nullStr[8] = "(null)";
 	int i;
 
@@ -922,9 +920,9 @@ static void traceDebugLedHook0(int a1, int a2, int a3, int a4)
 	int intr = sceKernelCpuSuspendIntr();
 	uint32_t *e = traceAllocEntry(0, 59);
 	if (e != NULL) {
-		e[12] = (uint32_t)a1;
-		e[13] = (uint32_t)a2;
-		e[14] = (uint32_t)a3;
+		e[12] = (uint32_t)arg0;
+		e[13] = (uint32_t)arg1;
+		e[14] = (uint32_t)arg2;
 		if (str == NULL)
 			str = nullStr;
 		memset(&e[4], 0, 0x20);
@@ -2510,7 +2508,7 @@ done:
 	sceKernelCpuResumeIntr(intr);
 }
 /* 0x81017da8 */
-static void traceSuspendHook0(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
+static void traceSuspendHook0(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t funcAddr)
 {
 	int i;
 	uint32_t *e;
@@ -2521,10 +2519,10 @@ static void traceSuspendHook0(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4
 	}
 	e = traceAllocEntry(4, 49);
 	if (e != NULL) {
-		e[7] = a4 & ~1u;
-		e[4] = a1;
-		e[5] = a2;
-		e[6] = a3;
+		e[7] = funcAddr & ~1u;
+		e[4] = arg0;
+		e[5] = arg1;
+		e[6] = arg2;
 		e[2] |= 0x02000000u;
 		e[8] = (uint32_t)sceKernelGetThreadId();
 		traceCommitEntry(e);
@@ -2713,7 +2711,7 @@ static void traceThreadHook(int sub, int nargs, ...)
 }
 
 /* 0x81018128 */
-static void tracePaExitHook(const uint32_t *a1, const uint32_t *a2)
+static void tracePaExitHook(const ThreadSyscallFrame *frame, const uint32_t *retVal)
 {
 	int i;
 	uint32_t *e;
@@ -2727,23 +2725,23 @@ static void tracePaExitHook(const uint32_t *a1, const uint32_t *a2)
 		uint32_t tid = (uint32_t)-1;
 
 		if (sceKernelIsIntrContext() == 0) {
-			uintptr_t tp;
+			const ThreadCB *tp;
 
 			__asm__ volatile("mrc p15, 0, %0, c13, c0, 4" : "=r"(tp));
-			tid = *(const uint32_t *)(tp + 8);
+			tid = (uint32_t)tp->threadId;
 		}
 		e[4] = tid;
-		e[6] = a2[0];
-		e[7] = a2[1];
-		e[9] = a1[21];
-		e[8] = a1[22];
-		e[5] = a1[12];
+		e[6] = retVal[0];
+		e[7] = retVal[1];
+		e[9] = frame->lr;
+		e[8] = frame->pc;
+		e[5] = frame->r[12];
 		traceCommitEntry(e);
 	}
 }
 
 /* 0x81018188 */
-static void tracePaEnterHook(const uint32_t *a1)
+static void tracePaEnterHook(const ThreadSyscallFrame *frame)
 {
 	int i;
 	uint32_t *e;
@@ -2757,20 +2755,20 @@ static void tracePaEnterHook(const uint32_t *a1)
 		uint32_t tid = (uint32_t)-1;
 
 		if (sceKernelIsIntrContext() == 0) {
-			uintptr_t tp;
+			const ThreadCB *tp;
 
 			__asm__ volatile("mrc p15, 0, %0, c13, c0, 4" : "=r"(tp));
-			tid = *(const uint32_t *)(tp + 8);
+			tid = (uint32_t)tp->threadId;
 		}
 		e[4] = tid;
-		e[12] = a1[14];
-		e[6] = a1[0];
-		e[7] = a1[1];
-		e[8] = a1[2];
-		e[9] = a1[3];
-		e[10] = a1[22];
-		e[11] = a1[21];
-		e[5] = a1[12];
+		e[12] = (uint32_t)frame->entry;
+		e[6] = frame->r[0];
+		e[7] = frame->r[1];
+		e[8] = frame->r[2];
+		e[9] = frame->r[3];
+		e[10] = frame->pc;
+		e[11] = frame->lr;
+		e[5] = frame->r[12];
 		traceCommitEntry(e);
 	}
 }

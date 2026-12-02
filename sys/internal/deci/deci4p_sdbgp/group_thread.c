@@ -268,10 +268,10 @@ int sdbgpCmd30_10(SdbgpCpuState *cpu, SdbgpHeader *packet)
 		sceKernelCpuResumeIntr(0);
 		ret = sceKernelDebugSuspendThread(tid, 1);
 		sceKernelCpuSuspendIntr();
-		if (ret == (int)0x8002802b) {
+		if (ret == SCE_KERNEL_ERROR_CAN_NOT_SUSPEND) {
 			sdbgpSendError(cpu, packet->group, packet->command + 1,
-				       packet->tag, 0x8002802b);
-			return (int)0x8002802b;
+				       packet->tag, SCE_KERNEL_ERROR_CAN_NOT_SUSPEND);
+			return SCE_KERNEL_ERROR_CAN_NOT_SUSPEND;
 		}
 		if (ret < 0) {
 			sdbgpSendError(cpu, packet->group, packet->command + 1,

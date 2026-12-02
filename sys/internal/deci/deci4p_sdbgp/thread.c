@@ -11,6 +11,7 @@
 #include <threadmgr/threadmgr.h>
 #include <threadmgr/threadmgr_debugger.h>
 #include "sdbgp_internal.h"
+#include <kernel/error.h>
 
 int sdbgpGetKernelWorkQueueInfo(SdbgpCpuState *cpu, void *reply,
 				ThreadmgrWorkQueueInfoFull *work, SceSize size, int kernelOnly)
@@ -193,7 +194,7 @@ sdbgpGetThreadStopInfo(SdbgpCpuState *cpu, uint32_t *out, SceUID tid)
 		out[1] = 0x10009;
 		return 0;
 	default:
-		return (int)0x80020005;
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
 	}
 }
 
@@ -345,20 +346,20 @@ int sdbgpResumeProcessThreads(SceUID pid, void *work)
 
 	num = sceKernelGetThreadIdList(pid, NULL, 0, NULL);
 	if (num < 0)
-		return (int)0x80028000;
+		return SCE_KERNEL_ERROR_THREADMGR_ERROR;
 	SceDeci4pSDfMgrForKernel_8A3B06F2(ids, 0, 4 * num);
 	if (sceKernelGetThreadIdList(pid, ids, 4 * num, &count) < 0)
-		return (int)0x80028000;
+		return SCE_KERNEL_ERROR_THREADMGR_ERROR;
 
 	for (i = 0; i < num; i++) {
 		SceUID tid = ids[i];
 		int susp = sceKernelIsThreadDebugSuspended(tid);
 
 		if (susp < 0)
-			return (int)0x80028000;
+			return SCE_KERNEL_ERROR_THREADMGR_ERROR;
 		if ((susp & 1) == 0 &&
 		    SceThreadmgrForDriver_04C6764B(tid, susp & 3) < 0)
-			return (int)0x80028000;
+			return SCE_KERNEL_ERROR_THREADMGR_ERROR;
 	}
 	return 0;
 }
