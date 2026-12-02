@@ -2,6 +2,7 @@
 #include "iofilemgr_internal.h"
 #include <threadmgr/threadmgr.h>
 #include <pfsmgr/pfsfacade.h>
+#include <kernel/error.h>
 
 static inline __attribute__((always_inline)) SceUID getDataIoFd(IoRequest *req)
 {
@@ -60,7 +61,7 @@ void sceIoSchedulerExecuteIoCommand(IoRequest *req)
 		} else {
 			req->args.open.result = ret;
 		}
-		if (ret == (int)0x80142318)
+		if (ret == VFS_ERROR_DEFERRED)
 			break;
 openComplete:
 		if (req->isAsync == 1) {
@@ -90,7 +91,7 @@ openComplete:
 			param.fd = req->args.fd.fd;
 		}
 		ret = vfsClose(&param);
-		if (ret == (int)0x80024501) {
+		if (ret == SCE_KERNEL_ERROR_INVALID_UID) {
 			req->args.fd.result = SCE_ERROR_ERRNO_EBADF;
 			if (req->isAsync != 1)
 				break;
@@ -205,7 +206,7 @@ closeBadFd:
 			param.fd = req->args.fd.fd;
 		}
 		ret = vfsDclose(&param);
-		if (ret == (int)0x80024501)
+		if (ret == SCE_KERNEL_ERROR_INVALID_UID)
 			ret = SCE_ERROR_ERRNO_EBADF;
 		req->args.fd.result = ret;
 dcloseComplete:
@@ -298,7 +299,7 @@ dcloseComplete:
 			ret = vfsChstat(&param);
 		}
 		req->args.chstat.result = ret;
-		if (ret == (int)0x80142318)
+		if (ret == VFS_ERROR_DEFERRED)
 			break;
 		if (req->isAsync == 1) {
 			req->asyncResult = ret;
@@ -324,7 +325,7 @@ dcloseComplete:
 			ret = vfsChstatByFd(&param);
 		}
 		req->args.chstatByFd.result = ret;
-		if (ret == (int)0x80142318)
+		if (ret == VFS_ERROR_DEFERRED)
 			break;
 		if (req->isAsync == 1) {
 			req->asyncResult = ret;
@@ -1248,7 +1249,7 @@ execute:
 		ret = sceKernelLockMutex(sched->mutex, 1, NULL);
 		SCE_DBG_ASSERT(ret == 0, 996);
 		if (isDataIoReq(req)) {
-			if (result == (int)0x80142318) {
+			if (result == VFS_ERROR_DEFERRED) {
 				sceIoRequestPushIoChunk(req, chunk);
 				if (!isIoReqStarted(req)) {
 					forgetIoReq(&sched->runningHead, &sched->runningTail, req);
@@ -1261,11 +1262,11 @@ execute:
 				SCE_DBG_ASSERT(ret == 0, 1024);
 			}
 		} else if ((req->type == IO_REQUEST_CHSTAT && (req->args.chstat.bits & 4) &&
-			    req->args.chstat.result == (int)0x80142318) ||
+			    req->args.chstat.result == VFS_ERROR_DEFERRED) ||
 			   (req->type == IO_REQUEST_CHSTAT_BY_FD && (req->args.chstatByFd.bits & 4) &&
-			    req->args.chstatByFd.result == (int)0x80142318) ||
+			    req->args.chstatByFd.result == VFS_ERROR_DEFERRED) ||
 			   (req->type == IO_REQUEST_OPEN && (req->args.open.flags & 0x400) &&
-			    req->args.open.result == (int)0x80142318)) {
+			    req->args.open.result == VFS_ERROR_DEFERRED)) {
 			sched->runningNum--;
 			continue;
 		}
@@ -1319,7 +1320,7 @@ execute:
 				if (next != NULL)
 					sceIoSchedulerSignalCond(sched, next);
 			}
-			if (result != (int)0x80142318)
+			if (result != VFS_ERROR_DEFERRED)
 				break;
 		}
 	}

@@ -12,6 +12,7 @@
 #include <sysmem/sysclib.h>
 #include <sysmem/uid_class.h>
 #include <intrmgr/intrmgr.h>
+#include <kernel/error.h>
 
 #define SEMA_ITEM_SIZE			0x80	/* the class's object allocation size */
 
@@ -37,7 +38,7 @@ _Static_assert(sizeof(SceUIDSemaphoreObject) == 0x38, "SceUIDSemaphoreObject siz
 
 /* SCE_KERNEL_ERROR_UNKNOWN_SEMA_ID, with bit 30 set inside a user syscall */
 #define SEMA_ERROR_UNKNOWN_ID()		(!(ThreadmgrUserRoWord() & USERRO_IN_SYSCALL) ? \
-					 0x80028101 : 0xc0028101)
+					 SCE_KERNEL_ERROR_UNKNOWN_SEMA_ID : 0xc0028101)
 
 /* SceUIDSemaphoreClass's revalidation: waiters get the count while it lasts, in queue order */
 int uidSemaphore_RevalidateMethod(void *cls, void *object)
@@ -223,7 +224,7 @@ int waitSema(SceUID semaId, int needCount, SceUInt32 *timeout, int callbacks)
 					__builtin_return_address(0),
 					"*** error: unknown semaphore id. semaId=0x%08x\n", semaId);
 #endif
-			ret = 0x80028101;
+			ret = SCE_KERNEL_ERROR_UNKNOWN_SEMA_ID;
 		} else {
 			ret = 0xc0028101;
 		}
@@ -554,7 +555,7 @@ int sceKernelPollSema(SceUID semaId, int needCount)
 		if (!ThreadmgrInSyscall()) {
 			SCE_DBG_ASSERT_PRINTF_FUNC(0, 760, "sceKernelPollSema",
 				"*** error: unknown semaphore id. semaId=0x%08x\n", semaId);
-			ret = 0x80028101;
+			ret = SCE_KERNEL_ERROR_UNKNOWN_SEMA_ID;
 		} else {
 			ret = 0xc0028101;
 		}
@@ -621,7 +622,7 @@ int sceKernelSignalSema(SceUID semaId, int signalCount)
 		} else {
 			SCE_DBG_ASSERT_PRINTF_FUNC(0, 855, "sceKernelSignalSema",
 				"*** error: unknown semaphore id. semaId=0x%08x\n", semaId);
-			ret = 0x80028101;
+			ret = SCE_KERNEL_ERROR_UNKNOWN_SEMA_ID;
 		}
 		goto resume;
 	}
@@ -705,7 +706,7 @@ int sceKernelCancelSema(SceUID semaId, int setCount, int *numWaitThreads)
 		} else {
 			SCE_DBG_ASSERT_PRINTF(0, 974,
 				"*** error: unknown semaphore id. semaId=0x%08x\n", semaId);
-			ret = 0x80028101;
+			ret = SCE_KERNEL_ERROR_UNKNOWN_SEMA_ID;
 		}
 		goto resume;
 	}

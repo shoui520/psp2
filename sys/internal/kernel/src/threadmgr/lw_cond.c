@@ -13,6 +13,7 @@
 #include <sysmem/sysclib.h>
 #include <sysmem/uid_class.h>
 #include <threadmgr/threadmgr.h>
+#include <kernel/error.h>
 
 #define LW_COND_ITEM_SIZE		0x80	/* the class's object allocation size */
 #define LW_COND_ATTR_MASK		0x00002000
@@ -407,7 +408,7 @@ int __sceKernelWaitLwCond(SceUID condId, SceUInt32 *timeout, int callbacks)
 			if (ret == SCE_KERNEL_ERROR_WAIT_DELETE)
 				ret = SCE_KERNEL_ERROR_WAIT_DELETE_LW_COND;
 			else if (ret != SCE_KERNEL_ERROR_WAIT_DELETE_LW_MUTEX &&
-				 (uint32_t)ret - 0x8002802c > 1)
+				 (uint32_t)ret - SCE_KERNEL_ERROR_THREAD_STOPPED > 1)
 				SCE_DBG_ASSERT_FAIL(537);
 			if (!locked)
 				goto done;

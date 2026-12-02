@@ -2528,7 +2528,7 @@ int module_start(SceSize args, void *argp)
 	(void)args;
 	(void)argp;
 	if (g_regMgrMutex != -1) {
-		ret = 0x800d0005;	/* name unknown */
+		ret = SCE_REGMGR_ERROR_ALREADY_INITIALIZED;
 	} else {
 		ret = sceKernelCreateEventFlag("SceRegMgr", 0, 0, NULL);
 		if (ret < 0)
@@ -2632,7 +2632,7 @@ int regMgrComSyncKeyValue(int level)
 	int key, n, i, depth, len, n0, n1, n2, n3, flag, ret;
 
 	if (g_regMgrNotifyFunc == NULL || info == NULL) {
-		ret = 0x800d0016;	/* name unknown */
+		ret = SCE_REGMGR_ERROR_INVALID_NOTIFY;
 		goto out;
 	}
 	ret = regMgrWrapRegReopenRegistry(1);

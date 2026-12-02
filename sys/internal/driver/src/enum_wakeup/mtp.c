@@ -1,5 +1,6 @@
 /* SceEnumWakeUp: The MTP responder thread, start and initialisation. */
 #include "ew_internal.h"
+#include <usbmtp/usbmtp.h>
 
 /* answer the host's requests until stopped */
 int mtpThread(SceSize args, void *argp)
@@ -27,7 +28,7 @@ int mtpThread(SceSize args, void *argp)
 			continue;
 		}
 		if (err < 0) {
-			if (err == (int)0x80543601 || err == (int)0x80543609)
+			if (err == MTP_ERROR_PROTOCOL || err == MTP_ERROR_UNSUPPORTED)
 				SceMtpIfForDriver_92CD107E(port);
 			err = 0;
 			continue;
@@ -36,7 +37,7 @@ int mtpThread(SceSize args, void *argp)
 		SceMtpIfForDriver_8D16B997(port, 0);
 		err = SceMtpIfForDriver_117F7519(port, &ctx->request);
 		if (err < 0) {
-			if (err == (int)0x8054000d || err == (int)0x8054360a)
+			if (err == MTP_ERROR_CANCELED || err == MTP_ERROR_RETRY_LIMIT)
 				err = 0;
 			continue;
 		}
@@ -81,7 +82,7 @@ respond:
 		SceMtpIfForDriver_8D16B997(port, 8);
 		for (tries = 4; tries; tries--) {
 			err = SceMtpIfForDriver_5766D257(port, &ctx->response);
-			if (err != (int)0x80543605)
+			if (err != MTP_ERROR_TIMEOUT)
 				break;
 		}
 	}

@@ -848,6 +848,7 @@ int uncached_data_read(struct BuffCache *bc, SceOff pos, SceSize nbyte, void *da
 		       SceVfsVnode *vp, SceVfsFile *file, int pread, SceSize *rsz);
 /* a read error data_read_subr does not report (name unknown) */
 #define VFS_ERROR_READ_QUIET		0x80142301
+#define VFS_ERROR_DEFERRED		(-2146163944)	/* 0x80142318: I/O scheduler defer/re-queue */
 int buff_cache_fill_zero(struct BuffCache *bc, SceOff start, SceVfsVnode *vp, SceVfsFile *file);
 int uncached_data_write(struct BuffCache *bc, SceOff start, SceSize nbyte, const void *data,
 			SceVfsVnode *vp, SceVfsFile *file, int pwrite, SceSize *wsz);

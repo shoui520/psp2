@@ -22,6 +22,7 @@
 #define MTP_ERROR_RETRY_LIMIT		((int)0x8054360a)
 #define MTP_ERROR_UNAVAILABLE		((int)0x8054360c)
 #define MTP_ERROR_WAIT			((int)0x8054360d)
+#define MTP_ERROR_CANCELED		((int)0x8054000d)
 
 /* USB MTP data phase: a buffer and its progress */
 typedef struct MtpIfTransfer {

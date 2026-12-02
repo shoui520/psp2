@@ -16,6 +16,7 @@
 #include <sysmem/sysclib.h>
 #include <sysmem/uid_class.h>
 #include <intrmgr/intrmgr.h>
+#include <kernel/error.h>
 
 #define MUTEX_ITEM_SIZE			0x80	/* the class's object allocation size */
 #define USER_TLS_PRIORITY_OFFSET	(-0x7e0)	/* the priority word below the user TLS */
@@ -42,7 +43,7 @@ int getMutexInfo(SceUID mutexId, SceKernelMutexInfo *info)
 	ret = sceGUIDReferObjectWithClass(mutexId,
 		s_threadmgrRuntime.manager->mutexClass, &pObject);
 	if (ret < 0) {
-		ret = !ThreadmgrInSyscall() ? 0x80028141 : 0xc0028141;
+		ret = !ThreadmgrInSyscall() ? SCE_KERNEL_ERROR_UNKNOWN_MUTEX_ID : 0xc0028141;
 	} else {
 		mutex = (SceUIDMutexObject *)pObject;
 		info->mutexId = mutexId;

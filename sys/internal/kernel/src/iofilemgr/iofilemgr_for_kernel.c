@@ -6,6 +6,7 @@
 
 #include <intrmgr/syscall.h>
 #include "iofilemgr_internal.h"
+#include <fios2/fios2_errors.h>
 
 void *g_ioFiosDcloseEnabled __attribute__((section(".data"))) = SceFios2KernelForDriver_DD7627EC;
 void *g_ioFiosDopenEnabled __attribute__((section(".data"))) = SceFios2KernelForDriver_3B329E86;
@@ -169,7 +170,7 @@ int sceIoDreadInternal(SceUID fd, SceIoDirent *dir)
 	ret = SceFios2KernelForDriver_28E28A58(handle, dir);
 	if (ret == 0)
 		ret = 1;
-	else if (ret == (int)0x80820010)	/* no more entries */
+	else if (ret == SCE_FIOS_ERROR_EOF)	/* no more entries */
 		ret = 0;
 	else
 		ret = convertFiosError(ret);

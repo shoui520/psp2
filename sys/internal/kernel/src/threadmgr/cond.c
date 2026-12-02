@@ -15,6 +15,7 @@
 #include <sysmem/sysclib.h>
 #include <sysmem/uid_class.h>
 #include <threadmgr/threadmgr.h>
+#include <kernel/error.h>
 
 #if FW_DEBUG
 /* Native data retains this record without an executable reference. */
@@ -225,7 +226,7 @@ int waitCond(SceUID condId, SceUInt32 *timeout, int callbacks)
 				SCE_DBG_ASSERT_FAIL(710);
 				ret = SCE_KERNEL_ERROR_WAIT_CANCEL_COND;
 			} else if (ret != SCE_KERNEL_ERROR_WAIT_DELETE_MUTEX &&
-				   (uint32_t)ret - 0x8002802c > 1) {
+				   (uint32_t)ret - SCE_KERNEL_ERROR_THREAD_STOPPED > 1) {
 				SCE_DBG_ASSERT_FAIL(720);
 			}
 			if (!locked)

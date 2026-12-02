@@ -1,6 +1,7 @@
 /* SceIofilemgr's mount daemon and inherited mount events (Sony's mount.c). */
 #include <threadmgr/event.h>
 #include "iofilemgr_internal.h"
+#include <kernel/error.h>
 
 /* Names unknown: the mount daemon's command and mount-point records. */
 typedef struct MountPoint MountPoint;
@@ -1124,7 +1125,7 @@ int sceIoDeleteMountEvent(SceUID uid)
 		return handle;
 	if (!SceSysmemForKernel_7F7D5C4A(sceGUIDtoClass(handle),
 					 &g_mountEventClass.base))
-		return 0x80028002;
+		return SCE_KERNEL_ERROR_DIFFERENT_UID_CLASS;
 	event = SceSysmemForKernel_FA6C098C(uid);
 	sceGUIDClose(handle);
 	ret = sceKernelLockMutex(g_mountMutex, 1, NULL);

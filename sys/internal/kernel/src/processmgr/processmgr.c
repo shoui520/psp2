@@ -11,6 +11,7 @@
 #include <processmgr/process_info.h>
 #include <sysmem/sysroot_processmgr.h>
 #include <kernel/processmgr.h>
+#include <kernel/error.h>
 #define strncpy __builtin_strncpy
 #define memcpy __builtin_memcpy
 #define memset(_p, _v, _n) __builtin_memset(_p, _v, _n)
@@ -3653,7 +3654,7 @@ static int ResumeProcessCommon(SceUID pid)
 	}
 	current = GetCurrentProcess();
 	if (current != NULL && current->pid == pid) {
-		ret = 0x80024001;
+		ret = SCE_KERNEL_ERROR_INVALID_PROCESS_CONTEXT;
 		goto out;
 	}
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&process->lock);
@@ -3700,7 +3701,7 @@ static int SuspendProcessCommon(SceUID pid, SceUInt32 flags, SceUInt32 *timeout)
 	if (flags & 1) {
 		current = GetCurrentProcess();
 		if (current == NULL || current->pid == pid) {
-			ret = 0x80024001;
+			ret = SCE_KERNEL_ERROR_INVALID_PROCESS_CONTEXT;
 			goto out;
 		}
 	}

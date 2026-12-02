@@ -10,6 +10,7 @@
 #include <sysmem/sysroot.h>
 #include <sysmem/uid_class.h>
 #include <threadmgr/threadmgr.h>
+#include <kernel/error.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "threadmgr_for_user.c"
@@ -97,7 +98,7 @@ int _sceKernelGetTimerInfo(SceUID uid, uint32_t *userInfo, const uint32_t *userA
 		return getTimerInfoForUser(uid, NULL);
 	size = args.size;
 	if (size > sizeof(*info))
-		return 0x8002710bu;
+		return SCE_KERNEL_ERROR_NO_MEMORY;
 	info = __builtin_alloca(sizeof(*info));
 	memset(info, 0, sizeof(*info));
 	result = sceKernelCopyFromUser(info, userInfo, size);
