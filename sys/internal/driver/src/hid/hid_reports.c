@@ -3,6 +3,7 @@
 #include <string.h>
 #include <threadmgr/threadmgr.h>
 #include <sysmem/suspend.h>
+#include <hid/hid.h>
 
 HidReportRouting hidRouting[3];
 HidCollection *hidCollections[24];
@@ -881,7 +882,7 @@ int hidGetCollectionInfo(const HidCollection *collection, HidCollectionInfo *inf
 	int id, type;
 
 	if (collection == NULL)
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	id = collection->id;
 	type = collection->type;
 	info->size = sizeof(*info);

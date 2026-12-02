@@ -4,6 +4,15 @@
 #include <scetypes.h>
 #include <stdint.h>
 
+/* SceHid errors (0x803b00xx; no SDK header names them) */
+#define SCE_HID_ERROR_INVALID_PARAM		(-2143617023)	/* 0x803b0001 */
+#define SCE_HID_ERROR_INVALID_HANDLE		(-2143617022)	/* 0x803b0002 */
+#define SCE_HID_ERROR_DEVICE_NOT_FOUND		(-2143617021)	/* 0x803b0003 */
+#define SCE_HID_ERROR_NOT_SUPPORTED		(-2143617020)	/* 0x803b0004 */
+#define SCE_HID_ERROR_INVALID_STATE		(-2143617019)	/* 0x803b0005 */
+#define SCE_HID_ERROR_PROCESS_NOT_FOUND		(-2143617018)	/* 0x803b0006 */
+#define SCE_HID_ERROR_NO_PROCESS		(-2143617017)	/* 0x803b0007 */
+
 /* vitasdk: ksceHidKeyboardUnregisterReadHintCallback */
 int SceHidForDriver_050351F2(SceUID callbackId);
 int SceHidForDriver_0B7D27CF(SceUID pid);

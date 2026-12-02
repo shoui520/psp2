@@ -1,6 +1,7 @@
 /* SceCompat implementation. */
 
 #include <compat/compat.h>
+#include "compat_internal.h"
 #include <acmgr/acmgr.h>
 #include <sysmem/sblaimgr.h>
 #include <ss_mgr/ss_mgr.h>
@@ -31,6 +32,8 @@
 #include <processmgr/processmgr.h>
 #include <post_ss_mgr/sblfwloader.h>
 #include <deci4p_sdeci2p/sdeci2p.h>
+#include <kernel/error.h>
+#include <sceerror.h>
 
 struct CompatInterruptConfig {
 	int intrcode;
@@ -372,7 +375,7 @@ int compatEnterRunningState(void)
 		return result;
 	if (!SceThreadmgrForDriver_E54FD746(0x4000, compatCheckRif, NULL) &&
 		!SceSblAIMgrForDriver_F4B98F66())
-		return (int)0x8001000d;
+		return SCE_ERROR_ERRNO_EACCES;
 	if (sceDisplayGetPrimaryHead() == 1) {
 		SceDisplayResolutionInfo info;
 
@@ -723,12 +726,12 @@ int compatInitEx(int mode)
 	int status;
 
 	if (sceKernelGetProcessId() != gCompatProcessId)
-		return (int)0x8002f001;
+		return SCE_KERNEL_ERROR_NO_AUTH;
 	memset(gCompatRequestQueues, 0, sizeof(gCompatRequestQueues));
 	gCompatPreviousState = 0;
 	gCompatState = 0;
 	if (!gCompatMainDdr)
-		return (int)0x80027205;
+		return SCE_KERNEL_ERROR_NOT_INITIALIZED;
 #if FW_DEBUG
 	{
 		uintptr_t paddr;
@@ -823,7 +826,7 @@ int compatSetRifPath(const signed char *contentId)
 	int i;
 
 	if (sceKernelGetProcessId() != gCompatProcessId)
-		return (int)0x8002f001;
+		return SCE_KERNEL_ERROR_NO_AUTH;
 	valid = 1;
 	for (i = 0; i != 36; ++i) {
 		if (!contentId[i])
@@ -886,7 +889,7 @@ int compatStart(void)
 	int result;
 
 	if (sceKernelGetProcessId() != gCompatProcessId)
-		return (int)0x8002f001;
+		return SCE_KERNEL_ERROR_NO_AUTH;
 	result = compatEnterRunningState();
 	if (result < 0) {
 		{
@@ -968,7 +971,7 @@ int compatWaitAndGetRequest(int mode, int id)
 		goto out;
 	timeout = 5000000;
 	if (sceKernelLockMutex(gCompatMutex, 1, &timeout) < 0) {
-		result = (int)0x80028005;
+		result = SCE_KERNEL_ERROR_WAIT_TIMEOUT;
 		goto out;
 	}
 	intrState = sceKernelCpuSuspendIntr();
@@ -980,7 +983,7 @@ int compatWaitAndGetRequest(int mode, int id)
 	if (!count) {
 		sceKernelCpuResumeIntr(intrState);
 		sceKernelUnlockMutex(gCompatMutex, 1);
-		result = (int)0x80010016;
+		result = SCE_ERROR_ERRNO_EINVAL;
 		goto out;
 	}
 	queue->count = count - 1;
@@ -1005,7 +1008,7 @@ int compatWaitAndGetRequest(int mode, int id)
 	result = request >> 1;
 	goto out;
 invalid:
-	result = (int)0x80020005;
+	result = SCE_KERNEL_ERROR_INVALID_ARGUMENT;
 out:
 	return result;
 }
@@ -1142,10 +1145,10 @@ verified:
 	result = 0;
 	goto out;
 timedOut:
-	result = (int)0x80028005;
+	result = SCE_KERNEL_ERROR_WAIT_TIMEOUT;
 	goto out;
 terminated:
-	result = (int)0x80028007;
+	result = SCE_KERNEL_ERROR_WAIT_CANCEL;
 out:
 	return result;
 }
@@ -1156,7 +1159,7 @@ int sceCompatWaitIntr(unsigned int index)
 	int result;
 
 	if (index > 2)
-		return (int)0x80020005;
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
 	savedContext = sceSyscallEnter();
 	result = sceKernelWaitSema(gCompatReturnSema[index], 1, NULL);
 	sceSyscallLeave(savedContext);
@@ -1173,19 +1176,19 @@ int compatReturnValueEx(SceUInt32 channel, const SceUInt32 values[2],
 	int result;
 
 	if (channel > 2)
-		return (int)0x80020005;
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
 	timeout = 5000000;
 	if (sceKernelLockMutex(gCompatMutex, 1, &timeout) < 0)
-		return (int)0x80028005;
+		return SCE_KERNEL_ERROR_WAIT_TIMEOUT;
 	if (!gCompatRequestsEnabled) {
-		result = (int)0x80027205;
+		result = SCE_KERNEL_ERROR_NOT_INITIALIZED;
 		goto unlock;
 	}
 	response = &gCompatSharedSram->runtime.returns[channel];
 	if ((uintptr_t)gCompatSharedSram > (uintptr_t)response ||
 		(uintptr_t)response > (uintptr_t)gCompatSharedSram +
 		sizeof(*gCompatSharedSram) - sizeof(response->value)) {
-		result = (int)0x8002000b;
+		result = SCE_KERNEL_ERROR_ILLEGAL_SIZE;
 		goto unlock;
 	}
 	response->value = value;
@@ -1212,10 +1215,10 @@ int sceCompatCacheInternal(int mode, void *base, int size)
 	int remainder;
 
 	if ((unsigned int)(size - 1) >= 0x4000000)
-		return (int)0x8002000b;
+		return SCE_KERNEL_ERROR_ILLEGAL_SIZE;
 	if (address - gCompatCacheRangeBase >= 0x4000000 ||
 		address + size > gCompatCacheRangeBase + 0x4000000)
-		return (int)0x80020006;
+		return SCE_KERNEL_ERROR_ILLEGAL_ADDR;
 	remainder = address & 63;
 	if (remainder) {
 		size += remainder;
@@ -1254,10 +1257,10 @@ int compatAllocCdramWithHole(SceCompatCdram *cdram)
 		return result;
 	timeout = 5000000;
 	if (sceKernelLockMutex(gCompatMutex, 1, &timeout) < 0)
-		return (int)0x80028005;
+		return SCE_KERNEL_ERROR_WAIT_TIMEOUT;
 	if (gCompatProcessId) {
 		sceKernelUnlockMutex(gCompatMutex, 1);
-		return (int)0x80010078;
+		return SCE_ERROR_ERRNO_EALREADY;
 	}
 	gCompatProcessId = sceKernelGetProcessId();
 	gCompatBootRandom = bootRandom;
@@ -1300,7 +1303,7 @@ int compatAllocCdramWithHole(SceCompatCdram *cdram)
 		&cdram->uncachedCdram);
 	if ((uintptr_t)cdram->uncachedCdram !=
 		(uintptr_t)cdram->cachedCdram + 0x3000000) {
-		result = (int)0x80010078;
+		result = SCE_ERROR_ERRNO_EALREADY;
 		goto failed;
 	}
 	sceKernelGetMemBlockBase(gCompatMemoryBlocks[1][0],
@@ -1336,20 +1339,20 @@ int compatInterrupt(int intrCode)
 	int result;
 
 	if ((unsigned int)intrCode - 1 > 14) {
-		result = (int)0x80010016;
+		result = SCE_ERROR_ERRNO_EINVAL;
 		goto out;
 	}
 	{
 		SceUInt timeout = 5000000;
 
 		if (sceKernelLockMutex(gCompatMutex, 1, &timeout) < 0) {
-			result = (int)0x80028005;
+			result = SCE_KERNEL_ERROR_WAIT_TIMEOUT;
 			goto out;
 		}
 	}
 	if (!gCompatRequestsEnabled) {
 		sceKernelUnlockMutex(gCompatMutex, 1);
-		result = (int)0x80010086;
+		result = SCE_ERROR_ERRNO_ENOTSUP;
 		goto out;
 	}
 	pending = &gCompatSharedSram->runtime.interrupts[intrCode].pending;
@@ -1512,7 +1515,7 @@ int compatSetDisplayConfig(int resolution, int colorSpaceMode)
 	int result;
 
 	if (gCompatFrameBuffer <= 0)
-		return (int)0x80027205;
+		return SCE_KERNEL_ERROR_NOT_INITIALIZED;
 	result = sceKernelGetMemBlockBase(gCompatFrameBuffer, &base);
 	if (result < 0)
 		return result;
@@ -1541,7 +1544,7 @@ int sceCompatGetPrimaryHead(void)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int compatFrameBufferInit(SceUID frameBuffer)
@@ -1551,10 +1554,10 @@ int compatFrameBufferInit(SceUID frameBuffer)
 	int result;
 
 	if (sceKernelLockMutex(gCompatMutex, 1, &timeout) < 0)
-		return (int)0x80028005;
+		return SCE_KERNEL_ERROR_WAIT_TIMEOUT;
 	if (gCompatFrameBuffer) {
 		sceKernelUnlockMutex(gCompatMutex, 1);
-		return (int)0x80010078;
+		return SCE_ERROR_ERRNO_EALREADY;
 	}
 	guid = scePUIDtoGUID(0, frameBuffer);
 	if (guid < 0) {
@@ -1577,11 +1580,11 @@ int compatIdStorageLookup(short leaf, unsigned int offset, void *buffer,
 	unsigned short storageLeaf;
 
 	if (sceKernelGetProcessId() != gCompatProcessId)
-		return (int)0x8002f001;
+		return SCE_KERNEL_ERROR_NO_AUTH;
 	memset(buffer, 0, 512);
 	storageLeaf = leaf - 256;
 	if (storageLeaf > 63)
-		return (int)0x80000100;
+		return SCE_ERROR_INVALID_ID;
 	return sceIdStorageLookup(storageLeaf, offset, buffer, size);
 }
 
@@ -1589,7 +1592,7 @@ int compatDatRead(int index, unsigned int offset, void *buffer,
 	unsigned int size)
 {
 	if (sceKernelGetProcessId() != gCompatProcessId)
-		return (int)0x8002f001;
+		return SCE_KERNEL_ERROR_NO_AUTH;
 	memcpy(buffer, (const unsigned char *)&gCompatActivationData + offset,
 		size);
 	return 0;
@@ -1601,8 +1604,8 @@ int compatReadShared32(int location, int *value)
 	int result;
 
 	if (sceKernelLockMutex(gCompatMutex, 1, &timeout) < 0)
-		return (int)0x80028005;
-	result = (int)0x80027205;
+		return SCE_KERNEL_ERROR_WAIT_TIMEOUT;
+	result = SCE_KERNEL_ERROR_NOT_INITIALIZED;
 	if (gCompatRequestsEnabled) {
 		switch (location) {
 		case 0:
@@ -1634,7 +1637,7 @@ int compatReadShared32(int location, int *value)
 			*value = gCompatSharedSram->runtime.guestToHostValue;
 			break;
 		default:
-			result = (int)0x80020005;
+			result = SCE_KERNEL_ERROR_INVALID_ARGUMENT;
 			break;
 		}
 	}
@@ -1651,7 +1654,7 @@ int compatWriteSharedCtrl(const SceCtrlDataPsp *padData)
 	int result;
 
 	if (sceKernelLockMutex(gCompatMutex, 1, &timeout) < 0)
-		return (int)0x80028005;
+		return SCE_KERNEL_ERROR_WAIT_TIMEOUT;
 	if (gCompatRequestsEnabled) {
 		timestamp = padData->TimeStamp;
 		shared->runtime.controller.TimeStamp = timestamp;
@@ -1670,7 +1673,7 @@ int compatWriteSharedCtrl(const SceCtrlDataPsp *padData)
 		__asm__ volatile("dsb sy" ::: "memory");
 		result = 0;
 	} else {
-		result = (int)0x80027205;
+		result = SCE_KERNEL_ERROR_NOT_INITIALIZED;
 	}
 	sceKernelUnlockMutex(gCompatMutex, 1);
 	return result;
@@ -1683,8 +1686,8 @@ int compatWriteShared32(int location, int value)
 	int result;
 
 	if (sceKernelLockMutex(gCompatMutex, 1, &timeout) < 0)
-		return (int)0x80028005;
-	result = (int)0x80027205;
+		return SCE_KERNEL_ERROR_WAIT_TIMEOUT;
+	result = SCE_KERNEL_ERROR_NOT_INITIALIZED;
 	if (gCompatRequestsEnabled) {
 		switch (location) {
 		case 128:
@@ -1751,7 +1754,7 @@ int compatWriteShared32(int location, int value)
 			result = 0;
 			break;
 		default:
-			result = (int)0x80020005;
+			result = SCE_KERNEL_ERROR_INVALID_ARGUMENT;
 			break;
 		}
 	}
@@ -1771,7 +1774,7 @@ int compatGetPeripheralState(int mode)
 	case 4:
 		return scePowerIsSuspendRequired();
 	default:
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 }
 
@@ -1794,7 +1797,7 @@ int compatSuspendResume(int mode)
 		return 0;
 	cookie = gCompatResumeCookie;
 	if (!cookie) {
-		result = (int)0x8001008d;
+		result = SCE_ERROR_ERRNO_ENOTRECOVERABLE;
 		goto cleanup;
 	}
 #if FW_DEBUG
@@ -1929,10 +1932,10 @@ cleanup:
 	result = 0;
 	goto out;
 timedOut:
-	result = (int)0x80028005;
+	result = SCE_KERNEL_ERROR_WAIT_TIMEOUT;
 	goto out;
 terminated:
-	result = (int)0x80028007;
+	result = SCE_KERNEL_ERROR_WAIT_CANCEL;
 out:
 	return result;
 }
@@ -1940,7 +1943,7 @@ out:
 int compatGetDevInf(SceIoDevInfo *info)
 {
 	if (sceKernelGetProcessId() != gCompatProcessId)
-		return (int)0x8002f001;
+		return SCE_KERNEL_ERROR_NO_AUTH;
 	return sceIoDevctl(gCompatDevice, 0x3001, NULL, 0, info,
 		sizeof(*info));
 }
@@ -2049,16 +2052,16 @@ int compatGetTitleListForVsh(char *buffer, unsigned int size)
 	int result;
 
 	if (size != 100)
-		return (int)0x8002000b;
+		return SCE_KERNEL_ERROR_ILLEGAL_SIZE;
 	fd = sceIoOpen(gCompatTitleListPath, SCE_O_RDONLY, 0);
 	if (fd < 0)
 		return fd;
 	result = sceIoRead(fd, buffer, size);
 	sceIoClose(fd);
 	if (result != 100)
-		return (int)0x80010005;
+		return SCE_ERROR_ERRNO_EIO;
 	if (strnlen(buffer, 100) != 95)
-		return (int)0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	sceIoRemove(gCompatTitleListPath);
 	return 0;
 }
@@ -2188,7 +2191,7 @@ int sceCompatInitEx(int mode)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatUninit(void)
@@ -2203,7 +2206,7 @@ int sceCompatUninit(void)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatStart(void)
@@ -2218,7 +2221,7 @@ int sceCompatStart(void)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatStop(void)
@@ -2233,7 +2236,7 @@ int sceCompatStop(void)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatWaitAndGetRequest(int mode, int id)
@@ -2248,7 +2251,7 @@ int sceCompatWaitAndGetRequest(int mode, int id)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatWaitSpecialRequest(int mode)
@@ -2263,7 +2266,7 @@ int sceCompatWaitSpecialRequest(int mode)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatInterrupt(int intrCode)
@@ -2278,7 +2281,7 @@ int sceCompatInterrupt(int intrCode)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatReturnValueEx(SceUInt32 channel, const SceUInt32 *values,
@@ -2298,5 +2301,5 @@ int sceCompatReturnValueEx(SceUInt32 channel, const SceUInt32 *values,
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }

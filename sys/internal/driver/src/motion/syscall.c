@@ -24,7 +24,7 @@ int sceMotionDevGetDeviceInfoForUser(SceMotionDevDeviceInfo *info)
 	int result;
 
 	if (info == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	state = sceSyscallEnter();
 	result = sceMotionDevGetDeviceInfo(&buffer);
 	if (result >= 0)
@@ -40,7 +40,7 @@ int sceMotionDevGetEvaInfoForUser(void *info)
 	int result;
 
 	if (info == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	state = sceSyscallEnter();
 	result = sceMotionDevGetEvaInfo(&buffer);
 	if (result >= 0)
@@ -57,7 +57,7 @@ int sceMotionDevGetCalibrationHeaderForUser(unsigned int block,
 	int result;
 
 	if (header == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	state = sceSyscallEnter();
 	result = sceMotionDevGetCalibrationHeader(block, &buffer);
 	if (result >= 0)
@@ -74,14 +74,14 @@ int sceMotionDevGetCalibrationDataForUser(unsigned int block,
 	int result, copy;
 
 	if (data == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	if (count > 25)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	state = sceSyscallEnter();
 	buffer = motionAllocHeap(count * sizeof(*buffer));
 	if (buffer == NULL) {
 		sceSyscallLeave(state);
-		return (int)0x80360005;
+		return MOTION_ERROR_NO_RESOURCE;
 	}
 	result = sceMotionDevGetCalibrationData(block, buffer, count);
 	if (result > 0) {
@@ -103,7 +103,7 @@ int sceMotionDevReadForUser(SceMotionDevData *data, int count, SceUInt32 *info)
 
 	if (data == NULL || info == NULL || count > MOTION_RING_SAMPLES) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	result = motionRead(data, count, info);
 	sceSyscallLeave(state);
@@ -130,15 +130,15 @@ int sceMotionDevReadForMagnCalib(SceMotionDevData *data, int count)
 
 	if (data == NULL) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	if (count > MOTION_RING_SAMPLES) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(state);
-		return (int)0x80360002;
+		return MOTION_ERROR_NOT_PERMITTED;
 	}
 	result = motionReadForMagnCalib(data, count);
 	sceSyscallLeave(state);
@@ -215,11 +215,11 @@ int sceMotionDevUpdateMagnCalibData(const SceMotionDevMagnCalibData *data,
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(state);
-		return (int)0x80360002;
+		return MOTION_ERROR_NOT_PERMITTED;
 	}
 	if (data == NULL || tag == NULL) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	result = sceKernelCopyFromUser(&buffer, data, sizeof(buffer));
 	if (result >= 0) {
@@ -239,7 +239,7 @@ int sceMotionDevGetCurrentMagnCalibData(SceMotionDevMagnCalibData *data)
 
 	if (data == NULL) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	result = motionGetCurrentMagnCalibData(&buffer);
 	if (result >= 0)
@@ -256,7 +256,7 @@ int sceMotionDevGetFactoryMagnCalibData(SceMotionDevMagnCalibData *data)
 
 	if (data == NULL) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	result = motionGetFactoryMagnCalibData(&buffer);
 	if (result >= 0)
@@ -272,7 +272,7 @@ int sceMotionDevUpdateMagnStabilityLevel(SceUInt32 level)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(state);
-		return (int)0x80360002;
+		return MOTION_ERROR_NOT_PERMITTED;
 	}
 	result = motionUpdateMagnStabilityLevel(level);
 	sceSyscallLeave(state);
@@ -287,7 +287,7 @@ int sceMotionDevGetCurrentMagnStabilityLevel(SceUInt32 *level)
 
 	if (level == NULL) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	result = motionGetCurrentMagnStabilityLevel(&value);
 	copy = sceKernelCopyToUser(level, &value, sizeof(value));
@@ -305,7 +305,7 @@ int sceMotionDevGetGyroCalibData(SceMotionDevGyroCalibData *data)
 
 	if (data == NULL) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	result = motionGetGyroCalibData(&buffer);
 	if (result == 0)
@@ -327,7 +327,7 @@ int sceMotionDevGetAccCalibData(SceMotionDevAccCalibData *data)
 
 	if (data == NULL) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	result = motionGetAccCalibData(&buffer);
 	if (result == 0)
@@ -349,7 +349,7 @@ int sceMotionDevGetGyroBias(SceMotionDevGyroBiasData *bias)
 
 	if (bias == NULL) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	result = motionGetGyroBias(&buffer);
 	if (result >= 0)
@@ -371,7 +371,7 @@ int sceMotionDevGetDeviceLocation(SceMotionDevDeviceLocation *location)
 
 	if (location == NULL) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	result = motionGetDeviceLocation(&buffer);
 	if (result >= 0)
@@ -388,11 +388,11 @@ int sceMotionDevGetMeasMode(void *info)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(state);
-		return (int)0x80360002;
+		return MOTION_ERROR_NOT_PERMITTED;
 	}
 	if (info == NULL) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	result = motionGetMeasMode(buffer);
 	if (result >= 0)
@@ -414,7 +414,7 @@ int sceMotionDevGetControllerType(int port, uint8_t *type)
 
 	if (type == NULL) {
 		sceSyscallLeave(state);
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	}
 	result = motionGetControllerType(port, &value);
 	if (result >= 0)

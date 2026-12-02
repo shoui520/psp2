@@ -12,7 +12,7 @@ int SceHidForDriver_A26B1E1C(SceUID *handle, int count)
 	HidCollection *collection;
 
 	if (handle == NULL)
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	result = hidLock();
 	copied = result;
 	if (result == 0) {
@@ -39,7 +39,7 @@ int sceHidMouseEnumerate(SceUID *handle, int count)
 	syscall = sceSyscallEnter();
 	if (handle == NULL) {
 		sceSyscallLeave(syscall);
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	}
 	result = hidLock();
 	if (result == 0) {
@@ -69,9 +69,9 @@ int SceHidForDriver_F655462B(SceUID handle, SceHidMouseReport *reports, int nRep
 	int result;
 
 	if (handle <= 0)
-		return (int)UINT32_C(0x803b0002);
+		return SCE_HID_ERROR_INVALID_HANDLE;
 	if (reports == NULL || nReports < 0)
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	result = hidLock();
 	if (result != 0)
 		return result;
@@ -84,7 +84,7 @@ int SceHidForDriver_F655462B(SceUID handle, SceHidMouseReport *reports, int nRep
 	FIND_MOUSE_COLLECTION(6);
 	FIND_MOUSE_COLLECTION(7);
 	hidUnlock();
-	return (int)UINT32_C(0x803b0003);
+	return SCE_HID_ERROR_DEVICE_NOT_FOUND;
 found:
 	if (nReports >= 16)
 		nReports = 16;
@@ -103,11 +103,11 @@ int sceHidMouseRead(SceUInt32 handle, SceHidMouseReport *reports, int nReports)
 	syscall = sceSyscallEnter();
 	if ((int)handle <= 0) {
 		sceSyscallLeave(syscall);
-		return (int)UINT32_C(0x803b0002);
+		return SCE_HID_ERROR_INVALID_HANDLE;
 	}
 	if (reports == NULL || nReports < 0) {
 		sceSyscallLeave(syscall);
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	}
 	status = hidLock();
 	if (status != 0)
@@ -120,7 +120,7 @@ int sceHidMouseRead(SceUInt32 handle, SceHidMouseReport *reports, int nReports)
 	FIND_MOUSE_COLLECTION(5);
 	FIND_MOUSE_COLLECTION(6);
 	FIND_MOUSE_COLLECTION(7);
-	status = (int)UINT32_C(0x803b0003);
+	status = SCE_HID_ERROR_DEVICE_NOT_FOUND;
 	goto unlock;
 found:
 	if (nReports >= 16)
@@ -148,7 +148,7 @@ int sceHidKeyboardEnumerate(SceUID *handle, int count)
 	HidCollection *collection;
 
 	if (handle == NULL)
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	result = hidLock();
 	copied = result;
 	if (result == 0) {
@@ -175,7 +175,7 @@ int sceHidKeyboardEnumerateForUser(SceUID *handle, int count)
 	syscall = sceSyscallEnter();
 	if (handle == NULL) {
 		sceSyscallLeave(syscall);
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	}
 	result = hidLock();
 	if (result == 0) {
@@ -205,9 +205,9 @@ int SceHidForDriver_4BC07107(SceUID handle, SceHidKeyboardReport *reports, int n
 	int result;
 
 	if (handle <= 0)
-		return (int)UINT32_C(0x803b0002);
+		return SCE_HID_ERROR_INVALID_HANDLE;
 	if (reports == NULL || nReports < 0)
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	result = hidLock();
 	if (result != 0)
 		return result;
@@ -220,7 +220,7 @@ int SceHidForDriver_4BC07107(SceUID handle, SceHidKeyboardReport *reports, int n
 	FIND_KEYBOARD_COLLECTION(6);
 	FIND_KEYBOARD_COLLECTION(7);
 	hidUnlock();
-	return (int)UINT32_C(0x803b0003);
+	return SCE_HID_ERROR_DEVICE_NOT_FOUND;
 found:
 	if (nReports >= 16)
 		nReports = 16;
@@ -239,11 +239,11 @@ int sceHidKeyboardRead(SceUInt32 handle, SceHidKeyboardReport *reports, int nRep
 	syscall = sceSyscallEnter();
 	if ((int)handle <= 0) {
 		sceSyscallLeave(syscall);
-		return (int)UINT32_C(0x803b0002);
+		return SCE_HID_ERROR_INVALID_HANDLE;
 	}
 	if (reports == NULL || nReports < 0) {
 		sceSyscallLeave(syscall);
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	}
 	status = hidLock();
 	if (status != 0)
@@ -256,7 +256,7 @@ int sceHidKeyboardRead(SceUInt32 handle, SceHidKeyboardReport *reports, int nRep
 	FIND_KEYBOARD_COLLECTION(5);
 	FIND_KEYBOARD_COLLECTION(6);
 	FIND_KEYBOARD_COLLECTION(7);
-	status = (int)UINT32_C(0x803b0003);
+	status = SCE_HID_ERROR_DEVICE_NOT_FOUND;
 	goto unlock;
 found:
 	if (nReports >= 16)
@@ -358,9 +358,9 @@ int SceHidForDriver_1BE424FE(SceUID handle, SceHidKeyboardReport *reports, int n
 	int result, copied;
 
 	if (handle <= 0)
-		return (int)UINT32_C(0x803b0002);
+		return SCE_HID_ERROR_INVALID_HANDLE;
 	if (reports == NULL || nReports < 0)
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	result = hidLock();
 	if (result != 0)
 		return result;
@@ -372,7 +372,7 @@ int SceHidForDriver_1BE424FE(SceUID handle, SceHidKeyboardReport *reports, int n
 	FIND_KEYBOARD_COLLECTION(5);
 	FIND_KEYBOARD_COLLECTION(6);
 	FIND_KEYBOARD_COLLECTION(7);
-	copied = (int)UINT32_C(0x803b0003);
+	copied = SCE_HID_ERROR_DEVICE_NOT_FOUND;
 	goto unlock;
 found:
 	PEEK_COLLECTION_REPORTS(reports, 1);
@@ -391,11 +391,11 @@ int sceHidKeyboardPeek(SceUInt32 handle, SceHidKeyboardReport *reports, int nRep
 	syscall = sceSyscallEnter();
 	if ((int)handle <= 0) {
 		sceSyscallLeave(syscall);
-		return (int)UINT32_C(0x803b0002);
+		return SCE_HID_ERROR_INVALID_HANDLE;
 	}
 	if (reports == NULL || nReports < 0) {
 		sceSyscallLeave(syscall);
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	}
 	status = hidLock();
 	if (status != 0)
@@ -408,7 +408,7 @@ int sceHidKeyboardPeek(SceUInt32 handle, SceHidKeyboardReport *reports, int nRep
 	FIND_KEYBOARD_COLLECTION(5);
 	FIND_KEYBOARD_COLLECTION(6);
 	FIND_KEYBOARD_COLLECTION(7);
-	status = (int)UINT32_C(0x803b0003);
+	status = SCE_HID_ERROR_DEVICE_NOT_FOUND;
 	goto unlock;
 found:
 	if (nReports >= 16)
@@ -442,7 +442,7 @@ int sceHidKeyboardClear(SceUID handle)
 	int result;
 
 	if (handle <= 0)
-		return (int)UINT32_C(0x803b0002);
+		return SCE_HID_ERROR_INVALID_HANDLE;
 	result = hidLock();
 	if (result != 0)
 		return result;
@@ -455,7 +455,7 @@ int sceHidKeyboardClear(SceUID handle)
 	FIND_KEYBOARD_COLLECTION(6);
 	FIND_KEYBOARD_COLLECTION(7);
 	hidUnlock();
-	return (int)UINT32_C(0x803b0003);
+	return SCE_HID_ERROR_DEVICE_NOT_FOUND;
 found:
 	result = hidClearCollectionReports(collection);
 	hidUnlock();
@@ -470,7 +470,7 @@ int sceHidKeyboardClearForUser(SceUInt32 handle)
 
 	syscall = sceSyscallEnter();
 	if ((int)handle <= 0) {
-		result = (int)UINT32_C(0x803b0002);
+		result = SCE_HID_ERROR_INVALID_HANDLE;
 		goto leave;
 	}
 	result = hidLock();
@@ -484,7 +484,7 @@ int sceHidKeyboardClearForUser(SceUInt32 handle)
 	FIND_KEYBOARD_COLLECTION(5);
 	FIND_KEYBOARD_COLLECTION(6);
 	FIND_KEYBOARD_COLLECTION(7);
-	result = (int)UINT32_C(0x803b0003);
+	result = SCE_HID_ERROR_DEVICE_NOT_FOUND;
 	goto unlock;
 found:
 	result = hidClearCollectionReports(collection);
@@ -514,7 +514,7 @@ int SceHidForDriver_0B7D27CF(SceUID pid)
 			hidRouting[1].pendingOwner = 1;
 		}
 	} else {
-		result = (int)UINT32_C(0x803b0006);
+		result = SCE_HID_ERROR_PROCESS_NOT_FOUND;
 	}
 	hidUnlock();
 	return result;
@@ -523,7 +523,7 @@ int SceHidForDriver_0B7D27CF(SceUID pid)
 int SceHidForDriver_EB323EC6(SceUID *pid)
 {
 	if (pid == NULL)
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	if (hidLock() == 0) {
 		*pid = hidRouting[1].ownerPid;
 		hidUnlock();
@@ -537,7 +537,7 @@ int SceHidForDriver_754E48DF(unsigned int enable)
 	SceUID pid;
 
 	if (enable > 1)
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	pid = sceKernelGetProcessId();
 	if (hidLock() == 0) {
 		if (hidGetKeyboardIntercept(pid, &intercept) >= 0) {
@@ -566,7 +566,7 @@ int sceHidKeyboardSetIntercept(unsigned int enable)
 
 	syscall = sceSyscallEnter();
 	if (enable > 1) {
-		result = (int)UINT32_C(0x803b0001);
+		result = SCE_HID_ERROR_INVALID_PARAM;
 		goto leave;
 	}
 	pid = sceKernelGetProcessId();
@@ -599,7 +599,7 @@ int SceHidForDriver_18DE9BB0(int *enable)
 	int result;
 
 	if (enable == NULL)
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	pid = sceKernelGetProcessId();
 	result = hidLock();
 	if (result == 0) {
@@ -619,7 +619,7 @@ int sceHidKeyboardGetIntercept(int *enable)
 
 	syscall = sceSyscallEnter();
 	if (enable == NULL) {
-		result = (int)UINT32_C(0x803b0001);
+		result = SCE_HID_ERROR_INVALID_PARAM;
 		goto leave;
 	}
 	intercept = (HidKeyboardIntercept){0};
@@ -644,7 +644,7 @@ int SceHidForDriver_A60E34F7(SceUID *handle, int count)
 	HidCollection *collection;
 
 	if (handle == NULL)
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	result = hidLock();
 	copied = result;
 	if (result == 0) {
@@ -671,7 +671,7 @@ int sceHidConsumerControlEnumerate(SceUID *handle, int count)
 	syscall = sceSyscallEnter();
 	if (handle == NULL) {
 		sceSyscallLeave(syscall);
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	}
 	result = hidLock();
 	if (result == 0) {
@@ -702,9 +702,9 @@ int SceHidForDriver_88F3ECF1(SceUID handle, SceHidConsumerControlReport *reports
 	int result;
 
 	if (handle <= 0)
-		return (int)UINT32_C(0x803b0002);
+		return SCE_HID_ERROR_INVALID_HANDLE;
 	if (reports == NULL || nReports < 0)
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	result = hidLock();
 	if (result != 0)
 		return result;
@@ -717,7 +717,7 @@ int SceHidForDriver_88F3ECF1(SceUID handle, SceHidConsumerControlReport *reports
 	FIND_CONSUMER_COLLECTION(6);
 	FIND_CONSUMER_COLLECTION(7);
 	hidUnlock();
-	return (int)UINT32_C(0x803b0003);
+	return SCE_HID_ERROR_DEVICE_NOT_FOUND;
 found:
 	if (nReports >= 16)
 		nReports = 16;
@@ -737,11 +737,11 @@ int sceHidConsumerControlRead(SceUInt32 handle, SceHidConsumerControlReport *rep
 	syscall = sceSyscallEnter();
 	if ((int)handle <= 0) {
 		sceSyscallLeave(syscall);
-		return (int)UINT32_C(0x803b0002);
+		return SCE_HID_ERROR_INVALID_HANDLE;
 	}
 	if (reports == NULL || nReports < 0) {
 		sceSyscallLeave(syscall);
-		return (int)UINT32_C(0x803b0001);
+		return SCE_HID_ERROR_INVALID_PARAM;
 	}
 	status = hidLock();
 	if (status != 0)
@@ -754,7 +754,7 @@ int sceHidConsumerControlRead(SceUInt32 handle, SceHidConsumerControlReport *rep
 	FIND_CONSUMER_COLLECTION(5);
 	FIND_CONSUMER_COLLECTION(6);
 	FIND_CONSUMER_COLLECTION(7);
-	status = (int)UINT32_C(0x803b0003);
+	status = SCE_HID_ERROR_DEVICE_NOT_FOUND;
 	goto unlock;
 found:
 	if (nReports >= 16)

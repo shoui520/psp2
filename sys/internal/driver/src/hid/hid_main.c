@@ -7,6 +7,7 @@
 #include <threadmgr/threadmgr.h>
 #include <sysmem/sysroot.h>
 #include "hid_internal.h"
+#include <bt/bt.h>
 
 unsigned int hidFlags;
 SceKernelSpinlock hidSpinlock;
@@ -140,7 +141,7 @@ int hidBluetoothCallback(int notifyId, int notifyCount, int notifyArg,
 	for (;;) {
 		result = SceBtForDriver_5ABB9A9D(&event, 1);
 		/* SCE_BT_ERROR_CB_OVERFLOW in the SDK. */
-		if (result == (int)0x802f0c04)
+		if (result == SCE_BT_ERROR_CB_OVERFLOW)
 			continue;
 		if (result <= 0)
 			break;

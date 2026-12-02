@@ -7,6 +7,8 @@
 #include <sysmem/debug.h>
 #include <intrmgr/syscall.h>
 #include <ss_mgr/ss_mgr.h>
+#include <kernel/error.h>
+#include <sceerror.h>
 
 uint8_t rngSeed[20];
 SceUID rngMutex;
@@ -89,7 +91,7 @@ static int __attribute__((noinline, noclone)) rngGetRandomNumberForUser(
 	int ret;
 
 	if (!result || size > 64)
-		ret = 0x80010016;
+		ret = SCE_ERROR_ERRNO_EINVAL;
 	else
 		ret = sceSblRngPseudoRandomNumber(result, size);
 	sceSyscallLeave(syscallFrame);
@@ -115,7 +117,7 @@ int _sceKernelGetRandomNumber(void *result, SceSize size,
 	if (!result)
 		return rngGetRandomNumberForUser(NULL, size);
 	if (param.size > 64)
-		return 0x8002710b;
+		return SCE_KERNEL_ERROR_NO_MEMORY;
 	buffer = __builtin_alloca(64);
 	memset(buffer, 0, 64);
 	ret = rngGetRandomNumberForUser(buffer, size);

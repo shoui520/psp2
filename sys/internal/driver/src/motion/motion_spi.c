@@ -6,6 +6,7 @@
 #include <sysmem/barrier.h>
 #include <lowio/pervasive.h>
 #include <string.h>
+#include <motion/motion_dev.h>
 
 typedef struct MotionSpiContext {
 	volatile SceSpiRegisters *registers;
@@ -165,7 +166,7 @@ received:
 		;
 out:
 	ScePervasiveForDriver_A85BF98A(1);
-	return sent == request->size ? 0 : (int)0x803600ff;
+	return sent == request->size ? 0 : MOTION_ERROR_NOT_FOUND;
 }
 
 int motionSpiSuspend(void)

@@ -6,6 +6,7 @@
 #include <intrmgr/syscall.h>
 #include <string.h>
 #include <hid/hid.h>
+#include <kernel/error.h>
 
 HidHintCallbacks hidMouseCallbacks;
 unsigned int hidCallbacksInitialized;
@@ -983,42 +984,42 @@ int sceHidConsumerControlUnregisterReadHintCallback(SceUID callbackId)
 
 int SceHidForDriver_8DE66028(SceUID callbackId)
 {
-	return (int)0x803B0004;
+	return SCE_HID_ERROR_NOT_SUPPORTED;
 }
 
 int sceHidControllerRegisterEnumHintCallback(SceUID callbackId)
 {
-	return (int)0x803B0004;
+	return SCE_HID_ERROR_NOT_SUPPORTED;
 }
 
 int SceHidForDriver_FC1C743A(SceUID callbackId)
 {
-	return (int)0x803B0004;
+	return SCE_HID_ERROR_NOT_SUPPORTED;
 }
 
 int sceHidControllerUnregisterEnumHintCallback(SceUID callbackId)
 {
-	return (int)0x803B0004;
+	return SCE_HID_ERROR_NOT_SUPPORTED;
 }
 
 int SceHidForDriver_D658B068(SceUID callbackId)
 {
-	return (int)0x803B0004;
+	return SCE_HID_ERROR_NOT_SUPPORTED;
 }
 
 int sceHidControllerRegisterReadHintCallback(SceUID callbackId)
 {
-	return (int)0x803B0004;
+	return SCE_HID_ERROR_NOT_SUPPORTED;
 }
 
 int SceHidForDriver_42B43C21(SceUID callbackId)
 {
-	return (int)0x803B0004;
+	return SCE_HID_ERROR_NOT_SUPPORTED;
 }
 
 int sceHidControllerUnregisterReadHintCallback(SceUID callbackId)
 {
-	return (int)0x803B0004;
+	return SCE_HID_ERROR_NOT_SUPPORTED;
 }
 
 #define COUNT_HINT_CALLBACKS(first, head) do { \
@@ -1056,7 +1057,7 @@ int hidDumpLists(void *buffer, SceSize size, SceUInt32 *count)
 	int listCount, total = 0;
 
 	if (size > sizeof(*output) - 1 && buffer == NULL)
-		return (int)0x80020005;
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
 	if (hidCallbacksInitialized == 0)
 		return 0;
 	COUNT_HINT_CALLBACKS(mouseEnumeration, hidMouseCallbacks.enumeration);

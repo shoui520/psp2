@@ -7,6 +7,13 @@
 
 #include <scetypes.h>
 
+#ifndef SCE_HDMI_ERROR_STATUS
+#define SCE_HDMI_ERROR_STATUS		(-2143879155)	/* 0x8037000d */
+#endif
+#ifndef SCE_HDMI_ERROR_CEC_UNSUPPORTED
+#define SCE_HDMI_ERROR_CEC_UNSUPPORTED	(-2143879154)	/* 0x8037000e */
+#endif
+
 /* SceHdmiForDriver_5A212BB3: the output mode (16 bytes). */
 typedef struct SceHdmiOutputMode {
 	SceUInt16 vic;			/* 0x00: SceDisplay output mode (0x8100, ...), 0xffff: none */

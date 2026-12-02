@@ -4,6 +4,7 @@
 #include <lowio/gpio.h>
 #include <syscon/syscon.h>
 #include <threadmgr/threadmgr.h>
+#include <motion/motion_dev.h>
 
 MotionWorkerContext motionWorker;
 MotionCommandContext motionCommand;
@@ -29,7 +30,7 @@ void motionCommandResetComplete(int result, void *arg)
 void motionCommandBufferComplete(int result, void *arg)
 {
 	if (result == 0 && motionCommand.auxiliaryOutput == NULL)
-		result = (int)0x80360001U;
+		result = MOTION_ERROR_INVALID_ARG;
 	motionCommand.busy = 0;
 	motionCommand.retries = 0;
 	if (motionCommand.completion != NULL)
@@ -97,7 +98,7 @@ complete:
 	return;
 
 invalid_output:
-	result = (int)0x803600ffU;
+	result = MOTION_ERROR_NOT_FOUND;
 	goto complete;
 }
 
@@ -201,7 +202,7 @@ int motionCommandWorker(SceSize args, void *argp)
 			uint32_t offset;
 
 			if (calibration > 1 || buffer == NULL) {
-				result = (int)0x80360001U;
+				result = MOTION_ERROR_INVALID_ARG;
 				break;
 			}
 			buffer->size = 0;
@@ -217,7 +218,7 @@ int motionCommandWorker(SceSize args, void *argp)
 				break;
 			remaining = 20 * scratch.header.recordCount;
 			if ((uint32_t)(remaining + 12) > 512) {
-				result = (int)0x80360106U;
+				result = MOTION_ERROR_CALIB_TOO_LARGE;
 				break;
 			}
 			offset = 12;
@@ -271,10 +272,10 @@ int motionQueueRequest(const MotionSensorResponse *request,
 	uint32_t transferMode;
 
 	if (completion == NULL)
-		return (int)0x80360003U;
+		return MOTION_ERROR_BUSY;
 	if (motionEncodeRequest(&motionCommand.request, request,
 		request != NULL ? 1 : 0) < 0)
-		return (int)0x803600ffU;
+		return MOTION_ERROR_NOT_FOUND;
 	if (request == NULL) {
 		motionCommand.busy = 1;
 		memset(&motionCommand.response, 0, sizeof(motionCommand.response));
@@ -350,7 +351,7 @@ failed:
 	motionCommand.busy = 0;
 	return result;
 busy:
-	result = (int)0x80360003U;
+	result = MOTION_ERROR_BUSY;
 	goto failed;
 }
 
@@ -379,12 +380,12 @@ void motionCommandIdentityComplete(int result, void *arg)
 	}
 	if (motionCommand.retries != 0) {
 		if (motionEncodeRequest(&motionCommand.request, NULL, 0) < 0) {
-			result = (int)0x803600ffU;
+			result = MOTION_ERROR_NOT_FOUND;
 		} else {
 			motionCommand.busy = 1;
 			memset(&motionCommand.response, 0, sizeof(motionCommand.response));
 			if (motionWorker.command != 0) {
-				result = (int)0x80360003U;
+				result = MOTION_ERROR_BUSY;
 			} else {
 				motionWorker.command = 1;
 				motionWorker.input.packet = &motionCommand.request;
@@ -402,7 +403,7 @@ void motionCommandIdentityComplete(int result, void *arg)
 			}
 		}
 	} else {
-		result = (int)0x80360109U;
+		result = MOTION_ERROR_RETRY_EXCEEDED;
 	}
 	goto complete;
 
@@ -417,7 +418,7 @@ identity: {
 			(responses[index].payload.identity.hardwareInfoHigh << 8);
 		info->protocolVersion = responses[index].payload.identity.protocolVersion;
 	} else {
-		result = (int)0x8036010aU;
+		result = MOTION_ERROR_REJECTED;
 		info->firmwareVersion = 0;
 		info->hardwareInfo = 0;
 		info->protocolVersion = 0;
@@ -460,17 +461,17 @@ void motionCommandDeviceInfoComplete(int result, void *arg)
 		}
 	}
 	if (motionCommand.retries == 0) {
-		result = (int)0x80360109U;
+		result = MOTION_ERROR_RETRY_EXCEEDED;
 		goto complete;
 	}
 	if (motionEncodeRequest(&motionCommand.request, NULL, 0) < 0) {
-		result = (int)0x803600ffU;
+		result = MOTION_ERROR_NOT_FOUND;
 		goto complete;
 	}
 	motionCommand.busy = 1;
 	memset(&motionCommand.response, 0, sizeof(motionCommand.response));
 	if (motionWorker.command != 0) {
-		result = (int)0x80360003U;
+		result = MOTION_ERROR_BUSY;
 		goto complete;
 	}
 	motionWorker.command = 1;
@@ -549,7 +550,7 @@ device_info: {
 	goto complete;
 
 rejected:
-	result = (int)0x8036010aU;
+	result = MOTION_ERROR_REJECTED;
 complete:
 	motionCommand.busy = 0;
 	motionCommand.retries = 0;
@@ -648,7 +649,7 @@ queue_failed:
 	return;
 
 invalid_response:
-	result = (int)0x80360103U;
+	result = MOTION_ERROR_PROTOCOL;
 complete:
 	motionCommand.busy = 0;
 	motionCommand.retries = 0;
@@ -750,7 +751,7 @@ int motionCommandInitialize(void)
 int motionQueuePowerOff(void (*completion)(int result, void *arg), void *arg)
 {
 	if (motionWorker.command != 0)
-		return (int)0x80360003U;
+		return MOTION_ERROR_BUSY;
 	motionWorker.completion = completion;
 	motionWorker.arg = arg;
 	motionWorker.command = 2;
@@ -761,7 +762,7 @@ int motionQueuePowerOn(int activeLow,
 	void (*completion)(int result, void *arg), void *arg)
 {
 	if (motionWorker.command != 0)
-		return (int)0x80360003U;
+		return MOTION_ERROR_BUSY;
 	motionWorker.input.activeLow = activeLow;
 	motionWorker.completion = completion;
 	motionWorker.arg = arg;
@@ -799,14 +800,14 @@ int motionReadCalibrationBlock(uint32_t block, MotionCalibrationBuffer *buffer,
 	int result;
 
 	if (block > 2)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	if (completion == NULL || buffer == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	buffer->size = 0;
 	buffer->received = 0;
 	if (SceMotionDevForDriver_77BA3A04() == 0) {
 		if (motionWorker.command != 0)
-			return (int)0x80360003U;
+			return MOTION_ERROR_BUSY;
 		motionWorker.input.calibration = block;
 		motionWorker.output.calibration = buffer;
 		motionWorker.completion = completion;
@@ -815,7 +816,7 @@ int motionReadCalibrationBlock(uint32_t block, MotionCalibrationBuffer *buffer,
 		return sceKernelSetEventFlag(motionWorker.event, 1);
 	}
 	if (motionCommand.busy == 1)
-		return (int)0x80360003U;
+		return MOTION_ERROR_BUSY;
 	motionCommand.retries = 0;
 	motionCommand.completion = completion;
 	motionCommand.pollCount = 0;
@@ -823,7 +824,7 @@ int motionReadCalibrationBlock(uint32_t block, MotionCalibrationBuffer *buffer,
 	motionCommand.auxiliaryOutput = buffer;
 	motionInitReadBlockRequest(&request, block, 0);
 	if (motionEncodeRequest(&motionCommand.request, &request, 1) < 0)
-		return (int)0x803600ffU;
+		return MOTION_ERROR_NOT_FOUND;
 	motionCommand.busy = 1;
 	if (request.type == 0x82 || request.type != 0x83) {
 		memset(&motionCommand.response, 0, sizeof(motionCommand.response));
@@ -859,7 +860,7 @@ int motionReadCalibrationBlock(uint32_t block, MotionCalibrationBuffer *buffer,
 
 worker_busy:
 	motionCommand.busy = 0;
-	return (int)0x80360003U;
+	return MOTION_ERROR_BUSY;
 }
 
 int motionRequestDeviceInfo(SceMotionDevDeviceInfo *info,
@@ -870,16 +871,16 @@ int motionRequestDeviceInfo(SceMotionDevDeviceInfo *info,
 	int result;
 
 	if (motionCommand.busy == 1)
-		return (int)0x80360003U;
+		return MOTION_ERROR_BUSY;
 	if (completion == NULL || info == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	memset(info, 0, sizeof(*info));
 	motionCommand.retries = 10;
 	motionCommand.completion = completion;
 	motionCommand.destination.output = info;
 	motionInitDeviceInfoRequest(&request);
 	if (motionEncodeRequest(&motionCommand.request, &request, 1) < 0)
-		return (int)0x803600ffU;
+		return MOTION_ERROR_NOT_FOUND;
 	motionCommand.busy = 1;
 	if (request.type == 0x83) {
 		memset(&motionCommand.response, 0, sizeof(motionCommand.response));
@@ -915,7 +916,7 @@ int motionRequestDeviceInfo(SceMotionDevDeviceInfo *info,
 
 worker_busy:
 	motionCommand.busy = 0;
-	return (int)0x80360003U;
+	return MOTION_ERROR_BUSY;
 }
 
 int motionRequestIdentity(SceMotionDevDeviceInfo *info,
@@ -926,16 +927,16 @@ int motionRequestIdentity(SceMotionDevDeviceInfo *info,
 	int result;
 
 	if (motionCommand.busy == 1)
-		return (int)0x80360003U;
+		return MOTION_ERROR_BUSY;
 	if (completion == NULL || info == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	memset(info, 0, sizeof(*info));
 	motionCommand.retries = 10;
 	motionCommand.completion = completion;
 	motionCommand.destination.output = info;
 	motionInitIdentityRequest(&request);
 	if (motionEncodeRequest(&motionCommand.request, &request, 1) < 0)
-		return (int)0x803600ffU;
+		return MOTION_ERROR_NOT_FOUND;
 	motionCommand.busy = 1;
 	if (request.type == 0x83) {
 		memset(&motionCommand.response, 0, sizeof(motionCommand.response));
@@ -971,7 +972,7 @@ int motionRequestIdentity(SceMotionDevDeviceInfo *info,
 
 worker_busy:
 	motionCommand.busy = 0;
-	return (int)0x80360003U;
+	return MOTION_ERROR_BUSY;
 }
 
 int motionSendSensorControl(int control,
@@ -982,14 +983,14 @@ int motionSendSensorControl(int control,
 	int result;
 
 	if (motionCommand.busy == 1)
-		return (int)0x80360003U;
+		return MOTION_ERROR_BUSY;
 	if (completion == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionCommand.completion = completion;
 	motionCommand.retries = 0;
 	motionInitSensorControlRequest(&request, control);
 	if (motionEncodeRequest(&motionCommand.request, &request, 1) < 0)
-		return (int)0x803600ffU;
+		return MOTION_ERROR_NOT_FOUND;
 	motionCommand.busy = 1;
 	if (request.type == 0x83) {
 		memset(&motionCommand.response, 0, sizeof(motionCommand.response));
@@ -1025,7 +1026,7 @@ int motionSendSensorControl(int control,
 
 worker_busy:
 	motionCommand.busy = 0;
-	return (int)0x80360003U;
+	return MOTION_ERROR_BUSY;
 }
 
 int motionRequestReset(int resetCommand,
@@ -1036,9 +1037,9 @@ int motionRequestReset(int resetCommand,
 	int result;
 
 	if (motionCommand.busy == 1)
-		return (int)0x80360003U;
+		return MOTION_ERROR_BUSY;
 	if (completion == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionCommand.completion = completion;
 	motionCommand.destination.resetCommand = resetCommand;
 	motionCommand.busy = 1;
@@ -1047,7 +1048,7 @@ int motionRequestReset(int resetCommand,
 	motionInitResetRequest(&request, resetCommand);
 	if (motionEncodeRequest(&motionCommand.request, &request, 1) < 0) {
 		motionCommand.busy = 0;
-		return (int)0x803600ffU;
+		return MOTION_ERROR_NOT_FOUND;
 	}
 	motionCommand.busy = 1;
 	if (request.type == 0x83) {
@@ -1084,7 +1085,7 @@ int motionRequestReset(int resetCommand,
 
 worker_busy:
 	motionCommand.busy = 0;
-	return (int)0x80360003U;
+	return MOTION_ERROR_BUSY;
 }
 
 int motionRequestSensorReset(void (*completion)(int result, void *arg), void *arg)
@@ -1094,9 +1095,9 @@ int motionRequestSensorReset(void (*completion)(int result, void *arg), void *ar
 	int result;
 
 	if (motionCommand.busy == 1)
-		return (int)0x80360003U;
+		return MOTION_ERROR_BUSY;
 	if (completion == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionCommand.completion = completion;
 	motionCommand.destination.resetCommand = 3;
 	motionCommand.busy = 1;
@@ -1105,7 +1106,7 @@ int motionRequestSensorReset(void (*completion)(int result, void *arg), void *ar
 	motionInitResetRequest(&request, 3);
 	if (motionEncodeRequest(&motionCommand.request, &request, 1) < 0) {
 		motionCommand.busy = 0;
-		return (int)0x803600ffU;
+		return MOTION_ERROR_NOT_FOUND;
 	}
 	motionCommand.busy = 1;
 	if (request.type == 0x83) {
@@ -1154,7 +1155,7 @@ int motionRequestSensorReset(void (*completion)(int result, void *arg), void *ar
 
 worker_busy:
 	motionCommand.busy = 0;
-	return (int)0x80360003U;
+	return MOTION_ERROR_BUSY;
 }
 
 int motionRequestSamples(SceMotionDevData *data, int resetCommand,
@@ -1166,9 +1167,9 @@ int motionRequestSamples(SceMotionDevData *data, int resetCommand,
 	int result;
 
 	if (motionCommand.busy == 1)
-		return (int)0x80360003U;
+		return MOTION_ERROR_BUSY;
 	if (completion == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionCommand.completion = completion;
 	motionCommand.destination.output = data;
 	motionCommand.retries = 0;
@@ -1182,14 +1183,14 @@ int motionRequestSamples(SceMotionDevData *data, int resetCommand,
 		index = 1;
 		count = 2;
 	} else if (resetCommand == 255) {
-		return (int)0x803600ffU;
+		return MOTION_ERROR_NOT_FOUND;
 	}
 	motionInitResetRequest(&requests[index], resetCommand);
 encode:
 	result = motionEncodeRequest(&motionCommand.request, requests, count);
 	if (result == 0) {
 		if (motionWorker.command != 0) {
-			result = (int)0x80360003U;
+			result = MOTION_ERROR_BUSY;
 			goto failed;
 		}
 		motionWorker.transferMode = 0;
@@ -1216,9 +1217,9 @@ int motionRequestResponse(const MotionSensorResponse *request,
 	int result;
 
 	if (motionCommand.busy == 1)
-		return (int)0x80360003U;
+		return MOTION_ERROR_BUSY;
 	if (completion == NULL || response == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionCommand.destination.request = request;
 	motionCommand.auxiliaryOutput = response;
 	motionCommand.completion = completion;
@@ -1250,7 +1251,7 @@ packet_transfer:
 		goto failed;
 	}
 	if (motionEncodeRequest(&motionCommand.request, request, 1) < 0)
-		return (int)0x803600ffU;
+		return MOTION_ERROR_NOT_FOUND;
 	if (request->type == 0x82) {
 		motionCommand.busy = 1;
 		memset(&motionCommand.response, 0, sizeof(motionCommand.response));
@@ -1299,7 +1300,7 @@ packet_transfer:
 	goto failed;
 
 worker_busy:
-	result = (int)0x80360003U;
+	result = MOTION_ERROR_BUSY;
 failed:
 	motionCommand.busy = 0;
 	return result;
@@ -1312,16 +1313,16 @@ int motionRequestPacket(const MotionSensorPacket *request,
 	int result;
 
 	if (motionCommand.busy == 1)
-		return (int)0x80360003U;
+		return MOTION_ERROR_BUSY;
 	if (response == NULL || request == NULL || completion == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionCommand.destination.packet = request;
 	motionCommand.auxiliaryOutput = response;
 	motionCommand.completion = completion;
 	motionCommand.busy = 1;
 	memset(response, 0, sizeof(*response));
 	if (motionWorker.command != 0) {
-		result = (int)0x80360003U;
+		result = MOTION_ERROR_BUSY;
 		goto failed;
 	}
 	motionWorker.command = 1;

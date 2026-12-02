@@ -8,6 +8,7 @@
 
 #include "modulemgr_internal.h"
 #include <modulemgr/self.h>
+#include <authmgr/sblauthmgr.h>
 
 #define ET_SCE_EXEC		0xfe00
 
@@ -40,7 +41,7 @@ static struct {
 } g_self;
 
 /* Auth manager's segment decompression failure (official name unknown). */
-#define SELF_DECOMPRESSION_ERROR ((int)0x800f0516)
+#define SELF_DECOMPRESSION_ERROR (SCE_SBL_ERROR_AM_EINVAL)
 static SceUInt8 g_buffer[2][0x10000] __attribute__((aligned(0x40)));
 
 int SelfParserCheckElfHeader(const void *ehdr, SceSize size)

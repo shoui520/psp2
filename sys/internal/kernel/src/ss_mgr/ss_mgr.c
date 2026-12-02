@@ -12,6 +12,7 @@
 #include <threadmgr/threadmgr.h>
 #include <smsc_proxy/smsc_proxy.h>
 #include "dmac5mgr.h"
+#include <ss_mgr/ss_mgr.h>
 
 const SceSelfAuthInfo ssPortabilityAuthInfo = {
 	.programAuthorityId = UINT64_C(0x2808000000000001),
@@ -265,7 +266,7 @@ int sceSblSsEncryptWithPortability(SceUInt32 key_type, void *iv,
 	if (__builtin_expect(key_type == 0, 0))
 		goto copy;
 invalid:
-	return 0x800f1716;
+	return SCE_SBL_ERROR_PORTABILITY_EINVAL;
 copy:
 	memcpy(dst->msg, src->msg, src->msg_size);
 	return ret;
@@ -282,13 +283,13 @@ int sceSblSsDecryptWithPortability(SceUInt32 key_type, void *iv,
 	int ret;
 
 	if (!iv || !dst)
-		return 0x800f1716;
+		return SCE_SBL_ERROR_PORTABILITY_EINVAL;
 	if (!src)
-		return 0x800f1716;
+		return SCE_SBL_ERROR_PORTABILITY_EINVAL;
 	if (key_type > 20)
-		return 0x800f1716;
+		return SCE_SBL_ERROR_PORTABILITY_EINVAL;
 	if (dst->msg_size != src->msg_size || dst->msg_size > 32 || (dst->msg_size & 15))
-		return 0x800f1716;
+		return SCE_SBL_ERROR_PORTABILITY_EINVAL;
 	ret = sceKernelGetProcessSelfAuthInfo(sceKernelGetProcessId(), &auth.caller);
 	if (ret < 0)
 		return ret;

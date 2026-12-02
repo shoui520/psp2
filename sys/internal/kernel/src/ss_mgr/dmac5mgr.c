@@ -8,6 +8,7 @@
 #include <sysmem/sysclib.h>
 #include <dmacmgr/dmac_regs.h>
 #include <sysmem/sysroot.h>
+#include <sceerror.h>
 
 SceDmac5KeyringRegisters *dmacKeyringRegisters;
 SceKernelFastMutex dmacKeyringMutex;
@@ -43,7 +44,7 @@ int __attribute__((noinline, noclone)) dmac5InitReservedKeyContext(Dmac5Context 
 	context->command = command;
 	operation = sceKernelDmaOpAlloc("SceSblDmac5Common");
 	if (operation < 0)
-		return (int)0x800f1528;
+		return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 	context->operation = operation;
 	context->keyRingIndex = keyRingIndex;
 	return 0;
@@ -84,7 +85,7 @@ int _sceSblDmac5DirectCrypt(SceKernelDmaOpId operation, const void *src,
 			ret = sceKernelVAtoPA(dst, &dstPhysical);
 			if (ret < 0) {
 				SCE_DBG_PRINTF(0xb, 490, "dst addr conversion failed\n");
-				return (int)0x800f1528;
+				return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 			}
 		}
 		param.dst = (void *)dstPhysical;
@@ -98,10 +99,10 @@ int _sceSblDmac5DirectCrypt(SceKernelDmaOpId operation, const void *src,
 		((kind != 2) | (mode != 0))) {
 convertIv:
 		if (iv == NULL)
-			return (int)0x800f1516;
+			return SCE_SBL_ERROR_DMAC5_EINVAL;
 		ret = sceKernelVAtoPA(iv, &ivPhysical);
 		if (ret < 0)
-			return (int)0x800f1528;
+			return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 	}
 	param.encDec.iv = (void *)ivPhysical;
 	if (dataCoherency) {
@@ -124,7 +125,7 @@ convertIv:
 		} else if (dmac5SetKeyRingIndex(&param, keyRingIndex) != 0) {
 keyError:
 			SceKernelSuspendForDriver_2BB92967(0);
-			return (int)0x800f1528;
+			return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 		}
 	}
 	param.cmd |= command;
@@ -189,7 +190,7 @@ int sceSblDmac5Init(void)
 	ret = sceKernelInitializeFastMutex(&dmacKeyringMutex,
 		"SceSblDmac5KeyRing", 0, NULL);
 	if (ret != 0)
-		return (int)0x800f1528;
+		return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 	memset(dmacKeyringStorage, 0,
 		sizeof(dmacKeyringStorage));
 	return ret;
@@ -220,7 +221,7 @@ int __attribute__((noinline, noclone)) dmac5Crypt(Dmac5Context *context, const v
 	}
 	return 0;
 error:
-	return (int)0x800f1528;
+	return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 }
 
 int __attribute__((noinline, noclone)) _sceSblDmac5FreeOp(Dmac5Context *context)
@@ -246,7 +247,7 @@ int sceSblDmac5EncDec(const void *src, void *dst, SceSize size,
 	int ret;
 
 	if (key == NULL) {
-		ret = (int)0x800f1516;
+		ret = SCE_SBL_ERROR_DMAC5_EINVAL;
 		goto initError;
 	}
 	contextCommand = command;
@@ -264,7 +265,7 @@ initError:
 	context.command = contextCommand;
 	operation = sceKernelDmaOpAlloc("SceSblDmac5Common");
 	if (operation < 0) {
-		ret = (int)0x800f1528;
+		ret = SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 		goto initError;
 	}
 	context.operation = operation;
@@ -296,7 +297,7 @@ int dmac5AllocOperation(void)
 	SceKernelDmaOpId operation = sceKernelDmaOpAlloc("SceSblDmac5Common");
 
 	if (operation < 0)
-		return (int)0x800f1528;
+		return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 	return operation;
 }
 
@@ -308,10 +309,10 @@ int sceSblDmac5Rnd(void *dst, SceSize size, int coherent)
 	int ret;
 
 	if (size > sizeof(buffer))
-		return (int)0x800f1516;
+		return SCE_SBL_ERROR_DMAC5_EINVAL;
 	operation = sceKernelDmaOpAlloc("SceSblDmac5Common");
 	if (operation < 0)
-		return (int)0x800f1528;
+		return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 	dataCoherency = (uint32_t)-(coherent != 0) >> 14;
 	ret = _sceSblDmac5DirectCrypt(operation, buffer, buffer, NULL,
 		sizeof(buffer), 0, 4, dataCoherency, 0, NULL);
@@ -342,7 +343,7 @@ int dmac5HashCrypt(Dmac5Context *context, const void *src, void *dst,
 			context->state, size, keyRingIndex, command,
 			dataCoherency, ivCoherency, key);
 		if ((flags & ~0x800u) == 0) {
-			digestSize = (SceSize)0x800f1516;
+			digestSize = (SceSize)SCE_SBL_ERROR_DMAC5_EINVAL;
 			if ((command & 7) == 3) {
 				if ((command & 0x38) == 0x38)
 					digestSize = 16;
@@ -470,7 +471,7 @@ initError:
 	context.command = contextCommand;
 	operation = sceKernelDmaOpAlloc("SceSblDmac5Common");
 	if (operation < 0) {
-		ret = (int)0x800f1528;
+		ret = SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 		goto initError;
 	}
 	context.keyRingIndex = 256;
@@ -482,7 +483,7 @@ initError:
 			(ret = dmac5StoreIv(&context, iv)) != 0)) {
 			_sceSblDmac5FreeOp(&context);
 			SceKernelSuspendForDriver_2BB92967(0);
-			return (int)0x800f1528;
+			return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 		}
 		_sceSblDmac5FreeOp(&context);
 		SceKernelSuspendForDriver_2BB92967(0);
@@ -537,7 +538,7 @@ int sceSblDmac5HmacTransformWithReservedKey(const void *src, void *dst,
 		if (dmac5LoadIv(&context, iv) != 0 ||
 			((ret = dmac5HashCrypt(&context, src, dst, size, flags, NULL)) == 0 &&
 			(ret = dmac5StoreIv(&context, iv)) != 0))
-			ret = (int)0x800f1528;
+			ret = SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 	} else {
 		ret = dmac5HashCrypt(&context, src, dst, size, flags, NULL);
 	}
@@ -570,8 +571,8 @@ int sceSblDmac5HashTransform(const void *src, void *dst, SceSize size,
 	if (operation < 0) {
 		SCE_DBG_PRINTF_FUNC(0xb, 1418, "sceSblDmac5HashTransform",
 			"ctx init error (0x%08x)\n",
-			(int)0x800f1528);
-		return (int)0x800f1528;
+			SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS);
+		return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 	}
 	context.operation = operation;
 	context.command |= flags;
@@ -585,7 +586,7 @@ int sceSblDmac5HashTransform(const void *src, void *dst, SceSize size,
 		ret = dmac5StoreIv(&context, iv);
 		if (ret != 0) {
 ivError:
-			ret = (int)0x800f1528;
+			ret = SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 		}
 	} else {
 		ret = dmac5HashCrypt(&context, src, dst, size, flags, NULL);
@@ -615,7 +616,7 @@ int sceSblDmac5EncDecForUser(SceSblDmac5EncDecParam *param, SceUInt32 command)
 
 	if (SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0) == 0) {
 		sceSyscallLeave(syscallState);
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	}
 	ret = sceKernelCopyFromUser(&local, param, sizeof(local));
 	if (ret != 0) {
@@ -632,7 +633,7 @@ int sceSblDmac5EncDecForUser(SceSblDmac5EncDecParam *param, SceUInt32 command)
 		((keyBits & ~0x80u) != 64 && keyBits != 128 &&
 		keyBits != 256) || (command & 7) - 1 > 1) {
 		sceSyscallLeave(syscallState);
-		return (int)0x800f1516;
+		return SCE_SBL_ERROR_DMAC5_EINVAL;
 	}
 	if (command & 0x38) {
 		switch (command & 0x40) {
@@ -644,11 +645,11 @@ int sceSblDmac5EncDecForUser(SceSblDmac5EncDecParam *param, SceUInt32 command)
 			break;
 		default:
 			sceSyscallLeave(syscallState);
-			return (int)0x800f1528;
+			return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 		}
 		if (userIv == NULL) {
 			sceSyscallLeave(syscallState);
-			return (int)0x800f1516;
+			return SCE_SBL_ERROR_DMAC5_EINVAL;
 		}
 		ret = sceKernelCopyFromUser(iv, userIv, ivSize);
 		if (ret != 0) {
@@ -691,7 +692,7 @@ int sceSblDmac5HashTransformForUser(SceSblDmac5HashTransformParam *param,
 
 	if (SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0) == 0) {
 		sceSyscallLeave(syscallState);
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	}
 	ret = sceKernelCopyFromUser(&local, param, sizeof(local));
 	if (ret != 0) {
@@ -745,7 +746,7 @@ int sceSblDmac5HashTransformForUser(SceSblDmac5HashTransformParam *param,
 	return ret;
 invalid:
 	sceSyscallLeave(syscallState);
-	return (int)0x800f1516;
+	return SCE_SBL_ERROR_DMAC5_EINVAL;
 }
 
 int dmac5ClearKeyring(void)
@@ -797,7 +798,7 @@ int dmac5LoadIv(Dmac5Context *context, const void *iv)
 		goto copy;
 	}
 	if (kind - 1 > 1) {
-		ret = (int)0x800f1516;
+		ret = SCE_SBL_ERROR_DMAC5_EINVAL;
 		if (kind == 4)
 			ret = 0;
 		goto out;
@@ -828,7 +829,7 @@ int dmac5StoreIv(Dmac5Context *context, void *iv)
 		goto copy;
 	}
 	if (kind - 1 > 1) {
-		ret = (int)0x800f1516;
+		ret = SCE_SBL_ERROR_DMAC5_EINVAL;
 		if (kind == 4)
 			ret = 0;
 		goto out;
@@ -844,7 +845,7 @@ int dmac5StoreIv(Dmac5Context *context, void *iv)
 		ret = 8;
 		break;
 	default:
-		ret = (int)0x800f1516;
+		ret = SCE_SBL_ERROR_DMAC5_EINVAL;
 		goto out;
 	}
 copy:

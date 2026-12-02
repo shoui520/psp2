@@ -4,6 +4,9 @@
 
 #include "modulemgr_internal.h"
 #include <modulemgr/modulemgr_debugger.h>
+#include <deci4p_dfmgr/deci4p.h>
+#include <kernel/error.h>
+#include <sceerror.h>
 #if MODULEMGR_NSKBL
 #include <kernel_boot_loader/kernel_boot_param.h>
 #endif
@@ -467,7 +470,7 @@ int ModulemgrCallEntryOnUserThread(SceModuleCB *cb, SceModuleEntry entry,
 
 	ret = SceSysrootForDriver_9AF075D4(pid);
 	if (ret < 0) {
-		if (ret == 0x8002802d) {
+		if (ret == SCE_KERNEL_ERROR_THREAD_SUSPENDED) {
 			state = SceThreadmgrForDriver_3A72C6D8(g_threadStateSlot);
 			state->thid = -1;
 			state->modid = cb->modid;
@@ -511,8 +514,8 @@ int ModulemgrCallEntryOnUserThread(SceModuleCB *cb, SceModuleEntry entry,
 		}
 		if (cb->pid == SCE_KERNEL_PROCESS_ID)
 			break;
-		if (thid != 0x8002802f) {
-			if ((thid & 0xbfffffff) == 0x8002450d && !SceSysrootForKernel_6050A467(pid) &&
+		if (thid != SCE_KERNEL_ERROR_ALREADY_DEBUG_SUSPENDED) {
+			if ((thid & 0xbfffffff) == SCE_KERNEL_ERROR_UID_RL_OVERFLOW && !SceSysrootForKernel_6050A467(pid) &&
 			    SceSysrootForDriver_CAE820B2(pid, &sdk) == 0 && sdk >= 0x3100000) {
 				SceSysrootForDriver_1B3FA457(pid);
 				SceIntrmgrForDriver_C568F145(0x202);
@@ -534,12 +537,12 @@ raise:
 wait:
 	ret = sceKernelWaitThreadEnd(thid, NULL, NULL);
 	if (ret < 0) {
-		if (ret == 0x8002802d) {
+		if (ret == SCE_KERNEL_ERROR_THREAD_SUSPENDED) {
 			state = SceThreadmgrForDriver_3A72C6D8(g_threadStateSlot);
 			state->thid = thid;
 			state->modid = cb->modid;
 			state->flags = THREAD_STATE_RETRY_WAIT | 2;
-		} else if (ret != 0x8002802c) {
+		} else if (ret != SCE_KERNEL_ERROR_THREAD_STOPPED) {
 			SCE_DBG_PRINTF_LEVEL(1, 0xb, 500, "wait failed (0x%08x)\n", ret);
 			sceKernelDeleteThread(thid);
 		}
@@ -709,7 +712,7 @@ unlocked:
 	ret = ModulemgrCallStartEntry(cb, args, argp, flags, status, &usec);
 	if (ret < 0) {
 #if !MODULEMGR_NSKBL
-		if ((SceUInt32)ret - 0x8002802c < 2) {	/* stopped or suspended */
+		if ((SceUInt32)ret - SCE_KERNEL_ERROR_THREAD_STOPPED < 2) {	/* stopped or suspended */
 			ModuleCBSetStatus(cb, MODULE_STATUS_START_SUSPENDED);
 			return ret;
 		}
@@ -1036,7 +1039,7 @@ int loadModuleCommon(SceUID pid, const char *path, SceUInt32 flags,
 	else
 		retry = 100000;
 	while ((fd = sceIoOpen(path, SCE_O_RDONLY, 0)) < 0) {
-		if ((fd & 0xfffeffff) != 0x8008000a)
+		if ((fd & 0xfffeffff) != DFMGR_ERROR_NOT_CONNECTED)
 			return fd;
 		if (--retry == 0) {
 			g_hostIoFailed = 1;
@@ -1167,7 +1170,7 @@ inhibited:
 	else
 		fd = sceIoOpen(path, SCE_O_RDONLY, 0);
 	if (fd < 0) {
-		if ((fd & 0xfffeffff) == 0x8008000a)
+		if ((fd & 0xfffeffff) == DFMGR_ERROR_NOT_CONNECTED)
 			g_hostIoFailed = 1;
 		SceKernelSuspendForDriver_2BB92967(0);
 		if (pid != SCE_KERNEL_PROCESS_ID)
@@ -1242,12 +1245,12 @@ report:
 		state = SceThreadmgrForDriver_3A72C6D8(g_threadStateSlot);
 		intr = SceSysrootForKernel_sceKernelSysrootDbgpSuspendProcessAndWaitResume(pid, modid, 0x20006, time);
 		if (intr < 0) {
-			if (intr == 0x8002802d) {
+			if (intr == SCE_KERNEL_ERROR_THREAD_SUSPENDED) {
 				state->modid = modid;
 				state->time = time;
 				state->flags = THREAD_STATE_LOAD_RESUMED;
-				ret = 0x8002802d;
-			} else if (intr != 0x8002802c) {
+				ret = SCE_KERNEL_ERROR_THREAD_SUSPENDED;
+			} else if (intr != SCE_KERNEL_ERROR_THREAD_STOPPED) {
 				SCE_DBG_PRINTF_LEVEL(1, 0, 2259,
 					"sceKernelSysrootDbgpSuspendProcessAndWaitResume : failed (0x%08x)\n",
 					intr);
@@ -1439,7 +1442,7 @@ static inline void sendDbgpStartupFailed(SceUID pid, SceUID modid, int result)
 	SceUInt32 dbgFlags = 0;
 	int ret;
 
-	if ((SceUInt32)result - 0x8002802c < 2)
+	if ((SceUInt32)result - SCE_KERNEL_ERROR_THREAD_STOPPED < 2)
 		return;
 	SceSysrootForKernel_73522F65(pid, &dbgFlags);
 	if ((dbgFlags & 1) == 0 || pid != sceKernelGetProcessId())
@@ -1448,7 +1451,7 @@ static inline void sendDbgpStartupFailed(SceUID pid, SceUID modid, int result)
 	time = sceKernelGetSystemTimeWide();
 	ret = SceSysrootForKernel_sceKernelSysrootDbgpSuspendProcessAndWaitResume(pid, modid, 0x20005, time);
 	if (ret < 0) {
-		if (ret == 0x8002802d) {
+		if (ret == SCE_KERNEL_ERROR_THREAD_SUSPENDED) {
 			state->modid = modid;
 			state->time = time;
 			state->flags = THREAD_STATE_START_RESULT | THREAD_STATE_START_SUSPEND;
@@ -1478,7 +1481,7 @@ static inline void sendDbgpStartupFailedForRetryedSyscall(SceUID pid, ModulemgrT
 	state = SceThreadmgrForDriver_3A72C6D8(g_threadStateSlot);
 	ret = SceSysrootForKernel_sceKernelSysrootDbgpSuspendProcessAndWaitResume(pid, modid, 0x20005, time);
 	if (ret < 0) {
-		if (ret == 0x8002802d) {
+		if (ret == SCE_KERNEL_ERROR_THREAD_SUSPENDED) {
 			state->modid = modid;
 			state->time = time;
 			state->flags = THREAD_STATE_START_RESULT | THREAD_STATE_START_SUSPEND;
@@ -1520,10 +1523,10 @@ int startModuleCommon(SceUID pid, SceUID modid, SceSize args, void *argp, SceUIn
 		unloadModuleCommon(pid, modid, 0, NULL);
 #endif
 	} else if (ret < 0) {
-		if (ret == 0x8002802d)
-			SCE_DBG_PRINTF_LEVEL(1, 0xb, 2810, "suspended  (res:0x%08x)\n", 0x8002802d);
-		else if (ret == 0x8002802c)
-			SCE_DBG_PRINTF_LEVEL(1, 0xb, 2812, "stopped (res:0x%08x)\n", 0x8002802c);
+		if (ret == SCE_KERNEL_ERROR_THREAD_SUSPENDED)
+			SCE_DBG_PRINTF_LEVEL(1, 0xb, 2810, "suspended  (res:0x%08x)\n", SCE_KERNEL_ERROR_THREAD_SUSPENDED);
+		else if (ret == SCE_KERNEL_ERROR_THREAD_STOPPED)
+			SCE_DBG_PRINTF_LEVEL(1, 0xb, 2812, "stopped (res:0x%08x)\n", SCE_KERNEL_ERROR_THREAD_STOPPED);
 		else
 			SCE_DBG_PRINTF_LEVEL(1, 0xb, 2814, "start failed (res:0x%08x)\n", ret);
 		return ret;
@@ -1575,7 +1578,7 @@ int startModuleCommon(SceUID pid, SceUID modid, SceSize args, void *argp, SceUIn
 			unloadModuleCommon(pid, modid, 0, NULL);
 			if (st != 2)
 				goto ok;
-			report = ret != 0x8002802f && ret != 0x8002802c;
+			report = ret != SCE_KERNEL_ERROR_ALREADY_DEBUG_SUSPENDED && ret != SCE_KERNEL_ERROR_THREAD_STOPPED;
 		} else if (ret >= 0) {
 ok:
 			if (pid != SCE_KERNEL_PROCESS_ID)
@@ -1583,15 +1586,15 @@ ok:
 			if (status != NULL)
 				*status = st;
 			return 0;
-		} else if (ret == 0x8002802d) {
+		} else if (ret == SCE_KERNEL_ERROR_THREAD_SUSPENDED) {
 			report = 1;
-			SCE_DBG_PRINTF_LEVEL(1, 0xb, 2810, "suspended  (res:0x%08x)\n", 0x8002802d);
-		} else if (ret == 0x8002802c) {
+			SCE_DBG_PRINTF_LEVEL(1, 0xb, 2810, "suspended  (res:0x%08x)\n", SCE_KERNEL_ERROR_THREAD_SUSPENDED);
+		} else if (ret == SCE_KERNEL_ERROR_THREAD_STOPPED) {
 			report = 0;
-			SCE_DBG_PRINTF_LEVEL(1, 0xb, 2812, "stopped (res:0x%08x)\n", 0x8002802c);
+			SCE_DBG_PRINTF_LEVEL(1, 0xb, 2812, "stopped (res:0x%08x)\n", SCE_KERNEL_ERROR_THREAD_STOPPED);
 		} else {
 			SCE_DBG_PRINTF_LEVEL(1, 0xb, 2814, "start failed (res:0x%08x)\n", ret);
-			report = ret != 0x8002802f;
+			report = ret != SCE_KERNEL_ERROR_ALREADY_DEBUG_SUSPENDED;
 		}
 	}
 	if (pid != SCE_KERNEL_PROCESS_ID)
@@ -1714,7 +1717,7 @@ call:
 			if (*status == SCE_KERNEL_STOP_CANCEL)
 				goto cancel;
 			if (ret != 0) {
-				if ((SceUInt32)ret - 0x8002802c < 2)
+				if ((SceUInt32)ret - SCE_KERNEL_ERROR_THREAD_STOPPED < 2)
 					return ret;
 				goto started;
 			}
@@ -1855,7 +1858,7 @@ SceUID loadStartModuleCommon(SceUID pid, const char *path, SceSize args, void *a
 		return modid;
 	if (ret == 1)
 		return 0;
-	if ((SceUInt32)ret - 0x8002802c >= 2)
+	if ((SceUInt32)ret - SCE_KERNEL_ERROR_THREAD_STOPPED >= 2)
 		StopUnloadModuleCommon(pid, modid, 0, NULL, 0x40000000, NULL, NULL);
 	return ret;
 }
@@ -1906,7 +1909,7 @@ SceUID loadStartSharedModuleCommon(SceUID pid, const char *path, SceSize args, v
 		return modid;
 	if (ret == 1)
 		return 0;
-	if (ret != SCE_KERNEL_ERROR_MODULEMGR_START_FAILED && (SceUInt32)ret - 0x8002802c >= 2)
+	if (ret != SCE_KERNEL_ERROR_MODULEMGR_START_FAILED && (SceUInt32)ret - SCE_KERNEL_ERROR_THREAD_STOPPED >= 2)
 		StopUnloadModuleCommon(pid, modid, 0, NULL, 0x48000000, NULL, NULL);
 	return ret;
 }
@@ -1958,7 +1961,7 @@ int ModulemgrUnloadMySelfWork(void *arg)
 	int ret;
 
 	ret = sceKernelWaitThreadEnd(req->thid, NULL, NULL);
-	if (ret < 0 && ret != 0x80028021)
+	if (ret < 0 && ret != SCE_KERNEL_ERROR_UNKNOWN_THREAD_ID)
 		return ret;
 	ret = StopUnloadModuleCommon(SCE_KERNEL_PROCESS_ID, req->modid, 0, NULL, 0x220, NULL, NULL);
 	if (ret >= 0)
@@ -2180,7 +2183,7 @@ int sceKernelLoadPreloadingModules(SceUID pid, const ProcessImageInfo *info,
 			if (ret >= 0)
 				goto next;
 #if FW_DEBUG
-			if (ret == 0x80010002 || (ret & 0xfffeffff) == 0x8008000a) {
+			if (ret == SCE_ERROR_ERRNO_ENOENT || (ret & 0xfffeffff) == DFMGR_ERROR_NOT_CONNECTED) {
 				if (!SceSysrootForKernel_55392965())
 					continue;
 				SCE_DBG_PRINTF_LEVEL(1, 0, 3391,
@@ -2222,7 +2225,7 @@ system:
 			goto next;
 notfound:
 		if (m->appPath != NULL) {
-			ret = (m->flags >> PRELOAD_ERROR_SHIFT) | 0x8002d0f0;
+			ret = (m->flags >> PRELOAD_ERROR_SHIFT) | SCE_KERNEL_ERROR_PRELOAD_FAILED;
 			SCE_PRINTF_WITH_INFO(0, 3442, "not found %s (0x%08x)\n", m->appPath, ret);
 			return ret;
 		}

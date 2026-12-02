@@ -11,6 +11,8 @@
 #include <regmgr/regmgr.h>
 #include <sysmem/sblaimgr.h>
 #include <sysmem/sysroot.h>
+#include <av_config/av_config.h>
+#include <display.h>
 
 static int avConfigHdmiLastVic = -1;
 static int avConfigHdmiInitialOutput = 1;
@@ -178,7 +180,7 @@ int hdmiSetOutput(int vic, unsigned int rangeMode, int flags)
 	const void *lr = __builtin_return_address(0);
 
 	if (avConfigIsHdmiAvailable() == 0)
-		return (int)0x803a0107;
+		return SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 	force = flags & 1;
 	SceKernelSuspendForDriver_4DF40893(0);
 	if (flags < 0 || (flags & 0x40000000) != 0) {
@@ -196,12 +198,12 @@ int hdmiSetOutput(int vic, unsigned int rangeMode, int flags)
 		default:
 			SceKernelSuspendForDriver_2BB92967(0);
 			SCE_DBG_ASSERT_CHECK_LR(0, 384, lr);
-			return (int)0x803a0101;
+			return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 		}
 		if (rangeMode != 3) {
 			SceKernelSuspendForDriver_2BB92967(0);
 			SCE_DBG_ASSERT_CHECK_LR(0, 391, lr);
-			return (int)0x803a0101;
+			return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 		}
 		if (flags < 0) {
 			if (avConfigHdmiLastVic != -1)
@@ -224,12 +226,12 @@ int hdmiSetOutput(int vic, unsigned int rangeMode, int flags)
 		if (vic != -1) {
 			SceKernelSuspendForDriver_2BB92967(0);
 			SCE_DBG_ASSERT_CHECK_LR(0, 400, lr);
-			return (int)0x803a0101;
+			return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 		}
 		if (rangeMode > 2) {
 			SceKernelSuspendForDriver_2BB92967(0);
 			SCE_DBG_ASSERT_CHECK_LR(0, 409, lr);
-			return (int)0x803a0101;
+			return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 		}
 		vic = avConfigHdmiLastVic;
 		if (vic == -1)
@@ -237,7 +239,7 @@ int hdmiSetOutput(int vic, unsigned int rangeMode, int flags)
 	} else {
 		SceKernelSuspendForDriver_2BB92967(0);
 		SCE_DBG_ASSERT_CHECK_LR(0, 416, lr);
-		return (int)0x803a0101;
+		return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	}
 	if (avConfigGetHdmiPowerState() == 0)
 		goto unlock;
@@ -245,7 +247,7 @@ int hdmiSetOutput(int vic, unsigned int rangeMode, int flags)
 	result = SceHdmiForDriver_8EB0FD9C(&monitor);
 	if (result != 0) {
 		valid = 0;
-		if (result == (int)0x8037000d)
+		if (result == SCE_HDMI_ERROR_STATUS)
 			force = 1;
 	} else {
 		valid = 1;
@@ -293,7 +295,7 @@ int hdmiSetOutput(int vic, unsigned int rangeMode, int flags)
 selectMode:
 	if (valid == 0) {
 		SceKernelSuspendForDriver_2BB92967(0);
-		return (int)0x803a0107;
+		return SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 	}
 	switch (vic) {
 	case 0x8300:
@@ -344,11 +346,11 @@ selectRange:
 		fullRange = 0;
 	else {
 		SCE_DBG_ASSERT_CHECK_LR(0, 567, lr);
-		return (int)0x803a0101;
+		return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	}
 	resolution.size = sizeof(resolution);
 	result = sceDisplayGetResolutionInfoInternal(1, &resolution);
-	if (result != (int)0x80290009) {
+	if (result != SCE_DISPLAY_ERROR_NO_OUTPUT_SIGNAL) {
 		if (result < 0) {
 			SCE_DBG_ASSERT_CHECK_LR(0, 578, lr);
 			resolution.vic = 0xffff;
@@ -461,9 +463,9 @@ int avConfigSetHdmiScalingRatio(const AvConfigScalingRatio *ratio)
 	int result;
 
 	if (ratio == NULL)
-		return (int)0x803a0102;
+		return SCE_AVCONFIG_ERROR_COPY_FAILED;
 	if (ratio->size > sizeof(*ratio))
-		return (int)0x803a0101;
+		return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	scale = (float)ratio->ratio / 1000000000.0f;
 	result = SceDisplayForDriver_EB390A76(scale, 1, 0, 1);
 	if (result >= 0)
@@ -476,9 +478,9 @@ int avConfigGetHdmiScalingRatio(AvConfigScalingRatio *ratio)
 	int value, result;
 
 	if (ratio == NULL)
-		return (int)0x803a0102;
+		return SCE_AVCONFIG_ERROR_COPY_FAILED;
 	if (ratio->size > sizeof(*ratio))
-		return (int)0x803a0101;
+		return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	result = sceRegMgrGetKeyInt(avConfigDisplayCategory,
 			avConfigHdmiScalingRatioKey, &value);
 	if (result != 0 || (SceUInt32)value - 800000000u > 400000000u)
@@ -494,11 +496,11 @@ int avConfigGetMonitorInfo(AvConfigMonitorInfo *info)
 	SceUInt8 blockCount;
 
 	if (info == NULL)
-		return (int)0x803a0102;
+		return SCE_AVCONFIG_ERROR_COPY_FAILED;
 	if (info->size > sizeof(*info))
-		return (int)0x803a0101;
+		return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	if (avConfigHdmiMonitorValid == 0)
-		return (int)0x803a010a;
+		return SCE_AVCONFIG_ERROR_NO_MONITOR_INFO;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigHdmiMonitorLock);
 	__builtin_memcpy(info->productId, avConfigHdmiMonitor.productId,
 			sizeof(info->productId));
@@ -521,9 +523,9 @@ int avConfigGetMonitorInfo(AvConfigMonitorInfo *info)
 int avConfigGetCecInfo(CecStatistics *statistics)
 {
 	if (statistics == NULL)
-		return (int)0x803a0102;
+		return SCE_AVCONFIG_ERROR_COPY_FAILED;
 	if (statistics->size > sizeof(*statistics))
-		return (int)0x803a0101;
+		return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	return SceHdmiForDriver_93AA48AC(statistics);
 }
 
@@ -546,7 +548,7 @@ int avConfigHdmiConfigureCec(void)
 	else if (enabled == 0)
 		return 0;
 	result = sceHdmiCecEnableCec();
-	if (result == (int)0x8037000e)
+	if (result == SCE_HDMI_ERROR_CEC_UNSUPPORTED)
 		return 0;
 	return result;
 }

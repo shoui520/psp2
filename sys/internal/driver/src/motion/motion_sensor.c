@@ -4,6 +4,7 @@
 #include <threadmgr/threadmgr.h>
 #include <clockgen/clockgen.h>
 #include <string.h>
+#include <motion/motion_dev.h>
 
 typedef struct MotionSensorFifoSample {
 	uint8_t accel[3][2];
@@ -232,7 +233,7 @@ int motionInitializeSensor(void)
 	}
 failed:
 	motionSensorTransfer.state.flags &= 0xfe;
-	return (int)0x80360006U;
+	return MOTION_ERROR_NOT_READY;
 }
 
 int motionGetSensorStatus(uint32_t *status)
@@ -655,7 +656,7 @@ int motionSensorThread(SceSize args, void *argp)
 						uint32_t offset = 12;
 
 						if ((uint32_t)(remaining + 12) > 512)
-							result = (int)0x80360106U;
+							result = MOTION_ERROR_CALIB_TOO_LARGE;
 						else {
 							buffer->size = remaining + 12;
 							buffer->received = 12;
@@ -676,7 +677,7 @@ int motionSensorThread(SceSize args, void *argp)
 					}
 				}
 			} else
-				result = (int)0x80360001U;
+				result = MOTION_ERROR_INVALID_ARG;
 			if (completion != NULL)
 				completion(result, NULL);
 		}
@@ -738,7 +739,7 @@ int motionSensorThread(SceSize args, void *argp)
 			SceMotionDevData *data = motionSensorWorker.samples;
 
 			if (data == NULL) {
-				result = (int)0x80360001U;
+				result = MOTION_ERROR_INVALID_ARG;
 				goto samples_complete;
 			}
 			memset(data, 0, sizeof(*data));
@@ -825,7 +826,7 @@ int motionInitializeDirect(void)
 int motionQueueDirectDeviceInfo(SceMotionDevDeviceInfo *info, void (*completion)(int result, void *arg))
 {
 	if (completion == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionSensorWorker.completion = completion;
 	motionSensorWorker.deviceInfo = info;
 	return sceKernelSetEventFlag(motionSensorWorker.event, 1);
@@ -834,7 +835,7 @@ int motionQueueDirectDeviceInfo(SceMotionDevDeviceInfo *info, void (*completion)
 int motionQueueDirectCalibration(uint32_t slot, MotionCalibrationBuffer *buffer, void (*completion)(int result, void *arg))
 {
 	if (completion == NULL || buffer == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionSensorWorker.completion = completion;
 	motionSensorWorker.calibration = buffer;
 	motionSensorWorker.calibrationSlot = slot;
@@ -844,7 +845,7 @@ int motionQueueDirectCalibration(uint32_t slot, MotionCalibrationBuffer *buffer,
 int motionQueueDirectCommand(uint32_t command, void (*completion)(int result, void *arg))
 {
 	if (completion == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionSensorWorker.completion = completion;
 	motionSensorWorker.command = command;
 	return sceKernelSetEventFlag(motionSensorWorker.event, 2);
@@ -853,7 +854,7 @@ int motionQueueDirectCommand(uint32_t command, void (*completion)(int result, vo
 int motionQueueDirectSamples(SceMotionDevData *data, uint32_t mode, void (*completion)(int result, void *arg))
 {
 	if (completion == NULL || data == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionSensorWorker.completion = completion;
 	motionSensorWorker.samples = data;
 	motionSensorWorker.mode = mode;
@@ -863,7 +864,7 @@ int motionQueueDirectSamples(SceMotionDevData *data, uint32_t mode, void (*compl
 int motionQueueDirectStart(uint32_t mode, void (*completion)(int result, void *arg))
 {
 	if (completion == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionSensorWorker.completion = completion;
 	motionSensorWorker.mode = mode;
 	return sceKernelSetEventFlag(motionSensorWorker.event, 8);
@@ -872,7 +873,7 @@ int motionQueueDirectStart(uint32_t mode, void (*completion)(int result, void *a
 int motionQueueDirectStop(void (*completion)(int result, void *arg))
 {
 	if (completion == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionSensorWorker.completion = completion;
 	motionSensorWorker.mode = 3;
 	return sceKernelSetEventFlag(motionSensorWorker.event, 16);
@@ -881,7 +882,7 @@ int motionQueueDirectStop(void (*completion)(int result, void *arg))
 int motionQueueDirectSuspend(void (*completion)(int result, void *arg))
 {
 	if (completion == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionSensorWorker.completion = completion;
 	motionSensorWorker.mode = 3;
 	return sceKernelSetEventFlag(motionSensorWorker.event, 32);
@@ -890,7 +891,7 @@ int motionQueueDirectSuspend(void (*completion)(int result, void *arg))
 int motionQueueDirectResume(void (*completion)(int result, void *arg))
 {
 	if (completion == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	motionSensorWorker.completion = completion;
 	return sceKernelSetEventFlag(motionSensorWorker.event, 64);
 }

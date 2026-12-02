@@ -10,6 +10,7 @@
 #include <sysmem/suspend.h>
 #include <threadmgr/threadmgr.h>
 #include <stddef.h>
+#include <av_config/av_config.h>
 
 int avConfigSetEventFlag(unsigned int bits)
 {
@@ -49,7 +50,7 @@ void avConfigGetVolumeControlState(int *mode, int *muted)
 int avConfigConvertBtVolume(unsigned int volume, unsigned int *converted)
 {
 	if (volume > 127)
-		return (int)0x803a0103;
+		return SCE_AVCONFIG_ERROR_OUT_OF_RANGE;
 	*converted = (30 * volume + 63) / 127;
 	return 0;
 }
@@ -83,7 +84,7 @@ int avConfigGetHdmiPowerState(void)
 int avConfigWriteMasterVolume(unsigned int volume)
 {
 	if (volume > 30)
-		return (int)0x803a0103;
+		return SCE_AVCONFIG_ERROR_OUT_OF_RANGE;
 	return sceRegMgrSetKeyInt(avConfigMasterVolumeCategory, avConfigMasterVolumeKey, volume);
 }
 
@@ -93,7 +94,7 @@ int avConfigReadMasterVolume(int *volume)
 	int result;
 
 	if (volume == NULL)
-		return (int)0x803a0101;
+		return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	result = sceRegMgrGetKeyInt(avConfigMasterVolumeCategory, avConfigMasterVolumeKey, &value);
 	if (result == 0 && value <= 30)
 		*volume = value;
@@ -134,7 +135,7 @@ int avConfigSetDimmingInterval(unsigned int interval)
 	SceKernelIntrStatus intr;
 
 	if (SceSblAIMgrForDriver_71608CA3() == 0)
-		return (int)0x803a0109;
+		return SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigConfiguration.lock);
 	avConfigConfiguration.settings.dimmingInterval = interval;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
@@ -148,7 +149,7 @@ int avConfigSetDisplayColorSpaceMode(int mode)
 	int result;
 
 	if (SceSblAIMgrForDriver_71608CA3() != 0)
-		return (int)0x803a0109;
+		return SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigConfiguration.lock);
 	avConfigConfiguration.settings.colorSpaceMode = mode;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
@@ -170,7 +171,7 @@ int avConfigSetRoutingVolume(int volume)
 
 	avConfigGetVolumeControlState(&mode, &muted);
 	if ((unsigned int)(mode - 1) > 1)
-		return (int)0x803a0105;
+		return SCE_AVCONFIG_ERROR_INVALID_VOLUME;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigConfiguration.lock);
 	if (mode == 1)
 		avConfigConfiguration.settings.systemVolume = volume;
@@ -184,9 +185,9 @@ int avConfigSetRoutingVolume(int volume)
 int avConfigApplyHdmiScalingRatio(const AvConfigScalingRatio *ratio)
 {
 	if (avConfigIsHdmiAvailable() == 0)
-		return (int)0x803a0107;
+		return SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 	if (SceSblAIMgrForDriver_71608CA3() != 0)
 		return avConfigSetHdmiScalingRatio(ratio);
-	return (int)0x803a0109;
+	return SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 }
 

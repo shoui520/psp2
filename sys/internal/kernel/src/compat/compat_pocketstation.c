@@ -6,6 +6,7 @@
 #include <sysmem/sysmem.h>
 #include <compat/compat.h>
 #include "compat_internal.h"
+#include <sceerror.h>
 
 int sceCompatIsPocketStationTitle(const char *titleId)
 {
@@ -19,12 +20,12 @@ int sceCompatIsPocketStationTitle(const char *titleId)
 			sizeof(localTitleId));
 		if (result >= 0) {
 			if (localTitleId[9] != 0)
-				return (int)0x80010016;
+				return SCE_ERROR_ERRNO_EINVAL;
 			result = compatIsPocketStationTitle(localTitleId);
 		}
 		sceSyscallLeave(syscall);
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }

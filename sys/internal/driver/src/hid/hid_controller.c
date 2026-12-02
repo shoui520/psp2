@@ -3,20 +3,20 @@
 
 int SceHidForDriver_480D225F(SceUID *handles, int maxCount)
 {
-	return (int)0x803B0004;
+	return SCE_HID_ERROR_NOT_SUPPORTED;
 }
 
 int sceHidControllerEnumerate(SceUID *handles, int maxCount)
 {
-	return (int)0x803B0004;
+	return SCE_HID_ERROR_NOT_SUPPORTED;
 }
 
 int SceHidForDriver_F7470359(SceUID handle, void *reports, int count)
 {
-	return (int)0x803B0004;
+	return SCE_HID_ERROR_NOT_SUPPORTED;
 }
 
 int sceHidControllerRead(SceUID handle, void *reports, int count)
 {
-	return (int)0x803B0004;
+	return SCE_HID_ERROR_NOT_SUPPORTED;
 }

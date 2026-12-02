@@ -18,6 +18,17 @@ extern "C" {
 #define SCE_SBL_ERROR_MISMATCH			0x800f0027	/* a hash differs */
 #define SCE_SBL_ERROR_BAD_VERSION		0x800f0037
 
+/* SceSblQafMgr, SceSblDmac5 and portability errors (names unknown; low byte follows errno/SBL) */
+#define SCE_SBL_ERROR_QAF_EINVAL		(-2146498794)	/* 0x800f0716 */
+#define SCE_SBL_ERROR_QAF_NOT_PERMITTED		(-2146498779)	/* 0x800f0725 */
+#define SCE_SBL_ERROR_QAF_NOT_INITIALIZED	(-2146498778)	/* 0x800f0726 */
+#define SCE_SBL_ERROR_QAF_VERSION_MISMATCH	(-2146498768)	/* 0x800f0730 */
+#define SCE_SBL_ERROR_DMAC5_ENOENT		(-2146495230)	/* 0x800f1502 */
+#define SCE_SBL_ERROR_DMAC5_EBUSY		(-2146495216)	/* 0x800f1510 */
+#define SCE_SBL_ERROR_DMAC5_EINVAL		(-2146495210)	/* 0x800f1516 */
+#define SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS	(-2146495192)	/* 0x800f1528 */
+#define SCE_SBL_ERROR_PORTABILITY_EINVAL	(-2146494698)	/* 0x800f1716 */
+
 /*
  * The console's identifiers (the henkaku wiki's names; no Sony name found). The console ID
  * (IDPS) leads with the PS code's fields; the chassis check's top six bits are its factory code.

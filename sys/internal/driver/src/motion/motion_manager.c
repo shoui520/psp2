@@ -10,6 +10,7 @@
 #include <syscon/syscon.h>
 #include <sysmem/sysevent.h>
 #include <sysmem/sysmem.h>
+#include <motion/motion_dev.h>
 
 static SceMotionDevData motionRingSamples[MOTION_RING_SAMPLES];
 static SceMotionDevData motionReadBuffer[MOTION_RING_SAMPLES];
@@ -193,12 +194,12 @@ int motionReadSamples(SceMotionDevData *data, int count, uint32_t *info,
 	int intr, i, j, k, n, skip, ret;
 
 	if (data == NULL || (unsigned int)(count - 1) >= MOTION_RING_SAMPLES)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	ret = 0;
 	if ((unsigned int)(motion.state - 1) > 1) {
 		if (motion.state == 128)
-			ret = (int)0x80360006;
+			ret = MOTION_ERROR_NOT_READY;
 		goto out;
 	}
 	overrideSampling = motion.overrideSampling != 0;
@@ -247,7 +248,7 @@ int motionReadSamples(SceMotionDevData *data, int count, uint32_t *info,
 		i = 15;
 	else {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x803600ff;
+		return MOTION_ERROR_NOT_FOUND;
 	}
 	process = &motion.processes[i];
 	if (process->stopped)
@@ -580,7 +581,7 @@ int motionCreateProcess(SceUID pid, ProcEventCreateParam *param, void *common)
 	else {
 		if (motion.processes[15].pid != -1) {
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-			return (int)0x80360005;
+			return MOTION_ERROR_NO_RESOURCE;
 		}
 		i = 15;
 	}
@@ -1470,7 +1471,7 @@ int sceMotionDevIsReady(void)
 		return 1;
 	if (motion.state != 128)
 		return 0;
-	return (int)0x80360006;
+	return MOTION_ERROR_NOT_READY;
 }
 
 int sceMotionDevGetDeviceInfo(SceMotionDevDeviceInfo *info)
@@ -1478,16 +1479,16 @@ int sceMotionDevGetDeviceInfo(SceMotionDevDeviceInfo *info)
 	int intr;
 
 	if (info == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	if ((unsigned int)motion.state - 1 > 1) {
 		if (motion.state != 128) {
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-			return (int)0x80360004;
+			return MOTION_ERROR_NOT_INITIALIZED;
 		}
 		if (motion.initState == 0) {
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-			return (int)0x80360006;
+			return MOTION_ERROR_NOT_READY;
 		}
 	}
 	*info = motion.deviceInfo;
@@ -1500,9 +1501,9 @@ int sceMotionDevGetCalibrationHeader(unsigned int block, SceMotionDevCalibration
 	int intr;
 
 	if (block > 1)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	if (header == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	if ((unsigned int)motion.state - 1 <= 1) {
 		*header = motion.calibrationHeaders[block];
@@ -1511,10 +1512,10 @@ int sceMotionDevGetCalibrationHeader(unsigned int block, SceMotionDevCalibration
 	}
 	if (motion.state == 128) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x80360006;
+		return MOTION_ERROR_NOT_READY;
 	}
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-	return (int)0x80360004;
+	return MOTION_ERROR_NOT_INITIALIZED;
 }
 
 int sceMotionDevGetCalibrationData(unsigned int block, SceMotionDevCalibrationData *data,
@@ -1524,9 +1525,9 @@ int sceMotionDevGetCalibrationData(unsigned int block, SceMotionDevCalibrationDa
 	int intr;
 
 	if (block > 1)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	if (data == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	if ((unsigned int)motion.state - 1 <= 1) {
 		available = motion.calibrationHeaders[block].recordCount;
@@ -1539,10 +1540,10 @@ int sceMotionDevGetCalibrationData(unsigned int block, SceMotionDevCalibrationDa
 	}
 	if (motion.state == 128) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x80360006;
+		return MOTION_ERROR_NOT_READY;
 	}
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-	return (int)0x80360004;
+	return MOTION_ERROR_NOT_INITIALIZED;
 }
 
 int sceMotionDevRead(SceMotionDevData *data, int count, unsigned int *info)
@@ -1571,15 +1572,15 @@ int sceMotionDevSetSamplingMode(unsigned int mode)
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	if ((unsigned int)motion.state - 1 > 1) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x80360004;
+		return MOTION_ERROR_NOT_INITIALIZED;
 	}
 	if (motion.state != 2) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x80360003;
+		return MOTION_ERROR_BUSY;
 	}
 	if (motionBusy != 0) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x80360003;
+		return MOTION_ERROR_BUSY;
 	}
 	motionBusy = 1;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
@@ -1597,10 +1598,10 @@ int sceMotionDevSamplingStart(void)
 	if ((unsigned int)motion.state - 1 > 1) {
 		if (motion.state == 128) {
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-			return (int)0x80360006;
+			return MOTION_ERROR_NOT_READY;
 		}
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x80360004;
+		return MOTION_ERROR_NOT_INITIALIZED;
 	}
 	pid = sceKernelGetProcessId();
 	if (motion.processes[0].pid == pid)
@@ -1637,7 +1638,7 @@ int sceMotionDevSamplingStart(void)
 		i = 15;
 	else {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x803600ff;
+		return MOTION_ERROR_NOT_FOUND;
 	}
 	process = &motion.processes[i];
 	if ((process->sampling & 1) != 0) {
@@ -1761,7 +1762,7 @@ int motionMagnSamplingStart(void)
 			i = 15;
 		else {
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-			return (int)0x803600ff;
+			return MOTION_ERROR_NOT_FOUND;
 		}
 		process = &motion.processes[i];
 		if ((process->sampling & 2) == 0)
@@ -1771,10 +1772,10 @@ int motionMagnSamplingStart(void)
 	}
 	if (motion.state == 128) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x80360006;
+		return MOTION_ERROR_NOT_READY;
 	}
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-	return (int)0x80360004;
+	return MOTION_ERROR_NOT_INITIALIZED;
 }
 
 int motionMagnSamplingStop(void)
@@ -1829,7 +1830,7 @@ int motionUpdateMagnCalibData(const SceMotionDevMagnCalibData *data, uint32_t *t
 	int intr, group, value, axis;
 
 	if (tag == NULL || data == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	for (group = 0; group < 2; group++)
 		for (value = 0; value < 2; value++)
@@ -1847,9 +1848,9 @@ int motionGetCurrentMagnCalibData(SceMotionDevMagnCalibData *data)
 	int intr, group, value, axis;
 
 	if (data == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	if (motion.currentMagnCalibration.generation == 0)
-		return (int)0x80360105;
+		return MOTION_ERROR_NO_MAGN_CALIB;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	data->generation = motion.currentMagnCalibration.generation;
 	for (value = 0; value < 2; value++)
@@ -1866,7 +1867,7 @@ int motionGetFactoryMagnCalibData(SceMotionDevMagnCalibData *data)
 	int intr, group, value, axis;
 
 	if (data == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	data->generation = motion.factoryMagnCalibration.generation;
 	for (value = 0; value < 2; value++)
@@ -1893,7 +1894,7 @@ int motionGetCurrentMagnStabilityLevel(uint32_t *level)
 	int intr;
 
 	if (level == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	*level = motion.magnStabilityLevel;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
@@ -1905,7 +1906,7 @@ int motionGetGyroCalibData(SceMotionDevGyroCalibData *data)
 	int intr;
 
 	if (data == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	memcpy(data, &motion.gyroCalibration, sizeof(*data));
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
@@ -1917,7 +1918,7 @@ int motionGetAccCalibData(SceMotionDevAccCalibData *data)
 	int intr;
 
 	if (data == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	memcpy(data, &motion.accCalibration, sizeof(*data));
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
@@ -1929,7 +1930,7 @@ int motionGetGyroBias(SceMotionDevGyroBiasData *bias)
 	int intr;
 
 	if (bias == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	*bias = motion.gyroBias;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
@@ -1941,7 +1942,7 @@ int motionGetDeviceLocation(SceMotionDevDeviceLocation *location)
 	int intr;
 
 	if (location == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	*location = motion.deviceLocation;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
@@ -1953,7 +1954,7 @@ uint32_t motionGetMeasMode(uint8_t *mode)
 	uint32_t result;
 
 	if (mode == NULL)
-		return 0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	result = motion.mode;
 	if (result != 0) {
 		if (result == 1)
@@ -1991,7 +1992,7 @@ int SceMotionDevForDriver_3CD0CE14(SceUID *owner)
 	int intr;
 
 	if (owner == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	*owner = motion.owner;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
@@ -2078,7 +2079,7 @@ int sceMotionDevUpdateRestart(void)
 	SceKernelSuspendForDriver_4DF40893(0);
 	if (motion.state != 4) {
 		SceKernelSuspendForDriver_2BB92967(0);
-		return (int)0x80360002;
+		return MOTION_ERROR_NOT_PERMITTED;
 	}
 	if (motion.calibrationRecords[0] != NULL) {
 		motion.calibrationHeaders[0] = (SceMotionDevCalibrationHeader){0};
@@ -2096,7 +2097,7 @@ int sceMotionDevUpdateRestart(void)
 	SceThreadmgrForDriver_C58DF384("SceMotionAlarm5", 80000, motionInitializeTimer, NULL);
 	result = sceKernelWaitEventFlag(motionUpdate.event, 2, 5, NULL, &timeout);
 	if (result >= 0 && motion.state == 128)
-		result = (int)0x80360006;
+		result = MOTION_ERROR_NOT_READY;
 	if (motionUpdate.event != -1) {
 		sceKernelDeleteEventFlag(motionUpdate.event);
 		motionUpdate.event = -1;
@@ -2112,22 +2113,22 @@ int sceMotionDevUpdateSendCommand(
 	int intr, result;
 
 	if (request == NULL || completion == NULL || response == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	if ((int8_t)request->type >= 0)
-		return (int)0x80360002;
+		return MOTION_ERROR_NOT_PERMITTED;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	if (motion.state != 4) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x80360002;
+		return MOTION_ERROR_NOT_PERMITTED;
 	}
 	if (motionBusy != 0) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x80360003;
+		return MOTION_ERROR_BUSY;
 	}
 	if ((uint8_t)(request->type + 123) <= 2 &&
 	    (motion.deviceInfo.hardwareInfo >> 8) == 0) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x80360104;
+		return MOTION_ERROR_REQUEST_BUSY;
 	}
 	motionUpdate.response = response;
 	motionUpdate.arg = arg;
@@ -2148,11 +2149,11 @@ int SceMotionDevForDriver_DB89D1BF(
 	int intr, result;
 
 	if (request == NULL || completion == NULL || response == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	if (motion.state != 2 || motionPacket.completion != NULL || motionBusy != 0) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-		return (int)0x80360003;
+		return MOTION_ERROR_BUSY;
 	}
 	motionPacket.completion = completion;
 	motionPacket.request = request;
@@ -2170,9 +2171,9 @@ int SceMotionDevForDriver_DB89D1BF(
 int SceMotionDevForDriver_FE6ECA41(uint32_t *available)
 {
 	if (available == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	if ((unsigned int)motion.state - 1 > 1)
-		return (int)0x80360004;
+		return MOTION_ERROR_NOT_INITIALIZED;
 	*available = 1;
 	return 0;
 }
@@ -2186,7 +2187,7 @@ int SceMotionDevForDriver_85E3C678(void)
 		return motionPowerOn(0);
 	}
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-	return (int)0x80360003;
+	return MOTION_ERROR_BUSY;
 }
 
 int SceMotionDevForDriver_031AF7A1(void)
@@ -2198,7 +2199,7 @@ int SceMotionDevForDriver_031AF7A1(void)
 		return motionSuspendDevice();
 	}
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);
-	return (int)0x80360003;
+	return MOTION_ERROR_BUSY;
 }
 
 int sceMotionDevGetEvaInfo(void *statistics)
@@ -2206,7 +2207,7 @@ int sceMotionDevGetEvaInfo(void *statistics)
 	int intr, result;
 
 	if (statistics == NULL)
-		return (int)0x80360001;
+		return MOTION_ERROR_INVALID_ARG;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&motion.lock);
 	result = motionGetDeviceStatistics(statistics);
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&motion.lock, intr);

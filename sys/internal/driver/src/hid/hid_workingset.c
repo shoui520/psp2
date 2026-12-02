@@ -26,7 +26,7 @@ int processResumeStart(SceUID pid, int eventType,
 	case 0x40000:
 		link = hidProcessHead.link.next;
 		if (link == NULL || hidProcessHead.link.prev == NULL)
-			return (int)0x803b0005;
+			return SCE_HID_ERROR_INVALID_STATE;
 		while (link != &hidProcessHead.link) {
 			entry = (HidProcessLink *)link;
 			process = entry->process;
@@ -42,7 +42,7 @@ int processResumeStart(SceUID pid, int eventType,
 		}
 		link = hidProcessHead.link.next;
 		if (link == NULL || hidProcessHead.link.prev == NULL)
-			return (int)0x803b0005;
+			return SCE_HID_ERROR_INVALID_STATE;
 		while (link != &hidProcessHead.link) {
 			entry = (HidProcessLink *)link;
 			process = entry->process;
@@ -56,7 +56,7 @@ int processResumeStart(SceUID pid, int eventType,
 			}
 			link = link->next;
 		}
-		return (int)0x803b0006;
+		return SCE_HID_ERROR_PROCESS_NOT_FOUND;
 	case 0x20000:
 		link = hidProcessHead.link.next;
 		if (link != NULL && hidProcessHead.link.prev != NULL) {

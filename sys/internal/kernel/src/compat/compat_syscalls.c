@@ -8,6 +8,8 @@
 #include <sysmem/sysmem.h>
 #include <rtc/rtc.h>
 #include "compat_internal.h"
+#include <kernel/error.h>
+#include <sceerror.h>
 
 extern unsigned char gCompatActivationReadBuffer[2048];
 extern char gCompatTitleListBuffer[100];
@@ -24,7 +26,7 @@ int sceCompatCache(int mode, void *addr, SceSize size)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatAllocCdramWithHole(SceCompatCdram *cdram)
@@ -43,7 +45,7 @@ int sceCompatAllocCdramWithHole(SceCompatCdram *cdram)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatFrameBufferInit(void *framebuffer)
@@ -58,7 +60,7 @@ int sceCompatFrameBufferInit(void *framebuffer)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatIdStorageLookup(short leaf, unsigned int offset, void *buffer,
@@ -75,7 +77,7 @@ int sceCompatIdStorageLookup(short leaf, unsigned int offset, void *buffer,
 		if (offset >= sizeof(localBuffer) ||
 		    size + offset > sizeof(localBuffer)) {
 			sceSyscallLeave(syscall);
-			return (int)0x8002000b;
+			return SCE_KERNEL_ERROR_ILLEGAL_SIZE;
 		}
 		result = compatIdStorageLookup(leaf, offset, localBuffer, size);
 		if (result >= 0)
@@ -84,7 +86,7 @@ int sceCompatIdStorageLookup(short leaf, unsigned int offset, void *buffer,
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatReadShared32(int location, int *value)
@@ -103,7 +105,7 @@ int sceCompatReadShared32(int location, int *value)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatWriteSharedCtrl(SceCtrlDataPsp *pad_data)
@@ -122,7 +124,7 @@ int sceCompatWriteSharedCtrl(SceCtrlDataPsp *pad_data)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatWriteShared32(int location, int value)
@@ -137,7 +139,7 @@ int sceCompatWriteShared32(int location, int value)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatSetDisplayConfig(int resolution, int colorSpaceMode)
@@ -152,7 +154,7 @@ int sceCompatSetDisplayConfig(int resolution, int colorSpaceMode)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatGetPeripheralState(int mode)
@@ -167,7 +169,7 @@ int sceCompatGetPeripheralState(int mode)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatDatRead(int index, unsigned int offset, void *buffer,
@@ -181,11 +183,11 @@ int sceCompatDatRead(int index, unsigned int offset, void *buffer,
 	syscall = sceSyscallEnter();
 	if (SceSblACMgrForDriver_FD00C72A(0) != 1) {
 		sceSyscallLeave(syscall);
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	}
 	if (index != 0) {
 		sceSyscallLeave(syscall);
-		return (int)0x80000100;
+		return SCE_ERROR_INVALID_ID;
 	}
 	if (size <= sizeof(SceNpDrmActivationData) &&
 	    offset < sizeof(SceNpDrmActivationData) &&
@@ -210,7 +212,7 @@ int sceCompatDatRead(int index, unsigned int offset, void *buffer,
 		} while (size != 0);
 	} else {
 		sceSyscallLeave(syscall);
-		return (int)0x8002000b;
+		return SCE_KERNEL_ERROR_ILLEGAL_SIZE;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -228,7 +230,7 @@ int sceCompatGetPspSystemSoftwareVersion(void)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatSuspendResume(int mode)
@@ -243,7 +245,7 @@ int sceCompatSuspendResume(int mode)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatGetDevInf(SceIoDevInfo *info)
@@ -262,7 +264,7 @@ int sceCompatGetDevInf(SceIoDevInfo *info)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatGetStatus(void)
@@ -277,7 +279,7 @@ int sceCompatGetStatus(void)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatSetRif(const char *rif)
@@ -295,7 +297,7 @@ int sceCompatSetRif(const char *rif)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatLCDCSync(void)
@@ -310,7 +312,7 @@ int sceCompatLCDCSync(void)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatSetSuspendSema(SceUID semaid1, SceUID semaid2)
@@ -325,7 +327,7 @@ int sceCompatSetSuspendSema(SceUID semaid1, SceUID semaid2)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatGetUpdateState(void)
@@ -340,7 +342,7 @@ int sceCompatGetUpdateState(void)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatSetUpdateState(int state)
@@ -356,7 +358,7 @@ int sceCompatSetUpdateState(int state)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatGetCurrentSecureTick(SceRtcTick *tick)
@@ -375,7 +377,7 @@ int sceCompatGetCurrentSecureTick(SceRtcTick *tick)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatGetTitleList(void *buf, SceSize length)
@@ -387,7 +389,7 @@ int sceCompatGetTitleList(void *buf, SceSize length)
 	if (sceSblACMgrIsSystemProgram(0) == 1) {
 		if (length != sizeof(gCompatTitleListBuffer)) {
 			sceSyscallLeave(syscall);
-			return (int)0x8002000b;
+			return SCE_KERNEL_ERROR_ILLEGAL_SIZE;
 		}
 		result = compatGetTitleListForVsh(gCompatTitleListBuffer, length);
 		if (result == 0)
@@ -397,7 +399,7 @@ int sceCompatGetTitleList(void *buf, SceSize length)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatAvailableColorSpaceSetting(void)
@@ -412,7 +414,7 @@ int sceCompatAvailableColorSpaceSetting(void)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }
 
 int sceCompatCheckPocketStation(void)
@@ -427,5 +429,5 @@ int sceCompatCheckPocketStation(void)
 		return result;
 	}
 	sceSyscallLeave(syscall);
-	return (int)0x80010058;
+	return SCE_ERROR_ERRNO_ENOSYS;
 }

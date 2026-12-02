@@ -3,6 +3,7 @@
  */
 
 #include "modulemgr_internal.h"
+#include <sceerror.h>
 
 BootimageFS *g_bootimage;
 
@@ -26,7 +27,7 @@ SceUID BootimageOpen(const char *path)
 	int i, n;
 
 	if (fs == NULL || (n = fs->table.count) <= 0)
-		return 0x80010002;	/* ENOENT */
+		return SCE_ERROR_ERRNO_ENOENT;	/* ENOENT */
 	ent = fs->table.entry;
 	for (i = 0; i < n; i++) {
 		if (strncmp(path, ent[i].name, 0xff) == 0) {
@@ -34,7 +35,7 @@ SceUID BootimageOpen(const char *path)
 			return BOOTIMAGE_FD;
 		}
 	}
-	return 0x80010002;
+	return SCE_ERROR_ERRNO_ENOENT;
 }
 
 int sceLoadcoreIoClose(SceUID fd)

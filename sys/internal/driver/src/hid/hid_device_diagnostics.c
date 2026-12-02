@@ -1,6 +1,7 @@
 /* Descriptive filename; no Sony debug source record names this service. */
 #include "hid_internal.h"
 #include <string.h>
+#include <kernel/error.h>
 
 extern HidDevice *hidDevices[8];
 
@@ -12,7 +13,7 @@ int hidDumpDevices(void *buffer, SceSize size, SceUInt32 *count)
 	int total = 0, index, collectionIndex, outputIndex;
 
 	if (size >= sizeof(*output) && buffer == NULL) {
-		total = (int)0x80020005;
+		total = SCE_KERNEL_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 #define COUNT_DEVICE(number) do { \

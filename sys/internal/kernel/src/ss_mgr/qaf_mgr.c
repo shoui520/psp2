@@ -9,6 +9,7 @@
 #include <kernel_boot_loader/kbl_param.h>
 #include <syscon/syscon.h>
 #include <sm_comm/sm_comm.h>
+#include <ss_mgr/ss_mgr.h>
 
 uint32_t qafInitialized;
 SsMgrQaFlags qaFlags;
@@ -39,9 +40,9 @@ SS_MGR_QAF(SceSblSsMgrForKernel_83D254FF)
 int SceSblSsMgrForKernel_83D254FF(void *flags)
 {
 	if (!flags)
-		return (int)0x800f0716;
+		return SCE_SBL_ERROR_QAF_EINVAL;
 	if (!qafInitialized)
-		return (int)0x800f0726;
+		return SCE_SBL_ERROR_QAF_NOT_INITIALIZED;
 	__builtin_memcpy(flags, &qaFlags, sizeof(qaFlags));
 	return 0;
 }
@@ -376,7 +377,7 @@ __attribute__((noinline)) int qafUpdateNvsVersion(unsigned int version, int chec
 	}
 	if (checkVersion && qafReadSecureNvs(0x15, &record) == 0 &&
 	    record.version > version) {
-		result = 0x800f0730;
+		result = SCE_SBL_ERROR_QAF_VERSION_MISMATCH;
 	} else {
 		record = (QafNvsVersionRecord) { 0 };
 		record.version = version;
@@ -497,7 +498,7 @@ __attribute__((noinline)) int sceSblQafManagerCheckFlag(void)
 	if (!((qafGetCachedSysconFlag() != 0 &&
 	       (sysconVersion & 0xffffff) >= 0x3600) ||
 	      (qafGetCachedSysconFlag() == 0 && baryonVersion > 0x90902)))
-		return (int)0x800f0725;
+		return SCE_SBL_ERROR_QAF_NOT_PERMITTED;
 	data = 0;
 	SceKernelSuspendForDriver_4DF40893(0);
 	ret = qafLoadSecureModule("os0:sm/qaf_sm.self");
@@ -507,7 +508,7 @@ __attribute__((noinline)) int sceSblQafManagerCheckFlag(void)
 	}
 	result = qafReadNvsFlags(&data, &flags.value);
 	if (result == 0 && (flags.lowByte & 2))
-		result = (int)0x800f0726;
+		result = SCE_SBL_ERROR_QAF_NOT_INITIALIZED;
 	stopResult = qafStopSecureModule();
 	SceKernelSuspendForDriver_2BB92967(0);
 	return stopResult != 0 ? stopResult : result;
@@ -534,21 +535,21 @@ static inline __attribute__((always_inline)) int qafSupportsNvsFlag(void)
 __attribute__((noinline)) int sceSblQafManagerSetFlag(void)
 {
 	if (!qafSupportsNvsFlag())
-		return (int)0x800f0725;
+		return SCE_SBL_ERROR_QAF_NOT_PERMITTED;
 	return qafSetNvsFlag(1);
 }
 
 __attribute__((noinline)) int sceSblQafManagerUpdateQaFlagVersion(unsigned int version)
 {
 	if (!qafSupportsNvsFlag())
-		return (int)0x800f0725;
+		return SCE_SBL_ERROR_QAF_NOT_PERMITTED;
 	return qafUpdateNvsVersion(version, 1);
 }
 
 __attribute__((noinline)) int sceSblQafManagerSetQaFlagVersion(unsigned int version)
 {
 	if (!qafSupportsNvsFlag())
-		return (int)0x800f0725;
+		return SCE_SBL_ERROR_QAF_NOT_PERMITTED;
 	return qafUpdateNvsVersion(version, 0);
 }
 
@@ -659,7 +660,7 @@ __attribute__((noinline)) int qafInvokeTokenService(void *token, unsigned int se
 	int ret;
 
 	if (service - 12 > 1)
-		return (int)0x800f0716;
+		return SCE_SBL_ERROR_QAF_EINVAL;
 	memcpy(buffer, token, sizeof(buffer));
 	ret = sceSblSmCommCallFunc(qafSmId, service,
 		&serviceResult, buffer, sizeof(buffer));
@@ -678,7 +679,7 @@ int qafReadSecureNvs(unsigned int slot, QafNvsVersionRecord *record)
 	int ret;
 
 	if (slot - 1 > 0x1e)
-		return (int)0x800f0716;
+		return SCE_SBL_ERROR_QAF_EINVAL;
 	request.command = 0;
 	request.slot = slot;
 	ret = sceSblSmCommCallFunc(qafSmId, 2, &serviceResult,
@@ -710,7 +711,7 @@ int qafWriteSecureNvs(unsigned int slot, const QafNvsVersionRecord *record)
 	int ret;
 
 	if (slot - 1 > 0x1e)
-		return (int)0x800f0716;
+		return SCE_SBL_ERROR_QAF_EINVAL;
 	__builtin_memcpy(&request.record, record, sizeof(*record));
 	request.slot = slot;
 	request.command = 2;
@@ -813,7 +814,7 @@ __attribute__((noinline)) int qafSetToken(const void *data)
 		if (ret != 0)
 			return ret;
 		ret = sceSblQafManagerUpdateQaFlagVersion(token->version);
-		if (ret == (int)0x800f0730)
+		if (ret == SCE_SBL_ERROR_QAF_VERSION_MISMATCH)
 			return ret;
 	}
 	if (ret != 0)

@@ -9,7 +9,7 @@
 #define MAGN_I2C_BUS	1
 #define MAGN_I2C_ADDRESS	0x18
 #define MAGN_RESET_PORT	28
-#define MAGN_ERROR_INIT	((int)0x80360006U)
+#define MAGN_ERROR_INIT	(MOTION_ERROR_NOT_READY)
 
 MotionMagnContext motionMagn;
 
@@ -192,7 +192,7 @@ int motionMagnReadSample(SceMotionDevData *data)
 	int result, attempts, index;
 
 	if (data == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	__builtin_memset(sample, 0, sizeof(sample));
 	result = motionMagn.measuring;
 	if (result == 0)
@@ -241,7 +241,7 @@ int motionMagnReadSample(SceMotionDevData *data)
 	return result;
 
 status_error:
-	result = (int)0x80360107U;
+	result = MOTION_ERROR_INVALID_DATA;
 reset:
 	sceGpioPortClear(0, MAGN_RESET_PORT);
 	sceKernelDelayThread(5);

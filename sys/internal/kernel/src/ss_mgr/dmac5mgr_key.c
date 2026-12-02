@@ -7,11 +7,12 @@
 #include <sysmem/sysmem.h>
 #include <ss_mgr/ss_mgr.h>
 #include <intrmgr/syscall.h>
+#include <sceerror.h>
 
 int __attribute__((noinline, noclone)) decKeyRingKeyUseCount(unsigned int keyRingIndex)
 {
 	if (keyRingIndex > 31)
-		return (int)0x800f1516;
+		return SCE_SBL_ERROR_DMAC5_EINVAL;
 	lockFastMutex(&dmacKeyringMutex);
 	--dmacKeyringStorage[keyRingIndex].useCount;
 	sceKernelUnlockFastMutex(&dmacKeyringMutex);
@@ -59,7 +60,7 @@ int dmac5SetExternalKey(SceKernelDmaOpDirectParam *param, const void *key,
 int dmac5ValidateReservedKey(unsigned int key, uint32_t *index)
 {
 	if (key - 28 > 3)
-		return (int)0x800f1516;
+		return SCE_SBL_ERROR_DMAC5_EINVAL;
 	*index = key;
 	return 0;
 }
@@ -75,14 +76,14 @@ int __attribute__((noinline, noclone)) dmac5SetKeySize(uint32_t *command, unsign
 			*command |= 0x300;
 			return 0;
 		}
-		return (int)0x800f1516;
+		return SCE_SBL_ERROR_DMAC5_EINVAL;
 	}
 	if (bits != 64) {
 		if (bits == 128) {
 			*command |= 0x100;
 			return 0;
 		}
-		return (int)0x800f1516;
+		return SCE_SBL_ERROR_DMAC5_EINVAL;
 	}
 	return 0;
 }
@@ -115,12 +116,12 @@ int checkKeyRingKeyExist(const void *key, unsigned int keyBits,
 		++entry;
 		if (index == 24) {
 			sceKernelUnlockFastMutex(&dmacKeyringMutex);
-			return (int)0x800f1502;
+			return SCE_SBL_ERROR_DMAC5_ENOENT;
 		}
 	}
 	if (dmacKeyringStorage[index].useCount == UINT16_MAX) {
 		sceKernelUnlockFastMutex(&dmacKeyringMutex);
-		return (int)0x800f1510;
+		return SCE_SBL_ERROR_DMAC5_EBUSY;
 	}
 	for (SceSblDmac5KeyRing *other = &dmacKeyringStorage[12];
 		other != &dmacKeyringStorage[24]; ++other) {
@@ -179,7 +180,7 @@ int setNewKeyRingKey(const void *key, unsigned int keyBits,
 			}
 			if (oldest == UINT16_MAX) {
 				sceKernelUnlockFastMutex(&dmacKeyringMutex);
-				return (int)0x800f1510;
+				return SCE_SBL_ERROR_DMAC5_EBUSY;
 			}
 			ret = sceSblAuthMgrSetDmac5Key(key, keyBits >> 3, oldest, keyId);
 			if (ret != 0) {
@@ -216,7 +217,7 @@ int setNewKeyRingKey(const void *key, unsigned int keyBits,
 int __attribute__((noinline, noclone)) dmac5ReleaseNpKey(unsigned int keyRingIndex)
 {
 	if (keyRingIndex - 12 > 11)
-		return (int)0x800f1516;
+		return SCE_SBL_ERROR_DMAC5_EINVAL;
 	return decKeyRingKeyUseCount(keyRingIndex);
 }
 
@@ -229,7 +230,7 @@ int __attribute__((noinline, noclone)) dmac5InitNpKeyContext(
 	int ret;
 
 	ret = checkKeyRingKeyExist(key, keyBits, &keyRingIndex, keyId);
-	if (ret == (int)0x800f1502)
+	if (ret == SCE_SBL_ERROR_DMAC5_ENOENT)
 		ret = setNewKeyRingKey(key, keyBits, &keyRingIndex, keyId);
 	if (__builtin_expect(ret != 0, 0))
 		return ret;
@@ -248,7 +249,7 @@ int __attribute__((noinline, noclone)) dmac5InitNpKeyContext(
 	operation = dmac5AllocOperation();
 	if (operation < 0) {
 		dmac5ReleaseNpKey(keyRingIndex);
-		return (int)0x800f1528;
+		return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 	}
 	context->operation = operation;
 	context->keyRingIndex = keyRingIndex;
@@ -325,7 +326,7 @@ int __attribute__((noinline, noclone)) sceSblDmac5HmacTransformNP(
 		if (__builtin_expect(dmac5LoadIv(&context, iv) != 0, 1) ||
 			((ret = dmac5HashCrypt(&context, src, dst, size, flags, NULL)) == 0 &&
 			(ret = dmac5StoreIv(&context, iv)) != 0))
-			ret = (int)0x800f1528;
+			ret = SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 	} else {
 		ret = dmac5HashCrypt(&context, src, dst, size, flags, NULL);
 	}
@@ -364,7 +365,7 @@ int sceSblDmac5EncDecKeyGen(SceSblDmac5EncDecParam *param, int keyId,
 
 	if (SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0) == 0) {
 		sceSyscallLeave(syscallState);
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	}
 	ret = sceKernelCopyFromUser(&local, param, sizeof(local));
 	if (ret != 0) {
@@ -391,7 +392,7 @@ int sceSblDmac5EncDecKeyGen(SceSblDmac5EncDecParam *param, int keyId,
 			break;
 		default:
 			sceSyscallLeave(syscallState);
-			return (int)0x800f1528;
+			return SCE_SBL_ERROR_DMAC5_NO_PHYSICAL_ADDRESS;
 		}
 		if (userIv == NULL)
 			goto invalid;
@@ -420,7 +421,7 @@ int sceSblDmac5EncDecKeyGen(SceSblDmac5EncDecParam *param, int keyId,
 	return ret;
 invalid:
 	sceSyscallLeave(syscallState);
-	return (int)0x800f1516;
+	return SCE_SBL_ERROR_DMAC5_EINVAL;
 }
 
 int sceSblDmac5HmacKeyGen(SceSblDmac5HashTransformParam *param, int keyId,
@@ -442,7 +443,7 @@ int sceSblDmac5HmacKeyGen(SceSblDmac5HashTransformParam *param, int keyId,
 
 	if (SceSblACMgrForKernel_sceSblACMgrIsSystemProgram(0) == 0) {
 		sceSyscallLeave(syscallState);
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	}
 	ret = sceKernelCopyFromUser(&local, param, sizeof(local));
 	if (ret != 0) {
@@ -506,5 +507,5 @@ int sceSblDmac5HmacKeyGen(SceSblDmac5HashTransformParam *param, int keyId,
 	return ret;
 invalid:
 	sceSyscallLeave(syscallState);
-	return (int)0x800f1516;
+	return SCE_SBL_ERROR_DMAC5_EINVAL;
 }

@@ -8,6 +8,15 @@
 extern "C" {
 #endif
 
+/* SceAVConfig errors (0x803a01xx; no SDK header names them) */
+#define SCE_AVCONFIG_ERROR_INVALID_PARAM	(-2143682303)	/* 0x803a0101 */
+#define SCE_AVCONFIG_ERROR_COPY_FAILED		(-2143682302)	/* 0x803a0102 */
+#define SCE_AVCONFIG_ERROR_OUT_OF_RANGE		(-2143682301)	/* 0x803a0103 */
+#define SCE_AVCONFIG_ERROR_INVALID_VOLUME	(-2143682299)	/* 0x803a0105 */
+#define SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE	(-2143682297)	/* 0x803a0107 */
+#define SCE_AVCONFIG_ERROR_NOT_SUPPORTED	(-2143682295)	/* 0x803a0109 */
+#define SCE_AVCONFIG_ERROR_NO_MONITOR_INFO	(-2143682294)	/* 0x803a010a */
+
 /*
  * Display requests: a sound-exclusive application asks for the display at a
  * priority (index); its callers pass a fifth argument, which is not read.

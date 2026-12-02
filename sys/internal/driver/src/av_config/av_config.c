@@ -31,6 +31,7 @@
 #include <iofilemgr/iofilemgr.h>
 #include <stddef.h>
 #include <string.h>
+#include <sceerror.h>
 
 #pragma weak SceHdmiForDriver_0F12364A
 
@@ -127,7 +128,7 @@ int _sceAVConfigPowerIntr(int notifyId, int notifyCount, int flags, void *userDa
 	}
 	if (flags & 0x400000) {
 		result = SceHdmiForDriver_D929E4E5();
-		if (result != (int)0x8037000e && result < 0)
+		if (result != SCE_HDMI_ERROR_CEC_UNSUPPORTED && result < 0)
 			SCE_DBG_ASSERT_CHECK_LR(0, 1404, lr);
 		result = SceHdmiForDriver_EA486A37(0);
 		if (result < 0) {
@@ -897,10 +898,10 @@ int sceAVConfigChangeReg(int setting, unsigned int value)
 {
 	SceUInt32 syscall = sceSyscallEnter();
 	SceKernelIntrStatus intr;
-	int result = (int)0x803a0101;
+	int result = SCE_AVCONFIG_ERROR_INVALID_PARAM;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1) {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 		goto out;
 	}
 	if (setting == 0) {
@@ -961,7 +962,7 @@ int sceAVConfigSetDisplayBrightness(unsigned int brightness)
 		ScePowerForDriver_43D5CE1D(brightness);
 		result = 0;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -976,11 +977,11 @@ int sceAVConfigGetDisplayMaxBrightness(unsigned int *brightness)
 	if (sceSblACMgrIsSystemProgram(0) == 1) {
 		maximum = ScePowerForDriver_D8759B55();
 		if (sceKernelCopyToUser(brightness, &maximum, sizeof(maximum)) != 0)
-			result = (int)0x803a0102;
+			result = SCE_AVCONFIG_ERROR_COPY_FAILED;
 		else
 			result = 0;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -995,11 +996,11 @@ int sceAVConfigGetAcStatus(int *online)
 	if (sceSblACMgrIsSystemProgram(0) == 1) {
 		active = scePowerIsPowerOnline() != 0;
 		if (sceKernelCopyToUser(online, &active, sizeof(active)) != 0)
-			result = (int)0x803a0102;
+			result = SCE_AVCONFIG_ERROR_COPY_FAILED;
 		else
 			result = 0;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1019,7 +1020,7 @@ int sceAVConfigSetAutoSuspend2(unsigned int interval)
 		ScePowerForDriver_6BC26FC7(2, timeout);
 		result = 0;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1035,7 +1036,7 @@ int sceAVConfigClearAutoSuspend2(void)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1) {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 		goto out;
 	}
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigConfiguration.lock);
@@ -1074,7 +1075,7 @@ int sceAVConfigSetAutoSuspend(unsigned int interval)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1) {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 		goto out;
 	}
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigConfiguration.lock);
@@ -1115,10 +1116,10 @@ int sceAVConfigSetAutoDisplayDimming(unsigned int interval)
 			ScePowerForDriver_6BC26FC7(1, (SceUInt64)interval * 1000000);
 			result = 0;
 		} else {
-			result = (int)0x803a0109;
+			result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 		}
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1132,7 +1133,7 @@ int sceAVConfigSetDisplayColorSpaceMode(int mode)
 
 	if (sceSblACMgrIsSystemProgram(0) == 1) {
 		if (SceSblAIMgrForDriver_71608CA3() != 0) {
-			result = (int)0x803a0109;
+			result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 		} else {
 			intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigConfiguration.lock);
 			avConfigConfiguration.settings.colorSpaceMode = mode;
@@ -1146,7 +1147,7 @@ int sceAVConfigSetDisplayColorSpaceMode(int mode)
 			}
 		}
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1166,9 +1167,9 @@ int sceAVConfigGetVolCtrlEnable(int *mode, int *muted, int *avls)
 		if (sceKernelCopyToUser(mode, &modeValue, sizeof(modeValue)) != 0 ||
 		    sceKernelCopyToUser(muted, &mutedValue, sizeof(mutedValue)) != 0 ||
 		    (result = sceKernelCopyToUser(avls, &avlsValue, sizeof(avlsValue))) != 0)
-			result = (int)0x803a0102;
+			result = SCE_AVCONFIG_ERROR_COPY_FAILED;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1190,9 +1191,9 @@ int sceAVConfigGetBtVol(int *notified, int *volume)
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
 		if (sceKernelCopyToUser(notified, &notifiedValue, sizeof(notifiedValue)) != 0 ||
 		    (result = sceKernelCopyToUser(volume, &volumeValue, sizeof(volumeValue))) != 0)
-			result = (int)0x803a0102;
+			result = SCE_AVCONFIG_ERROR_COPY_FAILED;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1210,11 +1211,11 @@ int sceAVConfigGetSystemVol(int *volume)
 		volumeValue = avConfigConfiguration.settings.systemVolume;
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
 		if (sceKernelCopyToUser(volume, &volumeValue, sizeof(volumeValue)) != 0)
-			result = (int)0x803a0102;
+			result = SCE_AVCONFIG_ERROR_COPY_FAILED;
 		else
 			result = 0;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1231,7 +1232,7 @@ int sceAVConfigSetSystemVol(int volume)
 	if (sceSblACMgrIsSystemProgram(0) == 1) {
 		avConfigGetVolumeControlState(&mode, &muted);
 		if ((unsigned int)(mode - 1) > 1) {
-			result = (int)0x803a0105;
+			result = SCE_AVCONFIG_ERROR_INVALID_VOLUME;
 		} else {
 			intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigConfiguration.lock);
 			if (mode == 1)
@@ -1243,7 +1244,7 @@ int sceAVConfigSetSystemVol(int volume)
 			result = 0;
 		}
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1258,7 +1259,7 @@ int sceAVConfigWriteRegSystemVol(int volume)
 		sceRegMgrSetKeyInt(avConfigSystemVolumeCategory, avConfigSystemVolumeKey, volume);
 		result = 0;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1277,7 +1278,7 @@ int sceAVConfigSendVolKey(int command)
 		avConfigSetEventFlag(1);
 		result = 0;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1297,7 +1298,7 @@ int sceAVConfigRegisterCallback(SceUID callback, SceUInt32 mask)
 			result = 0;
 		}
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1312,7 +1313,7 @@ int sceAVConfigUnRegisterCallback(void)
 		avConfigSetNotificationCallback(0, 0);
 		result = 0;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1327,7 +1328,7 @@ int sceAVConfigMuteOn(void)
 		avConfigSetEventFlag(4);
 		result = 0;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1359,7 +1360,7 @@ int sceAVConfigDisplayOn(void)
 		}
 		result = 0;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1371,11 +1372,11 @@ int sceAVConfigHdmiCecEnable(void)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1)
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	else if (avConfigIsHdmiAvailable() == 0)
-		result = (int)0x803a0107;
+		result = SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 	else if (SceSblAIMgrForDriver_71608CA3() == 0)
-		result = (int)0x803a0109;
+		result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 	else
 		result = sceHdmiCecEnableCec();
 	sceSyscallLeave(syscall);
@@ -1388,11 +1389,11 @@ int sceAVConfigHdmiCecDisable(void)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1)
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	else if (avConfigIsHdmiAvailable() == 0)
-		result = (int)0x803a0107;
+		result = SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 	else if (SceSblAIMgrForDriver_71608CA3() == 0)
-		result = (int)0x803a0109;
+		result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 	else
 		result = SceHdmiForDriver_291F000B();
 	sceSyscallLeave(syscall);
@@ -1406,15 +1407,15 @@ int sceAVConfigHdmiCecCmdOneTouchPlay(int mode)
 
 	if (sceSblACMgrIsSystemProgram(0) == 1) {
 		if (avConfigIsHdmiAvailable() == 0)
-			result = (int)0x803a0107;
+			result = SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 		else if (SceSblAIMgrForDriver_71608CA3() == 0)
-			result = (int)0x803a0109;
+			result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 		else if (mode == 2)
 			result = sceHdmiCecCmdOneTouchPlay(mode);
 		else
-			result = (int)0x803a0101;
+			result = SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1426,11 +1427,11 @@ int sceAVConfigHdmiSetResolution(int vic, int force)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1)
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	else if (avConfigIsHdmiAvailable() == 0)
-		result = (int)0x803a0107;
+		result = SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 	else if (SceSblAIMgrForDriver_71608CA3() == 0)
-		result = (int)0x803a0109;
+		result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 	else
 		result = hdmiSetOutput(vic, 3, 0x40000000 | (force == 1));
 	sceSyscallLeave(syscall);
@@ -1443,11 +1444,11 @@ int sceAVConfigHdmiSetRgbRangeMode(unsigned int mode)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1)
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	else if (avConfigIsHdmiAvailable() == 0)
-		result = (int)0x803a0107;
+		result = SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 	else if (SceSblAIMgrForDriver_71608CA3() == 0)
-		result = (int)0x803a0109;
+		result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 	else
 		result = hdmiSetOutput(-1, mode, 0x20000000);
 	sceSyscallLeave(syscall);
@@ -1460,11 +1461,11 @@ int sceAVConfigHdmiSetOutScalingRatio(const AvConfigScalingRatio *ratio)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1) {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 		goto out;
 	}
 	if (ratio == NULL)
-		return (int)0x803a0102;
+		return SCE_AVCONFIG_ERROR_COPY_FAILED;
 	{
 		AvConfigScalingRatio *value = __builtin_alloca(sizeof(*value));
 
@@ -1475,9 +1476,9 @@ int sceAVConfigHdmiSetOutScalingRatio(const AvConfigScalingRatio *ratio)
 			if (SceSblAIMgrForDriver_71608CA3() != 0)
 				result = avConfigSetHdmiScalingRatio(value);
 			else
-				result = (int)0x803a0109;
+				result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 		} else {
-			result = (int)0x803a0107;
+			result = SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 		}
 	}
 out:
@@ -1491,11 +1492,11 @@ int sceAVConfigHdmiGetOutScalingRatio(AvConfigScalingRatio *ratio)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1) {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 		goto out;
 	}
 	if (ratio == NULL)
-		return (int)0x803a0102;
+		return SCE_AVCONFIG_ERROR_COPY_FAILED;
 	{
 		AvConfigScalingRatio *value = __builtin_alloca(sizeof(*value));
 
@@ -1503,11 +1504,11 @@ int sceAVConfigHdmiGetOutScalingRatio(AvConfigScalingRatio *ratio)
 		if (result < 0)
 			goto out;
 		if (avConfigIsHdmiAvailable() == 0) {
-			result = (int)0x803a0107;
+			result = SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 			goto out;
 		}
 		if (SceSblAIMgrForDriver_71608CA3() == 0) {
-			result = (int)0x803a0109;
+			result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 			goto out;
 		}
 		result = avConfigGetHdmiScalingRatio(value);
@@ -1525,11 +1526,11 @@ int sceAVConfigHdmiGetMonitorInfo(AvConfigMonitorInfo *info)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1) {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 		goto out;
 	}
 	if (info == NULL)
-		return (int)0x803a0102;
+		return SCE_AVCONFIG_ERROR_COPY_FAILED;
 	{
 		AvConfigMonitorInfo *value = __builtin_alloca(sizeof(*value));
 
@@ -1537,11 +1538,11 @@ int sceAVConfigHdmiGetMonitorInfo(AvConfigMonitorInfo *info)
 		if (result < 0)
 			goto out;
 		if (avConfigIsHdmiAvailable() == 0) {
-			result = (int)0x803a0107;
+			result = SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 			goto out;
 		}
 		if (SceSblAIMgrForDriver_71608CA3() == 0) {
-			result = (int)0x803a0109;
+			result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 			goto out;
 		}
 		result = avConfigGetMonitorInfo(value);
@@ -1559,11 +1560,11 @@ int sceAVConfigHdmiGetCecInfo(CecStatistics *statistics)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1) {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 		goto out;
 	}
 	if (statistics == NULL)
-		return (int)0x803a0102;
+		return SCE_AVCONFIG_ERROR_COPY_FAILED;
 	{
 		CecStatistics *value = __builtin_alloca(sizeof(*value));
 
@@ -1571,11 +1572,11 @@ int sceAVConfigHdmiGetCecInfo(CecStatistics *statistics)
 		if (result < 0)
 			goto out;
 		if (avConfigIsHdmiAvailable() == 0) {
-			result = (int)0x803a0107;
+			result = SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 			goto out;
 		}
 		if (SceSblAIMgrForDriver_71608CA3() == 0) {
-			result = (int)0x803a0109;
+			result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 			goto out;
 		}
 		result = avConfigGetCecInfo(value);
@@ -1593,11 +1594,11 @@ int sceAVConfigHdmiClearCecInfo(void)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1)
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	else if (avConfigIsHdmiAvailable() == 0)
-		result = (int)0x803a0107;
+		result = SCE_AVCONFIG_ERROR_HDMI_UNAVAILABLE;
 	else if (SceSblAIMgrForDriver_71608CA3() == 0)
-		result = (int)0x803a0109;
+		result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 	else
 		result = avConfigClearCecInfo();
 	sceSyscallLeave(syscall);
@@ -1615,7 +1616,7 @@ int sceAVConfigGetConnectedAudioDevice(SceUInt32 *devices)
 	connectedDevices = avConfigConfiguration.settings.connectedDevices;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
 	if (sceKernelCopyToUser(devices, &connectedDevices, sizeof(connectedDevices)) != 0)
-		result = (int)0x803a0102;
+		result = SCE_AVCONFIG_ERROR_COPY_FAILED;
 	else
 		result = 0;
 	sceSyscallLeave(syscall);
@@ -1633,18 +1634,18 @@ int sceAVConfigSetMasterVol(unsigned int volume)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1)
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	syscall = sceSyscallEnter();
 	if (SceSblAIMgrForDriver_71608CA3() != 0) {
 		if (volume > 30) {
-			result = (int)0x803a0103;
+			result = SCE_AVCONFIG_ERROR_OUT_OF_RANGE;
 		} else {
 			avConfigConfiguration.settings.masterVolume = volume;
 			avConfigSetEventFlag(0x20);
 			result = 0;
 		}
 	} else {
-		result = (int)0x803a0109;
+		result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 	}
 	sceSyscallLeave(syscall);
 	return result;
@@ -1661,15 +1662,15 @@ int sceAVConfigGetMasterVol(int *volume)
 		if (SceSblAIMgrForDriver_71608CA3() != 0) {
 			masterVolume = avConfigConfiguration.settings.masterVolume;
 			if (sceKernelCopyToUser(volume, &masterVolume, sizeof(masterVolume)) != 0)
-				result = (int)0x803a0102;
+				result = SCE_AVCONFIG_ERROR_COPY_FAILED;
 			else
 				result = 0;
 		} else {
-			result = (int)0x803a0109;
+			result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 		}
 		sceSyscallLeave(syscall);
 	} else {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	return result;
 }
@@ -1680,12 +1681,12 @@ int sceAVConfigWriteMasterVol(void)
 	int result;
 
 	if (sceSblACMgrIsSystemProgram(0) != 1)
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	syscall = sceSyscallEnter();
 	if (SceSblAIMgrForDriver_71608CA3() != 0)
 		result = avConfigWriteMasterVolume(avConfigConfiguration.settings.masterVolume);
 	else
-		result = (int)0x803a0109;
+		result = SCE_AVCONFIG_ERROR_NOT_SUPPORTED;
 	sceSyscallLeave(syscall);
 	return result;
 }
@@ -1945,7 +1946,7 @@ int SceAVConfigForDriver_0E60701A(unsigned int active)
 	SceKernelIntrStatus intr;
 
 	if (active > 1)
-		return (int)0x803a0101;
+		return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigConfiguration.lock);
 	avConfigConfiguration.settings.audioInputActive = active;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
@@ -1957,7 +1958,7 @@ int SceAVConfigForDriver_5662E799(unsigned int policy)
 	SceKernelIntrStatus intr;
 
 	if (policy > 2)
-		return (int)0x803a0101;
+		return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&avConfigConfiguration.lock);
 	avConfigConfiguration.settings.btAudioPolicy = policy;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
@@ -1973,7 +1974,7 @@ int SceAVConfigForDriver_2A2E9042(unsigned int index, unsigned int enabled,
 	int pending;
 
 	if (index > 15 || enabled > 1 || mode > 4)
-		return (int)0x803a0101;
+		return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	if (index != 0 &&
 		(avConfigConfiguration.displayRequests[0].active == 1 ||
 		(index > 1 && (avConfigConfiguration.displayRequests[1].active == 1 ||
@@ -2217,7 +2218,7 @@ unchanged:
 	return 0;
 invalid:
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&avConfigConfiguration.lock, intr);
-	return (int)0x803a0101;
+	return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 }
 int SceAVConfigForDriver_D8B7AE3D(unsigned int index, int blanked)
 {
@@ -2226,7 +2227,7 @@ int SceAVConfigForDriver_D8B7AE3D(unsigned int index, int blanked)
 
 	request = &avConfigConfiguration.displayRequests[index];
 	if (request->active != 1)
-		return (int)0x803a0101;
+		return SCE_AVCONFIG_ERROR_INVALID_PARAM;
 	request->blanked = blanked;
 	if (index == 0)
 		goto update;

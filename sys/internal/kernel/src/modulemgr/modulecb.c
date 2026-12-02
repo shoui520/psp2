@@ -3,6 +3,7 @@
  */
 
 #include "modulemgr_internal.h"
+#include <kernel/error.h>
 
 #define SEG_INDEX(x)	((x) >> 30)
 #define SEG_OFFSET(x)	((x) & 0x3fffffff)
@@ -125,7 +126,7 @@ int ModuleCBCopyInfo(LoadelfContext *ctx)
 	off = SEG_OFFSET(ctx->entry);
 	if ((int)s >= cb->nSegments || !ModuleInfoSegReadOnly(cb, s) ||
 	    off + sizeof(info) > cb->segment[s].memsz)
-		return 0x80025001;
+		return SCE_KERNEL_ERROR_ILLEGAL_ELF_HEADER;
 
 	base = (SceUInt32)cb->segment[s].vaddr;
 	memcpy(&info, (SceUInt8 *)ctx->seg[s].kaddr + off, sizeof(info));
@@ -137,31 +138,31 @@ int ModuleCBCopyInfo(LoadelfContext *ctx)
 	}
 
 	if (SEG_INDEX(info.libent_top) != s || SEG_INDEX(info.libstub_top) != s)
-		return 0x80025001;
+		return SCE_KERNEL_ERROR_ILLEGAL_ELF_HEADER;
 	if (SEG_INDEX(info.libent_btm) != s || !ModuleInfoSegReadOnly(cb, s) ||
 	    !ModuleInfoRangeOk(cb, info.libent_top, info.libent_btm, s))
-		return 0x80025001;
+		return SCE_KERNEL_ERROR_ILLEGAL_ELF_HEADER;
 	if (SEG_INDEX(info.libstub_btm) != s ||
 	    !ModuleInfoRangeOk(cb, info.libstub_top, info.libstub_btm, SEG_INDEX(info.libstub_btm)))
-		return 0x80025001;
+		return SCE_KERNEL_ERROR_ILLEGAL_ELF_HEADER;
 	if (SEG_INDEX(info.exidx_btm) != SEG_INDEX(info.exidx_top) ||
 	    !ModuleInfoSegReadOnly(cb, SEG_INDEX(info.exidx_btm)) ||
 	    !ModuleInfoRangeOk(cb, info.exidx_top, info.exidx_btm, SEG_INDEX(info.exidx_btm)))
-		return 0x80025001;
+		return SCE_KERNEL_ERROR_ILLEGAL_ELF_HEADER;
 	if (SEG_INDEX(info.extab_btm) != SEG_INDEX(info.extab_top) ||
 	    !ModuleInfoSegReadOnly(cb, SEG_INDEX(info.extab_btm)) ||
 	    !ModuleInfoRangeOk(cb, info.extab_top, info.extab_btm, SEG_INDEX(info.extab_btm)))
-		return 0x80025001;
+		return SCE_KERNEL_ERROR_ILLEGAL_ELF_HEADER;
 	tlsEnd = info.tlsFilesz + info.tlsStart;
 	if (SEG_INDEX(tlsEnd) != SEG_INDEX(info.tlsStart) ||
 	    !ModuleInfoSegReadOnly(cb, SEG_INDEX(tlsEnd)) ||
 	    !ModuleInfoRangeOk(cb, info.tlsStart, tlsEnd, SEG_INDEX(tlsEnd)))
-		return 0x80025001;
+		return SCE_KERNEL_ERROR_ILLEGAL_ELF_HEADER;
 	if (info.libent_top == info.libent_btm || ((info.libent_btm - info.libent_top) & 0x1f) != 0)
-		return 0x80025001;
+		return SCE_KERNEL_ERROR_ILLEGAL_ELF_HEADER;
 	stubSize = info.libstub_btm - info.libstub_top;
 	if ((stubSize % 0x34 != 0 && stubSize % 0x24 != 0) || info.tlsFilesz > info.tlsMemsz)
-		return 0x80025001;
+		return SCE_KERNEL_ERROR_ILLEGAL_ELF_HEADER;
 
 	cb->attr = info.modattr;
 #if MODULEMGR_NSKBL

@@ -1,6 +1,7 @@
 /* Sensor command encoding and response decoding. */
 #include "motion_command.h"
 #include <string.h>
+#include <motion/motion_dev.h>
 
 void motionInitReadBlockRequest(MotionSensorResponse *request,
 	uint8_t block, uint8_t mode)
@@ -54,7 +55,7 @@ int motionEncodeRequest(MotionSensorPacket *packet,
 	int i;
 
 	if (packet == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	output = &packet->data[1];
 	if (count <= 0) {
 		packet->data[0] = 3;
@@ -67,7 +68,7 @@ int motionEncodeRequest(MotionSensorPacket *packet,
 	size = responses->size;
 	length = size + 3;
 	if ((unsigned int)size > 56)
-		return (int)0x80360103U;
+		return MOTION_ERROR_PROTOCOL;
 	index = 0;
 	for (;;) {
 		if (responses->type == 0x81) {
@@ -126,7 +127,7 @@ int motionEncodeRequest(MotionSensorPacket *packet,
 		size = responses->size;
 		length += size;
 		if ((unsigned int)length > 59 || (unsigned int)size > 56)
-			return (int)0x80360103U;
+			return MOTION_ERROR_PROTOCOL;
 	}
 	packet->data[0] = length;
 	packet->data[length - 2] = 0;
@@ -151,21 +152,21 @@ int motionParseResponse(const MotionSensorPacket *packet,
 	unsigned int i;
 
 	if (responses == NULL || packet == NULL || capacity <= 0)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	if (packet->size <= 58)
-		return (int)0x80360101U;
+		return MOTION_ERROR_PACKET_SIZE;
 	length = packet->data[0];
 	if (packet->size < length)
-		return (int)0x80360101U;
+		return MOTION_ERROR_PACKET_SIZE;
 	if (length == 0)
 		return 0;
 	if (length <= 2)
-		return (int)0x80360101U;
+		return MOTION_ERROR_PACKET_SIZE;
 	length--;
 	for (i = 0; i < length; i++)
 		checksum += packet->data[i];
 	if (packet->data[length] != checksum)
-		return (int)0x80360102U;
+		return MOTION_ERROR_CHECKSUM;
 	input = &packet->data[1];
 	type = *input;
 	remaining = length;
@@ -176,21 +177,21 @@ int motionParseResponse(const MotionSensorPacket *packet,
 	responses->size = size;
 	for (;;) {
 		if (size > remaining)
-			return (int)0x80360101U;
+			return MOTION_ERROR_PACKET_SIZE;
 		if (size <= 1)
-			return (int)0x80360103U;
+			return MOTION_ERROR_PROTOCOL;
 		if (type <= 0x84) {
 			if (type >= 0x80)
 				goto status;
 			if (type == 4) {
 				if (size <= 7)
-					return (int)0x80360103U;
+					return MOTION_ERROR_PROTOCOL;
 				responses->payload.block.block = input[2];
 				responses->payload.block.size = input[3] | (input[4] << 8);
 				responses->payload.block.offset = input[5] | (input[6] << 8);
 				responses->payload.block.count = input[7];
 				if (input[7] > 48)
-					return (int)0x80360103U;
+					return MOTION_ERROR_PROTOCOL;
 				memcpy(responses->payload.block.data, input + 8, input[7]);
 				size = responses->size;
 			} else if (type > 4) {
@@ -200,7 +201,7 @@ int motionParseResponse(const MotionSensorPacket *packet,
 					unsigned int version;
 
 					if (size <= 23)
-						return (int)0x80360103U;
+						return MOTION_ERROR_PROTOCOL;
 					version = input[2] | (input[3] << 8);
 					responses->payload.deviceInfo.firmwareVersion = version;
 					responses->payload.deviceInfo.hardwareInfo = input[4] | (input[5] << 8);
@@ -247,12 +248,12 @@ int motionParseResponse(const MotionSensorPacket *packet,
 				}
 			} else if (type == 1) {
 				if (size != 6)
-					return (int)0x80360103U;
+					return MOTION_ERROR_PROTOCOL;
 				responses->payload.deviceInfo.firmwareVersion = input[2] | (input[3] << 8);
 				responses->payload.deviceInfo.hardwareInfo = input[4] | (input[5] << 8);
 			} else if (type == 2) {
 				if (size <= 9 || size - 10 > 46)
-					return (int)0x80360103U;
+					return MOTION_ERROR_PROTOCOL;
 				responses->payload.sample.format = input[2];
 				responses->payload.sample.timestampWraps = input[3];
 				responses->payload.sample.sequence = input[4] | (input[5] << 8);
@@ -263,7 +264,7 @@ int motionParseResponse(const MotionSensorPacket *packet,
 			}
 		} else if (type == 0x87) {
 			if (size <= 4)
-				return (int)0x80360103U;
+				return MOTION_ERROR_PROTOCOL;
 			responses->payload.identity.kind = input[2];
 			responses->payload.identity.hardwareInfoLow = input[3];
 			responses->payload.identity.hardwareInfoHigh = input[4];
@@ -272,7 +273,7 @@ int motionParseResponse(const MotionSensorPacket *packet,
 				goto status;
 		} else if (type == 0x85) {
 			if (size <= 29)
-				return (int)0x80360103U;
+				return MOTION_ERROR_PROTOCOL;
 			responses->payload.identity.kind = input[2];
 			responses->payload.identity.hardwareInfoLow = input[3];
 			responses->payload.identity.hardwareInfoHigh = input[4];
@@ -294,7 +295,7 @@ int motionParseResponse(const MotionSensorPacket *packet,
 			size = responses->size;
 		} else if (type == 0x86) {
 			if (size <= 7)
-				return (int)0x80360103U;
+				return MOTION_ERROR_PROTOCOL;
 			responses->payload.descriptor.kind = input[2];
 			responses->payload.descriptor.attributes = input[3];
 			responses->payload.descriptor.value = input[4] | (input[5] << 8);
@@ -304,7 +305,7 @@ int motionParseResponse(const MotionSensorPacket *packet,
 		goto next;
 status:
 		if (size == 2)
-			return (int)0x80360103U;
+			return MOTION_ERROR_PROTOCOL;
 		responses->payload.control = input[2];
 next:
 		input += size;
@@ -314,7 +315,7 @@ next:
 		if (type == 0 || remaining <= 1)
 			return count;
 		if (capacity <= count)
-			return (int)0x803600ffU;
+			return MOTION_ERROR_NOT_FOUND;
 		responses++;
 		responses->type = type;
 		size = input[1];
@@ -326,9 +327,9 @@ int motionDecodeCalibrationHeader(const uint8_t *data, int size,
 	SceMotionDevCalibrationHeader *header)
 {
 	if (data == NULL || header == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	if (size <= 11)
-		return (int)0x80360103U;
+		return MOTION_ERROR_PROTOCOL;
 	header->format[0] = data[0];
 	header->format[1] = data[1];
 	header->metadata = (data[7] << 24) | (data[6] << 16) |
@@ -346,14 +347,14 @@ int motionDecodeCalibrationRecords(const uint8_t *data, int size,
 	int index;
 
 	if (data == NULL || header == NULL || records == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	count = header->recordCount;
 	if (count == 0)
 		return count;
 	if (capacity < count)
 		count = capacity;
 	if (size != 20 * count)
-		return (int)0x80360107U;
+		return MOTION_ERROR_INVALID_DATA;
 	if (count <= 0)
 		return count;
 	input = (const MotionCalibrationWireRecord *)data;
@@ -397,7 +398,7 @@ int motionDecodeSamples(const MotionSensorResponse *response, SceMotionDevData *
 	int count = 0;
 
 	if (response == NULL || data == NULL)
-		return (int)0x80360001U;
+		return MOTION_ERROR_INVALID_ARG;
 	data->sampleFormat = 0;
 	data->timestampWraps = 0;
 	data->count = 0;
@@ -410,7 +411,7 @@ int motionDecodeSamples(const MotionSensorResponse *response, SceMotionDevData *
 	sequence = response->payload.sample.sequence;
 	available = response->size - 10;
 	if (response->size <= 10)
-		return (int)0x80360103U;
+		return MOTION_ERROR_PROTOCOL;
 	for (;;) {
 		unsigned int packedFlags = response->payload.sample.sampleFlags >> (4 * count);
 		uint16_t gyro = packedFlags & 2;
@@ -449,7 +450,7 @@ int motionDecodeSamples(const MotionSensorResponse *response, SceMotionDevData *
 			return 0;
 		}
 		if (count == MOTION_DATA_ENTRIES)
-			return (int)0x80360005U;
+			return MOTION_ERROR_NO_RESOURCE;
 		entry = &data->entry[count];
 		entry->flags = flags;
 		entry->sequence = sequence;

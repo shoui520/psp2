@@ -4,6 +4,7 @@
 #include <acmgr/acmgr.h>
 #include <ctrl/ctrl.h>
 #include <string.h>
+#include <hid/hid.h>
 
 unsigned int hidProcessCount;
 HidProcessLink hidProcessHead;
@@ -165,7 +166,7 @@ int hidGetProcessPrivileges(SceUID pid, unsigned int *privileges)
 			link = link->next;
 		}
 	}
-	return (int)0x803b0006;
+	return SCE_HID_ERROR_PROCESS_NOT_FOUND;
 }
 
 int hidGetKeyboardIntercept(SceUID pid, HidKeyboardIntercept *intercept)
@@ -183,9 +184,9 @@ int hidGetKeyboardIntercept(SceUID pid, HidKeyboardIntercept *intercept)
 		}
 	}
 	if (intercept == NULL)
-		return (int)0x803b0001;
+		return SCE_HID_ERROR_INVALID_PARAM;
 	if (entry == NULL || entry->process == NULL)
-		return (int)0x803b0006;
+		return SCE_HID_ERROR_PROCESS_NOT_FOUND;
 	intercept->pending = entry->process->keyboardIntercept.pending;
 	intercept->enabled = entry->process->keyboardIntercept.enabled;
 	intercept->pendingEnabled = entry->process->keyboardIntercept.pendingEnabled;
@@ -210,7 +211,7 @@ int hidSetKeyboardIntercept(SceUID pid, HidKeyboardIntercept intercept)
 			link = link->next;
 		}
 	}
-	return (int)0x803b0006;
+	return SCE_HID_ERROR_PROCESS_NOT_FOUND;
 }
 
 int hidProcessCreate(SceUID pid, ProcEventCreateParam *param, void *common)
@@ -334,15 +335,15 @@ int hidProcessStop(SceUID pid, int eventType, ProcEventParam *param,
 				process = ((HidProcessLink *)link)->process;
 				if (pid == process->pid)
 					return (process->flags & 0x10) != 0 ?
-						0 : (int)0x803b0007;
+						0 : SCE_HID_ERROR_NO_PROCESS;
 				link = link->next;
 			}
 		}
-		return (int)0x803b0007;
+		return SCE_HID_ERROR_NO_PROCESS;
 	case 512:
 		link = hidProcessHead.link.next;
 		if (link == NULL || hidProcessHead.link.prev == NULL)
-			return (int)0x803b0005;
+			return SCE_HID_ERROR_INVALID_STATE;
 		while (link != &hidProcessHead.link) {
 			entry = (HidProcessLink *)link;
 			process = entry->process;
@@ -356,7 +357,7 @@ int hidProcessStop(SceUID pid, int eventType, ProcEventParam *param,
 			}
 			link = link->next;
 		}
-		return (int)0x803b0006;
+		return SCE_HID_ERROR_PROCESS_NOT_FOUND;
 	default:
 		return 0;
 	}
