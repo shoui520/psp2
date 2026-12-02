@@ -158,6 +158,49 @@ int PhotoMakerNote::GetTag(uint32_t tag, PhotoMakerNoteText *text, int index)
 	return PHOTO_MAKERNOTE_ERROR_NOT_FOUND;
 }
 
+int PhotoMakerNote::GetValue(const PhotoMakerNoteFrame *frame, PhotoMakerNoteValue *val)
+{
+	const uint8_t *data = frame->m_data;
+	uint32_t value = *(const uint32_t *)(data + 3);
+	uint32_t tag = PHOTO_MAKERNOTE_SWAP32(value);
+
+	if (frame->m_size < 8)
+		return -1;
+	if (IsTag(tag, PHOTO_MAKERNOTE_TAG_KIND_VALUE) != 0) {
+		uint32_t numRaw = *(const uint32_t *)(data + 8);
+		uint32_t denRaw = *(const uint32_t *)(data + 12);
+		val->tag = tag;
+		val->num = (int32_t)PHOTO_MAKERNOTE_SWAP32(numRaw);
+		val->valid = true;
+		val->den = (int32_t)PHOTO_MAKERNOTE_SWAP32(denRaw);
+	} else {
+		val->valid = false;
+	}
+	return 0;
+}
+
+int PhotoMakerNote::GetTag(uint32_t tag, PhotoMakerNoteValue *val, int index)
+{
+	list<PhotoMakerNoteFrame *>::iterator it;
+	int n;
+	int ret;
+
+	if (IsTag(tag, PHOTO_MAKERNOTE_TAG_KIND_VALUE) != 1)
+		return PHOTO_MAKERNOTE_ERROR_INVALID_ARGUMENT;
+	n = 0;
+	for (it = m_frames.begin(); it != m_frames.end(); ++it) {
+		const PhotoMakerNoteFrame *frame = *it;
+		uint32_t id = *(const uint32_t *)frame->m_id;
+
+		if (PHOTO_MAKERNOTE_SWAP32(id) == PHOTO_MAKERNOTE_FRAME_GEOB) {
+			ret = GetValue(frame, val);
+			if (val->tag == tag && index == ++n)
+				return ret != 0 ? PHOTO_MAKERNOTE_ERROR_INVALID_DATA : 0;
+		}
+	}
+	return PHOTO_MAKERNOTE_ERROR_NOT_FOUND;
+}
+
 int PhotoMakerNote::ParseFrame(const uint8_t *data, uint32_t *offset, uint32_t size)
 {
 	PhotoMakerNoteFrame *frame;

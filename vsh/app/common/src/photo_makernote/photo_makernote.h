@@ -21,6 +21,8 @@
 
 /* the frame the text tags are in */
 #define PHOTO_MAKERNOTE_FRAME_TXXX		0x54585858	/* 'TXXX' */
+/* the frame the value tags are in */
+#define PHOTO_MAKERNOTE_FRAME_GEOB		0x47454F42	/* 'GEOB' */
 
 /* the tags of the text frames: text tags */
 #define PHOTO_MAKERNOTE_TAG_ALBM		0x414C424D	/* 'ALBM' */
@@ -92,6 +94,19 @@ public:
 	bool valid;
 };
 
+/* a rational value frame's content */
+class PhotoMakerNoteValue {
+public:
+	PhotoMakerNoteValue() : tag(0), num(0), den(0), valid(false)
+	{
+	}
+
+	uint32_t tag;
+	int32_t num;
+	int32_t den;
+	bool valid;
+};
+
 class PhotoMakerNote {
 public:
 	PhotoMakerNote();
@@ -109,6 +124,10 @@ public:
 	int GetText(const PhotoMakerNoteFrame *frame, PhotoMakerNoteText *text);
 	/* the index-th text frame with the tag, from 1 */
 	int GetTag(uint32_t tag, PhotoMakerNoteText *text, int index);
+	/* a value frame's tag and rational value */
+	int GetValue(const PhotoMakerNoteFrame *frame, PhotoMakerNoteValue *val);
+	/* the index-th value frame with the tag, from 1 */
+	int GetTag(uint32_t tag, PhotoMakerNoteValue *val, int index);
 
 	paf::list<PhotoMakerNoteFrame *> m_frames;
 };

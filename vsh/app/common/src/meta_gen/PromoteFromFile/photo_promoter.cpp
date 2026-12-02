@@ -977,4 +977,18 @@ int PhotoPromoter::Execute(DbContext *dbCtx, int (*const *checkCancel)(DbContext
 	return WriteToDb(dbCtx, callbacks);
 }
 
+#ifdef PHOTO_PROMOTER_EXTRA_SETTERS
+int PhotoPromoter::SetIntField(int fieldId, int32_t val)
+{
+	m_fields[fieldId].SetInt32(val);
+	return 0;
+}
+
+int PhotoPromoter::SetDoubleField(int fieldId, double val)
+{
+	m_fields[fieldId].SetDouble(val);
+	return 0;
+}
+#endif
+
 } /* namespace metagen */

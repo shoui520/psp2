@@ -44,6 +44,24 @@ int PhotoFileReader::Seek(int64_t offset, bool fromStart)
 	return 0;
 }
 
+#ifdef PHOTO_FILE_READER_OVERRIDE_SIZE
+int PhotoFileReader::InitFileSize(int64_t overrideSize)
+{
+	if (overrideSize != 0) {
+		m_fileSize = overrideSize;
+		return 0;
+	}
+	if (!m_opened)
+		return SCE_PHOTO_ERROR_NOT_OPENED;
+
+	int64_t pos = m_file->Seek(0, 2);
+	if (pos < 0)
+		return SCE_PHOTO_ERROR_IO;
+
+	m_fileSize = pos;
+	return 0;
+}
+#else
 int PhotoFileReader::InitFileSize()
 {
 	if (!m_opened)
@@ -56,5 +74,6 @@ int PhotoFileReader::InitFileSize()
 	m_fileSize = pos;
 	return 0;
 }
+#endif
 
 } /* namespace metagen */

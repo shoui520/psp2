@@ -27,10 +27,10 @@
 
 /* Photo codec types (tbl_Photo.codec_type) */
 #define PHOTO_CODEC_JPEG		17
-#define PHOTO_CODEC_PNG			19
+#define PHOTO_CODEC_PNG			18
+#define PHOTO_CODEC_TIFF		19
 #define PHOTO_CODEC_BMP			20
 #define PHOTO_CODEC_GIF			21
-#define PHOTO_CODEC_TIFF		22
 #define PHOTO_CODEC_MPO			27
 
 /* PhotoField value types */
@@ -238,7 +238,11 @@ public:
 
 	int Read(size_t size, void *buf);
 	int Seek(int64_t offset, bool fromStart);
+#ifdef PHOTO_FILE_READER_OVERRIDE_SIZE
+	int InitFileSize(int64_t overrideSize = 0);
+#else
 	int InitFileSize();
+#endif
 
 	int64_t GetFileSize() const { return m_fileSize; }
 	int64_t GetPos() const { return m_pos; }
@@ -273,6 +277,10 @@ public:
 
 	__attribute__((noinline)) int SetBlobField(int fieldId, const void *data, SceSize size);
 	__attribute__((noinline)) int SetStringField(int fieldId, const char *str);
+#ifdef PHOTO_PROMOTER_EXTRA_SETTERS
+	__attribute__((noinline)) int SetIntField(int fieldId, int32_t val);
+	__attribute__((noinline)) int SetDoubleField(int fieldId, double val);
+#endif
 	__attribute__((noinline)) int BuildSortKeyField(const paf::string &text, int fieldId);
 	__attribute__((noinline)) int SetLocalMonthField(const paf::string &utcStr, int fieldId);
 	__attribute__((noinline)) int ConvertFieldToDbField(const char *colName, const PhotoField *src,
