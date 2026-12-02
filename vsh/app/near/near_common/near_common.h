@@ -141,6 +141,7 @@ public:
 	int Finalize();
 	int Load(int *outValidFiles, bool *outRecreated, int *outMissingKeys);
 	int GetInt(const char *key, int *outVal);
+	int GetBool(const char *key, bool *outVal);
 	int GetString(const char *key, paf::string *outVal);
 
 private:
