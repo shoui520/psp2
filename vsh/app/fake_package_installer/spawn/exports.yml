@@ -4,4 +4,4 @@ fake_package_installer_spa:
     major: 1
     minor: 1
   main:
-    start: module_start
+    start: _start
