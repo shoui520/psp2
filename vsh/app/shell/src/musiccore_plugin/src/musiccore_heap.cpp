@@ -1,6 +1,6 @@
 /*
  * SceShell musiccore_plugin - local heap allocator and static buffer pool.
- * Original address range (3.65-CEX): 0x811D3484 - 0x811D3964
+ * Original address range (3.650.011-CEX): 0x811D3484 - 0x811D3964
  */
 
 #include <kernel.h>

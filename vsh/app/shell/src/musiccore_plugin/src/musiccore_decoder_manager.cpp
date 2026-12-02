@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - DecoderManager, WorkerThreadPool, and CodecAdapter
  * (AT9/MP3/MP4/WAV codec adapters and media format probing).
- * Original address range (3.65-CEX): 0x811E91C4 - 0x811EA894
+ * Original address range (3.650.011-CEX): 0x811E91C4 - 0x811EA894
  */
 
 #include <kernel.h>

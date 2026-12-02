@@ -1,0 +1,24 @@
+# 3.650.011-CEX: vs0:sys/external/libnaac.suprx (generated)
+set(MODULE_NID 0x5006501E)
+set(MODULE_ATTR 0)
+set(MODULE_EXPORTS exports.yml)
+set(MODULE_SDK_VERSION 0x03650011)
+set(MODULE_IMPORT_LIBS
+	0xCAE9ACE6:5:0x0
+)
+set(MODULE_IMPORT_NIDS
+	0xCAE9ACE6:F:0x2E3B02A1
+	0xCAE9ACE6:F:0x37691BF8
+	0xCAE9ACE6:F:0x632980D7
+	0xCAE9ACE6:F:0x736753C8
+	0xCAE9ACE6:V:0x93B8AA67
+)
+set(MODULE_IMPORT_FUNCS
+	sceClibMemcpy_safe
+	__stack_chk_fail
+	sceClibMemset
+	sceClibMemmove
+)
+set(MODULE_IMPORT_VARS
+	__stack_chk_guard
+)

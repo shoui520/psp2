@@ -269,7 +269,7 @@ static int crashdumpWriteCore(const CrashdumpOps *ops, CrashdumpRecord *rec, con
 	ehdr.e_phnum = phnum;
 
 	info.size = sizeof(info);
-	info.fwVersion = CRASHDUMP_FW_VERSION;
+	info.fwVersion = FW_VERSION;
 	info.reserved = 0;
 	info.thread = rec->thread;
 	info.kind = rec->kind;

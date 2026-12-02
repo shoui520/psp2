@@ -1,6 +1,6 @@
 /*
  * tel_thread.cpp: TelThread wrapper around paf::thread::Thread
- * (3.65-CEX: 0x813E4470..0x813E4575).
+ * (3.650.011-CEX: 0x813E4470..0x813E4575).
  */
 #include <stddef.h>
 #include <scetypes.h>

@@ -1,6 +1,6 @@
 /*
  * SceShell mail_resident_plugin: MailResidentApp
- * 3.65-CEX: 0x811C6F94 - 0x811C867C
+ * 3.650.011-CEX: 0x811C6F94 - 0x811C867C
  */
 
 #include <stddef.h>

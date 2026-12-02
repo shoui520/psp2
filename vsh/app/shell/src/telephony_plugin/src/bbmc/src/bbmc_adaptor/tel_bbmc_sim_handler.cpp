@@ -1,6 +1,6 @@
 /*
  * tel_bbmc_sim_handler.cpp: BBMC SIM/PIN/PUK/CK/file-refresh feature handler
- * for telephony_plugin (3.65-CEX: 0x813D3E40..0x813D5ADB).
+ * for telephony_plugin (3.650.011-CEX: 0x813D3E40..0x813D5ADB).
  */
 #include <std/string.h>
 #include <kernel/threadmgr.h>

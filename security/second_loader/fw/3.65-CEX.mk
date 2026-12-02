@@ -1,5 +1,0 @@
-# second_loader for 3.65-CEX (byte-identical to 3.650.011-TOOL)
-SL_FW_VERSION := 0x03650011
-SL_BUILD_DATE := 2017/03/17 06:15:24
-SL_BOOTLDR_REV := 6869
-SL_RETAIL_KEYS := 1

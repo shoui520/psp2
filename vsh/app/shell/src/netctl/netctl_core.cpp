@@ -1,7 +1,7 @@
 /*
  * netctl_core.cpp: SceNetCtlInt core state, locks, callbacks, key parsers,
  * connection lifecycle, process tracking, network event filter, and IP/DHCP/PPPoE/WISPr setup.
- * 3.65-CEX: 0x8120F1B4 - 0x81213E0C
+ * 3.650.011-CEX: 0x8120F1B4 - 0x81213E0C
  */
 #include <stddef.h>
 #include <stdlib.h>

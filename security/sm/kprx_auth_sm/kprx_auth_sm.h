@@ -1,6 +1,6 @@
 /*
  * kprx_auth_sm.h: Internal types, hardware MMIO definitions, and cross-unit
- * function declarations for PlayStation Vita kprx_auth_sm.self (4.00-DEBUGGER).
+ * function declarations for PlayStation Vita kprx_auth_sm.self (4.000.000-DEBUG).
  */
 
 #ifndef KPRX_AUTH_SM_H

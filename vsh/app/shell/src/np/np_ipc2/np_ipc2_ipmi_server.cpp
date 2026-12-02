@@ -2,7 +2,7 @@
  * np_ipc2_ipmi_server.cpp: Base IPMI::Server wrapper, client session array, and
  * dedicated "%sIpcServer" dispatch thread for NpIpc2.
  * Sony path: vsh/app/common/src/np/np_ipc_ps4/np_ipc2/server/np_ipc2_ipmi_server.cpp
- * 3.65-CEX: 0x813B8288..0x813B899B
+ * 3.650.011-CEX: 0x813B8288..0x813B899B
  */
 #include "np_ipc2_internal.h"
 

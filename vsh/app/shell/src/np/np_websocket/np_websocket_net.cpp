@@ -2,7 +2,7 @@
  * np_websocket_net.cpp: Network, DNS resolver, epoll, and SceSslInternal TLS
  * transport layer for SceNpWebSocket (SceNpWsNet / SceNpWsNetImpl).
  * Sony path: vsh/app/common/src/np/np_websocket/
- * 3.65-CEX: 0x813FFE68..0x8140211B
+ * 3.650.011-CEX: 0x813FFE68..0x8140211B
  */
 #include "np_websocket_internal.h"
 #include <std/new>

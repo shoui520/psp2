@@ -1,7 +1,7 @@
 /*
  * picture_stream.cpp: work-heap holder, MemoryOutputStream, and double-buffered FileOutputStream
  * for ScePictureFileCreator.
- * 3.65-CEX: 0x81366960 - 0x813669A7, 0x81368670 - 0x81368D0F
+ * 3.650.011-CEX: 0x81366960 - 0x813669A7, 0x81368670 - 0x81368D0F
  */
 #include <stddef.h>
 #include <stdint.h>

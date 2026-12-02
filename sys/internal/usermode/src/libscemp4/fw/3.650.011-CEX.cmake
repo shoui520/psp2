@@ -1,0 +1,87 @@
+# 3.650.011-CEX: vs0:sys/external/libscemp4.suprx (generated)
+set(MODULE_NID 0x010D182B)
+set(MODULE_ATTR 0)
+set(MODULE_EXPORTS exports.yml)
+set(MODULE_SDK_VERSION 0x03650011)
+set(MODULE_IMPORT_LIBS
+	0xCAE9ACE6:5:0x0
+	0x2DD91812:2:0x0
+	0x859A24B1:2:0x0
+	0x5E8D0E22:1:0x0
+)
+set(MODULE_IMPORT_FUNCS
+	sceKernelLockMutex
+	sceKernelDeleteLwMutex
+	sceClibMemcpy_safe
+	__stack_chk_fail
+	sceClibMspaceCreate
+	__sce_aeabi_idiv0
+	sceKernelLockLwMutex
+	sceKernelCreateCond
+	sceClibMemset
+	sceClibStrrchr
+	sceClibMspaceMalloc
+	sceKernelUnlockLwMutex
+	sceClibMspaceFree
+	sceClibMemcmp
+	sceClibStrcmp
+	sceKernelTryLockLwMutex
+	sceClibStrnlen
+	sceClibMspaceDestroy
+	sceClibStrncasecmp
+	sceKernelCreateThread
+	sceKernelWaitCond
+	sceKernelCreateLwMutex
+	sceKernelWaitThreadEnd
+	sceKernelCreateMutex
+	sceKernelStartThread
+	__sce_aeabi_ldiv0
+	sceKernelGetProcessTitleId
+	sceKernelUnlockMutex
+	sceKernelDeleteThread
+	sceKernelDelayThread
+	sceKernelSignalCond
+	sceKernelDeleteCond
+	sceKernelDeleteMutex
+	SceThreadmgrCoredumpTime_sceKernelExitThread
+)
+set(MODULE_IMPORT_VARS
+	__stack_chk_guard
+)
+set(MODULE_IMPORT_NIDS
+	0xCAE9ACE6:F:0x1D8D7945
+	0xCAE9ACE6:F:0x244E76D2
+	0xCAE9ACE6:F:0x2E3B02A1
+	0xCAE9ACE6:F:0x37691BF8
+	0xCAE9ACE6:F:0x3B9E301A
+	0xCAE9ACE6:F:0x4373B548
+	0xCAE9ACE6:F:0x46E7BE7B
+	0xCAE9ACE6:F:0x50572FDA
+	0xCAE9ACE6:F:0x632980D7
+	0xCAE9ACE6:F:0x6E728AAE
+	0xCAE9ACE6:F:0x86EF7680
+	0xCAE9ACE6:F:0x91FA6614
+	0xCAE9ACE6:F:0x9C56B4D1
+	0xCAE9ACE6:F:0x9CC2BFDF
+	0xCAE9ACE6:F:0xA2FB4D9D
+	0xCAE9ACE6:F:0xA6A2C915
+	0xCAE9ACE6:F:0xAC595E68
+	0xCAE9ACE6:F:0xAE1A21EC
+	0xCAE9ACE6:F:0xB54C0BE4
+	0xCAE9ACE6:F:0xC5C11EE7
+	0xCAE9ACE6:F:0xC88D44AD
+	0xCAE9ACE6:F:0xDA6EC8EF
+	0xCAE9ACE6:F:0xDDB395A9
+	0xCAE9ACE6:F:0xED53334A
+	0xCAE9ACE6:F:0xF08DE149
+	0xCAE9ACE6:F:0xFB235848
+	0xCAE9ACE6:V:0x93B8AA67
+	0x2DD91812:F:0x03A48771
+	0x859A24B1:F:0x1A372EC8
+	0x859A24B1:F:0x1BBDE3D9
+	0x859A24B1:F:0x4B675D05
+	0x859A24B1:F:0x6ED2E2DC
+	0x859A24B1:F:0x879E6EBD
+	0x859A24B1:F:0xCB78710D
+	0x5E8D0E22:F:0x0C8A38E1
+)

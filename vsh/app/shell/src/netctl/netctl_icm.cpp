@@ -1,7 +1,7 @@
 /*
  * netctl_icm.cpp: SceNetCtlInt ICM 6-state machine, power callback, WLAN scan & BSS
  * ranking/lookup, inet/adhoc getInfo switches, and WLAN/Adhoc link management.
- * 3.65-CEX: 0x81214BAA - 0x812181CC
+ * 3.650.011-CEX: 0x81214BAA - 0x812181CC
  */
 #include <stddef.h>
 #include <scetypes.h>

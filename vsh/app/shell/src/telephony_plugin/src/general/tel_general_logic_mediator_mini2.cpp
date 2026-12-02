@@ -1,7 +1,7 @@
 /*
  * tel_general_logic_mediator_mini2.cpp: unsupported service method stubs for
  * TelGeneralLogicMediatorMini on Wi-Fi-only units
- * (3.65-CEX: 0x8125F23E..0x8125F373).
+ * (3.650.011-CEX: 0x8125F23E..0x8125F373).
  */
 #include "tel_general_internal.h"
 

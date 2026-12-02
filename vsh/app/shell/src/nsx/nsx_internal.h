@@ -1,6 +1,6 @@
 /*
  * nsx_internal.h: internal types and helpers for SceShell NSX (WhatsNew & PushInfo)
- * 3.65-CEX: 0x8122ACC0 - 0x812327F8
+ * 3.650.011-CEX: 0x8122ACC0 - 0x812327F8
  */
 
 #ifndef SHELL_NSX_INTERNAL_H

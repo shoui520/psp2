@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - ActiveFilterBase, DecoderFilterBase, ParserFilterBase,
  * FixedFramePipe, and pipeline factory helpers.
- * Original address range (3.65-CEX): 0x81206DF0 - 0x81207E73
+ * Original address range (3.650.011-CEX): 0x81206DF0 - 0x81207E73
  */
 
 #include <kernel.h>

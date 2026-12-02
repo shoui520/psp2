@@ -701,11 +701,7 @@ int KrmDriverIsAccessible(const void *addr, SceSize size, unsigned int flags)
 
 unsigned int KrmDriverGetVersion(void)
 {
-#if FW_DEBUG
 	return FW_SDK_VERSION;
-#else
-	return FW_SDK_VERSION | 0x11;
-#endif
 }
 
 int KrmDriverGetOpenPsId(SceKernelOpenPsId *id)

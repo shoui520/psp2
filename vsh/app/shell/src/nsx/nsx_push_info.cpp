@@ -1,6 +1,6 @@
 /*
  * nsx_push_info.cpp: NSX PushInformation fetcher, XML parser, and NewEvent notification poster
- * 3.65-CEX: 0x8122B088 - 0x8122CC58
+ * 3.650.011-CEX: 0x8122B088 - 0x8122CC58
  */
 
 #include <stddef.h>

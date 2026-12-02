@@ -10,12 +10,12 @@ CC := $(GCC)gcc
 CXX := $(GCC)g++
 LD := $(BINUTILS)ld
 
-ifeq ($(FW),4.00-DEBUGGER)
+ifeq ($(FW),4.000.000-DEBUG)
 FW_DEFINES := -DFW_VERSION=0x04000000 -DFW_DEBUG=1 -DFW_CEX=0 -DFW_TOOL=0 -DFW_IS_400=1
 else ifeq ($(FW),3.650.011-TOOL)
 FW_DEFINES := -DFW_VERSION=0x03650011 -DFW_DEBUG=0 -DFW_CEX=0 -DFW_TOOL=1 -DFW_IS_400=0
 else
-FW_DEFINES := -DFW_VERSION=0x03650000 -DFW_DEBUG=0 -DFW_CEX=1 -DFW_TOOL=0 -DFW_IS_400=0
+FW_DEFINES := -DFW_VERSION=0x03650011 -DFW_DEBUG=0 -DFW_CEX=1 -DFW_TOOL=0 -DFW_IS_400=0
 endif
 
 INCLUDES := -I. -I$(SM)include -Iinclude -I$(SM)../../cmake/include -I$(SM)../../sys/sdk/target/include -I$(SM)../../sys/internal/include

@@ -1,6 +1,6 @@
 /*
  * SceShell livearea_plugin: LiveAreaRequestUpdateJob & update/patch/activity/clean tasks
- * 3.65-CEX: 0x811B307C - 0x811B6624 (sti 0x811B65B4)
+ * 3.650.011-CEX: 0x811B307C - 0x811B6624 (sti 0x811B65B4)
  */
 #include <std/stdio.h>
 #include <std/string.h>

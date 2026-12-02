@@ -1,7 +1,7 @@
 /*
  * tel_antenna_threshold_info_factory.cpp: antenna signal strength threshold tables
  * loaded from vs0:vsh/shell/telephony/tel_antenna_info.ini
- * (3.65-CEX: 0x813DBD48..0x813DC28F).
+ * (3.650.011-CEX: 0x813DBD48..0x813DC28F).
  */
 #include <stddef.h>
 #include <scetypes.h>

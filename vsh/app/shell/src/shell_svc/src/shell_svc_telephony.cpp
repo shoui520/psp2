@@ -2,7 +2,7 @@
  * shell_svc_telephony.cpp: SceShellSvc Telephony IPMI channel 0x00050000
  * (86 sync methods 0x050000..0x050055, per-session General/SMS event queues
  * with notify flags 22/23, disconnect cleanup, and SceTelephony client helpers)
- * (3.65-CEX: 0x81269C00..0x8126E4EB).
+ * (3.650.011-CEX: 0x81269C00..0x8126E4EB).
  */
 #include <stddef.h>
 #include <stdint.h>

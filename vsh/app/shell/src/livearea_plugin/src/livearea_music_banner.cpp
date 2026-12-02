@@ -1,6 +1,6 @@
 /*
  * SceShell livearea_plugin: Music LiveArea banner
- * 3.65-CEX: 0x811AFC90 - 0x811B204C (sti 0x811B1F96)
+ * 3.650.011-CEX: 0x811AFC90 - 0x811B204C (sti 0x811B1F96)
  */
 #include <std/stdio.h>
 #include <std/string.h>

@@ -1,6 +1,6 @@
 /*
  * tel_apn_info_list.cpp: TelApnInfoList, TelApnInfoListFactory, TelApnInfoListUtil,
- * and TSS APN list downloader (3.65-CEX: 0x813DC710..0x813DCC1F, 0x813E6264..0x813E75BF).
+ * and TSS APN list downloader (3.650.011-CEX: 0x813DC710..0x813DCC1F, 0x813E6264..0x813E75BF).
  */
 #include <stddef.h>
 #include <scetypes.h>

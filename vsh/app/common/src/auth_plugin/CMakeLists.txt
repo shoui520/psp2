@@ -2,7 +2,7 @@ enable_language(CXX)
 # SceAuthPlugin (vs0:vsh/common/auth_plugin.suprx), built by Sony with SNC 3.57 in C++:
 # parental control and screen lock 4-digit passcode UI plugin.
 set(MODULE_IMPORT_NAMES
-	vsh/paf/fw/3.65-CEX.exports.yml
+	vsh/paf/fw/3.650.011-CEX.exports.yml
 	sys/internal/usermode/src/common_gui_dialog/exports.yml
 )
 psp2_module(vs0_vsh_common_auth_plugin KIND user COMPILER snc SOURCES

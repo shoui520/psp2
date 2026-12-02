@@ -2,7 +2,7 @@
  * np_websocket_connection.cpp: SceNpWebSocketConnection lifecycle, request headers,
  * GoF State/Visitor/Event pipeline ("SceNpWsStateCtx", "NpWsHdrRecv"), and public API.
  * Sony path: vsh/app/common/src/np/np_websocket/
- * 3.65-CEX: 0x813FA7F8..0x813FC857, 0x813FE2A8..0x813FFE67, 0x8140211C..0x81402D33
+ * 3.650.011-CEX: 0x813FA7F8..0x813FC857, 0x813FE2A8..0x813FFE67, 0x8140211C..0x81402D33
  */
 #include "np_websocket_internal.h"
 #include <std/new>

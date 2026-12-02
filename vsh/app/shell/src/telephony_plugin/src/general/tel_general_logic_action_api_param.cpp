@@ -1,7 +1,7 @@
 /*
  * tel_general_logic_action_api_param.cpp: input/output parameter and per-API
  * result store embedded in TelGeneralLogicAction
- * (3.65-CEX: 0x8126904C..0x8126933B).
+ * (3.650.011-CEX: 0x8126904C..0x8126933B).
  */
 #include "tel_general_internal.h"
 

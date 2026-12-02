@@ -1,7 +1,7 @@
 /*
  * net_wispr.cpp: SceNetWispr (WISPr 1.0 captive-portal HTTP/XML authenticator,
  * streaming XML parser, and AT&T hotspot credential provider) inside SceShell.
- * 3.65-CEX: 0x8121ADB0 - 0x8121CFE2
+ * 3.650.011-CEX: 0x8121ADB0 - 0x8121CFE2
  */
 #include <stddef.h>
 #include <scetypes.h>

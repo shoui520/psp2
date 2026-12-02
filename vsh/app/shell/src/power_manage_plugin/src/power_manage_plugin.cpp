@@ -1,7 +1,7 @@
 /*
  * power_manage_plugin.cpp: SceShell power_manage_plugin lifecycle, power/USB/controller/network
  * callbacks, screen state machine, and PowerManageEventServer.
- * 3.65-CEX: 0x81234950 - 0x81236C74
+ * 3.650.011-CEX: 0x81234950 - 0x81236C74
  */
 #include <stddef.h>
 #include <string.h>

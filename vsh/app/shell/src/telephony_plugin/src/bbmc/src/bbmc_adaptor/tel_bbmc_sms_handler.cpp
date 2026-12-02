@@ -1,6 +1,6 @@
 /*
  * tel_bbmc_sms_handler.cpp: TelBbmcSmsHandler
- * (3.65-CEX: 0x813D5ADC..0x813D64C7).
+ * (3.650.011-CEX: 0x813D5ADC..0x813D64C7).
  */
 #include <stddef.h>
 #include <scetypes.h>

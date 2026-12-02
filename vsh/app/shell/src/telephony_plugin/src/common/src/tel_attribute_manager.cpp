@@ -1,6 +1,6 @@
 /*
  * tel_attribute_manager.cpp: TelObservable and TelAttributeManager singleton
- * (3.65-CEX: 0x813DCC20..0x813DD097, 0x8142B3A4..0x8142B5A0).
+ * (3.650.011-CEX: 0x813DCC20..0x813DD097, 0x8142B3A4..0x8142B5A0).
  */
 #include <stddef.h>
 #include <scetypes.h>

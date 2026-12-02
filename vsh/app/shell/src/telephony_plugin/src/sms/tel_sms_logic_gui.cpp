@@ -1,7 +1,7 @@
 /*
  * tel_sms_logic_gui.cpp: SMS notification dispatcher (LSDB new-event popup +
  * power wake) and Class-0 Flash SMS dialog presenter
- * (3.65-CEX: 0x81251198..0x812517EB, 0x8142BA80..0x8142BADC).
+ * (3.650.011-CEX: 0x81251198..0x812517EB, 0x8142BA80..0x8142BADC).
  */
 #include <std/new>
 #include <std/string.h>

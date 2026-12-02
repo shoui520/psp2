@@ -1,7 +1,7 @@
 /*
  * screenshot_ipc_server.cpp: SceShell SceScreenShot IPMI server ("SceScreenShot",
  * methods 0x34560000 - 0x3456000B) and ScreenShotManager lifecycle/capture control.
- * 3.65-CEX: 0x81244AF4 - 0x81246A77, 0x81248436 - 0x81248A0F
+ * 3.650.011-CEX: 0x81244AF4 - 0x81246A77, 0x81248436 - 0x81248A0F
  */
 #include "screenshot_server.h"
 #include <ces/libces_ucs.h>

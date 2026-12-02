@@ -1,6 +1,6 @@
 /*
  * SceShell lsdb_job: LiveSpace DB job manager singleton
- * 3.65-CEX: 0x811C4BF8 - 0x811C4CB8 (sti 0x811C4C46)
+ * 3.650.011-CEX: 0x811C4BF8 - 0x811C4CB8 (sti 0x811C4C46)
  */
 
 #include <stddef.h>

@@ -1,7 +1,7 @@
 /*
  * tel_bbmc_adapter.h: BBMC modem adapter, event handlers, subscriber thread,
  * shared state, diagnostic binary logger, and loopback simulator for
- * telephony_plugin (3.65-CEX: 0x813CB470..0x813DBD13).
+ * telephony_plugin (3.650.011-CEX: 0x813CB470..0x813DBD13).
  */
 #ifndef TELEPHONY_BBMC_ADAPTER_H
 #define TELEPHONY_BBMC_ADAPTER_H

@@ -1,6 +1,6 @@
 /*
  * power_manage_internal.h: internal classes and helpers of power_manage_plugin.
- * 3.65-CEX: 0x81234950 - 0x81241220
+ * 3.650.011-CEX: 0x81234950 - 0x81241220
  */
 #ifndef POWER_MANAGE_INTERNAL_H
 #define POWER_MANAGE_INTERNAL_H

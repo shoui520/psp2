@@ -1,7 +1,7 @@
 /*
  * tel_string_util.cpp: plugin heap allocator helpers, formatted string helpers,
  * TelObject, TelEventInfo, TelDateTime, TelImeiInfo, and bit utilities
- * (3.65-CEX: 0x8124E580..0x8124E795, 0x813DBD14, 0x813DD098..0x813DD773).
+ * (3.650.011-CEX: 0x8124E580..0x8124E795, 0x813DBD14, 0x813DD098..0x813DD773).
  */
 #include <stddef.h>
 #include <stdarg.h>

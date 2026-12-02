@@ -1,7 +1,7 @@
 /*
  * telephony_plugin.cpp: PAF plugin entry points, SMS database migration,
  * attribute manager bootstrap, and exported interface table for
- * telephony_plugin (3.65-CEX: 0x8124E796..0x8124EC9B).
+ * telephony_plugin (3.650.011-CEX: 0x8124E796..0x8124EC9B).
  */
 #include <std/string.h>
 #include <scetypes.h>

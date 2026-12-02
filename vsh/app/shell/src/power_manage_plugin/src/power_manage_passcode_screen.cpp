@@ -1,6 +1,6 @@
 /*
  * power_manage_passcode_screen.cpp: lock-screen passcode prompt and lockout controller.
- * 3.65-CEX: 0x81240848 - 0x81240B24
+ * 3.650.011-CEX: 0x81240848 - 0x81240B24
  */
 #include <stddef.h>
 #include <scetypes.h>

@@ -1,6 +1,6 @@
 /*
  * SceShell livearea_plugin: LiveArea updator task queue & mutex
- * 3.65-CEX: 0x811B216C - 0x811B307C (sti 0x811B300C)
+ * 3.650.011-CEX: 0x811B216C - 0x811B307C (sti 0x811B300C)
  */
 #include <std/new>
 #include <std/string.h>

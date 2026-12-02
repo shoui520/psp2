@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: LiveAreaUtil path resolution & app mount helpers
- * 3.65-CEX: 0x811B918C - 0x811B99E0 (sti 0x811B996E)
+ * 3.650.011-CEX: 0x811B918C - 0x811B99E0 (sti 0x811B996E)
  */
 
 #include <stddef.h>

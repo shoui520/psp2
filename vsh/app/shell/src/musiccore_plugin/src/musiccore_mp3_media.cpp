@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - Mp3MediaInfo, Mp3StreamParser, and MPEG-1/2/2.5
  * Layer-3 frame header / Xing / VBRI utilities.
- * Original address range (3.65-CEX): 0x811EA894 - 0x811EBA6F
+ * Original address range (3.650.011-CEX): 0x811EA894 - 0x811EBA6F
  */
 
 #include <kernel.h>

@@ -1,7 +1,7 @@
 /*
  * np_asm_client_vsh.cpp: SceNpAsmClientVsh service state, active game title tracking,
  * suspended-feature notice, and IPMI method dispatcher (0x30000..0x30005).
- * 3.65-CEX: 0x813C0C4C - 0x813C12C7
+ * 3.650.011-CEX: 0x813C0C4C - 0x813C12C7
  */
 #include <stddef.h>
 #include <scetypes.h>

@@ -1,7 +1,7 @@
 /*
  * np_push_net.cpp: SceNpPush heap, allocator, and HTTP client context management.
  * Sony path: vsh/app/common/src/np/np_push_vsh/core/np_push_net.cpp
- * 3.65-CEX: 0x813AD14C..0x813AD2E1
+ * 3.650.011-CEX: 0x813AD14C..0x813AD2E1
  */
 #include "../np_push_internal.h"
 

@@ -2,7 +2,7 @@
  * np_push_core.cpp: SceNpPush VSH initialization, protocol version configuration,
  * and service callback registration entry points.
  * Sony path: vsh/app/common/src/np/np_push_vsh/core/np_push_core.cpp
- * 3.65-CEX: 0x813AB034..0x813AB343, 0x813AEF90..0x813AF123
+ * 3.650.011-CEX: 0x813AB034..0x813AB343, 0x813AEF90..0x813AF123
  */
 #include "../np_push_internal.h"
 

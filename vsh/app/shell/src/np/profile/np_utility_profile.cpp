@@ -1,7 +1,7 @@
 /*
  * np_utility_profile.cpp: VSH client wrapper over SceNpUtility's lookup service
  * for fetching NP user profiles, avatar images, and profile panel images.
- * 3.65-CEX: 0x81388710 - 0x81388B23
+ * 3.650.011-CEX: 0x81388710 - 0x81388B23
  */
 #include <stddef.h>
 #include <scetypes.h>

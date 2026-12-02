@@ -17,7 +17,7 @@
 #include <modulemgr/modulemgr.h>
 
 #if FW_IS_400
-#include "data-4.00-DEBUGGER.h"
+#include "data-4.000.000-DEBUG.h"
 #else
 #include "data-3.650.011-TOOL.h"
 #endif

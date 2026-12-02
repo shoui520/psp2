@@ -1,6 +1,6 @@
 /*
  * tel_general_logic_mediator_mini.cpp: minimal general telephony mediator for
- * Wi-Fi-only / no-WWAN Vita units (3.65-CEX: 0x8125EF84..0x8125F23D).
+ * Wi-Fi-only / no-WWAN Vita units (3.650.011-CEX: 0x8125EF84..0x8125F23D).
  */
 #include <std/new>
 #include "tel_general_internal.h"

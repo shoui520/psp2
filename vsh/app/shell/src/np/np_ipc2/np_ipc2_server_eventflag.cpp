@@ -2,7 +2,7 @@
  * np_ipc2_server_eventflag.cpp: Per-client event flag array ("%sEvf%02d%08x")
  * for NpIpc2 services.
  * Sony path: vsh/app/common/src/np/np_ipc_ps4/np_ipc2/server/np_ipc2_server_eventflag.cpp
- * 3.65-CEX: 0x813B9094..0x813B939F
+ * 3.650.011-CEX: 0x813B9094..0x813B939F
  */
 #include "np_ipc2_internal.h"
 

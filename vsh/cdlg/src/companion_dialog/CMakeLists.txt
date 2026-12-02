@@ -1,7 +1,7 @@
 enable_language(CXX)
 # SceCompanionDialogPlugin (vs0:sys/external/libcdlg_companion.suprx), built by Sony with SNC 3.57
 # in C++: the PS4 Link / Companion common dialog plugin. Its paf imports take libpaf's link names.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_companion KIND user COMPILER snc SOURCES
 	companion_dialog_plugin.cpp
 	src/furl_stack.cpp

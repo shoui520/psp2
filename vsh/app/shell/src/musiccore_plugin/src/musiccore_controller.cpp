@@ -1,6 +1,6 @@
 /*
  * SceShell musiccore_plugin - MusicCoreController (SceShellMusicCoreController).
- * Original address range (3.65-CEX): 0x811D555C - 0x811DC4A0
+ * Original address range (3.650.011-CEX): 0x811D555C - 0x811DC4A0
  */
 
 #include <kernel.h>

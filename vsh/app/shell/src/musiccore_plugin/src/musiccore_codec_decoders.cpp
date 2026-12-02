@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - AudioDecoderBase, Mp3Decoder, Mp4Decoder, At9Decoder,
  * AudioOutputFilter ("SceShellMusicCoreAIF"), and BufRefPipe ("SceShellMusicCoreBufRefPipe").
- * Original address range (3.65-CEX): 0x81207E74 - 0x81209B57
+ * Original address range (3.650.011-CEX): 0x81207E74 - 0x81209B57
  */
 
 #include <kernel.h>

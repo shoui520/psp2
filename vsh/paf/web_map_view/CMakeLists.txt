@@ -2,7 +2,7 @@ enable_language(CXX)
 # ScePafWebMapView (vs0:sys/external/libpaf_web_map_view.suprx), built by Sony with SNC 3.57 in
 # C++: paf's web view widget as a library. The web view code is the email app's too, and is
 # compiled from vsh/app/common/src/webview. Its paf imports take libpaf's link names.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 set(WEBVIEW ../../app/common/src/webview)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	module.cpp

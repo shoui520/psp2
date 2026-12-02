@@ -1,6 +1,6 @@
 /*
  * tel_operator_profile.cpp: TelOperatorNetworkSetting, TelOperatorProfile, and
- * TelOperatorProfileFactory (3.65-CEX: 0x813E0C78..0x813E22DF).
+ * TelOperatorProfileFactory (3.650.011-CEX: 0x813E0C78..0x813E22DF).
  */
 #include <stddef.h>
 #include <scetypes.h>

@@ -1,6 +1,6 @@
 /*
  * tel_sms_dbmanager.cpp: TelSmsDbMigrator and SQLite-backed TelSmsDbManager
- * (3.65-CEX: 0x813E75C0..0x813ED8B7).
+ * (3.650.011-CEX: 0x813E75C0..0x813ED8B7).
  */
 #include <stddef.h>
 #include <scetypes.h>

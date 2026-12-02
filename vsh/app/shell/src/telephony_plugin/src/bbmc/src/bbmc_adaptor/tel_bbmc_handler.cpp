@@ -1,6 +1,6 @@
 /*
  * tel_bbmc_handler.cpp: TelBbmcHandler base class
- * (3.65-CEX: 0x813D2E10..0x813D3407).
+ * (3.650.011-CEX: 0x813D2E10..0x813D3407).
  */
 #include <stddef.h>
 #include <scetypes.h>

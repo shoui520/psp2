@@ -1,7 +1,7 @@
 enable_language(CXX)
 # SceTwitterDialogPlugin (vs0:sys/external/libcdlg_twitter.suprx), built by Sony with SNC 3.57
 # in C++: the Twitter tweet common dialog plugin. Its paf imports take libpaf's link names.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_twitter KIND user COMPILER snc SOURCES
 	twitter_dialog_plugin.cpp
 	tw_lx_json.cpp

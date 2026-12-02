@@ -1,5 +1,5 @@
 # Wrapped data differs between the debug build and the retail/release pair.
-if(FW STREQUAL "4.00-DEBUGGER")
+if(FW STREQUAL "4.000.000-DEBUG")
 	set(MAGICGATE_WRAPPED_DATA data/wrapped-debug.c)
 else()
 	set(MAGICGATE_WRAPPED_DATA data/wrapped-retail.c)

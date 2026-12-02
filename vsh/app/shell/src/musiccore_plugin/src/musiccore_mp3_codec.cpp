@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - Mp3Factory and Mp3Parser (MP3 decoder pipeline
  * factory and frame-by-frame / trick-play parser filter).
- * Original address range (3.65-CEX): 0x811F7604 - 0x811F8C7B
+ * Original address range (3.650.011-CEX): 0x811F7604 - 0x811F8C7B
  */
 
 #include <kernel.h>

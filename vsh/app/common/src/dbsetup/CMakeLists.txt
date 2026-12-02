@@ -1,6 +1,6 @@
 enable_language(CXX)
 set(MODULE_IMPORT_NAMES
-	vsh/paf/fw/3.65-CEX.exports.yml
+	vsh/paf/fw/3.650.011-CEX.exports.yml
 	vsh/app/common/src/sqlite/exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml
 )

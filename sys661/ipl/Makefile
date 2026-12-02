@@ -9,31 +9,31 @@ PSPDEV	?= $(if $(PSP2_TOOLCHAINS),$(PSP2_TOOLCHAINS)/pspdev-v20261001,../../tool
 CROSS	:= $(PSPDEV)/bin/psp-
 CC	:= $(CROSS)gcc
 OBJCOPY	:= $(CROSS)objcopy
-FW	?= 4.00-DEBUGGER
+FW	?= 4.000.000-DEBUG
 O	?= $(if $(MEP_OUT),$(MEP_OUT)/ipl/$(FW),build/$(FW))
 
-FW_VERSION_4.00-DEBUGGER := 0x04000000
+FW_VERSION_4.000.000-DEBUG := 0x04000000
 FW_VERSION_3.650.011-TOOL := 0x03650011
-FW_VERSION_3.65-CEX := 0x03650000
+FW_VERSION_3.650.011-CEX := 0x03650011
 
 # the 4.00 build (most debug info, most likely a 3.65 debug build): selected by FW_IS_400,
 # never by comparing FW_VERSION
-FW_IS_400_4.00-DEBUGGER := 1
+FW_IS_400_4.000.000-DEBUG := 1
 FW_IS_400_3.650.011-TOOL := 0
-FW_IS_400_3.65-CEX := 0
+FW_IS_400_3.650.011-CEX := 0
 
-DATA_BASE_4.00-DEBUGGER := 0x8860508c
+DATA_BASE_4.000.000-DEBUG := 0x8860508c
 DATA_BASE_3.650.011-TOOL := 0x8860508c
-DATA_BASE_3.65-CEX := 0x8860508c
+DATA_BASE_3.650.011-CEX := 0x8860508c
 
 CFLAGS	:= -O2 -G0 -march=allegrex -ffreestanding -fno-builtin -fno-common \
 	   -fno-pic -mno-abicalls -Wall -Wno-unused-parameter -Iinclude \
 	   -I$(PSPDEV)/psp/sdk/include \
 	   -DFW_ID=\"$(FW)\" -DFW_VERSION=$(FW_VERSION_$(FW)) -DFW_IS_400=$(FW_IS_400_$(FW))
 ASFLAGS	:= -G0 -march=allegrex -Iinclude -DFW_VERSION=$(FW_VERSION_$(FW)) -DFW_IS_400=$(FW_IS_400_$(FW))
-SCRAMBLE_SEED_4.00-DEBUGGER := scramble_seed_debug.inc
+SCRAMBLE_SEED_4.000.000-DEBUG := scramble_seed_debug.inc
 SCRAMBLE_SEED_3.650.011-TOOL := scramble_seed_365.inc
-SCRAMBLE_SEED_3.65-CEX := scramble_seed_365.inc
+SCRAMBLE_SEED_3.650.011-CEX := scramble_seed_365.inc
 LDFLAGS	:= -nostdlib -Wl,-T,ipl.ld -Wl,--defsym,DATA_BASE=$(DATA_BASE_$(FW)) -Wl,--gc-sections -Wl,-Map,$(O)/ipl.map
 
 SRCS	:= start.S halt.c data.S cache.S memlmd.c sysreg.c kl4e.c boot.c boot_services.c boot_handoff.S boot_main.c boot_config.c loadelf_boot.c libc.c

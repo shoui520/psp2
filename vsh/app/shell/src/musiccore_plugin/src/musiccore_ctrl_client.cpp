@@ -1,6 +1,6 @@
 /*
  * SceShell musiccore_plugin - controller client API wrappers.
- * Original address range (3.65-CEX): 0x811D2030 - 0x811D3484
+ * Original address range (3.650.011-CEX): 0x811D2030 - 0x811D3484
  */
 
 #include <kernel.h>

@@ -1,7 +1,7 @@
 /*
  * tel_sms_pdu_transcoder_factory.cpp: factories for TelSmsPduGenerator and
  * TelSmsPduParser, plus loopback Submit->Deliver PDU converter
- * (3.65-CEX: 0x813ED8B8..0x813EDD60).
+ * (3.650.011-CEX: 0x813ED8B8..0x813EDD60).
  */
 #include <stddef.h>
 #include <scetypes.h>

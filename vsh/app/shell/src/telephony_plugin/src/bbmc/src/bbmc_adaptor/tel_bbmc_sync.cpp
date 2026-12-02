@@ -1,6 +1,6 @@
 /*
  * tel_bbmc_sync.cpp: TelBbmcSync request/response condition-variable helper
- * (3.65-CEX: 0x813D6A74..0x813D6B1F).
+ * (3.650.011-CEX: 0x813D6A74..0x813D6B1F).
  */
 #include <stddef.h>
 #include <scetypes.h>

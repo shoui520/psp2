@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: LiveAreaUtil IPMI async handlers & job execution
- * 3.65-CEX: 0x811B84F2 - 0x811B918C (sti 0x811B90AC)
+ * 3.650.011-CEX: 0x811B84F2 - 0x811B918C (sti 0x811B90AC)
  */
 
 #include <stddef.h>

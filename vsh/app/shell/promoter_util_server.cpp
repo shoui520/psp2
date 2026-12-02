@@ -1,6 +1,6 @@
 /*
  * promoter_util_server.cpp: SceShell ScePromoterUtil IPMI service (methods 0x130000-0x13001E).
- * 3.65-CEX: 0x812416D4 - 0x812443B4
+ * 3.650.011-CEX: 0x812416D4 - 0x812443B4
  */
 #include <stddef.h>
 #include <scetypes.h>

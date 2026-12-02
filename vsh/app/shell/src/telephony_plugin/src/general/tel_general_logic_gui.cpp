@@ -2,7 +2,7 @@
  * tel_general_logic_gui.cpp: general telephony UI observer and system dialog
  * manager (COM firmware update LSDB notice, error dialogs, SIM/overheat/MM
  * reject dialogs, and operator app launch)
- * (3.65-CEX: 0x8124EE24..0x8124F5D7, 0x81254AC0..0x81255773).
+ * (3.650.011-CEX: 0x8124EE24..0x8124F5D7, 0x81254AC0..0x81255773).
  */
 #include <std/new>
 #include <std/string.h>

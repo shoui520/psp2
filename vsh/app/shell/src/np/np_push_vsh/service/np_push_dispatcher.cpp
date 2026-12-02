@@ -2,7 +2,7 @@
  * np_push_dispatcher.cpp: Central push packet dispatcher routing incoming WebSocket
  * packets to IPMI client processes and in-process SceShell notification/comm callbacks.
  * Sony path: vsh/app/common/src/np/np_push_vsh/service/np_push_dispatcher.cpp
- * 3.65-CEX: 0x813B24C0..0x813B4243
+ * 3.650.011-CEX: 0x813B24C0..0x813B4243
  */
 #include "../np_push_internal.h"
 

@@ -27,7 +27,7 @@
 #define REG16(addr)	(*(volatile uint16_t *)(uintptr_t)(addr))
 #define REG32(addr)	(*(volatile uint32_t *)(uintptr_t)(addr))
 
-/* Panic / debug PC obfuscation mask used in 4.00-DEBUGGER */
+/* Panic / debug PC obfuscation mask used in 4.000.000-DEBUG */
 #define SK_PC_OBFUSCATION_MASK		0xfdb4a117u
 
 /* ============================================================================

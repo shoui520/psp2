@@ -1,7 +1,7 @@
 /*
  * np_websocket_internal.h: Internal types, error codes, SceSslInternal imports,
  * and class declarations for SceNpWebSocket (vsh/app/common/src/np/np_websocket).
- * 3.65-CEX: 0x813FA7F8..0x81402D33
+ * 3.650.011-CEX: 0x813FA7F8..0x81402D33
  */
 #ifndef NP_WEBSOCKET_INTERNAL_H
 #define NP_WEBSOCKET_INTERNAL_H

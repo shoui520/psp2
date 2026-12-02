@@ -1,6 +1,6 @@
 /*
  * SceShell musiccore_plugin - MusicPlayer, DbConnection, MusicRegCache, and DbManager.
- * Original address range (3.65-CEX): 0x811DFD10 - 0x811E20C0
+ * Original address range (3.650.011-CEX): 0x811DFD10 - 0x811E20C0
  */
 
 #include <kernel.h>

@@ -1,7 +1,7 @@
 /*
  * np_party_vsh_internal.h: internal types, constants, and cross-unit declarations
  * for SceShell's NP Party VSH service and "SceNpPartyUtil" IPMI server.
- * 3.65-CEX: 0x81384E12 - 0x8138870F, 0x813C9BA4 - 0x813CB46F
+ * 3.650.011-CEX: 0x81384E12 - 0x8138870F, 0x813C9BA4 - 0x813CB46F
  */
 #ifndef SHELL_NP_PARTY_VSH_INTERNAL_H
 #define SHELL_NP_PARTY_VSH_INTERNAL_H

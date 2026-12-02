@@ -1,6 +1,6 @@
 /*
  * power_manage_menu.cpp: power-off / standby confirmation menu in power_manage_plugin.
- * 3.65-CEX: 0x81236C74 - 0x812380F8
+ * 3.650.011-CEX: 0x81236C74 - 0x812380F8
  */
 #include <stddef.h>
 #include <scetypes.h>

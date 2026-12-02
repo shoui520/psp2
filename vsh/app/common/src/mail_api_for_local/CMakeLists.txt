@@ -2,7 +2,7 @@ enable_language(CXX)
 # SceMailApiForLocal (vs0:vsh/common/mail_api_for_local.suprx), built by Sony with SNC 3.57 in C++
 # on paf: the local mail API's message writer, with the paf PRX loader and the SDK's start code
 # linked in. No debug record names its file; the file is named by the module (ours).
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	mail_api_for_local.cpp
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp

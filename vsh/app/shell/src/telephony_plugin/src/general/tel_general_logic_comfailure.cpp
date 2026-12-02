@@ -1,7 +1,7 @@
 /*
  * tel_general_logic_comfailure.cpp: COM modem failure rolling-window counter
  * and Low Power Mode (LPM) state manager
- * (3.65-CEX: 0x812693C4..0x81269BFF).
+ * (3.650.011-CEX: 0x812693C4..0x81269BFF).
  */
 #include <kernel/processmgr.h>
 #include "tel_general_internal.h"

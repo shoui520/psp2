@@ -1,7 +1,7 @@
 /*
  * np_friend_cache.cpp: SceFriendCacheCreater — downloads, caches, locks, and prunes
  * PSN friend avatar/panel images under appdata mount 101 (/cache/friends/).
- * 3.65-CEX: 0x81404082..0x81405E4D
+ * 3.650.011-CEX: 0x81404082..0x81405E4D
  */
 #include <stddef.h>
 #include <scetypes.h>

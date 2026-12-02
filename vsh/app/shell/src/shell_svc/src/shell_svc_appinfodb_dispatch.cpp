@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: SceAppInfoDb async dispatch & response helpers
- * 3.65-CEX: 0x811C0726 - 0x811C0998 (sti 0x811C0926)
+ * 3.650.011-CEX: 0x811C0726 - 0x811C0998 (sti 0x811C0926)
  */
 
 #include <stddef.h>

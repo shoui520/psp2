@@ -2,7 +2,7 @@
  * np_push_ctl.cpp: SceNpPush main controller singleton, 8-state machine,
  * IMPS sign-in/out listener integration, and reconnect/presence orchestration.
  * Sony path: vsh/app/common/src/np/np_push_vsh/core/np_push_ctl.cpp
- * 3.65-CEX: 0x813AB344..0x813ACEE3, 0x813AD0A0..0x813AD14B
+ * 3.650.011-CEX: 0x813AB344..0x813ACEE3, 0x813AD0A0..0x813AD14B
  */
 #include "../np_push_internal.h"
 

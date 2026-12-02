@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - ActiveFilterListener and DecoderPipeline
  * (asynchronous parser/decoder/audio-output filter orchestration FSM).
- * Original address range (3.65-CEX): 0x811F60E4 - 0x811F7603
+ * Original address range (3.650.011-CEX): 0x811F60E4 - 0x811F7603
  */
 
 #include <kernel.h>

@@ -1,7 +1,7 @@
 /*
  * icon_capture_manager.cpp: SceShellIconCaptureManager offscreen folder icon renderer.
  * Renders a 128x128 folder icon template into an offscreen ScreenSurface and encodes DXT5 DDS.
- * 3.65-CEX: 0x813C32B8 - 0x813C3C7D
+ * 3.650.011-CEX: 0x813C32B8 - 0x813C3C7D
  */
 #include <stddef.h>
 #include <scetypes.h>

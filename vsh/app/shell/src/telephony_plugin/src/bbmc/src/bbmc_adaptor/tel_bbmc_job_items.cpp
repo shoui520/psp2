@@ -1,7 +1,7 @@
 /*
  * tel_bbmc_job_items.cpp: TelBbmcSharedStatus, TelBbmcNotifyQueue,
  * TelBbmcLogBuffer, TelBbmcLogManager, and TelBbmcLogClient
- * (3.65-CEX: 0x813D3408..0x813D355B, 0x813DAC1E..0x813DBD13).
+ * (3.650.011-CEX: 0x813D3408..0x813D355B, 0x813DAC1E..0x813DBD13).
  */
 #include <stddef.h>
 #include <string.h>

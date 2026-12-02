@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - CacheIoEngine (synchronous double-buffered stream cache
  * and asynchronous ring-buffered prefetch cache with worker threads).
- * Original address range (3.65-CEX): 0x8120305C - 0x81206DF0
+ * Original address range (3.650.011-CEX): 0x8120305C - 0x81206DF0
  */
 
 #include <kernel.h>

@@ -2,7 +2,7 @@
  * np_service_base_url_cache.cpp: LRU cache of ASM service base URLs
  * (sce::np::NpServiceBaseUrlCache, 64 entries, 12-hour TTL).
  * Sony path: vsh/app/common/src/np/np_common_ps4_vsh/npext_vsh/np_service_base_url/np_service_base_url_cache.cpp
- * 3.65-CEX: 0x813B976C..0x813B9D03
+ * 3.650.011-CEX: 0x813B976C..0x813B9D03
  */
 #include <stddef.h>
 #include <fw.h>

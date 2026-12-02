@@ -2,7 +2,7 @@
  * netctl_config.cpp: SceNetCtl registry configuration cache (/CONFIG/NET/%02d/*,
  * /CONFIG/NET/ETH/*), system/net keys, vd0:network/ifstat.bin persistence, and
  * exclusive-function completion callback.
- * 3.65-CEX: 0x81213E0C - 0x81214BAA
+ * 3.650.011-CEX: 0x81213E0C - 0x81214BAA
  */
 #include <stddef.h>
 #include <scetypes.h>

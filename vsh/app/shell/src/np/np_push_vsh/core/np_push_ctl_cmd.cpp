@@ -1,7 +1,7 @@
 /*
  * np_push_ctl_cmd.cpp: Control thread command queue (SceNpPushCtlCmdQueue).
  * Sony path: vsh/app/common/src/np/np_push_vsh/core/np_push_ctl_cmd.cpp
- * 3.65-CEX: 0x813ACEE4..0x813AD09F
+ * 3.650.011-CEX: 0x813ACEE4..0x813AD09F
  */
 #include "../np_push_internal.h"
 

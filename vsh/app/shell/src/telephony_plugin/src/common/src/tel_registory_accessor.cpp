@@ -1,6 +1,6 @@
 /*
  * tel_registory_accessor.cpp: SceRegistryMgr user accessor wrapper
- * (3.65-CEX: 0x813E2590..0x813E284B).
+ * (3.650.011-CEX: 0x813E2590..0x813E284B).
  */
 #include <stddef.h>
 #include <scetypes.h>

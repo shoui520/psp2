@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: ScePatchCheckCacheJob classes
- * 3.65-CEX: 0x811C4898 - 0x811C4BF8 (sti 0x811C4B1A)
+ * 3.650.011-CEX: 0x811C4898 - 0x811C4BF8 (sti 0x811C4B1A)
  */
 
 #include <stddef.h>

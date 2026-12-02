@@ -5,7 +5,7 @@ enable_language(CXX)
 # libSceCes's Shift_JIS conversions (the Japanese collator's) and parts of the SNC runtime are
 # linked in from their libraries' folders; its SQLite imports take the vendored SQLite's names, its IPMI imports the C++ names SceShellSvc
 # exports them under
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml vsh/app/common/src/sqlite/exports.yml
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml vsh/app/common/src/sqlite/exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml sys/internal/usermode/src/driver_us/exports.yml)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	module.c

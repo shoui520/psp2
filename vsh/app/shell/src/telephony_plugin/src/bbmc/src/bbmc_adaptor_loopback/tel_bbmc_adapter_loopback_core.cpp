@@ -1,6 +1,6 @@
 /*
  * tel_bbmc_adapter_loopback_core.cpp: simulated modem / SIM / PIN / CK state
- * machine for TelBbmcAdapterLoopback (3.65-CEX: 0x813D8478..0x813D965A).
+ * machine for TelBbmcAdapterLoopback (3.650.011-CEX: 0x813D8478..0x813D965A).
  */
 #include <std/string.h>
 #include "../../tel_bbmc_adapter.h"

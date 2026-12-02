@@ -1,7 +1,7 @@
 /*
  * bind_job.cpp: MTP host account-link checker job and MTPR3 host/account helpers.
  * Sony path: vsh/app/common/src/host_collabo/account_link_checker/bind_job.cpp
- * 3.65-CEX: 0x813BFA32 - 0x813C0C4B
+ * 3.650.011-CEX: 0x813BFA32 - 0x813C0C4B
  */
 #include <stddef.h>
 #include <scetypes.h>

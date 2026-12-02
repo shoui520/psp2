@@ -2,7 +2,7 @@
  * tel_general_logic_netctl.cpp: product target operator specifications
  * (AT&T, NTT Docomo, Vodafone/EU, Canada, alternate region, and default),
  * download size/roaming policies, operator app title IDs, and NetCtl factory
- * (3.65-CEX: 0x8125F374..0x8125F4AF, 0x81260038..0x81261067).
+ * (3.650.011-CEX: 0x8125F374..0x8125F4AF, 0x81260038..0x81261067).
  */
 #include <std/new>
 #include <std/string.h>

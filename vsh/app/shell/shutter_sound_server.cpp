@@ -1,7 +1,7 @@
 /*
  * shutter_sound_server.cpp: SceShell SceShutterSound IPMI service (method 0x140000) and
  * shutter sound playback job queue.
- * 3.65-CEX: 0x812443B4 - 0x81244AE8
+ * 3.650.011-CEX: 0x812443B4 - 0x81244AE8
  */
 #include <stddef.h>
 #include <scetypes.h>

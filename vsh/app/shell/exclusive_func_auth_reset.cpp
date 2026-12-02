@@ -1,6 +1,6 @@
 /*
  * exclusive_func_auth_reset.cpp: auth_reset_plugin exclusive function loader (passcode lockout).
- * 3.65-CEX: 0x813C45A4 - 0x813C4C67
+ * 3.650.011-CEX: 0x813C45A4 - 0x813C4C67
  */
 #include <stddef.h>
 #include <scetypes.h>

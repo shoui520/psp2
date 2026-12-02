@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: SceNewEventDb sync/async dispatch & response helpers
- * 3.65-CEX: 0x811C3F9C - 0x811C4554
+ * 3.650.011-CEX: 0x811C3F9C - 0x811C4554
  */
 
 #include <stddef.h>

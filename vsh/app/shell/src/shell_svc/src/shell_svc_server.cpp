@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: SceShellSvcServer IPMI server & LiveAreaUtil async enqueuers
- * 3.65-CEX: 0x811B7538 - 0x811B84F2 (sti 0x811B8480)
+ * 3.650.011-CEX: 0x811B7538 - 0x811B84F2 (sti 0x811B8480)
  */
 
 #include <stddef.h>

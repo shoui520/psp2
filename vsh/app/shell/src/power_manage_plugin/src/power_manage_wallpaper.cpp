@@ -1,6 +1,6 @@
 /*
  * power_manage_wallpaper.cpp: keylock blank curtain page and asynchronous wallpaper loader.
- * 3.65-CEX: 0x8123FF58 - 0x81240848
+ * 3.650.011-CEX: 0x8123FF58 - 0x81240848
  */
 #include <stddef.h>
 #include <string.h>

@@ -1,6 +1,6 @@
 enable_language(CXX)
 # ScePocsDialogPlugin (vs0:sys/external/libcdlg_pocketstation.suprx), built by Sony with SNC 3.57 in C++.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_pocketstation KIND user COMPILER snc SOURCES
 	pocketstation_dialog_plugin.cpp
 	pocketstation_menu.cpp

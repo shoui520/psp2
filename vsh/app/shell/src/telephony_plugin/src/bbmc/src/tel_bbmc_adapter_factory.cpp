@@ -1,6 +1,6 @@
 /*
  * tel_bbmc_adapter_factory.cpp: TelBbmcAdapterFactory::Create
- * (3.65-CEX: 0x813CFBAC..0x813CFC19).
+ * (3.650.011-CEX: 0x813CFBAC..0x813CFC19).
  */
 #include <stddef.h>
 #include <scetypes.h>

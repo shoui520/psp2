@@ -1,6 +1,6 @@
 /*
  * prog_rvk.c: PS Vita Program Revocation List (slb2:prog_rvk.srvk) for
- * 4.00-DEBUGGER, loaded by secure_kernel into Cmep SRAM at 0x809000..0x809380
+ * 4.000.000-DEBUG, loaded by secure_kernel into Cmep SRAM at 0x809000..0x809380
  * and consulted by secure_kernel (srvk.c) and kprx_auth_sm when authenticating
  * Secure Modules and kernel PRX modules.
  *

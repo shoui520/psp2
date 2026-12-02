@@ -1,7 +1,7 @@
 /*
  * tel_phone_number_util.cpp: TelPhoneNumber, TelPinCode, TelPukCode,
  * TelControlKey, TelUnblockPinInfo, and TelCarrierLockKey
- * (3.65-CEX: 0x813E24B4..0x813E258F, 0x813E5D3C..0x813E61DB).
+ * (3.650.011-CEX: 0x813E24B4..0x813E258F, 0x813E5D3C..0x813E61DB).
  */
 #include <stddef.h>
 #include <scetypes.h>

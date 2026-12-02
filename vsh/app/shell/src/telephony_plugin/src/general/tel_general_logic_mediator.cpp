@@ -2,7 +2,7 @@
  * tel_general_logic_mediator.cpp: full general telephony mediator implementing
  * TelGeneralLogicMediatorBase, TelGeneralLogicModemInterface (17 slots), and
  * TelGeneralLogicServiceInterface (82 slots)
- * (3.65-CEX: 0x81255774..0x8125B139).
+ * (3.650.011-CEX: 0x81255774..0x8125B139).
  */
 #include <std/new>
 #include <std/string.h>

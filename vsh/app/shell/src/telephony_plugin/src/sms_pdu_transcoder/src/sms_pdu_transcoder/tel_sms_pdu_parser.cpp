@@ -1,7 +1,7 @@
 /*
  * tel_sms_pdu_parser.cpp: TelSmsPduParser converting GSM/WCDMA or CDMA
  * incoming SMS PDUs into TelSmsMessage
- * (3.65-CEX: 0x813F3058..0x813F3AC3).
+ * (3.650.011-CEX: 0x813F3058..0x813F3AC3).
  */
 #include <stddef.h>
 #include <scetypes.h>

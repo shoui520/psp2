@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - Mp4MediaInfo and Mp4StreamParser (ISO BMFF /
  * MP4 audio track box traversal, sample table lookup, and AAC/SBR framing).
- * Original address range (3.65-CEX): 0x811EBA70 - 0x811EDBD3
+ * Original address range (3.650.011-CEX): 0x811EBA70 - 0x811EDBD3
  */
 
 #include <kernel.h>

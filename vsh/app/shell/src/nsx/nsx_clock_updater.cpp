@@ -1,6 +1,6 @@
 /*
  * nsx_clock_updater.cpp: NSX directory setup, clock updater cron job, and push-info scheduler
- * 3.65-CEX: 0x8122ACC0 - 0x8122AFEC, 0x814288D8 - 0x81428970
+ * 3.650.011-CEX: 0x8122ACC0 - 0x8122AFEC, 0x814288D8 - 0x81428970
  */
 
 #include <stddef.h>

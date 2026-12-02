@@ -1,7 +1,7 @@
 /*
  * np_game_presence.cpp: SceNpGamePresence background WebAPI presence updater and
  * NpIpc2 service (0x20000..0x20002) posting/deleting version 1 presence/gameTitleInfo.
- * 3.65-CEX: 0x813B9D04..0x813BA81B
+ * 3.650.011-CEX: 0x813B9D04..0x813BA81B
  */
 #include <stddef.h>
 #include <fw.h>

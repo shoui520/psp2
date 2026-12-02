@@ -1,7 +1,7 @@
 /*
  * tel_sms_pdu_transcoder.h: Qualcomm AMSS WMS 3GPP TS 23.040 / 3GPP2 C.S0015
  * SMS PDU encoder/decoder and TelSmsPduGenerator / TelSmsPduParser classes
- * (3.65-CEX: 0x813ED8B8..0x813F3DBB).
+ * (3.650.011-CEX: 0x813ED8B8..0x813F3DBB).
  */
 #ifndef TELEPHONY_SMS_PDU_TRANSCODER_H
 #define TELEPHONY_SMS_PDU_TRANSCODER_H

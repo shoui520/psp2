@@ -1,7 +1,7 @@
 /*
  * nsx_xml_dom.cpp: bXCe SAX-to-DOM tree builder, XML node lookup helpers,
  * entity escaper, and pretty-printer shared by SceShell NSX and XML readers.
- * 3.65-CEX: 0x81389C1A - 0x8138B15F
+ * 3.650.011-CEX: 0x81389C1A - 0x8138B15F
  */
 #include <stddef.h>
 #include <scetypes.h>

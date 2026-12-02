@@ -3,7 +3,7 @@ enable_language(CXX)
 # (vsh/cdlg/src/cdlg_main/common_dialog_main.cpp in the 0.9x builds' paths): the common dialog's
 # framework, plugin loads and dimmer, run by libcdlg's worker thread. Its paf imports take
 # libpaf's link names.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_main KIND user COMPILER snc SOURCES
 	common_dialog_main.cpp
 	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c

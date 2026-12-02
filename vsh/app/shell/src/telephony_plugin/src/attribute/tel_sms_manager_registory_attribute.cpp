@@ -1,7 +1,7 @@
 /*
  * tel_sms_manager_registory_attribute.cpp: IdStorage, INI, Registry, and
  * temporary memory attribute stores for telephony_plugin
- * (3.65-CEX: 0x8124F5D8..0x812506FB).
+ * (3.650.011-CEX: 0x8124F5D8..0x812506FB).
  */
 #include <std/string.h>
 #include <scetypes.h>

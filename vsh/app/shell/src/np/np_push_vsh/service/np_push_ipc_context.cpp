@@ -2,7 +2,7 @@
  * np_push_ipc_context.cpp: Per-process and per-user IPC notification queues and
  * DataType filter matching for IPMI clients of SceNpPush.
  * Sony path: vsh/app/common/src/np/np_push_vsh/service/np_push_ipc_context.cpp
- * 3.65-CEX: 0x813B4244..0x813B4C73
+ * 3.650.011-CEX: 0x813B4244..0x813B4C73
  */
 #include "../np_push_internal.h"
 

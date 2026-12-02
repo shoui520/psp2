@@ -1,6 +1,6 @@
 /*
  * SceShell musiccore_plugin - StateMachine and StateStopped (playback state machine & track seek).
- * Original address range (3.65-CEX): 0x811E4670 - 0x811E6D64
+ * Original address range (3.650.011-CEX): 0x811E4670 - 0x811E6D64
  */
 
 #include <kernel.h>

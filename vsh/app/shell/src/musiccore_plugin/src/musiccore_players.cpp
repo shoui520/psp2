@@ -2,7 +2,7 @@
  * SceShell musiccore_plugin - ExclusiveMusicPlayer, MusicAppPlayer,
  * MusicRowidResult (Fisher-Yates shuffle), and music0:/ <-> ux0:/music/ path
  * conversion helpers.
- * Original address range (3.65-CEX): 0x811F51FC - 0x811F60E3
+ * Original address range (3.650.011-CEX): 0x811F51FC - 0x811F60E3
  */
 
 #include <dbutil/connection.h>

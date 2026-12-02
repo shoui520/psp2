@@ -2,7 +2,7 @@ enable_language(CXX)
 # SceFriendSelect (vs0:sys/external/friend_select.suprx), built by Sony with
 # SNC 3.57 in C++: standalone PAF plugin packaging the SceFriendSelect,
 # SceFriendLib, and PopupListView translation units.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_friend_select KIND user COMPILER snc SOURCES
 	friend_select_module.cpp
 	friend_select_app.cpp

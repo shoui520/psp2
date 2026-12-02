@@ -1,7 +1,7 @@
 /*
  * np_friend_importer_internal.h: Internal types for SceNpFriendImporter and
  * SceNpFriendProfileImporter.
- * 3.65-CEX: 0x813C541C..0x813C85CF
+ * 3.650.011-CEX: 0x813C541C..0x813C85CF
  */
 #ifndef SHELL_NP_FRIEND_IMPORTER_INTERNAL_H
 #define SHELL_NP_FRIEND_IMPORTER_INTERNAL_H

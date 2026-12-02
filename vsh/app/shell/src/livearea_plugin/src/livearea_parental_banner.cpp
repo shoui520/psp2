@@ -1,6 +1,6 @@
 /*
  * SceShell livearea_plugin: Parental Controls LiveArea banner
- * 3.65-CEX: 0x811AE858 - 0x811AFC90 (sti 0x811AFC20)
+ * 3.650.011-CEX: 0x811AE858 - 0x811AFC90 (sti 0x811AFC20)
  */
 #include <std/stdio.h>
 #include <std/string.h>

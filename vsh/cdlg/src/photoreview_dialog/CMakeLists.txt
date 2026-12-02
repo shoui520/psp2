@@ -1,7 +1,7 @@
 enable_language(CXX)
 # ScePhotoReviewDialogPlugin (vs0:sys/external/libcdlg_photoreview.suprx), built by Sony with SNC
 # 3.57 in C++: the photo review dialog's plugin. Its paf imports take libpaf's link names.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_photoreview KIND user COMPILER snc SOURCES
 	src/photoreview_dialog_plugin.cpp
 	src/event_dispatcher.cpp

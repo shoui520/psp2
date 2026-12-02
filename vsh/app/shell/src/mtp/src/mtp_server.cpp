@@ -9,7 +9,7 @@
 /* Global MtpServer singleton (0x815C3118) */
 MtpServer g_mtpServer;
 
-/* Compile-time layout verification against 3.65-CEX shell.elf */
+/* Compile-time layout verification against 3.650.011-CEX shell.elf */
 typedef char mtpStatusSizeCheck[sizeof(MtpStatus) == 104 ? 1 : -1];
 typedef char mtpNetHostSizeCheck[sizeof(MtpNetHost) == 200 ? 1 : -1];
 typedef char mtpBroadcastSizeCheck[sizeof(MtpBroadcastMessage) == 112 ? 1 : -1];

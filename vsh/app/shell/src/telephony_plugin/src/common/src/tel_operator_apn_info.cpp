@@ -1,5 +1,5 @@
 /*
- * tel_operator_apn_info.cpp: TelOperatorApnInfo (3.65-CEX: 0x813DC290..0x813DC710).
+ * tel_operator_apn_info.cpp: TelOperatorApnInfo (3.650.011-CEX: 0x813DC290..0x813DC710).
  */
 #include <stddef.h>
 #include <scetypes.h>

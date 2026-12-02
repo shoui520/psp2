@@ -133,7 +133,7 @@ public:
 
 /*
  * ProviderController / XpsController virtual interface exported by
- * vs0:vsh/shell/liblocation_provider.suprx (vtable at 0x8107E72C in 3.65-CEX).
+ * vs0:vsh/shell/liblocation_provider.suprx (vtable at 0x8107E72C in 3.650.011-CEX).
  */
 class LocationProvider {
 public:

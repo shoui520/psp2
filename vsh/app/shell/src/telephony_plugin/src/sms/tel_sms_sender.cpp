@@ -1,7 +1,7 @@
 /*
  * tel_sms_sender.cpp: loads an outgoing SMS from SQLite, encodes a Submit PDU
  * for each pending/failed recipient peer, transmits via BBMC, and updates
- * per-peer delivery status (3.65-CEX: 0x81254878..0x81254ABF).
+ * per-peer delivery status (3.650.011-CEX: 0x81254878..0x81254ABF).
  */
 #include "../tel_internal.h"
 

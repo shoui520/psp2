@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: SceNewEventDbJob classes & client title resolver
- * 3.65-CEX: 0x811C1300 - 0x811C300C (sti 0x811C2F0C)
+ * 3.650.011-CEX: 0x811C1300 - 0x811C300C (sti 0x811C2F0C)
  */
 
 #include <stddef.h>

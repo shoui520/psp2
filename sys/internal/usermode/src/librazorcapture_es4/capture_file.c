@@ -156,7 +156,7 @@ uint64_t razorCaptureFileOpen(RazorCaptureFile *file, const char *filename, cons
 		sysInfo.padAlpha = 0U;
 		sysInfo.padBeta = 0U;
 		sysInfo.padGamma = 0U;
-		sysInfo.sdkVersion = FW_VERSION | 0x11U;
+		sysInfo.sdkVersion = FW_VERSION;
 		sysInfo.padDelta = 0U;
 		sysInfo.hardwareId = 0x13A5U;
 		sysInfo.majorVer = 1U;

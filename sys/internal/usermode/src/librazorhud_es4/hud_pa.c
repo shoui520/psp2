@@ -340,7 +340,7 @@ int hudPaWritePmonFile(void *paPtr, uint32_t gpuFreq, const char *path)
 
 	hdr2[0] = 0x4E4F4D51U; /* 'QMON' = 1313819985 */
 	hdr2[1] = 16U;
-	hdr2[2] = FW_VERSION | 0x11U;
+	hdr2[2] = FW_VERSION;
 	hdr2[3] = gpuFreq;
 	written = sceIoWrite(fd, hdr2, sizeof(hdr2));
 	if (written != (int)sizeof(hdr2)) {

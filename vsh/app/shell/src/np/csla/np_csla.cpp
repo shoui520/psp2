@@ -3,7 +3,7 @@
  * Encrypts OpenPsId with AES-256-CBC, signs with HMAC-SHA256, posts to
  * https://csla.<env>.community.playstation.net/csla/ (version 1) /console/lwConsoleToken,
  * parses the JWT exp claim, and caches the console token.
- * 3.65-CEX: 0x813BA81C..0x813BC123
+ * 3.650.011-CEX: 0x813BA81C..0x813BC123
  */
 #include <stddef.h>
 #include <fw.h>

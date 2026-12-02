@@ -1,6 +1,6 @@
 /*
  * tel_registory_attribute_base.cpp: Registry-backed attribute store base
- * (3.65-CEX: 0x813E284C..0x813E36AF).
+ * (3.650.011-CEX: 0x813E284C..0x813E36AF).
  */
 #include <stddef.h>
 #include <scetypes.h>

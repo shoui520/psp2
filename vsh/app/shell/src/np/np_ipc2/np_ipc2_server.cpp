@@ -1,7 +1,7 @@
 /*
  * np_ipc2_server.cpp: SceNpService IPMI server initialization, global server registry,
  * heap allocator, and 3-service registration table (SceNpPush, SceNpGamePrese, SceNpAsmClient).
- * 3.65-CEX: 0x813B6928..0x813B6C03
+ * 3.650.011-CEX: 0x813B6928..0x813B6C03
  */
 #include "np_ipc2_internal.h"
 

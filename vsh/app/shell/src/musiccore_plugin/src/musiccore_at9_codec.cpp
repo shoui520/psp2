@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - At9Factory and At9Parser (ATRAC9 pipeline
  * factory, RIFF/WAVE AT9 frame reader, and sample-accurate smpl loop engine).
- * Original address range (3.65-CEX): 0x811FAE28 - 0x811FBF43
+ * Original address range (3.650.011-CEX): 0x811FAE28 - 0x811FBF43
  */
 
 #include <kernel.h>

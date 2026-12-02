@@ -1,6 +1,6 @@
 /*
  * tel_sms_protocol_data_unit.cpp: TelSmsProtocolDataUnit raw SMS PDU container
- * (3.65-CEX: 0x813E5CBC..0x813E5D3B).
+ * (3.650.011-CEX: 0x813E5CBC..0x813E5D3B).
  */
 #include <stddef.h>
 #include <scetypes.h>

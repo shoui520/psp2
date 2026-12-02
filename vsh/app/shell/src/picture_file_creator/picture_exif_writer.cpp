@@ -1,7 +1,7 @@
 /*
  * picture_exif_writer.cpp: EXIF 2.21 APP1/TIFF/GPS/Interop writer, PlayStation MakerNote
  * builder, and default EXIF/MakerNote initializers for ScePictureFileCreator.
- * 3.65-CEX: 0x81366678 - 0x8136695F, 0x8136731C - 0x8136866F, 0x8136C28C - 0x8136D04F
+ * 3.650.011-CEX: 0x81366678 - 0x8136695F, 0x8136731C - 0x8136866F, 0x8136C28C - 0x8136D04F
  */
 #include <stddef.h>
 #include <stdint.h>

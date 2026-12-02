@@ -1,7 +1,7 @@
 /*
  * bgdl_patch_client.cpp: "SceDownload" IPMI client used by patch_chk_plugin
  * to query, create, check, and delete background game-patch download tasks.
- * 3.65-CEX: 0x813C85D0..0x813C96E3
+ * 3.650.011-CEX: 0x813C85D0..0x813C96E3
  */
 #include <stddef.h>
 #include <scetypes.h>

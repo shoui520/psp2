@@ -1,6 +1,6 @@
 /*
  * tel_timer_manager.cpp: TelTimerManager singleton backed by sceKernelCreateTimer
- * (3.65-CEX: 0x813E4576..0x813E4C2F).
+ * (3.650.011-CEX: 0x813E4576..0x813E4C2F).
  */
 #include <stddef.h>
 #include <scetypes.h>

@@ -1,6 +1,6 @@
 /*
  * SceShell livearea_plugin: LiveArea task manager facade
- * 3.65-CEX: 0x811B204C - 0x811B216C (sti 0x811B20FC)
+ * 3.650.011-CEX: 0x811B204C - 0x811B216C (sti 0x811B20FC)
  */
 #include <std/new>
 #include "livearea_internal.h"

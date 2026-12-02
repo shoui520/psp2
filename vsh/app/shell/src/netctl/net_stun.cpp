@@ -1,7 +1,7 @@
 /*
  * net_stun.cpp: SceNetStun (RFC 3489 STUN NAT type, mapped address, and
  * filtering/hairpin discovery) inside SceShell.
- * 3.65-CEX: 0x812181CC - 0x8121A038
+ * 3.650.011-CEX: 0x812181CC - 0x8121A038
  */
 #include <stddef.h>
 #include <scetypes.h>

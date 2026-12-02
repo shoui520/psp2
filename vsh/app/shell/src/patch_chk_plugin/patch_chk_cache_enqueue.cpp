@@ -1,6 +1,6 @@
 /*
  * patch_chk_cache_enqueue.cpp: game update patch-check cache write job enqueuer.
- * 3.65-CEX: 0x813C9916 - 0x813C9A4F
+ * 3.650.011-CEX: 0x813C9916 - 0x813C9A4F
  */
 #include <stddef.h>
 #include <scetypes.h>

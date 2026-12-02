@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - IPMI IPC services for MusicApp (0xD0000..0xD000E)
  * and MusicCore (0x30000..0x3001B).
- * Original address range (3.65-CEX): 0x81209B58 - 0x8120CEB3
+ * Original address range (3.650.011-CEX): 0x81209B58 - 0x8120CEB3
  */
 
 #include <stddef.h>

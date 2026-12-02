@@ -1,7 +1,7 @@
 /*
  * ex_sound_out_mgr.cpp: SceShellExSoundOutMgr — arbitrates exclusive audio output
  * between the camera shutter sound server and the MusicCore BGM player.
- * 3.65-CEX: 0x813C96E4..0x813C9915
+ * 3.650.011-CEX: 0x813C96E4..0x813C9915
  */
 #include <stddef.h>
 #include <scetypes.h>

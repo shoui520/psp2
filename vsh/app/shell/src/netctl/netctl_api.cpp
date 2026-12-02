@@ -1,6 +1,6 @@
 /*
  * netctl_api.cpp: SceNetCtlInt public API, 25 SceShell exports, and libnetctl handler bindings.
- * 3.65-CEX: 0x8120E704 - 0x8120F1B4
+ * 3.650.011-CEX: 0x8120E704 - 0x8120F1B4
  */
 #include <stddef.h>
 #include <scetypes.h>

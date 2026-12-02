@@ -1,6 +1,6 @@
 /*
  * SceShell musiccore_plugin - shared BasePlayer hierarchy and state structures.
- * Layout verified against 3.65-CEX BasePlayer (0x81532EBC, 472 bytes, 58 slots),
+ * Layout verified against 3.650.011-CEX BasePlayer (0x81532EBC, 472 bytes, 58 slots),
  * MusicPlayer (0x81532FAC), ExclusiveMusicPlayer (0x815337F8), and
  * MusicAppPlayer (0x815338E8).
  */

@@ -1,6 +1,6 @@
 /*
  * tel_bbmc_adapter_loopback.cpp: BBMC loopback adapter for testing telephony
- * without cellular hardware (3.65-CEX: 0x813D6B20..0x813D8477).
+ * without cellular hardware (3.650.011-CEX: 0x813D6B20..0x813D8477).
  */
 #include <std/string.h>
 #include <std/stdlib.h>

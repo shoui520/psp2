@@ -1,6 +1,6 @@
 /*
  * tel_mcc_mnc.cpp: TelephonyResult, TelephonyPlmn, TelephonyOperator, and MCC -> ISO country
- * code table (3.65-CEX: 0x8124E070..0x8124E57F, 0x813DD154..0x813DD158).
+ * code table (3.650.011-CEX: 0x8124E070..0x8124E57F, 0x813DD154..0x813DD158).
  */
 #include <stddef.h>
 #include <scetypes.h>

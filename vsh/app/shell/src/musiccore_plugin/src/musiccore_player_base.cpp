@@ -1,6 +1,6 @@
 /*
  * SceShell musiccore_plugin - BasePlayer (common player state and command handlers).
- * Original address range (3.65-CEX): 0x811DC4A0 - 0x811DFD10
+ * Original address range (3.650.011-CEX): 0x811DC4A0 - 0x811DFD10
  */
 
 #include <kernel.h>

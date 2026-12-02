@@ -2,7 +2,7 @@
  * tel_general_logic_action.cpp: general telephony SMC action executor
  * handling BBMC events, SIM/PIN/PUK/CK operations, APN/profile/roaming/scan
  * configuration, error-mask prioritization, and callback dispatch
- * (3.65-CEX: 0x81261068..0x81268F93).
+ * (3.650.011-CEX: 0x81261068..0x81268F93).
  */
 #include <std/new>
 #include <std/string.h>

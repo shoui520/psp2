@@ -1,6 +1,6 @@
 /*
  * tel_bbmc_adapter_periodic_thread.cpp: 100ms periodic tick thread for the
- * BBMC loopback simulator (3.65-CEX: 0x813D965C..0x813D982B).
+ * BBMC loopback simulator (3.650.011-CEX: 0x813D965C..0x813D982B).
  */
 #include "../../tel_bbmc_adapter.h"
 

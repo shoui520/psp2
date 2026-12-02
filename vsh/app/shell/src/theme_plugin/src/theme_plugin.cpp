@@ -1,6 +1,6 @@
 /*
  * theme_plugin.cpp: SceShell's theme wallpaper picker plugin (theme_plugin)
- * 3.65-CEX: 0x8126E4EC - 0x8126F6A7, ThemeChipItemFactory::Create at 0x8142FA94
+ * 3.650.011-CEX: 0x8126E4EC - 0x8126F6A7, ThemeChipItemFactory::Create at 0x8142FA94
  *
  * Displays the current theme's unique background wallpapers in a 2-column grid ListView,
  * highlights the currently selected page background with an animated check mark, and notifies

@@ -1,6 +1,6 @@
 /*
  * SceShell lsdb_job: LiveSpace DB async jobs
- * 3.65-CEX: 0x811C4CB8 - 0x811C6ECC (sti 0x811C6E5C)
+ * 3.650.011-CEX: 0x811C4CB8 - 0x811C6ECC (sti 0x811C6E5C)
  */
 
 #include <stddef.h>

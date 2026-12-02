@@ -96,7 +96,7 @@ MsvHeapOps *InitMsvHeap(paf::memory::HeapAllocator *allocator)
 	return &g_msvHeapOps;
 }
 
-/* Compile-time layout checks against 3.65-CEX MsvPromoter.elf */
+/* Compile-time layout checks against 3.650.011-CEX MsvPromoter.elf */
 typedef char check_MsvPromoter_size[sizeof(MsvPromoter) == 0x6C0 ? 1 : -1];
 typedef char check_MsvPromoter_mutex[offsetof(MsvPromoter, m_mutex) == 0x70 ? 1 : -1];
 typedef char check_MsvPromoter_profiler[offsetof(MsvPromoter, m_profilerHandle) == 0x90 ? 1 : -1];

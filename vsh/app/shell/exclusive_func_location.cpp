@@ -1,6 +1,6 @@
 /*
  * exclusive_func_location.cpp: location_plugin exclusive function loader.
- * 3.65-CEX: 0x813C4C68 - 0x813C541B
+ * 3.650.011-CEX: 0x813C4C68 - 0x813C541B
  */
 #include <stddef.h>
 #include <scetypes.h>

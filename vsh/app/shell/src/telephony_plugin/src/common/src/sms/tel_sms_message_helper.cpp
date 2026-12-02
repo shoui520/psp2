@@ -2,7 +2,7 @@
  * tel_sms_message_helper.cpp: SMS data models (TelSmsAddress, TelSmsMessageId,
  * TelSmsPeerInfo, TelSmsMessage, TelSmsMessageBuilder), AT&T DataConnect Pass
  * message formatter, and 3GPP TS 23.038 GSM-7 <-> UTF-16 conversion tables
- * (3.65-CEX: 0x813E4C30..0x813E5CBB).
+ * (3.650.011-CEX: 0x813E4C30..0x813E5CBB).
  */
 #include <stddef.h>
 #include <scetypes.h>

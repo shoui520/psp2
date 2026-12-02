@@ -2,7 +2,7 @@
  * SceShell musiccore_plugin - MediaInfoBase, ID3v1/ID3v2 tag readers,
  * MP3 first-frame finder, VBRI/Xing/CBR seekers, MP3 frame reader, and
  * frame sync scanner.
- * Original address range (3.65-CEX): 0x811FDB5C - 0x811FF92F
+ * Original address range (3.650.011-CEX): 0x811FDB5C - 0x811FF92F
  */
 
 #include <kernel.h>

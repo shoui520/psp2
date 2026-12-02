@@ -1,6 +1,6 @@
 /*
  * tel_bbmc_packet_handler.cpp: TelBbmcPacketHandler
- * (3.65-CEX: 0x813D355C..0x813D3E3F).
+ * (3.650.011-CEX: 0x813D355C..0x813D3E3F).
  */
 #include <stddef.h>
 #include <scetypes.h>

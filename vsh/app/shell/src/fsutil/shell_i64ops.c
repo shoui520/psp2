@@ -1,7 +1,7 @@
 /*
  * SceShell 64-bit integer arithmetic helpers (__ashldi3, __divdi3, __udivdi3,
  * __umoddi3).  Sony's SceShell links only these four 64-bit runtime routines
- * (3.65-CEX: 0x8137d680, 0x8137d698, 0x8137d9f0, 0x8137dce8) without separate
+ * (3.650.011-CEX: 0x8137d680, 0x8137d698, 0x8137d9f0, 0x8137dce8) without separate
  * __lshrdi3 or __u64_shift_right_1bit entry points, so shift helpers are kept
  * strictly inline here.
  */

@@ -1,7 +1,7 @@
 /*
  * bgapputil_server.cpp: SceBgAppUtil shell IPMI handler (SceShellSvcServer 0x00180000..0x0018FFFF).
  * Launches a title's companion background executable (app0:eboot2.bin and its companion SFO).
- * 3.65-CEX: 0x813C3C7E - 0x813C45A3
+ * 3.650.011-CEX: 0x813C3C7E - 0x813C45A3
  */
 #include <stddef.h>
 #include <scetypes.h>

@@ -1,6 +1,6 @@
 /*
  * tel_bbmc_general_handler.cpp: BBMC general/radio/power/network/scan/setup
- * feature handler for telephony_plugin (3.65-CEX: 0x813CFC1A..0x813D2E0F).
+ * feature handler for telephony_plugin (3.650.011-CEX: 0x813CFC1A..0x813D2E0F).
  */
 #include <std/string.h>
 #include <kernel/threadmgr.h>

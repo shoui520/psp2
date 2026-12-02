@@ -27,7 +27,7 @@ sysmem_prepare_patched(
 	"${sysmem_dir}/dlmalloc_sce.patch"
 	"${sysmem_dlmalloc_source}")
 
-if(FW STREQUAL "4.00-DEBUGGER")
+if(FW STREQUAL "4.000.000-DEBUG")
 	set(sysmem_des_key_data ${sysmem_dir}/des_key_data_400.c)
 	set(sysmem_hmac_data ${sysmem_dir}/hmac_data_400.c)
 else()

@@ -5,7 +5,7 @@ enable_language(CXX)
 # budgets 28 to 48 inline the dialog parameters' destructor, and every vector's but the
 # items', as Sony's build did (2026-11-06)
 set(MODULE_COMPILE_OPTIONS $<$<COMPILE_LANGUAGE:C,CXX>:-Xautoinlinesize=28>)
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_dbrecovery_utility KIND user COMPILER snc SOURCES
 	dbrecovery_utility.cpp
 	dbrecovery_client.cpp

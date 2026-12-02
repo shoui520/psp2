@@ -1,6 +1,6 @@
 /*
  * tel_mcc_mnc_util.cpp: MCC/MNC digit-length resolution against APN list INI files
- * (3.65-CEX: 0x813DF270..0x813DF9B7).
+ * (3.650.011-CEX: 0x813DF270..0x813DF9B7).
  */
 #include <stddef.h>
 #include <scetypes.h>

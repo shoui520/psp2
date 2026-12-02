@@ -1,7 +1,7 @@
 # SceSqliteVsh (vs0:sys/external/sqlite.suprx): SQLite 3.7.6.3, configured and patched as Sony
 # built it (its amalgamation in sqlite3.c with Sony's options), Sony's OS layer (os_psp2.c) and
 # the SNC runtime's helpers it links. Its paf imports take libpaf's link names.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 set(sqlite_upstream "${PSP2_SRC}/contrib/sqlite-3.7.6.3/upstream/sqlite-src-3070603")
 set(sqlite_generated "${CMAKE_CURRENT_BINARY_DIR}/sqlite-config")
 file(MAKE_DIRECTORY "${sqlite_generated}")

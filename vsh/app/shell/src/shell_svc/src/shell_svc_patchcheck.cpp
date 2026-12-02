@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: ScePatchCheckCache (0x00190000..0x0019FFFF) enqueuers
- * 3.65-CEX: 0x811C4554 - 0x811C47FE
+ * 3.650.011-CEX: 0x811C4554 - 0x811C47FE
  */
 
 #include <stddef.h>

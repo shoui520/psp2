@@ -1,7 +1,7 @@
 enable_language(CXX)
 # SceVideoImportDialogPlugin (vs0:sys/external/libcdlg_videoimport.suprx), built by Sony
 # with SNC 3.57 in C++: video import common dialog plugin.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml vsh/app/common/src/dbutil/exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml vsh/app/common/src/dbutil/exports.yml)
 psp2_module(vs0_sys_external_libcdlg_videoimport KIND user COMPILER snc SOURCES
 	src/videoimport_dialog_plugin.cpp
 	src/video_db.cpp

@@ -1,7 +1,7 @@
 enable_language(CXX)
 # SceCalendarDialogPlugin (vs0:sys/external/libcdlg_calendar_review.suprx), built by Sony
 # with SNC 3.57 in C++: calendar event review common dialog plugin.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_calendar_review KIND user COMPILER snc SOURCES
 	src/calendar_review_dialog_plugin.cpp
 	../companion_dialog/src/furl_stack.cpp

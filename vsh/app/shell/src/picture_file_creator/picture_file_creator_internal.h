@@ -1,7 +1,7 @@
 /*
  * picture_file_creator_internal.h: internal streams, EXIF/MakerNote builders,
  * and JPEG/BMP/RAW encoders for SceShell's ScePictureFileCreator library.
- * 3.65-CEX: 0x81365BFC - 0x8136D04F
+ * 3.650.011-CEX: 0x81365BFC - 0x8136D04F
  */
 #ifndef SHELL_PICTURE_FILE_CREATOR_INTERNAL_H
 #define SHELL_PICTURE_FILE_CREATOR_INTERNAL_H

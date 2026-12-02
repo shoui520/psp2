@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: Activity / Status service (0x00080000..0x0008FFFF) handlers
- * 3.65-CEX: 0x811B99E0 - 0x811BCFBA (sti 0x811BCF48)
+ * 3.650.011-CEX: 0x811B99E0 - 0x811BCFBA (sti 0x811BCF48)
  */
 
 #include <stddef.h>

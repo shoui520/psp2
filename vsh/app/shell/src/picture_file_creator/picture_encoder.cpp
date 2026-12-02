@@ -2,7 +2,7 @@
  * picture_encoder.cpp: ScePictureFileCreator public API, pixel source/scaler/compositor
  * pipeline, MCU feeders, JPEG/EXIF/thumbnail encoder (SceJpegEncArm), BMP encoder,
  * and RAW encoder.
- * 3.65-CEX: 0x81365BFC - 0x81366677, 0x813669A8 - 0x8136731B, 0x81368D10 - 0x8136C28B,
+ * 3.650.011-CEX: 0x81365BFC - 0x81366677, 0x813669A8 - 0x8136731B, 0x81368D10 - 0x8136C28B,
  *           0x8136CCCC - 0x8136D04F
  */
 #include <stddef.h>

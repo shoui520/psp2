@@ -1,6 +1,6 @@
 /*
  * tel_general_logic_action_event_param.cpp: current event parameter holder
- * embedded in TelGeneralLogicAction (3.65-CEX: 0x8126933C..0x812693C3).
+ * embedded in TelGeneralLogicAction (3.650.011-CEX: 0x8126933C..0x812693C3).
  */
 #include "tel_general_internal.h"
 

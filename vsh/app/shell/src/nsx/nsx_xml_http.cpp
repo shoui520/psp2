@@ -1,6 +1,6 @@
 /*
  * nsx_xml_http.cpp: NSX XML parser base class, HTTP conditional GET, and annotation helpers
- * 3.65-CEX: 0x8122CC58, 0x81230E14 - 0x812327F8
+ * 3.650.011-CEX: 0x8122CC58, 0x81230E14 - 0x812327F8
  */
 
 #include <stddef.h>

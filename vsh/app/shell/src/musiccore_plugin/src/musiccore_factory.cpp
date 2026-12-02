@@ -1,6 +1,6 @@
 /*
  * SceShell musiccore_plugin - player pool and object factory.
- * Original address range (3.65-CEX): 0x811D4E5C - 0x811D555C
+ * Original address range (3.650.011-CEX): 0x811D4E5C - 0x811D555C
  */
 
 #include <std/new>

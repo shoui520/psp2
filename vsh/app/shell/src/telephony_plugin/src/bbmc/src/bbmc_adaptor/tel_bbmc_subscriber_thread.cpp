@@ -1,6 +1,6 @@
 /*
  * tel_bbmc_subscriber_thread.cpp: BBMC driver event-flag subscriber thread
- * and 100ms retry timer for telephony_plugin (3.65-CEX: 0x813D64C8..0x813D6A73).
+ * and 100ms retry timer for telephony_plugin (3.650.011-CEX: 0x813D64C8..0x813D6A73).
  */
 #include <kernel/threadmgr.h>
 #include <kernel/error.h>

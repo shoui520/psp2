@@ -2,7 +2,7 @@
  * tel_logic_factory.cpp: instantiates, configures, starts, stops, and
  * tears down all telephony_plugin runtime components (BBMC adapter,
  * NetCtl, general/SMS mediators, DB manager, PDU transcoders, GUI)
- * (3.65-CEX: 0x812506FC..0x81251197).
+ * (3.650.011-CEX: 0x812506FC..0x81251197).
  */
 #include <std/new>
 #include "tel_internal.h"

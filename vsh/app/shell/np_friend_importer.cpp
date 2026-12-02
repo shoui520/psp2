@@ -2,7 +2,7 @@
  * np_friend_importer.cpp: SceNpFriendImporter background thread, IMPS/NetCtl event
  * handlers, friend/blocked list sync events, livearea friend notifications, and
  * NpFriendPlayerImpl.
- * 3.65-CEX: 0x813C541C..0x813C7937, 0x813C84FC..0x813C85CF
+ * 3.650.011-CEX: 0x813C541C..0x813C7937, 0x813C84FC..0x813C85CF
  */
 #define SHELL_SKIP_LSDB_KEYS_INIT
 #include "np_friend_importer_internal.h"

@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: Activity sync dispatcher & PostSystemSoftwareStatusJob enqueuer
- * 3.65-CEX: 0x811BCFBA - 0x811BD998 (sti 0x811BD928)
+ * 3.650.011-CEX: 0x811BCFBA - 0x811BD998 (sti 0x811BD928)
  */
 
 #include <stddef.h>

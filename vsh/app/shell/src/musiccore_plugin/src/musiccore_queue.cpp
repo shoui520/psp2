@@ -1,6 +1,6 @@
 /*
  * SceShell musiccore_plugin - command node and command queue.
- * Original address range (3.65-CEX): 0x811D3964 - 0x811D4E5C
+ * Original address range (3.650.011-CEX): 0x811D3964 - 0x811D4E5C
  */
 
 #include <kernel.h>

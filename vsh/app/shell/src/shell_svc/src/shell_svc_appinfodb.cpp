@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: SceAppInfoDb (0x00090000..0x0009FFFF) async job enqueuers
- * 3.65-CEX: 0x811C0164 - 0x811C0726 (sti 0x811C06B2)
+ * 3.650.011-CEX: 0x811C0164 - 0x811C0726 (sti 0x811C06B2)
  */
 
 #include <stddef.h>

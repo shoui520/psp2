@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - Mp4Factory and Mp4Parser (MP4/AAC decoder
  * pipeline factory and frame-by-frame / trick-play parser filter).
- * Original address range (3.65-CEX): 0x811F8C7C - 0x811FA247
+ * Original address range (3.650.011-CEX): 0x811F8C7C - 0x811FA247
  */
 
 #include <kernel.h>

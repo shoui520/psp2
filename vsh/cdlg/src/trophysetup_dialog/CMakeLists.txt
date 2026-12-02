@@ -1,7 +1,7 @@
 enable_language(CXX)
 # SceTrophySetupDialogPlugin (vs0:sys/external/libcdlg_np_trophy_setup.suprx), built by Sony with
 # SNC 3.57 in C++: the trophy setup dialog's plugin. Its paf imports take libpaf's link names.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_np_trophy_setup KIND user COMPILER snc SOURCES
 	np_trophy_setup_dialog_plugin.cpp
 	open_job.cpp

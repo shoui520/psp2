@@ -1,7 +1,7 @@
 /*
  * tel_sms_dbmanager.h: SQLite SMS database migrator, filter/event types,
  * and TelSmsDbManager interface for telephony_plugin
- * (3.65-CEX: 0x813E75C0..0x813ED8B7).
+ * (3.650.011-CEX: 0x813E75C0..0x813ED8B7).
  */
 #ifndef TELEPHONY_SMS_DBMANAGER_H
 #define TELEPHONY_SMS_DBMANAGER_H

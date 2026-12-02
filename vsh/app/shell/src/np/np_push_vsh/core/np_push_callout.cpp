@@ -1,7 +1,7 @@
 /*
  * np_push_callout.cpp: SceNpPush timer callout context wrapping SceNpCommon's event loop.
  * Sony path: vsh/app/common/src/np/np_push_vsh/core/np_push_callout.cpp
- * 3.65-CEX: 0x813AF124..0x813AF209
+ * 3.650.011-CEX: 0x813AF124..0x813AF209
  */
 #include "../np_push_internal.h"
 

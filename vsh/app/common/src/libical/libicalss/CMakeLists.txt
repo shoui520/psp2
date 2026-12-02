@@ -1,6 +1,6 @@
 # SceLibicalss (vs0:vsh/common/libicalss.suprx): Sony's libical 0.48 storage
 # subsystem (icalstringset + core libical), built with SNC 3.57 against ScePafStdc.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 set(LIBICAL_CONTRIB "${PSP2_SRC}/contrib/sce-libical-0.48")
 
 psp2_module(vs0_vsh_common_libicalss KIND user COMPILER snc SOURCES

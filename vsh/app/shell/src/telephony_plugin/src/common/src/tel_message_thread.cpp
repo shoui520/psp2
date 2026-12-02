@@ -1,6 +1,6 @@
 /*
  * tel_message_thread.cpp: TelMessageQueue and TelMessageThread
- * (3.65-CEX: 0x813DF9B8..0x813DFDF7, 0x81454104..0x814544FF).
+ * (3.650.011-CEX: 0x813DF9B8..0x813DFDF7, 0x81454104..0x814544FF).
  */
 #include <stddef.h>
 #include <scetypes.h>

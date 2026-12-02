@@ -1,6 +1,6 @@
 /*
  * netctl_ipc_server.cpp: SceNetCtlIpcInt IPMI service dispatcher (0x00020000..0x0002003E)
- * 3.65-CEX: 0x8120CEB4 - 0x8120E704
+ * 3.650.011-CEX: 0x8120CEB4 - 0x8120E704
  */
 #include <stddef.h>
 #include <scetypes.h>

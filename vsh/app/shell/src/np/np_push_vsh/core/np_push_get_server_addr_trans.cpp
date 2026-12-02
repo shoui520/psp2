@@ -2,7 +2,7 @@
  * np_push_get_server_addr_trans.cpp: HTTP GET /np/serveraddr transaction and streaming
  * JSON response parser for obtaining the push WebSocket server FQDN and retry interval.
  * Sony path: vsh/app/common/src/np/np_push_vsh/core/np_push_get_server_addr_trans.cpp
- * 3.65-CEX: 0x813B6204..0x813B6927
+ * 3.650.011-CEX: 0x813B6204..0x813B6927
  */
 #include "../np_push_internal.h"
 

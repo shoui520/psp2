@@ -1,7 +1,7 @@
 /*
  * tel_sms_logic_mediator_sm.cpp: SMC-generated state machine for
  * TelSmsLogicMediator (Initial -> Idle <-> Receiving / Sending / Resending)
- * (3.65-CEX: 0x812530B0..0x812533B3).
+ * (3.650.011-CEX: 0x812530B0..0x812533B3).
  */
 #include "../tel_internal.h"
 

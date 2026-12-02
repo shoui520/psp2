@@ -2,7 +2,7 @@
  * np_push_ipc_server.cpp: IPMI server-side request handlers for SceNpPush service
  * (methods 0x10000..0x10007: register/unregister/peek/get by OnlineId or DataType).
  * Sony path: vsh/app/common/src/np/np_push_vsh/service/np_push_ipc_server.cpp
- * 3.65-CEX: 0x81402D34..0x814037DF
+ * 3.650.011-CEX: 0x81402D34..0x814037DF
  */
 #include "../np_push_internal.h"
 

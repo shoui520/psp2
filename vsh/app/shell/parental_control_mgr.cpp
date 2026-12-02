@@ -1,6 +1,6 @@
 /*
  * parental_control_mgr.cpp: SceShell daily play-time parental control manager
- * 3.65-CEX: 0x812327F8 - 0x81233304
+ * 3.650.011-CEX: 0x812327F8 - 0x81233304
  */
 
 #include <stddef.h>

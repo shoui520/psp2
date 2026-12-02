@@ -1,5 +1,5 @@
 # SceSblUpdateMgr
-if(FW STREQUAL "4.00-DEBUGGER")
+if(FW STREQUAL "4.000.000-DEBUG")
 	set(update_snvs_crypto_sources snvs_decrypt.c snvs_encrypt.c)
 	set(update_touch_flags_early touch_config_flags.c)
 	set(update_touch_flags_late)

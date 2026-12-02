@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - WavFactory and WavParser (RIFF/WAVE PCM pipeline
  * factory and 20ms PCM chunk reader with 8-bit/mono-to-16-bit-stereo expansion).
- * Original address range (3.65-CEX): 0x811FA21E - 0x811FAE27
+ * Original address range (3.650.011-CEX): 0x811FA21E - 0x811FAE27
  */
 
 #include <kernel.h>

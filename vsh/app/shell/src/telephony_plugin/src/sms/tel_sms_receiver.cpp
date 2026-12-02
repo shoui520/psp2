@@ -2,7 +2,7 @@
  * tel_sms_receiver.cpp: reads incoming SMS PDUs from BBMC, parses them,
  * handles Class-0 Flash SMS directly, reassembles concatenated multi-part
  * SMS segments in SQLite, and deletes acknowledged PDUs from the modem
- * (3.65-CEX: 0x812533B4..0x81254877).
+ * (3.650.011-CEX: 0x812533B4..0x81254877).
  */
 #include <scetypes.h>
 #include <common/string_util.h>

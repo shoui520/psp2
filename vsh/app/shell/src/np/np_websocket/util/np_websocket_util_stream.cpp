@@ -2,7 +2,7 @@
  * np_websocket_util_stream.cpp: RFC 6455 incoming frame stream buffer (defragmentation,
  * masking, control-frame extraction) and outgoing masked client frame builder.
  * Sony path: vsh/app/common/src/np/np_websocket/util/np_websocket_util_stream.cpp
- * 3.65-CEX: 0x813FD414..0x813FE2A7, 0x814026D8..0x814029B7
+ * 3.650.011-CEX: 0x813FD414..0x813FE2A7, 0x814026D8..0x814029B7
  */
 #include "../np_websocket_internal.h"
 #include <libmt19937.h>

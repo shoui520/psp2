@@ -12,15 +12,15 @@ psp2_module(os0_kd_ss_mgr KIND kernel COMPILER gcc48 SCE_LAYOUT SOURCES
 get_target_property(SS_MGR_LINK_OPTIONS os0_kd_ss_mgr LINK_OPTIONS)
 list(FILTER SS_MGR_LINK_OPTIONS EXCLUDE REGEX "prx\\.ld$")
 set_property(TARGET os0_kd_ss_mgr PROPERTY LINK_OPTIONS "${SS_MGR_LINK_OPTIONS}")
-set(SS_MGR_QAF_BSS_ORDER_4.00-DEBUGGER
+set(SS_MGR_QAF_BSS_ORDER_4.000.000-DEBUG
 	qafSysconVersion qafCachedSysconFlag qafSysconFlagInitialized qafBaryonVersion)
-foreach(SS_MGR_RELEASE_FW 3.650.011-TOOL 3.65-CEX)
+foreach(SS_MGR_RELEASE_FW 3.650.011-TOOL 3.650.011-CEX)
 	set(SS_MGR_QAF_BSS_ORDER_${SS_MGR_RELEASE_FW}
 		qafBaryonVersion qafSysconVersion qafCachedSysconFlag qafSysconFlagInitialized)
 endforeach()
 fw_value(SS_MGR_QAF_BSS_ORDER SS_MGR_QAF_BSS_ORDER)
-set(SS_MGR_DATA_BASE_4.00-DEBUGGER 0x81007000)
-foreach(SS_MGR_RELEASE_FW 3.650.011-TOOL 3.65-CEX)
+set(SS_MGR_DATA_BASE_4.000.000-DEBUG 0x81007000)
+foreach(SS_MGR_RELEASE_FW 3.650.011-TOOL 3.650.011-CEX)
 	set(SS_MGR_DATA_BASE_${SS_MGR_RELEASE_FW} 0x81006000)
 endforeach()
 fw_value(SS_MGR_DATA_BASE SS_MGR_DATA_BASE)

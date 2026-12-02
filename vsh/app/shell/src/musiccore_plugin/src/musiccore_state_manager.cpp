@@ -1,6 +1,6 @@
 /*
  * SceShell musiccore_plugin - StateManager (playback state command queue & decoder callbacks).
- * Original address range (3.65-CEX): 0x811E2130 - 0x811E4670
+ * Original address range (3.650.011-CEX): 0x811E2130 - 0x811E4670
  */
 
 #include <kernel.h>

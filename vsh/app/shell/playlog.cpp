@@ -1,6 +1,6 @@
 /*
  * playlog.cpp: SceShell application playlog tracker and ShellSvc 0x120000 service
- * 3.65-CEX: 0x81233304 - 0x81234950
+ * 3.650.011-CEX: 0x81233304 - 0x81234950
  */
 
 #define SHELL_SKIP_LSDB_KEYS_INIT

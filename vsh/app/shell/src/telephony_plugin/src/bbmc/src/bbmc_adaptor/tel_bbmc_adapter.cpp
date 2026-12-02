@@ -1,7 +1,7 @@
 /*
  * tel_bbmc_adapter.cpp: real hardware BBMC adapter, typed event payloads,
  * network/device diagnostic formatters, and debug output routing for
- * telephony_plugin (3.65-CEX: 0x813CB470..0x813CFBA9).
+ * telephony_plugin (3.650.011-CEX: 0x813CB470..0x813CFBA9).
  */
 #include <std/string.h>
 #include "../../tel_bbmc_adapter.h"

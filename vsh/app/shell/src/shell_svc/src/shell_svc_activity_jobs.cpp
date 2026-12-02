@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: Activity URI builder, text sanitizer & status jobs
- * 3.65-CEX: 0x811BD998 - 0x811C0164 (sti 0x811C00F4)
+ * 3.650.011-CEX: 0x811BD998 - 0x811C0164 (sti 0x811C00F4)
  */
 
 #include <stddef.h>

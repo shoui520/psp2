@@ -1,6 +1,6 @@
 /*
  * SceShell livearea_plugin: ContentParserJob
- * 3.65-CEX: 0x811B6624 - 0x811B71E8 (sti 0x811B7176)
+ * 3.650.011-CEX: 0x811B6624 - 0x811B71E8 (sti 0x811B7176)
  */
 #include <std/string.h>
 #include "livearea_internal.h"

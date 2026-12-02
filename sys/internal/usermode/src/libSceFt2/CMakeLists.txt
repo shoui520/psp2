@@ -68,7 +68,7 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}/../../../../../contrib/gcc-4.8-2014.05/include
 	${CMAKE_CURRENT_SOURCE_DIR}/include ${FT2_SCE}/include ${FT2}/include ${FT2}/src ${FT2}/src/base)
 target_compile_definitions(${PSP2_TARGET} PRIVATE FT2_BUILD_LIBRARY)
-# -O3 matches more functions than -O2 under similarity pairing (293 vs 230 exact+proven, 3.65-CEX,
+# -O3 matches more functions than -O2 under similarity pairing (293 vs 230 exact+proven, 3.650.011-CEX,
 # 2026-11-19). Sony built FreeType hosted (its fixed-size memset and memcpy calls are expanded inline) and
 # without -fno-delete-null-pointer-checks (a pointer once dereferenced is not tested for NULL again:
 # tt_face_goto_table's table), with -fstack-protector (only the two functions with a character

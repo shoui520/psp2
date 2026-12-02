@@ -1,7 +1,7 @@
 # Firmware selection: -DFW=<id>, where cmake/fw/<id>.cmake exists.
 # Exposes FW_VERSION / FW_TYPE / FW_SDK_VERSION / FW_DEBUG / FW_IS_400 to CMake and to C.
 
-set(FW "4.00-DEBUGGER" CACHE STRING "firmware to build for")
+set(FW "4.000.000-DEBUG" CACHE STRING "firmware to build for")
 set(FW_FILE "${CMAKE_CURRENT_LIST_DIR}/fw/${FW}.cmake")
 if(NOT EXISTS "${FW_FILE}")
 	file(GLOB known RELATIVE "${CMAKE_CURRENT_LIST_DIR}/fw" "${CMAKE_CURRENT_LIST_DIR}/fw/*.cmake")

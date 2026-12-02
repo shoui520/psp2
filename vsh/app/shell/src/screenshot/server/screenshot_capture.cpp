@@ -1,7 +1,7 @@
 /*
  * screenshot_capture.cpp: SceShell screenshot allocator, surface blend/resize,
  * overlay composition, EXIF/MakerNote picture encoding, and capture job queue items.
- * 3.65-CEX: 0x81246A78 - 0x81248435, 0x8142A6E8 - 0x8142A810
+ * 3.650.011-CEX: 0x81246A78 - 0x81248435, 0x8142A6E8 - 0x8142A810
  */
 #include "screenshot_server.h"
 #include "src/livespace_db/lsdb_keys.h"

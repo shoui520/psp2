@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - Shared decoder pipeline, filter, pipe, and
  * audio output interfaces.
- * Verified against 3.65-CEX vtables (0x81534564 - 0x81534A50).
+ * Verified against 3.650.011-CEX vtables (0x81534564 - 0x81534A50).
  */
 
 #ifndef VSH_APP_SHELL_MUSICCORE_PIPELINE_TYPES_H

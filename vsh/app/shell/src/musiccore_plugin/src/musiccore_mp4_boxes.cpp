@@ -3,7 +3,7 @@
  * (esds, DecoderConfigDescriptor, AudioSpecificConfig, mp4a, dinf, mdhd, mdia,
  * minf, moov, mvhd, stbl, stco, stsc, stsd, stsz, stts, tkhd, trak, and
  * SampleTableNavigator).
- * Original address range (3.65-CEX): 0x811FF930 - 0x8120305B
+ * Original address range (3.650.011-CEX): 0x811FF930 - 0x8120305B
  */
 
 #include <kernel.h>

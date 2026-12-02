@@ -2,7 +2,7 @@
  * np_ipc2_server_blocking.cpp: Blocking call tracking and completion signaling
  * for NpIpc2 service requests.
  * Sony path: vsh/app/common/src/np/np_ipc_ps4/np_ipc2/server/np_ipc2_server_blocking.cpp
- * 3.65-CEX: 0x813B899C..0x813B9093
+ * 3.650.011-CEX: 0x813B899C..0x813B9093
  */
 #include "np_ipc2_internal.h"
 

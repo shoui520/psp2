@@ -1,7 +1,7 @@
 /*
  * screenshot_server.h: SceShell SceScreenShot IPMI server, capture pipeline, and
  * PictureFileCreator EXIF/MakerNote structures.
- * 3.65-CEX: 0x81244AF4 - 0x81248A0F
+ * 3.650.011-CEX: 0x81244AF4 - 0x81248A0F
  */
 #ifndef SHELL_SCREENSHOT_SERVER_H
 #define SHELL_SCREENSHOT_SERVER_H

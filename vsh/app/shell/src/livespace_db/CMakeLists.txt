@@ -2,7 +2,7 @@ enable_language(CXX)
 # SceLsdb (vs0:vsh/shell/livespace_db.suprx), built by Sony with SNC 3.57 in C++ on paf. No debug
 # record names its files; they are split where each file's static initializer of the shared
 # parameter keys ends it (ours).
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml vsh/app/common/src/dbutil/exports.yml
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml vsh/app/common/src/dbutil/exports.yml
 	vsh/app/common/src/sqlite/exports.yml sys/internal/usermode/src/bXCe/exports.yml
 	sys/internal/usermode/src/ini_file_processor/exports.yml)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES

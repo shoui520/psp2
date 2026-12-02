@@ -2,7 +2,7 @@
  * SceShell musiccore_plugin - PlaybackStateBase and concrete playback state
  * implementations (StateIdle, StateActivating, StateReady, StateStarting,
  * StatePlaying, StateStopping, StateDeactivating).
- * Original address range (3.65-CEX): 0x811FBEEC - 0x811FDB5B
+ * Original address range (3.650.011-CEX): 0x811FBEEC - 0x811FDB5B
  */
 
 #include <kernel.h>

@@ -2,7 +2,7 @@
  * SceShell musiccore_plugin - SyncCond, BufferBlock, BufferPool, SyncMutex,
  * worker thread helpers, and LocalCacheIo (paf::LocalFile-backed cached I/O
  * with standby resume recovery).
- * Original address range (3.65-CEX): 0x811F360C - 0x811F51FB
+ * Original address range (3.650.011-CEX): 0x811F360C - 0x811F51FB
  */
 
 #include "musiccore_cache_io_engine.h"

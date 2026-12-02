@@ -2,7 +2,7 @@ enable_language(CXX)
 # SceNpSnsFacebookDialogPlugin (vs0:sys/external/libcdlg_np_sns_fb.suprx), built by Sony with SNC
 # 3.57 in C++: the Facebook permission / feed dialog's plugin. Its paf imports take libpaf's link
 # names.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_np_sns_fb KIND user COMPILER snc SOURCES
 	fb_dialog_plugin.cpp
 	fb_dialog_job.cpp

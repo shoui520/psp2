@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: SceNewEventDb (0x00070000..0x0007FFFF) job enqueuers
- * 3.65-CEX: 0x811C300C - 0x811C3F9C
+ * 3.650.011-CEX: 0x811C300C - 0x811C3F9C
  */
 
 #include <stddef.h>

@@ -2,7 +2,7 @@
  * np_friend_profile_importer.cpp: SceNpFriendProfileImporter singleton that fetches
  * NP user profiles via SceNpUtility, persists them in NpFriendStorage, downloads
  * avatar/panel images via SceFriendCacheCreater, and retries failed imports on reconnect.
- * 3.65-CEX: 0x813C7938..0x813C84FB
+ * 3.650.011-CEX: 0x813C7938..0x813C84FB
  */
 #include "np_friend_importer_internal.h"
 #include <np/np_utility/np_utility_internal.h>

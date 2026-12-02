@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: SceAppInfoDbJob classes
- * 3.65-CEX: 0x811C0998 - 0x811C1300 (sti 0x811C1222)
+ * 3.650.011-CEX: 0x811C0998 - 0x811C1300 (sti 0x811C1222)
  */
 
 #include <stddef.h>

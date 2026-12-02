@@ -1,6 +1,6 @@
 /*
  * tel_sms_dbmanager_factory.cpp: factory create/destroy for TelSmsDbManager
- * (3.65-CEX: 0x813E8984..0x813E89E3).
+ * (3.650.011-CEX: 0x813E8984..0x813E89E3).
  */
 #include <stddef.h>
 #include <scetypes.h>

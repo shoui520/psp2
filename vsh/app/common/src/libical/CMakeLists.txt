@@ -4,7 +4,7 @@
 # (libical-0.48-sce.patch: adds is_start_only to icalcomponent_foreach_recurrence
 # and icaltime_span_overlaps).
 enable_language(CXX)
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 set(LIBICAL_CONTRIB "${PSP2_SRC}/contrib/sce-libical-0.48")
 set(LIBICAL_PATCH "${CMAKE_CURRENT_SOURCE_DIR}/libical-0.48-sce.patch")
 set(LIBICAL_PATCHED "${CMAKE_BINARY_DIR}/sce-libical-0.48-patched")

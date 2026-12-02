@@ -1,6 +1,6 @@
 /*
  * nsx_whats_new.cpp: NSX WhatsNew XML updater, local image cache sync, and device token query
- * 3.65-CEX: 0x8122CD08 - 0x81230DF0
+ * 3.650.011-CEX: 0x8122CD08 - 0x81230DF0
  */
 
 #include <stddef.h>

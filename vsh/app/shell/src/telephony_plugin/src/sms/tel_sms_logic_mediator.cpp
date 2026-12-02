@@ -1,7 +1,7 @@
 /*
  * tel_sms_logic_mediator.cpp: SMS logic mediator thread, public SMS API
  * implementation, action executor, and Wi-Fi-only mini stub
- * (3.65-CEX: 0x812517EC..0x812530AF).
+ * (3.650.011-CEX: 0x812517EC..0x812530AF).
  */
 #include <std/new>
 #include <scetypes.h>

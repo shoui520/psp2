@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - AudioOutput (BGM audio port, PCM ring queue,
  * volume/dB ramp curves, EQ/ALC, and BGM priority adoption).
- * Original address range (3.65-CEX): 0x811E6D64 - 0x811E91C4
+ * Original address range (3.650.011-CEX): 0x811E6D64 - 0x811E91C4
  */
 
 #include <kernel.h>

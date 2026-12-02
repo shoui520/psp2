@@ -9,7 +9,7 @@ if(PSP2_LLD)
 	set(CMAKE_CXX_LINK_EXECUTABLE
 		"${PSP2_LLD} -q -T ${CMAKE_SOURCE_DIR}/cmake/prx.ld --gc-sections --icf=all --ignore-data-address-equality <OBJECTS> -o <TARGET>")
 endif()
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml
 	vsh/app/common/src/dbutil/exports.yml
 	vsh/app/shell/src/livespace_db/exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml

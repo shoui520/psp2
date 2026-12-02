@@ -1,7 +1,7 @@
 /*
  * tel_sms_pdu_generator.cpp: TelSmsPduGenerator converting TelSmsMessage to
  * GSM/WCDMA (3GPP TS 23.040) or CDMA (3GPP2 C.S0015) PDUs
- * (3.65-CEX: 0x813F2AA0..0x813F3057).
+ * (3.650.011-CEX: 0x813F2AA0..0x813F3057).
  */
 #include <stddef.h>
 #include <scetypes.h>

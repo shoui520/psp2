@@ -2,7 +2,7 @@
 # 0x40000 (aliased to Cmep SRAM 0x800000) and entered at 0x40180.
 #
 #   make GCC=<gcc prefix> BINUTILS=<binutils prefix> O=<build directory> FW=<firmware>
-#   tools/mepbuild.sh security/second_loader FW=4.00-DEBUGGER
+#   tools/mepbuild.sh security/second_loader FW=4.000.000-DEBUG
 #
 # Output:
 #   $(O)/$(FW)/second_loader.elf
@@ -11,7 +11,7 @@
 GCC ?= mep-elf-
 BINUTILS ?= mep-elf-
 O ?= build
-FW ?= 4.00-DEBUGGER
+FW ?= 4.000.000-DEBUG
 
 include fw/$(FW).mk
 

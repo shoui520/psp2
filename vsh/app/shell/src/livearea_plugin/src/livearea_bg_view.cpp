@@ -1,6 +1,6 @@
 /*
  * SceShell livearea_plugin: LiveArea background list item & factory
- * 3.65-CEX: 0x811B71E8 - 0x811B7538 (sti 0x811B74C8)
+ * 3.650.011-CEX: 0x811B71E8 - 0x811B7538 (sti 0x811B74C8)
  */
 
 #include <stddef.h>

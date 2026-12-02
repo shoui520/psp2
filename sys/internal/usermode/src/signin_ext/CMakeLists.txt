@@ -3,7 +3,7 @@ enable_language(CXX)
 # SNC 3.57 in C++: standalone PAF plugin packaging the SceSigninExt
 # flow, custom list_edge/plane_shadow widgets, SceNpCommerce2 async
 # requests, HTTP/image clients, and signup_library helpers.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_signin_ext KIND user COMPILER snc SOURCES
 	signin_ext_module.cpp
 	signin_ext_app.cpp

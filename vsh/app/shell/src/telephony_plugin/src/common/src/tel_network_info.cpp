@@ -1,7 +1,7 @@
 /*
  * tel_network_info.cpp: TelNetScanInfo, TelNetworkCodeUtil, TelNetworkInfo,
  * TelPacketBearerInfo, TelCallEndReasonInfo, and TelRoamingInfo
- * (3.65-CEX: 0x813DFDF8..0x813E0C77, 0x813E22E0..0x813E24B3, 0x813E36B0..0x813E3713).
+ * (3.650.011-CEX: 0x813DFDF8..0x813E0C77, 0x813E22E0..0x813E24B3, 0x813E36B0..0x813E3713).
  */
 #include <stddef.h>
 #include <scetypes.h>

@@ -1,9 +1,9 @@
 # PlayStation Vita KPRX Authentication Secure Module (kprx_auth_sm.self)
 # Toshiba MeP C5 standalone build for SLB2 / SceSblAuthMgr.
 #
-#   tools/mepbuild.sh security/sm/kprx_auth_sm [FW=4.00-DEBUGGER] [O=<build-dir>]
+#   tools/mepbuild.sh security/sm/kprx_auth_sm [FW=4.000.000-DEBUG] [O=<build-dir>]
 
-FW       ?= 4.00-DEBUGGER
+FW       ?= 4.000.000-DEBUG
 GCC      ?= mep-elf-
 BINUTILS ?= mep-elf-
 O        ?= build

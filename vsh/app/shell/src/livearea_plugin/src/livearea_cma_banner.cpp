@@ -1,6 +1,6 @@
 /*
  * SceShell livearea_plugin: Content Manager (NPXS10026) LiveArea banner
- * 3.65-CEX: 0x811AD166 - 0x811AE858 (sti 0x811AE7E8)
+ * 3.650.011-CEX: 0x811AD166 - 0x811AE858 (sti 0x811AE7E8)
  */
 #include <std/stdio.h>
 #include <std/string.h>

@@ -3,7 +3,7 @@ enable_language(CXX)
 # with SNC 3.57 in C++: the game custom data dialog's plugin, Sony's copy of the invitation
 # dialog's, which it builds with GAME_CUSTOM_DATA_DIALOG; and the NP community helper. Its paf
 # imports take libpaf's link names.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_game_custom_data KIND user COMPILER snc SOURCES
 	../invitation_dialog/invitation_dialog_plugin.cpp
 	../../../app/common/src/np/np_community/np_community.c

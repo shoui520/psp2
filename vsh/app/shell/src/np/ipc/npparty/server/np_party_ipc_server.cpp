@@ -1,7 +1,7 @@
 /*
  * np_party_ipc_server.cpp: "SceNpPartyUtil" IPMI server bridging the Party app,
  * game clients (SceNpPartyGameUtil), and VSH observer clients.
- * 3.65-CEX: 0x813C9BA4 - 0x813CB46F
+ * 3.650.011-CEX: 0x813C9BA4 - 0x813CB46F
  */
 #include <stddef.h>
 #include <scetypes.h>

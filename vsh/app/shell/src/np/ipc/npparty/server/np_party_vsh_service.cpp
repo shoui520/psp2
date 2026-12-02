@@ -1,7 +1,7 @@
 /*
  * np_party_vsh_service.cpp: SceNpParty VSH state manager, new-indicator worker
  * thread, push notification handler, and WebAPI session jobs.
- * 3.65-CEX: 0x81384E12 - 0x8138870F
+ * 3.650.011-CEX: 0x81384E12 - 0x8138870F
  */
 #include <stddef.h>
 #include <scetypes.h>

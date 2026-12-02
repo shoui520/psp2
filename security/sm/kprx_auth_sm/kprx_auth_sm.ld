@@ -1,5 +1,5 @@
 /*
- * Linker script for PlayStation Vita kprx_auth_sm.self (4.00-DEBUGGER).
+ * Linker script for PlayStation Vita kprx_auth_sm.self (4.000.000-DEBUG).
  *
  * Loaded into MeP SRAM at 0x0080b000..0x00815480:
  *   0x0080b000..0x00810438: .text

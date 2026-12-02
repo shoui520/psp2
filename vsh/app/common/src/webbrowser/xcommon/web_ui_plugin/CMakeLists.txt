@@ -2,7 +2,7 @@ enable_language(CXX)
 # SceWebUIPlugin (vs0:sys/external/web_ui_plugin.suprx), built by Sony with SNC 3.57 in C++:
 # web browser UI plugin for downloads, uploads, auth dialogs, and select popups.
 set(MODULE_IMPORT_NAMES
-	vsh/paf/fw/3.65-CEX.exports.yml
+	vsh/paf/fw/3.650.011-CEX.exports.yml
 	vsh/paf/web_map_view/exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml
 	vsh/lowlayer/src/ipmi_nongame/exports.yml

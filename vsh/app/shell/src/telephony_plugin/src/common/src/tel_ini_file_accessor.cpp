@@ -1,6 +1,6 @@
 /*
  * tel_ini_file_accessor.cpp: TelIniFileAccessor and TelApnIniFileAccessor
- * (3.65-CEX: 0x813DD774..0x813DE1E7).
+ * (3.650.011-CEX: 0x813DD774..0x813DE1E7).
  */
 #include <stddef.h>
 #include <scetypes.h>

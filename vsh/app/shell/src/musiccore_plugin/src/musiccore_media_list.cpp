@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - DbMediaList, UriMediaList, MediaListBase,
  * OrderListFactory, MediaEntryPool, MediaItem, and RejectedIdList.
- * Original address range (3.65-CEX): 0x811EEC40 - 0x811F360B
+ * Original address range (3.650.011-CEX): 0x811EEC40 - 0x811F360B
  */
 
 #include <dbutil/connection.h>

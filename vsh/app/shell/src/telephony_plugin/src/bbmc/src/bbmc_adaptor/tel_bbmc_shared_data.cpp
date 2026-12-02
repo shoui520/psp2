@@ -1,6 +1,6 @@
 /*
  * tel_bbmc_shared_data.cpp: TelBbmcStateHistory and TelBbmcSharedData
- * (3.65-CEX: 0x813D982C..0x813DAC1D).
+ * (3.650.011-CEX: 0x813D982C..0x813DAC1D).
  */
 #include <stddef.h>
 #include <scetypes.h>

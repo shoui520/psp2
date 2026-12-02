@@ -9,7 +9,7 @@
 GCC ?= mep-elf-
 BINUTILS ?= mep-elf-
 O ?= build
-FW ?= 4.00-DEBUGGER
+FW ?= 4.000.000-DEBUG
 MODULES ?= $(shell cat fw/$(FW).list)
 
 .PHONY: all $(MODULES)

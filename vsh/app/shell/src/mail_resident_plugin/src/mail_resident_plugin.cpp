@@ -1,6 +1,6 @@
 /*
  * SceShell mail_resident_plugin: plugin entry & heap allocator wrappers
- * 3.65-CEX: 0x811C6ECC - 0x811C6F94
+ * 3.650.011-CEX: 0x811C6ECC - 0x811C6F94
  */
 
 #include <stddef.h>

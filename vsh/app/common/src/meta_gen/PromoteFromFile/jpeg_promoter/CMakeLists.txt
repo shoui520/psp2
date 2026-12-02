@@ -1,6 +1,6 @@
 enable_language(CXX)
 set(MODULE_IMPORT_NAMES
-	vsh/paf/fw/3.65-CEX.exports.yml
+	vsh/paf/fw/3.650.011-CEX.exports.yml
 )
 psp2_module(vs0_vsh_common_mms_jpeg_promoter KIND user COMPILER snc SOURCES
 	jpeg_promoter.cpp

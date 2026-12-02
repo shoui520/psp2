@@ -2,7 +2,7 @@ enable_language(CXX)
 # ScebXCe (vs0:sys/external/bXCe.suprx), built by Sony with SNC 3.57 in C++: the XML library with
 # the binary document form "bX". SNC's runtime adds its two unwind personality routines (libsnc)
 # Its paf imports (operator new and delete, __cxa_pure_virtual) take libpaf's link names
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_bXCe KIND user COMPILER snc SOURCES
 	module.cpp
 	attribute_list.cpp

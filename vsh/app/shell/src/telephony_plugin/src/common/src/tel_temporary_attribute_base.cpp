@@ -1,6 +1,6 @@
 /*
  * tel_temporary_attribute_base.cpp: In-memory temporary attribute store base
- * (3.65-CEX: 0x813E3714..0x813E446F).
+ * (3.650.011-CEX: 0x813E3714..0x813E446F).
  */
 #include <stddef.h>
 #include <scetypes.h>

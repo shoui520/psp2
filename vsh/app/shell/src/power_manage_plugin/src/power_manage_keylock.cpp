@@ -1,6 +1,6 @@
 /*
  * power_manage_keylock.cpp: peel-away keylock screen with clock, notifications, and theme support.
- * 3.65-CEX: 0x8123B524 - 0x8123FF58, 0x8142961C - 0x8142A0B8
+ * 3.650.011-CEX: 0x8123B524 - 0x8123FF58, 0x8142961C - 0x8142A0B8
  */
 #include <stddef.h>
 #include <string.h>

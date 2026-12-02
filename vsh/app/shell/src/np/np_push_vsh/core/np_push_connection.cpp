@@ -1,7 +1,7 @@
 /*
  * np_push_connection.cpp: WebSocket push connection wrapper and DataType string helper.
  * Sony path: vsh/app/common/src/np/np_push_vsh/core/np_push_connection.cpp
- * 3.65-CEX: 0x813B4C74..0x813B555B
+ * 3.650.011-CEX: 0x813B4C74..0x813B555B
  */
 #include "../np_push_internal.h"
 

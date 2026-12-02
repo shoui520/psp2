@@ -1,7 +1,7 @@
 /*
  * power_manage_auth.cpp: passcode authentication service, views, actions, and registry stores
  * for Screen Lock and Parental Control passcodes in power_manage_plugin.
- * 3.65-CEX: 0x812380F8 - 0x8123B524, 0x81240B24 - 0x81241220
+ * 3.650.011-CEX: 0x812380F8 - 0x8123B524, 0x81240B24 - 0x81241220
  */
 #include <stddef.h>
 #include <string.h>

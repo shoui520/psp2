@@ -2,7 +2,7 @@
  * np_push_session.cpp: Push session thread, receive thread, ASM + GetServerAddrTrans
  * connection sequence, active request tracking, and kickout/signout filtering.
  * Sony path: vsh/app/common/src/np/np_push_vsh/core/np_push_session.cpp
- * 3.65-CEX: 0x813AFDC2..0x813B17F3, 0x813B555C..0x813B57A9
+ * 3.650.011-CEX: 0x813AFDC2..0x813B17F3, 0x813B555C..0x813B57A9
  */
 #include "../np_push_internal.h"
 

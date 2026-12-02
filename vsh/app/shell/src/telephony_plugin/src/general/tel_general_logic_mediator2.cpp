@@ -1,7 +1,7 @@
 /*
  * tel_general_logic_mediator2.cpp: general telephony mediator event dispatch,
  * general info listener broadcast, power/app/livespace callbacks, and
- * internal async API handlers (3.65-CEX: 0x81255F12..0x812561BD,
+ * internal async API handlers (3.650.011-CEX: 0x81255F12..0x812561BD,
  * 0x8125A9B4..0x8125AAB3, 0x8125C6EC..0x8125E9B5).
  */
 #include <std/string.h>

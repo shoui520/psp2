@@ -3,7 +3,7 @@
  * and ServiceEntry implementation handling service open/close, blocking requests,
  * event queues/flags, and method ID routing.
  * Sony path: vsh/app/common/src/np/np_ipc_ps4/np_ipc2/server/np_ipc2_service_server.cpp
- * 3.65-CEX: 0x813B6C04..0x813B8287
+ * 3.650.011-CEX: 0x813B6C04..0x813B8287
  */
 #include "np_ipc2_internal.h"
 

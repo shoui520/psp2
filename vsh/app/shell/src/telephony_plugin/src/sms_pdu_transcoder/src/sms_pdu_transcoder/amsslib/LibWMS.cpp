@@ -1,7 +1,7 @@
 /*
  * LibWMS.cpp: Qualcomm AMSS 3GPP TS 23.040 (GSM/WCDMA) and 3GPP2 C.S0015 (CDMA)
  * SMS TPDU / Bearer Data encoder, decoder, and bit-packing utilities
- * (3.65-CEX: 0x813EDED2..0x813F2A9F, 0x813F3AC4..0x813F3DBB).
+ * (3.650.011-CEX: 0x813EDED2..0x813F2A9F, 0x813F3AC4..0x813F3DBB).
  */
 #include <stddef.h>
 #include <stdint.h>

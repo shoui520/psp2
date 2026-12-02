@@ -3,7 +3,7 @@
  * TelGeneralLogicMediator (15 states: BbmcEventGroup, EventGroup, Shutdown,
  * DefaultFunctions, DefaultSetForBooting, Error, Fatal, Initial, Booting,
  * DefaultSetForBooted, DefaultSetForInitializing, Initializing, Booted,
- * DefaultSetForIdle, Idle) (3.65-CEX: 0x8125F4B0..0x81260037).
+ * DefaultSetForIdle, Idle) (3.650.011-CEX: 0x8125F4B0..0x81260037).
  */
 #include "tel_general_internal.h"
 

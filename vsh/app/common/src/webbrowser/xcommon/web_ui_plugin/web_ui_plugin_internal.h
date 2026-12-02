@@ -116,7 +116,7 @@
 #define WEB_BGDL_ERR_QUEUE_FULL			((SceInt32)0x80103A2A)
 
 /* ========================================================================= */
-/* RCO resource hash IDs (programmatically extracted from 3.65-CEX binary)   */
+/* RCO resource hash IDs (programmatically extracted from 3.650.011-CEX binary)   */
 /* ========================================================================= */
 
 #define WEB_RCO_PAGE_DL_CONFIRM			0x12C3B282U

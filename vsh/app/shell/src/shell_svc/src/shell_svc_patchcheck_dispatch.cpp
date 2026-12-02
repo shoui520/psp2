@@ -1,6 +1,6 @@
 /*
  * SceShell shell_svc: ScePatchCheckCache sync/async dispatch & response
- * 3.65-CEX: 0x811C47FE - 0x811C4898
+ * 3.650.011-CEX: 0x811C47FE - 0x811C4898
  */
 
 #include <stddef.h>

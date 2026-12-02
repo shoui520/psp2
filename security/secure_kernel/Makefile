@@ -2,7 +2,7 @@
 # second_loader into Cmep SRAM at 0x800000 and entered at 0x800100.
 #
 #   make GCC=<gcc prefix> BINUTILS=<binutils prefix> O=<build directory> FW=<firmware>
-#   tools/mepbuild.sh security/secure_kernel FW=4.00-DEBUGGER
+#   tools/mepbuild.sh security/secure_kernel FW=4.000.000-DEBUG
 #
 # Output:
 #   $(O)/$(FW)/secure_kernel.elf
@@ -11,7 +11,7 @@
 GCC ?= mep-elf-
 BINUTILS ?= mep-elf-
 O ?= build
-FW ?= 4.00-DEBUGGER
+FW ?= 4.000.000-DEBUG
 
 include fw/$(FW).mk
 

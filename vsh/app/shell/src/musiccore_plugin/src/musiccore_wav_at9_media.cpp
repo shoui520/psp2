@@ -1,7 +1,7 @@
 /*
  * SceShell musiccore_plugin - WavMediaInfo, WavCacheIo, At9MediaInfo, and
  * At9CacheIo (RIFF/WAVE PCM and ATRAC9 metadata and chunk streaming).
- * Original address range (3.65-CEX): 0x811EDBD4 - 0x811EEC3F
+ * Original address range (3.650.011-CEX): 0x811EDBD4 - 0x811EEC3F
  */
 
 #include "musiccore_heap.h"

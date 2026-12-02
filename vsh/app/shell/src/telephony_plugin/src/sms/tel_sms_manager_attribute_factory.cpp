@@ -1,7 +1,7 @@
 /*
  * tel_sms_manager_attribute_factory.cpp: creates and destroys the four
  * attribute store backends registered with TelAttributeManager
- * (3.65-CEX: 0x8124EC9C..0x8124EE23).
+ * (3.650.011-CEX: 0x8124EC9C..0x8124EE23).
  */
 #include <std/new>
 #include "../tel_internal.h"

@@ -2,7 +2,7 @@
  * np_websocket_handshake.cpp: RFC 6455 HTTP/1.1 Upgrade request generation,
  * response reading, status parsing, and Sec-WebSocket-Accept SHA-1 verification.
  * Sony path: vsh/app/common/src/np/np_websocket/
- * 3.65-CEX: 0x813FC858..0x813FD413, 0x81402A12..0x81402D33
+ * 3.650.011-CEX: 0x813FC858..0x813FD413, 0x81402A12..0x81402D33
  */
 #include "np_websocket_internal.h"
 #include <libsha1.h>

@@ -1,7 +1,7 @@
 /*
  * net_upnp.cpp: SceNetUpnp (background NAT type and STUN/UPnP state machine)
  * inside SceShell.
- * 3.65-CEX: 0x8121A038 - 0x8121ADB0
+ * 3.650.011-CEX: 0x8121A038 - 0x8121ADB0
  */
 #include <stddef.h>
 #include <scetypes.h>

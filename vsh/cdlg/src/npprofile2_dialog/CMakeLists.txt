@@ -1,7 +1,7 @@
 enable_language(CXX)
 # SceNpProfile2DialogPlugin (vs0:sys/external/libcdlg_npprofile2.suprx), built by Sony
 # with SNC 3.57 in C++: NP profile common dialog plugin.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.65-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_npprofile2 KIND user COMPILER snc SOURCES
 	npprofile2_dialog_plugin.cpp
 	../friendlist2_dialog/src/friend_lib.cpp
