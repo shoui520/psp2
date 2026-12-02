@@ -3,6 +3,7 @@
 # static helpers in wp/{sdk,avplayer,sndx,libpk}, and pristine OpenCV 2.1.0 + FLANN
 # in contrib/opencv-2.1.0/.
 
+enable_language(CXX)
 set(WP_OPENCV_DIR "${PSP2_SRC}/contrib/opencv-2.1.0")
 set(WP_ROOT_DIR "${CMAKE_CURRENT_LIST_DIR}/../..")
 

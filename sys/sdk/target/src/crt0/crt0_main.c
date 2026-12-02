@@ -164,6 +164,13 @@ SceUID sceKernelLoadStartModule(const char *moduleFileName, SceSize args, const 
 				SceUInt32 flags, const void *pOpt, int *pRes);
 int sceClibPrintf(const char *fmt, ...);
 void abort(void) __attribute__((noreturn));
+#ifdef SCE_CRT0_LIBC_TLS
+extern const void *_sceLdTlsModuleInfo __attribute__((weak));
+int _sceLdTlsRegisterModuleInfo(const void *module, const void *region, int isMain);
+void sce_paf_private_atexit(void *dso);
+int __cxa_atexit(void (*func)(void *), void *arg, void *dso);
+int __at_quick_exit(void (*func)(void *), void *arg, void *dso);
+#endif
 #endif
 
 /* the constructors, from the linker */
@@ -245,6 +252,13 @@ void _initialize(SceSize args, char *argp)
 	int argc, length;
 
 	__dso_handle = &__dso_handle;
+#ifdef SCE_CRT0_LIBC_TLS
+	sce_paf_private_atexit(&__dso_handle);
+	if (_sceLdTlsModuleInfo != NULL) {
+		if (_sceLdTlsRegisterModuleInfo(__dso_handle, _sceLdTlsModuleInfo, 1) != 0)
+			abort();
+	}
+#endif
 	for (argc = 0; ; argc++) {
 		__argc = argc;
 		if (argc >= SCE_CRT0_ARGV_MAX - 1 || arg - argp >= (int)args)
@@ -317,6 +331,18 @@ int _stop(void)
 {
 	return 0;
 }
+
+#ifdef SCE_CRT0_LIBC_TLS
+int atexit(void (*func)(void))
+{
+	return __cxa_atexit((void (*)(void *))func, NULL, &__dso_handle);
+}
+
+int at_quick_exit(void (*func)(void))
+{
+	return __at_quick_exit((void (*)(void *))func, NULL, &__dso_handle);
+}
+#endif
 
 int getargc(void)
 {

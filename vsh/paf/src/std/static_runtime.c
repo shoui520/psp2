@@ -46,6 +46,14 @@ int (*const g_pafStaticInit[])(void) __attribute__((section(".init_array"), used
 	GlobalHeapInitialize,
 	CallListListenerInitialize,
 };
+#elif defined(PAF_STATIC_STDIO_INIT)
+extern int StdioInitialize(void);
+
+int (*const g_pafStaticInit[])(void) __attribute__((section(".init_array"), used)) = {
+	PafCrtManagerInitialize,
+	GlobalHeapInitialize,
+	StdioInitialize,
+};
 #else
 /*
  * Static initializers in .init_array order matching Sony's 0.996 link:
