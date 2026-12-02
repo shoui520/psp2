@@ -35,9 +35,19 @@
 /* the connection's status */
 struct MtpClientStatus {
 	int state;			/* 3 and 4: connected */
-	int reserved[20];		/* PLACEHOLDER: not read */
-	int kind;			/* the object's kind: 1, 2 */
-	int reserved2[4];		/* PLACEHOLDER: not read */
+	int reserved[19];
+	int flags;			/* 1: host busy */
+	int kind;			/* the object's kind: 1 (PC), 2 (PS3) */
+	int reserved2[2];
+	int reason;			/* 0, 3, 8: disconnected/timeout */
+	int reserved3;
+};
+
+/* network host info returned by method 0x1234005E (200 bytes) */
+struct MtpClientNetHost {
+	SceUInt8 data[144];
+	int hostType;			/* 1..3: PC, 4: PS3 */
+	SceUInt8 tail[52];
 };
 
 /* what the status observer hands a message of its type to (PLACEHOLDER) */
@@ -103,11 +113,20 @@ public:
 	int Bgdl_81138068(int handle, int mode);		/* abort the transfer */
 	int BeginHttpGetDataWithUrl(const char *url, SceSize size, SceInt64 offset, int *handle);
 	int EndHttpGetDataWithUrl(int handle);
+	int BeginGetSystemSetting(int settingType, int *handle);
+	int EndGetSystemSetting(int handle);
+	int BeginSetSystemSetting(int settingType, SceSize size, int *handle);
+	int EndSetSystemSetting(int handle);
+	int BeginGetNpAccountInfo(SceSize size, int *handle);
+	int EndGetNpAccountInfo(int handle, int *outError);
 	int RecvData(int handle, void *buf, SceSize size, SceSize *received,
+		     SceUInt64 *remaining);
+	int SendData(int handle, const void *buf, SceSize size, SceSize *sent,
 		     SceUInt64 *remaining);
 	int Bgdl_81138432(MtpClientStatus *status);		/* the status */
 	int Bgdl_8113844A(int handle);				/* cancel the transfer */
 	int Bgdl_81138498(int *mode);
+	int GetNetHost(MtpClientNetHost *host);
 	int Bgdl_811384AE(int arg);
 	int Bgdl_811384C4(void);
 

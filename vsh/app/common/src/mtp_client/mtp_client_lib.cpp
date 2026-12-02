@@ -27,11 +27,20 @@
 #define MTP_SERVICE_METHOD_CLOSE_SESSION		0x12340001
 #define MTP_SERVICE_METHOD_BEGIN_HTTP_GET_DATA_WITH_URL	0x12340018
 #define MTP_SERVICE_METHOD_END_HTTP_GET_DATA_WITH_URL	0x12340019
+#define MTP_SERVICE_METHOD_BEGIN_GET_SYSTEM_SETTING	0x1234001C
+#define MTP_SERVICE_METHOD_END_GET_SYSTEM_SETTING	0x1234001D
+#define MTP_SERVICE_METHOD_BEGIN_SET_SYSTEM_SETTING	0x1234001E
+#define MTP_SERVICE_METHOD_END_SET_SYSTEM_SETTING	0x1234001F
+#define MTP_SERVICE_METHOD_BEGIN_GET_NP_ACCOUNT_INFO	0x12340020
+#define MTP_SERVICE_METHOD_END_GET_NP_ACCOUNT_INFO	0x12340021
 #define MTP_SERVICE_METHOD_BEGIN_RECV_DATA		0x12340036
 #define MTP_SERVICE_METHOD_END_RECV_DATA		0x12340037
+#define MTP_SERVICE_METHOD_BEGIN_SEND_DATA		0x12340039
+#define MTP_SERVICE_METHOD_END_SEND_DATA		0x1234003A
 #define MTP_SERVICE_METHOD_ABORT			0x1234003C
 #define MTP_SERVICE_METHOD_GET_STATUS			0x1234003E
 #define MTP_SERVICE_METHOD_CANCEL			0x12340040
+#define MTP_SERVICE_METHOD_GET_NET_HOST			0x1234005E
 #define MTP_SERVICE_METHOD_5F				0x1234005F
 #define MTP_SERVICE_METHOD_60				0x12340060
 #define MTP_SERVICE_METHOD_61				0x12340061
@@ -73,13 +82,28 @@ static __attribute__((noinline)) int Bgdl_81138630(IPMI::Client *client, int *re
 			 const IPMI::EventFlagInfo *eventFlag, const char *url, SceSize size,
 			 SceInt64 offset);
 static __attribute__((noinline)) int Bgdl_811386B8(IPMI::Client *client, int requestId);
+static __attribute__((noinline)) int rpcBeginGetSystemSetting(IPMI::Client *client, int *requestId,
+			 const IPMI::EventFlagInfo *eventFlag, int settingType);
+static __attribute__((noinline)) int rpcEndGetSystemSetting(IPMI::Client *client, int requestId);
+static __attribute__((noinline)) int rpcBeginSetSystemSetting(IPMI::Client *client, int *requestId,
+			 const IPMI::EventFlagInfo *eventFlag, int settingType, SceSize size);
+static __attribute__((noinline)) int rpcEndSetSystemSetting(IPMI::Client *client, int requestId);
+static __attribute__((noinline)) int rpcBeginGetNpAccountInfo(IPMI::Client *client, int *requestId,
+			 const IPMI::EventFlagInfo *eventFlag, SceSize size);
+static __attribute__((noinline)) int rpcEndGetNpAccountInfo(IPMI::Client *client, int requestId,
+			 int *outError);
 static __attribute__((noinline)) int Bgdl_811386FA(IPMI::Client *client, int *requestId,
 			 const IPMI::EventFlagInfo *eventFlag, int id, SceSize size);
 static __attribute__((noinline)) int Bgdl_8113874A(IPMI::Client *client, int requestId, void *buf, SceSize *received,
 			 SceUInt64 *remaining);
+static __attribute__((noinline)) int rpcBeginSendData(IPMI::Client *client, int *requestId,
+			 const IPMI::EventFlagInfo *eventFlag, int id, const void *buf, SceSize size);
+static __attribute__((noinline)) int rpcEndSendData(IPMI::Client *client, int requestId,
+			 SceSize *sent, SceUInt64 *remaining);
 static __attribute__((noinline)) int Bgdl_811387A8(IPMI::Client *client, int requestId, int mode);
 static __attribute__((noinline)) int Bgdl_811387FC(IPMI::Client *client, MtpClientStatus *status);
 static __attribute__((noinline)) int Bgdl_8113884C(IPMI::Client *client, int requestId, int session);
+static __attribute__((noinline)) int rpcGetNetHost(IPMI::Client *client, MtpClientNetHost *host);
 static __attribute__((noinline)) int Bgdl_811388A0(IPMI::Client *client, int *mode);
 static __attribute__((noinline)) int Bgdl_811388F0(IPMI::Client *client, int arg);
 static __attribute__((noinline)) int Bgdl_81138940(IPMI::Client *client);
@@ -332,6 +356,147 @@ int MtpClient::EndHttpGetDataWithUrl(int handle)
 	return ret;
 }
 
+int MtpClient::BeginGetSystemSetting(int settingType, int *handle)
+{
+	int id;
+	int requestId;
+	IPMI::EventFlagInfo eventFlag;
+	int ret;
+
+	if (m_client == NULL)
+		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+	if (handle == NULL)
+		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+	ret = m_contexts.Create(&id, &eventFlag);
+	if (ret < 0)
+		return ret;
+	ret = rpcBeginGetSystemSetting(m_client, &requestId, &eventFlag, settingType);
+	if (ret >= 0) {
+		m_contexts.Set(id, requestId);
+		*handle = id;
+		m_ended = 0;
+	} else {
+		MTP_CLIENT_PRINT_ERROR(1196, "BeginGetSystemSetting failed: 0x%x\n", ret);
+		m_contexts.Delete(id);
+	}
+	return ret;
+}
+
+int MtpClient::EndGetSystemSetting(int handle)
+{
+	int resultId;
+	int requestId;
+	int ret;
+
+	if (m_client == NULL)
+		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+	if (m_ended == 0 && m_contexts.Get(handle, &requestId) >= 0) {
+		m_ended = 1;
+		Bgdl_811387A8(m_client, requestId, 0x2001);
+	}
+	resultId = -1;
+	ret = m_contexts.WaitResult(m_client, handle, &resultId);
+	if (ret < 0)
+		return ret;
+	ret = rpcEndGetSystemSetting(m_client, resultId);
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+		MTP_CLIENT_PRINT_ERROR(1227, "EndGetSystemSetting failed: 0x%x\n", ret);
+	m_contexts.Delete(handle);
+	return ret;
+}
+
+int MtpClient::BeginSetSystemSetting(int settingType, SceSize size, int *handle)
+{
+	int id;
+	int requestId;
+	IPMI::EventFlagInfo eventFlag;
+	int ret;
+
+	if (m_client == NULL)
+		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+	if (handle == NULL)
+		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+	ret = m_contexts.Create(&id, &eventFlag);
+	if (ret < 0)
+		return ret;
+	ret = rpcBeginSetSystemSetting(m_client, &requestId, &eventFlag, settingType, size);
+	if (ret >= 0) {
+		m_contexts.Set(id, requestId);
+		*handle = id;
+	} else {
+		MTP_CLIENT_PRINT_ERROR(1257, "BeginSetSystemSetting failed: 0x%x\n", ret);
+		m_contexts.Delete(id);
+	}
+	return ret;
+}
+
+int MtpClient::EndSetSystemSetting(int handle)
+{
+	int resultId;
+	int ret;
+
+	if (m_client == NULL)
+		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+	resultId = -1;
+	ret = m_contexts.WaitResult(m_client, handle, &resultId);
+	if (ret < 0)
+		return ret;
+	ret = rpcEndSetSystemSetting(m_client, resultId);
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+		MTP_CLIENT_PRINT_ERROR(1285, "EndSetSystemSetting failed: 0x%x\n", ret);
+	m_contexts.Delete(handle);
+	return ret;
+}
+
+int MtpClient::BeginGetNpAccountInfo(SceSize size, int *handle)
+{
+	int id;
+	int requestId;
+	IPMI::EventFlagInfo eventFlag;
+	int ret;
+
+	if (m_client == NULL)
+		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+	if (handle == NULL)
+		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+	ret = m_contexts.Create(&id, &eventFlag);
+	if (ret < 0)
+		return ret;
+	ret = rpcBeginGetNpAccountInfo(m_client, &requestId, &eventFlag, size);
+	if (ret >= 0) {
+		m_contexts.Set(id, requestId);
+		*handle = id;
+	} else {
+		MTP_CLIENT_PRINT_ERROR(1315, "BeginGetNpAccountInfo failed: 0x%x\n", ret);
+		m_contexts.Delete(id);
+	}
+	return ret;
+}
+
+int MtpClient::EndGetNpAccountInfo(int handle, int *outError)
+{
+	int resultId;
+	int serverError;
+	int ret;
+
+	if (m_client == NULL)
+		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+	resultId = -1;
+	ret = m_contexts.WaitResult(m_client, handle, &resultId);
+	if (ret < 0)
+		return ret;
+	ret = rpcEndGetNpAccountInfo(m_client, resultId, &serverError);
+	if (ret < 0) {
+		if (ret != MTP_SERVICE_ERROR_8054001A)
+			MTP_CLIENT_PRINT_ERROR(1344, "EndGetNpAccountInfo failed: 0x%x, 0x%x\n",
+					       ret, serverError);
+		if (outError != NULL)
+			*outError = serverError;
+	}
+	m_contexts.Delete(handle);
+	return ret;
+}
+
 int MtpClient::RecvData(int handle, void *buf, SceSize size, SceSize *received,
 			SceUInt64 *remaining)
 {
@@ -390,6 +555,63 @@ int MtpClient::RecvData(int handle, void *buf, SceSize size, SceSize *received,
 	return ret;
 }
 
+int MtpClient::SendData(int handle, const void *buf, SceSize size, SceSize *sent,
+			SceUInt64 *remaining)
+{
+	int requestId;
+	int sendRequestId;
+	SceUInt32 bits;
+	SceUInt32 timeout;
+	IPMI::EventFlagInfo eventFlag;
+	SceUID evf;
+	int ret;
+	int wait;
+
+	if (m_client == NULL)
+		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+	ret = m_contexts.Get(handle, &requestId);
+	if (ret < 0)
+		return ret;
+	ret = m_contexts.CreateSendRecvEvent(handle, &eventFlag);
+	if (ret < 0)
+		return ret;
+	evf = sceKernelOpenEventFlag("SceMtpServiceWorkerRunning");
+	if (evf < 0) {
+		MTP_CLIENT_PRINT_ERROR(2210, "sceKernelOpenEventFlag failed: 0x%x\n", evf);
+		return evf;
+	}
+	for (;;) {
+		bits = 0;
+		timeout = MTP_CLIENT_WORKER_WAIT_US;
+		ret = sceKernelWaitEventFlag(evf, MTP_CLIENT_WORKER_RUNNING | MTP_CLIENT_WORKER_BUSY,
+					     SCE_KERNEL_EVF_WAITMODE_OR, &bits, &timeout);
+		if (ret < 0) {
+			MTP_CLIENT_PRINT_ERROR(2218, "sceKernelWaitEventFlag failed: 0x%x\n", ret);
+			break;
+		}
+		if ((bits & MTP_CLIENT_WORKER_BUSY) == 0 || (bits & MTP_CLIENT_WORKER_RUNNING) != 0)
+			break;
+		sceKernelClearEventFlag(evf, 0);
+	}
+	sceKernelCloseEventFlag(evf);
+	if (ret < 0)
+		return ret;
+	ret = rpcBeginSendData(m_client, &sendRequestId, &eventFlag, requestId, buf, size);
+	if (ret < 0) {
+		MTP_CLIENT_PRINT_ERROR(2234, "BeginSendData failed: 0x%x\n", ret);
+		return ret;
+	}
+	wait = m_contexts.WaitSendRecvResult(m_client, handle);
+	if (wait < 0) {
+		rpcEndSendData(m_client, sendRequestId, sent, remaining);
+		return wait;
+	}
+	ret = rpcEndSendData(m_client, sendRequestId, sent, remaining);
+	if (ret < 0)
+		MTP_CLIENT_PRINT_ERROR(2246, "EndSendData failed: 0x%x\n", ret);
+	return ret;
+}
+
 int MtpClient::Bgdl_81138432(MtpClientStatus *status)
 {
 	if (m_client == NULL)
@@ -415,6 +637,13 @@ int MtpClient::Bgdl_81138498(int *mode)
 	if (m_client == NULL)
 		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
 	return Bgdl_811388A0(m_client, mode);
+}
+
+int MtpClient::GetNetHost(MtpClientNetHost *host)
+{
+	if (m_client == NULL)
+		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+	return rpcGetNetHost(m_client, host);
 }
 
 int MtpClient::Bgdl_811384AE(int arg)
@@ -542,6 +771,96 @@ static __attribute__((noinline)) int Bgdl_811386B8(IPMI::Client *client, int req
 	return result;
 }
 
+static __attribute__((noinline)) int rpcBeginGetSystemSetting(IPMI::Client *client, int *requestId,
+			 const IPMI::EventFlagInfo *eventFlag, int settingType)
+{
+	int value = settingType;
+	IPMI::DataInfo in;
+	int ret;
+
+	in.pData = &value;
+	in.dataSize = sizeof(value);
+	ret = client->invokeAsyncMethod(MTP_SERVICE_METHOD_BEGIN_GET_SYSTEM_SETTING, &in, 1,
+					requestId, eventFlag);
+	if (ret != 0)
+		return ret;
+	return 0;
+}
+
+static __attribute__((noinline)) int rpcEndGetSystemSetting(IPMI::Client *client, int requestId)
+{
+	int result = 0;
+	int ret;
+
+	ret = client->tryGetResult(MTP_SERVICE_METHOD_END_GET_SYSTEM_SETTING, requestId,
+				   &result, NULL, 0);
+	if (ret != 0)
+		return ret;
+	return result;
+}
+
+static __attribute__((noinline)) int rpcBeginSetSystemSetting(IPMI::Client *client, int *requestId,
+			 const IPMI::EventFlagInfo *eventFlag, int settingType, SceSize size)
+{
+	MtpClientPairParam param;
+	IPMI::DataInfo in;
+	int ret;
+
+	param.first = settingType;
+	param.second = (int)size;
+	in.pData = &param;
+	in.dataSize = sizeof(param);
+	ret = client->invokeAsyncMethod(MTP_SERVICE_METHOD_BEGIN_SET_SYSTEM_SETTING, &in, 1,
+					requestId, eventFlag);
+	if (ret != 0)
+		return ret;
+	return 0;
+}
+
+static __attribute__((noinline)) int rpcEndSetSystemSetting(IPMI::Client *client, int requestId)
+{
+	int result = 0;
+	int ret;
+
+	ret = client->tryGetResult(MTP_SERVICE_METHOD_END_SET_SYSTEM_SETTING, requestId,
+				   &result, NULL, 0);
+	if (ret != 0)
+		return ret;
+	return result;
+}
+
+static __attribute__((noinline)) int rpcBeginGetNpAccountInfo(IPMI::Client *client, int *requestId,
+			 const IPMI::EventFlagInfo *eventFlag, SceSize size)
+{
+	SceSize value = size;
+	IPMI::DataInfo in;
+	int ret;
+
+	in.pData = &value;
+	in.dataSize = sizeof(value);
+	ret = client->invokeAsyncMethod(MTP_SERVICE_METHOD_BEGIN_GET_NP_ACCOUNT_INFO, &in, 1,
+					requestId, eventFlag);
+	if (ret != 0)
+		return ret;
+	return 0;
+}
+
+static __attribute__((noinline)) int rpcEndGetNpAccountInfo(IPMI::Client *client, int requestId,
+			 int *outError)
+{
+	int result = 0;
+	IPMI::BufferInfo out;
+	int ret;
+
+	out.pBuffer = outError;
+	out.bufferSize = sizeof(*outError);
+	ret = client->tryGetResult(MTP_SERVICE_METHOD_END_GET_NP_ACCOUNT_INFO, requestId,
+				   &result, &out, 1);
+	if (ret != 0)
+		return ret;
+	return result;
+}
+
 static __attribute__((noinline)) int Bgdl_811386FA(IPMI::Client *client, int *requestId,
 			 const IPMI::EventFlagInfo *eventFlag, int id, SceSize size)
 {
@@ -574,6 +893,43 @@ static __attribute__((noinline)) int Bgdl_8113874A(IPMI::Client *client, int req
 	out[2].pBuffer = remaining;
 	out[2].bufferSize = sizeof(*remaining);
 	ret = client->tryGetResult(MTP_SERVICE_METHOD_END_RECV_DATA, requestId, &result, out, 3);
+	if (ret != 0)
+		return ret;
+	return result;
+}
+
+static __attribute__((noinline)) int rpcBeginSendData(IPMI::Client *client, int *requestId,
+			 const IPMI::EventFlagInfo *eventFlag, int id, const void *buf, SceSize size)
+{
+	RecvDataParam param;
+	IPMI::DataInfo in[2];
+	int ret;
+
+	param.requestId = id;
+	param.size = size;
+	in[0].pData = &param;
+	in[0].dataSize = sizeof(param);
+	in[1].pData = buf;
+	in[1].dataSize = size;
+	ret = client->invokeAsyncMethod(MTP_SERVICE_METHOD_BEGIN_SEND_DATA, in, 2, requestId,
+					eventFlag);
+	if (ret != 0)
+		return ret;
+	return 0;
+}
+
+static __attribute__((noinline)) int rpcEndSendData(IPMI::Client *client, int requestId,
+			 SceSize *sent, SceUInt64 *remaining)
+{
+	int result = 0;
+	IPMI::BufferInfo out[2];
+	int ret;
+
+	out[0].pBuffer = sent;
+	out[0].bufferSize = sizeof(*sent);
+	out[1].pBuffer = remaining;
+	out[1].bufferSize = sizeof(*remaining);
+	ret = client->tryGetResult(MTP_SERVICE_METHOD_END_SEND_DATA, requestId, &result, out, 2);
 	if (ret != 0)
 		return ret;
 	return result;
@@ -622,6 +978,20 @@ static __attribute__((noinline)) int Bgdl_8113884C(IPMI::Client *client, int req
 	in.pData = &param;
 	in.dataSize = sizeof(param);
 	ret = client->invokeSyncMethod(MTP_SERVICE_METHOD_CANCEL, &in, 1, &result, NULL, 0);
+	if (ret != 0)
+		return ret;
+	return result;
+}
+
+static __attribute__((noinline)) int rpcGetNetHost(IPMI::Client *client, MtpClientNetHost *host)
+{
+	int result = 0;
+	IPMI::BufferInfo out;
+	int ret;
+
+	out.pBuffer = host;
+	out.bufferSize = sizeof(*host);
+	ret = client->invokeSyncMethod(MTP_SERVICE_METHOD_GET_NET_HOST, NULL, 0, &result, &out, 1);
 	if (ret != 0)
 		return ret;
 	return result;
