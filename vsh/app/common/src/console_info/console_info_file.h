@@ -20,6 +20,10 @@ public:
 	int Close();
 	/* writes record index from data (recordSize bytes) */
 	int Write(int index, const void *data, int mode);
+#ifdef CONSOLE_INFO_ENABLE_READ
+	/* reads record index into data (recordSize bytes) */
+	int Read(int index, void *data, int mode);
+#endif
 
 private:
 	paf::common::SharedPtr<paf::File> m_file;

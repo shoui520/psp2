@@ -20,6 +20,11 @@ extern "C" {
 
 /* writes a byte into record index of 1.dat */
 int consoleInfoWrite1(int index, SceUInt8 value, int mode);
+/* writes or saturating-adds a 32-bit integer into record index of 4.dat */
+int consoleInfoWriteInt(int index, SceUInt32 value, int mode);
+int consoleInfoAddInt(int index, SceUInt32 delta, int mode);
+int consoleInfoWriteIntAsync(int index, SceUInt32 value);
+int consoleInfoAddIntAsync(int index, SceUInt32 delta);
 
 #ifdef __cplusplus
 }

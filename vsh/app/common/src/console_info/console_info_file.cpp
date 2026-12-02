@@ -140,6 +140,56 @@ write:
 	return ret;
 }
 
+#ifdef CONSOLE_INFO_ENABLE_READ
+int ConsoleInfoFile::Read(int index, void *data, int mode)
+{
+	int ret;
+
+	makeConsoleInfoDir();
+	paf::thread::MutexLock lock(&s_consoleInfoLock);
+	switch (mode) {
+	case CONSOLE_INFO_WRITE_ONCE:
+		ret = Open();
+		break;
+	case CONSOLE_INFO_WRITE_KEEP_OPEN:
+	case CONSOLE_INFO_WRITE_LAST:
+		if (m_keptOpen == 1)
+			goto read;
+		ret = Open();
+		m_keptOpen = 1;
+		break;
+	default:
+		ret = SCE_ERROR_ERRNO_EINVAL;
+		break;
+	}
+	if (ret < 0)
+		return ret;
+read:
+	if (m_file.get() == NULL) {
+		ret = SCE_ERROR_ERRNO_ESTALE;
+	} else {
+		ret = m_file->Seek((SceInt64)(index * m_recordSize), SCE_SEEK_SET);
+		if (ret >= 0) {
+			int bytesRead = m_file->Read(data, m_recordSize);
+
+			ret = bytesRead < 0 ? bytesRead : 0;
+		}
+	}
+	switch (mode) {
+	case CONSOLE_INFO_WRITE_ONCE:
+		Close();
+		break;
+	case CONSOLE_INFO_WRITE_KEEP_OPEN:
+		break;
+	case CONSOLE_INFO_WRITE_LAST:
+		Close();
+		m_keptOpen = 0;
+		break;
+	}
+	return ret;
+}
+#endif
+
 int ConsoleInfoFile::GetPath(char *path)
 {
 	sce_paf_memcpy(path, CONSOLE_INFO_DIR, CONSOLE_INFO_DIR_LENGTH);
