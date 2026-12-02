@@ -70,24 +70,30 @@ static inline void LeaveApi(uint32_t context)
 /* Retain the discarded read between the original DMB and DSB. */
 static inline void PublishWord(volatile uint32_t *word)
 {
+	volatile uint32_t * volatile ptr = word;
+
 	dmb();
-	(void)*word;
+	(void)*ptr;
 	dsb();
 }
 
 static int __attribute__((noinline)) AllocateSessionSlot(void)
 {
+	uint64_t mask;
 	int index;
 
 	if (lockFastMutex(&s_fastMutex) != 0)
 		return -1;
-	for (index = 0; s_usedSlots & (UINT64_C(1) << index); ) {
+	for (index = 0; ; ) {
+		mask = UINT64_C(1) << index;
+		if ((s_usedSlots & mask) == 0)
+			break;
 		if (++index == 32) {
 			sceKernelUnlockFastMutex(&s_fastMutex);
 			return -1;
 		}
 	}
-	s_usedSlots |= UINT64_C(1) << index;
+	s_usedSlots |= mask;
 	if (sceKernelUnlockFastMutex(&s_fastMutex) != 0)
 		return -1;
 	return index;
@@ -169,8 +175,10 @@ static int __attribute__((noinline)) StartSession(int index, uint32_t priority,
 	const SceKernelVARange *range, uint32_t command,
 	const SelfAuthRequest *auth, SceUID *id)
 {
-	SceKernelPAVector vector;
 	void *base = NULL;
+	volatile uint32_t * volatile wordPtr;
+	volatile uint32_t wordVal;
+	SceKernelPAVector vector;
 	SceKernelPARange *originalBase;
 	SceUID eventFlag, memBlock = -1;
 	int ret;
@@ -196,18 +204,24 @@ static int __attribute__((noinline)) StartSession(int index, uint32_t priority,
 	ret = sceKernelVARangeToPAVector(range, &vector);
 	if (ret < 0)
 		goto cleanup;
-	if (vector.total * 8 > SM_BUFFER_SIZE ||
-	    (uintptr_t)originalBase + vector.total * 8 > (uintptr_t)base + SM_BUFFER_SIZE) {
+	void *va;
+	uint32_t total = vector.total;
+	if (total * 8 > SM_BUFFER_SIZE ||
+	    (uintptr_t)originalBase + total * 8 > (uintptr_t)(va = base) + SM_BUFFER_SIZE) {
 		ret = SM_ERROR_VECTOR;
 		goto cleanup;
 	}
-	*(volatile uint32_t *)base = *(volatile uint32_t *)base;
-	PublishWord(base);
+	wordPtr = va;
+	wordVal = *wordPtr;
+	*wordPtr = wordVal;
+	dmb();
+	(void)*wordPtr;
+	dsb();
 	vector.size = 0;
-	ret = sceKernelVAtoPA(base, &vector.size);
+	ret = sceKernelVAtoPA(va, &vector.size);
 	if (ret < 0)
 		goto cleanup;
-	ret = sceSblSmSchedProxyInvoke(priority, vector.size, vector.total,
+	ret = sceSblSmSchedProxyInvoke(priority, vector.size, total,
 		(const uint32_t *)(uintptr_t)command, auth, id);
 	if (ret < 0)
 		goto cleanup;
@@ -293,7 +307,7 @@ int sceSblSmCommStartSm(SceUInt32 priority, const char *path,
 		ret = (uint32_t)fileSize;
 		goto close;
 	}
-	if ((uint64_t)fileSize > SM_MAX_IMAGE_SIZE) {
+	if (fileSize > (SceOff)SM_MAX_IMAGE_SIZE) {
 		ret = SM_ERROR_REQUEST;
 		goto close;
 	}
@@ -303,7 +317,7 @@ int sceSblSmCommStartSm(SceUInt32 priority, const char *path,
 		goto close;
 	}
 	memBlock = sceKernelAllocMemBlockForKernel("SceSblSmComm8D26C678", SM_MEMBLOCK_TYPE,
-		((uint32_t)fileSize + 0xfff) & ~0xfffU, NULL);
+		(((uint32_t)fileSize + 0xfff) >> 12) << 12, NULL);
 	if (memBlock < 0) {
 		ret = SM_ERROR_BUFFER;
 		goto close;
@@ -313,7 +327,7 @@ int sceSblSmCommStartSm(SceUInt32 priority, const char *path,
 		ret = sceIoRead(fd, base, fileSize);
 		if ((uint32_t)ret == (uint32_t)fileSize) {
 			range.addr = (uintptr_t)base;
-			range.size = fileSize;
+			range.size = ret;
 			ret = StartSession(index, priority, &range, command, auth, id);
 		} else {
 			ret = SM_ERROR_TRANSFER;
@@ -348,7 +362,7 @@ int SceSblSmCommForKernel_039C73B1(SceUInt32 priority, const void *data,
 		ret = SM_ERROR_SLOTS;
 		goto out;
 	}
-	if (size > SM_MAX_IMAGE_SIZE) {
+	if ((SceOff)size > (SceOff)SM_MAX_IMAGE_SIZE) {
 		ret = SM_ERROR_REQUEST;
 		goto release;
 	}
