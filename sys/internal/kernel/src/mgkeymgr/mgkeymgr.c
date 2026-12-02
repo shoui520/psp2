@@ -58,7 +58,7 @@ int __attribute__((noinline)) MapKeyRegisters(void)
 
 int SceSblMgKeyMgrForDriver_B6AC3AE1(const void *input, void *output)
 {
-	if (input == NULL || output == NULL)
+	if ((input == NULL) | (output == NULL))
 		return SCE_SBL_ERROR_MGKM_INVALID_ARGUMENT;
 	return SCE_SBL_ERROR_MGKM_NOT_SUPPORTED;
 }
