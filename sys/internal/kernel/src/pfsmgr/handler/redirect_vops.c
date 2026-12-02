@@ -307,7 +307,7 @@ static int pfsRedirectVopWhiteout(SceVopWhiteoutArgs *args)
 
 	if (pfsPmiIsMounted(pmi))
 		return pfsErrorToErrno(redirect_whiteout(pmi, arg->dvp, arg->vp, arg->oldPath,
-						       arg->newPath, arg->a4, arg->a5));
+						       arg->newPath, arg->flags, arg->opt));
 	return pfsErrorToErrno(SCE_ERROR_ERRNO_ENODEV);
 }
 
@@ -315,7 +315,7 @@ static int pfsRedirectVopCleanup(SceVopCleanupArgs *args)
 {
 	SceVopCleanupArgs *arg = (void *)args;
 	return pfsErrorToErrno(redirect_cleanup(pfsVnodePmi(arg->vp), arg->vp, arg->file,
-						      arg->a2, arg->a3));
+						      arg->flags, arg->opt));
 }
 
 const SceVfsOpTable g_pfsRedirectVfsOps = {

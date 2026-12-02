@@ -970,7 +970,7 @@ int redirect_fsync(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, int flags)
 }
 
 int redirect_whiteout(ScePfsPmi *pmi, SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsPath *oldPath,
-			SceVfsPath *newPath, SceUInt32 a4, SceUInt32 a5)
+			SceVfsPath *newPath, SceUInt32 flags, SceUInt32 opt)
 {
 	ScePfsVd *dvd, *vd;
 	SceVfsVnode *lowerDvp, *lowerVp;
@@ -988,7 +988,7 @@ int redirect_whiteout(ScePfsPmi *pmi, SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsP
 		lowerVp = vd->lowerVp;
 		vfsLockVnode(lowerDvp);
 		vfsLockVnode(lowerVp);
-		ret = sceVopWhiteout(lowerDvp, lowerVp, oldPath, newPath, a4, a5);
+		ret = sceVopWhiteout(lowerDvp, lowerVp, oldPath, newPath, flags, opt);
 		vfsUnlockVnode(lowerVp);
 		vfsUnlockVnode(lowerDvp);
 	}
@@ -996,8 +996,8 @@ int redirect_whiteout(ScePfsPmi *pmi, SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsP
 	return ret;
 }
 
-int redirect_cleanup(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, SceUInt32 a2,
-		       SceUInt32 a3)
+int redirect_cleanup(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, SceUInt32 flags,
+		       SceUInt32 opt)
 {
 	ScePfsVd *vd;
 	ScePfsFi *fi;
@@ -1017,7 +1017,7 @@ int redirect_cleanup(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, SceUInt3
 		lowerVp = vd->lowerVp;
 		lowerFile = fi->lower.file;
 		vfsLockVnode(lowerVp);
-		ret = sceVopCleanup(lowerVp, lowerFile, a2, a3);
+		ret = sceVopCleanup(lowerVp, lowerFile, flags, opt);
 		vfsUnlockVnode(lowerVp);
 	}
 	pfsAccessEnd(perm);

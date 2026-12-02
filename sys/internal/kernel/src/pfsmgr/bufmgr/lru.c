@@ -51,7 +51,11 @@ void pfsLruInitTable(ScePfsLru *lru, SceUInt32 bucketCount, SceSize pageSize,
 	lru->poolStart = pool;
 	lru->head = NULL;
 	lru->tail = NULL;
-	lru->poolEnd = (char *)pool + entryCount * pageSize;
+	{
+		char *poolBytes = pool;
+
+		lru->poolEnd = poolBytes + entryCount * pageSize;
+	}
 	lru->buckets = buckets;
 	lru->entries = (ScePfsLruEntry *)(buckets + bucketCount);
 

@@ -36,11 +36,11 @@ int pfsDbCreate(ScePfsPmi *pmi, ScePfsNode *node)
 	ret = file_access_open(&pmi->filesDb, node, -1, info->icvOpenFlags | PFS_OPEN_KERNEL);
 	SceThreadmgrForDriver_0486F239(pid);
 	if (ret == 0) {
-		pfs_get_secret(&key, pmi->klicensee, pmi->a8, pmi->flags, 0, pmi->a6);
+		pfs_get_secret(&key, pmi->klicensee, pmi->seed, pmi->flags, 0, pmi->keyType);
 		fsType = pfsModeFsType(pmi->mode);
 		type = pfsFsTypeIsX(fsType) ? PFS_DB_TYPE_X : PFS_DB_TYPE;
 		pfsDbTableInit(&table, &pmi->filesDbLru);
-		ret = pfsDbTableCreate(&table, &pmi->filesDb, &key, fsType, pmi->a6, type, pmi->a8);
+		ret = pfsDbTableCreate(&table, &pmi->filesDb, &key, fsType, pmi->keyType, type, pmi->seed);
 		if (ret == 0) {
 			pmi->version = table.header.type;
 			ret = pfsDbTableFlush(&table);
@@ -78,11 +78,11 @@ int pfsDbOpen(ScePfsPmi *pmi, ScePfsNode *node)
 	SceThreadmgrForDriver_0486F239(pid);
 	if (ret != 0)
 		goto unlock;
-	ret = pfsDbTableReadInfo(&pmi->filesDb, &type, &pmi->a8, &pmi->a6);
+	ret = pfsDbTableReadInfo(&pmi->filesDb, &type, &pmi->seed, &pmi->keyType);
 	if (ret != 0)
 		goto close;
 
-	pfs_get_secret(&key, pmi->klicensee, pmi->a8, pmi->flags, 0, pmi->a6);
+	pfs_get_secret(&key, pmi->klicensee, pmi->seed, pmi->flags, 0, pmi->keyType);
 	pfsDbTableInit(&table, &pmi->filesDbLru);
 	ret = fsdb_restart(&table, &pmi->filesDb, &key);
 	if (ret != 0)
@@ -99,7 +99,7 @@ int pfsDbOpen(ScePfsPmi *pmi, ScePfsNode *node)
 		ret = SCE_PFS_ERROR_DB_TYPE;
 		goto termClose;
 	}
-	if (pmi->a8 != 0 || pmi->a6 != 0) {
+	if (pmi->seed != 0 || pmi->keyType != 0) {
 		ret = SCE_PFS_ERROR_DB_KEY_PARAM;
 		goto termClose;
 	}
@@ -138,7 +138,7 @@ int pfsDbGetUsage(ScePfsPmi *pmi, SceUInt64 *usage)
 	ScePfsHash key;
 	int ret;
 
-	pfs_get_secret(&key, pmi->klicensee, pmi->a8, pmi->flags, 0, pmi->a6);
+	pfs_get_secret(&key, pmi->klicensee, pmi->seed, pmi->flags, 0, pmi->keyType);
 	sceKernelLockMutex(pmi->filesDbMutex, 1, NULL);
 	pfsDbTableInit(&table, &pmi->filesDbLru);
 	ret = fsdb_restart(&table, &pmi->filesDb, &key);
@@ -161,7 +161,7 @@ int pfsDbAddUsage(ScePfsPmi *pmi, SceInt64 delta)
 	SceUInt64 usage;
 	int ret;
 
-	pfs_get_secret(&key, pmi->klicensee, pmi->a8, pmi->flags, 0, pmi->a6);
+	pfs_get_secret(&key, pmi->klicensee, pmi->seed, pmi->flags, 0, pmi->keyType);
 	sceKernelLockMutex(pmi->filesDbMutex, 1, NULL);
 	pfsDbTableInit(&table, &pmi->filesDbLru);
 	ret = fsdb_restart(&table, &pmi->filesDb, &key);
@@ -191,7 +191,7 @@ int pfsDbGetSize(ScePfsPmi *pmi, SceUInt64 *size)
 	ScePfsHash key;
 	int ret;
 
-	pfs_get_secret(&key, pmi->klicensee, pmi->a8, pmi->flags, 0, pmi->a6);
+	pfs_get_secret(&key, pmi->klicensee, pmi->seed, pmi->flags, 0, pmi->keyType);
 	sceKernelLockMutex(pmi->filesDbMutex, 1, NULL);
 	pfsDbTableInit(&table, &pmi->filesDbLru);
 	ret = fsdb_restart(&table, &pmi->filesDb, &key);
@@ -217,7 +217,7 @@ int filesdb_fix_storage_use(ScePfsPmi *pmi, void *buf, SceSize len)
 	SceSize off;
 	int ret, count;
 
-	pfs_get_secret(&key, pmi->klicensee, pmi->a8, pmi->flags, 0, pmi->a6);
+	pfs_get_secret(&key, pmi->klicensee, pmi->seed, pmi->flags, 0, pmi->keyType);
 	sceKernelLockMutex(pmi->filesDbMutex, 1, NULL);
 	memset(name, 0, sizeof(name));
 	pfsDbTableInit(&table, &pmi->filesDbLru);
@@ -258,7 +258,7 @@ int pfsDbInsert(ScePfsPmi *pmi, ScePfsDbKey *key, const void *hash, SceUInt32 in
 	ScePfsHash dbKey;
 	int ret;
 
-	pfs_get_secret(&dbKey, pmi->klicensee, pmi->a8, pmi->flags, 0, pmi->a6);
+	pfs_get_secret(&dbKey, pmi->klicensee, pmi->seed, pmi->flags, 0, pmi->keyType);
 	sceKernelLockMutex(pmi->filesDbMutex, 1, NULL);
 	pfsDbTableInit(&table, &pmi->filesDbLru);
 	ret = fsdb_restart(&table, &pmi->filesDb, &dbKey);
@@ -284,7 +284,7 @@ int pfsDbFind(ScePfsPmi *pmi, ScePfsDbKey *key, void *hash, SceUInt32 *index,
 	ScePfsHash dbKey;
 	int ret;
 
-	pfs_get_secret(&dbKey, pmi->klicensee, pmi->a8, pmi->flags, 0, pmi->a6);
+	pfs_get_secret(&dbKey, pmi->klicensee, pmi->seed, pmi->flags, 0, pmi->keyType);
 	sceKernelLockMutex(pmi->filesDbMutex, 1, NULL);
 	pfsDbTableInit(&table, &pmi->filesDbLru);
 	ret = fsdb_restart(&table, &pmi->filesDb, &dbKey);
@@ -313,7 +313,7 @@ int pfsDbUpdate(ScePfsPmi *pmi, ScePfsDbKey *key, const void *hash, SceUInt16 *a
 	SceUInt64 usage;
 	int ret;
 
-	pfs_get_secret(&dbKey, pmi->klicensee, pmi->a8, pmi->flags, 0, pmi->a6);
+	pfs_get_secret(&dbKey, pmi->klicensee, pmi->seed, pmi->flags, 0, pmi->keyType);
 	sceKernelLockMutex(pmi->filesDbMutex, 1, NULL);
 	pfsDbTableInit(&table, &pmi->filesDbLru);
 	ret = fsdb_restart(&table, &pmi->filesDb, &dbKey);
@@ -346,7 +346,7 @@ int pfsDbRemove(ScePfsPmi *pmi, ScePfsDbKey *key)
 	ScePfsHash dbKey;
 	int ret;
 
-	pfs_get_secret(&dbKey, pmi->klicensee, pmi->a8, pmi->flags, 0, pmi->a6);
+	pfs_get_secret(&dbKey, pmi->klicensee, pmi->seed, pmi->flags, 0, pmi->keyType);
 	sceKernelLockMutex(pmi->filesDbMutex, 1, NULL);
 	pfsDbTableInit(&table, &pmi->filesDbLru);
 	ret = fsdb_restart(&table, &pmi->filesDb, &dbKey);
@@ -386,7 +386,7 @@ int pfsDbCheck(ScePfsPmi *pmi)
 	SceUInt64 size, disk, usage;
 	int ret, err;
 
-	pfs_get_secret(&key, pmi->klicensee, pmi->a8, pmi->flags, 0, pmi->a6);
+	pfs_get_secret(&key, pmi->klicensee, pmi->seed, pmi->flags, 0, pmi->keyType);
 	sceKernelLockMutex(pmi->filesDbMutex, 1, NULL);
 	pfsDbTableInit(&table, &pmi->filesDbLru);
 	ret = fsdb_restart(&table, &pmi->filesDb, &key);
@@ -480,5 +480,5 @@ int pfsDbTableVerify(ScePfsDbTable *table)
 	key.modulus = g_pfsFilesDbModulus;
 	key.exponent = &g_pfsFilesDbExponent;
 	ret = SceSblPostSsMgrForDriver_3DB69911(&signature, &digest, &key, 11);
-	return ret == 0 ? 0 : (int)0x8014091b;
+	return ret == 0 ? 0 : SCE_PFS_ERROR_DB_SIGNATURE;
 }

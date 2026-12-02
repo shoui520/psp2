@@ -2038,25 +2038,27 @@ fail:
 }
 
 int sceVopWhiteout(SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsPath *old_path,
-		    SceVfsPath *new_path, SceUInt32 a4, SceUInt32 a5)
+		    SceVfsPath *new_path, SceUInt32 flags, SceUInt32 opt)
 {
 	SceVopTable *ops = vp->core.ops;
 	SceVopWhiteoutArgs args;
 	int ret;
 
+	(void)flags;
+	(void)opt;
 	SCE_DBG_ASSERT_CHECK_FUNC(vfsIsOwnerVnode(dvp) == 1, 3910, "sceVopWhiteout");
 	SCE_DBG_ASSERT_CHECK_FUNC(vfsIsOwnerVnode(vp) == 1, 3911, "sceVopWhiteout");
 	VFS_VOP_HOOK_CALL(VFS_VOP_HOOK_WHITEOUT, 3, dvp, old_path->path, new_path->path);
 	if (ops->vop_whiteout == NULL) {
 		ret = SCE_ERROR_ERRNO_EUNSUP;
 	} else {
-		/* a4 and a5 are not passed on: the file system always sees 0 */
+		/* flags and opt are not passed on: the file system always sees 0 */
 		args.dvp = dvp;
 		args.vp = vp;
 		args.oldPath = old_path;
 		args.newPath = new_path;
-		args.a4 = 0;
-		args.a5 = 0;
+		args.flags = 0;
+		args.opt = 0;
 		/* vitasdk types the table entry with its shorter args */
 		ret = ((int (*)(SceVopWhiteoutArgs *))ops->vop_whiteout)(&args);
 		vfs_set_mnt_sync_request(vp->core.mnt);
@@ -2066,7 +2068,7 @@ int sceVopWhiteout(SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsPath *old_path,
 	return ret;
 }
 
-int sceVopCleanup(SceVfsVnode *vp, SceVfsFile *file, SceUInt32 a2, SceUInt32 a3)
+int sceVopCleanup(SceVfsVnode *vp, SceVfsFile *file, SceUInt32 flags, SceUInt32 opt)
 {
 	SceVopTable *ops;
 	int fdNum;
@@ -2075,8 +2077,8 @@ int sceVopCleanup(SceVfsVnode *vp, SceVfsFile *file, SceUInt32 a2, SceUInt32 a3)
 	int ret, err;
 
 	SCE_DBG_ASSERT_CHECK_FUNC(vfsIsOwnerVnode(vp) == 1, 3960, "sceVopCleanup");
-	SCE_DBG_ASSERT_FUNC(a2 == 0, 3962, "sceVopCleanup");
-	SCE_DBG_ASSERT_FUNC(a3 == 0, 3963, "sceVopCleanup");
+	SCE_DBG_ASSERT_FUNC(flags == 0, 3962, "sceVopCleanup");
+	SCE_DBG_ASSERT_FUNC(opt == 0, 3963, "sceVopCleanup");
 	VFS_VOP_HOOK_CALL(VFS_VOP_HOOK_CLEANUP, 2, vp, file);
 	if (vp->core.state > 0xfff) {
 		VFS_VOP_HOOK_CALL(VFS_VOP_HOOK_CLEANUP + 1, 2, vp, SCE_ERROR_ERRNO_EPERM);
@@ -2127,8 +2129,8 @@ int sceVopCleanup(SceVfsVnode *vp, SceVfsFile *file, SceUInt32 a2, SceUInt32 a3)
 
 		args.vp = vp;
 		args.file = file;
-		args.a2 = 0;
-		args.a3 = 0;
+		args.flags = 0;
+		args.opt = 0;
 		ret = ((int (*)(SceVopCleanupArgs *))ops->vop_cleanup)(&args);
 		vfs_set_mnt_sync_request(vp->core.mnt);
 	}

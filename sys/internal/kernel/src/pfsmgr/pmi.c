@@ -101,15 +101,15 @@ int pfsPmiCreate(ScePfsPmi **outPmi, const char *path, const char *name, const v
 		pmi->flags |= PFS_PMI_NOT_DEVELOPMENT;
 
 	if (mode == 3) {
-		pmi->a6 = 0;
-		pmi->a8 = 0;
+		pmi->keyType = 0;
+		pmi->seed = 0;
 		pmi->quota = 0;
 		pmi->flags |= PFS_PMI_MODE_3;
 	} else {
 		if ((mode == 10 && pmi->flags == PFS_PMI_NO_KLICENSEE) || mode == 7 || mode == 9)
 			pmi->flags |= PFS_PMI_MODE_7_9_10;
-		pmi->a6 = 0;
-		pmi->a8 = 0;
+		pmi->keyType = 0;
+		pmi->seed = 0;
 		pmi->quota = 0;
 		if ((mode & ~8) == 4 || mode == 8) {
 			pmi->acidDirs.next = &pmi->acidDirs;

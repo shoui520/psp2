@@ -159,8 +159,8 @@ typedef struct ScePfsPmi {
 	SceUInt16 mode;
 	SceUInt16 flags;			/* PFS_PMI_* */
 	char klicensee[0x10];
-	SceUInt16 a6;				/* name unknown */
-	SceUInt32 a8;				/* name unknown */
+	SceUInt16 keyType;				/* name unknown */
+	SceUInt32 seed;				/* name unknown */
 	SceUInt32 quota;			/* name unknown: bytes the mount may use, 0 = any */
 	SceUInt32 version;			/* name unknown: selects the icv formats */
 	SceVfsVnode *sceDirVp;			/* "sce_pfs" */
@@ -218,7 +218,7 @@ typedef struct ScePfsFi {
 typedef struct ScePfsModeInfo {			/* name unknown */
 	SceUInt32 type;				/* name unknown: 0, 1 or 2 */
 	SceUInt32 icvType;			/* PFS_ICV_*: where the icv trees are */
-	SceUInt32 reserved8;			/* not yet traced */
+	SceUInt32 hasCrypto;			/* 1 for encrypted/ICV modes, 0 for plain */
 	SceUInt32 icvOpenFlags;			/* name unknown */
 	SceUInt32 unicvOpenFlags;		/* name unknown */
 	SceUInt32 fileMode;			/* name unknown: of files PFS creates */
@@ -336,7 +336,7 @@ typedef struct ScePfsHashPage {
 	SceOff offset;				/* of the page held, -1 = none */
 	ScePfsPageAcc acc;
 	ScePfsHashList list;
-	SceUInt32 reserved2;
+	SceUInt32 padding;
 } ScePfsHashPage;
 
 typedef struct ScePfsHashNodePage {
@@ -428,7 +428,7 @@ typedef struct ScePfsUnicvRecord {
 	SceUInt32 hashesPerPage;		/* (pageSize - 0x10) / PFS_HASH_SIZE */
 	SceUInt32 count;			/* blocks */
 	SceSize blockSize;
-	SceUInt8 reserved1C[0x18];		/* not yet traced */
+	SceUInt8 reserved[0x18];
 	ScePfsHash seed;			/* name unknown: for the file's keys, version 2 on */
 } ScePfsUnicvRecord;
 
@@ -534,7 +534,7 @@ typedef struct ScePfsIcvFlat {
 	ScePfsHash key;
 	ScePfsLowerFile *lf;
 	ScePfsIcvFlatRecord record;
-	SceUInt32 reserved78[2];
+	SceUInt32 reserved[2];
 	SceUInt32 dirty;			/* name unknown: record to be written */
 } ScePfsIcvFlat;
 
@@ -568,11 +568,11 @@ typedef struct ScePfsCrypt {			/* name unknown */
 /* what a file's blocks are read and written with (name unknown) */
 typedef struct ScePfsFileKey {
 	const char *klicensee;			/* the pmi's */
-	SceUInt32 keyParam;			/* the pmi's a8 */
+	SceUInt32 keyParam;			/* the pmi's seed */
 	SceUInt32 index;			/* the file's files.db index */
 	SceUInt16 mode;
 	SceUInt16 flags;
-	SceUInt16 a6;				/* the pmi's */
+	SceUInt16 keyType;				/* the pmi's */
 	SceUInt16 attr;
 	SceInt32 ioPriority;			/* the calling thread's, 0xf by default */
 	SceInt32 ioWeight;			/* the calling thread's, 0x100 by default */
@@ -715,7 +715,7 @@ int file_access_close_force(ScePfsLowerFile *lf);
 #if FW_IS_400
 int pfsLowerCloseLocked(ScePfsLowerFile *lf);
 #endif
-int file_access_cleanup(ScePfsLowerFile *lf, SceUInt32 a2, SceUInt32 a3);
+int file_access_cleanup(ScePfsLowerFile *lf, SceUInt32 flags, SceUInt32 opt);
 int pfsLowerPread(ScePfsLowerFile *lf, void *buf, SceSize nbyte, SceOff offset, SceSize *read);
 int pfsLowerPwrite(ScePfsLowerFile *lf, const void *buf, SceSize nbyte, SceOff offset,
 		   SceSize *written);
@@ -761,17 +761,18 @@ int pfsLruFlush(ScePfsLru *lru, ScePfsLowerFile *lf, int invalidate);
 #define SCE_PFS_ERROR_DB_TYPE		0x8014091c	/* name unknown: files.db type too new */
 #define SCE_PFS_ERROR_DB_KEY_PARAM	0x80140901	/* name unknown: key params the type lacks */
 #define SCE_PFS_ERROR_DB_END		0x80140204	/* name unknown: no more entries */
+#define SCE_PFS_ERROR_DB_SIGNATURE	-2146170597	/* 0x8014091B: files.db RSA-2048 signature mismatch */
 
 /* files.db's header, its first 0x160 bytes (name unknown) */
 typedef struct ScePfsDbHeader {
 	SceUInt64 magic;			/* PFS_DB_MAGIC */
 	SceUInt32 type;				/* name unknown: 3, or 5 for some fs types */
 	SceUInt16 fsType;
-	SceUInt16 a6;				/* the pmi's a6 */
+	SceUInt16 keyType;				/* the pmi's keyType */
 	SceSize pageSize;
 	SceUInt32 order;			/* name unknown: of the tree */
 	SceUInt32 root;				/* name unknown: the tree's root page */
-	SceUInt32 keyParam;			/* the pmi's a8 */
+	SceUInt32 keyParam;			/* the pmi's seed */
 	SceUInt64 freeHead;			/* of its page allocator */
 	SceUInt64 end;
 	SceUInt64 usage;			/* name unknown: disk bytes the files take */
@@ -807,7 +808,7 @@ struct ScePfsDbTable {
 	ScePfsPageAllocator pages;
 	ScePfsDbTree tree;
 	SceUInt32 dirty;
-	SceUInt32 reserved2;			/* not yet traced */
+	SceUInt32 padding;
 	ScePfsDbHeader header;
 };
 
@@ -946,14 +947,14 @@ int pfsHashNodeViewChild(ScePfsHashNodeView *view, SceUInt32 slot, ScePfsHash *h
 #define PFS_DB_TREE_UPDATE	2	/* name unknown */
 
 int pfsDbTableReadInfo(ScePfsLowerFile *lf, SceUInt32 *type, SceUInt32 *keyParam,
-		       SceUInt16 *a6);
+		       SceUInt16 *keyType);
 int pfsDbTableWriteHeader(ScePfsDbTable *table);
 int pfsDbTableWriteDirty(ScePfsDbTable *table);
 void pfsDbTableInit(ScePfsDbTable *table, ScePfsLru *lru);
 void pfsDbTableTerm(ScePfsDbTable *table);
 int fsdb_restart(ScePfsDbTable *table, ScePfsLowerFile *lf, const ScePfsHash *key);
 int pfsDbTableCreate(ScePfsDbTable *table, ScePfsLowerFile *lf, const ScePfsHash *key,
-		     SceUInt16 fsType, SceUInt16 a6, SceUInt32 type, SceUInt32 keyParam);
+		     SceUInt16 fsType, SceUInt16 keyType, SceUInt32 type, SceUInt32 keyParam);
 int pfsDbTableFlush(ScePfsDbTable *table);
 int pfsDbTableFind(ScePfsDbTable *table, ScePfsDbKey *key, void *hash, SceUInt32 *index,
 		   SceUInt16 *attr, SceUInt64 *size);
@@ -1127,9 +1128,9 @@ SceUInt32 pfsCryptBufferMaxBlocks(SceInt32 weight, SceInt32 priority);
 
 /* file keys (crypto.c) */
 void pfs_get_keys(void *dataKey, void *tweakKey, const char *klicensee, SceUInt32 keyParam,
-		       SceUInt16 flags, SceUInt32 index, SceUInt16 a6);
+		       SceUInt16 flags, SceUInt32 index, SceUInt16 keyType);
 void pfs_get_keys_hmac(void *dataKey, void *tweakKey, const char *klicensee,
-			     SceUInt16 flags, SceUInt16 a6, const void *seed, SceSize seedSize);
+			     SceUInt16 flags, SceUInt16 keyType, const void *seed, SceSize seedSize);
 void pfs_get_secret_np(ScePfsHash *key, const void *klicensee, SceUInt32 keyParam,
 			 SceUInt32 index, SceUInt16 slot);
 void pfs_get_keys_sha1(void *dataKey, void *tweakKey, const char *klicensee,
@@ -1234,13 +1235,13 @@ int redirect_rename(ScePfsPmi *pmi, SceVfsVnode *odvp, SceVfsVnode *ovp, SceVfsP
 		      SceVfsVnode *ndvp, SceVfsVnode **nvpp, SceVfsPath *newPath);
 int redirect_fsync(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, int flags);
 int redirect_whiteout(ScePfsPmi *pmi, SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsPath *oldPath,
-			SceVfsPath *newPath, SceUInt32 a4, SceUInt32 a5);
-int redirect_cleanup(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, SceUInt32 a2,
-		       SceUInt32 a3);
+			SceVfsPath *newPath, SceUInt32 flags, SceUInt32 opt);
+int redirect_cleanup(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, SceUInt32 flags,
+		       SceUInt32 opt);
 
 /* crypto.c: deferred */
 void pfs_get_secret(ScePfsHash *key, const void *klicensee, SceUInt32 keyParam, SceUInt32 flags,
-		  SceUInt32 index, SceUInt16 a6);
+		  SceUInt32 index, SceUInt16 keyType);
 
 /* the file system proper (names unknown) */
 int pfsCoreFind(ScePfsPmi *pmi, ScePfsNode *node, SceUInt32 *index, SceUInt16 *attr,
@@ -1278,15 +1279,15 @@ int pfsCoreTruncate(ScePfsFi *fi, ScePfsPmi *pmi, SceOff size);
 int pfsCoreSetAttr(ScePfsPmi *pmi, ScePfsNode *node, SceUInt32 attr);
 int pfsCoreVnodeSync(ScePfsFi *fi, ScePfsPmi *pmi, int flags);
 int pfs_impl_dopen(ScePfsFi *fi, ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsPath *path);
-int pfsCoreDread(ScePfsFi *fi, ScePfsPmi *pmi, SceIoDirent *dir, int a3);
+int pfsCoreDread(ScePfsFi *fi, ScePfsPmi *pmi, SceIoDirent *dir, int perm);
 int pfsCoreDclose(ScePfsFi *fi, ScePfsPmi *pmi);
 int pfsCoreDevctl(ScePfsPmi *pmi, const char *dev, int cmd, const void *arg,
 		  SceSize argLen, void *buf, SceSize bufLen);
 int pfs_impl_whiteout(ScePfsPmi *pmi, SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsPath *oldPath,
-		    SceVfsPath *newPath, SceUInt32 a4, SceUInt32 a5);
+		    SceVfsPath *newPath, SceUInt32 flags, SceUInt32 opt);
 int pfsCoreIoctl(ScePfsPmi *pmi, SceVfsVnode *vp, ScePfsFi *fi, int cmd, const void *in,
 		 SceSize inLen, void *out, SceSize outLen);
-int pfsCoreCleanup(ScePfsFi *fi, ScePfsPmi *pmi, SceUInt32 a2, SceUInt32 a3);
+int pfsCoreCleanup(ScePfsFi *fi, ScePfsPmi *pmi, SceUInt32 flags, SceUInt32 opt);
 int pfsCoreRead(ScePfsFi *fi, ScePfsPmi *pmi, void *buf, SceSize nbyte, SceOff offset,
 		SceSize *read);
 
@@ -1334,9 +1335,9 @@ int pfsGdsdRename(ScePfsPmi *pmi, SceVfsVnode *odvp, SceVfsVnode *ovp, SceVfsPat
 		  SceVfsVnode *ndvp, SceVfsVnode **nvpp, SceVfsPath *newPath);
 int pfsGdsdVnodeSync(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, int flags);
 int pfsGdsdWhiteout(ScePfsPmi *pmi, SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsPath *oldPath,
-		    SceVfsPath *newPath, SceUInt32 a4, SceUInt32 a5);
-int pfsGdsdCleanup(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, SceUInt32 a2,
-		   SceUInt32 a3);
+		    SceVfsPath *newPath, SceUInt32 flags, SceUInt32 opt);
+int pfsGdsdCleanup(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, SceUInt32 flags,
+		   SceUInt32 opt);
 
 /* constants several of the module's files use */
 #define PFS_MAP			0x4420	/* name unknown */

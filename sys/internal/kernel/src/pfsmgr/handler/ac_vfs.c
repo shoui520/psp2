@@ -787,14 +787,14 @@ static int dev_ac_whiteout(SceVopWhiteoutArgs *args)
 		ret = pfsAcidFind(&acid, pmi, arg->vp);
 		if (ret == 0) {
 			ret = pfsGdsdWhiteout(acid, arg->dvp, arg->vp, arg->oldPath, arg->newPath,
-					      arg->a4, arg->a5);
+					      arg->flags, arg->opt);
 			goto out;
 		}
 		if (ret != SCE_PFS_ERROR_NO_ACID)
 			goto out;
 	}
-	ret = redirect_whiteout(acid, arg->dvp, arg->vp, arg->oldPath, arg->newPath, arg->a4,
-				  arg->a5);
+	ret = redirect_whiteout(acid, arg->dvp, arg->vp, arg->oldPath, arg->newPath, arg->flags,
+				  arg->opt);
 out:
 	return pfsErrorToErrno(ret);
 }
@@ -807,14 +807,14 @@ static int dev_ac_cleanup(SceVopCleanupArgs *args)
 	int ret;
 
 	if (pfsAcIsOwn(arg->vp)) {
-		ret = pfsGdsdCleanup(pmi, arg->vp, arg->file, arg->a2, arg->a3);
+		ret = pfsGdsdCleanup(pmi, arg->vp, arg->file, arg->flags, arg->opt);
 	} else {
 		ret = pfsAcidFind(&acid, pmi, arg->vp);
 		if (ret == 0) {
-			ret = pfsGdsdCleanup(acid, arg->vp, arg->file, arg->a2, arg->a3);
+			ret = pfsGdsdCleanup(acid, arg->vp, arg->file, arg->flags, arg->opt);
 		} else if (ret == SCE_PFS_ERROR_NO_ACID) {
 			pfsAcStandIn(&standIn, pmi);
-			ret = redirect_cleanup(&standIn, arg->vp, arg->file, arg->a2, arg->a3);
+			ret = redirect_cleanup(&standIn, arg->vp, arg->file, arg->flags, arg->opt);
 		}
 	}
 	return pfsErrorToErrno(ret);

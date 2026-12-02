@@ -72,7 +72,7 @@ static inline void pfsCryptPrimitiveInit(PfsCryptPrimitive *p, ScePfsBlockReques
 	p->secret = &key->icvKey;
 	p->mode = key->mode;
 	p->flags = key->flags;
-	p->keyId = key->a6;
+	p->keyId = key->keyType;
 	p->attr = key->attr;
 	p->sectorSize = key->blockSize;
 	p->src = NULL;

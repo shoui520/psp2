@@ -787,20 +787,20 @@ int pfsGdsdVnodeSync(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, int flag
 }
 
 int pfsGdsdWhiteout(ScePfsPmi *pmi, SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsPath *oldPath,
-		    SceVfsPath *newPath, SceUInt32 a4, SceUInt32 a5)
+		    SceVfsPath *newPath, SceUInt32 flags, SceUInt32 opt)
 {
 	int perm, ret;
 
 	ret = _is_owner(pmi, PFS_OP_WHITEOUT, 0, &perm);
 	if (ret != 0)
 		return ret;
-	ret = pfs_impl_whiteout(pmi, dvp, vp, oldPath, newPath, a4, a5);
+	ret = pfs_impl_whiteout(pmi, dvp, vp, oldPath, newPath, flags, opt);
 	pfsAccessEnd(perm);
 	return ret;
 }
 
-int pfsGdsdCleanup(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, SceUInt32 a2,
-		   SceUInt32 a3)
+int pfsGdsdCleanup(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, SceUInt32 flags,
+		   SceUInt32 opt)
 {
 	int perm, ret;
 
@@ -809,7 +809,7 @@ int pfsGdsdCleanup(ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsFile *file, SceUInt32 
 		return ret;
 	ret = SCE_ERROR_ERRNO_EBADFD;
 	if (((ScePfsFi *)file->fd)->type == PFS_FI_FILE)
-		ret = pfsCoreCleanup((ScePfsFi *)file->fd, pmi, a2, a3);
+		ret = pfsCoreCleanup((ScePfsFi *)file->fd, pmi, flags, opt);
 	pfsAccessEnd(perm);
 	return ret;
 }

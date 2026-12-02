@@ -469,15 +469,15 @@ typedef struct SceVopWhiteoutArgs {
 	SceVfsVnode *vp;
 	SceVfsPath *oldPath;
 	SceVfsPath *newPath;
-	SceUInt32 a4;
-	SceUInt32 a5;
+	SceUInt32 flags;
+	SceUInt32 opt;
 } SceVopWhiteoutArgs;
 
 typedef struct SceVopCleanupArgs {
 	SceVfsVnode *vp;
 	SceVfsFile *file;
-	SceUInt32 a2;
-	SceUInt32 a3;
+	SceUInt32 flags;
+	SceUInt32 opt;
 } SceVopCleanupArgs;
 
 /* The vnode wrapper forwards these three values unchanged to the filesystem. */
@@ -578,7 +578,7 @@ int sceVfsDeleteVfs(const char *name, SceVfsInfo **vfsInf);
 int sceVfsOpDevctl(SceVfsMount *mnt, const char *dev, unsigned int cmd, const void *indata,
 		   SceSize inlen, void *outdata, SceSize outlen);
 int sceVopChstat(SceVfsVnode *vp, SceVfsPath *path, SceIoStat *stat, int bit);
-int sceVopCleanup(SceVfsVnode *vp, SceVfsFile *file, SceUInt32 a2, SceUInt32 a3);
+int sceVopCleanup(SceVfsVnode *vp, SceVfsFile *file, SceUInt32 flags, SceUInt32 opt);
 int sceVopClose(SceVfsVnode *vp, SceVfsFile *file);
 int sceVopCreate(SceVfsVnode *dvp, SceVfsVnode **vpp, SceVfsPath *path, int flags, int mode);
 int sceVopDclose(SceVfsVnode *vp, SceVfsFile *file);
@@ -605,7 +605,7 @@ int sceVopRename(SceVfsVnode *odvp, SceVfsVnode *ovp, SceVfsPath *oldPath, SceVf
 int sceVopRmdir(SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsPath *path, SceUInt32 flags);
 int sceVopSync(SceVfsVnode *vp, SceVfsFile *file, int flags);
 int sceVopWhiteout(SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsPath *oldPath, SceVfsPath *newPath,
-		   SceUInt32 a4, SceUInt32 a5);
+		   SceUInt32 flags, SceUInt32 opt);
 int sceVopWrite(SceVfsVnode *vp, SceVfsFile *file, const void *data, SceSize nbyte,
 		SceSize *result);
 int sceVopZerofill(SceVfsVnode *vp, SceUInt64 forwardedValue1, SceUInt64 forwardedValue2,

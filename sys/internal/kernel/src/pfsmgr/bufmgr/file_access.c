@@ -175,12 +175,12 @@ int pfsLowerCloseLocked(ScePfsLowerFile *lf)
 #endif
 
 
-int file_access_cleanup(ScePfsLowerFile *lf, SceUInt32 a2, SceUInt32 a3)
+int file_access_cleanup(ScePfsLowerFile *lf, SceUInt32 flags, SceUInt32 opt)
 {
 	int ret;
 
 	vfsLockVnode(lf->vp);
-	ret = sceVopCleanup(lf->vp, lf->file, a2, a3);
+	ret = sceVopCleanup(lf->vp, lf->file, flags, opt);
 	vfsUnlockVnode(lf->vp);
 	return ret;
 }

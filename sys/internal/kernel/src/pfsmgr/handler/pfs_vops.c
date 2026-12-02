@@ -304,7 +304,7 @@ static int pfsGdsdVopWhiteout(SceVopWhiteoutArgs *args)
 
 	if (pfsPmiIsMounted(pmi))
 		return pfsErrorToErrno(pfsGdsdWhiteout(pmi, arg->dvp, arg->vp, arg->oldPath,
-						       arg->newPath, arg->a4, arg->a5));
+						       arg->newPath, arg->flags, arg->opt));
 	return pfsErrorToErrno(SCE_ERROR_ERRNO_ENODEV);
 }
 
@@ -312,7 +312,7 @@ static int pfsGdsdVopCleanup(SceVopCleanupArgs *args)
 {
 	SceVopCleanupArgs *arg = (void *)args;
 	return pfsErrorToErrno(pfsGdsdCleanup(pfsVnodePmi(arg->vp), arg->vp, arg->file,
-						      arg->a2, arg->a3));
+						      arg->flags, arg->opt));
 }
 
 const SceVfsOpTable g_pfsGdsdVfsOps = {

@@ -9,57 +9,10 @@
 #include <acmgr/acmgr.h>
 #include "pfsmgr_internal.h"
 
-#define PFS_ACMGR_ATTR		6	/* name unknown: SceSblACMgrValue.type of a file attribute */
-#define PFS_ACCESS_LEVEL_FULL	0x80	/* name unknown */
-#define PFS_PERMISSION		0x40	/* name unknown */
-#define SCE_PFS_ERROR_ACCESS	0x80142014	/* name unknown */
-#define SCE_PFS_ERROR_FS_TYPE	0x80140906	/* name unknown */
-#define PFS_MODE_COUNT		0x22
-
-static const ScePfsModeInfo g_pfsModeInfoMode5 = { 0, 1, 1, 0x203, 0x203, 6, 6, 0, 0, 0 };
-static const ScePfsModeInfo g_pfsModeInfoMode2 = { 1, 0, 1, 1, 1, 0, 0, 1, 1, 1 };
-static const ScePfsModeInfo g_pfsModeInfoMode0 = { 2, 2, 0, 0, 0, 0, 0, 0, 0, 0 };
-static const ScePfsModeInfo g_pfsModeInfoMode10 = { 1, 0, 1, 0x203, 0x203, 6, 6, 0, 0, 1 };
-static const ScePfsModeInfo g_pfsModeInfoMode3 = { 1, 0, 1, 1, 1, 6, 6, 1, 0, 1 };
-static const ScePfsModeInfo g_pfsModeInfoMode4 = { 0, 1, 1, 0x203, 0x203, 6, 6, 0, 0, 0 };
-static const ScePfsModeInfo g_pfsModeInfoMode21 = { 2, 2, 0, 0, 0, 0, 0, 0, 0, 0 };
-static const ScePfsModeInfo g_pfsModeInfoMode12 = { 0, 1, 1, 1, 1, 0, 0, 1, 1, 0 };
-static const ScePfsModeInfo g_pfsModeInfoMode32 = { 1, 0, 1, 1, 1, 0, 0, 1, 1, 1 };
-
-static const ScePfsModeInfo g_pfsModeInfoMode20;
-
-/* names unknown: each entry is named by the first mode that uses it */
-static const ScePfsModeInfo *const g_pfsModeInfo[PFS_MODE_COUNT] = {
-	[0]  = &g_pfsModeInfoMode0,
-	[2]  = &g_pfsModeInfoMode2,
-	[3]  = &g_pfsModeInfoMode3,
-	[4]  = &g_pfsModeInfoMode4,
-	[5]  = &g_pfsModeInfoMode5,
-	[6]  = &g_pfsModeInfoMode5,
-	[7]  = &g_pfsModeInfoMode5,
-	[8]  = &g_pfsModeInfoMode4,
-	[9]  = &g_pfsModeInfoMode5,
-	[10] = &g_pfsModeInfoMode10,
-	[11] = &g_pfsModeInfoMode10,
-	[12] = &g_pfsModeInfoMode12,
-	[13] = &g_pfsModeInfoMode2,
-	[20] = &g_pfsModeInfoMode20,
-	[21] = &g_pfsModeInfoMode21,
-	[22] = &g_pfsModeInfoMode21,
-	[23] = &g_pfsModeInfoMode21,
-	[32] = &g_pfsModeInfoMode32,
-	[33] = &g_pfsModeInfoMode32,
-};
-
-static const ScePfsModeInfo g_pfsModeInfoMode20 = { 2, 2, 0, 0, 0, 0, 0, 1, 1, 0 };
-
-static const SceUInt16 g_pfsModeFsType[PFS_MODE_COUNT] = {
-	0, 0xffff, 1, 1, 3, 2, 2, 2, 3, 2, 1, 4, 3, 4,
-	0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff,
-	0, 0, 0, 0,
-	0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff,
-	4, 4,
-};
+#define PFS_ACMGR_ATTR		6	/* SceSblACMgrValue.type of a file attribute */
+#define PFS_ACCESS_LEVEL_FULL	0x80
+#define PFS_PERMISSION		0x40
+#define SCE_PFS_ERROR_ACCESS	-2146164716	/* 0x80142014 */
 
 
 int pfsModeToAttr(SceUInt32 mode, SceUInt16 *attr)

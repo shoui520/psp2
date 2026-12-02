@@ -160,7 +160,7 @@ int pfsIcvCreate(ScePfsPmi *pmi, SceUInt32 index, SceUInt16 attr, int mode, void
 	SceUInt32 icvType;
 	int ret;
 
-	pfs_get_secret(&key, pmi->klicensee, pmi->a8, pmi->flags, index, pmi->a6);
+	pfs_get_secret(&key, pmi->klicensee, pmi->seed, pmi->flags, index, pmi->keyType);
 	icvType = info->icvType;
 	if (icvType == PFS_ICV_UNICV) {
 		ctx.key = key;
@@ -233,7 +233,7 @@ int pfsCryptInit(ScePfsCrypt *ctx, ScePfsPmi *pmi, ScePfsLowerFile *icv, SceUInt
 	SceUInt32 kind;
 	int ret;
 
-	pfs_get_secret(&key, pmi->klicensee, pmi->a8, pmi->flags, index, pmi->a6);
+	pfs_get_secret(&key, pmi->klicensee, pmi->seed, pmi->flags, index, pmi->keyType);
 	kind = info->icvType;
 	if (kind == PFS_ICV_FILES) {
 		if ((attr & 0x2000) || (attr & 0x8000))

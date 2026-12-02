@@ -44,13 +44,13 @@ void pfsFileKeyInit(ScePfsFileKey *key, SceUInt32 index, SceOff size, SceUInt16 
 {
 	key->ioWeight = pfsIoWeight();
 	key->ioPriority = pfsIoPriority();
-	key->keyParam = pmi->a8;
+	key->keyParam = pmi->seed;
 	key->index = index;
 	key->type = type;
 	key->mode = pmi->mode;
 	key->flags = pmi->flags;
 	key->attr = attr;
-	key->a6 = pmi->a6;
+	key->keyType = pmi->keyType;
 	key->size = size;
 	key->klicensee = pmi->klicensee;
 	key->blockSize = ctx->blockSize(ctx);
@@ -58,15 +58,15 @@ void pfsFileKeyInit(ScePfsFileKey *key, SceUInt32 index, SceOff size, SceUInt16 
 	if (pfsModeHasFileKeys(key->flags)) {
 		if ((ctx->kind == 0 || ctx->kind == 3) && ctx->entry.record.version > 1)
 			pfs_get_keys_hmac(&key->dataKey, &key->tweakKey, key->klicensee,
-						pmi->flags, pmi->a6, pfsCryptSeed(ctx),
+						pmi->flags, pmi->keyType, pfsCryptSeed(ctx),
 						sizeof(ScePfsHash));
 		else
-			pfs_get_keys(&key->dataKey, &key->tweakKey, key->klicensee, pmi->a8,
-					  pmi->flags, index, pmi->a6);
+			pfs_get_keys(&key->dataKey, &key->tweakKey, key->klicensee, pmi->seed,
+					  pmi->flags, index, pmi->keyType);
 	} else {
-		pfs_get_keys_sha1(&key->dataKey, &key->tweakKey, key->klicensee, pmi->a8, index);
+		pfs_get_keys_sha1(&key->dataKey, &key->tweakKey, key->klicensee, pmi->seed, index);
 	}
-	pfs_get_secret(&key->icvKey, key->klicensee, pmi->a8, pmi->flags, index, pmi->a6);
+	pfs_get_secret(&key->icvKey, key->klicensee, pmi->seed, pmi->flags, index, pmi->keyType);
 }
 
 void pfsFileKeyClear(ScePfsFileKey *key)

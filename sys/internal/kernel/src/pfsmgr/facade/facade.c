@@ -107,7 +107,11 @@ int pfsFacadeReadMapped(SceUID fd, void *buf, SceSize nbyte, SceOff offset, int 
 		goto mapped;
 	for (i = 0;; i++) {
 		arg.fd = fd;
-		arg.buf = (char *)buf + done;
+		{
+			char *bufBytes = buf;
+
+			arg.buf = bufBytes + done;
+		}
 		arg.length = nbyte - done;
 		arg.count = PFS_FACADE_MAP_BLOCKS;
 		arg.offset = offset + done;

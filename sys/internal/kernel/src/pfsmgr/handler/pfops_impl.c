@@ -1418,7 +1418,7 @@ int pfs_impl_dopen(ScePfsFi *fi, ScePfsPmi *pmi, SceVfsVnode *vp, SceVfsPath *pa
 }
 
 
-int pfsCoreDread(ScePfsFi *fi, ScePfsPmi *pmi, SceIoDirent *dir, int a3)
+int pfsCoreDread(ScePfsFi *fi, ScePfsPmi *pmi, SceIoDirent *dir, int perm)
 {
 	SceUInt64 size;
 	ScePfsDbKey key;
@@ -1443,7 +1443,7 @@ int pfsCoreDread(ScePfsFi *fi, ScePfsPmi *pmi, SceIoDirent *dir, int a3)
 				return ret;
 		}
 		attr = pfsAdjustAttr(pmi, attr);
-	} while ((a3 == 0x20 || a3 == 0x10) && pmi->mode != 9 && pmi->mode != 7 &&
+	} while ((perm == 0x20 || perm == 0x10) && pmi->mode != 9 && pmi->mode != 7 &&
 		 (attr & 6) == 6);
 
 	attr = pfsAdjustAttr(pmi, attr);
@@ -1503,8 +1503,12 @@ int pfsCoreDevctl(ScePfsPmi *pmi, const char *dev, int cmd, const void *arg,
 		ret = pfsDbGetUsage(pmi, &usage);
 		if (ret != 0 || (ret = pfsPmiDiskSize(pmi, &disk)) != 0)
 			return ret;
-		((SceUInt32 *)buf)[0] = pmi->quota;
-		((SceUInt32 *)buf)[1] = disk + usage;
+		{
+			SceUInt32 *usageOut = buf;
+
+			usageOut[0] = pmi->quota;
+			usageOut[1] = disk + usage;
+		}
 		return 0;
 	case 0x4414:
 		if (arg != NULL || argLen != 0 || buf != NULL || bufLen != 0)
@@ -1520,7 +1524,7 @@ int pfsCoreDevctl(ScePfsPmi *pmi, const char *dev, int cmd, const void *arg,
 
 
 int pfs_impl_whiteout(ScePfsPmi *pmi, SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsPath *oldPath,
-		    SceVfsPath *newPath, SceUInt32 a4, SceUInt32 a5)
+		    SceVfsPath *newPath, SceUInt32 flags, SceUInt32 opt)
 {
 	const ScePfsModeInfo *info;
 	ScePfsVd *vd = vp->core.nodeData, *dvd = dvp->core.nodeData;
@@ -1541,7 +1545,7 @@ int pfs_impl_whiteout(ScePfsPmi *pmi, SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsP
 	pfsVnodeDiskSize(pmi, dvp, &oldDisk);
 	vfsLockVnode(lowerDvp);
 	vfsLockVnode(lowerVp);
-	ret = sceVopWhiteout(lowerDvp, lowerVp, oldPath, newPath, a4, a5);
+	ret = sceVopWhiteout(lowerDvp, lowerVp, oldPath, newPath, flags, opt);
 	vfsUnlockVnode(lowerVp);
 	vfsUnlockVnode(lowerDvp);
 	if (ret != 0)
@@ -1566,8 +1570,8 @@ int pfs_impl_whiteout(ScePfsPmi *pmi, SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsP
 				icvNew.nameLength = strnlen(newName, sizeof(newName) - 1);
 				vfsLockVnode(pmi->icvDirVp);
 				vfsLockVnode(vd->icvVp);
-				ret = sceVopWhiteout(pmi->icvDirVp, vd->icvVp, &icvOld, &icvNew, a4,
-						      a5);
+				ret = sceVopWhiteout(pmi->icvDirVp, vd->icvVp, &icvOld, &icvNew, flags,
+						      opt);
 				vfsUnlockVnode(vd->icvVp);
 				vfsUnlockVnode(pmi->icvDirVp);
 				if (ret != SCE_ERROR_ERRNO_EEXIST)
@@ -1586,17 +1590,17 @@ int pfs_impl_whiteout(ScePfsPmi *pmi, SceVfsVnode *dvp, SceVfsVnode *vp, SceVfsP
 }
 
 
-int pfsCoreCleanup(ScePfsFi *fi, ScePfsPmi *pmi, SceUInt32 a2, SceUInt32 a3)
+int pfsCoreCleanup(ScePfsFi *fi, ScePfsPmi *pmi, SceUInt32 flags, SceUInt32 opt)
 {
 	const ScePfsModeInfo *info = pfsModeInfo(pmi->mode);
 	int ret;
 
 	if (info->icvType != PFS_ICV_UNICV) {
-		ret = file_access_cleanup(&fi->icv, a2, a3);
+		ret = file_access_cleanup(&fi->icv, flags, opt);
 		if (ret != 0)
 			return ret;
 	}
-	return file_access_cleanup(&fi->lower, a2, a3);
+	return file_access_cleanup(&fi->lower, flags, opt);
 }
 
 

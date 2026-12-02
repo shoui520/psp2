@@ -77,7 +77,7 @@ int pfsDbTableWriteDirty(ScePfsDbTable *table)
 }
 
 int pfsDbTableReadInfo(ScePfsLowerFile *lf, SceUInt32 *type, SceUInt32 *keyParam,
-		       SceUInt16 *a6)
+		       SceUInt16 *keyType)
 {
 	char buf[sizeof(ScePfsDbSector) + PFS_DMA_ALIGN];
 	ScePfsDbSector *sector = PFS_DMA_ALIGNED(buf);
@@ -96,12 +96,12 @@ int pfsDbTableReadInfo(ScePfsLowerFile *lf, SceUInt32 *type, SceUInt32 *keyParam
 	memcpy(&header, sector, sizeof(header));
 	*type = header.type;
 	*keyParam = header.keyParam;
-	*a6 = header.a6;
+	*keyType = header.keyType;
 	return 0;
 #else
 	*type = sector->header.type;
 	*keyParam = sector->header.keyParam;
-	*a6 = sector->header.a6;
+	*keyType = sector->header.keyType;
 	return 0;
 #endif
 }
@@ -174,7 +174,7 @@ int fsdb_restart(ScePfsDbTable *table, ScePfsLowerFile *lf, const ScePfsHash *ke
 }
 
 int pfsDbTableCreate(ScePfsDbTable *table, ScePfsLowerFile *lf, const ScePfsHash *key,
-		     SceUInt16 fsType, SceUInt16 a6, SceUInt32 type, SceUInt32 keyParam)
+		     SceUInt16 fsType, SceUInt16 keyType, SceUInt32 type, SceUInt32 keyParam)
 {
 	int ret;
 
@@ -182,7 +182,7 @@ int pfsDbTableCreate(ScePfsDbTable *table, ScePfsLowerFile *lf, const ScePfsHash
 	table->header.keyParam = keyParam;
 	table->header.type = type;
 	table->header.fsType = fsType;
-	table->header.a6 = a6;
+	table->header.keyType = keyType;
 	table->header.magic = PFS_DB_MAGIC;
 	table->header.pageSize = table->lru->pageSize;
 	table->lf = lf;

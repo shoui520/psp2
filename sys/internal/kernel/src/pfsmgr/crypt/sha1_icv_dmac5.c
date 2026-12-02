@@ -147,7 +147,7 @@ void pfs_derive_keys_sha1(ScePfsHash *key1, ScePfsHash *key2, const void *seed, 
 
 /* a file's data and tweak keys from the klicensee and the file index */
 void pfs_get_keys(void *dataKey, void *tweakKey, const char *klicensee, SceUInt32 keyParam,
-		       SceUInt16 flags, SceUInt32 index, SceUInt16 a6)
+		       SceUInt16 flags, SceUInt32 index, SceUInt16 keyType)
 {
 	ScePfsHash hmac;
 	SceUInt32 data[2];
@@ -171,7 +171,7 @@ void pfs_get_keys(void *dataKey, void *tweakKey, const char *klicensee, SceUInt3
 /* a file's data and tweak keys from the klicensee and the seed its unicv
  * record keeps */
 void pfs_get_keys_hmac(void *dataKey, void *tweakKey, const char *klicensee,
-			     SceUInt16 flags, SceUInt16 a6, const void *seed, SceSize seedSize)
+			     SceUInt16 flags, SceUInt16 keyType, const void *seed, SceSize seedSize)
 {
 	ScePfsHash hmac;
 
@@ -189,7 +189,7 @@ void pfs_get_keys_sha1(void *dataKey, void *tweakKey, const char *klicensee,
 
 /* the per-file icv key from the klicensee and the file index */
 void pfs_get_secret(ScePfsHash *key, const void *klicensee, SceUInt32 keyParam, SceUInt32 flags,
-		  SceUInt32 index, SceUInt16 a6)
+		  SceUInt32 index, SceUInt16 keyType)
 {
 	SceUInt32 data[2];
 	ScePfsHash result;
@@ -200,7 +200,7 @@ void pfs_get_secret(ScePfsHash *key, const void *klicensee, SceUInt32 keyParam, 
 		return;
 	}
 	if (flags & 2) {
-		pfs_get_secret_np(key, klicensee, keyParam, index, a6);
+		pfs_get_secret_np(key, klicensee, keyParam, index, keyType);
 		return;
 	}
 	SceUInt8 chain[0x28];
