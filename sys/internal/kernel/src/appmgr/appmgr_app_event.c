@@ -144,7 +144,7 @@ int _appListPushEvent(struct AppState *app, const SceAppMgrSystemEvent *event)
 		app->pendingOrientationChanged = 1;
 		break;
 	default:
-		return (int)0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	return 0;
 }
@@ -158,14 +158,14 @@ int sceAppMgrReceiveSystemEvent(SceAppMgrSystemEvent *event)
 	int result;
 
 	if (event == NULL) {
-		result = (int)0x80802016;
+		result = SCE_APPMGR_ERROR_NULL_POINTER;
 		goto leave;
 	}
 	APP_EVENT_LOCK(194);
 	app = appmgrFindCurrentApp(g_appmgrAppStates);
 	if (app == NULL) {
 		APP_EVENT_UNLOCK(198);
-		result = (int)0x80802012;
+		result = APPMGR_ERROR_NOT_FOUND;
 		goto leave;
 	}
 	if (app->pendingActivate && SceSblACMgrForDriver_6C5AB07F(0) &&
@@ -205,7 +205,7 @@ int sceAppMgrReceiveSystemEvent(SceAppMgrSystemEvent *event)
 		received = 0;
 	}
 	APP_EVENT_UNLOCK(244);
-	result = received ? 0 : (int)0x80802013;
+	result = received ? 0 : SCE_APPMGR_ERROR_STATE;
 leave:
 	sceSyscallLeave(syscall);
 	return result;
@@ -219,18 +219,18 @@ int sceAppMgrReceiveEventNum(int *eventNum)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscall);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (!eventNum) {
 		sceSyscallLeave(syscall);
-		return (int)0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	APP_EVENT_LOCK(268);
 	app = appmgrFindCurrentApp(g_appmgrAppStates);
 	if (!app) {
 		APP_EVENT_UNLOCK(272);
 		sceSyscallLeave(syscall);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	count = app->pendingLaunchParam != 0;
 	if (app->pendingQuit)
@@ -267,18 +267,18 @@ int sceAppMgrReceiveEventInternal(void *appEvent)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscall);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (!event) {
 		sceSyscallLeave(syscall);
-		return (int)0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	APP_EVENT_LOCK(305);
 	app = appmgrFindCurrentApp(g_appmgrAppStates);
 	if (!app) {
 		APP_EVENT_UNLOCK(309);
 		sceSyscallLeave(syscall);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	if (app->pendingActivate) {
 		appmgrSetAppEvent(event, 0x10000001);
@@ -306,7 +306,7 @@ int sceAppMgrReceiveEventInternal(void *appEvent)
 		app->pendingOrientationChanged = 0;
 	} else {
 		event->event = 0;
-		result = (int)0x80802020;
+		result = APPMGR_ERROR_NO_EVENT;
 	}
 	APP_EVENT_UNLOCK(317);
 	sceSyscallLeave(syscall);
@@ -338,18 +338,18 @@ int sceAppMgrSendEventInternal(const SceAppMgrSystemEvent *event, SceUID pid)
 
 	if (!sceSblACMgrIsSystemProgram(0) &&
 	    sceKernelGetProcessId() != 0x10005) {
-		result = (int)0x8080201f;
+		result = (int)SCE_APPMGR_ERROR_NOEXEC;
 		goto leave;
 	}
 	if (event == NULL) {
-		result = (int)0x80802016;
+		result = SCE_APPMGR_ERROR_NULL_POINTER;
 		goto leave;
 	}
 	APP_EVENT_LOCK(351);
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, pid);
 	if (app == NULL) {
 		APP_EVENT_UNLOCK(356);
-		result = (int)0x80802012;
+		result = APPMGR_ERROR_NOT_FOUND;
 		goto leave;
 	}
 	if (event->systemEvent == 0x20000001) {
@@ -392,7 +392,7 @@ int sceAppMgrSendSystemEvent2(const char *appName, const char *titleId, int even
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscall);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	memset(&systemEvent, 0, sizeof(systemEvent));
 	systemEvent.systemEvent = event;
@@ -443,7 +443,7 @@ int sceAppMgrSendSystemEvent2(const char *appName, const char *titleId, int even
 	}
 	APP_EVENT_UNLOCK(465);
 	sceSyscallLeave(syscall);
-	return (int)0x80802012;
+	return APPMGR_ERROR_NOT_FOUND;
 
 delivered:
 	APP_EVENT_UNLOCK(471);

@@ -15,64 +15,64 @@ int appmgrPsfParse(const void *data, SceSize size, void **object)
 	int result;
 
 	if (!data)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	if (appmgrPsfCompareMemory(data, gPsfSignature, sizeof(gPsfSignature)) != 0)
-		return (int)0x80120004;
+		return APPMGR_PSF_ERROR_INVALID_MAGIC;
 	if (header->version != 0x101)
-		return (int)0x80120007;
+		return APPMGR_PSF_ERROR_INVALID_VERSION;
 	keyOffset = header->keyTableOffset;
 	if (size < keyOffset)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	valueOffset = header->valueTableOffset;
 	if (size < valueOffset)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	count = header->entryCount;
 	if (size < count * sizeof(AppmgrPsfDiskEntry) + sizeof(*header) ||
 	    keyOffset > valueOffset)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	key = (const unsigned char *)data + keyOffset;
 	for (;;) {
 		unsigned int character = *key++;
 
 		if (character != 0) {
 			if (character - '!' > 0x5d || character == '#')
-				return (int)0x80120003;
+				return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 		} else {
 			++terminators;
 		}
 		if (terminators == count)
 			break;
 		if (size <= (SceSize)(key - (const unsigned char *)data))
-			return (int)0x80120003;
+			return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	}
 	if ((((uintptr_t)key + 3U) & ~3U) != (uintptr_t)data + valueOffset)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	result = appmgrPsfValidateEntries(data, sizeof(*header), header, size);
 	if (result != 0)
 		return result;
 	if (!object)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	*object = NULL;
 	context = appmgrPsfAllocMemory(sizeof(*context));
 	if (!context)
-		return (int)0x80120001;
+		return APPMGR_PSF_ERROR_NO_MEMORY;
 	appmgrPsfSetMemory(context, 0, sizeof(*context));
 	context->header = (AppmgrPsfHeader *)data;
 	context->flags |= 6;
 	result = appmgrPsfCompareMemory(data, gPsfSignature, sizeof(gPsfSignature));
 	if (result != 0) {
-		result = (int)0x80120004;
+		result = APPMGR_PSF_ERROR_INVALID_MAGIC;
 		goto release;
 	}
 	header = context->header;
 	if (header->version != 0x101) {
-		result = (int)0x80120007;
+		result = APPMGR_PSF_ERROR_INVALID_VERSION;
 		goto release;
 	}
 	keyOffset = header->keyTableOffset;
 	valueOffset = header->valueTableOffset;
 	if (valueOffset < keyOffset) {
-		result = (int)0x80120009;
+		result = APPMGR_PSF_ERROR_INVALID_OFFSET;
 		goto release;
 	}
 	count = header->entryCount;
@@ -113,7 +113,7 @@ int appmgrPsfDestroy(void *object)
 	SceSize index;
 
 	if (!context)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	index = context->flags & 2;
 	if (index == 0 && context->storage.entryCapacity != 0) {
 		AppmgrPsfWriteContext *mutable = object;
@@ -135,10 +135,10 @@ int appmgrPsfCreate(void **object)
 	SceSize index;
 
 	if (!object)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	psf = appmgrPsfAllocMemory(sizeof(*psf));
 	if (!psf)
-		return (int)0x80120001;
+		return APPMGR_PSF_ERROR_NO_MEMORY;
 	appmgrPsfSetMemory(psf, 0, sizeof(*psf));
 	psf->context.header = &psf->embeddedHeader;
 	psf->context.storage.entryCapacity = 128;
@@ -163,13 +163,13 @@ int appmgrPsfGetEntryInfo(void *object, void *entryObject, const char **key,
 	AppmgrPsfDiskEntry *diskEntry = entryObject;
 
 	if (context == NULL || entryObject == NULL)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	if ((context->flags & 2) != 0) {
 		*key = (const char *)context->keyTable + diskEntry->keyOffset;
 	} else {
 		diskEntry = entry->diskEntry;
 		if (diskEntry == NULL)
-			return (int)0x80120003;
+			return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 		*key = (const char *)entry->key;
 	}
 	*length = diskEntry->length;
@@ -184,10 +184,10 @@ int appmgrPsfInitializeHeader(void *object, const void *magic,
 	AppmgrPsfHeader *header;
 
 	if (!context)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	header = context->header;
 	if (!header || (context->flags & 2))
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	if (magic)
 		appmgrPsfCopyMemory(header, magic, 4);
 	else

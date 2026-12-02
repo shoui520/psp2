@@ -19,6 +19,7 @@
 #include <hid/hid.h>
 #include <motion/motion_dev.h>
 #include <appmgr/appmgr.h>
+#include <appmgr.h>
 
 extern SceUID g_appmgrMainMutex;
 extern SceUID g_appmgrMainMutexOwner;
@@ -1427,7 +1428,7 @@ int _sceAppMgrAcquireSoundOutExclusive(int priority, SceUInt32 displayEnabled,
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -1452,7 +1453,7 @@ int _sceAppMgrAcquireSoundOutExclusive(int priority, SceUInt32 displayEnabled,
 				result, result, 0, 0);
 		}
 		sceSyscallLeave(syscallState);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	g_appmgrMainMutexOwner = -1;
 	app->soundExclusivePriority = priority;
@@ -1483,7 +1484,7 @@ int _sceAppMgrReleaseSoundOutExclusive(void)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -1516,7 +1517,7 @@ int _sceAppMgrReleaseSoundOutExclusive(void)
 #endif
 		}
 		sceSyscallLeave(syscallState);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	if (app->soundExclusivePriority == -1) {
 		g_appmgrMainMutexOwner = -1;
@@ -1533,7 +1534,7 @@ int _sceAppMgrReleaseSoundOutExclusive(void)
 #endif
 		}
 		sceSyscallLeave(syscallState);
-		return (int)0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	}
 	g_appmgrMainMutexOwner = -1;
 	app->soundExclusivePriority = -1;
@@ -1672,7 +1673,7 @@ int sceAppMgrAcquireBgmPortForMusicPlayer(void)
 
 	if (!sceSblACMgrIsSystemProgram(0) && !SceSblACMgrForDriver_6C5AB07F(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -1756,11 +1757,11 @@ int sceAppMgrAcquireBgmPortWithPriority(int priority)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (priority < 0) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -1805,11 +1806,11 @@ int sceAppMgrSetBgmSubPriority(int enabled, int priority)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (priority < 0) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -1858,7 +1859,7 @@ int sceAppMgrSetBgmSubPriorityForSystemChat(int enabled)
 
 	if (!sceSblACMgrIsSystemProgram(0) && !SceSblACMgrForDriver_6C5AB07F(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -1907,11 +1908,11 @@ int sceAppMgrGetCurrentBgmState(SceUID *currentBgmId, int *currentBgmState)
 	if (!SceSblACMgrForDriver_991FDC15(0) || (shell = appmgrGetShellApp()) == NULL ||
 	    shell->process.processId != sceKernelGetProcessId()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (currentBgmState == NULL || currentBgmId == NULL) {
 		sceSyscallLeave(syscallState);
-		return (int)0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -1954,12 +1955,12 @@ int sceAppMgrGetCurrentBgmState2(AppmgrCurrentBgmState *state)
 	int result, appId;
 
 	if (state == NULL)
-		return (int)0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	syscallState = sceSyscallEnter();
 	if (!SceSblACMgrForDriver_991FDC15(0) || (shell = appmgrGetShellApp()) == NULL ||
 	    shell->process.processId != sceKernelGetProcessId()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -2043,7 +2044,7 @@ int appmgrAcquireSoundOutExclusive(int priority, SceUInt32 displayEnabled,
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0)
@@ -2056,7 +2057,7 @@ int appmgrAcquireSoundOutExclusive(int priority, SceUInt32 displayEnabled,
 		if (sceKernelUnlockMutex(g_appmgrMainMutex, 1) != 0)
 			appmgrMainMutexPanic();
 		sceSyscallLeave(syscallState);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	g_appmgrMainMutexOwner = -1;
 	app->displayRequestMode = displayMode;
@@ -2091,7 +2092,7 @@ int appmgrAcquireSoundOutExclusive2(int priority, SceUInt32 displayEnabled,
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0)
@@ -2104,7 +2105,7 @@ int appmgrAcquireSoundOutExclusive2(int priority, SceUInt32 displayEnabled,
 		if (sceKernelUnlockMutex(g_appmgrMainMutex, 1) != 0)
 			appmgrMainMutexPanic();
 		sceSyscallLeave(syscallState);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	g_appmgrMainMutexOwner = -1;
 	app->displayRequestMode = displayMode;
@@ -2129,7 +2130,7 @@ int appmgrAcquireSoundOutExclusive3(int priority, SceUInt32 displayEnabled,
 		SceUInt32 displayMode, int displayBlanked, SceUInt32 unsupportedOptions)
 {
 	if (unsupportedOptions != 0)
-		return (int)0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 #if FW_DEBUG
 	return _sceAppMgrAcquireSoundOutExclusive(priority, displayEnabled,
 		displayMode, displayBlanked, 1);
@@ -2141,7 +2142,7 @@ int appmgrAcquireSoundOutExclusive3(int priority, SceUInt32 displayEnabled,
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0)
@@ -2154,7 +2155,7 @@ int appmgrAcquireSoundOutExclusive3(int priority, SceUInt32 displayEnabled,
 		if (sceKernelUnlockMutex(g_appmgrMainMutex, 1) != 0)
 			appmgrMainMutexPanic();
 		sceSyscallLeave(syscallState);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	g_appmgrMainMutexOwner = -1;
 	app->soundExclusivePriority = priority;
@@ -2184,7 +2185,7 @@ int sceAppMgrDeclareSystemChatApp(void)
 
 	if (!sceSblACMgrIsSystemProgram(0) && !SceSblACMgrForDriver_6C5AB07F(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -2242,7 +2243,7 @@ int sceAppMgrEnablePrioritizingSystemChat(int enabled)
 
 	if (!sceSblACMgrIsSystemProgram(0) && !SceSblACMgrForDriver_6C5AB07F(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -2289,12 +2290,12 @@ int sceAppMgrEnableDuckingOnSystemChat(int enabled, SceUInt32 volume)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (enabled) {
 		if (volume > 256) {
 			sceSyscallLeave(syscallState);
-			return (int)0x8080201a;
+			return SCE_APPMGR_ERROR_INVALID;
 		}
 		result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 		if (result != 0) {
@@ -2378,7 +2379,7 @@ int sceAppMgrSetBgmProxyApp(const char *appName)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -2434,7 +2435,7 @@ notFound:
 #endif
 	}
 	sceSyscallLeave(syscallState);
-	return (int)0x80802012;
+	return APPMGR_ERROR_NOT_FOUND;
 }
 
 /* the shell's touch region first, then the foreground application's unless input is imposed */
@@ -2770,7 +2771,7 @@ int _changeDeviceArbitrationForImpose3(SceUInt32 mode)
 	int inputImposed, ctrlpMode, result;
 
 	if (mode > 2)
-		return (int)0x80802002;
+		return (int)SCE_APPMGR_ERROR_PARAM;
 	inputImposed = mode == 1;
 	ctrlpMode = mode == 2;
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
@@ -2997,7 +2998,7 @@ inline __attribute__((always_inline)) int _SetDisplayOwner(SceUInt32 plane, SceU
 {
 	APPMGR_DEVICE_ASSERT_UNLOCKED(2026, "_SetDisplayOwner");
 	if (plane > 1)
-		return (int)0x80802002;
+		return (int)SCE_APPMGR_ERROR_PARAM;
 	SceDisplayForDriver_B54962A1(0, plane, pid);
 	SceDisplayForDriver_B54962A1(1, plane, pid);
 	if (plane == 0) {
@@ -3021,7 +3022,7 @@ int sceAppMgrAcquireBtrm(void)
 
 	if (!sceSblACMgrIsSystemProgram(0) && !SceSblACMgrForDriver_6C5AB07F(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -3074,7 +3075,7 @@ notFound:
 #endif
 	}
 	sceSyscallLeave(syscallState);
-	return (int)0x80802012;
+	return APPMGR_ERROR_NOT_FOUND;
 }
 
 int sceAppMgrReleaseBtrm(void)
@@ -3085,7 +3086,7 @@ int sceAppMgrReleaseBtrm(void)
 
 	if (!sceSblACMgrIsSystemProgram(0) && !SceSblACMgrForDriver_6C5AB07F(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -3137,7 +3138,7 @@ notFound:
 #endif
 	}
 	sceSyscallLeave(syscallState);
-	return (int)0x80802012;
+	return APPMGR_ERROR_NOT_FOUND;
 }
 
 int sceAppMgrGetAppMgrState(AppMgrState *state)
@@ -3146,11 +3147,11 @@ int sceAppMgrGetAppMgrState(AppMgrState *state)
 	int result;
 
 	if (state == NULL)
-		return (int)0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	syscallState = sceSyscallEnter();
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -3204,7 +3205,7 @@ int sceAppMgrSetBackRenderPortOwner(int appId)
 	if (!SceSblACMgrForDriver_991FDC15(0) || (shell = appmgrGetShellApp()) == NULL ||
 	    shell->process.processId != sceKernelGetProcessId()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -3235,7 +3236,7 @@ int sceAppMgrSetBackRenderPortOwner(int appId)
 #endif
 		}
 		sceSyscallLeave(syscallState);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	g_appmgrMainMutexOwner = -1;
 	g_appmgrDevice.backRenderAppId = appId;

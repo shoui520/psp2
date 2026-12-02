@@ -6,6 +6,7 @@
 #include <pfsmgr/pfsmgr.h>
 #include <kernel/openpsid.h>
 #include <appmgr/appmgr.h>
+#include <appmgr/appmgr_savedata.h>
 #include <appmgr/appmgr_license.h>
 
 typedef struct AppmgrPfsMount {

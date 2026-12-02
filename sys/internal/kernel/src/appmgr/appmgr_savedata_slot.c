@@ -30,6 +30,8 @@
 #include <gcauthmgr/sblgcauthmgrmssavebb.h>
 #include "param_sfo.h"
 #include <ss_mgr/ss_mgr.h>
+#include <appmgr/appmgr.h>
+#include <sceerror.h>
 
 extern SceUID g_appmgrSaveDataHeap;
 extern SceUID g_appmgrCoreHeap;
@@ -124,9 +126,9 @@ static __attribute__((noinline)) int appmgrGetAppInfoCacheString(int pid, int pa
 
 	if (pid != 0 && SceSblACMgrForDriver_8A54DF3A(0) != 0 &&
 	    pid != sceKernelGetProcessId())
-		return 0x80800009;
+		return APPMGR_ERROR_NO_PERMISSION;
 	if (string == NULL) {
-		result = 0x80801000;
+		result = APPMGR_ERROR_OUT_OF_RANGE;
 		goto unlock;
 	}
 	if (length >= 1024)
@@ -139,26 +141,26 @@ static __attribute__((noinline)) int appmgrGetAppInfoCacheString(int pid, int pa
 	if (result < 0)
 		goto unlock;
 	if (storage == NULL) {
-		result = 0x80800012;
+		result = APPMGR_ERROR_APP_NOT_FOUND;
 		goto unlock;
 	}
 	info = storage;
 	if (param == 100) {
 		if (length <= 47) {
-			result = 0x80801000;
+			result = APPMGR_ERROR_OUT_OF_RANGE;
 			goto unlock;
 		}
 		result = 0;
 		strncpy(string, info->psmContentId, 47);
 	} else if (param == 101) {
 		if (length <= 127) {
-			result = 0x80801000;
+			result = APPMGR_ERROR_OUT_OF_RANGE;
 			goto unlock;
 		}
 		result = 0;
 		strncpy(string, info->psmTitle, 127);
 	} else {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 	}
 unlock:
 	sceKernelUnlockMutex(g_appmgrAppMutex, 1);
@@ -178,7 +180,7 @@ int SceAppMgrForDriver_EF0C9533(const AppmgrAppMountParam *param)
 	__builtin_memset(klicensee, 0, sizeof(klicensee));
 	if (param == NULL || param->size != sizeof(*param)) {
 		sceSyscallLeave(syscallState);
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = sceKernelLockMutex(g_appmgrAppMutex, 1, NULL);
 	if (result < 0) {
@@ -204,7 +206,7 @@ int SceAppMgrForDriver_EF0C9533(const AppmgrAppMountParam *param)
 		scePfsUnmount("app");
 		sceKernelUnlockMutex(g_appmgrAppMutex, 1);
 		sceSyscallLeave(syscallState);
-		return 0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	}
 	memset(mount, 0, sizeof(*mount));
 	strncpy(mount->path, param->path, sizeof(mount->path) - 1);
@@ -230,7 +232,7 @@ int SceAppMgrForDriver_1DE3B7C4(const AppmgrAppUmountParam *param)
 	syscallState = sceSyscallEnter();
 	if (param == NULL || param->size != sizeof(*param)) {
 		sceSyscallLeave(syscallState);
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 	result = sceKernelLockMutex(g_appmgrAppMutex, 1, NULL);
 	if (result < 0) {
@@ -276,17 +278,17 @@ int SceAppMgrForDriver_12CE29F7(int pid, int param, int *value)
 	if ((pid != 0 && SceSblACMgrForDriver_8A54DF3A(0) != 0 &&
 	     pid != sceKernelGetProcessId()) ||
 	    ((param == 15 || param == 17) && SceSblACMgrForDriver_991FDC15(0) == 0)) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	if (value == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	app = appmgrFindAppByProcessId(g_appmgrAppStates,
 				       pid != 0 ? pid : sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80802012;
+		result = APPMGR_ERROR_NOT_FOUND;
 		goto out;
 	}
 	content = &app->process.content;
@@ -341,7 +343,7 @@ int SceAppMgrForDriver_12CE29F7(int pid, int param, int *value)
 		*value = content->attribute2;
 		break;
 	default:
-		result = 0x80801042;
+		result = APPMGR_ERROR_UNKNOWN_APP_PARAM;
 		break;
 	}
 out:
@@ -360,16 +362,16 @@ int sceAppMgrAppParamGetString(int pid, int param, char *string, SceSize length)
 	if ((param == 14 && SceThreadmgrForDriver_332E127C() != 128) ||
 	    (pid != 0 && SceSblACMgrForDriver_8A54DF3A(0) != 0 &&
 	     pid != sceKernelGetProcessId())) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	if (string == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	if (param == 100) {
 		result = appmgrGetAppInfoCacheString(pid, 100, string, length);
-		if (result != 0x80800012) {
+		if (result != APPMGR_ERROR_APP_NOT_FOUND) {
 			if (result < 0)
 				goto out;
 			if (string[0] != '\0') {
@@ -380,7 +382,7 @@ int sceAppMgrAppParamGetString(int pid, int param, char *string, SceSize length)
 		param = 6;
 	} else if (param == 101) {
 		result = appmgrGetAppInfoCacheString(pid, 101, string, length);
-		if (result != 0x80800012) {
+		if (result != APPMGR_ERROR_APP_NOT_FOUND) {
 			if (result < 0)
 				goto out;
 			if (string[0] != '\0') {
@@ -393,7 +395,7 @@ int sceAppMgrAppParamGetString(int pid, int param, char *string, SceSize length)
 	app = appmgrFindAppByProcessId(g_appmgrAppStates,
 				       pid != 0 ? pid : sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80802012;
+		result = APPMGR_ERROR_NOT_FOUND;
 		goto out;
 	}
 	if (length >= 1024)
@@ -439,7 +441,7 @@ int sceAppMgrAppParamGetString(int pid, int param, char *string, SceSize length)
 	default:
 	tooSmall:
 		sceSyscallLeave(syscallState);
-		return 0x80801000;
+		return APPMGR_ERROR_OUT_OF_RANGE;
 	}
 	result = 0;
 out:
@@ -483,12 +485,12 @@ int sceAppMgrAppParamSetString(int param, const char *string)
 	int result;
 
 	if ((unsigned int)(param - 100) > 1) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	storage = NULL;
 	if (SceSblACMgrForDriver_091F7247(0) == 0) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrAppMutex, 1, NULL);
@@ -498,7 +500,7 @@ int sceAppMgrAppParamSetString(int param, const char *string)
 	if (result < 0)
 		goto unlock;
 	if (storage == NULL) {
-		result = 0x80800012;
+		result = APPMGR_ERROR_APP_NOT_FOUND;
 		goto unlock;
 	}
 	info = storage;
@@ -515,7 +517,7 @@ int sceAppMgrAppParamSetString(int param, const char *string)
 		strncpy(info->psmContentId, string, sizeof(info->psmContentId) - 1);
 		goto unlock;
 	}
-	result = 0x80801000;
+	result = APPMGR_ERROR_OUT_OF_RANGE;
 unlock:
 	sceKernelUnlockMutex(g_appmgrAppMutex, 1);
 out:
@@ -531,14 +533,14 @@ static __attribute__((noinline)) int appmgrCheckAppMount(const char *path, const
 	SceUID pid;
 
 	if (sceIoGetstat(path, &stat) < 0)
-		return 0x80801005;
+		return APPMGR_ERROR_DIR_NOT_FOUND;
 	pid = sceKernelGetProcessId();
 	for (; mount != NULL; mount = mount->next) {
 		if (strncmp(path, mount->path, 127) == 0)
-			return 0x80801040;
+			return APPMGR_ERROR_APPDATA_ALREADY_MOUNTED;
 		if (mount->processId == pid &&
 		    strncmp(mountPoint, mount->mountPoint, 7) == 0)
-			return 0x80801040;
+			return APPMGR_ERROR_APPDATA_ALREADY_MOUNTED;
 	}
 	return 0;
 }
@@ -553,7 +555,7 @@ static __attribute__((noinline)) int appmgrFindAppMount(const char *mountPoint, 
 		    strncmp(mountPoint, mount->mountPoint, 7) == 0)
 			return 0;
 	}
-	return 0x80801041;
+	return APPMGR_ERROR_APPDATA_NOT_MOUNTED;
 }
 
 AppmgrSaveDataMount *g_appmgrSaveDataMountList;
@@ -570,7 +572,7 @@ int appmgrSetRequiredSaveDataSize(SceUInt32 requiredKiB)
 	if (result < 0)
 		return result;
 	if (!storage)
-		return (int)0x80800012;
+		return APPMGR_ERROR_APP_NOT_FOUND;
 	info = storage;
 	info->neededSaveDataKiB = requiredKiB;
 	return 0;
@@ -592,11 +594,11 @@ int appmgrLoadSaveDataSlotCache(const char *mountPoint)
 		return result;
 	fd = sceIoOpen(resolvedPath, 1, 6);
 	if (fd < 0)
-		return fd == (int)0x80010013 ? fd : (int)0x80801087;
+		return fd == SCE_ERROR_ERRNO_ENODEV ? fd : APPMGR_ERROR_SAVEDATA_SLOT_FILE;
 	bytes = sceIoRead(fd, g_appmgrSaveDataSlotCache.readWindow, 32768);
 	if (bytes != 32768) {
 		sceIoClose(fd);
-		return (int)0x80801088;
+		return APPMGR_ERROR_SAVEDATA_SLOT_READ;
 	}
 	g_appmgrSaveDataSlotCache.windowIndex = 0;
 	g_appmgrSaveDataSlotCache.windowLength = bytes;
@@ -626,7 +628,7 @@ int sceAppMgrSaveDataGetCachedRequiredSizeKiB(void)
 			if (result < 0)
 				result = 0x7fffffff;
 		} else {
-			result = 0x80800012;
+			result = APPMGR_ERROR_APP_NOT_FOUND;
 		}
 	}
 	sceKernelUnlockMutex(g_appmgrSaveDataMutex, 1);
@@ -649,14 +651,14 @@ int appmgrInitializeSaveDataSlotCache(void)
 	g_appmgrSaveDataSlotCache.header = sceKernelAllocHeapMemoryWithOption(
 		g_appmgrSaveDataHeap, 1024, &option);
 	if (!g_appmgrSaveDataSlotCache.header)
-		return (int)0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	g_appmgrSaveDataSlotCache.readWindow = sceKernelAllocHeapMemoryWithOption(
 		g_appmgrSaveDataHeap, 32768, &option);
 	if (!g_appmgrSaveDataSlotCache.readWindow) {
 		sceKernelFreeHeapMemory(g_appmgrSaveDataHeap,
 					g_appmgrSaveDataSlotCache.header);
 		g_appmgrSaveDataSlotCache.header = NULL;
-		return (int)0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	}
 	memset(g_appmgrSaveDataSlotCache.header, 0, 1024);
 	memset(g_appmgrSaveDataSlotCache.readWindow, 0, 32768);
@@ -706,7 +708,7 @@ int appmgrCreateSaveDataSlotFile(SceUID pid, const char *path,
 	filePath = sceKernelAllocHeapMemoryWithOption(g_appmgrSaveDataHeap,
 						     292, &option);
 	if (!filePath) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto unlockMutex;
 	}
 	memset(filePath, 0, 292);
@@ -719,7 +721,7 @@ int appmgrCreateSaveDataSlotFile(SceUID pid, const char *path,
 	if (result < 0)
 		goto freePath;
 	if (!buffer) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto freePath;
 	}
 	memset(buffer, 0, 65536);
@@ -740,7 +742,7 @@ int appmgrCreateSaveDataSlotFile(SceUID pid, const char *path,
 		goto closeFile;
 	}
 	if (bytes != chunk) {
-		result = (int)0x80801089;
+		result = APPMGR_ERROR_SAVEDATA_SLOT_WRITE;
 		goto closeFile;
 	}
 	remaining = total - chunk;
@@ -753,7 +755,7 @@ int appmgrCreateSaveDataSlotFile(SceUID pid, const char *path,
 			goto closeFile;
 		}
 		if (bytes != chunk) {
-			result = (int)0x80801089;
+			result = APPMGR_ERROR_SAVEDATA_SLOT_WRITE;
 			goto closeFile;
 		}
 		remaining -= chunk;
@@ -789,7 +791,7 @@ int SceAppMgrForDriver_2277F736(void *parameters)
 
 	syscallState = sceSyscallEnter();
 	if (!param || param->size != sizeof(*param)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leave;
 	}
 	mountPoint = (const char *)param->mountPoint.data;
@@ -823,7 +825,7 @@ int SceAppMgrForDriver_2277F736(void *parameters)
 		if (!(param->flags & 1)) {
 			fd = sceIoOpen(path, 1, 390);
 			if (fd < 0) {
-				result = fd == (int)0x80010013 ? fd : (int)0x80801087;
+				result = fd == SCE_ERROR_ERRNO_ENODEV ? fd : APPMGR_ERROR_SAVEDATA_SLOT_FILE;
 				goto restorePermission;
 			}
 			option.size = sizeof(option);
@@ -832,19 +834,19 @@ int SceAppMgrForDriver_2277F736(void *parameters)
 				g_appmgrSaveDataHeap, sizeof(*header), &option);
 			if (!header) {
 				sceIoClose(fd);
-				result = (int)0x80801006;
+				result = APPMGR_ERROR_NO_MEMORY;
 				goto restorePermission;
 			}
 			memset(header, 0, sizeof(*header));
 			if (sceIoRead(fd, header, sizeof(*header)) == sizeof(*header)) {
 				sceIoClose(fd);
 				result = header->slotCount == param->slotCount ?
-					0 : (int)0x80801085;
+					0 : APPMGR_ERROR_SAVEDATA_SLOT_COUNT_MISMATCH;
 				sceKernelFreeHeapMemory(g_appmgrSaveDataHeap, header);
 			} else {
 				sceKernelFreeHeapMemory(g_appmgrSaveDataHeap, header);
 				sceIoClose(fd);
-				result = (int)0x80801088;
+				result = APPMGR_ERROR_SAVEDATA_SLOT_READ;
 			}
 			goto restorePermission;
 		}
@@ -857,7 +859,7 @@ int SceAppMgrForDriver_2277F736(void *parameters)
 	header = sceKernelAllocHeapMemoryWithOption(g_appmgrSaveDataHeap,
 						   sizeof(*header), &option);
 	if (!header) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto restorePermission;
 	}
 	memset(header, 0, sizeof(*header));
@@ -870,13 +872,13 @@ int SceAppMgrForDriver_2277F736(void *parameters)
 	fd = sceIoOpen(path, 1538, 390);
 	if (fd < 0) {
 		sceKernelFreeHeapMemory(g_appmgrSaveDataHeap, header);
-		result = fd == (int)0x80010013 ? fd : (int)0x80801087;
+		result = fd == SCE_ERROR_ERRNO_ENODEV ? fd : APPMGR_ERROR_SAVEDATA_SLOT_FILE;
 		goto restorePermission;
 	}
 	if (sceIoWrite(fd, header, sizeof(*header)) != sizeof(*header)) {
 		sceIoClose(fd);
 		sceKernelFreeHeapMemory(g_appmgrSaveDataHeap, header);
-		result = (int)0x80801089;
+		result = APPMGR_ERROR_SAVEDATA_SLOT_WRITE;
 		goto restorePermission;
 	}
 	sceKernelFreeHeapMemory(g_appmgrSaveDataHeap, header);
@@ -886,7 +888,7 @@ int SceAppMgrForDriver_2277F736(void *parameters)
 						      4096, &option);
 	if (!zeroSlots) {
 		sceIoClose(fd);
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto restorePermission;
 	}
 	memset(zeroSlots, 0, 4096);
@@ -896,7 +898,7 @@ int SceAppMgrForDriver_2277F736(void *parameters)
 			if (sceIoWrite(fd, zeroSlots, 4096) != 4096) {
 				sceIoClose(fd);
 				sceKernelFreeHeapMemory(g_appmgrSaveDataHeap, zeroSlots);
-				result = (int)0x80801089;
+				result = APPMGR_ERROR_SAVEDATA_SLOT_WRITE;
 				goto restorePermission;
 			}
 			++block;
@@ -930,7 +932,7 @@ int SceAppMgrForDriver_E6F389B8(void *parameters)
 
 	syscallState = sceSyscallEnter();
 	if (!slot || slot->size != sizeof(*slot)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leaveSyscall;
 	}
 	mountPoint = (const char *)slot->mountPoint.data;
@@ -994,7 +996,7 @@ int SceAppMgrForDriver_B544F2A0(SceAppMgrSaveDataSlotDelete *parameters)
 
 	syscallState = sceSyscallEnter();
 	if (!slot || slot->size != sizeof(*slot)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leaveSyscall;
 	}
 	mountPoint = (const char *)slot->mountPoint.data;
@@ -1057,7 +1059,7 @@ int SceAppMgrForDriver_7E247E47(void *parameters)
 
 	syscallState = sceSyscallEnter();
 	if (!slot || slot->size != sizeof(*slot)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leaveSyscall;
 	}
 	mountPoint = (const char *)slot->mountPoint.data;
@@ -1117,7 +1119,7 @@ int SceAppMgrForDriver_D137D486(SceAppMgrSaveDataSlot *slot)
 
 	syscallState = sceSyscallEnter();
 	if (!slot || slot->size != sizeof(*slot)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leaveSyscall;
 	}
 	mountPoint = (const char *)slot->mountPoint.data;
@@ -1131,12 +1133,12 @@ int SceAppMgrForDriver_D137D486(SceAppMgrSaveDataSlot *slot)
 	permission = sceKernelSetThreadAccessLevel(128);
 	path = appmgrAllocSaveDataHeapMemory(128);
 	if (!path) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto restorePermission;
 	}
 	resolvedPath = appmgrAllocSaveDataHeapMemory(292);
 	if (!resolvedPath) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		appmgrFreeSaveDataHeapMemory(path);
 		goto restorePermission;
 	}
@@ -1160,12 +1162,12 @@ int SceAppMgrForDriver_D137D486(SceAppMgrSaveDataSlot *slot)
 	appmgrResolvePath(path, 0, resolvedPath, 292);
 	fd = sceIoOpen(resolvedPath, 1, 390);
 	if (fd < 0) {
-		result = fd == (int)0x80010013 ? fd : (int)0x80801087;
+		result = fd == SCE_ERROR_ERRNO_ENODEV ? fd : APPMGR_ERROR_SAVEDATA_SLOT_FILE;
 		goto freePaths;
 	}
 	if (sceIoLseek(fd, (SceOff)((slot->slotId + 1) << 10), 0) < 0 ||
 	    sceIoRead(fd, &slot->slotParam, sizeof(slot->slotParam)) != sizeof(slot->slotParam)) {
-		result = (int)0x80801088;
+		result = APPMGR_ERROR_SAVEDATA_SLOT_READ;
 		sceIoClose(fd);
 		goto freePaths;
 	}
@@ -1199,7 +1201,7 @@ int SceAppMgrForDriver_9ADB00FA(void *parameters)
 
 	syscallState = sceSyscallEnter();
 	if (!slot || slot->size != sizeof(*slot)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leaveSyscall;
 	}
 	mountPoint = (const char *)slot->mountPoint.data;
@@ -1260,7 +1262,7 @@ int SceAppMgrForDriver_EC9D5A35(void *parameters)
 
 	syscallState = sceSyscallEnter();
 	if (!slot || slot->size != sizeof(*slot)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leaveSyscall;
 	}
 	mountPoint = (const char *)slot->mountPoint.data;
@@ -1291,13 +1293,13 @@ int SceAppMgrForDriver_EC9D5A35(void *parameters)
 	appmgrResolvePath(path, 0, resolvedPath, sizeof(resolvedPath));
 	fd = sceIoOpen(resolvedPath, 1, 390);
 	if (fd < 0) {
-		result = fd == (int)0x80010013 ? fd : (int)0x80801087;
+		result = fd == SCE_ERROR_ERRNO_ENODEV ? fd : APPMGR_ERROR_SAVEDATA_SLOT_FILE;
 		goto restorePermission;
 	}
 	if (sceIoLseek(fd, (SceOff)((slot->slotId + 1) << 10), 0) < 0 ||
 	    sceIoRead(fd, &slot->status, sizeof(slot->status)) != sizeof(slot->status)) {
 		sceIoClose(fd);
-		result = (int)0x80801088;
+		result = APPMGR_ERROR_SAVEDATA_SLOT_READ;
 		goto restorePermission;
 	}
 	sceIoClose(fd);
@@ -1326,13 +1328,13 @@ int appmgrOpenSaveDataSlotFile(const char *mountPoint,
 	syscallState = sceSyscallEnter();
 	SceKernelSuspendForDriver_4DF40893(0);
 	if (!mountPoint) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlockPower;
 	}
 	result = sceKernelLockMutex(g_appmgrSaveDataMutex, 1, NULL);
 	if (result < 0)
 		goto unlockPower;
-	result = (int)0x80801091;
+	result = APPMGR_ERROR_SAVEDATA_SLOT_BUSY;
 	permission = sceKernelSetThreadAccessLevel(128);
 	if (g_appmgrSaveDataSlotCache.processId != 0)
 		goto restorePermission;
@@ -1383,18 +1385,18 @@ int appmgrSaveDataSlotFileGetParam(unsigned int slotId, void *param)
 
 	syscallState = sceSyscallEnter();
 	if (slotId > 255 || !slot) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leaveSyscall;
 	}
 	result = sceKernelLockMutex(g_appmgrSaveDataMutex, 1, NULL);
 	if (result < 0)
 		goto leaveSyscall;
 	if (g_appmgrSaveDataSlotCache.processId != sceKernelGetProcessId()) {
-		result = (int)0x80801090;
+		result = APPMGR_ERROR_SAVEDATA_SLOT_NOT_OPEN;
 		goto unlockMutex;
 	}
 	if (!g_appmgrSaveDataSlotCache.header->occupied[slotId]) {
-		result = (int)0x8080108b;
+		result = APPMGR_ERROR_SAVEDATA_SLOT_NOT_FOUND;
 		goto unlockMutex;
 	}
 	windowIndex = (slotId + 1) >> 5;
@@ -1448,7 +1450,7 @@ int appmgrSaveDataSlotFileGetParam(unsigned int slotId, void *param)
 	result = 0;
 	goto unlockMutex;
 readError:
-	result = (int)0x80801088;
+	result = APPMGR_ERROR_SAVEDATA_SLOT_READ;
 unlockMutex:
 	sceKernelUnlockMutex(g_appmgrSaveDataMutex, 1);
 leaveSyscall:
@@ -1465,7 +1467,7 @@ int appmgrCloseSaveDataSlotFile(const char *mountPoint)
 	syscallState = sceSyscallEnter();
 	SceKernelSuspendForDriver_4DF40893(0);
 	if (!mountPoint) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlockPower;
 	}
 	result = sceKernelLockMutex(g_appmgrSaveDataMutex, 1, NULL);
@@ -1473,7 +1475,7 @@ int appmgrCloseSaveDataSlotFile(const char *mountPoint)
 		goto unlockPower;
 	if (g_appmgrSaveDataSlotCache.processId != sceKernelGetProcessId() ||
 	    strncmp(g_appmgrSaveDataSlotCache.mountPoint, mountPoint, 16) != 0) {
-		result = (int)0x80801090;
+		result = APPMGR_ERROR_SAVEDATA_SLOT_NOT_OPEN;
 		goto unlockMutex;
 	}
 	if (g_appmgrSaveDataSlotCache.fd != -1) {
@@ -1548,15 +1550,15 @@ int appmgrSaveDataDataSave(SceAppMgrSaveDataData *operation, int normalApplicati
 	syscallState = sceSyscallEnter();
 	if (normalApplication) {
 		if (SceSblACMgrForDriver_0924896F(0)) {
-			result = (int)0x80800009;
+			result = APPMGR_ERROR_NO_PERMISSION;
 			goto leaveSyscall;
 		}
 	} else if (!SceSblACMgrForDriver_0924896F(0)) {
-		result = (int)0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto leaveSyscall;
 	}
 	if (!operation || operation->size != sizeof(*operation)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leaveSyscall;
 	}
 	mountPoint = (const char *)operation->mountPoint.data;
@@ -1638,9 +1640,9 @@ checkQuota:
 			info = storage;
 			info->neededSaveDataKiB = operation->requiredSizeKiB;
 		}
-		appmgrNotifySaveDataSpaceError((int)0x8080108C,
+		appmgrNotifySaveDataSpaceError(APPMGR_ERROR_SAVEDATA_NO_SPACE_QUOTA,
 					      operation->requiredSizeKiB);
-		result = (int)0x8080108C;
+		result = APPMGR_ERROR_SAVEDATA_NO_SPACE_QUOTA;
 		goto freeDirectories;
 	}
 	if (missingFilesystemKiB && !allFilesEmpty) {
@@ -1651,9 +1653,9 @@ checkQuota:
 			info = storage;
 			info->neededSaveDataKiB = missingFilesystemKiB;
 		}
-		appmgrNotifySaveDataSpaceError((int)0x8080108D,
+		appmgrNotifySaveDataSpaceError(APPMGR_ERROR_SAVEDATA_NO_SPACE_FS,
 					      operation->requiredSizeKiB);
-		result = (int)0x8080108D;
+		result = APPMGR_ERROR_SAVEDATA_NO_SPACE_FS;
 		goto freeDirectories;
 	}
 	slotCreated = 0;
@@ -1671,10 +1673,10 @@ checkQuota:
 		}
 		result = appmgrCheckSaveDataSlot(operation->slotId, mountPoint, 1);
 		if (result != 0) {
-			if (result != (int)0x8080108B)
+			if (result != APPMGR_ERROR_SAVEDATA_SLOT_NOT_FOUND)
 				goto freeDirectories;
 			if (!operation->slotParam) {
-				result = (int)0x8080108E;
+				result = APPMGR_ERROR_SAVEDATA_PARAMETER;
 				goto freeDirectories;
 			}
 			mappedPage = NULL;
@@ -1725,7 +1727,7 @@ checkQuota:
 		option.align = 32;
 		filePath = sceKernelAllocHeapMemoryWithOption(g_appmgrSaveDataHeap, 200, &option);
 		if (!filePath) {
-			result = (int)0x80801006;
+			result = APPMGR_ERROR_NO_MEMORY;
 			goto freeDirectories;
 		}
 		memset(filePath, 0, 200);
@@ -1741,7 +1743,7 @@ checkQuota:
 		option.align = 32;
 		parentPath = sceKernelAllocHeapMemoryWithOption(g_appmgrSaveDataHeap, 292, &option);
 		if (!parentPath) {
-			result = (int)0x80801006;
+			result = APPMGR_ERROR_NO_MEMORY;
 			goto freeFirstFilePath;
 		}
 		memset(parentPath, 0, 292);
@@ -1817,8 +1819,8 @@ checkQuota:
 					if (bytes != value) {
 						result = bytes;
 						sceIoClose(fd);
-						if (result != (int)0x8001001C)
-							result = (int)0x8080108F;
+						if (result != SCE_ERROR_ERRNO_ENOSPC)
+							result = APPMGR_ERROR_SAVEDATA_IO;
 						goto firstWriteError;
 					}
 				}
@@ -1865,7 +1867,7 @@ checkQuota:
 		option.align = 32;
 		filePath = sceKernelAllocHeapMemoryWithOption(g_appmgrSaveDataHeap, 200, &option);
 		if (!filePath) {
-			result = (int)0x80801006;
+			result = APPMGR_ERROR_NO_MEMORY;
 			goto restorePermission;
 		}
 		memset(filePath, 0, 200);
@@ -1910,7 +1912,7 @@ checkQuota:
 					if (bytes != value) {
 						sceKernelUserUnmap(mapping, file.buf, file.bufSize);
 						sceIoClose(fd);
-						result = (int)0x8080108F;
+						result = APPMGR_ERROR_SAVEDATA_IO;
 						goto freeSecondFilePath;
 					}
 					if (!changed) {
@@ -1982,13 +1984,13 @@ checkQuota:
 		result = sceIoSync(mountDevice, 0);
 	goto restorePermission;
 firstWriteError:
-	if (result == (int)0x8001001C) {
+	if (result == SCE_ERROR_ERRNO_ENOSPC) {
 		appmgrRollbackSaveDataOperation(operation, (const char *const *)directories,
 			originalSizes, createdFiles, allocationUnit, slotCreated,
 			&operation->requiredSizeKiB);
 		appmgrSetRequiredSaveDataSize(operation->requiredSizeKiB);
-		appmgrNotifySaveDataSpaceError((int)0x8080108D, operation->requiredSizeKiB);
-		result = (int)0x8080108D;
+		appmgrNotifySaveDataSpaceError(APPMGR_ERROR_SAVEDATA_NO_SPACE_FS, operation->requiredSizeKiB);
+		result = APPMGR_ERROR_SAVEDATA_NO_SPACE_FS;
 	}
 freeFirstParentPath:
 	sceKernelFreeHeapMemory(g_appmgrSaveDataHeap, parentPath);
@@ -2046,15 +2048,15 @@ int appmgrSaveDataDataRemove(SceAppMgrSaveDataDataDelete *operation, int normalA
 	syscallState = sceSyscallEnter();
 	if (normalApplication) {
 		if (SceSblACMgrForDriver_0924896F(0)) {
-			result = (int)0x80800009;
+			result = APPMGR_ERROR_NO_PERMISSION;
 			goto leaveSyscall;
 		}
 	} else if (!SceSblACMgrForDriver_0924896F(0)) {
-		result = (int)0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto leaveSyscall;
 	}
 	if (!operation || operation->size != sizeof(*operation)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leaveSyscall;
 	}
 	mountPoint = (const char *)operation->mountPoint.data;
@@ -2096,7 +2098,7 @@ int appmgrSaveDataDataRemove(SceAppMgrSaveDataDataDelete *operation, int normalA
 		}
 		result = appmgrCheckSaveDataSlot(operation->slotId, mountPoint, 1);
 		if (result != 0) {
-			if (result != (int)0x8080108B)
+			if (result != APPMGR_ERROR_SAVEDATA_SLOT_NOT_FOUND)
 				goto restorePermission;
 		} else {
 			result = appmgrSetSaveDataSlotStatus(operation->slotId, 1, mountPoint);
@@ -2206,7 +2208,7 @@ int SceAppMgrForDriver_E104C37E(SceAppMgrSaveDataQuota *quota)
 
 	syscallState = sceSyscallEnter();
 	if (!quota || quota->size != sizeof(*quota)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leaveSyscall;
 	}
 	mountPoint = (const char *)quota->mountPoint.data;
@@ -2242,7 +2244,7 @@ int SceAppMgrForDriver_E104C37E(SceAppMgrSaveDataQuota *quota)
 			quota->usedSizeKiB = usedBytes >> 10;
 			goto checkFull;
 		}
-		if (result != (int)0x80010030)
+		if (result != SCE_ERROR_ERRNO_EUNSUP)
 			goto restorePermission;
 	}
 	result = SceAppMgrForDriver_12CE29F7(0, 11, (int *)&quotaBytes);
@@ -2278,7 +2280,7 @@ int SceAppMgrForDriver_E73C9516(const SceAppMgrSaveDataMountParam *param)
 
 	syscallState = sceSyscallEnter();
 	if (!param || param->size != sizeof(*param)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leaveSyscall;
 	}
 	result = sceKernelLockMutex(g_appmgrSaveDataMutex, 1, NULL);
@@ -2301,7 +2303,7 @@ int SceAppMgrForDriver_E73C9516(const SceAppMgrSaveDataMountParam *param)
 	mount = sceKernelAllocHeapMemoryWithOption(g_appmgrSaveDataHeap, sizeof(*mount), &option);
 	if (!mount) {
 		scePfsUnmount("savedata");
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto unlock;
 	}
 	memset(mount, 0, sizeof(*mount));
@@ -2332,7 +2334,7 @@ int SceAppMgrForDriver_2B080268(const SceAppMgrSaveDataUmountParam *param)
 
 	syscallState = sceSyscallEnter();
 	if (!param || param->size != sizeof(*param)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leaveSyscall;
 	}
 	result = sceKernelLockMutex(g_appmgrSaveDataMutex, 1, NULL);

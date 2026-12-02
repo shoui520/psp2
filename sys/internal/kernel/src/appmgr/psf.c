@@ -58,15 +58,15 @@ int appmgrPsfSetEntryLength(void *object, void *entryObject, SceSize length)
 	AppmgrPsfDiskEntry *diskEntry = entryObject;
 
 	if (context == NULL)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	if (entryObject == NULL)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	if ((context->flags & 2) != 0) {
 		diskEntry->length = length;
 		return 0;
 	}
 	if (entry->diskEntry == NULL)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	entry->diskEntry->length = length;
 	return 0;
 }
@@ -80,9 +80,9 @@ int appmgrPsfGetEntryData(void *object, void *entryObject, void **data)
 	void *value;
 
 	if (context == NULL)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	if (entryObject == NULL)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	flags = context->flags;
 	*data = NULL;
 	if ((flags & 2) != 0) {
@@ -91,7 +91,7 @@ int appmgrPsfGetEntryData(void *object, void *entryObject, void **data)
 	}
 	value = entry->value;
 	if (value == NULL)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	*data = value;
 	return 0;
 }
@@ -108,7 +108,7 @@ int appmgrPsfFindEntry(void *object, const char *key, void **entry)
 
 	*entry = NULL;
 	if (context == NULL)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	if ((context->flags & 2) != 0) {
 		search.key = (const unsigned char *)key;
 		search.keyTable = context->keyTable;
@@ -130,7 +130,7 @@ int appmgrPsfFindEntry(void *object, const char *key, void **entry)
 			appmgrPsfCompareEntryKey);
 	}
 	if (found == NULL)
-		return (int)0x80120005;
+		return APPMGR_PSF_ERROR_NOT_FOUND;
 	*entry = found;
 	return 0;
 }
@@ -149,7 +149,7 @@ int appmgrPsfSetEntry(void *object, const char *key, const void *value,
 
 	if (context == NULL || (context->flags & 2) != 0 ||
 	    appmgrPsfStringLength((const signed char *)key) - 1 > 30)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	if ((context->flags & 6) == 0) {
 		appmgrPsfShellSort(writeContext->entries, writeContext->entryHighWater,
 			sizeof(AppmgrPsfEntry), appmgrPsfCompareEntries);
@@ -160,10 +160,10 @@ int appmgrPsfSetEntry(void *object, const char *key, const void *value,
 		context->header->entryCount, sizeof(AppmgrPsfEntry),
 		appmgrPsfCompareEntryKey);
 	if (entry != NULL)
-		return (int)0x80120006;
+		return APPMGR_PSF_ERROR_ALREADY_EXISTS;
 	limit = context->storage.entryCapacity;
 	if (context->header->entryCount + 1 > limit)
-		return (int)0x80120001;
+		return APPMGR_PSF_ERROR_NO_MEMORY;
 
 	/* a free entry, a free key slot and a free disk entry */
 	if (limit > writeContext->entryHighWater) {
@@ -179,21 +179,21 @@ int appmgrPsfSetEntry(void *object, const char *key, const void *value,
 	if (limit > writeContext->keyHighWater) {
 		keySlot = writeContext->keys[writeContext->keyHighWater++];
 		if (keySlot == NULL)
-			return (int)0x80120001;
+			return APPMGR_PSF_ERROR_NO_MEMORY;
 	} else {
 		for (index = 0; index < limit; index++) {
 			if (writeContext->keys[index][0] == 0)
 				break;
 		}
 		if (index == limit)
-			return (int)0x80120001;
+			return APPMGR_PSF_ERROR_NO_MEMORY;
 		keySlot = writeContext->keys[index];
 	}
 	if (limit > writeContext->diskEntryHighWater) {
 		diskEntry = &context->diskEntries[writeContext->diskEntryHighWater++];
 		if (diskEntry == NULL) {
 			*keySlot = 0;
-			return (int)0x80120001;
+			return APPMGR_PSF_ERROR_NO_MEMORY;
 		}
 	} else {
 		for (index = 0; index < limit; index++) {
@@ -202,7 +202,7 @@ int appmgrPsfSetEntry(void *object, const char *key, const void *value,
 		}
 		if (index == limit) {
 			*keySlot = 0;
-			return (int)0x80120001;
+			return APPMGR_PSF_ERROR_NO_MEMORY;
 		}
 		diskEntry = &context->diskEntries[index];
 	}
@@ -267,22 +267,22 @@ int appmgrPsfValidateEntries(const void *data, SceSize entryOffset,
 		case 0x204: case 0x304: case 0x404: case 0x504:
 			break;
 		default:
-			return (int)0x80120003;
+			return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 		}
 		if (entry->capacity < entry->length)
-			return (int)0x80120003;
+			return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 		valueEnd = entry->valueOffset + entry->capacity;
 		if (valueEnd > size)
-			return (int)0x80120003;
+			return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 		if (index == header->entryCount - 1) {
 			if (header->valueTableOffset + valueEnd != size)
-				return (int)0x80120003;
+				return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 		} else if (valueEnd != entry[1].valueOffset) {
-			return (int)0x80120003;
+			return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 		}
 		if (++index == header->entryCount)
 			return 0;
 		entry++;
 	}
-	return (int)0x80120003;
+	return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 }

@@ -12,11 +12,11 @@
 		while (blocks != 0) { \
 			--blocks; \
 			if ((writer)->write((writer)->argument, (buffer), 32) != 32) \
-				return (int)0x80120002; \
+				return APPMGR_PSF_ERROR_WRITE_FAILED; \
 		} \
 		if (tail != 0 && \
 		    (writer)->write((writer)->argument, (buffer), tail) != tail) \
-			return (int)0x80120002; \
+			return APPMGR_PSF_ERROR_WRITE_FAILED; \
 	} \
 } while (0)
 
@@ -44,7 +44,7 @@ int appmgrPsfSerialize(AppmgrPsfWriter *writer, AppmgrPsfWriteContext *psf)
 	AppmgrPsfWriter headerWriter;
 
 	if (!psf || (psf->context.flags & 2))
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	appmgrPsfSortEntries(psf);
 	count = psf->context.header->entryCount;
 	if (count != 0) {
@@ -77,18 +77,18 @@ int appmgrPsfSerialize(AppmgrPsfWriter *writer, AppmgrPsfWriteContext *psf)
 	header->keyTableOffset = sizeof(*header) + header->entryCount * sizeof(AppmgrPsfDiskEntry);
 	header->valueTableOffset = paddedKeyBytes + header->keyTableOffset;
 	if (headerWriter.write(headerWriter.argument, header, sizeof(*header)) != sizeof(*header))
-		return (int)0x80120002;
+		return APPMGR_PSF_ERROR_WRITE_FAILED;
 	for (index = 0; index < psf->context.header->entryCount; ++index) {
 		if (writer->write(writer->argument, psf->entries[index].diskEntry,
 				  sizeof(AppmgrPsfDiskEntry)) != sizeof(AppmgrPsfDiskEntry))
-			return (int)0x80120002;
+			return APPMGR_PSF_ERROR_WRITE_FAILED;
 	}
 	for (index = 0; index < psf->context.header->entryCount; ++index) {
 		AppmgrPsfEntry *entry = &psf->entries[index];
 		SceSize keySize = appmgrPsfStringLength((const signed char *)entry->key) + 1;
 
 		if (writer->write(writer->argument, entry->key, keySize) != keySize)
-			return (int)0x80120002;
+			return APPMGR_PSF_ERROR_WRITE_FAILED;
 	}
 	WRITE_PADDING(writer, padding, paddedKeyBytes - keyBytes);
 	valueOffset = 0;
@@ -125,7 +125,7 @@ int appmgrPsfSerialize(AppmgrPsfWriter *writer, AppmgrPsfWriteContext *psf)
 				result = writer->write(writer->argument, entry->value, size);
 			}
 			if (result != size)
-				return (int)0x80120002;
+				return APPMGR_PSF_ERROR_WRITE_FAILED;
 		} else {
 			size = 0;
 		}
@@ -161,9 +161,9 @@ int appmgrPsfGetSize(void *object, SceSize *size)
 	AppmgrPsfDiskEntry *last;
 
 	if (!psf)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	if (psf->context.flags & 2)
-		return (int)0x80120003;
+		return APPMGR_PSF_ERROR_INVALID_ARGUMENT;
 	appmgrPsfSortEntries(psf);
 	count = psf->context.header->entryCount;
 	if (count != 0) {

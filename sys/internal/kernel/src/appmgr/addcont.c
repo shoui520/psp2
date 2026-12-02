@@ -17,6 +17,7 @@
 #include "process_content_internal.h"
 #include "addcont_internal.h"
 #include "mount.h"
+#include <sceerror.h>
 
 extern SceUID g_appmgrAppMutex;
 extern SceUID g_appmgrMountMutex;
@@ -118,12 +119,12 @@ int SceAppMgrForDriver_EA75D157(const SceAppMgrDrmOpenParam *param)
 	int result;
 
 	if (param == NULL || param->size != sizeof(*param)) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	selector = appmgrGetAddContMountSelector(param->mountPoint);
 	if (selector == 0) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -133,7 +134,7 @@ int SceAppMgrForDriver_EA75D157(const SceAppMgrDrmOpenParam *param)
 	if (result < 0)
 		goto unlock;
 	if (info == NULL) {
-		result = 0x80800012;
+		result = APPMGR_ERROR_APP_NOT_FOUND;
 		goto unlock;
 	}
 	entries = info->addContent;
@@ -145,12 +146,12 @@ int SceAppMgrForDriver_EA75D157(const SceAppMgrDrmOpenParam *param)
 				freeSlot = i;
 		} else if (entries[i].mountSelector == selector &&
 			   strncmp(entries[i].contentId, param->dirName.data, 17) == 0) {
-			result = 0x80010078;
+			result = SCE_ERROR_ERRNO_EALREADY;
 			goto unlock;
 		}
 	}
 	if (freeSlot == -1) {
-		result = 0x8001001C;
+		result = SCE_ERROR_ERRNO_ENOSPC;
 		goto unlock;
 	}
 	result = appmgrMountPfsAcidDirectory(param->mountPoint, param->dirName.data);
@@ -161,7 +162,7 @@ int SceAppMgrForDriver_EA75D157(const SceAppMgrDrmOpenParam *param)
 			entries->mountSelector = selector;
 			strncpy(entries->contentId, param->dirName.data, 16);
 		} else {
-			result = 0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			appmgrUnmountPfsAcidDirectory(param->mountPoint, param->dirName.data);
 		}
 	}
@@ -182,12 +183,12 @@ int SceAppMgrForDriver_088670A6(const SceAppMgrDrmOpenParam *param)
 	int result;
 
 	if (param == NULL || param->size != sizeof(*param)) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	selector = appmgrGetAddContMountSelector(param->mountPoint);
 	if (selector == 0) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -197,7 +198,7 @@ int SceAppMgrForDriver_088670A6(const SceAppMgrDrmOpenParam *param)
 	if (result < 0)
 		goto unlock;
 	if (info == NULL) {
-		result = 0x80800012;
+		result = APPMGR_ERROR_APP_NOT_FOUND;
 		goto unlock;
 	}
 	entries = info->addContent;
@@ -208,7 +209,7 @@ int SceAppMgrForDriver_088670A6(const SceAppMgrDrmOpenParam *param)
 			break;
 	}
 	if (i >= count) {
-		result = 0x80010002;
+		result = SCE_ERROR_ERRNO_ENOENT;
 		goto unlock;
 	}
 	result = appmgrUnmountPfsAcidDirectory(param->mountPoint, param->dirName.data);
@@ -245,19 +246,19 @@ int sceAppMgrContentInstallPeriodStart(void)
 		goto out;
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, pid);
 	if (app == NULL) {
-		result = 0x80802012;
+		result = APPMGR_ERROR_NOT_FOUND;
 		goto unlock;
 	}
 	if ((app->process.content.contentFlags & 0x1000000) != 0) {
-		result = 0x80800041;
+		result = APPMGR_ERROR_INSTALL_PERIOD_BUSY;
 		goto unlock;
 	}
 	for (i = 2; i >= 0; i--) {
 		result = sceAppMgrUmount(drives[i]);
 		if (result < 0) {
-			if (result != (int)0x80800002 && result != (int)0x80010013) {
-				if (result == (int)0x80010010)
-					result = 0x80800041;
+			if (result != APPMGR_ERROR_NOT_MOUNTED && result != SCE_ERROR_ERRNO_ENODEV) {
+				if (result == SCE_ERROR_ERRNO_EBUSY)
+					result = APPMGR_ERROR_INSTALL_PERIOD_BUSY;
 				goto unlock;
 			}
 			result = 0;
@@ -285,11 +286,11 @@ int sceAppMgrContentInstallPeriodStop(void)
 		goto out;
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, pid);
 	if (app == NULL) {
-		result = 0x80802012;
+		result = APPMGR_ERROR_NOT_FOUND;
 		goto unlock;
 	}
 	if ((app->process.content.contentFlags & 0x1000000) == 0) {
-		result = 0x80800042;
+		result = APPMGR_ERROR_INSTALL_PERIOD_INACTIVE;
 		goto unlock;
 	}
 	app->process.content.contentFlags &= ~0x1000000;
@@ -298,9 +299,9 @@ int sceAppMgrContentInstallPeriodStop(void)
 	strncpy(mountParam.mountPoint, "addcont0:", 15);
 	result = sceAppMgrAddContMount(pid, &mountParam);
 	if (result < 0) {
-		if (result == (int)0x80010002 || result == (int)0x80010013 ||
-		    result == (int)0x8080000D || result == (int)0x8080000E ||
-		    result == (int)0x80800006)
+		if (result == SCE_ERROR_ERRNO_ENOENT || result == SCE_ERROR_ERRNO_ENODEV ||
+		    result == APPMGR_ERROR_CONTENT_NOT_FOUND || result == APPMGR_ERROR_UNSUPPORTED_DEVICE ||
+		    result == APPMGR_ERROR_PASSCODE_MISMATCH)
 			result = 0;
 	}
 unlock:
@@ -319,7 +320,7 @@ int SceAppMgrForDriver_193784A9(SceUID pid)
 
 	if (pid != 0 && SceSblACMgrForDriver_8A54DF3A(0) != 0 &&
 	    pid != sceKernelGetProcessId()) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrAppMutex, 1, NULL);
@@ -327,9 +328,9 @@ int SceAppMgrForDriver_193784A9(SceUID pid)
 		goto out;
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, pid);
 	if (app == NULL) {
-		result = 0x80802012;
+		result = APPMGR_ERROR_NOT_FOUND;
 	} else {
-		result = 0x80800042;
+		result = APPMGR_ERROR_INSTALL_PERIOD_INACTIVE;
 		if ((app->process.content.contentFlags & 0x1000000) != 0)
 			result = 0;
 	}
@@ -345,10 +346,10 @@ int appmgrCheckRifUpdatable(const AppmgrProcessContent *content)
 	int result;
 
 	if (content == NULL)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	result = sceKernelLockMutex(g_appmgrAppMutex, 1, NULL);
 	if (result >= 0) {
-		result = (int)0x80800042;
+		result = APPMGR_ERROR_INSTALL_PERIOD_INACTIVE;
 		if ((content->contentFlags & 0x1000000) != 0)
 			result = 0;
 		sceKernelUnlockMutex(g_appmgrAppMutex, 1);
@@ -391,9 +392,9 @@ static inline int appmgrAddAddContEntry(SceAppMgrAppInfoCache *info, int selecto
 		}
 	}
 	if (freeSlot == -1)
-		return (int)0x80800048;
+		return APPMGR_ERROR_MOUNT_LIMIT_OVER;
 	if (freeSlot >= count)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	memset(&info->addContent[freeSlot], 0, sizeof(info->addContent[freeSlot]));
 	info->addContent[freeSlot].mountSelector = selector;
 	strncpy(info->addContent[freeSlot].contentId, contentId, 16);
@@ -419,7 +420,7 @@ int appmgrRemoveAddcontMountEntries(struct AppState *app, const char *driveId)
 	path[15] = '\0';
 	result = ScePfsMgrForKernel_7E4B76E6(path, &list);
 	if (result < 0) {
-		if (result != (int)0x80010013)
+		if (result != SCE_ERROR_ERRNO_ENODEV)
 			return result;
 		memset(&list, 0, sizeof(list));
 	}
@@ -428,10 +429,10 @@ int appmgrRemoveAddcontMountEntries(struct AppState *app, const char *driveId)
 	if (result < 0)
 		return result;
 	if (info == NULL)
-		return (int)0x80800012;
+		return APPMGR_ERROR_APP_NOT_FOUND;
 	selector = appmgrGetAddContMountSelector(driveId);
 	if (selector == 0)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	appmgrClearAddContEntries(info, selector);
 	for (i = 0; i < list.count; i++) {
 		SceAppMgrDrmAddcontId contentId = { { 0 } };
@@ -475,12 +476,12 @@ int SceAppMgrForDriver_B53FB98E(const char *path, int kind)
 	if (result < 0)
 		goto out;
 	if (path == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlock;
 	}
 	if (path[0] != '\0' && (kind != 0 || strncmp(path, "photo0:", 7) != 0 ||
 				!appmgrIsPhotoPathValid(path + 7))) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlock;
 	}
 	result = sceKernelGetRemoteKPLS(sceKernelGetProcessId(), g_appmgrAppInfoCacheKey,
@@ -488,7 +489,7 @@ int SceAppMgrForDriver_B53FB98E(const char *path, int kind)
 	if (result < 0)
 		goto unlock;
 	if (info == NULL) {
-		result = 0x80800012;
+		result = APPMGR_ERROR_APP_NOT_FOUND;
 		goto unlock;
 	}
 	info->registeredPathKind = kind;
@@ -515,7 +516,7 @@ int appmgrRemoveTemporaryPhoto(SceUID pid)
 	if (result < 0)
 		goto unlock;
 	if (info == NULL) {
-		result = 0x80800012;
+		result = APPMGR_ERROR_APP_NOT_FOUND;
 		goto unlock;
 	}
 	result = info->registeredPath[0];
@@ -523,21 +524,21 @@ int appmgrRemoveTemporaryPhoto(SceUID pid)
 		goto unlock;
 	if (info->registeredPathKind != 0 || strncmp(info->registeredPath, "photo0:", 7) != 0 ||
 	    !appmgrIsPhotoPathValid(info->registeredPath + 7)) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlock;
 	}
 	path = appmgrAllocMountHeapMemory(292);
 	if (path == NULL) {
-		result = 0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto unlock;
 	}
 	memset(path, 0, 292);
 	result = appmgrResolvePath(info->registeredPath, pid, path, 292);
 	if (result >= 0) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		if (info->registeredPathKind == 0) {
 			result = sceIoRemove(path);
-			if (result == (int)0x80010015)
+			if (result == SCE_ERROR_ERRNO_EISDIR)
 				result = appmgrRemoveDirectoryTree(path);
 		}
 	}

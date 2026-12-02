@@ -7,6 +7,7 @@
 #include <string.h>
 #include <acmgr/acmgr.h>
 #include <appmgr/appmgr_rdrfp.h>
+#include <appmgr/appmgr.h>
 
 extern SceUID g_appmgrAppMutex;
 
@@ -26,7 +27,7 @@ int appmgrSystemParamDateTimeGetConf(void *conf)
 		if (conf != NULL)
 			*(AppmgrDateTimeConf *)conf = dateTimeConf;
 		else
-			result = (int)0x80801001;
+			result = APPMGR_ERROR_INVALID_BUFFER;
 		sceKernelUnlockMutex(g_appmgrAppMutex, 1);
 	}
 	sceSyscallLeave(syscallState);
@@ -52,11 +53,11 @@ int appmgrSystemParamGetInt(int parameter, int *value)
 	int result;
 
 	if (sceSblACMgrIsGameProgram(0)) {
-		result = (int)0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	if (value == NULL) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	*value = 0;
@@ -80,7 +81,7 @@ int appmgrSystemParamGetInt(int parameter, int *value)
 		result = sceRegMgrSystemParamGetInt(0x008a2ad7, value);
 		break;
 	default:
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		break;
 	}
 out:
@@ -94,27 +95,27 @@ int appmgrSystemParamGetString(int parameter, char *value, SceSize size)
 	int result;
 
 	if (sceSblACMgrIsGameProgram(0)) {
-		result = (int)0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	if (value == NULL) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	if (parameter == 3) {
 		if (size <= 16) {
-			result = (int)0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto out;
 		}
 		memset(value, 0, 17);
 		result = sceRegMgrSystemParamGetStr(0x00033818, value, 17);
 	} else if (parameter == 6) {
 		if (!SceSblACMgrForDriver_0924896F(0)) {
-			result = (int)0x80800009;
+			result = APPMGR_ERROR_NO_PERMISSION;
 			goto out;
 		}
 		if (size <= 255) {
-			result = (int)0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto out;
 		}
 		memset(value, 0, 256);
@@ -125,7 +126,7 @@ int appmgrSystemParamGetString(int parameter, char *value, SceSize size)
 		value[2] = 0;
 		result = sceRegMgrSystemParamGetStr(0x008f94f9, value, 3);
 	} else {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 out:
 	sceSyscallLeave(syscallState);

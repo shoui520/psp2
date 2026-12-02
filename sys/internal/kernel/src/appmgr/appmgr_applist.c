@@ -6,6 +6,7 @@
 #include "app_state_internal.h"
 #include <appmgr/appmgr.h>
 #include "appmgr_device.h"
+#include <appmgr.h>
 
 extern SceUID g_appmgrMainMutexOwner;
 extern SceUID g_appmgrMainMutex;
@@ -182,7 +183,7 @@ int appmgrClearFailedAppLaunch(struct AppState *app, int launchResult,
 	SceUID callback;
 
 	if (app->state != 0x301)
-		return 0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	callback = app->launchCallbackId;
 	if ((SceUInt32)callback + 1 > 1 &&
 	    (SceUInt32)launchResult + 0x7ffd7fd4u > 1 && callback > 0)
@@ -746,7 +747,7 @@ int _appListReserveAndLockApp(struct AppState **output)
 			result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 			if (result != 0)
 				APP_LIST_MUTEX_ERROR(result, 592);
-			return (int)0x80802012;
+			return APPMGR_ERROR_NOT_FOUND;
 		}
 		g_appmgrMainMutexOwner = -1;
 		result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
@@ -863,7 +864,7 @@ int _appListFindAndLockAppByAppId(int appId, struct AppState **output)
 		result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 		if (result != 0)
 			APP_LIST_MUTEX_ERROR(result, 635);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	g_appmgrMainMutexOwner = -1;
 	result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
@@ -925,7 +926,7 @@ unlockSlot:
 		result = sceKernelUnlockMutex(mutex, 1);
 		if (result != 0)
 			APP_LIST_MUTEX_ERROR(result, 653);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	g_appmgrMainMutexOwner = -1;
 	result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
@@ -962,7 +963,7 @@ int _appListFindAndLockAppByName(const char *name, struct AppState **output)
 		result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 		if (result != 0)
 			APP_LIST_MUTEX_ERROR(result, 673);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	g_appmgrMainMutexOwner = -1;
 	result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
@@ -1029,7 +1030,7 @@ unlockSlot:
 		result = sceKernelUnlockMutex(mutex, 1);
 		if (result != 0)
 			APP_LIST_MUTEX_ERROR(result, 693);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 	if (result != 0)
@@ -1091,7 +1092,7 @@ int _appListFindAndLockAppByName2(const char *name, struct AppState **output,
 		result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 		if (result != 0)
 			APP_LIST_MUTEX_ERROR(result, 715);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	g_appmgrMainMutexOwner = -1;
 	result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
@@ -1153,7 +1154,7 @@ unlockSlot:
 		result = sceKernelUnlockMutex(mutex, 1);
 		if (result != 0)
 			APP_LIST_MUTEX_ERROR(result, 735);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	g_appmgrMainMutexOwner = -1;
 	result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
@@ -1213,7 +1214,7 @@ int _appListFindAndLockActiveApp(struct AppState **output)
 		result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 		if (result != 0)
 			APP_LIST_MUTEX_ERROR(result, 760);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	g_appmgrMainMutexOwner = -1;
 	result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
@@ -1275,7 +1276,7 @@ unlockSlot:
 		result = sceKernelUnlockMutex(mutex, 1);
 		if (result != 0)
 			APP_LIST_MUTEX_ERROR(result, 777);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	g_appmgrMainMutexOwner = -1;
 	result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
@@ -1312,7 +1313,7 @@ int _appListFindAndLockAppByProcessId(SceUID pid, struct AppState **output)
 		result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 		if (result != 0)
 			APP_LIST_MUTEX_ERROR(result, 797);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 	if (result != 0) {
@@ -1374,7 +1375,7 @@ unlockSlot:
 		result = sceKernelUnlockMutex(mutex, 1);
 		if (result != 0)
 			APP_LIST_MUTEX_ERROR(result, 814);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 	if (result != 0)

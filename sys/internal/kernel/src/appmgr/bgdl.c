@@ -42,7 +42,7 @@ int appmgrInitializeBgdlQueueStorage(void)
 		if (g_appmgrBgdlQueueStorage != NULL)
 			memset(g_appmgrBgdlQueueStorage, 0, BGDL_QUEUE_STORAGE_SIZE);
 		else
-			result = (int)0x80801006;
+			result = APPMGR_ERROR_NO_MEMORY;
 		sceKernelUnlockMutex(g_appmgrAppMutex, 1);
 	}
 	return result;
@@ -57,7 +57,7 @@ int SceAppMgrForDriver_5B1BE482(const void *status)
 		if (status != NULL)
 			memcpy(g_appmgrBgdlQueueStorage, status, BGDL_QUEUE_DATA_SIZE);
 		else
-			result = (int)0x80801001;
+			result = APPMGR_ERROR_INVALID_BUFFER;
 		sceKernelUnlockMutex(g_appmgrAppMutex, 1);
 	}
 	sceSyscallLeave(syscallState);
@@ -77,13 +77,13 @@ int appmgrBgdlGetQueueStatus(struct AppmgrBgdlQueueItem *status)
 	if (result < 0)
 		goto leave;
 	if (status == NULL) {
-		result = (int)0x80801001;
+		result = APPMGR_ERROR_INVALID_BUFFER;
 		goto unlock;
 	}
 	memset(status, 0, BGDL_QUEUE_DATA_SIZE);
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = (int)0x80802012;
+		result = APPMGR_ERROR_NOT_FOUND;
 		goto unlock;
 	}
 	content = &app->process.content;

@@ -1,6 +1,7 @@
 /* Shared event-flag wait objects. */
 
 #include <sysmem/debug.h>
+#include <kernel/error.h>
 #include <threadmgr/threadmgr.h>
 #include "appmgr_internal_util.h"
 #include <appmgr/appmgr.h>
@@ -118,7 +119,7 @@ int appmgrUtilWaitObjectWait(struct AppmgrWaitObject *waitObject, SceUInt32 *tim
 		3, NULL, timeout);
 
 	if ((SceUInt32)result + 0x7ffd7fd4U > 1 &&
-	    result != (int)0x80028005U && result != 0) {
+	    result != SCE_KERNEL_ERROR_WAIT_TIMEOUT && result != 0) {
 #if FW_DEBUG
 		sceAppMgrDump();
 		dumpBgmState();

@@ -9,6 +9,7 @@
 #include <sysmem/sysclib.h>
 #include "mapfile_internal.h"
 #include "mount.h"
+#include <appmgr/appmgr.h>
 
 enum AppmgrMapFileAttributeKind {
 	MAPFILE_BLANK,
@@ -140,15 +141,15 @@ int appmgrMapFileReadSourcePath(const char *attribute, char *text, char *output,
 			goto too_long;
 		normalized = appmgrAllocMountHeapMemory(292);
 		if (normalized == NULL)
-			return (int)0x80801006;
+			return APPMGR_ERROR_NO_MEMORY;
 		memset(normalized, 0, 292);
 		if (appmgrResolvePath(value, 0, normalized, 292) < 0) {
 			appmgrFreeMountHeapMemory(normalized);
 			appmgrMapFileSetParseError(line, "too long overlay src path.");
-			return (int)0x80800021;
+			return APPMGR_ERROR_MAPFILE_PARSE;
 		}
 		if (!appmgrIsDevelopmentPath(normalized)) {
-			result = (int)0x80800021;
+			result = APPMGR_ERROR_MAPFILE_PARSE;
 			snprintf(mapFileParseError, sizeof(mapFileParseError),
 				 "%d: error: %s", line + 1,
 				 "invalid overlay src path.");
@@ -171,10 +172,10 @@ int appmgrMapFileReadSourcePath(const char *attribute, char *text, char *output,
 		snprintf(output, 292, "%s/%s", launchPath, suffix);
 		normalized = appmgrAllocMountHeapMemory(292);
 		if (normalized == NULL)
-			return (int)0x80801006;
+			return APPMGR_ERROR_NO_MEMORY;
 		memset(normalized, 0, 292);
 		if (appmgrResolvePath(output, 0, normalized, 292) < 0) {
-			result = (int)0x80800021;
+			result = APPMGR_ERROR_MAPFILE_PARSE;
 			appmgrFreeMountHeapMemory(normalized);
 			snprintf(mapFileParseError, sizeof(mapFileParseError),
 				 "%d: error: %s", line + 1,
@@ -206,7 +207,7 @@ invalid_path:
 too_long:
 	message = "too long overlay src path.";
 error:
-	result = (int)0x80800021;
+	result = APPMGR_ERROR_MAPFILE_PARSE;
 	snprintf(mapFileParseError, sizeof(mapFileParseError),
 		 "%d: error: %s", line + 1, message);
 	return result;
@@ -243,7 +244,7 @@ int appmgrMapFileOpen(const char *path, AppmgrMapFile *mapFile)
 		snprintf(mapFileParseError, sizeof(mapFileParseError),
 			 "%d: error: %s : 0x%08x", mapFile->line + 1,
 			 "file open failed.", file);
-		return (int)0x80800020;
+		return APPMGR_ERROR_MAPFILE_OPEN;
 	}
 	strncpy(mapFile->mapFilePath, path, sizeof(mapFile->mapFilePath));
 	mapFile->mapFilePath[1023] = '\0';
@@ -467,18 +468,18 @@ source_path_result:
 		goto advance_line;
 invalid_destination:
 		appmgrMapFileSetParseError(line, "invalid overlay dst path format.");
-		result = (int)0x80800021;
+		result = APPMGR_ERROR_MAPFILE_PARSE;
 		++overlayIndex;
 		goto source_path_result;
 destination_error:
 		snprintf(mapFileParseError, sizeof(mapFileParseError),
 			 "%d: error: %s", line + 1, message);
-		result = (int)0x80800021;
+		result = APPMGR_ERROR_MAPFILE_PARSE;
 		++overlayIndex;
 		goto source_path_result;
 invalid_order:
 		appmgrMapFileSetParseError(line, "invalid overlay order.");
-		return (int)0x80800021;
+		return APPMGR_ERROR_MAPFILE_PARSE;
 invalid_attribute:
 		message = "invalid attribute.";
 		goto error;
@@ -497,7 +498,7 @@ too_long_line:
 error:
 	snprintf(mapFileParseError, sizeof(mapFileParseError),
 		 "%d: error: %s", line + 1, message);
-	return (int)0x80800021;
+	return APPMGR_ERROR_MAPFILE_PARSE;
 }
 
 int appmgrMapFileValidatePath(const char *path, char *out)
@@ -516,7 +517,7 @@ int appmgrMapFileValidatePath(const char *path, char *out)
 	}
 	snprintf(mapFileParseError, sizeof(mapFileParseError),
 		 "%d: error: %s", 1, message);
-	return (int)0x80800020;
+	return APPMGR_ERROR_MAPFILE_OPEN;
 }
 
 int sceAppMgrMapFileIsValidOverlay(unsigned int index, AppmgrMapFile *mapFile)

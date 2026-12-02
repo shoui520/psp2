@@ -11,6 +11,7 @@
 #include "app_state_internal.h"
 #include "appmgr_device.h"
 #include "appmgr_shell_event.h"
+#include <appmgr.h>
 
 extern SceUID g_appmgrMainMutex;
 extern SceUID g_appmgrMainMutexOwner;
@@ -278,7 +279,7 @@ int sceAppMgrDeclareShellProcess2(const char *appName)
 
 	if (!SceSblACMgrForDriver_991FDC15(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -300,7 +301,7 @@ int sceAppMgrDeclareShellProcess2(const char *appName)
 		if (result != 0)
 			SHELL_FAILURE(result, 48, "sceAppMgrDeclareShellProcess2");
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	_appListDeclareShellProcess(g_appmgrAppStates);
 	if (appName != NULL)
@@ -330,7 +331,7 @@ int appmgrRestoreDisplaySettingForShell(void)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	_deviceRefreshDisplay();
 	SHELL_MAIN_LOCK(85, "sceAppMgrRestoreDisplaySettingForShell");
@@ -347,7 +348,7 @@ int appmgrRestoreBgmSettingForShell(void)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	_deviceSetBgmEnabled(1);
 	sceSyscallLeave(syscallState);
@@ -404,7 +405,7 @@ int appmgrReturnLiveAreaOperationResultForShell(int operationResult)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	g_appmgrLiveAreaOperationResult = operationResult;
 	result = sceKernelLockMutex(g_appmgrLiveAreaResultMutex, 1, NULL);
@@ -433,7 +434,7 @@ int appmgrActivateApp(int appId)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	for (;;) {
 		if (_appListFindAndLockActiveApp(&active) == 0) {
@@ -442,7 +443,7 @@ int appmgrActivateApp(int appId)
 				if (result != 0)
 					SHELL_PANIC_FAILURE(result, 222, "sceAppMgrActivateApp");
 				sceSyscallLeave(syscallState);
-				return (int)0x80802013;
+				return SCE_APPMGR_ERROR_STATE;
 			}
 			result = _sceAppMgrDeactivateAppInternal(active, 1, 0, 0);
 			if (result != 0)
@@ -465,7 +466,7 @@ int appmgrActivateApp(int appId)
 			if (unlockResult != 0)
 				SHELL_PANIC_FAILURE(unlockResult, 246, "sceAppMgrActivateApp");
 		}
-		if (result != (int)0x80803001) {
+		if (result != APPMGR_ERROR_ALREADY_ACTIVE) {
 			sceSyscallLeave(syscallState);
 			return result;
 		}
@@ -480,7 +481,7 @@ int appmgrDeactivateApp(int appId)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = _appListFindAndLockAppByAppId(appId, &app);
 	if (result != 0) {
@@ -543,7 +544,7 @@ int appmgrSetPowerSaveMode(int mode, int suspendBackgroundApps)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	result = _sceAppMgrSetPowerSaveModeInternal(mode, suspendBackgroundApps);
 	sceSyscallLeave(syscallState);
@@ -572,12 +573,12 @@ int _sceAppMgrSuspendResumeBgAppByShell(int appId, int suspend)
 	int result, unlockResult;
 
 	if (!isShellProcess())
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	app = appmgrFindAppById(appId);
 	if (app == NULL)
-		return (int)0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	if (!(app->launchInfo.processAttr & 1))
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
 #if FW_DEBUG

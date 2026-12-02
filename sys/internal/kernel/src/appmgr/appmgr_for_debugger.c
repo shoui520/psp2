@@ -6,6 +6,8 @@
 #include <appmgr/appmgr_debugger.h>
 #include "app_state_internal.h"
 #include "appmgr_device.h"
+#include <appmgr/appmgr.h>
+#include <kernel/error.h>
 
 #if !FW_DEBUG
 static const SceKernelDebugInfo assertPanicInfo = {
@@ -28,7 +30,7 @@ int appmgrGetAppList(void *out)
 	int slot;
 
 	if (list == NULL)
-		return (int)0x80020005;
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
 	for (slot = 0; slot != 20; ++slot) {
 		int appId = g_appmgrAppStates[slot].appId;
 
@@ -108,14 +110,14 @@ int appmgrGetAppInfoByAppId(int appId, void *out)
 	int slot;
 
 	if (info == NULL)
-		return (int)0x80020005;
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
 	for (slot = 0; slot != 20; ++slot) {
 		if (g_appmgrAppStates[slot].appId != -1 && g_appmgrAppStates[slot].appId == appId) {
 			convertAppList(info, &g_appmgrAppStates[slot]);
 			return 0;
 		}
 	}
-	return (int)0x80802012;
+	return APPMGR_ERROR_NOT_FOUND;
 }
 
 int appmgrGetAppInfoByPid(int pid, void *out)
@@ -124,7 +126,7 @@ int appmgrGetAppInfoByPid(int pid, void *out)
 	int slot;
 
 	if (info == NULL)
-		return (int)0x80020005;
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
 	for (slot = 0; slot != 20; ++slot) {
 		if (g_appmgrAppStates[slot].appId != -1 &&
 		    g_appmgrAppStates[slot].process.processId == pid) {
@@ -132,7 +134,7 @@ int appmgrGetAppInfoByPid(int pid, void *out)
 			return 0;
 		}
 	}
-	return (int)0x80802012;
+	return APPMGR_ERROR_NOT_FOUND;
 }
 
 void appmgrRegisterDebuggerCallbacks(void)

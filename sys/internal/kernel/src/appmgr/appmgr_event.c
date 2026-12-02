@@ -14,6 +14,7 @@
 #include "appmgr_app_event.h"
 #include "debug_setting.h"
 #include "appmgr_device.h"
+#include <kernel/error.h>
 
 extern SceUID g_appmgrMainMutex;
 extern SceUID g_appmgrMainMutexOwner;
@@ -229,7 +230,7 @@ int _sendParam(const char *name, const AppmgrParamQueueEntry *entry,
 		sourcePid = entry->sourcePid;
 		if (app->params.count == 4) {
 			if (callbackId > 0 &&
-			    sceKernelNotifyCallback(callbackId, (int)0x8080201b) != 0)
+			    sceKernelNotifyCallback(callbackId, APPMGR_ERROR_PARAM_CANCELLED) != 0)
 				SCE_DBG_PRINTF(0, 104,
 					"[SceAppMgr:Error] Notifying param pop callback failed\n");
 			*flags |= 1;
@@ -329,28 +330,28 @@ int sceAppMgrPeekLaunchParamForShell(int appId, char *param)
 	if (!SceSblACMgrForDriver_991FDC15(0) ||
 	    (shell = appmgrGetShellApp()) == NULL ||
 	    shell->process.processId != sceKernelGetProcessId()) {
-		result = (int)0x8080201f;
+		result = (int)SCE_APPMGR_ERROR_NOEXEC;
 		goto leave;
 	}
 	if (param == NULL) {
-		result = (int)0x80802016;
+		result = SCE_APPMGR_ERROR_NULL_POINTER;
 		goto leave;
 	}
 	PARAM_LOCK(209);
 	if (appmgrGetShellApp()->process.processId != sceKernelGetProcessId()) {
 		PARAM_UNLOCK(212);
-		result = (int)0x8080201c;
+		result = SCE_APP_MGR_ERROR_PERMISSION;
 		goto leave;
 	}
 	app = appmgrFindAppById(appId);
 	if (app == NULL) {
 		PARAM_UNLOCK(220);
-		result = (int)0x80802012;
+		result = APPMGR_ERROR_NOT_FOUND;
 		goto leave;
 	}
 	if (appmgrGetAppRunStatus(app) != 0x300) {
 		PARAM_UNLOCK(227);
-		result = (int)0x80802013;
+		result = SCE_APPMGR_ERROR_STATE;
 		goto leave;
 	}
 	count = app->params.count;
@@ -386,28 +387,28 @@ int sceAppMgrOverwriteLaunchParamForShell(int appId, const char *param)
 	if (!SceSblACMgrForDriver_991FDC15(0) ||
 	    (shell = appmgrGetShellApp()) == NULL ||
 	    shell->process.processId != sceKernelGetProcessId()) {
-		result = (int)0x8080201f;
+		result = (int)SCE_APPMGR_ERROR_NOEXEC;
 		goto leave;
 	}
 	if (param == NULL) {
-		result = (int)0x80802016;
+		result = SCE_APPMGR_ERROR_NULL_POINTER;
 		goto leave;
 	}
 	PARAM_LOCK(264);
 	if (appmgrGetShellApp()->process.processId != sceKernelGetProcessId()) {
 		PARAM_UNLOCK(267);
-		result = (int)0x8080201c;
+		result = SCE_APP_MGR_ERROR_PERMISSION;
 		goto leave;
 	}
 	app = appmgrFindAppById(appId);
 	if (app == NULL) {
 		PARAM_UNLOCK(275);
-		result = (int)0x80802012;
+		result = APPMGR_ERROR_NOT_FOUND;
 		goto leave;
 	}
 	if (appmgrGetAppRunStatus(app) != 0x300) {
 		PARAM_UNLOCK(282);
-		result = (int)0x80802013;
+		result = SCE_APPMGR_ERROR_STATE;
 		goto leave;
 	}
 	count = app->params.count;
@@ -433,7 +434,7 @@ inline int appmgrParamQueuePush(AppmgrParamQueue *queue, const char *param,
 		SceUID callbackId, SceUID sourcePid, const char *sourceAppName)
 {
 	if (queue->count == 4)
-		return 0x80802014;
+		return APPMGR_ERROR_QUEUE_FULL;
 	if (param)
 		strncpy(queue->entries[queue->writeIndex].param, param, 1024);
 	else
@@ -468,7 +469,7 @@ int _paramQueueCancelAll(AppmgrParamQueue *queue)
 		do {
 			callbackId = queue->entries[(index + first) % 4].callbackId;
 			if (callbackId > 0) {
-				result = sceKernelNotifyCallback(callbackId, 0x8080201b);
+				result = sceKernelNotifyCallback(callbackId, APPMGR_ERROR_PARAM_CANCELLED);
 #if FW_DEBUG
 				if (result)
 					SCE_DBG_PRINTF_FUNC(0, 427, "_paramQueueCancelAll",
@@ -526,7 +527,7 @@ static inline int _paramQueuePop(AppmgrParamQueue *queue, char *param,
 	int result;
 
 	if (count == 0)
-		return 0x80802015;
+		return APPMGR_ERROR_QUEUE_EMPTY;
 	entry = &queue->entries[(queue->writeIndex + 4 - count) % 4];
 	memcpy(param, entry->param, sizeof(entry->param));
 	if (sourceAppName != NULL)
@@ -560,7 +561,7 @@ int _sceAppMgrGetParam(char *param)
 
 	if (param == NULL) {
 		sceSyscallLeave(syscallState);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	memset(param, 0, 1024);
 	PARAM_LOCK(145);
@@ -568,13 +569,13 @@ int _sceAppMgrGetParam(char *param)
 	if (app == NULL) {
 		PARAM_UNLOCK(150);
 		sceSyscallLeave(syscallState);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	if (app->process.processId != sceKernelGetProcessId() &&
 	    appmgrGetShellApp()->process.processId != sceKernelGetProcessId()) {
 		PARAM_UNLOCK(158);
 		sceSyscallLeave(syscallState);
-		return 0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	if (appmgrGetAppRunStatus(app) != 0x300) {
 		result = _paramQueuePop(&app->params, param, NULL);
@@ -598,7 +599,7 @@ int _sceAppMgrGetParam(char *param)
 	} else {
 		PARAM_UNLOCK(165);
 		sceSyscallLeave(syscallState);
-		return 0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	}
 	PARAM_UNLOCK(182);
 	sceSyscallLeave(syscallState);
@@ -616,11 +617,11 @@ int sceAppMgrGetAppParam2(AppmgrAppParam *appParam)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (appParam == NULL) {
 		sceSyscallLeave(syscallState);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	memset(appParam, 0, sizeof(*appParam));
 	PARAM_LOCK(504);
@@ -628,7 +629,7 @@ int sceAppMgrGetAppParam2(AppmgrAppParam *appParam)
 	if (app == NULL) {
 		PARAM_UNLOCK(508);
 		sceSyscallLeave(syscallState);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	if (appmgrGetAppRunStatus(app) != 0x300) {
 		result = _paramQueuePop(&app->params, appParam->param,
@@ -654,7 +655,7 @@ int sceAppMgrGetAppParam2(AppmgrAppParam *appParam)
 	} else {
 		PARAM_UNLOCK(516);
 		sceSyscallLeave(syscallState);
-		return 0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	}
 	PARAM_UNLOCK(537);
 	sceSyscallLeave(syscallState);
@@ -673,28 +674,28 @@ int sceAppMgrGetExtraAppParam(AppmgrExtraAppParam *extraParam)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (extraParam == NULL) {
 		sceSyscallLeave(syscallState);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	PARAM_LOCK(561);
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, -2);
 	if (app == NULL) {
 		PARAM_UNLOCK(565);
 		sceSyscallLeave(syscallState);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	if (!app->extraAppParamAllowed) {
 		PARAM_UNLOCK(571);
 		sceSyscallLeave(syscallState);
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	if (g_appmgrExtraAppParam.argumentSize == 0) {
 		PARAM_UNLOCK(577);
 		sceSyscallLeave(syscallState);
-		return 0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	}
 	result = sceKernelCopyToUser(extraParam, &g_appmgrExtraAppParam,
 				     sizeof(g_appmgrExtraAppParam));
@@ -763,29 +764,29 @@ int _appmgrQueuePop(AppmgrNotificationRequest *request)
 	if (!SceSblACMgrForDriver_991FDC15(0) || !(app = appmgrGetShellApp()) ||
 	    app->process.processId != sceKernelGetProcessId()) {
 		sceSyscallLeave(syscallState);
-		return 0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	if (!request) {
 		sceSyscallLeave(syscallState);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	result = sceKernelPollSema(g_appmgrNotificationQueue.readSemaphore, 1);
 	if (result) {
-		if (result != (int)0x80028102) {
+		if (result != SCE_KERNEL_ERROR_SEMA_ZERO) {
 #if FW_DEBUG
 			sceAppMgrDump();
 			dumpBgmState();
 			SCE_DBG_ASSERT_PRINTF_FUNC(0, 691, "_appmgrQueuePop",
 				"[SceAppMgr] The actual value is %d(0x%08x), but expected value is %d(0x%08x)\n",
-				result, result, (int)0x80028102, (int)0x80028102);
+				result, result, SCE_KERNEL_ERROR_SEMA_ZERO, SCE_KERNEL_ERROR_SEMA_ZERO);
 #else
 			SceDebugForDriver_00CCE39C(&notificationPollEntryPanicInfo,
 				__builtin_return_address(0), "0x%08x,0x%08x\n",
-				result, (int)0x80028102);
+				result, SCE_KERNEL_ERROR_SEMA_ZERO);
 #endif
 		}
 		sceSyscallLeave(syscallState);
-		return 0x80802024;
+		return APPMGR_ERROR_QUEUE_TIMEOUT;
 	}
 	lockResult = sceKernelLockMutex(g_appmgrNotificationQueue.mutex, 1, NULL);
 	if (lockResult) {
@@ -872,11 +873,11 @@ int _appmgrQueuePush(const AppmgrNotificationRequest *request, int wait)
 
 	if (!request) {
 		sceSyscallLeave(syscallState);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	if (request->type != 0) {
 		sceSyscallLeave(syscallState);
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	if (appmgrIsTrcCheckNotifyEnabled() != 1)
 		goto done;
@@ -901,17 +902,17 @@ int _appmgrQueuePush(const AppmgrNotificationRequest *request, int wait)
 	} else {
 		result = sceKernelPollSema(g_appmgrNotificationQueue.writeSemaphore, 1);
 		if (result) {
-			if (result != (int)0x80028102) {
+			if (result != SCE_KERNEL_ERROR_SEMA_ZERO) {
 #if FW_DEBUG
 				sceAppMgrDump();
 				dumpBgmState();
 				SCE_DBG_ASSERT_PRINTF_FUNC(0, 644, "_appmgrQueuePush",
 					"[SceAppMgr] The actual value is %d(0x%08x), but expected value is %d(0x%08x)\n",
-					result, result, (int)0x80028102, (int)0x80028102);
+					result, result, SCE_KERNEL_ERROR_SEMA_ZERO, SCE_KERNEL_ERROR_SEMA_ZERO);
 #else
 				SceDebugForDriver_00CCE39C(&notificationPollSlotPanicInfo,
 					__builtin_return_address(0), "0x%08x,0x%08x\n",
-					result, (int)0x80028102);
+					result, SCE_KERNEL_ERROR_SEMA_ZERO);
 #endif
 			}
 			goto done;

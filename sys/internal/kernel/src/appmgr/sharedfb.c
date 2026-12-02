@@ -16,6 +16,8 @@
 #include <string.h>
 #include <sysmem/atomic.h>
 #include <sysmem/sysroot.h>
+#include <kernel/error.h>
+#include <sceerror.h>
 
 struct SharedFbProcess {
 	SceUID pid;
@@ -360,7 +362,7 @@ SceUID sharedFbGetRenderMemBlock(int *size)
 		return memBlock;
 	}
 	sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
-	return (int)0x80200004;
+	return SCE_SHARED_FB_ERROR_INVALID_ID;
 }
 
 /*
@@ -375,7 +377,7 @@ static inline int sharedFbCheckAccess(SceUID processId)
 	systemProgram = sceSblACMgrIsSystemProgram(0);
 	nonGameProgram = SceSblACMgrForDriver_6C5AB07F(processId);
 	if (!(systemProgram | nonGameProgram))
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	if (nonGameProgram != 1)
 		return 0;
 	memset(&info, 0, sizeof(info));
@@ -384,7 +386,7 @@ static inline int sharedFbCheckAccess(SceUID processId)
 	if (result < 0)
 		return result;
 	if (info.type != PROCESS_TYPE_MINI_APP)
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	return 0;
 }
 
@@ -400,7 +402,7 @@ SceUID _sceSharedFbOpen(int index, SceUInt32 sdkVersion)
 	/* SDK 1.00 up to this firmware's */
 	if ((sdkVersion & 0xffff0000) - 0x01000000 >
 	    (FW_SDK_VERSION & 0xffff0000) - 0x01000000 || index < 0) {
-		result = (int)0x80200007;
+		result = SCE_SHARED_FB_ERROR_INVALID_ARGUMENT;
 		goto done;
 	}
 	processId = sceKernelGetProcessId();
@@ -415,7 +417,7 @@ SceUID _sceSharedFbOpen(int index, SceUInt32 sdkVersion)
 	else if (index == gSharedFbManager.ports[1].index)
 		portIndex = 1;
 	else {
-		result = (int)0x80200004;
+		result = SCE_SHARED_FB_ERROR_INVALID_ID;
 		goto unlock;
 	}
 	port = &gSharedFbManager.ports[portIndex];
@@ -437,7 +439,7 @@ SceUID _sceSharedFbOpen(int index, SceUInt32 sdkVersion)
 	result = scePUIDOpenByGUIDWithFlags(processId, port->memBlock, 2);
 	goto unlock;
 full:
-	result = (int)0x80200003;
+	result = SCE_SHARED_FB_ERROR_TOO_MANY_CLIENTS;
 unlock:
 	sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
 done:
@@ -489,7 +491,7 @@ int sceSharedFbClose(SceUID fbId)
 		result = 0;
 	goto done;
 missing:
-	result = (int)0x80200004;
+	result = SCE_SHARED_FB_ERROR_INVALID_ID;
 unlock:
 	sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
 done:
@@ -541,14 +543,14 @@ int sceSharedFbBegin(SceUID fbId, SharedFbInfo *info)
 	process = &port->processes[index];
 	endEvent = port->endEvent;
 	if (process->state == 3) {
-		result = (int)0x80200008;
+		result = SCE_SHARED_FB_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
 	for (;;) {
 		timeout = 160000;
 		result = sceKernelWaitEventFlag(beginEvent, pattern, 4, NULL, &timeout);
-		if (result != (int)0x80028005)
+		if (result != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			break;
 		result = lockFastMutex(&gSharedFbManager.mutex);
 		if (result)
@@ -565,7 +567,7 @@ int sceSharedFbBegin(SceUID fbId, SharedFbInfo *info)
 		if (!assigned) {
 			SceDebugForDriver_391B74B7("PID=%#x is running, but sharedfb is not assigned\n",
 						   processId);
-			result = (int)0x80200008;
+			result = SCE_SHARED_FB_ERROR_INVALID_STATE;
 			goto done;
 		}
 	}
@@ -576,14 +578,14 @@ int sceSharedFbBegin(SceUID fbId, SharedFbInfo *info)
 		if (__atomic_compare_exchange_n(&process->state, &expected, 1, 0,
 						__ATOMIC_RELAXED, __ATOMIC_RELAXED))
 			sceKernelSetEventFlag(port->endEvent, pattern);
-		result = (int)0x80200008;
+		result = SCE_SHARED_FB_ERROR_INVALID_STATE;
 		goto done;
 	}
 	expected = 2;
 	if (!__atomic_compare_exchange_n(&process->state, &expected, 4, 0,
 					 __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {
 		SceSysrootForDriver_1B3FA457(processId);
-		result = (int)0x80200008;
+		result = SCE_SHARED_FB_ERROR_INVALID_STATE;
 		goto done;
 	}
 	result = lockFastMutex(&gSharedFbManager.mutex);
@@ -600,7 +602,7 @@ int sceSharedFbBegin(SceUID fbId, SharedFbInfo *info)
 	sceKernelSetEventFlag(endEvent, pattern);
 	goto done;
 missing:
-	result = (int)0x80200004;
+	result = SCE_SHARED_FB_ERROR_INVALID_ID;
 unlock:
 	sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
 done:
@@ -652,7 +654,7 @@ int sceSharedFbEnd(SceUID fbId)
 	goto done;
 missing:
 	sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
-	result = (int)0x80200004;
+	result = SCE_SHARED_FB_ERROR_INVALID_ID;
 done:
 	sceSyscallLeave(syscallState);
 	return result;
@@ -675,11 +677,11 @@ SceUID sceSharedFbCreate(int index, const SceSharedFbCreate *param)
 	int result, portIndex;
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 		goto done;
 	}
 	if (index < 0) {
-		result = (int)0x80200007;
+		result = SCE_SHARED_FB_ERROR_INVALID_ARGUMENT;
 		goto done;
 	}
 	result = sceKernelCopyFromUser(&create, param, sizeof(create));
@@ -706,7 +708,7 @@ SceUID sceSharedFbCreate(int index, const SceSharedFbCreate *param)
 		portIndex = 1;
 	else {
 		sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
-		result = (int)0x80200002;
+		result = SCE_SHARED_FB_ERROR_ALREADY_CREATED;
 		goto freeMemBlock;
 	}
 	port = &gSharedFbManager.ports[portIndex];
@@ -771,7 +773,7 @@ int sceSharedFbDelete(SceUID fbId)
 	if (memBlock < 0)
 		goto done;
 	if (!sceSblACMgrIsSystemProgram(0)) {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 		goto done;
 	}
 	result = lockFastMutex(&gSharedFbManager.mutex);
@@ -821,7 +823,7 @@ int sceSharedFbDelete(SceUID fbId)
 	goto done;
 missing:
 	sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
-	result = (int)0x80200004;
+	result = SCE_SHARED_FB_ERROR_INVALID_ID;
 done:
 	sceSyscallLeave(syscallState);
 	return result;
@@ -838,13 +840,13 @@ int sceSharedFbUpdateProcessBegin(SceUID fbId, const void *info,
 	int result, portIndex;
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 		goto done;
 	}
 	gSharedFbManager.updateIndex = 0;
 	gSharedFbManager.currentPort = NULL;
 	if (!processCount) {
-		result = (int)0x80200007;
+		result = SCE_SHARED_FB_ERROR_INVALID_ARGUMENT;
 		goto done;
 	}
 	memBlock = scePUIDtoGUID(sceKernelGetProcessId(), fbId);
@@ -859,7 +861,7 @@ int sceSharedFbUpdateProcessBegin(SceUID fbId, const void *info,
 	else if (memBlock == gSharedFbManager.ports[1].memBlock)
 		portIndex = 1;
 	else {
-		result = (int)0x80200004;
+		result = SCE_SHARED_FB_ERROR_INVALID_ID;
 		goto unlock;
 	}
 	port = &gSharedFbManager.ports[portIndex];
@@ -924,11 +926,11 @@ int sceSharedFbUpdateProcess(void)
 	int result, enabled, vsync;
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 		goto done;
 	}
 	if (gSharedFbManager.updateIndex == 16) {
-		result = (int)0x80200006;
+		result = SCE_SHARED_FB_ERROR_UPDATE_DONE;
 		goto done;
 	}
 	result = lockFastMutex(&gSharedFbManager.mutex);
@@ -946,7 +948,7 @@ int sceSharedFbUpdateProcess(void)
 		previous = AtomicLoadReserved32(&process->state);
 		if (previous != 1) {
 			++gSharedFbManager.updateIndex;
-			result = (int)0x80200008;
+			result = SCE_SHARED_FB_ERROR_INVALID_STATE;
 			goto done;
 		}
 	} while (AtomicStoreReserved32(&process->state, 2));
@@ -957,7 +959,7 @@ int sceSharedFbUpdateProcess(void)
 	timeoutPtr = &timeout;
 	for (;;) {
 		result = sceKernelWaitEventFlag(endEvent, pattern, 4, NULL, timeoutPtr);
-		if (result != (int)0x80028005)
+		if (result != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			break;
 		if (_sceAppMgrIsExistAbortedAppOrDebugSuspendedApp()) {
 			timeout = 20000000;
@@ -1010,7 +1012,7 @@ retry:
 missing:
 	++gSharedFbManager.updateIndex;
 	sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
-	result = (int)0x80200004;
+	result = SCE_SHARED_FB_ERROR_INVALID_ID;
 done:
 	sceSyscallLeave(syscallState);
 	return result;
@@ -1026,7 +1028,7 @@ int sceSharedFbUpdateProcessEnd(void)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscallState);
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	}
 	port = gSharedFbManager.currentPort;
 	result = lockFastMutex(&gSharedFbManager.mutex);
@@ -1074,7 +1076,7 @@ int sceSharedFbGetInfo(SceUID fbId, SharedFbInfo *info)
 		portIndex = 1;
 	else {
 		sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
-		result = (int)0x80200004;
+		result = SCE_SHARED_FB_ERROR_INVALID_ID;
 		goto done;
 	}
 	result = sceKernelCopyToUser(info, &gSharedFbManager.ports[portIndex].info,
@@ -1107,7 +1109,7 @@ int sceSharedFbGetShellRenderPort(void)
 		sceSyscallLeave(syscallState);
 	} else {
 		sceSyscallLeave(syscallState);
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	}
 	return result;
 }
@@ -1121,7 +1123,7 @@ int sceSharedFbGetRenderingInfo(SceUID processId)
 	int result;
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
-		result = (int)0x80010058;
+		result = SCE_ERROR_ERRNO_ENOSYS;
 		goto done;
 	}
 	result = lockFastMutex(&gSharedFbManager.mutex);
@@ -1138,10 +1140,10 @@ int sceSharedFbGetRenderingInfo(SceUID processId)
 	process = &port->processes[index];
 	if (!process)
 		goto missing;
-	result = process->vsync ? 0 : (int)0x80200005;
+	result = process->vsync ? 0 : SCE_SHARED_FB_ERROR_NOT_RENDERING;
 	goto unlock;
 missing:
-	result = (int)0x80200004;
+	result = SCE_SHARED_FB_ERROR_INVALID_ID;
 unlock:
 	sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
 done:
@@ -1173,7 +1175,7 @@ int sharedFbGetMemBlockByIndex(int index, SceUID *memBlock)
 
 	if (!memBlock) {
 		sceSyscallLeave(syscallState);
-		return (int)0x80200007;
+		return SCE_SHARED_FB_ERROR_INVALID_ARGUMENT;
 	}
 	*memBlock = -1;
 	result = lockFastMutex(&gSharedFbManager.mutex);
@@ -1186,7 +1188,7 @@ int sharedFbGetMemBlockByIndex(int index, SceUID *memBlock)
 		if (index != gSharedFbManager.ports[1].index) {
 			sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
 			sceSyscallLeave(syscallState);
-			return (int)0x80200004;
+			return SCE_SHARED_FB_ERROR_INVALID_ID;
 		}
 		portIndex = 1;
 	}
@@ -1215,7 +1217,7 @@ int sharedFbSetRequestedPids(SceUID memBlock, const SceUID pids[8])
 	else {
 		sceKernelUnlockFastMutex(&gSharedFbManager.mutex);
 		sceSyscallLeave(syscallState);
-		return (int)0x80200004;
+		return SCE_SHARED_FB_ERROR_INVALID_ID;
 	}
 	port = &gSharedFbManager.ports[portIndex];
 	firstPid = pids[0];
@@ -1244,7 +1246,7 @@ int sharedFbSetShellRenderPort(unsigned int port)
 	int result;
 
 	if (port > 1)
-		return (int)0x80200007;
+		return SCE_SHARED_FB_ERROR_INVALID_ARGUMENT;
 	result = lockFastMutex(&gSharedFbManager.mutex);
 	if (!result) {
 		gSharedFbManager.shellRenderPort = port;

@@ -942,7 +942,7 @@ int sceAppMgrGetCoredumpStateForShell(AppmgrShellCoredumpState *state)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	ABORT_MAIN_LOCK(478, "sceAppMgrGetCoredumpStateForShell");
 	if (g_appmgrCoredumpState.processId == -1) {
@@ -970,15 +970,15 @@ int sceAppMgrFinishCoredumpForShell(void)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	ABORT_MAIN_LOCK(511, "sceAppMgrFinishCoredumpForShell");
 	if (g_appmgrCoredumpState.processId == -1 && g_appmgrCoredumpState.finished) {
-		result = (int)0x80802028;
+		result = APPMGR_ERROR_NO_COREDUMP;
 	} else {
 		sceKernelCoredumpCancelForDriver(g_appmgrCoredumpState.taskId);
 		if (g_appmgrCoredumpState.processId == -1) {
-			result = (int)0x80802028;
+			result = APPMGR_ERROR_NO_COREDUMP;
 		} else {
 			memset(&g_appmgrCoredumpState, 0, sizeof(g_appmgrCoredumpState));
 			g_appmgrCoredumpState.processId = -1;

@@ -5,6 +5,7 @@
 #include <intrmgr/syscall.h>
 #include <threadmgr/threadmgr.h>
 #include <appmgr/appmgr_rdrfp.h>
+#include <appmgr/appmgr.h>
 
 extern SceUID g_appmgrAppMutex;
 
@@ -141,7 +142,7 @@ int SceAppMgrForDriver_7554330F(int setting)
 			result = 0;
 			break;
 		default:
-			result = (int)0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			break;
 		}
 		sceKernelUnlockMutex(g_appmgrAppMutex, 1);
@@ -165,7 +166,7 @@ int appmgrGetFakeSdSlotBroken(void)
 	if (result < 0)
 		return result;
 	if (value > 256)
-		return (int)0x80800044;
+		return APPMGR_ERROR_DEBUG_SETTING_RANGE;
 	return value - 1;
 }
 

@@ -384,7 +384,7 @@ int _sceAppMgrSystemSuspend(void)
 	app = &g_appmgrAppStates[index];
 	do {
 		if (app->launchInfo.notifyBootComplete) {
-			result = SceSysrootForDriver_421EFC96(0x80802027);
+			result = SceSysrootForDriver_421EFC96(APPMGR_ERROR_BOOT_INCOMPLETE);
 			SYSTEM_PANIC_CHECK(result, 202, "_sceAppMgrSystemSuspend",
 				suspendNotifyBootPanicInfo);
 			app->launchInfo.notifyBootComplete = 0;

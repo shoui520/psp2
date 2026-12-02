@@ -17,6 +17,7 @@
 #include <appmgr/appmgr.h>
 #include <appmgr/appmgr_rdrfp.h>
 #include "mount.h"
+#include <sceerror.h>
 
 typedef struct AppmgrPlayReadyFileHeader {
 	char magic[4];
@@ -118,7 +119,7 @@ int sceAppMgrGetSystemDataFile(SceUInt32 location, void *buffer, SceSize size)
 		void *data;
 
 		if (buffer == NULL || size > 0x8000) {
-			result = 0x80801001;
+			result = APPMGR_ERROR_INVALID_BUFFER;
 			break;
 		}
 		memset(path, 0, sizeof(path));
@@ -130,7 +131,7 @@ int sceAppMgrGetSystemDataFile(SceUInt32 location, void *buffer, SceSize size)
 		if (result < 0)
 			break;
 		if ((SceInt64)size < stat.st_size) {
-			result = 0x80801000;
+			result = APPMGR_ERROR_OUT_OF_RANGE;
 			break;
 		}
 		fd = sceIoOpen(path, SCE_O_RDONLY, 6);
@@ -139,7 +140,7 @@ int sceAppMgrGetSystemDataFile(SceUInt32 location, void *buffer, SceSize size)
 			break;
 		}
 		if (stat.st_size < 1) {
-			result = 0x808010F0;
+			result = APPMGR_ERROR_SYSDATA_READ;
 			sceIoClose(fd);
 			break;
 		}
@@ -157,7 +158,7 @@ int sceAppMgrGetSystemDataFile(SceUInt32 location, void *buffer, SceSize size)
 		}
 		data = (char *)mapPage + mapOffset;
 		if (sceIoRead(fd, data, (SceSize)stat.st_size) != (SceSize)stat.st_size) {
-			result = 0x808010F0;
+			result = APPMGR_ERROR_SYSDATA_READ;
 			memset(data, 0, (SceSize)stat.st_size);
 			sceKernelUserUnmap(mapId, buffer, (SceSize)stat.st_size);
 			sceIoClose(fd);
@@ -173,23 +174,23 @@ int sceAppMgrGetSystemDataFile(SceUInt32 location, void *buffer, SceSize size)
 		int dirty;
 
 		if (SceSblACMgrForDriver_A92CD636(0) == 0) {
-			result = 0x80800009;
+			result = APPMGR_ERROR_NO_PERMISSION;
 			break;
 		}
 		if (size != 0x1000 || buffer == NULL) {
-			result = 0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			break;
 		}
 		keys = sceKernelAllocHeapMemory(SCE_KERNEL_HEAP_ID, sizeof(*keys));
 		if (keys == NULL) {
-			result = 0x80801006;
+			result = APPMGR_ERROR_NO_MEMORY;
 			break;
 		}
 		dirty = 0;
 		result = sceRegMgrGetKeyInt("/CONFIG/VIDEOSERVICE/MARLINIPTV", "dirty_flag", &dirty);
 		if (result >= 0) {
 			if (dirty != 0) {
-				result = 0x808010F5;
+				result = APPMGR_ERROR_MARLIN_IPTV_DIRTY;
 			} else {
 				result = sceRegMgrGetKeyBin("/CONFIG/VIDEOSERVICE/MARLINIPTV/01",
 							    "device_key", keys->deviceKey[0],
@@ -221,7 +222,7 @@ int sceAppMgrGetSystemDataFile(SceUInt32 location, void *buffer, SceSize size)
 
 		memset(&stat, 0, sizeof(stat));
 		if (size > 0x1000 || buffer == NULL) {
-			result = 0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			break;
 		}
 		result = sceKernelLockMutex(g_appmgrSaveDataMutex, 1, NULL);
@@ -237,7 +238,7 @@ int sceAppMgrGetSystemDataFile(SceUInt32 location, void *buffer, SceSize size)
 		memset(data, 0, size);
 		resolvedPath = appmgrAllocSaveDataHeapMemory(292);
 		if (resolvedPath == NULL) {
-			result = 0x80801006;
+			result = APPMGR_ERROR_NO_MEMORY;
 			goto unmap;
 		}
 		memset(resolvedPath, 0, 292);
@@ -251,7 +252,7 @@ int sceAppMgrGetSystemDataFile(SceUInt32 location, void *buffer, SceSize size)
 		if (result < 0)
 			goto unmap;
 		if ((SceInt64)size < stat.st_size) {
-			result = 0x808010F1;
+			result = APPMGR_ERROR_SYSDATA_SIZE;
 			goto unmap;
 		}
 		fd = sceIoOpen(resolvedPath, SCE_O_RDONLY, 0);
@@ -265,7 +266,7 @@ int sceAppMgrGetSystemDataFile(SceUInt32 location, void *buffer, SceSize size)
 		} else {
 			memset(data, 0, size);
 			sceIoClose(fd);
-			result = 0x808010F0;
+			result = APPMGR_ERROR_SYSDATA_READ;
 		}
 unmap:
 		if (data != NULL)
@@ -277,7 +278,7 @@ unlock:
 		break;
 	}
 	default:
-		result = 0x80801000;
+		result = APPMGR_ERROR_OUT_OF_RANGE;
 		break;
 	}
 	sceKernelSetThreadAccessLevel(accessLevel);
@@ -304,25 +305,25 @@ int appmgrReadPlayReadySystemData(SceUInt32 location, void *information,
 	__builtin_memset(path, 0, sizeof(path));
 	memset(&header, 0, sizeof(header));
 	if (!SceSblACMgrForDriver_AE1AF154(0)) {
-		result = (int)0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto leave;
 	}
 	if (location == 1) {
 		if (information == NULL) {
-			result = (int)0x80801001;
+			result = APPMGR_ERROR_INVALID_BUFFER;
 			goto leave;
 		}
 	} else {
 		if (location != 2) {
-			result = (int)0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto leave;
 		}
 		if (userData == NULL) {
-			result = (int)0x80801001;
+			result = APPMGR_ERROR_INVALID_BUFFER;
 			goto leave;
 		}
 		if (dataSize < 16384) {
-			result = (int)0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto leave;
 		}
 	}
@@ -333,7 +334,7 @@ int appmgrReadPlayReadySystemData(SceUInt32 location, void *information,
 	if (result < 0)
 		goto unlock;
 	if (sceIoGetstat(path, &stat) < 0) {
-		result = (int)0x808010f3;
+		result = APPMGR_ERROR_PLAYREADY_NO_DATA;
 		goto unlock;
 	}
 	fd = sceIoOpen(path, 1, 0);
@@ -341,19 +342,19 @@ int appmgrReadPlayReadySystemData(SceUInt32 location, void *information,
 	if (fd < 0)
 		goto unlock;
 	if (sceIoRead(fd, &header, sizeof(header)) != sizeof(header)) {
-		result = (int)0x808010f1;
+		result = APPMGR_ERROR_SYSDATA_SIZE;
 		goto closeFile;
 	}
 	if (strncmp(header.magic, "SDPR", sizeof(header.magic)) != 0 ||
 	    header.version != 1 || header.payloadSize > 16384 ||
 	    (SceUInt64)(header.payloadSize + sizeof(header)) != (SceUInt64)stat.st_size) {
-		result = (int)0x808010f2;
+		result = APPMGR_ERROR_PLAYREADY_HEADER;
 		goto closeFile;
 	}
 	if (location == 1) {
 		sceIoClose(fd);
 		if (header.information == 0) {
-			result = (int)0x808010f3;
+			result = APPMGR_ERROR_PLAYREADY_NO_DATA;
 		} else {
 			*(SceUInt64 *)information = header.information;
 			result = 0;
@@ -361,7 +362,7 @@ int appmgrReadPlayReadySystemData(SceUInt32 location, void *information,
 		goto unlock;
 	}
 	if (header.payloadSize == 0) {
-		result = (int)0x808010f3;
+		result = APPMGR_ERROR_PLAYREADY_NO_DATA;
 		goto closeFile;
 	}
 	result = sceKernelIsAccessibleRange(48, userData, 16384);
@@ -381,7 +382,7 @@ int appmgrReadPlayReadySystemData(SceUInt32 location, void *information,
 	} else {
 		memset(payload, 0, 16384);
 		sceKernelUserUnmap(mapping, userData, 16384);
-		result = (int)0x808010f0;
+		result = APPMGR_ERROR_SYSDATA_READ;
 	}
 closeFile:
 	sceIoClose(fd);
@@ -412,25 +413,25 @@ int appmgrWritePlayReadySystemData(SceUInt32 location, const void *information,
 	__builtin_memset(path, 0, sizeof(path));
 	memset(&header, 0, sizeof(header));
 	if (!SceSblACMgrForDriver_AE1AF154(0)) {
-		result = (int)0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto leave;
 	}
 	if (location == 1) {
 		if (information == NULL) {
-			result = (int)0x80801001;
+			result = APPMGR_ERROR_INVALID_BUFFER;
 			goto leave;
 		}
 	} else {
 		if (location != 2) {
-			result = (int)0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto leave;
 		}
 		if (userData == NULL) {
-			result = (int)0x80801001;
+			result = APPMGR_ERROR_INVALID_BUFFER;
 			goto leave;
 		}
 		if (dataSize > 16384) {
-			result = (int)0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto leave;
 		}
 	}
@@ -453,10 +454,10 @@ int appmgrWritePlayReadySystemData(SceUInt32 location, const void *information,
 		transferred = sceIoRead(fd, &header, sizeof(header));
 		sceIoClose(fd);
 		if (transferred != sizeof(header)) {
-			result = (int)0x808010f1;
+			result = APPMGR_ERROR_SYSDATA_SIZE;
 			goto unlock;
 		}
-	} else if (result == (int)0x80010002) {
+	} else if (result == SCE_ERROR_ERRNO_ENOENT) {
 		memset(&header, 0, sizeof(header));
 		header.magic[0] = 'S';
 		header.magic[1] = 'D';
@@ -468,7 +469,7 @@ int appmgrWritePlayReadySystemData(SceUInt32 location, const void *information,
 		if (fd < 0)
 			goto unlock;
 		if (sceIoWrite(fd, &header, sizeof(header)) != sizeof(header)) {
-			result = (int)0x808010f4;
+			result = APPMGR_ERROR_PLAYREADY_WRITE;
 			sceIoClose(fd);
 			goto unlock;
 		}
@@ -482,12 +483,12 @@ int appmgrWritePlayReadySystemData(SceUInt32 location, const void *information,
 	if (strncmp(header.magic, "SDPR", sizeof(header.magic)) != 0 ||
 	    header.version != 1 || header.payloadSize > 16384 ||
 	    (SceUInt64)(header.payloadSize + sizeof(header)) != (SceUInt64)stat.st_size) {
-		result = (int)0x808010f2;
+		result = APPMGR_ERROR_PLAYREADY_HEADER;
 		goto unlock;
 	}
 	scratch = appmgrAllocSaveDataHeapMemory(2048);
 	if (scratch == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto unlock;
 	}
 	fd = appmgrOpenTemporaryCopy(path, location == 1 ? 3 : 0x403,
@@ -500,13 +501,13 @@ int appmgrWritePlayReadySystemData(SceUInt32 location, const void *information,
 		transferred = sceIoWrite(fd, &header, sizeof(header));
 		sceIoClose(fd);
 		if (transferred != sizeof(header)) {
-			result = (int)0x808010f4;
+			result = APPMGR_ERROR_PLAYREADY_WRITE;
 			goto unlockAndFree;
 		}
 	} else {
 		header.payloadSize = dataSize;
 		if (sceIoWrite(fd, &header, sizeof(header)) != sizeof(header)) {
-			result = (int)0x808010f4;
+			result = APPMGR_ERROR_PLAYREADY_WRITE;
 			sceIoClose(fd);
 			goto unlockAndFree;
 		}
@@ -531,7 +532,7 @@ int appmgrWritePlayReadySystemData(SceUInt32 location, const void *information,
 			sceIoClose(fd);
 			sceKernelUserUnmap(mapping, userData, dataSize);
 			if ((SceUInt32)transferred != dataSize) {
-				result = (int)0x808010f4;
+				result = APPMGR_ERROR_PLAYREADY_WRITE;
 				goto unlockAndFree;
 			}
 		}
@@ -561,20 +562,20 @@ int appmgrSetSystemDataFile(SceUInt32 location, const void *userData,
 	syscallState = sceSyscallEnter();
 	permission = sceKernelSetThreadAccessLevel(128);
 	if (location != 3) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leave;
 	}
 	if (!SceSblACMgrForDriver_A92CD636(0)) {
-		result = (int)0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto leave;
 	}
 	if (dataSize != 4096 || userData == NULL) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leave;
 	}
 	keys = sceKernelAllocHeapMemory(SCE_KERNEL_HEAP_ID, sizeof(*keys));
 	if (keys == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	memset(keys, 0, sizeof(*keys));
@@ -622,7 +623,7 @@ int sceAppMgrGetEbootParam(const char *path, AppmgrEbootParam *ebootParam)
 	int result, cleanupResult;
 
 	if (ebootParam == NULL || path == NULL)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	fd = sceIoOpen(path, 1, 0);
 	if (fd < 0)
 		return fd;
@@ -631,7 +632,7 @@ int sceAppMgrGetEbootParam(const char *path, AppmgrEbootParam *ebootParam)
 	if (result < 0)
 		goto closeFile;
 	if (result != sizeof(header)) {
-		result = (int)0x8080001b;
+		result = APPMGR_ERROR_SELF_READ;
 		goto closeFile;
 	}
 	__builtin_memcpy(&extension, header.cfHeader.versionExtension,
@@ -645,7 +646,7 @@ int sceAppMgrGetEbootParam(const char *path, AppmgrEbootParam *ebootParam)
 	    header.cfHeader.file_offset < header.controlInfoOffset ||
 	    header.cfHeader.ext_header_size < header.controlInfoSize ||
 	    header.cfHeader.file_offset < header.controlInfoSize + header.controlInfoOffset) {
-		result = (int)0x8080001a;
+		result = APPMGR_ERROR_INVALID_SELF;
 		goto closeFile;
 	}
 	size = header.controlInfoSize;
@@ -653,7 +654,7 @@ int sceAppMgrGetEbootParam(const char *path, AppmgrEbootParam *ebootParam)
 	opt.align = 32;
 	records = sceKernelAllocHeapMemoryWithOption(g_appmgrCoreHeap, size, &opt);
 	if (records == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto closeFile;
 	}
 	seekResult = sceIoLseek(fd, header.controlInfoOffset, 0);
@@ -666,11 +667,11 @@ int sceAppMgrGetEbootParam(const char *path, AppmgrEbootParam *ebootParam)
 		if (result < 0)
 			goto freeRecords;
 		if ((SceUInt64)(SceInt64)result != size) {
-			result = (int)0x8080001b;
+			result = APPMGR_ERROR_SELF_READ;
 			goto freeRecords;
 		}
 	}
-	result = (int)0x8080001a;
+	result = APPMGR_ERROR_INVALID_SELF;
 	if (size == 0)
 		goto freeRecords;
 	selectedOffset = 0;
@@ -748,10 +749,10 @@ static __attribute__((noinline, noclone)) int appmgrRemoveDirectoryFiles(const c
 
 	filePath = appmgrAllocSaveDataHeapMemory(513);
 	if (filePath == NULL)
-		return (int)0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	for (;;) {
 		if (g_appmgrRemoveTreeCancelled) {
-			result = (int)0x808000a1;
+			result = APPMGR_ERROR_REMOVE_TREE_CANCELLED;
 			break;
 		}
 		result = appmgrListDirectoryFiles(path, &count, names, capacity);
@@ -764,7 +765,7 @@ static __attribute__((noinline, noclone)) int appmgrRemoveDirectoryFiles(const c
 		index = 0;
 		do {
 			if (strnlen(names[index], 512) + length + 1 > 512) {
-				result = (int)0x808000a2;
+				result = APPMGR_ERROR_REMOVE_TREE_PATH_TOO_LONG;
 				goto out;
 			}
 			used = strnlen(path, 512);
@@ -824,7 +825,7 @@ static __attribute__((noinline, noclone)) int appmgrRemoveDirectoryTreeStep(char
 	}
 	for (;;) {
 		if (g_appmgrRemoveTreeCancelled) {
-			result = (int)0x808000a1;
+			result = APPMGR_ERROR_REMOVE_TREE_CANCELLED;
 			goto failed;
 		}
 		result = sceIoDread(directory, &entry);
@@ -839,7 +840,7 @@ static __attribute__((noinline, noclone)) int appmgrRemoveDirectoryTreeStep(char
 			nameLength = strnlen(entry.d_name, 512);
 			offset = *length + 1;
 			if (nameLength + offset > 512) {
-				result = (int)0x808000a2;
+				result = APPMGR_ERROR_REMOVE_TREE_PATH_TOO_LONG;
 				goto failed;
 			}
 			used = strnlen(path, 512);
@@ -891,24 +892,24 @@ int appmgrRemoveDirectoryTree(const char *path)
 	g_appmgrRemoveTreeCancelled = 0;
 	length = strnlen(path, 513);
 	if (length > 512)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	names = appmgrAllocSaveDataHeapMemory(32 * 256);
 	if (names == NULL)
-		return (int)0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	walkPath = appmgrAllocSaveDataHeapMemory(513);
 	if (walkPath == NULL) {
 		appmgrFreeSaveDataHeapMemory(names);
-		return (int)0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	}
 	memset(walkPath, 0, 513);
 	strncpy(walkPath, path, 512);
 	for (;;) {
 		if (depth > 255) {
-			error = (int)0x808000a3;
+			error = APPMGR_ERROR_REMOVE_TREE_DEPTH;
 			break;
 		}
 		if (g_appmgrRemoveTreeCancelled) {
-			error = (int)0x808000a1;
+			error = APPMGR_ERROR_REMOVE_TREE_CANCELLED;
 			break;
 		}
 		if ((unsigned int)(appmgrRemoveDirectoryTreeStep(walkPath, &length, names,
@@ -949,10 +950,10 @@ SceUID appmgrOpenTemporaryCopy(const char *path, int flags, void *copyBuffer,
 	int result, received, written;
 
 	if (path == NULL || strnlen(path, 291) > 290)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	temporaryPath = appmgrAllocSaveDataHeapMemory(292);
 	if (temporaryPath == NULL)
-		return (int)0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	snprintf(temporaryPath, 292, "%s%s", path, "_");
 	destination = sceIoOpen(temporaryPath, 0x603, 6);
 	result = destination;
@@ -962,14 +963,14 @@ SceUID appmgrOpenTemporaryCopy(const char *path, int flags, void *copyBuffer,
 		goto reopen;
 	source = sceIoOpen(path, 1, 0);
 	result = source;
-	if (source == (int)0x80010002) {
+	if (source == SCE_ERROR_ERRNO_ENOENT) {
 		result = 0;
 		goto freePath;
 	}
 	if (source < 0)
 		goto freePath;
 	if (capacity > 32768) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto copyFailed;
 	}
 	result = sceIoGetstatByFd(source, &stat);
@@ -986,13 +987,13 @@ SceUID appmgrOpenTemporaryCopy(const char *path, int flags, void *copyBuffer,
 		if (written < 0)
 			goto copyFailed;
 		if (written != received) {
-			result = (int)0x808000a4;
+			result = APPMGR_ERROR_TEMP_COPY_FAILED;
 			goto copyFailed;
 		}
 		copied += received;
 	}
 	if (copied != stat.st_size) {
-		result = (int)0x808000a4;
+		result = APPMGR_ERROR_TEMP_COPY_FAILED;
 		goto copyFailed;
 	}
 	sceIoClose(source);
@@ -1025,18 +1026,18 @@ int appmgrReplaceFile(const char *temporaryPath, const char *path)
 
 	if (temporaryPath == NULL || strnlen(temporaryPath, 292) >= 292 ||
 	    path == NULL || strnlen(path, 291) > 290)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	result = sceIoGetstat(temporaryPath, &stat);
 	if (result < 0)
 		return result;
 	backupPath = appmgrAllocSaveDataHeapMemory(292);
 	if (backupPath == NULL)
-		return (int)0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	snprintf(backupPath, 292, "%s%s", path, "__");
 	result = sceIoRemove(backupPath);
-	if (result == 0 || result == (int)0x80010002) {
+	if (result == 0 || result == SCE_ERROR_ERRNO_ENOENT) {
 		result = sceIoRename(path, backupPath);
-		if (result == 0 || result == (int)0x80010002) {
+		if (result == 0 || result == SCE_ERROR_ERRNO_ENOENT) {
 			result = sceIoRename(temporaryPath, path);
 			if (result < 0)
 				sceIoRename(backupPath, path);

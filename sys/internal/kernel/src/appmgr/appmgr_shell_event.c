@@ -10,6 +10,7 @@
 #include <appmgr/appmgr.h>
 #include "appmgr_device.h"
 #include "appmgr_core_internal.h"
+#include <appmgr.h>
 
 extern SceUID g_appmgrMainMutex;
 extern SceUID g_appmgrMainMutexOwner;
@@ -60,7 +61,7 @@ int appmgrRemoveShellEventAtIndex(int index)
 	int position;
 
 	if (count == 0)
-		return (int)0x80802015;
+		return APPMGR_ERROR_QUEUE_EMPTY;
 	if (count == 1) {
 		g_appmgrShellEventQueue.count = 0;
 		return 0;
@@ -301,7 +302,7 @@ int _shellEventQueuePush(const AppmgrShellEvent *event)
 		return 0;
 	}
 	if (g_appmgrShellEventQueue.count == 180)
-		return (int)0x80802014;
+		return APPMGR_ERROR_QUEUE_FULL;
 	g_appmgrShellEventQueue.events[g_appmgrShellEventQueue.writeIndex] = *event;
 	++g_appmgrShellEventQueue.count;
 	g_appmgrShellEventQueue.writeIndex =
@@ -1070,7 +1071,7 @@ int sceAppMgrReceiveShellEventNum(void)
 
 denied:
 	sceSyscallLeave(syscall);
-	return (int)0x8080201f;
+	return (int)SCE_APPMGR_ERROR_NOEXEC;
 }
 
 int sceAppMgrReceiveShellEvent(AppmgrShellEvent *event)
@@ -1096,7 +1097,7 @@ int sceAppMgrReceiveShellEvent(AppmgrShellEvent *event)
 		goto denied;
 	if (!event) {
 		sceSyscallLeave(syscall);
-		return (int)0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	lockResult = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (lockResult != 0) {
@@ -1120,7 +1121,7 @@ int sceAppMgrReceiveShellEvent(AppmgrShellEvent *event)
 		result = 0;
 		--g_appmgrShellEventQueue.count;
 	} else {
-		result = (int)0x80802015;
+		result = APPMGR_ERROR_QUEUE_EMPTY;
 	}
 	mutex = g_appmgrMainMutex;
 	g_appmgrMainMutexOwner = -1;
@@ -1143,7 +1144,7 @@ int sceAppMgrReceiveShellEvent(AppmgrShellEvent *event)
 
 denied:
 	sceSyscallLeave(syscall);
-	return (int)0x8080201f;
+	return (int)SCE_APPMGR_ERROR_NOEXEC;
 }
 
 int sceAppMgrCheckAppLaunchLimitToAvoidQueueOverflow(void)
@@ -1186,5 +1187,5 @@ int sceAppMgrCheckAppLaunchLimitToAvoidQueueOverflow(void)
 		if (app->appId != -1 && app->state != 0x800)
 			++count;
 	}
-	return count <= 18 ? 0 : (int)0x80802026;
+	return count <= 18 ? 0 : APPMGR_ERROR_LAUNCH_LIMIT;
 }

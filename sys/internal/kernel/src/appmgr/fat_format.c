@@ -10,6 +10,7 @@
 #include <string.h>
 #include <stddef.h>
 #include "../../../usermode/src/fsutil/partition.h"
+#include <sceerror.h>
 
 /* Compressed Unicode uppercase mapping. 0xffff followed by a count skips
  * unchanged code points; the final 0xffff maps U+FFFF itself. */
@@ -471,7 +472,7 @@ int appmgrPrepareFat32RootCluster(AppmgrFatFormatContext *context)
 	int result;
 
 	if (context->clusterCount == 0)
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	limit = context->clusterCount + 2;
 	writeAlignment = context->writeAlignment;
 	arguments = context->arguments;
@@ -851,7 +852,7 @@ int appmgrPrepareExfatBootRegion(AppmgrFatFormatArguments *arguments,
 	uint32_t clearSize, checksum = 0, coveredBytes, index;
 
 	if (arguments->bufferSize < 12 * sectorSize)
-		return (int)0x8001001c;
+		return SCE_ERROR_ERRNO_ENOSPC;
 	sector = (uint8_t *)arguments->buffer + sectorSize;
 	/* The eight extended sectors precede the OEM and reserved sectors. */
 	INITIALIZE_EXFAT_EXTENDED_SECTOR();
@@ -967,7 +968,7 @@ int _prepare_FAT32_area(AppmgrFatFormatContext *context)
 	uint8_t *fat;
 
 	if (fatOffset + context->fatCount * fatSize > arguments->bufferSize)
-		return (int)0x8001001c;
+		return SCE_ERROR_ERRNO_ENOSPC;
 	copies = context->fatCount;
 	while (copies != 0) {
 		fat = (uint8_t *)context->arguments->buffer + fatOffset;
@@ -1167,14 +1168,14 @@ int appmgrConfigureFatFormat(AppmgrFatFormatContext *context, int index,
 		sceKernelPrintfLevel(1, "%s: invalid sector_size(%u)\n",
 			"_check_format_type", sectorSize);
 #endif
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	if (clusterSize == 0) {
 #if FW_DEBUG
 		sceKernelPrintfLevel(1, "%s: invalid cluster_size(%u)\n",
 			"_check_format_type", clusterSize);
 #endif
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	if (clusterSize % sectorSize != 0) {
 #if FW_DEBUG
@@ -1182,7 +1183,7 @@ int appmgrConfigureFatFormat(AppmgrFatFormatContext *context, int index,
 			"%s: cluster_size(%u) isn't aligned for sector_size(%u)\n",
 			"_check_format_type", clusterSize, sectorSize);
 #endif
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	if (clusterSize > (requestedType <= 4 ?
 		fatMaxClusterSizes[requestedType] : 0)) {
@@ -1190,7 +1191,7 @@ int appmgrConfigureFatFormat(AppmgrFatFormatContext *context, int index,
 		sceKernelPrintfLevel(1, "%s: cluster_size(%u) is too large\n",
 			"_check_format_type", clusterSize);
 #endif
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	if (requestedType == 0) {
 		count = _fat32_cluster_count(volumeSize, clusterSize, sectorSize,
@@ -1206,7 +1207,7 @@ int appmgrConfigureFatFormat(AppmgrFatFormatContext *context, int index,
 				count = _fat12_cluster_count(volumeSize, clusterSize,
 					sectorSize, startLba, alignment, alignment);
 				if (count == 0)
-					return (int)0x80010016;
+					return SCE_ERROR_ERRNO_EINVAL;
 				requestedType = 1;
 			}
 		}
@@ -1229,10 +1230,10 @@ int appmgrConfigureFatFormat(AppmgrFatFormatContext *context, int index,
 				startLba, alignment, alignment);
 			break;
 		default:
-			return (int)0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 		if (count == 0)
-			return (int)0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 	}
 #if FW_DEBUG
 	alignment = context->writeAlignment;
@@ -1472,7 +1473,7 @@ int initialize_FAT32(AppmgrFatFormatContext *context)
 	int cleared, result;
 
 	if (copies == 0)
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	fatSize = context->fatSectors * sectorSize;
 	fatOffset = (uint32_t)(context->reservedSectors * sectorSize);
 	do {
@@ -1902,7 +1903,7 @@ static inline int _check_buffer_alignment(AppmgrFatFormatArguments *arguments,
 	unsigned int bufferSize, remainder;
 
 	if (buffer == NULL)
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 #if FW_DEBUG
 	if ((uintptr_t)buffer % sectorSize != 0)
 		sceKernelPrintfLevel(1,
@@ -1916,7 +1917,7 @@ static inline int _check_buffer_alignment(AppmgrFatFormatArguments *arguments,
 			"%s: buffer_size(%u) < sector_size(%u)\n",
 			__func__, bufferSize, sectorSize);
 #endif
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	remainder = bufferSize % sectorSize;
 	if (remainder != 0) {
@@ -1975,11 +1976,11 @@ static inline int _prepare_partition_table(AppmgrFatFormatContext *context)
 	default:
 		sceKernelPrintfLevel(1, "%s: unsupported request_type(%d)\n",
 			__func__, type);
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 #else
 	if (type - 1 > 3)
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	systemId = fatPartitionSystemIds[type - 1];
 #endif
 	result = _fs_util_prepare_mbr(arguments->deviceName, systemId, mbr,
@@ -2103,7 +2104,7 @@ int _check_arguments(AppmgrFatFormatArguments *arguments,
 	sectorSize = context->bytesPerSector;
 	volumeSize = arguments->volumeSize;
 	if (volumeSize % sectorSize != 0) {
-		result = (int)0x80010016;
+		result = SCE_ERROR_ERRNO_EINVAL;
 #if FW_DEBUG
 		sceKernelPrintfLevel(1,
 			"%s: request volume_size[%#llx] isn't aligned with sector_size[%#x]\n",
@@ -2112,7 +2113,7 @@ int _check_arguments(AppmgrFatFormatArguments *arguments,
 		goto close_failed;
 	}
 	if (deviceSize < volumeSize) {
-		result = (int)0x8001001c;
+		result = SCE_ERROR_ERRNO_ENOSPC;
 #if FW_DEBUG
 		sceKernelPrintfLevel(1, "%s: request volume_size[%#llx] > device_size[%#llx]\n",
 			__func__, volumeSize, deviceSize);
@@ -2143,14 +2144,14 @@ int _check_arguments(AppmgrFatFormatArguments *arguments,
 						arguments->clusterSize, sectorSize,
 						writeAlignment / sectorSize, writeAlignment);
 					if (arguments->type == 0)
-						result = (int)0x80010016;
+						result = SCE_ERROR_ERRNO_EINVAL;
 				}
 			}
 		}
 	}
 	if (wholeDevice) {
 		if (arguments->initialImageSize != 0 && arguments->initialImageSize != 512) {
-			result = (int)0x80010016;
+			result = SCE_ERROR_ERRNO_EINVAL;
 #if FW_DEBUG
 			sceKernelPrintfLevel(1, "%s: invalid initial_image_size[%#x]\n",
 				__func__, arguments->initialImageSize);
@@ -2474,7 +2475,7 @@ static inline int _prepare_exfat_root_directory(AppmgrFatFormatContext *context)
 			"%s: buffer_size(%d) is too small, please use larger buffer\n",
 			__func__, arguments->bufferSize);
 #endif
-		return (int)0x8001001c;
+		return SCE_ERROR_ERRNO_ENOSPC;
 	}
 	rootOffset = (uint32_t)dataOffset +
 		arguments->clusterSize * (context->rootCluster - 2);
@@ -2539,7 +2540,7 @@ static inline int _prepare_PBR(AppmgrFatFormatContext *context)
 #if FW_DEBUG
 	sceKernelPrintfLevel(1, "%s: unsupported type(%d)\n", __func__, type);
 #endif
-	return (int)0x80010086;
+	return SCE_ERROR_ERRNO_ENOTSUP;
 }
 
 static inline int _prepare_image(AppmgrFatFormatContext *context)
@@ -2568,7 +2569,7 @@ static inline int _prepare_image(AppmgrFatFormatContext *context)
 		copies = context->fatCount;
 		fatOffset = context->reservedSectors * context->bytesPerSector;
 		if (copies * fatSize + fatOffset > context->arguments->bufferSize) {
-			result = (int)0x8001001c;
+			result = SCE_ERROR_ERRNO_ENOSPC;
 			break;
 		}
 		fat = (unsigned char *)context->arguments->buffer + fatOffset;
@@ -2585,7 +2586,7 @@ static inline int _prepare_image(AppmgrFatFormatContext *context)
 			context->fatSectors * context->fatCount) *
 			(uint64_t)context->bytesPerSector;
 		if (context->arguments->bufferSize < dataOffset + rootSize) {
-			result = (int)0x8001001c;
+			result = SCE_ERROR_ERRNO_ENOSPC;
 			break;
 		}
 		memset((unsigned char *)context->arguments->buffer + dataOffset,
@@ -2596,7 +2597,7 @@ static inline int _prepare_image(AppmgrFatFormatContext *context)
 		rootSize = arguments->clusterSize;
 		dataOffset = appmgrFatClusterDataOffset(context);
 		if (arguments->bufferSize < dataOffset + rootSize) {
-			result = (int)0x8001001c;
+			result = SCE_ERROR_ERRNO_ENOSPC;
 			break;
 		}
 		memset((unsigned char *)arguments->buffer + dataOffset, 0,
@@ -2610,7 +2611,7 @@ static inline int _prepare_image(AppmgrFatFormatContext *context)
 		backupOffset = rootSize * boot->fat32.backupBootSector;
 		if (infoOffset + backupOffset + rootSize >
 		    context->arguments->bufferSize) {
-			result = (int)0x8001001c;
+			result = SCE_ERROR_ERRNO_ENOSPC;
 			break;
 		}
 		buffer = (unsigned char *)boot + infoOffset;
@@ -2620,7 +2621,7 @@ static inline int _prepare_image(AppmgrFatFormatContext *context)
 		rootSize = context->bytesPerSector;
 		backupOffset = rootSize * boot->fat32.backupBootSector;
 		if (backupOffset + rootSize > context->arguments->bufferSize) {
-			result = (int)0x8001001c;
+			result = SCE_ERROR_ERRNO_ENOSPC;
 			break;
 		}
 		memcpy((unsigned char *)boot + backupOffset, boot, rootSize);
@@ -2633,7 +2634,7 @@ static inline int _prepare_image(AppmgrFatFormatContext *context)
 		dataOffset = appmgrFatClusterDataOffset(context);
 		if (arguments->bufferSize < dataOffset +
 		    appmgrGetFatInitialAllocationSize(context, 1)) {
-			result = (int)0x8001001c;
+			result = SCE_ERROR_ERRNO_ENOSPC;
 			break;
 		}
 		if (context->bitmapCluster1)
@@ -2656,7 +2657,7 @@ static inline int _prepare_image(AppmgrFatFormatContext *context)
 			break;
 		rootSize = 24 * context->bytesPerSector;
 		if (rootSize > context->arguments->bufferSize) {
-			result = (int)0x8001001c;
+			result = SCE_ERROR_ERRNO_ENOSPC;
 			break;
 		}
 		rootSize >>= 1;
@@ -2664,7 +2665,7 @@ static inline int _prepare_image(AppmgrFatFormatContext *context)
 		memcpy(buffer + rootSize, buffer, rootSize);
 		return 0;
 	default:
-		result = (int)0x80010016;
+		result = SCE_ERROR_ERRNO_EINVAL;
 		break;
 	}
 failed:
@@ -2866,7 +2867,7 @@ static inline int _write_exfat_root_directory(AppmgrFatFormatContext *context)
 		sceKernelPrintfLevel(1, "%s: unexpected bitmap_cluster_1\n",
 			__func__);
 #endif
-		return (int)0x80010030;
+		return SCE_ERROR_ERRNO_EUNSUP;
 	}
 	clusterSize = arguments->clusterSize;
 	initialUnused = context->firstUnusedCluster;
@@ -2895,7 +2896,7 @@ static inline int _write_exfat_root_directory(AppmgrFatFormatContext *context)
 			"_initialize_allocation_bitmap", bufferSize - bufferOffset,
 			headerSize);
 #endif
-		result = (int)0x8001000c;
+		result = SCE_ERROR_ERRNO_ENOMEM;
 		goto update;
 	}
 	memset(buffer, 0, headerSize);
@@ -3126,7 +3127,7 @@ static inline int _write_after_PBR(AppmgrFatFormatContext *context)
 			return result;
 		return appmgrFatWriteExfatBootRegions(context);
 	default:
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 }
 
@@ -3148,7 +3149,7 @@ static inline int _format_partition(AppmgrFatFormatContext *context)
 			context->arguments->initialImageSize += imageSize +
 				appmgrGetFatInitialAllocationSize(context, 1);
 		else {
-			result = (int)0x80010016;
+			result = SCE_ERROR_ERRNO_EINVAL;
 #if FW_DEBUG
 			sceKernelPrintfLevel(1,
 				"%s: _calculate_image_size failed[%#x]\n",
@@ -3342,9 +3343,9 @@ int FatFormat(AppmgrFatFormatArguments *arguments)
 	if (!imageSize) {
 #if FW_DEBUG
 		sceKernelPrintfLevel(1, "%s: _add_initial_image_size(%d) failed[%#x]\n",
-			__func__, 1, (int)0x80010016);
+			__func__, 1, SCE_ERROR_ERRNO_EINVAL);
 #endif
-		result = (int)0x80010016;
+		result = SCE_ERROR_ERRNO_EINVAL;
 		goto cleanup;
 	}
 	context.arguments->initialImageSize += imageSize +
@@ -3357,9 +3358,9 @@ int FatFormat(AppmgrFatFormatArguments *arguments)
 #if FW_DEBUG
 			sceKernelPrintfLevel(1,
 				"%s: _add_initial_image_size(%d) failed[%#x]\n",
-				__func__, 2, (int)0x80010016);
+				__func__, 2, SCE_ERROR_ERRNO_EINVAL);
 #endif
-			result = (int)0x80010016;
+			result = SCE_ERROR_ERRNO_EINVAL;
 			goto cleanup;
 		}
 		context.arguments->initialImageSize += imageSize +
@@ -3387,7 +3388,7 @@ int FatFormat(AppmgrFatFormatArguments *arguments)
 format_partition:
 	result = _format_partition(&context);
 	if (result == 0 && context.alternate.startLba != 0) {
-		result = (int)0x80010030;
+		result = SCE_ERROR_ERRNO_EUNSUP;
 #if FW_DEBUG
 		sceKernelPrintfLevel(1, "%s: index(%d) isn't supported yet\n",
 			"_format_partition_n", 2);

@@ -19,6 +19,7 @@
 #include <processmgr/processmgr.h>
 #include <processmgr/process_info.h>
 #include <processmgr/process_budget.h>
+#include <appmgr/appmgr.h>
 
 extern SceUID g_appmgrMainMutex;
 extern SceUID g_appmgrMainMutexOwner;
@@ -127,7 +128,7 @@ static inline int _sceAppMgrSendSysOrientation(int orientation)
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (!app) {
 		SERVICE_MAIN_UNLOCK(1145);
-		return 0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	app->systemOrientation = orientation;
 	SERVICE_MAIN_UNLOCK(1151);
@@ -201,11 +202,11 @@ int sceAppMgrGetNameById(SceUID pid, char *appName)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscall);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (!appName) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -234,7 +235,7 @@ int sceAppMgrGetNameById(SceUID pid, char *appName)
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802002;
+		return SCE_APPMGR_ERROR_PARAM;
 	}
 	strncpy(appName, app->process.appName, 32);
 	g_appmgrMainMutexOwner = -1;
@@ -303,7 +304,7 @@ int sceAppMgrGetAppIdByAppId(int appId)
 
 denied:
 	sceSyscallLeave(syscall);
-	return 0x8080201f;
+	return SCE_APPMGR_ERROR_NOEXEC;
 }
 
 int sceAppMgrGetIdByName(SceUID *pid, const char *appName)
@@ -315,11 +316,11 @@ int sceAppMgrGetIdByName(SceUID *pid, const char *appName)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscall);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (appName == NULL || pid == NULL) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -338,7 +339,7 @@ int sceAppMgrGetIdByName(SceUID *pid, const char *appName)
 		status = 0;
 		*pid = app->process.processId;
 	} else {
-		status = 0x80802012;
+		status = APPMGR_ERROR_NOT_FOUND;
 		*pid = -1;
 	}
 	g_appmgrMainMutexOwner = -1;
@@ -363,7 +364,7 @@ int SceAppMgrForDriver_DC13160A(SceUID pid, struct SceAppMgrAppStatus *status)
 	struct AppState *app;
 
 	if (status == NULL)
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	app = appmgrFindSpecialApp(g_appmgrAppStates, pid);
 	if (app == NULL)
 		return SCE_APPMGR_ERROR_PARAM;
@@ -414,7 +415,7 @@ SceUID sceAppMgrGetProcessIdByAppIdForShell(SceInt32 appId)
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	pid = app->process.processId;
 	if (pid == -1)
@@ -436,7 +437,7 @@ SceUID sceAppMgrGetProcessIdByAppIdForShell(SceInt32 appId)
 
 denied:
 	sceSyscallLeave(syscall);
-	return 0x8080201f;
+	return SCE_APPMGR_ERROR_NOEXEC;
 }
 
 int sceAppMgrGetStatusById(SceUID id, void *appStatus)
@@ -448,11 +449,11 @@ int sceAppMgrGetStatusById(SceUID id, void *appStatus)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscall);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (appStatus == NULL) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -481,7 +482,7 @@ int sceAppMgrGetStatusById(SceUID id, void *appStatus)
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	statusResult = _appListGetAppStatus(app, appStatus);
 	g_appmgrMainMutexOwner = -1;
@@ -509,11 +510,11 @@ int sceAppMgrGetStatusByAppId(int appId, void *appStatus)
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscall);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (appStatus == NULL) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -542,7 +543,7 @@ int sceAppMgrGetStatusByAppId(int appId, void *appStatus)
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	statusResult = _appListGetAppStatus(app, appStatus);
 	g_appmgrMainMutexOwner = -1;
@@ -570,11 +571,11 @@ int sceAppMgrGetStatusByName(const char *appName, void *appStatus)
 
 	if (!sceSblACMgrIsSystemProgram(0) && appName != NULL) {
 		sceSyscallLeave(syscall);
-		return 0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	if (appStatus == NULL) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -603,7 +604,7 @@ int sceAppMgrGetStatusByName(const char *appName, void *appStatus)
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	statusResult = _appListGetAppStatus(app, appStatus);
 	g_appmgrMainMutexOwner = -1;
@@ -632,11 +633,11 @@ SceInt32 sceAppMgrGetAppInfo(const char *appName, SceAppMgrAppState *output)
 
 	if (!SceSblACMgrForDriver_6C5AB07F(0)) {
 		sceSyscallLeave(syscall);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (info == NULL) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -665,7 +666,7 @@ SceInt32 sceAppMgrGetAppInfo(const char *appName, SceAppMgrAppState *output)
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	memset(info, 0, sizeof(*info));
 	mutex = g_appmgrMainMutex;
@@ -696,11 +697,11 @@ int sceAppMgrGetFgAppInfo(void *output)
 
 	if (!SceSblACMgrForDriver_6C5AB07F(0)) {
 		sceSyscallLeave(syscall);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (info == NULL) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -729,7 +730,7 @@ int sceAppMgrGetFgAppInfo(void *output)
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	app = appmgrFindAppByName(g_appmgrAppStates,
 				app->process.content.foregroundLookupName);
@@ -747,7 +748,7 @@ int sceAppMgrGetFgAppInfo(void *output)
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	memset(info, 0, sizeof(*info));
 	mutex = g_appmgrMainMutex;
@@ -781,7 +782,7 @@ int sceAppMgrSendLiveBoardMode(int mode)
 	memset(&event, 0, sizeof(event));
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscall);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -810,7 +811,7 @@ int sceAppMgrSendLiveBoardMode(int mode)
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	}
 	app = appmgrFindAppByProcessId(g_appmgrAppStates,
 				     sceKernelGetProcessId());
@@ -828,7 +829,7 @@ int sceAppMgrSendLiveBoardMode(int mode)
 #endif
 		}
 		/* Sony returns here without restoring the syscall state. */
-		return 0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	shellPid = shell->process.processId;
 	g_appmgrMainMutexOwner = -1;
@@ -849,7 +850,7 @@ int sceAppMgrSendLiveBoardMode(int mode)
 		event.systemEvent = 0x10000102;
 	} else {
 		sceSyscallLeave(syscall);
-		return 0x80802002;
+		return SCE_APPMGR_ERROR_PARAM;
 	}
 	callerPid = sceKernelGetProcessId();
 	__builtin_memcpy(event.data.reserved, &callerPid, sizeof(callerPid));
@@ -904,7 +905,7 @@ int sceAppMgrNotifyLiveBoardModeForShell(int appId, int mode)
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	memset(&event, 0, sizeof(event));
 	if (mode == 0) {
@@ -925,7 +926,7 @@ int sceAppMgrNotifyLiveBoardModeForShell(int appId, int mode)
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802002;
+		return SCE_APPMGR_ERROR_PARAM;
 	}
 	eventResult = _appListPushEvent(app, &event);
 	g_appmgrMainMutexOwner = -1;
@@ -945,7 +946,7 @@ int sceAppMgrNotifyLiveBoardModeForShell(int appId, int mode)
 
 denied:
 	sceSyscallLeave(syscall);
-	return 0x8080201c;
+	return SCE_APP_MGR_ERROR_PERMISSION;
 }
 
 /* The plane a capture reads: the shell's and the game's are the second one. */
@@ -998,12 +999,12 @@ static inline int checkProcFrameBuf(SceUID pid, int plane)
 	if (result != 0)
 		return result;
 	if (info.size < sizeof(info))
-		return 0x80802001;
+		return APPMGR_ERROR_INVALID_SIZE;
 	if (info.framebuf.size != 0) {
 		if (info.framebuf.size < sizeof(info.framebuf))
-			return 0x80802001;
+			return APPMGR_ERROR_INVALID_SIZE;
 		if (info.framebuf.width > 960 || info.framebuf.height > 544)
-			return 0x80802029;
+			return APPMGR_ERROR_INVALID_FRAMEBUF_DIM;
 	}
 	return 0;
 }
@@ -1072,7 +1073,7 @@ int sceAppMgrGetBudgetInfo(SceKernelBudgetInfo *info)
 	}
 	if (info == NULL) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	SERVICE_MAIN_LOCK(691);
 	if (isShellProcess()) {
@@ -1101,12 +1102,12 @@ int sceAppMgrGetBudgetInfo(SceKernelBudgetInfo *info)
 			SERVICE_MAIN_UNLOCK(707);
 #endif
 			sceSyscallLeave(syscall);
-			return 0x80802012;
+			return APPMGR_ERROR_NOT_FOUND;
 		}
 		if (app->launchInfo.budgetType != 0) {
 			SERVICE_MAIN_UNLOCK(714);
 			sceSyscallLeave(syscall);
-			return 0x8080201c;
+			return SCE_APP_MGR_ERROR_PERMISSION;
 		}
 		result = sceKernelGetBudgetInfo(app->process.budgetId, info);
 	}
@@ -1123,7 +1124,7 @@ int sceAppMgrIsCameraActive(SceUID pid, int *devices)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscall);
-		return 0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscall);
@@ -1134,7 +1135,7 @@ int sceAppMgrIsCameraActive(SceUID pid, int *devices)
 	if (app == NULL) {
 		SERVICE_MAIN_UNLOCK(747);
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	result = SceCameraForDriver_EB1CC2CA(app->process.processId, devices);
 	SERVICE_MAIN_UNLOCK(754);
@@ -1150,18 +1151,18 @@ int sceAppMgrSetInfobarState(int visibility, int color, int transparency)
 
 	if (visibility > 1 || color > 1 || transparency > 1) {
 		sceSyscallLeave(syscall);
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	if (visibility < 0 || color < 0 || transparency < 0) {
 		sceSyscallLeave(syscall);
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	SERVICE_MAIN_LOCK(772);
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, -2);
 	if (app == NULL) {
 		SERVICE_MAIN_UNLOCK(776);
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	app->appInfobar.visibility = visibility;
 	app->appInfobar.color = color;
@@ -1178,18 +1179,18 @@ int sceAppMgrSetInfobarStateForCommonDialog(int visibility, int color, int trans
 
 	if (visibility > 2 || color > 1 || transparency > 1) {
 		sceSyscallLeave(syscall);
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	if (visibility < 0 || color < 0 || transparency < 0) {
 		sceSyscallLeave(syscall);
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	SERVICE_MAIN_LOCK(803);
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, -2);
 	if (app == NULL) {
 		SERVICE_MAIN_UNLOCK(807);
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	app->commonDialogInfobar.visibility = visibility;
 	app->commonDialogInfobar.color = color;
@@ -1207,22 +1208,22 @@ int sceAppMgrSetInfobarStateForShellByAppId(int appId, int visibility, int color
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscall);
-		return 0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	if (visibility > 2 || color > 1 || transparency > 1) {
 		sceSyscallLeave(syscall);
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	if (visibility < 0 || color < 0 || transparency < 0) {
 		sceSyscallLeave(syscall);
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	SERVICE_MAIN_LOCK(838);
 	app = appmgrFindAppById(appId);
 	if (app == NULL) {
 		SERVICE_MAIN_UNLOCK(842);
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	app->shellInfobar.visibility = visibility;
 	app->shellInfobar.color = color;
@@ -1241,11 +1242,11 @@ int sceAppMgrGetPidListForShell(SceUID *pidList, unsigned int count)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscall);
-		return 0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	if (pidList == NULL) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	SERVICE_MAIN_LOCK(871);
 	found = 0;
@@ -1300,16 +1301,16 @@ int sceAppMgrGetRawPathOfApp0ByAppIdForShell(int appId, char path[292])
 
 	if (!SceSblACMgrForDriver_991FDC15(0)) {
 		sceSyscallLeave(syscall);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	app = appmgrGetShellApp();
 	if (!app || app->process.processId != sceKernelGetProcessId()) {
 		sceSyscallLeave(syscall);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (!path) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -1338,7 +1339,7 @@ int sceAppMgrGetRawPathOfApp0ByAppIdForShell(int appId, char path[292])
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 #if FW_DEBUG
 	g_appmgrMainMutexOwner = -1;
@@ -1371,16 +1372,16 @@ int sceAppMgrGetRawPathOfApp0ByPidForShell(SceUID pid, char *path)
 
 	if (!SceSblACMgrForDriver_991FDC15(0)) {
 		sceSyscallLeave(syscall);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	app = appmgrGetShellApp();
 	if (!app || app->process.processId != sceKernelGetProcessId()) {
 		sceSyscallLeave(syscall);
-		return 0x8080201f;
+		return SCE_APPMGR_ERROR_NOEXEC;
 	}
 	if (!path) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	if (result != 0) {
@@ -1409,7 +1410,7 @@ int sceAppMgrGetRawPathOfApp0ByPidForShell(SceUID pid, char *path)
 #endif
 		}
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 	if (result != 0) {
@@ -1462,16 +1463,16 @@ SceInt32 _sceAppMgrGetAppState(SceAppMgrAppState *appState, SceUInt32 sizeofSceA
 #else
 	if (buildVersion > 0x3650011 || sizeofSceAppMgrAppState != sizeof(*appState))
 #endif
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	if (appState == NULL)
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	syscall = sceSyscallEnter();
 	SERVICE_MAIN_LOCK(1049);
 	app = appmgrFindCurrentApp(g_appmgrAppStates);
 	if (app == NULL) {
 		SERVICE_MAIN_UNLOCK(1053);
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	memset(appState, 0, sizeof(*appState));
 	count = app->pendingNpMessage != 0;
@@ -1548,7 +1549,7 @@ int sceAppMgrSetShellScreenOrientation(int orientation)
 
 	if ((unsigned int)(orientation - 1) > 3) {
 		sceSyscallLeave(syscall);
-		return 0x80802002;
+		return SCE_APPMGR_ERROR_PARAM;
 	}
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		sceSyscallLeave(syscall);
@@ -1573,11 +1574,11 @@ int sceAppMgrSetRecommendedScreenOrientationForShell(int orientation)
 
 	if ((unsigned int)(orientation - 1) > 3) {
 		sceSyscallLeave(syscall);
-		return 0x80802002;
+		return SCE_APPMGR_ERROR_PARAM;
 	}
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscall);
-		return 0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	SERVICE_MAIN_LOCK(1204);
 	_deviceSetRecommendedScreenOrientation(orientation);
@@ -1613,7 +1614,7 @@ int sceAppMgrGetRecommendedScreenOrientation(int *orientation)
 	}
 	if (orientation == NULL) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	SERVICE_MAIN_LOCK(1255);
 	*orientation = _deviceGetAppMgrState()->recommendedScreenOrientation;
@@ -1635,7 +1636,7 @@ int sceAppMgrSetRecommendedScreenOrientationActivated(int activated)
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
 		SERVICE_MAIN_UNLOCK(1279);
-		return 0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	app->recommendedOrientationActivated = activated;
 	SERVICE_MAIN_UNLOCK(1285);
@@ -1653,11 +1654,11 @@ int sceAppMgrGetRunningAppIdListForShell(SceInt32 *appIds, unsigned int count)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscall);
-		return 0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	if (appIds == NULL) {
 		sceSyscallLeave(syscall);
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	SERVICE_MAIN_LOCK(1321);
 	found = 0;
@@ -1688,14 +1689,14 @@ int sceAppMgrSetNetworkDisconnectionWarningDialogState(SceBool enable, const voi
 
 	if (optParam != NULL) {
 		sceSyscallLeave(syscall);
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	SERVICE_MAIN_LOCK(1351);
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, -2);
 	if (app == NULL) {
 		SERVICE_MAIN_UNLOCK(1355);
 		sceSyscallLeave(syscall);
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	app->networkDisconnectionWarningDialogEnabled = enable;
 	memset(&request, 0, sizeof(request));

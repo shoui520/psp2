@@ -3,6 +3,15 @@
 
 #include <scetypes.h>
 
+/* SceSharedFb errors (names inferred from sharedfb.c; no SDK header names them) */
+#define SCE_SHARED_FB_ERROR_ALREADY_CREATED	(-2145386494)	/* 0x80200002 */
+#define SCE_SHARED_FB_ERROR_TOO_MANY_CLIENTS	(-2145386493)	/* 0x80200003 */
+#define SCE_SHARED_FB_ERROR_INVALID_ID		(-2145386492)	/* 0x80200004 */
+#define SCE_SHARED_FB_ERROR_NOT_RENDERING	(-2145386491)	/* 0x80200005 */
+#define SCE_SHARED_FB_ERROR_UPDATE_DONE		(-2145386490)	/* 0x80200006 */
+#define SCE_SHARED_FB_ERROR_INVALID_ARGUMENT	(-2145386489)	/* 0x80200007 */
+#define SCE_SHARED_FB_ERROR_INVALID_STATE	(-2145386488)	/* 0x80200008 */
+
 /*
  * A shared framebuffer's information, kept in its port: the framebuffer the creator allocated,
  * then the record sceSharedFbUpdateProcessBegin copies from its caller.

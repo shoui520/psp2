@@ -325,7 +325,7 @@ int _sceAppMgrProcTerminatedHandler(SceUID pid)
 		alreadyLocked = 1;
 	} else {
 		result = _appListFindAndLockAppByProcessId(pid, &app);
-		if (result == (int)0x80802012)
+		if (result == APPMGR_ERROR_NOT_FOUND)
 			return 0;
 #if FW_DEBUG
 		if (result != 0) {
@@ -503,7 +503,7 @@ int _sceAppMgrProcSuspendHandler(SceUID pid, int eventType,
 	(void)common;
 	if (eventType == 0x800) {
 		appmgrSaveSafeMemoryForProcess(pid);
-		if (_appListFindAndLockAppByProcessId(pid, &app) == (int)0x80802012)
+		if (_appListFindAndLockAppByProcessId(pid, &app) == APPMGR_ERROR_NOT_FOUND)
 			return 0;
 		appmgrUpdateSaveDataOnSuspend(pid, &app->process.content);
 		if ((app->process.content.contentFlags & 0x30) != 0) {
@@ -520,7 +520,7 @@ int _sceAppMgrProcSuspendHandler(SceUID pid, int eventType,
 		result = _appListUnlockApp(app);
 		PROCESS_SUSPEND_RESULT(result, 220);
 	} else if (eventType == 0x1000) {
-		if (_appListFindAndLockAppByProcessId(pid, &app) == (int)0x80802012)
+		if (_appListFindAndLockAppByProcessId(pid, &app) == APPMGR_ERROR_NOT_FOUND)
 			return 0;
 		result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 #if FW_DEBUG
@@ -668,7 +668,7 @@ int _sceAppMgrProcResumeHandler(SceUID pid, int eventType,
 	if (eventType == 0x10000) {
 		appmgrPrepareSafeMemoryForProcess(pid);
 	} else if (eventType == 0x40000) {
-		if (_appListFindAndLockAppByProcessId(pid, &app) == (int)0x80802012)
+		if (_appListFindAndLockAppByProcessId(pid, &app) == APPMGR_ERROR_NOT_FOUND)
 			return 0;
 		result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 #if FW_DEBUG
@@ -823,7 +823,7 @@ int _sceAppMgrProcExitHandler(SceUID pid, ProcEventParam *param, void *common)
 #endif
 	}
 	result = _appListFindAndLockAppByProcessId(pid, &app);
-	if (result == (int)0x80802012)
+	if (result == APPMGR_ERROR_NOT_FOUND)
 		return 0;
 	PROCESS_EXIT_RESULT(result, 92, "_sceAppMgrProcExitHandler");
 	appmgrResetSaveDataSlotCache(pid);
@@ -996,8 +996,8 @@ int _appmgrProcessSuspendProcess(struct AppState *app, int flags,
 		"_appmgrProcessSuspendProcess");
 	suspendResult = sceKernelSuspendProcess(app->process.processId, flags, NULL);
 	if (suspendResult != 0 &&
-	    ((unsigned int)suspendResult & ~8u) != 0x80029004 &&
-	    suspendResult != (int)0x80029001) {
+	    ((unsigned int)suspendResult & ~8u) != SCE_KERNEL_ERROR_INVALID_PROCESS_STATUS &&
+	    suspendResult != SCE_KERNEL_ERROR_INVALID_PID) {
 #if FW_DEBUG
 		PROCESS_EXIT_ASSERT(0, 709, "_appmgrProcessSuspendProcess");
 #else
@@ -1088,8 +1088,8 @@ int _suspendAppForDebugger(struct AppState *app,
 			suspendResult = sceKernelSuspendProcess(
 				app->process.processId, 0, NULL);
 			if (suspendResult != 0 &&
-			    ((SceUInt32)suspendResult & ~8u) != 0x80029004 &&
-			    suspendResult != (int)0x80029001) {
+			    ((SceUInt32)suspendResult & ~8u) != SCE_KERNEL_ERROR_INVALID_PROCESS_STATUS &&
+			    suspendResult != SCE_KERNEL_ERROR_INVALID_PID) {
 #if FW_DEBUG
 				PROCESS_EXIT_ASSERT(0, 709,
 					"_appmgrProcessSuspendProcess");
@@ -1391,7 +1391,7 @@ int _appmgrProcessQuitProcess(struct AppState *app, int exitReason,
 		g_appmgrMainMutexOwner = -1;
 		result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 		PROCESS_QUIT_RESULT(result, 865);
-		return 0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	}
 	if (app->quitRequested != 0 && retry == 0) {
 		if ((app->launchInfo.processAttr & 2) != 0) {
@@ -1490,7 +1490,7 @@ int _appmgrProcessQuitProcess(struct AppState *app, int exitReason,
 				"[SceAppMgr:Error] _appmgrProcessKillProcess() failed 0x%08x.\n",
 				result);
 	}
-	return result == (int)0x80029001 ? 0 : result;
+	return result == SCE_KERNEL_ERROR_INVALID_PID ? 0 : result;
 }
 
 #if FW_DEBUG
@@ -1511,7 +1511,7 @@ int sceAppMgrSuspendUntilActivated(void)
 
 	if (sceSblACMgrIsSystemProgram(0) == 0) {
 		sceSyscallLeave(syscall);
-		return (int)0x8080201f;
+		return (int)SCE_APPMGR_ERROR_NOEXEC;
 	}
 	result = sceKernelLockMutex(g_appmgrMainMutex, 1, NULL);
 	PROCESS_EXIT_LOCK(result, 1021, "sceAppMgrSuspendUntilActivated");
@@ -1521,7 +1521,7 @@ int sceAppMgrSuspendUntilActivated(void)
 		result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 		PROCESS_ACTIVATE_RESULT(result, 1025);
 		sceSyscallLeave(syscall);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	if (app->quitRequested != 0) {
 		g_appmgrMainMutexOwner = -1;
@@ -2020,7 +2020,7 @@ SceUID appmgrProcessCreateGame(AppmgrProcessState *process, const char *path,
 			result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 			PROCESS_CREATE_UNLOCK(result, 1737, "appmgrProcessCreateGame");
 			if (found)
-				return (int)0x8080202a;
+				return APPMGR_ERROR_MINI_APP_CONFLICT;
 			if (mode == 3)
 				memorySize = 109;
 			else if (mode == 2)
@@ -2181,7 +2181,7 @@ SceUID appmgrProcessCreateMini(AppmgrProcessState *process, const char *path,
 		result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
 		PROCESS_CREATE_UNLOCK(result, 1958, "appmgrProcessCreateMini");
 		appmgrCleanupProcessMount(&process->mounts, &cleanup);
-		return (int)0x80802018;
+		return APPMGR_ERROR_MINI_APP_LIMIT;
 	}
 	g_appmgrMainMutexOwner = -1;
 	result = sceKernelUnlockMutex(g_appmgrMainMutex, 1);
@@ -2460,7 +2460,7 @@ int SceAppMgrForDriver_D2541B4A(SceUInt32 request, AppmgrBootParam *bootParam)
 {
 	(void)request;
 	if (bootParam == NULL)
-		return (int)0x80801001;
+		return APPMGR_ERROR_INVALID_BUFFER;
 	bootParam->attribute = 0;
 	bootParam->appVersion = 0;
 	return 0;

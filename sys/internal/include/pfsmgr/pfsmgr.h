@@ -3,6 +3,10 @@
 #include <scetypes.h>
 #include <stdint.h>
 
+#ifndef SCE_PFS_ERROR_DB_SIGNATURE
+#define SCE_PFS_ERROR_DB_SIGNATURE	-2146170597	/* 0x8014091b: files.db RSA-2048 signature mismatch */
+#endif
+
 /* the random drive name a PFS mount is reached by (vitasdk's name; no Sony name found) */
 typedef struct ScePfsRndDriveId {
 	char drive_id[0x10];

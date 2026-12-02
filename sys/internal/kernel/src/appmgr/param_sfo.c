@@ -6,6 +6,7 @@
 #include "param_sfo.h"
 #include "mount.h"
 #include "psf_internal.h"
+#include <appmgr/appmgr.h>
 
 
 static const char emptySfoString[4] = "";
@@ -43,7 +44,7 @@ int appmgrBuildSfoFile(AppmgrSfoFile *file, const AppmgrSfoEntry *entries,
 	}
 	file->buffer = appmgrAllocMountHeapMemory((size + 15) & ~15U);
 	if (file->buffer == NULL) {
-		result = (int)0x80800032;
+		result = APPMGR_ERROR_SFO_NO_MEMORY;
 		goto fail;
 	}
 	result = appmgrPsfWrite(file->buffer, (file->size + 15) & ~15U, psf);
@@ -86,7 +87,7 @@ int appmgrLoadSfoFile(const char *path, AppmgrSfoFile *file)
 	if (result < 0)
 		goto fail;
 	if (stat.st_size > 0x8000) {
-		result = (int)0x80800032;
+		result = APPMGR_ERROR_SFO_NO_MEMORY;
 		goto fail;
 	}
 	fd = sceIoOpen(path, 0x10001, 0);
@@ -96,14 +97,14 @@ int appmgrLoadSfoFile(const char *path, AppmgrSfoFile *file)
 	}
 	file->buffer = appmgrAllocMountHeapMemory(stat.st_size);
 	if (file->buffer == NULL) {
-		result = (int)0x80800032;
+		result = APPMGR_ERROR_SFO_NO_MEMORY;
 		goto fail;
 	}
 	result = sceIoRead(fd, file->buffer, stat.st_size);
 	if (result < 0)
 		goto fail;
 	if ((SceOff)result != stat.st_size) {
-		result = (int)0x80800033;
+		result = APPMGR_ERROR_SFO_READ;
 		goto fail;
 	}
 	length = result;
@@ -178,7 +179,7 @@ int appmgrSetSfoAccountId(AppmgrSfoFile *file, SceUInt64 accountId)
 		return 0;
 	}
 	if (value.length > value.capacity)
-		return (int)0x80800031;
+		return APPMGR_ERROR_SFO_INVALID_PARAM;
 	memset(data, 0, value.capacity);
 	memcpy(data, value.value, value.length);
 	result = appmgrPsfFindEntry(file->psf, (const char *)value.key, &entry);
@@ -216,7 +217,7 @@ int appmgrSetSfoParams(AppmgrSfoFile *file, const void *params)
 		return 0;
 	}
 	if (value.length > value.capacity)
-		return (int)0x80800031;
+		return APPMGR_ERROR_SFO_INVALID_PARAM;
 	memset(data, 0, value.capacity);
 	memcpy(data, value.value, value.length);
 	result = appmgrPsfFindEntry(file->psf, (const char *)value.key, &entry);
@@ -249,7 +250,7 @@ int appmgrBuildSavedataSfo(AppmgrSfoFile *file,
 	if (param->accountId != NULL)
 		accountId = *param->accountId;
 	if (param->params == NULL)
-		return (int)0x80800031;
+		return APPMGR_ERROR_SFO_INVALID_PARAM;
 	version[0] = '0';
 	version[1] = '.';
 	version[2] = '0';

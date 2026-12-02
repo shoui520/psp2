@@ -4,6 +4,16 @@
 #include <scetypes.h>
 #include <stddef.h>
 
+/* SceAppMgr embedded PSF parser errors (0x8012xxxx; no SDK header names them) */
+#define APPMGR_PSF_ERROR_NO_MEMORY		(-2146303999)	/* 0x80120001 */
+#define APPMGR_PSF_ERROR_WRITE_FAILED		(-2146303998)	/* 0x80120002 */
+#define APPMGR_PSF_ERROR_INVALID_ARGUMENT	(-2146303997)	/* 0x80120003 */
+#define APPMGR_PSF_ERROR_INVALID_MAGIC		(-2146303996)	/* 0x80120004 */
+#define APPMGR_PSF_ERROR_NOT_FOUND		(-2146303995)	/* 0x80120005 */
+#define APPMGR_PSF_ERROR_ALREADY_EXISTS		(-2146303994)	/* 0x80120006 */
+#define APPMGR_PSF_ERROR_INVALID_VERSION	(-2146303993)	/* 0x80120007 */
+#define APPMGR_PSF_ERROR_INVALID_OFFSET		(-2146303991)	/* 0x80120009 */
+
 typedef struct AppmgrPsfDiskEntry {
 	SceUInt16 keyOffset;
 	SceUInt16 format;

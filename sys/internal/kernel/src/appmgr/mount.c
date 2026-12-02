@@ -45,6 +45,8 @@
 #include "appmgr_event.h"
 #include "appmgr_savedata_slot.h"
 #include "addcont_internal.h"
+#include <appmgr/appmgr.h>
+#include <sceerror.h>
 
 /* SceSblPostSsMgr (ut_mgr.c): declared here until its exporter's header declares it */
 
@@ -169,7 +171,7 @@ int appmgrGetAddcontTitleId(const char *sfoPath, char *titleId)
 	int result;
 
 	if (titleId == NULL) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto release;
 	}
 	memset(titleId, 0, 16);
@@ -190,7 +192,7 @@ int appmgrGetAddcontTitleId(const char *sfoPath, char *titleId)
 	result = 0;
 	goto release;
 badData:
-	result = (int)0x80800034;
+	result = APPMGR_ERROR_SFO_INVALID_DATA;
 release:
 	appmgrReleaseSfoFile(&file);
 	return result;
@@ -529,7 +531,7 @@ done:
 	result = 0;
 	goto out;
 badData:
-	result = (int)0x80800034;
+	result = APPMGR_ERROR_SFO_INVALID_DATA;
 out:
 	appmgrReleaseSfoFile(&file);
 	SceKernelSuspendForDriver_2BB92967(0);
@@ -544,17 +546,17 @@ int decodeString(const unsigned char *source, char *destination, SceSize size)
 	unsigned char character;
 
 	if (source == NULL || destination == NULL)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	memset(destination, 0, size);
 	if (size == 0)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	character = *source;
 	if (character != 0) {
 		do {
 			destination[index] = ~character;
 			++index;
 			if (index == size)
-				return (int)0x80800001;
+				return APPMGR_ERROR_INVALID_ARGUMENT;
 			character = *++source;
 		} while (character != 0);
 	}
@@ -573,7 +575,7 @@ int decodeStringFixed(const unsigned char *source, char *destination, int size)
 	int index;
 
 	if (source == NULL || destination == NULL)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	memset(destination, 0, size);
 	for (index = 0; index < size; index++) {
 		character = source[index];
@@ -583,7 +585,7 @@ int decodeStringFixed(const unsigned char *source, char *destination, int size)
 		}
 		destination[index] = ~character;
 	}
-	return (int)0x80800001;
+	return APPMGR_ERROR_INVALID_ARGUMENT;
 }
 
 static __attribute__((noinline)) int appmgrDecodeString64(const unsigned char *source,
@@ -613,7 +615,7 @@ int appmgrNormalizePath(const char *path, char *normalized)
 	if (normalized == NULL || path == NULL) {
 		if (normalized != NULL)
 			goto invalid;
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (strnlen(path, 292) >= 292)
 		goto invalid;
@@ -670,7 +672,7 @@ int appmgrNormalizePath(const char *path, char *normalized)
 		return 0;
 invalid:
 	*normalized = '\0';
-	return (int)0x80800001;
+	return APPMGR_ERROR_INVALID_ARGUMENT;
 }
 
 char *appmgrAllocMountPath(void)
@@ -698,7 +700,7 @@ int appmgrGetMountPointById(int mountId, char *mountPoint)
 		goto out;
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unlock;
 	}
 	for (mount = app->process.mounts.firstMount; mount != NULL; mount = mount->next) {
@@ -706,7 +708,7 @@ int appmgrGetMountPointById(int mountId, char *mountPoint)
 			break;
 	}
 	if (mount == NULL) {
-		result = 0x80800002;
+		result = APPMGR_ERROR_NOT_MOUNTED;
 	} else {
 		result = 0;
 		if (mountPoint != NULL)
@@ -799,17 +801,17 @@ int appmgrCheckSaveDataFreeSpace(const char *path, SceUInt64 requiredBytes)
 	COPY_DEVICE_CHAR(14);
 	COPY_DEVICE_CHAR(15);
 #undef COPY_DEVICE_CHAR
-	result = (int)0x80800001;
+	result = APPMGR_ERROR_INVALID_ARGUMENT;
 	goto out;
 queryDevice:
 	result = sceIoDevctl(device, 0x3001, NULL, 0, &info, sizeof(info));
 	if (result < 0) {
-		if (result == (int)0x80010030)
+		if (result == SCE_ERROR_ERRNO_EUNSUP)
 			result = 0;
 	} else {
 		clusters = (SceUInt64)info.freeSize / info.clusterSize;
 		result = clusters * (SceUInt64)info.clusterSize >= requiredBytes ?
-			0 : (int)0x80800016;
+			0 : APPMGR_ERROR_NO_SPACE;
 	}
 out:
 	return result;
@@ -837,13 +839,13 @@ int appmgrResolvePfsDevicePath(const char *path, char *output, SceSize size)
 		mount = mount->next;
 	}
 	if (mount == NULL)
-		return (int)0x80800002;
+		return APPMGR_ERROR_NOT_MOUNTED;
 	cursor = path;
 	for (;;) {
 		if (*cursor == ':')
 			break;
 		if (*cursor == 0 || ++cursor == path + 33)
-			return (int)0x8080000c;
+			return APPMGR_ERROR_INVALID_DRIVE;
 	}
 	separator = cursor[1] == '/' ? "" : "/";
 	snprintf(output, size, "%s%s%s", mount->appPath, separator, cursor + 1);
@@ -900,7 +902,7 @@ int appmgrReleasePfsMount(SceUID pid, AppmgrPfsMount *mount, int flags)
 			return 0;
 		result = scePfsDisapprove(mount->mountPoint.drive_id,
 					  authInfo.programAuthorityId);
-		return result == (int)0x80010002 || result >= 0 ? 0 : result;
+		return result == SCE_ERROR_ERRNO_ENOENT || result >= 0 ? 0 : result;
 	}
 	if (mount->mountId == 600) {
 		permission = sceKernelSetThreadAccessLevel(128);
@@ -912,18 +914,18 @@ int appmgrReleasePfsMount(SceUID pid, AppmgrPfsMount *mount, int flags)
 		permission = sceKernelSetThreadAccessLevel(128);
 		result = scePfsUnmount(mount->mountPoint.drive_id);
 		sceKernelSetThreadAccessLevel(permission);
-		if (result != (int)0x80010013 && result != 0)
+		if (result != SCE_ERROR_ERRNO_ENODEV && result != 0)
 			goto restore;
 	}
 	cursor = g_appmgrPfsMounts;
 	if (cursor == NULL)
-		return (int)0x80800002;
+		return APPMGR_ERROR_NOT_MOUNTED;
 	if (cursor == mount)
 		goto removeHead;
 	for (;;) {
 		cursor = cursor->next;
 		if (cursor == NULL)
-			return (int)0x80800002;
+			return APPMGR_ERROR_NOT_MOUNTED;
 		if (cursor == mount) {
 			if (g_appmgrPfsMounts == mount)
 				goto removeHead;
@@ -999,17 +1001,17 @@ int appmgrReadRif(const char *path, AppmgrLicenseInfo *info)
 	opt.mmapSize = 0;
 	license = sceKernelAllocHeapMemoryWithOption(g_appmgrCoreHeap, 512, &opt);
 	if (license == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		SceKernelSuspendForDriver_2BB92967(0);
 		return result;
 	}
 	SceKernelSuspendForDriver_4DF40893(0);
 	fd = sceIoOpen(path, 0x10001, 0);
-	if (fd == (int)0x80010002) {
-		result = (int)0x80800004;
+	if (fd == SCE_ERROR_ERRNO_ENOENT) {
+		result = APPMGR_ERROR_LICENSE_NOT_FOUND;
 		goto out;
 	}
-	result = (int)0x80800010;
+	result = APPMGR_ERROR_INVALID_LICENSE;
 	if (fd < 0)
 		goto out;
 	length = sceIoRead(fd, license, 512);
@@ -1023,7 +1025,7 @@ int appmgrReadRif(const char *path, AppmgrLicenseInfo *info)
 	if (result < 0)
 		goto out;
 	if ((info->flags & 0x20000) && strncmp(path, "gro0:", 5) != 0) {
-		result = (int)0x80800010;
+		result = APPMGR_ERROR_INVALID_LICENSE;
 		goto out;
 	}
 	if (info->licStartTime == 0) {
@@ -1098,7 +1100,7 @@ int appmgrCheckPackageLicenseFlag(const char *appPath, int *hasLicense)
 	opt.mmapSize = 0;
 	path = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (path == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto out;
 	}
 	snprintf(path, 292, "%s/%s/%s", appPath, "sce_sys", "package/head.bin");
@@ -1118,7 +1120,7 @@ int appmgrCheckPackageLicenseFlag(const char *appPath, int *hasLicense)
 					struct NpDrmPackageMainHeader, revision)] < 0)
 					*hasLicense = 0;
 			} else {
-				result = (int)0x8080001d;
+				result = APPMGR_ERROR_NO_PACKAGE_LICENSE;
 			}
 		}
 	}
@@ -1142,7 +1144,7 @@ int appmgrReadKeystone(SceUID pid, const char *driveId, void *keystone)
 	resolvedPath = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292,
 							 &opt);
 	if (resolvedPath == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto out;
 	}
 	memset(resolvedPath, 0, 292);
@@ -1156,7 +1158,7 @@ int appmgrReadKeystone(SceUID pid, const char *driveId, void *keystone)
 		if (fd >= 0) {
 			count = sceIoRead(fd, keystone, 96);
 			sceIoClose(fd);
-			result = count == 96 ? 0 : (int)0x80800005;
+			result = count == 96 ? 0 : APPMGR_ERROR_KEYSTONE_READ;
 		}
 	}
 	sceKernelFreeHeapMemory(g_appmgrMountHeap, resolvedPath);
@@ -1325,7 +1327,7 @@ int appmgrFindPfsMount(AppmgrPfsMount *mount, int mountId, const char *path,
 	opt.mmapSize = 0;
 	normalized = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (normalized == NULL)
-		return 0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	result = appmgrNormalizePath(path, normalized);
 	if (result >= 0) {
 		for (; mount != NULL; mount = mount->next) {
@@ -1334,7 +1336,7 @@ int appmgrFindPfsMount(AppmgrPfsMount *mount, int mountId, const char *path,
 				break;
 		}
 		if (mount == NULL) {
-			result = 0x80800002;
+			result = APPMGR_ERROR_NOT_MOUNTED;
 		} else {
 			result = 0;
 			if (found != NULL)
@@ -1352,7 +1354,7 @@ int appmgrGetPatchPath(const char *appPath, const char *titleId,
 	    strncmp(appPath, "ux0:data", 8) == 0 ||
 	    strncmp(appPath, "ux0:\\data", 9) == 0 ||
 	    strncmp(appPath, "ux0:/data", 9) == 0)
-		return (int)0x8080000f;
+		return APPMGR_ERROR_INVALID_PATCH_PATH;
 
 	if ((attributes & 1) || strncmp(category, "gdb", 4) == 0)
 		goto internalPatch;
@@ -1360,14 +1362,14 @@ int appmgrGetPatchPath(const char *appPath, const char *titleId,
 	if (strncmp(category, "gd", 3) != 0 &&
 	    strncmp(category, "gdc", 4) != 0 &&
 	    strncmp(category, "gdd", 4) != 0)
-		return (int)0x8080000f;
+		return APPMGR_ERROR_INVALID_PATCH_PATH;
 
 	if (strncmp(appPath, "gro0:", 5) == 0) {
 		snprintf(patchPath, 292, "grw0:patch/%s", titleId);
 		return 0;
 	}
 	if (strncmp(appPath, "ux0:", 4) != 0)
-		return (int)0x8080000f;
+		return APPMGR_ERROR_INVALID_PATCH_PATH;
 
 internalPatch:
 	snprintf(patchPath, 292, "ux0:patch/%s", titleId);
@@ -1389,7 +1391,7 @@ int appmgrCloneVirtualMount(SceUID pid, const AppmgrVirtualMount *source,
 	mount = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap,
 						 sizeof(*mount), &opt);
 	if (mount == NULL)
-		return (int)0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	memset(mount, 0, sizeof(*mount));
 	mount->pfsMount = source->pfsMount;
 	mount->driveId = *driveId;
@@ -1421,7 +1423,7 @@ int appmgrCloneVirtualMount(SceUID pid, const AppmgrVirtualMount *source,
 			goto authError;
 		status = scePfsApprove(pfsMount->mountPoint.drive_id,
 				       authInfo.programAuthorityId);
-		if (status != (int)0x80010011 && status < 0)
+		if (status != SCE_ERROR_ERRNO_EEXIST && status < 0)
 			goto authError;
 	}
 	status = sceKernelGetProcessSelfAuthInfo(pid, &authInfo);
@@ -1450,7 +1452,7 @@ int appmgrCloneVirtualMount(SceUID pid, const AppmgrVirtualMount *source,
 	FIND_AUTH_SLOT(14);
 	FIND_AUTH_SLOT(15);
 #undef FIND_AUTH_SLOT
-	result = (int)0x8080001e;
+	result = APPMGR_ERROR_TOO_MANY_MOUNTS;
 	goto freeMount;
 addAuthority:
 	pfsMount->programAuthorityIds[index] = authInfo.programAuthorityId;
@@ -1458,7 +1460,7 @@ addAuthority:
 		*outMount = mount;
 	return result;
 duplicateMount:
-	result = (int)0x80800003;
+	result = APPMGR_ERROR_ALREADY_MOUNTED;
 	goto freeMount;
 authError:
 	result = status;
@@ -1474,7 +1476,7 @@ int appmgrGetAddContPath(const AppmgrProcessContent *content, const char *titleI
 
 	memset(path, 0, size);
 	if (content->contentFlags & 2)
-		return (int)0x8080000d;
+		return APPMGR_ERROR_CONTENT_NOT_FOUND;
 	if (titleId == NULL)
 		titleId = content->addContTitleIds[0];
 	if (content->attribute & 1)
@@ -1484,7 +1486,7 @@ int appmgrGetAddContPath(const AppmgrProcessContent *content, const char *titleI
 	    strncmp(directory, "ux0:\\data", 9) == 0 ||
 	    strncmp(directory, "ux0:/data", 9) == 0) {
 		if (SceSblAIMgrForDriver_D78B04A2() || SceSblAIMgrForDriver_F4B98F66())
-			return (int)0x8080000e;
+			return APPMGR_ERROR_UNSUPPORTED_DEVICE;
 		SceSblACMgrForDriver_E87D1777();
 		goto internalContent;
 	}
@@ -1495,7 +1497,7 @@ int appmgrGetAddContPath(const AppmgrProcessContent *content, const char *titleI
 	if (strncmp(directory, "ux0:", 4) == 0 ||
 	    strncmp(directory, "pd0:", 4) == 0)
 		goto internalContent;
-	return (int)0x8080000e;
+	return APPMGR_ERROR_UNSUPPORTED_DEVICE;
 
 internalContent:
 	snprintf(path, size, "ux0:addcont/%s", titleId);
@@ -1526,7 +1528,7 @@ int appmgrReadSealedKey(const char *appPath, void *key)
 			if (length < 0) {
 				result = length;
 			} else if (length != sizeof(sealedKey)) {
-				result = (int)0x80800043;
+				result = APPMGR_ERROR_SEALEDKEY_READ;
 			} else {
 				result = sceSblSsDecryptSealedKey(sealedKey, key);
 				if (result >= 0 &&
@@ -1539,7 +1541,7 @@ int appmgrReadSealedKey(const char *appPath, void *key)
 		}
 		sceKernelFreeHeapMemory(g_appmgrMountHeap, path);
 	} else {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 	}
 	SceKernelSuspendForDriver_2BB92967(0);
 	sceKernelSetThreadAccessLevel(permission);
@@ -1566,7 +1568,7 @@ int appmgrReadSaveDataMetadata(const char *path, AppmgrProcessContent *content,
 	opt = (SceAllocOpt) { .size = sizeof(opt), .align = 32 };
 	sfoPath = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (sfoPath == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto out;
 	}
 	memset(sfoPath, 0, 292);
@@ -1686,7 +1688,7 @@ restorePermission:
 	sceKernelSetThreadAccessLevel(permission);
 	goto freePath;
 badData:
-	result = (int)0x80800034;
+	result = APPMGR_ERROR_SFO_INVALID_DATA;
 freePath:
 	sceKernelFreeHeapMemory(g_appmgrMountHeap, sfoPath);
 out:
@@ -1711,7 +1713,7 @@ int appmgrGetSaveDataPath(const char *appPath, const char *titleId,
 	if (strncmp(category, "gd", 3) != 0 &&
 	    strncmp(category, "gdc", 4) != 0 &&
 	    strncmp(category, "gdd", 4) != 0)
-		return (int)0x8080000b;
+		return APPMGR_ERROR_INVALID_TITLE_ID;
 	if (strncmp(appPath, "gro0:", 5) == 0) {
 		snprintf(path, size, "grw0:savedata/%s", titleId);
 		return 0;
@@ -1719,21 +1721,21 @@ int appmgrGetSaveDataPath(const char *appPath, const char *titleId,
 	if (strncmp(appPath, "ux0:", 4) == 0)
 		goto internalSavedata;
 	if (strncmp(appPath, "pd0:", 4) != 0)
-		return (int)0x8080000b;
+		return APPMGR_ERROR_INVALID_TITLE_ID;
 
 systemSavedata:
 	index = 0;
 	while (encodedUserRoot[index] != 0) {
 		userRoot[index] = ~encodedUserRoot[index];
 		if (++index == sizeof(userRoot))
-			return (int)0x80800001;
+			return APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 	userRoot[index] = 0;
 	index = 0;
 	while (encodedSavedataComponent[index] != 0) {
 		savedata[index] = ~encodedSavedataComponent[index];
 		if (++index == sizeof(savedata))
-			return (int)0x80800001;
+			return APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 	savedata[index] = 0;
 	if (g_appmgrAccountDirectory[0] == 0)
@@ -1741,7 +1743,7 @@ systemSavedata:
 	result = snprintf(path, size, "%s/%s/%s/%s", userRoot,
 		g_appmgrAccountDirectory, savedata, titleId);
 	if (result < 0 || size <= result)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	return 0;
 
 internalSavedata:
@@ -1770,7 +1772,7 @@ int appmgrUpdateSaveDataParams(const char *path, const char *titleId,
 	opt = (SceAllocOpt) { .size = sizeof(opt), .align = 32 };
 	sfoPath = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (sfoPath == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto out;
 	}
 	memset(sfoPath, 0, 292);
@@ -1783,7 +1785,7 @@ int appmgrUpdateSaveDataParams(const char *path, const char *titleId,
 	params = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap,
 						   sizeof(*params), &opt);
 	if (params == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto out;
 	}
 	result = appmgrGetSfoEntry(&file, "PARAMS", &data, &length, &capacity);
@@ -1868,7 +1870,7 @@ writeFile:
 	opt = (SceAllocOpt) { .size = sizeof(opt), .align = 32 };
 	sfoPath = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (sfoPath == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto out;
 	}
 	memset(sfoPath, 0, 292);
@@ -1894,7 +1896,7 @@ restorePermission:
 	sceKernelSetThreadAccessLevel(permission);
 	goto freeParams;
 badData:
-	result = (int)0x80800034;
+	result = APPMGR_ERROR_SFO_INVALID_DATA;
 freeParams:
 	sceKernelFreeHeapMemory(g_appmgrMountHeap, params);
 	goto out;
@@ -1944,8 +1946,8 @@ appmgrValidateSaveDataMount(SceUID pid, const char *path, int skipVerification,
 		if ((SceQafMgrForDriver_41E04800() != 1 ||
 		     sceKernelCheckDipsw(DIPSW_IGNORE_KEYSTONE) == 0) &&
 		    timingsafe_memcmp(keystone, content->keystone, sizeof(keystone)) != 0)
-			return (int)0x80800006;
-	} else if (result != (int)0x80010002 && result != (int)0x80010013) {
+			return APPMGR_ERROR_PASSCODE_MISMATCH;
+	} else if (result != SCE_ERROR_ERRNO_ENOENT && result != SCE_ERROR_ERRNO_ENODEV) {
 		return result;
 	}
 contentParams:
@@ -1982,14 +1984,14 @@ int appmgrGetVs0UserModuleDrive(char *mountPoint)
 {
 	if (SceSblACMgrForDriver_E79C7A8D(0, (const SceChar8 *)"vs0:sys/external"))
 		return appmgrGetMountPointById(1007, mountPoint);
-	return (int)0x80800009;
+	return APPMGR_ERROR_NO_PERMISSION;
 }
 
 int appmgrGetVs0UserDataDrive(char *mountPoint)
 {
 	if (SceSblACMgrForDriver_E79C7A8D(0, (const SceChar8 *)"vs0:data/external"))
 		return appmgrGetMountPointById(1008, mountPoint);
-	return (int)0x80800009;
+	return APPMGR_ERROR_NO_PERMISSION;
 }
 
 int appmgrConvertVs0UserDrivePath(const char *path, char *output, SceSize size)
@@ -1998,7 +2000,7 @@ int appmgrConvertVs0UserDrivePath(const char *path, char *output, SceSize size)
 	SceUInt32 syscallState = sceSyscallEnter();
 	SceSize capacity;
 	int prefixLength;
-	int result = (int)0x80800001;
+	int result = APPMGR_ERROR_INVALID_ARGUMENT;
 
 	if (output == NULL || path == NULL)
 		goto out;
@@ -2008,13 +2010,13 @@ int appmgrConvertVs0UserDrivePath(const char *path, char *output, SceSize size)
 	if (capacity <= 63)
 		goto out;
 	if (!SceSblACMgrForDriver_E79C7A8D(0, (const SceChar8 *)path)) {
-		result = (int)0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	if (strncmp(path, "vs0:sys/external", 16) == 0 ||
 	    strncmp(path, "vs0:/sys/external", 17) == 0) {
 		result = appmgrGetMountPointById(1007, mountPoint);
-		if (result == (int)0x80800002)
+		if (result == APPMGR_ERROR_NOT_MOUNTED)
 			goto unmounted;
 		if (result < 0)
 			goto out;
@@ -2024,7 +2026,7 @@ int appmgrConvertVs0UserDrivePath(const char *path, char *output, SceSize size)
 	} else if (strncmp(path, "vs0:data/external", 17) == 0 ||
 		   strncmp(path, "vs0:/data/external", 18) == 0) {
 		result = appmgrGetMountPointById(1008, mountPoint);
-		if (result == (int)0x80800002)
+		if (result == APPMGR_ERROR_NOT_MOUNTED)
 			goto unmounted;
 		if (result < 0)
 			goto out;
@@ -2034,7 +2036,7 @@ int appmgrConvertVs0UserDrivePath(const char *path, char *output, SceSize size)
 	} else {
 		strncpy(output, path, capacity);
 	}
-	result = output[capacity - 1] != 0 ? (int)0x80800001 : 0;
+	result = output[capacity - 1] != 0 ? APPMGR_ERROR_INVALID_ARGUMENT : 0;
 	goto out;
 
 unmounted:
@@ -2139,7 +2141,7 @@ int appmgrReleaseProcessMounts(SceUID pid)
 
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, pid);
 	if (app == NULL)
-		return 0x80801002;
+		return APPMGR_ERROR_PROCESS_NOT_FOUND;
 	mount = app->process.mounts.firstMount;
 	if (mount != NULL) {
 		do {
@@ -2174,7 +2176,7 @@ int SceAppMgrForDriver_0B1BEEE0(const char *path)
 
 	if (path == NULL || strncmp(path, "ux0:", 4) != 0 ||
 	    strnlen(path, 292) >= 292)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	result = sceIoDopen(path);
 	if (result >= 0) {
 		directory = result;
@@ -2234,7 +2236,7 @@ checkAuth:
 			SceSblACMgrForDriver_6C5AB07F(0);
 	}
 count:
-	result = (int)0x80800001;
+	result = APPMGR_ERROR_INVALID_ARGUMENT;
 	if (flags == 0) {
 		mount = g_appmgrPfsMounts;
 		while (mount != NULL && mount->mountId != mountId)
@@ -2296,11 +2298,11 @@ int sceAppMgrRdrfpUmount(const SceAppMgrRdrfpMountPoint *mountPoint)
 		goto out;
 	if (sceKernelGetProcessSelfAuthInfo(0, &work.authInfo) < 0 ||
 	    work.authInfo.programAuthorityId != 0x2808000000000001ULL) {
-		result = (int)0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto unlock;
 	}
 	if (mountPoint == NULL) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlock;
 	}
 	work.mountPoint = *mountPoint;
@@ -2309,14 +2311,14 @@ int sceAppMgrRdrfpUmount(const SceAppMgrRdrfpMountPoint *mountPoint)
 	while (mount != NULL &&
 	       strncmp(mount->mountPoint.drive_id, work.mountPoint.path, 16) != 0)
 		mount = mount->next;
-	result = (int)0x80800002;
+	result = APPMGR_ERROR_NOT_MOUNTED;
 	if (mount == NULL)
 		goto unlock;
 	result = scePfsUnmount(mount->mountPoint.drive_id);
-	if (result < 0 && result != (int)0x80010013)
+	if (result < 0 && result != SCE_ERROR_ERRNO_ENODEV)
 		goto unlock;
 	cursor = g_appmgrPfsMounts;
-	result = (int)0x80800002;
+	result = APPMGR_ERROR_NOT_MOUNTED;
 	if (cursor == NULL)
 		goto unlock;
 	if (cursor == mount) {
@@ -2359,16 +2361,16 @@ int appmgrSetPfsAcidDirectory(const char *path, const char *directory)
 	if (result < 0)
 		goto unlock;
 	if (authInfo.programAuthorityId != 0x2800000000000001ULL) {
-		result = (int)0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto unlock;
 	}
 	if (directory == NULL || path == NULL) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlock;
 	}
 	resolvedPath = appmgrAllocMountPath();
 	if (resolvedPath == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto unlock;
 	}
 	pid = sceKernelGetProcessId();
@@ -2399,12 +2401,12 @@ int appmgrUnmountPfsAcidDirectory(const char *drive, const char *directory)
 	int index, permission, result;
 
 	if (directory == NULL || drive == NULL)
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	__builtin_memset(driveName, 0, sizeof(driveName));
 	memset(path, 0, sizeof(path));
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL)
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	snprintf(path, sizeof(path), "%s%s", drive, directory);
 	opt.size = sizeof(opt);
 	opt.mmapKind = 0;
@@ -2413,7 +2415,7 @@ int appmgrUnmountPfsAcidDirectory(const char *drive, const char *directory)
 	opt.mmapSize = 0;
 	resolvedPath = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (resolvedPath == NULL)
-		return 0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	memset(resolvedPath, 0, 292);
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
@@ -2427,7 +2429,7 @@ int appmgrUnmountPfsAcidDirectory(const char *drive, const char *directory)
 		if (resolvedPath[index] == ':')
 			break;
 		if (++index == 33) {
-			result = 0x8080000c;
+			result = APPMGR_ERROR_INVALID_DRIVE;
 			driveName[32] = '\0';
 			goto free;
 		}
@@ -2436,7 +2438,7 @@ int appmgrUnmountPfsAcidDirectory(const char *drive, const char *directory)
 	sceKernelFreeHeapMemory(g_appmgrMountHeap, resolvedPath);
 	if ((app->process.content.contentFlags & 0x10) != 0 &&
 	    appmgrGetFakeNoMemoryCard() == 2)
-		return 0x80800002;
+		return APPMGR_ERROR_NOT_MOUNTED;
 	return scePfsAcidDirUnmount(driveName, directory);
 
 free:
@@ -2468,7 +2470,7 @@ int appmgrCloneTemporaryMounts(SceUID pid, const char *titleId,
 		mount = mount->next;
 	}
 	if (mount == NULL) {
-		result = (int)0x80800002;
+		result = APPMGR_ERROR_NOT_MOUNTED;
 		goto cleanup;
 	}
 	result = appmgrCloneVirtualMount(pid, mount, &mount->previousPfsMount,
@@ -2557,7 +2559,7 @@ cleanup:
 			permission = sceKernelSetThreadAccessLevel(128);
 			status = scePfsUnmount(pfsMount->mountPoint.drive_id);
 			sceKernelSetThreadAccessLevel(permission);
-			if (status != (int)0x80010013 && status != 0)
+			if (status != SCE_ERROR_ERRNO_ENODEV && status != 0)
 				goto restoreAuthority;
 		}
 		cursor = g_appmgrPfsMounts;
@@ -2653,13 +2655,13 @@ int appmgrUnmountDrive(SceUID pid, struct AppmgrMountHolder *holder,
 			return result;
 		cursor = holder->firstMount;
 		if (cursor == NULL)
-			return (int)0x80800002;
+			return APPMGR_ERROR_NOT_MOUNTED;
 		if (cursor == mount)
 			goto removeHead;
 		for (;;) {
 			cursor = cursor->next;
 			if (cursor == NULL)
-				return (int)0x80800002;
+				return APPMGR_ERROR_NOT_MOUNTED;
 			if (cursor == mount) {
 				if (holder->firstMount == mount)
 					goto removeHead;
@@ -2680,7 +2682,7 @@ freeMount:
 		removed = 1;
 	}
 finished:
-	return removed ? 0 : (int)0x80800002;
+	return removed ? 0 : APPMGR_ERROR_NOT_MOUNTED;
 }
 
 /* The calling process unmounts one of its drives. */
@@ -2691,7 +2693,7 @@ int sceAppMgrUmount(const char *driveId)
 	int result, mountId;
 
 	if (driveId == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -2699,7 +2701,7 @@ int sceAppMgrUmount(const char *driveId)
 		goto out;
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unlock;
 	}
 	mountId = 0;
@@ -2711,7 +2713,7 @@ int sceAppMgrUmount(const char *driveId)
 		else if (strncmp(driveId, "video0:", 8) == 0)
 			mountId = 109;
 		if (mountId != 0) {
-			result = 0x80800002;
+			result = APPMGR_ERROR_NOT_MOUNTED;
 			if (appmgrGetFakeNoMemoryCard() != 0)
 				goto unlock;
 		}
@@ -2749,7 +2751,7 @@ int sceAppMgrUmountByPid(SceUID pid, const char *driveId)
 	int result;
 
 	if (driveId == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -2757,12 +2759,12 @@ int sceAppMgrUmountByPid(SceUID pid, const char *driveId)
 		goto out;
 	if (pid != 0 && SceSblACMgrForDriver_8A54DF3A(0) != 0 &&
 	    pid != sceKernelGetProcessId()) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto unlock;
 	}
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, pid);
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unlock;
 	}
 	result = appmgrUnmountDrive(pid, &app->process.mounts, driveId, 0);
@@ -2798,11 +2800,11 @@ int sceAppMgrForceUmount(int mountId)
 		goto out;
 	MOUNT_MAIN_LOCK(8420);
 	if (mountId != 600) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlock;
 	}
 	if (SceSblACMgrForDriver_D0E11C89(0) == 0) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto unlock;
 	}
 	for (app = g_appmgrAppStates; app != &g_appmgrAppStates[20]; app++) {
@@ -2814,7 +2816,7 @@ int sceAppMgrForceUmount(int mountId)
 				break;
 		}
 		if (mount == NULL) {
-			result = 0x80800002;
+			result = APPMGR_ERROR_NOT_MOUNTED;
 			continue;
 		}
 		result = appmgrUnmountDrive(pid, &app->process.mounts,
@@ -2905,7 +2907,7 @@ int appmgrCreateSaveDataMetadata(SceUID pid, const char *path,
 	opt = (SceAllocOpt) { .size = sizeof(opt), .align = 32 };
 	metadataPath = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (metadataPath == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto out;
 	}
 	result = appmgrCheckSaveDataFreeSpace(path, 0x200000);
@@ -2917,7 +2919,7 @@ int appmgrCreateSaveDataMetadata(SceUID pid, const char *path,
 	    strncmp(metadataPath, "ux0:\\data", 9) != 0 &&
 	    strncmp(metadataPath, "ux0:/data", 9) != 0) {
 		result = sceIoMkdir(metadataPath, 6);
-		if (result != (int)0x80010011 && result != 0)
+		if (result != SCE_ERROR_ERRNO_EEXIST && result != 0)
 			goto freePath;
 		if (mountId == 1006) {
 			mode = 1048582;
@@ -2926,13 +2928,13 @@ int appmgrCreateSaveDataMetadata(SceUID pid, const char *path,
 	} else {
 		if (mountId == 1006) {
 			result = sceIoMkdir(metadataPath, 390);
-			if (result != 0 && result != (int)0x80010011)
+			if (result != 0 && result != SCE_ERROR_ERRNO_EEXIST)
 				goto freePath;
 			mode = 1048966;
 			goto buildSfo;
 		}
 		result = sceIoMkdir(metadataPath, 6);
-		if (result != 0 && result != (int)0x80010011)
+		if (result != 0 && result != SCE_ERROR_ERRNO_EEXIST)
 			goto freePath;
 	}
 	if (sealedKey != NULL) {
@@ -2956,7 +2958,7 @@ int appmgrCreateSaveDataMetadata(SceUID pid, const char *path,
 	}
 	if (mountId == 1005 || mountId - 500 <= 1) {
 		if (keystone == NULL) {
-			result = (int)0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto freePath;
 		}
 		snprintf(metadataPath, 292, "%s/sce_sys/keystone", path);
@@ -2987,7 +2989,7 @@ buildSfo:
 	emptyDetail = 0;
 	attribute = 0;
 	if (parentDirectory == NULL) {
-		result = (int)0x8080000a;
+		result = APPMGR_ERROR_PATH_TOO_LONG;
 		goto freePath;
 	}
 #if FW_IS_400
@@ -3013,7 +3015,7 @@ buildSfo:
 	params = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap,
 						  sizeof(*params), &opt);
 	if (params == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto freePath;
 	}
 	memset(params, 0, sizeof(*params));
@@ -3119,7 +3121,7 @@ int appmgrCreateDirectories(const char *path, int create)
 		permission = sceKernelSetThreadAccessLevel(128);
 		result = sceIoMkdir(g_appmgrDirectoryPath, mode);
 		sceKernelSetThreadAccessLevel(permission);
-		if (result != (int)0x80010011 && result != 0)
+		if (result != SCE_ERROR_ERRNO_EEXIST && result != 0)
 			return result;
 	}
 }
@@ -3132,7 +3134,7 @@ int appmgrReadDirectoryLicense(const char *directory, AppmgrLicenseInfo *info)
 	cardPath = strncmp(directory, "gro0:", 5);
 	permission = sceKernelSetThreadAccessLevel(64);
 	if (appmgrCreateDirectories(directory, 0) < 0) {
-		result = (int)0x80800004;
+		result = APPMGR_ERROR_LICENSE_NOT_FOUND;
 		goto out;
 	}
 	if (cardPath != 0) {
@@ -3144,7 +3146,7 @@ int appmgrReadDirectoryLicense(const char *directory, AppmgrLicenseInfo *info)
 			} else {
 				result = sceNpDrmGetRifName(rifName, 0);
 				if (result < 0) {
-					if (result != (int)0x8087000c)
+					if (result != SCE_NPDRM_ERROR_NO_ACCOUNT_ID)
 						goto out;
 					continue;
 				}
@@ -3152,7 +3154,7 @@ int appmgrReadDirectoryLicense(const char *directory, AppmgrLicenseInfo *info)
 			memset(path, 0, sizeof(path));
 			snprintf(path, sizeof(path), "%s/%s", directory, rifName);
 			result = appmgrReadRif(path, info);
-			if (result != (int)0x80800004)
+			if (result != APPMGR_ERROR_LICENSE_NOT_FOUND)
 				goto formatted;
 		}
 	} else {
@@ -3164,7 +3166,7 @@ int appmgrReadDirectoryLicense(const char *directory, AppmgrLicenseInfo *info)
 			} else {
 				result = sceNpDrmGetFixedRifName(rifName, 1);
 				if (result < 0) {
-					if (result != (int)0x8087000c)
+					if (result != SCE_NPDRM_ERROR_NO_ACCOUNT_ID)
 						goto out;
 					continue;
 				}
@@ -3172,7 +3174,7 @@ int appmgrReadDirectoryLicense(const char *directory, AppmgrLicenseInfo *info)
 			memset(path, 0, sizeof(path));
 			snprintf(path, sizeof(path), "%s/%s", directory, rifName);
 			result = appmgrReadRif(path, info);
-			if (result != (int)0x80800004)
+			if (result != APPMGR_ERROR_LICENSE_NOT_FOUND)
 				goto formatted;
 		}
 	}
@@ -3225,7 +3227,7 @@ int appmgrReadApplicationLicense(const char *path, const char *titleId,
 	    (mountPoint[14] = path[14]) == ':' ||
 	    (mountPoint[15] = path[15]) == ':')
 		goto deviceFound;
-	return (int)0x8080000c;
+	return APPMGR_ERROR_INVALID_DRIVE;
 
 deviceFound:
 	__builtin_memset(g_appmgrLicenseDirectory, 0,
@@ -3234,12 +3236,12 @@ deviceFound:
 	while (encodedLicenseDirectory[index] != 0) {
 		g_appmgrLicenseDirectory[index] = ~encodedLicenseDirectory[index];
 		if (++index == sizeof(g_appmgrLicenseDirectory))
-			return (int)0x80800001;
+			return APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 	g_appmgrLicenseDirectory[index] = 0;
 	if ((unsigned int)snprintf(directory, sizeof(directory), "%s/%s/%s",
 				   mountPoint, g_appmgrLicenseDirectory, titleId) > 127)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	result = appmgrReadDirectoryLicense(directory, info);
 	return result & (result >> 31);
 }
@@ -3250,7 +3252,7 @@ int appmgrCheckRifGD(const char *path, AppmgrLicenseInfo *info)
 	SceRtcTick currentTick;
 	char titleId[16];
 	const char *slash, *backslash, *colon;
-	int result = (int)0x80800001;
+	int result = APPMGR_ERROR_INVALID_ARGUMENT;
 
 	if (info == NULL || path == NULL)
 		goto out;
@@ -3282,17 +3284,17 @@ int appmgrCheckRifGD(const char *path, AppmgrLicenseInfo *info)
 			    info->licExpTime == 0x7fffffffffffffffULL)
 				result = 0;
 		} else if (currentTick.tick >= info->licStartTime) {
-			result = (int)0x80800011;
+			result = APPMGR_ERROR_LICENSE_EXPIRED;
 			if (info->licExpTime >= currentTick.tick)
 				result = 0;
 		} else {
-			result = (int)0x80800018;
+			result = APPMGR_ERROR_LICENSE_NOT_STARTED;
 		}
 	}
 	goto unlock;
 
 invalidPath:
-	result = (int)0x8080000c;
+	result = APPMGR_ERROR_INVALID_DRIVE;
 unlock:
 	sceKernelUnlockMutex(g_appmgrMountMutex, 1);
 out:
@@ -3309,7 +3311,7 @@ int sceAppMgrUpdateRifInfo(const char *titleId)
 	int result;
 
 	if (titleId == NULL) {
-		result = (int)0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto leave;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -3384,7 +3386,7 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 	SceUID target;
 
 	if (mountPoint == NULL)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	if (driveId != NULL) {
 		drive = *driveId;
 	} else {
@@ -3470,7 +3472,7 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 			__builtin_strcpy(&drive.drive_id[14], ":");
 			break;
 		default:
-			return (int)0x80800001;
+			return APPMGR_ERROR_INVALID_ARGUMENT;
 		}
 	}
 
@@ -3499,7 +3501,7 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 					break;
 		}
 		if (found == NULL)
-			return (int)0x80800002;
+			return APPMGR_ERROR_NOT_MOUNTED;
 		pfsMount = found->pfsMount;
 		if (pfsMount->mountPoint.drive_id[0] != '\0') {
 			result = sceKernelGetProcessSelfAuthInfo(pid, &authInfo);
@@ -3507,10 +3509,10 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 				return result;
 			result = scePfsApprove(pfsMount->mountPoint.drive_id,
 							     authInfo.programAuthorityId);
-			if (result != (int)0x80010011 && result < 0)
+			if (result != SCE_ERROR_ERRNO_EEXIST && result < 0)
 				return result;
 		}
-		return (int)0x80800003;
+		return APPMGR_ERROR_ALREADY_MOUNTED;
 	}
 
 	opt.size = sizeof(opt);
@@ -3520,7 +3522,7 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 	opt.mmapSize = 0;
 	mount = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, sizeof(*mount), &opt);
 	if (mount == NULL)
-		return (int)0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	memset(mount, 0, sizeof(*mount));
 	mount->driveId = drive;
 	opt.size = sizeof(opt);
@@ -3530,7 +3532,7 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 	opt.mmapSize = 0;
 	normalized = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (normalized == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto cleanup;
 	}
 	memset(normalized, 0, 292);
@@ -3538,12 +3540,12 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 	if (result > 0)
 		goto cleanup;
 	if (strnlen(normalized, 292) >= 292) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto cleanup;
 	}
 	result = sceKernelGetProcessSelfAuthInfo(pid, &authInfo);
 	if (result < 0) {
-		release = result != (int)0x80800003;
+		release = result != APPMGR_ERROR_ALREADY_MOUNTED;
 		goto checked;
 	}
 	authorityId = authInfo.programAuthorityId;
@@ -3558,14 +3560,14 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 			if (pfsMount->programAuthorityIds[index] == 0)
 				break;
 		if (index == 16) {
-			result = (int)0x8080001e;
+			result = APPMGR_ERROR_TOO_MANY_MOUNTS;
 			goto cleanup;
 		}
 		pfsMount->programAuthorityIds[index] = authorityId;
 		if (pfsMount->mountPoint.drive_id[0] == '\0' ||
 		    ((result = sceKernelGetProcessSelfAuthInfo(pid, &authInfo)) >= 0 &&
 		     ((result = scePfsApprove(pfsMount->mountPoint.drive_id,
-				authInfo.programAuthorityId)) == (int)0x80010011 || result >= 0))) {
+				authInfo.programAuthorityId)) == SCE_ERROR_ERRNO_EEXIST || result >= 0))) {
 			mount->pfsMount = pfsMount;
 			goto attached;
 		}
@@ -3575,7 +3577,7 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 				break;
 			}
 		}
-		release = result != (int)0x80800003;
+		release = result != APPMGR_ERROR_ALREADY_MOUNTED;
 		goto checked;
 	}
 
@@ -3586,7 +3588,7 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 	opt.mmapSize = 0;
 	pfsMount = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, sizeof(*pfsMount), &opt);
 	if (pfsMount == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		release = 1;
 		goto stored;
 	}
@@ -3600,13 +3602,13 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 		result = sceIoMount(0x10000, normalized, 0, NULL, 0, 0);
 		if (result >= 0) {
 			result = sceIoMkdir("lma0:MPE_ROOT", 0606);
-			if (result == (int)0x80010011 || result >= 0) {
+			if (result == SCE_ERROR_ERRNO_EEXIST || result >= 0) {
 				sceKernelSetThreadAccessLevel(permission);
 				goto authorize;
 			}
 		}
 		sceKernelSetThreadAccessLevel(permission);
-		release = result != (int)0x80800003;
+		release = result != APPMGR_ERROR_ALREADY_MOUNTED;
 		goto freePfsMount;
 	}
 	result = appmgrMakeRandomDriveId("PD", pfsMount->mountPoint.drive_id);
@@ -3689,7 +3691,7 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 		mode = 20;
 		break;
 	default:
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		release = 1;
 		goto freePfsMount;
 	}
@@ -3709,15 +3711,15 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 			goto failed;
 		result = scePfsApprove(pfsMount->mountPoint.drive_id,
 						     0x2800000000000001ULL);
-		if (result != (int)0x80010011 && result < 0)
+		if (result != SCE_ERROR_ERRNO_EEXIST && result < 0)
 			goto unmount;
 		result = scePfsApprove(pfsMount->mountPoint.drive_id,
 						     0x2800000000007001ULL);
-		if (result != (int)0x80010011 && result < 0)
+		if (result != SCE_ERROR_ERRNO_EEXIST && result < 0)
 			goto unmount;
 		result = scePfsApprove(pfsMount->mountPoint.drive_id,
 						     0x280000000000002dULL);
-		if (result != (int)0x80010011 && result < 0)
+		if (result != SCE_ERROR_ERRNO_EEXIST && result < 0)
 			goto unmount;
 		if (mode == 4)
 			result = scePfsApprove(pfsMount->mountPoint.drive_id,
@@ -3727,7 +3729,7 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 							     0x2800000000000039ULL);
 		else
 			goto authorize;
-		if (result != (int)0x80010011 && result < 0)
+		if (result != SCE_ERROR_ERRNO_EEXIST && result < 0)
 			goto unmount;
 	}
 authorize:
@@ -3735,7 +3737,7 @@ authorize:
 		if (pfsMount->programAuthorityIds[index] == 0)
 			break;
 	if (index == 16) {
-		result = (int)0x8080001e;
+		result = APPMGR_ERROR_TOO_MANY_MOUNTS;
 		release = 1;
 		goto unmountRelease;
 	}
@@ -3763,13 +3765,13 @@ authorize:
 	goto stored;
 
 duplicate:
-	result = (int)0x80800003;
+	result = APPMGR_ERROR_ALREADY_MOUNTED;
 	release = 0;
 	goto unmountRelease;
 unmount:
 	scePfsUnmount(pfsMount->mountPoint.drive_id);
 failed:
-	release = result != (int)0x80800003;
+	release = result != APPMGR_ERROR_ALREADY_MOUNTED;
 	goto freePfsMount;
 unmountRelease:
 	permission = sceKernelSetThreadAccessLevel(128);
@@ -3795,7 +3797,7 @@ attached:
 			    strncmp(found->driveId.drive_id, drive.drive_id, 16) == 0)
 				break;
 		if (found == NULL) {
-			result = (int)0x80800002;
+			result = APPMGR_ERROR_NOT_MOUNTED;
 			normalized = NULL;
 			goto cleanup;
 		}
@@ -3812,12 +3814,12 @@ attached:
 	} else {
 		found = holder->firstMount;
 		if (found == mount) {
-			result = (int)0x80800003;
+			result = APPMGR_ERROR_ALREADY_MOUNTED;
 			goto cleanup;
 		}
 		while (found->next != NULL) {
 			if (found == mount) {
-				result = (int)0x80800003;
+				result = APPMGR_ERROR_ALREADY_MOUNTED;
 				goto cleanup;
 			}
 			found = found->next;
@@ -3865,7 +3867,7 @@ int appmgrMountAddCont(SceUID pid, const char *titleId, AppmgrMountHolder *holde
 	opt.mmapSize = 0;
 	path = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (path == NULL)
-		return (int)0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	if (strncmp(content->appDirectory, "gro0:", 5) == 0) {
 		gameCard = 1;
 		snprintf(path, 292, "gro0:addcont/%s", content->addContTitleIds[0]);
@@ -3876,7 +3878,7 @@ int appmgrMountAddCont(SceUID pid, const char *titleId, AppmgrMountHolder *holde
 		gameCard = 0;
 	}
 	result = appmgrMount(pid, holder, 1002, titleId, path, NULL, NULL, mountPoint);
-	if (result == (int)0x80800003)
+	if (result == APPMGR_ERROR_ALREADY_MOUNTED)
 		goto out;
 	if (result < 0) {
 		if (!gameCard)
@@ -3893,7 +3895,7 @@ int appmgrMountAddCont(SceUID pid, const char *titleId, AppmgrMountHolder *holde
 		if (result < 0)
 			goto unmount;
 		if (timingsafe_memcmp(keystone, content->keystone, sizeof(keystone)) != 0) {
-			result = (int)0x80800006;
+			result = APPMGR_ERROR_PASSCODE_MISMATCH;
 			goto unmount;
 		}
 		if (!gameCard) {
@@ -3906,7 +3908,7 @@ int appmgrMountAddCont(SceUID pid, const char *titleId, AppmgrMountHolder *holde
 		mountId = 1003;
 	}
 	result = appmgrMount(pid, holder, mountId, titleId, path, NULL, NULL, mountPoint);
-	if (result == (int)0x80800003)
+	if (result == APPMGR_ERROR_ALREADY_MOUNTED)
 		goto out;
 	if (result < 0) {
 		result = 0;
@@ -3920,7 +3922,7 @@ int appmgrMountAddCont(SceUID pid, const char *titleId, AppmgrMountHolder *holde
 		if (result < 0)
 			goto unmount;
 		if (timingsafe_memcmp(keystone, content->keystone, sizeof(keystone)) != 0) {
-			result = (int)0x80800006;
+			result = APPMGR_ERROR_PASSCODE_MISMATCH;
 			goto unmount;
 		}
 		result = 0;
@@ -3947,15 +3949,15 @@ int sceAppMgrAddContMount(SceUID pid, const AppmgrAddContMountParam *param)
 		goto out;
 	if (pid != 0 && SceSblACMgrForDriver_8A54DF3A(0) != 0 &&
 	    pid != sceKernelGetProcessId()) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 	} else if (param == NULL) {
-		result = 0x80801001;
+		result = APPMGR_ERROR_INVALID_BUFFER;
 	} else {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		if (strncmp(param->mountPoint, "addcont0:", 10) == 0) {
 			app = appmgrFindAppByProcessId(g_appmgrAppStates, pid);
 			if (app == NULL) {
-				result = 0x80802012;
+				result = APPMGR_ERROR_NOT_FOUND;
 			} else {
 				mountPoint = (ScePfsRndDriveId){{0}};
 				result = appmgrMountAddCont(pid, app->process.content.titleId,
@@ -3963,7 +3965,7 @@ int sceAppMgrAddContMount(SceUID pid, const AppmgrAddContMountParam *param)
 						&mountPoint);
 				if (result >= 0 &&
 				    strncmp(mountPoint.drive_id, param->mountPoint, 16) != 0) {
-					result = 0x80800040;
+					result = APPMGR_ERROR_MOUNT_POINT_MISMATCH;
 					appmgrUnmountDrive(pid, &app->process.mounts,
 							   mountPoint.drive_id, 0);
 				}
@@ -3989,11 +3991,11 @@ int sceAppMgrAddContAddMount(const AppmgrAddMountParam *param, int add)
 
 	memset(keystone, 0, sizeof(keystone));
 	if (param == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	if (!sceAppMgrIsRelativeAddContAdd(param->titleId, add)) {
-		result = 0x8080000E;
+		result = APPMGR_ERROR_UNSUPPORTED_DEVICE;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -4012,7 +4014,7 @@ int sceAppMgrAddContAddMount(const AppmgrAddMountParam *param, int add)
 	MOUNT_MAIN_UNLOCK(5882);
 
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto error;
 	}
 	if (add != 0) {
@@ -4032,9 +4034,9 @@ int sceAppMgrAddContAddMount(const AppmgrAddMountParam *param, int add)
 	result = SceSblPostSsMgrForDriver_F86F1452((const ScePostSsKeystone *)keystone, param->passcode);
 	if (result >= 0)
 		goto unlock;
-	result = 0x80800006;
+	result = APPMGR_ERROR_PASSCODE_MISMATCH;
 error:
-	if (result != 0x80800003 && mountPoint.drive_id[0] != '\0')
+	if (result != APPMGR_ERROR_ALREADY_MOUNTED && mountPoint.drive_id[0] != '\0')
 		appmgrUnmountDrive(0, holder, mountPoint.drive_id, 0);
 unlock:
 	sceKernelUnlockMutex(g_appmgrMountMutex, 1);
@@ -4109,7 +4111,7 @@ int SceAppMgrForDriver_CE356B2D(const char *appPath, const char *patchPath,
 	int permission, hasLicense, result;
 
 	if (mountPoint == NULL || appPath == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -4117,26 +4119,26 @@ int SceAppMgrForDriver_CE356B2D(const char *appPath, const char *patchPath,
 		goto out;
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unlock;
 	}
 
 	mount = g_appmgrPfsMounts;
 	normalized = appmgrAllocMountPath();
 	if (normalized == NULL) {
-		result = 0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto error;
 	}
 	result = appmgrNormalizePath(appPath, normalized);
 	if (result < 0) {
 		sceKernelFreeHeapMemory(g_appmgrMountHeap, normalized);
-		if (result != 0x80800002)
+		if (result != APPMGR_ERROR_NOT_MOUNTED)
 			goto error;
 	} else {
 		for (; mount != NULL; mount = mount->next) {
 			if (mount->mountId == 900 &&
 			    strncmp(mount->appPath, normalized, 292) == 0) {
-				result = 0x80800017;
+				result = APPMGR_ERROR_MOUNT_CONFLICT;
 				sceKernelFreeHeapMemory(g_appmgrMountHeap, normalized);
 				goto error;
 			}
@@ -4146,7 +4148,7 @@ int SceAppMgrForDriver_CE356B2D(const char *appPath, const char *patchPath,
 
 	path = appmgrAllocMountPath();
 	if (path == NULL) {
-		result = 0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto error;
 	}
 	opt.size = sizeof(opt);
@@ -4156,7 +4158,7 @@ int SceAppMgrForDriver_CE356B2D(const char *appPath, const char *patchPath,
 	opt.mmapSize = 0;
 	content = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, sizeof(*content), &opt);
 	if (content == NULL) {
-		result = 0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto error;
 	}
 	memset(content, 0, sizeof(*content));
@@ -4165,8 +4167,8 @@ int SceAppMgrForDriver_CE356B2D(const char *appPath, const char *patchPath,
 	result = appmgrReadParamSfo(sceKernelGetProcessId(), path, 1, content);
 	sceKernelSetThreadAccessLevel(permission);
 	if (result < 0) {
-		if (result == 0x80010002)
-			result = 0x8080000D;
+		if (result == SCE_ERROR_ERRNO_ENOENT)
+			result = APPMGR_ERROR_CONTENT_NOT_FOUND;
 		goto error;
 	}
 
@@ -4213,7 +4215,7 @@ int SceAppMgrForDriver_CE356B2D(const char *appPath, const char *patchPath,
 		sceKernelSetThreadAccessLevel(permission);
 		if (result < 0) {
 			if (strncmp(path, "invalid:", 9) != 0) {
-				result = 0x8080000F;
+				result = APPMGR_ERROR_INVALID_PATCH_PATH;
 				goto error;
 			}
 			result = 0;
@@ -4314,17 +4316,17 @@ int sceAppMgrThemeDataMount(const char *contentId, const char *themePath,
 		goto out;
 	if (authInfo.programAuthorityId != 0x2800000000000001ULL &&
 	    authInfo.programAuthorityId != 0x2800000000000010ULL) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	if (contentId == NULL || (themePath != NULL && rifPath == NULL) ||
 	    mountPoint == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	memset(mountPoint, 0, sizeof(*mountPoint));
 	if (!appmgrIsThemeContentId((const unsigned char *)contentId)) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -4332,7 +4334,7 @@ int sceAppMgrThemeDataMount(const char *contentId, const char *themePath,
 		goto out;
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto error;
 	}
 
@@ -4343,12 +4345,12 @@ int sceAppMgrThemeDataMount(const char *contentId, const char *themePath,
 	opt.mmapSize = 0;
 	directory = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 128, &opt);
 	if (directory == NULL) {
-		result = 0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto error;
 	}
 	path = appmgrAllocMountPath();
 	if (path == NULL) {
-		result = 0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto error;
 	}
 	if (themePath != NULL) {
@@ -4360,12 +4362,12 @@ int sceAppMgrThemeDataMount(const char *contentId, const char *themePath,
 		length = snprintf(directory, 128, "%s/%s", root, contentId);
 	}
 	if (length >= 128) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto error;
 	}
 	length = snprintf(path, 292, "%s/%s", directory, "sce_sys/param.sfo");
 	if (length >= 292) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto error;
 	}
 	result = appmgrGetAddcontTitleId(path, titleId);
@@ -4382,7 +4384,7 @@ int sceAppMgrThemeDataMount(const char *contentId, const char *themePath,
 			goto error;
 		length = snprintf(path, 292, "%s/%s", root, contentId);
 		if (length >= 292) {
-			result = 0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto error;
 		}
 		result = appmgrReadDirectoryLicense(path, &license);
@@ -4403,7 +4405,7 @@ int sceAppMgrThemeDataMount(const char *contentId, const char *themePath,
 			     directory, &driveId, (const ScePfsRndDriveId *)license.klicense,
 			     mountPoint);
 	if (result < 0) {
-		if (result == 0x80800003)
+		if (result == APPMGR_ERROR_ALREADY_MOUNTED)
 			goto done;
 		goto error;
 	}
@@ -4470,7 +4472,7 @@ int appmgrResolveLaunchDirectory(const char *path,
 	opt.mmapSize = 0;
 	resolved = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (resolved == NULL)
-		return (int)0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	memset(resolved, 0, 292);
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
@@ -4487,17 +4489,17 @@ int appmgrResolveLaunchDirectory(const char *path,
 	    strncmp(resolved, "ux0:/data/savedata/", 19) == 0 ||
 	    strncmp(resolved, "ux0:/data/userdata", 19) == 0 ||
 	    strncmp(resolved, "ux0:/data/userdata/", 19) == 0) {
-		result = (int)0x80800022;
+		result = APPMGR_ERROR_INVALID_LAUNCH_DIR;
 		goto free_path;
 	}
 	memset(output, 0, 292);
 	strncpy(output, resolved, 292);
 	if (output[291] != 0) {
-		result = (int)0x80800022;
+		result = APPMGR_ERROR_INVALID_LAUNCH_DIR;
 		goto free_path;
 	}
 validate:
-	result = appmgrCreateDirectories(output, 0) == 0 ? 0 : (int)0x80800022;
+	result = appmgrCreateDirectories(output, 0) == 0 ? 0 : APPMGR_ERROR_INVALID_LAUNCH_DIR;
 free_path:
 	if (resolved != NULL)
 		sceKernelFreeHeapMemory(g_appmgrMountHeap, resolved);
@@ -4536,12 +4538,12 @@ int appmgrMountPfsAcidDirectory(const char *drive, const char *directory)
 	int index, permission, isGameCard, result;
 
 	if (directory == NULL || drive == NULL)
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	memset(driveName, 0, sizeof(driveName));
 	memset(&license, 0, sizeof(license));
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, pid);
 	if (app == NULL)
-		return 0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	opt.size = sizeof(opt);
 	opt.mmapKind = 0;
 	opt.align = 32;
@@ -4549,7 +4551,7 @@ int appmgrMountPfsAcidDirectory(const char *drive, const char *directory)
 	opt.mmapSize = 0;
 	resolvedPath = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (resolvedPath == NULL)
-		return 0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	snprintf(path, sizeof(path), "%s%s", drive, directory);
 	pid = sceKernelGetProcessId();
 	permission = sceKernelSetThreadAccessLevel(128);
@@ -4563,7 +4565,7 @@ int appmgrMountPfsAcidDirectory(const char *drive, const char *directory)
 		if (resolvedPath[index] == ':')
 			break;
 		if (++index == 33) {
-			result = 0x8080000c;
+			result = APPMGR_ERROR_INVALID_DRIVE;
 			goto free;
 		}
 	}
@@ -4572,7 +4574,7 @@ int appmgrMountPfsAcidDirectory(const char *drive, const char *directory)
 		if (strncmp(mount->mountPoint.drive_id, driveName, 16) == 0)
 			break;
 	if (mount == NULL || mount->mountPoint.drive_id[0] == '\0') {
-		result = 0x80800002;
+		result = APPMGR_ERROR_NOT_MOUNTED;
 		goto free;
 	}
 	result = appmgrCreateDirectories(resolvedPath, 0);
@@ -4584,7 +4586,7 @@ int appmgrMountPfsAcidDirectory(const char *drive, const char *directory)
 	if ((app->process.content.contentFlags & 0x10) != 0 &&
 	    appmgrGetFakeNoMemoryCard() == 2) {
 		if (!isGameCard)
-			return 0x80800002;
+			return APPMGR_ERROR_NOT_MOUNTED;
 		isGameCard = 1;
 	}
 	memset(root, 0, sizeof(root));
@@ -4597,7 +4599,7 @@ int appmgrMountPfsAcidDirectory(const char *drive, const char *directory)
 			if (root[index] == ':')
 				break;
 			if (index == 15) {
-				result = 0x8080000c;
+				result = APPMGR_ERROR_INVALID_DRIVE;
 				goto retry;
 			}
 		}
@@ -4614,7 +4616,7 @@ int appmgrMountPfsAcidDirectory(const char *drive, const char *directory)
 				name = backslash;
 		}
 		if (name == NULL) {
-			result = 0x8080000c;
+			result = APPMGR_ERROR_INVALID_DRIVE;
 			goto failed;
 		}
 		memset(licensePath, 0, sizeof(licensePath));
@@ -4624,7 +4626,7 @@ int appmgrMountPfsAcidDirectory(const char *drive, const char *directory)
 		    (unsigned int)snprintf(licensePath, sizeof(licensePath), "%s/%s/%s/%s", root,
 					   g_appmgrAddcontLicenseDirectory, name,
 					   directory) >= sizeof(licensePath)) {
-			result = 0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto failed;
 		}
 		result = appmgrReadDirectoryLicense(licensePath, &license);
@@ -4633,9 +4635,9 @@ int appmgrMountPfsAcidDirectory(const char *drive, const char *directory)
 		result = SceRtcForDriver_401C0954((SceRtcTick *)&tick);
 		if (result >= 0) {
 			if (tick < license.licStartTime)
-				result = 0x80800018;
+				result = APPMGR_ERROR_LICENSE_NOT_STARTED;
 			else if (license.licExpTime < tick)
-				result = 0x80800011;
+				result = APPMGR_ERROR_LICENSE_EXPIRED;
 			else
 				break;
 		} else if ((license.flags & 2) == 0 &&
@@ -4735,7 +4737,7 @@ int sceAppMgrAcInstGetAcdirParam(const char *titleId, const char *entitlementLab
 	}
 	MOUNT_MAIN_UNLOCK(5684);
 	if (app == NULL) {
-		result = (int)0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto fail;
 	}
 	if (titleId == NULL || !appmgrIsTitleId(titleId) || entitlementLabel == NULL ||
@@ -4759,7 +4761,7 @@ int sceAppMgrAcInstGetAcdirParam(const char *titleId, const char *entitlementLab
 		goto unmountAcid;
 	if ((SceSize)snprintf(path, sizeof(path), "%s/%s/%s/%s", root, titleId,
 			      entitlementLabel, sfoName) >= sizeof(path)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unmountAcid;
 	}
 	result = appmgrLoadSfoFile(path, &file);
@@ -4788,7 +4790,7 @@ unmount:
 	appmgrUnmountDrive(0, mounts, drive.drive_id, 0);
 	goto release;
 invalid:
-	result = (int)0x80800001;
+	result = APPMGR_ERROR_INVALID_ARGUMENT;
 fail:
 	failed = 1;
 release:
@@ -4817,11 +4819,11 @@ int sceAppMgrSaveDataAddMount(const AppmgrAddMountParam *param)
 	memset(keystone, 0, sizeof(keystone));
 	permission = sceKernelSetThreadAccessLevel(128);
 	if (param == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	if (!sceAppMgrIsRelativeSaveDataAdd(param->titleId)) {
-		result = 0x8080000B;
+		result = APPMGR_ERROR_INVALID_TITLE_ID;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -4840,7 +4842,7 @@ int sceAppMgrSaveDataAddMount(const AppmgrAddMountParam *param)
 	MOUNT_MAIN_UNLOCK(5530);
 
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto error;
 	}
 	if (g_appmgrAccountDirectory[0] == 0)
@@ -4860,9 +4862,9 @@ int sceAppMgrSaveDataAddMount(const AppmgrAddMountParam *param)
 	for (virtualMount = holder->firstMount; virtualMount != NULL;
 	     virtualMount = virtualMount->next) {
 		if (strncmp(virtualMount->driveId.drive_id, param->mountPoint.drive_id, 16) == 0) {
-			result = 0x80801080;
+			result = APPMGR_ERROR_SAVEDATA_ALREADY_MOUNTED;
 			if (strncmp(virtualMount->pfsMount->appPath, path, sizeof(path)) == 0)
-				result = 0x80800003;
+				result = APPMGR_ERROR_ALREADY_MOUNTED;
 			goto error;
 		}
 	}
@@ -4875,19 +4877,19 @@ int sceAppMgrSaveDataAddMount(const AppmgrAddMountParam *param)
 	opt.mmapSize = 0;
 	normalized = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (normalized == NULL) {
-		result = 0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto error;
 	}
 	result = appmgrNormalizePath(path, normalized);
 	if (result < 0) {
 		sceKernelFreeHeapMemory(g_appmgrMountHeap, normalized);
-		if (result != 0x80800002)
+		if (result != APPMGR_ERROR_NOT_MOUNTED)
 			goto error;
 	} else {
 		for (; mount != NULL; mount = mount->next) {
 			if (mount->mountId == 901 &&
 			    strncmp(mount->appPath, normalized, 292) == 0) {
-				result = 0x80800017;
+				result = APPMGR_ERROR_MOUNT_CONFLICT;
 				sceKernelFreeHeapMemory(g_appmgrMountHeap, normalized);
 				goto error;
 			}
@@ -4905,9 +4907,9 @@ int sceAppMgrSaveDataAddMount(const AppmgrAddMountParam *param)
 	result = SceSblPostSsMgrForDriver_F86F1452((const ScePostSsKeystone *)keystone, param->passcode);
 	if (result >= 0)
 		goto unlock;
-	result = 0x80800006;
+	result = APPMGR_ERROR_PASSCODE_MISMATCH;
 error:
-	if (result != 0x80800003 && mountPoint.drive_id[0] != '\0')
+	if (result != APPMGR_ERROR_ALREADY_MOUNTED && mountPoint.drive_id[0] != '\0')
 		appmgrUnmountDrive(0, holder, mountPoint.drive_id, 0);
 unlock:
 	sceKernelUnlockMutex(g_appmgrMountMutex, 1);
@@ -4946,7 +4948,7 @@ int appmgrCreatePfsDirectory(unsigned int mountId, const char *path, const void 
 		authorityId = authInfo.programAuthorityId;
 		buffer = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 		if (buffer == NULL)
-			return 0x80801006;
+			return APPMGR_ERROR_NO_MEMORY;
 		mode = 5;
 		goto create;
 	case 300:
@@ -4960,7 +4962,7 @@ int appmgrCreatePfsDirectory(unsigned int mountId, const char *path, const void 
 		mode = 4;
 		break;
 	default:
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 	opt.size = sizeof(opt);
 	opt.mmapKind = 0;
@@ -4969,13 +4971,13 @@ int appmgrCreatePfsDirectory(unsigned int mountId, const char *path, const void 
 	opt.mmapSize = 0;
 	buffer = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (buffer == NULL)
-		return 0x80801006;
+		return APPMGR_ERROR_NO_MEMORY;
 	if (mountId == 504) {
 		result = appmgrCreateDirectories(path, 0);
 		if (result < 0)
 			goto free;
 	} else if (mountId == 505 && appmgrCreateDirectories(path, 0) == 0) {
-		result = 0x80800045;
+		result = APPMGR_ERROR_DIR_ALREADY_EXISTS;
 		goto free;
 	}
 	authorityId = 0x2800000000000001ULL;
@@ -5210,7 +5212,7 @@ int appmgrMakeAccountPath(char *path, const unsigned char *component, const char
 		appmgrUpdateAccountDirectory();
 	if ((unsigned int)snprintf(path, 64, format, g_appmgrMountByIdRoot,
 				   g_appmgrAccountDirectory, g_appmgrMountByIdComponent, id) > 63)
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	return 0;
 }
 
@@ -5234,7 +5236,7 @@ int appmgrMountByIdBody(SceUID pid, unsigned int mountId, const char *id, const 
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
 	if (result < 0)
 		goto out;
-	result = 0x80800009;
+	result = APPMGR_ERROR_NO_PERMISSION;
 	if (!appmgrIsMountIdAllowed(mountId))
 		goto unlock;
 	if (mountPoint == NULL)
@@ -5433,7 +5435,7 @@ int appmgrMountByIdBody(SceUID pid, unsigned int mountId, const char *id, const 
 		goto noApp;
 	strncpy(titleId, app->process.appName, 10);
 	if ((app->process.content.contentFlags & 0x30) != 0) {
-		result = 0x80800048;
+		result = APPMGR_ERROR_MOUNT_LIMIT_OVER;
 		if (!appmgrIsMediaDriveMountable(mountId, app->process.content.contentFlags))
 			goto unlock;
 	}
@@ -5472,7 +5474,7 @@ int appmgrMountByIdBody(SceUID pid, unsigned int mountId, const char *id, const 
 	createDirectories:
 		if ((app->process.content.contentFlags & 0x10) != 0 &&
 		    (mountId == 100 || mountId == 105 || mountId == 109)) {
-			result = 0x80010013;
+			result = SCE_ERROR_ERRNO_ENODEV;
 			if (appmgrGetFakeNoMemoryCard() != 0)
 				goto unlock;
 		}
@@ -5492,7 +5494,7 @@ int appmgrMountByIdBody(SceUID pid, unsigned int mountId, const char *id, const 
 		if (result < 0)
 			goto unmount;
 		if (timingsafe_memcmp(keystone, currentKeystone, sizeof(currentKeystone)) != 0) {
-			result = 0x80800006;
+			result = APPMGR_ERROR_PASSCODE_MISMATCH;
 			goto unmount;
 		}
 	}
@@ -5518,10 +5520,10 @@ unmount:
 				   mountPoint->drive_id, 0);
 	goto unlock;
 noApp:
-	result = 0x80801002;
+	result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 	goto unlock;
 invalid:
-	result = 0x80800001;
+	result = APPMGR_ERROR_INVALID_ARGUMENT;
 unlock:
 	sceKernelUnlockMutex(g_appmgrMountMutex, 1);
 out:
@@ -5563,12 +5565,12 @@ int sceAppMgrAppDataMountById(unsigned int mountId, const char *id,
 	int result;
 
 	if ((unsigned int)(mountId - 104) > 6 || ((1u << (mountId - 104)) & 0x4d) == 0)
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	syscallState = sceSyscallEnter();
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
 	if (result < 0)
 		goto out;
-	result = 0x80800009;
+	result = APPMGR_ERROR_NO_PERMISSION;
 	if (!appmgrIsMountIdAllowed(mountId))
 		goto unlock;
 	if (mountPoint == NULL)
@@ -5648,7 +5650,7 @@ int sceAppMgrAppDataMountById(unsigned int mountId, const char *id,
 
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unlock;
 	}
 	strncpy(titleId, app->process.appName, 10);
@@ -5672,7 +5674,7 @@ int sceAppMgrAppDataMountById(unsigned int mountId, const char *id,
 		goto mount;
 	}
 	if ((flags & 0x10) != 0 && (mountId & 0xfffffffb) == 0x69) {
-		result = 0x80010013;
+		result = SCE_ERROR_ERRNO_ENODEV;
 		if (appmgrGetFakeNoMemoryCard() != 0)
 			goto unlock;
 	}
@@ -5694,10 +5696,10 @@ mount:
 	}
 	goto unlock;
 mediaMounted:
-	result = 0x80800048;
+	result = APPMGR_ERROR_MOUNT_LIMIT_OVER;
 	goto unlock;
 invalid:
-	result = 0x80800001;
+	result = APPMGR_ERROR_INVALID_ARGUMENT;
 unlock:
 	sceKernelUnlockMutex(g_appmgrMountMutex, 1);
 out:
@@ -5716,7 +5718,7 @@ int sceAppMgrAppDataMountById(unsigned int mountId, const char *id,
 	case 110:
 		return appmgrMountById(0, mountId, id, NULL, mountPoint);
 	default:
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 }
 #endif
@@ -5726,7 +5728,7 @@ int sceAppMgrAppDataMountById(unsigned int mountId, const char *id,
 int sceAppMgrTrophyMountById(unsigned int mountId, const char *id, ScePfsRndDriveId *mountPoint)
 {
 	if (mountId - 303 > 1)
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	return appmgrMountById(0, mountId, id, NULL, mountPoint);
 }
 #endif
@@ -5736,7 +5738,7 @@ int sceAppMgrInstallDirMount(unsigned int mountId, const char *id, const void *k
 			     ScePfsRndDriveId *mountPoint)
 {
 	if (mountId - 500 > 5)
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	return appmgrMountById(0, mountId, id != NULL ? id : "", keystone, mountPoint);
 }
 
@@ -5744,7 +5746,7 @@ int sceAppMgrInstallDirMount(unsigned int mountId, const char *id, const void *k
 int sceAppMgrLoopBackMount(unsigned int mountId, const char *id, ScePfsRndDriveId *mountPoint)
 {
 	if (mountId != 600)
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	return appmgrMountById(sceKernelGetProcessId(), 600, id, NULL, mountPoint);
 }
 
@@ -5760,7 +5762,7 @@ int sceAppMgrAppDataMount(unsigned int mountId, ScePfsRndDriveId *mountPoint)
 	case 112:
 		return appmgrMountSystemDirectory(0, mountId, mountPoint);
 	default:
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 }
 
@@ -5769,7 +5771,7 @@ int sceAppMgrWorkDirMount(unsigned int mountId, ScePfsRndDriveId *mountPoint)
 {
 	if (mountId == 202) {
 		if (SceSblACMgrForDriver_0B6E6CD7(0) == 0)
-			return 0x80800009;
+			return APPMGR_ERROR_NO_PERMISSION;
 		return appmgrMountSystemDirectory(0, mountId, mountPoint);
 	}
 	switch (mountId) {
@@ -5777,7 +5779,7 @@ int sceAppMgrWorkDirMount(unsigned int mountId, ScePfsRndDriveId *mountPoint)
 	case 206:
 		return appmgrMountSystemDirectory(0, mountId, mountPoint);
 	default:
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 }
 
@@ -5785,7 +5787,7 @@ int sceAppMgrWorkDirMount(unsigned int mountId, ScePfsRndDriveId *mountPoint)
 int sceAppMgrPspSaveDataRootMount(ScePfsRndDriveId *mountPoint)
 {
 	if (SceSblACMgrForDriver_6D8A88B7(0) == 0)
-		return 0x80800009;
+		return APPMGR_ERROR_NO_PERMISSION;
 	return appmgrMountSystemDirectory(0, 202, mountPoint);
 }
 
@@ -5797,7 +5799,7 @@ int SceAppMgrForDriver_E977A833(unsigned int mountId, SceUID pid, ScePfsRndDrive
 	case 302:
 		return appmgrMountSystemDirectory(pid, mountId, mountPoint);
 	default:
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 }
 
@@ -5805,7 +5807,7 @@ int SceAppMgrForDriver_E977A833(unsigned int mountId, SceUID pid, ScePfsRndDrive
 int SceAppMgrForDriver_13D54107(unsigned int mountId, ScePfsRndDriveId *mountPoint)
 {
 	if (mountId - 400 > 2)
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	return appmgrMountSystemDirectory(0, mountId, mountPoint);
 }
 
@@ -5860,7 +5862,7 @@ int appmgrMountProcessContent(SceUID pid, SceUInt32 mountFlags, const char *path
 
 	if (SceSblACMgrForDriver_6C5AB07F(pid)) {
 		if (!(content->selfControlFlags & 2)) {
-			result = 0x8080001c;
+			result = APPMGR_ERROR_SELF_CONTROL_FLAG;
 			goto failed;
 		}
 		content->contentFlags |= 0x20;
@@ -5887,13 +5889,13 @@ int appmgrMountProcessContent(SceUID pid, SceUInt32 mountFlags, const char *path
 		pfsMount = g_appmgrPfsMounts;
 		normalized = appmgrAllocMountPath();
 		if (normalized == NULL) {
-			result = 0x80801006;
+			result = APPMGR_ERROR_NO_MEMORY;
 			goto failed;
 		}
 		result = appmgrNormalizePath(g_appmgrContentPath, normalized);
 		if (result < 0) {
 			sceKernelFreeHeapMemory(g_appmgrMountHeap, normalized);
-			if (result != 0x80800002)
+			if (result != APPMGR_ERROR_NOT_MOUNTED)
 				goto failed;
 		} else {
 			for (; pfsMount != NULL; pfsMount = pfsMount->next) {
@@ -5930,7 +5932,7 @@ int appmgrMountProcessContent(SceUID pid, SceUInt32 mountFlags, const char *path
 							content->license.klicense, 40);
 					if (strncmp("ux0:", g_appmgrContentPath, 4) == 0 &&
 					    status != 2 && SceSblAIMgrForDriver_D78B04A2() == 1) {
-						result = 0x8080004c;
+						result = APPMGR_ERROR_NON_PFS_UX0;
 						goto failed;
 					}
 				}
@@ -5941,7 +5943,7 @@ int appmgrMountProcessContent(SceUID pid, SceUInt32 mountFlags, const char *path
 		/* the patch, mounted over app0: */
 		patchPath = appmgrAllocMountPath();
 		if (patchPath == NULL) {
-			result = 0x80801006;
+			result = APPMGR_ERROR_NO_MEMORY;
 			goto failed;
 		}
 		memset(patchPath, 0, 292);
@@ -5963,8 +5965,8 @@ int appmgrMountProcessContent(SceUID pid, SceUInt32 mountFlags, const char *path
 		appDrive = (ScePfsRndDriveId){ "app0:" };
 		result = appmgrReadParamSfo(pid, "app0:/sce_sys/param.sfo", 0, content);
 		if (result < 0) {
-			if (result == 0x80010002)
-				result = 0x80800013;
+			if (result == SCE_ERROR_ERRNO_ENOENT)
+				result = APPMGR_ERROR_SAFEMEMORY_NOT_FOUND;
 			if (!(content->launchFlags & 2))
 				goto failed;
 			flags = content->contentFlags;
@@ -6006,7 +6008,7 @@ int appmgrMountProcessContent(SceUID pid, SceUInt32 mountFlags, const char *path
 			SceKernelSuspendForDriver_4DF40893(0);
 			sfoPath = appmgrAllocMountPath();
 			if (sfoPath == NULL) {
-				result = 0x80801006;
+				result = APPMGR_ERROR_NO_MEMORY;
 				appmgrReleaseSfoFile(&file);
 				SceKernelSuspendForDriver_2BB92967(0);
 				goto param2Failed;
@@ -6049,7 +6051,7 @@ int appmgrMountProcessContent(SceUID pid, SceUInt32 mountFlags, const char *path
 					goto checkCategory;
 				}
 			}
-			result = 0x80800034;
+			result = APPMGR_ERROR_SFO_INVALID_DATA;
 param2Release:
 			sceKernelFreeHeapMemory(g_appmgrMountHeap, sfoPath);
 			appmgrReleaseSfoFile(&file);
@@ -6111,7 +6113,7 @@ checkCategory:
 	if (result < 0)
 		goto failed;
 	if (storage == NULL) {
-		result = 0x80800012;
+		result = APPMGR_ERROR_APP_NOT_FOUND;
 		goto failed;
 	}
 	info = storage;
@@ -6167,16 +6169,16 @@ defaultSaveData:
 	result = appmgrGetSaveDataPath(content->appDirectory, content->saveDataTitleIds[0],
 				       content->attribute, content->category,
 				       g_appmgrContentPath, sizeof(g_appmgrContentPath));
-	if (result != 0 && result != 0x80800020) {
+	if (result != 0 && result != APPMGR_ERROR_MAPFILE_OPEN) {
 saveDataPathFailed:
-		if (result != 0x8080000b)
+		if (result != APPMGR_ERROR_INVALID_TITLE_ID)
 			goto failed;
 		goto systemMounts;
 	}
 
 findSaveData:
 	result = appmgrFindPfsMount(g_appmgrPfsMounts, 901, g_appmgrContentPath, NULL);
-	if (result != 0x80800002) {
+	if (result != APPMGR_ERROR_NOT_MOUNTED) {
 		if (result != 0)
 			goto failed;
 		goto alreadyMounted;
@@ -6189,7 +6191,7 @@ findSaveData:
 		mountId = strncmp(g_appmgrContentPath, "ux0:", 4) == 0 ? 1005 : 1006;
 	workPath = appmgrAllocMountPath();
 	if (workPath == NULL) {
-		result = 0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto failed;
 	}
 	if (appmgrIsDevelopmentPath(g_appmgrContentPath)) {
@@ -6308,8 +6310,8 @@ checkSaveData:
 			result = ScePfsMgrForKernel_806D2EA1(pfsMount->mountPoint.drive_id,
 							     content->savedataMaxSize << 10);
 			if (result < 0) {
-				if (result == 0x8001001c)
-					result = 0x80800019;
+				if (result == SCE_ERROR_ERRNO_ENOSPC)
+					result = APPMGR_ERROR_SAVEDATA_NO_SPACE;
 				goto failed;
 			}
 		}
@@ -6320,9 +6322,9 @@ checkSaveData:
 pfsFailed:
 	sceKernelFreeHeapMemory(g_appmgrMountHeap, workPath);
 saveDataFailed:
-	if (status != 0x80010002 && status != 0x80010013) {
-		if (status == 0x8001001c) {
-			result = 0x80800016;
+	if (status != SCE_ERROR_ERRNO_ENOENT && status != SCE_ERROR_ERRNO_ENODEV) {
+		if (status == SCE_ERROR_ERRNO_ENOSPC) {
+			result = APPMGR_ERROR_NO_SPACE;
 			goto failed;
 		}
 		result = status;
@@ -6369,10 +6371,10 @@ notify:
 		    strnlen(g_appmgrContentPath, 1024) > 59)
 			memset(&request.payload[56], '.', 3);
 		break;
-	case 0x80010002:
+	case SCE_ERROR_ERRNO_ENOENT:
 		message = "AppMgr:\nsavedata0: NG -\nSCE_ERROR_ERRNO_ENOENT";
 		goto copyMessage;
-	case 0x80010013:
+	case SCE_ERROR_ERRNO_ENODEV:
 		message = "AppMgr:\nsavedata0: NG -\nSCE_ERROR_ERRNO_ENODEV";
 copyMessage:
 		__builtin_memcpy(request.payload, message,
@@ -6423,7 +6425,7 @@ systemMounts:
 			overlay.pid = owner;
 			status = SceFios2KernelForDriver_17E65A1C(owner, &overlay, &overlayId);
 			if (status != 0) {
-				result = 0x80800021;
+				result = APPMGR_ERROR_MAPFILE_PARSE;
 				sceAppMgrMapFilePrintMappingError(status);
 				goto failed;
 			}
@@ -6474,10 +6476,10 @@ fakeNoMemoryCard:
 	goto unlock;
 
 badCategory:
-	result = 0x80800015;
+	result = SCE_APPMGR_ERROR_INVALID_PARAM_SFO;
 	goto failed;
 alreadyMounted:
-	result = 0x80800017;
+	result = APPMGR_ERROR_MOUNT_CONFLICT;
 	goto failed;
 failed:
 	if (saveDataDrive.drive_id[0] != '\0')
@@ -6518,13 +6520,13 @@ int sceAppMgrTrophyMountById(unsigned int mountId, const char *id, ScePfsRndDriv
 	int result;
 
 	if (mountId - 303 > 1)
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	__builtin_memset(titleId, 0, sizeof(titleId));
 	syscallState = sceSyscallEnter();
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
 	if (result < 0)
 		goto out;
-	result = 0x80800009;
+	result = APPMGR_ERROR_NO_PERMISSION;
 	if (!appmgrIsMountIdAllowed(mountId))
 		goto unlock;
 	if (mountPoint == NULL || id == NULL || !appmgrIsTitleIdWithSuffix(id))
@@ -6537,13 +6539,13 @@ int sceAppMgrTrophyMountById(unsigned int mountId, const char *id, ScePfsRndDriv
 		goto unlock;
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unlock;
 	}
 	strncpy(titleId, app->process.appName, 10);
 	contentFlags = app->process.content.contentFlags;
 	if ((contentFlags & 0x30) != 0) {
-		result = 0x80800048;
+		result = APPMGR_ERROR_MOUNT_LIMIT_OVER;
 		if (!appmgrIsMediaDriveMountable(mountId, contentFlags))
 			goto unlock;
 	}
@@ -6554,7 +6556,7 @@ int sceAppMgrTrophyMountById(unsigned int mountId, const char *id, ScePfsRndDriv
 	goto unlock;
 
 invalid:
-	result = 0x80800001;
+	result = APPMGR_ERROR_INVALID_ARGUMENT;
 unlock:
 	sceKernelUnlockMutex(g_appmgrMountMutex, 1);
 out:
@@ -6574,13 +6576,13 @@ int sceAppMgrWorkDirMountById(unsigned int mountId, const char *id, ScePfsRndDri
 	int result;
 
 	if (mountId != 205 && mountId != 207)
-		return 0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	__builtin_memset(titleId, 0, sizeof(titleId));
 	syscallState = sceSyscallEnter();
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
 	if (result < 0)
 		goto out;
-	result = 0x80800009;
+	result = APPMGR_ERROR_NO_PERMISSION;
 	if (!appmgrIsMountIdAllowed(mountId))
 		goto unlock;
 	if (mountPoint == NULL)
@@ -6610,12 +6612,12 @@ int sceAppMgrWorkDirMountById(unsigned int mountId, const char *id, ScePfsRndDri
 	}
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unlock;
 	}
 	strncpy(titleId, app->process.appName, 10);
 	if ((app->process.content.contentFlags & 0x30) != 0) {
-		result = 0x80800048;
+		result = APPMGR_ERROR_MOUNT_LIMIT_OVER;
 		if (!appmgrIsMediaDriveMountable(mountId, app->process.content.contentFlags))
 			goto unlock;
 	}
@@ -6631,7 +6633,7 @@ int sceAppMgrWorkDirMountById(unsigned int mountId, const char *id, ScePfsRndDri
 	goto unlock;
 
 invalid:
-	result = 0x80800001;
+	result = APPMGR_ERROR_INVALID_ARGUMENT;
 unlock:
 	sceKernelUnlockMutex(g_appmgrMountMutex, 1);
 out:
@@ -6653,11 +6655,11 @@ int sceAppMgrGetUserDirPath(int partitionId, char *output,
 		sizeof(userRoot) - sizeof(SceUInt32));
 	__builtin_memset(path, 0, sizeof(path));
 	if (output == NULL || capacity <= 31) {
-		ret = (int)0x80801000;
+		ret = APPMGR_ERROR_OUT_OF_RANGE;
 		goto leave;
 	}
 	if ((unsigned int)partitionId - 1 > 1) {
-		ret = (int)0x80800001;
+		ret = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leave;
 	}
 	ret = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -6668,7 +6670,7 @@ int sceAppMgrGetUserDirPath(int partitionId, char *output,
 	while (encodedUserRoot[index] != 0) {
 		userRoot[index] = ~encodedUserRoot[index];
 		if (++index == sizeof(userRoot)) {
-			ret = (int)0x80800001;
+			ret = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto unlock;
 		}
 	}
@@ -6677,7 +6679,7 @@ int sceAppMgrGetUserDirPath(int partitionId, char *output,
 		appmgrUpdateAccountDirectory();
 	if ((unsigned int)snprintf(path, sizeof(path), "%s/%s", userRoot,
 		g_appmgrAccountDirectory) > 31) {
-		ret = (int)0x80800001;
+		ret = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlock;
 	}
 	if (partitionId == 2)
@@ -6708,12 +6710,12 @@ int appmgrGetUserDirPathById(int userId, int partitionId, char *output,
 	__builtin_memset(path, 0, sizeof(path));
 
 	if (output == NULL || capacity <= 31) {
-		ret = (int)0x80801000;
+		ret = APPMGR_ERROR_OUT_OF_RANGE;
 		goto leave;
 	}
 	if ((unsigned int)partitionId - 1 > 1 ||
 		(unsigned int)userId + 1 > 64) {
-		ret = (int)0x80800001;
+		ret = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto leave;
 	}
 	ret = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -6725,7 +6727,7 @@ int appmgrGetUserDirPathById(int userId, int partitionId, char *output,
 		while (encodedUserRoot[index] != 0) {
 			userRoot[index] = ~encodedUserRoot[index];
 			if (++index == sizeof(userRoot)) {
-				ret = (int)0x80800001;
+				ret = APPMGR_ERROR_INVALID_ARGUMENT;
 				goto unlock;
 			}
 		}
@@ -6734,7 +6736,7 @@ int appmgrGetUserDirPathById(int userId, int partitionId, char *output,
 			appmgrUpdateAccountDirectory();
 		if ((unsigned int)snprintf(path, sizeof(path), "%s/%s",
 			userRoot, g_appmgrAccountDirectory) > 31) {
-			ret = (int)0x80800001;
+			ret = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto unlock;
 		}
 		if (partitionId == 2)
@@ -6745,14 +6747,14 @@ int appmgrGetUserDirPathById(int userId, int partitionId, char *output,
 		while (encodedUserRoot[index] != 0) {
 			userRoot[index] = ~encodedUserRoot[index];
 			if (++index == sizeof(userRoot)) {
-				ret = (int)0x80800001;
+				ret = APPMGR_ERROR_INVALID_ARGUMENT;
 				goto unlock;
 			}
 		}
 		userRoot[index] = 0;
 		if ((unsigned int)snprintf(path, sizeof(path), "%s/%02u",
 			userRoot, (unsigned int)userId) > 31) {
-			ret = (int)0x80800001;
+			ret = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto unlock;
 		}
 		if (partitionId == 2) {
@@ -6807,12 +6809,12 @@ int sceAppMgrGetSaveDataInfo(const char *appPath, const char *titleId, SceUInt32
 	if (buffer.authInfo.programAuthorityId != 0x2800000000000001ULL &&
 	    buffer.authInfo.programAuthorityId != 0x280000000000002dULL &&
 	    buffer.authInfo.programAuthorityId != 0x2800000000000039ULL) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	if (titleId == NULL || appPath == NULL || info == NULL ||
 	    strnlen(appPath, sizeof(path)) == sizeof(path)) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -6857,13 +6859,13 @@ int sceAppMgrGetSaveDataInfo(const char *appPath, const char *titleId, SceUInt32
 	result = appmgrNormalizePath(path, normalized);
 	if (result < 0) {
 		sceKernelFreeHeapMemory(g_appmgrMountHeap, normalized);
-		if (result != 0x80800002)
+		if (result != APPMGR_ERROR_NOT_MOUNTED)
 			goto freeContent;
 	} else {
 		for (; cursor != NULL; cursor = cursor->next) {
 			if (cursor->mountId == 901 &&
 			    strncmp(cursor->appPath, normalized, 292) == 0) {
-				result = 0x80800017;
+				result = APPMGR_ERROR_MOUNT_CONFLICT;
 				sceKernelFreeHeapMemory(g_appmgrMountHeap, normalized);
 				goto freeContent;
 			}
@@ -6874,7 +6876,7 @@ int sceAppMgrGetSaveDataInfo(const char *appPath, const char *titleId, SceUInt32
 	if (strncmp(path, "ux0:", 4) == 0) {
 		info->mediaType = 4;
 		if (appmgrGetFakeNoMemoryCard() == 2) {
-			result = 0x80010013;
+			result = SCE_ERROR_ERRNO_ENODEV;
 			goto freeContent;
 		}
 	} else if (strncmp(path, "grw0:", 5) == 0 || strncmp(path, "gro0:", 5) == 0) {
@@ -6898,7 +6900,7 @@ int sceAppMgrGetSaveDataInfo(const char *appPath, const char *titleId, SceUInt32
 	result = appmgrNormalizePath(path, normalized);
 	if (result < 0) {
 		sceKernelFreeHeapMemory(g_appmgrMountHeap, normalized);
-		if (result != 0x80800002)
+		if (result != APPMGR_ERROR_NOT_MOUNTED)
 			goto freeContent;
 	} else {
 		for (; cursor != NULL; cursor = cursor->next) {
@@ -6927,7 +6929,7 @@ createDirectories:
 
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		workPath = NULL;
 		goto freeContent;
 	}
@@ -6967,8 +6969,8 @@ createDirectories:
 	goto unmount;
 
 failed:
-	if (result == 0x8001002f || result == 0x80010022 ||
-	    result == 0x8001008f || result == 0x8014001b)
+	if (result == SCE_ERROR_ERRNO_EFORMAT || result == SCE_ERROR_ERRNO_ERANGE ||
+	    result == SCE_ERROR_ERRNO_EICV || result == SCE_PFS_ERROR_DB_SIGNATURE)
 		info->broken = 1;
 	else
 		info->broken = 0;
@@ -6980,12 +6982,12 @@ unmount:
 	goto freeContent;
 
 noMemoryContent:
-	result = 0x80801006;
+	result = APPMGR_ERROR_NO_MEMORY;
 freeContent:
 	sceKernelFreeHeapMemory(g_appmgrMountHeap, content);
 	goto freeWork;
 noMemory:
-	result = 0x80801006;
+	result = APPMGR_ERROR_NO_MEMORY;
 freeWork:
 	if (workPath != NULL)
 		sceKernelFreeHeapMemory(g_appmgrMountHeap, workPath);
@@ -7022,11 +7024,11 @@ int sceAppMgrLoadSaveDataSystemFile(const char *path, void *buffer, SceSize size
 		goto out;
 	if (info.authInfo.programAuthorityId != 0x2800000000000001ULL &&
 	    info.authInfo.programAuthorityId != 0x280000000000002eULL) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	if (buffer == NULL || path == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	pid = sceKernelGetProcessId();
@@ -7034,7 +7036,7 @@ int sceAppMgrLoadSaveDataSystemFile(const char *path, void *buffer, SceSize size
 	result = SceFios2KernelForDriver_0F456345(pid, 0, path, resolvedPath, sizeof(resolvedPath));
 	sceKernelSetThreadAccessLevel(permission);
 	if (result < 0) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -7068,13 +7070,13 @@ int sceAppMgrLoadSaveDataSystemFile(const char *path, void *buffer, SceSize size
 	cursor = g_appmgrPfsMounts;
 	normalized = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (normalized == NULL) {
-		result = 0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto freeReadBuffer;
 	}
 	result = appmgrNormalizePath(resolvedPath, normalized);
 	if (result < 0) {
 		sceKernelFreeHeapMemory(g_appmgrMountHeap, normalized);
-		if (result != 0x80800002)
+		if (result != APPMGR_ERROR_NOT_MOUNTED)
 			goto freeReadBuffer;
 	} else {
 		for (; cursor != NULL; cursor = cursor->next) {
@@ -7095,7 +7097,7 @@ int sceAppMgrLoadSaveDataSystemFile(const char *path, void *buffer, SceSize size
 	MOUNT_MAIN_LOCK(13551);
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto freeReadBuffer;
 	}
 	mounts = &app->process.mounts;
@@ -7111,7 +7113,7 @@ int sceAppMgrLoadSaveDataSystemFile(const char *path, void *buffer, SceSize size
 	if (result < 0)
 		goto unmount;
 	if ((unsigned int)snprintf(workPath, 292, "%s/%s", resolvedPath, name) >= 292) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unmount;
 	}
 	fd = sceIoOpen(workPath, 0x10001, 0);
@@ -7122,7 +7124,7 @@ int sceAppMgrLoadSaveDataSystemFile(const char *path, void *buffer, SceSize size
 	result = sceIoGetstatByFd(fd, &info.stat);
 	if (result >= 0) {
 		if ((SceOff)size < info.stat.st_size) {
-			result = 0x8080001f;
+			result = APPMGR_ERROR_BUFFER_TOO_SMALL;
 		} else {
 			for (offset = 0; offset < info.stat.st_size; offset += length) {
 				length = sceIoRead(fd, readBuffer, 1024);
@@ -7148,7 +7150,7 @@ freeReadBuffer:
 	sceKernelFreeHeapMemory(g_appmgrMountHeap, readBuffer);
 	goto freeWork;
 noMemory:
-	result = 0x80801006;
+	result = APPMGR_ERROR_NO_MEMORY;
 freeWork:
 	if (workPath != NULL)
 		sceKernelFreeHeapMemory(g_appmgrMountHeap, workPath);
@@ -7181,12 +7183,12 @@ int sceAppMgrUpdateSaveDataParam(const char *path)
 	if (result < 0)
 		goto out;
 	if (path == NULL || strnlen(path, 292) == 292) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlock;
 	}
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unlock;
 	}
 	opt.size = sizeof(opt);
@@ -7196,7 +7198,7 @@ int sceAppMgrUpdateSaveDataParam(const char *path)
 	opt.align = 32;
 	resolvedPath = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &opt);
 	if (resolvedPath == NULL) {
-		result = 0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto unlock;
 	}
 	pid = sceKernelGetProcessId();
@@ -7210,7 +7212,7 @@ int sceAppMgrUpdateSaveDataParam(const char *path)
 		/* One save data. */
 		if (!(strncmp(resolvedPath, "ux0:/user/", 10) == 0 &&
 		      strncmp(resolvedPath + 12, "/savedata", 9) == 0)) {
-			result = 0x8080000c;
+			result = APPMGR_ERROR_INVALID_DRIVE;
 			if (strncmp(resolvedPath, "grw0:/savedata/", 15) != 0)
 				goto free;
 		}
@@ -7222,7 +7224,7 @@ int sceAppMgrUpdateSaveDataParam(const char *path)
 		result = appmgrMount(sceKernelGetProcessId(), &app->process.mounts, 1005, titleId,
 				     path, &driveId, NULL, &mountPoint);
 		if (result < 0) {
-			if (result == 0x80800003)
+			if (result == APPMGR_ERROR_ALREADY_MOUNTED)
 				result = appmgrUpdateSaveDataParams(resolvedPath, NULL, 0, NULL);
 		} else {
 			result = appmgrUpdateSaveDataParams(resolvedPath, NULL, 0, NULL);
@@ -7239,7 +7241,7 @@ int sceAppMgrUpdateSaveDataParam(const char *path)
 		permission = sceKernelSetThreadAccessLevel(64);
 		if (strncmp(resolvedPath, "ux0:/", 6) != 0 &&
 		    strncmp(resolvedPath, "grw0:/", 7) != 0) {
-			result = 0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto restore;
 		}
 		result = appmgrMakeRandomDriveId("ts", driveId.drive_id);
@@ -7264,7 +7266,7 @@ int sceAppMgrUpdateSaveDataParam(const char *path)
 				result = appmgrMount(pid, &app->process.mounts, 1005, allTitleId,
 						     savedataPath, &driveId, NULL, &mountPoint);
 				if (result < 0) {
-					if (result != 0x80800003)
+					if (result != APPMGR_ERROR_ALREADY_MOUNTED)
 						continue;
 					appmgrUpdateSaveDataParams(savedataPath, NULL, 0, NULL);
 				} else {
@@ -7329,7 +7331,7 @@ int sceAppMgrGetMediaTypeFromDrive(const char *drive, int *mediaType)
 
 	syscallState = sceSyscallEnter();
 	if (mediaType == NULL || drive == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -7337,7 +7339,7 @@ int sceAppMgrGetMediaTypeFromDrive(const char *drive, int *mediaType)
 		goto out;
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unlock;
 	}
 	for (mount = app->process.mounts.firstMount; mount != NULL; mount = mount->next) {
@@ -7345,7 +7347,7 @@ int sceAppMgrGetMediaTypeFromDrive(const char *drive, int *mediaType)
 			break;
 	}
 	if (mount == NULL) {
-		result = 0x80800002;
+		result = APPMGR_ERROR_NOT_MOUNTED;
 		goto unlock;
 	}
 	*mediaType = appmgrGetMediaType(mount->pfsMount->appPath);
@@ -7367,7 +7369,7 @@ int sceAppMgrGetMediaTypeFromDriveByPid(SceUID pid, const char *drive, int *medi
 
 	syscallState = sceSyscallEnter();
 	if (mediaType == NULL || drive == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -7375,12 +7377,12 @@ int sceAppMgrGetMediaTypeFromDriveByPid(SceUID pid, const char *drive, int *medi
 		goto out;
 	if (pid != 0 && SceSblACMgrForDriver_8A54DF3A(0) != 0 &&
 	    pid != sceKernelGetProcessId()) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto unlock;
 	}
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, pid);
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unlock;
 	}
 	for (mount = app->process.mounts.firstMount; mount != NULL; mount = mount->next) {
@@ -7388,7 +7390,7 @@ int sceAppMgrGetMediaTypeFromDriveByPid(SceUID pid, const char *drive, int *medi
 			break;
 	}
 	if (mount == NULL) {
-		result = 0x80800002;
+		result = APPMGR_ERROR_NOT_MOUNTED;
 		goto unlock;
 	}
 	*mediaType = appmgrGetMediaType(mount->pfsMount->appPath);
@@ -7458,7 +7460,7 @@ lock:
 	}
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unlock;
 	}
 	for (mount = app->process.mounts.firstMount; mount != NULL; mount = mount->next) {
@@ -7466,7 +7468,7 @@ lock:
 			break;
 	}
 	if (mount == NULL) {
-		result = 0x80010013;
+		result = SCE_ERROR_ERRNO_ENODEV;
 		goto unlock;
 	}
 	switch (mount->pfsMount->mountId) {
@@ -7483,7 +7485,7 @@ lock:
 		break;
 	default:
 	denied:
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto unlock;
 	}
 	pid = sceKernelGetProcessId();
@@ -7507,7 +7509,7 @@ out:
 	return result;
 
 invalid:
-	result = 0x80800001;
+	result = APPMGR_ERROR_INVALID_ARGUMENT;
 	goto out;
 }
 
@@ -7523,11 +7525,11 @@ int sceAppMgrGetPfsDrive(const char *drive, char *pfsDrive)
 	syscallState = sceSyscallEnter();
 	if (sceKernelGetProcessSelfAuthInfo(0, &authInfo) < 0 ||
 	    authInfo.programAuthorityId != 0x2800000000000001ULL) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	if (pfsDrive == NULL || drive == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -7536,7 +7538,7 @@ int sceAppMgrGetPfsDrive(const char *drive, char *pfsDrive)
 	MOUNT_MAIN_LOCK(14358);
 	app = appmgrFindAppByProcessId(g_appmgrAppStates, sceKernelGetProcessId());
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unlock;
 	}
 	for (mount = app->process.mounts.firstMount; mount != NULL; mount = mount->next) {
@@ -7544,11 +7546,11 @@ int sceAppMgrGetPfsDrive(const char *drive, char *pfsDrive)
 			break;
 	}
 	if (mount == NULL) {
-		result = 0x80800002;
+		result = APPMGR_ERROR_NOT_MOUNTED;
 		goto unlock;
 	}
 	if ((unsigned int)mount->pfsMount->mountId - 500 > 1) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlock;
 	}
 	result = 0;
@@ -7584,16 +7586,16 @@ int sceAppMgrGetSaveDataInfoForSpecialExport(const char *path, SceUInt64 *accoun
 	if (result < 0)
 		goto out;
 	if (info.authInfo.programAuthorityId != 0x280000000000002dULL) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	if (accountId == NULL || path == NULL) {
-		result = 0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	__builtin_memset((char *)accountId, 0, sizeof(*accountId));
 	if (SceSblPostSsMgrForDriver_1923D80D() == 0) {
-		result = 0x80800009;
+		result = APPMGR_ERROR_NO_PERMISSION;
 		goto out;
 	}
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -7624,7 +7626,7 @@ int sceAppMgrGetSaveDataInfoForSpecialExport(const char *path, SceUInt64 *accoun
 	}
 	MOUNT_MAIN_UNLOCK(13755);
 	if (app == NULL) {
-		result = 0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto unmount;
 	}
 	result = appmgrMount(sceKernelGetProcessId(), holder, 1005, titleId, path, &drive,
@@ -7633,7 +7635,7 @@ int sceAppMgrGetSaveDataInfoForSpecialExport(const char *path, SceUInt64 *accoun
 		goto unmount;
 	content = appmgrAllocMountHeapMemory(sizeof(*content));
 	if (content == NULL) {
-		result = 0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto unmount;
 	}
 	memset(content, 0, sizeof(*content));
@@ -7718,7 +7720,7 @@ int sceAppMgrLoopBackFormat(unsigned int mountId, unsigned int command, const ch
 				g_appmgrLoopBackOwner = pid;
 				result = 0;
 			} else {
-				result = pid != g_appmgrLoopBackOwner ? 0x80800046 : 0;
+				result = pid != g_appmgrLoopBackOwner ? APPMGR_ERROR_LOOPBACK_BUSY : 0;
 			}
 			goto unlock;
 		}
@@ -7795,7 +7797,7 @@ int sceAppMgrLoopBackFormat(unsigned int mountId, unsigned int command, const ch
 	    size != 0xc00000000ULL)
 		goto invalid;
 	if (g_appmgrLoopBackOwner != -1 && sceKernelGetProcessId() != g_appmgrLoopBackOwner) {
-		result = 0x80800046;
+		result = APPMGR_ERROR_LOOPBACK_BUSY;
 		goto unlock;
 	}
 	result = appmgrDecodeString64(encodedUmass, directory);
@@ -7829,7 +7831,7 @@ int sceAppMgrLoopBackFormat(unsigned int mountId, unsigned int command, const ch
 	serial = appmgrPackFatDateTime(&time);
 	buffer = appmgrAllocProcessHeap(0x40000);
 	if (buffer == NULL) {
-		result = 0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto remove;
 	}
 	arguments.volumeSize = 0;
@@ -7856,10 +7858,10 @@ remove:
 	appmgrRemoveFileInSteps(workPath, 128);
 	goto unlock;
 denied:
-	result = 0x80800009;
+	result = APPMGR_ERROR_NO_PERMISSION;
 	goto unlock;
 invalid:
-	result = 0x80800001;
+	result = APPMGR_ERROR_INVALID_ARGUMENT;
 unlock:
 	sceKernelUnlockMutex(g_appmgrMountMutex, 1);
 out:
@@ -7900,9 +7902,9 @@ int sceAppMgrCloudDataSrcMount(unsigned int type, const char *titleId,
 	if (info.authInfo.programAuthorityId != 0x280000000000002dULL &&
 	    info.authInfo.programAuthorityId != 0x2800000000000001ULL &&
 	    info.authInfo.programAuthorityId != 0x2800000000000039ULL)
-		return (int)0x80800009;
+		return APPMGR_ERROR_NO_PERMISSION;
 	if (mountPoint == NULL || titleId == NULL)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	__builtin_memset(&info.key, 0, sizeof(info.key));
 	__builtin_memset(&klicensee, 0, sizeof(klicensee));
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
@@ -7914,7 +7916,7 @@ int sceAppMgrCloudDataSrcMount(unsigned int type, const char *titleId,
 	      APPMGR_IS_DIGIT(titleId[4]) && APPMGR_IS_DIGIT(titleId[5]) &&
 	      APPMGR_IS_DIGIT(titleId[6]) && APPMGR_IS_DIGIT(titleId[7]) &&
 	      APPMGR_IS_DIGIT(titleId[8]) && titleId[9] == '\0')) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlock;
 	}
 	if (type - 2 <= 1) {
@@ -7950,7 +7952,7 @@ int sceAppMgrCloudDataSrcMount(unsigned int type, const char *titleId,
 		result = appmgrMount(0, holder, 1005, content->titleId, path, &drive,
 				     &klicensee, mountPoint);
 	else
-		result = (int)0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 unlock:
 	sceKernelUnlockMutex(g_appmgrMountMutex, 1);
 	return result;
@@ -7994,27 +7996,27 @@ int sceAppMgrCloudDataDstCreateMount(const char *name, ScePfsRndDriveId *mountPo
 		return result;
 	authorityId = info.authInfo.programAuthorityId;
 	if (authorityId != 0x2800000000000001ULL && authorityId != 0x280000000000002dULL)
-		return (int)0x80800009;
+		return APPMGR_ERROR_NO_PERMISSION;
 	if (mountPoint == NULL || name == NULL)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	for (index = 0; name[index] != '\0'; ) {
 		c = name[index];
 		if (!(APPMGR_IS_UPPER(c & 0xdf) || APPMGR_IS_DIGIT(c) || c == '-' || c == '_') ||
 		    ++index == 32)
-			return (int)0x80800001;
+			return APPMGR_ERROR_INVALID_ARGUMENT;
 	}
 	__builtin_memcpy(userRoot, (const char [16]){"ux0:user"}, sizeof(userRoot));
 	if (appmgrDecodeString(encodedSavedataPlusWork, directory, sizeof(directory)) < 0)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	if (g_appmgrAccountDirectory[0] == 0)
 		appmgrUpdateAccountDirectory();
 	if ((unsigned int)snprintf(path, sizeof(path), "%s/%s/%s/%s", userRoot,
 				   g_appmgrAccountDirectory, directory, name) >= sizeof(path))
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	result = appmgrCreateDirectories(path, 0);
-	if (result != (int)0x80010002) {
+	if (result != SCE_ERROR_ERRNO_ENOENT) {
 		if (result == 0)
-			result = (int)0x80010011;
+			result = SCE_ERROR_ERRNO_EEXIST;
 		return result;
 	}
 
@@ -8048,7 +8050,7 @@ int sceAppMgrCloudDataDstCreateMount(const char *name, ScePfsRndDriveId *mountPo
 		appmgrUpdateAccountDirectory();
 	if ((unsigned int)snprintf(path, sizeof(path), "%s/%s/%s/%s/sce_sys", userRoot,
 				   g_appmgrAccountDirectory, directory, name) >= sizeof(path)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unmount;
 	}
 	result = sceIoMkdir(path, 6);
@@ -8059,7 +8061,7 @@ int sceAppMgrCloudDataDstCreateMount(const char *name, ScePfsRndDriveId *mountPo
 	if ((unsigned int)snprintf(path, sizeof(path), "%s/%s/%s/%s/sce_sys/sealedkey",
 				   userRoot, g_appmgrAccountDirectory, directory,
 				   name) >= sizeof(path)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unmount;
 	}
 	fd = sceIoOpen(path, 1539, 1048582);
@@ -8103,14 +8105,14 @@ int sceAppMgrCloudDataDstCreateMount(const char *name, ScePfsRndDriveId *mountPo
 	}
 	MOUNT_MAIN_UNLOCK(15532);
 	if (app == NULL) {
-		result = (int)0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto remove;
 	}
 	if (g_appmgrAccountDirectory[0] == 0)
 		appmgrUpdateAccountDirectory();
 	if ((unsigned int)snprintf(path, sizeof(path), "%s/%s/%s/%s", userRoot,
 				   g_appmgrAccountDirectory, directory, name) >= sizeof(path)) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto remove;
 	}
 	klicensee = key;
@@ -8166,9 +8168,9 @@ int sceAppMgrFakeSaveDataCreateMount(const char *path, ScePfsRndDriveId *mountPo
 	if (result < 0)
 		return result;
 	if (info.authInfo.programAuthorityId != 0x280000000000002eULL)
-		return (int)0x80800009;
+		return APPMGR_ERROR_NO_PERMISSION;
 	if (mountPoint == NULL || path == NULL)
-		return (int)0x80800001;
+		return APPMGR_ERROR_INVALID_ARGUMENT;
 	remove = 0;
 	result = sceKernelLockMutex(g_appmgrMountMutex, 1, NULL);
 	if (result < 0)
@@ -8197,13 +8199,13 @@ int sceAppMgrFakeSaveDataCreateMount(const char *path, ScePfsRndDriveId *mountPo
 	sceKernelSetThreadAccessLevel(permission);
 	if (result < 0)
 		goto failed;
-	result = (int)0x80800001;
+	result = APPMGR_ERROR_INVALID_ARGUMENT;
 	if (strncmp(resolved, "ux0:", 4) != 0)
 		goto out;
 	result = appmgrCreateDirectories(resolved, 0);
-	if (result != (int)0x80010002) {
+	if (result != SCE_ERROR_ERRNO_ENOENT) {
 		if (result == 0) {
-			result = (int)0x80801045;
+			result = APPMGR_ERROR_DIR_ALREADY_EXISTS;
 			goto out;
 		}
 		remove = 0;
@@ -8297,7 +8299,7 @@ int sceAppMgrFakeSaveDataCreateMount(const char *path, ScePfsRndDriveId *mountPo
 	}
 	MOUNT_MAIN_UNLOCK(15916);
 	if (app == NULL) {
-		result = (int)0x80801002;
+		result = APPMGR_ERROR_PROCESS_NOT_FOUND;
 		goto removeTree;
 	}
 	remove = 1;
@@ -8306,12 +8308,12 @@ int sceAppMgrFakeSaveDataCreateMount(const char *path, ScePfsRndDriveId *mountPo
 	goto failed;
 
 pathTooLong:
-	status = (int)0x80800001;
+	status = APPMGR_ERROR_INVALID_ARGUMENT;
 unmountStatus:
 	result = status;
 	goto unmount;
 shortWrite:
-	result = (int)0x8080104b;
+	result = APPMGR_ERROR_FAKE_SAVEDATA_WRITE;
 close:
 	sceIoClose(fd);
 unmount:
@@ -8328,7 +8330,7 @@ removeTree:
 	appmgrRemoveDirectoryTree(resolved);
 	goto out;
 noMemory:
-	result = (int)0x80801006;
+	result = APPMGR_ERROR_NO_MEMORY;
 	metadataPath = NULL;
 out:
 	if (resolved != NULL)
@@ -8478,7 +8480,7 @@ int appmgrResolveRawPath(const char *path, SceUID pid, char *output, SceSize siz
 	option.mmapSize = 0;
 	resolvedPath = sceKernelAllocHeapMemoryWithOption(g_appmgrMountHeap, 292, &option);
 	if (!resolvedPath) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto unlock;
 	}
 	if (pid == 0)
@@ -8567,7 +8569,7 @@ int appmgrPrepareProcessContent(const char *name, const char *path,
 		return result;
 	if (appmgrExtractSaveDataDeviceName(path, content->devicePrefix,
 					    sizeof(content->devicePrefix)) < 0) {
-		result = (int)0x80800007;
+		result = APPMGR_ERROR_INVALID_PATH;
 		appPath = NULL;
 		goto error;
 	}
@@ -8586,7 +8588,7 @@ int appmgrPrepareProcessContent(const char *name, const char *path,
 			slash = backslash;
 		} else {
 			if (colon == NULL) {
-				result = (int)0x80800007;
+				result = APPMGR_ERROR_INVALID_PATH;
 				memset(appPath, 0, 292);
 				goto error;
 			}
@@ -8595,7 +8597,7 @@ int appmgrPrepareProcessContent(const char *name, const char *path,
 	}
 	memset(appPath, 0, 292);
 	if (slash == NULL) {
-		result = (int)0x80800007;
+		result = APPMGR_ERROR_INVALID_PATH;
 		goto error;
 	}
 	APPMGR_STRNCPY(appPath, path, slash - path, 292);
@@ -8614,14 +8616,14 @@ int appmgrPrepareProcessContent(const char *name, const char *path,
 	result = appmgrNormalizePath(appPath, normalized);
 	if (result < 0) {
 		appmgrFreeMountHeapMemory(normalized);
-		if (result != (int)0x80800002)
+		if (result != APPMGR_ERROR_NOT_MOUNTED)
 			goto error;
 	} else {
 		for (; mount != NULL; mount = mount->next) {
 			if (mount->mountId == 900 &&
 			    strncmp(mount->appPath, normalized, 292) == 0) {
 				appmgrFreeMountHeapMemory(normalized);
-				result = (int)0x80800017;
+				result = APPMGR_ERROR_MOUNT_CONFLICT;
 				goto error;
 			}
 		}
@@ -8651,11 +8653,11 @@ int appmgrPrepareProcessContent(const char *name, const char *path,
 			goto error;
 	} else {
 		if (tick.tick < content->license.licStartTime) {
-			result = (int)0x80800018;
+			result = APPMGR_ERROR_LICENSE_NOT_STARTED;
 			goto error;
 		}
 		if (content->license.licExpTime < tick.tick) {
-			result = (int)0x80800011;
+			result = APPMGR_ERROR_LICENSE_EXPIRED;
 			goto error;
 		}
 	}
@@ -8716,7 +8718,7 @@ checkMapFile:
 		mapFile = appmgrAllocMountHeapMemory(sizeof(*mapFile));
 		cleanup->mapFile = mapFile;
 		if (mapFile == NULL) {
-			result = (int)0x80801006;
+			result = APPMGR_ERROR_NO_MEMORY;
 			goto releaseMounts;
 		}
 		directoryEnd = strrchr(path, '/');
@@ -8913,12 +8915,12 @@ checkResult:
 	goto done;
 
 paramError:
-	if (result != (int)0x80010002)
+	if (result != SCE_ERROR_ERRNO_ENOENT)
 		goto error;
-	result = (int)0x8080000D;
+	result = APPMGR_ERROR_CONTENT_NOT_FOUND;
 	goto error;
 noMemory:
-	result = (int)0x80801006;
+	result = APPMGR_ERROR_NO_MEMORY;
 error:
 	if (cleanup->mapFile != NULL) {
 		appmgrFreeMountHeapMemory(cleanup->mapFile);
@@ -9009,7 +9011,7 @@ int sceAppMgrRdrfpMount(unsigned int type, const char *path, const SceAppMgrRdrf
 		break;
 	}
 	if ((type - 900) > 1 || mountPoint == NULL || path == NULL) {
-		result = (int)0x80800001;
+		result = APPMGR_ERROR_INVALID_ARGUMENT;
 		goto unlock;
 	}
 
@@ -9051,7 +9053,7 @@ int sceAppMgrRdrfpMount(unsigned int type, const char *path, const SceAppMgrRdrf
 	mount = g_appmgrPfsMounts;
 	normalized = appmgrAllocMountPath();
 	if (normalized == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		pfsMount = NULL;
 		goto failed;
 	}
@@ -9059,7 +9061,7 @@ int sceAppMgrRdrfpMount(unsigned int type, const char *path, const SceAppMgrRdrf
 	if (result >= 0) {
 		for (; mount != NULL; mount = mount->next) {
 			if (strncmp(mount->appPath, normalized, 292) == 0) {
-				result = (int)0x80800003;
+				result = APPMGR_ERROR_ALREADY_MOUNTED;
 				pfsMount = NULL;
 				sceKernelFreeHeapMemory(g_appmgrMountHeap, normalized);
 				goto failed;
@@ -9068,7 +9070,7 @@ int sceAppMgrRdrfpMount(unsigned int type, const char *path, const SceAppMgrRdrf
 		sceKernelFreeHeapMemory(g_appmgrMountHeap, normalized);
 	} else {
 		sceKernelFreeHeapMemory(g_appmgrMountHeap, normalized);
-		if (result != (int)0x80800002) {
+		if (result != APPMGR_ERROR_NOT_MOUNTED) {
 			pfsMount = NULL;
 			goto failed;
 		}
@@ -9076,7 +9078,7 @@ int sceAppMgrRdrfpMount(unsigned int type, const char *path, const SceAppMgrRdrf
 
 	pfsMount = appmgrAllocMountHeapMemory(sizeof(*pfsMount));
 	if (pfsMount == NULL) {
-		result = (int)0x80801006;
+		result = APPMGR_ERROR_NO_MEMORY;
 		goto failed;
 	}
 	memset(pfsMount, 0, sizeof(*pfsMount));
@@ -9091,7 +9093,7 @@ int sceAppMgrRdrfpMount(unsigned int type, const char *path, const SceAppMgrRdrf
 		if (pfsMount->programAuthorityIds[index] == 0)
 			break;
 	if (index == 16) {
-		result = (int)0x8080001e;
+		result = APPMGR_ERROR_TOO_MANY_MOUNTS;
 		goto failed;
 	}
 	pfsMount->programAuthorityIds[index] = 0x2F00000000000001ULL;
@@ -9155,11 +9157,11 @@ mounted:
 		goto failed;
 	if (appmgrIsDevelopmentPath(path) == 0) {
 		if (passcode == NULL) {
-			result = (int)0x80800001;
+			result = APPMGR_ERROR_INVALID_ARGUMENT;
 			goto failed;
 		}
 		if (SceSblPostSsMgrForDriver_F86F1452((const ScePostSsKeystone *)keystone, passcode) < 0) {
-			result = (int)0x80800006;
+			result = APPMGR_ERROR_PASSCODE_MISMATCH;
 			goto failed;
 		}
 	}
@@ -9172,7 +9174,7 @@ mounted:
 	if (result < 0)
 		goto failed;
 	result = scePfsApprove(pfsMount->mountPoint.drive_id, 0x2800000000007001ULL);
-	if (result != (int)0x80010011 && result < 0)
+	if (result != SCE_ERROR_ERRNO_EEXIST && result < 0)
 		goto unlock;
 	if (g_appmgrPfsMounts == NULL) {
 		g_appmgrPfsMounts = pfsMount;
@@ -9195,7 +9197,7 @@ mounted:
 	goto unlock;
 
 duplicate:
-	result = (int)0x80800003;
+	result = APPMGR_ERROR_ALREADY_MOUNTED;
 failed:
 	if (mountPoint->path[0] != '\0')
 		scePfsUnmount(pfsMount->mountPoint.drive_id);
@@ -9206,10 +9208,10 @@ failed:
 badPath:
 	sceKernelFreeHeapMemory(g_appmgrMountHeap, resolved);
 noMemory:
-	result = (int)0x8080000c;
+	result = APPMGR_ERROR_INVALID_DRIVE;
 	goto unlock;
 denied:
-	result = (int)0x80800009;
+	result = APPMGR_ERROR_NO_PERMISSION;
 unlock:
 	sceKernelUnlockMutex(g_appmgrMountMutex, 1);
 out:

@@ -5,6 +5,7 @@
 #include <iofilemgr/iofilemgr.h>
 #include <sysmem/debug.h>
 #include <string.h>
+#include <sceerror.h>
 
 /* Byte stores preserve the FAT wire encoding, including unaligned members. */
 #define STORE_LE16(member, value) do { \
@@ -68,7 +69,7 @@ int _prepare_FAT_PBR(AppmgrFatFormatContext *context)
 		sceKernelPrintfLevel(1, "%s: unsupported type(%d)\n",
 			__func__, context->arguments->type);
 #endif
-		return (int)0x80010086;
+		return SCE_ERROR_ERRNO_ENOTSUP;
 	}
 	if (context->arguments->type == 3) {
 		STORE_LE32(boot->fat32.volumeSerial, context->arguments->serial);

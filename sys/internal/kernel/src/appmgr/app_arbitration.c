@@ -352,7 +352,7 @@ static inline __attribute__((always_inline)) int copyArgv(char *destination,
 		}
 		result = sceKernelStrncpyFromUser(cursor, argument, 1024 - total);
 		if (result == 1024 - total)
-			return (int)0x8001005bU;
+			return SCE_ERROR_ERRNO_ENAMETOOLONG;
 		if (result < 0)
 			return result;
 		length = result + 1;
@@ -405,7 +405,7 @@ int _sceAppMgrDeleteAppInternal(struct AppState *app)
 	DELETE_APP_ASSERT(owner != sceKernelGetThreadId(), 2346, "_sceAppMgrDeleteAppInternal");
 	DELETE_APP_MAIN_LOCK(2348, "_sceAppMgrDeleteAppInternal");
 	if (appmgrGetAppRunStatus(app) != 0x800)
-		return (int)0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	budgetType = app->launchInfo.budgetType;
 	budgetId = -1;
 	if (budgetType == 0) {
@@ -767,7 +767,7 @@ retry:
 		if (status == 128) {
 			if (!(app->launchInfo.processAttr & 2)) {
 				DELETE_APP_MAIN_UNLOCK(306, "findAndLockLeastValuableMiniApp2");
-				return 0x80803002;
+				return APPMGR_ERROR_MINI_APP_UNSTOPPABLE;
 			}
 			index = i;
 			killing = 1;
@@ -776,7 +776,7 @@ retry:
 	pid = index == -1 ? -1 : g_appmgrAppStates[index].process.processId;
 	DELETE_APP_MAIN_UNLOCK(316, "findAndLockLeastValuableMiniApp2");
 	if (index == -1)
-		return 0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	app = &g_appmgrAppStates[index];
 #if FW_DEBUG
 	SCE_DBG_ASSERT_CHECK_FUNC(({ owner = g_appmgrMainMutexOwner;
@@ -881,7 +881,7 @@ int killLeastValuableMiniApplication2(int maxValue)
 	for (;;) {
 		app = NULL;
 		result = findAndLockLeastValuableMiniApp2(&app, maxValue);
-		if (result != 0x80803002) {
+		if (result != APPMGR_ERROR_MINI_APP_UNSTOPPABLE) {
 			if (result != 0) {
 				KILL_KM_UNLOCK(407, "killLeastValuableMiniApplication2");
 				return result;
@@ -895,7 +895,7 @@ int killLeastValuableMiniApplication2(int maxValue)
 		waitObject = appmgrUtilGetWaitObject(1);
 		timeout = 15000000;
 		result = appmgrUtilWaitObjectWait(waitObject, &timeout);
-		if (result == 0 || result == (int)0x8002802d) {
+		if (result == 0 || result == SCE_KERNEL_ERROR_THREAD_SUSPENDED) {
 			KILL_KM_UNLOCK(428, "killLeastValuableMiniApplication2");
 			return result;
 		}
@@ -918,7 +918,7 @@ int killAllMiniApplication(void)
 	for (;;) {
 		app = NULL;
 		result = findAndLockLeastValuableMiniApp2(&app, 999999);
-		if (result != 0x80803002) {
+		if (result != APPMGR_ERROR_MINI_APP_UNSTOPPABLE) {
 			if (result != 0)
 				break;
 			quitResult = _appmgrProcessQuitProcess(app, 3, 0, 0);
@@ -929,13 +929,13 @@ int killAllMiniApplication(void)
 		}
 		waitObject = appmgrUtilGetWaitObject(1);
 		timeout = 15000000;
-		if (appmgrUtilWaitObjectWait(waitObject, &timeout) == (int)0x8002802d) {
+		if (appmgrUtilWaitObjectWait(waitObject, &timeout) == SCE_KERNEL_ERROR_THREAD_SUSPENDED) {
 			KILL_KM_UNLOCK(479, "killAllMiniApplication");
-			return 0x8002802d;
+			return SCE_KERNEL_ERROR_THREAD_SUSPENDED;
 		}
 	}
 	KILL_KM_UNLOCK(453, "killAllMiniApplication");
-	if (result == (int)0x80802013)
+	if (result == SCE_APPMGR_ERROR_STATE)
 		return 0;
 	return result;
 }
@@ -1034,13 +1034,13 @@ int sceAppMgrLaunchAppByName2ndStage_internal(int appId, const char *name,
 		DELETE_APP_MAIN_UNLOCK(1338, "sceAppMgrLaunchAppByName2ndStage_internal");
 		result = _appListUnlockApp(app);
 		DELETE_APP_CHECK(result, 0, 1340, "sceAppMgrLaunchAppByName2ndStage_internal");
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	if (app->process.appName[0] == '\0') {
 		DELETE_APP_MAIN_UNLOCK(1347, "sceAppMgrLaunchAppByName2ndStage_internal");
 		result = _appListUnlockApp(app);
 		DELETE_APP_CHECK(result, 0, 1349, "sceAppMgrLaunchAppByName2ndStage_internal");
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	launchInfo = &app->launchInfo;
 	if (request->appPath != NULL)
@@ -1112,7 +1112,7 @@ int sceAppMgrLaunchAppByName2ndStage_internal(int appId, const char *name,
 		if (slot != NULL)
 			result = appmgrClearFailedAppLaunch(slot, launchResult, &creatorPid);
 		else
-			result = 0x80802012;
+			result = APPMGR_ERROR_NOT_FOUND;
 		DELETE_APP_CHECK(result, 0, 1424, "sceAppMgrLaunchAppByName2ndStage_internal");
 		if (creatorPid >= 0)
 			sendResumeToPid(creatorPid);
@@ -1162,7 +1162,7 @@ retry:
 		if (status == 128) {
 			if (!(app->launchInfo.processAttr & 2)) {
 				DELETE_APP_MAIN_UNLOCK(219, "findAndLockLeastValuableMiniApp");
-				return 0x80803002;
+				return APPMGR_ERROR_MINI_APP_UNSTOPPABLE;
 			}
 			index = i;
 			killing = 1;
@@ -1171,7 +1171,7 @@ retry:
 	pid = index == -1 ? -1 : g_appmgrAppStates[index].process.processId;
 	DELETE_APP_MAIN_UNLOCK(229, "findAndLockLeastValuableMiniApp");
 	if (index == -1)
-		return 0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	app = &g_appmgrAppStates[index];
 #if FW_DEBUG
 	SCE_DBG_ASSERT_CHECK_FUNC(({ owner = g_appmgrMainMutexOwner;
@@ -1221,7 +1221,7 @@ int killLeastValuableMiniApplication(void)
 	KILL_KM_LOCK(result, 346, "killLeastValuableMiniApplication");
 	for (;;) {
 		result = findAndLockLeastValuableMiniApp(&app);
-		if (result != 0x80803002) {
+		if (result != APPMGR_ERROR_MINI_APP_UNSTOPPABLE) {
 			if (result != 0) {
 				KILL_KM_UNLOCK(361, "killLeastValuableMiniApplication");
 				return result;
@@ -1235,7 +1235,7 @@ int killLeastValuableMiniApplication(void)
 		waitObject = appmgrUtilGetWaitObject(1);
 		timeout = 15000000;
 		result = appmgrUtilWaitObjectWait(waitObject, &timeout);
-		if (result == 0 || result == (int)0x8002802d) {
+		if (result == 0 || result == SCE_KERNEL_ERROR_THREAD_SUSPENDED) {
 			KILL_KM_UNLOCK(382, "killLeastValuableMiniApplication");
 			return result;
 		}
@@ -1273,7 +1273,7 @@ int _sceAppMgrAppStateReserve(struct AppState **out, const char *name, const cha
 	}
 	DELETE_APP_MAIN_UNLOCK(838, "_sceAppMgrAppStateReserve");
 	while ((result = _appListReserveAndLockApp(&app)) != 0) {
-		if (result != (int)0x80802012)
+		if (result != APPMGR_ERROR_NOT_FOUND)
 			return result;
 		result = killLeastValuableMiniApplication();
 		if (result < 0)
@@ -1327,15 +1327,15 @@ int sceAppMgrLaunchAppByNameInternal(SceUInt32 launchMode, const SceChar8 *name,
 	DELETE_APP_ASSERT(owner != sceKernelGetThreadId(), 1847, "sceAppMgrLaunchAppByNameInternal");
 	if (!(launchMode & 0x100000)) {
 		if (name == NULL)
-			return 0x80802016;
+			return SCE_APPMGR_ERROR_NULL_POINTER;
 		if (name[0] == '\0')
-			return 0x8080201a;
+			return SCE_APPMGR_ERROR_INVALID;
 	}
 	if (evictionThresholdClass > 4)
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	hasExtraParam = extraParam != NULL;
 	if (extraParamSize > sizeof(g_appmgrExtraAppParam.arguments) && hasExtraParam)
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	app = NULL;
 	result = _sceAppMgrAppStateReserve(&app, (const char *)name, param, paramCallbackId, launchMode,
 		launchCallbackId, creatorAppId, evictionThresholdClass,
@@ -1605,7 +1605,7 @@ SceUID sceAppMgrLaunchAppForDebugger(const char *path, const char *args, SceSize
 	if (opt->flags & 0x0fd00fff)
 		return SCE_APPMGR_ERROR_PARAM;
 	if (SceProcessmgrForDriver_C715591F() == 1)
-		return (int)0x80802025;
+		return APPMGR_ERROR_DEBUGGER_SUSPENDED;
 	initLaunchAppArg(&arg, args, argSize);
 	hasParam = arg.param != NULL;
 	if (!arg.budgetSpecified || !arg.background || !arg.useCommonDialog)
@@ -1614,7 +1614,7 @@ SceUID sceAppMgrLaunchAppForDebugger(const char *path, const char *args, SceSize
 	creatorAppId = initLaunchContext(&arg);
 	if (!(processAttr & 1) &&
 			waitSemaForDebuggerShellEventCount() == SCE_KERNEL_ERROR_WAIT_TIMEOUT)
-		return (int)0x80802021;
+		return APPMGR_ERROR_DEBUGGER_EVENT_TIMEOUT;
 	if (arg.titleId != NULL)
 		createParam.useTitleIdAsName = 0;
 	else
@@ -1875,16 +1875,16 @@ int sceAppMgrLaunchAppForTest2(const char *appPath, const char *name, SceUInt32 
 		caller = appmgrFindAppByProcessId(g_appmgrAppStates, -2);
 		if (caller == NULL) {
 			LAUNCH_CORE2_UNLOCK(1687, "sceAppMgrLaunchAppForTest2");
-			return (int)0x8080201c;
+			return SCE_APP_MGR_ERROR_PERMISSION;
 		}
 		if (caller->launchInfo.budgetType == 2) {
 			LAUNCH_CORE2_UNLOCK(1692, "sceAppMgrLaunchAppForTest2");
-			return (int)0x8080201e;
+			return SCE_APPMGR_ERROR_INVALID_SELF_PATH;
 		}
 		colon = strchr(appPath, ':');
 		if (colon == NULL) {
 			LAUNCH_CORE2_UNLOCK(1701, "sceAppMgrLaunchAppForTest2");
-			return (int)0x8080201e;
+			return SCE_APPMGR_ERROR_INVALID_SELF_PATH;
 		}
 		resolved = 1;
 		snprintf(rawAppPath, sizeof(rawAppPath), "%s/%s",
@@ -2277,12 +2277,12 @@ int sceAppMgrLaunchAppCancel(int appId)
 	if (app == NULL) {
 		DELETE_APP_MAIN_UNLOCK(2315, "sceAppMgrLaunchAppCancel");
 		sceSyscallLeave(syscallState);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	if (appmgrGetAppRunStatus(app) != 0x300) {
 		DELETE_APP_MAIN_UNLOCK(2323, "sceAppMgrLaunchAppCancel");
 		sceSyscallLeave(syscallState);
-		return (int)0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	}
 	creatorPid = -1;
 	result = appmgrClearFailedAppLaunch(app, -1, &creatorPid);
@@ -2705,13 +2705,13 @@ int _sceAppMgrDeactivateAppInternal(struct AppState *app, int suspend, int flags
 	DELETE_APP_MAIN_LOCK(3095, "_sceAppMgrDeactivateAppInternal");
 	if (appmgrGetAppRunState(app) != 2) {
 		DELETE_APP_MAIN_UNLOCK(3098, "_sceAppMgrDeactivateAppInternal");
-		return 0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	}
 	runStatus = appmgrGetAppRunStatus(app);
 	attributes = app->launchInfo.processAttr;
 	if (attributes & 1) {
 		DELETE_APP_MAIN_UNLOCK(3104, "_sceAppMgrDeactivateAppInternal");
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	}
 	if (suspend) {
 		if (attributes & 3)
@@ -2760,7 +2760,7 @@ int _sceAppMgrActivateAppInternal(struct AppState *app)
 	owner = g_appmgrMainMutexOwner;
 	DELETE_APP_ASSERT(owner != sceKernelGetThreadId(), 2944, "_sceAppMgrActivateAppInternal");
 	if (app->launchInfo.processAttr & 1)
-		return 0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	owner = g_appmgrCore2MutexOwner;
 	if (owner == sceKernelGetThreadId()) {
 		for (;;) {
@@ -2768,7 +2768,7 @@ int _sceAppMgrActivateAppInternal(struct AppState *app)
 				if (sceKernelGetProcessId() == active->process.processId) {
 					result = _appListUnlockApp(active);
 					DELETE_APP_CHECK(result, 0, 2967, "_sceAppMgrActivateAppInternal");
-					return 0x80802013;
+					return SCE_APPMGR_ERROR_STATE;
 				}
 				result = _sceAppMgrDeactivateAppInternal(active, 1, 0, NULL);
 				DELETE_APP_CHECK(result, 0, 2973, "_sceAppMgrActivateAppInternal");
@@ -2784,7 +2784,7 @@ int _sceAppMgrActivateAppInternal(struct AppState *app)
 		DELETE_APP_MAIN_LOCK(2992, "_sceAppMgrActivateAppInternal");
 		if (appmgrFindActiveApp(g_appmgrAppStates) != NULL) {
 			DELETE_APP_MAIN_UNLOCK(2996, "_sceAppMgrActivateAppInternal");
-			return 0x80803001;
+			return APPMGR_ERROR_ALREADY_ACTIVE;
 		}
 	}
 	owner = g_appmgrMainMutexOwner;
@@ -2869,15 +2869,15 @@ static inline __attribute__((always_inline)) int spawnApp(const AppmgrSpawnAppPa
 	state = app->state;
 	if (pathStart == '\0') {
 		DELETE_APP_MAIN_UNLOCK(3181, "_spawnApp");
-		return 0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	}
 	if (app->launchInfo.budgetType == 1 && _appListGetBigApp(g_appmgrAppStates) != NULL) {
 		DELETE_APP_MAIN_UNLOCK(3188, "_spawnApp");
-		return 0x80802019;
+		return APPMGR_ERROR_GAME_RUNNING;
 	}
 	if (app->launchInfo.budgetType == 2 && appmgrGetShellApp() != NULL) {
 		DELETE_APP_MAIN_UNLOCK(3195, "_spawnApp");
-		return 0x80802022;
+		return APPMGR_ERROR_SHELL_RUNNING;
 	}
 	DELETE_APP_MAIN_UNLOCK(3200, "_spawnApp");
 	strncpy(name, app->process.appName, sizeof(name));
@@ -3004,7 +3004,7 @@ int _launchApp4(void *argument)
 		if (appmgrGetAppRunStatus(app) != 0x300 && appmgrGetAppRunStatus(app) != 0x600) {
 			unlockResult = _appListUnlockApp(app);
 			DELETE_APP_CHECK(unlockResult, 0, 3395, "_launchApp4");
-			return 0x80802013;
+			return SCE_APPMGR_ERROR_STATE;
 		}
 		if (sendParamToRunning) {
 			result = _sendParam(app->process.appName,
@@ -3024,7 +3024,7 @@ int _launchApp4(void *argument)
 				DELETE_APP_CHECK(unlockResult, 0, 3423, "_launchApp4");
 				return result;
 			}
-			if (result != (int)0x80802012) {
+			if (result != APPMGR_ERROR_NOT_FOUND) {
 				unlockResult = _appListUnlockApp(app);
 				DELETE_APP_CHECK(unlockResult, 0, 3428, "_launchApp4");
 				return result;
@@ -3043,14 +3043,14 @@ int _launchApp4(void *argument)
 		attributes = app->launchInfo.processAttr & 4;
 		unlockResult = _appListUnlockApp(app);
 		DELETE_APP_CHECK(unlockResult, 0, 3478, "_launchApp4");
-		if (result == (int)0x8080202a) {
+		if (result == APPMGR_ERROR_MINI_APP_CONFLICT) {
 			if (killAllMiniApplication() != 0)
 				return result;
 			continue;
 		}
 		if (attributes)
 			return result;
-		if (result == (int)0x80802019) {
+		if (result == APPMGR_ERROR_GAME_RUNNING) {
 			result = killGameApplication();
 			if (result != 0)
 				return result;
@@ -3058,7 +3058,7 @@ int _launchApp4(void *argument)
 		}
 		if (budgetType != 0)
 			return result;
-		if (result != SCE_KERNEL_ERROR_CANNOT_ALLOC_PHYMEMLOW && result != (int)0x80802018)
+		if (result != SCE_KERNEL_ERROR_CANNOT_ALLOC_PHYMEMLOW && result != APPMGR_ERROR_MINI_APP_LIMIT)
 			return result;
 		if (app->evictionThresholdClass - 1 <= 3)
 			maxValue = launchEvictionThresholds[app->evictionThresholdClass - 1];
@@ -3195,7 +3195,7 @@ int _destroyOtherApp(struct AppState *app)
 	int index, result;
 
 	if (app == NULL)
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	index = appmgrGetShellApp() != NULL;
 	other = &g_appmgrAppStates[index];
 	do {
@@ -3258,7 +3258,7 @@ int sceAppMgrDestroyOtherAppByPidForShell(SceUID pid)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	DESTROY_OTHER_APP(appmgrFindAppByProcessId(g_appmgrAppStates, pid), 3673, 3680, 3687,
 		"sceAppMgrDestroyOtherAppByPidForShell");
@@ -3273,7 +3273,7 @@ int sceAppMgrDestroyOtherAppByAppIdForShell(int appId)
 
 	if (!isShellProcess()) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	DESTROY_OTHER_APP(appmgrFindAppById(appId), 3702, 3709, 3716,
 		"sceAppMgrDestroyOtherAppByAppIdForShell");
@@ -3318,7 +3318,7 @@ int sceAppMgrGrowMemory(SceSize size, int killMiniApps)
 		DELETE_APP_MAIN_UNLOCK(3781, "sceAppMgrGrowMemory");
 		LAUNCH_CORE2_UNLOCK(3782, "sceAppMgrGrowMemory");
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	DELETE_APP_MAIN_UNLOCK(3786, "sceAppMgrGrowMemory");
 	budgetId = app->process.budgetId;
@@ -3349,7 +3349,7 @@ int sceAppMgrGrowMemory3(SceSize size, unsigned int thresholdClass)
 	int maxValue, result;
 
 	if (thresholdClass > 4)
-		return (int)0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	if (thresholdClass - 1 <= 3)
 		maxValue = launchEvictionThresholds[thresholdClass - 1];
 	else
@@ -3366,7 +3366,7 @@ int sceAppMgrGrowMemory3(SceSize size, unsigned int thresholdClass)
 		DELETE_APP_MAIN_UNLOCK(3849, "sceAppMgrGrowMemory3");
 		LAUNCH_CORE2_UNLOCK(3850, "sceAppMgrGrowMemory3");
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	DELETE_APP_MAIN_UNLOCK(3854, "sceAppMgrGrowMemory3");
 	budgetId = app->process.budgetId;
@@ -3408,20 +3408,20 @@ int sceAppMgrLoadExec(const char *path, const char *const *argv, const void *opt
 	int i, c, result, unlockResult;
 
 	if (path == NULL)
-		return (int)0x80802016;
+		return SCE_APPMGR_ERROR_NULL_POINTER;
 	if (option != NULL)
-		return (int)0x8080201a;
+		return SCE_APPMGR_ERROR_INVALID;
 	syscallState = sceSyscallEnter();
 	_appListFindAndLockAppByAppId(-2, &app);
 	if (app == NULL) {
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	if (app->launchInfo.budgetType != 1) {
 		unlockResult = _appListUnlockApp(app);
 		DELETE_APP_CHECK(unlockResult, 0, 3951, "sceAppMgrLoadExec");
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	if (app->quitRequested) {
 		unlockResult = _appListUnlockApp(app);
@@ -3431,7 +3431,7 @@ int sceAppMgrLoadExec(const char *path, const char *const *argv, const void *opt
 				result != SCE_KERNEL_ERROR_THREAD_SUSPENDED && result != 0)
 			LOAD_EXEC_WAIT_CHECK(result, 3963, loadExecQuitWaitPanicInfo);
 		sceSyscallLeave(syscallState);
-		return (int)0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	}
 	if (app->relaunchPending) {
 		unlockResult = _appListUnlockApp(app);
@@ -3441,7 +3441,7 @@ int sceAppMgrLoadExec(const char *path, const char *const *argv, const void *opt
 				result != SCE_KERNEL_ERROR_THREAD_SUSPENDED && result != 0)
 			LOAD_EXEC_WAIT_CHECK(result, 3977, loadExecRelaunchWaitPanicInfo);
 		sceSyscallLeave(syscallState);
-		return (int)0x80802013;
+		return SCE_APPMGR_ERROR_STATE;
 	}
 
 	/* app0:, one optional separator, then a name without separators */
@@ -3474,7 +3474,7 @@ int sceAppMgrLoadExec(const char *path, const char *const *argv, const void *opt
 		unlockResult = _appListUnlockApp(app);
 		DELETE_APP_CHECK(unlockResult, 0, 4015, "sceAppMgrLoadExec");
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201e;
+		return SCE_APPMGR_ERROR_INVALID_SELF_PATH;
 	}
 	if (app->launchInfo.launchOrigin != 2) {
 		snprintf(launchPath, sizeof(launchPath), "%s/%s",
@@ -3485,7 +3485,7 @@ int sceAppMgrLoadExec(const char *path, const char *const *argv, const void *opt
 		unlockResult = _appListUnlockApp(app);
 		DELETE_APP_CHECK(unlockResult, 0, 4031, "sceAppMgrLoadExec");
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201e;
+		return SCE_APPMGR_ERROR_INVALID_SELF_PATH;
 	}
 	appmgrResolveLaunchPath(launchPath, app->launchInfo.appPath,
 		sizeof(app->launchInfo.appPath));
@@ -3503,7 +3503,7 @@ invalid:
 	unlockResult = _appListUnlockApp(app);
 	DELETE_APP_CHECK(unlockResult, 0, 3990, "sceAppMgrLoadExec");
 	sceSyscallLeave(syscallState);
-	return (int)0x8080201e;
+	return SCE_APPMGR_ERROR_INVALID_SELF_PATH;
 }
 
 /* A background application that may not be suspended quits itself, once. */
@@ -3526,7 +3526,7 @@ int sceAppMgrQuitForNonSuspendableApp(void)
 		unlockResult = _appListUnlockApp(app);
 		DELETE_APP_CHECK(unlockResult, 0, 4092, "sceAppMgrQuitForNonSuspendableApp");
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	GC_MAIN_LOCK(4095, "sceAppMgrQuitForNonSuspendableApp");
 	g_appmgrMainMutexOwner = -1;
@@ -3557,7 +3557,7 @@ int sceAppMgrExitToLiveboardForGameApp(void)
 		unlockResult = _appListUnlockApp(app);
 		DELETE_APP_CHECK(unlockResult, 0, 4128, "sceAppMgrExitToLiveboardForGameApp");
 		sceSyscallLeave(syscallState);
-		return (int)0x8080201c;
+		return SCE_APP_MGR_ERROR_PERMISSION;
 	}
 	result = _appmgrProcessQuitProcess(app, 1, 0, 0);
 	unlockResult = _appListUnlockApp(app);
@@ -3634,7 +3634,7 @@ int sceAppMgrSetAppProtectionModeOnMemoryShortage(unsigned int mode)
 	if (app->launchInfo.budgetType == 0 && (app->launchInfo.processAttr & 3) != 0)
 		app->protectionMode = mode;
 	else
-		result = (int)0x8080201c;
+		result = SCE_APP_MGR_ERROR_PERMISSION;
 	DELETE_APP_MAIN_UNLOCK(4245, "sceAppMgrSetAppProtectionModeOnMemoryShortage");
 	unlockResult = _appListUnlockApp(app);
 	DELETE_APP_CHECK(unlockResult, 0, 4248, "sceAppMgrSetAppProtectionModeOnMemoryShortage");
@@ -3736,7 +3736,7 @@ int sceAppMgrSendParam(const char *name, const char *param, const void *option)
 	if (app == NULL) {
 		DELETE_APP_MAIN_UNLOCK(4443, "sceAppMgrSendParam");
 		sceSyscallLeave(syscallState);
-		return (int)0x80802012;
+		return APPMGR_ERROR_NOT_FOUND;
 	}
 	result = appmgrParamQueuePush(&app->params, param, -1,
 		sceKernelGetProcessId(), NULL);
