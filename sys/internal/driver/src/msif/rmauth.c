@@ -40,7 +40,7 @@ int invoke_rm_auth_secure_module(void)
 	selfInfo.size = sizeof(selfInfo);
 	if (SceSysrootForKernel_F10AB792(SCE_KERNEL_SYSROOT_SELF_INDEX_RMAUTH_SM,
 		&selfInfo) < 0)
-		return 0x800f0016;
+		return SCE_SBL_RMAUTH_ERROR_SM_LOAD;
 	auth.selfType = (auth.selfType & ~0xf) | 2;
 	return SceSblSmCommForKernel_039C73B1(0, selfInfo.selfData,
 		selfInfo.selfSize, 0, &auth, &gMsifSmId);
@@ -55,7 +55,7 @@ int call_get_key_master_gen_no(uint32_t *generation)
 	int result;
 
 	if (!generation)
-		return 0x800f1916;
+		return SCE_SBL_RMAUTH_ERROR_INVALID_ARGUMENT;
 	SceKernelSuspendForDriver_4DF40893(0);
 	serviceResult = 0;
 	callResult = invoke_rm_auth_secure_module();
@@ -64,7 +64,7 @@ int call_get_key_master_gen_no(uint32_t *generation)
 	} else {
 		if (sceSblSmCommCallFunc(gMsifSmId, 1, &serviceResult, &request,
 			sizeof(request)))
-			serviceResult = 0x800f1928;
+			serviceResult = SCE_SBL_RMAUTH_ERROR_SM_CALL_FAILED;
 		callResult = sceSblSmCommStopSm(gMsifSmId, &stopResult);
 		if (callResult) {
 			result = callResult;
@@ -85,7 +85,7 @@ int call_set_ind_key(const uint8_t *mediaId)
 	int result;
 
 	if (!mediaId)
-		return 0x800f1916;
+		return SCE_SBL_RMAUTH_ERROR_INVALID_ARGUMENT;
 	SceKernelSuspendForDriver_4DF40893(0);
 	__builtin_memcpy(request.mediaId, mediaId, sizeof(request.mediaId));
 	serviceResult = 0;
@@ -94,7 +94,7 @@ int call_set_ind_key(const uint8_t *mediaId)
 		goto unlock;
 	if (sceSblSmCommCallFunc(gMsifSmId, 2, &serviceResult, &request,
 		sizeof(request)))
-		serviceResult = 0x800f1928;
+		serviceResult = SCE_SBL_RMAUTH_ERROR_SM_CALL_FAILED;
 	result = sceSblSmCommStopSm(gMsifSmId, &stopResult);
 	if (!result)
 		result = serviceResult;

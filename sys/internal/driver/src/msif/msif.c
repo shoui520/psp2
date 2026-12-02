@@ -41,33 +41,33 @@ static const uint32_t gMsifWriteDelay[4] = {
 
 /* Convert PRO-library error codes into the driver's error domain. */
 static const int gMsifLibraryErrors[205] = {
-	[0 ... 204] = 0x803d0000,
-	[-205 + 205] = 0x803d0084,
-	[-204 + 205] = 0x803d0083,
-	[-203 + 205] = 0x803d0082,
-	[-202 + 205] = 0x803d0081,
-	[-201 + 205] = 0x803d0080,
-	[-111 + 205] = 0x803d0031,
-	[-110 + 205] = 0x803d0030,
-	[-107 + 205] = 0x803d002f,
-	[-106 + 205] = 0x803d002e,
-	[-105 + 205] = 0x803d002d,
-	[-104 + 205] = 0x803d002c,
-	[-103 + 205] = 0x803d002b,
-	[-102 + 205] = 0x803d002a,
-	[-13 + 205] = 0x803d0007,
-	[-12 + 205] = 0x803d0007,
-	[-11 + 205] = 0x803d0029,
-	[-10 + 205] = 0x803d0028,
-	[-9 + 205] = 0x803d0027,
-	[-8 + 205] = 0x803d0026,
-	[-7 + 205] = 0x803d0025,
-	[-6 + 205] = 0x803d0024,
-	[-5 + 205] = 0x803d0023,
-	[-4 + 205] = 0x803d0020,
-	[-3 + 205] = 0x803d0021,
-	[-2 + 205] = 0x803d0022,
-	[-1 + 205] = 0x803d0001,
+	[0 ... 204] = SCE_MSIF_ERROR_GENERAL,
+	[-205 + 205] = SCE_MSIF_ERROR_AUTH_SESSION,
+	[-204 + 205] = SCE_MSIF_ERROR_AUTH_KEY,
+	[-203 + 205] = SCE_MSIF_ERROR_AUTH_SIGNATURE,
+	[-202 + 205] = SCE_MSIF_ERROR_AUTH_CHALLENGE,
+	[-201 + 205] = SCE_MSIF_ERROR_AUTH_GENERAL,
+	[-111 + 205] = SCE_MSIF_ERROR_TRANSPORT_STATE,
+	[-110 + 205] = SCE_MSIF_ERROR_TRANSPORT_DMA,
+	[-107 + 205] = SCE_MSIF_ERROR_TRANSPORT_DATA,
+	[-106 + 205] = SCE_MSIF_ERROR_TRANSPORT_CMD,
+	[-105 + 205] = SCE_MSIF_ERROR_TRANSPORT_INT,
+	[-104 + 205] = SCE_MSIF_ERROR_TRANSPORT_FIFO,
+	[-103 + 205] = SCE_MSIF_ERROR_TRANSPORT_CRC,
+	[-102 + 205] = SCE_MSIF_ERROR_TRANSPORT_TIMEOUT,
+	[-13 + 205] = SCE_MSIF_ERROR_NOT_MOUNTED,
+	[-12 + 205] = SCE_MSIF_ERROR_NOT_MOUNTED,
+	[-11 + 205] = SCE_MSIF_ERROR_MEDIA_PARAM,
+	[-10 + 205] = SCE_MSIF_ERROR_MEDIA_CMD_ERROR,
+	[-9 + 205] = SCE_MSIF_ERROR_MEDIA_CORRUPT,
+	[-8 + 205] = SCE_MSIF_ERROR_MEDIA_FORMAT,
+	[-7 + 205] = SCE_MSIF_ERROR_NOT_SUPPORTED,
+	[-6 + 205] = SCE_MSIF_ERROR_MEDIA_WRITE_ERROR,
+	[-5 + 205] = SCE_MSIF_ERROR_MEDIA_READ_ERROR,
+	[-4 + 205] = SCE_MSIF_ERROR_NOT_READY,
+	[-3 + 205] = SCE_MSIF_ERROR_NO_MEDIA,
+	[-2 + 205] = SCE_MSIF_ERROR_WRITE_PROTECTED,
+	[-1 + 205] = SCE_MSIF_ERROR_INVALID_ARGUMENT,
 };
 
 int MsifSleepThread(SceSize args, void *argp)
@@ -233,7 +233,7 @@ int sceMsifPrepareDmaTable(uint8_t *data, uint32_t length, int write)
 	int result;
 
 	if ((uintptr_t)data & 3)
-		return 0x803d0002;
+		return SCE_MSIF_ERROR_UNALIGNED_BUFFER;
 	gMsifContext.alignedLength = length;
 	gMsifContext.headLength = 0;
 	gMsifContext.tailLength = 0;
@@ -340,9 +340,9 @@ int sceMsifPrepareDmaTable(uint8_t *data, uint32_t length, int write)
 				if (vector.nDataInVector != 1) {
 					SceDebugForDriver_02B04343(0, SCE_DBGINFO_FUNC(1152,
 						"sceMsifGetDmaTableEntryNum"),
-						"0x%x %d 0x%x 0x%x\n", 0x803d0008,
+						"0x%x %d 0x%x 0x%x\n", SCE_MSIF_ERROR_DMA_ALLOC,
 						1152, cursor, remaining);
-					return 0x803d0008;
+					return SCE_MSIF_ERROR_DMA_ALLOC;
 				}
 				if (physicalRange.size > 0x40000)
 					entries += physicalRange.size >> 18;
@@ -355,9 +355,9 @@ int sceMsifPrepareDmaTable(uint8_t *data, uint32_t length, int write)
 		}
 		if (entries > 8192) {
 			SceDebugForDriver_02B04343(0, SCE_DBGINFO(1386),
-				"0x%x %d 0x%x 0x%x %p 0x%x\n", 0x803d0005,
+				"0x%x %d 0x%x 0x%x %p 0x%x\n", SCE_MSIF_ERROR_DMA_SETUP,
 				1386, entries, rangeCount, data, length);
-			return 0x803d0005;
+			return SCE_MSIF_ERROR_DMA_SETUP;
 		}
 	}
 	if (gMsifContext.headLength) {
@@ -368,9 +368,9 @@ int sceMsifPrepareDmaTable(uint8_t *data, uint32_t length, int write)
 		SCE_DBG_ASSERT((gMsifContext.headLength & 3) == 0, 1405);
 		if (gMsifContext.headLength & 3) {
 			SceDebugForDriver_02B04343(0, SCE_DBGINFO(1410),
-				"0x%x %d 0x%x %p\n", 0x803d0001,
+				"0x%x %d 0x%x %p\n", SCE_MSIF_ERROR_INVALID_ARGUMENT,
 				1410, gMsifContext.headLength, data);
-			return 0x803d0001;
+			return SCE_MSIF_ERROR_INVALID_ARGUMENT;
 		}
 		descriptors->nextDescriptorAddress = 0;
 		descriptors->transferControl =
@@ -440,7 +440,7 @@ int sceMsifPrepareDmaTable(uint8_t *data, uint32_t length, int write)
 				SCE_DBG_ASSERT_FUNC(vector.nDataInVector == 1, 1302,
 					"sceMsifWriteLinkListForAlignedData");
 				if (vector.nDataInVector != 1) {
-					result = 0x803d0008;
+					result = SCE_MSIF_ERROR_DMA_ALLOC;
 					SceDebugForDriver_02B04343(0, SCE_DBGINFO_FUNC(1305,
 						"sceMsifWriteLinkListForAlignedData"),
 						"0x%x %d 0x%x 0x%x\n", result,
@@ -496,9 +496,9 @@ int sceMsifPrepareDmaTable(uint8_t *data, uint32_t length, int write)
 		SCE_DBG_ASSERT((gMsifContext.tailLength & 3) == 0, 1472);
 		if (gMsifContext.tailLength & 3) {
 			SceDebugForDriver_02B04343(0, SCE_DBGINFO(1476),
-				"0x%x %d 0x%x %p\n", 0x803d0001,
+				"0x%x %d 0x%x %p\n", SCE_MSIF_ERROR_INVALID_ARGUMENT,
 				1476, gMsifContext.tailLength, data);
-			return 0x803d0001;
+			return SCE_MSIF_ERROR_INVALID_ARGUMENT;
 		}
 		descriptor->dataAddress = gMsifContext.tailPhysicalAddress;
 		++index;
@@ -509,9 +509,9 @@ int sceMsifPrepareDmaTable(uint8_t *data, uint32_t length, int write)
 	SCE_DBG_ASSERT(index == entries, 1495);
 	if (index != entries) {
 		SceDebugForDriver_02B04343(0, SCE_DBGINFO(1499),
-			"0x%x %d %d %d %p 0x%x\n", 0x803d0008,
+			"0x%x %d %d %d %p 0x%x\n", SCE_MSIF_ERROR_DMA_ALLOC,
 			1499, index, entries, data, length);
-		return 0x803d0008;
+		return SCE_MSIF_ERROR_DMA_ALLOC;
 	}
 	if (index)
 		descriptors[index - 1].transferControl &= ~0x40000000U;
@@ -539,7 +539,7 @@ int sceMsifReadSector(uint32_t sector, uint8_t *data, unsigned int count)
 		if (result == -12 || result == 0)
 			break;
 #if FW_DEBUG
-		int error = 0x803d0000;
+		int error = SCE_MSIF_ERROR_GENERAL;
 
 		if ((uint32_t)(result + 205) <= 204)
 			error = gMsifLibraryErrors[result + 205];
@@ -554,8 +554,8 @@ int sceMsifReadSector(uint32_t sector, uint8_t *data, unsigned int count)
 		if ((uint32_t)(result + 205) <= 204)
 			result = gMsifLibraryErrors[result + 205];
 		else
-			result = 0x803d0000;
-		if (result != (int)0x803d0001)
+			result = SCE_MSIF_ERROR_GENERAL;
+		if (result != SCE_MSIF_ERROR_INVALID_ARGUMENT)
 			SceDebugForDriver_02B04343(0, SCE_DBGINFO(1789),
 				"0x%x %d 0x%x %p 0x%x\n", result,
 				1789, sector, data, count);
@@ -719,7 +719,7 @@ int sceMsifInit(SceSize args, const void *argp)
 	libraryResult = msproal_init();
 	if (libraryResult) {
 		result = (uint32_t)(libraryResult + 205) <= 204 ?
-			gMsifLibraryErrors[libraryResult + 205] : (int)0x803d0000;
+			gMsifLibraryErrors[libraryResult + 205] : SCE_MSIF_ERROR_GENERAL;
 		goto unregister_sys_event;
 	}
 	gMsifContext.started = 0;
@@ -785,10 +785,10 @@ int sceMsifSwReset(void)
 		if ((uint32_t)(result + 205) <= 204)
 			result = gMsifLibraryErrors[result + 205];
 		else
-			result = 0x803d0000;
-		if (result == (int)0x803d0021)
+			result = SCE_MSIF_ERROR_GENERAL;
+		if (result == SCE_MSIF_ERROR_NO_MEDIA)
 			goto unlock;
-		if (result != (int)0x803d0020) {
+		if (result != SCE_MSIF_ERROR_NOT_READY) {
 			SceDebugForDriver_02B04343(0, SCE_DBGINFO(376),
 				"0x%x %d\n", result, 376);
 			goto unlock;
@@ -818,7 +818,7 @@ int sceMsifSwReset(void)
 		if ((uint32_t)(result + 205) <= 204)
 			error = gMsifLibraryErrors[result + 205];
 		else
-			error = 0x803d0000;
+			error = SCE_MSIF_ERROR_GENERAL;
 		SceDebugForDriver_02B04343(0, SCE_DBGINFO(419),
 			"0x%x %d\n", error, 419);
 	}
@@ -843,8 +843,8 @@ check_media:
 	if ((uint32_t)(result + 205) <= 204)
 		result = gMsifLibraryErrors[result + 205];
 	else
-		result = 0x803d0000;
-	if (result != (int)0x803d0020)
+		result = SCE_MSIF_ERROR_GENERAL;
+	if (result != SCE_MSIF_ERROR_NOT_READY)
 		SceDebugForDriver_02B04343(0, SCE_DBGINFO(427),
 			"0x%x %d\n", result, 427);
 unlock:
@@ -860,7 +860,7 @@ int SceMsifForDriver_D0307849(SceMsInfo *info)
 	int result;
 
 	if (!info)
-		return 0x803d0001;
+		return SCE_MSIF_ERROR_INVALID_ARGUMENT;
 	result = lockFastMutex((SceKernelFastMutex *)&gMsifContext.mutex);
 	if (result < 0)
 		return result;
@@ -869,7 +869,7 @@ int SceMsifForDriver_D0307849(SceMsInfo *info)
 		if ((uint32_t)(result + 205) <= 204)
 			result = gMsifLibraryErrors[result + 205];
 		else
-			result = 0x803d0000;
+			result = SCE_MSIF_ERROR_GENERAL;
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&gMsifContext.mutex);
 		return result;
 	}
@@ -919,7 +919,7 @@ int SceMsifForDriver_D0307849(SceMsInfo *info)
 	if (result >= 0)
 		result = sceMsifReadSector(totalSectors - 1,
 			gMsifContext.dummyReadBuffer, 1);
-	if (result == (int)0x803d0001) {
+	if (result == SCE_MSIF_ERROR_INVALID_ARGUMENT) {
 		uint32_t excludedBytes = 2 * info->blockSize;
 
 		info->nbytes -= excludedBytes;
@@ -949,11 +949,11 @@ int SceMsifForDriver_58654AA3(uint32_t sector, uint8_t *data, unsigned int count
 	int result;
 
 	if (!count)
-		return 0x803d0001;
+		return SCE_MSIF_ERROR_INVALID_ARGUMENT;
 	if (!data)
-		return 0x803d0001;
+		return SCE_MSIF_ERROR_INVALID_ARGUMENT;
 	if ((uintptr_t)data << 30)
-		return 0x803d0002;
+		return SCE_MSIF_ERROR_UNALIGNED_BUFFER;
 	result = lockFastMutex((SceKernelFastMutex *)&gMsifContext.mutex);
 	if (result >= 0)
 		return sceMsifReadSector(sector, data, count);
@@ -969,11 +969,11 @@ int sceMsifWriteSector(uint32_t sector, uint8_t *data, unsigned int count)
 	int result;
 
 	if (!count)
-		return 0x803d0001;
+		return SCE_MSIF_ERROR_INVALID_ARGUMENT;
 	if (!data)
-		return 0x803d0001;
+		return SCE_MSIF_ERROR_INVALID_ARGUMENT;
 	if ((uintptr_t)data << 30)
-		return 0x803d0002;
+		return SCE_MSIF_ERROR_UNALIGNED_BUFFER;
 	result = lockFastMutex((SceKernelFastMutex *)&gMsifContext.mutex);
 	if (result < 0)
 		return result;
@@ -982,12 +982,12 @@ int sceMsifWriteSector(uint32_t sector, uint8_t *data, unsigned int count)
 		if ((uint32_t)(result + 205) <= 204)
 			result = gMsifLibraryErrors[result + 205];
 		else
-			result = 0x803d0000;
+			result = SCE_MSIF_ERROR_GENERAL;
 		goto unlock;
 	}
 	if (information.writeProtected) {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&gMsifContext.mutex);
-		return 0x803d0003;
+		return SCE_MSIF_ERROR_WRITE_DENIED;
 	}
 	result = sceMsifPrepareDmaTable(data, count << 9, 1);
 	if (result < 0)
@@ -998,7 +998,7 @@ int sceMsifWriteSector(uint32_t sector, uint8_t *data, unsigned int count)
 		if (result == -12 || result == 0)
 			break;
 #if FW_DEBUG
-		int error = 0x803d0000;
+		int error = SCE_MSIF_ERROR_GENERAL;
 
 		if ((uint32_t)(result + 205) <= 204)
 			error = gMsifLibraryErrors[result + 205];
@@ -1014,7 +1014,7 @@ int sceMsifWriteSector(uint32_t sector, uint8_t *data, unsigned int count)
 		if ((uint32_t)(result + 205) <= 204)
 			result = gMsifLibraryErrors[result + 205];
 		else
-			result = 0x803d0000;
+			result = SCE_MSIF_ERROR_GENERAL;
 		SceDebugForDriver_02B04343(0,
 			SCE_DBGINFO_FUNC(1931, "sceMsifWriteSector"),
 			"0x%x %d 0x%x %p 0x%x\n", result,
@@ -1032,8 +1032,8 @@ int sceMsifWriteSector(uint32_t sector, uint8_t *data, unsigned int count)
 				if ((uint32_t)(readResult + 205) <= 204)
 					readResult = gMsifLibraryErrors[readResult + 205];
 				else
-					readResult = 0x803d0000;
-				if (readResult != (int)0x803d0001)
+					readResult = SCE_MSIF_ERROR_GENERAL;
+				if (readResult != SCE_MSIF_ERROR_INVALID_ARGUMENT)
 					SceDebugForDriver_02B04343(0,
 						SCE_DBGINFO_FUNC(1848, "sceMsifBug29526DummyRead"),
 						"0x%x %d\n", readResult, 1848);
@@ -1114,7 +1114,7 @@ int sceMsifZerofillSector(uint32_t sector, unsigned int count)
 	int result;
 
 	if (!count)
-		return 0x803d0001;
+		return SCE_MSIF_ERROR_INVALID_ARGUMENT;
 	result = lockFastMutex((SceKernelFastMutex *)&gMsifContext.mutex);
 	if (result < 0)
 		return result;
@@ -1123,12 +1123,12 @@ int sceMsifZerofillSector(uint32_t sector, unsigned int count)
 		if ((uint32_t)(result + 205) <= 204)
 			result = gMsifLibraryErrors[result + 205];
 		else
-			result = 0x803d0000;
+			result = SCE_MSIF_ERROR_GENERAL;
 		goto unlock;
 	}
 	if (information.writeProtected) {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&gMsifContext.mutex);
-		return 0x803d0003;
+		return SCE_MSIF_ERROR_WRITE_DENIED;
 	}
 	do {
 		struct MsifDmaDescriptor *descriptors = gMsifContext.dmaDescriptors;
@@ -1159,9 +1159,9 @@ int sceMsifZerofillSector(uint32_t sector, unsigned int count)
 		if (entries > 8192) {
 			SceDebugForDriver_02B04343(0,
 				SCE_DBGINFO_FUNC(1574, "sceMsifDevNullPrepareDmaTable"),
-				"0x%x %d %d 0x%x\n", 0x803d0005, 1574, entries, length);
+				"0x%x %d %d 0x%x\n", SCE_MSIF_ERROR_DMA_SETUP, 1574, entries, length);
 			sceKernelUnlockFastMutex((SceKernelFastMutex *)&gMsifContext.mutex);
-			return 0x803d0005;
+			return SCE_MSIF_ERROR_DMA_SETUP;
 		}
 		descriptors[entries - 1].transferControl &= ~0x40000000U;
 		sceKernelDcacheCleanRange(descriptors,
@@ -1171,7 +1171,7 @@ int sceMsifZerofillSector(uint32_t sector, unsigned int count)
 			if ((uint32_t)(result + 205) <= 204)
 				result = gMsifLibraryErrors[result + 205];
 			else
-				result = 0x803d0000;
+				result = SCE_MSIF_ERROR_GENERAL;
 			SceDebugForDriver_02B04343(0, SCE_DBGINFO(2030),
 				"0x%x %d 0x%x 0x%x\n", result, 2030, sector, count);
 			goto unlock;
@@ -1205,14 +1205,14 @@ int sceMsifFormat(int mode)
 		return result;
 	if ((unsigned int)mode > 1) {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&gMsifContext.mutex);
-		return 0x803d0001;
+		return SCE_MSIF_ERROR_INVALID_ARGUMENT;
 	}
 	result = MsproalFormat(mode);
 	if (result) {
 		if ((uint32_t)(result + 205) <= 204)
 			result = gMsifLibraryErrors[result + 205];
 		else
-			result = 0x803d0000;
+			result = SCE_MSIF_ERROR_GENERAL;
 		SceDebugForDriver_02B04343(0, SCE_DBGINFO(2068),
 			"0x%x %d\n", result, 2068);
 	}
@@ -1257,7 +1257,7 @@ int sceMsifGetMediaId(uint8_t *mediaId)
 		if ((uint32_t)(result + 205) <= 204)
 			result = gMsifLibraryErrors[result + 205];
 		else
-			result = 0x803d0000;
+			result = SCE_MSIF_ERROR_GENERAL;
 		SceDebugForDriver_02B04343(0, SCE_DBGINFO(2122),
 			"0x%x %d\n", result, 2122);
 		goto unlock;
@@ -1267,7 +1267,7 @@ int sceMsifGetMediaId(uint8_t *mediaId)
 		if ((uint32_t)(result + 205) <= 204)
 			result = gMsifLibraryErrors[result + 205];
 		else
-			result = 0x803d0000;
+			result = SCE_MSIF_ERROR_GENERAL;
 		SceDebugForDriver_02B04343(0, SCE_DBGINFO(2131),
 			"0x%x %d\n", result, 2131);
 		goto unlock;
@@ -1289,7 +1289,7 @@ library_error:
 	if ((uint32_t)(result + 205) <= 204)
 		result = gMsifLibraryErrors[result + 205];
 	else
-		result = 0x803d0000;
+		result = SCE_MSIF_ERROR_GENERAL;
 unlock:
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)&gMsifContext.mutex);
 	return result;
@@ -1334,7 +1334,7 @@ int SceMsifForDriver_F997286B(void)
 		lockFastMutex((SceKernelFastMutex *)&gMsifContext.mutex) < 0 ||
 		sceMsifReadSector(0, gMsifContext.dummyReadBuffer, 1)) {
 		MsproalUserCancelTransfer(gMsifContext.handle);
-		return 0x803d0009;
+		return SCE_MSIF_ERROR_CANCELLED;
 	}
 	return 0;
 }
