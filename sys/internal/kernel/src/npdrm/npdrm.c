@@ -1,8 +1,9 @@
 /*
- * SceNpDrm startup and remaining export placeholders.
+ * SceNpDrm kernel implementation.
  */
 
 #include <skeleton.h>
+#include <sceerror.h>
 #include <threadmgr/threadmgr.h>
 #include <iofilemgr/iofilemgr.h>
 #include <npdrm/npdrm.h>
@@ -420,7 +421,7 @@ int NpDrmRemoveActivationFile(SceUInt64 *accountId)
 	}
 	ret = sceIoRemove("tm0:/npdrm/act.dat");
 	sceIoSync("tm0:", 0);
-	if (ret == (int)0x80010002)
+	if (ret == SCE_ERROR_ERRNO_ENOENT)
 		ret = 0;
 	NpDrmClearMemory(&gNpDrmActivationCache, sizeof(gNpDrmActivationCache));
 	sceKernelSetThreadAccessLevel(permission);
@@ -449,7 +450,7 @@ int NpDrmGetRifKey(const SceNpDrmLicense *license, void *klicense,
 	int ret;
 
 	if (!klicense || !license)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	NpDrmClearMemory(klicense, 16);
 	memcpy(&rif, license, sizeof(rif));
 	ret = NpDrmVerifyRifSignature(&rif, vita);
@@ -505,25 +506,25 @@ int NpDrmGetRifKey(const SceNpDrmLicense *license, void *klicense,
 		*expirationTime = time;
 	}
 	if ((licenseFlags & 0xfd) && drmType != 13)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	if (deviceBound) {
 		if (legacy)
-			return (int)0x80870005;
+			return SCE_NPDRM_ERROR_INVALID_FORMAT;
 		if (memcmp(&gNpDrmOpenPsId, rif.open_psid, 16))
-			return (int)0x80870009;
+			return SCE_NPDRM_ERROR_OPEN_PSID_MISMATCH;
 	}
 	if (gameCard) {
 		if (SceSblGcAuthMgrDrmBBForDriver_22FD5D23(rif.cmd56_handshake_part) < 0)
-			return (int)0x8087000a;
+			return SCE_NPDRM_ERROR_GAMECARD_AUTH_FAILED;
 		cartIndex = __builtin_bswap32(rif.debug_upgradable);
 		if (cartIndex) {
 			unsigned int bit = cartIndex - 1;
 
 			if (bit > 31)
-				return (int)0x80870005;
+				return SCE_NPDRM_ERROR_INVALID_FORMAT;
 			if (SceSblGcAuthMgrDrmBBForDriver_812B2B5C(0,
 				&cartBlacklist) < 0 || ((cartBlacklist >> bit) & 1))
-				return (int)0x8087000a;
+				return SCE_NPDRM_ERROR_GAMECARD_AUTH_FAILED;
 		}
 	}
 	if (keyFlags & 0x20000) {
@@ -534,9 +535,9 @@ int NpDrmGetRifKey(const SceNpDrmLicense *license, void *klicense,
 	if (flags)
 		*flags = keyFlags;
 	if (version > 1 || (!licenseType && vita == 1))
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	if (drmType == 13 && !vita)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	if (drmType == 13) {
 		ret = sceKernelLockMutex(gNpDrmMutex, 1, NULL);
 		if (ret < 0)
@@ -546,7 +547,7 @@ int NpDrmGetRifKey(const SceNpDrmLicense *license, void *klicense,
 		if (ret < 0)
 			return ret;
 		if (!drmType && !gNpDrmIsDevelopment) {
-			ret = (int)0x80870003;
+			ret = SCE_NPDRM_ERROR_NOT_DEVELOPMENT_UNIT;
 			goto unlock;
 		}
 	}
@@ -557,16 +558,16 @@ int NpDrmGetRifKey(const SceNpDrmLicense *license, void *klicense,
 		if (!gNpDrmActivationValid || !accountId)
 			NpDrmGetAccountId(&accountId);
 		if (rif.account_id != accountId) {
-			ret = (int)0x80870008;
+			ret = SCE_NPDRM_ERROR_ACCOUNT_MISMATCH;
 			goto unlock;
 		}
 		if (!gNpDrmActivationValid) {
-			ret = (int)0x80870006;
+			ret = SCE_NPDRM_ERROR_NOT_ACTIVATED;
 			goto unlock;
 		}
 		if (__builtin_bswap16(gNpDrmActivationCache.data.act_type) <
 			__builtin_bswap16((unsigned short)rif.version)) {
-			ret = (int)0x80870007;
+			ret = SCE_NPDRM_ERROR_ACTIVATION_TYPE_MISMATCH;
 			goto unlock;
 		}
 	}
@@ -657,7 +658,7 @@ int NpDrmLoadActivationFile(void)
 	ret = sceIoGetstat("tm0:/npdrm/act.dat", &stat);
 	sceKernelSetThreadAccessLevel(statPermission);
 	if (ret) {
-		ret = (int)0x80870006;
+		ret = SCE_NPDRM_ERROR_NOT_ACTIVATED;
 		sceKernelSetThreadAccessLevel(permission);
 		goto clear;
 	}
@@ -672,41 +673,37 @@ int NpDrmLoadActivationFile(void)
 	sceIoClose(fd);
 	if (size != sizeof(gNpDrmActivationCache.data)) {
 		sceKernelSetThreadAccessLevel(permission);
-		ret = size < 0 ? size : (int)0x80870002;
-clear:
-		NpDrmClearMemory(&gNpDrmActivationCache.data,
-			sizeof(gNpDrmActivationCache.data));
-		goto out;
+		ret = size < 0 ? size : SCE_NPDRM_ERROR_IO;
+		goto clear;
 	}
 	sceKernelSetThreadAccessLevel(permission);
 	ret = NpDrmVerifyActivationSignature(&gNpDrmActivationCache.data);
-	if (ret < 0) {
-		NpDrmClearMemory(&gNpDrmActivationCache.data,
-			sizeof(gNpDrmActivationCache.data));
-		goto out;
-	}
+	if (ret < 0)
+		goto clear;
 	NpDrmGetAccountId(&accountId);
-	if (gNpDrmActivationCache.data.account_id == accountId ||
-		NpDrmIsLooseAccountBind()) {
-		if (__builtin_bswap32(gNpDrmActivationCache.data.version) <= 1 ||
-			!memcmp(&gNpDrmOpenPsId,
-				gNpDrmActivationCache.data.openpsid, 16)) {
-			ret = 0;
-			NpDrmClearMemory(gNpDrmActivationCache.data.secondary_key_table,
-				sizeof(gNpDrmActivationCache) -
-				offsetof(struct NpDrmActivationCache, data.secondary_key_table));
-			NpDrmAesDecrypt(gNpDrmActivationCache.data.primary_key_table,
-				sizeof(gNpDrmActivationCache.data.primary_key_table),
-				gNpDrmActivationKeyMaterial.activationKey, NULL);
-			gNpDrmActivationValid = 1;
-			goto out;
-		}
-		ret = (int)0x80870009;
-	} else {
-		ret = (int)0x80870008;
+	if (gNpDrmActivationCache.data.account_id != accountId &&
+		!NpDrmIsLooseAccountBind()) {
+		ret = SCE_NPDRM_ERROR_ACCOUNT_MISMATCH;
+		goto clear;
 	}
-	goto clear;
-out:
+	if (__builtin_bswap32(gNpDrmActivationCache.data.version) > 1 &&
+		memcmp(&gNpDrmOpenPsId,
+			gNpDrmActivationCache.data.openpsid, 16)) {
+		ret = SCE_NPDRM_ERROR_OPEN_PSID_MISMATCH;
+		goto clear;
+	}
+	NpDrmClearMemory(gNpDrmActivationCache.data.secondary_key_table,
+		sizeof(gNpDrmActivationCache) -
+		offsetof(struct NpDrmActivationCache, data.secondary_key_table));
+	NpDrmAesDecrypt(gNpDrmActivationCache.data.primary_key_table,
+		sizeof(gNpDrmActivationCache.data.primary_key_table),
+		gNpDrmActivationKeyMaterial.activationKey, NULL);
+	gNpDrmActivationValid = 1;
+	return 0;
+
+clear:
+	NpDrmClearMemory(&gNpDrmActivationCache.data,
+		sizeof(gNpDrmActivationCache.data));
 	return ret;
 }
 
@@ -726,22 +723,23 @@ int PsmDrmLoadActivationFile(void)
 	ret = sceIoGetstat("tm0:/psmdrm/act.dat", &stat);
 	sceKernelSetThreadAccessLevel(statPermission);
 	if (ret) {
-		ret = (int)0x80870006;
 		sceKernelSetThreadAccessLevel(permission);
-		goto clear;
+		NpDrmClearMemory(&gPsmDrmWorkingData, sizeof(gPsmDrmWorkingData));
+		return SCE_NPDRM_ERROR_NOT_ACTIVATED;
 	}
 	fd = sceIoOpen("tm0:/psmdrm/act.dat", 0x04000001, 0);
 	if (fd < 0) {
-		ret = fd;
 		sceKernelSetThreadAccessLevel(permission);
-		goto clear;
+		NpDrmClearMemory(&gPsmDrmWorkingData, sizeof(gPsmDrmWorkingData));
+		return fd;
 	}
 	size = sceIoRead(fd, &gPsmDrmWorkingData, sizeof(gPsmDrmWorkingData));
 	sceIoClose(fd);
 	if (size != sizeof(gPsmDrmWorkingData)) {
 		sceKernelSetThreadAccessLevel(permission);
-		ret = size < 0 ? size : (int)0x80870002;
-clear:
+		ret = size;
+		if (ret >= 0)
+			ret = SCE_NPDRM_ERROR_IO;
 		NpDrmClearMemory(&gPsmDrmWorkingData, sizeof(gPsmDrmWorkingData));
 		return ret;
 	}
@@ -872,7 +870,7 @@ int SceNpDrmForDriver_17573133(char *name,
 	int gameCard;
 
 	if (!license || !name || isFixed > 1)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	licenseType = __builtin_bswap16((unsigned short)license->license_type);
 	drmType = __builtin_bswap16((unsigned short)license->license_flags);
 	freeLicense = licenseType == 0;
@@ -884,29 +882,29 @@ int SceNpDrmForDriver_17573133(char *name,
 	}
 	accountId = license->account_id;
 	if ((drmType & 0xfd) && (unsigned char)drmType != 13)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	if (deviceBound) {
 		if (freeLicense)
-			return (int)0x80870005;
+			return SCE_NPDRM_ERROR_INVALID_FORMAT;
 		if (memcmp(&gNpDrmOpenPsId, license->open_psid, 16))
-			return (int)0x80870009;
+			return SCE_NPDRM_ERROR_OPEN_PSID_MISMATCH;
 	}
 	if (gameCard) {
 		if (SceSblGcAuthMgrDrmBBForDriver_22FD5D23(license->cmd56_handshake_part) < 0)
-			return (int)0x8087000a;
+			return SCE_NPDRM_ERROR_GAMECARD_AUTH_FAILED;
 		cartIndex = __builtin_bswap32(license->debug_upgradable);
 		if (cartIndex) {
 			--cartIndex;
 			if (cartIndex > 31)
-				return (int)0x80870005;
+				return SCE_NPDRM_ERROR_INVALID_FORMAT;
 			if (SceSblGcAuthMgrDrmBBForDriver_812B2B5C(0, &value) < 0 ||
 				((value >> cartIndex) & 1))
-				return (int)0x8087000a;
+				return SCE_NPDRM_ERROR_GAMECARD_AUTH_FAILED;
 		}
 	}
 	if (isFixed) {
 		if (!licenseType)
-			return (int)0x80870005;
+			return SCE_NPDRM_ERROR_INVALID_FORMAT;
 		if (gameCard)
 			return NpDrmFormatRifName(name, 48, 1, 1);
 		if ((unsigned char)drmType == 13 || !accountId)
@@ -924,7 +922,7 @@ int sceNpDrmGetRifName(char *name, SceUInt64 accountId)
 		if (gNpDrmActivationValid && NpDrmIsLooseAccountBind())
 			accountId = gNpDrmActivationCache.data.account_id;
 		if (!accountId)
-			return (int)0x8087000c;
+			return SCE_NPDRM_ERROR_NO_ACCOUNT_ID;
 	}
 	return NpDrmFormatRifName(name, 48, accountId, 0);
 }
@@ -946,7 +944,7 @@ int SceNpDrmForDriver_742EBAF4(const struct NpDrmActivationCache *activation,
 	int verifyResult;
 
 	if (!activation)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	result = sceKernelLockMutex(gNpDrmMutex, 1, NULL);
 	if (result < 0)
 		return result;
@@ -966,12 +964,12 @@ int SceNpDrmForDriver_742EBAF4(const struct NpDrmActivationCache *activation,
 	NpDrmGetAccountId(&accountId);
 	if (gNpDrmActivationCache.data.account_id != accountId &&
 		!NpDrmIsLooseAccountBind()) {
-		result = (int)0x80870008;
+		result = SCE_NPDRM_ERROR_ACCOUNT_MISMATCH;
 		goto clear;
 	}
 	if (__builtin_bswap32(gNpDrmActivationCache.data.version) > 1 &&
 		memcmp(&gNpDrmOpenPsId, gNpDrmActivationCache.data.openpsid, 16)) {
-		result = (int)0x80870009;
+		result = SCE_NPDRM_ERROR_OPEN_PSID_MISMATCH;
 		goto clear;
 	}
 	permission = sceKernelSetThreadAccessLevel(0x80);
@@ -997,7 +995,7 @@ int SceNpDrmForDriver_742EBAF4(const struct NpDrmActivationCache *activation,
 			sceIoClose(result);
 		}
 		sceIoRemove("tm0:/npdrm/act.dat");
-		result = written < 0 ? written : (int)0x80870002;
+		result = written < 0 ? written : SCE_NPDRM_ERROR_IO;
 		sceIoSync("tm0:", 0);
 		NpDrmClearMemory(&gNpDrmActivationCache,
 			sizeof(gNpDrmActivationCache));
@@ -1038,7 +1036,7 @@ int SceNpDrmForDriver_8B85A509(SceUInt64 *accountId)
 			gNpDrmActivationValid = 0;
 		}
 		sceKernelUnlockMutex(gNpDrmMutex, 1);
-		return (int)0x80870006;
+		return SCE_NPDRM_ERROR_NOT_ACTIVATED;
 	}
 	result = NpDrmRemoveActivationFile(accountId);
 	sceKernelUnlockMutex(gNpDrmMutex, 1);
@@ -1063,7 +1061,7 @@ int SceNpDrmForDriver_077926F5(void)
 	result = sceIoGetstat("tm0:/npdrm/act.dat", &stat);
 	sceKernelSetThreadAccessLevel(statPermission);
 	if (result) {
-		result = (int)0x80870006;
+		result = SCE_NPDRM_ERROR_NOT_ACTIVATED;
 		goto restore;
 	}
 	result = sceIoOpen("tm0:/npdrm/act.dat", 0x04000001, 0);
@@ -1073,7 +1071,7 @@ int SceNpDrmForDriver_077926F5(void)
 		sizeof(gNpDrmActivationCache.data));
 	sceIoClose(result);
 	if (readSize != sizeof(gNpDrmActivationCache.data)) {
-		result = readSize < 0 ? readSize : (int)0x80870002;
+		result = readSize < 0 ? readSize : SCE_NPDRM_ERROR_IO;
 		goto restore;
 	}
 	sceKernelSetThreadAccessLevel(permission);
@@ -1083,12 +1081,12 @@ int SceNpDrmForDriver_077926F5(void)
 	NpDrmGetAccountId(&accountId);
 	if (gNpDrmActivationCache.data.account_id != accountId &&
 		!NpDrmIsLooseAccountBind()) {
-		result = (int)0x80870008;
+		result = SCE_NPDRM_ERROR_ACCOUNT_MISMATCH;
 		goto clear;
 	}
 	if (__builtin_bswap32(gNpDrmActivationCache.data.version) > 1 &&
 		memcmp(&gNpDrmOpenPsId, gNpDrmActivationCache.data.openpsid, 16)) {
-		result = (int)0x80870009;
+		result = SCE_NPDRM_ERROR_OPEN_PSID_MISMATCH;
 		goto clear;
 	}
 	NpDrmClearMemory(gNpDrmActivationCache.data.secondary_key_table, 0x7c0);
@@ -1117,7 +1115,7 @@ int SceNpDrmForDriver_D91C3BCE(SceNpDrmActivationData *activation)
 	int result;
 
 	if (!activation)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	result = sceKernelLockMutex(gNpDrmMutex, 1, NULL);
 	if (result < 0)
 		return result;
@@ -1126,7 +1124,7 @@ int SceNpDrmForDriver_D91C3BCE(SceNpDrmActivationData *activation)
 	result = sceIoGetstat("tm0:/npdrm/act.dat", &stat);
 	sceKernelSetThreadAccessLevel(statPermission);
 	if (result) {
-		result = (int)0x80870006;
+		result = SCE_NPDRM_ERROR_NOT_ACTIVATED;
 		goto restore;
 	}
 	result = sceIoOpen("tm0:/npdrm/act.dat", 0x04000001, 0);
@@ -1135,7 +1133,7 @@ int SceNpDrmForDriver_D91C3BCE(SceNpDrmActivationData *activation)
 	readSize = sceIoRead(result, activation, sizeof(*activation));
 	sceIoClose(result);
 	if (readSize != sizeof(*activation)) {
-		result = readSize < 0 ? readSize : (int)0x80870002;
+		result = readSize < 0 ? readSize : SCE_NPDRM_ERROR_IO;
 		goto restore;
 	}
 	sceKernelSetThreadAccessLevel(permission);
@@ -1144,12 +1142,12 @@ int SceNpDrmForDriver_D91C3BCE(SceNpDrmActivationData *activation)
 		goto clear;
 	NpDrmGetAccountId(&accountId);
 	if (activation->account_id != accountId && !NpDrmIsLooseAccountBind()) {
-		result = (int)0x80870008;
+		result = SCE_NPDRM_ERROR_ACCOUNT_MISMATCH;
 		goto clear;
 	}
 	if (__builtin_bswap32(activation->version) > 1 &&
 		memcmp(&gNpDrmOpenPsId, activation->openpsid, 16)) {
-		result = (int)0x80870009;
+		result = SCE_NPDRM_ERROR_OPEN_PSID_MISMATCH;
 		goto clear;
 	}
 	sceKernelUnlockMutex(gNpDrmMutex, 1);
@@ -1176,7 +1174,7 @@ int SceNpDrmForDriver_FF63672D(SceNpDrmLicense *license)
 	int result;
 
 	if (!license)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	licenseType = __builtin_bswap16((unsigned short)license->license_type);
 	drmType = __builtin_bswap16((unsigned short)license->license_flags);
 	freeLicense = !licenseType;
@@ -1187,28 +1185,28 @@ int SceNpDrmForDriver_FF63672D(SceNpDrmLicense *license)
 		licenseType = __builtin_bswap16((unsigned short)license->license_type);
 	}
 	if ((drmType & 0xfd) && (unsigned char)drmType != 13)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	if (deviceBound) {
 		if (freeLicense)
-			return (int)0x80870005;
+			return SCE_NPDRM_ERROR_INVALID_FORMAT;
 		if (memcmp(&gNpDrmOpenPsId, license->open_psid, 16))
-			return (int)0x80870009;
+			return SCE_NPDRM_ERROR_OPEN_PSID_MISMATCH;
 	}
 	if (gameCard) {
 		if (SceSblGcAuthMgrDrmBBForDriver_22FD5D23(license->cmd56_handshake_part) < 0)
-			return (int)0x8087000a;
+			return SCE_NPDRM_ERROR_GAMECARD_AUTH_FAILED;
 		cartIndex = __builtin_bswap32(license->debug_upgradable);
 		if (cartIndex) {
 			--cartIndex;
 			if (cartIndex > 31)
-				return (int)0x80870005;
+				return SCE_NPDRM_ERROR_INVALID_FORMAT;
 			if (SceSblGcAuthMgrDrmBBForDriver_812B2B5C(0, &value) < 0 ||
 				((value >> cartIndex) & 1))
-				return (int)0x8087000a;
+				return SCE_NPDRM_ERROR_GAMECARD_AUTH_FAILED;
 		}
 	}
 	if ((unsigned char)drmType == 13 || !(unsigned char)drmType)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	if (!licenseType || !gameCard)
 		return 0;
 	result = NpDrmGetRifKey(license, klicense, NULL, NULL, NULL, NULL, 1);
@@ -1245,7 +1243,7 @@ int SceNpDrmForDriver_C070FE89(SceNpDrmLicense *license,
 	int result;
 
 	if (!license || provisional > 1)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	flags = license->flags;
 	oldProvisional = __builtin_bswap32((unsigned int)(flags >> 32)) & 1;
 	if (!provisional) {
@@ -1283,24 +1281,24 @@ int SceNpDrmForDriver_C070FE89(SceNpDrmLicense *license,
 		expirationTime = 0x7fffffffffffffffULL;
 	}
 	if ((drmType & 0xfd) && (unsigned char)drmType != 13)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	if (drmType & 0x100) {
 		if (!licenseType)
-			return (int)0x80870005;
+			return SCE_NPDRM_ERROR_INVALID_FORMAT;
 		if (memcmp(&gNpDrmOpenPsId, license->open_psid, 16))
-			return (int)0x80870009;
+			return SCE_NPDRM_ERROR_OPEN_PSID_MISMATCH;
 	}
 	if (drmType & 0x400) {
 		if (SceSblGcAuthMgrDrmBBForDriver_22FD5D23(license->cmd56_handshake_part) < 0)
-			return (int)0x8087000a;
+			return SCE_NPDRM_ERROR_GAMECARD_AUTH_FAILED;
 		cartIndex = __builtin_bswap32(license->debug_upgradable);
 		if (cartIndex) {
 			--cartIndex;
 			if (cartIndex > 31)
-				return (int)0x80870005;
+				return SCE_NPDRM_ERROR_INVALID_FORMAT;
 			if (SceSblGcAuthMgrDrmBBForDriver_812B2B5C(0, &value.skuFlag) < 0 ||
 				((value.skuFlag >> cartIndex) & 1))
-				return (int)0x8087000a;
+				return SCE_NPDRM_ERROR_GAMECARD_AUTH_FAILED;
 		}
 	}
 	if (expirationTime == 0x7fffffffffffffffULL &&
@@ -1326,7 +1324,7 @@ int SceNpDrmForDriver_723322B5(const SceNpDrmLicense *license, void *klicense,
 int sceNpDrmGetRifInfo(const SceNpDrmLicense *license, unsigned int licenseSize,
 	int checkSign, char *contentId, SceUInt64 *accountId, int *licenseVersion,
 	int *drmType, int *flags, unsigned int *skuFlags, SceUInt64 *startTime,
-	SceUInt64 *expirationTime, SceUInt64 *flags2)
+	SceUInt64 *expirationTime, SceUInt64 *extendedFlags)
 {
 	union {
 		SceUInt64 accountId;
@@ -1344,15 +1342,15 @@ int sceNpDrmGetRifInfo(const SceNpDrmLicense *license, unsigned int licenseSize,
 	int result;
 
 	if (!license)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	if (licenseSize <= 151) {
-		result = (int)0x80870004;
+		result = SCE_NPDRM_ERROR_INVALID_SIGNATURE;
 		type = 0;
 		goto finishValidation;
 	}
 	if (checkSign) {
 		result = NpDrmVerifyRifSignature(license,
-			licenseSize >= 512 && license->license_type != 0);
+			licenseSize >= 512 && (unsigned short)license->license_type != 0);
 		if (result < 0) {
 			type = 0;
 			goto finishValidation;
@@ -1409,27 +1407,27 @@ int sceNpDrmGetRifInfo(const SceNpDrmLicense *license, unsigned int licenseSize,
 		}
 		*expirationTime = time;
 	}
-	if (flags2) {
+	if (extendedFlags) {
 		if (!shortLicense || ((licenseFlags & 0x1000) &&
 			license->expiration_time.tick && licenseSize > 159))
-			*flags2 = __builtin_bswap64(license->flags) & ~1ULL;
+			*extendedFlags = __builtin_bswap64(license->flags) & ~1ULL;
 		else
-			*flags2 = 0;
+			*extendedFlags = 0;
 	}
-	result = (int)0x80870005;
+	result = SCE_NPDRM_ERROR_INVALID_FORMAT;
 	if ((licenseFlags & 0xfd) && type != 13)
 		goto finishValidation;
 	if (deviceBound) {
 		if (shortLicense)
 			goto finishValidation;
 		if (memcmp(&gNpDrmOpenPsId, license->open_psid, 16)) {
-			result = (int)0x80870009;
+			result = SCE_NPDRM_ERROR_OPEN_PSID_MISMATCH;
 			goto finishValidation;
 		}
 	}
 	if (gameCard) {
 		if (SceSblGcAuthMgrDrmBBForDriver_22FD5D23(license->cmd56_handshake_part) < 0) {
-			result = (int)0x8087000a;
+			result = SCE_NPDRM_ERROR_GAMECARD_AUTH_FAILED;
 			goto finishValidation;
 		}
 		cartIndex = __builtin_bswap32(license->debug_upgradable);
@@ -1439,7 +1437,7 @@ int sceNpDrmGetRifInfo(const SceNpDrmLicense *license, unsigned int licenseSize,
 				goto finishValidation;
 			if (SceSblGcAuthMgrDrmBBForDriver_812B2B5C(0, &value.skuFlag) < 0 ||
 				((value.skuFlag >> cartIndex) & 1)) {
-				result = (int)0x8087000a;
+				result = SCE_NPDRM_ERROR_GAMECARD_AUTH_FAILED;
 				goto finishValidation;
 			}
 		}
@@ -1455,7 +1453,7 @@ finishValidation:
 		return result;
 	result = 0;
 	if (!type && !gNpDrmIsDevelopment) {
-		result = (int)0x80870003;
+		result = SCE_NPDRM_ERROR_NOT_DEVELOPMENT_UNIT;
 		goto unlock;
 	}
 	licenseFlags = __builtin_bswap16((unsigned short)license->license_flags);
@@ -1465,12 +1463,12 @@ finishValidation:
 		if (!gNpDrmActivationValid || !value.accountId)
 			NpDrmGetAccountId(&value.accountId);
 		if (license->account_id != value.accountId)
-			result = (int)0x80870008;
+			result = SCE_NPDRM_ERROR_ACCOUNT_MISMATCH;
 		else if (!gNpDrmActivationValid)
-			result = (int)0x80870006;
+			result = SCE_NPDRM_ERROR_NOT_ACTIVATED;
 		else if (__builtin_bswap16((unsigned short)gNpDrmActivationCache.data.act_type) <
 			__builtin_bswap16((unsigned short)license->version))
-			result = (int)0x80870007;
+			result = SCE_NPDRM_ERROR_ACTIVATION_TYPE_MISMATCH;
 	}
 unlock:
 	sceKernelUnlockMutex(gNpDrmMutex, 1);
@@ -1493,7 +1491,7 @@ int NpDrmCheckDrmResetForDriver(const void *in_addr, unsigned int size,
 	SceUID fd;
 
 	if (size - 2 > 62 || !input)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	mode = input[1];
 	if (pReset)
 		*pReset = 0;
@@ -1587,7 +1585,7 @@ retryRemoval:
 			gNpDrmActivationValid = 0;
 		}
 		sceKernelUnlockMutex(gNpDrmMutex, 1);
-		return (int)0x80870006;
+		return SCE_NPDRM_ERROR_NOT_ACTIVATED;
 	}
 	result = NpDrmRemoveActivationFile(&activationAccountId);
 	sceKernelUnlockMutex(gNpDrmMutex, 1);
@@ -1735,23 +1733,23 @@ int NpDrmRsaVerify(const struct NpDrmRsaVerifyArgs *args)
 	signatureData.size = sizeof(signature);
 	switch (args->keyType) {
 	case 2:
-		error = 0x80870004;
+		error = SCE_NPDRM_ERROR_INVALID_SIGNATURE;
 		memcpy(modulus, gNpDrmRsaModuli[1], sizeof(modulus));
 		break;
 	case 4:
 	case 5:
-		error = 0x808f0104;
+		error = SCE_PSMDRM_ERROR_INVALID_SIGNATURE;
 		memcpy(modulus, gNpDrmRsaModuli[3], sizeof(modulus));
 		break;
 	case 0:
 	case 1:
 	case 3:
-		error = 0x80870004;
+		error = SCE_NPDRM_ERROR_INVALID_SIGNATURE;
 		memcpy(modulus, gNpDrmRsaModuli[args->keyType == 3 ? 2 : 0],
 			sizeof(modulus));
 		break;
 	default:
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	}
 	key.modulus = (unsigned int *)modulus;
 	key.exponent = exponent;
@@ -1770,7 +1768,7 @@ int NpDrmEcdsaVerify(const struct NpDrmEcdsaVerifyArgs *args)
 	int result;
 
 	if (args->curve < 0 || args->curve > 2)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	memcpy(signature, args->signature, sizeof(signature));
 	memcpy(basePoint, gNpDrmEcdsaBasePoints[args->curve],
 		sizeof(basePoint));
@@ -1785,7 +1783,7 @@ int NpDrmEcdsaVerify(const struct NpDrmEcdsaVerifyArgs *args)
 	curve.baseX = gNpDrmActivationKeyMaterial.baseX;
 	curve.baseY = gNpDrmActivationKeyMaterial.baseY;
 	result = (MsifEcdsaVerify224(&ecdsaSignature, args->digest, &publicKey,
-		&curve) >> 31) & 0x80870004;
+		&curve) >> 31) & SCE_NPDRM_ERROR_INVALID_SIGNATURE;
 	return result;
 }
 
@@ -1798,7 +1796,7 @@ int NpDrmVerifyActivationSignature(const SceNpDrmActivationData *data)
 	unsigned char digest[20];
 
 	if (!data)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	if (sceSha1Digest(data, offsetof(SceNpDrmActivationData, ecdsa_signature),
 			digest) >= 0 &&
 	    (args.ecdsa.digest = digest,
@@ -1816,7 +1814,7 @@ int NpDrmVerifyActivationSignature(const SceNpDrmActivationData *data)
 						   &args) >= 0) ||
 	     __builtin_bswap32(data->version) <= 1))
 		return 0;
-	return (int)0x80870004;
+	return SCE_NPDRM_ERROR_INVALID_SIGNATURE;
 }
 
 int NpDrmVerifyRifSignature(const SceNpDrmLicense *license, int vita)
@@ -1834,7 +1832,7 @@ int NpDrmVerifyRifSignature(const SceNpDrmLicense *license, int vita)
 	int keyType;
 
 	if (!license)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	flags = __builtin_bswap16((unsigned short)license->license_flags);
 	if (flags & 0x100)
 		vita = 1;
@@ -1848,13 +1846,13 @@ int NpDrmVerifyRifSignature(const SceNpDrmLicense *license, int vita)
 	} else if (license->license_flags) {
 		if (!vita) {
 			if (sceSha1Digest(license, 112, digest) < 0)
-				return (int)0x80870004;
+				return SCE_NPDRM_ERROR_INVALID_SIGNATURE;
 			args.ecdsa.digest = digest;
 			args.ecdsa.signature = license->ecdsa_signature;
 			args.ecdsa.curve = 0;
 			return (SceThreadmgrForDriver_E54FD746(0x2000,
 					(int (*)(void *))NpDrmEcdsaVerify,
-					&args) >> 31) & 0x80870004;
+					&args) >> 31) & SCE_NPDRM_ERROR_INVALID_SIGNATURE;
 		}
 		memset(&buffer, 0, sizeof(buffer));
 		memcpy(&buffer, license, sizeof(buffer));
@@ -1873,7 +1871,7 @@ verify:
 	if (SceThreadmgrForDriver_E54FD746(0x2000, (int (*)(void *))NpDrmRsaVerify,
 					   &args) < 0)
 		return __builtin_bswap16((unsigned short)license->license_type) ?
-			(int)0x80870004 : (int)0x80870005;
+			SCE_NPDRM_ERROR_INVALID_SIGNATURE : SCE_NPDRM_ERROR_INVALID_FORMAT;
 	return 0;
 }
 
@@ -1928,14 +1926,19 @@ int NpDrmAesDecrypt(void *buffer, SceSize size, const void *key, void **end)
 	return NpDrmAesDecryptBlocks(buffer, size, key, end);
 }
 
+typedef unsigned char NpDrmAesVector
+	__attribute__((vector_size(16), aligned(1), may_alias));
+
+union NpDrmAesBlockBuffer {
+	NpDrmAesVector vec[2];
+	unsigned char bytes[32];
+};
+
 /* AES-CBC decryption workspace: the AES context followed by the chaining block. */
 struct NpDrmAesCbcContext {
 	SceAesCompactContext aes;
-	unsigned char chainingBlock[32];
+	union NpDrmAesBlockBuffer chaining;
 };
-
-typedef unsigned char NpDrmAesVector
-	__attribute__((vector_size(16), aligned(1), may_alias));
 
 /* Decrypts whole 16-byte blocks in place; the 32-byte chaining block keeps two
  * ciphertext blocks so a wider block size can be handled in one pass. */
@@ -1944,7 +1947,7 @@ int NpDrmAesCbcDecryptWorker(void *buffer, SceSize size, const void *key,
 {
 	struct NpDrmAesCbcContext context __attribute__((aligned(8)));
 	unsigned char zeroIv[16];
-	unsigned char plainBlock[32] __attribute__((aligned(8)));
+	union NpDrmAesBlockBuffer plainBlock __attribute__((aligned(8)));
 	unsigned char *current = buffer;
 	unsigned char *last = current + (size & ~0xf);
 	unsigned int blockBytes;
@@ -1959,41 +1962,41 @@ int NpDrmAesCbcDecryptWorker(void *buffer, SceSize size, const void *key,
 	}
 	if (SceKernelUtilsForDriver_72408E29(&context.aes, 128, 128, key) >= 0 &&
 	    context.aes.blockWords * 4)
-		memcpy(context.chainingBlock, iv, context.aes.blockWords * 4);
+		memcpy(context.chaining.bytes, iv, context.aes.blockWords * 4);
 	while (current < last) {
-		SceKernelUtilsForDriver_E39CD272(&context.aes, current, plainBlock);
+		SceKernelUtilsForDriver_E39CD272(&context.aes, current, plainBlock.bytes);
 		blockBytes = context.aes.blockWords * 4;
 		if (blockBytes) {
 			if (blockBytes > 15) {
-				plain = *(NpDrmAesVector *)plainBlock ^
-					*(NpDrmAesVector *)context.chainingBlock;
-				ciphertext = *(const NpDrmAesVector *)current;
-				*(NpDrmAesVector *)context.chainingBlock = ciphertext;
-				*(NpDrmAesVector *)current = plain;
+				NpDrmAesVector *curVec = (NpDrmAesVector *)current;
+
+				plain = plainBlock.vec[0] ^ context.chaining.vec[0];
+				ciphertext = curVec[0];
+				context.chaining.vec[0] = ciphertext;
+				curVec[0] = plain;
 				index = (blockBytes >> 4) << 4;
 				if (blockBytes >> 4 != 1) {
-					plain = *(NpDrmAesVector *)(plainBlock + 16) ^
-						*(NpDrmAesVector *)(context.chainingBlock + 16);
-					ciphertext = *(const NpDrmAesVector *)(current + 16);
-					*(NpDrmAesVector *)(context.chainingBlock + 16) = ciphertext;
-					*(NpDrmAesVector *)(current + 16) = plain;
+					plain = plainBlock.vec[1] ^ context.chaining.vec[1];
+					ciphertext = curVec[1];
+					context.chaining.vec[1] = ciphertext;
+					curVec[1] = plain;
 				}
 				if (index != blockBytes) {
 					do {
-						unsigned char chain = context.chainingBlock[index];
-						unsigned char decrypted = plainBlock[index];
+						unsigned char chain = context.chaining.bytes[index];
+						unsigned char decrypted = plainBlock.bytes[index];
 
-						context.chainingBlock[index] = current[index];
+						context.chaining.bytes[index] = current[index];
 						current[index++] = chain ^ decrypted;
 					} while (blockBytes > index);
 				}
 			} else {
 				for (index = 0; index < blockBytes; index++) {
-					unsigned char chain = context.chainingBlock[index];
+					unsigned char chain = context.chaining.bytes[index];
 					unsigned char encrypted = current[index];
 
-					current[index] = chain ^ plainBlock[index];
-					context.chainingBlock[index] = encrypted;
+					current[index] = chain ^ plainBlock.bytes[index];
+					context.chaining.bytes[index] = encrypted;
 				}
 			}
 		}
@@ -2064,7 +2067,7 @@ int NpDrmUpdateDebugSettings(void)
 int NpDrmGetAccountId(SceUInt64 *accountId)
 {
 	if (!accountId)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	*accountId = gNpDrmAccountId;
 	return 0;
 }
@@ -2072,7 +2075,7 @@ int NpDrmGetAccountId(SceUInt64 *accountId)
 int NpDrmGetDebugSkuFlag(unsigned int *skuFlag)
 {
 	if (!skuFlag)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	*skuFlag = gNpDrmDebugUpgradable;
 	return 0;
 }
@@ -2094,7 +2097,7 @@ int NpDrmFormatRifName(char *name, SceSize size, SceUInt64 accountId,
 	} rif;
 
 	if (!name)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	rif.plain.kind = kind;
 	rif.plain.accountId = accountId;
 	NpDrmAesEncryptBlocks(rif.bytes, sizeof(rif.bytes), gNpDrmRifNameKey,
@@ -2107,17 +2110,18 @@ int NpDrmFormatRifName(char *name, SceSize size, SceUInt64 accountId,
 
 /*
  * The PSM license checks run the same two workers with the PSM key (key type 4/5) on a
- * 768-byte message followed by its 768-byte signature.
+ * 768-byte message followed by its 256-byte RSA-2048 signature.
  */
 __attribute__((noinline)) int NpDrmPsmVerifyActData(void *buffer)
 {
+	const struct PsmDrmActivationData *activation = buffer;
 	struct NpDrmRsaVerifyArgs args;
 
-	if (!buffer)
-		return (int)0x808f0101;
-	args.data = buffer;
-	args.size = 768;
-	args.signature = (unsigned char *)buffer + 768;
+	if (!activation)
+		return SCE_PSMDRM_ERROR_INVALID_ARGUMENT;
+	args.data = activation;
+	args.size = offsetof(struct PsmDrmActivationData, rsaSignature);
+	args.signature = activation->rsaSignature;
 	args.keyType = 4;
 	return SceThreadmgrForDriver_E54FD746(0x2000,
 		(int (*)(void *))NpDrmRsaVerify, &args);
@@ -2125,13 +2129,14 @@ __attribute__((noinline)) int NpDrmPsmVerifyActData(void *buffer)
 
 __attribute__((noinline)) int NpDrmPsmVerifyRif(void *buffer)
 {
+	const ScePsmDrmLicense *license = buffer;
 	struct NpDrmRsaVerifyArgs args;
 
-	if (!buffer)
-		return (int)0x808f0101;
-	args.data = buffer;
-	args.size = 768;
-	args.signature = (unsigned char *)buffer + 768;
+	if (!license)
+		return SCE_PSMDRM_ERROR_INVALID_ARGUMENT;
+	args.data = license;
+	args.size = offsetof(ScePsmDrmLicense, rsa_signature);
+	args.signature = license->rsa_signature;
 	args.keyType = 5;
 	return SceThreadmgrForDriver_E54FD746(0x2000,
 		(int (*)(void *))NpDrmRsaVerify, &args);
@@ -2203,18 +2208,18 @@ int PsmDrmVerifyActivation(void)
 		return result;
 	if (memcmp(&gPsmDrmWorkingData, "PSM-ACT", 8) ||
 	    __builtin_bswap32(gPsmDrmWorkingData.activation.version) != 1)
-		return (int)0x808f0105;
+		return SCE_PSMDRM_ERROR_INVALID_FORMAT;
 	if (__builtin_bswap32(gPsmDrmWorkingData.activation.bindingValidation))
-		return (int)0x808f0109;
+		return SCE_PSMDRM_ERROR_BINDING_MISMATCH;
 	if (__builtin_bswap32(gPsmDrmWorkingData.activation.recordValidation) ||
 	    __builtin_bswap64(gPsmDrmWorkingData.activation.expirationTime.tick) <
 	    __builtin_bswap64(gPsmDrmWorkingData.activation.startTime.tick))
-		return (int)0x808f0105;
+		return SCE_PSMDRM_ERROR_INVALID_FORMAT;
 	if (__builtin_bswap64(gPsmDrmWorkingData.license.account_id) != accountId)
-		return (int)0x808f0108;
+		return SCE_PSMDRM_ERROR_ACCOUNT_MISMATCH;
 	if (timingsafe_memcmp(gPsmDrmWorkingData.license.activation_checksum,
 			      gPsmDrmActivationChecksum, 32))
-		return (int)0x808f0109;
+		return SCE_PSMDRM_ERROR_BINDING_MISMATCH;
 	return 0;
 }
 
@@ -2238,7 +2243,7 @@ int ScePsmDrmForDriver_B09003A7(int *version, int *flags,
 		return result;
 	if (!gPsmDrmActivationValid) {
 		sceKernelUnlockMutex(gPsmDrmMutex, 1);
-		return (int)0x808f0106;
+		return SCE_PSMDRM_ERROR_NOT_ACTIVATED;
 	}
 	if (version)
 		*version = (int)gPsmDrmActivationState.version;
@@ -2284,7 +2289,7 @@ int ScePsmDrmForDriver_4CD5375C(SceUInt64 *accountId)
 	}
 	removeResult = sceIoRemove("tm0:/psmdrm/act.dat");
 	sceIoSync("tm0:", 0);
-	if (removeResult == (int)0x80010002)
+	if (removeResult == SCE_ERROR_ERRNO_ENOENT)
 		removeResult = 0;
 	NpDrmClearMemory(&gPsmDrmActivationState, sizeof(gPsmDrmActivationState));
 	NpDrmClearMemory(&gPsmDrmWorkingData, sizeof(gPsmDrmWorkingData));
@@ -2308,7 +2313,7 @@ int ScePsmDrmForDriver_CB73E9D3(void *activation, const char *key)
 	int fd;
 
 	if (!activation)
-		return (int)0x808f0101;
+		return SCE_PSMDRM_ERROR_INVALID_ARGUMENT;
 	result = sceKernelLockMutex(gPsmDrmMutex, 1, NULL);
 	if (result < 0)
 		return result;
@@ -2350,7 +2355,7 @@ int ScePsmDrmForDriver_CB73E9D3(void *activation, const char *key)
 			sceIoClose(result);
 		}
 		sceIoRemove("tm0:/psmdrm/act.dat");
-		result = ~(written >> 31) & 0x80870002;
+		result = ~(written >> 31) & SCE_NPDRM_ERROR_IO;
 		if (written < 0)
 			result = written;
 		sceIoSync("tm0:", 0);
@@ -2377,10 +2382,68 @@ int ScePsmDrmForDriver_CB73E9D3(void *activation, const char *key)
  * whole file, which must equal it. The 256-byte signature is read into the caller's
  * buffer at the end and the file descriptor stays open.
  */
+/* PSP PBP container header (magic "\0PBP" = 0x50425000). */
+struct NpDrmPbpHeader {
+	unsigned int magic;
+	unsigned int version;
+	unsigned int paramSfoOffset;
+	unsigned int icon0Offset;
+	unsigned int icon1Offset;
+	unsigned int pic0Offset;
+	unsigned int pic1Offset;
+	unsigned int snd0Offset;
+	unsigned int dataPspOffset;
+	int dataPsarOffset;
+};
+
+_Static_assert(sizeof(struct NpDrmPbpHeader) == 40, "PBP header ABI");
+_Static_assert(offsetof(struct NpDrmPbpHeader, icon0Offset) == 12,
+	"PBP icon0 offset ABI");
+_Static_assert(offsetof(struct NpDrmPbpHeader, dataPsarOffset) == 36,
+	"PBP dataPsar offset ABI");
+
+/* 256-byte NPUMDIMG header read from the start of a PSP eboot data region. */
+struct NpDrmNpumdHeader {
+	char magic[8];
+	unsigned char headerReserved[8];
+	unsigned char titleInfo[48];
+	unsigned char payload[152];
+	unsigned char ecdsaSignature[40];
+};
+
+_Static_assert(sizeof(struct NpDrmNpumdHeader) == 256, "NPUMDIMG header ABI");
+_Static_assert(offsetof(struct NpDrmNpumdHeader, titleInfo) == 16,
+	"NPUMDIMG title info ABI");
+_Static_assert(offsetof(struct NpDrmNpumdHeader, ecdsaSignature) == 216,
+	"NPUMDIMG ECDSA signature ABI");
+
+/* 256-byte multi-disc descriptor passed to NpDrmEbootSigGenerateMultiDisc. */
+struct NpDrmMultiDiscInfo {
+	unsigned char titleInfo[48];
+	unsigned int reserved;
+	unsigned int discCount;
+	SceUInt64 fileSize;
+	SceInt64 discOffsets[6];
+	unsigned char padding[32];
+	unsigned char dataSignature[56];
+	unsigned char blockSignature[56];
+};
+
+_Static_assert(sizeof(struct NpDrmMultiDiscInfo) == 256,
+	"multi-disc info ABI");
+_Static_assert(offsetof(struct NpDrmMultiDiscInfo, discCount) == 52,
+	"multi-disc count ABI");
+_Static_assert(offsetof(struct NpDrmMultiDiscInfo, discOffsets) == 64,
+	"multi-disc offsets ABI");
+_Static_assert(offsetof(struct NpDrmMultiDiscInfo, dataSignature) == 144,
+	"multi-disc data signature ABI");
+_Static_assert(offsetof(struct NpDrmMultiDiscInfo, blockSignature) == 200,
+	"multi-disc block signature ABI");
+
 int NpDrmEbootSigRead(int fd, const void *unused, SceInt64 size, const void *sha256,
 	void *headDigest, void *dataDigest, char *buffer, SceSize bufferSize)
 {
-	unsigned char header[40];
+	struct NpDrmPbpHeader header;
 	unsigned char digest[32];
 	SceSha224Context sha224Context;
 	SceSha256Context sha256Context;
@@ -2398,25 +2461,25 @@ int NpDrmEbootSigRead(int fd, const void *unused, SceInt64 size, const void *sha
 	if (read < 0)
 		return read;
 	if (read <= 39)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	for (index = 0; index < sizeof(header) / sizeof(unsigned int); index++)
-		((unsigned int *)header)[index] = ((const unsigned int *)buffer)[index];
-	dataOffset = (int)*(int *)(header + 36);
+		((unsigned int *)&header)[index] = ((const unsigned int *)buffer)[index];
+	dataOffset = header.dataPsarOffset;
 	if (dataOffset + 255 >= size)
-		return (int)0x80870005;
-	if (*(unsigned int *)header != 0x50425000)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
+	if (header.magic != 0x50425000)
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	if (dataOffset < read) {
 		read = (int)dataOffset;
 		position = dataOffset;
 	} else {
 		position = read;
 	}
-	limit = *(unsigned int *)(header + 12);
+	limit = header.icon0Offset;
 	if (limit > 0x400)
 		limit = 0x400;
 	if (position < limit)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	result = sceSha224Digest(buffer, limit, headDigest);
 	if (result < 0)
 		return result;
@@ -2440,7 +2503,7 @@ int NpDrmEbootSigRead(int fd, const void *unused, SceInt64 size, const void *sha
 			position += chunk;
 		}
 		if (position < dataOffset)
-			return read ? read : (int)0x80870002;
+			return read ? read : SCE_NPDRM_ERROR_IO;
 	}
 	result = sceSha224BlockInit(&sha224Context);
 	if (result < 0)
@@ -2473,7 +2536,7 @@ int NpDrmEbootSigRead(int fd, const void *unused, SceInt64 size, const void *sha
 			if (position >= size)
 				goto dataDone;
 		}
-		return read ? read : (int)0x80870002;
+		return read ? read : SCE_NPDRM_ERROR_IO;
 	}
 dataDone:
 	result = sceSha224BlockResult(&sha224Context, dataDigest);
@@ -2493,17 +2556,17 @@ dataDone:
 			position += chunk;
 		}
 		if (position < size)
-			return read ? read : (int)0x80870002;
+			return read ? read : SCE_NPDRM_ERROR_IO;
 		result = sceSha256BlockResult(&sha256Context, digest);
 		if (result < 0)
 			return result;
 		if (timingsafe_memcmp(digest, sha256, 32))
-			return (int)0x80870004;
+			return SCE_NPDRM_ERROR_INVALID_SIGNATURE;
 	}
 	read = sceIoPread(fd, buffer, 0x100, dataOffset);
 	if (read == 0x100)
 		return 0;
-	return read < 0 ? read : (int)0x80870005;
+	return read < 0 ? read : SCE_NPDRM_ERROR_INVALID_FORMAT;
 }
 
 /* The 512-byte signature block an NP-DRM eboot carries instead of a PBP signature. */
@@ -2517,7 +2580,7 @@ struct NpDrmEbootSignature {
 	SceUInt64 fileSize;
 	unsigned int systemVersion;
 	unsigned int discCount;
-	unsigned char info2[48];
+	SceInt64 discOffsets[6];
 	unsigned char reserved[0xc8];
 	unsigned char headSignature[56];
 	unsigned char dataSignature[56];
@@ -2551,9 +2614,9 @@ int NpDrmEbootSigGenerate(const char *ebootPath, const void *sha256, int type,
 	if (bufferSize & 0x3f)
 		size = bufferSize & ~0x3f;
 	if (!sha256 || !ebootPath)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	if (!buffer || !signature || size < 0x400 || (unsigned int)(type - 2) > 1)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	memset(&block, 0, sizeof(block));
 	systemVersion = SceSysrootForDriver_67AAB627();
 	result = NpDrmGetAccountId(&accountId);
@@ -2585,13 +2648,15 @@ int NpDrmEbootSigGenerate(const char *ebootPath, const void *sha256, int type,
 	block.fileSize = stat.st_size;
 	if (type == 3) {
 		if (memcmp(buffer, "PSISOIMG", 8))
-			return (int)0x80870005;
+			return SCE_NPDRM_ERROR_INVALID_FORMAT;
 		memcpy(block.magic, "NPPS1SIG", 8);
 	} else {
-		if (memcmp(buffer, "NPUMDIMG", 8))
-			return (int)0x80870005;
+		const struct NpDrmNpumdHeader *npumd = buffer;
+
+		if (memcmp(npumd->magic, "NPUMDIMG", 8))
+			return SCE_NPDRM_ERROR_INVALID_FORMAT;
 		memcpy(block.magic, "NPUMDSIG", 8);
-		memcpy(block.info, (char *)buffer + 16, sizeof(block.info));
+		memcpy(block.info, npumd->titleInfo, sizeof(block.info));
 	}
 	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(headDigest,
 		block.headSignature, 1);
@@ -2643,9 +2708,9 @@ int NpDrmPspEbootSigGenerate(const char *ebootPath, const void *sha256,
 	if (bufferSize & 0x3f)
 		size = bufferSize & ~0x3f;
 	if (!sha256 || !ebootPath)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	if (!buffer || !signature || size < 0x400)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	result = sceIoGetstat(ebootPath, &stat);
 	if (result < 0)
 		return result;
@@ -2660,9 +2725,15 @@ int NpDrmPspEbootSigGenerate(const char *ebootPath, const void *sha256,
 		return result;
 	}
 	sceIoClose(fd);
-	if (memcmp(buffer, "NPUMDIMG", 8))
-		return (int)0x80870005;
-	result = NpDrmEcdsaVerifyData(buffer, 216, (char *)buffer + 216, 2);
+	{
+		const struct NpDrmNpumdHeader *npumd = buffer;
+
+		if (memcmp(npumd->magic, "NPUMDIMG", 8))
+			return SCE_NPDRM_ERROR_INVALID_FORMAT;
+		result = NpDrmEcdsaVerifyData(npumd,
+			offsetof(struct NpDrmNpumdHeader, ecdsaSignature),
+			npumd->ecdsaSignature, 2);
+	}
 	if (result < 0)
 		return result;
 	memset(&block, 0, sizeof(block));
@@ -2701,7 +2772,7 @@ int NpDrmEbootSigReadMultiDisc(int fd, const void *unused, SceInt64 size,
 	unsigned int discCount, const SceInt64 *discOffsets, void *headDigest,
 	void *dataDigest, char *buffer, SceSize bufferSize)
 {
-	unsigned char header[40];
+	struct NpDrmPbpHeader header;
 	SceSha224Context sha224Context;
 	SceInt64 dataOffset;
 	SceInt64 position;
@@ -2717,20 +2788,20 @@ int NpDrmEbootSigReadMultiDisc(int fd, const void *unused, SceInt64 size,
 	if (read < 0)
 		return read;
 	if (read <= 39)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	for (index = 0; index < sizeof(header) / sizeof(unsigned int); index++)
-		((unsigned int *)header)[index] = ((const unsigned int *)buffer)[index];
-	dataOffset = (int)*(int *)(header + 36);
-	if (*(unsigned int *)header != 0x50425000)
-		return (int)0x80870005;
+		((unsigned int *)&header)[index] = ((const unsigned int *)buffer)[index];
+	dataOffset = header.dataPsarOffset;
+	if (header.magic != 0x50425000)
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	position = read;
 	if (dataOffset < read)
 		position = dataOffset;
-	limit = *(unsigned int *)(header + 12);
+	limit = header.icon0Offset;
 	if (limit > 0x400)
 		limit = 0x400;
 	if (position < limit)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	result = sceSha224Digest(buffer, limit, headDigest);
 	if (result < 0)
 		return result;
@@ -2760,7 +2831,7 @@ int NpDrmEbootSigReadMultiDisc(int fd, const void *unused, SceInt64 size,
 		limit = discOffsets[index];
 		end = limit + 0xc0000;
 		if (end < 0)
-			return (int)0x80870005;
+			return SCE_NPDRM_ERROR_INVALID_FORMAT;
 		if (size < end)
 			end = size;
 		if (index + 1 < discCount && discOffsets[index + 1] >= limit &&
@@ -2785,7 +2856,7 @@ int NpDrmEbootSigReadMultiDisc(int fd, const void *unused, SceInt64 size,
 	read = sceIoPread(fd, buffer, 0x100, dataOffset);
 	if (read == 0x100)
 		return 0;
-	return read < 0 ? read : (int)0x80870005;
+	return read < 0 ? read : SCE_NPDRM_ERROR_INVALID_FORMAT;
 }
 
 /*
@@ -2796,6 +2867,7 @@ int NpDrmEbootSigGenerateMultiDisc(const char *ebootPath, const void *discInfo,
 	void *signature, unsigned int swVersion, void *buffer,
 	unsigned int bufferSize)
 {
+	const struct NpDrmMultiDiscInfo *info = discInfo;
 	struct NpDrmEbootSignature block;
 	SceIoStat stat;
 	SceRtcTick tick;
@@ -2814,10 +2886,10 @@ int NpDrmEbootSigGenerateMultiDisc(const char *ebootPath, const void *discInfo,
 	size = bufferSize;
 	if (bufferSize & 0x3f)
 		size = bufferSize & ~0x3f;
-	if (!discInfo || !ebootPath)
-		return (int)0x80870001;
+	if (!info || !ebootPath)
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	if (!buffer || !signature || size < 0x400)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	memset(&block, 0, sizeof(block));
 	systemVersion = SceSysrootForDriver_67AAB627();
 	result = NpDrmGetAccountId(&accountId);
@@ -2830,32 +2902,32 @@ int NpDrmEbootSigGenerateMultiDisc(const char *ebootPath, const void *discInfo,
 		systemVersion;
 	block.accountId = accountId;
 	block.tick = tick.tick;
-	result = sceSha224Digest(discInfo, 200, discDigest);
+	result = sceSha224Digest(info,
+		offsetof(struct NpDrmMultiDiscInfo, blockSignature), discDigest);
 	if (result < 0)
 		return result;
 	result = SceSblGcAuthMgrDrmBBForDriver_4B506BE7(discDigest,
-		(const char *)discInfo + 200, 1000);
+		info->blockSignature, 1000);
 	if (result < 0)
 		return result;
-	count = *(const unsigned int *)((const char *)discInfo + 52);
+	count = info->discCount;
 	if (count - 1 > 5)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	result = sceIoGetstat(ebootPath, &stat);
 	if (result < 0)
 		return result;
-	if (*(const SceUInt64 *)((const char *)discInfo + 56) !=
-	    (SceUInt64)stat.st_size)
-		return (int)0x80870005;
+	if (info->fileSize != (SceUInt64)stat.st_size)
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	result = sceIoOpen(ebootPath, 1, 0x186);
 	if (result < 0)
 		return result;
 	fd = result;
-	offsets = (const SceInt64 *)((const char *)discInfo + 64);
+	offsets = info->discOffsets;
 	for (index = 0; index < count; index++) {
 		if (offsets[index] < 0 || (SceUInt64)stat.st_size <
 		    (SceUInt64)offsets[index]) {
 			sceIoClose(fd);
-			return (int)0x80870001;
+			return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 		}
 	}
 	result = NpDrmEbootSigReadMultiDisc(fd, dataDigest, stat.st_size, count,
@@ -2866,7 +2938,7 @@ int NpDrmEbootSigGenerateMultiDisc(const char *ebootPath, const void *discInfo,
 	}
 	sceIoClose(fd);
 	result = SceSblGcAuthMgrDrmBBForDriver_4B506BE7(dataDigest,
-		(const char *)discInfo + 144, 1000);
+		info->dataSignature, 1000);
 	if (result < 0)
 		return result;
 	memcpy(block.magic, "MULTISIG", 8);
@@ -2874,13 +2946,9 @@ int NpDrmEbootSigGenerateMultiDisc(const char *ebootPath, const void *discInfo,
 	block.type = 4;
 	block.fileSize = stat.st_size;
 	block.discCount = count;
-	for (index = 0; index < sizeof(block.info) / sizeof(unsigned int); index++) {
-		((unsigned int *)block.info)[index] =
-			((const unsigned int *)discInfo)[index];
-		((unsigned int *)block.info2)[index] =
-			((const unsigned int *)discInfo)[index + 16];
-	}
-	memcpy(block.dataSignature, (const char *)discInfo + 144,
+	memcpy(block.info, info->titleInfo, sizeof(block.info));
+	memcpy(block.discOffsets, info->discOffsets, sizeof(block.discOffsets));
+	memcpy(block.dataSignature, info->dataSignature,
 		sizeof(block.dataSignature));
 	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(headDigest,
 		block.headSignature, 1);
@@ -2907,10 +2975,11 @@ int NpDrmEbootSigConvert(const char *ebootPath, const void *signature,
 	void *newSignature, void *buffer, unsigned int bufferSize)
 {
 	const struct NpDrmPspEbootSignature *old = signature;
+	const struct NpDrmNpumdHeader *npumd = buffer;
 	struct NpDrmEbootSignature block;
 	SceSha224Context sha224Context;
 	SceIoStat stat;
-	unsigned char header[40];
+	struct NpDrmPbpHeader header;
 	unsigned char headDigest[32];
 	unsigned char dataDigest[32];
 	unsigned char blockDigest[32];
@@ -2932,11 +3001,11 @@ int NpDrmEbootSigConvert(const char *ebootPath, const void *signature,
 	if (bufferSize & 0x3f)
 		size = bufferSize & ~0x3f;
 	if (!signature || !ebootPath)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	if (!buffer || !newSignature || size < 0x400)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	if (old->reserved != 0 || memcmp(old->magic, "NPUMDSIG", 8))
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	memset(&block, 0, sizeof(block));
 	systemVersion = SceSysrootForDriver_67AAB627();
 	result = NpDrmGetAccountId(&accountId);
@@ -2961,21 +3030,21 @@ int NpDrmEbootSigConvert(const char *ebootPath, const void *signature,
 		goto close;
 	}
 	if (read <= 39) {
-		result = (int)0x80870005;
+		result = SCE_NPDRM_ERROR_INVALID_FORMAT;
 		goto close;
 	}
 	for (index = 0; index < sizeof(header) / sizeof(unsigned int); index++)
-		((unsigned int *)header)[index] = ((const unsigned int *)buffer)[index];
-	dataOffset = (int)*(int *)(header + 36);
-	limit = *(unsigned int *)(header + 12);
+		((unsigned int *)&header)[index] = ((const unsigned int *)buffer)[index];
+	dataOffset = header.dataPsarOffset;
+	limit = header.icon0Offset;
 	if (limit > 0x400)
 		limit = 0x400;
 	position = read;
 	if (dataOffset < read)
 		position = (int)dataOffset;
 	if (dataOffset + 255 >= stat.st_size ||
-	    *(unsigned int *)header != 0x50425000 || position < limit) {
-		result = (int)0x80870005;
+	    header.magic != 0x50425000 || position < limit) {
+		result = SCE_NPDRM_ERROR_INVALID_FORMAT;
 		goto close;
 	}
 	result = sceSha224Digest(buffer, limit, headDigest);
@@ -3004,7 +3073,7 @@ int NpDrmEbootSigConvert(const char *ebootPath, const void *signature,
 		position += chunk;
 	}
 	if (position < end) {
-		result = read ? read : (int)0x80870002;
+		result = read ? read : SCE_NPDRM_ERROR_IO;
 		goto close;
 	}
 	result = sceSha224BlockResult(&sha224Context, dataDigest);
@@ -3012,14 +3081,14 @@ int NpDrmEbootSigConvert(const char *ebootPath, const void *signature,
 		goto close;
 	read = sceIoPread(fd, buffer, 0x100, dataOffset);
 	if (read != 0x100) {
-		result = ~(read >> 31) & 0x80870005;
+		result = ~(read >> 31) & SCE_NPDRM_ERROR_INVALID_FORMAT;
 		if (read < 0)
 			result = read;
 		goto close;
 	}
 	sceIoClose(fd);
-	if (memcmp(old->info, (char *)buffer + 16, 0x30)) {
-		result = (int)0x80870005;
+	if (memcmp(old->info, npumd->titleInfo, 0x30)) {
+		result = SCE_NPDRM_ERROR_INVALID_FORMAT;
 		goto out;
 	}
 	result = sceSha224Digest(old, 200, blockDigest);
@@ -3078,9 +3147,10 @@ int NpDrmEbootSigVerify(const char *ebootPath, const void *signature,
 {
 	const struct NpDrmEbootSignature *block = signature;
 	const struct NpDrmPspEbootSignature *psp = signature;
+	const struct NpDrmNpumdHeader *npumd = buffer;
 	SceSha224Context sha224Context;
 	SceIoStat stat;
-	unsigned char header[40];
+	struct NpDrmPbpHeader header;
 	unsigned char blockDigest[32];
 	unsigned char headDigest[32];
 	unsigned char dataDigest[32];
@@ -3102,12 +3172,12 @@ int NpDrmEbootSigVerify(const char *ebootPath, const void *signature,
 	if (bufferSize & 0x3f)
 		size = bufferSize & ~0x3f;
 	if (size < 0x400)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	if (block->type == 0) {
 		if (signatureSize != 256)
-			return (int)0x80870001;
+			return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 		if (memcmp(psp->magic, "NPUMDSIG", 8))
-			return (int)0x80870005;
+			return SCE_NPDRM_ERROR_INVALID_FORMAT;
 		result = sceSha224Digest(psp, 200, blockDigest);
 		if (result < 0)
 			return result;
@@ -3123,21 +3193,22 @@ int NpDrmEbootSigVerify(const char *ebootPath, const void *signature,
 			return result;
 		fd = result;
 		result = NpDrmEbootSigRead(fd, headDigest, stat.st_size, NULL,
-			&stat, (char *)&stat + 16, buffer, size);
+			headDigest, dataDigest, buffer, size);
 		sceIoClose(fd);
 		if (result < 0)
 			return result;
-		if (memcmp(psp->info, (char *)buffer + 16, 0x30))
-			return (int)0x80870005;
-		result = SceSblGcAuthMgrDrmBBForDriver_4B506BE7(&stat,
+		if (memcmp(psp->info, npumd->titleInfo, 0x30))
+			return SCE_NPDRM_ERROR_INVALID_FORMAT;
+		result = SceSblGcAuthMgrDrmBBForDriver_4B506BE7(headDigest,
 			psp->headSignature, 0);
 		if (result < 0)
 			return result;
-		return SceSblGcAuthMgrDrmBBForDriver_4B506BE7(
-			(char *)&stat + 16, psp->dataSignature, 0);
+		result = SceSblGcAuthMgrDrmBBForDriver_4B506BE7(dataDigest,
+			psp->dataSignature, 0);
+		return result < 0 ? result : 0;
 	}
 	if (signatureSize != 512)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	result = sceSha224Digest(block,
 		offsetof(struct NpDrmEbootSignature, blockSignature), blockDigest);
 	if (result < 0)
@@ -3150,22 +3221,22 @@ int NpDrmEbootSigVerify(const char *ebootPath, const void *signature,
 	if (result < 0)
 		return result;
 	if (block->fileSize != (SceUInt64)stat.st_size)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	result = sceIoOpen(ebootPath, 1, 0x186);
 	if (result < 0)
 		return result;
 	fd = result;
 	if (block->type == 4) {
 		count = block->discCount;
-		offsets = (const SceInt64 *)block->info2;
+		offsets = block->discOffsets;
 		if (count - 1 > 5) {
-			result = (int)0x80870001;
+			result = SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 		} else {
 			for (index = 0; index < count; index++) {
 				if (offsets[index] < 0 ||
 				    (SceUInt64)stat.st_size <
 				    (SceUInt64)offsets[index]) {
-					result = (int)0x80870001;
+					result = SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 					break;
 				}
 			}
@@ -3179,20 +3250,20 @@ int NpDrmEbootSigVerify(const char *ebootPath, const void *signature,
 		if (read < 0) {
 			result = read;
 		} else if (read <= 39) {
-			result = (int)0x80870005;
+			result = SCE_NPDRM_ERROR_INVALID_FORMAT;
 		} else {
-			memcpy(header, buffer, sizeof(header));
-			dataOffset = (int)*(int *)(header + 36);
-			limit = *(unsigned int *)(header + 12);
+			memcpy(&header, buffer, sizeof(header));
+			dataOffset = header.dataPsarOffset;
+			limit = header.icon0Offset;
 			if (limit > 0x400)
 				limit = 0x400;
 			position = read;
 			if (dataOffset < read)
 				position = (int)dataOffset;
 			if (dataOffset + 255 >= stat.st_size ||
-			    *(unsigned int *)header != 0x50425000 ||
+			    header.magic != 0x50425000 ||
 			    position < limit) {
-				result = (int)0x80870005;
+				result = SCE_NPDRM_ERROR_INVALID_FORMAT;
 			} else {
 				result = sceSha224Digest(buffer, limit,
 					headDigest);
@@ -3221,7 +3292,7 @@ int NpDrmEbootSigVerify(const char *ebootPath, const void *signature,
 				}
 				if (result >= 0 && position < end)
 					result = read ? read :
-						(int)0x80870002;
+						SCE_NPDRM_ERROR_IO;
 				if (result >= 0)
 					result = sceSha224BlockResult(
 						&sha224Context, dataDigest);
@@ -3230,7 +3301,7 @@ int NpDrmEbootSigVerify(const char *ebootPath, const void *signature,
 						dataOffset);
 				if (result >= 0 && read != 0x100)
 					result = read < 0 ? read :
-						(int)0x80870005;
+						SCE_NPDRM_ERROR_INVALID_FORMAT;
 			}
 		}
 	}
@@ -3245,11 +3316,11 @@ int NpDrmEbootSigVerify(const char *ebootPath, const void *signature,
 	} else {
 		if (block->type == 1 || block->type == 2) {
 			if (memcmp(block->magic, "NPUMDSIG", 8) ||
-			    memcmp(block->info, (char *)buffer + 16, 0x30))
-				return (int)0x80870005;
+			    memcmp(block->info, npumd->titleInfo, 0x30))
+				return SCE_NPDRM_ERROR_INVALID_FORMAT;
 		} else if (block->type == 3 &&
 			   memcmp(block->magic, "NPPS1SIG", 8)) {
-			return (int)0x80870005;
+			return SCE_NPDRM_ERROR_INVALID_FORMAT;
 		}
 		result = SceSblGcAuthMgrDrmBBForDriver_4B506BE7(headDigest,
 			block->headSignature, 1);
@@ -3264,9 +3335,9 @@ int NpDrmEbootSigVerify(const char *ebootPath, const void *signature,
 	if (result < 0)
 		return result;
 	if (block->accountId != accountId && !NpDrmIsLooseAccountBind())
-		return (int)0x80870008;
+		return SCE_NPDRM_ERROR_ACCOUNT_MISMATCH;
 	if (SceSysrootForDriver_67AAB627() < block->systemVersion)
-		return (int)0x8087000b;
+		return SCE_NPDRM_ERROR_SYSTEM_VERSION_TOO_LOW;
 	return 0;
 }
 
@@ -3289,7 +3360,7 @@ void MarlinMontgomeryPower(unsigned int *output, const unsigned int *input,
 	unsigned int inverse);
 
 int rsaCreateSignature(void *signature, const void *hash, const void *key,
-		       int words, SceSize size, int type)	/* name unknown */
+		       int words, SceSize size, int type)
 {
 	MarlinRsaData *output = signature;
 	const MarlinRsaData *digest = hash;
@@ -3358,7 +3429,7 @@ int rsaCreateSignature(void *signature, const void *hash, const void *key,
 }
 
 int rsaVerifySignature(const void *signature, const void *hash, const void *key,
-		       int words, SceSize size, int type)	/* name unknown */
+		       int words, SceSize size, int type)
 {
 	const MarlinRsaData *sig = signature;
 	const MarlinRsaData *digest = hash;
@@ -4017,7 +4088,7 @@ int PsmDrmGetRifNameForInstallForDriver(char *name, const void *license)
 	int result;
 
 	if (!license)
-		return (int)0x808f0101;
+		return SCE_PSMDRM_ERROR_INVALID_ARGUMENT;
 	result = sceKernelLockMutex(gPsmDrmMutex, 1, NULL);
 	if (result < 0)
 		return result;
@@ -4027,10 +4098,10 @@ int PsmDrmGetRifNameForInstallForDriver(char *name, const void *license)
 	if (result >= 0) {
 		if (memcmp(&gPsmDrmWorkingData, "PSM-RIF", 8) ||
 		    __builtin_bswap32(gPsmDrmWorkingData.activation.version) != 1)
-			result = (int)0x808f0105;
+			result = SCE_PSMDRM_ERROR_INVALID_FORMAT;
 		else if (__builtin_bswap32(
 				 gPsmDrmWorkingData.activation.bindingValidation))
-			result = (int)0x808f0109;
+			result = SCE_PSMDRM_ERROR_BINDING_MISMATCH;
 		else if (__builtin_bswap32(
 				 gPsmDrmWorkingData.activation.recordValidation) ||
 			 __builtin_bswap64(
@@ -4038,15 +4109,15 @@ int PsmDrmGetRifNameForInstallForDriver(char *name, const void *license)
 			 __builtin_bswap64(
 				 gPsmDrmWorkingData.activation.startTime.tick) ||
 			 __builtin_bswap32(gPsmDrmWorkingData.activation.flags))
-			result = (int)0x808f0105;
+			result = SCE_PSMDRM_ERROR_INVALID_FORMAT;
 		else if (__builtin_bswap64(
 				 gPsmDrmWorkingData.license.account_id) != accountId)
-			result = (int)0x808f0108;
+			result = SCE_PSMDRM_ERROR_ACCOUNT_MISMATCH;
 		else if (timingsafe_memcmp(
 				 gPsmDrmWorkingData.license.activation_checksum,
 				 gPsmDrmActivationChecksum, 32))
-			result = (int)0x808f0109;
-	} else if (result == (int)0x808f0104) {
+			result = SCE_PSMDRM_ERROR_BINDING_MISMATCH;
+	} else if (result == SCE_PSMDRM_ERROR_INVALID_SIGNATURE) {
 		NpDrmClearMemory(&gPsmDrmWorkingData, sizeof(gPsmDrmWorkingData));
 		sceKernelUnlockMutex(gPsmDrmMutex, 1);
 		return result;
@@ -4072,7 +4143,7 @@ int ScePsmDrmForDriver_984F9017(const ScePsmDrmLicense *license,
 	int result;
 
 	if (!license)
-		return (int)0x808f0101;
+		return SCE_PSMDRM_ERROR_INVALID_ARGUMENT;
 	result = sceKernelLockMutex(gPsmDrmMutex, 1, NULL);
 	if (result < 0)
 		return result;
@@ -4082,10 +4153,10 @@ int ScePsmDrmForDriver_984F9017(const ScePsmDrmLicense *license,
 	if (result >= 0) {
 		if (memcmp(&gPsmDrmWorkingData, "PSM-RIF", 8) ||
 		    __builtin_bswap32(gPsmDrmWorkingData.activation.version) != 1)
-			result = (int)0x808f0105;
+			result = SCE_PSMDRM_ERROR_INVALID_FORMAT;
 		else if (__builtin_bswap32(
 				 gPsmDrmWorkingData.activation.bindingValidation))
-			result = (int)0x808f0109;
+			result = SCE_PSMDRM_ERROR_BINDING_MISMATCH;
 		else if (__builtin_bswap32(
 				 gPsmDrmWorkingData.activation.recordValidation) ||
 			 __builtin_bswap64(
@@ -4093,16 +4164,16 @@ int ScePsmDrmForDriver_984F9017(const ScePsmDrmLicense *license,
 			 __builtin_bswap64(
 				 gPsmDrmWorkingData.activation.startTime.tick) ||
 			 __builtin_bswap32(gPsmDrmWorkingData.activation.flags))
-			result = (int)0x808f0105;
+			result = SCE_PSMDRM_ERROR_INVALID_FORMAT;
 		else if (__builtin_bswap64(
 				 gPsmDrmWorkingData.license.account_id) !=
 			 currentAccountId)
-			result = (int)0x808f0108;
+			result = SCE_PSMDRM_ERROR_ACCOUNT_MISMATCH;
 		else if (timingsafe_memcmp(
 				 gPsmDrmWorkingData.license.activation_checksum,
 				 gPsmDrmActivationChecksum, 32))
-			result = (int)0x808f0109;
-	} else if (result == (int)0x808f0104) {
+			result = SCE_PSMDRM_ERROR_BINDING_MISMATCH;
+	} else if (result == SCE_PSMDRM_ERROR_INVALID_SIGNATURE) {
 		NpDrmClearMemory(&gPsmDrmWorkingData, sizeof(gPsmDrmWorkingData));
 		sceKernelUnlockMutex(gPsmDrmMutex, 1);
 		return result;
@@ -4175,7 +4246,7 @@ struct NpDrmPspEdatHeader {
 	unsigned short reserved;
 	unsigned char data[0x48];
 	unsigned char signature[0x28];
-	unsigned char reserved2[0x10];
+	unsigned char trailerPadding[0x10];
 };
 
 _Static_assert(sizeof(struct NpDrmPspEdatHeader) == 0x90,
@@ -4198,22 +4269,23 @@ int SceNpDrmForDriver_4E321BDE(const SceNpDrmLicense *license, const char *doc,
 	int result;
 
 	if (!key || !doc)
-		return (int)0x80870001;
+		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	NpDrmClearMemory(key, 16);
 	if (size <= 0x8f)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	memcpy(&header, doc, sizeof(header));
 	if (header.magic != 0x5441444550535000ULL)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	NpDrmClearMemory(klicense, 16);
 	if (header.flags >= 0) {
-		result = NpDrmEcdsaVerifyData(&header, 0x58,
-			(char *)&header + 0x58, 1);
+		result = NpDrmEcdsaVerifyData(&header,
+			offsetof(struct NpDrmPspEdatHeader, signature),
+			header.signature, 1);
 		if (result < 0)
 			return result;
 		if (!(header.flags & 0x1000000)) {
 			if (!license)
-				return (int)0x80870001;
+				return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 			result = NpDrmGetRifKey(license, klicense, NULL, NULL,
 				NULL, NULL, 1);
 			if (result < 0)
@@ -4225,7 +4297,7 @@ int SceNpDrmForDriver_4E321BDE(const SceNpDrmLicense *license, const char *doc,
 	if (result < 0)
 		return result;
 	if (size < header.dataOffset)
-		return (int)0x80870005;
+		return SCE_NPDRM_ERROR_INVALID_FORMAT;
 	result = SceSblGcAuthMgrDrmBBForDriver_4FE89ADB(contentKey,
 		doc + header.dataOffset, size - header.dataOffset, key, 8);
 	return result < 0 ? result : 0;
@@ -4333,22 +4405,22 @@ activationLoaded:
 	sceKernelSetThreadAccessLevel(permission);
 	if (read != 0) {
 		sceKernelUnlockMutex(gNpDrmMutex, 1);
-		return (int)0x80870006;
+		return SCE_NPDRM_ERROR_NOT_ACTIVATED;
 	}
 	if (gNpDrmActivationCache.data.account_id) {
 		NpDrmGetAccountId(&currentAccountId);
 		if (gNpDrmActivationCache.data.account_id != currentAccountId &&
 		    !NpDrmIsLooseAccountBind())
-			status = (int)0x80870008;
+			status = SCE_NPDRM_ERROR_ACCOUNT_MISMATCH;
 		else if (version > 1)
 			status = memcmp(&gNpDrmOpenPsId,
 				gNpDrmActivationCache.data.openpsid, 0x10) ?
-				(int)0x80870009 : 0;
+				SCE_NPDRM_ERROR_OPEN_PSID_MISMATCH : 0;
 		else
 			status = 0;
 	}
 	sceKernelUnlockMutex(gNpDrmMutex, 1);
-	result = ~(status >> 31) & 0x80870004;
+	result = ~(status >> 31) & SCE_NPDRM_ERROR_INVALID_SIGNATURE;
 	if (status < 0)
 		result = status;
 	return result;
@@ -4363,13 +4435,13 @@ int ScePsmDrmForDriver_8C8CFD01(const ScePsmDrmLicense *license,
 	int result;
 
 	if (!keydata || !license)
-		return (int)0x808f0101;
+		return SCE_PSMDRM_ERROR_INVALID_ARGUMENT;
 	result = sceKernelLockMutex(gPsmDrmMutex, 1, NULL);
 	if (result < 0)
 		return result;
 	if (!gPsmDrmActivationValid) {
 		sceKernelUnlockMutex(gPsmDrmMutex, 1);
-		return (int)0x808f0106;
+		return SCE_PSMDRM_ERROR_NOT_ACTIVATED;
 	}
 	memcpy(&gPsmDrmWorkingData, license, sizeof(gPsmDrmWorkingData));
 	NpDrmGetAccountId(&accountId);
@@ -4378,23 +4450,23 @@ int ScePsmDrmForDriver_8C8CFD01(const ScePsmDrmLicense *license,
 		goto unlock;
 	if (memcmp(&gPsmDrmWorkingData, "PSM-RIF", 8) ||
 	    __builtin_bswap32(gPsmDrmWorkingData.activation.version) != 1)
-		result = (int)0x808f0105;
+		result = SCE_PSMDRM_ERROR_INVALID_FORMAT;
 	else if (__builtin_bswap32(gPsmDrmWorkingData.activation.bindingValidation))
-		result = (int)0x808f0109;
+		result = SCE_PSMDRM_ERROR_BINDING_MISMATCH;
 	else if (__builtin_bswap32(gPsmDrmWorkingData.activation.recordValidation) ||
 		 __builtin_bswap64(
 			 gPsmDrmWorkingData.activation.expirationTime.tick) <
 		 __builtin_bswap64(
 			 gPsmDrmWorkingData.activation.startTime.tick) ||
 		 __builtin_bswap32(gPsmDrmWorkingData.activation.flags))
-		result = (int)0x808f0105;
+		result = SCE_PSMDRM_ERROR_INVALID_FORMAT;
 	else if (__builtin_bswap64(gPsmDrmWorkingData.license.account_id) !=
 		 accountId)
-		result = (int)0x808f0108;
+		result = SCE_PSMDRM_ERROR_ACCOUNT_MISMATCH;
 	else if (timingsafe_memcmp(
 			 gPsmDrmWorkingData.license.activation_checksum,
 			 gPsmDrmActivationChecksum, 32))
-		result = (int)0x808f0109;
+		result = SCE_PSMDRM_ERROR_BINDING_MISMATCH;
 	if (result) {
 		sceKernelUnlockMutex(gPsmDrmMutex, 1);
 		return result;

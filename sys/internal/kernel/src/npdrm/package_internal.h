@@ -93,7 +93,7 @@ struct NpDrmPackageRsaCrtMaterial {
 _Static_assert(sizeof(struct NpDrmPackageRsaCrtMaterial) == 640,
 	"package RSA CRT material ABI");
 
-/* Initial values remain unresolved; these are declarations of original data. */
+/* RSA CRT key material declarations. */
 extern const struct NpDrmPackageRsaCrtMaterial gNpDrmPackageRetailRsaKey;
 extern const struct NpDrmPackageRsaCrtMaterial gNpDrmPackageDebugRsaKey;
 extern const struct NpDrmPackageRsaCrtMaterial gNpDrmPackageSigningRsaKey;
@@ -171,7 +171,7 @@ struct NpDrmGetRifInfoArgs {
 	unsigned int *sku_flags;
 	uint64_t *lic_start_time;
 	uint64_t *lic_exp_time;
-	uint64_t *flags2;
+	uint64_t *extendedFlags;
 	uint32_t reserved;
 };
 
@@ -181,7 +181,7 @@ _Static_assert(sizeof(struct NpDrmGetRifInfoArgs) == 40,
 int NpDrmGetRifInfo(const SceNpDrmLicense *license, unsigned int license_size,
 	int check_sign, char *content_id, uint64_t *account_id, int *license_version,
 	int *license_flags, int *flags, unsigned int *sku_flags, uint64_t *lic_start_time,
-	uint64_t *lic_exp_time, uint64_t *flags2);
+	uint64_t *lic_exp_time, uint64_t *extendedFlags);
 
 int NpDrmGetRifName(char *name, uint64_t aid);
 int NpDrmGetFixedRifName(char *name, uint64_t aid);

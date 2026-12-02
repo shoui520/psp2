@@ -1,6 +1,7 @@
 /* Package implementation; the original source filename is unavailable. */
 #include "package_internal.h"
 #include <string.h>
+#include <sceerror.h>
 #include <sysmem/utils.h>
 #include <npdrm/npdrm.h>
 #include <sysmem/sblaimgr.h>
@@ -326,7 +327,7 @@ int NpDrmPackageCheckDebugSignature(const unsigned char *signature,
 	volatile unsigned int difference;
 
 	if (size != 20)
-		return 0x80871004;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_SIGNATURE;
 	end = digest + 20;
 	difference = 0;
 	do {
@@ -335,7 +336,7 @@ int NpDrmPackageCheckDebugSignature(const unsigned char *signature,
 		difference += (unsigned char)(*signature++ - *digest++);
 		difference += (unsigned char)(*signature++ - *digest++);
 	} while (digest != end);
-	return difference ? 0x80871004 : 0;
+	return difference ? SCE_NPDRM_PACKAGE_ERROR_INVALID_SIGNATURE : 0;
 }
 
 int NpDrmPackageInitializeContext(struct NpDrmPackageContext *context,
@@ -487,13 +488,13 @@ int NpDrmPackageInitializePrivateContext(struct NpDrmPackageContext *context,
 	for (i = 0; i < sizeof(counter); i++)
 		counter[i] = header->main.digest[i];
 	if (!(header->extended.keyId & 0x40))
-		return 0x80871020;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_KEY_METADATA;
 	fullHeaderHmacOffset = NPDRM_BE32(header->extended.fullHeaderHmacOffset);
 	if (!fullHeaderHmacOffset)
-		return 0x80871020;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_KEY_METADATA;
 	count = NPDRM_BE32(header->main.metadataCount);
 	if (!count)
-		return 0x80871020;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_KEY_METADATA;
 	metadataOffset = NPDRM_BE32(header->main.metadataOffset);
 	metadataEnd = metadataOffset + NPDRM_BE32(header->main.metadataSize) - 64;
 	record = (const void *)(data + metadataOffset);
@@ -501,7 +502,7 @@ int NpDrmPackageInitializePrivateContext(struct NpDrmPackageContext *context,
 		recordEnd = (unsigned int)((const unsigned char *)record - data) +
 			sizeof(*record) + NPDRM_BE32(record->size);
 		if (metadataEnd < recordEnd)
-			return 0x80871003;
+			return SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 		if (NPDRM_BE32(record->type) == 15)
 			encryptedKey = (const void *)record->payload;
 		if (--count == 0)
@@ -509,11 +510,11 @@ int NpDrmPackageInitializePrivateContext(struct NpDrmPackageContext *context,
 		record = (const void *)(data + recordEnd);
 	}
 	if (!encryptedKey)
-		return 0x80871020;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_KEY_METADATA;
 	offset = NPDRM_BE32(encryptedKey->offset);
 	extent = offset + NPDRM_BE32(encryptedKey->size);
 	if (size < extent || extent > fullHeaderHmacOffset)
-		return 0x80871020;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_KEY_METADATA;
 	privateKey.primeP = (unsigned int *)gNpDrmPackageEncryptedKeyRsaKey.primeP;
 	privateKey.primeQ = (unsigned int *)gNpDrmPackageEncryptedKeyRsaKey.primeQ;
 	privateKey.exponentP = (unsigned int *)gNpDrmPackageEncryptedKeyRsaKey.exponentP;
@@ -522,7 +523,7 @@ int NpDrmPackageInitializePrivateContext(struct NpDrmPackageContext *context,
 	output = (MarlinRsaData) { decrypted, 256 };
 	input = (MarlinRsaData) { (unsigned char *)data + offset + 256, 256 };
 	if (NpDrmRsaDecrypt2048(&output, &input, &privateKey) < 0 || output.size != 32)
-		return 0x8087101f;
+		return SCE_NPDRM_PACKAGE_ERROR_KEY_DECRYPT_FAILED;
 	for (i = 0; i < sizeof(key); i++)
 		key[i] = output.data[i];
 	NpDrmPackageAesInitialize(context->aesContext, key, 16);
@@ -586,10 +587,10 @@ int NpDrmPackageCheckRsaSignature(const unsigned char *signature,
 	unsigned int size, const unsigned char *digest)
 {
 	if (size != 384)
-		return 0x80871004;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_SIGNATURE;
 	return NpDrmPackageVerifyRsaSignature(signature, digest,
 		(unsigned int *)gNpDrmPackageRsaModuli[NPDRM_RSA_ALTERNATE]) ?
-		0 : 0x80871004;
+		0 : SCE_NPDRM_PACKAGE_ERROR_INVALID_SIGNATURE;
 }
 
 int NpDrmPackageVerifyLiveAreaHeader(unsigned char *data,
@@ -623,10 +624,10 @@ int NpDrmPackageCheckLiveAreaSignature(const unsigned char *signature,
 	unsigned int size, const unsigned char *digest)
 {
 	if (size != 384)
-		return 0x80871004;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_SIGNATURE;
 	return NpDrmPackageVerifyRsaSignature(signature, digest,
 		(unsigned int *)gNpDrmPackageRsaModuli[NPDRM_RSA_LIVE_AREA]) ?
-		0 : 0x80871004;
+		0 : SCE_NPDRM_PACKAGE_ERROR_INVALID_SIGNATURE;
 }
 
 int NpDrmPackageVerifyLiveAreaSignature(const unsigned char *signature,
@@ -664,12 +665,12 @@ int NpDrmPackageCheckPspSignatures(const unsigned char *signature,
 	unsigned int size, const unsigned char *digest)
 {
 	if (size != 384)
-		return 0x80871004;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_SIGNATURE;
 	if (SceSblGcAuthMgrPkgForDriver_E459A9A8((const char *)digest,
 		(const char *)(signature + 256)) != 0)
-		return 0x80871004;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_SIGNATURE;
 	return NpDrmPackageVerifyPspSignature(signature, digest) ?
-		0 : 0x80871004;
+		0 : SCE_NPDRM_PACKAGE_ERROR_INVALID_SIGNATURE;
 }
 
 int NpDrmPackageVerifyAlternateHeader(unsigned char *data,
@@ -704,8 +705,7 @@ int NpDrmPackageCryptDebugData(struct NpDrmPackageContext *context,
 	(void)flags;
 	while (cursor < (unsigned char *)(&seed + 1))
 		*cursor++ = 0;
-	seed = *(const struct NpDrmPackageDebugSeed *)((const unsigned char *)context
-		+ 0x18);
+	seed = *(const struct NpDrmPackageDebugSeed *)(const void *)&context->counter;
 	skip = seed.hashSuffix[23] & 0x10;
 	seed.blockCounter = __builtin_bswap64(offset);
 	while (size) {
@@ -830,21 +830,21 @@ int NpDrmPackageProcessHeader(unsigned char *data, unsigned int size,
 	int finalize = (flags & 0x200) != 0 || digest != NULL;
 
 	if (!data)
-		return 0x80871800;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_ARGUMENT;
 	main = &header->main;
 	extended = &header->extended;
 	if ((flags & 0x100) || finalize) {
 		index = (unsigned char)flags;
 		if (index > 5)
-			return 0x8087101c;
+			return SCE_NPDRM_PACKAGE_ERROR_INVALID_CONTEXT_ID;
 		context = &gNpDrmPackageContexts[index];
 		if (finalize) {
 			int result;
 
 			if (!digest)
-				return 0x8087101e;
+				return SCE_NPDRM_PACKAGE_ERROR_RIF_SIGNATURE_FAILED;
 			if (!context->operations)
-				return 0x80871800;
+				return SCE_NPDRM_PACKAGE_ERROR_INVALID_ARGUMENT;
 			result = context->operations->checkSignature(data, size, digest);
 			memset(context->aesContext, 0, context->aesContextSize);
 			*context = (struct NpDrmPackageContext){ NULL };
@@ -852,39 +852,39 @@ int NpDrmPackageProcessHeader(unsigned char *data, unsigned int size,
 		}
 	}
 	if (size < 0x8000)
-		return 0x80871014;
+		return SCE_NPDRM_PACKAGE_ERROR_BUFFER_TOO_SMALL;
 	if (NPDRM_BE32(main->magic) != 0x7f504b47)
-		return 0x80871003;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 	revision = NPDRM_BE32((unsigned int)main->revision |
 		((unsigned int)main->type << 16));
 	version = revision & 0x3fffffff;
 	if (!version || version > 2 || (revision & 0xc0000000) == 0xc0000000)
-		return 0x80871003;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 	metadataOffset = NPDRM_BE32(main->metadataOffset);
 	if (metadataOffset <= 191)
-		return 0x80871003;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 	metadataSize = NPDRM_BE32(main->metadataSize);
 	if (metadataSize - 64 > 0x8000 ||
 		metadataSize - 64 < 8 * NPDRM_BE32(main->metadataCount))
-		return 0x80871003;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 	if (version == 1) {
 		uint64_t dataOffset = NPDRM_BE64(main->dataOffset);
 		unsigned int metadataEnd = metadataOffset + metadataSize;
 
 		if (dataOffset == metadataEnd)
 			return NPDRM_BE64(main->totalSize) >= metadataEnd + 96ULL +
-				NPDRM_BE64(main->dataSize) ? 0x80871007 : 0x80871003;
+				NPDRM_BE64(main->dataSize) ? SCE_NPDRM_PACKAGE_ERROR_UNSUPPORTED_PACKAGE : SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 		if (metadataEnd >= dataOffset)
-			return 0x80871007;
+			return SCE_NPDRM_PACKAGE_ERROR_UNSUPPORTED_PACKAGE;
 	}
 	if (NPDRM_BE32(extended->magic) != 0x7f657874)
-		return 0x80871003;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 	dataSize = NPDRM_BE32(extended->dataSize);
 	if (dataSize < 384 || dataSize > 0x8000)
-		return 0x80871003;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 	headerSize = NPDRM_BE32(extended->headerSize);
 	if (headerSize > 0x8000)
-		return 0x80871003;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 	hmacOffset = NPDRM_BE32(extended->mainHeaderHmacOffset);
 	if (hmacOffset > 0x8000 || hmacOffset != headerSize + 192 ||
 		metadataOffset < hmacOffset + dataSize ||
@@ -892,9 +892,9 @@ int NpDrmPackageProcessHeader(unsigned char *data, unsigned int size,
 		NPDRM_BE64(main->dataOffset) < metadataOffset + metadataSize + dataSize ||
 		NPDRM_BE64(main->totalSize) < dataSize + 32ULL + NPDRM_BE64(extended->tailOffset) ||
 		hmacOffset + 384 > 0x8000)
-		return 0x80871003;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 	if (!NpDrmPackageIsHardwareAllowed(revision >> 31))
-		return 0x80871007;
+		return SCE_NPDRM_PACKAGE_ERROR_UNSUPPORTED_PACKAGE;
 	keyId = NPDRM_BE32(extended->keyId);
 	operations = (int)keyId < 0 ? &gNpDrmPackageEncryptedDebugOperations :
 		&gNpDrmPackageDebugOperations;
@@ -906,26 +906,26 @@ int NpDrmPackageProcessHeader(unsigned char *data, unsigned int size,
 			operations = &gNpDrmPackageAlternateOperations;
 		if (((keyId & 0x10000000) != 0) != ((keyId & 7) == 3) ||
 			((keyId & 0x08000000) != 0) != ((keyId & 7) == 4))
-			return 0x80871003;
+			return SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 	}
 	sceSha1Digest(data, hmacOffset, hash);
 	if (!operations->verifySignature(data + hmacOffset, hash))
-		return 0x80871004;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_SIGNATURE;
 	if (((keyId >> 24) & 7) - 1 > 3)
-		return 0x80871006;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_KEY_ID;
 	offset = NPDRM_BE32(extended->fullHeaderHmacOffset);
 	if (offset) {
 		if (offset + dataSize > 0x8000)
-			return 0x80871003;
+			return SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 		if (!operations->verifyHeader(data, size, extended))
-			return 0x80871004;
+			return SCE_NPDRM_PACKAGE_ERROR_INVALID_SIGNATURE;
 	} else {
 		offset = NPDRM_BE32(extended->metadataHmacOffset);
 		if (offset + dataSize > 0x8000)
-			return 0x80871003;
+			return SCE_NPDRM_PACKAGE_ERROR_INVALID_HEADER;
 		sceSha1Digest(data + metadataOffset, metadataSize - 64, hash);
 		if (!operations->verifySignature(data + offset, hash))
-			return 0x80871004;
+			return SCE_NPDRM_PACKAGE_ERROR_INVALID_SIGNATURE;
 	}
 	if (flags & 0x1000) {
 		const struct NpDrmPackageRsaCrtMaterial *const *keys =
@@ -945,7 +945,7 @@ int NpDrmPackageProcessHeader(unsigned char *data, unsigned int size,
 	return 0;
 }
 
-unsigned int NpDrmPackageTransformData(unsigned char *data, unsigned int size,
+int NpDrmPackageTransformData(unsigned char *data, unsigned int size,
 	uint64_t offset, unsigned int flags)
 {
 	const struct NpDrmPackageRsaCrtMaterial *material;
@@ -963,14 +963,14 @@ unsigned int NpDrmPackageTransformData(unsigned char *data, unsigned int size,
 	int result;
 
 	if (data == NULL)
-		return 0x80871800;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_ARGUMENT;
 	if (flags & 0x4000) {
 		material = gNpDrmPackageUnwrapKey;
 		if (!material)
-			return 0x80871800;
+			return SCE_NPDRM_PACKAGE_ERROR_INVALID_ARGUMENT;
 		gNpDrmPackageUnwrapKey = NULL;
 		if (size != 256)
-			return 0x80871800;
+			return SCE_NPDRM_PACKAGE_ERROR_INVALID_ARGUMENT;
 		privateKey.primeP = (unsigned int *)material->primeP;
 		privateKey.primeQ = (unsigned int *)material->primeQ;
 		privateKey.exponentP = (unsigned int *)material->exponentP;
@@ -980,7 +980,7 @@ unsigned int NpDrmPackageTransformData(unsigned char *data, unsigned int size,
 		input = (MarlinRsaData) { data, 256 };
 		if (NpDrmRsaDecrypt2048(&output, &input, &privateKey) < 0 ||
 			output.size != sizeof(unwrapped))
-			return 0x8087101f;
+			return SCE_NPDRM_PACKAGE_ERROR_KEY_DECRYPT_FAILED;
 		for (i = 0; i < sizeof(unwrapped); i++)
 			((unsigned char *)&unwrapped)[i] = output.data[i];
 		difference = 0;
@@ -989,7 +989,7 @@ unsigned int NpDrmPackageTransformData(unsigned char *data, unsigned int size,
 				unwrapped.contentId[i]);
 		if (difference) {
 			memset(&unwrapped, 0, sizeof(unwrapped));
-			return 0x8087101d;
+			return SCE_NPDRM_PACKAGE_ERROR_CONTENT_ID_MISMATCH;
 		}
 		memcpy(data, unwrapped.keyMaterial, sizeof(unwrapped.keyMaterial));
 		memset(&unwrapped, 0, sizeof(unwrapped));
@@ -998,10 +998,10 @@ unsigned int NpDrmPackageTransformData(unsigned char *data, unsigned int size,
 	if (flags & 0x2000) {
 		material = gNpDrmPackageSignKey;
 		if (!material)
-			return 0x80871800;
+			return SCE_NPDRM_PACKAGE_ERROR_INVALID_ARGUMENT;
 		gNpDrmPackageSignKey = NULL;
 		if (size != sizeof(license))
-			return 0x80871800;
+			return SCE_NPDRM_PACKAGE_ERROR_INVALID_ARGUMENT;
 		memcpy(&license, data, sizeof(license));
 		license.version = -1;
 		license.license_type = 256;
@@ -1024,7 +1024,7 @@ unsigned int NpDrmPackageTransformData(unsigned char *data, unsigned int size,
 		input = (MarlinRsaData) { hash, 32 };
 		if (NpDrmRsaSign2048(&output, &input, &privateKey, 11) < 0) {
 			memset(&license, 0, sizeof(license));
-			return 0x8087101e;
+			return SCE_NPDRM_PACKAGE_ERROR_RIF_SIGNATURE_FAILED;
 		}
 		memcpy(data, &license, sizeof(license));
 		memset(&license, 0, sizeof(license));
@@ -1032,7 +1032,7 @@ unsigned int NpDrmPackageTransformData(unsigned char *data, unsigned int size,
 	}
 	if (flags & 0x20000) {
 		if (size < sizeof(license))
-			return 0x80871014;
+			return SCE_NPDRM_PACKAGE_ERROR_BUFFER_TOO_SMALL;
 		sceSha256Digest(data, 256, hash);
 		memset(exponent, 0, sizeof(exponent));
 		exponent[0] = 65537;
@@ -1041,14 +1041,14 @@ unsigned int NpDrmPackageTransformData(unsigned char *data, unsigned int size,
 		output = (MarlinRsaData) { data + 256, 256 };
 		input = (MarlinRsaData) { hash, 20 };
 		result = NpDrmRsaVerify2048(&output, &input, &publicKey, 5);
-		return (result >> 31) & 0x8087101e;
+		return (result >> 31) & SCE_NPDRM_PACKAGE_ERROR_RIF_SIGNATURE_FAILED;
 	}
 	index = flags & 0xff;
 	if (index > 5)
-		return 0x8087101c;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_CONTEXT_ID;
 	context = &gNpDrmPackageContexts[index];
 	if (!context->operations)
-		return 0x80871800;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_ARGUMENT;
 	return context->operations->cryptData(context, data, size, offset >> 4, flags);
 }
 
@@ -1059,7 +1059,7 @@ int NpDrmPackageHashData(const void *data, unsigned int size,
 	int result;
 
 	if (data == NULL)
-		return 0x80871800;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_ARGUMENT;
 	digest[0] = digest[1] = digest[2] = digest[3] = 0;
 	digest[4] = digest[5] = digest[6] = digest[7] = 0;
 	if (flags & 0x10000) {
@@ -1088,10 +1088,10 @@ __attribute__((noinline)) int NpDrmPackageSetAesWorkspace(void *workspace,
 	if (count <= 5)
 		result |= 1;
 	if (result)
-		return 0x80871800;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_ARGUMENT;
 	index = flags & 0xff;
 	if (index > 5)
-		return 0x8087101c;
+		return SCE_NPDRM_PACKAGE_ERROR_INVALID_CONTEXT_ID;
 	gNpDrmPackageContexts[index].aesContext =
 		(SceAesCompactContext *)((unsigned char *)workspace + stride * index);
 	gNpDrmPackageContexts[index].aesContextSize = stride;
@@ -1219,15 +1219,15 @@ int _sceNpDrmGetRifInfo(const SceNpDrmLicense *license, unsigned int license_siz
 		kernel.lic_exp_time = __builtin_alloca(8);
 		*kernel.lic_exp_time = 0;
 	}
-	kernel.flags2 = args.flags2;
-	if (args.flags2) {
-		kernel.flags2 = __builtin_alloca(8);
-		*kernel.flags2 = 0;
+	kernel.extendedFlags = args.extendedFlags;
+	if (args.extendedFlags) {
+		kernel.extendedFlags = __builtin_alloca(8);
+		*kernel.extendedFlags = 0;
 	}
 	result = NpDrmGetRifInfo(kernelLicense, license_size, check_sign,
 		kernel.content_id, kernel.account_id, kernel.license_version,
 		kernel.license_flags, kernel.flags, kernel.sku_flags,
-		kernel.lic_start_time, kernel.lic_exp_time, kernel.flags2);
+		kernel.lic_start_time, kernel.lic_exp_time, kernel.extendedFlags);
 	if (args.content_id) {
 		ret = sceKernelCopyToUser(args.content_id, kernel.content_id, 48);
 		if (ret < 0)
@@ -1268,9 +1268,9 @@ int _sceNpDrmGetRifInfo(const SceNpDrmLicense *license, unsigned int license_siz
 		if (ret < 0)
 			return ret;
 	}
-	if (args.flags2)
-		return copyResult(result, sceKernelCopyToUser(args.flags2,
-			kernel.flags2, 8));
+	if (args.extendedFlags)
+		return copyResult(result, sceKernelCopyToUser(args.extendedFlags,
+			kernel.extendedFlags, 8));
 	return result;
 }
 
@@ -1395,12 +1395,12 @@ __attribute__((noinline)) int NpDrmGetRifInfo(const SceNpDrmLicense *license,
 	unsigned int license_size, int check_sign, char *content_id,
 	uint64_t *account_id, int *license_version, int *license_flags, int *flags,
 	unsigned int *sku_flags, uint64_t *lic_start_time, uint64_t *lic_exp_time,
-	uint64_t *flags2)
+	uint64_t *extendedFlags)
 {
 	unsigned int syscall = sceSyscallEnter();
 	int ret = sceNpDrmGetRifInfo(license, license_size, check_sign, content_id,
 		account_id, license_version, license_flags, flags, sku_flags,
-		lic_start_time, lic_exp_time, flags2);
+		lic_start_time, lic_exp_time, extendedFlags);
 
 	sceSyscallLeave(syscall);
 	return ret;
@@ -1497,8 +1497,8 @@ int scePsmDrmGetRifName(char *name, SceUInt64 accountId)
 {
 	int ret;
 
-	BLOCK_OUT(name, 48, PsmDrmGetRifName(NULL, 0, 0),
-		PsmDrmGetRifName((char *)k, 0, 0));
+	BLOCK_OUT(name, 48, PsmDrmGetRifName(NULL, 0, accountId),
+		PsmDrmGetRifName((char *)k, 0, accountId));
 }
 
 int scePsmDrmGetRifNameForInstall(char *name, const ScePsmDrmLicense *license)
@@ -1633,7 +1633,7 @@ __attribute__((noinline)) int PsmDrmGetRifKey(const ScePsmDrmLicense *license,
 
 	if (!SceSblACMgrForDriver_091F7247(0)) {
 		sceSyscallLeave(syscall);
-		return 0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	}
 	ret = ScePsmDrmForDriver_8C8CFD01(license, keydata, flags, startTime,
 		expirationTime);
@@ -1824,7 +1824,7 @@ __attribute__((noinline)) int NpDrmPackageCheckForUser(const void *buffer,
 	int ret;
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
-		ret = 0x80010058;
+		ret = SCE_ERROR_ERRNO_ENOSYS;
 		goto out;
 	}
 	ret = sceSblACMgrGetPaid(0, &authId);
@@ -1833,11 +1833,11 @@ __attribute__((noinline)) int NpDrmPackageCheckForUser(const void *buffer,
 	if (authId != UINT64_C(0x2800000000000001) &&
 		authId - UINT64_C(0x280000000000002d) >= 2 &&
 		authId != UINT64_C(0x2800000000000039)) {
-		ret = 0x8001000d;
+		ret = SCE_ERROR_ERRNO_EACCES;
 		goto out;
 	}
 	if (!size) {
-		ret = 0x80010016;
+		ret = SCE_ERROR_ERRNO_EINVAL;
 		goto out;
 	}
 	ret = sceKernelIsAccessibleRangeProc(0, 0x10, buffer, size);
@@ -1877,7 +1877,7 @@ __attribute__((noinline)) int NpDrmPackageDecryptForUser(void *buffer,
 	int ret;
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
-		ret = 0x80010058;
+		ret = SCE_ERROR_ERRNO_ENOSYS;
 		goto out;
 	}
 	ret = sceSblACMgrGetPaid(0, &authId);
@@ -1886,11 +1886,11 @@ __attribute__((noinline)) int NpDrmPackageDecryptForUser(void *buffer,
 	if (authId != UINT64_C(0x2800000000000001) &&
 		authId - UINT64_C(0x280000000000002d) >= 2 &&
 		authId != UINT64_C(0x2800000000000039)) {
-		ret = 0x8001000d;
+		ret = SCE_ERROR_ERRNO_EACCES;
 		goto out;
 	}
 	if (!size) {
-		ret = 0x80010016;
+		ret = SCE_ERROR_ERRNO_EINVAL;
 		goto out;
 	}
 	ret = sceKernelIsAccessibleRangeProc(0, 0x30, buffer, size);
@@ -1927,7 +1927,7 @@ __attribute__((noinline)) int NpDrmPackageTransformForUser(void *buffer,
 	int ret;
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
-		ret = 0x80010058;
+		ret = SCE_ERROR_ERRNO_ENOSYS;
 		goto out;
 	}
 	ret = sceSblACMgrGetPaid(0, &authId);
@@ -1936,11 +1936,11 @@ __attribute__((noinline)) int NpDrmPackageTransformForUser(void *buffer,
 	if (authId != UINT64_C(0x2800000000000001) &&
 		authId - UINT64_C(0x280000000000002d) >= 2 &&
 		authId != UINT64_C(0x2800000000000039)) {
-		ret = 0x8001000d;
+		ret = SCE_ERROR_ERRNO_EACCES;
 		goto out;
 	}
 	if (!size) {
-		ret = 0x80010016;
+		ret = SCE_ERROR_ERRNO_EINVAL;
 		goto out;
 	}
 	ret = sceKernelIsAccessibleRangeProc(0, 0x10, buffer, size);
@@ -1976,7 +1976,7 @@ int sceNpDrmPackageIsGameExist(void)
 	uint64_t authId = 0; \
 	int ret; \
 	if (!sceSblACMgrIsSystemProgram(0)) { \
-		ret = 0x80010058; \
+		ret = SCE_ERROR_ERRNO_ENOSYS; \
 		goto out; \
 	} \
 	ret = sceSblACMgrGetPaid(0, &authId); \
@@ -1987,7 +1987,7 @@ int sceNpDrmPackageIsGameExist(void)
 	if (authId - UINT64_C(0x280000000000002d) < 2) \
 		goto notify; \
 	if (authId != UINT64_C(0x2800000000000039)) { \
-		ret = 0x8001000d; \
+		ret = SCE_ERROR_ERRNO_EACCES; \
 		goto out; \
 	} \
 notify: \

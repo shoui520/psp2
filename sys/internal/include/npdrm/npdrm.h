@@ -8,6 +8,20 @@
 extern "C" {
 #endif
 
+/* SceNpDrm error codes (facility SCE_ERROR_FACILITY_NPDRM = 0x087). */
+#define SCE_NPDRM_ERROR_INVALID_ARGUMENT		-2138636287 /* 0x80870001 */
+#define SCE_NPDRM_ERROR_IO				-2138636286 /* 0x80870002 */
+#define SCE_NPDRM_ERROR_NOT_DEVELOPMENT_UNIT		-2138636285 /* 0x80870003 */
+#define SCE_NPDRM_ERROR_INVALID_SIGNATURE		-2138636284 /* 0x80870004 */
+#define SCE_NPDRM_ERROR_INVALID_FORMAT			-2138636283 /* 0x80870005 */
+#define SCE_NPDRM_ERROR_NOT_ACTIVATED			-2138636282 /* 0x80870006 */
+#define SCE_NPDRM_ERROR_ACTIVATION_TYPE_MISMATCH	-2138636281 /* 0x80870007 */
+#define SCE_NPDRM_ERROR_ACCOUNT_MISMATCH		-2138636280 /* 0x80870008 */
+#define SCE_NPDRM_ERROR_OPEN_PSID_MISMATCH		-2138636279 /* 0x80870009 */
+#define SCE_NPDRM_ERROR_GAMECARD_AUTH_FAILED		-2138636278 /* 0x8087000A */
+#define SCE_NPDRM_ERROR_SYSTEM_VERSION_TOO_LOW		-2138636277 /* 0x8087000B */
+#define SCE_NPDRM_ERROR_NO_ACCOUNT_ID			-2138636276 /* 0x8087000C */
+
 /*
  * The NP DRM license (RIF), the PSM license and the activation data (act.dat). Layouts and
  * field names are the henkaku wiki's and vitasdk's (no Sony name found); fields nothing
@@ -140,7 +154,7 @@ int SceNpDrmForDriver_C070FE89(SceNpDrmLicense *license, unsigned int provisiona
 int SceNpDrmForDriver_D91C3BCE(SceNpDrmActivationData *activation);
 /* vitasdk: ksceNpDrmGetRifPspKey */
 int SceNpDrmForDriver_DACB71F4(const SceNpDrmLicense *license, void *klicense, int *flags, SceUInt64 *startTime, SceUInt64 *expirationTime);
-int sceNpDrmGetRifInfo(const SceNpDrmLicense *license, unsigned int licenseSize, int checkSign, char *contentId, SceUInt64 *accountId, int *licenseVersion, int *drmType, int *flags, unsigned int *skuFlags, SceUInt64 *startTime, SceUInt64 *expirationTime, SceUInt64 *flags2);
+int sceNpDrmGetRifInfo(const SceNpDrmLicense *license, unsigned int licenseSize, int checkSign, char *contentId, SceUInt64 *accountId, int *licenseVersion, int *drmType, int *flags, unsigned int *skuFlags, SceUInt64 *startTime, SceUInt64 *expirationTime, SceUInt64 *extendedFlags);
 /* vitasdk: ksceNpDrmVerifyRifFull */
 int SceNpDrmForDriver_FF63672D(SceNpDrmLicense *license);
 int _sceNpDrmGetRifInfo(const SceNpDrmLicense *license, unsigned int license_size, int check_sign, const struct NpDrmGetRifInfoArgs *userArgs);
@@ -155,7 +169,6 @@ int SceNpDrmForDriver_6D9223E1(const char *ebootPath, const void *sha256, void *
 int SceNpDrmForDriver_39A7A666(const char *ebootPath, const void *discInfo, void *signature, int swVersion);
 int SceNpDrmForDriver_116FC0D6(SceUInt64 accountId);	/* vitasdk: ksceNpDrmUpdateAccountId */
 
-/* not written in C yet: the prototypes are vshbridge's, PspEbootVerify's vitasdk's */
 /* vitasdk: ksceNpDrmGetLegacyDocKey */
 int SceNpDrmForDriver_4E321BDE(const SceNpDrmLicense *license, const char *doc,
 	unsigned int size, void *key);
