@@ -1,4 +1,49 @@
-# generated skeleton (T2): stub bodies, original module/export/import tables
-psp2_module(vs0_vsh_common_mms_MsvPromoter KIND user SKELETON SOURCES
-	MsvPromoter.c
+enable_language(CXX)
+set(MODULE_IMPORT_NAMES
+	vsh/paf/fw/3.65-CEX.exports.yml
+	vsh/app/common/src/dbutil/exports.yml
+	vsh/app/common/src/libvideoprofiler/exports.yml
+)
+psp2_module(vs0_vsh_common_mms_MsvPromoter KIND user COMPILER snc SOURCES
+	msv_promoter.cpp
+	msv_columns.cpp
+	msv_parser.cpp
+	msv_db_helper.cpp
+	../../../../../../../sys/sdk/target/src/hmac/sha1.c
+	../../../../../../../sys/sdk/target/src/hmac/libhmac.c
+	../../../../../../../sys/sdk/target/src/sha1/libsha1.c
+	../../../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
+	../../../../../../../sys/sdk/target/src/aes/libaes.c
+	../../../../../../../sys/sdk/target/src/aes/aes.S
+	../../../../../../../sys/sdk/target/src/libsnc/i32ops.c
+	../../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+	../../../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	../../../../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
+)
+target_include_directories(vs0_vsh_common_mms_MsvPromoter BEFORE PRIVATE
+	"${PSP2_SRC}/vsh/paf/include"
+	"${PSP2_SRC}/vsh/paf"
+	"${PSP2_SRC}/vsh/app/common/src"
+	"${PSP2_SRC}/contrib/sqlite-3.7.6.3"
+	"${PSP2_SRC}/sys/sdk/target/include"
+	"${PSP2_SRC}/sys/sdk/target/src/hmac"
+)
+target_compile_definitions(vs0_vsh_common_mms_MsvPromoter PRIVATE PSP2_STRIP_UNUSED)
+target_link_options(vs0_vsh_common_mms_MsvPromoter PRIVATE -Wl,--gc-sections)
+set_source_files_properties(
+	../../../../../../../sys/sdk/target/src/hmac/sha1.c
+	../../../../../../../sys/sdk/target/src/hmac/libhmac.c
+	../../../../../../../sys/sdk/target/src/sha1/libsha1.c
+	../../../../../../../sys/sdk/target/src/aes/libaes.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
+)
+set_source_files_properties(
+	../../../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
+	../../../../../../../sys/sdk/target/src/aes/aes.S
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+)
+set_source_files_properties(
+	../../../../../../../sys/sdk/target/src/libsnc/i32ops.c
+	PROPERTIES COMPILE_DEFINITIONS LIBSNC_OMIT_MODULO
 )
