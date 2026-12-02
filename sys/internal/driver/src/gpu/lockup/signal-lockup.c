@@ -10,6 +10,7 @@
 #include <acmgr/acmgr.h>
 #include <sysmem/sysclib.h>
 #include <gpu/lockup.h>
+#include <gpu/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/lockup/signal-lockup.c"
@@ -58,7 +59,7 @@ int SignalWaitCounter(void)
 	int ret;
 
 	if (signalMutex < 0 || signalCond < 0)
-		return (int)0x804c0007;
+		return SCE_GPU_ERROR_NOT_INITIALIZED;
 	ret = sceKernelLockMutex(signalMutex, 1, 0);
 	if (ret < 0)
 		return ret;
@@ -73,9 +74,9 @@ int WaitSignalCounter(unsigned *counter, unsigned timeout, int user)
 	int ret;
 
 	if (signalMutex < 0 || signalCond < 0)
-		return (int)0x804c0007;
+		return SCE_GPU_ERROR_NOT_INITIALIZED;
 	if (!counter)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	context = sceSyscallEnter();
 	ret = sceKernelLockMutex(signalMutex, 1, 0);
 	if (ret >= 0) {
@@ -119,7 +120,7 @@ int sceGpuSignalWaitLockup(void)
 	int ret;
 
 	if (lockupMutex < 0 || lockupCond < 0)
-		return (int)0x804c0007;
+		return SCE_GPU_ERROR_NOT_INITIALIZED;
 	context = sceSyscallEnter();
 	ret = sceKernelLockMutex(lockupMutex, 1, 0);
 	if (ret >= 0) {
@@ -135,7 +136,7 @@ static int LockRegisterDump(void)
 	unsigned timeout;
 
 	if (registerDumpMutex < 0)
-		return (int)0x804c0007;
+		return SCE_GPU_ERROR_NOT_INITIALIZED;
 	timeout = 100000;
 	return sceKernelLockMutex(registerDumpMutex, 1, &timeout);
 }
@@ -143,7 +144,7 @@ static int LockRegisterDump(void)
 static int UnlockRegisterDump(void)
 {
 	if (registerDumpMutex < 0)
-		return (int)0x804c0007;
+		return SCE_GPU_ERROR_NOT_INITIALIZED;
 	return sceKernelUnlockMutex(registerDumpMutex, 1);
 }
 
@@ -218,16 +219,16 @@ int sceGpuRegisterSalvage(int eventUid)
 	int ret;
 
 	if (!lockupThreadRunning)
-		return (int)0x804c000c;
+		return SCE_GPU_ERROR_INVALID_ADDRESS;
 	if (eventUid == -1)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	context = sceSyscallEnter();
 	ret = LockRegisterDump();
 	if (ret == 0) {
 		if (salvageUid == -1)
 			salvageUid = eventUid;
 		else
-			ret = (int)0x804c000e;
+			ret = SCE_GPU_ERROR_ALREADY_REGISTERED;
 	}
 	UnlockRegisterDump();
 	sceSyscallLeave(context);
@@ -240,16 +241,16 @@ int sceGpuUnregisterSalvage(int eventUid)
 	int ret;
 
 	if (!lockupThreadRunning)
-		return (int)0x804c000c;
+		return SCE_GPU_ERROR_INVALID_ADDRESS;
 	if (eventUid == -1)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	context = sceSyscallEnter();
 	ret = LockRegisterDump();
 	if (ret == 0) {
 		if (salvageUid == eventUid)
 			salvageUid = -1;
 		else
-			ret = (int)0x804c0000;
+			ret = SCE_GPU_ERROR_INVALID_PARAM;
 	}
 	UnlockRegisterDump();
 	sceSyscallLeave(context);
@@ -262,13 +263,13 @@ int SceGpuEs4ForDriver_14ECCFCD(void *destination, unsigned size)
 	int ret;
 
 	if (!destination)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	memset(destination, 0, size);
 	ret = LockRegisterDump();
 	if (ret == 0) {
 		dump = GetRegisterDumpBuffer();
 		if (!dump || size != registerDumpSize)
-			ret = (int)0x804c0000;
+			ret = SCE_GPU_ERROR_INVALID_PARAM;
 		else
 			memcpy(destination, dump, size);
 	}

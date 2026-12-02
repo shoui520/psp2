@@ -13,6 +13,7 @@
 #include <gpu/gpu-mmu.h>
 #include <gpu/memory_sce.h>
 #include <gpu/sgxmkif_sce.h>
+#include <gpu/sce_ddk_port.h>
 
 /* SCE capture selections, identical in both TOOL originals. Numeric register
  * offsets have no register identifier in the pristine candidate hardware defs.
@@ -169,11 +170,11 @@ int FindRegisterIndex(const unsigned *registers, int count, unsigned address)
 	unsigned reg;
 
 	if (gpuDumpRegion.state.registerListsUnsorted)
-		return (int)0x804c000a;
+		return SCE_GPU_ERROR_UNSORTED_REGISTERS;
 	if (!registers)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (count <= 0)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	while (count) {
 		middle = first + (count >> 1);
 		reg = registers[middle];
@@ -199,7 +200,7 @@ int sceRegisterDumpCheckSortedRegisterList(const unsigned *registers,
 			SCE_DBG_PRINTF(0, 256,
 					"*** ERROR: list entry %u/%u broken ***\n",
 					index - 1, count);
-			return (int)0x804c000a;
+			return SCE_GPU_ERROR_UNSORTED_REGISTERS;
 		}
 	}
 	return 0;
@@ -211,16 +212,16 @@ int GetRegisterDumpMasterRegister(const SceGpuRegisterDump *dump,
 	int index;
 
 	if (!dump)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!value)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	*value = 0xdeadc0de;
 	if (!(dump->flags & 1))
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	index = FindRegisterIndex(masterRegisterOffsets,
 			GPU_DUMP_MASTER_REGISTER_COUNT, address);
 	if (index < 0)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	*value = dump->masterRegisters[index].value;
 	return 0;
 }
@@ -231,18 +232,18 @@ int GetRegisterDumpCoreRegister(const SceGpuRegisterDump *dump,
 	int index;
 
 	if (!dump)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!value)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	*value = 0xdeadc0de;
 	if (!(dump->flags & 2))
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (core > 3)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	index = FindRegisterIndex(coreRegisterOffsets,
 			GPU_DUMP_CORE_REGISTER_COUNT, address);
 	if (index < 0)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	*value = dump->coreRegisters[index].values[core];
 	return 0;
 }
@@ -253,18 +254,18 @@ int SceGpuRegisterDumpCoreExtendedPerfRegisters(const SceGpuRegisterDump *dump,
 	int index;
 
 	if (!dump)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!value)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	*value = 0xdeadc0de;
 	if (!(dump->flags & 4))
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (core > 3)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	index = FindRegisterIndex(perfRegisterSelectors,
 			GPU_DUMP_PERF_REGISTER_COUNT, selector);
 	if (index < 0)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	*value = dump->perfRegisters[index].values[core];
 	return 0;
 }
@@ -281,11 +282,11 @@ int sceGpuRegisterDumpCollect(SceGpuRegisterDump *dump, unsigned size,
 
 	if (sceKernelIsAccessibleRange(3, dump, size) < 0 || size < sizeof(*dump)) {
 		SCE_DBG_PRINTF(0, 398, "Invalid register dump area\n");
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	}
 	memset(dump, 0, sizeof(*dump));
 	if (flags & ~7U)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	dump->version = 0x10003;
 	result = sceRtcGetCurrentClockLocalTime(&dump->localTime);
 	if (result < 0) {
@@ -299,21 +300,21 @@ int sceGpuRegisterDumpCollect(SceGpuRegisterDump *dump, unsigned size,
 	if (result < 0) {
 		SCE_DBG_PRINTF(0, 431,
 				"sceKernelIsAccessibleRange(imgDevice) returned 0x%08x\n", result);
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	}
 	registers = imgDevice->pvRegsBaseKM;
 	if (!imgDevice->ui32RegSize || !registers) {
 		SCE_DBG_PRINTF(0, 443,
 				"Invalid GPU control registers (0x%01X@%p)\n",
 				imgDevice->ui32RegSize, registers);
-		return (int)0x804c000c;
+		return SCE_GPU_ERROR_INVALID_ADDRESS;
 	}
 	result = sceKernelIsAccessibleRange(3, registers, imgDevice->ui32RegSize);
 	if (result < 0) {
 		SCE_DBG_PRINTF(0, 451,
 				"sceKernelIsAccessibleRange(GPU control registers) returned 0x%08x\n",
 				result);
-		return (int)0x804c000c;
+		return SCE_GPU_ERROR_INVALID_ADDRESS;
 	}
 	dump->socRevision = ScePervasiveForDriver_714EEFB7() & 0x1ffff;
 	result = scePowerGetGpuClockFrequencyInternal(&dump->gpuClockFirst,
@@ -334,7 +335,7 @@ int sceGpuRegisterDumpCollect(SceGpuRegisterDump *dump, unsigned size,
 	}
 	if (!dump->gpuXbarClock || !dump->gpuClockFirst || !dump->gpuClockSecond) {
 		SCE_DBG_PRINTF(0, 478, "GPU not available?\n");
-		return (int)0x804c000c;
+		return SCE_GPU_ERROR_INVALID_ADDRESS;
 	}
 	if (flags & 1) {
 		dump->masterRegisterCount = GPU_DUMP_MASTER_REGISTER_COUNT;
@@ -436,7 +437,7 @@ int sceGpuCollectFrameNumSceneIndexInfo(SceGpuRegisterDump *dump)
 	if (result < 0) {
 		SCE_DBG_PRINTF(0, 668,
 			"sceKernelIsAccessibleRange(pDeviceNode) returned 0x%08x\n", result);
-		return (int)0x804c000c;
+		return SCE_GPU_ERROR_INVALID_ADDRESS;
 	}
 	pTa3dCtlMemInfo = pDeviceNode ? pDeviceNode->psKernelSGXTA3DCtlMemInfo : NULL;
 	result = sceKernelIsAccessibleRange(3, pTa3dCtlMemInfo,
@@ -445,14 +446,14 @@ int sceGpuCollectFrameNumSceneIndexInfo(SceGpuRegisterDump *dump)
 		SCE_DBG_PRINTF(0, 679,
 			"sceKernelIsAccessibleRange(pTa3dCtlMemInfo) returned 0x%08x\n",
 			result);
-		return (int)0x804c000c;
+		return SCE_GPU_ERROR_INVALID_ADDRESS;
 	}
 	pTa3dCtl = pTa3dCtlMemInfo ? pTa3dCtlMemInfo->pvLinAddrKM : NULL;
 	result = sceKernelIsAccessibleRange(3, pTa3dCtl, sizeof(*pTa3dCtl));
 	if (result < 0) {
 		SCE_DBG_PRINTF(0, 701,
 			"sceKernelIsAccessibleRange(pTa3dCtl) returned 0x%08x\n", result);
-		return (int)0x804c000c;
+		return SCE_GPU_ERROR_INVALID_ADDRESS;
 	}
 	dump->frameNumSceneIndex[0] = pTa3dCtl->renderState[0];
 	dump->frameNumSceneIndex[1] = pTa3dCtl->renderState[1];
@@ -466,7 +467,7 @@ int ExtractRegisterDumpFrameInfo(const SceGpuRegisterDump *dump,
 		unsigned *first, unsigned *second)
 {
 	if (!dump)
-		return (int)0x804c000c;
+		return SCE_GPU_ERROR_INVALID_ADDRESS;
 	*first = dump->frameNumSceneIndex[0];
 	*second = dump->frameNumSceneIndex[2];
 	return 0;
@@ -480,7 +481,7 @@ int CollectRegisterDumpContexts(SceGpuRegisterDump *dump)
 	int result;
 
 	if (!dump)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (index = 0; index < 8; index++) {
 		dump->contexts[index].processUid = -1;
 		memset(dump->contexts[index].processName, 0,

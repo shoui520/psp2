@@ -12,6 +12,8 @@
 #include <syscon/syscon.h>
 #include <string.h>
 #include <usbserv/usbserv.h>
+#include <kernel/error.h>
+#include <net_ps/netdrv.h>
 
 #if FW_DEBUG
 static int gSuspendConfigurationQueued;
@@ -39,7 +41,7 @@ int robinWlanDriverClose(struct NetDriver *driver, int argument)
 	(void)driver;
 	(void)argument;
 	if (!wlanBtIsAvailable())
-		return 0x80411682;
+		return NET_DRIVER_ERROR_NOT_READY;
 	return sceKernelSetEventFlag(gWlanContext.workerEventFlag, 0x1000000);
 }
 
@@ -60,7 +62,7 @@ int robinWlanDriverSetMulticastAddresses(struct NetDriver *driver,
 		goto invalid;
 	}
 	status = context->status;
-	result = 0x80411683;
+	result = SCE_WLAN_ERROR_DRIVER_BUSY;
 	if (!(status & 0x400020)) {
 		if (status & 8)
 			result = robinWlanTcmSetMulticastAddresses(&context->tcm,
@@ -72,7 +74,7 @@ out:
 	WlanVisitorLeave(visitor);
 	return result;
 invalid:
-	result = 0x80418001;
+	result = SCE_NET_DRV_ERROR_FAILED;
 	goto out;
 }
 
@@ -131,7 +133,7 @@ int robinWlanDriverOpen(struct NetDriver *driver, int argument)
 
 	(void)argument;
 	if (!wlanBtIsAvailable())
-		return 0x80411682;
+		return NET_DRIVER_ERROR_NOT_READY;
 	lockFastMutex(&context->mutex);
 	status = context->status;
 	if ((status & 0x800000) || context->workPending) {
@@ -169,7 +171,7 @@ int _infraScanJoin(SceWlanBtRobinWlanTcm *tcm,
 	}
 	scan = context->driver.allocate(&context->driver, 2048, 4);
 	if (!scan)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	result = robinWlanTcmSetStationPowerSave(tcm, tcm->context->wakeEnabled != 0);
 	if (result < 0)
 		goto out;
@@ -229,7 +231,7 @@ prepareScan:
 	scanResult = (void *)scan;
 	if (!scanResult->bssNum) {
 		if (!specificChannels) {
-			result = 0x80411601;
+			result = SCE_WLAN_ERROR_NO_CHANNEL;
 			goto out;
 		}
 		memset(scan, 0, sizeof(*scan));
@@ -281,11 +283,11 @@ tryCandidates:
 					      informationElements, informationElementsSize);
 		if (!result)
 			goto success;
-		if (result == (int)0x80028005 && configuration->security.securityMode == 0 &&
+		if (result == SCE_KERNEL_ERROR_WAIT_TIMEOUT && configuration->security.securityMode == 0 &&
 		    (wlanBssHasPrivacy(descriptor) || wlanBssHasWpa(descriptor) ||
 		     wlanBssHasRsn(descriptor))) {
 rejected:
-			result = 0x80411602;
+			result = SCE_WLAN_ERROR_ASSOC_REJECTED;
 		}
 		descriptor = (const void *)((const uint8_t *)descriptor + descriptor->size);
 	}
@@ -302,7 +304,7 @@ out:
 	tcm->context->driver.free(&tcm->context->driver, scan);
 	return result;
 invalid:
-	result = 0x80418001;
+	result = SCE_NET_DRV_ERROR_FAILED;
 	goto out;
 }
 
@@ -344,7 +346,7 @@ int robinWlanDriverControl(struct NetDriver *driver, unsigned int command,
 	if (result < 0)
 		return result;
 	if (!(command & 0x01100000)) {
-		result = 0x80418006;
+		result = SCE_NET_DRV_ERROR_NOT_SUPPORTED;
 		goto out;
 	}
 	result = context->ioctlError;
@@ -354,7 +356,7 @@ int robinWlanDriverControl(struct NetDriver *driver, unsigned int command,
 		unsigned int status = context->status;
 
 		if (status & 0x400020) {
-			result = 0x80411683;
+			result = SCE_WLAN_ERROR_DRIVER_BUSY;
 			goto out;
 		}
 		if (context->workPending || !(status & 8)) {
@@ -477,7 +479,7 @@ int robinWlanDriverControl(struct NetDriver *driver, unsigned int command,
 
 		scan = tcm->context->driver.allocate(&tcm->context->driver, 2048, 4);
 		if (!scan) {
-			result = 0x80418005;
+			result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 			break;
 		}
 prepareChannels:
@@ -527,7 +529,7 @@ prepareScan:
 		scanResult = (void *)scan;
 		if (!scanResult->bssNum) {
 			if (!specificChannels) {
-				result = 0x80411601;
+				result = SCE_WLAN_ERROR_NO_CHANNEL;
 				goto freeScan;
 			}
 			specificChannels = 0;
@@ -563,7 +565,7 @@ prepareScan:
 			}
 			connection = tcm->context->driver.allocate(&tcm->context->driver, 328, 4);
 			if (!connection) {
-				result = 0x80418005;
+				result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 				goto freeScan;
 			}
 			memset(connection, 0, sizeof(*connection));
@@ -622,7 +624,7 @@ prepareScan:
 				goto adhocSuccess;
 			goto nextCandidate;
 rejected:
-			result = 0x80411602;
+			result = SCE_WLAN_ERROR_ASSOC_REJECTED;
 nextCandidate:
 			descriptor = (const void *)((const uint8_t *)descriptor + descriptor->size);
 		}
@@ -634,7 +636,7 @@ adhocSuccess:
 		sceUsbServEtherDisable();
 		break;
 invalidAdhoc:
-		result = 0x80418001;
+		result = SCE_NET_DRV_ERROR_FAILED;
 freeScan:
 		tcm->context->driver.free(&tcm->context->driver, scan);
 		break;
@@ -745,14 +747,14 @@ freeScan:
 		break;
 	default:
 unsupported:
-		result = 0x80418008;
+		result = SCE_NET_DRV_ERROR_INVALID_STATE;
 		break;
 	}
 out:
 	WlanVisitorLeave(visitor);
 	return result;
 invalid:
-	result = 0x80418001;
+	result = SCE_NET_DRV_ERROR_FAILED;
 	goto out;
 }
 
@@ -767,7 +769,7 @@ void robinWlanUpdateConfiguration(SceWlanBtRobinWlanContext *context)
 	if (!wakeRestoreMode) {
 		if (status & 8) {
 			if (!(desired & 1)) {
-				error = 0x80411682;
+				error = NET_DRIVER_ERROR_NOT_READY;
 				goto stop;
 			}
 			goto reconcilePowerSave;
@@ -778,24 +780,24 @@ void robinWlanUpdateConfiguration(SceWlanBtRobinWlanContext *context)
 			desired = context->desiredConfiguration;
 			goto reconcile;
 		}
-		error = 0x80411682;
+		error = NET_DRIVER_ERROR_NOT_READY;
 		goto close;
 	}
 	if (status & 8) {
 		if (desired & 2) {
-			error = 0x80411681;
+			error = SCE_WLAN_ERROR_CONFIG_FAILED;
 			goto stop;
 		}
 		context->wakeRestoreMode = 0;
 		goto reconcilePowerSave;
 	}
 	if (desired & 2) {
-		error = 0x80411681;
+		error = SCE_WLAN_ERROR_CONFIG_FAILED;
 		goto close;
 	}
 	if (wakeRestoreMode == 1) {
-		context->intError = 0x80411682;
-		WlanVisitorClose(&context->visitor, 0x80411682);
+		context->intError = NET_DRIVER_ERROR_NOT_READY;
+		WlanVisitorClose(&context->visitor, NET_DRIVER_ERROR_NOT_READY);
 		desired = context->desiredConfiguration;
 	} else if (wakeRestoreMode == 2) {
 		context->workPending = 1;
@@ -930,11 +932,11 @@ int robinWlanCompleteConfiguration(SceWlanBtRobinWlanContext *context, int opera
 		}
 	} else {
 		error = context->intError;
-		if (error == (int)0x80411681) {
+		if (error == SCE_WLAN_ERROR_CONFIG_FAILED) {
 			context->driver.notify(&context->driver, 0x100000, NULL, 0);
 			if (context->workPending)
 				goto unlock;
-		} else if (error == (int)0x80411682 && !(status & 0x400000)) {
+		} else if (error == (int)NET_DRIVER_ERROR_NOT_READY && !(status & 0x400000)) {
 			context->driver.notify(&context->driver, 0x200000, NULL, 0);
 			if (context->workPending)
 				goto unlock;
@@ -1031,7 +1033,7 @@ int _workerEntry(SceSize args, void *argument)
 					goto failed;
 			} else {
 				__atomic_fetch_or(&context->status, 0x80000000, __ATOMIC_RELEASE);
-				gWlanContext.ioctlError = 0x804116c0;
+				gWlanContext.ioctlError = SCE_WLAN_ERROR_IOCTL_FAILED;
 			}
 		}
 		if (events & 8) {
@@ -1115,7 +1117,7 @@ stopEvent:
 						goto failed;
 					if (robinWlanRequestStandby() < 0) {
 						__atomic_fetch_or(&context->status, 0x80000000, __ATOMIC_RELEASE);
-						gWlanContext.ioctlError = 0x804116c0;
+						gWlanContext.ioctlError = SCE_WLAN_ERROR_IOCTL_FAILED;
 					}
 					gWlanContext.pendingStateMarker = 0x80000900;
 					result = robinWlanBeginInitialize(context);
@@ -1123,7 +1125,7 @@ stopEvent:
 						goto failed;
 				} else {
 					__atomic_fetch_or(&context->status, 0x80000000, __ATOMIC_RELEASE);
-					gWlanContext.ioctlError = 0x804116c0;
+					gWlanContext.ioctlError = SCE_WLAN_ERROR_IOCTL_FAILED;
 				}
 			}
 		}
@@ -1174,7 +1176,7 @@ stopEvent:
 		}
 		if (events & 0x100) {
 			result = robinWlanTransmitCommand(context);
-			if (result == (int)0x80418004) {
+			if (result == SCE_NET_DRV_ERROR_IO_TIMEOUT) {
 				result = sceKernelSetEventFlag(context->workerEventFlag, 0x10000);
 				context->commandDeferred = 1;
 				if (result < 0)
@@ -1194,7 +1196,7 @@ stopEvent:
 			if (robinWlanPowerOn() < 0) {
 				__atomic_fetch_or(&context->status, 0x80000000, __ATOMIC_RELEASE);
 				context->wakeFlags = 0;
-				gWlanContext.ioctlError = 0x804116c0;
+				gWlanContext.ioctlError = SCE_WLAN_ERROR_IOCTL_FAILED;
 				__atomic_fetch_and(&context->status, ~0x200000, __ATOMIC_RELEASE);
 				goto wakeResult;
 			}
@@ -1390,7 +1392,7 @@ wakeResult:
 	}
 	return result;
 failed:
-	gWlanContext.ioctlError = 0x804116c1;
+	gWlanContext.ioctlError = SCE_WLAN_ERROR_IOCTL_WORKER;
 	return result;
 }
 
@@ -1424,7 +1426,7 @@ int robinInitializeWlanContext(void)
 	result = sceKernelStartThread(result, sizeof(context), &context);
 	if (result < 0)
 		goto out;
-	WlanVisitorClose(&context->visitor, 0x80411682);
+	WlanVisitorClose(&context->visitor, NET_DRIVER_ERROR_NOT_READY);
 	result = sceKernelSetEventFlag(context->workerEventFlag, 1);
 	if (result < 0)
 		goto out;
@@ -1519,7 +1521,7 @@ int robinWlanSetConfiguration(int request, int force)
 	int result = 0;
 
 	if ((int)context->status < 0)
-		return 0x804116c0;
+		return SCE_WLAN_ERROR_IOCTL_FAILED;
 	if (!force) {
 		if ((context->status & 0x400004) != 4)
 			return 0;
@@ -1537,7 +1539,7 @@ int robinWlanSetConfiguration(int request, int force)
 		break;
 	case 1:
 		if (context->shutdownState) {
-			result = 0x80418001;
+			result = SCE_NET_DRV_ERROR_FAILED;
 			goto out;
 		}
 		context->wakeRestoreMode = 0;
@@ -1624,7 +1626,7 @@ int _debugDumpStatus(int resume, int eventId, void *arguments, void *registeredC
 				__atomic_fetch_or(&context->status, 0x80, __ATOMIC_RELEASE);
 			}
 			gWlanContext.pendingStateMarker = 0x80000100;
-			WlanVisitorClose(&context->visitor, 0x80411683);
+			WlanVisitorClose(&context->visitor, SCE_WLAN_ERROR_DRIVER_BUSY);
 			__atomic_fetch_or(&context->status, 0x400000, __ATOMIC_RELEASE);
 			gSuspendConfigurationQueued = 0;
 			gSuspendWorkerRequested = 0;
@@ -1650,7 +1652,7 @@ int _debugDumpStatus(int resume, int eventId, void *arguments, void *registeredC
 				gWlanContext.pendingStateMarker = 0x80000400;
 				result = robinWlanSetConfiguration(0, 1);
 				if (result < 0)
-					gWlanContext.ioctlError = 0x804116c3;
+					gWlanContext.ioctlError = SCE_WLAN_ERROR_IOCTL_DUMP;
 				gSuspendConfigurationQueued = 1;
 			}
 			if (!context->workPending && (wlanGetConfiguration() & 0x201) != 1 &&
@@ -1658,7 +1660,7 @@ int _debugDumpStatus(int resume, int eventId, void *arguments, void *registeredC
 				gWlanContext.pendingStateMarker = 0x80000500;
 				result = sceKernelSetEventFlag(context->workerEventFlag, 0x200);
 				if (result < 0)
-					gWlanContext.ioctlError = 0x804116c3;
+					gWlanContext.ioctlError = SCE_WLAN_ERROR_IOCTL_DUMP;
 				gSuspendWorkerRequested = 1;
 			}
 			break;
@@ -1716,7 +1718,7 @@ int _debugDumpStatus(int resume, int eventId, void *arguments, void *registeredC
 			context->deferredConfigurationRequest = 0;
 			result = sceKernelSetEventFlag(context->workerEventFlag, 0x1000);
 			if (result < 0)
-				gWlanContext.ioctlError = 0x804116c2;
+				gWlanContext.ioctlError = SCE_WLAN_ERROR_IOCTL_STATUS;
 			gWlanContext.currentStateMarker = 0x82000000;
 		} else if (eventId == SYSEVENT_RESUME_IDLE_QUERY &&
 			   (int)context->status >= 0 && (context->status & 0x200000) && context->wakeFlags) {

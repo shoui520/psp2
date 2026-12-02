@@ -12,6 +12,7 @@
 #include <string.h>
 #include <net_ps/netps_thread.h>
 #include <net_ps/net_ps_bsd.h>
+#include <net_ps/netdrv.h>
 
 static const WlanLlcSnapPrefix gWlanRfc1042Prefix = {
 	.destinationSap = 0xaa,
@@ -138,7 +139,7 @@ int _rxMessage(SceWlanBtRobinWlanDcm *dcm, WlanSdioMessageHeader *message,
 					SceDebugForDriver_391B74B7("[SceWlanBt]:  Command failed. "
 							 "(com=0x%04x, resp=0x%04x, result=%d)\n",
 							 command->commandId, responseId, result);
-					command->result = 0x80418004;
+					command->result = SCE_NET_DRV_ERROR_IO_TIMEOUT;
 				} else {
 					command->result = result;
 				}
@@ -457,7 +458,7 @@ int robinWlanTransmitPackets(SceWlanBtRobinWlanDcm *dcm)
 	    !((dcm->writeBitmap >> dcm->nextWritePort) & 1))
 		dcm->waitingForWritePort = 1;
 	if (!count) {
-		result = 0x80418007;
+		result = SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 		goto done;
 	}
 	for (index = 0; index < count; ++index) {
@@ -481,7 +482,7 @@ int robinWlanTransmitPackets(SceWlanBtRobinWlanDcm *dcm)
 			do {
 				result = SceSdifForDriver_855C95E1(dcm->sdioFunction,
 								&transfer, &transferIndex);
-			} while (result == (int)0x80320011);
+			} while (result == SCE_SDIF_ERROR_COMMAND_ALLOC);
 		}
 		if (result < 0)
 			goto done;
@@ -620,7 +621,7 @@ int robinWlanRestart(void)
 				return 0;
 			sceKernelDelayThread(10000);
 		}
-		return 0x80418004;
+		return SCE_NET_DRV_ERROR_IO_TIMEOUT;
 	}
 	return result;
 }
@@ -636,7 +637,7 @@ int robinWlanRequestStandby(void)
 				return 0;
 			sceKernelDelayThread(10000);
 		}
-		return 0x80418004;
+		return SCE_NET_DRV_ERROR_IO_TIMEOUT;
 	}
 	return result;
 }
@@ -718,13 +719,13 @@ int robinWlanStartDcm(SceWlanBtRobinWlanDcm *dcm)
 
 	dcm->sdioContext = SceSdifForDriver_6A8235FC(2);
 	if (!dcm->sdioContext)
-		return 0x80418007;
+		return SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 	identifier.manufacturerId = 0x2df;
 	identifier.productId = 0x9119;
 	identifier.interfaceCode = -1;
 	dcm->sdioFunction = SceSdifForDriver_0C66E36F(dcm->sdioContext, &identifier);
 	if (!dcm->sdioFunction)
-		return 0x80418007;
+		return SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 	result = SceSdifForDriver_3428884D(dcm->sdioFunction);
 	if (result < 0)
 		return result;
@@ -945,7 +946,7 @@ int robinWlanWaitCommand(SceWlanBtRobinWlanContext *context,
 				return command->result;
 			return result;
 		}
-		result = 0x80418004;
+		result = SCE_NET_DRV_ERROR_IO_TIMEOUT;
 	}
 	lockFastMutex(&dcm->commandMutex);
 	if (command == dcm->currentCommand) {
@@ -1033,7 +1034,7 @@ int robinWlanSubmitAndWaitCommand(SceWlanBtRobinWlanContext *context,
 				return command->result;
 			return result;
 		}
-		result = 0x80418004;
+		result = SCE_NET_DRV_ERROR_IO_TIMEOUT;
 	}
 	lockFastMutex(&dcm->commandMutex);
 	if (command == dcm->currentCommand) {
@@ -1074,7 +1075,7 @@ int robinWlanTransmitCommand(SceWlanBtRobinWlanContext *context)
 		__atomic_fetch_or(&context->status, 0x80000, __ATOMIC_RELEASE);
 		command = dcm->currentCommand;
 	} else if (context->status & 0x80010) {
-		return 0x80418004;
+		return SCE_NET_DRV_ERROR_IO_TIMEOUT;
 	}
 	timestamp = sceKernelGetSystemTimeWide();
 	function = dcm->sdioFunction;

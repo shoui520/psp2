@@ -17,6 +17,8 @@
 #include <sysmem/sysclib.h>
 #include <processmgr/processmgr.h>
 #include <sysmem/sysroot.h>
+#include <kernel/error.h>
+#include <sceerror.h>
 
 int SceNetPsForDriver_83A12CCC(void *interface);
 int SceNetPsForDriver_C000CA8F(void *interface);
@@ -110,7 +112,7 @@ int sceNetPsIsRetriedSyscall(void)
 int sceNetPsIsApplicationProgram(int *error)
 {
 	if (error)
-		*error = (int)0x80010058;
+		*error = SCE_ERROR_ERRNO_ENOSYS;
 	if (!sceSblACMgrIsSystemProgram(0) && !sceSblACMgrIsKernelProgram(0))
 		return 1;
 	if (error)
@@ -289,8 +291,8 @@ int sce_psnet_bnet_mutex_lock(SceNetPsMutex *mutex, unsigned int *timeout)
 		result = sceKernelWaitEventFlag(mutex->eventFlag, 1, 5,
 					       &resultBits, timeout);
 		if (result < 0) {
-			if (result != (int)0x80028005 &&
-			    (result < (int)0x80028005 ||
+			if (result != SCE_KERNEL_ERROR_WAIT_TIMEOUT &&
+			    (result < SCE_KERNEL_ERROR_WAIT_TIMEOUT ||
 			     (unsigned int)(result + 0x7ffd7fd4) > 1)) {
 				SCE_PANIC(432);
 				__builtin_unreachable();
@@ -383,8 +385,8 @@ int sce_psnet_bnet_sync_wait(SceNetPsSync *sync,
 			result = sceKernelWaitEventFlag(sync->eventFlag, 1, 5,
 					       NULL, timeout);
 		if (result < 0) {
-			if (result != (int)0x80028005 &&
-			    (result < (int)0x80028005 ||
+			if (result != SCE_KERNEL_ERROR_WAIT_TIMEOUT &&
+			    (result < SCE_KERNEL_ERROR_WAIT_TIMEOUT ||
 			     (unsigned int)(result + 0x7ffd7fd4) > 1)) {
 				SCE_PANIC(575);
 				__builtin_unreachable();

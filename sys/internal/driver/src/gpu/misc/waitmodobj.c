@@ -5,6 +5,7 @@
 #include <sysmem/debug.h>
 #include <sysmem/sysclib.h>
 #include <gpu/osfunc_sce.h>
+#include <gpu/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/misc/waitmodobj.c"
@@ -58,12 +59,12 @@ int sceGpuWaitModObjAdd(MODIFY_SYNC_OP_INFO *psModSyncOpInfo,
 	SceGpuWaitModObj *entry, *first;
 
 	if (!psModSyncOpInfo)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (waitEventFlag <= 0)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	entry = OSAllocMem(sizeof(*entry));
 	if (!entry)
-		return (int)0x804c0001;
+		return SCE_GPU_ERROR_OUT_OF_MEMORY;
 	memset(entry, 0, sizeof(*entry));
 	entry->waitEventFlag = waitEventFlag;
 	entry->psModSyncOpInfo = psModSyncOpInfo;
@@ -101,7 +102,7 @@ int sceGpuWaitModObjRemove(MODIFY_SYNC_OP_INFO *psModSyncOpInfo)
 				(unsigned)psModSyncOpInfo->hResItem);
 		ret = 0;
 	} else {
-		ret = (int)0x804c0005;
+		ret = SCE_GPU_ERROR_NOT_FOUND;
 	}
 	UnlockWaitModObjList();
 	return ret;
@@ -137,7 +138,7 @@ int sceGpuWaitModObjCheck(MODIFY_SYNC_OP_INFO *psModSyncOpInfo)
 	int ret;
 
 	if (!psModSyncOpInfo)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	LockWaitModObjList();
 	for (entry = waitModObjs; entry; entry = entry->next) {
 		if (entry->psModSyncOpInfo == psModSyncOpInfo)
@@ -150,7 +151,7 @@ int sceGpuWaitModObjCheck(MODIFY_SYNC_OP_INFO *psModSyncOpInfo)
 		if (!ret)
 			entry->pollPending = 0;
 	} else {
-		ret = (int)0x804c0005;
+		ret = SCE_GPU_ERROR_NOT_FOUND;
 	}
 	UnlockWaitModObjList();
 	return ret;

@@ -12,6 +12,7 @@
 #include "ngs_system.h"
 #include "ngs_voice_definition.h"
 #include "ngs_rack.h"
+#include <ngs/error.h>
 
 struct SceNgsVoicePreset;
 
@@ -47,7 +48,7 @@ invalid:
 	return result;
 
 invalidIndex:
-	result = (int)0x804a0009;
+	result = SCE_NGS_ERROR_PARAM_OUT_OF_RANGE;
 	goto out;
 }
 

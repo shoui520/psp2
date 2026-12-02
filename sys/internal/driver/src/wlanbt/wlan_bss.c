@@ -6,6 +6,7 @@
 /* Sony's 4.00 BSS stack-buffer copies use the checked object-size interface. */
 #if FW_IS_400
 #include <sysmem/fortify.h>
+#include <net_ps/netdrv.h>
 #endif
 
 static const uint8_t gWmmElementSelector[4] = { 0x00, 0x50, 0xf2, 0x02 };
@@ -284,7 +285,7 @@ int robinWlanReadBackgroundScanResponse(SceWlanBtRobinWlanContext *context,
 		mask = NULL;
 	size = command->responseSize;
 	if (size < sizeof(*response))
-		return 0x80418001;
+		return SCE_NET_DRV_ERROR_FAILED;
 	response = command->responsePayload;
 	lengthLow = response->bssDescriptorSize[0];
 	record = (const void *)response->records;
@@ -293,7 +294,7 @@ int robinWlanReadBackgroundScanResponse(SceWlanBtRobinWlanContext *context,
 	count = response->bssCount;
 	recordEnd = (const uint8_t *)record + (lengthLow | lengthHigh << 8);
 	if ((uintptr_t)recordEnd > (uintptr_t)responseEnd)
-		return 0x80418001;
+		return SCE_NET_DRV_ERROR_FAILED;
 	return wlanBuildScanResult(record, count, recordEnd, result, capacity, mask);
 }
 
@@ -309,7 +310,7 @@ int robinWlanReadBackgroundScan(SceWlanBtRobinWlanContext *context,
 	int status;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = NULL;
 	request->flush = 1;
@@ -334,7 +335,7 @@ int robinWlanReadBackgroundScan(SceWlanBtRobinWlanContext *context,
 		response->bssCount, recordEnd, result, capacity, mask);
 	goto release;
 invalid:
-	status = 0x80418001;
+	status = SCE_NET_DRV_ERROR_FAILED;
 release:
 	robinWlanReleaseCommand(context, command);
 out:

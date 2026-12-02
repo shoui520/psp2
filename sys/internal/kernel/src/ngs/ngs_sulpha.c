@@ -671,7 +671,7 @@ int sceNgsSulphaQueryModuleInternal(unsigned int type, SulphaNgsModuleQuery *deb
 	module = NULL;
 	result = ngsFindBuiltinModule(moduleId, &module);
 	if (module == NULL) {
-		result = (int)0x804a0002;
+		result = SCE_NGS_ERROR_INVALID_PARAM;
 		goto leave;
 	}
 	if (result < 0)
@@ -679,7 +679,7 @@ int sceNgsSulphaQueryModuleInternal(unsigned int type, SulphaNgsModuleQuery *deb
 	switch (type) {
 	case 1:
 		if (module->paramInterfaces == NULL)
-			return (int)0x804a0002;
+			return SCE_NGS_ERROR_INVALID_PARAM;
 		if (interfaceIndex >= module->paramInterfaceCount)
 			goto leave;
 		interface = module->paramInterfaces[interfaceIndex];

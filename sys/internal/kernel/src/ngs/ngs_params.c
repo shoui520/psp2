@@ -6,6 +6,7 @@
 
 #include "ngs_module_memory.h"
 #include "ngs_system.h"
+#include <ngs/error.h>
 
 int ngsCheckParamType(uint32_t paramsId, uint32_t expectedParamsId)
 {
@@ -30,10 +31,10 @@ int ngsGetParamsOutOfRange(NgsSynSystem *system, int channels,
 	int availableChannels;
 
 	if (message == NULL || system == NULL || system->modules == NULL)
-		return (int)0x804a0002;
+		return SCE_NGS_ERROR_INVALID_PARAM;
 	count = system->ModulesLinked;
 	if (count == 0)
-		return (int)0x804a0007;
+		return SCE_NGS_ERROR_MODULE_NOT_AVAIL;
 	modules = system->modules;
 	index = 0;
 	do {
@@ -42,7 +43,7 @@ int ngsGetParamsOutOfRange(NgsSynSystem *system, int channels,
 		if (module != NULL && module->moduleId == moduleId)
 			break;
 		if (index == count)
-			return (int)0x804a0007;
+			return SCE_NGS_ERROR_MODULE_NOT_AVAIL;
 	} while (1);
 	count = module->paramInterfaceCount;
 	if (count == 0)
@@ -73,12 +74,12 @@ int ngsGetParamsOutOfRange(NgsSynSystem *system, int channels,
 		if (params->id != interface->paramsId) {
 			snprintf(message, 128, "Set ID (0x%x) set doesn't match module ID (0x%x)\n",
 				 interface->paramsId, params->id);
-			return (int)0x804a0002;
+			return SCE_NGS_ERROR_INVALID_PARAM;
 		}
 		if (params->size != interface->size) {
 			snprintf(message, 128, "Set size (%d) set doesn't match module size (%d)\n",
 				 (int)interface->size, (int)params->size);
-			return (int)0x804a0002;
+			return SCE_NGS_ERROR_INVALID_PARAM;
 		}
 		for (parameter = 0; parameter != interface->paramCount;
 		     ++parameter, ++description) {
@@ -178,12 +179,12 @@ int ngsCheckParamsInRange(NgsSynSystem *system, unsigned int channels,
 	if (channels >= availableChannels)
 		channels = availableChannels;
 	if (channels == 0)
-		return (int)0x804a0001;
+		return SCE_NGS_ERROR;
 	if (system == NULL || system->modules == NULL)
-		return (int)0x804a0002;
+		return SCE_NGS_ERROR_INVALID_PARAM;
 	count = system->ModulesLinked;
 	if (count == 0)
-		return (int)0x804a0007;
+		return SCE_NGS_ERROR_MODULE_NOT_AVAIL;
 	modules = system->modules;
 	index = 0;
 	do {
@@ -192,7 +193,7 @@ int ngsCheckParamsInRange(NgsSynSystem *system, unsigned int channels,
 		if (module != NULL && module->moduleId == moduleId)
 			break;
 		if (index == count)
-			return (int)0x804a0007;
+			return SCE_NGS_ERROR_MODULE_NOT_AVAIL;
 	} while (1);
 	count = module->paramInterfaceCount;
 	if (count == 0)
@@ -202,7 +203,7 @@ int ngsCheckParamsInRange(NgsSynSystem *system, unsigned int channels,
 	index = 0;
 	while (interface->paramsId != params->id) {
 		if (++index == count)
-			return (int)0x804a0009;
+			return SCE_NGS_ERROR_PARAM_OUT_OF_RANGE;
 		interface = *++interfaces;
 	}
 	channel = 0;
@@ -212,9 +213,9 @@ int ngsCheckParamsInRange(NgsSynSystem *system, unsigned int channels,
 		unsigned int parameter;
 
 		if (params->id != interface->paramsId)
-			return (int)0x804a0002;
+			return SCE_NGS_ERROR_INVALID_PARAM;
 		if (params->size != setSize || setSize != interface->size)
-			return (int)0x804a000d;
+			return SCE_NGS_ERROR_SIZE_MISMATCH;
 		for (parameter = 0; parameter != interface->paramCount;
 		     ++parameter, ++description) {
 			__builtin_prefetch((const unsigned char *)description + 124);
@@ -227,35 +228,35 @@ int ngsCheckParamsInRange(NgsSynSystem *system, unsigned int channels,
 			case 1:
 				if (*(const int *)value < description->minimum.integer ||
 				    *(const int *)value > description->maximum.integer)
-					return (int)0x804a0009;
+					return SCE_NGS_ERROR_PARAM_OUT_OF_RANGE;
 				value += 4;
 				break;
 			case 2:
 				if (*(const float *)value < description->minimum.real ||
 				    *(const float *)value > description->maximum.real)
-					return (int)0x804a0009;
+					return SCE_NGS_ERROR_PARAM_OUT_OF_RANGE;
 				value += 4;
 				break;
 			case 5:
 				if (*(const unsigned int *)value < description->minimum.unsignedInteger ||
 				    *(const unsigned int *)value > description->maximum.unsignedInteger)
-					return (int)0x804a0009;
+					return SCE_NGS_ERROR_PARAM_OUT_OF_RANGE;
 				value += 4;
 				break;
 			case 7:
 				if (description->minimum.signedByte > *(const signed char *)value ||
 				    description->maximum.signedByte < *(const signed char *)value)
-					return (int)0x804a0009;
+					return SCE_NGS_ERROR_PARAM_OUT_OF_RANGE;
 				++value;
 				break;
 			case 9:
 				if (description->minimum.signedShort > *(const short *)value ||
 				    description->maximum.signedShort < *(const short *)value)
-					return (int)0x804a0009;
+					return SCE_NGS_ERROR_PARAM_OUT_OF_RANGE;
 				value += 2;
 				break;
 			default:
-				return (int)0x804a0001;
+				return SCE_NGS_ERROR;
 			}
 		}
 		params = (const SceNgsParamsDescriptor *)

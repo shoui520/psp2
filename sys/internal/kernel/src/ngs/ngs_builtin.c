@@ -8,6 +8,7 @@
 #include "ngs_module_memory.h"
 #include "ngs_system.h"
 #include "ngs_rack.h"
+#include <ngs/error.h>
 
 struct NgsSynSystem;
 struct NgsModuleDefinition;
@@ -46,11 +47,11 @@ int ngsRegisterModule(uint32_t handle, struct NgsModuleDefinition *module)
 	unsigned int index;
 
 	if (system == NULL)
-		return (int)0x804a000c;
+		return SCE_NGS_ERROR_INVALID_HANDLE;
 	if (module == NULL)
-		return (int)0x804a0002;
+		return SCE_NGS_ERROR_INVALID_PARAM;
 	if (system->ModulesLinked >= system->MaxModules)
-		return (int)0x804a0006;
+		return SCE_NGS_ERROR_OUT_OF_ASSETS;
 	moduleId = module->moduleId;
 	lookup = ngsGetSystemFromHandle(handle);
 	if (lookup != NULL && (modules = lookup->modules) != NULL &&

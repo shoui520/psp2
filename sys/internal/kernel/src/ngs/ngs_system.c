@@ -170,7 +170,7 @@ int sceNgsSystemGetRequiredMemorySizeInternal(
 	    init.nSampleRate != 48000 || init.nMaxModules < 0 ||
 	    (unsigned int)((nMaxVoices = init.nMaxVoices) - 1) > 255 ||
 	    (unsigned int)((nMaxRacks = init.nMaxRacks) - 1) > 63) {
-		result = (int)0x804a0002;
+		result = SCE_NGS_ERROR_INVALID_PARAM;
 	} else {
 		result = ngsGetSystemExtraMemorySize(&extraSize);
 		if (result == 0) {

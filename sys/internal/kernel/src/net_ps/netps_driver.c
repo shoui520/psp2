@@ -5,12 +5,13 @@
 #include <net_ps/net_ps_bsd.h>
 #include <string.h>
 #include "net_ps_internal.h"
+#include <net_ps/netdrv.h>
 
 /* Name unknown; publish the driver's maximum transmission unit. */
 int sceNetPsSetDriverMtu(struct NetDriver *driver, unsigned int mtu)
 {
 	if (!driver)
-		return (int)0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	driver->context->interface->if_mtu = mtu;
 	return 0;
 }

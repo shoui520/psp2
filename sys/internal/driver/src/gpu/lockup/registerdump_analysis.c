@@ -3,6 +3,7 @@
 #include <sysmem/debug.h>
 #include "sgx543_v1.164defs.h"
 #include <gpu/gpu-mmu.h>
+#include <gpu/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/lockup/registerdump_analysis.c"
@@ -40,18 +41,18 @@ int _sceGpuRegisterDumpAnalysisGetCid(const SceGpuRegisterDump *dump,
 {
 	/* SCE inlined _sceGpuRegisterDumpAnalysisGetBank mapping. */
 	const unsigned banks[4] = { 0, 0xdeadc0de, 0xdeadc0de, 1 };
-	const int bankErrors[4] = { 0, (int)0x804c000c, (int)0x804c000c, 0 };
+	const int bankErrors[4] = { 0, SCE_GPU_ERROR_INVALID_ADDRESS, SCE_GPU_ERROR_INVALID_ADDRESS, 0 };
 	unsigned selection, bank = 0, registerOffset, coreValue, masterValue;
 	int result;
 
 	if (!cid)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	*cid = 7;
 	if (!dump)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	result = GetRegisterDumpCoreRegister(dump, &selection, EUR_CR_BIF_BANK_SET, 0);
 	if (result) {
-		result = (int)0x804c0000;
+		result = SCE_GPU_ERROR_INVALID_PARAM;
 		goto bank_error;
 	}
 	switch (requestor) {
@@ -75,7 +76,7 @@ mapped_bank:
 	case 5: /* PTLA uses bank zero. */
 		break;
 	default:
-		result = (int)0x804c0000;
+		result = SCE_GPU_ERROR_INVALID_PARAM;
 		goto bank_error;
 	}
 	if (bank == 0)
@@ -83,7 +84,7 @@ mapped_bank:
 	else if (bank == 1)
 		registerOffset = EUR_CR_BIF_BANK1;
 	else
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	result = GetRegisterDumpCoreRegister(dump, &coreValue, registerOffset, 0);
 	if (result)
 		return result;
@@ -105,7 +106,7 @@ mapped_bank:
 		*cid = (masterValue & EUR_CR_BIF_BANK0_INDEX_PTLA_MASK) >> EUR_CR_BIF_BANK0_INDEX_PTLA_SHIFT;
 		break;
 	default:
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	}
 	return 0;
 
@@ -201,11 +202,11 @@ int sceGpuRegisterDumpAnalysis(const SceGpuRegisterDump *dump,
 	int allSame = 1, faultPid, otherPid, result;
 
 	if (!dump)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!analysis)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!pid)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	*analysis = 0;
 	*pid = -1;
 	faultContexts[0] = (unsigned)-1;

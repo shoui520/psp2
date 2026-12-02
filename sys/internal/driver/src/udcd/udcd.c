@@ -8,6 +8,7 @@
 #include <sysmem/sysmem.h>
 #include <kernel/error.h>
 #include <sysmem/suspend.h>
+#include <udcd/udcd.h>
 
 struct udcdState udcdState = { 0 };
 
@@ -512,7 +513,7 @@ int udcdAssignEndpointNumbers(int bus)
 				    occupied[candidate->endpointNumber] == -1)
 					continue;
 				if (endpoint->direction != candidate->direction)
-					return 0x80243305;
+					return UDCD_ERROR_ENDPOINT_MISMATCH;
 				endpoint->endpointNumber = candidate->endpointNumber;
 				break;
 			}
@@ -527,7 +528,7 @@ int udcdAssignEndpointNumbers(int bus)
 				}
 			}
 			if (endpoint->endpointNumber == 0)
-				return 0x80243308;
+				return UDCD_ERROR_NO_ENDPOINT;
 		}
 	}
 	return 0;
@@ -704,14 +705,14 @@ int udcdBuildDeviceDescriptors(unsigned short productId, int bus)
 			descriptor = driver->descriptor_hi;
 			if (descriptor->bLength != 18 || descriptor->bDescriptorType != 1 ||
 			    !descriptor->bNumConfigurations)
-				return 0x80243301;
+				return UDCD_ERROR_INVALID_DEVICE_DESC;
 		}
 		descriptor = driver->descriptor;
 		if (descriptor->bLength != 18 || descriptor->bDescriptorType != 1 ||
 		    !descriptor->bNumConfigurations ||
 		    (descriptor->bMaxPacketSize0 != 8 && descriptor->bMaxPacketSize0 != 16 &&
 		     descriptor->bMaxPacketSize0 != 32 && descriptor->bMaxPacketSize0 != 64))
-			return 0x80243301;
+			return UDCD_ERROR_INVALID_DEVICE_DESC;
 		if (!driverCount || descriptor->bcdUSB < usbVersion)
 			usbVersion = descriptor->bcdUSB;
 		if (!driverCount || descriptor->bMaxPacketSize0 < packetSize)
@@ -805,11 +806,11 @@ int udcdBuildDeviceDescriptors(unsigned short productId, int bus)
 	sceKernelDcacheCleanRange(state->fullSpeedDevice, 0x1000);
 	state->fullSpeedConfiguration = udcdBuildConfiguration(1, stringCounts, bus);
 	if (!state->fullSpeedConfiguration)
-		return 0x80243302;
+		return UDCD_ERROR_BUILD_CONFIG_FAILED;
 	if (!state->highSpeedDevice)
 		return 0;
 	state->highSpeedConfiguration = udcdBuildConfiguration(2, stringCounts, bus);
-	return state->highSpeedConfiguration ? 0 : 0x80243302;
+	return state->highSpeedConfiguration ? 0 : UDCD_ERROR_BUILD_CONFIG_FAILED;
 }
 
 static inline __attribute__((always_inline)) void udcdInitializeControlTransfer(
@@ -1040,19 +1041,19 @@ int udcdValidateRequests(SceUdcdDeviceRequest *request, int bus)
 	    state->connectionState == SCE_UDCD_STATUS_CONNECTION_SUSPENDED || state->suspendState == UDCD_BUS_SUSPENDED)
 		return SCE_UDCD_ERROR_BUS_DRIVER_NOT_STARTED;
 	if (state->requestBlocked == 1)
-		return 0x80243408;
+		return UDCD_ERROR_REQUEST_BLOCKED;
 	if (!request)
-		return 0x80243400;
+		return UDCD_ERROR_INVALID_REQUEST;
 	if (!request->endpoint)
-		return 0x80243401;
+		return UDCD_ERROR_INVALID_ENDPOINT;
 	endpointNumber = request->endpoint->endpointNumber;
 	if (!endpointNumber && request->next)
-		return 0x80243402;
+		return UDCD_ERROR_CHAINED_EP0;
 	do {
 		if ((unsigned int)request->returnCode > 1)
 			return SCE_UDCD_ERROR_INVALID_ARGUMENT;
 		if (!request->size && request->isControlRequest == 1)
-			return 0x80243405;
+			return UDCD_ERROR_EMPTY_CONTROL_REQ;
 		if (endpointNumber) {
 			if (!(request->attributes & SCE_UDCD_DEVICE_REQUEST_ATTR_PHYCONT)) {
 				virtualRange.addr = (uintptr_t)request->data;
@@ -1063,13 +1064,13 @@ int udcdValidateRequests(SceUdcdDeviceRequest *request, int bus)
 				vector.total = 0;
 				vector.pRanges = &physicalRange;
 				if (sceKernelVARangeToPAVector(&virtualRange, &vector) < 0)
-					return 0x80243407;
+					return UDCD_ERROR_INVALID_ADDRESS;
 				if (vector.total > 1)
-					return 0x80243404;
+					return UDCD_ERROR_NON_CONTIGUOUS;
 				request->physicalAddress = (void *)(uintptr_t)vector.pRanges->addr;
 			} else {
 				if (sceKernelVAtoPA(request->data, &physicalAddress) < 0)
-					return 0x80243407;
+					return UDCD_ERROR_INVALID_ADDRESS;
 				request->physicalAddress = (void *)physicalAddress;
 			}
 		}
@@ -1077,7 +1078,7 @@ int udcdValidateRequests(SceUdcdDeviceRequest *request, int bus)
 		if (!request)
 			return 0;
 	} while (request->endpoint->endpointNumber == endpointNumber);
-	return 0x80243403;
+	return UDCD_ERROR_MIXED_ENDPOINTS;
 }
 
 /* Original names unknown. Read and write the activation gate under the bus lock. */
@@ -1258,7 +1259,7 @@ int udcdSerializeConfiguration(const SceUdcdConfigDescriptor *config,
 			cursor = (unsigned char *)(wireInterface + 1);
 			if (interface->extraLength) {
 				if ((unsigned int)interface->extraLength > 0xfffe)
-					return 0x80243304;
+					return UDCD_ERROR_EXTRA_DESC_TOO_LARGE;
 				cursor = memcpy(cursor, interface->extra,
 						interface->extraLength);
 				cursor += interface->extraLength;
@@ -1303,22 +1304,22 @@ int udcdValidateDriverDescriptors(const SceUdcdDriver *driver)
 	int index;
 
 	if (!device)
-		return 0x80243306;
+		return UDCD_ERROR_MISSING_DESCRIPTOR;
 	config = driver->configuration;
 	if (!config)
-		return 0x80243306;
+		return UDCD_ERROR_MISSING_DESCRIPTOR;
 	packetSize = device->bMaxPacketSize0;
 	if (packetSize != 8 && packetSize != 16 && packetSize != 32 &&
 	    packetSize != 64)
-		return 0x80243301;
+		return UDCD_ERROR_INVALID_DEVICE_DESC;
 	if (!config->configDescriptors || !config->settings)
-		return 0x80243306;
+		return UDCD_ERROR_MISSING_DESCRIPTOR;
 	for (index = 0; index < config->configDescriptors->bNumInterfaces; index++) {
 		if ((int)config->settings[index].numDescriptors > 2)
-			return 0x80243303;
+			return UDCD_ERROR_INVALID_INTERFACE;
 	}
 	if (!config->interfaceDescriptors)
-		return 0x80243306;
+		return UDCD_ERROR_MISSING_DESCRIPTOR;
 	endpoint = config->endpointDescriptors;
 	if (endpoint) {
 		for (; endpoint->bLength; endpoint++) {
@@ -1326,33 +1327,33 @@ int udcdValidateDriverDescriptors(const SceUdcdDriver *driver)
 			transferType = endpoint->bmAttributes & 3;
 			if (transferType == 1) {
 				if (packetSize > 1023)
-					return 0x80243305;
+					return UDCD_ERROR_ENDPOINT_MISMATCH;
 			} else if (transferType == 3) {
 				if (packetSize > 64)
-					return 0x80243305;
+					return UDCD_ERROR_ENDPOINT_MISMATCH;
 			} else if (packetSize != 8 && packetSize != 16 &&
 				   packetSize != 32 && packetSize != 64) {
-				return 0x80243305;
+				return UDCD_ERROR_ENDPOINT_MISMATCH;
 			}
 		}
 	}
 	if (!driver->descriptor_hi)
-		return driver->configuration_hi ? 0x80243306 : 0;
+		return driver->configuration_hi ? UDCD_ERROR_MISSING_DESCRIPTOR : 0;
 	config = driver->configuration_hi;
 	if (!config)
-		return 0x80243306;
+		return UDCD_ERROR_MISSING_DESCRIPTOR;
 	if (device->bcdUSB < 0x200)
 		return 0;
 	if (driver->descriptor_hi->bMaxPacketSize0 != 64)
-		return 0x80243301;
+		return UDCD_ERROR_INVALID_DEVICE_DESC;
 	if (!config->configDescriptors || !config->settings)
-		return 0x80243306;
+		return UDCD_ERROR_MISSING_DESCRIPTOR;
 	for (index = 0; index < config->configDescriptors->bNumInterfaces; index++) {
 		if ((int)config->settings[index].numDescriptors > 2)
-			return 0x80243303;
+			return UDCD_ERROR_INVALID_INTERFACE;
 	}
 	if (!config->interfaceDescriptors)
-		return 0x80243306;
+		return UDCD_ERROR_MISSING_DESCRIPTOR;
 	endpoint = config->endpointDescriptors;
 	if (endpoint) {
 		for (; endpoint->bLength; endpoint++) {
@@ -1360,12 +1361,12 @@ int udcdValidateDriverDescriptors(const SceUdcdDriver *driver)
 			transferType = endpoint->bmAttributes & 3;
 			if (transferType == 2) {
 				if (packetSize != 512)
-					return 0x80243305;
+					return UDCD_ERROR_ENDPOINT_MISMATCH;
 			} else if (transferType == 1 || transferType == 3) {
 				if (packetSize > 1024)
-					return 0x80243305;
+					return UDCD_ERROR_ENDPOINT_MISMATCH;
 			} else if (packetSize != 64) {
-				return 0x80243305;
+				return UDCD_ERROR_ENDPOINT_MISMATCH;
 			}
 		}
 	}
@@ -1690,7 +1691,7 @@ int SceUdcdForDriver_38787672(SceUdcdEndpoint *endpoint)
 	int result;
 
 	if (!endpoint)
-		return 0x80243401;
+		return UDCD_ERROR_INVALID_ENDPOINT;
 	status = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
 	if (state->controllerState == UDCD_CONTROLLER_STARTED)
 		result = udcdDrainEndpointRequests(endpoint->endpointNumber, &status, 2);
@@ -1713,9 +1714,9 @@ static inline __attribute__((always_inline)) int udcdUnlinkRequest(
 	if (state->controllerState != UDCD_CONTROLLER_STARTED)
 		return SCE_UDCD_ERROR_BUS_DRIVER_NOT_STARTED;
 	if (!request)
-		return 0x80243400;
+		return UDCD_ERROR_INVALID_REQUEST;
 	if (!request->endpoint)
-		return 0x80243401;
+		return UDCD_ERROR_INVALID_ENDPOINT;
 	number = request->endpoint->endpointNumber;
 	endpoint = &state->endpoints[number];
 	previous = endpoint->requestHead;
@@ -1863,7 +1864,7 @@ int udcdSetInterfaceSetting(unsigned int number, int alternate,
 			return 0;
 		}
 	}
-	return 0x80243fff;
+	return UDCD_ERROR_NO_THREAD;
 }
 
 /* Original name unknown. Initialize every interface to alternate zero. */
@@ -1913,14 +1914,14 @@ static inline __attribute__((always_inline)) int udcdActivateBusImpl(
 		goto unlock;
 	}
 	if (policy > 1) {
-		result = 0x80243300;
+		result = UDCD_ERROR_INVALID_POLICY;
 		goto unlock;
 	}
 	state->busPowered = policy;
 	if (state->drivers->link) {
 		for (driver = state->drivers; driver; driver = driver->link) {
 			if (driver->descriptor->bDeviceClass) {
-				result = 0x80243301;
+				result = UDCD_ERROR_INVALID_DEVICE_DESC;
 				goto unlock;
 			}
 		}
@@ -1937,7 +1938,7 @@ static inline __attribute__((always_inline)) int udcdActivateBusImpl(
 	}
 	for (driver = state->drivers; driver; driver = driver->link)
 		driver->interface->interfaceNumber = -1;
-	result = 0x80243303;
+	result = UDCD_ERROR_INVALID_INTERFACE;
 	for (driver = state->drivers; driver; driver = driver->link) {
 		interface = driver->interface;
 		if (interface->expectNumber == -1)
@@ -2392,11 +2393,11 @@ static inline __attribute__((always_inline)) int udcdChangeEndpointState(
 
 	status = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
 	if (!endpoint) {
-		result = 0x80243401;
+		result = UDCD_ERROR_INVALID_ENDPOINT;
 	} else {
 		number = endpoint->endpointNumber;
 		if (!number) {
-			result = 0x80243402;
+			result = UDCD_ERROR_CHAINED_EP0;
 		} else if (state->controllerState == UDCD_CONTROLLER_STARTED && state->cableState == SCE_UDCD_STATUS_CABLE_CONNECTED &&
 			   state->connectionState != SCE_UDCD_STATUS_CONNECTION_SUSPENDED) {
 			if (stall)
@@ -2447,7 +2448,7 @@ int SceUdcdForDriver_B1C2EA5A(SceUdcdEndpoint *endpoint, int bus)
 	if (bus != 1 && bus != 2)
 		return SCE_UDCD_ERROR_ARGUMENT_EXCEEDED_LIMIT;
 	if (!endpoint)
-		return 0x80243401;
+		return UDCD_ERROR_INVALID_ENDPOINT;
 	state = &udcdState.buses[bus];
 	status = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
 	if (state->controllerState == UDCD_CONTROLLER_STARTED)

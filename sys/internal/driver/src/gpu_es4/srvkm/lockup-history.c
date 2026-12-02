@@ -5,6 +5,7 @@
 #include <sysmem/sysmem.h>
 #include <threadmgr/threadmgr.h>
 #include <sysmem/sysclib.h>
+#include <gpu/sce_ddk_port.h>
 
 /* Kernel NID FE39AEAC is not the four-argument Annex K SDK routine.
  * Native Sysmem consumes destination/source/limit and returns destination.
@@ -131,7 +132,7 @@ unsigned SceGpuEs4ForDriver_8A3929D2(void *destination, unsigned size)
 		}
 	}
 	if (!destination)
-		return 0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	memset(destination, 0, size);
 	memcpy(destination, orderedLockupHistory, size);
 	return 0;

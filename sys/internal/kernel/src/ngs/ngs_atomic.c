@@ -7,6 +7,7 @@
 
 #include "ngs_platform.h"
 #include "ngs_cache.h"
+#include <ngs/error.h>
 
 int ngsAtomicSet(int *value, int replacement, int expected)
 {
@@ -17,7 +18,7 @@ int ngsLockSystemMutex(NgsPlatformContext *context)
 {
 	if (lockFastMutex(
 	    (SceKernelFastMutex *)&context->systemMutex) != 0)
-		return (int)0x804a0001;
+		return SCE_NGS_ERROR;
 	return 0;
 }
 
@@ -45,14 +46,14 @@ int ngsLockVoice(NgsPlatformContext *context)
 			break;
 		sceKernelDelayThread(100);
 	}
-	return (int)0x804a0008;
+	return SCE_NGS_ERROR_RESOURCE_LOCKED;
 }
 
 int ngsUnlockVoice(NgsPlatformContext *context)
 {
 	if (sceKernelAtomicCompareAndSet32(&context->voiceLock, 1, 0) == 1)
 		return 0;
-	return (int)0x804a0001;
+	return SCE_NGS_ERROR;
 }
 
 int ngsLockUpdate(NgsPlatformContext *context)
@@ -68,14 +69,14 @@ int ngsLockUpdate(NgsPlatformContext *context)
 			break;
 		sceKernelDelayThread(100);
 	}
-	return (int)0x804a0008;
+	return SCE_NGS_ERROR_RESOURCE_LOCKED;
 }
 
 int ngsUnlockUpdate(NgsPlatformContext *context)
 {
 	if (sceKernelAtomicCompareAndSet32(&context->updateLock, 1, 0) == 1)
 		return 0;
-	return (int)0x804a0001;
+	return SCE_NGS_ERROR;
 }
 
 int ngsLockSystem(NgsPlatformContext *context)
@@ -91,20 +92,20 @@ int ngsLockSystem(NgsPlatformContext *context)
 			break;
 		sceKernelDelayThread(100);
 	}
-	return (int)0x804a0008;
+	return SCE_NGS_ERROR_RESOURCE_LOCKED;
 }
 
 int ngsUnlockSystem(NgsPlatformContext *context)
 {
 	if (sceKernelAtomicCompareAndSet32(&context->systemLock, 1, 0) == 1)
 		return 0;
-	return (int)0x804a0001;
+	return SCE_NGS_ERROR;
 }
 
 int ngsTryLockSystem(NgsPlatformContext *context)
 {
 	if (sceKernelAtomicCompareAndSet32(&context->systemLock, 0, 1) != 0)
-		return (int)0x804a0001;
+		return SCE_NGS_ERROR;
 	return 0;
 }
 
@@ -121,14 +122,14 @@ int ngsLockParams(NgsPlatformContext *context)
 			break;
 		sceKernelDelayThread(100);
 	}
-	return (int)0x804a0008;
+	return SCE_NGS_ERROR_RESOURCE_LOCKED;
 }
 
 int ngsUnlockParams(NgsPlatformContext *context)
 {
 	if (sceKernelAtomicCompareAndSet32(&context->paramsLock, 1, 0) == 1)
 		return 0;
-	return (int)0x804a0001;
+	return SCE_NGS_ERROR;
 }
 
 int ngsLockCodec(NgsPlatformContext *context)
@@ -167,7 +168,7 @@ int ngsUnlockProcess(NgsProcessStorage *storage)
 {
 	if (sceKernelAtomicCompareAndSet32(&storage->processLock, 1, 0) == 1)
 		return 0;
-	return (int)0x804a0001;
+	return SCE_NGS_ERROR;
 }
 
 int ngsLockTransfer(NgsPlatformContext *context)
@@ -186,7 +187,7 @@ int ngsUnlockTransfer(NgsPlatformContext *context)
 {
 	if (sceKernelAtomicCompareAndSet32(&context->transferLock, 1, 0) == 1)
 		return 0;
-	return (int)0x804a0001;
+	return SCE_NGS_ERROR;
 }
 
 extern void ngsCleanDcacheRange(void *address, int size);

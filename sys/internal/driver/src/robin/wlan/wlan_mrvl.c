@@ -3,6 +3,7 @@
 #include "../../wlanbt/wlan_util.h"
 #include <net/ether.h>
 #include <string.h>
+#include <net_ps/netdrv.h>
 
 typedef struct SceWlanBtRobinWlanMulticastRequest {
 	uint8_t action[2];
@@ -738,7 +739,7 @@ int robinWlanRequestSetup(SceWlanBtRobinWlanContext *context,
 	SceWlanBtRobinWlanCommand *command = robinWlanAllocateCommand(context, 47);
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	command->callback = callback;
 	return robinWlanSubmitCommand(context, command, 3, 47);
 }
@@ -746,7 +747,7 @@ int robinWlanRequestSetup(SceWlanBtRobinWlanContext *context,
 int robinWlanValidateSetupResponse(const void *response, int responseSize)
 {
 	(void)response;
-	return responseSize == 47 ? 0 : 0x80418001;
+	return responseSize == 47 ? 0 : SCE_NET_DRV_ERROR_FAILED;
 }
 
 int robinWlanSetMulticastAddresses(SceWlanBtRobinWlanContext *context,
@@ -757,7 +758,7 @@ int robinWlanSetMulticastAddresses(SceWlanBtRobinWlanContext *context,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	request->count[0] = count;
 	request->action[0] = 1;
@@ -779,9 +780,9 @@ int robinWlanReadSetting(SceWlanBtRobinWlanContext *context, uint16_t settingId,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	if (size > 128)
-		result = 0x80418001;
+		result = SCE_NET_DRV_ERROR_FAILED;
 	else {
 		request = command->requestPayload;
 		request->settingId[1] = settingId >> 8;
@@ -808,7 +809,7 @@ int robinWlanWriteSetting(SceWlanBtRobinWlanContext *context, uint16_t settingId
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = NULL;
 	request->action[1] = 0;
@@ -837,7 +838,7 @@ int robinWlanRequestDeauthentication(SceWlanBtRobinWlanContext *context,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	command->callback = callback;
 	request = command->requestPayload;
 	__builtin_memcpy(request->bssid, &context->bss.bssid, sizeof(request->bssid));
@@ -856,7 +857,7 @@ int robinWlanDeauthenticate(SceWlanBtRobinWlanContext *context)
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = NULL;
 	__builtin_memcpy(request->bssid, &context->bss.bssid, sizeof(request->bssid));
@@ -878,7 +879,7 @@ int robinWlanSetControl(SceWlanBtRobinWlanContext *context, uint16_t control)
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = NULL;
 	request->control[0] = control;
@@ -909,17 +910,17 @@ int robinWlanRequestStartAdhoc(SceWlanBtRobinWlanContext *context,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	ssidSize = configuration->bss.ssidSize;
 	command->callback = callback;
 	request = command->requestPayload;
 	if (ssidSize > 32)
-		return 0x80418001;
+		return SCE_NET_DRV_ERROR_FAILED;
 	if (configuration->security.securityMode)
-		return 0x80418006;
+		return SCE_NET_DRV_ERROR_NOT_SUPPORTED;
 	memcpy(request->ssid, configuration->bss.ssid, ssidSize);
 	if (configuration->bss.bssMode != 2)
-		return 0x80418001;
+		return SCE_NET_DRV_ERROR_FAILED;
 	request->bssType = 2;
 	request->beaconInterval[0] = configuration->bss.beaconInterval;
 	request->beaconInterval[1] = configuration->bss.beaconInterval >> 8;
@@ -946,7 +947,7 @@ int robinWlanRequestStartAdhoc(SceWlanBtRobinWlanContext *context,
 		       gWlanAdhocHighRates, sizeof(gWlanAdhocHighRates));
 		ht = (WlanHtCapabilitiesParameter *)parameter;
 		if ((uintptr_t)(ht + 1) > end)
-			return 0x80418005;
+			return SCE_NET_DRV_ERROR_INVALID_PARAM;
 		ht->header.type[0] = 45;
 		ht->header.type[1] = 0;
 		ht->header.size[0] = 26;
@@ -964,7 +965,7 @@ int robinWlanRequestStartAdhoc(SceWlanBtRobinWlanContext *context,
 		ht->antennaSelection = 0;
 		operation = (WlanHtOperationParameter *)(ht + 1);
 		if ((uintptr_t)(operation + 1) > end)
-			return 0x80418005;
+			return SCE_NET_DRV_ERROR_INVALID_PARAM;
 		operation->header.type[0] = 61;
 		operation->header.type[1] = 0;
 		operation->header.size[0] = 22;
@@ -977,7 +978,7 @@ int robinWlanRequestStartAdhoc(SceWlanBtRobinWlanContext *context,
 	}
 	channel = (SceWlanBtRobinWlanScanChannelParameter *)parameter;
 	if ((uintptr_t)&channel->channels[1] > end)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	channel->header.type[0] = 1;
 	channel->header.type[1] = 1;
 	channel->header.size[0] = 7;
@@ -993,7 +994,7 @@ int robinWlanRequestStartAdhoc(SceWlanBtRobinWlanContext *context,
 	if (!configuration->security.securityMode) {
 		security = (SceWlanBtRobinWlanTlvHeader *)parameter;
 		if ((uintptr_t)(security + 1) + 1 > end)
-			return 0x80418005;
+			return SCE_NET_DRV_ERROR_INVALID_PARAM;
 		security->type[0] = 0xc0;
 		security->type[1] = 1;
 		security->size[0] = 1;
@@ -1023,7 +1024,7 @@ int robinWlanStartAdhoc(SceWlanBtRobinWlanContext *context,
 				result = 0;
 				configuration->bss.bssid = response->bssid;
 			} else {
-				result = 0x80418001;
+				result = SCE_NET_DRV_ERROR_FAILED;
 			}
 			goto release;
 		}
@@ -1051,20 +1052,20 @@ int robinWlanJoinAdhoc(SceWlanBtRobinWlanContext *context,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	if (configuration->bss.ssidSize > 32) {
-		result = 0x80418001;
+		result = SCE_NET_DRV_ERROR_FAILED;
 		goto out;
 	}
 	if (configuration->security.securityMode) {
-		result = 0x80418006;
+		result = SCE_NET_DRV_ERROR_NOT_SUPPORTED;
 		goto out;
 	}
 	request->bssid = configuration->bss.bssid;
 	memcpy(request->ssid, configuration->bss.ssid, configuration->bss.ssidSize);
 	if (configuration->bss.bssMode != 2) {
-		result = 0x80418001;
+		result = SCE_NET_DRV_ERROR_FAILED;
 		goto out;
 	}
 	request->bssType = 2;
@@ -1152,7 +1153,7 @@ out:
 	robinWlanReleaseCommand(context, command);
 	return result;
 noSpace:
-	result = 0x80418005;
+	result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 	goto out;
 }
 
@@ -1165,7 +1166,7 @@ int robinWlanRequestStopAdhoc(SceWlanBtRobinWlanContext *context,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	command->callback = callback;
 	result = robinWlanSubmitCommand(context, command, 64, 0);
 	if (result >= 0)
@@ -1179,7 +1180,7 @@ int robinWlanStopAdhoc(SceWlanBtRobinWlanContext *context)
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	command->callback = NULL;
 	result = robinWlanSubmitCommand(context, command, 64, 0);
 	if (result >= 0) {
@@ -1199,7 +1200,7 @@ int robinWlanRequestMacAddress(SceWlanBtRobinWlanContext *context,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->action[0] = 0;
@@ -1216,7 +1217,7 @@ int robinWlanReadMacAddressResponse(SceWlanBtRobinWlanCommand *command,
 	const SceWlanBtRobinWlanMacAddressMessage *response;
 
 	if (command->responseSize != 8)
-		return 0x80418001;
+		return SCE_NET_DRV_ERROR_FAILED;
 	response = command->responsePayload;
 	*address = response->address;
 	return 0;
@@ -1231,7 +1232,7 @@ int robinWlanGetMacAddress(SceWlanBtRobinWlanContext *context,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = NULL;
 	request->action[0] = 0;
@@ -1241,7 +1242,7 @@ int robinWlanGetMacAddress(SceWlanBtRobinWlanContext *context,
 		result = robinWlanWaitCommand(context, command);
 		if (result >= 0) {
 			if (command->responseSize != 8) {
-				result = 0x80418001;
+				result = SCE_NET_DRV_ERROR_FAILED;
 			} else {
 				response = command->responsePayload;
 				result = 0;
@@ -1265,13 +1266,13 @@ int robinWlanSetWepKeys(SceWlanBtRobinWlanContext *context,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	request->action[0] = 1;
 	request->action[1] = 0;
 	defaultKey = security->defaultKey;
 	if (defaultKey > 3) {
-		result = 0x80418001;
+		result = SCE_NET_DRV_ERROR_FAILED;
 		goto out;
 	}
 	if (security->wepCipher == 1)
@@ -1279,7 +1280,7 @@ int robinWlanSetWepKeys(SceWlanBtRobinWlanContext *context,
 	else if (security->wepCipher == 2)
 		keySize = 13;
 	else {
-		result = 0x80418001;
+		result = SCE_NET_DRV_ERROR_FAILED;
 		goto out;
 	}
 	parameterSize = sizeof(*parameter) + keySize;
@@ -1288,7 +1289,7 @@ int robinWlanSetWepKeys(SceWlanBtRobinWlanContext *context,
 	for (index = 0; index < 4; index++) {
 		parameter = (SceWlanBtRobinWlanWepKeyParameter *)current;
 		if ((uintptr_t)(current + parameterSize) > end) {
-			result = 0x80418005;
+			result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		parameter->header.type[0] = 0;
@@ -1335,7 +1336,7 @@ int robinWlanRequestBackgroundScan(
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->enabled = enabled;
@@ -1356,9 +1357,9 @@ int robinWlanRequestBackgroundScan(
 				(SceWlanBtRobinWlanScanSsidParameter *)current;
 
 			if (size > 32)
-				return 0x80418001;
+				return SCE_NET_DRV_ERROR_FAILED;
 			if (end < (uintptr_t)(parameter + 1) + size)
-				return 0x80418005;
+				return SCE_NET_DRV_ERROR_INVALID_PARAM;
 			parameter->header.type[0] = 0;
 			++ssidTotal;
 			parameter->header.type[1] = 0;
@@ -1382,10 +1383,10 @@ int robinWlanRequestBackgroundScan(
 			unsigned int payloadSize = size + 1;
 
 			if (size > 32)
-				return 0x80418001;
+				return SCE_NET_DRV_ERROR_FAILED;
 			if (payloadSize >= 0x10000 ||
 			    end < (uintptr_t)(parameter + 1) + size)
-				return 0x80418005;
+				return SCE_NET_DRV_ERROR_INVALID_PARAM;
 			parameter->header.type[0] = 18;
 			parameter->header.type[1] = 1;
 			++count;
@@ -1417,7 +1418,7 @@ int robinWlanRequestBackgroundScan(
 	channelParameter = (SceWlanBtRobinWlanScanChannelParameter *)current;
 	size = sizeof(SceWlanBtRobinWlanScanChannel) * channelCount;
 	if (size >= 0x10000 || end < (uintptr_t)(channelParameter + 1) + size)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	channelParameter->header.size[0] = size;
 	channelParameter->header.type[0] = 1;
 	channelParameter->header.type[1] = 1;
@@ -1443,7 +1444,7 @@ int robinWlanRequestBackgroundScan(
 	startParameter = (SceWlanBtRobinWlanScanStartParameter *)
 		(channelParameter->channels + channelCount);
 	if (end < (uintptr_t)(startParameter + 1))
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	startParameter->header.type[0] = 30;
 	startParameter->header.type[1] = 1;
 	startParameter->header.size[0] = 2;
@@ -1487,7 +1488,7 @@ int robinWlanRequestBackgroundScanQuery(SceWlanBtRobinWlanContext *context,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->flush = 1;
@@ -1506,7 +1507,7 @@ int robinWlanSubscribeEvents(SceWlanBtRobinWlanContext *context,
 	SceWlanBtRobinWlanEventParameter *parameter;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->events[0] = 9;
@@ -1515,7 +1516,7 @@ int robinWlanSubscribeEvents(SceWlanBtRobinWlanContext *context,
 	request->events[1] = 0;
 	parameter = (SceWlanBtRobinWlanEventParameter *)request->parameters;
 	if ((uintptr_t)(request + 1) < (uintptr_t)(parameter + 1))
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	parameter->type[1] = 1;
 	parameter->type[0] = 4;
 	parameter->size[0] = 2;
@@ -1535,7 +1536,7 @@ int robinWlanRequestIbssCoalescing(SceWlanBtRobinWlanContext *context, int enabl
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->action[0] = 1;
@@ -1560,7 +1561,7 @@ int robinWlanSetIbssCoalescing(SceWlanBtRobinWlanContext *context, int enabled)
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = NULL;
 	request->action[1] = 0;
@@ -1589,7 +1590,7 @@ int robinWlanReadMemory(SceWlanBtRobinWlanContext *context, uint32_t address,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	request->address[0] = address;
 	request->action[0] = 0;
@@ -1617,7 +1618,7 @@ int robinWlanWriteMemory(SceWlanBtRobinWlanContext *context, uint32_t address,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	request->address[1] = address >> 8;
 	request->address[2] = address >> 16;
@@ -1642,7 +1643,7 @@ int robinWlanSetInactivityTimeout(SceWlanBtRobinWlanContext *context,
 	SceWlanBtRobinWlanInactivityTimeoutRequest *request;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->timeoutUnit[0] = 1000 & 0xff;
@@ -1667,7 +1668,7 @@ int robinWlanSetSdioPullControl(
 	SceWlanBtRobinWlanSdioPullControlRequest *request;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->pullUpDelay[0] = pullUpDelay;
@@ -1690,7 +1691,7 @@ int robinWlanSetMacFilter(
 	SceWlanBtRobinWlanMacFilterRequest *request;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->criteria[0] = 11;
@@ -1718,7 +1719,7 @@ int robinWlanRequestRssi(
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->action[0] = 0;
@@ -1736,7 +1737,7 @@ int robinWlanReadRssiResponse(SceWlanBtRobinWlanCommand *command, WlanSignalInfo
 	int magnitude;
 
 	if (command->responseSize != sizeof(*response))
-		return 0x80418001;
+		return SCE_NET_DRV_ERROR_FAILED;
 	response = command->responsePayload;
 	rssi = (uint16_t)response->averageBeaconRssi[0] |
 		(uint16_t)response->averageBeaconRssi[1] << 8;
@@ -1763,7 +1764,7 @@ int robinWlanGetRssi(SceWlanBtRobinWlanContext *context, WlanSignalInfo *output)
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = NULL;
 	request->action[0] = 0;
@@ -1775,7 +1776,7 @@ int robinWlanGetRssi(SceWlanBtRobinWlanContext *context, WlanSignalInfo *output)
 	if (result < 0)
 		goto out;
 	if (command->responseSize != sizeof(*response)) {
-		result = 0x80418001;
+		result = SCE_NET_DRV_ERROR_FAILED;
 		goto out;
 	}
 	response = command->responsePayload;
@@ -1805,7 +1806,7 @@ int robinWlanRequestFunctionInitialize(
 	SceWlanBtRobinWlanCommand *command = robinWlanAllocateCommand(context, 0);
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	command->callback = callback;
 	return robinWlanSubmitCommand(context, command, 169, 0);
 }
@@ -1817,7 +1818,7 @@ int robinWlanRequestFunctionShutdown(
 	SceWlanBtRobinWlanCommand *command = robinWlanAllocateCommand(context, 0);
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	command->callback = callback;
 	return robinWlanSubmitCommand(context, command, 170, 0);
 }
@@ -1836,7 +1837,7 @@ int robinWlanSetPasswordKey(SceWlanBtRobinWlanContext *context,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	request->action[0] = 1;
 	request->action[1] = 0;
@@ -1844,13 +1845,13 @@ int robinWlanSetPasswordKey(SceWlanBtRobinWlanContext *context,
 	request->cacheResult[1] = 0;
 	ssidSize = descriptor->ssidSize;
 	if (ssidSize > 32) {
-		result = 0x80418001;
+		result = SCE_NET_DRV_ERROR_FAILED;
 		goto out;
 	}
 	ssid = (SceWlanBtRobinWlanScanSsidParameter *)request->parameters;
 	end = (uintptr_t)(request + 1);
 	if ((uintptr_t)(ssid->ssid + ssidSize) > end) {
-		result = 0x80418005;
+		result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	ssid->header.type[0] = 0;
@@ -1863,7 +1864,7 @@ int robinWlanSetPasswordKey(SceWlanBtRobinWlanContext *context,
 		wlanDerivePasswordKey(security->secret, descriptor->ssid,
 				     descriptor->ssidSize, output);
 		if ((uintptr_t)(parameter + 1) > end) {
-			result = 0x80418005;
+			result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		parameter->header.type[0] = 0x44;
@@ -1873,7 +1874,7 @@ int robinWlanSetPasswordKey(SceWlanBtRobinWlanContext *context,
 		memcpy(parameter->key, output, sizeof(parameter->key));
 	} else if (security->secretType == 2) {
 		if ((uintptr_t)(parameter + 1) > end) {
-			result = 0x80418005;
+			result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		parameter->header.type[0] = 0x44;
@@ -1882,7 +1883,7 @@ int robinWlanSetPasswordKey(SceWlanBtRobinWlanContext *context,
 		parameter->header.size[1] = 0;
 		memcpy(parameter->key, security->secret, sizeof(parameter->key));
 	} else {
-		result = 0x80418001;
+		result = SCE_NET_DRV_ERROR_FAILED;
 		goto out;
 	}
 	result = robinWlanSubmitAndWaitCommand(context, command, 0xc4,
@@ -1920,7 +1921,7 @@ int mrvlExecAssociate(SceWlanBtRobinWlanContext *context,
 	unsigned int i;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	end = (uintptr_t)(request + 1);
 	if (descriptor->ssidSize > 32)
@@ -2160,28 +2161,28 @@ int mrvlExecAssociate(SceWlanBtRobinWlanContext *context,
 	case 0xfffc:
 		status = response->status[0] | response->status[1] << 8;
 		if (status == 1)
-			result = 0x80411604;
+			result = SCE_WLAN_ERROR_ASSOC_STATUS_1;
 		else if (status == 2)
-			result = 0x80411605;
+			result = SCE_WLAN_ERROR_ASSOC_STATUS_2;
 		else
-			result = 0x8041160b;
+			result = SCE_WLAN_ERROR_ASSOC_FAILED;
 		break;
 	case 0xfffd:
-		result = 0x80411603;
+		result = SCE_WLAN_ERROR_ASSOC_AUTH_TIMEOUT;
 		break;
 	case 0xfffe:
-		result = 0x8041160a;
+		result = SCE_WLAN_ERROR_ASSOC_NO_RESPONSE;
 		break;
 	case 0xffff:
-		result = 0x80411609;
+		result = SCE_WLAN_ERROR_ASSOC_TIMEOUT;
 		break;
 	default:
 		status = response->status[0] | response->status[1] << 8;
 		if (status) {
 			if (status - 12 <= 1)
-				result = 0x80411602;
+				result = SCE_WLAN_ERROR_ASSOC_REJECTED;
 			else
-				result = 0x8041160c;
+				result = SCE_WLAN_ERROR_ASSOC_ERROR;
 		} else {
 			result = 0;
 			*htEnabled = highThroughput;
@@ -2190,10 +2191,10 @@ int mrvlExecAssociate(SceWlanBtRobinWlanContext *context,
 	}
 	goto out;
 invalid:
-	result = 0x80418001;
+	result = SCE_NET_DRV_ERROR_FAILED;
 	goto out;
 noSpace:
-	result = 0x80418005;
+	result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 out:
 	robinWlanReleaseCommand(context, command);
 	return result;
@@ -2213,7 +2214,7 @@ int robinWlanRequestAddBlockAck(
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	token = gBlockAckDialogToken;
 	command->callback = callback;
 	nextToken = token + 1;
@@ -2255,7 +2256,7 @@ int robinWlanSetHtTransmit(SceWlanBtRobinWlanContext *context,
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	request->capabilities[1] = capabilities >> 8;
 	request->information[1] = information >> 8;
@@ -2277,7 +2278,7 @@ int robinWlanRequestDeleteBlockAck(
 	SceWlanBtRobinWlanDeleteBlockAckMessage *request;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->result = result;
@@ -2297,7 +2298,7 @@ int robinWlanSetTransmitBuffer(
 	SceWlanBtRobinWlanTransmitBufferRequest *request;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->size[1] = size >> 8;
@@ -2317,7 +2318,7 @@ int robinWlanSetAmsduAggregation(
 	SceWlanBtRobinWlanAmsduRequest *request;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->action[0] = 1;
@@ -2345,7 +2346,7 @@ int robinWlanRequestCoexistence(
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->action[0] = 1;
@@ -2353,7 +2354,7 @@ int robinWlanRequestCoexistence(
 	parameter = (SceWlanBtRobinWlanCoexistenceParameter *)request->parameters;
 	if ((uintptr_t)request + sizeof(*request) <
 	    (uintptr_t)parameter + sizeof(*parameter))
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	parameter->header.type[0] = 96;
 	parameter->header.size[0] = sizeof(parameter->mode);
 	parameter->header.type[1] = 1;
@@ -2379,7 +2380,7 @@ int robinWlanSetTransmitRate(SceWlanBtRobinWlanContext *context, unsigned int ra
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	request->action[0] = 1;
 	parameters = request->parameters;
@@ -2409,7 +2410,7 @@ int robinWlanSetTransmitRate(SceWlanBtRobinWlanContext *context, unsigned int ra
 	case 18: dsssRates = 0; htRates.rates[0] = 64; break;
 	case 19: dsssRates = 0; htRates.rates[0] = 128; break;
 	case 44:
-		result = 0x80418006;
+		result = SCE_NET_DRV_ERROR_NOT_SUPPORTED;
 		goto release;
 	case 256:
 		htRates = (SceWlanBtRobinWlanHtRateBitmap) {
@@ -2425,7 +2426,7 @@ int robinWlanSetTransmitRate(SceWlanBtRobinWlanContext *context, unsigned int ra
 addOption:
 		option = (SceWlanBtRobinWlanRateOptionParameter *)parameters;
 		if (end < (uintptr_t)option + sizeof(*option)) {
-			result = 0x80418005;
+			result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 			goto release;
 		}
 		option->header.type[0] = 98;
@@ -2437,12 +2438,12 @@ addOption:
 		parameters += sizeof(*option);
 		break;
 	default:
-		result = 0x80418001;
+		result = SCE_NET_DRV_ERROR_FAILED;
 		goto release;
 	}
 	scope = (SceWlanBtRobinWlanRateScopeParameter *)parameters;
 	if (end < (uintptr_t)scope + sizeof(*scope)) {
-		result = 0x80418005;
+		result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 		goto release;
 	}
 	scope->dsssRates[0] = dsssRates;
@@ -2457,7 +2458,7 @@ addOption:
 	parameters += sizeof(*scope);
 	drop = (SceWlanBtRobinWlanRateDropParameter *)parameters;
 	if (end < (uintptr_t)drop + sizeof(*drop)) {
-		result = 0x80418005;
+		result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 		goto release;
 	}
 	drop->header.type[0] = 81;
@@ -2484,7 +2485,7 @@ int robinWlanEnableAutoDeepSleep(
 	SceWlanBtRobinWlanAutoDeepSleepRequest *request;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->powerSave.action[0] = 255;
@@ -2509,7 +2510,7 @@ int robinWlanRequestDisableStationPowerSave(
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->action[0] = 254;
@@ -2529,7 +2530,7 @@ int robinWlanDisableStationPowerSave(SceWlanBtRobinWlanContext *context)
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = NULL;
 	request->action[1] = 0;
@@ -2555,7 +2556,7 @@ int robinWlanRequestEnableStationPowerSave(
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->powerSave.powerSaveBitmap[0] = 16;
@@ -2595,7 +2596,7 @@ int robinWlanEnableStationPowerSave(
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = NULL;
 	request->powerSave.action[1] = 0;
@@ -2636,7 +2637,7 @@ int robinWlanConfirmSleep(
 	SceWlanBtRobinWlanSleepConfirmRequest *request;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	command->flags = 1;
@@ -2655,7 +2656,7 @@ int robinWlanConfigureHostSleep(
 	SceWlanBtRobinWlanHostSleepRequest *request;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->action[0] = 1;
@@ -2678,14 +2679,14 @@ int robinWlanSetManagementInformationElements(
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	request->action[0] = 1;
 	request->action[1] = 0;
 	if (parameterSize >= 65536 ||
 	    (uintptr_t)request + sizeof(*request) <
 	    (uintptr_t)&request->element + parameterSize) {
-		result = 0x80418005;
+		result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 	} else {
 		request->header.type[0] = 105;
 		request->header.type[1] = 1;
@@ -2713,7 +2714,7 @@ int robinWlanSetHostSleepData(
 	unsigned int parameterSize = size + 2;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->action[1] = 0;
@@ -2721,7 +2722,7 @@ int robinWlanSetHostSleepData(
 	if (parameterSize >= 65536 ||
 	    (uintptr_t)request + sizeof(*request) <
 	    (uintptr_t)&request->size + parameterSize)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request->header.type[0] = 116;
 	request->header.type[1] = 1;
 	request->header.size[0] = parameterSize;
@@ -2743,7 +2744,7 @@ int robinWlanSetHostSleepAddressData(
 	unsigned int parameterSize;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	parameterSize = address ? sizeof(*address) : 0;
 	request = command->requestPayload;
 	parameterSize += size;
@@ -2753,7 +2754,7 @@ int robinWlanSetHostSleepAddressData(
 	if (parameterSize >= 65536 ||
 	    (uintptr_t)request + sizeof(*request) <
 	    (uintptr_t)&request->address + parameterSize)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request->header.type[0] = 115;
 	request->header.type[1] = 1;
 	request->header.size[0] = parameterSize;
@@ -2773,7 +2774,7 @@ int robinWlanClearHostSleepAddressData(
 	SceWlanBtRobinWlanHostSleepAddressDataControlRequest *request;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->header.type[0] = 115;
@@ -2793,7 +2794,7 @@ int robinWlanRequestHostSleepAddressData(
 	SceWlanBtRobinWlanHostSleepAddressDataControlRequest *request;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->header.type[0] = 115;
@@ -2849,10 +2850,10 @@ int robinWlanReadHostSleepAddresses(SceWlanBtRobinWlanContext *context,
 	return 0;
 tooSmall:
 	context->peerCount = count;
-	return 0x80418005;
+	return SCE_NET_DRV_ERROR_INVALID_PARAM;
 invalid:
 	context->peerCount = count;
-	return 0x80418001;
+	return SCE_NET_DRV_ERROR_FAILED;
 }
 
 int robinWlanRequestHostSleepDataForAddress(
@@ -2865,7 +2866,7 @@ int robinWlanRequestHostSleepDataForAddress(
 	unsigned int requestSize = 6;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->control.action[0] = 0;
@@ -2876,7 +2877,7 @@ int robinWlanRequestHostSleepDataForAddress(
 	}
 	if ((uintptr_t)request + sizeof(*request) <
 	    (uintptr_t)&request->address + parameterSize)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request->control.header.type[0] = 115;
 	request->control.header.type[1] = 1;
 	request->control.header.size[0] = parameterSize;
@@ -2896,7 +2897,7 @@ int robinWlanReadHostSleepPeerData(SceWlanBtRobinWlanContext *context,
 	uint8_t *destination;
 
 	if (end < (uintptr_t)&response->query.address + length)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	if ((header->type[0] | header->type[1] << 8) == 371) {
 		if (!length)
 			return 0;
@@ -2909,7 +2910,7 @@ int robinWlanReadHostSleepPeerData(SceWlanBtRobinWlanContext *context,
 			return 0;
 		}
 	}
-	return 0x80418001;
+	return SCE_NET_DRV_ERROR_FAILED;
 }
 
 int robinWlanRequestBssMode(
@@ -2922,7 +2923,7 @@ int robinWlanRequestBssMode(
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	*request = connectionType;
@@ -2939,7 +2940,7 @@ int robinWlanSetBssMode(SceWlanBtRobinWlanContext *context, uint8_t connectionTy
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = NULL;
 	*request = connectionType;
@@ -2959,7 +2960,7 @@ int robinWlanSetEnergyDetectionMacOffset(
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = NULL;
 	request->enabled[1] = 0;
@@ -2983,7 +2984,7 @@ int robinWlanRequestDisableEnergyDetectionMac(
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = callback;
 	request->enabled[0] = 0;
@@ -3003,7 +3004,7 @@ int robinWlanDisableEnergyDetectionMac(SceWlanBtRobinWlanContext *context)
 	int result;
 
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	command->callback = NULL;
 	request->enabled[0] = 0;
@@ -3037,7 +3038,7 @@ int robinWlanRespondAddBlockAck(
 		bufferSize = 16;
 	command = robinWlanAllocateCommand(context, 16);
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	parameters = tid << 2 | bufferSize << 6 | 2;
 	response = command->requestPayload;
 	command->callback = callback;
@@ -3096,7 +3097,7 @@ int robinWlanScan(SceWlanBtRobinWlanContext *context, WlanScanConfig *configurat
 	memcpy(rates, gWlanScanRates, sizeof(rates));
 	command = robinWlanAllocateCommand(context, 2048);
 	if (!command)
-		return 0x80418005;
+		return SCE_NET_DRV_ERROR_INVALID_PARAM;
 	request = command->requestPayload;
 	end = (uintptr_t)request + 2048;
 	current = (SceWlanBtRobinWlanTlvHeader *)request->parameters;
@@ -3217,10 +3218,10 @@ int robinWlanScan(SceWlanBtRobinWlanContext *context, WlanScanConfig *configurat
 		response->bssCount, recordEnd, (WlanScanResult *)configuration, capacity, mask);
 	goto out;
 invalid:
-	result = 0x80418001;
+	result = SCE_NET_DRV_ERROR_FAILED;
 	goto out;
 noSpace:
-	result = 0x80418005;
+	result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 out:
 	robinWlanReleaseCommand(context, command);
 	return result;

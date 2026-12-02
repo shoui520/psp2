@@ -4,6 +4,19 @@
 
 #include <gpu/img_bool.h>
 
+/* SceGpuEs4 / kernel GPU driver errors (0x804c00xx; no SDK header names them) */
+#define SCE_GPU_ERROR_INVALID_PARAM		(-2142502912)	/* 0x804c0000 */
+#define SCE_GPU_ERROR_OUT_OF_MEMORY		(-2142502911)	/* 0x804c0001 */
+#define SCE_GPU_ERROR_MMU_RANGE			(-2142502910)	/* 0x804c0002 */
+#define SCE_GPU_ERROR_MMU_PTE			(-2142502909)	/* 0x804c0003 */
+#define SCE_GPU_ERROR_ALREADY_EXISTS		(-2142502908)	/* 0x804c0004 */
+#define SCE_GPU_ERROR_NOT_FOUND			(-2142502907)	/* 0x804c0005 */
+#define SCE_GPU_ERROR_INVALID_STATE		(-2142502906)	/* 0x804c0006 */
+#define SCE_GPU_ERROR_NOT_INITIALIZED		(-2142502905)	/* 0x804c0007 */
+#define SCE_GPU_ERROR_UNSORTED_REGISTERS	(-2142502902)	/* 0x804c000a */
+#define SCE_GPU_ERROR_INVALID_ADDRESS		(-2142502900)	/* 0x804c000c */
+#define SCE_GPU_ERROR_ALREADY_REGISTERED	(-2142502898)	/* 0x804c000e */
+
 typedef unsigned int IMG_UINT;
 typedef int IMG_INT;
 typedef unsigned char IMG_UINT8;

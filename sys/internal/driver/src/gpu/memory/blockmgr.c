@@ -5,6 +5,7 @@
 #include "../../gpu_es4/srvkm/gpu-blockheap.h"
 #include <sysmem/sysclib.h>
 #include <acmgr/acmgr.h>
+#include <gpu/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/memory/blockmgr.c"
@@ -150,19 +151,19 @@ int sceGpuMemBlockAddBlock(GpuMemBlockHeap *heap, int uid,
 	GpuMemBlock *block, *next;
 
 	if (!heap || !groupId)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	tail = blockHeap->blocks;
 	if (!tail) {
 		block = sceGpuMemBlockNewBlock(uid, groupId, restoreMapping);
 		if (!block)
-			return (int)0x804c0001;
+			return SCE_GPU_ERROR_OUT_OF_MEMORY;
 		block->next = 0;
 		blockHeap->blocks = block;
 		return 0;
 	}
 	for (;;) {
 		if (tail->inputUid == (unsigned)uid)
-			return (int)0x804c0004;
+			return SCE_GPU_ERROR_ALREADY_EXISTS;
 		next = tail->next;
 		if (!next)
 			break;
@@ -171,7 +172,7 @@ int sceGpuMemBlockAddBlock(GpuMemBlockHeap *heap, int uid,
 	SCE_DBG_ASSERT(1, 224);
 	block = sceGpuMemBlockNewBlock(uid, groupId, restoreMapping);
 	if (!block)
-		return (int)0x804c0001;
+		return SCE_GPU_ERROR_OUT_OF_MEMORY;
 	tail->next = block;
 	return 0;
 }
@@ -187,7 +188,7 @@ int sceGpuMemBlockDelBlock(GpuMemBlockHeap *heap, int uid, int *referencedOut)
 	int blockUid;
 
 	if (!heap)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (block = blockHeap->blocks; block; block = block->next) {
 		if (block->inputUid != (unsigned)uid) {
 			previous = block;
@@ -195,20 +196,20 @@ int sceGpuMemBlockDelBlock(GpuMemBlockHeap *heap, int uid, int *referencedOut)
 		}
 		range = block->ranges;
 		if (!range)
-			return (int)0x804c0005;
+			return SCE_GPU_ERROR_NOT_FOUND;
 		allocated = range->allocated;
 		if (allocated || range->next) {
 			SCE_DBG_PRINTF(0, 259,
 				"%s: Trying to delete a block that has a used heap (Used=%d Next=%p)\n",
 				__func__, allocated, range->next);
-			return (int)0x804c0006;
+			return SCE_GPU_ERROR_INVALID_STATE;
 		}
 		allocated = block->allocatedRangeCount;
 		if ((int)allocated > 0) {
 			SCE_DBG_PRINTF(0, 264,
 				       "%s: Trying to delete a block that has sub handles (Count=%d)\n",
 				       __func__, allocated);
-			return (int)0x804c0006;
+			return SCE_GPU_ERROR_INVALID_STATE;
 		}
 		if (previous)
 			previous->next = block->next;
@@ -237,7 +238,7 @@ int sceGpuMemBlockDelBlock(GpuMemBlockHeap *heap, int uid, int *referencedOut)
 		FreeProcessGpuMemory((void *)block);
 		return 0;
 	}
-	return (int)0x804c0005;
+	return SCE_GPU_ERROR_NOT_FOUND;
 }
 
 /* Descriptive private name; unlike DelBlock, this does not restore mappings. */
@@ -249,7 +250,7 @@ int DestroyMemBlockHeap(GpuMemBlockHeap *heap)
 	int uid;
 
 	if (!heap)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (block = heap->blocks; block; block = nextBlock) {
 		range = block->ranges;
 		nextBlock = block->next;
@@ -285,13 +286,13 @@ int sceGpuMemBlockHeapAlloc(GpuMemBlockHeap *heap, unsigned groupId,
 
 	SCE_DBG_ASSERT(!(size & 0xfff), 336);
 	if (!heap)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!primaryOut)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!alternateOut)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!groupId)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (block = blockHeap->blocks; block; block = block->next) {
 		if (block->attributes != attributes ||
 		    block->groupId != groupId)
@@ -315,7 +316,7 @@ int sceGpuMemBlockHeapAlloc(GpuMemBlockHeap *heap, unsigned groupId,
 				remaining = available - size;
 				tail = AllocProcessGpuMemory(sizeof(*tail));
 				if (!tail)
-					return (int)0x804c0001;
+					return SCE_GPU_ERROR_OUT_OF_MEMORY;
 				memset(tail, 0, sizeof(*tail));
 				tail->primaryAddress = primary;
 				tail->alternateAddress = alternate;
@@ -332,7 +333,7 @@ int sceGpuMemBlockHeapAlloc(GpuMemBlockHeap *heap, unsigned groupId,
 			return 0;
 		}
 	}
-	return (int)0x804c0001;
+	return SCE_GPU_ERROR_OUT_OF_MEMORY;
 }
 
 int sceGpuMemBlockHeapFree(GpuMemBlockHeap *heap, unsigned address,
@@ -344,7 +345,7 @@ int sceGpuMemBlockHeapFree(GpuMemBlockHeap *heap, unsigned address,
 	GpuMemBlockRange *next;
 
 	if (!heap || !address)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (block = blockHeap->blocks; block; block = block->next) {
 		range = block->ranges;
 		previous = 0;
@@ -370,5 +371,5 @@ int sceGpuMemBlockHeapFree(GpuMemBlockHeap *heap, unsigned address,
 			return 0;
 		}
 	}
-	return (int)0x804c0005;
+	return SCE_GPU_ERROR_NOT_FOUND;
 }

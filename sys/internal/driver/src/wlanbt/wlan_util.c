@@ -2,6 +2,7 @@
 #include "wlan_util.h"
 #include <sysmem/atomic.h>
 #include <string.h>
+#include <net_ps/netdrv.h>
 
 /* WPA vendor-element OUI and type. */
 static const uint8_t gWpaElementSelector[4] = { 0x00, 0x50, 0xf2, 0x01 };
@@ -46,12 +47,12 @@ int wlanParseSecurityInformationElement(WlanSecurityInfo *security,
 		parameter = (const void *)(element->data + sizeof(gWpaElementSelector));
 		if (end < (uintptr_t)parameter ||
 		    memcmp(element->data, gWpaElementSelector, sizeof(gWpaElementSelector)))
-			return 0x80418007;
+			return SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 		oui = gWpaOui;
 	}
 	if (end < (uintptr_t)&parameter->groupCipher ||
 	    end < (uintptr_t)&parameter->pairwiseCount)
-		return 0x80418007;
+		return SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 	if (memcmp(parameter->groupCipher.oui, oui, sizeof(gRsnOui))) {
 		security->groupCipher |= 0x80;
 	} else {
@@ -74,14 +75,14 @@ int wlanParseSecurityInformationElement(WlanSecurityInfo *security,
 		}
 	}
 	if (end < (uintptr_t)parameter->pairwise)
-		return 0x80418007;
+		return SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 	count = parameter->pairwiseCount;
 	suite = parameter->pairwise;
 	if (count) {
 		mask = security->pairwiseCipher;
 		for (i = 0; i < count; i++, suite++) {
 			if (end < (uintptr_t)(suite + 1))
-				return 0x80418007;
+				return SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 			if (memcmp(suite->oui, oui, sizeof(gRsnOui)))
 				mask |= 0x80;
 			else if (suite->type == 2)
@@ -95,14 +96,14 @@ int wlanParseSecurityInformationElement(WlanSecurityInfo *security,
 	}
 	keyManagement = (const void *)suite;
 	if (end < (uintptr_t)keyManagement->suites)
-		return 0x80418007;
+		return SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 	count = keyManagement->count;
 	suite = keyManagement->suites;
 	if (count) {
 		mask = security->keyManagement;
 		for (i = 0; i < count; i++, suite++) {
 			if (end < (uintptr_t)(suite + 1))
-				return 0x80418007;
+				return SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 			if (memcmp(suite->oui, oui, sizeof(gRsnOui)))
 				mask |= 0x80;
 			else if (suite->type == 1)
@@ -184,7 +185,7 @@ int wlanCopyInformationElement(const void *buffer, unsigned int length, int id,
 			goto notFound;
 	} while (element->id != id);
 	if (*outputSize < payloadSize) {
-		result = 0x80418005;
+		result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	*outputSize = payloadSize;
@@ -193,7 +194,7 @@ int wlanCopyInformationElement(const void *buffer, unsigned int length, int id,
 	*offset += consumed;
 	return 0;
 notFound:
-	result = 0x80418007;
+	result = SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 failed:
 	*outputSize = 0;
 	return result;
@@ -218,14 +219,14 @@ int wlanCopyWpaInformationElement(const void *buffer, unsigned int length,
 			element = (const void *)(start + consumed);
 			consumed += sizeof(*element);
 			if (remaining < consumed)
-				return 0x80418007;
+				return SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 			payloadSize = element->length;
 			consumed += payloadSize;
 			if (remaining < consumed)
-				return 0x80418007;
+				return SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 		} while (element->id != 221);
 		if (payloadSize > capacity)
-			return 0x80418005;
+			return SCE_NET_DRV_ERROR_INVALID_PARAM;
 		offset += consumed;
 		if (!payloadSize)
 			continue;

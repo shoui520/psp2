@@ -15,6 +15,7 @@
 #include "udcd_internal.h"
 #include <syscon/syscon.h>
 #include <sysmem/suspend.h>
+#include <udcd/udcd.h>
 
 /* controller commands (command register, with the endpoint in bits 4-7) */
 #define UDC2_COMMAND_SETUP_DONE		2
@@ -490,7 +491,7 @@ int udcdConfigureEndpoint(const SceUdcdEndpointDescriptor *descriptor, int bus)
 	unsigned int number, type, maxPacketSize, size, config;
 
 	if (descriptor == NULL)
-		return 0x80243306;
+		return UDCD_ERROR_MISSING_DESCRIPTOR;
 	number = descriptor->bEndpointAddress & 0xf;
 	type = descriptor->bmAttributes & 3;
 	maxPacketSize = descriptor->wMaxPacketSize & 0x7ff;
@@ -551,7 +552,7 @@ int udcdDetectCookie(int wake)
 			state->usbVersion = -1;
 			state->activationState = SCE_UDCD_STATUS_ACTIVATED;
 			state->cableState = SCE_UDCD_STATUS_CABLE_CONNECTED;
-			state->waitError = 0x80243ffe;
+			state->waitError = UDCD_ERROR_CABLE_DISCONNECTED;
 			state->connectionState = SCE_UDCD_STATUS_CONNECTION_NEW;
 			if (wake)
 				state->deviceInformation.lastEvent = 1;
@@ -982,7 +983,7 @@ address:
 			break;
 		if (control->wValue != 0) {
 			if (control->wValue != 1)
-				return 0x80243f01;
+				return UDCD_ERROR_UNSUPPORTED_CONFIG;
 			controller->registers->address = (controller->address & 0x7f) | 0x400;
 			if (state->connectionState == SCE_UDCD_STATUS_CONNECTION_ESTABLISHED) {
 				udcdDetachDrivers(status, bus);
@@ -1105,7 +1106,7 @@ int udcdStartController(int bus, SceKernelIntrStatus *status)
 				controller->endpoints[number].descriptor = (struct udcdDmaDescriptor *)base;
 				base += 0x200;
 				if (sceKernelVAtoPA(controller->endpoints[number].descriptor, &address) < 0)
-					address = 0x80243407;
+					address = UDCD_ERROR_INVALID_ADDRESS;
 				controller->endpoints[number].dmaAddress = address;
 			}
 			udcdPollBusInitialized(200, bus);
@@ -1133,7 +1134,7 @@ int udcdStartController(int bus, SceKernelIntrStatus *status)
 					*status = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
 				}
 				if (sceKernelEnableSubIntr(0xfa, 5) < 0)
-					return 0x80243307;
+					return UDCD_ERROR_SUBINTR_FAILED;
 			}
 			sceKernelEnableIntr(vbusIntr);
 			return 0;
@@ -1624,7 +1625,7 @@ done:
 			return 0;
 	}
 failed:
-	result = 0x80243100;
+	result = UDCD_ERROR_INIT_FAILED;
 cleanup:
 	sceKernelDisableIntr(0xbe);
 	sceKernelReleaseIntrHandler(0xbe);

@@ -6,6 +6,8 @@
 #include <sysmem/sysmem.h>
 #include <threadmgr/threadmgr.h>
 #include <sysmem/sysclib.h>
+#include <gpu/sce_ddk_port.h>
+#include <kernel/error.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/memory/memorycontext.c"
@@ -28,7 +30,7 @@ int sceGpuInitMemoryContexts(void)
 	pid = sceKernelGetProcessId();
 	context = AllocProcessGpuMemory(0x1028);
 	if (!context)
-		return (int)0x804c0001;
+		return SCE_GPU_ERROR_OUT_OF_MEMORY;
 	memset(context, 0, 0x1028);
 	context->pid = pid;
 	context->mmu.pageTablePool.uid = -1;
@@ -53,12 +55,12 @@ int AddMemoryContextToList(GpuMemoryContext **output, unsigned pid)
 	GpuMemoryContext *context, *previous;
 
 	if (!output)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (FindMemoryContext(pid))
-		return (int)0x804c0004;
+		return SCE_GPU_ERROR_ALREADY_EXISTS;
 	context = AllocProcessGpuMemory(sizeof(*context));
 	if (!context)
-		return (int)0x804c0001;
+		return SCE_GPU_ERROR_OUT_OF_MEMORY;
 	memset(context, 0, sizeof(*context));
 	context->mmu.pageTablePool.uid = -1;
 	context->pid = pid;
@@ -78,7 +80,7 @@ int AddGpuHeapToMemoryContext(GpuMemoryContext *context, GpuHeap *heap)
 	GpuHeap *first;
 
 	if (!context)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	newHeap->memoryContext = context;
 	newHeap->next = memoryContext->heaps;
 	newHeap->previous = 0;
@@ -96,7 +98,7 @@ int RemoveMemoryContextFromList(GpuMemoryContext *context, unsigned pid)
 	GpuMemoryContext *current, *previous = NULL;
 
 	if (!context || context != FindMemoryContext(pid))
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (heap = context->heaps; heap; heap = nextHeap) {
 		for (span = heap->spans; span; span = span->next)
 			sceGpuMmuUnmapMemory(&context->mmu, span->base, span->size);
@@ -124,14 +126,14 @@ int FindGpuHeapInMemoryContext(GpuMemoryContext *context, unsigned lookupKey,
 	GpuHeap *heap;
 
 	if (!context || !context->heaps)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (heap = context->heaps; heap; heap = heap->next) {
 		if (heap->lookupKey != lookupKey)
 			continue;
 		*output = heap;
 		return 0;
 	}
-	return (int)0x804c0005;
+	return SCE_GPU_ERROR_NOT_FOUND;
 }
 
 int RemoveGpuHeapFromMemoryContext(GpuMemoryContext *context, GpuHeap *heap)
@@ -140,7 +142,7 @@ int RemoveGpuHeapFromMemoryContext(GpuMemoryContext *context, GpuHeap *heap)
 	GpuHeap *previous, *next;
 
 	if (!context || !heap)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	next = removed->next;
 	if (next)
 		((volatile GpuHeap *)next)->previous = removed->previous;
@@ -159,10 +161,10 @@ int GetMemoryContext(GpuMemoryContext **output, unsigned pid)
 	GpuMemoryContext *context;
 
 	if (!output)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	context = FindMemoryContext(pid);
 	if (!context)
-		return (int)0x804c0005;
+		return SCE_GPU_ERROR_NOT_FOUND;
 	*output = context;
 	return 0;
 }
@@ -170,9 +172,9 @@ int GetMemoryContext(GpuMemoryContext **output, unsigned pid)
 int GetKernelMemoryContext(GpuMemoryContext **output)
 {
 	if (!output)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!kernelMemoryContext)
-		return (int)0x804c0005;
+		return SCE_GPU_ERROR_NOT_FOUND;
 	*output = kernelMemoryContext;
 	return 0;
 }
@@ -188,7 +190,7 @@ int AllocateGpuPageDirectory(GpuMmuContext *context)
 	int uid, ret;
 
 	if (!context)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	memset((void *)&options, 0, sizeof(options));
 	options.size = sizeof(options);
 	options.attr = SCE_KERNEL_ALLOC_MEMBLOCK_ATTR_HAS_PID;
@@ -215,7 +217,7 @@ int AllocateGpuPageDirectory(GpuMmuContext *context)
 int FreeGpuPageDirectory(GpuMmuContext *context)
 {
 	if (!context)
-		return (int)0x80020005;
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
 	context->pageDirectory = 0;
 	if (context->pageDirectoryMemblockUid != (unsigned)-1) {
 		sceKernelFreeMemBlock(context->pageDirectoryMemblockUid);
@@ -243,7 +245,7 @@ int SceGpuEs4ForDriver_7AA79658(unsigned physical, unsigned *pid)
 	GpuMemoryContext *context;
 
 	if (!physical || !pid)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (kernelMemoryContext &&
 	    kernelMemoryContext->mmu.pageDirectoryPhysicalAddress == physical) {
 		*pid = 0x10005;
@@ -255,5 +257,5 @@ int SceGpuEs4ForDriver_7AA79658(unsigned physical, unsigned *pid)
 			return 0;
 		}
 	}
-	return (int)0x804c0005;
+	return SCE_GPU_ERROR_NOT_FOUND;
 }

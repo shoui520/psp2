@@ -112,7 +112,7 @@ int sceGpuProcessStopEvent(SceUID pid, int eventType)
 			}
 		}
 		if (pending == 1 && i == psPerProc->numSourceSyncs)
-			return (int)0x804c0006;
+			return SCE_GPU_ERROR_INVALID_STATE;
 		break;
 	case 0x800:
 		LinuxLockMutex(&gPVRSRVLock);
@@ -168,7 +168,7 @@ int sceGpuSysEventHandler(int eventId, int eventType)
 	switch (eventType) {
 	case 0x402:
 		if (LinuxTryLockMutex(&gPVRSRVLock) != 0)
-			return (int)0x804c0006;
+			return SCE_GPU_ERROR_INVALID_STATE;
 		LinuxUnLockMutex(&gPVRSRVLock);
 		break;
 	case 0x4005:

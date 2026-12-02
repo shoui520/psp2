@@ -372,7 +372,7 @@ int sceNetPsCloseInterface(struct SceNetPsDriverContext *context,
 			interface->if_flags |= IFF_OACTIVE;
 		} else {
 			/* the driver was not open */
-			owner->lastError = 0x80418110;
+			owner->lastError = SCE_NET_PS_ERROR_NOT_OPEN;
 			result = 0;
 			sceNetPsNotifyDriver(driver, 0x4000000, NULL, 0);
 		}
@@ -1355,7 +1355,7 @@ int SceNetPsForDriver_1ABF937D(void *argument)
 
 	if (!driver || !driver->open || !driver->close || !driver->kickTx ||
 	    !driver->control || (driver->prefix & 3))
-		return (int)0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	sce_psnet_bnet_mutex_lock(&gNetPsJumboMutex, NULL);
 	for (cursor = gNetPsDriverHead; cursor; cursor = cursor->next) {
 		if (cursor == driver)
@@ -1370,7 +1370,7 @@ int SceNetPsForDriver_1ABF937D(void *argument)
 	instance = 0;
 	while (instances & (1U << instance)) {
 		if (++instance == 8) {
-			result = (int)0x80418101;
+			result = SCE_NET_PS_ERROR_INVALID_PARAM;
 			goto unlock;
 		}
 	}
@@ -1493,7 +1493,7 @@ int SceNetPsForDriver_1ABF937D(void *argument)
 	sce_psnet_bnet_mutex_unlock(&gNetPsJumboMutex);
 	return 0;
 failed:
-	result = (int)0x80418102;
+	result = SCE_NET_PS_ERROR_ATTACH_FAILED;
 	if (driver->start)
 		driver->start(driver, gNetPsMemoryBase);
 unlock:
@@ -1519,7 +1519,7 @@ int SceNetPsForDriver_F5788FF8(void *argument)
 			break;
 	}
 	if (!cursor) {
-		result = (int)0x80418101;
+		result = SCE_NET_PS_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	sceNetPsStopDriverEmulation(driver);
@@ -1590,13 +1590,13 @@ unsigned int sceNetPsQueryDebugEmulation(
 	unsigned int result;
 
 	if (!selector)
-		return 0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	if (selectorSize < sizeof(*selector))
-		return 0x8041810c;
+		return SCE_NET_DRV_ERROR_INVALID_SIZE;
 	if (!info)
-		return 0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	if (infoSize < sizeof(*info))
-		return 0x8041810c;
+		return SCE_NET_DRV_ERROR_INVALID_SIZE;
 	memset(info, 0, sizeof(*info));
 	info->parameters.option_number = selector->optionNumber;
 	if (selector->interfaceType == 2)
@@ -1604,14 +1604,14 @@ unsigned int sceNetPsQueryDebugEmulation(
 	else if (selector->interfaceType == 3)
 		interface = sceNetPsFindInterface("wlan0");
 	else
-		return 0x8041810d;
+		return SCE_NET_PS_ERROR_INVALID_INTERFACE;
 	if (!interface || !interface->if_softc)
-		return 0x8041810e;
+		return SCE_NET_PS_ERROR_INTERFACE_NOT_FOUND;
 	result = sceNetPsGetDriverEmulation(interface->if_softc,
 					  &info->parameters, 0);
 	if ((int)result < 0) {
 		if ((result & 0xffff0000) == 0xffff0000)
-			return -result | 0x80410100;
+			return -result | SCE_NET_ERROR_BASE;
 		return result;
 	}
 	info->parameterSize = sizeof(info->parameters);
@@ -1626,25 +1626,25 @@ int sceNetPsSetDebugEmulation(SceNetPsDebugEmulationRequest *request,
 	int result;
 
 	if (!request)
-		return (int)0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	if (requestSize < sizeof(*request) || flags ||
 	    request->parameterSize != sizeof(request->parameters))
-		return (int)0x8041810c;
+		return SCE_NET_DRV_ERROR_INVALID_SIZE;
 	request->parameters.option_number = request->optionNumber;
 	if (request->interfaceType == 2)
 		interface = sceNetPsFindInterface("eth0");
 	else if (request->interfaceType == 3)
 		interface = sceNetPsFindInterface("wlan0");
 	else
-		return (int)0x8041810d;
+		return SCE_NET_PS_ERROR_INVALID_INTERFACE;
 	if (!interface || !interface->if_softc)
-		return (int)0x8041810e;
+		return SCE_NET_PS_ERROR_INTERFACE_NOT_FOUND;
 	result = sceNetPsSetDriverEmulation(interface->if_softc,
 					  &request->parameters, 0, 1);
 	if (result >= 0)
 		return 0;
 	if (((unsigned int)result & 0xffff0000) == 0xffff0000)
-		return -result | 0x80410100;
+		return -result | SCE_NET_ERROR_BASE;
 	return result;
 }
 
@@ -1655,16 +1655,16 @@ int sceNetPsQueryKernelStatistics(int flags, SceNetPsKernelStatistics *statistic
 	int result;
 
 	if (flags)
-		return 0x8041810c;
+		return SCE_NET_DRV_ERROR_INVALID_SIZE;
 	if (!statistics)
-		return 0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	if (size < sizeof(*statistics))
-		return 0x8041810c;
+		return SCE_NET_DRV_ERROR_INVALID_SIZE;
 	result = sceNetPsGetKernelStatistics(statistics, 0);
 	if (result >= 0)
 		return sizeof(*statistics);
 	if (((unsigned int)result & 0xffff0000u) == 0xffff0000u)
-		return -result | 0x80410100;
+		return -result | SCE_NET_ERROR_BASE;
 	return result;
 }
 
@@ -1677,13 +1677,13 @@ int sceNetPsQueryDebugInterface(const int *interfaceType, unsigned int selectorS
 	int result;
 
 	if (!interfaceType)
-		return 0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	if (selectorSize < sizeof(*interfaceType))
-		return 0x8041810c;
+		return SCE_NET_DRV_ERROR_INVALID_SIZE;
 	if (!info)
-		return 0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	if (infoSize < sizeof(*info))
-		return 0x8041810c;
+		return SCE_NET_DRV_ERROR_INVALID_SIZE;
 	switch (*interfaceType) {
 	case 1:
 		interface = sceNetPsFindInterface("lo0");
@@ -1704,14 +1704,14 @@ int sceNetPsQueryDebugInterface(const int *interfaceType, unsigned int selectorS
 		interface = sceNetPsFindInterface("pppoe");
 		break;
 	default:
-		return 0x8041810d;
+		return SCE_NET_PS_ERROR_INVALID_INTERFACE;
 	}
 	if (!interface)
-		return 0x8041810e;
+		return SCE_NET_PS_ERROR_INTERFACE_NOT_FOUND;
 	result = sceNetPsSerializeInterfaceInfo(interface, &info->info, 0);
 	if (result < 0) {
 		if (((unsigned int)result & 0xffff0000) == 0xffff0000)
-			return -result | 0x80410100;
+			return -result | SCE_NET_ERROR_BASE;
 		return result;
 	}
 	info->interfaceType = *interfaceType;
@@ -1730,13 +1730,13 @@ int sceNetPsQueryDebugSockInfo(const SceUID *processId, unsigned int processSize
 	int result;
 
 	if (!processId)
-		return (int)0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	if (processSize < sizeof(*processId))
-		return (int)0x8041810c;
+		return SCE_NET_DRV_ERROR_INVALID_SIZE;
 	if (!info)
-		return (int)0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	if (infoSize < sizeof(*info))
-		return (int)0x8041810c;
+		return SCE_NET_DRV_ERROR_INVALID_SIZE;
 	result = sceNetPsCollectSockInfo(-1, info->sockets,
 			(infoSize - sizeof(*info)) / sizeof(*info->sockets),
 			54, &count, *processId, 1);
@@ -1749,7 +1749,7 @@ int sceNetPsQueryDebugSockInfo(const SceUID *processId, unsigned int processSize
 		return (int)sizeof(*info->sockets) * count + sizeof(*info);
 	}
 	if (((unsigned int)result & 0xffff0000) == 0xffff0000)
-		return -result | 0x80410100;
+		return -result | SCE_NET_ERROR_BASE;
 	return result;
 }
 
@@ -1760,18 +1760,18 @@ int sceNetPsQueryDnsConfig(int flags, void *buffer, unsigned int length)
 	int result;
 
 	if (flags)
-		return 0x8041810c;
+		return SCE_NET_DRV_ERROR_INVALID_SIZE;
 	if (!buffer)
-		return 0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	if (length <= 11)
-		return 0x8041810c;
+		return SCE_NET_DRV_ERROR_INVALID_SIZE;
 	result = sceNetPsGetDnsConfig(&config, 0, 1);
 	if (result >= 0) {
 		memcpy(buffer, &config, 12);
 		return 12;
 	}
 	if ((result & 0xffff0000) == 0xffff0000)
-		result = -result | 0x80410100;
+		result = -result | SCE_NET_ERROR_BASE;
 	return result;
 }
 
@@ -1797,7 +1797,7 @@ static inline int sceNetPsRunDebugCommand(int command, void *input,
 	case 6:
 		return sceNetPsQueryDnsConfig(inputSize, output, outputSize);
 	default:
-		return 0x8041810b;
+		return SCE_NET_PS_ERROR_UNKNOWN_DEBUG_COMMAND;
 	}
 }
 
@@ -1809,9 +1809,9 @@ int sceNetPsDebugControlUnlocked(SceNetPsDebugClient *client, int command,
 	SceNetPsDebugClient *registered = *gNetPsDebugInterfaceSlot;
 
 	if (registered != client)
-		return 0x8041810a;
+		return SCE_NET_PS_ERROR_DEBUG_CLIENT_MISMATCH;
 	if (!registered)
-		return 0x80418109;
+		return SCE_NET_PS_ERROR_NO_DEBUG_CLIENT;
 	return sceNetPsRunDebugCommand(command, input, inputSize, output,
 				       outputSize);
 }
@@ -1829,9 +1829,9 @@ int sceNetPsDebugControl(SceNetPsDebugClient *client, int command, void *input,
 	int result;
 
 	if (registered != client)
-		return 0x8041810a;
+		return SCE_NET_PS_ERROR_DEBUG_CLIENT_MISMATCH;
 	if (!registered)
-		return 0x80418109;
+		return SCE_NET_PS_ERROR_NO_DEBUG_CLIENT;
 	if (registered->flags & 2) {
 		sce_psnet_bnet_mutex_lock(&gNetPsJumboMutex,
 					  (unsigned int *)&timeout);
@@ -1840,7 +1840,7 @@ int sceNetPsDebugControl(SceNetPsDebugClient *client, int command, void *input,
 		sce_psnet_bnet_mutex_lock(&gNetPsJumboMutex, NULL);
 	}
 	if (timeout < 0)
-		return 0x8041810f;
+		return SCE_NET_PS_ERROR_TIMEOUT;
 	result = sceNetPsRunDebugCommand(command, input, inputSize, output,
 					 outputSize);
 	sce_psnet_bnet_mutex_unlock(&gNetPsJumboMutex);
@@ -1873,7 +1873,7 @@ static inline int sceNetPsLockForDebugClient(unsigned int flags)
 		sce_psnet_bnet_mutex_lock(&gNetPsJumboMutex, NULL);
 	}
 	if (timeout < 0)
-		return 0x8041810f;
+		return SCE_NET_PS_ERROR_TIMEOUT;
 	sce_psnet_bnet_mutex_lock(&gNetPsDevRecvMutex, NULL);
 	sce_psnet_bnet_mutex_lock(&gNetPsDevSendMutex, NULL);
 	return 0;
@@ -1892,13 +1892,13 @@ int SceNetPsForDriver_83A12CCC(SceNetPsDebugClient *client)
 	int result;
 
 	if (!client)
-		return 0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	if (!(client->flags & 1) && (result = sceNetPsLockForDebugClient(client->flags)))
 		return result;
 	if (!gNetPsDebugInterfaceSlot) {
-		result = 0x80418106;
+		result = SCE_NET_PS_ERROR_NOT_READY;
 	} else if (*gNetPsDebugInterfaceSlot) {
-		result = 0x80418101;
+		result = SCE_NET_PS_ERROR_INVALID_PARAM;
 	} else {
 		*gNetPsDebugInterfaceSlot = client;
 		client->control = sceNetPsDebugControl;
@@ -1917,16 +1917,16 @@ int SceNetPsForDriver_C000CA8F(SceNetPsDebugClient *client)
 	int result;
 
 	if (!client)
-		return 0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	if (!(client->flags & 1) && (result = sceNetPsLockForDebugClient(client->flags)))
 		return result;
 	if (!gNetPsDebugInterfaceSlot) {
-		result = 0x80418106;
+		result = SCE_NET_PS_ERROR_NOT_READY;
 	} else if (*gNetPsDebugInterfaceSlot == client) {
 		*gNetPsDebugInterfaceSlot = NULL;
 		result = 0;
 	} else {
-		result = 0x80418101;
+		result = SCE_NET_PS_ERROR_INVALID_PARAM;
 	}
 	if (!(client->flags & 1))
 		sceNetPsUnlockForDebugClient();

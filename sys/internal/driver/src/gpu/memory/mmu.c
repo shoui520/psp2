@@ -7,6 +7,7 @@
 #include <sysmem/sysclib.h>
 #include <processmgr/processmgr.h>
 #include <processmgr/process.h>
+#include <gpu/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/memory/mmu.c"
@@ -27,7 +28,7 @@ int sceGpuMmuDestroyPageTable(GpuPageTable *table)
 	int ret;
 
 	if (!table)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	SCE_DBG_ASSERT(table->pool != NULL, 329);
 	SCE_DBG_ASSERT(table->pool->heap != NULL, 330);
 	ret = sceGpuHeapFreeByGpuVA(table->pool->heap,
@@ -54,9 +55,9 @@ int sceGpuMmuCheckPageTableEntries(GpuPageTable *table, unsigned offset,
 		entry = table->entries[index];
 		if (expected & 1 & mask) {
 			if ((entry & mask) != expected)
-				return (int)0x804c0003;
+				return SCE_GPU_ERROR_MMU_PTE;
 		} else if (entry) {
-			return (int)0x804c0003;
+			return SCE_GPU_ERROR_MMU_PTE;
 		}
 	}
 	return 0;
@@ -82,7 +83,7 @@ int CheckGpuMmuRange(GpuMmuContext *context, unsigned address, unsigned size,
 			if (ret < 0)
 				return ret;
 		} else if (expected & 1 & mask) {
-			return (int)0x804c0002;
+			return SCE_GPU_ERROR_MMU_RANGE;
 		}
 		address += length;
 		size -= length;
@@ -101,7 +102,7 @@ int sceGpuMmuAllocatePageTablePool(GpuPageTablePool *pool, unsigned pid)
 	int uid, ret;
 
 	if (!pool)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (pid == 0x10005) {
 		size = 0x80000;
 		name = "SceGpuPageTablePoolKernel";
@@ -175,7 +176,7 @@ int FreeGpuPageTablePool(GpuPageTablePool *pool)
 	int uid;
 
 	if (!pool)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	heap = pageTablePool->heap;
 	if (heap) {
 		DestroyGpuHeap(heap);
@@ -295,7 +296,7 @@ int sceGpuMmuMapMemory(GpuMmuContext *context, unsigned gpuAddress,
 
 	if (!context || ((gpuAddress | backingAddress) & 0xfff) ||
 	    (size & 0xfff))
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	ret = CheckGpuMmuRange(context, gpuAddress, size, 1, 0);
 	if (ret < 0)
 		return ret;
@@ -332,10 +333,10 @@ int sceGpuMmuMapMemory(GpuMmuContext *context, unsigned gpuAddress,
 					__builtin_return_address(0));
 #endif
 			if (!tableSize)
-				return (int)0x804c0000;
+				return SCE_GPU_ERROR_INVALID_PARAM;
 			table = AllocProcessGpuMemory(sizeof(*table));
 			if (!table)
-				return (int)0x804c0001;
+				return SCE_GPU_ERROR_OUT_OF_MEMORY;
 			memset(table, 0, sizeof(*table));
 			ret = sceGpuHeapAlloc(context->pageTablePool.heap,
 					tableSize, tableSize, 7, 0x200000, 0,
@@ -376,7 +377,7 @@ int sceGpuMmuMapMemory(GpuMmuContext *context, unsigned gpuAddress,
 		}
 		table = context->pageTables[directoryIndex];
 		if ((length | offset) & ((1U << table->pageShift) - 1))
-			return (int)0x804c0000;
+			return SCE_GPU_ERROR_INVALID_PARAM;
 		start = offset >> table->pageShift;
 		end = start + (length >> table->pageShift);
 #if FW_DEBUG
@@ -432,7 +433,7 @@ int sceGpuMmuUnmapMemory(GpuMmuContext *context, unsigned address,
 	int ret, clearResult;
 
 	if (!context || (address & 0xfff) || (size & 0xfff))
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	ret = CheckGpuMmuRange(context, address, size, 1, 1);
 	if (ret < 0)
 		return ret;
@@ -447,7 +448,7 @@ int sceGpuMmuUnmapMemory(GpuMmuContext *context, unsigned address,
 		SCE_DBG_ASSERT_FUNC(context->pageDirectory[directoryIndex] != 0, 830,
 				    "sceGpuMmuUnmapMemory");
 		if ((length | offset) & ((1U << table->pageShift) - 1)) {
-			clearResult = (int)0x804c0000;
+			clearResult = SCE_GPU_ERROR_INVALID_PARAM;
 		} else {
 			start = offset >> table->pageShift;
 			end = start + (length >> table->pageShift);
@@ -551,6 +552,6 @@ int CheckGpuMmuMapping(GpuMmuContext *context, unsigned address,
 		unsigned size, unsigned flags)
 {
 	if (!context || (size & 0xfff))
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	return CheckGpuMmuRange(context, address, size, 7, flags | 1);
 }

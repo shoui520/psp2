@@ -180,8 +180,8 @@ IMG_INT PVRSRVCheckGpuMappingBW(IMG_UINT32 ui32BridgeID,
 	case 0:
 		psBridgeOut->eError = PVRSRV_OK;
 		break;
-	case (IMG_INT)0x804c0002:
-	case (IMG_INT)0x804c0003:
+	case (IMG_INT)SCE_GPU_ERROR_MMU_RANGE:
+	case (IMG_INT)SCE_GPU_ERROR_MMU_PTE:
 		psBridgeOut->eError = PVRSRV_ERROR_MAPPING_NOT_FOUND;
 		break;
 	default:
@@ -597,7 +597,7 @@ IMG_INT PVRSRVCheckSyncInfoModObjBW(IMG_UINT32 ui32BridgeID,
 	if (PVRSRVLookupHandle(psPerProc->psHandleBase,
 			(IMG_VOID **)&psModSyncOpInfo,
 			psBridgeIn->hKernelSyncInfoModObj, 22) != PVRSRV_OK) {
-		psBridgeOut->result = (IMG_INT)0x804c0000;
+		psBridgeOut->result = (IMG_INT)SCE_GPU_ERROR_INVALID_PARAM;
 	} else {
 		psBridgeOut->result = sceGpuWaitModObjCheck(psModSyncOpInfo);
 		psBridgeOut->processHandle = psPerProc->processHandle;
@@ -1398,7 +1398,7 @@ IMG_INT sceGpuWaitModObjSignal(IMG_INT waitEventFlag,
 {
 	if (waitEventFlag > 0 && psModSyncOpInfo)
 		return sceKernelSetEventFlag(waitEventFlag, psModSyncOpInfo->ui32WaitState);
-	return (IMG_INT)0x804c0000;
+	return (IMG_INT)SCE_GPU_ERROR_INVALID_PARAM;
 }
 
 #if FW_DEBUG
@@ -1412,19 +1412,19 @@ static const SceKernelDebugInfo dbg_sceGpuModObjPoll_L5248 = {
 IMG_INT sceGpuModObjPoll(MODIFY_SYNC_OP_INFO *psModSyncOpInfo)
 {
 	IMG_INT i, completed = 0;
-	IMG_INT result = (IMG_INT)0x804c0007;
+	IMG_INT result = (IMG_INT)SCE_GPU_ERROR_NOT_INITIALIZED;
 
 	if (!psModSyncOpInfo)
-		return (IMG_INT)0x804c0000;
+		return (IMG_INT)SCE_GPU_ERROR_INVALID_PARAM;
 	if ((IMG_INT)psModSyncOpInfo->ui32NumSyncs <= 0)
-		return (IMG_INT)0x804c000c;
+		return (IMG_INT)SCE_GPU_ERROR_INVALID_ADDRESS;
 	for (i = 0; i < (IMG_INT)psModSyncOpInfo->ui32NumSyncs; i++) {
 		if (!psModSyncOpInfo->apsKernelSyncInfo[i])
 			continue;
 		if (DoQuerySyncOpsSatisfied(psModSyncOpInfo->apsKernelSyncInfo[i],
 				psModSyncOpInfo->aui32ReadOpsPendingSnapShot[i],
 				psModSyncOpInfo->aui32WriteOpsPendingSnapShot[i]) != PVRSRV_OK) {
-			result = (IMG_INT)0x804c0006;
+			result = (IMG_INT)SCE_GPU_ERROR_INVALID_STATE;
 			break;
 		}
 		completed++;
@@ -1432,7 +1432,7 @@ IMG_INT sceGpuModObjPoll(MODIFY_SYNC_OP_INFO *psModSyncOpInfo)
 	if (completed == psModSyncOpInfo->ui32NumSyncs)
 		result = 0;
 #if FW_DEBUG
-	sceKernelAssert(result != (IMG_INT)0x804c0007,
+	sceKernelAssert(result != (IMG_INT)SCE_GPU_ERROR_NOT_INITIALIZED,
 			&dbg_sceGpuModObjPoll_L5248, __builtin_return_address(0));
 #endif
 	return result;

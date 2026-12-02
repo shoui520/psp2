@@ -7,6 +7,7 @@
 #include <string.h>
 #include <threadmgr/threadmgr.h>
 #include <post_ss_mgr/sblfwloader.h>
+#include <net_ps/netdrv.h>
 int robinResetWlanForResume(void);
 int robinDeauthenticateForResume(void);
 
@@ -37,12 +38,12 @@ int robinInitializeSdio(void)
 	gRobin.bluetoothFunction = SceSdifForDriver_0C66E36F(gRobin.sdioContext,
 						      &identifier);
 	if (!gRobin.bluetoothFunction)
-		return 0x80418007;
+		return SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 	identifier.productId = 0x9119;
 	gRobin.wlanFunction = SceSdifForDriver_0C66E36F(gRobin.sdioContext,
 							   &identifier);
 	if (!gRobin.wlanFunction)
-		return 0x80418007;
+		return SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 	result = sceSdioChangeBusSpeed(gRobin.sdioContext, 2);
 	if (result < 0)
 		return result;
@@ -190,12 +191,12 @@ int robinTransferFirmware(const void *buffer, unsigned int size)
 			result = sceSdioRead(function, 48, 1,
 						 status, 1);
 			if (result < 0)
-				return 0x80418004;
+				return SCE_NET_DRV_ERROR_IO_TIMEOUT;
 			if ((status[0] & 9) == 9)
 				break;
 			sceKernelDelayThread(10);
 			if (!--retries)
-				return 0x80418004;
+				return SCE_NET_DRV_ERROR_IO_TIMEOUT;
 		}
 		if (written >= size)
 			return 0;
@@ -213,10 +214,10 @@ int robinTransferFirmware(const void *buffer, unsigned int size)
 				goto nextChunk;
 		}
 		if (available > 2048)
-			return 0x80418004;
+			return SCE_NET_DRV_ERROR_IO_TIMEOUT;
 		if (available & 1) {
 			if (++repeated > 2)
-				return 0x80418004;
+				return SCE_NET_DRV_ERROR_IO_TIMEOUT;
 			chunk = 0;
 		} else {
 nextChunk:
@@ -291,7 +292,7 @@ int wlanBtStartRobin(void)
 		switch (gRobin.revision) {
 		case '0':
 		case '1':
-			result = 0x80418007;
+			result = SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 			SceDebugForDriver_391B74B7("[SceWlanBt]: Robin W0/W1 : NOT SUPPORTED.\n");
 			goto releaseFunctions;
 		case '@':
@@ -342,7 +343,7 @@ int wlanBtStartRobin(void)
 		result = 0;
 		goto releaseFunctions;
 timedOut:
-		result = 0x80418004;
+		result = SCE_NET_DRV_ERROR_IO_TIMEOUT;
 releaseFunctions:
 		if (gRobin.wlanFunction) {
 			SceSdifForDriver_E80293EF(gRobin.wlanFunction);
@@ -398,7 +399,7 @@ int wlanBtResumeRobin(unsigned int *wakeSources)
 	switch (gRobin.revision) {
 	case '0':
 	case '1':
-		result = 0x80418007;
+		result = SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 		SceDebugForDriver_391B74B7("[SceWlanBt]: Robin W0/W1 : NOT SUPPORTED.\n");
 		goto checkWakeSources;
 	case '@':
@@ -449,7 +450,7 @@ int wlanBtResumeRobin(unsigned int *wakeSources)
 	result = 0;
 	goto checkWakeSources;
 timedOut:
-	result = 0x80418004;
+	result = SCE_NET_DRV_ERROR_IO_TIMEOUT;
 checkWakeSources:
 	if (wakeSources) {
 		if (*wakeSources == 3) {

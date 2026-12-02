@@ -17,6 +17,7 @@
 #include "../system_sce.h"
 #include "../render_sce.h"
 #include <gpu/resman_sce.h>
+#include <gpu/sce_ddk_port.h>
 
 int RemoveMemoryContextFromList(GpuMemoryContext *context, unsigned pid);
 int InsertMappedMemoryLegacy(GpuMappedMemoryList *list, IMG_VOID *address,
@@ -650,7 +651,7 @@ PVRSRV_ERROR PVRSRVMapMemoryToGpuKM(PVRSRV_PER_PROCESS_DATA *psPerProc,
 	else
 		ret = InsertMappedMemory(list, cpuAddress, size, flags, selectedHeap, &record);
 	if (ret < 0)
-		return ret == (int)0x804c0006 ? PVRSRV_ERROR_BAD_MAPPING :
+		return ret == SCE_GPU_ERROR_INVALID_STATE ? PVRSRV_ERROR_BAD_MAPPING :
 				PVRSRV_ERROR_INVALID_PARAMS;
 	sceKernelIncRefCountMemBlock(guid);
 	if ((flags & 3) == 3) {
@@ -923,12 +924,12 @@ int InsertMappedMemoryLegacy(GpuMappedMemoryList *list, IMG_VOID *address,
 	IMG_UINTPTR_T begin = (IMG_UINTPTR_T)address, end = begin + size;
 
 	if (!list || !output)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	record = list->head;
 	if (!record) {
 		insert = CreateMappedMemory(address, size, flags, heap);
 		if (!insert)
-			return (int)0x804c0001;
+			return SCE_GPU_ERROR_OUT_OF_MEMORY;
 		insert->next = NULL;
 		list->head = insert;
 		*output = insert;
@@ -939,13 +940,13 @@ int InsertMappedMemoryLegacy(GpuMappedMemoryList *list, IMG_VOID *address,
 		if (record->heap == heap) {
 			if (begin >= (IMG_UINTPTR_T)record->cpuAddress &&
 					begin < (IMG_UINTPTR_T)record->cpuAddress + record->size)
-				return (int)0x804c0006;
+				return SCE_GPU_ERROR_INVALID_STATE;
 			if (end <= (IMG_UINTPTR_T)record->cpuAddress) {
 				next = record;
 				break;
 			}
 			if (end < (IMG_UINTPTR_T)record->cpuAddress + record->size)
-				return (int)0x804c0006;
+				return SCE_GPU_ERROR_INVALID_STATE;
 		}
 		next = record->next;
 		previous = record;
@@ -955,7 +956,7 @@ int InsertMappedMemoryLegacy(GpuMappedMemoryList *list, IMG_VOID *address,
 	}
 	insert = CreateMappedMemory(address, size, flags, heap);
 	if (!insert)
-		return (int)0x804c0001;
+		return SCE_GPU_ERROR_OUT_OF_MEMORY;
 	insert->next = next;
 	if (previous)
 		previous->next = insert;
@@ -987,7 +988,7 @@ PVRSRV_ERROR QueryMappedMemory(GpuMappedMemoryList *list, IMG_VOID *cpuAddress,
 		goto invalid;
 	for (record = list->head; ; record = record->next) {
 		if (!record)
-			return (PVRSRV_ERROR)0x804c0005;
+			return (PVRSRV_ERROR)SCE_GPU_ERROR_NOT_FOUND;
 		if ((IMG_UINTPTR_T)cpuAddress < (IMG_UINTPTR_T)record->cpuAddress)
 			continue;
 		if ((IMG_UINTPTR_T)cpuAddress >= (IMG_UINTPTR_T)record->cpuAddress + record->size)
@@ -998,7 +999,7 @@ PVRSRV_ERROR QueryMappedMemory(GpuMappedMemoryList *list, IMG_VOID *cpuAddress,
 		return PVRSRV_OK;
 	}
 invalid:
-	return (PVRSRV_ERROR)0x804c0000;
+	return (PVRSRV_ERROR)SCE_GPU_ERROR_INVALID_PARAM;
 }
 
 int CheckMappedMemoryOverlap(GpuMappedMemoryList *list, IMG_VOID *address,
@@ -1007,10 +1008,10 @@ int CheckMappedMemoryOverlap(GpuMappedMemoryList *list, IMG_VOID *address,
 	GpuMappedMemory *record;
 
 	if (!list)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (record = list->head; ; record = record->next) {
 		if (!record)
-			return (int)0x804c0005;
+			return SCE_GPU_ERROR_NOT_FOUND;
 		if ((IMG_UINTPTR_T)address < (IMG_UINTPTR_T)record->cpuAddress + record->size &&
 				(IMG_UINTPTR_T)address + size > (IMG_UINTPTR_T)record->cpuAddress)
 			break;
@@ -1023,7 +1024,7 @@ int ClearMappedMemoryList(GpuMappedMemoryList *list)
 	GpuMappedMemory *record, *next;
 
 	if (!list)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (record = list->head; record; record = next) {
 		next = record->next;
 		FreeProcessGpuMemory(record);
@@ -1038,10 +1039,10 @@ int CheckMappedMemory(GpuMappedMemoryList *list, const IMG_VOID *address,
 	GpuMappedMemory *record;
 
 	if (!list)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (record = list->head; ; record = record->next) {
 		if (!record)
-			return (int)0x804c0005;
+			return SCE_GPU_ERROR_NOT_FOUND;
 		if (record->cpuAddress == address) {
 			if ((record->flags & 0x100) && !heap)
 				return 0;
@@ -1058,10 +1059,10 @@ int RemoveMappedMemory(GpuMappedMemoryList *list, IMG_VOID *address,
 	GpuMappedMemory *record, *previous = NULL;
 
 	if (!list)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (record = list->head; ; record = record->next) {
 		if (!record)
-			return (int)0x804c0005;
+			return SCE_GPU_ERROR_NOT_FOUND;
 		if (record->cpuAddress == address &&
 				((record->flags & 0x100) || record->heap == heap))
 			break;
@@ -1085,12 +1086,12 @@ int InsertMappedMemory(GpuMappedMemoryList *list, IMG_VOID *address,
 	IMG_UINTPTR_T begin = (IMG_UINTPTR_T)address, end = begin + size;
 
 	if (!list || !output)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	record = list->head;
 	if (!record) {
 		insert = CreateMappedMemory(address, size, flags, heap);
 		if (!insert)
-			return (int)0x804c0001;
+			return SCE_GPU_ERROR_OUT_OF_MEMORY;
 		insert->next = NULL;
 		list->head = insert;
 		*output = insert;
@@ -1104,7 +1105,7 @@ int InsertMappedMemory(GpuMappedMemoryList *list, IMG_VOID *address,
 				break;
 			}
 			if (begin < (IMG_UINTPTR_T)record->cpuAddress + record->size)
-				return (int)0x804c0006;
+				return SCE_GPU_ERROR_INVALID_STATE;
 		}
 		next = record->next;
 		previous = record;
@@ -1114,7 +1115,7 @@ int InsertMappedMemory(GpuMappedMemoryList *list, IMG_VOID *address,
 	}
 	insert = CreateMappedMemory(address, size, flags, heap);
 	if (!insert)
-		return (int)0x804c0001;
+		return SCE_GPU_ERROR_OUT_OF_MEMORY;
 	insert->next = next;
 	if (previous)
 		previous->next = insert;

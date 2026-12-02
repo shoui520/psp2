@@ -14,6 +14,7 @@
 #include <idstorage/idstorage.h>
 #include <clockgen/clockgen.h>
 #include <ss_mgr/ss_mgr.h>
+#include <net_ps/netdrv.h>
 
 int wlanBtInitializeRobin(void);
 
@@ -216,7 +217,7 @@ int sceWlanBtSetConfiguration(int request)
 	lockResult = lockFastMutex(&gWlanBtConfig.mutex);
 	SCE_DBG_ASSERT_FUNC(lockResult == 0, 446, "sceWlanBtSetConfiguration");
 	if (SceSysconForDriver_9ADD60D2()) {
-		result = 0x80418004;
+		result = SCE_NET_DRV_ERROR_IO_TIMEOUT;
 		goto done;
 	}
 	result = 0;
@@ -265,7 +266,7 @@ int sceWlanBtSetConfiguration(int request)
 		break;
 	case 5:
 		if (!gWlanBtConfig.available) {
-			result = 0x80418007;
+			result = SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 			break;
 		}
 		if (gWlanBtConfig.configuration & 8)
@@ -286,7 +287,7 @@ int sceWlanBtSetConfiguration(int request)
 		break;
 	case 6:
 		if (!gWlanBtConfig.available) {
-			result = 0x80418007;
+			result = SCE_NET_DRV_ERROR_NOT_AVAILABLE;
 			break;
 		}
 		configuration = gWlanBtConfig.configuration;
@@ -485,20 +486,20 @@ int wlanRegisterCallback(SceUID callbackId)
 
 	lockFastMutex(&gWlan.mutex);
 	if (gWlan.callbacks[0].threadId == threadId) {
-		result = 0x80418002;
+		result = SCE_NET_DRV_ERROR_TX_BUSY;
 		goto done;
 	}
 	if (!gWlan.callbacks[0].threadId)
 		slot = 0;
 	else {
 		if (gWlan.callbacks[1].threadId == threadId) {
-			result = 0x80418002;
+			result = SCE_NET_DRV_ERROR_TX_BUSY;
 			goto done;
 		}
 		if (!gWlan.callbacks[1].threadId)
 			slot = 1;
 		else {
-			result = 0x80418005;
+			result = SCE_NET_DRV_ERROR_INVALID_PARAM;
 			goto done;
 		}
 	}

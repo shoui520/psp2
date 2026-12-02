@@ -53,6 +53,7 @@
 #include <netinet/udpp2p_var.h>
 #include <net/sockinfo.h>
 #include <string.h>
+#include <net_ps/netdrv.h>
 
 extern struct domain inetdomain;
 extern struct inpcbtable rawcbtable;
@@ -95,11 +96,11 @@ int sceNetPsGatewaySend(struct SceNetKernelGateway *interface, const void *data,
 
 	sce_psnet_bnet_mutex_lock(&gNetPsJumboMutex, NULL);
 	if (gNetPsGatewayInterfaceSlot->interface != interface) {
-		result = 0x80418108;
+		result = SCE_NET_PS_ERROR_GATEWAY_MISMATCH;
 		goto failed;
 	}
 	if (!gNetPsGatewayInterfaceSlot->interface) {
-		result = 0x80418107;
+		result = SCE_NET_PS_ERROR_NO_GATEWAY;
 		goto failed;
 	}
 	memset(&address, 0, sizeof(address));
@@ -141,10 +142,10 @@ int SceNetKernelGateway(struct SceNetKernelGateway *interface)
 	int result;
 
 	if (!interface || !interface->receive || !interface->notify)
-		return 0x80418101;
+		return SCE_NET_PS_ERROR_INVALID_PARAM;
 	socket = sceNetSocket("SceNetKernelGateway", 2, 3, 0);
 	if (socket < 0)
-		return 0x80418105;
+		return SCE_NET_PS_ERROR_SOCKET_FAILED;
 	value = 1;
 	if (sceNetSetsockopt(socket, 0, 2, &value, sizeof(value)) < 0)
 		goto socketFailed;
@@ -159,9 +160,9 @@ int SceNetKernelGateway(struct SceNetKernelGateway *interface)
 	sce_psnet_bnet_mutex_lock(&gNetPsDevRecvMutex, NULL);
 	sce_psnet_bnet_mutex_lock(&gNetPsDevSendMutex, NULL);
 	if (!gNetPsGatewayInterfaceSlot) {
-		result = 0x80418106;
+		result = SCE_NET_PS_ERROR_NOT_READY;
 	} else if (gNetPsGatewayInterfaceSlot->interface) {
-		result = 0x80418101;
+		result = SCE_NET_PS_ERROR_INVALID_PARAM;
 	} else {
 		gNetPsGatewayInterfaceSlot->interface = interface;
 		gNetPsGatewayInterfaceSlot->socket = socket;
@@ -180,7 +181,7 @@ int SceNetKernelGateway(struct SceNetKernelGateway *interface)
 	sce_psnet_bnet_mutex_unlock(&gNetPsJumboMutex);
 	goto closeSocket;
 socketFailed:
-	result = 0x80418106;
+	result = SCE_NET_PS_ERROR_NOT_READY;
 closeSocket:
 	SceNetPsForDriver_21F4428D(socket);
 	return result;
@@ -196,11 +197,11 @@ int sceNetPsUnregisterGateway(struct SceNetKernelGateway *interface)
 	sce_psnet_bnet_mutex_lock(&gNetPsDevRecvMutex, NULL);
 	sce_psnet_bnet_mutex_lock(&gNetPsDevSendMutex, NULL);
 	if (!gNetPsGatewayInterfaceSlot) {
-		result = 0x80418106;
+		result = SCE_NET_PS_ERROR_NOT_READY;
 		goto failed;
 	}
 	if (gNetPsGatewayInterfaceSlot->interface != interface) {
-		result = 0x80418101;
+		result = SCE_NET_PS_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	gNetPsGatewayInterfaceSlot->interface = NULL;

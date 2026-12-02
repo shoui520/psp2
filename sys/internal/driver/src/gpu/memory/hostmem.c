@@ -6,6 +6,7 @@
 #include <processmgr/processmgr.h>
 #include <sysmem/sysmem.h>
 #include <gpu/osfunc_sce.h>
+#include <gpu/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/memory/hostmem.c"
@@ -71,7 +72,7 @@ int InitKernelMemBlockHeap(void)
 {
 	kernelMemBlockHeap = OSAllocMem(sizeof(*kernelMemBlockHeap));
 	if (!kernelMemBlockHeap)
-		return (int)0x804c0001;
+		return SCE_GPU_ERROR_OUT_OF_MEMORY;
 	memset(kernelMemBlockHeap, 0, sizeof(*kernelMemBlockHeap));
 	return 0;
 }

@@ -5,6 +5,7 @@
 #include <wlanbt/wlanbt.h>
 #if FW_DEBUG
 #include <sysmem/fortify.h>
+#include <net_ps/netdrv.h>
 #endif
 
 /* 802.11b rates in 500 kb/s units; 1 and 2 Mb/s are basic rates. */
@@ -75,7 +76,7 @@ int robinWlanCompleteSetup(SceWlanBtRobinWlanContext *context,
 	if (command)
 		result = robinWlanReleaseCommand(context, command);
 	if (commandResult < 0)
-		result = robinWlanSetIoctlError(0x804116c4);
+		result = robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_SETUP);
 	return result;
 }
 
@@ -147,7 +148,7 @@ int robinWlanCompleteInitialization(SceWlanBtRobinWlanContext *context,
 	if (command)
 		result = robinWlanReleaseCommand(context, command);
 	if (commandResult < 0)
-		result = robinWlanSetIoctlError(0x804116c5);
+		result = robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_INIT);
 	return result;
 }
 
@@ -198,7 +199,7 @@ int robinWlanCompleteShutdown(SceWlanBtRobinWlanContext *context,
 	if (command)
 		result = robinWlanReleaseCommand(context, command);
 	if (commandResult < 0)
-		result = robinWlanSetIoctlError(0x804116c6);
+		result = robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_SHUTDOWN);
 	return result;
 }
 
@@ -232,7 +233,7 @@ release:
 	result = robinWlanReleaseCommand(context, command);
 	if (commandResult < 0)
 error:
-		result = robinWlanSetIoctlError(0x804116c7);
+		result = robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_POWER_SAVE);
 	return result;
 }
 
@@ -266,7 +267,7 @@ release:
 	result = robinWlanReleaseCommand(context, command);
 	if (commandResult < 0)
 error:
-		result = robinWlanSetIoctlError(0x804116c7);
+		result = robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_POWER_SAVE);
 	return result;
 }
 
@@ -307,7 +308,7 @@ int robinWlanCompleteHostSleepReset(SceWlanBtRobinWlanContext *context,
 	if (command)
 		result = robinWlanReleaseCommand(context, command);
 	if (commandResult < 0)
-		return robinWlanSetIoctlError(0x804116c9);
+		return robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_HOST_SLEEP_RESET);
 	return result;
 }
 
@@ -442,7 +443,7 @@ int robinWlanCompleteWakeOffConfiguration(SceWlanBtRobinWlanContext *context,
 	if (command)
 		result = robinWlanReleaseCommand(context, command);
 	if (commandResult < 0)
-		result = robinWlanSetIoctlError(0x804116ca);
+		result = robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_WAKE_OFF);
 	return result;
 }
 
@@ -498,7 +499,7 @@ release:
 	result = robinWlanReleaseCommand(context, command);
 check:
 	if (commandResult < 0)
-		return robinWlanSetIoctlError(0x804116c7);
+		return robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_POWER_SAVE);
 	return result;
 }
 
@@ -680,7 +681,7 @@ int robinWlanCompleteWakeOnConfiguration(SceWlanBtRobinWlanContext *context,
 	if (command)
 		result = robinWlanReleaseCommand(context, command);
 	if (commandResult < 0)
-		result = robinWlanSetIoctlError(0x804116c8);
+		result = robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_WAKE_ON);
 	return result;
 }
 
@@ -710,7 +711,7 @@ int robinWlanBeginSetup(SceWlanBtRobinWlanContext *context)
 	result = robinWlanRequestMacAddress(context, &output, robinWlanCompleteSetup);
 	gWlanSetupStage = 2;
 	if (result < 0)
-		robinWlanSetIoctlError(0x804116c4);
+		robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_SETUP);
 	return 0;
 }
 
@@ -722,7 +723,7 @@ int robinWlanBeginInitialize(SceWlanBtRobinWlanContext *context)
 	result = robinWlanRequestFunctionInitialize(context, robinWlanCompleteInitialization);
 	gWlanInitializeStage = 2;
 	if (result < 0)
-		robinWlanSetIoctlError(0x804116c5);
+		robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_INIT);
 	return 0;
 }
 
@@ -749,7 +750,7 @@ int robinWlanBeginShutdown(SceWlanBtRobinWlanContext *context)
 		gWlanShutdownStage = 4;
 	}
 	if (result < 0)
-		robinWlanSetIoctlError(0x804116c6);
+		robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_SHUTDOWN);
 	return 0;
 }
 
@@ -763,7 +764,7 @@ int robinWlanBeginPowerSaveEnable(SceWlanBtRobinWlanContext *context)
 					     &output, robinWlanCompletePowerSaveEnable);
 	gWlanPowerSaveEnableStage = 2;
 	if (result < 0)
-		robinWlanSetIoctlError(0x804116c7);
+		robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_POWER_SAVE);
 	return 0;
 }
 
@@ -777,7 +778,7 @@ int robinWlanBeginPowerSaveDisable(SceWlanBtRobinWlanContext *context)
 						robinWlanCompletePowerSaveDisable);
 	gWlanPowerSaveDisableStage = 2;
 	if (result < 0)
-		robinWlanSetIoctlError(0x804116c7);
+		robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_POWER_SAVE);
 	return 0;
 }
 
@@ -811,7 +812,7 @@ int robinWlanBeginHostSleepReset(SceWlanBtRobinWlanContext *context)
 		return 0;
 	}
 	if (result < 0)
-		robinWlanSetIoctlError(0x804116c9);
+		robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_HOST_SLEEP_RESET);
 	return 0;
 }
 
@@ -938,7 +939,7 @@ int robinWlanBeginWakeOffConfiguration(SceWlanBtRobinWlanContext *context)
 		break;
 	}
 	if (result < 0)
-		robinWlanSetIoctlError(0x804116ca);
+		robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_WAKE_OFF);
 	return 0;
 }
 
@@ -1037,7 +1038,7 @@ int robinWlanTcmStartBackgroundScan(SceWlanBtRobinWlanTcm *tcm,
 	return result;
 invalid:
 	sceKernelUnlockFastMutex(&tcm->mutex);
-	return 0x80418001;
+	return SCE_NET_DRV_ERROR_FAILED;
 }
 
 int robinWlanTcmStopBackgroundScan(SceWlanBtRobinWlanTcm *tcm)
@@ -1076,7 +1077,7 @@ int robinWlanTcmAssociate(SceWlanBtRobinWlanTcm *tcm,
 	lockFastMutex(&tcm->mutex);
 	retries = tcm->context->status & 0xc00;
 	if (retries) {
-		result = 0x80418002;
+		result = SCE_NET_DRV_ERROR_TX_BUSY;
 		goto unlock;
 	}
 	memset(&tcm->context->bss, 0,
@@ -1093,7 +1094,7 @@ int robinWlanTcmAssociate(SceWlanBtRobinWlanTcm *tcm,
 			informationElements, informationElementsSize, &tcm->context->htEnabled);
 		if (result >= 0)
 			break;
-		if (retries > 1 || result != (int)0x80411605)
+		if (retries > 1 || result != SCE_WLAN_ERROR_ASSOC_STATUS_2)
 			goto unlock;
 		++retries;
 	}
@@ -1121,15 +1122,15 @@ int robinWlanTcmAssociate(SceWlanBtRobinWlanTcm *tcm,
 		if (result < 0)
 			goto deauthenticate;
 		if (events & 2) {
-			result = 0x80411607;
+			result = SCE_WLAN_ERROR_TCM_ASSOC_SCAN;
 			goto deauthenticate;
 		}
 		if (events & 4) {
-			result = 0x80411608;
+			result = SCE_WLAN_ERROR_TCM_ASSOC_JOIN;
 			goto deauthenticate;
 		}
 		if (events & 8) {
-			result = 0x80411683;
+			result = SCE_WLAN_ERROR_DRIVER_BUSY;
 			goto deauthenticate;
 		}
 	}
@@ -1141,7 +1142,7 @@ int robinWlanTcmAssociate(SceWlanBtRobinWlanTcm *tcm,
 			goto deauthenticate;
 		break;
 	default:
-		result = 0x80418008;
+		result = SCE_NET_DRV_ERROR_INVALID_STATE;
 		goto deauthenticate;
 	}
 	if (tcm->context->htEnabled) {
@@ -1214,7 +1215,7 @@ int robinWlanTcmStartAdhoc(SceWlanBtRobinWlanTcm *tcm,
 
 	lockFastMutex(&tcm->mutex);
 	if (tcm->context->status & 0xc00) {
-		result = 0x80418002;
+		result = SCE_NET_DRV_ERROR_TX_BUSY;
 		goto unlock;
 	}
 	tcm->control |= 0x13;
@@ -1251,7 +1252,7 @@ int robinWlanTcmJoinAdhoc(SceWlanBtRobinWlanTcm *tcm,
 
 	lockFastMutex(&tcm->mutex);
 	if (tcm->context->status & 0xc00) {
-		result = 0x80418002;
+		result = SCE_NET_DRV_ERROR_TX_BUSY;
 		goto unlock;
 	}
 	tcm->control |= 0x13;
@@ -1317,7 +1318,7 @@ int robinWlanBeginSleep(SceWlanBtRobinWlanContext *context)
 	result = robinWlanConfirmSleep(context, robinWlanCompleteSleep);
 	gWlanSleepStage = 2;
 	if (result < 0)
-		robinWlanSetIoctlError(0x804116c7);
+		robinWlanSetIoctlError(SCE_WLAN_ERROR_IOCTL_POWER_SAVE);
 	return 0;
 }
 
@@ -1554,7 +1555,7 @@ int robinWlanTcmConfigureOutput(SceWlanBtRobinWlanTcm *tcm, int output,
 		}
 		break;
 	default:
-		return 0x80418008;
+		return SCE_NET_DRV_ERROR_INVALID_STATE;
 	}
 	return result;
 }
@@ -1582,7 +1583,7 @@ int robinWlanTcmReadInput(SceWlanBtRobinWlanTcm *tcm, int input, unsigned int *v
 	} else if (input == 4) {
 		address = 0x90000200;
 	} else {
-		return 0x80418008;
+		return SCE_NET_DRV_ERROR_INVALID_STATE;
 	}
 	result = robinWlanWriteMemory(tcm->context, address, 0);
 	if (result < 0)

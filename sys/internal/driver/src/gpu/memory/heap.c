@@ -6,6 +6,7 @@
 #include "../../gpu_es4/srvkm/gpu-blockheap.h"
 #include <threadmgr/threadmgr.h>
 #include <sysmem/sysclib.h>
+#include <gpu/sce_ddk_port.h>
 
 #undef __FILE_NAME__
 #define __FILE_NAME__ "../../../../driver/src/gpu/memory/heap.c"
@@ -52,7 +53,7 @@ int AllocateGpuHeapRange(GpuHeapSpan *span, unsigned *offsetOut,
 		range = FindGpuHeapGap(span->base, 0, span->size, size,
 				       alignment, boundary);
 		if (!range)
-			return (int)0x804c0001;
+			return SCE_GPU_ERROR_OUT_OF_MEMORY;
 		span->allocations = range;
 		*offsetOut = range->offset;
 		return 0;
@@ -69,7 +70,7 @@ int AllocateGpuHeapRange(GpuHeapSpan *span, unsigned *offsetOut,
 		*offsetOut = range->offset;
 		return 0;
 	}
-	return (int)0x804c0001;
+	return SCE_GPU_ERROR_OUT_OF_MEMORY;
 }
 
 /* Native heap factory; attributes come from DEVICE_MEMORY_HEAP_INFO. */
@@ -79,14 +80,14 @@ int CreateGpuHeap(unsigned base, unsigned size, unsigned lookupKey,
 	GpuHeap *heap;
 
 	if (!output)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!base)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!size)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	heap = AllocProcessGpuMemory(sizeof(*heap));
 	if (!heap)
-		return (int)0x804c0001;
+		return SCE_GPU_ERROR_OUT_OF_MEMORY;
 	memset(heap, 0, sizeof(*heap));
 	heap->base = base;
 	heap->size = size;
@@ -102,7 +103,7 @@ int DestroyGpuHeap(GpuHeap *heap)
 	GpuHeapRange *range, *nextRange;
 
 	if (!heap)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (span = heap->spans; span; span = nextSpan) {
 		for (range = span->allocations; range; range = nextRange) {
 			nextRange = range->next;
@@ -126,10 +127,10 @@ int AddSpanToHeap(GpuHeap *heap, unsigned gpuAddress, unsigned address,
 	unsigned pid;
 
 	if (!heap)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	span = AllocProcessGpuMemory(sizeof(*span));
 	if (!span)
-		return (int)0x804c0001;
+		return SCE_GPU_ERROR_OUT_OF_MEMORY;
 	memset((void *)span, 0, sizeof(*span));
 	pid = blockGroupId == 1 ? 0x10005 : sceKernelGetProcessId();
 	span->pid = pid;
@@ -190,11 +191,11 @@ int sceGpuHeapAlloc(GpuHeap *heap, unsigned size, unsigned alignment,
 
 	SCE_DBG_ASSERT((flags & 0x400000) || allocationType == 7, 339);
 	if (!heap || !size || (size & 3) || !output || allocationType - 1 > 6)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (size > heap->size)
-		return (int)0x804c0001;
+		return SCE_GPU_ERROR_OUT_OF_MEMORY;
 	if (size + alignment < size || size + alignment < alignment)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!alignment)
 		alignment = 1;
 	span = heap->spans;
@@ -217,7 +218,7 @@ int sceGpuHeapAlloc(GpuHeap *heap, unsigned size, unsigned alignment,
 	}
 	spanSize = (size + 4095) & ~4095u;
 	if (boundary && spanSize > boundary)
-		return (int)0x804c0001;
+		return SCE_GPU_ERROR_OUT_OF_MEMORY;
 	span = heap->spans;
 	boundaryMask = boundary - 1;
 	if (!span) {
@@ -226,7 +227,7 @@ int sceGpuHeapAlloc(GpuHeap *heap, unsigned size, unsigned alignment,
 			gpuAddress = (gpuAddress + boundaryMask) & ~boundaryMask;
 		if (gpuAddress < heap->base ||
 		    gpuAddress + spanSize > heap->base + heap->size)
-			return (int)0x804c0001;
+			return SCE_GPU_ERROR_OUT_OF_MEMORY;
 	} else {
 		for (;;) {
 			next = span->next;
@@ -235,7 +236,7 @@ int sceGpuHeapAlloc(GpuHeap *heap, unsigned size, unsigned alignment,
 				gpuAddress = (gpuAddress + boundaryMask) & ~boundaryMask;
 			if (gpuAddress < heap->base ||
 			    gpuAddress + spanSize > heap->base + heap->size)
-				return (int)0x804c0001;
+				return SCE_GPU_ERROR_OUT_OF_MEMORY;
 			if (!next || gpuAddress + spanSize <= next->base)
 				break;
 			span = next;
@@ -250,13 +251,13 @@ int sceGpuHeapAlloc(GpuHeap *heap, unsigned size, unsigned alignment,
 		blockHeap = blockGroupId == 1 ? GetKernelMemBlockHeap() :
 				GetProcessMemBlockHeap();
 		if (!blockHeap)
-			return (int)0x804c0001;
+			return SCE_GPU_ERROR_OUT_OF_MEMORY;
 		SCE_DBG_ASSERT(!(flags & 0x1000), 420);
 		attributes = flags & 0x100000 ? 0x408000 : 0x208000;
 		ret = sceGpuMemBlockHeapAlloc(blockHeap, blockGroupId, attributes,
 				spanSize, &primaryAddress, &alternateAddress);
 		if (ret != 0)
-			return (int)0x804c0001;
+			return SCE_GPU_ERROR_OUT_OF_MEMORY;
 		ret = AddSpanToHeap(heap, gpuAddress, primaryAddress, spanSize,
 				allocationType, flags, blockGroupId, 0, &span);
 		if (ret < 0) {
@@ -290,13 +291,13 @@ int FindGpuHeapSpanForAddress(GpuHeap *heap, unsigned address,
 	unsigned base;
 
 	if (!heap)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!address)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!output)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	if (!previousOut)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	for (span = heap->spans; span; span = span->next) {
 		base = span->base;
 		if (address >= base && address < base + span->size) {
@@ -306,7 +307,7 @@ int FindGpuHeapSpanForAddress(GpuHeap *heap, unsigned address,
 		}
 		previous = (GpuHeapSpan *)span;
 	}
-	return (int)0x804c0000;
+	return SCE_GPU_ERROR_INVALID_PARAM;
 }
 
 int sceGpuHeapFreeByGpuVA(GpuHeap *heap, unsigned address,
@@ -321,7 +322,7 @@ int sceGpuHeapFreeByGpuVA(GpuHeap *heap, unsigned address,
 	if (ret < 0)
 		return ret;
 	if (!heap || !span || !address)
-		return (int)0x804c0000;
+		return SCE_GPU_ERROR_INVALID_PARAM;
 	offset = address - span->base;
 	previous = NULL;
 	for (range = span->allocations; range; range = range->next) {
@@ -330,7 +331,7 @@ int sceGpuHeapFreeByGpuVA(GpuHeap *heap, unsigned address,
 		previous = range;
 	}
 	if (!range)
-		return (int)0x804c0005;
+		return SCE_GPU_ERROR_NOT_FOUND;
 	next = range->next;
 	if (previous)
 		previous->next = next;

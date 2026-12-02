@@ -14,6 +14,7 @@
 #include "ngs_system.h"
 #include "ngs_module_memory.h"
 #include "ngs_rack.h"
+#include <ngs/error.h>
 
 NgsPlatformState ngsPlatformState;
 
@@ -359,7 +360,7 @@ foundStorage:
 	ngsUnlockCodec(system->context);
 	if (result < 0) {
 		if (system->compiledSdkVersion < 0x1800000 &&
-		    result == (int)0x804a0011)
+		    result == SCE_NGS_ERROR_INTERNAL_ALLOC)
 			result = SCE_NGS_ERROR_OUT_OF_ASSETS;
 	} else {
 		system->systemId = result;
@@ -552,7 +553,7 @@ foundStorage:
 		coherentAllocation = SceCodecEngineWrapperForDriver_2DD83BB0(
 			1, coherentSize);
 		if (coherentAllocation == NULL)
-			return (int)0x804a0011;
+			return SCE_NGS_ERROR_INTERNAL_ALLOC;
 		memset(coherentAllocation, 0, coherentSize);
 		sceKernelDcacheCleanRange(coherentAllocation, coherentSize);
 		for (index = 0; index < 65; ++index) {
@@ -613,7 +614,7 @@ freeCoherent:
 			}
 		}
 	}
-	return (int)0x804a0011;
+	return SCE_NGS_ERROR_INTERNAL_ALLOC;
 }
 
 void ngsFreeProcessMemory(unsigned int handle, void *coherentMemory,
@@ -700,13 +701,13 @@ int ngsCheckContextUnlocked(NgsPlatformContext *context)
 
 	if (context->updateLock != 0 || context->voiceLock != 0 ||
 	    context->paramsLock != 0 || context->systemLock != 0) {
-		result = (int)0x804a0008;
+		result = SCE_NGS_ERROR_RESOURCE_LOCKED;
 	} else {
 		info.size = sizeof(info);
 		result = sceKernelGetFastMutexInfo(
 			(SceKernelFastMutex *)&context->systemMutex, &info);
 		if (result >= 0)
-			result = info.lockCount > 0 ? (int)0x804a0008 : 0;
+			result = info.lockCount > 0 ? SCE_NGS_ERROR_RESOURCE_LOCKED : 0;
 	}
 	return result;
 }
