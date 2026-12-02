@@ -12,8 +12,8 @@ ScePngPromoter:
       version: 1
       nid: 0x4772AF29
       functions:
-        - ScePngPromoter_90602E81: 0x90602E81
-        - ScePngPromoter_9901869A: 0x9901869A
-        - ScePngPromoter_D09FBCAC: 0xD09FBCAC
+        - PngPromoterPromote: 0x90602E81
+        - PngPromoterInit: 0x9901869A
+        - PngPromoterTerm: 0xD09FBCAC
       variables:
         - ScePngPromoter_0C5150AE: 0x0C5150AE
