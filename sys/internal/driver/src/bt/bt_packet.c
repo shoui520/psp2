@@ -1,5 +1,6 @@
 /* Bluetooth packet adapters; original source filename unavailable. */
 #include "bt_internal.h"
+#include <bt/bt.h>
 
 uintptr_t BtNotifyPacketCompletion(BtConnection *connection, uint32_t profile,
 				   unsigned int argument)
@@ -52,7 +53,7 @@ int BtInjectHidPacket(BtStack *stack, const void *buffer, unsigned int length,
 	int result;
 
 	if (length - 8 > 0xff8)
-		return (int)0x802f1701;
+		return SCE_BT_ERROR_STATUS_INVALID_ARG;
 	result = BtCopyIn(buffer, stack->scratch, length, userMode);
 	if (result < 0)
 		return result;
@@ -60,12 +61,12 @@ int BtInjectHidPacket(BtStack *stack, const void *buffer, unsigned int length,
 		 &deviceAddress);
 	connection = BtFindConnection(stack, 1, deviceAddress);
 	if (!connection)
-		return (int)0x802f1703;
+		return SCE_BT_ERROR_STATUS_NOT_CONNECTED;
 	if ((packet->psm & 0xfd) != 0x11)
-		return (int)0x802f1702;
+		return SCE_BT_ERROR_STATUS_UNSUPPORTED;
 	channel = BtFindChannel(connection, 0x24, packet->psm);
 	if (!channel)
-		return (int)0x802f1702;
+		return SCE_BT_ERROR_STATUS_UNSUPPORTED;
 	return BtSendL2capPacket(channel->connection, channel->remoteCid, "#",
 				packet->payload, length - 7);
 }

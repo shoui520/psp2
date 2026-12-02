@@ -2,6 +2,7 @@
 #include <threadmgr/threadmgr.h>
 #include <sysmem/atomic.h>
 #include "bt_transport.h"
+#include <kernel/error.h>
 
 int BtCreateSignal(BtSignal *signal, unsigned int events, const char *name)
 {
@@ -56,7 +57,7 @@ int BtWaitSignal(BtSignal *signal, uint32_t timeout)
 	do {
 		waiters = AtomicLoadReserved32(&signal->waiters);
 	} while (AtomicStoreReserved32(&signal->waiters, waiters - 1));
-	if (result == (int)0x80028005)
+	if (result == SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 		return 0;
 	return result < 0 ? result : 0;
 }

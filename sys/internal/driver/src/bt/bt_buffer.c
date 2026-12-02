@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include "bt_internal.h"
+#include <bt/bt.h>
 
 void BtRingReset(BtRingBuffer *buffer)
 {
@@ -29,7 +30,7 @@ int BtRingWrite(BtRingBuffer *buffer, const uint8_t *source, int length,
 	if (source != NULL) {
 		if (BtCopyIn(source, buffer->data + buffer->writePosition,
 			     first, userMode) != 0)
-			return (int)0x802f0b09;
+			return SCE_BT_ERROR_COPYIN_FAILED;
 		source += first;
 	} else {
 		memset(buffer->data + buffer->writePosition, 0, first);
@@ -48,7 +49,7 @@ int BtRingWrite(BtRingBuffer *buffer, const uint8_t *source, int length,
 		memset(buffer->data + position, 0, remaining);
 	} else if (BtCopyIn(source, buffer->data + position,
 			    remaining, userMode) != 0) {
-		return (int)0x802f0b09;
+		return SCE_BT_ERROR_COPYIN_FAILED;
 	}
 	buffer->used += remaining;
 	buffer->writePosition += remaining;
@@ -79,7 +80,7 @@ int BtRingRead(BtRingBuffer *buffer, uint8_t *destination, int length,
 	if (first <= 0)
 		return 0;
 	if (BtCopyOut(buffer->data + position, destination, first, userMode) != 0)
-		return (int)0x802f0b0a;
+		return SCE_BT_ERROR_COPYOUT_FAILED;
 	remaining = length - first;
 	if (remaining < second)
 		second = remaining;
@@ -92,7 +93,7 @@ int BtRingRead(BtRingBuffer *buffer, uint8_t *destination, int length,
 	if (second <= 0)
 		return first;
 	if (BtCopyOut(buffer->data, destination + first, second, userMode) != 0)
-		return (int)0x802f0b0a;
+		return SCE_BT_ERROR_COPYOUT_FAILED;
 	buffer->readPosition += second;
 	buffer->used -= second;
 	return first + second;

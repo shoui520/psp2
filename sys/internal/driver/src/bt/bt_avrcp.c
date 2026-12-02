@@ -1,6 +1,7 @@
 /* AVRCP requests; original source filename unavailable. */
 #include "bt_internal.h"
 #include <string.h>
+#include <bt/bt.h>
 
 void BtAvrcpRequestTimedOut(void *argument);
 void BtAvrcpRepeatButton(void *argument);
@@ -237,7 +238,7 @@ int BtInitializeAvrcp(BtConnection *connection, BtChannel *channel)
 	if (!channel) {
 		channel = BtFindChannel(connection, 20, 23);
 		if (!channel)
-			return (int)0x802f0601;
+			return SCE_BT_ERROR_AVCTP_OPEN_NO_L2C;
 	}
 	channel->ops = &gBtAvrcpOps;
 	profiles = connection->device->profiles;
@@ -260,19 +261,19 @@ int BtSendAvrcpButton(BtConnection *connection, int button)
 	uint8_t label;
 
 	if (!channel)
-		return (int)0x802f0603;
+		return SCE_BT_ERROR_AVCTP_SEND_NO_L2C;
 	flags = channel->flags;
 	if (flags & 0x20000)
-		return (int)0x802f0605;
+		return SCE_BT_ERROR_AVCTP_SEND_BUSY;
 	if (button & 0x80) {
 		if (channel->protocol.avrcp.sentButton != (button & 0x7f))
-			return (int)0x802f0606;
+			return SCE_BT_ERROR_AVCTP_SEND_NO_PRESS;
 	} else if (channel->protocol.avrcp.sentButton >= 0) {
-		return (int)0x802f0607;
+		return SCE_BT_ERROR_AVCTP_SEND_NO_RELEASE;
 	}
 	if (flags & 0x10000) {
 		if (flags & 0x100000)
-			return (int)0x802f0605;
+			return SCE_BT_ERROR_AVCTP_SEND_BUSY;
 		channel->protocol.avrcp.queuedButton = button;
 		channel->flags = flags | 0x100000;
 		return 0;
@@ -302,7 +303,7 @@ int BtSendAvrcpVolume(BtConnection *connection, int volume)
 	uint8_t label;
 
 	if (!channel)
-		return (int)0x802f0603;
+		return SCE_BT_ERROR_AVCTP_SEND_NO_L2C;
 	flags = channel->flags;
 	if (flags & 0x10000) {
 		int result = flags & 0x80000;
@@ -311,7 +312,7 @@ int BtSendAvrcpVolume(BtConnection *connection, int volume)
 			channel->protocol.avrcp.volume = volume;
 			channel->flags = flags | 0x80000;
 		} else {
-			result = (int)0x802f0605;
+			result = SCE_BT_ERROR_AVCTP_SEND_BUSY;
 		}
 		return result;
 	}
@@ -331,10 +332,10 @@ int BtGetAvrcpVolume(BtConnection *connection)
 	int volume;
 
 	if (!channel)
-		return (int)0x802f0603;
+		return SCE_BT_ERROR_AVCTP_SEND_NO_L2C;
 	volume = channel->protocol.avrcp.volume;
 	if (volume < 0)
-		return (int)0x802f0608;
+		return SCE_BT_ERROR_AVCTP_READ_NO_VOLUME;
 	return volume;
 }
 
@@ -343,7 +344,7 @@ int BtInitializeAvrcpBrowsing(BtConnection *connection, BtChannel *channel)
 	if (!channel) {
 		channel = BtFindChannel(connection, 20, 27);
 		if (!channel)
-			return (int)0x802f0601;
+			return SCE_BT_ERROR_AVCTP_OPEN_NO_L2C;
 	}
 	channel->ops = &gBtAvrcpBrowsingOps;
 	if (channel->flags & 2)

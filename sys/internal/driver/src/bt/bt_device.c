@@ -1,6 +1,7 @@
 /* Registered devices; the original source filename is unavailable. */
 #include "bt_internal.h"
 #include <string.h>
+#include <bt/bt.h>
 
 BtDevice *BtGetOrCreateDevice(BtStack *stack, uint64_t deviceAddress,
 			    unsigned int create);
@@ -399,7 +400,7 @@ int BtDeleteRegisteredDevice(BtStack *stack, uint64_t deviceAddress)
 		if (device->deviceAddress == deviceAddress)
 			goto found;
 	}
-	return (int)0x802f0102;
+	return SCE_BT_ERROR_REG_DELETE_NO_ENTRY;
 found:
 	device->lastSeen = BtGetSystemTimeWide();
 	device->flags &= ~0x3000;
@@ -427,10 +428,10 @@ int BtSetDeviceHidDescriptor(BtConnection *connection,
 
 	if (!descriptor || !descriptor[0] ||
 	    (unsigned int)descriptorLength - 1 >= 512)
-		return (int)0x802f0105;
+		return SCE_BT_ERROR_REG_SET_HID_DESC_BAD_ARG;
 	device = connection->device;
 	if (!device)
-		return (int)0x802f0106;
+		return SCE_BT_ERROR_REG_SET_HID_DESC_NO_REG;
 	if (memcmp(device->hidDescriptor, descriptor, descriptorLength)) {
 		memcpy(device->hidDescriptor, descriptor, descriptorLength);
 		device->generation++;
@@ -451,11 +452,11 @@ int BtGetHidReportDescriptor(BtStack *stack, uint64_t deviceAddress,
 		if (device->deviceAddress == deviceAddress)
 			goto found;
 	}
-	return (int)0x802f0107;
+	return SCE_BT_ERROR_REG_GET_HID_DESC_NO_REG;
 found:
 	device->lastSeen = BtGetSystemTimeWide();
 	if (device->hidDescriptorLength > capacity)
-		return (int)0x802f0108;
+		return SCE_BT_ERROR_REG_GET_HID_DESC_TOO_SHORT;
 	memcpy(buffer, device->hidDescriptor, device->hidDescriptorLength);
 	return device->hidDescriptorLength;
 }
@@ -513,7 +514,7 @@ int BtGetDeviceId(BtStack *stack, uint64_t deviceAddress, void *buffer,
 			goto copy;
 		}
 	}
-	return (int)0x802f5001;
+	return SCE_BT_ERROR_DEVICE_ID_NOT_FOUND;
 copy:
 	return BtCopyOut(identity, buffer, sizeof(identity), userMode);
 }

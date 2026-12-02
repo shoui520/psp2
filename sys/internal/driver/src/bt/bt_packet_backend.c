@@ -2,6 +2,8 @@
 #include "bt_internal.h"
 #include <string.h>
 #include "bt_transport.h"
+#include <bt/bt.h>
+#include <net_ps/netdrv.h>
 
 BtBnepInterface gBtBnepInterface;
 
@@ -12,7 +14,7 @@ int BtControlBnepInterface(struct NetDriver *driver, unsigned int command,
 	(void)command;
 	(void)argument;
 	(void)size;
-	return (int)0x80418006;
+	return SCE_NET_DRV_ERROR_NOT_SUPPORTED;
 }
 
 int BtOpenBnepInterface(struct NetDriver *driver, int argument)
@@ -34,7 +36,7 @@ int BtOpenBnepInterface(struct NetDriver *driver, int argument)
 	while (device && !(device->profiles & 0x300))
 		device = device->next;
 	if (!device)
-		return BtUnlockTransport((int)0x802f1107);
+		return BtUnlockTransport(SCE_BT_ERROR_NETIF_NO_DEVICE);
 	existing = BtFindConnection(interface->stack, 0x21,
 				    device->deviceAddress);
 	if (existing) {
@@ -50,7 +52,7 @@ int BtOpenBnepInterface(struct NetDriver *driver, int argument)
 		return BtUnlockTransport(result);
 	}
 	if (interface->stack->state != 28)
-		return BtUnlockTransport((int)0x802f1106);
+		return BtUnlockTransport(SCE_BT_ERROR_NETIF_NOT_READY);
 	connection = BtFindConnection(interface->stack, 0x11,
 				      device->deviceAddress);
 	if (!connection)
@@ -97,11 +99,11 @@ int BtKickBnepTransmit(struct NetDriver *driver, int argument)
 	if (result)
 		return result;
 	if (!interface->connected)
-		return BtUnlockTransport((int)0x802f1109);
+		return BtUnlockTransport(SCE_BT_ERROR_NETIF_TX_NOT_CONNECTED);
 	connection = BtFindConnection(interface->stack, 1,
 				      interface->deviceAddress);
 	if (!connection)
-		return BtUnlockTransport((int)0x802f1101);
+		return BtUnlockTransport(SCE_BT_ERROR_NETIF_TX_NO_CONNECTION);
 	if (!interface->currentPacket) {
 		packet = interface->driver.dequeueTx(&interface->driver);
 		interface->currentPacket = packet;
@@ -198,12 +200,12 @@ int BtReceiveNetworkPacket(BtStack *stack, uint64_t deviceAddress,
 
 	(void)stack;
 	if (gBtBnepInterface.deviceAddress != deviceAddress)
-		return (int)0x802f1103;
+		return SCE_BT_ERROR_NETIF_RX_ADDRESS_MISMATCH;
 	if (!gBtBnepInterface.connected)
-		return (int)0x802f1108;
+		return SCE_BT_ERROR_NETIF_RX_NOT_CONNECTED;
 	packet = driver->allocateRx(driver, 2048, 0);
 	if (!packet)
-		return (int)0x802f1102;
+		return SCE_BT_ERROR_NETIF_RX_NO_BUFFER;
 	memcpy(packet->buffer->data, data, length);
 	packet->buffer->end += length;
 	packet->length = length;

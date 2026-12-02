@@ -4,6 +4,7 @@
 #include <sysmem/atomic.h>
 #include "bt_transport.h"
 #include <sysmem/sysclib.h>
+#include <bt/bt.h>
 
 #if FW_IS_400
 #define TRANSPORT_COPY(destination, source, length) \
@@ -85,7 +86,7 @@ int BtUnlockTransport(int result)
 	uint32_t available;
 
 	if (gBtTransport.lockOwner != thread)
-		return (int)0x802f0b01;
+		return SCE_BT_ERROR_JUMBO_UNLOCK_NOT_OWNER;
 	if (gBtTransport.lockDepth) {
 		gBtTransport.lockDepth--;
 		return 0;

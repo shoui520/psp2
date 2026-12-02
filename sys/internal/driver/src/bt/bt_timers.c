@@ -2,6 +2,7 @@
 #include <threadmgr/threadmgr.h>
 #include "bt_internal.h"
 #include "bt_transport.h"
+#include <bt/bt.h>
 
 int BtTimerThread(SceSize argumentSize, void *argument)
 {
@@ -104,9 +105,9 @@ unsigned int BtCancelTimer(unsigned int id)
 	if (!id)
 		return id;
 	if (!gBtStack.timersInitialized)
-		return 0x802f0b06;
+		return SCE_BT_ERROR_TIMER_CANCEL_NOT_INITIALIZED;
 	if (id > 64)
-		return 0x802f0b05;
+		return SCE_BT_ERROR_TIMER_CANCEL_BAD_ID;
 	timer = &gBtStack.timers[id - 1];
 	position = gBtStack.pendingTimerHead;
 	while (position && position != timer)
@@ -148,7 +149,7 @@ int BtQueueTimer(unsigned int *id, void (*callback)(void *argument),
 	int result;
 
 	if (!gBtStack.timersInitialized)
-		return 0x802f0b07;
+		return SCE_BT_ERROR_TIMER_SET_NOT_INITIALIZED;
 	if (id) {
 		if (*id)
 			BtCancelTimer(*id);
@@ -156,7 +157,7 @@ int BtQueueTimer(unsigned int *id, void (*callback)(void *argument),
 	}
 	timer = gBtStack.freeTimers;
 	if (!timer)
-		return 0x802f0b08;
+		return SCE_BT_ERROR_TIMER_SET_NO_SPACE;
 	gBtStack.freeTimers = timer->next;
 	timer->callback = callback;
 	timer->argument = argument;

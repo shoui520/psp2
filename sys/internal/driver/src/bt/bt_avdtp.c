@@ -1,5 +1,6 @@
 /* AVDTP channels; original source filename unavailable. */
 #include "bt_internal.h"
+#include <bt/bt.h>
 
 void BtAvdtpClosed(BtConnection *connection, BtChannel *channel)
 {
@@ -161,7 +162,7 @@ int BtInitializeAvdtp(BtConnection *connection, BtChannel *channel,
 	if (!channel) {
 		channel = BtFindChannel(connection, 20, 25);
 		if (!channel)
-			return (int)0x802f0501;
+			return SCE_BT_ERROR_AVDTP_OPEN_NO_L2C;
 	}
 	flags = connection->flags;
 	if (!(flags & 0x20)) {
@@ -232,13 +233,13 @@ int BtStartAvdtpStream(BtConnection *connection, unsigned int profile)
 	else if (profile == 8)
 		stream = &avdtp->streams[1];
 	else
-		return (int)0x802f0504;
+		return SCE_BT_ERROR_AVDTP_START_BAD_SERV;
 	if (stream->state == 10) {
 		BtNotifyAudioStarted(connection, 0, stream->localSeid == 8 ? 4 : 8);
 		return 0;
 	}
 	if (stream->state != 8)
-		return (int)0x802f0505;
+		return SCE_BT_ERROR_AVDTP_START_BAD_STATE;
 	stream->state = 9;
 	label = (avdtp->transactionLabel + 16) & 0xf0;
 	while (label == avdtp->streams[0].transactionLabel ||
@@ -266,7 +267,7 @@ int BtStopAvdtpStream(BtConnection *connection, unsigned int profile)
 	else if (profile == 8)
 		stream = &avdtp->streams[1];
 	else
-		return (int)0x802f0506;
+		return SCE_BT_ERROR_AVDTP_STOP_BAD_SERV;
 	if (stream->state != 10) {
 		BtNotifyAudioStopped(connection, 0, stream->localSeid == 8 ? 4 : 8);
 		return 0;

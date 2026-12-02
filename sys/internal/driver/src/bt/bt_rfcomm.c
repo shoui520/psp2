@@ -1,6 +1,7 @@
 /* RFCOMM channel setup; original source filename unavailable. */
 #include <stdarg.h>
 #include "bt_internal.h"
+#include <bt/bt.h>
 
 /* Control is the first unnamed word; only UIH frames have payload arguments. */
 int BtSendRfcommFrame(BtConnection *connection, BtChannel *channel,
@@ -130,7 +131,7 @@ int BtInitializeRfcomm(BtConnection *connection, BtChannel *channel,
 	if (!channel) {
 		channel = BtFindChannel(connection, 20, 3);
 		if (!channel)
-			return (int)0x802f0701;
+			return SCE_BT_ERROR_RFCOMM_OPEN_NO_L2C;
 	}
 	channel->ops = &gBtRfcommOps;
 	BtRingReset(&channel->protocol.rfcomm.transmit);

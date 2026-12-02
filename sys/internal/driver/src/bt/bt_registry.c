@@ -4,6 +4,7 @@
 #include <bt/bt_registered.h>
 #include "bt_internal.h"
 #include "bt_transport.h"
+#include <bt/bt.h>
 
 extern BtRegisteredOutput gBtRegisteredInfo;
 
@@ -22,7 +23,7 @@ int GetRegisteredInfo(uint64_t deviceAddress, void *buffer, int maxCount,
 	}
 	count = gBtStack.deviceRegistryState;
 	if (!count) {
-		count = (int)0x802f0101;
+		count = SCE_BT_ERROR_REG_NOT_READY;
 	} else if (count > 0) {
 		device = gBtStack.deviceHead;
 		count = 0;

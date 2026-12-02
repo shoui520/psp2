@@ -1,5 +1,6 @@
 /* RFCOMM frame reception; original source filename unavailable. */
 #include "bt_internal.h"
+#include <bt/bt.h>
 
 uintptr_t BtSerialPortOpened(BtConnection *connection);
 int BtSendRfcommData(BtConnection *connection, unsigned int dlci,
@@ -400,9 +401,9 @@ int BtSendRfcommData(BtConnection *connection, unsigned int dlci,
 	BtChannel *channel = BtFindChannel(connection, 7, (uint16_t)dlci);
 
 	if (!channel)
-		return (int)0x802f0703;
+		return SCE_BT_ERROR_RFCOMM_SEND_NO_CHANNEL;
 	if (userMode)
-		return (int)0x802f0704;
+		return SCE_BT_ERROR_RFCOMM_SEND_USER_DENIED;
 	return BtSendRfcommFrame(connection, channel,
 				 (channel->protocol.rfcomm.dlci << 2) | 3,
 				 0xff, data, length);

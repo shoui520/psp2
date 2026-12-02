@@ -3,6 +3,7 @@
 #include <threadmgr/threadmgr.h>
 #include <wlanbt/wlanbt.h>
 #include "bt_transport.h"
+#include <bt/bt.h>
 
 void BtControllerResetTimedOut(void *argument);
 int BtCompleteControllerSleep(BtStack *stack);
@@ -23,7 +24,7 @@ static inline int BtWaitControllerConfiguration(unsigned int ready)
 	while (!(sceWlanBtGetConfiguration() & ready)) {
 		sceKernelDelayThread(100000);
 		if (--remaining == 0)
-			return (int)0x802f150e;
+			return SCE_BT_ERROR_CONF_OFF_TIMEOUT;
 	}
 	return 0;
 }
@@ -49,7 +50,7 @@ int BtCompleteControllerSleep(BtStack *stack)
 	if (result < 0)
 		return result;
 	if (sceKernelDisableSubIntr(222, gBtTransport.subInterrupt) < 0)
-		return (int)0x802f150c;
+		return SCE_BT_ERROR_CONF_DISABLE_SUBINTR;
 	gBtTransport.interruptEnabled = 0;
 	timer = BtCancelTimer(stack->resetTimer);
 	mode = stack->mode;
@@ -95,7 +96,7 @@ int BtPowerOffTransport(void)
 	if (result < 0)
 		return result;
 	if (sceKernelDisableSubIntr(222, gBtTransport.subInterrupt) < 0)
-		return (int)0x802f150c;
+		return SCE_BT_ERROR_CONF_DISABLE_SUBINTR;
 	gBtTransport.interruptEnabled = 0;
 	BtUnlockTransport(0);
 	result = sceWlanBtSetConfiguration(10);

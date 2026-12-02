@@ -1,5 +1,6 @@
 /* Bluetooth SDP channel methods; original source filename unavailable. */
 #include "bt_internal.h"
+#include <bt/bt.h>
 
 uintptr_t BtSdpOpened(BtConnection *connection, BtChannel *channel)
 {
@@ -31,7 +32,7 @@ int BtInitializeSdpChannel(BtConnection *connection, BtChannel *channel)
 		connection->flags = flags | 0x10;
 		channel = BtFindChannel(connection, 20, 1);
 		if (!channel)
-			return (int)0x802f0208;
+			return SCE_BT_ERROR_SDP_OPEN_NO_L2C;
 	}
 	flags = channel->flags;
 	channel->ops = &gBtSdpOps;

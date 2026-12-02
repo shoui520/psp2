@@ -1,5 +1,6 @@
 /* Incoming synchronous audio connection; original filename unavailable. */
 #include "bt_internal.h"
+#include <bt/bt.h>
 
 int BtAcceptScoConnection(BtConnection *connection)
 {
@@ -17,13 +18,13 @@ int BtAcceptScoConnection(BtConnection *connection)
 	else if (profiles & 0x20000)
 		identifier = connection->hspAudioGatewayChannel;
 	else
-		return (int)0x802f0803;
+		return SCE_BT_ERROR_SCO_ACCEPT_NO_CHANNEL;
 	channel = BtFindChannel(connection, 7, identifier);
 	if (!channel)
-		return (int)0x802f0803;
+		return SCE_BT_ERROR_SCO_ACCEPT_NO_CHANNEL;
 	flags = channel->flags;
 	if (flags & 0x30000000)
-		return (int)0x802f0804;
+		return SCE_BT_ERROR_SCO_ACCEPT_BAD_STATE;
 	channel->flags = (flags & ~0x30000000u) | 0x10000000;
 	BtSendHciCommand(connection->stack, 0x0429, "6 44 2212",
 			 connection->deviceAddress, 8000, 8000, 5, 96, 255, 964);

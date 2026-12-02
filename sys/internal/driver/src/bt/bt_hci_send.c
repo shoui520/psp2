@@ -2,6 +2,7 @@
 #include <stdarg.h>
 #include "bt_internal.h"
 #include "bt_transport.h"
+#include <bt/bt.h>
 
 void BtHciCommandTransmitted(void *argument);
 
@@ -74,7 +75,7 @@ int BtSendHciCommand(BtStack *stack, unsigned int opcode,
 	totalLength = payloadLength + 5;
 	va_copy(payload, arguments);
 	if (totalLength > queue->capacity - queue->used) {
-		result = (int)0x802f0b02;
+		result = SCE_BT_ERROR_HCI_TX_OVERFLOW;
 		goto done;
 	}
 	recordLength = queue->capacity - queue->writePosition;
@@ -82,7 +83,7 @@ int BtSendHciCommand(BtStack *stack, unsigned int opcode,
 		BtRingWrite(queue, (uint8_t *)&recordLength, 2, 0);
 		BtRingWrite(queue, NULL, recordLength, 0);
 		if (totalLength > queue->capacity - queue->used) {
-			result = (int)0x802f0b02;
+			result = SCE_BT_ERROR_HCI_TX_OVERFLOW;
 			goto done;
 		}
 	}

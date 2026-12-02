@@ -1,6 +1,7 @@
 /* BNEP Ethernet frame transmission; original source filename unavailable. */
 #include "bt_internal.h"
 #include <string.h>
+#include <bt/bt.h>
 
 void BtCancelBnepTimers(BtConnection *connection)
 {
@@ -25,9 +26,9 @@ int BtSendBnepFrame(BtConnection *connection, const void *data, int length,
 	int packetLength;
 
 	if (!channel)
-		return (int)0x802f0a03;
+		return SCE_BT_ERROR_BNEP_SEND_NO_CHANNEL;
 	if (length <= 13)
-		return (int)0x802f0a04;
+		return SCE_BT_ERROR_BNEP_SEND_INVALID_LENGTH;
 	BtUnpack(frame->ethernet.ether_dhost, 6, "E", &destinationAddress);
 	payloadLength = length - sizeof(frame->ethernet);
 	if (connection->deviceAddress == destinationAddress) {

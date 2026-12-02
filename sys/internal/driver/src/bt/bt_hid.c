@@ -1,6 +1,7 @@
 /* HID channel setup; original source filename unavailable. */
 #include "bt_internal.h"
 #include <string.h>
+#include <bt/bt.h>
 
 void BtPollHidChallenge(void *argument);
 
@@ -336,7 +337,7 @@ int BtSetHidCaptureBuffer(SceUID processId, uint8_t *buffer, int capacity)
 	if (capacity > 7)
 		invalid = 0;
 	if (invalid) {
-		invalid = (int)0x802f1701;
+		invalid = SCE_BT_ERROR_STATUS_INVALID_ARG;
 	} else {
 		gBtHidCaptureProcessId = processId;
 		gBtHidCaptureBuffer = buffer;
@@ -356,7 +357,7 @@ int BtInitializeHidChannels(BtConnection *connection, BtChannel *channel)
 	} else {
 		channel = BtFindChannel(connection, 20, 17);
 		if (!channel)
-			return (int)0x802f0901;
+			return SCE_BT_ERROR_HID_OPEN_NO_L2C;
 	}
 	channel->ops = &gBtHidControlOps;
 ready:

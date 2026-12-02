@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "bt_internal.h"
+#include <bt/bt.h>
 
 int BtReceiveImageResponse(BtConnection *connection, const uint8_t *packet,
 			  int length)
@@ -84,7 +85,7 @@ int BtReceiveImageResponse(BtConnection *connection, const uint8_t *packet,
 	switch (gBtImageSend.state) {
 	case 1:
 		if (gBtImageSend.packet[0] != 0xa0 || responseLength <= 30) {
-			gBtImageSend.error = (int)0x802f0f05;
+			gBtImageSend.error = SCE_BT_ERROR_BIP_CONNECT_REJECTED;
 			goto closeImage;
 		}
 		BtUnpack(gBtImageSend.packet + 5, 2, "H", &gBtImageSend.mtu);
@@ -111,7 +112,7 @@ int BtReceiveImageResponse(BtConnection *connection, const uint8_t *packet,
 		unsigned int digit;
 
 		if (response != 0xa0 && response != 0x90) {
-			gBtImageSend.error = (int)0x802f0f07;
+			gBtImageSend.error = SCE_BT_ERROR_BIP_PUT_REJECTED;
 			goto closeImage;
 		}
 		if (responseLength > 6) {
@@ -227,13 +228,13 @@ nextFormat:
 		}
 		if (!thumbnailMatches) {
 			gBtImageSend.useThumbnail = -1;
-			gBtImageSend.error = (int)0x802f0f0b;
+			gBtImageSend.error = SCE_BT_ERROR_BIP_THUMBNAIL_MISMATCH;
 			goto closeImage;
 		}
 		gBtImageSend.useThumbnail = 1;
 		gBtImageSend.packetOffset = 0;
 		if (!gBtImageSend.thumbnail.offset || !gBtImageSend.thumbnail.length) {
-			gBtImageSend.error = (int)0x802f0f0c;
+			gBtImageSend.error = SCE_BT_ERROR_BIP_NO_THUMBNAIL;
 			goto closeImage;
 		}
 		if (BtSeekFile(gBtImageSend.file, gBtImageSend.thumbnail.offset, 0) < 0)
@@ -278,7 +279,7 @@ buildImage:
 				if (gBtImageSend.useThumbnail) {
 					gBtImageSend.remainingImageBytes = gBtImageSend.thumbnail.length;
 					if (!gBtImageSend.thumbnail.length) {
-						gBtImageSend.error = (int)0x802f0f0c;
+						gBtImageSend.error = SCE_BT_ERROR_BIP_NO_THUMBNAIL;
 						goto closeImage;
 					}
 				}
@@ -311,11 +312,11 @@ buildImage:
 			}
 			goto sendImageChunk;
 		}
-		gBtImageSend.error = (int)0x802f0f08;
+		gBtImageSend.error = SCE_BT_ERROR_BIP_SEND_FAILED;
 		goto closeImage;
 	case 4:
 		if (gBtImageSend.packet[0] != 0xa0 && !gBtImageSend.error)
-			gBtImageSend.error = (int)0x802f0f06;
+			gBtImageSend.error = SCE_BT_ERROR_BIP_DISCONNECT_REJECTED;
 		gBtImageSend.state = 0;
 		BtNotifyEvent(22, 0, gBtImageSend.error, connection->deviceAddress);
 		return 0;
@@ -323,7 +324,7 @@ buildImage:
 		return 0;
 	}
 seekError:
-	gBtImageSend.error = (int)0x802f0f03;
+	gBtImageSend.error = SCE_BT_ERROR_BIP_IO_FAILED;
 closeImage:
 	BtCloseFile(gBtImageSend.file);
 	gBtImageSend.state = 4;
@@ -345,7 +346,7 @@ sendImageChunk:
 	BtPack(bodyHeader, 3, "1H",
 	       gBtImageSend.remainingImageBytes > 0 ? 0x48 : 0x49, chunkLength + 3);
 	if (BtReadFile(gBtImageSend.file, imageData, chunkLength) != chunkLength) {
-		gBtImageSend.error = (int)0x802f0f09;
+		gBtImageSend.error = SCE_BT_ERROR_BIP_READ_FAILED;
 		goto closeImage;
 	}
 	packetLength = imageData - gBtImageSend.packet + chunkLength;

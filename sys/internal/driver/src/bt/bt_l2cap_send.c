@@ -1,6 +1,7 @@
 /* L2CAP packet transmission; original source filename unavailable. */
 #include <stdarg.h>
 #include "bt_internal.h"
+#include <bt/bt.h>
 
 int BtSendL2capPacket(BtConnection *connection, int channelId,
 		     const char *format, ...)
@@ -47,7 +48,7 @@ int BtSendL2capPacket(BtConnection *connection, int channelId,
 	va_end(payload);
 	recordLength = payloadLength + 10;
 	if (recordLength > queue->capacity - queue->used) {
-		result = 0x802f0b03;
+		result = SCE_BT_ERROR_ACL_TX_BUF_OVERFLOW;
 		goto out;
 	}
 	queuedLength = queue->capacity - queue->writePosition;
@@ -55,7 +56,7 @@ int BtSendL2capPacket(BtConnection *connection, int channelId,
 		BtRingWrite(queue, (uint8_t *)&queuedLength, 2, 0);
 		BtRingWrite(queue, NULL, queuedLength, 0);
 		if (recordLength > queue->capacity - queue->used) {
-			result = 0x802f0b03;
+			result = SCE_BT_ERROR_ACL_TX_BUF_OVERFLOW;
 			goto out;
 		}
 	}
@@ -65,7 +66,7 @@ int BtSendL2capPacket(BtConnection *connection, int channelId,
 		uintptr_t argument = 0;
 
 		if (connection->completionCount > 254) {
-			result = 0x802f0b04;
+			result = SCE_BT_ERROR_ACL_TX_CB_OVERFLOW;
 			goto out;
 		}
 		if (*format == 'C') {

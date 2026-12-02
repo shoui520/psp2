@@ -1,5 +1,6 @@
 /* Audio profiles and packet accounting; original source filename unavailable. */
 #include "bt_internal.h"
+#include <bt/bt.h>
 
 int BtStartScoConnection(BtConnection *connection);
 int BtStopScoConnection(BtConnection *connection);
@@ -49,14 +50,14 @@ int BtStartAudio(BtStack *stack, uint64_t deviceAddress, unsigned int profile)
 	int result;
 
 	if (profile != 4 && profile != 8 && profile != 0x20000000)
-		return (int)0x802f0d0b;
+		return SCE_BT_ERROR_AUDIO_START_INVALID_SERV;
 	connection = BtFindConnection(stack, 1, deviceAddress);
 	if (!connection)
-		return (int)0x802f0d01;
+		return SCE_BT_ERROR_AUDIO_START_NOT_CONNECTED;
 	if (!(profile & connection->device->profiles))
-		return (int)0x802f0d02;
+		return SCE_BT_ERROR_AUDIO_START_NO_CAP;
 	if (profile & connection->excludedProfiles)
-		return (int)0x802f0d0d;
+		return SCE_BT_ERROR_AUDIO_START_SERV_FAILED;
 	if (!(profile & connection->connectedProfiles)) {
 		connection->pendingStartProfiles |= profile;
 		return 0;
@@ -97,14 +98,14 @@ int BtStopAudio(BtStack *stack, uint64_t deviceAddress, unsigned int profile)
 	int result;
 
 	if (profile != 4 && profile != 8 && profile != 0x20000000)
-		return (int)0x802f0d0c;
+		return SCE_BT_ERROR_AUDIO_STOP_INVALID_SERV;
 	connection = BtFindConnection(stack, 1, deviceAddress);
 	if (!connection)
-		return (int)0x802f0d03;
+		return SCE_BT_ERROR_AUDIO_STOP_NOT_CONNECTED;
 	if (!(profile & connection->device->profiles))
-		return (int)0x802f0d04;
+		return SCE_BT_ERROR_AUDIO_STOP_NO_CAP;
 	if (profile & connection->excludedProfiles)
-		return (int)0x802f0d0e;
+		return SCE_BT_ERROR_AUDIO_STOP_SERV_FAILED;
 	if (!(profile & connection->connectedProfiles))
 		connection->pendingStartProfiles &= ~profile;
 	result = connection->activeProfiles & profile;
@@ -191,13 +192,13 @@ int BtStartScoConnection(BtConnection *connection)
 	else if (profiles & 0x20000)
 		identifier = connection->hspAudioGatewayChannel;
 	else
-		return (int)0x802f0801;
+		return SCE_BT_ERROR_SCO_OPEN_NO_CHANNEL;
 	channel = BtFindChannel(connection, 7, identifier);
 	if (!channel)
-		return (int)0x802f0801;
+		return SCE_BT_ERROR_SCO_OPEN_NO_CHANNEL;
 	flags = channel->flags;
 	if (flags & 0x30000000)
-		return (int)0x802f0802;
+		return SCE_BT_ERROR_SCO_OPEN_BAD_STATE;
 	channel->flags = (flags & ~0x30000000) | 0x10000000;
 	BtSendHciCommand(connection->stack, 0x428, "2 44 2212",
 			 connection->aclHandle, 8000, 8000, 5, 96, 255, 964);
@@ -221,13 +222,13 @@ int BtStopScoConnection(BtConnection *connection)
 	else if (profiles & 0x20000)
 		identifier = connection->hspAudioGatewayChannel;
 	else
-		return (int)0x802f0805;
+		return SCE_BT_ERROR_SCO_CLOSE_NO_CHANNEL;
 	channel = BtFindChannel(connection, 7, identifier);
 	if (!channel)
-		return (int)0x802f0805;
+		return SCE_BT_ERROR_SCO_CLOSE_NO_CHANNEL;
 	flags = channel->flags;
 	if ((flags & 0x30000000) != 0x20000000)
-		return (int)0x802f0806;
+		return SCE_BT_ERROR_SCO_CLOSE_BAD_STATE;
 	channel->flags = (flags & ~0x70000000) | 0x30000000;
 	BtSendHciCommand(stack, 0x406, "21", connection->scoHandle, 19);
 	return 0;

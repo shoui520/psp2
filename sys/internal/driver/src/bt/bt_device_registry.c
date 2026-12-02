@@ -3,6 +3,7 @@
 #include <string.h>
 #include <regmgr/regmgr.h>
 #include "bt_internal.h"
+#include <bt/bt.h>
 
 int BtWriteRegisteredDevices(BtStack *stack, int notifyChange)
 {
@@ -24,7 +25,7 @@ int BtWriteRegisteredDevices(BtStack *stack, int notifyChange)
 			       sizeof(pair->entries[1].serializedDevice));
 			if (sceRegMgrSetKeyBin(category, "info", pair,
 					       sizeof(*pair)) < 0)
-				return 0x802f0103;
+				return SCE_BT_ERROR_REG_UPDATE_CANNOT_SAVE;
 			changed++;
 			device[1].generation = 0;
 			device[0].generation = 0;

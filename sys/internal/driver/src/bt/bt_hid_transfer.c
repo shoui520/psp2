@@ -3,6 +3,7 @@
 #include <threadmgr/threadmgr.h>
 #include <string.h>
 #include "bt_transport.h"
+#include <bt/bt.h>
 
 void BtHidRequestTimedOut(void *argument);
 int BtQueueHidTransfer(BtStack *stack, uint64_t deviceAddress,
@@ -486,21 +487,21 @@ int BtRequestHidVuReport(BtStack *stack, uint64_t deviceAddress,
 		if (subscriber->threadId == threadId)
 			break;
 	}
-	result = 0x802f4003;
+	result = SCE_BT_ERROR_HID_VU_NOT_REGISTERED;
 	if (subscriber == &stack->hidVuSubscriber + 1)
 		goto unlock;
 	connection = BtFindConnection(stack, 1, deviceAddress);
-	result = 0x802f4004;
+	result = SCE_BT_ERROR_HID_VU_NOT_CONNECTED;
 	if (!connection)
 		goto unlock;
-	result = 0x802f4001;
+	result = SCE_BT_ERROR_HID_VU_INVALID_DEVICE;
 	if (connection->device->vendorProductId != 0x03290e6f)
 		goto unlock;
-	result = 0x802f4005;
+	result = SCE_BT_ERROR_HID_VU_BUSY;
 	if (connection->flags & 0x800000)
 		goto unlock;
 	channel = BtFindChannel(connection, 4, command == 0xa2 ? 19 : 17);
-	result = 0x802f4006;
+	result = SCE_BT_ERROR_HID_VU_NO_CHANNEL;
 	if (!channel)
 		goto unlock;
 	if ((command & 0xfd) == 0x49) {
@@ -509,12 +510,12 @@ int BtRequestHidVuReport(BtStack *stack, uint64_t deviceAddress,
 				 connection->hidVuReportCapacity);
 		connection->flags |= 0x800000;
 	} else {
-		result = 0x802f4007;
+		result = SCE_BT_ERROR_HID_VU_INVALID_LENGTH;
 		if (connection->hidVuReportCapacity < length)
 			goto unlock;
 		result = BtCopyIn(data, stack->scratch, length, userMode);
 		if (result) {
-			result = 0x802f4008;
+			result = SCE_BT_ERROR_HID_VU_COPYIN_FAILED;
 			goto unlock;
 		}
 		BtSendL2capPacket(connection, channel->remoteCid, "C1#",
@@ -629,36 +630,36 @@ int BtQueueHidTransfer(BtStack *stack, uint64_t deviceAddress,
 	int psm;
 
 	if (!connection)
-		return 0x802f0904;
+		return SCE_BT_ERROR_HID_NOT_CONNECTED;
 	device = connection->device;
 	if (!device || !(device->profiles & 0x40))
-		return 0x802f0905;
+		return SCE_BT_ERROR_HID_NO_CAP;
 	if (!request->buffer)
-		return 0x802f0907;
+		return SCE_BT_ERROR_HID_INVALID_BUFFER_ADDRESS;
 	type = request->type;
 	if (type <= 1) {
 		queue = &connection->hid.interrupt;
 		psm = 19;
 	} else {
 		if (type - 2 > 1)
-			return 0x802f0906;
+			return SCE_BT_ERROR_HID_INVALID_REQUEST_TYPE;
 		queue = &connection->hid.control;
 		psm = 17;
 	}
 	if (device->vendorProductId == 0x03290e6f)
-		return 0x802f090c;
+		return SCE_BT_ERROR_HID_NOT_YET;
 	if (device->vendorProductId == 0x05c4054c &&
 	    request->internalFlags[0] == 0) {
 		if (type == 0)
 			goto enqueueRead;
 		if (type == 1) {
 			if (*(uint8_t *)request->buffer != 17)
-				return 0x802f090b;
+				return SCE_BT_ERROR_HID_INVALID_REPORT_HEADER;
 		} else if (type == 2) {
 			if ((unsigned int)request->reportId - 5 > 1)
-				return 0x802f090b;
+				return SCE_BT_ERROR_HID_INVALID_REPORT_HEADER;
 		} else if (type == 3) {
-			return 0x802f090b;
+			return SCE_BT_ERROR_HID_INVALID_REPORT_HEADER;
 		}
 	}
 	if (type == 0) {

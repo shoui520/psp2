@@ -1,6 +1,7 @@
 /* Bluetooth image dimensions and Exif thumbnail parsing. */
 #include <string.h>
 #include "bt_internal.h"
+#include <bt/bt.h>
 
 int BtReadJpegDimensions(int *width, int *height, int *imageSize)
 {
@@ -13,7 +14,7 @@ int BtReadJpegDimensions(int *width, int *height, int *imageSize)
 	    marker != 0xff ||
 	    BtReadFile(gBtImageSend.file, &marker, 1) != 1 ||
 	    marker != 0xd8)
-		return (int)0x802f0f04;
+		return SCE_BT_ERROR_BIP_INVALID_JPEG;
 
 	for (;;) {
 		unsigned int segmentLength;
@@ -21,16 +22,16 @@ int BtReadJpegDimensions(int *width, int *height, int *imageSize)
 		do {
 			result = BtReadFile(gBtImageSend.file, &marker, 1);
 			if (result < 0)
-				return (int)0x802f0f04;
+				return SCE_BT_ERROR_BIP_INVALID_JPEG;
 			if (result != 1)
-				return (int)0x802f0f04;
+				return SCE_BT_ERROR_BIP_INVALID_JPEG;
 		} while (marker != 0xff);
 		do {
 			result = BtReadFile(gBtImageSend.file, &marker, 1);
 			if (result < 0)
-				return (int)0x802f0f04;
+				return SCE_BT_ERROR_BIP_INVALID_JPEG;
 			if (result != 1)
-				return (int)0x802f0f04;
+				return SCE_BT_ERROR_BIP_INVALID_JPEG;
 		} while (marker == 0xff);
 		if (!marker)
 			continue;
@@ -40,10 +41,10 @@ int BtReadJpegDimensions(int *width, int *height, int *imageSize)
 			continue;
 		}
 		if (BtReadFile(gBtImageSend.file, probe, 2) != 2)
-			return (int)0x802f0f04;
+			return SCE_BT_ERROR_BIP_INVALID_JPEG;
 		segmentLength = probe[1] | probe[0] << 8;
 		if (segmentLength <= 1)
-			return (int)0x802f0f04;
+			return SCE_BT_ERROR_BIP_INVALID_JPEG;
 		if (marker == 0xe1 && !gBtImageSend.thumbnail.length) {
 			int savedPosition = BtSeekFile(gBtImageSend.file, 0, 1);
 			int tiffBase;
@@ -157,14 +158,14 @@ int BtReadJpegDimensions(int *width, int *height, int *imageSize)
 				gBtImageSend.thumbnail.length = 0;
 restoreSegment:
 			if (BtSeekFile(gBtImageSend.file, savedPosition, 0) < 0)
-				return (int)0x802f0f03;
+				return SCE_BT_ERROR_BIP_IO_FAILED;
 		}
 		result = BtSeekFile(gBtImageSend.file, segmentLength - 2, 1);
 		if (result < 0)
 			return result;
 	}
 	if (BtSeekFile(gBtImageSend.file, 3, 1) < 0)
-		return (int)0x802f0f03;
+		return SCE_BT_ERROR_BIP_IO_FAILED;
 	result = BtReadFile(gBtImageSend.file, probe, 2);
 	if (result >= 0)
 		result = result == 2 ? probe[1] | probe[0] << 8 : -1;
@@ -176,8 +177,8 @@ restoreSegment:
 	if (imageSize) {
 		result = BtSeekFile(gBtImageSend.file, 0, 2);
 		if (result < 0)
-			return (int)0x802f0f03;
+			return SCE_BT_ERROR_BIP_IO_FAILED;
 		*imageSize = result;
 	}
-	return BtSeekFile(gBtImageSend.file, 0, 0) < 0 ? (int)0x802f0f03 : 0;
+	return BtSeekFile(gBtImageSend.file, 0, 0) < 0 ? SCE_BT_ERROR_BIP_IO_FAILED : 0;
 }

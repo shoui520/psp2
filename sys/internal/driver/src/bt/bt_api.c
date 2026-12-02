@@ -62,13 +62,13 @@ static inline int BtSetConfiguration(int configuration)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	result = BtLockTransport();
 	if (result < 0)
 		return result;
 	result = gBtStack.deviceRegistryState;
 	if (!result)
-		return BtUnlockTransport((int)0x802f1501);
+		return BtUnlockTransport(SCE_BT_ERROR_CONF_NOT_READY);
 	if (result < 0)
 		return BtUnlockTransport(result);
 	switch (configuration) {
@@ -97,7 +97,7 @@ static inline int BtSetConfiguration(int configuration)
 		gBtStack.mode = mode | 2;
 		break;
 	default:
-		return BtUnlockTransport((int)0x802f1502);
+		return BtUnlockTransport(SCE_BT_ERROR_CONF_INVALID_VALUE);
 	}
 	BtQueueTimer(NULL, BtConfigureAsynchronously, NULL, 0);
 	return BtUnlockTransport(result);
@@ -122,13 +122,13 @@ static inline int BtGetConfiguration(void)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	result = BtLockTransport();
 	if (result < 0)
 		return result;
 	result = gBtStack.deviceRegistryState;
 	if (!result)
-		result = (int)0x802f1501;
+		result = SCE_BT_ERROR_CONF_NOT_READY;
 	else if (result >= 0)
 		result = (unsigned char)gBtStack.mode;
 	return BtUnlockTransport(result);
@@ -151,7 +151,7 @@ int sceBtGetConfiguration(void)
 int SceBtForDriver_AD31A43E(void)
 {
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	return gBtStack.lastError;
 }
 
@@ -174,12 +174,12 @@ int SceBtForDriver_E6F659E0(uint64_t deviceAddress)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	result = BtLockTransport();
 	if (result < 0)
 		return result;
 	if (BtFindConnection(&gBtStack, 33, deviceAddress))
-		result = (int)0x802f0109;
+		result = SCE_BT_ERROR_REG_DELETE_CONNECTING;
 	else
 		result = BtDeleteRegisteredDevice(&gBtStack, deviceAddress);
 	return BtUnlockTransport(result);
@@ -191,14 +191,14 @@ int sceBtDeleteRegisteredInfo(uint64_t deviceAddress)
 	int result;
 
 	if (sceKernelIsIntrContext()) {
-		result = (int)0x802f1901;
+		result = SCE_BT_ERROR_IN_INTR_CONTEXT;
 		goto out;
 	}
 	result = BtLockTransport();
 	if (result < 0)
 		goto out;
 	if (BtFindConnection(&gBtStack, 33, deviceAddress))
-		result = (int)0x802f0109;
+		result = SCE_BT_ERROR_REG_DELETE_CONNECTING;
 	else
 		result = BtDeleteRegisteredDevice(&gBtStack, deviceAddress);
 	result = BtUnlockTransport(result);
@@ -242,9 +242,9 @@ static inline int BtStartInquiry(void)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -255,7 +255,7 @@ static inline int BtStartInquiry(void)
 		gBtStack.inquiryCompletionProcessId = -1;
 		gBtStack.inquiryProcessId = sceKernelGetProcessId();
 	} else {
-		result = (int)0x802f0201;
+		result = SCE_BT_ERROR_INQUIRY_START_BUSY;
 	}
 	return BtUnlockTransport(result);
 }
@@ -279,9 +279,9 @@ static inline int BtStopInquiry(void)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -326,7 +326,7 @@ int SceBtForDriver_633F784C(uint64_t deviceAddress, char *buffer)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -334,7 +334,7 @@ int SceBtForDriver_633F784C(uint64_t deviceAddress, char *buffer)
 	if (name)
 		result = BtCopyOut(name, buffer, 121, 0);
 	else
-		result = (int)0x802f0c01;
+		result = SCE_BT_ERROR_GET_NAME_NO_DEVICE;
 	return BtUnlockTransport(result);
 }
 
@@ -345,7 +345,7 @@ int sceBtGetDeviceName(uint64_t deviceAddress, char *buffer)
 	int result;
 
 	if (sceKernelIsIntrContext()) {
-		result = (int)0x802f1901;
+		result = SCE_BT_ERROR_IN_INTR_CONTEXT;
 		goto out;
 	}
 	result = BtLockTransport();
@@ -355,7 +355,7 @@ int sceBtGetDeviceName(uint64_t deviceAddress, char *buffer)
 	if (name)
 		result = BtCopyOut(name, buffer, 121, 1);
 	else
-		result = (int)0x802f0c01;
+		result = SCE_BT_ERROR_GET_NAME_NO_DEVICE;
 	result = BtUnlockTransport(result);
 out:
 	sceSyscallLeave(saved);
@@ -367,7 +367,7 @@ int SceBtForDriver_780A5557(uint64_t deviceAddress, void *buffer)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -380,7 +380,7 @@ int sceBtGetDeviceId(uint64_t deviceAddress, void *buffer)
 	int result;
 
 	if (sceKernelIsIntrContext()) {
-		result = (int)0x802f1901;
+		result = SCE_BT_ERROR_IN_INTR_CONTEXT;
 		goto out;
 	}
 	result = BtLockTransport();
@@ -400,9 +400,9 @@ static inline int BtReplyPinCode(unsigned int mac0, unsigned int mac1,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -414,7 +414,7 @@ static inline int BtReplyPinCode(unsigned int mac0, unsigned int mac1,
 	} else {
 		BtSendHciCommand(&gBtStack, 0x40e, gBtDeviceAddressHciFormat,
 				 deviceAddress);
-		result = length <= sizeof(pin) ? 0 : (int)0x802f0206;
+		result = length <= sizeof(pin) ? 0 : SCE_BT_ERROR_PIN_INVALID_LENGTH;
 	}
 	return BtUnlockTransport(result);
 }
@@ -442,9 +442,9 @@ static inline int BtReplyUserConfirmation(unsigned int mac0, unsigned int mac1,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -456,7 +456,7 @@ static inline int BtReplyUserConfirmation(unsigned int mac0, unsigned int mac1,
 			result = BtSendHciCommand(&gBtStack, 0x42d,
 						 gBtDeviceAddressHciFormat, deviceAddress);
 	} else {
-		result = (int)0x802f0207;
+		result = SCE_BT_ERROR_USER_CONFIRM_NOT_CONNECTED;
 	}
 	return BtUnlockTransport(result);
 }
@@ -481,9 +481,9 @@ static inline int BtSetInquiryScan(int enabled)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -522,14 +522,14 @@ static inline int BtStartConnect(uint64_t deviceAddress)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
 	if (gBtStack.state != 28) {
-		result = (int)0x802f0204;
+		result = SCE_BT_ERROR_CONNECT_START_BUSY;
 		goto unlock;
 	}
 	device = BtGetOrCreateDevice(&gBtStack, deviceAddress, 0);
@@ -537,24 +537,24 @@ static inline int BtStartConnect(uint64_t deviceAddress)
 		device = BtRestoreDeviceFromHistory(&gBtStack, deviceAddress);
 		if (!device) {
 			result = BtCountRegisteredDevices(&gBtStack) > 30 ?
-				(int)0x802f0209 : (int)0x802f0202;
+				SCE_BT_ERROR_CONNECT_START_REG_FULL : SCE_BT_ERROR_CONNECT_START_NO_REG;
 			goto unlock;
 		}
 	}
 	flags = device->flags;
 	if (flags & 0x10000) {
-		result = (int)0x802f020e;
+		result = SCE_BT_ERROR_CONNECT_START_DELETING;
 		goto unlock;
 	}
 	if (!(flags & 0x1000))
 		device->flags = flags & ~0x2000;
 	else if ((device->profiles & 0x40) && !(flags & 1)) {
-		result = (int)0x802f0203;
+		result = SCE_BT_ERROR_CONNECT_START_NOT_CONNECTABLE;
 		goto unlock;
 	}
 	connection = BtFindConnection(&gBtStack, 17, deviceAddress);
 	if (!connection) {
-		result = (int)0x802f020a;
+		result = SCE_BT_ERROR_CONNECT_START_CONNECTED;
 		goto unlock;
 	}
 	flags = connection->flags;
@@ -592,7 +592,7 @@ static inline int BtRegisterCallback(SceUID callback, uint64_t eventMask,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	threadId = sceKernelGetThreadId();
 	result = BtLockTransport();
 	if (result != 0)
@@ -609,7 +609,7 @@ static inline int BtRegisterCallback(SceUID callback, uint64_t eventMask,
 	subscriber = gBtStack.subscribers;
 	while (subscriber->threadId) {
 		if (++subscriber >= gBtStack.subscribers + 8) {
-			result = (int)0x802f0c02;
+			result = SCE_BT_ERROR_CB_TOO_MANY;
 			goto unlock;
 		}
 	}
@@ -656,7 +656,7 @@ static inline int BtUnregisterCallback(void)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	threadId = sceKernelGetThreadId();
 	result = BtLockTransport();
 	if (result != 0)
@@ -664,7 +664,7 @@ static inline int BtUnregisterCallback(void)
 	subscriber = gBtStack.subscribers;
 	while (subscriber->threadId != threadId) {
 		if (++subscriber >= gBtStack.subscribers + 8) {
-			result = (int)0x802f0c03;
+			result = SCE_BT_ERROR_CB_NOT_REGISTERED;
 			goto unlock;
 		}
 	}
@@ -699,7 +699,7 @@ static inline int BtReadEvent(SceBtEvent *events, int maxCount, int userMode)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	threadId = sceKernelGetThreadId();
 	result = BtLockTransport();
 	if (result != 0)
@@ -707,13 +707,13 @@ static inline int BtReadEvent(SceBtEvent *events, int maxCount, int userMode)
 	subscriber = gBtStack.subscribers;
 	while (subscriber->threadId != threadId) {
 		if (++subscriber >= gBtStack.subscribers + 8) {
-			result = (int)0x802f0c03;
+			result = SCE_BT_ERROR_CB_NOT_REGISTERED;
 			goto unlock;
 		}
 	}
 	if (subscriber->droppedEvents) {
 		subscriber->droppedEvents = 0;
-		result = (int)0x802f0c04;
+		result = SCE_BT_ERROR_CB_OVERFLOW;
 		goto unlock;
 	}
 	if (subscriber->count > 0 && maxCount != 0) {
@@ -768,7 +768,7 @@ static inline int BtCopyAvrcpTitle(const void *title, unsigned int length,
 	int result;
 
 	if (length > 1024)
-		return (int)0x802f1201;
+		return SCE_BT_ERROR_AVRCP_TOO_LONG_TITLE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -817,7 +817,7 @@ static inline int BtApplyAvrcpPlayStatus(int status)
 		result = BtSetAvrcpPlayStatus(&gBtStack, 4);
 		break;
 	default:
-		result = (int)0x802f1202;
+		result = SCE_BT_ERROR_AVRCP_INVALID_PLAY_STATUS;
 		break;
 	}
 	return BtUnlockTransport(result);
@@ -843,9 +843,9 @@ static inline int BtAvrcpSendButton(uint64_t deviceAddress, int button)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -853,7 +853,7 @@ static inline int BtAvrcpSendButton(uint64_t deviceAddress, int button)
 	if (connection)
 		result = BtSendAvrcpButton(connection, button);
 	else
-		result = (int)0x802f0604;
+		result = SCE_BT_ERROR_AVCTP_NOT_CONNECTED;
 	return BtUnlockTransport(result);
 }
 
@@ -877,9 +877,9 @@ static inline int BtAvrcpSendVolume(uint64_t deviceAddress, int volume)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -887,7 +887,7 @@ static inline int BtAvrcpSendVolume(uint64_t deviceAddress, int volume)
 	if (connection)
 		result = BtSendAvrcpVolume(connection, volume);
 	else
-		result = (int)0x802f0604;
+		result = SCE_BT_ERROR_AVCTP_NOT_CONNECTED;
 	return BtUnlockTransport(result);
 }
 
@@ -911,9 +911,9 @@ static inline int BtAvrcpReadVolume(uint64_t deviceAddress)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -921,7 +921,7 @@ static inline int BtAvrcpReadVolume(uint64_t deviceAddress)
 	if (connection)
 		result = BtGetAvrcpVolume(connection);
 	else
-		result = (int)0x802f0604;
+		result = SCE_BT_ERROR_AVCTP_NOT_CONNECTED;
 	return BtUnlockTransport(result);
 }
 
@@ -945,7 +945,7 @@ int SceBtForDriver_06CB4ABA(uint64_t deviceAddress, void *buffer,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -958,9 +958,9 @@ int SceBtForDriver_F9DCEC77(uint32_t mac0, uint32_t mac1, SceBtHidRequest *reque
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -995,17 +995,17 @@ int SceBtForDriver_10D68FAE(const void *peerAddress, const void *deviceClass,
 	if (vendorId == 0x54c && product == 0x9cc)
 		product = 0x5c4;
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	while (!gBtStack.deviceAddress || !gBtStack.deviceRegistryState) {
 		if (retries == 30)
-			return (int)0x802f1802;
+			return SCE_BT_ERROR_PAIRING_NOT_READY;
 		retries++;
 		BtDelayThread(1000000);
 	}
 	if (retries == 30)
-		return (int)0x802f1802;
+		return SCE_BT_ERROR_PAIRING_NOT_READY;
 	if (!(gBtStack.mode & 0x10000))
-		return (int)0x802f1801;
+		return SCE_BT_ERROR_PAIRING_NOT_ENABLED;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -1014,7 +1014,7 @@ int SceBtForDriver_10D68FAE(const void *peerAddress, const void *deviceClass,
 		oldestAddress = gBtStack.deviceTail->deviceAddress;
 		if ((vendorId != 0x54c || (product != 0x5c4 && product != 0x268)) &&
 		    BtCountRegisteredDevices(&gBtStack) > 30) {
-			result = (int)0x802f1803;
+			result = SCE_BT_ERROR_PAIRING_REG_FULL;
 			goto unlock;
 		}
 		connection = BtFindConnection(&gBtStack, 33, oldestAddress);
@@ -1033,7 +1033,7 @@ int SceBtForDriver_10D68FAE(const void *peerAddress, const void *deviceClass,
 				if (!BtFindConnection(&gBtStack, 33, oldestAddress))
 					break;
 				if (!--retries) {
-					result = (int)0x802f1804;
+					result = SCE_BT_ERROR_PAIRING_TIMEOUT;
 					goto unlock;
 				}
 			}
@@ -1044,7 +1044,7 @@ int SceBtForDriver_10D68FAE(const void *peerAddress, const void *deviceClass,
 		device = BtGetOrCreateDevice(&gBtStack, address, 1);
 		if (!device) {
 			BtNotifyEvent(30, 0, product | (vendorId << 16), address);
-			result = (int)0x802f1803;
+			result = SCE_BT_ERROR_PAIRING_REG_FULL;
 			goto unlock;
 		}
 	}
@@ -1092,7 +1092,7 @@ int sceBtHidGetReportDescriptor(uint64_t deviceAddress, void *buffer,
 	(void)deviceAddress;
 	(void)buffer;
 	(void)capacity;
-	return (int)0x802f090a;
+	return SCE_BT_ERROR_HID_NOT_SUPPORTED;
 }
 
 /* The original user export rejects every request without inspecting it. */
@@ -1100,13 +1100,13 @@ int sceBtHidTransfer(uint64_t deviceAddress, struct _SceBtHidRequest *request)
 {
 	(void)deviceAddress;
 	(void)request;
-	return (int)0x802f090a;
+	return SCE_BT_ERROR_HID_NOT_SUPPORTED;
 }
 
 /* The original consumes no arguments; its public argument contract is unknown. */
 int sceBtPairingOOB(void)
 {
-	return (int)0x802f090a;
+	return SCE_BT_ERROR_HID_NOT_SUPPORTED;
 }
 
 static inline int BtStartAudioApi(uint64_t deviceAddress, int profile)
@@ -1114,9 +1114,9 @@ static inline int BtStartAudioApi(uint64_t deviceAddress, int profile)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -1142,9 +1142,9 @@ static inline int BtStopAudioApi(uint64_t deviceAddress, int profile)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -1171,9 +1171,9 @@ static inline int BtSendAudioApi(uint64_t deviceAddress, void *buffer,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -1201,9 +1201,9 @@ static inline int BtRecvAudioApi(uint64_t deviceAddress, void *buffer,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -1231,15 +1231,15 @@ static inline int BtAudioFrequencyApi(uint64_t deviceAddress)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
 	connection = BtFindConnection(&gBtStack, 1, deviceAddress);
 	result = connection ? connection->avdtp.receiveSampleRate :
-		(int)0x802f0d0f;
+		SCE_BT_ERROR_AUDIO_FREQ_NOT_CONNECTED;
 	return BtUnlockTransport(result);
 }
 
@@ -1282,11 +1282,11 @@ static inline int BtPushImageApi(uint64_t deviceAddress, const void *path,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	if (length >= sizeof(gBtStack.scratch))
-		return (int)0x802f0f10;
+		return SCE_BT_ERROR_BIP_PATH_TOO_LONG;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -1296,7 +1296,7 @@ static inline int BtPushImageApi(uint64_t deviceAddress, const void *path,
 		connection = BtFindConnection(&gBtStack, 1, deviceAddress);
 		result = connection ? BtPushImage(connection,
 						(const char *)gBtStack.scratch) :
-			(int)0x802f0f01;
+			SCE_BT_ERROR_BIP_NOT_CONNECTED;
 	}
 	return BtUnlockTransport(result);
 }
@@ -1321,11 +1321,11 @@ static inline int BtReceiveImageApi(const void *path, unsigned int length,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	if (length >= sizeof(gBtStack.scratch))
-		return (int)0x802f0f10;
+		return SCE_BT_ERROR_BIP_PATH_TOO_LONG;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -1354,7 +1354,7 @@ int sceBtRecvBip(const void *path, unsigned int length)
 /* These originals consume no arguments and reject the unavailable operation. */
 int SceBtForDriver_21C788E2(void)
 {
-	return (int)0x802f1008;
+	return SCE_BT_ERROR_OPP_NOT_IMPLEMENTED;
 }
 
 int sceBtPushOpp(void)
@@ -1362,12 +1362,12 @@ int sceBtPushOpp(void)
 	SceUInt32 saved = sceSyscallEnter();
 
 	sceSyscallLeave(saved);
-	return (int)0x802f1008;
+	return SCE_BT_ERROR_OPP_NOT_IMPLEMENTED;
 }
 
 int SceBtForDriver_8008AA2C(void)
 {
-	return (int)0x802f1008;
+	return SCE_BT_ERROR_OPP_NOT_IMPLEMENTED;
 }
 
 int sceBtRecvOpp(void)
@@ -1375,7 +1375,7 @@ int sceBtRecvOpp(void)
 	SceUInt32 saved = sceSyscallEnter();
 
 	sceSyscallLeave(saved);
-	return (int)0x802f1008;
+	return SCE_BT_ERROR_OPP_NOT_IMPLEMENTED;
 }
 
 static inline int BtSendSerialApi(uint64_t deviceAddress, const void *data,
@@ -1385,11 +1385,11 @@ static inline int BtSendSerialApi(uint64_t deviceAddress, const void *data,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	if (length > sizeof(gBtStack.scratch))
-		return (int)0x802f1603;
+		return SCE_BT_ERROR_SPP_TOO_LONG;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -1399,7 +1399,7 @@ static inline int BtSendSerialApi(uint64_t deviceAddress, const void *data,
 		if (result >= 0)
 			result = BtSendSerialData(connection, gBtStack.scratch, length);
 	} else {
-		result = (int)0x802f1602;
+		result = SCE_BT_ERROR_SPP_NOT_CONNECTED;
 	}
 	return BtUnlockTransport(result);
 }
@@ -1425,15 +1425,15 @@ static inline int BtReceiveSerialApi(uint64_t deviceAddress, void *data,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
 	connection = BtFindConnection(&gBtStack, 1, deviceAddress);
 	if (!connection)
-		result = (int)0x802f1602;
+		result = SCE_BT_ERROR_SPP_NOT_CONNECTED;
 	else if (connection->serialReceive.data &&
 		 connection->serialReceive.capacity > 0)
 		result = BtRingRead(&connection->serialReceive, data, length,
@@ -1459,7 +1459,7 @@ int sceBtRecvSpp(uint64_t deviceAddress, void *data, int length)
 
 int SceBtForDriver_6E49D11D(void)
 {
-	return (int)0x802f1301;
+	return SCE_BT_ERROR_HFP_NOT_IMPLEMENTED;
 }
 
 int sceBtHfpRequest(void)
@@ -1467,12 +1467,12 @@ int sceBtHfpRequest(void)
 	SceUInt32 saved = sceSyscallEnter();
 
 	sceSyscallLeave(saved);
-	return (int)0x802f1301;
+	return SCE_BT_ERROR_HFP_NOT_IMPLEMENTED;
 }
 
 int SceBtForDriver_7BC66D6D(void)
 {
-	return (int)0x802f1301;
+	return SCE_BT_ERROR_HFP_NOT_IMPLEMENTED;
 }
 
 int sceBtHfpGetCurrentPhoneNumber(void)
@@ -1480,7 +1480,7 @@ int sceBtHfpGetCurrentPhoneNumber(void)
 	SceUInt32 saved = sceSyscallEnter();
 
 	sceSyscallLeave(saved);
-	return (int)0x802f1301;
+	return SCE_BT_ERROR_HFP_NOT_IMPLEMENTED;
 }
 
 static inline int BtGetLinkInfoApi(uint64_t deviceAddress, void *buffer,
@@ -1492,15 +1492,15 @@ static inline int BtGetLinkInfoApi(uint64_t deviceAddress, void *buffer,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
 	connection = BtFindConnection(&gBtStack, 1, deviceAddress);
 	if (!connection)
-		return BtUnlockTransport((int)0x802f1401);
+		return BtUnlockTransport(SCE_BT_ERROR_TEST_INFO_NOT_CONNECTED);
 	info.l2capReceivePackets = connection->statistics.l2capReceivePackets;
 	info.l2capReceiveBytes = connection->statistics.l2capReceiveBytes;
 	info.l2capTransmitPackets = connection->statistics.l2capTransmitPackets;
@@ -1549,14 +1549,14 @@ static inline int BtSendEchoApi(uint64_t deviceAddress, const void *data,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
 	if (length > sizeof(gBtStack.scratch)) {
-		result = (int)0x802f1403;
+		result = SCE_BT_ERROR_TEST_ECHO_TOO_LONG;
 	} else {
 		connection = BtFindConnection(&gBtStack, 1, deviceAddress);
 		if (connection) {
@@ -1565,7 +1565,7 @@ static inline int BtSendEchoApi(uint64_t deviceAddress, const void *data,
 				result = BtSendEchoRequest(connection, gBtStack.scratch,
 						   length);
 		} else {
-			result = (int)0x802f1402;
+			result = SCE_BT_ERROR_TEST_ECHO_NOT_CONNECTED;
 		}
 	}
 	return BtUnlockTransport(result);
@@ -1594,9 +1594,9 @@ static inline int BtSetEchoBufferApi(uint64_t deviceAddress, uint8_t *buffer,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -1606,7 +1606,7 @@ static inline int BtSetEchoBufferApi(uint64_t deviceAddress, uint8_t *buffer,
 		connection->echoResponseCapacity = capacity;
 		connection->echoResponseProcessId = processId;
 	} else {
-		result = (int)0x802f1404;
+		result = SCE_BT_ERROR_TEST_ECHO_BUF_NOT_CONNECTED;
 	}
 	return BtUnlockTransport(result);
 }
@@ -1633,9 +1633,9 @@ static inline int BtSetTestInquiryApi(const void *resultBuffer, int userMode)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -1673,9 +1673,9 @@ static inline int BtRegisterHidVuApi(SceUID callback, int vendorId, int productI
 	int result;
 
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	if (vendorId != 0xe6f || productId != 0x329)
-		return (int)0x802f4001;
+		return SCE_BT_ERROR_HID_VU_INVALID_DEVICE;
 	threadId = sceKernelGetThreadId();
 	result = BtLockTransport();
 	if (result)
@@ -1685,7 +1685,7 @@ static inline int BtRegisterHidVuApi(SceUID callback, int vendorId, int productI
 		subscriber->vendorId = 0xe6f;
 		subscriber->productId = 0x329;
 	} else if (subscriber->threadId) {
-		result = (int)0x802f4002;
+		result = SCE_BT_ERROR_HID_VU_ALREADY_REGISTERED;
 	} else {
 		subscriber->threadId = threadId;
 		subscriber->callbackId = callback;
@@ -1750,7 +1750,7 @@ static inline int BtUnregisterHidVuApi(void)
 		gBtStack.hidVuSubscriber.processId = 0;
 		gBtStack.hidVuSubscriber.threadId = 0;
 	} else {
-		result = (int)0x802f4003;
+		result = SCE_BT_ERROR_HID_VU_NOT_REGISTERED;
 	}
 	return BtUnlockTransport(result);
 }
@@ -1779,7 +1779,7 @@ static inline int BtReadHidVuEventsApi(void *buffer, int maxCount, int userMode)
 	if (result)
 		return result;
 	if (subscriber->threadId != threadId)
-		return BtUnlockTransport((int)0x802f4003);
+		return BtUnlockTransport(SCE_BT_ERROR_HID_VU_NOT_REGISTERED);
 	while (subscriber->count > 0 && result != maxCount) {
 		int copied = BtCopyOut(&subscriber->events[subscriber->readPosition],
 				       output++, sizeof(*output), userMode);
@@ -1904,7 +1904,7 @@ static inline int BtGetTestStatusApi(int selector, void *buffer, int size,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -1935,7 +1935,7 @@ static inline int BtGetTestStatusApi(int selector, void *buffer, int size,
 		break;
 	case 6:
 		if (!(gBtStack.mode & 0x1000)) {
-			result = (int)0x802f1704;
+			result = SCE_BT_ERROR_STATUS_TEST_MODE_DISABLED;
 			break;
 		}
 		if (size != 8)
@@ -1946,7 +1946,7 @@ static inline int BtGetTestStatusApi(int selector, void *buffer, int size,
 		if (deviceAddress) {
 			connection = BtFindConnection(&gBtStack, 1, deviceAddress);
 			if (!connection) {
-				result = (int)0x802f1703;
+				result = SCE_BT_ERROR_STATUS_NOT_CONNECTED;
 				break;
 			}
 			if (connection->flags & 0x400000)
@@ -1967,10 +1967,10 @@ static inline int BtGetTestStatusApi(int selector, void *buffer, int size,
 		break;
 	default:
 unsupported:
-		result = (int)0x802f1702;
+		result = SCE_BT_ERROR_STATUS_UNSUPPORTED;
 		break;
 invalid:
-		result = (int)0x802f1701;
+		result = SCE_BT_ERROR_STATUS_INVALID_ARG;
 		break;
 	}
 	return BtUnlockTransport(result);
@@ -2011,7 +2011,7 @@ static inline int BtSetTestStatusApi(int selector, void *buffer, int size,
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	result = BtLockTransport();
 	if (result)
 		return result;
@@ -2066,7 +2066,7 @@ static inline int BtSetTestStatusApi(int selector, void *buffer, int size,
 			gBtStack.vendorConnectionSetting = vendorSetting;
 			connection = BtFindConnection(&gBtStack, 1, value.address);
 			if (!connection) {
-				result = (int)0x802f1703;
+				result = SCE_BT_ERROR_STATUS_NOT_CONNECTED;
 				break;
 			}
 			if (connection->flags & 0x400000)
@@ -2131,13 +2131,13 @@ static inline int BtSetTestStatusApi(int selector, void *buffer, int size,
 		break;
 	default:
 unsupported:
-		result = (int)0x802f1702;
+		result = SCE_BT_ERROR_STATUS_UNSUPPORTED;
 		break;
 invalid:
-		result = (int)0x802f1701;
+		result = SCE_BT_ERROR_STATUS_INVALID_ARG;
 		break;
 disabled:
-		result = (int)0x802f1704;
+		result = SCE_BT_ERROR_STATUS_TEST_MODE_DISABLED;
 		break;
 	}
 	return BtUnlockTransport(result);

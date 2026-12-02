@@ -1,6 +1,7 @@
 /* Bluetooth audio buffer ownership; original source filename unavailable. */
 #include "bt_internal.h"
 #include <string.h>
+#include <bt/bt.h>
 
 extern int gBtPendingAudioPackets;
 extern int gBtAudioUnderruns;
@@ -115,11 +116,11 @@ int BtSendAudio(BtStack *stack, uint64_t deviceAddress, void *buffer,
 	int result = 0;
 
 	if (!connection)
-		return (int)0x802f0d05;
+		return SCE_BT_ERROR_AUDIO_SEND_NOT_CONNECTED;
 	profiles = connection->activeProfiles;
 	if (profiles & 0x20000000) {
 		if (size != stack->scoPacketLength)
-			return (int)0x802f0d07;
+			return SCE_BT_ERROR_AUDIO_SEND_INVALID_LENGTH;
 		result = BtCopyIn(buffer, gBtAudioSend.packet, size, userMode);
 		if (result < 0)
 			return result;
@@ -127,11 +128,11 @@ int BtSendAudio(BtStack *stack, uint64_t deviceAddress, void *buffer,
 		return result ? result : size;
 	}
 	if (size != 2048)
-		return (int)0x802f0d07;
+		return SCE_BT_ERROR_AUDIO_SEND_INVALID_LENGTH;
 	if (!(profiles & 8))
-		return (int)0x802f0d06;
+		return SCE_BT_ERROR_AUDIO_SEND_NOT_STARTED;
 	if (stack->contentProtection && !gBtAudioSend.contentProtection)
-		return (int)0x802f0d10;
+		return SCE_BT_ERROR_AUDIO_SEND_NO_CP;
 	if (gBtAudioSend.startupDropPackets > 0) {
 		gBtAudioSend.startupDropPackets--;
 		return 2048;
@@ -211,13 +212,13 @@ int BtRecvAudio(BtStack *stack, uint64_t deviceAddress, void *buffer,
 
 	connection = BtFindConnection(stack, 1, deviceAddress);
 	if (!connection)
-		return 0x802f0d08;
+		return SCE_BT_ERROR_AUDIO_RECV_NOT_CONNECTED;
 	if (!(connection->activeProfiles & 0x20000004))
-		return 0x802f0d09;
+		return SCE_BT_ERROR_AUDIO_RECV_NOT_STARTED;
 	if (connection->activeProfiles & 0x20000000)
 		return BtRingRead(ring, buffer, remaining, userMode);
 	if ((unsigned int)remaining > 4096)
-		return 0x802f0d0a;
+		return SCE_BT_ERROR_AUDIO_RECV_INVALID_LENGTH;
 	receive->bufferedBytesAverage32 += receive->queuedPcmBytes -
 		(receive->bufferedBytesAverage32 >> 5);
 	now = BtGetSystemTimeWide();
@@ -422,7 +423,7 @@ int BtSendAvdtpMedia(BtConnection *connection, const void *packet, int length,
 		    int mode)
 {
 	if (connection->avdtp.streams[1].state != 10)
-		return 0x802f0508;
+		return SCE_BT_ERROR_AVDTP_SEND_BAD_STATE;
 	return BtSendL2capPacket(connection,
 		connection->avdtp.streams[1].channel->remoteCid,
 		"C#", 8, mode, packet, length);

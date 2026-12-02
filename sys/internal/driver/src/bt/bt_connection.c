@@ -233,15 +233,15 @@ static inline int BtStartDisconnect(uint64_t deviceAddress)
 	int result;
 
 	if (sceKernelIsIntrContext())
-		return (int)0x802f1901;
+		return SCE_BT_ERROR_IN_INTR_CONTEXT;
 	if ((gBtStack.mode & 0x38) != 8)
-		return (int)0x802f1503;
+		return SCE_BT_ERROR_CONF_BT_INACTIVE;
 	result = BtLockTransport();
 	if (result)
 		return result;
 	connection = BtFindConnection(&gBtStack, 1, deviceAddress);
 	if (!connection) {
-		result = (int)0x802f0205;
+		result = SCE_BT_ERROR_DISCONNECT_START_NOT_CONNECTED;
 		goto unlock;
 	}
 	flags = connection->flags;
@@ -473,7 +473,7 @@ ready:
 						goto tooManyConnections;
 					if (stack->genericHidConnectionCount > 1) {
 						BtBeginDisconnect(connection);
-						BtNotifyConnectionComplete(connection, 0, 0x802f3402);
+						BtNotifyConnectionComplete(connection, 0, SCE_BT_ERROR_TOO_MANY_HID);
 						return 0;
 					}
 					stack->limitedConnectionCount++;
@@ -501,6 +501,6 @@ ready:
 
 tooManyConnections:
 	BtBeginDisconnect(connection);
-	BtNotifyConnectionComplete(connection, 0, 0x802f3401);
+	BtNotifyConnectionComplete(connection, 0, SCE_BT_ERROR_TOO_MANY_CONNECTION);
 	return 0;
 }

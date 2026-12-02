@@ -4,6 +4,8 @@
 #include <acmgr/acmgr.h>
 #include <threadmgr/threadmgr.h>
 #include "bt_internal.h"
+#include <bt/bt.h>
+#include <sceerror.h>
 
 BtImageSendState gBtImageSend;
 BtImageReceiveState gBtImageReceive;
@@ -108,9 +110,9 @@ int BtPushImage(BtConnection *connection, const char *path)
 
 	if (sceKernelGetProcessId() != 0x10005 &&
 	    !sceSblACMgrIsSystemProgram(0))
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	if (gBtImageSend.state)
-		return (int)0x802f0f0d;
+		return SCE_BT_ERROR_BIP_BUSY;
 	gBtImageSend.deviceAddress = connection->deviceAddress;
 	name = strrchr(path, '/');
 	if (!name)
@@ -118,7 +120,7 @@ int BtPushImage(BtConnection *connection, const char *path)
 	strncpy(gBtImageSend.name, name ? name + 1 : path, 127);
 	gBtImageSend.file = BtOpenFile(path, 1);
 	if (gBtImageSend.file < 0)
-		return (int)0x802f0f02;
+		return SCE_BT_ERROR_BIP_OPEN_FAILED;
 	gBtImageSend.thumbnail = (BtImageThumbnail){ 0 };
 	result = BtReadJpegDimensions(&gBtImageSend.width, &gBtImageSend.height,
 				    &gBtImageSend.imageSize);
@@ -144,9 +146,9 @@ int BtSetImageReceivePath(const char *path)
 {
 	if (sceKernelGetProcessId() != 0x10005 &&
 	    !sceSblACMgrIsSystemProgram(0))
-		return (int)0x80010058;
+		return SCE_ERROR_ERRNO_ENOSYS;
 	if (gBtImageReceive.deviceAddress)
-		return (int)0x802f0f0d;
+		return SCE_BT_ERROR_BIP_BUSY;
 	strncpy(gBtImageReceive.path, path, sizeof(gBtImageReceive.path));
 	return 0;
 }

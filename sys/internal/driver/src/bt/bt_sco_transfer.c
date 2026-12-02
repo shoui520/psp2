@@ -2,6 +2,7 @@
 #include <string.h>
 #include "bt_internal.h"
 #include "bt_transport.h"
+#include <bt/bt.h>
 
 int BtSendScoPacket(BtConnection *connection, const void *data, int length,
 		    int userMode)
@@ -22,16 +23,16 @@ int BtSendScoPacket(BtConnection *connection, const void *data, int length,
 	else if (profiles & 0x20000)
 		identifier = connection->hspAudioGatewayChannel;
 	else
-		return (int)0x802f0807;
+		return SCE_BT_ERROR_SCO_SEND_NO_CHANNEL;
 	channel = BtFindChannel(connection, 7, identifier);
 	if (!channel)
-		return (int)0x802f0807;
+		return SCE_BT_ERROR_SCO_SEND_NO_CHANNEL;
 	if (userMode)
-		return (int)0x802f0808;
+		return SCE_BT_ERROR_SCO_SEND_USER_DENIED;
 	if ((channel->flags & 0x30000000) != 0x20000000)
-		return (int)0x802f0809;
+		return SCE_BT_ERROR_SCO_SEND_BAD_STATE;
 	if (length > 240)
-		return (int)0x802f080a;
+		return SCE_BT_ERROR_SCO_SEND_INVALID_LENGTH;
 	packet = &stack->scoPacket;
 	packetLength = length + sizeof(*packet);
 	BtWriteLe16(packet->handleLe, connection->scoHandle);

@@ -5,6 +5,9 @@
 #include <sysmem/atomic.h>
 #include "bt_transport.h"
 #include <sdif/sdif.h>
+#include <bt/bt.h>
+#include <kernel/error.h>
+#include <net_ps/netdrv.h>
 
 int BtSetupSdioTransport(void)
 {
@@ -15,17 +18,17 @@ int BtSetupSdioTransport(void)
 
 	gBtTransport.sdio = SceSdifForDriver_6A8235FC(2);
 	if (gBtTransport.sdio == NULL)
-		return 0x802f1505;
+		return SCE_BT_ERROR_CONF_CARD_NOT_FOUND;
 	identifier.manufacturerId = 0x2df;
 	identifier.productId = 0x911a;
 	identifier.interfaceCode = ~0U;
 	gBtTransport.function = SceSdifForDriver_0C66E36F(gBtTransport.sdio,
 		&identifier);
 	if (gBtTransport.function == NULL)
-		return 0x802f1506;
+		return SCE_BT_ERROR_CONF_FUNCTION_NOT_FOUND;
 	gBtTransport.stack->controllerType = 1;
 	if (SceSdifForDriver_3428884D(gBtTransport.function) < 0)
-		return 0x802f1507;
+		return SCE_BT_ERROR_CONF_CANT_ENABLE_FUNCTION;
 	mode = gBtTransport.stack->mode;
 	if ((mode & 0x400) != 0) {
 		gBtTransport.stack->mode = mode & ~0x600U;
@@ -43,13 +46,13 @@ int BtSetupSdioTransport(void)
 		result = sceKernelRegisterSubIntrHandler(222,
 			gBtTransport.subInterrupt, "SceBtIntr",
 			BtHandleSdioInterrupt, &gBtTransport);
-		if (result < 0 && result != (int)0x80027109) {
-			result = 0x802f1509;
+		if (result < 0 && result != SCE_KERNEL_ERROR_FOUND_HANDLER) {
+			result = SCE_BT_ERROR_CONF_REGISTER_SUBINTR_HANDLER;
 			goto disable_function;
 		}
 	}
 	if (sceKernelEnableSubIntr(222, gBtTransport.subInterrupt) < 0) {
-		result = 0x802f150b;
+		result = SCE_BT_ERROR_CONF_ENABLE_SUBINTR;
 		goto release_interrupt;
 	}
 	gBtTransport.interruptEnabled = 1;
@@ -58,7 +61,7 @@ int BtSetupSdioTransport(void)
 	if (result < 0)
 		goto disable_interrupt;
 	if (BtReadLe16(registerData) != 0xfedc) {
-		result = 0x802f1501;
+		result = SCE_BT_ERROR_CONF_NOT_READY;
 		goto disable_interrupt;
 	}
 	result = sceSdioRead(gBtTransport.function,
@@ -133,7 +136,7 @@ int BtStartTransport(void)
 	attempts = 100;
 	for (;;) {
 		result = sceWlanBtSetConfiguration(5);
-		if (result != (int)0x80418007)
+		if (result != SCE_NET_DRV_ERROR_NOT_AVAILABLE)
 			break;
 		sceKernelDelayThread(10000);
 		if (--attempts == 0)
@@ -149,7 +152,7 @@ int BtStartTransport(void)
 		sceKernelDelayThread(100000);
 		if (--attempts == 0) {
 			BtLockTransport();
-			return 0x802f150d;
+			return SCE_BT_ERROR_CONF_ON_TIMEOUT;
 		}
 	}
 	BtLockTransport();
