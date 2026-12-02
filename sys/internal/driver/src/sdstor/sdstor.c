@@ -1,5 +1,6 @@
 /* SceSdstor device handles (Sony source: sdstor.c). */
 #include <sysmem/debug.h>
+#include <sceerror.h>
 #include <sysmem/sysmem.h>
 #include "sdstor_internal.h"
 
@@ -30,7 +31,7 @@ int sdstor_construct(SceSdstorPartitionEntry *partition, int flags,
 	SCE_DBG_ASSERT(partition && resultHandle, 71);
 	handle = sceKernelAllocHeapMemory(sdstorHeapId, sizeof(*handle));
 	if (!handle)
-		return 0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	result = sceKernelInitializeFastMutex(&handle->fastmutex,
 			"SceSdStorDeviceHandle", 0, 0);
 	if (result != 0) {
@@ -99,13 +100,13 @@ int sdstor_read(SceSdstorFd *handle, int64_t offset, void *buffer, uint32_t size
 	capacity = (uint64_t)blockSize * sectorCount;
 	SCE_DBG_ASSERT(handle != NULL, 168);
 	if (!(handle->flags & 1))
-		return 0x8001000d;
+		return SCE_ERROR_ERRNO_EACCES;
 	if ((offset & (blockSize - 1)) || (size & (blockSize - 1)))
-		return 0x80010022;
+		return SCE_ERROR_ERRNO_ERANGE;
 	if ((capacity < (uint64_t)offset) | (offset < 0))
-		return 0x80010021;
+		return SCE_ERROR_ERRNO_EDOM;
 	if (capacity - (uint64_t)offset < size)
-		return 0x80010021;
+		return SCE_ERROR_ERRNO_EDOM;
 	if (!size)
 		return 0;
 	transferred = 0;
@@ -145,13 +146,13 @@ int sdstor_write(SceSdstorFd *handle, int64_t offset, const void *buffer,
 	capacity = (uint64_t)blockSize * sectorCount;
 	SCE_DBG_ASSERT(handle != NULL, 228);
 	if (!(handle->flags & 2))
-		return 0x8001000d;
+		return SCE_ERROR_ERRNO_EACCES;
 	if ((offset & (blockSize - 1)) || (size & (blockSize - 1)))
-		return 0x80010022;
+		return SCE_ERROR_ERRNO_ERANGE;
 	if ((capacity < (uint64_t)offset) | (offset < 0))
-		return 0x80010021;
+		return SCE_ERROR_ERRNO_EDOM;
 	if (capacity - (uint64_t)offset < size)
-		return 0x80010021;
+		return SCE_ERROR_ERRNO_EDOM;
 	if (!size)
 		return 0;
 	transferred = 0;

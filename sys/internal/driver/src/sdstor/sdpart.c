@@ -1,5 +1,6 @@
 /* SceSdstor partition management (Sony source: sdpart.c). */
 #include <sysmem/sysroot.h>
+#include <sceerror.h>
 #include "sdstor_internal.h"
 #include <sysmem/debug.h>
 #include <stdio.h>
@@ -161,7 +162,7 @@ int sdpart_parse_intpar(unsigned int port, SceSdstorSdpart *table,
 	SCE_DBG_ASSERT_FUNC(mbr != NULL, 1350, "sdpart_valid_internal_mbr");
 	if (strncmp(mbr->magic, SCE_MBR_MAGIC, sizeof(mbr->magic)) != 0 ||
 	    mbr->signature != 0xaa55)
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	SCE_DBG_ASSERT_FUNC(table != NULL, 811, "sdpart_init_internal_entry");
 	source = mbr->partitions;
 	entry = table->pentry;
@@ -347,26 +348,26 @@ int sdpart_valid_sd_mbr(SceSdstorMbr *mbr, uint32_t capacity)
 	SCE_DBG_ASSERT(mbr != NULL, 1159);
 	if (memcmp(&empty, &mbr->partitions[1], sizeof(empty)) != 0) {
 		SCE_DBG_PRINTF(6, 1166, "partition #%d is not empty\n", 1);
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	}
 	if (memcmp(&empty, &mbr->partitions[2], sizeof(empty)) != 0) {
 		SCE_DBG_PRINTF(6, 1166, "partition #%d is not empty\n", 2);
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	}
 	if (memcmp(&empty, &mbr->partitions[3], sizeof(empty)) != 0) {
 		SCE_DBG_PRINTF(6, 1166, "partition #%d is not empty\n", 3);
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	}
 	if (mbr->signature != 0xaa55) {
 		SCE_DBG_PRINTF(6, 1172, "MBR Signature wrong %#x\n", mbr->signature);
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	}
 	start = ((uint32_t)partition->startLba[2] << 16) |
 		((uint32_t)partition->startLba[1] << 8) |
 		partition->startLba[0] | ((uint32_t)partition->startLba[3] << 24);
 	if (partition->bootFlag & 0xf7) {
 		SCE_DBG_PRINTF(6, 1181, "Boot flag wrong %#x\n", partition->bootFlag);
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	}
 	end = (((uint32_t)partition->sectorCount[2] << 16) |
 		((uint32_t)partition->sectorCount[1] << 8) |
@@ -386,7 +387,7 @@ int sdpart_valid_sd_mbr(SceSdstorMbr *mbr, uint32_t capacity)
 	if (partition->systemId != systemId) {
 		SCE_DBG_PRINTF(6, 1188, "System ID wrong %#x %#x\n",
 			       partition->systemId, systemId);
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	}
 	if (start <= 0xfb03ff) {
 		sdpart_transfer_lba_to_chs(capacity, start, chs);
@@ -400,7 +401,7 @@ int sdpart_valid_sd_mbr(SceSdstorMbr *mbr, uint32_t capacity)
 			"start CHS is wrong: expected=%02x%02x%02x actual=%02x%02x%02x\n",
 			chs[0], chs[1], chs[2], partition->startChs[0],
 			partition->startChs[1], partition->startChs[2]);
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	}
 	if (last <= 0xfb03ff) {
 		sdpart_transfer_lba_to_chs(capacity, last, chs);
@@ -414,11 +415,11 @@ int sdpart_valid_sd_mbr(SceSdstorMbr *mbr, uint32_t capacity)
 			"ending CHS is wrong: expected=%02x%02x%02x actual=%02x%02x%02x\n",
 			chs[0], chs[1], chs[2], partition->endChs[0],
 			partition->endChs[1], partition->endChs[2]);
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	}
 	if (start >= capacity || end > capacity) {
 		SCE_DBG_PRINTF(6, 1212, "start LBA is too large\n");
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	}
 	if (capacity >= 0x400000) {
 		if (capacity == 0x400000)
@@ -433,7 +434,7 @@ int sdpart_valid_sd_mbr(SceSdstorMbr *mbr, uint32_t capacity)
 			alignment = 0x20000;
 		if (start % alignment) {
 			SCE_DBG_PRINTF(6, 1220, "start LBA is not aligned\n");
-			return 0x8001002f;
+			return SCE_ERROR_ERRNO_EFORMAT;
 		}
 	}
 	SCE_DBG_PRINTF(6, 1225, "MBR seems conforming SD spec\n");
@@ -481,7 +482,7 @@ int sdpart_parse_extpar(unsigned int port, SceSdstorSdpart *table,
 #endif
 		if (!context) {
 			SCE_DBG_PRINTF_LEVEL(2, 6, 745, "Card not found\n");
-			return 0x80010013;
+			return SCE_ERROR_ERRNO_ENODEV;
 		}
 		if (sdpart_valid_sd_mbr(table->mbr_ptr,
 				      context->parameters.capacity >> 9) != 0)
@@ -521,12 +522,12 @@ int sdpart_write_sd_mbr(unsigned int port)
 	device = sddev_get_object(port);
 	if (!device) {
 		SCE_DBG_PRINTF(6, 1255, "no sddev\n");
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	context = SceSdifForDriver_B9EA5B1E(device->hport);
 	if (!context) {
 		SCE_DBG_PRINTF(6, 1261, "no card\n");
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	mbr = table->mbr_ptr;
 	capacity = context->parameters.capacity >> 9;
@@ -630,7 +631,7 @@ int sdpart_write_sd_mbr(unsigned int port)
 	device = sddev_get_object(port);
 	if (!device) {
 		SCE_DBG_PRINTF(6, 1306, "no sddev\n");
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	result = sddev_power_on(device);
 	if (result != 0) {
@@ -655,9 +656,9 @@ int sdpart_valid_internal_mbr(const SceMbr *mbr)
 	SCE_DBG_ASSERT(mbr != NULL, 1350);
 	result = strncmp(mbr->magic, SCE_MBR_MAGIC, sizeof(mbr->magic));
 	if (result != 0)
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	if (mbr->signature != 0xaa55)
-		return 0x8001002f;
+		return SCE_ERROR_ERRNO_EFORMAT;
 	return result;
 }
 
@@ -677,7 +678,7 @@ unsigned int sdpart_open(unsigned int port)
 	if (result < 0)
 		return result;
 	if (table->stat == 2) {
-		result = 0x80010013;
+		result = SCE_ERROR_ERRNO_ENODEV;
 		goto unlock;
 	}
 	if (table->stat == 1) {
@@ -686,13 +687,13 @@ unsigned int sdpart_open(unsigned int port)
 	}
 	SCE_DBG_ASSERT_FUNC(port <= 4, 631, "sdpart_read");
 	if (port > 4) {
-		result = 0x80010013;
+		result = SCE_ERROR_ERRNO_ENODEV;
 		goto unlock;
 	}
 	SCE_DBG_ASSERT_FUNC(port <= 4, 192, "sdpart_get_table");
 	device = sddev_get_object(port);
 	if (!device) {
-		result = 0x80010013;
+		result = SCE_ERROR_ERRNO_ENODEV;
 		goto unlock;
 	}
 	result = sddev_power_on(device);
@@ -719,7 +720,7 @@ unsigned int sdpart_open(unsigned int port)
 		if (result != 0) {
 			if (SceSysrootForDriver_F804F761() != 0)
 				goto sd;
-			result = 0x80010013;
+			result = SCE_ERROR_ERRNO_ENODEV;
 			goto unlock;
 		}
 		sdpart_init_entire_entry(port, table, info.sectorCount,
@@ -1072,7 +1073,7 @@ int sdpart_decode_name(const char *name, unsigned int length,
 	int index;
 
 	if (!sdinst || !name || length > 20)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	for (;;) {
 		index = 0;
 		if (component->count > 0) {
@@ -1089,10 +1090,10 @@ int sdpart_decode_name(const char *name, unsigned int length,
 					}
 				}
 				if (++index == component->count)
-					return 0x80010013;
+					return SCE_ERROR_ERRNO_ENODEV;
 			}
 		} else if (component->count == 0) {
-			return 0x80010013;
+			return SCE_ERROR_ERRNO_ENODEV;
 		}
 		indices[group] = index;
 		if (group == 3)
@@ -1107,12 +1108,12 @@ int sdpart_decode_name(const char *name, unsigned int length,
 physical:
 		if (strnlen(remaining, 20 - offset) > 1 ||
 		    (uint8_t)(*remaining - 'a') > 15)
-			return 0x80010013;
+			return SCE_ERROR_ERRNO_ENODEV;
 		++offset;
 		indices[3] = *remaining - 'a';
 	}
 	if (length > offset)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	sdinst->kind = indices[1];
 	sdinst->id = indices[3];
 	sdinst->stat = indices[2];

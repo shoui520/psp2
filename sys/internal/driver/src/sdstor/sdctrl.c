@@ -1,5 +1,6 @@
 /* SceSdstor interrupt and control handling (Sony source: sdctrl.c). */
 #include <sysmem/sysroot.h>
+#include <sceerror.h>
 #include "sdstor_internal.h"
 #include <iofilemgr/vfs.h>
 #include <intrmgr/intrmgr.h>
@@ -185,7 +186,7 @@ int sdintr_read_mid(SceSdstorIntr *interrupt)
 		sector = &memoryCardMediaSector;
 	else {
 		SCE_DBG_ASSERT(0, 1226);
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	result = sddev_power_on(device);
 	if (result < 0) {
@@ -235,7 +236,7 @@ int sdintr_read_mid(SceSdstorIntr *interrupt)
 	if (sector->mbr.partitions[15].code == 13)
 		mediaIdSector = sector->mbr.partitions[15].offset;
 	if (!mediaIdSector)
-		return 0x80010002;
+		return SCE_ERROR_ERRNO_ENOENT;
 	result = sddev_read(device, sector, mediaIdSector, 1);
 	if (result < 0) {
 		SCE_DBG_PRINTF_LEVEL(1, 15, 1262, "0x%08x\n", result);
@@ -827,7 +828,7 @@ int sdintr_thr_entry(SceSize args, void *argp)
 	interrupt = &sdintrObjects[port];
 	if (SceSysrootForDriver_55392965()) {
 		device = sddev_get_object(interrupt->port);
-		if (sddev_power_on(device) == (int)0x80010013)
+		if (sddev_power_on(device) == SCE_ERROR_ERRNO_ENODEV)
 			sddev_remove(device);
 		else
 			interrupt->stat = 1;
@@ -1557,7 +1558,7 @@ int sdctrl_disable_mount(unsigned int port)
 {
 	SCE_DBG_ASSERT_FUNC(port <= 4, 533, "sdctrl_disable_mount");
 	if (port != 4 && port - 1 > 1)
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	SCE_DBG_ASSERT_FUNC(port <= 4, 755, "sdintr_get_object");
 	sceKernelAtomicGetAndOr8((SceInt8 *)&sdintrObjects[port].mountDisabled, 1);
 	return 0;
@@ -1569,7 +1570,7 @@ int sdctrl_invalidate_partition(unsigned int port)
 
 	SCE_DBG_ASSERT_FUNC(port <= 4, 553, "sdctrl_invalidate_partition");
 	if (port != 4 && port - 1 > 1)
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	SCE_DBG_ASSERT_FUNC(port <= 4, 755, "sdintr_get_object");
 	interrupt = &sdintrObjects[port];
 	SCE_DBG_ASSERT_FUNC(1, 1183, "sdintr_invalidate_partition");
@@ -1580,5 +1581,5 @@ int sdctrl_invalidate_partition(unsigned int port)
 		sdpart_close(port);
 		return 0;
 	}
-	return 0x80010016;
+	return SCE_ERROR_ERRNO_EINVAL;
 }

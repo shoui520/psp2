@@ -1,5 +1,6 @@
 /* SceSdstor VFS operations (Sony source: sdstor_vfs.c). */
 #include <sysmem/sysroot.h>
+#include <sceerror.h>
 #include "sdstor_internal.h"
 #include <iofilemgr/vfs.h>
 #include <sysmem/debug.h>
@@ -132,7 +133,7 @@ int dev_sdstor_vfs_umount(SceVfsOpUmountArgs *args)
 {
 	SCE_DBG_PRINTF_LEVEL(2, 15, 196, "called UMOUNT %p flags = 0x%08x\n",
 			     args->mnt, args->flags);
-	return 0x80010010;
+	return SCE_ERROR_ERRNO_EBUSY;
 }
 
 int dev_sdstor_vfs_mount(SceVfsOpMountArgs *args)
@@ -161,7 +162,7 @@ SceSSize dev_sdstor_vfs_pwrite(SceVopPwriteArgs *args)
 		"SDSTOR PWRITE vp=%p size=0x%08x offset=0x%llx buf=%p\n",
 		vnode, size, offset, buffer);
 	if (!vnode->core.nodeData)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	result = lockFastMutex(&handle->fastmutex);
 	if (result < 0)
 		return result;
@@ -184,7 +185,7 @@ SceOff dev_sdstor_vfs_lseek(SceVopLseekArgs *args)
 	int result;
 
 	if (!args->vp->core.nodeData)
-		return (int)0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	result = lockFastMutex(&handle->fastmutex);
 	if (result < 0)
 		return result;
@@ -192,7 +193,7 @@ SceOff dev_sdstor_vfs_lseek(SceVopLseekArgs *args)
 	sectorCount = handle->n_sectors;
 	if (offset & (blockSize - 1)) {
 		result = sceKernelUnlockFastMutex(&handle->fastmutex);
-		return result < 0 ? result : (int)0x80010022;
+		return result < 0 ? result : SCE_ERROR_ERRNO_ERANGE;
 	}
 	capacity = (uint64_t)blockSize * sectorCount;
 	if (whence == 1) {
@@ -203,12 +204,12 @@ SceOff dev_sdstor_vfs_lseek(SceVopLseekArgs *args)
 	} else if (whence == 0) {
 		position = offset;
 	} else {
-		position = (int)0x80010016;
+		position = SCE_ERROR_ERRNO_EINVAL;
 		goto unlock;
 	}
 	if (position >= 0) {
 		if (capacity < position)
-			position = (int)0x80010021;
+			position = SCE_ERROR_ERRNO_EDOM;
 		else
 			file->fpos = position;
 	}
@@ -236,7 +237,7 @@ SceSSize dev_sdstor_vfs_write(SceVopWriteArgs *args)
 		"SDSTOR WRITE vp=%p size=0x%08x buf=%p fpos=0x%llx\n",
 		vnode, size, buffer, file->fpos);
 	if (!vnode->core.nodeData)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	result = lockFastMutex(&handle->fastmutex);
 	if (result < 0)
 		return result;
@@ -265,7 +266,7 @@ SceSSize dev_sdstor_vfs_pread(SceVopPreadArgs *args)
 		"called PREAD vp=%p size=0x%08x offset=0x%llx buf=%p\n",
 		vnode, size, offset, buffer);
 	if (!vnode->core.nodeData)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	result = lockFastMutex(&handle->fastmutex);
 	if (result < 0)
 		return result;
@@ -291,7 +292,7 @@ SceSSize dev_sdstor_vfs_read(SceVopReadArgs *args)
 		"called READ vp=%p size=0x%08x buf=%p fpos=0x%llx\n",
 		vnode, size, buffer, file->fpos);
 	if (!vnode->core.nodeData)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	result = lockFastMutex(&handle->fastmutex);
 	if (result < 0)
 		return result;
@@ -317,7 +318,7 @@ int dev_sdstor_vfs_remove(SceVopRemoveArgs *args)
 	SCE_DBG_PRINTF_LEVEL(2, 15, 677, "elem: %s, fullPath: %s\n",
 			     args->path->name, args->path->path);
 	if (!data)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	entry = data->pentry;
 	table = entry->sdpart;
 	if (table) {
@@ -356,7 +357,7 @@ int dev_sdstor_vfs_lookup(SceVopLookupArgs *args)
 			     parent, name);
 	data = sceKernelAllocHeapMemory(heap, sizeof(*data));
 	if (!data)
-		return 0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	__builtin_memset(data, 0, sizeof(*data));
 	data->pentry = sdpart_get_object(name, length);
 	if (!data->pentry) {
@@ -365,7 +366,7 @@ int dev_sdstor_vfs_lookup(SceVopLookupArgs *args)
 			SCE_DBG_PRINTF_LEVEL(1, 15, 591, "0x%08x\n", result);
 			return result;
 		}
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	table = data->pentry->sdpart;
 	if (!table) {
@@ -374,7 +375,7 @@ int dev_sdstor_vfs_lookup(SceVopLookupArgs *args)
 			SCE_DBG_PRINTF_LEVEL(1, 15, 601, "0x%08x\n", result);
 			return result;
 		}
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	result = lockFastMutex(&table->fastmutex);
 	if (result < 0)
@@ -388,7 +389,7 @@ int dev_sdstor_vfs_lookup(SceVopLookupArgs *args)
 			SCE_DBG_PRINTF_LEVEL(1, 15, 613, "0x%08x\n", result);
 			return result;
 		}
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	}
 	blockSize = table->blockSize;
 	data->sddev = table->sddev;
@@ -447,22 +448,22 @@ int dev_sdstor_vfs_open(SceVopOpenArgs *args)
 	SCE_DBG_PRINTF_LEVEL(2, 15, 284, "called OPEN vp=%p %s\n",
 			     args->vp, args->path->name);
 	if (!data)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	entry = data->pentry;
 	result = sddev_is_read_write(data->sddev);
-	if (result != 0 && result != (int)0x8001000d)
+	if (result != 0 && result != SCE_ERROR_ERRNO_EACCES)
 		return result;
 	if (!(flags & 3) || ((flags & 2) && result != 0))
-		return 0x8001000d;
+		return SCE_ERROR_ERRNO_EACCES;
 	table = data->pentry->sdpart;
 	if (!table)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	result = lockFastMutex(&table->fastmutex);
 	if (result < 0)
 		return result;
 	if (table->stat == 2) {
 		result = sceKernelUnlockFastMutex(&table->fastmutex);
-		return result < 0 ? result : (int)0x80010013;
+		return result < 0 ? result : SCE_ERROR_ERRNO_ENODEV;
 	}
 	access.flags = entry->flags;
 	access.mode = entry->mode;
@@ -568,7 +569,7 @@ int dev_sdstor_vfs_devctl(SceVfsOpDevctlArg *args)
 		}
 		if (sdinst.port != 1 && sdinst.port != 4) {
 			SCE_DBG_PRINTF_LEVEL(1, 15, 972, "port not MC= %d\n", sdinst.port);
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 		if (sdinst.port == 1) {
 			if (SceSysrootForDriver_55392965())
@@ -576,13 +577,13 @@ int dev_sdstor_vfs_devctl(SceVfsOpDevctlArg *args)
 			if (!SceSysrootForDriver_F804F761()) {
 				SCE_DBG_PRINTF_LEVEL(1, 15, 979,
 					"SD in GC slot not allowed at this mode\n");
-				return 0x80010016;
+				return SCE_ERROR_ERRNO_EINVAL;
 			}
 		}
 		if (sdinst.port == 4 && !SceSysrootForDriver_8AA268D6(11)) {
 			SCE_DBG_PRINTF_LEVEL(1, 15, 986,
 				"SD in SD slot not supported in this machine\n");
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 eraseAccess:
 		access = sdstorDevctlAccess;
@@ -591,10 +592,10 @@ eraseAccess:
 			return result;
 		device = sddev_get_object(sdinst.port);
 		if (!device)
-			return 0x80010013;
+			return SCE_ERROR_ERRNO_ENODEV;
 		if (sdstorOpenCount[sdinst.port]) {
 			SCE_DBG_PRINTF_LEVEL(1, 15, 1008, "port %d is in use\n", sdinst.port);
-			return 0x80010010;
+			return SCE_ERROR_ERRNO_EBUSY;
 		}
 		callback = erase->callback;
 		if (callback != -1) {
@@ -605,7 +606,7 @@ eraseAccess:
 		return sddev_erase_sd(device, callback);
 	}
 	if (argSize > 20)
-		return 0x80010013;
+		return SCE_ERROR_ERRNO_ENODEV;
 	length = strnlen(arg, argSize);
 	attr.type = 8;
 	attr.value = (unsigned char *)&access;
@@ -614,15 +615,15 @@ eraseAccess:
 	case 1:
 		entry = sdpart_get_object(arg, length);
 		if (!entry || !(table = entry->sdpart))
-			return 0x80010013;
+			return SCE_ERROR_ERRNO_ENODEV;
 		if (!buffer || bufferSize != sizeof(*info))
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		result = lockFastMutex(&table->fastmutex);
 		if (result < 0)
 			return result;
 		if (table->stat == 2) {
 			result = sceKernelUnlockFastMutex(&table->fastmutex);
-			return result < 0 ? result : (int)0x80010013;
+			return result < 0 ? result : SCE_ERROR_ERRNO_ENODEV;
 		}
 		access.flags = entry->flags;
 		access.mode = entry->mode;
@@ -655,13 +656,13 @@ eraseAccess:
 			SCE_DBG_PRINTF_LEVEL(2, 15, 820, "logical mc specified %d\n", sdinst.port);
 		}
 		if (sdinst.port != 2)
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		access = sdstorDevctlAccess;
 		result = SceSblACMgrForDriver_BE5667C5(0, &attr, 4);
 		if (result < 0)
 			return result;
 		device = sddev_get_object(2);
-		return device ? sddev_format_rm(device) : (int)0x80010013;
+		return device ? sddev_format_rm(device) : SCE_ERROR_ERRNO_ENODEV;
 	case 3:
 		result = sdpart_decode_name(arg, length, &sdinst);
 		if (result != 0)
@@ -673,7 +674,7 @@ eraseAccess:
 				mask = 22;
 			else {
 				SCE_DBG_PRINTF_LEVEL(2, 15, 857, "port not MC= %d\n", sdinst.port);
-				return 0x80010016;
+				return SCE_ERROR_ERRNO_EINVAL;
 			}
 		} else {
 			switch (sdinst.port) {
@@ -691,7 +692,7 @@ eraseAccess:
 				break;
 			default:
 				SCE_DBG_PRINTF_LEVEL(2, 15, 872, "port not MC= %d\n", sdinst.port);
-				return 0x80010016;
+				return SCE_ERROR_ERRNO_EINVAL;
 			}
 		}
 		access = sdstorDevctlAccess;
@@ -722,7 +723,7 @@ eraseAccess:
 		}
 		if (sdinst.port != 1 && sdinst.port != 2 && sdinst.port != 4) {
 			SCE_DBG_PRINTF_LEVEL(2, 15, 921, "port not MC= %d\n", sdinst.port);
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 		access = sdstorDevctlAccess;
 		result = SceSblACMgrForDriver_BE5667C5(0, &attr, 4);
@@ -742,7 +743,7 @@ eraseAccess:
 		}
 		if (sdinst.port != 1 && sdinst.port != 4) {
 			SCE_DBG_PRINTF_LEVEL(1, 15, 1047, "port not MC= %d\n", sdinst.port);
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 		if (sdinst.port == 1) {
 			if (SceSysrootForDriver_55392965())
@@ -750,13 +751,13 @@ eraseAccess:
 			if (!SceSysrootForDriver_F804F761()) {
 				SCE_DBG_PRINTF_LEVEL(1, 15, 1054,
 					"SD in GC slot not allowed at this mode\n");
-				return 0x80010016;
+				return SCE_ERROR_ERRNO_EINVAL;
 			}
 		}
 		if (sdinst.port == 4 && !SceSysrootForDriver_8AA268D6(11)) {
 			SCE_DBG_PRINTF_LEVEL(1, 15, 1061,
 				"SD in SD slot not supported in this machine\n");
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 invalidateAccess:
 		access = sdstorDevctlAccess;
@@ -764,10 +765,10 @@ invalidateAccess:
 		if (result < 0)
 			return result;
 		if (!sddev_get_object(sdinst.port))
-			return 0x80010013;
+			return SCE_ERROR_ERRNO_ENODEV;
 		if (sdstorOpenCount[sdinst.port]) {
 			SCE_DBG_PRINTF_LEVEL(1, 15, 1084, "port %d is in use\n", sdinst.port);
-			return 0x80010010;
+			return SCE_ERROR_ERRNO_EBUSY;
 		}
 		if (command == 7) {
 			result = sdpart_write_sd_mbr(sdinst.port);
@@ -777,7 +778,7 @@ invalidateAccess:
 		return sdctrl_invalidate_partition(sdinst.port);
 	default:
 		SCE_DBG_PRINTF_LEVEL(2, 15, 1101, "cmd = %d\n", command);
-		return 0x80010030;
+		return SCE_ERROR_ERRNO_EUNSUP;
 	}
 }
 

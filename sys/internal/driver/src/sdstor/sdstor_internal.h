@@ -6,6 +6,8 @@
 #include <threadmgr/fast_mutex.h>
 #include <sdstor/sdstor.h>
 #include <sdstor/mbr.h>
+#include <sdif/sdif.h>
+#include <msif/msif.h>
 #include <sysmem/sysroot.h>
 #include <threadmgr/threadmgr.h>
 

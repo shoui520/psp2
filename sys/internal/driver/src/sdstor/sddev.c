@@ -1,5 +1,7 @@
 /* SceSdstor device management (Sony source: sddev.c). */
 #include <fw.h>
+#include <sceerror.h>
+#include <kernel/error.h>
 #include <sysmem/sysroot.h>
 #include "sdstor_internal.h"
 #include <sysmem/debug.h>
@@ -48,7 +50,7 @@ static SceSdstorSddev sddevTables[5];
 
 /*
  * Whether each SceUsbMass import is linked: words Sony's link leaves 0 in
- * .data, so the USB mass storage paths always fail with 0x80010013.
+ * .data, so the USB mass storage paths always fail with SCE_ERROR_ERRNO_ENODEV.
  */
 int sddevUsbMassGetDevInfoLinked __attribute__((section(".data"))) = 0;
 int sddevUsbMassReadSectorLinked __attribute__((section(".data"))) = 0;
@@ -246,9 +248,9 @@ SDDEV_POWER_INLINE int sddev_power_on(SceSdstorSddev *device)
 				result = SceSblGcAuthMgrGcAuthForDriver_68781760(1);
 				goto initialized;
 			}
-			if (result == (int)0x8032001a)
+			if (result == SCE_SDIF_ERROR_NO_CARD)
 				break;
-			if (result != (int)0x80320013)
+			if (result != SCE_SDIF_ERROR_NOT_INITIALIZED)
 				SCE_DBG_PRINTF_LEVEL_FUNC(2, 15, 284, "sddev_mmc_init",
 					"init count = %d, ret_dev = 0x%08x\n", count, result);
 		}
@@ -275,9 +277,9 @@ SDDEV_POWER_INLINE int sddev_power_on(SceSdstorSddev *device)
 				device->sdif_ctx = mmc;
 				goto unlock;
 			}
-			if (result == (int)0x8032001a)
+			if (result == SCE_SDIF_ERROR_NO_CARD)
 				break;
-			if (result != (int)0x80320013)
+			if (result != SCE_SDIF_ERROR_NOT_INITIALIZED)
 				SCE_DBG_PRINTF_LEVEL_FUNC(2, 15, 284, "sddev_mmc_init",
 					"init count = %d, ret_dev = 0x%08x\n", count, result);
 		}
@@ -304,9 +306,9 @@ SDDEV_POWER_INLINE int sddev_power_on(SceSdstorSddev *device)
 					goto unlock;
 				}
 			} else {
-				if (result == (int)0x803d0007)
+				if (result == SCE_MSIF_ERROR_NOT_MOUNTED)
 					break;
-				if (result != (int)0x803d0021)
+				if (result != SCE_MSIF_ERROR_NO_MEDIA)
 					SCE_DBG_PRINTF_LEVEL_FUNC(2, 15, 372, "sddev_ms_init",
 						"init count = %d, ret_dev = 0x%08x\n", count, result);
 			}
@@ -335,9 +337,9 @@ initializeSd:
 					device->writeProtected = 1;
 				goto unlock;
 			}
-			if (result == (int)0x8032001a)
+			if (result == SCE_SDIF_ERROR_NO_CARD)
 				break;
-			if (result != (int)0x80320013)
+			if (result != SCE_SDIF_ERROR_NOT_INITIALIZED)
 				SCE_DBG_PRINTF_LEVEL_FUNC(2, 15, 322, "sddev_sd_init",
 					"init count = %d, ret_dev = 0x%08x\n", count, result);
 		}
@@ -347,13 +349,13 @@ initializeSd:
 		SceUsbMassDevInfo usbInfo;
 
 		if (!sddevUsbMassGetDevInfoLinked) {
-			result = 0x80010013;
+			result = SCE_ERROR_ERRNO_ENODEV;
 			goto failed;
 		}
 		result = _sceUsbMassGetDevInfo(&usbInfo);
 		if (result == 0) {
 			if (usbInfo.sectorCount >= UINT64_C(0x100000000)) {
-				result = 0x80024902;
+				result = SCE_KERNEL_ERROR_OUT_OF_RANG;
 				goto failed;
 			}
 			device->mediaType = 3;
@@ -381,7 +383,7 @@ failed:
 		result = powerResult;
 	goto unlock;
 noDevice:
-	result = 0x80010013;
+	result = SCE_ERROR_ERRNO_ENODEV;
 unlock:
 	unlockResult = sceKernelUnlockFastMutex(&device->fastmutex);
 	return unlockResult < 0 ? unlockResult : result;
@@ -584,7 +586,7 @@ int sddev_read(SceSdstorSddev *device, void *buffer, uint32_t sector,
 		return result;
 	if (device->stat != 1) {
 		result = sceKernelUnlockFastMutex(&device->fastmutex);
-		return result < 0 ? result : (int)0x80010013;
+		return result < 0 ? result : SCE_ERROR_ERRNO_ENODEV;
 	}
 	switch (device->mediaType) {
 	case 0:
@@ -604,13 +606,13 @@ int sddev_read(SceSdstorSddev *device, void *buffer, uint32_t sector,
 		if (hport == 1)
 			SceSysrootForDriver_9BF782CA(1, 2, &sddevActivityLed);
 		result = SceSdifForDriver_B9593652(device->sdif_ctx, sector, buffer, count);
-		if (result == (int)0x80320022) {
+		if (result == SCE_SDIF_ERROR_POWER_OFF) {
 			part = NULL;
 			for (attempt = 0; attempt < 2; attempt++) {
 				initResult = SceSdifForDriver_C1271539(device->hport, &part);
-				if (initResult == (int)0x8032001a)
+				if (initResult == SCE_SDIF_ERROR_NO_CARD)
 					break;
-				if (initResult != (int)0x80320013)
+				if (initResult != SCE_SDIF_ERROR_NOT_INITIALIZED)
 					SCE_DBG_PRINTF_LEVEL_FUNC(2, 15, 322, "sddev_sd_init",
 						"init count = %d, ret_dev = 0x%08x\n",
 						attempt, initResult);
@@ -631,10 +633,10 @@ int sddev_read(SceSdstorSddev *device, void *buffer, uint32_t sector,
 		if (sddevUsbMassReadSectorLinked)
 			result = _sceUsbMassReadSector(sector, buffer, count);
 		else
-			result = 0x80010013;
+			result = SCE_ERROR_ERRNO_ENODEV;
 		break;
 	default:
-		result = 0x80010006;
+		result = SCE_ERROR_ERRNO_ENXIO;
 		break;
 	}
 	unlockResult = sceKernelUnlockFastMutex(&device->fastmutex);
@@ -655,7 +657,7 @@ int sddev_write(SceSdstorSddev *device, const void *buffer, uint32_t sector,
 		return result;
 	if (device->stat != 1) {
 		result = sceKernelUnlockFastMutex(&device->fastmutex);
-		return result < 0 ? result : (int)0x80010013;
+		return result < 0 ? result : SCE_ERROR_ERRNO_ENODEV;
 	}
 	switch (device->mediaType) {
 	case 0:
@@ -675,13 +677,13 @@ int sddev_write(SceSdstorSddev *device, const void *buffer, uint32_t sector,
 		if (hport == 1)
 			SceSysrootForDriver_9BF782CA(1, 2, &sddevActivityLed);
 		result = sceSdWriteSectorInternal(device->sdif_ctx, sector, buffer, count);
-		if (result == (int)0x80320022) {
+		if (result == SCE_SDIF_ERROR_POWER_OFF) {
 			part = NULL;
 			for (attempt = 0; attempt < 2; attempt++) {
 				initResult = SceSdifForDriver_C1271539(device->hport, &part);
-				if (initResult == (int)0x8032001a)
+				if (initResult == SCE_SDIF_ERROR_NO_CARD)
 					break;
-				if (initResult != (int)0x80320013)
+				if (initResult != SCE_SDIF_ERROR_NOT_INITIALIZED)
 					SCE_DBG_PRINTF_LEVEL_FUNC(2, 15, 322, "sddev_sd_init",
 						"init count = %d, ret_dev = 0x%08x\n",
 						attempt, initResult);
@@ -702,10 +704,10 @@ int sddev_write(SceSdstorSddev *device, const void *buffer, uint32_t sector,
 		if (sddevUsbMassWriteSectorLinked)
 			result = _sceUsbMassWriteSector(sector, (void *)buffer, count);
 		else
-			result = 0x80010013;
+			result = SCE_ERROR_ERRNO_ENODEV;
 		break;
 	default:
-		result = 0x80010006;
+		result = SCE_ERROR_ERRNO_ENXIO;
 		break;
 	}
 	unlockResult = sceKernelUnlockFastMutex(&device->fastmutex);
@@ -723,7 +725,7 @@ int sddev_check_removal(SceSdstorSddev *device)
 		return result;
 	if (device->stat != 1) {
 		result = sceKernelUnlockFastMutex(&device->fastmutex);
-		return result < 0 ? result : (int)0x80010013;
+		return result < 0 ? result : SCE_ERROR_ERRNO_ENODEV;
 	}
 	if (device->mediaType == 0) {
 		hport = device->hport;
@@ -731,11 +733,11 @@ int sddev_check_removal(SceSdstorSddev *device)
 		if (hport == 1)
 			result = SceSdifForDriver_6CC8E28D(device->hport);
 		else
-			result = 0x80010010;
+			result = SCE_ERROR_ERRNO_EBUSY;
 	} else if (device->mediaType == 2) {
 		result = SceMsifForDriver_F997286B();
 	} else {
-		result = 0x80010030;
+		result = SCE_ERROR_ERRNO_EUNSUP;
 	}
 	unlockResult = sceKernelUnlockFastMutex(&device->fastmutex);
 	return unlockResult < 0 ? unlockResult : result;
@@ -753,7 +755,7 @@ int sddev_has_write_protect_area(SceSdstorSddev *device, uint32_t sector,
 		return result;
 	if (device->stat != 1) {
 		result = sceKernelUnlockFastMutex(&device->fastmutex);
-		return result < 0 ? result : (int)0x80010013;
+		return result < 0 ? result : SCE_ERROR_ERRNO_ENODEV;
 	}
 	switch (device->mediaType) {
 	case 0:
@@ -776,7 +778,7 @@ int sddev_has_write_protect_area(SceSdstorSddev *device, uint32_t sector,
 		*writeProtected = 0;
 		break;
 	default:
-		result = 0x80010013;
+		result = SCE_ERROR_ERRNO_ENODEV;
 		break;
 	}
 	unlockResult = sceKernelUnlockFastMutex(&device->fastmutex);
@@ -793,7 +795,7 @@ int sddev_format_rm(SceSdstorSddev *device)
 		return result;
 	if (device->stat != 1 || device->mediaType != 2) {
 		result = sceKernelUnlockFastMutex(&device->fastmutex);
-		return result < 0 ? result : (int)0x80010013;
+		return result < 0 ? result : SCE_ERROR_ERRNO_ENODEV;
 	}
 	result = sceMsifFormat(1);
 	if (result != 0)
@@ -813,7 +815,7 @@ int sddev_erase_sd(SceSdstorSddev *device, SceUID callback)
 		return result;
 	if (device->stat != 1 || device->mediaType != 1) {
 		result = sceKernelUnlockFastMutex(&device->fastmutex);
-		return result < 0 ? result : (int)0x80010013;
+		return result < 0 ? result : SCE_ERROR_ERRNO_ENODEV;
 	}
 	hport = device->hport;
 	SCE_DBG_ASSERT_FUNC(1, 588, "sddev_get_hport");
@@ -821,7 +823,7 @@ int sddev_erase_sd(SceSdstorSddev *device, SceUID callback)
 		hport = device->hport;
 		SCE_DBG_ASSERT_FUNC(1, 588, "sddev_get_hport");
 		if (hport != 3)
-			return 0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 	}
 	result = SceSdifForDriver_35BA9DF8(device->hport, callback);
 	if (result != 0)
@@ -840,9 +842,9 @@ int sddev_is_read_write(SceSdstorSddev *device)
 		return result;
 	if (device->stat != 1) {
 		result = sceKernelUnlockFastMutex(&device->fastmutex);
-		return result < 0 ? result : (int)0x80010013;
+		return result < 0 ? result : SCE_ERROR_ERRNO_ENODEV;
 	}
-	result = device->writeProtected & 1 ? (int)0x8001000d : 0;
+	result = device->writeProtected & 1 ? SCE_ERROR_ERRNO_EACCES : 0;
 	unlockResult = sceKernelUnlockFastMutex(&device->fastmutex);
 	return unlockResult < 0 ? unlockResult : result;
 }
@@ -857,7 +859,7 @@ int sddev_get_info(SceSdstorSddev *device, SceSdstorMediaInfo *info)
 		return result;
 	if (device->stat != 1) {
 		result = sceKernelUnlockFastMutex(&device->fastmutex);
-		return result < 0 ? result : (int)0x80010013;
+		return result < 0 ? result : SCE_ERROR_ERRNO_ENODEV;
 	}
 	*info = device->mediaInfo;
 	result = sceKernelUnlockFastMutex(&device->fastmutex);
