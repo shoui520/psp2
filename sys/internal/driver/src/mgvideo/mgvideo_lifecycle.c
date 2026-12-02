@@ -1,5 +1,6 @@
 /* Descriptive file name: no source-file debug records exist in the original. */
 #include "mgvideo_private.h"
+#include <kernel/error.h>
 #include <magicgate/magicgate.h>
 #include <sysmem/sysmem.h>
 #include <sysmem/sysclib.h>
@@ -61,7 +62,7 @@ int createVideoContext(int type, int flags, int options)
 	unsigned int index;
 
 	if (flags || type || options)
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	if (videoReferences > 0) {
 		videoReferences++;
 	} else {
@@ -119,21 +120,21 @@ int createVideoContext(int type, int flags, int options)
 	if (!context)
 		owner = 0;
 	if (owner == -1) {
-		result = (int)0x8050c015;
+		result = SCE_MGVIDEO_ERROR_BUSY;
 		goto unreference;
 	}
 	heap = contextHeaps[owner];
 	if (heap <= 0) {
 		heap = sceKernelCreateHeap("mgvideo", sizeof(MgVideoContext), 0);
 		if (heap < 0) {
-			result = (int)0x8050c004;
+			result = SCE_MGVIDEO_ERROR_NO_MEMORY;
 			goto unreference;
 		}
 		contextHeaps[owner] = heap;
 	}
 	context = sceKernelAllocHeapMemory(heap, sizeof(*context));
 	if (!context) {
-		result = (int)0x8050c004;
+		result = SCE_MGVIDEO_ERROR_NO_MEMORY;
 		sceKernelDeleteHeap(heap);
 		contextHeaps[owner] = -1;
 		goto unreference;
@@ -157,7 +158,7 @@ existing:
 	context->state = 0;
 	context->contentKeySlot = -1;
 	if (context->driverType != 16) {
-		result = (int)0x8050c002;
+		result = SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 		goto destroy;
 	}
 	context->callbacks.getWrappedKey = SceMagicGateForDriver_07BDCE2F;
@@ -213,7 +214,7 @@ reference:
 		}
 	}
 	if (!freeReference) {
-		result = (int)0x8050c015;
+		result = SCE_MGVIDEO_ERROR_BUSY;
 		goto destroy;
 	}
 	freeReference->processId = processId;
@@ -295,7 +296,7 @@ found:
 unreference:
 	references = videoReferences;
 	if (references <= 0)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	if (handle >= 0 && (handle & 0x10000)) {
 		context = videoContexts[(uint16_t)handle];
 		if ((uint16_t)handle <= 1 && context->references > 0 && context->state) {
@@ -317,7 +318,7 @@ unreference:
 reload:
 				references = videoReferences;
 				if (references <= 0)
-					return (int)0x8050c011;
+					return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 			}
 		}
 	}
@@ -356,23 +357,23 @@ int waitVideoRecord(int handle, int index, int flags)
 	int result, polling;
 
 	if (videoReferences <= 0)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	if (handle < 0 || !(handle & 0x10000))
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	context = videoContexts[(uint16_t)handle];
 	if ((uint16_t)handle > 1 || context->references <= 0)
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	if (!context->state)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	if (index > 31)
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	if (flags & 2) {
 		timeout = 0;
 		waitTimeout = &timeout;
 		polling = 1;
 	} else {
 		if (flags)
-			return (int)0x8050c002;
+			return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 		waitTimeout = 0;
 		polling = 0;
 	}
@@ -382,8 +383,8 @@ int waitVideoRecord(int handle, int index, int flags)
 				       waitTimeout);
 	if (result >= 0)
 		return 0;
-	if (result == (int)0x80028005 && polling)
-		return (int)0x8050c015;
+	if (result == SCE_KERNEL_ERROR_WAIT_TIMEOUT && polling)
+		return SCE_MGVIDEO_ERROR_BUSY;
 	return result;
 }
 
@@ -394,16 +395,16 @@ int signalVideoRecord(int handle, int index)
 	int result;
 
 	if (videoReferences <= 0)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	if (handle < 0 || !(handle & 0x10000))
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	context = videoContexts[(uint16_t)handle];
 	if ((uint16_t)handle > 1 || context->references <= 0)
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	if (!context->state)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	if (index > 31)
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	shift = (uint8_t)index;
 	eventBits = shift < 32 ? 1U << shift : 0;
 	result = sceKernelSetEventFlag(context->eventFlag, eventBits);
@@ -419,21 +420,21 @@ int initializeVideoKeyring(int handle)
 	int result, intr;
 
 	if (videoReferences <= 0)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	if (handle < 0 || !(handle & 0x10000))
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	context = videoContexts[(uint16_t)handle];
 	if ((uint16_t)handle > 1 || context->references <= 0)
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	if (!context->state)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	result = context->callbacks.getFileInfo(context->fileHandle, &info);
 	if (result >= 0) {
 		if (context->state > 1)
 			return context->modeFlags;
 	} else {
 		TRANSLATE_MAGICGATE_RESULT(result);
-		if (result != (int)0x8050c022)
+		if (result != SCE_MGVIDEO_ERROR_MEDIA_CHANGED)
 			return result;
 		context->state = 1;
 	}

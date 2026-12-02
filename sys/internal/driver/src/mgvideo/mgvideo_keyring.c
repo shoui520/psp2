@@ -17,7 +17,7 @@ int loadVideoKeyring(MgVideoContext *context)
 	result = context->callbacks.readRecord(context, 1, &keyringRecord);
 	if (result >= 0)
 		goto copyKeys;
-	if (result != (int)0x8050c023)
+	if (result != SCE_MGVIDEO_ERROR_MEDIA_WRITE_ERROR)
 		return result;
 	if (context->modeFlags & 32) {
 		context->modeFlags |= 8;
@@ -69,40 +69,40 @@ int readVideoKeyringRecord(MgVideoContext *context, int index,
 		context->recordErrorFlags &= ~1U;
 		if (record->index == index) {
 			if ((record->payloadSize[1] | (record->payloadSize[0] << 8)) != 512)
-				return (int)0x8050c023;
+				return SCE_MGVIDEO_ERROR_MEDIA_WRITE_ERROR;
 			if ((record->flags & 0xe0) == 0xa0)
 				return 0;
-			return (int)0x8050c023;
+			return SCE_MGVIDEO_ERROR_MEDIA_WRITE_ERROR;
 		}
-		return (int)0x8050c023;
+		return SCE_MGVIDEO_ERROR_MEDIA_WRITE_ERROR;
 	}
-	if (result == (int)0x80504004) {
+	if (result == SCE_MAGICGATE_ERROR_NO_GROUP) {
 		context->recordErrorFlags = 1;
-		return (int)0x8050c016;
+		return SCE_MGVIDEO_ERROR_RECORD_ERROR;
 	}
 	switch (result) {
-	case (int)0x80505001:
-		return (int)0x8050c021;
-	case (int)0x80503001:
-		return (int)0x8050c032;
-	case (int)0x80503002:
-	case (int)0x80505005:
-		return (int)0x8050c012;
-	case (int)0x80502000 ... (int)0x80502002:
-	case (int)0x80504000 ... (int)0x80504002:
-		return (int)0x8050c005;
-	case (int)0x80505002:
-		return (int)0x8050c022;
-	case (int)0x80505003:
-		return (int)0x8050c024;
-	case (int)0x80505004:
-		return (int)0x8050c023;
-	case (int)0x80505006:
-		return (int)0x8050c025;
-	case (int)0x80505007:
-		return (int)0x8050c026;
-	case (int)0x80505009:
-		return (int)0x8050c027;
+	case SCE_MAGICGATE_ERROR_NO_MEDIA:
+		return SCE_MGVIDEO_ERROR_NO_MEDIA;
+	case SCE_MAGICGATE_ERROR_REVOKED:
+		return SCE_MGVIDEO_ERROR_REVOKED;
+	case SCE_MAGICGATE_ERROR_INVALID_RECORD:
+	case SCE_MAGICGATE_ERROR_NOT_INITIALIZED:
+		return SCE_MGVIDEO_ERROR_NOT_INITIALIZED;
+	case SCE_MAGICGATE_ERROR_BUSY_BASE ... SCE_MAGICGATE_ERROR_BUSY_END:
+	case SCE_MAGICGATE_ERROR_STORAGE_BASE ... SCE_MAGICGATE_ERROR_STORAGE_END:
+		return SCE_MGVIDEO_ERROR_INTERNAL;
+	case SCE_MAGICGATE_ERROR_MEDIA_CHANGED:
+		return SCE_MGVIDEO_ERROR_MEDIA_CHANGED;
+	case SCE_MAGICGATE_ERROR_MEDIA_READ_ERROR:
+		return SCE_MGVIDEO_ERROR_MEDIA_READ_ERROR;
+	case SCE_MAGICGATE_ERROR_MEDIA_WRITE_ERROR:
+		return SCE_MGVIDEO_ERROR_MEDIA_WRITE_ERROR;
+	case SCE_MAGICGATE_ERROR_MEDIA_CORRUPT:
+		return SCE_MGVIDEO_ERROR_MEDIA_CORRUPT;
+	case SCE_MAGICGATE_ERROR_MEDIA_FULL:
+		return SCE_MGVIDEO_ERROR_MEDIA_FULL;
+	case SCE_MAGICGATE_ERROR_MEDIA_NOT_SUPPORTED:
+		return SCE_MGVIDEO_ERROR_MEDIA_NOT_SUPPORTED;
 	default:
 		break;
 	}
@@ -132,74 +132,74 @@ int writeVideoKeyringRecord(MgVideoContext *context, unsigned int index,
 					    record, sizeof(*record));
 	if (result < 0) {
 		switch (result) {
-		case (int)0x80505001:
-			return (int)0x8050c021;
-		case (int)0x80503001:
-			return (int)0x8050c032;
-		case (int)0x80503002:
-		case (int)0x80505005:
-			return (int)0x8050c012;
-		case (int)0x80502000 ... (int)0x80502002:
-		case (int)0x80504000 ... (int)0x80504002:
+		case SCE_MAGICGATE_ERROR_NO_MEDIA:
+			return SCE_MGVIDEO_ERROR_NO_MEDIA;
+		case SCE_MAGICGATE_ERROR_REVOKED:
+			return SCE_MGVIDEO_ERROR_REVOKED;
+		case SCE_MAGICGATE_ERROR_INVALID_RECORD:
+		case SCE_MAGICGATE_ERROR_NOT_INITIALIZED:
+			return SCE_MGVIDEO_ERROR_NOT_INITIALIZED;
+		case SCE_MAGICGATE_ERROR_BUSY_BASE ... SCE_MAGICGATE_ERROR_BUSY_END:
+		case SCE_MAGICGATE_ERROR_STORAGE_BASE ... SCE_MAGICGATE_ERROR_STORAGE_END:
 			goto readBack;
-		case (int)0x80505002:
-			return (int)0x8050c022;
-		case (int)0x80505003:
-			return (int)0x8050c024;
-		case (int)0x80505004:
-			return (int)0x8050c023;
-		case (int)0x80505006:
-			return (int)0x8050c025;
-		case (int)0x80505007:
-			return (int)0x8050c026;
-		case (int)0x80505009:
-			return (int)0x8050c027;
+		case SCE_MAGICGATE_ERROR_MEDIA_CHANGED:
+			return SCE_MGVIDEO_ERROR_MEDIA_CHANGED;
+		case SCE_MAGICGATE_ERROR_MEDIA_READ_ERROR:
+			return SCE_MGVIDEO_ERROR_MEDIA_READ_ERROR;
+		case SCE_MAGICGATE_ERROR_MEDIA_WRITE_ERROR:
+			return SCE_MGVIDEO_ERROR_MEDIA_WRITE_ERROR;
+		case SCE_MAGICGATE_ERROR_MEDIA_CORRUPT:
+			return SCE_MGVIDEO_ERROR_MEDIA_CORRUPT;
+		case SCE_MAGICGATE_ERROR_MEDIA_FULL:
+			return SCE_MGVIDEO_ERROR_MEDIA_FULL;
+		case SCE_MAGICGATE_ERROR_MEDIA_NOT_SUPPORTED:
+			return SCE_MGVIDEO_ERROR_MEDIA_NOT_SUPPORTED;
 		default:
 			break;
 		}
-		if (result != (int)0x8050c005)
+		if (result != SCE_MGVIDEO_ERROR_INTERNAL)
 			return result;
 	}
 readBack:
 	result = SceMagicGateForDriver_1BCE34AD(context->fileHandle, index,
 					    record, sizeof(*record));
 	if (result < 0) {
-		if (result == (int)0x80504004) {
-			result = (int)0x8050c016;
+		if (result == SCE_MAGICGATE_ERROR_NO_GROUP) {
+			result = SCE_MGVIDEO_ERROR_RECORD_ERROR;
 			context->recordErrorFlags = 1;
 		} else {
 			switch (result) {
-			case (int)0x80505001:
-				result = (int)0x8050c021;
+			case SCE_MAGICGATE_ERROR_NO_MEDIA:
+				result = SCE_MGVIDEO_ERROR_NO_MEDIA;
 				break;
-			case (int)0x80503001:
-				result = (int)0x8050c032;
+			case SCE_MAGICGATE_ERROR_REVOKED:
+				result = SCE_MGVIDEO_ERROR_REVOKED;
 				break;
-			case (int)0x80503002:
-			case (int)0x80505005:
-				result = (int)0x8050c012;
+			case SCE_MAGICGATE_ERROR_INVALID_RECORD:
+			case SCE_MAGICGATE_ERROR_NOT_INITIALIZED:
+				result = SCE_MGVIDEO_ERROR_NOT_INITIALIZED;
 				break;
-			case (int)0x80502000 ... (int)0x80502002:
-			case (int)0x80504000 ... (int)0x80504002:
-				result = (int)0x8050c005;
+			case SCE_MAGICGATE_ERROR_BUSY_BASE ... SCE_MAGICGATE_ERROR_BUSY_END:
+			case SCE_MAGICGATE_ERROR_STORAGE_BASE ... SCE_MAGICGATE_ERROR_STORAGE_END:
+				result = SCE_MGVIDEO_ERROR_INTERNAL;
 				break;
-			case (int)0x80505002:
-				result = (int)0x8050c022;
+			case SCE_MAGICGATE_ERROR_MEDIA_CHANGED:
+				result = SCE_MGVIDEO_ERROR_MEDIA_CHANGED;
 				break;
-			case (int)0x80505003:
-				result = (int)0x8050c024;
+			case SCE_MAGICGATE_ERROR_MEDIA_READ_ERROR:
+				result = SCE_MGVIDEO_ERROR_MEDIA_READ_ERROR;
 				break;
-			case (int)0x80505004:
-				result = (int)0x8050c023;
+			case SCE_MAGICGATE_ERROR_MEDIA_WRITE_ERROR:
+				result = SCE_MGVIDEO_ERROR_MEDIA_WRITE_ERROR;
 				break;
-			case (int)0x80505006:
-				result = (int)0x8050c025;
+			case SCE_MAGICGATE_ERROR_MEDIA_CORRUPT:
+				result = SCE_MGVIDEO_ERROR_MEDIA_CORRUPT;
 				break;
-			case (int)0x80505007:
-				result = (int)0x8050c026;
+			case SCE_MAGICGATE_ERROR_MEDIA_FULL:
+				result = SCE_MGVIDEO_ERROR_MEDIA_FULL;
 				break;
-			case (int)0x80505009:
-				result = (int)0x8050c027;
+			case SCE_MAGICGATE_ERROR_MEDIA_NOT_SUPPORTED:
+				result = SCE_MGVIDEO_ERROR_MEDIA_NOT_SUPPORTED;
 				break;
 			default:
 				break;
@@ -211,12 +211,12 @@ readBack:
 		    (record->payloadSize[1] | (record->payloadSize[0] << 8)) == 512 &&
 		    (record->flags & 0xe0) == 0xa0)
 			goto compareSequence;
-		result = (int)0x8050c023;
+		result = SCE_MGVIDEO_ERROR_MEDIA_WRITE_ERROR;
 	}
-	if (result != (int)0x8050c023)
+	if (result != SCE_MGVIDEO_ERROR_MEDIA_WRITE_ERROR)
 		return result;
 compareSequence:
-	return record->sequence.encoded == encodedSequence ? 0 : (int)0x8050c005;
+	return record->sequence.encoded == encodedSequence ? 0 : SCE_MGVIDEO_ERROR_INTERNAL;
 }
 
 int saveVideoKeyring(int handle)
@@ -225,20 +225,20 @@ int saveVideoKeyring(int handle)
 	int result;
 
 	if (videoReferences <= 0)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	if (handle < 0 || !(handle & 0x10000))
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	context = videoContexts[(uint16_t)handle];
 	if ((uint16_t)handle > 1 || context->references <= 0)
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	if (context->state <= 2)
-		return (int)0x8050c013;
+		return SCE_MGVIDEO_ERROR_INVALID_STATE;
 	result = context->callbacks.readRecord(context, 1, &keyringRecord);
-	if (result >= 0 || (result == (int)0x8050c023 && (context->modeFlags & 8))) {
+	if (result >= 0 || (result == SCE_MGVIDEO_ERROR_MEDIA_WRITE_ERROR && (context->modeFlags & 8))) {
 		memcpy(keyringRecord.encodedKeyWords, context->records.contentKeys, 512);
 		result = context->callbacks.writeRecord(context, 1, &keyringRecord);
 	}
-	if ((unsigned int)result - 0x8050c021U <= 1 && context)
+	if ((unsigned int)result - (unsigned int)SCE_MGVIDEO_ERROR_NO_MEDIA <= 1 && context)
 		context->state = 1;
 	return result;
 }
@@ -250,16 +250,16 @@ int resetVideoKeyring(int handle)
 	int result;
 
 	if (videoReferences <= 0)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	if (handle < 0 || !(handle & 0x10000))
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	context = videoContexts[(uint16_t)handle];
 	if ((uint16_t)handle > 1 || context->references <= 0)
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	if (!context->state)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	if (context->recordErrorFlags & 1)
-		return (int)0x8050c016;
+		return SCE_MGVIDEO_ERROR_RECORD_ERROR;
 	if (context->state <= 1) {
 		result = context->callbacks.initialize(context, &videoRandomChallenge);
 		if (result < 0)
@@ -283,7 +283,7 @@ int resetVideoKeyring(int handle)
 	context->state = 3;
 	return 0;
 error:
-	if ((unsigned int)result - 0x8050c021U <= 1 && context)
+	if ((unsigned int)result - (unsigned int)SCE_MGVIDEO_ERROR_NO_MEDIA <= 1 && context)
 		context->state = 1;
 	return result;
 }

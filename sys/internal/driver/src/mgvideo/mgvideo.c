@@ -1,6 +1,9 @@
 /* Exported SceMgVideo APIs. */
 
 #include "mgvideo_private.h"
+#include "mgvideo_result.h"
+#include <sceerror.h>
+#include <kernel/error.h>
 #include <intrmgr/syscall.h>
 #include <magicgate/magicgate.h>
 #include <acmgr/acmgr.h>
@@ -29,7 +32,7 @@ int SceMgVideo_C62CA5A7(int type, int flags, int options)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -54,7 +57,7 @@ int SceMgVideo_D6EE7B53(int handle)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -79,7 +82,7 @@ int waitUserVideoRecord(int handle, int index, int flags)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -104,7 +107,7 @@ int signalUserVideoRecord(int handle, int index)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -129,7 +132,7 @@ int initializeUserVideoKeyring(int handle)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -155,7 +158,7 @@ int SceMgVideo_18D553EB(int handle, MgVideoFileGroupInfo *output,
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -183,7 +186,7 @@ int authorizeVideoRecord(int handle, unsigned int index,
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -213,7 +216,7 @@ int openUserVideoRecordStream(int handle, unsigned int index, int blockNumber,
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -238,7 +241,7 @@ int closeUserVideoRecordStream(int handle)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -263,7 +266,7 @@ int openUserVideoCipherChannel(int handle, const MgVideoBoxHeader *input, int si
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -288,7 +291,7 @@ int closeUserVideoCipherChannel(int handle)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -313,7 +316,7 @@ int isUserVideoCipherKeySelected(int handle, unsigned int selection)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -340,7 +343,7 @@ int decryptUserVideoCipherBuffer(unsigned int handle, void *output,
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -369,7 +372,7 @@ int decryptUserVideoCipherStream(unsigned int handle, void *output,
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -397,7 +400,7 @@ int encryptUserVideoCipherBuffer(unsigned int handle, void *output,
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -427,7 +430,7 @@ int encryptUserVideoCipherStream(unsigned int handle, void *output,
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -457,7 +460,7 @@ int removeVideoRecordBlocks(int handle, unsigned int index,
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -482,7 +485,7 @@ int saveUserVideoKeyring(int handle)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -507,7 +510,7 @@ int resetUserVideoKeyring(int handle)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -532,7 +535,7 @@ int SceMgVideo_22D74C37(int handle, const MagicGateFileIdentity *input)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -559,7 +562,7 @@ int queryUserVideoPlaybackInfo(int handle, void *output, unsigned int outputSize
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -584,7 +587,7 @@ int exportUserVideoEkb2Record(int handle, const MgVideoUserBuffer *output)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -615,7 +618,7 @@ int createUserVideoKeyring(int handle, const MgVideoUserBuffer *output,
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -647,7 +650,7 @@ int replaceVideoKeyring(int handle, unsigned int index, int blockNumber,
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -682,7 +685,7 @@ int updateVideoPlaybackPeriod(int handle, unsigned int index, int blockNumber,
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -707,7 +710,7 @@ int SceMgVideoForMiniApp_3EBD4502(int type, int flags, int options)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -732,7 +735,7 @@ int SceMgVideoForMiniApp_02E5F373(int handle)
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -758,7 +761,7 @@ int SceMgVideoForMiniApp_EA3A897A(int handle, MgVideoFileGroupInfo *output,
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -783,7 +786,7 @@ int SceMgVideoForMiniApp_CF0D2A06(int handle, const MagicGateFileIdentity *input
 			}
 		}
 	} else {
-		status = (int)0x80010058;
+		status = SCE_ERROR_ERRNO_ENOSYS;
 	}
 	sceSyscallLeave(user);
 	return status;
@@ -908,7 +911,7 @@ int SceMgVideo_3F3E3A8E(int handle, const MgVideoBoxHeader *input, int size,
 		void *copy;
 
 		if (arguments.copySize > 1024)
-			return (int)0x8002710b;
+			return SCE_KERNEL_ERROR_NO_MEMORY;
 		copy = __builtin_alloca(1024);
 		result = sceKernelCopyFromUser(copy, input, arguments.copySize);
 		if (result < 0)
@@ -1039,7 +1042,7 @@ int SceMgVideo_0F3F58E3(int handle, unsigned int index,
 		int16_t *copy;
 
 		if (arguments.copySize > 1024)
-			return (int)0x8002710b;
+			return SCE_KERNEL_ERROR_NO_MEMORY;
 		copy = __builtin_alloca(1024);
 		result = sceKernelCopyFromUser(copy, blockNumbers, arguments.copySize);
 		blockNumbers = copy;
@@ -1090,7 +1093,7 @@ int SceMgVideo_0F6359B1(int handle, void *output, unsigned int outputSize,
 	mode = arguments.mode;
 	if (output) {
 		if (arguments.copySize > 64)
-			return (int)0x8002710b;
+			return SCE_KERNEL_ERROR_NO_MEMORY;
 		copy = __builtin_alloca(64);
 		memset(copy, 0, 64);
 	}
@@ -1304,6 +1307,6 @@ int SceMgVideo_03F7BC67(int handle, unsigned int index, int blockNumber,
 #if FW_IS_400
 int SceMgVideoDummy_29119904(void)
 {
-	return (int)0x8050c001;
+	return SCE_MGVIDEO_ERROR_NOT_SUPPORTED;
 }
 #endif

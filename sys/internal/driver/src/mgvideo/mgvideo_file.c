@@ -48,7 +48,7 @@ int initializeVideoProtectionInfo(MgVideoProtectionInfoBox *output,
 			return result;
 		output->information.encryption.initializationVector = generated.block;
 	} else if (algorithm != 9 && algorithm != 0) {
-		return (int)0x8050c003;
+		return SCE_MGVIDEO_ERROR_INVALID_DATA;
 	}
 	first = keySystemId->words[0];
 	second = keySystemId->words[1];
@@ -80,14 +80,14 @@ int enumerateVideoFileGroups(int handle, MgVideoFileGroupInfo *output,
 	int currentGroup, index, result;
 
 	if (videoReferences <= 0)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	if (handle < 0 || !(handle & 0x10000))
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	context = videoContexts[(uint16_t)handle];
 	if ((uint16_t)handle > 1 || context->references <= 0)
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	if (!context->state)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	result = SceMagicGateForDriver_E62B8A67(context->fileHandle, &group, -1);
 	if (result < 0)
 		goto error;
@@ -139,16 +139,16 @@ int selectVideoFileGroup(int handle, const MagicGateFileIdentity *input)
 	int index, current, result;
 
 	if (videoReferences <= 0)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	if (handle < 0 || !(handle & 0x10000))
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	context = videoContexts[(uint16_t)handle];
 	if ((uint16_t)handle > 1 || context->references <= 0)
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	if (!context->state || !context->driverType)
-		return (int)0x8050c011;
+		return SCE_MGVIDEO_ERROR_INVALID_HANDLE;
 	if (!input)
-		return (int)0x8050c002;
+		return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	sceKernelCopyFromUser(&identity, input, sizeof(identity));
 	result = SceMagicGateForDriver_E62B8A67(context->fileHandle, &group, -1);
 	if (result < 0)
@@ -169,7 +169,7 @@ int selectVideoFileGroup(int handle, const MagicGateFileIdentity *input)
 		if (memcmp(&identity, &group.identity, sizeof(identity)) == 0)
 			break;
 		if (result <= ++index)
-			return (int)0x8050c002;
+			return SCE_MGVIDEO_ERROR_INVALID_ARGUMENT;
 	}
 	result = SceMagicGateForDriver_8E87BA88(context->fileHandle, index);
 	if (result < 0)
@@ -192,7 +192,7 @@ int selectVideoFileGroup(int handle, const MagicGateFileIdentity *input)
 error:
 	TRANSLATE_MAGICGATE_RESULT(result);
 reset:
-	if ((unsigned int)(result - (int)0x8050c021) <= 1 && context)
+	if ((unsigned int)(result - SCE_MGVIDEO_ERROR_NO_MEDIA) <= 1 && context)
 		context->state = 1;
 	return result;
 }
