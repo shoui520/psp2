@@ -1,0 +1,124 @@
+/*
+ * Standalone read-only LiveSpace application database client implementation
+ * (SceLsdbAppInfoSClientImplG), shared across non-shell system modules and apps
+ * that read ur0:shell/db/app.db directly.
+ */
+#include <dbutil/connection.h>
+#include <dbutil/statement.h>
+#include "appinfo_sclient_g.h"
+
+static paf::thread::Mutex s_appInfoSClientGMutex("SceLsdbAppInfoSClientImplG", 0);
+const char *g_appDbPathG = "ur0:shell/db/app.db";
+static int s_appDbRefCountG = 0;
+static dbutil::Connection *s_appDbConnectionG = NULL;
+
+static __attribute__((noinline)) int AppDbPrepareTitleList(dbutil::Connection *connection,
+	dbutil::RefPtr<dbutil::Statement> *outStmt)
+{
+	return connection->Prepare(paf::string("SELECT titleId FROM tbl_appinfo"), outStmt);
+}
+
+AppInfoSClientImplG::AppInfoSClientImplG() : m_connection(NULL)
+{
+}
+
+int AppInfoSClientImplG::Close()
+{
+	m_stmt.Clear();
+	if (m_connection != NULL) {
+		s_appInfoSClientGMutex.Lock();
+		if (s_appDbRefCountG == 1) {
+			if (s_appDbConnectionG != NULL)
+				delete s_appDbConnectionG;
+			s_appDbConnectionG = NULL;
+		}
+		m_connection = NULL;
+		s_appDbRefCountG--;
+		s_appInfoSClientGMutex.Unlock();
+	}
+	return 0;
+}
+
+AppInfoSClientImplG::~AppInfoSClientImplG()
+{
+	Close();
+}
+
+int AppInfoSClientImplG::Open()
+{
+	if (m_stmt.Get() != NULL)
+		return LSDB_ERROR_NOT_READY;
+
+	s_appInfoSClientGMutex.Lock();
+	if (s_appDbRefCountG == 0) {
+		s_appDbConnectionG = new dbutil::Connection;
+		int result = s_appDbConnectionG->Open(paf::string(g_appDbPathG), 0x10000001);
+		if (result != 0) {
+			if (s_appDbConnectionG != NULL)
+				delete s_appDbConnectionG;
+			s_appDbConnectionG = NULL;
+			s_appInfoSClientGMutex.Unlock();
+			return result;
+		}
+		s_appDbConnectionG->SetBusyTimeout(30000);
+		s_appDbConnectionG->Execute(paf::string("PRAGMA foreign_keys=ON"), 0, NULL, NULL,
+					    NULL, NULL);
+		s_appDbConnectionG->Execute(paf::string("PRAGMA recursive_triggers=ON"), 0, NULL,
+					    NULL, NULL, NULL);
+		s_appDbConnectionG->SetOption(1, true);
+	}
+	s_appDbRefCountG++;
+	m_connection = s_appDbConnectionG;
+	s_appInfoSClientGMutex.Unlock();
+
+	return AppDbPrepareTitleList(m_connection, &m_stmt);
+}
+
+int AppInfoSClientImplG::GetAppInfo(const paf::string *titleId, LsdbAppInfoPtr *info)
+{
+	s_appInfoSClientGMutex.Lock();
+	if (m_connection == NULL || m_connection->Begin(0) != 0) {
+		s_appInfoSClientGMutex.Unlock();
+		return LSDB_ERROR_NOT_READY;
+	}
+	if (m_connection == NULL)
+		return LSDB_ERROR_NOT_READY;
+
+	int result = AppDbGetAppInfo(m_connection, titleId, info);
+	m_connection->Rollback();
+	s_appInfoSClientGMutex.Unlock();
+	return result;
+}
+
+int AppInfoSClientImplG::FindTitleIcon(const paf::string *titleId, LsdbIconPtr *icon, bool theme)
+{
+	s_appInfoSClientGMutex.Lock();
+	if (m_connection == NULL || m_connection->Begin(0) != 0) {
+		s_appInfoSClientGMutex.Unlock();
+		return LSDB_ERROR_NOT_READY;
+	}
+	if (m_connection == NULL)
+		return LSDB_ERROR_NOT_READY;
+
+	int result = AppDbFindTitleIcon(m_connection, titleId, icon, NULL, theme);
+	m_connection->Rollback();
+	s_appInfoSClientGMutex.Unlock();
+	return result;
+}
+
+int AppInfoSClientImplG::FindTitles(LsdbQueryCondition *conditions,
+	paf::vector<paf::string> *titleIds, unsigned int flags)
+{
+	s_appInfoSClientGMutex.Lock();
+	if (m_connection == NULL || m_connection->Begin(0) != 0) {
+		s_appInfoSClientGMutex.Unlock();
+		return LSDB_ERROR_NOT_READY;
+	}
+	if (m_connection == NULL)
+		return LSDB_ERROR_NOT_READY;
+
+	int result = AppDbFindTitles(m_connection, conditions, titleIds, flags);
+	m_connection->Rollback();
+	s_appInfoSClientGMutex.Unlock();
+	return result;
+}

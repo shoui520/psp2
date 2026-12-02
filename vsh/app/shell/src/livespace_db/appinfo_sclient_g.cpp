@@ -1,0 +1,61 @@
+/*
+ * Standalone read-only LiveSpace application database client wrapper (AppInfoSClientG),
+ * shared across non-shell system modules and apps that read ur0:shell/db/app.db directly.
+ */
+#include "appinfo_sclient_g.h"
+
+AppInfoSClientG::AppInfoSClientG() : m_impl(NULL)
+{
+}
+
+int AppInfoSClientG::Terminate()
+{
+	if (m_impl != NULL) {
+		delete m_impl;
+		m_impl = NULL;
+	}
+	return 0;
+}
+
+AppInfoSClientG::~AppInfoSClientG()
+{
+	if (m_impl != NULL) {
+		delete m_impl;
+		m_impl = NULL;
+	}
+}
+
+int AppInfoSClientG::Initialize()
+{
+	if (m_impl != NULL)
+		return LSDB_ERROR_NOT_READY;
+	m_impl = new AppInfoSClientImplG;
+	int result = m_impl->Open();
+	if (result != 0 && m_impl != NULL) {
+		delete m_impl;
+		m_impl = NULL;
+	}
+	return result;
+}
+
+int AppInfoSClientG::GetAppInfo(const paf::string *titleId, LsdbAppInfoPtr *info)
+{
+	if (m_impl == NULL)
+		return LSDB_ERROR_NOT_READY;
+	return m_impl->GetAppInfo(titleId, info);
+}
+
+int AppInfoSClientG::FindTitleIcon(const paf::string *titleId, LsdbIconPtr *icon, bool theme)
+{
+	if (m_impl == NULL)
+		return LSDB_ERROR_NOT_READY;
+	return m_impl->FindTitleIcon(titleId, icon, theme);
+}
+
+int AppInfoSClientG::FindTitles(LsdbQueryCondition *conditions,
+	paf::vector<paf::string> *titleIds, unsigned int flags)
+{
+	if (m_impl == NULL)
+		return LSDB_ERROR_NOT_READY;
+	return m_impl->FindTitles(conditions, titleIds, flags);
+}
