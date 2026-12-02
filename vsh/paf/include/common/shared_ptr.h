@@ -185,6 +185,13 @@ public:
 		return *m_ptr;
 	}
 
+	typedef T *SharedPtr<T>::*unspecified_bool_type;
+
+	operator unspecified_bool_type() const
+	{
+		return m_ptr != NULL ? &SharedPtr<T>::m_ptr : 0;
+	}
+
 	static void DefaultDeleter(T *ptr)
 	{
 		delete ptr;

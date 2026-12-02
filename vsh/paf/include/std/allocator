@@ -45,7 +45,7 @@ public:
 
 	/* a failed allocate, as the containers that take an allocator report it: paf's
 	   heap reports it, an allocator of its own need not (name ours) */
-	void report_failure()
+	__attribute__((always_inline)) void report_failure()
 	{
 #ifndef PAF_BUILD_2014
 		ScePafStdc_D608246A();

@@ -902,6 +902,11 @@ public:
 		return common::SharedPtr<inputdevice::InputGestureListener>();
 	}
 
+	void SetSuspended(bool suspended)
+	{
+		m_suspended = suspended;
+	}
+
 #ifdef PAF_BUILD_2014
 	bool m_bg_color_enabled;
 	math::v4 m_bg_color;

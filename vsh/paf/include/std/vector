@@ -43,7 +43,7 @@ public:
 		{
 		}
 
-		iterator(const iterator &right) : m_ptr(right.m_ptr)
+		__attribute__((always_inline)) iterator(const iterator &right) : m_ptr(right.m_ptr)
 		{
 		}
 
@@ -62,6 +62,14 @@ public:
 			if (m_ptr != NULL)
 				++m_ptr;
 			return *this;
+		}
+
+		iterator operator++(int)
+		{
+			iterator result(*this);
+
+			++*this;
+			return result;
 		}
 
 		iterator &operator--()

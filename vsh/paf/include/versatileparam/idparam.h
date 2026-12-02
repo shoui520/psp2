@@ -63,6 +63,20 @@ public:
 		m_idhash = ID2IDHash(id);
 	}
 
+	void SetIDHash(uint32_t idhash)
+	{
+		m_idhash = idhash;
+	}
+
+	IDParam &SetID(const char *id)
+	{
+		if (id == NULL)
+			SetIDHash(0);
+		else
+			SetID(string(id));
+		return *this;
+	}
+
 	uint32_t GetIDHash() const
 	{
 		return m_idhash;

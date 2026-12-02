@@ -125,9 +125,16 @@ struct CommonGuiDialogLayout {
  * What every dialog's parameters start with, filled by SceCommonGuiDialog_696DB9C9:
  * the framework's common resource plugin, the dialog's colours, and how its page opens.
  */
+class CommonGuiDialogParam;
+extern "C" CommonGuiDialogParam *SceCommonGuiDialog_696DB9C9(CommonGuiDialogParam *param);
+
 class CommonGuiDialogParam {
 public:
-	CommonGuiDialogParam();
+#ifndef COMMON_GUI_DIALOG_DIRECT_BASE_INIT
+	CommonGuiDialogParam()
+	{
+		SceCommonGuiDialog_696DB9C9(this);
+	}
 
 	/* copied member by member, as the library's copies are */
 	CommonGuiDialogParam(const CommonGuiDialogParam &src)
@@ -144,6 +151,7 @@ public:
 		outId = src.outId;
 		pageOption = src.pageOption;
 	}
+#endif
 
 	paf::Plugin *resourcePlugin;
 	/* the background's and the dimmer's colours, RGBA from 0 to 1; SceCommonGuiDialog_EF2C5382 by
@@ -166,6 +174,9 @@ public:
 	SceInt32 dialogId;
 	/* where the new dialog's ID is written, or NULL */
 	SceInt32 *outId;
+#ifdef COMMON_GUI_DIALOG_DIRECT_BASE_INIT
+protected:
+#endif
 	/* the page's PageOpenParam option */
 	SceInt32 pageOption;
 };
@@ -197,7 +208,7 @@ struct CommonGuiMessageDialogOption {
 	SceUInt32 flags : 8;
 	SceUInt32 reserved : 24;
 
-	CommonGuiMessageDialogOption() : flags(0), reserved(0) {}
+	__attribute__((always_inline)) CommonGuiMessageDialogOption() : flags(0), reserved(0) {}
 
 	CommonGuiMessageDialogOption(const CommonGuiMessageDialogOption &src)
 		: flags(src.flags), reserved(src.reserved)
@@ -217,6 +228,9 @@ public:
 		  messageId(0), closeOnSelect(false), modal(true), useLayout(false), handler(NULL),
 		  openHandler(NULL)
 	{
+#ifdef COMMON_GUI_DIALOG_DIRECT_BASE_INIT
+		SceCommonGuiDialog_696DB9C9(this);
+#endif
 	}
 
 	/* the error code */
@@ -581,11 +595,6 @@ extern const CommonGuiDialogLayout SceCommonGuiDialog_04D71470;	/* text; buttons
 extern const paf::math::v4 SceCommonGuiDialog_EF2C5382;
 }
 
-inline CommonGuiDialogParam::CommonGuiDialogParam()
-{
-	SceCommonGuiDialog_696DB9C9(this);
-}
-
 inline CommonGuiListDialogParam::CommonGuiListDialogParam(bool)
 	: type(0), fit(false), headingColor(SceCommonGuiDialog_EF2C5382), wait(false), outId(NULL),
 	  handler(NULL)
@@ -608,6 +617,9 @@ inline CommonGuiLayoutDialogParam::CommonGuiLayoutDialogParam()
 	: wait(false), layout(COMMON_GUI_DIALOG_DEFAULT_LAYOUT), textColor(SceCommonGuiDialog_EF2C5382),
 	  interval(1.0f), handler(NULL), openHandler(NULL), updateHandler(NULL)
 {
+#ifdef COMMON_GUI_DIALOG_DIRECT_BASE_INIT
+	SceCommonGuiDialog_696DB9C9(this);
+#endif
 }
 
 #endif
