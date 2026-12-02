@@ -105,6 +105,11 @@ extern const void *const _ZTVN10__cxxabiv119__pointer_type_infoE[];
 #define _FUNDAMENTAL_VPTR	(&_ZTVN10__cxxabiv123__fundamental_type_infoE[2])
 #define _POINTER_VPTR		(&_ZTVN10__cxxabiv119__pointer_type_infoE[2])
 
+#ifdef SCE_LIBC_STATIC_VOID_ONLY
+extern const char _ZTSv[];
+extern const _Fundamental_info _ZTIv = { _FUNDAMENTAL_VPTR, _ZTSv };
+extern const char _ZTSv[] = "v";
+#else
 #define _BUILTIN_TYPE_INFO(code) \
 	extern const char _ZTS##code[], _ZTSP##code[], _ZTSPK##code[]; \
 	extern const _Fundamental_info _ZTI##code = { _FUNDAMENTAL_VPTR, _ZTS##code }; \
@@ -170,4 +175,5 @@ void _Set_last_builtin_info(void)
 	{	// store the address of the last builtin type_info
 	_Last_builtin_info = &_ZTIPKDi;
 	}
+#endif
 }

@@ -154,6 +154,9 @@ public:
 	virtual int QueryLocation(SceLocationHandle handle, const char *titleId,
 				  SceRtcTick *timestamp, int option) = 0;
 	virtual int CancelQueryLocation(SceLocationHandle handle) = 0;
+	virtual ~LocationProvider()
+	{
+	}
 };
 
 /*
