@@ -1,4 +1,64 @@
-# generated skeleton (T2): stub bodies, original module/export/import tables
-psp2_module(vs0_vsh_common_mms_gif_promoter KIND user SKELETON SOURCES
-	gif_promoter.c
+enable_language(CXX)
+set(MODULE_IMPORT_NAMES
+	vsh/paf/fw/3.65-CEX.exports.yml
 )
+psp2_module(vs0_vsh_common_mms_gif_promoter KIND user COMPILER snc SOURCES
+	gif_promoter.cpp
+	../photo_promoter.cpp
+	../photo_file_reader.cpp
+	../../../dbutil/collator.cpp
+	../../../dbutil/collator_danish.cpp
+	../../../dbutil/collator_dutch.cpp
+	../../../dbutil/collator_english.cpp
+	../../../dbutil/collator_finnish.cpp
+	../../../dbutil/collator_french.cpp
+	../../../dbutil/collator_german.cpp
+	../../../dbutil/collator_halfwidth.cpp
+	../../../dbutil/collator_italian.cpp
+	../../../dbutil/collator_japanese.cpp
+	../../../dbutil/collator_katakana.cpp
+	../../../dbutil/collator_korean.cpp
+	../../../dbutil/collator_latin.cpp
+	../../../dbutil/collator_norwegian.cpp
+	../../../dbutil/collator_polish.cpp
+	../../../dbutil/collator_portuguese.cpp
+	../../../dbutil/collator_russian.cpp
+	../../../dbutil/collator_simplified_chinese.cpp
+	../../../dbutil/collator_spanish.cpp
+	../../../dbutil/collator_swedish.cpp
+	../../../dbutil/collator_traditional_chinese.cpp
+	../../../dbutil/collator_turkish.cpp
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/JisProfile_SJis1997_CP932.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/SJis_FromUCS.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/SJis_ToUCS.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/MBCS/Mbcs_FromUTF32.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/SBCS/Sbc_UCS.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/SBCS/ISO_646/ASCII.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/jis1990_Ext_FromUcs.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/jis1990_Ext_row85_94.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/jis2004_row01_08.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/jis2004_row13.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/jis2004_row16_84.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/jis2004_UcsCJKExB.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/Jis_FromUCS.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/JIS_X_0201_Katakana.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/JisMenKuTen.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/ShiftJIS.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/MBCS/Mbcs_FromUCS4.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/SBCS/ces_sbcs_profile.c
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/jis2004_FromUcs.c
+	../../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
+)
+target_include_directories(vs0_vsh_common_mms_gif_promoter BEFORE PRIVATE
+	"${PSP2_SRC}/vsh/paf/include"
+	"${PSP2_SRC}/vsh/paf"
+	"${PSP2_SRC}/vsh/app/common/src"
+	"${PSP2_SRC}/contrib/sqlite-3.7.6.3"
+	"${PSP2_SRC}/sys/sdk/target/include"
+)
+set_source_files_properties(
+	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/jis2004_row16_84.c
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=400
+)
+target_compile_definitions(vs0_vsh_common_mms_gif_promoter PRIVATE PSP2_STRIP_UNUSED)
+target_link_options(vs0_vsh_common_mms_gif_promoter PRIVATE -Wl,--gc-sections)

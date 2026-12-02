@@ -102,7 +102,11 @@ public:
 		Release();
 	}
 
+#ifdef PAF_SHARED_PTR_NOINLINE_ASSIGN
+	__attribute__((noinline)) SharedPtr &operator=(const SharedPtr &src)
+#else
 	SharedPtr &operator=(const SharedPtr &src)
+#endif
 	{
 		T *ptr = src.m_ptr;
 		RefCounter *counter = src.m_ref_counter;
