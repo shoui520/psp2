@@ -65,7 +65,7 @@ typedef int (*SslBigNumMethodSelector)(SslBigNumMethodContext *context,
  * stops it
  */
 typedef struct SslBigNumSurrender {
-	void *reserved0;
+	void *headerPadding;
 	int (*Report)(struct SslBigNumSurrender *surrender, int type,
 		      int progress, int reserved);
 } SslBigNumSurrender;
@@ -92,7 +92,7 @@ struct SslBigNumContext {
 	SslBigNumMethodContext *methods;
 	int tos;
 	SslBigNum bn[SSL_BIGNUM_CONTEXT_NUMBERS];
-	int reserved300[6];
+	int tailPadding[6];
 	SceUInt32 flags;
 	int error;
 	SslBigNumSurrender *surrender;
@@ -138,7 +138,7 @@ struct SslBigNumModulus {
 	SslDirectMemoryContext *dmem;
 	const SslBigNumMethod *method;
 	void *state;
-	SceUInt32 reserved12[4];
+	SceUInt32 unusedWords[4];
 	SceUInt32 words;
 	SceUInt32 flags;
 };
@@ -152,7 +152,7 @@ _Static_assert(sizeof(SslBigNumModulus) == 36, "SslBigNumModulus");
 typedef struct SslBigNumMontgomery {
 	SslDirectMemoryContext *dmem;
 	int useWord;
-	int reserved8;
+	int padding;
 	int words;
 	SslBigNum RR;
 	SslBigNum N;
@@ -195,7 +195,7 @@ typedef struct SslBigNumModExpState {
 	SceUInt32 padWords;
 	SceUInt32 tableSize;
 	SceUInt32 index;
-	SceUInt32 reserved16;
+	SceUInt32 padding;
 	SceUInt32 squarings;
 	SslBigNumMontgomery *mont;
 	const unsigned char *recoding;

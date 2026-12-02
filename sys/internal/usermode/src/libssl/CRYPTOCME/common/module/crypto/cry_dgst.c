@@ -20,7 +20,7 @@ typedef struct SslDigestImplementationMethods {
 	int (*GetInfo)(SslCryptoAlgorithm *algorithm, int selector, void *result);
 	int (*SetInfo)(SslCryptoAlgorithm *algorithm, int selector,
 		       SceUIntPtr value);
-	void *reserved20;
+	void *unusedSlot;
 	int (*Init)(SslCryptoAlgorithm *algorithm);
 	int (*Operate)(SslCryptoAlgorithm *algorithm, const void *data,
 		       SceUInt32 length, void *digest, SceUInt32 *digestLength);

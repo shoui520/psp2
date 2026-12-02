@@ -100,7 +100,7 @@ int sslGetSha1DigestValues(SslDigestContext *context, unsigned char *output)
 
 	if (core->valueCount != 5)
 		return SSL_SHA1_ERROR_VALUE_COUNT;
-	skip = (core->valueSize - core->reserved2) / 4;
+	skip = (core->valueSize - core->valueWidth) / 4;
 	for (i = 0; i < 5; i++) {
 		output[3] = value[i];
 		output[2] = value[i] >> 8;

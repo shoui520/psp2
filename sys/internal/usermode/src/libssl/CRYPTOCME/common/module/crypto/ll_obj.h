@@ -32,7 +32,7 @@ struct SslLowLevelObject {
 	SslLowLevelObject *next;
 	SslDirectMemoryContext *dmem;
 	void *state;
-	void *reserved16;
+	void *unusedSlot;
 	SceUInt32 flags;
 };
 
@@ -81,7 +81,7 @@ typedef struct SslLowLevelCipherParams {
 	const void *input;
 	SceUInt32 inputLength;
 	SceUInt32 options;
-	SceUInt32 reserved24;
+	SceUInt32 padding;
 } SslLowLevelCipherParams;
 
 /* Parameters of a signature verification */
@@ -147,11 +147,11 @@ typedef struct SslDigestCore {
 	unsigned char valueOffset;
 	unsigned char valueCount;
 	unsigned char valueSize;
-	unsigned char reserved2;
+	unsigned char valueWidth;
 	/* Unprototyped: the callers pass (context, buffer, save), the SHA-2
 	 * cores' functions take (context, buffer, length, save) */
 	SceUInt32 (*TransferValues)();
-	SceUInt32 reserved3;
+	SceUInt32 flags;
 } SslDigestCore;
 
 _Static_assert(sizeof(SslDigestCore) == 36, "SslDigestCore");

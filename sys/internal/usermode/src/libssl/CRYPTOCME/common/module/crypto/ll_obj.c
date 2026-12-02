@@ -255,7 +255,7 @@ int sslPkcs1VerifyOperate(SslLowLevelObject *object,
 		decrypt.input = params->signature;
 		decrypt.inputLength = params->signatureLength;
 		decrypt.options = params->options;
-		decrypt.reserved24 = 0;
+		decrypt.padding = 0;
 		status = object->next->method->Operate(
 			object->next, &decrypt,
 			SSL_LL_OPERATE_CIPHER | SSL_LL_OPERATE_DECRYPT);
@@ -388,7 +388,7 @@ int sslLowLevelCipherOperate(SslLowLevelObject *object, void *output,
 	params.input = input;
 	params.inputLength = inputLength;
 	params.options = options;
-	params.reserved24 = 0;
+	params.padding = 0;
 	status = operate(object, &params,
 			 SSL_LL_OPERATE_CIPHER |
 				 (encrypt != 0 ? SSL_LL_OPERATE_ENCRYPT :
@@ -571,7 +571,7 @@ int sslLowLevelSign(SslLowLevelObject *object, void *signature,
 	params.input = digest;
 	params.inputLength = digestLength;
 	params.options = options;
-	params.reserved24 = 0;
+	params.padding = 0;
 	status = operate(object, &params, SSL_LL_OPERATE_SIGN);
 	if (status == 0)
 		*signatureLength = length;

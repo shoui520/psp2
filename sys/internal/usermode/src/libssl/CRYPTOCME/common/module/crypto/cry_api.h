@@ -98,7 +98,7 @@ typedef struct SslCryptoImplementationMethods {
 	int (*GetInfo)(SslCryptoAlgorithm *algorithm, int selector, void *result);
 	int (*SetInfo)(SslCryptoAlgorithm *algorithm, int selector,
 		       SceUIntPtr value);
-	void *reserved20;
+	void *unusedSlot;
 	void *Init;
 	void *Operate;
 	void *Update;

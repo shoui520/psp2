@@ -594,7 +594,7 @@ int sslLeftShiftBigNum(SslBigNum *r, const SslBigNum *a, SceUInt32 n,
 
 /* BN_div's locals, which BSAFE keeps in the words of a context number */
 typedef struct SslBigNumDivState {
-	SslBigNumWord reserved0;
+	SslBigNumWord padding;
 	SslBigNum wnum;
 	SslBigNum *res;
 	SslBigNumWord *resp;
@@ -618,7 +618,7 @@ typedef struct SslBigNumDivState {
 	SslBigNumWord t3l;
 	SslBigNumWord t3h;
 	SslBigNumWord t3t;
-	SslBigNumWord reserved116[2];
+	SslBigNumWord tailPadding[2];
 } SslBigNumDivState;
 
 _Static_assert(sizeof(SslBigNumDivState) == 124, "SslBigNumDivState");
@@ -1322,10 +1322,10 @@ int sslWordBigNumMethodIsAvailable(const SslBigNumMethod *method)
 void sslInitBigNumModulus(SslBigNumModulus *m, SslDirectMemoryContext *dmem)
 {
 	m->state = NULL;
-	m->reserved12[0] = 0;
-	m->reserved12[1] = 0;
-	m->reserved12[2] = 0;
-	m->reserved12[3] = 0;
+	m->unusedWords[0] = 0;
+	m->unusedWords[1] = 0;
+	m->unusedWords[2] = 0;
+	m->unusedWords[3] = 0;
 	m->words = 0;
 	m->flags = 0;
 	m->dmem = dmem;

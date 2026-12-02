@@ -25,8 +25,8 @@ struct SslLibraryMethods {
 	int (*CreateObject)(SslLibrary *library, int type, int selector,
 			    SceUInt32 flags, int parameter, void *result);
 	int (*GetModuleData)(SslLibrary *library, int type, void **result);
-	void *reserved0;
-	void *reserved1;
+	void *firstSlot;
+	void *secondSlot;
 };
 
 struct SslLibraryModule {

@@ -3,7 +3,7 @@
 #include "../../../../memory.h"
 
 static int sslControlDefaultDirectMemoryContext(SslDirectMemoryContext *ctx,
-						int cmd, int arg1, void *arg2);
+						int cmd, int value, void *data);
 static int sslCreateDefaultDirectMemoryContext(
 	SslDirectMemoryContext **outCtx, const SslDirectMemoryMethod *meth,
 	SslDirectMemoryContext *parent, void *arg);
@@ -32,12 +32,12 @@ const SslDirectMemoryMethod *sslGetDefaultDirectMemoryMethod(void)
 }
 
 static int sslControlDefaultDirectMemoryContext(SslDirectMemoryContext *ctx,
-						int cmd, int arg1, void *arg2)
+						int cmd, int value, void *data)
 {
 	(void)ctx;
 	(void)cmd;
-	(void)arg1;
-	(void)arg2;
+	(void)value;
+	(void)data;
 	return 0;
 }
 

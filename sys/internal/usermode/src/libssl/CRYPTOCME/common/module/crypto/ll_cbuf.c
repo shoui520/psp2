@@ -564,7 +564,7 @@ int sslDecodeObjectState(void *object, const SceUInt32 *schema,
 	SceUInt32 kind = SSL_STATE_KIND(entry);
 	SceUInt32 offset, width, stored, size, count, bytes, pad, rest, i;
 	SceUInt32 v;
-	unsigned long long v64;
+	unsigned long long wideValue;
 	int shift;
 	int status = 0;
 
@@ -577,7 +577,7 @@ int sslDecodeObjectState(void *object, const SceUInt32 *schema,
 		size = SSL_STATE_SIZE(entry) + 1;
 		p = member + offset;
 		if (kind == SSL_STATE_BASE) {
-			base = *(unsigned char **)(member + offset);
+			base = *(unsigned char **)p;
 			goto next;
 		}
 		if (kind == SSL_STATE_END)
@@ -597,10 +597,9 @@ int sslDecodeObjectState(void *object, const SceUInt32 *schema,
 		shift = 0;
 		switch (kind) {
 		case SSL_STATE_ALLOCATED:
-			if (*(void **)(member + offset) != NULL) {
-				dmem->methods->Free(
-					*(void **)(member + offset), dmem);
-				*(void **)(member + offset) = NULL;
+			if (*(void **)p != NULL) {
+				dmem->methods->Free(*(void **)p, dmem);
+				*(void **)p = NULL;
 			}
 			if (count != 0) {
 				status = dmem->methods->Allocate(
@@ -612,7 +611,7 @@ int sslDecodeObjectState(void *object, const SceUInt32 *schema,
 			}
 			/* fall through */
 		case SSL_STATE_POINTER:
-			p = *(unsigned char **)(member + offset);
+			p = *(unsigned char **)p;
 			/* fall through */
 		case SSL_STATE_BYTES:
 			if (stored == size) {
@@ -679,7 +678,7 @@ int sslDecodeObjectState(void *object, const SceUInt32 *schema,
 					p += 4;
 					break;
 				case 8:
-					v64 = ((unsigned long long)
+					wideValue = ((unsigned long long)
 						       (((SceUInt32)buffer[0] << 24) |
 							(buffer[1] << 16) |
 							(buffer[2] << 8) |
@@ -690,10 +689,10 @@ int sslDecodeObjectState(void *object, const SceUInt32 *schema,
 					       (buffer[6] << 8) | buffer[7]);
 					buffer += 8;
 					if (shift != 0)
-						v64 <<= shift;
-					*(unsigned long long *)p = v64;
+						wideValue <<= shift;
+					*(unsigned long long *)p = wideValue;
 					p += 8;
-					v = (SceUInt32)v64;
+					v = (SceUInt32)wideValue;
 					break;
 				}
 				value = v;

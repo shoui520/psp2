@@ -31,7 +31,7 @@ typedef struct SslRsaSignBackendData {
 	SslBigNumMethodSelector selectBigNumMethod;
 	int (*RegisterHandlers)(SslCryptoPropertyNode **head, int type);
 	int (*PostInit)(SslCryptoAlgorithm *algorithm, void *key);
-	SceUInt32 reserved20;
+	SceUInt32 keyPadding;
 	SceUInt32 flags;
 } SslRsaSignBackendData;
 
@@ -43,8 +43,8 @@ typedef struct SslRsaSignBackendState {
 	SslCryptoPropertyNode *infoHandlers;
 	SslCryptoPropertyNode *importHandlers;
 	SslCryptoPropertyNode *exportHandlers;
-	SceUInt32 reserved28;
-	SceUInt32 reserved32;
+	SceUInt32 paddingLow;
+	SceUInt32 paddingHigh;
 	SslBigNumMethodContext *bigNumMethods;
 } SslRsaSignBackendState;
 

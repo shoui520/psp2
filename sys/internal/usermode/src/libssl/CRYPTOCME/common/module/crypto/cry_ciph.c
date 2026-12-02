@@ -22,8 +22,8 @@ typedef struct SslPrngBackendStatePrefix {
 extern void sslFreeLowLevelCipher(void *cipher);
 extern int sslCreateLowLevelCipher(void **cipher, const void *descriptor,
 				   SslDirectMemoryContext *dmem);
-extern int sslControlLowLevelCipher(void *cipher, int op, SceUInt32 arg1,
-				    int arg2, int arg3, int arg4);
+extern int sslControlLowLevelCipher(void *cipher, int op, SceUInt32 param,
+				    int size, int extra, int flags);
 extern int sslInitLowLevelCipher(void *cipher, const void *key,
 				 SceUInt32 keyLen, const void *iv, int encrypt);
 extern int sslProcessLowLevelCipher(void *cipher, void *out, SceUInt32 *outLen,
@@ -369,14 +369,14 @@ int sslCipherBackendInitialize(SslCryptoAlgorithm *algorithm)
 {
 	void *cipher = NULL;
 	int blockSize;
-	SceUInt32 v13;
-	SceUInt32 v14;
+	SceUInt32 paddingMode;
+	SceUInt32 chainMode;
 	SslDirectMemoryContext *dmem = sslGetDefaultDirectMemoryContextInline();
 	int status = SSL_CRYPTO_ERROR_NO_IMPLEMENTATION;
 	const SslCipherBackendData *data = algorithm->implementationData;
 
-	v13 = 0;
-	v14 = 0;
+	paddingMode = 0;
+	chainMode = 0;
 	if (data->GetDescriptor == NULL)
 		goto error;
 	status = sslMapCryptoBackendError(
@@ -389,13 +389,13 @@ int sslCipherBackendInitialize(SslCryptoAlgorithm *algorithm)
 	if (status != 0)
 		goto error;
 	if (blockSize > 1) {
-		v13 = 1;
-		v14 = 1;
+		paddingMode = 1;
+		chainMode = 1;
 	}
-	status = sslCipherBackendSetInfo(algorithm, 20, (SceUIntPtr)&v14);
+	status = sslCipherBackendSetInfo(algorithm, 20, (SceUIntPtr)&chainMode);
 	if (status != 0 ||
 	    (status = sslCipherBackendSetInfo(algorithm, 36,
-					      (SceUIntPtr)&v13)) != 0) {
+					      (SceUIntPtr)&paddingMode)) != 0) {
 error:
 		sslCipherBackendDestroy(algorithm);
 	}

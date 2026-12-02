@@ -23,8 +23,8 @@ struct SslDirectMemoryMethod {
 			  SslDirectMemoryContext *ctx, SceUInt32 oldSize,
 			  SceUInt32 flags);
 	void (*Free)(void *ptr, SslDirectMemoryContext *ctx);
-	int (*Control)(SslDirectMemoryContext *ctx, int cmd, int arg1,
-		       void *arg2);
+	int (*Control)(SslDirectMemoryContext *ctx, int cmd, int value,
+		       void *data);
 };
 
 struct SslDirectMemoryContext {
@@ -48,7 +48,7 @@ int sslNewDirectMemoryContext(SslDirectMemoryContext **ctx,
 			      SslDirectMemoryContext *parent, void *arg);
 int sslFreeDirectMemoryContext(SslDirectMemoryContext *ctx);
 int sslControlDirectMemoryContext(SslDirectMemoryContext *ctx, int cmd,
-				  int arg1, void *arg2);
+				  int value, void *data);
 int sslAllocateDirectMemory(void **ptr, SceUInt32 size,
 			    SslDirectMemoryContext *ctx, SceUInt32 flags);
 void sslFreeDirectMemory(void *ptr, SslDirectMemoryContext *ctx);

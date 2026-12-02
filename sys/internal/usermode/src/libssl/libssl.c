@@ -672,11 +672,11 @@ __attribute__((noinline)) int SceSslInternal_461C5990(int library, int error)
 		case 10035:
 		case 10036:
 		case 10037:
-			return error + (int)0x80432af0U;
+			return SCE_SSL_ERROR_R_ERROR_BASE + (error - 10000);
 		case 10005:
 			return SCE_SSL_ERROR_OUT_OF_MEMORY;
 		default:
-			return (int)0x804352ffU;
+			return SCE_SSL_ERROR_R_ERROR_UNKNOWN;
 		}
 	}
 	if (library == 1) {

@@ -11,7 +11,7 @@ typedef struct SslPrngImplementationMethods {
 	int (*GetInfo)(SslCryptoAlgorithm *algorithm, int selector, void *result);
 	int (*SetInfo)(SslCryptoAlgorithm *algorithm, int selector,
 		       const int *value);
-	void *reserved20;
+	void *unusedSlot;
 	int (*Seed)(SslCryptoAlgorithm *algorithm, const void *buffer,
 		    SceUInt32 length);
 	int (*Generate)(SslCryptoAlgorithm *algorithm, SceUInt32 length,
@@ -32,14 +32,14 @@ struct SslPrngBackendState {
 	int entropyStrength;
 	SslPrngUserCallback *userCallback;
 	int callbackArg0;
-	int (*callbackFunc)(SslCryptoAlgorithm *algorithm, int arg1, int arg2,
-			    SceUInt32 *ioParams);
+	int (*callbackFunc)(SslCryptoAlgorithm *algorithm, int command,
+			    int flags, SceUInt32 *ioParams);
 	SslPrngBackendState *callbackSelf;
-	int reserved24;
+	int callbackReserved;
 	unsigned char seedBuffer[64];
 	int seedBuffered;
-	int param58;
-	int param57;
+	int entropyMode;
+	int reseedMode;
 	void *lowLevelDigest;
 };
 
@@ -120,8 +120,8 @@ int sslPrngBackendSeedLowLevel(SslCryptoAlgorithm *algorithm,
 int sslPrngBackendGenerateLowLevel(SslCryptoAlgorithm *algorithm,
 				   SceUInt32 length, void *buffer,
 				   SceUInt32 *generatedLength);
-int sslPrngEntropyAdapterCallback(SslCryptoAlgorithm *algorithm, int arg1,
-				  int arg2, SceUInt32 *ioParams);
+int sslPrngEntropyAdapterCallback(SslCryptoAlgorithm *algorithm, int command,
+				  int flags, SceUInt32 *ioParams);
 int sslPrngLockCallback(void *ctx, int lockFlag);
 
 static const SslPrngImplementationMethods sslDelegatingPrngBackendMethods = {
@@ -502,9 +502,9 @@ int sslInitFips186PrngBackendState(SslCryptoAlgorithm *algorithm,
 		if (status == 0) {
 			state->seedThreshold = 40;
 			state->flags |= 1u;
-			state->param57 = 1;
+			state->reseedMode = 1;
 			state->seedBuffered = 0;
-			state->param58 = 1;
+			state->entropyMode = 1;
 		}
 	}
 	return status;
@@ -531,10 +531,10 @@ int sslFips186PrngBackendGetInfo(SslCryptoAlgorithm *algorithm, int selector,
 
 	switch (selector) {
 	case 57:
-		*(int *)result = state->param57;
+		*(int *)result = state->reseedMode;
 		return 0;
 	case 58:
-		*(int *)result = state->param58;
+		*(int *)result = state->entropyMode;
 		return 0;
 	default:
 		return sslGetPrngBackendLowLevelInfo(algorithm, selector,
@@ -717,7 +717,7 @@ int sslFips186PrngBackendSetInfo(SslCryptoAlgorithm *algorithm, int selector,
 		int v = *value;
 
 		if (v == 0 || v == 1 || v == 2) {
-			state->param57 = v;
+			state->reseedMode = v;
 			status = sslMapCryptoBackendError(
 				sslControlLowLevelPrng(prng, 2, v, NULL));
 		} else {
@@ -729,7 +729,7 @@ int sslFips186PrngBackendSetInfo(SslCryptoAlgorithm *algorithm, int selector,
 		int v = *value;
 
 		if (v == 0 || v == 1 || v == 2) {
-			state->param58 = v;
+			state->entropyMode = v;
 			status = sslMapCryptoBackendError(
 				sslControlLowLevelPrng(prng, 1, v, NULL));
 		} else {
@@ -846,19 +846,19 @@ int sslPrngBackendGenerateLowLevel(SslCryptoAlgorithm *algorithm,
 		state->lowLevelPrng, buffer, generatedLength, length));
 }
 
-int sslPrngEntropyAdapterCallback(SslCryptoAlgorithm *algorithm, int arg1,
-				  int arg2, SceUInt32 *ioParams)
+int sslPrngEntropyAdapterCallback(SslCryptoAlgorithm *algorithm, int command,
+				  int flags, SceUInt32 *ioParams)
 {
 	int status = 0;
 	SceUInt32 outVal0 = 0;
 	SceUInt32 outVal1 = 0;
-	void *entCtx = (void *)(SceUIntPtr)algorithm->family;
+	void **entCtx = (void **)(SceUIntPtr)algorithm->family;
 	int (**cbTable)(void *, SceUInt32, SceUInt32, SceUInt32, SceUInt32 *,
-			SceUInt32 *) = *(void **)((char *)entCtx + 20);
+			SceUInt32 *) = entCtx[5];
 	int ret;
 
-	(void)arg1;
-	(void)arg2;
+	(void)command;
+	(void)flags;
 	ret = (*cbTable)(((void **)cbTable)[1], ioParams[0], ioParams[1],
 			 ioParams[1], &outVal0, &outVal1);
 	if (ret != 0)

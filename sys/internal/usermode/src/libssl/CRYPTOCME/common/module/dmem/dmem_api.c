@@ -22,11 +22,11 @@ int sslFreeDirectMemoryContext(SslDirectMemoryContext *ctx)
 }
 
 int sslControlDirectMemoryContext(SslDirectMemoryContext *ctx, int cmd,
-				  int arg1, void *arg2)
+				  int value, void *data)
 {
 	if (ctx == NULL)
 		return 0x271c;
-	return ctx->methods->Control(ctx, cmd, arg1, arg2);
+	return ctx->methods->Control(ctx, cmd, value, data);
 }
 
 int sslAllocateDirectMemory(void **ptr, SceUInt32 size,

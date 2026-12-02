@@ -8,8 +8,8 @@
 typedef struct SslDefaultKey {
 	const SslKeyGeneratorModule *methods;
 	int type;
-	int reserved0;
-	int reserved1;
+	int firstSlot;
+	int secondSlot;
 	SslLibrary *library;
 	SslPropertyList *properties;
 } SslDefaultKey;
