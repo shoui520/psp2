@@ -3,8 +3,14 @@
 
 #include <scetypes.h>
 #include <camera.h>
+#include <kernel/error.h>
 #include <sysmem/spinlock.h>
 #include <threadmgr/threadmgr.h>
+
+/* Driver-internal camera error codes not exposed in the public SDK header. */
+#define SCE_CAMERA_ERROR_INVALID_SUSPEND_STATE	-2144468973	/* 0x802E0013 */
+#define SCE_CAMERA_ERROR_POWER_DISABLED		-2144468972	/* 0x802E0014 */
+#define SCE_CAMERA_ERROR_NOT_ENABLED		-2144468971	/* 0x802E0015 */
 
 typedef struct CameraSensorRegister {
 	SceUInt16 address;

@@ -184,7 +184,7 @@ int cameraInitializeProcess(SceUID processId)
 		process[1].processId = -1;
 		return 0;
 	}
-	return (int)0x802e00ff;
+	return SCE_CAMERA_ERROR_FATAL;
 }
 
 int cameraRegisterProcess(SceUID processId)
@@ -224,7 +224,7 @@ int cameraRegisterProcess(SceUID processId)
 	else if (cameraProcessRegistry.processId[15] == -1)
 		slot = 15;
 	else
-		return 0x802e000d;
+		return SCE_CAMERA_ERROR_MAX_PROCESS;
 
 	cameraProcessRegistry.processId[slot] = processId;
 	cameraProcessRegistry.count++;
@@ -268,7 +268,7 @@ int cameraUnregisterProcess(SceUID processId)
 		slot = 14;
 	else {
 		if (cameraProcessRegistry.processId[15] != processId)
-			return (int)0x802e00ff;
+			return SCE_CAMERA_ERROR_FATAL;
 		slot = 15;
 	}
 
@@ -306,22 +306,22 @@ int sceCameraConfigOpen(int devnum, SceCameraInfo *pInfo)
 	}
 	device = &cameraDriver->device[devnum];
 	if (pInfo == NULL)
-		return (int)0x802e0000;
+		return SCE_CAMERA_ERROR_PARAM;
 	if (processId < 0)
 		return processId;
 	result = sceKernelGetRemoteKPLS(processId,
 			cameraDriver->processLocalStorageKey, &storage, 0);
 	if (result >= 0 && storage != NULL &&
 	    ((CameraProcess *)storage)[devnum].processId == processId)
-		return (int)0x802e0003;
+		return SCE_CAMERA_ERROR_ALREADY_OPEN;
 	storage = NULL;
 	result = sceKernelGetRemoteKPLS(processId,
 			cameraDriver->processLocalStorageKey, &storage, 0);
 	if (result < 0 || storage == NULL)
-		return (int)0x802e00ff;
+		return SCE_CAMERA_ERROR_FATAL;
 	process = &((CameraProcess *)storage)[devnum];
 	if (process->processId != -1)
-		return (int)0x802e00ff;
+		return SCE_CAMERA_ERROR_FATAL;
 	sensor = &cameraDriver->device[devnum];
 	process->processId = processId;
 	if (device->activeProcessId == -1)
@@ -408,13 +408,13 @@ int sceCameraConfigStartPid(int devnum, SceUID processId, int force)
 	result = sceKernelGetRemoteKPLS(processId,
 			cameraDriver->processLocalStorageKey, (void **)&storage, 0);
 	if (result < 0 || storage == NULL)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	process = &storage[devnum];
 	if (process->processId != processId)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	if (!force) {
 		if (process->started)
-			return (int)0x802e0005;
+			return SCE_CAMERA_ERROR_ALREADY_START;
 		if (device->activeProcessId != processId) {
 			result = 0;
 			if (process->config.wBuffer == 0) {
@@ -428,11 +428,11 @@ int sceCameraConfigStartPid(int devnum, SceUID processId, int force)
 					cameraDriver->processLocalStorageKey, (void **)&storage, 0);
 				if (result < 0 || storage == NULL ||
 				    storage[devnum].processId != processId) {
-					result = (int)0x802e0004;
+					result = SCE_CAMERA_ERROR_NOT_OPEN;
 				} else {
 					current = &storage[devnum];
 					if (current->started) {
-						result = (int)0x802e0005;
+						result = SCE_CAMERA_ERROR_ALREADY_START;
 					} else {
 						current->state = 2;
 						current->started = 1;
@@ -563,11 +563,11 @@ int sceCameraConfigStartPid(int devnum, SceUID processId, int force)
 		result = sceKernelGetRemoteKPLS(processId,
 				cameraDriver->processLocalStorageKey, (void **)&storage, 0);
 		if (result < 0 || storage == NULL || storage[devnum].processId != processId) {
-			result = (int)0x802e0004;
+			result = SCE_CAMERA_ERROR_NOT_OPEN;
 		} else {
 			current = &storage[devnum];
 			if (current->started) {
-				result = (int)0x802e0005;
+				result = SCE_CAMERA_ERROR_ALREADY_START;
 			} else {
 				current->state = 2;
 				current->started = 1;
@@ -585,13 +585,13 @@ pending:
 			cameraDriver->processLocalStorageKey, (void **)&storage, 0) >= 0 &&
 		    storage != NULL && storage[devnum].processId == processId)
 			storage[devnum].activeStatus = 2;
-		return (int)0x802e000e;
+		return SCE_CAMERA_ERROR_NOT_ACTIVE;
 	}
 	storage = NULL;
 	if (sceKernelGetRemoteKPLS(processId,
 		cameraDriver->processLocalStorageKey, (void **)&storage, 0) < 0 ||
 	    storage == NULL || storage[devnum].processId != processId)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	storage[devnum].activeStatus = 0;
 	return 0;
 }
@@ -611,10 +611,10 @@ int sceCameraConfigStopPid(int devnum, SceUID processId)
 	result = sceKernelGetRemoteKPLS(processId,
 			driver->processLocalStorageKey, (void **)&storage, 0);
 	if (result < 0 || storage == NULL || storage[devnum].processId != processId)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	process = &storage[devnum];
 	if (!process->started)
-		return (int)0x802e0006;
+		return SCE_CAMERA_ERROR_NOT_START;
 	device = &driver->device[devnum];
 	active = device->activeProcessId == processId;
 	if (!active)
@@ -658,10 +658,10 @@ int sceCameraConfigStopPid(int devnum, SceUID processId)
 	result = sceKernelGetRemoteKPLS(processId,
 			cameraDriver->processLocalStorageKey, (void **)&storage, 0);
 	if (result < 0 || storage == NULL || storage[devnum].processId != processId)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	process = &storage[devnum];
 	if (!process->started)
-		return (int)0x802e0006;
+		return SCE_CAMERA_ERROR_NOT_START;
 	process->state = 1;
 	process->started = 0;
 	storage = NULL;
@@ -670,7 +670,7 @@ int sceCameraConfigStopPid(int devnum, SceUID processId)
 	if (result >= 0 && storage != NULL &&
 	    storage[devnum].processId == processId)
 		storage[devnum].activeStatus = 0;
-	return (int)0x802e000e;
+	return SCE_CAMERA_ERROR_NOT_ACTIVE;
 }
 
 int cameraHasOpenProcess(int devnum)
@@ -738,20 +738,20 @@ int sceCameraConfigSetStartedPid(int devnum, SceUID processId, int started)
 	result = sceKernelGetRemoteKPLS(processId,
 			cameraDriver->processLocalStorageKey, (void **)&storage, 0);
 	if (result < 0 || storage == NULL || processId != storage[devnum].processId)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	process = &storage[devnum];
 	if (started) {
 		if (storage[devnum].started == 0) {
 			process->state = 2;
 			goto setStarted;
 		}
-		return (int)0x802e0005;
+		return SCE_CAMERA_ERROR_ALREADY_START;
 	}
 	if (storage[devnum].started != 0) {
 		process->state = 1;
 		goto setStarted;
 	}
-	return (int)0x802e0006;
+	return SCE_CAMERA_ERROR_NOT_START;
 setStarted:
 	storage[devnum].started = started;
 	return 0;
@@ -775,7 +775,7 @@ int sceCameraConfigSetActiveStatusPid(int devnum, SceUID processId, int status)
 			return 0;
 		}
 	}
-	return (int)0x802e0004;
+	return SCE_CAMERA_ERROR_NOT_OPEN;
 }
 
 int sceCameraConfigClosePid(int devnum, SceUID processId)
@@ -795,10 +795,10 @@ int sceCameraConfigClosePid(int devnum, SceUID processId)
 	result = sceKernelGetRemoteKPLS(processId,
 			driver->processLocalStorageKey, (void **)&storage, 0);
 	if (result < 0 || storage == NULL)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	process = &storage[devnum];
 	if (processId != process->processId)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	alternateFrameBuffers = process->alternateFrameBuffers;
 	device = &driver->device[devnum];
 	eventFlagId = device->eventFlagId;
@@ -874,20 +874,20 @@ int sceCameraConfigRead(int devnum, SceCameraRead *pRead)
 	result = sceKernelGetRemoteKPLS(processId,
 			driver->processLocalStorageKey, (void **)&storage, 0);
 	if (result < 0 || storage == NULL)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	process = &storage[devnum];
 	if (processId != process->processId)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	if (!process->started)
-		return (int)0x802e0006;
+		return SCE_CAMERA_ERROR_NOT_START;
 	if (device->activeProcessId != processId)
-		return (int)0x802e000e;
+		return SCE_CAMERA_ERROR_NOT_ACTIVE;
 	if (!cameraDriver->activeEnabled)
-		return (int)0x802e0015;
+		return SCE_CAMERA_ERROR_NOT_ENABLED;
 	if (!cameraDriver->powerEnabled)
-		return (int)0x802e0014;
+		return SCE_CAMERA_ERROR_POWER_DISABLED;
 	if (device->busy)
-		return (int)0x802e000e;
+		return SCE_CAMERA_ERROR_NOT_ACTIVE;
 	isUserThread = sceKernelIsUserModeThread();
 	wBuffer = device->config.wBuffer;
 	device->isUserThread = isUserThread;
@@ -944,17 +944,17 @@ int sceCameraConfigAttribute(int devnum, int checkFormat)
 	result = sceKernelGetRemoteKPLS(processId,
 			driver->processLocalStorageKey, (void **)&storage, 0);
 	if (result < 0 || storage == NULL)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	process = &storage[devnum];
 	if (processId != process->processId)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	if (!process->started)
-		return (int)0x802e0006;
+		return SCE_CAMERA_ERROR_NOT_START;
 	if (checkFormat && process->config.wFormat == 6)
-		return (int)0x802e000c;
+		return SCE_CAMERA_ERROR_ATTRIBUTE_UNKNOWN;
 	if (device->activeProcessId != processId || !cameraDriver->activeEnabled)
-		return (int)0x802e000e;
-	return cameraDriver->powerEnabled ? 0 : (int)0x802e000e;
+		return SCE_CAMERA_ERROR_NOT_ACTIVE;
+	return cameraDriver->powerEnabled ? 0 : SCE_CAMERA_ERROR_NOT_ACTIVE;
 }
 
 int cameraCheckActiveProcess(SceUID processId, int devnum, int currentProcess)
@@ -985,11 +985,11 @@ int cameraCheckActiveProcess(SceUID processId, int devnum, int currentProcess)
 		process = &storage[devnum];
 		if (process->started) {
 			result = driver->device[devnum].activeProcessId;
-			return result == processId ? 0 : (int)0x802e000e;
+			return result == processId ? 0 : SCE_CAMERA_ERROR_NOT_ACTIVE;
 		}
-		return (int)0x802e0006;
+		return SCE_CAMERA_ERROR_NOT_START;
 	}
-	return (int)0x802e0004;
+	return SCE_CAMERA_ERROR_NOT_OPEN;
 }
 
 int sceCameraConfigGetAttribute(int devnum, int attribute, int *pValue)
@@ -1011,10 +1011,10 @@ int sceCameraConfigGetAttribute(int devnum, int attribute, int *pValue)
 	result = sceKernelGetRemoteKPLS(processId,
 			cameraDriver->processLocalStorageKey, (void **)&storage, 0);
 	if (result < 0 || storage == NULL)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	process = &storage[devnum];
 	if (processId != process->processId)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	switch (attribute) {
 	case 10:
 		*pValue = process->config.saturation;
@@ -1068,7 +1068,7 @@ int sceCameraConfigGetAttribute(int devnum, int attribute, int *pValue)
 		*pValue = process->config.imageQuality;
 		return 0;
 	default:
-		return (int)0x802e000c;
+		return SCE_CAMERA_ERROR_ATTRIBUTE_UNKNOWN;
 	}
 }
 
@@ -1097,10 +1097,10 @@ int sceCameraConfigSetAttribute(int devnum, int attribute, int value, int flags,
 	result = sceKernelGetRemoteKPLS(processId,
 			cameraDriver->processLocalStorageKey, (void **)&storage, 0);
 	if (result < 0 || storage == NULL)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	process = &storage[devnum];
 	if (processId != process->processId)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	switch (attribute) {
 	case 10: process->config.saturation = value; break;
 	case 11: process->config.brightness = value; break;
@@ -1166,7 +1166,7 @@ int sceCameraConfigSetAttribute(int devnum, int attribute, int value, int flags,
 			break;
 		default:
 			timeout = timeoutOne = timeoutTwo = timeoutThree = 0;
-			result = (int)0x802e0009;
+			result = SCE_CAMERA_ERROR_BAD_FRAMERATE;
 			break;
 		}
 		switch (value) {
@@ -1185,7 +1185,7 @@ int sceCameraConfigSetAttribute(int devnum, int attribute, int value, int flags,
 	case 26: process->config.autoControlHold = value; break;
 	case 27: process->config.exposureCeiling = value; break;
 	case 28: process->config.imageQuality = value; break;
-	default: return (int)0x802e000c;
+	default: return SCE_CAMERA_ERROR_ATTRIBUTE_UNKNOWN;
 	}
 	if (updateSensor) {
 		SceUInt32 *sensorWords = process->sensorRegisterWords;
@@ -1267,10 +1267,10 @@ int cameraSetProcessState(SceUID processId, int devnum, int state)
 	result = sceKernelGetRemoteKPLS(processId,
 			cameraDriver->processLocalStorageKey, (void **)&storage, 0);
 	if (result < 0 || storage == NULL)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	process = &storage[devnum];
 	if (processId != process->processId)
-		return (int)0x802e0004;
+		return SCE_CAMERA_ERROR_NOT_OPEN;
 	process->state = state;
 	return 0;
 }
@@ -1430,7 +1430,7 @@ int cameraAdvanceProcessFrame(int devnum, SceUID processId)
 			}
 		}
 	}
-	return (int)0x802e0004;
+	return SCE_CAMERA_ERROR_NOT_OPEN;
 }
 
 int sceCameraConfigSetProcPrevFrame(int devnum, SceUID processId, SceUInt64 frame)
@@ -1450,7 +1450,7 @@ int sceCameraConfigSetProcPrevFrame(int devnum, SceUID processId, SceUInt64 fram
 			}
 		}
 	}
-	return (int)0x802e0004;
+	return SCE_CAMERA_ERROR_NOT_OPEN;
 }
 
 int cameraRestoreProcessSensorRegisters(int devnum)
@@ -1477,7 +1477,7 @@ int cameraRestoreProcessSensorRegisters(int devnum)
 			}
 		}
 	}
-	return (int)0x802e0004;
+	return SCE_CAMERA_ERROR_NOT_OPEN;
 }
 
 SceUInt64 sceCameraConfigGetProcFrame(int devnum, SceUID processId)

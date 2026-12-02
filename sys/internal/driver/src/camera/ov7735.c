@@ -1853,7 +1853,7 @@ __attribute__((noinline)) int cameraWriteSensorRegisters(int devnum, const Camer
 			continue;
 		}
 		if ((SceUInt8)(length - 1) > 59) {
-			length = 0x802e0000;
+			length = SCE_CAMERA_ERROR_PARAM;
 		} else if (cameraDriver->i2cEnabled) {
 			if (cameraDriver->clockEnabled) {
 				memset(buffer, 0, 62);
@@ -2097,7 +2097,7 @@ int cameraSaveSensorAttribute(int devnum, int group, int readHardware,
 		return result;
 	}
 	if (group != 1)
-		return (int)0x802e00ff;
+		return SCE_CAMERA_ERROR_FATAL;
 	if (!readHardware)
 		return 0;
 	result = cameraDriver->i2cEnabled;
@@ -2281,7 +2281,7 @@ int cameraSetAntiflickerOV7735(int devnum, int mode)
 				continue;
 			}
 			if ((SceUInt8)(length - 1) > 59) {
-				result = (int)0x802e0000;
+				result = SCE_CAMERA_ERROR_PARAM;
 			} else {
 				result = cameraDriver->i2cEnabled;
 				if (result)
@@ -2349,7 +2349,7 @@ int cameraSetAntiflickerOV7735(int devnum, int mode)
 				continue;
 			}
 			if ((SceUInt8)(length - 1) > 59) {
-				result = (int)0x802e0000;
+				result = SCE_CAMERA_ERROR_PARAM;
 			} else {
 				result = cameraDriver->i2cEnabled;
 				if (result)
@@ -2519,7 +2519,7 @@ int cameraInitializeOV7735(int devnum)
 					continue;
 				}
 				if ((SceUInt8)(length - 1) > 59) {
-					length = 0x802e0000;
+					length = SCE_CAMERA_ERROR_PARAM;
 				} else if (cameraDriver->i2cEnabled) {
 					if (cameraDriver->clockEnabled) {
 						memset(buffer, 0, 62);
@@ -2590,7 +2590,7 @@ int cameraInitializeOV7735(int devnum)
 					continue;
 				}
 				if ((SceUInt8)(length - 1) > 59) {
-					length = 0x802e0000;
+					length = SCE_CAMERA_ERROR_PARAM;
 				} else if (cameraDriver->i2cEnabled) {
 					if (cameraDriver->clockEnabled) {
 						memset(buffer, 0, 62);
@@ -2660,7 +2660,7 @@ int cameraInitializeOV7735(int devnum)
 					continue;
 				}
 				if ((SceUInt8)(length - 1) > 59) {
-					length = 0x802e0000;
+					length = SCE_CAMERA_ERROR_PARAM;
 				} else if (cameraDriver->i2cEnabled) {
 					if (cameraDriver->clockEnabled) {
 						memset(buffer, 0, 62);
@@ -2731,7 +2731,7 @@ int cameraInitializeOV7735(int devnum)
 						continue;
 					}
 					if ((SceUInt8)(length - 1) > 59) {
-						length = 0x802e0000;
+						length = SCE_CAMERA_ERROR_PARAM;
 					} else if (cameraDriver->i2cEnabled) {
 						if (cameraDriver->clockEnabled) {
 							memset(buffer, 0, 62);
@@ -2800,7 +2800,7 @@ int cameraInitializeOV7735(int devnum)
 						continue;
 					}
 					if ((SceUInt8)(length - 1) > 59) {
-						length = 0x802e0000;
+						length = SCE_CAMERA_ERROR_PARAM;
 					} else if (cameraDriver->i2cEnabled) {
 						if (cameraDriver->clockEnabled) {
 							memset(buffer, 0, 62);
@@ -2856,10 +2856,10 @@ int cameraSetFormatOV7735(int devnum, int format)
 	int result;
 
 	if (format <= 0)
-		return 0x802e0007;
+		return SCE_CAMERA_ERROR_FORMAT_UNKNOWN;
 	if (format > 5) {
 		if (format != 6)
-			return 0x802e0007;
+			return SCE_CAMERA_ERROR_FORMAT_UNKNOWN;
 		{
 			const CameraSensorRegister *registers = cameraSensorRaw8Registers + 1;
 			SceUInt16 firstAddress = 0;
@@ -2901,7 +2901,7 @@ int cameraSetFormatOV7735(int devnum, int format)
 						continue;
 					}
 					if ((SceUInt8)(length - 1) > 59) {
-						length = 0x802e0000;
+						length = SCE_CAMERA_ERROR_PARAM;
 					} else if (cameraDriver->i2cEnabled) {
 						if (cameraDriver->clockEnabled) {
 							memset(buffer, 0, 62);
@@ -2970,7 +2970,7 @@ int cameraSetFormatOV7735(int devnum, int format)
 						continue;
 					}
 					if ((SceUInt8)(length - 1) > 59) {
-						length = 0x802e0000;
+						length = SCE_CAMERA_ERROR_PARAM;
 					} else if (cameraDriver->i2cEnabled) {
 						if (cameraDriver->clockEnabled) {
 							memset(buffer, 0, 62);
@@ -3055,7 +3055,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							result = (int)0x802e0000;
+							result = SCE_CAMERA_ERROR_PARAM;
 						} else {
 							result = cameraDriver->i2cEnabled;
 							if (result) {
@@ -3124,7 +3124,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							result = (int)0x802e0000;
+							result = SCE_CAMERA_ERROR_PARAM;
 						} else {
 							result = cameraDriver->i2cEnabled;
 							if (result) {
@@ -3193,7 +3193,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							result = (int)0x802e0000;
+							result = SCE_CAMERA_ERROR_PARAM;
 						} else {
 							result = cameraDriver->i2cEnabled;
 							if (result) {
@@ -3262,7 +3262,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							result = (int)0x802e0000;
+							result = SCE_CAMERA_ERROR_PARAM;
 						} else {
 							result = cameraDriver->i2cEnabled;
 							if (result) {
@@ -3331,7 +3331,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							result = (int)0x802e0000;
+							result = SCE_CAMERA_ERROR_PARAM;
 						} else {
 							result = cameraDriver->i2cEnabled;
 							if (result) {
@@ -3400,7 +3400,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							result = (int)0x802e0000;
+							result = SCE_CAMERA_ERROR_PARAM;
 						} else {
 							result = cameraDriver->i2cEnabled;
 							if (result) {
@@ -3469,7 +3469,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							result = (int)0x802e0000;
+							result = SCE_CAMERA_ERROR_PARAM;
 						} else {
 							result = cameraDriver->i2cEnabled;
 							if (result) {
@@ -3538,7 +3538,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							result = (int)0x802e0000;
+							result = SCE_CAMERA_ERROR_PARAM;
 						} else {
 							result = cameraDriver->i2cEnabled;
 							if (result) {
@@ -3607,7 +3607,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							result = (int)0x802e0000;
+							result = SCE_CAMERA_ERROR_PARAM;
 						} else {
 							result = cameraDriver->i2cEnabled;
 							if (result) {
@@ -3676,7 +3676,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							result = (int)0x802e0000;
+							result = SCE_CAMERA_ERROR_PARAM;
 						} else {
 							result = cameraDriver->i2cEnabled;
 							if (result) {
@@ -3706,7 +3706,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 		case 120:
 			if ((unsigned int)(resolution - 2) > 3 ||
 				((1 << (resolution - 2)) & 0xb) == 0)
-				return 0x802e0009;
+				return SCE_CAMERA_ERROR_BAD_FRAMERATE;
 			{
 				const CameraSensorRegister *registers = cameraFramerate120Registers.registers + 1;
 				SceUInt16 firstAddress = 0;
@@ -3748,7 +3748,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							result = (int)0x802e0000;
+							result = SCE_CAMERA_ERROR_PARAM;
 						} else {
 							result = cameraDriver->i2cEnabled;
 							if (result) {
@@ -3776,7 +3776,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 			}
 			return result;
 		default:
-			return 0x802e0009;
+			return SCE_CAMERA_ERROR_BAD_FRAMERATE;
 		}
 	}
 	driver = cameraDriver;
@@ -3844,14 +3844,14 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 	case 120:
 		if ((unsigned int)(resolution - 2) > 3 ||
 			((1 << (resolution - 2)) & 0xb) == 0)
-			return 0x802e0009;
+			return SCE_CAMERA_ERROR_BAD_FRAMERATE;
 		*timing = cameraFramerate120Registers;
 		timingHigh = 1;
 		timingLow = 65;
 		exposureCeiling = 1;
 		break;
 	default:
-		return 0x802e0009;
+		return SCE_CAMERA_ERROR_BAD_FRAMERATE;
 	}
 	timing->registers[6].value = timingHigh;
 	timing->registers[7].value = timingLow;
@@ -3900,7 +3900,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 					continue;
 				}
 				if ((SceUInt8)(length - 1) > 59) {
-					result = (int)0x802e0000;
+					result = SCE_CAMERA_ERROR_PARAM;
 				} else {
 					result = cameraDriver->i2cEnabled;
 					if (result) {
@@ -3980,7 +3980,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 					continue;
 				}
 				if ((SceUInt8)(length - 1) > 59) {
-					result = (int)0x802e0000;
+					result = SCE_CAMERA_ERROR_PARAM;
 				} else {
 					result = cameraDriver->i2cEnabled;
 					if (result) {
@@ -4052,7 +4052,7 @@ int cameraSetFramerateOV7735(int devnum, int framerate, int resolution)
 					continue;
 				}
 				if ((SceUInt8)(length - 1) > 59) {
-					result = (int)0x802e0000;
+					result = SCE_CAMERA_ERROR_PARAM;
 				} else {
 					result = cameraDriver->i2cEnabled;
 					if (result) {
@@ -4133,7 +4133,7 @@ int cameraSetResolutionOV7735(int devnum, int resolution, int framerate)
 						continue;
 					}
 					if ((SceUInt8)(length - 1) > 59) {
-						length = 0x802e0000;
+						length = SCE_CAMERA_ERROR_PARAM;
 					} else if (cameraDriver->i2cEnabled) {
 						if (cameraDriver->clockEnabled) {
 							memset(buffer, 0, 62);
@@ -4204,7 +4204,7 @@ int cameraSetResolutionOV7735(int devnum, int resolution, int framerate)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							length = 0x802e0000;
+							length = SCE_CAMERA_ERROR_PARAM;
 						} else if (cameraDriver->i2cEnabled) {
 							if (cameraDriver->clockEnabled) {
 								memset(buffer, 0, 62);
@@ -4273,7 +4273,7 @@ int cameraSetResolutionOV7735(int devnum, int resolution, int framerate)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							length = 0x802e0000;
+							length = SCE_CAMERA_ERROR_PARAM;
 						} else if (cameraDriver->i2cEnabled) {
 							if (cameraDriver->clockEnabled) {
 								memset(buffer, 0, 62);
@@ -4345,7 +4345,7 @@ int cameraSetResolutionOV7735(int devnum, int resolution, int framerate)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							length = 0x802e0000;
+							length = SCE_CAMERA_ERROR_PARAM;
 						} else if (cameraDriver->i2cEnabled) {
 							if (cameraDriver->clockEnabled) {
 								memset(buffer, 0, 62);
@@ -4414,7 +4414,7 @@ int cameraSetResolutionOV7735(int devnum, int resolution, int framerate)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							length = 0x802e0000;
+							length = SCE_CAMERA_ERROR_PARAM;
 						} else if (cameraDriver->i2cEnabled) {
 							if (cameraDriver->clockEnabled) {
 								memset(buffer, 0, 62);
@@ -4485,7 +4485,7 @@ int cameraSetResolutionOV7735(int devnum, int resolution, int framerate)
 						continue;
 					}
 					if ((SceUInt8)(length - 1) > 59) {
-						length = 0x802e0000;
+						length = SCE_CAMERA_ERROR_PARAM;
 					} else if (cameraDriver->i2cEnabled) {
 						if (cameraDriver->clockEnabled) {
 							memset(buffer, 0, 62);
@@ -4556,7 +4556,7 @@ int cameraSetResolutionOV7735(int devnum, int resolution, int framerate)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							length = 0x802e0000;
+							length = SCE_CAMERA_ERROR_PARAM;
 						} else if (cameraDriver->i2cEnabled) {
 							if (cameraDriver->clockEnabled) {
 								memset(buffer, 0, 62);
@@ -4625,7 +4625,7 @@ int cameraSetResolutionOV7735(int devnum, int resolution, int framerate)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							length = 0x802e0000;
+							length = SCE_CAMERA_ERROR_PARAM;
 						} else if (cameraDriver->i2cEnabled) {
 							if (cameraDriver->clockEnabled) {
 								memset(buffer, 0, 62);
@@ -4696,7 +4696,7 @@ int cameraSetResolutionOV7735(int devnum, int resolution, int framerate)
 						continue;
 					}
 					if ((SceUInt8)(length - 1) > 59) {
-						length = 0x802e0000;
+						length = SCE_CAMERA_ERROR_PARAM;
 					} else if (cameraDriver->i2cEnabled) {
 						if (cameraDriver->clockEnabled) {
 							memset(buffer, 0, 62);
@@ -4766,7 +4766,7 @@ int cameraSetResolutionOV7735(int devnum, int resolution, int framerate)
 						continue;
 					}
 					if ((SceUInt8)(length - 1) > 59) {
-						length = 0x802e0000;
+						length = SCE_CAMERA_ERROR_PARAM;
 					} else if (cameraDriver->i2cEnabled) {
 						if (cameraDriver->clockEnabled) {
 							memset(buffer, 0, 62);
@@ -4795,7 +4795,7 @@ int cameraSetResolutionOV7735(int devnum, int resolution, int framerate)
 		}
 		return result;
 	default:
-		return 0x802e0008;
+		return SCE_CAMERA_ERROR_RESOLUTION_UNKNOWN;
 	}
 }
 
@@ -4806,7 +4806,7 @@ int cameraSetRangeOV7735(int devnum, int range)
 
 	if (range != 0) {
 		if (range != 1)
-			return 0x802e0011;
+			return SCE_CAMERA_ERROR_DATA_RANGE_UNKNOWN;
 		{
 			const CameraSensorRegister *registers = cameraBt601RangeRegisters + 1;
 			SceUInt16 firstAddress = 0;
@@ -4848,7 +4848,7 @@ int cameraSetRangeOV7735(int devnum, int range)
 						continue;
 					}
 					if ((SceUInt8)(length - 1) > 59) {
-						result = (int)0x802e0000;
+						result = SCE_CAMERA_ERROR_PARAM;
 					} else {
 						result = cameraDriver->i2cEnabled;
 						if (result) {
@@ -4916,7 +4916,7 @@ int cameraSetRangeOV7735(int devnum, int range)
 						continue;
 					}
 					if ((SceUInt8)(length - 1) > 59) {
-						result = (int)0x802e0000;
+						result = SCE_CAMERA_ERROR_PARAM;
 					} else {
 						result = cameraDriver->i2cEnabled;
 						if (result) {
@@ -4998,7 +4998,7 @@ int cameraSetPowerStateOV7735(int devnum, int enabled)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							length = 0x802e0000;
+							length = SCE_CAMERA_ERROR_PARAM;
 						} else if (cameraDriver->i2cEnabled) {
 							if (cameraDriver->clockEnabled) {
 								memset(buffer, 0, 62);
@@ -5076,7 +5076,7 @@ int cameraSetPowerStateOV7735(int devnum, int enabled)
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							length = 0x802e0000;
+							length = SCE_CAMERA_ERROR_PARAM;
 						} else if (cameraDriver->i2cEnabled) {
 							if (cameraDriver->clockEnabled) {
 								memset(buffer, 0, 62);
@@ -5105,7 +5105,7 @@ int cameraSetPowerStateOV7735(int devnum, int enabled)
 			}
 		}
 	} else {
-		result = 0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	}
 unlockDevice:
 	cameraUnlockDevice(devnum);
@@ -5233,7 +5233,7 @@ int cameraGetAttributeOV7735(int devnum, int attribute, int *value, int flags,
 			*value = config->imageQuality;
 		return 0;
 	default:
-		return 0x802e000c;
+		return SCE_CAMERA_ERROR_ATTRIBUTE_UNKNOWN;
 	}
 }
 
@@ -5430,7 +5430,7 @@ int cameraSetAttributeOV7735(int devnum, int attribute, int value, int flags,
 				cameraAntiflicker60ExtendedRegisters : cameraAntiflicker60Registers;
 			break;
 		default:
-			return (int)0x802e0000;
+			return SCE_CAMERA_ERROR_PARAM;
 		}
 		if (!updateDevice)
 			return 0;
@@ -5450,13 +5450,13 @@ int cameraSetAttributeOV7735(int devnum, int attribute, int value, int flags,
 	case 25:
 		config = updateDevice ? &device->config : &process->config;
 		if (config->imageQuality != 0)
-			return (int)0x802e0000;
+			return SCE_CAMERA_ERROR_PARAM;
 		switch (value) {
 		case 0: registers = cameraNoise0Registers; break;
 		case 1: registers = cameraNoise1Registers; break;
 		case 2: registers = cameraNoise2Registers; break;
 		case 4: registers = cameraNoise4Registers; break;
-		default: return (int)0x802e0000;
+		default: return SCE_CAMERA_ERROR_PARAM;
 		}
 		if (!updateDevice)
 			return 0;
@@ -5467,13 +5467,13 @@ int cameraSetAttributeOV7735(int devnum, int attribute, int value, int flags,
 	case 22:
 		config = updateDevice ? &device->config : &process->config;
 		if (config->imageQuality != 0)
-			return (int)0x802e0000;
+			return SCE_CAMERA_ERROR_PARAM;
 		switch (value) {
 		case 0: registers = cameraWhiteBalanceAutoRegisters; count = 5; break;
 		case 1: registers = cameraWhiteBalance1Registers; count = 11; break;
 		case 2: registers = cameraWhiteBalance2Registers; count = 11; break;
 		case 3: registers = cameraWhiteBalance3Registers; count = 11; break;
-		default: return (int)0x802e0000;
+		default: return SCE_CAMERA_ERROR_PARAM;
 		}
 		if (updateDevice) {
 			result = cameraWriteSensorRegisters(devnum, registers, count);
@@ -5505,7 +5505,7 @@ int cameraSetAttributeOV7735(int devnum, int attribute, int value, int flags,
 		else if (value == 1)
 			registers = cameraBacklightOnRegisters;
 		else
-			return (int)0x802e0000;
+			return SCE_CAMERA_ERROR_PARAM;
 		if (!updateDevice)
 			return 0;
 		result = cameraWriteSensorRegisters(devnum, registers, 8);
@@ -5520,7 +5520,7 @@ int cameraSetAttributeOV7735(int devnum, int attribute, int value, int flags,
 		case 1: registers = cameraNight1Registers; count = 7; break;
 		case 2: registers = cameraNight2Registers; count = 7; break;
 		case 3: registers = cameraNight3Registers; count = 7; break;
-		default: return (int)0x802e0000;
+		default: return SCE_CAMERA_ERROR_PARAM;
 		}
 		if (!updateDevice)
 			return 0;
@@ -5569,7 +5569,7 @@ int cameraSetAttributeOV7735(int devnum, int attribute, int value, int flags,
 							continue;
 						}
 						if ((SceUInt8)(length - 1) > 59) {
-							result = (int)0x802e0000;
+							result = SCE_CAMERA_ERROR_PARAM;
 						} else {
 							result = cameraDriver->i2cEnabled;
 							if (result) {
@@ -5809,14 +5809,14 @@ restoreExposure:
 	case 13:
 		config = updateDevice ? &device->config : &process->config;
 		if (config->imageQuality != 0)
-			return (int)0x802e0000;
+			return SCE_CAMERA_ERROR_PARAM;
 		switch (value) {
 		case 1: registers = cameraSharpness1Registers; count = 5; break;
 		case 2: registers = cameraSharpness2Registers; count = 5; break;
 		case 3: registers = cameraSharpness3Registers; count = 5; break;
 		case 4: registers = cameraSharpness4Registers; count = 5; break;
 		case 61440: registers = cameraSharpness61440Registers; count = 2; break;
-		default: return (int)0x802e0000;
+		default: return SCE_CAMERA_ERROR_PARAM;
 		}
 		if (!updateDevice)
 			return 0;
@@ -5869,7 +5869,7 @@ restoreExposure:
 		goto unlock;
 	case 14:
 		if ((unsigned int)value > 3)
-			return (int)0x802e0000;
+			return SCE_CAMERA_ERROR_PARAM;
 		if (!updateDevice)
 			return 0;
 		result = cameraReadSensorByte(devnum, 0x3821, &readValue);
@@ -5906,7 +5906,7 @@ restoreExposure:
 		case 15: registers = cameraEv15Registers; break;
 		case 17: registers = cameraEv17Registers; break;
 		case 20: registers = cameraEv20Registers; break;
-		default: return (int)0x802e0000;
+		default: return SCE_CAMERA_ERROR_PARAM;
 		}
 		if (!updateDevice)
 			return 0;
@@ -5921,7 +5921,7 @@ restoreExposure:
 			case 2: count = 0; break;
 			case 3: count = 10; break;
 			case 5: count = 6; break;
-			default: return (int)0x802e0009;
+			default: return SCE_CAMERA_ERROR_BAD_FRAMERATE;
 			}
 		} else {
 			switch (config->wResolution) {
@@ -5931,11 +5931,11 @@ restoreExposure:
 			case 4: count = 6; break;
 			case 5: count = 23; break;
 			case 6: count = 3; break;
-			default: return (int)0x802e0008;
+			default: return SCE_CAMERA_ERROR_RESOLUTION_UNKNOWN;
 			}
 		}
 		if ((unsigned int)(value - 10) > (unsigned int)count)
-			return (int)0x802e0000;
+			return SCE_CAMERA_ERROR_PARAM;
 		if (updateDevice) {
 			int width = device->config.wWidth;
 			int height = device->config.wHeight;
@@ -5976,7 +5976,7 @@ restoreExposure:
 	case 12:
 		config = updateDevice ? &device->config : &process->config;
 		if (config->imageQuality != 0 || (unsigned int)value > 255)
-			return (int)0x802e0000;
+			return SCE_CAMERA_ERROR_PARAM;
 		if (updateDevice) {
 			result = cameraReadSensorByte(devnum, 0x5580, &controlValue);
 			if (result < 0)
@@ -6028,7 +6028,7 @@ restoreExposure:
 	case 10:
 		config = updateDevice ? &device->config : &process->config;
 		if (config->imageQuality != 0)
-			return (int)0x802e0000;
+			return SCE_CAMERA_ERROR_PARAM;
 		writeValue = range == 1 ? 6 : 2;
 		switch (value) {
 		case 0: mutableRegisters = cameraSaturation0Registers; break;
@@ -6037,7 +6037,7 @@ restoreExposure:
 		case 20: mutableRegisters = cameraSaturation20Registers; break;
 		case 30: mutableRegisters = cameraSaturation30Registers; break;
 		case 40: mutableRegisters = cameraSaturation40Registers; break;
-		default: return (int)0x802e0000;
+		default: return SCE_CAMERA_ERROR_PARAM;
 		}
 		if (updateDevice) {
 			mutableRegisters[0].value = writeValue;
@@ -6062,10 +6062,10 @@ restoreExposure:
 		}
 		return result;
 	default:
-		return (int)0x802e000c;
+		return SCE_CAMERA_ERROR_ATTRIBUTE_UNKNOWN;
 	}
 invalidLocked:
-	result = (int)0x802e0000;
+	result = SCE_CAMERA_ERROR_PARAM;
 unlock:
 	cameraUnlockDevice(devnum);
 	return result;
@@ -6194,7 +6194,7 @@ inspectExposure:
 				continue;
 			}
 			if ((unsigned char)(size - 1) > 59) {
-				result = (int)0x802e0000;
+				result = SCE_CAMERA_ERROR_PARAM;
 			} else {
 				result = cameraDriver->i2cEnabled;
 				if (result)

@@ -139,7 +139,7 @@ int sce_camera_init(void)
 	int result;
 
 	if (cameraDriver->initialized)
-		return (int)0x802e0001;
+		return SCE_CAMERA_ERROR_ALREADY_INIT;
 	cameraInitializeConfig();
 	driver = cameraDriver;
 	driver->spinlock = 0;
@@ -246,7 +246,7 @@ int cameraUnlockFrameBufferRanges(int devnum, CameraProcess *process,
 
 	if (process->config.wBuffer == 1) {
 		if (read == NULL)
-			return (int)0x802e00ff;
+			return SCE_CAMERA_ERROR_FATAL;
 		sizeIBase = read->sizeIBase;
 		sizeUBase = read->sizeUBase;
 		sizeVBase = read->sizeVBase;
@@ -301,14 +301,14 @@ int cameraUnlockFrameBufferRanges(int devnum, CameraProcess *process,
 			return result;
 		break;
 	default:
-		return (int)0x802e0007;
+		return SCE_CAMERA_ERROR_FORMAT_UNKNOWN;
 	}
 	if (explicitProcess)
 		result = cameraSetProcessRangesLocked(devnum, processId, 0);
 	else
 		result = cameraSetProcessRangesLocked(devnum, callerProcessId, 0);
 	if (result < 0)
-		return (int)0x802e00ff;
+		return SCE_CAMERA_ERROR_FATAL;
 	return result;
 }
 
@@ -325,7 +325,7 @@ int cameraBindSensor(int devnum)
 		cameraSetPowerStateOV7735(devnum, 0);
 		sensorType = device->sensorType;
 		if (sensorType == 0)
-			return (int)0x802e0010;
+			return SCE_CAMERA_ERROR_NOT_MOUNTED;
 	}
 	switch (sensorType) {
 	case 2:
@@ -401,7 +401,7 @@ int cameraCsiStart(int devnum)
 		mode = 48;
 		break;
 	default:
-		return (int)0x802e0007;
+		return SCE_CAMERA_ERROR_FORMAT_UNKNOWN;
 	}
 	SceCsiForDriver_2AFEA1B0(head, mode);
 	result = device->getCsiFormat(devnum, device->config.wFramerate,
@@ -466,7 +466,7 @@ int cameraLockFrameBufferRanges(int devnum, CameraProcess *process,
 
 	if (process->config.wBuffer == 1) {
 		if (read == NULL)
-			return (int)0x802e00ff;
+			return SCE_CAMERA_ERROR_FATAL;
 		sizeIBase = read->sizeIBase;
 		sizeUBase = read->sizeUBase;
 		sizeVBase = read->sizeVBase;
@@ -482,7 +482,7 @@ int cameraLockFrameBufferRanges(int devnum, CameraProcess *process,
 		pvVBase = process->frameBuffer.pvVBase;
 	}
 	if ((SceUInt16)(process->config.wFormat - 1) > 5)
-		return (int)0x802e0007;
+		return SCE_CAMERA_ERROR_FORMAT_UNKNOWN;
 	formatMask = 1U << (process->config.wFormat - 1);
 	if (formatMask & 0x23)
 		goto locked;
@@ -511,12 +511,12 @@ int cameraLockFrameBufferRanges(int devnum, CameraProcess *process,
 				return result;
 		}
 	} else {
-		return (int)0x802e0007;
+		return SCE_CAMERA_ERROR_FORMAT_UNKNOWN;
 	}
 locked:
 	result = cameraSetProcessRangesLocked(devnum, processId, 1);
 	if (result < 0)
-		return (int)0x802e00ff;
+		return SCE_CAMERA_ERROR_FATAL;
 	return result;
 unlockIU:
 	if (pvIBase != NULL && sizeIBase != 0)
@@ -653,13 +653,13 @@ int cameraProcessCreateEvent(SceUID pid, ProcEventCreateParam *param, void *comm
 					result = cameraRegisterProcess(pid);
 				sceKernelSpinlockLowUnlockCpuResumeIntr(&cameraDriver->spinlock, intrStatus);
 			} else {
-				result = (int)0x802e00ff;
+				result = SCE_CAMERA_ERROR_FATAL;
 				sceKernelSpinlockLowUnlockCpuResumeIntr(&cameraDriver->spinlock, intrStatus);
 			}
 		}
 		sceKernelUnlockMutex(cameraDriver->mutexId, 1);
 	} else {
-		result = (int)0x802e000a;
+		result = SCE_CAMERA_ERROR_TIMEOUT;
 	}
 	return result;
 }
@@ -682,9 +682,9 @@ int cameraSysEventHandler(int resume, int eventid, void *args, void *opt)
 			intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
 			driver = cameraDriver;
 			if (driver->device[0].suspendState == 0)
-				result = driver->device[1].suspendState != 0 ? (int)0x802e0013 : 0;
+				result = driver->device[1].suspendState != 0 ? SCE_CAMERA_ERROR_INVALID_SUSPEND_STATE : 0;
 			else
-				result = (int)0x802e0013;
+				result = SCE_CAMERA_ERROR_INVALID_SUSPEND_STATE;
 			goto unlock;
 		}
 		result = 0;
@@ -697,7 +697,7 @@ int cameraSysEventHandler(int resume, int eventid, void *args, void *opt)
 		if (eventid == 0x401) {
 			timeout = 3000000;
 			if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0)
-				result = (int)0x802e000a;
+				result = SCE_CAMERA_ERROR_TIMEOUT;
 			else
 				sceKernelUnlockMutex(cameraDriver->mutexId, 1);
 			return result;
@@ -706,9 +706,9 @@ int cameraSysEventHandler(int resume, int eventid, void *args, void *opt)
 			intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
 			driver = cameraDriver;
 			if (driver->device[0].suspendState == 2)
-				result = driver->device[1].suspendState == 2 ? 0 : (int)0x802e0013;
+				result = driver->device[1].suspendState == 2 ? 0 : SCE_CAMERA_ERROR_INVALID_SUSPEND_STATE;
 			else
-				result = (int)0x802e0013;
+				result = SCE_CAMERA_ERROR_INVALID_SUSPEND_STATE;
 			goto unlock;
 		}
 		if (eventid != 0x400)
@@ -747,7 +747,7 @@ int cameraProcessStopEvent(SceUID pid, int eventType,
 			break;
 		wait.timeout = 3000000;
 		if (sceKernelLockMutex(cameraDriver->mutexId, 1, &wait.timeout) < 0) {
-			pid = (int)0x802e000a;
+			pid = SCE_CAMERA_ERROR_TIMEOUT;
 			break;
 		}
 		status = 0;
@@ -756,7 +756,7 @@ int cameraProcessStopEvent(SceUID pid, int eventType,
 			if (cameraIsProcessActive(devnum, pid) &&
 			    cameraGetProcessSuspendState(devnum, pid, &wait.state) == 0 &&
 			    wait.state != 2 && driver->device[devnum].suspendState != 2)
-				status = (int)0x802e0013;
+				status = SCE_CAMERA_ERROR_INVALID_SUSPEND_STATE;
 		}
 		pid = status;
 		sceKernelUnlockMutex(cameraDriver->mutexId, 1);
@@ -771,7 +771,7 @@ int cameraProcessStopEvent(SceUID pid, int eventType,
 			if (cameraIsProcessActive(devnum, pid) &&
 			    cameraGetProcessSuspendState(devnum, pid, &wait.state) == 0 &&
 			    wait.state != 2 && driver->device[devnum].suspendState != 2) {
-				pid = (int)0x802e0013;
+				pid = SCE_CAMERA_ERROR_INVALID_SUSPEND_STATE;
 				break;
 			}
 			if (++devnum == 2) {
@@ -810,7 +810,7 @@ int cameraTerminate(void)
 	int result;
 
 	if (!cameraDriver->initialized)
-		return (int)0x802e0002;
+		return SCE_CAMERA_ERROR_NOT_INIT;
 	sceKernelDeleteMutex(cameraDriver->mutexId);
 	sceKernelDeleteEventFlag(cameraDriver->device[0].eventFlagId);
 	sceKernelDeleteEventFlag(cameraDriver->device[1].eventFlagId);
@@ -1122,14 +1122,14 @@ int cameraStopProcess(int devnum, SceUID processId)
 	int result;
 
 	if (devnum & ~1)
-		return (int)0x802e0000;
+		return SCE_CAMERA_ERROR_PARAM;
 	if (!cameraDriver->initialized)
-		return (int)0x802e0002;
+		return SCE_CAMERA_ERROR_NOT_INIT;
 	intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
 	result = sceCameraConfigStopPid(devnum, processId);
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&cameraDriver->spinlock, intrStatus);
 	if (result)
-		return result == (int)0x802e000e ? 0 : result;
+		return result == SCE_CAMERA_ERROR_NOT_ACTIVE ? 0 : result;
 	hardwareInfo = cameraDriver->hardwareInfo;
 	if ((hardwareInfo & 0xdf0000) == 0x100000 ||
 	    (hardwareInfo & 0xff0000) == 0x310000 ||
@@ -1244,7 +1244,7 @@ int cameraReleaseProcess(SceUID processId)
 		return result;
 	}
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&cameraDriver->spinlock, intrStatus);
-	return (int)0x802e00ff;
+	return SCE_CAMERA_ERROR_FATAL;
 }
 
 int cameraProcessKillEvent(SceUID pid, ProcEventParam *param, void *common)
@@ -1253,7 +1253,7 @@ int cameraProcessKillEvent(SceUID pid, ProcEventParam *param, void *common)
 	int result;
 
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0)
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	result = cameraReleaseProcess(pid);
 	sceKernelUnlockMutex(cameraDriver->mutexId, 1);
 	return result;
@@ -1265,7 +1265,7 @@ int cameraProcessExitEvent(SceUID pid, ProcEventParam *param, void *common)
 	int result;
 
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0)
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	result = cameraReleaseProcess(pid);
 	sceKernelUnlockMutex(cameraDriver->mutexId, 1);
 	return result;
@@ -1932,12 +1932,12 @@ int sce_camera_set_attribute(int devnum, int attribute, int value, int flags)
 
 	processId = cameraGetCallerProcessId();
 	if ((devnum & ~1u) != 0)
-		return (int)0x802e0000;
+		return SCE_CAMERA_ERROR_PARAM;
 	device = &cameraDriver->device[devnum];
 	intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
 	result = sceCameraConfigAttribute(devnum, 1);
 	if (result < 0) {
-		if (result == (int)0x802e000e) {
+		if (result == SCE_CAMERA_ERROR_NOT_ACTIVE) {
 			option.deferRegisterUpdate = 0;
 			option.updateDevice = 0;
 			option.process = cameraGetProcess(devnum, processId);
@@ -1989,10 +1989,10 @@ int cameraSetAlternateFrameBuffers(unsigned int mode)
 	timeout = 3000000;
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0) {
 		sceSyscallLeave(callerContext);
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	}
 	if (mode > 1) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	} else {
 		if (cameraSetProcessAlternateFrameBuffers(0, processId, mode) >= 0 && mode)
 			__builtin_memcpy(cameraFrameBufferBase, cameraAlternateFrameBufferBase, sizeof(cameraAlternateFrameBufferBase));
@@ -2012,9 +2012,9 @@ int SceCameraForDriver_D259707C(SceUID processId, unsigned int mode)
 	int result;
 
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0)
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	if (mode > 1) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	} else {
 		if (cameraSetProcessAlternateFrameBuffers(0, processId, mode) >= 0 && mode)
 			frameBuffers = cameraAlternateFrameBufferBase;
@@ -2053,25 +2053,25 @@ int sceCameraOpen(int devnum, SceCameraInfo *pInfo)
 	timeout = 3000000;
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0) {
 		sceSyscallLeave(context);
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	}
 	processId = cameraGetCallerProcessId();
 	result = devnum & ~1u;
 	if (result != 0 || pInfo == NULL || pInfo->sizeThis - 40 > 8) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 		goto out;
 	}
 	driver = cameraDriver;
 	if (!driver->initialized) {
-		result = (int)0x802e0002;
+		result = SCE_CAMERA_ERROR_NOT_INIT;
 		goto out;
 	}
 	if (pInfo->wPriority != 0 || pInfo->wBuffer > 1u) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 		goto out;
 	}
 	if ((unsigned int)(pInfo->wFormat - 1) > 5) {
-		result = (int)0x802e0007;
+		result = SCE_CAMERA_ERROR_FORMAT_UNKNOWN;
 		goto out;
 	}
 	resolution = pInfo->wResolution;
@@ -2085,12 +2085,12 @@ int sceCameraOpen(int devnum, SceCameraInfo *pInfo)
 	case 6:
 	case 8:
 		if (pInfo->wFormat == 6) {
-			result = (int)0x802e0000;
+			result = SCE_CAMERA_ERROR_PARAM;
 			goto out;
 		}
 		break;
 	default:
-		result = (int)0x802e0008;
+		result = SCE_CAMERA_ERROR_RESOLUTION_UNKNOWN;
 		goto out;
 	}
 	framerate = pInfo->wFramerate;
@@ -2156,7 +2156,7 @@ setSize:
 		break;
 	}
 	if (pInfo->wRange > 1u) {
-		result = (int)0x802e0011;
+		result = SCE_CAMERA_ERROR_DATA_RANGE_UNKNOWN;
 		goto out;
 	}
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&driver->spinlock);
@@ -2168,7 +2168,7 @@ setSize:
 	}
 	process = cameraGetProcess(devnum, processId);
 	if (process == NULL) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 		goto out;
 	}
 	if (process->config.wBuffer == 0) {
@@ -2189,7 +2189,7 @@ setSize:
 	sceKernelClearEventFlag(driver->device[devnum].eventFlagId, ~7u);
 	goto out;
 badFramerate:
-	result = (int)0x802e0009;
+	result = SCE_CAMERA_ERROR_BAD_FRAMERATE;
 out:
 	sceKernelUnlockMutex(cameraDriver->mutexId, 1);
 	sceSyscallLeave(context);
@@ -2210,21 +2210,21 @@ int sceCameraClose(int devnum)
 	timeout = 3000000;
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0) {
 		sceSyscallLeave(context);
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	}
 	result = devnum & ~1u;
 	if (result != 0) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 		goto out;
 	}
 	if (cameraDriver->initialized == 0) {
-		result = (int)0x802e0002;
+		result = SCE_CAMERA_ERROR_NOT_INIT;
 		goto out;
 	}
 	cameraStopProcess(devnum, processId);
 	process = cameraGetProcess(devnum, processId);
 	if (process == NULL) {
-		result = (int)0x802e0004;
+		result = SCE_CAMERA_ERROR_NOT_OPEN;
 		goto out;
 	}
 	if (process->config.wBuffer == 0) {
@@ -2274,11 +2274,11 @@ int SceCameraForDriver_5338BE86(int devnum)
 	timeout = 3000000;
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0) {
 		sceSyscallLeave(context);
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	}
 	process = cameraGetProcess(devnum, processId);
 	if (process == NULL) {
-		result = (int)0x802e0004;
+		result = SCE_CAMERA_ERROR_NOT_OPEN;
 		goto earlyError;
 	}
 	if (process->config.wBuffer == 0) {
@@ -2294,19 +2294,19 @@ int SceCameraForDriver_5338BE86(int devnum)
 	}
 	result = devnum & ~1u;
 	if (result != 0) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 		goto cleanup;
 	}
 	driver = cameraDriver;
 	if (driver->initialized == 0) {
-		result = (int)0x802e0002;
+		result = SCE_CAMERA_ERROR_NOT_INIT;
 		goto cleanup;
 	}
 	if (cameraAllowSimultaneousDevices == 0) {
 		intr = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
 		if (cameraHasStartedProcess(1 - devnum, 1) != 0 ||
 		    cameraIsProcessStarted(1 - devnum, processId) != 0) {
-			result = (int)0x802e0012;
+			result = SCE_CAMERA_ERROR_OTHER_ALREADY_START;
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&cameraDriver->spinlock, intr);
 			goto cleanup;
 		}
@@ -2322,7 +2322,7 @@ int SceCameraForDriver_5338BE86(int devnum)
 	started = sceCameraConfigStartPid(devnum, processId, 0);
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&cameraDriver->spinlock, intr);
 	if (started < 0) {
-		if (started == (int)0x802e000e)
+		if (started == SCE_CAMERA_ERROR_NOT_ACTIVE)
 			goto out;
 		result = started;
 		goto cleanup;
@@ -2427,7 +2427,7 @@ int SceCameraForDriver_8C3354E5(int devnum)
 	timeout = 3000000;
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0) {
 		sceSyscallLeave(context);
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	}
 	result = cameraStopProcess(devnum, processId);
 	if (result < 0) {
@@ -2448,7 +2448,7 @@ int SceCameraForDriver_8C3354E5(int devnum)
 					result = cameraUnlockFrameBufferRanges(devnum, process, NULL, 0, 0);
 			}
 		} else {
-			result = (int)0x802e0000;
+			result = SCE_CAMERA_ERROR_PARAM;
 		}
 	}
 	sceKernelUnlockMutex(cameraDriver->mutexId, 1);
@@ -2476,19 +2476,19 @@ int sceCameraRead(int devnum, SceCameraRead *read)
 	if ((devnum & ~1u) != 0 || read == NULL ||
 	    (unsigned int)read->dwMode > 1 ||
 	    (unsigned int)read->dwExposureTimeMode > 1 || read->sizeThis - 24 > 48) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 		goto out;
 	}
 	device = &cameraDriver->device[devnum];
 	intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
 	if (!cameraDriver->initialized) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&cameraDriver->spinlock, intrStatus);
-		result = (int)0x802e0002;
+		result = SCE_CAMERA_ERROR_NOT_INIT;
 		goto out;
 	}
 	process = cameraGetProcess(devnum, processId);
 	if (process == NULL) {
-		result = (int)0x802e0004;
+		result = SCE_CAMERA_ERROR_NOT_OPEN;
 		goto out;
 	}
 	if (process->config.wBuffer == 1) {
@@ -2499,13 +2499,13 @@ int sceCameraRead(int devnum, SceCameraRead *read)
 	result = sceCameraConfigRead(devnum, read);
 	if (result < 0 && result != -2) {
 		switch (result) {
-		case (int)0x802e0015:
+		case SCE_CAMERA_ERROR_NOT_ENABLED:
 			read->dwStatus = -3;
 			break;
-		case (int)0x802e0014:
+		case SCE_CAMERA_ERROR_POWER_DISABLED:
 			read->dwStatus = -2;
 			break;
-		case (int)0x802e000e:
+		case SCE_CAMERA_ERROR_NOT_ACTIVE:
 			read->dwStatus = -1;
 			break;
 		default:
@@ -2527,7 +2527,7 @@ int sceCameraRead(int devnum, SceCameraRead *read)
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0) {
 		if (process->config.wBuffer == 1)
 			cameraUnlockFrameBufferRanges(devnum, process, read, 0, 0);
-		result = (int)0x802e000a;
+		result = SCE_CAMERA_ERROR_TIMEOUT;
 		goto finishRead;
 	}
 	intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
@@ -2616,7 +2616,7 @@ int sceCameraRead(int devnum, SceCameraRead *read)
 				delay = 2000;
 				read->dwStatus = 1;
 				result = 0;
-			} else if (result == (int)0x80028005) {
+			} else if (result == SCE_KERNEL_ERROR_WAIT_TIMEOUT) {
 				read->dwStatus = 1;
 				result = 0;
 			}
@@ -2783,17 +2783,17 @@ int SceCameraForDriver_C2E71BE8(int devnum, int attribute, int *pValue, int flag
 	work.timeout = 3000000;
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &work.timeout) < 0) {
 		sceSyscallLeave(context);
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	}
 	if (attribute == 25 || (devnum & ~1u) != 0 || pValue == NULL) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	} else {
 		device = &cameraDriver->device[devnum];
 		work.option.wRange = device->config.wRange;
 		intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
 		result = sceCameraConfigAttribute(devnum, 0);
 		if (result < 0) {
-			if (result == (int)0x802e000e)
+			if (result == SCE_CAMERA_ERROR_NOT_ACTIVE)
 				result = sceCameraConfigGetAttribute(devnum, attribute, pValue);
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&cameraDriver->spinlock, intrStatus);
 		} else {
@@ -2820,17 +2820,17 @@ int SceCameraForDriver_FE3C170C(int devnum, int attribute, int *pValue, int flag
 	work.timeout = 3000000;
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &work.timeout) < 0) {
 		sceSyscallLeave(context);
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	}
 	if ((attribute != 13 && attribute != 25) || (devnum & ~1u) != 0 || pValue == NULL) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	} else {
 		device = &cameraDriver->device[devnum];
 		work.option.wRange = device->config.wRange;
 		intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
 		result = sceCameraConfigAttribute(devnum, 0);
 		if (result < 0) {
-			if (result == (int)0x802e000e)
+			if (result == SCE_CAMERA_ERROR_NOT_ACTIVE)
 				result = sceCameraConfigGetAttribute(devnum, attribute, pValue);
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&cameraDriver->spinlock, intrStatus);
 		} else {
@@ -2853,10 +2853,10 @@ int SceCameraForDriver_D56A12BD(int devnum, int attribute, int value, int flags)
 	timeout = 3000000;
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0) {
 		sceSyscallLeave(context);
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	}
 	if (attribute == 25 || (attribute == 13 && value == 0xf000))
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	else
 		result = sce_camera_set_attribute(devnum, attribute, value, flags);
 	sceKernelUnlockMutex(cameraDriver->mutexId, 1);
@@ -2873,12 +2873,12 @@ int SceCameraForDriver_B312CE90(int devnum, int attribute, int value, int flags)
 	timeout = 3000000;
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0) {
 		sceSyscallLeave(context);
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	}
 	if (attribute == 13 || attribute == 25)
 		result = sce_camera_set_attribute(devnum, attribute, value, flags);
 	else
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	sceKernelUnlockMutex(cameraDriver->mutexId, 1);
 	sceSyscallLeave(context);
 	return result;
@@ -2907,9 +2907,9 @@ int SceCameraForDriver_93477709(int devnum, SceUInt16 address, SceUInt8 value)
 	int result, intrStatus;
 
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0)
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	if ((devnum & ~1u) != 0) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	} else {
 		driver = cameraDriver;
 		intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
@@ -2931,9 +2931,9 @@ int SceCameraForDriver_B241F11F(int devnum, SceUInt16 address, SceUInt8 *value)
 	int result, intrStatus;
 
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0)
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	if ((devnum & ~1u) != 0) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	} else {
 		driver = cameraDriver;
 		intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
@@ -2955,9 +2955,9 @@ int SceCameraForDriver_36C164BE(int devnum, const void *registers, unsigned int 
 	int result, intrStatus;
 
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0)
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	if ((devnum & ~1u) != 0) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	} else {
 		driver = cameraDriver;
 		intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
@@ -2980,9 +2980,9 @@ int SceCameraForDriver_6443EEDB(int devnum)
 	int result, intrStatus, started;
 
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0)
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	if ((devnum & ~1u) != 0) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 		goto out;
 	}
 	device = &cameraDriver->device[devnum];
@@ -2991,7 +2991,7 @@ int SceCameraForDriver_6443EEDB(int devnum)
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&cameraDriver->spinlock, intrStatus);
 	if (result >= 0)
 		result = device->sensorType;
-	if (result != (int)0x802e0004)
+	if (result != SCE_CAMERA_ERROR_NOT_OPEN)
 		goto out;
 	driver = cameraDriver;
 	driver->hardwareInfo = SceSysconForDriver_CBD6D8BC();
@@ -3053,9 +3053,9 @@ int SceCameraForDriver_3590BB9B(int devnum, int enabled)
 	int result, intrStatus;
 
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0)
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	if ((devnum & ~1u) != 0) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	} else {
 		driver = cameraDriver;
 		intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
@@ -3073,7 +3073,7 @@ int SceCameraForDriver_3590BB9B(int devnum, int enabled)
 int SceCameraForDriver_DFBBA264(int devnum, int *framerate)
 {
 	if ((devnum & ~1u) != 0)
-		return (int)0x802e0000;
+		return SCE_CAMERA_ERROR_PARAM;
 	*framerate = cameraMeasuredFramerate[devnum];
 	return 0;
 }
@@ -3086,15 +3086,15 @@ int sceCameraIsActive(int devnum)
 	context = sceSyscallEnter();
 	intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
 	if ((devnum & ~1u) != 0) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	} else if (cameraDriver->initialized) {
 		result = cameraCheckActiveProcess(-1, devnum, 1);
-		if (result == (int)0x802e000e)
+		if (result == SCE_CAMERA_ERROR_NOT_ACTIVE)
 			result = 0;
 		else if (result == 0)
 			result = 1;
 	} else {
-		result = (int)0x802e0002;
+		result = SCE_CAMERA_ERROR_NOT_INIT;
 	}
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&cameraDriver->spinlock, intrStatus);
 	sceSyscallLeave(context);
@@ -3106,7 +3106,7 @@ int SceCameraForDriver_EB1CC2CA(SceUID processId, int *devices)
 	int intrStatus, active;
 
 	if (devices == NULL)
-		return (int)0x802e0000;
+		return SCE_CAMERA_ERROR_PARAM;
 	intrStatus = sceKernelSpinlockLowLockCpuSuspendIntr(&cameraDriver->spinlock);
 	active = 0;
 	if (cameraDriver->initialized) {
@@ -3132,18 +3132,18 @@ int SceCameraForDriver_EE3D4B1C(int devnum, SceFVector3 *pLocation)
 	timeout = 3000000;
 	if (sceKernelLockMutex(cameraDriver->mutexId, 1, &timeout) < 0) {
 		sceSyscallLeave(context);
-		return (int)0x802e000a;
+		return SCE_CAMERA_ERROR_TIMEOUT;
 	}
 	result = 0;
 	if ((devnum & ~1u) != 0 || pLocation == NULL) {
-		result = (int)0x802e0000;
+		result = SCE_CAMERA_ERROR_PARAM;
 	} else if (cameraDriver->initialized) {
 		location = &cameraDriver->location[devnum];
 		pLocation->y = location->y;
 		pLocation->x = location->x;
 		pLocation->z = location->z;
 	} else {
-		result = (int)0x802e0002;
+		result = SCE_CAMERA_ERROR_NOT_INIT;
 	}
 	sceKernelUnlockMutex(cameraDriver->mutexId, 1);
 	sceSyscallLeave(context);
@@ -3159,17 +3159,17 @@ int SceCameraForDriver_22D51107(int enabled)
 int SceCameraForDriver_96C63737(int devnum, int command, int mode)
 {
 	if ((devnum & ~1u) != 0 || (mode != 0 && (unsigned int)(mode - 3) > 1) || command != 2)
-		return (int)0x802e0000;
+		return SCE_CAMERA_ERROR_PARAM;
 	return cameraSetControlModeOV7735(devnum, command, mode);
 }
 
 int SceCameraForDriver_D0810455(int devnum, int command, SceUInt16 *result)
 {
 	if ((devnum & ~1u) != 0)
-		return (int)0x802e0000;
+		return SCE_CAMERA_ERROR_PARAM;
 	__builtin_memset(result, 0, 4 * sizeof(*result));
 	if (command != 2)
-		return (int)0x802e0000;
+		return SCE_CAMERA_ERROR_PARAM;
 	return cameraGetProbeResultOV7735(devnum, command, result);
 }
 
