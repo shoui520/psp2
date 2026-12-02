@@ -77,29 +77,37 @@ int closeMsgPipeForUser(SceUID uid, uint32_t pattern)
 	}
 	if (scePUIDGetAttr(0, uid, &attributes) < 0)
 		goto invalid;
-	if (!(pattern & EVENT_CLOSE_DELETE))
-		attributes ^= PUID_ATTR_OPENED;
-	if (attributes & PUID_ATTR_OPENED) {
-		if (SceSysrootForDriver_CAE820B2(0, &version) < 0)
-			version = SDK_VERSION_CLOSE_MISMATCH;
-		if (version >= SDK_VERSION_CLOSE_MISMATCH) {
-			wake = 0;
-			ret = USER_ERROR_UNKNOWN_MSG_PIPE_ID;
-			SCE_DBG_PRINTF(0, 2638,
-				"*** error: closeMsgPipeForUser(0x%08X, 0x%08X), delete/close mismatch\n",
-				uid, pattern);
-			goto release;
+	{
+		uint32_t attr = attributes;
+
+		if (!(pattern & EVENT_CLOSE_DELETE))
+			attr ^= PUID_ATTR_OPENED;
+		if (attr & PUID_ATTR_OPENED) {
+			if (SceSysrootForDriver_CAE820B2(0, &version) < 0)
+				version = SDK_VERSION_CLOSE_MISMATCH;
+			if (version >= SDK_VERSION_CLOSE_MISMATCH) {
+				wake = 0;
+				ret = USER_ERROR_UNKNOWN_MSG_PIPE_ID;
+				SCE_DBG_PRINTF(0, 2638,
+					"*** error: closeMsgPipeForUser(0x%08X, 0x%08X), delete/close mismatch\n",
+					uid, pattern);
+				goto release;
+			}
 		}
 	}
 	if (scePUIDClose(0, uid) < 0)
 		goto invalid;
-	thread = currentThreadContext();
-	ret = 0;
-	sceKernelSpinlockLowLock(&((SceUIDEventObject *)pObject)->lock);
-	wake = setEventWithNotifyCallback(guid, pattern,
-		((uint64_t)thread->userThreadId << 32) | (int64_t)currentThreadContext()->processId,
-		pattern, (SceUIDEventObject *)pObject);
-	sceKernelSpinlockLowUnlock(&((SceUIDEventObject *)pObject)->lock);
+	{
+		uint64_t userData;
+
+		thread = currentThreadContext();
+		userData = ((uint64_t)thread->userThreadId << 32) | (int64_t)currentThreadContext()->processId;
+		ret = 0;
+		sceKernelSpinlockLowLock(&((SceUIDEventObject *)pObject)->lock);
+		wake = setEventWithNotifyCallback(guid, pattern, userData,
+			pattern, (SceUIDEventObject *)pObject);
+		sceKernelSpinlockLowUnlock(&((SceUIDEventObject *)pObject)->lock);
+	}
 	goto release;
 invalid:
 	wake = 0;
@@ -133,29 +141,37 @@ int closeSimpleEventForUser(SceUID uid, uint32_t pattern)
 	}
 	if (scePUIDGetAttr(0, uid, &attributes) < 0)
 		goto invalid;
-	if (!(pattern & EVENT_CLOSE_DELETE))
-		attributes ^= PUID_ATTR_OPENED;
-	if (attributes & PUID_ATTR_OPENED) {
-		if (SceSysrootForDriver_CAE820B2(0, &version) < 0)
-			version = SDK_VERSION_CLOSE_MISMATCH;
-		if (version >= SDK_VERSION_CLOSE_MISMATCH) {
-			wake = 0;
-			ret = USER_ERROR_UNKNOWN_SIMPLE_EVENT_ID;
-			SCE_DBG_PRINTF(0, 4129,
-				"*** error: closeSimpleEventForUser(0x%08X, 0x%08X), delete/close mismatch\n",
-				uid, pattern);
-			goto release;
+	{
+		uint32_t attr = attributes;
+
+		if (!(pattern & EVENT_CLOSE_DELETE))
+			attr ^= PUID_ATTR_OPENED;
+		if (attr & PUID_ATTR_OPENED) {
+			if (SceSysrootForDriver_CAE820B2(0, &version) < 0)
+				version = SDK_VERSION_CLOSE_MISMATCH;
+			if (version >= SDK_VERSION_CLOSE_MISMATCH) {
+				wake = 0;
+				ret = USER_ERROR_UNKNOWN_SIMPLE_EVENT_ID;
+				SCE_DBG_PRINTF(0, 4129,
+					"*** error: closeSimpleEventForUser(0x%08X, 0x%08X), delete/close mismatch\n",
+					uid, pattern);
+				goto release;
+			}
 		}
 	}
 	if (scePUIDClose(0, uid) < 0)
 		goto invalid;
-	thread = currentThreadContext();
-	ret = 0;
-	sceKernelSpinlockLowLock(&((SceUIDEventObject *)pObject)->lock);
-	wake = setEventWithNotifyCallback(guid, pattern,
-		((uint64_t)thread->userThreadId << 32) | (int64_t)currentThreadContext()->processId,
-		pattern, (SceUIDEventObject *)pObject);
-	sceKernelSpinlockLowUnlock(&((SceUIDEventObject *)pObject)->lock);
+	{
+		uint64_t userData;
+
+		thread = currentThreadContext();
+		userData = ((uint64_t)thread->userThreadId << 32) | (int64_t)currentThreadContext()->processId;
+		ret = 0;
+		sceKernelSpinlockLowLock(&((SceUIDEventObject *)pObject)->lock);
+		wake = setEventWithNotifyCallback(guid, pattern, userData,
+			pattern, (SceUIDEventObject *)pObject);
+		sceKernelSpinlockLowUnlock(&((SceUIDEventObject *)pObject)->lock);
+	}
 	goto release;
 invalid:
 	wake = 0;
@@ -3974,25 +3990,24 @@ int sceKernelOpenTimerForUser(const char *userName)
 int sceKernelCloseTimerForUser(SceUID uid)
 {
 	SceKernelIntrStatus intrState = sceKernelCpuSuspendIntr();
-	SceUIDTimerObject *object;
 	SceObjectBase *pObject;
 	struct ThreadCB *thread;
 	SceUID guid;
 	uint32_t attributes;
 	SceUInt32 version;
 	uint32_t wake = 0;
-	int result = 0xc0028241u;
+	int result = SCE_KERNEL_ERROR_UNKNOWN_TIMER_ID | SYSCALL_ERROR_BIT;
 
 	guid = scePUIDtoGUID(0, uid);
 	if (guid < 0 || sceGUIDReferObjectWithClass(guid,
 		s_threadmgrRuntime.manager->timerClass, &pObject) < 0)
 		goto resume;
-	object = (SceUIDTimerObject *)pObject;
 	if (scePUIDGetAttr(0, uid, &attributes) < 0)
 		goto release;
-	if (!(attributes & 0x80000)) {
-		int status = SceSysrootForDriver_CAE820B2(0, &version);
-		if (status < 0 || version >= 0x03100000) {
+	if (!(attributes & PUID_ATTR_OPENED)) {
+		if (SceSysrootForDriver_CAE820B2(0, &version) < 0)
+			version = SDK_VERSION_CLOSE_MISMATCH;
+		if (version >= SDK_VERSION_CLOSE_MISMATCH) {
 			SCE_DBG_PRINTF_FUNC(0, 3375, "sceKernelCloseTimerForUser",
 				"*** error: sceKernelCloseTimerForUser(0x%08X), delete/close mismatch\n", uid);
 			goto release;
@@ -4005,10 +4020,10 @@ int sceKernelCloseTimerForUser(SceUID uid)
 	thread = currentThreadContext();
 	uint32_t low = thread->processId;
 	high |= (int32_t)low >> 31;
-	sceKernelSpinlockLowLock(&object->base.event.lock);
+	sceKernelSpinlockLowLock(&((SceUIDTimerObject *)pObject)->base.event.lock);
 	wake = setEventWithNotifyCallback(guid, 0x200, (uint64_t)high << 32 | low,
-					  0x200, &object->base.event);
-	sceKernelSpinlockLowUnlock(&object->base.event.lock);
+					  0x200, &((SceUIDTimerObject *)pObject)->base.event);
+	sceKernelSpinlockLowUnlock(&((SceUIDTimerObject *)pObject)->base.event.lock);
 	result = 0;
 release:
 	if (sceGUIDReleaseObject(guid) < 0)

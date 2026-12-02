@@ -49,10 +49,10 @@ int getMutexInfo(SceUID mutexId, SceKernelMutexInfo *info)
 		info->mutexId = mutexId;
 		strncpy(info->name, SceSysmemForDriver_E655852F(mutexId), sizeof(info->name) - 1);
 		sceKernelSpinlockLowLock(&mutex->lock);
-		info->attr = mutex->attr;
 		info->initCount = mutex->core.initCount;
-		info->currentCount = mutex->core.lockCount;
+		info->attr = mutex->attr;
 		info->numWaitThreads = mutex->waiting;
+		info->currentCount = mutex->core.lockCount;
 		if (mutex->core.owner != NULL)
 			info->currentOwnerId = mutex->core.owner->threadId;
 		if (mutex->attr & SCE_KERNEL_MUTEX_ATTR_CEILING)

@@ -344,12 +344,21 @@ static int getEventInfo(SceUID eventId, SceKernelEventInfo *info)
 			event = (SceUIDEventObject *)pObject;
 			info->eventId = eventId;
 			strncpy(info->name, SceSysmemForDriver_E655852F(eventId), sizeof(info->name) - 1);
-			sceKernelSpinlockLowLock(&event->lock);
-			info->attr = event->attr;
-			info->numWaitThreads = event->waiting;
-			info->eventPattern = event->pattern;
-			info->userData = event->userData;
-			sceKernelSpinlockLowUnlock(&event->lock);
+			{
+				SceUInt32 attr, waiting, pattern;
+				SceUInt64 userData;
+
+				sceKernelSpinlockLowLock(&event->lock);
+				attr = event->attr;
+				waiting = event->waiting;
+				pattern = event->pattern;
+				userData = event->userData;
+				info->attr = attr;
+				info->numWaitThreads = waiting;
+				info->eventPattern = pattern;
+				info->userData = userData;
+				sceKernelSpinlockLowUnlock(&event->lock);
+			}
 		}
 		sceGUIDReleaseObject(eventId);
 	}

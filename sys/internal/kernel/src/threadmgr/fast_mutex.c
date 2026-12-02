@@ -611,7 +611,7 @@ static inline __attribute__((always_inline)) uint32_t releaseFastMutex(
 /* SceThreadmgrForDriver_DB395782: when no thread spins, the first sleeper gets the mutex */
 int sceKernelUnlockFastMutex(struct ThreadmgrFastMutex *mutex)
 {
-	struct ThreadCB *owner, *first;
+	struct ThreadCB *owner, *first, *self;
 	struct ThreadmgrWaitQueue *queue;
 	uint32_t saved, wake;
 	int intr, ret;
@@ -630,9 +630,11 @@ int sceKernelUnlockFastMutex(struct ThreadmgrFastMutex *mutex)
 		goto restore;
 	}
 	intr = sceKernelCpuSuspendIntr();
-	sceKernelSpinlockLowLock(&mutex->queue->lock);
+	self = currentThreadContext();
+	queue = mutex->queue;
+	sceKernelSpinlockLowLock(&queue->lock);
 	owner = mutex->owner;
-	if (owner != currentThreadContext()) {
+	if (owner != self) {
 		SCE_DBG_PRINTF_FUNC(0, 1109, "sceKernelUnlockFastMutex", " k: error: sceKernelUnlockFastMutex %s (%p) not owned\n",
 			       SceSysmemForDriver_E655852F(mutex->uid), mutex);
 		SCE_DBG_ASSERT_CHECK_FUNC(0, 1111, "sceKernelUnlockFastMutex");
@@ -644,22 +646,23 @@ int sceKernelUnlockFastMutex(struct ThreadmgrFastMutex *mutex)
 		goto unlock;
 	}
 	wake = releaseFastMutex(mutex, owner);
-	queue = mutex->queue;
-	first = (struct ThreadCB *)queue->next;
-	if (mutex->spinWaitCount == 0 && (struct ThreadmgrWaitQueue *)first != queue) {
-		SCE_DBG_ASSERT_CHECK_FUNC(first->magic == THREAD_CB_MAGIC, 1139, "sceKernelUnlockFastMutex");
-		sceKernelSpinlockLowLock(THREAD_LOCK(first));
-		acquireFastMutex(mutex, first);
-		wake |= wakeupAndDistributeThread(first, (uintptr_t)queue, 0);
-		sceKernelSpinlockLowUnlock(THREAD_LOCK(first));
+	if (mutex->spinWaitCount == 0) {
+		first = (struct ThreadCB *)mutex->queue->next;
+		if ((struct ThreadmgrWaitQueue *)first != mutex->queue) {
+			SCE_DBG_ASSERT_CHECK_FUNC(first->magic == THREAD_CB_MAGIC, 1139, "sceKernelUnlockFastMutex");
+			sceKernelSpinlockLowLock(THREAD_LOCK(first));
+			acquireFastMutex(mutex, first);
+			wake |= wakeupAndDistributeThread(first, (uintptr_t)mutex->queue, 0);
+			sceKernelSpinlockLowUnlock(THREAD_LOCK(first));
+		}
 	}
-	sceKernelSpinlockLowUnlock(&mutex->queue->lock);
+	sceKernelSpinlockLowUnlock(&queue->lock);
 	ret = 0;
 	if (wake & 1)
 		switchThread((intr >> 7) & 1);
 	goto resume;
 unlock:
-	sceKernelSpinlockLowUnlock(&mutex->queue->lock);
+	sceKernelSpinlockLowUnlock(&queue->lock);
 resume:
 	sceKernelCpuResumeIntr(intr);
 restore:

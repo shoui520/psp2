@@ -142,9 +142,9 @@ int getSemaInfo(SceUID semaId, SceKernelSemaInfo *info)
 		sceKernelSpinlockLowLock(&sema->lock);
 		info->attr = sema->attr;
 		info->numWaitThreads = sema->waiting;
+		info->initCount = sema->initCount;
 		info->currentCount = sema->count;
 		info->maxCount = sema->maxCount;
-		info->initCount = sema->initCount;
 		sceKernelSpinlockLowUnlock(&sema->lock);
 		sceGUIDReleaseObject(semaId);
 		ret = 0;
