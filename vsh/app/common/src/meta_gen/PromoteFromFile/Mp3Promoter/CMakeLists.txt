@@ -8,6 +8,7 @@ set(MODULE_IMPORT_NAMES
 psp2_module(vs0_vsh_common_mms_Mp3Promoter KIND user COMPILER snc SOURCES
 	id3_parser.cpp
 	mp3_promoter.cpp
+	../music_heap.cpp
 	../music_file_info.cpp
 	../music_db_writer.cpp
 	../buffered_file_reader.cpp

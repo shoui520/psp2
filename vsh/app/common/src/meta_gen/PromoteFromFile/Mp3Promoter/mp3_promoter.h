@@ -5,25 +5,8 @@
 #define META_GEN_MP3_PROMOTER_H
 
 #include "../music_promoter_common.h"
-#include <memory/heap_allocator.h>
-
-extern "C" {
-void *ScePafStdc_3CF19248(size_t size, paf::memory::HeapAllocator *allocator);
-paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);
-}
 
 namespace metagen {
-
-struct Mp3HeapOps {
-	void *(*mallocFn)(size_t size);
-	void (*freeFn)(void *ptr);
-	size_t (*getFreeSizeFn)(void);
-	paf::memory::HeapAllocator *(*getAllocatorFn)(void);
-};
-
-extern Mp3HeapOps g_mp3HeapOps;
-
-Mp3HeapOps * __attribute__((noinline)) InitMp3Heap(paf::memory::HeapAllocator *allocator);
 
 struct Id3AllocatorPair {
 	void *(*allocFn)(size_t size);

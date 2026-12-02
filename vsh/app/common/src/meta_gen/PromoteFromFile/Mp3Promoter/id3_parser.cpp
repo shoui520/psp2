@@ -126,7 +126,7 @@ int32_t Id3Frame::ParseV24(const uint8_t *src, uint32_t avail)
 	if ((allocSize & 1) == 1)
 		allocSize++;
 
-	m_data = (uint8_t *)ScePafStdc_3CF19248(allocSize, g_mp3HeapOps.getAllocatorFn());
+	m_data = (uint8_t *)ScePafStdc_3CF19248(allocSize, g_musicHeapOps.getAllocatorFn());
 	if (m_data == NULL)
 		return -1;
 
@@ -174,7 +174,7 @@ int32_t Id3Frame::ParseV23(const uint8_t *src, uint32_t avail)
 	if ((allocSize & 1) == 1)
 		allocSize++;
 
-	m_data = (uint8_t *)ScePafStdc_3CF19248(allocSize, g_mp3HeapOps.getAllocatorFn());
+	m_data = (uint8_t *)ScePafStdc_3CF19248(allocSize, g_musicHeapOps.getAllocatorFn());
 	if (m_data == NULL)
 		return -1;
 
@@ -264,7 +264,7 @@ int32_t Id3Frame::ParseV22(const uint8_t *src, uint32_t avail)
 	if ((allocSize & 1) == 1)
 		allocSize++;
 
-	m_data = (uint8_t *)ScePafStdc_3CF19248(allocSize, g_mp3HeapOps.getAllocatorFn());
+	m_data = (uint8_t *)ScePafStdc_3CF19248(allocSize, g_musicHeapOps.getAllocatorFn());
 	if (m_data == NULL)
 		return -1;
 
@@ -296,7 +296,7 @@ int32_t Id3Frame::DecodeSjis(uint32_t offset)
 	}
 	m_hasDecoded = false;
 
-	m_decoded = (char *)ScePafStdc_3CF19248(utf8.size() + 1, g_mp3HeapOps.getAllocatorFn());
+	m_decoded = (char *)ScePafStdc_3CF19248(utf8.size() + 1, g_musicHeapOps.getAllocatorFn());
 	if (m_decoded == NULL)
 		return -1;
 
@@ -384,7 +384,7 @@ int32_t Id3Frame::DecodeComm()
 		if (conv.Utf16ToUtf8(m_data + textOff, charCount, 2, &utf8) != 0)
 			return -1;
 
-		m_decoded = (char *)ScePafStdc_3CF19248(utf8.size() + 1, g_mp3HeapOps.getAllocatorFn());
+		m_decoded = (char *)ScePafStdc_3CF19248(utf8.size() + 1, g_musicHeapOps.getAllocatorFn());
 		if (m_decoded == NULL)
 			return -1;
 
@@ -411,7 +411,7 @@ int32_t Id3Frame::DecodeComm()
 
 	if (encFlags == 0x12) {
 		uint32_t copyLen = m_size - textOff;
-		m_decoded = (char *)ScePafStdc_3CF19248(copyLen + 1, g_mp3HeapOps.getAllocatorFn());
+		m_decoded = (char *)ScePafStdc_3CF19248(copyLen + 1, g_musicHeapOps.getAllocatorFn());
 		if (m_decoded == NULL)
 			return -1;
 
@@ -466,7 +466,7 @@ int32_t Id3Frame::DecodeText()
 		if (conv.Utf16ToUtf8(m_data + 1, m_size - 1, hasBom ? 2 : 4, &utf8) != 0)
 			return -1;
 
-		m_decoded = (char *)ScePafStdc_3CF19248(utf8.size() + 1, g_mp3HeapOps.getAllocatorFn());
+		m_decoded = (char *)ScePafStdc_3CF19248(utf8.size() + 1, g_musicHeapOps.getAllocatorFn());
 		if (m_decoded == NULL)
 			return -1;
 
@@ -480,7 +480,7 @@ int32_t Id3Frame::DecodeText()
 		return 0;
 
 	if (m_data[0] == 3) {
-		m_decoded = (char *)ScePafStdc_3CF19248(m_size + 1, g_mp3HeapOps.getAllocatorFn());
+		m_decoded = (char *)ScePafStdc_3CF19248(m_size + 1, g_musicHeapOps.getAllocatorFn());
 		if (m_decoded == NULL)
 			return -1;
 
@@ -859,7 +859,7 @@ int32_t Id3TagParser::Parse(uint8_t *hdr10, BufferedFileReader *reader, int64_t 
 			   (uint32_t)(hdr10[9] & 0x7F);
 	m_frameOffset = 10;
 
-	uint8_t *buf = (uint8_t *)ScePafStdc_3CF19248(tagSize, g_mp3HeapOps.getAllocatorFn());
+	uint8_t *buf = (uint8_t *)ScePafStdc_3CF19248(tagSize, g_musicHeapOps.getAllocatorFn());
 	if (buf == NULL)
 		return 11;
 

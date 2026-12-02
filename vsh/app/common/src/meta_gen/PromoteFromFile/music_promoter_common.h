@@ -12,9 +12,25 @@
 #include <file/bufferedfile.h>
 #include <buffer/buffer.h>
 #include <common/shared_ptr.h>
+#include <memory/heap_allocator.h>
 #include "../MDGenerator/md_generator.h"
 
+extern "C" {
+void *ScePafStdc_3CF19248(size_t size, paf::memory::HeapAllocator *allocator);
+paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);
+}
+
 namespace metagen {
+
+struct MusicHeapOps {
+	void *(*mallocFn)(size_t size);
+	void (*freeFn)(void *ptr);
+	size_t (*getFreeSizeFn)(void);
+	paf::memory::HeapAllocator *(*getAllocatorFn)(void);
+};
+
+extern MusicHeapOps g_musicHeapOps;
+MusicHeapOps * __attribute__((noinline)) InitMusicHeap(paf::memory::HeapAllocator *allocator);
 
 /* Metadata collected by an audio format parser (328 bytes) */
 struct MusicMetadata {

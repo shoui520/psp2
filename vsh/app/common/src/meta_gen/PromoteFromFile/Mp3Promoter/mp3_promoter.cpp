@@ -26,41 +26,6 @@ static const int32_t s_mpegSampleRates[9] = {
 	11025, 12000, 8000
 };
 
-static paf::memory::HeapAllocator *s_mp3Heap = NULL;
-Mp3HeapOps g_mp3HeapOps;
-
-static void *Mp3HeapMalloc(size_t size)
-{
-	return s_mp3Heap->sce_paf_malloc(size);
-}
-
-static void Mp3HeapFree(void *ptr)
-{
-	s_mp3Heap->sce_paf_free(ptr);
-}
-
-static size_t Mp3HeapGetFreeSize(void)
-{
-	return s_mp3Heap->GetFreeSize();
-}
-
-static paf::memory::HeapAllocator *Mp3HeapGetAllocator(void)
-{
-	return s_mp3Heap;
-}
-
-Mp3HeapOps *InitMp3Heap(paf::memory::HeapAllocator *allocator)
-{
-	if (allocator == NULL)
-		allocator = GetGlobalHeapAllocator();
-	s_mp3Heap = allocator;
-	g_mp3HeapOps.mallocFn = &Mp3HeapMalloc;
-	g_mp3HeapOps.freeFn = &Mp3HeapFree;
-	g_mp3HeapOps.getFreeSizeFn = &Mp3HeapGetFreeSize;
-	g_mp3HeapOps.getAllocatorFn = &Mp3HeapGetAllocator;
-	return &g_mp3HeapOps;
-}
-
 Mp3Promoter::Mp3Promoter()
 	: m_meta()
 {
@@ -263,7 +228,7 @@ int32_t Mp3Promoter::DecodeId3v1Field(const char *src, size_t len, paf::string *
 		--trimmedLen;
 	}
 
-	char *buf = (char *)ScePafStdc_3CF19248(trimmedLen + 1, g_mp3HeapOps.getAllocatorFn());
+	char *buf = (char *)ScePafStdc_3CF19248(trimmedLen + 1, g_musicHeapOps.getAllocatorFn());
 	if (buf != NULL) {
 		sce_paf_memcpy(buf, src, trimmedLen);
 		buf[trimmedLen] = 0;
@@ -430,7 +395,7 @@ static metagen::MusicModuleLoader g_moduleLoader;
 extern "C" int Mp3PromoterInit(metagen::DbContext *dbCtx, metagen::PromoterFileContext *fileCtx)
 {
 	(void)dbCtx;
-	metagen::InitMp3Heap(reinterpret_cast<paf::memory::HeapAllocator *>((uintptr_t)fileCtx->extraFlags));
+	metagen::InitMusicHeap(reinterpret_cast<paf::memory::HeapAllocator *>((uintptr_t)fileCtx->extraFlags));
 	return 0;
 }
 
