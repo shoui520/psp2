@@ -9,19 +9,19 @@ SceMetaGen:
       version: 1
       nid: 0xCC2DBE5E
       functions:
-        - SceMetaGen_4073187B: 0x4073187B
-        - SceMetaGen_41ABAEA8: 0x41ABAEA8
-        - SceMetaGen_41B8717E: 0x41B8717E
-        - SceMetaGen_46BA9D91: 0x46BA9D91
-        - SceMetaGen_4F9650DF: 0x4F9650DF
-        - SceMetaGen_56767166: 0x56767166
-        - SceMetaGen_6AE7DE4F: 0x6AE7DE4F
-        - SceMetaGen_6B45E30A: 0x6B45E30A
-        - SceMetaGen_70010A01: 0x70010A01
-        - SceMetaGen_755349FC: 0x755349FC
-        - SceMetaGen_7D7CACEC: 0x7D7CACEC
-        - SceMetaGen_8A90EFAF: 0x8A90EFAF
-        - SceMetaGen_98394E0B: 0x98394E0B
-        - SceMetaGen_C1ED4B52: 0xC1ED4B52
-        - SceMetaGen_D5505BA6: 0xD5505BA6
-        - SceMetaGen_EA1DFDCC: 0xEA1DFDCC
+        - _ZN7metagen11MDGenerator15UnloadPromotersEv: 0x4073187B
+        - _ZN7metagen11MDGenerator19RollbackTransactionEPNS_7SessionE: 0x41ABAEA8
+        - _ZN7metagen11MDGenerator11GenerateDirEPNS_7SessionEPKNS_16GenerateDirParamE: 0x41B8717E
+        - _ZN7metagen11MDGeneratorC1Ei: 0x46BA9D91
+        - _ZN7metagen11MDGenerator17CommitTransactionEPNS_7SessionE: 0x4F9650DF
+        - _ZN7metagen11MDGenerator10ResetStateEv: 0x56767166
+        - _ZN7metagen11MDGenerator14GenerateByNameEPNS_7SessionEPKNS_19GenerateByNameParamE: 0x6AE7DE4F
+        - _ZN7metagen11MDGenerator11IsSupportedEPNS_7SessionERKN3paf12basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEEj: 0x6B45E30A
+        - _ZN7metagen11MDGenerator8SetStateEi: 0x70010A01
+        - _ZN7metagen11MDGenerator16BeginTransactionEPNS_7SessionEi: 0x755349FC
+        - _ZN7metagen11MDGenerator12GenerateFileEPNS_7SessionEPKNS_17GenerateFileParamE: 0x7D7CACEC
+        - _ZN7metagen11MDGenerator10CountFilesEPNS_7SessionEPKciPjj: 0x8A90EFAF
+        - _ZN7metagen11MDGenerator13CreateSessionEPKNS_17DbConnectionParamEPKNS_13SessionConfigEPPNS_7SessionEb: 0x98394E0B
+        - _ZN7metagen11MDGenerator14DestroySessionEPNS_7SessionEb: 0xC1ED4B52
+        - _ZN7metagen11MDGeneratorD1Ev: 0xD5505BA6
+        - _ZN7metagen11MDGeneratorD2Ev: 0xEA1DFDCC
