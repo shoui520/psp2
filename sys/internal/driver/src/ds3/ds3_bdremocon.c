@@ -19,6 +19,7 @@
 #include <usbserv/usbserv.h>
 #include <display/display.h>
 #include <string.h>
+#include <bt/bt.h>
 
 
 static Ds3BdRemocon ds3BdRemocon;
@@ -76,7 +77,7 @@ int ds3BdRemoconCallback(int notifyId, int notifyCount, int notifyArg, void *use
 	do {
 		do {
 			count = SceBtForDriver_5ABB9A9D(events, 2);
-		} while (count == (int)0x802f0c04);
+		} while (count == SCE_BT_ERROR_CB_OVERFLOW);
 		if (count <= 0)
 			break;
 		for (event = events; event < events + count; event++) {

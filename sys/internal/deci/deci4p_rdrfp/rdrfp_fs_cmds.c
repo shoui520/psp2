@@ -9,6 +9,9 @@
 #include <deci4p_drfp/deci4p_fs.h>
 #include <threadmgr/threadmgr.h>
 #include "rdrfp.h"
+#include <acmgr/acmgr.h>
+#include <appmgr/appmgr.h>
+#include <sceerror.h>
 
 /* host errors: 0x12000 + the errno */
 #define RDRFP_ERROR(errno)		(0x12000 + (errno))
@@ -101,44 +104,44 @@ static __attribute__((noinline)) int rdrfpConvertErrorCode(int error)
 	switch (error) {
 	case 0:
 		return 0;
-	case 0x80010001:			/* EPERM */
-	case 0x8001000d:			/* EACCES */
-	case 0x800f090d:
+	case SCE_ERROR_ERRNO_EPERM:			/* EPERM */
+	case SCE_ERROR_ERRNO_EACCES:			/* EACCES */
+	case SCE_SBL_ACMGR_ERROR_ACCESS_DENIED:
 		return RDRFP_ERROR(13);
-	case 0x80010002:			/* ENOENT */
-	case 0x80010013:			/* ENODEV */
+	case SCE_ERROR_ERRNO_ENOENT:			/* ENOENT */
+	case SCE_ERROR_ERRNO_ENODEV:			/* ENODEV */
 		return RDRFP_ERROR(2);
-	case 0x80010005:
+	case SCE_ERROR_ERRNO_EIO:
 		return RDRFP_ERROR(5);
-	case 0x80010009:
+	case SCE_ERROR_ERRNO_EBADF:
 		return RDRFP_ERROR(9);
-	case 0x8001000c:
+	case SCE_ERROR_ERRNO_ENOMEM:
 		return RDRFP_ERROR(12);
-	case 0x80010010:
-	case 0x80800003:
+	case SCE_ERROR_ERRNO_EBUSY:
+	case APPMGR_ERROR_ALREADY_MOUNTED:
 		return RDRFP_ERROR(16);
-	case 0x80010011:
-	case 0x80010078:
+	case SCE_ERROR_ERRNO_EEXIST:
+	case SCE_ERROR_ERRNO_EALREADY:
 		return RDRFP_ERROR(17);
-	case 0x80010014:
+	case SCE_ERROR_ERRNO_ENOTDIR:
 		return RDRFP_ERROR(20);
-	case 0x80010015:
+	case SCE_ERROR_ERRNO_EISDIR:
 		return RDRFP_ERROR(21);
-	case 0x80010016:
+	case SCE_ERROR_ERRNO_EINVAL:
 		return RDRFP_ERROR(22);
-	case 0x80010018:
+	case SCE_ERROR_ERRNO_EMFILE:
 		return RDRFP_ERROR(24);
-	case 0x8001001c:
+	case SCE_ERROR_ERRNO_ENOSPC:
 		return RDRFP_ERROR(28);
-	case 0x8001001e:
+	case SCE_ERROR_ERRNO_EROFS:
 		return RDRFP_ERROR(30);
-	case 0x8001005a:
+	case SCE_ERROR_ERRNO_ENOTEMPTY:
 		return RDRFP_ERROR(39);
-	case 0x8001005b:
+	case SCE_ERROR_ERRNO_ENAMETOOLONG:
 		return RDRFP_ERROR(36);
-	case 0x80800006:
+	case APPMGR_ERROR_PASSCODE_MISMATCH:
 		return RDRFP_ERROR(0x80);
-	case 0x80010086:
+	case SCE_ERROR_ERRNO_ENOTSUP:
 		return RDRFP_ERROR_UNKNOWN;
 	default:
 		SCE_DBG_PRINTF_WITH_INFO(0xf, 293, "RDRFP: unknown error code 0x%x\n", error);

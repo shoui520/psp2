@@ -672,17 +672,17 @@ done:
 		return tsmpSettingAck();
 
 	switch (ret) {
-	case 0x800d0008:
-	case 0x800d0009:
-	case 0x800d000a:
-	case 0x800d000b:
-	case 0x800d000c:
-	case 0x800d0014:
-	case 0x800d0015:
-	case 0x800d0017:
+	case SCE_REGMGR_ERROR_PATH_TOO_LONG:
+	case SCE_REGMGR_ERROR_BAD_PATH:
+	case SCE_REGMGR_ERROR_BAD_CATEGORY:
+	case SCE_REGMGR_ERROR_BAD_TYPE:
+	case SCE_REGMGR_ERROR_BAD_SIZE:
+	case SCE_REGMGR_ERROR_BAD_NAME:
+	case SCE_REGMGR_ERROR_NO_ACCESS:
+	case SCE_REGMGR_ERROR_OUT_OF_RANGE:
 		result = TSMP_RESULT_REG_NOT_FOUND;
 		break;
-	case 0x800d001f:
+	case SCE_REGMGR_ERROR_PERMISSION_DENIED:
 		result = TSMP_RESULT_REG_DENIED;
 		break;
 	default:
@@ -723,7 +723,7 @@ TSMP_INLINE int tsmpGetSettingUIFile(const TsmpHeader *pkt, SceSize size)
 	ret = SceRegMgrForDebugger_46AC0CCB(1, &write);
 	result = TSMP_RESULT_OK;
 	if (ret < 0)
-		result = ret == (int)0x800d001f ? TSMP_RESULT_REG_DENIED : TSMP_RESULT_FAILED;
+		result = ret == SCE_REGMGR_ERROR_PERMISSION_DENIED ? TSMP_RESULT_REG_DENIED : TSMP_RESULT_FAILED;
 
 	reply = tsmpAllocSendBuf();
 	if (reply == NULL)
@@ -824,13 +824,13 @@ TSMP_INLINE int tsmpUpdateActivation(const TsmpHeader *pkt, SceSize size)
 
 	expire = 0;
 	if (body[0] >= 2 && (ret = sceSblLicMgrActivateDevkit((const char *)&body[1])) < 0) {
-		if (ret == (int)0x800f1302)
+		if (ret == SCE_SBL_ERROR_LICMGR_EXPIRED)
 			result = TSMP_RESULT_ACT_EXPIRED;
-		else if (ret == (int)0x800f1324 || ret == (int)0x800f1327)
+		else if (ret == SCE_SBL_ERROR_LICMGR_BAD_MAGIC || ret == SCE_SBL_ERROR_LICMGR_BAD_HASH)
 			result = TSMP_RESULT_ACT_UNSUPPORTED;
-		else if (ret == (int)0x800f1305)
+		else if (ret == SCE_SBL_ERROR_LICMGR_BAD_DATA)
 			result = TSMP_RESULT_ACT_BAD_DATA;
-		else if (ret == (int)0x800f1311)
+		else if (ret == SCE_SBL_ERROR_LICMGR_INVALID)
 			result = TSMP_RESULT_ACT_INVALID;
 		else
 			result = TSMP_RESULT_FAILED;
@@ -838,11 +838,11 @@ TSMP_INLINE int tsmpUpdateActivation(const TsmpHeader *pkt, SceSize size)
 		ret = sceSblLicMgrGetExpireDate(&expire, 1);
 		result = TSMP_RESULT_OK;
 		if (ret < 0) {
-			if (ret == (int)0x800f1302)
+			if (ret == SCE_SBL_ERROR_LICMGR_EXPIRED)
 				result = TSMP_RESULT_ACT_EXPIRED;
-			else if (ret == (int)0x800f1324 || ret == (int)0x800f1327)
+			else if (ret == SCE_SBL_ERROR_LICMGR_BAD_MAGIC || ret == SCE_SBL_ERROR_LICMGR_BAD_HASH)
 				result = TSMP_RESULT_ACT_UNSUPPORTED;
-			else if (ret == (int)0x800f1305)
+			else if (ret == SCE_SBL_ERROR_LICMGR_BAD_DATA)
 				result = TSMP_RESULT_ACT_BAD_DATA;
 			else
 				result = TSMP_RESULT_FAILED;

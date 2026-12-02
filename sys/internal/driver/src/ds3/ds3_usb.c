@@ -93,7 +93,7 @@ int ds3UsbProbe(int deviceId)
 	else if (ds3Usb.devices[3].deviceId == DS3_USB_DEVICE_UNUSED)
 		index = 3;
 	else {
-		SceCtrlForDriver_6E183B9B((int)0x80340101);
+		SceCtrlForDriver_6E183B9B(SCE_CTRL_ERROR_MAX_CONTROLLERS);
 		return -1;
 	}
 	device = &ds3Usb.devices[index];
@@ -1281,7 +1281,7 @@ void ds3UsbInputComplete(int result, int transferred, void *argument)
 			goto ds3Battery;
 		}
 		if (result == -100) {
-			SceCtrlForDriver_6E183B9B((int)0x80340101);
+			SceCtrlForDriver_6E183B9B(SCE_CTRL_ERROR_MAX_CONTROLLERS);
 			controller->usbState = 4;
 		}
 		deviceId = controller->usbDeviceId;
@@ -1325,7 +1325,7 @@ ds3Battery:
 					controller->deviceAddress);
 				if (result < 0) {
 					if (result == -100) {
-						SceCtrlForDriver_6E183B9B((int)0x80340101);
+						SceCtrlForDriver_6E183B9B(SCE_CTRL_ERROR_MAX_CONTROLLERS);
 						controller->usbState = 4;
 					}
 					return;

@@ -20,6 +20,9 @@
 #include <usbserv/usbserv.h>
 #include <display/display.h>
 #include <string.h>
+#include <bt/bt.h>
+#include <ctrl.h>
+#include <kernel/error.h>
 
 int ds3ReadSensorData(int port, MotionDriverSample *data);
 int ds3GetGyroCalibData(int port, SceMotionDevGyroCalibData *data);
@@ -198,7 +201,7 @@ int ds3GetBatteryInfo(int port, uint8_t *battery)
 	int result, index;
 
 	if (battery == NULL)
-		return (int)0x80340001;
+		return SCE_CTRL_ERROR_INVALID_ARG;
 	result = lockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
 	if (result < 0)
 		return result;
@@ -228,7 +231,7 @@ int ds3GetBatteryInfo(int port, uint8_t *battery)
 		index = 7;
 	else {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
-		return (int)0x80340020;
+		return SCE_CTRL_ERROR_NO_DEVICE;
 	}
 	*battery = ds3State.devices[index].batteryInfo;
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
@@ -250,7 +253,7 @@ int ds3SetActuator(int port, const SceCtrlActuator *state)
 	uint64_t timestamp;
 
 	if (state == NULL)
-		return (int)0x80340001;
+		return SCE_CTRL_ERROR_INVALID_ARG;
 	result = lockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
 	if (result < 0)
 		return result;
@@ -280,7 +283,7 @@ int ds3SetActuator(int port, const SceCtrlActuator *state)
 		index = 7;
 	else {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
-		return (int)0x80340020;
+		return SCE_CTRL_ERROR_NO_DEVICE;
 	}
 	device = &ds3State.devices[index];
 	if (device->idProduct == 0x0268)
@@ -331,7 +334,7 @@ int ds3DisconnectController(int port)
 		index = 7;
 	else {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
-		return (int)0x80340020;
+		return SCE_CTRL_ERROR_NO_DEVICE;
 	}
 	ds3State.devices[index].pendingWork = 8;
 	sceKernelSetEventFlag(ds3State.workEvent, 1);
@@ -372,7 +375,7 @@ int ds3SetAuxiliaryMotor(int port, int level)
 		index = 7;
 	else {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&ds3State.lock, intr);
-		return (int)0x80340020;
+		return SCE_CTRL_ERROR_NO_DEVICE;
 	}
 	device = &ds3State.devices[index];
 	if ((unsigned int)device->auxiliaryMotorReport - 6 <= 1) {
@@ -684,7 +687,7 @@ int ds3ResetLightbar(int port)
 	uint8_t pendingWork;
 
 	if ((unsigned int)port - 1u > 3)
-		return (int)0x80340001;
+		return SCE_CTRL_ERROR_INVALID_ARG;
 	result = lockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
 	if (result < 0)
 		return result;
@@ -781,7 +784,7 @@ int ds3SetLightbar(int port, uint8_t red, uint8_t green, uint8_t blue)
 	uint8_t pendingWork;
 
 	if ((unsigned int)port - 1u > 3)
-		return (int)0x80340001;
+		return SCE_CTRL_ERROR_INVALID_ARG;
 	result = lockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
 	if (result < 0)
 		return result;
@@ -948,7 +951,7 @@ int ds3SwapPorts(int port, int destinationPort)
 			ds3SignalPortChange();
 		}
 	} else {
-		result = (int)0x80340020;
+		result = SCE_CTRL_ERROR_NO_DEVICE;
 	}
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
 	return result;
@@ -1691,7 +1694,7 @@ int ds3SysEventHandler(int resume, int eventId, void *args, void *opt)
 	sceKernelClearEventFlag(ds3State.workEvent, ~8U);
 	sceKernelSetEventFlag(ds3State.workEvent, 2);
 	result = sceKernelWaitEventFlag(ds3State.workEvent, 8, 5, NULL, &timeout);
-	if (result == (int)0x80028005) {
+	if (result == SCE_KERNEL_ERROR_WAIT_TIMEOUT) {
 		result = lockFastMutex((SceKernelFastMutex *)&ds3State.registrationMutex);
 		if (result < 0)
 			return result;
@@ -2306,7 +2309,7 @@ int _sceDs3BtCb(int notifyId, int notifyCount, int notifyArg, void *userData)
 readEvents:
 	do {
 		count = SceBtForDriver_5ABB9A9D(events, 2);
-	} while (count == (int)0x802f0c04);
+	} while (count == SCE_BT_ERROR_CB_OVERFLOW);
 	if (count <= 0)
 		goto unlock;
 	for (eventIndex = 0; eventIndex < count; eventIndex++) {
@@ -2413,7 +2416,7 @@ unlockRegistration:
 rejectConnection:
 			if (result != -101) {
 				if (result == -100)
-					SceCtrlForDriver_6E183B9B((int)0x80340101);
+					SceCtrlForDriver_6E183B9B(SCE_CTRL_ERROR_MAX_CONTROLLERS);
 				SceBtForDriver_50710281(event->mac0, event->mac1);
 			}
 			break;
@@ -3662,7 +3665,7 @@ int ds3QueueLedState(int port, const Ds3LedState *state)
 	int index, result;
 
 	if (state == NULL)
-		return (int)0x80340001;
+		return SCE_CTRL_ERROR_INVALID_ARG;
 	result = lockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
 	if (result < 0)
 		return result;
@@ -3692,7 +3695,7 @@ int ds3QueueLedState(int port, const Ds3LedState *state)
 		index = 7;
 	else {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
-		return (int)0x80340020;
+		return SCE_CTRL_ERROR_NO_DEVICE;
 	}
 	device = &ds3State.devices[index];
 	device->ledState = *state;
@@ -3710,7 +3713,7 @@ int ds3QueueLightbarState(int port, const Ds3LedState *state)
 	int index, processIndex, result;
 
 	if (state == NULL)
-		return (int)0x80340001;
+		return SCE_CTRL_ERROR_INVALID_ARG;
 	result = lockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
 	if (result < 0)
 		return result;
@@ -3740,7 +3743,7 @@ int ds3QueueLightbarState(int port, const Ds3LedState *state)
 		index = 7;
 	else {
 		sceKernelUnlockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
-		return (int)0x80340020;
+		return SCE_CTRL_ERROR_NO_DEVICE;
 	}
 	device = &ds3State.devices[index];
 	if (device->idProduct != 0x05C4)

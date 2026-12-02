@@ -9,6 +9,7 @@
 #include <string.h>
 #include <sysmem/sysclib.h>
 #include <stdio.h>
+#include <sceerror.h>
 
 typedef struct CoredumpCancelContext {
 	int requestId;
@@ -365,10 +366,10 @@ int _getExitFlag(SceSize processedSize)
 
 	SCE_DBG_ASSERT_FUNC(1, 2297, "_getExitFlag");
 	if (oalMutexLock(generatorMutexId) != 0)
-		return (int)0x8001008c;
+		return SCE_ERROR_ERRNO_ECANCELED;
 	exitFlag = shutdownRequested;
 	if (oalMutexUnlock(generatorMutexId) != 0 || exitFlag != 0)
-		return (int)0x8001008c;
+		return SCE_ERROR_ERRNO_ECANCELED;
 	SCE_DBG_ASSERT_FUNC(1, 2257, "_getCancelFlag");
 	result = oalMutexLock(generatorMutexId);
 	if (result != 0)
@@ -378,7 +379,7 @@ int _getExitFlag(SceSize processedSize)
 	if (result != 0)
 		return result;
 	if (exitFlag != 0)
-		return (int)0x8001008c;
+		return SCE_ERROR_ERRNO_ECANCELED;
 	callback = progressCallback;
 	if (callback != NULL && cancelRequested != 1 && progressEnabled != 0) {
 		total = corefileLayout.totalFileSize;
@@ -573,11 +574,11 @@ int _coredumpHandlerEntry(SceSize argSize, void *argp)
 		if (kind > 1) {
 			if (kind == 2)
 				break;
-			result = (int)0x80010016;
+			result = SCE_ERROR_ERRNO_EINVAL;
 			goto restorePriority;
 		}
 		if (memoryFailed != 0) {
-			result = (int)0x8001000c;
+			result = SCE_ERROR_ERRNO_ENOMEM;
 			goto restorePriority;
 		}
 		coredumpRun.pid = event.pid;
@@ -599,7 +600,7 @@ int _coredumpHandlerEntry(SceSize argSize, void *argp)
 		if (result != 0)
 			goto restorePriority;
 		if (event.canceled != 0) {
-			result = (int)0x8001008c;
+			result = SCE_ERROR_ERRNO_ECANCELED;
 			goto restorePriority;
 		}
 		result = memMgrInit();
@@ -668,12 +669,12 @@ endDump:
 		}
 		pathSize = strnlen(corefilePath, sizeof(corefilePath));
 		if (pathSize <= 3) {
-			result = (int)0x80010016;
+			result = SCE_ERROR_ERRNO_EINVAL;
 			goto finalMemory;
 		}
 		finalPath = memMgrLocalAlloc(pathSize - 3);
 		if (finalPath == NULL) {
-			result = (int)0x8001000c;
+			result = SCE_ERROR_ERRNO_ENOMEM;
 			goto finalMemory;
 		}
 		memset(finalPath, 0, pathSize - 3);
@@ -718,7 +719,7 @@ finishEvent:
 		removeEncryptedScreenshot();
 		coredumpMemoryInit();
 		completionCallback = event.completionCallback;
-		if (finalResult == (int)0x8001008c)
+		if (finalResult == SCE_ERROR_ERRNO_ECANCELED)
 			SCE_PRINTF_WITH_INFO(15, 1017, "[coredump] canceled\n");
 		else if (finalResult == 0)
 			SCE_PRINTF_WITH_INFO(15, 1019, "[coredump] done\n");
@@ -823,7 +824,7 @@ int generatorCancel(int requestId)
 		result = oalEventQueueEachElem(&generatorEventQueue,
 			cancelQueuedRequest, &context);
 		if (result == 0 && context.numCanceled == 0)
-			result = (int)0x80010016;
+			result = SCE_ERROR_ERRNO_EINVAL;
 	}
 	unlockResult = oalMutexUnlock(generatorMutexId);
 	if (unlockResult != 0)
@@ -872,7 +873,7 @@ int openDumpFileAtDestination(SceUID *fd, const char *filename, char *path)
 		return oalFileOpen(path, fd);
 	} else if (triggerDataType != 2) {
 		if (triggerDataType != 10)
-			return (int)0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		triggerDataSize = coredumpRun.trigger.triggerDataSize;
 		triggerData = coredumpRun.trigger.triggerData;
 		destination = path + 6;

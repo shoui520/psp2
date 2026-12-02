@@ -4,6 +4,7 @@
 #include <fw.h>
 #include <sysmem/debug.h>
 #include <string.h>
+#include <sceerror.h>
 
 static const unsigned char writerPadding[8] = { 0 };
 
@@ -14,7 +15,7 @@ int writerInit(Writer *writer, SceSize bufferSize)
 	writer->bufferedSize = 0;
 	writer->buffer = memMgrAlloc(bufferSize);
 	if (writer->buffer == NULL)
-		return (int)0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	memset(writer->buffer, 0, writer->bufferSize);
 	return 0;
 }

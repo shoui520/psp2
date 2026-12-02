@@ -199,7 +199,7 @@ int SceCodecForDriver_8932F886(SceUInt32 volume)
 	int ret;
 
 	if (volume >= 31)
-		return 0x80261000;
+		return SCE_CODEC_ERROR_INVALID_PARAM;
 	ret = lockFastMutex(&s_codec.mutex);
 	if (ret < 0)
 		return ret;
@@ -230,7 +230,7 @@ int SceCodecForDriver_C1DB7BAF(unsigned int mode)
 	if (ret < 0)
 		return ret;
 	if (mode >= 3) {
-		ret = 0x80261000;
+		ret = SCE_CODEC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	ret = setRouting(0, 0, -1, 1);
@@ -312,7 +312,7 @@ int SceCodecForDriver_CF398D8A(void)
 			return (ret >> 1) & 1;
 		sceKernelDelayThread(10000);
 	}
-	return 0x80261001;
+	return SCE_CODEC_ERROR_INVALID_VOLUME;
 }
 
 int SceCodecForDriver_E483B663(int enable)

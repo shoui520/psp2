@@ -10,6 +10,7 @@
 #include <sysmem/debug.h>
 #include "writer_internal.h"
 #include "seg_internal.h"
+#include <sceerror.h>
 
 typedef struct PreReadSegsWriter {
 	Writer writer;
@@ -146,14 +147,14 @@ static int _setDestOffset(Writer *writer, SceOff offset)
 {
 	SCE_DBG_ASSERT(writer != NULL, 255);
 	(void)offset;
-	return (int)0x80010086;
+	return SCE_ERROR_ERRNO_ENOTSUP;
 }
 
 static int _getDestOffset(Writer *writer, SceOff *offset)
 {
 	SCE_DBG_ASSERT(writer != NULL, 270);
 	(void)offset;
-	return (int)0x80010086;
+	return SCE_ERROR_ERRNO_ENOTSUP;
 }
 
 #if FW_DEBUG && FW_IS_400

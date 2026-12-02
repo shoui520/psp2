@@ -417,7 +417,7 @@ int sceAudioOutSetCompress(int port, unsigned int mode)
 		goto out;
 	}
 	if (mode > 1) {
-		result = (int)0x80260220;
+		result = SCE_AUDIO_ERROR_INVALID_MODE;
 		goto out;
 	}
 	result = sceKernelWaitEventFlag(audioEventFlag, 16, 5, NULL, NULL);
@@ -425,7 +425,7 @@ int sceAudioOutSetCompress(int port, unsigned int mode)
 		goto out;
 	storage = SceProcessmgrForDriver_EE694840(audioStorageKey);
 	if (storage == NULL) {
-		result = (int)0x80260230;
+		result = SCE_AUDIO_ERROR_NO_STORAGE;
 		goto unlock;
 	}
 	direct = &storage->direct[index];
@@ -671,7 +671,7 @@ int sceAudioOutOpenPort(int type, int len, int freq, int mode)
 		goto out;
 	storage = SceProcessmgrForDriver_EE694840(audioStorageKey);
 	if (storage == NULL) {
-		result = (int)0x80260230;
+		result = SCE_AUDIO_ERROR_NO_STORAGE;
 		goto unlock;
 	}
 	switch (type) {
@@ -845,7 +845,7 @@ int sceAudioOutOpenExtPort(int len, int mode)
 		goto out;
 	storage = SceProcessmgrForDriver_EE694840(audioStorageKey);
 	if (storage == NULL) {
-		result = (int)0x80260230;
+		result = SCE_AUDIO_ERROR_NO_STORAGE;
 		goto unlock;
 	}
 	sceKernelWaitEventFlag(audioEventFlag, 32, 5, NULL, NULL);
@@ -898,7 +898,7 @@ int sceAudioOutReleasePort(int port)
 		goto out;
 	storage = SceProcessmgrForDriver_EE694840(audioStorageKey);
 	if (storage == NULL) {
-		result = (int)0x80260230;
+		result = SCE_AUDIO_ERROR_NO_STORAGE;
 		goto unlock;
 	}
 	if (type == 1 || type == 2) {
@@ -1030,7 +1030,7 @@ int _audioSetptrMain(int port, const void *buf)
 	storage = SceProcessmgrForDriver_EE694840(audioStorageKey);
 	sceKernelSetEventFlag(audioEventFlag, 16);
 	if (storage == NULL) {
-		result = (int)0x80260230;
+		result = SCE_AUDIO_ERROR_NO_STORAGE;
 		goto out;
 	}
 	if (type == 0) {
@@ -1309,7 +1309,7 @@ int sceAudioOutSetVolume(int port, int ch, int *vol)
 		goto out;
 	storage = SceProcessmgrForDriver_EE694840(audioStorageKey);
 	if (storage == NULL) {
-		result = (int)0x80260230;
+		result = SCE_AUDIO_ERROR_NO_STORAGE;
 		goto unlock;
 	}
 	result = sceKernelCopyFromUser(volume, vol, sizeof(volume));
@@ -1399,7 +1399,7 @@ int sceAudioOutSetConfig(int port, int len, int freq, int mode)
 		goto out;
 	storage = SceProcessmgrForDriver_EE694840(audioStorageKey);
 	if (storage == NULL) {
-		result = (int)0x80260230;
+		result = SCE_AUDIO_ERROR_NO_STORAGE;
 		goto unlock;
 	}
 	if (type != 0) {
@@ -1504,7 +1504,7 @@ int sceAudioOutGetAdopt(int type)
 
 	storage = SceProcessmgrForDriver_EE694840(audioStorageKey);
 	if (storage == NULL) {
-		result = (int)0x80260230;
+		result = SCE_AUDIO_ERROR_NO_STORAGE;
 		goto out;
 	}
 	switch (type) {
@@ -1555,7 +1555,7 @@ int sceAudioOutGetConfig(int port, int type)
 
 	storage = SceProcessmgrForDriver_EE694840(audioStorageKey);
 	if (storage == NULL) {
-		result = (int)0x80260230;
+		result = SCE_AUDIO_ERROR_NO_STORAGE;
 		goto out;
 	}
 	if (portType != 0) {
@@ -1630,7 +1630,7 @@ int sceAudioOutGetRestSample(int port)
 
 	storage = SceProcessmgrForDriver_EE694840(audioStorageKey);
 	if (storage == NULL) {
-		result = (int)0x80260230;
+		result = SCE_AUDIO_ERROR_NO_STORAGE;
 		goto out;
 	}
 	if (type != 0) {
@@ -1928,7 +1928,7 @@ int audioProcessDirectPort(AudioDirectPort *port, int16_t *output,
 	if (port->alcMode != 0) {
 		result = audioProcessAlc(&audioAlc, input, output, sampleCount);
 		if (result < 0)
-			return (int)(0x80260211U - (unsigned int)result);
+			return (int)(SCE_AUDIO_ERROR_IN_CONV_BASE - (unsigned int)result);
 		samples = output;
 	}
 	setting = port->equalizer;
@@ -1947,7 +1947,7 @@ int audioProcessDirectPort(AudioDirectPort *port, int16_t *output,
 				       sampleCount);
 	if (result >= 0)
 		return 0;
-	return (int)(0x80260219U - (unsigned int)result);
+	return (int)(SCE_AUDIO_ERROR_OUT_CONV_BASE - (unsigned int)result);
 }
 
 int sceAudioOutSetAlcMode(int mode)
@@ -1958,7 +1958,7 @@ int sceAudioOutSetAlcMode(int mode)
 		return SCE_AUDIO_OUT_ERROR_INVALID_FX_TYPE;
 	storage = SceProcessmgrForDriver_EE694840(audioStorageKey);
 	if (storage == NULL)
-		return (int)0x80260230;
+		return SCE_AUDIO_ERROR_NO_STORAGE;
 	storage->direct[0].alcMode = mode;
 	return 0;
 }
@@ -1989,7 +1989,7 @@ int sceAudioOutSetEffectType(int type)
 	}
 	storage = SceProcessmgrForDriver_EE694840(audioStorageKey);
 	if (storage == NULL)
-		return (int)0x80260230;
+		return SCE_AUDIO_ERROR_NO_STORAGE;
 	storage->direct[0].equalizer = equalizer;
 	return 0;
 }

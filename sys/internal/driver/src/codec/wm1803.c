@@ -155,11 +155,11 @@ static int setVolume(unsigned int volume)
 	int value, ret, curve;
 
 	if (volume > 30)
-		return 0x80261000;
+		return SCE_CODEC_ERROR_INVALID_PARAM;
 	curve = s_codec.hardware & 1 ? 0 : ((s_codec.flags & 0x1c) == 8 ? 2 : 0);
 	value = 121 - s_curves[curve][volume];
 	if (value >= 128)
-		return 0x80261001;
+		return SCE_CODEC_ERROR_INVALID_VOLUME;
 	ret = lockFastMutex(&s_codec.mutex);
 	if (ret < 0)
 		return ret;
@@ -454,12 +454,12 @@ static int setMode(int mode)
 	int ret, special;
 
 	if (mode >= 3)
-		return 0x80261000;
+		return SCE_CODEC_ERROR_INVALID_PARAM;
 	ret = lockFastMutex(&s_codec.mutex);
 	if (ret < 0)
 		return ret;
 	if (mode < 0) {
-		ret = mode == -1 ? writeScript(s_defaultMode) : (int)0x80261000;
+		ret = mode == -1 ? writeScript(s_defaultMode) : SCE_CODEC_ERROR_INVALID_PARAM;
 	} else {
 		ret = configureRoutes(0, 0, 0, mode + 0x80, 1);
 		if (ret >= 0) {

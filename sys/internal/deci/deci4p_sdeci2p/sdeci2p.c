@@ -172,11 +172,11 @@ static int eventReadWhenStopped(Sdeci2pContext *ctx, SceSize size)
 
 	if (size <= sizeof(SceDeci4pHeader) || size > ch->size) {
 		SDECI2P_PRINTF(0xf, 801, "packet size error 0x%x\n", size);
-		return 0x80090006;
+		return SDFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	if (ch->flags & SDECI2P_CH_FULL) {
 		SDECI2P_PRINTF(0, 808, "[SDECI2P] NOSPACE\n");
-		return 0x8009000b;
+		return SDFMGR_ERROR_QUEUE_FULL;
 	}
 	if (!(ch->flags & SDECI2P_CH_HDR)) {
 		ret = sceSDfMgrExRecv(ctx->handle, &ch->hdr, sizeof(ch->hdr));
@@ -203,12 +203,12 @@ static inline int eventReadWhenRunning(Sdeci2pContext *ctx, SceSize size)
 
 	if (size <= sizeof(SceDeci4pHeader) || size > ch->size) {
 		SDECI2P_PRINTF(0xf, 745, "packet size error 0x%x\n", size);
-		return 0x80090006;
+		return SDFMGR_ERROR_BUFFER_TOO_SMALL;
 	}
 	if (ch->flags & SDECI2P_CH_FULL) {
 		SDECI2P_PRINTF(0, 752, "[SDECI2P] NOSPACE\n");
 		eventReadWhenStopped(ctx, size);
-		return 0x8009000b;
+		return SDFMGR_ERROR_QUEUE_FULL;
 	}
 	if (!(ch->flags & SDECI2P_CH_HDR)) {
 		ret = sceSDfMgrExRecv(ctx->handle, &ch->hdr, sizeof(ch->hdr));
@@ -337,7 +337,7 @@ static void sdeci2pHandler(int event, void *arg, void *data)
 				return;
 			}
 		}
-		ret = 0x80090001;
+		ret = SDFMGR_ERROR_INVALID_ARGUMENT;
 		break;
 	case 6:
 		return;

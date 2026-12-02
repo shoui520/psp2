@@ -20,6 +20,7 @@
 #include <modulemgr/modulemgr_control.h>
 #include <pamgr/coresight_regs.h>
 #include <modulemgr/modulemgr.h>
+#include <deci4p_sdfmgr/sdfmgr.h>
 
 SdfMgrState s_sdfMgrState;
 
@@ -1108,14 +1109,14 @@ int sceSDfMgrIf2MgrEvent(SdfMgrTransport *transport, int event,
 							"_deliverRecvPacket"),
 					"invalid destination (0x%04x)\n", destination);
 #endif
-				return (int)0x8009000c;
+				return SDFMGR_ERROR_BAD_HEADER;
 			}
 			for (index = 0; index < 8; index++)
 				if (cpu->protocols[index].registration.protocol == protocol)
 					break;
 			if (index == 8) {
 				dcmpSendError(_getPdCB(0), 2, &transport->receiveHeader);
-				return (int)0x8009000e;
+				return SDFMGR_ERROR_UNKNOWN_PROTOCOL;
 			}
 			transport->receiveProtocol = &cpu->protocols[index];
 			result = transport->operations.beginReceive(transport);
@@ -1231,11 +1232,11 @@ __attribute__((noinline)) int sdfMgrQueuePacket(SdfMgrPacketQueue *queue,
 	int result, write, count;
 
 	if (size > 0x100 && !direct)
-		return (int)0x80090001;
+		return SDFMGR_ERROR_INVALID_ARGUMENT;
 	state = sceKernelCpuSuspendIntr();
 	count = queue->count;
 	if (count > 15) {
-		result = (int)0x8009000b;
+		result = SDFMGR_ERROR_QUEUE_FULL;
 		goto out;
 	}
 	if (direct) {
@@ -1291,7 +1292,7 @@ int sceSDfMgrExOpen(SceSDfMgrHandler handler, const SceSDfMgrProtocol *registrat
 			SDFMGR_DEBUG_INFO(630, 0x3c31089b, 0xaefc5866, "sceSDfMgrExOpen"),
 			"invalid argument\n");
 #endif
-		return (int)0x80090001;
+		return SDFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (!registration->protocol) {
 #if FW_DEBUG
@@ -1299,7 +1300,7 @@ int sceSDfMgrExOpen(SceSDfMgrHandler handler, const SceSDfMgrProtocol *registrat
 			SDFMGR_DEBUG_INFO(634, 0xd6748032, 0xaefc5866, "sceSDfMgrExOpen"),
 			"invalid argument\n");
 #endif
-		return (int)0x80090001;
+		return SDFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (registration->size != sizeof(*registration)) {
 #if FW_DEBUG
@@ -1307,7 +1308,7 @@ int sceSDfMgrExOpen(SceSDfMgrHandler handler, const SceSDfMgrProtocol *registrat
 			SDFMGR_DEBUG_INFO(638, 0xf4c8fc85, 0xaefc5866, "sceSDfMgrExOpen"),
 			"invalid argument\n");
 #endif
-		return (int)0x80090001;
+		return SDFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	flags = registration->flags;
 	core = sdfMgrCoreIndex();
@@ -1315,7 +1316,7 @@ int sceSDfMgrExOpen(SceSDfMgrHandler handler, const SceSDfMgrProtocol *registrat
 		protocol = _getPdCB(i);
 		if ((protocol->flags & 1) &&
 		    protocol->registration.protocol == registration->protocol)
-			return (int)0x80090003;
+			return SDFMGR_ERROR_NO_SLOT;
 	}
 	for (i = 2; i < 8; i++) {
 		protocol = _getPdCB(i);
@@ -1328,7 +1329,7 @@ int sceSDfMgrExOpen(SceSDfMgrHandler handler, const SceSDfMgrProtocol *registrat
 			SDFMGR_DEBUG_INFO(690, 0xe26bb55d, 0xaefc5866, "sceSDfMgrExOpen"),
 			"no entry\n");
 #endif
-		return (int)0x80090004;
+		return SDFMGR_ERROR_ALREADY_OPENED;
 	}
 	SceDeci4pSDfMgrForKernel_8A3B06F2(protocol, 0, sizeof(*protocol));
 	cpu = &s_sdfMgrState.cpu[core];
@@ -1379,7 +1380,7 @@ int sceSDfMgrExClose(int handle)
 		SDFMGR_DEBUG_INFO(739, 0xa6449b1f, 0xba595424, "sceSDfMgrExClose"),
 		"invalid argument (sock: 0x%08X)\n", handle);
 #endif
-	return (int)0x80090002;
+	return SDFMGR_ERROR_NOT_FOUND;
 }
 
 int sceSDfMgrClose(int handle)
@@ -1426,7 +1427,7 @@ int sdfmgrStartProtocol(uint32_t id)
 		protocol->handler(5, &packet, protocol->context);
 		return 0;
 	}
-	return (int)0x8009000e;
+	return SDFMGR_ERROR_UNKNOWN_PROTOCOL;
 }
 
 int sdfmgrStopProtocol(uint32_t id)
@@ -1464,7 +1465,7 @@ int sdfmgrStopProtocol(uint32_t id)
 		protocol->handler(5, &packet, protocol->context);
 		return 0;
 	}
-	return (int)0x80090001;
+	return SDFMGR_ERROR_INVALID_ARGUMENT;
 }
 
 int sceSDfMgrSendSpace(int handle)
@@ -1486,7 +1487,7 @@ int sceSDfMgrSendSpace(int handle)
 				 "sceSDfMgrSendSpace"),
 		"invalid argument (sock: 0x%08X)\n", handle);
 #endif
-	return (int)0x80090002;
+	return SDFMGR_ERROR_NOT_FOUND;
 }
 
 int _threadSignal(int handle)
@@ -1534,7 +1535,7 @@ int sceSDfMgrExSend(int handle, const void *buffer, SceSize size)
 			SDFMGR_DEBUG_INFO(950, 0xc00fa542, 0x730426c3, "sceSDfMgrExSend"),
 			"invalid argument\n");
 #endif
-		return (int)0x80090005;
+		return SDFMGR_ERROR_NULL_BUFFER;
 	}
 	cpu = &s_sdfMgrState.cpu[sdfMgrCoreIndex()];
 	for (i = 0; i < 8; i++) {
@@ -1551,7 +1552,7 @@ int sceSDfMgrExSend(int handle, const void *buffer, SceSize size)
 			SDFMGR_DEBUG_INFO(957, 0x2442ea6b, 0x730426c3, "sceSDfMgrExSend"),
 			"invalid argument (sock: 0x%08X)\n", handle);
 #endif
-		return (int)0x80090001;
+		return SDFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	transport = s_sdfMgrState.cpu[sdfMgrCoreIndex()].transport;
 	if (!transport) {
@@ -1560,7 +1561,7 @@ int sceSDfMgrExSend(int handle, const void *buffer, SceSize size)
 			SDFMGR_DEBUG_INFO(964, 0x1dcfadcb, 0x730426c3, "sceSDfMgrExSend"),
 			"no host if\n");
 #endif
-		return (int)0x8009000d;
+		return SDFMGR_ERROR_SEND_FAILED;
 	}
 	if (!(transport->operationFlags & 8)) {
 #if FW_DEBUG
@@ -1568,13 +1569,13 @@ int sceSDfMgrExSend(int handle, const void *buffer, SceSize size)
 			SDFMGR_DEBUG_INFO(969, 0x16de41f4, 0x730426c3, "sceSDfMgrExSend"),
 			"blocked\n");
 #endif
-		return (int)0x80090007;
+		return SDFMGR_ERROR_BUSY;
 	}
 	if (protocol->registration.protocol != 0x100 &&
 	    protocol->registration.protocol != 0x2000) {
 		if (!(s_sdfMgrState.cpu[sdfMgrCoreIndex()].flags & 2) ||
 		    !(protocol->flags & 2))
-			return (int)0x8009000a;
+			return SDFMGR_ERROR_NOT_CONNECTED;
 	}
 	if (!transport->sendSize) {
 		unsigned shift;
@@ -1587,7 +1588,7 @@ int sceSDfMgrExSend(int handle, const void *buffer, SceSize size)
 						 "sceSDfMgrExSend"),
 				"invalid packet size %d (%s)\n", size, protocol->registration.name);
 #endif
-			return (int)0x80090006;
+			return SDFMGR_ERROR_BUFFER_TOO_SMALL;
 		}
 		transport->sendSize = *(const uint16_t *)header->size |
 				      (uint32_t)header->size[2] << 16;
@@ -1667,7 +1668,7 @@ int sceSDfMgrExReqSend(int handle)
 		SceDeci4pSDfMgrForKernel_501CE61D(15, &info,
 					 "invalid argument (sock: 0x%08X)\n", handle);
 #endif
-		return (int)0x80090002;
+		return SDFMGR_ERROR_NOT_FOUND;
 	}
 	if (!s_sdfMgrState.cpu[sdfMgrCoreIndex()].transport) {
 #if FW_DEBUG
@@ -1682,14 +1683,14 @@ int sceSDfMgrExReqSend(int handle)
 
 		SceDeci4pSDfMgrForKernel_501CE61D(15, &info, "no host if\n");
 #endif
-		return (int)0x8009000d;
+		return SDFMGR_ERROR_SEND_FAILED;
 	}
 	flags = protocol->flags;
 	if (flags & 4)
-		return (int)0x80090007;
+		return SDFMGR_ERROR_BUSY;
 	if (protocol->registration.protocol != 0x100) {
 		if (!(s_sdfMgrState.cpu[sdfMgrCoreIndex()].flags & 2) || !(flags & 2))
-			return (int)0x8009000a;
+			return SDFMGR_ERROR_NOT_CONNECTED;
 	}
 	protocol->flags = flags | 4;
 	sdfMgrScheduleSend(cpu);
@@ -1717,7 +1718,7 @@ int sceSDfMgrExRecv(int handle, void *buffer, SceSize size)
 
 		SceDeci4pSDfMgrForKernel_501CE61D(15, &info, "illegal buffer\n");
 #endif
-		return (int)0x80090005;
+		return SDFMGR_ERROR_NULL_BUFFER;
 	}
 	cpu = &s_sdfMgrState.cpu[sdfMgrCoreIndex()];
 	for (i = 0; i < 8; i++) {
@@ -1738,7 +1739,7 @@ int sceSDfMgrExRecv(int handle, void *buffer, SceSize size)
 		SceDeci4pSDfMgrForKernel_501CE61D(15, &info,
 					 "invalid argument (sock: 0x%08X)\n", handle);
 #endif
-		return (int)0x80090002;
+		return SDFMGR_ERROR_NOT_FOUND;
 	}
 	transport = s_sdfMgrState.cpu[sdfMgrCoreIndex()].transport;
 	if (!transport) {
@@ -1754,14 +1755,14 @@ int sceSDfMgrExRecv(int handle, void *buffer, SceSize size)
 
 		SceDeci4pSDfMgrForKernel_501CE61D(15, &info, "no host if\n");
 #endif
-		return (int)0x8009000d;
+		return SDFMGR_ERROR_SEND_FAILED;
 	}
 	if (!(transport->flags & 4))
-		return (int)0x80090007;
+		return SDFMGR_ERROR_BUSY;
 	if (transport->receiveSize)
 		return transport->operations.receive(transport, buffer, size);
 	if (size < sizeof(transport->receiveHeader))
-		return (int)0x80090006;
+		return SDFMGR_ERROR_BUFFER_TOO_SMALL;
 	for (i = 0; i < sizeof(transport->receiveHeader); i++)
 		((uint8_t *)buffer)[i] = ((const uint8_t *)&transport->receiveHeader)[i];
 	receiveSize = *(const uint16_t *)transport->receiveHeader.size |

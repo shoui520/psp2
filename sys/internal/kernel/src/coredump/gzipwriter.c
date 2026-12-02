@@ -2,6 +2,7 @@
 
 #include "writer_internal.h"
 #include <sysmem/debug.h>
+#include <sceerror.h>
 
 static int _writeDataToDest(Writer *writer, const void *data, SceSize size,
 	SceSize *written);
@@ -54,14 +55,14 @@ static int _getDestOffset(Writer *writer, SceOff *offset)
 {
 	SCE_DBG_ASSERT(writer != NULL, 322);
 	(void)offset;
-	return (int)0x80010086;
+	return SCE_ERROR_ERRNO_ENOTSUP;
 }
 
 static int _setDestOffset(Writer *writer, SceOff offset)
 {
 	SCE_DBG_ASSERT(writer != NULL, 307);
 	(void)offset;
-	return (int)0x80010086;
+	return SCE_ERROR_ERRNO_ENOTSUP;
 }
 
 static void *zAlloc(void *opaque, SceUInt32 items, SceUInt32 size)
@@ -93,7 +94,7 @@ int gzipWriterInit(GzipWriter *writer, Writer *destination,
 	writer->getExitFlag = getExitFlag;
 	if (writer->outputBuffer == NULL) {
 		writerFinal(&writer->writer);
-		return (int)0x8001000c;
+		return SCE_ERROR_ERRNO_ENOMEM;
 	}
 	writer->stream.opaque = NULL;
 	writer->stream.next_in = NULL;
@@ -107,7 +108,7 @@ int gzipWriterInit(GzipWriter *writer, Writer *destination,
 	if (result != 0) {
 		memMgrFreeForWriter(writer->outputBuffer);
 		writerFinal(&writer->writer);
-		return (int)0x80010005;
+		return SCE_ERROR_ERRNO_EIO;
 	}
 	return result;
 }
@@ -127,7 +128,7 @@ int gzipWriterFinal(GzipWriter *writer)
 		writer->stream.avail_out = writer->outputBufferSize;
 		status = deflate(&writer->stream, 4);
 		if ((unsigned int)status > 1) {
-			result = (int)0x80010005;
+			result = SCE_ERROR_ERRNO_EIO;
 			break;
 		}
 		result = writerWrite(destination, writer->outputBuffer,

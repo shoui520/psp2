@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <sysmem/utils.h>
 #include <sysmem/sysroot.h>
+#include <deci4p_sdfmgr/sdfmgr.h>
 
 typedef struct DcmpPacket {
 	DcmpStatusHeader message;
@@ -127,7 +128,7 @@ int __attribute__((noinline)) dcmpMakeStatusConnection(uint32_t connected,
 			DCMP_DEBUG_INFO(1038, 0xb967d87a, 0x55e0741a,
 					"dcmpMakeStatusConnection"), "invalid arg\n");
 #endif
-		return (int)0x80090001;
+		return SDFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (connected > 1) {
 #if FW_DEBUG
@@ -136,7 +137,7 @@ int __attribute__((noinline)) dcmpMakeStatusConnection(uint32_t connected,
 					"dcmpMakeStatusConnection"),
 			"unknown status (0x%08x)\n", connected);
 #endif
-		return (int)0x80090001;
+		return SDFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	SceDeci4pSDfMgrForKernel_8A3B06F2(packet, 0, sizeof(*packet));
 	SceDeci4pSDfMgrForKernel_FFC95B63(&packet->message.header, sizeof(*packet));
@@ -163,7 +164,7 @@ int __attribute__((noinline)) dcmpMakeStatusProtocol(uint32_t enabled,
 			DCMP_DEBUG_INFO(1077, 0x2de593ba, 0xafe766c3,
 					"dcmpMakeStatusProtocol"), "invalid arg\n");
 #endif
-		return (int)0x80090001;
+		return SDFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	if (enabled > 1) {
 #if FW_DEBUG
@@ -172,7 +173,7 @@ int __attribute__((noinline)) dcmpMakeStatusProtocol(uint32_t enabled,
 					"dcmpMakeStatusProtocol"),
 			"unknown status (0x%08x)\n", enabled);
 #endif
-		return (int)0x80090001;
+		return SDFMGR_ERROR_INVALID_ARGUMENT;
 	}
 	SceDeci4pSDfMgrForKernel_8A3B06F2(packet, 0, sizeof(*packet));
 	SceDeci4pSDfMgrForKernel_FFC95B63(&packet->message.header, sizeof(*packet));
@@ -251,7 +252,7 @@ void _dcmpRecv(int event, void *arg, void *context)
 #if FW_DEBUG
 				SceDeci4pSDfMgrForKernel_501CE61D(15,
 					DCMP_DEBUG_INFO(325, 0xf00ddcfe, 0x309bcef3, "_dcmpSend"),
-					"error: 0x%08x\n", 0x80090008);
+					"error: 0x%08x\n", SDFMGR_ERROR_NOTHING_TO_SEND);
 #endif
 				return;
 			}

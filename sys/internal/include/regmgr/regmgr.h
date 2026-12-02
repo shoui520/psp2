@@ -8,6 +8,19 @@ extern "C" {
 
 #define REGMGR_WORD_SIZE	0x100
 
+/* SceRegMgr errors (0x800d00xx; names unknown, shared with regmgr_internal.h) */
+#ifndef SCE_REGMGR_ERROR_PATH_TOO_LONG
+#define SCE_REGMGR_ERROR_PATH_TOO_LONG		0x800d0008
+#define SCE_REGMGR_ERROR_BAD_PATH		0x800d0009
+#define SCE_REGMGR_ERROR_BAD_CATEGORY		0x800d000a
+#define SCE_REGMGR_ERROR_BAD_TYPE		0x800d000b
+#define SCE_REGMGR_ERROR_BAD_SIZE		0x800d000c
+#define SCE_REGMGR_ERROR_BAD_NAME		0x800d0014
+#define SCE_REGMGR_ERROR_NO_ACCESS		0x800d0015
+#define SCE_REGMGR_ERROR_OUT_OF_RANGE		0x800d0017
+#endif
+#define SCE_REGMGR_ERROR_PERMISSION_DENIED	(-2146631649)	/* 0x800d001f */
+
 /* a change, as the notify function gets it (names unknown) */
 typedef struct RegMgrKeyInfo {
 	SceSize size;

@@ -44,6 +44,7 @@
 #include <gpu/lockup.h>
 #include <acmgr/acmgr.h>
 #include <regmgr/regmgr.h>
+#include <sceerror.h>
 
 static const CoredumpCafIv openPsIdIv = {
 	.words = { 0xbf0b9e95, 0xc651a66b, 0x49e8533b, 0xa7056463 },
@@ -484,7 +485,7 @@ int _getBuildVerInfo(void)
 			break;
 		size += bytes;
 	}
-	if ((bytes != 0 && bytes != (int)0x80010009) || (int)size < 0 ||
+	if ((bytes != 0 && bytes != SCE_ERROR_ERRNO_EBADF) || (int)size < 0 ||
 		decryptBuildVerInfo(buffer, size) != 0 || size <= 31)
 		goto freeBuffer;
 	cursor = buffer + 32;
@@ -904,7 +905,7 @@ int oalEventQueueSend(CoredumpEventQueue *queue, const CoredumpEvent *event)
 		queue->count = count + 1;
 		status = sceKernelSignalCond(queue->condId);
 	} else {
-		status = (int)0x80010069;
+		status = SCE_ERROR_ERRNO_ENOBUFS;
 	}
 	result = sceKernelUnlockMutex(queue->mutexId, 1);
 	return result == 0 ? status : result;
@@ -1645,7 +1646,7 @@ int oalGetThreadRegInfo(SceUID pid, SceUID threadId,
 		} else {
 			__builtin_memcpy(info->vfp, vfp, sizeof(vfp));
 		}
-	} else if (result == (int)0x80020008) {
+	} else if (result == SCE_KERNEL_ERROR_ILLEGAL_PERMISSION) {
 		if (((uintptr_t)info->vfp & 15) == 0) {
 			alignedVfp = (uint64_t *)info->vfp;
 			for (index = 0; index < 32; index++)
@@ -2477,7 +2478,7 @@ void oalGetLwMutexInfo(SceUID pid, SceUID lwMutexId, CoredumpLwMutexInfo *info)
 		}
 		info->currentOwnerId = owner;
 		info->numWaitThreads = mutex.numWaitThreads;
-	} else if (result == (int)0x80028187) {
+	} else if (result == SCE_KERNEL_ERROR_LW_MUTEX_CAN_NOT_ACCESS) {
 		info->lwMutexId = lwMutexId;
 		strncpy(info->name, mutex.name, 32);
 		info->attr = mutex.attr;
@@ -2789,7 +2790,7 @@ int oalGetNumAndTotalSizeOfMetaData(SceUID pid, int *numMetaData,
 		do {
 			result = sceKernelGetMetaDataForDebugger(pid, module->modid,
 				&metadata, &metadataSize);
-			if (result == 0 || result == (int)0x8002d01c) {
+			if (result == 0 || result == SCE_KERNEL_ERROR_MODULEMGR_NOENT) {
 				num++;
 				size += (metadataSize + 3) & ~3U;
 			}
@@ -2837,7 +2838,7 @@ int oalEachMetaDataInfo(SceUID pid,
 		do {
 			result = sceKernelGetMetaDataForDebugger(pid, module->modid,
 				&metadata, &size);
-			if (result == 0 || result == (int)0x8002d01c) {
+			if (result == 0 || result == SCE_KERNEL_ERROR_MODULEMGR_NOENT) {
 				info.size = size;
 				info.moduleId = module->modid;
 				callback(&info, metadata, ((size + 3) & ~3U) - size,

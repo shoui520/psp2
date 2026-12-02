@@ -8,6 +8,9 @@
 #include <sysmem/sysroot.h>
 #include <acmgr/acmgr.h>
 
+/* SceCtrl / DS3 notification code (passed to SceCtrlForDriver_6E183B9B when slots are full) */
+#define SCE_CTRL_ERROR_MAX_CONTROLLERS		(-2144075519)	/* 0x80340101 */
+
 int SceCtrlForDriver_FF9D4DD4(uint32_t mask,
 		void (*callback)(uint32_t, uint32_t, void *), void *arg,
 		uint32_t *buttons);

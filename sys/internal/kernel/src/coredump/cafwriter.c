@@ -2,6 +2,7 @@
 
 #include "writer_internal.h"
 #include <sysmem/debug.h>
+#include <sceerror.h>
 
 static int _writeDataToDest(Writer *writer, const void *data, SceSize size,
 	SceSize *written);
@@ -58,14 +59,14 @@ static int _getDestOffset(Writer *writer, SceOff *offset)
 {
 	SCE_DBG_ASSERT(writer != NULL, 302);
 	(void)offset;
-	return (int)0x80010086;
+	return SCE_ERROR_ERRNO_ENOTSUP;
 }
 
 static int _setDestOffset(Writer *writer, SceOff offset)
 {
 	SCE_DBG_ASSERT(writer != NULL, 287);
 	(void)offset;
-	return (int)0x80010086;
+	return SCE_ERROR_ERRNO_ENOTSUP;
 }
 
 int cafWriterInit(CafWriter *writer, Writer *destination, SceUInt32 type,
@@ -77,7 +78,7 @@ int cafWriterInit(CafWriter *writer, Writer *destination, SceUInt32 type,
 	SCE_DBG_ASSERT(writer != NULL, 68);
 	SCE_DBG_ASSERT(destination != NULL, 69);
 	if (maxSegments - 1 > 1)
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	result = writerInit(&writer->writer, bufferSize);
 	if (result != 0)
 		return result;
@@ -101,7 +102,7 @@ int cafWriterInit(CafWriter *writer, Writer *destination, SceUInt32 type,
 		}
 		memMgrFreeForWriter(writer->transformBuffer);
 	} else {
-		result = (int)0x8001000c;
+		result = SCE_ERROR_ERRNO_ENOMEM;
 	}
 	writerFinal(&writer->writer);
 	return result;
@@ -115,7 +116,7 @@ int cafWriterBeginSegment(CafWriter *writer, SceUInt32 type)
 
 	SCE_DBG_ASSERT(writer != NULL, 142);
 	if (writer->numSegments >= writer->maxSegments)
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	destination = writer->destination;
 	segment = &writer->segments[writer->numSegments];
 	segment->segmentId = writer->numSegments;
@@ -151,7 +152,7 @@ int cafWriterEndSegment(CafWriter *writer)
 		return result;
 	segment = &writer->segments[index];
 	if (position < segment->fileOffset)
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	segment->dataSize = position - segment->fileOffset;
 	result = oalCafSegmentFinal(writer->context, &segment->hash);
 	if (result == 0)
@@ -180,7 +181,7 @@ static inline int _writeHeader(CafWriter *writer)
 
 	SCE_DBG_ASSERT_FUNC(writer != NULL, 329, "_writeHeader");
 	if (writer->maxSegments != writer->numSegments)
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	destination = writer->destination;
 	position = 0;
 	result = writerGetDestOffset(destination, &position);

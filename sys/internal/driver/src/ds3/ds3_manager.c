@@ -20,6 +20,7 @@
 #include <usbserv/usbserv.h>
 #include <display/display.h>
 #include <string.h>
+#include <kernel/error.h>
 
 
 static const uint8_t ds3PortLightbarColors[5][3] = {
@@ -44,7 +45,7 @@ int ds3PortManagerThread(SceSize args, void *argp)
 		timeout = 3000000;
 		result = sceKernelWaitEventFlag(ds3PortManager.workEvent, 1, 3,
 			NULL, &timeout);
-		refresh = result != (int)0x80028005;
+		refresh = result != SCE_KERNEL_ERROR_WAIT_TIMEOUT;
 		if (refresh)
 			__builtin_memset(previousBattery, 0, sizeof(previousBattery));
 		for (port = 1; port != 5; port++) {

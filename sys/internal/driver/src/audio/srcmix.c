@@ -11,6 +11,7 @@
 #include "audio_work.h"
 #include <lowio/pervasive.h>
 #include <audioout.h>
+#include <audioin.h>
 
 const uint32_t audioDmaCommands[3][3] = {
 	{ 0x1a80000, 0x1b00000, 0xc54000 },
@@ -46,15 +47,15 @@ int SceAudioForDriver_37517CC9(uintptr_t destination, unsigned int wordCount)
 	unsigned int length;
 
 	if (destination & 127)
-		return (int)0x80260105;
+		return SCE_AUDIO_IN_ERROR_INVALID_POINTER;
 	if (wordCount <= 63 || (wordCount & 31))
-		return (int)0x80260102;
+		return SCE_AUDIO_IN_ERROR_INVALID_SIZE;
 	if (!destination)
 		goto wait;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
 	running = transfer->state;
 	if (running > 1) {
-		result = (int)0x8026010a;
+		result = SCE_AUDIO_IN_ERROR_BUSY;
 		goto unlock;
 	}
 	source = audioGetI2sDataAddress(0);
@@ -903,17 +904,17 @@ int audioSubmitSingleDmaBuffer(uintptr_t destination, unsigned int wordCount)
 	unsigned int length;
 
 	if (destination & 15)
-		return (int)0x80260105;
+		return SCE_AUDIO_IN_ERROR_INVALID_POINTER;
 	if (!destination)
 		goto wait;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
 	running = state->captureState;
 	if (running > 1) {
-		result = (int)0x8026010a;
+		result = SCE_AUDIO_IN_ERROR_BUSY;
 		goto unlock;
 	}
 	if (wordCount <= 4 || (wordCount & 3)) {
-		result = (int)0x80260102;
+		result = SCE_AUDIO_IN_ERROR_INVALID_SIZE;
 		goto unlock;
 	}
 	length = 4 * wordCount - 16;

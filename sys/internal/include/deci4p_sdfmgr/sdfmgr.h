@@ -10,10 +10,20 @@
 #include <sysmem/debug.h>
 #include <deci4p_dfmgr/deci4p.h>
 
-/* the manager's errors (names unknown) */
+/* the manager's errors (names unknown; mirrors DFMGR_ERROR_*) */
 #define SDFMGR_ERROR_INVALID_ARGUMENT	((int)0x80090001)
+#define SDFMGR_ERROR_NOT_FOUND		((int)0x80090002)
 #define SDFMGR_ERROR_NO_SLOT		((int)0x80090003)
+#define SDFMGR_ERROR_ALREADY_OPENED	((int)0x80090004)
+#define SDFMGR_ERROR_NULL_BUFFER	((int)0x80090005)
+#define SDFMGR_ERROR_BUFFER_TOO_SMALL	((int)0x80090006)
 #define SDFMGR_ERROR_BUSY		((int)0x80090007)
+#define SDFMGR_ERROR_NOTHING_TO_SEND	((int)0x80090008)
+#define SDFMGR_ERROR_NOT_CONNECTED	((int)0x8009000a)
+#define SDFMGR_ERROR_QUEUE_FULL		((int)0x8009000b)
+#define SDFMGR_ERROR_BAD_HEADER		((int)0x8009000c)
+#define SDFMGR_ERROR_SEND_FAILED	((int)0x8009000d)
+#define SDFMGR_ERROR_UNKNOWN_PROTOCOL	((int)0x8009000e)
 
 /* protocol registration (sceSDfMgrOpen) */
 typedef struct SceSDfMgrProtocol {

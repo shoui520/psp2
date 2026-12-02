@@ -9,6 +9,13 @@
 #define SCE_SBL_ERROR_SPFSO_INVALID_ARGUMENT	0x800f1b16
 #define SCE_SBL_ERROR_SPFSO_INVALID_FORMAT	0x800f1b24
 
+/* SceSblLicMgr errors (0x800f13xx; names inferred from deci4p_tsmp) */
+#define SCE_SBL_ERROR_LICMGR_EXPIRED		(-2146495742)	/* 0x800f1302 */
+#define SCE_SBL_ERROR_LICMGR_BAD_DATA		(-2146495739)	/* 0x800f1305 */
+#define SCE_SBL_ERROR_LICMGR_INVALID		(-2146495727)	/* 0x800f1311 */
+#define SCE_SBL_ERROR_LICMGR_BAD_MAGIC		(-2146495708)	/* 0x800f1324 */
+#define SCE_SBL_ERROR_LICMGR_BAD_HASH		(-2146495705)	/* 0x800f1327 */
+
 /* a context: the file, in a memory block */
 typedef struct SceSblSpfsoCtx {
 	SceUID uid;
