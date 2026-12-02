@@ -14,7 +14,6 @@
 #include <threadmgr/threadmgr.h>
 #include <sdstor/mbr.h>
 #include <sysmem/sysevent.h>
-#include <threadmgr/threadmgr.h>
 
 enum {
 	LEAF_SIZE = 512,
@@ -473,11 +472,23 @@ int sceIdStorageLookup(SceUInt32 leaf, SceUInt32 offset, void *buffer, SceUInt32
 	ret = sceKernelLockMutex(storage.mutex, 1, NULL);
 	if (ret < 0)
 		return ret;
-	ret = readLeaf(leaf, size == LEAF_SIZE ? buffer : data, 0);
-	if (!ret && size != LEAF_SIZE && size)
-		memcpy(buffer, data + offset, size);
+	if (size == LEAF_SIZE) {
+		ret = readLeaf(leaf, buffer, 0);
+	} else {
+		ret = readLeaf(leaf, data, 0);
+		if (ret == 0) {
+			if (size != 0)
+				memcpy(buffer, data + offset, size);
+			sceKernelUnlockMutex(storage.mutex, 1);
+			return 0;
+		}
+	}
+	if (ret >= 0) {
+		sceKernelUnlockMutex(storage.mutex, 1);
+		return 0;
+	}
 	sceKernelUnlockMutex(storage.mutex, 1);
-	return ret < 0 ? ret : 0;
+	return ret;
 }
 
 int sceIdStorageUpdate(uint32_t leaf, uint32_t offset, const void *buffer, uint32_t size)
@@ -505,13 +516,17 @@ int sceIdStorageUpdate(uint32_t leaf, uint32_t offset, const void *buffer, uint3
 		ret = writeLeaf(leaf, buffer, 0);
 	} else {
 		ret = readLeaf(leaf, data, 0);
-		if (!ret) {
+		if (ret == 0) {
 			memcpy(data + offset, buffer, size);
 			ret = writeLeaf(leaf, data, 0);
 		}
 	}
+	if (ret >= 0) {
+		sceKernelUnlockMutex(storage.mutex, 1);
+		return 0;
+	}
 	sceKernelUnlockMutex(storage.mutex, 1);
-	return ret < 0 ? ret : 0;
+	return ret;
 }
 
 int sceIdStorageFormat(void)
