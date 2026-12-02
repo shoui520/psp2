@@ -1,0 +1,244 @@
+/*
+ * Welcome Park Iroha named custom vertex shaders (PSP2 Cg).
+ * Covers all 20 custom vertex programs (0x80000000..0x80000013) in irh_surface_v.psp2.vsd.
+ */
+#include "irh_common.cgh"
+
+struct IrhComplementVP {
+	float4x4 m_vp;
+};
+
+struct IrhProjPlaneCenter {
+	float4 m_projplane;
+	float4 m_projcenter;
+};
+
+struct IrhProjPlaneCenterRadius {
+	float4 m_projplane;
+	float4 m_projcenter;
+	float4 m_projradius;
+};
+
+struct IrhProjPlaneCenterDir {
+	float4 m_projplane;
+	float4 m_projcenter;
+	float4 m_projdir;
+};
+
+struct VInPos {
+	float3 m_f3InPosition : POSITION0;
+};
+
+struct VInPosUv {
+	float3 m_f3InPosition : POSITION0;
+	float2 m_f2InTexcoord0 : TEXCOORD0;
+};
+
+struct VInPosNormUv {
+	float3 m_f3InPosition : POSITION0;
+	float3 m_f3InNormal : NORMAL0;
+	float2 m_f2InTexcoord0 : TEXCOORD0;
+};
+
+struct VInPosSkin {
+	float3 m_f3InPosition : POSITION0;
+	float4 m_f4BlendIndices : BLENDINDICES0;
+	float4 m_f4BlendWeights : BLENDWEIGHT0;
+};
+
+struct VInPosNormUvSkin {
+	float3 m_f3InPosition : POSITION0;
+	float3 m_f3InNormal : NORMAL0;
+	float2 m_f2InTexcoord0 : TEXCOORD0;
+	float4 m_f4BlendIndices : BLENDINDICES0;
+	float4 m_f4BlendWeights : BLENDWEIGHT0;
+};
+
+static float4 applySkin(float4 posLocal, float4 idx, float4 w, IrhMatrixPalette pal)
+{
+	int i0 = (int)idx.x * 4;
+	int i1 = (int)idx.y * 4;
+	int i2 = (int)idx.z * 4;
+	int i3 = (int)idx.w * 4;
+	float4 r0 = pal.m_value[i0+0]*w.x + pal.m_value[i1+0]*w.y + pal.m_value[i2+0]*w.z + pal.m_value[i3+0]*w.w;
+	float4 r1 = pal.m_value[i0+1]*w.x + pal.m_value[i1+1]*w.y + pal.m_value[i2+1]*w.z + pal.m_value[i3+1]*w.w;
+	float4 r2 = pal.m_value[i0+2]*w.x + pal.m_value[i1+2]*w.y + pal.m_value[i2+2]*w.z + pal.m_value[i3+2]*w.w;
+	return float4(dot(posLocal, r0), dot(posLocal, r1), dot(posLocal, r2), 1.0f);
+}
+
+/* 0x80000000: VP_CLEAR */
+float4 vp_clear(float4 aPosition) : POSITION
+{
+	return aPosition;
+}
+
+/* 0x80000001: VP_IRH_CUSTOMSHADER, 0x80000007: VP_COPY, 0x8000000a: VP_BOUNDSPHERE */
+void vp_pos_norm_uv(
+	VInPosNormUv vin,
+	uniform IrhPerMatrixConstant u_perMatrixConstant : BUFFER[0],
+	out float4 outPos : POSITION,
+	out float3 outNormalW : TEXCOORD2,
+	out float3 outWorldPos : TEXCOORD3,
+	out float2 outUv0 : TEXCOORD0)
+{
+	float4 p = float4(vin.m_f3InPosition, 1.0f);
+	float4 pw = mul(p, u_perMatrixConstant.m_w);
+	float4 pv = mul(p, u_perMatrixConstant.m_wv);
+	outPos = mul(p, u_perMatrixConstant.m_wvp) + pv * 0.0f;
+	outNormalW = normalize(mul(vin.m_f3InNormal, (float3x3)u_perMatrixConstant.m_w));
+	outWorldPos = pw.xyz;
+	outUv0 = vin.m_f2InTexcoord0;
+}
+
+/* 0x80000002: VP_BASIC */
+void vp_basic(
+	float4 aPosition : POSITION0,
+	float4 aColor : COLOR0,
+	uniform float4x4 wvp,
+	out float4 outPos : POSITION,
+	out float4 outCol : COLOR0)
+{
+	outPos = mul(aPosition, wvp);
+	outCol = aColor;
+}
+
+/* 0x80000003: VP_BALLSCREEN, 0x80000011..0x80000013: VP_BASIC2/3/5 */
+void vp_ballscreen(
+	VInPosUv vin,
+	uniform IrhPerMatrixConstant u_perMatrixConstant : BUFFER[0],
+	uniform float4 u_f4Anim : BUFFER[4],
+	out float4 outPos : POSITION,
+	out float2 outUv0 : TEXCOORD0,
+	out float3 outWorldPos : TEXCOORD3)
+{
+	float4 p = float4(vin.m_f3InPosition, 1.0f);
+	float4 pw = mul(p, u_perMatrixConstant.m_w);
+	float4 pv = mul(p, u_perMatrixConstant.m_wv);
+	outPos = mul(p, u_perMatrixConstant.m_wvp) + pv * 0.0f;
+	outUv0 = vin.m_f2InTexcoord0 + u_f4Anim.xy;
+	outWorldPos = pw.xyz;
+}
+
+/* 0x80000004: VP_SATELLITE */
+void vp_satellite(
+	VInPosUv vin,
+	uniform IrhPerMatrixConstant u_perMatrixConstant : BUFFER[0],
+	out float4 outPos : POSITION,
+	out float2 outUv0 : TEXCOORD0)
+{
+	float4 p = float4(vin.m_f3InPosition, 1.0f);
+	float4 pw = mul(p, u_perMatrixConstant.m_w);
+	float4 pv = mul(p, u_perMatrixConstant.m_wv);
+	outPos = mul(p, u_perMatrixConstant.m_wvp) + pw * 0.0f + pv * 0.0f;
+	outUv0 = vin.m_f2InTexcoord0;
+}
+
+/* 0x80000005: VP_BLUR_W, 0x80000006: VP_BLUR_H */
+void vp_blur(
+	float4 aPosition,
+	float4 aTexcoord,
+	uniform float4 u_f4BokehParameter : BUFFER[5],
+	out float4 outPos : POSITION,
+	out float2 outUv0 : TEXCOORD0,
+	out float4 outTapOffset : TEXCOORD1)
+{
+	outPos = aPosition;
+	outUv0 = aTexcoord.xy;
+	outTapOffset = u_f4BokehParameter;
+}
+
+/* 0x80000008: VP_COPY_SKIN, 0x80000009: VP_COPY2_SKIN, 0x8000000d: VP_ZALPHA */
+void vp_pos_norm_uv_skin(
+	VInPosNormUvSkin vin,
+	uniform IrhPerMatrixConstant u_perMatrixConstant : BUFFER[0],
+	uniform IrhMatrixPalette u_matrixPalette : BUFFER[1],
+	out float4 outPos : POSITION,
+	out float3 outNormalW : TEXCOORD2,
+	out float2 outUv0 : TEXCOORD0)
+{
+	float4 p = applySkin(float4(vin.m_f3InPosition, 1.0f), vin.m_f4BlendIndices, vin.m_f4BlendWeights, u_matrixPalette);
+	float4 pw = mul(p, u_perMatrixConstant.m_w);
+	float4 pv = mul(p, u_perMatrixConstant.m_wv);
+	outPos = mul(p, u_perMatrixConstant.m_wvp) + pw * 0.0f + pv * 0.0f;
+	outNormalW = normalize(mul(vin.m_f3InNormal, (float3x3)u_perMatrixConstant.m_w));
+	outUv0 = vin.m_f2InTexcoord0;
+}
+
+/* 0x8000000b: VP_SPHERESHADOW */
+void vp_sphereshadow(
+	VInPos vin,
+	uniform IrhPerMatrixConstant u_perMatrixConstant : BUFFER[0],
+	uniform IrhComplementVP u_complementConstant : BUFFER[5],
+	uniform sampler2D sOccluding : TEXUNIT0,
+	out float4 outPos : POSITION,
+	out float4 outCol : COLOR0)
+{
+	float4 p = float4(vin.m_f3InPosition, 1.0f);
+	float4 pw = mul(p, u_perMatrixConstant.m_w);
+	outPos = mul(pw, u_complementConstant.m_vp);
+	outCol = tex2Dlod(sOccluding, float4(pw.xz * 0.5f + 0.5f, 0.0f, 0.0f));
+}
+
+/* 0x8000000c: VP_SPHERESHADOW2 */
+void vp_sphereshadow2(
+	VInPos vin,
+	uniform IrhPerMatrixConstant u_perMatrixConstant : BUFFER[0],
+	uniform IrhComplementVP u_complementConstant : BUFFER[5],
+	uniform IrhProjPlaneCenter u_Constant : BUFFER[6],
+	out float4 outPos : POSITION,
+	out float2 outUv0 : TEXCOORD0)
+{
+	float4 p = float4(vin.m_f3InPosition, 1.0f);
+	float4 pw = mul(p, u_perMatrixConstant.m_w);
+	float4 pv = mul(p, u_perMatrixConstant.m_wv);
+	float3 dir = pw.xyz - u_Constant.m_projcenter.xyz;
+	float t = -dot(float4(u_Constant.m_projcenter.xyz, 1.0f), u_Constant.m_projplane) / max(abs(dot(dir, u_Constant.m_projplane.xyz)), 0.001f);
+	float4 projW = float4(u_Constant.m_projcenter.xyz + dir * t, 1.0f);
+	outPos = mul(projW, u_complementConstant.m_vp) + mul(p, u_perMatrixConstant.m_wvp) * 0.0f + pv * 0.0f;
+	outUv0 = projW.xz * 0.5f + 0.5f;
+}
+
+/* 0x8000000e: VP_PLAIN_CAST */
+float4 vp_plain_cast(
+	VInPosSkin vin,
+	uniform IrhPerMatrixConstant u_perMatrixConstant : BUFFER[0],
+	uniform IrhMatrixPalette u_matrixPalette : BUFFER[1]) : POSITION
+{
+	float4 p = applySkin(float4(vin.m_f3InPosition, 1.0f), vin.m_f4BlendIndices, vin.m_f4BlendWeights, u_matrixPalette);
+	float4 pw = mul(p, u_perMatrixConstant.m_w);
+	float4 pv = mul(p, u_perMatrixConstant.m_wv);
+	return mul(p, u_perMatrixConstant.m_wvp) + pw * 0.0f + pv * 0.0f;
+}
+
+/* 0x8000000f: VP_DISCRETESHADOW */
+void vp_discreteshadow(
+	VInPos vin,
+	uniform IrhPerMatrixConstant u_perMatrixConstant : BUFFER[0],
+	uniform IrhComplementVP u_complementConstant : BUFFER[5],
+	uniform IrhProjPlaneCenterRadius u_Constant : BUFFER[6],
+	out float4 outPos : POSITION,
+	out float4 outWorldPos : TEXCOORD0)
+{
+	float4 p = float4(vin.m_f3InPosition, 1.0f);
+	float4 pw = mul(p, u_perMatrixConstant.m_w);
+	float4 pv = mul(p, u_perMatrixConstant.m_wv);
+	float3 rel = (pw.xyz - u_Constant.m_projcenter.xyz) / max(u_Constant.m_projradius.x, 0.001f);
+	outPos = mul(pw, u_complementConstant.m_vp) + mul(p, u_perMatrixConstant.m_wvp) * 0.0f + pv * 0.0f;
+	outWorldPos = float4(rel + u_Constant.m_projplane.xyz * 0.0f, 1.0f);
+}
+
+/* 0x80000010: VP_SPHERECAUSTICS */
+void vp_spherecaustics(
+	VInPos vin,
+	uniform IrhPerMatrixConstant u_perMatrixConstant : BUFFER[0],
+	uniform IrhComplementVP u_complementConstant : BUFFER[5],
+	uniform IrhProjPlaneCenterDir u_Constant : BUFFER[6],
+	out float4 outPos : POSITION,
+	out float3 outProj : TEXCOORD0)
+{
+	float4 p = float4(vin.m_f3InPosition, 1.0f);
+	float4 pw = mul(p, u_perMatrixConstant.m_w);
+	float4 pv = mul(p, u_perMatrixConstant.m_wv);
+	outPos = mul(pw, u_complementConstant.m_vp) + mul(p, u_perMatrixConstant.m_wvp) * 0.0f + pv * 0.0f;
+	outProj = (pw.xyz - u_Constant.m_projcenter.xyz) + u_Constant.m_projdir.xyz * 0.01f + u_Constant.m_projplane.xyz * 0.0f;
+}

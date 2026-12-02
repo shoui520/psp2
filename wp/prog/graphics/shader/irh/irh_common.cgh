@@ -1,0 +1,50 @@
+/*
+ * Shared Sony Iroha (irh) shader constant buffer definitions (PSP2 Cg).
+ */
+#ifndef WP_IRH_COMMON_CGH
+#define WP_IRH_COMMON_CGH
+
+struct IrhPerMatrixConstant {
+	float4x4 m_wvp;
+	float4x4 m_wv;
+	float4x4 m_w;
+};
+
+struct IrhMatrixPalette {
+	float4 m_value[512];
+};
+
+struct IrhMatrixShadow {
+	float4x4 m_shadowwvp;
+};
+
+struct IrhTextureMatrix {
+	float4x4 m_value;
+};
+
+struct IrhPerMaterialConstant {
+	float4 m_f3DiffuseColor_f1Transparency;
+	float4 m_f3Emission_f1AlphaTestThreshold;
+	float4 m_f3Ambient_f1;
+	float4 m_f3SpecularColor_f1SpecPower;
+	float4 m_f3ReflectionMask_f1Fresnel;
+};
+
+struct IrhPerLightConstant {
+	float4 m_f3Direction_f1;
+	float4 m_f4DirectionalColor;
+	float4 m_f3UpVector_f1;
+	float4 m_f3SkyColor_f1;
+	float4 m_f3GroundColor_f1;
+	float4 m_f3Position_f1;
+	float4 m_f4PointColor;
+	float4 m_f1AttenuationBegin_f1AttenuationEnd_f2;
+};
+
+struct IrhPerFrameConstant {
+	float4 m_f4FogColor;
+	float4 m_f4FogParameter;
+	float4 m_f4CameraPos;
+};
+
+#endif

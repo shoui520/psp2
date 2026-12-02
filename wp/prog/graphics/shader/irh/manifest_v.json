@@ -1,0 +1,2078 @@
+{
+  "profile": "sce_vp_psp2",
+  "stage_tag": 16777217,
+  "include_dirs": [
+    "."
+  ],
+  "flags": [
+    {
+      "name": "FLAG_VERTEX_COLOR",
+      "hash": 924403807,
+      "mask": 1,
+      "shift_nvals": 2
+    },
+    {
+      "name": "FLAG_TEXCOORD0",
+      "hash": 2448652864,
+      "mask": 2,
+      "shift_nvals": 258
+    },
+    {
+      "name": "FLAG_TEXCOORD1",
+      "hash": 3874769622,
+      "mask": 4,
+      "shift_nvals": 514
+    },
+    {
+      "name": "FLAG_TANGENT_FLIP",
+      "hash": 3449884676,
+      "mask": 0,
+      "shift_nvals": 1
+    },
+    {
+      "name": "FLAG_SKINNING",
+      "hash": 1052354437,
+      "mask": 8,
+      "shift_nvals": 770
+    },
+    {
+      "name": "FLAG_SHADOW",
+      "hash": 2971374948,
+      "mask": 16,
+      "shift_nvals": 1026
+    },
+    {
+      "name": "FLAG_LIGHTING",
+      "hash": 2253633024,
+      "mask": 32,
+      "shift_nvals": 1282
+    },
+    {
+      "name": "FLAG_TEXTURE_SCROLL",
+      "hash": 3533153313,
+      "mask": 64,
+      "shift_nvals": 1538
+    }
+  ],
+  "aux": [
+    {
+      "name": "FLAG_SRGB",
+      "hash": 145887936,
+      "key": 1
+    },
+    {
+      "name": "VP_CLEAR",
+      "hash": 2575527295,
+      "key": 2147483648
+    },
+    {
+      "name": "VP_IRH_CUSTOMSHADER",
+      "hash": 168598707,
+      "key": 2147483649
+    },
+    {
+      "name": "VP_BASIC",
+      "hash": 3964397866,
+      "key": 2147483650
+    },
+    {
+      "name": "VP_BALLSCREEN",
+      "hash": 1310430241,
+      "key": 2147483651
+    },
+    {
+      "name": "VP_SATELLITE",
+      "hash": 787210107,
+      "key": 2147483652
+    },
+    {
+      "name": "VP_BLUR_W",
+      "hash": 94883017,
+      "key": 2147483653
+    },
+    {
+      "name": "VP_BLUR_H",
+      "hash": 2293219644,
+      "key": 2147483654
+    },
+    {
+      "name": "VP_COPY",
+      "hash": 2896364874,
+      "key": 2147483655
+    },
+    {
+      "name": "VP_COPY_SKIN",
+      "hash": 1408934570,
+      "key": 2147483656
+    },
+    {
+      "name": "VP_COPY2_SKIN",
+      "hash": 264638623,
+      "key": 2147483657
+    },
+    {
+      "name": "VP_BOUNDSPHERE",
+      "hash": 3647736586,
+      "key": 2147483658
+    },
+    {
+      "name": "VP_SPHERESHADOW",
+      "hash": 3135047600,
+      "key": 2147483659
+    },
+    {
+      "name": "VP_SPHERESHADOW2",
+      "hash": 51134219,
+      "key": 2147483660
+    },
+    {
+      "name": "VP_ZALPHA",
+      "hash": 3446699314,
+      "key": 2147483661
+    },
+    {
+      "name": "VP_PLAIN_CAST",
+      "hash": 1094494104,
+      "key": 2147483662
+    },
+    {
+      "name": "VP_DISCRETESHADOW",
+      "hash": 1138680614,
+      "key": 2147483663
+    },
+    {
+      "name": "VP_SPHERECAUSTICS",
+      "hash": 1637071949,
+      "key": 2147483664
+    },
+    {
+      "name": "VP_BASIC2",
+      "hash": 327209919,
+      "key": 2147483665
+    },
+    {
+      "name": "VP_BASIC3",
+      "hash": 1686627113,
+      "key": 2147483666
+    },
+    {
+      "name": "VP_BASIC5",
+      "hash": 2380547612,
+      "key": 2147483667
+    }
+  ],
+  "entries": [
+    {
+      "key": 0,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 1,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 2,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 3,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 4,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 5,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 6,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 7,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 8,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 9,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 10,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 11,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 12,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 13,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 14,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 15,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 16,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 17,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 18,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 19,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 20,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 21,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 22,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 23,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 24,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 25,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 26,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 27,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 28,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 29,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 30,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 31,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 32,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 33,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 34,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 35,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 36,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 37,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 38,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 39,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 40,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 41,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 42,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 43,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 44,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 45,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 46,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 47,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 48,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 49,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 50,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 51,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 52,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 53,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 54,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 55,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 56,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 57,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 58,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 59,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 60,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 61,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 62,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 63,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=0"
+      ]
+    },
+    {
+      "key": 64,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 65,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 66,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 67,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 68,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 69,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 70,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 71,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 72,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 73,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 74,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 75,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 76,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 77,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 78,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 79,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 80,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 81,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 82,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 83,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 84,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 85,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 86,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 87,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 88,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 89,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 90,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 91,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 92,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 93,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 94,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 95,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=0",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 96,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 97,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 98,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 99,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 100,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 101,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 102,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 103,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 104,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 105,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 106,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 107,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 108,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 109,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 110,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 111,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=0",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 112,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 113,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 114,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 115,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 116,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 117,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 118,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 119,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=0",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 120,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 121,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 122,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 123,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=0",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 124,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 125,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=0",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 126,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=0",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 127,
+      "source": "irh_surface_v.cg",
+      "entry": "main",
+      "defines": [
+        "FLAG_VERTEX_COLOR=1",
+        "FLAG_TEXCOORD0=1",
+        "FLAG_TEXCOORD1=1",
+        "FLAG_SKINNING=1",
+        "FLAG_SHADOW=1",
+        "FLAG_LIGHTING=1",
+        "FLAG_TEXTURE_SCROLL=1"
+      ]
+    },
+    {
+      "key": 2147483648,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_clear",
+      "defines": []
+    },
+    {
+      "key": 2147483649,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_pos_norm_uv",
+      "defines": []
+    },
+    {
+      "key": 2147483650,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_basic",
+      "defines": []
+    },
+    {
+      "key": 2147483651,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_ballscreen",
+      "defines": []
+    },
+    {
+      "key": 2147483652,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_satellite",
+      "defines": []
+    },
+    {
+      "key": 2147483653,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_blur",
+      "defines": []
+    },
+    {
+      "key": 2147483654,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_blur",
+      "defines": []
+    },
+    {
+      "key": 2147483655,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_pos_norm_uv",
+      "defines": []
+    },
+    {
+      "key": 2147483656,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_pos_norm_uv_skin",
+      "defines": []
+    },
+    {
+      "key": 2147483657,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_pos_norm_uv_skin",
+      "defines": []
+    },
+    {
+      "key": 2147483658,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_pos_norm_uv",
+      "defines": []
+    },
+    {
+      "key": 2147483659,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_sphereshadow",
+      "defines": []
+    },
+    {
+      "key": 2147483660,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_sphereshadow2",
+      "defines": []
+    },
+    {
+      "key": 2147483661,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_pos_norm_uv_skin",
+      "defines": []
+    },
+    {
+      "key": 2147483662,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_plain_cast",
+      "defines": []
+    },
+    {
+      "key": 2147483663,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_discreteshadow",
+      "defines": []
+    },
+    {
+      "key": 2147483664,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_spherecaustics",
+      "defines": []
+    },
+    {
+      "key": 2147483665,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_ballscreen",
+      "defines": []
+    },
+    {
+      "key": 2147483666,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_ballscreen",
+      "defines": []
+    },
+    {
+      "key": 2147483667,
+      "source": "irh_custom_v.cg",
+      "entry": "vp_ballscreen",
+      "defines": []
+    }
+  ]
+}

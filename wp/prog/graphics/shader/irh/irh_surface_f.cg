@@ -1,0 +1,161 @@
+/*
+ * Welcome Park Iroha surface fragment uber-shader (PSP2 Cg).
+ * Compiles to all 1,152 uber-shader permutations in irh_surface_f.psp2.vsd.
+ */
+#include "irh_common.cgh"
+
+#ifndef FLAG_VERTEX_COLOR
+#define FLAG_VERTEX_COLOR 0
+#endif
+#ifndef FLAG_DIFFUSEMAP
+#define FLAG_DIFFUSEMAP 0
+#endif
+#ifndef FLAG_SPECULAR
+#define FLAG_SPECULAR 0
+#endif
+#ifndef FLAG_SHADOW
+#define FLAG_SHADOW 0
+#endif
+#ifndef FLAG_ALPHA_TEST
+#define FLAG_ALPHA_TEST 0
+#endif
+#ifndef FLAG_LIGHTMAP
+#define FLAG_LIGHTMAP 0
+#endif
+#ifndef FLAG_ENVMAP
+#define FLAG_ENVMAP 0
+#endif
+#ifndef FLAG_LIGHTING
+#define FLAG_LIGHTING 0
+#endif
+
+float4 main(
+	uniform IrhPerMaterialConstant u_perMaterialConstant : BUFFER[0]
+#if FLAG_LIGHTING
+	, uniform IrhPerLightConstant u_perLightConstant : BUFFER[1]
+#endif
+#if FLAG_LIGHTING && (FLAG_SPECULAR != 0)
+	, uniform IrhPerFrameConstant u_perFrameConstant : BUFFER[2]
+#endif
+#if FLAG_DIFFUSEMAP != 0
+	, uniform sampler2D sDiffuse : TEXUNIT0
+#endif
+#if FLAG_LIGHTING && (FLAG_SPECULAR == 2 || FLAG_SPECULAR == 3)
+	, uniform sampler2D sSpecularmap : TEXUNIT2
+#endif
+#if FLAG_LIGHTING && (FLAG_LIGHTMAP != 0)
+	, uniform sampler2D sLightmap : TEXUNIT4
+#endif
+#if FLAG_LIGHTING && FLAG_ENVMAP && (FLAG_SPECULAR != 0)
+	, uniform samplerCUBE sReflectionmap : TEXUNIT6
+#endif
+#if FLAG_LIGHTING && FLAG_SHADOW
+	, uniform sampler2D sShadowmap : TEXUNIT7
+#endif
+#if FLAG_VERTEX_COLOR
+	, float4 vColor : COLOR0
+#endif
+#if (FLAG_DIFFUSEMAP != 0) || (FLAG_LIGHTING && (FLAG_SPECULAR == 2 || FLAG_SPECULAR == 3))
+	, float2 uv0 : TEXCOORD0
+#endif
+#if FLAG_LIGHTING && (FLAG_LIGHTMAP != 0)
+	, float2 uv1 : TEXCOORD1
+#endif
+#if FLAG_LIGHTING
+	, float3 normalW : TEXCOORD2
+	, float3 worldPos : TEXCOORD3
+#endif
+#if FLAG_LIGHTING && FLAG_SHADOW
+	, float4 shadowPos : TEXCOORD4
+#endif
+) : COLOR
+{
+	float3 albedo = u_perMaterialConstant.m_f3DiffuseColor_f1Transparency.rgb;
+	float alpha = u_perMaterialConstant.m_f3DiffuseColor_f1Transparency.a;
+
+#if FLAG_VERTEX_COLOR
+	albedo *= vColor.rgb;
+	alpha *= vColor.a;
+#endif
+
+#if FLAG_DIFFUSEMAP == 1
+	float4 diffTex = tex2D(sDiffuse, uv0);
+	albedo *= diffTex.rgb;
+	alpha *= diffTex.a;
+#elif FLAG_DIFFUSEMAP == 2
+	float4 diffTex = tex2D(sDiffuse, uv0);
+	albedo = lerp(albedo, diffTex.rgb, diffTex.a);
+#endif
+
+#if FLAG_ALPHA_TEST
+	if (alpha < u_perMaterialConstant.m_f3Emission_f1AlphaTestThreshold.a)
+		discard;
+#endif
+
+	float3 outRgb = albedo + u_perMaterialConstant.m_f3Emission_f1AlphaTestThreshold.rgb;
+
+#if FLAG_LIGHTING
+	float3 N = normalize(normalW);
+	float3 L = normalize(u_perLightConstant.m_f3Direction_f1.xyz);
+	float ndl = max(dot(N, L), 0.0f);
+	float hemi = dot(N, normalize(u_perLightConstant.m_f3UpVector_f1.xyz)) * 0.5f + 0.5f;
+	float3 hemiCol = lerp(u_perLightConstant.m_f3GroundColor_f1.rgb, u_perLightConstant.m_f3SkyColor_f1.rgb, hemi);
+
+	/* Point light attenuation */
+	float3 toPoint = u_perLightConstant.m_f3Position_f1.xyz - worldPos;
+	float dist = length(toPoint);
+	float attenBeg = u_perLightConstant.m_f1AttenuationBegin_f1AttenuationEnd_f2.x;
+	float attenEnd = max(u_perLightConstant.m_f1AttenuationBegin_f1AttenuationEnd_f2.y, attenBeg + 0.001f);
+	float atten = 1.0f - saturate((dist - attenBeg) / (attenEnd - attenBeg));
+	float pndl = max(dot(N, normalize(toPoint)), 0.0f);
+	float3 pointContrib = u_perLightConstant.m_f4PointColor.rgb * (pndl * atten);
+
+	float shadowFactor = 1.0f;
+#if FLAG_SHADOW
+	float3 sp = shadowPos.xyz / max(shadowPos.w, 0.0001f);
+	float2 suv = sp.xy * float2(0.5f, -0.5f) + 0.5f;
+	float sDepth = tex2D(sShadowmap, suv).r;
+	shadowFactor = (sp.z <= sDepth + 0.004f) ? 1.0f : 0.45f;
+#endif
+
+	float3 lightSum = u_perMaterialConstant.m_f3Ambient_f1.rgb + hemiCol +
+	                  u_perLightConstant.m_f4DirectionalColor.rgb * (ndl * shadowFactor) +
+	                  pointContrib;
+
+#if FLAG_LIGHTMAP == 1
+	lightSum *= tex2D(sLightmap, uv1).rgb;
+#elif FLAG_LIGHTMAP == 2
+	lightSum = lightSum * 0.5f + tex2D(sLightmap, uv1).rgb;
+#endif
+
+	outRgb = albedo * lightSum + u_perMaterialConstant.m_f3Emission_f1AlphaTestThreshold.rgb;
+
+#if FLAG_SPECULAR != 0
+	float3 V = normalize(u_perFrameConstant.m_f4CameraPos.xyz - worldPos);
+	float3 H = normalize(L + V);
+	float specPow = max(u_perMaterialConstant.m_f3SpecularColor_f1SpecPower.w, 2.0f);
+	float specVal = pow(max(dot(N, H), 0.0f), specPow);
+	float3 specCol = u_perMaterialConstant.m_f3SpecularColor_f1SpecPower.rgb * specVal * shadowFactor;
+#if FLAG_SPECULAR == 2
+	specCol *= tex2D(sSpecularmap, uv0).rgb;
+#elif FLAG_SPECULAR == 3
+	float fres = pow(1.0f - saturate(dot(N, V)), max(u_perMaterialConstant.m_f3ReflectionMask_f1Fresnel.w, 1.0f));
+	specCol *= tex2D(sSpecularmap, uv0).rgb * (0.5f + 0.5f * fres);
+#endif
+	outRgb += specCol;
+
+#if FLAG_ENVMAP
+	float3 R = reflect(-V, N);
+	float3 envCol = texCUBE(sReflectionmap, R).rgb;
+	outRgb = lerp(outRgb, envCol, saturate(u_perMaterialConstant.m_f3ReflectionMask_f1Fresnel.r));
+#endif
+
+	/* Distance fog from u_perFrameConstant */
+	float camDist = length(u_perFrameConstant.m_f4CameraPos.xyz - worldPos);
+	float fogFactor = saturate((camDist - u_perFrameConstant.m_f4FogParameter.x) * u_perFrameConstant.m_f4FogParameter.y);
+	outRgb = lerp(outRgb, u_perFrameConstant.m_f4FogColor.rgb, fogFactor * u_perFrameConstant.m_f4FogColor.a);
+#endif
+#endif
+
+	return float4(outRgb, alpha);
+}

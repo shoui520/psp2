@@ -57,7 +57,7 @@ def compile_one_cg(cgc_exe, src_path, out_gxp, profile, defines=None, entry="mai
         for inc in include_dirs:
             if os.path.isdir(inc):
                 for fn in sorted(os.listdir(inc)):
-                    if fn.endswith((".cg", ".cgh", ".h")):
+                    if fn.endswith((".cgh", ".h")):
                         with open(os.path.join(inc, fn), "rb") as f:
                             h.update(f.read())
         cache_path = os.path.join(cache_dir, h.hexdigest() + ".gxp")

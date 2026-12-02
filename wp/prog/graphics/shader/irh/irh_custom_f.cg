@@ -1,0 +1,311 @@
+/*
+ * Welcome Park Iroha named custom fragment shaders (PSP2 Cg).
+ * Covers all 22 custom fragment programs (0x80000000..0x80000015) in irh_surface_f.psp2.vsd.
+ */
+#include "irh_common.cgh"
+
+struct IrhSpherePosBuf {
+	float4 m_f4SpherePos[6];
+};
+
+struct IrhShadow2Const {
+	float4 m_ev0;
+	float4 m_coff;
+};
+
+struct IrhCausticsConst {
+	float4 m_ev0;
+	float4 m_coff;
+	float4 m_radius;
+	float4 m_color;
+};
+
+struct IrhPlainParam {
+	float4 m_color;
+};
+
+struct IrhClipParam {
+	float4 clipping_width_height;
+};
+
+struct IrhDiscreteShadowConst {
+	float4x4 m_shadow;
+	float4 m_color;
+};
+
+/* 0x80000000: FP_CLEAR, 0x80000002: FP_BASIC, 0x8000000b: FP_SPHERESHADOW */
+float4 fp_passthrough_col(float4 col : COLOR0) : COLOR
+{
+	return col;
+}
+
+/* 0x80000001: FP_IRH_CUSTOMSHADER (reflective moon / globe surface) */
+float4 fp_irh_customshader(
+	float2 uv0 : TEXCOORD0,
+	float3 normalW : TEXCOORD2,
+	float3 worldPos : TEXCOORD3,
+	uniform IrhPerMaterialConstant u_perMaterialConstant : BUFFER[0],
+	uniform IrhPerLightConstant u_perLightConstant : BUFFER[1],
+	uniform IrhPerFrameConstant u_perFrameConstant : BUFFER[2],
+	uniform sampler2D sSpecularmap : TEXUNIT2,
+	uniform samplerCUBE sReflectionmap : TEXUNIT6) : COLOR
+{
+	float3 N = normalize(normalW);
+	float3 L = normalize(u_perLightConstant.m_f3Direction_f1.xyz);
+	float3 V = normalize(u_perFrameConstant.m_f4CameraPos.xyz - worldPos);
+	float3 H = normalize(L + V);
+	float ndl = max(dot(N, L), 0.0f);
+	float spec = pow(max(dot(N, H), 0.0f), max(u_perMaterialConstant.m_f3SpecularColor_f1SpecPower.w, 4.0f));
+	float3 specMap = tex2D(sSpecularmap, uv0).rgb;
+	float3 envCol = texCUBE(sReflectionmap, reflect(-V, N)).rgb;
+	float3 base = u_perMaterialConstant.m_f3DiffuseColor_f1Transparency.rgb *
+	              (u_perMaterialConstant.m_f3Ambient_f1.rgb + u_perLightConstant.m_f4DirectionalColor.rgb * ndl);
+	float3 rgb = lerp(base + specMap * spec * u_perMaterialConstant.m_f3SpecularColor_f1SpecPower.rgb,
+	                  envCol, saturate(u_perMaterialConstant.m_f3ReflectionMask_f1Fresnel.r));
+	return float4(rgb + u_perMaterialConstant.m_f3Emission_f1AlphaTestThreshold.rgb,
+	              u_perMaterialConstant.m_f3DiffuseColor_f1Transparency.a);
+}
+
+/* 0x80000003: FP_BALLSCREEN */
+float4 fp_ballscreen(
+	float2 uv0 : TEXCOORD0,
+	float3 worldPos : TEXCOORD3,
+	uniform float4x4 u_m4World : BUFFER[4],
+	uniform IrhSpherePosBuf u_spherePos : BUFFER[5],
+	uniform sampler2D sLayermap0 : TEXUNIT1,
+	uniform sampler2D sLayermap1 : TEXUNIT2,
+	uniform samplerCUBE sCubemap : TEXUNIT3) : COLOR
+{
+	float4 l0 = tex2D(sLayermap0, uv0);
+	float4 l1 = tex2D(sLayermap1, uv0);
+	float3 dir = normalize(mul(float4(worldPos - u_spherePos.m_f4SpherePos[0].xyz, 0.0f), u_m4World).xyz);
+	float4 env = texCUBE(sCubemap, dir);
+	float4 outCol = float4(lerp(l0.rgb, l1.rgb, l1.a) * 0.75f + env.rgb * 0.25f, l0.a);
+	if (outCol.a < 0.01f)
+		discard;
+	return outCol;
+}
+
+/* 0x80000004: FP_SATELLITE */
+float4 fp_satellite(float2 uv0 : TEXCOORD0) : COLOR
+{
+	float2 d = uv0 * 2.0f - 1.0f;
+	float r2 = dot(d, d);
+	if (r2 > 1.0f)
+		discard;
+	float a = 1.0f - r2;
+	return float4(1.0f, 1.0f, 1.0f, a);
+}
+
+/* 0x80000005: FP_BLUR_W, 0x80000006: FP_BLUR_H */
+float4 fp_blur(
+	float2 uv0 : TEXCOORD0,
+	float4 tapOffset : TEXCOORD1,
+	uniform sampler2D sDiffuse : TEXUNIT0) : COLOR
+{
+	float4 c = tex2D(sDiffuse, uv0) * 0.25f;
+	c += tex2D(sDiffuse, uv0 + tapOffset.xy) * 0.225f;
+	c += tex2D(sDiffuse, uv0 - tapOffset.xy) * 0.225f;
+	c += tex2D(sDiffuse, uv0 + tapOffset.xy * 2.0f) * 0.15f;
+	c += tex2D(sDiffuse, uv0 - tapOffset.xy * 2.0f) * 0.15f;
+	return c;
+}
+
+/* 0x80000007: FP_COPY */
+float4 fp_copy(
+	float2 uv0 : TEXCOORD0,
+	uniform float4 u_f4DofParameter : BUFFER[5],
+	uniform sampler2D sDiffuse : TEXUNIT0,
+	uniform sampler2D sBlurmap : TEXUNIT5) : COLOR
+{
+	float4 sharp = tex2D(sDiffuse, uv0);
+	float4 blurred = tex2D(sBlurmap, uv0);
+	return lerp(sharp, blurred, saturate(u_f4DofParameter.x));
+}
+
+/* 0x80000008: FP_COPY_SKIN */
+float4 fp_copy_skin(
+	float2 uv0 : TEXCOORD0,
+	uniform float4 u_f4DofParameter : BUFFER[5],
+	uniform sampler2D sDiffuse : TEXUNIT0,
+	uniform sampler2D sBlurmap : TEXUNIT5) : COLOR
+{
+	float4 sharp = tex2D(sDiffuse, uv0);
+	if (sharp.a < 0.05f)
+		discard;
+	float4 blurred = tex2D(sBlurmap, uv0);
+	return lerp(sharp, blurred, saturate(u_f4DofParameter.x));
+}
+
+/* 0x80000009: FP_COPY2_SKIN */
+float4 fp_copy2_skin(
+	float2 uv0 : TEXCOORD0,
+	uniform IrhPerMaterialConstant u_perMaterialConstant : BUFFER[0],
+	uniform float4 u_f4DofParameter : BUFFER[5],
+	uniform sampler2D sDiffuse : TEXUNIT0) : COLOR
+{
+	float4 s = tex2D(sDiffuse, uv0);
+	float dofFade = saturate(1.0f - u_f4DofParameter.x);
+	return float4(s.rgb * u_perMaterialConstant.m_f3DiffuseColor_f1Transparency.rgb,
+	              s.a * u_perMaterialConstant.m_f3DiffuseColor_f1Transparency.a * dofFade);
+}
+
+/* 0x8000000a: FP_BOUNDSPHERE */
+float4 fp_boundsphere(
+	float2 uv0 : TEXCOORD0,
+	float3 normalW : TEXCOORD2,
+	float3 worldPos : TEXCOORD3,
+	uniform IrhPerMaterialConstant u_perMaterialConstant : BUFFER[0],
+	uniform IrhPerLightConstant u_perLightConstant : BUFFER[1],
+	uniform IrhPerFrameConstant u_perFrameConstant : BUFFER[2],
+	uniform sampler2D sDiffuse : TEXUNIT0) : COLOR
+{
+	float4 texCol = tex2D(sDiffuse, uv0);
+	float3 N = normalize(normalW);
+	float3 L = normalize(u_perLightConstant.m_f3Direction_f1.xyz);
+	float3 V = normalize(u_perFrameConstant.m_f4CameraPos.xyz - worldPos);
+	float ndl = max(dot(N, L), 0.0f);
+	float rim = pow(1.0f - saturate(dot(N, V)), 2.5f);
+	float3 rgb = texCol.rgb * u_perMaterialConstant.m_f3DiffuseColor_f1Transparency.rgb *
+	             (u_perMaterialConstant.m_f3Ambient_f1.rgb + u_perLightConstant.m_f4DirectionalColor.rgb * ndl) +
+	             u_perMaterialConstant.m_f3SpecularColor_f1SpecPower.rgb * rim;
+	return float4(rgb, texCol.a * u_perMaterialConstant.m_f3DiffuseColor_f1Transparency.a);
+}
+
+/* 0x8000000c: FP_SPHERESHADOW2 */
+float4 fp_sphereshadow2(
+	float2 uv0 : TEXCOORD0,
+	uniform IrhShadow2Const u_Constant : BUFFER[5],
+	uniform sampler2D sOccluding : TEXUNIT5) : COLOR
+{
+	float occ = tex2D(sOccluding, uv0).r;
+	float a = saturate(occ * u_Constant.m_coff.x + u_Constant.m_ev0.x * 0.0f);
+	return float4(0.0f, 0.0f, 0.0f, a);
+}
+
+/* 0x8000000d: FP_ZALPHA, 0x8000000e: FP_OVERLAY */
+float4 fp_diffuse_only(
+	float2 uv0 : TEXCOORD0,
+	uniform sampler2D sDiffuse : TEXUNIT0) : COLOR
+{
+	return tex2D(sDiffuse, uv0);
+}
+
+/* 0x8000000f: FP_PLAIN_CAST */
+float4 fp_plain_cast(uniform IrhPlainParam u_param : BUFFER[5]) : COLOR
+{
+	return u_param.m_color;
+}
+
+/* 0x80000010: FP_DISCRETESHADOW */
+float4 fp_discreteshadow(
+	float4 worldPos : TEXCOORD0,
+	uniform IrhDiscreteShadowConst u_complementConstant : BUFFER[5],
+	uniform sampler2D sShadow : TEXUNIT6) : COLOR
+{
+	float4 sp = mul(worldPos, u_complementConstant.m_shadow);
+	float2 suv = sp.xy / max(sp.w, 0.0001f) * 0.5f + 0.5f;
+	float mask = tex2D(sShadow, suv).a;
+	if (mask < 0.05f)
+		discard;
+	return float4(u_complementConstant.m_color.rgb, u_complementConstant.m_color.a * mask);
+}
+
+/* 0x80000011: FP_SPHERECAUSTICS */
+float4 fp_spherecaustics(
+	float3 proj : TEXCOORD0,
+	uniform IrhCausticsConst u_Constant : BUFFER[5],
+	uniform sampler2D sCaustics : TEXUNIT6) : COLOR
+{
+	float2 uv = proj.xz / max(u_Constant.m_radius.x, 0.001f) * 0.5f + 0.5f;
+	float4 c = tex2D(sCaustics, uv);
+	float w = saturate(u_Constant.m_coff.x + u_Constant.m_ev0.x * 0.0f);
+	return float4(c.rgb * u_Constant.m_color.rgb * w, c.a * u_Constant.m_color.a);
+}
+
+/* 0x80000012: FP_ZALPHA2 */
+float4 fp_zalpha2(
+	float2 uv0 : TEXCOORD0,
+	uniform IrhClipParam u_param : BUFFER[5],
+	uniform sampler2D sDiffuse : TEXUNIT0) : COLOR
+{
+	if (uv0.x > u_param.clipping_width_height.x || uv0.y > u_param.clipping_width_height.y)
+		discard;
+	return tex2D(sDiffuse, uv0);
+}
+
+/* 0x80000013: FP_BASIC2 */
+float4 fp_basic2(
+	float2 uv0 : TEXCOORD0,
+	float3 worldPos : TEXCOORD3,
+	uniform float4x4 u_m4World : BUFFER[4],
+	uniform IrhSpherePosBuf u_spherePos : BUFFER[5],
+	uniform sampler2D sLayermap0 : TEXUNIT1,
+	uniform sampler2D sLayermap1 : TEXUNIT2,
+	uniform samplerCUBE sCubemap : TEXUNIT3,
+	uniform sampler2D sLayermap2 : TEXUNIT4,
+	uniform sampler2D sLayermap3 : TEXUNIT5,
+	uniform sampler2D sLayermap4 : TEXUNIT6,
+	uniform sampler2D sLayermap5 : TEXUNIT7) : COLOR
+{
+	float4 c = tex2D(sLayermap0, uv0);
+	c = lerp(c, tex2D(sLayermap1, uv0), 0.2f);
+	c = lerp(c, tex2D(sLayermap2, uv0), 0.2f);
+	c = lerp(c, tex2D(sLayermap3, uv0), 0.2f);
+	c = lerp(c, tex2D(sLayermap4, uv0), 0.2f);
+	c = lerp(c, tex2D(sLayermap5, uv0), 0.2f);
+	float3 dir = normalize(mul(float4(worldPos - u_spherePos.m_f4SpherePos[0].xyz, 0.0f), u_m4World).xyz);
+	c.rgb = lerp(c.rgb, texCUBE(sCubemap, dir).rgb, 0.25f);
+	if (c.a < 0.01f)
+		discard;
+	return c;
+}
+
+/* 0x80000014: FP_BASIC3 */
+float4 fp_basic3(
+	float2 uv0 : TEXCOORD0,
+	float3 worldPos : TEXCOORD3,
+	uniform float4x4 u_m4World : BUFFER[4],
+	uniform IrhSpherePosBuf u_spherePos : BUFFER[5],
+	uniform sampler2D sLayermap0 : TEXUNIT1,
+	uniform sampler2D sLayermap1 : TEXUNIT2,
+	uniform sampler2D sLayermap3 : TEXUNIT4,
+	uniform samplerCUBE sCubemap0 : TEXUNIT5,
+	uniform samplerCUBE sCubemap1 : TEXUNIT6) : COLOR
+{
+	float4 c = tex2D(sLayermap0, uv0);
+	c = lerp(c, tex2D(sLayermap1, uv0), 0.3f);
+	c = lerp(c, tex2D(sLayermap3, uv0), 0.3f);
+	float3 dir = normalize(mul(float4(worldPos - u_spherePos.m_f4SpherePos[0].xyz, 0.0f), u_m4World).xyz);
+	float3 env0 = (float3)texCUBE(sCubemap0, dir).rgb;
+	float3 env1 = (float3)texCUBE(sCubemap1, dir).rgb;
+	float3 env = lerp(env0, env1, 0.5f);
+	c.rgb = lerp(c.rgb, env, 0.25f);
+	if (c.a < 0.01f)
+		discard;
+	return c;
+}
+
+/* 0x80000015: FP_BASIC5 */
+float4 fp_basic5(
+	float2 uv0 : TEXCOORD0,
+	float3 worldPos : TEXCOORD3,
+	uniform float4x4 u_m4World : BUFFER[4],
+	uniform IrhSpherePosBuf u_spherePos : BUFFER[5],
+	uniform sampler2D sLayermap1 : TEXUNIT1,
+	uniform sampler2D sLayermap2 : TEXUNIT2,
+	uniform sampler2D sLayermap3 : TEXUNIT3,
+	uniform samplerCUBE sCubemap0 : TEXUNIT4,
+	uniform samplerCUBE sCubemap1 : TEXUNIT5,
+	uniform samplerCUBE sCubemap2 : TEXUNIT6) : COLOR
+{
+	float4 c = tex2D(sLayermap1, uv0);
+	c = lerp(c, tex2D(sLayermap2, uv0), 0.3f);
+	c = lerp(c, tex2D(sLayermap3, uv0), 0.3f);
+	float3 dir = normalize(mul(float4(worldPos - u_spherePos.m_f4SpherePos[0].xyz, 0.0f), u_m4World).xyz);
+	float3 env = (texCUBE(sCubemap0, dir).rgb + texCUBE(sCubemap1, dir).rgb + texCUBE(sCubemap2, dir).rgb) * 0.3333f;
+	c.rgb = lerp(c.rgb, env, 0.25f);
+	if (c.a < 0.01f)
+		discard;
+	return c;
+}
