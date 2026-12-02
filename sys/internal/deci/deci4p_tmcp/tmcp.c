@@ -137,7 +137,7 @@ static inline __attribute__((always_inline)) void TmcpDeliverCompletion(TmcpSlot
 
 static inline __attribute__((always_inline)) void TmcpFreeSlot(TmcpSlot *slot)
 {
-	sceKernelDeleteEventFlag(slot->evf);
+	sceKernelDeleteEventFlag(((volatile TmcpSlot *)slot)->evf);
 	memset(slot, 0, sizeof(*slot));
 	slot->pid = -1;
 	slot->callback = -1;
@@ -151,14 +151,16 @@ static inline __attribute__((always_inline)) int TmcpReleaseProcessSlots(SceUID 
 	int i = 0;
 
 	sceKernelLockMutex(link->mutex, 1, NULL);
-	while (i < TMCP_SLOTS) {
+	for (;;) {
 		slot = &s_slot[i++];
-		if (!slot->used || pid != slot->pid)
-			continue;
-		if (slot == s_link.cur)
-			s_link.cur = NULL;
-		TmcpFreeSlot(slot);
-		i = 0;
+		if (slot->used && pid == slot->pid) {
+			if (slot == s_link.cur)
+				*(TmcpSlot * volatile *)&s_link.cur = NULL;
+			TmcpFreeSlot(slot);
+			i = 0;
+		} else if (i >= TMCP_SLOTS) {
+			break;
+		}
 	}
 	sceKernelUnlockMutex(link->mutex, 1);
 	return 0;
