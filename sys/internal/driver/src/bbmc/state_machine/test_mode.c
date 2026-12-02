@@ -4,6 +4,7 @@
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
+#include <bbmc/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 void bbmcSaveTransitionState(BbmcControl *control, SceInt32 status,
@@ -322,7 +323,7 @@ int stmProcessMessage(BbmcControl *control, BbmcMessage *message)
 	case 9:
 		break;
 	default:
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 	goto run;
 

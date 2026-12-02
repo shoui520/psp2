@@ -5,6 +5,7 @@
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
 #include "../usb_extif.h"
+#include <bbmc/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 
@@ -50,7 +51,7 @@ static inline int gpsStopAutoTracking(BbmcControl *control)
 	bbmcLeaveCS(&control->mutex);
 	request = msgAllocMsgPacket(control, 99);
 	if (!request)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	bbmcEnterCS(&control->mutex);
 	control->trackingState = 5;
 	bbmcLeaveCS(&control->mutex);
@@ -85,7 +86,7 @@ int gpsStopOneShotTracking(BbmcControl *control, BbmcMessage *message)
 		if (state == 2 || state == 4) {
 			request = msgAllocMsgPacket(control, 101);
 			if (!request) {
-				result = (int)0x80330005;
+				result = SCE_BBMC_ERROR_NO_MEMORY;
 				goto finish;
 			}
 			request->body.gpsRequest.data = NULL;

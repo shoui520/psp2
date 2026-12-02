@@ -7,6 +7,8 @@
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
+#include <bbmc/bbmc.h>
+#include <gps/gps.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 int bbmcUnregisterNetworkInterface(void);
@@ -126,7 +128,7 @@ int stmComBoot_TestMode(BbmcControl *control, BbmcMessage *message)
 			return 1;
 		}
 		if (reply != 6 && reply != 1 && reply != 2) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto finish;
 		}
 		goto request_reply;
@@ -184,7 +186,7 @@ int stmComBoot_TestMode(BbmcControl *control, BbmcMessage *message)
 			goto finish;
 		}
 		if (comBootRetryCount > 19) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto finish;
 		}
 		sceKernelDelayThread(500000);
@@ -210,7 +212,7 @@ int stmComBoot_TestMode(BbmcControl *control, BbmcMessage *message)
 		result = bbmcSendSimpleMessage(control, 22);
 		goto finish;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 request_reply:
@@ -272,7 +274,7 @@ int stmComBoot_Mode9(BbmcControl *control, BbmcMessage *message)
 			result = message->body.commandResult;
 			if (result >= 0)
 				return 1;
-			if (result != (int)0x8033501a)
+			if (result != BBMC_QMI_ERR_NO_EFFECT)
 				goto fail;
 			result = bbmcSendSimpleMessage(control, 67);
 			if (comBootTransitionStep != 10)
@@ -311,7 +313,7 @@ int stmComBoot_Mode9(BbmcControl *control, BbmcMessage *message)
 timed_out:
 			bbmcEnterCS(&control->mutex);
 			control->references = 0;
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			bbmcLeaveCS(&control->mutex);
 			comBootTransitionStep = 10;
 			goto finish;
@@ -408,7 +410,7 @@ timed_out:
 			result = bbmcSendSimpleMessage(control,
 				(control->flags & 1) ? 22 : 21);
 		} else {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 		}
 		goto fail;
 	case 9:
@@ -429,7 +431,7 @@ timer_failed:
 	control->transitionStep = step;
 	goto finish;
 bad_step:
-	result = (int)0x80330001;
+	result = SCE_BBMC_ERROR_FATAL;
 fail:
 	comBootTransitionStep = 10;
 finish:
@@ -567,10 +569,10 @@ stop:
 			return 1;
 		result = bbmcSendSimpleMessage(control, 22);
 		if (result >= 0)
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 stopping:
@@ -763,7 +765,7 @@ int suspendDuringFromComBootToStandby(BbmcControl *control,
 				goto requestZero;
 			if (suspendStep == 5) {
 				result = bbmcFinalizeGps();
-				if (result < 0 && result != (int)0x80390005)
+				if (result < 0 && result != SCE_GPS_ERROR_NOT_REGISTERED)
 					SceDebugForDriver_391B5B74(
 						&dbg_suspendDuringFromComBootToStandby_L1664,
 						__builtin_return_address(0));
@@ -814,7 +816,7 @@ requestSix:
 		result = bbmcSendSimpleMessage(control, 42);
 		goto finish;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 

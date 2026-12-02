@@ -9,6 +9,7 @@
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
+#include <bbmc/bbmc.h>
 
 #if FW_DEBUG
 static const SceKernelDebugInfo dbg_seqUpdateGPS_L230
@@ -73,7 +74,7 @@ int seqUpdateGPS(BbmcControl *control, BbmcMessage *message)
 			bbmcEnterCS(&control->mutex);
 			result = message->body.commandResult;
 			if (result != 0) {
-				if (result == (int)0x80390090) {
+				if (result == SCE_GPS_ERROR_TRACKING_RETRY) {
 					result = 1;
 					SceGpsForDriver_F2049C02(0, 0x10090);
 				} else {
@@ -92,7 +93,7 @@ int seqUpdateGPS(BbmcControl *control, BbmcMessage *message)
 				gpsUpdateStep = 2;
 				SceGpsForDriver_F2049C02(0, 0x10000);
 			} else {
-				result = (int)0x80330001;
+				result = SCE_BBMC_ERROR_FATAL;
 #if FW_DEBUG
 				sceKernelAssert(0, &dbg_seqUpdateGPS_L230,
 						__builtin_return_address(0));
@@ -141,7 +142,7 @@ int seqUpdateGPS(BbmcControl *control, BbmcMessage *message)
 		bbmcLeaveCS(&control->mutex);
 		break;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		break;
 	}
 	gpsUpdateStep = 0;
@@ -317,7 +318,7 @@ done:
 		networkInfoRequeue = 0;
 		return 0;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		break;
 	}
 	networkInfoStep = 0;

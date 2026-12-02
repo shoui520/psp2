@@ -1,6 +1,7 @@
 /* Register SIM refresh files with the configured service and UIM. */
 #include <string.h>
 #include "qmi_custom_messages.h"
+#include <bbmc/bbmc.h>
 
 extern const QmiUimFileSelection g_qmiUimFileSelections[21];
 
@@ -14,11 +15,11 @@ int bbcmdRegisterRefreshFiles(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 32)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	requestIndex = node->index;
@@ -80,7 +81,7 @@ int bbcmdRegisterRefreshFiles(BbcmdRequest *request)
 		unsigned int index;
 
 		if (client == NULL) {
-			result = 0x80330101;
+			result = BBMC_QMI_ERROR_INVALID_COMMAND;
 			request->result = result;
 			goto failed;
 		}
@@ -118,7 +119,7 @@ int bbcmdRegisterRefreshFiles(BbcmdRequest *request)
 			list->header.lengthLow = 128;
 			list->fileCountLow = 21;
 		} else {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			request->result = result;
 			control = request->node->control;
 			goto failed;
@@ -156,12 +157,12 @@ int bbcmdRegisterRefreshFiles(BbcmdRequest *request)
 		}
 		destination = protocol->bindings[9].client;
 		if (qmiGetConfiguredService() != destination->service) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto configuredFailed;
 		}
 		length = destination->request.length;
 		if (size + length + 4 > sizeof(destination->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto configuredFailed;
 		}
 		message = (QmiMessageHeader *)(destination->request.data + length);
@@ -248,12 +249,12 @@ int bbcmdRegisterRefreshFiles(BbcmdRequest *request)
 		destination = protocol->bindings[7].client;
 		size += sizeof(*parameters);
 		if (destination->service != 11) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto uimFailed;
 		}
 		length = destination->request.length;
 		if (size + length + 4 > sizeof(destination->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto uimFailed;
 		}
 		message = (QmiMessageHeader *)(destination->request.data + length);
@@ -290,7 +291,7 @@ int bbcmdRegisterRefreshFiles(BbcmdRequest *request)
 		request->state = 0;
 		goto unlock;
 	default:
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto failed;
 	}
 

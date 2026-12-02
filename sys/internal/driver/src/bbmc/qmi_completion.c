@@ -1,6 +1,7 @@
 /* QMI client completion and instance lifetime. */
 #include <threadmgr/threadmgr.h>
 #include "qmi_backend.h"
+#include <bbmc/bbmc.h>
 
 /* name unknown: publish the result, notify the client, and finish release. */
 int qmiCompleteClientInstance(QmiClientInstance *instance,
@@ -13,7 +14,7 @@ int qmiCompleteClientInstance(QmiClientInstance *instance,
 
 	(void)forwardedService;
 	if (instance == NULL || instance->client == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	client = instance->client;
 	service = client->service;
 	client->result = result;

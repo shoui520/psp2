@@ -2,6 +2,7 @@
 #include "qmi_backend.h"
 #include "bbmc_control.h"
 #include "qmi_fifo.h"
+#include <bbmc/bbmc.h>
 
 typedef struct QmiRequestTimeout {
 	unsigned int service;
@@ -57,7 +58,7 @@ int qmiSendClientRequestInternal(BbcmdProtocolClient *client)
 			packetLength = 7;
 		}
 		if ((SceUInt16)instance->transmit.length < headerLength)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		packetLength += payloadLength;
 		header->lengthLow = packetLength;
 		header->lengthHigh = packetLength >> 8;
@@ -138,7 +139,7 @@ int qmiBuildTransmitHeader(unsigned int service, QmiClientInstance *instance,
 	int ret;
 
 	if (instance == NULL || header == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	ret = qmiClassifyService(service);
 	if (ret < 0)
 		return ret;
@@ -150,7 +151,7 @@ int qmiBuildTransmitHeader(unsigned int service, QmiClientInstance *instance,
 		packetLength = 7;
 	}
 	if ((SceUInt16)*length < headerLength)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	*length = headerLength;
 	header->senderFlags = 0;
 	packetLength += payloadLength;
@@ -212,12 +213,12 @@ int qmiStartClientRequestTimer(unsigned int service, QmiClientInstance *instance
 	int locked;
 
 	if (instance == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	client = instance->client;
 	if (client == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if ((unsigned int)client->request.length <= 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	messageId = client->request.data[0] | (client->request.data[1] << 8);
 	if (service == 3) {
 		if (messageId == 33) {

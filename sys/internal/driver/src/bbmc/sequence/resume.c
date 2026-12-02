@@ -7,6 +7,7 @@
 #include "../usb_extif.h"
 #include "../sw_dload/sw_dload.h"
 #include <string.h>
+#include <bbmc/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int message);
 
@@ -234,7 +235,7 @@ int seqResumeUartInterface(BbmcControl *control, const SceUInt32 *command)
 				__builtin_return_address(0));
 	}
 	resumeUartInterfaceStep = 0;
-	return 0x80330001;
+	return SCE_BBMC_ERROR_FATAL;
 }
 
 int seqResumeGotoInitialize(BbmcControl *control, BbmcMessage *message)
@@ -341,7 +342,7 @@ static inline int seqResumeConnectedSequence(BbmcControl *control,
 		bbmcLeaveCS(&control->mutex);
 		bbmcResetGpio();
 		if ((control->flags & 2) != 0) {
-			result = 0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto complete;
 		}
 		result = bbmcSendSimpleMessage(control, 1);
@@ -585,7 +586,7 @@ int seqResumeFromActivated(BbmcControl *control, BbmcMessage *message)
 		bbmcLeaveCS(&control->mutex);
 		bbmcResetGpio();
 		if (control->flags & 2) {
-			result = 0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto complete;
 		}
 		result = bbmcSendSimpleMessage(control, 1);
@@ -688,7 +689,7 @@ int seqResumeFromAuthorized(BbmcControl *control, BbmcMessage *message)
 		bbmcLeaveCS(&control->mutex);
 		bbmcResetGpio();
 		if (control->flags & 2) {
-			result = 0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto complete;
 		}
 		result = bbmcSendSimpleMessage(control, 1);
@@ -796,7 +797,7 @@ int seqResumeFromLowPowerMode(BbmcControl *control, BbmcMessage *message)
 		bbmcLeaveCS(&control->mutex);
 		bbmcResetGpio();
 		if (control->flags & 2) {
-			result = 0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto complete;
 		}
 		result = bbmcSendSimpleMessage(control, 1);
@@ -1000,7 +1001,7 @@ int seqSendSms(BbmcControl *control, BbmcMessage *message)
 		return 1;
 	}
 	if (smsSendStep != 1) {
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 	if (message->command != 91)
@@ -1058,13 +1059,13 @@ int seqControlKey(BbmcControl *control, BbmcMessage *message)
 		return 1;
 	}
 	if (controlKeyStep != 1) {
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto failed;
 	}
 	if (message->command == 182) {
 		result = message->body.controlKeyReply.result;
-		if (result == (int)0x8033500C || result == 0 ||
-		    result == (int)0x80335023) {
+		if (result == BBMC_QMI_ERR_INCORRECT_PIN || result == 0 ||
+		    result == BBMC_QMI_ERR_PIN_BLOCKED) {
 			bbmcEnterCS(&control->mutex);
 			control->indexedResponses[message->body.controlKeyReply.featureId]
 				.detailBytes[0] =
@@ -1081,7 +1082,7 @@ int seqControlKey(BbmcControl *control, BbmcMessage *message)
 				message->body.controlKeyReply.remainingRetries;
 			bbmcLeaveCS(&control->mutex);
 			response->secondaryValue = result;
-		} else if (result == (int)0x8033500C || result == (int)0x80335023) {
+		} else if (result == BBMC_QMI_ERR_INCORRECT_PIN || result == BBMC_QMI_ERR_PIN_BLOCKED) {
 			bbmcEnterCS(&control->mutex);
 			response->detailBytes[1] =
 				message->body.controlKeyReply.remainingRetries;
@@ -1200,7 +1201,7 @@ int seqChangeOperationMode(BbmcControl *control, BbmcMessage *message)
 			mode = 8;
 			break;
 		default:
-			result = (int)0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto finish;
 		}
 		break;
@@ -1209,14 +1210,14 @@ int seqChangeOperationMode(BbmcControl *control, BbmcMessage *message)
 			bbmcTimerCancelHandler(operationModeTimerId);
 			operationModeTimerId = 0;
 			if (message->body.commandResult != 0)
-				result = (int)0x80330001;
+				result = SCE_BBMC_ERROR_FATAL;
 			else
 				result = 0;
 			goto finish;
 		}
 		if (message->command != 187 || message->body.timedOutCommand != 117)
 			return 1;
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	case 2:
 		if (message->command == 135) {
@@ -1256,7 +1257,7 @@ detached:
 		mode = 1;
 		break;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 

@@ -2,6 +2,7 @@
 #include "qmi_backend.h"
 #include <threadmgr/threadmgr.h>
 #include "qmi_fifo.h"
+#include <bbmc/bbmc.h>
 
 /* name unknown: advance one control exchange or complete its waiting client. */
 int qmiAdvanceControlTransaction(QmiClientInstance *instance, unsigned int *stage)
@@ -54,7 +55,7 @@ int qmiAdvanceControlTransaction(QmiClientInstance *instance, unsigned int *stag
 			client = instance->client;
 			command = 39;
 		} else {
-			ret = (int)0x8033000e;
+			ret = SCE_BBMC_ERROR_UNSUPPORTED_COMMAND;
 			goto completed;
 		}
 		request = (QmiControlScalarRequest *)client->request.data;
@@ -169,7 +170,7 @@ int qmiWaitControlTransaction(QmiClientInstance *instance)
 	int ret;
 
 	if (instance == NULL || instance->client == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	channel = instance->client->channel;
 	ret = qmiSignalBackend(1, channel, 0);
 	if (ret == 0 && instance->waitMode == 1) {
@@ -246,7 +247,7 @@ int qmiSendControlCommand(QmiClientInstance *instance, unsigned int command,
 		}
 		break;
 	default:
-		return (int)0x8033000e;
+		return SCE_BBMC_ERROR_UNSUPPORTED_COMMAND;
 	}
 	client->request.length = 2075;
 	request = (QmiControlScalarRequest *)client->request.data;
@@ -286,7 +287,7 @@ int qmiSendControlCommand(QmiClientInstance *instance, unsigned int command,
 		}
 		break;
 	default:
-		return (int)0x8033000e;
+		return SCE_BBMC_ERROR_UNSUPPORTED_COMMAND;
 	}
 	client = instance->client;
 	instance->transmit.length = 9;

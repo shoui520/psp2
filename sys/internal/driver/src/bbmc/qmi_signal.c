@@ -1,6 +1,7 @@
 /* Protocol-driver interface waits and event signaling. */
 #include <threadmgr/threadmgr.h>
 #include "qmi_backend.h"
+#include <bbmc/bbmc.h>
 
 /* name unknown: wait on one interface bit with an optional timeout value. */
 int qmiWaitInterface(unsigned int kind, unsigned int channel, SceUInt32 timeout)
@@ -9,11 +10,11 @@ int qmiWaitInterface(unsigned int kind, unsigned int channel, SceUInt32 timeout)
 	SceUInt32 *waitTimeout;
 
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bits = 0;
 	waitTimeout = timeout != 0 ? &timeout : NULL;
 	if (kind != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return sceKernelWaitEventFlag(g_qmiBackendControl->interfaceEvent,
 		1U << channel, 5, &bits, waitTimeout);
 }
@@ -36,5 +37,5 @@ int qmiSignalBackend(unsigned int kind, unsigned int channel,
 			return 0;
 		}
 	}
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }

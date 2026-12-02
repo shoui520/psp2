@@ -8,6 +8,9 @@
 #include "bbmc_netif.h"
 #include "qmi_fifo.h"
 #include "qmi_backend.h"
+#include <bbmc/bbmc.h>
+#include <kernel/error.h>
+#include <usbd/usbd.h>
 
 int UsbCtrlOutFinCb(QmiUsbRequest *request, int resultOrCount);
 int qmiUsbStateChanged(int state, void *context);
@@ -183,7 +186,7 @@ int qmiSendUsbPacket(const void *data, SceSize length)
 			break;
 		control = g_qmiDeviceControl;
 		result = control->usbSendResult;
-		if (result != (int)0x80240009 && result != (int)0x80240007)
+		if (result != (int)SCE_USBD_ERROR_80240009 && result != (int)SCE_USBD_ERROR_80240007)
 			return result & (result >> 31);
 	}
 	return ret;
@@ -366,9 +369,9 @@ int qmiDeviceThread(SceSize args, void *argp)
 		flags = 0;
 		ret = sceKernelWaitEventFlag(control->event, 0x80000037,
 			5, &flags, waitTimeout);
-		if (ret != 0x80028005 && (int)ret < 0)
+		if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT && (int)ret < 0)
 			break;
-		if (ret == 0x80028005) {
+		if (ret == SCE_KERNEL_ERROR_WAIT_TIMEOUT) {
 			qmiPumpUartFrames();
 			if (timeout != 0)
 				timeout = 0;
@@ -565,7 +568,7 @@ int qmiActivateDeviceUart(int (*completed)(BbcmdRequest *request, int result),
 	if (ret < 0) {
 		qmiCloseUart(g_qmiDeviceControl->uartPort);
 		g_qmiDeviceControl->uartPort = NULL;
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 	g_qmiDeviceControl->uartTransmitPending = 0;
 	memset(g_qmiDeviceControl->uartReceiveBuffer, 0, 32);
@@ -667,7 +670,7 @@ int qmiResumeDeviceUart(void *forwardedValue1, void *forwardedValue2)
 	if (ret < 0) {
 		qmiCloseUart(g_qmiDeviceControl->uartPort);
 		g_qmiDeviceControl->uartPort = NULL;
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 	g_qmiDeviceControl->uartTransmitPending = 0;
 	memset(g_qmiDeviceControl->uartReceiveBuffer, 0, 32);
@@ -730,7 +733,7 @@ int qmiActivateDeviceUsb(int (*completed)(BbcmdRequest *request, int result),
 /* name unknown: create and publish the complete transport device controller. */
 int qmiInitializeDeviceDriver(void)
 {
-	int ret = (int)0x80330001;
+	int ret = SCE_BBMC_ERROR_FATAL;
 	int frameMutexInitialized = 0;
 
 	if (g_qmiDeviceControl == NULL) {
@@ -779,7 +782,7 @@ int qmiFinalizeDeviceDriver(void)
 	SceUInt timeout = 1000000;
 
 	if (g_qmiDeviceControl == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	control = g_qmiDeviceControl;
 	control->state = 0;
 	if (sceKernelSetEventFlag(control->event, 0x80000000) >= 0)
@@ -805,9 +808,9 @@ int qmiFinalizeDeviceDriver(void)
 int qmiOpenDeviceChannel(unsigned int channel)
 {
 	if (g_qmiDeviceControl == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return g_qmiDeviceOperations[channel].open();
 }
 
@@ -815,9 +818,9 @@ int qmiOpenDeviceChannel(unsigned int channel)
 int qmiCloseDeviceChannel(unsigned int channel)
 {
 	if (g_qmiDeviceControl == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return g_qmiDeviceOperations[channel].close();
 }
 
@@ -828,11 +831,11 @@ int qmiActivateDeviceChannel(unsigned int channel,
 	int ret;
 
 	if (g_qmiDeviceControl == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_qmiDeviceControl->channelState[channel] & ~2U)
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	g_qmiDeviceControl->channelState[channel] = 1;
 	ret = g_qmiDeviceOperations[channel].activate(completed, request);
 	if (ret < 0)
@@ -845,11 +848,11 @@ int qmiDeactivateDeviceChannel(unsigned int channel,
 	int (*completed)(BbcmdRequest *request), BbcmdRequest *request)
 {
 	if (g_qmiDeviceControl == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_qmiDeviceControl->channelState[channel] - 1U > 1)
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	g_qmiDeviceControl->channelState[channel] = 0;
 	return g_qmiDeviceOperations[channel].deactivate(completed, request);
 }
@@ -863,11 +866,11 @@ int qmiSuspendDeviceChannel(unsigned int channel, void *forwardedValue1,
 	int ret;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (control->channelState[channel] != 1)
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	suspend = g_qmiDeviceOperations[channel].suspend;
 	if (suspend != NULL) {
 		ret = suspend(forwardedValue1, forwardedValue2);
@@ -888,11 +891,11 @@ int qmiResumeDeviceChannel(unsigned int channel, void *forwardedValue1,
 	int ret;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (control->channelState[channel] != 2)
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	resume = g_qmiDeviceOperations[channel].resume;
 	if (resume != NULL) {
 		ret = resume(forwardedValue1, forwardedValue2);

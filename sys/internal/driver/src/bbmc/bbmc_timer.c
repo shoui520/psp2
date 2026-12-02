@@ -5,6 +5,7 @@
 #include <threadmgr/fast_mutex_object.h>
 #include <threadmgr/threadmgr.h>
 #include "bbmc_memory.h"
+#include <bbmc/bbmc.h>
 
 typedef struct BbmcTimerNode {
 	struct BbmcTimerNode *previous;
@@ -131,7 +132,7 @@ int bbmcInitializeTimer(void)
 	int ret, mutexReady = 0;
 
 	if (g_bbmcTimer != NULL)
-		return 0x80330004;
+		return SCE_BBMC_ERROR_ALREADY_INITIALIZED;
 	memset(&g_bbmcTimerState, 0, sizeof(g_bbmcTimerState));
 	ret = bbmcInitializeFastMutex(&g_bbmcTimerState.mutex, "SceBbmcTimerEvent", 2, NULL);
 	if (ret < 0)
@@ -169,7 +170,7 @@ int bbmcFinalizeTimer(void)
 	BbmcTimerNode *node, *next;
 
 	if (g_bbmcTimer == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	g_bbmcTimer = NULL;
 	if (g_bbmcTimerState.alarm > 0) {
 		sceKernelCancelAlarm(g_bbmcTimerState.alarm);
@@ -193,7 +194,7 @@ int bbmcFlushTimers(void)
 	BbmcTimerNode *node, *next;
 
 	if (g_bbmcTimer == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (g_bbmcTimer->alarm > 0) {
 		sceKernelCancelAlarm(g_bbmcTimerState.alarm);
 		g_bbmcTimer->alarm = 0;
@@ -255,10 +256,10 @@ int bbmcTimerSetHandler(SceUInt32 delay, void (*callback)(void *arg), void *arg)
 	int id, ret;
 
 	if (g_bbmcTimer == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	node = bbmcAlloc(sizeof(*node), 0);
 	if (node == NULL)
-		return 0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	memset(node, 0, sizeof(*node));
 	id = (SceInt32)(SceUInt32)now;
 	if (id >= 0)
@@ -338,12 +339,12 @@ int bbmcTimerCancelHandler(int id)
 	int ret;
 
 	if (g_bbmcTimer == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	ret = bbmcLockFastMutex(&g_bbmcTimer->mutex);
 	if (ret < 0)
 		return ret;
 	if (g_bbmcTimer->alarm <= 0) {
-		ret = 0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	sceKernelCancelAlarm(g_bbmcTimer->alarm);
@@ -365,7 +366,7 @@ int bbmcTimerCancelHandler(int id)
 			SCE_DBG_ASSERT(0, 640);
 		} else {
 			g_bbmcTimer->alarm = ret;
-			ret = 0x80330002;
+			ret = SCE_BBMC_ERROR_INVALID_PARAM;
 		}
 		goto unlock;
 	}

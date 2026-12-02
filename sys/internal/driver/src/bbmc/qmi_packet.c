@@ -2,6 +2,7 @@
 #include <string.h>
 #include "qmi_backend.h"
 #include "qmi_fifo.h"
+#include <bbmc/bbmc.h>
 
 const int g_qmiControlPacketTypes[3] = { 0, 1, 2 };
 const int g_qmiServicePacketTypes[5] = { 0, 0, 1, 1, 2 };
@@ -18,13 +19,13 @@ int qmiStoreReceivedClientPacket(unsigned int index,
 	unsigned int payloadLength;
 
 	if (packet == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (index > 11)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	instance = qmiGetClientInstance(index);
 	client = instance->client;
 	if (client == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (header->service != 0) {
 		const QmiServiceWirePacket *wire = packet;
 
@@ -46,7 +47,7 @@ int qmiStoreReceivedClientPacket(unsigned int index,
 			client->indication.length = payloadLength;
 			return qmiNotifyClientPacket(instance, 2, header);
 		}
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	memcpy(client->response.data, payload, payloadLength);
 	client->response.length = payloadLength;
@@ -62,15 +63,15 @@ int qmiMatchReceivedClient(unsigned int channel,
 	int kind;
 
 	if (packetType == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	flags = header->messageFlags;
 	if (header->service != 0) {
 		if (flags > 4)
-			return (int)0x80330201;
+			return BBMC_QMI_ERROR_INVALID_PACKET;
 		kind = g_qmiServicePacketTypes[flags];
 	} else {
 		if (flags > 2)
-			return (int)0x80330201;
+			return BBMC_QMI_ERROR_INVALID_PACKET;
 		kind = g_qmiControlPacketTypes[flags];
 	}
 	if (kind < 0)
@@ -115,7 +116,7 @@ int qmiMatchReceivedClient(unsigned int channel,
 			}
 		}
 	}
-	index = 0x80330304;
+	index = BBMC_QMI_ERROR_CLIENT_MISMATCH;
 found:
 	*packetType = kind;
 	return index;
@@ -127,7 +128,7 @@ int qmiInitializeChannelClient(unsigned int channel)
 	int ret;
 
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (qmiGetBackendControl()->fifoInitialized == 0) {
 		ret = qmiInitializePacketFifos();
 		if (ret < 0)
@@ -141,7 +142,7 @@ int qmiInitializeChannelClient(unsigned int channel)
 int qmiResetChannelFifo(unsigned int channel)
 {
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	qmiGetBackendControl()->fifoInitialized = 0;
 	return 0;
 }

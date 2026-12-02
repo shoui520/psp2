@@ -12,6 +12,7 @@
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
 #include "../updater/updater.h"
+#include <bbmc/bbmc.h>
 
 #if FW_DEBUG
 static const SceKernelDebugInfo dbg__udSeqChkComPower_L241
@@ -62,10 +63,10 @@ static int udRequestChunk(SceUInt32 chunkIndex)
 	int result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcSendSimpleMessage(control, 177);
 	if (sceKernelGetThreadId() == control->threadId)
-		return (int)0x8033070D;
+		return BBMC_SWDL_ERROR_NEED_CHUNK;
 	return result;
 }
 
@@ -88,7 +89,7 @@ int _udSeqChkComPower(BbmcControl *control, BbmcMessage *message)
 					     message->body.updatePackage.buffer,
 					     message->body.updatePackage.size);
 		if (result < 0) {
-			failed = result != (int)0x8033070D;
+			failed = result != BBMC_SWDL_ERROR_NEED_CHUNK;
 			goto finish;
 		}
 	}
@@ -143,7 +144,7 @@ int _udSeqChkComPower(BbmcControl *control, BbmcMessage *message)
 		reply = control->secondBootReply;
 		if (reply == 6 || reply - 1 <= 1) {
 			failed = 1;
-			result = (int)0x80330006;
+			result = SCE_BBMC_ERROR_INVALID_STATE;
 			goto finish;
 		}
 		if (control->flags == 0) {
@@ -164,7 +165,7 @@ int _udSeqChkComPower(BbmcControl *control, BbmcMessage *message)
 			goto keep;
 		}
 		if (udComPowerRetryCount > 59) {
-			result = (int)0x80330006;
+			result = SCE_BBMC_ERROR_INVALID_STATE;
 			goto fail;
 		}
 		udComPowerRetryCount++;
@@ -191,10 +192,10 @@ int _udSeqChkComPower(BbmcControl *control, BbmcMessage *message)
 		result = udSequences[control->updateHandler](control, &current);
 		if (result == 0)
 			goto done;
-		failed = result == (int)0x8033070D ? 0 : result < 0;
+		failed = result == BBMC_SWDL_ERROR_NEED_CHUNK ? 0 : result < 0;
 		goto finish;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto fail;
 	}
 
@@ -215,7 +216,7 @@ int _udSeqChkComPower(BbmcControl *control, BbmcMessage *message)
 		goto keep;
 	case 1:
 		if (bbmcIsTransportHandshakeComplete(control)) {
-			result = (int)0x80330710;
+			result = BBMC_SWDL_ERROR_TRANSPORT_RESET;
 			goto fail;
 		}
 		if (!bbmcIsTransportReady(control))
@@ -231,7 +232,7 @@ acquire:
 		goto keep;
 	case 2:
 		if (current.command == 9) {
-			result = (int)0x80330006;
+			result = SCE_BBMC_ERROR_INVALID_STATE;
 			bbmcTimerCancelHandler(udComPowerTimerId);
 			udComPowerTimerId = 0;
 			goto fail;
@@ -281,7 +282,7 @@ retry:
 			udComPowerRetryCount = 0;
 		}
 		if (udComPowerRetryCount >= udComPowerRetryLimit) {
-			result = (int)0x80330006;
+			result = SCE_BBMC_ERROR_INVALID_STATE;
 			goto fail;
 		}
 		udComPowerRetryCount++;
@@ -310,7 +311,7 @@ query:
 		if (current.command != 186)
 			goto ignore;
 		if (current.body.commandResult < 0) {
-			result = (int)0x80330006;
+			result = SCE_BBMC_ERROR_INVALID_STATE;
 			goto fail;
 		}
 		control->updateHandler = control->firmwareRevisionSelection;
@@ -343,7 +344,7 @@ query:
 		udSeqStep = 3;
 		goto keep;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto fail;
 	}
 
@@ -351,7 +352,7 @@ ignore:
 	result = 0;
 	goto keep;
 error:
-	failed = result != (int)0x8033070D;
+	failed = result != BBMC_SWDL_ERROR_NEED_CHUNK;
 finish:
 	if (failed) {
 fail:
@@ -361,7 +362,7 @@ fail:
 		goto done;
 	}
 keep:
-	if (result == (int)0x8033070D) {
+	if (result == BBMC_SWDL_ERROR_NEED_CHUNK) {
 		memcpy(&udSavedMessage, &current, sizeof(udSavedMessage));
 		udSavedMessagePending = 1;
 	}

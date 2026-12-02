@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 /* SceUsbServ's errors (vitasdk's names: no Sony header or record names them) */
+#define SCE_USBSERV_ERROR_ALREADY_SELECTED	(-2145091583)	/* 0x80248001 */
 #define SCE_USBSERV_ERROR_UNAVAILABLE		0x80248002
 #define SCE_USBSERV_ERROR_INVALID_PARAM		0x80248003
 #define SCE_USBSERV_ERROR_NOT_SUPPORTED		0x80248004

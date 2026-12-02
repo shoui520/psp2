@@ -3,6 +3,7 @@
 #include <sysmem/cpu.h>
 #include <threadmgr/threadmgr.h>
 #include "bbmc_mailbox.h"
+#include <bbmc/bbmc.h>
 
 /* The slot flag immediately precedes the one mailbox returned by its owner. */
 typedef struct BbmcMailboxSlot {
@@ -40,9 +41,9 @@ int bbmcCreateMailbox(BbmcMailbox **mailbox)
 	BbmcMailbox *box;
 
 	if (mailbox == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_bbmcMailboxSlot.allocated != 0)
-		return 0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	g_bbmcMailboxSlot.allocated = 1;
 	*mailbox = &g_bbmcMailboxSlot.mailbox;
 	ret = sceKernelCreateSema("SceBbmcMbx", 0, 0, 0xffff, NULL);
@@ -63,7 +64,7 @@ int bbmcCreateMailbox(BbmcMailbox **mailbox)
 unsigned int bbmcDeleteMailbox(BbmcMailbox *mailbox)
 {
 	if (mailbox != &g_bbmcMailboxSlot.mailbox)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	g_bbmcMailboxSlot.allocated = 0;
 	sceKernelDeleteSema(g_bbmcMailboxSlot.mailbox.semaphore);
 	return 0;
@@ -75,7 +76,7 @@ int bbmcSendMailbox(BbmcMailbox *mailbox, BbmcQueueEntry *entry)
 	SceKernelIntrStatus intr;
 
 	if (entry == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	entry->next = NULL;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&mailbox->lock);
 	if (mailbox->head != NULL) {
@@ -98,7 +99,7 @@ int bbmcReceiveMailbox(BbmcMailbox *mailbox, BbmcQueueEntry **entry, SceUInt *ti
 	int ret;
 
 	if (entry == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	ret = sceKernelWaitSema(mailbox->semaphore, 1, timeout);
 	if (ret < 0)
 		return ret;

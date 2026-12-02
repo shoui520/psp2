@@ -1,6 +1,7 @@
 /* Received packet and control-client completion notifications. */
 #include <threadmgr/threadmgr.h>
 #include "qmi_backend.h"
+#include <bbmc/bbmc.h>
 
 /* name unknown: turn the packet category and control reply into an event. */
 int qmiNotifyClientPacket(QmiClientInstance *instance, unsigned int packetType,
@@ -11,7 +12,7 @@ int qmiNotifyClientPacket(QmiClientInstance *instance, unsigned int packetType,
 	unsigned int message;
 
 	if (instance == NULL || instance->client == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	client = instance->client;
 	if (packetType == 1) {
 		event = 3;
@@ -23,7 +24,7 @@ int qmiNotifyClientPacket(QmiClientInstance *instance, unsigned int packetType,
 		event = 2;
 		message = client->request.data[0] | (client->request.data[1] << 8);
 	} else {
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	if (header->service != 0)
 		goto notify;
@@ -55,7 +56,7 @@ int qmiControlClientCompleted(unsigned int event, BbcmdProtocolClient *client)
 	unsigned int bit;
 
 	if (client == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	channel = client->channel;
 	if (event == 3) {
 		if (client->service != 0)

@@ -94,11 +94,11 @@ static inline int bbmcCheckSuspendState(BbmcControl *control)
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	return 0;
@@ -850,7 +850,7 @@ int bbmcAcquirePowerReference(BbmcControl *control)
 
 	bbmcEnterCS(&control->mutex);
 	if (control->stateHandler == bbmcPowerOffStateHandler) {
-		result = 0x80330003;
+		result = SCE_BBMC_ERROR_ALREADY_OFF;
 		goto out;
 	}
 	result = 0;
@@ -871,7 +871,7 @@ int bbmcReleasePowerReference(BbmcControl *control)
 
 	bbmcEnterCS(&control->mutex);
 	if (control->stateHandler == stmInitial_ComBoot) {
-		result = 0x80330003;
+		result = SCE_BBMC_ERROR_ALREADY_OFF;
 		goto out;
 	}
 	result = 0;
@@ -893,7 +893,7 @@ int bbmcRequestOperationMode(BbmcControl *control, SceUInt32 operationMode)
 
 	message = msgAllocMsgPacket(control, 116);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	message->body.operationMode = operationMode;
 	result = msgSendMsgPacket(control, message);
 	if (result < 0)
@@ -910,10 +910,10 @@ int bbmcRequestSetFirmwarePreference(BbmcControl *control,
 
 	message = msgAllocMsgPacket(control, 161);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1 || control->setFirmwarePreferenceState == 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		bbmcLeaveCS(&control->mutex);
 		goto fail;
 	}
@@ -942,10 +942,10 @@ int bbmcRequestStoredImages(BbmcControl *control)
 
 	message = msgAllocMsgPacket(control, 155);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1 || control->storedImagesState == 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		bbmcLeaveCS(&control->mutex);
 		goto fail;
 	}
@@ -970,10 +970,10 @@ int bbmcRequestFirmwareImage(BbmcControl *control, const QmiFirmwareImage *image
 
 	message = msgAllocMsgPacket(control, 159);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1 || control->firmwareImageState == 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		bbmcLeaveCS(&control->mutex);
 		goto fail;
 	}
@@ -1076,9 +1076,9 @@ int sceBbmcGetNetworkInfoForDriver(BbmcNetworkInfo *info)
 	BbmcControl *control = bbmcGetControl();
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (info == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	memcpy(info, &control->networkInfo, sizeof(*info));
 	bbmcLeaveCS(&control->mutex);
@@ -1092,17 +1092,17 @@ int sceBbmcSubscribeFeatureIdForDriver(BbmcSubscribeFeatureIdParam *parameters)
 	int first, count, index, identifier, result;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (parameters == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	switch (parameters->featureId) {
@@ -1148,7 +1148,7 @@ int sceBbmcSubscribeFeatureIdForDriver(BbmcSubscribeFeatureIdParam *parameters)
 		break;
 	default:
 		count = 0;
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		first = 0;
 		break;
 	}
@@ -1181,7 +1181,7 @@ int sceBbmcSubscribeFeatureIdForDriver(BbmcSubscribeFeatureIdParam *parameters)
 	return result;
 full:
 	bbmcLeaveCS(&control->mutex);
-	return 0x80330007;
+	return SCE_BBMC_ERROR_SUBSCRIBER_FULL;
 }
 
 int sceBbmcUnsubscribeFeatureForDriver(int subscriberId)
@@ -1191,15 +1191,15 @@ int sceBbmcUnsubscribeFeatureForDriver(int subscriberId)
 	int index, result;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x8033000a;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x8033000b;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	bbmcEnterCS(&control->mutex);
@@ -1231,7 +1231,7 @@ int sceBbmcUnsubscribeFeatureForDriver(int subscriberId)
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	subscriber = &control->subscribers[index];
@@ -1253,7 +1253,7 @@ int sceBbmcClearEventForDriver(int subscriberId, SceUInt32 eventMask)
 	int index;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -1284,7 +1284,7 @@ int sceBbmcClearEventForDriver(int subscriberId, SceUInt32 eventMask)
 		index = 8;
 	else {
 		bbmcLeaveCS(&control->mutex);
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	control->acknowledgedEvents[index] |= eventMask;
 	bbmcLeaveCS(&control->mutex);
@@ -1297,7 +1297,7 @@ int sceBbmcResumeSubscriberCallbackForDriver(int subscriberId)
 	int index, result;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -1328,7 +1328,7 @@ int sceBbmcResumeSubscriberCallbackForDriver(int subscriberId)
 		index = 8;
 	else {
 		bbmcLeaveCS(&control->mutex);
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	control->callbackPending[index] = 0;
 	result = bbmcSendSimpleMessage(control, 14);
@@ -1342,15 +1342,15 @@ int sceBbmcTurnOnForDriver(int subscriberId)
 	int index, result;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x8033000a;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x8033000b;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	bbmcEnterCS(&control->mutex);
@@ -1391,7 +1391,7 @@ int sceBbmcTurnOnForDriver(int subscriberId)
 	return result;
 invalid:
 	bbmcLeaveCS(&control->mutex);
-	return 0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 int sceBbmcTurnOffForDriver(int subscriberId)
@@ -1400,15 +1400,15 @@ int sceBbmcTurnOffForDriver(int subscriberId)
 	int index, result;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x8033000a;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x8033000b;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	bbmcEnterCS(&control->mutex);
@@ -1449,7 +1449,7 @@ int sceBbmcTurnOffForDriver(int subscriberId)
 	return result;
 invalid:
 	bbmcLeaveCS(&control->mutex);
-	return 0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 int sceBbmcGetPinStatusForDriver(int subscriberId, SceUInt32 *status,
@@ -1460,19 +1460,19 @@ int sceBbmcGetPinStatusForDriver(int subscriberId, SceUInt32 *status,
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (status == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -1502,16 +1502,16 @@ int sceBbmcGetPinStatusForDriver(int subscriberId, SceUInt32 *status,
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->subscribers[index].parameters.featureId != 4) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	pinStatus = control->pinStatus.pin1Status;
 	*status = pinStatus;
@@ -1545,16 +1545,16 @@ int sceBbmcUnblockPinForDriver(int subscriberId, BbmcUnblockPinParam *parameters
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (parameters == NULL || parameters->pinLength > 9 ||
 	    parameters->pukLength > 33)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -1584,16 +1584,16 @@ int sceBbmcUnblockPinForDriver(int subscriberId, BbmcUnblockPinParam *parameters
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->subscribers[index].parameters.featureId != 4) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->currentState <= 1 || control->pinStatus.pin1Status != 1) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	pinLength = parameters->pinLength;
 	pukLength = parameters->pukLength;
@@ -1615,19 +1615,19 @@ int sceBbmcVerifyPinForDriver(int subscriberId, const void *pin, SceSize length)
 	int index;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if ((length > 9) | (pin == NULL))
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -1662,7 +1662,7 @@ int sceBbmcVerifyPinForDriver(int subscriberId, const void *pin, SceSize length)
 		goto invalidSubscriber;
 	if (control->currentState <= 1 || control->pinStatus.pin1Status != 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	memcpy(control->unblockPin.pin, pin, length);
 	control->unblockPin.pinLength = length;
@@ -1670,7 +1670,7 @@ int sceBbmcVerifyPinForDriver(int subscriberId, const void *pin, SceSize length)
 	return bbmcSendSimpleMessage(control, 33);
 invalidSubscriber:
 	bbmcLeaveCS(&control->mutex);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 int sceBbmcSMSGetListStartForDriver(int subscriberId)
@@ -1680,15 +1680,15 @@ int sceBbmcSMSGetListStartForDriver(int subscriberId)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	bbmcEnterCS(&control->mutex);
@@ -1720,24 +1720,24 @@ int sceBbmcSMSGetListStartForDriver(int subscriberId)
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->subscribers[index].parameters.featureId != 2) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->currentState == 8 || control->currentState <= 3 ||
 	    control->smsListBusy != 0 || control->smsReadState != 0 ||
 	    control->smsSendBusy == 1) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	memset(control->smsIndices, 0, sizeof(control->smsIndices));
 	control->smsCount = 0;
 	message = msgAllocMsgPacket(control, 84);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto out;
 	}
 	message->body.smsListOutput.count = &control->smsCount;
@@ -1761,19 +1761,19 @@ int sceBbmcSMSGetListDoneForDriver(int subscriberId, SceUInt32 *count,
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (indices == NULL || count == NULL || capacity > 64)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -1803,24 +1803,24 @@ int sceBbmcSMSGetListDoneForDriver(int subscriberId, SceUInt32 *count,
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->subscribers[index].parameters.featureId != 2) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->currentState == 8 || control->currentState <= 3) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	listState = control->smsListBusy;
 	if (listState == 0) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	if (listState == 1) {
-		result = (int)0x80330008;
+		result = SCE_BBMC_ERROR_BUSY;
 		goto out;
 	}
 	copiedCount = control->smsCount;
@@ -1842,15 +1842,15 @@ int sceBbmcSMSReadStartForDriver(int subscriberId, SceUInt32 memoryIndex)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	bbmcEnterCS(&control->mutex);
@@ -1882,23 +1882,23 @@ int sceBbmcSMSReadStartForDriver(int subscriberId, SceUInt32 memoryIndex)
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->subscribers[index].parameters.featureId != 2) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->currentState == 8 || control->currentState <= 2 ||
 	    control->smsListBusy != 0 || control->smsReadState != 0 ||
 	    control->smsSendBusy == 1) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	memset(control->smsReadData, 0, sizeof(control->smsReadData));
 	message = msgAllocMsgPacket(control, 86);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto out;
 	}
 	message->body.smsReadRequest.length = &control->smsReadLength;
@@ -1923,19 +1923,19 @@ int sceBbmcSMSReadDoneForDriver(int subscriberId, void *data, SceUInt32 *format)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (format == NULL || data == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -1965,34 +1965,34 @@ int sceBbmcSMSReadDoneForDriver(int subscriberId, void *data, SceUInt32 *format)
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->subscribers[index].parameters.featureId != 2) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->currentState == 8 || control->currentState <= 2 ||
 	    control->smsListBusy != 0) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	readState = control->smsReadState;
 	if (readState == 0) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	if (readState == 1) {
-		result = (int)0x80330008;
+		result = SCE_BBMC_ERROR_BUSY;
 		goto out;
 	}
 	if (readState == 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	result = control->smsReadLength;
 	if ((SceUInt32)result > sizeof(control->smsReadData)) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (result != 0)
@@ -2014,15 +2014,15 @@ int sceBbmcSMSReadAckForDriver(int subscriberId, SceUInt32 memoryIndex,
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	bbmcEnterCS(&control->mutex);
@@ -2054,22 +2054,22 @@ int sceBbmcSMSReadAckForDriver(int subscriberId, SceUInt32 memoryIndex,
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->subscribers[index].parameters.featureId != 2) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->currentState == 8 || control->currentState <= 2 ||
 	    control->smsListBusy != 0 || control->smsReadState != 2 ||
 	    control->smsSendBusy == 1) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	message = msgAllocMsgPacket(control, 88);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto out;
 	}
 	control->smsReadState = 3;
@@ -2093,24 +2093,24 @@ int sceBbmcSMSSendForDriver(int subscriberId, const void *data, SceSize length,
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if ((length > 256) | (data == NULL))
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState == 8 || control->currentState <= 2 ||
 	    control->smsListBusy != 0 || control->smsReadState != 0 ||
 	    control->smsSendBusy == 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto out;
 	}
 	if (control->subscribers[0].active == 1 &&
@@ -2141,18 +2141,18 @@ int sceBbmcSMSSendForDriver(int subscriberId, const void *data, SceSize length,
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->subscribers[index].parameters.featureId != 2) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	memset(control->smsSendData, 0, sizeof(control->smsSendData));
 	memcpy(control->smsSendData, data, length);
 	message = msgAllocMsgPacket(control, 90);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto out;
 	}
 	message->body.smsSendRequest.data = control->smsSendData;
@@ -2177,19 +2177,19 @@ int sceBbmcGetDriverInfoForDriver(int subscriberId, BbmcDriverInfo *info)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (info == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -2219,12 +2219,12 @@ int sceBbmcGetDriverInfoForDriver(int subscriberId, BbmcDriverInfo *info)
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	featureId = control->subscribers[index].parameters.featureId;
 	if (featureId != 7 && featureId != 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	secondBootReply = control->secondBootReply;
@@ -2247,19 +2247,19 @@ int sceBbmcReserveOperationModeForDriver(int subscriberId,
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (operationMode > 7)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -2289,12 +2289,12 @@ int sceBbmcReserveOperationModeForDriver(int subscriberId,
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	featureId = control->subscribers[index].parameters.featureId;
 	if (featureId != 7 && featureId != 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	result = bbmcRequestOperationMode(control, operationMode);
@@ -2311,15 +2311,15 @@ int sceBbmcSetupGetValueStartForDriver(int subscriberId, SceUInt32 type)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	bbmcEnterCS(&control->mutex);
@@ -2351,22 +2351,22 @@ int sceBbmcSetupGetValueStartForDriver(int subscriberId, SceUInt32 type)
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->subscribers[index].parameters.featureId != 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->currentState <= 3 ||
 	    (control->currentState == 4 && type != 0) ||
 	    control->setupReadState != 0 || control->setupWriteState == 1) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	message = msgAllocMsgPacket(control, 145);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto out;
 	}
 	message->body.setupMessage.type = type;
@@ -2393,7 +2393,7 @@ int sceBbmcSetupGetValueStartForDriver(int subscriberId, SceUInt32 type)
 		break;
 	default:
 		message->body.setupMessage.outputBuffer = NULL;
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		msgFreeMsgPacket(control, message);
 		goto out;
 	}
@@ -2419,25 +2419,25 @@ int sceBbmcSetupGetValueDoneForDriver(int subscriberId, SceUInt32 type,
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (output == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (type != 0 && type != 1 && type != 2 && type != 3 &&
 	    type != 4 && type != 5 && type != 6 && type != 7)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	descriptor = &bbmcSetupDescriptors[type];
 	if (size != descriptor->size || (descriptor->access & ~2U) != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	switch (type) {
 	case 0:
 		valueSize = sizeof(control->deviceInformation);
@@ -2460,10 +2460,10 @@ int sceBbmcSetupGetValueDoneForDriver(int subscriberId, SceUInt32 type,
 		value = &control->countedBytes;
 		break;
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	if (valueSize > size)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -2493,21 +2493,21 @@ int sceBbmcSetupGetValueDoneForDriver(int subscriberId, SceUInt32 type,
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->subscribers[index].parameters.featureId != 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->currentState <= 3 ||
 	    (control->currentState == 4 && type != 0) ||
 	    control->setupReadState == 0) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	if (control->setupReadState == 1) {
-		result = (int)0x80330008;
+		result = SCE_BBMC_ERROR_BUSY;
 		goto out;
 	}
 	result = 0;
@@ -2529,25 +2529,25 @@ int sceBbmcSetupSetValueForDriver(int subscriberId, SceUInt32 type,
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (input == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (type != 0 && type != 1 && type != 2 && type != 3 &&
 	    type != 4 && type != 5 && type != 6 && type != 7)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	descriptor = &bbmcSetupDescriptors[type];
 	if (size != descriptor->size || descriptor->access - 1U > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	switch (type) {
 	case 1:
 	case 4:
@@ -2567,7 +2567,7 @@ int sceBbmcSetupSetValueForDriver(int subscriberId, SceUInt32 type,
 		featureId = 4;
 		break;
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -2641,12 +2641,12 @@ int sceBbmcSetupSetValueForDriver(int subscriberId, SceUInt32 type,
 	if (control->currentState <= 4 ||
 	    (control->setupReadState != 0 && control->setupWriteState == 1)) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	memcpy(value, input, size);
 	message = msgAllocMsgPacket(control, 147);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto out;
 	}
 	message->body.setupMessage.type = type;
@@ -2662,7 +2662,7 @@ out:
 	bbmcLeaveCS(&control->mutex);
 	return result;
 invalidSubscriber:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 	goto out;
 }
 
@@ -2673,19 +2673,19 @@ int sceBbmcSetLPMModeForDriver(int subscriberId, int mode)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (mode < 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -2715,11 +2715,11 @@ int sceBbmcSetLPMModeForDriver(int subscriberId, int mode)
 		 subscriberId == control->subscribers[8].parameters.subscriberId)
 		index = 8;
 	else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->subscribers[index].parameters.featureId != 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->powerTransitionBusy != 0)
@@ -2736,7 +2736,7 @@ int sceBbmcSetLPMModeForDriver(int subscriberId, int mode)
 		goto invalidState;
 	}
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto out;
 	}
 	control->powerTransitionBusy = 1;
@@ -2754,7 +2754,7 @@ setPolicy:
 	return 0;
 invalidState:
 	bbmcLeaveCS(&control->mutex);
-	return (int)0x80330006;
+	return SCE_BBMC_ERROR_INVALID_STATE;
 out:
 	bbmcLeaveCS(&control->mutex);
 	return result;
@@ -2771,20 +2771,20 @@ int sceBbmcDLQBackupEFSNVForDriver(int subscriberId,
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (parameters == NULL ||
 	    (parameters->firstLength == 0 && parameters->secondLength == 0))
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -2820,7 +2820,7 @@ int sceBbmcDLQBackupEFSNVForDriver(int subscriberId,
 	bbmcLeaveCS(&control->mutex);
 	message = msgAllocMsgPacket(control, 119);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	memset(&message->body, 0,
 		sizeof(*message) - offsetof(BbmcMessage, body));
 	length = parameters->firstLength;
@@ -2870,10 +2870,10 @@ freeSecond:
 	if (message->body.stringPair.second != NULL)
 		bbmcFree(message->body.stringPair.second);
 	msgFreeMsgPacket(control, message);
-	return (int)0x80330005;
+	return SCE_BBMC_ERROR_NO_MEMORY;
 invalidSubscriber:
 	bbmcLeaveCS(&control->mutex);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 int sceBbmcDLQRestoreEFSNVForDriver(int subscriberId,
@@ -2887,20 +2887,20 @@ int sceBbmcDLQRestoreEFSNVForDriver(int subscriberId,
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (parameters == NULL ||
 	    (parameters->firstLength == 0 && parameters->secondLength == 0))
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -2936,7 +2936,7 @@ int sceBbmcDLQRestoreEFSNVForDriver(int subscriberId,
 	bbmcLeaveCS(&control->mutex);
 	message = msgAllocMsgPacket(control, 122);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	memset(&message->body, 0,
 		sizeof(*message) - offsetof(BbmcMessage, body));
 	length = parameters->firstLength;
@@ -2986,10 +2986,10 @@ freeSecond:
 	if (message->body.stringPair.second != NULL)
 		bbmcFree(message->body.stringPair.second);
 	msgFreeMsgPacket(control, message);
-	return (int)0x80330005;
+	return SCE_BBMC_ERROR_NO_MEMORY;
 invalidSubscriber:
 	bbmcLeaveCS(&control->mutex);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 int sceBbmcDLQDownloadSafeImageForDriver(int subscriberId,
@@ -3004,22 +3004,22 @@ int sceBbmcDLQDownloadSafeImageForDriver(int subscriberId,
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (parameters == NULL ||
 	    parameters->lengths[1] == 0 || parameters->lengths[0] == 0 ||
 	    (parameters->lengths[2] == 0 && parameters->lengths[3] == 0 &&
 	     parameters->lengths[4] == 0))
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -3055,7 +3055,7 @@ int sceBbmcDLQDownloadSafeImageForDriver(int subscriberId,
 	bbmcLeaveCS(&control->mutex);
 	message = msgAllocMsgPacket(control, 120);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	memset(&message->body, 0,
 		sizeof(*message) - offsetof(BbmcMessage, body));
 	firstValue = parameters->forwardedValues[0];
@@ -3165,10 +3165,10 @@ stringOneAllocationFailed:
 	goto allocationFailed;
 allocationFailed:
 	msgFreeMsgPacket(control, message);
-	return (int)0x80330005;
+	return SCE_BBMC_ERROR_NO_MEMORY;
 invalidSubscriber:
 	bbmcLeaveCS(&control->mutex);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 int sceBbmcDLQDownloadSlotImageForDriver(int subscriberId,
@@ -3183,19 +3183,19 @@ int sceBbmcDLQDownloadSlotImageForDriver(int subscriberId,
 	int index, entry, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (parameters == NULL || parameters->count == 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	validCount = parameters->entries[0].strings.firstLength != 0 &&
 		parameters->entries[0].strings.first != NULL &&
 		parameters->entries[0].strings.secondLength != 0 &&
@@ -3222,7 +3222,7 @@ int sceBbmcDLQDownloadSlotImageForDriver(int subscriberId,
 		++validCount;
 	if (validCount != parameters->count ||
 	    parameters->entries[parameters->selectedIndex].strings.first == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -3258,7 +3258,7 @@ int sceBbmcDLQDownloadSlotImageForDriver(int subscriberId,
 	bbmcLeaveCS(&control->mutex);
 	message = msgAllocMsgPacket(control, 121);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	memset(&message->body, 0,
 		sizeof(*message) - offsetof(BbmcMessage, body));
 	count = parameters->count;
@@ -3312,10 +3312,10 @@ secondAllocationFailed:
 	message->body.stringPairs.entries[entry].strings.second = NULL;
 allocationFailed:
 	msgFreeMsgPacket(control, message);
-	return (int)0x80330005;
+	return SCE_BBMC_ERROR_NO_MEMORY;
 invalidSubscriber:
 	bbmcLeaveCS(&control->mutex);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 int sceBbmcDLGetSwdlErrorForDriver(int subscriberId, SceInt32 *error)
@@ -3324,7 +3324,7 @@ int sceBbmcDLGetSwdlErrorForDriver(int subscriberId, SceInt32 *error)
 	int index;
 
 	if (error == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -3362,7 +3362,7 @@ int sceBbmcDLGetSwdlErrorForDriver(int subscriberId, SceInt32 *error)
 	return 0;
 invalid:
 	bbmcLeaveCS(&control->mutex);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 /* feature 7 (update): posts command 123 */
@@ -3373,7 +3373,7 @@ int SceBbmcForDriver_B7E650A9(int subscriberId)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
@@ -3381,12 +3381,12 @@ int SceBbmcForDriver_B7E650A9(int subscriberId)
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 7) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	bbmcLeaveCS(&control->mutex);
 	message = msgAllocMsgPacket(control, 123);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	result = msgSendMsgPacket(control, message);
 	if (result < 0)
 		msgFreeMsgPacket(control, message);
@@ -3434,14 +3434,14 @@ int sceBbmcDLQConfirmChangePartitionForDriver(int subscriberId)
 	bbmcLeaveCS(&control->mutex);
 	message = msgAllocMsgPacket(control, 124);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	result = msgSendMsgPacket(control, message);
 	if (result < 0)
 		msgFreeMsgPacket(control, message);
 	return result;
 invalidSubscriber:
 	bbmcLeaveCS(&control->mutex);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 int bbmcStartCellLocationQuery(int subscriberId)
@@ -3451,15 +3451,15 @@ int bbmcStartCellLocationQuery(int subscriberId)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	bbmcEnterCS(&control->mutex);
@@ -3495,12 +3495,12 @@ int bbmcStartCellLocationQuery(int subscriberId)
 	if (control->subscribers[index].parameters.featureId != 3)
 		goto invalidSubscriber;
 	if (control->currentState != 7 || control->cellQueryState != 0) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto out;
 	}
 	message = msgAllocMsgPacket(control, 163);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto out;
 	}
 	control->cellQueryState = 1;
@@ -3511,7 +3511,7 @@ int bbmcStartCellLocationQuery(int subscriberId)
 	}
 	goto out;
 invalidSubscriber:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 out:
 	bbmcLeaveCS(&control->mutex);
 	return result;
@@ -3526,19 +3526,19 @@ int bbmcGetCellLocationResult(int subscriberId, BbmcGpsCellInfo *info)
 	int digit, mnc;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (info == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	if (control->subscribers[0].active == 1 &&
 	    subscriberId == control->subscribers[0].parameters.subscriberId)
@@ -3607,7 +3607,7 @@ int bbmcGetCellLocationResult(int subscriberId, BbmcGpsCellInfo *info)
 	return 0;
 invalidSubscriber:
 	bbmcLeaveCS(&control->mutex);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 /* feature 0: starts a network scan (command 149) */
@@ -3618,23 +3618,23 @@ int SceBbmcForDriver_EBC5D3DB(int subscriberId)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->currentState != 7 || control->networkScanState != 0) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	message = msgAllocMsgPacket(control, 149);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto out;
 	}
 	control->networkScanState = 1;
@@ -3655,18 +3655,18 @@ int SceBbmcForDriver_503C7E0B(int subscriberId, BbmcNetworkScanInfo *scan)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 0)
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 	else if (control->currentState != 7 || control->networkScanState == 0)
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 	else if (control->networkScanState == 1)
-		result = (int)0x80330008;
+		result = SCE_BBMC_ERROR_BUSY;
 	else {
 		result = 0;
 		if (scan != NULL)
@@ -3685,25 +3685,25 @@ int SceBbmcForDriver_739274F3(int subscriberId)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->currentState != 7 || control->networkScanState != 1 ||
 	    control->networkScanAbortBusy == 1) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	control->networkScanAbortBusy = 1;
 	message = msgAllocMsgPacket(control, 151);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		control->networkScanAbortBusy = 0;
 		goto out;
 	}
@@ -3725,14 +3725,14 @@ int SceBbmcForDriver_75FA68D3(int subscriberId, SceInt32 attach)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (control->currentState != 7)
@@ -3744,7 +3744,7 @@ int SceBbmcForDriver_75FA68D3(int subscriberId, SceInt32 attach)
 		goto busy;
 	message = msgAllocMsgPacket(control, 152);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto out;
 	}
 	message->body.commandResult = attach;
@@ -3759,7 +3759,7 @@ out:
 	return result;
 busy:
 	bbmcLeaveCS(&control->mutex);
-	return (int)0x80330006;
+	return SCE_BBMC_ERROR_INVALID_STATE;
 }
 
 /* feature 5 (network interface): disconnects the network. As Sony's, a failed
@@ -3770,11 +3770,11 @@ int SceBbmcForDriver_3D27000A(int subscriberId)
 	int index;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 5)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcLeaveCS(&control->mutex);
 	return DisconnectNetwork();
 }
@@ -3786,14 +3786,14 @@ int SceBbmcForDriver_BF550F4A(int subscriberId, BbmcCallEndReason *reason)
 	int index;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (reason == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 5) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	*reason = control->callEndReason;
 	bbmcLeaveCS(&control->mutex);
@@ -3808,22 +3808,22 @@ int SceBbmcForDriver_FB3DA35E(int subscriberId, SceUInt32 flags)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 5) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
-	result = (int)0x80330503;
+	result = BBMC_NETIF_ERROR_CONTROL_BUSY;
 	if (control->controlFlagsBusy != 0)
 		goto out;
 	message = msgAllocMsgPacket(control, 113);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto out;
 	}
 	control->controlFlagsBusy = 1;
@@ -3848,22 +3848,22 @@ int SceBbmcForDriver_7EA964B6(int subscriberId, SceUInt32 flags)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 5) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
-	result = (int)0x80330503;
+	result = BBMC_NETIF_ERROR_CONTROL_BUSY;
 	if (control->controlFlagsBusy != 0)
 		goto out;
 	message = msgAllocMsgPacket(control, 113);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto out;
 	}
 	control->controlFlagsBusy = 1;
@@ -3887,21 +3887,21 @@ int SceBbmcForDriver_BC3C8942(int subscriberId, SceUInt32 *flags)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (flags == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 5) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	if (control->controlFlagsBusy != 0) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330503;
+		return BBMC_NETIF_ERROR_CONTROL_BUSY;
 	}
 	*flags = control->controlFlags;
 	bbmcLeaveCS(&control->mutex);
@@ -3917,16 +3917,16 @@ int SceBbmcForDriver_E09808A2(int subscriberId, SceUInt32 *bearer)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (bearer == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 5)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	technology = control->currentBearer;
 	details = control->bearerDetails;
 	bearer[0] = technology;
@@ -3945,20 +3945,20 @@ int sceBbmcDLQGetFwListStartForDriver(int subscriberId)
 
 	message = msgAllocMsgPacket(control, 155);
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1 || control->storedImagesState == 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 7) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	memset(&control->storedImages, 0, sizeof(control->storedImages));
@@ -3984,20 +3984,20 @@ int sceBbmcDLQGetFwListDoneForDriver(int subscriberId, QmiStoredImages *storedIm
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (storedImages == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 7) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->currentState <= 1 || control->storedImagesState != 2) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	result = control->storedImagesResult;
@@ -4018,21 +4018,21 @@ int sceBbmcDLQGetCurrentFwStartForDriver(int subscriberId)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	message = msgAllocMsgPacket(control, 157);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1 || control->firmwarePreferenceState == 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 7) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	memset(&control->firmwarePreference, 0, sizeof(control->firmwarePreference));
@@ -4058,20 +4058,20 @@ int sceBbmcDLQGetCurrentFwDoneForDriver(int subscriberId, QmiFirmwarePreference 
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (firmwarePreference == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 7) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->currentState <= 1 || control->firmwarePreferenceState != 2) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	result = control->firmwarePreferenceResult;
@@ -4092,9 +4092,9 @@ int SceBbmcForDriver_A9CF664F(SceInt32 *transition)
 	SceUInt32 step;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (transition == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	targetState = control->previousTargetState;
 	step = control->transitionStep;
@@ -4114,26 +4114,26 @@ int sceBbmcDLUpdaterStartForDriver(int subscriberId, BbmcUpdatePackage *package)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (package == NULL || package->buffer == NULL || package->size == 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (package->size > ~(SceUInt32)(uintptr_t)package->buffer)
-		return (int)0x8033070E;
+		return BBMC_SWDL_ERROR_INVALID_IMAGE;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	message = msgAllocMsgPacket(control, 175);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	if (package->chunkCount == 0 || package->chunkIndex != 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto freeMessage;
 	}
 	bbmcEnterCS(&control->mutex);
@@ -4178,7 +4178,7 @@ int sceBbmcDLUpdaterStartForDriver(int subscriberId, BbmcUpdatePackage *package)
 		return result;
 	goto freeMessage;
 invalidSubscriber:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcLeaveCS(&control->mutex);
 freeMessage:
 	msgFreeMsgPacket(control, message);
@@ -4192,26 +4192,26 @@ int sceBbmcDLUpdaterContinueForDriver(int subscriberId, BbmcUpdatePackage *packa
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (package == NULL || package->buffer == NULL || package->size == 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (package->size > ~(SceUInt32)(uintptr_t)package->buffer)
-		return (int)0x8033070E;
+		return BBMC_SWDL_ERROR_INVALID_IMAGE;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	message = msgAllocMsgPacket(control, 176);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	if (package->chunkCount == 0 || package->chunkIndex == 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto freeMessage;
 	}
 	bbmcEnterCS(&control->mutex);
@@ -4256,7 +4256,7 @@ int sceBbmcDLUpdaterContinueForDriver(int subscriberId, BbmcUpdatePackage *packa
 		return result;
 	goto freeMessage;
 invalidSubscriber:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcLeaveCS(&control->mutex);
 freeMessage:
 	msgFreeMsgPacket(control, message);
@@ -4270,21 +4270,21 @@ int SceBbmcForDriver_399EF002(int subscriberId, BbmcProactiveCmd *command)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (command == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	memcpy(command, &control->proactiveCommand, sizeof(*command));
 	bbmcLeaveCS(&control->mutex);
@@ -4299,25 +4299,25 @@ int SceBbmcForDriver_93E5345A(int subscriberId, const BbmcTerminalResponse *resp
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (response == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 4) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->currentState <= 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	message = msgAllocMsgPacket(control, 167);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto unlock;
 	}
 	message->body.terminalResponse = memcpy(&control->terminalResponse, response,
@@ -4343,25 +4343,25 @@ int SceBbmcForDriver_F4C8482D(int subscriberId, const QmiCat2CommandOptions *opt
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (options == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 4) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->currentState <= 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	message = msgAllocMsgPacket(control, 169);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto unlock;
 	}
 	control->envelopeOptions = *options;
@@ -4386,21 +4386,21 @@ int SceBbmcForDriver_2930DB51(int subscriberId, BbmcFileRefreshDetail *detail)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (detail == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	memcpy(detail, &control->refreshDetail, sizeof(*detail));
 	bbmcLeaveCS(&control->mutex);
@@ -4415,25 +4415,25 @@ int SceBbmcForDriver_009C73D2(int subscriberId, SceUInt32 response)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (response > 3)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 4) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->currentState <= 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	message = msgAllocMsgPacket(control, 171);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto unlock;
 	}
 	message->body.refreshResponse = response;
@@ -4459,25 +4459,25 @@ int SceBbmcForDriver_D288E771(int subscriberId, const BbmcSimFile *file)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (file == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 4) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->currentState != 3 && control->currentState - 5U > 2) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	message = msgAllocMsgPacket(control, 173);
 	if (message == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto unlock;
 	}
 	message->body.simFile = file;
@@ -4501,20 +4501,20 @@ int SceBbmcForDriver_24EE6E9C(int subscriberId, BbmcSimContentInfo *content)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (content == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 4) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->currentState != 3 && control->currentState - 5U > 2) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	*content = control->simContent;
@@ -4531,19 +4531,19 @@ int sceBbmcDLUpdaterGetArchiveVersionForDriver(int subscriberId,
 	int index, result, firstActive;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	if (version == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	firstActive = control->subscribers[0].active;
 	if (firstActive == 1 &&
@@ -4611,7 +4611,7 @@ checkSystemFeature:
 		goto invalid;
 getVersion:
 	if (control->configurationReplyValid != 1) {
-		result = (int)0x8033070F;
+		result = BBMC_SWDL_ERROR_NO_ARCHIVE_VERSION;
 		goto out;
 	}
 	result = control->decodedReply;
@@ -4623,7 +4623,7 @@ getVersion:
 	}
 	goto out;
 invalid:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 out:
 	bbmcLeaveCS(&control->mutex);
 	return result;
@@ -4637,29 +4637,29 @@ int SceBbmcForDriver_683D19BF(int subscriberId, const BbmcControlKeyParam *param
 	int index, result, i;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (param == NULL || param->controlKeyLength > 21)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 4) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->currentState <= 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	i = bbmcFindIndexedResponse(control, param->featureId);
 	if (i < 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->indexedResponses[i].primaryValue == 0) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	control->controlKey.featureId = param->featureId;
@@ -4680,29 +4680,29 @@ int SceBbmcForDriver_6AD4053A(int subscriberId, const BbmcControlKeyParam *param
 	int index, result, i;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (param == NULL || param->controlKeyLength > 21)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 4) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->currentState <= 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	i = bbmcFindIndexedResponse(control, param->featureId);
 	if (i < 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->indexedResponses[i].primaryValue != 2) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	control->controlKey.featureId = param->featureId;
@@ -4723,25 +4723,25 @@ int SceBbmcForDriver_3D06FDB0(int subscriberId, SceUInt32 featureId, QmiIndexedR
 	int index, result, i;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (status == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 4) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->currentState <= 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	i = bbmcFindIndexedResponse(control, featureId);
 	if (i < 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	*status = control->indexedResponses[i];
@@ -4759,20 +4759,20 @@ int SceBbmcForDriver_07ADDA90(int subscriberId, BbmcModemConfigurationLeaf *leaf
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
 	if (leaf == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 0) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (control->currentState - 5U > 2) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		goto unlock;
 	}
 	leaf->imei = control->deviceInformation.imei;
@@ -4797,10 +4797,10 @@ int sceBbmcIsAbleToRunUnderCurrentTempForDriver(int subscriberId)
 	int index;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return control->sysconPowerInverted;
 }
 
@@ -4811,10 +4811,10 @@ int sceBbmcIsAbleToRunUnderCurrentVoltageForDriver(int subscriberId)
 	int index;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return control->powerAvailable;
 }
 
@@ -4825,10 +4825,10 @@ int sceBbmcIsPowerConfigForbiddenModeForDriver(int subscriberId)
 	int index;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return control->powerEventActive != 0 || control->recentPowerEvent != 0;
 }
 
@@ -4841,15 +4841,15 @@ int sceBbmcDLUpdaterGetSequenceForDriver(int subscriberId,
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	bbmcEnterCS(&control->mutex);
@@ -4901,7 +4901,7 @@ int sceBbmcDLUpdaterGetSequenceForDriver(int subscriberId,
 	result = 0;
 	goto out;
 invalid:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 out:
 	bbmcLeaveCS(&control->mutex);
 	return result;
@@ -4916,9 +4916,9 @@ int SceBbmcForDriver_4281E476(int subscriberId, SceUInt32 *matches)
 	int index, result, firstActive;
 
 	if (matches == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
@@ -4989,7 +4989,7 @@ checkSystemFeature:
 		goto invalid;
 checkVersion:
 	if (control->configurationReplyValid != 1) {
-		result = (int)0x8033070F;
+		result = BBMC_SWDL_ERROR_NO_ARCHIVE_VERSION;
 		goto out;
 	}
 	result = bbmcLookupModeConfiguration(control->configurationMode, &configuration);
@@ -5002,7 +5002,7 @@ checkVersion:
 			 control->versionPatch == configuration->expectedByte);
 	goto out;
 invalid:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 out:
 	bbmcLeaveCS(&control->mutex);
 	return result;
@@ -5017,9 +5017,9 @@ int SceBbmcForDriver_FCF6A1EA(int subscriberId, SceUInt32 *version)
 	int index, result, firstActive;
 
 	if (version == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
@@ -5094,7 +5094,7 @@ getVersion:
 		*version = configuration->outputValue;
 	goto out;
 invalid:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 out:
 	bbmcLeaveCS(&control->mutex);
 	return result;
@@ -5107,17 +5107,17 @@ int SceBbmcForDriver_92D7C12C(int subscriberId, BbmcRejectCause *cause)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (cause == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbmcEnterCS(&control->mutex);
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 0) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	if (control->currentState <= 1) {
-		result = (int)0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 	} else {
 		__builtin_memset(cause, 0, sizeof(*cause));
 		result = 0;
@@ -5136,9 +5136,9 @@ int SceBbmcForDriver_864E6CA0(int subscriberId, SceUInt32 *value)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (value == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
@@ -5146,11 +5146,11 @@ int SceBbmcForDriver_864E6CA0(int subscriberId, SceUInt32 *value)
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	*value = control->refreshCommandValue;
 	bbmcLeaveCS(&control->mutex);
@@ -5164,17 +5164,17 @@ int sceBbmcDLUpdaterGetPkgIdForDriver(int subscriberId,
 	int index, result, firstActive;
 
 	if (pkgId == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->suspendState - 1U <= 2) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000A;
+		return SCE_BBMC_ERROR_SUSPENDING;
 	}
 	if (control->suspendState == 4) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x8033000B;
+		return SCE_BBMC_ERROR_SUSPENDED;
 	}
 	bbmcLeaveCS(&control->mutex);
 	bbmcEnterCS(&control->mutex);
@@ -5246,7 +5246,7 @@ getPkgId:
 	result = bbmcLookupModeValue(control->configurationMode, pkgId);
 	goto out;
 invalid:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 out:
 	bbmcLeaveCS(&control->mutex);
 	return result;
@@ -5259,9 +5259,9 @@ int SceBbmcForDriver_B17A056F(int subscriberId, char *revision, SceSize size)
 	int index, result;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (revision == NULL || size - 1 > 103)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	result = bbmcCheckSuspendState(control);
 	if (result < 0)
 		return result;
@@ -5269,11 +5269,11 @@ int SceBbmcForDriver_B17A056F(int subscriberId, char *revision, SceSize size)
 	index = bbmcFindSubscriber(control, subscriberId);
 	if (index < 0 || control->subscribers[index].parameters.featureId != 0) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	memcpy(revision, control->deviceInformation.revision, size);
 	bbmcLeaveCS(&control->mutex);
@@ -5317,16 +5317,16 @@ int sceBbmcGetNetworkInfo(BbmcNetworkInfo *info)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (info == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = sceBbmcGetNetworkInfoForDriver(buffer);
@@ -5424,7 +5424,7 @@ int sceBbmcGetPinStatus(int subscriberId, SceUInt32 *status, SceUInt16 *retries)
 	int ret;
 
 	if (status == NULL || retries == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
@@ -5450,16 +5450,16 @@ int sceBbmcUnblockPin(int subscriberId, const BbmcUnblockPinParam *parameters)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (parameters == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = sceKernelCopyFromUser(buffer, parameters, sizeof(*buffer));
@@ -5467,7 +5467,7 @@ int sceBbmcUnblockPin(int subscriberId, const BbmcUnblockPinParam *parameters)
 		if (buffer->pukLength <= 33 && buffer->pinLength <= 9)
 			ret = sceBbmcUnblockPinForDriver(subscriberId, buffer);
 		else
-			ret = (int)0x80330002;
+			ret = SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	bbmcFree(buffer);
 leave:
@@ -5482,7 +5482,7 @@ int sceBbmcVerifyPin(int subscriberId, const void *pin, SceSize length)
 	int ret;
 
 	if (length > 33)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
@@ -5507,9 +5507,9 @@ int sceBbmcGetDriverInfo(int subscriberId, BbmcDriverInfo *info)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (info == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
@@ -5564,16 +5564,16 @@ int sceBbmcSMSGetListDone(int subscriberId, SceUInt32 *count, SceUInt32 *indices
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (count == NULL || indices == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(maxCount * sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = sceBbmcSMSGetListDoneForDriver(subscriberId, &listCount, buffer, maxCount);
@@ -5608,16 +5608,16 @@ int sceBbmcSMSReadDone(int subscriberId, void *data, SceUInt32 *format)
 	int copied;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (format == NULL || data == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(256, 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = sceBbmcSMSReadDoneForDriver(subscriberId, buffer, &messageFormat);
@@ -5652,16 +5652,16 @@ int sceBbmcSMSSend(int subscriberId, const void *data, SceSize length, SceUInt32
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (length == 0 || data == NULL || format > 6)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(length, 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	memset(buffer, 0, length);
@@ -5681,16 +5681,16 @@ int sceBbmcSetupSetValue(int subscriberId, SceUInt32 type, const void *input, Sc
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (input == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(size, 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	memset(buffer, 0, size);
@@ -5721,16 +5721,16 @@ int sceBbmcSetupGetValueDone(int subscriberId, SceUInt32 type, void *output, Sce
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (size == 0 || output == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(size, 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = sceBbmcSetupGetValueDoneForDriver(subscriberId, type, buffer, size);
@@ -5760,7 +5760,7 @@ int sceBbmcNetworkScanDone(int subscriberId, BbmcNetworkScanInfo *scan)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
@@ -5771,7 +5771,7 @@ int sceBbmcNetworkScanDone(int subscriberId, BbmcNetworkScanInfo *scan)
 	}
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = SceBbmcForDriver_503C7E0B(subscriberId, buffer);
@@ -5812,7 +5812,7 @@ int sceBbmcNetGetRejectCause(int subscriberId, BbmcRejectCause *cause)
 	int ret;
 
 	if (cause == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
@@ -5843,7 +5843,7 @@ int sceBbmcPacketGetLastCallEndReason(int subscriberId, BbmcCallEndReason *reaso
 	int ret;
 
 	if (reason == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
@@ -5885,7 +5885,7 @@ int sceBbmcPacketIfGetControlFlag(int subscriberId, SceUInt32 *flags)
 	int ret;
 
 	if (flags == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
@@ -5905,7 +5905,7 @@ int sceBbmcPacketGetCurrentBearerTech(int subscriberId, SceUInt32 *bearer)
 	int ret;
 
 	if (bearer == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
@@ -5950,7 +5950,7 @@ int sceBbmcDLQBackupEFSNV(int subscriberId, const BbmcStringPair *parameters)
 	ret = sceBbmcDLQBackupEFSNVForDriver(subscriberId, &strings);
 	goto leave;
 invalid:
-	ret = (int)0x80330002;
+	ret = SCE_BBMC_ERROR_INVALID_PARAM;
 leave:
 	sceSyscallLeave(saved);
 	return ret;
@@ -5988,7 +5988,7 @@ int sceBbmcDLQRestoreEFSNV(int subscriberId, const BbmcStringPair *parameters)
 	ret = sceBbmcDLQRestoreEFSNVForDriver(subscriberId, &strings);
 	goto leave;
 invalid:
-	ret = (int)0x80330002;
+	ret = SCE_BBMC_ERROR_INVALID_PARAM;
 leave:
 	sceSyscallLeave(saved);
 	return ret;
@@ -6044,7 +6044,7 @@ int sceBbmcDLQDownloadSafeImage(int subscriberId, const BbmcStringSet *parameter
 	ret = sceBbmcDLQDownloadSafeImageForDriver(subscriberId, &set);
 	goto leave;
 invalid:
-	ret = (int)0x80330002;
+	ret = SCE_BBMC_ERROR_INVALID_PARAM;
 leave:
 	sceSyscallLeave(saved);
 	return ret;
@@ -6092,7 +6092,7 @@ int sceBbmcDLQDownloadSlotImage(int subscriberId, const BbmcStringPairList *para
 	ret = sceBbmcDLQDownloadSlotImageForDriver(subscriberId, &list);
 	goto leave;
 invalid:
-	ret = (int)0x80330002;
+	ret = SCE_BBMC_ERROR_INVALID_PARAM;
 leave:
 	sceSyscallLeave(saved);
 	return ret;
@@ -6170,12 +6170,12 @@ int sceBbmcDLQGetFwListDone(int subscriberId, QmiStoredImages *storedImages)
 	if (ret)
 		goto leave;
 	if (storedImages == NULL) {
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto leave;
 	}
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = sceBbmcDLQGetFwListDoneForDriver(subscriberId, buffer);
@@ -6207,12 +6207,12 @@ int sceBbmcDLQGetCurrentFwDone(int subscriberId, QmiFirmwarePreference *firmware
 	if (ret)
 		goto leave;
 	if (firmwarePreference == NULL) {
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto leave;
 	}
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = sceBbmcDLQGetCurrentFwDoneForDriver(subscriberId, buffer);
@@ -6234,9 +6234,9 @@ int sceBbmcDLUpdaterStart(int subscriberId, const BbmcUpdatePackage *package)
 	int ret;
 
 	if (package == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (bbmcUpdaterMapping.uid != -1)
-		return (int)0x8033000C;
+		return SCE_BBMC_ERROR_UPDATER_STATE;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
@@ -6269,13 +6269,13 @@ int sceBbmcDLUpdaterContinue(int subscriberId, const BbmcUpdatePackage *package)
 	int ret;
 
 	if (package == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	if (bbmcUpdaterMapping.uid == -1) {
-		ret = (int)0x8033000C;
+		ret = SCE_BBMC_ERROR_UPDATER_STATE;
 		goto leave;
 	}
 	sceKernelUserUnmap(bbmcUpdaterMapping.uid, bbmcUpdaterMapping.buffer,
@@ -6306,7 +6306,7 @@ int sceBbmcDLUpdaterFin(void)
 	if (ret)
 		goto leave;
 	if (bbmcUpdaterMapping.uid == -1) {
-		ret = (int)0x8033000C;
+		ret = SCE_BBMC_ERROR_UPDATER_STATE;
 		goto leave;
 	}
 	ret = sceKernelUserUnmap(bbmcUpdaterMapping.uid, bbmcUpdaterMapping.buffer,
@@ -6416,16 +6416,16 @@ int sceBbmcGetProactiveCmd(int subscriberId, BbmcProactiveCmd *command)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (command == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = SceBbmcForDriver_399EF002(subscriberId, buffer);
@@ -6444,16 +6444,16 @@ int sceBbmcTerminalResponseCmd(int subscriberId, const BbmcTerminalResponse *res
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (response == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	memset(buffer, 0, sizeof(*buffer));
@@ -6473,16 +6473,16 @@ int sceBbmcEnvelopeCmd(int subscriberId, const QmiCat2CommandOptions *options)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (options == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	memset(buffer, 0, sizeof(*buffer));
@@ -6502,16 +6502,16 @@ int sceBbmcGetFileRefreshDetail(int subscriberId, BbmcFileRefreshDetail *detail)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (detail == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = SceBbmcForDriver_2930DB51(subscriberId, buffer);
@@ -6541,16 +6541,16 @@ int sceBbmcReadSimContentStart(int subscriberId, const BbmcSimFile *file)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (file == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	__builtin_memset(buffer, 0, sizeof(*buffer));
@@ -6570,16 +6570,16 @@ int sceBbmcReadSimContentDone(int subscriberId, BbmcSimContentInfo *content)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (content == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = SceBbmcForDriver_24EE6E9C(subscriberId, buffer);
@@ -6609,16 +6609,16 @@ int sceBbmcGpsCellGetLocationInfoDone(int subscriberId, BbmcGpsCellInfo *info)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (info == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	memset(buffer, 0, sizeof(*buffer));
@@ -6641,16 +6641,16 @@ int sceBbmcDepersonalizeCK(int subscriberId, const BbmcControlKeyParam *param)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (param == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = sceKernelCopyFromUser(buffer, param, sizeof(*buffer));
@@ -6669,16 +6669,16 @@ int sceBbmcUnblockCK(int subscriberId, const BbmcControlKeyParam *param)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (param == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = sceKernelCopyFromUser(buffer, param, sizeof(*buffer));
@@ -6697,16 +6697,16 @@ int sceBbmcGetCKStatus(int subscriberId, SceUInt32 featureId, QmiIndexedResponse
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (status == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = SceBbmcForDriver_3D06FDB0(subscriberId, featureId, buffer);
@@ -6725,7 +6725,7 @@ int sceBbmcSimGetPLMNModeBit(int subscriberId, SceUInt32 *value)
 	int ret;
 
 	if (value == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
@@ -6745,16 +6745,16 @@ int sceBbmcGetIdStorageFrom3GModule(int subscriberId, BbmcModemConfigurationLeaf
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (leaf == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(sizeof(*buffer), 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = SceBbmcForDriver_07ADDA90(subscriberId, buffer);
@@ -6772,7 +6772,7 @@ int sceBbmcIsAbleToRunUnderCurrentTemp(int subscriberId)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret == 0)
@@ -6787,7 +6787,7 @@ int sceBbmcIsAbleToRunUnderCurrentVoltage(int subscriberId)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret == 0)
@@ -6802,7 +6802,7 @@ int sceBbmcIsPowerConfigForbiddenMode(int subscriberId)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret == 0)
@@ -6818,16 +6818,16 @@ int sceBbmcGetComFirmVersion(int subscriberId, char *revision, SceSize size)
 	int ret;
 
 	if (bbmcGetControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (revision == NULL || size - 1 > 103)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	saved = sceSyscallEnter();
 	ret = bbmcCheckUserPermission();
 	if (ret)
 		goto leave;
 	buffer = bbmcAlloc(size, 0);
 	if (buffer == NULL) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto leave;
 	}
 	ret = SceBbmcForDriver_B17A056F(subscriberId, buffer, size);
@@ -6858,7 +6858,7 @@ int bbmcSendSysconCommand(BbmcControl *control,
 	unsigned int i;
 
 	if (byteCount > 27)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	memset(packet, 0, sizeof(*packet));
 	packet->request.command[0] = 0x80;
 	packet->request.data[0] = selector;
@@ -6880,7 +6880,7 @@ int bbmcSendSizedSysconCommand(BbmcControl *control,
 	unsigned int i;
 
 	if (byteCount > 27 || payloadLength > 252)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	memset(packet, 0, sizeof(*packet));
 	packet->request.data[0] = selector;
 	packet->request.data[1] = payloadLength;
@@ -6937,7 +6937,7 @@ int bbmcCancelSysconCommand(SceSysconPacket *packet, int *pending)
 	int ret;
 
 	if (pending == NULL || *pending != 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	ret = SceSysconForDriver_C9DB5BFF(packet);
 	if (ret != 0)
 		return sceSysconCmdSync(packet, 0);
@@ -7001,7 +7001,7 @@ int bbmcLookupModeValue(int mode, SceUInt32 *output)
 	int index;
 
 	if (!output)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (mode == 1)
 		index = 0;
 	else if (mode == 2)
@@ -7027,7 +7027,7 @@ int bbmcLookupModeValue(int mode, SceUInt32 *output)
 	else if (mode == 11)
 		index = mode;
 	else
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	*output = bbmcModeValues[index].value;
 	return 0;
 }
@@ -7036,7 +7036,7 @@ int bbmcLookupModeConfiguration(int mode,
 	const BbmcModeConfiguration **output)
 {
 	if (!output)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (mode == 1)
 		mode = 0;
 	else if (mode == 2)
@@ -7062,7 +7062,7 @@ int bbmcLookupModeConfiguration(int mode,
 	else if (mode == 11)
 		;
 	else
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	*output = &bbmcModeConfigurations[mode];
 	return 0;
 }

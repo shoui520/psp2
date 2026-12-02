@@ -14,6 +14,8 @@
 #include "sw_dload.h"
 #include "../usb_serial.h"
 #include "../updater/updater.h"
+#include <bbmc/bbmc.h>
+#include <kernel/error.h>
 
 /* the 8 bytes an erased version reads as, and the version of an empty slot */
 static const SceUInt8 swdlErasedVersion[8] = {
@@ -97,7 +99,7 @@ __attribute__((noinline)) int swdlAllocateFrameBuffer(SwdlContext *context)
 	if (context->buffer == NULL) {
 		context->bufferLength = 0;
 		context->bufferCapacity = 0;
-		return 0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	}
 	context->bufferCapacity = 140;
 	return 0;
@@ -147,7 +149,7 @@ __attribute__((noinline)) int swdlReserveFrameBuffer(SwdlContext *context, SceSi
 		context->bufferLength = 0;
 		size = 0;
 		context->bufferCapacity = size;
-		return 0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	}
 	context->bufferCapacity = size;
 	return 0;
@@ -170,7 +172,7 @@ __attribute__((noinline)) int swdlOpenHexReader(SwdlContext *context, SceSize si
 	int result;
 
 	if (size > 0xfffffffb) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto fail;
 	}
 	needed = size + 4;
@@ -183,7 +185,7 @@ __attribute__((noinline)) int swdlOpenHexReader(SwdlContext *context, SceSize si
 		context->bufferCapacity = 0;
 		context->buffer = sceKernelAllocHeapMemory(context->heapId, needed);
 		if (context->buffer == NULL) {
-			result = 0x80330005;
+			result = SCE_BBMC_ERROR_NO_MEMORY;
 			context->bufferLength = 0;
 			context->bufferCapacity = 0;
 			goto fail;
@@ -192,7 +194,7 @@ __attribute__((noinline)) int swdlOpenHexReader(SwdlContext *context, SceSize si
 	}
 	reader->line = sceKernelAllocHeapMemory(context->heapId, 522);
 	if (reader->line == NULL) {
-		result = 0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto fail;
 	}
 	capacity = context->bufferCapacity;
@@ -203,7 +205,7 @@ __attribute__((noinline)) int swdlOpenHexReader(SwdlContext *context, SceSize si
 		reader->capacity = capacity - 7;
 		return 0;
 	}
-	result = 0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 	sceKernelFreeHeapMemory(context->heapId, reader->line);
 	memset(reader, 0, sizeof(*reader));
 fail:
@@ -256,7 +258,7 @@ __attribute__((noinline)) int swdlReadHexRecords(SwdlHexReader *reader)
 			if (result < 0)
 				return result;
 			if (result == 0)
-				return 0x80330701;
+				return BBMC_SWDL_ERROR_HEX_FORMAT;
 			line = reader->line;
 			reader->consumed += result;
 		} while (*line != ':');
@@ -266,16 +268,16 @@ __attribute__((noinline)) int swdlReadHexRecords(SwdlHexReader *reader)
 		if (result < 0)
 			return result;
 		if ((SceUInt32)result <= 7)
-			return 0x80330701;
+			return BBMC_SWDL_ERROR_HEX_FORMAT;
 		line = reader->line;
 		reader->consumed += result;
 		for (i = 0; i < 4; i++) {
 			high = swdlHexDigit(reader->line[2 * i]);
 			if (high < 0)
-				return 0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			low = swdlHexDigit(reader->line[2 * i + 1]);
 			if (low < 0)
-				return 0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			reader->line[i] = high << 4 | low;
 		}
 		line = reader->line;
@@ -296,21 +298,21 @@ __attribute__((noinline)) int swdlReadHexRecords(SwdlHexReader *reader)
 		if (result < 0)
 			return result;
 		if ((SceUInt32)result < 2 * (count + 1))
-			return 0x80330701;
+			return BBMC_SWDL_ERROR_HEX_FORMAT;
 		reader->consumed += result;
 		for (i = 0; i < count + 1; i++) {
 			line = reader->line;
 			high = swdlHexDigit(line[2 * i]);
 			if (high < 0)
-				return 0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			low = swdlHexDigit(line[2 * i + 1]);
 			if (low < 0)
-				return 0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			line[i] = high << 4 | low;
 			sum += high << 4 | low;
 		}
 		if ((SceUInt8)sum != 0)
-			return 0x80330701;
+			return BBMC_SWDL_ERROR_HEX_FORMAT;
 
 		switch (type) {
 		case 0:
@@ -346,7 +348,7 @@ __attribute__((noinline)) int swdlReadHexRecords(SwdlHexReader *reader)
 			reader->startAddress |= line[3];
 			break;
 		default:
-			return 0x80330701;
+			return BBMC_SWDL_ERROR_HEX_FORMAT;
 		}
 	}
 }
@@ -422,7 +424,7 @@ __attribute__((noinline)) int swdlSendFrames(SwdlContext *context)
 
 	for (;;) {
 		if (state > 7)
-			return 0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		if ((1 << state) & 0x51)
 			goto out;
 		step = (1 << state) & 0xa6;
@@ -446,13 +448,13 @@ __attribute__((noinline)) int swdlSendFrames(SwdlContext *context)
 			stepped = 1;
 		} else {
 			if (!((1 << state) & 8) || context->transmitLength == 0)
-				return 0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			stepped = 0;
 		}
 
 		result = port->send(port, &context->transmitData, &context->transmitLength, 0);
 		if (result < 0) {
-			if (result == (int)0x80330005 && context->sendRetries <= 9) {
+			if (result == SCE_BBMC_ERROR_NO_MEMORY && context->sendRetries <= 9) {
 				if (context->sendRetries == 0)
 					context->savedTransmitState = context->transmitState;
 				context->sendRetries++;
@@ -530,7 +532,7 @@ __attribute__((noinline)) int swdlReceiveFrame(SwdlContext *context, int *receiv
 	while (data != end);
 	if (crc != 0xf0b8) {
 		if (context->crcRetries > 1)
-			return 0x80330700;
+			return BBMC_SWDL_ERROR_CRC;
 		context->crcRetries++;
 		context->transmitState = 3;
 		return 0;
@@ -564,7 +566,7 @@ __attribute__((noinline)) int swdlHandleFrameTimeout(SwdlContext *context)
 	context->transmitState = 0;
 	context->timeouts++;
 	if (context->timeouts > 10)
-		return 0x80330706;
+		return BBMC_SWDL_ERROR_TIMEOUT;
 	result = context->steps[context->stepIndex].receive(context);
 	if (result < 0)
 		return result;
@@ -637,7 +639,7 @@ __attribute__((noinline)) int swdlGetPortPacketSize(SwdlContext *context, SceSiz
 	SwdlPortInterface *port = context->port;
 
 	if (size == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return port->control(port, 0, size, sizeof(*size));
 }
 
@@ -647,7 +649,7 @@ __attribute__((noinline)) int swdlGetPortFreePackets(SwdlContext *context, SceUI
 	SwdlPortInterface *port = context->port;
 
 	if (count == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return port->control(port, 1, count, sizeof(*count));
 }
 
@@ -658,7 +660,7 @@ __attribute__((noinline)) int swdlGetTime(SceUInt32 *time)
 	int result;
 
 	if (time == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	result = SceThreadmgrForDriver_419E6736(&now);
 	if (result >= 0)
 		*time = (SceUInt32)now / 1000;
@@ -749,7 +751,7 @@ __attribute__((noinline)) int swdlAppendListNode(SwdlContext *context, const voi
 	if (context == NULL || data == NULL || dataSize == 0 || extra == NULL ||
 	    extraSize == 0) {
 		sceKernelSpinlockLowUnlock(&context->lock);
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	sceKernelSpinlockLowLock(&context->lock);
 	last = context->list;
@@ -759,19 +761,19 @@ __attribute__((noinline)) int swdlAppendListNode(SwdlContext *context, const voi
 	}
 	node = sceKernelAllocHeapMemory(context->heapId, sizeof(*node));
 	if (node == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto unlock;
 	}
 	memset(node, 0, sizeof(*node));
 	node->data = sceKernelAllocHeapMemory(context->heapId, dataSize);
 	if (node->data == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		sceKernelFreeHeapMemory(context->heapId, node);
 		goto unlock;
 	}
 	node->extra = sceKernelAllocHeapMemory(context->heapId, extraSize);
 	if (node->extra == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		sceKernelFreeHeapMemory(context->heapId, node->data);
 		sceKernelFreeHeapMemory(context->heapId, node);
 		goto unlock;
@@ -828,7 +830,7 @@ int swdlThread(SceSize args, void *argp)
 		error = sceKernelWaitEventFlag(context->eventFlagId, 0xffffff, 1, &events,
 					       &timeout);
 		if (error < 0) {
-			if (error != (int)0x80028005)
+			if (error != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 				return error;
 			flags = context->timerFlags;
 			if (flags != 0) {
@@ -850,7 +852,7 @@ int swdlThread(SceSize args, void *argp)
 						start = context->frameTime;
 						limit = 3000;
 					} else {
-						error = (int)0x80330002;
+						error = SCE_BBMC_ERROR_INVALID_PARAM;
 						goto fail;
 					}
 					within = swdlIsWithinTimeout(start, limit);
@@ -970,7 +972,7 @@ int swdlPortEventHandler(SwdlPortInterface *port, SceUInt32 events, void *data, 
 	SceUInt32 pattern;
 
 	if (swdlContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (events & 2)
 		pattern = 512;
 	else if (events & 8)
@@ -998,15 +1000,15 @@ int swdlInitialize(SceUInt32 version, const SwdlClient *client)
 	int result;
 
 	if (version != 8 || client == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (swdlContext != NULL)
-		return (int)0x80330004;
+		return SCE_BBMC_ERROR_ALREADY_INITIALIZED;
 	notify = client->notify;
 	memset(&swdlContextStorage, 0, sizeof(swdlContextStorage));
 	swdlContextStorage.clientArgument = client->argument;
 	port = swdlCreatePort();
 	if (port == NULL)
-		return (int)0x80330707;
+		return BBMC_SWDL_ERROR_PORT_CREATE;
 	port->eventHandler = swdlPortEventHandler;
 	swdlContextStorage.lock = 0;
 	swdlContextStorage.port = port;
@@ -1049,7 +1051,7 @@ int swdlTerminate(void)
 	int result;
 
 	if (swdlContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = sceKernelSetEventFlag(swdlContext->eventFlagId, 1);
 	if (result >= 0)
 		result = sceKernelWaitThreadEnd(swdlContext->threadId, NULL, &timeout);
@@ -1068,7 +1070,7 @@ int swdlRequestBackup(const SwdlBackupRequest *request)
 	SwdlContext *context;
 
 	if (swdlContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelSpinlockLowLock(&swdlContext->lock);
 	context = swdlContext;
 	context->backup = *request;
@@ -1081,7 +1083,7 @@ int swdlRequestRestore(const SwdlRestoreRequest *request)
 	SwdlContext *context;
 
 	if (swdlContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelSpinlockLowLock(&swdlContext->lock);
 	context = swdlContext;
 	context->restore = *request;
@@ -1094,7 +1096,7 @@ int swdlRequestUpdate(const SwdlUpdateRequest *request)
 	SwdlContext *context;
 
 	if (swdlContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelSpinlockLowLock(&swdlContext->lock);
 	context = swdlContext;
 	context->update = *request;
@@ -1107,7 +1109,7 @@ int swdlRequestDownload(const SwdlDownloadRequest *request)
 	SwdlContext *context;
 
 	if (swdlContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelSpinlockLowLock(&swdlContext->lock);
 	context = swdlContext;
 	context->download = *request;
@@ -1121,7 +1123,7 @@ int swdlRequestCarrierUpdate(const SwdlUpdateRequest *request)
 	SwdlContext *context;
 
 	if (swdlContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelSpinlockLowLock(&swdlContext->lock);
 	context = swdlContext;
 	context->update = *request;
@@ -1132,14 +1134,14 @@ int swdlRequestCarrierUpdate(const SwdlUpdateRequest *request)
 int swdlCancel(void)
 {
 	if (swdlContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	return sceKernelSetEventFlag(swdlContext->eventFlagId, 0x80);
 }
 
 int swdlRequestStop(void)
 {
 	if (swdlContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	return sceKernelSetEventFlag(swdlContext->eventFlagId, 16);
 }
 
@@ -1150,7 +1152,7 @@ int swdlRequestDownloadMode(void)
 	int result;
 
 	if (swdlContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	result = swdlAppendListNode(swdlContext, command, sizeof(command), argument,
 				    sizeof(argument));
 	if (result >= 0)
@@ -1163,7 +1165,7 @@ int swdlWaitAttach(int extended)
 	SwdlContext *context = swdlContext;
 
 	if (context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	context->attachTimeout = extended == 1 ? 35000 : 5000;
 	return sceKernelSetEventFlag(context->eventFlagId, 0x4000);
 }
@@ -1171,7 +1173,7 @@ int swdlWaitAttach(int extended)
 int swdlWaitDetach(void)
 {
 	if (swdlContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	swdlContext->attachTimeout = 5000;
 	return sceKernelSetEventFlag(swdlContext->eventFlagId, 0x8000);
 }
@@ -2272,7 +2274,7 @@ int swdlWriteNvItem(SwdlContext *context, const void *data, SceSize size)
 	int result;
 
 	if (size > sizeof(record.data))
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	record.header.magic = 0x4d49564e;	/* "NVIM" */
 #if FW_IS_400
 	__memcpy_chk(record.data, data, size, sizeof(record.data));
@@ -2339,7 +2341,7 @@ __attribute__((noinline)) int swdlNextNvItem(SwdlContext *context, SceUInt16 ite
 	SceUInt16 id = 0xffff;
 
 	if (item == 0xffff || context == NULL || next == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (item == 0xfffe) {
 		context->nvTableIndex = 0;
 		id = 0;
@@ -2404,7 +2406,7 @@ int swdlOpenBackup(SwdlContext *context)
 	if (result < 0)
 		return result;
 	if (memcmp(&magic, &swdlBackupMagic, sizeof(magic)) != 0)
-		return (int)0x80330704;
+		return BBMC_SWDL_ERROR_BACKUP_MAGIC;
 	result = swdlSeekFile(context->restore.fd, sizeof(swdlBackupHeader));
 	if (result < 0)
 		return result;
@@ -2412,7 +2414,7 @@ int swdlOpenBackup(SwdlContext *context)
 	if (result < 0)
 		return result;
 	if (memcmp(&table.magic, "NVTL", 4) != 0)
-		return (int)0x80330702;
+		return BBMC_SWDL_ERROR_NV_MAGIC;
 	result = swdlSeekFile(context->restore.fd, sizeof(swdlBackupHeader) + sizeof(table));
 	if (result < 0)
 		return result;
@@ -2433,9 +2435,9 @@ int swdlReadNvItem(SwdlContext *context, void *data, SceSize *size, SceUInt32 in
 	if (result < 0)
 		return result;
 	if (memcmp(&header.magic, "NVIM", 4) != 0)
-		return (int)0x80330702;
+		return BBMC_SWDL_ERROR_NV_MAGIC;
 	if (*size < header.size)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	result = udIoRead(context->restore.fd, data, header.size);
 	if (result < 0)
 		return result;
@@ -2452,10 +2454,10 @@ int swdlPortGetFrameLength(SwdlPortInterface *interface, SceSize *length)
 	SwdlPort *port;
 
 	if (length == NULL || interface == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	port = interface->owner;
 	if (port == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	*length = port->frameLength;
 	return 0;
 }
@@ -2524,10 +2526,10 @@ int swdlPortStopReceive(SwdlPortInterface *interface, int flags)
 	SwdlPort *port;
 
 	if (interface == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	port = interface->owner;
 	if (port == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	lockFastMutex(&port->rxLock);
 	port->rxActive = 0;
 	sceKernelUnlockFastMutex(&port->rxLock);
@@ -2551,22 +2553,22 @@ int swdlPortControl(SwdlPortInterface *interface, int command, void *data, SceSi
 	int rawMode;
 
 	if (interface == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	port = interface->owner;
 	if (port == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (port->connected == 0)
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 
 	switch (command) {
 	case 0:
 		if (!swdlPortIsWord(data, size))
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		*(SceSize *)data = 2048;
 		return 0;
 	case 1:
 		if (!swdlPortIsWord(data, size))
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		lockFastMutex(&port->txLock);
 		*(SceUInt32 *)data = 16 - port->txCount;
 		sceKernelUnlockFastMutex(&port->txLock);
@@ -2575,7 +2577,7 @@ int swdlPortControl(SwdlPortInterface *interface, int command, void *data, SceSi
 		return sceKernelSetEventFlag(port->eventFlagId, 16);
 	case 5:
 		if (!swdlPortIsWord(data, size))
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		lockFastMutex(&port->errorLock);
 		*(int *)data = port->error;
 		sceKernelUnlockFastMutex(&port->errorLock);
@@ -2599,7 +2601,7 @@ int swdlPortControl(SwdlPortInterface *interface, int command, void *data, SceSi
 			interface->eventHandler(interface, 2, NULL, 0);
 		return 0;
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -2611,13 +2613,13 @@ int swdlPortTransmitDone(int forwardedValue, BbmcUsbSerialRequest *request, int 
 	SceUInt32 events;
 
 	if (request == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	context = request->context;
 	if (context == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	port = context->port;
 	if (port == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (result <= 0) {
 		context->result = result;
 		return sceKernelSetEventFlag(port->eventFlagId, 256);
@@ -2659,13 +2661,13 @@ int swdlPortReceiveDone(int forwardedValue, BbmcUsbSerialRequest *request, int r
 	SwdlPort *port;
 
 	if (request == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	context = request->context;
 	if (context == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	port = context->port;
 	if (port == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (result < 0) {
 		context->result = result;
 		return sceKernelSetEventFlag(port->eventFlagId, 512);
@@ -2693,10 +2695,10 @@ int swdlPortReceive(SwdlPortInterface *interface, void *data, SceSize *size, int
 	int result;
 
 	if (data == NULL || interface == NULL || size == NULL || *size == 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	port = interface->owner;
 	if (port == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 
 	lockFastMutex(&port->errorLock);
 	rawMode = port->rawMode;
@@ -2723,7 +2725,7 @@ int swdlPortReceive(SwdlPortInterface *interface, void *data, SceSize *size, int
 			port->rxCount -= chunk;
 			*size += chunk;
 			if (capacity == 0 && available != 0) {
-				result = (int)0x80330005;
+				result = SCE_BBMC_ERROR_NO_MEMORY;
 				goto unlock;
 			}
 		} while (available != 0);
@@ -2778,7 +2780,7 @@ unlock:
 		port->frameLength -= used;
 		if (escape->sourceLength != used) {
 			sceKernelUnlockFastMutex(&port->rxLock);
-			return (int)0x80330005;
+			return SCE_BBMC_ERROR_NO_MEMORY;
 		}
 		if (rest == 0)
 			break;
@@ -2808,10 +2810,10 @@ int swdlPortClose(SwdlPortInterface *interface, int flags)
 	int result;
 
 	if (interface == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	port = interface->owner;
 	if (port == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	lockFastMutex(&port->rxLock);
 	port->rxActive = 0;
 	sceKernelUnlockFastMutex(&port->rxLock);
@@ -2826,7 +2828,7 @@ int swdlPortClose(SwdlPortInterface *interface, int flags)
 		result = bbmcCloseUsbSerialQdl(port->channel);
 		break;
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	if (result < 0)
 		return result;
@@ -2840,12 +2842,12 @@ int swdlPortOpen(SwdlPortInterface *interface, int mode)
 	int result;
 
 	if (interface == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	port = interface->owner;
 	if (port == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (port->connected == 0)
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	switch (mode) {
 	case 1:
 		result = bbmcOpenUsbSerialQcom(&port->channel);
@@ -2857,7 +2859,7 @@ int swdlPortOpen(SwdlPortInterface *interface, int mode)
 		result = bbmcOpenUsbSerialQdl(&port->channel);
 		break;
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	if (result < 0)
 		return result;
@@ -2909,7 +2911,7 @@ static inline int swdlPortCreateReceiveRequest(SwdlPort *port)
 
 	request = swdlPortAllocRequest(&port->heapId, 1024);
 	if (request == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	context = request->context;
 	request->completed = swdlPortReceiveDone;
 	request->transferType = 1;
@@ -2990,12 +2992,12 @@ int swdlPortSend(SwdlPortInterface *interface, const void **data, SceSize *size,
 	SceUInt8 c;
 
 	if (data == NULL || interface == NULL || size == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	port = interface->owner;
 	if (port == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (port->connected == 0)
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	source = *data;
 	remaining = *size;
 	lockFastMutex(&port->errorLock);
@@ -3087,7 +3089,7 @@ done:
 no_memory:
 	*data = source;
 	*size = remaining;
-	return (int)0x80330005;
+	return SCE_BBMC_ERROR_NO_MEMORY;
 }
 
 /* name unknown: a write failed: record it, report it (4) and drop every queued write */
@@ -3299,7 +3301,7 @@ int swdlPortThread(SceSize args, void *argp)
 				sceKernelUnlockFastMutex(&port->rxLock);
 				if (request->arguments.bulk.length != 0) {
 					if (port->rxCount > 1024) {
-						swdlPortFailReceive(port, (int)0x8033070A);
+						swdlPortFailReceive(port, BBMC_SWDL_ERROR_RX_OVERFLOW);
 						goto received;
 					}
 					lockFastMutex(&port->errorLock);
@@ -3593,7 +3595,7 @@ static inline int swdlSendStatus(SwdlContext *context)
 		context->transmitState = 4;
 		return 0;
 	}
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 int swdlBackupSendStatus(SwdlContext *context)
@@ -3656,14 +3658,14 @@ int swdlReceiveCommand30Start(SwdlContext *context)
 	case 0x200:
 		if (context->receiveBuffer[0] == 0x30)
 			return 1;
-		return (int)0x80330708;
+		return BBMC_SWDL_ERROR_PROTOCOL;
 	case 0x400:
 		context->transmitState = 4;
 		return 0;
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -3673,14 +3675,14 @@ int swdlReceiveCommand30End(SwdlContext *context)
 	case 0x200:
 		if (context->receiveBuffer[0] == 0x30)
 			return 1;
-		return (int)0x80330708;
+		return BBMC_SWDL_ERROR_PROTOCOL;
 	case 0x400:
 		context->transmitState = 4;
 		return 0;
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -3690,14 +3692,14 @@ int swdlReceiveCommand2f(SwdlContext *context)
 	case 0x200:
 		if (context->receiveBuffer[0] == 0x2f)
 			return 1;
-		return (int)0x80330708;
+		return BBMC_SWDL_ERROR_PROTOCOL;
 	case 0x400:
 		context->transmitState = 4;
 		return 0;
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -3707,17 +3709,17 @@ static inline int swdlReceiveSpc(SwdlContext *context)
 	switch (context->receiveEvent) {
 	case 0x200:
 		if (context->receiveBuffer[0] != 0x41)
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		if (context->receiveBuffer[1] == 1)
 			return 1;
-		return (int)0x80330709;
+		return BBMC_SWDL_ERROR_SPC_REJECTED;
 	case 0x400:
 		context->transmitState = 4;
 		return 0;
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -3741,23 +3743,23 @@ static inline int swdlReceiveStatus(SwdlContext *context)
 			if (context->receiveBuffer[0] == 0x0c)
 				return 1;
 			if (context->receiveBuffer[0] != 0x13)
-				return (int)0x80330708;
+				return BBMC_SWDL_ERROR_PROTOCOL;
 			context->transmitState = 1;
 			context->mode = 2;
 			return 0;
 		}
 		if (context->mode != 2)
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		if (context->receiveBuffer[0] == 0x4b)
 			return 1;
-		return (int)0x80330708;
+		return BBMC_SWDL_ERROR_PROTOCOL;
 	case 0x400:
 		context->transmitState = 4;
 		return 0;
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -3794,7 +3796,7 @@ int swdlBackupReceiveNvItem(SwdlContext *context)
 			return result;
 		}
 		if (command - 0x13 > 2)
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		context->transmitState = 1;
 		context->nvItemsDone++;
 		return 0;
@@ -3804,7 +3806,7 @@ int swdlBackupReceiveNvItem(SwdlContext *context)
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -3988,7 +3990,7 @@ int swdlDownloadReceiveAttach(SwdlContext *context)
 	case 0x20000:
 		return 1;
 	default:
-		return (int)0x80330708;
+		return BBMC_SWDL_ERROR_PROTOCOL;
 	}
 }
 
@@ -4051,7 +4053,7 @@ int swdlDownloadReceiveImage(SwdlContext *context)
 			cursor = context->receiveBuffer + 1;
 			if (context->receiveBuffer[0] != 0x26) {
 				if (context->receiveBuffer[0] != 0x0e)
-					return (int)0x80330708;
+					return BBMC_SWDL_ERROR_PROTOCOL;
 				swdlReceiveLog(context);
 				return 0;
 			}
@@ -4059,13 +4061,13 @@ int swdlDownloadReceiveImage(SwdlContext *context)
 			swdlUnpackBytes((SceUInt8 *)&mode, &cursor, 1);
 			if (status != 0) {
 				if (status != 7)
-					return (int)0x80330708;
+					return BBMC_SWDL_ERROR_PROTOCOL;
 				context->transmitState = 1;
 				context->phase = 3;
 				return 0;
 			}
 			if (mode != 1)
-				return (int)0x80330708;
+				return BBMC_SWDL_ERROR_PROTOCOL;
 			result = swdlReserveFrameBuffer(context, 0x2000);
 			if (result < 0)
 				return result;
@@ -4090,7 +4092,7 @@ int swdlDownloadReceiveImage(SwdlContext *context)
 		case 0x800:
 			return swdlGetPortError(context->port);
 		default:
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		}
 	case 2:
 		port = context->port;
@@ -4104,12 +4106,12 @@ int swdlDownloadReceiveImage(SwdlContext *context)
 			swdlUnpackBytes((SceUInt8 *)&status, &cursor, 2);
 			if (code != 0x28) {
 				if (code != 0x0e)
-					return (int)0x80330708;
+					return BBMC_SWDL_ERROR_PROTOCOL;
 				swdlReceiveLog(context);
 				return 0;
 			}
 			if (status != 0)
-				return (int)0x80330708;
+				return BBMC_SWDL_ERROR_PROTOCOL;
 			context->windowRemaining = context->windowSize;
 			if (size > context->imageWritten) {
 				raw = 1;
@@ -4130,10 +4132,10 @@ int swdlDownloadReceiveImage(SwdlContext *context)
 		case 0x800:
 			return swdlGetPortError(context->port);
 		default:
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		}
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -4160,7 +4162,7 @@ int swdlDownloadSendImage(SwdlContext *context)
 		return 1;
 	image = &context->download.images[index];
 	if (image->fd == 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	switch (context->phase) {
 	case 1:
 		buffer = context->buffer;
@@ -4245,7 +4247,7 @@ end:
 		context->download.index = ++index;
 		return count > index ? 2 : 1;
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -4312,14 +4314,14 @@ int swdlDownloadReceiveClose(SwdlContext *context)
 			if (status == 0)
 				return 1;
 			swdlUnpackBytes(&error, &cursor, 1);
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		}
 		if (context->receiveBuffer[0] != 0x0e)
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		swdlReceiveLog(context);
 		return 0;
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -4359,7 +4361,7 @@ int swdlDownloadReceiveHello(SwdlContext *context)
 			swdlUnpackBytes((SceUInt8 *)&count, &cursor, 2);
 			swdlUnpackBytes(NULL, &cursor, 4 * count);
 			if (context->receiveLength < (SceSize)(cursor - context->receiveBuffer) + 2)
-				return (int)0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			left = context->receiveLength - 2 - (cursor - context->receiveBuffer);
 			if (left <= 4)
 				swdlUnpackBytes((SceUInt8 *)&features, &cursor, left);
@@ -4367,20 +4369,20 @@ int swdlDownloadReceiveHello(SwdlContext *context)
 			    level[1] > 5) {
 				if ((features & 0x30) == 0x30)
 					return 1;
-				return (int)0x80330708;
+				return BBMC_SWDL_ERROR_PROTOCOL;
 			}
 		} else if (context->receiveBuffer[0] == 0x0e) {
 			swdlReceiveLog(context);
 			return 0;
 		}
-		return (int)0x80330708;
+		return BBMC_SWDL_ERROR_PROTOCOL;
 	case 0x400:
 		context->transmitState = 4;
 		return 0;
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -4412,7 +4414,7 @@ int swdlUpdateReceiveHello(SwdlContext *context)
 	case 0x200:
 		if (context->receiveBuffer[0] != 0x02) {
 			if (context->receiveBuffer[0] != 0x0e)
-				return (int)0x80330708;
+				return BBMC_SWDL_ERROR_PROTOCOL;
 			swdlReceiveLog(context);
 			return 0;
 		}
@@ -4430,7 +4432,7 @@ int swdlUpdateReceiveHello(SwdlContext *context)
 		for (i = 0; i < hello.sectorCount; i++)
 			swdlUnpackBytes(i > 15 ? NULL : (SceUInt8 *)&hello.sectorSizes[i], &cursor, 4);
 		if (context->receiveLength < (SceSize)(cursor - start) - 2)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		left = context->receiveLength - 2 - (cursor - start);
 		if (left <= 4)
 			swdlUnpackBytes(trailer, &cursor, left);
@@ -4455,7 +4457,7 @@ int swdlUpdateReceiveHello(SwdlContext *context)
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -4573,12 +4575,12 @@ int swdlModeChangeReceiveCommand(SwdlContext *context)
 	void *extra;
 
 	if (node == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	switch (context->receiveEvent) {
 	case 0x200:
 		extra = node->extra;
 		if (memcmp(context->receiveBuffer, extra, node->extraSize) != 0)
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		context->listCount--;
 		context->list = node->next;
 		if (node->data != NULL) {
@@ -4596,7 +4598,7 @@ int swdlModeChangeReceiveCommand(SwdlContext *context)
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -4760,14 +4762,14 @@ int swdlUpdateReceiveRestart(SwdlContext *context)
 			if (result < 0)
 				return result;
 		} else {
-			result = (int)0x80330708;
+			result = BBMC_SWDL_ERROR_PROTOCOL;
 		}
 		context->acknowledged = 1;
 		return result;
 	case 0x400:
 		if (context->acknowledged == 1)
 			return 0;
-		return (int)0x80330706;
+		return BBMC_SWDL_ERROR_TIMEOUT;
 	case 0x800:
 		return 0;
 	case 0x10000:
@@ -4787,7 +4789,7 @@ int swdlUpdateReceiveRestart(SwdlContext *context)
 		context->acknowledged = 1;
 		return result;
 	default:
-		return (int)0x80330708;
+		return BBMC_SWDL_ERROR_PROTOCOL;
 	}
 }
 
@@ -4863,7 +4865,7 @@ int swdlUpdateSendGo(SwdlContext *context)
 	SceUInt8 *buffer;
 
 	if (context->hexReader.hasStartAddress == 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	buffer = context->buffer;
 	buffer[0] = 0x7e;
 	buffer[1] = 0x05;
@@ -4936,7 +4938,7 @@ int swdlStartUpdate(SwdlContext *context)
 		context->steps = swdlPartitionTableSteps;
 		break;
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	result = swdlAllocateFrameBuffer(context);
 	if (result < 0)
@@ -4974,7 +4976,7 @@ int swdlUpdateSendPartitionTable(SwdlContext *context)
 	if (size < 0)
 		return size;
 	if (size == 0)
-		return (int)0x80330703;
+		return BBMC_SWDL_ERROR_PARTITION_TABLE;
 	context->progressBytes += size;
 	context->bufferLength = size + 2;
 	swdlEndFrame(buffer + 1, &context->bufferLength, buffer + size + 3);
@@ -5072,7 +5074,7 @@ int swdlUpdateReceiveReset(SwdlContext *context)
 		if (command == 0x0c || command == 0x02)
 			return 1;
 		if (context->abortState != 7)
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		context->transmitState = 4;
 		return 0;
 	case 0x400:
@@ -5081,7 +5083,7 @@ int swdlUpdateReceiveReset(SwdlContext *context)
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -5106,11 +5108,11 @@ int swdlUpdateReceiveDefaultPartitionTable(SwdlContext *context)
 			if (status == 0)
 				return 1;
 			if (status == 1)
-				return (int)0x80330708;
-			return (int)0x80330703;
+				return BBMC_SWDL_ERROR_PROTOCOL;
+			return BBMC_SWDL_ERROR_PARTITION_TABLE;
 		}
 		if (!swdlIsErrorOrLog(command))
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		swdlReceiveLog(context);
 		return 0;
 	case 0x400:
@@ -5119,7 +5121,7 @@ int swdlUpdateReceiveDefaultPartitionTable(SwdlContext *context)
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -5142,14 +5144,14 @@ int swdlUpdateReceiveErase(SwdlContext *context)
 		}
 		if (command == 0x0d)
 			return 1;
-		return (int)0x80330708;
+		return BBMC_SWDL_ERROR_PROTOCOL;
 	case 0x400:
 		context->transmitState = 4;
 		return 0;
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -5167,14 +5169,14 @@ int swdlUpdateReceiveSecurityMode(SwdlContext *context)
 			swdlReceiveLog(context);
 			return 0;
 		}
-		return (int)0x80330708;
+		return BBMC_SWDL_ERROR_PROTOCOL;
 	case 0x400:
 		context->transmitState = 4;
 		return 0;
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -5184,7 +5186,7 @@ int swdlUpdateReceiveWriteAck(SwdlContext *context)
 	switch (context->receiveEvent) {
 	case 0x200:
 		if (context->receiveBuffer[0] != 0x02)
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		context->transmitState = 1;
 		context->progressBytes += context->hexReader.consumed;
 		return 0;
@@ -5194,7 +5196,7 @@ int swdlUpdateReceiveWriteAck(SwdlContext *context)
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -5205,14 +5207,14 @@ int swdlUpdateReceiveUnlockAck(SwdlContext *context)
 	case 0x200:
 		if (context->receiveBuffer[0] == 0x02)
 			return 1;
-		return (int)0x80330708;
+		return BBMC_SWDL_ERROR_PROTOCOL;
 	case 0x400:
 		context->transmitState = 4;
 		return 0;
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -5222,14 +5224,14 @@ int swdlUpdateReceiveNopAck(SwdlContext *context)
 	case 0x200:
 		if (context->receiveBuffer[0] == 0x02)
 			return 1;
-		return (int)0x80330708;
+		return BBMC_SWDL_ERROR_PROTOCOL;
 	case 0x400:
 		context->transmitState = 4;
 		return 0;
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -5249,7 +5251,7 @@ int swdlUpdateReceivePartitionTable(SwdlContext *context)
 			if (status == 0)
 				return 1;
 			if (status != 1)
-				return (int)0x80330703;
+				return BBMC_SWDL_ERROR_PARTITION_TABLE;
 			if (context->update.partitionTableForced != 0) {
 				context->transmitState = 1;
 				return 0;
@@ -5261,7 +5263,7 @@ int swdlUpdateReceivePartitionTable(SwdlContext *context)
 			return 0;
 		}
 		if (!swdlIsErrorOrLog(command))
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		swdlReceiveLog(context);
 		return 0;
 	case 0x400:
@@ -5270,7 +5272,7 @@ int swdlUpdateReceivePartitionTable(SwdlContext *context)
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -5341,7 +5343,7 @@ int swdlUpdateReceiveParameters(SwdlContext *context)
 		return swdlGetPortError(context->port);
 	case 0x200:
 		if (context->receiveBuffer[0] != 0x08)
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		size = context->receiveBuffer[4] | context->receiveBuffer[3] << 8;
 		result = swdlGetPortPacketSize(context, &packetSize);
 		if (result < 0)
@@ -5353,7 +5355,7 @@ int swdlUpdateReceiveParameters(SwdlContext *context)
 			return result;
 		return 1;
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -5427,7 +5429,7 @@ wait:
 		context->bufferLength++;
 		return 0;
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -5465,7 +5467,7 @@ static inline int swdlUpdateReceiveImage(SwdlContext *context, const SceSize *im
 			status = context->receiveBuffer[1];
 			if (command == 0x1c) {
 				if (status != 0)
-					return (int)0x80330708;
+					return BBMC_SWDL_ERROR_PROTOCOL;
 				context->imageWritten = 0;
 				context->transmitState = 1;
 				context->windowCredits = context->hello.windowSize;
@@ -5474,7 +5476,7 @@ static inline int swdlUpdateReceiveImage(SwdlContext *context, const SceSize *im
 				return 0;
 			}
 			if (command != 0x0e)
-				return (int)0x80330708;
+				return BBMC_SWDL_ERROR_PROTOCOL;
 			swdlReceiveLog(context);
 			return 0;
 		case 0x400:
@@ -5483,7 +5485,7 @@ static inline int swdlUpdateReceiveImage(SwdlContext *context, const SceSize *im
 		case 0x800:
 			return swdlGetPortError(context->port);
 		default:
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		}
 	case 2:
 		size = *imageSize;
@@ -5494,7 +5496,7 @@ static inline int swdlUpdateReceiveImage(SwdlContext *context, const SceSize *im
 			swdlUnpackBytes(address, &cursor, 4);
 			if (command != 0x08) {
 				if (command != 0x0e)
-					return (int)0x80330708;
+					return BBMC_SWDL_ERROR_PROTOCOL;
 				swdlReceiveLog(context);
 				return 0;
 			}
@@ -5525,7 +5527,7 @@ static inline int swdlUpdateReceiveImage(SwdlContext *context, const SceSize *im
 		case 0x800:
 			return swdlGetPortError(context->port);
 		default:
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		}
 	case 3:
 		switch (context->receiveEvent) {
@@ -5533,7 +5535,7 @@ static inline int swdlUpdateReceiveImage(SwdlContext *context, const SceSize *im
 			if (context->receiveBuffer[0] == 0x16)
 				return 1;
 			if (context->receiveBuffer[0] != 0x0e)
-				return (int)0x80330708;
+				return BBMC_SWDL_ERROR_PROTOCOL;
 			swdlReceiveLog(context);
 			return 0;
 		case 0x400:
@@ -5542,10 +5544,10 @@ static inline int swdlUpdateReceiveImage(SwdlContext *context, const SceSize *im
 		case 0x800:
 			return swdlGetPortError(context->port);
 		default:
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		}
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -5717,7 +5719,7 @@ static inline int _abortExec(SwdlContext *context, SceUInt32 events)
 		else if (state == 6)
 			context->abortState = 7;
 		else
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	state = context->abortState;
 	if (state == 2) {
@@ -5894,7 +5896,7 @@ cancel:
 				return result;
 		}
 	} else {
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	if (events & 0x100000)
 		result = context->lastError;
@@ -6064,7 +6066,7 @@ int swdlRestoreReceiveExtraItem(SwdlContext *context)
 			return 1;
 		}
 		if (command != 0x13)
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		context->transmitState = 1;
 		context->nvItemsDone++;
 		return 0;
@@ -6073,7 +6075,7 @@ int swdlRestoreReceiveExtraItem(SwdlContext *context)
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	context->transmitState = 4;
 	return 0;
@@ -6097,7 +6099,7 @@ int swdlRestoreReceiveNvItem(SwdlContext *context)
 			total = context->nvItemTotal;
 			if (context->restore.mode == 1) {
 				if (total == 0)
-					return (int)0x80330002;
+					return SCE_BBMC_ERROR_INVALID_PARAM;
 				total--;
 			}
 			done = context->nvItemsDone + 1;
@@ -6108,7 +6110,7 @@ int swdlRestoreReceiveNvItem(SwdlContext *context)
 			return 0;
 		}
 		if (command != 0x13)
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		context->transmitState = 1;
 		context->nvItemsDone++;
 		return 0;
@@ -6117,7 +6119,7 @@ int swdlRestoreReceiveNvItem(SwdlContext *context)
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	context->transmitState = 4;
 	return 0;
@@ -6134,14 +6136,14 @@ int swdlRestoreReceiveReady(SwdlContext *context)
 		mode = context->mode;
 		if (mode == 1) {
 			if (context->receiveBuffer[0] != 0x0c)
-				return (int)0x80330708;
+				return BBMC_SWDL_ERROR_PROTOCOL;
 			if ((context->receiveBuffer[0x20] | context->receiveBuffer[0x21] << 8) == 2)
 				return mode;
 			context->transmitState = 1;
 			return 0;
 		}
 		if (mode != 2 || context->receiveBuffer[0] != 0x4b)
-			return (int)0x80330708;
+			return BBMC_SWDL_ERROR_PROTOCOL;
 		if ((context->receiveBuffer[3] | context->receiveBuffer[4] << 8) == 0)
 			return 1;
 		context->transmitState = 1;
@@ -6152,7 +6154,7 @@ int swdlRestoreReceiveReady(SwdlContext *context)
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -6163,14 +6165,14 @@ int swdlRestoreReceiveOffline(SwdlContext *context)
 	case 0x200:
 		if (context->receiveBuffer[0] == 0x29)
 			return 1;
-		return (int)0x80330708;
+		return BBMC_SWDL_ERROR_PROTOCOL;
 	case 0x400:
 		context->transmitState = 4;
 		return 0;
 	case 0x800:
 		return swdlGetPortError(context->port);
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 }
 
@@ -6285,7 +6287,7 @@ int swdlRestoreSendReady(SwdlContext *context)
 		swdlEndFrame(buffer, &context->bufferLength, buffer + 4);
 		break;
 	default:
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	context->transmitState = 4;
 	return 0;
@@ -6342,12 +6344,12 @@ int swdlExecRestore(SwdlContext *context, SceUInt32 events)
 			goto error;
 		total = context->nvItemTotal;
 		if (total == 0) {
-			result = (int)0x80330705;
+			result = BBMC_SWDL_ERROR_NO_ITEMS;
 			goto error;
 		}
 		if (total == 0xffff) {
 			if (context->restore.mode == 0) {
-				result = (int)0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto error;
 			}
 			if (context->restore.mode == 1)

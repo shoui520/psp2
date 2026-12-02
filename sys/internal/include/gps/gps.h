@@ -4,6 +4,12 @@
 #include <stddef.h>
 #include <scetypes.h>
 
+/* SceGps driver errors (0x8039xxxx; no SDK header names them) */
+#define SCE_GPS_ERROR_NOT_REGISTERED		(-2143748091)	/* 0x80390005 */
+#define SCE_GPS_ERROR_INVALID_STATE		(-2143748085)	/* 0x8039000b */
+#define SCE_GPS_ERROR_INVALID_PARAM		(-2143748064)	/* 0x80390020 */
+#define SCE_GPS_ERROR_TRACKING_RETRY		(-2143747952)	/* 0x80390090 */
+
 /* The position a driver reports, and _sceGpsGetData returns. */
 typedef struct GpsLocation {
 	SceDateTime time;			/* UTC */

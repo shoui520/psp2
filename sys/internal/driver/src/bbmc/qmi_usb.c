@@ -1,6 +1,8 @@
 /* QMI USB transport request completion. */
 #include "qmi_usb.h"
 #include <threadmgr/threadmgr.h>
+#include <bbmc/bbmc.h>
+#include <kernel/error.h>
 
 extern int bbmcLockFastMutex(struct ThreadmgrFastMutex *mutex)
 	__asm__("lockFastMutex");
@@ -190,7 +192,7 @@ int qmiFinalizeUsbTransport(void)
 	int result;
 
 	if (!g_qmiUsbTransport)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (g_qmiUsbTransport->interruptPipe) {
 		SceUsbdForDriver_F304DC5C(g_qmiUsbTransport->interruptPipe);
 		g_qmiUsbTransport->interruptPipe = 0;
@@ -211,11 +213,11 @@ int qmiGetUsbState(SceUInt32 *state)
 	int result;
 
 	if (!g_qmiUsbTransport)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (!state)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	result = sceKernelPollEventFlag(g_qmiUsbTransport->event, ~0u, 1, state);
-	if (result == (int)0x800280e3) {
+	if (result == SCE_KERNEL_ERROR_EVF_COND) {
 		*state = 0;
 		return 0;
 	}
@@ -230,11 +232,11 @@ int qmiRegisterUsbStateCallback(int (*callback)(int state, void *context),
 	int result = 0;
 
 	if (!g_qmiUsbTransport)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcLockFastMutex(&g_qmiUsbTransport->mutex);
 	control = g_qmiUsbTransport;
 	if (control->subscribers[0].callback) {
-		result = 0x80332101;
+		result = BBMC_TRANSPORT_ERROR_USB_SUBSCRIBER_FULL;
 		if (control->subscribers[1].callback)
 			goto out;
 		index = 1;
@@ -253,7 +255,7 @@ int qmiUnregisterUsbStateCallback(int (*callback)(int state, void *context))
 	int index;
 
 	if (!g_qmiUsbTransport)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcLockFastMutex(&g_qmiUsbTransport->mutex);
 	control = g_qmiUsbTransport;
 	if (control->subscribers[0].callback == callback)
@@ -277,7 +279,7 @@ int qmiSubmitUsbControlIn(QmiUsbRequest *request)
 	int pipe;
 
 	if (!g_qmiUsbTransport)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	length = request->length;
 	pipe = g_qmiUsbTransport->controlPipe;
 	data = request->data;
@@ -299,7 +301,7 @@ int qmiSubmitUsbControlOut(QmiUsbRequest *request)
 	int pipe;
 
 	if (!g_qmiUsbTransport)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	length = request->length;
 	pipe = g_qmiUsbTransport->controlPipe;
 	data = request->data;
@@ -320,7 +322,7 @@ int qmiSubmitUsbInterrupt(QmiUsbRequest *request)
 	int pipe;
 
 	if (!g_qmiUsbTransport)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	pipe = g_qmiUsbTransport->interruptPipe;
 	data = request->data;
 	length = request->length;
@@ -332,37 +334,37 @@ int qmiSubmitUsbInterrupt(QmiUsbRequest *request)
 int qmiOpenUsbBulkIn(void)
 {
 	if (!g_qmiUsbTransport)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (g_qmiUsbTransport->deviceId)
 		return SceUsbdForDriver_1CDBFF9F(g_qmiUsbTransport->deviceId,
 					g_qmiUsbTransport->bulkIn);
-	return 0x80330006;
+	return SCE_BBMC_ERROR_INVALID_STATE;
 }
 
 int qmiOpenUsbBulkOut(void)
 {
 	if (!g_qmiUsbTransport)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (g_qmiUsbTransport->deviceId)
 		return SceUsbdForDriver_1CDBFF9F(g_qmiUsbTransport->deviceId,
 					g_qmiUsbTransport->bulkOut);
-	return 0x80330006;
+	return SCE_BBMC_ERROR_INVALID_STATE;
 }
 
 int qmiCloseUsbPipe(int pipe)
 {
 	if (!g_qmiUsbTransport)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (g_qmiUsbTransport->deviceId)
 		return SceUsbdForDriver_F304DC5C(pipe);
-	return 0x80330006;
+	return SCE_BBMC_ERROR_INVALID_STATE;
 }
 
 int qmiGetUsbDeviceSpeed(SceUInt32 *speed)
 {
 	if (!g_qmiUsbTransport)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (g_qmiUsbTransport->deviceId)
 		return SceUsbdForDriver_C3BECF5F(g_qmiUsbTransport->deviceId, speed);
-	return 0x80330006;
+	return SCE_BBMC_ERROR_INVALID_STATE;
 }

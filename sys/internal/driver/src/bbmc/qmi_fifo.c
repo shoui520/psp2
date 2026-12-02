@@ -1,6 +1,7 @@
 /* QMI transport packet queue. */
 #include <string.h>
 #include "qmi_fifo.h"
+#include <bbmc/bbmc.h>
 
 QmiPacketFifo g_qmiPacketFifo;
 
@@ -51,7 +52,7 @@ int qmiEnqueueClientRequest(QmiClientInstance *instance)
 	int locked;
 
 	if (g_qmiPacketFifo.freeCount == 0)
-		return (int)0x80330203;
+		return BBMC_QMI_ERROR_FIFO_FULL;
 	locked = qmiLockBackend(2);
 	entry = g_qmiPacketFifo.producer;
 	entry->channel = channel;
@@ -78,9 +79,9 @@ int qmiClaimQueuedPacket(unsigned int *channel, void **packet,
 	int locked;
 
 	if (channel == NULL || packet == NULL || length == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_qmiPacketFifo.freeCount == 8)
-		return (int)0x80330202;
+		return BBMC_QMI_ERROR_FIFO_EMPTY;
 	locked = qmiLockBackend(2);
 	entry = g_qmiPacketFifo.consumer;
 	if (g_qmiPacketFifo.producer != entry && entry->state == 1) {
@@ -93,7 +94,7 @@ int qmiClaimQueuedPacket(unsigned int *channel, void **packet,
 		return 0;
 	}
 	qmiUnlockBackend(2, locked);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 /* name unknown: return a claimed consumer packet to the queued state. */
@@ -103,11 +104,11 @@ int qmiRetryQueuedPacket(void)
 	int ret;
 
 	if (g_qmiPacketFifo.freeCount == 8)
-		return (int)0x80330202;
+		return BBMC_QMI_ERROR_FIFO_EMPTY;
 	locked = qmiLockBackend(2);
 	if (g_qmiPacketFifo.producer == g_qmiPacketFifo.consumer ||
 	    g_qmiPacketFifo.consumer->state != 2) {
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 	} else {
 		ret = 0;
 		g_qmiPacketFifo.consumer->state = 1;
@@ -131,7 +132,7 @@ int qmiReleaseQueuedPacket(void)
 	g_qmiPacketFifo.consumer = entry->next;
 	if (state == 2) {
 		if (g_qmiPacketFifo.freeCount == 8) {
-			ret = (int)0x80330202;
+			ret = BBMC_QMI_ERROR_FIFO_EMPTY;
 		} else {
 			nested = qmiLockBackend(2);
 			entry->data[0] = 0;
@@ -147,7 +148,7 @@ int qmiReleaseQueuedPacket(void)
 		return ret;
 	}
 	qmiUnlockBackend(2, locked);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 /* name unknown: test the queue's free count under its synchronization lock. */

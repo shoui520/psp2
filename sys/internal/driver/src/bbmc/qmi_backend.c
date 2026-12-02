@@ -2,12 +2,13 @@
 #include <stddef.h>
 #include "bbcmd.h"
 #include "qmi_backend.h"
+#include <bbmc/bbmc.h>
 
 /* name unknown: initialize only when the protocol driver is absent. */
 int qmiInitializeBackend(void)
 {
 	if (qmiGetBackendControl() != NULL)
-		return (int)0x80330004;
+		return SCE_BBMC_ERROR_ALREADY_INITIALIZED;
 	return qmiCreateBackend();
 }
 
@@ -16,16 +17,16 @@ int qmiFinalizeBackend(void)
 {
 	if (qmiGetBackendControl() != NULL)
 		return qmiDestroyBackend();
-	return (int)0x80330003;
+	return SCE_BBMC_ERROR_ALREADY_OFF;
 }
 
 /* name unknown: validate the selected transport before opening it. */
 int qmiOpenTransport(unsigned int channel)
 {
 	if (qmiGetBackendControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return qmiConnectTransport(channel);
 }
 
@@ -33,9 +34,9 @@ int qmiOpenTransport(unsigned int channel)
 int qmiCloseTransport(unsigned int channel)
 {
 	if (qmiGetBackendControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return qmiDisconnectTransport(channel);
 }
 
@@ -44,9 +45,9 @@ int qmiActivateChannel(unsigned int channel,
 	int (*completed)(BbcmdRequest *request, int result), BbcmdRequest *request)
 {
 	if (qmiGetBackendControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return qmiStartProtocolChannel(channel, completed, request);
 }
 
@@ -55,9 +56,9 @@ int qmiDeactivateChannel(unsigned int channel,
 	int (*completed)(BbcmdRequest *request), BbcmdRequest *request)
 {
 	if (qmiGetBackendControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return qmiStopProtocolChannel(channel, completed, request);
 }
 
@@ -66,9 +67,9 @@ int qmiSuspendChannel(unsigned int channel,
 	void *forwardedValue1, void *forwardedValue2)
 {
 	if (qmiGetBackendControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return qmiPauseProtocolChannel(channel, forwardedValue1, forwardedValue2);
 }
 
@@ -77,9 +78,9 @@ int qmiResumeChannel(unsigned int channel,
 	void *forwardedValue1, void *forwardedValue2)
 {
 	if (qmiGetBackendControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return qmiResumeProtocolChannel(channel, forwardedValue1, forwardedValue2);
 }
 
@@ -87,20 +88,20 @@ int qmiResumeChannel(unsigned int channel,
 int qmiAcquireClientInstance(BbcmdProtocolClient *client)
 {
 	if (qmiGetBackendControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (client != NULL)
 		return qmiGetClientInstance_internal(client);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 /* name unknown: release the selected non-null client instance. */
 int qmiReleaseClientInstance(BbcmdProtocolClient *client)
 {
 	if (qmiGetBackendControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (client != NULL)
 		return qmiReleaseClientInstanceInternal(client);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 /* name unknown: reset the clients belonging to an active protocol driver. */
@@ -108,15 +109,15 @@ int qmiResetClientInstances(void)
 {
 	if (qmiGetBackendControl() != NULL)
 		return qmiResetClientInstancesInternal();
-	return (int)0x80330003;
+	return SCE_BBMC_ERROR_ALREADY_OFF;
 }
 
 /* name unknown: forward a non-null client request to its active instance. */
 int qmiSendClientRequest(BbcmdProtocolClient *client)
 {
 	if (qmiGetBackendControl() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (client != NULL)
 		return qmiSendClientRequestInternal(client);
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }

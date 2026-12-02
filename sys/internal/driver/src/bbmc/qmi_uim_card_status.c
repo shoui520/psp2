@@ -1,6 +1,7 @@
 /* UIM card status and PIN state request. */
 #include <string.h>
 #include "qmi_uim_card_status.h"
+#include <bbmc/bbmc.h>
 
 int bbcmdGetUimCardStatus(BbcmdRequest *request)
 {
@@ -13,11 +14,11 @@ int bbcmdGetUimCardStatus(BbcmdRequest *request)
 	int result = 0;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 11)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	bit = 1U << node->index;
@@ -65,7 +66,7 @@ int bbcmdGetUimCardStatus(BbcmdRequest *request)
 		remaining = (SceUInt16)(message->lengthLow | (message->lengthHigh << 8));
 		if (remaining <= 2) {
 			request->state = 3;
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		do {
@@ -177,7 +178,7 @@ next_parameter:
 
 		client = binding->client;
 		if (client == NULL) {
-			result = 0x80330305;
+			result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 			goto failed;
 		}
 		bits = binding->requestBits;
@@ -192,7 +193,7 @@ next_parameter:
 		client = binding->client;
 		client->request.length = 0;
 		if (client->service != 11) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed_node;
 		}
 		message = (QmiMessageHeader *)client->request.data;
@@ -210,7 +211,7 @@ next_parameter:
 		control = request->node->control;
 		goto unlock;
 	}
-	result = 0x80330102;
+	result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 	bbcmdUnlockMutex(&control->mutex);
 	goto failed_unlocked;
 failed_node:

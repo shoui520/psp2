@@ -3,6 +3,7 @@
 #include <threadmgr/threadmgr.h>
 #include "qmi_information.h"
 #include <sysmem/sysclib.h>
+#include <bbmc/bbmc.h>
 
 const QmiEmptyMessageList g_qmiDeviceMessages = {
 	4, { 33, 34, 35, 37, 48 }
@@ -77,7 +78,7 @@ int qmiReadDefaultProfileSettings(BbcmdArgument *output,
 	unsigned int offset = 0;
 
 	if (size <= 2)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	((BbmcProfileSettings *)output[0].pointer)->validFields = 0;
 	do {
 		const QmiTlvHeader *tlv = (const QmiTlvHeader *)
@@ -193,12 +194,12 @@ int bbcmdReadInformationResponse(BbcmdRequest *request,
 	unsigned int offset, total;
 	int result = request->result;
 
-	if (result < 0 && result == (int)0x80330306) {
+	if (result < 0 && result == BBMC_QMI_ERROR_TIMEOUT) {
 		request->state = 11;
 		return result;
 	}
 	if (client == NULL || client->response.length <= 10) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto completed;
 	}
 	total = client->response.length;
@@ -224,26 +225,26 @@ int bbcmdReadInformationResponse(BbcmdRequest *request,
 
 			switch (error) {
 			case 16:
-				result = messageId == 36 && service == 2 ? 0 : 0x80335010;
+				result = messageId == 36 && service == 2 ? 0 : BBMC_QMI_ERR_NOT_PROVISIONED;
 				break;
 			case 25:
 				if ((service == 2 && (messageId == 48 || messageId == 67)) ||
 					(service == 5 && messageId == 48))
 					result = 0;
 				else
-					result = 0x80335019;
+					result = BBMC_QMI_ERR_DEVICE_IN_USE;
 				break;
 			case 26:
-				result = messageId == 33 && service == 6 ? 0 : 0x8033501a;
+				result = messageId == 33 && service == 6 ? 0 : BBMC_QMI_ERR_NO_EFFECT;
 				break;
 			case 37:
-				result = messageId == 37 && service == 3 ? 0 : 0x80335025;
+				result = messageId == 37 && service == 3 ? 0 : BBMC_QMI_ERR_UIM_UNINITIALIZED;
 				break;
 			case 47:
-				result = messageId == 52 && service == 5 ? 0 : 0x8033502f;
+				result = messageId == 52 && service == 5 ? 0 : BBMC_QMI_ERR_INVALID_OPERATION;
 				break;
 			default:
-				result = error == 0 ? 0 : error | 0x80335000;
+				result = error == 0 ? 0 : error | BBMC_QMI_ERR_BASE;
 				break;
 			}
 			goto next_message;
@@ -273,7 +274,7 @@ int bbcmdReadInformationResponse(BbcmdRequest *request,
 				goto next_message;
 			}
 			if (parameterSize <= 2) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				break;
 			}
 			result = 0;
@@ -306,7 +307,7 @@ int bbcmdReadInformationResponse(BbcmdRequest *request,
 						memcpy(digits, value, count);
 #endif
 						if (count == 0) {
-							result = 0x80330002;
+							result = SCE_BBMC_ERROR_INVALID_PARAM;
 							break;
 						}
 						for (index = 0; index != count; index++, shift -= 4) {
@@ -331,7 +332,7 @@ int bbcmdReadInformationResponse(BbcmdRequest *request,
 								imeiSoftwareVersion = number;
 						break;
 					invalid_software_version:
-						result = 0x80330002;
+						result = SCE_BBMC_ERROR_INVALID_PARAM;
 						break;
 					}
 					default:
@@ -372,7 +373,7 @@ int bbcmdReadInformationResponse(BbcmdRequest *request,
 				break;
 			}
 			if (parameterSize <= 2) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				break;
 			}
 			for (position = 0; position < parameterSize;) {
@@ -408,7 +409,7 @@ int bbcmdReadInformationResponse(BbcmdRequest *request,
 				break;
 			}
 			if (parameterSize <= 2) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				break;
 			}
 			for (position = 0; position < parameterSize;) {
@@ -441,7 +442,7 @@ int bbcmdReadInformationResponse(BbcmdRequest *request,
 			result = 0;
 			break;
 		default:
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			break;
 		}
 	 next_message:
@@ -476,8 +477,8 @@ completed:
 		memset(client->request.data, 0, sizeof(client->request.data)); \
 		client->request.length = zero; \
 		if (client->service != serviceId) { \
-			request->result = 0x80330002; \
-			result = 0x80330002; \
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM; \
+			result = SCE_BBMC_ERROR_INVALID_PARAM; \
 			goto failed; \
 		} \
 		messages = (QmiMessageHeader *)client->request.data; \
@@ -513,11 +514,11 @@ int bbcmdGetInformation(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 14)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -549,7 +550,7 @@ int bbcmdGetInformation(BbcmdRequest *request)
 		bbcmdUnlockMutex(&control->mutex);
 		completion = request->completion;
 		if (binding == NULL) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			if (completion == NULL)
 				return result;
 		} else {
@@ -577,7 +578,7 @@ int bbcmdGetInformation(BbcmdRequest *request)
 		protocol->bindings[3].client == NULL ||
 		protocol->bindings[2].client == NULL ||
 		protocol->bindings[1].client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto unlock_failed;
 	}
 	switch (request->state) {
@@ -648,12 +649,12 @@ int bbcmdGetInformation(BbcmdRequest *request)
 
 			binding->requestBits = bits | (1U << index);
 			if (destination->service != 1) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto failed;
 			}
 			length = destination->request.length;
 			if (length + 8 > sizeof(destination->request.data)) {
-				result = 0x80330009;
+				result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 				goto failed;
 			}
 			message = (QmiMessageHeader *)(destination->request.data + length);
@@ -701,7 +702,7 @@ int bbcmdGetInformation(BbcmdRequest *request)
 		request->state = 1;
 		break;
 	default:
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto unlock_failed;
 	}
 	bbcmdUnlockMutex(&control->mutex);

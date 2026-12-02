@@ -7,6 +7,7 @@
 #include "bbmc_memory.h"
 #include "bbcmd_fp.h"
 #include "qmi_backend.h"
+#include <bbmc/bbmc.h>
 
 BbcmdControl *g_bbcmdControl;
 static BbcmdControl g_bbcmdStorage;
@@ -205,10 +206,10 @@ int bbcmdInitialize(unsigned int protocolKind)
 	int ret;
 
 	if (protocolKind != 1) {
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
-	ret = (int)0x80330004;
+	ret = SCE_BBMC_ERROR_ALREADY_INITIALIZED;
 	if (g_bbcmdControl != NULL)
 		goto failed;
 	memset(&g_bbcmdStorage, 0, sizeof(g_bbcmdStorage));
@@ -276,7 +277,7 @@ int bbcmdFinalize(void)
 	SceUInt timeout = 10000000;
 
 	if (g_bbcmdControl == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelSetEventFlag(g_bbcmdControl->event, 0x80000000);
 	sceKernelWaitThreadEnd(g_bbcmdControl->thread, NULL, &timeout);
 	sceKernelDeleteThread(g_bbcmdControl->thread);
@@ -317,7 +318,7 @@ int bbcmdExecute(unsigned int channel, unsigned int command,
 	int ret;
 
 	if (g_bbcmdControl == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (bbmcLockFastMutex(&g_bbcmdControl->mutex) < 0)
 		goto lock_failed;
 	control = g_bbcmdControl;
@@ -790,7 +791,7 @@ cancel_unlock:
 		goto invalid_argument;
 	handler = g_bbcmdCommands[index].handler;
 	if (control->freeCount == 0) {
-		ret = (int)0x80330005;
+		ret = SCE_BBMC_ERROR_NO_MEMORY;
 		goto done;
 	}
 	node = control->freeHead;
@@ -813,13 +814,13 @@ cancel_unlock:
 	ret = sceKernelSetEventFlag(control->event, 1U << node->index);
 	goto done;
 invalid_protocol:
-	ret = (int)0x80330001;
+	ret = SCE_BBMC_ERROR_FATAL;
 	goto done;
 invalid_state:
-	ret = (int)0x80330006;
+	ret = SCE_BBMC_ERROR_INVALID_STATE;
 	goto done;
 invalid_argument:
-	ret = (int)0x80330002;
+	ret = SCE_BBMC_ERROR_INVALID_PARAM;
 done:
 	if (bbmcUnlockFastMutex(&g_bbcmdControl->mutex) < 0)
 		goto unlock_failed;
@@ -858,7 +859,7 @@ int bbcmdSetRequestedMask(unsigned int channel, unsigned int mask)
 	if (channel <= 1)
 		invalid = mask > 127;
 	if (invalid)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (bbmcLockFastMutex(&g_bbcmdControl->mutex) < 0)
 		bbcmdInternalEnterCS();
 	g_bbcmdControl->requestedMask[channel] = mask;
@@ -871,7 +872,7 @@ int bbcmdSetRequestedMask(unsigned int channel, unsigned int mask)
 int bbcmdSetCompletedMask(unsigned int channel, unsigned int mask)
 {
 	if (channel > 1 || mask > 127)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	g_bbcmdControl->completedMask[channel] = mask;
 	return 0;
 }
@@ -882,11 +883,11 @@ int bbcmdGetCompletedMask(unsigned int channel, unsigned int *mask)
 	int invalid;
 
 	if (g_bbcmdControl == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	invalid = mask == NULL;
 	invalid |= channel > 1;
 	if (invalid)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	*mask = g_bbcmdControl->completedMask[channel];
 	return 0;
 }
@@ -895,9 +896,9 @@ int bbcmdGetCompletedMask(unsigned int channel, unsigned int *mask)
 int bbcmdSetChannelState(unsigned int channel, unsigned int state)
 {
 	if (g_bbcmdControl == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (channel > 1 || state > 4)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	g_bbcmdControl->channelState[channel] = state;
 	return 0;
 }
@@ -908,7 +909,7 @@ int bbcmdSelectState(SceUInt32 *state, SceUInt32 flags)
 	SceUInt32 current = *state;
 
 	if (current > 21 || flags - 1 > 126)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if ((flags & 1) != 0 && current <= 3) {
 		int ret = 0;
 

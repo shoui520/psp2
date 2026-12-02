@@ -6,6 +6,8 @@
 #include <threadmgr/threadmgr.h>
 #include "qmi_device.h"
 #include <lowio/pervasive.h>
+#include <bbmc/bbmc.h>
+#include <sceerror.h>
 
 static SceUID g_qmiUartMemBlock;
 static volatile SceUartRegisters *g_qmiUartRegisters;
@@ -24,7 +26,7 @@ int qmiUartInterrupt(unsigned int interrupt, QmiUartPort *port)
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&port->lock);
 	if (!port->enabled) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&port->lock, intr);
-		return 0x80332002;
+		return BBMC_TRANSPORT_ERROR_UART_DISABLED;
 	}
 	registers = port->registers;
 	if (registers == NULL) {
@@ -248,7 +250,7 @@ int qmiOpenUart(unsigned int index, QmiUartPort **port,
 	int result;
 
 	if (index != 5 || port == NULL || config == NULL)
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	registers = g_qmiUartRegisters;
 	g_qmiUartPort.receiveSema = -1;
 	g_qmiUartPort.transmitSema = -1;
@@ -280,13 +282,13 @@ int qmiOpenUart(unsigned int index, QmiUartPort **port,
 	}
 	parity = config->parity;
 	if (parity > 4)
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	stopBits = config->stopBits;
 	if (stopBits - 1 > 1)
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	dataBits = config->dataBits - 5;
 	if ((unsigned char)dataBits > 3)
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	{
 		unsigned int parityModes[5] = { 0, 8, 24, 40, 56 };
 		unsigned int dataModes[4] = { 0, 1, 2, 3 };
@@ -304,7 +306,7 @@ int qmiOpenUart(unsigned int index, QmiUartPort **port,
 	    receiveTrigger != 8 && receiveTrigger != 16 &&
 	    transmitTrigger != 1 && transmitTrigger != 4 &&
 	    transmitTrigger != 8 && transmitTrigger != 16)
-		return 0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	switch (receiveTrigger) {
 	case 4:
 		fifo = 0x100;
@@ -374,13 +376,13 @@ int qmiUartTransmit(QmiUartPort *port, const void *data, SceSize length,
 	int result;
 
 	if (port != &g_qmiUartPort || length == 0 || data == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&g_qmiUartPort.lock);
 	if (!g_qmiUartPort.enabled) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&g_qmiUartPort.lock, intr);
-		return 0x80332002;
+		return BBMC_TRANSPORT_ERROR_UART_DISABLED;
 	}
-	result = 0x80332001;
+	result = BBMC_TRANSPORT_ERROR_UART_BUSY;
 	registers = g_qmiUartPort.registers;
 	if (g_qmiUartPort.transmitBuffer != NULL)
 		goto unlockTransmit;
@@ -441,13 +443,13 @@ int qmiUartReceive(QmiUartPort *port, void *data, SceSize length,
 	int result;
 
 	if (port != &g_qmiUartPort || length == 0 || data == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&g_qmiUartPort.lock);
 	if (!g_qmiUartPort.enabled) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&g_qmiUartPort.lock, intr);
-		return 0x80332002;
+		return BBMC_TRANSPORT_ERROR_UART_DISABLED;
 	}
-	result = 0x80332001;
+	result = BBMC_TRANSPORT_ERROR_UART_BUSY;
 	registers = g_qmiUartPort.registers;
 	if (g_qmiUartPort.receiveBuffer != NULL)
 		goto unlockReceive;

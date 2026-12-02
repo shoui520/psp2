@@ -6,6 +6,7 @@
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
+#include <bbmc/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 int (*seqSuspendSelectHandler(int currentState, int targetState))(BbmcControl *,
@@ -96,11 +97,11 @@ static inline int modemSetupSequence(BbmcControl *control, BbmcMessage *message)
 		}
 		result = message->body.commandResult;
 		if (result != 0) {
-			if (result == (int)0x80330306)
+			if (result == BBMC_QMI_ERROR_TIMEOUT)
 				goto finish;
 			if (modemSetupRetryCount > 60) {
 				if (result > 0)
-					result = (int)0x80330001;
+					result = SCE_BBMC_ERROR_FATAL;
 				goto finish;
 			}
 			result = bbmcTimerSetHandler(1000000, modemSetupTimeoutHandler,
@@ -244,7 +245,7 @@ check_reply:
 		if (command != 2)
 			return 1;
 		if ((message->body.commandResult & 8) == 0) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			control->transitionStep = 7;
 			goto finish;
 		}
@@ -271,7 +272,7 @@ read_information:
 		modemSetupStep = 4;
 		return 1;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 abort:
@@ -330,7 +331,7 @@ int stmAuthorized_Standby(BbmcControl *control, BbmcMessage *message)
 			return 1;
 		}
 		if (modemSetupStep != 0) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto finish;
 		}
 	}

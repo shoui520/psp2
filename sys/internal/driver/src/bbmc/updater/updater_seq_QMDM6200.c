@@ -11,6 +11,7 @@
 #include "../bbmc_memory.h"
 #include "../sw_dload/sw_dload.h"
 #include "updater.h"
+#include <bbmc/bbmc.h>
 
 int bbmcRequestSetFirmwarePreference(BbmcControl *control,
 	const QmiSetFirmwarePreference *preference);
@@ -78,7 +79,7 @@ __attribute__((noinline)) int udSeqCloseCarrierImages(UdCarrierImages *images)
 	int result;
 
 	if (images == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	result = fd = (SceUID)images->firm[0];
 	if (fd != 0) {
 		result = udIoClose(fd);
@@ -233,7 +234,7 @@ static int _udSeqCheckImage(BbmcControl *control, BbmcMessage *message)
 		if (message->body.firmwareMessage.storedImagesResult < 0) {
 			/* the modem cannot list its images: write them all */
 			result = udSetUpdateFirmImages_QMDM6200();
-			if (result < 0 && result != (int)0x8033070E)
+			if (result < 0 && result != BBMC_SWDL_ERROR_INVALID_IMAGE)
 				return result;
 			result = udSetUpdateCarrierImages_QMDM6200();
 			if (result < 0)
@@ -309,7 +310,7 @@ static int _udSeqCheckImage(BbmcControl *control, BbmcMessage *message)
 		}
 		return result;
 	default:
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 }
 
@@ -352,7 +353,7 @@ static int _udSeqEdlPrepare(BbmcControl *control, BbmcMessage *message)
 			return result;
 		case 1:
 			if (bbmcIsTransportHandshakeComplete(control))
-				return (int)0x80330710;
+				return BBMC_SWDL_ERROR_TRANSPORT_RESET;
 			if (!bbmcIsTransportReady(control))
 				return 0;
 			result = bbmcRequestOperationMode(control, 1);
@@ -364,7 +365,7 @@ static int _udSeqEdlPrepare(BbmcControl *control, BbmcMessage *message)
 				if (message->body.commandResult != 59)
 					return 0;
 				udSeqTimerId = 0;
-				return (int)0x80330006;
+				return SCE_BBMC_ERROR_INVALID_STATE;
 			}
 			if (!udSeqIsLinkMessage(command))
 				return 0;
@@ -413,7 +414,7 @@ static int _udSeqEdlPrepare(BbmcControl *control, BbmcMessage *message)
 		return result;
 	case 1:
 		if (bbmcIsTransportHandshakeComplete(control))
-			return (int)0x80330710;
+			return BBMC_SWDL_ERROR_TRANSPORT_RESET;
 		if (!bbmcIsTransportReady(control))
 			return 0;
 		result = bbmcAcquirePowerReference(control);
@@ -434,7 +435,7 @@ static int _udSeqEdlPrepare(BbmcControl *control, BbmcMessage *message)
 			if (message->body.commandResult != 59)
 				return 0;
 			udSeqTimerId = 0;
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 		}
 		if (!udSeqIsLinkMessage(command))
 			return 0;
@@ -443,7 +444,7 @@ static int _udSeqEdlPrepare(BbmcControl *control, BbmcMessage *message)
 		bbmcTimerCancelHandler(udSeqTimerId);
 		udSeqTimerId = 0;
 		if ((SceInt16)control->secondBootReply < 0)
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 		result = bbmcRegisterDownloadNotification(control);
 		if (result < 0)
 			return result;
@@ -452,12 +453,12 @@ static int _udSeqEdlPrepare(BbmcControl *control, BbmcMessage *message)
 		control->updateCompletedBytes = 0;
 		control->updateTotalBytes = udGetWriteSize();
 		if (control->updateTotalBytes == 0)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		udSeqSubState = 0;
 		udSeqState = UD_SEQ_EDL_DOWNLOAD;
 		return result;
 	default:
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 }
 
@@ -529,7 +530,7 @@ static int _udSeqEdlDownload(BbmcControl *control, BbmcMessage *message)
 			if (result < 0)
 				return result;
 			if ((events & 0x10) == 0)
-				return (int)0x80330711;
+				return BBMC_SWDL_ERROR_DOWNLOAD_MODE;
 			result = udSeqRequestUpdate(control, udSeqFirstPass != 1);
 			if (result >= 0)
 				udSeqSubState = 1;
@@ -538,7 +539,7 @@ static int _udSeqEdlDownload(BbmcControl *control, BbmcMessage *message)
 		if (command != 137)
 			return 0;
 		bbmcReleaseGpio(NULL);
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	case 1:
 		if (command == 128 || command == 131) {
 			result = udSeqCloseUpdateFiles(control);
@@ -591,11 +592,11 @@ static int _udSeqEdlDownload(BbmcControl *control, BbmcMessage *message)
 		}
 		if (bbmcIsTransportReady(control) == 1) {
 			swdlCancel();
-			control->lastError = (int)0x80330701;
+			control->lastError = BBMC_SWDL_ERROR_HEX_FORMAT;
 		}
 		return 0;
 	default:
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 }
 
@@ -662,7 +663,7 @@ static int _udSeqEdlFinalize(BbmcControl *control, BbmcMessage *message)
 	case 2:
 		if (bbmcIsTransportHandshakeComplete(control)) {
 			udSeqTimerId = 0;
-			return (int)0x80330710;
+			return BBMC_SWDL_ERROR_TRANSPORT_RESET;
 		}
 		if (!bbmcIsTransportReady(control))
 			return 0;
@@ -683,7 +684,7 @@ static int _udSeqEdlFinalize(BbmcControl *control, BbmcMessage *message)
 			if (message->body.commandResult != 59)
 				return 0;
 			udSeqTimerId = 0;
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 		}
 		if (!udSeqIsLinkMessage(command))
 			return 0;
@@ -692,7 +693,7 @@ static int _udSeqEdlFinalize(BbmcControl *control, BbmcMessage *message)
 		bbmcTimerCancelHandler(udSeqTimerId);
 		udSeqTimerId = 0;
 		if ((SceInt16)control->secondBootReply < 0)
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 		if (udIsUpdateAllRequested_QMDM6200() == 1) {
 			result = bbmcSendSimpleMessage(control, 178);
 			if (result >= 0) {
@@ -714,7 +715,7 @@ static int _udSeqEdlFinalize(BbmcControl *control, BbmcMessage *message)
 		}
 		return result;
 	default:
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 }
 
@@ -752,7 +753,7 @@ static int _udSeqQdlPrepare(BbmcControl *control, BbmcMessage *message)
 		if (result < 0)
 			return result;
 		if (images.id == 0 || images.firm[0] == NULL || images.firm[1] == NULL)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		/* the images' trailers are the preference's image records */
 		result = udReadFileInformation((SceUID)images.firm[0],
 			(UdFileInformation *)&preference.preference.images[0]);
@@ -811,7 +812,7 @@ static int _udSeqQdlPrepare(BbmcControl *control, BbmcMessage *message)
 		return result;
 	case 4:
 		if (bbmcIsTransportHandshakeComplete(control))
-			return (int)0x80330710;
+			return BBMC_SWDL_ERROR_TRANSPORT_RESET;
 		if (!bbmcIsTransportReady(control))
 			return 0;
 		result = bbmcAcquirePowerReference(control);
@@ -836,7 +837,7 @@ static int _udSeqQdlPrepare(BbmcControl *control, BbmcMessage *message)
 			if (message->body.commandResult != 59)
 				return 0;
 			udSeqTimerId = 0;
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 		}
 		if (!udSeqIsLinkMessage(command))
 			return 0;
@@ -846,13 +847,13 @@ static int _udSeqQdlPrepare(BbmcControl *control, BbmcMessage *message)
 		reply = control->secondBootReply;
 		udSeqTimerId = 0;
 		if ((SceInt16)reply < 0 || control->currentState != 8 || reply != 6)
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 		if (udSeqDeleteSizeSet == 0) {
 			control->updateCompletedBytes = 0;
 			udSeqDeleteSizeSet = 1;
 			control->updateTotalBytes = udGetDeleteSize();
 			if (control->updateTotalBytes == 0)
-				return (int)0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 		}
 		result = bbmcRegisterDownloadNotification(control);
 		if (result < 0)
@@ -866,7 +867,7 @@ static int _udSeqQdlPrepare(BbmcControl *control, BbmcMessage *message)
 		if (command == 187) {
 			if (message->body.commandResult == 59) {
 				udSeqTimerId = 0;
-				return (int)0x80330006;
+				return SCE_BBMC_ERROR_INVALID_STATE;
 			}
 		} else if (udSeqIsLinkMessage(command) && control->currentState > 1) {
 			bbmcTimerCancelHandler(udSeqTimerId);
@@ -883,7 +884,7 @@ static int _udSeqQdlPrepare(BbmcControl *control, BbmcMessage *message)
 			udSeqState = UD_SEQ_FINISHED;
 		return 0;
 	default:
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 }
 
@@ -947,13 +948,13 @@ static int _udSeqQdlDownload(BbmcControl *control, BbmcMessage *message)
 			if (result < 0)
 				return result;
 			if ((events & 0x40) == 0)
-				return (int)0x80330711;
+				return BBMC_SWDL_ERROR_DOWNLOAD_MODE;
 			memset(&request, 0, sizeof(request));
 			result = udGetCarrierImages_QMDM6200(&images);
 			if (result < 0)
 				return result;
 			if (images.id == 0 || images.firm[0] == NULL || images.firm[1] == NULL)
-				return (int)0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			size = udIoGetSize((SceUID)images.firm[0]);
 			if (size < 0)
 				return size;
@@ -977,10 +978,10 @@ static int _udSeqQdlDownload(BbmcControl *control, BbmcMessage *message)
 		if (command != 137)
 			return 0;
 		bbmcReleaseGpio(NULL);
-		return (int)0x80330711;
+		return BBMC_SWDL_ERROR_DOWNLOAD_MODE;
 	}
 	if (udSeqSubState != 1)
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	if (command == 129) {
 		first = control->updateFilePair[0];
 		second = control->updateFilePair[1];
@@ -1052,7 +1053,7 @@ static int _udSeqQdlFinalize(BbmcControl *control, BbmcMessage *message)
 		return result;
 	case 1:
 		if (bbmcIsTransportHandshakeComplete(control))
-			return (int)0x80330710;
+			return BBMC_SWDL_ERROR_TRANSPORT_RESET;
 		if (!bbmcIsTransportReady(control))
 			return 0;
 		if (message->command != 187 || message->body.commandResult != 9) {
@@ -1100,7 +1101,7 @@ static int _udSeqQdlFinalize(BbmcControl *control, BbmcMessage *message)
 			if (message->body.commandResult != 59)
 				return 0;
 			udSeqTimerId = 0;
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 		}
 		if (!udSeqIsLinkMessage(command))
 			return 0;
@@ -1109,7 +1110,7 @@ static int _udSeqQdlFinalize(BbmcControl *control, BbmcMessage *message)
 		bbmcTimerCancelHandler(udSeqTimerId);
 		udSeqTimerId = 0;
 		if ((SceInt16)control->secondBootReply < 0)
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 		/* the next carrier */
 		result = bbmcSendSimpleMessage(control, 142);
 		if (result >= 0) {
@@ -1118,7 +1119,7 @@ static int _udSeqQdlFinalize(BbmcControl *control, BbmcMessage *message)
 		}
 		return result;
 	default:
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 }
 
@@ -1195,13 +1196,13 @@ static int _udSeqBackup(BbmcControl *control, BbmcMessage *message)
 			if (command != 137)
 				return 0;
 			bbmcReleaseGpio(NULL);
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 		}
 		result = bbmcPollUsbSerialHost(&events);
 		if (result < 0)
 			return result;
 		if ((events & 1) == 0)
-			return (int)0x80330711;
+			return BBMC_SWDL_ERROR_DOWNLOAD_MODE;
 		request.reserved0 = 0;
 		request.fd = 0;
 		result = udGetBackupImage_QMDM6200(&backup);
@@ -1263,7 +1264,7 @@ static int _udSeqBackup(BbmcControl *control, BbmcMessage *message)
 		}
 		return result;
 	default:
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 }
 
@@ -1321,7 +1322,7 @@ static int _udSeqRestore(BbmcControl *control, BbmcMessage *message)
 			return result;
 		case 5:
 			if (bbmcIsTransportHandshakeComplete(control))
-				return (int)0x80330710;
+				return BBMC_SWDL_ERROR_TRANSPORT_RESET;
 			if (bbmcIsTransportReady(control))
 				udSeqState = UD_SEQ_FINISHED;
 			return 0;
@@ -1330,7 +1331,7 @@ static int _udSeqRestore(BbmcControl *control, BbmcMessage *message)
 				if (message->body.commandResult != 59)
 					return 0;
 				udSeqTimerId = 0;
-				return (int)0x80330006;
+				return SCE_BBMC_ERROR_INVALID_STATE;
 			}
 			if (!udSeqIsLinkMessage(command))
 				return 0;
@@ -1373,13 +1374,13 @@ static int _udSeqRestore(BbmcControl *control, BbmcMessage *message)
 			if (command != 137)
 				return 0;
 			bbmcReleaseGpio(NULL);
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 		}
 		result = bbmcPollUsbSerialHost(&events);
 		if (result < 0)
 			return result;
 		if ((events & 1) == 0)
-			return (int)0x80330711;
+			return BBMC_SWDL_ERROR_DOWNLOAD_MODE;
 		backup = NULL;
 		version = 0;
 		memset(&request, 0, sizeof(request));
@@ -1472,7 +1473,7 @@ static int _udSeqRestore(BbmcControl *control, BbmcMessage *message)
 		return result;
 	case 5:
 		if (bbmcIsTransportHandshakeComplete(control))
-			return (int)0x80330710;
+			return BBMC_SWDL_ERROR_TRANSPORT_RESET;
 		if (!bbmcIsTransportReady(control))
 			return 0;
 		result = control->lastError;
@@ -1496,7 +1497,7 @@ static int _udSeqRestore(BbmcControl *control, BbmcMessage *message)
 			if (message->body.commandResult != 59)
 				return 0;
 			udSeqTimerId = 0;
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 		}
 		if (!udSeqIsLinkMessage(command))
 			return 0;
@@ -1505,7 +1506,7 @@ static int _udSeqRestore(BbmcControl *control, BbmcMessage *message)
 		bbmcTimerCancelHandler(udSeqTimerId);
 		udSeqTimerId = 0;
 		if ((SceInt16)control->secondBootReply < 0)
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 		if (udSeqRestoreVersion == 1)
 			return udSeqComplete(control);
 		result = bbmcSendSimpleMessage(control, 142);
@@ -1515,7 +1516,7 @@ static int _udSeqRestore(BbmcControl *control, BbmcMessage *message)
 		}
 		return result;
 	default:
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 }
 
@@ -1590,10 +1591,10 @@ int _udSeqUpdate_QMDM6200(BbmcControl *control, BbmcMessage *message)
 		result = _udSeqRestore(control, message);
 		break;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		break;
 	}
-	if (result < 0 && result != (int)0x8033070D)
+	if (result < 0 && result != BBMC_SWDL_ERROR_NEED_CHUNK)
 		udSeqState = UD_SEQ_FINISHED;
 
 	if (udSeqState != udSeqPreviousState || udSeqPreviousSubState != udSeqSubState) {
@@ -1604,7 +1605,7 @@ int _udSeqUpdate_QMDM6200(BbmcControl *control, BbmcMessage *message)
 		bbmcNotifyFeatureEvent(control, 7, 0x4000);
 	}
 	if (udSeqState != UD_SEQ_FINISHED) {
-		if (result == (int)0x8033070D)
+		if (result == BBMC_SWDL_ERROR_NEED_CHUNK)
 			return result;
 		return 1;
 	}

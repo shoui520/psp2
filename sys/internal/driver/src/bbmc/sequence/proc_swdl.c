@@ -14,6 +14,7 @@
 #include <sysmem/sysclib.h>
 #include <power/power.h>
 #include <gps/gps.h>
+#include <bbmc/bbmc.h>
 
 int bbmcSendSysconByteCommand(BbmcControl *control,
 	int (*callback)(SceSysconPacket *packet, void *argp),
@@ -126,7 +127,7 @@ int seqGetCellLocation(BbmcControl *control, BbmcMessage *message)
 		cellLocationStep = 0;
 		return 0;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		cellLocationStep = 2;
 		break;
 	}
@@ -201,7 +202,7 @@ int seqSetModemLink(BbmcControl *control, BbmcMessage *message)
 		modemLinkStep = 0;
 		return 0;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		break;
 	}
 	modemLinkStep = 0;
@@ -261,7 +262,7 @@ int seqGetStoredImages(BbmcControl *control, BbmcMessage *message)
 		bbmcLeaveCS(&control->mutex);
 		break;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		control->storedImagesState = 2;
 		break;
 	}
@@ -308,7 +309,7 @@ int seqGetFirmwarePreference(BbmcControl *control, BbmcMessage *message)
 		bbmcLeaveCS(&control->mutex);
 		break;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		control->firmwarePreferenceState = 2;
 		break;
 	}
@@ -357,7 +358,7 @@ int seqSetFirmwareImage(BbmcControl *control, BbmcMessage *message)
 		bbmcLeaveCS(&control->mutex);
 		break;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		control->firmwareImageState = 2;
 		break;
 	}
@@ -420,7 +421,7 @@ int seqSetFirmwarePreference(BbmcControl *control, BbmcMessage *message)
 		bbmcLeaveCS(&control->mutex);
 		break;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		control->setFirmwarePreferenceState = 2;
 		break;
 	}
@@ -547,7 +548,7 @@ int seqSysconEvent(BbmcControl *control, BbmcMessage *message)
 			bbmcSendSimpleMessage(control, 67);
 		break;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto fail;
 	}
 	sysconEventStep = 0;
@@ -628,7 +629,7 @@ int seqSysconStatus(BbmcControl *control, BbmcMessage *message)
 		sysconStatusStep = 0;
 		return 0;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		break;
 	}
 	sysconStatusStep = 0;
@@ -768,7 +769,7 @@ int seqSimRefresh(BbmcControl *control, BbmcMessage *message)
 		}
 		return 1;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		break;
 	}
 	simRefreshStep = 0;
@@ -812,7 +813,7 @@ int seqGetChannelRates(BbmcControl *control, BbmcMessage *message)
 		break;
 	default:
 		channelRatesStep = 2;
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 	channelRatesStep = 0;
 	return result;
@@ -1000,7 +1001,7 @@ int seqProactiveCommand(BbmcControl *control, BbmcMessage *message)
 			message->body.commandResult != 0 ? 0x80000 : 0x40000);
 		goto finish;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto cancel;
 	}
 cancel:
@@ -1123,7 +1124,7 @@ int seqRefreshPinStatus(BbmcControl *control, BbmcMessage *message)
 		}
 		break;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		break;
 	}
 	goto finish;
@@ -1182,7 +1183,7 @@ int seqGpsRequest(BbmcControl *control, BbmcMessage *message)
 		if (message->command != 102)
 			return gpsRequestStep;
 		bbmcEnterCS(&control->mutex);
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		if (control->gpsIoctlPending != 0) {
 			control->gpsIoctlPending = 0;
 			result = 1;
@@ -1197,7 +1198,7 @@ int seqGpsRequest(BbmcControl *control, BbmcMessage *message)
 			return 0;
 		goto clear;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		break;
 	}
 	gpsRequestStep = 0;
@@ -1254,7 +1255,7 @@ int seqListSms(BbmcControl *control, BbmcMessage *message)
 		smsListStep = 0;
 		return 0;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		break;
 	}
 	smsListStep = 0;
@@ -1301,7 +1302,7 @@ int seqChangeAttach(BbmcControl *control, BbmcMessage *message)
 		attachChangeStep = 0;
 		return 0;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		attachChangeStep = 2;
 		break;
 	}
@@ -1385,7 +1386,7 @@ int seqScanNetworks(BbmcControl *control, BbmcMessage *message)
 		networkScanStep = 3;
 		goto failed;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		networkScanStep = 3;
 		goto failed;
 	}
@@ -1421,11 +1422,11 @@ int seqChangeControlFlags(BbmcControl *control, BbmcMessage *message)
 		newFlags = set != 0 ? flags | mask : flags & ~mask;
 		if (flags != newFlags && (newFlags & 3) == 1 && initialized != 0) {
 			result = DisconnectNetwork();
-			if (result >= 0 || result == (int)0x80330507) {
+			if (result >= 0 || result == BBMC_NETIF_ERROR_RETRY_OR_DISCONNECT) {
 				controlFlagStep = 1;
 				return 1;
 			}
-			if (result != (int)0x80330508)
+			if (result != BBMC_NETIF_ERROR_NOT_CONNECTED)
 				goto failed;
 		}
 		controlFlagStep = 2;
@@ -1459,7 +1460,7 @@ int seqChangeControlFlags(BbmcControl *control, BbmcMessage *message)
 		result = 0;
 		goto finish;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		break;
 	}
 	if (controlFlagStep != 3)
@@ -1555,7 +1556,7 @@ int seqAccessSetupValue(BbmcControl *control, BbmcMessage *message)
 				output[0].pointer = &control->countedBytes;
 				break;
 			default:
-				result = (int)0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				bbmcLeaveCS(&control->mutex);
 				bbmcEnterCS(&control->mutex);
 				control->setupWriteState = 0;
@@ -1639,7 +1640,7 @@ int seqAccessSetupValue(BbmcControl *control, BbmcMessage *message)
 		setupStep = 2;
 		goto failed;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		setupStep = 2;
 		goto failed;
 	}
@@ -1672,10 +1673,10 @@ int seqSendResultMessage(BbmcControl *control, SceInt32 value)
 	int result;
 
 	if (control == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	message = msgAllocMsgPacket(control, 35);
 	if (message == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	message->body.commandResult = value;
 	result = msgSendMsgPacket(control, message);
 	if (result < 0) {
@@ -1702,10 +1703,10 @@ int seqUnlockPin(BbmcControl *control, BbmcMessage *message)
 			return 1;
 		flags = control->flags;
 		if (flags & 5) {
-			value = (flags & 1) ? (int)0x80330006 : (int)0x8033000a;
+			value = (flags & 1) ? SCE_BBMC_ERROR_INVALID_STATE : SCE_BBMC_ERROR_SUSPENDING;
 			reply = msgAllocMsgPacket(control, 35);
 			if (reply == NULL) {
-				result = (int)0x80330005;
+				result = SCE_BBMC_ERROR_NO_MEMORY;
 				goto check;
 			}
 			reply->body.commandResult = value;
@@ -1745,10 +1746,10 @@ int seqUnlockPin(BbmcControl *control, BbmcMessage *message)
 	case 1:
 		flags = control->flags;
 		if (flags & 5) {
-			value = (flags & 1) ? (int)0x80330006 : (int)0x8033000a;
+			value = (flags & 1) ? SCE_BBMC_ERROR_INVALID_STATE : SCE_BBMC_ERROR_SUSPENDING;
 			reply = msgAllocMsgPacket(control, 35);
 			if (reply == NULL) {
-				result = (int)0x80330005;
+				result = SCE_BBMC_ERROR_NO_MEMORY;
 				goto failed;
 			}
 sendReply:
@@ -1815,7 +1816,7 @@ report:
 			bbmcLeaveCS(&control->mutex);
 			reply = msgAllocMsgPacket(control, 35);
 			if (reply == NULL) {
-				result = (int)0x80330005;
+				result = SCE_BBMC_ERROR_NO_MEMORY;
 				goto failed;
 			}
 			reply->body.commandResult = reported;
@@ -1839,7 +1840,7 @@ leave:
 			bbmcNotifyFeatureEvent(control, 4, pinUnlockStep == 3 ? 32 : 16);
 			reply = msgAllocMsgPacket(control, 35);
 			if (reply == NULL) {
-				result = (int)0x80330005;
+				result = SCE_BBMC_ERROR_NO_MEMORY;
 				goto check;
 			}
 			reply->body.commandResult = 1;
@@ -1905,13 +1906,13 @@ leave:
 		result = message->body.pinMessage.status.result;
 		if (result < 0) {
 			if (control->flags & 4) {
-				result = seqSendResultMessage(control, (int)0x8033000a);
+				result = seqSendResultMessage(control, SCE_BBMC_ERROR_SUSPENDING);
 				if (result < 0)
 					goto check;
 				goto failed;
 			}
-			if (result != (int)0x8033500c &&
-			    (SceUInt32)result - 0x80335023 > 1)
+			if (result != BBMC_QMI_ERR_INCORRECT_PIN &&
+			    (SceUInt32)result - BBMC_QMI_ERR_PIN_BLOCKED > 1)
 				goto failed;
 			retries = message->body.pinMessage.detail.retries;
 			if (step == 5) {
@@ -1955,10 +1956,10 @@ leave:
 			if (flags & 4) {
 				reply = msgAllocMsgPacket(control, 35);
 				if (reply == NULL) {
-					result = (int)0x80330005;
+					result = SCE_BBMC_ERROR_NO_MEMORY;
 					goto check;
 				}
-				reply->body.commandResult = (int)0x8033000a;
+				reply->body.commandResult = SCE_BBMC_ERROR_SUSPENDING;
 				result = msgSendMsgPacket(control, reply);
 				if (result >= 0) {
 					pinUnlockStep = 2;
@@ -1983,7 +1984,7 @@ leave:
 			bbmcNotifyFeatureEvent(control, 4, 0x100);
 			reply = msgAllocMsgPacket(control, 35);
 			if (reply == NULL) {
-				result = (int)0x80330005;
+				result = SCE_BBMC_ERROR_NO_MEMORY;
 				goto check;
 			}
 			reply->body.commandResult = 0;
@@ -2002,17 +2003,17 @@ leave:
 			value = (bbmcCollectControlKeyEvents(control) & 0x1000000) ?
 				2 : 4;
 		if (control == NULL) {
-			result = (int)0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		reply = msgAllocMsgPacket(control, 35);
 		if (reply == NULL) {
-			result = (int)0x80330005;
+			result = SCE_BBMC_ERROR_NO_MEMORY;
 			goto failed;
 		}
 		goto sendReply;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto failed;
 	}
 other:
@@ -2151,7 +2152,7 @@ int _waitTransition(BbmcControl *control, SceInt32 state, SceUInt32 nextStep)
 	    bbmcIsStateTransitionPending(control)) {
 		swdlWork.stableCount = 0;
 		if (++swdlWork.unstableCount > 9)
-			return (int)0x80330006;
+			return SCE_BBMC_ERROR_INVALID_STATE;
 	} else {
 		swdlWork.unstableCount = 0;
 		if (++swdlWork.stableCount > 1) {
@@ -2342,7 +2343,7 @@ int swdlCopyRequest(const BbmcMessage *message)
 	int i;
 
 	if (message == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	memset(&swdlWork.request, 0, sizeof(swdlWork.request));
 	switch (message->command) {
 	case 119:
@@ -2483,7 +2484,7 @@ int swdlCopyRequest(const BbmcMessage *message)
 failed:
 	swdlFreeRequest();
 	memset(&swdlWork.request, 0, sizeof(swdlWork.request));
-	return (int)0x80330005;
+	return SCE_BBMC_ERROR_NO_MEMORY;
 }
 
 /* name unknown: the carrier download sequence's steps (swdlCarrierStep) */
@@ -2593,14 +2594,14 @@ static inline int _swdlSeqFinalize(BbmcControl *control, BbmcMessage *message)
 			}
 			break;
 		default:
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		}
 		swdlNextStep = 1;
 		return result;
 	case 1:
 		if (bbmcIsTransportHandshakeComplete(control) == 1) {
 			swdlTimerId = 0;
-			return (int)0x80330710;
+			return BBMC_SWDL_ERROR_TRANSPORT_RESET;
 		}
 		if (bbmcIsTransportReady(control) != 1)
 			return 0;
@@ -2654,12 +2655,12 @@ static inline int _swdlSeqFinalize(BbmcControl *control, BbmcMessage *message)
 			swdlNextStep = 0;
 			return result;
 		default:
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		}
 		swdlCarrierStep = SWDL_CARRIER_FINISHED;
 		return reply;
 	default:
-		return (int)0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 }
 
@@ -2754,7 +2755,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 			goto failed;
 		if (control->forceOperationMode == 5) {
 			if (message->command != 121) {
-				result = (int)0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto failed;
 			}
 			/* open the carriers' image pairs */
@@ -2769,7 +2770,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 						goto failed;
 					pair->firstFile = result;
 					if (result == 0) {
-						result = (int)0x80330002;
+						result = SCE_BBMC_ERROR_INVALID_PARAM;
 						goto failed;
 					}
 					result = sceIoGetstatByFd(result, &stat);
@@ -2785,7 +2786,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 						goto failed;
 					pair->secondFile = result;
 					if (result == 0) {
-						result = (int)0x80330002;
+						result = SCE_BBMC_ERROR_INVALID_PARAM;
 						goto failed;
 					}
 					result = sceIoGetstatByFd(result, &stat);
@@ -2838,7 +2839,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 					swdlTimerId = 0;
 				}
 				if (control->secondBootReply != 1) {
-					result = (int)0x80330006;
+					result = SCE_BBMC_ERROR_INVALID_STATE;
 					goto failed;
 				}
 				result = bbmcReleasePowerReference(control);
@@ -2848,7 +2849,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 				goto check;
 			case 6:
 				if (bbmcIsTransportHandshakeComplete(control) == 1) {
-					result = (int)0x80330710;
+					result = BBMC_SWDL_ERROR_TRANSPORT_RESET;
 					goto failed;
 				}
 				if (bbmcIsTransportReady(control) != 1)
@@ -2876,7 +2877,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 			if (command != 78)
 				goto done;
 			if (bbmcIsStateTransitionPending(control) == 1) {
-				result = (int)0x80330006;
+				result = SCE_BBMC_ERROR_INVALID_STATE;
 				goto failed;
 			}
 			switch (control->forceOperationMode) {
@@ -2892,7 +2893,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 					goto check;
 				}
 				if (control->currentState <= 1) {
-					result = (int)0x80330006;
+					result = SCE_BBMC_ERROR_INVALID_STATE;
 					goto failed;
 				}
 				result = bbmcSendSimpleMessage(control, 78);
@@ -2911,7 +2912,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 					goto check;
 				}
 				if (control->currentState <= 1) {
-					result = (int)0x80330006;
+					result = SCE_BBMC_ERROR_INVALID_STATE;
 					goto failed;
 				}
 				result = bbmcReleasePowerReference(control);
@@ -2924,7 +2925,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 			}
 		case 2:
 			if (bbmcIsTransportHandshakeComplete(control) == 1) {
-				result = (int)0x80330710;
+				result = BBMC_SWDL_ERROR_TRANSPORT_RESET;
 				goto failed;
 			}
 			if (bbmcIsTransportReady(control) != 1)
@@ -2983,11 +2984,11 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 				index = paired->activeIndex;
 				pair = &paired->pairs[index];
 				if (pair->state != 1) {
-					result = (int)0x80330002;
+					result = SCE_BBMC_ERROR_INVALID_PARAM;
 					goto failed;
 				}
 				if (control->setFirmwarePreferenceState == 1) {
-					result = (int)0x80330006;
+					result = SCE_BBMC_ERROR_INVALID_STATE;
 					goto failed;
 				}
 				memset(&preference, 0, sizeof(preference));
@@ -3061,12 +3062,12 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 			if (!(swdlWork.request.command - 119 <= 3 ||
 			      swdlWork.request.command == 143 ||
 			      swdlWork.request.command == 125)) {
-				result = (int)0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto failed;
 			}
 			reply = msgAllocMsgPacket(control, swdlWork.request.command);
 			if (reply == NULL) {
-				result = (int)0x80330001;
+				result = SCE_BBMC_ERROR_FATAL;
 				goto failed;
 			}
 			memcpy(&reply->body, &swdlWork.request.body,
@@ -3094,7 +3095,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 				swdlDetach();
 				goto done;
 			}
-			result = (int)0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		switch (command) {
@@ -3303,7 +3304,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 			goto check;
 		case 1:
 			if (bbmcIsTransportHandshakeComplete(control) == 1) {
-				result = (int)0x80330710;
+				result = BBMC_SWDL_ERROR_TRANSPORT_RESET;
 				goto failed;
 			}
 			if (bbmcIsTransportReady(control) != 1)
@@ -3339,7 +3340,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 				if (message->body.timedOutCommand != 59)
 					goto done;
 				swdlTimerId = 0;
-				result = (int)0x80330006;
+				result = SCE_BBMC_ERROR_INVALID_STATE;
 				goto failed;
 			}
 			if (command == 51) {
@@ -3354,7 +3355,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 				bbmcTimerCancelHandler(swdlTimerId);
 				swdlTimerId = 0;
 				if (control->secondBootReply != 6) {
-					result = (int)0x80330006;
+					result = SCE_BBMC_ERROR_INVALID_STATE;
 					goto failed;
 				}
 				if (swdlWork.carrierFlags[0] == 1) {
@@ -3370,7 +3371,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 				swdlCarrierStep = SWDL_CARRIER_ATTACH;
 				goto check;
 			}
-			result = (int)0x80330006;
+			result = SCE_BBMC_ERROR_INVALID_STATE;
 			bbmcTimerCancelHandler(swdlTimerId);
 			swdlTimerId = 0;
 			goto failed;
@@ -3387,7 +3388,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 				goto cancelled;
 			goto done;
 		default:
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto failed;
 		}
 	case SWDL_CARRIER_DOWNLOAD:
@@ -3484,7 +3485,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 			break;
 		default:
 			if (swdlWork.carrierFlags[0] != 1) {
-				result = (int)0x80330001;
+				result = SCE_BBMC_ERROR_FATAL;
 				swdlFreeRequest();
 				goto check;
 			}
@@ -3501,7 +3502,7 @@ int _swdlSeqCarrierQmi(BbmcControl *control, BbmcMessage *message)
 		result = _swdlSeqFinalize(control, message);
 		goto check;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto failed;
 	}
 
@@ -3541,7 +3542,7 @@ allDone:
 	goto done;
 noPair:
 	paired->activeIndex = 0;
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 	goto failed;
 cancelled:
 	bbmcNotifyFeatureEvent(control, 7, 0x800);
@@ -3560,7 +3561,7 @@ openFailed:
 	swdlCloseFilePair(control);
 	goto check;
 invalid:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 	goto failed;
 
 check:
@@ -3728,7 +3729,7 @@ check:
 		event = result != 0 ? 0x100 : 0x10;
 		break;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		state = 0;
 		event = 0x100;
 		smsReadStep = 4;

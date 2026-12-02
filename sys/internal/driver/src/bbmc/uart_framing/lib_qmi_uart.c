@@ -2,6 +2,7 @@
 #include <string.h>
 #include <sysmem/debug.h>
 #include "../qmi_uart_framing.h"
+#include <bbmc/bbmc.h>
 
 static QmiUartFramingControl g_qmiUartFramingStorage;
 static QmiUartFramingControl *g_qmiUartFramingControl;
@@ -74,9 +75,9 @@ int _addAckNakTaskList(QmiUartFramingControl *control, unsigned int kind,
 	unsigned int freeCount;
 
 	if (control == NULL || kind - 1 > 1 || sequence > 255)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (control->freeCount == 0)
-		return (int)0x80330400;
+		return BBMC_UART_ERROR_QUEUE_FULL;
 	entry = control->producer;
 	if (kind == 1) {
 		entry->buffer.acknowledgment.markerHigh = 6;
@@ -172,12 +173,12 @@ int qmiProcessUartAcknowledgment(QmiUartFramingControl *control, unsigned int ki
 	int ret;
 
 	if (kind == 0 || control == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (control->receiveCount <= 2)
 		return 2;
 	sequence = control->receiveData[(control->receiveConsumer + 2) & 2047];
 	if (sequence == 255 && kind == 1)
-		return (int)0x80330402;
+		return BBMC_UART_ERROR_INVALID_ACK;
 	ret = kind == 1;
 	control->lock(control->context);
 	if (control->freeCount == 16 || control->head == NULL)
@@ -273,7 +274,7 @@ int qmiProcessUartAcknowledgment(QmiUartFramingControl *control, unsigned int ki
 					break;
 			}
 groupMissing:
-			ret = (int)0x80330404;
+			ret = BBMC_UART_ERROR_ACK_MISSING;
 			goto unlocked;
 		}
 	}
@@ -311,12 +312,12 @@ release:
 	ret = 0;
 	goto unlocked;
 full:
-	ret = (int)0x80330403;
+	ret = BBMC_UART_ERROR_ACK_QUEUE_FULL;
 unlocked:
 	control->unlock(control->context);
 	goto finish;
 missing:
-	ret = (int)0x80330404;
+	ret = BBMC_UART_ERROR_ACK_MISSING;
 	control->unlock(control->context);
 finish:
 	control->lock(control->context);
@@ -336,11 +337,11 @@ int qmiInitializeUartFraming(unsigned int format, int (*lock)(void *),
 	if (format > 1)
 		invalid |= 1;
 	if (invalid != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (send == NULL || unlock == NULL || transmitPending == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_qmiUartFramingControl != NULL)
-		return (int)0x80330004;
+		return SCE_BBMC_ERROR_ALREADY_INITIALIZED;
 	memset(&g_qmiUartFramingStorage, 0, sizeof(g_qmiUartFramingStorage));
 	g_qmiUartFramingStorage.lock = lock;
 	g_qmiUartFramingStorage.unlock = unlock;
@@ -424,7 +425,7 @@ int qmiFinalizeUartFraming(void)
 	QmiUartFramingControl *control = g_qmiUartFramingControl;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	control->entries[0].state = 0;
 	control->entries[1].state = 0;
 	control->entries[2].state = 0;
@@ -451,7 +452,7 @@ int qmiSuspendUartFraming(void)
 	QmiUartFramingControl *control = g_qmiUartFramingControl;
 
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	control->entries[0].state = 0;
 	control->entries[1].state = 0;
 	control->entries[2].state = 0;
@@ -474,7 +475,7 @@ int qmiSuspendUartFraming(void)
 int qmiResumeUartFraming(void)
 {
 	if (g_qmiUartFramingControl == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	g_qmiUartFramingStorage.lock(g_qmiUartFramingStorage.context);
 	g_qmiUartFramingStorage.entries[0].state = 0;
 	g_qmiUartFramingStorage.entries[0].prev = NULL;
@@ -570,9 +571,9 @@ int qmiQueueUartFrame(const void *data, unsigned int length)
 	int ret;
 
 	if (length == 0 || data == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_qmiUartFramingControl == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	fragments = length / 768;
 	if (768 * fragments != length)
 		fragments++;
@@ -580,7 +581,7 @@ int qmiQueueUartFrame(const void *data, unsigned int length)
 	control = g_qmiUartFramingControl;
 	if (fragments > control->freeCount) {
 		control->unlock(control->context);
-		return (int)0x80330400;
+		return BBMC_UART_ERROR_QUEUE_FULL;
 	}
 	if (fragments == 0)
 		goto full;
@@ -593,7 +594,7 @@ int qmiQueueUartFrame(const void *data, unsigned int length)
 		}
 		input = (const unsigned char *)data + offset;
 		if (input == NULL || chunk - 1 >= 768) {
-			ret = (int)0x80330002;
+			ret = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		if (control->freeCount == 0)
@@ -661,7 +662,7 @@ int qmiQueueUartFrame(const void *data, unsigned int length)
 	ret = 0;
 	goto out;
 full:
-	ret = (int)0x80330400;
+	ret = BBMC_UART_ERROR_QUEUE_FULL;
 out:
 	control->unlock(control->context);
 	return ret;
@@ -814,10 +815,10 @@ int qmiDecodeUartFrame(const unsigned char *data, unsigned int length,
 	int continueBuffered = 0;
 
 	if (length == 0 || data == NULL || packetLength == NULL || packet == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	control = g_qmiUartFramingControl;
 	if (control == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	*packet = NULL;
 	*packetLength = 0;
 	if (control->bufferedInput != 0) {
@@ -826,7 +827,7 @@ int qmiDecodeUartFrame(const unsigned char *data, unsigned int length,
 	} else {
 		count = control->receiveCount + length;
 		if (count > 2048)
-			return (int)0x80330405;
+			return BBMC_UART_ERROR_RX_OVERFLOW;
 		producer = control->receiveProducer;
 		end = data + length;
 		for (;;) {
@@ -909,7 +910,7 @@ resynchronized:
 	if (wireLength > 1036) {
 		control->receiveConsumer = (consumer + 2) & 2047;
 		control->receiveCount = count - 2;
-		ret = (int)0x80330406;
+		ret = BBMC_UART_ERROR_FRAME_INCOMPLETE;
 		goto result;
 	}
 	totalLength = wireLength + 4;
@@ -921,7 +922,7 @@ resynchronized:
 	if (control->receiveEndMarker != endMarker) {
 		control->receiveCount = count - 2;
 		control->receiveConsumer = (consumer + 2) & 2047;
-		ret = (int)0x80330407;
+		ret = BBMC_UART_ERROR_FRAME_CRC;
 		goto result;
 	}
 	checksum = 0;
@@ -940,11 +941,11 @@ negativeAcknowledgment:
 	}
 	encodedLength = wireLength - 6;
 	if (encodedLength == 0) {
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto consumed;
 	}
 	if (3 * encodedLength > 3075) {
-		ret = (int)0x80330405;
+		ret = BBMC_UART_ERROR_RX_OVERFLOW;
 		goto consumed;
 	}
 	decoded = control->decodedData;
@@ -995,11 +996,11 @@ negativeAcknowledgment:
 	g_qmiUartFramingControl->unlock(g_qmiUartFramingControl->context);
 	control = g_qmiUartFramingControl;
 	if (sequence == control->previousReceiveSequence || sequence == control->lastReceiveSequence) {
-		ret = (int)0x80330401;
+		ret = BBMC_UART_ERROR_DUPLICATE_FRAME;
 		*packet = NULL;
 		*packetLength = 0;
 	} else {
-		continueBuffered = ret == 0 || (unsigned int)(ret - (int)0x80330406) <= 1;
+		continueBuffered = ret == 0 || (unsigned int)(ret - BBMC_UART_ERROR_FRAME_INCOMPLETE) <= 1;
 	}
 	control->previousReceiveSequence = control->lastReceiveSequence;
 	control->lastReceiveSequence = sequence;
@@ -1008,7 +1009,7 @@ consumed:
 	control->receiveConsumer = (totalLength + consumer) & 2047;
 	control->receiveCount = count - totalLength;
 result:
-	continueBuffered = ret == 0 || (unsigned int)(ret - (int)0x80330406) <= 1;
+	continueBuffered = ret == 0 || (unsigned int)(ret - BBMC_UART_ERROR_FRAME_INCOMPLETE) <= 1;
 completed:
 	if (!continueBuffered)
 		return ret;

@@ -10,6 +10,7 @@
 #include "bbmc_control.h"
 #include "bbmc_message.h"
 #include "bbmc_gps.h"
+#include <bbmc/bbmc.h>
 
 BbmcGpsInfo g_bbmcGpsInfo;
 
@@ -21,10 +22,10 @@ static int bbmcGpsIoctl(unsigned command, void *data, unsigned size, unsigned st
 	int result;
 
 	if ((data == NULL || size == 0) && command != 0x53001000)
-		return 0x80390020;
+		return SCE_GPS_ERROR_INVALID_PARAM;
 	control = bbmcGetControl();
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (control->gpsProviderRouting != 0) {
 		SceGpsForDriver_F2049C02(0, 0x60032);
 		return 0;
@@ -33,56 +34,56 @@ static int bbmcGpsIoctl(unsigned command, void *data, unsigned size, unsigned st
 	switch (command) {
 	case 0x5B001003:
 		if (state != 3)
-			return 0x8039000B;
+			return SCE_GPS_ERROR_INVALID_STATE;
 		if (size != sizeof(GpsResetMasks))
-			return 0x80390020;
+			return SCE_GPS_ERROR_INVALID_PARAM;
 		break;
 	case 0xAB001000:
 		if (size != sizeof(BbmcGpsNmea))
-			return 0x80390020;
+			return SCE_GPS_ERROR_INVALID_PARAM;
 		memcpy(data, &g_bbmcGpsInfo.nmea, sizeof(BbmcGpsNmea));
 		return 0;
 	case 0xA3001000:
 		if (size != 4)
-			return 0x80390020;
+			return SCE_GPS_ERROR_INVALID_PARAM;
 		*(SceUInt32 *)data = g_bbmcGpsInfo.locationValidFields;
 		return 0;
 	case 0xAB001001:
 		if (size != 4)
-			return 0x80390020;
+			return SCE_GPS_ERROR_INVALID_PARAM;
 		*(SceUInt32 *)data = g_bbmcGpsInfo.extendedNmeaMode;
 		return 0;
 	case 0xAB001002:
 		if (size != 4)
-			return 0x80390020;
+			return SCE_GPS_ERROR_INVALID_PARAM;
 		*(QmiPdsWifiRequest *)data = g_bbmcGpsInfo.wifiRequest;
 		return 0;
 	case 0x5B001000:
 		if (size != sizeof(GpsXtraData))
-			return 0x80390020;
+			return SCE_GPS_ERROR_INVALID_PARAM;
 		break;
 	case 0x53001000:
 		if (size != 0)
-			return 0x80390020;
+			return SCE_GPS_ERROR_INVALID_PARAM;
 		break;
 	case 0x5B001001:
 		if (size != sizeof(GpsAbsoluteTime))
-			return 0x80390020;
+			return SCE_GPS_ERROR_INVALID_PARAM;
 		break;
 	case 0x5B001002:
 		if (size != sizeof(GpsWifiPosition))
-			return 0x80390020;
+			return SCE_GPS_ERROR_INVALID_PARAM;
 		break;
 	default:
-		return 0x80390020;
+		return SCE_GPS_ERROR_INVALID_PARAM;
 	}
 
 	message = msgAllocMsgPacket(control, 101);
 	if (message == NULL)
-		return 0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1 || control->gpsIoctlPending != 0) {
-		result = 0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		bbmcLeaveCS(&control->mutex);
 	} else {
 		message->body.gpsRequest.code = command;
@@ -106,13 +107,13 @@ static int bbmcGpsRestart(void)
 	int result;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	message = msgAllocMsgPacket(control, 94);
 	if (message == NULL)
-		return 0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1) {
-		result = 0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		bbmcLeaveCS(&control->mutex);
 		goto fail;
 	}
@@ -138,17 +139,17 @@ static int bbmcGpsStop(void)
 	int result;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (control->gpsProviderRouting != 0) {
 		SceGpsForDriver_F2049C02(0, 0x80031);
 		return 0;
 	}
 	message = msgAllocMsgPacket(control, 99);
 	if (message == NULL)
-		return 0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1) {
-		result = 0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		bbmcLeaveCS(&control->mutex);
 		goto fail;
 	}
@@ -172,7 +173,7 @@ static int bbmcGpsStart(void)
 	int result;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (control->gpsProviderRouting != 0) {
 		SceGpsForDriver_F2049C02(0, 0x10030);
 		return 0;
@@ -181,7 +182,7 @@ static int bbmcGpsStart(void)
 	message = msgAllocMsgPacket(control, 93);
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1) {
-		result = 0x80330006;
+		result = SCE_BBMC_ERROR_INVALID_STATE;
 		bbmcLeaveCS(&control->mutex);
 		goto fail;
 	}
@@ -206,7 +207,7 @@ int bbmcInitializeGps(void)
 	int result;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	memset(&g_bbmcGpsInfo, 0, sizeof(g_bbmcGpsInfo));
 	sceKernelInitializeFastMutex(&g_bbmcGpsInfo.lock, "SceBbmcGpsInfLock", 2, NULL);
 	driver.device = 1;
@@ -238,11 +239,11 @@ int bbmcNotifyGpsPosition(QmiPdsPosition *position)
 	BbmcControl *control = bbmcGetControl();
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	bbmcLeaveCS(&control->mutex);
 
@@ -317,11 +318,11 @@ int bbmcNotifyGpsSessionStatus(SceUInt8 *status)
 	int result;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	bbmcLeaveCS(&control->mutex);
 	lockFastMutex(&g_bbmcGpsInfo.lock);
@@ -342,11 +343,11 @@ int bbmcNotifyGpsSatellites(QmiPdsSatelliteReport *report)
 	int i;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	bbmcLeaveCS(&control->mutex);
 	lockFastMutex(&g_bbmcGpsInfo.lock);
@@ -388,11 +389,11 @@ int bbmcNotifyTrackingStopped(void)
 	BbmcControl *control = bbmcGetControl();
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	control->trackingState = 0;
 	bbmcLeaveCS(&control->mutex);
@@ -407,11 +408,11 @@ int bbmcNotifyGpsNmea(QmiPdsNmeaReport *report)
 	int i;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	bbmcLeaveCS(&control->mutex);
 	lockFastMutex(&g_bbmcGpsInfo.lock);
@@ -442,11 +443,11 @@ int bbmcNotifyGpsWifiRequest(QmiPdsWifiRequest *request)
 	BbmcControl *control = bbmcGetControl();
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	bbmcLeaveCS(&control->mutex);
 	lockFastMutex(&g_bbmcGpsInfo.lock);
@@ -464,11 +465,11 @@ int bbmcNotifyGpsExtendedNmea(QmiPdsNmeaReport *report)
 	BbmcControl *control = bbmcGetControl();
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	bbmcLeaveCS(&control->mutex);
 	lockFastMutex(&g_bbmcGpsInfo.lock);
@@ -483,11 +484,11 @@ int bbmcNotifyTrackingStarted(void)
 	BbmcControl *control = bbmcGetControl();
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	bbmcEnterCS(&control->mutex);
 	if (control->currentState <= 1) {
 		bbmcLeaveCS(&control->mutex);
-		return 0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	}
 	bbmcLeaveCS(&control->mutex);
 	SceGpsForDriver_F2049C02(0x10000000, 0x14000000);

@@ -52,7 +52,7 @@ int bbmcUsbExtIfReleaseGpio(void)
 	int ret;
 
 	if (g_usbExtIf == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelSpinlockLowLock(&g_usbExtIf->lock);
 	if (g_usbExtIf->mode == 0)
 		bbmcCloseUsbSerialChannels();
@@ -67,14 +67,14 @@ int bbmcUsbExtIfAcquireGpio(void)
 	int ret;
 
 	if (g_usbExtIf == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelSpinlockLowLock(&g_usbExtIf->lock);
 	ret = SceBbmcForDriver_D98DB926();
 	if (ret >= 0) {
 		if (g_usbExtIf->mode == 1)
 			goto out;
 		if (g_usbExtIf->mode != 0) {
-			ret = (int)0x80330002;
+			ret = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		bbmcWakeUsbSerial();
@@ -88,9 +88,9 @@ out:
 int bbmcUsbExtIfGetMode(int *mode)
 {
 	if (g_usbExtIf == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (mode == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	*mode = g_usbExtIf->mode;
 	return 0;
 }
@@ -101,7 +101,7 @@ int sceBbmcUsbExtIfStart(int mode)
 	unsigned int failed;
 
 	if (g_usbExtIf == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelSpinlockLowLock(&g_usbExtIf->lock);
 	ret = SceBbmcForDriver_D98DB926();
 	if (ret < 0)
@@ -123,7 +123,7 @@ int sceBbmcUsbExtIfStart(int mode)
 		goto out;
 	}
 	if (mode != 1) {
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto fail;
 	}
 	if (SceUdcdForDriver_FDC10F93(2) < 0) {
@@ -136,13 +136,13 @@ int sceBbmcUsbExtIfStart(int mode)
 	}
 	ret = sceUsbServMacSelect(2, 1);
 	failed = (unsigned int)ret >> 31;
-	if (ret == (int)0x80248001)
+	if (ret == SCE_USBSERV_ERROR_ALREADY_SELECTED)
 		failed = 0;
 	if (failed != 0)
 		goto fail;
 	ret = SceUdcdForDriver_90F8BCAE("USBDeviceControllerDriver", 0, NULL, 2);
 	if (ret < 0) {
-		if (ret != (int)0x80243002)
+		if (ret != (int)SCE_UDCD_ERROR_INVALID_ARGUMENT)
 			goto fail;
 		controllerStarted = 0;
 		g_usbExtIf->controllerStarted = 0;
@@ -183,7 +183,7 @@ int sceBbmcUsbExtIfStop(void)
 	int ret;
 
 	if (g_usbExtIf == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelSpinlockLowLock(&g_usbExtIf->lock);
 	if (g_usbExtIf->mode != 0) {
 		if (g_usbExtIf->mode == 1) {
@@ -219,16 +219,16 @@ int sceBbmcUsbExtIfRead(unsigned int channel, void *data, SceSize length)
 	void *allocation, *buffer;
 
 	if (data == NULL || length > 1024)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	const char *names[2] = {
 		"SceBbmcUsbExtIfQcomRead", "SceBbmcUsbExtIfATRead",
 	};
 	allocation = __builtin_alloca(length + 64);
 	buffer = (void *)(((uintptr_t)allocation + 64) & ~(uintptr_t)63);
 	if (g_usbExtIf == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	completion.semaphore = 0;
 	completion.result = -1;
 	ret = sceKernelCreateSema(names[channel], 0, 0, 1, NULL);
@@ -280,7 +280,7 @@ int sceBbmcUsbExtIfWrite(unsigned int channel, const void *data, SceSize length)
 	int ret;
 
 	if (data == NULL || length > 1024)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	allocation = __builtin_alloca(length + 64);
 	buffer = (void *)(((uintptr_t)allocation + 64) & ~(uintptr_t)63);
 	ret = sceKernelCopyFromUser(buffer, data, length);
@@ -290,9 +290,9 @@ int sceBbmcUsbExtIfWrite(unsigned int channel, const void *data, SceSize length)
 		"SceBbmcUsbExtIfQcomWrite", "SceBbmcUsbExtIfATWrite",
 	};
 	if (g_usbExtIf == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	completion.semaphore = 0;
 	completion.result = -1;
 	ret = sceKernelCreateSema(names[channel], 0, 0, 1, NULL);

@@ -313,11 +313,11 @@ int qmiReadCountedResponseBytes(const QmiResultResponse *response,
 	unsigned int length, offset;
 
 	if (output == NULL || response == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	length = response->message.lengthLow |
 		(response->message.lengthHigh << 8);
 	if (length <= 10)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	for (offset = sizeof(*response); offset < length;) {
 		const QmiTlvHeader *tlv = (const QmiTlvHeader *)
 			((const unsigned char *)response + offset);
@@ -436,7 +436,7 @@ unsigned int qmiCheckResponseResults(BbcmdProtocolClient *client)
 				case 16:
 					if (messageId == 36 && service == 2)
 						break;
-					return 0x80335010;
+					return BBMC_QMI_ERR_NOT_PROVISIONED;
 				case 25:
 					if (service == 2) {
 						if (messageId == 48 || messageId == 67)
@@ -448,19 +448,19 @@ unsigned int qmiCheckResponseResults(BbcmdProtocolClient *client)
 				case 26:
 					if (messageId == 33 && service == 6)
 						break;
-					return 0x8033501a;
+					return BBMC_QMI_ERR_NO_EFFECT;
 				case 37:
 					if (messageId == 37 && service == 3)
 						break;
-					return 0x80335025;
+					return BBMC_QMI_ERR_UIM_UNINITIALIZED;
 				case 47:
 					if (messageId == 52 && service == 5)
 						break;
-					return 0x8033502f;
+					return BBMC_QMI_ERR_INVALID_OPERATION;
 				default:
 failed:
 					if (error != 0)
-						return error | 0x80335000;
+						return error | BBMC_QMI_ERR_BASE;
 					break;
 				}
 			}
@@ -475,7 +475,7 @@ next:
 			return remaining;
 	}
 invalid:
-	return 0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }
 
 /* name unknown: forward indexed values from command 49/50 responses. */
@@ -487,7 +487,7 @@ int qmiReadIndexedResponse(BbcmdRequest *request,
 	unsigned int remaining = client->response.length;
 
 	if (remaining <= 10)
-		return 0x80330302;
+		return BBMC_QMI_ERROR_INVALID_RESPONSE;
 	do {
 		unsigned int length = message->lengthLow | (message->lengthHigh << 8);
 		const unsigned char *payload = (const unsigned char *)(message + 1);
@@ -511,7 +511,7 @@ int qmiReadIndexedResponse(BbcmdRequest *request,
 
 						if ((unsigned int)(request->command - 49) > 1 ||
 						    output == NULL) {
-							result = 0x80330002;
+							result = SCE_BBMC_ERROR_INVALID_PARAM;
 						} else if (tlv->type == 1) {
 							const QmiIndexedValueTlv *value =
 								(const QmiIndexedValueTlv *)tlv;
@@ -536,7 +536,7 @@ int qmiReadIndexedResponse(BbcmdRequest *request,
 				unsigned int tlvRemaining = length;
 
 				if (payload == NULL)
-					return 0x80330002;
+					return SCE_BBMC_ERROR_INVALID_PARAM;
 				do {
 					unsigned int size = tlv->lengthLow |
 						(tlv->lengthHigh << 8);
@@ -546,7 +546,7 @@ int qmiReadIndexedResponse(BbcmdRequest *request,
 							(const QmiByteValueTlv *)tlv;
 
 						if (value->value > 2)
-							return 0x80330006;
+							return SCE_BBMC_ERROR_INVALID_STATE;
 						break;
 					}
 					size += sizeof(*tlv);
@@ -555,7 +555,7 @@ int qmiReadIndexedResponse(BbcmdRequest *request,
 						((const unsigned char *)tlv + size);
 				} while (tlvRemaining != 0);
 			} else {
-				return 0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			}
 		}
 		message = (const QmiMessageHeader *)(payload + length);
@@ -575,7 +575,7 @@ int qmiReadPacketServiceStatus(const QmiMessageHeader *message, unsigned int tot
 	int result = 0;
 
 	if (totalSize <= 8)
-		return 0x80330302;
+		return BBMC_QMI_ERROR_INVALID_RESPONSE;
 	remaining = message->lengthLow | (message->lengthHigh << 8);
 	if (remaining == 0)
 		return 0;
@@ -601,7 +601,7 @@ int qmiReadPacketServiceStatus(const QmiMessageHeader *message, unsigned int tot
 			connectionStatus = status->connectionStatus;
 			reconfigurationRequired = status->reconfigurationRequired;
 		} else {
-			result = 0x80330302;
+			result = BBMC_QMI_ERROR_INVALID_RESPONSE;
 		}
 		parameter = (const QmiTlvHeader *)(value + length);
 		remaining -= sizeof(*parameter) + length;
@@ -619,7 +619,7 @@ int qmiReadPacketServiceStatus(const QmiMessageHeader *message, unsigned int tot
 		}
 	}
 	if (hasCallEndReason != 0 && callEndReason != 2)
-		bbmcNotifyPacketInterfaceEvent(64, callEndReason | 0x80333000);
+		bbmcNotifyPacketInterfaceEvent(64, callEndReason | BBMC_QMI_CALL_END_ERROR_BASE);
 	if (hasVerboseReason != 0) {
 		unsigned char *reason = (unsigned char *)&control->callEndReason;
 
@@ -638,12 +638,12 @@ int bbcmdReadNetworkStartResponse(BbcmdRequest *request,
 	const QmiMessageHeader *message;
 	unsigned int remaining;
 
-	if (request->result == (int)0x80330306)
+	if (request->result == BBMC_QMI_ERROR_TIMEOUT)
 		return request->result;
 	remaining = client->response.length;
 	message = (const QmiMessageHeader *)client->response.data;
 	if (remaining <= 10)
-		return 0x80330302;
+		return BBMC_QMI_ERROR_INVALID_RESPONSE;
 	do {
 		unsigned short messageId, length;
 		const QmiTlvHeader *parameter = (const QmiTlvHeader *)(message + 1);
@@ -654,7 +654,7 @@ int bbcmdReadNetworkStartResponse(BbcmdRequest *request,
 		__builtin_memcpy(&messageId, &message->messageIdLow, 2);
 		__builtin_memcpy(&length, &message->lengthLow, 2);
 		if (length <= 6)
-			return 0x80330302;
+			return BBMC_QMI_ERROR_INVALID_RESPONSE;
 		parameterRemaining = length;
 		do {
 			unsigned short parameterLength;
@@ -670,9 +670,9 @@ int bbcmdReadNetworkStartResponse(BbcmdRequest *request,
 				if (status == 1) {
 					operationError = error;
 					if (error != 0)
-						operationError = error | 0x80335000;
+						operationError = error | BBMC_QMI_ERR_BASE;
 				} else if (status != 0) {
-					return 0x80330302;
+					return BBMC_QMI_ERROR_INVALID_RESPONSE;
 				}
 			} else if (messageId == 32) {
 				switch (parameter->type) {
@@ -680,7 +680,7 @@ int bbcmdReadNetworkStartResponse(BbcmdRequest *request,
 					unsigned short reason;
 
 					__builtin_memcpy(&reason, value, 2);
-					callError = (reason & 0xfff) | 0x80333000;
+					callError = (reason & 0xfff) | BBMC_QMI_CALL_END_ERROR_BASE;
 					break;
 				}
 				case 17:
@@ -697,7 +697,7 @@ int bbcmdReadNetworkStartResponse(BbcmdRequest *request,
 					__builtin_memcpy(request->output[0].pointer, value, 4);
 					break;
 				default:
-					return 0x80330302;
+					return BBMC_QMI_ERROR_INVALID_RESPONSE;
 				}
 			} else if (messageId > 32) {
 				if (messageId == 45) {
@@ -705,7 +705,7 @@ int bbcmdReadNetworkStartResponse(BbcmdRequest *request,
 					unsigned int mask;
 
 					if (index > 29)
-						return 0x80330302;
+						return BBMC_QMI_ERROR_INVALID_RESPONSE;
 					mask = 1U << index;
 					if ((mask & 0x3c1faaf3) == 0) {
 						if (mask & 0x02000000) {
@@ -714,7 +714,7 @@ int bbcmdReadNetworkStartResponse(BbcmdRequest *request,
 								(value[2] << 16) | ((unsigned int)value[3] << 24);
 						} else {
 							if ((mask & 0x4000) == 0)
-								return 0x80330302;
+								return BBMC_QMI_ERROR_INVALID_RESPONSE;
 							*(unsigned int *)request->output[3].pointer =
 								((unsigned int)value[0] << 24) |
 								(value[1] << 16) | (value[2] << 8) | value[3];
@@ -737,10 +737,10 @@ int bbcmdReadNetworkStartResponse(BbcmdRequest *request,
 						bbmcNotifyFeatureEvent(control, 5, 8);
 					}
 				} else {
-					return 0x80330302;
+					return BBMC_QMI_ERROR_INVALID_RESPONSE;
 				}
 			} else if (messageId != 1) {
-				return 0x80330302;
+				return BBMC_QMI_ERROR_INVALID_RESPONSE;
 			}
 			parameter = (const QmiTlvHeader *)(value + parameterLength);
 			parameterRemaining -= sizeof(*parameter) + parameterLength;
@@ -795,7 +795,7 @@ int bbcmdUpdateCompletedMaskForState(BbcmdRequest *request, int state)
 			bbcmdSetCompletedMask(request->channel, mask);
 			break;
 		default:
-			result = 0x80330102;
+			result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 			break;
 		}
 	}
@@ -842,11 +842,11 @@ int bbcmdResumePrimaryChannel(BbcmdRequest *request)
 	int ret;
 
 	if (request == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 8)
-		return (int)0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	ret = qmiResumeChannel(0, NULL, request);
 	if (ret >= 0)
 		bbcmdSetChannelState(0, 3);
@@ -873,11 +873,11 @@ int bbcmdSuspendPrimaryChannel(BbcmdRequest *request)
 	int ret;
 
 	if (request == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 7)
-		return (int)0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	ret = qmiSuspendChannel(0, NULL, NULL);
 	if (ret >= 0) {
 		bbcmdSetChannelState(0, 4);
@@ -1084,7 +1084,7 @@ allocate:
 			message = msgAllocMsgPacket(control, 148);
 			message->body.setupMessage.result = result;
 			value = input[0].value;
-			if (value == 6 && result == (int)0x8033501a) {
+			if (value == 6 && result == BBMC_QMI_ERR_NO_EFFECT) {
 				message->body.setupMessage.result = 0;
 				value = input[0].value;
 			}
@@ -1094,7 +1094,7 @@ allocate:
 			message->body.setupMessage.result = result;
 		}
 		message->body.setupMessage.completionFlag =
-			result == (int)0x8033500c || result == (int)0x80335023;
+			result == BBMC_QMI_ERR_INCORRECT_PIN || result == BBMC_QMI_ERR_PIN_BLOCKED;
 		break;
 	case 37:
 		value = input[0].value;
@@ -1227,11 +1227,11 @@ int bbcmdConfigureServiceParameters(BbcmdRequest *request)
 	int ret = 0;
 
 	if (request == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 36)
-		return (int)0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	control = request->node->control;
 	protocol = control->protocols[request->channel];
 	context = request->commandContext;
@@ -1243,7 +1243,7 @@ int bbcmdConfigureServiceParameters(BbcmdRequest *request)
 		SELECT_PARAMETER_BINDING(protocol, service, cancelInvalid);
 		goto cancelSelected;
 cancelInvalid:
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 		binding = NULL;
 cancelSelected:
 		context->messageIndex = 0;
@@ -1264,10 +1264,10 @@ cancelSelected:
 			manager->setupWriteState = 0;
 			manager->setupReadState = 0;
 			bbmcLeaveCS(&manager->mutex);
-			request->result = (int)0x80335003;
+			request->result = BBMC_QMI_ERR_INTERNAL;
 			if (request->node->control->cancelMask == 0)
 				request->completion(request->channel, 0,
-					(int)0x80335003, request->input,
+					BBMC_QMI_ERR_INTERNAL, request->input,
 					request->output, request->completionArg);
 			request->completion(request->channel, 36, request->result,
 				request->input, request->output, request->completionArg);
@@ -1284,7 +1284,7 @@ cancelSelected:
 			context = bbcmdAlloc(sizeof(*context));
 			request->commandContext = context;
 			if (context == NULL) {
-				ret = (int)0x80330005;
+				ret = SCE_BBMC_ERROR_NO_MEMORY;
 				goto fail;
 			}
 			memset(context, 0, sizeof(*context));
@@ -1314,7 +1314,7 @@ selected:
 		SELECT_PARAMETER_BINDING(protocol, service, invalid);
 		client = binding->client;
 		if (client == NULL) {
-			ret = (int)0x80330305;
+			ret = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 			goto fail;
 		}
 		if ((SceUInt16)binding->requestBits != 0) {
@@ -1593,10 +1593,10 @@ selected:
 		}
 		default:
 wrongMessage:
-			ret = (int)0x80330101;
+			ret = BBMC_QMI_ERROR_INVALID_COMMAND;
 			goto failedRequest;
 invalidPayload:
-			ret = (int)0x80330002;
+			ret = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failedRequest;
 		}
 		service = context->parameters->service;
@@ -1604,7 +1604,7 @@ invalidPayload:
 		if (client->service != service)
 			goto invalidPayload;
 		if (payloadSize + client->request.length + sizeof(*message) > 2075) {
-			ret = (int)0x80330009;
+			ret = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto failedRequest;
 		}
 		message = (QmiMessageHeader *)(client->request.data + client->request.length);
@@ -1652,7 +1652,7 @@ failedRequest:
 					tlv = (const QmiByteArrayTlv *)(client->response.data + 11 + position);
 					payloadSize = tlv->header.lengthLow | (tlv->header.lengthHigh << 8);
 					if (tlv->header.type != 1) {
-						ret = (int)0x80330002;
+						ret = SCE_BBMC_ERROR_INVALID_PARAM;
 						continue;
 					}
 					value = (const QmiSmscAddressValue *)tlv->data;
@@ -1722,7 +1722,7 @@ failedRequest:
 					continue;
 				index = (SceUInt8)(tlv->data[0] - 1);
 				if (index > 4) {
-					ret = (int)0x80330002;
+					ret = SCE_BBMC_ERROR_INVALID_PARAM;
 					continue;
 				}
 				pinState = g_qmiPinStatusValues[index];
@@ -1948,7 +1948,7 @@ failedRequest:
 		}
 		goto responseParsed;
 responseInvalid:
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 responseParsed:
 		if (ret < 0 && request->result == 0)
 			request->result = ret;
@@ -1973,10 +1973,10 @@ responseParsed:
 		}
 		goto finished;
 	default:
-		ret = (int)0x80330102;
+		ret = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto fail;
 invalid:
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 fail:
 		bbcmdUnlockMutex(&request->node->control->mutex);
 		request->result = ret;
@@ -2016,15 +2016,15 @@ int bbcmdActivateInstance(BbcmdRequest *request)
 	int ret;
 
 	if (request == NULL) {
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->command != 5) {
-		ret = (int)0x80330101;
+		ret = BBMC_QMI_ERROR_INVALID_COMMAND;
 		goto out;
 	}
 	if (request->channel > 1) {
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->state <= 1)
@@ -2053,7 +2053,7 @@ int bbcmdActivateInstance(BbcmdRequest *request)
 		request->state = 0;
 		break;
 	default:
-		ret = (int)0x80330102;
+		ret = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto failed;
 	}
 	bbcmdUnlockMutex(&request->node->control->mutex);
@@ -2083,15 +2083,15 @@ int bbcmdDeactivateInstance(BbcmdRequest *request)
 	int ret;
 
 	if (request == NULL) {
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->command != 6) {
-		ret = (int)0x80330101;
+		ret = BBMC_QMI_ERROR_INVALID_COMMAND;
 		goto out;
 	}
 	if (request->channel > 1) {
-		ret = (int)0x80330002;
+		ret = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->state > 1) {
@@ -2104,7 +2104,7 @@ int bbcmdDeactivateInstance(BbcmdRequest *request)
 			request->state = 0;
 			goto locked;
 		default:
-			ret = (int)0x80330102;
+			ret = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 			goto failed;
 		}
 	}
@@ -2168,11 +2168,11 @@ int bbcmdGetChannelRates(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 24)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -2215,7 +2215,7 @@ int bbcmdGetChannelRates(BbcmdRequest *request)
 
 		client = binding->client;
 		if (client == NULL) {
-			result = 0x80330305;
+			result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 			goto error;
 		}
 		bits = binding->requestBits;
@@ -2230,7 +2230,7 @@ int bbcmdGetChannelRates(BbcmdRequest *request)
 		client = binding->client;
 		client->request.length = busy;
 		if (client->service != 1) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			control = request->node->control;
 			goto error;
 		}
@@ -2266,7 +2266,7 @@ int bbcmdGetChannelRates(BbcmdRequest *request)
 		result = 0;
 		request->state = 0;
 	} else {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 
@@ -2306,11 +2306,11 @@ int bbcmdGetFirmwarePreference(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 39)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -2348,7 +2348,7 @@ int bbcmdGetFirmwarePreference(BbcmdRequest *request)
 	binding = &control->protocols[request->channel]->bindings[0];
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	if (request->state == 1) {
@@ -2387,7 +2387,7 @@ int bbcmdGetFirmwarePreference(BbcmdRequest *request)
 						goto invalid_response;
 					if (status == 1) {
 						if (errorCode != 0) {
-							result = errorCode | 0x80335000;
+							result = errorCode | BBMC_QMI_ERR_BASE;
 							goto failed_response;
 						}
 						break;
@@ -2398,7 +2398,7 @@ int bbcmdGetFirmwarePreference(BbcmdRequest *request)
 					unsigned int offset = sizeof(*list), index = 0;
 
 					if (preference == NULL) {
-						result = 0x80330002;
+						result = SCE_BBMC_ERROR_INVALID_PARAM;
 						goto failed_response;
 					}
 					preference->count = list->count;
@@ -2443,7 +2443,7 @@ int bbcmdGetFirmwarePreference(BbcmdRequest *request)
 		goto unlocked;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -2459,7 +2459,7 @@ int bbcmdGetFirmwarePreference(BbcmdRequest *request)
 	client = binding->client;
 	client->request.length = zero;
 	if (client->service != 2) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)client->request.data;
@@ -2482,7 +2482,7 @@ unlocked:
 		return result;
 	goto completed;
 invalid_response:
-	result = 0x80330302;
+	result = BBMC_QMI_ERROR_INVALID_RESPONSE;
 failed_response:
 	request->state = 0;
 failed:
@@ -2519,11 +2519,11 @@ int bbcmdListStoredImages(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 40)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -2561,7 +2561,7 @@ int bbcmdListStoredImages(BbcmdRequest *request)
 	binding = &control->protocols[request->channel]->bindings[0];
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	if (request->state == 1) {
@@ -2600,7 +2600,7 @@ int bbcmdListStoredImages(BbcmdRequest *request)
 						goto invalid_response;
 					if (status == 1) {
 						if (errorCode != 0) {
-							result = errorCode | 0x80335000;
+							result = errorCode | BBMC_QMI_ERR_BASE;
 							goto failed_response;
 						}
 						break;
@@ -2610,7 +2610,7 @@ int bbcmdListStoredImages(BbcmdRequest *request)
 					unsigned int offset = sizeof(QmiFirmwareListWire);
 
 					if (output == NULL) {
-						result = 0x80330002;
+						result = SCE_BBMC_ERROR_INVALID_PARAM;
 						goto failed_response;
 					}
 					if (size != sizeof(QmiFirmwareListWire)) {
@@ -2691,7 +2691,7 @@ int bbcmdListStoredImages(BbcmdRequest *request)
 		goto unlocked;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -2707,7 +2707,7 @@ int bbcmdListStoredImages(BbcmdRequest *request)
 	client = binding->client;
 	client->request.length = zero;
 	if (client->service != 2) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)client->request.data;
@@ -2730,7 +2730,7 @@ unlocked:
 		return result;
 	goto completed;
 invalid_response:
-	result = 0x80330302;
+	result = BBMC_QMI_ERROR_INVALID_RESPONSE;
 failed_response:
 	request->state = 0;
 failed:
@@ -2803,7 +2803,7 @@ void bbcmdClientRetryTimer(void *arg)
 	}
 	*bits &= ~(1U << node->index);
 	sceKernelSetEventFlag(control->event, 1U << node->index);
-	if (service == 3 && request->result == (int)0x80335004)
+	if (service == 3 && request->result == BBMC_QMI_ERR_ABORTED)
 		return;
 	pendingBits = *bits;
 	pendingMask = pendingBits >> 16;
@@ -2847,7 +2847,7 @@ int bbcmdSendEmptyDmsMessages(BbcmdRequest *request, QmiEmptyMessageList message
 	memset(client->request.data, 0, sizeof(client->request.data));
 	client->request.length = zero;
 	if (client->service != 2) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 	} else {
 		messages = (QmiMessageHeader *)client->request.data;
 		messages[0].messageIdLow = values.messageIds[0];
@@ -2914,7 +2914,7 @@ int bbcmdSelectClientDeactivation(BbcmdRequest *request, unsigned int clearMask)
 	control = node->control;
 	protocol = control->protocols[request->channel];
 	if (request->state > 16)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	client = protocol->bindings[0].client;
 	if (client != NULL && client->clientId != 255) {
 		request->state = 1;
@@ -2975,11 +2975,11 @@ int bbcmdSendTerminalResponse(BbcmdRequest *request)
 	int result, commandType;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 43)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	mask = 1U << node->index;
@@ -3022,12 +3022,12 @@ int bbcmdSendTerminalResponse(BbcmdRequest *request)
 		goto checkCompleted;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -3044,7 +3044,7 @@ int bbcmdSendTerminalResponse(BbcmdRequest *request)
 	input = request->input[0].pointer;
 	index = input->command - 1;
 	if (index > 18) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto reloadError;
 	}
 	commandType = g_cat2TerminalCommandTypes[index];
@@ -3158,12 +3158,12 @@ int bbcmdSendTerminalResponse(BbcmdRequest *request)
 		}
 		client = binding->client;
 		if (client->service != 10) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto reloadError;
 		}
 		length = client->request.length;
 		if (size + length + sizeof(*message) > sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto reloadError;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -3178,7 +3178,7 @@ int bbcmdSendTerminalResponse(BbcmdRequest *request)
 		}
 	} else {
 		if (commandType != 0) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto reloadError;
 		}
 		flags = input->validFields;
@@ -3188,7 +3188,7 @@ int bbcmdSendTerminalResponse(BbcmdRequest *request)
 			size = 4;
 		else {
 			if (client->service != 10) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto reloadError;
 			}
 			message = (QmiMessageHeader *)client->request.data;
@@ -3225,12 +3225,12 @@ int bbcmdSendTerminalResponse(BbcmdRequest *request)
 		}
 		client = binding->client;
 		if (client->service != 10) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto reloadError;
 		}
 		length = client->request.length;
 		if (size + length + sizeof(*message) > sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto reloadError;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -3288,11 +3288,11 @@ int bbcmdResetConfiguredService(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 31)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -3333,12 +3333,12 @@ int bbcmdResetConfiguredService(BbcmdRequest *request)
 		goto unlocked;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330101;
+		result = BBMC_QMI_ERROR_INVALID_COMMAND;
 		request->result = result;
 		goto error;
 	}
@@ -3355,12 +3355,12 @@ int bbcmdResetConfiguredService(BbcmdRequest *request)
 	client = binding->client;
 	client->request.length = zero;
 	if (qmiGetConfiguredService() != client->service) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = client->request.length;
 	if (length + 4 > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -3419,11 +3419,11 @@ int bbcmdSetRegistrationRejectReport(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 30)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -3464,12 +3464,12 @@ int bbcmdSetRegistrationRejectReport(BbcmdRequest *request)
 		goto unlocked;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330101;
+		result = BBMC_QMI_ERROR_INVALID_COMMAND;
 		request->result = result;
 		goto error;
 	}
@@ -3493,12 +3493,12 @@ int bbcmdSetRegistrationRejectReport(BbcmdRequest *request)
 	parameter->value = request->input[0].value == 1;
 	client = binding->client;
 	if (client->service != 3) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = client->request.length;
 	if (length + sizeof(*message) + sizeof(*parameter) > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -3561,11 +3561,11 @@ int bbcmdAttachDetachPacketService(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 29)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -3611,12 +3611,12 @@ int bbcmdAttachDetachPacketService(BbcmdRequest *request)
 	}
 	if (request->state != 0 && request->state != 2) {
 		result = 0;
-		request->result = 0x80330001;
+		request->result = SCE_BBMC_ERROR_FATAL;
 		goto unlocked;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -3639,12 +3639,12 @@ int bbcmdAttachDetachPacketService(BbcmdRequest *request)
 	parameter->value = request->input[0].value == 1 ? 1 : 2;
 	client = binding->client;
 	if (client->service != 3) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = client->request.length;
 	if (length + sizeof(*message) + sizeof(*parameter) > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -3705,11 +3705,11 @@ int bbcmdGetUimFacilityStatus(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 49)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -3765,7 +3765,7 @@ int bbcmdGetUimFacilityStatus(BbcmdRequest *request)
 		client->request.length = zero;
 		if (client->service != 2) {
 			node = request->node;
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			client->callbackContext = request;
 			control = node->control;
 			goto error;
@@ -3814,7 +3814,7 @@ int bbcmdGetUimFacilityStatus(BbcmdRequest *request)
 			facility = bbcmdAlloc(1);
 			request->commandContext = facility;
 			if (facility == NULL) {
-				result = 0x80330005;
+				result = SCE_BBMC_ERROR_NO_MEMORY;
 				goto failed;
 			}
 			*facility = (unsigned char)bits;
@@ -3831,13 +3831,13 @@ int bbcmdGetUimFacilityStatus(BbcmdRequest *request)
 		parameter->value = *facility;
 		client = binding->client;
 		if (client->service != 2) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		length = client->request.length;
 		if (length + sizeof(*message) + sizeof(*parameter) >
 		    sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto failed;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -3864,7 +3864,7 @@ int bbcmdGetUimFacilityStatus(BbcmdRequest *request)
 			goto error;
 		facility = request->commandContext;
 		if (facility == NULL) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto error;
 		}
 		result = qmiReadIndexedResponse(request, binding->client, *facility);
@@ -3885,11 +3885,11 @@ next_facility:
 		goto check_completed;
 	default:
 		result = 0;
-		request->result = 0x80330102;
+		request->result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto unlocked;
 	}
 missing_client:
-	result = 0x80330305;
+	result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 	goto error;
 failed:
 	control = request->node->control;
@@ -3934,11 +3934,11 @@ int bbcmdDeleteSmsMessage(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 17)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -3982,7 +3982,7 @@ int bbcmdDeleteSmsMessage(BbcmdRequest *request)
 	binding = &control->protocols[request->channel]->bindings[3];
 	if (request->state > 1) {
 		if (request->state != 2) {
-			result = 0x80330102;
+			result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 			goto error;
 		}
 		request->state = 0;
@@ -3994,7 +3994,7 @@ int bbcmdDeleteSmsMessage(BbcmdRequest *request)
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -4024,13 +4024,13 @@ int bbcmdDeleteSmsMessage(BbcmdRequest *request)
 	parameters->messageIndex.header.lengthLow = 4;
 	client = binding->client;
 	if (client->service != 5) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed_node;
 	}
 	length = client->request.length;
 	if (length + sizeof(*message) + sizeof(*parameters) >
 	    sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed_node;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -4089,11 +4089,11 @@ int bbcmdSetOperatingMode(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 37)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -4144,12 +4144,12 @@ int bbcmdSetOperatingMode(BbcmdRequest *request)
 		goto unlocked;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -4172,13 +4172,13 @@ int bbcmdSetOperatingMode(BbcmdRequest *request)
 	parameter->value = request->input[0].value;
 	client = binding->client;
 	if (client->service != 2) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed_node;
 	}
 	length = client->request.length;
 	if (length + sizeof(*message) + sizeof(*parameter) >
 	    sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed_node;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -4239,11 +4239,11 @@ int bbcmdReadConfiguredServiceValue(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 33)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -4316,12 +4316,12 @@ int bbcmdReadConfiguredServiceValue(BbcmdRequest *request)
 		goto unlocked;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330101;
+		result = BBMC_QMI_ERROR_INVALID_COMMAND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -4345,12 +4345,12 @@ int bbcmdReadConfiguredServiceValue(BbcmdRequest *request)
 	client->request.length = zero;
 	client = sendClient;
 	if (qmiGetConfiguredService() != client->service) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = client->request.length;
 	if (length + sizeof(*message) + sizeof(*parameter) > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -4411,11 +4411,11 @@ int bbcmdVerifyUimPin(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 12)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -4478,12 +4478,12 @@ int bbcmdVerifyUimPin(BbcmdRequest *request)
 		goto unlocked;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -4517,12 +4517,12 @@ int bbcmdVerifyUimPin(BbcmdRequest *request)
 	memcpy(scratch + sizeof(*parameters), request->input[0].pointer, pinLength);
 	client = binding->client;
 	if (client->service != 11) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = client->request.length;
 	if (payloadLength + length + sizeof(*message) > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -4584,11 +4584,11 @@ int bbcmdUnblockUimPin(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 13)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -4650,12 +4650,12 @@ int bbcmdUnblockUimPin(BbcmdRequest *request)
 		goto unlocked;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -4691,12 +4691,12 @@ int bbcmdUnblockUimPin(BbcmdRequest *request)
 	memcpy(newPin->value, request->input[2].pointer, pinLength);
 	client = binding->client;
 	if (client->service != 11) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = client->request.length;
 	if (payloadLength + length + sizeof(*message) > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -4761,11 +4761,11 @@ int bbcmdSetFirmwarePreference(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 38)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -4803,7 +4803,7 @@ int bbcmdSetFirmwarePreference(BbcmdRequest *request)
 	binding = &control->protocols[request->channel]->bindings[0];
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	if (request->state == 1) {
@@ -4842,7 +4842,7 @@ int bbcmdSetFirmwarePreference(BbcmdRequest *request)
 						goto invalid_response;
 					if (status == 1) {
 						if (errorCode != 0) {
-							result = errorCode | 0x80335000;
+							result = errorCode | BBMC_QMI_ERR_BASE;
 							goto failed_response;
 						}
 						break;
@@ -4869,7 +4869,7 @@ int bbcmdSetFirmwarePreference(BbcmdRequest *request)
 		goto unlocked;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -4941,12 +4941,12 @@ int bbcmdSetFirmwarePreference(BbcmdRequest *request)
 	}
 	client = binding->client;
 	if (client->service != 2) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = client->request.length;
 	if (payloadLength + length + sizeof(*message) > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -4974,7 +4974,7 @@ unlocked:
 		return result;
 	goto completed;
 invalid_response:
-	result = 0x80330302;
+	result = BBMC_QMI_ERROR_INVALID_RESPONSE;
 failed_response:
 	request->state = 0;
 failed:
@@ -5015,11 +5015,11 @@ int bbcmdDeleteStoredImage(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 41)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -5057,7 +5057,7 @@ int bbcmdDeleteStoredImage(BbcmdRequest *request)
 	binding = &control->protocols[request->channel]->bindings[0];
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	if (request->state == 1) {
@@ -5094,7 +5094,7 @@ int bbcmdDeleteStoredImage(BbcmdRequest *request)
 						goto invalid_response;
 					if (status == 1) {
 						if (errorCode != 0) {
-							result = errorCode | 0x80335000;
+							result = errorCode | BBMC_QMI_ERR_BASE;
 							goto failed_response;
 						}
 						break;
@@ -5112,7 +5112,7 @@ int bbcmdDeleteStoredImage(BbcmdRequest *request)
 		goto unlocked;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -5142,12 +5142,12 @@ int bbcmdDeleteStoredImage(BbcmdRequest *request)
 	parameters->lengthHigh = length >> 8;
 	client = binding->client;
 	if (client->service != 2) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = client->request.length;
 	if (payloadLength + length + sizeof(*message) > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -5175,7 +5175,7 @@ unlocked:
 		return result;
 	goto completed;
 invalid_response:
-	result = 0x80330302;
+	result = BBMC_QMI_ERROR_INVALID_RESPONSE;
 failed_response:
 	request->state = 0;
 failed:
@@ -5200,6 +5200,7 @@ completed:
 }
 
 #include "qmi_solution/cmd_sequencer/tracking_start.h"
+#include <bbmc/bbmc.h>
 
 /* name unknown: stop the WDS packet-data handle and complete under the mutex. */
 #define PDS_LE16(value) ((unsigned int)(value)[0] | ((unsigned int)(value)[1] << 8))
@@ -5234,11 +5235,11 @@ int bbcmdListSmsMessages(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 15)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -5284,7 +5285,7 @@ int bbcmdListSmsMessages(BbcmdRequest *request)
 	case 3:
 		client = binding->client;
 		if (client == NULL) {
-			result = 0x80330305;
+			result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 			goto error;
 		}
 		bits = binding->requestBits;
@@ -5307,13 +5308,13 @@ int bbcmdListSmsMessages(BbcmdRequest *request)
 		sendClient = binding->client;
 		client->request.length = zero;
 		if (sendClient->service != 5) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed_node;
 		}
 		length = sendClient->request.length;
 		if (length + sizeof(*message) + sizeof(*parameter) >
 		    sizeof(sendClient->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto failed_node;
 		}
 		message = (QmiMessageHeader *)(sendClient->request.data + length);
@@ -5347,7 +5348,7 @@ int bbcmdListSmsMessages(BbcmdRequest *request)
 		parameters = (const unsigned char *)(response + 1);
 		responseLength = response->lengthLow | (response->lengthHigh << 8);
 		if (responseLength <= 2) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto parsed;
 		}
 		client = binding->client;
@@ -5385,7 +5386,7 @@ int bbcmdListSmsMessages(BbcmdRequest *request)
 				else if (storage->value == 1)
 					storageMask = 0;
 				else {
-					result = 0x80330002;
+					result = SCE_BBMC_ERROR_INVALID_PARAM;
 					goto parsed;
 				}
 				if (added != 0) {
@@ -5454,7 +5455,7 @@ parsed:
 		goto unlocked;
 	}
 	default:
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 unlock:
@@ -5492,7 +5493,7 @@ int bbcmdReadPdsEventReport(QmiPdsEventReport *output,
 	int result;
 
 	if (totalSize <= 3 || output == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	remaining = totalSize - sizeof(*message);
 	cursor = sizeof(*message);
 	while (remaining != 0 && totalSize > remaining) {
@@ -5529,7 +5530,7 @@ int bbcmdReadPdsEventReport(QmiPdsEventReport *output,
 			QmiPdsPosition *decoded = &output->position;
 
 			if (length != sizeof(*position))
-				return 0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			decoded->validFields = PDS_LE32(position->validFields);
 			decoded->year = PDS_LE16(position->year);
 			decoded->month = position->month;
@@ -5607,12 +5608,12 @@ int bbcmdReadPdsEventReport(QmiPdsEventReport *output,
 			unsigned int sum = 0, average, count, samples, previous;
 
 			if (size <= 7)
-				return 0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			report->validFields = PDS_LE32(payload);
 			report->ionosphericCorrections = payload[4];
 			report->count = payload[5];
 			if (size < sizeof(*satellite) * report->count + 9)
-				return 0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			for (index = 0; index < report->count; ++index, ++satellite) {
 				QmiPdsSatellite *decoded = (QmiPdsSatellite *)(PDS_OUTPUT_ADDRESS(satelliteReport) +
 					offsetof(QmiPdsSatelliteReport, satellites) + index * sizeof(*decoded));
@@ -5783,11 +5784,11 @@ int bbcmdSendSmsMessage(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 18)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -5838,12 +5839,12 @@ int bbcmdSendSmsMessage(BbcmdRequest *request)
 		goto unlocked;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -5861,7 +5862,7 @@ int bbcmdSendSmsMessage(BbcmdRequest *request)
 	length = request->input[1].value;
 	format = request->input[2].value;
 	if (format != 0 && format != 6) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed_node;
 	}
 	parameter = (QmiWmsRawMessageTlv *)(client->request.data +
@@ -5876,13 +5877,13 @@ int bbcmdSendSmsMessage(BbcmdRequest *request)
 	memcpy(parameter->data, request->input[0].pointer, length);
 	client = binding->client;
 	if (client->service != 5) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed_node;
 	}
 	length = client->request.length;
 	offset = length + sizeof(*message);
 	if (offset + payloadLength > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed_node;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -5943,11 +5944,11 @@ int bbcmdStopTracking(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 22)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	mask = control->cancelMask;
@@ -5982,7 +5983,7 @@ int bbcmdStopTracking(BbcmdRequest *request)
 	binding = &control->protocols[request->channel]->bindings[4];
 	if (request->state > 1) {
 		if (request->state != 2) {
-			result = 0x80330102;
+			result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 			goto error;
 		}
 		result = request->result;
@@ -6012,7 +6013,7 @@ int bbcmdStopTracking(BbcmdRequest *request)
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -6034,12 +6035,12 @@ int bbcmdStopTracking(BbcmdRequest *request)
 	sendClient = binding->client;
 	client->request.length = zero;
 	if (sendClient->service != 6) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = sendClient->request.length;
 	if (length + sizeof(*message) + sizeof(*parameter) > sizeof(sendClient->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(sendClient->request.data + length);
@@ -6059,12 +6060,12 @@ int bbcmdStopTracking(BbcmdRequest *request)
 	parameter->value = zero;
 	sendClient = binding->client;
 	if (sendClient->service != 6) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = sendClient->request.length;
 	if (length + sizeof(*message) + sizeof(*parameter) > sizeof(sendClient->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(sendClient->request.data + length);
@@ -6123,11 +6124,11 @@ int bbcmdStopNetwork(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 26)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -6188,12 +6189,12 @@ cancel_completion:
 		goto check_completed;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -6209,7 +6210,7 @@ cancel_completion:
 	client = binding->client;
 	client->request.length = zero;
 	if (request->input[0].value == 0) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		control = request->node->control;
 		goto error;
 	}
@@ -6224,12 +6225,12 @@ cancel_completion:
 	parameter->value[3] = request->input[0].bytes[3];
 	client = binding->client;
 	if (client->service != 1) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = client->request.length;
 	if (length + sizeof(*message) + sizeof(*parameter) > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -6427,11 +6428,11 @@ int bbcmdConfiguredServiceClientCallback(unsigned int event,
 complete:
 	request = incomingClient->callbackContext;
 	if (request == NULL || request->node == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	context = node->control->protocols[request->channel];
 	if (service > qmiGetConfiguredService())
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	switch (service) {
 	case 1: binding = &context->bindings[2]; break;
 	case 2: binding = &context->bindings[0]; break;
@@ -6444,7 +6445,7 @@ complete:
 	case 11: binding = &context->bindings[7]; break;
 	default:
 		if (service != qmiGetConfiguredService())
-			return 0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		binding = &context->bindings[9];
 	}
 	client = binding->client;
@@ -6481,13 +6482,13 @@ deactivated:
 		goto out;
 	case 3:
 		result = client->result;
-		if (result == (int)0x80330306) {
+		if (result == BBMC_QMI_ERROR_TIMEOUT) {
 			request->result = result;
 			break;
 		}
 		if ((unsigned int)client->response.length <= 6) {
-			request->result = 0x80330002;
-			result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		result = qmiCheckResponseResults(client);
@@ -6496,12 +6497,12 @@ deactivated:
 		break;
 	case 4:
 		if (service > qmiGetConfiguredService()) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		result = 0;
 		if (client->indication.length < 0) {
-			request->result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
 			break;
 		}
 		if (service - 1 <= 10) {
@@ -6519,10 +6520,10 @@ deactivated:
 		}
 		if (service == qmiGetConfiguredService())
 			break;
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	default:
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->state == 0)
@@ -6533,7 +6534,7 @@ deactivated:
 	control = node->control;
 	binding->requestBits &= ~(1U << node->index);
 	result = sceKernelSetEventFlag(control->event, 1U << node->index);
-	if (service == 3 && request->result == (int)0x80335004)
+	if (service == 3 && request->result == BBMC_QMI_ERR_ABORTED)
 		goto out;
 	bits = binding->requestBits;
 	if ((bits >> 16) == 0)
@@ -6571,11 +6572,11 @@ int bbcmdUimClientCallback(unsigned int event, BbcmdProtocolClient *incomingClie
 		qmiGetConfiguredService();
 	request = incomingClient->callbackContext;
 	if (request == NULL || request->node == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	context = node->control->protocols[request->channel];
 	if (qmiGetConfiguredService() <= 10)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	binding = &context->bindings[7];
 	client = binding->client;
 	if (client == NULL)
@@ -6611,13 +6612,13 @@ deactivated:
 		goto out;
 	case 3:
 		result = client->result;
-		if (result == (int)0x80330306) {
+		if (result == BBMC_QMI_ERROR_TIMEOUT) {
 			request->result = result;
 			break;
 		}
 		if ((unsigned int)client->response.length <= 6) {
-			request->result = 0x80330002;
-			result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		result = qmiCheckResponseResults(client);
@@ -6626,15 +6627,15 @@ deactivated:
 		break;
 	case 4:
 		if (qmiGetConfiguredService() <= 10) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		if (client->indication.length < 0)
-			request->result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
 		result = 0;
 		break;
 	default:
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->state == 0)
@@ -6680,11 +6681,11 @@ int bbcmdDmsClientCallback(unsigned int event, BbcmdProtocolClient *incomingClie
 		qmiGetConfiguredService();
 	request = incomingClient->callbackContext;
 	if (request == NULL || request->node == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	context = node->control->protocols[request->channel];
 	if (qmiGetConfiguredService() <= 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	binding = &context->bindings[0];
 	client = binding->client;
 	if (client == NULL)
@@ -6720,13 +6721,13 @@ deactivated:
 		goto out;
 	case 3:
 		result = client->result;
-		if (result == (int)0x80330306) {
+		if (result == BBMC_QMI_ERROR_TIMEOUT) {
 			request->result = result;
 			break;
 		}
 		if ((unsigned int)client->response.length <= 6) {
-			request->result = 0x80330002;
-			result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		result = qmiCheckResponseResults(client);
@@ -6735,15 +6736,15 @@ deactivated:
 		break;
 	case 4:
 		if (qmiGetConfiguredService() <= 1) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		if (client->indication.length < 0)
-			request->result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
 		result = 0;
 		break;
 	default:
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->state == 0)
@@ -6789,11 +6790,11 @@ int bbcmdQosClientCallback(unsigned int event, BbcmdProtocolClient *incomingClie
 		qmiGetConfiguredService();
 	request = incomingClient->callbackContext;
 	if (request == NULL || request->node == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	context = node->control->protocols[request->channel];
 	if (qmiGetConfiguredService() <= 3)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	binding = &context->bindings[5];
 	client = binding->client;
 	if (client == NULL)
@@ -6829,13 +6830,13 @@ deactivated:
 		goto out;
 	case 3:
 		result = client->result;
-		if (result == (int)0x80330306) {
+		if (result == BBMC_QMI_ERROR_TIMEOUT) {
 			request->result = result;
 			break;
 		}
 		if ((unsigned int)client->response.length <= 6) {
-			request->result = 0x80330002;
-			result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		result = qmiCheckResponseResults(client);
@@ -6844,15 +6845,15 @@ deactivated:
 		break;
 	case 4:
 		if (qmiGetConfiguredService() <= 3) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		if (client->indication.length < 0)
-			request->result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
 		result = 0;
 		break;
 	default:
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->state == 0)
@@ -6898,11 +6899,11 @@ int bbcmdAtClientCallback(unsigned int event, BbcmdProtocolClient *incomingClien
 		qmiGetConfiguredService();
 	request = incomingClient->callbackContext;
 	if (request == NULL || request->node == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	context = node->control->protocols[request->channel];
 	if (qmiGetConfiguredService() <= 7)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	binding = &context->bindings[6];
 	client = binding->client;
 	if (client == NULL)
@@ -6938,13 +6939,13 @@ deactivated:
 		goto out;
 	case 3:
 		result = client->result;
-		if (result == (int)0x80330306) {
+		if (result == BBMC_QMI_ERROR_TIMEOUT) {
 			request->result = result;
 			break;
 		}
 		if ((unsigned int)client->response.length <= 6) {
-			request->result = 0x80330002;
-			result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		result = qmiCheckResponseResults(client);
@@ -6953,15 +6954,15 @@ deactivated:
 		break;
 	case 4:
 		if (qmiGetConfiguredService() <= 7) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		if (client->indication.length < 0)
-			request->result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
 		result = 0;
 		break;
 	default:
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->state == 0)
@@ -7007,11 +7008,11 @@ int bbcmdCat2ClientCallback(unsigned int event, BbcmdProtocolClient *incomingCli
 		qmiGetConfiguredService();
 	request = incomingClient->callbackContext;
 	if (request == NULL || request->node == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	context = node->control->protocols[request->channel];
 	if (qmiGetConfiguredService() <= 9)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	binding = &context->bindings[8];
 	client = binding->client;
 	if (client == NULL)
@@ -7047,13 +7048,13 @@ deactivated:
 		goto out;
 	case 3:
 		result = client->result;
-		if (result == (int)0x80330306) {
+		if (result == BBMC_QMI_ERROR_TIMEOUT) {
 			request->result = result;
 			break;
 		}
 		if ((unsigned int)client->response.length <= 6) {
-			request->result = 0x80330002;
-			result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		result = qmiCheckResponseResults(client);
@@ -7062,15 +7063,15 @@ deactivated:
 		break;
 	case 4:
 		if (qmiGetConfiguredService() <= 9) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		if (client->indication.length < 0)
-			request->result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
 		result = 0;
 		break;
 	default:
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->state == 0)
@@ -7144,11 +7145,11 @@ int bbcmdPdsClientCallback(unsigned int event, BbcmdProtocolClient *incomingClie
 	}
 	request = incomingClient->callbackContext;
 	if (request == NULL || request->node == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	context = node->control->protocols[request->channel];
 	if (qmiGetConfiguredService() <= 5)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	binding = &context->bindings[4];
 	client = binding->client;
 	if (client == NULL)
@@ -7184,13 +7185,13 @@ deactivated:
 		goto out;
 	case 3:
 		result = client->result;
-		if (result == (int)0x80330306) {
+		if (result == BBMC_QMI_ERROR_TIMEOUT) {
 			request->result = result;
 			break;
 		}
 		if ((unsigned int)client->response.length <= 6) {
-			request->result = 0x80330002;
-			result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		result = qmiCheckResponseResults(client);
@@ -7199,11 +7200,11 @@ deactivated:
 		break;
 	case 4:
 		if (qmiGetConfiguredService() <= 5) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		if (client->indication.length < 0) {
-			request->result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
 		} else {
 			const QmiMessageHeader *message = (const QmiMessageHeader *)client->indication.data;
 			unsigned int messageId = message->messageIdLow | (message->messageIdHigh << 8);
@@ -7214,7 +7215,7 @@ deactivated:
 		result = 0;
 		break;
 	default:
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->state == 0)
@@ -7303,11 +7304,11 @@ int bbcmdWdsClientCallback(unsigned int event, BbcmdProtocolClient *incomingClie
 complete:
 	request = incomingClient->callbackContext;
 	if (request == NULL || request->node == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	context = node->control->protocols[request->channel];
 	if (qmiGetConfiguredService() == 0)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	binding = &context->bindings[2];
 	client = binding->client;
 	if (client == NULL)
@@ -7343,13 +7344,13 @@ deactivated:
 		goto out;
 	case 3:
 		result = client->result;
-		if (result == (int)0x80330306) {
+		if (result == BBMC_QMI_ERROR_TIMEOUT) {
 			request->result = result;
 			break;
 		}
 		if ((unsigned int)client->response.length <= 6) {
-			request->result = 0x80330002;
-			result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		result = qmiCheckResponseResults(client);
@@ -7358,15 +7359,15 @@ deactivated:
 		break;
 	case 4:
 		if (qmiGetConfiguredService() == 0) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		if (client->indication.length < 0)
-			request->result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
 		result = 0;
 		break;
 	default:
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->state == 0)
@@ -7464,11 +7465,11 @@ int bbcmdNasClientCallback(unsigned int event, BbcmdProtocolClient *incomingClie
 	}
 	request = incomingClient->callbackContext;
 	if (request == NULL || request->node == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	context = node->control->protocols[request->channel];
 	if (qmiGetConfiguredService() <= 2)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	binding = &context->bindings[1];
 	client = binding->client;
 	if (client == NULL)
@@ -7504,13 +7505,13 @@ deactivated:
 		goto out;
 	case 3:
 		result = client->result;
-		if (result == (int)0x80330306) {
+		if (result == BBMC_QMI_ERROR_TIMEOUT) {
 			request->result = result;
 			break;
 		}
 		if ((unsigned int)client->response.length <= 6) {
-			request->result = 0x80330002;
-			result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		result = qmiCheckResponseResults(client);
@@ -7519,15 +7520,15 @@ deactivated:
 		break;
 	case 4:
 		if (qmiGetConfiguredService() <= 2) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		if (client->indication.length < 0)
-			request->result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
 		result = 0;
 		break;
 	default:
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->state == 0)
@@ -7538,7 +7539,7 @@ deactivated:
 	control = node->control;
 	binding->requestBits &= ~(1U << node->index);
 	result = sceKernelSetEventFlag(control->event, 1U << node->index);
-	if (request->result == (int)0x80335004)
+	if (request->result == BBMC_QMI_ERR_ABORTED)
 		goto out;
 	bits = binding->requestBits;
 	if ((bits >> 16) == 0)
@@ -7575,11 +7576,11 @@ int bbcmdWmsClientCallback(unsigned int event, BbcmdProtocolClient *incomingClie
 		qmiGetConfiguredService();
 	request = incomingClient->callbackContext;
 	if (request == NULL || request->node == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	context = node->control->protocols[request->channel];
 	if (qmiGetConfiguredService() <= 4)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	binding = &context->bindings[3];
 	client = binding->client;
 	if (client == NULL)
@@ -7615,13 +7616,13 @@ deactivated:
 		goto out;
 	case 3:
 		result = client->result;
-		if (result == (int)0x80330306) {
+		if (result == BBMC_QMI_ERROR_TIMEOUT) {
 			request->result = result;
 			break;
 		}
 		if ((unsigned int)client->response.length <= 6) {
-			request->result = 0x80330002;
-			result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		result = qmiCheckResponseResults(client);
@@ -7630,15 +7631,15 @@ deactivated:
 		break;
 	case 4:
 		if (qmiGetConfiguredService() <= 4) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto out;
 		}
 		if (client->indication.length < 0)
-			request->result = 0x80330002;
+			request->result = SCE_BBMC_ERROR_INVALID_PARAM;
 		result = 0;
 		break;
 	default:
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	if (request->state == 0)
@@ -7683,11 +7684,11 @@ int bbcmdReadSmsMessage(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 16)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 
 	node = request->node;
 	control = node->control;
@@ -7732,7 +7733,7 @@ int bbcmdReadSmsMessage(BbcmdRequest *request)
 	if (request->state <= 1) {
 		client = binding->client;
 		if (client == NULL) {
-			result = 0x80330305;
+			result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 			goto error;
 		}
 		bits = binding->requestBits;
@@ -7760,13 +7761,13 @@ int bbcmdReadSmsMessage(BbcmdRequest *request)
 		memory->memoryIndex[3] = 0;
 		client = binding->client;
 		if (client->service != 5) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto request_failed;
 		}
 		length = client->request.length;
 		if (length + sizeof(*message) + sizeof(*memory) >
 		    sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto request_failed;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -7796,13 +7797,13 @@ int bbcmdReadSmsMessage(BbcmdRequest *request)
 		tag->messageTag = request->input[2].bytes[0];
 		client = binding->client;
 		if (client->service != 5) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto request_failed;
 		}
 		length = client->request.length;
 		if (length + sizeof(*message) + sizeof(*tag) >
 		    sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto request_failed;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -7837,7 +7838,7 @@ int bbcmdReadSmsMessage(BbcmdRequest *request)
 		remaining = response->message.lengthLow |
 			(response->message.lengthHigh << 8);
 		if (remaining < sizeof(response->result)) {
-			result = 0x80330302;
+			result = BBMC_QMI_ERROR_INVALID_RESPONSE;
 			goto error;
 		}
 		remaining -= sizeof(response->result);
@@ -7856,7 +7857,7 @@ int bbcmdReadSmsMessage(BbcmdRequest *request)
 			unsigned int size;
 
 			if (type != 1)
-				parseResult = 0x80330002;
+				parseResult = SCE_BBMC_ERROR_INVALID_PARAM;
 			size = raw->header.lengthLow | (raw->header.lengthHigh << 8);
 			if (type == 1) {
 				*(SceUInt32 *)request->output[0].pointer = raw->format;
@@ -7876,7 +7877,7 @@ int bbcmdReadSmsMessage(BbcmdRequest *request)
 			goto failed;
 		goto check_completed;
 	}
-	result = 0x80330102;
+	result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 	goto error;
 request_failed:
 	control = request->node->control;
@@ -7920,11 +7921,11 @@ int bbcmdDepersonalizeUim(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 50)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 
 	node = request->node;
 	control = node->control;
@@ -7963,7 +7964,7 @@ int bbcmdDepersonalizeUim(BbcmdRequest *request)
 		binding = &context->bindings[7];
 		client = binding->client;
 		if (client == NULL) {
-			result = 0x80330305;
+			result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 			goto error;
 		}
 		bits = binding->requestBits;
@@ -7993,13 +7994,13 @@ int bbcmdDepersonalizeUim(BbcmdRequest *request)
 		memcpy(parameters->controlKey, key->controlKey.digits, keyLength);
 		client = binding->client;
 		if (client->service != 11) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto first_request_failed;
 		}
 		length = client->request.length;
 		if (payloadLength + length + sizeof(*message) >
 		    sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto first_request_failed;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -8028,7 +8029,7 @@ int bbcmdDepersonalizeUim(BbcmdRequest *request)
 		} else {
 			unsigned int offset, remaining;
 
-			if (result != (int)0x80335023 && result != (int)0x8033500c)
+			if (result != BBMC_QMI_ERR_PIN_BLOCKED && result != BBMC_QMI_ERR_INCORRECT_PIN)
 				goto error;
 			binding = &context->bindings[7];
 			client = binding->client;
@@ -8086,13 +8087,13 @@ int bbcmdDepersonalizeUim(BbcmdRequest *request)
 		value->value = key->featureId;
 		client = binding->client;
 		if (client->service != 2) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto request_failed;
 		}
 		length = client->request.length;
 		if (length + sizeof(*message) + sizeof(*value) >
 		    sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto request_failed;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -8123,7 +8124,7 @@ response_unlocked:
 			goto failed;
 		goto check_completed;
 	default:
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 first_request_failed:
@@ -8175,11 +8176,11 @@ int bbcmdSendCat2Command(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 46)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	mask = 1U << node->index;
@@ -8226,13 +8227,13 @@ int bbcmdSendCat2Command(BbcmdRequest *request)
 		goto check_completed;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	binding = &context->bindings[8];
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -8260,7 +8261,7 @@ int bbcmdSendCat2Command(BbcmdRequest *request)
 		payloadLength = 4;
 		break;
 	default:
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	parameters = (QmiCat2CommandPrefix *)(client->request.data +
@@ -8298,12 +8299,12 @@ int bbcmdSendCat2Command(BbcmdRequest *request)
 	}
 	client = binding->client;
 	if (client->service != 10) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = client->request.length;
 	if (payloadLength + length + sizeof(*message) > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -8363,11 +8364,11 @@ int bbcmdGetNetworkInfo(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 27)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	mask = 1U << node->index;
@@ -8414,7 +8415,7 @@ int bbcmdGetNetworkInfo(BbcmdRequest *request)
 		client = binding->client;
 		if (client == NULL || (unsigned int)client->response.length <= 10) {
 			request->state = 0;
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto error;
 		}
 		responseLength = client->response.length;
@@ -8528,7 +8529,7 @@ int bbcmdGetNetworkInfo(BbcmdRequest *request)
 							serving->cdmaProtocolRevision = value[0];
 							break;
 						default:
-							result = 0x80330002;
+							result = SCE_BBMC_ERROR_INVALID_PARAM;
 							break;
 						}
 					} else {
@@ -8606,7 +8607,7 @@ int bbcmdGetNetworkInfo(BbcmdRequest *request)
 								signal->rsrq = value[0];
 							break;
 						default:
-							result = 0x80330002;
+							result = SCE_BBMC_ERROR_INVALID_PARAM;
 							break;
 						}
 					}
@@ -8648,12 +8649,12 @@ next_message:
 		goto completed;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -8669,7 +8670,7 @@ next_message:
 	client = binding->client;
 	client->request.length = zero;
 	if (client->service != 3) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	{
@@ -8694,12 +8695,12 @@ next_message:
 		__builtin_memcpy(parameter->value, &request->input[0].halfwords[0], 2);
 		client = binding->client;
 		if (client->service != 3) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		length = client->request.length;
 		if (length + sizeof(*message) + sizeof(*parameter) > sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto failed;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -8715,12 +8716,12 @@ next_message:
 
 		client = binding->client;
 		if (client->service != 3) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		length = client->request.length;
 		if (length + sizeof(*message) > sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto failed;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -8776,11 +8777,11 @@ int bbcmdSendGpsData(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 23)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	mask = control->cancelMask;
@@ -8811,7 +8812,7 @@ int bbcmdSendGpsData(BbcmdRequest *request)
 	binding = &control->protocols[request->channel]->bindings[4];
 	if (request->state > 1) {
 		if (request->state != 3) {
-			result = 0x80330102;
+			result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 			goto error;
 		}
 		result = request->result;
@@ -8823,7 +8824,7 @@ int bbcmdSendGpsData(BbcmdRequest *request)
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -8849,7 +8850,7 @@ int bbcmdSendGpsData(BbcmdRequest *request)
 
 		size = request->input[1].value;
 		if (size > sizeof(*input)) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto error;
 		}
 		payload = client->request.data + sizeof(client->request.data) - size - 9;
@@ -8982,17 +8983,17 @@ int bbcmdSendGpsData(BbcmdRequest *request)
 		break;
 	}
 	default:
-		result = 0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto error;
 	}
 	client = binding->client;
 	if (client->service != 6) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto error;
 	}
 	length = client->request.length;
 	if (length + sizeof(*message) + size > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto error;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -9045,13 +9046,13 @@ int bbcmdStartTracking(BbcmdRequest *request)
 	int result = 0;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	command = request->command;
 	if (command == 21) {
 		if (request->channel > 1)
-			return 0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 	} else if (command != 20 || request->channel > 1) {
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	}
 	node = request->node;
 	backend = node->control;
@@ -9085,7 +9086,7 @@ int bbcmdStartTracking(BbcmdRequest *request)
 
 		client = binding->client;
 		if (client == NULL) {
-			result = 0x80330305;
+			result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 			goto errorLocked;
 		}
 		bits = binding->requestBits;
@@ -9105,7 +9106,7 @@ int bbcmdStartTracking(BbcmdRequest *request)
 			unsigned int size, length;
 
 			if (request->command != 21 || mode - 1 > 1) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto errorLocked;
 			}
 			client = binding->client;
@@ -9134,12 +9135,12 @@ int bbcmdStartTracking(BbcmdRequest *request)
 			}
 			client = binding->client;
 			if (client->service != 6) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto errorLocked;
 			}
 			length = client->request.length;
 			if (length + sizeof(*message) + size > sizeof(client->request.data)) {
-				result = 0x80330009;
+				result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 				goto errorLocked;
 			}
 			message = (QmiMessageHeader *)(client->request.data + length);
@@ -9153,7 +9154,7 @@ int bbcmdStartTracking(BbcmdRequest *request)
 			request->state = 4;
 		} else {
 			if (request->command - 20 > 1) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto errorLocked;
 			}
 			result = _constructTrackingStartQmi(&binding->client,
@@ -9176,12 +9177,12 @@ int bbcmdStartTracking(BbcmdRequest *request)
 		responseCommand = request->command;
 		__builtin_memcpy(oneShotResults, g_trackingOneShotMessageResults, sizeof(oneShotResults));
 		if (responseCommand - 20 > 1) {
-			result = 0x80330101;
+			result = BBMC_QMI_ERROR_INVALID_COMMAND;
 			goto errorLocked;
 		}
 		totalSize = client->response.length;
 		if (totalSize <= 10) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto errorLocked;
 		}
 		if (responseCommand == 21) {
@@ -9283,11 +9284,11 @@ int bbcmdStartTracking(BbcmdRequest *request)
 				goto unlockCompleted;
 			}
 		}
-		result |= 0x80335000;
-		if (responseCommand != 21 || result != (int)0x80335003)
+		result |= BBMC_QMI_ERR_BASE;
+		if (responseCommand != 21 || result != BBMC_QMI_ERR_INTERNAL)
 			goto errorLocked;
 		if (g_trackingStartRetryCount++ > 3) {
-			result = 0x80390090;
+			result = SCE_GPS_ERROR_TRACKING_RETRY;
 			goto errorLocked;
 		}
 		request->state = 2;
@@ -9297,7 +9298,7 @@ int bbcmdStartTracking(BbcmdRequest *request)
 		unlockBackend = request->node->control;
 		goto unlockCompleted;
 invalidResponse:
-		result = 0x80330201;
+		result = BBMC_QMI_ERROR_INVALID_PACKET;
 		goto errorLocked;
 	}
 	case 4:
@@ -9322,10 +9323,10 @@ send:
 				goto error;
 			goto checkCompleted;
 		}
-		if (result != (int)0x80335003)
+		if (result != BBMC_QMI_ERR_INTERNAL)
 			goto errorLocked;
 		if (g_trackingStopRetryCount++ > 16) {
-			result = 0x80390090;
+			result = SCE_GPS_ERROR_TRACKING_RETRY;
 			goto errorLocked;
 		}
 		request->state = 2;
@@ -9337,7 +9338,7 @@ send:
 		unlockBackend = request->node->control;
 		goto unlockCompleted;
 	default:
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto errorLocked;
 	}
 unlockCompleted:
@@ -9412,11 +9413,11 @@ int bbcmdReadSimRefreshDetails(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 44)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	cancelMask = control->cancelMask;
@@ -9467,7 +9468,7 @@ int bbcmdReadSimRefreshDetails(BbcmdRequest *request)
 		binding = &context->bindings[7];
 		client = binding->client;
 		if (client == NULL) {
-			result = 0x80330305;
+			result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 			goto error;
 		}
 		bits = binding->requestBits;
@@ -9492,13 +9493,13 @@ int bbcmdReadSimRefreshDetails(BbcmdRequest *request)
 		client->request.length = zero;
 		client = sendClient;
 		if (client->service != 11) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto request_failed;
 		}
 		length = client->request.length;
 		if (length + sizeof(*message) + sizeof(*session) >
 		    sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto request_failed;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -9526,7 +9527,7 @@ int bbcmdReadSimRefreshDetails(BbcmdRequest *request)
 			goto error;
 		client = context->bindings[7].client;
 		if (client->response.length <= 10) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto error;
 		}
 		response = (const QmiResultResponse *)client->response.data;
@@ -9539,7 +9540,7 @@ int bbcmdReadSimRefreshDetails(BbcmdRequest *request)
 		remaining -= sizeof(response->result);
 		if ((response->message.messageIdLow | (response->message.messageIdHigh << 8)) != 45 ||
 		    client->service != 11) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto error;
 		}
 		offset = 0;
@@ -9571,7 +9572,7 @@ int bbcmdReadSimRefreshDetails(BbcmdRequest *request)
 				fileCount = files->fileCount[0] | (files->fileCount[1] << 8);
 				detail->fileCount = fileCount > 14 ? 15 : fileCount;
 				if (detail->fileCount == 0) {
-					result = 0x80330002;
+					result = SCE_BBMC_ERROR_INVALID_PARAM;
 					goto next_event;
 				}
 				file = (const QmiUimRefreshFile *)files->files;
@@ -9591,7 +9592,7 @@ int bbcmdReadSimRefreshDetails(BbcmdRequest *request)
 				} while (fileIndex < detail->fileCount);
 				fileCount = detail->fileCount;
 				if (fileCount == 0) {
-					result = 0x80330002;
+					result = SCE_BBMC_ERROR_INVALID_PARAM;
 					goto next_event;
 				}
 				/* Sony searches and writes kinds at a whole-record stride of 216. */
@@ -9681,7 +9682,7 @@ scan_files:
 		client = binding->client;
 		client->request.length = zero;
 		if (client->service != 3) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			client->callbackContext = request;
 			control = request->node->control;
 			goto error;
@@ -9708,7 +9709,7 @@ scan_files:
 
 			client = context->bindings[1].client;
 			if (client == NULL || (unsigned int)client->response.length <= 6) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto response_done;
 			}
 			remaining = client->response.length;
@@ -9745,7 +9746,7 @@ response_unlocked:
 		goto check_completed;
 	default:
 		result = 0;
-		request->result = 0x80330102;
+		request->result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto unlocked;
 	}
 request_failed:
@@ -9789,11 +9790,11 @@ int bbcmdReadProactiveCommand(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 42)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	mask = 1U << node->index;
@@ -9835,7 +9836,7 @@ int bbcmdReadProactiveCommand(BbcmdRequest *request)
 		client = binding->client;
 		if ((unsigned int)client->response.length <= 10) {
 			request->state = 3;
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto error;
 		}
 		response = (const QmiResultResponse *)client->response.data;
@@ -9852,7 +9853,7 @@ int bbcmdReadProactiveCommand(BbcmdRequest *request)
 			const QmiCat2ProactiveCommandTlv *command;
 
 			if (messageId != 35) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto parsed;
 			}
 			offset = 0;
@@ -9865,7 +9866,7 @@ int bbcmdReadProactiveCommand(BbcmdRequest *request)
 				}
 				offset += sizeof(*header) + header->lengthLow + (header->lengthHigh << 8);
 				if (offset >= responseLength) {
-					result = 0x80330002;
+					result = SCE_BBMC_ERROR_INVALID_PARAM;
 					goto parsed;
 				}
 			}
@@ -9877,12 +9878,12 @@ int bbcmdReadProactiveCommand(BbcmdRequest *request)
 			output = request->output[0].pointer;
 			output->qualifier = command->qualifier;
 			if (client->service != 10) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto parsed;
 			}
 		} else {
 			if (client->service != 10) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto parsed;
 			}
 			if (messageId != 35) {
@@ -10165,12 +10166,12 @@ parsed:
 		goto complete;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto error;
 	}
 	bits = binding->requestBits;
@@ -10200,12 +10201,12 @@ parsed:
 		wire->reference[3] = request->input[0].bytes[3];
 		client = binding->client;
 		if (client->service != 10) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto error;
 		}
 		length = client->request.length;
 		if (length + sizeof(*message) + sizeof(*wire) > sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto error;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -10259,11 +10260,11 @@ int bbcmdReleaseClients(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 10)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbcmdLockMutex(&request->node->control->mutex);
 	node = request->node;
 	control = node->control;
@@ -10417,7 +10418,7 @@ select_first:
 			goto unlocked;
 		}
 		node = request->node;
-		request->result = 0x80330002;
+		request->result = SCE_BBMC_ERROR_INVALID_PARAM;
 		control = node->control;
 		request->state = 0;
 		goto error;
@@ -10456,13 +10457,13 @@ select_first:
 		control = request->node->control;
 		goto check_result;
 	default:
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 #undef RELEASE_CLIENT_CASE
 
 invalid:
-	result = 0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 failed:
 	control = request->node->control;
 error:
@@ -10517,11 +10518,11 @@ int bbcmdReadFirmwareSelection(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 51)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	mask = 1U << node->index;
@@ -10561,7 +10562,7 @@ int bbcmdReadFirmwareSelection(BbcmdRequest *request)
 		responseLength = client->response.length;
 		/* The original returns here with the command mutex still held. */
 		if (responseLength <= 10)
-			return 0x80330302;
+			return BBMC_QMI_ERROR_INVALID_RESPONSE;
 		offset = 0;
 		result = 0;
 		do {
@@ -10616,7 +10617,7 @@ int bbcmdReadFirmwareSelection(BbcmdRequest *request)
 										}
 									}
 unknown_build:
-									result = 0x80330002;
+									result = SCE_BBMC_ERROR_INVALID_PARAM;
 									*(SceUInt32 *)request->output[0].pointer = 4;
 									break;
 								}
@@ -10681,7 +10682,7 @@ preference_done:
 								unsigned char digit = revision[index] - '0';
 
 								if (digit > 9) {
-									result = 0x80330002;
+									result = SCE_BBMC_ERROR_INVALID_PARAM;
 									goto revision_done;
 								}
 								if (revision[index] != '0')
@@ -10694,7 +10695,7 @@ preference_done:
 								result = 0;
 								*(SceInt32 *)request->output[1].pointer = 1;
 							} else {
-								result = 0x80330002;
+								result = SCE_BBMC_ERROR_INVALID_PARAM;
 								*(SceInt32 *)request->output[1].pointer = -1;
 							}
 						}
@@ -10703,7 +10704,7 @@ revision_done:
 					} while (messageLength - 7 > cursor);
 					break;
 				default:
-					result = 0x80330002;
+					result = SCE_BBMC_ERROR_INVALID_PARAM;
 					break;
 				}
 			}
@@ -10716,12 +10717,12 @@ revision_done:
 		goto completed;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto error;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330101;
+		result = BBMC_QMI_ERROR_INVALID_COMMAND;
 		request->result = result;
 		goto error;
 	}
@@ -10739,7 +10740,7 @@ revision_done:
 	client = binding->client;
 	client->request.length = zero;
 	if (client->service != 2) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		request->result = result;
 		goto failed;
 	}
@@ -10759,12 +10760,12 @@ revision_done:
 	QmiMessageHeader *message; \
 	BbcmdProtocolClient *next; \
 	if (client->service != 2) { \
-		result = 0x80330002; \
+		result = SCE_BBMC_ERROR_INVALID_PARAM; \
 		goto failed; \
 	} \
 	length = client->request.length; \
 	if (length + sizeof(*message) > sizeof(client->request.data)) { \
-		result = 0x80330009; \
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL; \
 		goto failed; \
 	} \
 	message = (QmiMessageHeader *)(client->request.data + length); \
@@ -10830,11 +10831,11 @@ int bbcmdReadSimContent(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 47)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	mask = 1U << node->index;
@@ -10933,12 +10934,12 @@ int bbcmdReadSimContent(BbcmdRequest *request)
 		goto unlocked;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto failed;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto failed;
 	}
 	bits = binding->requestBits;
@@ -10983,12 +10984,12 @@ int bbcmdReadSimContent(BbcmdRequest *request)
 	readInfo->header.lengthLow = 4;
 	client = binding->client;
 	if (client->service != 11) {
-		result = 0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto failed;
 	}
 	length = client->request.length;
 	if (payloadLength + length + sizeof(*message) > sizeof(client->request.data)) {
-		result = 0x80330009;
+		result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 		goto failed;
 	}
 	message = (QmiMessageHeader *)(client->request.data + length);
@@ -11043,11 +11044,11 @@ int bbcmdReplyUimRefresh(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 45)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	if (request->channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	mask = 1U << node->index;
@@ -11093,12 +11094,12 @@ int bbcmdReplyUimRefresh(BbcmdRequest *request)
 		goto check_completed;
 	}
 	if (request->state != 0 && request->state != 2) {
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto failed;
 	}
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto failed;
 	}
 	bits = binding->requestBits;
@@ -11127,12 +11128,12 @@ int bbcmdReplyUimRefresh(BbcmdRequest *request)
 		reply->info.value = request->input[0].value;
 		client = binding->client;
 		if (client->service != 11) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		length = client->request.length;
 		if (length + sizeof(*reply) + sizeof(*message) > sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto failed;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -11145,7 +11146,7 @@ int bbcmdReplyUimRefresh(BbcmdRequest *request)
 		client->request.length += sizeof(*reply);
 	} else {
 		if (request->input[0].value - 2 > 1) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		reply->session.header.type = 1;
@@ -11159,12 +11160,12 @@ int bbcmdReplyUimRefresh(BbcmdRequest *request)
 		reply->info.value = request->input[0].value == 2;
 		client = binding->client;
 		if (client->service != 11) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		length = client->request.length;
 		if (length + sizeof(*reply) + sizeof(*message) > sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto failed;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -11228,7 +11229,7 @@ int bbcmdInitializeProtocol(unsigned int command, BbcmdControl *control)
 	int ret;
 
 	if (command != 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	ret = qmiInitializeBackend();
 	if (ret >= 0)
 		control->state = 2;
@@ -11240,7 +11241,7 @@ int bbcmdFinalizeProtocol(unsigned int command, BbcmdControl *control)
 	int ret;
 
 	if (command != 2)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	ret = qmiFinalizeBackend();
 	control->state = 0;
 	return ret;
@@ -11250,7 +11251,7 @@ int bbcmdFinalizeProtocol(unsigned int command, BbcmdControl *control)
 int bbcmdOpenChannel(unsigned int command, unsigned int channel, void *completionArg)
 {
 	unsigned int channels[2] = { 0, 1 };
-	int ret = (int)0x80330002;
+	int ret = SCE_BBMC_ERROR_INVALID_PARAM;
 
 	if (command != 3)
 		goto out;
@@ -11266,7 +11267,7 @@ out:
 int bbcmdCloseChannel(unsigned int command, unsigned int channel, void *completionArg)
 {
 	unsigned int channels[2] = { 0, 1 };
-	int ret = (int)0x80330002;
+	int ret = SCE_BBMC_ERROR_INVALID_PARAM;
 
 	if (command != 4)
 		goto out;
@@ -11287,10 +11288,10 @@ int bbcmdResetChannel(unsigned int command, unsigned int channel,
 	int ret;
 
 	if (command != 48)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	ret = qmiResetClientInstances();
 	if (ret < 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	bbcmdLockMutex(&control->mutex);
 	context = control->protocols[channel];
 	if (context->bindings[2].client != NULL)

@@ -3,6 +3,7 @@
 #include "../bbmc_message.h"
 #include "../bbmc_netif.h"
 #include "../bbcmd.h"
+#include <bbmc/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int message);
 
@@ -76,7 +77,7 @@ int seqStartNetIF(BbmcControl *control, BbmcMessage *message)
 			control->networkStartBusy = 0;
 			control->pendingPacketRequest = 0;
 			bbmcLeaveCS(&control->mutex);
-			bbmcNotifyPacketInterfaceEvent(16, (int)0x80330505);
+			bbmcNotifyPacketInterfaceEvent(16, BBMC_NETIF_ERROR_CONNECT_FAILED);
 			gBbmcStartNetIfState = 0;
 			return 0;
 		default:
@@ -119,7 +120,7 @@ int seqStartNetIF(BbmcControl *control, BbmcMessage *message)
 			bbmcEnterCS(&control->mutex);
 			control->pendingPacketRequest = 0;
 			bbmcLeaveCS(&control->mutex);
-			result = (int)0x80330501;
+			result = BBMC_NETIF_ERROR_NOT_READY;
 			goto notifyFailure;
 		}
 		bbmcEnterCS(&control->mutex);
@@ -276,7 +277,7 @@ waitForOffline:
 		control->networkStartBusy = 0;
 		control->networkRetryPending = 0;
 		bbmcLeaveCS(&control->mutex);
-		bbmcNotifyPacketInterfaceEvent(16, (int)0x80330505);
+		bbmcNotifyPacketInterfaceEvent(16, BBMC_NETIF_ERROR_CONNECT_FAILED);
 		gBbmcStartNetIfState = 0;
 		return 0;
 	case 10:
@@ -320,7 +321,7 @@ dispatchStart:
 		}
 		if (message->command == 110) {
 			result = control->powerEventActive != 0 ?
-				(int)0x80330502 : (int)0x80330501;
+				BBMC_NETIF_ERROR_POWER_EVENT : BBMC_NETIF_ERROR_NOT_READY;
 			control->pendingPacketRequest = 0;
 			goto notifyFailure;
 		}
@@ -330,12 +331,12 @@ checkCompletion:
 		gBbmcStartNetIfState = 0;
 		return 0;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto failed;
 	}
 
 allocationFailed:
-	bbmcNotifyPacketInterfaceEvent(16, (int)0x80330005);
+	bbmcNotifyPacketInterfaceEvent(16, SCE_BBMC_ERROR_NO_MEMORY);
 	result = 0;
 	goto failed;
 releaseReply:

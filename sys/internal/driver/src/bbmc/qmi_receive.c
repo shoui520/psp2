@@ -1,6 +1,7 @@
 /* QMI receive framing and client delivery. */
 #include "qmi_backend.h"
 #include "bbmc_control.h"
+#include <bbmc/bbmc.h>
 
 extern const int g_qmiControlPacketTypes[3];
 extern const int g_qmiServicePacketTypes[5];
@@ -23,13 +24,13 @@ int qmiReceiveClientPacket(unsigned int channel, const void *packet,
 	int lastResult = 0;
 
 	if (packet == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (length <= 5)
-		return (int)0x80330201;
+		return BBMC_QMI_ERROR_INVALID_PACKET;
 	header.service = control->header.service;
 	if (header.service != 0) {
 		if (length <= 8)
-			return (int)0x80330201;
+			return BBMC_QMI_ERROR_INVALID_PACKET;
 		header.transaction = service->header.transactionLow |
 			(service->header.transactionHigh << 8);
 		message = (const QmiMessageHeader *)service->payload;
@@ -38,7 +39,7 @@ int qmiReceiveClientPacket(unsigned int channel, const void *packet,
 		header.controlClientId = 0;
 	} else {
 		if (length <= 11)
-			return (int)0x80330201;
+			return BBMC_QMI_ERROR_INVALID_PACKET;
 		header.transaction = control->header.transaction;
 		message = (const QmiMessageHeader *)control->payload;
 		header.messageId = message->messageIdLow | (message->messageIdHigh << 8);
@@ -46,7 +47,7 @@ int qmiReceiveClientPacket(unsigned int channel, const void *packet,
 			const QmiControlClientResponse *response = packet;
 
 			if (length <= 23)
-				return (int)0x80330201;
+				return BBMC_QMI_ERROR_INVALID_PACKET;
 			header.controlService = response->client.service;
 			header.controlClientId = response->client.clientId;
 		} else {
@@ -77,11 +78,11 @@ int qmiReceiveClientPacket(unsigned int channel, const void *packet,
 	}
 	if (header.service != 0) {
 		if (header.messageFlags > 4)
-			return (int)0x80330201;
+			return BBMC_QMI_ERROR_INVALID_PACKET;
 		ret = g_qmiServicePacketTypes[header.messageFlags];
 	} else {
 		if (header.messageFlags > 2)
-			return (int)0x80330201;
+			return BBMC_QMI_ERROR_INVALID_PACKET;
 		ret = g_qmiControlPacketTypes[header.messageFlags];
 	}
 	if (ret < 0)
@@ -89,9 +90,9 @@ int qmiReceiveClientPacket(unsigned int channel, const void *packet,
 	if (ret == 1) {
 		if (header.service != 0) {
 			if (length <= 19)
-				return (int)0x80330201;
+				return BBMC_QMI_ERROR_INVALID_PACKET;
 		} else if (length <= 18) {
-			return (int)0x80330201;
+			return BBMC_QMI_ERROR_INVALID_PACKET;
 		}
 	}
 	if (header.clientId != 255) {
@@ -105,15 +106,15 @@ int qmiReceiveClientPacket(unsigned int channel, const void *packet,
 	while (start != 12) {
 		if (header.service != 0) {
 			if (header.messageFlags > 4)
-				return (int)0x80330201;
+				return BBMC_QMI_ERROR_INVALID_PACKET;
 			packetType = g_qmiServicePacketTypes[header.messageFlags];
 		} else {
 			if (header.messageFlags > 2)
-				return (int)0x80330201;
+				return BBMC_QMI_ERROR_INVALID_PACKET;
 			packetType = g_qmiControlPacketTypes[header.messageFlags];
 		}
 		if (packetType < 0)
-			return packetType == (int)0x80330304 ? lastResult : packetType;
+			return packetType == BBMC_QMI_ERROR_CLIENT_MISMATCH ? lastResult : packetType;
 		if (packetType == 2) {
 			for (index = start; index != 12; ++index) {
 				BbcmdProtocolClient *client;
@@ -167,5 +168,5 @@ int qmiReceiveClientPacket(unsigned int channel, const void *packet,
 			return lastResult;
 		start = index + 1;
 	}
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }

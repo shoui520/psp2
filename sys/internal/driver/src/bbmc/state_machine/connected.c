@@ -5,6 +5,7 @@
 #include "../bbmc_message.h"
 #include "../bbmc_netif.h"
 #include "../bbcmd.h"
+#include <bbmc/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 int connectedRequestLowPowerMode(BbmcControl *control);
@@ -277,11 +278,11 @@ int connectedSuspendSelectWork(BbmcControl *control, BbmcMessage *message,
 		result = DisconnectNetwork();
 		if (result >= 0)
 			goto disconnecting;
-		if (result == (int)0x80330507) {
+		if (result == BBMC_NETIF_ERROR_RETRY_OR_DISCONNECT) {
 			*nextStep = 1;
 			return 1;
 		}
-		if (result != (int)0x80330508)
+		if (result != BBMC_NETIF_ERROR_NOT_CONNECTED)
 			goto failed;
 		if (*nextStep != 0)
 			return result;
@@ -464,18 +465,18 @@ static inline int connectedLowPowerSequence(BbmcControl *control,
 		currentState = control->currentState;
 		bbmcLeaveCS(&control->mutex);
 		if (currentState != 7) {
-			result = (int)0x80330006;
+			result = SCE_BBMC_ERROR_INVALID_STATE;
 			goto finish;
 		}
 		result = DisconnectNetwork();
 		if (result < 0) {
-			if (result == (int)0x80330508) {
+			if (result == BBMC_NETIF_ERROR_NOT_CONNECTED) {
 				result = connectedRequestLowPowerMode(control);
 				if (result < 0)
 					goto finish;
 				goto startTimer;
 			}
-			if (result != (int)0x80330507)
+			if (result != BBMC_NETIF_ERROR_RETRY_OR_DISCONNECT)
 				goto finish;
 		}
 		connectedTransitionStep = 1;
@@ -484,7 +485,7 @@ static inline int connectedLowPowerSequence(BbmcControl *control,
 		if (message->command != 57)
 			return 1;
 		if (message->body.commandResult != 0) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			control->transitionStep = 6;
 			goto finish;
 		}
@@ -516,14 +517,14 @@ startTimer:
 			result = message->body.commandResult;
 			if (result >= 0)
 				return 1;
-			if (result != (int)0x8033501a)
+			if (result != BBMC_QMI_ERR_NO_EFFECT)
 				goto finish;
 			result = bbmcSendSimpleMessage(control, 67);
 			goto checkTransition;
 		}
 		if (message->command == 187 &&
 		    message->body.timedOutCommand == 67) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			control->transitionStep = 2;
 			goto finish;
 		}
@@ -537,7 +538,7 @@ startTimer:
 				control->targetState = 7;
 			} else {
 				bbmcNotifyFeatureEvent(control, 0, 1);
-				result = (int)0x80330001;
+				result = SCE_BBMC_ERROR_FATAL;
 			}
 			goto finish;
 		}
@@ -578,7 +579,7 @@ startTimer:
 			return 1;
 		/* Both completions reach the failure cleanup. */
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 
@@ -728,7 +729,7 @@ int stmConnected_Activated(BbmcControl *control, BbmcMessage *message)
 		result = control->flags & 2;
 		goto finish;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 	if (control->pendingPacketRequest == 0) {
@@ -847,18 +848,18 @@ int suspendGotoLPM(BbmcControl *control, BbmcMessage *message)
 		currentState = control->currentState;
 		bbmcLeaveCS(&control->mutex);
 		if (currentState != 7) {
-			result = (int)0x80330006;
+			result = SCE_BBMC_ERROR_INVALID_STATE;
 			goto finish;
 		}
 		result = DisconnectNetwork();
 		if (result < 0) {
-			if (result == (int)0x80330508) {
+			if (result == BBMC_NETIF_ERROR_NOT_CONNECTED) {
 				result = connectedRequestLowPowerMode(control);
 				if (result < 0)
 					goto finish;
 				goto startTimer;
 			}
-			if (result != (int)0x80330507)
+			if (result != BBMC_NETIF_ERROR_RETRY_OR_DISCONNECT)
 				goto finish;
 		}
 		connectedTransitionStep = 1;
@@ -867,7 +868,7 @@ int suspendGotoLPM(BbmcControl *control, BbmcMessage *message)
 		if (message->command != 57)
 			goto waiting;
 		if (message->body.commandResult != 0) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			control->transitionStep = 6;
 			goto finish;
 		}
@@ -899,14 +900,14 @@ startTimer:
 			result = message->body.commandResult;
 			if (result >= 0)
 				goto waiting;
-			if (result != (int)0x8033501a)
+			if (result != BBMC_QMI_ERR_NO_EFFECT)
 				goto finish;
 			result = bbmcSendSimpleMessage(control, 67);
 			goto checkTransition;
 		}
 		if (message->command == 187 &&
 		    message->body.timedOutCommand == 67) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			control->transitionStep = 2;
 			goto finish;
 		}
@@ -919,7 +920,7 @@ startTimer:
 			if (reply == 3) {
 				control->targetState = 7;
 			} else {
-				result = (int)0x80330001;
+				result = SCE_BBMC_ERROR_FATAL;
 				bbmcNotifyFeatureEvent(control, 0, 1);
 			}
 			goto finish;
@@ -961,7 +962,7 @@ startTimer:
 			goto waiting;
 		/* Both completions reach the original failure cleanup. */
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 

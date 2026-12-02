@@ -3,6 +3,7 @@
 #include <threadmgr/threadmgr.h>
 #include "qmi_network_operations.h"
 #include "bbmc_memory.h"
+#include <bbmc/bbmc.h>
 
 /* Each optional parameter is appended directly to the client's wire packet. */
 #define APPEND_BYTE(parameterType, parameterValue) do { \
@@ -39,12 +40,12 @@ int bbcmdStartNetwork(BbcmdRequest *request)
 	int result;
 
 	if (request == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (request->command != 25)
-		return 0x80330101;
+		return BBMC_QMI_ERROR_INVALID_COMMAND;
 	channel = request->channel;
 	if (channel > 1)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	node = request->node;
 	control = node->control;
 	bit = 1U << node->index;
@@ -72,7 +73,7 @@ int bbcmdStartNetwork(BbcmdRequest *request)
 	bbcmdLockMutex(&control->mutex);
 	client = binding->client;
 	if (client == NULL) {
-		result = 0x80330305;
+		result = BBMC_QMI_ERROR_CLIENT_UNBOUND;
 		goto failed;
 	}
 	switch (request->state) {
@@ -144,12 +145,12 @@ int bbcmdStartNetwork(BbcmdRequest *request)
 			}
 			destination = binding->client;
 			if (destination->service != 1) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto failed;
 			}
 			length = destination->request.length;
 			if (size + length + 4 > sizeof(destination->request.data)) {
-				result = 0x80330009;
+				result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 				goto failed;
 			}
 			message = (QmiMessageHeader *)(destination->request.data + length);
@@ -164,7 +165,7 @@ int bbcmdStartNetwork(BbcmdRequest *request)
 			}
 		} else {
 			if (client->service != 1) {
-				result = 0x80330002;
+				result = SCE_BBMC_ERROR_INVALID_PARAM;
 				goto failed;
 			}
 			message = (QmiMessageHeader *)client->request.data;
@@ -205,12 +206,12 @@ int bbcmdStartNetwork(BbcmdRequest *request)
 			size = cursor - parameters;
 		}
 		if (client->service != 1) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		length = client->request.length;
 		if (size + length + 4 > sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto failed;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -232,7 +233,7 @@ int bbcmdStartNetwork(BbcmdRequest *request)
 		goto unlock;
 	}
 	case 1:
-		if (request->result == (int)0x80330306) {
+		if (request->result == BBMC_QMI_ERROR_TIMEOUT) {
 			request->state = 5;
 		} else {
 			result = bbcmdReadNetworkStartResponse(request, client);
@@ -274,12 +275,12 @@ int bbcmdStartNetwork(BbcmdRequest *request)
 		destination = binding->client;
 		client->request.length = (SceUInt16)bits;
 		if (destination->service != 1) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		length = destination->request.length;
 		if (length + 11 > sizeof(destination->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto failed;
 		}
 		message = (QmiMessageHeader *)(destination->request.data + length);
@@ -292,12 +293,12 @@ int bbcmdStartNetwork(BbcmdRequest *request)
 		client = binding->client;
 		destination->request.length += 7;
 		if (client->service != 1) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		length = client->request.length;
 		if (length + 4 > sizeof(client->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto failed;
 		}
 		message = (QmiMessageHeader *)(client->request.data + length);
@@ -351,12 +352,12 @@ int bbcmdStartNetwork(BbcmdRequest *request)
 		parameter->value[1] = binding->client->transaction >> 8;
 		destination = binding->client;
 		if (destination->service != 1) {
-			result = 0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto failed;
 		}
 		length = destination->request.length;
 		if (length + 9 > sizeof(destination->request.data)) {
-			result = 0x80330009;
+			result = SCE_BBMC_ERROR_BUFFER_TOO_SMALL;
 			goto failed;
 		}
 		message = (QmiMessageHeader *)(destination->request.data + length);
@@ -381,8 +382,8 @@ int bbcmdStartNetwork(BbcmdRequest *request)
 		result = request->result;
 		request->state = 0;
 		if (result < 0) {
-			if (result == (int)0x80335004) {
-				result = 0x80330306;
+			if (result == BBMC_QMI_ERR_ABORTED) {
+				result = BBMC_QMI_ERROR_TIMEOUT;
 				request->result = result;
 			}
 			node = request->node;
@@ -400,7 +401,7 @@ int bbcmdStartNetwork(BbcmdRequest *request)
 			bit = 1U << node->index;
 			cancelMask = control->cancelMask;
 			if ((bit & cancelMask) == 0) {
-				request->result = 0x80335004;
+				request->result = BBMC_QMI_ERR_ABORTED;
 				result = 0;
 				completedCommand = 25;
 				goto unlockCompletion;
@@ -412,7 +413,7 @@ int bbcmdStartNetwork(BbcmdRequest *request)
 		goto unlockCompletion;
 	}
 	default:
-		result = 0x80330102;
+		result = BBMC_QMI_ERROR_UNEXPECTED_STATE;
 		goto failed;
 	}
 

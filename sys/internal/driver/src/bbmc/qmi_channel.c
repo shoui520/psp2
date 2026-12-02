@@ -1,5 +1,6 @@
 /* Protocol-driver channel transitions. */
 #include "qmi_backend.h"
+#include <bbmc/bbmc.h>
 
 /* name unknown: open the device and initialize its protocol client. */
 int qmiConnectTransport(unsigned int channel)
@@ -31,7 +32,7 @@ int qmiStartProtocolChannel(unsigned int channel,
 	int ret;
 
 	if ((SceUInt32)g_qmiBackendControl->channelState[channel] + 1 > 1)
-		return (int)0x8033000c;
+		return SCE_BBMC_ERROR_UPDATER_STATE;
 	ret = qmiActivateDeviceChannel(channel, completed, request);
 	g_qmiBackendControl->channelState[channel] = ret >= 0 ? 1 : -1;
 	if (channel == 0)
@@ -46,7 +47,7 @@ int qmiStopProtocolChannel(unsigned int channel,
 	int ret;
 
 	if (g_qmiBackendControl->channelState[channel] != 1)
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	ret = qmiDeactivateDeviceChannel(channel, completed, request);
 	if (ret < 0) {
 		g_qmiBackendControl->channelState[channel] = -1;
@@ -63,7 +64,7 @@ int qmiPauseProtocolChannel(unsigned int channel,
 	int ret;
 
 	if (g_qmiBackendControl->channelState[channel] != 1)
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	ret = qmiSuspendDeviceChannel(channel, forwardedValue1, forwardedValue2);
 	g_qmiBackendControl->channelState[channel] = ret >= 0 ? 2 : -1;
 	return ret;
@@ -76,7 +77,7 @@ int qmiResumeProtocolChannel(unsigned int channel,
 	int ret;
 
 	if (g_qmiBackendControl->channelState[channel] != 2)
-		return (int)0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	ret = qmiResumeDeviceChannel(channel, forwardedValue1, forwardedValue2);
 	g_qmiBackendControl->channelState[channel] = ret >= 0 ? 1 : -1;
 	return ret;

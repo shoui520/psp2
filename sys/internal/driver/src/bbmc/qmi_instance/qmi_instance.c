@@ -3,6 +3,7 @@
 #include <threadmgr/threadmgr.h>
 #include <sysmem/debug.h>
 #include "../qmi_backend.h"
+#include <bbmc/bbmc.h>
 
 /* name unknown: allocate the protocol-driver synchronization resources. */
 int qmiCreateBackend(void)
@@ -126,7 +127,7 @@ int qmiGetClientInstance_internal(BbcmdProtocolClient *client)
 		if (++index == 10) {
 			qmiUnlockBackend(1, locked);
 			SCE_DBG_ASSERT(0, 51);
-			return (int)0x80330303;
+			return BBMC_QMI_ERROR_NO_CLIENT;
 		}
 	}
 	qmiUnlockBackend(1, locked);
@@ -191,7 +192,7 @@ int qmiReleaseClientInstanceInternal(BbcmdProtocolClient *client)
 		}
 	} while (index != 12);
 	qmiUnlockBackend(1, locked);
-	return (int)0x80330303;
+	return BBMC_QMI_ERROR_NO_CLIENT;
 }
 
 /* name unknown: discard non-control clients and reset each transmit header. */
@@ -232,7 +233,7 @@ int qmiLookupClientInstance(unsigned int channel, unsigned int service,
 	int locked;
 
 	if (channel > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	selected = qmiClassifyService(service);
 	if (selected < 0)
 		return selected;
@@ -286,7 +287,7 @@ int qmiFindActiveClientInstance(unsigned int clientId, unsigned int service,
 		    instance->client->channel == channel)
 			goto out;
 	}
-	index = (int)0x80330303;
+	index = BBMC_QMI_ERROR_NO_CLIENT;
 out:
 	qmiUnlockBackend(1, locked);
 	return index;
@@ -325,7 +326,7 @@ int qmiInitializeControlClient(unsigned int channel)
 		instance->state = 2;
 		instance->waitMode = 2;
 	} else {
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	client->service = 0;
 	client->callback = NULL;
@@ -356,6 +357,6 @@ void qmiClientRequestTimedOut(void *arg)
 
 		instance->retryTimer = 0;
 		instance->event = 3;
-		qmiCompleteClientInstance(instance, service, 1, (int)0x80330306);
+		qmiCompleteClientInstance(instance, service, 1, BBMC_QMI_ERROR_TIMEOUT);
 	}
 }

@@ -4,6 +4,7 @@
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
+#include <bbmc/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 int (*seqSuspendSelectHandler(int currentState, int targetState))(BbmcControl *,
@@ -74,7 +75,7 @@ static inline int lowPowerConnectSequence(BbmcControl *control,
 		state = control->currentState;
 		bbmcLeaveCS(&control->mutex);
 		if (state != 6) {
-			result = (int)0x80330006;
+			result = SCE_BBMC_ERROR_INVALID_STATE;
 			goto cleanup;
 		}
 		input[0].value = 0;
@@ -116,7 +117,7 @@ static inline int lowPowerConnectSequence(BbmcControl *control,
 			result = message->body.commandResult;
 			if (result >= 0)
 				return 1;
-			if (result != (int)0x8033501a)
+			if (result != BBMC_QMI_ERR_NO_EFFECT)
 				goto cleanup;
 			result = bbmcSendSimpleMessage(control, 67);
 			goto checkStep;
@@ -124,7 +125,7 @@ static inline int lowPowerConnectSequence(BbmcControl *control,
 			if (message->body.timedOutCommand != 67)
 				return 1;
 			control->transitionStep = step;
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto cleanup;
 		default:
 			return 1;
@@ -133,7 +134,7 @@ static inline int lowPowerConnectSequence(BbmcControl *control,
 		if (message->command != 23)
 			return 1;
 		if (message->body.sysconReplyHalfword != 4) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			bbmcNotifyFeatureEvent(control, 0, 1);
 			goto cleanup;
 		}
@@ -154,7 +155,7 @@ static inline int lowPowerConnectSequence(BbmcControl *control,
 		bbmcLeaveCS(&control->mutex);
 		goto cleanup;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto cleanup;
 	}
 
@@ -225,7 +226,7 @@ int stmLowPowerMode_Activated(BbmcControl *control, BbmcMessage *message)
 		result = bbmcSendSimpleMessage(control, 22);
 	} else {
 		if (lowPowerModeStep != 0) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto finish;
 		}
 		control->currentState = 5;
@@ -410,7 +411,7 @@ int suspendGotoConnected(BbmcControl *control, BbmcMessage *message)
 		state = control->currentState;
 		bbmcLeaveCS(&control->mutex);
 		if (state != 6) {
-			result = (int)0x80330006;
+			result = SCE_BBMC_ERROR_INVALID_STATE;
 			goto cleanup;
 		}
 		input[0].value = 0;
@@ -452,7 +453,7 @@ int suspendGotoConnected(BbmcControl *control, BbmcMessage *message)
 			result = message->body.commandResult;
 			if (result >= 0)
 				return 1;
-			if (result != (int)0x8033501a)
+			if (result != BBMC_QMI_ERR_NO_EFFECT)
 				goto cleanup;
 			result = bbmcSendSimpleMessage(control, 67);
 			goto checkStep;
@@ -460,7 +461,7 @@ int suspendGotoConnected(BbmcControl *control, BbmcMessage *message)
 			if (message->body.timedOutCommand != 67)
 				return 1;
 			control->transitionStep = step;
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto cleanup;
 		default:
 			return 1;
@@ -469,7 +470,7 @@ int suspendGotoConnected(BbmcControl *control, BbmcMessage *message)
 		if (message->command != 23)
 			return 1;
 		if (message->body.sysconReplyHalfword != 4) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			bbmcNotifyFeatureEvent(control, 0, 1);
 			goto cleanup;
 		}
@@ -490,7 +491,7 @@ int suspendGotoConnected(BbmcControl *control, BbmcMessage *message)
 		bbmcLeaveCS(&control->mutex);
 		goto cleanup;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto cleanup;
 	}
 

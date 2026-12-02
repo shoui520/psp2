@@ -6,6 +6,7 @@
 #include "../bbmc_control.h"
 #include "../bbmc_message.h"
 #include "../bbcmd.h"
+#include <bbmc/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 int (*seqSuspendSelectHandler(int currentState, int targetState))(BbmcControl *,
@@ -107,7 +108,7 @@ int stmActivated_LowPowerMode(BbmcControl *control, BbmcMessage *message)
 		if (message->command != 72)
 			return 1;
 		if (message->body.commandResult != 0 &&
-		    message->body.commandResult != (int)0x8033501a) {
+		    message->body.commandResult != BBMC_QMI_ERR_NO_EFFECT) {
 			control->transitionStep = 1;
 			result = message->body.commandResult;
 			goto finish;
@@ -126,7 +127,7 @@ int stmActivated_LowPowerMode(BbmcControl *control, BbmcMessage *message)
 			return 1;
 		reply = message->body.sysconReplyHalfword;
 		if (reply != 0) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto finish;
 		}
 		bbmcEnterCS(&control->mutex);
@@ -139,7 +140,7 @@ int stmActivated_LowPowerMode(BbmcControl *control, BbmcMessage *message)
 			result = bbmcSendSimpleMessage(control, 42);
 		goto finish;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 waiting:
@@ -209,14 +210,14 @@ int stmActivated_Connected(BbmcControl *control, BbmcMessage *message)
 			result = message->body.commandResult;
 			if (result >= 0)
 				return 1;
-			if (result != (int)0x8033501a)
+			if (result != BBMC_QMI_ERR_NO_EFFECT)
 				goto finish;
 			result = bbmcSendSimpleMessage(control, 67);
 			goto waiting;
 		case 187:
 			if (message->body.timedOutCommand != 67)
 				return 1;
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			control->transitionStep = 2;
 			goto finish;
 		default:
@@ -226,7 +227,7 @@ int stmActivated_Connected(BbmcControl *control, BbmcMessage *message)
 		if (message->command != 23)
 			return 1;
 		if (message->body.sysconReplyHalfword != 4) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto finish;
 		}
 		bbmcEnterCS(&control->mutex);
@@ -247,7 +248,7 @@ int stmActivated_Connected(BbmcControl *control, BbmcMessage *message)
 	case 1:
 	default:
 		if (activatedTransitionStep != 0) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto finish;
 		}
 		return 1;
@@ -276,7 +277,7 @@ int stmActivated_Authorized(BbmcControl *control, BbmcMessage *message)
 	}
 	result = activatedTransitionStep;
 	if (result != 0)
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 	else
 		control->currentState = 3;
 finish:
@@ -429,14 +430,14 @@ int suspendDuringFromActivatedToConnected(BbmcControl *control, BbmcMessage *mes
 			result = message->body.commandResult;
 			if (result >= 0)
 				return 1;
-			if (result != (int)0x8033501a)
+			if (result != BBMC_QMI_ERR_NO_EFFECT)
 				goto finish;
 			result = bbmcSendSimpleMessage(control, 67);
 			goto waiting;
 		case 187:
 			if (message->body.timedOutCommand != 67)
 				return 1;
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			control->transitionStep = activatedTransitionStep;
 			goto finish;
 		default:
@@ -446,7 +447,7 @@ int suspendDuringFromActivatedToConnected(BbmcControl *control, BbmcMessage *mes
 		if (message->command != 23)
 			return 1;
 		if (message->body.sysconReplyHalfword != 4) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto finish;
 		}
 		result = 0;
@@ -464,7 +465,7 @@ int suspendDuringFromActivatedToConnected(BbmcControl *control, BbmcMessage *mes
 		result = bbmcSendSimpleMessage(control, 42);
 		goto waiting;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 waiting:
@@ -508,7 +509,7 @@ int suspendDuringFromActivatedToLowPowerMode(BbmcControl *control, BbmcMessage *
 		if (message->command != 72)
 			return 1;
 		if (message->body.commandResult != 0 &&
-		    message->body.commandResult != (int)0x8033501a) {
+		    message->body.commandResult != BBMC_QMI_ERR_NO_EFFECT) {
 			control->transitionStep = activatedTransitionStep;
 			result = message->body.commandResult;
 			goto finish;
@@ -527,7 +528,7 @@ int suspendDuringFromActivatedToLowPowerMode(BbmcControl *control, BbmcMessage *
 			return 1;
 		reply = message->body.sysconReplyHalfword;
 		if (reply != 0) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto finish;
 		}
 		bbmcEnterCS(&control->mutex);
@@ -540,7 +541,7 @@ int suspendDuringFromActivatedToLowPowerMode(BbmcControl *control, BbmcMessage *
 			result = bbmcSendSimpleMessage(control, 42);
 		goto finish;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 waiting:

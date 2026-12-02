@@ -14,6 +14,8 @@
 #include "../usb_device.h"
 #include "../qmi_usb.h"
 #include <threadmgr/threadmgr.h>
+#include <bbmc/bbmc.h>
+#include <net_ps/netdrv.h>
 
 extern int bbmcInitializeFastMutex(struct ThreadmgrFastMutex *mutex,
 	const char *name, int attr, void *opt)
@@ -253,7 +255,7 @@ static inline __attribute__((always_inline)) int PrepareTxPacket(
 		if (control->transmitBuffers[1].pending != 0) {
 			driver->txErrors++;
 			driver->releaseTx(driver, packet);
-			return 0x80418002;
+			return SCE_NET_DRV_ERROR_TX_BUSY;
 		}
 		index = 1;
 	}
@@ -346,7 +348,7 @@ consumed:
 	driver->txPackets++;
 	driver->releaseTx(driver, packet);
 	transmit->pending = 0;
-	return 0x80418002;
+	return SCE_NET_DRV_ERROR_TX_BUSY;
 }
 
 /* name unknown: release a USB transmit slot and drain the next queued packet. */
@@ -403,12 +405,12 @@ int GetCommRate(struct NetDriver *driver, unsigned int command,
 
 	sceKernelAtomicAddAndGet32((SceInt32 *)&interface->activeCalls, 1);
 	if (command == 0x40800002) {
-		result = (int)0x8041810c;
+		result = SCE_NET_DRV_ERROR_INVALID_SIZE;
 	} else if (command <= 0x40800002) {
 		if (command != 0x40800001) {
-			result = (int)0x80418006;
+			result = SCE_NET_DRV_ERROR_NOT_SUPPORTED;
 		} else if (size != 16) {
-			result = (int)0x8041810c;
+			result = SCE_NET_DRV_ERROR_INVALID_SIZE;
 		} else {
 			manager = bbmcGetControl();
 			message = msgAllocMsgPacket(manager, 111);
@@ -423,7 +425,7 @@ int GetCommRate(struct NetDriver *driver, unsigned int command,
 					(SceUInt32 *)&argument[1];
 				result = msgSendMsgPacket(manager, message);
 			} else {
-				result = (int)0x80330005;
+				result = SCE_BBMC_ERROR_NO_MEMORY;
 #if FW_DEBUG
 				sceKernelAssert(0, &dbg_GetCommRate_L1053,
 					__builtin_return_address(0));
@@ -432,11 +434,11 @@ int GetCommRate(struct NetDriver *driver, unsigned int command,
 		}
 	} else if (command == 0x40800003) {
 		result = size == 4 ? bbmcGetPacketInterfaceLinkState(interface, argument) :
-			(int)0x8041810c;
+			SCE_NET_DRV_ERROR_INVALID_SIZE;
 	} else if (command != 0x50800001) {
-		result = (int)0x80418006;
+		result = SCE_NET_DRV_ERROR_NOT_SUPPORTED;
 	} else if (manager->connectPending != 0) {
-		result = (int)0x80330506;
+		result = BBMC_NETIF_ERROR_ALREADY_CONNECTED;
 	} else {
 		manager = bbmcGetControl();
 		bbmcEnterCS(&manager->mutex);
@@ -446,9 +448,9 @@ int GetCommRate(struct NetDriver *driver, unsigned int command,
 		if (startBusy != 0) {
 			bbmcEnterCS(&manager->mutex);
 			if (manager->networkRetryPending != 0) {
-				result = (int)0x80330507;
+				result = BBMC_NETIF_ERROR_RETRY_OR_DISCONNECT;
 			} else if (manager->deferredNetworkStart != 0) {
-				result = (int)0x80330508;
+				result = BBMC_NETIF_ERROR_NOT_CONNECTED;
 				bbmcSendSimpleMessage(manager, 107);
 			} else {
 				manager->networkRetryPending = 1;
@@ -456,15 +458,15 @@ int GetCommRate(struct NetDriver *driver, unsigned int command,
 			}
 			bbmcLeaveCS(&manager->mutex);
 		} else if (packetRequest == 0) {
-			result = (int)0x80330508;
+			result = BBMC_NETIF_ERROR_NOT_CONNECTED;
 		} else {
 			bbmcEnterCS(&manager->mutex);
 			bbmcLockFastMutex(&interface->flagMutex);
 			if (interface->disconnectPending != 0) {
-				result = (int)0x80330507;
+				result = BBMC_NETIF_ERROR_RETRY_OR_DISCONNECT;
 			} else if (manager->networkStarted == 0 &&
 				   manager->clientOnline == 0 && manager->clientInitialized == 0) {
-				result = (int)0x80330508;
+				result = BBMC_NETIF_ERROR_NOT_CONNECTED;
 			} else {
 				interface->disconnectPending = 1;
 				message = msgAllocMsgPacket(manager, 104);
@@ -475,7 +477,7 @@ int GetCommRate(struct NetDriver *driver, unsigned int command,
 					if (result < 0)
 						manager->reservedOperation = 0;
 				} else {
-					result = (int)0x80330005;
+					result = SCE_BBMC_ERROR_NO_MEMORY;
 #if FW_DEBUG
 					sceKernelAssert(0, &dbg_DisconnectNetwork_L1005,
 						__builtin_return_address(0));
@@ -499,7 +501,7 @@ int bbmcKickNetworkTransmit(struct NetDriver *driver, int argument)
 	bbmcLockFastMutex(&control->transmitMutex);
 	if (control->transmitBuffers[0].pending != 0 &&
 	    control->transmitBuffers[1].pending != 0) {
-		result = 0x80418002;
+		result = SCE_NET_DRV_ERROR_TX_BUSY;
 	} else {
 		packet = control->driver.dequeueTx(&control->driver);
 		result = 0;
@@ -553,7 +555,7 @@ int bbmcInitializeUsbPacketInterface(void)
 			if (control->receiveBuffers[i].data != NULL)
 				bbmcFree(control->receiveBuffers[i].data);
 		}
-		return 0x80330001;
+		return SCE_BBMC_ERROR_FATAL;
 	}
 	result = bbmcInitializeFastMutex(&control->transmitMutex,
 		"SceBbmcPktIfTxDescLock", 0, NULL);
@@ -614,7 +616,7 @@ int bbmcRegisterNetworkInterface(void)
 	BbmcPacketInterface *control = g_bbmcPacketInterface;
 
 	if (control == NULL)
-		return 0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	control->driver.multicast = bbmcSetNetworkMulticast;
 	control->driver.control = GetCommRate;
 	control->driver.stop = bbmcStopNetworkInterface;
@@ -640,7 +642,7 @@ int bbmcUnregisterNetworkInterface(void)
 	int i;
 
 	if (control == NULL)
-		return 0x80330006;
+		return SCE_BBMC_ERROR_INVALID_STATE;
 	for (i = 3000; i != 0; --i) {
 		if (control->activeCalls == 0)
 			break;
@@ -754,7 +756,7 @@ int bbmcNotifyPacketInterfaceEvent(unsigned int events, int status)
 		} else if (control->operationBusy != 0) {
 			high |= 16;
 			control->operationBusy = 0;
-			status = (int)0x80330509;
+			status = BBMC_NETIF_ERROR_ABORTED;
 			statusValid = 1;
 		} else {
 			low |= 2;
@@ -780,7 +782,7 @@ int bbmcNotifyPacketInterfaceEvent(unsigned int events, int status)
 		if (control->connectPending != 0) {
 			control->connectPending = 0;
 			interface->linkOpen = 1;
-			if (status == (int)0x80330505 && control->reservedOperation == 0)
+			if (status == BBMC_NETIF_ERROR_CONNECT_FAILED && control->reservedOperation == 0)
 				bbmcNotifyFeatureEvent(control, 5, 0x20);
 		}
 		bbmcLeaveCS(&control->mutex);
@@ -811,7 +813,7 @@ int bbmcCloseNetworkLink(struct NetDriver *driver, int argument)
 	int result;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelAtomicAddAndGet32((SceInt32 *)&interface->activeCalls, 1);
 	bbmcEnterCS(&control->mutex);
 	control->closeNetworkLinkInProgress = 1;
@@ -821,8 +823,8 @@ int bbmcCloseNetworkLink(struct NetDriver *driver, int argument)
 		result = 0;
 		bbmcNotifyPacketInterfaceEvent(2, 0);
 	} else {
-		result = 0x80330508;
-		bbmcNotifyPacketInterfaceEvent(16, 0x80330508);
+		result = BBMC_NETIF_ERROR_NOT_CONNECTED;
+		bbmcNotifyPacketInterfaceEvent(16, BBMC_NETIF_ERROR_NOT_CONNECTED);
 	}
 	bbmcUnlockFastMutex(&interface->flagMutex);
 	control->closeNetworkLinkInProgress = 0;
@@ -871,13 +873,13 @@ int ConnectNetwork(struct NetDriver *driver, int argument)
 	int result;
 
 	if (control == NULL)
-		return 0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelAtomicAddAndGet32((SceInt32 *)&interface->activeCalls, 1);
 	bbmcEnterCS(&control->mutex);
 	bbmcLockFastMutex(&interface->flagMutex);
 	if (control->connectPending != 0 || interface->linkOpen != 0) {
-		result = 0x80330506;
-		bbmcNotifyPacketInterfaceEvent(16, 0x80330506);
+		result = BBMC_NETIF_ERROR_ALREADY_CONNECTED;
+		bbmcNotifyPacketInterfaceEvent(16, BBMC_NETIF_ERROR_ALREADY_CONNECTED);
 		goto out;
 	}
 	control->connectPending = 1;
@@ -895,21 +897,21 @@ int ConnectNetwork(struct NetDriver *driver, int argument)
 	powerTransitionBusy = current->powerTransitionBusy;
 	bbmcLeaveCS(&current->mutex);
 	if ((suspendState & ~4U) != 0) {
-		status = 0x8033000A;
+		status = SCE_BBMC_ERROR_SUSPENDING;
 	} else if ((current->powerEventActive != 0 || current->recentPowerEvent == 0) &&
 		   (powerTransitionBusy != 0 || currentState != 7)) {
-		status = 0x80330501;
+		status = BBMC_NETIF_ERROR_NOT_READY;
 	} else if (current->powerPolicy == 0 && currentState == 6) {
-		status = 0x80330501;
+		status = BBMC_NETIF_ERROR_NOT_READY;
 	} else if (current->normalizedControlState != 0) {
-		status = 0x80330502;
+		status = BBMC_NETIF_ERROR_POWER_EVENT;
 	} else if (scanState != 0) {
-		status = 0x8033000D;
+		status = SCE_BBMC_ERROR_SCAN_IN_PROGRESS;
 	} else {
 		bbmcEnterCS(&current->mutex);
 		if (current->pendingPacketRequest != 0 && interface->disconnectPending == 0) {
 			bbmcLeaveCS(&current->mutex);
-			status = 0x80330504;
+			status = BBMC_NETIF_ERROR_CONNECT_PENDING;
 		} else {
 			current->pendingPacketRequest = 1;
 			bbmcLeaveCS(&current->mutex);
@@ -919,7 +921,7 @@ int ConnectNetwork(struct NetDriver *driver, int argument)
 				sceKernelAssert(0, &dbg_ConnectNetwork_L910,
 						__builtin_return_address(0));
 #endif
-				status = 0x80330005;
+				status = SCE_BBMC_ERROR_NO_MEMORY;
 			} else {
 				message->body.networkStart.networkHandle =
 					&interface->networkHandle;
@@ -952,7 +954,7 @@ int bbmcStartUsbSerialDevice(int argumentSize, void *arguments, void *context)
 	int result;
 
 	if (!device) {
-		result = 0x80330003;
+		result = SCE_BBMC_ERROR_ALREADY_OFF;
 		goto failed;
 	}
 	__builtin_memset(&option, 0, sizeof(option));
@@ -1085,10 +1087,10 @@ int DisconnectNetwork(void)
 		bbmcEnterCS(&control->mutex);
 		if (control->networkRetryPending != 0) {
 			bbmcLeaveCS(&control->mutex);
-			return 0x80330507;
+			return BBMC_NETIF_ERROR_RETRY_OR_DISCONNECT;
 		}
 		if (control->deferredNetworkStart != 0) {
-			result = 0x80330508;
+			result = BBMC_NETIF_ERROR_NOT_CONNECTED;
 			bbmcSendSimpleMessage(control, 107);
 		} else {
 			control->networkRetryPending = 1;
@@ -1098,17 +1100,17 @@ int DisconnectNetwork(void)
 		return result;
 	}
 	if (packetRequest == 0)
-		return 0x80330508;
+		return BBMC_NETIF_ERROR_NOT_CONNECTED;
 	bbmcEnterCS(&control->mutex);
 	bbmcLockFastMutex(&interface->flagMutex);
 	if (interface->disconnectPending != 0) {
-		result = 0x80330507;
+		result = BBMC_NETIF_ERROR_RETRY_OR_DISCONNECT;
 	} else if (control->networkStarted != 0 || control->clientOnline != 0 ||
 		   control->clientInitialized != 0) {
 		interface->disconnectPending = 1;
 		message = msgAllocMsgPacket(control, 104);
 		if (message == NULL) {
-			result = 0x80330005;
+			result = SCE_BBMC_ERROR_NO_MEMORY;
 #if FW_DEBUG
 			sceKernelAssert(0, &dbg_DisconnectNetwork_L1005,
 					__builtin_return_address(0));
@@ -1121,7 +1123,7 @@ int DisconnectNetwork(void)
 				control->reservedOperation = 0;
 		}
 	} else {
-		result = 0x80330508;
+		result = BBMC_NETIF_ERROR_NOT_CONNECTED;
 	}
 	bbmcUnlockFastMutex(&interface->flagMutex);
 	bbmcLeaveCS(&control->mutex);

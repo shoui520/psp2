@@ -3,6 +3,7 @@
 #include <threadmgr/threadmgr.h>
 #include <string.h>
 #include "usb_serial.h"
+#include <bbmc/bbmc.h>
 
 BbmcUsbSerialHost *g_usbSerialHost;
 BbmcUsbSerialHost g_usbSerialHostStorage;
@@ -151,7 +152,7 @@ int bbmcDetachUsbQcom(int deviceId)
 
 				pipe->head = next;
 				if (completed != NULL)
-					completed(channel->kind, request, (int)0x80332206);
+					completed(channel->kind, request, BBMC_USB_HOST_ERROR_CANCELLED);
 				request = next;
 			}
 			sceKernelSpinlockLowUnlock(&pipe->lock);
@@ -234,16 +235,16 @@ int bbmcCloseUsbSerialInterface(unsigned int index, int channelId)
 	int ret;
 
 	if (g_usbSerialHost == NULL)
-		return (int)0x80332201;
+		return BBMC_USB_HOST_ERROR_NOT_INITIALIZED;
 	if (g_usbSerialHost->attached[index] == 0)
-		return (int)0x80332203;
+		return BBMC_USB_HOST_ERROR_NOT_ATTACHED;
 	sceKernelSpinlockLowLock(&g_usbSerialHost->lock);
 	if (g_usbSerialChannels[0].kind == channelId)
 		channel = &g_usbSerialChannels[0];
 	else if (g_usbSerialChannels[1].kind == channelId)
 		channel = &g_usbSerialChannels[1];
 	else {
-		ret = (int)0x80332204;
+		ret = BBMC_USB_HOST_ERROR_CHANNEL_BUSY;
 		goto out;
 	}
 	if ((unsigned int)(channel->kind - 1) <= 3) {
@@ -262,7 +263,7 @@ int bbmcCloseUsbSerialInterface(unsigned int index, int channelId)
 
 					pipe->head = next;
 					if (completed != NULL)
-						completed(channel->kind, request, (int)0x80332206);
+						completed(channel->kind, request, BBMC_USB_HOST_ERROR_CANCELLED);
 					request = next;
 				}
 				sceKernelSpinlockLowUnlock(&pipe->lock);
@@ -551,7 +552,7 @@ int bbmcDetachUsbQedl(int deviceId)
 
 				pipe->head = next;
 				if (completed != NULL)
-					completed(channel->kind, request, (int)0x80332206);
+					completed(channel->kind, request, BBMC_USB_HOST_ERROR_CANCELLED);
 				request = next;
 			}
 			sceKernelSpinlockLowUnlock(&pipe->lock);
@@ -599,7 +600,7 @@ int bbmcDetachUsbQdl(int deviceId)
 
 				pipe->head = next;
 				if (completed != NULL)
-					completed(channel->kind, request, (int)0x80332206);
+					completed(channel->kind, request, BBMC_USB_HOST_ERROR_CANCELLED);
 				request = next;
 			}
 			sceKernelSpinlockLowUnlock(&pipe->lock);
@@ -647,7 +648,7 @@ int bbmcDetachUsbQmodem(int deviceId)
 
 				pipe->head = next;
 				if (completed != NULL)
-					completed(channel->kind, request, (int)0x80332206);
+					completed(channel->kind, request, BBMC_USB_HOST_ERROR_CANCELLED);
 				request = next;
 			}
 			sceKernelSpinlockLowUnlock(&pipe->lock);
@@ -718,13 +719,13 @@ int bbmcPollUsbSerialHost(SceUInt32 *events)
 	int ret;
 
 	if (g_usbSerialHost == NULL)
-		return (int)0x80332201;
+		return BBMC_USB_HOST_ERROR_NOT_INITIALIZED;
 	if (events == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	ret = sceKernelPollEventFlag(g_usbSerialHost->event, ~0u, 1, events);
 	if ((*events & 0x80000000u) != 0) {
 		*events &= ~0x80000000u;
-		return (int)0x80332202;
+		return BBMC_USB_HOST_ERROR_DISCONNECTED;
 	}
 	return ret;
 }
@@ -735,14 +736,14 @@ int bbmcWaitUsbSerialHost(SceUInt32 events, SceUInt8 waitMode, SceUInt *timeout)
 	int ret;
 
 	if (g_usbSerialHost == NULL)
-		return (int)0x80332201;
+		return BBMC_USB_HOST_ERROR_NOT_INITIALIZED;
 	if ((waitMode & 1) != 0)
 		events |= 0x80000000u;
 	ret = sceKernelWaitEventFlag(g_usbSerialHost->event, events, waitMode & 1,
 		&received, timeout);
 	ret &= ~((SceInt32)received >> 31);
 	if ((SceInt32)received < 0)
-		ret = (int)0x80332202;
+		ret = BBMC_USB_HOST_ERROR_DISCONNECTED;
 	return ret;
 }
 
@@ -753,10 +754,10 @@ int bbmcRegisterUsbSerialState(void (*callback)(SceUInt32, void *), void *contex
 	int ret;
 
 	if (g_usbSerialHost == NULL)
-		return (int)0x80332201;
+		return BBMC_USB_HOST_ERROR_NOT_INITIALIZED;
 	sceKernelSpinlockLowLock(&g_usbSerialHost->lock);
 	if (g_usbSerialHost->stateChanged[0] != NULL) {
-		ret = (int)0x80332207;
+		ret = BBMC_USB_HOST_ERROR_CALLBACK_FULL;
 		if (g_usbSerialHost->stateChanged[1] != NULL)
 			goto out;
 		index = 1;
@@ -775,7 +776,7 @@ int bbmcUnregisterUsbSerialState(void (*callback)(SceUInt32, void *))
 	unsigned int index;
 
 	if (g_usbSerialHost == NULL)
-		return (int)0x80332201;
+		return BBMC_USB_HOST_ERROR_NOT_INITIALIZED;
 	sceKernelSpinlockLowLock(&g_usbSerialHost->lock);
 	if (g_usbSerialHost->stateChanged[0] == callback)
 		index = 0;
@@ -799,16 +800,16 @@ int bbmcOpenUsbSerialQcom(int *channelId)
 	int deviceId, ret;
 
 	if (channelId == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_usbSerialHost == NULL)
-		return (int)0x80332201;
+		return BBMC_USB_HOST_ERROR_NOT_INITIALIZED;
 	if (g_usbSerialHost->attached[0] == 0)
-		return (int)0x80332203;
+		return BBMC_USB_HOST_ERROR_NOT_ATTACHED;
 	*channelId = 0;
 	sceKernelSpinlockLowLock(&g_usbSerialHost->lock);
 	if (g_usbSerialChannels[0].kind != 0) {
 		if (g_usbSerialChannels[1].kind != 0) {
-			ret = (int)0x80332204;
+			ret = BBMC_USB_HOST_ERROR_CHANNEL_BUSY;
 			goto out;
 		}
 		slot = 1;
@@ -819,11 +820,11 @@ int bbmcOpenUsbSerialQcom(int *channelId)
 	deviceId = host->deviceId[0];
 	endpoints = &host->endpoints[0];
 	if (endpoints == NULL) {
-		ret = (int)0x80332205;
+		ret = BBMC_USB_HOST_ERROR_DESCRIPTOR;
 		goto reset;
 	}
 	if (SceUsbdForDriver_BC3EF82B(deviceId, NULL, SCE_USBD_DESCRIPTOR_CONFIGURATION) == NULL) {
-		ret = (int)0x80332205;
+		ret = BBMC_USB_HOST_ERROR_DESCRIPTOR;
 		goto reset;
 	}
 	if (g_usbSerialHost->controlPipe.pipeId == 0) {
@@ -891,16 +892,16 @@ int bbmcOpenUsbSerialAt(int *channelId)
 	int deviceId, ret;
 
 	if (channelId == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_usbSerialHost == NULL)
-		return (int)0x80332201;
+		return BBMC_USB_HOST_ERROR_NOT_INITIALIZED;
 	if (g_usbSerialHost->attached[1] == 0)
-		return (int)0x80332203;
+		return BBMC_USB_HOST_ERROR_NOT_ATTACHED;
 	*channelId = 0;
 	sceKernelSpinlockLowLock(&g_usbSerialHost->lock);
 	if (g_usbSerialChannels[0].kind != 0) {
 		if (g_usbSerialChannels[1].kind != 0) {
-			ret = (int)0x80332204;
+			ret = BBMC_USB_HOST_ERROR_CHANNEL_BUSY;
 			goto out;
 		}
 		slot = 1;
@@ -911,11 +912,11 @@ int bbmcOpenUsbSerialAt(int *channelId)
 	deviceId = host->deviceId[1];
 	endpoints = &host->endpoints[1];
 	if (endpoints == NULL) {
-		ret = (int)0x80332205;
+		ret = BBMC_USB_HOST_ERROR_DESCRIPTOR;
 		goto reset;
 	}
 	if (SceUsbdForDriver_BC3EF82B(deviceId, NULL, SCE_USBD_DESCRIPTOR_CONFIGURATION) == NULL) {
-		ret = (int)0x80332205;
+		ret = BBMC_USB_HOST_ERROR_DESCRIPTOR;
 		goto reset;
 	}
 	if (g_usbSerialHost->controlPipe.pipeId == 0) {
@@ -983,16 +984,16 @@ int bbmcOpenUsbSerialQedl(int *channelId)
 	int deviceId, ret;
 
 	if (channelId == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_usbSerialHost == NULL)
-		return (int)0x80332201;
+		return BBMC_USB_HOST_ERROR_NOT_INITIALIZED;
 	if (g_usbSerialHost->attached[2] == 0)
-		return (int)0x80332203;
+		return BBMC_USB_HOST_ERROR_NOT_ATTACHED;
 	*channelId = 0;
 	sceKernelSpinlockLowLock(&g_usbSerialHost->lock);
 	if (g_usbSerialChannels[0].kind != 0) {
 		if (g_usbSerialChannels[1].kind != 0) {
-			ret = (int)0x80332204;
+			ret = BBMC_USB_HOST_ERROR_CHANNEL_BUSY;
 			goto out;
 		}
 		slot = 1;
@@ -1003,11 +1004,11 @@ int bbmcOpenUsbSerialQedl(int *channelId)
 	deviceId = host->deviceId[2];
 	endpoints = &host->endpoints[2];
 	if (endpoints == NULL) {
-		ret = (int)0x80332205;
+		ret = BBMC_USB_HOST_ERROR_DESCRIPTOR;
 		goto reset;
 	}
 	if (SceUsbdForDriver_BC3EF82B(deviceId, NULL, SCE_USBD_DESCRIPTOR_CONFIGURATION) == NULL) {
-		ret = (int)0x80332205;
+		ret = BBMC_USB_HOST_ERROR_DESCRIPTOR;
 		goto reset;
 	}
 	if (g_usbSerialHost->controlPipe.pipeId == 0) {
@@ -1075,16 +1076,16 @@ int bbmcOpenUsbSerialQdl(int *channelId)
 	int deviceId, ret;
 
 	if (channelId == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_usbSerialHost == NULL)
-		return (int)0x80332201;
+		return BBMC_USB_HOST_ERROR_NOT_INITIALIZED;
 	if (g_usbSerialHost->attached[3] == 0)
-		return (int)0x80332203;
+		return BBMC_USB_HOST_ERROR_NOT_ATTACHED;
 	*channelId = 0;
 	sceKernelSpinlockLowLock(&g_usbSerialHost->lock);
 	if (g_usbSerialChannels[0].kind != 0) {
 		if (g_usbSerialChannels[1].kind != 0) {
-			ret = (int)0x80332204;
+			ret = BBMC_USB_HOST_ERROR_CHANNEL_BUSY;
 			goto out;
 		}
 		slot = 1;
@@ -1095,11 +1096,11 @@ int bbmcOpenUsbSerialQdl(int *channelId)
 	deviceId = host->deviceId[3];
 	endpoints = &host->endpoints[3];
 	if (endpoints == NULL) {
-		ret = (int)0x80332205;
+		ret = BBMC_USB_HOST_ERROR_DESCRIPTOR;
 		goto reset;
 	}
 	if (SceUsbdForDriver_BC3EF82B(deviceId, NULL, SCE_USBD_DESCRIPTOR_CONFIGURATION) == NULL) {
-		ret = (int)0x80332205;
+		ret = BBMC_USB_HOST_ERROR_DESCRIPTOR;
 		goto reset;
 	}
 	if (g_usbSerialHost->controlPipe.pipeId == 0) {
@@ -1166,13 +1167,13 @@ int bbmcControlUsbSerial(int channelId, BbmcUsbSerialRequest *request)
 	int ret;
 
 	if (request == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	host = g_usbSerialHost;
 	if (host->controlPipe.pipeId <= 0)
-		return (int)0x80332206;
+		return BBMC_USB_HOST_ERROR_CANCELLED;
 	if (g_usbSerialChannels[0].kind != channelId &&
 	    g_usbSerialChannels[1].kind != channelId)
-		return (int)0x80332204;
+		return BBMC_USB_HOST_ERROR_CHANNEL_BUSY;
 	request->queueOwner.controlPipe = &host->controlPipe;
 	sceKernelSpinlockLowLock(&host->controlPipe.lock);
 	request->next = NULL;
@@ -1233,16 +1234,16 @@ int bbmcWriteUsbSerial(int channelId, BbmcUsbSerialRequest *request)
 	int ret;
 
 	if (request == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_usbSerialChannels[0].kind == channelId)
 		slot = 0;
 	else if (g_usbSerialChannels[1].kind == channelId)
 		slot = 1;
 	else
-		return (int)0x80332204;
+		return BBMC_USB_HOST_ERROR_CHANNEL_BUSY;
 	channel = &g_usbSerialChannels[slot];
 	if (channel->pipes[2].pipeId == 0)
-		return (int)0x80332206;
+		return BBMC_USB_HOST_ERROR_CANCELLED;
 	request->queueOwner.channel = channel;
 	sceKernelSpinlockLowLock(&channel->pipes[2].lock);
 	request->next = NULL;
@@ -1303,16 +1304,16 @@ int bbmcReadUsbSerial(int channelId, BbmcUsbSerialRequest *request)
 	int ret;
 
 	if (request == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_usbSerialChannels[0].kind == channelId)
 		slot = 0;
 	else if (g_usbSerialChannels[1].kind == channelId)
 		slot = 1;
 	else
-		return (int)0x80332204;
+		return BBMC_USB_HOST_ERROR_CHANNEL_BUSY;
 	channel = &g_usbSerialChannels[slot];
 	if (channel->pipes[1].pipeId == 0)
-		return (int)0x80332206;
+		return BBMC_USB_HOST_ERROR_CANCELLED;
 	request->queueOwner.channel = channel;
 	sceKernelSpinlockLowLock(&channel->pipes[1].lock);
 	request->next = NULL;
@@ -1373,16 +1374,16 @@ int bbmcInterruptUsbSerial(int channelId, BbmcUsbSerialRequest *request)
 	int ret;
 
 	if (request == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (g_usbSerialChannels[0].kind == channelId)
 		slot = 0;
 	else if (g_usbSerialChannels[1].kind == channelId)
 		slot = 1;
 	else
-		return (int)0x80332204;
+		return BBMC_USB_HOST_ERROR_CHANNEL_BUSY;
 	channel = &g_usbSerialChannels[slot];
 	if (channel->pipes[0].pipeId == 0)
-		return (int)0x80332206;
+		return BBMC_USB_HOST_ERROR_CANCELLED;
 	request->queueOwner.channel = channel;
 	sceKernelSpinlockLowLock(&channel->pipes[0].lock);
 	request->next = NULL;

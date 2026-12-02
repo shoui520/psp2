@@ -2,6 +2,7 @@
 #include "../bbmc_message.h"
 #include "../bbmc_netif.h"
 #include "../bbcmd.h"
+#include <bbmc/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int message);
 
@@ -120,7 +121,7 @@ int seqStopNetIF(BbmcControl *control, BbmcMessage *message)
 		if (message->command != 56)
 			return 1;
 		if (message->body.commandResult != 0)
-			return (int)0x80330001;
+			return SCE_BBMC_ERROR_FATAL;
 		initialized = control->clientInitialized;
 		control->clientOnline = 0;
 		if (initialized != 0) {
@@ -154,7 +155,7 @@ int seqStopNetIF(BbmcControl *control, BbmcMessage *message)
 		}
 		goto complete;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto resetState;
 	}
 

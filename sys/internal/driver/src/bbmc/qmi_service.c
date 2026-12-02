@@ -1,5 +1,6 @@
 /* Classification of the protocol's fixed and configured service IDs. */
 #include "qmi_backend.h"
+#include <bbmc/bbmc.h>
 
 /* name unknown: distinguish the control service from supported data services. */
 int qmiClassifyService(unsigned int service)
@@ -20,5 +21,5 @@ int qmiClassifyService(unsigned int service)
 	}
 	if (qmiGetConfiguredService() == service)
 		return 0;
-	return (int)0x80330002;
+	return SCE_BBMC_ERROR_INVALID_PARAM;
 }

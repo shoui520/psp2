@@ -5,6 +5,7 @@
 #include "../bbmc_message.h"
 #include "../bbmc_memory.h"
 #include "../bbcmd.h"
+#include <bbmc/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 int (*seqSuspendSelectHandler(int currentState, int targetState))(BbmcControl *,
@@ -176,7 +177,7 @@ int stmStandby_Authorized(BbmcControl *control, BbmcMessage *message)
 		standbyTransitionStep = 5;
 		goto finish;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		standbyTransitionStep = 5;
 		goto finish;
 	}
@@ -315,7 +316,7 @@ int stmStandby_ComBoot(BbmcControl *control, BbmcMessage *message)
 		result = bbmcSendSimpleMessage(control, 22);
 		break;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		goto finish;
 	}
 	if (standbyTransitionStep != 4)

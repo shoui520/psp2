@@ -10,6 +10,7 @@
 #include <kernel/iofilemgr.h>
 #include <threadmgr/threadmgr.h>
 #include "updater.h"
+#include <bbmc/bbmc.h>
 
 /* name unknown: the hardware an image entry is for, by its HWID string */
 typedef struct UdHardware {
@@ -182,7 +183,7 @@ static inline int udRemoveDeleteList(const char *name, SceUInt32 length, SceUInt
 	UdDeleteEntry *entry;
 	SceUInt32 count;
 	SceUInt32 i;
-	int result = (int)0x80330002;
+	int result = SCE_BBMC_ERROR_INVALID_PARAM;
 
 	UD_ASSERT(name != NULL, dbg_udRemoveDeleteList_L2601);
 	UD_ASSERT(length != 0, dbg_udRemoveDeleteList_L2602);
@@ -308,7 +309,7 @@ int udParseImage_QMDM6200(const SceUInt8 **cursor, SceUInt32 *length)
 	int result;
 
 	if (cursor == NULL) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 		goto out_length;
 	}
 	data = *cursor;
@@ -333,12 +334,12 @@ int udParseImage_QMDM6200(const SceUInt8 **cursor, SceUInt32 *length)
 	record = (const UdFirmRecord *)data;
 	for (i = 0; i < firmCount; i++) {
 		if (remaining < sizeof(*record)) {
-			result = (int)0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto firm_unlock;
 		}
 		firm = udAddFirmInfo(&context->work.firmList, record);
 		if (firm == NULL) {
-			result = (int)0x80330005;
+			result = SCE_BBMC_ERROR_NO_MEMORY;
 			goto firm_unlock;
 		}
 		switch (record->type) {
@@ -381,7 +382,7 @@ int udParseImage_QMDM6200(const SceUInt8 **cursor, SceUInt32 *length)
 	sceKernelSpinlockLowLock(&context->lock);
 	for (i = 0; ; ) {
 		if (remaining < sizeof(group)) {
-			result = (int)0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto carrier_unlock;
 		}
 		remaining -= sizeof(group);
@@ -400,7 +401,7 @@ int udParseImage_QMDM6200(const SceUInt8 **cursor, SceUInt32 *length)
 	context->work.carriers = sceKernelAllocHeapMemory(context->heapId,
 							   group.count * sizeof(UdCarrier));
 	if (context->work.carriers == NULL) {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 		goto carrier_unlock;
 	}
 	memset(context->work.carriers, 0, group.count * sizeof(UdCarrier));
@@ -408,14 +409,14 @@ int udParseImage_QMDM6200(const SceUInt8 **cursor, SceUInt32 *length)
 	carrier = context->work.carriers;
 	for (i = 0; i < group.count; i++) {
 		if (remaining < sizeof(UdCarrierRecord)) {
-			result = (int)0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			goto carrier_unlock;
 		}
 		carrierRecord = (const UdCarrierRecord *)carrierData;
 		udGetCarrierFirmRecord(&firmRecord, &carrierRecord->firm[0]);
 		firm = udAddFirmInfo(&context->work.firmList, &firmRecord);
 		if (firm == NULL) {
-			result = (int)0x80330005;
+			result = SCE_BBMC_ERROR_NO_MEMORY;
 			goto carrier_unlock;
 		}
 		carrier->id = carrierRecord->id;
@@ -423,7 +424,7 @@ int udParseImage_QMDM6200(const SceUInt8 **cursor, SceUInt32 *length)
 		udGetCarrierFirmRecord(&firmRecord, &carrierRecord->firm[1]);
 		firm = udAddFirmInfo(&context->work.firmList, &firmRecord);
 		if (firm == NULL) {
-			result = (int)0x80330005;
+			result = SCE_BBMC_ERROR_NO_MEMORY;
 			goto carrier_unlock;
 		}
 		firm->secondary = 1;
@@ -445,7 +446,7 @@ firm_unlock:
 	goto out;
 
 invalid:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 out:
 	*cursor = data;
 out_length:
@@ -467,16 +468,16 @@ int udPrepareImage_QMDM6200(SceUInt32 configurationMode, UdQmdm6200Work *work)
 	int hasSafe = 0;
 
 	if (work == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (work->firmList.count == 0 && work->carrierCount == 0)
-		return (int)0x80330705;
+		return BBMC_SWDL_ERROR_NO_ITEMS;
 
 	firm = work->firmList.first;
 	carrier = work->carriers;
 	if (firm != NULL) {
 		for (; firm != NULL; firm = firm->next) {
 			if (firm->recordStoredSize == 0 || firm->recordSize == 0)
-				return (int)0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			switch (firm->type) {
 			case UD_FIRM_ENPRG_HEX:
 				hasEnprgHex = 1;
@@ -505,7 +506,7 @@ int udPrepareImage_QMDM6200(SceUInt32 configurationMode, UdQmdm6200Work *work)
 	for (i = 0; i < count; i++, carrier++)
 		if (carrier->firm[0] == NULL || carrier->firm[1] == NULL ||
 		    carrier->id - 1 > 4)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 	work->hasCarrierImages = 1;
 	return 0;
 }
@@ -548,14 +549,14 @@ static inline int udFindCharacter(const char *string, int length, char c, int *i
 	int i;
 
 	if (string == NULL || length <= 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	for (i = 0; i < length; i++) {
 		if (string[i] == c) {
 			*index = i;
 			return 0;
 		}
 	}
-	return (int)0x8033070C;
+	return BBMC_SWDL_ERROR_BUILD_ID;
 }
 
 /* name unknown: the decimal number the string starts with */
@@ -564,9 +565,9 @@ static inline int udParseDecimal(const char *string, int length, SceUInt32 *valu
 	SceUInt32 number = 0;
 
 	if (string == NULL || length == 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if ((SceUInt8)(*string - '0') > 9)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	do {
 		number = number * 10 + (*string - '0');
 		string++;
@@ -612,23 +613,23 @@ static inline int _udCheckUpdateNoNeedFromSafeBuildId(UdModemFirmList *list, con
 		if (firm[i].slot == 0)
 			break;
 	if (i == count)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	modemName = firm[i].name;
 	modemLength = firm[i].nameLength;
 	if (name == NULL || modemLength == 0 || length == 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 
 	/* the number after the second '-' */
 	result = udFindCharacter(name, length, '-', &first);
 	if (result < 0)
 		return result;
 	if ((SceUInt32)first >= length)
-		return (int)0x8033070C;
+		return BBMC_SWDL_ERROR_BUILD_ID;
 	result = udFindCharacter(name + first + 1, length - (first + 1), '-', &second);
 	if (result < 0)
 		return result;
 	if (second >= (int)length - (first + 1))
-		return (int)0x8033070C;
+		return BBMC_SWDL_ERROR_BUILD_ID;
 	start = first + 2 + second;
 	result = udParseDecimal(name + start, length - start, &number);
 	if (result < 0)
@@ -638,12 +639,12 @@ static inline int _udCheckUpdateNoNeedFromSafeBuildId(UdModemFirmList *list, con
 	if (result < 0)
 		return result;
 	if ((SceUInt32)first >= modemLength)
-		return (int)0x8033070C;
+		return BBMC_SWDL_ERROR_BUILD_ID;
 	result = udFindCharacter(modemName + first + 1, modemLength - (first + 1), '-', &second);
 	if (result < 0)
 		return result;
 	if (second >= (int)modemLength - (first + 1))
-		return (int)0x8033070C;
+		return BBMC_SWDL_ERROR_BUILD_ID;
 	modemStart = first + 2 + second;
 	result = udParseDecimal(modemName + modemStart, modemLength - modemStart, &modemNumber);
 	if (result < 0)
@@ -663,13 +664,13 @@ static inline int _udCheckUpdateNoNeedFromSafeBuildId(UdModemFirmList *list, con
 	if (result < 0)
 		return result;
 	if (separator >= (int)length - start)
-		return (int)0x8033070C;
+		return BBMC_SWDL_ERROR_BUILD_ID;
 	position = start + 1 + separator;
 	result = udFindCharacter(name + modemStart, length - modemStart, '-', &separator);
 	if (result < 0)
 		return result;
 	if (separator >= (int)length - modemStart)
-		return (int)0x8033070C;
+		return BBMC_SWDL_ERROR_BUILD_ID;
 	modemPosition = modemStart + 1 + separator;
 
 	for (fields = 3; ; ) {
@@ -692,14 +693,14 @@ static inline int _udCheckUpdateNoNeedFromSafeBuildId(UdModemFirmList *list, con
 		if (result < 0)
 			return result;
 		if (separator >= (int)length - position)
-			return (int)0x8033070C;
+			return BBMC_SWDL_ERROR_BUILD_ID;
 		position += separator + 1;
 		result = udFindCharacter(name + modemPosition, length - modemPosition, '.',
 					 &separator);
 		if (result < 0)
 			return result;
 		if (separator >= (int)length - modemPosition)
-			return (int)0x8033070C;
+			return BBMC_SWDL_ERROR_BUILD_ID;
 		modemPosition += separator + 1;
 	}
 	*noNeed = 1;
@@ -718,7 +719,7 @@ static inline int udGetDecimalName(const char *name, SceUInt32 *value)
 		number = number * 10 + (name[i] - '0');
 	}
 	if (i == 0 || i == 32 || name[i] != '\0')
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	*value = number;
 	return 0;
 }
@@ -736,7 +737,7 @@ int udCheckUpdateNoNeed_QMDM6200(const UdModemInformation *information)
 	int result;
 
 	if (information == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	list = information->firmList;
 	if (work->partition.firm == NULL)
 		return _udCompareVersionCarrierImage(work, list);
@@ -745,7 +746,7 @@ int udCheckUpdateNoNeed_QMDM6200(const UdModemInformation *information)
 		if (work->enprgHex.firm == NULL || work->dbl.firm == NULL ||
 		    work->osbl.firm == NULL || work->safe.firm == NULL ||
 		    work->carrierCount == 0)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		work->dbl.update = 1;
 		work->osbl.update = 1;
 		work->safe.update = 1;
@@ -787,7 +788,7 @@ int udSetUpdateFirmImages_QMDM6200(void)
 	int result;
 
 	if (context == NULL || context->state <= 2)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (context->work.dbl.firm != NULL)
 		context->work.dbl.update = 1;
 	if (context->work.osbl.firm != NULL)
@@ -799,7 +800,7 @@ int udSetUpdateFirmImages_QMDM6200(void)
 	     context->work.safe.update == 1)) {
 		result = 0;
 	} else {
-		result = (int)0x8033070E;
+		result = BBMC_SWDL_ERROR_INVALID_IMAGE;
 		context->work.dbl.update = 0;
 		context->work.osbl.update = 0;
 		context->work.safe.update = 0;
@@ -816,7 +817,7 @@ int udSetUpdateCarrierImages_QMDM6200(void)
 	SceUInt32 i;
 
 	if (context == NULL || context->state <= 2)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	for (i = 0; i < context->work.carrierCount; i++)
 		context->work.carriers[i].update = 1;
 	sceKernelSpinlockLowLock(&context->lock);
@@ -890,10 +891,10 @@ int udCreateBackupImage_QMDM6200(void)
 	int result;
 
 	if (context == NULL || context->state <= 2)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	data = sceKernelAllocHeapMemory(context->heapId, UD_BACKUP_SIZE);
 	if (data == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	sceKernelSpinlockLowLock(&context->lock);
 	record.chunkIndex = 0xFFFF;
 	record.offset = 0;
@@ -915,7 +916,7 @@ int udCreateBackupImage_QMDM6200(void)
 		context->work.backupRestored = 0;
 		context->work.backupFirm = firm;
 	} else {
-		result = (int)0x80330005;
+		result = SCE_BBMC_ERROR_NO_MEMORY;
 	}
 	sceKernelSpinlockLowUnlock(&context->lock);
 	return result;
@@ -926,7 +927,7 @@ int udSetBackupSaved_QMDM6200(void)
 	UdContext *context = udGetContext();
 
 	if (context == NULL || context->state <= 2)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	context->work.backupSaved = 1;
 	return 0;
 }
@@ -950,7 +951,7 @@ static inline int _udAddUqcnData(UdFirmInfo *firm)
 	UD_ASSERT(firm != NULL, dbg__udAddUqcnData_L964);
 	data = sceKernelAllocHeapMemory(context->heapId, firm->recordStoredSize);
 	if (data == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	firm->ownsData = 1;
 	firm->loadedData = data;
 	firm->position = 0;
@@ -988,7 +989,7 @@ int udReceiveImageChunk_QMDM6200(void)
 		if (~base < firm->offset || ~base - firm->offset < firm->recordStoredSize ||
 		    base + context->imageSize < base + firm->offset + firm->recordStoredSize) {
 			sceKernelSpinlockLowUnlock(&context->lock);
-			return (int)0x8033070E;
+			return BBMC_SWDL_ERROR_INVALID_IMAGE;
 		}
 		if (firm->secondary == 1) {
 			result = _udAddUqcnData(firm);
@@ -1022,7 +1023,7 @@ static inline int udOpenFirmInfo(UdFirmInfo *firm)
 	UdRamFile *file;
 
 	if (firm == NULL || firm->opened == 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	firm->opened = 1;
 	firm->position = 0;
 	if (firm->compression == UD_COMPRESSION_BZIP2) {
@@ -1036,10 +1037,10 @@ static inline int udOpenFirmInfo(UdFirmInfo *firm)
 		file->stream.avail_out = file->outBufferSize;
 		if (file->compressed == 1) {
 			if (BZ2_bzDecompressEnd(&file->stream) != BZ_OK)
-				return (int)0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 			file->streamEnd = 0;
 			if (BZ2_bzDecompressInit(&file->stream, 0, 1) != BZ_OK)
-				return (int)0x80330002;
+				return SCE_BBMC_ERROR_INVALID_PARAM;
 		}
 	}
 	return 0;
@@ -1050,33 +1051,33 @@ int udGetFirmImages_QMDM6200(UdFirmImages *images)
 	UdContext *context = udGetContext();
 
 	if (images == NULL || context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (context->state <= 2)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	memset(images, 0, sizeof(*images));
 	if (context->work.enprgHex.firm != NULL) {
 		if (udOpenFirmInfo(context->work.enprgHex.firm) != 0)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		images->enprgHex = context->work.enprgHex.firm;
 	}
 	if (context->work.partition.firm != NULL) {
 		if (udOpenFirmInfo(context->work.partition.firm) != 0)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		images->partition = context->work.partition.firm;
 	}
 	if (context->work.dbl.update == 1) {
 		if (udOpenFirmInfo(context->work.dbl.firm) != 0)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		images->dbl = context->work.dbl.firm;
 	}
 	if (context->work.osbl.update == 1) {
 		if (udOpenFirmInfo(context->work.osbl.firm) != 0)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		images->osbl = context->work.osbl.firm;
 	}
 	if (context->work.safe.update == 1) {
 		if (udOpenFirmInfo(context->work.safe.firm) != 0)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		images->safe = context->work.safe.firm;
 	}
 	return 0;
@@ -1090,9 +1091,9 @@ int udGetCarrierImages_QMDM6200(UdCarrierImages *images)
 	SceUInt32 i;
 
 	if (images == NULL || context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (context->state <= 3)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	carrier = context->work.carriers;
 	__builtin_memset(images, 0, sizeof(*images));
 	count = context->work.carrierCount;
@@ -1102,10 +1103,10 @@ int udGetCarrierImages_QMDM6200(UdCarrierImages *images)
 	if (i == count)
 		return 0;
 	if (udOpenFirmInfo(carrier->firm[0]) != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	images->firm[0] = carrier->firm[0];
 	if (udOpenFirmInfo(carrier->firm[1]) != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	images->firm[1] = carrier->firm[1];
 	images->id = carrier->id;
 	return 0;
@@ -1116,13 +1117,13 @@ int udGetBackupImage_QMDM6200(UdFirmInfo **image)
 	UdContext *context = udGetContext();
 
 	if (image == NULL || context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (context->state <= 2)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (context->work.backupFirm == NULL)
 		return 0;
 	if (udOpenFirmInfo(context->work.backupFirm) != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	*image = context->work.backupFirm;
 	return 0;
 }
@@ -1167,9 +1168,9 @@ int udSetCarrierWritten_QMDM6200(SceUInt32 id)
 	SceUInt32 i;
 
 	if (context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (context->state <= 3)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	carrier = context->work.carriers;
 	count = context->work.carrierCount;
 	for (i = 0; i < count; i++, carrier++) {
@@ -1179,7 +1180,7 @@ int udSetCarrierWritten_QMDM6200(SceUInt32 id)
 		}
 	}
 	if (i == count)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return 0;
 }
 
@@ -1199,7 +1200,7 @@ int udCreateDeleteList(UdModemFirmList *list)
 	amssCount = _udGetSubListLenOfFirmList(list, 0);
 	uqcnCount = _udGetSubListLenOfFirmList(list, 1);
 	if (amssCount == 0 && uqcnCount == 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	count = amssCount + uqcnCount - 1;
 	context->work.deleteCount = 0;
 	context->work.deleteRemaining = 0;
@@ -1209,7 +1210,7 @@ int udCreateDeleteList(UdModemFirmList *list)
 	context->work.deleteList = sceKernelAllocHeapMemory(context->heapId,
 							     count * sizeof(UdDeleteEntry));
 	if (context->work.deleteList == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	context->work.deleteCount = count;
 
 	firm = _udGetSubListOfFirmList(list, 0);
@@ -1258,16 +1259,16 @@ int udGetDeleteEntry_QMDM6200(UdDeleteEntry *entry)
 	SceUInt32 i;
 
 	if (entry == NULL || context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (context->state <= 3)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (context->work.deleteRemaining == 0) {
 		entry->nameLength = 0;
 		return 0;
 	}
 	list = context->work.deleteList;
 	if (list == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	count = context->work.deleteCount;
 	for (i = 0; i < count; i++) {
 		if (list[i].nameLength != 0) {
@@ -1289,9 +1290,9 @@ int udReleaseDeleteList_QMDM6200(void)
 	UdContext *context = udGetContext();
 
 	if (context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (context->state <= 3)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (context->work.deleteList != NULL) {
 		sceKernelFreeHeapMemory(context->heapId, context->work.deleteList);
 		context->work.deleteList = NULL;
@@ -1306,7 +1307,7 @@ int udRequestUpdateAll_QMDM6200(SceUInt32 mode)
 	UdContext *context = udGetContext();
 
 	if (context == NULL || context->state <= 2)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (context->work.updateAllRequested != 0)
 		return 0;
 	context->work.updateAllMode = mode;
@@ -1319,9 +1320,9 @@ int udIsUpdateNeeded_QMDM6200(SceUInt32 *needed)
 	UdContext *context = udGetContext();
 
 	if (needed == NULL || context == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (context->state <= 2)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (context->work.carriers != NULL) {
 		*needed = 1;
 		return 0;
@@ -1366,7 +1367,7 @@ SceUID udRamIoOpen_QMDM6200(const char *path, int flags, SceMode mode)
 	goto out;
 
 invalid:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 out:
 	sceKernelSpinlockLowUnlock(&context->lock);
 	return result;
@@ -1381,7 +1382,7 @@ int udRamIoClose_QMDM6200(SceUID fd)
 	sceKernelSpinlockLowLock(&context->lock);
 	firm = udFindFirmInfo(fd);
 	if (firm == NULL) {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 #if FW_DEBUG
 		sceKernelAssert(0, &dbg_udRamIoClose_QMDM6200_L2867, __builtin_return_address(0));
 #endif
@@ -1389,7 +1390,7 @@ int udRamIoClose_QMDM6200(SceUID fd)
 		result = 0;
 		firm->opened = 0;
 	} else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	sceKernelSpinlockLowUnlock(&context->lock);
 	return result;
@@ -1441,7 +1442,7 @@ SceOff udRamIoLseek_QMDM6200(SceUID fd, SceOff offset, int whence)
 	return position;
 
 invalid:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 out:
 	sceKernelSpinlockLowUnlock(&context->lock);
 	return result;
@@ -1455,7 +1456,7 @@ int udRamIoRead_QMDM6200(SceUID fd, void *data, SceSize size)
 	int result;
 
 	if (data == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (size == 0)
 		return 0;
 	sceKernelSpinlockLowLock(&context->lock);
@@ -1491,7 +1492,7 @@ int udRamIoRead_QMDM6200(SceUID fd, void *data, SceSize size)
 	}
 
 invalid:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 out:
 	sceKernelSpinlockLowUnlock(&context->lock);
 	return result;
@@ -1505,7 +1506,7 @@ int udRamIoWrite_QMDM6200(SceUID fd, const void *data, SceSize size)
 	int result;
 
 	if (data == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (size == 0)
 		return 0;
 	sceKernelSpinlockLowLock(&context->lock);
@@ -1519,7 +1520,7 @@ int udRamIoWrite_QMDM6200(SceUID fd, const void *data, SceSize size)
 		memcpy(firm->loadedData + firm->position, data, length);
 		firm->position += length;
 	} else {
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	sceKernelSpinlockLowUnlock(&context->lock);
 	return result;
@@ -1535,7 +1536,7 @@ SceOff udRamIoGetSize_QMDM6200(SceUID fd)
 	firm = udFindFirmInfo(fd);
 	if (firm == NULL) {
 		sceKernelSpinlockLowUnlock(&context->lock);
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	size = firm->size;
 	sceKernelSpinlockLowUnlock(&context->lock);
@@ -1568,12 +1569,12 @@ int udRamFileOpen(UdContext *context, UdRamFile *file, char *data, SceUInt32 siz
 	int result;
 
 	if (data == NULL || file == NULL || size == 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (file->compressed == 1)
 		return 0;
 	file->outBuffer = sceKernelAllocHeapMemory(context->heapId, UD_RAM_FILE_BUFFER_SIZE);
 	if (file->outBuffer == NULL)
-		return (int)0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	file->compressedData = data;
 	file->compressedSize = size;
 	file->outBase = 0;
@@ -1586,7 +1587,7 @@ int udRamFileOpen(UdContext *context, UdRamFile *file, char *data, SceUInt32 siz
 	result = BZ2_bzDecompressInit(&file->stream, 0, 1);
 	if (result != BZ_OK) {
 		sceKernelFreeHeapMemory(context->heapId, file->outBuffer);
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	}
 	file->compressed = 1;
 	file->stream.next_in = file->compressedData;
@@ -1600,7 +1601,7 @@ int udRamFileOpen(UdContext *context, UdRamFile *file, char *data, SceUInt32 siz
 __attribute__((noinline)) int udRamFileClose(UdContext *context, UdRamFile *file)
 {
 	if (file == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (file->compressed != 0) {
 		sceKernelFreeHeapMemory(context->heapId, file->outBuffer);
 		memset(file, 0, sizeof(*file));
@@ -1617,9 +1618,9 @@ SceOff udRamFileSeek(UdRamFile *file, SceOff offset)
 	int result;
 
 	if (file == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (file->compressed == 0)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	current = file->outBase + file->outPosition;
 	if (offset == current)
 		return offset;
@@ -1628,14 +1629,14 @@ SceOff udRamFileSeek(UdRamFile *file, SceOff offset)
 		file->outLength = 0;
 		file->outPosition = 0;
 		if (BZ2_bzDecompressEnd(&file->stream) != BZ_OK)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		file->streamEnd = 0;
 		file->stream.avail_out = file->outBufferSize;
 		file->stream.next_in = file->compressedData;
 		file->stream.avail_in = file->compressedSize;
 		file->stream.next_out = file->outBuffer;
 		if (BZ2_bzDecompressInit(&file->stream, 0, 1) != BZ_OK)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 	} else if (offset > current && file->streamEnd == 1) {
 		end = file->outBase + file->outLength;
 		if (offset < end)
@@ -1681,9 +1682,9 @@ int udRamFileRead(UdRamFile *file, void *data, SceSize size)
 	int result;
 
 	if (data == NULL || file == NULL || size == 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (file->compressed == 0)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	for (;;) {
 		length = file->outLength - file->outPosition;
 		if (size < length)
@@ -1751,7 +1752,7 @@ int udWaitImageChunk(SceUInt32 chunkIndex)
 		return result;
 	while (context->chunkIndex < chunkIndex) {
 		if (context->requestChunk == NULL)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		result = context->requestChunk(chunkIndex);
 		if (result < 0)
 			return result;
@@ -1760,67 +1761,67 @@ int udWaitImageChunk(SceUInt32 chunkIndex)
 		if (result < 0)
 			return result;
 		if ((pattern & 1) == 0)
-			return (int)0x80330002;
+			return SCE_BBMC_ERROR_INVALID_PARAM;
 		result = sceKernelClearEventFlag(context->eventFlagId, ~pattern);
 		if (result < 0)
 			return result;
 	}
 	if (chunkIndex < context->chunkIndex)
-		result = (int)0x80330002;
+		result = SCE_BBMC_ERROR_INVALID_PARAM;
 	return result;
 }
 
 SceUID udRamIoOpen(const char *path, int flags, SceMode mode)
 {
 	if (udContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (udContext->state <= 2 || udContext->hardwareType > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return udRamIoOpen_QMDM6200(path, flags, mode);
 }
 
 int udRamIoClose(SceUID fd)
 {
 	if (udContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (udContext->state <= 2 || udContext->hardwareType > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return udRamIoClose_QMDM6200(fd);
 }
 
 SceOff udRamIoLseek(SceUID fd, SceOff offset, int whence)
 {
 	if (udContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (udContext->state <= 2 || udContext->hardwareType > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return udRamIoLseek_QMDM6200(fd, offset, whence);
 }
 
 int udRamIoRead(SceUID fd, void *data, SceSize size)
 {
 	if (udContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (udContext->state <= 2 || udContext->hardwareType > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return udRamIoRead_QMDM6200(fd, data, size);
 }
 
 int udRamIoWrite(SceUID fd, const void *data, SceSize size)
 {
 	if (udContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (udContext->state <= 2 || udContext->hardwareType > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return udRamIoWrite_QMDM6200(fd, data, size);
 }
 
 SceOff udRamIoGetSize(SceUID fd)
 {
 	if (udContext == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (udContext->state <= 2 || udContext->hardwareType > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	return udRamIoGetSize_QMDM6200(fd);
 }
 
@@ -1831,15 +1832,15 @@ int udInitialize(SceUInt32 version, const UdClient *client)
 	SceUID eventFlagId;
 
 	if (udGetContext() != NULL)
-		return (int)0x80330004;
+		return SCE_BBMC_ERROR_ALREADY_INITIALIZED;
 	if (version != 4 || client == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	heapId = sceKernelCreateHeap("SceUpdaterHeap", 492544, NULL);
 	if (heapId < 0)
 		return heapId;
 	context = sceKernelAllocHeapMemory(heapId, sizeof(*context));
 	if (context == NULL) {
-		eventFlagId = (int)0x80330005;
+		eventFlagId = SCE_BBMC_ERROR_NO_MEMORY;
 	} else {
 		memset(context, 0, sizeof(*context));
 		context->lock = 0;
@@ -1863,7 +1864,7 @@ int udTerminate(void)
 	SceUID heapId;
 
 	if (context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	heapId = context->heapId;
 	udSetContext(NULL);
 	if (context->hardwareType <= 1) {
@@ -1883,12 +1884,12 @@ int udSetImageChunk(SceUInt32 chunkCount, SceUInt32 chunkIndex, const void *data
 	SceUInt32 state;
 
 	if (context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (size == 0 || data == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	state = context->state;
 	if (state != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	sceKernelSpinlockLowLock(&context->lock);
 	context->chunkIndex = chunkIndex;
 	context->chunkCount = chunkCount;
@@ -1903,7 +1904,7 @@ int udSetTarget(SceUInt32 hardwareType, SceUInt32 configurationMode)
 	UdContext *context = udGetContext();
 
 	if (context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	sceKernelSpinlockLowLock(&context->lock);
 	context->hardwareType = hardwareType;
 	context->configurationMode = configurationMode;
@@ -1931,9 +1932,9 @@ int udLoadImage(void)
 	int result;
 
 	if (context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (context->state != 2 || context->chunkIndex != 0)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	sceKernelSpinlockLowLock(&context->lock);
 	memset(&context->work, 0, sizeof(context->work));
 	sceKernelSpinlockLowUnlock(&context->lock);
@@ -2004,7 +2005,7 @@ int udLoadImage(void)
 	return result;
 
 invalid:
-	result = (int)0x80330002;
+	result = SCE_BBMC_ERROR_INVALID_PARAM;
 failed:
 	if (context->hardwareType <= 1) {
 		udReleaseImage_QMDM6200(context, &context->work);
@@ -2019,9 +2020,9 @@ int udResetDeleteList(void)
 	int result;
 
 	if (context == NULL || context->state <= 3)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (context->hardwareType > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	result = udResetDeleteList_QMDM6200();
 	if (result < 0)
 		return result;
@@ -2037,13 +2038,13 @@ int udCheckUpdateNoNeed(const SceUInt8 *information)
 	int result;
 
 	if (context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (information == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (context->state <= 2)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (context->hardwareType > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	result = udCheckUpdateNoNeed_QMDM6200((const UdModemInformation *)(information + 16));
 	if (result < 0)
 		return result;
@@ -2060,17 +2061,17 @@ int udReceiveImageChunk(SceUInt32 chunkCount, SceUInt32 chunkIndex, const void *
 	int result;
 
 	if (context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (context->state <= 2 || chunkCount <= chunkIndex ||
 	    context->chunkCount != chunkCount)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	sceKernelSpinlockLowLock(&context->lock);
 	context->chunkIndex = chunkIndex;
 	context->imageData = data;
 	context->imageSize = size;
 	sceKernelSpinlockLowUnlock(&context->lock);
 	if (context->hardwareType > 1)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	result = udReceiveImageChunk_QMDM6200();
 	if (result < 0)
 		return result;
@@ -2104,11 +2105,11 @@ int udGetImageVersion(SceUInt32 *version)
 	UdContext *context = udGetContext();
 
 	if (context == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (version == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (context->state <= 2)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	*version = context->imageVersion;
 	return 0;
 }
@@ -2121,7 +2122,7 @@ int udIsInitialized(void)
 int udEnableRamIo(void)
 {
 	if (udGetContext() == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	udRamIoEnabled = 1;
 	return 0;
 }
@@ -2210,7 +2211,7 @@ int udReadFileInformation(SceUID fd, UdFileInformation *information)
 	int result;
 
 	if (information == NULL)
-		return (int)0x80330003;
+		return SCE_BBMC_ERROR_ALREADY_OFF;
 	if (udRamIoEnabled == 1)
 		offset = udRamIoLseek(fd, -(SceOff)sizeof(trailer), SCE_SEEK_END);
 	else
@@ -2224,7 +2225,7 @@ int udReadFileInformation(SceUID fd, UdFileInformation *information)
 	if (result < 0)
 		return result;
 	if (result != sizeof(trailer))
-		return (int)0x8033070C;
+		return BBMC_SWDL_ERROR_BUILD_ID;
 	if (udRamIoEnabled == 1)
 		offset = udRamIoLseek(fd, 0, SCE_SEEK_SET);
 	else
@@ -2233,11 +2234,11 @@ int udReadFileInformation(SceUID fd, UdFileInformation *information)
 		return offset;
 	memset(information, 0, sizeof(*information));
 	if (trailer.magic != 0xFEDC1234 || trailer.nameMagic != 0xFEDC1235)
-		return (int)0x8033070B;
+		return BBMC_SWDL_ERROR_TRAILER_MAGIC;
 	memcpy(information->name, trailer.name, sizeof(information->name));
 	information->nameLength = strnlen(information->name, 32);
 	if (trailer.buildIdMagic != 0xFEDC1237)
-		return (int)0x8033070B;
+		return BBMC_SWDL_ERROR_TRAILER_MAGIC;
 	memcpy(information->buildId, trailer.buildId, sizeof(information->buildId));
 	return 0;
 }
@@ -2247,9 +2248,9 @@ int udIsUpdateNeeded(SceUInt32 *needed)
 	UdContext *context = udGetContext();
 
 	if (needed == NULL || context == NULL)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (context->state <= 2)
-		return (int)0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	if (context->hardwareType <= 1)
 		return udIsUpdateNeeded_QMDM6200(needed);
 	*needed = 0;

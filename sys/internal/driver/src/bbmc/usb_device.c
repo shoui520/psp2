@@ -6,6 +6,7 @@
 #include "usb_serial.h"
 #include "usb_device.h"
 #include "bbmc_netif.h"
+#include <usbd/usbd.h>
 
 BbmcUsbSerialDevice *g_usbSerialDevice;
 BbmcUsbSerialDevice g_usbSerialDeviceStorage;
@@ -403,7 +404,7 @@ int bbmcUsbDeviceQcomReadCompleted(int channelId, BbmcUsbSerialRequest *request,
 	}
 	if (device->connected == 0)
 		return 0;
-	if (result == 0 || result == (int)0x80240007 ||
+	if (result == 0 || result == (int)SCE_USBD_ERROR_80240007 ||
 	    (SceUInt32)result - 0x80240008u <= 1) {
 		buffer = device->qcomInBuffer;
 		g_usbSerialDevice->qcomReadPending = 1;
@@ -484,7 +485,7 @@ int bbmcUsbDeviceAtInterruptReadCompleted(int channelId, BbmcUsbSerialRequest *r
 	}
 	if (device->connected == 0)
 		return 0;
-	if (result == 0 || result == (int)0x80240007 ||
+	if (result == 0 || result == (int)SCE_USBD_ERROR_80240007 ||
 	    (SceUInt32)result - 0x80240008u <= 1) {
 		buffer = g_usbSerialDevice->atInterruptBuffer;
 		g_usbSerialDevice->atInterruptPending = 1;
@@ -516,7 +517,7 @@ int bbmcUsbDeviceAtReadCompleted(int channelId, BbmcUsbSerialRequest *request,
 	}
 	if (device->connected == 0)
 		return 0;
-	if (result == 0 || result == (int)0x80240007 ||
+	if (result == 0 || result == (int)SCE_USBD_ERROR_80240007 ||
 	    (SceUInt32)result - 0x80240008u <= 1) {
 		buffer = device->atInBuffer;
 		g_usbSerialDevice->atReadPending = 1;

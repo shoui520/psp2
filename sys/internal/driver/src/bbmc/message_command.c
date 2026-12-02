@@ -5,6 +5,7 @@
 #include "bbmc_control.h"
 #include "bbmc_mailbox.h"
 #include "bbmc_memory.h"
+#include <bbmc/bbmc.h>
 
 _Static_assert(sizeof(BbmcStringPairList) == 108, "string pair list size");
 _Static_assert(sizeof(BbmcMessage) == 124, "message packet size");
@@ -91,10 +92,10 @@ int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command)
 	int ret;
 
 	if (control == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	message = bbmcAlloc(sizeof(*message), 0);
 	if (message == NULL)
-		return 0x80330005;
+		return SCE_BBMC_ERROR_NO_MEMORY;
 	message->command = command;
 	ret = bbmcSendMailbox(control->mailbox, &message->queue);
 	if (ret < 0)
@@ -109,7 +110,7 @@ int msgReceiveMsgPacket(BbmcControl *control, BbmcMessage **message)
 	int ret;
 
 	if (message == NULL || control == NULL)
-		return 0x80330002;
+		return SCE_BBMC_ERROR_INVALID_PARAM;
 	*message = NULL;
 	ret = bbmcReceiveMailbox(control->mailbox, &entry, NULL);
 	if (ret >= 0)

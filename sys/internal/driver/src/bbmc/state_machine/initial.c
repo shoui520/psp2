@@ -8,6 +8,7 @@
 #include "../bbmc_memory.h"
 #include "../bbmc_netif.h"
 #include "../qmi_backend.h"
+#include <bbmc/bbmc.h>
 
 int bbmcSendSimpleMessage(BbmcControl *control, unsigned int command);
 void bbmcSaveTransitionState(BbmcControl *control, SceInt32 status,
@@ -268,11 +269,11 @@ int stmInitial_ComBoot(BbmcControl *control, BbmcMessage *message)
 		reply = message->body.sysconReplyBytes;
 		bbmcEnterCS(&control->mutex);
 		if (reply[0] == 0 && reply[1] <= 1) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			bbmcLeaveCS(&control->mutex);
 			bbmcNotifyFeatureEvent(control, reply[0], 0x810);
 			initialComBootStep = 16;
-			bbmcSaveTransitionState(control, (int)0x80330001, 16);
+			bbmcSaveTransitionState(control, SCE_BBMC_ERROR_FATAL, 16);
 			break;
 		}
 		control->replyInterface = reply[0];
@@ -309,7 +310,7 @@ int stmInitial_ComBoot(BbmcControl *control, BbmcMessage *message)
 			rate = 3;
 			break;
 		default:
-			result = (int)0x80330002;
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			step = 3;
 			goto saved;
 		}
@@ -367,7 +368,7 @@ int stmInitial_ComBoot(BbmcControl *control, BbmcMessage *message)
 		}
 		if (command != 9 && command != 3)
 			return 1;
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		bbmcTimerCancelHandler(initialComBootTimer);
 		initialComBootTimer = 0;
 		goto reset;
@@ -441,7 +442,7 @@ int stmInitial_ComBoot(BbmcControl *control, BbmcMessage *message)
 	unsupported:
 		bbmcLeaveCS(&control->mutex);
 		bbmcNotifyFeatureEvent(control, 0, 0x410);
-		bbmcSaveTransitionState(control, (int)0x80330002, initialComBootStep);
+		bbmcSaveTransitionState(control, SCE_BBMC_ERROR_INVALID_PARAM, initialComBootStep);
 		initialComBootStep = 12;
 		result = bbmcSendSimpleMessage(control, 20);
 		if (result < 0)
@@ -468,8 +469,8 @@ int stmInitial_ComBoot(BbmcControl *control, BbmcMessage *message)
 		control->replyVersionValid = 1;
 		control->replyVersion = message->body.sysconReplyByte;
 		if (message->body.sysconReplyByte > 4) {
-			bbmcSaveTransitionState(control, (int)0x80330002, 8);
-			result = (int)0x80330002;
+			bbmcSaveTransitionState(control, SCE_BBMC_ERROR_INVALID_PARAM, 8);
+			result = SCE_BBMC_ERROR_INVALID_PARAM;
 			initialComBootStep = 16;
 			goto finish;
 		}
@@ -608,13 +609,13 @@ int stmInitial_ComBoot(BbmcControl *control, BbmcMessage *message)
 			}
 		} else if ((step == 14 && message->command == 9) ||
 			   (step == 15 && message->command == 39)) {
-			result = (int)0x80330001;
-			bbmcSaveTransitionState(control, (int)0x80330001, step);
+			result = SCE_BBMC_ERROR_FATAL;
+			bbmcSaveTransitionState(control, SCE_BBMC_ERROR_FATAL, step);
 			initialComBootStep = 16;
 			goto finish;
 		}
 		if (!SceSysrootForDriver_4373AC96()) {
-			result = (int)0x80330001;
+			result = SCE_BBMC_ERROR_FATAL;
 			goto reset;
 		}
 		result = bbmcSendSimpleMessage(control, 20);
@@ -623,7 +624,7 @@ int stmInitial_ComBoot(BbmcControl *control, BbmcMessage *message)
 		initialComBootStep = 1;
 		return 1;
 	default:
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 		control->transitionStep = initialComBootStep;
 		initialComBootStep = 16;
 		goto finish;
@@ -706,7 +707,7 @@ int suspendInitialToComBoot(BbmcControl *control, BbmcMessage *message)
 			return 1;
 		result = 0;
 	} else {
-		result = (int)0x80330001;
+		result = SCE_BBMC_ERROR_FATAL;
 	}
 	initialSuspendStep = 0;
 	control->suspendError = (int)0x80010202;
