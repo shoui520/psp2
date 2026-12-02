@@ -10,8 +10,8 @@ extern void exit(int status);
 extern int main(int argc, char *argv[]);
 
 typedef void (*WpInitFn)(void);
-extern WpInitFn __init_array_start[];
-extern WpInitFn __init_array_end[];
+extern WpInitFn __start__Zinit_array[];
+extern WpInitFn __stop__Zinit_array[];
 
 void *__dso_handle = (void *)&__dso_handle;
 
@@ -88,7 +88,7 @@ static void runCrtStart(SceSize arglen, const void *argp)
 	}
 	sArgv[sArgc] = NULL;
 
-	for (WpInitFn *fn = __init_array_start; fn < __init_array_end; ++fn) {
+	for (WpInitFn *fn = __start__Zinit_array; fn < __stop__Zinit_array; ++fn) {
 		if (*fn)
 			(*fn)();
 	}
