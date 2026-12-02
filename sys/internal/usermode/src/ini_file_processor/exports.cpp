@@ -16,6 +16,7 @@ struct IniHolder {
 	IniAllocatorRef allocator;
 };
 
+#ifndef INI_FILE_PROCESSOR_STATIC
 void *__dso_handle;	/* 0x81005008 */
 
 extern "C" {
@@ -45,6 +46,7 @@ int module_stop(SceSize arglen, const void *argp)
 }
 
 }
+#endif
 
 /* a configuration with nothing in it */
 IniConfig::IniConfig()
