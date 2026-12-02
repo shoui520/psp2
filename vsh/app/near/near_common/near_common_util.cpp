@@ -20,11 +20,14 @@ struct PlaylogOverrideEntry {
 };
 
 int g_dbTxDepth = 0;
+#ifndef NEAR_COMMON_DB_ONLY
 SceUInt32 g_overrideCount = 5;
 bool g_useOverride = false;
+#endif
 
 paf::string g_unusedPath;
 paf::thread::RMutex g_dbTxMutex("SceNearCommonDbTransactionMutex", 0);
+#ifndef NEAR_COMMON_DB_ONLY
 PlaylogOverrideEntry g_overrideEntries[5];
 
 /* 0x81002c5c */
@@ -138,6 +141,7 @@ int AuthManager::getSelfJid(paf::string *outJid)
 		ret = npIdToJidString(&npId, outJid);
 	return ret;
 }
+#endif /* NEAR_COMMON_DB_ONLY */
 
 /* 0x81002ff0 */
 AppDataMount::AppDataMount()
@@ -267,6 +271,7 @@ int getRecordInt(dbutil::RefPtr<dbutil::Record> &record, const char *column, int
 	return NEAR_COMMON_ERROR_TYPE_MISMATCH;
 }
 
+#ifndef NEAR_COMMON_DB_ONLY
 /* 0x810033b8 */
 int getRecordFloat(dbutil::RefPtr<dbutil::Record> &record, const char *column, float *outVal)
 {
@@ -284,6 +289,7 @@ int getRecordFloat(dbutil::RefPtr<dbutil::Record> &record, const char *column, f
 	*outVal = (float)d;
 	return ret;
 }
+#endif /* NEAR_COMMON_DB_ONLY */
 
 /* 0x81003468 */
 int getRecordString(dbutil::RefPtr<dbutil::Record> &record, const char *column, paf::string *outVal)
@@ -340,6 +346,7 @@ int endDbTransaction(dbutil::Connection *conn, int err)
 	return ret;
 }
 
+#ifndef NEAR_COMMON_DB_ONLY
 /* 0x810035e0 */
 int getRecentApps(SceUInt32 *count, int sortType, PlaylogTitleId *outTitleIds)
 {
@@ -388,5 +395,6 @@ bool DebugFlags::IsDebugMode()
 {
 	return GetInstance()->flag0;
 }
+#endif /* NEAR_COMMON_DB_ONLY */
 
 } /* namespace near_common */

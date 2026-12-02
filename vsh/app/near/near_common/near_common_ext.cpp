@@ -29,6 +29,7 @@ namespace near_common {
 
 extern paf::string g_unusedPath;
 
+#ifndef NEAR_COMMON_DB_ONLY
 bool g_debugTickEnabled = false;
 bool g_debugLocationEnabled = false;
 float g_debugLat = 0.0f;
@@ -171,6 +172,7 @@ int getCurrentNetworkTimeString(paf::string *outStr, int unit, int offset)
 	*outStr = dateTime;
 	return 0;
 }
+#endif /* NEAR_COMMON_DB_ONLY */
 
 paf::string formatString(const char *fmt, ...)
 {
@@ -207,6 +209,7 @@ paf::vector<dbutil::Value> &appendInt64Param(paf::vector<dbutil::Value> &params,
 	return params;
 }
 
+#ifndef NEAR_COMMON_DB_ONLY
 paf::vector<dbutil::Value> &appendDoubleParam(paf::vector<dbutil::Value> &params, double value)
 {
 	dbutil::Value val;
@@ -216,6 +219,7 @@ paf::vector<dbutil::Value> &appendDoubleParam(paf::vector<dbutil::Value> &params
 	params.push_back(val);
 	return params;
 }
+#endif /* NEAR_COMMON_DB_ONLY */
 
 int getRecordDouble(dbutil::RefPtr<dbutil::Record> &record, const char *column, double *outVal)
 {
@@ -230,6 +234,7 @@ int getRecordDouble(dbutil::RefPtr<dbutil::Record> &record, const char *column, 
 	return NEAR_COMMON_ERROR_TYPE_MISMATCH;
 }
 
+#ifndef NEAR_COMMON_DB_ONLY
 int PreservationIniFile::GetBool(const char *key, bool *outVal)
 {
 	m_mutex.Lock();
@@ -306,5 +311,6 @@ void NearWatchDogThread::EntryFunction()
 		paf::thread::Sleep(1000);
 	}
 }
+#endif /* NEAR_COMMON_DB_ONLY */
 
 } /* namespace near_common */

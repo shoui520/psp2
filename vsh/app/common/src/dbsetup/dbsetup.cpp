@@ -19,6 +19,7 @@
 #include <sqlite3.h>
 #include "../dbutil/connection.h"
 #include "../dbutil/statement.h"
+#include "dbsetup.h"
 
 #define DBSL_ERR_INVALID_DB_ID		((int)0x80105D01)
 #define DBSL_ERR_PATH_TOO_LONG		((int)0x80105D02)
@@ -43,24 +44,6 @@
 #define DBSL_BUSY_TIMEOUT_MSEC		20000
 #define DBSL_DESCRIPTOR_COUNT		8
 
-struct DbSetupParam {
-	int id;
-	const char *path;
-	const char *initialPath;
-	int copyFlags;
-	int dirMode;
-	int alignPad;
-	SceUInt64 optionalParam;
-	int optionalFlags;
-	int tailPad;
-	SceUInt64 option;
-};
-
-struct DbSetupResult {
-	SceUInt64 status;
-	unsigned int version;
-};
-
 struct DbSetupDescriptor {
 	int id;
 	int userDirType;
@@ -73,16 +56,20 @@ struct DbSetupDescriptor {
 };
 
 extern "C" {
+#ifndef DBSETUP_STATIC
 void *__dso_handle;
+#endif
 extern SceUID sceKernelOpenMutex(const char *name);
 extern int sceKernelCloseMutex(SceUID mutexId);
 extern int sceAppMgrGetUserDirPath(int type, char *buf, SceSize size);
 }
 
+#ifndef DBSETUP_STATIC
 /* 0x81002ce8: empty .init_array entry present in SceDbSetup */
 static void __attribute__((constructor)) dbSetupStaticInit(void)
 {
 }
+#endif
 
 static const DbSetupDescriptor s_dbSetupTable[DBSL_DESCRIPTOR_COUNT] = {
 	{ 1, 0, "ux0:/mms/music/AVContent.db",
@@ -470,6 +457,7 @@ static inline void dbSetupFormatCorruptPath(char *outBuf, SceSize outSize, const
 
 extern "C" {
 
+#ifndef DBSETUP_STATIC
 int module_start(SceSize arglen, const void *argp)
 {
 	(void)arglen;
@@ -483,6 +471,7 @@ int module_stop(SceSize arglen, const void *argp)
 	(void)argp;
 	return 0;
 }
+#endif
 
 /* 0x810006f4 */
 int SceDbSetup_C148251E(const DbSetupParam *param, DbSetupResult *result)
