@@ -158,13 +158,25 @@ public:
 	void flip(SceGxmContext *gxmCtx, const WpGxmColorSurface *colorSurf, SceGxmSyncObject *syncObj);
 
 	Texture &whiteTexture() { return mWhiteTex; }
+	uint32_t registeredShaderCount() const { return mRegisteredShaderCount; }
 
 private:
+	static const uint32_t kMaxPkShaders = 266U;
+
 	SceGxmContext *mGxmCtx;
 	SceGxmShaderPatcher *mPatcher;
 	Camera mCamera;
 	Light mLight;
 	Texture mWhiteTex;
+	SceGxmShaderPatcherId mPkProgramIds[kMaxPkShaders];
+	uint32_t mRegisteredShaderCount;
+	SceGxmVertexProgram *mMeshVertProg;
+	SceGxmFragmentProgram *mMeshFragProg;
+	SceGxmVertexProgram *mSpriteVertProg;
+	SceGxmFragmentProgram *mSpriteFragProg;
+	const SceGxmProgramParameter *mParamProjection;
+	const SceGxmProgramParameter *mParamLocalWorld;
+	const SceGxmProgramParameter *mParamPosScale;
 };
 
 uint32_t hashName(const char *name);

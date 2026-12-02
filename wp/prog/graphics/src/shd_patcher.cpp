@@ -115,12 +115,11 @@ bool ShdPatcher::loadVsdArchive(const void *vsdData, size_t vsdSize, bool isVert
 {
 	/*
 	 * Welcome Park .vsd shader pack format:
-	 *   0x00: "VSD\0"
-	 *   0x04: version (0x9300)
-	 *   0x08: stage tag (0x01000001 vertex, 0x01000002 fragment)
-	 *   0x0C: shader entry count (148 vertex / 1174 fragment)
-	 *   0x30: table of count * 16 bytes: (key, uncompSize, compSize, dataOffset)
-	 *   payload at dataOffset: 4-byte checksum + raw zlib stream -> GXP\0 program
+	 *   0x00: "VSD\0", 0x04: 0, 0x08: version (0x9300), 0x0C: stage tag
+	 *   0x10: shader entry count (148 vertex / 1174 fragment)
+	 *   0x14: table offset (0x30)
+	 *   table: count * 16 bytes: (key, uncompSize, compSize, dataOffset)
+	 *   payload at dataOffset: 4-byte checksum + compSize bytes of zlib -> GXP\0
 	 */
 	if (!vsdData || vsdSize < 0x30U)
 		return false;
@@ -128,8 +127,9 @@ bool ShdPatcher::loadVsdArchive(const void *vsdData, size_t vsdSize, bool isVert
 	if (p[0] != 'V' || p[1] != 'S' || p[2] != 'D' || p[3] != 0)
 		return false;
 
-	uint32_t count = readVsdLE32(p + 0x0CU);
-	if (count == 0U || 0x30U + count * 16U > vsdSize)
+	uint32_t count = readVsdLE32(p + 0x10U);
+	uint32_t tblOff = readVsdLE32(p + 0x14U);
+	if (count == 0U || tblOff < 0x30U || (size_t)tblOff + (size_t)count * 16U > vsdSize)
 		return false;
 
 	VsdShaderEntry *entries = (VsdShaderEntry *)std::malloc(count * sizeof(VsdShaderEntry));
@@ -138,20 +138,20 @@ bool ShdPatcher::loadVsdArchive(const void *vsdData, size_t vsdSize, bool isVert
 	std::memset(entries, 0, count * sizeof(VsdShaderEntry));
 
 	for (uint32_t i = 0U; i < count; ++i) {
-		const uint8_t *row = p + 0x30U + i * 16U;
+		const uint8_t *row = p + tblOff + i * 16U;
 		entries[i].key = readVsdLE32(row + 0U);
 		entries[i].uncompressedSize = readVsdLE32(row + 4U);
 		entries[i].compressedSize = readVsdLE32(row + 8U);
 		entries[i].dataOffset = readVsdLE32(row + 12U);
 
-		if (entries[i].uncompressedSize > 0U && entries[i].compressedSize > 4U &&
-		    (size_t)entries[i].dataOffset + entries[i].compressedSize <= vsdSize) {
+		if (entries[i].uncompressedSize > 0U && entries[i].compressedSize > 0U &&
+		    (size_t)entries[i].dataOffset + 4U + entries[i].compressedSize <= vsdSize) {
 			uint8_t *gxp = (uint8_t *)std::malloc(entries[i].uncompressedSize);
 			if (gxp) {
 				int32_t dec = wpZlibDecompress(
 					gxp, entries[i].uncompressedSize,
 					p + entries[i].dataOffset + 4U,
-					entries[i].compressedSize - 4U);
+					entries[i].compressedSize);
 				if (dec > 0 && gxp[0] == 'G' && gxp[1] == 'X' && gxp[2] == 'P') {
 					entries[i].gxpData = gxp;
 					if (mPatcher && sceGxmProgramCheck((const SceGxmProgram *)gxp) >= 0) {

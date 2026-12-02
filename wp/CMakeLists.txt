@@ -135,3 +135,37 @@ add_subdirectory(sce_module/libult)
 add_subdirectory(sce_module/libfios2)
 add_subdirectory(sce_module/libc)
 add_subdirectory(prog/wp)
+
+# Build Welcome Park's external Iroha .vsd GXP shader packs (148 vertex + 1174 fragment)
+set(WP_VSD_V_OUT "${CMAKE_BINARY_DIR}/shader/vsd/irh_surface_v.psp2.vsd")
+set(WP_VSD_F_OUT "${CMAKE_BINARY_DIR}/shader/vsd/irh_surface_f.psp2.vsd")
+
+add_custom_command(OUTPUT "${WP_VSD_V_OUT}"
+	COMMAND python3 "${WP_SRC}/tools/wp_cgc.py" pack-vsd
+		"${WP_SRC}/prog/graphics/shader/irh/manifest_v.json"
+		-o "${WP_VSD_V_OUT}"
+		--work-dir "${CMAKE_BINARY_DIR}/gen_shaders/vsd_v"
+		-j 4
+	DEPENDS
+		"${WP_SRC}/tools/wp_cgc.py"
+		"${WP_SRC}/prog/graphics/shader/irh/manifest_v.json"
+		"${WP_SRC}/prog/graphics/shader/irh/irh_common.cgh"
+		"${WP_SRC}/prog/graphics/shader/irh/irh_surface_v.cg"
+		"${WP_SRC}/prog/graphics/shader/irh/irh_custom_v.cg"
+	VERBATIM)
+
+add_custom_command(OUTPUT "${WP_VSD_F_OUT}"
+	COMMAND python3 "${WP_SRC}/tools/wp_cgc.py" pack-vsd
+		"${WP_SRC}/prog/graphics/shader/irh/manifest_f.json"
+		-o "${WP_VSD_F_OUT}"
+		--work-dir "${CMAKE_BINARY_DIR}/gen_shaders/vsd_f"
+		-j 4
+	DEPENDS
+		"${WP_SRC}/tools/wp_cgc.py"
+		"${WP_SRC}/prog/graphics/shader/irh/manifest_f.json"
+		"${WP_SRC}/prog/graphics/shader/irh/irh_common.cgh"
+		"${WP_SRC}/prog/graphics/shader/irh/irh_surface_f.cg"
+		"${WP_SRC}/prog/graphics/shader/irh/irh_custom_f.cg"
+	VERBATIM)
+
+add_custom_target(wp_vsd_shaders ALL DEPENDS "${WP_VSD_V_OUT}" "${WP_VSD_F_OUT}")

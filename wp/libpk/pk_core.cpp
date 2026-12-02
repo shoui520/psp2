@@ -4,6 +4,7 @@
  * camera/light math, and GXM submission).
  */
 #include "wp_pk.h"
+#include "wp_pk_shaders.h"
 
 #include <cmath>
 #include <cstring>
@@ -518,8 +519,12 @@ void Camera::update()
 }
 
 Context::Context()
-	: mGxmCtx(NULL), mPatcher(NULL)
+	: mGxmCtx(NULL), mPatcher(NULL), mRegisteredShaderCount(0U),
+	  mMeshVertProg(NULL), mMeshFragProg(NULL),
+	  mSpriteVertProg(NULL), mSpriteFragProg(NULL),
+	  mParamProjection(NULL), mParamLocalWorld(NULL), mParamPosScale(NULL)
 {
+	std::memset(mPkProgramIds, 0, sizeof(mPkProgramIds));
 	mLight.direction.x = 0.0f; mLight.direction.y = -1.0f; mLight.direction.z = -1.0f;
 	mLight.diffuse.x = 1.0f; mLight.diffuse.y = 1.0f; mLight.diffuse.z = 1.0f; mLight.diffuse.w = 1.0f;
 	mLight.ambient.x = 0.3f; mLight.ambient.y = 0.3f; mLight.ambient.z = 0.3f; mLight.ambient.w = 1.0f;
@@ -535,11 +540,73 @@ bool Context::initialize(SceGxmContext *gxmCtx, SceGxmShaderPatcher *patcher)
 	mGxmCtx = gxmCtx;
 	mPatcher = patcher;
 	mWhiteTex.createWhite1x1();
+
+	if (mPatcher) {
+		uint32_t cnt = WpPk_shader_count < kMaxPkShaders ? WpPk_shader_count : kMaxPkShaders;
+		mRegisteredShaderCount = 0U;
+		for (uint32_t i = 0U; i < cnt; ++i) {
+			const SceGxmProgram *prog = (const SceGxmProgram *)WpPk_shaders[i].gxpData;
+			if (prog && sceGxmProgramCheck(prog) >= 0) {
+				if (sceGxmShaderPatcherRegisterProgram(mPatcher, prog, &mPkProgramIds[i]) >= 0)
+					mRegisteredShaderCount++;
+			}
+		}
+
+		/* Build 3D textured mesh pipeline (pk_v_015 + pk_f_004 [index 77]) */
+		if (mPkProgramIds[15] && mPkProgramIds[77]) {
+			const SceGxmProgram *vp = sceGxmShaderPatcherGetProgramFromId(mPkProgramIds[15]);
+			const SceGxmProgramParameter *pPos = sceGxmProgramFindParameterByName(vp, "aPosition");
+			const SceGxmProgramParameter *pUv = sceGxmProgramFindParameterByName(vp, "aTexuvD");
+			mParamProjection = sceGxmProgramFindParameterByName(vp, "Projection");
+			mParamLocalWorld = sceGxmProgramFindParameterByName(vp, "LocalWorld");
+			mParamPosScale = sceGxmProgramFindParameterByName(vp, "PosScale");
+			if (pPos && pUv) {
+				WpGxmVertexAttribute attrs[2];
+				attrs[0].streamIndex = 0U; attrs[0].offset = 0U;  attrs[0].format = 10U;
+				attrs[0].componentCount = 3U; attrs[0].regIndex = (uint16_t)sceGxmProgramParameterGetResourceIndex(pPos);
+				attrs[1].streamIndex = 0U; attrs[1].offset = 24U; attrs[1].format = 10U;
+				attrs[1].componentCount = 2U; attrs[1].regIndex = (uint16_t)sceGxmProgramParameterGetResourceIndex(pUv);
+				WpGxmVertexStream stream = { (uint16_t)sizeof(Vertex), 0U };
+				sceGxmShaderPatcherCreateVertexProgram(mPatcher, mPkProgramIds[15], attrs, 2U, &stream, 1U, &mMeshVertProg);
+				sceGxmShaderPatcherCreateFragmentProgram(mPatcher, mPkProgramIds[77], 0U, 0U, NULL, vp, &mMeshFragProg);
+			}
+		}
+
+		/* Build 2D textured sprite pipeline (pk_v_001 + pk_f_004 [index 77]) */
+		if (mPkProgramIds[1] && mPkProgramIds[77]) {
+			const SceGxmProgram *vp = sceGxmShaderPatcherGetProgramFromId(mPkProgramIds[1]);
+			const SceGxmProgramParameter *pPos = sceGxmProgramFindParameterByName(vp, "fPosition");
+			const SceGxmProgramParameter *pUv = sceGxmProgramFindParameterByName(vp, "aTexuvD");
+			if (pPos && pUv) {
+				WpGxmVertexAttribute attrs[2];
+				attrs[0].streamIndex = 0U; attrs[0].offset = 0U;  attrs[0].format = 10U;
+				attrs[0].componentCount = 3U; attrs[0].regIndex = (uint16_t)sceGxmProgramParameterGetResourceIndex(pPos);
+				attrs[1].streamIndex = 0U; attrs[1].offset = 24U; attrs[1].format = 10U;
+				attrs[1].componentCount = 2U; attrs[1].regIndex = (uint16_t)sceGxmProgramParameterGetResourceIndex(pUv);
+				WpGxmVertexStream stream = { (uint16_t)sizeof(Vertex), 0U };
+				sceGxmShaderPatcherCreateVertexProgram(mPatcher, mPkProgramIds[1], attrs, 2U, &stream, 1U, &mSpriteVertProg);
+				sceGxmShaderPatcherCreateFragmentProgram(mPatcher, mPkProgramIds[77], 0U, 0U, NULL, vp, &mSpriteFragProg);
+			}
+		}
+	}
 	return true;
 }
 
 void Context::shutdown()
 {
+	if (mPatcher) {
+		if (mMeshVertProg)   { sceGxmShaderPatcherReleaseVertexProgram(mPatcher, mMeshVertProg); mMeshVertProg = NULL; }
+		if (mMeshFragProg)   { sceGxmShaderPatcherReleaseFragmentProgram(mPatcher, mMeshFragProg); mMeshFragProg = NULL; }
+		if (mSpriteVertProg) { sceGxmShaderPatcherReleaseVertexProgram(mPatcher, mSpriteVertProg); mSpriteVertProg = NULL; }
+		if (mSpriteFragProg) { sceGxmShaderPatcherReleaseFragmentProgram(mPatcher, mSpriteFragProg); mSpriteFragProg = NULL; }
+		for (uint32_t i = 0U; i < kMaxPkShaders; ++i) {
+			if (mPkProgramIds[i]) {
+				sceGxmShaderPatcherUnregisterProgram(mPatcher, mPkProgramIds[i]);
+				mPkProgramIds[i] = NULL;
+			}
+		}
+	}
+	mRegisteredShaderCount = 0U;
 	mWhiteTex.destroy();
 	mGxmCtx = NULL;
 	mPatcher = NULL;
@@ -557,8 +624,20 @@ void Context::setLight(const Light &light)
 
 void Context::drawModel(const Model &model)
 {
-	if (!mGxmCtx || !model.meshes)
+	if (!mGxmCtx || !model.meshes || !mMeshVertProg || !mMeshFragProg)
 		return;
+	sceGxmSetVertexProgram(mGxmCtx, mMeshVertProg);
+	sceGxmSetFragmentProgram(mGxmCtx, mMeshFragProg);
+
+	void *uniBuf = NULL;
+	if (sceGxmReserveVertexDefaultUniformBuffer(mGxmCtx, &uniBuf) >= 0 && uniBuf) {
+		Mat4 vpMat = Mat4::multiply(mCamera.viewMatrix, mCamera.projMatrix);
+		float scale = 1.0f;
+		if (mParamProjection) sceGxmSetUniformDataF(uniBuf, mParamProjection, 0U, 16U, &vpMat.m[0][0]);
+		if (mParamLocalWorld) sceGxmSetUniformDataF(uniBuf, mParamLocalWorld, 0U, 16U, &model.rootMatrix.m[0][0]);
+		if (mParamPosScale)   sceGxmSetUniformDataF(uniBuf, mParamPosScale, 0U, 1U, &scale);
+	}
+
 	for (uint32_t i = 0U; i < model.meshCount; ++i) {
 		const Mesh &mesh = model.meshes[i];
 		if (!mesh.vertices || !mesh.indices || mesh.indexCount == 0U)
@@ -578,7 +657,7 @@ void Context::drawModel(const Model &model)
 
 void Context::drawSprite2D(const Texture *tex, float x, float y, float w, float h, uint32_t rgba)
 {
-	if (!mGxmCtx)
+	if (!mGxmCtx || !mSpriteVertProg || !mSpriteFragProg)
 		return;
 	const Texture *useTex = (tex && tex->valid) ? tex : &mWhiteTex;
 	if (!useTex->valid)
@@ -593,6 +672,8 @@ void Context::drawSprite2D(const Texture *tex, float x, float y, float w, float 
 	quadVerts[1].px = x1; quadVerts[1].py = y0; quadVerts[1].pz = 0.0f; quadVerts[1].u = 1.0f; quadVerts[1].v = 0.0f; quadVerts[1].rgba = rgba;
 	quadVerts[2].px = x0; quadVerts[2].py = y1; quadVerts[2].pz = 0.0f; quadVerts[2].u = 0.0f; quadVerts[2].v = 1.0f; quadVerts[2].rgba = rgba;
 	quadVerts[3].px = x1; quadVerts[3].py = y1; quadVerts[3].pz = 0.0f; quadVerts[3].u = 1.0f; quadVerts[3].v = 1.0f; quadVerts[3].rgba = rgba;
+	sceGxmSetVertexProgram(mGxmCtx, mSpriteVertProg);
+	sceGxmSetFragmentProgram(mGxmCtx, mSpriteFragProg);
 	sceGxmSetFragmentTexture(mGxmCtx, 0U, &useTex->gxmTex);
 	sceGxmSetVertexStream(mGxmCtx, 0U, quadVerts);
 	sceGxmDraw(mGxmCtx, 0U, 0U, quadIdx, 6U);

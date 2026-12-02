@@ -7,7 +7,47 @@ enable_language(CXX)
 set(WP_OPENCV_DIR "${PSP2_SRC}/contrib/opencv-2.1.0")
 set(WP_ROOT_DIR "${CMAKE_CURRENT_LIST_DIR}/../..")
 
+# Compile all 290 embedded PSP2 Cg shaders (24 WP core + 266 libPK/HelloFace) into GXP blobs
+set(WP_GEN_SHADER_DIR "${CMAKE_BINARY_DIR}/gen_shaders")
+set(WP_CORE_SHADERS_C "${WP_GEN_SHADER_DIR}/wp_core_shaders.c")
+set(WP_CORE_SHADERS_H "${WP_GEN_SHADER_DIR}/wp_core_shaders.h")
+set(WP_PK_SHADERS_C   "${WP_GEN_SHADER_DIR}/wp_pk_shaders.c")
+set(WP_PK_SHADERS_H   "${WP_GEN_SHADER_DIR}/wp_pk_shaders.h")
+
+add_custom_command(OUTPUT "${WP_CORE_SHADERS_C}" "${WP_CORE_SHADERS_H}"
+	COMMAND python3 "${WP_ROOT_DIR}/tools/wp_cgc.py" embed-bundle
+		"${WP_ROOT_DIR}/prog/graphics/shader/core/manifest.json"
+		--out-c "${WP_CORE_SHADERS_C}"
+		--out-h "${WP_CORE_SHADERS_H}"
+		--work-dir "${WP_GEN_SHADER_DIR}/core"
+		-j 4
+	DEPENDS
+		"${WP_ROOT_DIR}/tools/wp_cgc.py"
+		"${WP_ROOT_DIR}/prog/graphics/shader/core/manifest.json"
+		"${WP_ROOT_DIR}/prog/graphics/shader/core/wp_core_v.cg"
+		"${WP_ROOT_DIR}/prog/graphics/shader/core/wp_core_f.cg"
+	VERBATIM)
+
+add_custom_command(OUTPUT "${WP_PK_SHADERS_C}" "${WP_PK_SHADERS_H}"
+	COMMAND python3 "${WP_ROOT_DIR}/tools/wp_cgc.py" embed-bundle
+		"${WP_ROOT_DIR}/libpk/shader/manifest.json"
+		--out-c "${WP_PK_SHADERS_C}"
+		--out-h "${WP_PK_SHADERS_H}"
+		--work-dir "${WP_GEN_SHADER_DIR}/pk"
+		-j 4
+	DEPENDS
+		"${WP_ROOT_DIR}/tools/wp_cgc.py"
+		"${WP_ROOT_DIR}/libpk/shader/manifest.json"
+		"${WP_ROOT_DIR}/libpk/shader/pk_surface_v.cg"
+		"${WP_ROOT_DIR}/libpk/shader/pk_surface_f.cg"
+		"${WP_ROOT_DIR}/libpk/shader/pk_gauss_f.cg"
+	VERBATIM)
+
 set(WP_EBOOT_SOURCES
+	# Compiled embedded GXP shader tables (24 core + 266 libPK)
+	"${WP_CORE_SHADERS_C}"
+	"${WP_PK_SHADERS_C}"
+
 	# 0.996 static SDK / runtime / helpers
 	"${WP_ROOT_DIR}/sdk/crt0_main.c"
 	"${WP_ROOT_DIR}/sdk/runtime.c"
@@ -121,6 +161,7 @@ target_include_directories(${_wp_tgt} BEFORE PRIVATE
 	"${WP_OPENCV_DIR}/src/cxcore"
 	"${WP_OPENCV_DIR}/src/cv"
 	"${WP_ROOT_DIR}/include"
+	"${WP_GEN_SHADER_DIR}"
 	"${WP_ROOT_DIR}/sdk"
 	"${WP_ROOT_DIR}/avplayer"
 	"${WP_ROOT_DIR}/sndx"

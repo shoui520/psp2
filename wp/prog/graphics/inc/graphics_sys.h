@@ -158,15 +158,25 @@ public:
 	ClearObj();
 	void setColor(float r, float g, float b, float a);
 	void clearFramebuffer(SurfacePsp2 &target) const;
+	const float *color() const { return mColor; }
 
 private:
 	float mColor[4];
+};
+
+struct GpuVertex2D {
+	float x, y, z, w;
+	float r, g, b, a;
+	float u, v, pad0, pad1;
 };
 
 class RenderSystem {
 public:
 	static const uint32_t kMaxInstances = 256U;
 	static const uint32_t kMaxLights = 8U;
+	static const uint32_t kMaxCoreShaders = 24U;
+	static const uint32_t kDynVertCap = 16384U;
+	static const uint32_t kDynIdxCap = 32768U;
 
 	RenderSystem();
 	~RenderSystem();
@@ -191,14 +201,33 @@ public:
 	DisplayBuffersPsp2 &display() { return mDisplay; }
 	ShdPatcher &shaderPatcher() { return mPatcher; }
 	Pk::Context &pkContext() { return mPkContext; }
+	SceGxmShaderPatcherId coreShaderId(uint32_t index) const;
 
 private:
+	bool initCoreGpuPipelines();
+	void destroyCoreGpuPipelines();
+	void submitColoredQuadNdc(float x0, float y0, float x1, float y1, uint32_t abgrColor);
+
 	DisplayBuffersPsp2 mDisplay;
 	ShdPatcher mPatcher;
 	ClearObj mClearObj;
 	Pk::Context mPkContext;
 	RenderModelInstance mInstances[kMaxInstances];
 	RenderLightInstance mLights[kMaxLights];
+
+	SceGxmShaderPatcherId mCoreProgramIds[kMaxCoreShaders];
+	SceGxmVertexProgram *mColor2DVertProg;
+	SceGxmFragmentProgram *mColor2DFragProg;
+	SceGxmVertexProgram *mTex2DVertProg;
+	SceGxmFragmentProgram *mTex2DFragProg;
+	SceGxmVertexProgram *mVideo2DVertProg;
+	SceGxmFragmentProgram *mVideo2DFragProg;
+	VrmBlock mDynVertBuf;
+	VrmBlock mDynIdxBuf;
+	uint32_t mDynVertCursor;
+	uint32_t mDynIdxCursor;
+	Pk::Texture mScratchTex;
+	bool mGpuPipelinesReady;
 	bool mInitialized;
 };
 
