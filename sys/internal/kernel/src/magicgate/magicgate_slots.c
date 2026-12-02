@@ -100,7 +100,7 @@ void initializeSlots(void)
 		slot = typeZeroSlotIndices[3];
 		if (!(magicGateSlots[slot].flags & 1))
 			goto allocatedZero;
-		result = (int)0x80501006;
+		result = SCE_MAGICGATE_ERROR_INVALID_SLOT;
 		SceMagicGateForDriver_492EE950();
 		goto finishZero;
 allocatedZero:
@@ -114,7 +114,7 @@ finishZero:
 	if (result >= 0) {
 		result = typeOneSlotIndex;
 		if (magicGateSlots[result].flags & 1) {
-			result = (int)0x80501006;
+			result = SCE_MAGICGATE_ERROR_INVALID_SLOT;
 			SceMagicGateForDriver_492EE950();
 		} else {
 			magicGateSlots[result].flags |= 1;
@@ -184,7 +184,7 @@ int SceMagicGateForDriver_FEF11D84(int type)
 		count = 1;
 		break;
 	default:
-		return (int)0x80501005;
+		return SCE_MAGICGATE_ERROR_INVALID_SLOT_TYPE;
 	}
 	result = SceMagicGateForDriver_A49B9D70();
 	if (result < 0)
@@ -248,7 +248,7 @@ int SceMagicGateForDriver_FEF11D84(int type)
 	} while (count > index);
 exhausted:
 	SceMagicGateForDriver_492EE950();
-	return (int)0x80501006;
+	return SCE_MAGICGATE_ERROR_INVALID_SLOT;
 allocated:
 	entry->flags = flags | 1;
 	SceMagicGateForDriver_492EE950();
@@ -260,10 +260,10 @@ int SceMagicGateForDriver_144BFA76(int index)
 	MagicGateSlot *slot;
 
 	if (index > 40)
-		return (int)0x80501006;
+		return SCE_MAGICGATE_ERROR_INVALID_SLOT;
 	slot = &magicGateSlots[index];
 	if (!(slot->flags & 1))
-		return (int)0x80501006;
+		return SCE_MAGICGATE_ERROR_INVALID_SLOT;
 	slot->flags &= ~1;
 	return 0;
 }
@@ -276,5 +276,5 @@ unsigned int getInitialSlot(int type)
 	}
 	if (type == 1)
 		return typeOneInitialSlot;
-	return (int)0x80501005;
+	return SCE_MAGICGATE_ERROR_INVALID_SLOT_TYPE;
 }

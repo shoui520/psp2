@@ -1,4 +1,5 @@
 /* Descriptive file name: the original has no source-file debug records. */
+#include <kernel/error.h>
 #include <threadmgr/threadmgr.h>
 #include "magicgate_private.h"
 
@@ -30,8 +31,8 @@ int SceMagicGateForDriver_A49B9D70(void)
 {
 	int result = sceKernelLockMutex(magicGateDriver.mutex, 1, NULL);
 
-	if (result == (int)0x80024504)
-		result = (int)0x80501001;
+	if (result == SCE_KERNEL_ERROR_SYSMEM_NO_VALID_UID)
+		result = SCE_MAGICGATE_ERROR_INVALID_STATE;
 	else
 		result &= result >> 31;
 	return result;
@@ -41,10 +42,10 @@ int SceMagicGateForDriver_43518F19(void)
 {
 	int result = sceKernelTryLockMutex(magicGateDriver.mutex, 1);
 
-	if (result == (int)0x80028145)
-		return (int)0x80502001;
-	if (result == (int)0x80024504)
-		return (int)0x80501001;
+	if (result == SCE_KERNEL_ERROR_MUTEX_FAILED_TO_OWN)
+		return SCE_MAGICGATE_ERROR_BUSY;
+	if (result == SCE_KERNEL_ERROR_SYSMEM_NO_VALID_UID)
+		return SCE_MAGICGATE_ERROR_INVALID_STATE;
 	return result & (result >> 31);
 }
 
@@ -62,8 +63,8 @@ int SceMagicGateForDriver_46A28FAA(void)
 {
 	int result = sceKernelLockMutex(magicGateDriver.mutex, 1, NULL);
 
-	if (result == (int)0x80024504)
-		return (int)0x80501001;
+	if (result == SCE_KERNEL_ERROR_SYSMEM_NO_VALID_UID)
+		return SCE_MAGICGATE_ERROR_INVALID_STATE;
 	if (result >= 0) {
 		if (magicGateDriver.references <= 0) {
 			magicGateDriver.references = 1;

@@ -13,7 +13,7 @@ int cipherBuffer(void *output, const void *input, void *iv, unsigned int size,
 	else if (slot == -2)
 		key = &sessionKey;
 	else if (!key) {
-		result = (int)0x80501000;
+		result = SCE_MAGICGATE_ERROR_INVALID_ARGUMENT;
 		goto out;
 	}
 	if (mode == 2)

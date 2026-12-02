@@ -18,7 +18,7 @@ int checkCachedRecord(int slot, const MagicGateRecordHeader *record)
 {
 	(void)slot;
 	(void)record;
-	return (int)0x80500001;
+	return SCE_MAGICGATE_ERROR_NOT_CACHED;
 }
 
 /* The original installation notification has an empty body. */
@@ -100,7 +100,7 @@ int verifyRecordTag(const void *tag, const uint32_t *identifier,
 	if (result < 0)
 		return result;
 	if (timingsafe_memcmp(tag, &workspace->message, 16))
-		return (int)0x80501004;
+		return SCE_MAGICGATE_ERROR_INVALID_DATA;
 	return 0;
 }
 
@@ -159,7 +159,7 @@ int installRecordKey(int slot, int type,
 	if (tag && *tag) {
 		decryptRecordBlock(destination, tag, &verification);
 		if (record->identity.identifier != (uint32_t)verification)
-			return (int)0x80501004;
+			return SCE_MAGICGATE_ERROR_INVALID_DATA;
 	}
 	return 0;
 }

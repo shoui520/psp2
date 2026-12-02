@@ -1,5 +1,7 @@
 /* Descriptive file name: the original has no source-file debug records. */
 #include "magicgate_private.h"
+#include <sceerror.h>
+#include <kernel/error.h>
 #include <iofilemgr/iofilemgr.h>
 #include <ss_mgr/ss_mgr.h>
 #include <rtc/rtc.h>
@@ -51,7 +53,7 @@ int recoverFileGroups(void)
 			magicGateFilePath[26] = index % 10 + '0';
 			fd = sceIoOpen(magicGateFilePath, 0x04000001, 0);
 			if (fd < 0) {
-				if (fd != (int)0x80010002)
+				if (fd != SCE_ERROR_ERRNO_ENOENT)
 					goto nextGroup;
 			} else {
 				if (sceIoRead(fd, &magicGateFileService.record,
@@ -170,11 +172,11 @@ int readFileRecord(MagicGateFileRequest *request)
 	SceUID fd;
 
 	if (!(magicGateFileService.flags & 1))
-		return 0x80505005;
+		return SCE_MAGICGATE_ERROR_NOT_INITIALIZED;
 	if (group < 0)
-		return 0x80504004;
+		return SCE_MAGICGATE_ERROR_NO_GROUP;
 	if (!record || index > 32)
-		return 0x80501000;
+		return SCE_MAGICGATE_ERROR_INVALID_ARGUMENT;
 	SceKernelSuspendForDriver_4DF40893(0);
 	fileGroup = (uint8_t)group;
 	fileIndex = index & 31;
@@ -186,7 +188,7 @@ int readFileRecord(MagicGateFileRequest *request)
 	fd = sceIoOpen(magicGateFilePath, 0x04000001, 0);
 	if (fd < 0) {
 		result = fd;
-		if (result == (int)0x80010002)
+		if (result == SCE_ERROR_ERRNO_ENOENT)
 			goto emptyRecord;
 		goto ioError;
 	}
@@ -219,7 +221,7 @@ emptyRecord:
 		    magicGateFileService.record.zeroTrailer[1] ||
 		    memcmp(&magicGateFileService.record.identity,
 			   &magicGateFileService.identity, 16)) {
-			result = 0x80501004;
+			result = SCE_MAGICGATE_ERROR_INVALID_DATA;
 			goto unlock;
 		}
 		memcpy(record, &magicGateFileService.record, size);
@@ -231,10 +233,10 @@ emptyRecord:
 	}
 	goto unlock;
 ioError:
-	if (result == (int)0x80010009)
-		result = 0x80501001;
-	else if (result == (int)0x80010013)
-		result = 0x80505001;
+	if (result == SCE_ERROR_ERRNO_EBADF)
+		result = SCE_MAGICGATE_ERROR_INVALID_STATE;
+	else if (result == SCE_ERROR_ERRNO_ENODEV)
+		result = SCE_MAGICGATE_ERROR_NO_MEDIA;
 	else
 		result &= result >> 31;
 unlock:
@@ -260,11 +262,11 @@ int writeFileRecord(MagicGateFileRequest *request)
 	SceUID fd;
 
 	if (!(magicGateFileService.flags & 1))
-		return 0x80505005;
+		return SCE_MAGICGATE_ERROR_NOT_INITIALIZED;
 	if (group < 0)
-		return 0x80504004;
+		return SCE_MAGICGATE_ERROR_NO_GROUP;
 	if (!record || index > 32 || size <= 7)
-		return 0x80501000;
+		return SCE_MAGICGATE_ERROR_INVALID_ARGUMENT;
 	SceKernelSuspendForDriver_4DF40893(0);
 	fileGroup = (uint8_t)group;
 	fileIndex = index & 31;
@@ -309,7 +311,7 @@ int writeFileRecord(MagicGateFileRequest *request)
 			   record->sequence[3] | (unsigned int)record->sequence[2] << 8;
 	}
 	if (previousSequence + 1 != sequence) {
-		result = 0x80501004;
+		result = SCE_MAGICGATE_ERROR_INVALID_DATA;
 		goto close;
 	}
 	memcpy(&magicGateFileService.record, record, size);
@@ -343,20 +345,20 @@ int writeFileRecord(MagicGateFileRequest *request)
 	}
 	goto close;
 ioErrorClose:
-	if (result == (int)0x80010009)
-		result = 0x80501001;
-	else if (result == (int)0x80010013)
-		result = 0x80505001;
+	if (result == SCE_ERROR_ERRNO_EBADF)
+		result = SCE_MAGICGATE_ERROR_INVALID_STATE;
+	else if (result == SCE_ERROR_ERRNO_ENODEV)
+		result = SCE_MAGICGATE_ERROR_NO_MEDIA;
 	else
 		result &= result >> 31;
 close:
 	sceIoClose(fd);
 	goto unlock;
 ioError:
-	if (result == (int)0x80010009)
-		result = 0x80501001;
-	else if (result == (int)0x80010013)
-		result = 0x80505001;
+	if (result == SCE_ERROR_ERRNO_EBADF)
+		result = SCE_MAGICGATE_ERROR_INVALID_STATE;
+	else if (result == SCE_ERROR_ERRNO_ENODEV)
+		result = SCE_MAGICGATE_ERROR_NO_MEDIA;
 	else
 		result &= result >> 31;
 unlock:
@@ -398,7 +400,7 @@ int SceMagicGateForDriver_3EDD73EB(int handle, int index)
 
 	(void)handle;
 	if ((unsigned int)index + 1 > 33)
-		return 0x80501000;
+		return SCE_MAGICGATE_ERROR_INVALID_ARGUMENT;
 #define REMOVE_GROUP_RECORD(recordIndex) do { \
 	int fileIndex = (recordIndex) & 31; \
 	magicGateFilePath[22] = '0'; \
@@ -461,7 +463,7 @@ int SceMagicGateForDriver_8E87BA88(int handle, unsigned int group)
 		goto changed;
 	}
 	if (group > 4)
-		return 0x80501000;
+		return SCE_MAGICGATE_ERROR_INVALID_ARGUMENT;
 	result = deleteFileGroup(group);
 	if (result < 0)
 		return result;
@@ -519,14 +521,14 @@ int SceMagicGateForDriver_30DF2E82(void)
 	SceMagicGateForDriver_492EE950();
 	result = sceIoDopen("tm0:");
 	if (result < 0) {
-		if (result == (int)0x80010002)
-			result = 0x80505001;
+		if (result == SCE_ERROR_ERRNO_ENOENT)
+			result = SCE_MAGICGATE_ERROR_NO_MEDIA;
 		goto failed;
 	}
 	sceIoDclose(result);
 	result = sceIoGetstat("tm0:/drm/magicgate", &stat);
 	if (result < 0) {
-		if (result != (int)0x80010002)
+		if (result != SCE_ERROR_ERRNO_ENOENT)
 			goto ioFailed;
 		goto createDirectory;
 	}
@@ -594,10 +596,10 @@ createDirectory:
 	return 0;
 
 ioFailed:
-	if (result == (int)0x80010009)
-		result = 0x80501001;
-	else if (result == (int)0x80010013)
-		result = 0x80505001;
+	if (result == SCE_ERROR_ERRNO_EBADF)
+		result = SCE_MAGICGATE_ERROR_INVALID_STATE;
+	else if (result == SCE_ERROR_ERRNO_ENODEV)
+		result = SCE_MAGICGATE_ERROR_NO_MEDIA;
 	else
 		result &= result >> 31;
 failed:
@@ -617,7 +619,7 @@ int SceMagicGateForDriver_E62B8A67(int handle, MagicGateFileGroup *info, int gro
 
 	(void)handle;
 	if (!(magicGateFileService.flags & 1))
-		return 0x80505005;
+		return SCE_MAGICGATE_ERROR_NOT_INITIALIZED;
 	if (group == -1) {
 		group = magicGateFileService.selectedGroup;
 		if (group < 0) {
@@ -628,7 +630,7 @@ int SceMagicGateForDriver_E62B8A67(int handle, MagicGateFileGroup *info, int gro
 		result = group + 1;
 	} else {
 		if (group > 3)
-			return 0x80501000;
+			return SCE_MAGICGATE_ERROR_INVALID_ARGUMENT;
 		result = 4;
 	}
 	*info = magicGateFileService.groups[group];
@@ -641,8 +643,8 @@ int SceMagicGateForDriver_8E2E577E(void)
 	int result;
 
 	result = sceKernelLockMutex(magicGateFileService.mutex, 1, NULL);
-	if (result == (int)0x80024504)
-		return 0x80501001;
+	if (result == SCE_KERNEL_ERROR_SYSMEM_NO_VALID_UID)
+		return SCE_MAGICGATE_ERROR_INVALID_STATE;
 	if (result < 0)
 		return result;
 	if (--magicGateFileService.references <= 0) {
@@ -663,12 +665,12 @@ int SceMagicGateForDriver_D819D5C6(int handle, MagicGateFileInfo *info)
 {
 	(void)handle;
 	if (!(magicGateFileService.flags & 1))
-		return 0x80505005;
+		return SCE_MAGICGATE_ERROR_NOT_INITIALIZED;
 	if (magicGateFileService.selectedGroup < 0)
-		return 0x80504004;
+		return SCE_MAGICGATE_ERROR_NO_GROUP;
 	if ((magicGateFileService.flags & 2) && sceKernelIsUserModeThread()) {
 		magicGateFileService.flags &= ~2U;
-		return 0x80505002;
+		return SCE_MAGICGATE_ERROR_MEDIA_CHANGED;
 	}
 	*info = magicGateFileService.info;
 	return 0;

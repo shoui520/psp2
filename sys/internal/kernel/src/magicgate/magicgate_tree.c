@@ -33,7 +33,7 @@ int selectRecordBlocks(MagicGateBlock *output, int *count, int *depth,
 	uint8_t byte;
 
 	if ((uintptr_t)blocks > (uintptr_t)record + size)
-		return (int)0x80501002;
+		return SCE_MAGICGATE_ERROR_INVALID_SIZE;
 	capacity = *count;
 	*count = 0;
 	*depth = 0;
@@ -44,7 +44,7 @@ int selectRecordBlocks(MagicGateBlock *output, int *count, int *depth,
 		if (TREE_BIT(path, *depth)) {
 			if (right) {
 				if (!left || !TREE_BIT(tree, bit))
-					return (int)0x80503001;
+					return SCE_MAGICGATE_ERROR_REVOKED;
 				break;
 			}
 			if (!left)
@@ -53,7 +53,7 @@ int selectRecordBlocks(MagicGateBlock *output, int *count, int *depth,
 		} else {
 			if (left) {
 				if (!right || !TREE_BIT(tree, bit))
-					return (int)0x80503001;
+					return SCE_MAGICGATE_ERROR_REVOKED;
 				break;
 			}
 			nextSkip = !right;
@@ -82,7 +82,7 @@ int selectRecordBlocks(MagicGateBlock *output, int *count, int *depth,
 		}
 		if (TREE_BIT(tree, node * 3)) {
 			if (capacity < *count)
-				return (int)0x80501002;
+				return SCE_MAGICGATE_ERROR_INVALID_SIZE;
 			source = &blocks[block];
 			COPY_RECORD_BYTE(&output[*count], source, 0);
 			COPY_RECORD_BYTE(&output[*count], source, 1);

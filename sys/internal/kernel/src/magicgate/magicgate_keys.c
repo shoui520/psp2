@@ -141,10 +141,10 @@ int loadDriverKeyTable(void)
 int getTreeKey(int type, MagicGateKey *output, unsigned int depth)
 {
 	if ((unsigned int)(type - 2) > 1)
-		return 0x80501000;
+		return SCE_MAGICGATE_ERROR_INVALID_ARGUMENT;
 	depth -= 8;
 	if (depth > 17)
-		return 0x80501004;
+		return SCE_MAGICGATE_ERROR_INVALID_DATA;
 	*output = magicGateKeyState.treeKeys[depth];
 	return 0;
 }
@@ -155,7 +155,7 @@ int getDriverKey(void *output, int index)
 	int result;
 
 	if (!output)
-		return 0x80501000;
+		return SCE_MAGICGATE_ERROR_INVALID_ARGUMENT;
 	switch (index) {
 	case 0:
 		key = &wrappedTagKey;
@@ -172,7 +172,7 @@ decryptKey:
 		result = decryptWrappedKeys(output, key, sizeof(*key));
 		break;
 	default:
-		result = 0x80501001;
+		result = SCE_MAGICGATE_ERROR_INVALID_STATE;
 		break;
 	}
 	return result;

@@ -22,16 +22,16 @@ int installRecord(int slot, const MagicGateRecordHeader *record,
 
 	identity = getDeviceIdentity(type);
 	if (!identity)
-		return (int)0x80501001;
+		return SCE_MAGICGATE_ERROR_INVALID_STATE;
 	if (size < sizeof(*record))
-		return (int)0x80501002;
+		return SCE_MAGICGATE_ERROR_INVALID_SIZE;
 	if (record->identity.format)
-		return (int)0x80501004;
+		return SCE_MAGICGATE_ERROR_INVALID_DATA;
 	if (record->identity.authenticationMode) {
 		if (record->identity.authenticationMode != 2 || record->identity.keyMode != 2)
-			return (int)0x80501004;
+			return SCE_MAGICGATE_ERROR_INVALID_DATA;
 	} else if (record->identity.keyMode)
-		return (int)0x80501004;
+		return SCE_MAGICGATE_ERROR_INVALID_DATA;
 	result = checkCachedRecord(slot, record);
 	if (!result)
 		return result;
@@ -118,11 +118,11 @@ int SceMagicGateForDriver_4F4B2DC9(void *output, const void *input,
 	int result;
 
 	if (slot < 0) {
-		result = (int)0x80501006;
+		result = SCE_MAGICGATE_ERROR_INVALID_SLOT;
 		goto out;
 	}
 	if (size & 7) {
-		result = (int)0x80501002;
+		result = SCE_MAGICGATE_ERROR_INVALID_SIZE;
 		goto out;
 	}
 	result = size;
@@ -141,11 +141,11 @@ int SceMagicGateForDriver_B0827B4F(void *output, const void *input,
 	int result;
 
 	if (slot < 0) {
-		result = (int)0x80501006;
+		result = SCE_MAGICGATE_ERROR_INVALID_SLOT;
 		goto out;
 	}
 	if (size & 7) {
-		result = (int)0x80501002;
+		result = SCE_MAGICGATE_ERROR_INVALID_SIZE;
 		goto out;
 	}
 	result = size;
@@ -164,11 +164,11 @@ int SceMagicGateForDriver_593016E1(void *output, const void *input,
 	int result;
 
 	if (slot < 0)
-		return (int)0x80501006;
+		return SCE_MAGICGATE_ERROR_INVALID_SLOT;
 	if (!iv)
 		iv = (void *)defaultMacIv;
 	if (size & 7)
-		return (int)0x80501002;
+		return SCE_MAGICGATE_ERROR_INVALID_SIZE;
 	result = size;
 	if (size) {
 		result = SceMagicGateForDriver_A49B9D70();
@@ -186,7 +186,7 @@ int SceMagicGateForDriver_6A240950(void *output, const void *input,
 	result = SceMagicGateForDriver_A49B9D70();
 	if (result >= 0) {
 		if (size & 7)
-			result = (int)0x80501002;
+			result = SCE_MAGICGATE_ERROR_INVALID_SIZE;
 		else {
 			result = size;
 			if (size) {
@@ -209,7 +209,7 @@ int SceMagicGateForDriver_9CEF4965(void *output, const void *input,
 	if (!iv)
 		iv = (void *)defaultMacIv;
 	if (size & 7)
-		result = (int)0x80501002;
+		result = SCE_MAGICGATE_ERROR_INVALID_SIZE;
 	else {
 		result = size;
 		if (size) {
@@ -227,7 +227,7 @@ int SceMagicGateForDriver_A495FA95(void *output, const void *input,
 	int result;
 
 	if (size & 7)
-		result = (int)0x80501002;
+		result = SCE_MAGICGATE_ERROR_INVALID_SIZE;
 	else {
 		result = size;
 		if (size) {
@@ -245,7 +245,7 @@ int SceMagicGateForDriver_0770CBEF(void *output, const void *input,
 	int result;
 
 	if (size & 7)
-		result = (int)0x80501002;
+		result = SCE_MAGICGATE_ERROR_INVALID_SIZE;
 	else {
 		result = size;
 		if (size) {
@@ -265,7 +265,7 @@ int SceMagicGateForDriver_CFD943E0(void *output, const void *input,
 	if (!iv)
 		iv = (void *)defaultMacIv;
 	if (size & 7)
-		result = (int)0x80501002;
+		result = SCE_MAGICGATE_ERROR_INVALID_SIZE;
 	else {
 		result = size;
 		if (size) {
@@ -284,7 +284,7 @@ int SceMagicGateForDriver_42A9D74E(int slot, void *output,
 	uint64_t input[4];
 	void *destination;
 	unsigned int initialSlot;
-	int result = (int)0x80501001;
+	int result = SCE_MAGICGATE_ERROR_INVALID_STATE;
 
 	if (getDeviceIdentity(2)) {
 		destination = slot >= 0 ? &slotKeys[slot] : NULL;
@@ -296,7 +296,7 @@ int SceMagicGateForDriver_42A9D74E(int slot, void *output,
 		input[3] = *response;
 		initialSlot = getInitialSlot(0);
 		if (record->count[0] & 0x80)
-			result = (int)0x80503002;
+			result = SCE_MAGICGATE_ERROR_INVALID_RECORD;
 		else {
 			result = SceMagicGateForDriver_A49B9D70();
 			if (result >= 0) {
@@ -351,19 +351,19 @@ int SceMagicGateForDriver_CA74A13D(void *output, unsigned int capacity,
 	if (!challenge) {
 		identity = getDeviceIdentity(0);
 		if (!identity)
-			return (int)0x80501001;
+			return SCE_MAGICGATE_ERROR_INVALID_STATE;
 		/* The original advances twice on this currently unreachable path. */
 		challenge = (const MagicGateDeviceIdentity *)identity->path;
 	}
 	if (size < sizeof(*record))
-		return (int)0x80501002;
+		return SCE_MAGICGATE_ERROR_INVALID_SIZE;
 	if (record->identity.format)
-		return (int)0x80501004;
+		return SCE_MAGICGATE_ERROR_INVALID_DATA;
 	if (record->identity.authenticationMode) {
 		if (record->identity.authenticationMode != 2 || record->identity.keyMode != 2)
-			return (int)0x80501004;
+			return SCE_MAGICGATE_ERROR_INVALID_DATA;
 	} else if (record->identity.keyMode)
-		return (int)0x80501004;
+		return SCE_MAGICGATE_ERROR_INVALID_DATA;
 	result = SceMagicGateForDriver_A49B9D70();
 	if (result >= 0) {
 		count = 63;
@@ -396,7 +396,7 @@ int SceMagicGateForDriver_0B01FE3F(const void *tag,
 	if (result < 0)
 		return result;
 	if (size < sizeof(*record)) {
-		result = (int)0x80501002;
+		result = SCE_MAGICGATE_ERROR_INVALID_SIZE;
 		goto out;
 	}
 	if (record->identity.format)
@@ -404,7 +404,7 @@ int SceMagicGateForDriver_0B01FE3F(const void *tag,
 	if (!record->identity.authenticationMode) {
 		if (record->identity.keyMode)
 			goto invalid;
-		result = (int)0x80501004;
+		result = SCE_MAGICGATE_ERROR_INVALID_DATA;
 		encryptRecordBlock(&slotKeys[slot], &slotKeys[slot], &encrypted[0]);
 		encryptedResult = encryptRecordBlock(&slotKeys[slot],
 						    &slotKeys[slot].halves[1], &encrypted[1]);
@@ -414,7 +414,7 @@ int SceMagicGateForDriver_0B01FE3F(const void *tag,
 	}
 	if (record->identity.authenticationMode != 2 || record->identity.keyMode != 2) {
 invalid:
-		result = (int)0x80501004;
+		result = SCE_MAGICGATE_ERROR_INVALID_DATA;
 		SceMagicGateForDriver_492EE950();
 		return result;
 	}
