@@ -1,5 +1,6 @@
 /* Serialized packet decryption. */
 #include "adhoc.h"
+#include "gcauth_errors.h"
 
 extern GcAuthAdhocWorkspace gcAuthAdhocWorkspace;
 int GcAuthExecuteKirkCommand(void *output, const void *input, int command,
@@ -24,6 +25,6 @@ int GcAuthAdhocDecryptPacket(const unsigned char *data, unsigned int size)
 	input->keyId = 2;
 	if (GcAuthExecuteKirkCommand(&gcAuthAdhocWorkspace, input->blocks,
 			7, size, 2) != 0)
-		return (int)0x808a010b;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_CIPHER;
 	return 0;
 }

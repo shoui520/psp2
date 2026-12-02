@@ -1,5 +1,6 @@
 /* Pcact activation control and transport. */
 #include <threadmgr/threadmgr.h>
+#include "gcauth_errors.h"
 #include <sysmem/sysmem.h>
 #include <string.h>
 #include "pcact.h"
@@ -44,7 +45,7 @@ int GcAuthPcactBeginActivation(const GcAuthPcactBeginActivationRequest *request)
 		if (gcAuthActivationCurrentTick.tick <
 		    gcAuthActivationRetryDeadline.tick) {
 			sceKernelSetThreadAccessLevel(permission);
-			return (int)0x808a0384;
+			return SCE_GCAUTHMGR_ERROR_PCACT_RETRY_TIMEOUT;
 		}
 		tick = gcAuthActivationCurrentTick.tick;
 		challengeMode = 0;
@@ -83,7 +84,7 @@ challenge:
 	case 1:
 		gcAuthPcactActivationMode = 1;
 		if (SceNpDrmForDriver_D91C3BCE(&gcAuthNpDrmActivation) >= 0) {
-			result = (int)0x808a0383;
+			result = SCE_GCAUTHMGR_ERROR_PCACT_ALREADY_ACTIVATED;
 			goto finish;
 		}
 		SceNpDrmForDriver_8B85A509(NULL);
@@ -120,7 +121,7 @@ challenge:
 	}
 invalid:
 	sceKernelSetThreadAccessLevel(permission);
-	return (int)0x808a0380;
+	return SCE_GCAUTHMGR_ERROR_PCACT_ACTIVATION_INVALID_ARGUMENT;
 finish:
 	sceKernelSetThreadAccessLevel(permission);
 	return result;
@@ -139,7 +140,7 @@ int GcAuthPcactApplyActivation(const GcAuthPcactApplyActivationRequest *request)
 		return permission;
 	if ((activation == NULL) | (size != sizeof(*activation))) {
 		sceKernelSetThreadAccessLevel(permission);
-		return (int)0x808a0380;
+		return SCE_GCAUTHMGR_ERROR_PCACT_ACTIVATION_INVALID_ARGUMENT;
 	}
 	result = GcAuthPcactGetAesDecryptKeyWithStack(&activation->key,
 		&gcAuthActivationRandom.pcact, (unsigned char *)aesKey);
@@ -188,14 +189,14 @@ int GcAuthPsmactBeginActivation(const GcAuthPsmactBeginActivationRequest *reques
 		break;
 	case 2:
 		if (tick.tick < gcAuthActivationRetryDeadline.tick) {
-			result = (int)0x808a080f;
+			result = SCE_GCAUTHMGR_ERROR_PSMACT_RETRY_TIMEOUT;
 			goto finishPsm;
 		}
 		break;
 	case 3:
 		if (ScePsmDrmForDriver_B09003A7(&actType, &versionFlag, &accountId,
 			&startTime, &endTime) >= 0) {
-			result = (int)0x808a0800;
+			result = SCE_GCAUTHMGR_ERROR_PSMACT_INVALID_ARGUMENT;
 			ScePsmDrmForDriver_4CD5375C(NULL);
 			goto finishPsm;
 		}
@@ -231,10 +232,10 @@ int GcAuthPsmactBeginActivation(const GcAuthPsmactBeginActivationRequest *reques
 		goto clockError;
 	goto finishPsm;
 invalid:
-	result = (int)0x808a080e;
+	result = SCE_GCAUTHMGR_ERROR_PSMACT_ACTIVATION_INVALID_ARGUMENT;
 	goto finishPsm;
 clockError:
-	result = (int)0x808a0810;
+	result = SCE_GCAUTHMGR_ERROR_PSMACT_CLOCK_ERROR;
 finishPsm:
 	sceKernelSetThreadAccessLevel(permission);
 	return result;
@@ -253,16 +254,16 @@ int GcAuthPsmactDecryptActivation(const GcAuthPsmactDerivedKeys *keys)
 	if (activation->header.format != 48 ||
 	    activation->header.packetType != 3 ||
 	    activation->header.mode != 4 || activation->header.recordSize != 48)
-		return (int)0x808a0807;
+		return SCE_GCAUTHMGR_ERROR_PSMACT_INVALID_RECORD;
 	cursor = activation->header.reserved;
 	do {
 		if (*cursor++ != 0)
-			return (int)0x808a0807;
+			return SCE_GCAUTHMGR_ERROR_PSMACT_INVALID_RECORD;
 	} while (cursor != activation->header.reserved +
 		 sizeof(activation->header.reserved));
 	if (sceHmacSha256Digest(keys->stageTwoKey, 32, activation,
 		offsetof(GcAuthPsmactEncryptedActivation, mac), mac) != 0)
-		return (int)0x808a0808;
+		return SCE_GCAUTHMGR_ERROR_PSMACT_HMAC_FAILED;
 	difference = 0;
 	for (index = 0; ; ) {
 		const unsigned char *stored = &activation->mac[index];
@@ -273,7 +274,7 @@ int GcAuthPsmactDecryptActivation(const GcAuthPsmactDerivedKeys *keys)
 		difference |= *stored ^ *computed;
 	}
 	if (difference != 0)
-		return (int)0x808a0809;
+		return SCE_GCAUTHMGR_ERROR_PSMACT_MAC_MISMATCH;
 	memset(iv, 0, sizeof(iv));
 	GcAuthAesDecrypt(activation->ciphertext, sizeof(activation->ciphertext),
 		keys->stageOneKey, iv);

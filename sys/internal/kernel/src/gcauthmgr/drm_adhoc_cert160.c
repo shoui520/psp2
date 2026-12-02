@@ -1,5 +1,6 @@
 /* Adhoc 160-bit device certificate. */
 #include <threadmgr/threadmgr.h>
+#include "gcauth_errors.h"
 #include "adhoc.h"
 #include <idstorage/idstorage.h>
 
@@ -22,11 +23,11 @@ int GcAuthAdhocReadCertificate160(void)
 		&gcAuthAdhocCertificate.certificate160, 184) >= 0) {
 		if (GcAuthExecuteKirkCommand(NULL,
 			&gcAuthAdhocCertificate.certificate160, 18, 184, 0) != 0)
-			result = (int)0x808a0107;
+			result = SCE_GCAUTHMGR_ERROR_ADHOC_CERT_VERIFY;
 		else
 			result = 0;
 	} else {
-		result = (int)0x808a010e;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_CERT_READ;
 	}
 	sceKernelSetThreadAccessLevel(permission);
 	return result;

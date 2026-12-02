@@ -1,5 +1,6 @@
 /* Adhoc session initialization. */
 #include <stddef.h>
+#include "gcauth_errors.h"
 #include <stdint.h>
 #include <threadmgr/threadmgr.h>
 #include "drm_crypto.h"
@@ -14,17 +15,17 @@ int GcAuthAdhocInitializeState(void)
 	int result;
 
 	if (sceKernelWaitSema(gcAuthAdhocSemaphore, 1, NULL) != 0)
-		return 0x808A010A;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	result = 0;
 	if (!gcAuthAdhocInitialized) {
 		gcAuthAdhocCounter = 0;
-		result = 0x808A0101;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_RNG;
 		if (GcAuthGenerateRandom20(gcAuthAdhocRandom) == 0) {
 			result = 0;
 			gcAuthAdhocInitialized = 1;
 		}
 	}
 	if (sceKernelSignalSema(gcAuthAdhocSemaphore, 1) != 0)
-		result = 0x808A010A;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	return result;
 }

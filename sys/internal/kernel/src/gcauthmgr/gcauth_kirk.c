@@ -1,5 +1,6 @@
 /* KIRK commands, run by the gcauthmgr secure module. */
 #include <stddef.h>
+#include "gcauth_errors.h"
 #include <string.h>
 #include <authmgr/sblauthmgr.h>
 #include <sm_comm/sm_comm.h>
@@ -31,7 +32,7 @@ static const SceSelfAuthInfo gcAuthKirkSmAuthInfo = {
 static __attribute__((noinline)) int GcAuthKirkStopSmWithResult(SceSblSmCommId *id, SceSblSmCommPair *result)
 {
 	if (id == NULL || result == NULL)
-		return (int)0x800f1816;
+		return SCE_SBL_ERROR_GCAUTHMGR_INVALID_ARGUMENT;
 	result->result = -1;
 	result->additionalResult = -1;
 	return sceSblSmCommStopSm(*id, result);
@@ -43,7 +44,7 @@ static __attribute__((noinline)) int GcAuthKirkStopSm(SceSblSmCommId *id)
 	int result;
 
 	if (id == NULL || *id == -1)
-		return (int)0x800f1816;
+		return SCE_SBL_ERROR_GCAUTHMGR_INVALID_ARGUMENT;
 	result = GcAuthKirkStopSmWithResult(id, &stopResult);
 	*id = -1;
 	return result;
@@ -62,7 +63,7 @@ int GcAuthExecuteKirkCommand(void *output, const void *input, int command,
 	id = -1;
 	serviceResult = 0;
 	if (size > 0x800)
-		return (int)0x800f1816;
+		return SCE_SBL_ERROR_GCAUTHMGR_INVALID_ARGUMENT;
 	request.count = 1;
 	request.command = command;
 	if (input != NULL)
@@ -75,7 +76,7 @@ int GcAuthExecuteKirkCommand(void *output, const void *input, int command,
 	selfInfo.size = sizeof(selfInfo);
 	if (SceSysrootForKernel_F10AB792(SCE_KERNEL_SYSROOT_SELF_INDEX_GCAUTHMGR_SM,
 		&selfInfo) < 0) {
-		result = (int)0x800f0016;
+		result = ((int)SCE_SBL_ERROR_INVALID_ARGUMENT);
 		goto stop;
 	}
 	memset(&auth, 0, sizeof(auth));

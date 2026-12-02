@@ -1,5 +1,6 @@
 /* Two-span SHA-224 message serialization. */
 #include <sysmem/utils.h>
+#include "gcauth_errors.h"
 #include "adhoc.h"
 
 GcAuthAdhocHashScratch gcAuthAdhocHashScratch;
@@ -19,6 +20,6 @@ int GcAuthAdhocHash224Spans(const unsigned char *first,
 		input->payload[firstSize + index] = second[index];
 	if (sceSha224Digest(input->payload, size,
 			gcAuthAdhocHashScratch.digest224) != 0)
-		return (int)0x808a0103;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_HASH;
 	return 0;
 }

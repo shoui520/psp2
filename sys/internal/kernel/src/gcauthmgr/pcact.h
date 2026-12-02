@@ -508,3 +508,13 @@ int GcAuthPsmactBeginActivationWithStack(unsigned char mode,
 int GcAuthPsmactApplyActivationWithStack(const GcAuthPsmactActivation *activation,
 		const GcAuthPsmactRandomRecord *random,
 		GcAuthPsmactEncryptedActivation *encryptedActivation);
+
+static inline void GcAuthClearBytes(void *buffer, size_t size)
+{
+	unsigned char *cursor = buffer;
+	unsigned char *end = cursor + size;
+
+	do {
+		*cursor++ = 0;
+	} while (cursor != end);
+}

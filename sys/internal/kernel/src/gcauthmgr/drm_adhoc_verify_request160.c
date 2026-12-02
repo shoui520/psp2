@@ -1,5 +1,6 @@
 /* Serialized signature verification request. */
 #include <threadmgr/threadmgr.h>
+#include "gcauth_errors.h"
 #include "adhoc.h"
 
 extern SceUID gcAuthAdhocSemaphore;
@@ -11,15 +12,15 @@ int GcAuthAdhocVerifyRequest160(const GcAuthAdhocSign160Request *request)
 	int result;
 
 	if (request->keyId != 0)
-		return (int)0x808a040a;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 	if (sceKernelWaitSema(gcAuthAdhocSemaphore, 1, NULL) != 0)
-		return (int)0x808a0008;
-	result = (int)0x808a040d;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
+	result = SCE_GCAUTHMGR_ERROR_DRMBB_VERIFY;
 	if (GcAuthAdhocVerify160(&gcAuthAdhocPublicKey160Key0, request->digest,
 			request->signature) == 0)
 		result = 0;
 	if (sceKernelSignalSema(gcAuthAdhocSemaphore, 1) != 0)
-		result = (int)0x808a0008;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	return result;
 }
 
@@ -30,14 +31,14 @@ int GcAuthAdhocVerifyFixed160(const GcAuthAdhocVerifyPair160 *request)
 	int result;
 
 	if (sceKernelWaitSema(gcAuthAdhocSemaphore, 1, NULL) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	if (digest == NULL || signature == NULL ||
 			GcAuthAdhocVerify160(&gcAuthAdhocPublicKey160Fixed,
 				digest, signature) != 0)
-		result = (int)0x808a000c;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_VERIFY_FIXED;
 	else
 		result = 0;
 	if (sceKernelSignalSema(gcAuthAdhocSemaphore, 1) != 0)
-		result = (int)0x808a0008;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	return result;
 }

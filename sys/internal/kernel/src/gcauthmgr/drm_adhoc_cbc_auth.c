@@ -1,5 +1,6 @@
 /* CBC counter-stream authentication. */
 #include "adhoc.h"
+#include "gcauth_errors.h"
 
 int GcAuthAdhocEncryptCbcAuthData(GcAuthAdhocWorkspace *scratch,
 		unsigned char *data, unsigned int size, uint64_t *counter,
@@ -23,7 +24,7 @@ int GcAuthAdhocEncryptCbcAuthData(GcAuthAdhocWorkspace *scratch,
 		tag->zero[index] = 0;
 	if (encrypt != 0) {
 		if (size == 0)
-			return (int)0x808a011f;
+			return SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_SIZE;
 		result = GcAuthAdhocGenerateCbcCounterStream(&scratch->counterStream,
 				size, counter, seed);
 		if (result != 0)
@@ -67,13 +68,13 @@ int GcAuthAdhocDecryptCbcAuthData(GcAuthAdhocWorkspace *scratch,
 	for (index = 0; index != 16; ++index)
 		mismatch |= keystream[index] ^ tag->hash[index];
 	if (mismatch != 0)
-		return (int)0x808a0121;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_MAC_MISMATCH;
 	if (checkCounter != 0 && *counter < *minimumCounter)
-		return (int)0x808a0123;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_COUNTER_REPLAY;
 	if (decrypt == 0)
 		return result;
 	if (size == 0)
-		return (int)0x808a011f;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_SIZE;
 	result = GcAuthAdhocGenerateCbcCounterStream(&scratch->counterStream,
 			size, counter, seed);
 	if (result == 0) {

@@ -1,5 +1,6 @@
 /* Adhoc 224-bit initial key exchange. */
 #include <threadmgr/threadmgr.h>
+#include "gcauth_errors.h"
 #include "adhoc.h"
 
 extern SceUID gcAuthAdhocSemaphore;
@@ -19,12 +20,12 @@ int GcAuthAdhocCreateContext224(const GcAuthAdhocCreateContext224Request *reques
 	int result;
 
 	if (sceKernelWaitSema(gcAuthAdhocSemaphore, 1, NULL) != 0)
-		return 0x808A010A;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	if (context == NULL || packet == NULL) {
-		result = 0x808A0124;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_ARGUMENT;
 		goto finish;
 	}
-	result = 0x808A010F;
+	result = SCE_GCAUTHMGR_ERROR_ADHOC_NOT_INITIALIZED;
 	if (!gcAuthAdhocInitialized)
 		goto finish;
 	result = GcAuthAdhocReadCertificate224();
@@ -32,7 +33,7 @@ int GcAuthAdhocCreateContext224(const GcAuthAdhocCreateContext224Request *reques
 		goto finish;
 	if (GcAuthExecuteKirkCommand(&gcAuthAdhocGeneratedKeyPair, NULL,
 			20, 0, 0) != 0) {
-		result = 0x808A0101;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_RNG;
 		goto finish;
 	}
 	GcAuthAdhocBuildExtendedMessage((unsigned char *)context,
@@ -52,6 +53,6 @@ int GcAuthAdhocCreateContext224(const GcAuthAdhocCreateContext224Request *reques
 	}
 finish:
 	if (sceKernelSignalSema(gcAuthAdhocSemaphore, 1) != 0)
-		result = 0x808A010A;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	return result;
 }

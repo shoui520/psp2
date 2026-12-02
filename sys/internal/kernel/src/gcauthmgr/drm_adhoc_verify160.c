@@ -1,5 +1,6 @@
 /* Serialized ECC verification input. */
 #include "adhoc.h"
+#include "gcauth_errors.h"
 
 extern GcAuthAdhocVerifyScratch gcAuthAdhocVerifyScratch;
 
@@ -21,6 +22,6 @@ int GcAuthAdhocVerify160(const GcAuthAdhocPublicKey160 *publicKey,
 	for (index = 0; index != 40; ++index)
 		outputSignature[index] = signatureBytes[index];
 	if (GcAuthExecuteKirkCommand(NULL, input, 17, 100, 0) != 0)
-		return (int)0x808a010d;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_ECDSA_VERIFY;
 	return 0;
 }

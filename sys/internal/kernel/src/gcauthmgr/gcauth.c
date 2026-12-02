@@ -1,5 +1,6 @@
 /* Game card authentication: setup and the DrmBB cart secret exports. */
 #include <string.h>
+#include "gcauth_errors.h"
 #include <threadmgr/threadmgr.h>
 #include <gcauthmgr/sblgcauthmgrdrmbb.h>
 #include <gcauthmgr/sblgcauthmgrgcauth.h>
@@ -72,15 +73,15 @@ int GcAuthCartAuthentication(const GcAuthCartAuthenticationRequest *request)
 	int result;
 
 	if (sceKernelWaitSema(gcAuthGcAuthSemaphore, 1, NULL) != 0)
-		return (int)0x808a0701;
+		return SCE_GCAUTHMGR_ERROR_GCAUTH_SEMAPHORE;
 	if (keyId >= 0x10000) {
-		result = (int)0x808a0702;
+		result = SCE_GCAUTHMGR_ERROR_GCAUTH_INVALID_KEY_ID;
 		goto clear;
 	}
 	context = gcAuthMmcContext = SceSdifForDriver_6A71987F(1);
 	if (context == NULL) {
 		if (SceSdifForDriver_22C82E79(1, &gcAuthMmcContext) != 0) {
-			result = (int)0x808a0703;
+			result = SCE_GCAUTHMGR_ERROR_GCAUTH_NO_CARD;
 			goto clear;
 		}
 		context = gcAuthMmcContext;
@@ -90,15 +91,15 @@ int GcAuthCartAuthentication(const GcAuthCartAuthenticationRequest *request)
 	gcAuthCmd56Payload.size = 3;
 	GcAuthBuildCmd56Request(&gcAuthCmd56Payload, 3, 19, 49, &gcAuthCmd56Request);
 	if (GcAuthExchange(context, 49) != 0 || gcAuthCmd56Response.status != 0) {
-		result = (int)0x808a0704;
+		result = SCE_GCAUTHMGR_ERROR_GCAUTH_INIT_EXCHANGE;
 		goto clear;
 	}
 	if (GcAuthGetCmd56Status(gcAuthMmcContext, &status) != 0) {
-		result = (int)0x808a0705;
+		result = SCE_GCAUTHMGR_ERROR_GCAUTH_STATUS_READ;
 		goto clear;
 	}
 	if (status.high != 0 || status.low == 0) {
-		result = (int)0x808a0706;
+		result = SCE_GCAUTHMGR_ERROR_GCAUTH_BAD_STATUS;
 		goto clear;
 	}
 	gcAuthCmd56Payload.reserved = status.high;
@@ -120,7 +121,7 @@ int GcAuthCartAuthentication(const GcAuthCartAuthenticationRequest *request)
 	gcAuthCmd56Payload.data[0] = (unsigned char)(cartKeyId >> 8);
 	gcAuthCmd56Payload.data[1] = (unsigned char)cartKeyId;
 	gcAuthCmd56Payload.size = 21;
-	gcAuthCartSecret = *(const GcAuthCartSecretData *)(gcAuthCmd56Response.data + 8);
+	gcAuthCartSecret = GcAuthReadCartSecret(&gcAuthCmd56Response.data[8]);
 	gcAuthCmd56Payload.code = 0xa2;
 	if (GcAuthGenerateRandom16(gcAuthCmd56Payload.data + 2) != 0)
 		goto fail;
@@ -129,8 +130,7 @@ int GcAuthCartAuthentication(const GcAuthCartAuthenticationRequest *request)
 	if (GcAuthExchange(context, 3) != 0 || gcAuthCmd56Response.status != 0)
 		goto fail;
 	input.verify.cartSecret = gcAuthCartSecret;
-	input.verify.challenge =
-		*(const GcAuthChallengeData *)(gcAuthCmd56Request.payload + 5);
+	input.verify.challenge = GcAuthReadChallenge(&gcAuthCmd56Request.payload[5]);
 	input.verify.response =
 		*(const GcAuthVerifyResponseData *)gcAuthCmd56Response.payload;
 	if (GcAuthExecuteKirkCommand(NULL, &input, 27, sizeof(input.verify),
@@ -146,11 +146,11 @@ int GcAuthCartAuthentication(const GcAuthCartAuthenticationRequest *request)
 	if (GcAuthExchange(context, 5) != 0 || gcAuthCmd56Response.status != 0)
 		goto fail;
 	if (GcAuthGetCmd56Status(gcAuthMmcContext, &status) != 0) {
-		result = (int)0x808a0705;
+		result = SCE_GCAUTHMGR_ERROR_GCAUTH_STATUS_READ;
 		goto clear;
 	}
 	if (status.low != 0 || status.high != 0) {
-		result = (int)0x808a0706;
+		result = SCE_GCAUTHMGR_ERROR_GCAUTH_BAD_STATUS;
 		goto clear;
 	}
 	for (retries = 3; ; ) {
@@ -163,7 +163,7 @@ int GcAuthCartAuthentication(const GcAuthCartAuthenticationRequest *request)
 			gcAuthCmd56Payload.data[0] |= 0x80;
 			GcAuthBuildCmd56Request(&gcAuthCmd56Payload, 19, 67, 7,
 				&gcAuthCmd56Request);
-			challenge = *(const GcAuthChallengeData *)(gcAuthCmd56Request.payload + 3);
+			challenge = GcAuthReadChallenge(&gcAuthCmd56Request.payload[3]);
 			start = sceKernelGetSystemTimeWide();
 			if (sceMmcSendGeneralCmdData(context, &gcAuthCmd56Request, 512) == 0 &&
 			    SceSdifForDriver_134E06C4(context, &gcAuthCmd56Response, 512) == 0) {
@@ -194,7 +194,7 @@ int GcAuthCartAuthentication(const GcAuthCartAuthenticationRequest *request)
 	cartKeyId = gcAuthKeyId;
 	if (GcAuthBuildSignedRequest(2, cartKeyId) != 0)
 		goto fail;
-	signedRequest = *(const GcAuthCartSecretData *)(gcAuthCmd56Request.payload + 3);
+	signedRequest = GcAuthReadCartSecret(&gcAuthCmd56Request.payload[3]);
 	if (GcAuthExchange(context, 17) != 0 || gcAuthCmd56Response.status != 0)
 		goto fail;
 	input.derive.cartSecret = gcAuthCartSecret;
@@ -210,12 +210,12 @@ int GcAuthCartAuthentication(const GcAuthCartAuthenticationRequest *request)
 	if (result == 0)
 		goto out;
 fail:
-	result = (int)0x808a0707;
+	result = SCE_GCAUTHMGR_ERROR_GCAUTH_AUTH_FAILED;
 clear:
 	SceSblGcAuthMgrDrmBBForDriver_BB451E83();
 out:
 	if (sceKernelSignalSema(gcAuthGcAuthSemaphore, 1) != 0)
-		result = (int)0x808a0701;
+		result = SCE_GCAUTHMGR_ERROR_GCAUTH_SEMAPHORE;
 	return result;
 }
 
@@ -244,7 +244,7 @@ int SceSblGcAuthMgrDrmBBForDriver_22FD5D23(const void *hash)
 		difference |= *cart++ ^ *bytes++;
 	while (cart != gcAuthCartKeys.hash + sizeof(gcAuthCartKeys.hash));
 	if (difference != 0)
-		return (int)0x808a040a;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 	return 0;
 }
 

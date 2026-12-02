@@ -1,5 +1,6 @@
 /* Serialized signature verification request. */
 #include <threadmgr/threadmgr.h>
+#include "gcauth_errors.h"
 #include "adhoc.h"
 
 extern SceUID gcAuthAdhocSemaphore;
@@ -23,15 +24,15 @@ int GcAuthAdhocVerifyRequest224(const GcAuthAdhocSign224Request *request)
 		publicKey = &gcAuthAdhocPublicKey224Key1000;
 		break;
 	default:
-		return (int)0x808a040a;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 	}
 	if (sceKernelWaitSema(gcAuthAdhocSemaphore, 1, NULL) != 0)
-		return (int)0x808a0008;
-	result = (int)0x808a040d;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
+	result = SCE_GCAUTHMGR_ERROR_DRMBB_VERIFY;
 	if (GcAuthAdhocVerify224(publicKey, request->digest,
 			request->signature) == 0)
 		result = 0;
 	if (sceKernelSignalSema(gcAuthAdhocSemaphore, 1) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	return result;
 }

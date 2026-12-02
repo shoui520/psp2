@@ -50,9 +50,9 @@ typedef struct GcAuthCmd56Request {
 
 typedef struct GcAuthCmd56Response {
 	unsigned char command;
-	unsigned char reserved0[3];
+	unsigned char commandPadding[3];
 	unsigned char error;
-	unsigned char reserved1[3];
+	unsigned char errorPadding[3];
 	unsigned char payload[2];
 	unsigned char status;
 	unsigned char data[501];
@@ -154,3 +154,18 @@ typedef struct GcAuthPgdDecryptRequest {
 
 int GcAuthPgdDecryptData(const GcAuthPgdDecryptRequest *request);
 int GcAuthFinishCartAuthentication(SdifMmcContext *context, unsigned int keyId);
+
+static inline GcAuthCartSecretData GcAuthReadCartSecret(const unsigned char *source)
+{
+	return *(const GcAuthCartSecretData *)source;
+}
+
+static inline GcAuthChallengeData GcAuthReadChallenge(const unsigned char *source)
+{
+	return *(const GcAuthChallengeData *)source;
+}
+
+static inline GcAuthDrmKey GcAuthReadDrmKey(const unsigned char *source)
+{
+	return *(const GcAuthDrmKey *)source;
+}

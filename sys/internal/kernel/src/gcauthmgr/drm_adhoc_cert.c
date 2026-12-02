@@ -1,5 +1,6 @@
 /* Adhoc device certificates stored in IdStorage. */
 #include <threadmgr/threadmgr.h>
+#include "gcauth_errors.h"
 #include "adhoc.h"
 #include <idstorage/idstorage.h>
 
@@ -21,9 +22,9 @@ int GcAuthAdhocReadCertificate224(void)
 	    sceIdStorageLookup(0x45, 0,
 		gcAuthAdhocCertificate.certificate224.serialized + 120, 112) < 0) {
 		sceKernelSetThreadAccessLevel(permission);
-		return (int)0x808a010e;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_CERT_READ;
 	}
-	result = (int)0x808a0107;
+	result = SCE_GCAUTHMGR_ERROR_ADHOC_CERT_VERIFY;
 	if (GcAuthExecuteKirkCommand(NULL,
 		&gcAuthAdhocCertificate.certificate224, 25, 232, 0) == 0)
 		result = 0;

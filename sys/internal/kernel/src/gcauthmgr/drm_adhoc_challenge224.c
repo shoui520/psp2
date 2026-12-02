@@ -1,5 +1,6 @@
 /* Answer a peer challenge with a generated 224-bit key pair. */
 #include <threadmgr/threadmgr.h>
+#include "gcauth_errors.h"
 #include <sysmem/utils.h>
 #include "adhoc.h"
 
@@ -28,12 +29,12 @@ int GcAuthAdhocAnswerChallenge224(const GcAuthAdhocAnswerChallenge224Request *re
 	int result;
 
 	if (sceKernelWaitSema(gcAuthAdhocSemaphore, 1, NULL) != 0)
-		return 0x808A010A;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	if (packet == NULL || context == NULL || output == NULL) {
-		result = 0x808A0124;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_ARGUMENT;
 		goto finish;
 	}
-	result = 0x808A010F;
+	result = SCE_GCAUTHMGR_ERROR_ADHOC_NOT_INITIALIZED;
 	if (!gcAuthAdhocInitialized)
 		goto finish;
 	result = GcAuthAdhocDecryptPacket(packet, 208);
@@ -49,12 +50,12 @@ int GcAuthAdhocAnswerChallenge224(const GcAuthAdhocAnswerChallenge224Request *re
 	if (GcAuthAdhocVerify224(&gcAuthAdhocCertificate.certificate224.fields.publicKey,
 			gcAuthAdhocHashScratch.digest224,
 			&challenge->signedCertificate.signature) != 0) {
-		result = 0x808A0111;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_CERT_SIGNATURE;
 		goto finish;
 	}
 	if (GcAuthExecuteKirkCommand(&gcAuthAdhocGeneratedKeyPair,
 			NULL, 20, 0, 0) != 0) {
-		result = 0x808A0101;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_RNG;
 		goto finish;
 	}
 	for (index = 0; index != 28; index++)
@@ -68,7 +69,7 @@ int GcAuthAdhocAnswerChallenge224(const GcAuthAdhocAnswerChallenge224Request *re
 	} while (cursor != end);
 	if (GcAuthExecuteKirkCommand(&gcAuthAdhocMultiplyScratch,
 			&gcAuthAdhocMultiplyScratch, 21, 84, 0) != 0) {
-		result = 0x808A0104;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_CHALLENGE_ECDH;
 		goto finish;
 	}
 	cursor = message.localPublicKey.serialized;
@@ -110,7 +111,7 @@ int GcAuthAdhocAnswerChallenge224(const GcAuthAdhocAnswerChallenge224Request *re
 	} while (cursor != end);
 	if (GcAuthExecuteKirkCommand(&gcAuthAdhocSigningScratch,
 			&gcAuthAdhocSigningScratch, 23, 60, 0) != 0) {
-		result = 0x808A0105;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_SIGN;
 		goto finish;
 	}
 	result = GcAuthAdhocHash224Spans(gcAuthAdhocMultiplyScratch.output224.point.x,
@@ -141,6 +142,6 @@ finish:
 		*cursor++ = 0;
 	} while (cursor != end);
 	if (sceKernelSignalSema(gcAuthAdhocSemaphore, 1) != 0)
-		result = 0x808A010A;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	return result;
 }

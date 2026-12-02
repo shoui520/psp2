@@ -1,5 +1,6 @@
 /* 160-bit broadcast packet encryption under the group's random and counter. */
 #include <threadmgr/threadmgr.h>
+#include "gcauth_errors.h"
 #include "adhoc.h"
 
 extern SceUID gcAuthAdhocSemaphore;
@@ -15,15 +16,15 @@ int GcAuthAdhocBroadCastEncrypt160(unsigned char *data, unsigned int size,
 	int result;
 
 	if (sceKernelWaitSema(gcAuthAdhocSemaphore, 1, NULL) != 0)
-		return (int)0x808a010a;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	if (data == NULL || tag == NULL)
-		result = (int)0x808a0124;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_ARGUMENT;
 	else if (!gcAuthAdhocInitialized)
-		result = (int)0x808a010f;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_NOT_INITIALIZED;
 	else if (size & 15)
-		result = (int)0x808a011f;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_SIZE;
 	else if (size > 0x910)
-		result = (int)0x808a0120;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_SIZE_TOO_LARGE;
 	else {
 		counter = gcAuthAdhocCounter;
 		result = GcAuthAdhocEncryptCbcAuthData(&gcAuthAdhocWorkspace, data, size,
@@ -32,7 +33,7 @@ int GcAuthAdhocBroadCastEncrypt160(unsigned char *data, unsigned int size,
 			gcAuthAdhocCounter = counter;
 	}
 	if (sceKernelSignalSema(gcAuthAdhocSemaphore, 1) != 0)
-		result = (int)0x808a010a;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	return result;
 }
 
@@ -52,15 +53,15 @@ int GcAuthAdhocBroadCastDecrypt160(GcAuthAdhocContext160 *context,
 	int result;
 
 	if (sceKernelWaitSema(gcAuthAdhocSemaphore, 1, NULL) != 0)
-		return (int)0x808a010a;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	if (context == NULL || data == NULL || tag == NULL)
-		result = (int)0x808a0124;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_ARGUMENT;
 	else if (!gcAuthAdhocInitialized)
-		result = (int)0x808a010f;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_NOT_INITIALIZED;
 	else if (size & 15)
-		result = (int)0x808a011f;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_SIZE;
 	else if (size > 0x910)
-		result = (int)0x808a0120;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_SIZE_TOO_LARGE;
 	else {
 		counter = GcAuthAdhocLoadCounter(tag->counter);
 		minimumCounter = GcAuthAdhocLoadCounter(context->ready.peerCounter);
@@ -80,7 +81,7 @@ int GcAuthAdhocBroadCastDecrypt160(GcAuthAdhocContext160 *context,
 		}
 	}
 	if (sceKernelSignalSema(gcAuthAdhocSemaphore, 1) != 0)
-		result = (int)0x808a010a;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	return result;
 }
 

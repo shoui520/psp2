@@ -1,5 +1,6 @@
 /* Adhoc session seed retrieval. */
 #include "adhoc.h"
+#include "gcauth_errors.h"
 
 extern unsigned char gcAuthAdhocRandom[32];
 
@@ -12,9 +13,9 @@ int GcAuthAdhocGetSeeds160(const GcAuthAdhocGetSeeds160Request *request)
 	unsigned int index;
 
 	if (random == NULL || context == NULL)
-		return 0x808A0124;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_ARGUMENT;
 	if (seed == NULL || contextRandom == NULL)
-		return 0x808A0124;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_ARGUMENT;
 	for (index = 0; index != 16; index++)
 		random[index] = gcAuthAdhocRandom[index];
 	for (index = 0; index != 16; index++)
@@ -33,9 +34,9 @@ int GcAuthAdhocGetSeeds224(const GcAuthAdhocGetSeeds224Request *request)
 	unsigned int index;
 
 	if (random == NULL || context == NULL)
-		return 0x808A0124;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_ARGUMENT;
 	if (seed == NULL || contextRandom == NULL)
-		return 0x808A0124;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_ARGUMENT;
 	for (index = 0; index != 16; index++)
 		random[index] = gcAuthAdhocRandom[index];
 	for (index = 0; index != 16; index++)

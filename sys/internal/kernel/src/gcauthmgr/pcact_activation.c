@@ -1,5 +1,6 @@
 /* Descriptive source boundary preserves the original out-of-line helper calls. */
 #include <threadmgr/threadmgr.h>
+#include "gcauth_errors.h"
 #include <ss_mgr/ss_mgr.h>
 #include <rtc/rtc.h>
 #include <marlin_hci/rsa.h>
@@ -98,19 +99,19 @@ int GcAuthPcactGetAuthenticatedAesKey(const GcAuthPcactKeyRequest *request)
 	int difference;
 
 	if (sceKernelWaitSema(gcAuthPcactSemaphore, 1, NULL) != 0)
-		return (int)0x808a0206;
+		return SCE_GCAUTHMGR_ERROR_PCACT_AUTH_SEMAPHORE;
 	if (random == NULL || activation == NULL || outputKey == NULL) {
-		result = (int)0x808a0200;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_INVALID_ARGUMENT;
 		goto finish;
 	}
 	if (activation->format != 32 || activation->version != 2 ||
 	    activation->mode != random->mode) {
-		result = (int)0x808a0201;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_INVALID_FORMAT;
 		goto finish;
 	}
 	for (index = 0; index != 13; index++) {
 		if (activation->reserved[index] != 0) {
-			result = (int)0x808a0201;
+			result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_INVALID_FORMAT;
 			goto finish;
 		}
 	}
@@ -127,7 +128,7 @@ int GcAuthPcactGetAuthenticatedAesKey(const GcAuthPcactKeyRequest *request)
 	difference = sceSha1Digest(gcAuthPcactScratch.hashInput.header.framing.salt,
 			80, &gcAuthPcactScratch);
 	if (difference != 0) {
-		result = (int)0x808a0205;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_HASH;
 		goto finish;
 	}
 	for (index = 0; index != 16; index++)
@@ -135,7 +136,7 @@ int GcAuthPcactGetAuthenticatedAesKey(const GcAuthPcactKeyRequest *request)
 			gcAuthPcactScratch.hashInput.header.sha1[index];
 	if (GcAuthDrmEncrypt(gcAuthPcactScratch.hashInput.serializedChallenge,
 			16, 19) != 0) {
-		result = (int)0x808a0204;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_ENCRYPT;
 		goto finish;
 	}
 	input = activation->authenticated.mac;
@@ -147,7 +148,7 @@ int GcAuthPcactGetAuthenticatedAesKey(const GcAuthPcactKeyRequest *request)
 		difference |= actual ^ expected;
 	} while (input != activation->authenticated.mac + 16);
 	if (difference != 0) {
-		result = (int)0x808a0207;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_MAC_MISMATCH;
 		goto finish;
 	}
 	for (index = 0; index != 48; index++)
@@ -158,7 +159,7 @@ int GcAuthPcactGetAuthenticatedAesKey(const GcAuthPcactKeyRequest *request)
 		*cursor++ ^= gcAuthPcactActivationMask[index & 15];
 	result = GcAuthPcactDecryptChallenge(48, 19);
 	if (result != 0) {
-		result = (int)0x808a0203;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_DECRYPT;
 		goto finish;
 	}
 	cursor = (unsigned char *)&gcAuthPcactScratch;
@@ -179,18 +180,15 @@ int GcAuthPcactGetAuthenticatedAesKey(const GcAuthPcactKeyRequest *request)
 		result |= actual ^ expected;
 	} while (input != random->derivedKey + 16);
 	if (result != 0) {
-		result = (int)0x808a0208;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_KEY_MISMATCH;
 	} else {
 		for (index = 0; index != 16; index++)
 			outputKey[index] = random->randomKey[index];
 	}
 finish:
-	cursor = (unsigned char *)&gcAuthPcactScratch;
-	do {
-		*cursor++ = 0;
-	} while (cursor != (unsigned char *)&gcAuthPcactScratch + 184);
+	GcAuthClearBytes(&gcAuthPcactScratch, sizeof(gcAuthPcactScratch));
 	if (sceKernelSignalSema(gcAuthPcactSemaphore, 1) != 0)
-		result = (int)0x808a0206;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_SEMAPHORE;
 	return result;
 }
 
@@ -208,14 +206,14 @@ int GcAuthPcactCreateChallenge(const GcAuthPcactChallengeRequest *request)
 	int result;
 
 	if (sceKernelWaitSema(gcAuthPcactSemaphore, 1, NULL) != 0)
-		return (int)0x808a0206;
+		return SCE_GCAUTHMGR_ERROR_PCACT_AUTH_SEMAPHORE;
 	permission = sceKernelSetThreadAccessLevel(128);
 	if (permission < 0) {
-		result = (int)0x808a0300;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_INVALID_ARGUMENT;
 		goto signal;
 	}
 	if (rtcSeconds == NULL || entropy == NULL || random == NULL || output == NULL) {
-		result = (int)0x808a0200;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_INVALID_ARGUMENT;
 		goto finish;
 	}
 	cursor = (unsigned char *)output;
@@ -225,14 +223,14 @@ int GcAuthPcactCreateChallenge(const GcAuthPcactChallengeRequest *request)
 	for (index = 0; index != sizeof(*random); index++)
 		cursor[index] = 0;
 	if (sceSblAimgrGetConsoleId(&gcAuthPcactConsoleId) < 0) {
-		result = (int)0x808a0300;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_INVALID_ARGUMENT;
 		goto finish;
 	}
 	input = (const unsigned char *)&gcAuthPcactConsoleId;
 	for (index = 0; index != 16; index++)
 		consoleId[index] = input[index];
 	if (GcAuthGenerateRandom20(gcAuthPcactScratch.random) != 0) {
-		result = (int)0x808a0202;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_RNG;
 		goto finish;
 	}
 	for (index = 0; index != 16; index++)
@@ -240,7 +238,7 @@ int GcAuthPcactCreateChallenge(const GcAuthPcactChallengeRequest *request)
 	for (index = 0; index != 16; index++)
 		gcAuthPcactScratch.hashInput.serializedChallenge[index] = random->randomKey[index];
 	if (GcAuthPcactDecryptChallenge(16, 104) != 0) {
-		result = (int)0x808a0203;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_DECRYPT;
 		goto finish;
 	}
 	for (index = 0; index != 16; index++)
@@ -256,7 +254,7 @@ int GcAuthPcactCreateChallenge(const GcAuthPcactChallengeRequest *request)
 		gcAuthPcactScratch.hashInput.serializedChallenge[index] = consoleId[index];
 	result = GcAuthPcactDecryptChallenge(16, 104);
 	if (result != 0) {
-		result = (int)0x808a0203;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_DECRYPT;
 		goto finish;
 	}
 	for (index = 0; index != 16; index++)
@@ -282,7 +280,7 @@ int GcAuthPcactCreateChallenge(const GcAuthPcactChallengeRequest *request)
 		*cursor++ ^= gcAuthPcactChallengeMask[index & 15];
 	result = GcAuthDrmEncrypt(gcAuthPcactScratch.hashInput.serializedChallenge, 96, 19);
 	if (result != 0) {
-		result = (int)0x808a0204;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_ENCRYPT;
 		goto finish;
 	}
 	cursor = gcAuthPcactScratch.hashInput.serializedChallenge;
@@ -311,14 +309,14 @@ int GcAuthPcactCreateChallenge(const GcAuthPcactChallengeRequest *request)
 	result = sceSha1Digest(gcAuthPcactScratch.hashInput.header.framing.salt,
 			128, &gcAuthPcactScratch);
 	if (result != 0) {
-		result = (int)0x808a0205;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_HASH;
 		goto finish;
 	}
 	for (index = 0; index != 16; index++)
 		gcAuthPcactScratch.hashInput.serializedChallenge[index] =
 			gcAuthPcactScratch.hashInput.header.sha1[index];
 	if (GcAuthDrmEncrypt(gcAuthPcactScratch.hashInput.serializedChallenge, 16, 19) != 0) {
-		result = (int)0x808a0204;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_ENCRYPT;
 		goto finish;
 	}
 	cursor = (unsigned char *)&output->packet;
@@ -336,7 +334,7 @@ finish:
 	sceKernelSetThreadAccessLevel(permission);
 signal:
 	if (sceKernelSignalSema(gcAuthPcactSemaphore, 1) != 0)
-		result = (int)0x808a0206;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_AUTH_SEMAPHORE;
 	return result;
 }
 
@@ -353,18 +351,18 @@ int GcAuthPcactEncryptChallenge(const GcAuthPcactEncryptChallengeRequest *reques
 	int result;
 
 	if (sceKernelWaitSema(gcAuthPcactSemaphore, 1, NULL) != 0)
-		return (int)0x808a0306;
+		return SCE_GCAUTHMGR_ERROR_PCACT_SEMAPHORE;
 	if (rtcSeconds == NULL || input == NULL || random == NULL || output == NULL) {
-		result = (int)0x808a0300;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_INVALID_ARGUMENT;
 		goto finish;
 	}
 	if (input->format != 16 || input->version != 0) {
-		result = (int)0x808a0301;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_INVALID_FORMAT;
 		goto finish;
 	}
 	for (index = 0; index != 14; index++) {
 		if (input->reserved[index] != 0) {
-			result = (int)0x808a0301;
+			result = SCE_GCAUTHMGR_ERROR_PCACT_INVALID_FORMAT;
 			goto finish;
 		}
 	}
@@ -374,7 +372,7 @@ int GcAuthPcactEncryptChallenge(const GcAuthPcactEncryptChallengeRequest *reques
 	for (index = 0; index != 64; index++)
 		cursor[index] = 0;
 	if (GcAuthGenerateRandom20(gcAuthPcactScratch.random) != 0) {
-		result = (int)0x808a0302;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_RNG;
 		goto finish;
 	}
 	for (index = 0; index != 16; index++)
@@ -383,7 +381,7 @@ int GcAuthPcactEncryptChallenge(const GcAuthPcactEncryptChallengeRequest *reques
 		gcAuthPcactScratch.hashInput.serializedChallenge[index] = random->randomKey[index];
 	result = GcAuthPcactDecryptChallenge(16, 104);
 	if (result != 0) {
-		result = (int)0x808a0303;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_DECRYPT;
 		goto finish;
 	}
 	for (index = 0; index != 16; index++)
@@ -409,7 +407,7 @@ int GcAuthPcactEncryptChallenge(const GcAuthPcactEncryptChallengeRequest *reques
 		cursor[index] = source[index];
 	if (GcAuthExecuteKirkCommand(&gcAuthPcactScratch, &gcAuthPcactScratch,
 			36, 128, 0) != 0) {
-		result = (int)0x808a0304;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_ENCRYPT;
 	} else {
 		for (index = 0; index != 128; index++)
 			output->serialized[index] =
@@ -423,7 +421,7 @@ finish:
 	for (index = 0; index != 184; index++)
 		cursor[index] = 0;
 	if (sceKernelSignalSema(gcAuthPcactSemaphore, 1) != 0)
-		result = (int)0x808a0306;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_SEMAPHORE;
 	return result;
 }
 
@@ -438,9 +436,9 @@ int GcAuthPcactCreateRtcChallenge(const GcAuthPcactRtcChallengeRequest *request)
 	int result;
 
 	if (sceKernelWaitSema(gcAuthPcactSemaphore, 1, NULL) != 0)
-		return (int)0x808a0605;
+		return SCE_GCAUTHMGR_ERROR_SCLK_SEMAPHORE;
 	if (output == NULL) {
-		result = (int)0x808a0600;
+		result = SCE_GCAUTHMGR_ERROR_SCLK_INVALID_ARGUMENT;
 		goto finish;
 	}
 	cursor = (unsigned char *)output;
@@ -448,7 +446,7 @@ int GcAuthPcactCreateRtcChallenge(const GcAuthPcactRtcChallengeRequest *request)
 		cursor[index] = 0;
 	result = GcAuthGenerateRandom20(gcAuthPcactRtcRandom);
 	if (result != 0) {
-		result = (int)0x808a0602;
+		result = SCE_GCAUTHMGR_ERROR_SCLK_RNG;
 		goto finish;
 	}
 	for (index = 0; index != 16; index++)
@@ -488,7 +486,7 @@ finish:
 	for (index = 0; index != 184; index++)
 		cursor[index] = 0;
 	if (sceKernelSignalSema(gcAuthPcactSemaphore, 1) != 0)
-		result = (int)0x808a0605;
+		result = SCE_GCAUTHMGR_ERROR_SCLK_SEMAPHORE;
 	return result;
 }
 
@@ -511,33 +509,33 @@ int GcAuthPcactApplyRtcActivation(const GcAuthPcactRtcActivationRequest *request
 	int result;
 
 	if (sceKernelWaitSema(gcAuthPcactSemaphore, 1, NULL) != 0)
-		return (int)0x808a0605;
+		return SCE_GCAUTHMGR_ERROR_SCLK_SEMAPHORE;
 	if (activation == NULL) {
-		result = (int)0x808a0600;
+		result = SCE_GCAUTHMGR_ERROR_SCLK_INVALID_ARGUMENT;
 		goto finish;
 	}
 	result = 0;
 	if (activation->challenge.format != 1) {
-		result = (int)0x808a0601;
+		result = SCE_GCAUTHMGR_ERROR_SCLK_INVALID_FORMAT;
 		goto finish;
 	}
 	for (index = 0; index != 3; index++)
 		result |= activation->challenge.reservedPrefix[index];
 	result |= activation->challenge.version ^ 1;
 	if (result != 0) {
-		result = (int)0x808a0601;
+		result = SCE_GCAUTHMGR_ERROR_SCLK_INVALID_FORMAT;
 		goto finish;
 	}
 	for (index = 0; index != 11; index++) {
 		if (activation->challenge.reserved[index] != 0) {
-			result = (int)0x808a0601;
+			result = SCE_GCAUTHMGR_ERROR_SCLK_INVALID_FORMAT;
 			goto finish;
 		}
 	}
 	key.modulus = (unsigned int *)gcAuthPcactRtcRsaModulus;
 	key.exponent = (unsigned int *)gcAuthPcactRtcRsaExponent;
 	if (sceSha256Digest(activation, 48, &gcAuthPcactScratch) != 0) {
-		result = (int)0x808a0604;
+		result = SCE_GCAUTHMGR_ERROR_SCLK_HASH;
 		goto finish;
 	}
 	digest.data = (unsigned char *)&gcAuthPcactScratch;
@@ -545,7 +543,7 @@ int GcAuthPcactApplyRtcActivation(const GcAuthPcactRtcActivationRequest *request
 	signature.data = (unsigned char *)activation->signature;
 	signature.size = 256;
 	if (GcAuthRsaVerify2048(&signature, &digest, &key, 11) != 0) {
-		result = (int)0x808a0606;
+		result = SCE_GCAUTHMGR_ERROR_SCLK_SIGNATURE;
 		goto finish;
 	}
 	cursor = (unsigned char *)&gcAuthPcactScratch.rtcDecoded;
@@ -582,7 +580,7 @@ int GcAuthPcactApplyRtcActivation(const GcAuthPcactRtcActivationRequest *request
 		result |= gcAuthPcactScratch.rtcDecoded.comparisonKey[index] ^
 			gcAuthPcactRtcRandom[index];
 	if (result != 0) {
-		result = (int)0x808a0607;
+		result = SCE_GCAUTHMGR_ERROR_SCLK_NONCE_MISMATCH;
 		goto finish;
 	}
 	seconds = (unsigned long long)gcAuthPcactScratch.rtcDecoded.seconds[0] |
@@ -595,7 +593,7 @@ int GcAuthPcactApplyRtcActivation(const GcAuthPcactRtcActivationRequest *request
 		((unsigned long long)gcAuthPcactScratch.rtcDecoded.seconds[7] << 56);
 	tick.tick = seconds * 1000 + 62135596800000000ULL;
 	if (SceRtcForDriver_7D431C87(&tick) != 0) {
-		result = (int)0x808a0603;
+		result = SCE_GCAUTHMGR_ERROR_SCLK_RTC_SET;
 	} else {
 		SceRtcForDriver_401C0954(&currentTick);
 		sceRtcSetTick(&dateTime, &currentTick);
@@ -605,19 +603,15 @@ finish:
 	for (index = 0; index != 184; index++)
 		cursor[index] = 0;
 	if (sceKernelSignalSema(gcAuthPcactSemaphore, 1) != 0)
-		result = (int)0x808a0605;
+		result = SCE_GCAUTHMGR_ERROR_SCLK_SEMAPHORE;
 	return result;
 }
 
 int GcAuthInitializePcact(void)
 {
-	unsigned char *cursor = (unsigned char *)&gcAuthPcactScratch;
 	SceUID semaphore;
 
-	do {
-		*cursor++ = 0;
-	} while (cursor != (unsigned char *)&gcAuthPcactScratch +
-		 sizeof(gcAuthPcactScratch));
+	GcAuthClearBytes(&gcAuthPcactScratch, sizeof(gcAuthPcactScratch));
 	semaphore = sceKernelCreateSema("ScePcact", 0, 1, 1, NULL);
 	gcAuthPcactSemaphore = semaphore;
 	return semaphore <= 0;

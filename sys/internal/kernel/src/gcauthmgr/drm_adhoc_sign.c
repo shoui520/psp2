@@ -1,5 +1,6 @@
 /* Authentication message assembly. */
 #include <threadmgr/threadmgr.h>
+#include "gcauth_errors.h"
 #include <sysmem/utils.h>
 #include "adhoc.h"
 #include "drm_crypto.h"
@@ -17,9 +18,9 @@ int GcAuthAdhocSign160(const GcAuthAdhocSign160Request *request)
 	int result;
 
 	if (request->keyId != 0)
-		return (int)0x808a040a;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 	if (sceKernelWaitSema(gcAuthAdhocSemaphore, 1, NULL) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	cursor = gcAuthAdhocSigningScratch.input160.zero;
 	do {
 		*cursor++ = 0;
@@ -27,7 +28,7 @@ int GcAuthAdhocSign160(const GcAuthAdhocSign160Request *request)
 	cursor = gcAuthAdhocSigningScratch.input160.digest;
 	for (index = 0; index != 20; ++index)
 		*cursor++ = request->digest[index];
-	result = (int)0x808a040c;
+	result = SCE_GCAUTHMGR_ERROR_DRMBB_SIGN;
 	if (GcAuthExecuteKirkCommand(&gcAuthAdhocSigningScratch,
 		&gcAuthAdhocSigningScratch, 33,
 		sizeof(gcAuthAdhocSigningScratch.input160), 0) == 0) {
@@ -37,7 +38,7 @@ int GcAuthAdhocSign160(const GcAuthAdhocSign160Request *request)
 		result = 0;
 	}
 	if (sceKernelSignalSema(gcAuthAdhocSemaphore, 1) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	return result;
 }
 
@@ -48,7 +49,7 @@ int GcAuthAdhocSign224(const GcAuthAdhocSign224Request *request)
 	int result;
 
 	if (sceKernelWaitSema(gcAuthAdhocSemaphore, 1, NULL) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	cursor = gcAuthAdhocSigningScratch.input224.zero;
 	do {
 		*cursor++ = 0;
@@ -56,7 +57,7 @@ int GcAuthAdhocSign224(const GcAuthAdhocSign224Request *request)
 	cursor = gcAuthAdhocSigningScratch.input224.digest;
 	for (index = 0; index != 28; ++index)
 		*cursor++ = request->digest[index];
-	result = (int)0x808a040c;
+	result = SCE_GCAUTHMGR_ERROR_DRMBB_SIGN;
 	if (GcAuthExecuteKirkCommand(&gcAuthAdhocSigningScratch,
 		&gcAuthAdhocSigningScratch, 34,
 		sizeof(gcAuthAdhocSigningScratch.input224), request->keyId) == 0) {
@@ -66,7 +67,7 @@ int GcAuthAdhocSign224(const GcAuthAdhocSign224Request *request)
 		result = 0;
 	}
 	if (sceKernelSignalSema(gcAuthAdhocSemaphore, 1) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	return result;
 }
 
@@ -89,7 +90,7 @@ int GcAuthAdhocHashSpans(GcAuthAdhocHashMessage *message,
 	for (index = 0; index != thirdSize; ++index)
 		cursor[index] = third[index];
 	if (sceSha1Digest(message->payload, size, message) != 0)
-		return (int)0x808a0103;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_HASH;
 	return 0;
 }
 
@@ -123,7 +124,7 @@ int GcAuthAdhocGenerateKeystream(GcAuthAdhocCounterScratch *scratch,
 	scratch->input.size = 32;
 	if (GcAuthExecuteKirkCommand(scratch, scratch->input.blocks,
 		7, 32, 68) != 0)
-		return (int)0x808a010b;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_CIPHER;
 	return 0;
 }
 
@@ -174,7 +175,7 @@ int GcAuthAdhocDecryptAuthData(GcAuthAdhocAuthScratch *scratch,
 	for (index = 0; index != sizeof(tag->hash); ++index)
 		result |= tag->hash[index] ^ scratch->digest[index];
 	if (result != 0)
-		return (int)0x808a0121;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_MAC_MISMATCH;
 	result = GcAuthAdhocGenerateKeystream(&scratch->counter, counter, seed);
 	if (result != 0)
 		return result;
@@ -197,7 +198,7 @@ int GcAuthAdhocEncryptPacket(const unsigned char *first, unsigned int firstSize,
 		secondSize + firstSize) & ~15U;
 
 	if (GcAuthGenerateRandom20((unsigned char *)&packet->prefix) != 0)
-		return (int)0x808a0101;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_RNG;
 	for (index = 0; index != 8; ++index)
 		packet->prefix.fields.entropy[index] = packet->prefix.words[index];
 	packet->prefix.fields.zeroFill[0] = 0;
@@ -233,6 +234,6 @@ int GcAuthAdhocEncryptPacket(const unsigned char *first, unsigned int firstSize,
 		cursor[index] = sixth[index];
 	if (GcAuthExecuteKirkCommand(packet->prefix.fields.entropy,
 		packet->prefix.fields.entropy, 4, size, 2) != 0)
-		return (int)0x808a010b;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_CIPHER;
 	return 0;
 }

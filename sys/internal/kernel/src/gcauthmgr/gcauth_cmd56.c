@@ -1,5 +1,6 @@
 /* Game card CMD56 exchanges: request framing and the card's signed answers. */
 #include <string.h>
+#include "gcauth_errors.h"
 #include <threadmgr/threadmgr.h>
 #include <ss_mgr/ss_mgr.h>
 #include "gcauth.h"
@@ -48,12 +49,12 @@ int GcAuthGetCartSecret(const GcAuthGetCartSecretRequest *request)
 	int result;
 
 	if (sceKernelWaitSema(gcAuthGcAuthSemaphore, 1, NULL) != 0)
-		return (int)0x808a0701;
+		return SCE_GCAUTHMGR_ERROR_GCAUTH_SEMAPHORE;
 	if (request->secret == NULL)
 		goto fail;
 	gcAuthMmcContext = SceSdifForDriver_6A71987F(1);
 	if (gcAuthMmcContext == NULL) {
-		result = (int)0x808a0703;
+		result = SCE_GCAUTHMGR_ERROR_GCAUTH_NO_CARD;
 		goto out;
 	}
 	*(GcAuthCartSecretData *)&gcAuthCmd56Payload = gcAuthCartSecret;
@@ -64,10 +65,10 @@ int GcAuthGetCartSecret(const GcAuthGetCartSecretRequest *request)
 	*request->secret = *(GcAuthCartSecretData *)&gcAuthCmd56Payload;
 	goto out;
 fail:
-	result = (int)0x808a0700;
+	result = SCE_GCAUTHMGR_ERROR_GCAUTH_CMD56;
 out:
 	if (sceKernelSignalSema(gcAuthGcAuthSemaphore, 1) != 0)
-		return (int)0x808a0701;
+		return SCE_GCAUTHMGR_ERROR_GCAUTH_SEMAPHORE;
 	return result;
 }
 
@@ -123,7 +124,7 @@ int GcAuthGenerateRandom16(unsigned char *output)
 
 	for (index = 0; index != 16; index++) {
 		if (sceSblRngGenuineRandomNumber(random) != 0)
-			return (int)0x808a0700;
+			return SCE_GCAUTHMGR_ERROR_GCAUTH_CMD56;
 		output[index] = random[0];
 	}
 	return 0;
@@ -148,7 +149,7 @@ int GcAuthFinishCartAuthentication(SdifMmcContext *context, unsigned int keyId)
 	result = GcAuthBuildSignedRequest(3, keyId);
 	if (result != 0)
 		return result;
-	request = *(const GcAuthCartSecretData *)(gcAuthCmd56Request.payload + 3);
+	request = GcAuthReadCartSecret(&gcAuthCmd56Request.payload[3]);
 	result = sceMmcSendGeneralCmdData(context, &gcAuthCmd56Request, 512);
 	if (result != 0)
 		return result;
@@ -163,7 +164,7 @@ int GcAuthFinishCartAuthentication(SdifMmcContext *context, unsigned int keyId)
 		return result;
 	gcAuthCmd56Payload.data[0] |= 0x80;
 	GcAuthBuildCmd56Request(&gcAuthCmd56Payload, 19, 83, 25, &gcAuthCmd56Request);
-	challenge = *(const GcAuthChallengeData *)(gcAuthCmd56Request.payload + 3);
+	challenge = GcAuthReadChallenge(&gcAuthCmd56Request.payload[3]);
 	result = sceMmcSendGeneralCmdData(context, &gcAuthCmd56Request, 512);
 	if (result != 0)
 		return result;

@@ -1,5 +1,6 @@
 /* Activation verification and completion. */
 #include <sysmem/sysmem.h>
+#include "gcauth_errors.h"
 #include <threadmgr/threadmgr.h>
 #include <sysmem/cpu.h>
 #include <rtc.h>
@@ -95,17 +96,10 @@ int GcAuthPsmactApplyActivation(const GcAuthPsmactApplyActivationRequest *reques
 	}
 	goto finish;
 invalid:
-	result = (int)0x808a080e;
+	result = SCE_GCAUTHMGR_ERROR_PSMACT_ACTIVATION_INVALID_ARGUMENT;
 finish:
-	cursor = (unsigned char *)&gcAuthActivationRandom;
-	do {
-		*cursor++ = 0;
-	} while (cursor != (unsigned char *)&gcAuthActivationRandom +
-		 sizeof(gcAuthActivationRandom));
-	cursor = (unsigned char *)&keys;
-	do {
-		*cursor++ = 0;
-	} while (cursor != (unsigned char *)&keys + sizeof(keys));
+	GcAuthClearBytes(&gcAuthActivationRandom, sizeof(gcAuthActivationRandom));
+	GcAuthClearBytes(&keys, sizeof(keys));
 	sceKernelSetThreadAccessLevel(permission);
 	return result;
 }
@@ -151,7 +145,7 @@ int GcAuthPcactApplyActivationWithStack(const GcAuthPcactActivationBundle *activ
 				(int (*)(void *))GcAuthPcactApplyActivation, &request);
 		}
 	} else {
-		result = (int)0x808a0380;
+		result = SCE_GCAUTHMGR_ERROR_PCACT_ACTIVATION_INVALID_ARGUMENT;
 	}
 	sceSyscallLeave(state);
 	return result;

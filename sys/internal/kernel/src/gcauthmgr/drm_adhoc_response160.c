@@ -1,5 +1,6 @@
 /* Verify the 160-bit Adhoc response and return the final packet. */
 #include <threadmgr/threadmgr.h>
+#include "gcauth_errors.h"
 #include "adhoc.h"
 
 extern SceUID gcAuthAdhocSemaphore;
@@ -29,12 +30,12 @@ int GcAuthAdhocVerifyResponse160(const GcAuthAdhocVerifyResponse160Request *requ
 	int result;
 
 	if (sceKernelWaitSema(gcAuthAdhocSemaphore, 1, NULL) != 0)
-		return 0x808A010A;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	if (packet == NULL || context == NULL || output == NULL) {
-		result = 0x808A0124;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_INVALID_ARGUMENT;
 		goto finish;
 	}
-	result = 0x808A010F;
+	result = SCE_GCAUTHMGR_ERROR_ADHOC_NOT_INITIALIZED;
 	if (!gcAuthAdhocInitialized)
 		goto finish;
 	result = GcAuthAdhocDecryptPacket(packet, 256);
@@ -46,7 +47,7 @@ int GcAuthAdhocVerifyResponse160(const GcAuthAdhocVerifyResponse160Request *requ
 		goto finish;
 	if (GcAuthAdhocVerify160(&context->pending.verificationKey,
 			gcAuthAdhocHashScratch.digest160, &response->signature) != 0) {
-		result = 0x808A0117;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_RESPONSE_SIGNATURE;
 		goto finish;
 	}
 	cursor = context->pending.localPublicKey.serialized;
@@ -56,7 +57,7 @@ int GcAuthAdhocVerifyResponse160(const GcAuthAdhocVerifyResponse160Request *requ
 		result |= *cursor++ ^ *source++;
 	} while (cursor != end);
 	if (result != 0) {
-		result = 0x808A011D;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_LOCAL_KEY;
 		goto finish;
 	}
 	cursor = context->pending.remotePublicKey.serialized;
@@ -66,7 +67,7 @@ int GcAuthAdhocVerifyResponse160(const GcAuthAdhocVerifyResponse160Request *requ
 		result |= *cursor++ ^ *source++;
 	} while (cursor != end);
 	if (result != 0) {
-		result = 0x808A0118;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_REMOTE_KEY;
 		goto finish;
 	}
 	cursor = context->pending.certificatePrefix;
@@ -76,7 +77,7 @@ int GcAuthAdhocVerifyResponse160(const GcAuthAdhocVerifyResponse160Request *requ
 		result |= *cursor++ ^ *source++;
 	} while (cursor != end);
 	if (result != 0) {
-		result = 0x808A011E;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_RESPONSE_PREFIX;
 		goto finish;
 	}
 	result = GcAuthAdhocHashSpans(&gcAuthAdhocHashScratch.hashMessage,
@@ -91,7 +92,7 @@ int GcAuthAdhocVerifyResponse160(const GcAuthAdhocVerifyResponse160Request *requ
 		result |= *cursor++ ^ *source++;
 	} while (cursor != end);
 	if (result != 0) {
-		result = 0x808A0119;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_RESPONSE_DIGEST;
 		goto finish;
 	}
 	GcAuthAdhocBuildMessage((unsigned char *)context,
@@ -145,6 +146,6 @@ finish:
 		*cursor++ = 0;
 	} while (cursor != end);
 	if (sceKernelSignalSema(gcAuthAdhocSemaphore, 1) != 0)
-		result = 0x808A010A;
+		result = SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	return result;
 }

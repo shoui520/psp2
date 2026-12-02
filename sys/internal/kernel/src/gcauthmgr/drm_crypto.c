@@ -1,5 +1,6 @@
 /* Descriptive source name: the original module has no debug records. */
 #include <stddef.h>
+#include "gcauth_errors.h"
 #include <string.h>
 #include <scetypes.h>
 #include "drm_crypto.h"
@@ -66,28 +67,28 @@ int GcAuthAesCbc(unsigned char *data, size_t size, const void *key,
 int GcAuthDrmEncrypt(unsigned char *data, size_t size, int keyId)
 {
 	if (GcAuthExecuteKirkCommand(data, data, 4, size, keyId) != 0)
-		return (int)0x808a0001;
+		return SCE_GCAUTHMGR_ERROR_KIRK_CIPHER;
 	return 0;
 }
 
 int GcAuthDrmDecrypt(unsigned char *data, size_t size, int keyId)
 {
 	if (GcAuthExecuteKirkCommand(data, data, 7, size, keyId) != 0)
-		return (int)0x808a0001;
+		return SCE_GCAUTHMGR_ERROR_KIRK_CIPHER;
 	return 0;
 }
 
 int GcAuthDrmEncryptPrivate(unsigned char *data, size_t size)
 {
 	if (GcAuthExecuteKirkCommand(data, data, 4, size, 256) != 0)
-		return (int)0x808a0001;
+		return SCE_GCAUTHMGR_ERROR_KIRK_CIPHER;
 	return 0;
 }
 
 int GcAuthDrmDecryptPrivate(unsigned char *data, size_t size)
 {
 	if (GcAuthExecuteKirkCommand(data, data, 7, size, 256) != 0)
-		return (int)0x808a0001;
+		return SCE_GCAUTHMGR_ERROR_KIRK_CIPHER;
 	return 0;
 }
 
@@ -100,7 +101,7 @@ int GcAuthDrmEncryptCbc(unsigned char *data, size_t size,
 	for (index = 0; index != 16; index++)
 		data[index] ^= iv[index];
 	if (GcAuthExecuteKirkCommand(data, data, 4, size, keyId) != 0)
-		return (int)0x808a0001;
+		return SCE_GCAUTHMGR_ERROR_KIRK_CIPHER;
 	end = data + size;
 	for (index = 0; index != 16; index++)
 		iv[index] = end[index - 16];
@@ -116,7 +117,7 @@ int GcAuthDrmDecryptCbc(unsigned char *data, size_t size,
 	for (index = 0; index != 16; index++)
 		finalBlock[index] = data[size - 16 + index];
 	if (GcAuthExecuteKirkCommand(data, data, 7, size, keyId) != 0)
-		return (int)0x808a0001;
+		return SCE_GCAUTHMGR_ERROR_KIRK_CIPHER;
 	for (index = 0; index != 16; index++)
 		data[index] ^= iv[index];
 	for (index = 0; index != 16; index++)
@@ -136,7 +137,7 @@ int GcAuthAesEncryptZeroIv(unsigned char *data, size_t size, const void *key)
 	for (index = 0; index != 16; index++)
 		zeroIv[index] = 0;
 	if (SceKernelUtilsForDriver_F12B6451(&state.aes, 128, 128, key) < 0)
-		return (int)0x808a0001;
+		return SCE_GCAUTHMGR_ERROR_KIRK_CIPHER;
 	blockBytes = state.aes.encryption.blockWords * 4;
 	for (index = 0; index != blockBytes; index++)
 		state.chain[index] = zeroIv[index];
@@ -166,7 +167,7 @@ int GcAuthAesDecryptZeroIv(unsigned char *data, size_t size, const void *key)
 	for (index = 0; index != 16; index++)
 		zeroIv[index] = 0;
 	if (SceKernelUtilsForDriver_F12B6451(&state.aes, 128, 128, key) < 0)
-		return (int)0x808a0001;
+		return SCE_GCAUTHMGR_ERROR_KIRK_CIPHER;
 	blockBytes = state.aes.encryption.blockWords * 4;
 	for (index = 0; index != blockBytes; index++)
 		state.chain[index] = zeroIv[index];
@@ -231,7 +232,7 @@ int GcAuthGenerateRandom20(unsigned char *data)
 
 	result = sceSblRngGenuineRandomNumber(random);
 	if (result != 0)
-		return (int)0x808a0005;
+		return SCE_GCAUTHMGR_ERROR_RNG_FAILED;
 	output = (unsigned int *)data;
 	output[0] = random[0];
 	output[1] = random[1];

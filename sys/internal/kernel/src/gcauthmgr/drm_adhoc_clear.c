@@ -1,5 +1,6 @@
 /* Adhoc session clearing. */
 #include <stddef.h>
+#include "gcauth_errors.h"
 #include <stdint.h>
 #include <threadmgr/threadmgr.h>
 
@@ -13,7 +14,7 @@ int GcAuthAdhocClearState(void)
 	unsigned int index;
 
 	if (sceKernelWaitSema(gcAuthAdhocSemaphore, 1, NULL) != 0)
-		return 0x808A010A;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	if (gcAuthAdhocInitialized) {
 		for (index = 0; index < sizeof(gcAuthAdhocRandom); index++)
 			gcAuthAdhocRandom[index] = 0;
@@ -21,6 +22,6 @@ int GcAuthAdhocClearState(void)
 		gcAuthAdhocCounter = 0;
 	}
 	if (sceKernelSignalSema(gcAuthAdhocSemaphore, 1) != 0)
-		return 0x808A010A;
+		return SCE_GCAUTHMGR_ERROR_ADHOC_SEMAPHORE;
 	return 0;
 }

@@ -1,5 +1,6 @@
 /* Descriptive source name: the original module has no debug records. */
 #include <stddef.h>
+#include "gcauth_errors.h"
 #include <string.h>
 #include <threadmgr/threadmgr.h>
 #include "drm_bb.h"
@@ -212,7 +213,7 @@ int SceSblGcAuthMgrDrmBBForDriver_48D7784E(GcAuthDrmBbMacContext *context,
 	int index;
 
 	if (context == NULL)
-		return (int)0x808a040a;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 	context->mode = mode;
 	for (index = 0; index != 16; index++)
 		context->chainingValue[index] = 0;
@@ -235,14 +236,14 @@ int SceSblGcAuthMgrDrmBBForDriver_500F5157(GcAuthDrmBbMacContext *context,
 	int result;
 
 	if (sceKernelWaitSema(gcAuthDrmBbSemaphore, 1, NULL) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	if (data == NULL || context == NULL) {
-		result = (int)0x808a040a;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 		goto out;
 	}
 	used = context->tailSize;
 	if (used > 16) {
-		result = (int)0x808a0407;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_TAIL_SIZE;
 		goto out;
 	}
 	if (size <= 16 && size + used <= 16) {
@@ -289,7 +290,7 @@ int SceSblGcAuthMgrDrmBBForDriver_500F5157(GcAuthDrmBbMacContext *context,
 					context->chainingValue, keyId);
 out:
 	if (sceKernelSignalSema(gcAuthDrmBbSemaphore, 1) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	return result;
 }
 
@@ -306,13 +307,13 @@ int SceSblGcAuthMgrDrmBBForDriver_6EF3C9DB(GcAuthDrmBbMacContext *context,
 	int result;
 
 	if (sceKernelWaitSema(gcAuthDrmBbSemaphore, 1, NULL) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	if (mac == NULL || context == NULL) {
-		result = (int)0x808a040a;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 		goto out;
 	}
 	if (context->tailSize > 16) {
-		result = (int)0x808a0407;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_TAIL_SIZE;
 		goto out;
 	}
 	keyId = context->mode == 2 ? 58 : 56;
@@ -381,7 +382,7 @@ int SceSblGcAuthMgrDrmBBForDriver_6EF3C9DB(GcAuthDrmBbMacContext *context,
 	context->tailSize = 0;
 out:
 	if (sceKernelSignalSema(gcAuthDrmBbSemaphore, 1) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	return result;
 }
 
@@ -400,7 +401,7 @@ int SceSblGcAuthMgrDrmBBForDriver_3C25F9FA(GcAuthDrmBbMacContext *context,
 	if (result != 0)
 		return result;
 	if (sceKernelWaitSema(gcAuthDrmBbSemaphore, 1, NULL) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	if (mode == 3) {
 		for (index = 0; index != 16; index++)
 			gcAuthDrmWorkBuffer[index] = mac[index];
@@ -416,10 +417,10 @@ int SceSblGcAuthMgrDrmBBForDriver_3C25F9FA(GcAuthDrmBbMacContext *context,
 	do {
 		result |= *first++ ^ *second++;
 	} while (first != calculated + 16);
-	result = result != 0 ? (int)0x808a0408 : 0;
+	result = result != 0 ? SCE_GCAUTHMGR_ERROR_DRMBB_MAC_MISMATCH : 0;
 out:
 	if (sceKernelSignalSema(gcAuthDrmBbSemaphore, 1) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	return result;
 }
 
@@ -437,14 +438,14 @@ int SceSblGcAuthMgrDrmBBForDriver_E950BE32(GcAuthDrmBbMacContext *context,
 	int result;
 
 	if (sceKernelWaitSema(gcAuthDrmBbSemaphore, 1, NULL) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	if (data == NULL || context == NULL) {
-		result = (int)0x808a040a;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 		goto out;
 	}
 	used = context->tailSize;
 	if (used > 16) {
-		result = (int)0x808a0407;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_TAIL_SIZE;
 		goto out;
 	}
 	if (size <= 16 && size + used <= 16) {
@@ -498,7 +499,7 @@ int SceSblGcAuthMgrDrmBBForDriver_E950BE32(GcAuthDrmBbMacContext *context,
 				context->chainingValue, keyId);
 out:
 	if (sceKernelSignalSema(gcAuthDrmBbSemaphore, 1) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	return result;
 }
 
@@ -511,9 +512,9 @@ int SceSblGcAuthMgrDrmBBForDriver_7F98E4E2(
 	int result;
 
 	if (sceKernelWaitSema(gcAuthDrmBbSemaphore, 1, NULL) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	if (seed == NULL || context == NULL) {
-		result = (int)0x808a040a;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 		goto out;
 	}
 	context->mode = mode;
@@ -565,7 +566,7 @@ int SceSblGcAuthMgrDrmBBForDriver_7F98E4E2(
 	result = 0;
 out:
 	if (sceKernelSignalSema(gcAuthDrmBbSemaphore, 1) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	return result;
 }
 
@@ -576,9 +577,9 @@ int SceSblGcAuthMgrDrmBBForDriver_C0F37F18(
 	int result;
 
 	if (sceKernelWaitSema(gcAuthDrmBbSemaphore, 1, NULL) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	if (data == NULL || context == NULL) {
-		result = (int)0x808a040a;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 		goto out;
 	}
 	if (size == 0) {
@@ -587,7 +588,7 @@ int SceSblGcAuthMgrDrmBBForDriver_C0F37F18(
 	}
 	offset = size & 15;
 	if (offset != 0) {
-		result = (int)0x808a0406;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_UNALIGNED_SIZE;
 		goto out;
 	}
 	while (size >= 2048) {
@@ -607,7 +608,7 @@ int SceSblGcAuthMgrDrmBBForDriver_C0F37F18(
 		result = 0;
 out:
 	if (sceKernelSignalSema(gcAuthDrmBbSemaphore, 1) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	return result;
 }
 
@@ -616,7 +617,7 @@ int SceSblGcAuthMgrDrmBBForDriver_6E6D2B89(GcAuthDrmBbCipherContext *context)
 	int index;
 
 	if (context == NULL)
-		return (int)0x808a040a;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 	for (index = 0; index != 16; index++)
 		context->seed[index] = 0;
 	context->mode = 0;
@@ -627,13 +628,14 @@ int SceSblGcAuthMgrDrmBBForDriver_6E6D2B89(GcAuthDrmBbCipherContext *context)
 int SceSblGcAuthMgrDrmBBForDriver_B13577E2(
 		GcAuthDrmBbCipherContext *context, unsigned int *data, size_t size)
 {
+	unsigned char *bytes = (unsigned char *)data;
 	unsigned int offset;
 	int result;
 
 	if (sceKernelWaitSema(gcAuthDrmBbSemaphore, 1, NULL) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	if (data == NULL || context == NULL) {
-		result = (int)0x808a040a;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 		goto out;
 	}
 	if (size == 0) {
@@ -642,12 +644,12 @@ int SceSblGcAuthMgrDrmBBForDriver_B13577E2(
 	}
 	offset = size & 15;
 	if (offset != 0) {
-		result = (int)0x808a0406;
+		result = SCE_GCAUTHMGR_ERROR_DRMBB_UNALIGNED_SIZE;
 		goto out;
 	}
 	while (size >= 2048) {
 		result = GcAuthDrmDecryptCounterWords(gcAuthDrmWorkBuffer,
-				(unsigned int *)((unsigned char *)data + offset),
+				(unsigned int *)(bytes + offset),
 				2048, context->seed, &context->counter,
 				context->mode);
 		size -= 2048;
@@ -657,13 +659,13 @@ int SceSblGcAuthMgrDrmBBForDriver_B13577E2(
 	}
 	if (size != 0)
 		result = GcAuthDrmDecryptCounterWords(gcAuthDrmWorkBuffer,
-				(unsigned int *)((unsigned char *)data + offset),
+				(unsigned int *)(bytes + offset),
 				size, context->seed, &context->counter, context->mode);
 	else
 		result = 0;
 out:
 	if (sceKernelSignalSema(gcAuthDrmBbSemaphore, 1) != 0)
-		return (int)0x808a0008;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_SEMAPHORE;
 	return result;
 }
 

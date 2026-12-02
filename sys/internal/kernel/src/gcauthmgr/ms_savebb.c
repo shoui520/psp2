@@ -1,5 +1,6 @@
 /* Memory Stick save data: the MAC and cipher of the PSP's savedata BB. */
 #include <stddef.h>
+#include "gcauth_errors.h"
 #include <sysmem/sysmem.h>
 #include <threadmgr/threadmgr.h>
 #include <intrmgr/syscall.h>
@@ -140,11 +141,11 @@ static int GcAuthMsSaveBbMacUpdateUser(const GcAuthMsSaveBbMacUpdateRequest *req
 	int result;
 
 	if (sceKernelWaitSema(gcAuthMsSaveBbMacSemaphore, 1, NULL) != 0)
-		return (int)0x808a0004;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_SEMAPHORE;
 	if (context == NULL || data == NULL) {
-		result = (int)0x808a0003;
+		result = SCE_GCAUTHMGR_ERROR_MSSAVE_INVALID_ARGUMENT;
 	} else if (context->padSize > 16) {
-		result = (int)0x808a0007;
+		result = SCE_GCAUTHMGR_ERROR_MSSAVE_INVALID_PAD_SIZE;
 	} else if (size <= 16 && context->padSize + size <= 16) {
 		result = sceKernelCopyFromUser(&context->pad[context->padSize],
 			data, size);
@@ -189,7 +190,7 @@ static int GcAuthMsSaveBbMacUpdateUser(const GcAuthMsSaveBbMacUpdateRequest *req
 	}
 out:
 	if (sceKernelSignalSema(gcAuthMsSaveBbMacSemaphore, 1) != 0)
-		return (int)0x808a0004;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_SEMAPHORE;
 	return result;
 }
 
@@ -206,11 +207,11 @@ static int GcAuthMsSaveBbMacUpdate(const GcAuthMsSaveBbMacUpdateRequest *request
 	int result;
 
 	if (sceKernelWaitSema(gcAuthMsSaveBbMacSemaphore, 1, NULL) != 0)
-		return (int)0x808a0004;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_SEMAPHORE;
 	if (context == NULL || data == NULL) {
-		result = (int)0x808a0003;
+		result = SCE_GCAUTHMGR_ERROR_MSSAVE_INVALID_ARGUMENT;
 	} else if (context->padSize > 16) {
-		result = (int)0x808a0007;
+		result = SCE_GCAUTHMGR_ERROR_MSSAVE_INVALID_PAD_SIZE;
 	} else if (size <= 16 && context->padSize + size <= 16) {
 		count = context->padSize;
 		for (index = 0; index != size; index++)
@@ -253,7 +254,7 @@ static int GcAuthMsSaveBbMacUpdate(const GcAuthMsSaveBbMacUpdateRequest *request
 	}
 out:
 	if (sceKernelSignalSema(gcAuthMsSaveBbMacSemaphore, 1) != 0)
-		return (int)0x808a0004;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_SEMAPHORE;
 	return result;
 }
 
@@ -272,13 +273,13 @@ static int GcAuthMsSaveBbMacFinal(const GcAuthMsSaveBbMacFinalRequest *request)
 	int result;
 
 	if (sceKernelWaitSema(gcAuthMsSaveBbMacSemaphore, 1, NULL) != 0)
-		return (int)0x808a0004;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_SEMAPHORE;
 	if (context == NULL || mac == NULL) {
-		result = (int)0x808a0003;
+		result = SCE_GCAUTHMGR_ERROR_MSSAVE_INVALID_ARGUMENT;
 		goto out;
 	}
 	if (context->padSize > 16) {
-		result = (int)0x808a0007;
+		result = SCE_GCAUTHMGR_ERROR_MSSAVE_INVALID_PAD_SIZE;
 		goto out;
 	}
 	keyId = GcAuthMsSaveBbMacKeyId(context->type);
@@ -356,7 +357,7 @@ static int GcAuthMsSaveBbMacFinal(const GcAuthMsSaveBbMacFinalRequest *request)
 	context->padSize = 0;
 out:
 	if (sceKernelSignalSema(gcAuthMsSaveBbMacSemaphore, 1) != 0)
-		result = (int)0x808a0004;
+		result = SCE_GCAUTHMGR_ERROR_MSSAVE_SEMAPHORE;
 	return result;
 }
 
@@ -380,9 +381,9 @@ static int GcAuthMsSaveBbCipherInit(const GcAuthMsSaveBbCipherInitRequest *reque
 	int result;
 
 	if (sceKernelWaitSema(gcAuthMsSaveBbCipherSemaphore, 1, NULL) != 0)
-		return (int)0x808a0004;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_SEMAPHORE;
 	if (context == NULL || key == NULL) {
-		result = (int)0x808a0003;
+		result = SCE_GCAUTHMGR_ERROR_MSSAVE_INVALID_ARGUMENT;
 		goto out;
 	}
 	context->type = type;
@@ -438,7 +439,7 @@ static int GcAuthMsSaveBbCipherInit(const GcAuthMsSaveBbCipherInitRequest *reque
 	result = 0;
 out:
 	if (sceKernelSignalSema(gcAuthMsSaveBbCipherSemaphore, 1) != 0)
-		return (int)0x808a0004;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_SEMAPHORE;
 	return result;
 }
 
@@ -558,13 +559,13 @@ static int GcAuthMsSaveBbCipherUpdate(const GcAuthMsSaveBbCipherUpdateRequest *r
 	int result;
 
 	if (sceKernelWaitSema(gcAuthMsSaveBbCipherSemaphore, 1, NULL) != 0)
-		return (int)0x808a0004;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_SEMAPHORE;
 	if (context == NULL || data == NULL) {
-		result = (int)0x808a0003;
+		result = SCE_GCAUTHMGR_ERROR_MSSAVE_INVALID_ARGUMENT;
 	} else if (size == 0) {
 		result = 0;
 	} else if ((offset = size & 15) != 0) {
-		result = (int)0x808a0006;
+		result = SCE_GCAUTHMGR_ERROR_MSSAVE_UNALIGNED_SIZE;
 	} else {
 		result = 0;
 		while (size >= 0x800) {
@@ -581,7 +582,7 @@ static int GcAuthMsSaveBbCipherUpdate(const GcAuthMsSaveBbCipherUpdateRequest *r
 	}
 out:
 	if (sceKernelSignalSema(gcAuthMsSaveBbCipherSemaphore, 1) != 0)
-		return (int)0x808a0004;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_SEMAPHORE;
 	return result;
 }
 
@@ -657,13 +658,13 @@ static int GcAuthMsSaveBbCipherUpdateUser(const GcAuthMsSaveBbCipherUpdateReques
 	int result;
 
 	if (sceKernelWaitSema(gcAuthMsSaveBbCipherSemaphore, 1, NULL) != 0)
-		return (int)0x808a0004;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_SEMAPHORE;
 	if (context == NULL || data == NULL) {
-		result = (int)0x808a0003;
+		result = SCE_GCAUTHMGR_ERROR_MSSAVE_INVALID_ARGUMENT;
 	} else if (size == 0) {
 		result = 0;
 	} else if ((offset = size & 15) != 0) {
-		result = (int)0x808a0006;
+		result = SCE_GCAUTHMGR_ERROR_MSSAVE_UNALIGNED_SIZE;
 	} else {
 		result = 0;
 		while (size >= 0x800) {
@@ -680,7 +681,7 @@ static int GcAuthMsSaveBbCipherUpdateUser(const GcAuthMsSaveBbCipherUpdateReques
 	}
 out:
 	if (sceKernelSignalSema(gcAuthMsSaveBbCipherSemaphore, 1) != 0)
-		return (int)0x808a0004;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_SEMAPHORE;
 	return result;
 }
 
@@ -703,7 +704,7 @@ GcAuthMsSaveBbMacInit(GcAuthMsSaveBbMacContext *context, int type)
 	int index;
 
 	if (context == NULL)
-		return (int)0x808a0003;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_INVALID_ARGUMENT;
 	context->type = type;
 	for (index = 0; index != 16; index++)
 		context->key[index] = 0;
@@ -856,7 +857,7 @@ GcAuthMsSaveBbCipherFinal(GcAuthMsSaveBbCipherContext *context)
 	int index;
 
 	if (context == NULL)
-		return (int)0x808a0003;
+		return SCE_GCAUTHMGR_ERROR_MSSAVE_INVALID_ARGUMENT;
 	for (index = 0; index != 16; index++)
 		context->key[index] = 0;
 	context->type = 0;

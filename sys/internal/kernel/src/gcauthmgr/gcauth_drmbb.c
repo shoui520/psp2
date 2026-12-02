@@ -1,5 +1,6 @@
 /* DrmBB: PSP license keys and PGD-protected data, on a kernel stack. */
 #include <string.h>
+#include "gcauth_errors.h"
 #include <threadmgr/threadmgr.h>
 #include <sysmem/utils.h>
 #include <intrmgr/syscall.h>
@@ -62,7 +63,7 @@ int SceSblGcAuthMgrDrmBBForDriver_812B2B5C(int type, unsigned int *value)
 
 int error(void)
 {
-	return (int)0x808a040a;
+	return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 }
 
 int GcAuthGetCartSecretForUser(GcAuthCartSecretData *secret)
@@ -106,18 +107,18 @@ int GcAuthDrmGetLicenseKey(const GcAuthDrmLicenseKeyRequest *request)
 	int index;
 
 	if (license == NULL || output == NULL)
-		return (int)0x808a040a;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 	result = license->version;
 	type = license->type & 0xffffff;
 	if (result != 0 || type > 3)
-		return (int)0x808a040b;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_LICENSE;
 	if ((int)license->type < 0) {
 		memset(output, 0xaa, 16);
 		return result;
 	}
 	if (!(license->type & 0x1000000)) {
 		if (key == NULL)
-			return (int)0x808a040a;
+			return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 		licenseKey = *key;
 	} else {
 		result = SceSblGcAuthMgrDrmBBForDriver_48D7784E(&work.mac, 1);
@@ -141,7 +142,7 @@ int GcAuthDrmGetLicenseKey(const GcAuthDrmLicenseKeyRequest *request)
 	if (license->flags & 1) {
 		if (secret == NULL) {
 			GcAuthDrmKeyClear(&licenseKey);
-			return (int)0x808a040a;
+			return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 		}
 		result = SceSblGcAuthMgrDrmBBForDriver_48D7784E(&context, 3);
 		if (result != 0)
@@ -153,7 +154,7 @@ int GcAuthDrmGetLicenseKey(const GcAuthDrmLicenseKeyRequest *request)
 		if (SceSblGcAuthMgrDrmBBForDriver_3C25F9FA(&context, license->mac,
 				secret) != 0) {
 			GcAuthDrmKeyClear(&licenseKey);
-			return (int)0x808a040b;
+			return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_LICENSE;
 		}
 		for (index = 0; index != 16; index++)
 			licenseKey.bytes[index] ^= secret[index];
@@ -274,15 +275,15 @@ int GcAuthPgdDecryptData(const GcAuthPgdDecryptRequest *request)
 	int result;
 
 	if (pgd == NULL || key == NULL || output == NULL)
-		return (int)0x808a040a;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_ARGUMENT;
 	if (pgdSize < sizeof(header))
-		return (int)0x808a040b;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_LICENSE;
 	memcpy(&header, pgd, sizeof(header));
 	if (header.magic != GCAUTH_PGD_MAGIC)
-		return (int)0x808a040b;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_LICENSE;
 	keyIndex = header.keyIndex;
 	if (keyIndex > 3)
-		return (int)0x808a040b;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_LICENSE;
 	if (keyIndex == 1) {
 		licenseKey = *key;
 	} else {
@@ -303,7 +304,7 @@ int GcAuthPgdDecryptData(const GcAuthPgdDecryptRequest *request)
 		macMode = 2;
 		cipherMode = 2;
 	} else if (header.drmType != 1) {
-		return (int)0x808a040b;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_LICENSE;
 	} else if (header.keyIndex > 1) {
 		cipherMode = 1;
 		macMode = 3;
@@ -327,13 +328,13 @@ int GcAuthPgdDecryptData(const GcAuthPgdDecryptRequest *request)
 		return result;
 	limit = header.dataSize < outputSize ? header.dataSize : outputSize;
 	if (header.blockSize != GCAUTH_PGD_BLOCK)
-		return (int)0x808a040b;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_LICENSE;
 	offset = ((header.dataSize + 15) & ~15u) + sizeof(header);
 	blocks = (header.dataSize + GCAUTH_PGD_BLOCK - 1) >> 10;
 	blockMac = pgd + offset;
 	data = pgd + sizeof(header);
 	if (pgdSize < offset + 16 * ((limit + GCAUTH_PGD_BLOCK - 1) >> 10))
-		return (int)0x808a040b;
+		return SCE_GCAUTHMGR_ERROR_DRMBB_INVALID_LICENSE;
 	if (blocks == 0)
 		return blocks;
 	if (limit == 0)
@@ -362,7 +363,7 @@ int GcAuthPgdDecryptData(const GcAuthPgdDecryptRequest *request)
 				return result;
 		}
 		if (aligned < copied) {
-			tail = *(const GcAuthDrmKey *)(data + offset + aligned);
+			tail = GcAuthReadDrmKey(&data[offset + aligned]);
 			result = GcAuthPgdDecrypt(tail.bytes, 16, (offset + aligned) >> 4,
 				licenseKey.bytes, &header.dataSeed, cipherMode);
 			if (result < 0)
