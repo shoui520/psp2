@@ -1,0 +1,146 @@
+/*
+ * HelloFace / libPK vertex uber-shader (PSP2 Cg).
+ * Compiles to all 73 embedded libPK vertex GXP permutations in eboot.bin.
+ *
+ * Permutation defines:
+ *   PK_USE_FPOSITION        - 2D / fullscreen fPosition stream
+ *   PK_USE_PROJECTION       - transform by Projection matrix
+ *   PK_USE_NORMAL           - include aNormal
+ *   PK_USE_SHADOW           - output ShadowProj coordinates
+ *   PK_USE_TANGENT          - include aTangent + aBinormal (normal mapping)
+ *   PK_USE_WORLDPOS         - output world-space position (env/specular)
+ *   PK_USE_SKINNING         - 4-bone linear blend skinning (BoneMatrices BUFFER[0])
+ *   PK_USE_TEXUV            - include aTexuvD
+ *   PK_USE_UV_OFFSET_SCALE  - apply UvOffsetScale to aTexuvD
+ *   PK_USE_VERTEX_COLOR     - include aColor
+ */
+
+void main(
+#ifdef PK_USE_FPOSITION
+	float4 fPosition : POSITION0,
+#else
+	float4 aPosition : POSITION0,
+#endif
+#ifdef PK_USE_NORMAL
+	float4 aNormal : NORMAL0,
+#endif
+#ifdef PK_USE_TANGENT
+	float4 aTangent : TANGENT0,
+	float4 aBinormal : BINORMAL0,
+#endif
+#ifdef PK_USE_TEXUV
+	float4 aTexuvD : TEXCOORD0,
+#endif
+#ifdef PK_USE_VERTEX_COLOR
+	float4 aColor : COLOR0,
+#endif
+#ifdef PK_USE_SKINNING
+	float4 aWeight,
+	float4 aBoneId,
+#endif
+#ifdef PK_USE_PROJECTION
+	uniform float4x4 Projection,
+#endif
+#if !defined(PK_USE_FPOSITION) && !defined(PK_USE_SKINNING)
+	uniform float4x4 LocalWorld,
+#endif
+#ifdef PK_USE_SHADOW
+	uniform float4x4 ShadowProj,
+#endif
+#ifndef PK_USE_FPOSITION
+	uniform float PosScale,
+#endif
+#ifdef PK_USE_UV_OFFSET_SCALE
+	uniform float4 UvOffsetScale,
+#endif
+#ifdef PK_USE_SKINNING
+	uniform float4 BoneMatrices[256] : BUFFER[0],
+#endif
+	out float4 outPos : POSITION
+#ifdef PK_USE_TEXUV
+	, out float2 outUv : TEXCOORD0
+#endif
+#ifdef PK_USE_NORMAL
+	, out float3 outNormal : TEXCOORD1
+#endif
+#ifdef PK_USE_TANGENT
+	, out float3 outTangent : TEXCOORD2
+	, out float3 outBinormal : TEXCOORD3
+#endif
+#ifdef PK_USE_WORLDPOS
+	, out float3 outWorldPos : TEXCOORD4
+#endif
+#ifdef PK_USE_SHADOW
+	, out float4 outShadowPos : TEXCOORD5
+#endif
+#ifdef PK_USE_VERTEX_COLOR
+	, out float4 outColor : COLOR0
+#endif
+)
+{
+#ifdef PK_USE_FPOSITION
+#ifdef PK_USE_PROJECTION
+	outPos = mul(fPosition, Projection);
+#else
+	outPos = fPosition;
+#endif
+#else
+	float4 localPos = float4(aPosition.xyz * PosScale, 1.0f);
+#ifdef PK_USE_SKINNING
+	int b0 = (int)aBoneId.x * 4;
+	int b1 = (int)aBoneId.y * 4;
+	int b2 = (int)aBoneId.z * 4;
+	int b3 = (int)aBoneId.w * 4;
+	float4 r0 = BoneMatrices[b0 + 0] * aWeight.x + BoneMatrices[b1 + 0] * aWeight.y +
+	            BoneMatrices[b2 + 0] * aWeight.z + BoneMatrices[b3 + 0] * aWeight.w;
+	float4 r1 = BoneMatrices[b0 + 1] * aWeight.x + BoneMatrices[b1 + 1] * aWeight.y +
+	            BoneMatrices[b2 + 1] * aWeight.z + BoneMatrices[b3 + 1] * aWeight.w;
+	float4 r2 = BoneMatrices[b0 + 2] * aWeight.x + BoneMatrices[b1 + 2] * aWeight.y +
+	            BoneMatrices[b2 + 2] * aWeight.z + BoneMatrices[b3 + 2] * aWeight.w;
+	float4 worldPos = float4(dot(localPos, r0), dot(localPos, r1), dot(localPos, r2), 1.0f);
+#ifdef PK_USE_NORMAL
+	float3 n = normalize(float3(dot(aNormal.xyz, r0.xyz), dot(aNormal.xyz, r1.xyz), dot(aNormal.xyz, r2.xyz)));
+#endif
+#ifdef PK_USE_TANGENT
+	float3 t = normalize(float3(dot(aTangent.xyz, r0.xyz), dot(aTangent.xyz, r1.xyz), dot(aTangent.xyz, r2.xyz)));
+	float3 b = normalize(float3(dot(aBinormal.xyz, r0.xyz), dot(aBinormal.xyz, r1.xyz), dot(aBinormal.xyz, r2.xyz)));
+#endif
+#else
+	float4 worldPos = mul(localPos, LocalWorld);
+#ifdef PK_USE_NORMAL
+	float3 n = normalize(mul(aNormal.xyz, (float3x3)LocalWorld));
+#endif
+#ifdef PK_USE_TANGENT
+	float3 t = normalize(mul(aTangent.xyz, (float3x3)LocalWorld));
+	float3 b = normalize(mul(aBinormal.xyz, (float3x3)LocalWorld));
+#endif
+#endif
+
+	outPos = mul(worldPos, Projection);
+#ifdef PK_USE_NORMAL
+	outNormal = n;
+#endif
+#ifdef PK_USE_TANGENT
+	outTangent = t;
+	outBinormal = b;
+#endif
+#ifdef PK_USE_WORLDPOS
+	outWorldPos = worldPos.xyz;
+#endif
+#ifdef PK_USE_SHADOW
+	outShadowPos = mul(worldPos, ShadowProj);
+#endif
+#endif
+
+#ifdef PK_USE_TEXUV
+#ifdef PK_USE_UV_OFFSET_SCALE
+	outUv = aTexuvD.xy * UvOffsetScale.zw + UvOffsetScale.xy;
+#else
+	outUv = aTexuvD.xy;
+#endif
+#endif
+
+#ifdef PK_USE_VERTEX_COLOR
+	outColor = aColor;
+#endif
+}

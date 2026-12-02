@@ -1,0 +1,123 @@
+/*
+ * HelloFace / libPK surface fragment uber-shader (PSP2 Cg).
+ * Compiles to all 192 embedded libPK surface fragment GXP permutations in eboot.bin.
+ */
+
+struct PkMainDirLight {
+	float3 sky;
+	float3 ground;
+	float3 dir;
+};
+
+float4 main(
+#ifdef PK_USE_TEXUV
+	float2 uv : TEXCOORD0,
+#endif
+#ifdef PK_USE_LIGHTING
+	float3 normalW : TEXCOORD1,
+#endif
+#ifdef PK_USE_NORMAL_MAP
+	float3 tangentW : TEXCOORD2,
+	float3 binormalW : TEXCOORD3,
+#endif
+#if defined(PK_USE_SPECULAR) || defined(PK_USE_REFLECT_MAP)
+	float3 worldPos : TEXCOORD4,
+#endif
+#ifdef PK_USE_SHADOW_MAP
+	float4 shadowPos : TEXCOORD5,
+#endif
+#ifdef PK_USE_VERTEX_COLOR
+	float4 vColor : COLOR0,
+#endif
+#ifdef PK_USE_DIFFUSE_MAT
+	uniform float4 diffuseMat,
+#endif
+#ifdef PK_USE_SPECULAR
+	uniform float4 specularMat,
+#endif
+#ifdef PK_USE_REFLECT_MAP
+	uniform float4 amounts,
+#endif
+#ifdef PK_USE_LIGHTING
+	uniform float4 globalambient,
+#endif
+#if defined(PK_USE_SPECULAR) || defined(PK_USE_REFLECT_MAP)
+	uniform float3 eyePos,
+#endif
+#ifdef PK_USE_LIGHTING
+	uniform PkMainDirLight MDL,
+#endif
+#ifdef PK_USE_DIFFUSE_MAP
+	uniform sampler2D diffuseMap : TEXUNIT0,
+#endif
+#ifdef PK_USE_NORMAL_MAP
+	uniform sampler2D normalMap : TEXUNIT2,
+#endif
+#ifdef PK_USE_REFLECT_MAP
+	uniform samplerCUBE reflectMap : TEXUNIT3,
+#endif
+#ifdef PK_USE_SHADOW_MAP
+	uniform sampler2D ShadowMap : TEXUNIT4,
+#endif
+	float facing : FACE) : COLOR
+{
+	float4 baseCol = float4(1.0f, 1.0f, 1.0f, 1.0f);
+#ifdef PK_USE_VERTEX_COLOR
+	baseCol *= vColor;
+#endif
+#ifdef PK_USE_DIFFUSE_MAT
+	baseCol *= diffuseMat;
+#endif
+#ifdef PK_USE_DIFFUSE_MAP
+	float4 texCol = tex2D(diffuseMap, uv);
+	baseCol *= texCol;
+#endif
+#ifdef PK_USE_ALPHA_TEST
+	if (baseCol.a < 0.5f)
+		discard;
+#endif
+
+#ifdef PK_USE_LIGHTING
+	float3 N = normalize(normalW);
+#ifdef PK_USE_TWO_SIDED
+	if (facing < 0.0f)
+		N = -N;
+#endif
+#ifdef PK_USE_NORMAL_MAP
+	float3 nMap = tex2D(normalMap, uv).xyz * 2.0f - 1.0f;
+	N = normalize(tangentW * nMap.x + binormalW * nMap.y + N * nMap.z);
+#endif
+	float3 L = normalize(MDL.dir);
+	float ndl = dot(N, L);
+	float hemi = ndl * 0.5f + 0.5f;
+	float3 diffLight = lerp(MDL.ground, MDL.sky, hemi);
+
+	float shadowFactor = 1.0f;
+#ifdef PK_USE_SHADOW_MAP
+	float3 sp = shadowPos.xyz / max(shadowPos.w, 0.0001f);
+	float2 suv = sp.xy * float2(0.5f, -0.5f) + 0.5f;
+	float depthSample = tex2D(ShadowMap, suv).r;
+	shadowFactor = (sp.z <= depthSample + 0.003f) ? 1.0f : 0.45f;
+#endif
+
+	float3 rgb = baseCol.rgb * (globalambient.rgb + diffLight * shadowFactor);
+
+#if defined(PK_USE_SPECULAR) || defined(PK_USE_REFLECT_MAP)
+	float3 V = normalize(eyePos - worldPos);
+#endif
+#ifdef PK_USE_SPECULAR
+	float3 H = normalize(L + V);
+	float specPow = max(specularMat.w, 4.0f);
+	float specTerm = pow(max(dot(N, H), 0.0f), specPow);
+	rgb += specularMat.rgb * specTerm * shadowFactor;
+#endif
+#ifdef PK_USE_REFLECT_MAP
+	float3 R = reflect(-V, N);
+	float3 envCol = texCUBE(reflectMap, R).rgb;
+	rgb = lerp(rgb, envCol, saturate(amounts.x));
+#endif
+	return float4(rgb, baseCol.a);
+#else
+	return baseCol;
+#endif
+}

@@ -1,0 +1,17 @@
+/*
+ * HelloFace / libPK 8-tap separable Gaussian blur fragment shader (PSP2 Cg).
+ */
+float4 main(
+	float2 uv : TEXCOORD0,
+	uniform float2 GaussPitch,
+	uniform float GaussCoeffs[8],
+	uniform sampler2D diffuseMap : TEXUNIT0) : COLOR
+{
+	float4 accum = tex2D(diffuseMap, uv) * GaussCoeffs[0];
+	for (int i = 1; i < 8; ++i) {
+		float2 offset = GaussPitch * (float)i;
+		accum += tex2D(diffuseMap, uv + offset) * GaussCoeffs[i];
+		accum += tex2D(diffuseMap, uv - offset) * GaussCoeffs[i];
+	}
+	return accum;
+}

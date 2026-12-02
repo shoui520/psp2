@@ -1,0 +1,101 @@
+/*
+ * Welcome Park embedded core fragment shaders (PSP2 Cg).
+ * Covers all 13 core embedded fragment programs in pd0:app/NPXS10007/eboot.bin.
+ */
+
+/* core[00]: alpha-tested textured sprite with u_param in BUFFER[0] */
+float4 fp_alpha_test(
+	float2 uv : TEXCOORD0,
+	float4 col : COLOR0,
+	uniform float4 u_param : BUFFER[0],
+	uniform sampler2D tex : TEXUNIT0) : COLOR
+{
+	float4 s = tex2D(tex, uv) * col;
+	if (s.a < u_param.x)
+		discard;
+	return float4(s.rgb * u_param.y + s.rgb * (1.0f - u_param.y), s.a * u_param.w);
+}
+
+/* core[01], core[08], core[15], core[19]: interpolated vertex color */
+float4 fp_vcol(float4 col : COLOR0) : COLOR
+{
+	return col;
+}
+
+/* core[03]: 4-texture multi-layer blend */
+float4 fp_multitex4(
+	float2 uv0 : TEXCOORD0,
+	float2 uv1 : TEXCOORD1,
+	float4 col : COLOR0,
+	uniform sampler2D tex0 : TEXUNIT0,
+	uniform sampler2D tex1 : TEXUNIT1,
+	uniform sampler2D tex2 : TEXUNIT2,
+	uniform sampler2D tex3 : TEXUNIT3) : COLOR
+{
+	float4 c0 = tex2D(tex0, uv0);
+	float4 c1 = tex2D(tex1, uv0);
+	float4 c2 = tex2D(tex2, uv1);
+	float4 mask = tex2D(tex3, uv1);
+	float3 blended = lerp(lerp(c0.rgb, c1.rgb, mask.r), c2.rgb, mask.g);
+	return float4(blended * col.rgb, c0.a * mask.a * col.a);
+}
+
+/* core[05]: 2-texture mask blend (tex0 + tex3) */
+float4 fp_multitex2(
+	float2 uv0 : TEXCOORD0,
+	float2 uv1 : TEXCOORD1,
+	uniform sampler2D tex0 : TEXUNIT0,
+	uniform sampler2D tex3 : TEXUNIT3) : COLOR
+{
+	float4 c0 = tex2D(tex0, uv0);
+	float4 m = tex2D(tex3, uv1);
+	return float4(c0.rgb, c0.a * m.a);
+}
+
+/* core[09]: textured modulated by vertex color */
+float4 fp_tex_mod(
+	float2 uv : TEXCOORD0,
+	float4 col : COLOR0,
+	uniform sampler2D tex : TEXUNIT0) : COLOR
+{
+	return tex2D(tex, uv) * col;
+}
+
+/* core[11]: textured diffuse + additive specular */
+float4 fp_tex_spec(
+	float2 uv : TEXCOORD0,
+	float4 diff : COLOR0,
+	float4 spec : COLOR1,
+	uniform sampler2D tex : TEXUNIT0) : COLOR
+{
+	float4 base = tex2D(tex, uv);
+	return float4(base.rgb * diff.rgb + spec.rgb * 0.5f, base.a * diff.a);
+}
+
+/* core[12]: direct texture sample (AVPlayer YVU420P2 hardware CSC / UI) */
+float4 fp_tex_copy(
+	float2 uv : TEXCOORD0,
+	uniform sampler2D tex : TEXUNIT0) : COLOR
+{
+	return tex2D(tex, uv);
+}
+
+/* core[13]: textured premultiplied alpha */
+float4 fp_tex_premul(
+	float2 uv : TEXCOORD0,
+	float4 col : COLOR0,
+	uniform sampler2D tex : TEXUNIT0) : COLOR
+{
+	float4 s = tex2D(tex, uv) * col;
+	return float4(s.rgb * s.a, s.a);
+}
+
+/* core[14]: textured additive tint */
+float4 fp_tex_tint(
+	float2 uv : TEXCOORD0,
+	float4 col : COLOR0,
+	uniform sampler2D tex : TEXUNIT0) : COLOR
+{
+	float4 s = tex2D(tex, uv);
+	return float4(s.rgb * col.rgb, s.a * col.a);
+}

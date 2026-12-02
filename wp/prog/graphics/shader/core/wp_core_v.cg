@@ -1,0 +1,173 @@
+/*
+ * Welcome Park embedded core vertex shaders (PSP2 Cg).
+ * Covers all 12 core embedded vertex programs in pd0:app/NPXS10007/eboot.bin.
+ */
+
+/* core[02]: directional-lit vertex-colored 3D mesh */
+void vp_lit_vcol(
+	float4 vert : POSITION0,
+	float4 nv : NORMAL0,
+	float4 col : COLOR0,
+	uniform float4x4 mvp,
+	uniform float3 inverseLightVec,
+	out float4 outPos : POSITION,
+	out float4 outCol : COLOR0)
+{
+	outPos = mul(vert, mvp);
+	float ndl = max(dot(normalize(nv.xyz), normalize(inverseLightVec)), 0.0f);
+	float shade = 0.35f + 0.65f * ndl;
+	outCol = float4(col.rgb * shade, col.a);
+}
+
+/* core[04]: dual-UV animated/scrolled layer transform */
+void vp_scroll2(
+	float4 vert,
+	float4 st0,
+	float4 st1,
+	uniform float4x4 mvp,
+	uniform float4 param,
+	out float4 outPos : POSITION,
+	out float2 outUv0 : TEXCOORD0,
+	out float2 outUv1 : TEXCOORD1,
+	out float4 outCol : COLOR0)
+{
+	outPos = mul(vert, mvp);
+	outUv0 = st0.xy + param.xy;
+	outUv1 = st1.xy + param.zw;
+	outCol = float4(1.0f, 1.0f, 1.0f, 1.0f);
+}
+
+/* core[06]: dual-UV scaled overlay transform */
+void vp_scroll2_alt(
+	float4 vert,
+	float4 st0,
+	float4 st1,
+	uniform float4x4 mvp,
+	uniform float4 param,
+	out float4 outPos : POSITION,
+	out float2 outUv0 : TEXCOORD0,
+	out float2 outUv1 : TEXCOORD1)
+{
+	outPos = mul(vert, mvp);
+	outUv0 = st0.xy * param.xy;
+	outUv1 = st1.xy + param.zw;
+}
+
+/* core[07]: 2D screen-space vertex-colored geometry & clear quad */
+void vp_2d_vcol(
+	float4 vert : POSITION0,
+	float4 col : COLOR0,
+	out float4 outPos : POSITION,
+	out float4 outCol : COLOR0)
+{
+	outPos = vert;
+	outCol = col;
+}
+
+/* core[10]: Blinn-Phong lit + specular textured 3D mesh */
+void vp_lit_spec(
+	float4 vert : POSITION0,
+	float4 nv : NORMAL0,
+	float4 st : TEXCOORD0,
+	uniform float4x4 mvp,
+	uniform float3 inverseLightVec,
+	uniform float3 inverseEyeVec,
+	out float4 outPos : POSITION,
+	out float2 outUv : TEXCOORD0,
+	out float4 outDiff : COLOR0,
+	out float4 outSpec : COLOR1)
+{
+	outPos = mul(vert, mvp);
+	outUv = st.xy;
+	float3 n = normalize(nv.xyz);
+	float3 l = normalize(inverseLightVec);
+	float3 v = normalize(inverseEyeVec);
+	float3 h = normalize(l + v);
+	float diff = 0.30f + 0.70f * max(dot(n, l), 0.0f);
+	float spec = pow(max(dot(n, h), 0.0f), 16.0f);
+	outDiff = float4(diff, diff, diff, 1.0f);
+	outSpec = float4(spec, spec, spec, 1.0f);
+}
+
+/* core[16]: 2D screen-space textured + vertex-colored sprite */
+void vp_2d_tex_vcol(
+	float4 vert : POSITION0,
+	float4 col : COLOR0,
+	float4 st : TEXCOORD0,
+	out float4 outPos : POSITION,
+	out float4 outCol : COLOR0,
+	out float2 outUv : TEXCOORD0)
+{
+	outPos = vert;
+	outCol = col;
+	outUv = st.xy;
+}
+
+/* core[17]: 3D MVP textured + vertex-colored mesh */
+void vp_3d_tex_vcol(
+	float4 vert : POSITION0,
+	float4 col : COLOR0,
+	float4 st : TEXCOORD0,
+	uniform float4x4 mvp,
+	out float4 outPos : POSITION,
+	out float4 outCol : COLOR0,
+	out float2 outUv : TEXCOORD0)
+{
+	outPos = mul(vert, mvp);
+	outCol = col;
+	outUv = st.xy;
+}
+
+/* core[18]: 3D MVP colored geometry (attribute named color) */
+void vp_3d_color(
+	float4 vert : POSITION0,
+	float4 color : COLOR0,
+	uniform float4x4 mvp,
+	out float4 outPos : POSITION,
+	out float4 outCol : COLOR0)
+{
+	outPos = mul(vert, mvp);
+	outCol = color;
+}
+
+/* core[20]: 2D textured quad (AVPlayer movie & fullscreen copy) */
+void vp_2d_video(
+	float4 vert : POSITION0,
+	float4 st0 : TEXCOORD0,
+	out float4 outPos : POSITION,
+	out float2 outUv : TEXCOORD0)
+{
+	outPos = vert;
+	outUv = st0.xy;
+}
+
+/* core[22]: directional-lit textured + vertex-colored 3D mesh */
+void vp_lit_tex_vcol(
+	float4 vert : POSITION0,
+	float4 nv : NORMAL0,
+	float4 col : COLOR0,
+	float4 st : TEXCOORD0,
+	uniform float4x4 mvp,
+	uniform float3 inverseLightVec,
+	out float4 outPos : POSITION,
+	out float4 outCol : COLOR0,
+	out float2 outUv : TEXCOORD0)
+{
+	outPos = mul(vert, mvp);
+	float ndl = max(dot(normalize(nv.xyz), normalize(inverseLightVec)), 0.0f);
+	float shade = 0.35f + 0.65f * ndl;
+	outCol = float4(col.rgb * shade, col.a);
+	outUv = st.xy;
+}
+
+/* core[23]: 3D MVP vertex-colored geometry (attribute named col) */
+void vp_3d_vcol(
+	float4 vert : POSITION0,
+	float4 col : COLOR0,
+	uniform float4x4 mvp,
+	out float4 outPos : POSITION,
+	out float4 outCol : COLOR0)
+{
+	outPos = mul(vert, mvp);
+	outCol = col;
+}

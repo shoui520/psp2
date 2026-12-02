@@ -1,0 +1,198 @@
+{
+  "header_guard": "WP_GENERATED_CORE_SHADERS_H",
+  "table_prefix": "WpCore",
+  "shaders": [
+    {
+      "name": "core_00_alpha_test_f",
+      "symbol": "g_core_00_alpha_test_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_alpha_test",
+      "defines": []
+    },
+    {
+      "name": "core_01_vcol_f",
+      "symbol": "g_core_01_vcol_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_vcol",
+      "defines": []
+    },
+    {
+      "name": "core_02_lit_vcol_v",
+      "symbol": "g_core_02_lit_vcol_v_gxp",
+      "source": "wp_core_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "vp_lit_vcol",
+      "defines": []
+    },
+    {
+      "name": "core_03_multitex4_f",
+      "symbol": "g_core_03_multitex4_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_multitex4",
+      "defines": []
+    },
+    {
+      "name": "core_04_scroll2_v",
+      "symbol": "g_core_04_scroll2_v_gxp",
+      "source": "wp_core_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "vp_scroll2",
+      "defines": []
+    },
+    {
+      "name": "core_05_multitex2_f",
+      "symbol": "g_core_05_multitex2_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_multitex2",
+      "defines": []
+    },
+    {
+      "name": "core_06_scroll2_alt_v",
+      "symbol": "g_core_06_scroll2_alt_v_gxp",
+      "source": "wp_core_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "vp_scroll2_alt",
+      "defines": []
+    },
+    {
+      "name": "core_07_2d_vcol_v",
+      "symbol": "g_core_07_2d_vcol_v_gxp",
+      "source": "wp_core_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "vp_2d_vcol",
+      "defines": []
+    },
+    {
+      "name": "core_08_clear_f",
+      "symbol": "g_core_08_clear_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_vcol",
+      "defines": []
+    },
+    {
+      "name": "core_09_tex_mod_f",
+      "symbol": "g_core_09_tex_mod_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_tex_mod",
+      "defines": []
+    },
+    {
+      "name": "core_10_lit_spec_v",
+      "symbol": "g_core_10_lit_spec_v_gxp",
+      "source": "wp_core_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "vp_lit_spec",
+      "defines": []
+    },
+    {
+      "name": "core_11_tex_spec_f",
+      "symbol": "g_core_11_tex_spec_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_tex_spec",
+      "defines": []
+    },
+    {
+      "name": "core_12_video_yvu_f",
+      "symbol": "g_core_12_video_yvu_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_tex_copy",
+      "defines": []
+    },
+    {
+      "name": "core_13_tex_premul_f",
+      "symbol": "g_core_13_tex_premul_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_tex_premul",
+      "defines": []
+    },
+    {
+      "name": "core_14_tex_tint_f",
+      "symbol": "g_core_14_tex_tint_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_tex_tint",
+      "defines": []
+    },
+    {
+      "name": "core_15_color_pass_f",
+      "symbol": "g_core_15_color_pass_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_vcol",
+      "defines": []
+    },
+    {
+      "name": "core_16_2d_tex_vcol_v",
+      "symbol": "g_core_16_2d_tex_vcol_v_gxp",
+      "source": "wp_core_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "vp_2d_tex_vcol",
+      "defines": []
+    },
+    {
+      "name": "core_17_3d_tex_vcol_v",
+      "symbol": "g_core_17_3d_tex_vcol_v_gxp",
+      "source": "wp_core_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "vp_3d_tex_vcol",
+      "defines": []
+    },
+    {
+      "name": "core_18_3d_color_v",
+      "symbol": "g_core_18_3d_color_v_gxp",
+      "source": "wp_core_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "vp_3d_color",
+      "defines": []
+    },
+    {
+      "name": "core_19_solid_f",
+      "symbol": "g_core_19_solid_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_vcol",
+      "defines": []
+    },
+    {
+      "name": "core_20_2d_video_v",
+      "symbol": "g_core_20_2d_video_v_gxp",
+      "source": "wp_core_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "vp_2d_video",
+      "defines": []
+    },
+    {
+      "name": "core_21_tex_copy_f",
+      "symbol": "g_core_21_tex_copy_f_gxp",
+      "source": "wp_core_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "fp_tex_copy",
+      "defines": []
+    },
+    {
+      "name": "core_22_lit_tex_vcol_v",
+      "symbol": "g_core_22_lit_tex_vcol_v_gxp",
+      "source": "wp_core_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "vp_lit_tex_vcol",
+      "defines": []
+    },
+    {
+      "name": "core_23_3d_vcol_v",
+      "symbol": "g_core_23_3d_vcol_v_gxp",
+      "source": "wp_core_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "vp_3d_vcol",
+      "defines": []
+    }
+  ]
+}

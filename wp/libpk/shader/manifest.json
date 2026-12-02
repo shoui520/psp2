@@ -1,0 +1,3751 @@
+{
+  "header_guard": "WP_GENERATED_PK_SHADERS_H",
+  "table_prefix": "WpPk",
+  "shaders": [
+    {
+      "name": "pk_v_000",
+      "symbol": "g_pk_v_000_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_FPOSITION"
+      ]
+    },
+    {
+      "name": "pk_v_001",
+      "symbol": "g_pk_v_001_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_FPOSITION",
+        "PK_USE_TEXUV"
+      ]
+    },
+    {
+      "name": "pk_v_002",
+      "symbol": "g_pk_v_002_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_FPOSITION",
+        "PK_USE_PROJECTION"
+      ]
+    },
+    {
+      "name": "pk_v_003",
+      "symbol": "g_pk_v_003_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION"
+      ]
+    },
+    {
+      "name": "pk_v_004",
+      "symbol": "g_pk_v_004_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_005",
+      "symbol": "g_pk_v_005_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SHADOW"
+      ]
+    },
+    {
+      "name": "pk_v_006",
+      "symbol": "g_pk_v_006_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_007",
+      "symbol": "g_pk_v_007_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_008",
+      "symbol": "g_pk_v_008_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_009",
+      "symbol": "g_pk_v_009_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_SKINNING"
+      ]
+    },
+    {
+      "name": "pk_v_010",
+      "symbol": "g_pk_v_010_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SKINNING",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_011",
+      "symbol": "g_pk_v_011_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SHADOW",
+        "PK_USE_SKINNING"
+      ]
+    },
+    {
+      "name": "pk_v_012",
+      "symbol": "g_pk_v_012_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_SKINNING",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_013",
+      "symbol": "g_pk_v_013_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SKINNING",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_014",
+      "symbol": "g_pk_v_014_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_SKINNING",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_015",
+      "symbol": "g_pk_v_015_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_TEXUV"
+      ]
+    },
+    {
+      "name": "pk_v_016",
+      "symbol": "g_pk_v_016_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TEXUV",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_017",
+      "symbol": "g_pk_v_017_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SHADOW",
+        "PK_USE_TEXUV"
+      ]
+    },
+    {
+      "name": "pk_v_018",
+      "symbol": "g_pk_v_018_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_TEXUV",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_019",
+      "symbol": "g_pk_v_019_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TEXUV",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_020",
+      "symbol": "g_pk_v_020_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_TEXUV",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_021",
+      "symbol": "g_pk_v_021_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV"
+      ]
+    },
+    {
+      "name": "pk_v_022",
+      "symbol": "g_pk_v_022_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_023",
+      "symbol": "g_pk_v_023_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SHADOW",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV"
+      ]
+    },
+    {
+      "name": "pk_v_024",
+      "symbol": "g_pk_v_024_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_025",
+      "symbol": "g_pk_v_025_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_026",
+      "symbol": "g_pk_v_026_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_027",
+      "symbol": "g_pk_v_027_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE"
+      ]
+    },
+    {
+      "name": "pk_v_028",
+      "symbol": "g_pk_v_028_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_029",
+      "symbol": "g_pk_v_029_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_030",
+      "symbol": "g_pk_v_030_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_031",
+      "symbol": "g_pk_v_031_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_032",
+      "symbol": "g_pk_v_032_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE"
+      ]
+    },
+    {
+      "name": "pk_v_033",
+      "symbol": "g_pk_v_033_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_034",
+      "symbol": "g_pk_v_034_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_035",
+      "symbol": "g_pk_v_035_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_036",
+      "symbol": "g_pk_v_036_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_037",
+      "symbol": "g_pk_v_037_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_FPOSITION",
+        "PK_USE_PROJECTION",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_v_038",
+      "symbol": "g_pk_v_038_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_v_039",
+      "symbol": "g_pk_v_039_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_040",
+      "symbol": "g_pk_v_040_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SHADOW",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_v_041",
+      "symbol": "g_pk_v_041_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_042",
+      "symbol": "g_pk_v_042_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_043",
+      "symbol": "g_pk_v_043_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_044",
+      "symbol": "g_pk_v_044_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_SKINNING",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_v_045",
+      "symbol": "g_pk_v_045_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SKINNING",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_046",
+      "symbol": "g_pk_v_046_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SHADOW",
+        "PK_USE_SKINNING",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_v_047",
+      "symbol": "g_pk_v_047_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_SKINNING",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_048",
+      "symbol": "g_pk_v_048_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SKINNING",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_049",
+      "symbol": "g_pk_v_049_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_SKINNING",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_050",
+      "symbol": "g_pk_v_050_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_FPOSITION",
+        "PK_USE_PROJECTION",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_v_051",
+      "symbol": "g_pk_v_051_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_v_052",
+      "symbol": "g_pk_v_052_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_053",
+      "symbol": "g_pk_v_053_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SHADOW",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_v_054",
+      "symbol": "g_pk_v_054_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_055",
+      "symbol": "g_pk_v_055_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_056",
+      "symbol": "g_pk_v_056_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_057",
+      "symbol": "g_pk_v_057_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_v_058",
+      "symbol": "g_pk_v_058_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_059",
+      "symbol": "g_pk_v_059_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SHADOW",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_v_060",
+      "symbol": "g_pk_v_060_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_061",
+      "symbol": "g_pk_v_061_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_062",
+      "symbol": "g_pk_v_062_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_063",
+      "symbol": "g_pk_v_063_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_v_064",
+      "symbol": "g_pk_v_064_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_065",
+      "symbol": "g_pk_v_065_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_066",
+      "symbol": "g_pk_v_066_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_067",
+      "symbol": "g_pk_v_067_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_068",
+      "symbol": "g_pk_v_068_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_v_069",
+      "symbol": "g_pk_v_069_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_070",
+      "symbol": "g_pk_v_070_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_071",
+      "symbol": "g_pk_v_071_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_v_072",
+      "symbol": "g_pk_v_072_gxp",
+      "source": "pk_surface_v.cg",
+      "profile": "sce_vp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_PROJECTION",
+        "PK_USE_NORMAL",
+        "PK_USE_TANGENT",
+        "PK_USE_SKINNING",
+        "PK_USE_TEXUV",
+        "PK_USE_UV_OFFSET_SCALE",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_WORLDPOS"
+      ]
+    },
+    {
+      "name": "pk_f_000",
+      "symbol": "g_pk_f_000_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": []
+    },
+    {
+      "name": "pk_f_001",
+      "symbol": "g_pk_f_001_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_002",
+      "symbol": "g_pk_f_002_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": []
+    },
+    {
+      "name": "pk_f_003",
+      "symbol": "g_pk_f_003_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_004",
+      "symbol": "g_pk_f_004_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_005",
+      "symbol": "g_pk_f_005_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_006",
+      "symbol": "g_pk_f_006_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_007",
+      "symbol": "g_pk_f_007_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_008",
+      "symbol": "g_pk_f_008_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST"
+      ]
+    },
+    {
+      "name": "pk_f_009",
+      "symbol": "g_pk_f_009_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_010",
+      "symbol": "g_pk_f_010_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT"
+      ]
+    },
+    {
+      "name": "pk_f_011",
+      "symbol": "g_pk_f_011_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_012",
+      "symbol": "g_pk_f_012_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT"
+      ]
+    },
+    {
+      "name": "pk_f_013",
+      "symbol": "g_pk_f_013_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_014",
+      "symbol": "g_pk_f_014_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT"
+      ]
+    },
+    {
+      "name": "pk_f_015",
+      "symbol": "g_pk_f_015_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_016",
+      "symbol": "g_pk_f_016_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT"
+      ]
+    },
+    {
+      "name": "pk_f_017",
+      "symbol": "g_pk_f_017_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_018",
+      "symbol": "g_pk_f_018_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST"
+      ]
+    },
+    {
+      "name": "pk_f_019",
+      "symbol": "g_pk_f_019_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_020",
+      "symbol": "g_pk_f_020_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING"
+      ]
+    },
+    {
+      "name": "pk_f_021",
+      "symbol": "g_pk_f_021_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_022",
+      "symbol": "g_pk_f_022_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_023",
+      "symbol": "g_pk_f_023_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_024",
+      "symbol": "g_pk_f_024_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING"
+      ]
+    },
+    {
+      "name": "pk_f_025",
+      "symbol": "g_pk_f_025_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_026",
+      "symbol": "g_pk_f_026_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_027",
+      "symbol": "g_pk_f_027_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_028",
+      "symbol": "g_pk_f_028_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING"
+      ]
+    },
+    {
+      "name": "pk_f_029",
+      "symbol": "g_pk_f_029_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_030",
+      "symbol": "g_pk_f_030_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_031",
+      "symbol": "g_pk_f_031_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_032",
+      "symbol": "g_pk_f_032_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING"
+      ]
+    },
+    {
+      "name": "pk_f_033",
+      "symbol": "g_pk_f_033_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_034",
+      "symbol": "g_pk_f_034_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_035",
+      "symbol": "g_pk_f_035_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_036",
+      "symbol": "g_pk_f_036_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING"
+      ]
+    },
+    {
+      "name": "pk_f_037",
+      "symbol": "g_pk_f_037_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_038",
+      "symbol": "g_pk_f_038_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_039",
+      "symbol": "g_pk_f_039_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_040",
+      "symbol": "g_pk_f_040_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_SHADOW_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_041",
+      "symbol": "g_pk_f_041_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_SHADOW_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_042",
+      "symbol": "g_pk_f_042_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_SHADOW_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_043",
+      "symbol": "g_pk_f_043_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_SHADOW_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_044",
+      "symbol": "g_pk_f_044_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_SHADOW_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_045",
+      "symbol": "g_pk_f_045_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_SHADOW_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_046",
+      "symbol": "g_pk_f_046_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SHADOW_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_047",
+      "symbol": "g_pk_f_047_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SHADOW_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_048",
+      "symbol": "g_pk_f_048_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SHADOW_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_049",
+      "symbol": "g_pk_f_049_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SHADOW_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_050",
+      "symbol": "g_pk_f_050_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_SHADOW_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_051",
+      "symbol": "g_pk_f_051_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_SHADOW_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_052",
+      "symbol": "g_pk_f_052_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_053",
+      "symbol": "g_pk_f_053_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_054",
+      "symbol": "g_pk_f_054_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_055",
+      "symbol": "g_pk_f_055_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_056",
+      "symbol": "g_pk_f_056_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_057",
+      "symbol": "g_pk_f_057_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_058",
+      "symbol": "g_pk_f_058_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_059",
+      "symbol": "g_pk_f_059_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_060",
+      "symbol": "g_pk_f_060_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_061",
+      "symbol": "g_pk_f_061_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_062",
+      "symbol": "g_pk_f_062_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_063",
+      "symbol": "g_pk_f_063_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_064",
+      "symbol": "g_pk_f_064_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_065",
+      "symbol": "g_pk_f_065_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_066",
+      "symbol": "g_pk_f_066_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_067",
+      "symbol": "g_pk_f_067_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_068",
+      "symbol": "g_pk_f_068_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_069",
+      "symbol": "g_pk_f_069_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_070",
+      "symbol": "g_pk_f_070_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_071",
+      "symbol": "g_pk_f_071_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_072",
+      "symbol": "g_pk_f_072_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_073",
+      "symbol": "g_pk_f_073_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_074",
+      "symbol": "g_pk_f_074_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_075",
+      "symbol": "g_pk_f_075_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_076",
+      "symbol": "g_pk_f_076_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_077",
+      "symbol": "g_pk_f_077_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_078",
+      "symbol": "g_pk_f_078_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_079",
+      "symbol": "g_pk_f_079_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_080",
+      "symbol": "g_pk_f_080_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_081",
+      "symbol": "g_pk_f_081_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_082",
+      "symbol": "g_pk_f_082_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_083",
+      "symbol": "g_pk_f_083_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_084",
+      "symbol": "g_pk_f_084_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_085",
+      "symbol": "g_pk_f_085_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_086",
+      "symbol": "g_pk_f_086_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_087",
+      "symbol": "g_pk_f_087_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_088",
+      "symbol": "g_pk_f_088_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_089",
+      "symbol": "g_pk_f_089_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_090",
+      "symbol": "g_pk_f_090_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_091",
+      "symbol": "g_pk_f_091_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_092",
+      "symbol": "g_pk_f_092_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_093",
+      "symbol": "g_pk_f_093_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_094",
+      "symbol": "g_pk_f_094_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_095",
+      "symbol": "g_pk_f_095_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_096",
+      "symbol": "g_pk_f_096_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_097",
+      "symbol": "g_pk_f_097_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_098",
+      "symbol": "g_pk_f_098_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_099",
+      "symbol": "g_pk_f_099_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_100",
+      "symbol": "g_pk_f_100_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_101",
+      "symbol": "g_pk_f_101_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_102",
+      "symbol": "g_pk_f_102_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_103",
+      "symbol": "g_pk_f_103_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_104",
+      "symbol": "g_pk_f_104_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_105",
+      "symbol": "g_pk_f_105_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_106",
+      "symbol": "g_pk_f_106_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_107",
+      "symbol": "g_pk_f_107_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_108",
+      "symbol": "g_pk_f_108_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_109",
+      "symbol": "g_pk_f_109_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_110",
+      "symbol": "g_pk_f_110_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_111",
+      "symbol": "g_pk_f_111_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_112",
+      "symbol": "g_pk_f_112_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR"
+      ]
+    },
+    {
+      "name": "pk_f_113",
+      "symbol": "g_pk_f_113_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_114",
+      "symbol": "g_pk_f_114_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_115",
+      "symbol": "g_pk_f_115_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_116",
+      "symbol": "g_pk_f_116_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR"
+      ]
+    },
+    {
+      "name": "pk_f_117",
+      "symbol": "g_pk_f_117_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_118",
+      "symbol": "g_pk_f_118_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_119",
+      "symbol": "g_pk_f_119_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_120",
+      "symbol": "g_pk_f_120_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR"
+      ]
+    },
+    {
+      "name": "pk_f_121",
+      "symbol": "g_pk_f_121_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_122",
+      "symbol": "g_pk_f_122_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_123",
+      "symbol": "g_pk_f_123_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_124",
+      "symbol": "g_pk_f_124_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR"
+      ]
+    },
+    {
+      "name": "pk_f_125",
+      "symbol": "g_pk_f_125_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_126",
+      "symbol": "g_pk_f_126_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_127",
+      "symbol": "g_pk_f_127_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_128",
+      "symbol": "g_pk_f_128_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR"
+      ]
+    },
+    {
+      "name": "pk_f_129",
+      "symbol": "g_pk_f_129_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_130",
+      "symbol": "g_pk_f_130_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_131",
+      "symbol": "g_pk_f_131_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_132",
+      "symbol": "g_pk_f_132_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_133",
+      "symbol": "g_pk_f_133_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_134",
+      "symbol": "g_pk_f_134_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_135",
+      "symbol": "g_pk_f_135_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_136",
+      "symbol": "g_pk_f_136_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_137",
+      "symbol": "g_pk_f_137_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_138",
+      "symbol": "g_pk_f_138_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_139",
+      "symbol": "g_pk_f_139_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_140",
+      "symbol": "g_pk_f_140_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_141",
+      "symbol": "g_pk_f_141_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_142",
+      "symbol": "g_pk_f_142_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_143",
+      "symbol": "g_pk_f_143_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_144",
+      "symbol": "g_pk_f_144_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_145",
+      "symbol": "g_pk_f_145_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_146",
+      "symbol": "g_pk_f_146_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_147",
+      "symbol": "g_pk_f_147_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_148",
+      "symbol": "g_pk_f_148_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_149",
+      "symbol": "g_pk_f_149_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_150",
+      "symbol": "g_pk_f_150_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_151",
+      "symbol": "g_pk_f_151_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_152",
+      "symbol": "g_pk_f_152_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR"
+      ]
+    },
+    {
+      "name": "pk_f_153",
+      "symbol": "g_pk_f_153_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_154",
+      "symbol": "g_pk_f_154_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_155",
+      "symbol": "g_pk_f_155_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_156",
+      "symbol": "g_pk_f_156_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR"
+      ]
+    },
+    {
+      "name": "pk_f_157",
+      "symbol": "g_pk_f_157_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_158",
+      "symbol": "g_pk_f_158_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_159",
+      "symbol": "g_pk_f_159_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_160",
+      "symbol": "g_pk_f_160_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR"
+      ]
+    },
+    {
+      "name": "pk_f_161",
+      "symbol": "g_pk_f_161_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_162",
+      "symbol": "g_pk_f_162_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_163",
+      "symbol": "g_pk_f_163_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_164",
+      "symbol": "g_pk_f_164_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR"
+      ]
+    },
+    {
+      "name": "pk_f_165",
+      "symbol": "g_pk_f_165_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_166",
+      "symbol": "g_pk_f_166_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_167",
+      "symbol": "g_pk_f_167_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_168",
+      "symbol": "g_pk_f_168_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR"
+      ]
+    },
+    {
+      "name": "pk_f_169",
+      "symbol": "g_pk_f_169_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_170",
+      "symbol": "g_pk_f_170_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_171",
+      "symbol": "g_pk_f_171_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_172",
+      "symbol": "g_pk_f_172_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_173",
+      "symbol": "g_pk_f_173_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_174",
+      "symbol": "g_pk_f_174_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_175",
+      "symbol": "g_pk_f_175_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_176",
+      "symbol": "g_pk_f_176_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_177",
+      "symbol": "g_pk_f_177_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_178",
+      "symbol": "g_pk_f_178_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_179",
+      "symbol": "g_pk_f_179_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_180",
+      "symbol": "g_pk_f_180_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_181",
+      "symbol": "g_pk_f_181_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_182",
+      "symbol": "g_pk_f_182_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_183",
+      "symbol": "g_pk_f_183_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_184",
+      "symbol": "g_pk_f_184_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_185",
+      "symbol": "g_pk_f_185_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_186",
+      "symbol": "g_pk_f_186_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_187",
+      "symbol": "g_pk_f_187_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_188",
+      "symbol": "g_pk_f_188_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP"
+      ]
+    },
+    {
+      "name": "pk_f_189",
+      "symbol": "g_pk_f_189_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR"
+      ]
+    },
+    {
+      "name": "pk_f_190",
+      "symbol": "g_pk_f_190_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_f_191",
+      "symbol": "g_pk_f_191_gxp",
+      "source": "pk_surface_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": [
+        "PK_USE_TEXUV",
+        "PK_USE_DIFFUSE_MAP",
+        "PK_USE_DIFFUSE_MAT",
+        "PK_USE_ALPHA_TEST",
+        "PK_USE_LIGHTING",
+        "PK_USE_NORMAL_MAP",
+        "PK_USE_SPECULAR",
+        "PK_USE_REFLECT_MAP",
+        "PK_USE_VERTEX_COLOR",
+        "PK_USE_TWO_SIDED"
+      ]
+    },
+    {
+      "name": "pk_gauss_f",
+      "symbol": "g_pk_f_192_gxp",
+      "source": "pk_gauss_f.cg",
+      "profile": "sce_fp_psp2",
+      "entry": "main",
+      "defines": []
+    }
+  ]
+}
