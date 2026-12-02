@@ -2917,10 +2917,10 @@ int collectVeneziaDebugSnapshots(unsigned int channel, VeneziaVipProcessStorage 
 	if (ret == 3)
 		return 0;
 	if (ret == 11)
-		return -2141060852;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PICTURE;
 	if (ret == 10)
-		return -2141060854;
-	return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 /* name unknown: translate mailbox status into debugger events and notifications. */
@@ -3127,12 +3127,12 @@ int startVeneziaVipCapture(unsigned int processor, VeneziaVipProcessStorage *sto
 	int ret, started;
 
 	if (setVeneziaDebugCaptureCommand(processor, 0))
-		return -2141060860;
+		return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 	ret = getVeneziaVipCaptureSize(0, &g_veneziaVipState, *geometry, &required);
 	if (ret < 0)
 		return ret;
 	if (*capacity < required)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	capture->snapshot = (VeneziaDebugSnapshot *)capture->snapshotRegion.virtualAddress;
 	image.physicalBase = capture->imageMappingMode == 1 ? 0x20000000 : 0;
 	image.virtualBase = capture->imageVirtualAddress;
@@ -3162,7 +3162,7 @@ int startVeneziaVipCapture(unsigned int processor, VeneziaVipProcessStorage *sto
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(42, 3, processor, alternate, started);
 	if (started)
-		return -2141060860;
+		return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 	started = startVeneziaDebugCapture(processor, image, buffer, scratch, auxiliary, &config);
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(17, 12, processor, image.virtualBase,
@@ -3170,13 +3170,13 @@ int startVeneziaVipCapture(unsigned int processor, VeneziaVipProcessStorage *sto
 			buffer.physicalBase, buffer.size, scratch.virtualBase, scratch.physicalBase,
 			scratch.size, 0, 0, 0, started);
 	if (started)
-		return -2141060860;
+		return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 	while (captureState & 1) {
 		started = getVeneziaDebugCaptureState(processor, &captureState);
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(38, 3, processor, started, captureState);
 		if (started)
-			return -2141060860;
+			return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 		sceKernelDelayThread(1000);
 	}
 	storage->captures[0].completedCount = 0;
@@ -3195,13 +3195,13 @@ int suspendVeneziaVipDebugger(void)
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(3, 7, 3, 0, 0, 0, ret, 0, 0);
 	if (ret)
-		return ret == 6 ? 0 : -2141060856;
+		return ret == 6 ? 0 : VNZ_VIDEOCODEC_ERROR_STATE;
 	for (;;) {
 		ret = getVeneziaDebuggerModes(&mode, &alternateMode);
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(4, 3, ret, mode, alternateMode);
 		if (ret)
-			return -2141060856;
+			return VNZ_VIDEOCODEC_ERROR_STATE;
 		if (mode == 5 && alternateMode == 5)
 			return ret;
 		sceKernelDelayThread(1000);
@@ -3216,22 +3216,22 @@ int validateVeneziaVipCaptureGeometry(VeneziaVipState *state,
 	int ret;
 
 	if (!size || !geometry)
-		return -2141060862;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_POINTER;
 	width = geometry->width;
 	if (width - 64 > 0x740)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	height = geometry->height;
 	if (height - 64 > 0x400)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	imageCount = geometry->imageCount;
 	if (imageCount > 16 || imageCount * 3 * height * width > 0x1800001)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (width == 1920 && height == 1088 && imageCount > 3)
 		width = height = imageCount = 0;
 	ret = executeVeneziaDebuggerCommand(0, width, height, imageCount, size);
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(16, 6, 0, width, height, imageCount, ret, *size);
-	return ret ? -2141060863 : 0;
+	return ret ? VNZ_VIDEOCODEC_ERROR_INVALID_PARAM : 0;
 }
 
 static inline __attribute__((always_inline)) void clearVeneziaVipCallback(VeneziaDebugCallback *callback,
@@ -3285,9 +3285,9 @@ int registerVeneziaVipCallback(unsigned int processor, SceUID uid, uint32_t even
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (processor != 1 || (eventMask & 0xffffc4f9))
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	ret = scePUIDtoGUID(0, uid);
 	if (ret >= 0) {
@@ -3295,7 +3295,7 @@ int registerVeneziaVipCallback(unsigned int processor, SceUID uid, uint32_t even
 		if (kind < 0) {
 			ret = kind;
 		} else if (kind != 8) {
-			ret = -2141060863;
+			ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		} else {
 			saved = sceKernelSpinlockLowLockCpuSuspendIntr(&g_veneziaDebugger.spinlock);
 			callbacks = storage->callbackState.callbacks;
@@ -3314,7 +3314,7 @@ int registerVeneziaVipCallback(unsigned int processor, SceUID uid, uint32_t even
 			else
 				callback = NULL;
 			if (!callback) {
-				ret = -2141060858;
+				ret = VNZ_VIDEOCODEC_ERROR_ALREADY_USED;
 			} else {
 				callback->pid = sceKernelGetProcessId();
 				callback->uid = ret;
@@ -3343,9 +3343,9 @@ int unregisterVeneziaVipCallback(unsigned int processor, SceUID uid)
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (processor != 1)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (uid) {
 		uid = scePUIDtoGUID(0, uid);
@@ -3359,7 +3359,7 @@ int unregisterVeneziaVipCallback(unsigned int processor, SceUID uid)
 			goto unlock;
 		}
 		if (kind != 8) {
-			ret = -2141060863;
+			ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 			goto unlock;
 		}
 	}
@@ -3387,19 +3387,19 @@ int getVeneziaVipCaptureRequirements(const VeneziaDebugImageFormat *geometry,
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (storage->processors[0] == -1) {
 		ret = beginVeneziaVipCaptureConfiguration(&g_veneziaVipState, storage);
 		if (ret >= 0) {
-			ret = -2141060860;
+			ret = VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 			if (!setVeneziaDebugCaptureCommand(0, 0)) {
 				ret = getVeneziaVipCaptureSize(0, &g_veneziaVipState, geometry, size);
 				endVeneziaVipCaptureConfiguration(&g_veneziaVipState, storage);
 			}
 		}
 	} else {
-		ret = -2141060858;
+		ret = VNZ_VIDEOCODEC_ERROR_ALREADY_USED;
 	}
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
 	return ret;
@@ -3424,13 +3424,13 @@ int getVeneziaVipCaptureStorageSize(const VeneziaDebugImageGeometry *geometry,
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (storage->processors[0] == -1)
 		ret = calculateVeneziaVipCaptureStorage(1, 0, geometry, size,
 			&image, &buffer, &scratch);
 	else
-		ret = -2141060858;
+		ret = VNZ_VIDEOCODEC_ERROR_ALREADY_USED;
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
 	return ret;
 }
@@ -3458,12 +3458,12 @@ int registerVeneziaVipCapture(unsigned int *processor, const VeneziaVipCapturePa
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (!param || !processor || !param->imageVirtualAddress || !param->imageFormat)
-		return -2141060862;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_POINTER;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (storage->processors[0] != -1) {
-		ret = -2141060858;
+		ret = VNZ_VIDEOCODEC_ERROR_ALREADY_USED;
 		goto unlock;
 	}
 	capture = &storage->captures[0];
@@ -3478,7 +3478,7 @@ int registerVeneziaVipCapture(unsigned int *processor, const VeneziaVipCapturePa
 	if (ret < 0)
 		goto unlock;
 	if (param->storageSize < total) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (sceKernelVAtoPA((const void *)param->storageVirtualAddress,
@@ -3514,7 +3514,7 @@ int registerVeneziaVipCapture(unsigned int *processor, const VeneziaVipCapturePa
 	capture->completedCount = 0;
 	goto unlock;
 invalid:
-	ret = -2141060862;
+	ret = VNZ_VIDEOCODEC_ERROR_INVALID_POINTER;
 unlock:
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
 	return ret;
@@ -3537,13 +3537,13 @@ int unregisterVeneziaVipCapture(unsigned int processor, int wait, SceUID pid)
 	}
 	storage = _sceVipGetVipProcessResource(pid);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (processor != 1)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	captureProcessor = storage->processors[0];
 	if (captureProcessor == -1) {
-		ret = -2141060859;
+		ret = VNZ_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	} else {
 		removeVeneziaVipCallbacks(1, &g_veneziaVipState, storage, 0, pid);
 		stopVeneziaVipCapture(captureProcessor, &g_veneziaVipState, storage);
@@ -3579,9 +3579,9 @@ int getVeneziaVipTraceAvailable(unsigned int processor)
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (processor != 1)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	captureProcessor = storage->processors[0];
 	ret = getVeneziaDebugTraceAvailable(captureProcessor, &available);
@@ -3589,7 +3589,7 @@ int getVeneziaVipTraceAvailable(unsigned int processor)
 		g_veneziaDebugger.log(31, 3, captureProcessor, ret, available);
 	if (ret) {
 		if (!(storage->captures[0].flags & 0x107)) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			goto unlock;
 		}
 		capacity = storage->captures[0].bufferRegion.size;
@@ -3609,7 +3609,7 @@ int rejectVeneziaVipProcessOperation(void)
 
 	if (ret < 0)
 		return ret;
-	return _sceVipGetVipProcessResource(0) ? -2141060863 : -2141060856;
+	return _sceVipGetVipProcessResource(0) ? VNZ_VIDEOCODEC_ERROR_INVALID_PARAM : VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int calculateVeneziaVipVideoInputSize(const VeneziaVipVideoInput *input);
@@ -3633,12 +3633,12 @@ int processVeneziaVipCapture(unsigned int processor, const VeneziaVipVideoInput 
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (!completed)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	*completed = 0;
 	if (!list || processor != 1)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	capture = &storage->captures[0];
 	if (input && !((input->flags & 1) && !input->additionalData[0].data) &&
@@ -3650,7 +3650,7 @@ int processVeneziaVipCapture(unsigned int processor, const VeneziaVipVideoInput 
 	}
 	captureProcessor = storage->processors[0];
 	if (captureProcessor == (unsigned int)-1) {
-		ret = -2141060859;
+		ret = VNZ_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 		goto unlock;
 	}
 	if (capture->flags & 7) {
@@ -3670,12 +3670,12 @@ int processVeneziaVipCapture(unsigned int processor, const VeneziaVipVideoInput 
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(44, 2, activeProcessor, ret);
 		if (ret == 10) {
-			ret = -2141060854;
+			ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 			capture->completedCount = 0;
 			goto finished;
 		}
 		if (ret != 3 && ret != 0) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			capture->completedCount = 0;
 			goto finished;
 		}
@@ -3691,14 +3691,14 @@ int processVeneziaVipCapture(unsigned int processor, const VeneziaVipVideoInput 
 			g_veneziaDebugger.log(31, 3, activeProcessor, ret, event);
 		if (ret) {
 			if (!(capture->flags & 0x107)) {
-				ret = -2141060856;
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				goto finished;
 			}
 			event = capture->bufferRegion.size;
 		}
 		capacity = event;
 		if (capacity <= 1024 || inputSize > (unsigned int)(capacity - 1024)) {
-			deferredError = -2141060855;
+			deferredError = VNZ_VIDEOCODEC_ERROR_BUFFER_FULL;
 		} else {
 			ret = submitVeneziaVipVideoInput(0, &g_veneziaVipState, storage, input);
 			if (ret < 0)
@@ -3714,31 +3714,31 @@ int processVeneziaVipCapture(unsigned int processor, const VeneziaVipVideoInput 
 	if (setVeneziaDebugTraceFlag(0, 0) || clearVeneziaDebugTraceStatus(0))
 		goto hardwareError;
 	if (ret < 0) {
-		if (ret != -2147319803)
+		if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			goto finished;
 		ret = 0;
 	}
 	if (event & 0x200) {
 		ret = stopVeneziaVipCapture(captureProcessor, &g_veneziaVipState, storage);
-		ret = ret == -2141060851 ? -2141060851 : -2141060856;
+		ret = ret == VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY ? VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY : VNZ_VIDEOCODEC_ERROR_STATE;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x800) {
-		ret = -2141060854;
+		ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 		goto finished;
 	}
 	if (event & 0x100) {
-		ret = -2141060853;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 		goto finished;
 	}
 	if (event & 0x1000) {
-		ret = -2141060851;
+		ret = VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x2000) {
-		ret = -2141060850;
+		ret = VNZ_VIDEOCODEC_ERROR_GREATER_THAN_1200_AT_LV30;
 		goto finished;
 	}
 	if (event & 2) {
@@ -3750,7 +3750,7 @@ int processVeneziaVipCapture(unsigned int processor, const VeneziaVipVideoInput 
 		ret = deferredError;
 	goto finished;
 hardwareError:
-	ret = -2141060860;
+	ret = VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 finished:
 	*completed = capture->completedCount;
 unlock:
@@ -3778,9 +3778,9 @@ int submitVeneziaVipCapture(unsigned int processor, const VeneziaVipVideoInput *
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (processor != 1)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	capture = &storage->captures[0];
 	if (input && !((input->flags & 1) && !input->additionalData[0].data) &&
@@ -3792,7 +3792,7 @@ int submitVeneziaVipCapture(unsigned int processor, const VeneziaVipVideoInput *
 	}
 	captureProcessor = storage->processors[0];
 	if (captureProcessor == (unsigned int)-1) {
-		ret = -2141060859;
+		ret = VNZ_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 		goto unlock;
 	}
 	if (capture->flags & 7) {
@@ -3812,12 +3812,12 @@ int submitVeneziaVipCapture(unsigned int processor, const VeneziaVipVideoInput *
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(44, 2, activeProcessor, ret);
 		if (ret == 10) {
-			ret = -2141060854;
+			ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 			capture->completedCount = 0;
 			goto finished;
 		}
 		if (ret != 3 && ret != 0) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			capture->completedCount = 0;
 			goto finished;
 		}
@@ -3833,14 +3833,14 @@ int submitVeneziaVipCapture(unsigned int processor, const VeneziaVipVideoInput *
 			g_veneziaDebugger.log(31, 3, activeProcessor, ret, event);
 		if (ret) {
 			if (!(capture->flags & 0x107)) {
-				ret = -2141060856;
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				goto finished;
 			}
 			event = capture->bufferRegion.size;
 		}
 		capacity = event;
 		if (capacity <= 1024 || inputSize > (unsigned int)(capacity - 1024)) {
-			deferredError = -2141060855;
+			deferredError = VNZ_VIDEOCODEC_ERROR_BUFFER_FULL;
 		} else {
 			ret = submitVeneziaVipVideoInput(0, &g_veneziaVipState, storage, input);
 			if (ret < 0)
@@ -3856,31 +3856,31 @@ int submitVeneziaVipCapture(unsigned int processor, const VeneziaVipVideoInput *
 	if (setVeneziaDebugTraceFlag(0, 0) || clearVeneziaDebugTraceStatus(0))
 		goto hardwareError;
 	if (ret < 0) {
-		if (ret != -2147319803)
+		if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			goto finished;
 		ret = 0;
 	}
 	if (event & 0x200) {
 		ret = stopVeneziaVipCapture(captureProcessor, &g_veneziaVipState, storage);
-		ret = ret == -2141060851 ? -2141060851 : -2141060856;
+		ret = ret == VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY ? VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY : VNZ_VIDEOCODEC_ERROR_STATE;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x800) {
-		ret = -2141060854;
+		ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 		goto finished;
 	}
 	if (event & 0x100) {
-		ret = -2141060853;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 		goto finished;
 	}
 	if (event & 0x1000) {
-		ret = -2141060851;
+		ret = VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x2000) {
-		ret = -2141060850;
+		ret = VNZ_VIDEOCODEC_ERROR_GREATER_THAN_1200_AT_LV30;
 		goto finished;
 	}
 	if (event & 2) {
@@ -3892,7 +3892,7 @@ int submitVeneziaVipCapture(unsigned int processor, const VeneziaVipVideoInput *
 		ret = deferredError;
 	goto finished;
 hardwareError:
-	ret = -2141060860;
+	ret = VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 finished:
 unlock:
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
@@ -3950,17 +3950,17 @@ int processVeneziaVipRawCapture(unsigned int processor, const VeneziaVipRawInput
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (!completed)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	*completed = 0;
 	if (!list || processor != 1)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	capture = &storage->captures[0];
 	captureProcessor = storage->processors[0];
 	if (captureProcessor == (unsigned int)-1) {
-		ret = -2141060859;
+		ret = VNZ_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 		goto unlock;
 	}
 	inputSize = input && input->payload.data ? input->payload.size : 0;
@@ -3981,12 +3981,12 @@ int processVeneziaVipRawCapture(unsigned int processor, const VeneziaVipRawInput
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(44, 2, activeProcessor, ret);
 		if (ret == 10) {
-			ret = -2141060854;
+			ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 			capture->completedCount = 0;
 			goto finished;
 		}
 		if (ret != 3 && ret != 0) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			capture->completedCount = 0;
 			goto finished;
 		}
@@ -4002,7 +4002,7 @@ int processVeneziaVipRawCapture(unsigned int processor, const VeneziaVipRawInput
 			g_veneziaDebugger.log(31, 3, activeProcessor, ret, event);
 		if (ret) {
 			if (!(capture->flags & 0x107)) {
-				ret = -2141060856;
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				goto finished;
 			}
 			event = capture->bufferRegion.size;
@@ -4026,7 +4026,7 @@ int processVeneziaVipRawCapture(unsigned int processor, const VeneziaVipRawInput
 			if (ret < 0)
 				goto finished;
 		} else {
-			deferredError = -2141060855;
+			deferredError = VNZ_VIDEOCODEC_ERROR_BUFFER_FULL;
 		}
 	}
 	if (list->count && list->count <= capture->completedCount)
@@ -4038,31 +4038,31 @@ int processVeneziaVipRawCapture(unsigned int processor, const VeneziaVipRawInput
 	if (setVeneziaDebugTraceFlag(0, 0) || clearVeneziaDebugTraceStatus(0))
 		goto hardwareError;
 	if (ret < 0) {
-		if (ret != -2147319803)
+		if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			goto finished;
 		ret = 0;
 	}
 	if (event & 0x200) {
 		ret = stopVeneziaVipCapture(captureProcessor, &g_veneziaVipState, storage);
-		ret = ret == -2141060851 ? -2141060851 : -2141060856;
+		ret = ret == VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY ? VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY : VNZ_VIDEOCODEC_ERROR_STATE;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x800) {
-		ret = -2141060854;
+		ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 		goto finished;
 	}
 	if (event & 0x100) {
-		ret = -2141060853;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 		goto finished;
 	}
 	if (event & 0x1000) {
-		ret = -2141060851;
+		ret = VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x2000) {
-		ret = -2141060850;
+		ret = VNZ_VIDEOCODEC_ERROR_GREATER_THAN_1200_AT_LV30;
 		goto finished;
 	}
 	if (event & 2) {
@@ -4074,7 +4074,7 @@ int processVeneziaVipRawCapture(unsigned int processor, const VeneziaVipRawInput
 		ret = deferredError;
 	goto finished;
 hardwareError:
-	ret = -2141060860;
+	ret = VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 finished:
 	*completed = capture->completedCount;
 unlock:
@@ -4105,14 +4105,14 @@ int submitVeneziaVipRawCapture(unsigned int processor, const VeneziaVipRawInput 
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (processor != 1)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	capture = &storage->captures[0];
 	captureProcessor = storage->processors[0];
 	if (captureProcessor == (unsigned int)-1) {
-		ret = -2141060859;
+		ret = VNZ_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 		goto unlock;
 	}
 	inputSize = input && input->payload.data ? input->payload.size : 0;
@@ -4133,12 +4133,12 @@ int submitVeneziaVipRawCapture(unsigned int processor, const VeneziaVipRawInput 
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(44, 2, activeProcessor, ret);
 		if (ret == 10) {
-			ret = -2141060854;
+			ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 			capture->completedCount = 0;
 			goto finished;
 		}
 		if (ret != 3 && ret != 0) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			capture->completedCount = 0;
 			goto finished;
 		}
@@ -4154,7 +4154,7 @@ int submitVeneziaVipRawCapture(unsigned int processor, const VeneziaVipRawInput 
 			g_veneziaDebugger.log(31, 3, activeProcessor, ret, event);
 		if (ret) {
 			if (!(capture->flags & 0x107)) {
-				ret = -2141060856;
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				goto finished;
 			}
 			event = capture->bufferRegion.size;
@@ -4178,7 +4178,7 @@ int submitVeneziaVipRawCapture(unsigned int processor, const VeneziaVipRawInput 
 			if (ret < 0)
 				goto finished;
 		} else {
-			deferredError = -2141060855;
+			deferredError = VNZ_VIDEOCODEC_ERROR_BUFFER_FULL;
 		}
 	}
 	if (list->count && list->count <= capture->completedCount)
@@ -4190,31 +4190,31 @@ int submitVeneziaVipRawCapture(unsigned int processor, const VeneziaVipRawInput 
 	if (setVeneziaDebugTraceFlag(0, 0) || clearVeneziaDebugTraceStatus(0))
 		goto hardwareError;
 	if (ret < 0) {
-		if (ret != -2147319803)
+		if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			goto finished;
 		ret = 0;
 	}
 	if (event & 0x200) {
 		ret = stopVeneziaVipCapture(captureProcessor, &g_veneziaVipState, storage);
-		ret = ret == -2141060851 ? -2141060851 : -2141060856;
+		ret = ret == VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY ? VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY : VNZ_VIDEOCODEC_ERROR_STATE;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x800) {
-		ret = -2141060854;
+		ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 		goto finished;
 	}
 	if (event & 0x100) {
-		ret = -2141060853;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 		goto finished;
 	}
 	if (event & 0x1000) {
-		ret = -2141060851;
+		ret = VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x2000) {
-		ret = -2141060850;
+		ret = VNZ_VIDEOCODEC_ERROR_GREATER_THAN_1200_AT_LV30;
 		goto finished;
 	}
 	if (event & 2) {
@@ -4226,7 +4226,7 @@ int submitVeneziaVipRawCapture(unsigned int processor, const VeneziaVipRawInput 
 		ret = deferredError;
 	goto finished;
 hardwareError:
-	ret = -2141060860;
+	ret = VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 finished:
 unlock:
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
@@ -4249,17 +4249,17 @@ int waitVeneziaVipCapture(unsigned int processor, VeneziaDebugSnapshotList *list
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (!completed)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	*completed = 0;
 	if (!list || processor != 1)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	capture = &storage->captures[0];
 	captureProcessor = storage->processors[0];
 	if (captureProcessor == (unsigned int)-1) {
-		ret = -2141060859;
+		ret = VNZ_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 		goto unlock;
 	}
 	if (capture->flags & 8) {
@@ -4272,12 +4272,12 @@ int waitVeneziaVipCapture(unsigned int processor, VeneziaDebugSnapshotList *list
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(44, 2, activeProcessor, ret);
 		if (ret == 10) {
-			ret = -2141060854;
+			ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 			capture->completedCount = 0;
 			goto finished;
 		}
 		if (ret != 3 && ret != 0) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			capture->completedCount = 0;
 			goto finished;
 		}
@@ -4295,31 +4295,31 @@ int waitVeneziaVipCapture(unsigned int processor, VeneziaDebugSnapshotList *list
 	if (setVeneziaDebugTraceFlag(0, 0) || clearVeneziaDebugTraceStatus(0))
 		goto hardwareError;
 	if (ret < 0) {
-		if (ret != -2147319803)
+		if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			goto finished;
 		ret = 0;
 	}
 	if (event & 0x200) {
 		ret = stopVeneziaVipCapture(captureProcessor, &g_veneziaVipState, storage);
-		ret = ret == -2141060851 ? -2141060851 : -2141060856;
+		ret = ret == VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY ? VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY : VNZ_VIDEOCODEC_ERROR_STATE;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x800) {
-		ret = -2141060854;
+		ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 		goto finished;
 	}
 	if (event & 0x100) {
-		ret = -2141060853;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 		goto finished;
 	}
 	if (event & 0x1000) {
-		ret = -2141060851;
+		ret = VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x2000) {
-		ret = -2141060850;
+		ret = VNZ_VIDEOCODEC_ERROR_GREATER_THAN_1200_AT_LV30;
 		goto finished;
 	}
 	if (event & 2) {
@@ -4329,7 +4329,7 @@ int waitVeneziaVipCapture(unsigned int processor, VeneziaDebugSnapshotList *list
 	}
 	goto finished;
 hardwareError:
-	ret = -2141060860;
+	ret = VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 finished:
 	*completed = capture->completedCount;
 unlock:
@@ -4354,12 +4354,12 @@ int drainVeneziaVipCapture(unsigned int processor, VeneziaDebugSnapshotList *lis
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (!completed)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	*completed = 0;
 	if (!list || processor != 1)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	capture = &storage->captures[0];
 	if (!(capture->flags & 1)) {
@@ -4369,7 +4369,7 @@ int drainVeneziaVipCapture(unsigned int processor, VeneziaDebugSnapshotList *lis
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(37, 2, captureProcessor, ret);
 		if (ret) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			goto unlock;
 		}
 	}
@@ -4379,12 +4379,12 @@ int drainVeneziaVipCapture(unsigned int processor, VeneziaDebugSnapshotList *lis
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(44, 2, captureProcessor, ret);
 		if (ret == 10) {
-			ret = -2141060854;
+			ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 			capture->completedCount = 0;
 			goto finished;
 		}
 		if (ret != 3 && ret != 0) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			capture->completedCount = 0;
 			goto finished;
 		}
@@ -4405,7 +4405,7 @@ int drainVeneziaVipCapture(unsigned int processor, VeneziaDebugSnapshotList *lis
 		ret = sceKernelWaitEventFlag(g_veneziaVipState.eventFlag, 15114, 5, &event, &timeout);
 		if (setVeneziaDebugTraceFlag(0, 0) || clearVeneziaDebugTraceStatus(0))
 			goto hardwareError;
-		if (ret < 0 && ret != -2147319803)
+		if (ret < 0 && ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			break;
 		if (!(capture->flags & 2)) {
 			captureProcessor = storage->processors[0];
@@ -4416,7 +4416,7 @@ int drainVeneziaVipCapture(unsigned int processor, VeneziaDebugSnapshotList *lis
 				if (!requestState)
 					capture->flags |= 2;
 			} else if (requestRet != 7) {
-				ret = -2141060856;
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				break;
 			}
 		}
@@ -4425,32 +4425,32 @@ int drainVeneziaVipCapture(unsigned int processor, VeneziaDebugSnapshotList *lis
 				capture->flags |= 4;
 		} else if (event & 0x200) {
 			ret = stopVeneziaVipCapture(0, &g_veneziaVipState, storage);
-			ret = ret == -2141060851 ? -2141060851 : -2141060856;
+			ret = ret == VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY ? VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY : VNZ_VIDEOCODEC_ERROR_STATE;
 			capture->flags |= 7;
 			break;
 		}
 		if (event & 0x800) {
-			ret = -2141060854;
+			ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 			break;
 		}
 		if (event & 0x100) {
-			ret = -2141060853;
+			ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 			break;
 		}
 		if (event & 0x1000) {
-			ret = -2141060851;
+			ret = VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 			capture->flags |= 7;
 			break;
 		}
 		if (event & 0x2000) {
-			ret = -2141060850;
+			ret = VNZ_VIDEOCODEC_ERROR_GREATER_THAN_1200_AT_LV30;
 			break;
 		}
 		previous = capture->completedCount;
 	}
 	goto finished;
 hardwareError:
-	ret = -2141060860;
+	ret = VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 finished:
 	*completed = collected;
 unlock:
@@ -4469,12 +4469,12 @@ int resetVeneziaVipCapture(unsigned int processor)
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (processor != 1)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (storage->processors[0] == -1)
-		ret = -2141060859;
+		ret = VNZ_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 	else
 		storage->captures[0].flags |= 7;
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
@@ -4494,12 +4494,12 @@ int consumeVeneziaVipCapture(unsigned int processor)
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (processor != 1)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (!g_veneziaVipState.callbackState) {
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 		goto unlock;
 	}
 	capture = &storage->captures[0];
@@ -4511,11 +4511,11 @@ int consumeVeneziaVipCapture(unsigned int processor)
 			if (g_veneziaDebugger.log)
 				g_veneziaDebugger.log(44, 2, captureProcessor, ret);
 			if (ret == 10) {
-				ret = -2141060854;
+				ret = VNZ_VIDEOCODEC_ERROR_NO_MORE_BUFFER;
 				goto consumed;
 			}
 			if (ret != 3 && ret != 0) {
-				ret = -2141060856;
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				goto consumed;
 			}
 		} while (consumed < capture->completedCount);
@@ -4609,7 +4609,7 @@ int snapshotVeneziaVipDebugger(VeneziaVipProcessStorage *storage, unsigned int f
 		stopVeneziaVipDebugger(&g_veneziaVipState, storage);
 	goto unlock;
 failed:
-	ret = -2141060856;
+	ret = VNZ_VIDEOCODEC_ERROR_STATE;
 unlock:
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
 	return ret;
@@ -4645,7 +4645,7 @@ int restoreVeneziaVipDebugger(VeneziaVipProcessStorage *storage)
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(3, 7, 4, 0, 0, 0, ret, 0, 0);
 	if (ret != 0) {
-		ret = ret == 6 ? 0 : -2141060856;
+		ret = ret == 6 ? 0 : VNZ_VIDEOCODEC_ERROR_STATE;
 		goto unlock;
 	}
 	for (;;) {
@@ -4653,7 +4653,7 @@ int restoreVeneziaVipDebugger(VeneziaVipProcessStorage *storage)
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(4, 3, ret, mode, alternate);
 		if (ret != 0) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			break;
 		}
 		if ((mode == 1 && alternate == 1) ||
@@ -4738,7 +4738,7 @@ int initializeVeneziaVipDebugger(VeneziaVipState *state,
 	int ret;
 
 	if (activateVeneziaVipDebugger(state, storage) < 0)
-		return -2141060860;
+		return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 	memory.virtualBase = state->debuggerMemory.virtualAddress;
 	memory.physicalBase = state->debuggerMemory.physicalAddress;
 	memory.size = 0x100000;
@@ -4756,13 +4756,13 @@ int initializeVeneziaVipDebugger(VeneziaVipState *state,
 	if (ret == 6)
 		return 0;
 	if (ret != 0)
-		return -2141060860;
+		return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 	for (;;) {
 		ret = getVeneziaDebuggerModes(&mode, &alternate);
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(4, 3, ret, mode, alternate);
 		if (ret != 0)
-			return -2141060860;
+			return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 		if ((mode == 1 && alternate == 1) ||
 		    (mode == 2 && alternate == 2))
 			break;
@@ -4771,7 +4771,7 @@ int initializeVeneziaVipDebugger(VeneziaVipState *state,
 	ret = setVeneziaDebuggerEventMask(0, (uint32_t)-16842640);
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(13, 3, 0, (uint32_t)-16842640, ret);
-	return ret == 0 ? 0 : -2141060860;
+	return ret == 0 ? 0 : VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 }
 
 /* name unknown: suspend the debugger before releasing its VIP hardware state. */
@@ -4798,14 +4798,14 @@ int stopVeneziaVipCaptureChannel(unsigned int processor, VeneziaVipState *state,
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(18, 2, processor, ret);
 	if (ret != 6 && ret != 0)
-		return -2141060860;
+		return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 	do {
 		ret = getVeneziaDebugCaptureState(processor, &captureState);
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(38, 3, processor, ret, captureState);
 		if (ret != 0) {
 			if (ret != 7)
-				return -2141060860;
+				return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 			captureState = 0;
 		}
 		sceKernelDelayThread(1000);
@@ -4814,9 +4814,9 @@ int stopVeneziaVipCaptureChannel(unsigned int processor, VeneziaVipState *state,
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(20, 3, processor, ret, status);
 	if (ret != 0)
-		return -2141060860;
+		return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 	sceKernelClearEventFlag(state->eventFlag, 0);
-	return status == 4 ? -2141060851 : 0;
+	return status == 4 ? VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY : 0;
 }
 
 /* name unknown: copy input into the trace ring, splitting at its end address. */
@@ -4837,18 +4837,18 @@ int copyVeneziaVipInputToTrace(unsigned int processor, VeneziaVipState *state,
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(29, 3, captureProcessor, ret, cursor);
 	if (ret != 0)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (remaining + cursor >= capture->bufferEnd) {
 		first = capture->bufferEnd - cursor;
 		copyRet = copyVeneziaVipInput(cursor, first, &copied, &iterator);
 		if (copyRet < 0)
-			return -2141060856;
+			return VNZ_VIDEOCODEC_ERROR_STATE;
 		cursor = capture->bufferRegion.virtualAddress;
 		ret = setVeneziaDebugTraceCursor(captureProcessor, cursor);
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(28, 3, captureProcessor, cursor, ret);
 		if (ret != 0)
-			return ret == 7 ? -2141060862 : -2141060856;
+			return ret == 7 ? VNZ_VIDEOCODEC_ERROR_INVALID_POINTER : VNZ_VIDEOCODEC_ERROR_STATE;
 		remaining -= first;
 		if (!remaining)
 			return copyRet;
@@ -4856,17 +4856,17 @@ int copyVeneziaVipInputToTrace(unsigned int processor, VeneziaVipState *state,
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(29, 3, captureProcessor, ret, cursor);
 		if (ret != 0)
-			return -2141060856;
+			return VNZ_VIDEOCODEC_ERROR_STATE;
 	}
 	copyRet = copyVeneziaVipInput(cursor, remaining, &copied, &iterator);
 	if (copyRet < 0 || remaining > copied)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	cursor += remaining;
 	ret = setVeneziaDebugTraceCursor(captureProcessor, cursor);
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(28, 3, captureProcessor, cursor, ret);
 	if (ret != 0)
-		return ret == 7 ? -2141060862 : -2141060856;
+		return ret == 7 ? VNZ_VIDEOCODEC_ERROR_INVALID_POINTER : VNZ_VIDEOCODEC_ERROR_STATE;
 	return copyRet;
 }
 
@@ -6477,10 +6477,10 @@ int initializeVeneziaVipResources(void)
 	state->physicalRanges[1].base = info.base;
 	state->physicalRanges[1].size = info.rangeSize;
 	if (info.rangeSize < 0x100000)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (allocateVeneziaVipMemoryBlock(&state->codeMemory, "SceVipLpddrCode",
 			0x20108006, 0x100000, info.base + info.rangeSize - 0x100000) < 0)
-		return -2141060862;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_POINTER;
 	offsetVeneziaVipMemoryRegion(&state->debuggerMemory, &state->codeMemory.region, 0);
 
 	memset(&opt, 0, sizeof(opt));
@@ -6611,7 +6611,7 @@ int startVeneziaVipDriver(int mode)
 	g_veneziaDebugger.log = (void (*)(unsigned int, unsigned int, ...))SceSysrootForDriver_483EF108();
 	return finishVeneziaVipStartup(state);
 failed:
-	ret = -2141060860;
+	ret = VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 cleanup:
 	releaseVeneziaVipMemoryBlock(&state->codeMemory);
 	if (state->resetBlock > 0) {
@@ -6643,9 +6643,9 @@ int SceCodecEngineWrapperForDriver_2B7CC150(unsigned int mode)
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (mode - 1 > 5)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	storage->mode = mode;
 	return 0;
 }
@@ -6654,7 +6654,7 @@ int SceCodecEngineWrapperForDriver_2B7CC150(unsigned int mode)
 int SceCodecEngineWrapperForDriver_86861877(unsigned int flags, int wait, SceUID pid)
 {
 	VeneziaVipProcessStorage *storage;
-	int ret = -2147418017;
+	int ret = SCE_ERROR_ERRNO_EOPNOTSUPP;
 
 	if (wait) {
 		ret = _sceVipCheckProcessSuspend();
@@ -6663,10 +6663,10 @@ int SceCodecEngineWrapperForDriver_86861877(unsigned int flags, int wait, SceUID
 	}
 	storage = _sceVipGetVipProcessResource(pid);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockFastMutex(g_veneziaVipState.processLock);
 	if (storage->status[0] || storage->processors[0] != -1) {
-		ret = -2141060858;
+		ret = VNZ_VIDEOCODEC_ERROR_ALREADY_USED;
 	} else if (flags && !(flags & ~3u) && flags != 3) {
 		if (flags & 2)
 			storage->count = 1;
@@ -6674,7 +6674,7 @@ int SceCodecEngineWrapperForDriver_86861877(unsigned int flags, int wait, SceUID
 			storage->count = 0;
 	} else {
 		sceKernelUnlockFastMutex(g_veneziaVipState.processLock);
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	}
 	sceKernelUnlockFastMutex(g_veneziaVipState.processLock);
 	return ret;
@@ -6690,19 +6690,19 @@ int SceCodecEngineWrapperForDriver_62996F94(unsigned int value, unsigned int mas
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockFastMutex(g_veneziaVipState.processLock);
 	if (storage->count == 1)
 		mask &= 0x1060000;
 	else
 		mask &= 0x1000000;
 	if (~mask & value) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	} else if (!storage->status[0] && storage->processors[0] == -1) {
 		storage->state = (~mask & storage->state) | (mask & value);
 	} else {
 		sceKernelUnlockFastMutex(g_veneziaVipState.processLock);
-		return -2141060858;
+		return VNZ_VIDEOCODEC_ERROR_ALREADY_USED;
 	}
 	sceKernelUnlockFastMutex(g_veneziaVipState.processLock);
 	return ret;
@@ -6718,14 +6718,14 @@ int SceCodecEngineWrapperForDriver_54F39D1D(unsigned int size)
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockFastMutex(g_veneziaVipState.processLock);
 	if (storage->count != 1)
-		ret = -2147418017;
+		ret = SCE_ERROR_ERRNO_EOPNOTSUPP;
 	if (storage->status[0] || storage->processors[0] != -1)
-		ret = -2141060858;
+		ret = VNZ_VIDEOCODEC_ERROR_ALREADY_USED;
 	else if (size > 0x1000 || size << 29)
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	else
 		storage->status[2] = size;
 	sceKernelUnlockFastMutex(g_veneziaVipState.processLock);
@@ -6754,18 +6754,18 @@ __attribute__((noinline)) int calculateVeneziaVipCaptureStorage(unsigned int pro
 	unsigned int imageCount, frameSize, totalFrameSize;
 
 	if (!total || !geometry)
-		return -2141060862;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_POINTER;
 	if (!buffer || !image || !scratch)
-		return -2141060862;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_POINTER;
 	if (geometry->width - 64 > 0x740 || geometry->height - 64 > 0x400)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	imageCount = geometry->imageCount;
 	if (imageCount > 16)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (!imageCount)
 		imageCount = 1;
 	if (geometry->processorCount > processorCount)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	frameSize = 3 * geometry->height * geometry->width;
 	totalFrameSize = frameSize * imageCount;
 	frameSize >>= 1;
@@ -6780,7 +6780,7 @@ __attribute__((noinline)) int calculateVeneziaVipCaptureStorage(unsigned int pro
 		*image = 0x700000;
 		*buffer = 0x200000;
 	} else {
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	}
 	*scratch = 0x80000;
 	*scratch = (((getVeneziaVipCaptureWorkSize(mode) + 0x3fc00 + 0x3ff) >> 18) << 18) + 0x80000;
@@ -6811,7 +6811,7 @@ __attribute__((noinline)) int setVeneziaVipCaptureImage(VeneziaDebugProcessCaptu
 	capture->imageSize = param->imageSize;
 	ret = sceKernelVAtoPA((const void *)param->imageVirtualAddress,
 		&capture->imagePhysicalAddress);
-	return ret < 0 ? -2141060862 : ret;
+	return ret < 0 ? VNZ_VIDEOCODEC_ERROR_INVALID_POINTER : ret;
 }
 
 /* name unknown: retained no-op VIP resume hook. */
@@ -6874,7 +6874,7 @@ __attribute__((noinline)) int activateVeneziaVipDebugger(VeneziaVipState *state,
 	state->callbackState = &storage->callbackState;
 	if (prepareVeneziaVipProcessorCapture(storage->count, state) < 0) {
 		state->callbackState = NULL;
-		return -2141060860;
+		return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 	}
 	state->activeProcess = storage;
 	ScePervasiveForDriver_B1CFA18F();
@@ -6956,7 +6956,7 @@ __attribute__((noinline)) int encodeVeneziaVipPesTimestamps(VeneziaVipPesHeader 
 		}
 	} else {
 		if (dts)
-			return -2141060863;
+			return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		flags = 0;
 	}
 	header->timestampFlags = flags;
@@ -6972,7 +6972,7 @@ int calculateVeneziaVipVideoInputSize(const VeneziaVipVideoInput *input)
 	unsigned int total;
 
 	if (lengthSize - 1 > 3 || !((1u << (lengthSize - 1)) & 0xb))
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (lengthSize > input->payload.size)
 		goto invalid;
 	peekSize = lengthSize + 1;
@@ -7023,7 +7023,7 @@ int calculateVeneziaVipVideoInputSize(const VeneziaVipVideoInput *input)
 			goto invalid;
 	}
 invalid:
-	return -2141060853;
+	return VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 }
 
 typedef struct VeneziaVipInputBatch {
@@ -7076,7 +7076,7 @@ int submitVeneziaVipVideoInput(unsigned int processor, VeneziaVipState *state,
 	int ret;
 
 	if (lengthSize - 1 > 3 || !((1u << (lengthSize - 1)) & 0xb))
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	work.batch.processor = processor;
 	work.batch.state = state;
 	work.batch.storage = storage;
@@ -7176,7 +7176,7 @@ int submitVeneziaVipVideoInput(unsigned int processor, VeneziaVipState *state,
 	return submitVeneziaVipInputBuffers(work.batch.processor, work.batch.state,
 		work.batch.storage, &work.batch.list);
 invalid:
-	return -2141060853;
+	return VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 }
 
 /* name unknown: collect processor-one stops and signal its interrupt events. */
@@ -7366,7 +7366,7 @@ int setupVeneziaVipCapture(unsigned int processor, VeneziaVipProcessStorage *sto
 	int ret, status;
 
 	if (beginVeneziaVipCaptureSetup(processor, &g_veneziaVipState, storage) < 0) {
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 		goto out;
 	}
 	setVeneziaVipCaptureContext(capture, &g_veneziaVipState, NULL);
@@ -7374,7 +7374,7 @@ int setupVeneziaVipCapture(unsigned int processor, VeneziaVipProcessStorage *sto
 	if (ret < 0)
 		goto out;
 	if (*size < captureSize) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto out;
 	}
 	status = getVeneziaVipContextStorageSizeLocked(&g_veneziaVipState, &contextSize);
@@ -7492,7 +7492,7 @@ int setupVeneziaVipCapture(unsigned int processor, VeneziaVipProcessStorage *sto
 	capture->completedCount = 0;
 	goto out;
 invalid:
-	ret = -2141060860;
+	ret = VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 out:
 	endVeneziaVipCaptureSetup(processor, &g_veneziaVipState, storage);
 	return ret;
@@ -7523,7 +7523,7 @@ int releaseVeneziaVipCaptureResults(unsigned int processor, VeneziaVipProcessSto
 			if (g_veneziaDebugger.log)
 				g_veneziaDebugger.log(65, 3, context, capture->auxiliaryRecord, status);
 			if (status)
-				ret = -2141060856;
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			if (capture->queuedAuxiliaryCount)
 				--capture->queuedAuxiliaryCount;
 			++index;
@@ -7656,7 +7656,7 @@ int collectVeneziaVipCaptureResults(unsigned int processor, VeneziaVipProcessSto
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(68, 3, context, &capture->auxiliaryRecord, ret);
 		if (ret)
-			return ret == 3 ? 0 : -2141060856;
+			return ret == 3 ? 0 : VNZ_VIDEOCODEC_ERROR_STATE;
 		flags = 0;
 		ret = getVeneziaVipResultMetadataLocked(&g_veneziaVipState, context,
 			capture->auxiliaryRecord, &capture->capturePhysicalAddress,
@@ -7667,7 +7667,7 @@ int collectVeneziaVipCaptureResults(unsigned int processor, VeneziaVipProcessSto
 				capture->imageHeader, flags, ret);
 		capture->captureVirtualAddress = capture->imagePhysicalAddress;
 		if (ret)
-			return -2141060856;
+			return VNZ_VIDEOCODEC_ERROR_STATE;
 		if (flags & 2) {
 			if (!copyVeneziaVipCommonDebugDataLocked(&g_veneziaVipState, context,
 				capture->auxiliaryRecord, &capture->imageHeader->commonDebugData)) {
@@ -7775,7 +7775,7 @@ int collectVeneziaVipCaptureResults(unsigned int processor, VeneziaVipProcessSto
 		}
 		if (capture->imageHeader->metadata.contextControl & 0x200) {
 			++capture->completedCount;
-			return -2141060852;
+			return VNZ_VIDEOCODEC_ERROR_INVALID_PICTURE;
 		}
 		++index;
 		++capture->completedCount;
@@ -7810,11 +7810,11 @@ int finishVeneziaVipStartup(VeneziaVipState *state)
 		g_veneziaDebugger.log(54, 4, memory.virtualAddress, memory.physicalAddress,
 			memory.size, ret);
 	if (ret)
-		return -2141060860;
+		return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 	ret = getVeneziaVipReportedValuesLocked(state, &main, &auxiliary);
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(56, 3, main, auxiliary, ret);
-	return ret ? -2141060860 : 0;
+	return ret ? VNZ_VIDEOCODEC_ERROR_INITIALIZE : 0;
 }
 
 /* name unknown: validate image dimensions and reserve two extra tiled images. */
@@ -7825,22 +7825,22 @@ int getVeneziaVipImageStorageSize(VeneziaVipState *state,
 	int ret;
 
 	if (!format || !size)
-		return -2141060862;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_POINTER;
 	width = format->width;
 	if (width - 64 > 0x740)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	height = format->height;
 	if (height - 64 > 0x400)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	count = format->imageCount;
 	if (count > 16 || count * 3 * height * width > 0x1800001)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	count += 2;
 	ret = calculateVeneziaVipTiledImageSizeLocked(state, width, height, count, size);
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(57, 5, width, height, count, *size, ret);
 	if (ret)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	if (format->width == 1920 && format->height == 1088 && format->imageCount > 3)
 		*size = 0x2000000;
 	return ret;
@@ -7902,12 +7902,12 @@ int registerVeneziaVipCaptureCallback(unsigned int processor, SceUID uid,
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (eventMask & 0xffffc4f9)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (index >= storage->status[0] || storage->processors[index] == -1) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlockProcess;
 	}
 	ret = scePUIDtoGUID(0, uid);
@@ -7919,7 +7919,7 @@ int registerVeneziaVipCaptureCallback(unsigned int processor, SceUID uid,
 		goto unlockProcess;
 	}
 	if (kind != 8) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlockProcess;
 	}
 	getVeneziaVipCaptureCallbacks(&storage->captures[index],
@@ -7939,7 +7939,7 @@ int registerVeneziaVipCaptureCallback(unsigned int processor, SceUID uid,
 	else if (!slots[5].uid)
 		callback = &slots[5];
 	else {
-		ret = -2141060858;
+		ret = VNZ_VIDEOCODEC_ERROR_ALREADY_USED;
 		goto unlockCallbacks;
 	}
 	callback->pid = sceKernelGetProcessId();
@@ -7966,10 +7966,10 @@ int unregisterVeneziaVipCaptureCallback(unsigned int processor, SceUID uid)
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (index >= storage->status[0] || storage->processors[index] == -1) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (uid) {
@@ -7984,7 +7984,7 @@ int unregisterVeneziaVipCaptureCallback(unsigned int processor, SceUID uid)
 			goto unlock;
 		}
 		if (kind != 8) {
-			ret = -2141060863;
+			ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 			goto unlock;
 		}
 	}
@@ -8008,11 +8008,11 @@ int queryVeneziaVipCaptureSize(const VeneziaDebugImageFormat *geometry,
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	count = storage->status[0];
 	if (count && count <= storage->status[1])
-		ret = -2141060858;
+		ret = VNZ_VIDEOCODEC_ERROR_ALREADY_USED;
 	else
 		ret = getVeneziaVipCaptureSize(1, &g_veneziaVipState, geometry, size);
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
@@ -8034,10 +8034,10 @@ int getVeneziaVipMultiCaptureStorageSize(const VeneziaDebugImageGeometry *geomet
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (storage->status[0])
-		ret = -2141060858;
+		ret = VNZ_VIDEOCODEC_ERROR_ALREADY_USED;
 	else
 		ret = calculateVeneziaVipCaptureStorage(4, storage->status[2], geometry,
 			size, &image, &buffer, &scratch);
@@ -8077,9 +8077,9 @@ int registerVeneziaVipMultiCapture(unsigned int *processor,
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (!param || !processor || !param->imageVirtualAddress || !param->imageFormat)
-		return -2141060862;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_POINTER;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	count = storage->status[0];
 	initialize = !count;
@@ -8110,7 +8110,7 @@ int registerVeneziaVipMultiCapture(unsigned int *processor,
 		if (ret < 0)
 			goto unlock;
 		if (param->storageSize < total) {
-			ret = -2141060863;
+			ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 			goto unlock;
 		}
 		if (sceKernelVAtoPA((const void *)param->storageVirtualAddress,
@@ -8181,7 +8181,7 @@ int registerVeneziaVipMultiCapture(unsigned int *processor,
 			capture->completedCount = 0;
 			goto unlock;
 		}
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 		sceKernelDeleteEventFlag(capture->eventFlag);
 		storage->processors[index] = -1;
 	}
@@ -8189,10 +8189,10 @@ int registerVeneziaVipMultiCapture(unsigned int *processor,
 		endVeneziaVipCaptureConfiguration(&g_veneziaVipState, storage);
 	goto unlock;
 full:
-	ret = -2141060858;
+	ret = VNZ_VIDEOCODEC_ERROR_ALREADY_USED;
 	goto unlock;
 invalid:
-	ret = -2141060862;
+	ret = VNZ_VIDEOCODEC_ERROR_INVALID_POINTER;
 unlock:
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
 	return ret;
@@ -8213,12 +8213,12 @@ int unregisterVeneziaVipMultiCapture(unsigned int processor, int wait, SceUID pi
 	}
 	storage = _sceVipGetVipProcessResource(pid);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (!storage->status[0])
 		goto absent;
 	if (index >= storage->status[0]) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (storage->processors[index] == -1)
@@ -8240,7 +8240,7 @@ int unregisterVeneziaVipMultiCapture(unsigned int processor, int wait, SceUID pi
 	storage->status[1]--;
 	goto unlock;
 absent:
-	ret = -2141060859;
+	ret = VNZ_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 unlock:
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
 	return ret;
@@ -8271,10 +8271,10 @@ int getVeneziaVipMultiTraceAvailable(unsigned int processor)
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (index >= storage->status[0] || storage->processors[index] == -1) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	capture = &storage->captures[index];
@@ -8284,7 +8284,7 @@ int getVeneziaVipMultiTraceAvailable(unsigned int processor)
 	} else if (capture->flags & 0x107) {
 		capacity = capture->bufferRegion.size;
 	} else {
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 		goto unlock;
 	}
 	ret = capacity <= 1024 ? 0 : capacity - 1024;
@@ -8305,13 +8305,13 @@ int configureVeneziaVipCaptureControl(unsigned int processor, unsigned int contr
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (control > 1)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (index >= storage->status[0] || storage->processors[index] == -1) {
 		unlockVeneziaVipProcess(g_veneziaVipState.processLock);
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	}
 	setVeneziaVipCaptureControl(&storage->captures[index], &g_veneziaVipState, control);
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
@@ -8344,16 +8344,16 @@ int processVeneziaVipMultiCapture(unsigned int processor, const VeneziaVipVideoI
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (!completed)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	*completed = 0;
 	if (!list)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (index >= storage->status[0] ||
 	    (captureProcessor = storage->processors[index]) == (unsigned int)-1) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (input && !((input->flags & 1) && !input->additionalData[0].data) &&
@@ -8363,7 +8363,7 @@ int processVeneziaVipMultiCapture(unsigned int processor, const VeneziaVipVideoI
 			goto unlock;
 		captureProcessor = storage->processors[index];
 		if (captureProcessor == (unsigned int)-1) {
-			ret = -2141060859;
+			ret = VNZ_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 			goto unlock;
 		}
 		inputSize = ret;
@@ -8394,7 +8394,7 @@ int processVeneziaVipMultiCapture(unsigned int processor, const VeneziaVipVideoI
 		if (getVeneziaVipCaptureInputCapacity(capture, &g_veneziaVipState, context,
 			&available)) {
 			if (!(capture->flags & 0x107)) {
-				ret = -2141060856;
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				goto finished;
 			}
 			available = capture->bufferRegion.size;
@@ -8403,7 +8403,7 @@ int processVeneziaVipMultiCapture(unsigned int processor, const VeneziaVipVideoI
 			capacity = available - 1024;
 			ret = capacity;
 			if (capacity < 0) {
-				if (available != (unsigned int)-2141059831)
+				if (available != (unsigned int)(VNZ_VIDEOCODEC_ERROR_BUFFER_FULL + 1024))
 					goto finished;
 			} else if (inputSize <= (unsigned int)capacity) {
 				ret = submitVeneziaVipVideoInput(index, &g_veneziaVipState, storage, input);
@@ -8415,13 +8415,13 @@ int processVeneziaVipMultiCapture(unsigned int processor, const VeneziaVipVideoI
 				goto inputReady;
 			}
 		}
-		inputSize = -2141060855;
+		inputSize = VNZ_VIDEOCODEC_ERROR_BUFFER_FULL;
 	}
 inputReady:
 	if (capture->flags & 0x20000) {
 		ret = requestVeneziaVipCaptureProcessing(index, &g_veneziaVipState, 0);
 		if (ret < 0) {
-			if (ret == -2141060856)
+			if (ret == VNZ_VIDEOCODEC_ERROR_STATE)
 				ret = 0;
 			goto finished;
 		}
@@ -8433,26 +8433,26 @@ inputReady:
 	event = 0;
 	ret = sceKernelWaitEventFlag(capture->eventFlag, 0x3f06, 5, &event, &timeout);
 	if (ret < 0) {
-		if (ret != -2147319803)
+		if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			goto finished;
 		ret = 0;
 	}
 	if (event & 0x1000) {
-		ret = -2141060851;
+		ret = VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x200) {
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x2000) {
-		ret = -2141060850;
+		ret = VNZ_VIDEOCODEC_ERROR_GREATER_THAN_1200_AT_LV30;
 		goto finished;
 	}
 	if (event & 0x100) {
-		ret = -2141060853;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 		goto finished;
 	}
 	if (event & 2) {
@@ -8464,8 +8464,8 @@ inputReady:
 		ret = inputSize;
 	goto finished;
 collectionError:
-	if (ret == -2141060852)
-		ret = -2141060853;
+	if (ret == VNZ_VIDEOCODEC_ERROR_INVALID_PICTURE)
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 finished:
 	*completed = capture->completedCount;
 unlock:
@@ -8496,11 +8496,11 @@ int submitVeneziaVipMultiCapture(unsigned int processor, const VeneziaVipVideoIn
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (index >= storage->status[0] ||
 	    (captureProcessor = storage->processors[index]) == (unsigned int)-1) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (input && !((input->flags & 1) && !input->additionalData[0].data) &&
@@ -8510,7 +8510,7 @@ int submitVeneziaVipMultiCapture(unsigned int processor, const VeneziaVipVideoIn
 			goto unlock;
 		captureProcessor = storage->processors[index];
 		if (captureProcessor == (unsigned int)-1) {
-			ret = -2141060859;
+			ret = VNZ_VIDEOCODEC_ERROR_NOT_INITIALIZE;
 			goto unlock;
 		}
 		inputSize = ret;
@@ -8541,7 +8541,7 @@ int submitVeneziaVipMultiCapture(unsigned int processor, const VeneziaVipVideoIn
 		if (getVeneziaVipCaptureInputCapacity(capture, &g_veneziaVipState, context,
 			&available)) {
 			if (!(capture->flags & 0x107)) {
-				ret = -2141060856;
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				goto finished;
 			}
 			available = capture->bufferRegion.size;
@@ -8550,7 +8550,7 @@ int submitVeneziaVipMultiCapture(unsigned int processor, const VeneziaVipVideoIn
 			capacity = available - 1024;
 			ret = capacity;
 			if (capacity < 0) {
-				if (available != (unsigned int)-2141059831)
+				if (available != (unsigned int)(VNZ_VIDEOCODEC_ERROR_BUFFER_FULL + 1024))
 					goto finished;
 			} else if (inputSize <= (unsigned int)capacity) {
 				ret = submitVeneziaVipVideoInput(index, &g_veneziaVipState, storage, input);
@@ -8562,13 +8562,13 @@ int submitVeneziaVipMultiCapture(unsigned int processor, const VeneziaVipVideoIn
 				goto inputReady;
 			}
 		}
-		inputSize = -2141060855;
+		inputSize = VNZ_VIDEOCODEC_ERROR_BUFFER_FULL;
 	}
 inputReady:
 	if (capture->flags & 0x20000) {
 		ret = requestVeneziaVipCaptureProcessing(index, &g_veneziaVipState, 0);
 		if (ret < 0) {
-			if (ret == -2141060856)
+			if (ret == VNZ_VIDEOCODEC_ERROR_STATE)
 				ret = 0;
 			goto finished;
 		}
@@ -8580,26 +8580,26 @@ inputReady:
 	event = 0;
 	ret = sceKernelWaitEventFlag(capture->eventFlag, 0x3f06, 5, &event, &timeout);
 	if (ret < 0) {
-		if (ret != -2147319803)
+		if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			goto finished;
 		ret = 0;
 	}
 	if (event & 0x1000) {
-		ret = -2141060851;
+		ret = VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x200) {
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x2000) {
-		ret = -2141060850;
+		ret = VNZ_VIDEOCODEC_ERROR_GREATER_THAN_1200_AT_LV30;
 		goto finished;
 	}
 	if (event & 0x100) {
-		ret = -2141060853;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 		goto finished;
 	}
 	if (event & 2) {
@@ -8611,8 +8611,8 @@ inputReady:
 		ret = inputSize;
 	goto finished;
 collectionError:
-	if (ret == -2141060852)
-		ret = -2141060853;
+	if (ret == VNZ_VIDEOCODEC_ERROR_INVALID_PICTURE)
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 finished:
 unlock:
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
@@ -8641,16 +8641,16 @@ int processVeneziaVipMultiRawCapture(unsigned int processor, const VeneziaVipRaw
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (!completed)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	*completed = 0;
 	if (!list)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (index >= storage->status[0] ||
 	    (captureProcessor = storage->processors[index]) == (unsigned int)-1) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (input && input->payload.data)
@@ -8681,7 +8681,7 @@ int processVeneziaVipMultiRawCapture(unsigned int processor, const VeneziaVipRaw
 		if (getVeneziaVipCaptureInputCapacity(capture, &g_veneziaVipState, context,
 			&available)) {
 			if (!(capture->flags & 0x107)) {
-				ret = -2141060856;
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				goto finished;
 			}
 			available = capture->bufferRegion.size;
@@ -8690,9 +8690,9 @@ int processVeneziaVipMultiRawCapture(unsigned int processor, const VeneziaVipRaw
 		if (available > 1024) {
 			ret = available - 1024;
 			if (ret < 0) {
-				if (available != (unsigned int)-2141059831)
+				if (available != (unsigned int)(VNZ_VIDEOCODEC_ERROR_BUFFER_FULL + 1024))
 					goto finished;
-				deferredError = -2141060855;
+				deferredError = VNZ_VIDEOCODEC_ERROR_BUFFER_FULL;
 				goto inputReady;
 			}
 			capacity = ret;
@@ -8716,14 +8716,14 @@ int processVeneziaVipMultiRawCapture(unsigned int processor, const VeneziaVipRaw
 			getVeneziaVipCaptureContext(capture, &g_veneziaVipState, &context);
 			commitVeneziaVipCaptureInput(capture, &g_veneziaVipState, context);
 		} else {
-			deferredError = -2141060855;
+			deferredError = VNZ_VIDEOCODEC_ERROR_BUFFER_FULL;
 		}
 	}
 inputReady:
 	if (capture->flags & 0x20000) {
 		ret = requestVeneziaVipCaptureProcessing(index, &g_veneziaVipState, 0);
 		if (ret < 0) {
-			if (ret == -2141060856)
+			if (ret == VNZ_VIDEOCODEC_ERROR_STATE)
 				ret = 0;
 			goto finished;
 		}
@@ -8735,26 +8735,26 @@ inputReady:
 	event = 0;
 	ret = sceKernelWaitEventFlag(capture->eventFlag, 0x3f06, 5, &event, &timeout);
 	if (ret < 0) {
-		if (ret != -2147319803)
+		if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			goto finished;
 		ret = 0;
 	}
 	if (event & 0x1000) {
-		ret = -2141060851;
+		ret = VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x200) {
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x2000) {
-		ret = -2141060850;
+		ret = VNZ_VIDEOCODEC_ERROR_GREATER_THAN_1200_AT_LV30;
 		goto finished;
 	}
 	if (event & 0x100) {
-		ret = -2141060853;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 		goto finished;
 	}
 	if (event & 2) {
@@ -8766,8 +8766,8 @@ inputReady:
 		ret = deferredError;
 	goto finished;
 collectionError:
-	if (ret == -2141060852)
-		ret = -2141060853;
+	if (ret == VNZ_VIDEOCODEC_ERROR_INVALID_PICTURE)
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 finished:
 	*completed = capture->completedCount;
 unlock:
@@ -8801,11 +8801,11 @@ int submitVeneziaVipMultiRawCapture(unsigned int processor, const VeneziaVipRawI
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (index >= storage->status[0] ||
 	    (captureProcessor = storage->processors[index]) == (unsigned int)-1) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	if (input && input->payload.data)
@@ -8836,7 +8836,7 @@ int submitVeneziaVipMultiRawCapture(unsigned int processor, const VeneziaVipRawI
 		if (getVeneziaVipCaptureInputCapacity(capture, &g_veneziaVipState, context,
 			&available)) {
 			if (!(capture->flags & 0x107)) {
-				ret = -2141060856;
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				goto finished;
 			}
 			available = capture->bufferRegion.size;
@@ -8845,9 +8845,9 @@ int submitVeneziaVipMultiRawCapture(unsigned int processor, const VeneziaVipRawI
 		if (available > 1024) {
 			ret = available - 1024;
 			if (ret < 0) {
-				if (available != (unsigned int)-2141059831)
+				if (available != (unsigned int)(VNZ_VIDEOCODEC_ERROR_BUFFER_FULL + 1024))
 					goto finished;
-				deferredError = -2141060855;
+				deferredError = VNZ_VIDEOCODEC_ERROR_BUFFER_FULL;
 				goto inputReady;
 			}
 			capacity = ret;
@@ -8871,14 +8871,14 @@ int submitVeneziaVipMultiRawCapture(unsigned int processor, const VeneziaVipRawI
 			getVeneziaVipCaptureContext(capture, &g_veneziaVipState, &context);
 			commitVeneziaVipCaptureInput(capture, &g_veneziaVipState, context);
 		} else {
-			deferredError = -2141060855;
+			deferredError = VNZ_VIDEOCODEC_ERROR_BUFFER_FULL;
 		}
 	}
 inputReady:
 	if (capture->flags & 0x20000) {
 		ret = requestVeneziaVipCaptureProcessing(index, &g_veneziaVipState, 0);
 		if (ret < 0) {
-			if (ret == -2141060856)
+			if (ret == VNZ_VIDEOCODEC_ERROR_STATE)
 				ret = 0;
 			goto finished;
 		}
@@ -8890,26 +8890,26 @@ inputReady:
 	event = 0;
 	ret = sceKernelWaitEventFlag(capture->eventFlag, 0x3f06, 5, &event, &timeout);
 	if (ret < 0) {
-		if (ret != -2147319803)
+		if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			goto finished;
 		ret = 0;
 	}
 	if (event & 0x1000) {
-		ret = -2141060851;
+		ret = VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x200) {
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 		capture->flags |= 7;
 		goto finished;
 	}
 	if (event & 0x2000) {
-		ret = -2141060850;
+		ret = VNZ_VIDEOCODEC_ERROR_GREATER_THAN_1200_AT_LV30;
 		goto finished;
 	}
 	if (event & 0x100) {
-		ret = -2141060853;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 		goto finished;
 	}
 	if (event & 2) {
@@ -8921,8 +8921,8 @@ inputReady:
 		ret = deferredError;
 	goto finished;
 collectionError:
-	if (ret == -2141060852)
-		ret = -2141060853;
+	if (ret == VNZ_VIDEOCODEC_ERROR_INVALID_PICTURE)
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 finished:
 unlock:
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
@@ -8944,15 +8944,15 @@ int pollVeneziaVipMultiCapture(unsigned int processor, const VeneziaDebugSnapsho
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (!completed)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	*completed = 0;
 	if (!list)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (index >= storage->status[0] || storage->processors[index] == -1) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	event = 0;
@@ -8967,8 +8967,8 @@ int pollVeneziaVipMultiCapture(unsigned int processor, const VeneziaDebugSnapsho
 		if (ret >= 0) {
 			ret = collectVeneziaVipCaptureResults(index, storage, list,
 				capture->completedCount);
-			if (ret == -2141060852)
-				ret = -2141060853;
+			if (ret == VNZ_VIDEOCODEC_ERROR_INVALID_PICTURE)
+				ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 		}
 		*completed = capture->completedCount;
 	}
@@ -9000,15 +9000,15 @@ int finishVeneziaVipMultiCapture(unsigned int processor,
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (!completed)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	*completed = 0;
 	if (!list)
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (index >= storage->status[0] || storage->processors[index] == -1) {
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 		goto unlock;
 	}
 	capture = &storage->captures[index];
@@ -9016,7 +9016,7 @@ int finishVeneziaVipMultiCapture(unsigned int processor,
 		capture->flags |= 1;
 		getVeneziaVipCaptureContext(capture, &g_veneziaVipState, &context);
 		if (endVeneziaVipCaptureInput(capture, &g_veneziaVipState, context)) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			goto unlock;
 		}
 		notifyVeneziaVipProcessor(&g_veneziaVipState, index, 0, 4096);
@@ -9041,7 +9041,7 @@ int finishVeneziaVipMultiCapture(unsigned int processor,
 		event = 0;
 		timeout = 8000;
 		ret = sceKernelWaitEventFlag(capture->eventFlag, 0x3f0a, 5, &event, &timeout);
-		if (ret < 0 && ret != -2147319803)
+		if (ret < 0 && ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 			break;
 		if (!(capture->flags & 2)) {
 			getVeneziaVipCaptureContext(capture, &g_veneziaVipState, &context);
@@ -9050,21 +9050,21 @@ int finishVeneziaVipMultiCapture(unsigned int processor,
 				capture->flags |= 6;
 		}
 		if (event & 0x1000) {
-			ret = -2141060851;
+			ret = VNZ_VIDEOCODEC_ERROR_OUT_OF_MEMORY;
 			capture->flags |= 7;
 			break;
 		}
 		if (event & 0x200) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			capture->flags |= 7;
 			break;
 		}
 		if (event & 0x2000) {
-			ret = -2141060850;
+			ret = VNZ_VIDEOCODEC_ERROR_GREATER_THAN_1200_AT_LV30;
 			break;
 		}
 		if (event & 0x100) {
-			ret = -2141060853;
+			ret = VNZ_VIDEOCODEC_ERROR_INVALID_STREAM;
 			break;
 		}
 	}
@@ -9087,11 +9087,11 @@ int restartVeneziaVipMultiCapture(unsigned int processor)
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (index >= storage->status[0] || storage->processors[index] == -1) {
 		unlockVeneziaVipProcess(g_veneziaVipState.processLock);
-		return -2141060863;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	}
 	storage->captures[index].flags |= 7;
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
@@ -9113,14 +9113,14 @@ int releaseVeneziaVipCaptureResultsForProcessor(unsigned int processor)
 		return ret;
 	storage = _sceVipGetVipProcessResource(0);
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	lockVeneziaVipProcess(g_veneziaVipState.processLock);
 	if (index >= storage->status[0] || storage->processors[index] == -1)
-		ret = -2141060863;
+		ret = VNZ_VIDEOCODEC_ERROR_INVALID_PARAM;
 	else if (getVeneziaVipActiveProcess(&g_veneziaVipState, &active) >= 0 && active)
 		ret = releaseVeneziaVipCaptureResults(index, storage);
 	else
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 	unlockVeneziaVipProcess(g_veneziaVipState.processLock);
 	return ret;
 }
@@ -9249,41 +9249,41 @@ int initializeVeneziaVipProcessorEvents(VeneziaVipState *state,
 	int count, ret;
 
 	if (activateVeneziaVipDebugger(state, storage) < 0)
-		return -2141060860;
+		return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 	for (count = 1000; count; count--) {
 		ret = getVeneziaVipProcessorStatusLocked(state, 0, &status);
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(59, 5, 0, status, 2, 10, ret);
 		if (ret != 0)
-			return -2141060860;
+			return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 		if ((status & ~8u) == 2)
 			goto primaryReady;
 		sceKernelDelayThread(1000);
 	}
-	return -2141060860;
+	return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 primaryReady:
 	for (count = 1000; count; count--) {
 		ret = getVeneziaVipProcessorStatusLocked(state, 1, &status);
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(59, 5, 1, status, 2, 10, ret);
 		if (ret != 0)
-			return -2141060860;
+			return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 		if ((status & ~8u) == 2)
 			goto secondaryReady;
 		sceKernelDelayThread(1000);
 	}
-	return -2141060860;
+	return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 secondaryReady:
 	ret = setVeneziaVipProcessorEventMaskLocked(state, 0, -1);
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(58, 3, 0, -1, ret);
 	if (ret != 0)
-		return -2141060860;
+		return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 	ret = setVeneziaVipProcessorEventMaskLocked(state, 1, -1);
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(58, 3, 1, -1, ret);
 	if (ret != 0)
-		return -2141060860;
+		return VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 	return 0;
 }
 
@@ -9319,11 +9319,11 @@ int resetVeneziaVipCaptureContext(unsigned int index, VeneziaVipState *state,
 	ret = (int)context;
 	if (context) {
 		if (beginVeneziaVipCaptureSetup(index, state, storage) < 0) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 		} else {
 			ret = detachVeneziaVipCaptureContext(index, state, storage);
 			if (ret < 0)
-				ret = -2141060860;
+				ret = VNZ_VIDEOCODEC_ERROR_INITIALIZE;
 			setVeneziaVipCaptureContext(capture, state, NULL);
 			endVeneziaVipCaptureSetup(index, state, storage);
 		}
@@ -9353,27 +9353,27 @@ int copyVeneziaVipInputToCaptureRing(unsigned int index, VeneziaVipState *state,
 	initializeVeneziaVipInputIterator(&iterator, list);
 	remaining = getVeneziaVipInputRemaining(&iterator);
 	if (getVeneziaVipCaptureWriteCursor(capture, state, context, &cursor) != 0)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	if (remaining + cursor >= capture->bufferEnd) {
 		first = capture->bufferEnd - cursor;
 		ret = copyVeneziaVipInput(cursor, first, &copied, &iterator);
 		if (ret < 0)
-			return -2141060856;
+			return VNZ_VIDEOCODEC_ERROR_STATE;
 		remaining -= first;
 		cursor = capture->bufferRegion.virtualAddress;
 		if (setVeneziaVipCaptureWriteCursor(capture, state, context, cursor) != 0)
-			return -2141060856;
+			return VNZ_VIDEOCODEC_ERROR_STATE;
 		if (!remaining)
 			return ret;
 		if (getVeneziaVipCaptureWriteCursor(capture, state, context, &cursor) != 0)
-			return -2141060856;
+			return VNZ_VIDEOCODEC_ERROR_STATE;
 	}
 	ret = copyVeneziaVipInput(cursor, remaining, &copied, &iterator);
 	if (ret < 0 || remaining > copied)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	cursor += remaining;
 	if (setVeneziaVipCaptureWriteCursor(capture, state, context, cursor) != 0)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return ret;
 }
 
@@ -9528,8 +9528,8 @@ int waitVeneziaVipCaptureInterrupt(VeneziaDebugProcessCapture *capture,
 		ret = sceKernelWaitEventFlag(state->captureInterruptEvents[processor],
 			0xf00800ff, 3, &currentEvents, &timeout);
 		if (ret < 0) {
-			if (ret != (int)0x80028005) {
-				ret = -2141060856;
+			if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT) {
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				goto output;
 			}
 			events |= currentEvents & 0xffff00ff;
@@ -9543,7 +9543,7 @@ int waitVeneziaVipCaptureInterrupt(VeneziaDebugProcessCapture *capture,
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(59, 5, processor, status, expected, 10, statusRet);
 	if (statusRet != 0) {
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 		goto output;
 	}
 	if (events & 0x80000) {
@@ -9572,7 +9572,7 @@ output:
 		context = capture->commandContext;
 		unlockVeneziaVipProcess(state->commonProcessorLock);
 		if (!context)
-			return -2141060856;
+			return VNZ_VIDEOCODEC_ERROR_STATE;
 		contextState = getVeneziaVipCommandContextStateLocked(state, processor, context);
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(79, 3, processor, context, contextState);
@@ -9581,7 +9581,7 @@ output:
 		unlockVeneziaVipProcess(state->commonProcessorLock);
 	}
 	if (!timeout)
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 	return ret;
 }
 
@@ -9603,8 +9603,8 @@ int waitVeneziaVipPrimaryCaptureInterrupt(VeneziaDebugProcessCapture *capture,
 		ret = sceKernelWaitEventFlag(state->captureInterruptEvents[0],
 			0xf00800ff, 3, &currentEvents, &timeout);
 		if (ret < 0) {
-			if (ret != (int)0x80028005) {
-				ret = -2141060856;
+			if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT) {
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				goto output;
 			}
 			events |= currentEvents & 0xffff00ff;
@@ -9618,7 +9618,7 @@ int waitVeneziaVipPrimaryCaptureInterrupt(VeneziaDebugProcessCapture *capture,
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(59, 5, 0, status, 2, 10, statusRet);
 	if (statusRet != 0) {
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 		goto output;
 	}
 	if (events & 0x80000) {
@@ -9647,7 +9647,7 @@ output:
 		context = capture->commandContext;
 		unlockVeneziaVipProcess(state->commonProcessorLock);
 		if (!context)
-			return -2141060856;
+			return VNZ_VIDEOCODEC_ERROR_STATE;
 		contextState = getVeneziaVipCommandContextStateLocked(state, 0, context);
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(79, 3, 0, context, contextState);
@@ -9656,7 +9656,7 @@ output:
 		unlockVeneziaVipProcess(state->commonProcessorLock);
 	}
 	if (!timeout)
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 	return ret;
 }
 
@@ -9678,8 +9678,8 @@ int waitVeneziaVipSecondaryCaptureInterrupt(VeneziaDebugProcessCapture *capture,
 		ret = sceKernelWaitEventFlag(state->captureInterruptEvents[1],
 			0xf00800ff, 3, &currentEvents, &timeout);
 		if (ret < 0) {
-			if (ret != (int)0x80028005) {
-				ret = -2141060856;
+			if (ret != SCE_KERNEL_ERROR_WAIT_TIMEOUT) {
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				goto output;
 			}
 			events |= currentEvents & 0xffff00ff;
@@ -9691,7 +9691,7 @@ int waitVeneziaVipSecondaryCaptureInterrupt(VeneziaDebugProcessCapture *capture,
 	if (g_veneziaDebugger.log)
 		g_veneziaDebugger.log(59, 5, 1, status, 2, 10, statusRet);
 	if (statusRet != 0) {
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 		goto output;
 	}
 	if (events & 0x80000) {
@@ -9720,7 +9720,7 @@ output:
 		context = capture->commandContext;
 		unlockVeneziaVipProcess(state->commonProcessorLock);
 		if (!context)
-			return -2141060856;
+			return VNZ_VIDEOCODEC_ERROR_STATE;
 		contextState = getVeneziaVipCommandContextStateLocked(state, 1, context);
 		if (g_veneziaDebugger.log)
 			g_veneziaDebugger.log(79, 3, 1, context, contextState);
@@ -9729,7 +9729,7 @@ output:
 		unlockVeneziaVipProcess(state->commonProcessorLock);
 	}
 	if (!timeout)
-		ret = -2141060856;
+		ret = VNZ_VIDEOCODEC_ERROR_STATE;
 	return ret;
 }
 
@@ -10037,7 +10037,7 @@ int recoverVeneziaVipProcessors(VeneziaVipState *state,
 
 	for (processor = 0; processor < 2; processor++) {
 		ret = getVeneziaVipProcessorStatusLocked(state, processor, &status) == 0 ?
-			0 : -2141060856;
+			0 : VNZ_VIDEOCODEC_ERROR_STATE;
 		if (status != 6)
 			continue;
 		recovered[processor] = 1;
@@ -10154,13 +10154,13 @@ int prepareVeneziaVipProcessorContext(unsigned int processor, VeneziaVipState *s
 		}
 		goto out;
 failed:
-		if (ret != -2141060856)
+		if (ret != VNZ_VIDEOCODEC_ERROR_STATE)
 			goto out;
 retry:
 		event = 0;
 		sceKernelPollEventFlag(state->eventFlag, 0x2000000, 1, &event);
 	} while (event & 0x2000000);
-	ret = -2141060856;
+	ret = VNZ_VIDEOCODEC_ERROR_STATE;
 out:
 	unlockVeneziaVipProcess(state->requestLock);
 	return ret;
@@ -10206,13 +10206,13 @@ int configureVeneziaVipProcessorQueues(unsigned int processor, VeneziaVipState *
 		}
 		goto out;
 failed:
-		if (ret != -2141060856)
+		if (ret != VNZ_VIDEOCODEC_ERROR_STATE)
 			goto out;
 retry:
 		event = 0;
 		sceKernelPollEventFlag(state->eventFlag, 0x2000000, 1, &event);
 	} while (event & 0x2000000);
-	ret = -2141060856;
+	ret = VNZ_VIDEOCODEC_ERROR_STATE;
 out:
 	unlockVeneziaVipProcess(state->requestLock);
 	return ret;
@@ -10254,13 +10254,13 @@ int startVeneziaVipProcessorContext(unsigned int processor, VeneziaVipState *sta
 		}
 		goto out;
 failed:
-		if (ret != -2141060856)
+		if (ret != VNZ_VIDEOCODEC_ERROR_STATE)
 			goto out;
 retry:
 		event = 0;
 		sceKernelPollEventFlag(state->eventFlag, 0x2000000, 1, &event);
 	} while (event & 0x2000000);
-	ret = -2141060856;
+	ret = VNZ_VIDEOCODEC_ERROR_STATE;
 out:
 	unlockVeneziaVipProcess(state->requestLock);
 	return ret;
@@ -10302,13 +10302,13 @@ int detachVeneziaVipCaptureContext(unsigned int processor, VeneziaVipState *stat
 		}
 		goto out;
 failed:
-		if (ret != -2141060856)
+		if (ret != VNZ_VIDEOCODEC_ERROR_STATE)
 			goto out;
 retry:
 		event = 0;
 		sceKernelPollEventFlag(state->eventFlag, 0x2000000, 1, &event);
 	} while (event & 0x2000000);
-	ret = -2141060856;
+	ret = VNZ_VIDEOCODEC_ERROR_STATE;
 out:
 	unlockVeneziaVipProcess(state->requestLock);
 	return ret;
@@ -10350,13 +10350,13 @@ int beginVeneziaVipCaptureSetup(unsigned int processor, VeneziaVipState *state,
 		}
 		goto out;
 failed:
-		if (ret != -2141060856)
+		if (ret != VNZ_VIDEOCODEC_ERROR_STATE)
 			goto out;
 retry:
 		event = 0;
 		sceKernelPollEventFlag(state->eventFlag, 0x2000000, 1, &event);
 	} while (event & 0x2000000);
-	ret = -2141060856;
+	ret = VNZ_VIDEOCODEC_ERROR_STATE;
 out:
 	unlockVeneziaVipProcess(state->requestLock);
 	return ret;
@@ -10398,13 +10398,13 @@ int endVeneziaVipCaptureSetup(unsigned int processor, VeneziaVipState *state,
 		}
 		goto out;
 failed:
-		if (ret != -2141060856)
+		if (ret != VNZ_VIDEOCODEC_ERROR_STATE)
 			goto out;
 retry:
 		event = 0;
 		sceKernelPollEventFlag(state->eventFlag, 0x2000000, 1, &event);
 	} while (event & 0x2000000);
-	ret = -2141060856;
+	ret = VNZ_VIDEOCODEC_ERROR_STATE;
 out:
 	unlockVeneziaVipProcess(state->requestLock);
 	return ret;
@@ -10446,13 +10446,13 @@ int stopVeneziaVipProcessors(VeneziaVipState *state,
 		}
 		goto out;
 failed:
-		if (ret != -2141060856)
+		if (ret != VNZ_VIDEOCODEC_ERROR_STATE)
 			goto out;
 retry:
 		event = 0;
 		sceKernelPollEventFlag(state->eventFlag, 0x2000000, 1, &event);
 	} while (event & 0x2000000);
-	ret = -2141060856;
+	ret = VNZ_VIDEOCODEC_ERROR_STATE;
 out:
 	unlockVeneziaVipProcess(state->requestLock);
 	return ret;
@@ -10494,13 +10494,13 @@ int requestVeneziaVipProcessorControl(VeneziaVipState *state,
 		}
 		goto out;
 failed:
-		if (ret != -2141060856)
+		if (ret != VNZ_VIDEOCODEC_ERROR_STATE)
 			goto out;
 retry:
 		event = 0;
 		sceKernelPollEventFlag(state->eventFlag, 0x2000000, 1, &event);
 	} while (event & 0x2000000);
-	ret = -2141060856;
+	ret = VNZ_VIDEOCODEC_ERROR_STATE;
 out:
 	unlockVeneziaVipProcess(state->requestLock);
 	return ret;
@@ -10531,7 +10531,7 @@ int startVeneziaVipProcessors(VeneziaVipState *state)
 		if (ret < 0)
 			break;
 		if (event & 2) {
-			ret = -2141060856;
+			ret = VNZ_VIDEOCODEC_ERROR_STATE;
 			break;
 		}
 	}
@@ -10565,7 +10565,7 @@ int requestVeneziaVipCaptureProcessing(unsigned int processor,
 			if (ret < 0)
 				break;
 			if (event & 4) {
-				ret = -2141060856;
+				ret = VNZ_VIDEOCODEC_ERROR_STATE;
 				break;
 			}
 		}
@@ -10964,7 +10964,7 @@ recoveryWait:
 					capture->unidentifiedRingResult &= ~0x200u;
 				inputResult = 1;
 			} else {
-				inputResult = -2141060856;
+				inputResult = VNZ_VIDEOCODEC_ERROR_STATE;
 			}
 			goto inputDone;
 		}
@@ -11053,7 +11053,7 @@ recoveryWait:
 		}
 		goto inputResultReady;
 inputFailure:
-		inputResult = -2141060856;
+		inputResult = VNZ_VIDEOCODEC_ERROR_STATE;
 inputDone:
 		unlockVeneziaVipProcess(state->standardBufferLock);
 		if (inputResult < 0) {
@@ -12254,7 +12254,7 @@ __attribute__((noinline)) int removeVeneziaVipCallbacks(unsigned int processor, 
 	unsigned int implementationIndex = storage->count & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].removeCallbacks(processor, state, storage, uid, pid);
 }
 
@@ -12264,7 +12264,7 @@ int dispatchVeneziaVipProcessSuspend(VeneziaVipProcessStorage *storage, int reas
 	unsigned int implementationIndex = storage->count & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].suspend(storage, reason);
 }
 
@@ -12274,7 +12274,7 @@ int dispatchVeneziaVipProcessResume(VeneziaVipProcessStorage *storage)
 	unsigned int implementationIndex = storage->count & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].resume(storage);
 }
 
@@ -12284,7 +12284,7 @@ int dispatchVeneziaVipProcessReset(VeneziaVipProcessStorage *storage)
 	unsigned int implementationIndex = storage->count & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].synchronize();
 }
 
@@ -12294,7 +12294,7 @@ __attribute__((noinline)) int getVeneziaVipCaptureSize(unsigned int processor, V
 	unsigned int implementationIndex = processor & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].getCaptureSize(state, geometry, size);
 }
 
@@ -12305,7 +12305,7 @@ int dispatchVeneziaVipCaptureRemoval(unsigned int implementation, unsigned int p
 	unsigned int implementationIndex = implementation & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].removeCapture(processor, wait, pid);
 }
 
@@ -12315,7 +12315,7 @@ __attribute__((noinline)) int configureVeneziaVipProcessorCapture(unsigned int c
 	unsigned int implementationIndex = count & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].setDebuggerBase(state);
 }
 
@@ -12325,7 +12325,7 @@ __attribute__((noinline)) int startVeneziaVipProcessorCapture(unsigned int count
 	unsigned int implementationIndex = count & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].resetPeripheral(state);
 }
 
@@ -12335,7 +12335,7 @@ __attribute__((noinline)) int prepareVeneziaVipProcessorCapture(unsigned int cou
 	unsigned int implementationIndex = count & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].initializeInterrupts(state);
 }
 
@@ -12345,7 +12345,7 @@ __attribute__((noinline)) int stopVeneziaVipProcessorCapture(unsigned int count,
 	unsigned int implementationIndex = count & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].releaseInterrupts(state);
 }
 
@@ -12356,7 +12356,7 @@ __attribute__((noinline)) int beginVeneziaVipCaptureConfiguration(VeneziaVipStat
 	unsigned int implementationIndex = storage->count & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].beginCaptureConfiguration(state, storage);
 }
 
@@ -12366,7 +12366,7 @@ __attribute__((noinline)) int endVeneziaVipCaptureConfiguration(VeneziaVipState 
 	unsigned int implementationIndex = storage->count & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].endCaptureConfiguration(state, storage);
 }
 
@@ -12376,7 +12376,7 @@ __attribute__((noinline)) int stopVeneziaVipCapture(unsigned int processor, Vene
 	unsigned int implementationIndex = storage->count & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].stopCapture(processor, state, storage);
 }
 
@@ -12386,7 +12386,7 @@ int submitVeneziaVipInputBuffers(unsigned int processor, VeneziaVipState *state,
 	unsigned int implementationIndex = storage->count & 15;
 
 	if (implementationIndex > 1)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	return g_veneziaVipImplementations[implementationIndex].submitInputBuffers(processor, state, storage, buffers);
 }
 
@@ -12462,11 +12462,11 @@ int SceCodecEngineWrapperForDriver_2B74706E(const VeneziaDebugImageFormat *geome
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].getRequirements(geometry, size);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_8CD35820(const VeneziaDebugImageGeometry *geometry, SceSize *size)
@@ -12476,11 +12476,11 @@ int SceCodecEngineWrapperForDriver_8CD35820(const VeneziaDebugImageGeometry *geo
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].getStorageSize(geometry, size);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_9D3B1425(unsigned int *processor, const VeneziaVipCaptureParam *param)
@@ -12490,11 +12490,11 @@ int SceCodecEngineWrapperForDriver_9D3B1425(unsigned int *processor, const Venez
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].registerCapture(processor, param);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_B280BA55(unsigned int processor, int wait, SceUID pid)
@@ -12504,11 +12504,11 @@ int SceCodecEngineWrapperForDriver_B280BA55(unsigned int processor, int wait, Sc
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].unregisterCapture(processor, wait, pid);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_6A3638A8(unsigned int processor)
@@ -12518,11 +12518,11 @@ int SceCodecEngineWrapperForDriver_6A3638A8(unsigned int processor)
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].getTraceAvailable(processor);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_8DEF9631(unsigned int processor, unsigned int control)
@@ -12532,11 +12532,11 @@ int SceCodecEngineWrapperForDriver_8DEF9631(unsigned int processor, unsigned int
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].configureControl(processor, control);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_BB02EB22(unsigned int processor, const VeneziaVipRawInput *input, VeneziaDebugSnapshotList *list, unsigned int *completed)
@@ -12546,11 +12546,11 @@ int SceCodecEngineWrapperForDriver_BB02EB22(unsigned int processor, const Venezi
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].processRaw(processor, input, list, completed);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_B420ABAC(unsigned int processor, const VeneziaVipRawInput *input, const SceUInt *timeout)
@@ -12560,11 +12560,11 @@ int SceCodecEngineWrapperForDriver_B420ABAC(unsigned int processor, const Venezi
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].submitRaw(processor, input, timeout);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_30F6AFD4(unsigned int processor, VeneziaDebugSnapshotList *list, unsigned int *completed, const SceUInt *timeout)
@@ -12574,11 +12574,11 @@ int SceCodecEngineWrapperForDriver_30F6AFD4(unsigned int processor, VeneziaDebug
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].wait(processor, list, completed, timeout);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_BB388700(unsigned int processor, const VeneziaVipVideoInput *input, VeneziaDebugSnapshotList *list, unsigned int *completed)
@@ -12588,11 +12588,11 @@ int SceCodecEngineWrapperForDriver_BB388700(unsigned int processor, const Venezi
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].process(processor, input, list, completed);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_972F0D0F(unsigned int processor, const VeneziaVipVideoInput *input, const SceUInt *timeout)
@@ -12602,11 +12602,11 @@ int SceCodecEngineWrapperForDriver_972F0D0F(unsigned int processor, const Venezi
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].submit(processor, input, timeout);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_B48B02A3(unsigned int processor, VeneziaDebugSnapshotList *list, unsigned int *completed)
@@ -12616,11 +12616,11 @@ int SceCodecEngineWrapperForDriver_B48B02A3(unsigned int processor, VeneziaDebug
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].drain(processor, list, completed);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_9EB3D63E(unsigned int processor)
@@ -12630,11 +12630,11 @@ int SceCodecEngineWrapperForDriver_9EB3D63E(unsigned int processor)
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].reset(processor);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_0D140628(unsigned int processor)
@@ -12644,11 +12644,11 @@ int SceCodecEngineWrapperForDriver_0D140628(unsigned int processor)
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].consume(processor);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_16506603(unsigned int processor, SceUID uid, uint32_t eventMask)
@@ -12658,11 +12658,11 @@ int SceCodecEngineWrapperForDriver_16506603(unsigned int processor, SceUID uid, 
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].registerCallback(processor, uid, eventMask);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 int SceCodecEngineWrapperForDriver_8FE370E6(unsigned int processor, SceUID uid)
@@ -12672,11 +12672,11 @@ int SceCodecEngineWrapperForDriver_8FE370E6(unsigned int processor, SceUID uid)
 	unsigned int index;
 
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	index = storage->count & 15;
 	if (storage->count <= 1u)
 		return g_veneziaVipCaptureOperations[index].unregisterCallback(processor, uid);
-	return -2141060856;
+	return VNZ_VIDEOCODEC_ERROR_STATE;
 }
 
 _Static_assert(sizeof(CodecEngineMemory) == 52, "CodecEngine memory object size");
@@ -12685,10 +12685,10 @@ int SceCodecEngineWrapperForDebugger_771190E7(unsigned int command,
 	VeneziaRpcHistoryEntry *history)
 {
 	if (!history)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	if (command == 0x1000)
 		return _sceVeneziaRpcGetHistory(history);
-	return (int)0x80600009;
+	return SCE_CODECENGINE_ERROR_INVALID_VALUE;
 }
 
 SceUID _sceCodecEngineOpenUnmapMemBlock(void *base, SceSize size)
@@ -12747,9 +12747,9 @@ __attribute__((noinline)) int getCodecEngineAverageProcessorLoad(CodecEngineProc
 	int ret;
 
 	if (!load)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	if (load->size != sizeof(*load))
-		return (int)0x80600001;
+		return SCE_CODECENGINE_ERROR_INVALID_SIZE;
 	ret = getCodecEnginePerformanceResults(&result);
 	load->average = ret < 0 ? 0 : result.average;
 	return ret;
@@ -12824,7 +12824,7 @@ int _sceCodecEnginePmonGetProcessorLoad(CodecEngineProcessorLoad *load,
 	if (!load)
 		return getCodecEngineAverageProcessorLoad(NULL);
 	if (request.size > sizeof(*result))
-		return (int)0x8002710b;
+		return SCE_KERNEL_ERROR_NO_MEMORY;
 	result = __builtin_alloca(sizeof(*result));
 	result->size = 0;
 	result->average = 0;

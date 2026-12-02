@@ -47,11 +47,11 @@ VeneziaHeap *heap, UnitFixedCtrl *previous,
 	tag = (uintptr_t)ctrl->next;
 	if (tag != (uintptr_t)heap + 1) {
 		if (tag == (uintptr_t)heap + 3)
-			return (int)0x8060000b;
-		return (int)0x8060000a;
+			return SCE_CODECENGINE_ERROR_MEMORY_IN_USE;
+		return SCE_CODECENGINE_ERROR_MEMORY_NOT_ALLOCATED;
 	}
 	if (capacity < size)
-		return (int)0x80600001;
+		return SCE_CODECENGINE_ERROR_INVALID_SIZE;
 	ctrl->next = (UnitFixedCtrl *)((uintptr_t)heap + 3);
 	return 0;
 }
@@ -78,11 +78,11 @@ VeneziaHeap *heap, UnitFixedCtrl *previous,
 	tag = (uintptr_t)ctrl->next;
 	if (tag != (uintptr_t)heap + 3) {
 		if (tag == (uintptr_t)heap + 1)
-			return (int)0x8060000c;
-		return (int)0x8060000a;
+			return SCE_CODECENGINE_ERROR_MEMORY_NOT_IN_USE;
+		return SCE_CODECENGINE_ERROR_MEMORY_NOT_ALLOCATED;
 	}
 	if (capacity < size)
-		return (int)0x80600001;
+		return SCE_CODECENGINE_ERROR_INVALID_SIZE;
 	ctrl->next = (UnitFixedCtrl *)((uintptr_t)heap + 1);
 	return 0;
 }
@@ -141,8 +141,8 @@ int _loadUnitFixedCtrl(VeneziaHeap *heap, UnitFixedCtrl *previous, UnitFixedCtrl
 
 invalidTag:
 	if (tag == (uintptr_t)heap + 3)
-		return (int)0x8060000b;
-	return (int)0x8060000a;
+		return SCE_CODECENGINE_ERROR_MEMORY_IN_USE;
+	return SCE_CODECENGINE_ERROR_MEMORY_NOT_ALLOCATED;
 }
 
 void _sceVeneziaHeapInit(void *base, VeneziaHeap *heap, SceSize size, SceSize regionSize)
@@ -297,10 +297,10 @@ static inline __attribute__((always_inline)) int processVeneziaHeapMemory(
 	int ret;
 
 	if (!heap || heap->marker != (uintptr_t)heap - 1)
-		return (int)0x80600005;
+		return SCE_CODECENGINE_ERROR_INVALID_HEAP;
 	if (!address || address < (uintptr_t)heap->base ||
 	    address >= (uintptr_t)heap->base + heap->size)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	previous = heap->lastFreeBlock;
 	for (;;) {
 		assertVeneziaHeapAddress(heap, previous);
@@ -314,14 +314,14 @@ static inline __attribute__((always_inline)) int processVeneziaHeapMemory(
 			sceKernelAssert(0, SCE_DBGINFO_FUNC(297, "_procMemory"),
 				__builtin_return_address(0));
 #endif
-			return (int)0x80600006;
+			return SCE_CODECENGINE_ERROR_HEAP_BROKEN;
 		}
 	}
 	ctrl = previous - previous->units;
 	if ((uintptr_t)ctrl < (uintptr_t)heap->base ||
 	    (uintptr_t)ctrl >= (uintptr_t)heap->base + heap->size ||
 	    address >= (uintptr_t)ctrl)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	do {
 		region = getVeneziaRegionCtrl(heap, ctrl);
 		if (region && region->units)
@@ -333,14 +333,14 @@ static inline __attribute__((always_inline)) int processVeneziaHeapMemory(
 		}
 		if (address == (uintptr_t)ctrl + 8 - units * 8) {
 			if (address >= (uintptr_t)ctrl)
-				return (int)0x80600000;
+				return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 			if ((uintptr_t)previous->next > (uintptr_t)(ctrl - units) &&
 			    (uintptr_t)previous->next < (uintptr_t)ctrl) {
 #if FW_DEBUG
 				sceKernelAssert(0, SCE_DBGINFO_FUNC(335, "_procMemory"),
 					__builtin_return_address(0));
 #endif
-				return (int)0x80600006;
+				return SCE_CODECENGINE_ERROR_HEAP_BROKEN;
 			}
 			if ((uintptr_t)ctrl > (uintptr_t)(previous - previous->units) &&
 			    (uintptr_t)previous > (uintptr_t)ctrl) {
@@ -348,7 +348,7 @@ static inline __attribute__((always_inline)) int processVeneziaHeapMemory(
 				sceKernelAssert(0, SCE_DBGINFO_FUNC(340, "_procMemory"),
 					__builtin_return_address(0));
 #endif
-				return (int)0x80600006;
+				return SCE_CODECENGINE_ERROR_HEAP_BROKEN;
 			}
 			if (operation == 0)
 				ret = _loadUnitFixedCtrl(heap, previous, ctrl);
@@ -360,7 +360,7 @@ static inline __attribute__((always_inline)) int processVeneziaHeapMemory(
 		}
 		ctrl -= units;
 	} while (address < (uintptr_t)ctrl);
-	return (int)0x80600000;
+	return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 }
 
 /* name unknown: Sony _procMemory instantiated for freeing an allocation. */
@@ -387,7 +387,7 @@ int _sceVeneziaHeapIsRegistered(VeneziaHeap *heap, unsigned int unused0, unsigne
 	uintptr_t registeredTag;
 
 	if (!heap || heap->marker != (uintptr_t)heap - 1)
-		return (int)0x80600005;
+		return SCE_CODECENGINE_ERROR_INVALID_HEAP;
 	current = heap->lastFreeBlock;
 	registeredTag = (uintptr_t)heap + 3;
 	next = current->next;
@@ -399,7 +399,7 @@ int _sceVeneziaHeapIsRegistered(VeneziaHeap *heap, unsigned int unused0, unsigne
 				region = getVeneziaRegionCtrl(heap, current);
 				ctrl = region && region->units ? region : current;
 				if ((uintptr_t)ctrl->next == registeredTag)
-					return (int)0x8060000b;
+					return SCE_CODECENGINE_ERROR_MEMORY_IN_USE;
 				current -= ctrl->units;
 			} while ((uintptr_t)next < (uintptr_t)current);
 #if FW_DEBUG
@@ -413,7 +413,7 @@ int _sceVeneziaHeapIsRegistered(VeneziaHeap *heap, unsigned int unused0, unsigne
 				region = getVeneziaRegionCtrl(heap, current);
 				ctrl = region && region->units ? region : current;
 				if ((uintptr_t)ctrl->next == registeredTag)
-					return (int)0x8060000b;
+					return SCE_CODECENGINE_ERROR_MEMORY_IN_USE;
 				current -= ctrl->units;
 			}
 			current = next;

@@ -187,7 +187,7 @@ int _sceVeneziaSimpleHeapFreeMemory(VeneziaSimpleHeap *heap, void *memory)
 			break;
 		}
 		if (heap->lastFreeBlock == current) {
-			ret = (int)0x80600000;
+			ret = SCE_CODECENGINE_ERROR_INVALID_POINTER;
 #if FW_DEBUG
 			sceKernelAssert(0, SCE_DBGINFO_FUNC(201, "_sceVeneziaSimpleHeapFreeMemory"),
 				__builtin_return_address(0));

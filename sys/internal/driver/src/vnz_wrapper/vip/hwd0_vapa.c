@@ -59,12 +59,12 @@ int _hwd0DmacMemcpyBlocking(const VeneziaHwdDmaRequest *request)
 		unsigned int command;
 
 		if (!size)
-			return (int)0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		if (source <= destination) {
 			if (destination < source + size)
-				return (int)0x80010016;
+				return SCE_ERROR_ERRNO_EINVAL;
 		} else if (source <= destination + size) {
-			return (int)0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 		}
 		command = isVeneziaHwdUncachedAddress(source) ? 0x2000 : 0x01002000;
 		if (!isVeneziaHwdUncachedAddress(destination))
@@ -144,7 +144,7 @@ int offsetVeneziaVipMemoryRegion(VeneziaVipMemoryRegion *destination, const Vene
 	SceSize size;
 
 	if (!source || !destination)
-		return -2141060862;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_POINTER;
 	virtualAddress = source->virtualAddress;
 	size = source->size;
 	physicalAddress = source->physicalAddress + offset;
@@ -160,7 +160,7 @@ int setVeneziaVipMemoryRegion(VeneziaVipMemoryRegion *destination, const Venezia
 	uint32_t virtualAddress;
 
 	if (!source || !destination)
-		return -2141060862;
+		return VNZ_VIDEOCODEC_ERROR_INVALID_POINTER;
 	physicalAddress = source->physicalAddress;
 	virtualAddress = source->virtualAddress;
 	destination->size = size;
@@ -308,12 +308,12 @@ int SceCodecEngineWrapperForDriver_FAF590A6(void *destination,
 	int ret;
 
 	if (!size)
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	if (destinationAddress >= sourceAddress) {
 		if (destinationAddress < sourceAddress + size)
-			return (int)0x80010016;
+			return SCE_ERROR_ERRNO_EINVAL;
 	} else if (sourceAddress <= destinationAddress + size) {
-		return (int)0x80010016;
+		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	command = isVeneziaHwdUncachedAddress(sourceAddress) ? 0x2000 : 0x01002000;
 	if (!isVeneziaHwdUncachedAddress(destinationAddress))

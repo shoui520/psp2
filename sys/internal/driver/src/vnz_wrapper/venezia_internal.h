@@ -2,6 +2,9 @@
 
 #include <stddef.h>
 
+#include <sceerror.h>
+#include <kernel/error.h>
+#include <codecengine.h>
 #include <sysmem/cpu.h>
 #include <threadmgr/fast_mutex.h>
 #include <vnz_wrapper/venezia_rpc.h>

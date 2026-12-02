@@ -125,7 +125,7 @@ int sceCodecEngineOpenUnmapMemBlockForUser(void *base, SceSize size)
 		goto leave;
 	mutex = _sceCodecEngineGetMutex(0);
 	if (!mutex) {
-		ret = (int)0x80600000;
+		ret = SCE_CODECENGINE_ERROR_INVALID_POINTER;
 		goto unlockProcess;
 	}
 	ret = lockFastMutex(mutex);
@@ -142,19 +142,19 @@ int sceCodecEngineOpenUnmapMemBlockForUser(void *base, SceSize size)
 	memory->kernelMemBlock = -1;
 	entry = _sceCodecEngineGetUnmapMemBlockEntry(0, -1);
 	if (!entry) {
-		ret = (int)0x80600007;
+		ret = SCE_CODECENGINE_ERROR_NO_MORE_ENTRY;
 		goto close;
 	}
 	if (!base) {
-		ret = (int)0x80600000;
+		ret = SCE_CODECENGINE_ERROR_INVALID_POINTER;
 		goto close;
 	}
 	if ((uintptr_t)base & 255) {
-		ret = (int)0x80600002;
+		ret = SCE_CODECENGINE_ERROR_INVALID_ALIGNMENT;
 		goto close;
 	}
 	if (size & 255) {
-		ret = (int)0x80600001;
+		ret = SCE_CODECENGINE_ERROR_INVALID_SIZE;
 		goto close;
 	}
 	range.addr = (uintptr_t)base;
@@ -166,7 +166,7 @@ int sceCodecEngineOpenUnmapMemBlockForUser(void *base, SceSize size)
 	if (ret < 0)
 		goto close;
 	if (query.vector.total != 1) {
-		ret = (int)0x80600003;
+		ret = SCE_CODECENGINE_ERROR_NOT_PHYSICALLY_CONTIGUOUS;
 		goto close;
 	}
 	ret = sceKernelIsAccessibleRange(48, base, size);
@@ -181,11 +181,11 @@ int sceCodecEngineOpenUnmapMemBlockForUser(void *base, SceSize size)
 	if (ret < 0)
 		goto close;
 	if (sceKernelMemBlockType2Memtype(info.ex.details.type) != 0x8000) {
-		ret = (int)0x80600008;
+		ret = SCE_CODECENGINE_ERROR_INVALID_MEMTYPE;
 		goto close;
 	}
 	if (size > info.ex.details.size) {
-		ret = (int)0x80600001;
+		ret = SCE_CODECENGINE_ERROR_INVALID_SIZE;
 		goto close;
 	}
 	error = sceKernelVAtoPA(base, &query.physicalBase);
@@ -263,7 +263,7 @@ int _closeUnmapMemBlock(SceUID puid)
 		goto leave;
 	mutex = _sceCodecEngineGetMutex(0);
 	if (!mutex) {
-		ret = (int)0x80600000;
+		ret = SCE_CODECENGINE_ERROR_INVALID_POINTER;
 		goto unlockProcess;
 	}
 	ret = lockFastMutex(mutex);
@@ -278,7 +278,7 @@ int _closeUnmapMemBlock(SceUID puid)
 	} else {
 		entry = _sceCodecEngineGetUnmapMemBlockEntry(0, guid);
 		if (!entry) {
-			ret = (int)0x80600009;
+			ret = SCE_CODECENGINE_ERROR_INVALID_VALUE;
 			goto unlock;
 		}
 #if FW_DEBUG
@@ -309,7 +309,7 @@ int _closeUnmapMemBlock(SceUID puid)
 	}
 	entry = _sceCodecEngineGetUnmapMemBlockEntry(0, guid);
 	if (!entry) {
-		ret = (int)0x80600009;
+		ret = SCE_CODECENGINE_ERROR_INVALID_VALUE;
 		goto unlock;
 	}
 #if FW_DEBUG
@@ -414,7 +414,7 @@ int sceCodecEngineFreeMemoryFromUnmapMemBlockForUser(SceUID puid, void *address)
 		goto leave;
 	mutex = _sceCodecEngineGetMutex(0);
 	if (!mutex) {
-		ret = (int)0x80600000;
+		ret = SCE_CODECENGINE_ERROR_INVALID_POINTER;
 		goto unlockProcess;
 	}
 	ret = lockFastMutex(mutex);
@@ -428,7 +428,7 @@ int sceCodecEngineFreeMemoryFromUnmapMemBlockForUser(SceUID puid, void *address)
 	}
 	entry = _sceCodecEngineGetUnmapMemBlockEntry(0, guid);
 	if (!entry) {
-		ret = (int)0x80600009;
+		ret = SCE_CODECENGINE_ERROR_INVALID_VALUE;
 		goto unlock;
 	}
 #if FW_DEBUG
@@ -442,7 +442,7 @@ int sceCodecEngineFreeMemoryFromUnmapMemBlockForUser(SceUID puid, void *address)
 #endif
 		if ((uintptr_t)address < (uintptr_t)memory->userBase ||
 			(uintptr_t)address >= (uintptr_t)memory->userBase + memory->size) {
-			ret = (int)0x80600000;
+			ret = SCE_CODECENGINE_ERROR_INVALID_POINTER;
 		} else {
 			ret = _procMemory(&memory->heapManager,
 				(void *)((uintptr_t)memory->kernelBase - (uintptr_t)memory->userBase + (uintptr_t)address));
@@ -472,10 +472,10 @@ int sceCodecEngineRegisterUnmapMemory(SceUID pid, SceUIntVAddr address, SceSize 
 	int ret, error, registered;
 
 	if (!address)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	mutex = _sceCodecEngineGetMutex(pid);
 	if (!mutex)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	ret = lockFastMutex(mutex);
 	if (ret < 0)
 		return ret;
@@ -516,7 +516,7 @@ checkResult:
 		if (ret < 0 || registered)
 			goto unlock;
 	}
-	ret = (int)0x80600000;
+	ret = SCE_CODECENGINE_ERROR_INVALID_POINTER;
 unlock:
 	sceKernelUnlockFastMutex(mutex);
 	return ret;
@@ -531,10 +531,10 @@ int sceCodecEngineUnregisterUnmapMemory(SceUID pid, SceUIntVAddr address, SceSiz
 	int ret, error, registered;
 
 	if (!address)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	mutex = _sceCodecEngineGetMutex(pid);
 	if (!mutex)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	ret = lockFastMutex(mutex);
 	if (ret < 0)
 		return ret;
@@ -575,7 +575,7 @@ checkResult:
 		if (ret < 0 || registered)
 			goto unlock;
 	}
-	ret = (int)0x80600000;
+	ret = SCE_CODECENGINE_ERROR_INVALID_POINTER;
 unlock:
 	sceKernelUnlockFastMutex(mutex);
 	return ret;
@@ -592,7 +592,7 @@ int sceCodecEngineIsUnmapMemory(SceUID pid, const void *address, SceSize size)
 
 	mutex = _sceCodecEngineGetMutex(pid);
 	if (!mutex)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	ret = lockFastMutex(mutex);
 	if (ret < 0)
 		return ret;
@@ -645,10 +645,10 @@ int sceCodecEngineUnmapUserVAtoPA(SceUID pid, SceUIntVAddr address, uintptr_t *p
 	int ret, error, contains;
 
 	if (!address)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	mutex = _sceCodecEngineGetMutex(pid);
 	if (!mutex)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	ret = lockFastMutex(mutex);
 	if (ret < 0)
 		return ret;
@@ -686,7 +686,7 @@ int sceCodecEngineUnmapUserVAtoPA(SceUID pid, SceUIntVAddr address, uintptr_t *p
 		if (ret < 0 || contains)
 			goto unlock;
 	}
-	ret = (int)0x80600000;
+	ret = SCE_CODECENGINE_ERROR_INVALID_POINTER;
 unlock:
 	sceKernelUnlockFastMutex(mutex);
 	return ret;
@@ -701,10 +701,10 @@ int sceCodecEngineUnmapPAtoUserVA(SceUID pid, uintptr_t address, SceUIntVAddr *u
 	int ret, error, contains;
 
 	if (!address)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	mutex = _sceCodecEngineGetMutex(pid);
 	if (!mutex)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	ret = lockFastMutex(mutex);
 	if (ret < 0)
 		return ret;
@@ -742,7 +742,7 @@ int sceCodecEngineUnmapPAtoUserVA(SceUID pid, uintptr_t address, SceUIntVAddr *u
 		if (ret < 0 || contains)
 			goto unlock;
 	}
-	ret = (int)0x80600000;
+	ret = SCE_CODECENGINE_ERROR_INVALID_POINTER;
 unlock:
 	sceKernelUnlockFastMutex(mutex);
 	return ret;
@@ -757,10 +757,10 @@ int sceCodecEngineUnmapUserVAtoKernelVA(SceUID pid, const void *address, void **
 	int ret, error, contains;
 
 	if (!address)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	mutex = _sceCodecEngineGetMutex(pid);
 	if (!mutex)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	ret = lockFastMutex(mutex);
 	if (ret < 0)
 		return ret;
@@ -798,7 +798,7 @@ int sceCodecEngineUnmapUserVAtoKernelVA(SceUID pid, const void *address, void **
 		if (ret < 0 || contains)
 			goto unlock;
 	}
-	ret = (int)0x80600000;
+	ret = SCE_CODECENGINE_ERROR_INVALID_POINTER;
 unlock:
 	sceKernelUnlockFastMutex(mutex);
 	return ret;
@@ -813,10 +813,10 @@ int sceCodecEngineUnmapKernelVAtoUserVA(SceUID pid, const void *address, void **
 	int ret, error, contains;
 
 	if (!address)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	mutex = _sceCodecEngineGetMutex(pid);
 	if (!mutex)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	ret = lockFastMutex(mutex);
 	if (ret < 0)
 		return ret;
@@ -854,7 +854,7 @@ int sceCodecEngineUnmapKernelVAtoUserVA(SceUID pid, const void *address, void **
 		if (ret < 0 || contains)
 			goto unlock;
 	}
-	ret = (int)0x80600000;
+	ret = SCE_CODECENGINE_ERROR_INVALID_POINTER;
 unlock:
 	sceKernelUnlockFastMutex(mutex);
 	return ret;
@@ -871,7 +871,7 @@ int _closeUnmapMemBlockAll(SceUID pid)
 
 	mutex = _sceCodecEngineGetMutex(pid);
 	if (!mutex)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	ret = lockFastMutex(mutex);
 	if (ret < 0)
 		return ret;
@@ -891,7 +891,7 @@ int _closeUnmapMemBlockAll(SceUID pid)
 		} else {
 			entry = _sceCodecEngineGetUnmapMemBlockEntry(pid, guid);
 			if (!entry) {
-				ret = (int)0x80600009;
+				ret = SCE_CODECENGINE_ERROR_INVALID_VALUE;
 			} else {
 #if FW_DEBUG
 				sceKernelAssert(puid == entry->puid, SCE_DBGINFO_FUNC(1382, "_isUnmapMemoryRegistered"), __builtin_return_address(0));

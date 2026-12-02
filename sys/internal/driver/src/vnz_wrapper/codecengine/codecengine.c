@@ -106,7 +106,7 @@ int sceCodecEngineRegisterProcExitHandler(CodecEngineProcExitHandler handler)
 		if (g_codecEngineProcExitHandlers[1]) {
 			if (g_codecEngineProcExitHandlers[2]) {
 				if (g_codecEngineProcExitHandlers[3])
-					return -2141192185;
+					return SCE_CODECENGINE_ERROR_NO_MORE_ENTRY;
 				index = 3;
 			} else {
 				index = 2;
@@ -130,7 +130,7 @@ int sceCodecEngineRegisterProcKillHandler(CodecEngineProcExitHandler handler)
 		if (g_codecEngineProcKillHandlers[1]) {
 			if (g_codecEngineProcKillHandlers[2]) {
 				if (g_codecEngineProcKillHandlers[3])
-					return -2141192185;
+					return SCE_CODECENGINE_ERROR_NO_MORE_ENTRY;
 				index = 3;
 			} else {
 				index = 2;

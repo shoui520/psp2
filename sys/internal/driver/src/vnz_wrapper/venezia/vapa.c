@@ -340,7 +340,7 @@ int sceCodecEngineDsp0MemcpyChain(VeneziaRpcThunk *thunk)
 		}
 		size = transfer->size;
 		if (!size)
-			return 0x80600001;
+			return SCE_CODECENGINE_ERROR_INVALID_SIZE;
 		if (packing) {
 			copySource = transfer->virtualBase;
 			copyDestination = (void *)transfer->physicalBase;
@@ -356,9 +356,9 @@ int sceCodecEngineDsp0MemcpyChain(VeneziaRpcThunk *thunk)
 		}
 		if (destination >= source) {
 			if (destination < source + size)
-				return 0x80600004;
+				return SCE_CODECENGINE_ERROR_INVALID_RANGE;
 		} else if (source <= destination + size) {
-			return 0x80600004;
+			return SCE_CODECENGINE_ERROR_INVALID_RANGE;
 		}
 #if FW_DEBUG
 		sceKernelAssert(tagCount <= 15, SCE_DBGINFO_FUNC(500, "_dmacMemcpy"), __builtin_return_address(0));

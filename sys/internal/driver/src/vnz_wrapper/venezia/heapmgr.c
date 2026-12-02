@@ -10,11 +10,11 @@ int initVeneziaHeapManager(VeneziaHeapManager *manager, void *base, SceSize size
 	VeneziaHeapEntry *entry;
 
 	if (!manager)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 	if (size < regionSize + 60 || (size & 3))
-		return (int)0x80600001;
+		return SCE_CODECENGINE_ERROR_INVALID_SIZE;
 	if ((uintptr_t)base & 0x17)
-		return (int)0x80600002;
+		return SCE_CODECENGINE_ERROR_INVALID_ALIGNMENT;
 	if (base) {
 		entry = (VeneziaHeapEntry *)((uintptr_t)base - sizeof(VeneziaHeapEntry) +
 			size - regionSize);
@@ -89,7 +89,7 @@ int _procMemory(VeneziaHeapManager *manager, void *memory)
 	int intr, ret;
 
 	if (!manager)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 #if FW_DEBUG
 	sceKernelAssert(manager->magic == 911383599,
 		SCE_DBGINFO_FUNC(150, "_procMemory"), __builtin_return_address(0));
@@ -121,7 +121,7 @@ int registerVeneziaHeapManagerMemory(VeneziaHeapManager *manager, void *memory, 
 	int intr, ret;
 
 	if (!manager)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 #if FW_DEBUG
 	sceKernelAssert(manager->magic == 911383599,
 		SCE_DBGINFO_FUNC(150, "_procMemory"), __builtin_return_address(0));
@@ -153,7 +153,7 @@ int unregisterVeneziaHeapManagerMemory(VeneziaHeapManager *manager, void *memory
 	int intr, ret;
 
 	if (!manager)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 #if FW_DEBUG
 	sceKernelAssert(manager->magic == 911383599,
 		SCE_DBGINFO_FUNC(150, "_procMemory"), __builtin_return_address(0));
@@ -185,7 +185,7 @@ int isVeneziaHeapManagerRegistered(VeneziaHeapManager *manager)
 	int intr, ret;
 
 	if (!manager)
-		return (int)0x80600000;
+		return SCE_CODECENGINE_ERROR_INVALID_POINTER;
 #if FW_DEBUG
 	sceKernelAssert(manager->magic == 911383599,
 		SCE_DBGINFO_FUNC(150, "_procMemory"), __builtin_return_address(0));

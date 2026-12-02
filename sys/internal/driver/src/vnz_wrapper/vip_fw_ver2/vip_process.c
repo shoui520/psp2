@@ -114,7 +114,7 @@ int _sceVipCheckProcessSuspend(void)
 		__builtin_return_address(0));
 #endif
 	if (!storage)
-		return -2141060856;
+		return VNZ_VIDEOCODEC_ERROR_STATE;
 	ret = sceKernelWaitSema(storage->suspendSemaphore, 1, NULL);
 	if (ret >= 0) {
 		signal = sceKernelSignalSema(storage->suspendSemaphore, 1);
