@@ -333,16 +333,16 @@ typedef struct CtrlpState {
 _Static_assert(sizeof(CtrlpRecord) == 108, "CtrlpRecord");
 _Static_assert(sizeof(CtrlpState) == 0x138, "CtrlpState");
 
-static CtrlpRing ring;
+CtrlpRing ring;
 static SceUInt8 recvBuffer[CTRLP_RECV_SIZE];
-static CtrlpState state;
+CtrlpState state;
 static SceDfMgrProtocol protocol;
 static SceUInt8 sendBuffer[CTRLP_SEND_SIZE];
 static CtrlpRecord saved[CTRLP_READER_NUM];	/* the last sample played back */
 
 static inline SceUInt32 nextIndex(SceUInt32 index)
 {
-	return (SceUInt8)(index + 1);
+	return (index + 1) % CTRLP_RING_SIZE;
 }
 
 /* records written and not yet read by the reader */
@@ -360,21 +360,33 @@ static inline SceUInt32 ringSpace(SceUInt32 reader)
 {
 	SceUInt32 read = ring.readIndex[reader];
 	SceUInt32 write = ring.writeIndex;
+	SceUInt32 next = nextIndex(write);
+	SceUInt32 diff;
 
 	if (write == read)
-		write = nextIndex(write);
-	if (read >= write)
-		return read - write;
-	return CTRLP_RING_SIZE - write + read;
+		write = next;
+	diff = read - write;
+	if (read < write)
+		diff += CTRLP_RING_SIZE;
+	return diff;
 }
 
 static inline void ringAdvanceWrite(void)
 {
-	ring.writeIndex = nextIndex(ring.writeIndex);
-	for (int i = 0; i < CTRLP_READER_NUM; i++) {
-		if (ring.writeIndex == ring.readIndex[i])
-			ring.readIndex[i] = nextIndex(ring.writeIndex);
-	}
+	SceUInt32 write = nextIndex(ring.writeIndex);
+
+	ring.writeIndex = write;
+#define ADVANCE_READER(index) \
+	if (write == ring.readIndex[(index)]) \
+		ring.readIndex[(index)] = nextIndex(write)
+	ADVANCE_READER(0);
+	ADVANCE_READER(1);
+	ADVANCE_READER(2);
+	ADVANCE_READER(3);
+	ADVANCE_READER(4);
+	ADVANCE_READER(5);
+	ADVANCE_READER(6);
+#undef ADVANCE_READER
 }
 
 static inline void ringAdvanceRead(SceUInt32 reader)
@@ -424,13 +436,14 @@ static inline __attribute__((always_inline)) void findPrimaryPort(void)
 }
 
 /* L2/R2 fold into L1/R1 for the host's handheld-only view */
-static inline SceUInt32 normalizeButtons(SceUInt32 buttons, SceUInt32 version)
+static inline __attribute__((always_inline))
+SceUInt32 normalizeButtons(SceUInt32 buttons, SceUInt32 version)
 {
-	if (!state.dolce && !version) {
+	if (!state.dolce && __builtin_expect(!version, 0)) {
 		if (buttons & (SCE_CTRL_L2 | SCE_CTRL_L1))
-			buttons = (buttons & ~(SCE_CTRL_L2 | SCE_CTRL_L1)) | SCE_CTRL_L1;
+			buttons = (buttons & ~SCE_CTRL_L2) | SCE_CTRL_L1;
 		if (buttons & (SCE_CTRL_R2 | SCE_CTRL_R1))
-			buttons = (buttons & ~(SCE_CTRL_R2 | SCE_CTRL_R1)) | SCE_CTRL_R1;
+			buttons = (buttons & ~SCE_CTRL_R2) | SCE_CTRL_R1;
 	}
 	return buttons;
 }
@@ -453,28 +466,37 @@ static inline void requestSend(SceUInt32 what)
 }
 
 /* records the ring can take before a playback reader would be overrun */
-static inline SceUInt32 freeRecords(void)
+static inline __attribute__((always_inline)) SceUInt32 freeRecords(void)
 {
-	SceUInt32 space = CTRLP_RING_SIZE, n;
+	volatile SceUInt32 space;
+	SceUInt32 cur, n;
 
 	if (state.streams & CTRLP_STREAM_CTRL) {
+		space = CTRLP_RING_SIZE;
 		for (int port = 0; port < CTRLP_PORT_NUM; port++) {
 			n = ringSpace(port);
-			if (space >= n)
-				space = n;
+			cur = space;
+			if (cur >= n)
+				cur = n;
+			space = cur;
 		}
-		if (space)
-			space--;
+		cur = space;
+		if (cur)
+			space = cur - 1;
+	} else {
+		space = CTRLP_RING_SIZE;
 	}
 	if (state.streams & CTRLP_STREAM_TOUCH) {
 		SceUInt32 front = ringSpace(CTRLP_READER_TOUCH + SCE_TOUCH_PORT_FRONT);
 		SceUInt32 back = ringSpace(CTRLP_READER_TOUCH + SCE_TOUCH_PORT_BACK);
 
 		n = back >= front ? front : back;
-		if (space >= n)
-			space = n;
-		if (space)
-			space--;
+		cur = space;
+		if (cur >= n)
+			cur = n;
+		space = cur;
+		if (cur)
+			space = cur - 1;
 	}
 	return space;
 }
@@ -554,19 +576,20 @@ static void applyTouch(SceTouchData *sample, const CtrlpTouchData *data, SceUInt
 				limit = coordinate;
 		}
 		report->y = limit;
-		for (int j = 0; j < 8; j++)
-			report->rsv[j] = 0;
+		__builtin_memset(report->rsv, 0, sizeof(report->rsv));
 	}
 }
 
 int emulateController(CtrlpEmulate *emulate, SceUInt32 version)
 {
 	SceUInt32 intr, port, buttons;
+	volatile SceUInt32 buttonMask;
 
 	state.version = version;
 	getPortInfo();
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&state.lock);
 	buttons = normalizeButtons(emulate->data.buttons, version);
+	buttonMask = state.buttonMask;
 	if (state.version) {
 		port = emulate->portType.port;
 		emulate->portType.size = 0;
@@ -580,7 +603,7 @@ int emulateController(CtrlpEmulate *emulate, SceUInt32 version)
 	} else {
 		port = emulate->port;
 	}
-	buttons &= state.buttonMask;
+	buttons &= buttonMask;
 	if (SceCtrlForDriver_1E750326(port, 0, buttons, buttons, CTRLP_EMULATION_TIME) < 0 ||
 	    SceCtrlForDriver_06577FE8(emulate->port, 0,
 			emulate->data.lx, emulate->data.ly,
@@ -768,8 +791,9 @@ out:
 }
 
 /* playback: takes records from the host into the ring */
-int appendRecords(CtrlpPutRecords *put, SceUInt32 length, SceUInt32 *space,
-		  SceUInt32 version)
+int __attribute__((optimize("O2")))
+appendRecords(CtrlpPutRecords *put, SceUInt32 length, SceUInt32 *space,
+	      SceUInt32 version)
 {
 	CtrlpRecord *record, *entry;
 	SceUInt32 count, free, intr, port, inserted;
@@ -780,8 +804,12 @@ int appendRecords(CtrlpPutRecords *put, SceUInt32 length, SceUInt32 *space,
 	state.version = version;
 	if (count == 0)
 		return CTRLP_RESULT_OK;
-	if (count > (version ? 32 : 8))
+	if (version) {
+		if (count > 32)
+			return CTRLP_RESULT_INVALID;
+	} else if (count > 8) {
 		return CTRLP_RESULT_INVALID;
+	}
 	state.spaceThreshold = put->spaceThreshold;
 	*space = 0;
 
@@ -801,10 +829,11 @@ int appendRecords(CtrlpPutRecords *put, SceUInt32 length, SceUInt32 *space,
 	length -= sizeof(*put);
 	record = (CtrlpRecord *)put->records;
 	inserted = 0;
-	while (length > sizeof(record->header) && record->header.size >= sizeof(record->header)) {
-		if (record->header.kind == CTRLP_RECORD_CTRL) {
-			port = record->header.port;
-			if (version) {
+	if (length > sizeof(record->header) && record->header.size >= sizeof(record->header)) {
+		SceUInt32 hasPortType = state.version;
+
+		for (;;) {
+			if (hasPortType && record->header.kind == CTRLP_RECORD_CTRL) {
 				port = record->header.portType.port;
 				record->header.portType.size = 0;
 				record->header.portType.port = 0;
@@ -815,40 +844,49 @@ int appendRecords(CtrlpPutRecords *put, SceUInt32 length, SceUInt32 *space,
 					return CTRLP_RESULT_TYPE_MISMATCH;
 				}
 				record->header.portType.type = 0;
+			} else {
+				port = record->header.port;
 			}
-			if (port >= CTRLP_PORT_NUM)
+			if (record->header.kind == CTRLP_RECORD_CTRL) {
+				if (port >= CTRLP_PORT_NUM)
+					break;
+			} else if (record->header.kind != CTRLP_RECORD_TOUCH ||
+				   port >= SCE_TOUCH_PORT_MAX_NUM) {
 				break;
-		} else if (record->header.kind != CTRLP_RECORD_TOUCH ||
-			   record->header.port >= SCE_TOUCH_PORT_MAX_NUM) {
-			break;
-		}
+			}
 
-		entry = &ring.record[ring.writeIndex];
-		entry->header = record->header;
-		length -= sizeof(record->header);
-		if (record->header.kind == CTRLP_RECORD_CTRL) {
-			if (length < sizeof(record->ctrl) ||
-			    record->header.size != record->ctrl.size + sizeof(record->header) ||
-			    record->ctrl.size != sizeof(record->ctrl))
+			entry = &ring.record[ring.writeIndex];
+			entry->header = record->header;
+			length -= sizeof(record->header);
+			if (record->header.kind == CTRLP_RECORD_CTRL) {
+				if (length < sizeof(record->ctrl) ||
+				    record->header.size != record->ctrl.size + sizeof(record->header) ||
+				    record->ctrl.size != sizeof(record->ctrl))
+					break;
+				entry->ctrl = record->ctrl;
+				length -= sizeof(record->ctrl);
+				record = (CtrlpRecord *)(&record->ctrl + 1);
+			} else if (record->header.kind == CTRLP_RECORD_TOUCH) {
+				if (length < sizeof(record->touch) ||
+				    record->header.size != record->touch.size + sizeof(record->header) ||
+				    record->touch.size != sizeof(record->touch))
+					break;
+				memcpy(&entry->touch, &record->touch, sizeof(record->touch));
+				length -= sizeof(record->touch);
+				record++;
+			} else {
 				break;
-			entry->ctrl = record->ctrl;
-			length -= sizeof(record->ctrl);
-			record = (CtrlpRecord *)(&record->ctrl + 1);
-		} else {
-			if (length < sizeof(record->touch) ||
-			    record->header.size != record->touch.size + sizeof(record->header) ||
-			    record->touch.size != sizeof(record->touch))
+			}
+			inserted++;
+			ringAdvanceWrite();
+			if (inserted == count) {
+				*space = free - inserted;
+				sceKernelSpinlockLowUnlockCpuResumeIntr(&state.lock, intr);
+				return CTRLP_RESULT_OK;
+			}
+			if (length <= sizeof(record->header) ||
+			    record->header.size < sizeof(record->header))
 				break;
-			memcpy(&entry->touch, &record->touch, sizeof(record->touch));
-			length -= sizeof(record->touch);
-			record++;
-		}
-		inserted++;
-		ringAdvanceWrite();
-		if (inserted == count) {
-			*space = free - inserted;
-			sceKernelSpinlockLowUnlockCpuResumeIntr(&state.lock, intr);
-			return CTRLP_RESULT_OK;
 		}
 	}
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&state.lock, intr);
@@ -1500,23 +1538,24 @@ int module_start(SceSize args, void *argp)
 		return ret < 0 ? SCE_KERNEL_START_FAILED : SCE_KERNEL_START_SUCCESS;
 	}
 
-	protocol.size = sizeof(protocol);
-	protocol.protocol = CTRLP_PROTOCOL;
-	protocol.alias = 0;
-	protocol.version = 0x01020000;
-	protocol.subVersion = 0x00010000;
-	protocol.destination = 0;
-	protocol.flags = DFMGR_PROTOCOL_ENABLE;
-	__builtin_memset(protocol.name, 0, sizeof(protocol.name));
+	protocol = (SceDfMgrProtocol){
+		.size = sizeof(protocol),
+		.protocol = CTRLP_PROTOCOL,
+		.version = 0x01020000,
+		.subVersion = 0x00010000,
+		.flags = DFMGR_PROTOCOL_ENABLE,
+	};
 	strncpy(protocol.name, "CTRLP", sizeof(protocol.name));
-	protocol.flags |= sceKernelCheckDipsw(DIPSW_NO_DBGUSB) ?
-			  DFMGR_PROTOCOL_SDIO : DFMGR_PROTOCOL_USB;
+	if (sceKernelCheckDipsw(DIPSW_NO_DBGUSB))
+		protocol.flags |= DFMGR_PROTOCOL_SDIO;
+	else
+		protocol.flags |= DFMGR_PROTOCOL_USB;
 	ret = sceDfMgrOpen(protocolHandler, &protocol, NULL);
 	if (ret < 0) {
 		error(1456, "Cannot Open socket %d\n", ret);
 		return SCE_KERNEL_START_FAILED;
 	}
-	state.lock = 0;
 	state.handle = ret;
+	state.lock = 0;
 	return SCE_KERNEL_START_SUCCESS;
 }
