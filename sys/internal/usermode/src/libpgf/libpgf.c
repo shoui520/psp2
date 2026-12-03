@@ -183,24 +183,24 @@ _Static_assert(sizeof(PgfFontHandle) == 76, "PgfFontHandle size");
 _Static_assert(sizeof(PgfLib) == 76, "PgfLib size");
 
 static SceFont_t_fontStyleInfo g_pgfSystemFonts[PGF_NUM_SYSTEM_FONTS] = {
-	{ 10.1f, 10.1f, 128.0f, 128.0f, 0.0f, 1, 103, 0, 1, 0, 1, "FTT-NewRodin Pro DB",    "jpn0.pgf",  0, 0 },
-	{ 10.1f, 10.1f, 128.0f, 128.0f, 0.0f, 1,   1, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn0.pgf",  0, 0 },
-	{ 10.1f, 10.1f, 128.0f, 128.0f, 0.0f, 2,   1, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn1.pgf",  0, 0 },
-	{ 10.1f, 10.1f, 128.0f, 128.0f, 0.0f, 1,   2, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn2.pgf",  0, 0 },
-	{ 10.1f, 10.1f, 128.0f, 128.0f, 0.0f, 2,   2, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn3.pgf",  0, 0 },
-	{ 10.1f, 10.1f, 128.0f, 128.0f, 0.0f, 1,   5, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn4.pgf",  0, 0 },
-	{ 10.1f, 10.1f, 128.0f, 128.0f, 0.0f, 2,   5, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn5.pgf",  0, 0 },
-	{ 10.1f, 10.1f, 128.0f, 128.0f, 0.0f, 1,   6, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn6.pgf",  0, 0 },
-	{ 10.1f, 10.1f, 128.0f, 128.0f, 0.0f, 2,   6, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn7.pgf",  0, 0 },
-	{  7.0f,  7.0f, 128.0f, 128.0f, 0.0f, 1,   1, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn8.pgf",  0, 0 },
-	{  7.0f,  7.0f, 128.0f, 128.0f, 0.0f, 2,   1, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn9.pgf",  0, 0 },
-	{  7.0f,  7.0f, 128.0f, 128.0f, 0.0f, 1,   2, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn10.pgf", 0, 0 },
-	{  7.0f,  7.0f, 128.0f, 128.0f, 0.0f, 2,   2, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn11.pgf", 0, 0 },
-	{  7.0f,  7.0f, 128.0f, 128.0f, 0.0f, 1,   5, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn12.pgf", 0, 0 },
-	{  7.0f,  7.0f, 128.0f, 128.0f, 0.0f, 2,   5, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn13.pgf", 0, 0 },
-	{  7.0f,  7.0f, 128.0f, 128.0f, 0.0f, 1,   6, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn14.pgf", 0, 0 },
-	{  7.0f,  7.0f, 128.0f, 128.0f, 0.0f, 2,   6, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn15.pgf", 0, 0 },
-	{ 10.1f, 10.1f, 128.0f, 128.0f, 0.0f, 1,   1, 0, 3, 0, 3, "AsiaNHH(512Johab)",      "kr0.pgf",   0, 0 },
+	{ 10.125f, 10.125f, 128.0f, 128.0f, 0.0f, 1, 103, 0, 1, 0, 1, "FTT-NewRodin Pro DB",    "jpn0.pgf",  0, 0 },
+	{ 10.125f, 10.125f, 128.0f, 128.0f, 0.0f, 1,   1, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn0.pgf",  0, 0 },
+	{ 10.125f, 10.125f, 128.0f, 128.0f, 0.0f, 2,   1, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn1.pgf",  0, 0 },
+	{ 10.125f, 10.125f, 128.0f, 128.0f, 0.0f, 1,   2, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn2.pgf",  0, 0 },
+	{ 10.125f, 10.125f, 128.0f, 128.0f, 0.0f, 2,   2, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn3.pgf",  0, 0 },
+	{ 10.125f, 10.125f, 128.0f, 128.0f, 0.0f, 1,   5, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn4.pgf",  0, 0 },
+	{ 10.125f, 10.125f, 128.0f, 128.0f, 0.0f, 2,   5, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn5.pgf",  0, 0 },
+	{ 10.125f, 10.125f, 128.0f, 128.0f, 0.0f, 1,   6, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn6.pgf",  0, 0 },
+	{ 10.125f, 10.125f, 128.0f, 128.0f, 0.0f, 2,   6, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn7.pgf",  0, 0 },
+	{  7.0f,    7.0f,   128.0f, 128.0f, 0.0f, 1,   1, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn8.pgf",  0, 0 },
+	{  7.0f,    7.0f,   128.0f, 128.0f, 0.0f, 2,   1, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn9.pgf",  0, 0 },
+	{  7.0f,    7.0f,   128.0f, 128.0f, 0.0f, 1,   2, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn10.pgf", 0, 0 },
+	{  7.0f,    7.0f,   128.0f, 128.0f, 0.0f, 2,   2, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn11.pgf", 0, 0 },
+	{  7.0f,    7.0f,   128.0f, 128.0f, 0.0f, 1,   5, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn12.pgf", 0, 0 },
+	{  7.0f,    7.0f,   128.0f, 128.0f, 0.0f, 2,   5, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn13.pgf", 0, 0 },
+	{  7.0f,    7.0f,   128.0f, 128.0f, 0.0f, 1,   6, 0, 2, 0, 1, "FTT-NewRodin Pro Latin", "ltn14.pgf", 0, 0 },
+	{  7.0f,    7.0f,   128.0f, 128.0f, 0.0f, 2,   6, 0, 2, 0, 1, "FTT-Matisse Pro Latin",  "ltn15.pgf", 0, 0 },
+	{ 10.125f, 10.125f, 128.0f, 128.0f, 0.0f, 1,   1, 0, 3, 0, 3, "AsiaNHH(512Johab)",      "kr0.pgf",   0, 0 },
 };
 
 static char g_pgfEmptyName[8];
@@ -220,25 +220,6 @@ static inline uint32_t pgfFloatBits(float f)
 	union { float f; uint32_t u; } v;
 	v.f = f;
 	return v.u;
-}
-
-static inline __attribute__((always_inline)) uint32_t pgfUdiv(uint32_t n, uint32_t d)
-{
-	uint32_t q = 0, r = 0;
-	int i;
-
-	if (d == 0)
-		return 0;
-	if ((d & (d - 1U)) == 0)
-		return n >> __builtin_ctz(d);
-	for (i = 31; i >= 0; i--) {
-		r = (r << 1) | ((n >> i) & 1U);
-		if (r >= d) {
-			r -= d;
-			q |= (1U << i);
-		}
-	}
-	return q;
 }
 
 static inline int pgfIsMemMode(uint32_t mode)
@@ -526,8 +507,11 @@ uint32_t pgfStreamRead(PgfLib *lib, uint32_t mode, void *handle, void *dst,
 			return 0;
 		}
 		sceClibMemcpy_safe(dst, (const void *)(ms->data + ms->pos), total);
-		ms->pos += total;
-		*err = 0;
+		{
+			uint32_t nextPos = ms->pos + total;
+			*err = 0;
+			ms->pos = nextPos;
+		}
 		return count;
 	}
 	case PGF_MODE_USER_CALLBACK:
@@ -543,8 +527,9 @@ uint32_t pgfStreamRead(PgfLib *lib, uint32_t mode, void *handle, void *dst,
 			*err = SCE_FONT_ERROR_FILEREAD;
 			return 0;
 		}
+		uint32_t ret = got / elemSize;
 		*err = 0;
-		return pgfUdiv(got, elemSize);
+		return ret;
 	}
 	}
 }
@@ -1209,15 +1194,15 @@ PgfFontData *pgfOpenFontData(PgfLib *lib, int32_t fontIndex, const char *userFil
 
 	if (fd->revision > 1U) {
 		uint32_t shadowAlign = fd->shadowMapAlign;
-		shadowBytes = pgfUdiv((((fd->shadowMapLen * fd->shadowMapBpe) + 7U) >> 3) + shadowAlign - 1U, shadowAlign) * shadowAlign;
+		shadowBytes = (((((fd->shadowMapLen * fd->shadowMapBpe) + 7U) >> 3) + shadowAlign - 1U) / shadowAlign) * shadowAlign;
 		if (fd->revision == 2U) {
 			comp1Bytes = 0;
 			comp2Bytes = 0;
 		} else {
 			uint32_t compAlignFirst = fd->compCharMapAlign1;
 			uint32_t compAlignSecond = fd->compCharMapAlign2;
-			comp1Bytes = pgfUdiv((2U * ((((uint32_t)fd->compCharMapLen1 * fd->compCharMapBpe1) + 7U) >> 3)) + compAlignFirst - 1U, compAlignFirst) * compAlignFirst;
-			comp2Bytes = pgfUdiv((2U * ((((uint32_t)fd->compCharMapLen2 * fd->compCharMapBpe2) + 7U) >> 3)) + compAlignSecond - 1U, compAlignSecond) * compAlignSecond;
+			comp1Bytes = (((2U * ((((uint32_t)fd->compCharMapLen1 * fd->compCharMapBpe1) + 7U) >> 3)) + compAlignFirst - 1U) / compAlignFirst) * compAlignFirst;
+			comp2Bytes = (((2U * ((((uint32_t)fd->compCharMapLen2 * fd->compCharMapBpe2) + 7U) >> 3)) + compAlignSecond - 1U) / compAlignSecond) * compAlignSecond;
 		}
 	} else {
 		fd->shadowMapLen = 0;
@@ -1229,8 +1214,8 @@ PgfFontData *pgfOpenFontData(PgfLib *lib, int32_t fontIndex, const char *userFil
 	{
 		uint32_t acm = fd->charMapAlign;
 		uint32_t acp = fd->charPtrAlign;
-		charMapBytes = pgfUdiv((((fd->charMapLen * fd->charMapBpe) + 7U) >> 3) + acm - 1U, acm) * acm;
-		charPtrBytes = pgfUdiv((((fd->charPtrLen * fd->charPtrBpe) + 7U) >> 3) + acp - 1U, acp) * acp;
+		charMapBytes = (((((fd->charMapLen * fd->charMapBpe) + 7U) >> 3) + acm - 1U) / acm) * acm;
+		charPtrBytes = (((((fd->charPtrLen * fd->charPtrBpe) + 7U) >> 3) + acp - 1U) / acp) * acp;
 	}
 
 	if (pgfIsMemMode(mode)) {
@@ -1594,13 +1579,19 @@ SceFont_t_libId sceFontNewLib(SceFont_t_initRec *initRec, SceFont_t_error *error
 	}
 	if (errorCode == NULL)
 		return NULL;
-	*errorCode = 0;
-	if (initRec == NULL || initRec->allocFunc == NULL || initRec->freeFunc == NULL) {
+	if (initRec == NULL) {
 		*errorCode = SCE_FONT_ERROR_ARG;
 		return NULL;
 	}
-
-	lib = (PgfLib *)initRec->allocFunc(initRec->userData, sizeof(PgfLib));
+	{
+		void *(*allocFunc)(SceFont_t_pointer, SceFont_t_u32) = initRec->allocFunc;
+		*errorCode = 0;
+		if (allocFunc == NULL || initRec->freeFunc == NULL) {
+			*errorCode = SCE_FONT_ERROR_ARG;
+			return NULL;
+		}
+		lib = (PgfLib *)allocFunc(initRec->userData, sizeof(PgfLib));
+	}
 	if (lib == NULL) {
 		*errorCode = SCE_FONT_ERROR_NOMEMORY;
 		return NULL;
@@ -1633,15 +1624,17 @@ SceFont_t_libId sceFontNewLib(SceFont_t_initRec *initRec, SceFont_t_error *error
 		return NULL;
 	}
 
-	lib->openHandleCount = 0;
 	lib->openDataCount = 0;
-	lib->numSystemFonts = PGF_NUM_SYSTEM_FONTS;
+	lib->numSystemFonts = -1;
 	lib->extraAlloc = NULL;
+	lib->openHandleCount = 0;
 	*errorCode = 0;
+	if (lib->numSystemFonts < 0)
+		lib->numSystemFonts = PGF_NUM_SYSTEM_FONTS;
 
 	for (i = 0; i < lib->initRec.maxNumFonts; i++) {
-		lib->fontHandles[i].inUse = 0;
 		lib->fontHandles[i].fontData = NULL;
+		lib->fontHandles[i].inUse = 0;
 		lib->fontDataList[i].inUse = 0;
 		lib->fontDataList[i].refCount = 0;
 		lib->fontDataList[i].fontIndex = 0;
@@ -1674,14 +1667,12 @@ SceFont_t_error sceFontDoneLib(SceFont_t_libId libId)
 			fh->inUse = 0;
 			fd->lib->openHandleCount--;
 			pgfCloseFontData(fd);
-			if (fh->glyphRawBuf != NULL) {
+			if (fh->glyphRawBuf != NULL)
 				fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fh->glyphRawBuf);
-				fh->glyphRawBuf = NULL;
-			}
-			if (fh->glyphBitmapBuf != NULL) {
+			fh->glyphRawBuf = NULL;
+			if (fh->glyphBitmapBuf != NULL)
 				fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fh->glyphBitmapBuf);
-				fh->glyphBitmapBuf = NULL;
-			}
+			fh->glyphBitmapBuf = NULL;
 		}
 	}
 
@@ -1729,7 +1720,7 @@ SceFont_t_error sceFontGetFontList(SceFont_t_libId libId, SceFont_t_fontStyleInf
 				   SceFont_t_int numFonts)
 {
 	PgfLib *lib = (PgfLib *)libId;
-	int32_t n, i;
+	int32_t n;
 
 	if (lib == NULL)
 		return SCE_FONT_ERROR_LIBID;
@@ -1742,8 +1733,16 @@ SceFont_t_error sceFontGetFontList(SceFont_t_libId libId, SceFont_t_fontStyleInf
 	}
 	if (numFonts > n)
 		numFonts = n;
-	for (i = 0; i < numFonts; i++)
-		sceClibMemcpy_safe(&fontStyleInfo[i], &g_pgfSystemFonts[i], sizeof(SceFont_t_fontStyleInfo));
+	if (numFonts > 0) {
+		uint32_t offset = 0;
+		uint32_t end = (uint32_t)numFonts * (uint32_t)sizeof(SceFont_t_fontStyleInfo);
+		do {
+			sceClibMemcpy_safe((uint8_t *)fontStyleInfo + offset,
+					   (const uint8_t *)g_pgfSystemFonts + offset,
+					   sizeof(SceFont_t_fontStyleInfo));
+			offset += (uint32_t)sizeof(SceFont_t_fontStyleInfo);
+		} while (offset != end);
+	}
 	return 0;
 }
 
@@ -1948,7 +1947,9 @@ SceFont_t_error sceFontGetFontInfoByIndexNumber(SceFont_t_libId libId,
 
 	if (lib == NULL)
 		return SCE_FONT_ERROR_LIBID;
-	if (fontStyleInfo == NULL || fontIndex < 0)
+	if (fontStyleInfo == NULL)
+		return SCE_FONT_ERROR_ARG;
+	if (fontIndex < 0)
 		return SCE_FONT_ERROR_ARG;
 	n = lib->numSystemFonts;
 	if (n < 0) {
@@ -1966,7 +1967,7 @@ SceFont_t_fontId sceFontOpen(SceFont_t_libId libId, SceFont_t_fontIndex fontInde
 			     SceFont_t_u32 mode, SceFont_t_error *errorCode)
 {
 	PgfLib *lib = (PgfLib *)libId;
-	uint32_t openMode = (mode == SCE_FONT_MEMORYBASEDSTREAM) ? PGF_MODE_SYS_MEM : PGF_MODE_SYS_FILE;
+	uint32_t openMode = (mode == SCE_FONT_MEMORYBASEDSTREAM) ? mode : PGF_MODE_SYS_FILE;
 	uint16_t prevCount;
 	int32_t i;
 	PgfFontHandle *fh = NULL;
@@ -2015,14 +2016,12 @@ SceFont_t_fontId sceFontOpen(SceFont_t_libId libId, SceFont_t_fontIndex fontInde
 	} else {
 		pgfCloseFontData(fh->fontData);
 	}
-	if (fh->glyphRawBuf != NULL) {
+	if (fh->glyphRawBuf != NULL)
 		fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, fh->glyphRawBuf);
-		fh->glyphRawBuf = NULL;
-	}
-	if (fh->glyphBitmapBuf != NULL) {
+	fh->glyphRawBuf = NULL;
+	if (fh->glyphBitmapBuf != NULL)
 		fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, fh->glyphBitmapBuf);
-		fh->glyphBitmapBuf = NULL;
-	}
+	fh->glyphBitmapBuf = NULL;
 	return NULL;
 }
 
@@ -2057,8 +2056,8 @@ SceFont_t_fontId sceFontOpenUserFile(SceFont_t_libId libId, SceFont_t_pointer fi
 		return NULL;
 	}
 
-	*errorCode = 0;
 	prevCount = lib->openHandleCount;
+	*errorCode = 0;
 	if ((int32_t)lib->initRec.maxNumFonts <= (int32_t)prevCount) {
 		*errorCode = SCE_FONT_ERROR_TOOMANYOPENED;
 		return NULL;
@@ -2084,14 +2083,12 @@ SceFont_t_fontId sceFontOpenUserFile(SceFont_t_libId libId, SceFont_t_pointer fi
 	} else {
 		pgfCloseFontData(fh->fontData);
 	}
-	if (fh->glyphRawBuf != NULL) {
+	if (fh->glyphRawBuf != NULL)
 		fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, fh->glyphRawBuf);
-		fh->glyphRawBuf = NULL;
-	}
-	if (fh->glyphBitmapBuf != NULL) {
+	fh->glyphRawBuf = NULL;
+	if (fh->glyphBitmapBuf != NULL)
 		fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, fh->glyphBitmapBuf);
-		fh->glyphBitmapBuf = NULL;
-	}
+	fh->glyphBitmapBuf = NULL;
 	return NULL;
 }
 
@@ -2115,8 +2112,8 @@ SceFont_t_fontId sceFontOpenUserMemory(SceFont_t_libId libId, SceFont_t_pointer 
 		return NULL;
 	}
 
-	*errorCode = 0;
 	prevCount = lib->openHandleCount;
+	*errorCode = 0;
 	if ((int32_t)lib->initRec.maxNumFonts <= (int32_t)prevCount) {
 		*errorCode = SCE_FONT_ERROR_TOOMANYOPENED;
 		return NULL;
@@ -2142,14 +2139,12 @@ SceFont_t_fontId sceFontOpenUserMemory(SceFont_t_libId libId, SceFont_t_pointer 
 	} else {
 		pgfCloseFontData(fh->fontData);
 	}
-	if (fh->glyphRawBuf != NULL) {
+	if (fh->glyphRawBuf != NULL)
 		fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, fh->glyphRawBuf);
-		fh->glyphRawBuf = NULL;
-	}
-	if (fh->glyphBitmapBuf != NULL) {
+	fh->glyphRawBuf = NULL;
+	if (fh->glyphBitmapBuf != NULL)
 		fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, fh->glyphBitmapBuf);
-		fh->glyphBitmapBuf = NULL;
-	}
+	fh->glyphBitmapBuf = NULL;
 	return NULL;
 }
 
@@ -2168,14 +2163,12 @@ SceFont_t_error sceFontClose(SceFont_t_fontId fontId)
 	fh->inUse = 0;
 	fd->lib->openHandleCount--;
 	pgfCloseFontData(fd);
-	if (fh->glyphRawBuf != NULL) {
+	if (fh->glyphRawBuf != NULL)
 		fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, fh->glyphRawBuf);
-		fh->glyphRawBuf = NULL;
-	}
-	if (fh->glyphBitmapBuf != NULL) {
+	fh->glyphRawBuf = NULL;
+	if (fh->glyphBitmapBuf != NULL)
 		fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, fh->glyphBitmapBuf);
-		fh->glyphBitmapBuf = NULL;
-	}
+	fh->glyphBitmapBuf = NULL;
 	return 0;
 }
 
@@ -2224,6 +2217,7 @@ SceFont_t_error sceFontGetFontInfo(SceFont_t_fontId fontId, SceFont_t_fontInfo *
 	fontInfo->fontStyleInfo.vResolution = (float)fd->vRes64 * 0.015625f;
 	fontInfo->pixelDepth = fd->bpp;
 
+	fd = fh->fontData;
 	switch (fd->accessMode) {
 	case PGF_MODE_SYS_FILE:
 	case PGF_MODE_SYS_MEM: {
@@ -2630,12 +2624,30 @@ SceFont_t_error sceFontSetAltCharacterCode(SceFont_t_libId libId, SceFont_t_char
 SceFont_t_error sceFontFlush(SceFont_t_fontId fontId)
 {
 	PgfFontHandle *fh = (PgfFontHandle *)fontId;
+	uint8_t *rawBuf;
 
 	if (fh == NULL)
 		return SCE_FONT_ERROR_ARG;
-	sceClibMemset(&fh->charInfo, 0, sizeof(fh->charInfo));
-	if (fh->glyphRawBuf != NULL) {
-		fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, fh->glyphRawBuf);
+	rawBuf = fh->glyphRawBuf;
+	fh->charInfo.bitmapWidth = 0;
+	fh->charInfo.bitmapHeight = 0;
+	fh->charInfo.bitmapLeft = 0;
+	fh->charInfo.bitmapTop = 0;
+	fh->charInfo.glyphMetrics.width64 = 0;
+	fh->charInfo.glyphMetrics.height64 = 0;
+	fh->charInfo.glyphMetrics.ascender64 = 0;
+	fh->charInfo.glyphMetrics.descender64 = 0;
+	fh->charInfo.glyphMetrics.horizontalBearingX64 = 0;
+	fh->charInfo.glyphMetrics.horizontalBearingY64 = 0;
+	fh->charInfo.glyphMetrics.verticalBearingX64 = 0;
+	fh->charInfo.glyphMetrics.verticalBearingY64 = 0;
+	fh->charInfo.glyphMetrics.horizontalAdvance64 = 0;
+	fh->charInfo.glyphMetrics.verticalAdvance64 = 0;
+	fh->charInfo.reserved0[1] = 0;
+	fh->charInfo.reserved0[0] = 0;
+	fh->charInfo.reserved1 = 0;
+	if (rawBuf != NULL) {
+		fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, rawBuf);
 		fh->glyphRawBuf = NULL;
 	}
 	if (fh->glyphBitmapBuf != NULL) {
