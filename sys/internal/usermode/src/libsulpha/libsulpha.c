@@ -138,7 +138,7 @@ int sceSulphaUpdate(void)
 
 int sceSulphaFileConnect(const char *filename)
 {
-	SceBool connected = false;
+	SceBool connected;
 	SceInt32 res;
 
 	if (filename == NULL)

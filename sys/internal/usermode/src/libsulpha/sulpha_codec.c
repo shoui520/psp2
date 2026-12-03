@@ -539,8 +539,8 @@ SulphaBerStream *sulphaBerSetAgentId(SulphaBerStream *stream, SceUInt8 agentId)
 
 SulphaBerStream *sulphaBerSetHeader(SulphaBerStream *stream, SceUInt8 flags, SceUInt8 agentId)
 {
-	stream->header[0] = agentId;
 	stream->header[1] = flags;
+	stream->header[0] = agentId;
 	return stream;
 }
 

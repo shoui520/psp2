@@ -357,10 +357,10 @@ SceInt32 sulphaSocketClose(SulphaSocket *sock)
 	return res;
 }
 
-SceInt16 sulphaSocketAccept(const SulphaSocket *listenerSock, SulphaSocket *clientSock)
+SceInt32 sulphaSocketAccept(const SulphaSocket *listenerSock, SulphaSocket *clientSock)
 {
 	if (listenerSock->fd == -1)
-		return 9;
+		return SCE_SULPHA_ERROR_CONNECTION;
 	clientSock->fd = listenerSock->fd;
 	return 0;
 }
@@ -438,9 +438,10 @@ SceInt32 sulphaSocketRecv(SulphaSocket *sock, void *buf, SceInt32 size)
 
 SceInt32 sulphaSocketGetError(const SulphaSocket *sock)
 {
-	if (sock->lastError == 0)
+	SceInt32 err = sock->lastError;
+	if (err == 0)
 		return 0;
-	return (sock->lastError == 1) ? 1 : 2;
+	return (err == 1) ? 1 : 2;
 }
 
 SceInt32 sulphaSocketBind(SulphaSocket *sock, SceUInt16 port)

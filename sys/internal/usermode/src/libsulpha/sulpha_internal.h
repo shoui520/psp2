@@ -436,12 +436,14 @@ static inline SceUInt32 sulphaAtomicInc32(volatile SceInt32 *ptr)
 
 static inline void sulphaAtomicDec32(volatile SceInt32 *ptr)
 {
-	SceInt32 oldVal, newVal;
-	do {
-		oldVal = *ptr;
-		newVal = oldVal - 1;
-	} while ((SceInt32)sulphaAtomicLoad32(ptr) != oldVal ||
-		 sulphaAtomicStore32((SceUInt32)newVal, ptr) != 0);
+	for (;;) {
+		SceInt32 oldVal = *ptr;
+		SceInt32 newVal = *ptr - 1;
+		while ((SceInt32)sulphaAtomicLoad32(ptr) == oldVal) {
+			if (sulphaAtomicStore32((SceUInt32)newVal, ptr) == 0)
+				return;
+		}
+	}
 }
 
 /* sulpha_agent.c */
@@ -571,7 +573,7 @@ void sulphaSocketInit(SulphaSocket *sock);
 void sulphaSocketShutdown(SulphaSocket *sock);
 SceInt32 sulphaSocketOpen(SulphaSocket *sock);
 SceInt32 sulphaSocketClose(SulphaSocket *sock);
-SceInt16 sulphaSocketAccept(const SulphaSocket *listenerSock, SulphaSocket *clientSock);
+SceInt32 sulphaSocketAccept(const SulphaSocket *listenerSock, SulphaSocket *clientSock);
 SceBool sulphaSocketIsReadable(const SulphaSocket *sock);
 SceBool sulphaSocketIsOpen(const SulphaSocket *sock);
 void sulphaSocketSetNonBlocking(SulphaSocket *sock, SceInt32 nonBlock);
