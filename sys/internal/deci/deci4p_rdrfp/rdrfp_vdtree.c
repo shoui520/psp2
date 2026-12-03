@@ -49,6 +49,7 @@ static RdrfpRoot rdrfpRoots[2] = {
 
 /* ux0:data/savedata, mounted for the host whole */
 static RdrfpMountPoint rdrfpSavedataMountPoint;
+static const char savedataPath[] = "ux0:data/savedata";
 
 /* a title's sce_sys files the host reaches */
 static const char *const rdrfpSceSysFiles[] = { "sdslot.dat", "safemem.dat", NULL };
@@ -99,7 +100,7 @@ static inline int isSavedataDir(const char *path)
 	const char *p;
 
 	if (rdrfpSavedataMountPoint.path[0] != '\0' ||
-	    strncmp(path, "ux0:data/savedata", 0x11) != 0)
+	    strncmp(path, savedataPath, 0x11) != 0)
 		return 0;
 	p = path[4] == '/' ? path + 5 : path + 4;
 	return p[0xd] == '/' || p[0xd] == '\0';
@@ -194,7 +195,7 @@ int checkSavedataSceSysAccess(const char *path)
 	const char *p;
 	int ret;
 
-	ret = strncmp(path, "ux0:data/savedata", 0x11);
+	ret = strncmp(path, savedataPath, 0x11);
 	if (ret == 0) {
 		if (rdrfpSavedataMountPoint.path[0] == '\0')
 			return ret;
