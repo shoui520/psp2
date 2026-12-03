@@ -116,11 +116,7 @@ extern int SceNpManager_80036A44(int reqId);
 extern int SceNpManager_7CE94530(int reqId, void *buf, SceSize *size);
 
 /* SceLibKernel open PSID */
-typedef struct SceKernelOpenPsId {
-	SceUInt8 id[16];
-} SceKernelOpenPsId;
-
-extern int sceKernelGetOpenPsId(SceKernelOpenPsId *id);
+#include <kernel/openpsid.h>
 
 typedef struct NpGriefAllocator {
 	void *(*allocFunc)(SceSize size);

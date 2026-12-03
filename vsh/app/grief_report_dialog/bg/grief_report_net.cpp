@@ -19,6 +19,7 @@ int SceNetCtl_229EAA64(int cid);
 int SceNetCtl_C33D7374(int code, SceNetCtlInfo *info);
 int sceNpInit(const void *optParam, void *unused);
 int sceNpTerm(void);
+int sceNpCheckCallback(void);
 int sceNpCommerce2Init(void);
 int sceNpCommerce2Term(int unused);
 }
@@ -194,4 +195,13 @@ void griefNetCommerceTerm(void)
 int griefNetIsCommerceInitialized(void)
 {
 	return s_commerceInitCount != 0;
+}
+
+int griefNetCheckCallback(void)
+{
+	if (s_httpInitCount > 0)
+		sceNetCtlCheckCallback();
+	if (s_npInitCount > 0)
+		return sceNpCheckCallback();
+	return 0;
 }

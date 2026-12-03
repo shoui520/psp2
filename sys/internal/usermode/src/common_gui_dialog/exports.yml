@@ -84,7 +84,7 @@ SceCommonGuiDialog:
         - SceCommonGuiDialog_7AEA192C: 0x7AEA192C
         - SceCommonGuiDialog_7D8FE85E: 0x7D8FE85E
         - SceCommonGuiDialog_7DEE4B63: 0x7DEE4B63
-        - SceCommonGuiDialog_82BB2D55: 0x82BB2D55
+        - _ZTV30CommonGuiDialogTemplateFactory: 0x82BB2D55
         - SceCommonGuiDialog_92752DE2: 0x92752DE2
         - SceCommonGuiDialog_95087497: 0x95087497
         - SceCommonGuiDialog_9FA4D765: 0x9FA4D765

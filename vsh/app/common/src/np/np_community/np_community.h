@@ -36,6 +36,10 @@ int npCommunityGetUserProfile(SceInt32 reqId, SceInt32 avatarSizeType, SceInt32 
 			      void *avatarData, SceSize avatarMaxSize, SceSize *avatarSize,
 			      void *panelData, SceSize panelMaxSize, SceSize *panelSize,
 			      void *option);
+int npCommunityGetUserProfileAvatar(SceInt32 reqId, SceInt32 avatarSizeType,
+				    const SceNpId *npId, struct NpLookupProfile *profile,
+				    void *avatarData, SceSize avatarMaxSize, SceSize *avatarSize,
+				    void *option);
 int npCommunityGetUserProfiles(SceInt32 reqId, SceInt32 avatarSizeType, SceInt32 panelSizeType,
 			       const SceNpId *npIds, SceUInt32 count,
 			       struct NpLookupProfile *profiles, SceInt32 *results);

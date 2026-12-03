@@ -80,6 +80,7 @@ int griefNetNpTerm(void);
 int griefNetCommerceInit(void);
 void griefNetCommerceTerm(void);
 int griefNetIsCommerceInitialized(void);
+int griefNetCheckCallback(void);
 
 /* bg_dialog_mgr.cpp */
 class BgDialogManager {

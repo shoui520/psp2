@@ -43,7 +43,7 @@
 #include <widget/w_plane.h>
 #include <widget/w_scene.h>
 #include <widget/w_text.h>
-#include "web_ui_plugin_internal.h"
+#include "popup_list_view.h"
 
 using namespace paf;
 using namespace paf::common;
@@ -178,6 +178,25 @@ public:
 	void *m_arg;
 };
 
+class PopupListFuncSelectCallback
+	: public PopupCallback2<int32_t, const PopupListItemData *> {
+public:
+	PopupListFuncSelectCallback(void (*fn)(int32_t, const PopupListItemData *, void *),
+				    void *arg)
+		: m_fn(fn), m_arg(arg)
+	{
+	}
+	virtual ~PopupListFuncSelectCallback() {}
+	virtual void Invoke(int32_t index, const PopupListItemData *item)
+	{
+		if (m_fn != NULL)
+			m_fn(index, item, m_arg);
+	}
+
+	void (*m_fn)(int32_t, const PopupListItemData *, void *);
+	void *m_arg;
+};
+
 void PopupListViewSetBindCallback(PopupListViewConfig *cfg,
 				  void (*fn)(Widget *, int32_t, void *),
 				  void *userdata)
@@ -185,6 +204,15 @@ void PopupListViewSetBindCallback(PopupListViewConfig *cfg,
 	if (cfg->customBindCb != NULL)
 		delete cfg->customBindCb;
 	cfg->customBindCb = new PopupListFuncBindCallback(fn, userdata);
+}
+
+void PopupListViewSetSelectCallback(PopupListViewConfig *cfg,
+				    void (*fn)(int32_t, const PopupListItemData *, void *),
+				    void *userdata)
+{
+	if (cfg->selectCb != NULL)
+		delete cfg->selectCb;
+	cfg->selectCb = new PopupListFuncSelectCallback(fn, userdata);
 }
 
 void PopupListViewSetCloseCallback(PopupListViewConfig *cfg,
@@ -196,9 +224,11 @@ void PopupListViewSetCloseCallback(PopupListViewConfig *cfg,
 	cfg->closeCb = new PopupListFuncCloseCallback(fn, userdata);
 }
 
+#ifndef POPUP_LIST_VIEW_INLINE_DTOR
 PopupListViewConfig::~PopupListViewConfig()
 {
 }
+#endif
 
 struct PopupAngleRule {
 	float maxAngle;
@@ -1724,6 +1754,11 @@ int32_t PopupListViewPush(const PopupListViewConfig &cfg, uint32_t depth, int32_
 
 	s_popupStack.push_back(inst);
 	return 0;
+}
+
+int32_t PopupListViewOpen(const PopupListViewConfig &cfg, uint32_t depth, int32_t parentItemIdx)
+{
+	return PopupListViewPush(cfg, depth, parentItemIdx);
 }
 
 void PopupListViewPopTo(int32_t depth)

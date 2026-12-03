@@ -131,3 +131,83 @@ done:
 	}
 	return ret;
 }
+
+int npCommunityGetUserProfileAvatar(SceInt32 reqId, SceInt32 avatarSizeType,
+				    const SceNpId *npId, NpLookupProfile *profile,
+				    void *avatarData, SceSize avatarMaxSize, SceSize *avatarSize,
+				    void *option)
+{
+	NpLookupTrans *trans = NULL;
+	int ret;
+
+	if (SceNpUtility_16954FFF() != 1) {
+		ret = SCE_NP_COMMUNITY_ERROR_NOT_INITIALIZED;
+	} else if (npId == NULL) {
+		ret = SCE_NP_COMMUNITY_ERROR_INSUFFICIENT_ARGUMENT;
+	} else if (option != NULL) {
+		ret = SCE_NP_COMMUNITY_ERROR_INVALID_ARGUMENT;
+	} else if (profile == NULL) {
+		ret = SCE_NP_COMMUNITY_ERROR_INSUFFICIENT_ARGUMENT;
+	} else {
+		if (avatarData != NULL) {
+			if (avatarSize == NULL) {
+				ret = SCE_NP_COMMUNITY_ERROR_INSUFFICIENT_ARGUMENT;
+				goto done;
+			}
+			switch ((SceUInt32)avatarSizeType) {
+			case 0:
+				if (avatarMaxSize < 0x32000) {
+					ret = SCE_NP_COMMUNITY_ERROR_INSUFFICIENT_ARGUMENT;
+					goto done;
+				}
+				break;
+			case 1:
+				if (avatarMaxSize < 0x19000) {
+					ret = SCE_NP_COMMUNITY_ERROR_INSUFFICIENT_ARGUMENT;
+					goto done;
+				}
+				break;
+			case 2:
+				if (avatarMaxSize < 0x2800) {
+					ret = SCE_NP_COMMUNITY_ERROR_INSUFFICIENT_ARGUMENT;
+					goto done;
+				}
+				break;
+			case 3:
+				if (avatarMaxSize < 0x2800) {
+					ret = SCE_NP_COMMUNITY_ERROR_INSUFFICIENT_ARGUMENT;
+					goto done;
+				}
+				break;
+			default:
+				ret = SCE_NP_COMMUNITY_ERROR_INVALID_TYPE;
+				goto done;
+			}
+		}
+
+		ret = SceNpUtility_25D26B6F(reqId, &trans);
+		if (ret >= 0) {
+			if (trans->operation != 0) {
+				ret = SCE_NP_COMMUNITY_ERROR_INVALID_TYPE;
+			} else {
+				trans->operation = NP_LOOKUP_OPERATION_PROFILE;
+				ret = SceNpUtility_7BC7E7F7(reqId, npId, avatarSizeType,
+							    3, profile);
+				if (ret >= 0 && avatarData != NULL && trans->aborted != 1) {
+					trans->data = NULL;
+					ret = SceNpUtility_08893FA1(
+						reqId, &profile->icon, avatarSize,
+						avatarMaxSize, avatarData, option);
+				}
+			}
+		}
+	}
+
+done:
+	if (trans != NULL) {
+		if (trans->aborted == 1)
+			ret = SCE_NP_COMMUNITY_ERROR_ABORTED;
+		SceNpUtility_31D3542E(trans);
+	}
+	return ret;
+}
