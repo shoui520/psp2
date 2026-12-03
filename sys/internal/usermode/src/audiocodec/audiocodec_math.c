@@ -118,15 +118,15 @@ float audioScalbnf(float x, int n)
 	if (k == 0xFF)
 		return x + x;
 	k = k + n;
-	if (k > 0xFE)
-		return kHuge * audioCopysignf(kHuge, x);
-	if (k > 0)
-		return setFloatWord((ix & (int32_t)0x807FFFFFU) | (k << 23));
 	if (k <= -25) {
 		if (n > 50000)
 			return kHuge * audioCopysignf(kHuge, x);
 		return kTiny * audioCopysignf(kTiny, x);
 	}
+	if (k > 0xFE)
+		return kHuge * audioCopysignf(kHuge, x);
+	if (k > 0)
+		return setFloatWord((ix & (int32_t)0x807FFFFFU) | (k << 23));
 	k += 25;
 	x = setFloatWord((ix & (int32_t)0x807FFFFFU) | (k << 23));
 	return x * kTwom25;
@@ -772,7 +772,8 @@ static const int32_t kTwoOverPi[198] = {
 	0x60, 0xE2, 0x7B, 0xC0, 0x8C, 0x6B,
 };
 
-int32_t audioRemPio2f(float x, float *y)
+__attribute__((noinline))
+float audioRemPio2f(float x, float *y)
 {
 	static const float invpio2 = 6.3661980629e-01f;
 	static const float pio2_1 = 1.5707855225e+00f;
@@ -787,7 +788,7 @@ int32_t audioRemPio2f(float x, float *y)
 	if (ix <= 0x3F490FD8) {
 		y[0] = x;
 		y[1] = 0.0f;
-		return 0;
+		return 0.0f;
 	}
 	if (ix < 0x4016CBE4) {
 		if (hx > 0) {
@@ -800,7 +801,7 @@ int32_t audioRemPio2f(float x, float *y)
 				y[0] = z - pio2_2t;
 				y[1] = (z - y[0]) - pio2_2t;
 			}
-			return 1;
+			return 1.0f;
 		}
 		float z = x + pio2_1;
 		if ((ix & 0xFFFFFFF0) != 0x3FC90FD0) {
@@ -811,7 +812,7 @@ int32_t audioRemPio2f(float x, float *y)
 			y[0] = z + pio2_2t;
 			y[1] = (z - y[0]) + pio2_2t;
 		}
-		return -1;
+		return -1.0f;
 	}
 	if (ix <= 0x43490F80) {
 		float t = fabsVal(x);
@@ -845,13 +846,13 @@ int32_t audioRemPio2f(float x, float *y)
 		if (hx < 0) {
 			y[0] = -y[0];
 			y[1] = -y[1];
-			return -n;
+			return (float)(-n);
 		}
-		return n;
+		return (float)n;
 	}
 	if (ix >= 0x7F800000) {
 		y[0] = y[1] = x - x;
-		return 0;
+		return 0.0f;
 	}
 	int32_t e0 = (ix >> 23) - 134;
 	float z = setFloatWord(ix - (e0 << 23));
@@ -868,9 +869,9 @@ int32_t audioRemPio2f(float x, float *y)
 	if (hx < 0) {
 		y[0] = -y[0];
 		y[1] = -y[1];
-		return -n;
+		return (float)(-n);
 	}
-	return n;
+	return (float)n;
 }
 
 float audioSinf(float x)
@@ -881,7 +882,7 @@ float audioSinf(float x)
 		return audioKernelSinf(x, 0.0f, 0);
 	if (ix >= 0x7F800000)
 		return x - x;
-	int32_t n = audioRemPio2f(x, y);
+	int32_t n = (int32_t)audioRemPio2f(x, y);
 	switch (n & 3) {
 	case 0:
 		return audioKernelSinf(y[0], y[1], 1);

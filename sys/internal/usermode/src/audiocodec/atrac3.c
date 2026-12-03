@@ -690,29 +690,22 @@ int32_t atrac3CheckNeedMem(uint32_t *work)
 
 int32_t atrac3Init(uint32_t *work)
 {
-	uint32_t mode = work[8];
+	int32_t mode = (int32_t)work[8];
 	Atrac3Ctx *ctx = (Atrac3Ctx *)(uintptr_t)work[1];
 	int32_t idx;
 
-	switch (mode) {
-	case 4U:
+	if (mode == 4)
 		idx = 0;
-		break;
-	case 6U:
+	else if (mode == 6)
 		idx = 1;
-		break;
-	case 11U:
+	else if (mode == 11)
 		idx = 2;
-		break;
-	case 14U:
+	else if (mode == 14)
 		idx = 3;
-		break;
-	case 15U:
+	else if (mode == 15)
 		idx = 4;
-		break;
-	default:
+	else
 		return AUDIOCODEC_ERROR_UNSUPPORTED;
-	}
 
 	uint32_t frameBytes = kAtrac3ModeTable[idx].frameBytes;
 	uint32_t channels = kAtrac3ModeTable[idx].channels;

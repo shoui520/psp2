@@ -806,11 +806,10 @@ int32_t aacInit(uint32_t *work)
 int32_t aacDecode(uint32_t *work)
 {
 	AacWork *w = (AacWork *)work[1];
-	const uint8_t *inBuf = (const uint8_t *)work[4];
 	AacInfo statusBuf;
 
-	if (aacPreparseFrame(inBuf, &w->dec) >= 0) {
-		if (aacDecodeFrame(inBuf, (uint8_t *)work[6], &w->dec) < 0) {
+	if (aacPreparseFrame((const uint8_t *)work[4], &w->dec) >= 0) {
+		if (aacDecodeFrame((const uint8_t *)work[4], (uint8_t *)work[6], &w->dec) < 0) {
 			work[0] = (uint32_t)w->dec.internalError;
 			aacResetCtx(&w->dec);
 		} else {
@@ -855,10 +854,10 @@ static AAC_NOINLINE int32_t aacResetCtx(AacDecCtx *dec)
 	aacInitWindows(core);
 	core->winTables[0] = core->sinWinLong;
 	core->winTables[1] = kAacKbdWinLong;
-	core->winTables[2] = core->sinWinShort;
-	core->winTables[3] = kAacKbdWinShort;
 	core->winTables[4] = core->transWinSin;
 	core->winTables[5] = core->transWinKbd;
+	core->winTables[2] = core->sinWinShort;
+	core->winTables[3] = kAacKbdWinShort;
 	core->crcReg = 0xFFFFu;
 
 	aacInitBuffers(core);
@@ -923,14 +922,35 @@ static AAC_NOINLINE int32_t aacSetConfig(const AacInfo *info, AacDecCtx *dec)
 
 static AAC_NOINLINE int32_t aacSetOutputMode(const AacInfo *info, AacDecCtx *dec)
 {
-	if (info->downmixMode > 2 || info->out3chMode > 1 || info->parseOnlyFlag > 1) {
+	uint8_t dm = info->downmixMode;
+	if (dm == 0) {
+		dec->downmixMode = 0;
+	} else if (dm == 1) {
+		dec->downmixMode = 1;
+	} else if (dm == 2) {
+		dec->downmixMode = 2;
+	} else {
 		dec->internalError = -4100;
 		return -110;
 	}
-	dec->downmixMode = info->downmixMode;
-	dec->out3chMode = info->out3chMode;
-	dec->parseOnlyFlag = info->parseOnlyFlag;
-	return 0;
+	if (info->out3chMode == 0) {
+		dec->out3chMode = 0;
+	} else if (info->out3chMode == 1) {
+		dec->out3chMode = 1;
+	} else {
+		dec->internalError = -4100;
+		return -110;
+	}
+	if (info->parseOnlyFlag == 0) {
+		dec->parseOnlyFlag = 0;
+		return 0;
+	}
+	if (info->parseOnlyFlag == 1) {
+		dec->parseOnlyFlag = 1;
+		return 0;
+	}
+	dec->internalError = -4100;
+	return -110;
 }
 
 static AAC_NOINLINE int32_t aacGetStatus(const AacDecCtx *dec, AacInfo *outInfo)
@@ -976,7 +996,8 @@ static AAC_NOINLINE uint32_t aacPreReadBits(AacPreBitReader *br, uint32_t nbits)
 static AAC_NOINLINE void aacPreSkipPceElems(AacPceElemList *list, int32_t hasCpeBit,
 					    AacPreBitReader *br)
 {
-	for (int32_t i = 0; i < list->count; i++) {
+	int32_t cnt = list->count;
+	for (int32_t i = 0; i < cnt; i++) {
 		list->isCpe[i] = hasCpeBit ? (int32_t)aacPreReadBits(br, 1u) : 0;
 		list->tag[i] = (int32_t)aacPreReadBits(br, 4u);
 	}
@@ -1264,32 +1285,31 @@ static AAC_NOINLINE uint32_t aacGetBits(uint8_t nbits, AacCore *core)
 
 static AAC_NOINLINE uint32_t aacPeek8Bits(const AacCore *core)
 {
-	uint32_t cache = core->br.cache;
-	uint32_t bits = (uint32_t)core->br.bitsLeft;
+	AacBitReader br = core->br;
+	uint32_t bits = (uint32_t)br.bitsLeft;
 	if (bits <= 7u)
-		return ((uint32_t)core->br.ptr[0] >> bits) | (cache >> 24);
-	return cache >> 24;
+		return ((uint32_t)br.ptr[0] >> bits) | (br.cache >> 24);
+	return br.cache >> 24;
 }
 
 static AAC_NOINLINE uint32_t aacPeek16Bits(const AacCore *core)
 {
-	uint32_t cache = core->br.cache;
-	uint32_t bits = (uint32_t)core->br.bitsLeft;
+	AacBitReader br = core->br;
+	uint32_t bits = (uint32_t)br.bitsLeft;
 	if (bits <= 15u) {
-		const uint8_t *p = core->br.ptr;
-		uint32_t next16 = ((uint32_t)p[0] << 8) | (uint32_t)p[1];
-		return (next16 >> bits) | (cache >> 16);
+		uint32_t next16 = ((uint32_t)br.ptr[0] << 8) | (uint32_t)br.ptr[1];
+		return (next16 >> bits) | (br.cache >> 16);
 	}
-	return cache >> 16;
+	return br.cache >> 16;
 }
 
 static AAC_NOINLINE uint32_t aacPeek19Bits(const AacCore *core)
 {
+	const uint8_t *p = core->br.ptr;
 	uint32_t cache = core->br.cache;
 	uint32_t bits = (uint32_t)core->br.bitsLeft;
 	if (bits > 18u)
 		return cache >> 13;
-	const uint8_t *p = core->br.ptr;
 	uint32_t next24 = ((uint32_t)p[0] << 16) | ((uint32_t)p[1] << 8) | (uint32_t)p[2];
 	return (next24 >> (bits + 5u)) | (cache >> 13);
 }
@@ -2014,7 +2034,8 @@ static AAC_NOINLINE int32_t aacCheckChanConfig(const AacChanMap *map, int32_t sa
 
 static AAC_NOINLINE void aacReadPceElems(AacPceElemList *list, int32_t hasCpeBit, AacCore *core)
 {
-	for (int32_t i = 0; i < list->count; i++) {
+	int32_t cnt = list->count;
+	for (int32_t i = 0; i < cnt; i++) {
 		list->isCpe[i] = hasCpeBit ? (int32_t)aacGetBits(1, core) : 0;
 		list->tag[i] = (int32_t)aacGetBits(4, core);
 	}
@@ -2280,50 +2301,65 @@ static AAC_NOINLINE int32_t aacValidateSbrConfig(AacCore *core)
 		return 0;
 	}
 
+	float ratio;
 	if (core->firstFrame != 0) {
 		int32_t sr = core->chanMap.sampleRate;
-		int32_t nCh = core->chanMap.numCh;
 		switch (core->chanMap.sbrLevel) {
 		case 2:
-			if (sr > 24000 || nCh > 2)
+			if (sr > 24000 || core->chanMap.numCh > 2)
 				return -5300;
+			ratio = (float)(2 - core->chanMap.sbrDownsample);
 			break;
 		case 3:
 			if (sr > 24000)
 				core->chanMap.sbrDownsample = 1;
-			if (nCh > 2)
+			if (core->chanMap.numCh > 2)
 				return -5300;
+			ratio = (float)(2 - core->chanMap.sbrDownsample);
 			break;
-		case 4:
+		case 4: {
+			int32_t nCh = core->chanMap.numCh;
 			if (nCh <= 2) {
 				if (sr > 48000)
 					return -5300;
 				if (sr > 24000) {
 					core->chanMap.sbrDownsample = 1;
-					core->chanMap.sbrRateRatio = 1.0f;
-					if (core->outSamplesPerFrame != 1024)
-						core->outSamplesPerFrame = 1024;
-					return 0;
+					ratio = 1.0f;
+				} else {
+					ratio = (float)(2 - core->chanMap.sbrDownsample);
 				}
 			} else {
-				if (sr > 24000 || nCh > 6 || (nCh == 6 && core->chanMap.numLfe == 0))
+				/* Original checks chanMap.slots[LFE_CH].active (offset 60008 = winInfoTbl[0] in 3-ch build) */
+				if (sr > 24000 || nCh > 6 || (nCh == 6 && core->winInfoTbl[0] == NULL))
 					return -5300;
+				ratio = (float)(2 - core->chanMap.sbrDownsample);
 			}
 			break;
-		case 5:
-			if (sr > 48000 || nCh > 6 || (nCh == 6 && core->chanMap.numLfe == 0))
+		}
+		case 5: {
+			if (sr > 48000)
 				return -5300;
+			int32_t nCh = core->chanMap.numCh;
+			if (nCh > 6 || (nCh == 6 && core->winInfoTbl[0] == NULL))
+				return -5300;
+			ratio = (float)(2 - core->chanMap.sbrDownsample);
 			break;
+		}
 		default:
 			return -5300;
 		}
+	} else {
+		ratio = (float)(2 - core->chanMap.sbrDownsample);
 	}
 
-	float ratio = (float)(2 - core->chanMap.sbrDownsample);
 	core->chanMap.sbrRateRatio = ratio;
-	int32_t targetSamples = (ratio == 2.0f) ? 2048 : 1024;
-	if (core->outSamplesPerFrame != targetSamples)
-		core->outSamplesPerFrame = targetSamples;
+	if (ratio != 2.0f) {
+		if (core->outSamplesPerFrame != 1024)
+			core->outSamplesPerFrame = 1024;
+		return 0;
+	}
+	if (core->outSamplesPerFrame != 2048)
+		core->outSamplesPerFrame = 2048;
 	return 0;
 }
 
@@ -3375,13 +3411,11 @@ static AAC_NOINLINE void aacUnpackHuffIdx(int32_t *dst, int32_t idx, const AacHu
 
 static AAC_NOINLINE void aacApplyHuffSigns(int32_t *vals, uint32_t count, AacCore *core)
 {
-	while (count != 0u) {
-		int32_t v = *vals++;
-		if (v != 0) {
+	for (uint32_t i = 0; i < count; i++) {
+		if (vals[i] != 0) {
 			if (aacGetBits(1, core) != 0u)
-				*(vals - 1) = -v;
+				vals[i] = -vals[i];
 		}
-		count--;
 	}
 }
 
@@ -3399,9 +3433,11 @@ static AAC_NOINLINE int32_t aacReadEscapeVal(int32_t val, AacCore *core)
 	}
 
 	int32_t n = 4;
+	uint8_t eof;
 	for (;;) {
 		uint32_t b = aacGetBits(1, core);
-		if (core->br.eof == 1)
+		eof = core->br.eof;
+		if (eof == 1)
 			return 0;
 		if (b == 0u)
 			break;
@@ -3409,19 +3445,23 @@ static AAC_NOINLINE int32_t aacReadEscapeVal(int32_t val, AacCore *core)
 	}
 
 	int32_t mag;
-	if (n > 30) {
-		mag = 0x7FFFFFFF;
-	} else if (n >= 17) {
-		uint32_t hi = aacGetBits(n - 16, core) << 16;
-		uint32_t lo = aacGetBits(16, core);
-		mag = (int32_t)(hi | lo) + (1 << n);
+	if (n <= 30) {
+		if (n >= 17 && n <= 30) {
+			uint32_t hi = aacGetBits((uint8_t)(n - 16), core) << 16;
+			uint32_t lo = aacGetBits(16, core);
+			eof = core->br.eof;
+			mag = (int32_t)(hi | lo) + (1 << n);
+		} else {
+			mag = (int32_t)aacGetBits((uint8_t)n, core) + (1 << n);
+			eof = core->br.eof;
+		}
 	} else {
-		mag = (int32_t)aacGetBits(n, core) + (1 << n);
+		mag = 0x7FFFFFFF;
 	}
 
 	if (neg != 0)
 		mag = -mag;
-	return (core->br.eof == 1) ? 0 : mag;
+	return (eof == 1) ? 0 : mag;
 }
 
 static AAC_NOINLINE void aacReadWindowGrouping(const AacWindowInfo *win, uint8_t *groupEnd,
@@ -4239,8 +4279,7 @@ static AAC_NOINLINE void aacApplyMsStereo(const AacWindowInfo *win, const uint8_
 static AAC_NOINLINE int32_t aacResolveMsIsPns(const AacWindowInfo *win, const uint8_t *groupEnd,
 					      uint8_t *msUsed, uint8_t *sfbCb, uint8_t msMaskPresent)
 {
-	int32_t nWin = win->numWin;
-	if (nWin <= 0)
+	if (win->numWin <= 0)
 		return 0;
 
 	int32_t w = 0;
@@ -4267,12 +4306,13 @@ static AAC_NOINLINE int32_t aacResolveMsIsPns(const AacWindowInfo *win, const ui
 				}
 			}
 		}
+		nSfb = win->numSfb[w];
 		mPtr += nSfb;
 		cbPtr += nSfb;
 		if (gPtr == &groupEnd[8])
 			return -2700;
 		w = *gPtr++;
-		if (w >= nWin)
+		if (w >= win->numWin)
 			return 0;
 	}
 }
@@ -5212,11 +5252,14 @@ static AAC_NOINLINE int32_t sbrReadSinusoidal(AacCore *core, const uint8_t *nHig
 {
 	if (*nHighPtr > 64u)
 		return -8000;
-	for (int32_t k = 0; k < (int32_t)*nHighPtr; k++) {
-		ch->addHarmonic[k] = (uint8_t)aacGetBits(1, core);
+	if (*nHighPtr == 0u)
+		return 0;
+	int32_t k = 0;
+	do {
+		ch->addHarmonic[k++] = (uint8_t)aacGetBits(1, core);
 		if (core->br.eof == 1)
 			return -10000;
-	}
+	} while (k < (int32_t)*nHighPtr);
 	return 0;
 }
 
@@ -5811,9 +5854,11 @@ static AAC_NOINLINE int32_t sbrCalcDerivedFreqTable(AacCore *core, SbrElement *e
 	for (uint32_t i = 0; i <= nHigh; i++)
 		elem->fTable[1][i] = elem->fMaster[xover + (int32_t)i];
 
-	elem->kx = elem->fTable[1][0];
-	elem->fTable[0][0] = elem->fTable[1][0];
-	elem->mBand = (uint8_t)(elem->fTable[1][nHigh] - elem->fTable[1][0]);
+	uint8_t k0 = elem->fTable[1][0];
+	uint8_t k2 = elem->fTable[1][nHigh];
+	elem->kx = k0;
+	elem->fTable[0][0] = k0;
+	elem->mBand = (uint8_t)(k2 - k0);
 
 	if (nLow > 31u)
 		return -5800;
@@ -5834,18 +5879,15 @@ static AAC_NOINLINE int32_t sbrCalcNoiseFreqTable(AacCore *core, SbrElement *ele
 	if (elem->kx == 0)
 		return -5900;
 
-	int32_t nq = (int32_t)(((float)elem->noiseBands *
-				audioLogf((float)elem->k2 / (float)elem->kx)) /
-			       audioLogf(2.0f) + 0.5f);
+	float logRatio = audioLogf((float)elem->k2 / (float)elem->kx);
+	int32_t nq = (int32_t)(((float)elem->noiseBands * logRatio) / audioLogf(2.0f) + 0.5f);
 	if (nq <= 0) {
-		nq = 1;
 		ch->nq = 1;
 	} else {
-		nq = (uint8_t)nq;
 		ch->nq = (uint8_t)nq;
 		if ((uint8_t)nq > 5u)
 			return -5900;
-		if (nq == 0)
+		if ((uint8_t)nq == 0)
 			return 0;
 	}
 

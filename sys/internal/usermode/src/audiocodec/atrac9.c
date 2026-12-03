@@ -1200,7 +1200,7 @@ int32_t atrac9Init(uint32_t *work)
 		return AUDIOCODEC_ERROR_INVALID_ARG;
 
 	Atrac9Ctx *ctx = (Atrac9Ctx *)(uintptr_t)((rawMem + 63U) & ~63U);
-	uint32_t sampleRateIdx, channelCfgIdx, frameBytes, reservedBit, superframeIdx;
+	uint32_t sampleRateIdx, channelCfgIdx, frameBytes, superframeIdx, reservedBit;
 	ctx->errCode = 0;
 
 	int32_t ret = atrac9ParseConfig(ctx, (const uint8_t *)&work[8], &sampleRateIdx,

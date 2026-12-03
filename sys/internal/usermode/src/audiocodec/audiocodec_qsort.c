@@ -8,14 +8,14 @@ static __attribute__((noinline)) void
 swapfunc(char *a, char *b, size_t n, int swaptype)
 {
 	if (swaptype <= 1) {
-		size_t i = n / sizeof(long);
+		int i = (int)(n / sizeof(long));
 		long *pi = (long *)a;
 		long *pj = (long *)b;
 		do {
 			long t = *pi;
 			*pi++ = *pj;
 			*pj++ = t;
-		} while ((int)--i > 0);
+		} while (i-- > 1);
 	} else {
 		int i = 0;
 		do {

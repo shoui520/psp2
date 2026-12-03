@@ -201,16 +201,14 @@ AT3P_HELPER int32_t atrac3pGetBits(int32_t nbits, const uint8_t *buf, int32_t *b
 	int32_t pos = *bitPos;
 	if (pos <= 0x4000) {
 		int32_t bytePos = pos >> 3;
-		uint32_t word = ((uint32_t)buf[bytePos] << 16)
-			      | ((uint32_t)buf[bytePos + 1] << 8)
+		uint32_t word = ((((uint32_t)buf[bytePos] << 8) | (uint32_t)buf[bytePos + 1]) << 8)
 			      | (uint32_t)buf[bytePos + 2];
-		*outVal = (int32_t)((word << (pos & 7)) & 0xFFFFFFu) >> (24 - nbits);
+		*outVal = ((int32_t)((word << (pos & 7)) & 0xFFFFFFu)) >> (24 - nbits);
 	} else {
 		*outVal = 0;
 	}
-	pos += nbits;
-	*bitPos = pos;
-	return pos;
+	*bitPos += nbits;
+	return *bitPos;
 }
 
 AT3P_HELPER int32_t atrac3pParseFrameHeaderBits(int32_t *sampleRate, int32_t *chanConfig,
@@ -264,8 +262,8 @@ AT3P_HELPER int32_t atrac3pParseEa3Header(Atrac3pDecoder *dec, const uint8_t *in
 					  uint16_t *outHdr, uint32_t *outTag)
 {
 	if ((((uint32_t)inBuf[0] << 8) | inBuf[1]) == 0x0FD0u) {
-		*outHdr = *(const uint16_t *)(inBuf + 2);
-		*outTag = *(const uint32_t *)(inBuf + 4);
+		__builtin_memcpy(outHdr, inBuf + 2, 2);
+		__builtin_memcpy(outTag, inBuf + 4, 4);
 		return 0;
 	}
 	dec->errorCode = 529;
@@ -298,7 +296,12 @@ AT3P_HELPER int32_t atrac3pCalcBitrate(const Atrac3pDecoder *dec, int32_t *outBi
 	if (sr != 48000 && sr != 44100)
 		return AT3P_ERR_FAIL;
 
-	if ((sr == 48000 && fb == 176) || (sr == 44100 && fb == 192)) {
+	if (sr == 48000) {
+		if (fb == 176) {
+			*outBitrate = 32;
+			return 0;
+		}
+	} else if (sr == 44100 && fb == 192) {
 		*outBitrate = 32;
 		return 0;
 	}
@@ -325,7 +328,7 @@ AT3P_HELPER int32_t atrac3pGetUnitChannelCount(Atrac3pDecoder *dec, int32_t unit
 AT3P_HELPER int32_t atrac3pGetTotalChannels(Atrac3pDecoder *dec, int32_t *outTotal)
 {
 	int32_t i = 0;
-	int32_t ch = 0;
+	int32_t ch;
 
 	*outTotal = 0;
 	while (i < dec->numUnits) {
@@ -481,8 +484,8 @@ AT3P_HELPER int32_t atrac3pGetVlc(const Atrac3pVlcDesc *vlc, const uint8_t *buf,
 	return sym;
 }
 
-AT3P_HELPER int32_t atrac3pDecodeBandFlags(Atrac3pBandFlags *flags, const uint8_t *buf,
-					   int32_t *bitPos, int32_t numBands)
+AT3P_HELPER void atrac3pDecodeBandFlags(Atrac3pBandFlags *flags, const uint8_t *buf,
+					int32_t *bitPos, int32_t numBands)
 {
 	int32_t i;
 
@@ -503,11 +506,10 @@ AT3P_HELPER int32_t atrac3pDecodeBandFlags(Atrac3pBandFlags *flags, const uint8_
 		for (i = 0; i < numBands; i++)
 			flags->val[i] = 0;
 	}
-	return 0;
 }
 
-AT3P_HELPER int32_t atrac3pBuildCtMask(const int32_t *wlCur, const int32_t *wlRef,
-				       int32_t chNum, int32_t numQus, int32_t *dst)
+AT3P_HELPER void atrac3pBuildCtMask(const int32_t *wlCur, const int32_t *wlRef,
+				    int32_t chNum, int32_t numQus, int32_t *dst)
 {
 	int32_t i;
 
@@ -525,7 +527,6 @@ AT3P_HELPER int32_t atrac3pBuildCtMask(const int32_t *wlCur, const int32_t *wlRe
 				dst[i] = 1;
 		}
 	}
-	return 0;
 }
 
 AT3P_HELPER void atrac3pCountUsedQus(const int32_t *wl0, const int32_t *wl1,
@@ -664,23 +665,23 @@ AT3P_HELPER void atrac3pReadWlTailParams(Atrac3pChannel *ch, const uint8_t *buf,
 AT3P_HELPER void atrac3pDecodeWlTail(Atrac3pChannel *ch, const uint8_t *buf, int32_t *bitPos)
 {
 	int32_t i;
-	int32_t numQus = ch->unitCtx->numQus;
 
 	switch (ch->wlTailMode) {
 	case 1:
-		for (i = ch->wlCodedQus; i < numQus; i++)
+		for (i = ch->wlCodedQus; i < ch->unitCtx->numQus; i++)
 			ch->u.s.quWordlen[i] = 0;
 		break;
 	case 2:
 		if (ch->chNum != 0) {
-			for (i = ch->wlCodedQus; i < numQus; i++)
+			for (i = ch->wlCodedQus; i < ch->unitCtx->numQus; i++)
 				atrac3pGetBits(1, buf, bitPos, &ch->u.s.quWordlen[i]);
 		} else {
-			for (i = ch->wlCodedQus; i < numQus; i++)
+			for (i = ch->wlCodedQus; i < ch->unitCtx->numQus; i++)
 				ch->u.s.quWordlen[i] = 1;
 		}
 		break;
 	case 3: {
+		int32_t numQus = ch->unitCtx->numQus;
 		int32_t start = ch->wlCodedQus;
 		int32_t split = (ch->chNum != 0) ? (start + ch->wlTailRun) : (numQus - ch->wlTailRun);
 		for (i = start; i < split; i++)
@@ -717,9 +718,11 @@ AT3P_HELPER void atrac3pDecodeWlHuff(Atrac3pChannel *ch, const uint8_t *buf, int
 
 	if (ch->wlWeightIdx != 0) {
 		int32_t numQus = ch->unitCtx->numQus;
-		const uint8_t *w = kAt3pWlWeights[3 * ch->chNum + (ch->wlWeightIdx - 1)];
-		for (i = 0; i < numQus; i++)
-			ch->u.s.quWordlen[i] += (int8_t)w[i];
+		if (numQus > 0) {
+			const uint8_t *w = kAt3pWlWeights[3 * ch->chNum + (ch->wlWeightIdx - 1)];
+			for (i = 0; i < numQus; i++)
+				ch->u.s.quWordlen[i] += (int8_t)w[i];
+		}
 	}
 }
 
@@ -924,9 +927,10 @@ AT3P_HELPER int32_t atrac3pDecodeScalefactors(Atrac3pChannel *chs, const uint8_t
 	if (chs[0].unitCtx->numCodedQus > 0) {
 		for (c = 0; c < numCh; c++) {
 			Atrac3pChannel *ch = &chs[c];
-			int32_t numCoded = ch->unitCtx->numCodedQus;
+			int32_t numCoded;
 
 			atrac3pGetBits(2, buf, bitPos, &ch->sfMode);
+			numCoded = ch->unitCtx->numCodedQus;
 			if (ch->chNum != 0) {
 				switch (ch->sfMode) {
 				case 0:
@@ -1180,7 +1184,6 @@ AT3P_HELPER void atrac3pDecodeCtMode2(Atrac3pChannel *ch, const uint8_t *buf, in
 AT3P_HELPER int32_t atrac3pDecodeCodeTable(Atrac3pChannel *chs, const uint8_t *buf,
 					   int32_t *bitPos, int32_t numCh)
 {
-	Atrac3pChannelUnitCtx *ctx = chs[0].unitCtx;
 	int32_t c, i;
 	int32_t ret = 1;
 	int32_t maxVal;
@@ -1188,6 +1191,7 @@ AT3P_HELPER int32_t atrac3pDecodeCodeTable(Atrac3pChannel *chs, const uint8_t *b
 	for (c = 0; c < numCh; c++)
 		sceClibMemset(chs[c].u.s.quCodeTable, 0, sizeof(chs[c].u.s.quCodeTable));
 
+	Atrac3pChannelUnitCtx *ctx = chs[0].unitCtx;
 	if (ctx->numCodedQus <= 0)
 		return 1;
 
@@ -1480,9 +1484,11 @@ AT3P_HELPER int32_t atrac3pDecodeSpectrum(Atrac3pChannel *chs, const uint8_t *bu
 				}
 			}
 			if (numCoded > 2) {
-				int32_t nGroups = kAt3pWlToCbGroup[ctx->usedSubbands - 1];
-				for (i = 0; i <= nGroups; i++)
+				i = 0;
+				do {
 					atrac3pGetBits(4, buf, bitPos, &ch->powerComp[i]);
+					i++;
+				} while (i <= kAt3pWlToCbGroup[ctx->usedSubbands - 1]);
 			}
 		}
 	}
@@ -1514,7 +1520,7 @@ AT3P_HELPER void atrac3pReadGainLoc(Atrac3pGainBand *band, const uint8_t *buf,
 		atrac3pGetBits(5, buf, bitPos, &band->locCode[0]);
 	} else {
 		int32_t prev = band->locCode[ptIdx - 1];
-		int32_t tmp = 0;
+		int32_t tmp;
 		if (prev <= 14) {
 			atrac3pGetBits(5, buf, bitPos, &band->locCode[ptIdx]);
 		} else if (prev <= 22) {
@@ -1565,7 +1571,8 @@ AT3P_HELPER void atrac3pDecodeGainLocHuff(Atrac3pGainBand *band, const uint8_t *
 	for (p = 1; p < band->numPoints; p++) {
 		const Atrac3pVlcDesc *vlc = (band->levCode[p] - band->levCode[p - 1] <= 0)
 			? &kAt3pVlcGainLev0 : &kAt3pVlcGainLev2;
-		band->locCode[p] = band->locCode[p - 1] + atrac3pGetVlc(vlc, buf, bitPos);
+		int32_t delta = atrac3pGetVlc(vlc, buf, bitPos);
+		band->locCode[p] = delta + band->locCode[p - 1];
 	}
 }
 
@@ -1924,11 +1931,12 @@ AT3P_HELPER int32_t atrac3pDecodeGainControl(Atrac3pChannel *chs, const uint8_t 
 AT3P_HELPER void atrac3pDecodeGhaEnvelope(Atrac3pChannel *ch, const uint8_t *buf, int32_t *bitPos)
 {
 	Atrac3pWavesData *wd = ch->wavesInfo;
+	Atrac3pWaveBand *bands = wd->bands;
 	int32_t b;
 
 	for (b = 0; b < wd->header->numToneBands; b++) {
 		if (ch->ghaBandActive[b] != 0) {
-			Atrac3pWaveBand *band = &wd->bands[b];
+			Atrac3pWaveBand *band = &bands[b];
 			atrac3pGetBits(1, buf, bitPos, &band->hasStartPoint);
 			if (band->hasStartPoint != 0)
 				atrac3pGetBits(5, buf, bitPos, &band->startPoint);
@@ -1939,6 +1947,7 @@ AT3P_HELPER void atrac3pDecodeGhaEnvelope(Atrac3pChannel *ch, const uint8_t *buf
 				atrac3pGetBits(5, buf, bitPos, &band->stopPoint);
 			else
 				band->stopPoint = 32;
+			wd = ch->wavesInfo;
 		}
 	}
 }
@@ -2533,10 +2542,9 @@ AT3P_HELPER void atrac3pReconstructSpectrum(Atrac3pChannel *chs, float **specOut
 		for (i = 0; i < ctx->usedSubbands; i++) {
 			if (ctx->swapChannels.val[i] == 1) {
 				float *p0 = &specOut[0][128 * i];
-				float *p1 = &specOut[1][128 * i];
 				sceClibMemcpy_safe(swapTmp, p0, sizeof(swapTmp));
-				sceClibMemcpy_safe(p0, p1, sizeof(swapTmp));
-				sceClibMemcpy_safe(p1, swapTmp, sizeof(swapTmp));
+				sceClibMemcpy_safe(p0, &specOut[1][128 * i], sizeof(swapTmp));
+				sceClibMemcpy_safe(&specOut[1][128 * i], swapTmp, sizeof(swapTmp));
 			}
 			if (ctx->negateCoeffs.val[i] == 1) {
 				int32_t qu;

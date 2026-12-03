@@ -165,7 +165,7 @@ mp3InitConfigMagic(Mp3Config *cfg)
 {
 	cfg->magic0 = MP3_MAGIC_0;
 	cfg->magic1 = MP3_MAGIC_1;
-	return cfg->magic1;
+	return ((volatile const Mp3Config *)cfg)->magic1;
 }
 
 static __attribute__((noinline, noclone)) int32_t
@@ -195,7 +195,18 @@ mp3ResetState(Mp3Decoder *dec)
 	dec->st.frameParams.channels = 0;
 	dec->st.frameParams.jsBound = 0;
 	dec->st.frameParams.sblimit = 0;
-	sceClibMemset(&dec->st.header, 0, sizeof(Mp3Header));
+	dec->st.header.version = 0;
+	dec->st.header.layer = 0;
+	dec->st.header.errorProtection = 0;
+	dec->st.header.bitrateIdx = 0;
+	dec->st.header.sampleRateIdx = 0;
+	dec->st.header.padding = 0;
+	dec->st.header.privateExt = 0;
+	dec->st.header.mode = 0;
+	dec->st.header.modeExt = 0;
+	dec->st.header.copyright = 0;
+	dec->st.header.original = 0;
+	dec->st.header.emphasis = 0;
 	return 0;
 }
 
@@ -274,14 +285,19 @@ mp3FindSyncWord(Mp3BitStream *bs, int32_t maxSearchBytes, Mp3State *st)
 	int32_t startBitPos = bs->bitPos;
 	int32_t failPt = st->debugFailPoint;
 
+	int32_t alignBits = 0;
 	if (failPt == 100) {
 		st->frameBytes = 0;
 		st->resWriteIdx = 0;
 		st->resBitsLeft = 0;
-		mp3StreamReadBits(bs, 7, st);
-		startBitPos = bs->bitPos;
-	} else if ((startBitPos % 8) != 0) {
-		mp3StreamReadBits(bs, 8 - (startBitPos % 8), st);
+		alignBits = 7;
+	} else {
+		int32_t rem = startBitPos % 8;
+		if (rem != 0)
+			alignBits = 8 - rem;
+	}
+	if (alignBits != 0) {
+		mp3StreamReadBits(bs, alignBits, st);
 		startBitPos = bs->bitPos;
 	}
 
@@ -324,13 +340,14 @@ mp3ResGetBitPos(Mp3State *st)
 static __attribute__((noinline, noclone)) uint32_t
 mp3ResPeekBits(int32_t numBits, Mp3State *st)
 {
-	if (st->mainBufErr != 0)
+	int32_t err = st->mainBufErr;
+	uint32_t bitsLeft = st->resBitsLeft;
+	uint32_t readIdx = st->resReadIdx;
+	if (err != 0)
 		return 0;
 	if (numBits <= 0)
 		return 0;
 
-	uint32_t bitsLeft = st->resBitsLeft;
-	uint32_t readIdx = st->resReadIdx;
 	uint32_t acc = 0;
 
 	for (;;) {
@@ -461,12 +478,11 @@ mp3ResPushByte(uint32_t byteVal, Mp3State *st)
 static __attribute__((noinline, noclone)) void
 mp3ResRewindBits(int32_t numBits, Mp3State *st)
 {
-	uint32_t newBitsLeft = (uint32_t)numBits + st->resBitsLeft;
 	st->resBitPos -= (uint32_t)numBits;
-	st->resBitsLeft = newBitsLeft;
-	if (newBitsLeft > 7U) {
-		st->resBitsLeft = newBitsLeft & 7U;
-		st->resReadIdx = st->resReadIdx - 1U - ((newBitsLeft - 8U) >> 3);
+	st->resBitsLeft += (uint32_t)numBits;
+	while (st->resBitsLeft > 7U) {
+		st->resBitsLeft -= 8U;
+		st->resReadIdx--;
 	}
 }
 
@@ -500,8 +516,9 @@ static __attribute__((noinline, noclone)) int32_t
 mp3InitFrameParams(Mp3FrameParams *fp)
 {
 	Mp3Header *hdr = fp->hdr;
+	int32_t mode = hdr->mode;
 	fp->sblimit = 32;
-	fp->channels = (hdr->mode == 3) ? 1 : 2;
+	fp->channels = (mode == 3) ? 1 : 2;
 	if (hdr->mode == 1) {
 		uint32_t ext = (uint32_t)hdr->modeExt;
 		uint32_t lay = (uint32_t)(hdr->layer - 1);
@@ -524,7 +541,7 @@ static __attribute__((noinline, noclone)) uint32_t
 mp3CalcFrameBytes(const Mp3FrameParams *fp)
 {
 	const Mp3Header *hdr = fp->hdr;
-	int32_t isMpeg2 = (hdr->version != 1);
+	int32_t isMpeg2 = (hdr->version == 0 || hdr->version == 2);
 	uint32_t bytes = (uint32_t)((float)(144U * kMp3BitrateKbps[hdr->version][2][hdr->bitrateIdx]) /
 				    kMp3SampleRatesKhz[4 * hdr->version + hdr->sampleRateIdx]);
 	if (isMpeg2)
@@ -541,7 +558,10 @@ mp3ParseFrameHeader(Mp3BitStream *bs, Mp3FrameParams *fp, int32_t isMpeg25, Mp3S
 
 	mp3CheckDebugFail(st, 200);
 	int32_t idBit = mp3StreamReadBit(bs, st);
-	hdr->version = (isMpeg25 != 0) ? 2 : idBit;
+	if (isMpeg25 != 0)
+		hdr->version = 2;
+	else
+		hdr->version = idBit;
 
 	mp3CheckDebugFail(st, 201);
 	hdr->layer = 4 - mp3StreamReadBits(bs, 2, st);
@@ -596,7 +616,7 @@ mp3CalcMainDataBytes(const Mp3Header *hdr, int32_t channels)
 		(int32_t)((float)(144U * kMp3BitrateKbps[hdr->version][2][hdr->bitrateIdx]) /
 			  kMp3SampleRatesKhz[4 * hdr->version + hdr->sampleRateIdx]);
 	int32_t dataBytes;
-	if (hdr->version == 1) {
+	if (hdr->version != 0 && hdr->version != 2) {
 		dataBytes = (channels == 1) ? (frameBytes - 17) : (frameBytes - 32);
 	} else {
 		frameBytes /= 2;
@@ -624,7 +644,7 @@ mp3ComputeSideInfoCrc(const Mp3FrameParams *fp, const Mp3SideInfo *si, uint32_t 
 	mp3CrcUpdate((uint32_t)hdr->original, 1, crc);
 	mp3CrcUpdate((uint32_t)hdr->emphasis, 2, crc);
 
-	if (hdr->version == 1) {
+	if (hdr->version != 0 && hdr->version != 2) {
 		mp3CrcUpdate((uint32_t)si->mainDataBegin, 9, crc);
 		mp3CrcUpdate((uint32_t)si->privateBits, (channels == 1) ? 5 : 3, crc);
 		for (int32_t ch = 0; ch < channels; ++ch) {
@@ -691,7 +711,7 @@ mp3ReadSideInfo(Mp3BitStream *bs, Mp3SideInfo *si, const Mp3FrameParams *fp, Mp3
 {
 	int32_t channels = fp->channels;
 
-	if (fp->hdr->version != 1) {
+	if (fp->hdr->version == 0 || fp->hdr->version == 2) {
 		mp3CheckDebugFail(st, 231);
 		si->mainDataBegin = mp3StreamReadBits(bs, 8, st);
 		if (channels == 1) {
@@ -1488,7 +1508,7 @@ mp3ProcessStereo(const Mp3ScaleFactors *sf, const Mp3GranuleInfo *gi, Mp3State *
 	int32_t isStereo = (st->frameParams.channels == 2);
 	int32_t msStereo = (hdr->mode == 1) && ((hdr->modeExt & 2) != 0);
 	int32_t iStereo = (hdr->mode == 1) && ((hdr->modeExt & 1) != 0);
-	int32_t isMpeg2 = (hdr->version != 1);
+	int32_t isMpeg2 = (hdr->version == 0 || hdr->version == 2);
 	int32_t sfIdx = 3 * hdr->version + hdr->sampleRateIdx;
 	const uint16_t *longBands = &kMp3SfBandIndex[sfIdx][0];
 	const uint16_t *shortBands = &kMp3SfBandIndex[sfIdx][23];
@@ -1742,11 +1762,12 @@ mp3ImdctSubband(int32_t sb, int32_t ch, const Mp3GranuleInfo *gi, Mp3State *st)
 static __attribute__((noinline, noclone)) void
 mp3ImdctZeroSubband(int32_t sb, int32_t ch, Mp3State *st)
 {
-	float *dst = st->hybridOut[sb];
 	float *prev = st->imdctPrev[ch][sb];
-	for (int32_t i = 0; i < 18; ++i) {
-		dst[i] = prev[i];
-		prev[i] = 0.0f;
+	float *end = prev + 18;
+	float *dst = st->hybridOut[sb];
+	while (prev < end) {
+		*dst++ = *prev;
+		*prev++ = 0.0f;
 	}
 }
 
@@ -2035,11 +2056,13 @@ mp3DecodeLayer3(int32_t numGranules, uint8_t **outBufPtr, Mp3Decoder *dec, uint3
 	int32_t pcmBytes = 0;
 	uint32_t calcCrc = 0;
 	int32_t channels = st->frameParams.channels;
-	int32_t hasCrc = st->header.errorProtection;
+	int32_t hasCrc = st->frameParams.hdr->errorProtection;
 
 	sceClibMemset(sf, 0, sizeof(sf));
 	sceClibMemset(&si, 0, sizeof(si));
-	st->samplesPerFrame = (st->header.version == 1) ? 1152 : 576;
+	st->samplesPerFrame =
+		(st->frameParams.hdr->version != 0 && st->frameParams.hdr->version != 2) ? 1152
+											: 576;
 
 	int32_t err = mp3ReadSideInfo(&st->inStream, &si, &st->frameParams, st);
 	if (err != 0) {
@@ -2113,7 +2136,7 @@ mp3DecodeLayer3(int32_t numGranules, uint8_t **outBufPtr, Mp3Decoder *dec, uint3
 	for (int32_t gr = 0; gr < numGranules; ++gr) {
 		for (int32_t ch = 0; ch < channels; ++ch) {
 			uint32_t part2Start = mp3ResGetBitPos(st);
-			if (st->header.version == 1)
+			if (st->header.version != 0 && st->header.version != 2)
 				err = mp3ReadScaleFactorsMpeg1(sf, &si, gr, ch, st);
 			else
 				err = mp3ReadScaleFactorsMpeg2(sf, &si, gr, ch, st);
@@ -2236,7 +2259,7 @@ mp3DecodeFrameInternal(const uint8_t *inBuf, uint8_t *outBuf, Mp3Decoder *dec)
 		return -104;
 	}
 
-	int32_t numGranules = (st->header.version == 1) ? 2 : 1;
+	int32_t numGranules = (st->header.version != 0 && st->header.version != 2) ? 2 : 1;
 	if (st->header.errorProtection != 0) {
 		mp3CheckDebugFail(st, 400);
 		mp3ReadCrc16(&st->inStream, &crc16, st);
@@ -2292,26 +2315,44 @@ mp3ApplyOutputConfig(const Mp3Config *cfg, Mp3Decoder *dec)
 {
 	switch (cfg->outFmt) {
 	case 0:
+		dec->outputFormat = 0;
+		break;
 	case 1:
+		dec->outputFormat = 1;
+		break;
 	case 2:
+		dec->outputFormat = 2;
+		break;
 	case 3:
+		dec->outputFormat = 3;
+		break;
 	case 4:
+		dec->outputFormat = 4;
+		break;
 	case 5:
-		dec->outputFormat = cfg->outFmt;
-		dec->syncSearchBytes = 0;
-		dec->allowMpeg25 = (cfg->allowMpeg25 == 1U) ? 1 : 0;
-		return 0;
+		dec->outputFormat = 5;
+		break;
 	default:
 		dec->lastError = -1300;
 		return -104;
 	}
+	dec->syncSearchBytes = 0;
+	dec->allowMpeg25 = (cfg->allowMpeg25 == 1U) ? 1 : 0;
+	return 0;
 }
 
 static __attribute__((noinline, noclone)) int32_t
 mp3ApplyDecodeConfig(const Mp3Config *cfg, Mp3Decoder *dec)
 {
-	dec->resetReservoirFlag = (cfg->resetReservoir == 1U) ? 1U : 0U;
-	dec->skipMainDataFlag = (cfg->skipMainData == 1U) ? 1U : 0U;
+	uint8_t resetRes = cfg->resetReservoir;
+	if (resetRes != 1U)
+		resetRes = 0U;
+	dec->resetReservoirFlag = resetRes;
+
+	uint8_t skipMain = cfg->skipMainData;
+	if (skipMain != 1U)
+		skipMain = 0U;
+	dec->skipMainDataFlag = skipMain;
 
 	int32_t ret = 0;
 	if (cfg->channelMode == 0U) {
@@ -2461,18 +2502,30 @@ mp3ProbeFrameHeader(const uint8_t *inBuf, Mp3Decoder *dec)
 	Mp3Header hdr;
 	Mp3FrameParams fp;
 	Mp3SideInfo si;
-	uint32_t crc16 = 0;
+	uint32_t crc16;
 
 	bs.buf = inBuf;
 	bs.bitPos = 0;
 	bs.bytePos = 0;
 	bs.bitsLeft = 8;
-	sceClibMemset(&hdr, 0, sizeof(hdr));
+	hdr.version = 0;
+	hdr.layer = 0;
+	hdr.errorProtection = 0;
+	hdr.bitrateIdx = 0;
+	hdr.sampleRateIdx = 0;
+	hdr.padding = 0;
+	hdr.privateExt = 0;
+	hdr.mode = 0;
+	hdr.modeExt = 0;
+	hdr.copyright = 0;
+	hdr.original = 0;
+	hdr.emphasis = 0;
 	fp.hdr = &hdr;
 	fp.channels = 0;
 	fp.jsBound = 0;
 	fp.sblimit = 0;
 
+	int32_t allowMpeg25 = dec->allowMpeg25;
 	int32_t syncType = mp3FindSyncWord(&bs, dec->syncSearchBytes, st);
 	if (st->streamErr != 0) {
 		dec->lastError = -1600;
@@ -2481,7 +2534,7 @@ mp3ProbeFrameHeader(const uint8_t *inBuf, Mp3Decoder *dec)
 
 	int32_t isMpeg25 = 0;
 	if (syncType != 1) {
-		if (syncType != 2 || dec->allowMpeg25 != 1) {
+		if (syncType != 2 || allowMpeg25 != 1) {
 			dec->lastError = -1200;
 			return -104;
 		}
@@ -2578,18 +2631,31 @@ int32_t mp3Decode(uint32_t *work)
 	}
 
 	const Mp3Header *hdr = &wm->dec.st.header;
-	work[9] = (uint32_t)hdr->version;
-	work[10] = (uint32_t)hdr->layer;
-	work[11] = (uint32_t)hdr->errorProtection;
-	work[12] = (uint32_t)hdr->bitrateIdx;
-	work[13] = (uint32_t)hdr->sampleRateIdx;
-	work[14] = (uint32_t)hdr->padding;
-	work[15] = (uint32_t)hdr->privateExt;
-	work[16] = (uint32_t)hdr->mode;
-	work[17] = (uint32_t)hdr->modeExt;
-	work[18] = (uint32_t)hdr->copyright;
-	work[20] = (uint32_t)hdr->emphasis;
-	work[5] = (uint32_t)wm->dec.st.frameBytes;
-	work[7] = (uint32_t)wm->dec.pcmBytesOut;
+	uint32_t version = (uint32_t)hdr->version;
+	uint32_t layer = (uint32_t)hdr->layer;
+	uint32_t errorProtection = (uint32_t)hdr->errorProtection;
+	uint32_t bitrateIdx = (uint32_t)hdr->bitrateIdx;
+	uint32_t sampleRateIdx = (uint32_t)hdr->sampleRateIdx;
+	uint32_t padding = (uint32_t)hdr->padding;
+	uint32_t privateExt = (uint32_t)hdr->privateExt;
+	uint32_t mode = (uint32_t)hdr->mode;
+	uint32_t modeExt = (uint32_t)hdr->modeExt;
+	uint32_t copyright = (uint32_t)hdr->copyright;
+	uint32_t emphasis = (uint32_t)hdr->emphasis;
+	uint32_t frameBytes = (uint32_t)wm->dec.st.frameBytes;
+	work[9] = version;
+	work[10] = layer;
+	work[11] = errorProtection;
+	work[12] = bitrateIdx;
+	work[13] = sampleRateIdx;
+	work[14] = padding;
+	work[15] = privateExt;
+	work[16] = mode;
+	work[17] = modeExt;
+	work[18] = copyright;
+	work[20] = emphasis;
+	uint32_t pcmBytesOut = (uint32_t)wm->dec.pcmBytesOut;
+	work[5] = frameBytes;
+	work[7] = pcmBytesOut;
 	return 0;
 }
