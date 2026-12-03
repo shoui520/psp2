@@ -20,11 +20,7 @@
 #define PVF_OPEN_USER_BUFFER	4	/* a font image in the caller's memory */
 
 /* the size the library starts with, in points (hCharSize, vCharSize) */
-#ifdef SCE_PVF_2014
 #define PVF_DEFAULT_CHAR_SIZE	10.125f
-#else
-#define PVF_DEFAULT_CHAR_SIZE	10.0f
-#endif
 /* the resolution it starts with, in dpi */
 #define PVF_DEFAULT_RESOLUTION	128.0f
 /* the em size it starts with (scePvfSetEM) */

@@ -15,7 +15,7 @@ set_source_files_properties(../../../kernel/src/sysmem/sha1_transform.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 # libpvf passes floats in VFP registers (the hard-float calling convention)
 set_source_files_properties(libpvf.c pvf_gsub.c pvf_rasterizer.c
-	PROPERTIES COMPILE_OPTIONS "-mfloat-abi=hard")
+	PROPERTIES COMPILE_OPTIONS "-O3;-fno-ipa-cp-clone;-mfloat-abi=hard")
 # libSceFt2's FreeType, whose headers libpvf's rasterizer is written on
 target_include_directories(${PSP2_TARGET} PRIVATE ../../../../../contrib/freetype-2.4.9/include)
 # psp2ld does not compare the objects' float ABI attributes (libsha1 is soft-float), GNU ld

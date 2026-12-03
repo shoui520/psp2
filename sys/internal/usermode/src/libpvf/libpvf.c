@@ -598,12 +598,16 @@ static inline ScePvf_t_u32 pvfCacheHash(const ScePvfCacheKey *key)
 static inline ScePvf_t_bool pvfHasChar(PvfFontHandle *handle, ScePvf_t_charCode charCode)
 {
 	PvfFont *font;
+	PvfLib *lib;
+	ScePvf_t_s32 face;
 
 	if (handle == NULL || charCode == 0xFFFF)
 		return 0;
 	font = handle->font;
+	lib = font->lib;
+	face = font->face;
 	handle->charCode = charCode;
-	return PvfRasterizerHasChar(font->lib->rasterizer, font->face, charCode) != 0;
+	return PvfRasterizerHasChar(lib->rasterizer, face, charCode) != 0;
 }
 
 /* sets the rasterizer up for the handle: its resolution, size, skew and emboldening */
@@ -1715,12 +1719,16 @@ ScePvf_t_bool scePvfIsVertElement(ScePvf_t_fontId fontID, ScePvf_t_charCode char
 {
 	PvfFontHandle *handle = fontID;
 	PvfFont *font;
+	PvfLib *lib;
+	ScePvf_t_s32 face;
 
 	if (handle == NULL || charCode == 0xFFFF)
 		return 0;
 	font = handle->font;
+	lib = font->lib;
+	face = font->face;
 	handle->charCode = charCode;
-	return PvfRasterizerHasVertChar(font->lib->rasterizer, font->face, charCode) != 0;
+	return PvfRasterizerHasVertChar(lib->rasterizer, face, charCode) != 0;
 }
 #endif
 
@@ -2098,8 +2106,9 @@ ScePvf_t_error scePvfGetCharGlyphImage_Clip(ScePvf_t_fontId fontID, ScePvf_t_cha
 
 	if (handle == NULL || imageBuffer == NULL)
 		return SCE_PVF_ERROR_ARG;
-	if (clipWidth == 0 || clipHeight == 0 || clipX + clipWidth == 0 ||
-	    clipY + clipHeight == 0)
+	if (clipHeight == 0 || clipWidth == 0)
+		return 0;
+	if (clipX + clipWidth == 0 || clipY + clipHeight == 0)
 		return 0;
 	if (clipX >= imageBuffer->rect.width || clipY >= imageBuffer->rect.height)
 		return 0;
@@ -2124,8 +2133,9 @@ ScePvf_t_error scePvfGetVertCharGlyphImage_Clip(ScePvf_t_fontId fontID,
 
 	if (handle == NULL || imageBuffer == NULL)
 		return SCE_PVF_ERROR_ARG;
-	if (clipWidth == 0 || clipHeight == 0 || clipX + clipWidth == 0 ||
-	    clipY + clipHeight == 0)
+	if (clipHeight == 0 || clipWidth == 0)
+		return 0;
+	if (clipX + clipWidth == 0 || clipY + clipHeight == 0)
 		return 0;
 	if (clipX >= imageBuffer->rect.width || clipY >= imageBuffer->rect.height)
 		return 0;
