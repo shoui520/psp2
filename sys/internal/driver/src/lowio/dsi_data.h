@@ -6,8 +6,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* TC358768AXBG PPI-TX timing registers (0x810..0x830 == 0x210..0x230 + 0x600):
+ * [0] LINEINITCNT, [1] LPTXTIMECNT (also written to BTACNTRL1 at 0x83c),
+ * [2] TCLK_HEADERCNT, [3] TCLK_TRAILCNT, [4] THS_HEADERCNT, [5] TWAKEUP,
+ * [6] TCLK_POSTCNT, [7] THS_TRAILCNT, [8] HSTXVREGCNT.
+ */
 typedef struct DsiPhyTiming {
-	uint32_t timing[9];		/* phyTiming[0-8]; timing[1] also sets the clock lane */
+	uint32_t timing[9];
 } DsiPhyTiming;
 
 #define DSI_MODE_HFP_BLANKING	0x1	/* send the front porch as a blanking packet */

@@ -18,23 +18,48 @@
 #define DSI_INTR_HEAD0		0xd5
 #define DSI_INTR_HEAD1		0xd2
 
-/* DSI data types; head 1 sends interlaced video on virtual channel 2, the
+/* MIPI DSI data types; head 1 sends interlaced video on virtual channel 2, the
  * second field's vertical sync on channel 3. */
-#define DSI_VSYNC_START		0x01
-#define DSI_VSYNC_END		0x11
-#define DSI_HSYNC_START		0x21
-#define DSI_HSYNC_END		0x31
-#define DSI_BLANKING		0x19
-#define DSI_PIXELS_24		0x3e
-#define DSI_PIXELS_30		0x29
-#define DSI_CHANNEL(n)		((n) << 6)
+#define DSI_VSYNC_START			0x01
+#define DSI_VSYNC_END			0x11
+#define DSI_HSYNC_START			0x21
+#define DSI_HSYNC_END			0x31
+#define DSI_GENERIC_SHORT_WRITE_0	0x03
+#define DSI_GENERIC_SHORT_WRITE_1	0x13
+#define DSI_GENERIC_SHORT_WRITE_2	0x23
+#define DSI_GENERIC_READ_0		0x04
+#define DSI_GENERIC_READ_1		0x14
+#define DSI_DCS_SHORT_WRITE_0		0x05
+#define DSI_DCS_SHORT_WRITE_1		0x15
+#define DSI_DCS_READ			0x06
+#define DSI_SET_MAX_RETURN_SIZE		0x37
+#define DSI_BLANKING			0x19
+#define DSI_PIXELS_24			0x3e
+#define DSI_PIXELS_30			0x29
+#define DSI_CHANNEL(n)			((n) << 6)
 
-/* Program setup words, by head and lane count; meaning of the bits unknown. */
-#define DSI_SETUP_PANEL		0xa3000082
-#define DSI_SETUP_HDMI		0xa30000a2
-#define DSI_SETUP_HDMI_3LANE	0xa30000a4
-#define DSI_SETUP_COMMAND	0x83003c23
-#define DSI_SETUP_COMMAND_3LANE	0x83003c25
+/* DSI_CONTROL (0x40c) configuration words via DSI_CONFW (addr 0x03). */
+#define DSI_CONTROL_COMMAND(lanes) \
+	(SCE_DSI_CONTROL_PR_TO_EN | SCE_DSI_CONTROL_TA_TO_EN | \
+	 SCE_DSI_CONTROL_LPRX_TO_EN | SCE_DSI_CONTROL_HSTX_TO_EN | \
+	 SCE_DSI_CONTROL_HS_CLOCK_CONTINUOUS | SCE_DSI_CONTROL_NOL(lanes) | \
+	 SCE_DSI_CONTROL_EOT_DISABLE)
+
+#define DSI_SETUP_PANEL \
+	SCE_DSI_PROGRAM_CFG_SET(SCE_DSI_CFG_CONTROL, \
+		SCE_DSI_CONTROL_TX_HS | SCE_DSI_CONTROL_NOL(2))
+#define DSI_SETUP_HDMI \
+	SCE_DSI_PROGRAM_CFG_SET(SCE_DSI_CFG_CONTROL, \
+		SCE_DSI_CONTROL_TX_HS | SCE_DSI_CONTROL_HS_CLOCK_CONTINUOUS | \
+		SCE_DSI_CONTROL_NOL(2))
+#define DSI_SETUP_HDMI_3LANE \
+	SCE_DSI_PROGRAM_CFG_SET(SCE_DSI_CFG_CONTROL, \
+		SCE_DSI_CONTROL_TX_HS | SCE_DSI_CONTROL_HS_CLOCK_CONTINUOUS | \
+		SCE_DSI_CONTROL_NOL(3))
+#define DSI_SETUP_COMMAND \
+	SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_CONTROL, DSI_CONTROL_COMMAND(2))
+#define DSI_SETUP_COMMAND_3LANE \
+	SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_CONTROL, DSI_CONTROL_COMMAND(3))
 
 typedef struct DsiContext {
 	volatile SceDsiRegisters *registers;
@@ -117,16 +142,16 @@ static inline __attribute__((always_inline)) void DsiRunCommand(
 	regs->commandMode = 1;
 	while (!(regs->status & SCE_DSI_STATUS_READY))
 		;
-	regs->programControl = 8;
-	(void)regs->programControl;
+	regs->dsiReset = SCE_DSI_RESET_BEFORE_COMMAND;
+	(void)regs->dsiReset;
 	LowioDsb();
 	for (i = 0; i < count; i++)
 		regs->commandProgram = program[i];
-	regs->commandStatusClear = regs->commandStatus;
-	while (regs->commandStatus & SCE_DSI_COMMAND_BUSY)
+	regs->dsiIntClear = regs->dsiInt;
+	while (regs->dsiInt & SCE_DSI_INT_COMMAND_BUSY)
 		;
 	regs->commandMode = 0;
-	while (!(regs->commandStatus & SCE_DSI_COMMAND_BUSY))
+	while (!(regs->dsiInt & SCE_DSI_INT_COMMAND_BUSY))
 		;
 }
 
@@ -147,19 +172,21 @@ static int DsiShortWrite(unsigned head, uint32_t packet)
 	}
 	regs = s_dsi[head].registers;
 	{
-		/* meaning of the first four words unknown */
 		uint32_t program[] = {
-			0x8e00bf7f, 0x911affff, 0x940001ff, 0x86043f0f,
+			SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_ACKERR_INTENA, 0x00bf7f),
+			SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_RXERR_INTENA, 0x1affff),
+			SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_ERR_INTENA, 0x0001ff),
+			SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_INT_ENA, 0x043f0f),
 			ctx->lanes == 3 ? DSI_SETUP_COMMAND_3LANE : DSI_SETUP_COMMAND,
 			SCE_DSI_PROGRAM_SHORT(packet),
-			0x30000003,
+			SCE_DSI_PROGRAM_LP_CMD(0, SCE_DSI_LP_BTA),
 			SCE_DSI_PROGRAM_END,
 		};
 
 		DsiRunCommand(regs, program, 8);
 	}
-	regs->commandStatusClear = SCE_DSI_COMMAND_DONE;
-	while (regs->commandStatus & SCE_DSI_COMMAND_DONE)
+	regs->dsiIntClear = SCE_DSI_INT_COMMAND_DONE;
+	while (regs->dsiInt & SCE_DSI_INT_COMMAND_DONE)
 		;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, intr);
 	return 0;
@@ -186,7 +213,7 @@ static int DsiRead(unsigned head, uint32_t packet, uint8_t *data, int size)
 	}
 	regs = s_dsi[head].registers;
 	program[0] = ctx->lanes == 3 ? DSI_SETUP_COMMAND_3LANE : DSI_SETUP_COMMAND;
-	program[1] = SCE_DSI_PROGRAM_SHORT(size << 8 | 0x37);	/* maximum return size */
+	program[1] = SCE_DSI_PROGRAM_SHORT(size << 8 | DSI_SET_MAX_RETURN_SIZE);
 	program[2] = SCE_DSI_PROGRAM_SHORT(packet);
 	program[3] = SCE_DSI_PROGRAM_END;
 	DsiRunCommand(regs, program, 4);
@@ -772,7 +799,7 @@ int sceDsiStartMaster(unsigned head)
 	regs = s_dsi[head].registers;
 	mode = ctx->mode;
 	regs->interruptEnable = 0;
-	regs->videoProgramEnable = 1;
+	regs->dsiStart = 1;
 	if ((ScePervasiveForDriver_714EEFB7() & 0x1ff00) > 0xff) {
 		regs->laneConfig[0] = (regs->laneConfig[0] & ~3U) | 2;
 		regs->laneConfig[1] = (regs->laneConfig[1] & ~3U) | 2;
@@ -789,7 +816,7 @@ int sceDsiStartMaster(unsigned head)
 	if (phy != NULL) {
 		for (i = 0; i < 9; i++)
 			regs->phyTiming[i] = phy->timing[i];
-		regs->clockLaneTiming = phy->timing[1] | phy->timing[1] << 16;
+		regs->btaControl = phy->timing[1] | phy->timing[1] << 16;
 	}
 	if (head == 1) {
 		regs->laneEnable = 0xf;
@@ -810,7 +837,7 @@ int sceDsiStartMaster(unsigned head)
 		count = DsiPanelProgram(program, &s_dsi[0], mode);
 	}
 	for (i = 0; i < count; i++)
-		regs->videoProgram = program[i];
+		regs->dsiConfw = program[i];
 	regs->commandMode = 1;
 	ctx->enabled = 1;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, intr);
@@ -991,26 +1018,28 @@ int sceDsiStopDisplay(unsigned head)
 		return 0;
 	}
 	regs = s_dsi[head].registers;
-	regs->programControl = 12;
-	(void)regs->programControl;
+	regs->dsiReset = SCE_DSI_RESET_BEFORE_BLANK;
+	(void)regs->dsiReset;
 	LowioDmb();
-	regs->commandStatusClear = regs->commandStatus;
-	while (regs->commandStatus & SCE_DSI_COMMAND_BLANKED)
+	regs->dsiIntClear = regs->dsiInt;
+	while (regs->dsiInt & SCE_DSI_INT_BLANKED)
 		;
-	regs->videoProgram = ctx->lanes == 3 ? DSI_SETUP_HDMI_3LANE : DSI_SETUP_HDMI;
-	regs->videoProgram = SCE_DSI_PROGRAM_LONG(DSI_BLANKING, 0);
-	/* meaning unknown */
-	regs->videoProgram = ctx->lanes == 3 ? 0x30000079 : 0x30000039;
-	regs->videoProgram = 0xa6002000;
-	regs->videoProgram = 0x18000001;
+	regs->dsiConfw = ctx->lanes == 3 ? DSI_SETUP_HDMI_3LANE : DSI_SETUP_HDMI;
+	regs->dsiConfw = SCE_DSI_PROGRAM_LONG(DSI_BLANKING, 0);
+	/* transition active lanes (clock + data 0..1 or 0..2) to LP stop */
+	regs->dsiConfw = ctx->lanes == 3 ?
+		SCE_DSI_PROGRAM_LP_CMD(0xf, SCE_DSI_LP_ENTER_STOP) :
+		SCE_DSI_PROGRAM_LP_CMD(0x7, SCE_DSI_LP_ENTER_STOP);
+	regs->dsiConfw = SCE_DSI_PROGRAM_CFG_SET(SCE_DSI_CFG_INT_ENA, 0x2000);
+	regs->dsiConfw = 0x18000001;	/* Vita stop-blanking trigger (not in TC358768) */
 	regs->videoProgramStart = 0xffffffff;
 	LowioDmb();
-	while (!(regs->commandStatus & SCE_DSI_COMMAND_BLANKED))
+	while (!(regs->dsiInt & SCE_DSI_INT_BLANKED))
 		;
 	regs->programReset = 0xffffffff;
-	regs->commandStatusClear = SCE_DSI_COMMAND_BLANKED;
-	regs->programControl = 12;
-	(void)regs->programControl;
+	regs->dsiIntClear = SCE_DSI_INT_BLANKED;
+	regs->dsiReset = SCE_DSI_RESET_BEFORE_BLANK;
+	(void)regs->dsiReset;
 	LowioDmb();
 	regs->control = 0;
 	(void)regs->control;
@@ -1047,11 +1076,12 @@ int SceDsiForDriver_89C00D2F(unsigned head, int parameter0, int parameter1)
 	uint32_t packet;
 
 	if (parameter0 < 0)
-		packet = 0x03;
+		packet = DSI_GENERIC_SHORT_WRITE_0;
 	else if (parameter1 < 0)
-		packet = (parameter0 << 8 & 0xffff) | 0x13;
+		packet = (parameter0 << 8 & 0xffff) | DSI_GENERIC_SHORT_WRITE_1;
 	else
-		packet = (parameter0 << 8 & 0xffff) | (parameter1 << 16 & 0xff0000) | 0x23;
+		packet = (parameter0 << 8 & 0xffff) | (parameter1 << 16 & 0xff0000) |
+			DSI_GENERIC_SHORT_WRITE_2;
 	return DsiShortWrite(head, packet);
 }
 
@@ -1060,9 +1090,10 @@ int SceDsiForDriver_BA6BC89F(unsigned head, int command, int parameter)
 	uint32_t packet;
 
 	if (parameter < 0)
-		packet = (command << 8 & 0xffff) | 0x05;
+		packet = (command << 8 & 0xffff) | DSI_DCS_SHORT_WRITE_0;
 	else
-		packet = (command << 8 & 0xffff) | 0x15 | (parameter << 16 & 0xff0000);
+		packet = (command << 8 & 0xffff) | DSI_DCS_SHORT_WRITE_1 |
+			(parameter << 16 & 0xff0000);
 	return DsiShortWrite(head, packet);
 }
 
@@ -1071,13 +1102,13 @@ int SceDsiForDriver_98120684(unsigned head, int parameter, void *data, unsigned 
 	uint32_t packet;
 
 	if (parameter < 0)
-		packet = 0x04;
+		packet = DSI_GENERIC_READ_0;
 	else
-		packet = (parameter << 8 & 0xffff) | 0x14;
+		packet = (parameter << 8 & 0xffff) | DSI_GENERIC_READ_1;
 	return DsiRead(head, packet, data, size);
 }
 
 int SceDsiForDriver_3FB0DF1F(unsigned head, int command, void *data, unsigned size)
 {
-	return DsiRead(head, (command << 8 & 0xffff) | 0x06, data, size);
+	return DsiRead(head, (command << 8 & 0xffff) | DSI_DCS_READ, data, size);
 }

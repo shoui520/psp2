@@ -67,8 +67,8 @@ typedef struct SceIftuClampRegisters {
 } SceIftuClampRegisters;
 
 typedef struct SceIftuRegisters {
-	uint32_t control;			/* bit 0 starts the engine */
-	uint32_t crtcMask;			/* 1: OLED/LCD, 2: HDMI */
+	uint32_t control;			/* bit 0 starts engine; IFTU2: bit 2 field 2/3, bit 3 field 3 */
+	uint32_t crtcMask;			/* 0x04: wiki CRTC mask; driver reads bit 1 = active bank, bit 0 = pending */
 	uint32_t reserved0[14];
 	uint32_t interruptStatus;		/* 0x40: write back to clear */
 	uint32_t reserved1[3];
@@ -77,12 +77,12 @@ typedef struct SceIftuRegisters {
 	uint32_t pathConfig;			/* 0x58: 0x108 before starting */
 	uint32_t reserved3[9];
 	uint32_t backgroundColor[3];		/* 0x80: 10-bit components */
-	uint32_t alpha;
-	uint32_t fieldMode;			/* 0x90: IFTU2 only */
+	uint32_t alpha;				/* 0x8c: 0x00..0xff (IFTU2 fills dst alpha) */
+	uint32_t fieldMode;			/* 0x90: IFTU2 field mode 1 flag */
 	uint32_t reserved4[3];
 	uint32_t alphaControl;			/* 0xa0: bit 0 disables blending */
 	uint32_t reserved5[23];
-	uint32_t cscControl;			/* 0x100: bit 0 enables CSC */
+	uint32_t cscControl;			/* 0x100: bit 0 enables CSC (plain RGB <-> MULT/YCbCr) */
 	SceIftuCscRegisters cscParams2;		/* 0x104 */
 	SceIftuCscRegisters cscParams1;		/* 0x130 */
 	SceIftuClampRegisters clamp[2];		/* 0x15c: plane 0, planes 1 and 2 */
