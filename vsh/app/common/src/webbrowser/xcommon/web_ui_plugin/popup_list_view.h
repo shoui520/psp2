@@ -135,6 +135,12 @@ struct PopupListViewConfig {
 	paf::vector<PopupListPlacementRule> customRules;
 };
 
+namespace paf {
+namespace ui {
+class ListView;
+}
+}
+
 void PopupListViewSetBindCallback(PopupListViewConfig *cfg,
 				  void (*fn)(paf::ui::Widget *, int32_t, void *),
 				  void *userdata);
@@ -147,5 +153,8 @@ void PopupListViewSetCloseCallback(PopupListViewConfig *cfg,
 int32_t PopupListViewPush(const PopupListViewConfig &cfg, uint32_t depth, int32_t parentItemIdx);
 int32_t PopupListViewOpen(const PopupListViewConfig &cfg, uint32_t depth, int32_t parentItemIdx);
 void PopupListViewPopTo(int32_t depth);
+int32_t PopupListViewInsertItem(int32_t index, int32_t count);
+int32_t PopupListViewDeleteItem(int32_t index, int32_t count);
+paf::ui::ListView *PopupListViewGetListView(int32_t depth);
 
 #endif /* _VSH_COMMON_POPUP_LIST_VIEW_H */

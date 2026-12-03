@@ -1766,3 +1766,44 @@ void PopupListViewPopTo(int32_t depth)
 	if ((uint32_t)(depth + 1) <= s_popupStack.size())
 		ClosePopupInstance(s_popupStack[s_popupStack.size() - 1], -1);
 }
+
+int32_t PopupListViewInsertItem(int32_t index, int32_t count)
+{
+	if (s_popupStack.empty())
+		return -1;
+	PopupListViewInstance *top = s_popupStack[s_popupStack.size() - 1];
+
+	if (top == NULL)
+		return -1;
+	if (top->m_initialSelectIndex >= index)
+		top->m_initialSelectIndex += count;
+	top->m_listView->InsertCell(0, index, (uint32_t)count);
+	return 0;
+}
+
+int32_t PopupListViewDeleteItem(int32_t index, int32_t count)
+{
+	if (s_popupStack.empty())
+		return -1;
+	PopupListViewInstance *top = s_popupStack[s_popupStack.size() - 1];
+
+	if (top == NULL)
+		return -1;
+	if (top->m_initialSelectIndex >= index && top->m_initialSelectIndex < index + count)
+		top->m_initialSelectIndex = -1;
+	else if (top->m_initialSelectIndex >= index + count)
+		top->m_initialSelectIndex -= count;
+	top->m_listView->DeleteCell(0, index, (uint32_t)count);
+	return 0;
+}
+
+ListView *PopupListViewGetListView(int32_t depth)
+{
+	if (s_popupStack.empty())
+		return NULL;
+	PopupListViewInstance *top = s_popupStack[s_popupStack.size() - 1];
+
+	if (top != NULL && depth == 0)
+		return top->m_listView;
+	return NULL;
+}
