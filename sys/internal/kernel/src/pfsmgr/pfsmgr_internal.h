@@ -689,7 +689,7 @@ int pfsErrorToErrno(int error);
 
 /* access checks around every operation (names unknown) */
 int pfsModeToAttr(SceUInt32 mode, SceUInt16 *attr);
-int pfsAttrToMode(SceUInt16 attr, SceUInt32 *mode);
+int pfsAttrToMode(SceUInt32 attr, SceUInt32 *mode);
 SceUInt32 pfsAdjustAttr(ScePfsPmi *pmi, SceUInt32 attr);
 SceUInt32 pfsCreateAttr(ScePfsPmi *pmi, SceUInt32 mode);
 SceUInt32 pfsLowerMode(SceUInt32 mode);

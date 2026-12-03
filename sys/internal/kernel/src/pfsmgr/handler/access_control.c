@@ -26,13 +26,14 @@ int pfsModeToAttr(SceUInt32 mode, SceUInt16 *attr)
 }
 
 
-int pfsAttrToMode(SceUInt16 attr, SceUInt32 *mode)
+int pfsAttrToMode(SceUInt32 attr, SceUInt32 *mode)
 {
+	SceUInt16 attr16 = attr;
 	SceSblACMgrValue value;
 
 	value.type = PFS_ACMGR_ATTR;
-	value.value = (unsigned char *)&attr;
-	value.size = sizeof(attr);
+	value.value = (unsigned char *)&attr16;
+	value.size = sizeof(attr16);
 	return SceSblACMgrForDriver_3B356B98(&value, mode);
 }
 
