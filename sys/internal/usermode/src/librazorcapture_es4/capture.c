@@ -208,7 +208,7 @@ void razorCaptureSalvageDump(void)
 	do {
 		unsigned int timeout = 1000000U;
 		lockRes = sceKernelLockLwMutex(&s_salvageMutex, 1, &timeout);
-	} while (lockRes == (int)0x80028005);
+	} while (lockRes == SCE_KERNEL_ERROR_WAIT_TIMEOUT);
 
 	if (lockRes != 0)
 		return;
@@ -315,7 +315,7 @@ int razorCaptureMapMemCb(uint32_t handle, uint32_t cpuAddr, uint32_t gpuAddr, ui
 
 int razorCapturePushMarkerCb(uint32_t contextId, const char *name)
 {
-	return razorMarkerPush(contextId, name) ^ 1;
+	return (uint8_t)(razorMarkerPush(contextId, name) ^ 1);
 }
 
 int razorCaptureResetMarkerCb(uint32_t contextId)
@@ -343,7 +343,7 @@ int razorCaptureColorSurfaceCb(uint32_t surfaceId, const uint32_t *rtWords, uint
 		unsigned int timeout;
 		do {
 			timeout = 1000000U;
-		} while (sceKernelLockLwMutex(&s_salvageMutex, 1, &timeout) == (int)0x80028005);
+		} while (sceKernelLockLwMutex(&s_salvageMutex, 1, &timeout) == SCE_KERNEL_ERROR_WAIT_TIMEOUT);
 
 		if (s_salvageRing.count > 0) {
 			RazorSalvageJob *job = &s_salvageRing.jobs[s_salvageRing.head % 20];
@@ -374,7 +374,7 @@ int razorCaptureSyncCb(void)
 		unsigned int timeout;
 		do {
 			timeout = 1000000U;
-		} while (sceKernelLockLwMutex(&s_salvageMutex, 1, &timeout) == (int)0x80028005);
+		} while (sceKernelLockLwMutex(&s_salvageMutex, 1, &timeout) == SCE_KERNEL_ERROR_WAIT_TIMEOUT);
 
 		if (s_salvageRing.count > 0)
 			s_salvageRing.jobs[s_salvageRing.head % 20].flags |= 1U;
@@ -421,7 +421,7 @@ int razorCaptureKickCb(const uint32_t *jobDesc)
 		razorSalvageQueryJobInfo(kickInfo[188], queryInfo);
 		do {
 			timeout = 1000000U;
-		} while (sceKernelLockLwMutex(&s_salvageMutex, 1, &timeout) == (int)0x80028005);
+		} while (sceKernelLockLwMutex(&s_salvageMutex, 1, &timeout) == SCE_KERNEL_ERROR_WAIT_TIMEOUT);
 
 		if (s_salvageRing.count <= 19)
 			s_salvageRing.count++;

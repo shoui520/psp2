@@ -9,6 +9,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <scetypes.h>
+#include <sceerror.h>
+#include <kernel/error.h>
 #include <kernel/threadmgr.h>
 #include <kernel/sysmem.h>
 #include <kernel/iofilemgr.h>
@@ -163,7 +165,7 @@ int razorRangeListRemove(RazorRangeList *list, uint32_t start);
 int razorRangeListFindEnd(const RazorRangeList *list, uint32_t addr, uint32_t *outEnd);
 
 int razorMarkerInit(void);
-void *razorMarkerTerm(void);
+void razorMarkerTerm(void);
 int razorMarkerReset(uint32_t contextId);
 int razorMarkerPush(uint32_t contextId, const char *name);
 int razorMarkerGetRange(uint32_t contextId, uint32_t *outStart, uint32_t *outEnd);

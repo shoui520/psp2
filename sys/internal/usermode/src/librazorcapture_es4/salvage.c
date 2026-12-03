@@ -35,7 +35,7 @@ int razorSalvageThreadEntry(SceSize args, void *argp)
 				s_salvageCallback();
 				break;
 			}
-			if (res != (int)0x80028005)
+			if (res != SCE_KERNEL_ERROR_WAIT_TIMEOUT)
 				break;
 			if (sceKernelPollEventFlag(s_salvageEventFlagId, 1, 1, &outBits) == 0)
 				break;

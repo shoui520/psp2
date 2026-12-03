@@ -184,7 +184,7 @@ int razorFileWriterWriteMem(RazorFileWriter *writer, const void *buf, SceSize si
 	if (written >= 0)
 		return 0;
 
-	if (written == (SceSSize)0x8001000E || written == (SceSSize)0x80020001) {
+	if (written == SCE_ERROR_ERRNO_EFAULT || written == SCE_KERNEL_ERROR_ERROR) {
 		cur = (const char *)buf;
 		end = cur + size;
 		sceClibMemset(writer->buffer, 0xCD, 0x1000);
@@ -317,7 +317,7 @@ int razorMarkerInit(void)
 	return wasInit;
 }
 
-void *razorMarkerTerm(void)
+void razorMarkerTerm(void)
 {
 	if (s_markerInitialized) {
 		if (s_markerBufs[0].start != NULL)
@@ -331,9 +331,7 @@ void *razorMarkerTerm(void)
 		s_markerBufs[1].cur = NULL;
 		s_markerBufs[1].end = NULL;
 		s_markerInitialized = 0;
-		return s_markerBufs;
 	}
-	return NULL;
 }
 
 int razorMarkerReset(uint32_t contextId)
