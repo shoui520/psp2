@@ -42,7 +42,7 @@ AacEncoder::~AacEncoder()
 {
 }
 
-int32_t AacEncoder::Term(MemAllocator *allocator)
+void AacEncoder::Term(MemAllocator *allocator)
 {
 	if (m_handle != NULL) {
 		SceAacencInternal_B3004C1B(m_handle);
@@ -50,7 +50,6 @@ int32_t AacEncoder::Term(MemAllocator *allocator)
 	}
 	if (m_workBuf != NULL)
 		allocator->Free(m_workBuf);
-	return 0;
 }
 
 int32_t AacEncoder::Init(const AvrecConfig *cfg, MemAllocator *allocator, uint32_t *outMaxAuSize)

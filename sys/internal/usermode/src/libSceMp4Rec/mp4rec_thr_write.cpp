@@ -156,7 +156,7 @@ int32_t ThrWriteFileBufSubmit(ThrWriteFileBuf *ctx, void *buf, uint32_t size, ui
 	if (ret < 0)
 		return ret;
 
-	BufferPoolBlock *blk = NULL;
+	BufferPoolBlock *blk;
 	BufferPoolGetWriteBlock(&ctx->pool, &blk);
 	if (blk != NULL && blk->data == buf && blk->capacity >= size) {
 		blk->usedSize = size;

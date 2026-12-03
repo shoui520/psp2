@@ -257,15 +257,21 @@ int32_t ff4_choose_box_version(const Ff4FormatOpts *opts, uint64_t v1, uint64_t 
 	if (opts == NULL || outVersion == NULL)
 		return FF4_ERR_INVALID_ARG;
 
-	if (opts->boxVerMode == 0 || opts->boxVerMode == 2) {
+	switch (opts->boxVerMode) {
+	case 0:
+	case 2:
 		if (hi1 && hi2 && hi3)
 			return FF4_ERR_INVALID_STATE;
 		ver = 0;
-	} else if (opts->boxVerMode == 1) {
-		ver = (uint8_t)((hi1 || hi2 || hi3) ? 1 : 0);
-	} else if (opts->boxVerMode == 3) {
+		break;
+	case 1:
+		if (hi1 || hi2 || hi3)
+			ver = 1;
+		break;
+	case 3:
 		ver = 1;
-	} else {
+		break;
+	default:
 		return FF4_ERR_INTERNAL;
 	}
 

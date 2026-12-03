@@ -74,7 +74,7 @@ int32_t BufferPoolTerm(BufferPool *pool)
 
 int32_t BufferPoolGetReadBlock(BufferPool *pool, BufferPoolBlock **outBlock)
 {
-	BufferQueueEntry *entry = NULL;
+	BufferQueueEntry *entry;
 	int32_t ret = BufferQueuePeekRead(&pool->queue, 0, &entry);
 	*outBlock = (ret >= 0) ? (BufferPoolBlock *)entry->data : NULL;
 	return ret;
@@ -92,7 +92,7 @@ int32_t BufferPoolReleaseReadBlock(BufferPool *pool)
 
 int32_t BufferPoolGetWriteBlock(BufferPool *pool, BufferPoolBlock **outBlock)
 {
-	BufferQueueEntry *entry = NULL;
+	BufferQueueEntry *entry;
 	int32_t ret = BufferQueuePeekWrite(&pool->queue, 0, &entry);
 	*outBlock = (ret >= 0) ? (BufferPoolBlock *)entry->data : NULL;
 	return ret;

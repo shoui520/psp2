@@ -728,13 +728,17 @@ int32_t ff4_copy_esds_dec_config(Ff4SessionImpl *sess, void *dstPtr, const void 
 
 	if (sess == NULL || dst == NULL || src == NULL)
 		return FF4_ERR_INVALID_ARG;
-	dst->objTypeInd = src->objTypeInd;
-	dst->streamType = src->streamType;
-	dst->upStream = src->upStream;
-	dst->bufferSizeDb = src->bufferSizeDb;
-	dst->maxBitrate = src->maxBitrate;
-	dst->avgBitrate = src->avgBitrate;
-	return ff4_copy_data_buf(sess, 0, &dst->decSpecific, src->decSpecific, src->decSpecificSize);
+	{
+		const uint8_t *decSpecific = src->decSpecific;
+		uint32_t decSpecificSize = src->decSpecificSize;
+		dst->objTypeInd = src->objTypeInd;
+		dst->streamType = src->streamType;
+		dst->upStream = src->upStream;
+		dst->bufferSizeDb = src->bufferSizeDb;
+		dst->maxBitrate = src->maxBitrate;
+		dst->avgBitrate = src->avgBitrate;
+		return ff4_copy_data_buf(sess, 0, &dst->decSpecific, decSpecific, decSpecificSize);
+	}
 }
 
 int32_t ff4_set_stsd_esds(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const void *esdsInputPtr)

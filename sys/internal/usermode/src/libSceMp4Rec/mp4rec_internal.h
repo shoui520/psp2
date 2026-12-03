@@ -624,7 +624,7 @@ public:
 	AacEncoder();
 	virtual ~AacEncoder();
 
-	int32_t Term(MemAllocator *allocator);
+	void Term(MemAllocator *allocator);
 	int32_t Init(const AvrecConfig *cfg, MemAllocator *allocator, uint32_t *outMaxAuSize);
 	int32_t Encode(const void *pcm, uint32_t pcmBytes, void *outBuf, uint32_t *inOutSize, int32_t isFlush);
 	int32_t Flush();

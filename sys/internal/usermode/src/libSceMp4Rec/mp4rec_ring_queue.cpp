@@ -138,8 +138,9 @@ int32_t BufferQueueCommitWrite(BufferQueue *queue, uint32_t count)
 		if ((int32_t)count > freeCount) {
 			ret = (int32_t)SCE_MP4REC_ERROR_OUT_OF_MEMORY;
 		} else {
-			queue->writeIndex = (queue->writeIndex + count) % queue->capacity;
+			uint32_t nextIdx = queue->writeIndex + count;
 			queue->count += count;
+			queue->writeIndex = nextIdx % queue->capacity;
 		}
 		sceKernelUnlockLwMutex(&queue->mutex, 1);
 	}

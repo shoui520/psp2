@@ -1075,6 +1075,7 @@ int32_t ff4_write_moof_box(Ff4SessionImpl *sess, Ff4Buffer *scratch, const Ff4Fo
 int32_t ff4_begin_movie_fragment(Ff4SessionImpl *sess, Ff4WriterModels *models)
 {
 	uint32_t trackCount = 0;
+	Ff4TrackModel *track = NULL;
 	uint32_t i;
 	int32_t ret;
 
@@ -1088,7 +1089,6 @@ int32_t ff4_begin_movie_fragment(Ff4SessionImpl *sess, Ff4WriterModels *models)
 		return ret;
 
 	for (i = 1; i <= trackCount; i++) {
-		Ff4TrackModel *track = NULL;
 		ret = ff4_get_track_at(models->moov->trackHead, i, &track);
 		if (ret != FF4_OK)
 			return ret;

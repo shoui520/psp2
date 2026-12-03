@@ -172,13 +172,13 @@ static int32_t BufferedIoWrite(void *ctx, const void *buf, uint64_t size, uint64
 		uint32_t head = MP4REC_WRITE_BLOCK_SIZE - w->m_curPos;
 		memcpy(dst, src, head);
 
-		uint32_t submitted = 0;
+		uint32_t submitted;
 		int32_t ret = ThrWriteFileBufSubmit(&w->m_thrWriter, w->m_curBuf, MP4REC_WRITE_BLOCK_SIZE, &submitted);
 		if (ret < 0 && ret != -2)
 			return ret;
 
-		void *nextBuf = NULL;
-		uint32_t nextSize = 0;
+		void *nextBuf;
+		uint32_t nextSize;
 		ret = ThrWriteFileBufAcquire(&w->m_thrWriter, &nextBuf, &nextSize);
 		if (ret < 0 && ret != -2)
 			return ret;
@@ -391,8 +391,8 @@ int32_t BufferedFileWriter::Init(SceUID fd, MemAllocator *allocator, int32_t aff
 
 	int32_t ret = ThrWriteFileBufInit(&m_thrWriter, allocator, fd, priority, affinity);
 	if (ret >= 0) {
-		void *buf = NULL;
-		uint32_t sz = 0;
+		void *buf;
+		uint32_t sz;
 		ret = ThrWriteFileBufAcquire(&m_thrWriter, &buf, &sz);
 		if (ret >= 0) {
 			m_curBuf = buf;
@@ -1112,6 +1112,8 @@ int32_t Mp4Muxer::PrepareThumbnails(const AvrecThumbnailDesc *thumbs, uint32_t c
 
 int32_t Mp4Muxer::WriteThumbnails(const AvrecThumbnailDesc *thumbs, uint32_t count)
 {
+	uint64_t written = 0;
+
 	if (thumbs == NULL)
 		return MP4REC_AVREC_ERR_INVALID_VALUE;
 
@@ -1119,14 +1121,12 @@ int32_t Mp4Muxer::WriteThumbnails(const AvrecThumbnailDesc *thumbs, uint32_t cou
 	for (uint32_t i = 0; i < count; i++)
 		totalPayload += thumbs[i].size;
 
-	uint64_t hdrSize = 0;
-	int32_t ff4Res = Ff4WriteMtsdHeader(m_ff4Writer, m_fileWriterPtr, m_currentOffset, totalPayload, &hdrSize);
+	int32_t ff4Res = Ff4WriteMtsdHeader(m_ff4Writer, m_fileWriterPtr, m_currentOffset, totalPayload, &written);
 	if (ff4Res != 0)
 		return MapFf4Error(ff4Res);
-	m_currentOffset += hdrSize;
+	m_currentOffset += written;
 
 	for (uint32_t i = 0; i < count; i++) {
-		uint64_t written = 0;
 		int32_t ioRes = BufferedIoWrite(m_fileWriterPtr, thumbs[i].data, thumbs[i].size, &written);
 		if (ioRes != 0)
 			return ioRes;

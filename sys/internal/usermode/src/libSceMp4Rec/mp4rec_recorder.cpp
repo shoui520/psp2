@@ -234,8 +234,8 @@ int32_t Recorder::Stop()
 		return infoRes;
 	}
 
-	uint32_t videoMs = 0;
-	uint32_t audioMs = 0;
+	uint32_t videoMs;
+	uint32_t audioMs;
 	Mp4RecRescaleDuration(m_videoDurationTicks, SCE_MP4REC_VIDEO_TIMESCALE, 1000U, &videoMs);
 	Mp4RecRescaleDuration(m_audioDurationTicks, SCE_MP4REC_AUDIO_TIMESCALE, 1000U, &audioMs);
 	m_recordedMs = (audioMs > videoMs) ? audioMs : videoMs;
@@ -571,8 +571,8 @@ uint32_t Recorder::GetDurationMs()
 	if (m_infoMutex.Lock() < 0)
 		return 0;
 
-	uint32_t videoMs = 0;
-	uint32_t audioMs = 0;
+	uint32_t videoMs;
+	uint32_t audioMs;
 	Mp4RecRescaleDuration(m_videoDurationTicks, SCE_MP4REC_VIDEO_TIMESCALE, 1000U, &videoMs);
 	Mp4RecRescaleDuration(m_audioDurationTicks, SCE_MP4REC_AUDIO_TIMESCALE, 1000U, &audioMs);
 	uint32_t result = (audioMs > videoMs) ? audioMs : videoMs;
