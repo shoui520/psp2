@@ -24,7 +24,7 @@ Mp4SampleSizeTable::Mp4SampleSizeTable()
 
 int Mp4SampleSizeTable::init(Mp4Atom *stblAtom)
 {
-	this->stszAtom = stblAtom->findChildByType(FOURCC_STSZ, 0);
+	this->stszAtom = stblAtom->findChildByTypeAtOrAfter(FOURCC_STSZ, 0);
 	if (this->stszAtom == NULL)
 		return MP4_ERR_GENERIC;
 
@@ -58,7 +58,7 @@ int Mp4SampleSizeTable::init(Mp4Atom *stblAtom)
 		}
 	}
 
-	this->stscAtom = stblAtom->findChildByType(FOURCC_STSC, 0);
+	this->stscAtom = stblAtom->findChildByTypeAtOrAfter(FOURCC_STSC, 0);
 	if (this->stscAtom == NULL)
 		return MP4_ERR_GENERIC;
 
@@ -72,11 +72,11 @@ int Mp4SampleSizeTable::init(Mp4Atom *stblAtom)
 	this->stscData = buf;
 	this->stscEntryCount = (int32_t)mp4ReadBe32(buf + 4);
 
-	this->stcoAtom = stblAtom->findChildByType(FOURCC_STCO, 0);
+	this->stcoAtom = stblAtom->findChildByTypeAtOrAfter(FOURCC_STCO, 0);
 	if (this->stcoAtom != NULL) {
 		this->isCo64 = 0;
 	} else {
-		this->stcoAtom = stblAtom->findChildByType(FOURCC_CO64, 0);
+		this->stcoAtom = stblAtom->findChildByTypeAtOrAfter(FOURCC_CO64, 0);
 		if (this->stcoAtom == NULL)
 			return MP4_ERR_GENERIC;
 		this->isCo64 = 1;
@@ -168,11 +168,12 @@ Mp4SyncSampleTable::~Mp4SyncSampleTable()
 
 int Mp4SyncSampleTable::init(Mp4Atom *stblAtom)
 {
-	this->stssAtom = stblAtom->findChildByType(FOURCC_STSS, 0);
+	this->stssAtom = stblAtom->findChildByTypeAtOrAfter(FOURCC_STSS, 0);
 	if (this->stssAtom == NULL)
 		return 1;
 
 	uint8_t *buf = this->stssAtom->mapBuffer();
+	this->stssData = buf;
 	if (buf == NULL)
 		return 0;
 	buf += this->stssAtom->getHeaderSize();
@@ -243,7 +244,7 @@ int Mp4TimeToSampleTable::init(int32_t timescale, int64_t editOffset, Mp4Atom *s
 	this->mediaTimescale = timescale;
 	this->editTimeOffset = editOffset;
 
-	this->sttsAtom = stblAtom->findChildByType(FOURCC_STTS, 0);
+	this->sttsAtom = stblAtom->findChildByTypeAtOrAfter(FOURCC_STTS, 0);
 	if (this->sttsAtom == NULL)
 		return MP4_ERR_GENERIC;
 
@@ -260,7 +261,7 @@ int Mp4TimeToSampleTable::init(int32_t timescale, int64_t editOffset, Mp4Atom *s
 
 	this->sttsEntryCount = mp4ReadBe32(buf + 4);
 
-	this->cttsAtom = stblAtom->findChildByType(FOURCC_CTTS, 0);
+	this->cttsAtom = stblAtom->findChildByTypeAtOrAfter(FOURCC_CTTS, 0);
 	if (this->cttsAtom != NULL) {
 		if (this->cttsMappedAtom != NULL)
 			this->cttsMappedAtom->unmapBuffer();

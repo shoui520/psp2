@@ -141,7 +141,7 @@ Mp4AvcExtractor::Mp4AvcExtractor(const uint8_t *avcCData, int32_t avcCSize)
 	this->emitConfigNals = 1;
 	this->avcCBuffer = (uint8_t *)mp4MspaceAllocZero(4, (SceSize)avcCSize);
 	if (this->avcCBuffer != NULL)
-		sceClibMemcpy_safe(this->avcCBuffer, avcCData, (SceSize)avcCSize);
+		sceClibMemcpy_safe(this->avcCBuffer, avcCData, (SceSize)this->avcCLength);
 	if (avcCSize > 4)
 		this->nalLengthSize = (avcCData[4] & 3) + 1;
 }
@@ -161,7 +161,7 @@ int Mp4AvcExtractor::getOutputSize(int sampleSize)
 int Mp4AvcExtractor::appendNal4ByteStartCode(Mp4DemuxSample *sample, const uint8_t *nalLenPtr, int32_t *outConsumed)
 {
 	SceSize nalLen = mp4ReadBe16(nalLenPtr);
-	if (sample->capacity < sample->size + (int32_t)nalLen + 4)
+	if ((uint32_t)sample->capacity < (uint32_t)sample->size + nalLen + 4u)
 		return 0;
 
 	uint8_t *dst = sample->data + sample->size;
@@ -178,7 +178,7 @@ int Mp4AvcExtractor::appendNal4ByteStartCode(Mp4DemuxSample *sample, const uint8
 int Mp4AvcExtractor::appendNal3ByteStartCode(Mp4DemuxSample *sample, const uint8_t *nalLenPtr, int32_t *outConsumed)
 {
 	SceSize nalLen = mp4ReadBe16(nalLenPtr);
-	if (sample->capacity < sample->size + (int32_t)nalLen + 4)
+	if ((uint32_t)sample->capacity < (uint32_t)sample->size + nalLen + 4u)
 		return 0;
 
 	uint8_t *dst = sample->data + sample->size;
@@ -1040,7 +1040,7 @@ int Mp4StreamFormat::parseAudioSampleEntry(Mp4Atom *sampleEntryAtom)
 		if (buf != NULL)
 			buf += sampleEntryAtom->getHeaderSize();
 	}
-	if (this->format == MP4_FORMAT_AAC && buf != NULL) {
+	if (this->format == MP4_FORMAT_AAC) {
 		this->audioChannels = mp4ReadBe16(buf + 16);
 		this->audioBitsPerSample = mp4ReadBe16(buf + 18);
 		this->audioSampleRate = mp4ReadBe16(buf + 24);

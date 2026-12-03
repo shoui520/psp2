@@ -112,7 +112,7 @@ static int64_t mp4CursorGetOffset(const Mp4TrackCursor *cursor)
 
 void mp4CursorSetEnabled(Mp4TrackCursor *cursor, bool enabled)
 {
-	uint8_t flag = enabled ? 1u : 0u;
+	uint8_t flag = (uint8_t)enabled;
 	if (flag != cursor->enabled && flag != 0) {
 		Mp4StreamDescription desc;
 		cursor->track->getStreamDescription(&desc, 0, 0);
@@ -359,18 +359,16 @@ int Mp4Demuxer::resetCursors()
 	return 0;
 }
 
-int Mp4Demuxer::resumeStreaming()
+void Mp4Demuxer::resumeStreaming()
 {
 	if (this->cursors.count != 0 && this->dataReader != NULL && this->dataReader->streamReader != NULL)
-		return this->dataReader->streamReader->resumeStreaming();
-	return 0;
+		this->dataReader->streamReader->resumeStreaming();
 }
 
-int Mp4Demuxer::suspendStreaming()
+void Mp4Demuxer::suspendStreaming()
 {
 	if (this->cursors.count != 0 && this->dataReader != NULL && this->dataReader->streamReader != NULL)
-		return this->dataReader->streamReader->suspendStreaming();
-	return 0;
+		this->dataReader->streamReader->suspendStreaming();
 }
 
 int Mp4Demuxer::abortStreaming()
@@ -1044,14 +1042,14 @@ int SceMp4_A870587F(void)
 	return -1;
 }
 
-int SceMp4_CB91CEBC(Mp4Demuxer *demux)
+void SceMp4_CB91CEBC(Mp4Demuxer *demux)
 {
-	return demux->resumeStreaming();
+	demux->resumeStreaming();
 }
 
-int SceMp4_D2871F1C(Mp4Demuxer *demux)
+void SceMp4_D2871F1C(Mp4Demuxer *demux)
 {
-	return demux->suspendStreaming();
+	demux->suspendStreaming();
 }
 
 int SceMp4_C05DFF01(Mp4Demuxer *demux)

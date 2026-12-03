@@ -229,16 +229,18 @@ uint8_t *Mp4Atom::mapBuffer()
 		uint8_t *raw;
 		if (this->atomSize <= 1024) {
 			raw = (uint8_t *)mp4MspaceAllocZero(1, (SceSize)(this->atomSize + 1));
+			this->mappedData = raw;
 			if (raw == NULL)
 				return NULL;
 			raw[0] = MP4_TAG_MSPACE_DE;
 		} else {
 			raw = (uint8_t *)this->allocator->allocate(this->allocator->objectPointer, 1, (uint32_t)(this->atomSize + 1));
+			this->mappedData = raw;
 			if (raw == NULL)
 				return NULL;
 			raw[0] = MP4_TAG_EXT_ALLOC_DD;
 		}
-		this->mappedData = raw + 1;
+		this->mappedData = this->mappedData + 1;
 		if (this->readData(0, (uint32_t)this->atomSize, this->mappedData) != MP4_OK)
 			return NULL;
 	}
@@ -249,12 +251,15 @@ uint8_t *Mp4Atom::mapBuffer()
 
 int Mp4Atom::unmapBuffer()
 {
-	if ((int32_t)this->mapRefCount <= 0)
-		return (int)this->mapRefCount;
+	int32_t ref = (int32_t)this->mapRefCount;
+	if (ref <= 0)
+		return ref;
 
 	mp4AtomicDec32(&this->mapRefCount);
-	if (this->mapRefCount == 0 && this->mappedData != NULL) {
+	ref = (int32_t)this->mapRefCount;
+	if (ref == 0 && this->mappedData != NULL) {
 		uint8_t *raw = this->mappedData - 1;
+		this->mappedData = raw;
 		uint8_t tag = raw[0];
 		if (tag == MP4_TAG_EXT_ALLOC_DD)
 			this->allocator->deallocate(this->allocator->objectPointer, raw);
@@ -263,7 +268,7 @@ int Mp4Atom::unmapBuffer()
 		this->mappedData = NULL;
 		return 0;
 	}
-	return (int)this->mapRefCount;
+	return ref;
 }
 
 void Mp4Atom::parseChildren(int64_t startOffset)

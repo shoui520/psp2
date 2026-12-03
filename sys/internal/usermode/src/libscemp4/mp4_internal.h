@@ -37,16 +37,16 @@ int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);
 /* Internal error codes */
 enum Mp4DemuxError {
 	MP4_OK                     = 0,
-	MP4_ERR_NO_MEMORY          = (int)0xF000FF01,
-	MP4_ERR_THREAD_FAILED      = (int)0xF001FF01,
-	MP4_ERR_OPEN_FAILED        = (int)0xF002FF01,
-	MP4_ERR_BUFFER_UNDERRUN    = (int)0xF002FF03,
-	MP4_ERR_STREAM_STOPPED     = (int)0xF002FFFF,
+	MP4_ERR_NO_MEMORY          = (int)0xF0010001,
+	MP4_ERR_THREAD_FAILED      = (int)0xF0020001,
+	MP4_ERR_OPEN_FAILED        = (int)0xF0030001,
+	MP4_ERR_BUFFER_UNDERRUN    = (int)0xF0030003,
+	MP4_ERR_STREAM_STOPPED     = (int)0xF00300FF,
 	MP4_ERR_EOF                = (int)0xF003FF01,
 	MP4_ERR_INVALID_PARAM      = (int)0xF0040001,
 	MP4_ERR_GENERIC            = (int)0xF00400FF,
-	MP4_ERR_MISSING_ATOM       = (int)0xF005FF01,
-	MP4_ERR_SEEK_OUT_OF_RANGE  = (int)0xF005FFFF,
+	MP4_ERR_MISSING_ATOM       = (int)0xF0060001,
+	MP4_ERR_SEEK_OUT_OF_RANGE  = (int)0xF00600FF,
 	MP4_ERR_END_OF_FRAGMENT    = (int)0xF006FF01,
 	MP4_ERR_END_OF_STREAM      = (int)0xF007FF01
 };
@@ -366,11 +366,11 @@ public:
 
 	inline __attribute__((always_inline)) Mp4Atom *findOrParseChild(uint32_t fourcc, int occurrence)
 	{
-		Mp4Atom *found = this->findChildByType(fourcc, occurrence);
+		Mp4Atom *found = this->findChildByTypeAtOrAfter(fourcc, (uint32_t)occurrence);
 		if (found != NULL)
 			return found;
 		this->parseChildren(this->parsedOffset);
-		return this->findChildByType(fourcc, occurrence);
+		return this->findChildByTypeAtOrAfter(fourcc, (uint32_t)occurrence);
 	}
 
 	SceAvPlayerMemAllocator *allocator;
@@ -560,17 +560,58 @@ struct Mp4StreamChunk {
 /* Asynchronous buffered file stream reader ("avPlayer FileStreaming") */
 class Mp4FileStreamReader {
 public:
-	Mp4FileStreamReader(int32_t streamFlags);
+	inline __attribute__((always_inline)) Mp4FileStreamReader(int32_t inFlags)
+	{
+		SceKernelLwMutexOptParam opt;
+		Mp4StreamChunk *nullChunk = NULL;
+
+		this->chunkQueue.head = NULL;
+		this->chunkQueue.tail = NULL;
+		this->chunkQueue.count = 0;
+		this->chunkQueue.totalBytes = 0;
+		this->chunkQueue.isShallowCopy = 0;
+		this->chunkQueue.beginIter = NULL;
+		this->chunkQueue.endIter = NULL;
+
+		sceClibMemset(&opt, 0, sizeof(opt));
+		opt.size = sizeof(opt);
+		sceKernelCreateLwMutex(&this->chunkQueue.mutex, "0Demux_Stl_Handler_Mutex ", 0, 0, &opt);
+
+		Mp4ListNode<Mp4StreamChunk *> *sentinel = (Mp4ListNode<Mp4StreamChunk *> *)mp4MspaceAllocZero(8, sizeof(Mp4ListNode<Mp4StreamChunk *>));
+		if (sentinel != NULL) {
+			sentinel->prev = NULL;
+			sentinel->next = NULL;
+			sceClibMemcpy_safe(&sentinel->value, &nullChunk, sizeof(nullChunk));
+		}
+		this->chunkQueue.sentinel = sentinel;
+
+		this->shuttingDown = 0;
+		this->shutdownPad = 0;
+		this->chunkMspace = NULL;
+		this->condId = -1;
+		this->mutexId = -1;
+		this->readCursor = 0;
+		this->cachedStartOffset = 0;
+		this->cachedEndOffset = 0;
+		this->fileSize = 0;
+		this->mspaceBacking = NULL;
+		this->threadRunning = 0;
+		this->bypassCache = 0;
+		this->cacheDisabled = 0;
+		this->readErrorFlag = 0;
+		this->stalledFlag = 0;
+		this->threadId = 0;
+		this->fileOps = NULL;
+		this->streamFlags = inFlags;
+		this->state = 0;
+		this->activeFlag = 0;
+	}
 	~Mp4FileStreamReader();
 	int releaseChunk(Mp4StreamChunk *chunk);
 	int seekTo(int64_t offset);
 	int suspendStreaming();
-	int resumeStreaming();
-	inline __attribute__((always_inline)) int abortStreaming()
-	{
-		mp4AtomicStore32(&this->activeFlag, 0);
-		return 0;
-	}
+	void resumeStreaming();
+	int abortStreaming();
 	int closeFile();
 	int stopAndClose();
 	int64_t queryFileSize();
@@ -833,8 +874,8 @@ public:
 	int64_t parseMovie(int32_t *outTrackCount);
 	int closeMovie();
 	int resetCursors();
-	int resumeStreaming();
-	int suspendStreaming();
+	void resumeStreaming();
+	void suspendStreaming();
 	int abortStreaming();
 	void analyzeInterleave();
 	int getExternalStreamInfo(uint32_t trackIndex, Mp4ExternalStreamInfo *outInfo);

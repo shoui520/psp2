@@ -117,54 +117,7 @@ static void mp4StreamingThreadEntry(Mp4FileStreamReader *reader)
 	SceThreadmgrCoredumpTime_sceKernelExitThread(0);
 }
 
-Mp4FileStreamReader::Mp4FileStreamReader(int32_t inFlags)
-{
-	SceKernelLwMutexOptParam opt;
-	Mp4StreamChunk *nullChunk = NULL;
-
-	this->chunkQueue.head = NULL;
-	this->chunkQueue.tail = NULL;
-	this->chunkQueue.count = 0;
-	this->chunkQueue.totalBytes = 0;
-	this->chunkQueue.isShallowCopy = 0;
-	this->chunkQueue.beginIter = NULL;
-	this->chunkQueue.endIter = NULL;
-
-	sceClibMemset(&opt, 0, sizeof(opt));
-	opt.size = sizeof(opt);
-	sceKernelCreateLwMutex(&this->chunkQueue.mutex, "0Demux_Stl_Handler_Mutex ", 0, 0, &opt);
-
-	Mp4ListNode<Mp4StreamChunk *> *sentinel = (Mp4ListNode<Mp4StreamChunk *> *)mp4MspaceAllocZero(8, sizeof(Mp4ListNode<Mp4StreamChunk *>));
-	if (sentinel != NULL) {
-		sentinel->prev = NULL;
-		sentinel->next = NULL;
-		sceClibMemcpy_safe(&sentinel->value, &nullChunk, sizeof(nullChunk));
-	}
-	this->chunkQueue.sentinel = sentinel;
-
-	this->shuttingDown = 0;
-	this->shutdownPad = 0;
-	this->chunkMspace = NULL;
-	this->condId = -1;
-	this->mutexId = -1;
-	this->readCursor = 0;
-	this->cachedStartOffset = 0;
-	this->cachedEndOffset = 0;
-	this->fileSize = 0;
-	this->mspaceBacking = NULL;
-	this->threadRunning = 0;
-	this->bypassCache = 0;
-	this->cacheDisabled = 0;
-	this->readErrorFlag = 0;
-	this->stalledFlag = 0;
-	this->threadId = 0;
-	this->fileOps = NULL;
-	this->streamFlags = inFlags;
-	this->state = 0;
-	this->activeFlag = 0;
-}
-
-inline __attribute__((always_inline)) int Mp4FileStreamReader::releaseChunk(Mp4StreamChunk *chunk)
+int Mp4FileStreamReader::releaseChunk(Mp4StreamChunk *chunk)
 {
 	if (this->mutexId == -1 || this->condId == -1)
 		return 0;
@@ -288,8 +241,9 @@ int Mp4FileStreamReader::seekTo(int64_t offset)
 
 int Mp4FileStreamReader::suspendStreaming()
 {
-	if (this->bypassCache != 0)
-		return (int)this->bypassCache;
+	uint32_t bypassed = this->bypassCache;
+	if (bypassed != 0)
+		return (int)bypassed;
 
 	mp4AtomicStore32(&this->bypassCache, 1);
 	int res = sceKernelLockLwMutex(&this->ioMutex, 1, NULL);
@@ -312,10 +266,15 @@ int Mp4FileStreamReader::suspendStreaming()
 	return sceKernelUnlockLwMutex(&this->ioMutex, 1);
 }
 
-int Mp4FileStreamReader::resumeStreaming()
+void Mp4FileStreamReader::resumeStreaming()
 {
 	if (this->bypassCache != 0)
 		mp4AtomicStore32(&this->bypassCache, 0);
+}
+
+int Mp4FileStreamReader::abortStreaming()
+{
+	mp4AtomicStore32(&this->activeFlag, 0);
 	return 0;
 }
 
@@ -352,6 +311,7 @@ int Mp4FileStreamReader::stopAndClose()
 	return this->closeFile();
 }
 
+__attribute__((noinline))
 int64_t Mp4FileStreamReader::queryFileSize()
 {
 	if (sceKernelLockLwMutex(&this->ioMutex, 1, NULL) < 0)

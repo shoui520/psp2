@@ -415,7 +415,7 @@ int Mp4Track::parseMedia(Mp4Atom *mdiaAtom, int64_t editOffset)
 	if (mdiaAtom == NULL)
 		return 0;
 
-	Mp4Atom *mdhdAtom = mdiaAtom->findChildByType(FOURCC_MDHD, 0);
+	Mp4Atom *mdhdAtom = mdiaAtom->findChildByTypeAtOrAfter(FOURCC_MDHD, 0);
 	if (mdhdAtom == NULL)
 		return 0;
 
@@ -445,13 +445,13 @@ int Mp4Track::parseMedia(Mp4Atom *mdiaAtom, int64_t editOffset)
 	this->languageCode[1] = (uint8_t)(((packedLang >> 5) & 0x1Fu) + 96);
 	this->languageCode[2] = (uint8_t)((packedLang & 0x1Fu) + 96);
 
-	Mp4Atom *minfAtom = mdiaAtom->findChildByType(FOURCC_MINF, 0);
+	Mp4Atom *minfAtom = mdiaAtom->findChildByTypeAtOrAfter(FOURCC_MINF, 0);
 	if (minfAtom == NULL) {
 		mdhdAtom->unmapBuffer();
 		return 0;
 	}
 
-	this->stblAtom = minfAtom->findChildByType(FOURCC_STBL, 0);
+	this->stblAtom = minfAtom->findChildByTypeAtOrAfter(FOURCC_STBL, 0);
 	if (this->stblAtom == NULL) {
 		mdhdAtom->unmapBuffer();
 		return 0;
@@ -496,26 +496,26 @@ int Mp4Track::parseMedia(Mp4Atom *mdiaAtom, int64_t editOffset)
 	if (this->sampleSizeTable->sampleCount > 0)
 		avgDur = this->ownerMovie->movieDuration100us / this->sampleSizeTable->sampleCount;
 
-	Mp4Atom *stsdAtom = this->stblAtom->findChildByType(FOURCC_STSD, 0);
+	Mp4Atom *stsdAtom = this->stblAtom->findChildByTypeAtOrAfter(FOURCC_STSD, 0);
 	if (stsdAtom == NULL || !this->parseStsd(avgDur, stsdAtom)) {
 		mdhdAtom->unmapBuffer();
 		return 0;
 	}
 
 	bool vid = this->streamFormat->isVideo();
-	Mp4Atom *sttsAtom = this->stblAtom->findChildByType(FOURCC_STTS, 0);
+	Mp4Atom *sttsAtom = this->stblAtom->findChildByTypeAtOrAfter(FOURCC_STTS, 0);
 	if (sttsAtom != NULL)
 		this->loadTimeToSample(sttsAtom, vid);
 
-	Mp4Atom *stszAtom = this->stblAtom->findChildByType(FOURCC_STSZ, 0);
+	Mp4Atom *stszAtom = this->stblAtom->findChildByTypeAtOrAfter(FOURCC_STSZ, 0);
 	if (stszAtom != NULL)
 		this->loadSampleSizes(stszAtom);
 
-	Mp4Atom *stcoAtom = this->stblAtom->findChildByType(FOURCC_STCO, 0);
+	Mp4Atom *stcoAtom = this->stblAtom->findChildByTypeAtOrAfter(FOURCC_STCO, 0);
 	if (stcoAtom != NULL)
 		this->loadChunkOffsets(stcoAtom);
 
-	Mp4Atom *stscAtom = this->stblAtom->findChildByType(FOURCC_STSC, 0);
+	Mp4Atom *stscAtom = this->stblAtom->findChildByTypeAtOrAfter(FOURCC_STSC, 0);
 	if (stscAtom != NULL && stcoAtom != NULL)
 		this->buildSampleOffsets(stscAtom);
 
@@ -528,7 +528,7 @@ uint64_t Mp4Track::parseEditList(Mp4Atom *edtsAtom)
 	if (edtsAtom == NULL)
 		return 0;
 
-	Mp4Atom *elstAtom = edtsAtom->findChildByType(FOURCC_ELST, 0);
+	Mp4Atom *elstAtom = edtsAtom->findChildByTypeAtOrAfter(FOURCC_ELST, 0);
 	if (elstAtom == NULL)
 		return 0;
 
@@ -577,7 +577,7 @@ Mp4Track::Mp4Track(Mp4Atom *inTrakAtom, Mp4Movie *inMovie, int32_t inTrackIndex,
 	if (inTrakAtom == NULL)
 		return;
 
-	Mp4Atom *tkhdAtom = inTrakAtom->findChildByType(FOURCC_TKHD, 0);
+	Mp4Atom *tkhdAtom = inTrakAtom->findChildByTypeAtOrAfter(FOURCC_TKHD, 0);
 	if (tkhdAtom == NULL)
 		return;
 
@@ -608,14 +608,14 @@ Mp4Track::Mp4Track(Mp4Atom *inTrakAtom, Mp4Movie *inMovie, int32_t inTrackIndex,
 		this->tkhdMatrix[i] = mp4ReadBe32(tkhdBuf + matrixOff + i * 4);
 
 	int64_t editOffset = 0;
-	Mp4Atom *edtsAtom = inTrakAtom->findChildByType(FOURCC_EDTS, 0);
+	Mp4Atom *edtsAtom = inTrakAtom->findChildByTypeAtOrAfter(FOURCC_EDTS, 0);
 	if (edtsAtom != NULL) {
 		uint64_t editDur = this->parseEditList(edtsAtom);
 		int64_t movieTs = (inMovie->movieTimescale != 0) ? inMovie->movieTimescale : 1;
 		editOffset = (90000LL * (int64_t)editDur) / movieTs;
 	}
 
-	Mp4Atom *mdiaAtom = inTrakAtom->findChildByType(FOURCC_MDIA, 0);
+	Mp4Atom *mdiaAtom = inTrakAtom->findChildByTypeAtOrAfter(FOURCC_MDIA, 0);
 	if (mdiaAtom != NULL && this->parseMedia(mdiaAtom, editOffset) != 0)
 		this->trakAtom = inTrakAtom;
 
@@ -842,10 +842,10 @@ int Mp4Track::loadSeekTables()
 	if (this->streamFormat->isVideo()) {
 		if (this->stblAtom == NULL)
 			return 0;
-		Mp4Atom *stssAtom = this->stblAtom->findChildByType(FOURCC_STSS, 0);
+		Mp4Atom *stssAtom = this->stblAtom->findChildByTypeAtOrAfter(FOURCC_STSS, 0);
 		if (stssAtom != NULL)
 			this->loadSyncSamples(stssAtom);
-		Mp4Atom *cttsAtom = this->stblAtom->findChildByType(FOURCC_CTTS, 0);
+		Mp4Atom *cttsAtom = this->stblAtom->findChildByTypeAtOrAfter(FOURCC_CTTS, 0);
 		if (cttsAtom != NULL)
 			this->loadCompositionOffsets(cttsAtom);
 	}
@@ -895,9 +895,9 @@ Mp4Movie::Mp4Movie(Mp4Atom *inRootAtom, SceAvPlayerMemAllocator *inAllocator, in
 
 	int32_t firstVideoTimescale = -1;
 	if (this->rootAtom != NULL) {
-		Mp4Atom *moovAtom = this->rootAtom->findChildByType(FOURCC_MOOV, 0);
+		Mp4Atom *moovAtom = this->rootAtom->findChildByTypeAtOrAfter(FOURCC_MOOV, 0);
 		if (moovAtom != NULL) {
-			Mp4Atom *mvhdAtom = moovAtom->findChildByType(FOURCC_MVHD, 0);
+			Mp4Atom *mvhdAtom = moovAtom->findChildByTypeAtOrAfter(FOURCC_MVHD, 0);
 			if (mvhdAtom != NULL) {
 				uint8_t *mvhdBuf = mvhdAtom->mapBuffer();
 				if (mvhdBuf != NULL)

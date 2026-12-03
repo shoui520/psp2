@@ -1,6 +1,6 @@
 #include "mp4_internal.h"
 
-static const int32_t MP4_FRAGMENT_SAMPLE_SENTINEL = (int32_t)0xDEADBEED;
+static const int32_t MP4_FRAGMENT_SAMPLE_SENTINEL = (int32_t)0xDEADDEAD;
 
 static Mp4ListNode<Mp4TrackFragment *> *mp4FragListGetAt(Mp4ListNode<Mp4TrackFragment *> *node, uint32_t curIdx, uint32_t targetIdx)
 {
@@ -44,16 +44,14 @@ static Mp4ListNode<Mp4SidxEntry> *mp4SidxListFindPrev(Mp4ListNode<Mp4SidxEntry> 
 	return mp4SidxListFindPrev(node->next, target);
 }
 
-static void mp4FreeBoxBuffer(Mp4BoxBuffer **slot)
+static void mp4FreeBoxBuffer(Mp4BoxBuffer *buf)
 {
-	Mp4BoxBuffer *buf = *slot;
 	if (buf != NULL) {
 		mp4MspaceFree(buf->data);
 		buf->data = NULL;
 		buf->size = 0;
 		buf->capacity = 0;
 		mp4MspaceFree(buf);
-		*slot = NULL;
 	}
 }
 
@@ -124,9 +122,12 @@ Mp4TrackFragment::Mp4TrackFragment(const uint32_t *inParams, int32_t fragmentCou
 
 int Mp4TrackFragment::clear()
 {
-	mp4FreeBoxBuffer(&this->trunBuf);
-	mp4FreeBoxBuffer(&this->sdtpBuf);
-	mp4FreeBoxBuffer(&this->subsBuf);
+	mp4FreeBoxBuffer(this->trunBuf);
+	mp4FreeBoxBuffer(this->sdtpBuf);
+	mp4FreeBoxBuffer(this->subsBuf);
+	this->trunBuf = NULL;
+	this->sdtpBuf = NULL;
+	this->subsBuf = NULL;
 	this->baseDataOffset = 0;
 	this->defaultSampleDuration = 0.0f;
 	this->defaultSampleSize = 0;
@@ -277,15 +278,15 @@ int Mp4TrackFragment::parseTrafBoxes(Mp4Atom *trafAtom, int64_t moofOffset)
 	if (this->baseDataOffset == 0)
 		this->baseDataOffset = moofOffset;
 
-	Mp4Atom *trunAtom = trafAtom->findChildByType(FOURCC_TRUN, 0);
+	Mp4Atom *trunAtom = trafAtom->findChildByTypeAtOrAfter(FOURCC_TRUN, 0);
 	if (trunAtom != NULL)
 		mp4CopyBoxToBuffer(&this->trunBuf, trunAtom);
 
-	Mp4Atom *sdtpAtom = trafAtom->findChildByType(FOURCC_SDTP, 0);
+	Mp4Atom *sdtpAtom = trafAtom->findChildByTypeAtOrAfter(FOURCC_SDTP, 0);
 	if (sdtpAtom != NULL)
 		mp4CopyBoxToBuffer(&this->sdtpBuf, sdtpAtom);
 
-	Mp4Atom *subsAtom = trafAtom->findChildByType(FOURCC_SUBS, 0);
+	Mp4Atom *subsAtom = trafAtom->findChildByTypeAtOrAfter(FOURCC_SUBS, 0);
 	if (subsAtom != NULL)
 		mp4CopyBoxToBuffer(&this->subsBuf, subsAtom);
 
@@ -493,7 +494,7 @@ int Mp4FragmentManager::parseSidx()
 	}
 
 	for (uint32_t idx = existing; idx < sidxCount; idx++) {
-		Mp4Atom *sidxAtom = this->rootAtom->findChildByType(FOURCC_SIDX, (int)idx);
+		Mp4Atom *sidxAtom = this->rootAtom->findChildByTypeAtOrAfter(FOURCC_SIDX, idx);
 		if (sidxAtom == NULL)
 			continue;
 
@@ -551,7 +552,7 @@ int Mp4FragmentManager::parseSidx()
 int Mp4FragmentManager::loadMoof(Mp4Atom *moofAtom)
 {
 	int64_t moofOffset = moofAtom->getOffset();
-	Mp4Atom *mfhdAtom = moofAtom->findChildByType(FOURCC_MFHD, 0);
+	Mp4Atom *mfhdAtom = moofAtom->findChildByTypeAtOrAfter(FOURCC_MFHD, 0);
 	if (mfhdAtom == NULL)
 		return MP4_ERR_MISSING_ATOM;
 
@@ -569,7 +570,7 @@ int Mp4FragmentManager::loadMoof(Mp4Atom *moofAtom)
 	}
 
 	for (uint32_t i = 0; ; i++) {
-		Mp4Atom *trafAtom = moofAtom->findChildByType(FOURCC_TRAF, (int)i);
+		Mp4Atom *trafAtom = moofAtom->findChildByTypeAtOrAfter(FOURCC_TRAF, i);
 		if (trafAtom == NULL)
 			break;
 
@@ -603,7 +604,7 @@ int Mp4FragmentManager::loadMoof(Mp4Atom *moofAtom)
 			sceKernelUnlockLwMutex(&this->trackFragments.mutex, 1);
 		}
 
-		Mp4Atom *tfhdAtom = trafAtom->findChildByType(FOURCC_TFHD, 0);
+		Mp4Atom *tfhdAtom = trafAtom->findChildByTypeAtOrAfter(FOURCC_TFHD, 0);
 		if (tfhdAtom == NULL) {
 			mfhdAtom->unmapBuffer();
 			return MP4_ERR_MISSING_ATOM;
@@ -642,7 +643,7 @@ int Mp4FragmentManager::dispatchBox(Mp4Atom *atom, int mode)
 int Mp4FragmentManager::loadNextMoof()
 {
 	if (this->currentMoofIndex != 0) {
-		Mp4Atom *prevMoof = this->rootAtom->findChildByType(FOURCC_MOOF, (int)(this->currentMoofIndex - 1));
+		Mp4Atom *prevMoof = this->rootAtom->findChildByTypeAtOrAfter(FOURCC_MOOF, this->currentMoofIndex - 1);
 		if (prevMoof != NULL) {
 			if (prevMoof->mapBuffer() != NULL)
 				prevMoof->getHeaderSize();
@@ -671,7 +672,7 @@ int Mp4FragmentManager::loadPrevMoof()
 		return MP4_ERR_EOF;
 	}
 
-	Mp4Atom *prevMoof = this->rootAtom->findChildByType(FOURCC_MOOF, (int)(this->currentMoofIndex - 1));
+	Mp4Atom *prevMoof = this->rootAtom->findChildByTypeAtOrAfter(FOURCC_MOOF, this->currentMoofIndex);
 	if (prevMoof == NULL)
 		return MP4_ERR_EOF;
 
