@@ -29,6 +29,7 @@ extern "C" {
 #endif
 
 int SceDbSetup_C148251E(const DbSetupParam *param, DbSetupResult *result);
+int dbSetupHandleRecoveryError(int setupError, const char *dbPath, int *outAction);
 
 #ifdef __cplusplus
 }
