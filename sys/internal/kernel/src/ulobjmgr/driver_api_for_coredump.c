@@ -7,6 +7,7 @@
 #include <sysmem/sysmem.h>
 #include <ulobjmgr/ulobjmgr.h>
 #include "ulobjmgr_internal.h"
+#include "ult_sync_obj.h"
 #include "util.h"
 
 enum {
@@ -395,4 +396,231 @@ int SceUlobjMgrForDriver_525A9BDB(SceUID pid, SceUIntPtr runtimeId, UlobjUltRunt
 	info->numUlts = runtime.numUlts;
 	info->numUsedUlts = count;
 	return ret;
+}
+
+static inline int isValidListArgs(void *info, SceUInt32 *ids, SceUInt32 *pNumIds)
+{
+	return info != NULL && ids != NULL && pNumIds != NULL && (SceInt32)*pNumIds >= 0;
+}
+
+/* a mutex and the threads waiting for it (up to *pNumIds) */
+int SceUlobjMgrForDriver_6D2C8928(SceUID pid, SceUIntPtr address, UlobjMutexInfo *info,
+				  SceUInt32 *ids, SceUInt32 *pNumIds)
+{
+	UltMutex mutex;
+	int capacity, n, ret;
+
+	if (!isValidListArgs(info, ids, pNumIds))
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
+	ret = getAndCheckUltMutexInfo(pid, address, &mutex);
+	if (ret != 0)
+		return ret;
+	capacity = getUltWaitingQueueCapacity(pid, mutex.waitingQueueResourcePool);
+	if (capacity < 0)
+		return capacity;
+	n = getUltWaitThreadIds(pid, mutex.waitList, 0, 0, capacity, *pNumIds, ids);
+	if (n < 0)
+		return n;
+	{
+		SceUInt32 maxIds = *pNumIds;
+		if (maxIds >= (SceUInt32)n)
+			maxIds = (SceUInt32)n;
+		*pNumIds = maxIds;
+	}
+	return packUltMutexInfo(pid, info, address, &mutex, n);
+}
+
+int SceUlobjMgrForDriver_362C9488(SceUID pid, SceUIntPtr address, UlobjCondInfo *info,
+				  SceUInt32 *ids, SceUInt32 *pNumIds)
+{
+	UltCond cond;
+	UltMutex mutex;
+	int capacity, n, ret;
+
+	if (!isValidListArgs(info, ids, pNumIds))
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
+	ret = getAndCheckUltCondInfo(pid, address, &cond);
+	if (ret != 0)
+		return ret;
+	ret = getAndCheckUltMutexInfo(pid, cond.mutex, &mutex);
+	if (ret != 0)
+		return ret;
+	capacity = getUltWaitingQueueCapacity(pid, mutex.waitingQueueResourcePool);
+	if (capacity < 0)
+		return capacity;
+	n = getUltWaitThreadIds(pid, cond.waitList, 0, 0, capacity, *pNumIds, ids);
+	if (n < 0)
+		return n;
+	{
+		SceUInt32 maxIds = *pNumIds;
+		if (maxIds >= (SceUInt32)n)
+			maxIds = (SceUInt32)n;
+		*pNumIds = maxIds;
+	}
+	packUltCondInfo(info, address, &cond, n);
+	return 0;
+}
+
+int SceUlobjMgrForDriver_74B9199C(SceUID pid, SceUIntPtr address, UlobjSemaInfo *info,
+				  SceUInt32 *ids, SceUInt32 *pNumIds)
+{
+	UltSema sema;
+	int capacity, n, ret;
+
+	if (!isValidListArgs(info, ids, pNumIds))
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
+	ret = getAndCheckUltSemaInfo(pid, address, &sema);
+	if (ret != 0)
+		return ret;
+	capacity = getUltWaitingQueueCapacity(pid, sema.waitingQueueResourcePool);
+	if (capacity < 0)
+		return capacity;
+	n = getUltWaitThreadIds(pid, sema.waitList, 0, 0, capacity, *pNumIds, ids);
+	if (n < 0)
+		return n;
+	{
+		SceUInt32 maxIds = *pNumIds;
+		if (maxIds >= (SceUInt32)n)
+			maxIds = (SceUInt32)n;
+		*pNumIds = maxIds;
+	}
+	packUltSemaInfo(info, address, &sema, n);
+	return 0;
+}
+
+int SceUlobjMgrForDriver_6BCB4568(SceUID pid, SceUIntPtr address,
+				  UlobjWaitingQueueResourcePoolInfo *info)
+{
+	int ret;
+
+	if (info == NULL)
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
+	ret = getUltWaitingQueueResourcePoolInfo(pid, address, info);
+	return ret < 0 ? ret : 0;
+}
+
+int SceUlobjMgrForDriver_ADAAA961(SceUID pid, SceUIntPtr address,
+				  UlobjQueueDataResourcePoolInfo *info)
+{
+	int ret;
+
+	if (info == NULL)
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
+	ret = getUltQueueDataResourcePoolInfo(pid, address, info);
+	return ret < 0 ? ret : 0;
+}
+
+/* a reader/writer lock and its waiting readers, then writers */
+int SceUlobjMgrForDriver_3685D4FB(SceUID pid, SceUIntPtr address, UlobjRwlockInfo *info,
+				  SceUInt32 maxIds, SceUInt32 *ids, SceUInt32 *pNumReaders,
+				  SceUInt32 *pNumWriters)
+{
+	UltRwlock rwlock;
+	int capacity, numReaders, numWriters, ret;
+	SceUInt32 k;
+
+	if (ids == NULL || info == NULL || pNumReaders == NULL || pNumWriters == NULL)
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
+	ret = getAndCheckUltRwlockInfo(pid, address, &rwlock);
+	if (ret != 0)
+		return ret;
+	capacity = getUltWaitingQueueCapacity(pid, rwlock.waitingQueueResourcePool);
+	if (capacity < 0)
+		return capacity;
+	numReaders = getUltWaitThreadIds(pid, rwlock.waitList, ULT_RWLOCK_WAIT_READ, 0, capacity,
+					 maxIds, ids);
+	if (numReaders < 0)
+		return numReaders;
+	k = (SceUInt32)numReaders < maxIds ? (SceUInt32)numReaders : maxIds;
+	maxIds -= k;
+	*pNumReaders = k;
+	numWriters = getUltWaitThreadIds(pid, rwlock.waitList, ULT_RWLOCK_WAIT_WRITE, 0,
+					 capacity, maxIds, ids + k);
+	if (numWriters < 0)
+		return numWriters;
+	*pNumWriters = (SceUInt32)numWriters < maxIds ? (SceUInt32)numWriters : maxIds;
+	packUltRwlockInfo(info, address, &rwlock, numReaders, numWriters);
+	return 0;
+}
+
+/* the same, plus the writer's thread ID */
+int SceUlobjMgrForDriver_0C29AFEC(SceUID pid, SceUIntPtr address, UlobjRwlockInfo *info,
+				  SceUInt32 *pWriterThreadId, SceUInt32 maxIds, SceUInt32 *ids,
+				  SceUInt32 *pNumReaders, SceUInt32 *pNumWriters)
+{
+	UltRwlock rwlock;
+	int capacity, numReaders, numWriters, ret;
+	SceUInt32 k;
+
+	if (pWriterThreadId == NULL || info == NULL || pNumReaders == NULL || ids == NULL ||
+	    pNumWriters == NULL)
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
+	ret = getAndCheckUltRwlockInfo(pid, address, &rwlock);
+	if (ret != 0)
+		return ret;
+	capacity = getUltWaitingQueueCapacity(pid, rwlock.waitingQueueResourcePool);
+	if (capacity < 0)
+		return capacity;
+	numReaders = getUltWaitThreadIds(pid, rwlock.waitList, ULT_RWLOCK_WAIT_READ, 0, capacity,
+					 maxIds, ids);
+	if (numReaders < 0)
+		return numReaders;
+	k = (SceUInt32)numReaders < maxIds ? (SceUInt32)numReaders : maxIds;
+	maxIds -= k;
+	*pNumReaders = k;
+	numWriters = getUltWaitThreadIds(pid, rwlock.waitList, ULT_RWLOCK_WAIT_WRITE, 0,
+					 capacity, maxIds, ids + k);
+	if (numWriters < 0)
+		return numWriters;
+	*pNumWriters = (SceUInt32)numWriters < maxIds ? (SceUInt32)numWriters : maxIds;
+	return packUltRwlockInfo2(pid, info, address, &rwlock, numReaders, numWriters,
+				  pWriterThreadId);
+}
+
+/* a queue: threads waiting to send, to receive, then the data addresses */
+int SceUlobjMgrForDriver_5D7A7925(SceUID pid, SceUIntPtr address, UlobjQueueInfo *info,
+				  SceUInt32 maxIds, SceUInt32 *ids, SceUInt32 *pNumSenders,
+				  SceUInt32 *pNumReceivers, SceUInt32 *pNumData)
+{
+	UltQueue queue;
+	UltQueueDataResourcePool pool;
+	int poolCapacity, capacity, numSenders, numReceivers, numData, ret;
+	SceUInt32 k, maxData;
+
+	if (ids == NULL || info == NULL || pNumSenders == NULL || pNumReceivers == NULL ||
+	    pNumData == NULL)
+		return SCE_KERNEL_ERROR_INVALID_ARGUMENT;
+	ret = getAndCheckUltQueueInfo(pid, address, &queue);
+	if (ret != 0)
+		return ret;
+	ret = getAndCheckUltQueueDataResourcePoolInfo(pid, queue.queueDataResourcePool, &pool);
+	if (ret != 0)
+		return ret;
+	poolCapacity = getUltWaitingQueueCapacity(pid, pool.waitingQueueResourcePool);
+	if (poolCapacity < 0)
+		return poolCapacity;
+	capacity = getUltWaitingQueueCapacity(pid, queue.waitingQueueResourcePool);
+	if (capacity < 0)
+		return capacity;
+	numSenders = getUltWaitThreadIds(pid, pool.waitList, 0, address, poolCapacity, maxIds,
+					 ids);
+	if (numSenders < 0)
+		return numSenders;
+	k = (SceUInt32)numSenders < maxIds ? (SceUInt32)numSenders : maxIds;
+	ids += k;
+	maxIds -= k;
+	*pNumSenders = k;
+	numReceivers = getUltWaitThreadIds(pid, queue.waitList, 0, 0, capacity, maxIds, ids);
+	if (numReceivers < 0)
+		return numReceivers;
+	k = (SceUInt32)numReceivers < maxIds ? (SceUInt32)numReceivers : maxIds;
+	maxIds -= k;
+	*pNumReceivers = k;
+	maxData = pool.numData < ULT_MAX_NUM_DATA ? pool.numData : ULT_MAX_NUM_DATA;
+	numData = getUltQueueDataIds(pid, queue.dataList, maxData, maxIds, ids + k);
+	if (numData < 0)
+		return numData;
+	*pNumData = (SceUInt32)numData < maxIds ? (SceUInt32)numData : maxIds;
+	packUltQueueInfo(info, address, &queue, numSenders, numReceivers, numData);
+	return 0;
 }
