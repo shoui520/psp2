@@ -23,9 +23,12 @@ Locations, from the environment:
   python3 host.py linux -- PROG ARGS    run a Linux program (used by the shell wrappers)
   python3 host.py windows -- PROG ARGS  run a Windows program
 """
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PureWindowsPath
+import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -97,6 +100,24 @@ def wsl_path(text):
 			  str(text))
 
 
+def _lima_ssh():
+	"""(ssh_exe, ssh_config, host) when Lima's ControlMaster SSH socket is live, else None."""
+	if 'lima_ssh' in _checked:
+		return _checked['lima_ssh']
+	inst = _lima_instance()
+	ssh = shutil.which('ssh')
+	lima_dir = Path.home() / '.lima' / inst
+	cfg, sock = lima_dir / 'ssh.config', lima_dir / 'ssh.sock'
+	if ssh and cfg.is_file() and sock.exists():
+		r = subprocess.run([ssh, '-F', str(cfg), '-o', 'BatchMode=yes', f'lima-{inst}', 'true'],
+				   capture_output=True)
+		if r.returncode == 0:
+			_checked['lima_ssh'] = (ssh, str(cfg), f'lima-{inst}')
+			return _checked['lima_ssh']
+	_checked['lima_ssh'] = None
+	return None
+
+
 def linux_command(argv, cwd=None):
 	"""The command that runs the Linux program argv on this host."""
 	argv = [str(a) for a in argv]
@@ -107,11 +128,78 @@ def linux_command(argv, cwd=None):
 	tc = os.environ.get('PSP2_TOOLCHAINS')
 	if SYSTEM == 'macos':
 		env = ['env', f'PSP2_TOOLCHAINS={tc}'] if tc else []
+		fast = _lima_ssh()
+		if fast is not None:
+			ssh, cfg, target = fast
+			remote = f'cd {shlex.quote(cwd)} && exec {shlex.join([*env, *argv])}'
+			return [ssh, '-F', cfg, '-T', '-o', 'BatchMode=yes', target, remote]
 		return ['limactl', 'shell', '--workdir', cwd, _lima_instance(), '--', *env, *argv]
 	if SYSTEM == 'windows':
 		env = ['env', f'PSP2_TOOLCHAINS={wsl_path(tc)}'] if tc else []
 		return [_wsl(), '--cd', wsl_path(cwd), '-e', *env, *map(wsl_path, argv)]
 	raise HostError(f'unsupported host system: {sys.platform}')
+
+
+_BATCH_RUNNER = r"""
+import concurrent.futures, json, subprocess, sys
+req = json.loads(sys.stdin.read())
+jobs = req['jobs']
+workers = max(1, int(req.get('workers', 8)))
+def run_one(item):
+    key, argv, cwd = item
+    r = subprocess.run(argv, cwd=cwd, capture_output=True, text=True)
+    return key, r.returncode, r.stdout, r.stderr
+out = {}
+if len(jobs) <= 1 or workers == 1:
+    for item in jobs:
+        k, rc, so, se = run_one(item)
+        out[k] = [rc, so, se]
+else:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(jobs))) as ex:
+        for k, rc, so, se in ex.map(run_one, jobs):
+            out[k] = [rc, so, se]
+sys.stdout.write(json.dumps(out))
+"""
+
+
+def linux_batch(commands, cwd=None, workers=8):
+	"""Run multiple Linux commands in parallel inside a single Linux/VM/WSL session.
+
+	commands: iterable of (key, argv) or (key, argv, item_cwd).
+	Returns dict {key: (returncode, stdout, stderr)}.
+	"""
+	default_cwd = str(cwd or os.getcwd())
+	items = []
+	for entry in commands:
+		if len(entry) == 2:
+			key, argv = entry
+			icwd = default_cwd
+		else:
+			key, argv, icwd = entry
+			icwd = str(icwd or default_cwd)
+		argv = [str(a) for a in argv]
+		if SYSTEM == 'windows':
+			argv = [wsl_path(a) for a in argv]
+			icwd = wsl_path(icwd)
+		items.append([str(key), argv, icwd])
+	if not items:
+		return {}
+	if SYSTEM == 'linux':
+		def run_one(item):
+			key, argv, icwd = item
+			r = subprocess.run(argv, cwd=icwd, capture_output=True, text=True)
+			return key, (r.returncode, r.stdout, r.stderr)
+		if len(items) == 1 or workers <= 1:
+			return dict(run_one(it) for it in items)
+		with ThreadPoolExecutor(max_workers=min(workers, len(items))) as ex:
+			return dict(ex.map(run_one, items))
+	payload = json.dumps({'jobs': items, 'workers': workers})
+	cmd = linux_command(['python3', '-c', _BATCH_RUNNER], cwd=default_cwd)
+	proc = subprocess.run(cmd, input=payload, capture_output=True, text=True)
+	if proc.returncode != 0:
+		raise RuntimeError(f'linux_batch failed ({proc.returncode}): {proc.stderr[-400:]}')
+	raw = json.loads(proc.stdout)
+	return {k: tuple(v) for k, v in raw.items()}
 
 
 def linux_wrapper(program, path):

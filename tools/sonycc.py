@@ -9,6 +9,7 @@ compile_one() runs either with Sony's flags; build_sony.py builds whole modules 
 How each compiler runs on this host (natively, in Lima, in WSL2, through Wine) and where
 the toolchains and the SDK are is decided by host.py.
 """
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
 import subprocess
@@ -86,14 +87,16 @@ def file_name(src):
 	return src.name
 
 
-def compile_one(src, out, kind, defines, includes, opt, gcc=None, extra=(), mode='thumb', stage='object'):
+def compile_argv(src, out, kind, defines, includes, opt, gcc=None, extra=(), mode='thumb',
+		 stage='object', depfile=None):
+	"""Raw compiler argv (Linux program for gcc48; Windows program for snc)."""
 	if stage not in ('object', 'assembly') or (stage == 'assembly' and kind != 'gcc48'):
 		raise ValueError('unsupported compiler output stage')
 	if mode not in ('arm', 'thumb'):
 		raise ValueError(f'unsupported instruction mode: {mode}')
 	if kind != 'gcc48' and mode != 'thumb':
 		raise ValueError('ARM source mode is not implemented for SNC')
-	out.parent.mkdir(parents=True, exist_ok=True)
+	src, out = Path(src), Path(out)
 	# unless the build names the source itself (contrib code compiled into a component)
 	name = [] if any(d.startswith('-D__FILE_NAME__=') for d in defines) else \
 		[f'-D__FILE_NAME__="{file_name(src)}"']
@@ -102,27 +105,83 @@ def compile_one(src, out, kind, defines, includes, opt, gcc=None, extra=(), mode
 		# GCC's
 		extra = [e for e in extra if not e.startswith('-X') or
 			 e in ('-Xassembler', '-Xlinker', '-Xpreprocessor')]
-		cmd = host.linux_command([str(gcc or GCC48), '-m' + mode, *GCC48_TARGET, opt, '-std=gnu11',
-					  '-fstack-protector-strong' if gcc is None else '-fstack-protector',
-					  *GCC48_CODE, *GCC48_FREESTANDING, *extra, '-w', *name, *defines,
-					  *includes,
-					  '-S' if stage == 'assembly' else '-c', str(src), '-o', str(out)], cwd=ROOT)
-	else:
-		incs = [f'-I{win(i[2:])}' if i.startswith('-I') else i for i in includes]
-		extra = [f'-I{win(i[2:])}' if i.startswith('-I') and len(i) > 2 else i for i in extra]
-		# -Tp: a .c source compiled as C++ (SNC's runtime, EDG's .c files); SNC takes it in
-		# front of the source
-		cxx = ['-Tp'] if '-Tp' in extra else []
-		extra = [e for e in extra if e != '-Tp']
-		# asm is a C++ keyword (the SDK's xkeycheck.h rejects redefining it)
-		asm = [] if src.suffix == '.cpp' or cxx else ['-Dasm=__asm__']
-		cmd = snc_command(opt, ['-Xthumb', *extra, *asm, *name, *defines, *incs,
-					'-c', *cxx, win(src), '-o', win(out)])
+		dep = ['-MMD', '-MF', str(depfile)] if (depfile and stage == 'object') else []
+		return [str(gcc or GCC48), '-m' + mode, *GCC48_TARGET, opt, '-std=gnu11',
+			'-fstack-protector-strong' if gcc is None else '-fstack-protector',
+			*GCC48_CODE, *GCC48_FREESTANDING, *extra, '-w', *name, *defines,
+			*includes, *dep,
+			'-S' if stage == 'assembly' else '-c', str(src), '-o', str(out)]
+	incs = [f'-I{win(i[2:])}' if i.startswith('-I') else i for i in includes]
+	extra = [f'-I{win(i[2:])}' if i.startswith('-I') and len(i) > 2 else i for i in extra]
+	# -Tp: a .c source compiled as C++ (SNC's runtime, EDG's .c files); SNC takes it in
+	# front of the source
+	cxx = ['-Tp'] if '-Tp' in extra else []
+	extra = [e for e in extra if e != '-Tp']
+	# asm is a C++ keyword (the SDK's xkeycheck.h rejects redefining it)
+	asm = [] if src.suffix == '.cpp' or cxx else ['-Dasm=__asm__']
+	dep = ['-MD', '-MF', win(depfile)] if depfile else []
+	return snc_command(opt, ['-Xthumb', *extra, *asm, *name, *defines, *incs, *dep,
+				 '-c', *cxx, win(src), '-o', win(out)])
+
+
+def compile_one(src, out, kind, defines, includes, opt, gcc=None, extra=(), mode='thumb',
+		stage='object', depfile=None):
+	out = Path(out)
+	out.parent.mkdir(parents=True, exist_ok=True)
+	if depfile is not None:
+		Path(depfile).parent.mkdir(parents=True, exist_ok=True)
+	argv = compile_argv(src, out, kind, defines, includes, opt, gcc=gcc, extra=extra,
+			    mode=mode, stage=stage, depfile=depfile)
+	cmd = host.linux_command(argv, cwd=ROOT) if kind == 'gcc48' else argv
 	result = subprocess.run(cmd, capture_output=True, text=True)
 	if result.returncode:
 		sys.stderr.write(result.stdout + result.stderr)
 		return False
 	return True
+
+
+def compile_batch(items, workers=8):
+	"""Compile many sources in parallel (one single Linux/VM batch for gcc48; parallel Wine for snc).
+
+	Each item is a dict with keys: key, src, out, kind, defines, includes, opt,
+	and optional: gcc, extra, mode, stage, depfile.
+	Returns dict {key: (ok_bool, error_output)}.
+	"""
+	gcc_jobs, snc_jobs = [], []
+	for it in items:
+		out = Path(it['out'])
+		out.parent.mkdir(parents=True, exist_ok=True)
+		depfile = it.get('depfile')
+		if depfile is not None:
+			Path(depfile).parent.mkdir(parents=True, exist_ok=True)
+		argv = compile_argv(it['src'], out, it['kind'], it['defines'], it['includes'], it['opt'],
+				    gcc=it.get('gcc'), extra=it.get('extra', ()),
+				    mode=it.get('mode', 'thumb'), stage=it.get('stage', 'object'),
+				    depfile=depfile)
+		if it['kind'] == 'gcc48':
+			gcc_jobs.append((str(it['key']), argv))
+		else:
+			snc_jobs.append((str(it['key']), argv))
+	results = {}
+	if gcc_jobs:
+		batch = host.linux_batch(gcc_jobs, cwd=ROOT, workers=workers)
+		for k, (rc, so, se) in batch.items():
+			results[k] = (rc == 0, '' if rc == 0 else (so + se))
+	if snc_jobs:
+		# ensure wineserver is warm once before parallel workers spawn
+		def run_snc(pair):
+			k, cmd = pair
+			r = subprocess.run(cmd, capture_output=True, text=True)
+			return k, (r.returncode == 0, '' if r.returncode == 0 else (r.stdout + r.stderr))
+		if len(snc_jobs) == 1 or workers <= 1:
+			for pair in snc_jobs:
+				k, v = run_snc(pair)
+				results[k] = v
+		else:
+			with ThreadPoolExecutor(max_workers=min(workers, len(snc_jobs))) as ex:
+				for k, v in ex.map(run_snc, snc_jobs):
+					results[k] = v
+	return results
 
 
 # the programs of the GCC 4.8 toolchain the CMake build runs (toolchain())
