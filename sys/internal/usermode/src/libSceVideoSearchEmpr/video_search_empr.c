@@ -7,20 +7,15 @@
 
 #define SQLITE_OPEN_PSP2_POWER_LOCK 0x10000000
 
-typedef void *SceClibMspace;
-
 extern int sceAppMgrMmsMount(int id, char *mountPoint);
 extern SceClibMspace sceClibMspaceCreate(void *base, SceSize capacity);
-extern void *sceClibMspaceMalloc(SceClibMspace mspace, SceSize size);
-extern void *sceClibMspaceRealloc(SceClibMspace mspace, void *ptr, SceSize size);
-extern void sceClibMspaceFree(SceClibMspace mspace, void *ptr);
 extern int sceClibSnprintf(char *dst, SceSize maxLen, const char *fmt, ...);
 extern void *sceClibMemset(void *dst, int val, SceSize len);
 extern SceSize sceClibStrnlen(const char *str, SceSize maxLen);
 extern char *sceClibStrncpy(char *dst, const char *src, SceSize maxLen);
 
 static sqlite3 *g_vseDb;
-static SceClibMspace g_vseMspace;
+SceClibMspace g_vseMspace;
 static int32_t g_vseInitialized;
 static SceUID g_vseEventFlag;
 static int32_t g_vseRowCount;
@@ -43,102 +38,8 @@ static const VseColumnRecord g_vseColumns[VSE_COLUMN_COUNT] = {
 	{ "description",   "description",   VSE_VALUE_TYPE_STRING, 0, NULL },
 };
 
-void *vseMalloc(size_t size)
-{
-	return sceClibMspaceMalloc(g_vseMspace, (SceSize)size);
-}
-
-void *vseRealloc(void *ptr, size_t size)
-{
-	return sceClibMspaceRealloc(g_vseMspace, ptr, (SceSize)size);
-}
-
-void vseFree(void *ptr)
-{
-	sceClibMspaceFree(g_vseMspace, ptr);
-}
-
-void *vseMemcpy(void *dst, const void *src, size_t len)
-{
-	uint8_t *out = (uint8_t *)dst;
-	const uint8_t *in = (const uint8_t *)src;
-	for (size_t i = 0; i < len; i++)
-		out[i] = in[i];
-	return dst;
-}
-
-void *vseMemset(void *dst, int val, size_t len)
-{
-	uint8_t *out = (uint8_t *)dst;
-	for (size_t i = 0; i < len; i++)
-		out[i] = (uint8_t)val;
-	return dst;
-}
-
-void *memset(void *dst, int val, size_t len)
-{
-	return sceClibMemset(dst, val, len);
-}
-
-int vseMemcmp(const void *lhs, const void *rhs, size_t len)
-{
-	const uint8_t *left = (const uint8_t *)lhs;
-	const uint8_t *right = (const uint8_t *)rhs;
-	for (size_t i = 0; i < len; i++) {
-		if (left[i] != right[i])
-			return (int)left[i] - (int)right[i];
-	}
-	return 0;
-}
-
-int vseStrcmp(const char *lhs, const char *rhs)
-{
-	while (*lhs != '\0' && *lhs == *rhs) {
-		lhs++;
-		rhs++;
-	}
-	return (int)(uint8_t)*lhs - (int)(uint8_t)*rhs;
-}
-
-int vseStrncmp(const char *lhs, const char *rhs, size_t len)
-{
-	for (size_t i = 0; i < len; i++) {
-		if (lhs[i] != rhs[i] || lhs[i] == '\0')
-			return (int)(uint8_t)lhs[i] - (int)(uint8_t)rhs[i];
-	}
-	return 0;
-}
-
-size_t vseStrlen(const char *str)
-{
-	size_t len = 0;
-	while (str[len] != '\0')
-		len++;
-	return len;
-}
-
-int vseAtoi(const char *str)
-{
-	if (str == NULL)
-		return 0;
-	while (*str == ' ' || *str == '\t')
-		str++;
-	int sign = 1;
-	if (*str == '-') {
-		sign = -1;
-		str++;
-	} else if (*str == '+') {
-		str++;
-	}
-	int acc = 0;
-	while (*str >= '0' && *str <= '9') {
-		acc = acc * 10 + (*str - '0');
-		str++;
-	}
-	return sign * acc;
-}
-
-static int32_t vseFreeRows(void)
+__attribute__((noinline))
+int32_t vseFreeRows(void)
 {
 	if (g_vseRows != NULL) {
 		for (int32_t row = 0; row < g_vseRowCount; row++) {
@@ -153,8 +54,10 @@ static int32_t vseFreeRows(void)
 				g_vseRows[row] = NULL;
 			}
 		}
-		vseFree(g_vseRows);
-		g_vseRows = NULL;
+		if (g_vseRows != NULL) {
+			vseFree(g_vseRows);
+			g_vseRows = NULL;
+		}
 	}
 	return 0;
 }
@@ -210,8 +113,8 @@ static int vseRowCallback(void *userArg, int colCount, char **values, char **col
 					row[col].valueSize = 4;
 					row[col].valuePtr = vseMalloc(4);
 					if (row[col].valuePtr != NULL) {
-						int32_t parsed = vseAtoi(values[col]);
-						vseMemcpy(row[col].valuePtr, &parsed, sizeof(parsed));
+						int32_t parsed = (int32_t)vseAtol(values[col]);
+						vseMemcpy(row[col].valuePtr, &parsed, (int)sizeof(parsed));
 					} else {
 						g_vseCallbackError = VSE_ERR_NO_MEMORY;
 					}
@@ -270,7 +173,7 @@ int32_t SceVideoSearchEmpr_AAE5CD38(int32_t *outDetailErr)
 	sceClibSnprintf(g_vseTempDir, sizeof(g_vseTempDir), "%s%s", g_vseMountPoint, "/");
 	sqlite3_temp_directory = g_vseTempDir;
 
-	int32_t cfgErr = sqlite3_config(SQLITE_CONFIG_MEMSTATUS, 0);
+	int32_t cfgErr = sqlite3_config(SQLITE_CONFIG_LOOKASIDE, 0, 0);
 	if (cfgErr != SQLITE_OK) {
 		*outDetailErr = cfgErr;
 		return VSE_ERR_DB;

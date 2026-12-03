@@ -1,4 +1,4 @@
-/* SQLite 3.7.6.3 + PSP2 VFS configured with VideoSearchEmpr's mspace allocator. */
+/* SQLite 3.7.6.3 configured with VideoSearchEmpr's mspace allocator. */
 
 #include "video_search_empr.h"
 #include <kernel/threadmgr.h>
@@ -14,4 +14,3 @@
 #define sce_paf_strlen  vseStrlen
 
 #include "sqlite3.c"
-#include "os_psp2.c"

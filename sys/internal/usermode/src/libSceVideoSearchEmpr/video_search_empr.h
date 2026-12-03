@@ -5,11 +5,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define VSE_ERR_EVENT_FLAG         (-2146403839) /* 0x8010D001 */
-#define VSE_ERR_INVALID_ARG        (-2146403838) /* 0x8010D002 */
-#define VSE_ERR_NO_MEMORY          (-2146403837) /* 0x8010D003 */
-#define VSE_ERR_STATE              (-2146403836) /* 0x8010D004 */
-#define VSE_ERR_DB                 (-2146403835) /* 0x8010D005 */
+#define VSE_ERR_EVENT_FLAG         ((int32_t)0x80107A01)
+#define VSE_ERR_INVALID_ARG        ((int32_t)0x80107A02)
+#define VSE_ERR_NO_MEMORY          ((int32_t)0x80107A03)
+#define VSE_ERR_STATE              ((int32_t)0x80107A04)
+#define VSE_ERR_DB                 ((int32_t)0x80107A05)
 
 #define VSE_MEMBLOCK_TYPE_USER_RW  0x0C20D060U
 #define VSE_MSPACE_SIZE            0x7D000U
@@ -40,6 +40,9 @@ typedef struct VseResultItem {
 } VseResultItem;
 
 /* Mspace-backed libc helpers shared with SQLite 3.7.6.3 and os_psp2.c */
+typedef void *SceClibMspace;
+extern SceClibMspace g_vseMspace;
+
 void *vseMalloc(size_t size);
 void *vseRealloc(void *ptr, size_t size);
 void vseFree(void *ptr);
@@ -50,6 +53,8 @@ int vseStrcmp(const char *lhs, const char *rhs);
 int vseStrncmp(const char *lhs, const char *rhs, size_t len);
 size_t vseStrlen(const char *str);
 int vseAtoi(const char *str);
+long vseAtol(const char *str);
+int32_t vseFreeRows(void);
 
 /* Exports */
 int module_start(SceSize arglen, const void *argp);

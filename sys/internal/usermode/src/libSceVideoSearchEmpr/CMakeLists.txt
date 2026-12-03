@@ -40,7 +40,9 @@ add_custom_command(OUTPUT "${sqlite_generated}/sqlite3.c"
 
 psp2_module(vs0_sys_external_libSceVideoSearchEmpr KIND user COMPILER snc SOURCES
 	video_search_empr.c
+	vse_clib.c
 	vse_sqlite.c
+	vse_os_psp2.c
 	../../../../sdk/target/src/libsnc/i32ops.c
 	../../../../sdk/target/src/libsnc/aeabi_div0.c
 	../../../../sdk/target/src/libsnc/i64ops.c
