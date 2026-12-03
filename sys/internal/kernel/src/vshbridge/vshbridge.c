@@ -204,7 +204,7 @@ SceUInt32 vshRtcSetCurrentSecureTick(const SceRtcTick *tick)
 	VSH_BRIDGE(SceRtcForDriver_7D431C87(tick));
 }
 
-SceUInt32 vshRtcGetCurrentSecureTick(SceRtcTick *tick)
+int vshRtcGetCurrentSecureTick(SceRtcTick *tick)
 {
 	VSH_BRIDGE(SceRtcForDriver_401C0954(tick));
 }
@@ -276,14 +276,14 @@ SceUInt32 vshDisplaySetInvertColors(int head, int enable)
 	VSH_BRIDGE(SceDisplayForDriver_19140ACD(head, enable));
 }
 
-SceUInt32 vshDisplaySetViewportConf(SceUInt32 head, SceUInt32 plane,
-				    const SceDisplayViewportConf *conf)
+int vshDisplaySetViewportConf(SceUInt32 head, SceUInt32 plane,
+			      const SceDisplayViewportConf *conf)
 {
 	VSH_BRIDGE(SceDisplayForDriver_EE5EB52D(head, plane, conf));
 }
 
-SceUInt32 vshDisplayGetActualViewportConf(SceUInt32 head, SceUInt32 plane,
-					  SceDisplayViewportConf *conf)
+int vshDisplayGetActualViewportConf(SceUInt32 head, SceUInt32 plane,
+				    SceDisplayViewportConf *conf)
 {
 	VSH_BRIDGE(SceDisplayForDriver_40ACFE51(head, plane, conf));
 }
@@ -303,7 +303,7 @@ SceUInt32 vshCtrlSetIdleCancelThreshold(int a, int b)
 	VSH_BRIDGE(SceCtrlForDriver_345E74FD(a, b));
 }
 
-SceUInt32 vshCtrlSetVibrationSetting(int setting)
+int vshCtrlSetVibrationSetting(int setting)
 {
 	VSH_BRIDGE(SceCtrlForDriver_4D8FE670(setting));
 }
@@ -323,9 +323,9 @@ SceUInt32 vshCtrlIsBdRemoconConnected(void)
 	VSH_BRIDGE(SceCtrlForDriver_5B849B22());
 }
 
-SceUInt32 vshCtrlChangePortAssign(int a, int b)
+int vshCtrlChangePortAssign(SceInt8 port, SceInt8 newPort)
 {
-	VSH_BRIDGE(SceCtrlForDriver_53381364(a, b));
+	VSH_BRIDGE(SceCtrlForDriver_53381364(port, newPort));
 }
 
 SceUInt32 vshCtrlRegisterNotifyCallBack(SceUID cb)
@@ -343,7 +343,7 @@ SceUInt32 vshMotionNoiseFilterIsAvailable(void)
 	return SceMotionDevForDriver_11A17A96();
 }
 
-SceUInt32 vshTouchSetTouchEmulationData(const void *front, const void *back)
+int vshTouchSetTouchEmulationData(const SceTouchData *front, const SceTouchData *back)
 {
 	SceUInt32 t = sceSyscallEnter();
 	int ret;
@@ -511,7 +511,7 @@ SceUInt32 vshSysconGetTemperatureLog(SceUInt8 *log)
 	return ret;
 }
 
-SceUInt32 vshSysconClearTemperatureLog(int unk)
+int vshSysconClearTemperatureLog(int unk)
 {
 	SceUInt32 t = sceSyscallEnter();
 	int ret;
@@ -826,7 +826,7 @@ SceUInt32 vshIdStorageLookup(SceSize key, SceSize offset, void *buf, SceSize len
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		ret = SCE_ERROR_ERRNO_ENOSYS;
-	} else if ((len <= 0x200 ? offset : len) < 0x200) {
+	} else if (len <= 0x200 && offset < 0x200) {
 		ret = sceIdStorageLookup(key, offset, data, len);
 		if (ret == 0)
 			ret = sceKernelCopyToUser(buf, data, len);
@@ -845,7 +845,7 @@ SceUInt32 vshIdStorageUpdate(SceSize key, SceSize offset, const void *buf, SceSi
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		ret = SCE_ERROR_ERRNO_ENOSYS;
-	} else if ((len <= 0x200 ? offset : len) < 0x200) {
+	} else if (len <= 0x200 && offset < 0x200) {
 		ret = sceKernelCopyFromUser(data, buf, len);
 		if (ret >= 0)
 			ret = sceIdStorageUpdate(key, offset, data, len);
@@ -928,7 +928,7 @@ SceUInt32 vshSblAimgrGetVisibleId(void *id)
 	VSH_BRIDGE_PRODUCT_MODE(SCE_SBL_ERROR_AIMGR_ILLEGAL_STATE, sceSblAimgrGetVisibleId(id));
 }
 
-SceUInt32 vshSblSsGetNvsData(SceUInt32 offset, void *buf, SceSize size)
+SceUInt32 vshSblSsGetNvsData(int offset, void *buf, SceSize size)
 {
 	SceUInt32 t = sceSyscallEnter();
 	int ret;
@@ -946,7 +946,7 @@ SceUInt32 vshSblSsGetNvsData(SceUInt32 offset, void *buf, SceSize size)
 	return 0;
 }
 
-SceUInt32 vshSblSsSetNvsData(SceUInt32 offset, const void *buf, SceSize size)
+SceUInt32 vshSblSsSetNvsData(int offset, const void *buf, SceSize size)
 {
 	SceUInt32 t = sceSyscallEnter();
 	int ret;
@@ -989,10 +989,11 @@ SceUInt32 vshSblSsEncryptWithPortability(SceUInt32 mode, void *iv, ScePortabilit
 	return ret;
 }
 
-SceUInt32 vshSblSsDecryptWithPortability(SceUInt32 mode, void *iv, ScePortabilityData *in,
-					 ScePortabilityData *out)
+int vshSblSsDecryptWithPortability(SceUInt32 mode, const void *iv, const void *in, void *out)
 {
 	SceUInt32 t = sceSyscallEnter();
+	const ScePortabilityData *inData = (const ScePortabilityData *)in;
+	ScePortabilityData *outData = (ScePortabilityData *)out;
 	int ret;
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
@@ -1003,12 +1004,12 @@ SceUInt32 vshSblSsDecryptWithPortability(SceUInt32 mode, void *iv, ScePortabilit
 		sceSyscallLeave(t);
 		return SCE_SBL_ERROR_INVALID_ARGUMENT;
 	}
-	if (in == NULL || iv == NULL || out == NULL) {
+	if (inData == NULL || iv == NULL || outData == NULL) {
 		sceSyscallLeave(t);
 		return SCE_SBL_ERROR_INVALID_ARGUMENT;
 	}
-	out->msg_size = in->msg_size;
-	ret = sceSblSsDecryptWithPortability(mode, iv, in, out);
+	outData->msg_size = inData->msg_size;
+	ret = sceSblSsDecryptWithPortability(mode, (void *)iv, (ScePortabilityData *)inData, outData);
 	sceSyscallLeave(t);
 	return ret;
 }
@@ -1217,7 +1218,7 @@ SceUInt32 vshIoDeleteMountEvent(SceUID event)
 	VSH_BRIDGE_UID(event, sceIoDeleteMountEvent(uid));
 }
 
-SceUInt32 vshIoFlock(SceUID fd, int flags)
+int vshIoFlock(SceUID fd, int flags)
 {
 	VSH_BRIDGE_UID(fd, SceIofilemgrForDriver_16336A0D(uid, flags));
 }
@@ -1303,7 +1304,7 @@ SceUInt32 vshMemoryCardGetCardInsertState(int card)
 	VSH_BRIDGE(card != 3 ? SceSdifForDriver_36A2B01B(card) : SceSdifForDriver_FD9E5CFA(3));
 }
 
-SceUInt32 vshMsifGetMsInfo(void *info)
+SceUInt32 vshMsifGetMsInfo(SceMsInfo *info)
 {
 	SceUInt32 t = sceSyscallEnter();
 	SceMsInfo buf;
@@ -1523,14 +1524,14 @@ SceUInt32 vshAppMgrDebugSettingNotifyUpdate(int setting)
 	VSH_BRIDGE(SceAppMgrForDriver_7554330F(setting));
 }
 
-SceUInt32 vshAppMgrCheckContentInstallPeriod(void *a)
+SceUInt32 vshAppMgrCheckContentInstallPeriod(SceUID pid)
 {
-	VSH_BRIDGE(SceAppMgrForDriver_193784A9((SceUID)a));
+	VSH_BRIDGE(SceAppMgrForDriver_193784A9(pid));
 }
 
-SceUInt32 vshAppMgrUpdateRifInfo(const void *info)
+int vshAppMgrUpdateRifInfo(const char *titleId)
 {
-	VSH_BRIDGE(sceAppMgrUpdateRifInfo(info));
+	VSH_BRIDGE(sceAppMgrUpdateRifInfo(titleId));
 }
 
 SceUInt32 vshAppMgrRegisterPath(const char *path, void *a)
@@ -1553,7 +1554,7 @@ SceUInt32 vshAppMgrCloudDataVerifyHeader(const void *header)
 	VSH_BRIDGE(SceAppMgrForDriver_55D48190(header));
 }
 
-SceUInt32 vshAppMgrCloudDataSetupKey(void *key)
+int vshAppMgrCloudDataSetupKey(SceAppMgrCloudDataKey *key)
 {
 	VSH_BRIDGE(SceAppMgrForDriver_2FAA6ABD(key));
 }
@@ -1608,14 +1609,14 @@ SceUInt32 vshAppMgrSaveDataLocalBackupTargetGetList(void *list)
 	VSH_BRIDGE(SceAppMgrForDriver_9B3F7D66(list));
 }
 
-SceUInt32 vshAppMgrSaveDataLocalBackupTargetRemoveItem(const void *item)
+int vshAppMgrSaveDataLocalBackupTargetRemoveItem(const char *saveDataTitleId)
 {
-	VSH_BRIDGE(SceAppMgrForDriver_C4EF95BB(item));
+	VSH_BRIDGE(SceAppMgrForDriver_C4EF95BB(saveDataTitleId));
 }
 
-SceUInt32 vshAppMgrLocalBackupGetOfflineId(void *id, void *b)
+int vshAppMgrLocalBackupGetOfflineId(void *offlineId, SceUInt32 *checkWord)
 {
-	VSH_BRIDGE(SceAppMgrForDriver_61B13981(id, b));
+	VSH_BRIDGE(SceAppMgrForDriver_61B13981(offlineId, checkWord));
 }
 
 SceUInt32 vshAppMgrLocalBackupVerifyOfflineHeader(const void *header)

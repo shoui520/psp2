@@ -119,8 +119,7 @@ static int __attribute__((noinline)) loadPermissions(void)
 	}
 	for (i = 0; i < 16; i++) {
 		if (mbr.partitions[i].code == SCE_MBR_PARTITION_IDSTORAGE) {
-			permission.owner = mbr.partitions[i].flags;
-			permission.mode = mbr.partitions[i].mode;
+			__builtin_memcpy(&permission, &mbr.partitions[i].flags, 6);
 			ret = 0;
 			break;
 		}

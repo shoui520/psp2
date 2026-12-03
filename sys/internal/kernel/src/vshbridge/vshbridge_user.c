@@ -366,7 +366,8 @@ int _vshTouchSetTouchEmulationData(const void *front, const void *back)
 
 	BLOCK_IN(pfront, front, 0x90);
 	BLOCK_IN(pback, back, 0x90);
-	return vshTouchSetTouchEmulationData(pfront, pback);
+	return vshTouchSetTouchEmulationData((const SceTouchData *)pfront,
+					     (const SceTouchData *)pback);
 }
 
 int _vshLedSetMode(int led, int mode, const void *conf, const SyscallSizeArgs *uargs)
@@ -749,7 +750,7 @@ int _vshAppMgrUpdateRifInfo(const void *info)
 	int ret;
 
 	BLOCK_IN(p, info, 0x10);
-	return vshAppMgrUpdateRifInfo(p);
+	return vshAppMgrUpdateRifInfo((const char *)p);
 }
 
 int _vshAppMgrRegisterPath(const char *path, void *a, const SyscallUnusedArgs *uargs)
@@ -810,7 +811,8 @@ int _vshAppMgrCloudDataSetupKey(void *key)
 {
 	int ret;
 
-	BLOCK_OUT(key, 0x18, vshAppMgrCloudDataSetupKey(NULL), vshAppMgrCloudDataSetupKey(k));
+	BLOCK_OUT(key, 0x18, vshAppMgrCloudDataSetupKey(NULL),
+		  vshAppMgrCloudDataSetupKey((SceAppMgrCloudDataKey *)k));
 }
 
 int _vshAppMgrCloudDataGetMcId(int a, void *id)
@@ -870,7 +872,7 @@ int _vshAppMgrSaveDataLocalBackupTargetRemoveItem(const void *item)
 	int ret;
 
 	BLOCK_IN(p, item, 0x10);
-	return vshAppMgrSaveDataLocalBackupTargetRemoveItem(p);
+	return vshAppMgrSaveDataLocalBackupTargetRemoveItem((const char *)p);
 }
 
 int _vshAppMgrLocalBackupGetOfflineId(void *id, void *b)
