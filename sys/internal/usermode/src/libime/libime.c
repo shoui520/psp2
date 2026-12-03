@@ -837,32 +837,42 @@ static int ImeVshCheckParam(ImeOpenRequest *pOut, const ImeVshParam *pParam)
 {
 	SceUInt32 i;
 	SceUInt32 sdkVersion;
-	SceUInt64 unsupported;
+	SceUInt64 supportedLanguages;
+	SceUInt32 languagesForced;
+	SceUInt32 type;
+	SceUInt32 option;
+	SceUInt8 enterLabel;
+	SceUInt8 flag;
 
 	if (pParam->size != 64)
 		return SCE_IME_ERROR_INVALID_SIZE;
 	if (pParam->work == NULL)
 		return SCE_IME_ERROR_INVALID_WORK;
-	unsupported = pParam->supportedLanguages;
-	if (((unsupported ^ 0x300000FFFFFULL) & unsupported) != 0)
+	supportedLanguages = pParam->supportedLanguages;
+	if (((supportedLanguages ^ 0x300000FFFFFULL) & supportedLanguages) != 0)
 		return SCE_IME_ERROR_INVALID_SUPPORTED_LANGUAGES;
-	if (pParam->languagesForced > 1)
+	languagesForced = pParam->languagesForced;
+	if (languagesForced > 1)
 		return SCE_IME_ERROR_INVALID_PARAM;
-	if (pParam->type > 5 && (pParam->type < 0x100 || pParam->type > 0x105))
+	type = pParam->type;
+	if (type > 5 && (type < 0x100 || type > 0x105))
 		return SCE_IME_ERROR_INVALID_TYPE;
 	if (pParam->handler == NULL)
 		return SCE_IME_ERROR_INVALID_HANDLER;
 	if (((SceUInt32)pParam->work & 3) != 0)
 		return SCE_IME_ERROR_INVALID_WORK;
-	if ((SceUInt32)pParam->enterLabel > 3)
+	enterLabel = pParam->enterLabel;
+	if ((SceUInt32)enterLabel > 3)
 		return SCE_IME_ERROR_INVALID_ENTER_LABEL;
-	pOut->languagesForced = pParam->languagesForced;
-	pOut->type = pParam->type;
-	pOut->supportedLanguages = pParam->supportedLanguages;
-	pOut->option = pParam->option;
-	pOut->enterLabel = pParam->enterLabel;
-	pOut->flag = pParam->flag;
+	option = pParam->option;
+	flag = pParam->flag;
 	sdkVersion = pParam->sdkVersion;
+	pOut->supportedLanguages = supportedLanguages;
+	pOut->languagesForced = languagesForced;
+	pOut->type = type;
+	pOut->option = option;
+	pOut->enterLabel = enterLabel;
+	pOut->flag = flag;
 	if (sdkVersion == 0) {
 		pOut->flags |= 1;
 		sdkVersion = 0x3650011;
@@ -898,7 +908,7 @@ int SceImeVsh_2765866F(ImeVshHandle *pHandle, const ImeVshParam *pParam)
 						sceClibMemset(&param, 0, sizeof(param));
 						sceClibMemcpy_safe(&param, pParam, 48);
 						param.size = 64;
-						param.flag = 0;
+						param.enterLabel = 0;
 						param.sdkVersion = 0x1030000;
 					} else {
 						sceClibMemcpy_safe(&param, pParam, sizeof(param));
@@ -1012,7 +1022,7 @@ int SceImeVsh_443E963A(ImeVshHandle **ppHandle, const ImeVshParam *pParam)
 				sceClibMemset(&param, 0, sizeof(param));
 				sceClibMemcpy_safe(&param, pParam, 48);
 				param.size = 64;
-				param.flag = 0;
+				param.enterLabel = 0;
 				param.sdkVersion = 0x1030000;
 			} else {
 				sceClibMemcpy_safe(&param, pParam, sizeof(param));
@@ -1346,11 +1356,11 @@ int SceImeVsh_F27C99D3(ImeVshHandle *pHandle, const SceUInt32 *pCaret)
 			if (pHandle != NULL) {
 				if (IME_VSH_ALLOWED(status)) {
 					pHandle->update.caretX = pCaret[0];
-					ret = 0;
 					pHandle->update.caretY = pCaret[1];
-					pHandle->update.flags |= 8;
 					pHandle->update.caretHeight = pCaret[2];
+					pHandle->update.flags |= 8;
 					pHandle->dirty = 1;
+					ret = 0;
 				} else {
 					ret = 0;
 				}
@@ -1376,11 +1386,11 @@ static int ImeVshSetPreeditGeometry(ImeVshHandle *pHandle, const SceUInt32 *pGeo
 			if (pHandle != NULL) {
 				if (IME_VSH_ALLOWED(status)) {
 					pHandle->update.preeditX = pGeometry[0];
-					ret = 0;
 					pHandle->update.preeditY = pGeometry[1];
-					pHandle->update.flags |= 0x10;
 					pHandle->update.preeditHeight = pGeometry[2];
+					pHandle->update.flags |= 0x10;
 					pHandle->dirty = 1;
+					ret = 0;
 				} else {
 					ret = 0;
 				}
@@ -1548,10 +1558,10 @@ int SceImeVsh_4D7F8416(int a0, int a1, int a2, int a3)
 	ret = ImeVshConnect(&pClient, 2, 0);
 	if (ret >= 0) {
 		request[0] = 0;
-		request[4] = a2;
-		request[5] = a3;
 		request[2] = a0;
 		request[3] = a1;
+		request[4] = a2;
+		request[5] = a3;
 		error = pClient->pVtbl->invokeSyncMethod(pClient, 20, request, sizeof(request), &result, NULL, NULL, 0);
 		if (error >= 0)
 			error = result;
@@ -1576,11 +1586,11 @@ int SceImeVsh_A41DB14B(int a0, int a1, int a2, void *pOut)
 
 	ret = ImeVshConnect(&pClient, 2, 0);
 	if (ret >= 0) {
-		request[4] = a2;
 		error = 0;
 		request[0] = 1;
 		request[2] = a0;
 		request[3] = a1;
+		request[4] = a2;
 		request[5] = 0;
 		ret = pClient->pVtbl->invokeSyncMethod(pClient, 20, request, sizeof(request), &result, pOut, &outSize, 4);
 		if (ret >= 0) {
