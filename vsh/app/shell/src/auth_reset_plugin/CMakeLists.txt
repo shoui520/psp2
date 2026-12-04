@@ -23,13 +23,13 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format.c
 	PROPERTIES
 	COMPILE_DEFINITIONS "memset=sceClibMemset;memcpy=sceClibMemcpy_safe"
-	COMPILE_OPTIONS "-include;${PSP2_SRC}/vsh/app/shell/src/fsutil/fat_format_user_compat.h;-Xautoinlinesize=50")
+	COMPILE_OPTIONS "-UFW_DEBUG;-DFW_DEBUG=1;-include;${CMAKE_CURRENT_SOURCE_DIR}/auth_reset_fat_compat.h;-Xautoinlinesize=50")
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format_storage.c
 	${PSP2_SRC}/sys/internal/usermode/src/fsutil/partition.c
 	PROPERTIES
 	COMPILE_DEFINITIONS "memset=sceClibMemset;memcpy=sceClibMemcpy_safe"
-	COMPILE_OPTIONS "-include;${PSP2_SRC}/vsh/app/shell/src/fsutil/fat_format_user_compat.h")
+	COMPILE_OPTIONS "-UFW_DEBUG;-DFW_DEBUG=1;-include;${CMAKE_CURRENT_SOURCE_DIR}/auth_reset_fat_compat.h")
 target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf"
@@ -43,6 +43,8 @@ target_compile_definitions(${PSP2_TARGET} PRIVATE
 )
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--gc-sections
+	-Wl,--undefined=_ZN19AuthResetControllerD2Ev
+	-Wl,--undefined=appmgrPrepareFat32RootCluster
 	-Wl,--undefined=sceNpDrmCheckActData
 	-Wl,--undefined=sceNpDrmGetRifInfo
 	-Wl,--undefined=sceNpDrmGetRifName
