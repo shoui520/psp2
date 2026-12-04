@@ -22,4 +22,4 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	../../../../../contrib/gcc-4.8-2014.05/include)
 include(../../../../../toolchains/libgcc/lib1funcs.cmake)
 gcc48_use_lib1funcs(${PSP2_TARGET})
-target_compile_options(${PSP2_TARGET} PRIVATE -marm -mfloat-abi=hard)
+target_compile_options(${PSP2_TARGET} PRIVATE -O3 -fno-ipa-cp-clone -fno-tree-loop-distribute-patterns -marm -mfloat-abi=hard)
