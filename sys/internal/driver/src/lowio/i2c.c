@@ -100,9 +100,9 @@ int SceI2cForDriver_30CF9469(unsigned bus, uint32_t first, uint32_t second)
 
 int SceI2cForDriver_76D277AB(int enable)
 {
-	if (enable == 0)
-		return sceKernelClearEventFlag(s_i2c[1].event, 0x7fffffff);
-	return sceKernelSetEventFlag(s_i2c[1].event, 0x80000000);
+	if (enable != 0)
+		return sceKernelSetEventFlag(s_i2c[1].event, 0x80000000);
+	return sceKernelClearEventFlag(s_i2c[1].event, 0x7fffffff);
 }
 
 static int I2cWaitReady(I2cContext *ctx)
