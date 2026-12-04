@@ -118,14 +118,34 @@ struct LxBuffer {
 	SceSize Capacity() const { return (begin != NULL) ? (SceSize)(end - begin) : 0; }
 };
 
+/* Shared empty string sentinel matching Sony's paf::basic_string */
+extern char g_lxEmptyStr[1];
+
 /* C++ string backed by LxMalloc/LxFree */
 class LxString {
 public:
-	LxString();
-	LxString(const char *str);
-	LxString(const char *str, SceSize len);
-	LxString(const LxString &other);
-	~LxString();
+	LxString() : m_data(g_lxEmptyStr), m_length(0), m_reserved(0) {}
+	LxString(const char *str) : m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
+	{
+		SceSize len = (str != NULL) ? sce_paf_strlen(str) : 0;
+
+		Assign(str, len);
+	}
+	LxString(const char *str, SceSize len) : m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
+	{
+		Assign(str, len);
+	}
+	LxString(const LxString &other) : m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
+	{
+		*this = other;
+	}
+	~LxString()
+	{
+		if (m_data != g_lxEmptyStr && m_data != NULL)
+			LxGetHeapAllocator()->sce_paf_free(m_data);
+		m_data = (char *)(intptr_t)-1;
+		m_length = (SceSize)-1;
+	}
 
 	LxString &operator=(const LxString &other);
 	LxString &operator+=(const LxString &other)

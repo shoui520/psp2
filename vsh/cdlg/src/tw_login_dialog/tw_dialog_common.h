@@ -179,10 +179,15 @@ public:
 
 	int Open(paf::Plugin *plugin, const paf::wstring &message, int styleIndex,
 		 CloseCallback callback, void *userData);
+	void AttachCancelButton();
 	int Close();
 
 	static int OnDialogEvent(void *self, int event, int result);
 	static int OnDialogClosed(void *self, int event, int result);
+	static void OnCancelPress(int event, paf::ui::Handler *handler, paf::ui::Event *ev,
+				  void *userData);
+	static void OnCancelDecide(int event, paf::ui::Handler *handler, paf::ui::Event *ev,
+				   void *userData);
 
 	SceInt32 m_dialogId;
 	CloseCallback m_callback;

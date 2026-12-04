@@ -40,6 +40,7 @@ target_link_options(vs0_sys_external_libcdlg_tw_login PRIVATE
 	-Wl,--undefined=_ZN19LxHttpTemplateParamD1Ev
 	-Wl,--undefined=_ZN20LxTwitterOAuthClient5LoginER8LxStringS1_PKcS3_
 	-Wl,--undefined=_ZN20LxTwitterOAuthClientC1ERK13LxOAuthConfigPKcS4_
+	-Wl,--undefined=_ZN20LxTwitterOAuthClientD1Ev
 	-Wl,--undefined=_ZN27CommonGuiMessageDialogParamD1Ev
 	-Wl,--undefined=_ZN3paf5_TreeINS_12_Tmap_traitsI8LxStringS2_NS_4lessIS2_EEEEE4findERKS2_
 	-Wl,--undefined=_ZN3paf5_TreeINS_12_Tmap_traitsI8LxStringS2_NS_4lessIS2_EEEEE5eraseERKS2_

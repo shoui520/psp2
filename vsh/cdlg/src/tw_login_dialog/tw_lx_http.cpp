@@ -267,6 +267,55 @@ int LxHttpRequest::GetStatusCode(int *statusCode)
 	return sceHttpGetStatusCode(m_reqId, statusCode);
 }
 
+int LxHttpRequest::GetResponseContentType(LxString &outMime)
+{
+	outMime.Assign(NULL, 0);
+	if (m_reqId < 0)
+		return -1;
+
+	char *headers = NULL;
+	unsigned int headerSize = 0;
+	int ret = sceHttpGetAllResponseHeaders(m_reqId, &headers, &headerSize);
+
+	if (ret < 0)
+		return ret;
+
+	const char *fieldValue = NULL;
+	unsigned int valueLen = 0;
+
+	ret = sceHttpParseResponseHeader(headers, headerSize, "Content-Type", &fieldValue,
+					 &valueLen);
+	if (ret < 0)
+		return ret;
+
+	LxString mime(fieldValue, valueLen);
+	const char *raw = mime.CStr();
+	SceSize len = mime.Length();
+
+	for (SceSize i = 0; i < len; ++i) {
+		if (raw[i] == ';' || raw[i] == ' ') {
+			mime = mime.Substr(0, i);
+			break;
+		}
+	}
+
+	bool hasSlash = false;
+
+	raw = mime.CStr();
+	len = mime.Length();
+	for (SceSize i = 0; i < len; ++i) {
+		if (raw[i] == '/') {
+			hasSlash = true;
+			break;
+		}
+	}
+	if (!hasSlash)
+		return (int)0xA0000309;
+
+	outMime = mime;
+	return 0;
+}
+
 int LxHttpRequest::Send(const void *postData, SceSize size)
 {
 	if (m_abortWatcher != NULL && m_abortWatcher->m_condition->IsAborted() != 0)

@@ -39,7 +39,7 @@ static void *s_lxSystemInterface = NULL;
 static uint64_t s_rtcBaseTime = 0;
 static uint64_t s_rtcBaseAccum = 0;
 
-static char s_lxEmptyStr[1] = { '\0' };
+char g_lxEmptyStr[1] = { '\0' };
 static wchar_t s_lxEmptyWStr[1] = { L'\0' };
 static thread::Mutex s_fileBlockResumeMutex("SceLxFileBlockResumeOpen", 0);
 
@@ -167,43 +167,11 @@ bool LxBuffer::Grow(SceSize len)
 }
 
 /* LxString */
-LxString::LxString()
-	: m_data(s_lxEmptyStr), m_length(0), m_reserved(0)
-{
-}
-
-LxString::LxString(const char *str)
-	: m_data(s_lxEmptyStr), m_length(0), m_reserved(0)
-{
-	if (str != NULL)
-		Assign(str, sce_paf_strlen(str));
-}
-
-LxString::LxString(const char *str, SceSize len)
-	: m_data(s_lxEmptyStr), m_length(0), m_reserved(0)
-{
-	Assign(str, len);
-}
-
-LxString::LxString(const LxString &other)
-	: m_data(s_lxEmptyStr), m_length(0), m_reserved(0)
-{
-	Assign(other.m_data, other.m_length);
-}
-
-LxString::~LxString()
-{
-	if (m_data != s_lxEmptyStr)
-		LxFree(m_data);
-	m_data = NULL;
-	m_length = 0;
-}
-
 LxString &LxString::operator=(const LxString &other)
 {
 	if (this == &other)
 		return *this;
-	if (m_data != s_lxEmptyStr)
+	if (m_data != g_lxEmptyStr)
 		LxFree(m_data);
 	if (other.m_length != 0) {
 		char *buf = (char *)LxMalloc(other.m_length + 1);
@@ -216,7 +184,7 @@ LxString &LxString::operator=(const LxString &other)
 			return *this;
 		}
 	}
-	m_data = s_lxEmptyStr;
+	m_data = g_lxEmptyStr;
 	m_length = 0;
 	return *this;
 }
@@ -225,7 +193,7 @@ LxString &LxString::Assign(const char *str, SceSize len)
 {
 	if (m_data == str)
 		return *this;
-	if (m_data != s_lxEmptyStr)
+	if (m_data != g_lxEmptyStr)
 		LxFree(m_data);
 	if (str != NULL && len > 0) {
 		char *buf = (char *)LxMalloc(len + 1);
@@ -238,7 +206,7 @@ LxString &LxString::Assign(const char *str, SceSize len)
 			return *this;
 		}
 	}
-	m_data = s_lxEmptyStr;
+	m_data = g_lxEmptyStr;
 	m_length = 0;
 	return *this;
 }
@@ -255,7 +223,7 @@ LxString &LxString::Append(const char *str, SceSize len)
 			sce_paf_memcpy(buf, m_data, m_length);
 		sce_paf_memcpy(buf + m_length, str, len);
 		buf[newLen] = '\0';
-		if (m_data != s_lxEmptyStr)
+		if (m_data != g_lxEmptyStr)
 			LxFree(m_data);
 		m_data = buf;
 		m_length = newLen;

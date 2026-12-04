@@ -11,6 +11,7 @@
 #include <common/shared_ptr.h>
 #include <job/job.h>
 #include <memory/heap_allocator.h>
+#include <widget/w_button.h>
 #include "tw_dialog_common.h"
 
 extern "C" {
@@ -309,9 +310,11 @@ void TwErrorDialog::SetError(SceInt32 errorCode, const LxString &detail)
 		LxWString detailWide;
 
 		LxUtf8ToWString(detailWide, m_errorDetail);
-		m_message += L"\n(";
-		m_message += detailWide.CStr();
-		m_message += L")";
+		wstring openParen = m_message + L"\n(";
+		wstring withDetail = openParen + detailWide.CStr();
+		wstring fullMsg = withDetail + L")";
+
+		m_message = fullMsg;
 		m_useSystemMessage = 0;
 	}
 }
@@ -524,6 +527,45 @@ int TwWaitDialog::Open(Plugin *plugin, const wstring &message, int styleIndex,
 	if (dialogId >= 0)
 		m_dialogId = dialogId;
 	return dialogId;
+}
+
+void TwWaitDialog::AttachCancelButton()
+{
+	ui::Button *cancelBtn = NULL;
+
+	if (SceCommonGuiDialog_8947FC23(m_dialogId, 12) != NULL &&
+	    SceCommonGuiDialog_8947FC23(m_dialogId, 12)->IsInherit(ui::Button::TypeName())) {
+		cancelBtn = (ui::Button *)SceCommonGuiDialog_8947FC23(m_dialogId, 12);
+	}
+	if (cancelBtn != NULL) {
+		cancelBtn->AddEventCallback(0x10000003, OnCancelPress, this);
+		cancelBtn->AddEventCallback(0x10000008, OnCancelDecide, this);
+	}
+}
+
+void TwWaitDialog::OnCancelPress(int event, ui::Handler *handler, ui::Event *ev, void *userData)
+{
+	(void)event;
+	(void)handler;
+	(void)ev;
+	TwWaitDialog *self = (TwWaitDialog *)userData;
+
+	if (self != NULL && self->m_callback != NULL)
+		self->m_callback(1, self->m_userData);
+}
+
+void TwWaitDialog::OnCancelDecide(int event, ui::Handler *handler, ui::Event *ev, void *userData)
+{
+	(void)event;
+	(void)handler;
+	(void)ev;
+	TwWaitDialog *self = (TwWaitDialog *)userData;
+
+	if (self != NULL && self->m_callback != NULL) {
+		self->m_callback(2, self->m_userData);
+		self->m_callback = NULL;
+		self->m_userData = NULL;
+	}
 }
 
 int TwWaitDialog::Close()

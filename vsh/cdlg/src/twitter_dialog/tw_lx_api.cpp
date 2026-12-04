@@ -183,10 +183,6 @@ LxTwitterApiClient::LxTwitterApiClient(const LxOAuthConfig &config)
 		      token.CStr(), tokenSecret.CStr());
 }
 
-LxTwitterApiClient::~LxTwitterApiClient()
-{
-}
-
 SceInt32 LxTwitterApiClient::CallEndpoint(LxVariant &outJson, const char *endpoint,
 					  paf::map<LxString, LxString> &params,
 					  const char *method,
@@ -194,65 +190,127 @@ SceInt32 LxTwitterApiClient::CallEndpoint(LxVariant &outJson, const char *endpoi
 					  LxMultipartForm &multipart)
 {
 	(void)arrayCb;
-	LxString url("https://api.twitter.com/1.1/");
+	outJson.SetType(LxVariant::TYPE_NULL);
 
-	url.Append(endpoint, sce_paf_strlen(endpoint));
-	url.Append(".json", 5);
+	SceInt32 ret = -1;
 
-	SceInt32 ret = 0;
+	for (int attempt = 1; attempt >= 0; --attempt) {
+		if (m_abortCond != NULL && m_abortCond->IsAborted())
+			return (SceInt32)0xA0000304;
 
-	if (multipart.m_parts.size() != 0) {
-		SceUInt64 contentLen = 0;
+		LxString baseUrl("https://api.twitter.com/1.1/");
+		LxString url = baseUrl + endpoint + ".json";
 
-		ret = multipart.ComputeContentLength(&contentLen);
-		if (ret < 0)
-			return ret;
+		if (multipart.m_parts.size() != 0) {
+			SceUInt64 contentLen = 0;
 
-		paf::map<LxString, LxString> oauthOnly;
-		LxString authHeader = m_signer.BuildAuthHeader(method, url.CStr(), oauthOnly);
+			ret = multipart.ComputeContentLength(&contentLen);
+			if (ret >= 0) {
+				paf::map<LxString, LxString> oauthOnly;
+				LxString authHeader =
+					m_signer.BuildAuthHeader(method, url.CStr(), oauthOnly);
 
-		ret = m_request.Open(url.CStr(), method, contentLen, m_abortCond);
-		if (ret < 0)
-			return ret;
-		m_request.AddHeader("Authorization", authHeader.CStr());
-		ret = multipart.SetContentTypeHeader(m_request);
-		if (ret < 0)
-			return ret;
-		ret = multipart.SendAll(m_request);
-		if (ret < 0)
-			return ret;
-	} else {
-		ret = m_signer.SendSignedRequest(m_request, method, url.CStr(), params,
-						 m_abortCond);
-		if (ret < 0)
-			return ret;
+				ret = m_request.Open(url.CStr(), method, contentLen, m_abortCond);
+				if (ret >= 0)
+					ret = m_request.AddHeader("Authorization",
+								  authHeader.CStr());
+				if (ret >= 0)
+					ret = multipart.SetContentTypeHeader(m_request);
+				if (ret >= 0)
+					ret = multipart.SendAll(m_request);
+			}
+		} else {
+			ret = m_signer.SendSignedRequest(m_request, method, url.CStr(), params,
+							 m_abortCond);
+		}
+		if (ret >= 0 || ((SceUInt32)ret & 0xF0000000U) == 0xA0000000U)
+			break;
 	}
 
 	SceInt32 statusCode = 0;
 
+	if (ret < 0 && ret != (SceInt32)0x80431069)
+		return ret;
 	ret = m_request.GetStatusCode(&statusCode);
 	if (ret < 0)
 		return ret;
 
-	LxString body;
+	LxString contentType;
 
-	ret = m_signer.ReadResponseBody(m_request, body);
+	ret = m_request.GetResponseContentType(contentType);
 	if (ret < 0)
 		return ret;
 
-	if (!body.Empty())
-		LxJsonParseString(body.CStr(), body.Length(), outJson);
+	SceInt32 bodyRet = 0;
 
-	LxVariant &statusMember = LxVariantEnsureMember(outJson, LxString("__http_status_code"));
+	if (contentType.CStr()[0] == 'a' &&
+	    sce_paf_strcmp(contentType.CStr(), "application/json") == 0) {
+		LxString body;
 
-	statusMember.SetType(LxVariant::TYPE_INT64);
-	statusMember.m_value.intVal = statusCode;
+		bodyRet = m_signer.ReadResponseBody(m_request, body);
+		if (bodyRet >= 0 && !body.Empty())
+			LxJsonParseString(body.CStr(), body.Length(), outJson);
+	} else {
+		SceUInt64 contentLen = (SceUInt64)-1;
 
-	if (statusCode == 401)
-		return LX_ERROR_TWITTER_AUTH;
-	if (statusCode < 200 || statusCode >= 300)
-		return LX_ERROR_HTTP_STATUS;
-	return 0;
+		if (contentType.CStr()[0] == 't' &&
+		    sce_paf_strcmp(contentType.CStr(), "text/html") == 0 &&
+		    sceHttpGetResponseContentLength(m_request.m_reqId, &contentLen) >= 0 &&
+		    contentLen <= 0x800ULL) {
+			LxString htmlBody;
+
+			bodyRet = m_signer.ReadResponseBody(m_request, htmlBody);
+			if (bodyRet < 0)
+				return bodyRet;
+			outJson.SetType(LxVariant::TYPE_MAP);
+			LxVariant &errMember = LxVariantEnsureMember(outJson, LxString("error"));
+
+			errMember.SetString(htmlBody);
+		} else {
+			LxString discarded;
+
+			bodyRet = m_signer.ReadResponseBody(m_request, discarded);
+			if (bodyRet < 0)
+				return bodyRet;
+		}
+	}
+
+	if (statusCode < 200 || statusCode >= 300) {
+		if (outJson.m_type == LxVariant::TYPE_NULL)
+			outJson.SetType(LxVariant::TYPE_MAP);
+		if (outJson.m_type == LxVariant::TYPE_MAP) {
+			LxVariant &statusMember =
+				LxVariantEnsureMember(outJson, LxString("__http_status_code"));
+
+			statusMember.SetType(LxVariant::TYPE_INT64);
+			statusMember.m_value.intVal = statusCode;
+		}
+
+		const LxVariant &errMember = LxVariantGetMember(outJson, LxString("error"));
+
+		if (errMember.m_type == LxVariant::TYPE_STRING &&
+		    errMember.m_value.strVal != NULL && !errMember.m_value.strVal->Empty()) {
+			const char *errStr = errMember.m_value.strVal->CStr();
+
+			if (errStr[0] == 'C' &&
+			    sce_paf_strcmp(errStr, "Could not authenticate with OAuth.") == 0)
+				return LX_ERROR_TWITTER_AUTH;
+			if (errStr[0] == 'N' && sce_paf_strcmp(errStr, "Not authorized") == 0)
+				return (SceInt32)0xA0000306;
+		} else {
+			SceInt32 twCode = 0;
+			LxString twMsg;
+
+			if (ExtractErrorDetail(outJson, &twCode, twMsg)) {
+				if (twCode == 89)
+					return LX_ERROR_TWITTER_AUTH;
+				if (twCode == 32)
+					return (SceInt32)0xA0000306;
+			}
+		}
+		return (SceInt32)0xA0000301;
+	}
+	return (bodyRet < 0) ? bodyRet : 0;
 }
 
 SceInt32 LxTwitterApiClient::GetConfiguration(LxVariant &outJson)
@@ -274,39 +332,67 @@ SceInt32 LxTwitterApiClient::VerifyCredentials(LxVariant &outJson)
 SceInt32 LxTwitterApiClient::PostTweet(LxVariant &outJson, const char *statusText,
 				       const LxTweetOptions &options)
 {
-	paf::map<LxString, LxString> params;
-	LxMultipartForm multipart;
-
 	if (!options.mediaPath.Empty()) {
-		multipart.AddTextField(LxString("status"), LxString(statusText));
+		LxMultipartForm multipart;
+
 		if (options.inReplyToStatusId != 0) {
-			multipart.AddTextField(LxString("in_reply_to_status_id"),
-					       LxUInt64ToString(options.inReplyToStatusId));
+			LxString replyKey("in_reply_to_status_id");
+			LxString replyVal = LxUInt64ToString(options.inReplyToStatusId);
+
+			multipart.AddTextField(replyKey, replyVal);
 		}
 		if (options.hasLocation) {
-			multipart.AddTextField(LxString("lat"),
-					       LxFormatString("%f", options.latitude));
-			multipart.AddTextField(LxString("long"),
-					       LxFormatString("%f", options.longitude));
+			LxString latKey("lat");
+			LxString latVal = LxFormatString("%f", options.latitude);
+
+			multipart.AddTextField(latKey, latVal);
+			LxString lonKey("long");
+			LxString lonVal = LxFormatString("%f", options.longitude);
+
+			multipart.AddTextField(lonKey, lonVal);
 		}
+		if (statusText != NULL && statusText[0] != '\0') {
+			LxString statusKey("status");
+			LxString statusVal(statusText);
+
+			multipart.AddTextField(statusKey, statusVal);
+		}
+		LxString mediaKey("media[]");
 		const char *dot = sce_paf_strrchr(options.mediaPath.CStr(), '.');
 		const char *mime = (dot != NULL) ? LxGetMimeTypeForExtension(dot + 1) : NULL;
+		LxString mimeStr(mime != NULL ? mime : "");
 
-		multipart.AddFileField(LxString("media[]"), options.mediaPath,
-				       LxString(mime != NULL ? mime : ""));
-		return CallEndpoint(outJson, "statuses/update_with_media", params, "POST", NULL,
-				    multipart);
+		multipart.AddFileField(mediaKey, options.mediaPath, mimeStr);
+
+		paf::map<LxString, LxString> emptyParams;
+
+		return CallEndpoint(outJson, "statuses/update_with_media", emptyParams, "POST",
+				    NULL, multipart);
 	}
 
-	params[LxString("status")] = LxString(statusText);
-	if (options.inReplyToStatusId != 0)
-		params[LxString("in_reply_to_status_id")] =
-			LxUInt64ToString(options.inReplyToStatusId);
+	paf::map<LxString, LxString> params;
+
+	params[LxString("status")] = LxString(statusText != NULL ? statusText : "");
+	if (options.inReplyToStatusId != 0) {
+		LxString replyKey("in_reply_to_status_id");
+		LxString replyVal = LxUInt64ToString(options.inReplyToStatusId);
+
+		params[replyKey] = replyVal;
+	}
 	if (options.hasLocation) {
-		params[LxString("lat")] = LxFormatString("%f", options.latitude);
-		params[LxString("long")] = LxFormatString("%f", options.longitude);
+		LxString latKey("lat");
+		LxString latVal = LxFormatString("%f", options.latitude);
+
+		params[latKey] = latVal;
+		LxString lonKey("long");
+		LxString lonVal = LxFormatString("%f", options.longitude);
+
+		params[lonKey] = lonVal;
 	}
-	return CallEndpoint(outJson, "statuses/update", params, "POST", NULL, multipart);
+
+	LxMultipartForm emptyForm;
+
+	return CallEndpoint(outJson, "statuses/update", params, "POST", NULL, emptyForm);
 }
 
 bool LxTwitterApiClient::ExtractErrorDetail(const LxVariant &json, SceInt32 *outCode,
@@ -317,13 +403,21 @@ bool LxTwitterApiClient::ExtractErrorDetail(const LxVariant &json, SceInt32 *out
 	if (errors.m_type == LxVariant::TYPE_LIST && errors.m_value.listVal != NULL &&
 	    errors.m_value.listVal->size() != 0) {
 		const LxVariant &first = errors.m_value.listVal->front();
-		const LxVariant &msg = LxVariantGetMember(first, LxString("message"));
 
-		if (msg.m_type == LxVariant::TYPE_STRING && msg.m_value.strVal != NULL) {
-			outMessage = *msg.m_value.strVal;
-			if (outCode != NULL)
-				*outCode = 0;
-			return true;
+		if (first.m_type == LxVariant::TYPE_MAP) {
+			const LxVariant &codeVar = LxVariantGetMember(first, LxString("code"));
+			const LxVariant &msgVar = LxVariantGetMember(first, LxString("message"));
+
+			if (outCode != NULL) {
+				*outCode = (codeVar.m_type == LxVariant::TYPE_INT64)
+						   ? (SceInt32)codeVar.m_value.intVal
+						   : 0;
+			}
+			if (msgVar.m_type == LxVariant::TYPE_STRING &&
+			    msgVar.m_value.strVal != NULL) {
+				outMessage = *msgVar.m_value.strVal;
+				return true;
+			}
 		}
 	}
 	const LxVariant &err = LxVariantGetMember(json, LxString("error"));
