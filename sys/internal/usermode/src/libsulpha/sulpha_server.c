@@ -278,7 +278,7 @@ SceBool sulphaProtoDrainQueue(SulphaProtocol *proto)
 	SulphaEvent *ev = proto->pendingEvent;
 
 	if (ev == NULL) {
-		ev = (SulphaEvent *)sulphaQueuePopA(&server->eventQueue);
+		ev = (SulphaEvent *)sulphaQueuePopInternal(&server->eventQueue);
 		proto->pendingEvent = ev;
 	}
 
@@ -292,7 +292,7 @@ SceBool sulphaProtoDrainQueue(SulphaProtocol *proto)
 		else
 			sulphaServerFreeBookmark(server, ev);
 
-		ev = (SulphaEvent *)sulphaQueuePopA(&server->eventQueue);
+		ev = (SulphaEvent *)sulphaQueuePopInternal(&server->eventQueue);
 		proto->pendingEvent = ev;
 	}
 
@@ -725,7 +725,7 @@ static inline __attribute__((always_inline)) void sulphaDrainAndDiscardEvents(Su
 	}
 
 	while (server->eventQueue.count != 0) {
-		SulphaEvent *ev = (SulphaEvent *)sulphaQueuePopB(&server->eventQueue);
+		SulphaEvent *ev = (SulphaEvent *)sulphaQueuePopInternal(&server->eventQueue);
 		if (ev == NULL)
 			break;
 		if (ev->agent != NULL)
