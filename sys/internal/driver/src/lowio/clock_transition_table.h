@@ -1,5 +1,8 @@
-/* PLL transition nibbles from the original clock table.
- * PLACEHOLDER: transition nibble semantics have not been named.
+/*
+ * ARM clock transition paths, [from][to] by ClockIndex(). Each entry is the
+ * sequence of multiplier values to step through, one per nibble, lowest
+ * nibble first; the walk stops at the first zero nibble, so a value of 0
+ * (the diagonal) means no intermediate steps.
  */
 static const uint16_t s_clockTransition[13][13] = {
 	{

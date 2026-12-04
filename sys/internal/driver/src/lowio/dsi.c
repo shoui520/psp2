@@ -1,5 +1,5 @@
 /* SceDsi: the two MIPI DSI transmitters, head 0 for the built-in panel and
- * head 1 for HDMI. Private helper and context names are unknown.
+ * head 1 for HDMI. Private helper and context names are ours.
  */
 #include "dsi_data.h"
 #include "lowio_internal.h"
@@ -67,7 +67,7 @@ typedef struct DsiContext {
 	uint8_t pixelSize;		/* 24 or 30 bits */
 	uint8_t lanes;
 	uint8_t output;			/* SceDsiForDriver_F2921E29: head 0 1 = LCD */
-	uint32_t reserved0;
+	uint32_t gapBeforeVic;
 	uint32_t vic;
 	const DsiVicMode *mode;
 	int enabled;
@@ -75,7 +75,7 @@ typedef struct DsiContext {
 	uint32_t targetFramePixels;	/* framePixels scaled by SceDsiForDriver_8610B795 */
 	uint64_t outputPixels;
 	uint64_t targetPixels;
-	uint32_t reserved1[2];
+	uint32_t gapBeforeLock[2];
 	SceKernelSpinlock lock;
 	SceUID uid;
 	int intrCode;
@@ -87,7 +87,7 @@ static DsiContext s_dsi[2];
 
 static int DsiSysEvent(int resume, int eventId, void *args, void *opt);
 
-/* name unknown: interrupt option callback */
+/* our name: interrupt option callback */
 static int DsiIntrPending(int intrCode, int subIntr)
 {
 	DsiContext *ctx = intrCode == DSI_INTR_HEAD1 ? &s_dsi[1] : &s_dsi[0];
@@ -95,7 +95,7 @@ static int DsiIntrPending(int intrCode, int subIntr)
 	return ctx->registers->interruptStatus >> (subIntr + 1) & 1;
 }
 
-/* name unknown: interrupt option callback */
+/* our name: interrupt option callback */
 static int DsiSetSubIntrHandler(int intrCode, int subIntr, void *handler)
 {
 	DsiContext *ctx = intrCode == DSI_INTR_HEAD1 ? &s_dsi[1] : &s_dsi[0];
@@ -113,7 +113,7 @@ static int DsiSetSubIntrHandler(int intrCode, int subIntr, void *handler)
 	return 0;
 }
 
-/* name unknown: interrupt option callback */
+/* our name: interrupt option callback */
 static int DsiSuspendSubIntr(int intrCode, int subIntr, uint32_t *enabled)
 {
 	DsiContext *ctx = intrCode == DSI_INTR_HEAD1 ? &s_dsi[1] : &s_dsi[0];
@@ -155,7 +155,7 @@ static inline __attribute__((always_inline)) void DsiRunCommand(
 		;
 }
 
-/* name unknown: sends one short packet to the panel */
+/* our name: sends one short packet to the panel */
 static int DsiShortWrite(unsigned head, uint32_t packet)
 {
 	DsiContext *ctx;
@@ -192,7 +192,7 @@ static int DsiShortWrite(unsigned head, uint32_t packet)
 	return 0;
 }
 
-/* name unknown: sends a read request and collects up to 32 response bytes */
+/* our name: sends a read request and collects up to 32 response bytes */
 static int DsiRead(unsigned head, uint32_t packet, uint8_t *data, int size)
 {
 	DsiContext *ctx;
@@ -228,7 +228,7 @@ static int DsiRead(unsigned head, uint32_t packet, uint8_t *data, int size)
 	return 0;
 }
 
-/* name unknown: paces HDMI frames to the target rate, one line at a time */
+/* our name: paces HDMI frames to the target rate, one line at a time */
 static int DsiIntrHandler(int intrCode, void *arg)
 {
 	DsiContext *ctx = arg;
@@ -278,7 +278,7 @@ static int DsiIntrHandler(int intrCode, void *arg)
 	return -1;
 }
 
-/* name unknown: interrupt option callback */
+/* our name: interrupt option callback */
 static int DsiDisableSubIntr(int intrCode, int subIntr)
 {
 	DsiContext *ctx = intrCode == DSI_INTR_HEAD1 ? &s_dsi[1] : &s_dsi[0];
@@ -296,7 +296,7 @@ static int DsiDisableSubIntr(int intrCode, int subIntr)
 	return 0;
 }
 
-/* name unknown: interrupt option callback */
+/* our name: interrupt option callback */
 static int DsiEnableSubIntr(int intrCode, int subIntr)
 {
 	DsiContext *ctx = intrCode == DSI_INTR_HEAD1 ? &s_dsi[1] : &s_dsi[0];
@@ -362,7 +362,7 @@ static inline __attribute__((always_inline)) void DsiSetVic(unsigned head, unsig
 	}
 }
 
-/* name unknown */
+/* our name */
 static __attribute__((noinline)) int DsiInit(void)
 {
 	SceKernelAllocMemBlockKernelOpt opt;
@@ -1048,7 +1048,7 @@ int sceDsiStopDisplay(unsigned head)
 	return 0;
 }
 
-/* name unknown */
+/* our name */
 static int DsiSysEvent(int resume, int eventId, void *args, void *opt)
 {
 	(void)args;

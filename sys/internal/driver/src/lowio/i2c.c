@@ -263,6 +263,35 @@ int SceI2cForDriver_D1D0A9A4(unsigned bus, unsigned address,
 	return ret;
 }
 
+static int I2cWriteReadPhases(I2cContext *ctx, SceI2cRegisters *base,
+	uint8_t *readBuffer, unsigned readSize, uint32_t *status)
+{
+	unsigned i;
+	int ret;
+
+	ret = I2cWait(ctx, &status[0]);
+	if (ret < 0)
+		return ret;
+	if ((status[0] & I2C_STATUS_MASK) == 1) {
+		base->flags = 5;
+		ret = I2cWait(ctx, &status[1]);
+		if (ret < 0)
+			return ret;
+		if ((status[1] & I2C_STATUS_MASK) == 8) {
+			base->flags = readSize << 8 | 0x13;
+			ret = I2cWait(ctx, &status[2]);
+			if (ret < 0)
+				return ret;
+			if ((status[2] & I2C_STATUS_MASK) == 1) {
+				for (i = 0; i < readSize; i++)
+					readBuffer[i] = base->readFifo;
+			}
+		}
+	}
+	base->flags = 4;
+	return I2cWait(ctx, &status[3]);
+}
+
 int sceI2cMasterTransmitReceive(unsigned bus, unsigned writeAddress,
 	const uint8_t *writeBuffer, unsigned writeSize, unsigned readAddress,
 	uint8_t *readBuffer, unsigned readSize)
@@ -306,27 +335,7 @@ int sceI2cMasterTransmitReceive(unsigned bus, unsigned writeAddress,
 	for (i = 0; i < writeSize; i++)
 		base->writeFifo = writeBuffer[i];
 	base->flags = writeSize << 8 | 2;
-	ret = I2cWait(ctx, &status[0]);
-	if (ret < 0)
-		goto out;
-	if ((status[0] & I2C_STATUS_MASK) == 1) {
-		base->flags = 5;
-		ret = I2cWait(ctx, &status[1]);
-		if (ret < 0)
-			goto out;
-		if ((status[1] & I2C_STATUS_MASK) == 8) {
-			base->flags = readSize << 8 | 0x13;
-			ret = I2cWait(ctx, &status[2]);
-			if (ret < 0)
-				goto out;
-			if ((status[2] & I2C_STATUS_MASK) == 1) {
-				for (i = 0; i < readSize; i++)
-					readBuffer[i] = base->readFifo;
-			}
-		}
-	}
-	base->flags = 4;
-	ret = I2cWait(ctx, &status[3]);
+	ret = I2cWriteReadPhases(ctx, base, readBuffer, readSize, status);
 	if (ret >= 0) {
 		if ((status[0] & I2C_STATUS_MASK) != 1)
 			ret = I2cError(status[0], 0x803f0341);
@@ -337,7 +346,6 @@ int sceI2cMasterTransmitReceive(unsigned bus, unsigned writeAddress,
 		else
 			ret = I2cStopError(status[3]);
 	}
-out:
 	if (ctx->debugHandlers)
 		ctx->debugHandlers->writeReadEnd(bus, ret);
 	I2cEnd(ctx);
@@ -396,7 +404,7 @@ static int I2cSysEvent(int resume, int event, void *args, void *opt)
 	return 0;
 }
 
-/* name unknown */
+/* our name */
 static __attribute__((noinline)) int I2cInit(void)
 {
 	SceKernelAllocMemBlockKernelOpt opt;

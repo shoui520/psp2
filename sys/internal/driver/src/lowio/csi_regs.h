@@ -15,15 +15,15 @@
 
 typedef struct SceCsiRegisters {
 	volatile uint32_t enable;
-	volatile uint32_t reserved0;
+	volatile uint32_t gapBeforeReceive;
 	volatile uint32_t receive;		/* 1 after enable; 0 before it on stop */
-	volatile uint32_t reserved1[2];
+	volatile uint32_t gapBeforeStatus[2];
 	volatile uint32_t status;		/* read back after starting */
-	volatile uint32_t reserved2[4];
+	volatile uint32_t gapBeforeMode[4];
 	volatile uint32_t mode;			/* 0x1000 */
-	volatile uint32_t reserved3[24];
+	volatile uint32_t gapBeforeInterruptEnable[24];
 	volatile uint32_t interruptEnable;	/* 0: lowio never handles CSI interrupts */
-	volatile uint32_t reserved4[28];
+	volatile uint32_t gapBeforeFormat[28];
 	volatile uint32_t format;		/* the camera's CSI format word */
 } SceCsiRegisters;
 
@@ -46,29 +46,29 @@ typedef struct SceCifRegisters {
 	volatile uint32_t start;
 	volatile uint32_t status;
 	volatile uint32_t inputFormat;		/* mode bits 4-7 | 0x301100 */
-	volatile uint32_t reserved0;
+	volatile uint32_t gapBeforeDataOrder;
 	volatile uint32_t dataOrder;		/* 0x100 or 0x200 from mode bits 12-13 */
 	volatile uint32_t outputEnable;		/* 1 just before start */
-	volatile uint32_t reserved1[2];
+	volatile uint32_t gapBeforeOutputFormat[2];
 	volatile uint32_t outputFormat;		/* mode bits 0-3 | 0xff0000 */
 	volatile uint32_t lastFrame;		/* 2: three frame buffers */
-	volatile uint32_t reserved2;
+	volatile uint32_t gapBeforeWindowControl;
 	volatile uint32_t windowControl;
 	volatile uint32_t width;
 	volatile uint32_t left;
 	volatile uint32_t height;
 	volatile uint32_t top;
-	volatile uint32_t reserved3[2];
+	volatile uint32_t gapBeforeIAddress[2];
 	volatile uint32_t iAddress;		/* frame 0, laid out apart from frames 1 and 2 */
 	volatile uint32_t iPitch;
 	volatile uint32_t chromaAddress[2];
 	volatile uint32_t chromaPitch;
-	volatile uint32_t reserved4[6];
+	volatile uint32_t gapBeforeFrame[6];
 	SceCifFrameRegisters frame[2];		/* frames 1 and 2 */
 	volatile uint32_t currentFrame;
-	volatile uint32_t reserved5[8];
+	volatile uint32_t gapBeforeFrameInfo[8];
 	volatile uint32_t frameInfo;		/* passed to the sub-interrupt handlers */
-	volatile uint32_t reserved6;
+	volatile uint32_t gapBeforeInterruptStatus;
 	volatile uint32_t interruptStatus;	/* write back to acknowledge */
 	volatile uint32_t interruptEnable;
 } SceCifRegisters;

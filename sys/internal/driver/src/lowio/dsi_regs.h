@@ -39,12 +39,12 @@ typedef struct SceDsiRegisters {
 	volatile uint32_t vSyncEvenEnd;		/* 0x038 */
 	volatile uint32_t timingEnable;		/* 0x03c: 1 */
 	volatile uint32_t lineInterrupt;	/* 0x040: the lines the frame interrupt fires on */
-	volatile uint32_t reserved0;
+	volatile uint32_t gapBeforePending;
 	volatile uint32_t pending;		/* 0x048: bits 0-3: video program words still queued */
 	volatile uint32_t position;		/* 0x04c: bits 16-28: current line + 1 */
 	volatile uint32_t interruptStatus;	/* 0x050: write back to acknowledge */
 	volatile uint32_t interruptEnable;	/* 0x054: one bit per sub-interrupt */
-	volatile uint32_t reserved1;
+	volatile uint32_t gapBeforeFieldStart;
 	volatile uint32_t fieldStart;		/* 0x05c */
 	volatile uint32_t activeStart;		/* 0x060 */
 	volatile uint32_t fieldStartEven;	/* 0x064 */
@@ -52,12 +52,12 @@ typedef struct SceDsiRegisters {
 	volatile uint32_t fieldControl;		/* 0x06c */
 	volatile uint32_t fieldControlEven;	/* 0x070 */
 	volatile uint32_t phaseAdjust[2];	/* 0x074: 30-bit three-lane 480p and 720p only */
-	volatile uint32_t reserved2[228];
+	volatile uint32_t gapBeforeDsiControl[228];
 	volatile uint32_t dsiControl;		/* 0x40c: DSI_CONTROL (RO; indirect addr 0x03) */
 	volatile uint32_t status;		/* 0x410: DSI_STATUS (SCE_DSI_STATUS_*) */
 	volatile uint32_t dsiInt;		/* 0x414: DSI_INT (SCE_DSI_INT_*) */
 	volatile uint32_t dsiIntEnable;		/* 0x418: DSI_INT_ENA (indirect addr 0x06) */
-	volatile uint32_t reserved3[5];
+	volatile uint32_t gapBeforeRxFifo[5];
 	volatile uint32_t rxFifo;		/* 0x430: DSICMD_RDFIFO, four bytes a word */
 	volatile uint32_t ackErr;		/* 0x434: DSI_ACKERR (cleared on read) */
 	volatile uint32_t ackErrIntEnable;	/* 0x438: DSI_ACKERR_INTENA (indirect addr 0x0e) */
@@ -68,7 +68,7 @@ typedef struct SceDsiRegisters {
 	volatile uint32_t dsiErr;		/* 0x44c: DSI_ERR (cleared on read) */
 	volatile uint32_t dsiErrIntEnable;	/* 0x450: DSI_ERR_INTENA (indirect addr 0x14) */
 	volatile uint32_t dsiErrHalt;		/* 0x454: DSI_ERR_HALT (indirect addr 0x15) */
-	volatile uint32_t reserved4[42];
+	volatile uint32_t gapBeforeDsiConfw[42];
 	volatile uint32_t dsiConfw;		/* 0x500: DSI_CONFW / LP cmd / video program queue */
 	volatile uint32_t dsiReset;		/* 0x504: DSI_RESET (SCE_DSI_RESET_*) */
 	volatile uint32_t videoProgramStart;	/* 0x508: all ones: run the video program */
@@ -77,19 +77,19 @@ typedef struct SceDsiRegisters {
 	volatile uint32_t programReset;		/* 0x514: all ones: drop queued program words */
 	volatile uint32_t dsiStart;		/* 0x518: DSI_START (bit 0: supply DSI-TX clock) */
 	volatile uint32_t commandMode;		/* 0x51c: 1 while a command program runs */
-	volatile uint32_t reserved5[185];
+	volatile uint32_t gapBeforePhyReset[185];
 	volatile uint32_t phyReset;		/* 0x804: PHY_RESET (TC358768 0x204 STARTCNTRL) */
 	volatile uint32_t phyStatus;		/* 0x808: TC358768 0x208 STATUS (bit 0: BUSY) */
-	volatile uint32_t reserved6;
+	volatile uint32_t gapBeforePhyTiming;
 	volatile uint32_t phyTiming[9];		/* 0x810..0x830: TC358768 0x210..0x230 timing regs */
 	volatile uint32_t laneEnable;		/* 0x834: TC358768 0x234 HSTXVREGEN (clk + data) */
 	volatile uint32_t continuousClock;	/* 0x838: TC358768 0x238 TXOPTIONCNTRL (CONTCLKMODE) */
 	volatile uint32_t btaControl;		/* 0x83c: TC358768 0x23c BTACNTRL1 (TXTAGO|RXTASURE) */
-	volatile uint32_t reserved7[48];
+	volatile uint32_t gapBeforeLaneConfig[48];
 	volatile uint32_t laneConfig[4];	/* 0x900..0x90c: TC358768 0x100..0x10c DPHYCONTTX */
-	volatile uint32_t reserved8[12];
+	volatile uint32_t gapBeforeLanePower[12];
 	volatile uint32_t lanePower[4];		/* 0x940..0x94c: TC358768 0x140..0x14c CNTRL (0x200 on, 1 off) */
-	volatile uint32_t reserved9[428];
+	volatile uint32_t gapAfterLanePower[428];
 } SceDsiRegisters;
 
 _Static_assert(offsetof(SceDsiRegisters, vSync) == 0x30, "DSI vertical sync");

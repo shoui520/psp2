@@ -82,7 +82,7 @@ static inline __attribute__((always_inline)) uint32_t MiscReplace(
 	return previous;
 }
 
-/* smc.S: the monitor gets r2 and r3 as the caller left them */
+/* smc.S: the monitor gets the remaining argument registers as the caller left them */
 uint32_t Smc110(uint32_t bus, uint32_t state);
 int Smc111(volatile uint32_t *reg, int value);
 int Smc113(volatile uint32_t *reg, int value);

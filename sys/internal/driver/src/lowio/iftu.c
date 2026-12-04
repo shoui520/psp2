@@ -39,7 +39,7 @@ typedef struct IftuPlane {
 	volatile SceIftuRegisters *registers;
 	volatile SceIftucRegisters *control;		/* shared by A and B */
 	volatile SceIftucPlaneRegisters *planeControl;
-	uint32_t reserved0[64];
+	uint32_t gapBeforeCscParams2[64];
 	SceIftuCscParams cscParams2;
 	SceIftuCscParams cscParams1;
 	SceIftuPlaneState planeState;
@@ -53,7 +53,7 @@ typedef struct IftuPlane {
 	SceKernelSpinlock lock;
 	int intrCode;
 	SceUID controlUid;
-	uint32_t reserved1;
+	uint32_t gapBeforeEventFlag;
 	SceUID eventFlag;			/* IFTU2 conversion done */
 } IftuPlane;
 
@@ -387,55 +387,53 @@ int sceIftuSetInputFrameBuffer(unsigned int index, SceIftuPlaneState *state,
 	}
 	if (bilinear >= 0)
 		plane->bilinear = bilinear;
-	if (plane->state == IFTU_STATE_DISABLED)
-		goto unlock;
-	regs = plane->registers;
-	if (plane->state == IFTU_STATE_STARTING) {
-		plane->state = IFTU_STATE_ENABLED;
-	} else if (!sync) {
-		/* Move the frame in both banks at once. */
-		bank = (regs->crtcMask >> 1) & 1;
-		buffer = &regs->buffer[bank];
-		buffer->address[0] = state->fb.paddr0;
-		buffer->address[1] = state->fb.paddr1;
-		buffer->address[2] = state->fb.paddr2;
-		buffer->sourceConfig[0] = state->sourceConfig[0];
-		buffer->sourceConfig[1] = state->sourceConfig[1];
-		buffer->sourceConfig[2] = state->sourceConfig[2];
-		buffer = &regs->buffer[bank ^ 1];
-		buffer->address[0] = state->fb.paddr0;
-		buffer->address[1] = state->fb.paddr1;
-		buffer->address[2] = state->fb.paddr2;
-		buffer->sourceConfig[0] = state->sourceConfig[0];
-		buffer->sourceConfig[1] = state->sourceConfig[1];
-		buffer->sourceConfig[2] = state->sourceConfig[2];
-		goto done;
+	if (plane->state != IFTU_STATE_DISABLED) {
+		regs = plane->registers;
+		if (plane->state != IFTU_STATE_STARTING && !sync) {
+			/* Move the frame in both banks at once. */
+			bank = (regs->crtcMask >> 1) & 1;
+			buffer = &regs->buffer[bank];
+			buffer->address[0] = state->fb.paddr0;
+			buffer->address[1] = state->fb.paddr1;
+			buffer->address[2] = state->fb.paddr2;
+			buffer->sourceConfig[0] = state->sourceConfig[0];
+			buffer->sourceConfig[1] = state->sourceConfig[1];
+			buffer->sourceConfig[2] = state->sourceConfig[2];
+			buffer = &regs->buffer[bank ^ 1];
+			buffer->address[0] = state->fb.paddr0;
+			buffer->address[1] = state->fb.paddr1;
+			buffer->address[2] = state->fb.paddr2;
+			buffer->sourceConfig[0] = state->sourceConfig[0];
+			buffer->sourceConfig[1] = state->sourceConfig[1];
+			buffer->sourceConfig[2] = state->sourceConfig[2];
+		} else {
+			if (plane->state == IFTU_STATE_STARTING)
+				plane->state = IFTU_STATE_ENABLED;
+			/* Load the bank not being scanned out, then switch to it. */
+			status = regs->crtcMask;
+			control = plane->planeControl;
+			bank = (status >> 1) & 1;
+			if (plane->bank == bank) {
+				bank ^= 1;
+			} else if (status & 1) {
+				control->bankSelect = bank;
+				plane->bank = bank;
+				bank = ((regs->crtcMask >> 1) & 1) ^ 1;
+			}
+			buffer = &regs->buffer[bank];
+			if (state->fb.pixelformat != 0)
+				IftuLoadSource(buffer, state);
+			else
+				IftuLoadBlank(buffer, plane);
+			control->bankSelect = bank;
+			plane->bank = bank;
+			if (regs->filter != (uint32_t)plane->bilinear) {
+				plane->pending |= IFTU_PENDING_FILTER;
+				regs->interruptEnable = 3;
+			}
+		}
+		LowioDmb();
 	}
-	/* Load the bank not being scanned out, then switch to it. */
-	status = regs->crtcMask;
-	control = plane->planeControl;
-	bank = (status >> 1) & 1;
-	if (plane->bank == bank) {
-		bank ^= 1;
-	} else if (status & 1) {
-		control->bankSelect = bank;
-		plane->bank = bank;
-		bank = ((regs->crtcMask >> 1) & 1) ^ 1;
-	}
-	buffer = &regs->buffer[bank];
-	if (state->fb.pixelformat != 0)
-		IftuLoadSource(buffer, state);
-	else
-		IftuLoadBlank(buffer, plane);
-	control->bankSelect = bank;
-	plane->bank = bank;
-	if (regs->filter != (uint32_t)plane->bilinear) {
-		plane->pending |= IFTU_PENDING_FILTER;
-		regs->interruptEnable = 3;
-	}
-done:
-	LowioDmb();
-unlock:
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&plane->lock, intr);
 	return 0;
 }
