@@ -17,10 +17,16 @@ int MsifEcdsaVerifyCore(const struct MsifEcdsaSignature *signature,
 	uint32_t baseX[7], baseY[7], baseZ[7];
 	uint32_t publicX[7], publicY[7], publicZ[7];
 	uint32_t scalars[21];
-	struct MsifEcdsaWordPoint base = {baseX, baseY, baseZ};
-	struct MsifEcdsaWordPoint point = {publicX, publicY, publicZ};
+	struct MsifEcdsaWordPoint base;
+	struct MsifEcdsaWordPoint point;
 	int index;
 
+	base.x = baseX;
+	base.y = baseY;
+	base.z = baseZ;
+	point.x = publicX;
+	point.y = publicY;
+	point.z = publicZ;
 	MsifIntegerImport(prime, curve->prime, bytes);
 	MsifIntegerImport(coefficientA, curve->coefficientA, bytes);
 	MsifIntegerImport(order, curve->order, bytes);
@@ -32,7 +38,7 @@ int MsifEcdsaVerifyCore(const struct MsifEcdsaSignature *signature,
 	index = words;
 	do {
 		--index;
-	} while (index + 1 > 0 && prime[index] == 0);
+	} while ((int32_t)((uint32_t)index + 1) > 0 && prime[index] == 0);
 	if (index < 0)
 		return -1;
 	MsifIntegerRemainder(point.x, point.x, words, prime, words);
@@ -664,7 +670,8 @@ void MsifEcdsaToMontgomery(struct MsifEcdsaWordPoint *destination,
 
 	do {
 		--index;
-	} while (index + 1 > 0 && source->x[index] == 0 && source->y[index] == 0);
+	} while ((int32_t)((uint32_t)index + 1) > 0 &&
+		 source->x[index] == 0 && source->y[index] == 0);
 	if (index >= 0) {
 		MsifMontgomeryMultiply(destination->x, source->x, radixSquared,
 			prime, words, montgomeryInverse);
