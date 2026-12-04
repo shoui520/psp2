@@ -330,11 +330,14 @@ set_source_files_properties(
 # sceSha256Digest's object but not the function
 set_source_files_properties(
 	../../../../sdk/target/src/sha224/libsha224.c
-	../../../../sdk/target/src/sha256/libsha256.c
 	../../../../sdk/target/src/sha384/libsha384.c
 	../../../../sdk/target/src/sha512/libsha512.c
 	../../../../sdk/target/src/aes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
+set_source_files_properties(
+	../../../../sdk/target/src/sha256/libsha256.c
+	PROPERTIES COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;SCE_SHA256_NO_DIGEST"
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
 set_source_files_properties(
 	../../../../../toolchains/libgcc/div64.c
@@ -342,28 +345,6 @@ set_source_files_properties(
 	../../../../../toolchains/libgcc/udiv64.c
 	PROPERTIES COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;IN_LIBGCC2"
 	COMPILE_OPTIONS "-fno-stack-protector;-fbuilding-libgcc")
-# Only strip unreferenced functions from bio_lib.c (7 unused OpenSSL BIO helpers)
-# and the SDK hash/AES objects (sceSha256Digest), keeping all 1,686 Sony functions.
-set_source_files_properties(
-	bio/bio_lib.c
-	PROPERTIES COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
-target_link_options(vs0_sys_external_libssl PRIVATE
-	-Wl,--gc-sections
-	-Wl,--undefined=BIO_dup_chain
-	-Wl,--undefined=BIO_set
-	-Wl,--undefined=sslGetBioExDataMethods
-	-Wl,--undefined=sslSetBioExDataMethods
-	-Wl,--undefined=BIO_dump
-	-Wl,--undefined=lh_new
-	-Wl,--undefined=ssl23_read
-	-Wl,--undefined=ssl23_read_bytes
-	-Wl,--undefined=SSLv23_server_method
-	-Wl,--undefined=SSLv3_server_method
-	-Wl,--undefined=SSL_state_string
-	-Wl,--undefined=TLSv1_server_method
-	-Wl,--undefined=sceSha224BlockUpdate
-	-Wl,--undefined=sceSha224Digest
-	-Wl,--undefined=sceSha384BlockUpdate
-	-Wl,--undefined=sceSha384Digest
-	-Wl,--undefined=sceSha512Digest
-)
+# Sony's libssl.elf keeps SNC's .eh_frame (~51 KB) in the RX segment (linked without
+# GNU ld --gc-sections, which strips orphan .eh_frame sections). Keep all 1,686 Sony
+# functions and their .eh_frame entries intact.

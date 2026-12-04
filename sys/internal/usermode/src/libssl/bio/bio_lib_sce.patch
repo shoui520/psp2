@@ -1,6 +1,6 @@
 --- a/bio_lib.c
 +++ b/bio_lib.c
-@@ -59,10 +59,10 @@
+@@ -59,12 +59,14 @@
  #include <stdio.h>
  #include <errno.h>
  #include "crypto.h"
@@ -11,9 +11,13 @@
  
 +#ifndef SCE_BIO_CTRL_ONLY
  static STACK *bio_meth=NULL;
++#ifndef SCE_SSL_OMIT_UNUSED_BIO
  static int bio_meth_num=0;
++#endif
  
-@@ -103,17 +103,24 @@
+ BIO *BIO_new(method)
+ BIO_METHOD *method;
+@@ -103,17 +105,24 @@
  	bio->references=1;
  	bio->num_read=0L;
  	bio->num_write=0L;
@@ -40,7 +44,7 @@
  
  	if (a == NULL) return(0);
  
-@@ -133,10 +140,14 @@
+@@ -133,10 +142,14 @@
  		((i=(int)a->callback(a,BIO_CB_FREE,NULL,0,0L,1L)) <= 0))
  			return(i);
  
@@ -57,7 +61,7 @@
  	Free(a);
  	return(1);
  	}
-@@ -207,13 +218,19 @@
+@@ -207,19 +220,26 @@
  	i=b->method->bwrite(b,in,inl);
  
  	if (i > 0) b->num_write+=(unsigned long)i;
@@ -78,9 +82,34 @@
  	if (cb != NULL) /* && (b->references >= 1)) */
  		i=(int)cb(b,BIO_CB_WRITE|BIO_CB_RETURN,in,inl,
  			0L,(long)i);
-@@ -312,7 +329,13 @@
+ 	return(i);
+ 	}
+ 
++#ifndef SCE_SSL_OMIT_UNUSED_BIO
+ int BIO_puts(b,in)
+ BIO *b;
+ char *in;
+@@ -252,6 +272,7 @@
+ 			0L,(long)i);
+ 	return(i);
+ 	}
++#endif /* !SCE_SSL_OMIT_UNUSED_BIO */
+ 
+ int BIO_gets(b,in,inl)
+ BIO *b;
+@@ -299,6 +320,7 @@
+ 	return(BIO_ctrl(b,cmd,larg,(char *)&i));
+ 	}
+ 
++#ifndef SCE_SSL_OMIT_UNUSED_BIO
+ char *BIO_ptr_ctrl(b,cmd,larg)
+ BIO *b;
+ int cmd;
+@@ -311,8 +333,15 @@
+ 	else
  		return(p);
  	}
++#endif /* !SCE_SSL_OMIT_UNUSED_BIO */
  
 -long BIO_ctrl(b,cmd,larg,parg)
 +#endif /* !SCE_BIO_CTRL_ONLY */
@@ -93,7 +122,7 @@
  BIO *b;
  int cmd;
  long larg;
-@@ -320,10 +343,12 @@
+@@ -320,10 +349,12 @@
  	{
  	long ret;
  	long (*cb)();
@@ -107,7 +136,7 @@
  		{
  		BIOerr(BIO_F_BIO_CTRL,BIO_R_UNSUPPORTED_METHOD);
  		return(-2);
-@@ -331,11 +356,14 @@
+@@ -331,11 +362,14 @@
  
  	cb=b->callback;
  
@@ -127,7 +156,7 @@
  
  	if (cb != NULL)
  		ret=cb(b,BIO_CB_CTRL|BIO_CB_RETURN,parg,cmd,
-@@ -344,6 +372,7 @@
+@@ -344,6 +378,7 @@
  	}
  
  /* put the 'bio' on the end of b's list of operators */
@@ -135,7 +164,39 @@
  BIO *BIO_push(b,bio)
  BIO *b,*bio;
  	{
-@@ -440,6 +469,8 @@
+@@ -381,6 +416,7 @@
+ 	return(ret);
+ 	}
+ 
++#ifndef SCE_SSL_OMIT_UNUSED_BIO
+ BIO *BIO_get_retry_BIO(bio,reason)
+ BIO *bio;
+ int *reason;
+@@ -398,6 +434,7 @@
+ 	if (reason != NULL) *reason=last->retry_reason;
+ 	return(last);
+ 	}
++#endif /* !SCE_SSL_OMIT_UNUSED_BIO */
+ 
+ int BIO_get_retry_reason(bio)
+ BIO *bio;
+@@ -405,6 +442,7 @@
+ 	return(bio->retry_reason);
+ 	}
+ 
++#ifndef SCE_SSL_OMIT_UNUSED_BIO
+ BIO *BIO_find_type(bio,type)
+ BIO *bio;
+ int type;
+@@ -428,6 +466,7 @@
+ 		} while (bio != NULL);
+ 	return(NULL);
+ 	}
++#endif /* !SCE_SSL_OMIT_UNUSED_BIO */
+ 
+ void BIO_free_all(bio)
+ BIO *bio;
+@@ -440,6 +479,8 @@
  		b=bio;
  		ref=b->references;
  		bio=bio->next_bio;
@@ -144,7 +205,7 @@
  		BIO_free(b);
  		/* Since ref count > 1, don't free anyone else. */
  		if (ref > 1) break;
-@@ -470,7 +501,7 @@
+@@ -470,7 +511,7 @@
  			}
  
  	        /* copy app data */
@@ -153,7 +214,15 @@
  	                goto err;
  
  		if (ret == NULL)
-@@ -515,13 +546,15 @@
+@@ -498,6 +539,7 @@
+ 	b->retry_reason=b->next_bio->retry_reason;
+ 	}
+ 
++#ifndef SCE_SSL_OMIT_UNUSED_BIO
+ int BIO_get_ex_new_index(argl,argp,new_func,dup_func,free_func)
+ long argl;
+ char *argp;
+@@ -515,13 +557,16 @@
  int idx;
  char *data;
  	{
@@ -168,6 +237,7 @@
 -	return(CRYPTO_get_ex_data(&(bio->ex_data),idx));
 +	return(CRYPTO_get_ex_data(bio->ex_data,idx));
  	}
- 
-+#endif /* !SCE_BIO_CTRL_ONLY */
++#endif /* !SCE_SSL_OMIT_UNUSED_BIO */
 +
++#endif /* !SCE_BIO_CTRL_ONLY */
+ 

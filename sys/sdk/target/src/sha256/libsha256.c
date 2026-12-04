@@ -286,6 +286,7 @@ SceInt32 sceSha256BlockResult(SceSha256Context *pContext, SceUChar8 *digest)
 	return 0;
 }
 
+#ifndef SCE_SHA256_NO_DIGEST
 SceInt32 sceSha256Digest(const void *plain, SceUInt32 len, SceUChar8 *digest)
 {
 	SceSha256Context ctx;
@@ -298,4 +299,5 @@ SceInt32 sceSha256Digest(const void *plain, SceUInt32 len, SceUChar8 *digest)
 	}
 	return res;
 }
+#endif
 #endif
