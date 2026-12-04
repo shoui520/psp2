@@ -18,7 +18,6 @@
 #include <common/main_thread_call_list.h>
 #include "../../msg_dialog/msg_dialog_util.h"
 #include "videoimport_dialog_plugin.h"
-#include "video_furl_session.h"
 
 extern "C" {
 #include "../../../../paf/src/std/stdc++/atexit.h"
@@ -51,7 +50,6 @@ static const SceUInt32 kRequiredInternalModules[3] = {
 };
 
 static SceVideoImportDialogCtrl *s_controller = NULL;
-static VideoImportDialogSession *s_videoSession = NULL;
 static SceInt32 s_sysmoduleError = SCE_OK;
 
 static void videoImportPluginSetParam(Plugin::InitParam2 *param);
@@ -370,8 +368,6 @@ SceInt32 SceVideoImportDialogCtrl::OnInit(Plugin *plugin)
 		paf::string mountDbPath;
 		MountVideoDb(mountDbPath);
 		m_dbManager.Open(mountDbPath, paf::string("ux0:/mms/video/AVContent.db"), 30000);
-		if (s_videoSession != NULL && !m_dbManager.IsOpen())
-			s_videoSession->OpenAndVerifyDatabase(&m_dbManager);
 		m_listView.SetDBManager(&m_dbManager);
 	}
 	return SCE_OK;
@@ -414,14 +410,6 @@ SceInt32 SceVideoImportDialogCtrl::OnExit(Plugin *plugin)
 
 SceInt32 SceVideoImportDialogCtrl::StartGetResultJob(SceInt64 mrid)
 {
-	if (s_videoSession != NULL && m_param.itemData != NULL && m_param.itemCount > 0) {
-		SceVideoImportDialogResult sessionRes;
-		SceVideoImportDialogItemData sessionItem;
-		if (s_videoSession->CommitSelection(&m_dbManager, mrid,
-						    sessionRes, sessionItem) == SCE_OK) {
-			m_param.itemData[0] = sessionItem;
-		}
-	}
 	SceVideoImportVideoGetResultJob *job =
 		new SceVideoImportVideoGetResultJob(&m_dbManager, &m_param, this, mrid);
 	if (job == NULL)
@@ -438,31 +426,13 @@ void SceVideoImportDialogCtrl::NotifyResult(const SceVideoImportDialogResult *re
 		m_callback(&m_result, m_callbackUserData);
 }
 
-static void OnVideoErrorPromptClosed(SceInt32 button, void *userData)
-{
-	(void)button;
-	SceVideoImportDialogCtrl *ctrl = (SceVideoImportDialogCtrl *)userData;
-	if (ctrl != NULL) {
-		SceVideoImportDialogResult cancelResult;
-		sce_paf_memset(&cancelResult, 0, sizeof(cancelResult));
-		cancelResult.result = SCE_COMMON_DIALOG_RESULT_USER_CANCELED;
-		ctrl->NotifyResult(&cancelResult);
-	}
-}
-
 void SceVideoImportDialogCtrl::ShowErrorDialog(SceInt32 errorCode)
 {
-	if (s_videoSession != NULL) {
-		if (errorCode == VIDEOIMPORT_DIALOG_ERROR_DB_QUERY) {
-			s_videoSession->ShowDBRecoveryPrompt(OnVideoErrorPromptClosed, this);
-			return;
-		}
-		SceInt32 dlgId = s_videoSession->ShowErrorPrompt(
-			errorCode, OnVideoErrorPromptClosed, this);
-		if (dlgId >= 0)
-			return;
-	}
-	OnVideoErrorPromptClosed(0, this);
+	(void)errorCode;
+	SceVideoImportDialogResult cancelResult;
+	sce_paf_memset(&cancelResult, 0, sizeof(cancelResult));
+	cancelResult.result = SCE_COMMON_DIALOG_RESULT_USER_CANCELED;
+	NotifyResult(&cancelResult);
 }
 
 static void videoImportPluginSetParam(Plugin::InitParam2 *param)
@@ -475,7 +445,6 @@ static void videoImportPluginInit(Plugin *plugin)
 	SceInt32 processType = (SceInt32)plugin->GetArg("process_type", NULL);
 	LoadRequiredInternalModules(processType == 0x10000);
 
-	s_videoSession = new VideoImportDialogSession(plugin);
 	s_controller = new SceVideoImportDialogCtrl(plugin);
 	if (s_controller != NULL) {
 		SceInt32 drawPriority = 0;
@@ -490,8 +459,6 @@ static void videoImportPluginInit(Plugin *plugin)
 			sce_paf_memset(&param, 0, sizeof(param));
 			GetCommonParam(&drawPriority, &bgColor);
 			GetImportParam(&param);
-			if (s_videoSession != NULL)
-				s_videoSession->ConfigureFromParam(&param, drawPriority, &bgColor);
 			s_controller->SetImportParam(&param, VideoImportDialogCallback, NULL);
 		}
 		s_controller->SetCommonParam(drawPriority, &bgColor);
@@ -501,10 +468,6 @@ static void videoImportPluginInit(Plugin *plugin)
 
 static void videoImportPluginStart(Plugin *plugin)
 {
-	if (s_videoSession != NULL) {
-		s_videoSession->MountVideoStorage();
-		s_videoSession->OnFrameUpdate(0.016f);
-	}
 	if (s_controller != NULL)
 		s_controller->OnStart(plugin);
 
@@ -517,8 +480,6 @@ static void videoImportPluginStart(Plugin *plugin)
 
 static void videoImportPluginStop(Plugin *plugin)
 {
-	if (s_videoSession != NULL && !s_videoSession->IsFinished())
-		s_videoSession->CancelSession();
 	if (s_controller != NULL)
 		s_controller->OnStop(plugin);
 }
@@ -529,12 +490,6 @@ static void videoImportPluginExit(Plugin *plugin)
 		s_controller->OnExit(plugin);
 		delete s_controller;
 		s_controller = NULL;
-	}
-	if (s_videoSession != NULL) {
-		s_videoSession->CloseActivePrompt();
-		s_videoSession->UnmountVideoStorage();
-		delete s_videoSession;
-		s_videoSession = NULL;
 	}
 	UnloadRequiredInternalModules();
 }

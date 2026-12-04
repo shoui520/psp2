@@ -109,7 +109,6 @@ extern paf::Plugin *g_saveDataDialogPlugin;
 extern SceInt32 g_saveDataParamErrorCode;
 
 void PrintSaveDataParamError(void);
-SceInt32 ValidateTargetSlot(const SceAppUtilSaveDataSlot *slot);
 SceInt32 ValidateSaveDataParam(const SceSaveDataDialogParam *param, SceBool isContinue);
 SceInt32 ValidatePspSaveDataParam(const ScePspSaveDataDialogParam *param, SceBool isContinue);
 SceInt32 ValidateSaveDataFinishParam(const SceSaveDataDialogFinishParam *finishParam);

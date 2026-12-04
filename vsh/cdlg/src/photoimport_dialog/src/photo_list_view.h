@@ -17,8 +17,6 @@
 #include "../../savedata_dialog/filelist_view.h"
 #include "photo_db.h"
 
-class PhotoBrowseController;
-
 typedef void (*PhotoSelectNotify)(SceInt64 mrid, void *userData);
 
 enum PhotoViewKind {
@@ -76,9 +74,6 @@ public:
 	SceInt32 Open();
 	void Close();
 	void ShowCategory(PhotoViewKind kind, const paf::string &filterValue);
-	void NotifyPhotoSelected(SceInt64 mrid);
-	void NotifyCanceled();
-	PhotoCellSource *GetCellSource() const { return m_cellSource; }
 
 	SceInt64 GetSelectedMrid() const;
 	static const char *ViewKindName(PhotoViewKind kind);
@@ -91,7 +86,6 @@ private:
 	paf::common::JobSlots m_thumbSlots;
 	PhotoCellSource *m_cellSource;
 	PhotoItemVisualizer *m_visualizer;
-	PhotoBrowseController *m_browseCtrl;
 	PhotoSelectNotify m_selectCallback;
 	void *m_selectUserData;
 	SceInt32 m_drawPriority;

@@ -23,7 +23,7 @@ int32_t g729CheckParityPitch(int32_t pitchIndex, int32_t parityBit)
 	return sum & 1;
 }
 
-static __attribute__((noinline)) void g729WriteBits(uint8_t *outBytes, int32_t *bitPos, int32_t value, int32_t numBits)
+static void g729WriteBits(uint8_t *outBytes, int32_t *bitPos, int32_t value, int32_t numBits)
 {
 	for (int32_t bit = numBits - 1; bit >= 0; bit--) {
 		int32_t pos = *bitPos;

@@ -11,7 +11,6 @@
 #include <graphics/surface/surface.h>
 #include <common/main_thread_call_list.h>
 #include "photo_db.h"
-#include "photo_query_builder.h"
 
 using namespace paf;
 
@@ -97,8 +96,6 @@ SceInt32 PhotoDBManager::Open(const paf::string &mountDbPath, const paf::string 
 	}
 
 	m_dbPath = targetPath;
-	if (busyTimeoutMs > 0)
-		m_connection->SetBusyTimeout((int)busyTimeoutMs);
 	m_opened = true;
 	m_lock.Unlock();
 	return SCE_OK;
@@ -374,245 +371,6 @@ SceInt32 PhotoDBManager::QueryThumbnail(SceInt64 contentId, SceInt32 codecType,
 	return -1;
 }
 
-SceInt32 PhotoDBManager::QueryPlaylists(vector<PhotoPlaylistEntry> &outPlaylists)
-{
-	m_lock.Lock();
-	if (!IsOpen()) {
-		m_lock.Unlock();
-		return -1;
-	}
-
-	string sql = "SELECT id,title,type FROM tbl_avcontentlist ORDER BY title ASC";
-	dbutil::RefPtr<dbutil::Statement> stmt;
-	SceInt32 ret = m_connection->Prepare(sql, &stmt);
-	if (ret < 0 || stmt.operator->() == NULL) {
-		m_lock.Unlock();
-		return ret < 0 ? ret : -1;
-	}
-
-	while (stmt->Step(1) == SQLITE_ROW) {
-		PhotoPlaylistEntry entry;
-		entry.listId = 0;
-		entry.listType = 0;
-		entry.itemCount = 0;
-		entry.coverMrid = 0;
-
-		dbutil::Value val;
-		if (stmt->GetValue(0, &val) == 0)
-			entry.listId = ValueAsInt64(val);
-		if (stmt->GetValue(1, &val) == 0)
-			entry.title = ValueAsText(val);
-		if (stmt->GetValue(2, &val) == 0)
-			entry.listType = (SceInt32)ValueAsInt64(val);
-
-		char cntSql[160];
-		sce_paf_snprintf(cntSql, sizeof(cntSql),
-				 "SELECT id,item_id FROM tbl_avcontentitem WHERE list_id=%lld ORDER BY created_time DESC",
-				 (long long)entry.listId);
-		dbutil::RefPtr<dbutil::Statement> itemStmt;
-		if (m_connection->Prepare(string(cntSql), &itemStmt) == 0 &&
-		    itemStmt.operator->() != NULL) {
-			while (itemStmt->Step(1) == SQLITE_ROW) {
-				if (entry.itemCount == 0 && itemStmt->GetValue(1, &val) == 0)
-					entry.coverMrid = ValueAsInt64(val);
-				++entry.itemCount;
-			}
-		}
-		outPlaylists.push_back(entry);
-	}
-
-	m_lock.Unlock();
-	return SCE_OK;
-}
-
-SceInt32 PhotoDBManager::QueryPhotoStatus(SceInt64 mrid, SceInt32 &outStatus)
-{
-	outStatus = 0;
-	m_lock.Lock();
-	if (!IsOpen()) {
-		m_lock.Unlock();
-		return -1;
-	}
-	char sqlBuf[128];
-	sce_paf_snprintf(sqlBuf, sizeof(sqlBuf),
-			 "SELECT status FROM tbl_VPContent WHERE mrid=%lld",
-			 (long long)mrid);
-	dbutil::RefPtr<dbutil::Statement> stmt;
-	SceInt32 ret = m_connection->Prepare(string(sqlBuf), &stmt);
-	if (ret < 0 || stmt.operator->() == NULL) {
-		m_lock.Unlock();
-		return ret < 0 ? ret : -1;
-	}
-	if (stmt->Step(1) == SQLITE_ROW) {
-		dbutil::Value val;
-		if (stmt->GetValue(0, &val) == 0)
-			outStatus = (SceInt32)ValueAsInt64(val);
-		m_lock.Unlock();
-		return SCE_OK;
-	}
-	m_lock.Unlock();
-	return -1;
-}
-
-SceInt32 PhotoDBManager::QueryPhotoContentMeta(SceInt64 mrid, SceInt32 &outContentType,
-					       SceInt32 &outDuration)
-{
-	outContentType = 0;
-	outDuration = 0;
-	m_lock.Lock();
-	if (!IsOpen()) {
-		m_lock.Unlock();
-		return -1;
-	}
-	char sqlBuf[128];
-	sce_paf_snprintf(sqlBuf, sizeof(sqlBuf),
-			 "SELECT content_type,duration FROM tbl_VPContent WHERE mrid=%lld",
-			 (long long)mrid);
-	dbutil::RefPtr<dbutil::Statement> stmt;
-	SceInt32 ret = m_connection->Prepare(string(sqlBuf), &stmt);
-	if (ret < 0 || stmt.operator->() == NULL) {
-		m_lock.Unlock();
-		return ret < 0 ? ret : -1;
-	}
-	if (stmt->Step(1) == SQLITE_ROW) {
-		dbutil::Value val;
-		if (stmt->GetValue(0, &val) == 0)
-			outContentType = (SceInt32)ValueAsInt64(val);
-		if (stmt->GetValue(1, &val) == 0)
-			outDuration = (SceInt32)ValueAsInt64(val);
-		m_lock.Unlock();
-		return SCE_OK;
-	}
-	m_lock.Unlock();
-	return -1;
-}
-
-SceInt32 PhotoDBManager::QueryThumbnailPath(SceInt64 contentId, SceInt32 codecType,
-					    string &outPath, vector<SceUInt8> &outBlob)
-{
-	m_lock.Lock();
-	if (!IsOpen()) {
-		m_lock.Unlock();
-		return -1;
-	}
-	char sqlBuf[160];
-	sce_paf_snprintf(sqlBuf, sizeof(sqlBuf),
-			 "SELECT path,data,size,content_id FROM tbl_icon WHERE content_id=%lld AND codec_type=%d",
-			 (long long)contentId, (int)codecType);
-	dbutil::RefPtr<dbutil::Statement> stmt;
-	SceInt32 ret = m_connection->Prepare(string(sqlBuf), &stmt);
-	if (ret < 0 || stmt.operator->() == NULL) {
-		m_lock.Unlock();
-		return ret < 0 ? ret : -1;
-	}
-	if (stmt->Step(1) == SQLITE_ROW) {
-		dbutil::Value pathVal;
-		dbutil::Value blobVal;
-		if (stmt->GetValue(0, &pathVal) == 0)
-			outPath = ValueAsText(pathVal);
-		if (stmt->GetValue(1, &blobVal) == 0 &&
-		    blobVal.type == SQLITE_BLOB &&
-		    blobVal.data.blob != NULL && blobVal.size > 0) {
-			outBlob.resize((size_t)blobVal.size);
-			sce_paf_memcpy(&outBlob[0], blobVal.data.blob,
-				       (size_t)blobVal.size);
-		}
-		m_lock.Unlock();
-		return SCE_OK;
-	}
-	m_lock.Unlock();
-	return -1;
-}
-
-SceInt32 PhotoDBManager::CountPhotos(const string &whereClause)
-{
-	m_lock.Lock();
-	if (!IsOpen()) {
-		m_lock.Unlock();
-		return 0;
-	}
-	string sql = "SELECT count(*) FROM tbl_vpcontent";
-	if (!whereClause.empty()) {
-		sql += " WHERE ";
-		sql += whereClause.c_str();
-	}
-	SceInt32 count = 0;
-	dbutil::RefPtr<dbutil::Statement> stmt;
-	if (m_connection->Prepare(sql, &stmt) == 0 && stmt.operator->() != NULL) {
-		if (stmt->Step(1) == SQLITE_ROW) {
-			dbutil::Value val;
-			if (stmt->GetValue(0, &val) == 0)
-				count = (SceInt32)ValueAsInt64(val);
-		}
-	}
-	m_lock.Unlock();
-	return count;
-}
-
-SceInt32 PhotoDBManager::CountPlaylists()
-{
-	m_lock.Lock();
-	if (!IsOpen()) {
-		m_lock.Unlock();
-		return 0;
-	}
-	SceInt32 count = 0;
-	dbutil::RefPtr<dbutil::Statement> stmt;
-	if (m_connection->Prepare(string("SELECT count(*) FROM tbl_avcontentlist"), &stmt) == 0 &&
-	    stmt.operator->() != NULL) {
-		if (stmt->Step(1) == SQLITE_ROW) {
-			dbutil::Value val;
-			if (stmt->GetValue(0, &val) == 0)
-				count = (SceInt32)ValueAsInt64(val);
-		}
-	}
-	m_lock.Unlock();
-	return count;
-}
-
-SceInt64 PhotoDBManager::QueryLatestPhotoMrid(const string &whereClause)
-{
-	m_lock.Lock();
-	if (!IsOpen()) {
-		m_lock.Unlock();
-		return 0;
-	}
-	string sql = "SELECT mrid FROM tbl_vpcontent";
-	if (!whereClause.empty()) {
-		sql += " WHERE ";
-		sql += whereClause.c_str();
-	}
-	sql += " ORDER BY created_time DESC LIMIT 1";
-	SceInt64 latest = 0;
-	dbutil::RefPtr<dbutil::Statement> stmt;
-	if (m_connection->Prepare(sql, &stmt) == 0 && stmt.operator->() != NULL) {
-		if (stmt->Step(1) == SQLITE_ROW) {
-			dbutil::Value val;
-			if (stmt->GetValue(0, &val) == 0)
-				latest = ValueAsInt64(val);
-		}
-	}
-	m_lock.Unlock();
-	return latest;
-}
-
-string PhotoDBManager::ResolvePhotoMountPath(const string &dbContentPath,
-					     const char *mountPoint)
-{
-	const char *prefix = "ux0:/picture";
-	size_t prefixLen = sce_paf_strlen(prefix);
-	const char *baseMount = (mountPoint != NULL && mountPoint[0] != '\0')
-		? mountPoint : "photo0:";
-
-	if (dbContentPath.size() >= prefixLen &&
-	    sce_paf_strncmp(dbContentPath.c_str(), prefix, prefixLen) == 0) {
-		string resolved = baseMount;
-		resolved += dbContentPath.c_str() + prefixLen;
-		return resolved;
-	}
-	return dbContentPath;
-}
-
 ScePhotoThumbJob::ScePhotoThumbJob(PhotoDBManager *dbManager, SceInt64 contentId,
 				   SceInt32 codecType, ui::Widget *targetButton)
 	: common::SlotJobItem("ScePhotoThumbJob", NULL),
@@ -643,17 +401,10 @@ SceInt32 ScePhotoThumbJob::Run()
 
 void ScePhotoThumbJob::Finish(SceInt32 result)
 {
-	if (IsCanceled() || result != SCE_OK || m_targetButton == NULL)
+	if (IsCanceled() || result != SCE_OK || !m_loaded || m_targetButton == NULL)
 		return;
-	if (!m_loaded || m_thumbBytes.empty()) {
-		SceInt32 status = 0;
-		intrusive_ptr<graph::Surface> fallback =
-			PhotoQueryBuilder::DecodeThumbnailSurface(
-				m_dbManager, NULL, m_contentId, m_codecType, true, status);
-		if (fallback.get() != NULL)
-			m_targetButton->SetTexture(fallback);
+	if (m_thumbBytes.empty())
 		return;
-	}
 
 	graph::Surface::LoadOption opt;
 	intrusive_ptr<graph::Surface> surface =

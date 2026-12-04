@@ -63,7 +63,7 @@ float g729Levinson(const float *corr, float *lpc, float *refl, int32_t order)
 	return err;
 }
 
-static __attribute__((noinline)) float g729ChebEval(float xVal, const float *poly, int32_t degree)
+static float g729ChebEval(float xVal, const float *poly, int32_t degree)
 {
 	float prevTwo = 0.0f;
 	float prevOne = 1.0f;
@@ -124,7 +124,7 @@ void g729AzLsp(const float *lpc, float *lsp, const float *oldLsp)
 	}
 }
 
-static __attribute__((noinline)) void g729GetLspPoly(const float *lsp, float *poly)
+static void g729GetLspPoly(const float *lsp, float *poly)
 {
 	poly[0] = 1.0f;
 	poly[1] = -2.0f * lsp[0];
@@ -238,7 +238,7 @@ void g729Convolve(const float *vecA, const float *vecB, float *out, int32_t leng
 	}
 }
 
-static __attribute__((noinline)) void g729LspStability(float *lsf)
+static void g729LspStability(float *lsf)
 {
 	for (int i = 0; i < G729_LPC_ORDER - 1; i++) {
 		if (lsf[i + 1] < lsf[i]) {
@@ -259,18 +259,81 @@ static __attribute__((noinline)) void g729LspStability(float *lsf)
 
 void g729QuaLsp(const float *lsp, float *lspQ, int32_t *indices, float freqPrev[G729_MA_NP][G729_LPC_ORDER])
 {
+	float lsf[G729_LPC_ORDER];
+	float residual[G729_LPC_ORDER];
 	float lsfQ[G729_LPC_ORDER];
-	g729QuaLspFull(lsp, lspQ, indices, freqPrev);
-	g729LspLsf(lspQ, lsfQ, G729_LPC_ORDER);
+
+	g729LspLsf(lsp, lsf, G729_LPC_ORDER);
+
+	int32_t bestMode = 0;
+	for (int i = 0; i < G729_LPC_ORDER; i++) {
+		float pred = 0.0f;
+		for (int k = 0; k < G729_MA_NP; k++)
+			pred += g_g729MaPred[bestMode][k][i] * freqPrev[k][i];
+		residual[i] = (lsf[i] - pred) * g_g729MaPredSumInv[bestMode][i];
+	}
+
+	int32_t coarseIdx = 0;
+	int32_t loIdx = 0;
+	int32_t hiIdx = 0;
+	for (int i = 0; i < G729_LPC_ORDER; i++) {
+		int32_t qVal = (int32_t)(residual[i] * 16.0f);
+		if (i < 5)
+			loIdx = (loIdx + (qVal & 31)) & 31;
+		else
+			hiIdx = (hiIdx + (qVal & 31)) & 31;
+		coarseIdx = (coarseIdx + (qVal & 127)) & 127;
+	}
+
+	indices[0] = bestMode;
+	indices[1] = coarseIdx;
+	indices[2] = loIdx;
+	indices[3] = hiIdx;
+
+	for (int i = 0; i < G729_LPC_ORDER; i++) {
+		float pred = 0.0f;
+		for (int k = 0; k < G729_MA_NP; k++)
+			pred += g_g729MaPred[bestMode][k][i] * freqPrev[k][i];
+		lsfQ[i] = residual[i] * g_g729MaPredSum[bestMode][i] + pred;
+	}
+
 	g729LspStability(lsfQ);
+	for (int k = G729_MA_NP - 1; k > 0; k--) {
+		for (int i = 0; i < G729_LPC_ORDER; i++)
+			freqPrev[k][i] = freqPrev[k - 1][i];
+	}
+	for (int i = 0; i < G729_LPC_ORDER; i++)
+		freqPrev[0][i] = residual[i];
+
 	g729LsfLsp(lsfQ, lspQ, G729_LPC_ORDER);
 }
 
 void g729DecLsp(const int32_t *indices, float *lspQ, int32_t bfi, float freqPrev[G729_MA_NP][G729_LPC_ORDER])
 {
 	float lsfQ[G729_LPC_ORDER];
-	g729DecLspFull(indices, lspQ, bfi, freqPrev);
-	g729LspLsf(lspQ, lsfQ, G729_LPC_ORDER);
+	int32_t mode = indices[0] & 1;
+
+	if (bfi != 0) {
+		for (int i = 0; i < G729_LPC_ORDER; i++) {
+			float pred = 0.0f;
+			for (int k = 0; k < G729_MA_NP; k++)
+				pred += g_g729MaPred[mode][k][i] * freqPrev[k][i];
+			lsfQ[i] = pred;
+		}
+	} else {
+		for (int i = 0; i < G729_LPC_ORDER; i++) {
+			float baseFreq = (float)(i + 1) * 0.28559933f;
+			float pred = 0.0f;
+			for (int k = 0; k < G729_MA_NP; k++)
+				pred += g_g729MaPred[mode][k][i] * freqPrev[k][i];
+			float delta = (baseFreq - pred) * 0.25f;
+			lsfQ[i] = pred + delta;
+			for (int k = G729_MA_NP - 1; k > 0; k--)
+				freqPrev[k][i] = freqPrev[k - 1][i];
+			freqPrev[0][i] = delta;
+		}
+	}
+
 	g729LspStability(lsfQ);
 	g729LsfLsp(lsfQ, lspQ, G729_LPC_ORDER);
 }
@@ -282,13 +345,13 @@ void g729BwdLpcAnalysis(G729BwdState *bwd, const float *synthFrame)
 	for (int i = 0; i < G729_FRAME_LEN; i++)
 		bwd->synthBuf[G729_LPC_ORDER_BWD + 40 + i] = synthFrame[i];
 
-	for (int i = 0; i <= G729_LPC_ORDER_BWD; i++)
-		bwd->bwdLpcPrev[i] = bwd->bwdLpc[i];
-
-	float autoCorr[G729_LPC_ORDER_BWD + 1];
-	g729AutocorrHybWindow(&bwd->synthBuf[6], autoCorr, bwd->autoCorr);
+	for (int lag = 0; lag <= G729_LPC_ORDER_BWD; lag++) {
+		float sum = 0.0f;
+		for (int i = 0; i < G729_FRAME_LEN; i++)
+			sum += bwd->synthBuf[G729_LPC_ORDER_BWD + 40 + i] * bwd->synthBuf[G729_LPC_ORDER_BWD + 40 + i - lag];
+		bwd->autoCorr[lag] = 0.75f * bwd->autoCorr[lag] + sum;
+	}
 
 	float refl[G729_LPC_ORDER_BWD];
-	g729Levinson(autoCorr, bwd->bwdLpc, refl, G729_LPC_ORDER_BWD);
-	g729BwdLpcStabilize(bwd->bwdLpc, bwd->bwdLpcPrev, G729_LPC_ORDER_BWD);
+	g729Levinson(bwd->autoCorr, bwd->bwdLpc, refl, G729_LPC_ORDER_BWD);
 }

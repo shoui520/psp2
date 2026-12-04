@@ -81,17 +81,6 @@ _Static_assert(offsetof(struct NpDrmPackageContext, aesContext) == 40,
 	"package AES context ABI");
 
 extern struct NpDrmPackageContext gNpDrmPackageContexts[6];
-extern SceAesCompactContext gNpDrmPackageAesWorkspaces[6];
-extern int gNpDrmPackageGameExist;
-
-int NpDrmPackageProcessHeader(unsigned char *data, unsigned int size,
-	const unsigned char *digest, unsigned int flags);
-int NpDrmPackageTransformData(unsigned char *data, unsigned int size,
-	uint64_t offset, unsigned int flags);
-int NpDrmPackageHashData(const void *data, unsigned int size,
-	SceSblDmac5HashTransformContext *context, unsigned int flags);
-int NpDrmPackageSetAesWorkspace(void *workspace, unsigned int stride,
-	unsigned int count, unsigned int flags);
 
 struct NpDrmPackageRsaCrtMaterial {
 	uint32_t primeP[32];

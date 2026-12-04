@@ -17,7 +17,6 @@
 #include <common/main_thread_call_list.h>
 #include <common/encoded_string.h>
 #include <widget/core/event.h>
-#include "../msg_dialog/msg_dialog_util.h"
 #include "savedata_dialog_plugin.h"
 #include "savedata_job.h"
 #include "savedata_dialog_ctrl.h"
@@ -596,7 +595,6 @@ static SceInt32 ValidatePspDirNameString(const char *dirName, bool allowEmpty)
 	return 0;
 }
 
-__attribute__((noinline))
 static SceInt32 ValidateEmptySlotParam(const SceAppUtilSaveDataSlotEmptyParam *emptyParam)
 {
 	if (emptyParam->title != NULL) {
@@ -630,14 +628,13 @@ static SceInt32 ValidateEmptySlotParam(const SceAppUtilSaveDataSlotEmptyParam *e
 		g_saveDataParamErrorCode = 12;
 		return -1;
 	}
-	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
+	return 0;
 }
 
-__attribute__((noinline))
-SceInt32 ValidateTargetSlot(const SceAppUtilSaveDataSlot *slot)
+static SceInt32 ValidateTargetSlot(const SceAppUtilSaveDataSlot *slot)
 {
 	g_saveDataParamErrorCode = 0;
-	if ((SceUInt32)slot->id >= 256u && slot->id != SCE_APPUTIL_SAVEDATA_SLOT_ID_INVALID) {
+	if (slot->id >= 256 && slot->id != SCE_APPUTIL_SAVEDATA_SLOT_ID_INVALID) {
 		g_saveDataParamErrorCode = 6;
 		return -1;
 	}
@@ -650,7 +647,6 @@ SceInt32 ValidateTargetSlot(const SceAppUtilSaveDataSlot *slot)
 	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
 }
 
-__attribute__((noinline))
 static SceInt32 ValidateSlotConfigParam(const SceSaveDataDialogSlotConfigParam *config)
 {
 	if (config == NULL)
@@ -682,10 +678,9 @@ static SceInt32 ValidateSlotConfigParam(const SceSaveDataDialogSlotConfigParam *
 		g_saveDataParamErrorCode = 56;
 		return -1;
 	}
-	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
+	return 0;
 }
 
-__attribute__((noinline))
 static SceInt32 ValidateSystemMessageParam(const SceSaveDataDialogSystemMessageParam *sysMsg)
 {
 	if (sysMsg == NULL) {
@@ -708,10 +703,9 @@ static SceInt32 ValidateSystemMessageParam(const SceSaveDataDialogSystemMessageP
 		g_saveDataParamErrorCode = 34;
 		return -1;
 	}
-	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
+	return 0;
 }
 
-__attribute__((noinline))
 static SceInt32 ValidateProgressBarParam(const SceSaveDataDialogProgressBarParam *progBar)
 {
 	if (progBar == NULL) {
@@ -722,7 +716,7 @@ static SceInt32 ValidateProgressBarParam(const SceSaveDataDialogProgressBarParam
 		g_saveDataParamErrorCode = 41;
 		return -1;
 	}
-	if (progBar->sysMsgParam.sysMsgType == SCE_SAVEDATA_DIALOG_SYSMSG_TYPE_INVALID) {
+	if (progBar->sysMsgParam.sysMsgType == 0) {
 		if (progBar->msg == NULL) {
 			g_saveDataParamErrorCode = 43;
 			return -1;
@@ -739,17 +733,9 @@ static SceInt32 ValidateProgressBarParam(const SceSaveDataDialogProgressBarParam
 			g_saveDataParamErrorCode = 45;
 			return -1;
 		}
-	} else {
-		if (progBar->sysMsgParam.sysMsgType != SCE_SAVEDATA_DIALOG_SYSMSG_TYPE_PROGRESS) {
-			g_saveDataParamErrorCode = 42;
-			return -1;
-		}
-		if (progBar->msg != NULL) {
-			g_saveDataParamErrorCode = 44;
-			return -1;
-		}
-		if (ValidateSystemMessageParam(&progBar->sysMsgParam) != 0)
-			return -1;
+	} else if (progBar->msg != NULL) {
+		g_saveDataParamErrorCode = 44;
+		return -1;
 	}
 	if (ValidateTargetSlot(&progBar->targetSlot) != 0)
 		return -1;
@@ -757,572 +743,164 @@ static SceInt32 ValidateProgressBarParam(const SceSaveDataDialogProgressBarParam
 		g_saveDataParamErrorCode = 46;
 		return -1;
 	}
-	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
-}
-
-__attribute__((noinline))
-static SceInt32 ValidateErrorCodeParam(const SceSaveDataDialogErrorCodeParam *errParam)
-{
-	if (errParam == NULL) {
-		g_saveDataParamErrorCode = 35;
-		return -1;
-	}
-	if (errParam->errorCode == 0) {
-		g_saveDataParamErrorCode = 37;
-		return -1;
-	}
-	if (ValidateTargetSlot(&errParam->targetSlot) != 0)
-		return -1;
-	if (!IsAllZeroBytes(errParam->reserved, sizeof(errParam->reserved))) {
-		g_saveDataParamErrorCode = 38;
-		return -1;
-	}
-	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
-}
-
-__attribute__((noinline))
-static SceInt32 ValidateUserMessageParam(const SceSaveDataDialogUserMessageParam *userMsg)
-{
-	if (userMsg == NULL) {
-		g_saveDataParamErrorCode = 24;
-		return -1;
-	}
-	if (userMsg->buttonType != SCE_SAVEDATA_DIALOG_BUTTON_TYPE_OK &&
-	    userMsg->buttonType != SCE_SAVEDATA_DIALOG_BUTTON_TYPE_YESNO &&
-	    userMsg->buttonType != SCE_SAVEDATA_DIALOG_BUTTON_TYPE_NONE) {
-		g_saveDataParamErrorCode = 26;
-		return -1;
-	}
-	if (userMsg->msg == NULL) {
-		g_saveDataParamErrorCode = 27;
-		return -1;
-	}
-	SceSize len = 0;
-	SceInt32 lineBreaks = 0;
-	const char *cursor = (const char *)userMsg->msg;
-	while (len < 256 && cursor[len] != '\0') {
-		if (cursor[len] == '\n' || cursor[len] == '\r')
-			++lineBreaks;
-		++len;
-	}
-	if (len == 256 || lineBreaks > 3) {
-		g_saveDataParamErrorCode = 28;
-		return -1;
-	}
-	if (ValidateTargetSlot(&userMsg->targetSlot) != 0)
-		return -1;
-	if (!IsAllZeroBytes(userMsg->reserved, sizeof(userMsg->reserved))) {
-		g_saveDataParamErrorCode = 29;
-		return -1;
-	}
-	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
-}
-
-__attribute__((noinline))
-static SceInt32 ValidateListParam(const SceSaveDataDialogListParam *listParam, SceBool isContinue)
-{
-	if (listParam == NULL) {
-		g_saveDataParamErrorCode = 16;
-		return -1;
-	}
-	if (listParam->slotList == NULL && !isContinue) {
-		g_saveDataParamErrorCode = 18;
-		return -1;
-	}
-	if (listParam->slotListSize > SCE_SAVEDATA_DIALOG_SLOTLIST_MAXSIZE) {
-		g_saveDataParamErrorCode = 19;
-		return -1;
-	}
-	if ((SceUInt32)listParam->focusPos > (SceUInt32)SCE_SAVEDATA_DIALOG_FOCUS_POS_ID) {
-		g_saveDataParamErrorCode = 20;
-		return -1;
-	}
-	if ((SceUInt32)listParam->focusId >= SCE_SAVEDATA_DIALOG_SLOTLIST_MAXSIZE) {
-		g_saveDataParamErrorCode = 21;
-		return -1;
-	}
-	if (listParam->listTitle != NULL) {
-		SceSize len = 0;
-		SceInt32 lineBreaks = 0;
-		const char *cursor = (const char *)listParam->listTitle;
-		while (len < 128 && cursor[len] != '\0') {
-			if (cursor[len] == '\n' || cursor[len] == '\r')
-				++lineBreaks;
-			++len;
-		}
-		if (len == 128 || lineBreaks > 0) {
-			g_saveDataParamErrorCode = 22;
-			return -1;
-		}
-	}
-	if ((SceUInt32)listParam->itemStyle >
-	    (SceUInt32)SCE_SAVEDATA_DIALOG_LIST_ITEM_STYLE_TITLE_DATE) {
-		g_saveDataParamErrorCode = 53;
-		return -1;
-	}
-	if (!IsAllZeroBytes(listParam->reserved, sizeof(listParam->reserved))) {
-		g_saveDataParamErrorCode = 23;
-		return -1;
-	}
-	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
+	return 0;
 }
 
 SceInt32 ValidateSaveDataParam(const SceSaveDataDialogParam *param, SceBool isContinue)
 {
 	g_saveDataParamErrorCode = 0;
-	SceInt32 sdkRet = SaveDataCheckSdkVersion(param->sdkVersion);
-	if (sdkRet < 0) {
-		if (sdkRet == (-2146432094))
-			g_saveDataParamErrorCode = 1;
-		return (g_saveDataParamErrorCode != 0) ? SAVEDATA_DIALOG_ERROR_PARAM : sdkRet;
+	if (param == NULL) {
+		g_saveDataParamErrorCode = 1;
+		return SAVEDATA_DIALOG_ERROR_PARAM;
 	}
+	if (param->sdkVersion == 0) {
+		g_saveDataParamErrorCode = 2;
+		return SAVEDATA_DIALOG_ERROR_PARAM;
+	}
+	if (param->mode < SCE_SAVEDATA_DIALOG_MODE_LIST ||
+	    param->mode > SCE_SAVEDATA_DIALOG_MODE_PROGRESS_BAR) {
+		g_saveDataParamErrorCode = 3;
+		return SAVEDATA_DIALOG_ERROR_PARAM;
+	}
+	if (param->dispType < SCE_SAVEDATA_DIALOG_TYPE_SAVE ||
+	    param->dispType > SCE_SAVEDATA_DIALOG_TYPE_DELETE) {
+		g_saveDataParamErrorCode = 4;
+		return SAVEDATA_DIALOG_ERROR_PARAM;
+	}
+	if (!isContinue && ValidateSlotConfigParam(param->slotConfParam) != 0)
+		return SAVEDATA_DIALOG_ERROR_PARAM;
 
 	switch (param->mode) {
-	case SCE_SAVEDATA_DIALOG_MODE_FIXED:
-		if (param->listParam != NULL) {
-			g_saveDataParamErrorCode = 17;
-		} else if (param->userMsgParam != NULL) {
-			g_saveDataParamErrorCode = 25;
-		} else if (param->sysMsgParam != NULL) {
-			g_saveDataParamErrorCode = 31;
-		} else if (param->errorCodeParam != NULL) {
-			g_saveDataParamErrorCode = 36;
-		} else if (param->progBarParam != NULL) {
-			g_saveDataParamErrorCode = 40;
-		} else if (param->fixedParam == NULL) {
-			g_saveDataParamErrorCode = 13;
-		} else if (ValidateTargetSlot(&param->fixedParam->targetSlot) == 0) {
-			if (!IsAllZeroBytes(param->fixedParam->reserved,
-					    sizeof(param->fixedParam->reserved)))
-				g_saveDataParamErrorCode = 15;
+	case SCE_SAVEDATA_DIALOG_MODE_LIST:
+		if (param->listParam == NULL || param->listParam->slotList == NULL ||
+		    param->listParam->slotListSize == 0 ||
+		    param->listParam->slotListSize > SCE_SAVEDATA_DIALOG_SLOTLIST_MAXSIZE) {
+			g_saveDataParamErrorCode = 14;
+			return SAVEDATA_DIALOG_ERROR_PARAM;
+		}
+		for (SceUInt32 idx = 0; idx < param->listParam->slotListSize; ++idx) {
+			if (ValidateTargetSlot(&param->listParam->slotList[idx]) != 0)
+				return SAVEDATA_DIALOG_ERROR_PARAM;
 		}
 		break;
-	case SCE_SAVEDATA_DIALOG_MODE_LIST:
-		if (param->fixedParam != NULL) {
-			g_saveDataParamErrorCode = 14;
-		} else if (param->userMsgParam != NULL) {
-			g_saveDataParamErrorCode = 25;
-		} else if (param->sysMsgParam != NULL) {
-			g_saveDataParamErrorCode = 31;
-		} else if (param->errorCodeParam != NULL) {
-			g_saveDataParamErrorCode = 36;
-		} else if (param->progBarParam != NULL) {
-			g_saveDataParamErrorCode = 40;
-		} else {
-			ValidateListParam(param->listParam, isContinue);
-		}
+	case SCE_SAVEDATA_DIALOG_MODE_FIXED:
+		if (param->fixedParam == NULL ||
+		    ValidateTargetSlot(&param->fixedParam->targetSlot) != 0)
+			return SAVEDATA_DIALOG_ERROR_PARAM;
 		break;
 	case SCE_SAVEDATA_DIALOG_MODE_USER_MSG:
-		if (param->fixedParam != NULL) {
-			g_saveDataParamErrorCode = 14;
-		} else if (param->listParam != NULL) {
-			g_saveDataParamErrorCode = 17;
-		} else if (param->sysMsgParam != NULL) {
-			g_saveDataParamErrorCode = 31;
-		} else if (param->errorCodeParam != NULL) {
-			g_saveDataParamErrorCode = 36;
-		} else if (param->progBarParam != NULL) {
-			g_saveDataParamErrorCode = 40;
-		} else {
-			ValidateUserMessageParam(param->userMsgParam);
+		if (param->userMsgParam == NULL || param->userMsgParam->msg == NULL ||
+		    ValidateTargetSlot(&param->userMsgParam->targetSlot) != 0) {
+			if (g_saveDataParamErrorCode == 0)
+				g_saveDataParamErrorCode = 24;
+			return SAVEDATA_DIALOG_ERROR_PARAM;
 		}
 		break;
 	case SCE_SAVEDATA_DIALOG_MODE_SYSTEM_MSG:
-		if (param->fixedParam != NULL) {
-			g_saveDataParamErrorCode = 14;
-		} else if (param->listParam != NULL) {
-			g_saveDataParamErrorCode = 17;
-		} else if (param->userMsgParam != NULL) {
-			g_saveDataParamErrorCode = 25;
-		} else if (param->errorCodeParam != NULL) {
-			g_saveDataParamErrorCode = 36;
-		} else if (param->progBarParam != NULL) {
-			g_saveDataParamErrorCode = 40;
-		} else {
-			ValidateSystemMessageParam(param->sysMsgParam);
-		}
+		if (ValidateSystemMessageParam(param->sysMsgParam) != 0)
+			return SAVEDATA_DIALOG_ERROR_PARAM;
 		break;
 	case SCE_SAVEDATA_DIALOG_MODE_ERROR_CODE:
-		if (param->fixedParam != NULL) {
-			g_saveDataParamErrorCode = 14;
-		} else if (param->listParam != NULL) {
-			g_saveDataParamErrorCode = 17;
-		} else if (param->userMsgParam != NULL) {
-			g_saveDataParamErrorCode = 25;
-		} else if (param->sysMsgParam != NULL) {
-			g_saveDataParamErrorCode = 31;
-		} else if (param->progBarParam != NULL) {
-			g_saveDataParamErrorCode = 40;
-		} else {
-			ValidateErrorCodeParam(param->errorCodeParam);
+		if (param->errorCodeParam == NULL ||
+		    ValidateTargetSlot(&param->errorCodeParam->targetSlot) != 0) {
+			if (g_saveDataParamErrorCode == 0)
+				g_saveDataParamErrorCode = 36;
+			return SAVEDATA_DIALOG_ERROR_PARAM;
 		}
 		break;
 	case SCE_SAVEDATA_DIALOG_MODE_PROGRESS_BAR:
-		if (param->fixedParam != NULL) {
-			g_saveDataParamErrorCode = 14;
-		} else if (param->listParam != NULL) {
-			g_saveDataParamErrorCode = 17;
-		} else if (param->userMsgParam != NULL) {
-			g_saveDataParamErrorCode = 25;
-		} else if (param->sysMsgParam != NULL) {
-			g_saveDataParamErrorCode = 31;
-		} else if (param->errorCodeParam != NULL) {
-			g_saveDataParamErrorCode = 36;
-		} else {
-			ValidateProgressBarParam(param->progBarParam);
-		}
+		if (ValidateProgressBarParam(param->progBarParam) != 0)
+			return SAVEDATA_DIALOG_ERROR_PARAM;
 		break;
 	default:
-		g_saveDataParamErrorCode = 2;
-		break;
+		g_saveDataParamErrorCode = 3;
+		return SAVEDATA_DIALOG_ERROR_PARAM;
 	}
 
-	if (g_saveDataParamErrorCode == 0) {
-		if (param->dispType == SCE_SAVEDATA_DIALOG_TYPE_SAVE ||
-		    param->dispType == SCE_SAVEDATA_DIALOG_TYPE_LOAD ||
-		    param->dispType == SCE_SAVEDATA_DIALOG_TYPE_DELETE ||
-		    (param->dispType == SCE_SAVEDATA_DIALOG_TYPE_INVALID && isContinue)) {
-			if (ValidateSlotConfigParam(param->slotConfParam) == 0) {
-				if (param->flag != 0)
-					g_saveDataParamErrorCode = 4;
-				else if (!IsAllZeroBytes(param->reserved, sizeof(param->reserved)))
-					g_saveDataParamErrorCode = 5;
-			}
-		} else {
-			g_saveDataParamErrorCode = 3;
-		}
-	}
-
-	return (g_saveDataParamErrorCode != 0) ? SAVEDATA_DIALOG_ERROR_PARAM : sdkRet;
-}
-
-__attribute__((noinline))
-static SceInt32 ValidatePspSystemMessageParam(
-	const ScePspSaveDataDialogSystemMessageParam *sysMsg, bool allowEmptyDir)
-{
-	if (sysMsg == NULL) {
-		g_saveDataParamErrorCode = 30;
-		return -1;
-	}
-	if (sysMsg->sysMsgType < 1 || sysMsg->sysMsgType > 12) {
-		g_saveDataParamErrorCode = 32;
-		return -1;
-	}
-	if (sysMsg->value != 0 &&
-	    sysMsg->sysMsgType != SCE_SAVEDATA_DIALOG_SYSMSG_TYPE_NOSPACE &&
-	    sysMsg->sysMsgType != SCE_SAVEDATA_DIALOG_SYSMSG_TYPE_NOSPACE_CONTINUABLE) {
-		g_saveDataParamErrorCode = 33;
-		return -1;
-	}
-	if (ValidatePspDirNameString((const char *)sysMsg->targetDirName.data, allowEmptyDir) != 0) {
-		g_saveDataParamErrorCode = 6;
-		return -1;
-	}
-	if (!IsAllZeroBytes(sysMsg->reserved, sizeof(sysMsg->reserved))) {
-		g_saveDataParamErrorCode = 34;
-		return -1;
-	}
-	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
-}
-
-__attribute__((noinline))
-static SceInt32 ValidatePspProgressBarParam(const ScePspSaveDataDialogProgressBarParam *progBar)
-{
-	if (progBar == NULL) {
-		g_saveDataParamErrorCode = 39;
-		return -1;
-	}
-	if (progBar->barType != SCE_SAVEDATA_DIALOG_PROGRESSBAR_TYPE_PERCENTAGE) {
-		g_saveDataParamErrorCode = 41;
-		return -1;
-	}
-	if (progBar->sysMsgParam.sysMsgType == SCE_SAVEDATA_DIALOG_SYSMSG_TYPE_INVALID) {
-		if (progBar->msg == NULL) {
-			g_saveDataParamErrorCode = 43;
-			return -1;
-		}
-		SceSize len = 0;
-		SceInt32 lineBreaks = 0;
-		const char *cursor = (const char *)progBar->msg;
-		while (len < 256 && cursor[len] != '\0') {
-			if (cursor[len] == '\n' || cursor[len] == '\r')
-				++lineBreaks;
-			++len;
-		}
-		if (len == 256 || lineBreaks > 3) {
-			g_saveDataParamErrorCode = 45;
-			return -1;
-		}
-	} else {
-		if (progBar->sysMsgParam.sysMsgType != SCE_SAVEDATA_DIALOG_SYSMSG_TYPE_PROGRESS) {
-			g_saveDataParamErrorCode = 42;
-			return -1;
-		}
-		if (progBar->msg != NULL) {
-			g_saveDataParamErrorCode = 44;
-			return -1;
-		}
-		if (ValidatePspSystemMessageParam(&progBar->sysMsgParam, true) != 0)
-			return -1;
-	}
-	if (ValidatePspDirNameString((const char *)progBar->targetDirName.data, false) != 0) {
-		g_saveDataParamErrorCode = 6;
-		return -1;
-	}
-	if (!IsAllZeroBytes(progBar->reserved, sizeof(progBar->reserved))) {
-		g_saveDataParamErrorCode = 46;
-		return -1;
-	}
-	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
-}
-
-__attribute__((noinline))
-static SceInt32 ValidatePspErrorCodeParam(const ScePspSaveDataDialogErrorCodeParam *errParam)
-{
-	if (errParam == NULL) {
-		g_saveDataParamErrorCode = 35;
-		return -1;
-	}
-	if (errParam->errorCode == 0) {
-		g_saveDataParamErrorCode = 37;
-		return -1;
-	}
-	if (ValidatePspDirNameString((const char *)errParam->targetDirName.data, false) != 0) {
-		g_saveDataParamErrorCode = 6;
-		return -1;
-	}
-	if (!IsAllZeroBytes(errParam->reserved, sizeof(errParam->reserved))) {
-		g_saveDataParamErrorCode = 38;
-		return -1;
-	}
-	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
-}
-
-__attribute__((noinline))
-static SceInt32 ValidatePspUserMessageParam(const ScePspSaveDataDialogUserMessageParam *userMsg)
-{
-	if (userMsg == NULL) {
-		g_saveDataParamErrorCode = 24;
-		return -1;
-	}
-	if (userMsg->buttonType != SCE_SAVEDATA_DIALOG_BUTTON_TYPE_OK &&
-	    userMsg->buttonType != SCE_SAVEDATA_DIALOG_BUTTON_TYPE_YESNO &&
-	    userMsg->buttonType != SCE_SAVEDATA_DIALOG_BUTTON_TYPE_NONE) {
-		g_saveDataParamErrorCode = 26;
-		return -1;
-	}
-	if (userMsg->msg == NULL) {
-		g_saveDataParamErrorCode = 27;
-		return -1;
-	}
-	SceSize len = 0;
-	SceInt32 lineBreaks = 0;
-	const char *cursor = (const char *)userMsg->msg;
-	while (len < 256 && cursor[len] != '\0') {
-		if (cursor[len] == '\n' || cursor[len] == '\r')
-			++lineBreaks;
-		++len;
-	}
-	if (len == 256 || lineBreaks > 3) {
-		g_saveDataParamErrorCode = 28;
-		return -1;
-	}
-	if (ValidatePspDirNameString((const char *)userMsg->targetDirName.data, false) != 0) {
-		g_saveDataParamErrorCode = 6;
-		return -1;
-	}
-	if (!IsAllZeroBytes(userMsg->reserved, sizeof(userMsg->reserved))) {
-		g_saveDataParamErrorCode = 29;
-		return -1;
-	}
-	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
-}
-
-__attribute__((noinline))
-static SceInt32 ValidatePspListParam(const ScePspSaveDataDialogListParam *listParam,
-	SceBool isContinue)
-{
-	if (listParam == NULL) {
-		g_saveDataParamErrorCode = 16;
-		return -1;
-	}
-	if (listParam->targetDirNameList == NULL && !isContinue) {
-		g_saveDataParamErrorCode = 18;
-		return -1;
-	}
-	if (listParam->dirNameListSize > SCE_SAVEDATA_DIALOG_SLOTLIST_MAXSIZE) {
-		g_saveDataParamErrorCode = 19;
-		return -1;
-	}
-	if ((SceUInt32)listParam->focusPos > (SceUInt32)SCE_SAVEDATA_DIALOG_FOCUS_POS_ID) {
-		g_saveDataParamErrorCode = 20;
-		return -1;
-	}
-	if (ValidatePspDirNameString((const char *)listParam->focusDirName.data, true) != 0) {
-		g_saveDataParamErrorCode = 21;
-		return -1;
-	}
-	if (listParam->listTitle != NULL) {
-		SceSize len = 0;
-		SceInt32 lineBreaks = 0;
-		const char *cursor = (const char *)listParam->listTitle;
-		while (len < 128 && cursor[len] != '\0') {
-			if (cursor[len] == '\n' || cursor[len] == '\r')
-				++lineBreaks;
-			++len;
-		}
-		if (len == 128 || lineBreaks > 0) {
-			g_saveDataParamErrorCode = 22;
-			return -1;
-		}
-	}
-	if ((SceUInt32)listParam->itemStyle >= 2u) {
-		g_saveDataParamErrorCode = 53;
-		return -1;
-	}
-	if (!IsAllZeroBytes(listParam->reserved, sizeof(listParam->reserved))) {
-		g_saveDataParamErrorCode = 23;
-		return -1;
-	}
-	return (g_saveDataParamErrorCode != 0) ? -1 : 0;
+	return SCE_OK;
 }
 
 SceInt32 ValidatePspSaveDataParam(const ScePspSaveDataDialogParam *param, SceBool isContinue)
 {
+	(void)isContinue;
 	g_saveDataParamErrorCode = 0;
-	SceInt32 sdkRet = SaveDataCheckSdkVersion(param->sdkVersion);
-	if (sdkRet < 0) {
-		if (sdkRet == (-2146432094))
-			g_saveDataParamErrorCode = 1;
-		return (g_saveDataParamErrorCode != 0) ? SAVEDATA_DIALOG_ERROR_PARAM : sdkRet;
+	if (param == NULL) {
+		g_saveDataParamErrorCode = 1;
+		return SAVEDATA_DIALOG_ERROR_PARAM;
 	}
-
+	if (param->mode < SCE_SAVEDATA_DIALOG_MODE_LIST ||
+	    param->mode > SCE_SAVEDATA_DIALOG_MODE_PROGRESS_BAR) {
+		g_saveDataParamErrorCode = 3;
+		return SAVEDATA_DIALOG_ERROR_PARAM;
+	}
 	switch (param->mode) {
-	case SCE_SAVEDATA_DIALOG_MODE_FIXED:
-		if (param->listParam != NULL) {
-			g_saveDataParamErrorCode = 17;
-		} else if (param->userMsgParam != NULL) {
-			g_saveDataParamErrorCode = 25;
-		} else if (param->sysMsgParam != NULL) {
-			g_saveDataParamErrorCode = 31;
-		} else if (param->errorCodeParam != NULL) {
-			g_saveDataParamErrorCode = 36;
-		} else if (param->progBarParam != NULL) {
-			g_saveDataParamErrorCode = 40;
-		} else if (param->fixedParam == NULL) {
-			g_saveDataParamErrorCode = 13;
-		} else if (ValidatePspDirNameString(
-			(const char *)param->fixedParam->targetDirName.data, false) != 0) {
-			g_saveDataParamErrorCode = 6;
-		} else if (!IsAllZeroBytes(param->fixedParam->reserved,
-					   sizeof(param->fixedParam->reserved))) {
-			g_saveDataParamErrorCode = 15;
+	case SCE_SAVEDATA_DIALOG_MODE_LIST:
+		if (param->listParam == NULL || param->listParam->targetDirNameList == NULL ||
+		    param->listParam->dirNameListSize == 0) {
+			g_saveDataParamErrorCode = 14;
+			return SAVEDATA_DIALOG_ERROR_PARAM;
+		}
+		for (SceUInt32 idx = 0; idx < param->listParam->dirNameListSize; ++idx) {
+			if (ValidatePspDirNameString(
+				(const char *)param->listParam->targetDirNameList[idx].data, false) != 0) {
+				g_saveDataParamErrorCode = 16;
+				return SAVEDATA_DIALOG_ERROR_PARAM;
+			}
 		}
 		break;
-	case SCE_SAVEDATA_DIALOG_MODE_LIST:
-		if (param->fixedParam != NULL) {
-			g_saveDataParamErrorCode = 14;
-		} else if (param->userMsgParam != NULL) {
-			g_saveDataParamErrorCode = 25;
-		} else if (param->sysMsgParam != NULL) {
-			g_saveDataParamErrorCode = 31;
-		} else if (param->errorCodeParam != NULL) {
-			g_saveDataParamErrorCode = 36;
-		} else if (param->progBarParam != NULL) {
-			g_saveDataParamErrorCode = 40;
-		} else {
-			ValidatePspListParam(param->listParam, isContinue);
+	case SCE_SAVEDATA_DIALOG_MODE_FIXED:
+		if (param->fixedParam == NULL ||
+		    ValidatePspDirNameString(
+			(const char *)param->fixedParam->targetDirName.data, true) != 0) {
+			g_saveDataParamErrorCode = 20;
+			return SAVEDATA_DIALOG_ERROR_PARAM;
 		}
 		break;
 	case SCE_SAVEDATA_DIALOG_MODE_USER_MSG:
-		if (param->fixedParam != NULL) {
-			g_saveDataParamErrorCode = 14;
-		} else if (param->listParam != NULL) {
-			g_saveDataParamErrorCode = 17;
-		} else if (param->sysMsgParam != NULL) {
-			g_saveDataParamErrorCode = 31;
-		} else if (param->errorCodeParam != NULL) {
-			g_saveDataParamErrorCode = 36;
-		} else if (param->progBarParam != NULL) {
-			g_saveDataParamErrorCode = 40;
-		} else {
-			ValidatePspUserMessageParam(param->userMsgParam);
+		if (param->userMsgParam == NULL || param->userMsgParam->msg == NULL) {
+			g_saveDataParamErrorCode = 24;
+			return SAVEDATA_DIALOG_ERROR_PARAM;
 		}
 		break;
 	case SCE_SAVEDATA_DIALOG_MODE_SYSTEM_MSG:
-		if (param->fixedParam != NULL) {
-			g_saveDataParamErrorCode = 14;
-		} else if (param->listParam != NULL) {
-			g_saveDataParamErrorCode = 17;
-		} else if (param->userMsgParam != NULL) {
-			g_saveDataParamErrorCode = 25;
-		} else if (param->errorCodeParam != NULL) {
-			g_saveDataParamErrorCode = 36;
-		} else if (param->progBarParam != NULL) {
-			g_saveDataParamErrorCode = 40;
-		} else {
-			ValidatePspSystemMessageParam(param->sysMsgParam, false);
+		if (param->sysMsgParam == NULL ||
+		    param->sysMsgParam->sysMsgType < 1 || param->sysMsgParam->sysMsgType > 12) {
+			g_saveDataParamErrorCode = 32;
+			return SAVEDATA_DIALOG_ERROR_PARAM;
 		}
 		break;
 	case SCE_SAVEDATA_DIALOG_MODE_ERROR_CODE:
-		if (param->fixedParam != NULL) {
-			g_saveDataParamErrorCode = 14;
-		} else if (param->listParam != NULL) {
-			g_saveDataParamErrorCode = 17;
-		} else if (param->userMsgParam != NULL) {
-			g_saveDataParamErrorCode = 25;
-		} else if (param->sysMsgParam != NULL) {
-			g_saveDataParamErrorCode = 31;
-		} else if (param->progBarParam != NULL) {
-			g_saveDataParamErrorCode = 40;
-		} else {
-			ValidatePspErrorCodeParam(param->errorCodeParam);
+		if (param->errorCodeParam == NULL) {
+			g_saveDataParamErrorCode = 36;
+			return SAVEDATA_DIALOG_ERROR_PARAM;
 		}
 		break;
 	case SCE_SAVEDATA_DIALOG_MODE_PROGRESS_BAR:
-		if (param->fixedParam != NULL) {
-			g_saveDataParamErrorCode = 14;
-		} else if (param->listParam != NULL) {
-			g_saveDataParamErrorCode = 17;
-		} else if (param->userMsgParam != NULL) {
-			g_saveDataParamErrorCode = 25;
-		} else if (param->sysMsgParam != NULL) {
-			g_saveDataParamErrorCode = 31;
-		} else if (param->errorCodeParam != NULL) {
-			g_saveDataParamErrorCode = 36;
-		} else {
-			ValidatePspProgressBarParam(param->progBarParam);
+		if (param->progBarParam == NULL ||
+		    param->progBarParam->barType != SCE_SAVEDATA_DIALOG_PROGRESSBAR_TYPE_PERCENTAGE) {
+			g_saveDataParamErrorCode = 41;
+			return SAVEDATA_DIALOG_ERROR_PARAM;
 		}
 		break;
 	default:
-		g_saveDataParamErrorCode = 2;
-		break;
+		return SAVEDATA_DIALOG_ERROR_PARAM;
 	}
-
-	if (g_saveDataParamErrorCode == 0) {
-		if (param->dispType == SCE_PSP_SAVEDATA_DIALOG_TYPE_LOAD ||
-		    (param->dispType == SCE_PSP_SAVEDATA_DIALOG_TYPE_INVALID && isContinue)) {
-			if (param->flag != 0)
-				g_saveDataParamErrorCode = 4;
-			else if (!IsAllZeroBytes(param->reserved, sizeof(param->reserved)))
-				g_saveDataParamErrorCode = 5;
-		} else {
-			g_saveDataParamErrorCode = 3;
-		}
-	}
-
-	return (g_saveDataParamErrorCode != 0) ? SAVEDATA_DIALOG_ERROR_PARAM : sdkRet;
+	return SCE_OK;
 }
 
 SceInt32 ValidateSaveDataFinishParam(const SceSaveDataDialogFinishParam *finishParam)
 {
 	g_saveDataParamErrorCode = 0;
-	if (finishParam == NULL || finishParam->flag != 0) {
-		g_saveDataParamErrorCode = 51;
+	if (finishParam == NULL) {
+		g_saveDataParamErrorCode = 60;
+		return -1;
+	}
+	if ((SceUInt32)finishParam->flag >= 2u) {
+		g_saveDataParamErrorCode = 61;
 		return -1;
 	}
 	if (!IsAllZeroBytes(finishParam->reserved, sizeof(finishParam->reserved))) {
-		g_saveDataParamErrorCode = 52;
+		g_saveDataParamErrorCode = 62;
 		return -1;
 	}
 	return 0;

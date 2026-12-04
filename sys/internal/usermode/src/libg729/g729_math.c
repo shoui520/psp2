@@ -70,7 +70,7 @@ float g729Acosf(float value)
 	return res;
 }
 
-static __attribute__((noinline)) float g729Lnf(float value)
+static float g729Lnf(float value)
 {
 	if (value <= 0.0f)
 		return -80.0f;

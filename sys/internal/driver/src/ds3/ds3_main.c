@@ -2287,74 +2287,6 @@ checkTimeouts:
 #undef DS3_WRITE_LED_PATTERN
 #undef DS3_READ_LED_PATTERN
 
-static inline __attribute__((always_inline)) void ds3BtQueueFeatureRequest(
-	Ds3Device *device, unsigned int reportId, unsigned int reportLength)
-{
-	unsigned int interruptState;
-	unsigned int requestIndex;
-	SceBtHidRequest *request;
-
-	interruptState = sceKernelSpinlockLowLockCpuSuspendIntr(&ds3State.lock);
-	requestIndex = device->outputIndex;
-	if (device->outputPending <= 1) {
-		device->outputPending++;
-		requestIndex = (requestIndex + 1) & 1;
-		device->outputIndex = requestIndex;
-	}
-	sceKernelSpinlockLowUnlockCpuResumeIntr(&ds3State.lock, interruptState);
-	request = device->outputRequests[requestIndex];
-	request->type = 2;
-	request->reportId = reportId;
-	request->length = reportLength;
-	request->argument = 0;
-	if (device->outputPending == 1)
-		SceBtForDriver_F9DCEC77(device->deviceAddress,
-			device->deviceAddress >> 32, request);
-}
-
-static inline __attribute__((always_inline)) void ds3BtQueueInputRequest(uint64_t address)
-{
-	Ds3Device *device = NULL;
-	SceBtHidRequest *request;
-	unsigned int interruptState;
-	unsigned int requestIndex;
-	int index;
-
-	for (index = 0; index < 8; index++) {
-		device = &ds3State.devices[index];
-		if (device->deviceAddress == address && device->transport == 3)
-			break;
-	}
-	if (index == 8)
-		return;
-	interruptState = sceKernelSpinlockLowLockCpuSuspendIntr(&ds3State.lock);
-	requestIndex = device->inputIndex ^ 1;
-	device->inputIndex = requestIndex;
-	sceKernelSpinlockLowUnlockCpuResumeIntr(&ds3State.lock, interruptState);
-	request = device->inputRequests[requestIndex];
-	request->type = 0;
-	request->reportId = 0;
-	request->argument = 0;
-	request->length = 80;
-	SceBtForDriver_F9DCEC77(device->deviceAddress,
-		device->deviceAddress >> 32, request);
-}
-
-static inline __attribute__((always_inline)) void ds3BtSendDs3StageRequest(Ds3Device *device)
-{
-	switch (device->setupStage) {
-	case 0: ds3BtQueueFeatureRequest(device, 1, 50); break;
-	case 1: ds3BtQueueFeatureRequest(device, 0xf2, 18); break;
-	case 2: ds3BluetoothSendControl(device, 0xa0); break;
-	case 3:
-	case 5: ds3BtQueueFeatureRequest(device, 0xef, 48); break;
-	case 4: ds3BluetoothSendControl(device, 0xb0); break;
-	case 6: ds3BtQueueFeatureRequest(device, 0xf8, 6); break;
-	case 8: ds3BtQueueFeatureRequest(device, 0xf7, 12); break;
-	default: break;
-	}
-}
-
 int _sceDs3BtCb(int notifyId, int notifyCount, int notifyArg, void *userData)
 {
 	SceBtEvent events[2];
@@ -2366,6 +2298,7 @@ int _sceDs3BtCb(int notifyId, int notifyCount, int notifyArg, void *userData)
 	uint64_t address;
 	unsigned int interruptState;
 	unsigned int requestIndex;
+	unsigned int reportId, reportLength;
 	int result, count, eventIndex, index, item;
 
 	result = lockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
@@ -2373,371 +2306,612 @@ int _sceDs3BtCb(int notifyId, int notifyCount, int notifyArg, void *userData)
 	if (result < 0)
 		SCE_DBG_ASSERT_FAIL(745);
 #endif
+readEvents:
 	do {
-		do {
-			count = SceBtForDriver_5ABB9A9D(events, 2);
-		} while (count == SCE_BT_ERROR_CB_OVERFLOW);
-		if (count <= 0)
-			break;
-		for (eventIndex = 0; eventIndex < count; eventIndex++) {
-			SceBtEvent *event = &events[eventIndex];
+		count = SceBtForDriver_5ABB9A9D(events, 2);
+	} while (count == SCE_BT_ERROR_CB_OVERFLOW);
+	if (count <= 0)
+		goto unlock;
+	for (eventIndex = 0; eventIndex < count; eventIndex++) {
+		SceBtEvent *event = &events[eventIndex];
 
+		address = event->mac0 | ((uint64_t)event->mac1 << 32);
+		switch (event->id) {
+		case 5:
+			result = lockFastMutex(
+				(SceKernelFastMutex *)&ds3State.registrationMutex);
+			if (result < 0)
+				goto rejectConnection;
+			memset(&registeredInfo, 0, sizeof(registeredInfo));
+			if (SceBtForDriver_F86D25E2(address, &registeredInfo, 1) < 0 ||
+				registeredInfo.vid != 0x054c ||
+				(registeredInfo.pid != 0x0268 && registeredInfo.pid != 0x042f &&
+				 registeredInfo.pid != 0x05c4)) {
+				result = -101;
+				goto unlockRegistration;
+			}
+			if (ds3State.singleControllerMode != 0) {
+				if (ds3State.activeDeviceCount != 0 ||
+					ds3State.bluetoothDeviceCount > 3) {
+					result = -1;
+					goto unlockRegistration;
+				}
+			} else {
+				if (ds3State.activeDeviceCount > 3) {
+					result = -100;
+					goto unlockRegistration;
+				}
+				if (ds3State.bluetoothDeviceCount > 3) {
+					result = -1;
+					goto unlockRegistration;
+				}
+			}
+			if (ds3State.devices[0].deviceAddress == 0 &&
+				ds3State.devices[0].usbDeviceId == DS3_USB_DEVICE_UNUSED)
+				index = 0;
+			else if (ds3State.devices[1].deviceAddress == 0 &&
+				ds3State.devices[1].usbDeviceId == DS3_USB_DEVICE_UNUSED)
+				index = 1;
+			else if (ds3State.devices[2].deviceAddress == 0 &&
+				ds3State.devices[2].usbDeviceId == DS3_USB_DEVICE_UNUSED)
+				index = 2;
+			else if (ds3State.devices[3].deviceAddress == 0 &&
+				ds3State.devices[3].usbDeviceId == DS3_USB_DEVICE_UNUSED)
+				index = 3;
+			else if (ds3State.devices[4].deviceAddress == 0 &&
+				ds3State.devices[4].usbDeviceId == DS3_USB_DEVICE_UNUSED)
+				index = 4;
+			else if (ds3State.devices[5].deviceAddress == 0 &&
+				ds3State.devices[5].usbDeviceId == DS3_USB_DEVICE_UNUSED)
+				index = 5;
+			else if (ds3State.devices[6].deviceAddress == 0 &&
+				ds3State.devices[6].usbDeviceId == DS3_USB_DEVICE_UNUSED)
+				index = 6;
+			else if (ds3State.devices[7].deviceAddress == 0 &&
+				ds3State.devices[7].usbDeviceId == DS3_USB_DEVICE_UNUSED)
+				index = 7;
+			else {
+				result = -100;
+				goto unlockRegistration;
+			}
+			device = &ds3State.devices[index];
+			memset(device, 0, sizeof(*device));
+			ds3AllocateBluetoothRequests(device);
+			device->deviceAddress = address;
+			device->port = index;
+			device->transport = 3;
+			device->idProduct = registeredInfo.pid;
+			ds3State.bluetoothDeviceCount++;
+			ds3State.activeDeviceCount++;
+			sceKernelUnlockFastMutex(
+				(SceKernelFastMutex *)&ds3State.registrationMutex);
 			address = event->mac0 | ((uint64_t)event->mac1 << 32);
-			switch (event->id) {
-			case 5: {
-				int accepted = 0;
-
-				result = lockFastMutex(
-					(SceKernelFastMutex *)&ds3State.registrationMutex);
-				if (result >= 0) {
-					do {
-						memset(&registeredInfo, 0, sizeof(registeredInfo));
-						if (SceBtForDriver_F86D25E2(address, &registeredInfo, 1) < 0 ||
-							registeredInfo.vid != 0x054c ||
-							(registeredInfo.pid != 0x0268 && registeredInfo.pid != 0x042f &&
-							 registeredInfo.pid != 0x05c4)) {
-							result = -101;
-							break;
-						}
-						if (ds3State.singleControllerMode != 0) {
-							if (ds3State.activeDeviceCount != 0 ||
-								ds3State.bluetoothDeviceCount > 3) {
-								result = -1;
-								break;
-							}
-						} else {
-							if (ds3State.activeDeviceCount > 3) {
-								result = -100;
-								break;
-							}
-							if (ds3State.bluetoothDeviceCount > 3) {
-								result = -1;
-								break;
-							}
-						}
-						if (ds3State.devices[0].deviceAddress == 0 &&
-							ds3State.devices[0].usbDeviceId == DS3_USB_DEVICE_UNUSED)
-							index = 0;
-						else if (ds3State.devices[1].deviceAddress == 0 &&
-							ds3State.devices[1].usbDeviceId == DS3_USB_DEVICE_UNUSED)
-							index = 1;
-						else if (ds3State.devices[2].deviceAddress == 0 &&
-							ds3State.devices[2].usbDeviceId == DS3_USB_DEVICE_UNUSED)
-							index = 2;
-						else if (ds3State.devices[3].deviceAddress == 0 &&
-							ds3State.devices[3].usbDeviceId == DS3_USB_DEVICE_UNUSED)
-							index = 3;
-						else if (ds3State.devices[4].deviceAddress == 0 &&
-							ds3State.devices[4].usbDeviceId == DS3_USB_DEVICE_UNUSED)
-							index = 4;
-						else if (ds3State.devices[5].deviceAddress == 0 &&
-							ds3State.devices[5].usbDeviceId == DS3_USB_DEVICE_UNUSED)
-							index = 5;
-						else if (ds3State.devices[6].deviceAddress == 0 &&
-							ds3State.devices[6].usbDeviceId == DS3_USB_DEVICE_UNUSED)
-							index = 6;
-						else if (ds3State.devices[7].deviceAddress == 0 &&
-							ds3State.devices[7].usbDeviceId == DS3_USB_DEVICE_UNUSED)
-							index = 7;
-						else {
-							result = -100;
-							break;
-						}
-						device = &ds3State.devices[index];
-						memset(device, 0, sizeof(*device));
-						ds3AllocateBluetoothRequests(device);
-						device->deviceAddress = address;
-						device->port = index;
-						device->transport = 3;
-						device->idProduct = registeredInfo.pid;
-						ds3State.bluetoothDeviceCount++;
-						ds3State.activeDeviceCount++;
-						accepted = 1;
-					} while (0);
-					sceKernelUnlockFastMutex(
-						(SceKernelFastMutex *)&ds3State.registrationMutex);
-				}
-				if (!accepted) {
-					if (result != -101) {
-						if (result == -100)
-							SceCtrlForDriver_6E183B9B(SCE_CTRL_ERROR_MAX_CONTROLLERS);
-						SceBtForDriver_50710281(event->mac0, event->mac1);
-					}
+			for (index = 0; index < 8; index++) {
+				device = &ds3State.devices[index];
+				if (device->deviceAddress == address && device->transport == 3)
 					break;
-				}
+			}
+			result = 0;
+			if (index == 8)
+				break;
+			device->bluetoothState = 1;
+			if (device->idProduct == 0x0268) {
+				device->setupStage = 0;
+				reportId = 1;
+				reportLength = 50;
+				goto featureRequest;
+			}
+			if (device->idProduct == 0x05c4) {
+				if (ds3State.ds4UsbEnabled != 0)
+					SceBtForDriver_50710281(address, address >> 32);
+				device->setupStage = 0;
+				reportId = 6;
+				reportLength = 53;
+				goto featureRequest;
+			}
+			break;
+unlockRegistration:
+			sceKernelUnlockFastMutex(
+				(SceKernelFastMutex *)&ds3State.registrationMutex);
+rejectConnection:
+			if (result != -101) {
+				if (result == -100)
+					SceCtrlForDriver_6E183B9B(SCE_CTRL_ERROR_MAX_CONTROLLERS);
+				SceBtForDriver_50710281(event->mac0, event->mac1);
+			}
+			break;
+		case 6:
+			for (index = 0; index < 8; index++) {
+				device = &ds3State.devices[index];
+				if (device->deviceAddress == address &&
+					(unsigned int)device->transport - 3 <= 1)
+					break;
+			}
+			if (index == 8)
+				break;
+			if (device->idProduct == 0x0268) {
+				ds3FreeBluetoothDevice(address);
 				address = event->mac0 | ((uint64_t)event->mac1 << 32);
-				for (index = 0; index < 8; index++) {
-					device = &ds3State.devices[index];
-					if (device->deviceAddress == address && device->transport == 3)
-						break;
-				}
-				result = 0;
-				if (index == 8)
+				if (address != ds3State.devices[0].deviceAddress &&
+					address != ds3State.devices[1].deviceAddress &&
+					address != ds3State.devices[2].deviceAddress &&
+					address != ds3State.devices[3].deviceAddress &&
+					address != ds3State.devices[4].deviceAddress &&
+					address != ds3State.devices[5].deviceAddress &&
+					address != ds3State.devices[6].deviceAddress &&
+					address != ds3State.devices[7].deviceAddress)
+					ds3RemoveTrackedAddress(address);
+			} else if (device->idProduct == 0x05c4) {
+				ds3RemoveTrackedAddress(address);
+				address = event->mac0 | ((uint64_t)event->mac1 << 32);
+				ds3FreeBluetoothDevice(address);
+			}
+			break;
+		case 10:
+			for (index = 0; index < 8; index++) {
+				device = &ds3State.devices[index];
+				if (device->deviceAddress == address && device->transport == 3)
 					break;
-				device->bluetoothState = 1;
-				if (device->idProduct == 0x0268) {
-					device->setupStage = 0;
-					ds3BtQueueFeatureRequest(device, 1, 50);
-				} else if (device->idProduct == 0x05c4) {
-					if (ds3State.ds4UsbEnabled != 0)
-						SceBtForDriver_50710281(address, address >> 32);
-					device->setupStage = 0;
-					ds3BtQueueFeatureRequest(device, 6, 53);
+			}
+			if (index == 8)
+				break;
+			if (device->inputReady == 0) {
+				device->inputReady = 1;
+				device->bluetoothState = 2;
+				device->lastActivityTime = sceKernelGetSystemTimeWide();
+				if (device->idProduct == 0x0268)
+					result = ds3AssignPort(device->deviceAddress, &device->port, 1);
+				else if (device->idProduct == 0x05c4)
+					result = ds3AssignPort(device->deviceAddress, &device->port, 2);
+				if (result < 0)
+					device->port = -1;
+				else {
+					ds3SignalPortChange();
+					sceKernelPowerTick(0);
 				}
+			}
+			address = event->mac0 | ((uint64_t)event->mac1 << 32);
+			goto inputRequest;
+		case 11:
+		case 12:
+			for (index = 0; index < 8; index++) {
+				device = &ds3State.devices[index];
+				if (device->deviceAddress == address && device->transport == 3)
+					break;
+			}
+			if (index == 8 || device->outputPending == 0)
+				break;
+			device->outputPending--;
+			if (device->outputPending != 0) {
+				result = SceBtForDriver_F9DCEC77(device->deviceAddress,
+					device->deviceAddress >> 32,
+					device->outputRequests[device->outputIndex]);
 				break;
 			}
-			case 6:
-				for (index = 0; index < 8; index++) {
-					device = &ds3State.devices[index];
-					if (device->deviceAddress == address &&
-						(unsigned int)device->transport - 3 <= 1)
-						break;
-				}
-				if (index == 8)
-					break;
-				if (device->idProduct == 0x0268) {
-					ds3FreeBluetoothDevice(address);
-					address = event->mac0 | ((uint64_t)event->mac1 << 32);
-					if (address != ds3State.devices[0].deviceAddress &&
-						address != ds3State.devices[1].deviceAddress &&
-						address != ds3State.devices[2].deviceAddress &&
-						address != ds3State.devices[3].deviceAddress &&
-						address != ds3State.devices[4].deviceAddress &&
-						address != ds3State.devices[5].deviceAddress &&
-						address != ds3State.devices[6].deviceAddress &&
-						address != ds3State.devices[7].deviceAddress)
-						ds3RemoveTrackedAddress(address);
-				} else if (device->idProduct == 0x05c4) {
-					ds3RemoveTrackedAddress(address);
-					address = event->mac0 | ((uint64_t)event->mac1 << 32);
-					ds3FreeBluetoothDevice(address);
-				}
-				break;
-			case 10:
-				for (index = 0; index < 8; index++) {
-					device = &ds3State.devices[index];
-					if (device->deviceAddress == address && device->transport == 3)
-						break;
-				}
-				if (index == 8)
-					break;
-				if (device->inputReady == 0) {
-					device->inputReady = 1;
-					device->bluetoothState = 2;
-					device->lastActivityTime = sceKernelGetSystemTimeWide();
-					if (device->idProduct == 0x0268)
-						result = ds3AssignPort(device->deviceAddress, &device->port, 1);
-					else if (device->idProduct == 0x05c4)
-						result = ds3AssignPort(device->deviceAddress, &device->port, 2);
-					if (result < 0)
-						device->port = -1;
-					else {
-						ds3SignalPortChange();
-						sceKernelPowerTick(0);
-					}
-				}
-				address = event->mac0 | ((uint64_t)event->mac1 << 32);
-				ds3BtQueueInputRequest(address);
-				break;
-			case 11:
-			case 12:
-				for (index = 0; index < 8; index++) {
-					device = &ds3State.devices[index];
-					if (device->deviceAddress == address && device->transport == 3)
-						break;
-				}
-				if (index == 8 || device->outputPending == 0)
-					break;
-				device->outputPending--;
-				if (device->outputPending != 0) {
-					result = SceBtForDriver_F9DCEC77(device->deviceAddress,
-						device->deviceAddress >> 32,
-						device->outputRequests[device->outputIndex]);
-					break;
-				}
-				if (device->idProduct == 0x0268) {
-					if (event->status == 1) {
-						device->setupRetries++;
-						ds3BtSendDs3StageRequest(device);
-						break;
-					}
-					switch (device->setupStage) {
-					case 0:
-						report = device->outputRequests[device->outputIndex]->buffer;
-						for (item = 0; item < report[37]; item++) {
-							if ((unsigned int)report[38 + item] - 6 <= 1)
-								device->auxiliaryMotorReport = report[38 + item];
-						}
-						device->setupStage = 1;
-						ds3BtQueueFeatureRequest(device, 0xf2, 18);
-						break;
-					case 1:
-						device->setupStage = 2;
-						ds3BluetoothSendControl(device, 0xa0);
-						break;
-					case 2:
-						device->setupStage = 3;
-						ds3BtQueueFeatureRequest(device, 0xef, 48);
-						break;
-					case 3:
-						report = device->outputRequests[device->outputIndex]->buffer;
-						device->ds3Calibration[0] = (report[17] << 8) | report[18];
-						device->ds3Calibration[1] = (report[19] << 8) | report[20];
-						device->ds3Calibration[3] = (report[21] << 8) | report[22];
-						device->ds3Calibration[4] = (report[23] << 8) | report[24];
-						device->ds3Calibration[6] = (report[25] << 8) | report[26];
-						device->ds3Calibration[7] = (report[27] << 8) | report[28];
-						device->ds3Calibration[8] = (report[29] << 8) | report[30];
-						device->auxiliaryMotorLevel = report[32];
-						device->setupStage = 4;
-						ds3BluetoothSendControl(device, 0xb0);
-						break;
-					case 4:
-						device->setupStage = 5;
-						ds3BtQueueFeatureRequest(device, 0xef, 48);
-						break;
-					case 5:
-						report = device->outputRequests[device->outputIndex]->buffer;
-						device->ds3Calibration[2] = (report[17] << 8) | report[18];
-						device->ds3Calibration[5] = (report[19] << 8) | report[20];
-						device->setupStage = 6;
-						ds3BtQueueFeatureRequest(device, 0xf8, 6);
-						break;
-					case 6:
-						report = device->outputRequests[device->outputIndex]->buffer;
-						device->deviceSubtype = report[1];
-						device->deviceType = report[2];
-						if ((unsigned int)device->deviceType - 1 <= 1) {
-							SceBtForDriver_50710281(device->deviceAddress,
-								device->deviceAddress >> 32);
-							device->setupStage = 0;
-							break;
-						}
-						device->setupStage = 7;
-						interruptState = sceKernelSpinlockLowLockCpuSuspendIntr(&ds3State.lock);
-						requestIndex = device->outputIndex;
-						if (device->outputPending <= 1) {
-							device->outputPending++;
-							requestIndex = (requestIndex + 1) & 1;
-							device->outputIndex = requestIndex;
-						}
-						sceKernelSpinlockLowUnlockCpuResumeIntr(&ds3State.lock, interruptState);
-						request = device->outputRequests[requestIndex];
-						report = request->buffer;
-						report[0] = 1;
-						report[1] = 0;
-						report[3] = 0;
-						if (device->auxiliaryMotorReport == 6) {
-							report[4] = 255;
-							report[5] = device->auxiliaryMotorLevel;
-						} else if (device->auxiliaryMotorReport == 7) {
-							report[6] = 255;
-							report[7] = device->auxiliaryMotorLevel;
-						}
-						report[27] = report[22] = 39;
-						report[28] = report[23] = 16;
-						report[29] = report[30] = 0;
-						report[26] = report[21] = 255;
-						report[17] = report[12] = 39;
-						report[18] = report[13] = 16;
-						report[24] = report[25] = 0;
-						report[19] = report[20] = 0;
-						report[14] = report[15] = 0;
-						report[10] = 30;
-						report[16] = report[11] = 255;
-						device->ledState.mask = 30;
-						for (item = 0; item < 4; item++) {
-							int position = 26 - item * 5;
-
-							device->ledState.patterns[item].period = report[position];
-							device->ledState.patterns[item].duration =
-								(report[position + 1] << 8) | report[position + 2];
-							device->ledState.patterns[item].offTime = report[position + 3];
-							device->ledState.patterns[item].onTime = report[position + 4];
-						}
-						device->actuatorState.smallMotor = report[3];
-						if (device->auxiliaryMotorReport == 6)
-							device->actuatorState.auxiliaryMotor = report[5];
-						else {
-							device->actuatorState.largeMotor = report[5];
-							if (device->auxiliaryMotorReport == 7)
-								device->actuatorState.auxiliaryMotor = report[7];
-						}
-						request->type = 1;
-						request->reportId = 0;
-						request->argument = 0;
-						request->length = 49;
-						SceBtForDriver_F9DCEC77(device->deviceAddress,
-							device->deviceAddress >> 32, request);
-						break;
-					case 7:
-						device->setupStage = 8;
-						ds3BtQueueFeatureRequest(device, 0xf7, 12);
-						break;
-					case 8:
-						report = device->outputRequests[device->outputIndex]->buffer;
-						device->connectionStatus = report[1];
-						device->batteryInfo = report[7];
-						device->setupStage = 31;
-						ds3BluetoothEnableReports(device);
-						break;
-					case 31:
-						device->setupStage = 32;
-						ds3BtQueueInputRequest(device->deviceAddress);
-						break;
-					}
-					break;
-				}
-				if (device->idProduct != 0x05c4)
-					break;
+			if (device->idProduct == 0x0268) {
 				if (event->status == 1) {
 					device->setupRetries++;
-					if (device->setupRetries > 10)
-						break;
-					if (device->setupStage == 0) {
-						ds3BtQueueFeatureRequest(device, 6, 53);
+					goto retryDs3;
+				}
+				switch (device->setupStage) {
+				case 0:
+					report = device->outputRequests[device->outputIndex]->buffer;
+					for (item = 0; item < report[37]; item++) {
+						if ((unsigned int)report[38 + item] - 6 <= 1)
+							device->auxiliaryMotorReport = report[38 + item];
+					}
+					device->setupStage = 1;
+					goto retryDs3;
+				case 1:
+					device->setupStage = 2;
+					ds3BluetoothSendControl(device, 0xa0);
+					break;
+				case 2:
+					device->setupStage = 3;
+					goto retryDs3;
+				case 3:
+					report = device->outputRequests[device->outputIndex]->buffer;
+					device->ds3Calibration[0] = (report[17] << 8) | report[18];
+					device->ds3Calibration[1] = (report[19] << 8) | report[20];
+					device->ds3Calibration[3] = (report[21] << 8) | report[22];
+					device->ds3Calibration[4] = (report[23] << 8) | report[24];
+					device->ds3Calibration[6] = (report[25] << 8) | report[26];
+					device->ds3Calibration[7] = (report[27] << 8) | report[28];
+					device->ds3Calibration[8] = (report[29] << 8) | report[30];
+					device->auxiliaryMotorLevel = report[32];
+					device->setupStage = 4;
+					ds3BluetoothSendControl(device, 0xb0);
+					break;
+				case 4:
+					device->setupStage = 5;
+					goto retryDs3;
+				case 5:
+					report = device->outputRequests[device->outputIndex]->buffer;
+					device->ds3Calibration[2] = (report[17] << 8) | report[18];
+					device->ds3Calibration[5] = (report[19] << 8) | report[20];
+					device->setupStage = 6;
+					goto retryDs3;
+				case 6:
+					report = device->outputRequests[device->outputIndex]->buffer;
+					device->deviceSubtype = report[1];
+					device->deviceType = report[2];
+					if ((unsigned int)device->deviceType - 1 <= 1) {
+						SceBtForDriver_50710281(device->deviceAddress,
+							device->deviceAddress >> 32);
+						device->setupStage = 0;
 						break;
 					}
-					if (device->setupStage != 1)
-						break;
-				} else if (device->setupStage == 0) {
-					report = device->outputRequests[device->outputIndex]->buffer;
-					memcpy(firmwareInfo, report + 1, sizeof(firmwareInfo));
-					device->setupStage = 1;
-				} else if (device->setupStage == 1) {
-					memset(device->ds4Calibration, 0, sizeof(device->ds4Calibration));
-					report = device->outputRequests[device->outputIndex]->buffer;
-					for (item = 0; item < 12; item++)
-						device->ds4Calibration[item] =
-							report[1 + item * 2] | (report[2 + item * 2] << 8);
-					device->ds4Calibration[12] = report[27] | (report[28] << 8);
-					device->ds4Calibration[13] = report[31] | (report[32] << 8);
-					device->ds4Calibration[14] = report[25] | (report[26] << 8);
-					device->ds4Calibration[15] = report[29] | (report[30] << 8);
-					device->ds4Calibration[16] = report[33] | (report[34] << 8);
-					device->ds4Calibration[17] = report[35] | (report[36] << 8);
-					device->setupStage = 2;
-					ds3BtQueueInputRequest(device->deviceAddress);
+					device->setupStage = 7;
+					interruptState = sceKernelSpinlockLowLockCpuSuspendIntr(&ds3State.lock);
+					requestIndex = device->outputIndex;
+					if (device->outputPending <= 1) {
+						device->outputPending++;
+						requestIndex = (requestIndex + 1) & 1;
+						device->outputIndex = requestIndex;
+					}
+					sceKernelSpinlockLowUnlockCpuResumeIntr(&ds3State.lock, interruptState);
+					request = device->outputRequests[requestIndex];
+					report = request->buffer;
+					report[0] = 1;
+					report[1] = 0;
+					report[3] = 0;
+					if (device->auxiliaryMotorReport == 6) {
+						report[4] = 255;
+						report[5] = device->auxiliaryMotorLevel;
+					} else if (device->auxiliaryMotorReport == 7) {
+						report[6] = 255;
+						report[7] = device->auxiliaryMotorLevel;
+					}
+					report[27] = report[22] = 39;
+					report[28] = report[23] = 16;
+					report[29] = report[30] = 0;
+					report[26] = report[21] = 255;
+					report[17] = report[12] = 39;
+					report[18] = report[13] = 16;
+					report[24] = report[25] = 0;
+					report[19] = report[20] = 0;
+					report[14] = report[15] = 0;
+					report[10] = 30;
+					report[16] = report[11] = 255;
+					device->ledState.mask = 30;
+					for (item = 0; item < 4; item++) {
+						int position = 26 - item * 5;
+
+						device->ledState.patterns[item].period = report[position];
+						device->ledState.patterns[item].duration =
+							(report[position + 1] << 8) | report[position + 2];
+						device->ledState.patterns[item].offTime = report[position + 3];
+						device->ledState.patterns[item].onTime = report[position + 4];
+					}
+					device->actuatorState.smallMotor = report[3];
+					if (device->auxiliaryMotorReport == 6)
+						device->actuatorState.auxiliaryMotor = report[5];
+					else {
+						device->actuatorState.largeMotor = report[5];
+						if (device->auxiliaryMotorReport == 7)
+							device->actuatorState.auxiliaryMotor = report[7];
+					}
+					request->type = 1;
+					request->reportId = 0;
+					request->argument = 0;
+					request->length = 49;
+					SceBtForDriver_F9DCEC77(device->deviceAddress,
+						device->deviceAddress >> 32, request);
 					break;
-				} else
+				case 7:
+					device->setupStage = 8;
+					goto retryDs3;
+				case 8:
+					report = device->outputRequests[device->outputIndex]->buffer;
+					device->connectionStatus = report[1];
+					device->batteryInfo = report[7];
+					device->setupStage = 31;
+					ds3BluetoothEnableReports(device);
 					break;
-				ds3BtQueueFeatureRequest(device, 5, 41);
+				case 31:
+					device->setupStage = 32;
+					address = device->deviceAddress;
+					goto inputRequest;
+				}
 				break;
+retryDs3:
+				switch (device->setupStage) {
+				case 0: reportId = 1; reportLength = 50; break;
+				case 1: reportId = 0xf2; reportLength = 18; break;
+				case 2: ds3BluetoothSendControl(device, 0xa0); goto nextEvent;
+				case 3:
+				case 5: reportId = 0xef; reportLength = 48; break;
+				case 4: ds3BluetoothSendControl(device, 0xb0); goto nextEvent;
+				case 6: reportId = 0xf8; reportLength = 6; break;
+				case 8: reportId = 0xf7; reportLength = 12; break;
+				default: goto nextEvent;
+				}
+				goto featureRequest;
 			}
+			if (device->idProduct != 0x05c4)
+				break;
+			if (event->status == 1) {
+				device->setupRetries++;
+				if (device->setupRetries > 10)
+					break;
+				if (device->setupStage == 0) {
+					reportId = 6;
+					reportLength = 53;
+					goto featureRequest;
+				}
+				if (device->setupStage != 1)
+					break;
+			} else if (device->setupStage == 0) {
+				report = device->outputRequests[device->outputIndex]->buffer;
+				memcpy(firmwareInfo, report + 1, sizeof(firmwareInfo));
+				device->setupStage = 1;
+			} else if (device->setupStage == 1) {
+				memset(device->ds4Calibration, 0, sizeof(device->ds4Calibration));
+				report = device->outputRequests[device->outputIndex]->buffer;
+				for (item = 0; item < 12; item++)
+					device->ds4Calibration[item] =
+						report[1 + item * 2] | (report[2 + item * 2] << 8);
+				device->ds4Calibration[12] = report[27] | (report[28] << 8);
+				device->ds4Calibration[13] = report[31] | (report[32] << 8);
+				device->ds4Calibration[14] = report[25] | (report[26] << 8);
+				device->ds4Calibration[15] = report[29] | (report[30] << 8);
+				device->ds4Calibration[16] = report[33] | (report[34] << 8);
+				device->ds4Calibration[17] = report[35] | (report[36] << 8);
+				device->setupStage = 2;
+				address = device->deviceAddress;
+				goto inputRequest;
+			} else
+				break;
+			reportId = 5;
+			reportLength = 41;
+featureRequest:
+			interruptState = sceKernelSpinlockLowLockCpuSuspendIntr(&ds3State.lock);
+			requestIndex = device->outputIndex;
+			if (device->outputPending <= 1) {
+				device->outputPending++;
+				requestIndex = (requestIndex + 1) & 1;
+				device->outputIndex = requestIndex;
+			}
+			sceKernelSpinlockLowUnlockCpuResumeIntr(&ds3State.lock, interruptState);
+			request = device->outputRequests[requestIndex];
+			request->type = 2;
+			request->reportId = reportId;
+			request->length = reportLength;
+			request->argument = 0;
+			if (device->outputPending == 1)
+				SceBtForDriver_F9DCEC77(device->deviceAddress,
+					device->deviceAddress >> 32, request);
+			break;
+inputRequest:
+			for (index = 0; index < 8; index++) {
+				device = &ds3State.devices[index];
+				if (device->deviceAddress == address && device->transport == 3)
+					break;
+			}
+			if (index == 8)
+				break;
+			interruptState = sceKernelSpinlockLowLockCpuSuspendIntr(&ds3State.lock);
+			requestIndex = device->inputIndex ^ 1;
+			device->inputIndex = requestIndex;
+			sceKernelSpinlockLowUnlockCpuResumeIntr(&ds3State.lock, interruptState);
+			request = device->inputRequests[requestIndex];
+			request->type = 0;
+			request->reportId = 0;
+			request->argument = 0;
+			request->length = 80;
+			SceBtForDriver_F9DCEC77(device->deviceAddress,
+				device->deviceAddress >> 32, request);
+			break;
 		}
-	} while (count == 2);
+nextEvent:
+		;
+	}
+	if (count == 2)
+		goto readEvents;
+unlock:
 	sceKernelUnlockFastMutex((SceKernelFastMutex *)&ds3State.stateMutex);
 	return 0;
 }
 
-static inline __attribute__((always_inline)) void ds3DecodeDs4Buttons(
-	Ds3Device *device, const uint8_t *report, const int centered[4],
-	const int analog[4], const int wide[4], struct ctrlNativeSample *output)
+int ds3ReadButtons(int port, struct ctrlNativeSample *output)
 {
+	uint8_t report[80];
+	Ds3Device *device;
 	struct ctrlNativeData *sample = &output->sample;
+	unsigned int interruptState;
 	uint32_t previousButtons;
-	int axis;
+	int centered[4], analog[4], wide[4];
+	int result, index, axis, leftX;
 
+	if ((unsigned int)port > 7)
+		return -1;
+	interruptState = sceKernelSpinlockLowLockCpuSuspendIntr(&ds3State.lock);
+	if (port == ds3State.devices[0].port &&
+		(ds3State.devices[0].bluetoothState == 2 || ds3State.devices[0].usbState == 2))
+		index = 0;
+	else if (port == ds3State.devices[1].port &&
+		(ds3State.devices[1].bluetoothState == 2 || ds3State.devices[1].usbState == 2))
+		index = 1;
+	else if (port == ds3State.devices[2].port &&
+		(ds3State.devices[2].bluetoothState == 2 || ds3State.devices[2].usbState == 2))
+		index = 2;
+	else if (port == ds3State.devices[3].port &&
+		(ds3State.devices[3].bluetoothState == 2 || ds3State.devices[3].usbState == 2))
+		index = 3;
+	else if (port == ds3State.devices[4].port &&
+		(ds3State.devices[4].bluetoothState == 2 || ds3State.devices[4].usbState == 2))
+		index = 4;
+	else if (port == ds3State.devices[5].port &&
+		(ds3State.devices[5].bluetoothState == 2 || ds3State.devices[5].usbState == 2))
+		index = 5;
+	else if (port == ds3State.devices[6].port &&
+		(ds3State.devices[6].bluetoothState == 2 || ds3State.devices[6].usbState == 2))
+		index = 6;
+	else if (port == ds3State.devices[7].port &&
+		(ds3State.devices[7].bluetoothState == 2 || ds3State.devices[7].usbState == 2))
+		index = 7;
+	else {
+		result = 0;
+		goto unlock;
+	}
+	device = &ds3State.devices[index];
+	memset(report, 0, sizeof(report));
+	if (device->idProduct == 0x0268) {
+		if (device->transport == 2) {
+			result = ds3UsbReadInput(port, (Ds3UsbInputReport *)report);
+			if (result <= 0)
+				goto unlock;
+			leftX = report[6];
+		} else if (device->transport == 3) {
+			if (ds3State.safeMode != 0 || device->inputReady == 0) {
+				result = 0;
+				goto unlock;
+			}
+			memcpy(report, device->inputRequests[device->inputIndex ^ 1]->buffer,
+				sizeof(report));
+			leftX = report[6];
+			if (report[6] == 0 && report[7] == 0) {
+				leftX = report[8];
+				if (report[8] != 0)
+					leftX = report[7];
+				else if (report[9] == 0) {
+					report[9] = report[8] = report[7] = report[6] = 128;
+					leftX = 128;
+				}
+			}
+			device->batteryInfo = report[30];
+		} else {
+			result = 0;
+			goto unlock;
+		}
+		if (device->powerStateChecked == 0) {
+			device->powerStateChecked = 1;
+			if (ScePowerForDriver_394DE492() == 0)
+				report[4] |= 1;
+			leftX = report[6];
+		}
+		output->extended[2] = report[8];
+		sample->wideRx = report[8];
+		output->extended[0] = leftX;
+		sample->wideLx = leftX;
+		output->extended[1] = report[7];
+		sample->wideLy = report[7];
+		output->extended[3] = report[9];
+		sample->wideRy = report[9];
+		sample->buttons |= report[2] | (report[3] << 8) | ((report[4] & 1) << 16);
+		centered[0] = leftX - 128;
+		centered[1] = report[7] - 128;
+		centered[2] = report[8] - 128;
+		centered[3] = report[9] - 128;
+		for (axis = 0; axis < 4; axis++) {
+			analog[axis] = 80 * centered[axis] / 66 + 128;
+			if (analog[axis] < 0)
+				analog[axis] = 0;
+			else if (analog[axis] > 255)
+				analog[axis] = 255;
+		}
+		sample->lx = analog[0];
+		sample->rx = analog[2];
+		sample->ry = analog[3];
+		sample->ly = analog[1];
+		sample->l2 = report[18];
+		sample->r2 = report[19];
+		sample->up = sample->right = sample->down = sample->left = 0;
+		sample->l1 = sample->r1 = 0;
+		sample->triangle = sample->circle = sample->cross = sample->square = 0;
+		previousButtons = device->previousButtons;
+		device->buttons = sample->buttons;
+		device->previousButtons = sample->buttons;
+		if (sample->buttons != previousButtons)
+			device->activityFlag = 1;
+		for (axis = 0; axis < 4; axis++) {
+			if (centered[axis] > 37 || centered[axis] < -37)
+				device->activityFlag = 1;
+		}
+		result = 40;
+		goto unlock;
+	}
+	if (device->idProduct != 0x05c4) {
+		result = 0;
+		goto unlock;
+	}
+	if (device->transport == 2) {
+		result = ds3UsbReadInput(port, (Ds3UsbInputReport *)report);
+		if (report[0] != 1) {
+			result = 0;
+			goto unlock;
+		}
+	} else if (device->transport == 3) {
+		if (ds3State.safeMode != 0) {
+			result = 0;
+			for (axis = 0; axis < 4; axis++) {
+				centered[axis] = -128;
+				analog[axis] = wide[axis] = 0;
+			}
+			goto ds4Buttons;
+		}
+		if (device->inputReady == 0) {
+			result = 0;
+			goto unlock;
+		}
+		memcpy(report, device->inputRequests[device->inputIndex ^ 1]->buffer,
+			sizeof(report));
+		if (report[0] != 0x11) {
+			result = 0;
+			goto unlock;
+		}
+		switch (report[30] & 31) {
+		case 0: device->batteryInfo = 2; break;
+		case 1:
+		case 2: device->batteryInfo = 3; break;
+		case 3:
+		case 4:
+		case 5:
+		case 6: device->batteryInfo = 4; break;
+		case 7:
+		case 8:
+		case 9:
+		case 10: device->batteryInfo = 5; break;
+		case 16:
+		case 17:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
+		case 22:
+		case 23:
+		case 24:
+		case 25:
+		case 26: device->batteryInfo = 0xee; break;
+		case 27: device->batteryInfo = 0xef; break;
+		case 30: device->batteryInfo = 0xf0; break;
+		case 31: device->batteryInfo = 0xf1; break;
+		default: device->batteryInfo = 0; break;
+		}
+		if (device->powerStateChecked == 0) {
+			device->powerStateChecked = 1;
+			if (ScePowerForDriver_394DE492() == 0)
+				report[7] |= 1;
+		}
+		result = 40;
+	} else {
+		result = 0;
+		goto unlock;
+	}
+	for (axis = 0; axis < 4; axis++) {
+		centered[axis] = report[axis + 1] - 128;
+		analog[axis] = 111 * centered[axis] / 77 + 128;
+		wide[axis] = 44 * centered[axis] / 37 + 128;
+		if (analog[axis] < 0)
+			analog[axis] = 0;
+		else if (analog[axis] > 255)
+			analog[axis] = 255;
+		if (wide[axis] < 0)
+			wide[axis] = 0;
+		else if (wide[axis] > 255)
+			wide[axis] = 255;
+	}
+ds4Buttons:
 	switch (report[5] & 15) {
 	case 0: sample->buttons = SCE_CTRL_UP; break;
 	case 1: sample->buttons = SCE_CTRL_UP | SCE_CTRL_RIGHT; break;
@@ -2807,220 +2981,7 @@ static inline __attribute__((always_inline)) void ds3DecodeDs4Buttons(
 		if ((report[35] & 0x80) == 0)
 			device->activityFlag = 1;
 	}
-}
-
-static inline __attribute__((always_inline)) void ds3ScaleDs4Axes(
-	const uint8_t *report, int centered[4], int analog[4], int wide[4])
-{
-	int axis;
-
-	for (axis = 0; axis < 4; axis++) {
-		centered[axis] = report[axis + 1] - 128;
-		analog[axis] = 111 * centered[axis] / 77 + 128;
-		wide[axis] = 44 * centered[axis] / 37 + 128;
-		if (analog[axis] < 0)
-			analog[axis] = 0;
-		else if (analog[axis] > 255)
-			analog[axis] = 255;
-		if (wide[axis] < 0)
-			wide[axis] = 0;
-		else if (wide[axis] > 255)
-			wide[axis] = 255;
-	}
-}
-
-int ds3ReadButtons(int port, struct ctrlNativeSample *output)
-{
-	uint8_t report[80];
-	Ds3Device *device;
-	struct ctrlNativeData *sample = &output->sample;
-	unsigned int interruptState;
-	uint32_t previousButtons;
-	int centered[4], analog[4], wide[4];
-	int result, index, axis, leftX;
-
-	if ((unsigned int)port > 7)
-		return -1;
-	interruptState = sceKernelSpinlockLowLockCpuSuspendIntr(&ds3State.lock);
-	do {
-		if (port == ds3State.devices[0].port &&
-			(ds3State.devices[0].bluetoothState == 2 || ds3State.devices[0].usbState == 2))
-			index = 0;
-		else if (port == ds3State.devices[1].port &&
-			(ds3State.devices[1].bluetoothState == 2 || ds3State.devices[1].usbState == 2))
-			index = 1;
-		else if (port == ds3State.devices[2].port &&
-			(ds3State.devices[2].bluetoothState == 2 || ds3State.devices[2].usbState == 2))
-			index = 2;
-		else if (port == ds3State.devices[3].port &&
-			(ds3State.devices[3].bluetoothState == 2 || ds3State.devices[3].usbState == 2))
-			index = 3;
-		else if (port == ds3State.devices[4].port &&
-			(ds3State.devices[4].bluetoothState == 2 || ds3State.devices[4].usbState == 2))
-			index = 4;
-		else if (port == ds3State.devices[5].port &&
-			(ds3State.devices[5].bluetoothState == 2 || ds3State.devices[5].usbState == 2))
-			index = 5;
-		else if (port == ds3State.devices[6].port &&
-			(ds3State.devices[6].bluetoothState == 2 || ds3State.devices[6].usbState == 2))
-			index = 6;
-		else if (port == ds3State.devices[7].port &&
-			(ds3State.devices[7].bluetoothState == 2 || ds3State.devices[7].usbState == 2))
-			index = 7;
-		else {
-			result = 0;
-			break;
-		}
-		device = &ds3State.devices[index];
-		memset(report, 0, sizeof(report));
-		if (device->idProduct == 0x0268) {
-			if (device->transport == 2) {
-				result = ds3UsbReadInput(port, (Ds3UsbInputReport *)report);
-				if (result <= 0)
-					break;
-				leftX = report[6];
-			} else if (device->transport == 3) {
-				if (ds3State.safeMode != 0 || device->inputReady == 0) {
-					result = 0;
-					break;
-				}
-				memcpy(report, device->inputRequests[device->inputIndex ^ 1]->buffer,
-					sizeof(report));
-				leftX = report[6];
-				if (report[6] == 0 && report[7] == 0) {
-					leftX = report[8];
-					if (report[8] != 0)
-						leftX = report[7];
-					else if (report[9] == 0) {
-						report[9] = report[8] = report[7] = report[6] = 128;
-						leftX = 128;
-					}
-				}
-				device->batteryInfo = report[30];
-			} else {
-				result = 0;
-				break;
-			}
-			if (device->powerStateChecked == 0) {
-				device->powerStateChecked = 1;
-				if (ScePowerForDriver_394DE492() == 0)
-					report[4] |= 1;
-				leftX = report[6];
-			}
-			output->extended[2] = report[8];
-			sample->wideRx = report[8];
-			output->extended[0] = leftX;
-			sample->wideLx = leftX;
-			output->extended[1] = report[7];
-			sample->wideLy = report[7];
-			output->extended[3] = report[9];
-			sample->wideRy = report[9];
-			sample->buttons |= report[2] | (report[3] << 8) | ((report[4] & 1) << 16);
-			centered[0] = leftX - 128;
-			centered[1] = report[7] - 128;
-			centered[2] = report[8] - 128;
-			centered[3] = report[9] - 128;
-			for (axis = 0; axis < 4; axis++) {
-				analog[axis] = 80 * centered[axis] / 66 + 128;
-				if (analog[axis] < 0)
-					analog[axis] = 0;
-				else if (analog[axis] > 255)
-					analog[axis] = 255;
-			}
-			sample->lx = analog[0];
-			sample->rx = analog[2];
-			sample->ry = analog[3];
-			sample->ly = analog[1];
-			sample->l2 = report[18];
-			sample->r2 = report[19];
-			sample->up = sample->right = sample->down = sample->left = 0;
-			sample->l1 = sample->r1 = 0;
-			sample->triangle = sample->circle = sample->cross = sample->square = 0;
-			previousButtons = device->previousButtons;
-			device->buttons = sample->buttons;
-			device->previousButtons = sample->buttons;
-			if (sample->buttons != previousButtons)
-				device->activityFlag = 1;
-			for (axis = 0; axis < 4; axis++) {
-				if (centered[axis] > 37 || centered[axis] < -37)
-					device->activityFlag = 1;
-			}
-			result = 40;
-			break;
-		}
-		if (device->idProduct != 0x05c4) {
-			result = 0;
-			break;
-		}
-		if (device->transport == 2) {
-			result = ds3UsbReadInput(port, (Ds3UsbInputReport *)report);
-			if (report[0] != 1) {
-				result = 0;
-				break;
-			}
-			ds3ScaleDs4Axes(report, centered, analog, wide);
-			ds3DecodeDs4Buttons(device, report, centered, analog, wide, output);
-		} else if (device->transport == 3) {
-			if (ds3State.safeMode != 0) {
-				result = 0;
-				for (axis = 0; axis < 4; axis++) {
-					centered[axis] = -128;
-					analog[axis] = wide[axis] = 0;
-				}
-				ds3DecodeDs4Buttons(device, report, centered, analog, wide, output);
-				break;
-			}
-			if (device->inputReady == 0) {
-				result = 0;
-				break;
-			}
-			memcpy(report, device->inputRequests[device->inputIndex ^ 1]->buffer,
-				sizeof(report));
-			if (report[0] != 0x11) {
-				result = 0;
-				break;
-			}
-			switch (report[30] & 31) {
-			case 0: device->batteryInfo = 2; break;
-			case 1:
-			case 2: device->batteryInfo = 3; break;
-			case 3:
-			case 4:
-			case 5:
-			case 6: device->batteryInfo = 4; break;
-			case 7:
-			case 8:
-			case 9:
-			case 10: device->batteryInfo = 5; break;
-			case 16:
-			case 17:
-			case 18:
-			case 19:
-			case 20:
-			case 21:
-			case 22:
-			case 23:
-			case 24:
-			case 25:
-			case 26: device->batteryInfo = 0xee; break;
-			case 27: device->batteryInfo = 0xef; break;
-			case 30: device->batteryInfo = 0xf0; break;
-			case 31: device->batteryInfo = 0xf1; break;
-			default: device->batteryInfo = 0; break;
-			}
-			if (device->powerStateChecked == 0) {
-				device->powerStateChecked = 1;
-				if (ScePowerForDriver_394DE492() == 0)
-					report[7] |= 1;
-			}
-			result = 40;
-			ds3ScaleDs4Axes(report, centered, analog, wide);
-			ds3DecodeDs4Buttons(device, report, centered, analog, wide, output);
-		} else {
-			result = 0;
-			break;
-		}
-	} while (0);
+unlock:
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&ds3State.lock, interruptState);
 	return result;
 }

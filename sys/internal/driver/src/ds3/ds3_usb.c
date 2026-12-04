@@ -389,184 +389,6 @@ int ds3UsbSetLeds(Ds3Device *controller, const Ds3LedState *state)
 		&request, report, ds3UsbSetupComplete, controller);
 }
 
-static inline __attribute__((always_inline)) Ds3UsbDevice *ds3UsbFindById(int deviceId)
-{
-	if (deviceId == DS3_USB_DEVICE_UNUSED)
-		return NULL;
-	if (deviceId == ds3Usb.devices[0].deviceId)
-		return &ds3Usb.devices[0];
-	if (deviceId == ds3Usb.devices[1].deviceId)
-		return &ds3Usb.devices[1];
-	if (deviceId == ds3Usb.devices[2].deviceId)
-		return &ds3Usb.devices[2];
-	if (deviceId == ds3Usb.devices[3].deviceId)
-		return &ds3Usb.devices[3];
-	return NULL;
-}
-
-static inline __attribute__((always_inline)) void ds3UsbSendControlCommand(
-	Ds3Device *controller, int deviceId, uint8_t command)
-{
-	Ds3UsbDevice *usb = ds3UsbFindById(deviceId);
-	SceUsbdDeviceRequest request;
-	uint8_t *report;
-
-	if (usb == NULL)
-		return;
-	report = controller->outputRequests[0]->buffer;
-	memset(report, 0, 64);
-	request.wIndex = 0;
-	request.bmRequestType = 0x21;
-	request.bRequest = 9;
-	request.wValue = 0x03f4;
-	request.wLength = 4;
-	report[0] = 0x42;
-	report[1] = command;
-	SceUsbdForDriver_2E05660F(usb->controlPipe, &request, report,
-		ds3UsbSetupComplete, controller);
-}
-
-static inline __attribute__((always_inline)) void ds3UsbBeginInputTransfer(Ds3Device *controller)
-{
-	Ds3UsbDevice *usb;
-	void *input;
-	int interruptState;
-
-	if (ds3IsSuspending() != 0)
-		return;
-	usb = ds3UsbFindById(controller->usbDeviceId);
-	if (usb == NULL || usb->inputPipe < 0)
-		return;
-	interruptState = sceKernelSpinlockLowLockCpuSuspendIntr(&ds3Usb.inputLock);
-	input = controller->inputRequests[controller->inputIndex]->buffer;
-	controller->inputIndex ^= 1;
-	sceKernelSpinlockLowUnlockCpuResumeIntr(&ds3Usb.inputLock, interruptState);
-	SceUsbdForDriver_A0BF85B8(usb->inputPipe, input, usb->inputPacketSize,
-		ds3UsbInputComplete, controller);
-}
-
-static inline __attribute__((always_inline)) void ds3UsbBeginFeatureGet(
-	Ds3Device *controller, int deviceId, uint16_t value, uint16_t length)
-{
-	Ds3UsbDevice *usb = ds3UsbFindById(deviceId);
-	SceUsbdDeviceRequest request;
-	uint8_t *report;
-
-	if (usb == NULL)
-		return;
-	report = controller->outputRequests[0]->buffer;
-	memset(report, 0, 64);
-	request.wIndex = 0;
-	request.bmRequestType = 0xa1;
-	request.bRequest = 1;
-	request.wValue = value;
-	request.wLength = length;
-	SceUsbdForDriver_2E05660F(usb->controlPipe, &request, report,
-		ds3UsbSetupComplete, controller);
-}
-
-static inline __attribute__((always_inline)) void ds3UsbSendCalibrationCommand(
-	Ds3Device *controller, int deviceId, uint8_t subcmd)
-{
-	Ds3UsbDevice *usb = ds3UsbFindById(deviceId);
-	SceUsbdDeviceRequest request;
-	uint8_t *report;
-
-	if (usb == NULL)
-		return;
-	report = controller->outputRequests[0]->buffer;
-	request.wIndex = 0;
-	request.bmRequestType = 0x21;
-	request.bRequest = 9;
-	request.wValue = 0x03ef;
-	request.wLength = 48;
-	memset(report, 0, 64);
-	report[4] = 3;
-	report[5] = 1;
-	report[6] = subcmd;
-	SceUsbdForDriver_2E05660F(usb->controlPipe, &request, report,
-		ds3UsbSetupComplete, controller);
-}
-
-static inline __attribute__((always_inline)) void ds3UsbSendInitialLeds(
-	Ds3Device *controller, int deviceId, const Ds3LedState *leds)
-{
-	Ds3UsbDevice *usb = ds3UsbFindById(deviceId);
-	SceUsbdDeviceRequest request;
-	uint8_t *report;
-	int axis;
-
-	if (usb == NULL)
-		return;
-	report = controller->outputRequests[0]->buffer;
-	memset(report, 0, 64);
-	request.wIndex = 0;
-	request.bmRequestType = 0x21;
-	request.bRequest = 9;
-	request.wValue = 0x0201;
-	request.wLength = 48;
-	if (controller->auxiliaryMotorReport == 6) {
-		report[3] = 0xff;
-		report[4] = controller->auxiliaryMotorLevel;
-	} else if (controller->auxiliaryMotorReport == 7) {
-		report[5] = 0xff;
-		report[6] = controller->auxiliaryMotorLevel;
-	}
-	report[9] = leds->mask;
-	for (axis = 0; axis < 4; axis++) {
-		int position = 25 - axis * 5;
-
-		report[position] = leds->patterns[axis].period;
-		report[position + 1] = leds->patterns[axis].duration >> 8;
-		report[position + 2] = leds->patterns[axis].duration;
-		report[position + 3] = leds->patterns[axis].offTime;
-		report[position + 4] = leds->patterns[axis].onTime;
-	}
-	ds3UpdateUsbOutputState(controller, report);
-	SceUsbdForDriver_2E05660F(usb->controlPipe, &request, report,
-		ds3UsbSetupComplete, controller);
-}
-
-static inline __attribute__((always_inline)) void ds3UsbSendPairing(
-	Ds3Device *controller, int deviceId)
-{
-	Ds3UsbDevice *usb = ds3UsbFindById(deviceId);
-	SceUsbdDeviceRequest request;
-	uint8_t *report;
-	int axis;
-
-	if (usb == NULL)
-		return;
-	report = controller->outputRequests[0]->buffer;
-	memset(report, 0, 64);
-	report[0] = 19;
-	for (axis = 0; axis < 6; axis++)
-		report[1 + axis] = ds3Usb.localAddress[5 - axis];
-	memcpy(report + 7, usb->linkKey, sizeof(usb->linkKey));
-	request.wIndex = 0;
-	request.bmRequestType = 0x21;
-	request.bRequest = 9;
-	request.wValue = 0x0313;
-	request.wLength = 23;
-	SceUsbdForDriver_2E05660F(usb->controlPipe, &request, report,
-		ds3UsbSetupComplete, controller);
-}
-
-static inline __attribute__((always_inline)) void ds3UsbSubmitFeatureSet(
-	Ds3Device *controller, Ds3UsbDevice *usb, uint8_t *report,
-	uint16_t value, uint16_t length)
-{
-	SceUsbdDeviceRequest request;
-
-	request.wIndex = 0;
-	request.bmRequestType = 0x21;
-	request.bRequest = 9;
-	request.wValue = value;
-	request.wLength = length;
-	SceUsbdForDriver_2E05660F(usb->controlPipe, &request, report,
-		ds3UsbSetupComplete, controller);
-}
-
 void ds3UsbAdvanceSetup(Ds3Device *controller, int transferred)
 {
 	union {
@@ -580,11 +402,19 @@ void ds3UsbAdvanceSetup(Ds3Device *controller, int transferred)
 	uint8_t previousHostAddress[6];
 	uint8_t hostAddress[6];
 	uint8_t *report;
+	void *input;
 	uint64_t address;
 	int deviceId = controller->usbDeviceId;
+	int index;
 	int axis;
+	int interruptState;
+	uint8_t command;
 
-	if (ds3UsbFindById(deviceId) == NULL)
+	if (deviceId == DS3_USB_DEVICE_UNUSED ||
+		(deviceId != ds3Usb.devices[0].deviceId &&
+		 deviceId != ds3Usb.devices[1].deviceId &&
+		 deviceId != ds3Usb.devices[2].deviceId &&
+		 deviceId != ds3Usb.devices[3].deviceId))
 		return;
 	switch (controller->setupStage) {
 	case 30:
@@ -595,9 +425,20 @@ void ds3UsbAdvanceSetup(Ds3Device *controller, int transferred)
 			request.bRequest = 5;
 			if (ds3IsSafeMode() == 0 && SceSysrootForDriver_B0E1FC67() == 0 &&
 				memcmp(ds3Usb.localAddress, ds3EmptyBluetoothAddress, 6) != 0) {
-				usb = ds3UsbFindById(controller->usbDeviceId);
-				if (usb == NULL)
+				deviceId = controller->usbDeviceId;
+				if (deviceId == DS3_USB_DEVICE_UNUSED)
 					return;
+				if (deviceId == ds3Usb.devices[0].deviceId)
+					index = 0;
+				else if (deviceId == ds3Usb.devices[1].deviceId)
+					index = 1;
+				else if (deviceId == ds3Usb.devices[2].deviceId)
+					index = 2;
+				else if (deviceId == ds3Usb.devices[3].deviceId)
+					index = 3;
+				else
+					return;
+				usb = &ds3Usb.devices[index];
 				for (axis = 0; axis < 6; axis++) {
 					peerAddress[axis] = usb->deviceAddress[5 - axis];
 					previousHostAddress[axis] = usb->hostAddress[5 - axis];
@@ -616,25 +457,25 @@ void ds3UsbAdvanceSetup(Ds3Device *controller, int transferred)
 		}
 		if (controller->deviceType == 2) {
 			controller->setupStage = 36;
-			ds3UsbBeginInputTransfer(controller);
-			return;
+			goto startInput;
 		}
 		bluetooth = ds3FindBtDevice(controller->deviceAddress);
 		if (bluetooth != NULL && bluetooth->bluetoothState == 1) {
 			controller->setupStage = 34;
-			ds3UsbSendControlCommand(controller, controller->usbDeviceId, 12);
+			command = 12;
 		} else {
 			controller->setupStage = 33;
-			ds3UsbSendControlCommand(controller, controller->usbDeviceId, 11);
+			command = 11;
 		}
-		return;
+		deviceId = controller->usbDeviceId;
+		goto sendFeature;
 	case 31:
 		bluetooth = ds3FindBtDevice(controller->deviceAddress);
 		if (bluetooth != NULL)
 			bluetooth->bluetoothState = 3;
 		controller->setupStage = 32;
-		ds3UsbSendControlCommand(controller, deviceId, 9);
-		return;
+		command = 9;
+		goto sendFeature;
 	case 32:
 		address = controller->deviceAddress;
 		bluetooth = ds3FindBtDevice(address);
@@ -643,13 +484,13 @@ void ds3UsbAdvanceSetup(Ds3Device *controller, int transferred)
 		SceBtForDriver_50710281((uint32_t)address, address >> 32);
 		ds3DetachBluetoothTransport(controller->deviceAddress);
 		controller->setupStage = 34;
-		ds3UsbSendControlCommand(controller, controller->usbDeviceId, 12);
-		return;
+		deviceId = controller->usbDeviceId;
+		command = 12;
+		goto sendFeature;
 	case 33:
 	case 34:
 		controller->setupStage = 36;
-		ds3UsbBeginInputTransfer(controller);
-		return;
+		goto startInput;
 	case 35:
 		report = controller->outputRequests[0]->buffer;
 		if (report != NULL && transferred > 11) {
@@ -661,6 +502,57 @@ void ds3UsbAdvanceSetup(Ds3Device *controller, int transferred)
 	default:
 		return;
 	}
+sendFeature:
+	if (deviceId == DS3_USB_DEVICE_UNUSED)
+		return;
+	if (deviceId == ds3Usb.devices[0].deviceId)
+		index = 0;
+	else if (deviceId == ds3Usb.devices[1].deviceId)
+		index = 1;
+	else if (deviceId == ds3Usb.devices[2].deviceId)
+		index = 2;
+	else if (deviceId == ds3Usb.devices[3].deviceId)
+		index = 3;
+	else
+		return;
+	usb = &ds3Usb.devices[index];
+	report = controller->outputRequests[0]->buffer;
+	memset(report, 0, 64);
+	request.wIndex = 0;
+	request.bmRequestType = 0x21;
+	request.bRequest = 9;
+	request.wValue = 0x03f4;
+	request.wLength = 4;
+	report[0] = 0x42;
+	report[1] = command;
+	SceUsbdForDriver_2E05660F(usb->controlPipe, &request, report,
+		ds3UsbSetupComplete, controller);
+	return;
+startInput:
+	if (ds3IsSuspending() != 0)
+		return;
+	deviceId = controller->usbDeviceId;
+	if (deviceId == DS3_USB_DEVICE_UNUSED)
+		return;
+	if (deviceId == ds3Usb.devices[0].deviceId)
+		index = 0;
+	else if (deviceId == ds3Usb.devices[1].deviceId)
+		index = 1;
+	else if (deviceId == ds3Usb.devices[2].deviceId)
+		index = 2;
+	else if (deviceId == ds3Usb.devices[3].deviceId)
+		index = 3;
+	else
+		return;
+	usb = &ds3Usb.devices[index];
+	if (usb->inputPipe < 0)
+		return;
+	interruptState = sceKernelSpinlockLowLockCpuSuspendIntr(&ds3Usb.inputLock);
+	input = controller->inputRequests[controller->inputIndex]->buffer;
+	controller->inputIndex ^= 1;
+	sceKernelSpinlockLowUnlockCpuResumeIntr(&ds3Usb.inputLock, interruptState);
+	SceUsbdForDriver_A0BF85B8(usb->inputPipe, input, usb->inputPacketSize,
+		ds3UsbInputComplete, controller);
 }
 
 void ds3UsbSetupComplete(int result, int transferred, void *argument)
@@ -673,12 +565,17 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 	uint8_t hostAddress[6];
 	uint8_t *report;
 	uint8_t *calibration;
+	void *input;
 	uint64_t address;
 	unsigned int stage;
 	unsigned int product;
+	unsigned int length;
+	unsigned int value;
 	int deviceId;
+	int index;
 	int axis;
 	int count;
+	int interruptState;
 
 	if (controller == NULL || result != 0)
 		return;
@@ -695,7 +592,17 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 	}
 	if (product == 0x0268 && stage > 14 && stage != 51 && stage != 52)
 		return;
-	usb = ds3UsbFindById(deviceId);
+	if (deviceId == ds3Usb.devices[0].deviceId)
+		index = 0;
+	else if (deviceId == ds3Usb.devices[1].deviceId)
+		index = 1;
+	else if (deviceId == ds3Usb.devices[2].deviceId)
+		index = 2;
+	else if (deviceId == ds3Usb.devices[3].deviceId)
+		index = 3;
+	else
+		index = -1;
+	usb = index < 0 ? NULL : &ds3Usb.devices[index];
 	report = NULL;
 	if (product == 0x0268) {
 		if (usb == NULL)
@@ -720,8 +627,9 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 			return;
 		case 1:
 			controller->setupStage = 2;
-			ds3UsbBeginFeatureGet(controller, deviceId, 0x0301, 50);
-			return;
+			value = 0x0301;
+			length = 50;
+			goto getFeature;
 		case 2:
 			if (report != NULL && transferred > 49) {
 				count = report[37];
@@ -733,8 +641,9 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 				}
 			}
 			controller->setupStage = 3;
-			ds3UsbBeginFeatureGet(controller, deviceId, 0x03f2, 18);
-			return;
+			value = 0x03f2;
+			length = 18;
+			goto getFeature;
 		case 3:
 			if (report != NULL && transferred > 17) {
 				memcpy(usb->deviceAddress, report + 4, 6);
@@ -751,8 +660,9 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 				return;
 			}
 			controller->setupStage = 11;
-			ds3UsbBeginFeatureGet(controller, controller->usbDeviceId, 0x03f8, 4);
-			return;
+			value = 0x03f8;
+			length = 4;
+			goto getCurrentFeature;
 		case 4:
 		case 6:
 			if (report != NULL && transferred > 7)
@@ -764,16 +674,18 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 				return;
 			}
 			controller->setupStage = 7;
-			ds3UsbSendCalibrationCommand(controller, controller->usbDeviceId, 0xa0);
-			return;
+			deviceId = controller->usbDeviceId;
+			value = 0xa0;
+			goto sendCalibrationCommand;
 		case 5:
 			controller->setupStage = 6;
 			ds3UsbSetHostAddress(controller);
 			return;
 		case 7:
 			controller->setupStage = 8;
-			ds3UsbBeginFeatureGet(controller, deviceId, 0x03ef, 48);
-			return;
+			value = 0x03ef;
+			length = 48;
+			goto getFeature;
 		case 8:
 			calibration = controller->outputRequests[controller->outputIndex]->buffer;
 			controller->ds3Calibration[0] = (calibration[17] << 8) | calibration[18];
@@ -785,19 +697,21 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 			controller->ds3Calibration[8] = (calibration[29] << 8) | calibration[30];
 			controller->setupStage = 9;
 			controller->auxiliaryMotorLevel = calibration[32];
-			ds3UsbSendCalibrationCommand(controller, deviceId, 0xb0);
-			return;
+			value = 0xb0;
+			goto sendCalibrationCommand;
 		case 9:
 			controller->setupStage = 10;
-			ds3UsbBeginFeatureGet(controller, deviceId, 0x03ef, 48);
-			return;
+			value = 0x03ef;
+			length = 48;
+			goto getFeature;
 		case 10:
 			calibration = controller->outputRequests[controller->outputIndex]->buffer;
 			controller->ds3Calibration[2] = (calibration[17] << 8) | calibration[18];
 			controller->ds3Calibration[5] = (calibration[19] << 8) | calibration[20];
 			controller->setupStage = 11;
-			ds3UsbBeginFeatureGet(controller, deviceId, 0x03f8, 4);
-			return;
+			value = 0x03f8;
+			length = 4;
+			goto getFeature;
 		case 11:
 			if (report != NULL && transferred > 3) {
 				controller->deviceSubtype = report[0];
@@ -805,12 +719,13 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 			}
 			controller->setupStage = 12;
 			ds3BuildLedState(30, 0, &leds);
-			ds3UsbSendInitialLeds(controller, controller->usbDeviceId, &leds);
-			return;
+			deviceId = controller->usbDeviceId;
+			goto sendInitialLeds;
 		case 12:
 			controller->setupStage = 13;
-			ds3UsbBeginFeatureGet(controller, deviceId, 0x03f7, 12);
-			return;
+			value = 0x03f7;
+			length = 12;
+			goto getFeature;
 		case 13:
 			if (report != NULL && transferred > 11) {
 				controller->connectionStatus = report[0];
@@ -822,11 +737,12 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 		case 51:
 			controller->setupStage = 52;
 			report = controller->outputRequests[0]->buffer;
+			value = 0x03f4;
+			length = 4;
 			memset(report, 0, 64);
 			report[0] = 0x42;
 			report[1] = 11;
-			ds3UsbSubmitFeatureSet(controller, usb, report, 0x03f4, 4);
-			return;
+			goto setFeature;
 		case 52:
 			ds3RemoveTrackedAddress(controller->deviceAddress);
 			ds3UnpairUsbDevice(controller->usbDeviceId);
@@ -842,16 +758,18 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 		controller->setupStage = 1;
 		if (usb == NULL)
 			return;
-		ds3UsbBeginFeatureGet(controller, deviceId, 0x03a3, 49);
-		return;
+		value = 0x03a3;
+		length = 49;
+		goto getFeature;
 	case 1:
 		report = controller->outputRequests[0]->buffer;
 		if (usb != NULL && report != NULL && transferred > 48) {
 			memcpy(firmwareInfo, report + 1, sizeof(firmwareInfo));
 			if ((firmwareInfo[34] | (firmwareInfo[35] << 8)) >= 0x3100) {
 				controller->setupStage = 2;
-				ds3UsbBeginFeatureGet(controller, deviceId, 0x0302, 37);
-				return;
+				value = 0x0302;
+				length = 37;
+				goto getFeature;
 			}
 		}
 		controller->setupStage = 50;
@@ -875,8 +793,9 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 		} else {
 			controller->setupStage = 3;
 		}
-		ds3UsbBeginFeatureGet(controller, deviceId, 0x0312, 16);
-		return;
+		value = 0x0312;
+		length = 16;
+		goto getFeature;
 	case 3:
 		report = controller->outputRequests[0]->buffer;
 		if (usb != NULL && report != NULL && transferred > 15) {
@@ -890,42 +809,46 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 				usb->hostAddress[axis] = report[15 - axis];
 		}
 		if (ds3IsSafeMode() != 0 || SceSysrootForDriver_B0E1FC67() != 0 ||
-			memcmp(ds3Usb.localAddress, ds3EmptyBluetoothAddress, 6) == 0) {
-			controller->setupStage = 6;
-			ds3UsbBeginInputTransfer(controller);
+			memcmp(ds3Usb.localAddress, ds3EmptyBluetoothAddress, 6) == 0)
+			goto startInput;
+		deviceId = controller->usbDeviceId;
+		if (deviceId == DS3_USB_DEVICE_UNUSED)
 			return;
-		}
-		usb = ds3UsbFindById(controller->usbDeviceId);
-		if (usb == NULL)
+		if (deviceId == ds3Usb.devices[0].deviceId)
+			index = 0;
+		else if (deviceId == ds3Usb.devices[1].deviceId)
+			index = 1;
+		else if (deviceId == ds3Usb.devices[2].deviceId)
+			index = 2;
+		else if (deviceId == ds3Usb.devices[3].deviceId)
+			index = 3;
+		else
 			return;
+		usb = &ds3Usb.devices[index];
 		report = controller->outputRequests[0]->buffer;
 		result = SceBtForDriver_10D68FAE(report + 1, report + 7, report + 10,
 			usb->idVendor, usb->idProduct, usb->bcdDevice,
 			"Wireless Controller", hostAddress, usb->linkKey);
 		if (result < 0)
 			return;
-		if (result == 0) {
-			controller->setupStage = 6;
-			ds3UsbBeginInputTransfer(controller);
-			return;
-		}
+		if (result == 0)
+			goto startInput;
 		controller->setupStage = 4;
-		ds3UsbSendPairing(controller, controller->usbDeviceId);
-		return;
+		deviceId = controller->usbDeviceId;
+		goto sendPairing;
 	case 4:
 		controller->setupStage = 5;
 		if (usb == NULL)
 			return;
 		report = controller->outputRequests[0]->buffer;
+		value = 0x0314;
+		length = 17;
 		memset(report, 0, 64);
 		report[0] = 20;
 		report[1] = 2;
-		ds3UsbSubmitFeatureSet(controller, usb, report, 0x0314, 17);
-		return;
+		goto setFeature;
 	case 5:
-		controller->setupStage = 6;
-		ds3UsbBeginInputTransfer(controller);
-		return;
+		goto startInput;
 	case 20:
 		ds3RemoveTrackedAddress(controller->deviceAddress);
 		ds3UnpairUsbDevice(controller->usbDeviceId);
@@ -935,6 +858,156 @@ void ds3UsbSetupComplete(int result, int transferred, void *argument)
 	default:
 		return;
 	}
+getCurrentFeature:
+	deviceId = controller->usbDeviceId;
+getFeature:
+	if (deviceId == DS3_USB_DEVICE_UNUSED)
+		return;
+	if (deviceId == ds3Usb.devices[0].deviceId)
+		index = 0;
+	else if (deviceId == ds3Usb.devices[1].deviceId)
+		index = 1;
+	else if (deviceId == ds3Usb.devices[2].deviceId)
+		index = 2;
+	else if (deviceId == ds3Usb.devices[3].deviceId)
+		index = 3;
+	else
+		return;
+	usb = &ds3Usb.devices[index];
+	report = controller->outputRequests[0]->buffer;
+	memset(report, 0, 64);
+	request.wIndex = 0;
+	request.bmRequestType = 0xa1;
+	request.bRequest = 1;
+	request.wValue = value;
+	request.wLength = length;
+	SceUsbdForDriver_2E05660F(usb->controlPipe, &request, report,
+		ds3UsbSetupComplete, controller);
+	return;
+sendCalibrationCommand:
+	if (deviceId == DS3_USB_DEVICE_UNUSED)
+		return;
+	if (deviceId == ds3Usb.devices[0].deviceId)
+		index = 0;
+	else if (deviceId == ds3Usb.devices[1].deviceId)
+		index = 1;
+	else if (deviceId == ds3Usb.devices[2].deviceId)
+		index = 2;
+	else if (deviceId == ds3Usb.devices[3].deviceId)
+		index = 3;
+	else
+		return;
+	usb = &ds3Usb.devices[index];
+	report = controller->outputRequests[0]->buffer;
+	length = 48;
+	request.wIndex = 0;
+	request.bmRequestType = 0x21;
+	request.bRequest = 9;
+	request.wValue = 0x03ef;
+	request.wLength = length;
+	memset(report, 0, 64);
+	report[4] = 3;
+	report[5] = 1;
+	report[6] = value;
+	goto transfer;
+sendInitialLeds:
+	if (deviceId == DS3_USB_DEVICE_UNUSED)
+		return;
+	if (deviceId == ds3Usb.devices[0].deviceId)
+		index = 0;
+	else if (deviceId == ds3Usb.devices[1].deviceId)
+		index = 1;
+	else if (deviceId == ds3Usb.devices[2].deviceId)
+		index = 2;
+	else if (deviceId == ds3Usb.devices[3].deviceId)
+		index = 3;
+	else
+		return;
+	usb = &ds3Usb.devices[index];
+	report = controller->outputRequests[0]->buffer;
+	memset(report, 0, 64);
+	request.wIndex = 0;
+	request.bmRequestType = 0x21;
+	request.bRequest = 9;
+	request.wValue = 0x0201;
+	request.wLength = 48;
+	if (controller->auxiliaryMotorReport == 6) {
+		report[3] = 0xff;
+		report[4] = controller->auxiliaryMotorLevel;
+	} else if (controller->auxiliaryMotorReport == 7) {
+		report[5] = 0xff;
+		report[6] = controller->auxiliaryMotorLevel;
+	}
+	report[9] = leds.mask;
+	for (axis = 0; axis < 4; axis++) {
+		int position = 25 - axis * 5;
+
+		report[position] = leds.patterns[axis].period;
+		report[position + 1] = leds.patterns[axis].duration >> 8;
+		report[position + 2] = leds.patterns[axis].duration;
+		report[position + 3] = leds.patterns[axis].offTime;
+		report[position + 4] = leds.patterns[axis].onTime;
+	}
+	ds3UpdateUsbOutputState(controller, report);
+	goto transfer;
+sendPairing:
+	if (deviceId == DS3_USB_DEVICE_UNUSED)
+		return;
+	if (deviceId == ds3Usb.devices[0].deviceId)
+		index = 0;
+	else if (deviceId == ds3Usb.devices[1].deviceId)
+		index = 1;
+	else if (deviceId == ds3Usb.devices[2].deviceId)
+		index = 2;
+	else if (deviceId == ds3Usb.devices[3].deviceId)
+		index = 3;
+	else
+		return;
+	usb = &ds3Usb.devices[index];
+	report = controller->outputRequests[0]->buffer;
+	memset(report, 0, 64);
+	report[0] = 19;
+	for (axis = 0; axis < 6; axis++)
+		report[1 + axis] = ds3Usb.localAddress[5 - axis];
+	memcpy(report + 7, usb->linkKey, sizeof(usb->linkKey));
+	value = 0x0313;
+	length = 23;
+setFeature:
+	request.wIndex = 0;
+	request.bmRequestType = 0x21;
+	request.bRequest = 9;
+	request.wValue = value;
+	request.wLength = length;
+transfer:
+	SceUsbdForDriver_2E05660F(usb->controlPipe, &request, report,
+		ds3UsbSetupComplete, controller);
+	return;
+startInput:
+	controller->setupStage = 6;
+	if (ds3IsSuspending() != 0)
+		return;
+	deviceId = controller->usbDeviceId;
+	if (deviceId == DS3_USB_DEVICE_UNUSED)
+		return;
+	if (deviceId == ds3Usb.devices[0].deviceId)
+		index = 0;
+	else if (deviceId == ds3Usb.devices[1].deviceId)
+		index = 1;
+	else if (deviceId == ds3Usb.devices[2].deviceId)
+		index = 2;
+	else if (deviceId == ds3Usb.devices[3].deviceId)
+		index = 3;
+	else
+		return;
+	usb = &ds3Usb.devices[index];
+	if (usb->inputPipe < 0)
+		return;
+	interruptState = sceKernelSpinlockLowLockCpuSuspendIntr(&ds3Usb.inputLock);
+	input = controller->inputRequests[controller->inputIndex]->buffer;
+	controller->inputIndex ^= 1;
+	sceKernelSpinlockLowUnlockCpuResumeIntr(&ds3Usb.inputLock, interruptState);
+	SceUsbdForDriver_A0BF85B8(usb->inputPipe, input, usb->inputPacketSize,
+		ds3UsbInputComplete, controller);
 }
 
 int ds3UsbSetActuators(Ds3Device *controller, const Ds3ActuatorState *state)
@@ -1190,58 +1263,85 @@ void ds3UsbInputComplete(int result, int transferred, void *argument)
 		return;
 	device = &ds3Usb.devices[index];
 	if (controller->idProduct == 0x0268) {
-		if ((unsigned int)controller->setupStage > 29 &&
-			controller->inputReady == 0) {
-			if (controller->usbState == 4) {
-				controller->usbState = 5;
-			} else {
-				result = ds3AllocateDevice(2, deviceId, controller->deviceAddress);
-				if (result >= 0) {
-					controller->inputReady = 1;
-					controller->usbState = 2;
-					device->psSuppressionCount = 6;
-					ds3AssignPort(controller->deviceAddress, &controller->port, 1);
-					ds3SignalPortChange();
-					sceKernelPowerTick(0);
-				} else {
+		if ((unsigned int)controller->setupStage <= 29 ||
+			controller->inputReady != 0)
+			goto ds3Battery;
+		if (controller->usbState == 4) {
+			controller->usbState = 5;
+			goto ds3Battery;
+		}
+		result = ds3AllocateDevice(2, deviceId, controller->deviceAddress);
+		if (result >= 0) {
+			controller->inputReady = 1;
+			controller->usbState = 2;
+			device->psSuppressionCount = 6;
+			ds3AssignPort(controller->deviceAddress, &controller->port, 1);
+			ds3SignalPortChange();
+			sceKernelPowerTick(0);
+			goto ds3Battery;
+		}
+		if (result == -100) {
+			SceCtrlForDriver_6E183B9B(SCE_CTRL_ERROR_MAX_CONTROLLERS);
+			controller->usbState = 4;
+		}
+		deviceId = controller->usbDeviceId;
+		controller->setupStage = 33;
+		if (deviceId == DS3_USB_DEVICE_UNUSED)
+			return;
+		if (deviceId == ds3Usb.devices[0].deviceId)
+			index = 0;
+		else if (deviceId == ds3Usb.devices[1].deviceId)
+			index = 1;
+		else if (deviceId == ds3Usb.devices[2].deviceId)
+			index = 2;
+		else if (deviceId == ds3Usb.devices[3].deviceId)
+			index = 3;
+		else
+			return;
+		report = controller->outputRequests[0]->buffer;
+		memset(report, 0, 64);
+		request.bmRequestType = 0x21;
+		request.bRequest = 9;
+		request.wValue = 0x03f4;
+		request.wIndex = 0;
+		request.wLength = 4;
+		report[0] = 0x42;
+		report[1] = 11;
+		SceUsbdForDriver_2E05660F(ds3Usb.devices[index].controlPipe,
+			&request, report, ds3UsbSetupComplete, controller);
+		return;
+
+ds3Battery:
+		report = controller->inputRequests[controller->inputIndex]->buffer;
+		controller->batteryInfo = report[30];
+	} else if (controller->idProduct == 0x05c4) {
+		if (controller->inputReady != 0 ||
+			ds3FindBtDevice(controller->deviceAddress) != NULL)
+			goto ds4Battery;
+		report = controller->inputRequests[controller->inputIndex]->buffer;
+		if (report[0] == 1 && (report[7] & 1) != 0) {
+			if (ds3IsDs4UsbEnabled() != 0) {
+				result = ds3AllocateDevice(2, controller->usbDeviceId,
+					controller->deviceAddress);
+				if (result < 0) {
 					if (result == -100) {
 						SceCtrlForDriver_6E183B9B(SCE_CTRL_ERROR_MAX_CONTROLLERS);
 						controller->usbState = 4;
 					}
-					controller->setupStage = 33;
-					ds3UsbSendControlCommand(controller, controller->usbDeviceId, 11);
 					return;
 				}
+				controller->usbState = 2;
+				controller->inputReady = 1;
+				device->psSuppressionCount = 6;
+				ds3AssignPort(controller->deviceAddress, &controller->port, 2);
+				ds3SignalPortChange();
+				sceKernelPowerTick(0);
+			} else {
+				ds3UsbSetDs4Control(controller, 1);
 			}
 		}
-		report = controller->inputRequests[controller->inputIndex]->buffer;
-		controller->batteryInfo = report[30];
-	} else if (controller->idProduct == 0x05c4) {
-		if (controller->inputReady == 0 &&
-			ds3FindBtDevice(controller->deviceAddress) == NULL) {
-			report = controller->inputRequests[controller->inputIndex]->buffer;
-			if (report[0] == 1 && (report[7] & 1) != 0) {
-				if (ds3IsDs4UsbEnabled() != 0) {
-					result = ds3AllocateDevice(2, controller->usbDeviceId,
-						controller->deviceAddress);
-					if (result < 0) {
-						if (result == -100) {
-							SceCtrlForDriver_6E183B9B(SCE_CTRL_ERROR_MAX_CONTROLLERS);
-							controller->usbState = 4;
-						}
-						return;
-					}
-					controller->usbState = 2;
-					controller->inputReady = 1;
-					device->psSuppressionCount = 6;
-					ds3AssignPort(controller->deviceAddress, &controller->port, 2);
-					ds3SignalPortChange();
-					sceKernelPowerTick(0);
-				} else {
-					ds3UsbSetDs4Control(controller, 1);
-				}
-			}
-		}
+
+ds4Battery:
 		report = controller->inputRequests[controller->inputIndex]->buffer;
 		ds3UpdateBatteryInfo(controller, report[30]);
 	} else {

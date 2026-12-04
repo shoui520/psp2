@@ -26,7 +26,7 @@
 #include <widget/w_plane_button.h>
 #include "friend_lib.h"
 #include "friend_lib_http.h"
-#include <popup_list_view.h>
+#include "popup_list_view.h"
 
 extern "C" {
 SceInt32 sceKernelGetProcessTime(SceKernelSysClock *pSysClock);
@@ -41,6 +41,8 @@ SceInt32 SceNpCommonPs4_EB1B7375(void *parserCtx, const void *schema,
 						 void *),
 				 void *userData);
 paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);
+void ScePafMisc_E9C6A564(paf::common::SharedPtr<paf::Buffer> *out, size_t size,
+			 paf::memory::HeapAllocator *allocator);
 }
 
 using namespace paf;
@@ -897,7 +899,10 @@ static Widget *CreateUpdateButton(Widget *parent)
 /* Global SceFriendLib lifecycle */
 SharedPtr<Buffer> FriendLibAllocBuffer(size_t size)
 {
-	return HeapAllocBuffer::Allocate(size, s_libAllocator);
+	SharedPtr<Buffer> out;
+
+	ScePafMisc_E9C6A564(&out, size, s_libAllocator);
+	return out;
 }
 
 JobQueue *FriendLibGetJobQueue(void)
@@ -963,13 +968,14 @@ void FriendLibTerm(void)
 
 void FriendLibStart(void)
 {
-	s_libStartRefCount++;
+	if (s_libStartRefCount++ == 0)
+		PopupListInit();
 }
 
 void FriendLibStop(void)
 {
 	if (--s_libStartRefCount == 0)
-		PopupListViewPopTo(0);
+		PopupListClose();
 	if (s_libStartRefCount < 0)
 		s_libStartRefCount = 0;
 }
