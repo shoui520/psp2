@@ -703,10 +703,8 @@ void MsifEcdsaPrepare(struct MsifEcdsaWordPoint *convertedBase,
 	if ((unsigned int)words - 1 > 6)
 		return;
 	length = 2 * words;
-	index = 0;
-	do {
-		radixSquared[index++] = 0;
-	} while (index < length);
+	for (index = 0; index < length; index++)
+		radixSquared[index] = 0;
 	radixSquared[length] = 1;
 	MsifIntegerRemainder(radixSquared, radixSquared, length + 1, prime, words);
 	if (base != 0)
