@@ -103,7 +103,7 @@ static inline void IftuLoadCsc1(volatile SceIftuRegisters *regs,
 }
 
 /* Source half of a configuration bank, from a plane state. */
-static inline void IftuLoadSource(volatile SceIftuBufferRegisters *buffer,
+static inline __attribute__((always_inline)) void IftuLoadSource(volatile SceIftuBufferRegisters *buffer,
 	const SceIftuPlaneState *state)
 {
 	buffer->format = state->fb.pixelformat;
@@ -131,7 +131,7 @@ static inline void IftuLoadSource(volatile SceIftuBufferRegisters *buffer,
 }
 
 /* A plane without a frame shows a blank output-sized frame. */
-static inline void IftuLoadBlank(volatile SceIftuBufferRegisters *buffer,
+static inline __attribute__((always_inline)) void IftuLoadBlank(volatile SceIftuBufferRegisters *buffer,
 	const IftuPlane *plane)
 {
 	buffer->disabled = 1;
@@ -527,14 +527,14 @@ int sceIftuEnable(unsigned int index)
 		buffer->dstFormat = plane->output.pixelFormat;
 		buffer->dstWidth = plane->output.width;
 		buffer->dstHeight = plane->output.height;
-		if (plane->planeState.fb.pixelformat != 0)
-			IftuLoadSource(buffer, &plane->planeState);
-		else
+		if (plane->planeState.fb.pixelformat == 0)
 			IftuLoadBlank(buffer, plane);
+		else
+			IftuLoadSource(buffer, &plane->planeState);
 	}
 	control = plane->control;
 	planeControl = control->planeControl;
-	if ((index & ~2) == 1) {
+	if (index == 1 || index == 3) {
 		uint32_t setting = plane->mergeSetting;
 
 		if (setting == IFTU_NO_MERGE) {
@@ -545,18 +545,18 @@ int sceIftuEnable(unsigned int index)
 		}
 		control->blendControl = setting;
 	}
-	if (index & 1) {
+	if ((index & 1) == 0) {
 		if (plane->output.planeEnable == 1) {
-			planeControl |= 0x10;
-			control->plane[1].companion = 0;
+			planeControl |= 4;
+			control->plane[0].companion = 0;
 		} else {
-			planeControl &= ~0x10;
+			planeControl &= ~4;
 		}
 	} else if (plane->output.planeEnable == 1) {
-		planeControl |= 4;
-		control->plane[0].companion = 0;
+		planeControl |= 0x10;
+		control->plane[1].companion = 0;
 	} else {
-		planeControl &= ~4;
+		planeControl &= ~0x10;
 	}
 	plane->bank = 0;
 	plane->planeControl->bankSelect = 0;

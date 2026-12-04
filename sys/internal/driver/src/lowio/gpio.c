@@ -478,7 +478,6 @@ static const GpioIntr s_gpioIntrs[2][5] = {
 static __attribute__((noinline)) int GpioInit(void)
 {
 	SceKernelAllocMemBlockKernelOpt opt;
-	const GpioIntr *intr;
 	GpioContext *ctx;
 	void *base;
 	unsigned bank, gate;
@@ -504,12 +503,12 @@ static __attribute__((noinline)) int GpioInit(void)
 		ctx->uid = ret;
 		sceKernelGetMemBlockBase(ret, &base);
 		ctx->base = base;
-		intr = s_gpioIntrs[bank];
-		for (gate = 0; gate < 5; gate++, intr++) {
-			ctx->intrCodes[gate] = intr->code;
-			sceKernelRegisterIntrHandler(intr->code, intr->name, 0,
-				GpioIntrHandler, ctx, intr->priority,
-				intr->targetCpu, &s_gpioIntrOpt);
+		for (gate = 0; gate < 5; gate++) {
+			s_gpio[bank].intrCodes[gate] = s_gpioIntrs[bank][gate].code;
+			sceKernelRegisterIntrHandler(s_gpioIntrs[bank][gate].code,
+				s_gpioIntrs[bank][gate].name, 0, GpioIntrHandler, ctx,
+				s_gpioIntrs[bank][gate].priority,
+				s_gpioIntrs[bank][gate].targetCpu, &s_gpioIntrOpt);
 		}
 	}
 	ScePervasiveForDriver_2F195C97();
