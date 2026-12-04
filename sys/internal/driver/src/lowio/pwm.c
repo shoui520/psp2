@@ -100,7 +100,11 @@ int ScePwmForDriver_13161CCC(unsigned int channel, uint32_t flags,
 			return PWM_ERROR_BUSY;
 		previous = PWM_STATE_STOPPED;
 	}
-	s_pwm.state[channel] = PWM_STATE_RUNNING;
+	{
+		uint8_t *state = s_pwm.state;
+
+		state[channel] = PWM_STATE_RUNNING;
+	}
 	if (control & SCE_PWM_CONTROL_ENABLE)
 		control = (flags & SCE_PWM_CONTROL_LEVELS) |
 			SCE_PWM_CONTROL_UPDATE | SCE_PWM_CONTROL_ENABLE;
@@ -165,7 +169,7 @@ int ScePwmForDriver_514773B1(unsigned int channel, uint32_t period,
 	if (state == PWM_STATE_RUNNING && (control & SCE_PWM_CONTROL_UPDATE) != 0)
 		return PWM_ERROR_BUSY;
 	pwm->period = period;
-	pwm->duty = duty;
+	regs->channel[channel].duty = duty;
 	pwm->control |= SCE_PWM_CONTROL_UPDATE;
 	return 0;
 }
@@ -173,6 +177,7 @@ int ScePwmForDriver_514773B1(unsigned int channel, uint32_t period,
 int ScePwmForDriver_0374213C(unsigned int channel, uint16_t *periodOut,
 	uint16_t *dutyOut, uint32_t *levelOut)
 {
+	volatile ScePwmRegisters *regs = s_pwm.registers;
 	volatile ScePwmChannelRegisters *pwm;
 	uint32_t control, period, duty, level;
 	int state;
@@ -180,7 +185,7 @@ int ScePwmForDriver_0374213C(unsigned int channel, uint16_t *periodOut,
 	if (channel > 1)
 		return PWM_ERROR_CHANNEL;
 	state = s_pwm.state[channel];
-	pwm = &s_pwm.registers->channel[channel];
+	pwm = &regs->channel[channel];
 	control = pwm->control;
 	period = pwm->period;
 	duty = pwm->duty;
