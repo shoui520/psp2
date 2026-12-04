@@ -82,12 +82,14 @@ static __attribute__((noinline)) void checkoutDialogInit(SceSize argSize, const 
 		if (*init != NULL)
 			(*init)();
 	}
+	Module *module = *(Module *const *)argp;
+
 	s_moduleInterface.init_func = checkoutDialogPluginInit;
 	s_moduleInterface.start_func = checkoutDialogPluginStart;
 	s_moduleInterface.stop_func = checkoutDialogStop;
 	s_moduleInterface.exit_func = checkoutDialogPluginExit;
 	s_moduleInterface.set_param_func = checkoutDialogSetParam;
-	(*(Module *const *)argp)->SetInterface(0, &s_moduleInterface);
+	module->SetInterface(0, &s_moduleInterface);
 }
 
 static __attribute__((noinline)) void checkoutDialogTerm(void)
@@ -118,19 +120,24 @@ static void checkoutDialogUpdate(void *userdata)
 static void checkoutDialogStart(Plugin *plugin)
 {
 	CommonDialogStoreCheckoutParam *work;
-	SceKernelSystemSwVersion version;
-	SceUInt32 i;
+	union {
+		SceKernelSystemSwVersion sw;
+		struct {
+			SceSize size;
+			char versionString[0x1c];
+			SceUInt64 version;
+		} raw;
+	} version;
+	int i;
 
 	work = (CommonDialogStoreCheckoutParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_CHECKOUT);
-	version.size = sizeof(version);
+	version.sw.size = sizeof(version.sw);
 	s_plugin = NULL;
 	s_aborted = false;
-	if (sceKernelGetSystemSwVersion(&version) < 0) {
-		version.version = 0xffffffff;
-		version.versionExtra = 0xffffffff;
-	}
-	if (work->param.sdkVersion > version.version)
-		work->param.sdkVersion = version.version;
+	if (sceKernelGetSystemSwVersion(&version.sw) < 0)
+		version.raw.version = ~0ULL;
+	if (work->param.sdkVersion > (SceUInt32)version.raw.version)
+		work->param.sdkVersion = (SceUInt32)version.raw.version;
 	switch (work->param.mode) {
 	case SCE_STORE_CHECKOUT_DIALOG_MODE_CHECKOUT:
 	case SCE_STORE_CHECKOUT_DIALOG_MODE_CHECKOUT2:
@@ -161,24 +168,29 @@ static void checkoutDialogStart(Plugin *plugin)
 
 	init.arguments[string("ctx_id")] = Plugin::Argument(work->param.ctxId);
 
-	sce_paf_memset(&s_param, 0, sizeof(s_param));
-	s_param.sdkVersion = work->param.sdkVersion;
-	if (work->param.mode == SCE_STORE_CHECKOUT_DIALOG_MODE_CHECKOUT2 ||
-	    work->param.mode == SCE_STORE_CHECKOUT_DIALOG_MODE_DOWNLOAD2)
-		s_param.flags |= STORE_CHECKOUT_PLUGIN_FLAG_MODE2;
-	else if (work->param.mode == SCE_STORE_CHECKOUT_DIALOG_MODE_INSTALL_AND_UPGRADE)
-		s_param.flags |= STORE_CHECKOUT_PLUGIN_FLAG_INSTALL;
-	s_param.type = STORE_CHECKOUT_PLUGIN_PARAM_TYPE_DIALOG;
-	for (i = 0; i < work->param.skuNum; i++) {
-		if (i >= STORE_CHECKOUT_DIALOG_SKU_NUM_MAX)
-			break;
-		if (work->param.sdkVersion < CHECKOUT_DIALOG_SDK_VERSION_SKIP_EMPTY_SKU)
-			s_param.skuIds.push_back(string((const char *)work->skuIds[i]));
-		else if (work->skuIds[i][0] != '\0')
-			s_param.skuIds.push_back(string((const char *)work->skuIds[i]));
+	{
+		sce_paf_memset(&s_param, 0, sizeof(s_param));
+		s_param.sdkVersion = work->param.sdkVersion;
+		if (work->param.mode == SCE_STORE_CHECKOUT_DIALOG_MODE_CHECKOUT2 ||
+		    work->param.mode == SCE_STORE_CHECKOUT_DIALOG_MODE_DOWNLOAD2)
+			s_param.flags |= STORE_CHECKOUT_PLUGIN_FLAG_MODE2;
+		else if (work->param.mode == SCE_STORE_CHECKOUT_DIALOG_MODE_INSTALL_AND_UPGRADE)
+			s_param.flags |= STORE_CHECKOUT_PLUGIN_FLAG_INSTALL;
+		s_param.type = STORE_CHECKOUT_PLUGIN_PARAM_TYPE_DIALOG;
+		for (i = 0; i < work->param.skuNum; i++) {
+			if (i >= STORE_CHECKOUT_DIALOG_SKU_NUM_MAX)
+				break;
+			if (work->param.sdkVersion >= CHECKOUT_DIALOG_SDK_VERSION_SKIP_EMPTY_SKU) {
+				if (work->skuIds[i][0] != '\0')
+					s_param.skuIds.push_back(string((const char *)work->skuIds[i]));
+			} else {
+				s_param.skuIds.push_back(string((const char *)work->skuIds[i]));
+			}
+		}
+		s_param.skuNum = work->param.skuNum;
+		string serviceId((const char *)work->serviceId);
+		s_param.serviceId = serviceId;
 	}
-	s_param.skuNum = work->param.skuNum;
-	s_param.serviceId = string((const char *)work->serviceId);
 
 	init.name = "store_checkout_plugin";
 	init.resource_file = "vs0:data/external/cdlg/store_checkout_plugin.rco";
@@ -228,12 +240,9 @@ static void checkoutDialogResult(SceInt32 result, SceInt32 npError)
 }
 
 /* a colour of the caller's, as store_checkout_plugin takes it */
-static inline void checkoutDialogColor(float *color, const SceCommonDialogColor *src)
+static inline math::v4 checkoutDialogColor(const SceCommonDialogColor *src)
 {
-	color[0] = src->r / 255.0f;
-	color[1] = src->g / 255.0f;
-	color[2] = src->b / 255.0f;
-	color[3] = src->a / 255.0f;
+	return math::v4(src->r / 255.0f, src->g / 255.0f, src->b / 255.0f, src->a / 255.0f);
 }
 
 /* store_checkout_plugin is loaded: starts it with the parameter and the caller's colours */
@@ -241,8 +250,6 @@ static void checkoutDialogLoadFinish(Plugin *plugin)
 {
 	CommonDialogStoreCheckoutParam *work;
 	StoreCheckoutPluginInterface *iface;
-	float bgColor[4];
-	float dimmerColor[4];
 
 	work = (CommonDialogStoreCheckoutParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_CHECKOUT);
 	s_plugin = plugin;
@@ -251,12 +258,12 @@ static void checkoutDialogLoadFinish(Plugin *plugin)
 		iface->start(s_mode, &s_param);
 		iface->setResultCallback(checkoutDialogResult);
 		if (work->param.commonParam.bgColor != NULL) {
-			checkoutDialogColor(bgColor, work->param.commonParam.bgColor);
-			iface->setBgColor(bgColor);
+			math::v4 bgColor = checkoutDialogColor(work->param.commonParam.bgColor);
+			iface->setBgColor(&bgColor);
 		}
 		if (work->param.commonParam.dimmerColor != NULL) {
-			checkoutDialogColor(dimmerColor, work->param.commonParam.dimmerColor);
-			iface->setDimmerColor(dimmerColor);
+			math::v4 dimmerColor = checkoutDialogColor(work->param.commonParam.dimmerColor);
+			iface->setDimmerColor(&dimmerColor);
 		}
 	}
 	SceCommonDialogMain_877BB562();

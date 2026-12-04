@@ -167,15 +167,6 @@ public:
 		{
 		}
 
-		/* copies the value both as an int and as a float */
-		Argument(const Argument &src)
-		{
-			type = src.type;
-			i = src.i;
-			f = src.f;
-			str = src.str;
-		}
-
 		/* the same two stores of the value as the copy (libcdlg_checkout's assignments) */
 		Argument &operator=(const Argument &src)
 		{

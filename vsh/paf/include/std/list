@@ -252,12 +252,14 @@ public:
 		if (head != NULL) {
 			_Node *node = head->next;
 
-			while (node != head) {
-				_Node *next = node->next;
+			if (node != head) {
+				do {
+					_Node *next = node->next;
 
-				destroy(&node->value);
-				operator delete(node);
-				node = next;
+					destroy(&node->value);
+					operator delete(node);
+					node = next;
+				} while (node != head);
 			}
 			head->prev = head;
 			head->next = head;

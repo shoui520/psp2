@@ -10,6 +10,7 @@
 #define STORE_CHECKOUT_PLUGIN_H
 
 #include <scetypes.h>
+#include <math/ngp/v4.h>
 #include <std/string>
 #include <std/vector>
 
@@ -38,23 +39,23 @@ struct StoreCheckoutPluginParam {
 	paf::vector<paf::string> skuIds;
 	SceUInt32 skuNum;
 	paf::vector<paf::string> reservedList;
-	SceInt32 reserved48;
+	SceInt32 reservedListCount;
 	paf::vector<SceInt32> reservedValues;
-	SceInt32 reserved68;
-	paf::string reservedString72;
-	paf::string reservedString84;
-	paf::string reservedString96;
-	paf::string reservedString108;
-	paf::string reservedString120;
-	SceInt32 reserved132;
+	SceInt32 reservedValuesCount;
+	paf::string reservedStringA;
+	paf::string reservedStringB;
+	paf::string reservedStringC;
+	paf::string reservedStringD;
+	paf::string reservedStringE;
+	SceInt32 reservedServiceOption;
 	paf::string serviceId;
-	SceInt32 reserved148;
-	paf::string reservedString152;
-	paf::string reservedString164;
-	paf::string reservedString176;
-	paf::string reservedString188;
-	paf::string reservedString200;
-	paf::string reservedString212;
+	SceInt32 reservedDetailOption;
+	paf::string reservedStringF;
+	paf::string reservedStringG;
+	paf::string reservedStringH;
+	paf::string reservedStringI;
+	paf::string reservedStringJ;
+	paf::string reservedStringK;
 };
 
 typedef char StoreCheckoutPluginParamServiceId[__builtin_offsetof(StoreCheckoutPluginParam, serviceId) == 136 ? 1 : -1];
@@ -71,8 +72,8 @@ struct StoreCheckoutPluginInterface {
 	void (*start)(SceInt32 mode, StoreCheckoutPluginParam *param);
 	void (*setResultCallback)(StoreCheckoutPluginResultCallback callback);
 	/* RGBA, 0 to 1 */
-	void (*setBgColor)(const float *color);
-	void (*setDimmerColor)(const float *color);
+	void (*setBgColor)(const paf::math::v4 *color);
+	void (*setDimmerColor)(const paf::math::v4 *color);
 };
 
 #endif

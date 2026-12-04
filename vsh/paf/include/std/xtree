@@ -246,6 +246,7 @@ public:
 	_Node *head;
 	size_type count;
 	key_compare comp;
+	allocator<_Node> alloc;
 
 private:
 	/* The node of key, else the nil node it ends at; NULL without a head. */
@@ -468,12 +469,12 @@ typename _Tree<_Traits>::_Node *_Tree<_Traits>::_Insert(const value_type &val, b
 
 	_Node *newnode = (_Node *)operator new(sizeof(_Node));
 
-	if (newnode == NULL) {
 #ifndef PAF_BUILD_2014
+	if (newnode == NULL)
 		ScePafStdc_D608246A();
 #endif
+	if (newnode == NULL)
 		return head;
-	}
 	new (newnode) _Node(where, head, head, val);
 	if (dir == 0) {
 		_Node *root = head;
@@ -481,14 +482,14 @@ typename _Tree<_Traits>::_Node *_Tree<_Traits>::_Insert(const value_type &val, b
 		root->parent = newnode;
 		root->left = newnode;
 		root->right = newnode;
-	} else if (dir >= 0) {
-		where->right = newnode;
-		if (where == head->right)
-			head->right = newnode;
-	} else {
+	} else if (dir < 0) {
 		where->left = newnode;
 		if (where == head->left)
 			head->left = newnode;
+	} else {
+		where->right = newnode;
+		if (where == head->right)
+			head->right = newnode;
 	}
 	++count;
 	_Rebalance(newnode);

@@ -51,6 +51,8 @@ extern "C" {
 
 using namespace paf;
 
+const char paf::s_empty_name[] = "";
+
 #if defined(GAME_CUSTOM_DATA_DIALOG)
 #define PLUGIN_DIALOG_TYPE			COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA
 typedef CommonDialogGameCustomDataParam PluginWorkParam;
@@ -140,14 +142,26 @@ enum InvitationDialogRequest {
 
 /* contacts_list_plugin's interface: it opens the list with the parameter below */
 struct ContactsListParam {
-	SceInt32 reserved[2];
+	ContactsListParam()
+		: reserved(0), type(0), mode(0)
+	{
+		sce_paf_memset(&npId, 0, sizeof(npId));
+		option = 0;
+		selected = NULL;
+		reservedTail[0] = 0;
+		reservedTail[1] = 0;
+		reservedTail[2] = 0;
+		reservedTail[3] = 0;
+	}
+
+	SceInt64 reserved;
 	string title;
 	SceInt32 type;
 	SceInt32 mode;
 	SceNpId npId;
 	SceInt32 option;
 	void (*selected)(SceInt32 result, SceInt32 status, const SceNpId *npId);
-	SceInt32 reserved72[4];
+	SceInt32 reservedTail[4];
 };
 
 struct ContactsListInterface {
@@ -168,11 +182,18 @@ struct PartyMemberListSelection {
 };
 
 struct PartyMemberListParam {
+	PartyMemberListParam()
+		: type(0), mode(0), sort(0), selected(NULL),
+		  reservedA(0), reservedB(0), selection(NULL)
+	{
+	}
+
 	SceInt32 type;
 	SceInt32 mode;
 	SceInt32 sort;
 	void (*selected)(SceInt32 result, SceInt32 status, const PartyMemberListSelection *selection);
-	SceInt32 reserved[2];
+	SceInt32 reservedA;
+	SceInt32 reservedB;
 	PartyMemberListSelection *selection;
 };
 
@@ -355,12 +376,14 @@ static __attribute__((noinline)) void invitationDialogInit(SceSize argSize, cons
 		if (*init != NULL)
 			(*init)();
 	}
+	Module *module = *(Module *const *)argp;
+
 	s_moduleInterface.init_func = invitationDialogPluginInit;
 	s_moduleInterface.start_func = invitationDialogPluginStart;
 	s_moduleInterface.stop_func = invitationDialogPluginStop;
 	s_moduleInterface.exit_func = invitationDialogPluginExit;
 	s_moduleInterface.set_param_func = invitationDialogSetParam;
-	(*(Module *const *)argp)->SetInterface(0, &s_moduleInterface);
+	module->SetInterface(0, &s_moduleInterface);
 }
 
 static __attribute__((noinline)) void invitationDialogTerm(void)
@@ -481,11 +504,11 @@ int InvitationDialogThread::Initialize()
 		Plugin::PageOpenParam openParam;
 
 		openParam.overwrite_draw_priority = priority;
-		ui::Scene *scene = plugin->PageOpen(IDParam("", INVITATION_DIALOG_PAGE_ID), openParam);
+		ui::Scene *scene = plugin->PageOpen(IDParam(s_empty_name, INVITATION_DIALOG_PAGE_ID), openParam);
 
 		if (scene != NULL) {
 			ScePafWidget_0253DC9C(scene, true);
-			ui::Widget *plane = scene->FindChild(IDParam("", INVITATION_DIALOG_BG_PLANE_ID), 0);
+			ui::Widget *plane = scene->FindChild(IDParam(s_empty_name, INVITATION_DIALOG_BG_PLANE_ID), 0);
 
 			if (plane != NULL) {
 				math::v4 color(bgColor.r / 255.0f, bgColor.g / 255.0f, bgColor.b / 255.0f,
@@ -497,22 +520,30 @@ int InvitationDialogThread::Initialize()
 	}
 
 	request = INVITATION_DIALOG_REQUEST_IMPL;
-	{
+	do {
 		InvitationDialogWork work("Initialize");
 
-		if (work.m_work == NULL || (ret = work.m_work->errorCode) >= 0) {
-			if (GetSdkVersion() < INVITATION_DIALOG_SDK_VERSION_POOL_CHECK ||
-			    (ret = invitationDialogCheckMemoryPool()) >= 0) {
-				ret = 0;
-				if (!SceNpManager_A6964218()) {
-					ret = SCE_NP_ERROR_NOT_INITIALIZED;
-					SetErrorCode(SCE_NP_ERROR_NOT_INITIALIZED);
-				}
+		if (work.m_work != NULL && (ret = work.m_work->errorCode) < 0) {
+			request = INVITATION_DIALOG_REQUEST_IMPL_DONE;
+			break;
+		}
+		if (GetSdkVersion() >= INVITATION_DIALOG_SDK_VERSION_POOL_CHECK) {
+			ret = invitationDialogCheckMemoryPool();
+			if (ret < 0) {
+				request = INVITATION_DIALOG_REQUEST_IMPL_DONE;
+				break;
 			}
 		}
-	}
-	if (ret < 0)
-		request = INVITATION_DIALOG_REQUEST_IMPL_DONE;
+		ret = 0;
+		if (!SceNpManager_A6964218()) {
+			ret = SCE_NP_ERROR_NOT_INITIALIZED;
+			SetErrorCode(SCE_NP_ERROR_NOT_INITIALIZED);
+		}
+		if (ret < 0) {
+			request = INVITATION_DIALOG_REQUEST_IMPL_DONE;
+			break;
+		}
+	} while (0);
 	common::MainThreadCallList::Register(invitationDialogUpdate, NULL);
 	Request(request);
 	Start();
@@ -703,17 +734,6 @@ void InvitationDialogThread::EntryFunction()
 				if (iface != NULL) {
 					ContactsListParam param;
 
-					param.reserved[0] = 0;
-					param.reserved[1] = 0;
-					param.type = 0;
-					param.mode = 0;
-					sce_paf_memset(&param.npId, 0, sizeof(param.npId));
-					param.option = 0;
-					param.selected = NULL;
-					param.reserved72[0] = 0;
-					param.reserved72[1] = 0;
-					param.reserved72[2] = 0;
-					param.reserved72[3] = 0;
 					if (GetDialogStatus() == INVITATION_DIALOG_STATUS_CONTACTS)
 						param.option = INVITATION_DIALOG_CONTACTS_OPTION_RETURN;
 					param.type = 3;
@@ -784,13 +804,6 @@ void InvitationDialogThread::EntryFunction()
 				PartyMemberListParam param;
 				PartyMemberListInterface *iface;
 
-				param.type = 0;
-				param.mode = 0;
-				param.sort = 0;
-				param.selected = NULL;
-				param.reserved[0] = 0;
-				param.reserved[1] = 0;
-				param.selection = NULL;
 				iface = (PartyMemberListInterface *)plugin->GetInterface(1);
 				if (iface != NULL) {
 					PartyMemberListSelection selection;
@@ -819,9 +832,9 @@ void InvitationDialogThread::EntryFunction()
 					}
 					param.mode = 1;
 					param.sort = 1;
+					param.selected = invitationDialogPartySelected;
 					param.selection = &selection;
 					param.type = 1;
-					param.selected = invitationDialogPartySelected;
 					thread::RMutex::main_thread_mutex.Lock();
 					iface->open(&param);
 					thread::RMutex::main_thread_mutex.Unlock();
@@ -856,6 +869,9 @@ void InvitationDialogThread::EntryFunction()
 		case INVITATION_DIALOG_REQUEST_IMPL_DONE:
 			UnloadPlugin(INVITATION_DIALOG_PLUGIN_IMPL);
 			switch (GetDialogStatus()) {
+			case 0:
+			case 1:
+				break;
 			case INVITATION_DIALOG_STATUS_SEND:
 				Request(INVITATION_DIALOG_REQUEST_FRIEND_SELECT);
 				continue;
@@ -946,20 +962,20 @@ void InvitationDialogThread::friendListSelectedCallbackProc(SceInt32 result)
 {
 	if (result == 0) {
 		InvitationDialogWork work("friendListSelectedCallbackProc");
-		list<SceNpId>::iterator it;
 
-		for (it = m_friendSelect.selected.begin(); it != m_friendSelect.selected.end(); ++it) {
-			SceInt32 i;
+		for (list<SceNpId>::iterator it = m_friendSelect.selected.begin();
+		     it != m_friendSelect.selected.end(); ++it) {
+			SceInt32 i = 0;
 
-			for (i = 0; i < INVITATION_DIALOG_ADDRESS_MAX; i++) {
-				if (plugin_strncmp(work.m_work->addresses[i].handle.data, it->handle.data,
-						    SCE_NP_ONLINEID_MAX_LENGTH) == 0)
-					break;
+			while (plugin_strncmp(work.m_work->addresses[i].handle.data,
+					      it->handle.data, SCE_NP_ONLINEID_MAX_LENGTH) != 0) {
 				if (work.m_work->addresses[i].handle.data[0] == '\0') {
-					sce_paf_memcpy(&work.m_work->addresses[i], &*it, sizeof(SceNpId));
+					sce_paf_memcpy(&work.m_work->addresses[i], &(*it), sizeof(SceNpId));
 					sce_paf_memcpy(work.m_work->addresses[i].opt, "x", 1);
 					break;
 				}
+				if (++i >= INVITATION_DIALOG_ADDRESS_MAX)
+					break;
 			}
 		}
 	}

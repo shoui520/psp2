@@ -1144,8 +1144,9 @@ inline bool operator!=(const wstring &left, const wstring &right)
 
 inline bool operator<(const string &left, const string &right)
 {
-	return (unsigned char)*left.c_str() < (unsigned char)*right.c_str() ||
-	       sce_paf_strcmp(left.c_str(), right.c_str()) < 0;
+	if ((unsigned char)*left.c_str() < (unsigned char)*right.c_str())
+		return true;
+	return sce_paf_strcmp(left.c_str(), right.c_str()) < 0;
 }
 
 }
