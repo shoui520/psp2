@@ -913,9 +913,9 @@ int sceDsiStartDisplay(unsigned head, unsigned start)
 	vbp = mode->vBackPorch;
 	interlaced = mode->interlaced;
 	regs->videoMode = interlaced == 1 ? 3 : 0;
-	if (s_dsi[head].lanes == 2)
+	if (ctx->lanes == 2)
 		clocks = 6;
-	else if (s_dsi[head].pixelSize == 24)
+	else if (ctx->pixelSize == 24)
 		clocks = 4;
 	else
 		clocks = 5;
