@@ -44,7 +44,7 @@ struct MemBlockObject {
 	SceUInt32 attr;				/* 0x14: MEMBLOCK_ATTR_* */
 	uintptr_t vbase;			/* 0x18 */
 	SceSize size;				/* 0x1c */
-	SceKernelRWSpinlock lock;		/* 0x20 */
+	volatile SceKernelRWSpinlock lock;		/* 0x20 */
 	union {
 		struct {
 			void *partition;		/* 0x24 */

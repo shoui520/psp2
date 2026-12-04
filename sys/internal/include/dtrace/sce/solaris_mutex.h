@@ -24,7 +24,7 @@ typedef struct kmutex {
 	dtrace_mutex_kind_t kind;
 	union {
 		SceUID uid;			/* DTRACE_MUTEX_KERNEL */
-		SceKernelSpinlock lock;		/* DTRACE_MUTEX_SPIN */
+		volatile SceKernelSpinlock lock;		/* DTRACE_MUTEX_SPIN */
 	};
 	SceUID owner;				/* the spinlock holder's thread, or -1 */
 	char name[32];

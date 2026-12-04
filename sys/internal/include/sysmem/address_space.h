@@ -130,7 +130,7 @@ _Static_assert(sizeof(Partition) == 0x80, "Partition size");
 typedef struct AddressSpaceObject {
 	SceObjectBase base;
 	SceInt32 refCount;			/* 0x08 */
-	SceKernelSpinlock lock;			/* 0x0c: the partition tables */
+	volatile SceKernelSpinlock lock;			/* 0x0c: the partition tables */
 	SceUInt32 type;				/* 0x10 */
 	SceUID pid;				/* 0x14: the owning process */
 	AddressSpaceContext *context;		/* 0x18 */

@@ -406,7 +406,7 @@ typedef struct NameHeapControl {
 	SceUInt32 seed;				/* 0x04: of the hash */
 	NameEntry **buckets;			/* 0x08 */
 	FixedHeap *entryHeap;			/* 0x0c: of 0x30-byte entries */
-	SceKernelRWSpinlock locks[NAME_HEAP_LOCKS];	/* 0x10: by hash */
+	volatile SceKernelRWSpinlock locks[NAME_HEAP_LOCKS];	/* 0x10: by hash */
 	volatile SceUInt32 count;		/* 0x50: high-water counter, peak << 16 | count; atomics */
 } NameHeapControl;
 

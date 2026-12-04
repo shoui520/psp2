@@ -36,7 +36,7 @@
 
 /* the free blocks of one type */
 typedef struct SmbFifo {
-	SceKernelRWSpinlock lock;
+	volatile SceKernelRWSpinlock lock;
 	SceUInt32 count;		/* 0x04 */
 	SceUInt32 reserved;
 	SceUInt32 lowCount;		/* 0x0c: raised by each push, lowered to count by a pop below it */

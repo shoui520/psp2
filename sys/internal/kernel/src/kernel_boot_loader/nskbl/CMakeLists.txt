@@ -178,6 +178,9 @@ set_source_files_properties(${sysmem_c_sources} PROPERTIES
 set_source_files_properties(${sysmem_source}/l2cc_maintenance.S PROPERTIES COMPILE_OPTIONS "")
 set_source_files_properties(${sysmem_source}/serial.c ${sysmem_source}/uid.c PROPERTIES
 	COMPILE_OPTIONS "-fdelete-null-pointer-checks;-fuse-caller-save;-fsigned-char")
+# Sony built the DIP switch file for size (literal pools), as in os0's sysmem
+set_source_files_properties(${sysmem_source}/dipsw.c PROPERTIES
+	COMPILE_OPTIONS "-fdelete-null-pointer-checks;-fuse-caller-save;-Os")
 # the atomic entry points in ARM instructions, as os0's (sysmem/sources.cmake)
 set_source_files_properties(${sysmem_source}/atomics_small.c ${sysmem_source}/atomics32.c
 	${sysmem_source}/atomic_counters.c PROPERTIES

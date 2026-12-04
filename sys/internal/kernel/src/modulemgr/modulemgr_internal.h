@@ -242,7 +242,7 @@ typedef struct LibraryDB {
 	SceUInt16 moduleCount;
 	SceUInt16 flags;
 	Addr2ModTable *addr2mod;
-	SceKernelSpinlock lock;
+	volatile SceKernelSpinlock lock;
 } LibraryDB;
 
 typedef struct ModulemgrPrivate {
