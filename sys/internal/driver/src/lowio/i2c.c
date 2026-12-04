@@ -407,7 +407,6 @@ static int I2cSysEvent(int resume, int event, void *args, void *opt)
 /* our name */
 static __attribute__((noinline)) int I2cInit(void)
 {
-	SceKernelAllocMemBlockKernelOpt opt;
 	I2cContext *ctx;
 	void *base;
 	unsigned bus;
@@ -415,16 +414,18 @@ static __attribute__((noinline)) int I2cInit(void)
 
 	memset(s_i2c, 0, sizeof(s_i2c));
 	for (bus = 0; bus < 2; bus++) {
-		memset(&opt, 0, sizeof(opt));
-		opt.size = 0x58;
-		opt.attr = 2;
-		if (bus) {
-			opt.paddr = I2C_REG_BASE(1);
-			ret = sceKernelAllocMemBlockForKernel("SceI2c1Reg", 0x20100806,
-				0x1000, &opt);
-		} else {
+		SceKernelAllocMemBlockKernelOpt opt = {
+			.size = sizeof(opt),
+			.attr = SCE_KERNEL_ALLOC_MEMBLOCK_ATTR_HAS_PADDR,
+		};
+
+		if (bus == 0) {
 			opt.paddr = I2C_REG_BASE(0);
 			ret = sceKernelAllocMemBlockForKernel("SceI2c0Reg", 0x20100806,
+				0x1000, &opt);
+		} else {
+			opt.paddr = I2C_REG_BASE(1);
+			ret = sceKernelAllocMemBlockForKernel("SceI2c1Reg", 0x20100806,
 				0x1000, &opt);
 		}
 		if (ret < 0)
