@@ -18,6 +18,7 @@
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_pool.h>
 #include <thread/thread.h>
+#include "picture_file_creator.h"
 
 /* SceCameraCore error codes */
 #define CAMERA_CORE_ERROR_GENERIC		((int)0x80103E01)
@@ -388,6 +389,8 @@ public:
 	int m_outputOrientation;
 	int m_result;
 	uint32_t m_encodedSize;
+	ExifMetadata m_exif;
+	ExifGpsMetadata m_gps;
 	CameraMakerNoteParam m_makerNoteCopy;
 };
 

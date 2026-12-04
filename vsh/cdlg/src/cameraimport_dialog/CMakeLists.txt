@@ -16,6 +16,7 @@ psp2_module(vs0_sys_external_libcdlg_cameraimport KIND user COMPILER snc SOURCES
 	../photoreview_dialog/src/plugin_app.cpp
 	../photoreview_dialog/src/gui_dialog.cpp
 	../msg_dialog/msg_dialog_util.cpp
+	../../../../sys/sdk/target/src/sfmt19937/sfmt19937.c
 	../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
 	../../../../sys/sdk/target/src/libsnc/i32ops.c
 	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
@@ -31,3 +32,7 @@ target_compile_definitions(vs0_sys_external_libcdlg_cameraimport PRIVATE
 	CDLG_NO_DIALOG_PAGE_SLIDEOUT
 )
 target_link_options(vs0_sys_external_libcdlg_cameraimport PRIVATE -Wl,--gc-sections)
+set_source_files_properties(
+	../../../../sys/sdk/target/src/sfmt19937/sfmt19937.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector")

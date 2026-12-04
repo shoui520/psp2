@@ -6,6 +6,9 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <scejpegenc.h>
+extern "C" {
+#include <libsfmt19937.h>
+}
 #include <kernel/processmgr.h>
 #include <std/string.h>
 #include <std/string>
@@ -20,6 +23,8 @@
 #include "camera_core.h"
 #include "picture_file_creator.h"
 
+void *operator new(size_t size, paf::memory::HeapAllocator *heap);
+
 extern "C" {
 int sceJpegArmEncoderGetContextSize(void);
 int sceJpegArmEncoderInit(void *ctx, int width, int height, int pixelFormat, void *outBuf,
@@ -31,8 +36,10 @@ int SceJpegEncArm_4EE1BAED(void *ctx, const void *yPlane, const void *cbPlane,
 			   int *outSize);
 int sceJpegArmEncoderEnd(void *ctx);
 void *ScePafStdc_3CF19248(size_t size, void *heap);
-int scePhotoExportFromFile(const char *path, const void *param, void *work, void *cb, void *arg,
-			   char *outPath, SceSize outPathSize);
+int sceKernelGetSystemSwVersion(void *info);
+int ScePhotoExport_2EFB7250(const void *param, int count, void *workMem,
+			    int (*cancelCb)(void *), void *cancelArg, void *progressCb,
+			    int flags, void *result);
 }
 
 using namespace paf;
@@ -43,6 +50,28 @@ using namespace paf::memory;
 static bool s_creatorInitialized = false;
 static HeapAllocator *s_workHeap = NULL;
 static bool s_photoExportInitialized = false;
+
+static __attribute__((noinline)) void ClearWorkHeap(void)
+{
+	s_workHeap = NULL;
+}
+
+static __attribute__((noinline)) int SetWorkHeap(HeapAllocator *heap)
+{
+	if (s_workHeap != NULL)
+		return PIC_CREATOR_ERROR_INVALID_STATE;
+	s_workHeap = heap;
+	if (heap == NULL) {
+		s_workHeap = NULL;
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	}
+	return 0;
+}
+
+static __attribute__((noinline)) HeapAllocator *GetWorkHeap(void)
+{
+	return s_workHeap;
+}
 
 static int OpenLocalFileSync(LocalFile &file, const LocalFile::OpenArg &arg)
 {
@@ -68,11 +97,6 @@ struct EncodeCancelHook {
 	int (*isCanceled)(void *arg);
 	void *arg;
 };
-
-static int CheckJobCanceled(void *arg)
-{
-	return (arg != NULL) ? (((paf::job::JobItem *)arg)->IsCanceled() ? 1 : 0) : 0;
-}
 
 static bool IsEncodeCanceled(const EncodeCancelHook *hook)
 {
@@ -913,140 +937,132 @@ private:
 	ByteBufferWriter m_stream;
 };
 
-/* EXIF metadata model */
-struct ExifRational {
-	uint32_t num;
-	uint32_t den;
-};
-
-struct ExifGpsMetadata {
-	ExifGpsMetadata()
-		: hasVersion(false), hasLatRef(false), hasLat(false), hasLonRef(false),
-		  hasLon(false), altRef(0), hasAltRef(false), hasAlt(false), hasTimeStamp(false),
-		  hasMeasureMode(false), hasImgDirectionRef(false), hasImgDirection(false),
-		  hasMapDatum(false), hasDateStamp(false)
-	{
-		sce_paf_memset(version, 0, sizeof(version));
-		sce_paf_memset(lat, 0, sizeof(lat));
-		sce_paf_memset(lon, 0, sizeof(lon));
-		alt.num = 0;
-		alt.den = 1;
-		sce_paf_memset(timeStamp, 0, sizeof(timeStamp));
-		imgDirection.num = 0;
-		imgDirection.den = 1;
-	}
-
-	uint8_t version[4];
-	bool hasVersion;
-	string latRef;
-	bool hasLatRef;
-	ExifRational lat[3];
-	bool hasLat;
-	string lonRef;
-	bool hasLonRef;
-	ExifRational lon[3];
-	bool hasLon;
-	uint8_t altRef;
-	bool hasAltRef;
-	ExifRational alt;
-	bool hasAlt;
-	ExifRational timeStamp[3];
-	bool hasTimeStamp;
-	string measureMode;
-	bool hasMeasureMode;
-	string imgDirectionRef;
-	bool hasImgDirectionRef;
-	ExifRational imgDirection;
-	bool hasImgDirection;
-	string mapDatum;
-	bool hasMapDatum;
-	string dateStamp;
-	bool hasDateStamp;
-};
-
-struct ExifMetadata {
-	ExifMetadata()
-		: compression(6), hasCompression(true), hasMake(false), hasModel(false),
-		  orientation(1), hasOrientation(false), hasXRes(true), hasYRes(true),
-		  resUnit(2), hasResUnit(true), hasSoftware(false), hasDateTime(false),
-		  yCbCrPositioning(1), hasYCbCrPositioning(true), hasExifVersion(true),
-		  hasDateTimeOriginal(false), hasDateTimeDigitized(false), hasComponentsConfig(true),
-		  flash(32), hasFlash(true), hasFlashpixVersion(true), colorSpace(1),
-		  hasColorSpace(true), pixelXDim(0), hasPixelXDim(false), pixelYDim(0),
-		  hasPixelYDim(false), customRendered(0), hasCustomRendered(true), exposureMode(0),
-		  hasExposureMode(true), whiteBalance(0), hasWhiteBalance(true),
-		  sceneCaptureType(0), hasSceneCaptureType(true), interopIndex("R98"),
-		  hasInteropIndex(true), hasInteropVersion(true), makerNote(NULL), gps(NULL)
-	{
-		xRes.num = 72;
-		xRes.den = 1;
-		yRes.num = 72;
-		yRes.den = 1;
-		sce_paf_memcpy(exifVersion, "0221", 4);
-		componentsConfig[0] = 1;
-		componentsConfig[1] = 2;
-		componentsConfig[2] = 3;
-		componentsConfig[3] = 0;
-		sce_paf_memcpy(flashpixVersion, "0100", 4);
-		sce_paf_memcpy(interopVersion, "0100", 4);
-	}
-
-	uint16_t compression;
-	bool hasCompression;
-	string make;
-	bool hasMake;
-	string model;
-	bool hasModel;
-	uint16_t orientation;
-	bool hasOrientation;
-	ExifRational xRes;
-	bool hasXRes;
-	ExifRational yRes;
-	bool hasYRes;
-	uint16_t resUnit;
-	bool hasResUnit;
-	string software;
-	bool hasSoftware;
-	string dateTime;
-	bool hasDateTime;
-	uint16_t yCbCrPositioning;
-	bool hasYCbCrPositioning;
-	uint8_t exifVersion[4];
-	bool hasExifVersion;
-	string dateTimeOriginal;
-	bool hasDateTimeOriginal;
-	string dateTimeDigitized;
-	bool hasDateTimeDigitized;
-	uint8_t componentsConfig[4];
-	bool hasComponentsConfig;
-	uint16_t flash;
-	bool hasFlash;
-	uint8_t flashpixVersion[4];
-	bool hasFlashpixVersion;
-	uint16_t colorSpace;
-	bool hasColorSpace;
-	uint32_t pixelXDim;
-	bool hasPixelXDim;
-	uint32_t pixelYDim;
-	bool hasPixelYDim;
-	uint16_t customRendered;
-	bool hasCustomRendered;
-	uint16_t exposureMode;
-	bool hasExposureMode;
-	uint16_t whiteBalance;
-	bool hasWhiteBalance;
-	uint16_t sceneCaptureType;
-	bool hasSceneCaptureType;
-	string interopIndex;
-	bool hasInteropIndex;
-	uint8_t interopVersion[4];
-	bool hasInteropVersion;
-	CameraMakerNoteParam *makerNote;
-	ExifGpsMetadata *gps;
-};
-
-static void ConvertDegreesToDms(double degrees, ExifRational outDms[3])
+/* Modular EXIF / GPS / MakerNote helpers */
+static __attribute__((noinline)) int InitExifDefaults(ExifMetadata *exif)
 {
+	if (exif == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	exif->compression = 6;
+	exif->hasCompression = true;
+	exif->xRes.num = 72;
+	exif->xRes.den = 1;
+	exif->hasXRes = true;
+	exif->yRes.num = 72;
+	exif->yRes.den = 1;
+	exif->hasYRes = true;
+	exif->resUnit = 2;
+	exif->hasResUnit = true;
+	exif->yCbCrPositioning = 1;
+	exif->hasYCbCrPositioning = true;
+	sce_paf_memcpy(exif->exifVersion, "0221", 4);
+	exif->hasExifVersion = true;
+	exif->componentsConfig[0] = 1;
+	exif->componentsConfig[1] = 2;
+	exif->componentsConfig[2] = 3;
+	exif->componentsConfig[3] = 0;
+	exif->hasComponentsConfig = true;
+	exif->flash = 32;
+	exif->hasFlash = true;
+	sce_paf_memcpy(exif->flashpixVersion, "0100", 4);
+	exif->hasFlashpixVersion = true;
+	exif->colorSpace = 1;
+	exif->hasColorSpace = true;
+	exif->customRendered = 0;
+	exif->hasCustomRendered = true;
+	exif->exposureMode = 0;
+	exif->hasExposureMode = true;
+	exif->whiteBalance = 0;
+	exif->hasWhiteBalance = true;
+	exif->sceneCaptureType = 0;
+	exif->hasSceneCaptureType = true;
+	exif->interopIndex = "R98";
+	exif->hasInteropIndex = true;
+	sce_paf_memcpy(exif->interopVersion, "0100", 4);
+	exif->hasInteropVersion = true;
+	return 0;
+}
+
+static __attribute__((noinline)) int InitMakerNoteDefaults(CameraMakerNoteParam *makerNote)
+{
+	if (makerNote == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	makerNote->effectVersion.value = "1.0";
+	makerNote->effectVersion.present = true;
+	return 0;
+}
+
+static __attribute__((noinline)) int SetExifDateTime(ExifMetadata *exif, rtc::Tick localTick)
+{
+	if (exif == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	rtc::DateTime dt;
+	int ret = rtc::ConvertTickToDateTime(&localTick, &dt, NULL);
+
+	if (ret == 0) {
+		char dtStr[20];
+
+		sce_paf_snprintf(dtStr, sizeof(dtStr), "%04d:%02d:%02d %02d:%02d:%02d", dt.year,
+				 dt.month, dt.day, dt.hour, dt.minute, dt.second);
+		dtStr[19] = '\0';
+		paf::string formatted(dtStr);
+
+		exif->dateTime = formatted;
+		exif->hasDateTime = true;
+		exif->dateTimeOriginal = formatted;
+		exif->hasDateTimeOriginal = true;
+		exif->dateTimeDigitized = formatted;
+		exif->hasDateTimeDigitized = true;
+	}
+	return ret;
+}
+
+static __attribute__((noinline)) int SetExifGpsTimestamp(ExifGpsMetadata *gps, rtc::Tick utcTick)
+{
+	if (gps == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	rtc::DateTime dt;
+	int ret = rtc::ConvertTickToDateTime(&utcTick, &dt, NULL);
+
+	if (ret == 0) {
+		ExifRational hms[3];
+
+		hms[0].num = dt.hour;
+		hms[0].den = 1;
+		hms[1].num = dt.minute;
+		hms[1].den = 1;
+		hms[2].num = dt.second;
+		hms[2].den = 1;
+		for (int i = 0; i < 3; ++i)
+			gps->timeStamp[i] = hms[i];
+		gps->hasTimeStamp = true;
+
+		char dateBuf[12];
+
+		sce_paf_snprintf(dateBuf, 11, "%04d:%02d:%02d", dt.year, dt.month, dt.day);
+		dateBuf[10] = '\0';
+		gps->dateStamp = dateBuf;
+		gps->hasDateStamp = true;
+	}
+	return ret;
+}
+
+static __attribute__((noinline)) int SetExifGpsDirection(ExifGpsMetadata *gps, double heading,
+							 const char *ref)
+{
+	if (gps == NULL || ref == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	gps->imgDirection.num = (uint32_t)((int)(heading * 100.0) % 36000U);
+	gps->imgDirection.den = 100;
+	gps->hasImgDirection = true;
+	gps->imgDirectionRef = ref;
+	gps->hasImgDirectionRef = true;
+	return 0;
+}
+
+static __attribute__((noinline)) int ConvertDegToDms(double degrees, ExifRational outDms[3])
+{
+	if (outDms == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
 	double absDeg = (degrees < 0.0) ? -degrees : degrees;
 	uint32_t wholeDeg = (uint32_t)absDeg;
 	double rem = absDeg - (double)wholeDeg;
@@ -1059,29 +1075,73 @@ static void ConvertDegreesToDms(double degrees, ExifRational outDms[3])
 	outDms[1].den = 1;
 	outDms[2].num = secsMillis;
 	outDms[2].den = 1000;
+	return 0;
 }
 
-static int PopulateExifMetadata(const CameraFrameInfo *frameInfo,
-				const CameraLocationInfo *location, const CameraPhotoMeta *meta,
-				rtc::Tick localTick, ExifMetadata *exif)
+static __attribute__((noinline)) int SetExifGpsPosition(ExifGpsMetadata *gps, double latitude,
+							double longitude, const char *mapDatum)
+{
+	if (gps == NULL || mapDatum == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	ExifRational latDms[3];
+	ExifRational lonDms[3];
+
+	sce_paf_memset(latDms, 0, sizeof(latDms));
+	sce_paf_memset(lonDms, 0, sizeof(lonDms));
+	if ((ConvertDegToDms(latitude, latDms) | ConvertDegToDms(longitude, lonDms)) != 0)
+		return PIC_CREATOR_ERROR_GENERIC;
+	for (int i = 0; i < 3; ++i)
+		gps->lat[i] = latDms[i];
+	gps->hasLat = true;
+	gps->latRef = (latitude >= 0.0) ? "N" : "S";
+	gps->hasLatRef = true;
+	for (int i = 0; i < 3; ++i)
+		gps->lon[i] = lonDms[i];
+	gps->hasLon = true;
+	gps->lonRef = (longitude >= 0.0) ? "E" : "W";
+	gps->hasLonRef = true;
+	gps->mapDatum = mapDatum;
+	gps->hasMapDatum = true;
+	return 0;
+}
+
+static __attribute__((noinline)) int SetExifGpsAltitude(ExifGpsMetadata *gps, double altitude)
+{
+	if (gps == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	double absAlt = (altitude < 0.0) ? -altitude : altitude;
+
+	gps->altRef = (altitude < 0.0) ? 1 : 0;
+	gps->hasAltRef = true;
+	gps->alt.num = (uint32_t)absAlt;
+	gps->alt.den = 1;
+	gps->hasAlt = true;
+	return 0;
+}
+
+static __attribute__((noinline)) int SetMakerNoteLocationAccuracy(CameraMakerNoteParam *makerNote,
+								  double accuracy)
+{
+	if (makerNote == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	if (accuracy < 0.0 || accuracy >= 2147483.0)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	makerNote->locationAccuracy.numerator = (uint32_t)(int)(accuracy * 1000.0);
+	makerNote->locationAccuracy.denominator = 1000;
+	makerNote->locationAccuracy.present = true;
+	return 0;
+}
+
+int BuildExifMetadata(const CameraFrameInfo *frameInfo, const CameraLocationInfo *location,
+		      const CameraPhotoMeta *meta, rtc::Tick localTick, ExifMetadata *exif)
 {
 	if (exif == NULL)
 		return 0;
-	rtc::DateTime dt;
+	int ret = InitExifDefaults(exif);
 
-	if (rtc::ConvertTickToDateTime(&localTick, &dt, NULL) == 0) {
-		char dtStr[20];
-
-		sce_paf_snprintf(dtStr, sizeof(dtStr), "%04d:%02d:%02d %02d:%02d:%02d", dt.year,
-				 dt.month, dt.day, dt.hour, dt.minute, dt.second);
-		dtStr[19] = '\0';
-		exif->dateTime = dtStr;
-		exif->hasDateTime = true;
-		exif->dateTimeOriginal = dtStr;
-		exif->hasDateTimeOriginal = true;
-		exif->dateTimeDigitized = dtStr;
-		exif->hasDateTimeDigitized = true;
-	}
+	if (ret != 0)
+		return ret;
+	SetExifDateTime(exif, localTick);
 	if (meta != NULL) {
 		if (!meta->make.empty()) {
 			exif->make = meta->make;
@@ -1111,14 +1171,18 @@ static int PopulateExifMetadata(const CameraFrameInfo *frameInfo,
 		exif->hasPixelYDim = true;
 	}
 	if (exif->makerNote != NULL) {
-		exif->makerNote->effectVersion.value = "1.0";
-		exif->makerNote->effectVersion.present = true;
+		ret = InitMakerNoteDefaults(exif->makerNote);
+		if (ret != 0)
+			return ret;
 		if (frameInfo != NULL) {
-			if (frameInfo->deviceId == CAMERA_CORE_DEVICE_FRONT) {
-				exif->makerNote->comment.value = "1";
-				exif->makerNote->comment.present = true;
-			} else if (frameInfo->deviceId == CAMERA_CORE_DEVICE_REAR) {
-				exif->makerNote->comment.value = "2";
+			const char *camTag = NULL;
+
+			if (frameInfo->deviceId == CAMERA_CORE_DEVICE_FRONT)
+				camTag = "1";
+			else if (frameInfo->deviceId == CAMERA_CORE_DEVICE_REAR)
+				camTag = "2";
+			if (camTag != NULL) {
+				exif->makerNote->comment.value = camTag;
 				exif->makerNote->comment.present = true;
 			}
 		}
@@ -1128,37 +1192,17 @@ static int PopulateExifMetadata(const CameraFrameInfo *frameInfo,
 		bool hasAlt = false;
 		bool anyGps = false;
 
-		if (location->latitude > -9998.0 && location->longitude > -9998.0) {
-			ConvertDegreesToDms(location->latitude, exif->gps->lat);
-			exif->gps->hasLat = true;
-			exif->gps->latRef = (location->latitude >= 0.0) ? "N" : "S";
-			exif->gps->hasLatRef = true;
-			ConvertDegreesToDms(location->longitude, exif->gps->lon);
-			exif->gps->hasLon = true;
-			exif->gps->lonRef = (location->longitude >= 0.0) ? "E" : "W";
-			exif->gps->hasLonRef = true;
-			exif->gps->mapDatum = "WGS-84";
-			exif->gps->hasMapDatum = true;
+		if (location->latitude > -9998.0 && location->longitude > -9998.0 &&
+		    SetExifGpsPosition(exif->gps, location->latitude, location->longitude,
+				       "WGS-84") == 0) {
 			hasCoords = true;
 			anyGps = true;
-			if (exif->makerNote != NULL && location->horizontalAccuracy > -9998.0f &&
-			    location->horizontalAccuracy >= 0.0f &&
-			    location->horizontalAccuracy < 2147483.0f) {
-				exif->makerNote->locationAccuracy.numerator =
-					(uint32_t)(location->horizontalAccuracy * 1000.0f);
-				exif->makerNote->locationAccuracy.denominator = 1000;
-				exif->makerNote->locationAccuracy.present = true;
-			}
+			if (exif->makerNote != NULL && location->horizontalAccuracy > -9998.0f)
+				SetMakerNoteLocationAccuracy(exif->makerNote,
+							     (double)location->horizontalAccuracy);
 		}
-		if (location->altitude > -9998.0) {
-			double absAlt =
-				(location->altitude < 0.0) ? -location->altitude : location->altitude;
-
-			exif->gps->altRef = (location->altitude < 0.0) ? 1 : 0;
-			exif->gps->hasAltRef = true;
-			exif->gps->alt.num = (uint32_t)absAlt;
-			exif->gps->alt.den = 1;
-			exif->gps->hasAlt = true;
+		if (location->altitude > -9998.0 &&
+		    SetExifGpsAltitude(exif->gps, location->altitude) == 0) {
 			hasAlt = true;
 			anyGps = true;
 		}
@@ -1166,38 +1210,11 @@ static int PopulateExifMetadata(const CameraFrameInfo *frameInfo,
 			exif->gps->measureMode = hasAlt ? "3" : "2";
 			exif->gps->hasMeasureMode = true;
 		}
-		if (location->heading > -9998.0f) {
-			exif->gps->imgDirection.num =
-				(uint32_t)((int)(location->heading * 100.0f) % 36000U);
-			exif->gps->imgDirection.den = 100;
-			exif->gps->hasImgDirection = true;
-			exif->gps->imgDirectionRef = "T";
-			exif->gps->hasImgDirectionRef = true;
-			anyGps = true;
-		}
-		if (anyGps) {
-			if (location->utcTimestamp != 0) {
-				rtc::Tick utcTick = location->utcTimestamp;
-				rtc::DateTime utcDt;
-
-				if (rtc::ConvertTickToDateTime(&utcTick, &utcDt, NULL) == 0) {
-					exif->gps->timeStamp[0].num = utcDt.hour;
-					exif->gps->timeStamp[0].den = 1;
-					exif->gps->timeStamp[1].num = utcDt.minute;
-					exif->gps->timeStamp[1].den = 1;
-					exif->gps->timeStamp[2].num = utcDt.second;
-					exif->gps->timeStamp[2].den = 1;
-					exif->gps->hasTimeStamp = true;
-
-					char dateBuf[12];
-
-					sce_paf_snprintf(dateBuf, sizeof(dateBuf), "%04d:%02d:%02d",
-							 utcDt.year, utcDt.month, utcDt.day);
-					dateBuf[10] = '\0';
-					exif->gps->dateStamp = dateBuf;
-					exif->gps->hasDateStamp = true;
-				}
-			}
+		if ((location->heading > -9998.0f &&
+		     SetExifGpsDirection(exif->gps, (double)location->heading, "T") == 0) ||
+		    anyGps) {
+			if (location->utcTimestamp != 0)
+				SetExifGpsTimestamp(exif->gps, location->utcTimestamp);
 			exif->gps->version[0] = 2;
 			exif->gps->version[1] = 2;
 			exif->gps->version[2] = 0;
@@ -1402,17 +1419,9 @@ static int BuildExifApp1Segment(ExifApp1Writer &writer, const ExifMetadata *exif
 }
 
 /* Pixel source abstraction for RGBA/RGB/YUV420 reading and overlay compositing */
-struct RawImagePlane {
-	const uint8_t *pixels;
+struct PixelDimensions {
 	uint32_t width;
 	uint32_t height;
-	uint32_t pitch;
-	uint32_t cropX;
-	uint32_t cropY;
-	uint32_t cropW;
-	uint32_t cropH;
-	int pixelFormat;
-	int yuvStandard;
 };
 
 static inline uint8_t ClampByte(int val)
@@ -1424,101 +1433,538 @@ static inline uint8_t ClampByte(int val)
 	return (uint8_t)val;
 }
 
-static uint32_t ReadRawPixelRgba(const RawImagePlane &img, uint32_t x, uint32_t y)
+static __attribute__((noinline)) uint32_t ConvertYuvToRgbPixel(uint32_t yuva)
 {
-	uint32_t sx = img.cropX + x;
-	uint32_t sy = img.cropY + y;
+	double yVal = (double)(uint8_t)(yuva & 0xFFU);
+	int uOff = (int)(uint8_t)((yuva >> 8) & 0xFFU) - 128;
+	double vOff = (double)((int)(uint8_t)((yuva >> 16) & 0xFFU) - 128);
+	int rVal = (int)(yVal + vOff * 1.402);
+	int gVal = (int)(yVal - (double)uOff * 0.344 - vOff * 0.714);
+	int bVal = (int)(yVal + (double)uOff * 1.772);
+	uint8_t r = (rVal > 254) ? 0xFFU : ((rVal > 0) ? (uint8_t)rVal : 0U);
+	uint8_t g = (gVal > 254) ? 0xFFU : ((gVal > 0) ? (uint8_t)gVal : 0U);
+	uint8_t b = (bVal > 254) ? 0xFFU : ((bVal > 0) ? (uint8_t)bVal : 0U);
 
-	if (sx >= img.width)
-		sx = img.width - 1;
-	if (sy >= img.height)
-		sy = img.height - 1;
-	switch (img.pixelFormat) {
-	case 3:
-	case 4: { /* RGBA8888 */
-		const uint8_t *p = img.pixels + sy * img.pitch + sx * 4;
-
-		return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) |
-		       ((uint32_t)p[3] << 24);
-	}
-	case 5:
-	case 6: { /* BGRA8888 */
-		const uint8_t *p = img.pixels + sy * img.pitch + sx * 4;
-
-		return (uint32_t)p[2] | ((uint32_t)p[1] << 8) | ((uint32_t)p[0] << 16) |
-		       ((uint32_t)p[3] << 24);
-	}
-	case 0x19: { /* RGB888 */
-		const uint8_t *p = img.pixels + sy * img.pitch + sx * 3;
-
-		return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) |
-		       0xFF000000U;
-	}
-	case 0x1A: { /* BGR888 */
-		const uint8_t *p = img.pixels + sy * img.pitch + sx * 3;
-
-		return (uint32_t)p[2] | ((uint32_t)p[1] << 8) | ((uint32_t)p[0] << 16) |
-		       0xFF000000U;
-	}
-	case 0x1C: { /* YUV420 planar */
-		uint32_t ySize = img.pitch * img.height;
-		uint32_t uvPitch = img.pitch >> 1;
-		uint32_t uvSize = uvPitch * (img.height >> 1);
-		int yVal = (int)img.pixels[sy * img.pitch + sx];
-		int uVal = (int)img.pixels[ySize + (sy >> 1) * uvPitch + (sx >> 1)] - 128;
-		int vVal = (int)img.pixels[ySize + uvSize + (sy >> 1) * uvPitch + (sx >> 1)] - 128;
-		int r = yVal + ((359 * vVal) >> 8);
-		int g = yVal - ((88 * uVal + 183 * vVal) >> 8);
-		int b = yVal + ((454 * uVal) >> 8);
-
-		return (uint32_t)ClampByte(r) | ((uint32_t)ClampByte(g) << 8) |
-		       ((uint32_t)ClampByte(b) << 16) | 0xFF000000U;
-	}
-	default:
-		return 0xFF000000U;
-	}
+	return (uint32_t)r | ((uint32_t)g << 8) | ((uint32_t)b << 16) | (yuva & 0xFF000000U);
 }
 
-static uint32_t SampleCompositedPixel(const RawImagePlane &base, const RawImagePlane *overlay,
-				      uint8_t overlayAlpha, uint32_t x, uint32_t y)
-{
-	uint32_t basePx = ReadRawPixelRgba(base, x, y);
-
-	if (overlay == NULL || overlay->pixels == NULL || overlayAlpha == 0)
-		return basePx;
-	uint32_t ovW = (overlay->cropW != 0) ? overlay->cropW : overlay->width;
-	uint32_t ovH = (overlay->cropH != 0) ? overlay->cropH : overlay->height;
-	uint32_t baseW = (base.cropW != 0) ? base.cropW : base.width;
-	uint32_t baseH = (base.cropH != 0) ? base.cropH : base.height;
-	int offX = ((int)baseW - (int)ovW) / 2;
-	int offY = ((int)baseH - (int)ovH) / 2;
-	int ox = (int)x - offX;
-	int oy = (int)y - offY;
-
-	if (ox < 0 || oy < 0 || (uint32_t)ox >= ovW || (uint32_t)oy >= ovH)
-		return basePx;
-	uint32_t ovPx = ReadRawPixelRgba(*overlay, (uint32_t)ox, (uint32_t)oy);
-	uint32_t a = (((ovPx >> 24) & 0xFFU) * overlayAlpha) / 255U;
-	uint32_t invA = 255U - a;
-	uint32_t r = (((ovPx & 0xFFU) * a) + ((basePx & 0xFFU) * invA)) / 255U;
-	uint32_t g = ((((ovPx >> 8) & 0xFFU) * a) + (((basePx >> 8) & 0xFFU) * invA)) / 255U;
-	uint32_t b = ((((ovPx >> 16) & 0xFFU) * a) + (((basePx >> 16) & 0xFFU) * invA)) / 255U;
-
-	return (r & 0xFFU) | ((g & 0xFFU) << 8) | ((b & 0xFFU) << 16) | 0xFF000000U;
-}
-
-static inline void RgbToYCbCr(uint32_t rgba, uint8_t &outY, uint8_t &outCb, uint8_t &outCr)
+static __attribute__((noinline)) uint32_t ConvertRgbToYuvPixel(uint32_t rgba)
 {
 	int r = (int)(rgba & 0xFFU);
 	int g = (int)((rgba >> 8) & 0xFFU);
 	int b = (int)((rgba >> 16) & 0xFFU);
-	int y = ((77 * r + 150 * g + 29 * b + 128) >> 8);
+	int y = (77 * r + 150 * g + 29 * b + 128) >> 8;
 	int cb = ((-43 * r - 85 * g + 128 * b + 128) >> 8) + 128;
 	int cr = ((128 * r - 107 * g - 21 * b + 128) >> 8) + 128;
 
-	outY = ClampByte(y);
-	outCb = ClampByte(cb);
-	outCr = ClampByte(cr);
+	return (uint32_t)ClampByte(y) | ((uint32_t)ClampByte(cb) << 8) |
+	       ((uint32_t)ClampByte(cr) << 16) | (rgba & 0xFF000000U);
+}
+
+class PicturePixelSource {
+public:
+	PicturePixelSource()
+		: m_initialized(false), m_width(0), m_height(0), m_colorSpace(0)
+	{
+	}
+	virtual ~PicturePixelSource() {}
+	virtual void Close(bool destroyChildren)
+	{
+		(void)destroyChildren;
+		m_initialized = false;
+		m_width = 0;
+		m_height = 0;
+	}
+	virtual bool IsInitialized() const { return m_initialized; }
+	virtual PixelDimensions GetDimensions() const
+	{
+		PixelDimensions dim;
+
+		dim.width = m_width;
+		dim.height = m_height;
+		return dim;
+	}
+	virtual int GetColorSpace() const { return m_colorSpace; }
+	virtual uint32_t ReadPixel(uint32_t x, uint32_t y) const = 0;
+
+protected:
+	int InitBase(uint32_t width, uint32_t height, int colorSpace)
+	{
+		if (width == 0 || height == 0)
+			return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		m_width = width;
+		m_height = height;
+		m_colorSpace = colorSpace;
+		m_initialized = true;
+		return 0;
+	}
+
+	bool m_initialized;
+	uint32_t m_width;
+	uint32_t m_height;
+	int m_colorSpace;
+};
+
+class RgbPixelSourceBase : public PicturePixelSource {
+public:
+	RgbPixelSourceBase()
+		: m_pixels(NULL), m_channelOrder(0), m_bytesPerPixel(1), m_hasAlpha(0),
+		  m_alphaOffset(0), m_blueOffset(0), m_greenOffset(0), m_redOffset(0),
+		  m_fullWidth(0), m_fullHeight(0), m_pitch(0), m_imageBytes(0), m_cropX(0),
+		  m_cropY(0)
+	{
+	}
+	virtual ~RgbPixelSourceBase() {}
+
+	int InitRgb(const RawImagePlane &plane, int outputColorSpace)
+	{
+		if (plane.pixels == NULL)
+			return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		uint32_t outW = (plane.cropW != 0 && plane.cropH != 0) ? plane.cropW : plane.width;
+		uint32_t outH = (plane.cropW != 0 && plane.cropH != 0) ? plane.cropH : plane.height;
+		int ret = InitBase(outW, outH, outputColorSpace);
+
+		if (ret != 0)
+			return ret;
+		uint32_t bpp = 1;
+		uint32_t hasAlpha = 0;
+		uint32_t alphaOff = 3;
+		uint32_t blueOff = 2;
+		uint32_t greenOff = 0;
+		uint32_t redOff = 0;
+
+		switch (plane.pixelFormat) {
+		case 0x19: /* RGB888 */
+			bpp = 3;
+			greenOff = 1;
+			alphaOff = 0;
+			redOff = 0;
+			blueOff = 2;
+			break;
+		case 0x1A: /* BGR888 */
+			bpp = 3;
+			greenOff = 1;
+			alphaOff = 0;
+			redOff = 2;
+			blueOff = 0;
+			break;
+		case 3:
+		case 4: /* RGBA8888 */
+			bpp = 4;
+			hasAlpha = 1;
+			redOff = 0;
+			greenOff = 1;
+			blueOff = 2;
+			alphaOff = 3;
+			break;
+		case 5:
+		case 6: /* BGRA8888 */
+			bpp = 4;
+			hasAlpha = 1;
+			redOff = 2;
+			greenOff = 1;
+			blueOff = 0;
+			alphaOff = 3;
+			break;
+		default:
+			Close(false);
+			return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		}
+		m_pixels = plane.pixels;
+		m_channelOrder = plane.pixelFormat;
+		m_bytesPerPixel = bpp;
+		m_hasAlpha = hasAlpha;
+		m_alphaOffset = alphaOff;
+		m_blueOffset = blueOff;
+		m_greenOffset = greenOff;
+		m_redOffset = redOff;
+		m_fullWidth = plane.width;
+		m_fullHeight = plane.height;
+		m_pitch = plane.pitch;
+		m_imageBytes = plane.pitch * plane.height;
+		m_cropX = plane.cropX;
+		m_cropY = plane.cropY;
+		if (bpp * plane.width > plane.pitch) {
+			Close(false);
+			return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		}
+		return 0;
+	}
+
+protected:
+	uint32_t ReadRawRgba(uint32_t x, uint32_t y) const
+	{
+		uint32_t sx = m_cropX + x;
+		uint32_t sy = m_cropY + y;
+
+		if (sx >= m_fullWidth)
+			sx = m_fullWidth - 1U;
+		if (sy >= m_fullHeight)
+			sy = m_fullHeight - 1U;
+		const uint8_t *px = m_pixels + sy * m_pitch + sx * m_bytesPerPixel;
+		uint32_t alpha = m_hasAlpha ? (uint32_t)px[m_alphaOffset] : 0xFFU;
+
+		return (uint32_t)px[m_redOffset] | ((uint32_t)px[m_greenOffset] << 8) |
+		       ((uint32_t)px[m_blueOffset] << 16) | (alpha << 24);
+	}
+
+	const uint8_t *m_pixels;
+	int m_channelOrder;
+	uint32_t m_bytesPerPixel;
+	uint32_t m_hasAlpha;
+	uint32_t m_alphaOffset;
+	uint32_t m_blueOffset;
+	uint32_t m_greenOffset;
+	uint32_t m_redOffset;
+	uint32_t m_fullWidth;
+	uint32_t m_fullHeight;
+	uint32_t m_pitch;
+	uint32_t m_imageBytes;
+	uint32_t m_cropX;
+	uint32_t m_cropY;
+};
+
+class RgbToRgbaPixelSource : public RgbPixelSourceBase {
+public:
+	virtual ~RgbToRgbaPixelSource() {}
+	__attribute__((noinline)) int Init(const RawImagePlane &plane)
+	{
+		return InitRgb(plane, 2);
+	}
+	virtual uint32_t ReadPixel(uint32_t x, uint32_t y) const { return ReadRawRgba(x, y); }
+};
+
+class RgbToYuvPixelSource : public RgbPixelSourceBase {
+public:
+	virtual ~RgbToYuvPixelSource() {}
+	__attribute__((noinline)) int Init(const RawImagePlane &plane)
+	{
+		return InitRgb(plane, 1);
+	}
+	virtual uint32_t ReadPixel(uint32_t x, uint32_t y) const
+	{
+		return ConvertRgbToYuvPixel(ReadRawRgba(x, y));
+	}
+};
+
+class YuvPixelSourceBase : public PicturePixelSource {
+public:
+	YuvPixelSourceBase()
+		: m_yPlane(NULL), m_uPlane(NULL), m_vPlane(NULL), m_fullWidth(0), m_fullHeight(0),
+		  m_yPitch(0), m_uvPitch(0), m_cropX(0), m_cropY(0), m_yuvStandard(0)
+	{
+	}
+	virtual ~YuvPixelSourceBase() {}
+
+	int InitYuv(const RawImagePlane &plane, int outputColorSpace)
+	{
+		if (plane.pixels == NULL || (plane.height & 1U) != 0 || plane.yuvStandard >= 2)
+			return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		uint32_t outW = (plane.cropW != 0 && plane.cropH != 0) ? plane.cropW : plane.width;
+		uint32_t outH = (plane.cropW != 0 && plane.cropH != 0) ? plane.cropH : plane.height;
+		int ret = InitBase(outW, outH, outputColorSpace);
+
+		if (ret != 0)
+			return ret;
+		uint32_t ySize = plane.pitch * plane.height;
+		uint32_t uvPitch = plane.pitch >> 1;
+		uint32_t uvSize = uvPitch * (plane.height >> 1);
+
+		m_yPlane = plane.pixels;
+		m_uPlane = plane.pixels + ySize;
+		m_vPlane = m_uPlane + uvSize;
+		m_fullWidth = plane.width;
+		m_fullHeight = plane.height;
+		m_yPitch = plane.pitch;
+		m_uvPitch = uvPitch;
+		m_cropX = plane.cropX;
+		m_cropY = plane.cropY;
+		m_yuvStandard = plane.yuvStandard;
+		if (plane.width > plane.pitch) {
+			Close(false);
+			return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		}
+		return 0;
+	}
+
+protected:
+	uint32_t ReadRawYuva(uint32_t x, uint32_t y) const
+	{
+		uint32_t sx = m_cropX + x;
+		uint32_t sy = m_cropY + y;
+
+		if (sx >= m_fullWidth)
+			sx = m_fullWidth - 1U;
+		if (sy >= m_fullHeight)
+			sy = m_fullHeight - 1U;
+		uint32_t yVal = m_yPlane[sy * m_yPitch + sx];
+		uint32_t uvIdx = (sy >> 1) * m_uvPitch + (sx >> 1);
+		uint32_t uVal = m_uPlane[uvIdx];
+		uint32_t vVal = m_vPlane[uvIdx];
+
+		return yVal | (uVal << 8) | (vVal << 16) | 0xFF000000U;
+	}
+
+	const uint8_t *m_yPlane;
+	const uint8_t *m_uPlane;
+	const uint8_t *m_vPlane;
+	uint32_t m_fullWidth;
+	uint32_t m_fullHeight;
+	uint32_t m_yPitch;
+	uint32_t m_uvPitch;
+	uint32_t m_cropX;
+	uint32_t m_cropY;
+	int m_yuvStandard;
+};
+
+class YuvToRgbaPixelSource : public YuvPixelSourceBase {
+public:
+	virtual ~YuvToRgbaPixelSource() {}
+	__attribute__((noinline)) int Init(const RawImagePlane &plane)
+	{
+		return InitYuv(plane, 2);
+	}
+	virtual uint32_t ReadPixel(uint32_t x, uint32_t y) const
+	{
+		return ConvertYuvToRgbPixel(ReadRawYuva(x, y));
+	}
+};
+
+class YuvToYuvPixelSource : public YuvPixelSourceBase {
+public:
+	virtual ~YuvToYuvPixelSource() {}
+	__attribute__((noinline)) int Init(const RawImagePlane &plane)
+	{
+		return InitYuv(plane, 1);
+	}
+	virtual uint32_t ReadPixel(uint32_t x, uint32_t y) const { return ReadRawYuva(x, y); }
+};
+
+class CompositePixelSource : public PicturePixelSource {
+public:
+	CompositePixelSource()
+		: m_base(NULL), m_overlay(NULL), m_offsetX(0), m_offsetY(0), m_overlayAlpha(0xFF)
+	{
+	}
+	virtual ~CompositePixelSource() {}
+
+	virtual void Close(bool destroyChildren)
+	{
+		if (destroyChildren) {
+			if (m_base != NULL) {
+				m_base->Close(true);
+				delete m_base;
+				m_base = NULL;
+			}
+			if (m_overlay != NULL) {
+				m_overlay->Close(true);
+				delete m_overlay;
+				m_overlay = NULL;
+			}
+		}
+		PicturePixelSource::Close(destroyChildren);
+	}
+
+	__attribute__((noinline)) int Init(PicturePixelSource *base, PicturePixelSource *overlay,
+					   uint8_t overlayAlpha)
+	{
+		if (base == NULL || !base->IsInitialized() || overlay == NULL ||
+		    !overlay->IsInitialized() || base->GetColorSpace() != overlay->GetColorSpace())
+			return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		PixelDimensions baseDim = base->GetDimensions();
+		int ret = InitBase(baseDim.width, baseDim.height, base->GetColorSpace());
+
+		if (ret != 0)
+			return ret;
+		PixelDimensions ovDim = overlay->GetDimensions();
+
+		m_base = base;
+		m_overlay = overlay;
+		m_overlayAlpha = overlayAlpha;
+		m_offsetX = ((int)baseDim.width - (int)ovDim.width) / 2;
+		m_offsetY = ((int)baseDim.height - (int)ovDim.height) / 2;
+		return 0;
+	}
+
+	virtual uint32_t ReadPixel(uint32_t x, uint32_t y) const
+	{
+		uint32_t basePx = m_base->ReadPixel(x, y);
+
+		if (m_overlay == NULL || m_overlayAlpha == 0)
+			return basePx;
+		PixelDimensions ovDim = m_overlay->GetDimensions();
+		int ox = (int)x - m_offsetX;
+		int oy = (int)y - m_offsetY;
+
+		if (ox < 0 || oy < 0 || (uint32_t)ox >= ovDim.width || (uint32_t)oy >= ovDim.height)
+			return basePx;
+		uint32_t ovPx = m_overlay->ReadPixel((uint32_t)ox, (uint32_t)oy);
+		uint32_t alpha = (((ovPx >> 24) & 0xFFU) * m_overlayAlpha) / 255U;
+		uint32_t invAlpha = 255U - alpha;
+		uint32_t chanR = (((ovPx & 0xFFU) * alpha) + ((basePx & 0xFFU) * invAlpha)) / 255U;
+		uint32_t chanG =
+			((((ovPx >> 8) & 0xFFU) * alpha) + (((basePx >> 8) & 0xFFU) * invAlpha)) /
+			255U;
+		uint32_t chanB = ((((ovPx >> 16) & 0xFFU) * alpha) +
+				  (((basePx >> 16) & 0xFFU) * invAlpha)) /
+				 255U;
+
+		return (chanR & 0xFFU) | ((chanG & 0xFFU) << 8) | ((chanB & 0xFFU) << 16) |
+		       0xFF000000U;
+	}
+
+private:
+	PicturePixelSource *m_base;
+	PicturePixelSource *m_overlay;
+	int m_offsetX;
+	int m_offsetY;
+	uint8_t m_overlayAlpha;
+};
+
+static __attribute__((noinline)) int CreateSinglePixelSource(const RawImagePlane *plane,
+							     int targetColorSpace,
+							     PicturePixelSource **outSource)
+{
+	if (plane == NULL || plane->pixels == NULL || plane->width == 0 || plane->height == 0 ||
+	    outSource == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	uint32_t bpp = 0;
+	int srcKind = 0;
+
+	switch (plane->pixelFormat) {
+	case 3:
+	case 4:
+	case 5:
+	case 6:
+		bpp = 4;
+		srcKind = 2;
+		break;
+	case 0x19:
+	case 0x1A:
+		bpp = 3;
+		srcKind = 2;
+		break;
+	case 0x1C:
+		bpp = 1;
+		srcKind = 1;
+		if ((plane->height & 1U) != 0 || plane->yuvStandard >= 2)
+			return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		break;
+	default:
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	}
+	if (bpp * plane->width > plane->pitch)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+
+	int ret = 0;
+
+	*outSource = NULL;
+	if (srcKind == 2) {
+		if (targetColorSpace == 2) {
+			RgbToRgbaPixelSource *src = new (GetWorkHeap()) RgbToRgbaPixelSource();
+
+			if (src != NULL) {
+				ret = src->Init(*plane);
+				*outSource = src;
+			}
+		} else if (targetColorSpace == 1) {
+			RgbToYuvPixelSource *src = new (GetWorkHeap()) RgbToYuvPixelSource();
+
+			if (src != NULL) {
+				ret = src->Init(*plane);
+				*outSource = src;
+			}
+		} else {
+			ret = PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		}
+	} else {
+		if (targetColorSpace == 2) {
+			YuvToRgbaPixelSource *src = new (GetWorkHeap()) YuvToRgbaPixelSource();
+
+			if (src != NULL) {
+				ret = src->Init(*plane);
+				*outSource = src;
+			}
+		} else if (targetColorSpace == 1) {
+			YuvToYuvPixelSource *src = new (GetWorkHeap()) YuvToYuvPixelSource();
+
+			if (src != NULL) {
+				ret = src->Init(*plane);
+				*outSource = src;
+			}
+		} else {
+			ret = PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		}
+	}
+	if (ret != 0) {
+		if (*outSource != NULL) {
+			(*outSource)->Close(false);
+			delete *outSource;
+			*outSource = NULL;
+		}
+	} else if (*outSource == NULL) {
+		ret = PIC_CREATOR_ERROR_OUT_OF_MEMORY;
+	}
+	return ret;
+}
+
+static __attribute__((noinline)) int CreateCompositePixelSource(const RawImagePlane *base,
+								const RawImagePlane *overlay,
+								uint8_t overlayAlpha,
+								int targetColorSpace,
+								PicturePixelSource **outSource)
+{
+	if (outSource == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	*outSource = NULL;
+	PicturePixelSource *baseSrc = NULL;
+	PicturePixelSource *ovSrc = NULL;
+	CompositePixelSource *compSrc = NULL;
+	int ret = CreateSinglePixelSource(base, targetColorSpace, &baseSrc);
+
+	if (ret != 0 || baseSrc == NULL || !baseSrc->IsInitialized()) {
+		ret = (ret == PIC_CREATOR_ERROR_OUT_OF_MEMORY) ? PIC_CREATOR_ERROR_OUT_OF_MEMORY
+							       : PIC_CREATOR_ERROR_GENERIC;
+	} else if (overlay == NULL || overlayAlpha == 0) {
+		*outSource = baseSrc;
+		return 0;
+	} else {
+		int ovRet = CreateSinglePixelSource(overlay, targetColorSpace, &ovSrc);
+
+		if (ovRet != 0 || ovSrc == NULL || !ovSrc->IsInitialized()) {
+			ret = (ovRet == PIC_CREATOR_ERROR_OUT_OF_MEMORY)
+				      ? PIC_CREATOR_ERROR_OUT_OF_MEMORY
+				      : PIC_CREATOR_ERROR_GENERIC;
+		} else {
+			compSrc = new (GetWorkHeap()) CompositePixelSource();
+			if (compSrc == NULL) {
+				ret = PIC_CREATOR_ERROR_OUT_OF_MEMORY;
+			} else {
+				int initRet = compSrc->Init(baseSrc, ovSrc, overlayAlpha);
+
+				if (initRet == 0) {
+					*outSource = compSrc;
+					return 0;
+				}
+				ret = (initRet == PIC_CREATOR_ERROR_OUT_OF_MEMORY)
+					      ? PIC_CREATOR_ERROR_OUT_OF_MEMORY
+					      : PIC_CREATOR_ERROR_GENERIC;
+			}
+		}
+	}
+	if (baseSrc != NULL) {
+		baseSrc->Close(false);
+		delete baseSrc;
+	}
+	if (ovSrc != NULL) {
+		ovSrc->Close(false);
+		delete ovSrc;
+	}
+	if (compSrc != NULL) {
+		compSrc->Close(false);
+		delete compSrc;
+	}
+	return ret;
 }
 
 static int FindJpegDqtOffset(const uint8_t *buf, int len)
@@ -1546,12 +1992,12 @@ static int FindJpegDqtOffset(const uint8_t *buf, int len)
 }
 
 /* Encode an image (scaled or native) to JPEG via SceJpegEncArm MCU-by-MCU */
-static int EncodeJpegStream(const RawImagePlane &base, const RawImagePlane *overlay,
-			    uint8_t overlayAlpha, uint32_t outW, uint32_t outH, int mcuMode,
+static int EncodeJpegStream(PicturePixelSource *pixelSrc, uint32_t outW, uint32_t outH, int mcuMode,
 			    uint8_t compRatio, bool omitSoi, PictureOutputStream *outStream,
 			    const EncodeCancelHook *cancelHook)
 {
-	if (outStream == NULL || !outStream->IsOpen())
+	if (pixelSrc == NULL || !pixelSrc->IsInitialized() || outStream == NULL ||
+	    !outStream->IsOpen())
 		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
 	uint32_t mcuH = (mcuMode == 2) ? 8U : 16U;
 	uint32_t uvDivY = (mcuMode == 2) ? 1U : 2U;
@@ -1559,18 +2005,18 @@ static int EncodeJpegStream(const RawImagePlane &base, const RawImagePlane *over
 	uint32_t uvRowBytes = 8U;
 	uint32_t ySize = 16U * mcuH;
 	uint32_t uvSize = uvRowBytes * uvH;
-	uint8_t *mcuBuf = (uint8_t *)ScePafStdc_3CF19248(ySize + 2U * uvSize, s_workHeap);
+	uint8_t *mcuBuf = (uint8_t *)ScePafStdc_3CF19248(ySize + 2U * uvSize, GetWorkHeap());
 
 	if (mcuBuf == NULL)
 		return PIC_CREATOR_ERROR_OUT_OF_MEMORY;
-	uint8_t *jpegChunk = (uint8_t *)ScePafStdc_3CF19248(1024, s_workHeap);
+	uint8_t *jpegChunk = (uint8_t *)ScePafStdc_3CF19248(1024, GetWorkHeap());
 
 	if (jpegChunk == NULL) {
 		operator delete(mcuBuf);
 		return PIC_CREATOR_ERROR_OUT_OF_MEMORY;
 	}
 	int ctxSize = sceJpegArmEncoderGetContextSize();
-	void *encCtx = (ctxSize > 0) ? ScePafStdc_3CF19248((size_t)ctxSize, s_workHeap) : NULL;
+	void *encCtx = (ctxSize > 0) ? ScePafStdc_3CF19248((size_t)ctxSize, GetWorkHeap()) : NULL;
 
 	if (encCtx == NULL) {
 		operator delete(jpegChunk);
@@ -1613,8 +2059,7 @@ static int EncodeJpegStream(const RawImagePlane &base, const RawImagePlane *over
 							       (SceSize)(headerSize - dqtOff));
 				}
 			}
-			uint32_t srcW = (base.cropW != 0) ? base.cropW : base.width;
-			uint32_t srcH = (base.cropH != 0) ? base.cropH : base.height;
+			PixelDimensions srcDim = pixelSrc->GetDimensions();
 
 			for (uint32_t my = 0; ret == 0 && my < alignedH; my += mcuH) {
 				for (uint32_t mx = 0; ret == 0 && mx < alignedW; mx += 16U) {
@@ -1625,28 +2070,29 @@ static int EncodeJpegStream(const RawImagePlane &base, const RawImagePlane *over
 					for (uint32_t row = 0; row < mcuH; ++row) {
 						uint32_t py = (my + row < outH) ? (my + row)
 										: (outH - 1U);
-						uint32_t sy = (py * srcH) / outH;
+						uint32_t sy = (py * srcDim.height) / outH;
 
 						for (uint32_t col = 0; col < 16U; ++col) {
 							uint32_t px = (mx + col < outW)
 									      ? (mx + col)
 									      : (outW - 1U);
-							uint32_t sx = (px * srcW) / outW;
-							uint32_t rgba = SampleCompositedPixel(
-								base, overlay, overlayAlpha, sx,
-								sy);
-							uint8_t yv, cbv, crv;
+							uint32_t sx = (px * srcDim.width) / outW;
+							uint32_t yuva = pixelSrc->ReadPixel(sx, sy);
 
-							RgbToYCbCr(rgba, yv, cbv, crv);
-							yPlane[row * 16U + col] = yv;
+							yPlane[row * 16U + col] =
+								(uint8_t)(yuva & 0xFFU);
 							if ((col & 1U) == 0 &&
 							    (uvDivY == 1U || (row & 1U) == 0)) {
 								uint32_t uIdx =
 									(row / uvDivY) * 8U +
 									(col >> 1);
 
-								cbPlane[uIdx] = cbv;
-								crPlane[uIdx] = crv;
+								cbPlane[uIdx] =
+									(uint8_t)((yuva >> 8) &
+										  0xFFU);
+								crPlane[uIdx] =
+									(uint8_t)((yuva >> 16) &
+										  0xFFU);
 							}
 						}
 					}
@@ -1675,54 +2121,103 @@ static int EncodeJpegStream(const RawImagePlane &base, const RawImagePlane *over
 	return ret;
 }
 
-static int EncodeJpegWithExif(const RawImagePlane &base, const RawImagePlane *overlay,
-			      uint8_t overlayAlpha, const ExifMetadata *exif, uint8_t compRatio,
-			      PictureOutputStream *outStream, const EncodeCancelHook *cancelHook)
-{
-	if (outStream == NULL || !outStream->IsOpen())
-		return PIC_CREATOR_ERROR_GENERIC;
-	uint32_t thumbBufSize = 39424U;
-	uint8_t *thumbBuf = (uint8_t *)ScePafStdc_3CF19248(thumbBufSize, s_workHeap);
+struct JpegEncodeParam {
+	const RawImagePlane *baseImage;
+	const RawImagePlane *overlayImage;
+	uint8_t overlayAlpha;
+	const ExifMetadata *exif;
+	uint8_t compRatio;
+	PictureOutputStream *outStream;
+	const char *thumbTempPath;
+	uint32_t thumbOpenFlags;
+	const EncodeCancelHook *cancelHook;
+	float scaleX;
+	float scaleY;
+};
 
-	if (thumbBuf == NULL)
-		return PIC_CREATOR_ERROR_OUT_OF_MEMORY;
-	MemoryOutputStream thumbStream;
-	int ret = thumbStream.Open(thumbBuf, thumbBufSize);
+static __attribute__((noinline)) int EncodeJpegWithExif(const JpegEncodeParam *param)
+{
+	if (param == NULL || param->outStream == NULL || !param->outStream->IsOpen())
+		return PIC_CREATOR_ERROR_GENERIC;
+	PicturePixelSource *pixelSrc = NULL;
+	int srcRet = CreateCompositePixelSource(param->baseImage, param->overlayImage,
+						param->overlayAlpha, 1, &pixelSrc);
+
+	if (srcRet != 0 || pixelSrc == NULL || !pixelSrc->IsInitialized()) {
+		if (pixelSrc != NULL) {
+			pixelSrc->Close(true);
+			delete pixelSrc;
+		}
+		return (srcRet < 0) ? srcRet : PIC_CREATOR_ERROR_GENERIC;
+	}
+	PictureOutputStream *thumbStream = NULL;
+	uint8_t *thumbBuf = NULL;
+	int ret = 0;
+
+	if (param->thumbTempPath != NULL) {
+		FileOutputStream *tmpFile = new (GetWorkHeap()) FileOutputStream(1024);
+
+		if (tmpFile == NULL) {
+			pixelSrc->Close(true);
+			delete pixelSrc;
+			return PIC_CREATOR_ERROR_OUT_OF_MEMORY;
+		}
+		thumbStream = tmpFile;
+		ret = tmpFile->Open(param->thumbTempPath, param->thumbOpenFlags);
+	} else {
+		uint32_t thumbBufSize = 39424U;
+
+		thumbBuf = (uint8_t *)ScePafStdc_3CF19248(thumbBufSize, GetWorkHeap());
+		if (thumbBuf == NULL) {
+			pixelSrc->Close(true);
+			delete pixelSrc;
+			return PIC_CREATOR_ERROR_OUT_OF_MEMORY;
+		}
+		MemoryOutputStream *tmpMem = new (GetWorkHeap()) MemoryOutputStream();
+
+		if (tmpMem == NULL) {
+			operator delete(thumbBuf);
+			pixelSrc->Close(true);
+			delete pixelSrc;
+			return PIC_CREATOR_ERROR_OUT_OF_MEMORY;
+		}
+		thumbStream = tmpMem;
+		ret = tmpMem->Open(thumbBuf, thumbBufSize);
+	}
 
 	if (ret == 0) {
 		static const uint8_t thumbRatios[6] = { 8, 32, 64, 128, 192, 255 };
 		int thumbRes = PIC_CREATOR_ERROR_GENERIC;
 
 		for (int i = 0; i < 6; ++i) {
-			ret = thumbStream.Rewind();
+			ret = thumbStream->Rewind();
 			if (ret != 0)
 				break;
-			thumbRes = EncodeJpegStream(base, overlay, overlayAlpha, 160, 120, 2,
-						    thumbRatios[i], false, &thumbStream,
-						    cancelHook);
+			thumbRes = EncodeJpegStream(pixelSrc, 160, 120, 2, thumbRatios[i], false,
+						    thumbStream, param->cancelHook);
 			if (thumbRes > 0)
 				break;
 		}
 		if (ret == 0 && thumbRes <= 0)
 			ret = (thumbRes < 0) ? thumbRes : PIC_CREATOR_ERROR_GENERIC;
 		if (ret == 0)
-			ret = thumbStream.Flush();
-		if (ret == 0 && IsEncodeCanceled(cancelHook))
+			ret = thumbStream->Flush();
+		if (ret == 0 && IsEncodeCanceled(param->cancelHook))
 			ret = PIC_CREATOR_ERROR_CANCELED;
 		if (ret == 0) {
 			static const uint8_t soi[2] = { 0xFF, 0xD8 };
 
-			ret = outStream->Write(soi, 2);
+			ret = param->outStream->Write(soi, 2);
 		}
-		if (ret == 0 && exif != NULL) {
+		if (ret == 0 && param->exif != NULL) {
 			MakerNoteWriter makerWriter;
 			ExifApp1Writer exifWriter;
 			void *makerPtr = NULL;
 			uint32_t makerLen = 0;
 
-			if (exif->makerNote != NULL) {
-				int mnRet = makerWriter.BuildFromParam(exif->makerNote, &makerPtr,
-								       &makerLen);
+			if (param->exif->makerNote != NULL) {
+				int mnRet = makerWriter.BuildFromParam(param->exif->makerNote,
+								       &makerPtr, &makerLen);
 
 				if (mnRet < 0)
 					ret = (mnRet == (int)0x8000000C)
@@ -1733,58 +2228,106 @@ static int EncodeJpegWithExif(const RawImagePlane &base, const RawImagePlane *ov
 				void *app1Ptr = NULL;
 				uint32_t app1Len = 0;
 				int app1Ret = BuildExifApp1Segment(
-					exifWriter, exif, thumbStream.GetWrittenSize(), makerPtr,
-					makerLen, &app1Ptr, &app1Len);
+					exifWriter, param->exif, thumbStream->GetWrittenSize(),
+					makerPtr, makerLen, &app1Ptr, &app1Len);
 
 				if (app1Ret < 0) {
 					ret = (app1Ret == (int)0x8000000C)
 						      ? PIC_CREATOR_ERROR_OUT_OF_MEMORY
 						      : PIC_CREATOR_ERROR_GENERIC;
 				} else {
-					ret = outStream->Write(app1Ptr, app1Len);
-					if (ret == 0)
-						ret = thumbStream.CopyTo(outStream);
+					ret = param->outStream->Write(app1Ptr, app1Len);
+					if (ret == 0) {
+						if (!param->outStream->IsOpen())
+							ret = PIC_CREATOR_ERROR_INVALID_STATE;
+						else if (!thumbStream->IsOpen())
+							ret = PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+						else
+							ret = thumbStream->CopyTo(param->outStream);
+					}
 				}
 			}
 		}
-		if (ret == 0 && IsEncodeCanceled(cancelHook))
+		if (ret == 0 && IsEncodeCanceled(param->cancelHook))
 			ret = PIC_CREATOR_ERROR_CANCELED;
 		if (ret == 0) {
-			uint32_t outW = (base.cropW != 0) ? base.cropW : base.width;
-			uint32_t outH = (base.cropH != 0) ? base.cropH : base.height;
-			int mainRes = EncodeJpegStream(base, overlay, overlayAlpha, outW, outH, 3,
-						       compRatio, true, outStream, cancelHook);
+			PixelDimensions dim = pixelSrc->GetDimensions();
+			int mainRes = EncodeJpegStream(pixelSrc, dim.width, dim.height, 3,
+						       param->compRatio, true, param->outStream,
+						       param->cancelHook);
 
 			ret = (mainRes > 0) ? 0
 					    : ((mainRes < 0) ? mainRes : PIC_CREATOR_ERROR_GENERIC);
 		}
 	}
-	operator delete(thumbBuf);
+	if (thumbStream != NULL) {
+		if (thumbStream->IsOpen())
+			thumbStream->Close();
+		delete thumbStream;
+	}
+	if (param->thumbTempPath != NULL)
+		LocalFile::RemoveFile(param->thumbTempPath);
+	if (thumbBuf != NULL)
+		operator delete(thumbBuf);
+	pixelSrc->Close(true);
+	delete pixelSrc;
 	return ret;
 }
 
-static int EncodeBmpStream(const RawImagePlane &base, const RawImagePlane *overlay,
-			   uint8_t overlayAlpha, PictureOutputStream *outStream,
-			   const EncodeCancelHook *cancelHook)
-{
-	if (outStream == NULL || !outStream->IsOpen())
-		return PIC_CREATOR_ERROR_GENERIC;
-	uint32_t outW = (base.cropW != 0) ? base.cropW : base.width;
-	uint32_t outH = (base.cropH != 0) ? base.cropH : base.height;
-	uint32_t rowStride = (3U * outW + 3U) & ~3U;
-	uint32_t padBytes = rowStride - 3U * outW;
-	uint32_t imgBytes = rowStride * outH;
-	uint8_t fileHeader[14];
-	uint32_t totalSize = 54U + imgBytes;
+/* Modular BMP encoder and size helpers */
+struct BmpHeaderParam {
+	uint32_t width;
+	uint32_t height;
+	PictureOutputStream *outStream;
+};
 
-	sce_paf_memset(fileHeader, 0, sizeof(fileHeader));
+struct PixelWriteParam {
+	PicturePixelSource *pixelSrc;
+	PictureOutputStream *outStream;
+	const EncodeCancelHook *cancelHook;
+};
+
+struct SimpleEncodeParam {
+	const RawImagePlane *baseImage;
+	const RawImagePlane *overlayImage;
+	uint8_t overlayAlpha;
+	PictureOutputStream *outStream;
+	const EncodeCancelHook *cancelHook;
+};
+
+static __attribute__((noinline)) uint32_t GetBmpHeaderSize(void)
+{
+	return 54U;
+}
+
+static __attribute__((noinline)) uint32_t CalcBmpPixelSize(uint32_t width, uint32_t height)
+{
+	return ((3U * width + 3U) & ~3U) * height;
+}
+
+static __attribute__((noinline)) int WriteBmpHeader(const BmpHeaderParam *param)
+{
+	if (param == NULL || param->outStream == NULL || !param->outStream->IsOpen())
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	uint32_t width = param->width;
+	uint32_t height = param->height;
+	uint32_t imgBytes = height * ((3U * width + 3U) & ~3U);
+	uint8_t fileHeader[14];
+
 	fileHeader[0] = 'B';
 	fileHeader[1] = 'M';
-	fileHeader[2] = (uint8_t)(totalSize & 0xFFU);
-	fileHeader[3] = (uint8_t)((totalSize >> 8) & 0xFFU);
-	fileHeader[4] = (uint8_t)((totalSize >> 16) & 0xFFU);
-	fileHeader[5] = (uint8_t)((totalSize >> 24) & 0xFFU);
+	fileHeader[2] = 0;
+	fileHeader[3] = 0;
+	fileHeader[4] = 0;
+	fileHeader[5] = 0;
+	fileHeader[6] = 0;
+	fileHeader[7] = 0;
+	fileHeader[8] = 0;
+	fileHeader[9] = 0;
 	fileHeader[10] = 54;
+	fileHeader[11] = 0;
+	fileHeader[12] = 0;
+	fileHeader[13] = 0;
 
 	struct BmpDibHeader {
 		uint32_t headerSize;
@@ -1801,123 +2344,706 @@ static int EncodeBmpStream(const RawImagePlane &base, const RawImagePlane *overl
 	};
 	BmpDibHeader dib;
 
-	sce_paf_memset(&dib, 0, sizeof(dib));
 	dib.headerSize = 40;
-	dib.width = (int32_t)outW;
-	dib.height = -(int32_t)outH;
+	dib.width = (int32_t)width;
+	dib.height = -(int32_t)height;
 	dib.planes = 1;
 	dib.bpp = 24;
+	dib.compression = 0;
 	dib.imageSize = imgBytes;
+	dib.xPpm = 0;
+	dib.yPpm = 0;
+	dib.clrUsed = 0;
+	dib.clrImportant = 0;
 
-	int ret = outStream->Write(fileHeader, 14);
+	int ret = param->outStream->Write(fileHeader, 14);
 
-	if (ret == 0)
-		ret = outStream->Write(&dib, 40);
-	static const uint8_t zeroPad[4] = { 0, 0, 0, 0 };
-
-	for (uint32_t y = 0; ret == 0 && y < outH; ++y) {
-		if (IsEncodeCanceled(cancelHook))
-			return PIC_CREATOR_ERROR_CANCELED;
-		for (uint32_t x = 0; x < outW; ++x) {
-			uint32_t rgba = SampleCompositedPixel(base, overlay, overlayAlpha, x, y);
-			uint8_t bgr[3] = { (uint8_t)((rgba >> 16) & 0xFFU),
-					   (uint8_t)((rgba >> 8) & 0xFFU),
-					   (uint8_t)(rgba & 0xFFU) };
-
-			ret = outStream->Write(bgr, 3);
-			if (ret != 0)
-				break;
-		}
-		if (ret == 0 && padBytes != 0)
-			ret = outStream->Write(zeroPad, padBytes);
+	if (ret == 0) {
+		ret = param->outStream->Write(&dib, 40);
+		if (ret == 0)
+			ret = 54;
 	}
 	return ret;
 }
 
-static int EncodeRawStream(const RawImagePlane &base, const RawImagePlane *overlay,
-			   uint8_t overlayAlpha, PictureOutputStream *outStream,
-			   const EncodeCancelHook *cancelHook)
+static __attribute__((noinline)) int WriteBmpPixels(const PixelWriteParam *param)
 {
-	if (outStream == NULL || !outStream->IsOpen())
-		return PIC_CREATOR_ERROR_GENERIC;
-	uint32_t outW = (base.cropW != 0) ? base.cropW : base.width;
-	uint32_t outH = (base.cropH != 0) ? base.cropH : base.height;
-	uint32_t alignedW = (outW + 7U) & ~7U;
-	uint32_t padBytes = (alignedW - outW) * 4U;
-	static const uint8_t zeroRowPad[32] = { 0 };
+	if (param == NULL || param->pixelSrc == NULL || !param->pixelSrc->IsInitialized())
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	if (param->outStream == NULL || !param->outStream->IsOpen())
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	PixelDimensions dim = param->pixelSrc->GetDimensions();
+	uint32_t padBytes = ((3U * dim.width + 3U) & ~3U) - 3U * dim.width;
+	uint8_t zeroRow[4] = { 0, 0, 0, 0 };
+	int ret = 0;
 
-	for (uint32_t y = 0; y < outH; ++y) {
-		if (IsEncodeCanceled(cancelHook))
+	for (uint32_t y = 0; y < dim.height; ++y) {
+		if (IsEncodeCanceled(param->cancelHook))
 			return PIC_CREATOR_ERROR_CANCELED;
-		for (uint32_t x = 0; x < outW; ++x) {
-			uint32_t rgba = SampleCompositedPixel(base, overlay, overlayAlpha, x, y);
+		for (uint32_t x = 0; x < dim.width; ++x) {
+			uint32_t rgba = param->pixelSrc->ReadPixel(x, y);
+			uint8_t bgr[3] = { (uint8_t)((rgba >> 16) & 0xFFU),
+					   (uint8_t)((rgba >> 8) & 0xFFU),
+					   (uint8_t)(rgba & 0xFFU) };
+
+			ret = param->outStream->Write(bgr, 3);
+			if (ret != 0)
+				break;
+		}
+		if (ret != 0)
+			break;
+		if (padBytes != 0) {
+			ret = param->outStream->Write(zeroRow, padBytes);
+			if (ret != 0)
+				break;
+		}
+	}
+	if (ret == 0)
+		ret = (int)(dim.height * ((3U * dim.width + 3U) & ~3U));
+	return ret;
+}
+
+static __attribute__((noinline)) int EncodeBmpFile(const SimpleEncodeParam *param)
+{
+	if (param == NULL || param->outStream == NULL || !param->outStream->IsOpen())
+		return PIC_CREATOR_ERROR_GENERIC;
+	PicturePixelSource *pixelSrc = NULL;
+	int srcRet = CreateCompositePixelSource(param->baseImage, param->overlayImage,
+						param->overlayAlpha, 2, &pixelSrc);
+	int ret = PIC_CREATOR_ERROR_GENERIC;
+
+	if (srcRet == 0 && pixelSrc != NULL && pixelSrc->IsInitialized()) {
+		BmpHeaderParam hdrParam;
+		PixelDimensions dim = pixelSrc->GetDimensions();
+
+		sce_paf_memset(&hdrParam, 0, sizeof(hdrParam));
+		hdrParam.width = dim.width;
+		hdrParam.height = dim.height;
+		hdrParam.outStream = param->outStream;
+		int hdrRet = WriteBmpHeader(&hdrParam);
+
+		if (hdrRet > 0) {
+			PixelWriteParam pxParam;
+
+			sce_paf_memset(&pxParam, 0, sizeof(pxParam));
+			pxParam.pixelSrc = pixelSrc;
+			pxParam.outStream = param->outStream;
+			pxParam.cancelHook = param->cancelHook;
+			int pxRet = WriteBmpPixels(&pxParam);
+
+			if (pxRet > 0)
+				ret = 0;
+			else
+				ret = (pxRet != 0) ? pxRet : PIC_CREATOR_ERROR_GENERIC;
+		} else {
+			ret = (hdrRet != 0) ? hdrRet : PIC_CREATOR_ERROR_GENERIC;
+		}
+	} else if (srcRet < 0) {
+		ret = srcRet;
+	}
+	if (pixelSrc != NULL) {
+		pixelSrc->Close(true);
+		delete pixelSrc;
+	}
+	return ret;
+}
+
+/* Modular RAW encoder and size helpers */
+static __attribute__((noinline)) uint32_t CalcRawDataSize(uint32_t width, uint32_t height)
+{
+	return 32U * ((width + 7U) >> 3) * height;
+}
+
+static __attribute__((noinline)) int WriteRawPixels(const PixelWriteParam *param)
+{
+	if (param == NULL || param->pixelSrc == NULL || !param->pixelSrc->IsInitialized())
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	if (param->outStream == NULL || !param->outStream->IsOpen())
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	static const uint8_t zeroTail[32] = { 0 };
+	PixelDimensions dim = param->pixelSrc->GetDimensions();
+	uint32_t padBytes = 4U * (((dim.width + 7U) & ~7U) - dim.width);
+	int ret = 0;
+
+	for (uint32_t y = 0; y < dim.height; ++y) {
+		if (IsEncodeCanceled(param->cancelHook))
+			return PIC_CREATOR_ERROR_CANCELED;
+		for (uint32_t x = 0; x < dim.width; ++x) {
+			uint32_t rgba = param->pixelSrc->ReadPixel(x, y);
 			uint8_t px[4] = { (uint8_t)(rgba & 0xFFU), (uint8_t)((rgba >> 8) & 0xFFU),
 					  (uint8_t)((rgba >> 16) & 0xFFU),
 					  (uint8_t)((rgba >> 24) & 0xFFU) };
-			int ret = outStream->Write(px, 4);
 
+			ret = param->outStream->Write(px, 4);
 			if (ret != 0)
-				return ret;
+				break;
 		}
+		if (ret != 0)
+			break;
 		if (padBytes != 0) {
-			int ret = outStream->Write(zeroRowPad, padBytes);
-
+			ret = param->outStream->Write(zeroTail, padBytes);
 			if (ret != 0)
-				return ret;
+				break;
 		}
 	}
+	if (ret == 0)
+		ret = (int)(dim.height * 32U * ((dim.width + 7U) >> 3));
+	return ret;
+}
+
+static __attribute__((noinline)) int EncodeRawFile(const SimpleEncodeParam *param)
+{
+	if (param == NULL || param->outStream == NULL || !param->outStream->IsOpen())
+		return PIC_CREATOR_ERROR_GENERIC;
+	PicturePixelSource *pixelSrc = NULL;
+	int srcRet = CreateCompositePixelSource(param->baseImage, param->overlayImage,
+						param->overlayAlpha, 2, &pixelSrc);
+	int ret = PIC_CREATOR_ERROR_GENERIC;
+
+	if (srcRet == 0 && pixelSrc != NULL && pixelSrc->IsInitialized()) {
+		PixelWriteParam pxParam;
+
+		sce_paf_memset(&pxParam, 0, sizeof(pxParam));
+		pxParam.pixelSrc = pixelSrc;
+		pxParam.outStream = param->outStream;
+		pxParam.cancelHook = param->cancelHook;
+		int pxRet = WriteRawPixels(&pxParam);
+
+		if (pxRet > 0)
+			ret = 0;
+		else
+			ret = (pxRet != 0) ? pxRet : PIC_CREATOR_ERROR_GENERIC;
+	} else if (srcRet < 0) {
+		ret = srcRet;
+	}
+	if (pixelSrc != NULL) {
+		pixelSrc->Close(true);
+		delete pixelSrc;
+	}
+	return ret;
+}
+
+/* Format-specific work & output memory size queries */
+struct FormatSizeQuery {
+	uint32_t width;
+	uint32_t height;
+};
+
+struct JpegSizeQuery {
+	uint32_t width;
+	uint32_t height;
+	bool useTempFile;
+};
+
+static __attribute__((noinline)) int GetRawWorkMemorySize(const FormatSizeQuery *query)
+{
+	(void)query;
+	return 512;
+}
+
+static __attribute__((noinline)) int GetRawOutputBufferSize(const FormatSizeQuery *query)
+{
+	return (int)CalcRawDataSize(query->width, query->height);
+}
+
+static __attribute__((noinline)) int GetBmpWorkMemorySize(const FormatSizeQuery *query)
+{
+	(void)query;
+	return 512;
+}
+
+static __attribute__((noinline)) int GetBmpOutputBufferSize(const FormatSizeQuery *query)
+{
+	uint32_t hdr = GetBmpHeaderSize();
+
+	return (int)(hdr + CalcBmpPixelSize(query->width, query->height));
+}
+
+static __attribute__((noinline)) int GetJpegWorkMemorySize(const JpegSizeQuery *query)
+{
+	return query->useTempFile ? 11136 : 48512;
+}
+
+static __attribute__((noinline)) int GetJpegOutputBufferSize(const JpegSizeQuery *query)
+{
+	return (int)(((((query->width + 15U) >> 4) * ((query->height + 15U) >> 4)) << 10) +
+		     98304U);
+}
+
+static __attribute__((noinline)) int QueryRawWorkMemorySize(const PictureEncodeConfig *config,
+							    uint32_t *outSize)
+{
+	if (config == NULL || config->baseImage == NULL || outSize == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	if (config->format != PIC_FORMAT_RAW)
+		return PIC_CREATOR_ERROR_GENERIC;
+	FormatSizeQuery query;
+
+	sce_paf_memset(&query, 0, sizeof(query));
+	const RawImagePlane *img = config->baseImage;
+	uint32_t w = img->cropW;
+	uint32_t h = img->cropH;
+
+	if (w == 0 || h == 0) {
+		w = img->width;
+		h = img->height;
+	}
+	query.width = w;
+	query.height = h;
+	int size = GetRawWorkMemorySize(&query);
+
+	if (size <= 0) {
+		*outSize = 0;
+		return (size < 0) ? size : PIC_CREATOR_ERROR_GENERIC;
+	}
+	*outSize = (uint32_t)size;
+	return 0;
+}
+
+static __attribute__((noinline)) int QueryRawOutputBufferSize(const PictureEncodeConfig *config,
+							      uint32_t *outSize)
+{
+	if (config == NULL || config->baseImage == NULL || outSize == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	if (config->format != PIC_FORMAT_RAW)
+		return PIC_CREATOR_ERROR_GENERIC;
+	FormatSizeQuery query;
+
+	sce_paf_memset(&query, 0, sizeof(query));
+	const RawImagePlane *img = config->baseImage;
+	uint32_t w = img->cropW;
+	uint32_t h = img->cropH;
+
+	if (w == 0 || h == 0) {
+		w = img->width;
+		h = img->height;
+	}
+	query.width = w;
+	query.height = h;
+	int size = GetRawOutputBufferSize(&query);
+
+	if (size <= 0) {
+		*outSize = 0;
+		return (size < 0) ? size : PIC_CREATOR_ERROR_GENERIC;
+	}
+	*outSize = (uint32_t)size;
+	return 0;
+}
+
+static __attribute__((noinline)) int QueryBmpWorkMemorySize(const PictureEncodeConfig *config,
+							    uint32_t *outSize)
+{
+	if (config == NULL || config->baseImage == NULL || outSize == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	if (config->format != PIC_FORMAT_BMP)
+		return PIC_CREATOR_ERROR_GENERIC;
+	FormatSizeQuery query;
+
+	sce_paf_memset(&query, 0, sizeof(query));
+	const RawImagePlane *img = config->baseImage;
+	uint32_t w = img->cropW;
+	uint32_t h = img->cropH;
+
+	if (w == 0 || h == 0) {
+		w = img->width;
+		h = img->height;
+	}
+	query.width = w;
+	query.height = h;
+	int size = GetBmpWorkMemorySize(&query);
+
+	if (size <= 0) {
+		*outSize = 0;
+		return (size < 0) ? size : PIC_CREATOR_ERROR_GENERIC;
+	}
+	*outSize = (uint32_t)size;
+	return 0;
+}
+
+static __attribute__((noinline)) int QueryBmpOutputBufferSize(const PictureEncodeConfig *config,
+							      uint32_t *outSize)
+{
+	if (config == NULL || config->baseImage == NULL || outSize == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	if (config->format != PIC_FORMAT_BMP)
+		return PIC_CREATOR_ERROR_GENERIC;
+	FormatSizeQuery query;
+
+	sce_paf_memset(&query, 0, sizeof(query));
+	const RawImagePlane *img = config->baseImage;
+	uint32_t w = img->cropW;
+	uint32_t h = img->cropH;
+
+	if (w == 0 || h == 0) {
+		w = img->width;
+		h = img->height;
+	}
+	query.width = w;
+	query.height = h;
+	int size = GetBmpOutputBufferSize(&query);
+
+	if (size <= 0) {
+		*outSize = 0;
+		return (size < 0) ? size : PIC_CREATOR_ERROR_GENERIC;
+	}
+	*outSize = (uint32_t)size;
+	return 0;
+}
+
+static __attribute__((noinline)) int QueryJpegWorkMemorySize(const PictureEncodeConfig *config,
+							     uint32_t *outSize)
+{
+	if (config == NULL || config->baseImage == NULL || outSize == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	if (config->format != PIC_FORMAT_JPEG)
+		return PIC_CREATOR_ERROR_GENERIC;
+	JpegSizeQuery query;
+
+	sce_paf_memset(&query, 0, sizeof(query));
+	const RawImagePlane *img = config->baseImage;
+	uint32_t w = img->cropW;
+	uint32_t h = img->cropH;
+
+	if (w == 0 || h == 0) {
+		w = img->width;
+		h = img->height;
+	}
+	query.width = w;
+	query.height = h;
+	query.useTempFile = (config->destFlags & 2U) != 0;
+	int size = GetJpegWorkMemorySize(&query);
+
+	if (size <= 0) {
+		*outSize = 0;
+		return (size < 0) ? size : PIC_CREATOR_ERROR_GENERIC;
+	}
+	*outSize = (uint32_t)size;
+	return 0;
+}
+
+static __attribute__((noinline)) int QueryJpegOutputBufferSize(const PictureEncodeConfig *config,
+							       uint32_t *outSize)
+{
+	if (config == NULL || config->baseImage == NULL || outSize == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	if (config->format != PIC_FORMAT_JPEG)
+		return PIC_CREATOR_ERROR_GENERIC;
+	JpegSizeQuery query;
+
+	sce_paf_memset(&query, 0, sizeof(query));
+	const RawImagePlane *img = config->baseImage;
+	uint32_t w = img->cropW;
+	uint32_t h = img->cropH;
+
+	if (w == 0 || h == 0) {
+		w = img->width;
+		h = img->height;
+	}
+	query.width = w;
+	query.height = h;
+	query.useTempFile = (config->destFlags & 2U) != 0;
+	int size = GetJpegOutputBufferSize(&query);
+
+	if (size <= 0) {
+		*outSize = 0;
+		return (size < 0) ? size : PIC_CREATOR_ERROR_GENERIC;
+	}
+	*outSize = (uint32_t)size;
 	return 0;
 }
 
 /* Compute required output buffer and work memory sizes */
-static int QueryEncodeMemorySizes(const RawImagePlane &base, int format, uint32_t destFlags,
-				  uint32_t *outBufSize, uint32_t *outWorkSize)
+int QueryWorkMemorySize(const PictureEncodeConfig *config, PictureMemoryRequirement *outReq)
 {
-	uint32_t w = (base.cropW != 0) ? base.cropW : base.width;
-	uint32_t h = (base.cropH != 0) ? base.cropH : base.height;
-	uint32_t minOut = 0;
-	uint32_t work = 0;
+	if (config == NULL || config->baseImage == NULL || outReq == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	const RawImagePlane *img = config->baseImage;
 
-	if (format == PIC_FORMAT_JPEG) {
-		if ((destFlags & 1U) == 0)
-			minOut = (((w + 15U) >> 4) * ((h + 15U) >> 4) << 10) + 98304U;
-		work = ((destFlags & 2U) != 0) ? 11136U : 48512U;
-	} else if (format == PIC_FORMAT_BMP) {
-		if ((destFlags & 1U) == 0)
-			minOut = 54U + h * ((3U * w + 3U) & ~3U);
-		work = 512U;
-	} else if (format == PIC_FORMAT_RAW) {
-		if ((destFlags & 1U) == 0)
-			minOut = 32U * ((w + 7U) >> 3) * h;
-		work = 512U;
+	if (img->width == 0 || img->height == 0 || img->pitch < img->width)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	if (img->cropW * img->cropH != 0 &&
+	    (img->cropW == 0 || img->cropH == 0 || img->cropX + img->cropW > img->width ||
+	     img->cropY + img->cropH > img->height))
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+
+	uint32_t outSize = 0;
+	uint32_t workSize = 0;
+	int outRet = 0;
+	int workRet = 0;
+
+	if (config->format == PIC_FORMAT_JPEG) {
+		if ((config->destFlags & 1U) == 0)
+			outRet = QueryJpegOutputBufferSize(config, &outSize);
+		workRet = QueryJpegWorkMemorySize(config, &workSize);
+	} else if (config->format == PIC_FORMAT_BMP) {
+		if ((config->destFlags & 1U) == 0)
+			outRet = QueryBmpOutputBufferSize(config, &outSize);
+		workRet = QueryBmpWorkMemorySize(config, &workSize);
+	} else if (config->format == PIC_FORMAT_RAW) {
+		if ((config->destFlags & 1U) == 0)
+			outRet = QueryRawOutputBufferSize(config, &outSize);
+		workRet = QueryRawWorkMemorySize(config, &workSize);
 	} else {
 		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
 	}
-	work += ((destFlags & 1U) != 0) ? 9344U : 1152U;
-	*outBufSize = minOut;
-	*outWorkSize = (work + 1535U) & ~1023U;
+
+	uint32_t streamOverhead = ((config->destFlags & 1U) != 0) ? 9344U : 1152U;
+
+	if ((outRet | workRet) != 0)
+		return (outRet != 0) ? outRet : workRet;
+	outReq->outputBufferSize = outSize;
+	outReq->workMemorySize = (workSize + streamOverhead + 1535U) & ~1023U;
 	return 0;
 }
 
+static __attribute__((noinline)) bool ValidateEncodeParams(const PictureEncodeRequest *req,
+							   const PictureOutputTarget *target)
+{
+	if (req == NULL || target == NULL || req->config == NULL)
+		return false;
+	const PictureEncodeConfig *config = req->config;
+	const RawImagePlane *base = config->baseImage;
+
+	if (base == NULL || base->pixels == NULL || base->width == 0 || base->height == 0)
+		return false;
+	if (base->cropX + base->cropY + base->cropW + base->cropH != 0 &&
+	    (base->cropW == 0 || base->cropH == 0 || base->cropX + base->cropW > base->width ||
+	     base->cropY + base->cropH > base->height))
+		return false;
+	uint32_t baseBpp = 0;
+
+	switch (base->pixelFormat) {
+	case 3:
+	case 4:
+	case 5:
+	case 6:
+		baseBpp = 4;
+		break;
+	case 0x19:
+	case 0x1A:
+		baseBpp = 3;
+		break;
+	case 0x1C:
+		baseBpp = 1;
+		if ((base->height & 1U) != 0 || base->yuvStandard >= 2)
+			return false;
+		break;
+	default:
+		return false;
+	}
+	if (baseBpp * base->width > base->pitch)
+		return false;
+
+	const RawImagePlane *overlay = config->overlayImage;
+
+	if (overlay != NULL) {
+		if (overlay->pixels == NULL || overlay->width == 0 || overlay->height == 0)
+			return false;
+		if (overlay->cropX + overlay->cropY + overlay->cropW + overlay->cropH != 0 &&
+		    (overlay->cropW == 0 || overlay->cropH == 0 ||
+		     overlay->cropX + overlay->cropW > overlay->width ||
+		     overlay->cropY + overlay->cropH > overlay->height))
+			return false;
+		uint32_t ovBpp = 0;
+
+		switch (overlay->pixelFormat) {
+		case 3:
+		case 4:
+		case 5:
+		case 6:
+			ovBpp = 4;
+			break;
+		case 0x19:
+		case 0x1A:
+			ovBpp = 3;
+			break;
+		case 0x1C:
+			ovBpp = 1;
+			if ((overlay->height & 1U) != 0 || overlay->yuvStandard >= 2)
+				return false;
+			break;
+		default:
+			return false;
+		}
+		if (ovBpp * overlay->width > overlay->pitch)
+			return false;
+	}
+
+	if (config->format < PIC_FORMAT_JPEG || config->format > PIC_FORMAT_RAW)
+		return false;
+
+	PictureMemoryRequirement memReq;
+
+	memReq.outputBufferSize = 0;
+	memReq.workMemorySize = 0;
+	if (QueryWorkMemorySize(config, &memReq) != 0)
+		return false;
+	if ((config->destFlags & 1U) != 0 &&
+	    (target->filePath == NULL || target->filePath[0] == '\0'))
+		return false;
+	if ((config->destFlags & 2U) != 0 &&
+	    (target->thumbTempPath == NULL || target->thumbTempPath[0] == '\0'))
+		return false;
+	if (memReq.outputBufferSize != 0 &&
+	    (target->outputBuffer == NULL || target->outputBufferSize < memReq.outputBufferSize))
+		return false;
+	if (memReq.workMemorySize != 0 &&
+	    (target->workMemory == NULL || target->workMemorySize < memReq.workMemorySize))
+		return false;
+	return true;
+}
+
+/* Main ScePictureFileCreator entry point */
+int CreatePictureFile(const PictureEncodeRequest *req, const PictureOutputTarget *target)
+{
+	sceKernelGetProcessTimeWide();
+	if (!s_creatorInitialized) {
+		sceKernelGetProcessTimeWide();
+		return PIC_CREATOR_ERROR_INVALID_STATE;
+	}
+	if (!ValidateEncodeParams(req, target) || req->config == NULL) {
+		sceKernelGetProcessTimeWide();
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	}
+
+	const PictureEncodeConfig *config = req->config;
+	EncodeCancelHook cancelHook;
+
+	cancelHook.isCanceled = req->isCanceled;
+	cancelHook.arg = req->cancelArg;
+
+	uintptr_t alignedBase = ((uintptr_t)target->workMemory + 15U) & ~(uintptr_t)15U;
+	HeapAllocator heapCtx((void *)alignedBase, target->workMemorySize - 16U,
+			      "ScePictureFileCreatorWorkMemory", NULL);
+
+	if (SetWorkHeap(&heapCtx) != 0) {
+		sceKernelGetProcessTimeWide();
+		return PIC_CREATOR_ERROR_GENERIC;
+	}
+
+	PictureOutputStream *stream = NULL;
+	int ret = 0;
+
+	if ((config->destFlags & 1U) != 0) {
+		FileOutputStream *fileStream = new (GetWorkHeap()) FileOutputStream(0x2000);
+
+		if (fileStream == NULL) {
+			ClearWorkHeap();
+			sceKernelGetProcessTimeWide();
+			return PIC_CREATOR_ERROR_OUT_OF_MEMORY;
+		}
+		stream = fileStream;
+		ret = fileStream->Open(target->filePath, target->fileOpenFlags);
+	} else {
+		MemoryOutputStream *memStream = new (GetWorkHeap()) MemoryOutputStream();
+
+		if (memStream == NULL) {
+			ClearWorkHeap();
+			sceKernelGetProcessTimeWide();
+			return PIC_CREATOR_ERROR_OUT_OF_MEMORY;
+		}
+		stream = memStream;
+		ret = memStream->Open(target->outputBuffer, target->outputBufferSize);
+	}
+
+	if (ret == 0) {
+		const char *thumbPath = NULL;
+		uint32_t thumbFlags = 0;
+
+		if ((config->destFlags & 2U) != 0) {
+			thumbPath = target->thumbTempPath;
+			thumbFlags = target->thumbOpenFlags;
+		}
+		if (config->format == PIC_FORMAT_JPEG) {
+			JpegEncodeParam jpegParam;
+
+			sce_paf_memset(&jpegParam, 0, sizeof(jpegParam));
+			jpegParam.baseImage = config->baseImage;
+			jpegParam.overlayImage = config->overlayImage;
+			jpegParam.overlayAlpha = config->overlayAlpha;
+			jpegParam.exif = req->exif;
+			jpegParam.compRatio = config->jpegCompressionRatio;
+			jpegParam.outStream = stream;
+			jpegParam.thumbTempPath = thumbPath;
+			jpegParam.thumbOpenFlags = thumbFlags;
+			jpegParam.cancelHook = &cancelHook;
+			jpegParam.scaleX = config->scaleX;
+			jpegParam.scaleY = config->scaleY;
+			ret = EncodeJpegWithExif(&jpegParam);
+			if (ret == PIC_CREATOR_ERROR_INVALID_ARGUMENT)
+				ret = PIC_CREATOR_ERROR_GENERIC;
+		} else if (config->format == PIC_FORMAT_BMP) {
+			SimpleEncodeParam bmpParam;
+
+			sce_paf_memset(&bmpParam, 0, sizeof(bmpParam));
+			bmpParam.baseImage = config->baseImage;
+			bmpParam.overlayImage = config->overlayImage;
+			bmpParam.overlayAlpha = config->overlayAlpha;
+			bmpParam.outStream = stream;
+			bmpParam.cancelHook = &cancelHook;
+			ret = EncodeBmpFile(&bmpParam);
+			if (ret == PIC_CREATOR_ERROR_INVALID_ARGUMENT)
+				ret = PIC_CREATOR_ERROR_GENERIC;
+		} else if (config->format == PIC_FORMAT_RAW) {
+			SimpleEncodeParam rawParam;
+
+			sce_paf_memset(&rawParam, 0, sizeof(rawParam));
+			rawParam.baseImage = config->baseImage;
+			rawParam.overlayImage = config->overlayImage;
+			rawParam.overlayAlpha = config->overlayAlpha;
+			rawParam.outStream = stream;
+			rawParam.cancelHook = &cancelHook;
+			ret = EncodeRawFile(&rawParam);
+			if (ret == PIC_CREATOR_ERROR_INVALID_ARGUMENT)
+				ret = PIC_CREATOR_ERROR_GENERIC;
+		} else {
+			ret = PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		}
+	}
+
+	uint32_t writtenBytes = 0;
+
+	if (stream->IsOpen()) {
+		writtenBytes = stream->GetWrittenSize();
+		int closeRet = stream->Close();
+
+		if (ret == 0)
+			ret = closeRet;
+		if (ret != 0 && (config->destFlags & 1U) != 0) {
+			LocalFile::RemoveFile(target->filePath);
+			writtenBytes = 0;
+		}
+		delete stream;
+	}
+	ClearWorkHeap();
+	sceKernelGetProcessTimeWide();
+	return (ret == 0) ? (int)writtenBytes : ret;
+}
+
 /* Export a newly written photo file into photo0:/CAMERA/ and register it */
-static int ExportPhotoToDatabase(const char *srcPath, int format, rtc::Tick localTick,
-				 uint64_t *outPhotoId)
+int ExportPhotoToDatabase(const char *srcPath, int format, rtc::Tick localTick,
+			  uint64_t *outPhotoId)
 {
 	rtc::DateTime dt;
 	int ret = rtc::ConvertTickToDateTime(&localTick, &dt, NULL);
 
 	if (ret != 0)
 		return ret;
+	SceSfmt19937Context sfmtCtx;
 	char subDir[3];
-	uint32_t seed = dt.microsecond;
 
-	subDir[0] = (char)('b' + (seed % 10U));
-	subDir[1] = (char)('b' + ((seed / 10U) % 10U));
+	subDir[0] = '\0';
+	subDir[1] = '\0';
+	subDir[2] = '\0';
+	sceSfmt19937InitGenRand(&sfmtCtx, dt.microsecond);
+	for (int i = 0; i < 2; ++i)
+		subDir[i] = (char)('b' + (sceSfmt19937GenRand32(&sfmtCtx) % 10U));
 	subDir[2] = '\0';
 
 	char dirPath[64];
 
-	sce_paf_memset(dirPath, 0, sizeof(dirPath));
+	dirPath[0] = '\0';
+	sce_paf_memset(dirPath + 1, 0, sizeof(dirPath) - 1);
 	sce_paf_snprintf(dirPath, sizeof(dirPath), "%s%s", s_photoBaseDir, subDir);
 	dirPath[63] = '\0';
 	if (!Dir::IsExist(dirPath)) {
@@ -1935,7 +3061,8 @@ static int ExportPhotoToDatabase(const char *srcPath, int format, rtc::Tick loca
 
 	char stamp[64];
 
-	sce_paf_memset(stamp, 0, sizeof(stamp));
+	stamp[0] = '\0';
+	sce_paf_memset(stamp + 1, 0, sizeof(stamp) - 1);
 	sce_paf_snprintf(stamp, sizeof(stamp), "%04d-%02d-%02d-%02d%02d%02d", dt.year, dt.month,
 			 dt.day, dt.hour, dt.minute, dt.second);
 	stamp[63] = '\0';
@@ -1943,13 +3070,14 @@ static int ExportPhotoToDatabase(const char *srcPath, int format, rtc::Tick loca
 	char dstPath[64];
 	uint32_t suffix = 0;
 
-	sce_paf_memset(dstPath, 0, sizeof(dstPath));
+	dstPath[0] = '\0';
+	sce_paf_memset(dstPath + 1, 0, sizeof(dstPath) - 1);
 	for (; suffix <= 9U; ++suffix) {
-		if (suffix == 0)
-			sce_paf_snprintf(dstPath, sizeof(dstPath), "%s/%s.%s", dirPath, stamp, ext);
+		if (suffix != 0)
+			sce_paf_snprintf(dstPath, sizeof(dstPath), "%s/%s_%d.%s", dirPath, stamp,
+					 (int)suffix, ext);
 		else
-			sce_paf_snprintf(dstPath, sizeof(dstPath), "%s/%s_%u.%s", dirPath, stamp,
-					 suffix, ext);
+			sce_paf_snprintf(dstPath, sizeof(dstPath), "%s/%s.%s", dirPath, stamp, ext);
 		dstPath[63] = '\0';
 		if (!LocalFile::Exists(dstPath))
 			break;
@@ -1959,7 +3087,19 @@ static int ExportPhotoToDatabase(const char *srcPath, int format, rtc::Tick loca
 	ret = LocalFile::RenameFile(srcPath, dstPath);
 	if (ret != 0)
 		return ret;
-	return PhotoExportRegisterFile(dstPath, outPhotoId);
+	if (!s_photoExportInitialized)
+		return CAMERA_CORE_ERROR_GENERIC;
+	sceKernelGetProcessTimeWide();
+	ret = PhotoExportRegisterFile(dstPath, outPhotoId);
+	sceKernelGetProcessTimeWide();
+	return ret;
+}
+
+static int PhotoExportCancelCallback(void *arg)
+{
+	if (arg != NULL)
+		return *(const uint8_t *)arg;
+	return 0;
 }
 
 /* Public API */
@@ -1991,189 +3131,67 @@ int PhotoExportTerm(void)
 
 int PhotoExportRegisterFile(const char *filePath, uint64_t *outPhotoId)
 {
-	if (!s_photoExportInitialized || filePath == NULL)
-		return CAMERA_CORE_ERROR_GENERIC;
-	if (outPhotoId != NULL)
-		*outPhotoId = 0;
-	return 0;
-}
-
-int PictureFileCreatorEncode(ImageEncodeJobItem *job)
-{
-	if (job == NULL || job->m_input.surface.get() == NULL)
+	if (filePath == NULL || outPhotoId == NULL)
 		return CAMERA_CORE_ERROR_INVALID_ARGUMENT;
-	if (job->m_option.destination == 0) {
-		if (job->m_option.filePath == NULL)
-			return CAMERA_CORE_ERROR_INVALID_ARGUMENT;
-	} else if (job->m_option.destination == 1) {
-		if (job->m_option.outputBuffer == NULL || job->m_option.outputBufferSize == 0)
-			return CAMERA_CORE_ERROR_INVALID_ARGUMENT;
-	}
+	*outPhotoId = (uint64_t)-1;
 
-	rtc::Tick localTick = 0;
-	int tickRet = rtc::GetCurrentLocalTick(&localTick);
+	struct SwVersionInfo {
+		uint32_t size;
+		char versionString[28];
+		uint32_t version;
+		uint32_t extra;
+	};
+	SwVersionInfo swInfo;
 
-	if (tickRet != 0)
-		return tickRet;
+	sce_paf_memset(&swInfo, 0, sizeof(swInfo));
 
-	ExifMetadata exif;
-	ExifGpsMetadata gps;
+	uint8_t *workBuf = new uint8_t[0x10000];
+	uint8_t *exportParam = (uint8_t *)operator new(1096);
+	uint8_t *exportResult = (uint8_t *)operator new(1032);
+	int ret = 0;
 
-	exif.makerNote = &job->m_makerNoteCopy;
-	exif.gps = &gps;
-	if (PopulateExifMetadata(job->m_input.frameInfo, job->m_input.locationInfo,
-				 job->m_input.photoMeta, localTick, &exif) != 0)
-		return CAMERA_CORE_ERROR_GENERIC;
+	if (exportParam != NULL)
+		sce_paf_memset(exportParam, 0, 1096);
+	if (exportResult != NULL)
+		sce_paf_memset(exportResult, 0, 1032);
 
-	Surface *mainSurf = job->m_input.surface.get();
-	const uint8_t *mainPixels = (const uint8_t *)mainSurf->Lock(0);
+	if (workBuf != NULL && exportParam != NULL && exportResult != NULL) {
+		sce_paf_memset(exportParam, 0, 1096);
+		sce_paf_memset(exportResult, 0, 1032);
+		swInfo.size = sizeof(swInfo);
+		ret = sceKernelGetSystemSwVersion(&swInfo);
+		if (ret == 0) {
+			sce_paf_strncpy((char *)exportParam, filePath, 1024);
+			exportParam[1023] = '\0';
+			uint32_t swVer = swInfo.version;
+			uint32_t flag = 1U;
 
-	if (mainPixels == NULL) {
-		mainSurf->Unlock();
-		return CAMERA_CORE_ERROR_INVALID_ARGUMENT;
-	}
+			sce_paf_memcpy(exportParam + 1024, &swVer, sizeof(swVer));
+			sce_paf_memcpy(exportParam + 1040, &flag, sizeof(flag));
+			ret = ScePhotoExport_2EFB7250(exportParam, 1, workBuf,
+						      PhotoExportCancelCallback, NULL, NULL, 1,
+						      exportResult);
+			if (ret == (int)0x80101A0B) {
+				ret = CAMERA_CORE_ERROR_EXPORT_NO_SPACE;
+			} else if (ret == 0) {
+				uint64_t registeredId = 0;
 
-	RawImagePlane basePlane;
-
-	basePlane.pixels = mainPixels;
-	basePlane.width = (uint32_t)mainSurf->GetWidth();
-	basePlane.height = (uint32_t)mainSurf->GetHeight();
-	basePlane.pitch = (uint32_t)mainSurf->GetStride();
-	basePlane.cropX = (uint32_t)job->m_frameInfoCopy.cropX;
-	basePlane.cropY = (uint32_t)job->m_frameInfoCopy.cropY;
-	basePlane.cropW = (uint32_t)job->m_frameInfoCopy.cropWidth;
-	basePlane.cropH = (uint32_t)job->m_frameInfoCopy.cropHeight;
-	basePlane.pixelFormat = (int)mainSurf->m_format;
-	basePlane.yuvStandard = (job->m_frameInfoCopy.format == 2) ? 1 : 0;
-
-	RawImagePlane overlayPlane;
-	const RawImagePlane *overlayPtr = NULL;
-	Surface *ovSurf = job->m_overlay.surface.get();
-
-	if (ovSurf != NULL) {
-		const uint8_t *ovPixels = (const uint8_t *)ovSurf->Lock(0);
-
-		if (ovPixels != NULL) {
-			overlayPlane.pixels = ovPixels;
-			overlayPlane.width = (uint32_t)ovSurf->GetWidth();
-			overlayPlane.height = (uint32_t)ovSurf->GetHeight();
-			overlayPlane.pitch = (uint32_t)ovSurf->GetStride();
-			overlayPlane.cropX = (uint32_t)job->m_overlay.offsetX;
-			overlayPlane.cropY = (uint32_t)job->m_overlay.offsetY;
-			overlayPlane.cropW = (uint32_t)job->m_overlay.width;
-			overlayPlane.cropH = (uint32_t)job->m_overlay.height;
-			overlayPlane.pixelFormat = (int)ovSurf->m_format;
-			overlayPlane.yuvStandard = 0;
-			overlayPtr = &overlayPlane;
-		}
-	}
-
-	uint32_t destFlags = (job->m_option.destination == 0) ? 1U : 0U;
-	uint32_t minOutSize = 0;
-	uint32_t workSize = 0;
-	int ret = QueryEncodeMemorySizes(basePlane, job->m_option.format, destFlags, &minOutSize,
-					 &workSize);
-
-	if (ret == 0 && job->m_option.destination == 1 && minOutSize > job->m_option.outputBufferSize)
-		ret = CAMERA_CORE_ERROR_GENERIC;
-
-	uint8_t *workMem = NULL;
-
-	if (ret == 0 && workSize != 0) {
-		workMem = new uint8_t[workSize];
-		if (workMem == NULL)
-			ret = CAMERA_CORE_ERROR_OUT_OF_MEMORY;
-	}
-
-	if (ret == 0) {
-		uintptr_t alignedBase = ((uintptr_t)workMem + 15U) & ~(uintptr_t)15U;
-		HeapAllocator heapCtx((void *)alignedBase, workSize - 16U,
-				      "ScePictureFileCreatorWorkMemory", NULL);
-
-		s_workHeap = &heapCtx;
-
-		EncodeCancelHook cancelHook = { CheckJobCanceled, job };
-		PictureOutputStream *stream = NULL;
-		MemoryOutputStream memStream;
-		FileOutputStream *fileStream = NULL;
-
-		if (job->m_option.destination == 0) {
-			fileStream = new FileOutputStream(0x2000);
-			if (fileStream == NULL) {
-				ret = PIC_CREATOR_ERROR_OUT_OF_MEMORY;
-			} else {
-				ret = fileStream->Open(job->m_option.filePath, 0x10000U);
-				stream = fileStream;
-			}
-		} else {
-			ret = memStream.Open(job->m_option.outputBuffer,
-					     job->m_option.outputBufferSize);
-			stream = &memStream;
-		}
-
-		if (ret == 0 && stream != NULL) {
-			if (job->m_option.format == PIC_FORMAT_JPEG)
-				ret = EncodeJpegWithExif(basePlane, overlayPtr,
-							 job->m_option.overlayAlpha, &exif,
-							 job->m_option.jpegCompressionRatio,
-							 stream, &cancelHook);
-			else if (job->m_option.format == PIC_FORMAT_BMP)
-				ret = EncodeBmpStream(basePlane, overlayPtr,
-						      job->m_option.overlayAlpha, stream,
-						      &cancelHook);
-			else if (job->m_option.format == PIC_FORMAT_RAW)
-				ret = EncodeRawStream(basePlane, overlayPtr,
-						      job->m_option.overlayAlpha, stream,
-						      &cancelHook);
-			else
-				ret = PIC_CREATOR_ERROR_INVALID_ARGUMENT;
-		}
-
-		uint32_t writtenBytes = 0;
-
-		if (stream != NULL && stream->IsOpen()) {
-			writtenBytes = stream->GetWrittenSize();
-			int closeRet = stream->Close();
-
-			if (ret == 0)
-				ret = closeRet;
-			if (ret != 0 && job->m_option.destination == 0) {
-				LocalFile::RemoveFile(job->m_option.filePath);
-				writtenBytes = 0;
+				sce_paf_memcpy(&registeredId, exportResult + 1024,
+					       sizeof(registeredId));
+				*outPhotoId = registeredId;
 			}
 		}
-		if (fileStream != NULL)
-			delete fileStream;
-
-		s_workHeap = NULL;
-
-		if (ret == 0 && writtenBytes > 0) {
-			job->m_encodedSize = writtenBytes;
-			if (job->m_option.destination == 0 && job->m_option.registerToPhotoDb) {
-				uint64_t photoId = (uint64_t)-1;
-				int expRet = ExportPhotoToDatabase(job->m_option.filePath,
-								   job->m_option.format, localTick,
-								   &photoId);
-
-				if (expRet >= 0) {
-					job->m_outputWidth = job->m_frameInfoCopy.cropWidth;
-					job->m_outputHeight = job->m_frameInfoCopy.cropHeight;
-					job->m_outputOrientation =
-						job->m_locationCopy.exifOrientation;
-					job->m_photoId = photoId;
-				} else {
-					ret = expRet;
-				}
-			}
-		} else if (ret == 0) {
-			ret = CAMERA_CORE_ERROR_GENERIC;
-		}
+	} else {
+		ret = CAMERA_CORE_ERROR_OUT_OF_MEMORY;
 	}
 
-	if (workMem != NULL)
-		delete[] workMem;
-	mainSurf->Unlock();
-	if (ovSurf != NULL)
-		ovSurf->Unlock();
+	if (workBuf != NULL)
+		delete[] workBuf;
+	if (exportParam != NULL)
+		operator delete(exportParam);
+	if (exportResult != NULL)
+		operator delete(exportResult);
+	if (ret != 0)
+		*outPhotoId = (uint64_t)-1;
 	return ret;
 }
