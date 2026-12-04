@@ -400,57 +400,58 @@ int sceRtcSetCurrentTick(const SceRtcTick *tick)
 	ret = SceSysconForDriver_51164951(-1, 0);
 	if (ret < 0)
 		SCE_DBG_ASSERT_CHECK(0, 840);
-	ret = SceSysconForDriver_9B6A6F64(0);
-	if (ret < 0) {
-		SCE_DBG_ASSERT_CHECK(0, 847);
-		goto fail;
-	}
-	g_rtc.rtcCarry += count;
-	ret = SceSysconForDriver_E26488B9(SYSCON_SCRATCH_PAD(powerOnTime), &g_rtc.rtcCarry, 4);
-	if (ret < 0)
-		SCE_DBG_ASSERT_CHECK(0, 859);
-	ret = SceSysconForDriver_299B1CE7(SYSCON_SCRATCH_PAD(currentTick), base, sizeof(base));
-	if (ret < 0) {
-		SCE_DBG_ASSERT_CHECK(0, 868);
-		goto fail;
-	}
-	rtcPackTick(base, tick->tick);
-	ret = SceSysconForDriver_E26488B9(SYSCON_SCRATCH_PAD(currentTick), base, sizeof(base));
-	if (ret < 0) {
-		SCE_DBG_ASSERT_CHECK(0, 888);
-		goto fail;
-	}
-	for (i = 0; i < RTC_AUX_CLOCKS; i++) {
-		if (g_rtc.aux[i].flags)
-			rtcPackTick(g_rtc.auxPacked[i], g_rtc.aux[i].rtcOffset.tick);
-	}
-	ret = SceSysconForDriver_E26488B9(SYSCON_SCRATCH_PAD(auxTick[0]), g_rtc.auxPacked[0], 20);
-	if (ret < 0) {
-		SCE_DBG_ASSERT_CHECK(0, 912);
-		goto fail;
-	}
-	ret = SceSysconForDriver_E26488B9(SYSCON_SCRATCH_PAD(auxTick[4]), g_rtc.auxPacked[4], 20);
-	if (ret < 0) {
-		SCE_DBG_ASSERT_CHECK(0, 921);
-		goto fail;
-	}
-	ret = sceRtcSetAlarmTick(&g_rtc.alarmTick, g_rtc.alarmArg);
-	if (ret < 0) {
-		SCE_DBG_ASSERT_CHECK(0, 932);
-		goto fail;
-	}
-	intr = sceKernelCpuSuspendIntr();
-	if (g_rtc.alarmState != 1) {
-		if (sceKernelNotifyCallback(g_rtc.alarmCallback, SceRtcForDriver_CD295F0C()) < 0)
-			g_rtc.alarmCallback = -1;
-	}
-	g_rtc.alarmState = 0;
-	sceKernelCpuResumeIntr(intr);
-	SceKernelSuspendForDriver_2BB92967(0);
-	rtcLeave(context);
-	return 0;
+	do {
+		ret = SceSysconForDriver_9B6A6F64(0);
+		if (ret < 0) {
+			SCE_DBG_ASSERT_CHECK(0, 847);
+			break;
+		}
+		g_rtc.rtcCarry += count;
+		ret = SceSysconForDriver_E26488B9(SYSCON_SCRATCH_PAD(powerOnTime), &g_rtc.rtcCarry, 4);
+		if (ret < 0)
+			SCE_DBG_ASSERT_CHECK(0, 859);
+		ret = SceSysconForDriver_299B1CE7(SYSCON_SCRATCH_PAD(currentTick), base, sizeof(base));
+		if (ret < 0) {
+			SCE_DBG_ASSERT_CHECK(0, 868);
+			break;
+		}
+		rtcPackTick(base, tick->tick);
+		ret = SceSysconForDriver_E26488B9(SYSCON_SCRATCH_PAD(currentTick), base, sizeof(base));
+		if (ret < 0) {
+			SCE_DBG_ASSERT_CHECK(0, 888);
+			break;
+		}
+		for (i = 0; i < RTC_AUX_CLOCKS; i++) {
+			if (g_rtc.aux[i].flags)
+				rtcPackTick(g_rtc.auxPacked[i], g_rtc.aux[i].rtcOffset.tick);
+		}
+		ret = SceSysconForDriver_E26488B9(SYSCON_SCRATCH_PAD(auxTick[0]), g_rtc.auxPacked[0], 20);
+		if (ret < 0) {
+			SCE_DBG_ASSERT_CHECK(0, 912);
+			break;
+		}
+		ret = SceSysconForDriver_E26488B9(SYSCON_SCRATCH_PAD(auxTick[4]), g_rtc.auxPacked[4], 20);
+		if (ret < 0) {
+			SCE_DBG_ASSERT_CHECK(0, 921);
+			break;
+		}
+		ret = sceRtcSetAlarmTick(&g_rtc.alarmTick, g_rtc.alarmArg);
+		if (ret < 0) {
+			SCE_DBG_ASSERT_CHECK(0, 932);
+			break;
+		}
+		intr = sceKernelCpuSuspendIntr();
+		if (g_rtc.alarmState != 1) {
+			if (sceKernelNotifyCallback(g_rtc.alarmCallback, SceRtcForDriver_CD295F0C()) < 0)
+				g_rtc.alarmCallback = -1;
+		}
+		g_rtc.alarmState = 0;
+		sceKernelCpuResumeIntr(intr);
+		SceKernelSuspendForDriver_2BB92967(0);
+		rtcLeave(context);
+		return 0;
+	} while (0);
 
-fail:
 	g_rtc.alarmState = 0;
 	SceKernelSuspendForDriver_2BB92967(0);
 	rtcLeave(context);

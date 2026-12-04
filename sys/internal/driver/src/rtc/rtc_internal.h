@@ -55,11 +55,11 @@ typedef struct RtcState {
 	RtcAuxClock aux[RTC_AUX_CLOCKS];
 	SceUInt8 auxPacked[RTC_AUX_CLOCKS][5];	/* rtcOffset >> 19, as syscon keeps it */
 	SceRtcTick alarmTick;
-	SceUInt32 reserved0[2];
+	SceUInt32 alarmPad[2];
 	int alarmArg;
 	SceUInt32 alarmState;		/* 1: setting, 2: fired while setting */
 	SceUID alarmCallback;
-	SceUInt32 reserved1;
+	SceUInt32 tailAlign;
 } RtcState;
 
 extern RtcState g_rtc;

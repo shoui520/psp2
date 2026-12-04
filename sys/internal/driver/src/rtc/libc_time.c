@@ -27,8 +27,6 @@ static int rtcLibcMktime(ProcessTm *tm, SceKernelTime *t, ProcessTimezone *tz)
 	if (sec < 60) {
 		min = tm->min;
 		time.second = sec;
-		if (min < 60)
-			goto minutes;
 	} else {
 		min = (int)sec / 60 + tm->min;
 		rem = (int)sec % 60;
@@ -38,22 +36,20 @@ static int rtcLibcMktime(ProcessTm *tm, SceKernelTime *t, ProcessTimezone *tz)
 		}
 		tm->min = min;
 		time.second = rem;
-		if (min < 60) {
-minutes:
-			hour = tm->hour;
-			time.minute = min;
-			goto hours;
+	}
+	if (min < 60) {
+		hour = tm->hour;
+		time.minute = min;
+	} else {
+		hour = (int)min / 60 + tm->hour;
+		rem = (int)min % 60;
+		if (rem < 0) {
+			rem += 60;
+			hour--;
 		}
+		tm->hour = hour;
+		time.minute = rem;
 	}
-	hour = (int)min / 60 + tm->hour;
-	rem = (int)min % 60;
-	if (rem < 0) {
-		rem += 60;
-		hour--;
-	}
-	tm->hour = hour;
-	time.minute = rem;
-hours:
 	if (hour > 23) {
 		mday = (int)hour / 24 + tm->mday;
 		hour = (int)hour % 24;
@@ -102,6 +98,8 @@ hours:
 		}
 	} else {
 		while (sceRtcGetDaysInMonth(year, mon + 1) < tm->mday) {
+			int done = 0;
+
 			for (;;) {
 				mday = tm->mday - sceRtcGetDaysInMonth(tm->year, tm->mon + 1);
 				mon = tm->mon;
@@ -109,9 +107,13 @@ hours:
 				if ((int)mon > 10)
 					break;
 				tm->mon = mon + 1;
-				if (mday <= sceRtcGetDaysInMonth(tm->year, mon + 2))
-					goto found;
+				if (mday <= sceRtcGetDaysInMonth(tm->year, mon + 2)) {
+					done = 1;
+					break;
+				}
 			}
+			if (done)
+				break;
 			tm->mon = 0;
 			year = tm->year + 1;
 			tm->year = year;
@@ -120,7 +122,6 @@ hours:
 			mon = 0;
 		}
 	}
-found:
 	time.year = tm->year;
 	time.month = tm->mon + 1;
 	time.day = tm->mday;
