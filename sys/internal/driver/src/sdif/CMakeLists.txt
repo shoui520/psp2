@@ -9,3 +9,4 @@ psp2_module(os0_kd_sdif KIND kernel COMPILER gcc48 SOURCES
 	sdio.c
 	adma.c
 )
+target_compile_options(os0_kd_sdif PRIVATE -O3 -fno-inline-functions -fno-ipa-cp-clone)
