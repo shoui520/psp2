@@ -51,6 +51,14 @@ struct PhotoRecordInfo {
 	paf::string createdLocalMonth;
 };
 
+struct PhotoPlaylistEntry {
+	SceInt64 listId;
+	paf::string title;
+	SceInt32 listType;
+	SceInt32 itemCount;
+	SceInt64 coverMrid;
+};
+
 class PhotoDBManager {
 public:
 	PhotoDBManager();
@@ -60,6 +68,7 @@ public:
 		      SceUInt32 busyTimeoutMs);
 	void Close();
 	bool IsOpen() const;
+	dbutil::Connection *GetConnection() const { return m_connection; }
 
 	SceInt32 QueryPhotoList(const paf::string &whereClause, PhotoSortOrder sortOrder,
 				SceInt32 limit, SceInt32 offset,
@@ -68,14 +77,25 @@ public:
 				PhotoSortOrder sortOrder,
 				paf::vector<paf::string> &outGroups,
 				paf::vector<SceInt32> &outCounts);
+	SceInt32 QueryPlaylists(paf::vector<PhotoPlaylistEntry> &outPlaylists);
 	SceInt32 QueryPlaylistItems(SceInt64 listId, SceInt32 itemType,
 				    paf::vector<SceInt64> &outItemIds);
 	SceInt32 QueryPhotoDetail(SceInt64 mrid, PhotoRecordInfo &outInfo);
+	SceInt32 QueryPhotoStatus(SceInt64 mrid, SceInt32 &outStatus);
+	SceInt32 QueryPhotoContentMeta(SceInt64 mrid, SceInt32 &outContentType,
+				       SceInt32 &outDuration);
 	SceInt32 QueryThumbnail(SceInt64 contentId, SceInt32 codecType,
 				paf::vector<SceUInt8> &outBlob, float &outAspectRatio);
+	SceInt32 QueryThumbnailPath(SceInt64 contentId, SceInt32 codecType,
+				    paf::string &outPath, paf::vector<SceUInt8> &outBlob);
+	SceInt32 CountPhotos(const paf::string &whereClause);
+	SceInt32 CountPlaylists();
+	SceInt64 QueryLatestPhotoMrid(const paf::string &whereClause);
 	SceInt32 RequestRecovery(SceInt32 kind);
 
 	static const char *SortOrderClause(PhotoSortOrder sortOrder);
+	static paf::string ResolvePhotoMountPath(const paf::string &dbContentPath,
+						 const char *mountPoint);
 
 private:
 	dbutil::Connection *m_connection;

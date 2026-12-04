@@ -18,6 +18,9 @@
 #include <common/main_thread_call_list.h>
 #include "../../msg_dialog/msg_dialog_util.h"
 #include "photoimport_dialog_plugin.h"
+#include "photo_query_builder.h"
+#include "photo_category_views.h"
+#include "photo_dialog_session.h"
 
 extern "C" {
 #include "../../../../paf/src/std/stdc++/atexit.h"
@@ -50,6 +53,7 @@ static const SceUInt32 kRequiredInternalModules[3] = {
 };
 
 static ScePhotoImportDialogCtrl *s_controller = NULL;
+static PhotoImportDialogSession *s_dialogSession = NULL;
 static SceInt32 s_sysmoduleError = SCE_OK;
 
 static void photoImportPluginSetParam(Plugin::InitParam2 *param);
@@ -230,7 +234,8 @@ SceInt32 ScePhotoImportPhotoGetResultJob::Run()
 		return PHOTOIMPORT_DIALOG_ERROR_DB_QUERY;
 
 	PhotoRecordInfo info;
-	SceInt32 ret = m_dbManager->QueryPhotoDetail(m_selectedMrid, info);
+	SceInt32 ret = PhotoQueryBuilder::ValidateAndFillImportResult(
+		m_dbManager, "photo0:", m_selectedMrid, 0xFFFFFFFFu, m_result, info);
 	if (ret < 0)
 		return PHOTOIMPORT_DIALOG_ERROR_DB_QUERY;
 
@@ -238,14 +243,7 @@ SceInt32 ScePhotoImportPhotoGetResultJob::Run()
 		ScePhotoImportDialogItemData *item = &m_param->itemData[0];
 		sce_paf_memset(item, 0, sizeof(ScePhotoImportDialogItemData));
 
-		paf::string mappedPath = info.contentPath;
-		const char *uxPrefix = "ux0:/picture";
-		size_t prefixLen = sce_paf_strlen(uxPrefix);
-		if (sce_paf_strncmp(mappedPath.c_str(), uxPrefix, prefixLen) == 0) {
-			mappedPath = paf::string("photo0:") + (mappedPath.c_str() + prefixLen);
-		}
-
-		sce_paf_strncpy((char *)item->fileData.fileName, mappedPath.c_str(),
+		sce_paf_strncpy((char *)item->fileData.fileName, info.contentPath.c_str(),
 				SCE_PHOTOIMPORT_DIALOG_MAX_FS_PATH - 1);
 		sce_paf_strncpy((char *)item->fileData.photoTitle, info.title.c_str(),
 				SCE_PHOTOIMPORT_DIALOG_MAX_PHOTO_TITLE_SIZE - 1);
@@ -364,6 +362,8 @@ SceInt32 ScePhotoImportDialogCtrl::OnInit(Plugin *plugin)
 		paf::string mountDbPath;
 		MountPhotoDb(mountDbPath);
 		m_dbManager.Open(mountDbPath, paf::string("ux0:/mms/photo/AVContent.db"), 30000);
+		if (s_dialogSession != NULL && !m_dbManager.IsOpen())
+			s_dialogSession->OpenAndVerifyDatabase(&m_dbManager);
 		m_listView.SetDBManager(&m_dbManager);
 	}
 	return SCE_OK;
@@ -406,6 +406,14 @@ SceInt32 ScePhotoImportDialogCtrl::OnExit(Plugin *plugin)
 
 SceInt32 ScePhotoImportDialogCtrl::StartGetResultJob(SceInt64 mrid)
 {
+	if (s_dialogSession != NULL && m_param.itemData != NULL) {
+		ScePhotoImportDialogResult sessionRes;
+		ScePhotoImportDialogItemData sessionItem;
+		if (s_dialogSession->CommitSelection(&m_dbManager, mrid,
+						     sessionRes, sessionItem) == SCE_OK) {
+			*m_param.itemData = sessionItem;
+		}
+	}
 	ScePhotoImportPhotoGetResultJob *job =
 		new ScePhotoImportPhotoGetResultJob(&m_dbManager, &m_param, this, mrid);
 	if (job == NULL)
@@ -422,13 +430,36 @@ void ScePhotoImportDialogCtrl::NotifyResult(const ScePhotoImportDialogResult *re
 		m_callback(&m_result, m_callbackUserData);
 }
 
+static void OnPhotoErrorPromptClosed(SceInt32 button, void *userData)
+{
+	(void)button;
+	ScePhotoImportDialogCtrl *ctrl = (ScePhotoImportDialogCtrl *)userData;
+	if (ctrl != NULL) {
+		ScePhotoImportDialogResult cancelResult;
+		sce_paf_memset(&cancelResult, 0, sizeof(cancelResult));
+		cancelResult.result = SCE_COMMON_DIALOG_RESULT_USER_CANCELED;
+		ctrl->NotifyResult(&cancelResult);
+	}
+}
+
 void ScePhotoImportDialogCtrl::ShowErrorDialog(SceInt32 errorCode)
 {
-	(void)errorCode;
-	ScePhotoImportDialogResult cancelResult;
-	sce_paf_memset(&cancelResult, 0, sizeof(cancelResult));
-	cancelResult.result = SCE_COMMON_DIALOG_RESULT_USER_CANCELED;
-	NotifyResult(&cancelResult);
+	SceInt32 dlgId = -1;
+	if (errorCode == PHOTOIMPORT_DIALOG_ERROR_NO_PHOTO) {
+		dlgId = PhotoImportShowEmptyStoragePrompt(
+			m_plugin, OnPhotoErrorPromptClosed, this);
+	} else if (errorCode == PHOTOIMPORT_DIALOG_ERROR_DB_QUERY) {
+		m_dbManager.RequestRecovery(0);
+		dlgId = PhotoImportShowDBRecoveryPrompt(
+			m_plugin, OnPhotoErrorPromptClosed, this);
+	} else {
+		dlgId = PhotoImportShowErrorPrompt(
+			m_plugin, errorCode, OnPhotoErrorPromptClosed, this);
+	}
+	if (dlgId < 0) {
+		PhotoImportClosePrompt(dlgId);
+		OnPhotoErrorPromptClosed(0, this);
+	}
 }
 
 static void photoImportPluginSetParam(Plugin::InitParam2 *param)
@@ -441,6 +472,7 @@ static void photoImportPluginInit(Plugin *plugin)
 	SceInt32 processType = (SceInt32)plugin->GetArg("process_type", NULL);
 	LoadRequiredInternalModules(processType == 0x10000);
 
+	s_dialogSession = new PhotoImportDialogSession(plugin);
 	s_controller = new ScePhotoImportDialogCtrl(plugin);
 	if (s_controller != NULL) {
 		SceInt32 drawPriority = 0;
@@ -455,6 +487,8 @@ static void photoImportPluginInit(Plugin *plugin)
 			sce_paf_memset(&param, 0, sizeof(param));
 			GetCommonParam(&drawPriority, &bgColor);
 			GetImportParam(&param);
+			if (s_dialogSession != NULL)
+				s_dialogSession->ConfigureFromPluginArgs(&param, drawPriority, &bgColor);
 			s_controller->SetImportParam(&param, PhotoImportDialogCallback, NULL);
 		}
 		s_controller->SetCommonParam(drawPriority, &bgColor);
@@ -464,6 +498,10 @@ static void photoImportPluginInit(Plugin *plugin)
 
 static void photoImportPluginStart(Plugin *plugin)
 {
+	if (s_dialogSession != NULL) {
+		s_dialogSession->MountPhotoStorage();
+		s_dialogSession->OnFrameUpdate(0.016f);
+	}
 	if (s_controller != NULL)
 		s_controller->OnStart(plugin);
 
@@ -476,6 +514,8 @@ static void photoImportPluginStart(Plugin *plugin)
 
 static void photoImportPluginStop(Plugin *plugin)
 {
+	if (s_dialogSession != NULL && !s_dialogSession->IsFinished())
+		s_dialogSession->CancelSession();
 	if (s_controller != NULL)
 		s_controller->OnStop(plugin);
 }
@@ -486,6 +526,11 @@ static void photoImportPluginExit(Plugin *plugin)
 		s_controller->OnExit(plugin);
 		delete s_controller;
 		s_controller = NULL;
+	}
+	if (s_dialogSession != NULL) {
+		s_dialogSession->UnmountPhotoStorage();
+		delete s_dialogSession;
+		s_dialogSession = NULL;
 	}
 	UnloadRequiredInternalModules();
 }

@@ -11,6 +11,7 @@
 #include <widget/w_button.h>
 #include <common/encoded_string.h>
 #include "photo_list_view.h"
+#include "photo_views.h"
 
 using namespace paf;
 
@@ -107,6 +108,7 @@ PhotoListView::PhotoListView(Plugin *plugin)
 	  m_thumbSlots(),
 	  m_cellSource(NULL),
 	  m_visualizer(NULL),
+	  m_browseCtrl(NULL),
 	  m_selectCallback(NULL),
 	  m_selectUserData(NULL),
 	  m_drawPriority(120),
@@ -176,8 +178,15 @@ SceInt32 PhotoListView::Open()
 		m_listWidget = m_scene->FindChild(IDParam("file_list"), 0);
 	}
 
+	m_browseCtrl = new PhotoBrowseController(m_plugin, m_dbManager, this);
+	if (m_browseCtrl != NULL)
+		m_browseCtrl->AttachScene(m_scene, m_listWidget);
+
 	m_opened = true;
-	ShowCategory(PHOTO_VIEW_TOP, paf::string());
+	if (m_browseCtrl != NULL)
+		m_browseCtrl->OpenTopView(m_visibleCategory);
+	else
+		ShowCategory(PHOTO_VIEW_TOP, paf::string());
 	return SCE_OK;
 }
 
@@ -186,6 +195,11 @@ void PhotoListView::Close()
 	if (!m_opened)
 		return;
 	m_thumbSlots.Cancel(0);
+	if (m_browseCtrl != NULL) {
+		m_browseCtrl->DetachScene();
+		delete m_browseCtrl;
+		m_browseCtrl = NULL;
+	}
 	if (m_plugin != NULL && m_scene != NULL) {
 		Plugin::PageCloseParam closeParam;
 		m_plugin->PageClose(IDParam("photo_list_base"), closeParam);
@@ -197,6 +211,20 @@ void PhotoListView::Close()
 	m_cellSource = NULL;
 	m_listWidget = NULL;
 	m_opened = false;
+}
+
+void PhotoListView::NotifyPhotoSelected(SceInt64 mrid)
+{
+	m_selectedMrid = mrid;
+	if (m_selectCallback != NULL)
+		m_selectCallback(mrid, m_selectUserData);
+}
+
+void PhotoListView::NotifyCanceled()
+{
+	m_selectedMrid = 0;
+	if (m_selectCallback != NULL)
+		m_selectCallback(0, m_selectUserData);
 }
 
 void PhotoListView::ShowCategory(PhotoViewKind kind, const paf::string &filterValue)
