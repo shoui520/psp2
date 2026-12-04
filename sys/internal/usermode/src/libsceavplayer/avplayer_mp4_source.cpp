@@ -196,28 +196,57 @@ AvMp4SourceFilter::~AvMp4SourceFilter()
 
 int32_t AvMp4SourceFilter::init(const char *path, SceAvPlayerFileReplacement *ops, int32_t dbgLevel)
 {
-	debugLevel = dbgLevel;
-	if (path != NULL)
-		sceClibSnprintf(sourcePath, sizeof(sourcePath), "%s", path);
+	if (path == NULL)
+		return -1;
 
-	if (ops != NULL && ops->open != NULL && ops->close != NULL && ops->readOffset != NULL && ops->size != NULL) {
-		fileOps = *ops;
-	} else {
-		fileOps.objectPointer = this;
-		fileOps.open = avDefaultFileOpen;
-		fileOps.close = avDefaultFileClose;
-		fileOps.readOffset = avDefaultFileReadOffset;
-		fileOps.size = avDefaultFileSize;
+	debugLevel = dbgLevel;
+	sceClibSnprintf(sourcePath, sizeof(sourcePath), "%s", path);
+
+	const char *ext = sceClibStrrchr(path, '.');
+	bool isSupportedExt = false;
+	if (ext != NULL) {
+		isSupportedExt =
+			sceClibStrncasecmp(ext, ".mp4", 4) == 0 ||
+			sceClibStrncasecmp(ext, ".m4v", 4) == 0 ||
+			sceClibStrncasecmp(ext, ".m3d", 4) == 0 ||
+			sceClibStrncasecmp(ext, ".m4a", 4) == 0 ||
+			sceClibStrncasecmp(ext, ".mov", 4) == 0;
+	}
+	(void)isSupportedExt;
+
+	SceAvPlayerFileReplacement *fileCopy = (SceAvPlayerFileReplacement *)avMspaceAlloc(4, sizeof(SceAvPlayerFileReplacement));
+	if (fileCopy == NULL)
+		return -1;
+
+	fileCopy->objectPointer = (ops != NULL && ops->objectPointer != NULL) ? ops->objectPointer : this;
+	fileCopy->open = (ops != NULL && ops->open != NULL) ? ops->open : avDefaultFileOpen;
+	fileCopy->close = (ops != NULL && ops->close != NULL) ? ops->close : avDefaultFileClose;
+	fileCopy->readOffset = (ops != NULL && ops->readOffset != NULL) ? ops->readOffset : avDefaultFileReadOffset;
+	fileCopy->size = (ops != NULL && ops->size != NULL) ? ops->size : avDefaultFileSize;
+	fileOps = *fileCopy;
+
+	void *memRep = avMspaceAlloc(4, 12);
+	if (memRep == NULL) {
+		avLogError(debugLevel, "VerifyURI", 90, " Cannot allocate memory for memory replacement %d ", 12);
+		avMspaceFree(fileCopy);
+		return -1;
 	}
 
 	mp4Demux = SceMp4_920623C8();
 	if (mp4Demux == NULL) {
-		avLogError(debugLevel, "Init", 120, "Cannot create SceMp4 demux instance");
+		avLogError(debugLevel, "VerifyURI", 183, " Failed to Open File (%s) ", path);
+		avMspaceFree(memRep);
+		avMspaceFree(fileCopy);
 		return -1;
 	}
 
 	SceMp4_05474AF0(mp4Demux, debugLevel);
-	return SceMp4_30E49E4D(mp4Demux, &fileOps, (void *)sourcePath);
+	int32_t ret = SceMp4_30E49E4D(mp4Demux, &fileOps, (void *)sourcePath);
+	avMspaceFree(memRep);
+	avMspaceFree(fileCopy);
+	if (ret < 0)
+		avLogError(debugLevel, "VerifyURI", 183, " Failed to Open File (%s) ", path);
+	return ret;
 }
 
 int32_t AvMp4SourceFilter::open()
@@ -241,11 +270,70 @@ int32_t AvMp4SourceFilter::getStreamCount()
 	return SceMp4_A870587F(mp4Demux);
 }
 
+struct AvMp4RawStreamDesc {
+	int32_t streamType;
+	uint32_t codecType;
+	uint32_t widthOrSampleRate;
+	uint32_t heightOrBitsPerSample;
+	uint32_t profileOrBitrateMax;
+	uint32_t levelOrBitrateAvg;
+	uint32_t refFramesOrBufferSize;
+	uint32_t maxReorderOrChannels;
+	uint32_t maxBufferSize;
+	uint32_t reservedWord;
+	int64_t frameDuration;
+	int64_t aspectRatioScaled;
+	uint8_t languageCode[4];
+	uint8_t extraConfig[260];
+};
+
 int32_t AvMp4SourceFilter::getStreamInfo(uint32_t trackIndex, AvStreamDescriptor *outDesc)
 {
 	if (mp4Demux == NULL || outDesc == NULL)
 		return -1;
-	return SceMp4_6B69F900(mp4Demux, trackIndex, outDesc);
+
+	AvMp4RawStreamDesc raw;
+	sceClibMemset(&raw, 0, sizeof(raw));
+	int32_t ret = SceMp4_D5B26179(mp4Demux, trackIndex, &raw);
+	if (raw.streamType == 0) {
+		if (raw.codecType != 1) {
+			outDesc->trackId = 4;
+			avLogDebug(debugLevel, "GetStreamInfo", 327, "GetStreamInfo: Unsupported Codec type ");
+			return -1;
+		}
+		outDesc->streamType = 0;
+		outDesc->trackId = 0;
+		outDesc->width = raw.widthOrSampleRate;
+		outDesc->height = raw.heightOrBitsPerSample;
+		outDesc->aspectRatioScaled = raw.aspectRatioScaled;
+		outDesc->frameRateNum = (uint16_t)raw.profileOrBitrateMax;
+		outDesc->frameRateDen = (uint16_t)raw.levelOrBitrateAvg;
+		outDesc->maxAuSize = raw.maxBufferSize;
+	} else if (raw.streamType == 1) {
+		if (raw.codecType != 2 && raw.codecType != 4) {
+			outDesc->trackId = 4;
+			avLogError(debugLevel, "GetStreamInfo", 351, "GetStreamInfo: Unsupported Codec type ");
+			return -1;
+		}
+		outDesc->streamType = 1;
+		outDesc->trackId = 2;
+		outDesc->channelCount = (uint16_t)raw.maxReorderOrChannels;
+		outDesc->sampleRate = raw.widthOrSampleRate;
+	} else if (raw.streamType == 2) {
+		outDesc->streamType = 2;
+		outDesc->trackId = 4;
+		outDesc->fontSize = (uint8_t)raw.heightOrBitsPerSample;
+	} else {
+		return -1;
+	}
+
+	outDesc->languageCode[0] = raw.languageCode[0];
+	outDesc->languageCode[1] = raw.languageCode[1];
+	outDesc->languageCode[2] = raw.languageCode[2];
+	outDesc->languageCode[3] = raw.languageCode[3];
+	outDesc->duration = defaultFileSize;
+	outDesc->startTime = 0;
+	return ret;
 }
 
 int32_t AvMp4SourceFilter::enableStream(uint32_t trackIndex, int32_t enable)

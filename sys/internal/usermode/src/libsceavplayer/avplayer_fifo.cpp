@@ -380,7 +380,24 @@ AvDecodedFrame *AvOutputFifo::peekOrPopReady(uint32_t popFlag)
 
 AvDecodedFrame *AvOutputFifo::popReadyNoWait()
 {
-	return peekOrPopReady(1);
+	if (slotCount == 0)
+		return NULL;
+	if (sceKernelLockMutex(condMutex, 1, NULL) < 0)
+		return NULL;
+
+	AvDecodedFrame *frame = NULL;
+	if (readyQueue.count != 0) {
+		frame = readyQueue.at(0);
+		if (frame != NULL) {
+			freeQueue.pushBack(frame);
+			readyQueue.eraseAt(0);
+			isFull = 0;
+			if (waitingFlag != 0)
+				sceKernelSignalCond(condVar);
+		}
+	}
+	sceKernelUnlockMutex(condMutex, 1);
+	return frame;
 }
 
 AvDecodedFrame *AvOutputFifo::popReady()
@@ -465,4 +482,14 @@ void AvOutputFifo::clearAbort()
 int32_t AvOutputFifo::isBufferFull()
 {
 	return (int32_t)isFull;
+}
+
+bool AvAuFifo::isEmptyReady()
+{
+	return condMutex != 0 && queue.count == 0;
+}
+
+bool AvOutputFifo::isLow()
+{
+	return slotCount == 0 || allocatedCount < 2;
 }

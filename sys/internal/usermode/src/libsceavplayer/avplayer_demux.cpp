@@ -39,7 +39,8 @@ int32_t AvCoreDemux::init(AvStateMachine *sm, AvController *ctrl, int32_t priori
 	eventQueue.init();
 	auFifoList.init();
 	trackEnableList.init();
-	streamDescList.init();
+	sourcePathList.init();
+	streamCount = 0;
 	return 0;
 }
 
@@ -91,15 +92,19 @@ int32_t AvCoreDemux::checkSource(const char *path, SceAvPlayerFileReplacement *f
 		return -1;
 	}
 
+	streamCount = trackCount;
+	char *pathBuf = (char *)avMspaceAlloc(1, 512);
+	if (pathBuf != NULL) {
+		sceClibSnprintf(pathBuf, 512, "%s", path);
+		sourcePathList.pushBack(pathBuf);
+	}
+	if (isRetry == 1 && sourcePathList.count != 0) {
+		char *lastPath = sourcePathList.at(sourcePathList.count - 1);
+		if (sourceFilter->init(lastPath, fileOps, debugLevel) < 0)
+			avLogError(debugLevel, "CheckSource", 66, "File doesnt exist");
+	}
+
 	for (int32_t i = 0; i < trackCount; i++) {
-		AvStreamDescriptor *desc = (AvStreamDescriptor *)avMspaceAlloc(8, sizeof(AvStreamDescriptor));
-		if (desc == NULL)
-			return -1;
-		if (sourceFilter->getStreamInfo((uint32_t)i, desc) < 0) {
-			avMspaceFree(desc);
-			continue;
-		}
-		streamDescList.pushBack(desc);
 		AvAuFifo *nullFifo = NULL;
 		auFifoList.pushBack(nullFifo);
 		int32_t disabled = 0;
@@ -167,7 +172,7 @@ int32_t AvCoreDemux::processEvent()
 		flushAllAUs();
 		int32_t seekResult = 0;
 		uint64_t timeMs = (uint64_t)ev.payload / 90u;
-		for (uint32_t i = 0; i < streamDescList.count; i++) {
+		for (uint32_t i = 0; i < trackEnableList.count; i++) {
 			if (trackEnableList.at(i) != 0 && sourceFilter != NULL) {
 				if (sourceFilter->seekToTime(i, timeMs, (uint32_t)playbackMode) < 0)
 					seekResult = -1;
@@ -191,12 +196,28 @@ int32_t AvCoreDemux::processEvent()
 
 void AvCoreDemux::demuxThread()
 {
-	avLogDebug(debugLevel, "DemuxThread", 310, "Demux thread started");
+	for (uint32_t i = 0; i < auFifoList.count; i++) {
+		int32_t disabled = 0;
+		trackEnableList.pushBack(disabled);
+	}
 
+	sourceStatus = 2;
+	avLogDebug(debugLevel, "DemuxThread", 363, " Demux Thread started ");
+
+	bool sentEofFlush = false;
 	while (stopFlag == 0) {
-		if (eventPendingFlag != 0 || eventQueue.count > 0) {
-			processEvent();
+		if (eventPendingFlag != 0 || eventQueue.count != 0) {
+			if (processEvent() == 0)
+				avLogDebug(debugLevel, "DemuxThread", 369, "Processed an Event");
 			continue;
+		}
+
+		if (stateMachine != NULL) {
+			uint8_t curState = *stateMachine->getStatePtr();
+			if (curState == AV_STATE_JUMP || curState == AV_STATE_TRICKMODE) {
+				sceKernelDelayThread(1000);
+				continue;
+			}
 		}
 
 		if (sourceFilter == NULL || eofReached != 0) {
@@ -204,63 +225,98 @@ void AvCoreDemux::demuxThread()
 			continue;
 		}
 
-		int32_t anyActive = 0;
-		int32_t allEof = 1;
-
-		for (uint32_t i = 0; i < auFifoList.count && stopFlag == 0; i++) {
-			if (trackEnableList.at(i) == 0)
-				continue;
-			AvAuFifo *fifo = auFifoList.at(i);
-			if (fifo == NULL)
-				continue;
-
-			anyActive = 1;
-			if (fifo->isBufferFull()) {
-				allEof = 0;
-				continue;
-			}
-
-			AvAccessUnit *au = (AvAccessUnit *)avMspaceAlloc(8, sizeof(AvAccessUnit));
-			if (au == NULL) {
-				allEof = 0;
-				continue;
-			}
-			au->trackIndex = i;
-
-			int32_t ret = sourceFilter->readAccessUnit(i, au);
-			if (ret < 0) {
-				avMspaceFree(au);
-				continue;
-			}
-
-			if (au->isEof != 0) {
-				avMspaceFree(au);
-				continue;
-			}
-
-			allEof = 0;
-			if (au->size > 0 && fifo->allocateAu(au, au->size) == 0) {
-				fifo->pushAu(au);
-			} else {
-				avMspaceFree(au);
-			}
+		AvAccessUnit *au = (AvAccessUnit *)avMspaceAlloc(1, sizeof(AvAccessUnit));
+		if (au == NULL) {
+			sceKernelDelayThread(100);
+			continue;
 		}
 
-		if (anyActive && allEof) {
-			if (controller != NULL && controller->loopingEnabled != 0) {
-				for (uint32_t i = 0; i < streamDescList.count; i++) {
+		int32_t readRet = sourceFilter->readAccessUnit(0, au);
+		if (readRet < 0) {
+			avMspaceFree(au);
+			if (stateMachine != NULL)
+				stateMachine->setState(AV_STATE_EOF);
+			avLogError(debugLevel, "DemuxThread", 454,
+			           " %d, Failure retrieving next AU. Mode %d ", readRet, playbackMode);
+			for (uint32_t i = 0; i < auFifoList.count; i++) {
+				if (auFifoList.at(i) != NULL) {
+					int32_t auCnt = auFifoList.at(i)->getCount();
+					avLogDebug(debugLevel, "DemuxThread", 457,
+					           "Stream %d AUs count: %d ", i, auCnt);
+				}
+			}
+			break;
+		}
+
+		if (readRet > 0 || au->isEof != 0) {
+			avMspaceFree(au);
+			if (loopEnabled != 0 || (controller != NULL && controller->loopingEnabled != 0)) {
+				for (uint32_t i = 0; i < trackEnableList.count; i++) {
 					if (trackEnableList.at(i) != 0 && sourceFilter != NULL)
 						sourceFilter->seekToTime(i, 0, AV_PLAYMODE_NORMAL);
 				}
-			} else {
-				eofReached = 1;
+				for (uint32_t i = 0; i < auFifoList.count; i++) {
+					if (auFifoList.at(i) != NULL) {
+						AvAccessUnit *marker = (AvAccessUnit *)avMspaceAlloc(1, sizeof(AvAccessUnit));
+						if (marker != NULL) {
+							marker->isLoopBoundary = 1;
+							marker->size = 8;
+							if (auFifoList.at(i)->allocateAu(marker, marker->size) == 0)
+								auFifoList.at(i)->pushAu(marker);
+							else
+								avMspaceFree(marker);
+						}
+					}
+				}
+				continue;
+			}
+
+			if (playbackMode == AV_PLAYMODE_NORMAL) {
 				sourceStatus = 5;
-				if (controller != NULL)
-					controller->changeFlowState(AV_STATE_EOF);
+				if (!sentEofFlush) {
+					for (uint32_t i = 0; i < auFifoList.count; i++) {
+						if (auFifoList.at(i) != NULL) {
+							AvAccessUnit *eofAu = (AvAccessUnit *)avMspaceAlloc(1, sizeof(AvAccessUnit));
+							if (eofAu != NULL) {
+								eofAu->isEof = 1;
+								eofAu->size = 8;
+								if (auFifoList.at(i)->allocateAu(eofAu, eofAu->size) == 0)
+									auFifoList.at(i)->pushAu(eofAu);
+								else
+									avMspaceFree(eofAu);
+							}
+						}
+					}
+					sentEofFlush = true;
+				}
+				int32_t remainingAus = 0;
+				for (uint32_t i = 0; i < auFifoList.count; i++) {
+					if (auFifoList.at(i) != NULL)
+						remainingAus += auFifoList.at(i)->getCount();
+				}
+				if (remainingAus == 0) {
+					eofReached = 1;
+					if (controller != NULL)
+						controller->changeFlowState(AV_STATE_EOF);
+				}
+				sceKernelDelayThread(1000);
+				continue;
+			}
+		}
+
+		uint32_t track = au->trackIndex;
+		if (track < auFifoList.count && trackEnableList.at(track) != 0 && auFifoList.at(track) != NULL) {
+			while (stopFlag == 0 && auFifoList.at(track)->isBufferFull())
+				sceKernelDelayThread(1000);
+			if (stopFlag == 0 && au->size > 0 && auFifoList.at(track)->allocateAu(au, au->size) == 0) {
+				auFifoList.at(track)->pushAu(au);
+			} else {
+				avMspaceFree(au);
 			}
 		} else {
-			sceKernelDelayThread(2000);
+			avMspaceFree(au);
 		}
+		sceKernelDelayThread(100);
 	}
 
 	avLogDebug(debugLevel, "DemuxThread", 390, "Demux thread exiting");
@@ -269,7 +325,21 @@ void AvCoreDemux::demuxThread()
 
 int32_t AvCoreDemux::jump(int64_t targetPts)
 {
-	return addNewEvent(AV_EVENT_JUMP, targetPts);
+	if (stateMachine == NULL)
+		return -1;
+
+	int8_t curState = (int8_t)*stateMachine->getStatePtr();
+	if (curState != AV_STATE_JUMP && curState != AV_STATE_TRICKMODE) {
+		avLogError(debugLevel, "Jump", 585, " Invalid state for Jump ");
+		return -1;
+	}
+
+	for (uint32_t i = 0; i < auFifoList.count; i++) {
+		if (auFifoList.at(i) != NULL)
+			auFifoList.at(i)->signalAbort();
+	}
+	avLogDebug(debugLevel, "Jump", 597, "Signalled to stop waiting");
+	return (addNewEvent(AV_EVENT_JUMP, targetPts) >= 0) ? 0 : -1;
 }
 
 int32_t AvCoreDemux::stop()
@@ -279,35 +349,68 @@ int32_t AvCoreDemux::stop()
 
 	avAtomicStore32(&stopFlag, 1);
 	for (uint32_t i = 0; i < auFifoList.count; i++) {
-		AvAuFifo *fifo = auFifoList.at(i);
-		if (fifo != NULL)
-			fifo->signalAbort();
+		if (auFifoList.at(i) != NULL)
+			auFifoList.at(i)->signalAbort();
 	}
+	avLogDebug(debugLevel, "Stop", 621, " Stop signelled for Demux ");
 
-	if (threadId >= 0) {
-		sceKernelWaitThreadEnd(threadId, NULL, NULL);
-		sceKernelDeleteThread(threadId);
-		threadId = -1;
+	for (uint32_t i = 0; i < auFifoList.count; i++) {
+		if (auFifoList.at(i) != NULL) {
+			while (auFifoList.at(i)->getCount() > 0) {
+				AvAccessUnit *au = auFifoList.at(i)->peekAu();
+				if (au != NULL) {
+					auFifoList.at(i)->popAndFreeAu(au);
+					avMspaceFree(au);
+				}
+			}
+		}
 	}
 
 	eventQueue.clear();
-	for (uint32_t i = 0; i < auFifoList.count; i++) {
-		AvAuFifo *fifo = auFifoList.at(i);
-		if (fifo != NULL)
-			fifo->clearAbort();
+	if (sourceFilter != NULL)
+		sourceFilter->resetState();
+	if (threadId < 0 ||
+	    sceKernelWaitThreadEnd(threadId, NULL, NULL) < 0 ||
+	    sceKernelDeleteThread(threadId) < 0) {
+		avLogError(debugLevel, "Stop", 649, " Failed to Join Demux thread");
 	}
+	threadId = -1;
+	if (sourceFilter != NULL)
+		sourceFilter->close();
 	return 0;
 }
 
 int32_t AvCoreDemux::shutdown()
 {
 	stop();
-	if (sourceFilter != NULL) {
-		sourceFilter->shutdown();
+	for (uint32_t i = 0; i < auFifoList.count; i++) {
+		AvAuFifo *fifo = auFifoList.at(i);
+		avMspaceFree(fifo);
+	}
+	if (sourceFilter != NULL && sourceFilter->shutdown() >= 0) {
+		auFifoList.clear();
+		for (uint32_t i = 0; i < sourcePathList.count; i++) {
+			char *pathBuf = sourcePathList.at(i);
+			avMspaceFree(pathBuf);
+		}
+		sourcePathList.clear();
+		trackEnableList.clear();
 		delete sourceFilter;
 		sourceFilter = NULL;
 	}
 	return 0;
+}
+
+int32_t AvCoreDemux::getStreamCount()
+{
+	if (sourceStatus == 1)
+		return 0;
+	return streamCount;
+}
+
+void AvCoreDemux::setLooping(uint8_t enable)
+{
+	loopEnabled = enable;
 }
 
 int32_t AvCoreDemux::setStreamFifo(uint32_t trackIndex, AvAuFifo *fifo)

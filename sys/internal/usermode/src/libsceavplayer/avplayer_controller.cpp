@@ -508,6 +508,83 @@ void AvStateMachine::controllerThread()
 }
 
 /* AvController implementation */
+AvController::~AvController()
+{
+	if (streamMutex > 0)
+		sceKernelDeleteMutex(streamMutex);
+	streamMutex = 0;
+	decoderList.destroy();
+	streamDescList.destroy();
+	streamList.destroy();
+}
+
+int32_t AvController::supplyReplacements(SceAvPlayerMemAllocator *alloc, SceAvPlayerEventReplacement *evt, int32_t dbgLevel, uint32_t priority, int32_t numVideoBufs, uint8_t autoStartFlag, const char *defaultLang)
+{
+	if (alloc == NULL || alloc->allocate == NULL || alloc->deallocate == NULL ||
+	    alloc->allocateTexture == NULL || alloc->deallocateTexture == NULL)
+		return -1;
+
+	memAlloc = *alloc;
+	if (evt != NULL)
+		eventCb = *evt;
+	debugLevel = dbgLevel;
+
+	uint32_t clampedPrio = priority;
+	if (clampedPrio == 0)
+		clampedPrio = 140;
+	else if (clampedPrio < 125)
+		clampedPrio = 125;
+	else if (clampedPrio > 165)
+		clampedPrio = 165;
+	basePriority = (int32_t)clampedPrio;
+
+	int32_t clampedBufs = numVideoBufs;
+	if (clampedBufs == 0)
+		clampedBufs = 2;
+	else if (clampedBufs < 2)
+		clampedBufs = 2;
+	else if (clampedBufs > 6)
+		clampedBufs = 6;
+	numOutputVideoBuffers = clampedBufs;
+	(void)autoStartFlag;
+
+	if (g_avMp4Preloaded == 0 && sceSysmoduleIsLoaded(SCE_SYSMODULE_MP4) != 0) {
+		if (sceSysmoduleLoadModule(SCE_SYSMODULE_MP4) < 0) {
+			avLogError(debugLevel, "SupplyReplacements", 911, "Loading MP4 sys module failed\n");
+			return -1;
+		}
+	}
+
+	if (defaultLang != NULL)
+		sceClibMemcpy_safe(defaultLanguage, defaultLang, 3);
+
+	avLogDebug(dbgLevel, "SupplyReplacements", 923, " Supplied required Params ");
+	if (stateMachine != NULL && stateMachine->start() < 0) {
+		avLogError(debugLevel, "SupplyReplacements", 927, "failed to start AvController thread");
+		return -1;
+	}
+	return 0;
+}
+
+int32_t AvController::initFilters()
+{
+	if (streamList.count == 0 && demux != NULL) {
+		uint32_t total = (uint32_t)demux->getStreamCount();
+		for (uint32_t i = 0; i < total; i++) {
+			AvStreamSlot *slot = (AvStreamSlot *)avMspaceAlloc(1, sizeof(AvStreamSlot));
+			if (slot == NULL) {
+				avLogError(debugLevel, "InitFilters", 1074, " Failed to allocate memory");
+				return -1;
+			}
+			sceClibMemset(slot, 0, sizeof(AvStreamSlot));
+			slot->descriptor = streamDescList.at(i);
+			demux->disableStream(i);
+			streamList.pushBack(slot);
+		}
+	}
+	return 0;
+}
+
 int32_t AvController::init(SceAvPlayerInitData *initData, void *playerInstance)
 {
 	if (initData == NULL)
@@ -515,6 +592,7 @@ int32_t AvController::init(SceAvPlayerInitData *initData, void *playerInstance)
 
 	streamList.init();
 	streamDescList.init();
+	sourceList.init();
 	decoderList.init();
 
 	demux = NULL;
@@ -534,7 +612,8 @@ int32_t AvController::init(SceAvPlayerInitData *initData, void *playerInstance)
 	fileOps = initData->fileReplacement;
 	audioDecoder = NULL;
 	videoDecoder = NULL;
-	sceClibMemset(sourcePath, 0, sizeof(sourcePath));
+	sourceFilter = NULL;
+	sceClibMemset(defaultLanguage, 0, sizeof(defaultLanguage));
 	sourceId = 0;
 	basePriority = (initData->basePriority != 0) ? (int32_t)initData->basePriority : 160;
 	numOutputVideoBuffers = (initData->numOutputVideoFrameBuffers >= 2 && initData->numOutputVideoFrameBuffers <= 6)
@@ -561,27 +640,90 @@ int32_t AvController::init(SceAvPlayerInitData *initData, void *playerInstance)
 	return 0;
 }
 
+int32_t AvController::setSourceFilter(AvSourceFilter *filter)
+{
+	if (filter == NULL)
+		return -1;
+	sourceFilter = filter;
+	return 0;
+}
+
 int32_t AvController::setDemuxVideoBufferSize(uint32_t size)
 {
 	if (size == 0)
 		return -1;
-	videoAuBufSize = size;
+	uint32_t clamped = size;
+	if (clamped < 0x20000u)
+		clamped = 0x20000u;
+	else if (clamped > 0x800000u)
+		clamped = 0x800000u;
+	videoAuBufSize = clamped;
+	avLogDebug(debugLevel, "ChangeVideoDemuxSize", 79, "Set user-defined video buffer size to %d bytes", clamped);
 	return 0;
 }
 
 int32_t AvController::addSource(const char *path)
 {
-	if (path == NULL || demux == NULL || stateMachine == NULL)
+	if (path == NULL || stateMachine == NULL)
 		return -1;
 
-	sceClibSnprintf(sourcePath, sizeof(sourcePath), "%s", path);
-	stateMachine->setState(AV_STATE_OPENING);
-	return stateMachine->postUserEvent(AV_EVENT_CHECK_SOURCE, 0);
+	AvSourceEntry *entry = (AvSourceEntry *)avMspaceAlloc(8, sizeof(AvSourceEntry));
+	if (entry == NULL)
+		return -1;
+
+	entry->sourceId = sourceId;
+	size_t pathLen = 0;
+	while (path[pathLen] != '\0' && pathLen < 512)
+		pathLen++;
+	if (pathLen > 512)
+		pathLen = 512;
+	sceClibMemset(entry->path, 0, sizeof(entry->path));
+	sceClibMemcpy_safe(entry->path, path, (SceSize)pathLen);
+	sourceList.pushBack(entry);
+
+	if (sourceId == 0) {
+		const char *firstPath = sourceList.at(0)->path;
+		if (demux == NULL) {
+			demux = (AvCoreDemux *)avMspaceAlloc(1, sizeof(AvCoreDemux));
+			if (demux == NULL || demux->init(stateMachine, this, basePriority, debugLevel) < 0) {
+				avLogError(debugLevel, "AddSource", 570, " Add Source Failed ");
+				return -1;
+			}
+		}
+
+		if (demux->checkSource(firstPath, &fileOps, 0) < 0) {
+			avLogError(debugLevel, "AddSource", 570, " Add Source Failed ");
+			return -1;
+		}
+		stateMachine->setState(AV_STATE_OPENING);
+		return stateMachine->postUserEvent(AV_EVENT_CHECK_SOURCE, 0);
+	}
+	return 0;
 }
 
 int32_t AvController::getStreamCount()
 {
-	return (int32_t)streamDescList.count;
+	if (demux == NULL)
+		return 0;
+
+	int32_t count = demux->getStreamCount();
+	if (streamDescList.count == 0) {
+		for (int32_t i = 0; i < count; i++) {
+			AvStreamDescriptor *desc = (AvStreamDescriptor *)avMspaceAlloc(1, sizeof(AvStreamDescriptor));
+			if (desc == NULL || demux->sourceFilter == NULL ||
+			    demux->sourceFilter->getStreamInfo((uint32_t)i, desc) < 0) {
+				for (uint32_t j = 0; j < streamDescList.count; j++)
+					avMspaceFree(streamDescList.at(j));
+				streamDescList.clear();
+				avMspaceFree(desc);
+				return 0;
+			}
+			streamDescList.pushBack(desc);
+		}
+		initFilters();
+	}
+	avLogDebug(debugLevel, "StreamCount", 605, " Stream Count: %d ", count);
+	return count;
 }
 
 int32_t AvController::getStreamInfo(uint32_t streamIndex, SceAvPlayerStreamInfo *outInfo)
@@ -592,30 +734,35 @@ int32_t AvController::getStreamInfo(uint32_t streamIndex, SceAvPlayerStreamInfo 
 	}
 
 	sceClibMemset(outInfo, 0, sizeof(SceAvPlayerStreamInfo));
-	AvStreamDescriptor *desc = streamDescList.at(streamIndex);
-	outInfo->duration = desc->duration / 10u;
-	outInfo->startTime = desc->startTime;
+	outInfo->duration = streamDescList.at(streamIndex)->duration / 10u;
+	outInfo->startTime = streamDescList.at(streamIndex)->startTime;
 
-	if (desc->streamType == SCE_AVPLAYER_VIDEO) {
+	if (streamDescList.at(streamIndex)->streamType == SCE_AVPLAYER_VIDEO) {
 		outInfo->type = SCE_AVPLAYER_VIDEO;
-		outInfo->details.video.width = (desc->width + 15u) & ~15u;
-		outInfo->details.video.height = (desc->height + 15u) & ~15u;
-		for (int i = 0; i < 4; i++)
-			outInfo->details.video.languageCode[i] = desc->languageCode[i];
-		outInfo->details.video.aspectRatio = (float)((double)desc->aspectRatioScaled / 1000000.0);
-		if (desc->frameRateNum >= 100)
+		outInfo->details.video.width = (streamDescList.at(streamIndex)->width + 15u) & ~15u;
+		outInfo->details.video.height = (streamDescList.at(streamIndex)->height + 15u) & ~15u;
+		outInfo->details.video.languageCode[0] = streamDescList.at(streamIndex)->languageCode[0];
+		outInfo->details.video.languageCode[1] = streamDescList.at(streamIndex)->languageCode[1];
+		outInfo->details.video.languageCode[2] = streamDescList.at(streamIndex)->languageCode[2];
+		outInfo->details.video.languageCode[3] = streamDescList.at(streamIndex)->languageCode[3];
+		outInfo->details.video.aspectRatio = (float)((double)streamDescList.at(streamIndex)->aspectRatioScaled / 1000000.0);
+		if (streamDescList.at(streamIndex)->frameRateNum >= 100)
 			highFrameRateFlag = 1;
-	} else if (desc->streamType == SCE_AVPLAYER_AUDIO) {
+	} else if (streamDescList.at(streamIndex)->streamType == SCE_AVPLAYER_AUDIO) {
 		outInfo->type = SCE_AVPLAYER_AUDIO;
-		outInfo->details.audio.channelCount = desc->channelCount;
-		outInfo->details.audio.sampleRate = desc->sampleRate;
-		for (int i = 0; i < 4; i++)
-			outInfo->details.audio.languageCode[i] = desc->languageCode[i];
-	} else if (desc->streamType == SCE_AVPLAYER_TIMEDTEXT) {
+		outInfo->details.audio.channelCount = streamDescList.at(streamIndex)->channelCount;
+		outInfo->details.audio.sampleRate = streamDescList.at(streamIndex)->sampleRate;
+		outInfo->details.audio.languageCode[0] = streamDescList.at(streamIndex)->languageCode[0];
+		outInfo->details.audio.languageCode[1] = streamDescList.at(streamIndex)->languageCode[1];
+		outInfo->details.audio.languageCode[2] = streamDescList.at(streamIndex)->languageCode[2];
+		outInfo->details.audio.languageCode[3] = streamDescList.at(streamIndex)->languageCode[3];
+	} else if (streamDescList.at(streamIndex)->streamType == SCE_AVPLAYER_TIMEDTEXT) {
 		outInfo->type = SCE_AVPLAYER_TIMEDTEXT;
-		for (int i = 0; i < 4; i++)
-			outInfo->details.subs.languageCode[i] = desc->languageCode[i];
-		outInfo->details.subs.fontSize = desc->fontSize;
+		outInfo->details.subs.languageCode[0] = streamDescList.at(streamIndex)->languageCode[0];
+		outInfo->details.subs.languageCode[1] = streamDescList.at(streamIndex)->languageCode[1];
+		outInfo->details.subs.languageCode[2] = streamDescList.at(streamIndex)->languageCode[2];
+		outInfo->details.subs.languageCode[3] = streamDescList.at(streamIndex)->languageCode[3];
+		outInfo->details.subs.fontSize = streamDescList.at(streamIndex)->fontSize;
 	} else {
 		outInfo->type = SCE_AVPLAYER_UNKNOWN;
 	}
@@ -851,44 +998,46 @@ int32_t AvController::enableStream(uint32_t streamIndex)
 	}
 
 	if (streamIndex < streamList.count) {
-		AvStreamSlot *slot = streamList.at(streamIndex);
-		if (slot->descriptor->streamType == SCE_AVPLAYER_AUDIO && activeAudioStream >= 0) {
-			if (slot->auFifo == NULL) {
+		if (streamList.at(streamIndex)->descriptor->streamType == SCE_AVPLAYER_AUDIO && activeAudioStream >= 0) {
+			if (streamList.at(streamIndex)->auFifo == NULL) {
 				int32_t trackOff = demux->getTrackOffset(streamIndex);
-				if (enableAuInput(slot, (uint32_t)trackOff) < 0)
+				if (enableAuInput(streamList.at(streamIndex), (uint32_t)trackOff) < 0)
 					return -1;
 				avLogDebug(debugLevel, "EnableStream", 1287,
-				           "Created a new AU input buffer for stream %d: 0x%x", streamIndex, slot->auFifo);
+				           "Created a new AU input buffer for stream %d: 0x%x",
+				           streamIndex, streamList.at(streamIndex)->auFifo);
 			}
-			if (demux->setStreamFifo(streamIndex, slot->auFifo) < 0)
+			if (demux->setStreamFifo(streamIndex, streamList.at(streamIndex)->auFifo) < 0)
 				return -1;
-			if (slot->outputFifo == NULL && enableFrameOutput(slot) < 0)
+			if (streamList.at(streamIndex)->outputFifo == NULL &&
+			    enableFrameOutput(streamList.at(streamIndex)) < 0)
 				return -1;
-			AvStreamSlot *activeSlot = streamList.at((uint32_t)activeAudioStream);
-			activeSlot->coreDecoder->setInputAndDecoder(slot->auFifo, findDecoderForType(slot->descriptor->streamType));
+			streamList.at((uint32_t)activeAudioStream)->coreDecoder->setInputAndDecoder(
+			    streamList.at(streamIndex)->auFifo,
+			    findDecoderForType(streamList.at(streamIndex)->descriptor->streamType));
 		} else {
 			int8_t savedState = (int8_t)*stateMachine->getStatePtr();
 			if (savedState == AV_STATE_READY)
 				stateMachine->setState(AV_STATE_TRANSITION);
 
 			int32_t trackOff = demux->getTrackOffset(streamIndex);
-			if (enableDecoder(slot, (uint32_t)trackOff) < 0) {
+			if (enableDecoder(streamList.at(streamIndex), (uint32_t)trackOff) < 0) {
 				avLogError(debugLevel, "EnableStream", 1305, " Cannot create & enable Stream:\t%d ", streamIndex);
 				if (*stateMachine->getStatePtr() == AV_STATE_TRANSITION)
 					stateMachine->setState(savedState);
 				return -1;
 			}
-			demux->setStreamFifo(streamIndex, slot->auFifo);
+			demux->setStreamFifo(streamIndex, streamList.at(streamIndex)->auFifo);
 			avLogDebug(debugLevel, "EnableStream", 1314, " Added & Enabled Stream:\t%d\t", streamIndex);
 			if (*stateMachine->getStatePtr() == AV_STATE_TRANSITION)
 				stateMachine->setState(savedState);
-			if (slot->descriptor->streamType == SCE_AVPLAYER_AUDIO && activeAudioStream == -1)
+			if (streamList.at(streamIndex)->descriptor->streamType == SCE_AVPLAYER_AUDIO && activeAudioStream == -1)
 				activeAudioStream = (int32_t)streamIndex;
 		}
 
 		sceKernelLockMutex(streamMutex, 1, NULL);
-		slot->enabled = 1;
-		slot->active = 1;
+		streamList.at(streamIndex)->enabled = 1;
+		streamList.at(streamIndex)->active = 1;
 		sceKernelUnlockMutex(streamMutex, 1);
 		avLogDebug(debugLevel, "EnableStream", 1330, " Enabled Stream:\t%d ", streamIndex);
 		return 0;
@@ -999,14 +1148,14 @@ int32_t AvController::stop()
 	}
 
 	for (uint32_t i = 0; i < streamList.count; i++) {
-		AvStreamSlot *slot = streamList.at(i);
-		if (slot->active == 1 &&
-		    (slot->descriptor->streamType == SCE_AVPLAYER_VIDEO || slot->descriptor->streamType == SCE_AVPLAYER_AUDIO)) {
-			if (slot->coreDecoder != NULL && slot->coreDecoder->stop() < 0) {
+		if (streamList.at(i)->active == 1 &&
+		    (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO ||
+		     streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO)) {
+			if (streamList.at(i)->coreDecoder != NULL && streamList.at(i)->coreDecoder->stop() < 0) {
 				avLogError(debugLevel, "Stop", 1477, " Failed to stop Decoder thread");
 				return -1;
 			}
-			slot->currentFrame = NULL;
+			streamList.at(i)->currentFrame = NULL;
 		}
 	}
 
@@ -1163,21 +1312,23 @@ int32_t AvController::sendTimedTextEvent(uint64_t videoTimeMs)
 {
 	int32_t textStreamIdx = -1;
 	for (uint32_t i = 0; i < streamList.count; i++) {
-		AvStreamSlot *slot = streamList.at(i);
-		if (slot->active == 1 && slot->descriptor->streamType == SCE_AVPLAYER_TIMEDTEXT && slot->enabled != 0)
+		if (streamList.at(i)->active == 1 &&
+		    streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_TIMEDTEXT &&
+		    streamList.at(i)->enabled != 0) {
 			textStreamIdx = (int32_t)i;
+		}
 	}
 
 	if (textStreamIdx < 0)
 		return 0;
 
-	AvStreamSlot *slot = streamList.at((uint32_t)textStreamIdx);
-	if (slot->auFifo != NULL && slot->auFifo->getCount() > 0) {
-		AvAccessUnit *au = slot->auFifo->peekAu();
+	uint32_t tid = (uint32_t)textStreamIdx;
+	if (streamList.at(tid)->auFifo != NULL && streamList.at(tid)->auFifo->getCount() > 0) {
+		AvAccessUnit *au = streamList.at(tid)->auFifo->peekAu();
 		uint64_t textTimeMs = au->pts / 90u;
 		if (textTimeMs <= videoTimeMs) {
 			if (au->isEmpty != 0) {
-				slot->auFifo->popAndFreeAu(au);
+				streamList.at(tid)->auFifo->popAndFreeAu(au);
 			} else {
 				SceAvPlayerFrameInfo textFrame;
 				sceClibMemset(&textFrame, 0, sizeof(textFrame));
@@ -1188,10 +1339,11 @@ int32_t AvController::sendTimedTextEvent(uint64_t videoTimeMs)
 				textBuf[au->size] = 0;
 
 				textFrame.timeStamp = textTimeMs;
-				AvStreamDescriptor *desc = streamDescList.at((uint32_t)textStreamIdx);
-				textFrame.details.subs.fontSize = desc->fontSize;
-				for (int i = 0; i < 4; i++)
-					textFrame.details.subs.languageCode[i] = desc->languageCode[i];
+				textFrame.details.subs.fontSize = streamDescList.at(tid)->fontSize;
+				textFrame.details.subs.languageCode[0] = streamDescList.at(tid)->languageCode[0];
+				textFrame.details.subs.languageCode[1] = streamDescList.at(tid)->languageCode[1];
+				textFrame.details.subs.languageCode[2] = streamDescList.at(tid)->languageCode[2];
+				textFrame.details.subs.languageCode[3] = streamDescList.at(tid)->languageCode[3];
 
 				uint16_t textLen = (uint16_t)(((uint16_t)textBuf[0] << 8) | textBuf[1]);
 				if (textLen != 0) {
@@ -1209,7 +1361,7 @@ int32_t AvController::sendTimedTextEvent(uint64_t videoTimeMs)
 				if (eventCb.eventCallback != NULL)
 					eventCb.eventCallback(eventCb.objectPointer, SCE_AVPLAYER_TIMED_TEXT_DELIVERY, 0, &textFrame);
 
-				slot->auFifo->popAndFreeAu(au);
+				streamList.at(tid)->auFifo->popAndFreeAu(au);
 				avMspaceFree(textBuf);
 			}
 		}
@@ -1220,16 +1372,16 @@ int32_t AvController::sendTimedTextEvent(uint64_t videoTimeMs)
 int32_t AvController::fetchFrame(int32_t streamType, uint32_t streamIndex, SceAvPlayerFrameInfo *outFrame)
 {
 	uint8_t fetched = 0;
-	AvStreamSlot *slot = streamList.at(streamIndex);
-	if (slot->outputFifo == NULL || slot->outputFifo->getReadyCount() <= 1)
+	if (streamList.at(streamIndex)->outputFifo == NULL ||
+	    streamList.at(streamIndex)->outputFifo->getReadyCount() <= 1)
 		return 0;
 
-	AvDecodedFrame *peeked = slot->outputFifo->peekOrPopReady(0);
+	AvDecodedFrame *peeked = streamList.at(streamIndex)->outputFifo->peekOrPopReady(0);
 	if (peeked == NULL)
 		return 0;
 
 	if (*stateMachine->getStatePtr() == AV_STATE_JUMP_PAUSE) {
-		if (slot->enabled == 1 && peeked->resetFlag == 2) {
+		if (streamList.at(streamIndex)->enabled == 1 && peeked->resetFlag == 2) {
 			avLogDebug(debugLevel, "FetchFrame", 1998,
 			           " Jump-Pause frame: %lld, reset: %d ", peeked->pts, 2);
 			stateMachine->postUserEvent(AV_EVENT_THUMBNAIL_DONE, 0);
@@ -1241,41 +1393,44 @@ int32_t AvController::fetchFrame(int32_t streamType, uint32_t streamIndex, SceAv
 	}
 
 	if (fetched == 1) {
-		if (slot->currentFrame != NULL) {
+		if (streamList.at(streamIndex)->currentFrame != NULL) {
 			uint32_t forceFlag = (*stateMachine->getStatePtr() == AV_STATE_EOF) ? 1u : 0u;
-			AvDecodedFrame *released = slot->outputFifo->releaseOldest(forceFlag);
+			AvDecodedFrame *released = streamList.at(streamIndex)->outputFifo->releaseOldest(forceFlag);
 			if (released != NULL)
 				avMspaceFree(released);
-			slot->currentFrame = NULL;
+			streamList.at(streamIndex)->currentFrame = NULL;
 		}
-		slot->currentFrame = slot->outputFifo->peekOrPopReady(1);
-		if (slot->currentFrame == NULL)
+		streamList.at(streamIndex)->currentFrame = streamList.at(streamIndex)->outputFifo->peekOrPopReady(1);
+		if (streamList.at(streamIndex)->currentFrame == NULL)
 			return 0;
 
-		AvStreamDescriptor *desc = streamDescList.at(streamIndex);
 		if (streamType == SCE_AVPLAYER_VIDEO) {
-			stateMachine->updateVideoPts(slot->currentFrame->pts);
-			outFrame->pData = slot->currentFrame->buffer;
-			outFrame->timeStamp = slot->currentFrame->pts / 90u;
-			outFrame->details.video.width = slot->currentFrame->width;
-			outFrame->details.video.height = slot->currentFrame->heightOrSize;
-			outFrame->details.video.aspectRatio = (float)((double)desc->aspectRatioScaled / 1000000.0);
-			for (int i = 0; i < 4; i++)
-				outFrame->details.video.languageCode[i] = desc->languageCode[i];
+			stateMachine->updateVideoPts(streamList.at(streamIndex)->currentFrame->pts);
+			outFrame->pData = streamList.at(streamIndex)->currentFrame->buffer;
+			outFrame->timeStamp = streamList.at(streamIndex)->currentFrame->pts / 90u;
+			outFrame->details.video.width = streamList.at(streamIndex)->currentFrame->width;
+			outFrame->details.video.height = streamList.at(streamIndex)->currentFrame->heightOrSize;
+			outFrame->details.video.aspectRatio = (float)((double)streamDescList.at(streamIndex)->aspectRatioScaled / 1000000.0);
+			outFrame->details.video.languageCode[0] = streamDescList.at(streamIndex)->languageCode[0];
+			outFrame->details.video.languageCode[1] = streamDescList.at(streamIndex)->languageCode[1];
+			outFrame->details.video.languageCode[2] = streamDescList.at(streamIndex)->languageCode[2];
+			outFrame->details.video.languageCode[3] = streamDescList.at(streamIndex)->languageCode[3];
 			sendTimedTextEvent(outFrame->timeStamp);
 		} else if (streamType == SCE_AVPLAYER_AUDIO) {
-			stateMachine->updateAudioPts(slot->currentFrame->pts);
-			outFrame->pData = slot->currentFrame->buffer + slot->currentFrame->cropLeftOrReadOffset;
-			uint32_t chunkSize = (slot->descriptor->channelCount > 2)
-			                     ? ((uint32_t)slot->descriptor->channelCount << 12) : 4096u;
-			slot->currentFrame->cropLeftOrReadOffset += chunkSize;
-			outFrame->timeStamp = slot->currentFrame->pts / 90u;
-			outFrame->details.audio.sampleRate = slot->descriptor->sampleRate;
-			outFrame->details.audio.channelCount = slot->descriptor->channelCount;
+			stateMachine->updateAudioPts(streamList.at(streamIndex)->currentFrame->pts);
+			outFrame->pData = streamList.at(streamIndex)->currentFrame->buffer + streamList.at(streamIndex)->currentFrame->cropLeftOrReadOffset;
+			uint32_t chunkSize = (streamList.at(streamIndex)->descriptor->channelCount > 2)
+			                     ? ((uint32_t)streamList.at(streamIndex)->descriptor->channelCount << 12) : 4096u;
+			streamList.at(streamIndex)->currentFrame->cropLeftOrReadOffset += chunkSize;
+			outFrame->timeStamp = streamList.at(streamIndex)->currentFrame->pts / 90u;
+			outFrame->details.audio.sampleRate = streamList.at(streamIndex)->descriptor->sampleRate;
+			outFrame->details.audio.channelCount = streamList.at(streamIndex)->descriptor->channelCount;
 			outFrame->details.audio.size = chunkSize;
-			for (int i = 0; i < 4; i++)
-				outFrame->details.audio.languageCode[i] = desc->languageCode[i];
-			uint32_t totalBytes = slot->currentFrame->heightOrSize;
+			outFrame->details.audio.languageCode[0] = streamDescList.at(streamIndex)->languageCode[0];
+			outFrame->details.audio.languageCode[1] = streamDescList.at(streamIndex)->languageCode[1];
+			outFrame->details.audio.languageCode[2] = streamDescList.at(streamIndex)->languageCode[2];
+			outFrame->details.audio.languageCode[3] = streamDescList.at(streamIndex)->languageCode[3];
+			uint32_t totalBytes = streamList.at(streamIndex)->currentFrame->heightOrSize;
 			if (totalBytes != chunkSize) {
 				if (totalBytes > chunkSize)
 					outFrame->details.audio.channelCount = 2;
@@ -1284,7 +1439,7 @@ int32_t AvController::fetchFrame(int32_t streamType, uint32_t streamIndex, SceAv
 			}
 		}
 	} else {
-		AvDecodedFrame *dropped = slot->outputFifo->popReady();
+		AvDecodedFrame *dropped = streamList.at(streamIndex)->outputFifo->popReady();
 		if (dropped != NULL)
 			avMspaceFree(dropped);
 	}
@@ -1321,31 +1476,30 @@ void AvController::drainInactiveAudio(uint32_t *activeAudioIdx, uint32_t *enable
 	for (uint32_t i = 0; i < streamList.count; i++) {
 		if (*activeAudioIdx == i)
 			continue;
-		AvStreamSlot *slot = streamList.at(i);
-		if (slot->active != 1 || slot->descriptor->streamType != SCE_AVPLAYER_AUDIO)
+		if (streamList.at(i)->active != 1 || streamList.at(i)->descriptor->streamType != SCE_AVPLAYER_AUDIO)
 			continue;
 
-		if (slot->outputFifo != NULL && slot->outputFifo->getReadyCount() > 0) {
-			if (slot->currentFrame != NULL) {
-				AvDecodedFrame *released = slot->outputFifo->releaseOldest(0);
+		if (streamList.at(i)->outputFifo != NULL && streamList.at(i)->outputFifo->getReadyCount() > 0) {
+			if (streamList.at(i)->currentFrame != NULL) {
+				AvDecodedFrame *released = streamList.at(i)->outputFifo->releaseOldest(0);
 				if (released != NULL)
 					avMspaceFree(released);
-				slot->currentFrame = NULL;
+				streamList.at(i)->currentFrame = NULL;
 			}
-			slot->currentFrame = slot->outputFifo->peekOrPopReady(1);
+			streamList.at(i)->currentFrame = streamList.at(i)->outputFifo->peekOrPopReady(1);
 		}
 
-		if (slot->auFifo != NULL && slot->auFifo->getCount() > 0) {
-			AvAccessUnit *au = slot->auFifo->peekAu();
+		if (streamList.at(i)->auFifo != NULL && streamList.at(i)->auFifo->getCount() > 0) {
+			AvAccessUnit *au = streamList.at(i)->auFifo->peekAu();
 			uint64_t mediaNow = stateMachine->getCurrentMediaTime90k();
 			int32_t enabledEmpty = 0;
 			if ((int32_t)*enabledAudioIdx >= 0) {
-				AvStreamSlot *enSlot = streamList.at(*enabledAudioIdx);
-				if (enSlot->auFifo != NULL && enSlot->auFifo->getCount() == 0)
+				uint32_t enIdx = *enabledAudioIdx;
+				if (streamList.at(enIdx)->auFifo != NULL && streamList.at(enIdx)->auFifo->getCount() == 0)
 					enabledEmpty = 1;
 			}
 			if (au != NULL && (au->pts < mediaNow || enabledEmpty != 0)) {
-				slot->auFifo->popAndFreeAu(au);
+				streamList.at(i)->auFifo->popAndFreeAu(au);
 				avMspaceFree(au);
 			}
 		}
@@ -1365,15 +1519,14 @@ int32_t AvController::getAudioData(SceAvPlayerFrameInfo *outFrame)
 	int32_t hasVideo = 0;
 
 	for (uint32_t i = 0; i < streamList.count; i++) {
-		AvStreamSlot *slot = streamList.at(i);
-		if (slot->active != 1)
+		if (streamList.at(i)->active != 1)
 			continue;
-		if (slot->descriptor->streamType == SCE_AVPLAYER_AUDIO) {
+		if (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO) {
 			if (firstAudioIdx < 0)
 				firstAudioIdx = (int32_t)i;
-			if (enabledAudioIdx < 0 && slot->enabled != 0)
+			if (enabledAudioIdx < 0 && streamList.at(i)->enabled != 0)
 				enabledAudioIdx = (int32_t)i;
-		} else if (slot->descriptor->streamType == SCE_AVPLAYER_VIDEO) {
+		} else if (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO) {
 			hasVideo = 1;
 		}
 	}
@@ -1386,41 +1539,40 @@ int32_t AvController::getAudioData(SceAvPlayerFrameInfo *outFrame)
 	drainInactiveAudio(&activeIdx, &enabledArg);
 
 	uint32_t targetIdx = (enabledAudioIdx >= 0) ? (uint32_t)enabledAudioIdx : (uint32_t)firstAudioIdx;
-	AvStreamSlot *slot = streamList.at(targetIdx);
 
-	if (slot->enabled == 1 && hasVideo != 0 && slot->outputFifo != NULL) {
-		AvDecodedFrame *peeked = slot->outputFifo->peekOrPopReady(0);
+	if (streamList.at(targetIdx)->enabled == 1 && hasVideo != 0 && streamList.at(targetIdx)->outputFifo != NULL) {
+		AvDecodedFrame *peeked = streamList.at(targetIdx)->outputFifo->peekOrPopReady(0);
 		if (peeked != NULL && peeked->resetFlag == 1)
 			return syncLoopAudio(targetIdx, outFrame);
 	}
 
-	if (slot->currentFrame == NULL) {
-		slot->currentFrame = slot->outputFifo->peekOrPopReady(1);
-	} else if (slot->currentFrame->cropLeftOrReadOffset >= slot->currentFrame->heightOrSize) {
-		AvDecodedFrame *released = slot->outputFifo->releaseOldest(0);
+	if (streamList.at(targetIdx)->currentFrame == NULL) {
+		streamList.at(targetIdx)->currentFrame = streamList.at(targetIdx)->outputFifo->peekOrPopReady(1);
+	} else if (streamList.at(targetIdx)->currentFrame->cropLeftOrReadOffset >= streamList.at(targetIdx)->currentFrame->heightOrSize) {
+		AvDecodedFrame *released = streamList.at(targetIdx)->outputFifo->releaseOldest(0);
 		if (released != NULL)
 			avMspaceFree(released);
-		slot->currentFrame = slot->outputFifo->peekOrPopReady(1);
+		streamList.at(targetIdx)->currentFrame = streamList.at(targetIdx)->outputFifo->peekOrPopReady(1);
 	}
 
-	if (slot->currentFrame == NULL)
+	if (streamList.at(targetIdx)->currentFrame == NULL)
 		return 0;
 
-	stateMachine->updateAudioPts(slot->currentFrame->pts);
-	outFrame->pData = slot->currentFrame->buffer + slot->currentFrame->cropLeftOrReadOffset;
-	uint32_t chunkSize = (slot->descriptor->channelCount > 2)
-	                     ? ((uint32_t)slot->descriptor->channelCount << 12) : 4096u;
-	slot->currentFrame->cropLeftOrReadOffset += chunkSize;
-	outFrame->timeStamp = slot->currentFrame->pts / 90u;
-	outFrame->details.audio.sampleRate = slot->descriptor->sampleRate;
-	outFrame->details.audio.channelCount = slot->descriptor->channelCount;
+	stateMachine->updateAudioPts(streamList.at(targetIdx)->currentFrame->pts);
+	outFrame->pData = streamList.at(targetIdx)->currentFrame->buffer + streamList.at(targetIdx)->currentFrame->cropLeftOrReadOffset;
+	uint32_t chunkSize = (streamList.at(targetIdx)->descriptor->channelCount > 2)
+	                     ? ((uint32_t)streamList.at(targetIdx)->descriptor->channelCount << 12) : 4096u;
+	streamList.at(targetIdx)->currentFrame->cropLeftOrReadOffset += chunkSize;
+	outFrame->timeStamp = streamList.at(targetIdx)->currentFrame->pts / 90u;
+	outFrame->details.audio.sampleRate = streamList.at(targetIdx)->descriptor->sampleRate;
+	outFrame->details.audio.channelCount = streamList.at(targetIdx)->descriptor->channelCount;
 	outFrame->details.audio.size = chunkSize;
+	outFrame->details.audio.languageCode[0] = streamDescList.at(targetIdx)->languageCode[0];
+	outFrame->details.audio.languageCode[1] = streamDescList.at(targetIdx)->languageCode[1];
+	outFrame->details.audio.languageCode[2] = streamDescList.at(targetIdx)->languageCode[2];
+	outFrame->details.audio.languageCode[3] = streamDescList.at(targetIdx)->languageCode[3];
 
-	AvStreamDescriptor *desc = streamDescList.at(targetIdx);
-	for (int i = 0; i < 4; i++)
-		outFrame->details.audio.languageCode[i] = desc->languageCode[i];
-
-	uint32_t totalBytes = slot->currentFrame->heightOrSize;
+	uint32_t totalBytes = streamList.at(targetIdx)->currentFrame->heightOrSize;
 	if (totalBytes != chunkSize) {
 		if (totalBytes > chunkSize)
 			outFrame->details.audio.channelCount = 2;
@@ -1428,16 +1580,16 @@ int32_t AvController::getAudioData(SceAvPlayerFrameInfo *outFrame)
 			outFrame->details.audio.channelCount = 1;
 	}
 
-	if (slot->currentFrame->resetFlag == 1) {
+	if (streamList.at(targetIdx)->currentFrame->resetFlag == 1) {
 		result = syncLoopAudio(targetIdx, outFrame);
-		if (result == 1 && slot->currentFrame != NULL)
-			slot->currentFrame->resetFlag = 0;
+		if (result == 1 && streamList.at(targetIdx)->currentFrame != NULL)
+			streamList.at(targetIdx)->currentFrame->resetFlag = 0;
 		return result;
 	}
 
-	if (slot->enabled != 0)
+	if (streamList.at(targetIdx)->enabled != 0)
 		result = 1;
-	if (slot->descriptor->channelCount > 2 && chunkSize != 0)
+	if (streamList.at(targetIdx)->descriptor->channelCount > 2 && chunkSize != 0)
 		outFrame->details.audio.sampleRate *= (totalBytes / chunkSize);
 	if (playbackMode != AV_PLAYMODE_NORMAL)
 		return 0;
@@ -1474,23 +1626,26 @@ int32_t AvController::syncLoopVideo(uint32_t streamIndex, SceAvPlayerFrameInfo *
 
 int32_t AvController::getVideoData(SceAvPlayerFrameInfo *outFrame)
 {
-	int8_t curState = (int8_t)*stateMachine->getStatePtr();
-	if (curState != AV_STATE_PLAY && curState != AV_STATE_EOF && curState != AV_STATE_JUMP_PAUSE)
-		return 0;
-
+	int32_t hasEnabledAudio = 0;
+	int32_t gotFrame = 0;
 	int32_t videoIdx = -1;
 	int32_t enabledVideoIdx = -1;
-	int32_t hasEnabledAudio = 0;
+
+	if ((int8_t)*stateMachine->getStatePtr() != AV_STATE_PLAY &&
+	    (int8_t)*stateMachine->getStatePtr() != AV_STATE_EOF &&
+	    (int8_t)*stateMachine->getStatePtr() != AV_STATE_JUMP_PAUSE) {
+		return 0;
+	}
 
 	for (uint32_t i = 0; i < streamList.count; i++) {
-		AvStreamSlot *slot = streamList.at(i);
-		if (slot->active != 1)
-			continue;
-		if (slot->descriptor->streamType == SCE_AVPLAYER_VIDEO) {
+		if (streamList.at(i)->active == 1 && streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO) {
 			videoIdx = (int32_t)i;
-			if (slot->enabled != 0)
+			if (streamList.at(i)->enabled != 0)
 				enabledVideoIdx = (int32_t)i;
-		} else if (slot->descriptor->streamType == SCE_AVPLAYER_AUDIO && slot->enabled != 0) {
+		}
+		if (streamList.at(i)->active == 1 &&
+		    streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO &&
+		    streamList.at(i)->enabled != 0) {
 			hasEnabledAudio = 1;
 		}
 	}
@@ -1498,32 +1653,31 @@ int32_t AvController::getVideoData(SceAvPlayerFrameInfo *outFrame)
 	if (videoIdx < 0 && enabledVideoIdx < 0)
 		return 0;
 
-	AvStreamSlot *slot = streamList.at((uint32_t)videoIdx);
-	int32_t syncResult = stateMachine->evaluateVideoSync(slot->currentFrame != NULL ? slot->currentFrame->pts : 0);
+	uint32_t vid = (uint32_t)videoIdx;
+	int32_t syncResult = stateMachine->evaluateVideoSync(streamList.at(vid)->currentFrame != NULL ? streamList.at(vid)->currentFrame->pts : 0);
 	if (syncResult == AV_CLOCK_SHOW_NOW)
 		clockSynced = 1;
 
-	if (hasEnabledAudio == 0 && slot->currentFrame != NULL) {
-		stateMachine->updateAudioPts(slot->currentFrame->pts);
-		if (slot->currentFrame->resetFlag == 1) {
+	if (hasEnabledAudio == 0 && streamList.at(vid)->currentFrame != NULL) {
+		stateMachine->updateAudioPts(streamList.at(vid)->currentFrame->pts);
+		if (streamList.at(vid)->currentFrame != NULL && streamList.at(vid)->currentFrame->resetFlag == 1) {
 			int32_t warnCode = SCE_AVPLAYER_WAR_LOOPING_BACK;
 			if (eventCb.eventCallback != NULL)
 				eventCb.eventCallback(eventCb.objectPointer, SCE_AVPLAYER_WARNING_ID, sourceId, &warnCode);
 		}
 	}
 
-	int32_t gotFrame = 0;
-	if (hasEnabledAudio == 1 && slot->outputFifo != NULL) {
-		AvDecodedFrame *peeked = slot->outputFifo->peekOrPopReady(0);
+	if (hasEnabledAudio == 1) {
+		AvDecodedFrame *peeked = streamList.at(vid)->outputFifo->peekOrPopReady(0);
 		if (peeked != NULL && peeked->resetFlag == 1) {
-			gotFrame = syncLoopVideo((uint32_t)videoIdx, outFrame);
+			gotFrame = syncLoopVideo(vid, outFrame);
 			if (gotFrame == 1)
 				peeked->resetFlag = 0;
 		}
 	}
 
 	if (*stateMachine->getStatePtr() == AV_STATE_JUMP_PAUSE) {
-		int32_t fetched = fetchFrame(SCE_AVPLAYER_VIDEO, (uint32_t)videoIdx, outFrame);
+		int32_t fetched = fetchFrame(SCE_AVPLAYER_VIDEO, vid, outFrame);
 		if (fetched != 0) {
 			jumpCompletePending = 0;
 			stateMachine->postUserEvent(AV_EVENT_JUMP_DONE_WARN, 0);
@@ -1537,31 +1691,32 @@ int32_t AvController::getVideoData(SceAvPlayerFrameInfo *outFrame)
 	                     (syncResult == AV_CLOCK_NO_AUDIO);
 
 	if (shouldDeliver) {
-		if (slot->currentFrame != NULL) {
+		if (streamList.at(vid)->currentFrame != NULL) {
 			uint32_t forceFlag = (*stateMachine->getStatePtr() == AV_STATE_EOF) ? 1u : 0u;
-			AvDecodedFrame *released = slot->outputFifo->releaseOldest(forceFlag);
+			AvDecodedFrame *released = streamList.at(vid)->outputFifo->releaseOldest(forceFlag);
 			if (released != NULL)
 				avMspaceFree(released);
-			slot->currentFrame = NULL;
+			streamList.at(vid)->currentFrame = NULL;
 		}
-		if (slot->outputFifo->getReadyCount() <= 0) {
+		if (streamList.at(vid)->outputFifo->getReadyCount() <= 0) {
 			sendTimedTextEvent(stateMachine->getCurrentMediaTimeMs());
 			return gotFrame;
 		}
-		slot->currentFrame = slot->outputFifo->peekOrPopReady(1);
-		if (slot->currentFrame == NULL)
+		streamList.at(vid)->currentFrame = streamList.at(vid)->outputFifo->peekOrPopReady(1);
+		if (streamList.at(vid)->currentFrame == NULL)
 			return 0;
 
-		stateMachine->updateVideoPts(slot->currentFrame->pts);
-		outFrame->pData = slot->currentFrame->buffer;
-		outFrame->timeStamp = slot->currentFrame->pts / 90u;
-		outFrame->details.video.width = slot->currentFrame->width;
-		outFrame->details.video.height = slot->currentFrame->heightOrSize;
-		AvStreamDescriptor *desc = streamDescList.at((uint32_t)videoIdx);
-		outFrame->details.video.aspectRatio = (float)((double)desc->aspectRatioScaled / 1000000.0);
-		for (int i = 0; i < 4; i++)
-			outFrame->details.video.languageCode[i] = desc->languageCode[i];
-		if (slot->enabled == 1)
+		stateMachine->updateVideoPts(streamList.at(vid)->currentFrame->pts);
+		outFrame->pData = streamList.at(vid)->currentFrame->buffer;
+		outFrame->timeStamp = streamList.at(vid)->currentFrame->pts / 90u;
+		outFrame->details.video.width = streamList.at(vid)->currentFrame->width;
+		outFrame->details.video.height = streamList.at(vid)->currentFrame->heightOrSize;
+		outFrame->details.video.aspectRatio = (float)((double)streamDescList.at(vid)->aspectRatioScaled / 1000000.0);
+		outFrame->details.video.languageCode[0] = streamDescList.at(vid)->languageCode[0];
+		outFrame->details.video.languageCode[1] = streamDescList.at(vid)->languageCode[1];
+		outFrame->details.video.languageCode[2] = streamDescList.at(vid)->languageCode[2];
+		outFrame->details.video.languageCode[3] = streamDescList.at(vid)->languageCode[3];
+		if (streamList.at(vid)->enabled == 1)
 			gotFrame = 1;
 		sendTimedTextEvent(outFrame->timeStamp);
 		if (jumpCompletePending != 0) {
@@ -1571,12 +1726,12 @@ int32_t AvController::getVideoData(SceAvPlayerFrameInfo *outFrame)
 	} else if (syncResult == AV_CLOCK_DROP_LATE) {
 		if (hasEnabledAudio == 1 && clockSynced == 0)
 			return 0;
-		if (slot->outputFifo->getReadyCount() > 0 && *stateMachine->getStatePtr() == AV_STATE_EOF) {
-			slot->currentFrame = slot->outputFifo->popReadyNoWait();
-			if (slot->currentFrame != NULL && slot->currentFrame->resetFlag != 0)
+		if (streamList.at(vid)->outputFifo->getReadyCount() > 0 && *stateMachine->getStatePtr() == AV_STATE_EOF) {
+			streamList.at(vid)->currentFrame = streamList.at(vid)->outputFifo->popReadyNoWait();
+			if (streamList.at(vid)->currentFrame != NULL && streamList.at(vid)->currentFrame->resetFlag != 0)
 				return 0;
 			uint32_t forceFlag = (*stateMachine->getStatePtr() == AV_STATE_EOF) ? 1u : 0u;
-			AvDecodedFrame *dropped = slot->outputFifo->releaseOldest(forceFlag);
+			AvDecodedFrame *dropped = streamList.at(vid)->outputFifo->releaseOldest(forceFlag);
 			if (dropped != NULL) {
 				stateMachine->updateVideoPts(dropped->pts);
 				avMspaceFree(dropped);
@@ -1625,15 +1780,14 @@ int32_t AvController::isActive()
 	int32_t totalAu = 0;
 
 	for (uint32_t i = 0; i < streamList.count; i++) {
-		AvStreamSlot *slot = streamList.at(i);
-		if (slot->enabled == 0)
+		if (streamList.at(i)->enabled == 0)
 			continue;
-		if (slot->descriptor->streamType == SCE_AVPLAYER_VIDEO && slot->outputFifo != NULL)
-			videoReady = slot->outputFifo->getReadyCount();
-		if (slot->descriptor->streamType == SCE_AVPLAYER_AUDIO && slot->outputFifo != NULL)
-			audioReady = slot->outputFifo->getReadyCount();
-		if (slot->auFifo != NULL)
-			totalAu += slot->auFifo->getCount();
+		if (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO && streamList.at(i)->outputFifo != NULL)
+			videoReady = streamList.at(i)->outputFifo->getReadyCount();
+		if (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO && streamList.at(i)->outputFifo != NULL)
+			audioReady = streamList.at(i)->outputFifo->getReadyCount();
+		if (streamList.at(i)->auFifo != NULL)
+			totalAu += streamList.at(i)->auFifo->getCount();
 	}
 
 	int8_t curState = (int8_t)*stateMachine->getStatePtr();
@@ -1715,9 +1869,9 @@ int32_t AvController::finalize()
 		streamList.clear();
 
 		demux->eventQueue.clear();
-		for (uint32_t i = 0; i < demux->streamDescList.count; i++)
-			avMspaceFree(demux->streamDescList.at(i));
-		demux->streamDescList.destroy();
+		for (uint32_t i = 0; i < demux->sourcePathList.count; i++)
+			avMspaceFree(demux->sourcePathList.at(i));
+		demux->sourcePathList.destroy();
 		demux->trackEnableList.destroy();
 		demux->auFifoList.destroy();
 		demux->eventQueue.destroy();
@@ -1945,18 +2099,19 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 
 	int32_t videoIdx = -1;
 	for (uint32_t i = 0; i < streamList.count; i++) {
-		AvStreamSlot *slot = streamList.at(i);
-		if (slot->descriptor->streamType == SCE_AVPLAYER_VIDEO && slot->enabled == 1)
+		if (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO &&
+		    streamList.at(i)->enabled == 1) {
 			videoIdx = (int32_t)i;
+		}
 	}
 
 	if ((event->type == AV_EVENT_TRICKMODE || event->type == AV_EVENT_JUMP) &&
 	    sender == AV_SENDER_DEMUX && outData != NULL) {
 		int32_t activeDecoders = 0;
 		for (uint32_t i = 0; i < streamList.count; i++) {
-			AvStreamSlot *slot = streamList.at(i);
-			if ((slot->descriptor->streamType == SCE_AVPLAYER_VIDEO || slot->descriptor->streamType == SCE_AVPLAYER_AUDIO) &&
-			    slot->enabled == 1) {
+			if ((streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO ||
+			     streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO) &&
+			    streamList.at(i)->enabled == 1) {
 				activeDecoders++;
 			}
 		}
@@ -1979,24 +2134,23 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 			}
 			int32_t hasAudioDecoder = 0;
 			for (uint32_t i = 0; i < streamList.count; i++) {
-				AvStreamSlot *slot = streamList.at(i);
-				if (slot->active != 1)
+				if (streamList.at(i)->active != 1)
 					continue;
-				if (slot->coreDecoder != NULL &&
-				    (slot->descriptor->streamType == SCE_AVPLAYER_VIDEO || slot->descriptor->streamType == SCE_AVPLAYER_AUDIO)) {
-					if (slot->coreDecoder->jump(event->payload) == -1)
+				if (streamList.at(i)->coreDecoder != NULL &&
+				    (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO ||
+				     streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO)) {
+					if (streamList.at(i)->coreDecoder->jump(event->payload) == -1)
 						break;
-					if (slot->descriptor->streamType == SCE_AVPLAYER_AUDIO)
+					if (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO)
 						hasAudioDecoder = 1;
-				} else if (slot->auFifo != NULL) {
-					slot->auFifo->flush(avMspaceFree);
+				} else if (streamList.at(i)->auFifo != NULL) {
+					streamList.at(i)->auFifo->flush(avMspaceFree);
 				}
 			}
 			if (hasAudioDecoder == 0) {
 				for (uint32_t i = 0; i < streamList.count; i++) {
-					AvStreamSlot *slot = streamList.at(i);
-					if (slot->active == 1 && slot->currentFrame != NULL)
-						slot->currentFrame->pts = (uint64_t)event->payload;
+					if (streamList.at(i)->active == 1 && streamList.at(i)->currentFrame != NULL)
+						streamList.at(i)->currentFrame->pts = (uint64_t)event->payload;
 				}
 			}
 		}
@@ -2012,9 +2166,10 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 		if (outData != NULL)
 			*(int64_t *)outData = -1LL;
 		if (videoLoopPending != 1 && videoIdx >= 0 && outData != NULL) {
-			AvStreamSlot *slot = streamList.at((uint32_t)videoIdx);
-			if (slot->outputFifo != NULL && slot->outputFifo->getReadyCount() > 0) {
-				AvDecodedFrame *peeked = slot->outputFifo->peekOrPopReady(0);
+			uint32_t vid = (uint32_t)videoIdx;
+			if (streamList.at(vid)->outputFifo != NULL &&
+			    streamList.at(vid)->outputFifo->getReadyCount() > 0) {
+				AvDecodedFrame *peeked = streamList.at(vid)->outputFifo->peekOrPopReady(0);
 				if (peeked != NULL && peeked->resetFlag == 0 && peeked->pts != 0)
 					*(int64_t *)outData = (int64_t)peeked->pts;
 			}
@@ -2025,10 +2180,12 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 			*(int64_t *)outData = -1LL;
 		if (audioLoopPending != 1 && outData != NULL) {
 			for (uint32_t i = 0; i < streamList.count; i++) {
-				AvStreamSlot *slot = streamList.at(i);
-				if (slot->active == 1 && slot->enabled == 1 && slot->descriptor->streamType == SCE_AVPLAYER_AUDIO) {
-					if (slot->outputFifo != NULL && slot->outputFifo->getReadyCount() > 0) {
-						AvDecodedFrame *peeked = slot->outputFifo->peekOrPopReady(0);
+				if (streamList.at(i)->active == 1 &&
+				    streamList.at(i)->enabled == 1 &&
+				    streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO) {
+					if (streamList.at(i)->outputFifo != NULL &&
+					    streamList.at(i)->outputFifo->getReadyCount() > 0) {
+						AvDecodedFrame *peeked = streamList.at(i)->outputFifo->peekOrPopReady(0);
 						if (peeked != NULL)
 							*(int64_t *)outData = (int64_t)peeked->pts;
 					}
@@ -2039,11 +2196,14 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 		return 0;
 	case AV_EVENT_DROP_VIDEO_FRAME:
 		if (videoIdx >= 0) {
-			AvStreamSlot *slot = streamList.at((uint32_t)videoIdx);
-			if (slot->active == 1 && slot->enabled == 1 && slot->outputFifo != NULL && slot->outputFifo->getReadyCount() > 0) {
-				AvDecodedFrame *peeked = slot->outputFifo->peekOrPopReady(0);
+			uint32_t vid = (uint32_t)videoIdx;
+			if (streamList.at(vid)->active == 1 &&
+			    streamList.at(vid)->enabled == 1 &&
+			    streamList.at(vid)->outputFifo != NULL &&
+			    streamList.at(vid)->outputFifo->getReadyCount() > 0) {
+				AvDecodedFrame *peeked = streamList.at(vid)->outputFifo->peekOrPopReady(0);
 				if (peeked != NULL && peeked->resetFlag == 0) {
-					AvDecodedFrame *dropped = slot->outputFifo->popReady();
+					AvDecodedFrame *dropped = streamList.at(vid)->outputFifo->popReady();
 					if (dropped != NULL) {
 						stateMachine->updateVideoPts(dropped->pts);
 						avMspaceFree(dropped);
@@ -2062,15 +2222,20 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 		}
 		int32_t starvedCount = 0;
 		for (uint32_t i = 0; i < streamList.count; i++) {
-			AvStreamSlot *slot = streamList.at(i);
-			if (slot->active == 1 && slot->enabled == 1 &&
-			    (slot->descriptor->streamType == SCE_AVPLAYER_VIDEO || slot->descriptor->streamType == SCE_AVPLAYER_AUDIO)) {
-				if (slot->auFifo != NULL && slot->auFifo->isBufferFull() &&
-				    slot->outputFifo != NULL && slot->outputFifo->isBufferFull()) {
+			if (streamList.at(i)->active == 1 &&
+			    streamList.at(i)->enabled == 1 &&
+			    (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO ||
+			     streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO)) {
+				if (streamList.at(i)->auFifo != NULL &&
+				    streamList.at(i)->auFifo->isBufferFull() &&
+				    streamList.at(i)->outputFifo != NULL &&
+				    streamList.at(i)->outputFifo->isBufferFull()) {
 					return 0;
 				}
-				if (slot->auFifo != NULL && (int64_t)slot->auFifo->getCount() <= event->payload)
+				if (streamList.at(i)->auFifo != NULL &&
+				    (int64_t)streamList.at(i)->auFifo->getCount() <= event->payload) {
 					starvedCount++;
+				}
 			}
 		}
 		if (starvedCount != 0)
@@ -2088,9 +2253,9 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 		return 0;
 	}
 	case AV_EVENT_CHECK_SOURCE:
-		if (outData == NULL)
+		if (outData == NULL || sourceList.count == 0)
 			return 0;
-		return demux->checkSource(sourcePath, &fileOps, *(int32_t *)outData);
+		return demux->checkSource(sourceList.at(0)->path, &fileOps, *(int32_t *)outData);
 	default:
 		avLogWarn(debugLevel, "CbFlowMgr", 315, "Cannot handle this event: %d ", event->type);
 		return -1;

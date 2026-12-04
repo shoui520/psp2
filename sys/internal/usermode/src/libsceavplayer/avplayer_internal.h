@@ -185,6 +185,7 @@ static inline void avAtomicStore64(volatile uint64_t *target, uint64_t value)
 extern SceClibMspace g_avCoreMspace;
 extern uint8_t g_avMp4Preloaded;
 
+int32_t avMspaceInit(SceSize size, void *memblock);
 void *avMspaceAlloc(uint32_t alignment, SceSize size);
 void avMspaceFree(void *ptr);
 void *operator new(size_t size);
@@ -210,6 +211,32 @@ struct AvListNode {
 	AvListNode<T> *prev;
 	T value;
 	AvListNode<T> *next;
+
+	T &getValueAt(uint32_t curIdx, uint32_t targetIdx)
+	{
+		if (curIdx == targetIdx)
+			return value;
+		if (curIdx >= targetIdx)
+			return prev->getValueAt(curIdx - 1, targetIdx);
+		return next->getValueAt(curIdx + 1, targetIdx);
+	}
+
+	AvListNode<T> *findPrev(AvListNode<T> *target)
+	{
+		if (target == this)
+			return prev;
+		return next->findPrev(target);
+	}
+
+	AvListNode<T> *findNode(T *valPtr)
+	{
+		if (&value == valPtr)
+			return this;
+		AvListNode<T> *found = next->findNode(valPtr);
+		if (found == next)
+			next = NULL;
+		return found;
+	}
 };
 
 template <typename T>
@@ -298,7 +325,7 @@ struct AvList {
 		sceKernelLockLwMutex(&mutex, 1, NULL);
 		if (count != 0 && tail != NULL) {
 			AvListNode<T> *victim = tail;
-			AvListNode<T> *prevNode = victim->prev;
+			AvListNode<T> *prevNode = victim->findPrev(victim);
 			if (prevNode != NULL)
 				prevNode->next = NULL;
 			else
@@ -315,11 +342,10 @@ struct AvList {
 	{
 		sceKernelLockLwMutex(&mutex, 1, NULL);
 		if (count != 0 && head != NULL && index < count) {
-			AvListNode<T> *cur = head;
-			for (uint32_t i = 0; i < index && cur != NULL; i++)
-				cur = cur->next;
+			T *valPtr = &at(index);
+			AvListNode<T> *cur = head->findNode(valPtr);
 			if (cur != NULL) {
-				AvListNode<T> *prevNode = cur->prev;
+				AvListNode<T> *prevNode = head->findPrev(cur);
 				AvListNode<T> *nextNode = cur->next;
 				if (cur == head) {
 					head = nextNode;
@@ -350,12 +376,9 @@ struct AvList {
 
 	T &at(uint32_t index) const
 	{
-		if (index >= count || head == NULL)
-			return sentinel->value;
-		AvListNode<T> *cur = head;
-		for (uint32_t i = 0; i < index && cur->next != NULL; i++)
-			cur = cur->next;
-		return cur->value;
+		if (index >= count)
+			return sentinel->getValueAt(0, 0);
+		return head->getValueAt(0, index);
 	}
 };
 
@@ -501,6 +524,7 @@ public:
 	int32_t isBufferFull();
 	void signalAbort();
 	void clearAbort();
+	bool isEmptyReady();
 };
 
 /* AvBaseClock (68 bytes) */
@@ -566,6 +590,7 @@ public:
 	void signalAbort();
 	void clearAbort();
 	int32_t isBufferFull();
+	bool isLow();
 };
 
 /* AvSourceFilter base class (virtual interface) */
@@ -636,7 +661,13 @@ public:
 	uint32_t codecFlags;
 	AvStreamDescriptor descriptor;
 
-	AvDecoder();
+	AvDecoder()
+	{
+		streamType = SCE_AVPLAYER_UNKNOWN;
+		decoderState = 0;
+		codecFlags = 0;
+		sceClibMemset(&descriptor, 0, sizeof(descriptor));
+	}
 	virtual ~AvDecoder();
 	virtual int32_t init(AvStreamDescriptor *desc, SceAvPlayerMemAllocator *alloc, int32_t debugLevel);
 	virtual int32_t decode(AvAccessUnit *au, AvDecodedFrame *outFrame, int32_t *gotOutput);
@@ -727,6 +758,7 @@ public:
 	int32_t addNewEvent(int32_t eventType, int64_t payload);
 	int32_t processEvent();
 	void decodeThread();
+	void decodeThreadEntry();
 	int32_t reset();
 	int32_t stop();
 	int32_t shutdown();
@@ -735,6 +767,11 @@ public:
 	int32_t getDiscardInformation(int64_t pts);
 	int32_t setDiscardTarget(uint64_t targetPts);
 	int32_t flushTillNextSyncSample();
+};
+
+struct AvSourceEntry {
+	int32_t sourceId;
+	char path[512];
 };
 
 /* AvCoreDemux (328 bytes) */
@@ -754,8 +791,9 @@ public:
 	int32_t sourceStatus;
 	int32_t eofReached;
 	int32_t loopEnabled;
+	int32_t streamCount;
 	AvList<int32_t> trackEnableList;
-	AvList<AvStreamDescriptor *> streamDescList;
+	AvList<char *> sourcePathList;
 
 	int32_t init(AvStateMachine *sm, AvController *ctrl, int32_t priority, int32_t dbgLevel);
 	int32_t checkSource(const char *path, SceAvPlayerFileReplacement *fileOps, int32_t isRetry);
@@ -773,6 +811,8 @@ public:
 	int32_t getSourceType();
 	int32_t discardAu(uint32_t trackIndex);
 	int32_t flushAllAUs();
+	int32_t getStreamCount();
+	void setLooping(uint8_t enable);
 };
 
 /* State machine callback type */
@@ -845,7 +885,9 @@ public:
 	SceAvPlayerFileReplacement fileOps;
 	AvDecoder *audioDecoder;
 	AvDecoder *videoDecoder;
-	char sourcePath[64];
+	AvSourceFilter *sourceFilter;
+	AvList<AvSourceEntry *> sourceList;
+	char defaultLanguage[4];
 	int32_t sourceId;
 	int32_t basePriority;
 	int32_t numOutputVideoBuffers;
@@ -858,7 +900,11 @@ public:
 	uint32_t audioAuBufSize;
 	uint32_t videoAuBufSize;
 
+	~AvController();
 	int32_t init(SceAvPlayerInitData *initData, void *playerInstance);
+	int32_t supplyReplacements(SceAvPlayerMemAllocator *alloc, SceAvPlayerEventReplacement *evt, int32_t dbgLevel, uint32_t priority, int32_t numVideoBufs, uint8_t autoStartFlag, const char *defaultLang);
+	int32_t initFilters();
+	int32_t setSourceFilter(AvSourceFilter *filter);
 	int32_t setDemuxVideoBufferSize(uint32_t size);
 	int32_t addSource(const char *path);
 	int32_t getStreamCount();
@@ -906,6 +952,9 @@ public:
 /* Top-level player handle (152 bytes) */
 struct SceAvPlayerInstance {
 	AvController *controller;
+	AvMp4SourceFilter *sourceFilter;
+	AvList<AvDecoder *> decoderList;
+	void *demuxHeapMem;
 	SceAvPlayerEventReplacement userEventCb;
 	SceAvPlayerMemAllocator userMemAlloc;
 	SceAvPlayerFileReplacement userFileOps;
@@ -917,6 +966,7 @@ struct SceAvPlayerInstance {
 	const char *defaultLanguage;
 	void *coreHeapMem;
 	SceUID apiMutex;
+	volatile uint32_t sourceAdded;
 	int32_t sourceCount;
 	int32_t activeFlag;
 };

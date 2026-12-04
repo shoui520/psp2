@@ -160,6 +160,7 @@ int32_t AvCoreDecoder::processEvent()
 void AvCoreDecoder::decodeThread()
 {
 	avLogDebug(debugLevel, "DecodeThread", 320, "Decode thread started");
+	decodeMode = 2;
 
 	while (stopFlag == 0) {
 		if (eventPendingFlag != 0 || eventQueue.count > 0) {
@@ -167,64 +168,123 @@ void AvCoreDecoder::decodeThread()
 			continue;
 		}
 
-		if (inputFifo == NULL || outputFifo == NULL || decoder == NULL) {
-			sceKernelDelayThread(5000);
+		if (stateMachine != NULL) {
+			uint8_t curState = *stateMachine->getStatePtr();
+			if (curState == AV_STATE_JUMP || curState == AV_STATE_TRICKMODE) {
+				sceKernelDelayThread(1000);
+				continue;
+			}
+		}
+
+		if (sceKernelLockMutex(lockMutex, 1, NULL) < 0)
+			avLogError(debugLevel, "DecodeThread", 359, "Decode Thread Mutex Lock Failed");
+
+		if (inputFifo == NULL) {
+			sceKernelUnlockMutex(lockMutex, 1);
+			break;
+		}
+
+		if (inputFifo->getCount() <= 0 || eventPendingFlag != 0) {
+			sceKernelDelayThread(30);
+			if (sceKernelUnlockMutex(lockMutex, 1) < 0)
+				avLogError(debugLevel, "DecodeThread", 468, "Decode Thread Mutex Lock Failed");
 			continue;
 		}
 
-		if (inputFifo->getCount() <= 0) {
-			sceKernelDelayThread(2000);
-			continue;
-		}
-
-		AvAccessUnit *au = inputFifo->peekAu();
-		if (au == NULL) {
-			sceKernelDelayThread(2000);
-			continue;
-		}
-
-		if (playbackMode != AV_PLAYMODE_NORMAL && au->isSyncSample == 0) {
-			inputFifo->popAndFreeAu(au);
-			avMspaceFree(au);
+		AvDecodedFrame *frame = (AvDecodedFrame *)avMspaceAlloc(1, sizeof(AvDecodedFrame));
+		if (frame == NULL) {
+			if (sceKernelUnlockMutex(lockMutex, 1) < 0)
+				avLogError(debugLevel, "DecodeThread", 369, "Decode Thread Mutex Lock Failed");
+			sceKernelDelayThread(100);
 			continue;
 		}
 
 		uint32_t bufIndex = 0xFFFFFFFFu;
-		uint8_t *outBuf = outputFifo->acquireBuffer(&bufIndex);
-		if (outBuf == NULL) {
-			sceKernelDelayThread(2000);
-			continue;
-		}
-
-		AvDecodedFrame *frame = (AvDecodedFrame *)avMspaceAlloc(8, sizeof(AvDecodedFrame));
-		if (frame == NULL) {
-			sceKernelDelayThread(2000);
-			continue;
-		}
-		frame->buffer = outBuf;
+		frame->buffer = outputFifo->acquireBuffer(&bufIndex);
 		frame->bufferIndex = bufIndex;
+		avAtomicStore32(&decodeMode, 1);
 
-		int32_t gotOutput = 0;
-		int32_t decRet = decoder->decode(au, frame, &gotOutput);
+		AvAccessUnit *au = inputFifo->peekAu();
+		if (stopFlag == 0 && eventPendingFlag == 0 && frame->buffer != NULL && au != NULL && au->buffer != NULL) {
+			int32_t framesOut = 999;
+			uint8_t consumed = 0;
 
-		inputFifo->popAndFreeAu(au);
-		avMspaceFree(au);
+			while (stopFlag == 0 && eventPendingFlag == 0 && framesOut > 1) {
+				int32_t gotOutput = 0;
+				if (au->isEof != 0) {
+					framesOut = decoder->flush(frame);
+					if (framesOut <= 0)
+						consumed = 1;
+					avLogDebug(debugLevel, "DecodeThread", 396,
+					           " Reached: %lld , Frames: %d ",
+					           (int64_t)(frame->pts / 90u), framesOut);
+				} else if (au->sampleFlags != 0) {
+					framesOut = decoder->flush(frame);
+					if (framesOut <= 0) {
+						consumed = 1;
+						framesOut = decoder->decode(au, frame, &gotOutput);
+					}
+					if (frame != NULL && frame->resetFlag != 0) {
+						avLogDebug(debugLevel, "DecodeThread", 408,
+						           " Reset(%d) Frame: input[%lld] output[%lld], %d, Id: %d",
+						           frame->resetFlag,
+						           (int64_t)(au->pts / 90u),
+						           (int64_t)(frame->pts / 90u),
+						           framesOut, (int32_t)frame->bufferIndex);
+					}
+				} else {
+					consumed = 1;
+					framesOut = decoder->decode(au, frame, &gotOutput);
+				}
 
-		if (decRet >= 0 && gotOutput != 0) {
-			if (getDiscardInformation((int64_t)frame->pts) == 0) {
-				if (stateMachine != NULL && *stateMachine->getStatePtr() == AV_STATE_JUMP_PAUSE)
-					frame->resetFlag = 2;
-				outputFifo->pushFrame(frame);
-			} else {
-				avMspaceFree(frame);
+				if (framesOut <= 0) {
+					avMspaceFree(frame);
+					frame = NULL;
+					if (framesOut < 0 && stateMachine != NULL)
+						stateMachine->postUserEvent(255, framesOut);
+				} else {
+					if (getDiscardInformation((int64_t)frame->pts) == 0) {
+						if (stateMachine != NULL && *stateMachine->getStatePtr() == AV_STATE_JUMP_PAUSE)
+							frame->resetFlag = 2;
+						outputFifo->pushFrame(frame);
+					} else {
+						avMspaceFree(frame);
+					}
+					frame = NULL;
+					if (framesOut > 1) {
+						frame = (AvDecodedFrame *)avMspaceAlloc(1, sizeof(AvDecodedFrame));
+						if (frame == NULL || eventPendingFlag == 1)
+							break;
+						bufIndex = 0xFFFFFFFFu;
+						frame->buffer = outputFifo->acquireBuffer(&bufIndex);
+						frame->bufferIndex = bufIndex;
+					}
+				}
 			}
+
+			if (frame != NULL)
+				avMspaceFree(frame);
+			if (stopFlag == 0 && eventPendingFlag == 0 && consumed != 0) {
+				inputFifo->popAndFreeAu(au);
+				avMspaceFree(au);
+			}
+			avAtomicStore32(&decodeMode, 0);
 		} else {
 			avMspaceFree(frame);
+			avAtomicStore32(&decodeMode, 0);
 		}
+
+		if (sceKernelUnlockMutex(lockMutex, 1) < 0)
+			avLogError(debugLevel, "DecodeThread", 468, "Decode Thread Mutex Lock Failed");
 	}
 
 	avLogDebug(debugLevel, "DecodeThread", 440, "Decode thread exiting");
 	SceThreadmgrCoredumpTime_sceKernelExitThread(0);
+}
+
+void AvCoreDecoder::decodeThreadEntry()
+{
+	decodeThread();
 }
 
 int32_t AvCoreDecoder::reset()

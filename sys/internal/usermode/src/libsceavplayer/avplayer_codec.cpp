@@ -1,14 +1,6 @@
 #include "avplayer_internal.h"
 
 /* Base AvDecoder out-of-line virtual definitions (single vtable TU) */
-AvDecoder::AvDecoder()
-{
-	streamType = SCE_AVPLAYER_UNKNOWN;
-	decoderState = 0;
-	codecFlags = 0;
-	sceClibMemset(&descriptor, 0, sizeof(descriptor));
-}
-
 AvDecoder::~AvDecoder()
 {
 }
