@@ -217,12 +217,16 @@ static int DsiRead(unsigned head, uint32_t packet, uint8_t *data, int size)
 	program[2] = SCE_DSI_PROGRAM_SHORT(packet);
 	program[3] = SCE_DSI_PROGRAM_END;
 	DsiRunCommand(regs, program, 4);
-	for (i = 0; i < size && !(regs->status & SCE_DSI_STATUS_RX_EMPTY); i += 4) {
-		word = regs->rxFifo;
-		data[i] = word;
-		data[i + 1] = word >> 8;
-		data[i + 2] = word >> 16;
-		data[i + 3] = word >> 24;
+	if (size > 0 && !(regs->status & SCE_DSI_STATUS_RX_EMPTY)) {
+		i = 0;
+		do {
+			word = regs->rxFifo;
+			data[i] = word;
+			data[i + 1] = word >> 8;
+			data[i + 2] = word >> 16;
+			data[i + 3] = word >> 24;
+			i += 4;
+		} while (i < size && !(regs->status & SCE_DSI_STATUS_RX_EMPTY));
 	}
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, intr);
 	return 0;

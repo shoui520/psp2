@@ -121,7 +121,7 @@ static __attribute__((noinline)) int PervasiveInit(void)
 		opt.attr = 2;
 		opt.paddr = s_pervasiveDevices[i].paddr;
 		ret = sceKernelAllocMemBlockForKernel(s_pervasiveDevices[i].name,
-			i == 5 ? 0x20100206 : 0x20100806,
+			i != 5 ? 0x20100806 : 0x20100206,
 			s_pervasiveDevices[i].size, &opt);
 		if (ret < 0) {
 			unsigned j;
