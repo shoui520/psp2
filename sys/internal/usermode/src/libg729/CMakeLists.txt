@@ -7,3 +7,8 @@ psp2_module(vs0_sys_external_libg729 KIND user COMPILER gcc48 SOURCES
 	g729_tables.c
 	g729_math.c
 )
+
+set_source_files_properties(g729_api.c PROPERTIES COMPILE_OPTIONS "-fno-tree-reassoc")
+set_source_files_properties(g729_bits.c g729_coder.c g729_decoder.c
+	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-fno-tree-reassoc;-fno-math-errno")
+set_source_files_properties(g729_math.c PROPERTIES COMPILE_OPTIONS "-fno-math-errno;-fno-tree-reassoc")

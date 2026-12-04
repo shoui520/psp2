@@ -76,6 +76,7 @@ def compile_options(argv):
     for x in argv:
         if (x.startswith('-f') and (x not in DEFAULT_F or undoes(x)) or
                 x.startswith(FPU_OPTIONS) and x not in DEFAULT_FPU or
+                x.startswith('--param=') or
                 x.startswith('-X') or x == '-Tp'):
             extra.append(x)
     return dict(defines=[x for x in argv if x.startswith('-D')],

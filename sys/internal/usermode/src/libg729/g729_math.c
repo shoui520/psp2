@@ -1,120 +1,293 @@
+/*
+ * SceLibG729: Sony single-precision VFP math routines (aapcs-vfp).
+ */
 #include "g729_internal.h"
 
-static const float kPi = 3.14159265358979323846f;
-static const float kHalfPi = 1.57079632679489661923f;
-static const float kTwoPi = 6.28318530717958647692f;
-static const float kInvLn10 = 0.43429448190325182765f;
-static const float kLn2 = 0.69314718055994530942f;
+#define G729_PI_F      3.14159274f
+#define G729_HALF_PI_F 1.57079637f
+#define G729_TWO_PI_F  6.28318548f
 
-float g729Fabsf(float value)
+typedef union G729FloatBits {
+	float f;
+	uint32_t u;
+} G729FloatBits;
+
+static inline uint32_t g729FloatToBits(float value)
 {
-	return (value < 0.0f) ? -value : value;
+	G729FloatBits bits = { .f = value };
+	return bits.u;
 }
 
-float g729Sqrtf(float value)
+static inline float g729BitsToFloat(uint32_t value)
 {
-	if (value <= 0.0f)
-		return 0.0f;
-	float guess = value;
-	union { float flt; uint32_t bits; } conv;
-	conv.flt = value;
-	conv.bits = (conv.bits >> 1) + 0x1FC00000U;
-	guess = conv.flt;
-	for (int i = 0; i < 4; i++)
-		guess = 0.5f * (guess + value / guess);
-	return guess;
+	G729FloatBits bits = { .u = value };
+	return bits.f;
 }
 
-float g729Floorf(float value)
+static inline float g729WithSign(float value, uint32_t sign)
 {
-	int32_t truncated = (int32_t)value;
-	if ((float)truncated > value)
-		truncated--;
-	return (float)truncated;
+	return g729BitsToFloat((sign & 0x80000000U) | (g729FloatToBits(value) & 0x7fffffffU));
 }
 
-float g729Cosf(float angle)
+static inline float g729ReduceTwoPi(float angle)
 {
-	float rad = g729Fabsf(angle);
-	if (rad > kTwoPi) {
-		int32_t turns = (int32_t)(rad / kTwoPi);
-		rad -= (float)turns * kTwoPi;
+	float turns;
+
+	if (angle > G729_TWO_PI_F) {
+		turns = angle / G729_TWO_PI_F;
+		if ((g729FloatToBits(turns) << 1) < 0x98000000U)
+			turns = (float)(int32_t)turns;
+		angle -= G729_TWO_PI_F * turns;
 	}
-	float sign = 1.0f;
-	if (rad > kPi)
-		rad = kTwoPi - rad;
-	if (rad > kHalfPi) {
-		rad = kPi - rad;
-		sign = -1.0f;
-	}
-	float sq = rad * rad;
-	float poly = 1.0f + sq * (-0.5f + sq * (0.041666668f + sq * (-0.0013888889f + sq * 0.000024801587f)));
-	return sign * poly;
+	return angle;
 }
 
-float g729Acosf(float value)
+static inline float g729AtanPoly(float t)
 {
-	if (value >= 1.0f)
+	float tSq = t * t;
+	float p = 0.2f + tSq * -0.14f;
+
+	p = tSq * p - 0.333333313f;
+	return t * (1.0f + tSq * p);
+}
+
+G729_VFP float g729AtanPositive(float x)
+{
+	float t;
+
+	if (x <= 0.2f)
+		return g729AtanPoly(x);
+	if (x < 0.65f) {
+		t = (x - 0.414213568f) / (1.0f + x * 0.414213568f);
+		return 0.392699093f + g729AtanPoly(t);
+	}
+	t = (x - 1.0f) / (x + 1.0f);
+	return 0.785398185f + g729AtanPoly(t);
+}
+
+G729_VFP float g729Sinf(float angle)
+{
+	uint32_t sign = g729FloatToBits(angle);
+	float a = g729ReduceTwoPi(__builtin_fabsf(angle));
+	float angleSq, value;
+
+	if (a > G729_PI_F) {
+		a -= G729_PI_F;
+		sign = -sign;
+	}
+	if (a > G729_HALF_PI_F)
+		a = G729_PI_F - a;
+	if (a <= 0.917345047f) {
+		angleSq = a * a;
+		value = 0.00833132491f + angleSq * -0.000194188775f;
+		value = angleSq * value - 0.166666389f;
+		value = a * (1.0f + angleSq * value);
+	} else {
+		a = G729_HALF_PI_F - a;
+		angleSq = a * a;
+		value = 0.0416631512f + angleSq * -0.00137198542f;
+		value = angleSq * value - 0.499999791f;
+		value = 1.0f + angleSq * value;
+	}
+	if (g729FloatToBits(value) == 0)
 		return 0.0f;
-	if (value <= -1.0f)
-		return kPi;
-	float neg = (value < 0.0f) ? 1.0f : 0.0f;
-	float absVal = g729Fabsf(value);
-	float poly = -0.0187293f;
-	poly = poly * absVal + 0.0742610f;
-	poly = poly * absVal - 0.2121144f;
-	poly = poly * absVal + 1.5707288f;
-	float res = poly * g729Sqrtf(1.0f - absVal);
-	if (neg > 0.0f)
-		res = kPi - res;
+	return g729WithSign(value, sign);
+}
+
+G729_VFP float g729Cosf(float angle)
+{
+	float a = g729ReduceTwoPi(__builtin_fabsf(angle));
+	float angleSq, value;
+	int32_t sign;
+
+	if (a > G729_PI_F) {
+		a -= G729_PI_F;
+		sign = -1;
+	} else {
+		sign = 1;
+	}
+	if (a > G729_HALF_PI_F) {
+		sign = -sign;
+		a = G729_PI_F - a;
+	}
+	if (a <= 0.653451264f) {
+		angleSq = a * a;
+		value = 0.0416631512f + angleSq * -0.00137198542f;
+		value = angleSq * value - 0.499999791f;
+		value = 1.0f + angleSq * value;
+	} else {
+		a = G729_HALF_PI_F - a;
+		angleSq = a * a;
+		value = 0.00833132491f + angleSq * -0.000194188775f;
+		value = angleSq * value - 0.166666389f;
+		value = a * (1.0f + angleSq * value);
+	}
+	if (g729FloatToBits(value) == 0)
+		return 0.0f;
+	return g729WithSign(value, (uint32_t)sign);
+}
+
+G729_VFP float g729Atanf(float x)
+{
+	uint32_t sign = g729FloatToBits(x);
+	float a = __builtin_fabsf(x);
+
+	if (g729FloatToBits(a) <= 0x3fd30000U)
+		return g729WithSign(g729AtanPositive(a), sign);
+	return g729WithSign(G729_HALF_PI_F - g729AtanPositive(1.0f / a), sign);
+}
+
+G729_VFP float g729Atan2f(float y, float x)
+{
+	float ay = __builtin_fabsf(y);
+	float ax = __builtin_fabsf(x);
+	float angle;
+
+	if (g729FloatToBits(ax) > g729FloatToBits(ay))
+		angle = g729AtanPositive(ay / ax);
+	else
+		angle = G729_HALF_PI_F - g729AtanPositive(ax / ay);
+	if ((int32_t)g729FloatToBits(x) < 0)
+		angle = G729_PI_F - angle;
+	return g729WithSign(angle, g729FloatToBits(y));
+}
+
+G729_VFP float g729Asinf(float x)
+{
+	return g729Atan2f(x, __builtin_sqrtf(1.0f - x * x));
+}
+
+G729_VFP float g729Acosf(float x)
+{
+	return g729Atan2f(__builtin_sqrtf(1.0f - x * x), x);
+}
+
+G729_VFP float g729Tanf(float angle)
+{
+	return g729Sinf(angle) / g729Cosf(angle);
+}
+
+__attribute__((noinline))
+G729_VFP float g729Logf(float x)
+{
+	int32_t bits = (int32_t)g729FloatToBits(x);
+
+	if (bits <= 0) {
+		bits = (bits | (bits >> 8)) | (int32_t)0xff000000U;
+		return g729BitsToFloat((uint32_t)bits | 0x800000U);
+	}
+	int32_t mant = bits & (int32_t)0x807fffffU;
+	int32_t num = mant - 0x800000;
+	int32_t den = mant;
+
+	if (mant <= 0x3504f3) {
+		num = mant;
+		den = mant - 0x800000;
+		bits -= 0x800000;
+	}
+	float z = (float)num / (float)(den + 0x1800000);
+	float zSq = z * z;
+	float poly = 0.6664773225784302f + zSq * 0.41397473216056824f;
+	poly = 2.000000476837158f + poly * zSq;
+	return (float)((bits >> 23) - 126) * 0.6931471824645996f + poly * z;
+}
+
+G729_VFP float g729Log2f(float x)
+{
+	int32_t bits = (int32_t)g729FloatToBits(x);
+
+	if (bits <= 0) {
+		bits = (bits | (bits >> 8)) | (int32_t)0xff000000U;
+		return g729BitsToFloat((uint32_t)bits | 0x800000U);
+	}
+	int32_t mant = bits & (int32_t)0x807fffffU;
+	int32_t num = mant - 0x800000;
+	int32_t den = mant;
+
+	if (mant <= 0x3504f3) {
+		num = mant;
+		den = mant - 0x800000;
+		bits -= 0x800000;
+	}
+	float z = (float)num / (float)(den + 0x1800000);
+	float zSq = z * z;
+	float poly = 0.9615235328674316f + zSq * 0.5972392559051514f;
+	poly = 2.8853907585144043f + poly * zSq;
+	return (float)((bits >> 23) - 126) + poly * z;
+}
+
+G729_VFP float g729Log10f(float x)
+{
+	int32_t bits = (int32_t)g729FloatToBits(x);
+
+	if (bits <= 0) {
+		bits = (bits | (bits >> 8)) | (int32_t)0xff000000U;
+		return g729BitsToFloat((uint32_t)bits | 0x800000U);
+	}
+	int32_t mant = bits & (int32_t)0x807fffffU;
+	int32_t num = mant - 0x800000;
+	int32_t den = mant;
+
+	if (mant <= 0x3504f3) {
+		num = mant;
+		den = mant - 0x800000;
+		bits -= 0x800000;
+	}
+	float z = (float)num / (float)(den + 0x1800000);
+	float zSq = z * z;
+	float poly = 0.2894474267959595f + zSq * 0.17978693544864655f;
+	poly = 0.8685891628265381f + poly * zSq;
+	return (float)((bits >> 23) - 126) * 0.3010299801826477f + poly * z;
+}
+
+G729_VFP float g729Expf(float x)
+{
+	float scaled = x * 1.4426950216293335f;
+	float rounded = scaled + 12583039.0f;
+	uint32_t expBits = g729FloatToBits(rounded) << 23;
+	float frac = scaled - (rounded - 12583039.0f);
+	float p = frac + 8.660933494567871f;
+	float q = frac - 8.660933494567871f;
+	float r = (24.94892692565918f + p * p) / (24.94892692565918f + q * q);
+
+	if ((g729FloatToBits(x) << 1) <= 0x85601e67U)
+		return (r * r) * g729BitsToFloat(expBits);
+	if (x != x)
+		return r;
+	return ((int32_t)g729FloatToBits(x) >= 0) ? g729BitsToFloat(0x7f800000U) : g729BitsToFloat(0U);
+}
+
+G729_VFP float g729Exp2f(float x)
+{
+	if (x == 0.0f)
+		return 1.0f;
+	return g729Expf(x * g729Logf(2.0f));
+}
+
+G729_VFP float g729Exp10f(float x)
+{
+	if (x == 0.0f)
+		return 1.0f;
+	return g729Expf(x * g729Logf(10.0f));
+}
+
+G729_VFP float g729Powf(float base, float exponent)
+{
+	float res;
+
+	if (exponent == 0.0f)
+		return 1.0f;
+	if (base == 0.0f)
+		return 0.0f;
+	res = __builtin_fabsf(base);
+	if (res != 1.0f)
+		res = g729Expf(exponent * g729Logf(res));
+	if (base < 0.0f) {
+		int32_t iexp = (int32_t)exponent;
+		if (exponent != (float)iexp)
+			return g729BitsToFloat(0xff80ffffU);
+		if ((iexp & 1) != 0)
+			res = -res;
+	}
 	return res;
-}
-
-static float g729Lnf(float value)
-{
-	if (value <= 0.0f)
-		return -80.0f;
-	union { float flt; uint32_t bits; } conv;
-	conv.flt = value;
-	int32_t exp = (int32_t)((conv.bits >> 23) & 0xFFU) - 127;
-	conv.bits = (conv.bits & 0x007FFFFFU) | 0x3F800000U;
-	float mant = conv.flt;
-	float ratio = (mant - 1.0f) / (mant + 1.0f);
-	float ratioSq = ratio * ratio;
-	float series = ratio * (2.0f + ratioSq * (0.66666667f + ratioSq * (0.4f + ratioSq * 0.28571429f)));
-	return series + (float)exp * kLn2;
-}
-
-float g729Log10f(float value)
-{
-	return g729Lnf(value) * kInvLn10;
-}
-
-static float g729Expf(float value)
-{
-	if (value > 88.0f)
-		value = 88.0f;
-	if (value < -88.0f)
-		return 0.0f;
-	float scaled = value / kLn2;
-	int32_t intPart = (int32_t)g729Floorf(scaled);
-	float frac = value - (float)intPart * kLn2;
-	float poly = 1.0f + frac * (1.0f + frac * (0.5f + frac * (0.16666667f + frac * 0.041666668f)));
-	union { float flt; uint32_t bits; } conv;
-	conv.bits = (uint32_t)(intPart + 127) << 23;
-	return poly * conv.flt;
-}
-
-float g729Powf(float base, float exponent)
-{
-	if (base <= 0.0f)
-		return 0.0f;
-	return g729Expf(exponent * g729Lnf(base));
-}
-
-uint16_t g729PrngNext(uint32_t *seed)
-{
-	uint32_t next = (*seed) * 31821U + 13849U;
-	*seed = next & 0xFFFFU;
-	return (uint16_t)(*seed);
 }

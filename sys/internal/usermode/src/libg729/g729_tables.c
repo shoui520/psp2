@@ -126,3 +126,9 @@ const int32_t g_g729BitsNo64k[11] = { 1, 7, 5, 5, 8, 0, 9, 2, 6, 4, 9 };
 const int32_t g_g729BitsNo118kFwd[14] = { 2, 1, 7, 5, 5, 8, 1, 7, 7, 7, 7, 7, 7, 7 };
 const int32_t g_g729BitsNo118kBwd[12] = { 2, 8, 1, 13, 13, 13, 7, 5, 13, 13, 13, 7 };
 const int32_t g_g729BitsNoSid[4] = { 1, 5, 4, 5 };
+
+/* High-pass pre-process (140 Hz) and post-process (100 Hz) 2nd-order IIR filter coefficients */
+const float g_g729PostProcA[3] = { 1.0f, 1.9330735f, -0.935892f };
+const float g_g729PostProcB[3] = { 0.9398058f, -1.8795834f, 0.9398058f };
+const float g_g729PreProcA[3] = { 1.0f, 1.9059465f, -0.9114024f };
+const float g_g729PreProcB[3] = { 0.92727435f, -1.8544941f, 0.92727435f };

@@ -198,36 +198,6 @@ void g729WeightAz(const float *lpc, float gamma, int32_t order, float *weighted)
 	}
 }
 
-void g729Residu(const float *lpc, const float *input, float *residual, int32_t length, int32_t order)
-{
-	for (int i = 0; i < length; i++) {
-		float sum = input[i];
-		for (int j = 1; j <= order; j++)
-			sum += lpc[j] * input[i - j];
-		residual[i] = sum;
-	}
-}
-
-void g729SynFilt(const float *lpc, const float *exc, float *synth, int32_t length, float *mem, int32_t update, int32_t order)
-{
-	float work[G729_LPC_ORDER_BWD + G729_SUBFRAME_LEN];
-	for (int i = 0; i < order; i++)
-		work[i] = mem[i];
-
-	for (int i = 0; i < length; i++) {
-		float sum = exc[i];
-		for (int j = 1; j <= order; j++)
-			sum -= lpc[j] * work[order + i - j];
-		work[order + i] = sum;
-		synth[i] = sum;
-	}
-
-	if (update != 0) {
-		for (int i = 0; i < order; i++)
-			mem[i] = work[length + i];
-	}
-}
-
 void g729Convolve(const float *vecA, const float *vecB, float *out, int32_t length)
 {
 	for (int n = 0; n < length; n++) {
@@ -305,36 +275,6 @@ void g729QuaLsp(const float *lsp, float *lspQ, int32_t *indices, float freqPrev[
 	for (int i = 0; i < G729_LPC_ORDER; i++)
 		freqPrev[0][i] = residual[i];
 
-	g729LsfLsp(lsfQ, lspQ, G729_LPC_ORDER);
-}
-
-void g729DecLsp(const int32_t *indices, float *lspQ, int32_t bfi, float freqPrev[G729_MA_NP][G729_LPC_ORDER])
-{
-	float lsfQ[G729_LPC_ORDER];
-	int32_t mode = indices[0] & 1;
-
-	if (bfi != 0) {
-		for (int i = 0; i < G729_LPC_ORDER; i++) {
-			float pred = 0.0f;
-			for (int k = 0; k < G729_MA_NP; k++)
-				pred += g_g729MaPred[mode][k][i] * freqPrev[k][i];
-			lsfQ[i] = pred;
-		}
-	} else {
-		for (int i = 0; i < G729_LPC_ORDER; i++) {
-			float baseFreq = (float)(i + 1) * 0.28559933f;
-			float pred = 0.0f;
-			for (int k = 0; k < G729_MA_NP; k++)
-				pred += g_g729MaPred[mode][k][i] * freqPrev[k][i];
-			float delta = (baseFreq - pred) * 0.25f;
-			lsfQ[i] = pred + delta;
-			for (int k = G729_MA_NP - 1; k > 0; k--)
-				freqPrev[k][i] = freqPrev[k - 1][i];
-			freqPrev[0][i] = delta;
-		}
-	}
-
-	g729LspStability(lsfQ);
 	g729LsfLsp(lsfQ, lspQ, G729_LPC_ORDER);
 }
 

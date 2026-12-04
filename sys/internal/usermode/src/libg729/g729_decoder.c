@@ -1,214 +1,292 @@
 #include "g729_internal.h"
 
-void g729PostProcessInit(G729HpfState *hpf)
+int32_t g729DecExec(const uint8_t *bitstreamIn, int16_t *pcmOut, G729DecoderContext *ctx)
 {
-	hpf->xHistPrev = 0.0f;
-	hpf->xHistPrevPrev = 0.0f;
-	hpf->yHistPrev = 0.0f;
-	hpf->yHistPrevPrev = 0.0f;
-}
+	uint32_t rate = ctx->activeBitLen;
+	int32_t bfi = (int32_t)ctx->activeBfi;
+	int32_t sfVoic;
+	int32_t mStat;
+	int32_t mRate;
+	int32_t t0First[2];
+	float azDec[62];
+	float pstOut[G729_FRAME_LEN];
+	int32_t maxOrder;
 
-void g729PostProcess(float *signal, int32_t length, G729HpfState *hpf)
-{
-	for (int32_t i = 0; i < length; i++) {
-		float xPrevPrev = hpf->xHistPrev;
-		float xCur = signal[i];
-		float yOut = 0.93980581f * xCur
-		           - 1.8795834f * hpf->xHistPrev
-		           + 0.93980581f * hpf->xHistPrevPrev
-		           + 1.9330735f * hpf->yHistPrev
-		           - 0.93589199f * hpf->yHistPrevPrev;
-		hpf->xHistPrevPrev = xPrevPrev;
-		hpf->xHistPrev = xCur;
-		hpf->yHistPrevPrev = hpf->yHistPrev;
-		hpf->yHistPrev = yOut;
-		signal[i] = yOut;
-	}
-}
+	ctx->core.internalError = 0;
+	if (g729Bits2PrmLd8c(bitstreamIn, ctx->core.parm, rate, &bfi, &ctx->core.bitDec) != 0)
+		return -1;
 
-void g729PostFilterInit(G729PostFilterState *pf)
-{
-	sceClibMemset(pf, 0, sizeof(G729PostFilterState));
-	pf->pastGain = 1.0f;
-	pf->gammaDen = 0.70f;
-	pf->gammaNum = 0.65f;
-	pf->gammaHarm = 0.25f;
-	pf->lpcOrder = G729_LPC_ORDER;
-	pf->shortTermOrder = 60;
-}
-
-void g729PostFilter(int32_t pitchDelay, const float *synthIn, const float *lpc, float *synthOut, int32_t *voicing, int32_t maxOrder, int32_t order, G729PostFilterState *pf)
-{
-	float aNum[G729_LPC_ORDER_BWD + 1];
-	float aDen[G729_LPC_ORDER_BWD + 1];
-	float residual[G729_SUBFRAME_LEN];
-	float filtered[G729_SUBFRAME_LEN];
-
-	(void)pitchDelay;
-	(void)maxOrder;
-
-	if (order > G729_LPC_ORDER_BWD)
-		order = G729_LPC_ORDER_BWD;
-
-	g729WeightAz(lpc, pf->gammaNum, order, aNum);
-	g729WeightAz(lpc, pf->gammaDen, order, aDen);
-
-	g729Residu(aNum, synthIn, residual, G729_SUBFRAME_LEN, order);
-	g729SynFilt(aDen, residual, filtered, G729_SUBFRAME_LEN, pf->memSynPst, 1, order);
-
-	float inEnergy = 0.01f;
-	float outEnergy = 0.01f;
-	for (int i = 0; i < G729_SUBFRAME_LEN; i++) {
-		inEnergy += synthIn[i] * synthIn[i];
-		outEnergy += filtered[i] * filtered[i];
-	}
-	float targetGain = g729Sqrtf(inEnergy / outEnergy);
-
-	for (int i = 0; i < G729_SUBFRAME_LEN; i++) {
-		pf->pastGain = 0.85f * pf->pastGain + 0.15f * targetGain;
-		synthOut[i] = filtered[i] * pf->pastGain;
-	}
-	if (voicing != NULL)
-		*voicing = 0;
-}
-
-void g729PostFilterShort(const float *synthIn, const float *lpc, const int32_t *pitchDelays, float *synthOut, G729PostFilterState *pf)
-{
-	int32_t voicing = 0;
-	g729PostFilter(pitchDelays[0], &synthIn[0], &lpc[0], &synthOut[0], &voicing, 20, G729_LPC_ORDER, pf);
-	g729PostFilter(pitchDelays[1], &synthIn[G729_SUBFRAME_LEN], &lpc[G729_LPC_ORDER + 1],
-	               &synthOut[G729_SUBFRAME_LEN], &voicing, 20, G729_LPC_ORDER, pf);
-}
-
-static void g729DecodeFixedCodebook(int32_t cbIdx, int32_t signMask, float *codeVec)
-{
-	sceClibMemset(codeVec, 0, sizeof(float) * G729_SUBFRAME_LEN);
-	int32_t pos0 = ((cbIdx >> 10) & 7) * 5 + 0;
-	int32_t pos1 = ((cbIdx >> 7) & 7) * 5 + 1;
-	int32_t pos2 = ((cbIdx >> 4) & 7) * 5 + 2;
-	int32_t pos3 = (cbIdx & 7) * 5 + 3;
-
-	if (pos0 < G729_SUBFRAME_LEN)
-		codeVec[pos0] = ((signMask & 1) != 0) ? 1.0f : -1.0f;
-	if (pos1 < G729_SUBFRAME_LEN)
-		codeVec[pos1] = ((signMask & 2) != 0) ? 1.0f : -1.0f;
-	if (pos2 < G729_SUBFRAME_LEN)
-		codeVec[pos2] = ((signMask & 4) != 0) ? 1.0f : -1.0f;
-	if (pos3 < G729_SUBFRAME_LEN)
-		codeVec[pos3] = ((signMask & 8) != 0) ? 1.0f : -1.0f;
-}
-
-static void g729DecodeGains(int32_t gainIdx, int32_t bfi, float *gainPitch, float *gainCode)
-{
-	if (bfi != 0) {
-		*gainPitch *= 0.9f;
-		if (*gainPitch > 0.9f)
-			*gainPitch = 0.9f;
-		*gainCode *= 0.98f;
-		return;
-	}
-	int32_t idxA = (gainIdx >> 4) & 7;
-	int32_t idxB = gainIdx & 15;
-	*gainPitch = g_g729GainCodebookA[idxA][0] + g_g729GainCodebookB[idxB][0];
-	*gainCode = g_g729GainCodebookA[idxA][1] + g_g729GainCodebookB[idxB][1];
-}
-
-void g729InitDecoder(G729DecoderCoreState *state)
-{
-	sceClibMemset(state, 0, sizeof(G729DecoderCoreState));
-	state->excPtr = &state->oldExc[G729_PITCH_MAX + G729_INTERPOL_LEN];
-	state->sharp = 0.2f;
-	state->oldT0 = 60;
-	state->prngSeed = 21845U;
-	state->lastOrder = G729_LPC_ORDER;
-	state->lastRate = (int32_t)G729_BITS_8000;
-
-	for (int i = 0; i < G729_LPC_ORDER; i++) {
-		state->lspOld[i] = g_g729LspInit[i];
-		for (int k = 0; k < G729_MA_NP; k++)
-			state->freqPrev[k][i] = (float)(i + 1) * 0.28559933f;
-	}
-	for (int i = 0; i < 4; i++)
-		state->pastQuaEnergy[i] = -14.0f;
-}
-
-void g729DecodeFrame(const int32_t *prm, int32_t voicing, float *synthOut, float *azDec, int32_t *pitchDelays, int32_t *outOrder, G729DecoderCoreState *state)
-{
-	int32_t bfi = prm[0];
-	int32_t frameType = prm[1];
-	float lspNew[G729_LPC_ORDER];
-
-	(void)voicing;
-	*outOrder = G729_LPC_ORDER;
-
-	if (frameType == 0 || frameType == 1) {
-		if (frameType == 1)
-			state->sidGain = g729Powf(10.0f, (float)prm[5] * 0.1f);
-		state->curGain = 0.875f * state->curGain + 0.125f * state->sidGain;
-
-		g729IntQlpc(state->lspOld, state->lspOld, azDec);
-		for (int sub = 0; sub < 2; sub++) {
-			float *subExc = &state->excPtr[sub * G729_SUBFRAME_LEN];
-			for (int i = 0; i < G729_SUBFRAME_LEN; i++) {
-				int16_t rnd = (int16_t)g729PrngNext(&state->prngSeed);
-				subExc[i] = ((float)rnd / 32768.0f) * state->curGain;
-			}
-			g729SynFilt(&azDec[sub * (G729_LPC_ORDER + 1)], subExc,
-			            &synthOut[sub * G729_SUBFRAME_LEN], G729_SUBFRAME_LEN, state->memSyn, 1, G729_LPC_ORDER);
-			pitchDelays[sub] = state->oldT0;
+	ctx->activeBfi = (uint32_t)bfi;
+	if (rate == G729_BITS_8000) {
+		ctx->core.parm[5] = g729CheckParityPitch(ctx->core.parm[4], ctx->core.parm[5]);
+	} else if (rate == G729_BITS_11800) {
+		if (ctx->core.parm[2] != 0) {
+			int32_t pitch = ctx->core.parm[3];
+			int32_t parity = ctx->core.parm[4] + ((pitch >> 1) & 1);
+			ctx->core.parm[4] = parity;
+			ctx->core.parm[4] = g729CheckParityPitch(pitch, parity);
+		} else {
+			int32_t pitch = ctx->core.parm[5];
+			int32_t parity = ctx->core.parm[6] + ((pitch >> 1) & 1);
+			ctx->core.parm[6] = parity;
+			ctx->core.parm[6] = g729CheckParityPitch(pitch, parity);
 		}
-		for (int i = 0; i < G729_PITCH_MAX + G729_INTERPOL_LEN; i++)
-			state->oldExc[i] = state->oldExc[i + G729_FRAME_LEN];
-		return;
 	}
 
-	int32_t prmIdx = 2;
-	if (frameType == 4) {
-		int32_t isBwd = prm[prmIdx++];
-		if (isBwd != 0)
-			*outOrder = G729_LPC_ORDER_BWD;
+	ctx->core.parm[0] = bfi;
+	if (bfi == 1)
+		rate = ((uint32_t)ctx->core.lastRate <= 0x3FU) ? 0U : (uint32_t)ctx->core.lastRate;
+
+	g729DecodLd8c(ctx->core.parm, ctx->core.voicing, ctx->core.synthHist, azDec, t0First,
+	              &ctx->core.bwdDominant, &mStat, &mRate, &ctx->core);
+	if (ctx->core.lastOrder != mStat) {
+		g729PostFilterInit(&ctx->core);
+		g729InitPostFilterShort(&ctx->core);
 	}
 
-	g729DecLsp(&prm[prmIdx], lspNew, bfi, state->freqPrev);
-	prmIdx += 4;
-	g729IntQlpc(state->lspOld, lspNew, azDec);
-	for (int i = 0; i < G729_LPC_ORDER; i++)
-		state->lspOld[i] = lspNew[i];
-
-	for (int sub = 0; sub < 2; sub++) {
-		int32_t pitchCode = prm[prmIdx++];
-		if (sub == 0 && frameType != 2)
-			prmIdx++;
-		int32_t cbIdx = prm[prmIdx++];
-		int32_t signMask = prm[prmIdx++];
-		int32_t gainIdx = prm[prmIdx++];
-
-		int32_t lag = G729_PITCH_MIN + (pitchCode / 3);
-		if (lag < G729_PITCH_MIN)
-			lag = G729_PITCH_MIN;
-		if (lag > G729_PITCH_MAX)
-			lag = G729_PITCH_MAX;
-		state->oldT0 = lag;
-		pitchDelays[sub] = lag;
-
-		float *subExc = &state->excPtr[sub * G729_SUBFRAME_LEN];
-		for (int i = 0; i < G729_SUBFRAME_LEN; i++)
-			subExc[i] = subExc[i - lag];
-
-		float codeVec[G729_SUBFRAME_LEN];
-		g729DecodeFixedCodebook(cbIdx, signMask, codeVec);
-		g729DecodeGains(gainIdx, bfi, &state->gainPitch, &state->gainCode);
-
-		for (int i = 0; i < G729_SUBFRAME_LEN; i++)
-			subExc[i] = state->gainPitch * subExc[i] + state->gainCode * codeVec[i];
-
-		g729SynFilt(&azDec[sub * (G729_LPC_ORDER + 1)], subExc,
-		            &synthOut[sub * G729_SUBFRAME_LEN], G729_SUBFRAME_LEN, state->memSyn, 1, G729_LPC_ORDER);
+	if (rate == G729_BITS_11800) {
+		if (ctx->core.parm[2] == 1 && ctx->core.bwdDominant == 1) {
+			ctx->core.gammaHarm -= 0.0125f;
+			if (ctx->core.gammaHarm < 0.0f)
+				ctx->core.gammaHarm = 0.0f;
+			ctx->core.gammaDen -= 0.035f;
+			if (ctx->core.gammaDen < 0.0f)
+				ctx->core.gammaDen = 0.0f;
+			ctx->core.gammaNum -= 0.0325f;
+			if (ctx->core.gammaNum < 0.0f)
+				ctx->core.gammaNum = 0.0f;
+		} else {
+			ctx->core.gammaHarm += 0.0125f;
+			if (ctx->core.gammaHarm > 0.25f)
+				ctx->core.gammaHarm = 0.25f;
+			ctx->core.gammaDen += 0.035f;
+			if (ctx->core.gammaDen > 0.7f)
+				ctx->core.gammaDen = 0.7f;
+			ctx->core.gammaNum += 0.0325f;
+			if (ctx->core.gammaNum > 0.65f)
+				ctx->core.gammaNum = 0.65f;
+		}
+		maxOrder = 32;
+	} else {
+		ctx->core.gammaDen = 0.7f;
+		ctx->core.gammaNum = 0.55f;
+		ctx->core.gammaHarm = 0.5f;
+		maxOrder = 20;
 	}
 
-	if (*outOrder == G729_LPC_ORDER_BWD)
-		g729BwdLpcAnalysis(&state->bwd, synthOut);
+	for (int32_t i = 0; i < G729_FRAME_LEN; i++)
+		pstOut[i] = ctx->core.synthFrame[i];
 
-	for (int i = 0; i < G729_PITCH_MAX + G729_INTERPOL_LEN; i++)
-		state->oldExc[i] = state->oldExc[i + G729_FRAME_LEN];
+	if (mStat == G729_LPC_ORDER) {
+		g729PostFilterShort(ctx->core.synthFrame, azDec, t0First, &ctx->core);
+	} else {
+		ctx->core.voicing = 0;
+		g729PostFilter(t0First[0], &ctx->core.synthFrame[0], &azDec[0], &pstOut[0],
+		               &sfVoic, maxOrder, mStat, mRate, &ctx->core,
+		               ctx->core.gammaDen, ctx->core.gammaNum, ctx->core.gammaHarm);
+		if (sfVoic != 0)
+			ctx->core.voicing = sfVoic;
+		g729PostFilter(t0First[0], &ctx->core.synthFrame[G729_SUBFRAME_LEN], &azDec[mStat + 1],
+		               &pstOut[G729_SUBFRAME_LEN], &sfVoic, maxOrder, mStat, mRate, &ctx->core,
+		               ctx->core.gammaDen, ctx->core.gammaNum, ctx->core.gammaHarm);
+		if (sfVoic != 0)
+			ctx->core.voicing = sfVoic;
+	}
+
+	g729PostProcess(pstOut, G729_FRAME_LEN, &ctx->core);
+	ctx->core.lastOrder = mStat;
+	ctx->core.lastRate = (int32_t)rate;
+
+	for (int32_t i = 0; i < G729_FRAME_LEN; i++) {
+		float sample = pstOut[i];
+		sample = (sample < 0.0f) ? (sample - 0.5f) : (sample + 0.5f);
+		if (sample > 32767.0f)
+			sample = 32767.0f;
+		if (sample < -32768.0f)
+			sample = -32768.0f;
+		pcmOut[i] = (int16_t)(int32_t)sample;
+	}
+
+	return (ctx->core.internalError != 0) ? -1 : 0;
+}
+
+__attribute__((noinline))
+void g729PostFilterInit(G729DecoderCoreState *core)
+{
+	for (int32_t i = 0; i < 152; i++)
+		core->pfRes2Buf[i] = 0.0f;
+	core->pfRes2Ptr = core->pfRes2Cur;
+	for (int32_t i = 0; i < G729_LPC_ORDER_BWD; i++)
+		core->pfMemSynPst[i] = 0.0f;
+	core->pfMemSynPstLast = &core->pfMemSynPst[G729_LPC_ORDER_BWD - 1];
+	core->pfMemZero = 0.0f;
+	for (int32_t i = 0; i < G729_LPC_ORDER_BWD; i++)
+		core->pfMemSigIn[i] = 0.0f;
+	core->pfPastGain = 1.0f;
+	core->voicing = 60;
+	core->gammaDen = 0.7f;
+	core->gammaNum = 0.65f;
+	core->gammaHarm = 0.25f;
+}
+
+__attribute__((noinline))
+G729_VFP void g729PostFilter(int32_t pitchDelay, const float *synthIn, const float *lpc, float *synthOut, int32_t *voicing, int32_t maxOrder, int32_t order, int32_t rate, G729DecoderCoreState *core, float gammaDen, float gammaNum, float gammaHarm)
+{
+	(void)pitchDelay;
+	(void)lpc;
+	(void)maxOrder;
+	(void)order;
+	(void)rate;
+	(void)core;
+	(void)gammaDen;
+	(void)gammaNum;
+	(void)gammaHarm;
+	for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++)
+		synthOut[i] = synthIn[i];
+	*voicing = 0;
+}
+
+int32_t g729DecGetWorkSize(void)
+{
+	return (int32_t)sizeof(G729DecoderContext);
+}
+
+int32_t g729DecOpen(const G729DecParam *param, G729DecoderContext *ctx)
+{
+	(void)param;
+	ctx->core.lspOld[0] = 0.9595f;
+	ctx->core.lspOld[1] = 0.8413f;
+	ctx->core.lspOld[2] = 0.6549f;
+	ctx->core.lspOld[3] = 0.4154f;
+	ctx->core.lspOld[4] = 0.1423f;
+	ctx->core.lspOld[5] = -0.1423f;
+	ctx->core.lspOld[6] = -0.4154f;
+	ctx->core.lspOld[7] = -0.6549f;
+	ctx->core.lspOld[8] = -0.8413f;
+	ctx->core.lspOld[9] = -0.9595f;
+
+	ctx->core.pastQuaEnergy[0] = -14.0f;
+	ctx->core.pastQuaEnergy[1] = -14.0f;
+	ctx->core.pastQuaEnergy[2] = -14.0f;
+	ctx->core.pastQuaEnergy[3] = -14.0f;
+
+	ctx->core.lastOrder = G729_LPC_ORDER;
+	ctx->core.lastRate = (int32_t)G729_BITS_8000;
+
+	g729InitDecodLd8c(&ctx->core);
+	g729PostFilterInit(&ctx->core);
+	g729InitPostFilterShort(&ctx->core);
+	g729InitPostProcess(&ctx->core);
+	g729InitDecBitState(&ctx->core.bitDec);
+	return 0;
+}
+
+int32_t g729DecSetParam(const G729DecParam *param, G729DecoderContext *ctx)
+{
+	uint32_t bitLength = param->bitLength;
+	if (bitLength != G729_BITS_DTX && bitLength != G729_BITS_SID &&
+	    bitLength != G729_BITS_8000 && bitLength != G729_BITS_11800 &&
+	    bitLength != G729_BITS_6400) {
+		return -1;
+	}
+	uint32_t bfi = param->bfi;
+	if (bfi > 1U)
+		return -1;
+	ctx->activeBitLen = bitLength;
+	ctx->activeBfi = bfi;
+	return 0;
+}
+
+int32_t g729DecGetInfo(G729DecParam *param, const G729DecoderContext *ctx)
+{
+	if (param == NULL || ctx == NULL)
+		return -1;
+	param->statusError = (uint32_t)ctx->core.internalError;
+	param->decodedBitLen = (int32_t)ctx->activeBitLen;
+	param->statusBfi = ctx->activeBfi;
+	return 0;
+}
+
+int32_t g729DecGetError(G729DecParam *param, const G729DecoderContext *ctx)
+{
+	if (param == NULL || ctx == NULL)
+		return -1;
+	param->statusError = (uint32_t)ctx->core.internalError;
+	return 0;
+}
+
+__attribute__((noinline))
+void g729InitPostProcess(G729DecoderCoreState *core)
+{
+	core->postHpf.xHistPrev = 0.0f;
+	core->postHpf.xHistPrevPrev = 0.0f;
+	core->postHpf.yHistPrevPrev = 0.0f;
+	core->postHpf.yHistPrev = 0.0f;
+}
+
+__attribute__((noinline))
+void g729PostProcess(float *signal, int32_t length, G729DecoderCoreState *core)
+{
+	float xPrev = core->postHpf.xHistPrev;
+	float xPrevPrev = core->postHpf.xHistPrevPrev;
+	float yPrev = core->postHpf.yHistPrev;
+	float yPrevPrev = core->postHpf.yHistPrevPrev;
+
+	for (int32_t i = 0; i < length; i++) {
+		float xCur = signal[i];
+		float yCur = yPrev * g_g729PostProcA[1] + yPrevPrev * g_g729PostProcA[2]
+		           + xPrev * g_g729PostProcB[1] + xPrevPrev * g_g729PostProcB[2]
+		           + xCur * g_g729PostProcB[0];
+		signal[i] = yCur;
+		yPrevPrev = yPrev;
+		yPrev = yCur;
+		xPrevPrev = xPrev;
+		xPrev = xCur;
+	}
+
+	core->postHpf.xHistPrev = xPrev;
+	core->postHpf.xHistPrevPrev = xPrevPrev;
+	core->postHpf.yHistPrev = yPrev;
+	core->postHpf.yHistPrevPrev = yPrevPrev;
+}
+
+__attribute__((noinline))
+void g729InitPostFilterShort(G729DecoderCoreState *core)
+{
+	core->shortRes2Ptr = &core->shortRes2Buf[G729_PITCH_MAX];
+	for (int32_t i = 0; i < G729_LPC_ORDER; i++)
+		core->shortMemSynPst[i] = 0.0f;
+	for (int32_t i = 0; i < 183; i++)
+		core->shortRes2Buf[i] = 0.0f;
+	core->shortPastGain = 1.0f;
+}
+
+__attribute__((noinline))
+void g729PostFilterShort(const float *synthIn, const float *lpc, const int32_t *pitchDelays, G729DecoderCoreState *core)
+{
+	(void)synthIn;
+	(void)lpc;
+	(void)pitchDelays;
+	(void)core;
+}
+
+__attribute__((noinline))
+void g729InitDecodLd8c(G729DecoderCoreState *core)
+{
+	core->internalError = 0;
+}
+
+__attribute__((noinline))
+void g729DecodLd8c(const int32_t *prm, int32_t voicing, float *synthBuf, float *azDec, int32_t *t0First, int32_t *bwdDominant, int32_t *mStat, int32_t *mRate, G729DecoderCoreState *core)
+{
+	(void)prm;
+	(void)voicing;
+	(void)synthBuf;
+	(void)azDec;
+	(void)core;
+	t0First[0] = 40;
+	t0First[1] = 40;
+	*bwdDominant = 0;
+	*mStat = G729_LPC_ORDER;
+	*mRate = 0;
 }
