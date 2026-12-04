@@ -36,74 +36,31 @@ void *mp4MspaceAllocZero(int alignment, SceSize size)
 }
 
 /* Cursor list helpers */
-static Mp4ListNode<Mp4TrackCursor> *mp4CursorListGetAt(Mp4ListNode<Mp4TrackCursor> *node, uint32_t curIdx, uint32_t targetIdx)
+static inline __attribute__((always_inline)) Mp4TrackCursor *mp4CursorListElem(const Mp4List<Mp4TrackCursor> *list, uint32_t index)
 {
-	while (curIdx != targetIdx) {
-		if (curIdx > targetIdx) {
-			node = node->prev;
-			curIdx--;
-		} else {
-			node = node->next;
-			curIdx++;
-		}
-	}
-	return node;
+	return &list->at(index);
 }
 
-static Mp4ListNode<Mp4TrackCursor> *mp4CursorListFindPrev(Mp4ListNode<Mp4TrackCursor> *node, Mp4ListNode<Mp4TrackCursor> *target)
+static inline __attribute__((always_inline)) Mp4Track *mp4MovieTrackElem(const Mp4List<Mp4Track *> *list, uint32_t index)
 {
-	if (node == target)
-		return node->prev;
-	return mp4CursorListFindPrev(node->next, target);
+	return list->at(index);
 }
 
-static Mp4TrackCursor *mp4CursorListElem(const Mp4List<Mp4TrackCursor> *list, uint32_t index)
-{
-	if (index >= list->count)
-		return &list->sentinel->value;
-	if (index >= (list->count >> 1))
-		return &mp4CursorListGetAt(list->tail, list->count - 1, index)->value;
-	return &mp4CursorListGetAt(list->head, 0, index)->value;
-}
-
-static Mp4ListNode<Mp4Track *> *mp4MovieTrackGetAt(Mp4ListNode<Mp4Track *> *node, uint32_t curIdx, uint32_t targetIdx)
-{
-	while (curIdx != targetIdx) {
-		if (curIdx > targetIdx) {
-			node = node->prev;
-			curIdx--;
-		} else {
-			node = node->next;
-			curIdx++;
-		}
-	}
-	return node;
-}
-
-static Mp4Track *mp4MovieTrackElem(const Mp4List<Mp4Track *> *list, uint32_t index)
-{
-	if (index >= list->count)
-		return list->sentinel->value;
-	if (index >= (list->count >> 1))
-		return mp4MovieTrackGetAt(list->tail, list->count - 1, index)->value;
-	return mp4MovieTrackGetAt(list->head, 0, index)->value;
-}
-
-static bool mp4CursorIsEof(const Mp4TrackCursor *cursor)
+static inline __attribute__((always_inline)) bool mp4CursorIsEof(const Mp4TrackCursor *cursor)
 {
 	if (cursor->track->fragmentTrack != NULL)
 		return cursor->track->fragmentMgr->isEndOfFile();
 	return cursor->currentSample >= cursor->track->sampleSizeTable->sampleCount;
 }
 
-static int64_t mp4CursorGetPts(const Mp4TrackCursor *cursor)
+static inline __attribute__((always_inline)) int64_t mp4CursorGetPts(const Mp4TrackCursor *cursor)
 {
 	if (cursor->track->fragmentTrack != NULL)
 		return cursor->track->fragmentTrack->getCurrentPts();
 	return cursor->track->timeToSampleTable->getSamplePts(cursor->currentSample);
 }
 
-static int64_t mp4CursorGetOffset(const Mp4TrackCursor *cursor)
+static inline __attribute__((always_inline)) int64_t mp4CursorGetOffset(const Mp4TrackCursor *cursor)
 {
 	if (cursor->track->fragmentTrack != NULL)
 		return cursor->track->fragmentTrack->getCurrentOffset();
@@ -323,7 +280,7 @@ int Mp4Demuxer::closeMovie()
 		sceKernelLockLwMutex(&this->cursors.mutex, 1, NULL);
 		if (this->cursors.count != 0 && this->cursors.tail != NULL) {
 			Mp4ListNode<Mp4TrackCursor> *tail = this->cursors.tail;
-			Mp4ListNode<Mp4TrackCursor> *prev = mp4CursorListFindPrev(tail, tail);
+			Mp4ListNode<Mp4TrackCursor> *prev = tail->findPrev(tail);
 			if (prev != NULL)
 				prev->next = NULL;
 			mp4MspaceFree(tail);
@@ -399,54 +356,64 @@ static uint32_t mp4TrackSampleFileOffset(const Mp4Track *trk, uint32_t sampleIdx
 
 void Mp4Demuxer::analyzeInterleave()
 {
-	Mp4Track *trk0 = mp4MovieTrackElem(&this->movie->tracks, 0);
-	Mp4Track *trk1 = mp4MovieTrackElem(&this->movie->tracks, 1);
-	uint32_t count0 = trk0->sttsTotalSamples;
-	uint32_t count1 = trk1->sttsTotalSamples;
+	Mp4Track *firstTrack = mp4MovieTrackElem(&this->movie->tracks, 0);
+	Mp4Track *secondTrack = mp4MovieTrackElem(&this->movie->tracks, 1);
+	uint32_t firstCount = firstTrack->sttsTotalSamples;
+	uint32_t secondCount = secondTrack->sttsTotalSamples;
 
 	uint32_t firstIndex = 0;
 	uint32_t secondIndex = 0;
 	int64_t maxGap = 0;
 
-	while (firstIndex < count0 && secondIndex < count1) {
-		int64_t ts0 = mp4TrackSampleTimestamp(trk0, firstIndex);
-		int64_t ts1 = mp4TrackSampleTimestamp(trk1, secondIndex);
+	while (firstIndex < firstCount && secondIndex < secondCount) {
+		int64_t firstTs = mp4TrackSampleTimestamp(firstTrack, firstIndex);
+		int64_t secondTs = mp4TrackSampleTimestamp(secondTrack, secondIndex);
 		int64_t diff = 0;
 
-		if (ts0 == ts1) {
-			uint32_t firstOffset = mp4TrackSampleFileOffset(trk0, firstIndex);
-			uint32_t secondOffset = mp4TrackSampleFileOffset(trk1, secondIndex);
+		if (firstTs == secondTs) {
+			uint32_t firstOffset = mp4TrackSampleFileOffset(firstTrack, firstIndex);
+			uint32_t secondOffset = mp4TrackSampleFileOffset(secondTrack, secondIndex);
 			firstIndex++;
 			secondIndex++;
 			diff = (int64_t)firstOffset - (int64_t)secondOffset;
-		} else {
-			bool advanceTrk1 = (ts0 >= ts1);
-			Mp4Track *leadTrk = advanceTrk1 ? trk0 : trk1;
-			Mp4Track *lagTrk = advanceTrk1 ? trk1 : trk0;
-			uint32_t *leadIdx = advanceTrk1 ? &firstIndex : &secondIndex;
-			uint32_t *lagIdx = advanceTrk1 ? &secondIndex : &firstIndex;
-			uint32_t lagCount = advanceTrk1 ? count1 : count0;
-			int64_t leadTs = advanceTrk1 ? ts0 : ts1;
-			int64_t prevLagTs = advanceTrk1 ? ts1 : ts0;
-
-			uint32_t leadOff = mp4TrackSampleFileOffset(leadTrk, *leadIdx);
-			(*leadIdx)++;
-
-			uint32_t scan = *lagIdx + 1;
+		} else if (firstTs < secondTs) {
+			uint32_t secondOffset = mp4TrackSampleFileOffset(secondTrack, secondIndex);
+			secondIndex++;
+			uint32_t scan = firstIndex + 1;
 			bool matched = false;
-			uint32_t chosenLagOff = 0;
-			for (uint32_t step = 1; step < 40 && scan < lagCount; step++, scan++) {
-				int64_t curLagTs = mp4TrackSampleTimestamp(lagTrk, scan);
-				if (curLagTs > leadTs) {
-					uint32_t pickIdx = ((curLagTs - leadTs) >= (leadTs - prevLagTs)) ? (scan - 1) : scan;
-					chosenLagOff = mp4TrackSampleFileOffset(lagTrk, pickIdx);
+			uint32_t chosenFirstOffset = 0;
+			int64_t prevTs = firstTs;
+			for (uint32_t step = 1; step < 40 && scan < firstCount; step++, scan++) {
+				int64_t curTs = mp4TrackSampleTimestamp(firstTrack, scan);
+				if (curTs > secondTs) {
+					uint32_t pickIdx = ((curTs - secondTs) >= (secondTs - prevTs)) ? (scan - 1) : scan;
+					chosenFirstOffset = mp4TrackSampleFileOffset(firstTrack, pickIdx);
 					matched = true;
 					break;
 				}
-				prevLagTs = curLagTs;
+				prevTs = curTs;
 			}
-			*lagIdx = scan;
-			diff = matched ? ((int64_t)chosenLagOff - (int64_t)leadOff) : 1572864LL;
+			firstIndex = scan;
+			diff = matched ? ((int64_t)chosenFirstOffset - (int64_t)secondOffset) : 1572864LL;
+		} else {
+			uint32_t firstOffset = mp4TrackSampleFileOffset(firstTrack, firstIndex);
+			firstIndex++;
+			uint32_t scan = secondIndex + 1;
+			bool matched = false;
+			uint32_t chosenSecondOffset = 0;
+			int64_t prevTs = secondTs;
+			for (uint32_t step = 1; step < 40 && scan < secondCount; step++, scan++) {
+				int64_t curTs = mp4TrackSampleTimestamp(secondTrack, scan);
+				if (curTs > firstTs) {
+					uint32_t pickIdx = ((curTs - firstTs) >= (firstTs - prevTs)) ? (scan - 1) : scan;
+					chosenSecondOffset = mp4TrackSampleFileOffset(secondTrack, pickIdx);
+					matched = true;
+					break;
+				}
+				prevTs = curTs;
+			}
+			secondIndex = scan;
+			diff = matched ? ((int64_t)chosenSecondOffset - (int64_t)firstOffset) : 1572864LL;
 		}
 
 		if (diff < 0)
@@ -463,7 +430,7 @@ void Mp4Demuxer::analyzeInterleave()
 	this->maxInterleaveGap = (nonInterleaved != 0) ? 0x40000LL : maxGap;
 }
 
-static void mp4PrepareMovieCacheAndSeekTables(Mp4Demuxer *demux)
+static inline __attribute__((always_inline)) void mp4PrepareMovieCacheAndSeekTables(Mp4Demuxer *demux)
 {
 	Mp4Movie *mov = demux->movie;
 	uint32_t trackCount = mov->tracks.count;
@@ -631,19 +598,16 @@ int Mp4Demuxer::seekToTime(int32_t unused, int64_t targetTicks90k)
 	int32_t primaryIdx = this->findEnabledVideoTrack();
 	if (primaryIdx == -1) {
 		for (uint32_t i = 0; i < this->cursors.count; i++) {
-			Mp4TrackCursor *cursor = mp4CursorListElem(&this->cursors, i);
-			if (cursor->enabled != 0 && !mp4CursorIsEof(cursor)) {
+			if (this->cursors.at(i).enabled != 0 && !mp4CursorIsEof(&this->cursors.at(i))) {
 				primaryIdx = (int32_t)i;
 				break;
 			}
 		}
 	} else {
-		Mp4TrackCursor *primary = mp4CursorListElem(&this->cursors, (uint32_t)primaryIdx);
-		if (mp4CursorIsEof(primary)) {
+		if (mp4CursorIsEof(&this->cursors.at((uint32_t)primaryIdx))) {
 			for (uint32_t i = 0; i < this->cursors.count; i++) {
-				Mp4TrackCursor *cursor = mp4CursorListElem(&this->cursors, i);
-				if (cursor->enabled != 0)
-					cursor->currentSample = 0;
+				if (this->cursors.at(i).enabled != 0)
+					this->cursors.at(i).currentSample = 0;
 			}
 		}
 	}
@@ -652,60 +616,55 @@ int Mp4Demuxer::seekToTime(int32_t unused, int64_t targetTicks90k)
 		return -3;
 
 	int64_t actualTs = 0;
-	Mp4TrackCursor *primary = mp4CursorListElem(&this->cursors, (uint32_t)primaryIdx);
-
 	if (this->movie->fragmentMgr != NULL) {
-		if (primary->track->fragmentTrack == NULL)
+		if (this->cursors.at((uint32_t)primaryIdx).track->fragmentTrack == NULL)
 			return -1;
-		return (primary->track->fragmentMgr->seekToTime(unused, (uint64_t)targetTicks90k, &actualTs) == 0) ? 0 : -1;
+		return (this->cursors.at((uint32_t)primaryIdx).track->fragmentMgr->seekToTime(unused, (uint64_t)targetTicks90k, &actualTs) == 0) ? 0 : -1;
 	}
 
-	int64_t curPts = mp4CursorGetPts(primary);
+	int64_t curPts = mp4CursorGetPts(&this->cursors.at((uint32_t)primaryIdx));
 	int forward = (curPts <= targetTicks90k) ? 1 : 0;
 	int32_t foundSample = 0;
-	if (primary->track->findSampleForSeek(forward, (uint64_t)targetTicks90k, &foundSample, &actualTs) == 0)
+	if (this->cursors.at((uint32_t)primaryIdx).track->findSampleForSeek(forward, (uint64_t)targetTicks90k, &foundSample, &actualTs) == 0)
 		return -2;
 
 	if (foundSample == 0) {
-		while (primary->currentSample != 0)
-			mp4CursorRewind(primary);
+		while (this->cursors.at((uint32_t)primaryIdx).currentSample != 0)
+			mp4CursorRewind(&this->cursors.at((uint32_t)primaryIdx));
 		for (uint32_t i = 0; i < this->cursors.count; i++) {
 			if ((int32_t)i == primaryIdx)
 				continue;
-			Mp4TrackCursor *other = mp4CursorListElem(&this->cursors, i);
-			while (other->currentSample != 0)
-				mp4CursorRewind(other);
+			while (this->cursors.at(i).currentSample != 0)
+				mp4CursorRewind(&this->cursors.at(i));
 		}
 		return 0;
 	}
 
-	primary->currentSample = foundSample;
-	if (primary->track->fragmentTrack != NULL)
-		primary->track->fragmentTrack->isAtFirstSample();
+	this->cursors.at((uint32_t)primaryIdx).currentSample = foundSample;
+	if (this->cursors.at((uint32_t)primaryIdx).track->fragmentTrack != NULL)
+		this->cursors.at((uint32_t)primaryIdx).track->fragmentTrack->isAtFirstSample();
 	else
-		primary->track->syncSampleTable->findPrevSyncSample(primary->currentSample);
+		this->cursors.at((uint32_t)primaryIdx).track->syncSampleTable->findPrevSyncSample(this->cursors.at((uint32_t)primaryIdx).currentSample);
 
-	Mp4SampleExtractor *ext = primary->track->getExtractor();
+	Mp4SampleExtractor *ext = this->cursors.at((uint32_t)primaryIdx).track->getExtractor();
 	if (ext != NULL)
 		ext->reset();
 
-	actualTs = mp4CursorGetPts(primary);
+	actualTs = mp4CursorGetPts(&this->cursors.at((uint32_t)primaryIdx));
 	for (uint32_t i = 0; i < this->cursors.count; i++) {
 		if ((int32_t)i == primaryIdx)
 			continue;
-		Mp4TrackCursor *other = mp4CursorListElem(&this->cursors, i);
-		int64_t otherPts = mp4CursorGetPts(other);
+		int64_t otherPts = mp4CursorGetPts(&this->cursors.at(i));
 		if (actualTs > otherPts || actualTs < otherPts) {
-			int32_t alignedSample = other->track->timeToSampleTable->findSampleByTimestamp(actualTs);
+			int32_t alignedSample = this->cursors.at(i).track->timeToSampleTable->findSampleByTimestamp(actualTs);
 			if (alignedSample >= 0)
-				other->currentSample = alignedSample;
+				this->cursors.at(i).currentSample = alignedSample;
 		}
 	}
 
 	int64_t minOff = -1;
 	for (uint32_t i = 0; i < this->cursors.count; i++) {
-		Mp4TrackCursor *cursor = mp4CursorListElem(&this->cursors, i);
-		int64_t off = mp4CursorGetOffset(cursor);
+		int64_t off = mp4CursorGetOffset(&this->cursors.at(i));
 		if (minOff < 0 || off < minOff)
 			minOff = off;
 	}
@@ -797,26 +756,26 @@ int Mp4Demuxer::readNextSample(Mp4DemuxSample *outSample)
 
 	if (this->isNonInterleaved != 0) {
 		for (uint32_t i = 0; i < this->cursors.count; i++) {
-			Mp4TrackCursor *cursor = mp4CursorListElem(&this->cursors, i);
-			if (cursor->enabled == 0 || mp4CursorIsEof(cursor))
-				continue;
-			int64_t pts = mp4CursorGetPts(cursor);
-			if (chosenIdx < 0 || pts < bestKey) {
-				chosenIdx = (int32_t)i;
-				bestKey = pts;
+			if (this->cursors.at(i).enabled != 0) {
+				if (!mp4CursorIsEof(&this->cursors.at(i))) {
+					if (chosenIdx < 0 || mp4CursorGetPts(&this->cursors.at(i)) < bestKey) {
+						chosenIdx = (int32_t)i;
+						bestKey = mp4CursorGetPts(&this->cursors.at(i));
+					}
+				}
 			}
 			if (bestKey == 0x7FFFFFFFFFFFFFFFLL)
-				return mp4CursorSkipFragment(mp4CursorListElem(&this->cursors, (uint32_t)chosenIdx), outSample);
+				return mp4CursorSkipFragment(&this->cursors.at((uint32_t)chosenIdx), outSample);
 		}
 	} else {
 		for (uint32_t i = 0; i < this->cursors.count; i++) {
-			Mp4TrackCursor *cursor = mp4CursorListElem(&this->cursors, i);
-			if (cursor->enabled == 0 || mp4CursorIsEof(cursor))
-				continue;
-			int64_t off = mp4CursorGetOffset(cursor);
-			if (chosenIdx < 0 || off < bestKey) {
-				chosenIdx = (int32_t)i;
-				bestKey = off;
+			if (this->cursors.at(i).enabled != 0) {
+				if (!mp4CursorIsEof(&this->cursors.at(i))) {
+					if (chosenIdx < 0 || mp4CursorGetOffset(&this->cursors.at(i)) < bestKey) {
+						chosenIdx = (int32_t)i;
+						bestKey = mp4CursorGetOffset(&this->cursors.at(i));
+					}
+				}
 			}
 		}
 	}
@@ -825,15 +784,14 @@ int Mp4Demuxer::readNextSample(Mp4DemuxSample *outSample)
 		return MP4_ERR_EOF;
 
 	outSample->trackIndex = chosenIdx;
-	Mp4TrackCursor *chosen = mp4CursorListElem(&this->cursors, (uint32_t)chosenIdx);
-	int err = mp4CursorReadSample(chosen, this->movie, outSample);
+	int err = mp4CursorReadSample(&this->cursors.at((uint32_t)chosenIdx), this->movie, outSample);
 	if (err == MP4_ERR_BUFFER_UNDERRUN) {
 		outSample->trackIndex = 4095;
 		return MP4_OK;
 	}
 	if (err == MP4_OK) {
 		this->lastSample = outSample;
-		chosen->track->isTimedText();
+		this->cursors.at((uint32_t)chosenIdx).track->isTimedText();
 	}
 	return err;
 }
@@ -880,6 +838,21 @@ static void mp4DestroyDemuxerObject(Mp4Demuxer *demux)
 /* =========================================================================
  * Exported SceMp4 API (21 functions)
  * ========================================================================= */
+int Mp4Demuxer::getUnsupportedModeA()
+{
+	return -1;
+}
+
+int Mp4Demuxer::getUnsupportedModeB()
+{
+	return -1;
+}
+
+int Mp4Demuxer::getUnsupportedModeC()
+{
+	return -1;
+}
+
 extern "C" {
 
 Mp4Demuxer *SceMp4_05474AF0(const char *filename, SceAvPlayerFileReplacement *fileOps, SceAvPlayerMemAllocator *allocator,
@@ -1027,19 +1000,19 @@ uint64_t SceMp4_6B69F900(uint64_t time100us)
 	return (time100us * 90000ULL) / 10000ULL;
 }
 
-int SceMp4_94E1305D(void)
+int SceMp4_94E1305D(Mp4Demuxer *demux)
 {
-	return -1;
+	return demux->getUnsupportedModeA();
 }
 
-int SceMp4_EFE299C9(void)
+int SceMp4_EFE299C9(Mp4Demuxer *demux)
 {
-	return -1;
+	return demux->getUnsupportedModeB();
 }
 
-int SceMp4_A870587F(void)
+int SceMp4_A870587F(Mp4Demuxer *demux)
 {
-	return -1;
+	return demux->getUnsupportedModeC();
 }
 
 void SceMp4_CB91CEBC(Mp4Demuxer *demux)
@@ -1057,6 +1030,33 @@ int SceMp4_C05DFF01(Mp4Demuxer *demux)
 	if (demux != NULL)
 		return demux->abortStreaming();
 	return 0;
+}
+
+int mp4ReadTrackSampleCompat(Mp4Demuxer *demux, uint32_t trackIndex, Mp4DemuxSample *outSample)
+{
+	return demux->readTrackSample(trackIndex, outSample);
+}
+
+int mp4DefaultZeroCallback(void)
+{
+	return 0;
+}
+
+void *mp4DefaultMspaceAlloc(void *opaque, uint32_t alignment, SceSize size)
+{
+	(void)opaque;
+	(void)alignment;
+	SceSize aligned = (size + 3u) & ~3u;
+	void *mem = sceClibMspaceMalloc(g_mp4Mspace, aligned);
+	if (mem != NULL)
+		sceClibMemset(mem, 0, aligned);
+	return mem;
+}
+
+void mp4DefaultMspaceFree(void *opaque, void *ptr)
+{
+	(void)opaque;
+	sceClibMspaceFree(g_mp4Mspace, ptr);
 }
 
 } /* extern "C" */

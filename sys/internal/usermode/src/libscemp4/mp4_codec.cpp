@@ -18,7 +18,7 @@ struct Mp4EsdsDescriptor {
 	const uint8_t *rawPtr;
 };
 
-static int mp4ParseEsdsDescriptor(Mp4EsdsDescriptor *outDesc, const uint8_t *buf, int32_t maxLen)
+int mp4ParseEsdsDescriptor(Mp4EsdsDescriptor *outDesc, const uint8_t *buf, int32_t maxLen)
 {
 	outDesc->rawPtr = buf;
 	outDesc->tag = buf[0];
@@ -56,8 +56,9 @@ static inline __attribute__((always_inline)) int mp4ParseEsdsSubDescriptor(const
 }
 
 /* Sample buffer grow helper */
-static int mp4EnsureSampleCapacity(Mp4DemuxSample *sample, int32_t requiredBytes)
+int mp4EnsureSampleBuffer(void *unusedCtx, Mp4DemuxSample *sample, int32_t requiredBytes)
 {
+	(void)unusedCtx;
 	if (sample->capacity < requiredBytes + 64) {
 		int32_t newCap = requiredBytes + 2112;
 		if (sample->data != NULL)
@@ -68,6 +69,11 @@ static int mp4EnsureSampleCapacity(Mp4DemuxSample *sample, int32_t requiredBytes
 		sample->capacity = newCap;
 	}
 	return 1;
+}
+
+static inline __attribute__((always_inline)) int mp4EnsureSampleCapacity(Mp4DemuxSample *sample, int32_t requiredBytes)
+{
+	return mp4EnsureSampleBuffer(NULL, sample, requiredBytes);
 }
 
 /* Passthrough sample extractor (MPEG-4 video, timed text, raw) */
@@ -289,19 +295,7 @@ int Mp4AvcExtractor::extractSample(Mp4DemuxSample *sample, Mp4Movie *movie, int6
 }
 
 /* SPS list helpers */
-static Mp4ListNode<Mp4AvcSpsInfo> *mp4SpsListGetAt(Mp4ListNode<Mp4AvcSpsInfo> *node, uint32_t curIdx, uint32_t targetIdx)
-{
-	while (curIdx != targetIdx) {
-		if (curIdx > targetIdx) {
-			node = node->prev;
-			curIdx--;
-		} else {
-			node = node->next;
-			curIdx++;
-		}
-	}
-	return node;
-}
+template Mp4ListIterator<Mp4AvcSpsInfo>::~Mp4ListIterator();
 
 static Mp4ListNode<Mp4AvcSpsInfo> *mp4SpsListFindPrev(Mp4ListNode<Mp4AvcSpsInfo> *node, Mp4ListNode<Mp4AvcSpsInfo> *target)
 {
@@ -479,11 +473,7 @@ Mp4AvcSpsInfo *Mp4StreamFormat::getSpsInfo(uint32_t index)
 	uint32_t idx = (index == 0 || index > count) ? this->defaultSpsIndex : index;
 	if (idx >= count)
 		idx = 0;
-	if (idx >= count)
-		return &this->spsList.sentinel->value;
-	if (idx >= (count >> 1))
-		return &mp4SpsListGetAt(this->spsList.tail, count - 1, idx)->value;
-	return &mp4SpsListGetAt(this->spsList.head, 0, idx)->value;
+	return &this->spsList.at(idx);
 }
 
 uint32_t Mp4StreamFormat::bumpAvcLevel(Mp4AvcSpsInfo *sps)

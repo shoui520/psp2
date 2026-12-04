@@ -2,20 +2,6 @@
 
 static const int32_t MP4_FRAGMENT_SAMPLE_SENTINEL = (int32_t)0xDEADDEAD;
 
-static Mp4ListNode<Mp4TrackFragment *> *mp4FragListGetAt(Mp4ListNode<Mp4TrackFragment *> *node, uint32_t curIdx, uint32_t targetIdx)
-{
-	while (curIdx != targetIdx) {
-		if (curIdx > targetIdx) {
-			node = node->prev;
-			curIdx--;
-		} else {
-			node = node->next;
-			curIdx++;
-		}
-	}
-	return node;
-}
-
 static Mp4ListNode<Mp4TrackFragment *> *mp4FragListFindPrev(Mp4ListNode<Mp4TrackFragment *> *node, Mp4ListNode<Mp4TrackFragment *> *target)
 {
 	if (node == target)
@@ -23,19 +9,7 @@ static Mp4ListNode<Mp4TrackFragment *> *mp4FragListFindPrev(Mp4ListNode<Mp4Track
 	return mp4FragListFindPrev(node->next, target);
 }
 
-static Mp4ListNode<Mp4SidxEntry> *mp4SidxListGetAt(Mp4ListNode<Mp4SidxEntry> *node, uint32_t curIdx, uint32_t targetIdx)
-{
-	while (curIdx != targetIdx) {
-		if (curIdx > targetIdx) {
-			node = node->prev;
-			curIdx--;
-		} else {
-			node = node->next;
-			curIdx++;
-		}
-	}
-	return node;
-}
+template Mp4ListIterator<Mp4SidxEntry>::~Mp4ListIterator();
 
 static Mp4ListNode<Mp4SidxEntry> *mp4SidxListFindPrev(Mp4ListNode<Mp4SidxEntry> *node, Mp4ListNode<Mp4SidxEntry> *target)
 {
@@ -465,18 +439,24 @@ Mp4SidxEntry *Mp4FragmentManager::getSidxEntry(uint32_t index)
 {
 	if (index >= this->sidxEntries.count)
 		return NULL;
-	if (index >= (this->sidxEntries.count >> 1))
-		return &mp4SidxListGetAt(this->sidxEntries.tail, this->sidxEntries.count - 1, index)->value;
-	return &mp4SidxListGetAt(this->sidxEntries.head, 0, index)->value;
+	return &this->sidxEntries.at(index);
+}
+
+Mp4SidxEntry *Mp4FragmentManager::getSidxEntryConst(uint32_t index)
+{
+	uint32_t count = this->sidxEntries.count;
+	if (index >= count)
+		return NULL;
+	if (index >= (count >> 1))
+		return &this->sidxEntries.tail->getValueAt(count - 1, index);
+	return &this->sidxEntries.head->getValueAt(0, index);
 }
 
 Mp4TrackFragment *Mp4FragmentManager::getTrackFragment(uint32_t index)
 {
 	if (index >= this->trackFragments.count)
 		return NULL;
-	if (index >= (this->trackFragments.count >> 1))
-		return mp4FragListGetAt(this->trackFragments.tail, this->trackFragments.count - 1, index)->value;
-	return mp4FragListGetAt(this->trackFragments.head, 0, index)->value;
+	return this->trackFragments.at(index);
 }
 
 int Mp4FragmentManager::parseSidx()

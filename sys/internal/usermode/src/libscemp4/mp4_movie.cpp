@@ -1,33 +1,8 @@
 #include "mp4_internal.h"
 
-static Mp4ListNode<Mp4Track *> *mp4TrackListGetAt(Mp4ListNode<Mp4Track *> *node, uint32_t curIdx, uint32_t targetIdx)
+static inline __attribute__((always_inline)) Mp4Track *mp4TrackListElem(const Mp4List<Mp4Track *> *list, uint32_t index)
 {
-	while (curIdx != targetIdx) {
-		if (curIdx > targetIdx) {
-			node = node->prev;
-			curIdx--;
-		} else {
-			node = node->next;
-			curIdx++;
-		}
-	}
-	return node;
-}
-
-static Mp4ListNode<Mp4Track *> *mp4TrackListFindPrev(Mp4ListNode<Mp4Track *> *node, Mp4ListNode<Mp4Track *> *target)
-{
-	if (node == target)
-		return node->prev;
-	return mp4TrackListFindPrev(node->next, target);
-}
-
-static Mp4Track *mp4TrackListElem(const Mp4List<Mp4Track *> *list, uint32_t index)
-{
-	if (index >= list->count)
-		return list->sentinel->value;
-	if (index >= (list->count >> 1))
-		return mp4TrackListGetAt(list->tail, list->count - 1, index)->value;
-	return mp4TrackListGetAt(list->head, 0, index)->value;
+	return list->at(index);
 }
 
 static void *mp4TaggedAlloc(SceAvPlayerMemAllocator *allocator, int alignment, SceSize size)
@@ -1006,4 +981,52 @@ bool Mp4Track::selectStreamDescription(const Mp4StreamDescription *desc)
 Mp4SampleExtractor *Mp4Track::getExtractor()
 {
 	return this->streamFormat->extractor;
+}
+
+Mp4Movie::~Mp4Movie()
+{
+	for (uint32_t i = 0; i < this->tracks.count; i++) {
+		Mp4Track *trk = mp4TrackListElem(&this->tracks, i);
+		if (trk != NULL) {
+			trk->~Mp4Track();
+			mp4MspaceFree(trk);
+		}
+	}
+
+	while (this->tracks.count != 0) {
+		sceKernelLockLwMutex(&this->tracks.mutex, 1, NULL);
+		if (this->tracks.count != 0 && this->tracks.tail != NULL) {
+			Mp4ListNode<Mp4Track *> *tail = this->tracks.tail;
+			Mp4ListNode<Mp4Track *> *prev = tail->findPrev(tail);
+			if (prev != NULL)
+				prev->next = NULL;
+			mp4MspaceFree(tail);
+			this->tracks.tail = prev;
+			this->tracks.count--;
+			this->tracks.totalBytes -= sizeof(Mp4ListNode<Mp4Track *>);
+		}
+		sceKernelUnlockLwMutex(&this->tracks.mutex, 1);
+	}
+
+	if (this->tracks.isShallowCopy == 0) {
+		if (this->tracks.beginIter != NULL)
+			delete this->tracks.beginIter;
+		if (this->tracks.endIter != NULL)
+			delete this->tracks.endIter;
+		if (this->tracks.sentinel != NULL)
+			mp4MspaceFree(this->tracks.sentinel);
+	}
+	sceKernelDeleteLwMutex(&this->tracks.mutex);
+
+	if (this->rootAtomRef != NULL) {
+		mp4AtomicDec32((volatile uint32_t *)&this->rootAtomRef->refCount);
+		if (this->rootAtomRef->refCount <= 0) {
+			sceKernelDeleteLwMutex(&this->rootAtomRef->mutex);
+			mp4MspaceFree(this->rootAtomRef);
+			if (this->rootAtom != NULL)
+				delete this->rootAtom;
+		}
+	}
+	this->rootAtom = NULL;
+	this->rootAtomRef = NULL;
 }

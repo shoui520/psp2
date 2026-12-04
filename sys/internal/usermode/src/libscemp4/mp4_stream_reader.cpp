@@ -204,6 +204,21 @@ Mp4FileStreamReader::~Mp4FileStreamReader()
 		}
 	}
 
+	while (this->chunkQueue.count != 0) {
+		sceKernelLockLwMutex(&this->chunkQueue.mutex, 1, NULL);
+		if (this->chunkQueue.count != 0 && this->chunkQueue.tail != NULL) {
+			Mp4ListNode<Mp4StreamChunk *> *tail = this->chunkQueue.tail;
+			Mp4ListNode<Mp4StreamChunk *> *prev = mp4ChunkListFindPrev(tail, tail);
+			if (prev != NULL)
+				prev->next = NULL;
+			mp4MspaceFree(tail);
+			this->chunkQueue.tail = prev;
+			this->chunkQueue.count--;
+			this->chunkQueue.totalBytes -= sizeof(Mp4ListNode<Mp4StreamChunk *>);
+		}
+		sceKernelUnlockLwMutex(&this->chunkQueue.mutex, 1);
+	}
+
 	if (this->chunkQueue.isShallowCopy == 0) {
 		if (this->chunkQueue.beginIter != NULL)
 			delete this->chunkQueue.beginIter;

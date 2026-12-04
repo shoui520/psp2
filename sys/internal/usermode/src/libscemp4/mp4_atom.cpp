@@ -1,36 +1,5 @@
 #include "mp4_internal.h"
 
-static Mp4ListNode<Mp4Atom *> *mp4AtomListGetAt(Mp4ListNode<Mp4Atom *> *node, uint32_t curIdx, uint32_t targetIdx)
-{
-	while (curIdx != targetIdx) {
-		if (curIdx > targetIdx) {
-			node = node->prev;
-			curIdx--;
-		} else {
-			node = node->next;
-			curIdx++;
-		}
-	}
-	return node;
-}
-
-static Mp4ListNode<Mp4Atom *> *mp4AtomListFindPrev(Mp4ListNode<Mp4Atom *> *head, Mp4ListNode<Mp4Atom *> *target)
-{
-	Mp4ListNode<Mp4Atom *> *cur = head;
-	while (cur != target)
-		cur = cur->next;
-	return cur->prev;
-}
-
-static Mp4Atom *mp4AtomListElem(const Mp4List<Mp4Atom *> *list, uint32_t index)
-{
-	if (index >= list->count)
-		return list->sentinel->value;
-	if (index >= (list->count >> 1))
-		return mp4AtomListGetAt(list->tail, list->count - 1, index)->value;
-	return mp4AtomListGetAt(list->head, 0, index)->value;
-}
-
 static void mp4AtomListPushBack(Mp4List<Mp4Atom *> *list, Mp4Atom *atom)
 {
 	sceKernelLockLwMutex(&list->mutex, 1, NULL);
@@ -88,41 +57,6 @@ Mp4Atom::Mp4Atom(Mp4DataReader *inReader, int64_t offset, int64_t size, uint32_t
 	this->parsedOffset = 0;
 }
 
-Mp4Atom::~Mp4Atom()
-{
-	for (uint32_t i = 0; i < this->children.count; i++) {
-		Mp4Atom *child = mp4AtomListElem(&this->children, i);
-		if (child != NULL)
-			delete child;
-	}
-
-	while (this->children.count != 0) {
-		sceKernelLockLwMutex(&this->children.mutex, 1, NULL);
-		if (this->children.count != 0 && this->children.tail != NULL) {
-			Mp4ListNode<Mp4Atom *> *tail = this->children.tail;
-			Mp4ListNode<Mp4Atom *> *prev = mp4AtomListFindPrev(tail, tail);
-			if (prev != NULL)
-				prev->next = NULL;
-			mp4MspaceFree(tail);
-			this->children.tail = prev;
-			this->children.count--;
-			this->children.totalBytes -= sizeof(Mp4ListNode<Mp4Atom *>);
-		}
-		sceKernelUnlockLwMutex(&this->children.mutex, 1);
-	}
-
-	if (this->children.isShallowCopy == 0) {
-		if (this->children.beginIter != NULL)
-			delete this->children.beginIter;
-		if (this->children.endIter != NULL)
-			delete this->children.endIter;
-		if (this->children.sentinel != NULL)
-			mp4MspaceFree(this->children.sentinel);
-	}
-
-	sceKernelDeleteLwMutex(&this->children.mutex);
-}
-
 int Mp4Atom::readData(int64_t relOffset, uint32_t length, void *dst)
 {
 	if (this->isLoaded() != 0) {
@@ -153,18 +87,23 @@ int Mp4Atom::getChildCount()
 
 Mp4Atom *Mp4Atom::getChildAt(int index)
 {
-	if (index < 0 || index >= this->getChildCount())
+	if (index >= this->getChildCount())
 		return NULL;
-	return mp4AtomListElem(&this->children, (uint32_t)index);
+	Mp4ListIterator<Mp4Atom *> it = this->children.begin();
+	while (index-- > 0 && it != this->children.end())
+		++it;
+	if (it != this->children.end())
+		return *it;
+	return NULL;
 }
 
 int Mp4Atom::countChildrenByType(uint32_t fourcc)
 {
-	int total = this->getChildCount();
+	if (this->getChildCount() == 0)
+		return 0;
 	int matches = 0;
-	for (int i = 0; i < total; i++) {
-		Mp4Atom *child = mp4AtomListElem(&this->children, (uint32_t)i);
-		if (child != NULL && child->getFourCC() == fourcc)
+	for (Mp4ListIterator<Mp4Atom *> it = this->children.begin(); it != this->children.end(); ++it) {
+		if ((*it)->getFourCC() == fourcc)
 			matches++;
 	}
 	return matches;
@@ -172,14 +111,15 @@ int Mp4Atom::countChildrenByType(uint32_t fourcc)
 
 Mp4Atom *Mp4Atom::findChildByType(uint32_t fourcc, int occurrence)
 {
-	int total = this->getChildCount();
-	int matches = 0;
-	for (int i = 0; i < total; i++) {
-		Mp4Atom *child = mp4AtomListElem(&this->children, (uint32_t)i);
-		if (child != NULL && child->getFourCC() == fourcc) {
-			if (matches == occurrence)
-				return child;
-			matches++;
+	if (this->getChildCount() != 0) {
+		int matches = 0;
+		for (Mp4ListIterator<Mp4Atom *> it = this->children.begin(); it != this->children.end(); ++it) {
+			Mp4Atom *child = *it;
+			if (child->getFourCC() == fourcc) {
+				if (matches == occurrence)
+					return child;
+				matches++;
+			}
 		}
 	}
 	return NULL;
@@ -187,14 +127,15 @@ Mp4Atom *Mp4Atom::findChildByType(uint32_t fourcc, int occurrence)
 
 Mp4Atom *Mp4Atom::findChildByTypeAtOrAfter(uint32_t fourcc, uint32_t minOccurrence)
 {
-	int total = this->getChildCount();
-	uint32_t matches = 0;
-	for (int i = 0; i < total; i++) {
-		Mp4Atom *child = mp4AtomListElem(&this->children, (uint32_t)i);
-		if (child != NULL && child->getFourCC() == fourcc) {
-			if (matches >= minOccurrence)
-				return child;
-			matches++;
+	if (this->getChildCount() != 0) {
+		uint32_t matches = 0;
+		for (Mp4ListIterator<Mp4Atom *> it = this->children.begin(); it != this->children.end(); ++it) {
+			Mp4Atom *child = *it;
+			if (child->getFourCC() == fourcc) {
+				if (matches >= minOccurrence)
+					return child;
+				matches++;
+			}
 		}
 	}
 	return NULL;
@@ -202,10 +143,18 @@ Mp4Atom *Mp4Atom::findChildByTypeAtOrAfter(uint32_t fourcc, uint32_t minOccurren
 
 int64_t Mp4Atom::getChildOffsetByType(uint32_t fourcc, uint32_t minOccurrence)
 {
-	Mp4Atom *child = this->findChildByTypeAtOrAfter(fourcc, minOccurrence);
-	if (child == NULL)
-		return -1;
-	return child->getOffset();
+	if (this->getChildCount() == 0)
+		return 0;
+	uint32_t matches = 0;
+	for (Mp4ListIterator<Mp4Atom *> it = this->children.begin(); it != this->children.end(); ++it) {
+		Mp4Atom *child = *it;
+		if (child->getFourCC() == fourcc) {
+			if (matches >= minOccurrence)
+				return child->atomOffset;
+			matches++;
+		}
+	}
+	return -1;
 }
 
 int Mp4Atom::isLoaded()
@@ -320,4 +269,36 @@ void Mp4Atom::parseChildren(int64_t startOffset)
 	}
 
 	this->parsedOffset = pos;
+}
+
+Mp4Atom *Mp4Atom::findOrParseChild(uint32_t fourcc, int occurrence)
+{
+	Mp4Atom *found = this->findChildByTypeAtOrAfter(fourcc, (uint32_t)occurrence);
+	if (found != NULL)
+		return found;
+
+	int64_t pos = this->parsedOffset;
+	Mp4Atom *matched = NULL;
+	while (pos < this->atomSize) {
+		uint8_t hdr[8];
+		sceClibMemset(hdr, 0, sizeof(hdr));
+		if (this->readData(pos, 8, hdr) != MP4_OK)
+			break;
+		int64_t childSize = (int32_t)mp4ReadBe32(hdr);
+		if (childSize < 0 || pos + childSize > this->atomSize)
+			break;
+		uint32_t childFourcc = (uint32_t)hdr[4] | ((uint32_t)hdr[5] << 8) |
+		                       ((uint32_t)hdr[6] << 16) | ((uint32_t)hdr[7] << 24);
+		Mp4Atom *child = new Mp4Atom((Mp4DataReader *)this, pos, childSize, childFourcc, 8, this->allocator);
+		if (child == NULL)
+			break;
+		mp4AtomListPushBack(&this->children, child);
+		pos += childSize;
+		if (childFourcc == fourcc) {
+			matched = child;
+			break;
+		}
+	}
+	this->parsedOffset = pos;
+	return matched;
 }

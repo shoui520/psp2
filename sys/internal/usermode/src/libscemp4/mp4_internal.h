@@ -163,6 +163,7 @@ static inline __attribute__((always_inline)) void mp4MspaceFree(void *ptr)
 
 #ifdef __cplusplus
 void *operator new(size_t size);
+inline void *operator new(size_t, void *ptr) { return ptr; }
 #endif
 
 /* Atomic helpers (using ARM ldrex/strex via SNC builtins) */
@@ -279,14 +280,65 @@ struct Mp4ListNode {
 	Mp4ListNode<T> *prev;
 	T               value;
 	Mp4ListNode<T> *next;
+
+	T &getValueAt(uint32_t curIdx, uint32_t targetIdx)
+	{
+		if (curIdx == targetIdx)
+			return value;
+		if (curIdx >= targetIdx)
+			return prev->getValueAt(curIdx - 1, targetIdx);
+		return next->getValueAt(curIdx + 1, targetIdx);
+	}
+
+	Mp4ListNode<T> *findPrev(Mp4ListNode<T> *target)
+	{
+		if (target == this)
+			return prev;
+		return next->findPrev(target);
+	}
 };
+
+template <typename T>
+struct Mp4List;
 
 template <typename T>
 class Mp4ListIterator {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(8, size); }
+	Mp4ListIterator() : listPtr(NULL), currentNode(NULL), index(0) {}
 	virtual ~Mp4ListIterator() {}
 
-	void           *listPtr;
+	bool operator!=(const Mp4ListIterator<T> &other) const
+	{
+		if (listPtr != other.listPtr)
+			return true;
+		if (listPtr == NULL)
+			return true;
+		uint32_t cnt = listPtr->count;
+		if (other.index >= cnt || index >= cnt) {
+			if (other.index == cnt && index == cnt)
+				return false;
+			return true;
+		}
+		return listPtr->at(other.index) != listPtr->at(index);
+	}
+
+	T &operator*() const
+	{
+		if (index < listPtr->count)
+			return currentNode->getValueAt(0, 0);
+		return listPtr->sentinel->getValueAt(0, 0);
+	}
+
+	Mp4ListIterator<T> &operator++()
+	{
+		if (index <= listPtr->count)
+			index++;
+		currentNode = currentNode->next;
+		return *this;
+	}
+
+	Mp4List<T>     *listPtr;
 	Mp4ListNode<T> *currentNode;
 	uint32_t        index;
 };
@@ -302,6 +354,41 @@ struct Mp4List {
 	Mp4ListIterator<T>  *endIter;
 	Mp4ListNode<T>      *sentinel;
 	SceKernelLwMutexWork mutex;
+
+	T &at(uint32_t idx) const
+	{
+		if (idx >= count)
+			return sentinel->getValueAt(0, 0);
+		if (idx >= (count >> 1))
+			return tail->getValueAt(count - 1, idx);
+		return head->getValueAt(0, idx);
+	}
+
+	Mp4ListIterator<T> begin()
+	{
+		Mp4ListIterator<T> *iter = beginIter;
+		if (iter == NULL) {
+			iter = new Mp4ListIterator<T>();
+			beginIter = iter;
+		}
+		iter->listPtr = this;
+		iter->currentNode = head;
+		iter->index = 0;
+		return *iter;
+	}
+
+	Mp4ListIterator<T> end()
+	{
+		Mp4ListIterator<T> *iter = endIter;
+		if (iter == NULL) {
+			iter = new Mp4ListIterator<T>();
+			endIter = iter;
+		}
+		iter->listPtr = this;
+		iter->currentNode = head;
+		iter->index = count;
+		return *iter;
+	}
 };
 
 /* Forward declarations */
@@ -347,7 +434,40 @@ public:
 class Mp4Atom {
 public:
 	Mp4Atom(Mp4DataReader *reader, int64_t offset, int64_t size, uint32_t fourcc, int headerSize, SceAvPlayerMemAllocator *allocator);
-	virtual ~Mp4Atom();
+	virtual ~Mp4Atom()
+	{
+		for (Mp4ListIterator<Mp4Atom *> it = this->children.begin(); it != this->children.end(); ++it) {
+			Mp4Atom *child = *it;
+			if (child != NULL)
+				delete child;
+		}
+
+		while (this->children.count != 0) {
+			sceKernelLockLwMutex(&this->children.mutex, 1, NULL);
+			if (this->children.count != 0 && this->children.tail != NULL) {
+				Mp4ListNode<Mp4Atom *> *tail = this->children.tail;
+				Mp4ListNode<Mp4Atom *> *prev = tail->findPrev(tail);
+				if (prev != NULL)
+					prev->next = NULL;
+				mp4MspaceFree(tail);
+				this->children.tail = prev;
+				this->children.count--;
+				this->children.totalBytes -= sizeof(Mp4ListNode<Mp4Atom *>);
+			}
+			sceKernelUnlockLwMutex(&this->children.mutex, 1);
+		}
+
+		if (this->children.isShallowCopy == 0) {
+			if (this->children.beginIter != NULL)
+				delete this->children.beginIter;
+			if (this->children.endIter != NULL)
+				delete this->children.endIter;
+			if (this->children.sentinel != NULL)
+				mp4MspaceFree(this->children.sentinel);
+		}
+
+		sceKernelDeleteLwMutex(&this->children.mutex);
+	}
 	virtual int readData(int64_t relOffset, uint32_t length, void *dst);
 	virtual int64_t getSize() { return atomSize; }
 	virtual int isLoaded();
@@ -363,15 +483,7 @@ public:
 	virtual Mp4Atom *findChildByTypeAtOrAfter(uint32_t fourcc, uint32_t minOccurrence);
 	virtual int64_t getChildOffsetByType(uint32_t fourcc, uint32_t minOccurrence);
 	virtual void parseChildren(int64_t startOffset);
-
-	inline __attribute__((always_inline)) Mp4Atom *findOrParseChild(uint32_t fourcc, int occurrence)
-	{
-		Mp4Atom *found = this->findChildByTypeAtOrAfter(fourcc, (uint32_t)occurrence);
-		if (found != NULL)
-			return found;
-		this->parseChildren(this->parsedOffset);
-		return this->findChildByTypeAtOrAfter(fourcc, (uint32_t)occurrence);
-	}
+	Mp4Atom *findOrParseChild(uint32_t fourcc, int occurrence);
 
 	SceAvPlayerMemAllocator *allocator;
 	Mp4DataReader           *reader;
@@ -474,6 +586,11 @@ struct Mp4SidxEntry {
 	uint8_t  startsWithSap;
 	uint8_t  pad[3];
 	uint32_t sapDeltaTime;
+
+	bool operator!=(const Mp4SidxEntry &other) const
+	{
+		return sceClibMemcmp(this, &other, sizeof(*this)) != 0;
+	}
 };
 
 /* Fragmented MP4 per-track run (traf / tfhd / trun) */
@@ -528,6 +645,7 @@ public:
 	bool isEndOfFile();
 	int parseSidx();
 	Mp4SidxEntry *getSidxEntry(uint32_t index);
+	Mp4SidxEntry *getSidxEntryConst(uint32_t index);
 	int loadMoof(Mp4Atom *moofAtom);
 	int dispatchBox(Mp4Atom *atom, int mode);
 	int loadNextMoof();
@@ -670,6 +788,11 @@ struct Mp4AvcSpsInfo {
 	int32_t  nalSize;
 	uint8_t  valid;
 	uint8_t  profileIdc;
+
+	bool operator!=(const Mp4AvcSpsInfo &other) const
+	{
+		return sceClibMemcmp(this, &other, sizeof(*this)) != 0;
+	}
 	uint8_t  levelIdc;
 	uint8_t  headerPad;
 	uint32_t spsId;
@@ -843,7 +966,7 @@ public:
 class Mp4Movie {
 public:
 	Mp4Movie(Mp4Atom *rootAtom, SceAvPlayerMemAllocator *allocator, int32_t streamFlags);
-	inline __attribute__((always_inline)) ~Mp4Movie();
+	~Mp4Movie();
 	int readData(int64_t offset, uint32_t length, void *dst);
 
 	Mp4Atom                 *rootAtom;
@@ -889,6 +1012,9 @@ public:
 	int readNextSample(Mp4DemuxSample *outSample);
 	int copyLastSampleData(void *dst);
 	int readTrackSample(uint32_t trackIndex, Mp4DemuxSample *outSample);
+	int getUnsupportedModeA();
+	int getUnsupportedModeB();
+	int getUnsupportedModeC();
 
 	int32_t                   demuxHeaderReserved;
 	SceAvPlayerMemAllocator  *allocator;
@@ -1005,55 +1131,6 @@ inline __attribute__((always_inline)) Mp4Track::~Mp4Track()
 	}
 }
 
-inline __attribute__((always_inline)) Mp4Movie::~Mp4Movie()
-{
-	Mp4ListNode<Mp4Track *> *cur = this->tracks.head;
-	while (cur != NULL) {
-		Mp4Track *trk = cur->value;
-		if (trk != NULL) {
-			trk->~Mp4Track();
-			mp4MspaceFree(trk);
-		}
-		cur = cur->next;
-	}
-
-	while (this->tracks.count != 0) {
-		sceKernelLockLwMutex(&this->tracks.mutex, 1, NULL);
-		if (this->tracks.count != 0 && this->tracks.tail != NULL) {
-			Mp4ListNode<Mp4Track *> *tail = this->tracks.tail;
-			Mp4ListNode<Mp4Track *> *prev = tail->prev;
-			if (prev != NULL)
-				prev->next = NULL;
-			mp4MspaceFree(tail);
-			this->tracks.tail = prev;
-			this->tracks.count--;
-			this->tracks.totalBytes -= sizeof(Mp4ListNode<Mp4Track *>);
-		}
-		sceKernelUnlockLwMutex(&this->tracks.mutex, 1);
-	}
-
-	if (this->tracks.isShallowCopy == 0) {
-		if (this->tracks.beginIter != NULL)
-			delete this->tracks.beginIter;
-		if (this->tracks.endIter != NULL)
-			delete this->tracks.endIter;
-		if (this->tracks.sentinel != NULL)
-			mp4MspaceFree(this->tracks.sentinel);
-	}
-	sceKernelDeleteLwMutex(&this->tracks.mutex);
-
-	if (this->rootAtomRef != NULL) {
-		mp4AtomicDec32((volatile uint32_t *)&this->rootAtomRef->refCount);
-		if (this->rootAtomRef->refCount <= 0) {
-			sceKernelDeleteLwMutex(&this->rootAtomRef->mutex);
-			mp4MspaceFree(this->rootAtomRef);
-			if (this->rootAtom != NULL)
-				delete this->rootAtom;
-		}
-	}
-	this->rootAtom = NULL;
-	this->rootAtomRef = NULL;
-}
 int mp4CursorAdvance(Mp4TrackCursor *cursor);
 int mp4CursorRewind(Mp4TrackCursor *cursor);
 int mp4CursorReadSample(Mp4TrackCursor *cursor, Mp4Movie *movie, Mp4DemuxSample *outSample);
