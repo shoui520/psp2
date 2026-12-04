@@ -103,6 +103,43 @@ typedef struct G729BitDecState {
 	uint32_t tail[13];
 } G729BitDecState;
 
+/* VAD state block embedded at coder + 0x1640 (size = 0xB4) */
+typedef struct G729VadBlock {
+	uint32_t header[5];               /* +0x00..+0x13 */
+	float meanLsf[3];                 /* +0x14..+0x1F (a1[1429..1431]) */
+	float meanEnergy[7];              /* +0x20..+0x3B (a1[1432..1438]) */
+	uint32_t mid[17];                 /* +0x3C..+0x7F */
+	uint32_t minPad;                  /* +0x80 (a1[1456]) */
+	float minEnergy;                  /* +0x84 (a1[1457] = 1e38f) */
+	float minEnergyNext;              /* +0x88 (a1[1458]) */
+	float minEnergyPrev;              /* +0x8C (a1[1459]) */
+	float energyFloor;                /* +0x90 (a1[1460]) */
+	float meanFullEnergy;             /* +0x94 (a1[1461]) */
+	uint32_t padEnergy;               /* +0x98 (a1[1462]) */
+	float meanLowEnergy;              /* +0x9C (a1[1463]) */
+	int32_t frameCounter;             /* +0xA0 (a1[1464]) */
+	int32_t hangoverCount;            /* +0xA4 (a1[1465]) */
+	int32_t prevVadDecision;          /* +0xA8 (a1[1466] = 1) */
+	int32_t burstCount;               /* +0xAC (a1[1467]) */
+	int32_t speechFlag;               /* +0xB0 (a1[1468]) */
+} G729VadBlock;
+
+/* Taming / excitation-error state block (used by g729UpdateBfiGain, Init/Test/UpdateExcErr) */
+typedef struct G729TamingState {
+	uint32_t prefix[14];              /* +0x00..+0x37 */
+	int32_t bfiMode;                  /* +0x38 */
+	float pastPitchGain[6];           /* +0x3C..+0x53 */
+	float pastCodeGain;               /* +0x54 */
+	int32_t onsetFlag;                /* +0x58 */
+	float excErr[4];                  /* +0x5C..+0x6B */
+} G729TamingState;
+
+/* Backward/forward mode dominance counter */
+typedef struct G729BwdCountState {
+	uint32_t bwdCount;
+	uint32_t fwdCount;
+} G729BwdCountState;
+
 /* Core encoder DSP state (exact Sony layout at ctx + 0x28, size = 0x1778) */
 typedef struct G729CoderState {
 	float oldSpeech[G729_PAST_SPEECH_LEN];
@@ -119,7 +156,8 @@ typedef struct G729CoderState {
 	int32_t cngSeed;                  /* +0x15D0 */
 	uint8_t cngTail[0x54];            /* +0x15D4..+0x1627 */
 	G729HpfState hpf;                 /* +0x1628..+0x1637 */
-	uint8_t preProcTail[0xBC];        /* +0x1638..+0x16F3 */
+	uint32_t preProcPad[2];           /* +0x1638..+0x163F */
+	G729VadBlock vad;                 /* +0x1640..+0x16F3 */
 	G729BitEncState bitState;         /* +0x16F4..+0x175F */
 	int32_t internalError;            /* +0x1760 (ctx + 0x1788) */
 	int32_t frameNumber;              /* +0x1764 (ctx + 0x178C) */
@@ -241,6 +279,10 @@ extern const float g_g729PreProcA[3];
 extern const float g_g729PreProcB[3];
 extern const float g_g729PostProcA[3];
 extern const float g_g729PostProcB[3];
+extern const int32_t g_g729Gray[32];
+extern const int32_t g_g729TrackTable0[16];
+extern const int32_t g_g729TrackTable1[32];
+extern const float g_g729GainPred[4];
 
 /* Math helpers (g729_math.c — Sony hard-float VFP math library) */
 #define G729_VFP __attribute__((pcs("aapcs-vfp")))

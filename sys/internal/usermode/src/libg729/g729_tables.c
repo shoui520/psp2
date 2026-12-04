@@ -132,3 +132,23 @@ const float g_g729PostProcA[3] = { 1.0f, 1.9330735f, -0.935892f };
 const float g_g729PostProcB[3] = { 0.9398058f, -1.8795834f, 0.9398058f };
 const float g_g729PreProcA[3] = { 1.0f, 1.9059465f, -0.9114024f };
 const float g_g729PreProcB[3] = { 0.92727435f, -1.8544941f, 0.92727435f };
+
+/* Gray code and 6.4 kbps ACELP pulse track tables */
+const int32_t g_g729Gray[32] = {
+	0, 1, 3, 2, 7, 6, 4, 5, 15, 14, 12, 13, 8, 9, 11, 10,
+	31, 30, 28, 29, 24, 25, 27, 26, 16, 17, 19, 18, 23, 22, 20, 21
+};
+
+const int32_t g_g729TrackTable1[32] = {
+	0, 2, 4, 5, 7, 9, 10, 12, 14, 15, 17, 19, 20, 22, 24, 25,
+	27, 29, 30, 32, 34, 35, 37, 39, 1, 6, 11, 16, 21, 26, 31, 36
+};
+
+const int32_t g_g729TrackTable0[16] = {
+	1, 3, 6, 8, 11, 13, 16, 18, 21, 23, 26, 28, 31, 33, 36, 38
+};
+
+/* Fixed 4th-order MA predictor for log-energy gain prediction */
+const float g_g729GainPred[4] = {
+	0.68f, 0.58f, 0.34f, 0.19f
+};
