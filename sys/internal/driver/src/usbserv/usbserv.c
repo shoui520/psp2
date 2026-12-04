@@ -140,7 +140,7 @@ static int __attribute__((noinline, noclone)) usb1MacSelect(int mode, int action
 		return SERV_ERROR(INVALID_PARAM);
 	return usb1MacSelectDevice();
 }
-static int port2Host(void)
+static int __attribute__((noinline)) port2Host(void)
 {
 	unsigned info;
 	if (SceSblAIMgrForDriver_C6E83F34())
@@ -470,35 +470,37 @@ int _sceUsbServInit(unsigned arglen, const void *argp)
 	s_event = sceKernelCreateEventFlag("SceUsbserv", SCE_KERNEL_EVF_ATTR_MULTI, 0, NULL);
 	if (s_event < 0) {
 		DEBUG(6, 1064, "_sceUsbServInit", "# ERROR # sceKernelCreateEventFlag 0x%08x\n", s_event);
-		goto deleteMutex;
+		sceKernelDeleteMutex(s_mutex);
+		return 1;
 	}
 	s_thread = sceKernelCreateThread("SceUsbServ", UsbServThread, 60, 0x2000, 0, 0x80000, NULL);
 	if (s_thread < 0) {
 		DEBUG(6, 1073, "_sceUsbServInit", "# ERROR # sceKernelCreateThread 0x%08x\n", s_thread);
-		goto deleteEvent;
+		sceKernelDeleteEventFlag(s_event);
+		sceKernelDeleteMutex(s_mutex);
+		return 1;
 	}
 	sceKernelStartThread(s_thread, 0, NULL);
 	s_systemHandler = sceKernelRegisterSysEventHandler("SceUsbServ", _sceUsbServSysEventHandler, NULL);
 	if (s_systemHandler < 0) {
 		DEBUG(6, 1083, "_sceUsbServInit", "# ERROR # sceKernelRegisterSysEventHandler 0x%08x\n", s_systemHandler);
-		goto deleteThread;
+		sceKernelDeleteThread(s_thread);
+		sceKernelDeleteEventFlag(s_event);
+		sceKernelDeleteMutex(s_mutex);
+		return 1;
 	}
 	s_processHandler = sceKernelRegisterProcEventHandler("SceUsbserv", &events, NULL);
 	if (s_processHandler < 0) {
 		DEBUG(6, 1090, "_sceUsbServInit", "# ERROR # sceKernelRegisterProcEventHandler 0x%08x\n", s_processHandler);
 		sceKernelUnregisterSysEventHandler(s_systemHandler);
-		goto deleteThread;
+		sceKernelDeleteThread(s_thread);
+		sceKernelDeleteEventFlag(s_event);
+		sceKernelDeleteMutex(s_mutex);
+		return 1;
 	}
 	if (SceSblAIMgrForDriver_71608CA3())
 		SceUsbdForDriver_1EC94F18(&s_driver);
 	return 0;
-deleteThread:
-	sceKernelDeleteThread(s_thread);
-deleteEvent:
-	sceKernelDeleteEventFlag(s_event);
-deleteMutex:
-	sceKernelDeleteMutex(s_mutex);
-	return 1;
 }
 int sceUsbServMacSelect(SceUInt port, SceBool mode)
 {
@@ -524,7 +526,7 @@ SceBool SceUsbServForDriver_F0553A69(SceUInt port)
 {
 	return port < 3 ? s_mode[port] : SERV_ERROR(INVALID_PARAM);
 }
-int sceUsbServAccessoryActivate(void)
+static inline __attribute__((always_inline)) int accessoryActivate(void)
 {
 	int ret = 0;
 	lock();
@@ -532,47 +534,65 @@ int sceUsbServAccessoryActivate(void)
 		usb0MacSelect(0, 1);
 		sceSysconCtrlAccPower(1);
 	}
-	if (!sceKernelIsUserModeThread()) {
-		s_owner[0].count++;
-		goto out;
-	}
-	int pid = sceKernelGetProcessId();
-	if (pid >= 0) {
-		for (int i = 1; i < OWNER_MAX; i++)
-			if (s_owner[i].process == pid) {
-				s_owner[i].count++;
-				goto out;
-			}
-		for (int i = 1; i < OWNER_MAX; i++)
-			if (s_owner[i].process == -1) {
-				s_owner[i].count++;
-				s_owner[i].process = pid;
-				goto out;
-			}
-	}
-	ret = SERV_ERROR(FATAL);
-out:
+	do {
+		if (!sceKernelIsUserModeThread()) {
+			s_owner[0].count++;
+			break;
+		}
+		int pid = sceKernelGetProcessId();
+		if (pid >= 0) {
+			int found = 0;
+			for (int i = 1; i < OWNER_MAX; i++)
+				if (s_owner[i].process == pid) {
+					s_owner[i].count++;
+					found = 1;
+					break;
+				}
+			if (found)
+				break;
+			for (int i = 1; i < OWNER_MAX; i++)
+				if (s_owner[i].process == -1) {
+					s_owner[i].count++;
+					s_owner[i].process = pid;
+					found = 1;
+					break;
+				}
+			if (found)
+				break;
+		}
+		ret = SERV_ERROR(FATAL);
+	} while (0);
 	unlock();
 	return ret;
+}
+int sceUsbServAccessoryActivate(void)
+{
+	return accessoryActivate();
 }
 int sceUsbServAccessoryDeactivate(void)
 {
 	lock();
 	if (!sceKernelIsUserModeThread()) {
-		if (s_owner[0].count > 1)
+		if (s_owner[0].count > 1) {
 			s_owner[0].count--;
-		else
-			s_owner[0].count = 0;
+			unlock();
+			return 0;
+		}
+		s_owner[0].count = 0;
 	} else {
 		int pid = sceKernelGetProcessId();
 		unsigned i;
-		if (pid < 0)
-			goto fail;
+		if (pid < 0) {
+			unlock();
+			return SERV_ERROR(FATAL);
+		}
 		for (i = 1; i < OWNER_MAX; i++)
 			if (s_owner[i].process == pid && --s_owner[i].count <= 0)
 				break;
-		if (i == OWNER_MAX)
-			goto fail;
+		if (i == OWNER_MAX) {
+			unlock();
+			return SERV_ERROR(FATAL);
+		}
 		s_owner[i].count = 0;
 		s_owner[i].process = -1;
 	}
@@ -582,15 +602,16 @@ int sceUsbServAccessoryDeactivate(void)
 	}
 	unlock();
 	return 0;
-fail:
-	unlock();
-	return SERV_ERROR(FATAL);
 }
 int sceUsbServAccessoryActivateForUser(void)
 {
 	unsigned domain = sceSyscallEnter();
 	lock();
+#if FW_IS_400
+	int ret = accessoryActivate();
+#else
 	int ret = sceUsbServAccessoryActivate();
+#endif
 	unlock();
 	sceSyscallLeave(domain);
 	return ret;
