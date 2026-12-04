@@ -477,7 +477,6 @@ static __attribute__((noinline)) int GpioInit(void)
 		},
 	};
 
-	SceKernelAllocMemBlockKernelOpt opt;
 	GpioContext *ctx;
 	void *base;
 	unsigned bank, gate;
@@ -485,17 +484,19 @@ static __attribute__((noinline)) int GpioInit(void)
 
 	memset(s_gpio, 0, sizeof(s_gpio));
 	for (bank = 0; bank < 2; bank++) {
+		SceKernelAllocMemBlockKernelOpt opt = {
+			.size = sizeof(opt),
+			.attr = SCE_KERNEL_ALLOC_MEMBLOCK_ATTR_HAS_PADDR,
+		};
+
 		ctx = &s_gpio[bank];
-		memset(&opt, 0, sizeof(opt));
-		opt.size = 0x58;
-		opt.attr = 2;
-		if (bank) {
-			opt.paddr = GPIO1_REG_BASE;
-			ret = sceKernelAllocMemBlockForKernel("SceGpio1Reg", 0x20100806,
-				0x1000, &opt);
-		} else {
+		if (bank == 0) {
 			opt.paddr = GPIO0_REG_BASE;
 			ret = sceKernelAllocMemBlockForKernel("SceGpio0Reg", 0x20100806,
+				0x1000, &opt);
+		} else {
+			opt.paddr = GPIO1_REG_BASE;
+			ret = sceKernelAllocMemBlockForKernel("SceGpio1Reg", 0x20100806,
 				0x1000, &opt);
 		}
 		if (ret < 0)

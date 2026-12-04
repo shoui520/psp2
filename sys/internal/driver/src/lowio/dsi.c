@@ -242,6 +242,7 @@ static int DsiIntrHandler(int intrCode, void *arg)
 	const DsiVicMode *mode;
 	uint64_t target, output;
 	uint32_t intr, status, mask;
+	unsigned i;
 
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
 	if (!ctx->enabled) {
@@ -271,16 +272,10 @@ static int DsiIntrHandler(int intrCode, void *arg)
 	LowioDmb();
 	mask = ctx->subIntrMask;
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, intr);
-	if ((status & 1) && (mask & 1))
-		sceKernelCallSubIntrHandler(intrCode, 0, (void *)0);
-	if ((status & 2) && (mask & 2))
-		sceKernelCallSubIntrHandler(intrCode, 1, (void *)1);
-	if ((status & 4) && (mask & 4))
-		sceKernelCallSubIntrHandler(intrCode, 2, (void *)2);
-	if ((status & 8) && (mask & 8))
-		sceKernelCallSubIntrHandler(intrCode, 3, (void *)3);
-	if ((status & 0x10) && (mask & 0x10))
-		sceKernelCallSubIntrHandler(intrCode, 4, (void *)4);
+	for (i = 0; i < 5; i++) {
+		if ((status & (1U << i)) && (mask & (1U << i)))
+			sceKernelCallSubIntrHandler(intrCode, i, (void *)i);
+	}
 	return -1;
 }
 
