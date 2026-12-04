@@ -16,3 +16,4 @@ psp2_module(os0_kd_bootimage_audioin KIND kernel COMPILER gcc48 SOURCES
 	aec_rpc.c
 	capture_data.c
 )
+target_compile_options(os0_kd_bootimage_audioin PRIVATE -O3)
