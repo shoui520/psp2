@@ -116,13 +116,17 @@ CommonDialogWork *g_work = NULL;
 void emptyFunction(void);
 void (*g_emptyFunction)(void) = emptyFunction;
 
-static ui::Scene *s_dimmerScene;
-static ui::Camera *s_dimmerCamera;
-static ui::Plane *s_dimmerPlane;
-/* the dialogs gave no dimmer color: the dimmer is not shown */
-static bool s_noDimmerColor;
-static bool s_dimmerCreated;
-static int s_dimmerShowCount;
+struct DimmerState {
+	ui::Scene *scene;
+	ui::Camera *camera;
+	ui::Plane *plane;
+	/* the dialogs gave no dimmer color: the dimmer is not shown */
+	bool noColor;
+	bool created;
+	int showCount;
+};
+
+static DimmerState s_dimmer;
 
 extern const CommonDialogModuleInfo s_moduleInfoTable[];
 
@@ -144,28 +148,29 @@ static inline int findSlot(int dialogType)
 
 static inline const CommonDialogModuleInfo *findModuleInfo(int dialogType)
 {
-	const CommonDialogModuleInfo *info = NULL;
 	int i;
 
 	for (i = 0; s_moduleInfoTable[i].dialogType != 0; i++) {
-		if (s_moduleInfoTable[i].dialogType == dialogType) {
-			info = &s_moduleInfoTable[i];
-			break;
-		}
+		if (s_moduleInfoTable[i].dialogType == dialogType)
+			return &s_moduleInfoTable[i];
 	}
-	return info;
+	return NULL;
 }
 
-/* the same search, as OnFrameworkDestruction writes it: the terminator checked after the step */
-static inline const CommonDialogModuleInfo *findModuleInfoAfterStep(int dialogType)
+static inline bool matchDialogType(const int &entryType, int dialogType)
+{
+	return entryType == dialogType;
+}
+
+static inline const CommonDialogModuleInfo *findModuleInfoByEntry(int dialogType)
 {
 	int i;
 
-	for (i = 0; s_moduleInfoTable[i].dialogType != dialogType;) {
-		if (s_moduleInfoTable[++i].dialogType == 0)
-			return NULL;
+	for (i = 0; s_moduleInfoTable[i].dialogType != 0; i++) {
+		if (matchDialogType(s_moduleInfoTable[i].dialogType, dialogType))
+			return &s_moduleInfoTable[i];
 	}
-	return &s_moduleInfoTable[i];
+	return NULL;
 }
 
 /* the system's language as the paf Locale, which numbers the languages as the system does */
@@ -281,35 +286,36 @@ Framework *createFramework(int dialogType)
 
 void load_finish_callback(Plugin *plugin)
 {
-	SceUInt32 i;
+	SceUInt32 i = 0;
 
-	for (i = 0; i <= g_work->lastSlot; i++) {
+	do {
 		if (sceClibStrcmp(plugin->m_name.c_str(), g_work->slot[i].pluginName) == 0) {
+			CommonDialogWork *work;
+
 			g_work->slot[i].plugin = plugin;
-			g_work->slot[i].state = COMMON_DIALOG_SLOT_RUNNING;
-			if (sceAtomicIncrement32AcqRel(&g_work->openCount) == 0 &&
+			work = g_work;
+			work->slot[i].state = COMMON_DIALOG_SLOT_RUNNING;
+			if (sceAtomicIncrement32AcqRel(&work->openCount) == 0 &&
 			    !g_work->cdialogMode)
 				inputdevice::Unlock(0x7F);
 			return;
 		}
-	}
+	} while (++i <= g_work->lastSlot);
 	CDLG_ASSERT(0);
 }
 
 void unload_finish_callback(const char *name)
 {
 	CommonDialogSlot *slot = NULL;
-	SceUInt32 i;
+	SceUInt32 i = 0;
 	int ret;
 
-	for (i = 0;;) {
+	do {
 		if (sceClibStrcmp(name, g_work->slot[i].pluginName) == 0) {
 			slot = &g_work->slot[i];
 			break;
 		}
-		if (++i > g_work->lastSlot)
-			break;
-	}
+	} while (++i <= g_work->lastSlot);
 	CDLG_ASSERT(slot != NULL);
 	slot->state = COMMON_DIALOG_SLOT_UNLOADED;
 	if (sceAtomicDecrement32AcqRel(&g_work->openCount) == 1) {
@@ -317,13 +323,13 @@ void unload_finish_callback(const char *name)
 			Framework::Instance()->UnLoadCommonResourceAsync(NULL);
 			Framework::Instance()->RequestShutdown();
 		}
-		if (!s_noDimmerColor)
-			s_dimmerShowCount = 0;
-		if (s_dimmerCreated) {
-			s_dimmerScene->DestroyWidget();
-			s_dimmerCamera->DestroyWidget();
-			s_dimmerScene->DestroyWidget();
-			s_dimmerCreated = false;
+		if (!s_dimmer.noColor)
+			s_dimmer.showCount = 0;
+		if (s_dimmer.created) {
+			s_dimmer.scene->DestroyWidget();
+			s_dimmer.camera->DestroyWidget();
+			s_dimmer.scene->DestroyWidget();
+			s_dimmer.created = false;
 		}
 		ret = sceKernelSignalSema(g_work->frameworkSema, 1);
 		CDLG_ASSERT_RESULT(ret);
@@ -365,37 +371,32 @@ void createDimmer(void *arg)
 
 	if (g_work->hasDimmerColor)
 		color = &g_work->dimmerColor;
-	s_dimmerCreated = false;
-	s_dimmerShowCount = 0;
+	s_dimmer.created = false;
+	s_dimmer.showCount = 0;
 	env = Framework::Instance()->GetEnvironmentInstance();
-	s_dimmerScene = new ui::Scene(env, priority, NULL, NULL, 128);
-	s_dimmerCamera = new ui::Camera(s_dimmerScene, NULL);
-	s_dimmerPlane = new ui::Plane(s_dimmerScene, NULL);
-	if (s_dimmerScene == NULL || s_dimmerCamera == NULL || s_dimmerPlane == NULL) {
-		s_dimmerScene->DestroyWidget();
-		s_dimmerCamera->DestroyWidget();
-		s_dimmerScene->DestroyWidget();
+	s_dimmer.scene = new ui::Scene(env, priority, NULL, NULL, 128);
+	s_dimmer.camera = new ui::Camera(s_dimmer.scene, NULL);
+	s_dimmer.plane = new ui::Plane(s_dimmer.scene, NULL);
+	if (s_dimmer.scene == NULL || s_dimmer.camera == NULL || s_dimmer.plane == NULL) {
+		s_dimmer.scene->DestroyWidget();
+		s_dimmer.camera->DestroyWidget();
+		s_dimmer.scene->DestroyWidget();
 		CDLG_ASSERT_RESULT(COMMON_DIALOG_ERROR_NO_MEMORY);
 		return;
 	}
-	s_dimmerPlane->m_transition_complete = false;
-	s_dimmerPlane->m_transition = 0xFF;
-	s_dimmerPlane->DoTransitionReverse_core(0.0f, true);
-	ScePafWidget_4588699E(s_dimmerPlane, NULL, 2, 0.0f, NULL);
-	if (s_dimmerPlane->m_event_enable & 0x400)
-		s_dimmerPlane->EnableFocusEvent(false);
-	s_dimmerPlane->m_event_enable &= 0xFFFF000F;
+	s_dimmer.plane->Hide(0xff, NULL, NULL, 0.0f);
+	s_dimmer.plane->DisableEvent(0xFFF0);
 	if (color != NULL) {
 		math::v4 c(color->r / 255.0f, color->g / 255.0f, color->b / 255.0f,
 			   color->a / 255.0f);
 
-		s_dimmerPlane->SetColor(c);
-		s_noDimmerColor = false;
+		s_dimmer.plane->SetColor(c);
+		s_dimmer.noColor = false;
 	} else {
-		s_noDimmerColor = true;
+		s_dimmer.noColor = true;
 	}
-	s_dimmerPlane->SetAdjust(1, 1, 1);
-	s_dimmerCreated = true;
+	s_dimmer.plane->SetAdjust(1, 1, 1);
+	s_dimmer.created = true;
 }
 
 int OnFrameworkCreation(int dialogType)
@@ -433,7 +434,7 @@ int OnFrameworkDestruction(int dialogType)
 	Framework *framework;
 	ui::Environment *env;
 	int status;
-	int termArg;
+	SceUInt32 termArg[4];
 	int ret;
 
 	ret = sceKernelWaitSema(g_work->frameworkSema, 1, NULL);
@@ -442,7 +443,7 @@ int OnFrameworkDestruction(int dialogType)
 		return COMMON_DIALOG_ERROR_INTERNAL;
 	}
 	CDLG_ASSERT(g_work->slot[0].dialogType == dialogType);
-	info = findModuleInfoAfterStep(dialogType);
+	info = findModuleInfoByEntry(dialogType);
 	CDLG_ASSERT(info != NULL);
 	if (!g_work->frameworkShared) {
 		framework = Framework::Instance();
@@ -457,7 +458,7 @@ int OnFrameworkDestruction(int dialogType)
 			delete framework;
 		}
 		if (info->term != NULL)
-			info->term(&termArg);
+			info->term(termArg);
 	} else {
 		thread::CallQueue::main_thread_callqueue.WaitEmpty();
 	}
@@ -478,6 +479,7 @@ int OnPluginLoad(int dialogType)
 	int i = findSlot(dialogType);
 	const CommonDialogModuleInfo *info = NULL;
 	CommonDialogSlot *slot;
+	const char *pluginName;
 
 	CDLG_ASSERT(i >= 0);
 	Framework::Instance();
@@ -489,11 +491,12 @@ int OnPluginLoad(int dialogType)
 	param.init.private_heap_size = 0x100000;
 	/* the dialogs open later draw under the earlier ones */
 	param.init.draw_priority = 70 - i;
-	info = findModuleInfo(dialogType);
+	info = findModuleInfoByEntry(dialogType);
 	info->setPluginParam(&param);
+	pluginName = param.init.name.c_str();
 	slot = &g_work->slot[i];
 	slot->state = COMMON_DIALOG_SLOT_LOADING;
-	sceClibStrncpy(slot->pluginName, param.init.name.c_str(), sizeof(slot->pluginName));
+	sceClibStrncpy(slot->pluginName, pluginName, sizeof(slot->pluginName));
 	g_work->slot[i].pluginName[sizeof(slot->pluginName) - 1] = '\0';
 	Plugin::LoadAsync(param.init, load_finish_callback, 0);
 	return SCE_OK;
@@ -515,28 +518,28 @@ void showDimmer(void *arg)
 {
 	ui::Plane *plane;
 
-	if (!s_dimmerCreated || s_noDimmerColor)
+	if (!s_dimmer.created || s_dimmer.noColor)
 		return;
-	if (s_dimmerShowCount == 0) {
-		plane = s_dimmerPlane;
+	if (s_dimmer.showCount == 0) {
+		plane = s_dimmer.plane;
 		if (!plane->m_transition_complete) {
 			plane->m_transition = 0xFF;
 			plane->m_transition_complete = true;
 			plane->DoTransition_core(0.0f, true);
 		}
 		ScePafWidget_FF5BC957(plane, NULL, 2, 0.0f, NULL);
-		ScePafCommon_6CF3A3C8(0.0f, s_dimmerPlane, common::transition::Type_FadeinSlow, false,
+		ScePafCommon_6CF3A3C8(0.0f, s_dimmer.plane, common::transition::Type_FadeinSlow, false,
 				      false);
 	}
-	s_dimmerShowCount++;
+	s_dimmer.showCount++;
 }
 
 void hideDimmer(void *arg)
 {
-	if (!s_dimmerCreated || s_dimmerShowCount == 0)
+	if (!s_dimmer.created || s_dimmer.showCount == 0)
 		return;
-	if (--s_dimmerShowCount == 0)
-		ScePafCommon_B48C9BDC(0.0f, s_dimmerPlane, common::transition::Type_FadeinSlow, false,
+	if (--s_dimmer.showCount == 0)
+		ScePafCommon_B48C9BDC(0.0f, s_dimmer.plane, common::transition::Type_FadeinSlow, false,
 				      false);
 }
 
