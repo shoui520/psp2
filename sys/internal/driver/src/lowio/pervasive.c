@@ -30,7 +30,7 @@ static struct {
 	SceUID uids[16];
 #endif
 	uint8_t *tas[8];
-	uint32_t hardwareInfo[5];
+	volatile uint32_t hardwareInfo[5];
 } s_pervasive;
 
 #if !LOWIO_KBL
