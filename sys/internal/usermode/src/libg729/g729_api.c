@@ -9,7 +9,7 @@ static int32_t g729MapInternalError(uint32_t code)
 	return SCE_G729_ERROR_INTERNAL;
 }
 
-static int32_t g729EncoderInitInternal(G729EncoderContext *ctx)
+static __attribute__((noinline)) int32_t g729EncoderInitInternal(G729EncoderContext *ctx)
 {
 	if (ctx->paramRate > G729_RATE_11800 || ctx->paramVad > 1U)
 		return -1;
@@ -76,7 +76,7 @@ static void g729DecoderSyncStatus(G729DecoderContext *ctx)
 	ctx->statusError = (uint32_t)ctx->core.internalError;
 }
 
-static int32_t g729DecoderProcessFrame(const uint8_t *bitstreamIn, int16_t *pcmOut, G729DecoderContext *ctx)
+static __attribute__((noinline)) int32_t g729DecoderProcessFrame(const uint8_t *bitstreamIn, int16_t *pcmOut, G729DecoderContext *ctx)
 {
 	uint32_t bitLen = ctx->activeBitLen;
 	int32_t bfi = (int32_t)ctx->activeBfi;

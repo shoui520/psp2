@@ -110,6 +110,7 @@ typedef struct G729CoderState {
 	float memW0[G729_LPC_ORDER];
 	float memW[G729_LPC_ORDER];
 	float memErr[G729_LPC_ORDER + G729_SUBFRAME_LEN];
+	float excErr[4];
 	float sharp;
 	G729HpfState hpf;
 	G729VadState vad;
@@ -200,20 +201,99 @@ typedef struct G729DecoderContext {
 /* Tables (g729_tables.c) */
 extern const float g_g729HamWindow[G729_LPC_WINDOW_LEN];
 extern const float g_g729LagWindow[G729_LPC_ORDER];
+extern const float g_g729LagWindowBwd[G729_LPC_ORDER_BWD];
+extern const float g_g729HybridWindow[144];
 extern const float g_g729LspInit[G729_LPC_ORDER];
 extern const float g_g729MaPred[2][G729_MA_NP][G729_LPC_ORDER];
 extern const float g_g729MaPredSum[2][G729_LPC_ORDER];
 extern const float g_g729MaPredSumInv[2][G729_LPC_ORDER];
+extern const float g_g729LspCb1[128][G729_LPC_ORDER];
+extern const float g_g729LspCb2[32][G729_LPC_ORDER];
 extern const float g_g729GainCodebookA[8][2];
 extern const float g_g729GainCodebookB[16][2];
+extern const float g_g729GainThrA[4];
+extern const float g_g729GainThrB[8];
+extern const float g_g729GainPred[4];
+extern const int32_t g_g729GainMapA[8];
+extern const int32_t g_g729GainMapB[16];
+extern const int32_t g_g729GainInvMapA[8];
+extern const int32_t g_g729GainInvMapB[16];
 extern const float g_g729Inter3L[31];
 extern const float g_g729Inter3[13];
+extern const float g_g729PostUpLong[112];
+extern const float g_g729PostUpShort[28];
+extern const float g_g729VadLbfCorr[40];
 extern const float g_g729ChebGrid[61];
+extern const int32_t g_g729GrayCode[32];
+extern const int32_t g_g729InvGrayCode[32];
+extern const int32_t g_g729TrackPosA[32];
+extern const int32_t g_g729TrackPosB[16];
+extern const int32_t g_g729TrackPhase[16];
 extern const int32_t g_g729BitsNo8k[11];
 extern const int32_t g_g729BitsNo64k[11];
 extern const int32_t g_g729BitsNo118kFwd[14];
 extern const int32_t g_g729BitsNo118kBwd[12];
 extern const int32_t g_g729BitsNoSid[4];
+
+/* ACELP codebook search & decode (g729_acelp.c) */
+void g729CorH(const float *impulse, float rr[G729_SUBFRAME_LEN][G729_SUBFRAME_LEN]);
+void g729CorHX(const float *impulse, const float *target, float *corr);
+int32_t g729AcelpCodebook8k(const float *target, const float *impulse, int32_t pitchLag, float sharp, int32_t subframeIdx, float *codeVec, float *filtCode, int32_t *outSign);
+int32_t g729AcelpCodebook64k(const float *target, const float *impulse, int32_t pitchLag, float sharp, float *codeVec, float *filtCode, int32_t *outSign);
+void g729AcelpCodebook118k(const float *target, const float *impulse, int32_t pitchLag, float sharp, int32_t isBwdMode, float *codeVec, float *filtCode, int32_t *outIndices);
+void g729DecodeAcelp8k(int32_t cbIdx, int32_t signMask, float *codeVec);
+void g729DecodeAcelp64k(int32_t cbIdx, int32_t signMask, float *codeVec);
+void g729DecodeAcelp118k(const int32_t *indices, int32_t isBwdMode, float *codeVec);
+
+/* Pitch search & conjugate gain quantization (g729_pitch_gain.c) */
+int32_t g729PitchOpenLoopFull(const float *wsp, int32_t lagMin, int32_t lagMax);
+float g729Interpol3(const float *sig, int32_t frac);
+int32_t g729PitchFr3(const float *exc, const float *xn, const float *impulse, int32_t lagMin, int32_t lagMax, int32_t subframeIdx, int32_t *outFrac, uint32_t rate);
+int32_t g729EncLag3(int32_t lag, int32_t frac, int32_t *lagMin, int32_t *lagMax, int32_t subframeIdx, uint32_t rate);
+void g729DecLag3(int32_t index, int32_t lagMin, int32_t lagMax, int32_t subframeIdx, int32_t *outLag, int32_t *outFrac, uint32_t rate);
+void g729PredLt3Full(float *exc, int32_t lag, int32_t frac);
+float g729ComputePitchGain(const float *xn, const float *filteredPitch, float *gCoeff);
+void g729GainPredict(const float *pastQuaEnergy, const float *codeVec, float *outGcode0);
+void g729GainUpdate(float *pastQuaEnergy, float gCode);
+void g729GainUpdateErasure(float *pastQuaEnergy);
+int32_t g729QuaGain8k(const float *codeVec, const float *gCoeff, float *outGp, float *outGc, int32_t tameFlag, float *pastQuaEnergy);
+int32_t g729QuaGain64k(const float *codeVec, const float *gCoeff, float *outGp, float *outGc, int32_t tameFlag, float *pastQuaEnergy);
+void g729DecGain(int32_t index, const float *codeVec, int32_t bfi, float *gainPitch, float *gainCode, float *pastQuaEnergy, uint32_t rate);
+
+/* VAD / DTX / CNG (g729_cng_vad.c) */
+int32_t g729VadDecisionFull(G729VadState *vad, const float *refl, const float *lsf, const float *corr, const float *speech);
+void g729CalcPastFilt(const float *autoCorrSum, float *lpcOut);
+void g729CalcRCoeff(const float *lpc, float *rCoeff);
+int32_t g729QuaSidGain(const float *energyHist, int32_t count, float *outGainQ);
+void g729SidLsfqEncode(const float *lsf, float *lsfQ, int32_t *indices, float freqPrev[G729_MA_NP][G729_LPC_ORDER]);
+void g729CodCng(G729CoderState *state, const float *autoCorr, int32_t *prm, float *azBoth);
+void g729DecCng(G729DecoderCoreState *state, const int32_t *prm, float *synthOut, float *azDec, int32_t *pitchDelays);
+void g729CalcExcRand(float curGain, float *exc, uint32_t *seed, int32_t length);
+
+/* Annex E backward LPC, perceptual weighting & adaptive postfilter (g729_bwd_post.c) */
+void g729AutocorrHybWindow(const float *synthBuf, float *autoCorr, float *recAutoCorr);
+void g729SetLpcMode(G729BwdState *bwd, const float *speech, const float *synthBwd, const float *lpcFwd, const float *lpcBwd, float predGainFwd, float predGainBwd, int32_t *outMode);
+void g729MusicDetect(G729BwdState *bwd, const float *refl, const float *lpcBwd, float pitchGain, float frameEnergy);
+void g729IntBwd(const float *lpcBwdPrev, const float *lpcBwdCur, float *lpcInt, int32_t order);
+void g729PercVarE(const float *lpc, float *gamma1, float *gamma2, const float *lsfInt, const float *lsfNew, int32_t isBwd);
+void g729PostFilterLongTerm(int32_t pitchDelay, const float *resIn, float *resOut, int32_t *voicing, int32_t maxOrder);
+void g729PostFilterShortTerm(const float *resIn, const float *lpc, float *synthOut, int32_t order, G729PostFilterState *pf);
+void g729QuaLspFull(const float *lsp, float *lspQ, int32_t *indices, float freqPrev[G729_MA_NP][G729_LPC_ORDER]);
+void g729DecLspFull(const int32_t *indices, float *lspQ, int32_t bfi, float freqPrev[G729_MA_NP][G729_LPC_ORDER]);
+
+/* Taming, Annex D phase dispersion, CNG multi-frame & Annex E concealment (g729_taming_phdisp.c) */
+int32_t g729TestExcErr(const float *excErr, int32_t pitchLag, int32_t pitchFrac);
+void g729UpdateExcErr(float *excErr, float gainPitch, int32_t pitchLag);
+void g729PhdispFilter(float *codeVec, float gainPitch, float gainCode, float *prevPitchHist, float *prevCodeHist, float *prevOnsetGain, int32_t bfi, uint32_t rate);
+int32_t g729CmpFiltItakura(const float *rCoeff, const float *autoCorr, float threshold);
+void g729GaussExcCng(float curGain, float *exc, const float *pastExc, uint32_t *seed, int32_t length);
+void g729BwdLpcStabilize(float *lpcBwd, const float *lpcPrev, int32_t order);
+void g729ConcealHighRate(G729DecoderCoreState *state, float *subExc, float *codeVec, int32_t lag, int32_t isBwdMode);
+void g729LspDecwResetE(const float *bwdLpc, float *lspOld, float freqPrev[G729_MA_NP][G729_LPC_ORDER]);
+
+/* Annex E 10-pulse forward search & 30th-order backward postfilter (g729_annex_e_search.c) */
+void g729SearchAcelp10i40(const float *target, const float *impulse, int32_t pitchLag, float sharp, float *codeVec, float *filtCode, int32_t *outWords);
+void g729PostFilterBwd30(int32_t pitchDelay, const float *synthIn, const float *lpcBwd, float *synthOut, int32_t *voicing, G729PostFilterState *pf);
 
 /* Math helpers (g729_math.c) */
 float g729Fabsf(float value);
