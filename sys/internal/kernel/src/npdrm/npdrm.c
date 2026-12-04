@@ -2458,7 +2458,7 @@ _Static_assert(offsetof(struct NpDrmMultiDiscInfo, dataSignature) == 144,
 _Static_assert(offsetof(struct NpDrmMultiDiscInfo, blockSignature) == 200,
 	"multi-disc block signature ABI");
 
-int NpDrmEbootSigRead(int fd, const void *unused, SceInt64 size, const void *sha256,
+int NpDrmEbootSigRead(int fd, SceInt64 size, const void *sha256,
 	void *headDigest, void *dataDigest, char *buffer, SceSize bufferSize)
 {
 	struct NpDrmPbpHeader header;
@@ -2474,7 +2474,6 @@ int NpDrmEbootSigRead(int fd, const void *unused, SceInt64 size, const void *sha
 	int read;
 	int result;
 
-	(void)unused;
 	read = sceIoPread(fd, buffer, bufferSize, 0);
 	if (read < 0)
 		return read;
@@ -2643,8 +2642,9 @@ int NpDrmEbootSigGenerate(const char *ebootPath, const void *sha256, int type,
 	result = SceRtcForDriver_401C0954(&tick);
 	if (result < 0)
 		return result;
-	block.systemVersion = systemVersion < swVersion ? swVersion :
-		systemVersion;
+	if (systemVersion < swVersion)
+		systemVersion = swVersion;
+	block.systemVersion = systemVersion;
 	block.accountId = accountId;
 	block.tick = tick.tick;
 	result = sceIoGetstat(ebootPath, &stat);
@@ -2654,7 +2654,7 @@ int NpDrmEbootSigGenerate(const char *ebootPath, const void *sha256, int type,
 	if (result < 0)
 		return result;
 	fd = result;
-	result = NpDrmEbootSigRead(fd, dataDigest, stat.st_size, sha256,
+	result = NpDrmEbootSigRead(fd, stat.st_size, sha256,
 		headDigest, dataDigest, buffer, size);
 	if (result < 0) {
 		sceIoClose(fd);
@@ -2667,14 +2667,14 @@ int NpDrmEbootSigGenerate(const char *ebootPath, const void *sha256, int type,
 	if (type == 3) {
 		if (memcmp(buffer, "PSISOIMG", 8))
 			return SCE_NPDRM_ERROR_INVALID_FORMAT;
-		memcpy(block.magic, "NPPS1SIG", 8);
+		__builtin_memcpy(block.magic, "NPPS1SIG", 8);
 	} else {
 		const struct NpDrmNpumdHeader *npumd = buffer;
 
 		if (memcmp(npumd->magic, "NPUMDIMG", 8))
 			return SCE_NPDRM_ERROR_INVALID_FORMAT;
-		memcpy(block.magic, "NPUMDSIG", 8);
-		memcpy(block.info, npumd->titleInfo, sizeof(block.info));
+		__builtin_memcpy(block.magic, "NPUMDSIG", 8);
+		__builtin_memcpy(block.info, npumd->titleInfo, sizeof(block.info));
 	}
 	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(headDigest,
 		block.headSignature, 1);
@@ -2713,10 +2713,10 @@ _Static_assert(sizeof(struct NpDrmPspEbootSignature) == 0x100,
 int NpDrmPspEbootSigGenerate(const char *ebootPath, const void *sha256,
 	void *signature, void *buffer, unsigned int bufferSize)
 {
-	struct NpDrmPspEbootSignature block;
-	SceIoStat stat;
 	unsigned char headDigest[32];
 	unsigned char dataDigest[32];
+	SceIoStat stat;
+	struct NpDrmPspEbootSignature block;
 	unsigned int size;
 	unsigned int index;
 	int result;
@@ -2736,7 +2736,7 @@ int NpDrmPspEbootSigGenerate(const char *ebootPath, const void *sha256,
 	if (result < 0)
 		return result;
 	fd = result;
-	result = NpDrmEbootSigRead(fd, sha256, stat.st_size, sha256,
+	result = NpDrmEbootSigRead(fd, stat.st_size, sha256,
 		headDigest, dataDigest, buffer, size);
 	if (result < 0) {
 		sceIoClose(fd);
@@ -2755,10 +2755,9 @@ int NpDrmPspEbootSigGenerate(const char *ebootPath, const void *sha256,
 	if (result < 0)
 		return result;
 	memset(&block, 0, sizeof(block));
-	for (index = 0; index < 64 / sizeof(unsigned int); index++)
-		((unsigned int *)&block)[index] = ((const unsigned int *)buffer)[index];
+	__builtin_memcpy(&block, buffer, 64);
 	block.reserved = 0;
-	memcpy(block.magic, "NPUMDSIG", 8);
+	__builtin_memcpy(block.magic, "NPUMDSIG", 8);
 	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(headDigest,
 		block.headSignature, 0);
 	if (result < 0)
@@ -2786,7 +2785,7 @@ int NpDrmPspEbootSigGenerate(const char *ebootPath, const void *sha256,
  * per disc (the disc starts given by the caller), and the SHA-256 of the whole file is
  * not checked here (the caller verifies the disc block instead).
  */
-int NpDrmEbootSigReadMultiDisc(int fd, const void *unused, SceInt64 size,
+int NpDrmEbootSigReadMultiDisc(int fd, SceInt64 size,
 	unsigned int discCount, const SceInt64 *discOffsets, void *headDigest,
 	void *dataDigest, char *buffer, SceSize bufferSize)
 {
@@ -2801,7 +2800,6 @@ int NpDrmEbootSigReadMultiDisc(int fd, const void *unused, SceInt64 size,
 	int read;
 	int result;
 
-	(void)unused;
 	read = sceIoPread(fd, buffer, bufferSize, 0);
 	if (read < 0)
 		return read;
@@ -2948,7 +2946,7 @@ int NpDrmEbootSigGenerateMultiDisc(const char *ebootPath, const void *discInfo,
 			return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 		}
 	}
-	result = NpDrmEbootSigReadMultiDisc(fd, dataDigest, stat.st_size, count,
+	result = NpDrmEbootSigReadMultiDisc(fd, stat.st_size, count,
 		offsets, headDigest, dataDigest, buffer, size);
 	if (result < 0) {
 		sceIoClose(fd);
@@ -3210,7 +3208,7 @@ int NpDrmEbootSigVerify(const char *ebootPath, const void *signature,
 		if (result < 0)
 			return result;
 		fd = result;
-		result = NpDrmEbootSigRead(fd, headDigest, stat.st_size, NULL,
+		result = NpDrmEbootSigRead(fd, stat.st_size, NULL,
 			headDigest, dataDigest, buffer, size);
 		sceIoClose(fd);
 		if (result < 0)
@@ -3260,7 +3258,7 @@ int NpDrmEbootSigVerify(const char *ebootPath, const void *signature,
 			}
 			if (index == count)
 				result = NpDrmEbootSigReadMultiDisc(fd,
-					dataDigest, stat.st_size, count, offsets,
+					stat.st_size, count, offsets,
 					NULL, dataDigest, buffer, size);
 		}
 	} else {
