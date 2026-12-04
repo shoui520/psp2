@@ -260,7 +260,9 @@ _Static_assert(offsetof(G729DecoderContext, core.internalError) == 0x12D0, "dec 
 
 /* Tables (g729_tables.c) */
 extern const float g_g729HamWindow[G729_LPC_WINDOW_LEN];
-extern const float g_g729LagWindow[G729_LPC_ORDER];
+extern const float g_g729LagWindow[];
+extern const float g_g729LagWindowBwd[G729_LPC_ORDER_BWD];
+extern const float g_g729FreqPrevReset[G729_LPC_ORDER];
 extern const float g_g729LspInit[G729_LPC_ORDER];
 extern const float g_g729MaPred[2][G729_MA_NP][G729_LPC_ORDER];
 extern const float g_g729MaPredSum[2][G729_LPC_ORDER];
@@ -376,6 +378,21 @@ void g729LspGetQuant(const float lspCb1[][G729_LPC_ORDER], const float lspCb2[][
                      const float freqPrev[G729_MA_NP][G729_LPC_ORDER],
                      float *lspQ, const float *fgSum, float *lspEleOut, G729CngCommonState *cng);
 void g729PredLt3(float *exc, int32_t pitchLag, int32_t pitchFrac, int32_t subfrLen);
+
+/* Pitch / correlation / windowing helpers (g729_pitch.c) */
+G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCoeff, int32_t length);
+int32_t g729EncLag3(int32_t pitchLag, int32_t pitchFrac, int32_t *t0Min, int32_t *t0Max,
+                    int32_t pitMin, int32_t pitMax, int32_t subfr, int32_t rateFlag);
+void g729CorrXy2(const float *target, const float *filtPitch, const float *filtCode, float *gCoeff);
+void g729CorH(const float *impulse, const float *target, float *corrOut);
+void g729DecLag3(int32_t index, int32_t pitMin, int32_t pitMax, int32_t subfr,
+                 int32_t *pitchLag, int32_t *pitchFrac, int32_t rateFlag);
+void g729LspDecwReset(float freqPrev[G729_MA_NP][G729_LPC_ORDER], float *prevLsp, int32_t *prevMa);
+void g729Autocorr(const float *samples, float *corr);
+void g729LagWindow(int32_t order, float *corr);
+void g729LagWindowBwd(float *corr);
+void g729LspEncwReset(float freqPrev[G729_MA_NP][G729_LPC_ORDER]);
+void g729GetWeigt(const float *lsf, float *weights);
 
 /* Encoder core (g729_coder.c) */
 void g729PreProcessInit(G729CoderState *coder);
