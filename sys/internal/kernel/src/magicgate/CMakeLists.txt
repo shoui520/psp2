@@ -17,3 +17,5 @@ psp2_module(os0_kd_magicgate KIND kernel COMPILER gcc48 SOURCES
 	magicgate_keys.c
 	${MAGICGATE_WRAPPED_DATA}
 )
+target_compile_options(os0_kd_magicgate PRIVATE -funroll-loops)
+set_source_files_properties(magicgate_crypto.c PROPERTIES COMPILE_OPTIONS "-O3;-funroll-loops")
