@@ -31,5 +31,20 @@ psp2_module(vs0_sys_external_libSceBemp2sys KIND user COMPILER snc SOURCES
 	../../../../sdk/target/src/libsnc/unwind_pr2.c
 	../../../../sdk/target/src/libsnc/aeabi_div0.c
 )
-target_compile_definitions(vs0_sys_external_libSceBemp2sys PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(vs0_sys_external_libSceBemp2sys PRIVATE -Wl,--gc-sections)
+set_source_files_properties(
+	../../../../sdk/target/src/libsnc/i64ops.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
+target_link_options(vs0_sys_external_libSceBemp2sys PRIVATE
+	-Wl,--gc-sections
+	-Wl,--undefined=_ZN10BePrxMutexC1Ev
+	-Wl,--undefined=_ZN19BeSectionPacketizerD0Ev
+	-Wl,--undefined=_ZN19BeSectionPacketizerD1Ev
+	-Wl,--undefined=_ZN13EsStreamEntryC1Ev
+	-Wl,--undefined=_ZN17StreamFilterEntryC1Ev
+	-Wl,--undefined=_ZN12ProgramEntryC1Ev
+	-Wl,--undefined=_ZN7PidInfoC1Ev
+	-Wl,--undefined=_ZN16PmtSectionParserC1Ev
+	-Wl,--undefined=_ZN20PrivateSectionParserC1Ev
+	-Wl,--undefined=__i64_shift_right_1bit
+	-Wl,--undefined=__aeabi_unwind_cpp_pr2
+)
