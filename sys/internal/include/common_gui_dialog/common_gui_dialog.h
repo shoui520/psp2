@@ -223,8 +223,8 @@ struct CommonGuiMessageDialogOption {
  */
 class CommonGuiMessageDialogParam : public CommonGuiDialogParam {
 public:
-	CommonGuiMessageDialogParam()
-		: type(0), option(), buttonType(-2), buttonCount(2), defaultButton(2), cancelButton(2),
+	CommonGuiMessageDialogParam(SceInt32 error = 0)
+		: type(error), option(), buttonType(-2), buttonCount(2), defaultButton(2), cancelButton(2),
 		  messageId(0), closeOnSelect(false), modal(true), useLayout(false), handler(NULL),
 		  openHandler(NULL)
 	{

@@ -6,6 +6,7 @@
  * what has to be updated first. The file's name and every name here are ours: nothing names them.
  */
 #include <stddef.h>
+#include <string.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
 #include <appmgr.h>
@@ -76,10 +77,10 @@ using namespace paf;
 #define CROSS_CONTROLLER_DIALOG_PAGE_ID			0x5032be3f
 #define CROSS_CONTROLLER_DIALOG_MSG_SEARCHING		0x632b6733
 #define CROSS_CONTROLLER_DIALOG_MSG_NEED_UPDATE_VITA_SYS	0x6578516f
-#define CROSS_CONTROLLER_DIALOG_MSG_NEED_UPDATE_VITA_APP	0x3f09c4dc
-#define CROSS_CONTROLLER_DIALOG_MSG_NEED_UPDATE_PS3_SYS	0x103d21bc
-#define CROSS_CONTROLLER_DIALOG_MSG_NEED_UPDATE_PS3_APP	0x87c5726c
-#define CROSS_CONTROLLER_DIALOG_MSG_ERROR		0xc51a8da4
+#define CROSS_CONTROLLER_DIALOG_MSG_NEED_UPDATE_VITA_APP	0x3f0957dc
+#define CROSS_CONTROLLER_DIALOG_MSG_NEED_UPDATE_PS3_SYS	0x103d29bc
+#define CROSS_CONTROLLER_DIALOG_MSG_NEED_UPDATE_PS3_APP	0x87c4f76c
+#define CROSS_CONTROLLER_DIALOG_MSG_ERROR		0xc51aa4a4
 
 #define CROSS_CONTROLLER_DIALOG_UPDATER_URI		"settings_dlg:updater"
 #define CROSS_CONTROLLER_DIALOG_LAUNCH_FLAGS		0x60000
@@ -99,6 +100,8 @@ extern "C" void (*__start__Zpreinit_array[])(void);
 extern "C" void (*__stop__Zpreinit_array[])(void);
 extern "C" void (*__start__Zinit_array[])(void);
 extern "C" void (*__stop__Zinit_array[])(void);
+
+const char paf::s_empty_name[] = "";
 
 static Plugin::ModuleInterface s_moduleInterface;
 
@@ -159,6 +162,7 @@ extern "C" int module_stop(SceSize argSize, const void *argp)
 static __attribute__((noinline)) void crossControllerDialogInit(SceSize argSize, const void *argp)
 {
 	void (**init)(void);
+	Module *module;
 
 	__dso_handle = &__dso_handle;
 	for (init = __start__Zpreinit_array; init < __stop__Zpreinit_array; ++init) {
@@ -169,12 +173,13 @@ static __attribute__((noinline)) void crossControllerDialogInit(SceSize argSize,
 		if (*init != NULL)
 			(*init)();
 	}
+	module = *(Module *const *)argp;
 	s_moduleInterface.init_func = crossControllerDialogPluginInit;
 	s_moduleInterface.start_func = crossControllerDialogPluginStart;
 	s_moduleInterface.stop_func = crossControllerDialogPluginStop;
 	s_moduleInterface.exit_func = crossControllerDialogPluginExit;
 	s_moduleInterface.set_param_func = crossControllerDialogSetParam;
-	(*(Module *const *)argp)->SetInterface(0, &s_moduleInterface);
+	module->SetInterface(0, &s_moduleInterface);
 }
 
 static __attribute__((noinline)) void crossControllerDialogTerm(void)
@@ -204,30 +209,31 @@ static void crossControllerDialogSetParam(Plugin::InitParam2 *param)
 {
 }
 
+static inline wstring crossControllerDialogUtf8ToUtf16(const string &utf8)
+{
+	wstring out;
+
+	common::Utf8ToUtf16(utf8, &out, 0);
+	return out;
+}
+
 /* what has to be updated, or that the connection failed: the dialog's message, or the system
    update dialog */
 static int crossControllerDialogShowError(CommonDialogCrossControllerParam *work, SceInt32 error)
 {
-	CommonGuiMessageDialogParam param;
+	CommonGuiMessageDialogParam param(error);
 
-	param.type = error;
 	param.resourcePlugin = work->plugin;
-	param.dimmerColor[0] = 0.0f;
-	param.dimmerColor[1] = 0.0f;
-	param.dimmerColor[2] = 0.0f;
-	param.dimmerColor[3] = 0.0f;
+	*(math::v4 *)param.dimmerColor = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
 	switch (error) {
 	case SCE_CROSS_CONTROLLER_DIALOG_ERROR_NEED_UPDATE_VITA_SYS: {
 		CommonGuiLayoutDialogParam update;
 
 		update.resourcePlugin = work->plugin;
-		update.dimmerColor[0] = 0.0f;
-		update.dimmerColor[1] = 0.0f;
-		update.dimmerColor[2] = 0.0f;
-		update.dimmerColor[3] = 0.0f;
+		*(math::v4 *)update.dimmerColor = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
 		update.layout = SceCommonGuiDialog_22B17F2B;
 		update.layout.buttons = s_updateButtons;
-		update.text = work->plugin->GetString(IDParam("", CROSS_CONTROLLER_DIALOG_MSG_NEED_UPDATE_VITA_SYS));
+		update.text = work->plugin->GetString(IDParam(s_empty_name, CROSS_CONTROLLER_DIALOG_MSG_NEED_UPDATE_VITA_SYS));
 		update.handler = new CrossControllerDialogHandler(crossControllerDialogButton, work);
 		return SceCommonGuiDialog_CCFCD9A6(&update);
 	}
@@ -239,15 +245,9 @@ static int crossControllerDialogShowError(CommonDialogCrossControllerParam *work
 		break;
 	case SCE_CROSS_CONTROLLER_DIALOG_ERROR_NEED_UPDATE_PS3_APP: {
 		/* the message and the PS3's name under it */
-		wstring text(work->plugin->GetString(IDParam("", CROSS_CONTROLLER_DIALOG_MSG_NEED_UPDATE_PS3_APP)));
+		wstring text(work->plugin->GetString(IDParam(s_empty_name, CROSS_CONTROLLER_DIALOG_MSG_NEED_UPDATE_PS3_APP)));
 
-		{
-			string name(work->peerName);
-			wstring peerName;
-
-			common::Utf8ToUtf16(name, &peerName, 0);
-			text.append(L"\n\n" + peerName);
-		}
+		text.append(L"\n\n" + crossControllerDialogUtf8ToUtf16(string(work->peerName)));
 		param.title.format = text;
 		break;
 	}
@@ -259,6 +259,17 @@ static int crossControllerDialogShowError(CommonDialogCrossControllerParam *work
 	return SceCommonGuiDialog_20B141F1(&param);
 }
 
+static inline int crossControllerDialogOpenWaiting(CommonDialogCrossControllerParam *work, const IDParam &id)
+{
+	Plugin *plugin = work->plugin;
+	const CommonGuiDialogLayout *layout = work->cancelable ? &SceCommonGuiDialog_F8B2D7E1 :
+								 &SceCommonGuiDialog_2A68B4A4;
+	wstring text(plugin->GetString(id));
+	wstring heading;
+
+	return SceCommonGuiDialog_6CE14F66(plugin, heading, text, layout, crossControllerDialogButton, work);
+}
+
 /* opens the socket and the waiting dialog, which asks the network every second */
 static __attribute__((noinline)) void crossControllerDialogOpen(CommonDialogCrossControllerParam *work, Plugin *plugin)
 {
@@ -268,15 +279,9 @@ static __attribute__((noinline)) void crossControllerDialogOpen(CommonDialogCros
 	crossControllerDialogOpenSocket(work);
 	Plugin::PageOpenParam openParam;
 
-	plugin->PageOpen(IDParam("", CROSS_CONTROLLER_DIALOG_PAGE_ID), openParam);
-	{
-		IDParam searching("", CROSS_CONTROLLER_DIALOG_MSG_SEARCHING);
-		const CommonGuiDialogLayout *layout = work->cancelable ? &SceCommonGuiDialog_F8B2D7E1 :
-									 &SceCommonGuiDialog_2A68B4A4;
-
-		opened = (work->dialogId = SceCommonGuiDialog_6CE14F66(work->plugin, wstring(),
-			wstring(work->plugin->GetString(searching)), layout, crossControllerDialogButton, work)) >= 0;
-	}
+	plugin->PageOpen(IDParam(s_empty_name, CROSS_CONTROLLER_DIALOG_PAGE_ID), openParam);
+	opened = (work->dialogId = crossControllerDialogOpenWaiting(work,
+		IDParam(s_empty_name, CROSS_CONTROLLER_DIALOG_MSG_SEARCHING))) >= 0;
 	if (opened)
 		SceCommonGuiDialog_F1A40838(work->dialogId, crossControllerDialogPoll, work,
 					    CROSS_CONTROLLER_DIALOG_POLL_INTERVAL);
@@ -465,6 +470,60 @@ static int crossControllerDialogParseVersion(const char *str, SceSize len)
 	return 0;
 }
 
+static inline int crossControllerDialogCheckVersion(const SceUInt8 *value, int valueLen)
+{
+	int ret;
+
+	if ((SceUInt32)valueLen < sizeof(SceUInt16)) {
+		ret = SCE_NET_ERROR_EAGAIN;
+	} else {
+		ret = 0;
+		if (value[0] != 0)
+			ret = SCE_CROSS_CONTROLLER_DIALOG_ERROR_NEED_UPDATE_VITA_SYS;
+	}
+	return ret;
+}
+
+static inline int crossControllerDialogCheckTitleId(const char *expected, const SceUInt8 *value, int valueLen)
+{
+	int ret;
+
+	if (valueLen != CROSS_CONTROLLER_DIALOG_TITLE_ID_LEN) {
+		ret = SCE_NET_ERROR_EAGAIN;
+	} else {
+		int cmp = sceClibMemcmp(value, expected, CROSS_CONTROLLER_DIALOG_TITLE_ID_LEN);
+		ret = cmp != 0 ? (int)SCE_CROSS_CONTROLLER_DIALOG_ERROR_MISMATCH_APP : 0;
+	}
+	return ret;
+}
+
+static inline int crossControllerDialogCheckRecord(CommonDialogCrossControllerParam *work,
+						   SceUInt32 tag, const SceUInt8 *value, int valueLen)
+{
+	switch (tag) {
+	case CROSS_CONTROLLER_DIALOG_TAG_VERSION:
+		return crossControllerDialogCheckVersion(value, valueLen);
+	case CROSS_CONTROLLER_DIALOG_TAG_TITLE_ID:
+		return crossControllerDialogCheckTitleId(work->titleId, value, valueLen);
+	case CROSS_CONTROLLER_DIALOG_TAG_APP_VERSION:
+		return work->appVersion < crossControllerDialogParseVersion((const char *)value, valueLen)
+			? (int)SCE_CROSS_CONTROLLER_DIALOG_ERROR_NEED_UPDATE_VITA_APP : 0;
+	case CROSS_CONTROLLER_DIALOG_TAG_PS3_TITLE_ID:
+		return crossControllerDialogCheckTitleId(work->ps3TitleId, value, valueLen);
+	case CROSS_CONTROLLER_DIALOG_TAG_PS3_APP_VERSION:
+		return crossControllerDialogParseVersion(work->ps3AppMinVer,
+			sceClibStrnlen(work->ps3AppMinVer, sizeof(work->ps3AppMinVer))) >
+			crossControllerDialogParseVersion((const char *)value, valueLen)
+			? (int)SCE_CROSS_CONTROLLER_DIALOG_ERROR_NEED_UPDATE_PS3_APP : 0;
+	case CROSS_CONTROLLER_DIALOG_TAG_PEER_NAME:
+		sceClibStrncpy(work->peerName, (const char *)value,
+			       valueLen < (int)sizeof(work->peerName) - 1 ? valueLen : (int)sizeof(work->peerName) - 1);
+		return 0;
+	default:
+		return 0;
+	}
+}
+
 /* an answer's records: whether the PS3 runs the caller's PS3 title, and whether either side has
    to be updated; the PS3's address and name once it does */
 static __attribute__((noinline)) int crossControllerDialogParseReply(CommonDialogCrossControllerParam *work,
@@ -476,52 +535,19 @@ static __attribute__((noinline)) int crossControllerDialogParseReply(CommonDialo
 	while (len >= CROSS_CONTROLLER_DIALOG_RECORD_HEADER_SIZE) {
 		SceUInt32 tag = data[0] << 8 | data[1];
 		int size = data[2] << 8 | data[3];
-		const SceUInt8 *value = data + CROSS_CONTROLLER_DIALOG_RECORD_HEADER_SIZE;
-		int valueLen = len;
-		int ret = 0;
+		int valueLen = len > size ? size : len;
+		int ret;
 
-		if (valueLen > size)
-			valueLen = size;
-		switch (tag) {
-		case CROSS_CONTROLLER_DIALOG_TAG_VERSION:
-			if (valueLen < sizeof(SceUInt16))
-				ret = SCE_NET_ERROR_EAGAIN;
-			else if (value[0] != 0)
-				ret = SCE_CROSS_CONTROLLER_DIALOG_ERROR_NEED_UPDATE_VITA_SYS;
-			break;
-		case CROSS_CONTROLLER_DIALOG_TAG_TITLE_ID:
-			if (valueLen != CROSS_CONTROLLER_DIALOG_TITLE_ID_LEN)
-				ret = SCE_NET_ERROR_EAGAIN;
-			else if (sceClibMemcmp(value, work->titleId, CROSS_CONTROLLER_DIALOG_TITLE_ID_LEN) != 0)
-				ret = SCE_CROSS_CONTROLLER_DIALOG_ERROR_MISMATCH_APP;
-			break;
-		case CROSS_CONTROLLER_DIALOG_TAG_APP_VERSION:
-			if (work->appVersion < crossControllerDialogParseVersion((const char *)value, valueLen))
-				ret = SCE_CROSS_CONTROLLER_DIALOG_ERROR_NEED_UPDATE_VITA_APP;
-			break;
-		case CROSS_CONTROLLER_DIALOG_TAG_PS3_TITLE_ID:
-			if (valueLen != CROSS_CONTROLLER_DIALOG_TITLE_ID_LEN)
-				ret = SCE_NET_ERROR_EAGAIN;
-			else if (sceClibMemcmp(value, work->ps3TitleId, CROSS_CONTROLLER_DIALOG_TITLE_ID_LEN) != 0)
-				ret = SCE_CROSS_CONTROLLER_DIALOG_ERROR_MISMATCH_APP;
-			break;
-		case CROSS_CONTROLLER_DIALOG_TAG_PS3_APP_VERSION:
-			if (crossControllerDialogParseVersion(work->ps3AppMinVer,
-							      sceClibStrnlen(work->ps3AppMinVer, sizeof(work->ps3AppMinVer))) >
-			    crossControllerDialogParseVersion((const char *)value, valueLen))
-				ret = SCE_CROSS_CONTROLLER_DIALOG_ERROR_NEED_UPDATE_PS3_APP;
-			break;
-		case CROSS_CONTROLLER_DIALOG_TAG_PEER_NAME:
-			sceClibStrncpy(work->peerName, (const char *)value,
-				       valueLen < (int)sizeof(work->peerName) - 1 ? valueLen : (int)sizeof(work->peerName) - 1);
-			break;
-		}
+		ret = crossControllerDialogCheckRecord(work, tag, data + CROSS_CONTROLLER_DIALOG_RECORD_HEADER_SIZE,
+						       valueLen);
 		if (ret < 0)
 			error = ret;
 		if (tag < 32)
 			seen |= 1 << tag;
-		len -= size + CROSS_CONTROLLER_DIALOG_RECORD_HEADER_SIZE;
-		data += size + CROSS_CONTROLLER_DIALOG_RECORD_HEADER_SIZE;
+		len -= size;
+		data += size;
+		len -= CROSS_CONTROLLER_DIALOG_RECORD_HEADER_SIZE;
+		data += CROSS_CONTROLLER_DIALOG_RECORD_HEADER_SIZE;
 	}
 	if (len != 0 || (seen & CROSS_CONTROLLER_DIALOG_REPLY_TAGS) != CROSS_CONTROLLER_DIALOG_REPLY_TAGS)
 		return SCE_NET_ERROR_EAGAIN;
