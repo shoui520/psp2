@@ -67,6 +67,7 @@ public:
 	SceInt32 QueryVideoDetail(SceInt64 mrid, VideoRecordInfo &outInfo);
 	SceInt32 QueryItemCount(const paf::string &contentType, SceInt32 &outCount);
 	SceInt32 RequestRecovery(SceInt32 kind);
+	dbutil::Connection *GetConnection() const { return m_connection; }
 
 	static const char *SortOrderClause(VideoSortOrder sortOrder);
 

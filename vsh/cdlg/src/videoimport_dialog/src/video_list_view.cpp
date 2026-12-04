@@ -10,6 +10,7 @@
 #include <widget/w_text.h>
 #include <widget/w_button.h>
 #include "video_list_view.h"
+#include "video_views.h"
 
 using namespace paf;
 
@@ -101,6 +102,7 @@ VideoListView::VideoListView(Plugin *plugin)
 	  m_thumbSlots(),
 	  m_cellSource(NULL),
 	  m_visualizer(NULL),
+	  m_browseController(NULL),
 	  m_selectCallback(NULL),
 	  m_selectUserData(NULL),
 	  m_drawPriority(120),
@@ -174,6 +176,12 @@ SceInt32 VideoListView::Open()
 	}
 
 	m_opened = true;
+	m_browseController = new VideoBrowseController(m_plugin, m_dbManager, this);
+	if (m_browseController != NULL) {
+		m_browseController->SetMultiSelect(m_selectMode == 1);
+		m_browseController->AttachScene(m_scene, m_listWidget);
+		m_browseController->OpenTopView(m_visibleCategory);
+	}
 	ShowCategory(VIDEO_VIEW_TOP, paf::string());
 	return SCE_OK;
 }
@@ -182,6 +190,11 @@ void VideoListView::Close()
 {
 	if (!m_opened)
 		return;
+	if (m_browseController != NULL) {
+		m_browseController->DetachScene();
+		delete m_browseController;
+		m_browseController = NULL;
+	}
 	m_thumbSlots.Cancel(0);
 	if (m_plugin != NULL && m_scene != NULL) {
 		Plugin::PageCloseParam closeParam;
@@ -217,4 +230,18 @@ void VideoListView::ShowCategory(VideoViewKind kind, const paf::string &titleIdF
 SceInt64 VideoListView::GetSelectedMrid() const
 {
 	return m_selectedMrid;
+}
+
+void VideoListView::NotifyVideoSelected(SceInt64 mrid)
+{
+	m_selectedMrid = mrid;
+	if (m_selectCallback != NULL)
+		m_selectCallback(mrid, m_selectUserData);
+}
+
+void VideoListView::NotifyCanceled()
+{
+	m_selectedMrid = 0;
+	if (m_selectCallback != NULL)
+		m_selectCallback(0, m_selectUserData);
 }

@@ -56,6 +56,8 @@ private:
 	VideoCellSource *m_source;
 };
 
+class VideoBrowseController;
+
 class VideoListView {
 public:
 	explicit VideoListView(paf::Plugin *plugin);
@@ -70,6 +72,9 @@ public:
 	SceInt32 Open();
 	void Close();
 	void ShowCategory(VideoViewKind kind, const paf::string &titleIdFilter);
+	void NotifyVideoSelected(SceInt64 mrid);
+	void NotifyCanceled();
+	VideoCellSource *GetCellSource() const { return m_cellSource; }
 
 	SceInt64 GetSelectedMrid() const;
 	static const char *ViewKindName(VideoViewKind kind);
@@ -82,6 +87,7 @@ private:
 	paf::common::JobSlots m_thumbSlots;
 	VideoCellSource *m_cellSource;
 	VideoItemVisualizer *m_visualizer;
+	VideoBrowseController *m_browseController;
 	VideoSelectNotify m_selectCallback;
 	void *m_selectUserData;
 	SceInt32 m_drawPriority;
