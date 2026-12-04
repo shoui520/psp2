@@ -88,6 +88,8 @@ private:
 	paf::intrusive_ptr<paf::graph::Surface> m_fallbackSurface;
 	SaveDataImageDecodeOption m_option;
 	paf::intrusive_ptr<paf::graph::Surface> m_decodedSurface;
+	SceInt32 m_imageWidth;
+	SceInt32 m_imageHeight;
 	SaveDataImageDecodeCallback m_callback;
 	void *m_callbackUserData;
 	paf::ui::Widget *m_targetWidget;
@@ -112,6 +114,7 @@ struct SaveDataListEntry {
 	const void *iconBuf;
 	SceSize iconBufSize;
 	SceAppUtilSaveDataSlotParam rawSlotParam;
+	SceAppUtilSaveDataSlotEmptyParam emptyParam;
 	SceBool isEmptyCustom;
 };
 
@@ -138,11 +141,39 @@ public:
 		const SceDateTime &modifiedTime, SceUInt32 sizeKiB,
 		const char *iconPath);
 
+	void SetVitaFocus(SceSaveDataDialogFocusPos focusPos, SceAppUtilSaveDataSlotId focusId);
+	void SetPspFocus(SceSaveDataDialogFocusPos focusPos, const char *focusDirName);
+	SceUInt32 FindPspFocusIndex(void) const;
+	SceUInt32 FindFocusIndex(void) const;
+	SceUInt32 RemoveEntry(SceUInt32 index);
+	SceInt32 FindSlotIndex(SceAppUtilSaveDataSlotId slotId) const;
+	void SetSlotConfig(const SceSaveDataDialogSlotConfigParam *config);
+	void SetIsPsp(SceBool isPsp) { m_isPsp = isPsp; }
+	SceBool IsPsp(void) const { return m_isPsp; }
+	void SetItemStyle(SceInt32 itemStyle) { m_itemStyle = itemStyle; }
+	SceInt32 GetItemStyle(void) const { return m_itemStyle; }
+	const paf::string &GetAppSrcDir(void) const { return m_appSrcDir; }
+	const paf::string &GetAppDstDir(void) const { return m_appDstDir; }
+	SceInt32 GetMountIndex(void) const { return m_mountIndex; }
+	void SetInputSlots(const SceAppUtilSaveDataSlot *slots, SceUInt32 count);
+	SceUInt32 GetInputSlotCount(void) const { return m_inputSlotCount; }
+	const SceAppUtilSaveDataSlot *GetInputSlot(SceUInt32 index) const;
+
 	void SetLoadState(SceInt32 state) { m_loadState = state; }
 	SceInt32 GetLoadState(void) const { return m_loadState; }
 
 private:
 	paf::vector<SaveDataListEntry> m_entries;
+	const SceAppUtilSaveDataSlot *m_inputSlots;
+	SceUInt32 m_inputSlotCount;
+	SceSaveDataDialogFocusPos m_focusPos;
+	SceAppUtilSaveDataSlotId m_focusId;
+	paf::string m_focusDirName;
+	paf::string m_appSrcDir;
+	paf::string m_appDstDir;
+	SceInt32 m_mountIndex;
+	SceInt32 m_itemStyle;
+	SceBool m_isPsp;
 	SceInt32 m_loadState;
 };
 
@@ -266,7 +297,21 @@ SceInt32 SaveDataReadPspParamSfo(const char *dirName, const char *mountPoint,
 SceInt32 SaveDataReadPspDirMetadata(const char *dirName, const char *mountPoint,
 	SceDateTime *outModifiedTime, SceUInt32 *outSizeKiB,
 	char *outIconPath, SceSize iconPathSize, SceUInt32 queryFlags);
+SceInt32 SaveDataCompareDateTime(const SceDateTime &lhs, const SceDateTime &rhs);
+void SaveDataBuildAppSubDirPaths(const SceSaveDataDialogSlotConfigParam *config,
+	paf::string *outSrcDir, paf::string *outDstDir);
+void SaveDataResolveMountIndex(const SceSaveDataDialogSlotConfigParam *config,
+	SceInt32 *outMountIndex);
+void SaveDataResolveIconPath(const paf::string &srcDir, const paf::string &dstDir,
+	SceInt32 mountIndex, const char *rawPath, paf::string *outPath);
+void SaveDataStripLineBreaks(paf::wstring *text);
 void SaveDataFormatBytes(paf::wstring *outText, SceUInt64 bytes);
 void SaveDataFormatModifiedTime(paf::wstring *outText, const SceDateTime &dateTime);
+SceInt32 SaveDataConvertVitaSlotResult(const SaveDataListEntry *entry,
+	SaveDataDialogSlotResultInfo *outResult);
+SceInt32 SaveDataConvertPspSlotResult(const SaveDataListEntry *entry,
+	SaveDataDialogSlotResultInfo *outResult);
+SceInt32 SaveDataCheckSdkVersion(SceUInt32 sdkVersion);
+SceInt32 SaveDataGetSdkLevel(void);
 
 #endif /* SAVEDATA_JOB_H */

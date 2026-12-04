@@ -14,9 +14,11 @@
 #include <common/char_encoding.h>
 #include <common/encoded_string.h>
 #include <graphics/surface/surface.h>
+#include <image/image.h>
 #include <file/localfile.h>
 #include <widget/w_plane.h>
 #include "../msg_dialog/msg_dialog_util.h"
+#include "savedata_dialog_plugin.h"
 #include "savedata_job.h"
 
 using namespace paf;
@@ -122,6 +124,12 @@ void PluginJobQueue::CancelSlotJob(SceInt32 slotIndex)
 	}
 }
 
+static bool JobImageDecodeIsCanceled(void *userData)
+{
+	const job::JobItem *item = (const job::JobItem *)userData;
+	return item->IsCanceled();
+}
+
 Job_ImageDecode::Job_ImageDecode(const common::SharedPtr<SaveDataImageRequest> &request,
 	ui::Widget *targetWidget, SceInt32 partIndex,
 	const intrusive_ptr<graph::Surface> &fallbackSurface,
@@ -130,6 +138,8 @@ Job_ImageDecode::Job_ImageDecode(const common::SharedPtr<SaveDataImageRequest> &
 	, m_queue(queue)
 	, m_request(request)
 	, m_fallbackSurface(fallbackSurface)
+	, m_imageWidth(0)
+	, m_imageHeight(0)
 	, m_callback(NULL)
 	, m_callbackUserData(NULL)
 	, m_targetWidget(targetWidget)
@@ -166,36 +176,91 @@ void Job_ImageDecode::Enqueue(void)
 
 SceInt32 Job_ImageDecode::Run(void)
 {
-	if (IsCanceled() || m_request.get() == NULL)
+	if (m_request.get() == NULL)
+		return -1;
+
+	const char *path = m_request->path.c_str();
+	const void *buffer = m_request->buffer;
+	SceSize bufferSize = m_request->bufferSize;
+
+	common::SharedPtr<image::Image> img;
+	if (buffer != NULL && bufferSize != 0) {
+		img = image::Image::Open((void *)buffer, bufferSize, NULL, image::ImageFormat_None);
+	} else {
+		img = image::Image::Open(path, NULL, image::ImageFormat_None, 0, 0);
+	}
+
+	if (img.get() == NULL)
+		return -1;
+
+	image::ImageExtent extent = img->GetExtent();
+	if (extent.w > 960 || extent.h > 544)
+		return -1;
+
+	if (IsCanceled())
 		return SAVEDATA_DIALOG_ERROR_CANCELLED;
 
-	if (m_request->buffer != NULL && m_request->bufferSize > 0) {
-		intrusive_ptr<graph::Surface> surface = graph::Surface::Load(
-			(graph::SurfacePool *)s_jobQueueConfig.surfacePool,
-			(void *)m_request->buffer, (int64_t)m_request->bufferSize, NULL);
-		if (surface.get() != NULL) {
-			m_decodedSurface = surface;
-			return SCE_OK;
-		}
-		return SAVEDATA_DIALOG_ERROR_INTERNAL;
+	common::SharedPtr<File> file;
+	SceInt32 openErr = 0;
+	if (buffer == NULL || bufferSize == 0) {
+		file = LocalFile::Open(path, SCE_O_RDONLY, 1, &openErr);
+		if (file.get() == NULL)
+			return -1;
+	}
+	if (openErr != 0)
+		return openErr;
+
+	image::ImageFormat fmt;
+	if (buffer != NULL && bufferSize != 0) {
+		fmt = image::Image::DetectFormat((void *)buffer, bufferSize);
+	} else {
+		fmt = image::Image::DetectFormat(file, 0, 0);
+	}
+	if (fmt != image::ImageFormat_Png)
+		return -1;
+
+	if (buffer != NULL && bufferSize != 0) {
+		if (bufferSize > 0x1FE000u)
+			return -1;
+	} else {
+		if (file->GetFileSize() > 2088960LL)
+			return -1;
 	}
 
-	if (m_request->path.empty())
-		return SAVEDATA_DIALOG_ERROR_INTERNAL;
+	graph::Surface::LoadOption loadOpt;
+	loadOpt.decode_heap = (memory::HeapAllocator *)s_jobQueueConfig.decodePool;
+	loadOpt.data_load_heap = (memory::HeapAllocator *)s_jobQueueConfig.allocator;
+	loadOpt.cancel = JobImageDecodeIsCanceled;
+	loadOpt.cancel_userdata = this;
+	loadOpt.direct_load = true;
+	loadOpt.keep_aspect = true;
+	loadOpt.sub_rect.origin.x = m_option.cropX;
+	loadOpt.sub_rect.origin.y = m_option.cropY;
+	loadOpt.sub_rect.extent.w = m_option.cropWidth;
+	loadOpt.sub_rect.extent.h = m_option.cropHeight;
+	if (SaveDataGetSdkLevel() >= 5 && m_option.scaleMode == 1) {
+		loadOpt.scale.w = m_option.maxWidth;
+		loadOpt.scale.h = m_option.maxHeight;
+	}
+	loadOpt.resize_type = (image::ImageResizeType)m_option.scaleMode;
 
-	SceInt32 openErr = SCE_OK;
-	common::SharedPtr<File> file = LocalFile::Open(
-		m_request->path.c_str(), SCE_O_RDONLY, 0, &openErr);
-	if (file.get() == NULL || openErr < 0)
-		return (openErr < 0) ? openErr : SAVEDATA_DIALOG_ERROR_INTERNAL;
+	if (IsCanceled())
+		return SAVEDATA_DIALOG_ERROR_CANCELLED;
 
-	intrusive_ptr<graph::Surface> surface = graph::Surface::Load(
-		(graph::SurfacePool *)s_jobQueueConfig.surfacePool, file, NULL);
-	if (surface.get() != NULL) {
-		m_decodedSurface = surface;
+	graph::SurfacePool *pool = (graph::SurfacePool *)s_jobQueueConfig.surfacePool;
+	if (buffer != NULL && bufferSize != 0) {
+		m_decodedSurface = graph::Surface::Load(pool, (void *)buffer,
+			(int64_t)bufferSize, &loadOpt);
+	} else {
+		m_decodedSurface = graph::Surface::Load(pool, file, &loadOpt);
+	}
+
+	if (m_decodedSurface.get() != NULL) {
+		m_imageWidth = extent.w;
+		m_imageHeight = extent.h;
 		return SCE_OK;
 	}
-	return SAVEDATA_DIALOG_ERROR_INTERNAL;
+	return -1;
 }
 
 void Job_ImageDecode::Finish(SceInt32 result)
@@ -222,7 +287,14 @@ void Job_ImageDecode::Finish(SceInt32 result)
 }
 
 SaveDataSlotList::SaveDataSlotList()
-	: m_loadState(0)
+	: m_inputSlots(NULL)
+	, m_inputSlotCount(0)
+	, m_focusPos(SCE_SAVEDATA_DIALOG_FOCUS_POS_LISTHEAD)
+	, m_focusId(SCE_APPUTIL_SAVEDATA_SLOT_ID_INVALID)
+	, m_mountIndex(0)
+	, m_itemStyle(0)
+	, m_isPsp(SCE_FALSE)
+	, m_loadState(0)
 {
 }
 
@@ -234,12 +306,185 @@ SaveDataSlotList::~SaveDataSlotList()
 void SaveDataSlotList::Clear(void)
 {
 	m_entries.clear();
+	m_inputSlots = NULL;
+	m_inputSlotCount = 0;
 	m_loadState = 0;
 }
 
 void SaveDataSlotList::Reserve(SceSize count)
 {
 	m_entries.reserve(count);
+}
+
+void SaveDataSlotList::SetInputSlots(const SceAppUtilSaveDataSlot *slots, SceUInt32 count)
+{
+	m_inputSlots = slots;
+	m_inputSlotCount = count;
+}
+
+const SceAppUtilSaveDataSlot *SaveDataSlotList::GetInputSlot(SceUInt32 index) const
+{
+	if (m_inputSlots == NULL || index >= m_inputSlotCount)
+		return NULL;
+	return &m_inputSlots[index];
+}
+
+void SaveDataSlotList::SetVitaFocus(SceSaveDataDialogFocusPos focusPos,
+	SceAppUtilSaveDataSlotId focusId)
+{
+	m_focusPos = focusPos;
+	m_focusId = focusId;
+	m_focusDirName.clear();
+}
+
+void SaveDataSlotList::SetPspFocus(SceSaveDataDialogFocusPos focusPos, const char *focusDirName)
+{
+	m_focusPos = focusPos;
+	m_focusId = SCE_APPUTIL_SAVEDATA_SLOT_ID_INVALID;
+	if (focusDirName != NULL)
+		m_focusDirName = focusDirName;
+	else
+		m_focusDirName.clear();
+}
+
+void SaveDataSlotList::SetSlotConfig(const SceSaveDataDialogSlotConfigParam *config)
+{
+	SaveDataBuildAppSubDirPaths(config, &m_appSrcDir, &m_appDstDir);
+	SaveDataResolveMountIndex(config, &m_mountIndex);
+}
+
+SceUInt32 SaveDataSlotList::FindPspFocusIndex(void) const
+{
+	SceDateTime bestTime;
+	if (m_focusPos == SCE_SAVEDATA_DIALOG_FOCUS_POS_DATALATEST)
+		sce_paf_memset(&bestTime, 0, sizeof(bestTime));
+	else if (m_focusPos == SCE_SAVEDATA_DIALOG_FOCUS_POS_DATAOLDEST)
+		sce_paf_memset(&bestTime, 0xFF, sizeof(bestTime));
+
+	SceUInt32 count = (SceUInt32)m_entries.size();
+	SceUInt32 bestIdx = 0;
+	for (SceUInt32 idx = 0; idx < count; ++idx) {
+		const SaveDataListEntry &entry = m_entries[idx];
+		switch (m_focusPos) {
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_LISTTAIL:
+			return count - 1;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATAHEAD:
+			if (entry.existState == 1)
+				return idx;
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATATAIL:
+			if (entry.existState == 1)
+				bestIdx = idx;
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATALATEST:
+			if (entry.existState == 1 &&
+			    SaveDataCompareDateTime(entry.modifiedTime, bestTime) > 0) {
+				bestTime = entry.modifiedTime;
+				bestIdx = idx;
+			}
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATAOLDEST:
+			if (entry.existState == 1 &&
+			    SaveDataCompareDateTime(entry.modifiedTime, bestTime) < 0) {
+				bestTime = entry.modifiedTime;
+				bestIdx = idx;
+			}
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_ID: {
+			common::EncodedString encoded;
+			ScePafMisc_7709D1B2(&encoded, entry.dirName,
+				common::EncodedString::Encoding_Utf16);
+			const char *dirUtf8 = ScePafMisc_A7C6AF5C(&encoded);
+			bool matched = (dirUtf8 != NULL &&
+				sce_paf_strncmp(m_focusDirName.c_str(), dirUtf8, 32) == 0);
+			ScePafMisc_B45A7521(&encoded);
+			if (matched)
+				return idx;
+			break;
+		}
+		default:
+			return bestIdx;
+		}
+	}
+	return bestIdx;
+}
+
+SceUInt32 SaveDataSlotList::FindFocusIndex(void) const
+{
+	if (m_isPsp)
+		return FindPspFocusIndex();
+
+	SceDateTime bestTime;
+	if (m_focusPos == SCE_SAVEDATA_DIALOG_FOCUS_POS_DATALATEST)
+		sce_paf_memset(&bestTime, 0, sizeof(bestTime));
+	else if (m_focusPos == SCE_SAVEDATA_DIALOG_FOCUS_POS_DATAOLDEST)
+		sce_paf_memset(&bestTime, 0xFF, sizeof(bestTime));
+
+	SceUInt32 count = (SceUInt32)m_entries.size();
+	SceUInt32 bestIdx = 0;
+	for (SceUInt32 idx = 0; idx < count; ++idx) {
+		const SaveDataListEntry &entry = m_entries[idx];
+		switch (m_focusPos) {
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_LISTTAIL:
+			return count - 1;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_EMPTYHEAD:
+			if (entry.existState == 2)
+				return idx;
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_EMPTYTAIL:
+			if (entry.existState == 2)
+				bestIdx = idx;
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATAHEAD:
+			if (entry.existState == 1)
+				return idx;
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATATAIL:
+			if (entry.existState == 1)
+				bestIdx = idx;
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATALATEST:
+			if (entry.existState == 1 &&
+			    SaveDataCompareDateTime(entry.modifiedTime, bestTime) > 0) {
+				bestTime = entry.modifiedTime;
+				bestIdx = idx;
+			}
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATAOLDEST:
+			if (entry.existState == 1 &&
+			    SaveDataCompareDateTime(entry.modifiedTime, bestTime) < 0) {
+				bestTime = entry.modifiedTime;
+				bestIdx = idx;
+			}
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_ID:
+			if (entry.slotId == m_focusId)
+				return idx;
+			break;
+		default:
+			return bestIdx;
+		}
+	}
+	return bestIdx;
+}
+
+SceUInt32 SaveDataSlotList::RemoveEntry(SceUInt32 index)
+{
+	SceUInt32 count = (SceUInt32)m_entries.size();
+	if (count == 0 || index >= count)
+		return count;
+	m_entries.erase(m_entries.begin() + index);
+	return (SceUInt32)m_entries.size();
+}
+
+SceInt32 SaveDataSlotList::FindSlotIndex(SceAppUtilSaveDataSlotId slotId) const
+{
+	SceUInt32 count = (SceUInt32)m_entries.size();
+	for (SceUInt32 idx = 0; idx < count; ++idx) {
+		if (m_entries[idx].slotId == slotId)
+			return (SceInt32)idx;
+	}
+	return -1;
 }
 
 void SaveDataSlotList::AddVitaSlot(const SceAppUtilSaveDataSlot &slot)
@@ -494,56 +739,128 @@ SceInt32 Job_GetSaveDataList::Run(void)
 	if (m_list.get() == NULL)
 		return SAVEDATA_DIALOG_ERROR_INTERNAL;
 
+	char mountBuf[16];
+	if (sceClibStrncmp((const char *)m_mountPoint.data, "savedata1:", 10) == 0)
+		sceClibMemcpy_safe(mountBuf, "savedata1:", sizeof(mountBuf));
+	else
+		sceClibMemcpy_safe(mountBuf, "savedata0:", sizeof(mountBuf));
+
 	AppmgrSaveDataSlotFileInfo fileInfo;
-	sce_paf_memset(&fileInfo, 0, sizeof(fileInfo));
-	SceInt32 openRet = sceAppMgrSaveDataSlotFileOpen((const char *)m_mountPoint.data, &fileInfo);
-	SceSize count = m_list->GetCount();
-	for (SceSize idx = 0; idx < count; ++idx) {
-		if (IsCanceled()) {
-			if (openRet == SCE_OK)
-				sceAppMgrSaveDataSlotFileClose((const char *)m_mountPoint.data);
+	sceClibMemset(&fileInfo, 0, sizeof(fileInfo));
+	SceInt32 openRet = sceAppMgrSaveDataSlotFileOpen(mountBuf, &fileInfo);
+
+	SceUInt32 inputCount = m_list->GetInputSlotCount();
+	SceUInt32 count = (inputCount > 0) ? inputCount : (SceUInt32)m_list->GetCount();
+
+	if (openRet == SCE_OK) {
+		for (SceUInt32 idx = 0; idx < count; ++idx) {
+			if (IsCanceled()) {
+				sceAppMgrSaveDataSlotFileClose(mountBuf);
+				return SAVEDATA_DIALOG_ERROR_CANCELLED;
+			}
+			const SceAppUtilSaveDataSlot *inputSlot = m_list->GetInputSlot(idx);
+			if (inputSlot != NULL && ValidateTargetSlot(inputSlot) != 0) {
+				PrintSaveDataParamError();
+				sceAppMgrSaveDataSlotFileClose(mountBuf);
+				return SAVEDATA_DIALOG_ERROR_PARAM;
+			}
+
+			SaveDataListEntry *entry = m_list->GetEntry(idx);
+			SceAppUtilSaveDataSlotId slotId = (inputSlot != NULL)
+				? inputSlot->id
+				: (entry != NULL ? entry->slotId : SCE_APPUTIL_SAVEDATA_SLOT_ID_INVALID);
+
+			bool occupied = ((SceUInt32)slotId < sizeof(fileInfo.occupied) &&
+					 fileInfo.occupied[slotId] == 1);
+			if (occupied) {
+				SceAppMgrSaveDataSlotParam mgrParam;
+				sce_paf_memset(&mgrParam, 0, sizeof(mgrParam));
+				if (sceAppMgrSaveDataSlotFileGetParam(slotId, &mgrParam) == SCE_OK) {
+					SceAppUtilSaveDataSlotParam utilParam;
+					sce_paf_memset(&utilParam, 0, sizeof(utilParam));
+					utilParam.status = (SceAppUtilSaveDataSlotStatus)mgrParam.status;
+					sceClibMemcpy_safe(utilParam.title, mgrParam.title,
+						sizeof(utilParam.title));
+					sceClibMemcpy_safe(utilParam.subTitle, mgrParam.subTitle,
+						sizeof(utilParam.subTitle));
+					sceClibMemcpy_safe(utilParam.detail, mgrParam.detail,
+						sizeof(utilParam.detail));
+					sceClibMemcpy_safe(utilParam.iconPath, mgrParam.iconPath,
+						sizeof(utilParam.iconPath));
+					utilParam.userParam = mgrParam.userParam;
+					utilParam.sizeKiB = mgrParam.sizeKiB;
+					utilParam.modifiedTime = mgrParam.modifiedTime;
+					if (entry == NULL && inputSlot != NULL)
+						m_list->AddVitaSlot(*inputSlot);
+					m_list->UpdateVitaEntry(idx, 1, utilParam);
+				}
+			} else if (inputSlot != NULL && inputSlot->emptyParam != NULL) {
+				SceAppUtilSaveDataSlotParam emptySlotParam;
+				sce_paf_memset(&emptySlotParam, 0, sizeof(emptySlotParam));
+				if (entry == NULL)
+					m_list->AddVitaSlot(*inputSlot);
+				m_list->UpdateVitaEntry(idx, 2, emptySlotParam);
+			} else if (entry != NULL && entry->isEmptyCustom) {
+				SceAppUtilSaveDataSlotParam emptySlotParam;
+				sce_paf_memset(&emptySlotParam, 0, sizeof(emptySlotParam));
+				m_list->UpdateVitaEntry(idx, 2, emptySlotParam);
+			}
+		}
+		sceAppMgrSaveDataSlotFileClose(mountBuf);
+		return SCE_OK;
+	}
+
+	for (SceUInt32 idx = 0; idx < count; ++idx) {
+		if (IsCanceled())
 			return SAVEDATA_DIALOG_ERROR_CANCELLED;
+
+		const SceAppUtilSaveDataSlot *inputSlot = m_list->GetInputSlot(idx);
+		if (inputSlot != NULL && ValidateTargetSlot(inputSlot) != 0) {
+			PrintSaveDataParamError();
+			return SAVEDATA_DIALOG_ERROR_PARAM;
 		}
+
 		SaveDataListEntry *entry = m_list->GetEntry(idx);
-		if (entry == NULL)
-			continue;
+		SceAppUtilSaveDataSlotId slotId = (inputSlot != NULL)
+			? inputSlot->id
+			: (entry != NULL ? entry->slotId : SCE_APPUTIL_SAVEDATA_SLOT_ID_INVALID);
 
-		SceAppMgrSaveDataSlotParam mgrParam;
-		sce_paf_memset(&mgrParam, 0, sizeof(mgrParam));
-		SceInt32 ret = -1;
-		if (openRet == SCE_OK) {
-			ret = sceAppMgrSaveDataSlotFileGetParam(entry->slotId, &mgrParam);
-		} else {
-			SceAppMgrSaveDataSlot req;
-			sce_paf_memset(&req, 0, sizeof(req));
-			req.size = sizeof(req);
-			req.slotId = entry->slotId;
-			req.mountPoint = m_mountPoint;
-			ret = sceAppMgrSaveDataSlotGetParam(&req);
-			if (ret == SCE_OK)
-				mgrParam = req.slotParam;
-		}
-
+		SceAppMgrSaveDataSlot req;
+		sce_paf_memset(&req, 0, sizeof(req));
+		req.size = sizeof(req);
+		req.slotId = slotId;
+		req.mountPoint = m_mountPoint;
+		SceInt32 ret = sceAppMgrSaveDataSlotGetParam(&req);
 		if (ret == SCE_OK) {
 			SceAppUtilSaveDataSlotParam utilParam;
 			sce_paf_memset(&utilParam, 0, sizeof(utilParam));
-			utilParam.status = (SceAppUtilSaveDataSlotStatus)mgrParam.status;
-			sceClibMemcpy_safe(utilParam.title, mgrParam.title, sizeof(utilParam.title));
-			sceClibMemcpy_safe(utilParam.subTitle, mgrParam.subTitle,
+			utilParam.status = (SceAppUtilSaveDataSlotStatus)req.slotParam.status;
+			sceClibMemcpy_safe(utilParam.title, req.slotParam.title,
+				sizeof(utilParam.title));
+			sceClibMemcpy_safe(utilParam.subTitle, req.slotParam.subTitle,
 				sizeof(utilParam.subTitle));
-			sceClibMemcpy_safe(utilParam.detail, mgrParam.detail,
+			sceClibMemcpy_safe(utilParam.detail, req.slotParam.detail,
 				sizeof(utilParam.detail));
-			sceClibMemcpy_safe(utilParam.iconPath, mgrParam.iconPath,
+			sceClibMemcpy_safe(utilParam.iconPath, req.slotParam.iconPath,
 				sizeof(utilParam.iconPath));
-			utilParam.userParam = mgrParam.userParam;
-			utilParam.sizeKiB = mgrParam.sizeKiB;
-			utilParam.modifiedTime = mgrParam.modifiedTime;
+			utilParam.userParam = req.slotParam.userParam;
+			utilParam.sizeKiB = req.slotParam.sizeKiB;
+			utilParam.modifiedTime = req.slotParam.modifiedTime;
+			if (entry == NULL && inputSlot != NULL)
+				m_list->AddVitaSlot(*inputSlot);
 			m_list->UpdateVitaEntry(idx, 1, utilParam);
+		} else if (inputSlot != NULL && inputSlot->emptyParam != NULL) {
+			SceAppUtilSaveDataSlotParam emptySlotParam;
+			sce_paf_memset(&emptySlotParam, 0, sizeof(emptySlotParam));
+			if (entry == NULL)
+				m_list->AddVitaSlot(*inputSlot);
+			m_list->UpdateVitaEntry(idx, 2, emptySlotParam);
+		} else if (entry != NULL && entry->isEmptyCustom) {
+			SceAppUtilSaveDataSlotParam emptySlotParam;
+			sce_paf_memset(&emptySlotParam, 0, sizeof(emptySlotParam));
+			m_list->UpdateVitaEntry(idx, 2, emptySlotParam);
 		}
 	}
-
-	if (openRet == SCE_OK)
-		sceAppMgrSaveDataSlotFileClose((const char *)m_mountPoint.data);
 	return SCE_OK;
 }
 
@@ -767,7 +1084,7 @@ SceInt32 Job_GetSaveDataPspInfo::Run(void)
 
 	SceAppUtilPspSaveDataParamSfo sfo;
 	sceClibMemset(&sfo, 0, sizeof(sfo));
-	if (MsgDialogGetSdkLevel() >= 4)
+	if (SaveDataGetSdkLevel() >= 4)
 		sceClibStrncpy((char *)sfo.saveDataDirectory, m_dirName,
 			sizeof(sfo.saveDataDirectory) - 1);
 
@@ -884,6 +1201,116 @@ void Job_GetSaveDataPspInfoList::Finish(SceInt32 result)
 	}
 }
 
+SceInt32 SaveDataCompareDateTime(const SceDateTime &lhs, const SceDateTime &rhs)
+{
+	if (lhs.year != rhs.year)
+		return (lhs.year > rhs.year) ? 1 : -1;
+	if (lhs.month != rhs.month)
+		return (lhs.month > rhs.month) ? 1 : -1;
+	if (lhs.day != rhs.day)
+		return (lhs.day > rhs.day) ? 1 : -1;
+	if (lhs.hour != rhs.hour)
+		return (lhs.hour > rhs.hour) ? 1 : -1;
+	if (lhs.minute != rhs.minute)
+		return (lhs.minute > rhs.minute) ? 1 : -1;
+	if (lhs.second != rhs.second)
+		return (lhs.second > rhs.second) ? 1 : -1;
+	if (lhs.microsecond != rhs.microsecond)
+		return (lhs.microsecond > rhs.microsecond) ? 1 : -1;
+	return 0;
+}
+
+void SaveDataBuildAppSubDirPaths(const SceSaveDataDialogSlotConfigParam *config,
+	string *outSrcDir, string *outDstDir)
+{
+	if (config != NULL && config->appSubDir != NULL) {
+		*outSrcDir = "app0:";
+		*outSrcDir += (const char *)config->appSubDir->srcDir;
+		if (!outSrcDir->empty() && (*outSrcDir)[outSrcDir->size() - 1] == '/')
+			outSrcDir->erase(outSrcDir->size() - 1, 1);
+
+		*outDstDir = "app0:";
+		*outDstDir += (const char *)config->appSubDir->dstDir;
+		if (!outDstDir->empty() && (*outDstDir)[outDstDir->size() - 1] == '/')
+			outDstDir->erase(outDstDir->size() - 1, 1);
+	} else {
+		*outSrcDir = "";
+		*outDstDir = "";
+	}
+}
+
+void SaveDataResolveMountIndex(const SceSaveDataDialogSlotConfigParam *config,
+	SceInt32 *outMountIndex)
+{
+	if (outMountIndex == NULL)
+		return;
+	*outMountIndex = 0;
+	if (config != NULL && config->mountPoint != NULL) {
+		const char *mp = (const char *)config->mountPoint->data;
+		if (sceClibStrncmp(mp, "savedata1:", 10) == 0)
+			*outMountIndex = 1;
+	}
+}
+
+void SaveDataResolveIconPath(const string &srcDir, const string &dstDir,
+	SceInt32 mountIndex, const char *rawPath, string *outPath)
+{
+	if (rawPath == NULL || outPath == NULL)
+		return;
+	if (rawPath[0] == 's') {
+		*outPath = rawPath;
+		if (mountIndex != 0 && sceClibStrncmp(rawPath, "savedata0:", 10) == 0)
+			outPath->replace(8, 1, "1");
+		return;
+	}
+	if (srcDir.empty() && dstDir.empty()) {
+		*outPath = rawPath;
+		return;
+	}
+
+	string normalizedPath = rawPath;
+	for (;;) {
+		size_t colonPos = normalizedPath.find(':');
+		size_t afterColon = (colonPos != string::npos) ? (colonPos + 1) : 0;
+		if (afterColon >= normalizedPath.size() || normalizedPath[afterColon] != '/')
+			break;
+		normalizedPath.erase(afterColon, 1);
+	}
+
+	string normalizedSrc = srcDir;
+	for (;;) {
+		size_t colonPos = normalizedSrc.find(':');
+		size_t afterColon = (colonPos != string::npos) ? (colonPos + 1) : 0;
+		if (afterColon >= normalizedSrc.size() || normalizedSrc[afterColon] != '/')
+			break;
+		normalizedSrc.erase(afterColon, 1);
+	}
+
+	if (sceClibStrncmp(normalizedPath.c_str(), normalizedSrc.c_str(),
+			   normalizedSrc.size()) != 0) {
+		*outPath = normalizedPath;
+		return;
+	}
+
+	*outPath = dstDir;
+	if (!outPath->empty() && (*outPath)[outPath->size() - 1] != '/')
+		*outPath += "/";
+	*outPath += normalizedPath.c_str() + normalizedSrc.size();
+}
+
+void SaveDataStripLineBreaks(wstring *text)
+{
+	if (text == NULL)
+		return;
+	for (size_t idx = 0; idx < text->size(); ) {
+		wchar_t ch = (*text)[idx];
+		if (ch == L'\r' || ch == L'\n')
+			text->erase(idx, 1);
+		else
+			++idx;
+	}
+}
+
 void SaveDataFormatBytes(wstring *outText, SceUInt64 bytes)
 {
 	wchar_t textBuf[16];
@@ -906,4 +1333,110 @@ void SaveDataFormatModifiedTime(wstring *outText, const SceDateTime &dateTime)
 		(unsigned int)dateTime.day, (unsigned int)dateTime.hour,
 		(unsigned int)dateTime.minute);
 	*outText = textBuf;
+}
+
+SceInt32 SaveDataConvertVitaSlotResult(const SaveDataListEntry *entry,
+	SaveDataDialogSlotResultInfo *outResult)
+{
+	if (entry == NULL || outResult == NULL)
+		return SAVEDATA_DIALOG_ERROR_INTERNAL;
+
+	outResult->slotId = 0;
+	outResult->title.clear();
+	outResult->subTitle.clear();
+	outResult->detail.clear();
+	outResult->dirName.clear();
+	outResult->iconPath.clear();
+	outResult->status = 0;
+	outResult->userParam = 0;
+	outResult->sizeKiB = 0;
+	sce_paf_memset(&outResult->modifiedTime, 0, sizeof(outResult->modifiedTime));
+
+	outResult->slotId = entry->slotId;
+	outResult->existState = entry->existState;
+
+	if (entry->existState == 1) {
+		ConvertUtf8ToWide((const char *)entry->rawSlotParam.title, &outResult->title);
+		ConvertUtf8ToWide((const char *)entry->rawSlotParam.subTitle, &outResult->subTitle);
+		ConvertUtf8ToWide((const char *)entry->rawSlotParam.detail, &outResult->detail);
+		common::EncodedString iconEnc;
+		ScePafMisc_C11CB5E4(&iconEnc, (const char *)entry->rawSlotParam.iconPath,
+			common::EncodedString::Encoding_Utf8);
+		const char *iconUtf8 = ScePafMisc_A7C6AF5C(&iconEnc);
+		if (iconUtf8 != NULL)
+			outResult->iconPath = iconUtf8;
+		ScePafMisc_B45A7521(&iconEnc);
+		outResult->status = (SceUInt32)entry->rawSlotParam.status;
+		outResult->userParam = entry->rawSlotParam.userParam;
+		outResult->modifiedTime = entry->rawSlotParam.modifiedTime;
+		outResult->sizeKiB = entry->rawSlotParam.sizeKiB;
+	} else if (entry->existState == 2) {
+		if (entry->isEmptyCustom && entry->emptyParam.title != NULL) {
+			ConvertUtf8ToWide((const char *)entry->emptyParam.title, &outResult->title);
+		} else if (g_saveDataDialogPlugin != NULL) {
+			const wchar_t *emptyStr = g_saveDataDialogPlugin->GetString(
+				IDParam((uint32_t)0xB2B1575Fu));
+			if (emptyStr != NULL)
+				outResult->title = emptyStr;
+		}
+		if (entry->isEmptyCustom && entry->emptyParam.iconPath != NULL) {
+			common::EncodedString iconEnc;
+			ScePafMisc_C11CB5E4(&iconEnc, (const char *)entry->emptyParam.iconPath,
+				common::EncodedString::Encoding_Utf8);
+			const char *iconUtf8 = ScePafMisc_A7C6AF5C(&iconEnc);
+			if (iconUtf8 != NULL)
+				outResult->iconPath = iconUtf8;
+			ScePafMisc_B45A7521(&iconEnc);
+		}
+	}
+	return SCE_OK;
+}
+
+SceInt32 SaveDataConvertPspSlotResult(const SaveDataListEntry *entry,
+	SaveDataDialogSlotResultInfo *outResult)
+{
+	if (entry == NULL || outResult == NULL)
+		return SAVEDATA_DIALOG_ERROR_INTERNAL;
+
+	outResult->slotId = 0;
+	outResult->title.clear();
+	outResult->subTitle.clear();
+	outResult->detail.clear();
+	outResult->dirName.clear();
+	outResult->iconPath.clear();
+	outResult->status = 0;
+	outResult->userParam = 0;
+	outResult->sizeKiB = 0;
+	sce_paf_memset(&outResult->modifiedTime, 0, sizeof(outResult->modifiedTime));
+
+	outResult->slotId = entry->slotId;
+	outResult->existState = entry->existState;
+
+	if (entry->existState == 1) {
+		string utf8Title;
+		common::Utf16ToUtf8(entry->title, &utf8Title);
+		common::Utf8ToUtf16(utf8Title, &outResult->title, 8);
+
+		string utf8SubTitle;
+		common::Utf16ToUtf8(entry->subTitle, &utf8SubTitle);
+		common::Utf8ToUtf16(utf8SubTitle, &outResult->subTitle, 8);
+
+		string utf8Detail;
+		common::Utf16ToUtf8(entry->detail, &utf8Detail);
+		common::Utf8ToUtf16(utf8Detail, &outResult->detail, 8);
+
+		string utf8Dir;
+		common::Utf16ToUtf8(entry->dirName, &utf8Dir);
+		common::Utf8ToUtf16(utf8Dir, &outResult->dirName, 8);
+
+		outResult->iconPath = entry->iconPath;
+		outResult->status = 0;
+		outResult->userParam = entry->userParam;
+		outResult->modifiedTime = entry->modifiedTime;
+		outResult->sizeKiB = entry->sizeKiB;
+	} else if (entry->existState == 2) {
+		outResult->dirName = entry->dirName;
+		outResult->iconPath = entry->iconPath;
+	}
+	return SCE_OK;
 }
