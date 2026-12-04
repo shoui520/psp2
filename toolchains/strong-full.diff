@@ -1,6 +1,6 @@
 --- a/gcc/cfgexpand.c
 +++ b/gcc/cfgexpand.c
-@@ -1514,6 +1514,28 @@
+@@ -1514,6 +1514,29 @@
    return size;
  }
  
@@ -17,8 +17,9 @@
 +      if (TREE_CODE (f) == FIELD_DECL)
 +	{
 +	  tree field_type = TREE_TYPE (f);
-+	  if (RECORD_OR_UNION_TYPE_P (field_type))
-+	    return record_or_union_type_has_array_p (field_type);
++	  if (RECORD_OR_UNION_TYPE_P (field_type)
++	      && record_or_union_type_has_array_p (field_type))
++	    return 1;
 +	  if (TREE_CODE (field_type) == ARRAY_TYPE)
 +	    return 1;
 +	}
