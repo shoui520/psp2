@@ -478,7 +478,6 @@ static __attribute__((noinline)) int GpioInit(void)
 	};
 
 	GpioContext *ctx;
-	void *base;
 	unsigned bank, gate;
 	int ret;
 
@@ -488,6 +487,7 @@ static __attribute__((noinline)) int GpioInit(void)
 			.size = sizeof(opt),
 			.attr = SCE_KERNEL_ALLOC_MEMBLOCK_ATTR_HAS_PADDR,
 		};
+		void *base;
 
 		ctx = &s_gpio[bank];
 		if (bank == 0) {
