@@ -382,8 +382,21 @@ static int I2cSysEvent(int resume, int event, void *args, void *opt)
 
 	(void)args;
 	(void)opt;
-	if (resume) {
-		if (resume == 1 && event == 0x10002) {
+	switch (resume) {
+	case 0:
+		switch (event) {
+		case 0x402:
+			if (s_i2c[0].busy || s_i2c[1].busy)
+				return (int)0x803f0340;
+			break;
+		case 0x4002:
+			ScePervasiveForDriver_3F3E1AEA(0);
+			ScePervasiveForDriver_3F3E1AEA(1);
+			break;
+		}
+		break;
+	case 1:
+		if (event == 0x10002) {
 			for (bus = 0; bus < 2; bus++) {
 				ScePervasiveForDriver_86BEA9A4(bus);
 				ScePervasiveForDriver_C37CFDFC(bus);
@@ -394,12 +407,7 @@ static int I2cSysEvent(int resume, int event, void *args, void *opt)
 			}
 			sceKernelSetEventFlag(s_i2c[1].event, 0x80000000);
 		}
-	} else if (event == 0x402) {
-		if (s_i2c[0].busy || s_i2c[1].busy)
-			return (int)0x803f0340;
-	} else if (event == 0x4002) {
-		ScePervasiveForDriver_3F3E1AEA(0);
-		ScePervasiveForDriver_3F3E1AEA(1);
+		break;
 	}
 	return 0;
 }
