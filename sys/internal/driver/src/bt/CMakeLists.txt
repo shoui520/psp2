@@ -74,4 +74,5 @@ psp2_module(os0_kd_bootimage_bt KIND kernel COMPILER gcc48 SOURCES
 )
 
 # The original codec source group is ARM in every firmware; the API is Thumb.
-set_source_files_properties(bt_sbc.c PROPERTIES COMPILE_OPTIONS "-marm")
+set_source_files_properties(bt_sbc.c PROPERTIES COMPILE_OPTIONS "-O3;-marm")
+set_source_files_properties(bt_sbc_codec.c PROPERTIES COMPILE_OPTIONS "-O3")
