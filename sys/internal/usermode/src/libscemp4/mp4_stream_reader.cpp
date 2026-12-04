@@ -189,11 +189,61 @@ Mp4FileStreamReader::~Mp4FileStreamReader()
 	    sceKernelSignalCond(this->condId) >= 0 &&
 	    sceKernelUnlockMutex(this->mutexId, 1) >= 0) {
 		while (this->chunkQueue.count != 0) {
-			Mp4StreamChunk *front = mp4ChunkListFront(&this->chunkQueue);
-			if (front != NULL)
-				this->releaseChunk(front);
+			Mp4StreamChunk *front = NULL;
+			if (this->chunkQueue.count != 0) {
+				if ((this->chunkQueue.count >> 1) != 0)
+					front = mp4ChunkListGetAt(this->chunkQueue.head, 0, 0)->value;
+				else
+					front = mp4ChunkListGetAt(this->chunkQueue.tail,
+								  this->chunkQueue.count - 1, 0)->value;
+			} else {
+				front = mp4ChunkListGetAt(this->chunkQueue.sentinel, 0, 0)->value;
+			}
+			sceClibMspaceFree(this->chunkMspace, front->buffer);
+
+			Mp4ListIterator<Mp4StreamChunk *> *iter = this->chunkQueue.beginIter;
+			if (iter == NULL) {
+				iter = new Mp4ListIterator<Mp4StreamChunk *>();
+				this->chunkQueue.beginIter = iter;
+			}
+			iter->listPtr = &this->chunkQueue;
+			iter->currentNode = this->chunkQueue.head;
+			iter->index = 0;
+
+			sceKernelLockLwMutex(&this->chunkQueue.mutex, 1, NULL);
+			Mp4ListNode<Mp4StreamChunk *> *targetNode;
+			if (iter->listPtr != NULL && iter->index < iter->listPtr->count)
+				targetNode = mp4ChunkListGetAt(iter->currentNode, 0, 0);
 			else
-				break;
+				targetNode = mp4ChunkListGetAt(iter->listPtr->sentinel, 0, 0);
+
+			if (this->chunkQueue.count != 0 && this->chunkQueue.head != NULL) {
+				Mp4ListNode<Mp4StreamChunk *> *found =
+					mp4ChunkListFindNode(this->chunkQueue.head, &targetNode->value);
+				if (found != NULL) {
+					Mp4ListNode<Mp4StreamChunk *> *nextNode = found->next;
+					Mp4ListNode<Mp4StreamChunk *> *prevNode =
+						mp4ChunkListFindPrev(found, found);
+					if (found == this->chunkQueue.head) {
+						this->chunkQueue.head = nextNode;
+						if (nextNode != NULL)
+							nextNode->prev = NULL;
+						if (this->chunkQueue.count == 2)
+							this->chunkQueue.tail = nextNode;
+					} else {
+						if (prevNode != NULL)
+							prevNode->next = nextNode;
+						if (nextNode != NULL)
+							nextNode->prev = prevNode;
+					}
+					if (nextNode == NULL)
+						this->chunkQueue.tail = prevNode;
+					mp4MspaceFree(found);
+					this->chunkQueue.count--;
+					this->chunkQueue.totalBytes -= sizeof(Mp4ListNode<Mp4StreamChunk *>);
+				}
+			}
+			sceKernelUnlockLwMutex(&this->chunkQueue.mutex, 1);
 		}
 
 		if (sceKernelDeleteLwMutex(&this->queueMutex) >= 0 &&
@@ -202,21 +252,6 @@ Mp4FileStreamReader::~Mp4FileStreamReader()
 			if (this->chunkMspace != NULL)
 				sceClibMspaceDestroy(this->chunkMspace);
 		}
-	}
-
-	while (this->chunkQueue.count != 0) {
-		sceKernelLockLwMutex(&this->chunkQueue.mutex, 1, NULL);
-		if (this->chunkQueue.count != 0 && this->chunkQueue.tail != NULL) {
-			Mp4ListNode<Mp4StreamChunk *> *tail = this->chunkQueue.tail;
-			Mp4ListNode<Mp4StreamChunk *> *prev = mp4ChunkListFindPrev(tail, tail);
-			if (prev != NULL)
-				prev->next = NULL;
-			mp4MspaceFree(tail);
-			this->chunkQueue.tail = prev;
-			this->chunkQueue.count--;
-			this->chunkQueue.totalBytes -= sizeof(Mp4ListNode<Mp4StreamChunk *>);
-		}
-		sceKernelUnlockLwMutex(&this->chunkQueue.mutex, 1);
 	}
 
 	if (this->chunkQueue.isShallowCopy == 0) {
