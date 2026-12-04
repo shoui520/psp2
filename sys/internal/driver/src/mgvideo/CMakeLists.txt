@@ -12,3 +12,4 @@ psp2_module(os0_kd_mgvideo KIND kernel COMPILER gcc48 SOURCES
 	mgvideo_data.c
 	mgvideo.c
 )
+set_source_files_properties(mgvideo_keyring.c mgvideo_parser.c PROPERTIES COMPILE_OPTIONS "-funroll-loops")
