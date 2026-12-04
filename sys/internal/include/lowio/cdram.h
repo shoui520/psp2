@@ -7,4 +7,4 @@
 #include <scetypes.h>
 #include <stdint.h>
 
-uint32_t SceCdramForDriver_3EFA7540(void);
+int SceCdramForDriver_3EFA7540(void);

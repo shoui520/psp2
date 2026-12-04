@@ -16,9 +16,9 @@ _Static_assert(offsetof(CsiTransferConfig, iPitch) == 12 &&
 	       offsetof(CsiTransferConfig, chromaAddress) == 16 &&
 	       offsetof(CsiTransferConfig, chromaPitch) == 40, "CSI transfer layout");
 
-uint32_t SceCsiForDriver_10545393(unsigned head, const CsiTransferConfig *data);
-uint32_t SceCsiForDriver_B508822B(unsigned head, uint32_t width, uint32_t height);
-uint32_t SceCsiForDriver_2AFEA1B0(unsigned head, uint32_t mode);
-uint32_t SceCsiForDriver_FC165297(unsigned head, uint32_t value);
-uint32_t SceCsiForDriver_A1D1805D(unsigned head);
-uint32_t SceCsiForDriver_4AE39F26(unsigned head);
+int SceCsiForDriver_10545393(unsigned head, const CsiTransferConfig *data);
+int SceCsiForDriver_B508822B(unsigned head, uint32_t width, uint32_t height);
+int SceCsiForDriver_2AFEA1B0(unsigned head, uint32_t mode);
+int SceCsiForDriver_FC165297(unsigned head, uint32_t value);
+int SceCsiForDriver_A1D1805D(unsigned head);
+int SceCsiForDriver_4AE39F26(unsigned head);

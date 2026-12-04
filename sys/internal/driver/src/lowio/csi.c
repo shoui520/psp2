@@ -1,4 +1,4 @@
-/* SceCsi camera interface. Private helper and context names are unknown. */
+/* SceCsi camera interface. Private helper and context names are ours. */
 #include "lowio_internal.h"
 #include <intrmgr/intrmgr.h>
 #include <sysmem/sysmem.h>
@@ -29,7 +29,7 @@ typedef struct CsiContext {
 _Static_assert(sizeof(CsiContext) == 0x54, "CSI context layout");
 static CsiContext s_csi[2];
 
-/* name unknown */
+/* our name */
 static int CsiIntrHandler(int intrCode, void *arg)
 {
 	(void)intrCode;
@@ -37,7 +37,7 @@ static int CsiIntrHandler(int intrCode, void *arg)
 	return -1;
 }
 
-/* name unknown: interrupt option callback */
+/* our name: interrupt option callback */
 static int CsiIntrPending(int intrCode, int subIntr)
 {
 	CsiContext *ctx = intrCode == 0xa6 ? &s_csi[0] : &s_csi[1];
@@ -46,7 +46,7 @@ static int CsiIntrPending(int intrCode, int subIntr)
 	return (ctx->cifRegisters->interruptStatus & SCE_CIF_INTR_FRAME) != 0;
 }
 
-/* name unknown */
+/* our name */
 static int CifIntrHandler(int intrCode, void *arg)
 {
 	CsiContext *ctx = arg;
@@ -72,7 +72,7 @@ static int CifIntrHandler(int intrCode, void *arg)
 	return -1;
 }
 
-/* name unknown: interrupt option callback */
+/* our name: interrupt option callback */
 static int CsiSetSubIntrHandler(int intrCode, int subIntr, void *handler)
 {
 	CsiContext *ctx = intrCode == 0xa6 ? &s_csi[0] : &s_csi[1];
@@ -84,7 +84,7 @@ static int CsiSetSubIntrHandler(int intrCode, int subIntr, void *handler)
 	return 0;
 }
 
-/* name unknown: interrupt option callback */
+/* our name: interrupt option callback */
 static int CsiSuspendSubIntr(int intrCode, int subIntr, uint32_t *enabled)
 {
 	CsiContext *ctx = intrCode == 0xa6 ? &s_csi[0] : &s_csi[1];
@@ -107,29 +107,34 @@ static inline __attribute__((always_inline)) void CsiReset(void)
 	ScePervasiveForDriver_D3B59C33(1);
 }
 
-/* name unknown */
+/* our name */
 static int CsiSysEvent(int resume, int eventId, void *args, void *opt)
 {
 	(void)args;
 	(void)opt;
-	if (resume == 0) {
+	switch (resume) {
+	case 0:
 		if (eventId == 0x4004) {
 			sceKernelDisableIntr(s_csi[0].intrCode);
 			sceKernelDisableIntr(s_csi[0].cifIntrCode);
 			sceKernelDisableIntr(s_csi[1].intrCode);
 			sceKernelDisableIntr(s_csi[1].cifIntrCode);
 		}
-	} else if (resume == 1 && eventId == 0x10004) {
-		CsiReset();
-		sceKernelEnableIntr(s_csi[0].intrCode);
-		sceKernelEnableIntr(s_csi[0].cifIntrCode);
-		sceKernelEnableIntr(s_csi[1].intrCode);
-		sceKernelEnableIntr(s_csi[1].cifIntrCode);
+		break;
+	case 1:
+		if (eventId == 0x10004) {
+			CsiReset();
+			sceKernelEnableIntr(s_csi[0].intrCode);
+			sceKernelEnableIntr(s_csi[0].cifIntrCode);
+			sceKernelEnableIntr(s_csi[1].intrCode);
+			sceKernelEnableIntr(s_csi[1].cifIntrCode);
+		}
+		break;
 	}
 	return 0;
 }
 
-/* name unknown */
+/* our name */
 static int CsiDisableSubIntr(int intrCode, int subIntr)
 {
 	CsiContext *ctx = intrCode == 0xa6 ? &s_csi[0] : &s_csi[1];
@@ -140,7 +145,7 @@ static int CsiDisableSubIntr(int intrCode, int subIntr)
 	return 0;
 }
 
-/* name unknown */
+/* our name */
 static int CsiEnableSubIntr(int intrCode, int subIntr)
 {
 	CsiContext *ctx = intrCode == 0xa6 ? &s_csi[0] : &s_csi[1];
@@ -178,7 +183,7 @@ static SceKernelIntrRegisterOpt s_csiIntrOpt = {
     0,
 };
 
-/* name unknown: device descriptors at original offset 0x9164. */
+/* our name: device descriptors at original offset 0x9164. */
 static const struct {
 	int intrCode;
 	const char *intrName;
@@ -197,7 +202,7 @@ static const struct {
 	0xa8, "SceCif1", "SceCif1Reg", CIF_REG_BASE(1), CIF_REG_SIZE},
 };
 
-/* name unknown */
+/* our name */
 static __attribute__((noinline)) int CsiInit(void)
 {
 	SceKernelAllocMemBlockKernelOpt opt;
@@ -258,7 +263,7 @@ int LowioCsiInit(SceSize arglen, const void *argp)
 	return 0;
 }
 
-uint32_t SceCsiForDriver_B508822B(unsigned head, uint32_t width, uint32_t height)
+int SceCsiForDriver_B508822B(unsigned head, uint32_t width, uint32_t height)
 {
 	uint32_t ret;
 
@@ -272,7 +277,7 @@ uint32_t SceCsiForDriver_B508822B(unsigned head, uint32_t width, uint32_t height
 	return ret;
 }
 
-uint32_t SceCsiForDriver_10545393(unsigned head, const CsiTransferConfig *data)
+int SceCsiForDriver_10545393(unsigned head, const CsiTransferConfig *data)
 {
 	if (head > 1)
 		return CSI_ERROR_HEAD;
@@ -280,7 +285,7 @@ uint32_t SceCsiForDriver_10545393(unsigned head, const CsiTransferConfig *data)
 	return 0;
 }
 
-uint32_t SceCsiForDriver_2AFEA1B0(unsigned head, uint32_t mode)
+int SceCsiForDriver_2AFEA1B0(unsigned head, uint32_t mode)
 {
 	CsiContext *ctx;
 	volatile SceCifRegisters *cif;
@@ -336,7 +341,7 @@ uint32_t SceCsiForDriver_2AFEA1B0(unsigned head, uint32_t mode)
 	return 0;
 }
 
-uint32_t SceCsiForDriver_A1D1805D(unsigned head)
+int SceCsiForDriver_A1D1805D(unsigned head)
 {
 	CsiContext *ctx;
 	volatile SceCifRegisters *cif;
@@ -385,7 +390,7 @@ uint32_t SceCsiForDriver_A1D1805D(unsigned head)
 	return 0;
 }
 
-uint32_t SceCsiForDriver_FC165297(unsigned head, uint32_t format)
+int SceCsiForDriver_FC165297(unsigned head, uint32_t format)
 {
 	volatile SceCsiRegisters *csi;
 
@@ -402,7 +407,7 @@ uint32_t SceCsiForDriver_FC165297(unsigned head, uint32_t format)
 	return 0;
 }
 
-uint32_t SceCsiForDriver_4AE39F26(unsigned head)
+int SceCsiForDriver_4AE39F26(unsigned head)
 {
 	volatile SceCsiRegisters *csi;
 

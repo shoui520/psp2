@@ -22,7 +22,7 @@ void LowioIdleEntry(void);
 /*
  * PervasiveInit's state, one object: the mapping lock and UIDs, the TAS
  * blocks' mappings and the hardware-info registers it caches (the final four
- * names unknown). The boot loaders keep the last two.
+ * names are ours). The boot loaders keep the last two.
  */
 static struct {
 #if !LOWIO_KBL
@@ -78,8 +78,12 @@ static int PervasiveSysEvent(int resume, int event, void *args, void *opt)
 {
 	(void)args;
 	(void)opt;
-	if (resume == 1 && event == 0x10000)
-		PervasiveClockInit();
+	switch (resume) {
+	case 1:
+		if (event == 0x10000)
+			PervasiveClockInit();
+		break;
+	}
 	return 0;
 }
 #endif
@@ -164,17 +168,19 @@ ScePervasiveVidRegisters *ScePervasiveForDriver_47708C03(void)
 	return s_video;
 }
 
-uint32_t ScePervasiveForDriver_04D145C7(void)
+int ScePervasiveForDriver_04D145C7(void)
 {
 	return (uintptr_t)s_mailbox;
 }
 
-uint32_t ScePervasiveForDriver_270BE98A(unsigned index)
+int ScePervasiveForDriver_270BE98A(unsigned index)
 {
-	return index < 8 ? (uintptr_t)s_pervasive.tas[index] : 0;
+	uint8_t **tas = s_pervasive.tas;
+
+	return index < 8 ? (uintptr_t)tas[index] : 0;
 }
 
-uint32_t ScePervasiveForDriver_2A563E35(void)
+int ScePervasiveForDriver_2A563E35(void)
 {
 	return (uintptr_t)s_pervasive2;
 }
@@ -182,69 +188,69 @@ uint32_t ScePervasiveForDriver_2A563E35(void)
 #endif
 
 #if !LOWIO_KBL || LOWIO_NSKBL	/* the boot loader's sdif reads the revision */
-uint32_t ScePervasiveForDriver_714EEFB7(void)
+int ScePervasiveForDriver_714EEFB7(void)
 {
 	return s_pervasive.hardwareInfo[0];
 }
 #endif
 
 #if !LOWIO_KBL
-uint32_t ScePervasiveForDriver_41C3C299(void)
+int ScePervasiveForDriver_41C3C299(void)
 {
 	return s_pervasive.hardwareInfo[1];
 }
 
-uint32_t ScePervasiveForDriver_FB0EF8C7(void)
+int ScePervasiveForDriver_FB0EF8C7(void)
 {
 	return s_pervasive.hardwareInfo[2];
 }
 
-uint32_t ScePervasiveForDriver_443E2A3F(void)
+int ScePervasiveForDriver_443E2A3F(void)
 {
 	return s_pervasive.hardwareInfo[3];
 }
 
-uint32_t ScePervasiveForDriver_F58EF3A5(void)
+int ScePervasiveForDriver_F58EF3A5(void)
 {
 	return s_pervasive.hardwareInfo[4];
 }
 
-uint32_t ScePervasiveForDriver_84EAB5BC(void)
+int ScePervasiveForDriver_84EAB5BC(void)
 {
 	return Smc110(0, 1);
 }
 
-uint32_t ScePervasiveForDriver_E8656ADF(void)
+int ScePervasiveForDriver_E8656ADF(void)
 {
 	return Smc110(0, 0);
 }
 
-uint32_t ScePervasiveForDriver_D58E3A30(void)
+int ScePervasiveForDriver_D58E3A30(void)
 {
 	return Smc110(1, 1);
 }
 
-uint32_t ScePervasiveForDriver_E0711D42(void)
+int ScePervasiveForDriver_E0711D42(void)
 {
 	return Smc110(1, 0);
 }
 
-uint32_t ScePervasiveForDriver_B2F232E5(uint32_t mode)
+int ScePervasiveForDriver_B2F232E5(uint32_t mode)
 {
 	return Smc110(2, (mode == 0 ? 1 : 2));
 }
 
-uint32_t ScePervasiveForDriver_A7855D3A(void)
+int ScePervasiveForDriver_A7855D3A(void)
 {
 	return Smc110(2, 3);
 }
 
-uint32_t ScePervasiveForDriver_4712740D(void)
+int ScePervasiveForDriver_4712740D(void)
 {
 	return Smc110(2, 0);
 }
 
-uint32_t ScePervasiveForDriver_A1D2E440(uint32_t value)
+int ScePervasiveForDriver_A1D2E440(uint32_t value)
 {
 	MISC_REGS->audioMode = value;
 	return 0;
@@ -774,30 +780,26 @@ static inline __attribute__((always_inline)) uint32_t MiscReplaceLocked(
 
 uint32_t ScePervasiveForDriver_F1908D3C(unsigned head)
 {
-	volatile ScePervasiveMiscRegisters *misc = MISC_REGS;
-
-	if (head != 0)
-		return MiscReplaceLocked(&misc->dsi1Control, 1);
-	return MiscReplaceLocked(&misc->dsi0Control, 1);
+	if (head == 0)
+		return MiscReplaceLocked(&MISC_REGS->dsi0Control, 1);
+	return MiscReplaceLocked(&MISC_REGS->dsi1Control, 1);
 }
 
 uint32_t ScePervasiveForDriver_350BF570(unsigned head)
 {
-	volatile ScePervasiveMiscRegisters *misc = MISC_REGS;
-
-	if (head != 0)
-		return MiscReplaceLocked(&misc->dsi1Control, 0);
-	return MiscReplaceLocked(&misc->dsi0Control, 0);
+	if (head == 0)
+		return MiscReplaceLocked(&MISC_REGS->dsi0Control, 0);
+	return MiscReplaceLocked(&MISC_REGS->dsi1Control, 0);
 }
 
-uint32_t ScePervasiveForDriver_0C1A7FFA(void)
+int ScePervasiveForDriver_0C1A7FFA(void)
 {
 	volatile ScePervasiveMiscRegisters *misc = MISC_REGS;
 
 	return MiscReplaceLocked(&misc->csiControl, 1);
 }
 
-uint32_t ScePervasiveForDriver_5B4EF352(void)
+int ScePervasiveForDriver_5B4EF352(void)
 {
 	volatile ScePervasiveMiscRegisters *misc = MISC_REGS;
 

@@ -7,7 +7,7 @@
 uint32_t Smc117(uint32_t command);
 static volatile uint32_t s_cdramReady;
 
-/* name unknown: runs SMC 0x117 once, from the work queue, on cores 1-2 */
+/* our name: runs SMC 0x117 once, from the work queue, on cores 1-2 */
 static int CdramInitWorker(void *arg)
 {
 	int priority, affinity;
@@ -34,7 +34,7 @@ int LowioCdramInit(SceSize arglen, const void *argp)
 	return 0;
 }
 
-uint32_t SceCdramForDriver_3EFA7540(void)
+int SceCdramForDriver_3EFA7540(void)
 {
 	while (s_cdramReady == 0)
 		sceKernelDelayThread(1000);
