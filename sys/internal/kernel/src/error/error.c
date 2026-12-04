@@ -49,13 +49,13 @@ typedef struct ErrorTable {
 } ErrorTable;
 
 typedef struct ErrorEntry {
-	SceUInt8 reserved0;
+	SceUInt8 headerPad;
 	SceUInt8 seqInfo;			/* _sceErrorHistoryUpdateSequenceInfo */
 	SceUInt8 seq;
-	SceUInt8 reserved1[5];
+	SceUInt8 headerUnused[5];
 	SceUInt64 tick;
 	char code[0x10];			/* the formatted error code */
-	SceUInt8 reserved2[0x10];
+	SceUInt8 footerUnused[0x10];
 	ErrorRecord rec;
 } ErrorEntry;
 
@@ -70,9 +70,9 @@ typedef struct ErrorHistory {
 typedef struct ErrorSequenceInfo {
 	SceUInt8 seq;
 	SceUInt8 seqInfo;
-	SceUInt8 reserved0[6];
+	SceUInt8 headerUnused[6];
 	SceUInt64 tick;
-	SceUInt8 reserved1[0x10];
+	SceUInt8 footerUnused[0x10];
 } ErrorSequenceInfo;
 
 /* a lock on an event flag: signal words updated atomically */
@@ -95,8 +95,10 @@ _Static_assert(sizeof(ErrorHistory) == 0x10f0, "ErrorHistory layout");
 static ErrorSysEvent s_sysEvent;
 static ErrorTable s_table;
 static ErrorSync s_sync;
-static SceUInt32 s_defaultFormat;
-static SceUInt32 s_defaultFormatSet;
+static struct {
+	SceUInt32 format;
+	SceUInt32 flags;
+} s_defaultFormat;
 static ErrorHistory s_history;
 
 /*
@@ -219,75 +221,58 @@ int module_start(SceSize args, void *argp)
 	s_sysEvent.suspend = ErrorOnSuspend;
 	s_sysEvent.uid = 0;
 	s_sysEvent.resume = ErrorOnResume;
-	if (ErrorSysEventRegister(&s_sysEvent) < 0)
-		goto delete;
+	if (ErrorSysEventRegister(&s_sysEvent) < 0) {
+		ErrorSyncDelete(&s_sync);
+		return SCE_KERNEL_START_NO_RESIDENT;
+	}
 	if (ErrorTableInit(&s_table) < 0) {
 		ErrorSysEventUnregister(s_sysEvent.uid);
-		goto delete;
+		ErrorSyncDelete(&s_sync);
+		return SCE_KERNEL_START_NO_RESIDENT;
 	}
 	sceKernelScheduleWorkTask(SCE_KERNEL_GLOBAL_WORK_QUEUE_ID, "SceErrorInit", ErrorInitWork, NULL);
 	return SCE_KERNEL_START_SUCCESS;
-
-delete:
-	ErrorSyncDelete(&s_sync);
-	return SCE_KERNEL_START_NO_RESIDENT;
 }
 
 static __attribute__((noinline, noclone)) int ErrorFormatCode(ErrorTable *table, char *buf, SceUInt32 code)
 {
 	const char *prefix;
-	ErrorGroup *g;
-	int i, n, m, sum, check;
+	int i, j, n, m, sum, check;
 	SceUInt32 facility;
 
 	if (buf == NULL)
 		return 0;
-	if (table->codeNum == 0)
-		goto unknown;
 
-	if (table->codes[0] == code) {
-		i = 0;
-	} else {
-		for (i = 1; i < table->codeNum; i++)
-			if (table->codes[i] == code)
-				break;
-		if (i >= table->codeNum)
-			goto unknown;
-		if (table->maxIndex < i) {
-			snprintf(buf, 0x10, "*-%08x", code);
-			return 0;
-		}
+	for (i = 0; i < table->codeNum; i++) {
+		if (table->codes[i] == code)
+			break;
 	}
-
-	facility = (code >> 16) & 0xfff;
-	if (facility - 0x200 <= 0xff) {
-		prefix = "NS";
+	if (i >= table->codeNum) {
+		snprintf(buf, 0x10, "E-%08x", code);
+	} else if (table->maxIndex < i) {
+		snprintf(buf, 0x10, "*-%08x", code);
 	} else {
-		prefix = table->prefix;
-		for (g = table->groups; g < table->groups + table->groupNum; g++) {
-			if ((int)facility >= g->start && (int)facility < g->start + g->count) {
-				prefix = g->name;
-				break;
+		facility = (code >> 16) & 0xfff;
+		if (facility - 0x200 <= 0xff) {
+			prefix = "NS";
+		} else {
+			prefix = table->prefix;
+			for (j = 0; j < table->groupNum; j++) {
+				if ((int)facility >= table->groups[j].start &&
+				    (int)facility < table->groups[j].start + table->groups[j].count) {
+					prefix = table->groups[j].name;
+					break;
+				}
 			}
 		}
-	}
 
-	n = table->base + i;
-	check = 0;
-	if (n != 0) {
+		n = table->base + i;
 		sum = 0;
-		m = n;
-		do {
+		for (m = n; m != 0; m /= 10)
 			sum += m % 10;
-			m /= 10;
-		} while (m != 0);
 		check = sum % 10;
+		snprintf(buf, 0x10, "%s-%d-%1d", prefix, n, check);
 	}
-	snprintf(buf, 0x10, "%s-%d-%1d", prefix, n, check);
-	return 0;
-
-unknown:
-	snprintf(buf, 0x10, "E-%08x", code);
 	return 0;
 }
 
@@ -304,24 +289,25 @@ static __attribute__((noinline, noclone)) int ErrorTableInit(ErrorTable *table)
 	opt.pid = 0;
 	opt.heap = NULL;
 	table->heap = sceKernelCreateHeap("SceErrorTable", TABLE_HEAP_SIZE, &opt);
-	if (table->heap < 0)
-		goto fail;
+	if (table->heap < 0) {
+		memset(table, 0, sizeof(*table));
+		return 0;
+	}
 	table->groups = sceKernelAllocHeapMemory(table->heap, TABLE_GROUPS_MAX * sizeof(ErrorGroup));
-	if (table->groups == NULL)
-		goto delete;
+	if (table->groups == NULL) {
+		sceKernelDeleteHeap(table->heap);
+		memset(table, 0, sizeof(*table));
+		return 0;
+	}
 	memset(table->groups, 0, TABLE_GROUPS_MAX * sizeof(ErrorGroup));
 	table->codes = sceKernelAllocHeapMemory(table->heap, TABLE_HEAP_SIZE);
 	if (table->codes == NULL) {
 		sceKernelFreeHeapMemory(table->heap, table->groups);
-		goto delete;
+		sceKernelDeleteHeap(table->heap);
+		memset(table, 0, sizeof(*table));
+		return 0;
 	}
 	memset(table->codes, 0, TABLE_HEAP_SIZE);
-	return 0;
-
-delete:
-	sceKernelDeleteHeap(table->heap);
-fail:
-	memset(table, 0, sizeof(*table));
 	return 0;
 }
 
@@ -331,39 +317,40 @@ static __attribute__((noinline, noclone)) int ErrorTableLoad(ErrorTable *table)
 	int size;
 
 	fd = sceIoOpen(TABLE_PATH, SCE_O_RDONLY, 0);
-	if (fd < 0)
-		goto fail;
-	if (sceIoRead(fd, table, 8) != 8)
-		goto close;
-	if (table->groupNum > TABLE_GROUPS_MAX) {
-		SceDebugForDriver_391B74B7("[SceError] facility_group_num = %d\n", table->groupNum);
-		goto close;
+	if (fd < 0) {
+		memset(table, 0, sizeof(*table));
+		return 0;
 	}
-	size = table->groupNum * sizeof(ErrorGroup);
-	if (sceIoRead(fd, table->groups, size) != size)
-		goto close;
-	if (sceIoRead(fd, &table->base, 4) != 4)
-		goto close;
-	if (table->codeNum > TABLE_CODES_MAX) {
-		SceDebugForDriver_391B74B7("[SceError] error_table_num = %d\n", table->codeNum);
-		goto close;
-	}
-	size = table->codeNum * sizeof(SceUInt32);
-	if (sceIoRead(fd, table->codes, size) != size)
-		goto close;
-	sceIoClose(fd);
-	return 0;
+	do {
+		if (sceIoRead(fd, table, 8) != 8)
+			break;
+		if (table->groupNum > TABLE_GROUPS_MAX) {
+			SceDebugForDriver_391B74B7("[SceError] facility_group_num = %d\n", table->groupNum);
+			break;
+		}
+		size = table->groupNum * sizeof(ErrorGroup);
+		if (sceIoRead(fd, table->groups, size) != size)
+			break;
+		if (sceIoRead(fd, &table->base, 4) != 4)
+			break;
+		if (table->codeNum > TABLE_CODES_MAX) {
+			SceDebugForDriver_391B74B7("[SceError] error_table_num = %d\n", table->codeNum);
+			break;
+		}
+		size = table->codeNum * sizeof(SceUInt32);
+		if (sceIoRead(fd, table->codes, size) != size)
+			break;
+		sceIoClose(fd);
+		return 0;
+	} while (0);
 
-close:
 	sceIoClose(fd);
-fail:
 	memset(table, 0, sizeof(*table));
 	return 0;
 }
 
 static __attribute__((noinline, noclone)) int ErrorHistoryPost(ErrorTable *table, ErrorRecord *rec)
 {
-	SceKernelSystemSwVersion fw;
 	ErrorEntry *e;
 	int idx, k, n, dst, src;
 
@@ -388,17 +375,23 @@ static __attribute__((noinline, noclone)) int ErrorHistoryPost(ErrorTable *table
 			break;
 	}
 	if (n < 8) {
+		ErrorEntry *dstEntry = ErrorEntryAt(dst);
+
 		src = s_history.head - n - 1;
 		do {
+			ErrorEntry *srcEntry;
+
 			src = (src + 9) % HISTORY_ENTRIES;
-			if (ErrorEntryAt(src)->rec.code == 0) {
+			srcEntry = ErrorEntryAt(src);
+			if (srcEntry->rec.code == 0) {
 				n++;
 				continue;
 			}
-			memcpy(ErrorEntryAt(dst), ErrorEntryAt(src), sizeof(ErrorEntry));
+			memcpy(dstEntry, srcEntry, sizeof(ErrorEntry));
 			n++;
 			dst = (dst + 9) % HISTORY_ENTRIES;
-			memset(ErrorEntryAt(src), 0, sizeof(ErrorEntry));
+			memset(srcEntry, 0, sizeof(ErrorEntry));
+			dstEntry = ErrorEntryAt(dst);
 		} while (n != 8);
 	}
 
@@ -406,13 +399,16 @@ static __attribute__((noinline, noclone)) int ErrorHistoryPost(ErrorTable *table
 	memset(e, 0, sizeof(*e));
 	memset(rec->reserved, 0, sizeof(rec->reserved));
 	memcpy(&e->rec, rec, sizeof(*rec));
-	memset(&fw, 0, sizeof(fw));
-	fw.size = sizeof(fw);
-	sceKernelGetSystemSwVersion(&fw);
-	e->rec.swVersion = fw.version;
-	e->rec.swVersionExtra = fw.versionExtra;
-	if (s_defaultFormatSet & 1)
-		e->rec.format = s_defaultFormat;
+	{
+		SceKernelSystemSwVersion sw __attribute__((aligned(8)));
+		__builtin_memset(&sw, 0, sizeof(sw));
+		sw.size = sizeof(sw);
+		sceKernelGetSystemSwVersion(&sw);
+		e->rec.swVersion = sw.version;
+		e->rec.swVersionExtra = sw.versionExtra;
+	}
+	if (s_defaultFormat.flags & 1)
+		e->rec.format = s_defaultFormat.format;
 	sceRtcGetCurrentTick((SceRtcTick *)&e->tick);
 	ErrorFormatCode(table, e->code, e->rec.code);
 
@@ -428,8 +424,8 @@ static __attribute__((noinline, noclone)) int ErrorHistorySetDefaultFormat(const
 {
 	if (format == NULL || !(format[1] & 1) || (format[1] & ~1))
 		return SCE_ERROR_ERRNO_EINVAL;
-	s_defaultFormat = format[0];
-	s_defaultFormatSet |= 1;
+	s_defaultFormat.format = format[0];
+	s_defaultFormat.flags |= 1;
 	return 0;
 }
 
@@ -443,11 +439,14 @@ static __attribute__((noinline, noclone)) int ErrorHistoryGet(SceUInt32 index, E
 
 static __attribute__((noinline, noclone)) int ErrorHistoryUpdateSequenceInfo(const ErrorSequenceInfo *info, int reserved)
 {
-	ErrorEntry *e;
+	int i;
 
-	if (info == NULL || reserved != 0)
+	if (info == NULL)
 		return SCE_ERROR_ERRNO_EINVAL;
-	for (e = s_history.entry; e < s_history.entry + HISTORY_ENTRIES; e++) {
+	if (reserved != 0)
+		return SCE_ERROR_ERRNO_EINVAL;
+	for (i = 0; i < HISTORY_ENTRIES; i++) {
+		ErrorEntry *e = &s_history.entry[i];
 		if (e->tick == info->tick && e->seq == info->seq) {
 			e->seqInfo = info->seqInfo;
 			return 0;
