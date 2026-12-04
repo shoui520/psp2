@@ -145,26 +145,18 @@ LxString LxOAuthSigner::ComputeSignature(const char *method, const char *url,
 
 	for (size_t i = 0; i < sorted.size(); ++i) {
 		if (i > 0)
-			paramStr.AppendChar('&');
-		paramStr.Append(LxUrlEncode(sorted[i].key));
-		paramStr.Append("=", 1);
+			paramStr += "&";
+		LxString encodedKey = LxUrlEncode(sorted[i].key);
+		LxString encodedVal;
 		map<LxString, LxString>::iterator found =
 			sorted[i].source->find(LxString(sorted[i].key));
 		if (found != sorted[i].source->end())
-			paramStr.Append(LxUrlEncode(found->second.CStr()));
+			encodedVal = LxUrlEncode(found->second.CStr());
+		paramStr = paramStr + encodedKey + "=" + encodedVal;
 	}
 
-	LxString baseStr(method);
-
-	baseStr.Append("&", 1);
-	baseStr.Append(LxUrlEncode(url));
-	baseStr.Append("&", 1);
-	baseStr.Append(LxUrlEncode(paramStr.CStr()));
-
-	LxString signingKey(m_consumerSecret);
-
-	signingKey.Append("&", 1);
-	signingKey.Append(m_tokenSecret);
+	LxString baseStr = LxString(method) + "&" + LxUrlEncode(url) + "&" + LxUrlEncode(paramStr.CStr());
+	LxString signingKey = m_consumerSecret + "&" + m_tokenSecret;
 
 	uint8_t digest[20];
 	char base64Digest[32];
@@ -183,16 +175,11 @@ LxString LxOAuthSigner::BuildAuthHeader(const char *method, const char *url,
 
 	for (map<LxString, LxString>::iterator it = m_oauthParams.begin();
 	     it != m_oauthParams.end(); ++it) {
-		header.Append(LxUrlEncode(it->first.CStr()));
-		header.Append("=\"", 2);
-		header.Append(LxUrlEncode(it->second.CStr()));
-		header.Append("\", ", 3);
+		header += LxUrlEncode(it->first.CStr()) + "=\"" + LxUrlEncode(it->second.CStr()) + "\", ";
 	}
 	LxString sig = ComputeSignature(method, url, params);
 
-	header.Append("oauth_signature=\"", 17);
-	header.Append(LxUrlEncode(sig.CStr()));
-	header.Append("\"", 1);
+	header += LxString("oauth_signature=\"") + LxUrlEncode(sig.CStr()) + "\"";
 	return header;
 }
 
@@ -206,10 +193,8 @@ int LxOAuthSigner::SendSignedRequest(LxHttpRequest &request, const char *method,
 		for (map<LxString, LxString>::iterator it = params.begin();
 		     it != params.end(); ++it) {
 			if (it != params.begin())
-				body.AppendChar('&');
-			body.Append(LxFormEncode(it->first.CStr()));
-			body.Append("=", 1);
-			body.Append(LxFormEncode(it->second.CStr()));
+				body += "&";
+			body = body + LxFormEncode(it->first.CStr()) + "=" + LxFormEncode(it->second.CStr());
 		}
 		int ret = request.Open(url, method, body.Length(), abortCond);
 
@@ -233,17 +218,13 @@ int LxOAuthSigner::SendSignedRequest(LxHttpRequest &request, const char *method,
 
 	for (map<LxString, LxString>::iterator it = params.begin(); it != params.end(); ++it) {
 		if (it != params.begin())
-			query.AppendChar('&');
-		query.Append(LxUrlEncode(it->first.CStr()));
-		query.Append("=", 1);
-		query.Append(LxUrlEncode(it->second.CStr()));
+			query += "&";
+		query = query + LxUrlEncode(it->first.CStr()) + "=" + LxUrlEncode(it->second.CStr());
 	}
 	LxString fullUrl(url);
 
-	if (!query.Empty()) {
-		fullUrl.Append("?", 1);
-		fullUrl.Append(query);
-	}
+	if (!query.Empty())
+		fullUrl = fullUrl + "?" + query;
 	int ret = request.Open(fullUrl.CStr(), method, 0, abortCond);
 
 	if (ret < 0)
