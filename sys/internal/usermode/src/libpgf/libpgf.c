@@ -535,7 +535,7 @@ uint32_t pgfStreamRead(PgfLib *lib, uint32_t mode, void *handle, void *dst,
 }
 
 /* 0x81000cfc */
-void pgfWriteU16(int bigEndian, uint8_t *dst, uint16_t val)
+void __attribute__((noinline)) pgfWriteU16(int bigEndian, uint8_t *dst, uint16_t val)
 {
 	uint8_t tmp[2];
 
@@ -551,7 +551,7 @@ void pgfWriteU16(int bigEndian, uint8_t *dst, uint16_t val)
 }
 
 /* 0x81000d38 */
-void pgfWriteU32(int bigEndian, uint8_t *dst, uint32_t val)
+void __attribute__((noinline)) pgfWriteU32(int bigEndian, uint8_t *dst, uint32_t val)
 {
 	uint8_t tmp[4];
 
@@ -596,8 +596,7 @@ int pgfSwapMetricTables(PgfFontData *fd)
 	return 0;
 }
 
-/* 0x81001038 */
-int pgfCloseFontData(PgfFontData *fd)
+static inline __attribute__((always_inline)) int pgfCloseFontDataBody(PgfFontData *fd)
 {
 	PgfLib *lib;
 
@@ -607,8 +606,10 @@ int pgfCloseFontData(PgfFontData *fd)
 	if (fd->refCount != 0)
 		return 0;
 
-	lib = fd->lib;
-	if (pgfIsMemMode(fd->accessMode)) {
+	switch (fd->accessMode) {
+	case PGF_MODE_SYS_MEM:
+	case PGF_MODE_USER_MEMFILE:
+	case PGF_MODE_USER_MEMORY:
 		pgfSwapMetricTables(fd);
 		fd->charMap = NULL;
 		fd->charPtrTable = NULL;
@@ -619,64 +620,76 @@ int pgfCloseFontData(PgfFontData *fd)
 		fd->xAdjustTable = NULL;
 		fd->yAdjustTable = NULL;
 		fd->advanceTable = NULL;
-	} else {
+		break;
+	default:
 		if (fd->charPtrTable != NULL) {
-			lib->initRec.freeFunc(lib->initRec.userData, fd->charPtrTable);
+			fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fd->charPtrTable);
 			fd->charPtrTable = NULL;
 		}
 		if (fd->charMap != NULL) {
-			lib->initRec.freeFunc(lib->initRec.userData, fd->charMap);
+			fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fd->charMap);
 			fd->charMap = NULL;
 		}
 		if (fd->compCharMap1 != NULL) {
-			lib->initRec.freeFunc(lib->initRec.userData, fd->compCharMap1);
+			fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fd->compCharMap1);
 			fd->compCharMap1 = NULL;
 		}
 		if (fd->compCharMap2 != NULL) {
-			lib->initRec.freeFunc(lib->initRec.userData, fd->compCharMap2);
+			fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fd->compCharMap2);
 			fd->compCharMap2 = NULL;
 		}
 		if (fd->shadowMap != NULL) {
-			lib->initRec.freeFunc(lib->initRec.userData, fd->shadowMap);
+			fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fd->shadowMap);
 			fd->shadowMap = NULL;
 		}
 		if (fd->dimTable != NULL) {
-			lib->initRec.freeFunc(lib->initRec.userData, fd->dimTable);
+			fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fd->dimTable);
 			fd->dimTable = NULL;
 		}
 		if (fd->xAdjustTable != NULL) {
-			lib->initRec.freeFunc(lib->initRec.userData, fd->xAdjustTable);
+			fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fd->xAdjustTable);
 			fd->xAdjustTable = NULL;
 		}
 		if (fd->yAdjustTable != NULL) {
-			lib->initRec.freeFunc(lib->initRec.userData, fd->yAdjustTable);
+			fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fd->yAdjustTable);
 			fd->yAdjustTable = NULL;
 		}
 		if (fd->advanceTable != NULL) {
-			lib->initRec.freeFunc(lib->initRec.userData, fd->advanceTable);
+			fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fd->advanceTable);
 			fd->advanceTable = NULL;
 		}
+		break;
 	}
 
-	switch (fd->accessMode) {
-	case PGF_MODE_SYS_MEM:
-	case PGF_MODE_USER_MEMFILE:
-	case PGF_MODE_USER_MEMORY:
-		lib->initRec.freeFunc(lib->initRec.userData, fd->streamHandle);
-		break;
-	case PGF_MODE_USER_CALLBACK:
-		if (lib->initRec.closeFunc == NULL ||
-		    lib->initRec.closeFunc(lib->initRec.userData, fd->streamHandle) != 0)
-			return SCE_FONT_ERROR_FILECLOSE;
-		break;
-	default:
-		sceIoClose((SceUID)(uintptr_t)fd->streamHandle);
-		break;
+	lib = fd->lib;
+	{
+		void *stream = fd->streamHandle;
+		switch (fd->accessMode) {
+		case PGF_MODE_SYS_MEM:
+		case PGF_MODE_USER_MEMFILE:
+		case PGF_MODE_USER_MEMORY:
+			lib->initRec.freeFunc(lib->initRec.userData, stream);
+			break;
+		case PGF_MODE_USER_CALLBACK:
+			if (lib->initRec.closeFunc == NULL ||
+			    lib->initRec.closeFunc(lib->initRec.userData, stream) != 0)
+				return SCE_FONT_ERROR_FILECLOSE;
+			break;
+		default:
+			sceIoClose((SceUID)(uintptr_t)stream);
+			break;
+		}
 	}
 
 	fd->inUse = 0;
 	fd->lib->openDataCount--;
 	return 0;
+}
+
+/* 0x81001038 */
+int pgfCloseFontData(PgfFontData *fd)
+{
+	return pgfCloseFontDataBody(fd);
 }
 
 /* 0x81001184 */
@@ -1099,7 +1112,84 @@ PgfFontData *pgfOpenFontData(PgfLib *lib, int32_t fontIndex, const char *userFil
 			sceClibMemcpy_safe(&fd->compCharMapLen2, hdrBody + 392, 2);
 			fd->compCharMapAlign2 = hdrBody[394];
 			sceClibMemcpy_safe(&fd->compGlyphCount, hdrBody + 396, 2);
+
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->charMapLen, fd->charMapLen);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->charPtrLen, fd->charPtrLen);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->charMapBpe, fd->charMapBpe);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->charPtrBpe, fd->charPtrBpe);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->hSize64, fd->hSize64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->vSize64, fd->vSize64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->hRes64, fd->hRes64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->vRes64, fd->vRes64);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->firstGlyph, fd->firstGlyph);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->lastGlyph, fd->lastGlyph);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxMetricExtra[0], fd->maxMetricExtra[0]);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxMetricExtra[1], fd->maxMetricExtra[1]);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxMetricExtra[2], fd->maxMetricExtra[2]);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxMetricExtra[3], fd->maxMetricExtra[3]);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxMetricExtra[4], fd->maxMetricExtra[4]);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxMetricExtra[5], fd->maxMetricExtra[5]);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphAscender64, (uint32_t)fd->maxGlyphAscender64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphDescender64, (uint32_t)fd->maxGlyphDescender64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphLeftX64, (uint32_t)fd->maxGlyphLeftX64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphBaseY64, (uint32_t)fd->maxGlyphBaseY64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->minGlyphCenterX64, (uint32_t)fd->minGlyphCenterX64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphTopY64, (uint32_t)fd->maxGlyphTopY64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphAdvanceX64, (uint32_t)fd->maxGlyphAdvanceX64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphAdvanceY64, (uint32_t)fd->maxGlyphAdvanceY64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphWidth64, fd->maxGlyphWidth64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphHeight64, fd->maxGlyphHeight64);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->maxGlyphBitmapWidth, fd->maxGlyphBitmapWidth);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->maxGlyphBitmapHeight, fd->maxGlyphBitmapHeight);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->charPtrScale, fd->charPtrScale);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->shadowMapLen, fd->shadowMapLen);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->shadowMapBpe, fd->shadowMapBpe);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->shadowScaleX, fd->shadowScaleX);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->shadowScaleY, fd->shadowScaleY);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->shadowScaleX2, fd->shadowScaleX2);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->shadowScaleY2, fd->shadowScaleY2);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->compCharMapBpe1, fd->compCharMapBpe1);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->compCharMapLen1, fd->compCharMapLen1);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->compCharMapBpe2, fd->compCharMapBpe2);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->compCharMapLen2, fd->compCharMapLen2);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->compGlyphCount, fd->compGlyphCount);
 		} else {
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->charMapLen, fd->charMapLen);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->charPtrLen, fd->charPtrLen);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->charMapBpe, fd->charMapBpe);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->charPtrBpe, fd->charPtrBpe);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->hSize64, fd->hSize64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->vSize64, fd->vSize64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->hRes64, fd->hRes64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->vRes64, fd->vRes64);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->firstGlyph, fd->firstGlyph);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->lastGlyph, fd->lastGlyph);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxMetricExtra[0], fd->maxMetricExtra[0]);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxMetricExtra[1], fd->maxMetricExtra[1]);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxMetricExtra[2], fd->maxMetricExtra[2]);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxMetricExtra[3], fd->maxMetricExtra[3]);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxMetricExtra[4], fd->maxMetricExtra[4]);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxMetricExtra[5], fd->maxMetricExtra[5]);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphAscender64, (uint32_t)fd->maxGlyphAscender64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphDescender64, (uint32_t)fd->maxGlyphDescender64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphLeftX64, (uint32_t)fd->maxGlyphLeftX64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphBaseY64, (uint32_t)fd->maxGlyphBaseY64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->minGlyphCenterX64, (uint32_t)fd->minGlyphCenterX64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphTopY64, (uint32_t)fd->maxGlyphTopY64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphAdvanceX64, (uint32_t)fd->maxGlyphAdvanceX64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphAdvanceY64, (uint32_t)fd->maxGlyphAdvanceY64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphWidth64, fd->maxGlyphWidth64);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->maxGlyphHeight64, fd->maxGlyphHeight64);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->maxGlyphBitmapWidth, fd->maxGlyphBitmapWidth);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->maxGlyphBitmapHeight, fd->maxGlyphBitmapHeight);
+			pgfWriteU16(fd->bigEndian, (uint8_t *)&fd->charPtrScale, fd->charPtrScale);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->shadowMapLen, fd->shadowMapLen);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->shadowMapBpe, fd->shadowMapBpe);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->shadowScaleX, fd->shadowScaleX);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->shadowScaleY, fd->shadowScaleY);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->shadowScaleX2, fd->shadowScaleX2);
+			pgfWriteU32(fd->bigEndian, (uint8_t *)&fd->shadowScaleY2, fd->shadowScaleY2);
+
 			fd->compCharMapBpe1 = 0;
 			fd->compCharMapLen1 = 0;
 			fd->compCharMapAlign1 = 0;
@@ -1662,16 +1752,16 @@ SceFont_t_error sceFontDoneLib(SceFont_t_libId libId)
 
 	for (i = 0; i < (int32_t)lib->initRec.maxNumFonts; i++) {
 		PgfFontHandle *fh = &lib->fontHandles[i];
-		if (fh->inUse != 0) {
+		if (fh != NULL && fh->inUse != 0) {
 			PgfFontData *fd = fh->fontData;
 			fh->inUse = 0;
 			fd->lib->openHandleCount--;
 			pgfCloseFontData(fd);
 			if (fh->glyphRawBuf != NULL)
-				fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fh->glyphRawBuf);
+				fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, fh->glyphRawBuf);
 			fh->glyphRawBuf = NULL;
 			if (fh->glyphBitmapBuf != NULL)
-				fd->lib->initRec.freeFunc(fd->lib->initRec.userData, fh->glyphBitmapBuf);
+				fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, fh->glyphBitmapBuf);
 			fh->glyphBitmapBuf = NULL;
 		}
 	}
@@ -1983,8 +2073,11 @@ SceFont_t_fontId sceFontOpen(SceFont_t_libId libId, SceFont_t_fontIndex fontInde
 		*errorCode = SCE_FONT_ERROR_LIBID;
 		return NULL;
 	}
-	if (lib->numSystemFonts < 0)
+	if (lib->numSystemFonts < 0) {
 		lib->numSystemFonts = PGF_NUM_SYSTEM_FONTS;
+		if (*errorCode != 0)
+			return NULL;
+	}
 	if (fontIndex >= lib->numSystemFonts) {
 		*errorCode = SCE_FONT_ERROR_ARG;
 		return NULL;
@@ -2162,7 +2255,7 @@ SceFont_t_error sceFontClose(SceFont_t_fontId fontId)
 	fd = fh->fontData;
 	fh->inUse = 0;
 	fd->lib->openHandleCount--;
-	pgfCloseFontData(fd);
+	pgfCloseFontDataBody(fd);
 	if (fh->glyphRawBuf != NULL)
 		fh->fontData->lib->initRec.freeFunc(fh->fontData->lib->initRec.userData, fh->glyphRawBuf);
 	fh->glyphRawBuf = NULL;
@@ -2366,8 +2459,9 @@ SceFont_t_error sceFontGetCharGlyphImage(SceFont_t_fontId fontId, SceFont_t_char
 	if (fh == NULL || imageBuffer == NULL)
 		return SCE_FONT_ERROR_ARG;
 	fd = fh->fontData;
+	charCode = pgfCheckCompRange2(fd, charCode);
 	fd->isCompositeGlyph = 0;
-	ret = pgfLoadGlyph(fh, pgfCheckCompRange2(fd, charCode), 2);
+	ret = pgfLoadGlyph(fh, charCode, 2);
 	if (ret != 0)
 		return ret;
 
@@ -2445,8 +2539,9 @@ SceFont_t_error sceFontGetCharGlyphImage_Clip(SceFont_t_fontId fontId, SceFont_t
 		return 0;
 
 	fd = fh->fontData;
+	charCode = pgfCheckCompRange2(fd, charCode);
 	fd->isCompositeGlyph = 0;
-	ret = pgfLoadGlyph(fh, pgfCheckCompRange2(fd, charCode), 2);
+	ret = pgfLoadGlyph(fh, charCode, 2);
 	if (ret != 0)
 		return ret;
 

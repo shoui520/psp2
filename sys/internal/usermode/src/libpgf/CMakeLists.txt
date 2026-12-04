@@ -4,6 +4,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER gcc48 SOURCES
 	../../../../sdk/target/src/sha1/libsha1.c
 	../../../kernel/src/sysmem/sha1_transform.S
 	../../../../../toolchains/libgcc/udiv.S
+	../../../../../toolchains/libgcc/idiv.S
 	../../../../../toolchains/libgcc/dvmd_tls.S
 	libpgf.c
 )
@@ -22,8 +23,8 @@ set_source_files_properties(../../../../sdk/target/src/sha1/libsha1.c
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
 set_source_files_properties(../../../kernel/src/sysmem/sha1_transform.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
-# libpgf passes floats in VFP registers (the hard-float calling convention)
+# libpgf passes floats in VFP registers (the hard-float calling convention) and builds with -O3
 set_source_files_properties(libpgf.c
-	PROPERTIES COMPILE_OPTIONS "-mfloat-abi=hard")
+	PROPERTIES COMPILE_OPTIONS "-O3;-mfloat-abi=hard")
 # GNU ld warns when linking soft-float libsha1 with hard-float libpgf unless suppressed
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--no-warn-mismatch)
