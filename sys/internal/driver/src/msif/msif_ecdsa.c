@@ -8,6 +8,7 @@
 #define MSIF_ECDSA_VERIFY_BYTES 28
 #endif
 
+__attribute__((optimize("no-tree-pre")))
 int MsifEcdsaVerifyCore(const struct MsifEcdsaSignature *signature,
 	const uint8_t *digest, const struct MsifEcdsaPoint *publicKey,
 	const struct MsifEcdsaCurve *curve, int words, int bytes)
@@ -896,6 +897,7 @@ __attribute__((noinline)) void MsifMontgomeryReduce(uint32_t *destination, const
 	} while (index != words);
 }
 
+__attribute__((optimize("no-tree-scev-cprop")))
 uint32_t *MsifModularAdd(uint32_t *destination, const uint32_t *left,
 	const uint32_t *right, const uint32_t *prime, int words)
 {
@@ -938,6 +940,7 @@ uint32_t *MsifModularAdd(uint32_t *destination, const uint32_t *left,
 	return destination;
 }
 
+__attribute__((optimize("no-tree-scev-cprop")))
 uint32_t *MsifModularSubtract(uint32_t *destination, const uint32_t *left,
 	const uint32_t *right, const uint32_t *prime, int words)
 {
