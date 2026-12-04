@@ -66,7 +66,6 @@ public:
 		 LxAbortCondition *abortCond);
 	int AddHeader(const char *name, const char *value);
 	int GetStatusCode(int *statusCode);
-	int GetResponseContentType(LxString &outMime);
 	int Send(const void *postData, SceSize size);
 	int Read(void *buf, SceSize size, SceSize *bytesRead);
 	int Abort();

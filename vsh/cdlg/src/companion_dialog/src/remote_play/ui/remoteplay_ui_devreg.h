@@ -10,36 +10,10 @@
 #include <widget/core/widget.h>
 #include <widget/core/event.h>
 #include <thread/thread.h>
-#include <timer/timer.h>
 #include "../remoteplay_regist.h"
 #include "../../furl_stack.h"
 
 typedef void (*RemotePlayRegistCallback)(SceInt32 result, const RemotePlayRecord *record, const uint8_t *mac);
-
-class CompanionSpinnerAnimator {
-public:
-	CompanionSpinnerAnimator();
-	void Start(paf::ui::Widget *rootWidget);
-	void Stop();
-	bool IsCyclePause() const { return m_cyclePause; }
-
-private:
-	static void OnTick(void *userData);
-	static void OnFadeInComplete(paf::Timer *timer, paf::ui::AnimListener *listener,
-		void *widget, void *userData, void *extra);
-	static void OnFadeOutComplete(paf::Timer *timer, paf::ui::AnimListener *listener,
-		void *widget, void *userData, void *extra);
-	static void OnReverseDelayElapsed(SceInt32 eventId, paf::ui::Handler *handler,
-		paf::ui::Event *event, void *userData);
-
-	paf::ui::Widget *m_rootWidget;
-	bool *m_fadeOutFlags;
-	bool m_waveDone;
-	bool m_running;
-	SceInt32 m_currentIndex;
-	SceInt32 m_direction;
-	bool m_cyclePause;
-};
 
 class RemotePlayDeviceRegisterThread : public paf::thread::Thread {
 public:
@@ -57,7 +31,7 @@ private:
 
 class RemotePlayApp {
 public:
-	__attribute__((noinline)) RemotePlayApp();
+	RemotePlayApp();
 	virtual ~RemotePlayApp();
 
 	virtual SceInt32 OnLoad(paf::Plugin *plugin);
@@ -65,12 +39,11 @@ public:
 	virtual SceInt32 OnStop(paf::Plugin *plugin);
 	virtual SceInt32 OnUnload(paf::Plugin *plugin);
 
-	__attribute__((noinline)) void StartDeviceRegister(RemotePlayRegistCallback cb);
+	void StartDeviceRegister(RemotePlayRegistCallback cb);
 	void AbortDeviceRegister();
-	__attribute__((noinline)) void JoinDeviceRegister();
+	void JoinDeviceRegister();
 	void SetPin(SceUInt32 pin) { m_pin = pin; }
 	SceUInt32 GetPin() const { return m_pin; }
-	paf::Plugin *GetPlugin() const { return m_plugin; }
 
 private:
 	static void OnMainThreadTick(void *userData);

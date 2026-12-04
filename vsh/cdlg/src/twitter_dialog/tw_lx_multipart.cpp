@@ -135,7 +135,10 @@ void LxMultipartForm::AddFileField(const LxString &name, const LxString &filePat
 
 SceInt32 LxMultipartForm::GetContentType(LxString &outContentType) const
 {
-	outContentType = LxString("multipart/form-data; boundary=") + m_boundary;
+	LxString result("multipart/form-data, boundary=");
+
+	result.Append(m_boundary);
+	outContentType = result;
 	return 0;
 }
 
@@ -322,11 +325,14 @@ SceInt32 LxMultipartForm::SendAll(LxHttpRequest &req)
 	if (m_parts.size() == 0)
 		return 0;
 
-	LxString prefix = LxString("--") + m_boundary + "\r\n";
+	LxString boundaryLine("--");
+
+	boundaryLine.Append(m_boundary);
+	boundaryLine.Append("\r\n", 2);
 
 	for (paf::list<LxMultipartPart>::iterator it = m_parts.begin();
 	     it != m_parts.end(); ++it) {
-		SceInt32 ret = req.Send(prefix.CStr(), prefix.Length());
+		SceInt32 ret = req.Send(boundaryLine.CStr(), boundaryLine.Length());
 
 		if (ret < 0)
 			return ret;
@@ -335,7 +341,9 @@ SceInt32 LxMultipartForm::SendAll(LxHttpRequest &req)
 			return ret;
 	}
 
-	LxString closing = LxString("--") + m_boundary + "--\r\n";
+	SceInt32 ret = req.Send(boundaryLine.CStr(), boundaryLine.Length() - 2);
 
-	return req.Send(closing.CStr(), closing.Length());
+	if (ret < 0)
+		return ret;
+	return req.Send("--\r\n", 4);
 }

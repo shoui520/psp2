@@ -52,47 +52,32 @@ public:
 template <typename T>
 class LxRefPtr {
 public:
-	static inline void IncRef(T *ptr)
-	{
-		if (ptr != NULL) {
-			unsigned int prev;
-
-			__builtin_dmb();
-			do {
-				prev = __builtin_ldrex(&ptr->m_refCount);
-			} while (__builtin_strex(prev + 1, &ptr->m_refCount) != 0);
-			__builtin_dmb();
-		}
-	}
-
-	static inline void DecRef(T *ptr)
-	{
-		if (ptr != NULL) {
-			unsigned int prev;
-
-			__builtin_dmb();
-			do {
-				prev = __builtin_ldrex(&ptr->m_refCount);
-			} while (__builtin_strex(prev - 1, &ptr->m_refCount) != 0);
-			__builtin_dmb();
-			if (prev == 1)
-				delete ptr;
-		}
-	}
-
 	LxRefPtr() : m_ptr(NULL) {}
-	explicit LxRefPtr(T *ptr) : m_ptr(ptr) { IncRef(m_ptr); }
-	LxRefPtr(const LxRefPtr &other) : m_ptr(other.m_ptr) { IncRef(m_ptr); }
-	~LxRefPtr() { DecRef(m_ptr); }
+	explicit LxRefPtr(T *ptr) : m_ptr(ptr)
+	{
+		if (m_ptr != NULL)
+			m_ptr->AddRef();
+	}
+	LxRefPtr(const LxRefPtr &other) : m_ptr(other.m_ptr)
+	{
+		if (m_ptr != NULL)
+			m_ptr->AddRef();
+	}
+	~LxRefPtr()
+	{
+		if (m_ptr != NULL)
+			m_ptr->Release();
+	}
 
 	LxRefPtr &operator=(T *ptr)
 	{
 		if (m_ptr != ptr) {
-			IncRef(ptr);
+			if (ptr != NULL)
+				ptr->AddRef();
 			T *old = m_ptr;
-
 			m_ptr = ptr;
-			DecRef(old);
+			if (old != NULL)
+				old->Release();
 		}
 		return *this;
 	}
@@ -118,90 +103,16 @@ struct LxBuffer {
 	SceSize Capacity() const { return (begin != NULL) ? (SceSize)(end - begin) : 0; }
 };
 
-/* Shared empty string sentinel matching Sony's paf::basic_string */
-extern char g_lxEmptyStr[1];
-
 /* C++ string backed by LxMalloc/LxFree */
 class LxString {
 public:
-	LxString() : m_data(g_lxEmptyStr), m_length(0), m_reserved(0) {}
-	LxString(const char *str) : m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
-	{
-		SceSize len = (str != NULL) ? sce_paf_strlen(str) : 0;
+	LxString();
+	LxString(const char *str);
+	LxString(const char *str, SceSize len);
+	LxString(const LxString &other);
+	~LxString();
 
-		Assign(str, len);
-	}
-	LxString(const char *str, SceSize len) : m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
-	{
-		Assign(str, len);
-	}
-	LxString(const LxString &other) : m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
-	{
-		*this = other;
-	}
-	~LxString()
-	{
-		if (m_data != g_lxEmptyStr && m_data != NULL)
-			LxGetHeapAllocator()->sce_paf_free(m_data);
-		m_data = (char *)(intptr_t)-1;
-		m_length = (SceSize)-1;
-	}
-
-	LxString &operator=(const LxString &other);
-	LxString &operator+=(const LxString &other)
-	{
-		if (other.m_length > 0) {
-			SceSize newLen = m_length + other.m_length;
-			paf::memory::HeapAllocator *heap = LxGetHeapAllocator();
-			char *buf = (char *)heap->sce_paf_malloc(newLen + 1);
-
-			if (buf != NULL) {
-				if (m_length > 0)
-					sce_paf_memcpy(buf, m_data, m_length);
-				sce_paf_memcpy(buf + m_length, other.m_data, other.m_length);
-				buf[newLen] = '\0';
-				Assign(buf, newLen);
-				heap->sce_paf_free(buf);
-			}
-		}
-		return *this;
-	}
-	LxString &operator+=(const char *str)
-	{
-		if (str != NULL) {
-			SceSize len = sce_paf_strlen(str);
-
-			if (len > 0) {
-				SceSize newLen = m_length + len;
-				paf::memory::HeapAllocator *heap = LxGetHeapAllocator();
-				char *buf = (char *)heap->sce_paf_malloc(newLen + 1);
-
-				if (buf != NULL) {
-					if (m_length > 0)
-						sce_paf_memcpy(buf, m_data, m_length);
-					sce_paf_memcpy(buf + m_length, str, len);
-					buf[newLen] = '\0';
-					Assign(buf, newLen);
-					heap->sce_paf_free(buf);
-				}
-			}
-		}
-		return *this;
-	}
-	LxString operator+(const LxString &other) const
-	{
-		LxString result(*this);
-
-		result += other;
-		return result;
-	}
-	LxString operator+(const char *str) const
-	{
-		LxString result(*this);
-
-		result += str;
-		return result;
-	}
+	LxString &operator=(const LxString &other) { return Assign(other.m_data, other.m_length); }
 	LxString &Assign(const char *str, SceSize len);
 	LxString &Append(const char *str, SceSize len);
 	LxString &Append(const LxString &other) { return Append(other.m_data, other.m_length); }
@@ -346,11 +257,6 @@ public:
 	LxRegistry();
 	virtual ~LxRegistry();
 
-	virtual int SetValue(int keyId, const char *value);
-	virtual LxString GetValue(int keyId, bool *found);
-	virtual int WriteSystemParam(int keyId, const char *value);
-	virtual LxString ReadSystemParam(int keyId);
-
 	static void Init();
 	static void Term();
 	static int SetParamString(int keyId, const char *value);
@@ -359,27 +265,6 @@ public:
 	paf::thread::Mutex m_mutex;
 	LxVariant m_cache;
 };
-
-/* Application system event entry and monitor */
-struct LxEventData {
-	int eventType;
-	uint32_t padding;
-	LxVariant payload;
-};
-
-class LxAppEventMonitor {
-public:
-	LxAppEventMonitor();
-	virtual ~LxAppEventMonitor();
-	virtual void Poll();
-
-	paf::thread::Mutex m_mutex;
-	uint8_t m_overlaid;
-	uint8_t m_pad[7];
-	SceUInt64 m_lastResumeTime;
-};
-
-void LxPostAppEvent(const LxEventData &ev);
 
 /* Encoding, string, time, and system plugin helpers */
 LxString LxUrlEncode(const char *src);

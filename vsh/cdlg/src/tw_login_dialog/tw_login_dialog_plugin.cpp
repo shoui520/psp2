@@ -241,26 +241,35 @@ public:
 static TwLoginDialogApp s_twLoginApp;
 static TwPluginInterface s_pluginInterface;
 
-/* Helpers matching Sony's paf::ui widget lookup-and-cast macro (evaluates FindChild 3x) */
-#define TW_FIND_WIDGET(root, idHash, Type) \
-	(((root)->FindChild(IDParam("", (idHash)), 0) != NULL && \
-	  (root)->FindChild(IDParam("", (idHash)), 0)->IsInherit(Type::TypeName())) \
-		 ? (Type *)(root)->FindChild(IDParam("", (idHash)), 0) \
-		 : (Type *)NULL)
-
-static inline ui::TextBox *FindTextBox(ui::Widget *root, uint32_t idHash)
+/* Helpers for finding typed child widgets */
+static ui::TextBox *FindTextBox(ui::Widget *root, uint32_t idHash)
 {
-	return TW_FIND_WIDGET(root, idHash, ui::TextBox);
+	IDParam id("", idHash);
+	ui::Widget *child = root->FindChild(id, 0);
+
+	if (child != NULL && child->IsInherit(ui::TextBox::TypeName()))
+		return (ui::TextBox *)child;
+	return NULL;
 }
 
-static inline ui::Button *FindButton(ui::Widget *root, uint32_t idHash)
+static ui::Button *FindButton(ui::Widget *root, uint32_t idHash)
 {
-	return TW_FIND_WIDGET(root, idHash, ui::Button);
+	IDParam id("", idHash);
+	ui::Widget *child = root->FindChild(id, 0);
+
+	if (child != NULL && child->IsInherit(ui::Button::TypeName()))
+		return (ui::Button *)child;
+	return NULL;
 }
 
-static inline ui::Text *FindText(ui::Widget *root, uint32_t idHash)
+static ui::Text *FindText(ui::Widget *root, uint32_t idHash)
 {
-	return TW_FIND_WIDGET(root, idHash, ui::Text);
+	IDParam id("", idHash);
+	ui::Widget *child = root->FindChild(id, 0);
+
+	if (child != NULL && child->IsInherit(ui::Text::TypeName()))
+		return (ui::Text *)child;
+	return NULL;
 }
 
 /* Event listener dispatches */
@@ -354,26 +363,20 @@ void TwLoginPage::OnPageInit(ui::Widget *pageWidget)
 	}
 
 	if (m_mode != 2) {
-		ui::Text *titleLabel = FindText(pageWidget, TW_WIDGET_LABEL_TITLE_ID);
+		static const uint32_t labelIds[4] = {
+			TW_WIDGET_LABEL_TITLE_ID,
+			TW_WIDGET_LABEL_USER_ID,
+			TW_WIDGET_LABEL_PASS_ID,
+			TW_WIDGET_LABEL_DESC_ID,
+		};
 
-		if (titleLabel != NULL)
-			titleLabel->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0,
-						      textColor);
-		ui::Text *userLabel = FindText(pageWidget, TW_WIDGET_LABEL_USER_ID);
+		for (int i = 0; i < 4; ++i) {
+			ui::Text *label = FindText(pageWidget, labelIds[i]);
 
-		if (userLabel != NULL)
-			userLabel->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0,
-						     textColor);
-		ui::Text *passLabel = FindText(pageWidget, TW_WIDGET_LABEL_PASS_ID);
-
-		if (passLabel != NULL)
-			passLabel->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0,
-						     textColor);
-		ui::Text *descLabel = FindText(pageWidget, TW_WIDGET_LABEL_DESC_ID);
-
-		if (descLabel != NULL)
-			descLabel->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0,
-						     textColor);
+			if (label != NULL)
+				label->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0,
+							 textColor);
+		}
 	}
 
 	ui::Widget *bgPlane = pageWidget->FindChild(IDParam("", TW_WIDGET_BG_PLANE_ID), 0);
@@ -451,7 +454,7 @@ void TwLoginPage::OnPasswordChanged()
 void TwLoginPage::ResetPassword()
 {
 	wstring empty;
-	ui::Text *passBox = FindText(m_pageWidget, TW_WIDGET_PASSWORD_BOX_ID);
+	ui::Widget *passBox = m_pageWidget->FindChild(IDParam("", TW_WIDGET_PASSWORD_BOX_ID), 0);
 
 	if (passBox != NULL)
 		passBox->SetString(empty);

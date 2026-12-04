@@ -7,7 +7,6 @@
 #include <scetypes.h>
 #include <std/vector>
 #include <math/ngp/v4.h>
-#include <math/ngp/quaternion.h>
 #include <widget/core/widget.h>
 
 enum FurlLayerState {
@@ -17,29 +16,15 @@ enum FurlLayerState {
 };
 
 struct FurlStackEntry {
-	FurlStackEntry()
-		: widget(0)
-		, alignGuard(0)
-		, initialPos(0.0f, 0.0f, 0.0f, 0.0f)
-		, initialRot()
-		, initialAlpha(1.0f)
-		, savedAnchorX(0)
-		, furlPos(0.0f, 0.0f, 0.0f, 0.0f)
-		, layerState(FURL_STATE_TOP)
-		, tailGuard(0)
-	{
-	}
-	explicit FurlStackEntry(paf::ui::Widget *targetWidget);
-
 	paf::ui::Widget *widget;
-	SceUInt32 alignGuard;
+	SceUInt32 pad;
 	paf::math::v4 initialPos;
-	paf::math::quaternion initialRot;
+	paf::math::v4 initialRot;
 	float initialAlpha;
-	SceUInt32 savedAnchorX;
+	SceInt32 savedAnchorX;
 	paf::math::v4 furlPos;
 	SceInt32 layerState;
-	SceUInt32 tailGuard;
+	SceUInt32 reserved;
 };
 
 typedef void (*FurlStackNotifyCallback)(class FurlStack *stack, void *userData);
@@ -58,15 +43,15 @@ public:
 	void SetNotifyCallback(FurlStackNotifyCallback cb, void *userData);
 
 private:
-	void RemoveEntry(paf::vector<FurlStackEntry>::iterator it, bool destroying);
+	void RemoveEntry(SceSize index, bool destroying);
 	static void AnimateWidget(paf::ui::Widget *widget, const paf::math::v4 &pos,
-		const paf::math::quaternion &rot, float alpha, float durationMs);
+		const paf::math::v4 &rot, float alpha, float durationMs);
 	static void OnWidgetDestroyed(paf::ui::Widget *widget, void *userData);
 	static void OnOverlayButtonEvent(SceInt32 eventId, paf::ui::Handler *handler,
 		paf::ui::Event *event, void *userData);
 
 	paf::vector<FurlStackEntry> m_entries;
-	SceUInt32 m_alignGuard;
+	SceUInt32 m_pad;
 	float m_enterOffsetX;
 	float m_enterOffsetY;
 	float m_enterRotY;

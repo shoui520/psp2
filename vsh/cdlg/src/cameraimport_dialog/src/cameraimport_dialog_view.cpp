@@ -643,13 +643,6 @@ void CameraImportView::AttachViewfinderTapHandler(Widget *widget)
 	widget->AddEventCallback(VIEW_EVENT_TOUCH_TAP, ViewfinderTapCB, this);
 }
 
-/* Widget lookup-and-cast macro matching Sony's paf::ui pattern (evaluates FindChild 3x) */
-#define CAM_FIND_PLANE(idHash) \
-	((FindChild(IDParam("", (idHash)), 0) != NULL && \
-	  FindChild(IDParam("", (idHash)), 0)->IsInherit(Plane::TypeName())) \
-		 ? (Plane *)FindChild(IDParam("", (idHash)), 0) \
-		 : (Plane *)NULL)
-
 void CameraImportView::OnInit(int32_t type, Handler *self, Event *e)
 {
 	(void)type;
@@ -657,7 +650,10 @@ void CameraImportView::OnInit(int32_t type, Handler *self, Event *e)
 	(void)e;
 	m_uiFlags |= VIEW_FLAG_PAGE_HIDDEN;
 
-	Plane *viewfinderPlane = CAM_FIND_PLANE(WIDGET_ID_VIEWFINDER_PLANE);
+	Widget *vfWidget = FindChild(IDParam("", WIDGET_ID_VIEWFINDER_PLANE), 0);
+	Plane *viewfinderPlane =
+		(vfWidget != NULL && vfWidget->IsInherit(Plane::TypeName())) ? (Plane *)vfWidget
+									     : NULL;
 	CameraViewWidget *camView = NULL;
 
 	if (viewfinderPlane != NULL) {
@@ -697,12 +693,20 @@ void CameraImportView::OnInit(int32_t type, Handler *self, Event *e)
 		}
 	}
 
-	Plane *flashPlane = CAM_FIND_PLANE(WIDGET_ID_FLASH_PLANE);
+	Widget *flashWidget = FindChild(IDParam("", WIDGET_ID_FLASH_PLANE), 0);
+	Plane *flashPlane =
+		(flashWidget != NULL && flashWidget->IsInherit(Plane::TypeName()))
+			? (Plane *)flashWidget
+			: NULL;
 
 	if (flashPlane != NULL)
 		flashPlane->SetParent(flashPlane->m_parent, NULL, 6);
 
-	Plane *controlsPlane = CAM_FIND_PLANE(WIDGET_ID_CONTROLS_PLANE);
+	Widget *ctrlWidget = FindChild(IDParam("", WIDGET_ID_CONTROLS_PLANE), 0);
+	Plane *controlsPlane =
+		(ctrlWidget != NULL && ctrlWidget->IsInherit(Plane::TypeName()))
+			? (Plane *)ctrlWidget
+			: NULL;
 
 	if (controlsPlane != NULL) {
 		controlsPlane->SetParent(controlsPlane->m_parent, NULL, 6);

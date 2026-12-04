@@ -1071,11 +1071,6 @@ void DeviceController::OnDeviceEvent(int event, void *arg, int result)
 		m_callback->OnCameraEvent(event, (int)arg, result);
 }
 
-static int CheckEncodeJobCanceled(void *arg)
-{
-	return (arg != NULL) ? (((paf::job::JobItem *)arg)->IsCanceled() ? 1 : 0) : 0;
-}
-
 /* ImageEncodeJobItem */
 ImageEncodeJobItem::ImageEncodeJobItem(const CameraEncodeInput &input,
 				       const CameraEncodeOverlay &overlay,
@@ -1083,7 +1078,7 @@ ImageEncodeJobItem::ImageEncodeJobItem(const CameraEncodeInput &input,
 	: paf::common::SlotJobItem("SceCameraCoreImageEncodeJobItem", NULL), m_input(input), m_frameInfoCopy(),
 	  m_locationCopy(), m_photoMetaCopy(), m_overlay(overlay), m_option(option),
 	  m_photoId((uint64_t)-1), m_outputWidth(0), m_outputHeight(0), m_outputOrientation(0),
-	  m_result(0), m_encodedSize(0), m_exif(), m_gps(), m_makerNoteCopy()
+	  m_result(0), m_encodedSize(0), m_makerNoteCopy()
 {
 	if (m_input.frameInfo != NULL) {
 		m_frameInfoCopy = *m_input.frameInfo;
@@ -1111,203 +1106,10 @@ ImageEncodeJobItem::~ImageEncodeJobItem()
 
 int ImageEncodeJobItem::Run()
 {
-	if (m_input.surface.get() == NULL)
-		return CAMERA_CORE_ERROR_INVALID_ARGUMENT;
-	if (m_option.destination == 0) {
-		if (m_option.filePath == NULL)
-			return CAMERA_CORE_ERROR_INVALID_ARGUMENT;
-	} else if (m_option.destination == 1) {
-		if (m_option.outputBuffer == NULL || m_option.outputBufferSize == 0)
-			return CAMERA_CORE_ERROR_INVALID_ARGUMENT;
-	}
+	int ret = PictureFileCreatorEncode(this);
 
-	RawImagePlane basePlane;
-	RawImagePlane overlayPlane;
-
-	sce_paf_memset(&basePlane, 0, sizeof(basePlane));
-	basePlane.pixelFormat = -1;
-	sce_paf_memset(&overlayPlane, 0, sizeof(overlayPlane));
-	overlayPlane.pixelFormat = -1;
-
-	PictureEncodeConfig config;
-
-	config.baseImage = NULL;
-	config.overlayImage = NULL;
-	config.format = 0;
-	config.destFlags = 0;
-	config.overlayAlpha = 0xFF;
-	config.jpegCompressionRatio = 64;
-	config.scaleX = 1.0f;
-	config.scaleY = 1.0f;
-
-	PictureOutputTarget target;
-
-	sce_paf_memset(&target, 0, sizeof(target));
-
-	PictureEncodeRequest req;
-
-	sce_paf_memset(&req, 0, sizeof(req));
-
-	rtc::Tick localTick = 0;
-	int ret = rtc::GetCurrentLocalTick(&localTick);
-	bool mainLocked = false;
-	bool overlayLocked = false;
-	uint8_t *workMem = NULL;
-
-	if (ret == 0) {
-		m_exif.gps = &m_gps;
-		m_exif.makerNote = &m_makerNoteCopy;
-		if (BuildExifMetadata(&m_frameInfoCopy, &m_locationCopy, &m_photoMetaCopy,
-				      localTick, &m_exif) != 0) {
-			ret = CAMERA_CORE_ERROR_GENERIC;
-		} else {
-			Surface *mainSurf = m_input.surface.get();
-
-			if (mainSurf != NULL) {
-				mainLocked = true;
-				basePlane.pixels = (const uint8_t *)mainSurf->Lock(0);
-				mainSurf = m_input.surface.get();
-				if (mainSurf != NULL) {
-					basePlane.width = (uint32_t)mainSurf->GetWidth();
-					basePlane.height = (uint32_t)mainSurf->GetHeight();
-				}
-				basePlane.pitch = (uint32_t)mainSurf->GetStride();
-				basePlane.cropX = (uint32_t)m_frameInfoCopy.cropX;
-				basePlane.cropY = (uint32_t)m_frameInfoCopy.cropY;
-				basePlane.cropW = (uint32_t)m_frameInfoCopy.cropWidth;
-				basePlane.cropH = (uint32_t)m_frameInfoCopy.cropHeight;
-				basePlane.pixelFormat = (int)mainSurf->m_format;
-				basePlane.yuvStandard = (m_frameInfoCopy.format == 2) ? 1 : 0;
-			}
-			if (basePlane.pixels == NULL) {
-				ret = CAMERA_CORE_ERROR_INVALID_ARGUMENT;
-			} else {
-				config.baseImage = &basePlane;
-				Surface *ovSurf = m_overlay.surface.get();
-
-				if (ovSurf != NULL) {
-					overlayLocked = true;
-					overlayPlane.pixels = (const uint8_t *)ovSurf->Lock(0);
-					ovSurf = m_overlay.surface.get();
-					if (ovSurf != NULL) {
-						overlayPlane.width = (uint32_t)ovSurf->GetWidth();
-						overlayPlane.height = (uint32_t)ovSurf->GetHeight();
-					}
-					overlayPlane.pitch = (uint32_t)ovSurf->GetStride();
-					overlayPlane.cropX = (uint32_t)m_overlay.offsetY;
-					overlayPlane.cropY = (uint32_t)m_overlay.offsetX;
-					overlayPlane.cropW = (uint32_t)m_overlay.width;
-					overlayPlane.cropH = (uint32_t)m_overlay.height;
-					overlayPlane.pixelFormat = (int)ovSurf->m_format;
-					overlayPlane.yuvStandard = 0;
-				}
-				if (overlayPlane.pixels != NULL) {
-					config.overlayImage = &overlayPlane;
-					config.overlayAlpha = m_option.overlayAlpha;
-				}
-				if (m_option.format == PIC_FORMAT_BMP)
-					config.format = PIC_FORMAT_BMP;
-				else if (m_option.format == PIC_FORMAT_RAW)
-					config.format = PIC_FORMAT_RAW;
-				else
-					config.format = PIC_FORMAT_JPEG;
-
-				if (m_option.destination == 0)
-					config.destFlags = 1U;
-				else
-					config.destFlags = 0U;
-
-				if (m_option.format == PIC_FORMAT_JPEG)
-					config.jpegCompressionRatio = m_option.jpegCompressionRatio;
-
-				PictureMemoryRequirement memReq;
-
-				memReq.outputBufferSize = 0;
-				memReq.workMemorySize = 0;
-				if (QueryWorkMemorySize(&config, &memReq) != 0) {
-					ret = CAMERA_CORE_ERROR_GENERIC;
-				} else {
-					bool bufOk = true;
-
-					if (memReq.outputBufferSize != 0) {
-						if (m_option.destination == 1) {
-							target.outputBuffer = m_option.outputBuffer;
-							target.outputBufferSize =
-								m_option.outputBufferSize;
-						}
-						if (memReq.outputBufferSize >
-						    target.outputBufferSize) {
-							ret = CAMERA_CORE_ERROR_GENERIC;
-							bufOk = false;
-						}
-					}
-					if (bufOk) {
-						if (memReq.workMemorySize != 0) {
-							target.workMemorySize =
-								memReq.workMemorySize;
-							workMem = new uint8_t[memReq.workMemorySize];
-							target.workMemory = workMem;
-							if (workMem == NULL)
-								ret = CAMERA_CORE_ERROR_OUT_OF_MEMORY;
-						}
-					}
-					if (bufOk && ret == 0) {
-						if (m_option.destination == 0) {
-							target.filePath = m_option.filePath;
-							target.fileOpenFlags = 0x10000U;
-						}
-						req.config = &config;
-						req.exif = &m_exif;
-						req.isCanceled = CheckEncodeJobCanceled;
-						req.cancelArg = this;
-						int written = CreatePictureFile(&req, &target);
-
-						if (written > 0) {
-							m_encodedSize = (uint32_t)written;
-							if (workMem != NULL) {
-								delete[] workMem;
-								workMem = NULL;
-								target.workMemory = NULL;
-							}
-							if (m_option.destination == 0 &&
-							    m_option.registerToPhotoDb) {
-								uint64_t photoId = (uint64_t)-1;
-
-								ret = ExportPhotoToDatabase(
-									m_option.filePath,
-									m_option.format, localTick,
-									&photoId);
-								if (ret >= 0) {
-									m_outputWidth =
-										m_frameInfoCopy
-											.cropWidth;
-									m_outputHeight =
-										m_frameInfoCopy
-											.cropHeight;
-									m_outputOrientation =
-										m_locationCopy
-											.exifOrientation;
-									m_photoId = photoId;
-								}
-							}
-						} else {
-							ret = (written < 0)
-								      ? written
-								      : CAMERA_CORE_ERROR_GENERIC;
-						}
-					}
-				}
-			}
-			if (mainLocked && m_input.surface.get() != NULL)
-				m_input.surface->Unlock();
-			if (overlayLocked && m_overlay.surface.get() != NULL)
-				m_overlay.surface->Unlock();
-		}
-	}
 	m_input.surface = NULL;
 	m_overlay.surface = NULL;
-	if (workMem != NULL)
-		delete[] workMem;
 	return ret;
 }
 

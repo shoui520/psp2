@@ -5,7 +5,6 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
-#include <appmgr.h>
 #include <regmgr/regmgr.h>
 #include <rtc.h>
 #include <std/string.h>
@@ -23,8 +22,6 @@ extern "C" {
 paf::memory::HeapAllocator *GetGlobalHeapAllocator();
 SceUInt64 sceKernelGetProcessTimeWide(void);
 SceUInt64 sceRtcGetAccumulativeTime(void);
-int _sceAppMgrGetAppState(SceAppMgrAppState *appState, SceSize size, SceUInt32 version);
-int sceAppMgrReceiveSystemEvent(SceAppMgrSystemEvent *systemEvent);
 }
 
 using namespace paf;
@@ -39,7 +36,7 @@ static void *s_lxSystemInterface = NULL;
 static uint64_t s_rtcBaseTime = 0;
 static uint64_t s_rtcBaseAccum = 0;
 
-char g_lxEmptyStr[1] = { '\0' };
+static char s_lxEmptyStr[1] = { '\0' };
 static wchar_t s_lxEmptyWStr[1] = { L'\0' };
 static thread::Mutex s_fileBlockResumeMutex("SceLxFileBlockResumeOpen", 0);
 
@@ -167,33 +164,43 @@ bool LxBuffer::Grow(SceSize len)
 }
 
 /* LxString */
-LxString &LxString::operator=(const LxString &other)
+LxString::LxString()
+	: m_data(s_lxEmptyStr), m_length(0), m_reserved(0)
 {
-	if (this == &other)
-		return *this;
-	if (m_data != g_lxEmptyStr)
-		LxFree(m_data);
-	if (other.m_length != 0) {
-		char *buf = (char *)LxMalloc(other.m_length + 1);
+}
 
-		if (buf != NULL) {
-			sce_paf_memcpy(buf, other.m_data, other.m_length);
-			buf[other.m_length] = '\0';
-			m_data = buf;
-			m_length = other.m_length;
-			return *this;
-		}
-	}
-	m_data = g_lxEmptyStr;
+LxString::LxString(const char *str)
+	: m_data(s_lxEmptyStr), m_length(0), m_reserved(0)
+{
+	if (str != NULL)
+		Assign(str, sce_paf_strlen(str));
+}
+
+LxString::LxString(const char *str, SceSize len)
+	: m_data(s_lxEmptyStr), m_length(0), m_reserved(0)
+{
+	Assign(str, len);
+}
+
+LxString::LxString(const LxString &other)
+	: m_data(s_lxEmptyStr), m_length(0), m_reserved(0)
+{
+	Assign(other.m_data, other.m_length);
+}
+
+LxString::~LxString()
+{
+	if (m_data != s_lxEmptyStr)
+		LxFree(m_data);
+	m_data = NULL;
 	m_length = 0;
-	return *this;
 }
 
 LxString &LxString::Assign(const char *str, SceSize len)
 {
 	if (m_data == str)
 		return *this;
-	if (m_data != g_lxEmptyStr)
+	if (m_data != s_lxEmptyStr)
 		LxFree(m_data);
 	if (str != NULL && len > 0) {
 		char *buf = (char *)LxMalloc(len + 1);
@@ -206,7 +213,7 @@ LxString &LxString::Assign(const char *str, SceSize len)
 			return *this;
 		}
 	}
-	m_data = g_lxEmptyStr;
+	m_data = s_lxEmptyStr;
 	m_length = 0;
 	return *this;
 }
@@ -223,7 +230,7 @@ LxString &LxString::Append(const char *str, SceSize len)
 			sce_paf_memcpy(buf, m_data, m_length);
 		sce_paf_memcpy(buf + m_length, str, len);
 		buf[newLen] = '\0';
-		if (m_data != g_lxEmptyStr)
+		if (m_data != s_lxEmptyStr)
 			LxFree(m_data);
 		m_data = buf;
 		m_length = newLen;
@@ -623,76 +630,6 @@ void LxRegistry::Term()
 	}
 }
 
-int LxRegistry::WriteSystemParam(int keyId, const char *value)
-{
-	for (int i = 0; s_regKeyTable[i].regParamId != 0; ++i) {
-		if (s_regKeyTable[i].keyId == keyId)
-			return sceRegMgrSystemParamSetStr(s_regKeyTable[i].regParamId, value, 64);
-	}
-	return 0;
-}
-
-LxString LxRegistry::ReadSystemParam(int keyId)
-{
-	LxString out;
-
-	for (int i = 0; s_regKeyTable[i].regParamId != 0; ++i) {
-		if (s_regKeyTable[i].keyId == keyId) {
-			char buf[64];
-
-			sce_paf_memset(buf, 0, sizeof(buf));
-			if (sceRegMgrSystemParamGetStr(s_regKeyTable[i].regParamId, buf,
-						       sizeof(buf)) >= 0) {
-				out.Assign(buf, sce_paf_strlen(buf));
-			}
-			break;
-		}
-	}
-	return out;
-}
-
-int LxRegistry::SetValue(int keyId, const char *value)
-{
-	m_mutex.Lock();
-	if (m_cache.m_type != LxVariant::TYPE_MAP)
-		m_cache.SetType(LxVariant::TYPE_MAP);
-	if (m_cache.m_value.mapVal != NULL) {
-		LxString keyStr = LxIntToString(keyId);
-		LxString valStr((value != NULL) ? value : "");
-
-		(*m_cache.m_value.mapVal)[keyStr].SetString(valStr);
-	}
-	int ret = WriteSystemParam(keyId, value);
-
-	m_mutex.Unlock();
-	return ret;
-}
-
-LxString LxRegistry::GetValue(int keyId, bool *found)
-{
-	m_mutex.Lock();
-	LxString result;
-
-	if (m_cache.m_type == LxVariant::TYPE_MAP && m_cache.m_value.mapVal != NULL) {
-		LxString keyStr = LxIntToString(keyId);
-		map<LxString, LxVariant>::iterator it = m_cache.m_value.mapVal->find(keyStr);
-
-		if (it != m_cache.m_value.mapVal->end() &&
-		    it->second.m_type == LxVariant::TYPE_STRING &&
-		    it->second.m_value.strVal != NULL) {
-			if (found != NULL)
-				*found = true;
-			result = *it->second.m_value.strVal;
-			m_mutex.Unlock();
-			return result;
-		}
-	}
-	if (found != NULL)
-		*found = false;
-	m_mutex.Unlock();
-	return result;
-}
-
 int LxRegistry::SetParamString(int keyId, const char *value)
 {
 	for (int i = 0; s_regKeyTable[i].regParamId != 0; ++i) {
@@ -700,58 +637,6 @@ int LxRegistry::SetParamString(int keyId, const char *value)
 			return sceRegMgrSystemParamSetStr(s_regKeyTable[i].regParamId, value, 64);
 	}
 	return 0;
-}
-
-/* Application event monitor */
-static thread::Mutex s_lxEventMutex("SceTwitterLxEventDataListMutex", 0);
-static list<LxEventData> s_lxEventQueue;
-
-void LxPostAppEvent(const LxEventData &ev)
-{
-	s_lxEventMutex.Lock();
-	s_lxEventQueue.push_back(ev);
-	s_lxEventMutex.Unlock();
-}
-
-LxAppEventMonitor::LxAppEventMonitor()
-	: m_mutex("SceTwitterLxMonitorMutex", 0), m_overlaid(0), m_lastResumeTime(0)
-{
-	sce_paf_memset(m_pad, 0, sizeof(m_pad));
-}
-
-LxAppEventMonitor::~LxAppEventMonitor()
-{
-}
-
-void LxAppEventMonitor::Poll()
-{
-	SceAppMgrAppState appState;
-	SceAppMgrSystemEvent systemEvent;
-
-	if (_sceAppMgrGetAppState(&appState, sizeof(appState), 0x3650000u) >= 0) {
-		uint8_t overlaid = (appState.isSystemUiOverlaid != 0) ? 1 : 0;
-
-		if (overlaid != m_overlaid) {
-			m_overlaid = overlaid;
-			LxEventData ev;
-
-			ev.eventType = (overlaid != 0) ? 73 : 74;
-			ev.padding = 0;
-			LxPostAppEvent(ev);
-		}
-		for (SceUInt32 i = 0; i < appState.systemEventNum; ++i) {
-			if (sceAppMgrReceiveSystemEvent(&systemEvent) < 0)
-				break;
-			if (systemEvent.systemEvent == 0x10000003) {
-				m_lastResumeTime = LxGetProcessTime();
-				LxEventData ev;
-
-				ev.eventType = 75;
-				ev.padding = 0;
-				LxPostAppEvent(ev);
-			}
-		}
-	}
 }
 
 /* URL encoding / decoding (RFC 3986) */
@@ -777,57 +662,27 @@ static bool AppendBytesToBuffer(LxBuffer &buf, SceSize &used, const void *data, 
 	return true;
 }
 
-struct LxUrlEncodeEntry {
-	const char *str;
-	SceSize len;
-};
-
-static const LxUrlEncodeEntry s_urlEncodeTable[256] = {
-	{"%00", 3}, {"%01", 3}, {"%02", 3}, {"%03", 3}, {"%04", 3}, {"%05", 3}, {"%06", 3}, {"%07", 3},
-	{"%08", 3}, {"%09", 3}, {"%0A", 3}, {"%0B", 3}, {"%0C", 3}, {"%0D", 3}, {"%0E", 3}, {"%0F", 3},
-	{"%10", 3}, {"%11", 3}, {"%12", 3}, {"%13", 3}, {"%14", 3}, {"%15", 3}, {"%16", 3}, {"%17", 3},
-	{"%18", 3}, {"%19", 3}, {"%1A", 3}, {"%1B", 3}, {"%1C", 3}, {"%1D", 3}, {"%1E", 3}, {"%1F", 3},
-	{"%20", 3}, {"%21", 3}, {"%22", 3}, {"%23", 3}, {"%24", 3}, {"%25", 3}, {"%26", 3}, {"%27", 3},
-	{"%28", 3}, {"%29", 3}, {"%2A", 3}, {"%2B", 3}, {"%2C", 3}, {"-", 1}, {".", 1}, {"%2F", 3},
-	{"0", 1}, {"1", 1}, {"2", 1}, {"3", 1}, {"4", 1}, {"5", 1}, {"6", 1}, {"7", 1},
-	{"8", 1}, {"9", 1}, {"%3A", 3}, {"%3B", 3}, {"%3C", 3}, {"%3D", 3}, {"%3E", 3}, {"%3F", 3},
-	{"%40", 3}, {"A", 1}, {"B", 1}, {"C", 1}, {"D", 1}, {"E", 1}, {"F", 1}, {"G", 1},
-	{"H", 1}, {"I", 1}, {"J", 1}, {"K", 1}, {"L", 1}, {"M", 1}, {"N", 1}, {"O", 1},
-	{"P", 1}, {"Q", 1}, {"R", 1}, {"S", 1}, {"T", 1}, {"U", 1}, {"V", 1}, {"W", 1},
-	{"X", 1}, {"Y", 1}, {"Z", 1}, {"%5B", 3}, {"%5C", 3}, {"%5D", 3}, {"%5E", 3}, {"_", 1},
-	{"%60", 3}, {"a", 1}, {"b", 1}, {"c", 1}, {"d", 1}, {"e", 1}, {"f", 1}, {"g", 1},
-	{"h", 1}, {"i", 1}, {"j", 1}, {"k", 1}, {"l", 1}, {"m", 1}, {"n", 1}, {"o", 1},
-	{"p", 1}, {"q", 1}, {"r", 1}, {"s", 1}, {"t", 1}, {"u", 1}, {"v", 1}, {"w", 1},
-	{"x", 1}, {"y", 1}, {"z", 1}, {"%7B", 3}, {"%7C", 3}, {"%7D", 3}, {"~", 1}, {"%7F", 3},
-	{"%80", 3}, {"%81", 3}, {"%82", 3}, {"%83", 3}, {"%84", 3}, {"%85", 3}, {"%86", 3}, {"%87", 3},
-	{"%88", 3}, {"%89", 3}, {"%8A", 3}, {"%8B", 3}, {"%8C", 3}, {"%8D", 3}, {"%8E", 3}, {"%8F", 3},
-	{"%90", 3}, {"%91", 3}, {"%92", 3}, {"%93", 3}, {"%94", 3}, {"%95", 3}, {"%96", 3}, {"%97", 3},
-	{"%98", 3}, {"%99", 3}, {"%9A", 3}, {"%9B", 3}, {"%9C", 3}, {"%9D", 3}, {"%9E", 3}, {"%9F", 3},
-	{"%A0", 3}, {"%A1", 3}, {"%A2", 3}, {"%A3", 3}, {"%A4", 3}, {"%A5", 3}, {"%A6", 3}, {"%A7", 3},
-	{"%A8", 3}, {"%A9", 3}, {"%AA", 3}, {"%AB", 3}, {"%AC", 3}, {"%AD", 3}, {"%AE", 3}, {"%AF", 3},
-	{"%B0", 3}, {"%B1", 3}, {"%B2", 3}, {"%B3", 3}, {"%B4", 3}, {"%B5", 3}, {"%B6", 3}, {"%B7", 3},
-	{"%B8", 3}, {"%B9", 3}, {"%BA", 3}, {"%BB", 3}, {"%BC", 3}, {"%BD", 3}, {"%BE", 3}, {"%BF", 3},
-	{"%C0", 3}, {"%C1", 3}, {"%C2", 3}, {"%C3", 3}, {"%C4", 3}, {"%C5", 3}, {"%C6", 3}, {"%C7", 3},
-	{"%C8", 3}, {"%C9", 3}, {"%CA", 3}, {"%CB", 3}, {"%CC", 3}, {"%CD", 3}, {"%CE", 3}, {"%CF", 3},
-	{"%D0", 3}, {"%D1", 3}, {"%D2", 3}, {"%D3", 3}, {"%D4", 3}, {"%D5", 3}, {"%D6", 3}, {"%D7", 3},
-	{"%D8", 3}, {"%D9", 3}, {"%DA", 3}, {"%DB", 3}, {"%DC", 3}, {"%DD", 3}, {"%DE", 3}, {"%DF", 3},
-	{"%E0", 3}, {"%E1", 3}, {"%E2", 3}, {"%E3", 3}, {"%E4", 3}, {"%E5", 3}, {"%E6", 3}, {"%E7", 3},
-	{"%E8", 3}, {"%E9", 3}, {"%EA", 3}, {"%EB", 3}, {"%EC", 3}, {"%ED", 3}, {"%EE", 3}, {"%EF", 3},
-	{"%F0", 3}, {"%F1", 3}, {"%F2", 3}, {"%F3", 3}, {"%F4", 3}, {"%F5", 3}, {"%F6", 3}, {"%F7", 3},
-	{"%F8", 3}, {"%F9", 3}, {"%FA", 3}, {"%FB", 3}, {"%FC", 3}, {"%FD", 3}, {"%FE", 3}, {"%FF", 3},
-};
-
 LxString LxUrlEncode(const char *src)
 {
+	static const char hexDigits[] = "0123456789ABCDEF";
 	LxBuffer buf;
 	SceSize used = 0;
 
 	buf.Resize(256);
 	if (src != NULL) {
 		for (const unsigned char *p = (const unsigned char *)src; *p != 0; ++p) {
-			const LxUrlEncodeEntry &entry = s_urlEncodeTable[*p];
+			unsigned char ch = *p;
 
-			AppendBytesToBuffer(buf, used, entry.str, entry.len);
+			if (IsUrlUnreserved(ch)) {
+				AppendBytesToBuffer(buf, used, &ch, 1);
+			} else {
+				char encoded[3];
+
+				encoded[0] = '%';
+				encoded[1] = hexDigits[(ch >> 4) & 0x0F];
+				encoded[2] = hexDigits[ch & 0x0F];
+				AppendBytesToBuffer(buf, used, encoded, 3);
+			}
 		}
 	}
 	return LxString((const char *)buf.begin, used);

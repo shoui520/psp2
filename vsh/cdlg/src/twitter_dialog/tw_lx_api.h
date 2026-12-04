@@ -48,7 +48,7 @@ SceInt32 LxHttpDownloadUrl(const char *url, paf::memory::HeapAllocator *allocato
 class LxTwitterApiClient {
 public:
 	explicit LxTwitterApiClient(const LxOAuthConfig &config);
-	~LxTwitterApiClient() {}
+	~LxTwitterApiClient();
 
 	SceInt32 CallEndpoint(LxVariant &outJson, const char *endpoint,
 			      paf::map<LxString, LxString> &params,

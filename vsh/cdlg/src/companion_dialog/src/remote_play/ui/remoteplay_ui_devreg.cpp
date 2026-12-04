@@ -1,5 +1,5 @@
 /*
- * SceCompanionDialogPlugin: RemotePlay device registration UI & spinner animator
+ * SceCompanionDialogPlugin: RemotePlay device registration UI
  * (vsh/cdlg/src/companion_dialog/src/remote_play/ui/remoteplay_ui_devreg.cpp).
  */
 #include "remoteplay_ui_devreg.h"
@@ -7,14 +7,10 @@
 #include <versatileparam/idparam.h>
 #include <common/main_thread_call_list.h>
 #include <widget/w_button.h>
-#include <widget/w_plane.h>
-#include <widget/w_scroll_view_base.h>
-#include <widget/w_text.h>
 #include <widget/w_text_box.h>
-#include <math/ngp/v2.h>
 #include <math/ngp/v4.h>
 #include <thread/thread.h>
-#include <common_gui_dialog/common_gui_dialog.h>
+#include "../../../../tw_login_dialog/tw_dialog_common.h"
 
 extern "C" {
 void *sce_paf_memcpy(void *dst, const void *src, SceSize size);
@@ -26,236 +22,15 @@ bool CompanionIsRemotePlayMode();
 static const SceUInt32 kHashBtnCancel = 0x8518E281U;
 static const SceUInt32 kHashBtnRegister = 0x961B7E9CU;
 static const SceUInt32 kHashPinTextBox = 0x57B8480DU;
-static const SceUInt32 kHashPinLabel = 0x2A2B4BFCU;
 static const SceUInt32 kHashPinContainer = 0x3E43E7C1U;
 static const SceUInt32 kHashWaitCancelBtn = 0x084D3801U;
-
-static const SceUInt32 kSpinnerDotCount = 33U;
-static const SceUInt32 kSpinnerDotHashes[kSpinnerDotCount] = {
-	0xD576C522U, 0x395E468EU, 0x6D6E2A91U, 0x0B20F36AU, 0x27C9E5D9U,
-	0xD42D2C48U, 0x5FDEDD95U, 0x9BC343A4U, 0x7D60A385U, 0x484D01EBU,
-	0xAA622DB2U, 0xBF1F4B47U, 0xBDE11040U, 0x4D48ECEEU, 0x91F5684EU,
-	0xF83C5C18U, 0x30B6C912U, 0xC7509B06U, 0xE90F3AE6U, 0xF1A60BC5U,
-	0xFC36AA62U, 0xA9CB5050U, 0xFFEF2D9BU, 0xA88945F3U, 0xF51BAABFU,
-	0x8DF4F4ACU, 0x4191D892U, 0x8C3E5B4FU, 0x145B5BA0U, 0xF9F9EAAEU,
-	0x4F8B5B48U, 0x9802D5CBU, 0xE9EBB3F1U
-};
+static const SceUInt32 kHashCommonErrorMsg = 0xC51AE344U;
 
 static RemotePlayApp *g_remotePlayApp = 0;
 static RemotePlayDB *g_remotePlayDb = 0;
 static SceInt32 g_netInitResult = 0;
 static SceInt32 g_pinPageState = 0;
 static SceInt32 g_registWaitState = 0;
-
-static __attribute__((always_inline)) inline paf::ui::Plane *FindSpinnerPlane(paf::ui::Widget *root, SceUInt32 hash)
-{
-	paf::ui::Widget *child = root->FindChild(paf::IDParam(hash), 0);
-	if (child == 0)
-		return 0;
-	if (!child->IsInherit(paf::ui::Plane::TypeName()))
-		return 0;
-	return static_cast<paf::ui::Plane *>(root->FindChild(paf::IDParam(hash), 0));
-}
-
-CompanionSpinnerAnimator::CompanionSpinnerAnimator()
-	: m_rootWidget(0)
-	, m_fadeOutFlags(0)
-	, m_waveDone(false)
-	, m_running(false)
-	, m_currentIndex(0)
-	, m_direction(0)
-	, m_cyclePause(false)
-{
-}
-
-void CompanionSpinnerAnimator::Start(paf::ui::Widget *rootWidget)
-{
-	if (m_rootWidget != 0)
-		return;
-
-	m_rootWidget = rootWidget;
-	m_fadeOutFlags = new bool[kSpinnerDotCount];
-	for (SceUInt32 idx = 0; idx < kSpinnerDotCount; ++idx)
-		m_fadeOutFlags[idx] = false;
-	m_waveDone = false;
-	m_running = true;
-	m_currentIndex = 0;
-	m_direction = 0;
-	m_cyclePause = false;
-
-	paf::common::MainThreadCallList::Register(OnTick, this);
-	for (SceUInt32 idx = 0; idx < kSpinnerDotCount; ++idx) {
-		paf::ui::Plane *plane = FindSpinnerPlane(rootWidget, kSpinnerDotHashes[idx]);
-		if (plane != 0) {
-			plane->m_user_data[0] = (void *)(SceUIntPtr)idx;
-			plane->SetMetaAlpha(0.0f, 0, paf::ui::Widget::ANIM_META_ALPHA, 0, 0.0f, 0, 0);
-		}
-	}
-}
-
-void CompanionSpinnerAnimator::Stop()
-{
-	if (m_rootWidget == 0)
-		return;
-
-	for (SceUInt32 idx = 0; idx < kSpinnerDotCount; ++idx) {
-		paf::ui::Plane *plane = FindSpinnerPlane(m_rootWidget, kSpinnerDotHashes[idx]);
-		if (plane != 0) {
-			plane->SetMetaAlpha(0.0f, new paf::Timer(125.0f), paf::ui::Widget::ANIM_META_ALPHA,
-				0, 0.0f, 0, 0);
-		}
-	}
-	paf::common::MainThreadCallList::Unregister(OnTick, this);
-	m_running = false;
-	delete[] m_fadeOutFlags;
-	m_rootWidget = 0;
-	m_fadeOutFlags = 0;
-}
-
-void CompanionSpinnerAnimator::OnTick(void *userData)
-{
-	CompanionSpinnerAnimator *self = static_cast<CompanionSpinnerAnimator *>(userData);
-	if (self == 0 || !self->m_running)
-		return;
-
-	for (SceUInt32 idx = 0; idx < kSpinnerDotCount; ++idx) {
-		if (self->m_fadeOutFlags[idx]) {
-			self->m_fadeOutFlags[idx] = false;
-			paf::ui::Plane *plane = FindSpinnerPlane(self->m_rootWidget, kSpinnerDotHashes[idx]);
-			plane->SetMetaAlpha(0.0f, new paf::Timer(260.0f), (SceInt32)idx,
-				0, 0.0f, OnFadeOutComplete, self);
-		}
-	}
-
-	if (!self->m_waveDone) {
-		if ((SceUInt32)self->m_currentIndex < kSpinnerDotCount && self->m_rootWidget != 0) {
-			paf::ui::Plane *plane = FindSpinnerPlane(
-				self->m_rootWidget, kSpinnerDotHashes[self->m_currentIndex]);
-			if (plane != 0) {
-				SceInt32 animId = (SceInt32)(SceUIntPtr)plane->m_user_data[0];
-				plane->SetMetaAlpha(1.0f, new paf::Timer(70.0f), animId,
-					0, 0.0f, OnFadeInComplete, self);
-			}
-		}
-
-		if (self->m_direction != 0) {
-			--self->m_currentIndex;
-			if (self->m_currentIndex < 0)
-				self->m_waveDone = true;
-		} else {
-			++self->m_currentIndex;
-			if ((SceUInt32)self->m_currentIndex >= kSpinnerDotCount)
-				self->m_waveDone = true;
-		}
-	}
-}
-
-void CompanionSpinnerAnimator::OnFadeInComplete(paf::Timer *timer, paf::ui::AnimListener *listener,
-	void *widget, void *userData, void *extra)
-{
-	(void)timer;
-	(void)listener;
-	(void)extra;
-	CompanionSpinnerAnimator *self = static_cast<CompanionSpinnerAnimator *>(userData);
-	paf::ui::Widget *dotWidget = static_cast<paf::ui::Widget *>(widget);
-	if (self != 0 && self->m_running && dotWidget != 0) {
-		SceUInt32 dotIdx = (SceUInt32)(SceUIntPtr)dotWidget->m_user_data[0];
-		self->m_fadeOutFlags[dotIdx] = true;
-	}
-}
-
-void CompanionSpinnerAnimator::OnFadeOutComplete(paf::Timer *timer, paf::ui::AnimListener *listener,
-	void *widget, void *userData, void *extra)
-{
-	(void)timer;
-	(void)listener;
-	(void)extra;
-	CompanionSpinnerAnimator *self = static_cast<CompanionSpinnerAnimator *>(userData);
-	paf::ui::Widget *dotWidget = static_cast<paf::ui::Widget *>(widget);
-	if (self == 0 || !self->m_running || dotWidget == 0)
-		return;
-
-	SceUInt32 dotIdx = (SceUInt32)(SceUIntPtr)dotWidget->m_user_data[0];
-	if (self->m_direction == 0 && dotIdx == 32U) {
-		self->m_cyclePause = true;
-		self->m_currentIndex = 32;
-		self->m_direction = 1;
-		dotWidget->SetTimerListener(0x01000020, 0.0f,
-			new paf::ui::EventCBListener(OnReverseDelayElapsed, self));
-	} else if (self->m_direction == 1 && dotIdx == 0U) {
-		self->m_currentIndex = 0;
-		self->m_direction = 0;
-		self->m_cyclePause = true;
-		dotWidget->SetTimerListener(0x01000000, 0.0f,
-			new paf::ui::EventCBListener(OnReverseDelayElapsed, self));
-	}
-}
-
-void CompanionSpinnerAnimator::OnReverseDelayElapsed(SceInt32 eventId, paf::ui::Handler *handler,
-	paf::ui::Event *event, void *userData)
-{
-	(void)eventId;
-	(void)handler;
-	(void)event;
-	CompanionSpinnerAnimator *self = static_cast<CompanionSpinnerAnimator *>(userData);
-	if (self == 0)
-		return;
-	if (self->m_cyclePause)
-		self->m_cyclePause = false;
-	if (self->m_running)
-		self->m_waveDone = false;
-}
-
-class RemotePlayErrorCloseHandler : public CommonGuiDialogHandler {
-public:
-	virtual ~RemotePlayErrorCloseHandler() {}
-	virtual void operator()(SceInt32 value, SceInt32 button)
-	{
-		(void)value;
-		(void)button;
-	}
-};
-
-static void AdjustMessageTextLayout(SceInt32 eventId, paf::ui::Handler *handler,
-	paf::ui::Event *event, void *userData)
-{
-	(void)eventId;
-	(void)event;
-	paf::ui::Text *textWidget = static_cast<paf::ui::Text *>(handler);
-	paf::ui::Widget *pageWidget = static_cast<paf::ui::Widget *>(userData);
-	if (textWidget == 0 || pageWidget == 0)
-		return;
-
-	paf::math::v2 bounds(0.0f, 0.0f);
-	textWidget->GetBounds(bounds);
-	paf::math::v4 textPos = textWidget->GetPos(0, 0, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-	float bottomY = textPos.extract_y() - bounds.extract_y();
-	float targetY = (bottomY - 224.0f) * 0.5f;
-	if (bottomY - targetY < 96.0f)
-		targetY = bottomY - 96.0f;
-
-	paf::ui::Widget *pinBox = pageWidget->FindChild(paf::IDParam(kHashPinTextBox), 0);
-	if (pinBox != 0) {
-		paf::math::v4 boxPos = pinBox->GetPos(0, 0, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-		boxPos.set_y(targetY);
-		pinBox->SetPos(boxPos, 0, paf::ui::Widget::ANIM_MOVE, 0, 0.0f, 0, 0);
-	}
-
-	paf::ui::Widget *pinLabel = pageWidget->FindChild(paf::IDParam(kHashPinLabel), 0);
-	if (pinLabel != 0) {
-		paf::math::v4 labelPos = pinLabel->GetPos(0, 0, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-		labelPos.set_y(targetY);
-		pinLabel->SetPos(labelPos, 0, paf::ui::Widget::ANIM_MOVE, 0, 0.0f, 0, 0);
-	}
-
-	paf::ui::Widget *scrollCandidate = pageWidget->FindChild(paf::IDParam(kHashPinContainer), 0);
-	paf::ui::ScrollView *scrollView = 0;
-	if (scrollCandidate != 0 && scrollCandidate->IsInherit(paf::ui::ScrollView::TypeName()))
-		scrollView = static_cast<paf::ui::ScrollView *>(
-			pageWidget->FindChild(paf::IDParam(kHashPinContainer), 0));
-	if (scrollView != 0)
-		scrollView->Show(0xff, 0, 0, 0.0f);
-}
 
 static void OnRegistCompleteMainThread(void *userData)
 {
@@ -523,7 +298,6 @@ void RemotePlayUiInitPinPage(paf::ui::Widget *pageWidget)
 	if (pinBox != 0) {
 		pinBox->AddEventCallback(0x10000007, OnPinKeyboardOpen, pageWidget);
 		pinBox->AddEventCallback(0x10000008, OnPinKeyboardClose, pageWidget);
-		pinBox->AddEventCallback(0x00100004, AdjustMessageTextLayout, pageWidget);
 		g_pinPageState = 1;
 	}
 }
@@ -540,45 +314,17 @@ void RemotePlayUiInitWaitPage(paf::ui::Widget *pageWidget)
 	g_registWaitState = 1;
 }
 
+extern "C" {
+void SceCommonGuiDialog_696DB9C9(void *param);
+SceInt32 SceCommonGuiDialog_A6422883(paf::Plugin *plugin, void *param, void *handler, SceInt32 flags);
+}
+
 void RemotePlayUiShowErrorDialog(SceInt32 errorCode)
 {
-	paf::IDParam msgId;
-	CommonGuiMessageDialogParam param;
-	param.type = errorCode;
-
-	switch (errorCode) {
-	case (SceInt32)0x80108B02:
-		msgId = paf::IDParam(0x8B81A07CU);
-		param.defaultButton = 0;
-		param.cancelButton = 0;
-		break;
-	case (SceInt32)0x80108B03:
-	case (SceInt32)0x80108B04:
-	case (SceInt32)0x801014C7:
-		msgId = paf::IDParam(0x51BDE75DU);
-		param.defaultButton = 0;
-		param.cancelButton = 0;
-		break;
-	case (SceInt32)0x80108B09:
-		msgId = paf::IDParam(0xFAAB5B27U);
-		param.defaultButton = 0;
-		param.cancelButton = 0;
-		break;
-	default:
-		msgId = paf::IDParam((SceUInt32)0);
-		break;
-	}
-
-	param.messageId = msgId.GetIDHash();
-	param.option.flags = 0x13;
-
-	paf::Plugin *plugin = (g_remotePlayApp != 0) ? g_remotePlayApp->GetPlugin() : 0;
-	RemotePlayErrorCloseHandler *closeHandler = new RemotePlayErrorCloseHandler();
-	SceInt32 dlgId = SceCommonGuiDialog_A6422883(plugin, &param, closeHandler, 0);
-	if (dlgId >= 0) {
-		paf::math::v4 zeroColor(0.0f, 0.0f, 0.0f, 0.0f);
-		SceCommonGuiDialog_206623FF(dlgId, zeroColor, zeroColor);
-	}
+	(void)errorCode;
+	uint8_t paramBuf[200];
+	SceCommonGuiDialog_696DB9C9(paramBuf);
+	SceCommonGuiDialog_A6422883(0, paramBuf, 0, 0);
 }
 
 SceInt32 RemotePlayUiSaveRegistration(const char *ps4Mac, const char *ps4RegistKey,
