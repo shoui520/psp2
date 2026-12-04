@@ -2697,7 +2697,9 @@ int NpDrmEbootSigGenerate(const char *ebootPath, const void *sha256, int type,
 }
 
 /* The 256-byte signature block an NP-DRM PSP eboot (NPUMDIMG) carries. */
-struct NpDrmPspEbootSignature {
+/* 8-byte ABI alignment: Sony's frame places the whole 0x100-byte block right
+ * after the 88-byte SceIoStat with no gap, which only an 8-aligned type does. */
+struct __attribute__((aligned(8))) NpDrmPspEbootSignature {
 	char magic[8];
 	unsigned int version;
 	unsigned int reserved;
@@ -2713,12 +2715,13 @@ _Static_assert(sizeof(struct NpDrmPspEbootSignature) == 0x100,
 int NpDrmPspEbootSigGenerate(const char *ebootPath, const void *sha256,
 	void *signature, void *buffer, unsigned int bufferSize)
 {
-	unsigned char headDigest[32];
-	unsigned char dataDigest[32];
+	struct {
+		unsigned char headDigest[32];
+		unsigned char dataDigest[32];
+	} digests;
 	SceIoStat stat;
 	struct NpDrmPspEbootSignature block;
 	unsigned int size;
-	unsigned int index;
 	int result;
 	int fd;
 
@@ -2737,7 +2740,7 @@ int NpDrmPspEbootSigGenerate(const char *ebootPath, const void *sha256,
 		return result;
 	fd = result;
 	result = NpDrmEbootSigRead(fd, stat.st_size, sha256,
-		headDigest, dataDigest, buffer, size);
+		digests.headDigest, digests.dataDigest, buffer, size);
 	if (result < 0) {
 		sceIoClose(fd);
 		return result;
@@ -2758,26 +2761,26 @@ int NpDrmPspEbootSigGenerate(const char *ebootPath, const void *sha256,
 	__builtin_memcpy(&block, buffer, 64);
 	block.reserved = 0;
 	__builtin_memcpy(block.magic, "NPUMDSIG", 8);
-	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(headDigest,
+	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(digests.headDigest,
 		block.headSignature, 0);
 	if (result < 0)
 		return result;
-	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(dataDigest,
+	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(digests.dataDigest,
 		block.dataSignature, 0);
 	if (result < 0)
 		return result;
 	result = sceSha224Digest(&block,
-		offsetof(struct NpDrmPspEbootSignature, blockSignature), headDigest);
+		offsetof(struct NpDrmPspEbootSignature, blockSignature), digests.headDigest);
 	if (result < 0)
 		return result;
-	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(headDigest,
+	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(digests.headDigest,
 		block.blockSignature, 0);
 	if (result < 0)
 		return result;
 	memcpy(signature, &block, sizeof(block));
 	NpDrmClearMemory(&block, sizeof(block));
-	NpDrmClearMemory(headDigest, 0x40);
-	return result;
+	NpDrmClearMemory(digests.headDigest, 0x40);
+	return 0;
 }
 
 /*
