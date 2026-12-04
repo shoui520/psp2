@@ -1450,11 +1450,14 @@ int scePsmDrmGetRifInfo(const ScePsmDrmLicense *license, char *contentId,
 	char *kernelContentId = contentId;
 	uint64_t *kernelAccountId = accountId;
 	uint64_t *kernelStartTime, *kernelExpirationTime;
+	uint64_t *userStartTime, *userExpirationTime;
 	int ret, result;
 
 	ARGS_IN(args, userArgs);
-	kernelExpirationTime = args.expirationTime;
-	kernelStartTime = args.startTime;
+	userExpirationTime = args.expirationTime;
+	userStartTime = args.startTime;
+	kernelExpirationTime = userExpirationTime;
+	kernelStartTime = userStartTime;
 	BLOCK_IN(kernelLicense, license, sizeof(*kernelLicense));
 	if (contentId) {
 		kernelContentId = __builtin_alloca(48);
@@ -1464,13 +1467,13 @@ int scePsmDrmGetRifInfo(const ScePsmDrmLicense *license, char *contentId,
 		kernelAccountId = __builtin_alloca(sizeof(*kernelAccountId));
 		*kernelAccountId = 0;
 	}
-	if (kernelStartTime) {
+	if (userStartTime) {
 		kernelStartTime = __builtin_alloca(sizeof(*kernelStartTime));
-		*kernelStartTime = 0;
+		__builtin_memset(kernelStartTime, 0, sizeof(*kernelStartTime));
 	}
-	if (kernelExpirationTime) {
+	if (userExpirationTime) {
 		kernelExpirationTime = __builtin_alloca(sizeof(*kernelExpirationTime));
-		*kernelExpirationTime = 0;
+		__builtin_memset(kernelExpirationTime, 0, sizeof(*kernelExpirationTime));
 	}
 	result = PsmDrmGetRifInfo(kernelLicense, kernelContentId, kernelAccountId,
 		kernelStartTime, kernelExpirationTime);
@@ -1484,15 +1487,15 @@ int scePsmDrmGetRifInfo(const ScePsmDrmLicense *license, char *contentId,
 		if (ret < 0)
 			return ret;
 	}
-	if (args.startTime) {
-		ret = sceKernelCopyToUser(args.startTime, kernelStartTime,
-			sizeof(*args.startTime));
+	if (userStartTime) {
+		ret = sceKernelCopyToUser(userStartTime, kernelStartTime,
+			sizeof(*userStartTime));
 		if (ret < 0)
 			return ret;
 	}
-	if (args.expirationTime)
-		return copyResult(result, sceKernelCopyToUser(args.expirationTime,
-			kernelExpirationTime, sizeof(*args.expirationTime)));
+	if (userExpirationTime)
+		return copyResult(result, sceKernelCopyToUser(userExpirationTime,
+			kernelExpirationTime, sizeof(*userExpirationTime)));
 	return result;
 }
 
@@ -1529,11 +1532,14 @@ int scePsmDrmGetRifKey(const ScePsmDrmLicense *license_buf,
 	ScePsmDrmKeySet *kernelKeydata = keydata;
 	int *kernelFlags = flags;
 	SceRtcTick *kernelStartTime, *kernelExpirationTime;
+	SceRtcTick *userStartTime, *userExpirationTime;
 	int ret, result;
 
 	ARGS_IN(args, exp_time);
-	kernelStartTime = args.start_date;
-	kernelExpirationTime = args.end_date;
+	userStartTime = args.start_date;
+	userExpirationTime = args.end_date;
+	kernelStartTime = userStartTime;
+	kernelExpirationTime = userExpirationTime;
 	BLOCK_IN(kernelLicense, license_buf, sizeof(*kernelLicense));
 	if (keydata) {
 		kernelKeydata = __builtin_alloca(sizeof(*kernelKeydata));
@@ -1543,13 +1549,13 @@ int scePsmDrmGetRifKey(const ScePsmDrmLicense *license_buf,
 		kernelFlags = __builtin_alloca(sizeof(*kernelFlags));
 		*kernelFlags = 0;
 	}
-	if (kernelStartTime) {
+	if (userStartTime) {
 		kernelStartTime = __builtin_alloca(sizeof(*kernelStartTime));
-		kernelStartTime->tick = 0;
+		__builtin_memset(kernelStartTime, 0, sizeof(*kernelStartTime));
 	}
-	if (kernelExpirationTime) {
+	if (userExpirationTime) {
 		kernelExpirationTime = __builtin_alloca(sizeof(*kernelExpirationTime));
-		kernelExpirationTime->tick = 0;
+		__builtin_memset(kernelExpirationTime, 0, sizeof(*kernelExpirationTime));
 	}
 	result = PsmDrmGetRifKey(kernelLicense, kernelKeydata, kernelFlags,
 		kernelStartTime, kernelExpirationTime);
@@ -1563,15 +1569,15 @@ int scePsmDrmGetRifKey(const ScePsmDrmLicense *license_buf,
 		if (ret < 0)
 			return ret;
 	}
-	if (args.start_date) {
-		ret = sceKernelCopyToUser(args.start_date, kernelStartTime,
-			sizeof(*args.start_date));
+	if (userStartTime) {
+		ret = sceKernelCopyToUser(userStartTime, kernelStartTime,
+			sizeof(*userStartTime));
 		if (ret < 0)
 			return ret;
 	}
-	if (args.end_date)
-		return copyResult(result, sceKernelCopyToUser(args.end_date,
-			kernelExpirationTime, sizeof(*args.end_date)));
+	if (userExpirationTime)
+		return copyResult(result, sceKernelCopyToUser(userExpirationTime,
+			kernelExpirationTime, sizeof(*userExpirationTime)));
 	return result;
 }
 
