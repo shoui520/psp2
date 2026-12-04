@@ -47,7 +47,7 @@ public:
 	static int Reset();
 	static int Create(SceImeDialogParam *param, ImeDialogFunction callback, bool infobarShown);
 	static int Destroy();
-	static int Abort(bool soon);
+	static int Abort(SceBool soon);
 
 	ImeDialogFunction m_callback;
 	paf::ui::Scene *m_scene;

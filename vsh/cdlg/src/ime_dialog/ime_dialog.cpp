@@ -63,39 +63,28 @@ static ImeDialog *s_dialog;
 	 (scene)->FindChild(IDParam(s_empty_name, (id)), 0)->IsInherit(type::TypeName()) ?	\
 	 (type *)(scene)->FindChild(IDParam(s_empty_name, (id)), 0) : NULL)
 
-/* shows and hides a widget over the timer's time (inline in paf's callers) */
-static inline void ShowWidget(ui::Widget *widget, Timer *timer)
-{
-	if (!widget->m_transition_complete) {
-		widget->m_transition = 0xff;
-		widget->m_transition_complete = true;
-		widget->DoTransition_core(0.0f, true);
-	}
-	ScePafWidget_FF5BC957(widget, timer, 2, 0.0f, NULL);
-}
-
-static inline void HideWidget(ui::Widget *widget, Timer *timer)
-{
-	widget->m_transition_complete = false;
-	widget->m_transition = 0xff;
-	widget->DoTransitionReverse_core(timer != NULL ? timer->GetTotalTime() : 0.0f, true);
-	ScePafWidget_4588699E(widget, timer, 2, 0.0f, NULL);
-}
-
 static void OnTitleReady(int32_t type, ui::Handler *self, ui::Event *e, void *userdata);
 static void OnCancel(int32_t type, ui::Handler *self, ui::Event *e, void *userdata);
 static void OnClear(int32_t type, ui::Handler *self, ui::Event *e, void *userdata);
 static wstring TextFilter(const wstring &text);
 static void OnAbortTimeout(int32_t type, ui::Handler *self, ui::Event *e, void *userdata);
 
+static inline const ui::AdjustParam &GetAdjustParam(const ui::Widget *widget)
+{
+	if (widget->m_adjust_param != NULL)
+		return *widget->m_adjust_param;
+	return ScePafWidget_BE1CEA2E;
+}
+
 ImeDialog::ImeDialog(SceImeDialogParam *param, ImeDialogFunction callback, bool infobarShown)
 	: m_callback(callback), m_scene(NULL), m_clearButton(NULL), m_param(param), m_caretLine(0),
 	  m_lineCount(-1), m_height(0)
 {
 	Plugin::PageOpenParam openParam;
-	intrusive_ptr<graph::Surface> textBoxTexture;
 
 	m_scene = g_imeDialogPlugin->PageOpen(IDParam(s_empty_name, IME_DIALOG_PAGE_ID), openParam);
+	intrusive_ptr<graph::Surface> textBoxTexture;
+
 	if (m_scene != NULL) {
 		intrusive_ptr<graph::Surface> pageTexture =
 			g_imeDialogPlugin->GetTexture(IDParam(s_empty_name, IME_DIALOG_TEX_PAGE));
@@ -115,9 +104,8 @@ ImeDialog::ImeDialog(SceImeDialogParam *param, ImeDialogFunction callback, bool 
 			if (button != NULL) {
 				intrusive_ptr<graph::Surface> icon =
 					g_imeDialogPlugin->GetTexture(IDParam(s_empty_name, IME_DIALOG_TEX_CANCEL));
-				math::v4 pos((float)icon->GetWidth() * 0.5f + -480.0f,
-					     (title->GetSize(0)->extract_y() - (float)icon->GetHeight()) * 0.5f,
-					     0.0f, 0.0f);
+				float x = (float)icon->GetWidth() * 0.5f + -480.0f;
+				float y = (title->GetSize(0)->extract_y() - (float)icon->GetHeight()) * 0.5f;
 
 				button->SetTexture(icon);
 				button->SetTexture(g_imeDialogPlugin->GetTexture(IDParam(s_empty_name,
@@ -125,7 +113,7 @@ ImeDialog::ImeDialog(SceImeDialogParam *param, ImeDialogFunction callback, bool 
 						   2, 0);
 				button->SetSize(math::v4((float)icon->GetWidth(), (float)icon->GetHeight(),
 							 0.0f, 0.0f));
-				button->SetPos(pos);
+				button->SetPos(math::v4(x, y, 0.0f, 0.0f));
 				button->GetDrawObj(0)->SetColor(math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 				button->GetDrawObj(2)->SetColor(math::v4(0.0f, 0.0f, 0.0f, 1.0f));
 				button->GetDrawObj(3)->SetColor(math::v4(40.0f, 39.0f, 55.0f, 1.0f));
@@ -141,7 +129,7 @@ ImeDialog::ImeDialog(SceImeDialogParam *param, ImeDialogFunction callback, bool 
 			m_scrollView->m_clip_mode = 1;
 			m_scrollView->SetColor(math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 			{
-				math::v4 area = m_scrollView->m_view_box;
+				math::v4 area = m_scrollView->m_vertical_bar_margin;
 
 				area.set_y(m_scrollView->GetSize(0)->extract_y() - (float)IME_DIALOG_VIEW_HEIGHT);
 				m_scrollView->SetVerticalBarMargin(area);
@@ -189,8 +177,7 @@ ImeDialog::ImeDialog(SceImeDialogParam *param, ImeDialogFunction callback, bool 
 			if (param->type != SCE_IME_TYPE_BASIC_LATIN)
 				adjust -= 55;
 			{
-				ui::AdjustParam adjustParam(m_textBox->m_adjust_param != NULL ?
-							    *m_textBox->m_adjust_param : ScePafWidget_BE1CEA2E);
+				ui::AdjustParam adjustParam = GetAdjustParam(m_textBox);
 
 				if (!(param->option & SCE_IME_OPTION_MULTILINE)) {
 					m_textBox->SetLayoutAttribute(graph::TextLayoutAttribute_WordWrap, false);
@@ -204,11 +191,9 @@ ImeDialog::ImeDialog(SceImeDialogParam *param, ImeDialogFunction callback, bool 
 					m_textBox->SetSize(math::v4(m_textBox->GetSize(0)->extract_x() - 40.0f,
 								    (float)textBoxTexture->GetHeight(), 0.0f, 0.0f));
 				} else {
-					math::v2 focus;
-
 					m_height = IME_DIALOG_VIEW_HEIGHT + adjust;
-					focus = m_scrollView->GetViewFocus();
-					m_scrollView->SetViewFocus(math::v2(focus.extract_x(), (float)m_height * 0.5f),
+					m_scrollView->SetViewFocus(math::v2(m_scrollView->GetViewFocus().extract_x(),
+									    (float)m_height * 0.5f),
 								   NULL, true, true);
 					m_textBox->SetSize(math::v4(m_textBox->GetSize(0)->extract_x(),
 								    m_textBox->GetSize(0)->extract_y() + (float)adjust,
@@ -234,7 +219,7 @@ ImeDialog::ImeDialog(SceImeDialogParam *param, ImeDialogFunction callback, bool 
 								       0.0f, 0.0f, 0.0f));
 					m_clearButton->AddEventListener(ui::ButtonBase::CB_BTN_DECIDE,
 									new ui::EventCBListener(OnClear, this));
-					HideWidget(m_clearButton, NULL);
+					m_clearButton->Hide(0xff, NULL, NULL, 0.0f);
 				}
 			}
 		}
@@ -255,7 +240,7 @@ static void OnEditBegin(int32_t type, ui::Handler *self, ui::Event *e, void *use
 {
 }
 
-static void OnClosed(Timer *t, ui::AnimListener *listener, void *data1, void *data2, void *data3);
+static void OnClosed(Timer *t, ui::AnimListener *listener, void *target, void *userdata, void *extra);
 
 /* the title and the page slide out; the dialog's function is called when they are out */
 void ImeDialog::Close(int reason)
@@ -318,7 +303,7 @@ static void OnCancel(int32_t type, ui::Handler *self, ui::Event *e, void *userda
 static void OnClear(int32_t type, ui::Handler *self, ui::Event *e, void *userdata)
 {
 	s_dialog->m_textBox->SetString(wstring(L""));
-	HideWidget(s_dialog->m_clearButton, NULL);
+	s_dialog->m_clearButton->Hide(0xff, NULL, NULL, 0.0f);
 }
 
 /* the text changed: the clear button shows while there is text, the text box grows and shrinks
@@ -333,21 +318,19 @@ static void OnTextChanged(int32_t type, ui::Handler *self, ui::Event *e, void *u
 	uint32_t caret;
 	uint32_t length;
 	ui::Button *clear;
-	math::v2 focus;
 
 	viewHeight = (int)s_dialog->m_scrollView->GetSize(0)->extract_y();
-	focus = s_dialog->m_scrollView->GetViewFocus();
 	halfView = viewHeight / 2;
-	focusY = (int)(focus.extract_y() + (float)(viewHeight / 2));
+	focusY = (int)(s_dialog->m_scrollView->GetViewFocus().extract_y() + (float)halfView);
 	top = focusY - s_dialog->m_height;
 	textHeight = (int)s_dialog->m_textBox->GetSize(0)->extract_y();
 	s_dialog->m_textBox->GetCaretIndex(caret);
 	clear = s_dialog->m_clearButton;
 	if (clear != NULL) {
 		if (caret == 0)
-			HideWidget(clear, new Timer(50.0f, Timer::FUNC_LINEAR));
+			clear->Hide(0xff, new Timer(50.0f, Timer::FUNC_LINEAR), NULL, 0.0f);
 		else
-			ShowWidget(clear, new Timer(150.0f, Timer::FUNC_LINEAR));
+			clear->Show(0xff, new Timer(150.0f, Timer::FUNC_LINEAR), NULL, 0.0f);
 	}
 	graph::TextLayoutCharInfo last;
 
@@ -371,13 +354,15 @@ static void OnTextChanged(int32_t type, ui::Handler *self, ui::Event *e, void *u
 		over = boundsHeight - s_dialog->m_height;
 		if (over > room) {
 			ui::TextBox *textBox = s_dialog->m_textBox;
+			int delta = over - room;
 
-			textBox->SetSize(math::v4(textBox->GetSize(0)->extract_x(), (float)(over - room + textHeight),
+			textBox->SetSize(math::v4(textBox->GetSize(0)->extract_x(), (float)(delta + textHeight),
 						  0.0f, 0.0f));
 		} else if (boundsHeight > s_dialog->m_height && over < room) {
 			ui::TextBox *textBox = s_dialog->m_textBox;
+			int delta = room - over;
 
-			textBox->SetSize(math::v4(textBox->GetSize(0)->extract_x(), (float)(textHeight - (room - over)),
+			textBox->SetSize(math::v4(textBox->GetSize(0)->extract_x(), (float)(textHeight - delta),
 						  0.0f, 0.0f));
 		} else if (boundsHeight < s_dialog->m_height) {
 			ui::TextBox *textBox = s_dialog->m_textBox;
@@ -385,25 +370,23 @@ static void OnTextChanged(int32_t type, ui::Handler *self, ui::Event *e, void *u
 
 			textBox->SetSize(math::v4(textBox->GetSize(0)->extract_x(), (float)viewHeight, 0.0f, 0.0f));
 			scrollView = s_dialog->m_scrollView;
-			focus = scrollView->GetViewFocus();
-			focus.set_y((float)-viewHeight * 0.5f);
-			scrollView->SetViewFocus(focus, NULL, true, true);
+			scrollView->SetViewFocus(math::v2(scrollView->GetViewFocus().extract_x(),
+							  (float)-viewHeight * 0.5f),
+						 NULL, true, true);
 		}
 		caretTop = -IME_DIALOG_LINE_HEIGHT * s_dialog->m_caretLine;
 		if (caretTop > focusY) {
 			ui::ScrollView *scrollView = s_dialog->m_scrollView;
 			int y = caretTop - halfView;
-			math::v2 above = scrollView->GetViewFocus();
 
-			above.set_y((float)y);
-			scrollView->SetViewFocus(above, NULL, true, true);
+			scrollView->SetViewFocus(math::v2(scrollView->GetViewFocus().extract_x(), (float)y),
+						 NULL, true, true);
 		} else if (top > caretTop - IME_DIALOG_LINE_HEIGHT) {
 			ui::ScrollView *scrollView = s_dialog->m_scrollView;
 			int y = caretTop + s_dialog->m_height - halfView - IME_DIALOG_LINE_HEIGHT;
-			math::v2 below = scrollView->GetViewFocus();
 
-			below.set_y((float)y);
-			scrollView->SetViewFocus(below, NULL, true, true);
+			scrollView->SetViewFocus(math::v2(scrollView->GetViewFocus().extract_x(), (float)y),
+						 NULL, true, true);
 		}
 	}
 }
@@ -433,17 +416,17 @@ void ImeDialog::ScrollToCaret()
 	m_caretLine = info.line;
 	caretTop = -IME_DIALOG_LINE_HEIGHT * (int)info.line;
 	if (caretTop > focusY) {
+		int y = (int)((float)caretTop - (float)viewHeight * 0.5f);
 		ui::ScrollViewBase *scrollView = m_scrollView;
-		math::v2 above = scrollView->GetViewFocus();
 
-		above.set_y((float)(int)((float)caretTop - (float)viewHeight * 0.5f));
-		scrollView->SetViewFocus(above, NULL, true, true);
+		scrollView->SetViewFocus(math::v2(scrollView->GetViewFocus().extract_x(), (float)y),
+					 NULL, true, true);
 	} else if (top > caretTop - IME_DIALOG_LINE_HEIGHT) {
+		int y = caretTop + m_height - viewHeight / 2 - IME_DIALOG_LINE_HEIGHT;
 		ui::ScrollViewBase *scrollView = m_scrollView;
-		math::v2 below = scrollView->GetViewFocus();
 
-		below.set_y((float)(caretTop + m_height - viewHeight / 2 - IME_DIALOG_LINE_HEIGHT));
-		scrollView->SetViewFocus(below, NULL, true, true);
+		scrollView->SetViewFocus(math::v2(scrollView->GetViewFocus().extract_x(), (float)y),
+					 NULL, true, true);
 	}
 }
 
@@ -453,15 +436,15 @@ static void OnCaretMoved(int32_t type, ui::Handler *self, ui::Event *e, void *us
 }
 
 /* the page is in: the text fades in */
-static void OnOpened(Timer *t, ui::AnimListener *listener, void *data1, void *data2, void *data3)
+static void OnOpened(Timer *t, ui::AnimListener *listener, void *target, void *userdata, void *extra)
 {
 	s_dialog->m_textBox->SetMetaAlpha(1.0f, new Timer(400.0f, Timer::FUNC_LINEAR));
 }
 
 /* the page is out: the dialog's function, with the button and the result of how it closed */
-static void OnClosed(Timer *t, ui::AnimListener *listener, void *data1, void *data2, void *data3)
+static void OnClosed(Timer *t, ui::AnimListener *listener, void *target, void *userdata, void *extra)
 {
-	int reason = (int)data2;
+	int reason = (int)userdata;
 	SceInt32 button = SCE_IME_DIALOG_BUTTON_NONE;
 	SceInt32 result = SCE_COMMON_DIALOG_RESULT_OK;
 
@@ -499,12 +482,17 @@ static wstring TextFilter(const wstring &text)
 
 /* the caller's abort: the dialog closes as entered, after a frame when soon is set, else after
    400 milliseconds */
-int ImeDialog::Abort(bool soon)
+int ImeDialog::Abort(SceBool soon)
 {
 	ImeDialog *dialog = s_dialog;
 
-	if (dialog != NULL)
-		dialog->m_scene->SetTimeoutEvent(1, soon ? 16.66 : 400.0, OnAbortTimeout, dialog);
+	if (dialog != NULL) {
+		double delay = 400.0;
+
+		if (soon)
+			delay = 16.66;
+		dialog->m_scene->SetTimeoutEvent(1, delay, OnAbortTimeout, dialog);
+	}
 	return SCE_OK;
 }
 
@@ -513,15 +501,16 @@ void ImeDialog::GetImeParam(ui::TextBox::ImeParam *imeParam)
 {
 	SceImeDialogParam *param = m_param;
 	SceUInt64 languages = param->supportedLanguages;
-	SceUInt32 type = param->type;
 	SceBool forced = param->languagesForced;
-	SceImeTextFilter filter = param->filter;
+	SceUInt32 type = param->type;
 	SceUInt32 option = param->option;
-	SceUInt32 enterLabel = param->enterLabel;
-	uint32_t supported;
-	int32_t imeType;
+	SceImeTextFilter filter = param->filter;
+	SceUInt8 enterLabel = param->enterLabel;
+	uint32_t supported = 0;
+	int32_t imeType = 0;
 
-	supported = (languages & SCE_IME_LANGUAGE_DANISH) != 0;
+	if (languages & SCE_IME_LANGUAGE_DANISH)
+		supported |= 0x1;
 	if (languages & SCE_IME_LANGUAGE_GERMAN)
 		supported |= 0x2;
 	if (languages & SCE_IME_LANGUAGE_ENGLISH_US)
@@ -564,7 +553,6 @@ void ImeDialog::GetImeParam(ui::TextBox::ImeParam *imeParam)
 		supported |= 0x40000000;
 	if (languages & 0x20000000000ULL)
 		supported |= 0x80000000;
-	imeType = 0;
 	if (type == SCE_IME_TYPE_DEFAULT)
 		imeType = 0;
 	else if (type == SCE_IME_TYPE_BASIC_LATIN)
@@ -616,22 +604,23 @@ void ImeDialog::BeginEdit()
 /* the title is ready: the editing begins, and the title and the page slide in */
 static void OnTitleReady(int32_t type, ui::Handler *self, ui::Event *e, void *userdata)
 {
-	bool infobarShown = userdata != NULL;
+	bool infobarShown;
 	int infobar;
 	ui::Text *title;
 	ui::Plane *background;
 
 	s_dialog->BeginEdit();
+	infobarShown = userdata != NULL;
 	infobar = 0;
 	if (infobarShown)
 		infobar = IME_DIALOG_INFOBAR_HEIGHT;
 	title = IME_DIALOG_FIND(s_dialog->m_scene, ui::Text, IME_DIALOG_TITLE);
 	if (title != NULL) {
-		float y = title->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y();
-		float height = title->GetSize(0)->extract_y();
+		int y = (int)((title->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y() -
+			       title->GetSize(0)->extract_y()) - (float)infobar);
 
 		title->SetPos(math::v4(title->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_x(),
-				       (float)(int)((y - height) - (float)infobar), 0.0f, 0.0f),
+				       (float)y, 0.0f, 0.0f),
 			      new Timer(300.0f, Timer::FUNC_LINEAR));
 		title->SetMetaAlpha(1.0f, new Timer(200.0f, Timer::FUNC_LINEAR));
 	}
