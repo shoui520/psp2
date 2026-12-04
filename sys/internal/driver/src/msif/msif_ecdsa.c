@@ -617,7 +617,7 @@ void MsifEcdsaDoubleMinusThree(struct MsifEcdsaWordPoint *point,
 
 	if ((unsigned int)words - 1 > 6)
 		return;
-	while (index-- != 0) {
+	while (index-- > 0) {
 		if (point->z[index] == 0)
 			continue;
 		MsifMontgomeryMultiply(slope, point->z, point->z, prime,
@@ -722,7 +722,7 @@ void MsifEcdsaToAffine(struct MsifEcdsaWordPoint *destination,
 
 	if ((unsigned int)words - 1 > 6)
 		return;
-	while (index-- != 0) {
+	while (index-- > 0) {
 		if (source->z[index] == 0)
 			continue;
 		MsifMontgomeryMultiply(inverseZ, source->z, source->z,
