@@ -66,7 +66,7 @@ static struct DbgSdio {
 	DbgSdioChannel channel[DBGSDIO_CHANNELS];
 	SceUInt32 nChannels;
 	SceKernelSpinlock lock;
-	SceUInt32 reserved0;
+	SceUInt32 unusedAfterLock;
 	SceUInt32 function;			/* DBGSDIO_FUNCTION */
 	SceUID memblock;
 	SceKernelFastMutex mutex;
@@ -74,19 +74,30 @@ static struct DbgSdio {
 	SceKernelDmaOpId rxDma;
 	SceUID sysEvent;
 	SceUInt32 suspended;
-	SceUInt8 reserved1[0x1c];
+	SceUInt8 unusedTail[0x1c];
 } s_sdio;
 
 _Static_assert(sizeof(DbgSdioChannel) == 0x11100, "DbgSdioChannel size");
 _Static_assert(sizeof(s_sdio) == 0x22280, "DbgSdio size");
 
 /* name unknown: byte accesses keep to the window protocol */
-static void copyBytes(volatile void *dst, const volatile void *src, SceSize size)
+static void copyToWindow(volatile void *dst, const void *src, SceSize size)
 {
 	volatile SceUInt8 *d = dst;
-	const volatile SceUInt8 *s = src;
+	const SceUInt8 *s = src;
+	const SceUInt8 *end = s + size;
 
-	while (size--)
+	while (s < end)
+		*d++ = *s++;
+}
+
+static void copyFromWindow(void *dst, const volatile void *src, SceSize size)
+{
+	SceUInt8 *d = dst;
+	const volatile SceUInt8 *s = src;
+	SceUInt8 *end = d + size;
+
+	while (d < end)
 		*d++ = *s++;
 }
 
@@ -96,15 +107,15 @@ static void barrier(void)
 }
 
 /* name unknown: publish the CIS and enable the SDIO function */
-static int configureFunction(void)
+static __attribute__((noinline)) int configureFunction(void)
 {
-	static const SceUInt8 cis0[] = {
+	static const SceUInt8 cisCommonBytes[] = {
 		0x20, 0x04, 0x55, 0xff, 0xbb, 0xaa,
 		0x22, 0x04, 0x00, 0x00, 0x08, 0x32,
 		0xff, 0x01,
 	};
 	/* MANFID, FUNCE, FUNCID and the vendor tuple; byte 11 is the function */
-	static const SceUInt8 cis1[0x3c] = {
+	static const SceUInt8 cisFunctionBytes[0x3c] = {
 		[0x00] = 0x20, 0x04, 0x55, 0xff, 0xbb, 0xaa,
 		[0x06] = 0x22, 0x2a, 0x01, 0x01,
 		[0x15] = 0x08, 0x00, 0x00, 0xfc,
@@ -112,16 +123,30 @@ static int configureFunction(void)
 		[0x36] = 0x80, 0x02, 0x01, 0x01,
 		[0x3a] = 0xff, 0x01,
 	};
-	volatile SdioSharedMemory *shm = s_sdio.channel[0].shm;
-	volatile SceUInt32 *valid = &shm->cisValid;
+	volatile SdioSharedMemory *shm;
+	volatile SceUInt32 *valid;
+	SceUInt8 fn;
 	unsigned int i;
 
 	ScePervasiveForDriver_F345FB53(s_sdio.function);
 	ScePervasiveForDriver_EDCA3961(s_sdio.function);
 	ScePervasiveForDriver_D34E74C5(s_sdio.function);
-	copyBytes(shm->cisFunc0, cis0, sizeof(cis0));
-	for (i = 0; i < sizeof(cis1); i++)
-		shm->cisFunc1[i] = i == 11 ? s_sdio.function : cis1[i];
+	shm = s_sdio.channel[0].shm;
+	valid = &shm->cisValid;
+	for (i = 0; i < sizeof(cisCommonBytes); i++)
+		shm->cisCommon[i] = cisCommonBytes[i];
+	fn = (SceUInt8)s_sdio.function;
+	for (i = 0; i < 11; i++)
+		shm->cisFunction[i] = cisFunctionBytes[i];
+	shm->cisFunction[11] = fn;
+	for (i = 12; i < 24; i++)
+		shm->cisFunction[i] = cisFunctionBytes[i];
+	for (i = 24; i < 36; i++)
+		shm->cisFunction[i] = cisFunctionBytes[i];
+	for (i = 36; i < 48; i++)
+		shm->cisFunction[i] = cisFunctionBytes[i];
+	for (i = 48; i < sizeof(cisFunctionBytes); i++)
+		shm->cisFunction[i] = cisFunctionBytes[i];
 	*valid = 0;
 	*valid = 1;
 	return 0;
@@ -183,6 +208,7 @@ static void initPipe(SdioPipe *pipe, volatile SdioWindow *window, SceUInt32 offs
 int sceDbgSdioInit(void)
 {
 	SceKernelAllocMemBlockKernelOpt opt;
+	void *base;
 	volatile SdioSharedMemory *shm;
 	SceKernelDmaOpId tx, rx;
 	unsigned int i;
@@ -197,35 +223,47 @@ int sceDbgSdioInit(void)
 				      SDIO_WINDOW_SIZE, &opt);
 	if (ret < 0)
 		return ret;
-	sceKernelGetMemBlockBase(ret, (void **)&shm);
+	sceKernelGetMemBlockBase(ret, &base);
+	shm = base;
 	s_sdio.memblock = ret;
 
 	ret = sceKernelInitializeFastMutex(&s_sdio.mutex, "SceDbgSdio1", 2, 0);
-	if (ret < 0)
-		goto freeBlock;
+	if (ret < 0) {
+		sceKernelFreeMemBlock(s_sdio.memblock);
+		return ret;
+	}
 
 	tx = sceKernelDmaOpAlloc("SceDbgSdioTx");
 	if (tx < 0) {
 		SCE_DBG_PRINTF(0, 295, "%s. DmaOpAlloc error:0x%x\n", __func__, tx);
-		ret = tx;
-		goto freeMutex;
+		sceKernelFinalizeFastMutex(&s_sdio.mutex);
+		sceKernelFreeMemBlock(s_sdio.memblock);
+		return tx;
 	}
 	ret = sceKernelDmaOpAssign(tx, SCE_KERNEL_DMAC_ID_DMAC6, 0);
 	if (ret < 0) {
 		SCE_DBG_PRINTF(0, 302, "%s. DmaOpAssign error:0x%x\n", __func__, ret);
-		goto freeTx;
+		sceKernelDmaOpFree(tx);
+		sceKernelFinalizeFastMutex(&s_sdio.mutex);
+		sceKernelFreeMemBlock(s_sdio.memblock);
+		return ret;
 	}
 	rx = sceKernelDmaOpAlloc("SceDbgSdioRx");
 	if (rx < 0) {
 		SCE_DBG_PRINTF(0, 310, "%s. DmaOpAlloc error:0x%x\n", __func__, rx);
-		ret = rx;
-		goto freeTx;
+		sceKernelDmaOpFree(tx);
+		sceKernelFinalizeFastMutex(&s_sdio.mutex);
+		sceKernelFreeMemBlock(s_sdio.memblock);
+		return rx;
 	}
 	ret = sceKernelDmaOpAssign(rx, SCE_KERNEL_DMAC_ID_DMAC6, 1);
 	if (ret < 0) {
 		SCE_DBG_PRINTF(0, 318, "%s. DmaOpAssign error:0x%x\n", __func__, ret);
 		sceKernelDmaOpFree(rx);
-		goto freeTx;
+		sceKernelDmaOpFree(tx);
+		sceKernelFinalizeFastMutex(&s_sdio.mutex);
+		sceKernelFreeMemBlock(s_sdio.memblock);
+		return ret;
 	}
 
 	for (i = 0; i < DBGSDIO_CHANNELS; i++) {
@@ -249,14 +287,6 @@ int sceDbgSdioInit(void)
 	configureFunction();
 	s_sdio.sysEvent = sceKernelRegisterSysEventHandler("SceDbgSdio1", sysEvent, NULL);
 	return 0;
-
-freeTx:
-	sceKernelDmaOpFree(tx);
-freeMutex:
-	sceKernelFinalizeFastMutex(&s_sdio.mutex);
-freeBlock:
-	sceKernelFreeMemBlock(s_sdio.memblock);
-	return ret;
 }
 
 int _sceDbgSdioModuleStart(SceSize args, void *argp)
@@ -367,12 +397,13 @@ static inline __attribute__((always_inline)) void waitStatus(DbgSdioChannel *c, 
 {
 	while (!s_sdio.suspended) {
 		if (*c->status & bit)
-			goto acknowledge;
+			break;
 		sceKernelDelayThread(1000);
 	}
-	while (!(*c->status & bit))
-		;
-acknowledge:
+	if (s_sdio.suspended) {
+		while (!(*c->status & bit))
+			;
+	}
 	*c->status = bit;
 	(void)*c->status;
 	barrier();
@@ -401,30 +432,31 @@ static int sendData(DbgSdioChannel *c, const SceUInt8 *data, SceSize size)
 	desc.size = size;
 	desc.chunkSize = chunk;
 	if (size <= c->tx.inlineMax) {
-		copyBytes(c->tx.inlineData, data, size);
+		copyToWindow(c->tx.inlineData, data, size);
 		desc.offset += WINDOW_INLINE;
 		desc.flags |= DESC_INLINE;
 	}
-	copyBytes(c->tx.desc, &desc, sizeof(desc));
+	copyToWindow(c->tx.desc, &desc, sizeof(desc));
 	*c->txControl = CTRL_TX_MESSAGE;
 
-	if (size <= c->tx.inlineMax) {
+	if (desc.flags & DESC_INLINE) {
 		waitStatus(c, STATUS_TX_DATA);
 		sceKernelEnableIntr(DBGSDIO_INTR_BASE + c->index);
 		return size;
 	}
 	waitStatus(c, STATUS_TX_ACCEPTED);
-	copyBytes(&reply, c->tx.reply, sizeof(reply));
+	copyFromWindow(&reply, c->tx.reply, sizeof(reply));
 
 	if (!(desc.flags & DESC_DMA)) {
 		for (left = size; left != 0; left -= n) {
 			n = left < chunk ? left : chunk;
-			copyBytes(c->tx.data, data, n);
+			copyToWindow(c->tx.data, data, n);
 			*c->txControl = CTRL_TX_DATA;
 			waitStatus(c, STATUS_TX_DATA);
 			data += n;
 		}
-		goto complete;
+		sceKernelEnableIntr(DBGSDIO_INTR_BASE + c->index);
+		return size;
 	}
 
 	*c->txControl = CTRL_TX_DATA;
@@ -470,12 +502,13 @@ static int sendData(DbgSdioChannel *c, const SceUInt8 *data, SceSize size)
 	/* the host clears the data bit when it has taken the window */
 	while (!s_sdio.suspended) {
 		if (!(*c->txControl & CTRL_TX_DATA))
-			goto complete;
+			break;
 		sceKernelDelayThread(1000);
 	}
-	while (*c->txControl & CTRL_TX_DATA)
-		;
-complete:
+	if (s_sdio.suspended) {
+		while (*c->txControl & CTRL_TX_DATA)
+			;
+	}
 	sceKernelEnableIntr(DBGSDIO_INTR_BASE + c->index);
 	return size;
 }
@@ -483,7 +516,7 @@ complete:
 /* name unknown (exported): read from a channel */
 int receiveData(SceUInt32 index, void *buffer, SceSize size)
 {
-	DbgSdioChannel *c = &s_sdio.channel[index];
+	DbgSdioChannel *c;
 	SdioHostDesc host;
 	SdioWindowDesc reply;
 	SceKernelDmaOpTag chain, tail, *head;
@@ -496,6 +529,7 @@ int receiveData(SceUInt32 index, void *buffer, SceSize size)
 	if (ret < 0)
 		return ret;
 
+	c = &s_sdio.channel[index];
 	used = c->pendingSize < size ? c->pendingSize : size;
 	if (c->pendingSize) {
 		memcpy(out, c->pending, used);
@@ -503,170 +537,177 @@ int receiveData(SceUInt32 index, void *buffer, SceSize size)
 		c->pendingSize -= used;
 	}
 	if (used >= size) {
-		ret = used;
-		goto done;
+		sceKernelUnlockFastMutex(&s_sdio.mutex);
+		return used;
 	}
 	size -= used;
 	out += used;
 	if (!size) {
-		ret = used;
-		goto done;
+		sceKernelUnlockFastMutex(&s_sdio.mutex);
+		return used;
 	}
 
-	ret = sceKernelWaitEventFlag(c->event, STATUS_ERROR | STATUS_RX_MESSAGE,
-				      SCE_KERNEL_EVF_WAITMODE_OR |
-				      SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT, &bits, NULL);
-	if (ret < 0 || (bits & STATUS_ERROR)) {
-		SCE_PRINTF_WITH_INFO(0, 1418, "0x%x %d 0x%x 0x%x\n", DBGSDIO_ERROR, 1418, bits, ret);
-		goto result;
-	}
-	copyBytes(&host, c->rx.desc, sizeof(host));
-	amount = host.size;
-
-	if (host.flags & DESC_INLINE) {
-		if (amount > c->rx.chunkSize) {
-			SCE_PRINTF_WITH_INFO(0, 1440, "0x%x %d %d %d\n", DBGSDIO_ERROR_ARGUMENT, 1440,
-					     amount, c->rx.chunkSize);
-			ret = DBGSDIO_ERROR_ARGUMENT;
-			goto done;
+	do {
+		ret = sceKernelWaitEventFlag(c->event, STATUS_ERROR | STATUS_RX_MESSAGE,
+					      SCE_KERNEL_EVF_WAITMODE_OR |
+					      SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT, &bits, NULL);
+		if (ret < 0 || (bits & STATUS_ERROR)) {
+			SCE_PRINTF_WITH_INFO(0, 1418, "0x%x %d 0x%x 0x%x\n", DBGSDIO_ERROR, 1418, bits, ret);
+			break;
 		}
+		copyFromWindow(&host, c->rx.desc, sizeof(host));
+		amount = host.size;
+
+		if (host.flags & DESC_INLINE) {
+			if (amount > c->rx.chunkSize) {
+				SCE_PRINTF_WITH_INFO(0, 1440, "0x%x %d %d %d\n", DBGSDIO_ERROR_ARGUMENT, 1440,
+						     amount, c->rx.chunkSize);
+				sceKernelUnlockFastMutex(&s_sdio.mutex);
+				return DBGSDIO_ERROR_ARGUMENT;
+			}
+			ret = sceKernelWaitEventFlag(c->event, STATUS_ERROR | STATUS_RX_DATA,
+						      SCE_KERNEL_EVF_WAITMODE_OR |
+						      SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT, &bits, NULL);
+			if (ret < 0 || (bits & STATUS_ERROR)) {
+				SCE_PRINTF_WITH_INFO(0, 1458, "0x%x %d 0x%x 0x%x\n", DBGSDIO_ERROR, 1458, bits, ret);
+				break;
+			}
+			if (size < amount) {
+				copyFromWindow(out, c->rx.inlineData, size);
+				c->pending = c->buffer;
+				c->pendingSize = amount - size;
+				copyFromWindow(c->buffer, c->rx.inlineData + size, c->pendingSize);
+				ret = size;
+			} else {
+				copyFromWindow(out, c->rx.inlineData, amount);
+				ret = amount;
+			}
+			*c->rxControl = CTRL_RX_DATA;
+			break;
+		}
+
+		if (size < amount && amount > sizeof(c->buffer)) {
+			SCE_PRINTF_WITH_INFO(0, 1497, "0x%x %d 0x%x 0x%x\n", DBGSDIO_ERROR_OVERFLOW, 1497,
+					     amount, sizeof(c->buffer));
+			SCE_DBG_PRINTF(0, 1498, "Can't continue dbgsdio1 communication\n");
+			SCE_DBG_ASSERT(0, 1499);
+			sceKernelUnlockFastMutex(&s_sdio.mutex);
+			return DBGSDIO_ERROR_OVERFLOW;
+		}
+		dst = size < amount ? c->buffer : out;
+
+		SCE_DBG_ASSERT(1, 1511);
+		if (amount >= DBGSDIO_DMA_MIN) {
+			reply.offset = c->rx.dmaOffset;
+			reply.flags = DESC_DMA;
+			chunk = amount;
+		} else {
+			reply.offset = c->rx.offset;
+			reply.flags = 0;
+			chunk = c->rx.chunkSize;
+		}
+		reply.size = amount;
+		reply.chunkSize = chunk;
+		copyToWindow(c->rx.reply, &reply, sizeof(reply));
+		*c->rxControl = CTRL_RX_REQUEST;
+
 		ret = sceKernelWaitEventFlag(c->event, STATUS_ERROR | STATUS_RX_DATA,
 					      SCE_KERNEL_EVF_WAITMODE_OR |
 					      SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT, &bits, NULL);
 		if (ret < 0 || (bits & STATUS_ERROR)) {
-			SCE_PRINTF_WITH_INFO(0, 1458, "0x%x %d 0x%x 0x%x\n", DBGSDIO_ERROR, 1458, bits, ret);
-			goto result;
+			SCE_PRINTF_WITH_INFO(0, 1545, "0x%x %d 0x%x 0x%x\n", DBGSDIO_ERROR, 1545, bits, ret);
+			break;
 		}
-		n = amount < size ? amount : size;
-		copyBytes(out, c->rx.inlineData, n);
-		if (amount > size) {
-			c->pending = c->buffer;
-			c->pendingSize = amount - size;
-			copyBytes(c->buffer, c->rx.inlineData + size, c->pendingSize);
-		}
-		*c->rxControl = CTRL_RX_DATA;
-		ret = n;
-		goto result;
-	}
 
-	if (size < amount && amount > sizeof(c->buffer)) {
-		SCE_PRINTF_WITH_INFO(0, 1497, "0x%x %d 0x%x 0x%x\n", DBGSDIO_ERROR_OVERFLOW, 1497,
-				     amount, sizeof(c->buffer));
-		SCE_DBG_PRINTF(0, 1498, "Can't continue dbgsdio1 communication\n");
-		SCE_DBG_ASSERT(0, 1499);
-		ret = DBGSDIO_ERROR_OVERFLOW;
-		goto done;
-	}
-	dst = size < amount ? c->buffer : out;
-
-	SCE_DBG_ASSERT(1, 1511);
-	if (amount >= DBGSDIO_DMA_MIN) {
-		reply.offset = c->rx.dmaOffset;
-		reply.flags = DESC_DMA;
-		chunk = amount;
-	} else {
-		reply.offset = c->rx.offset;
-		reply.flags = 0;
-		chunk = c->rx.chunkSize;
-	}
-	reply.size = amount;
-	reply.chunkSize = chunk;
-	copyBytes(c->rx.reply, &reply, sizeof(reply));
-	*c->rxControl = CTRL_RX_REQUEST;
-
-	ret = sceKernelWaitEventFlag(c->event, STATUS_ERROR | STATUS_RX_DATA,
-				      SCE_KERNEL_EVF_WAITMODE_OR |
-				      SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT, &bits, NULL);
-	if (ret < 0 || (bits & STATUS_ERROR)) {
-		SCE_PRINTF_WITH_INFO(0, 1545, "0x%x %d 0x%x 0x%x\n", DBGSDIO_ERROR, 1545, bits, ret);
-		goto result;
-	}
-
-	if (amount < DBGSDIO_DMA_MIN) {
-		for (left = amount; left != 0; ) {
-			n = left < chunk ? left : chunk;
-			copyBytes(dst, c->rx.data, n);
-			*c->rxControl = CTRL_RX_DATA;
-			left -= n;
-			dst += n;
-			if (!left)
+		if (amount < DBGSDIO_DMA_MIN) {
+			int failed = 0;
+			for (left = amount; left != 0; ) {
+				n = left < chunk ? left : chunk;
+				copyFromWindow(dst, c->rx.data, n);
+				*c->rxControl = CTRL_RX_DATA;
+				left -= n;
+				dst += n;
+				if (!left)
+					break;
+				ret = sceKernelWaitEventFlag(c->event, STATUS_ERROR | STATUS_RX_DATA,
+							      SCE_KERNEL_EVF_WAITMODE_OR |
+							      SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
+							      &bits, NULL);
+				if (ret < 0 || (bits & STATUS_ERROR)) {
+					SCE_PRINTF_WITH_INFO(0, 1589, "0x%x %d 0x%x 0x%x\n", DBGSDIO_ERROR, 1589,
+							     bits, ret);
+					failed = 1;
+					break;
+				}
+			}
+			if (failed)
 				break;
-			ret = sceKernelWaitEventFlag(c->event, STATUS_ERROR | STATUS_RX_DATA,
-						      SCE_KERNEL_EVF_WAITMODE_OR |
-						      SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
-						      &bits, NULL);
-			if (ret < 0 || (bits & STATUS_ERROR)) {
-				SCE_PRINTF_WITH_INFO(0, 1589, "0x%x %d 0x%x 0x%x\n", DBGSDIO_ERROR, 1589,
-						     bits, ret);
-				goto result;
-			}
-		}
-	} else {
-		virtual = sceKernelGetPhysicalMemoryType(dst) != PHYSICAL_MEMORY_TYPE_DIRECT;
-		if (virtual || ((SceUIntPtr)dst & (DBGSDIO_DMA_ALIGN - 1)) == 0) {
-			whole = amount & ~(DBGSDIO_DMA_ALIGN - 1);
-			rest = amount & (DBGSDIO_DMA_ALIGN - 1);
-			head = whole ? &chain : &tail;
-			if (whole) {
-				chain.src = (const void *)DBGSDIO_PADDR;
-				chain.dst = dst;
-				chain.len = whole | DMA_RX_LENGTH;
-				chain.cmd = DMA_RX_COMMAND;
-				chain.blockSize = DMA_RX_BLOCK;
-				chain.pNext = SCE_KERNEL_DMAC_CHAIN_END;
-				if (virtual) {
-					if (!isUncached(dst))
-						chain.cmd |= SCE_KERNEL_DMAC_CMD_COHERENT_DST;
-				} else {
-					sceKernelDcacheCleanRange(dst, whole);
+		} else {
+			virtual = sceKernelGetPhysicalMemoryType(dst) != PHYSICAL_MEMORY_TYPE_DIRECT;
+			if (virtual || ((SceUIntPtr)dst & (DBGSDIO_DMA_ALIGN - 1)) == 0) {
+				whole = amount & ~(DBGSDIO_DMA_ALIGN - 1);
+				rest = amount & (DBGSDIO_DMA_ALIGN - 1);
+				head = whole ? &chain : &tail;
+				if (whole) {
+					chain.src = (const void *)DBGSDIO_PADDR;
+					chain.dst = dst;
+					chain.len = whole | DMA_RX_LENGTH;
+					chain.cmd = DMA_RX_COMMAND;
+					chain.blockSize = DMA_RX_BLOCK;
+					chain.pNext = SCE_KERNEL_DMAC_CHAIN_END;
+					if (virtual) {
+						if (!isUncached(dst))
+							chain.cmd |= SCE_KERNEL_DMAC_CMD_COHERENT_DST;
+					} else {
+						sceKernelDcacheCleanRange(dst, whole);
+					}
 				}
-			}
-			if (!rest) {
-				chain.cmd |= DMA_COMMAND_LAST;
-			} else {
-				tail.src = (const void *)DBGSDIO_PADDR;
-				tail.dst = c->rxTail;
-				tail.len = DBGSDIO_DMA_ALIGN | DMA_RX_LENGTH;
-				tail.cmd = DMA_RX_COMMAND;
-				tail.blockSize = DMA_RX_BLOCK;
-				tail.pNext = SCE_KERNEL_DMAC_CHAIN_END;
-				if (virtual) {
-					if (!isUncached(c->rxTail))
-						tail.cmd |= SCE_KERNEL_DMAC_CMD_COHERENT_DST;
+				if (!rest) {
+					chain.cmd |= DMA_COMMAND_LAST;
 				} else {
-					sceKernelDcacheCleanRange(c->rxTail, DBGSDIO_DMA_ALIGN);
+					tail.src = (const void *)DBGSDIO_PADDR;
+					tail.dst = c->rxTail;
+					tail.len = DBGSDIO_DMA_ALIGN | DMA_RX_LENGTH;
+					tail.cmd = DMA_RX_COMMAND;
+					tail.blockSize = DMA_RX_BLOCK;
+					tail.pNext = SCE_KERNEL_DMAC_CHAIN_END;
+					if (virtual) {
+						if (!isUncached(c->rxTail))
+							tail.cmd |= SCE_KERNEL_DMAC_CMD_COHERENT_DST;
+					} else {
+						sceKernelDcacheCleanRange(c->rxTail, DBGSDIO_DMA_ALIGN);
+					}
+					tail.cmd |= DMA_COMMAND_LAST;
+					chain.pNext = &tail;
 				}
-				tail.cmd |= DMA_COMMAND_LAST;
-				chain.pNext = &tail;
-			}
-			ret = executeDma(c->owner->rxDma, head,
-					 virtual ? DMA_COHERENCY << SCE_KERNEL_DMAC_COHERENCY_MSK_DST_SHIFT : 0,
-					 SCE_KERNEL_DMA_OP_VIRTUAL_DST_ADDR);
-			if (ret >= 0) {
-				if (!virtual) {
-					if (whole)
-						sceKernelDcacheInvalidateRange(dst, whole);
+				ret = executeDma(c->owner->rxDma, head,
+						 virtual ? DMA_COHERENCY << SCE_KERNEL_DMAC_COHERENCY_MSK_DST_SHIFT : 0,
+						 SCE_KERNEL_DMA_OP_VIRTUAL_DST_ADDR);
+				if (ret >= 0) {
+					if (!virtual) {
+						if (whole)
+							sceKernelDcacheInvalidateRange(dst, whole);
+						if (rest)
+							sceKernelDcacheInvalidateRange(c->rxTail, DBGSDIO_DMA_ALIGN);
+					}
 					if (rest)
-						sceKernelDcacheInvalidateRange(c->rxTail, DBGSDIO_DMA_ALIGN);
+						memcpy(dst + whole, c->rxTail, rest);
 				}
-				if (rest)
-					memcpy(dst + whole, c->rxTail, rest);
 			}
 		}
-	}
 
-	if (size < amount) {
-		c->pending = c->buffer;
-		memcpy(out, c->buffer, size);
-		c->pending += size;
-		c->pendingSize = amount - size;
-		amount = size;
-	}
-	ret = amount;
-result:
+		if (size < amount) {
+			c->pending = c->buffer;
+			memcpy(out, c->buffer, size);
+			c->pending += size;
+			c->pendingSize = amount - size;
+			amount = size;
+		}
+		ret = amount;
+	} while (0);
+
 	if (ret >= 0)
 		ret += used;
-done:
 	sceKernelUnlockFastMutex(&s_sdio.mutex);
 	return ret;
 }
@@ -684,7 +725,8 @@ int sceDbgSdioWrite(SceUInt32 index, const void *buffer, SceSize size)
 		return ret;
 	if (size < DBGSDIO_DMA_MIN) {
 		ret = sendData(&s_sdio.channel[index], buffer, size);
-		goto done;
+		sceKernelUnlockFastMutex(&s_sdio.mutex);
+		return ret;
 	}
 
 	/* DMA goes one physically contiguous range at a time */
@@ -697,23 +739,24 @@ int sceDbgSdioWrite(SceUInt32 index, const void *buffer, SceSize size)
 	if (ret < 0) {
 		SCE_DBG_PRINTF(0, 1867, "%s.%d VARangeToPARange error:0x%x(%d)\n", __func__, 1867, ret, ret);
 		SCE_DBG_PRINTF(0, 1869, "%s. VARangeToPARange base:%p size:0x%x\n", __func__, buffer, size);
-		goto done;
+		sceKernelUnlockFastMutex(&s_sdio.mutex);
+		return ret;
 	}
 	SCE_DBG_ASSERT(vector.total <= vector.nDataInVector, 1874);
 	if (vector.nDataInVector < vector.total) {
 		SCE_PRINTF_WITH_INFO(0, 1878, "0x%x %d %d %d\n", DBGSDIO_ERROR_ARGUMENT, 1878,
 				     vector.nDataInVector, vector.total);
-		ret = DBGSDIO_ERROR_ARGUMENT;
-		goto done;
+		sceKernelUnlockFastMutex(&s_sdio.mutex);
+		return DBGSDIO_ERROR_ARGUMENT;
 	}
 	for (i = 0; i < vector.nDataInVector; i++) {
 		ret = sendData(&s_sdio.channel[index], buffer, ranges[i].size);
-		if (ret < 0)
-			goto done;
+		if (ret < 0) {
+			sceKernelUnlockFastMutex(&s_sdio.mutex);
+			return ret;
+		}
 		buffer = (const SceUInt8 *)buffer + ranges[i].size;
 	}
-	ret = size;
-done:
 	sceKernelUnlockFastMutex(&s_sdio.mutex);
-	return ret;
+	return size;
 }

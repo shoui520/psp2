@@ -50,13 +50,13 @@ static struct {
 } s_sdbgSdio;
 
 /* CIS tuples: MANFID 0xff55/0xaabb, FUNCE, FUNCID 0x0c, vendor tuple 0x80 */
-static const SceUInt8 s_cisFunc0[] = {
+static const SceUInt8 s_cisCommon[] = {
 	0x20, 0x04, 0x55, 0xff, 0xbb, 0xaa,
 	0x22, 0x04, 0x00, 0x00, 0x08, 0x32,
 	0xff, 0x01,
 };
 
-static const SceUInt8 s_cisFunc1[] = {
+static const SceUInt8 s_cisFunction[] = {
 	[0x00] = 0x20, 0x04, 0x55, 0xff, 0xbb, 0xaa,
 	[0x06] = 0x22, 0x2a, 0x01, 0x01,
 	[0x15] = 0x08, 0x00, 0x00, 0xfc,
@@ -100,8 +100,8 @@ static int SetupCis(void)
 	if (*valid == 1)
 		return 0;
 
-	CopyToShm(shm->cisFunc0, s_cisFunc0, sizeof(s_cisFunc0));
-	CopyToShm(shm->cisFunc1, s_cisFunc1, sizeof(s_cisFunc1));
+	CopyToShm(shm->cisCommon, s_cisCommon, sizeof(s_cisCommon));
+	CopyToShm(shm->cisFunction, s_cisFunction, sizeof(s_cisFunction));
 	*valid = 0;
 	*valid = 1;
 	return 0;

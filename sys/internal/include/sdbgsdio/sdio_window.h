@@ -90,9 +90,9 @@ typedef struct SdioPipe {
 /* one channel's registers */
 typedef struct SdioChannelRegisters {
 	SceUInt32 control;			/* CTRL_* */
-	SceUInt32 reserved0;
+	SceUInt32 unusedControl;
 	SceUInt32 status;			/* STATUS_*, write 1s to clear */
-	SceUInt32 reserved1;
+	SceUInt32 unusedStatus;
 } SdioChannelRegisters;
 
 /* a channel window: descriptor, reply, inline data */
@@ -103,14 +103,14 @@ typedef struct SdioWindow {
 } SdioWindow;
 
 typedef struct SdioSharedMemory {
-	SceUInt8 reserved0[0x40];
+	SceUInt8 headerGap[0x40];
 	SceUInt32 cisValid;			/* cleared on suspend */
-	SceUInt8 reserved1[0xbc];
+	SceUInt8 cisGap[0xbc];
 	SdioChannelRegisters channel[4];
 	SceUInt32 intrPending;			/* mailbox interrupt, bit n per channel */
-	SceUInt8 reserved2[0x2bc];
-	SceUInt8 cisFunc0[0x80];		/* CIS of SDIO function 0 ... */
-	SceUInt8 cisFunc1[0x380];		/* ... and 1 */
+	SceUInt8 intrGap[0x2bc];
+	SceUInt8 cisCommon[0x80];		/* CIS of SDIO function 0 ... */
+	SceUInt8 cisFunction[0x380];		/* ... and 1 */
 	SdioWindow rxWindow[4];			/* host to target */
 	SdioWindow txWindow[4];			/* target to host */
 } SdioSharedMemory;
@@ -119,7 +119,7 @@ _Static_assert(sizeof(SdioWindow) == WINDOW_SIZE, "SdioWindow size");
 _Static_assert(__builtin_offsetof(SdioSharedMemory, cisValid) == 0x40, "cisValid");
 _Static_assert(__builtin_offsetof(SdioSharedMemory, channel) == 0x100, "channel registers");
 _Static_assert(__builtin_offsetof(SdioSharedMemory, intrPending) == 0x140, "intrPending");
-_Static_assert(__builtin_offsetof(SdioSharedMemory, cisFunc0) == 0x400, "cisFunc0");
-_Static_assert(__builtin_offsetof(SdioSharedMemory, cisFunc1) == 0x480, "cisFunc1");
+_Static_assert(__builtin_offsetof(SdioSharedMemory, cisCommon) == 0x400, "cisCommon");
+_Static_assert(__builtin_offsetof(SdioSharedMemory, cisFunction) == 0x480, "cisFunction");
 _Static_assert(__builtin_offsetof(SdioSharedMemory, rxWindow) == SHM_RX_WINDOW(0), "rxWindow");
 _Static_assert(__builtin_offsetof(SdioSharedMemory, txWindow) == SHM_TX_WINDOW(0), "txWindow");
