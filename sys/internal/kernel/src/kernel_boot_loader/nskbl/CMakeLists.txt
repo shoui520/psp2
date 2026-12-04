@@ -168,6 +168,7 @@ psp2_image(slb2_nskbl ADDRESS 0x51000000 LINKER_SCRIPT nskbl.ld SOURCES
 	${nskbl_libunwind_source}
 	${libgcc_source}/unwind_pr.c
 )
+target_link_options(slb2_nskbl PRIVATE -Wl,--gc-sections -Wl,-Map=$<TARGET_FILE:slb2_nskbl>.map)
 set_source_files_properties(${intrmgr_source}/intrmgr_asm.S ${intrmgr_source}/intrmgr.c ${intrmgr_source}/intrmgr_data.c PROPERTIES COMPILE_DEFINITIONS INTRMGR_NSKBL)
 set_source_files_properties(${excpmgr_source}/excpmgr.c PROPERTIES COMPILE_DEFINITIONS EXCPMGR_NSKBL)
 # SceSysmem's flags (sysmem/sources.cmake): NULL tests after a dereference dropped,
@@ -231,6 +232,10 @@ set_source_files_properties(sfat.c PROPERTIES COMPILE_DEFINITIONS SYSMEM_NSKBL
 set_source_files_properties(${lowio_source}/lowio_state.c ${lowio_source}/pervasive.c
 	${lowio_source}/pervasive_clock.c PROPERTIES
 	COMPILE_DEFINITIONS "LOWIO_KBL;LOWIO_NSKBL")
+# The image's ResetSet takes a mask and its GateSet an enable flag: IPA-CP saw callers the
+# image no longer has, so Sony compiled them in sections and the link dropped them
+set_source_files_properties(${lowio_source}/pervasive.c PROPERTIES
+	COMPILE_OPTIONS "-ffunction-sections")
 # SceSblACMgr's flags (acmgr/CMakeLists.txt)
 set_source_files_properties(../../acmgr/acmgr.c PROPERTIES
 	COMPILE_DEFINITIONS ACMGR_NSKBL

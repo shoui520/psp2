@@ -292,7 +292,7 @@ static __attribute__((noinline)) int ResetDisableDevice(volatile uint32_t *reg)
 	return ResetSet(reg, 1, 0);
 }
 
-#if !LOWIO_KBL
+#if !LOWIO_KBL || LOWIO_NSKBL
 static __attribute__((noinline)) int ResetDisableMask(volatile uint32_t *reg,
 	uint32_t mask)
 {
@@ -305,7 +305,7 @@ static __attribute__((noinline)) int ResetEnableDevice(volatile uint32_t *reg)
 	return ResetSet(reg, 1, 1);
 }
 
-#if !LOWIO_KBL
+#if !LOWIO_KBL || LOWIO_NSKBL
 static __attribute__((noinline)) int ResetEnableMask(volatile uint32_t *reg,
 	uint32_t mask)
 {
@@ -504,7 +504,14 @@ int ScePervasiveForDriver_D3B59C33(int port)
 
 	return ResetDisableDevice(&csi[port]);
 }
+#endif
 
+/*
+ * NSKBL compiles these and the UART gate-off too, and its --gc-sections link
+ * drops them: its ResetSet still takes the mask and its GateSet the enable
+ * flag, so IPA-CP saw callers that pass them.
+ */
+#if !LOWIO_KBL || LOWIO_NSKBL
 int scePervasiveIftuDsiResetEnable(int port, unsigned int mask)
 {
 	volatile uint32_t *dsi = RESET_REGS->dsi;
@@ -518,7 +525,9 @@ int scePervasiveIftuDsiResetDisable(int port, unsigned int mask)
 
 	return ResetDisableMask(&dsi[port], mask);
 }
+#endif
 
+#if !LOWIO_KBL
 int ScePervasiveForDriver_B68254AD(void)
 {
 	return ResetEnableDevice(&RESET_REGS->iftu);
@@ -840,12 +849,10 @@ static __attribute__((noinline)) int GateEnableDevice(volatile uint32_t *reg)
 	return GateSet(reg, 1, 1);
 }
 
-#if !LOWIO_NSKBL
 static __attribute__((noinline)) int GateDisableDevice(volatile uint32_t *reg)
 {
 	return GateSet(reg, 1, 0);
 }
-#endif
 
 #if !LOWIO_KBL
 int ScePervasiveForDriver_39E51AE2(unsigned int mask)
@@ -1201,7 +1208,7 @@ int DebugDeviceGateEnable(void)
 }
 #endif
 
-#if !LOWIO_KBL
+#if !LOWIO_KBL || LOWIO_NSKBL
 int ScePervasiveForDriver_18DD8043(int port)
 {
 	volatile uint32_t *uart = GATE_REGS->uart;
