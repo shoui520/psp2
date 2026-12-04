@@ -100,37 +100,39 @@ int SetupController::LoadIcon(const TrophySetupTitleInfo *info)
 	SceInt32 handle = -1;
 	SceSize size;
 	graph::Surface::LoadOption option;
-	SceUInt8 *buffer;
+	SceUInt8 *buffer = NULL;
 	Plugin *plugin;
 	int ret;
 
 	ret = SceNpTrophy_C80794CF(&handle, info, 0);
-	if (ret >= 0) {
-		buffer = new SceUInt8[TROPHY_SETUP_ICON_BUFFER_SIZE];
-		if (buffer == NULL) {
-			ret = TROPHY_SETUP_PLUGIN_ERROR_NO_MEMORY;
-		} else {
-			ret = SceNpTrophy_2EE76D88(m_session, m_title, handle, buffer,
-						   TROPHY_SETUP_ICON_BUFFER_SIZE, &size);
-			if (ret >= 0) {
-				plugin = Plugin::Find(TROPHY_SETUP_PLUGIN_NAME);
-				if (plugin == NULL) {
-					ret = TROPHY_SETUP_PLUGIN_ERROR_INTERNAL;
-				} else {
-					option.scale.w = TROPHY_SETUP_ICON_WIDTH;
-					option.scale.h = TROPHY_SETUP_ICON_HEIGHT;
-					m_icon = graph::Surface::Load(plugin->m_surface_pool, buffer, size, &option);
-					ret = option.error;
-					if (ret >= 0)
-						ret = 0;
-					else
-						m_icon = NULL;
-				}
-			}
-		}
-		if (buffer != NULL)
-			delete[] buffer;
+	if (ret < 0)
+		goto cleanup_handle;
+	buffer = new SceUInt8[TROPHY_SETUP_ICON_BUFFER_SIZE];
+	if (buffer == NULL) {
+		ret = TROPHY_SETUP_PLUGIN_ERROR_NO_MEMORY;
+		goto cleanup;
 	}
+	ret = SceNpTrophy_2EE76D88(m_session, m_title, handle, buffer,
+				   TROPHY_SETUP_ICON_BUFFER_SIZE, &size);
+	if (ret < 0)
+		goto cleanup;
+	plugin = Plugin::Find(TROPHY_SETUP_PLUGIN_NAME);
+	if (plugin == NULL) {
+		ret = TROPHY_SETUP_PLUGIN_ERROR_INTERNAL;
+		goto cleanup;
+	}
+	option.scale = image::ImageExtent(TROPHY_SETUP_ICON_WIDTH,
+					  TROPHY_SETUP_ICON_HEIGHT);
+	m_icon = graph::Surface::Load(plugin->m_surface_pool, buffer, size, &option);
+	ret = option.error;
+	if (ret < 0)
+		m_icon = NULL;
+	else
+		ret = 0;
+cleanup:
+	if (buffer != NULL)
+		delete[] buffer;
+cleanup_handle:
 	if (handle != -1)
 		SceNpTrophy_10371F25(handle);
 	return ret;

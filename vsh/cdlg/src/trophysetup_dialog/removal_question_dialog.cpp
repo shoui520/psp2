@@ -77,21 +77,23 @@ void SetRemovalQuestionContents(Plugin *plugin, ui::Widget *contents, ui::Widget
 		((ui::Text *)text)->SetLayoutAttribute(graph::TextLayoutAttribute_AlignX, 0);
 	ret = plugin->TemplateOpen(contents, IDParam(s_empty_name, TROPHY_SETUP_TEMPLATE_TITLE),
 				   Plugin::TemplateOpenParam());
-	if (ret < 0)
+	if (ret >= 0) {
+		widget = contents->FindChild(IDParam(s_empty_name, TROPHY_SETUP_TITLE_ICON), 0);
+		if (widget != NULL)
+			widget->SetTexture(icon);
+		widget = contents->FindChild(IDParam(s_empty_name, TROPHY_SETUP_TITLE_NAME), 0);
+		if (widget != NULL)
+			widget->SetString(title);
+	} else {
 		return;
-	widget = contents->FindChild(IDParam(s_empty_name, TROPHY_SETUP_TITLE_ICON), 0);
-	if (widget != NULL)
-		widget->SetTexture(icon);
-	widget = contents->FindChild(IDParam(s_empty_name, TROPHY_SETUP_TITLE_NAME), 0);
-	if (widget != NULL)
-		widget->SetString(title);
+	}
 	ret = plugin->TemplateOpen(contents, IDParam(s_empty_name, TROPHY_SETUP_TEMPLATE_NOTE),
 				   Plugin::TemplateOpenParam());
-	if (ret < 0)
-		return;
-	widget = contents->FindChild(IDParam(s_empty_name, TROPHY_SETUP_NOTE_TEXT), 0);
-	if (widget != NULL)
-		widget->SetString(wstring(plugin->GetString(IDParam(s_empty_name, TROPHY_SETUP_MSG_REMOVAL_NOTE))));
+	if (ret >= 0) {
+		widget = contents->FindChild(IDParam(s_empty_name, TROPHY_SETUP_NOTE_TEXT), 0);
+		if (widget != NULL)
+			widget->SetString(wstring(plugin->GetString(IDParam(s_empty_name, TROPHY_SETUP_MSG_REMOVAL_NOTE))));
+	}
 }
 
 int OpenRemovalQuestionDialogWithIcon(const wstring &title, intrusive_ptr<graph::Surface> &icon,

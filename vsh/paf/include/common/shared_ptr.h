@@ -29,6 +29,40 @@ template<class T>
 class SharedPtr {
 public:
 	struct RefCounter {
+		int32_t inc_counter()
+		{
+			return PAF_SHARED_ATOMIC_INC32(&m_counter);
+		}
+
+		int32_t dec_counter()
+		{
+#ifdef PAF_BUILD_2014
+			return sceAtomicDecrement32Relaxed(&m_counter);
+#else
+			sceAtomicMemoryBarrier();
+			int32_t ret = sceAtomicDecrement32Relaxed(&m_counter);
+			sceAtomicMemoryBarrier();
+			return ret;
+#endif
+		}
+
+		int32_t inc_weak_counter()
+		{
+			return PAF_SHARED_ATOMIC_INC32(&m_weak_counter);
+		}
+
+		int32_t dec_weak_counter()
+		{
+#ifdef PAF_BUILD_2014
+			return sceAtomicDecrement32Relaxed(&m_weak_counter);
+#else
+			sceAtomicMemoryBarrier();
+			int32_t ret = sceAtomicDecrement32Relaxed(&m_weak_counter);
+			sceAtomicMemoryBarrier();
+			return ret;
+#endif
+		}
+
 		T *m_ptr;
 		int32_t m_counter;
 		int32_t m_weak_counter;
@@ -46,23 +80,9 @@ public:
 	/* Takes ownership of ptr, deleted as the class it was made as (Sony's build has a deleter
 	   for each); on no memory for the counter block it holds nothing. */
 	template<class U>
-	explicit SharedPtr(U *ptr) : m_ptr(ptr)
+	explicit SharedPtr(U *ptr)
 	{
-		if (ptr != NULL) {
-			m_ref_counter = (RefCounter *)operator new(sizeof(RefCounter));
-			if (m_ref_counter != NULL) {
-				m_ref_counter->m_ptr = ptr;
-				m_ref_counter->m_counter = 1;
-				m_ref_counter->m_weak_counter = 1;
-				m_ref_counter->m_deleter =
-					(void (*)(T *))&SharedPtr<U>::DefaultDeleter;
-			} else {
-				m_ptr = NULL;
-				m_ref_counter = NULL;
-			}
-		} else {
-			m_ref_counter = NULL;
-		}
+		init(ptr, (void (*)(T *))&SharedPtr<U>::DefaultDeleter);
 	}
 
 #ifdef PAF_BUILD_2014
@@ -201,12 +221,30 @@ public:
 	RefCounter *m_ref_counter;
 
 private:
+	void init(T *ptr, void (*deleter)(T *))
+	{
+		m_ptr = ptr;
+		if (m_ptr == NULL) {
+			m_ref_counter = NULL;
+		} else {
+			m_ref_counter = (RefCounter *)operator new(sizeof(RefCounter));
+			if (m_ref_counter != NULL) {
+				m_ref_counter->m_ptr = ptr;
+				m_ref_counter->m_counter = 1;
+				m_ref_counter->m_deleter = deleter;
+				m_ref_counter->m_weak_counter = 1;
+			} else {
+				m_ptr = NULL;
+				m_ref_counter = NULL;
+			}
+		}
+	}
+
 	void Release()
 	{
-		if (m_ptr != NULL &&
-		    PAF_SHARED_ATOMIC_DEC32(&m_ref_counter->m_counter) == 1) {
+		if (m_ptr != NULL && m_ref_counter->dec_counter() == 1) {
 			m_ref_counter->m_deleter(m_ptr);
-			if (PAF_SHARED_ATOMIC_DEC32(&m_ref_counter->m_weak_counter) == 1)
+			if (m_ref_counter->dec_weak_counter() == 1)
 				delete m_ref_counter;
 		}
 	}

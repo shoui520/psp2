@@ -2114,12 +2114,10 @@ int NpDrmIsLooseAccountBind(void)
 int NpDrmFormatRifName(char *name, SceSize size, SceUInt64 accountId,
 	SceUInt64 kind)
 {
-	SceUInt64 rif[2];
+	SceUInt64 rif[2] = { kind, accountId };
 
 	if (!name)
 		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
-	rif[0] = kind;
-	rif[1] = accountId;
 	NpDrmAesEncryptBlocks((unsigned char *)rif, sizeof(rif),
 		gNpDrmRifNameKey, NULL);
 	snprintf(name, size, "%016llx%016llx.rif",

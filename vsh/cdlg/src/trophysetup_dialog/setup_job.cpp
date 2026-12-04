@@ -45,12 +45,12 @@ int StartTrophySetupJob(job::JobQueue *queue, TrophyJobFinishedFunction finished
 	common::SharedPtr<job::JobItem> item(new TrophySetupJob(finished, controller));
 	int ret;
 
-	if (item.get() != NULL) {
+	if (item.get() == NULL) {
+		ret = TROPHY_SETUP_PLUGIN_ERROR_INTERNAL;
+	} else {
 		ret = queue->Enqueue(item);
 		if (ret >= 0)
 			return 0;
-	} else {
-		ret = TROPHY_SETUP_PLUGIN_ERROR_INTERNAL;
 	}
 	return ret;
 }
