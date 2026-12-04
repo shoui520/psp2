@@ -342,8 +342,28 @@ set_source_files_properties(
 	../../../../../toolchains/libgcc/udiv64.c
 	PROPERTIES COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;IN_LIBGCC2"
 	COMPILE_OPTIONS "-fno-stack-protector;-fbuilding-libgcc")
-# Sony linked with psp2ld --strip-unused, which drops the functions nothing references
-# (OpenSSL's BIO_find_type, BIO_get_retry_BIO, BIO_ptr_ctrl, BIO_puts and the BIO ex_data
-# accessors): a section per SNC function, and --gc-sections
-target_compile_definitions(vs0_sys_external_libssl PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(vs0_sys_external_libssl PRIVATE -Wl,--gc-sections)
+# Only strip unreferenced functions from bio_lib.c (7 unused OpenSSL BIO helpers)
+# and the SDK hash/AES objects (sceSha256Digest), keeping all 1,686 Sony functions.
+set_source_files_properties(
+	bio/bio_lib.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
+target_link_options(vs0_sys_external_libssl PRIVATE
+	-Wl,--gc-sections
+	-Wl,--undefined=BIO_dup_chain
+	-Wl,--undefined=BIO_set
+	-Wl,--undefined=sslGetBioExDataMethods
+	-Wl,--undefined=sslSetBioExDataMethods
+	-Wl,--undefined=BIO_dump
+	-Wl,--undefined=lh_new
+	-Wl,--undefined=ssl23_read
+	-Wl,--undefined=ssl23_read_bytes
+	-Wl,--undefined=SSLv23_server_method
+	-Wl,--undefined=SSLv3_server_method
+	-Wl,--undefined=SSL_state_string
+	-Wl,--undefined=TLSv1_server_method
+	-Wl,--undefined=sceSha224BlockUpdate
+	-Wl,--undefined=sceSha224Digest
+	-Wl,--undefined=sceSha384BlockUpdate
+	-Wl,--undefined=sceSha384Digest
+	-Wl,--undefined=sceSha512Digest
+)
