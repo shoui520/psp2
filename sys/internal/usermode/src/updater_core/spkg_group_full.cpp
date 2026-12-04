@@ -112,245 +112,146 @@ void SpkgGroupFull::SetDiffManifestSpkg(const SpkgEntry *entry)
 	(void)entry;
 }
 
+#define SPKG_UPDATE_RESULT_CASE(pkgType, base) \
+	case (pkgType): \
+		switch (error) { \
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: \
+			return (int)((base) + 5); \
+		case SCE_SBL_US_ERROR_MISMATCH: \
+			return (int)((base) + 6); \
+		case SCE_SBL_US_ERROR_UP_TO_DATE: \
+			return (int)((base) + 7); \
+		case SCE_SBL_US_ERROR_BAD_VERSION: \
+			return SCE_SBL_US_ERROR_BAD_VERSION; \
+		case SCE_SBL_US_ERROR_IO: \
+			return (int)((base) + 9); \
+		case SCE_SBL_US_ERROR_TRY_AGAIN: \
+			return (int)((base) + 10); \
+		case SCE_SBL_US_ERROR_NO_MEMORY: \
+			return (int)((base) + 11); \
+		case SCE_SBL_US_ERROR_NOT_FOUND: \
+			return (int)((base) + 12); \
+		case SCE_SBL_US_ERROR_BAD_MAGIC: \
+			return (int)((base) + 13); \
+		case SCE_SBL_US_ERROR_PLATFORM: \
+			return SCE_SBL_US_ERROR_PLATFORM; \
+		default: \
+			return error; \
+		}
+
 int SpkgGroupFull::convertErrorCodeUpdateResult(int packageType, int error)
 {
-	int base;
-
 	switch (packageType) {
-	case 1:
-		base = 0x80180300;
-		break;
-	case 8:
-		base = 0x80180310;
-		break;
-	case 9:
-		base = 0x80180320;
-		break;
-	case 10:
-		base = 0x80180330;
-		break;
-	case 11:
-		base = 0x80180340;
-		break;
-	case 12:
-		base = 0x80180350;
-		break;
-	case 13:
-		base = 0x80180360;
-		break;
-	case 14:
-		base = 0x80180370;
-		break;
-	case 15:
-		base = 0x80180380;
-		break;
-	case 16:
-		base = 0x80180390;
-		break;
-	case 17:
-		base = 0x801803a0;
-		break;
-	case 18:
-		base = 0x801803b0;
-		break;
-	case 19:
-		base = 0x801803c0;
-		break;
-	case 20:
-		base = 0x801803d0;
-		break;
-	case 23:
-		base = 0x80180620;
-		break;
-	case 24:
-		base = 0x801807a0;
-		break;
-	case 25:
-		base = 0x80180820;
-		break;
+	SPKG_UPDATE_RESULT_CASE(1,  0x80180300)
+	SPKG_UPDATE_RESULT_CASE(8,  0x80180310)
+	SPKG_UPDATE_RESULT_CASE(9,  0x80180320)
+	SPKG_UPDATE_RESULT_CASE(10, 0x80180330)
+	SPKG_UPDATE_RESULT_CASE(11, 0x80180340)
+	SPKG_UPDATE_RESULT_CASE(12, 0x80180350)
+	SPKG_UPDATE_RESULT_CASE(13, 0x80180360)
+	SPKG_UPDATE_RESULT_CASE(14, 0x80180370)
+	SPKG_UPDATE_RESULT_CASE(15, 0x80180380)
+	SPKG_UPDATE_RESULT_CASE(16, 0x80180390)
+	SPKG_UPDATE_RESULT_CASE(17, 0x801803a0)
+	SPKG_UPDATE_RESULT_CASE(18, 0x801803b0)
+	SPKG_UPDATE_RESULT_CASE(19, 0x801803c0)
+	SPKG_UPDATE_RESULT_CASE(20, 0x801803d0)
+	SPKG_UPDATE_RESULT_CASE(23, 0x80180620)
+	SPKG_UPDATE_RESULT_CASE(24, 0x801807a0)
+	SPKG_UPDATE_RESULT_CASE(25, 0x80180820)
 	default:
 		return 0;
 	}
-
-	switch (error) {
-	case SCE_SBL_US_ERROR_INVALID_ARGUMENT:
-		return base + 5;
-	case SCE_SBL_US_ERROR_MISMATCH:
-		return base + 6;
-	case SCE_SBL_US_ERROR_UP_TO_DATE:
-		return base + 7;
-	case SCE_SBL_US_ERROR_BAD_VERSION:
-		return SCE_SBL_US_ERROR_BAD_VERSION;
-	case SCE_SBL_US_ERROR_IO:
-		return base + 9;
-	case SCE_SBL_US_ERROR_TRY_AGAIN:
-		return base + 10;
-	case SCE_SBL_US_ERROR_NO_MEMORY:
-		return base + 11;
-	case SCE_SBL_US_ERROR_NOT_FOUND:
-		return base + 12;
-	case SCE_SBL_US_ERROR_BAD_MAGIC:
-		return base + 13;
-	case SCE_SBL_US_ERROR_PLATFORM:
-		return SCE_SBL_US_ERROR_PLATFORM;
-	default:
-		return error;
-	}
 }
+#undef SPKG_UPDATE_RESULT_CASE
+
+#define SPKG_UPDATE_STATUS_CASE(pkgType, base) \
+	case (pkgType): \
+		switch (error) { \
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: \
+			return (int)((base) + 1); \
+		case SCE_SBL_US_ERROR_NOT_FOUND: \
+			return (int)((base) + 2); \
+		case SCE_SBL_US_ERROR_NO_MEMORY: \
+			return (int)((base) + 3); \
+		default: \
+			return error; \
+		}
 
 int SpkgGroupFull::convertErrorCodeUpdateStatus(int packageType, int error)
 {
-	int base;
-
 	switch (packageType) {
-	case 1:
-		base = 0x80180300;
-		break;
-	case 8:
-		base = 0x80180310;
-		break;
-	case 9:
-		base = 0x80180320;
-		break;
-	case 10:
-		base = 0x80180330;
-		break;
-	case 11:
-		base = 0x80180340;
-		break;
-	case 12:
-		base = 0x80180350;
-		break;
-	case 13:
-		base = 0x80180360;
-		break;
-	case 14:
-		base = 0x80180370;
-		break;
-	case 15:
-		base = 0x80180380;
-		break;
-	case 16:
-		base = 0x80180390;
-		break;
-	case 17:
-		base = 0x801803a0;
-		break;
-	case 18:
-		base = 0x801803b0;
-		break;
-	case 19:
-		base = 0x801803c0;
-		break;
-	case 20:
-		base = 0x801803d0;
-		break;
-	case 23:
-		base = 0x80180620;
-		break;
-	case 24:
-		base = 0x801807a0;
-		break;
-	case 25:
-		base = 0x80180820;
-		break;
+	SPKG_UPDATE_STATUS_CASE(1,  0x80180300)
+	SPKG_UPDATE_STATUS_CASE(8,  0x80180310)
+	SPKG_UPDATE_STATUS_CASE(9,  0x80180320)
+	SPKG_UPDATE_STATUS_CASE(10, 0x80180330)
+	SPKG_UPDATE_STATUS_CASE(11, 0x80180340)
+	SPKG_UPDATE_STATUS_CASE(12, 0x80180350)
+	SPKG_UPDATE_STATUS_CASE(13, 0x80180360)
+	SPKG_UPDATE_STATUS_CASE(14, 0x80180370)
+	SPKG_UPDATE_STATUS_CASE(15, 0x80180380)
+	SPKG_UPDATE_STATUS_CASE(16, 0x80180390)
+	SPKG_UPDATE_STATUS_CASE(17, 0x801803a0)
+	SPKG_UPDATE_STATUS_CASE(18, 0x801803b0)
+	SPKG_UPDATE_STATUS_CASE(19, 0x801803c0)
+	SPKG_UPDATE_STATUS_CASE(20, 0x801803d0)
+	SPKG_UPDATE_STATUS_CASE(23, 0x80180620)
+	SPKG_UPDATE_STATUS_CASE(24, 0x801807a0)
+	SPKG_UPDATE_STATUS_CASE(25, 0x80180820)
 	default:
 		return 0;
 	}
-
-	switch (error) {
-	case SCE_SBL_US_ERROR_INVALID_ARGUMENT:
-		return base + 1;
-	case SCE_SBL_US_ERROR_NOT_FOUND:
-		return base + 2;
-	case SCE_SBL_US_ERROR_NO_MEMORY:
-		return base + 3;
-	default:
-		return error;
-	}
 }
+#undef SPKG_UPDATE_STATUS_CASE
+
+#define SPKG_UPDATE_REQUEST_CASE(pkgType, base) \
+	case (pkgType): \
+		switch (error) { \
+		case SCE_SBL_US_ERROR_NOT_PERMITTED: \
+			return (int)((base) + 1); \
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: \
+			return (int)((base) + 2); \
+		case SCE_SBL_US_ERROR_INVALID_OP: \
+			return (int)((base) + 3); \
+		case SCE_SBL_US_ERROR_IO: \
+			return (int)((base) + 4); \
+		case SCE_SBL_US_ERROR_TRY_AGAIN: \
+			return (int)((base) + 5); \
+		case SCE_SBL_US_ERROR_NO_MEMORY: \
+			return (int)((base) + 6); \
+		case SCE_SBL_US_ERROR_BAD_MAGIC: \
+			return (int)((base) + 7); \
+		case SCE_SBL_US_ERROR_NOT_FOUND: \
+			return (int)((base) + 8); \
+		default: \
+			return error; \
+		}
 
 int SpkgGroupFull::convertErrorCodeUpdateRequest(int packageType, int error)
 {
-	int base;
-
 	switch (packageType) {
-	case 1:
-		base = 0x80180130;
-		break;
-	case 8:
-		base = 0x80180140;
-		break;
-	case 9:
-		base = 0x80180150;
-		break;
-	case 10:
-		base = 0x80180160;
-		break;
-	case 11:
-		base = 0x80180170;
-		break;
-	case 12:
-		base = 0x80180180;
-		break;
-	case 13:
-		base = 0x80180190;
-		break;
-	case 14:
-		base = 0x801801a0;
-		break;
-	case 15:
-		base = 0x801801b0;
-		break;
-	case 16:
-		base = 0x801801c0;
-		break;
-	case 17:
-		base = 0x801801d0;
-		break;
-	case 18:
-		base = 0x801801e0;
-		break;
-	case 19:
-		base = 0x801801f0;
-		break;
-	case 20:
-		base = 0x80180200;
-		break;
-	case 23:
-		base = 0x80180600;
-		break;
-	case 24:
-		base = 0x80180780;
-		break;
-	case 25:
-		base = 0x80180800;
-		break;
+	SPKG_UPDATE_REQUEST_CASE(1,  0x80180130)
+	SPKG_UPDATE_REQUEST_CASE(8,  0x80180140)
+	SPKG_UPDATE_REQUEST_CASE(9,  0x80180150)
+	SPKG_UPDATE_REQUEST_CASE(10, 0x80180160)
+	SPKG_UPDATE_REQUEST_CASE(11, 0x80180170)
+	SPKG_UPDATE_REQUEST_CASE(12, 0x80180180)
+	SPKG_UPDATE_REQUEST_CASE(13, 0x80180190)
+	SPKG_UPDATE_REQUEST_CASE(14, 0x801801a0)
+	SPKG_UPDATE_REQUEST_CASE(15, 0x801801b0)
+	SPKG_UPDATE_REQUEST_CASE(16, 0x801801c0)
+	SPKG_UPDATE_REQUEST_CASE(17, 0x801801d0)
+	SPKG_UPDATE_REQUEST_CASE(18, 0x801801e0)
+	SPKG_UPDATE_REQUEST_CASE(19, 0x801801f0)
+	SPKG_UPDATE_REQUEST_CASE(20, 0x80180200)
+	SPKG_UPDATE_REQUEST_CASE(23, 0x80180600)
+	SPKG_UPDATE_REQUEST_CASE(24, 0x80180780)
+	SPKG_UPDATE_REQUEST_CASE(25, 0x80180800)
 	default:
 		return 0;
 	}
-
-	switch (error) {
-	case SCE_SBL_US_ERROR_NOT_PERMITTED:
-		return base + 1;
-	case SCE_SBL_US_ERROR_INVALID_ARGUMENT:
-		return base + 2;
-	case SCE_SBL_US_ERROR_INVALID_OP:
-		return base + 3;
-	case SCE_SBL_US_ERROR_IO:
-		return base + 4;
-	case SCE_SBL_US_ERROR_TRY_AGAIN:
-		return base + 5;
-	case SCE_SBL_US_ERROR_NO_MEMORY:
-		return base + 6;
-	case SCE_SBL_US_ERROR_BAD_MAGIC:
-		return base + 7;
-	case SCE_SBL_US_ERROR_NOT_FOUND:
-		return base + 8;
-	default:
-		return error;
-	}
 }
+#undef SPKG_UPDATE_REQUEST_CASE
 
 int SpkgGroupFull::UpdateSpkg(SpkgOperationElement *element)
 {

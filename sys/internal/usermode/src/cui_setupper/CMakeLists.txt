@@ -69,13 +69,63 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf"
 	"${PSP2_SRC}/vsh/paf/src")
-target_compile_definitions(${PSP2_TARGET} PRIVATE PAF_STATIC_BUILD PSP2_STRIP_UNUSED)
+target_compile_definitions(${PSP2_TARGET} PRIVATE PAF_STATIC_BUILD)
+set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+	${PSP2_SRC}/vsh/paf/src/std/ctype.c
+	${PSP2_SRC}/vsh/paf/src/std/memory.c
+	${PSP2_SRC}/vsh/paf/src/std/stdlib.c
+	${PSP2_SRC}/vsh/paf/src/std/string.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
 # Sony's 0.996 SNC emitted no stack protector (cui_setupper imports no __stack_chk_guard or
 # __stack_chk_fail); SNC 3.57 always guards frames with locals, so bind its guard word to a
 # read-only word and its failure handler to __cxa_pure_virtual (which executes bkpt #0).
 # Also export crt0's __sce_process_param as NID 0 variable sceProcessParam (0x70FBA1E7).
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--gc-sections
+	-Wl,--undefined=_start
+	-Wl,--undefined=module_start
+	-Wl,--undefined=sce_paf_tolower
+	-Wl,--undefined=sce_paf_toupper
+	-Wl,--undefined=sce_paf_memset32
+	-Wl,--undefined=__i64_shift_right_1bit
+	-Wl,--undefined=__aeabi_unwind_cpp_pr2
+	-Wl,--undefined=sce_paf_bcmp
+	-Wl,--undefined=sce_paf_bcopy
+	-Wl,--undefined=sce_paf_bzero
+	-Wl,--undefined=sce_paf_memmove
+	-Wl,--undefined=_ZN24ParallelOperationElement7OperateEv
+	-Wl,--undefined=_ZN24ParallelOperationElementD0Ev
+	-Wl,--undefined=_ZN24ParallelOperationElementD1Ev
+	-Wl,--undefined=sce_paf_fopen
+	-Wl,--undefined=_fflush_readbuff
+	-Wl,--undefined=sce_paf_atob
+	-Wl,--undefined=sce_paf_strtol
+	-Wl,--undefined=sce_paf_strtoll
+	-Wl,--undefined=sce_paf_strtoul
+	-Wl,--undefined=sce_paf_strtoull
+	-Wl,--undefined=sce_paf_vprintf_dummy
+	-Wl,--undefined=sce_paf_wprintf_dummy
+	-Wl,--undefined=memset
+	-Wl,--undefined=sce_paf_index
+	-Wl,--undefined=sce_paf_private_strtok
+	-Wl,--undefined=sce_paf_rindex
+	-Wl,--undefined=sce_paf_strcasecmp
+	-Wl,--undefined=sce_paf_strcat
+	-Wl,--undefined=sce_paf_strchr
+	-Wl,--undefined=sce_paf_strcmp
+	-Wl,--undefined=sce_paf_strcpy
+	-Wl,--undefined=sce_paf_strcspn
+	-Wl,--undefined=sce_paf_strlcat
+	-Wl,--undefined=sce_paf_strlcpy
+	-Wl,--undefined=sce_paf_strncasecmp
+	-Wl,--undefined=sce_paf_strncat
+	-Wl,--undefined=sce_paf_strncmp
+	-Wl,--undefined=sce_paf_strpbrk
+	-Wl,--undefined=sce_paf_strrchr
+	-Wl,--undefined=sce_paf_strspn
+	-Wl,--undefined=sce_paf_strtok
+	-Wl,--undefined=sce_paf_strtok_r
 	-Wl,--defsym=sceProcessParam=__sce_process_param
 	-Wl,--defsym=__stack_chk_guard=__sce_process_param
 	-Wl,--defsym=__stack_chk_fail=__cxa_pure_virtual)
@@ -102,7 +152,7 @@ set_source_files_properties(
 # 0.996 libsnc masks 64-bit shift counts with 0x3f rather than returning 0 for > 63
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	PROPERTIES COMPILE_DEFINITIONS LIBSNC_0996)
+	PROPERTIES COMPILE_DEFINITIONS "LIBSNC_0996;PSP2_STRIP_UNUSED")
 # libsnc unwind personality routines call through ip
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c

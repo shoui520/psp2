@@ -474,280 +474,155 @@ int SpkgGroup::WaitStatus(int nodeType, SceUInt32 requestId, int *statusResult)
 	return 0;
 }
 
+#define SPKG_INSPECT_RESULT_CASE(pkgType, base, mismatchCode) \
+	case (pkgType): \
+		switch (error) { \
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: \
+			return (int)((base) + 5); \
+		case SCE_SBL_US_ERROR_MISMATCH: \
+			return (int)(mismatchCode); \
+		case SCE_SBL_US_ERROR_UP_TO_DATE: \
+			return error; \
+		case SCE_SBL_US_ERROR_BAD_VERSION: \
+			return error; \
+		case SCE_SBL_US_ERROR_IO: \
+			return (int)((base) + 9); \
+		case SCE_SBL_US_ERROR_TRY_AGAIN: \
+			return (int)((base) + 10); \
+		case SCE_SBL_US_ERROR_NO_MEMORY: \
+			return (int)((base) + 11); \
+		case SCE_SBL_US_ERROR_NOT_FOUND: \
+			return error; \
+		case SCE_SBL_US_ERROR_BAD_MAGIC: \
+			return (int)((base) + 13); \
+		case SCE_SBL_US_ERROR_PLATFORM: \
+			return error; \
+		default: \
+			return error; \
+		}
+
 int SpkgGroup::ConvertErrorCodeInspectResult(int packageType, int error)
 {
-	int base;
-
 	switch (packageType) {
-	case 1:
-		base = 0x801803f0;
-		break;
-	case 4:
-		base = 0x801806a0;
-		break;
-	case 8:
-		base = 0x80180400;
-		break;
-	case 9:
-		base = 0x80180410;
-		break;
-	case 10:
-		base = 0x80180420;
-		break;
-	case 11:
-		base = 0x80180430;
-		break;
-	case 12:
-		base = 0x80180440;
-		break;
-	case 13:
-		base = 0x80180450;
-		break;
-	case 14:
-		base = 0x80180460;
-		break;
-	case 15:
-		base = 0x80180470;
-		break;
-	case 16:
-		base = 0x80180480;
-		break;
-	case 17:
-		base = 0x80180490;
-		break;
-	case 18:
-		base = 0x801804a0;
-		break;
-	case 19:
-		base = 0x801804b0;
-		break;
-	case 20:
-		base = 0x801804c0;
-		break;
-	case 21:
-		base = 0x80180660;
-		break;
-	case 22:
-		base = 0x80180680;
-		break;
-	case 23:
-		base = 0x80180630;
-		break;
-	case 24:
-		base = 0x801807b0;
-		break;
-	case 25:
-		base = 0x80180830;
-		break;
+	SPKG_INSPECT_RESULT_CASE(1,  0x801803f0, 0x801803f6)
+	SPKG_INSPECT_RESULT_CASE(4,  0x801806a0, 0x801806a6)
+	/* Sony's original binary has a typo in case 8: 0x8025bfa6 (-2145009754)
+	   instead of 0x80180406 (-2145909754) */
+	SPKG_INSPECT_RESULT_CASE(8,  0x80180400, 0x8025bfa6)
+	SPKG_INSPECT_RESULT_CASE(9,  0x80180410, 0x80180416)
+	SPKG_INSPECT_RESULT_CASE(10, 0x80180420, 0x80180426)
+	SPKG_INSPECT_RESULT_CASE(11, 0x80180430, 0x80180436)
+	SPKG_INSPECT_RESULT_CASE(12, 0x80180440, 0x80180446)
+	SPKG_INSPECT_RESULT_CASE(13, 0x80180450, 0x80180456)
+	SPKG_INSPECT_RESULT_CASE(14, 0x80180460, 0x80180466)
+	SPKG_INSPECT_RESULT_CASE(15, 0x80180470, 0x80180476)
+	SPKG_INSPECT_RESULT_CASE(16, 0x80180480, 0x80180486)
+	SPKG_INSPECT_RESULT_CASE(17, 0x80180490, 0x80180496)
+	SPKG_INSPECT_RESULT_CASE(18, 0x801804a0, 0x801804a6)
+	SPKG_INSPECT_RESULT_CASE(19, 0x801804b0, 0x801804b6)
+	SPKG_INSPECT_RESULT_CASE(20, 0x801804c0, 0x801804c6)
+	SPKG_INSPECT_RESULT_CASE(21, 0x80180660, 0x80180666)
+	SPKG_INSPECT_RESULT_CASE(22, 0x80180680, 0x80180686)
+	SPKG_INSPECT_RESULT_CASE(23, 0x80180630, 0x80180636)
+	SPKG_INSPECT_RESULT_CASE(24, 0x801807b0, 0x801807b6)
+	SPKG_INSPECT_RESULT_CASE(25, 0x80180830, 0x80180836)
 	default:
 		return 0;
 	}
-
-	switch (error) {
-	case SCE_SBL_US_ERROR_INVALID_ARGUMENT:
-		return base + 5;
-	case SCE_SBL_US_ERROR_MISMATCH:
-		/* Sony's original binary has a typo in case 8: 0x8025bfa6 (-2145009754)
-		   instead of 0x80180406 (-2145909754) */
-		if (packageType == 8)
-			return (int)0x8025bfa6;
-		return base + 6;
-	case SCE_SBL_US_ERROR_UP_TO_DATE:
-		return error;
-	case SCE_SBL_US_ERROR_BAD_VERSION:
-		return error;
-	case SCE_SBL_US_ERROR_IO:
-		return base + 9;
-	case SCE_SBL_US_ERROR_TRY_AGAIN:
-		return base + 10;
-	case SCE_SBL_US_ERROR_NO_MEMORY:
-		return base + 11;
-	case SCE_SBL_US_ERROR_NOT_FOUND:
-		return error;
-	case SCE_SBL_US_ERROR_BAD_MAGIC:
-		return base + 13;
-	case SCE_SBL_US_ERROR_PLATFORM:
-		return error;
-	default:
-		return error;
-	}
 }
+#undef SPKG_INSPECT_RESULT_CASE
+
+#define SPKG_INSPECT_STATUS_CASE(pkgType, invArgCode, notFoundCode, noMemCode) \
+	case (pkgType): \
+		switch (error) { \
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: \
+			return (int)(invArgCode); \
+		case SCE_SBL_US_ERROR_NOT_FOUND: \
+			return (int)(notFoundCode); \
+		case SCE_SBL_US_ERROR_NO_MEMORY: \
+			return (int)(noMemCode); \
+		default: \
+			return error; \
+		}
 
 int SpkgGroup::ConvertErrorCodeInspectStatus(int packageType, int error)
 {
-	int base;
-
 	switch (packageType) {
-	case 1:
-		base = 0x801803f0;
-		break;
-	case 4:
-		base = 0x801806a0;
-		break;
-	case 8:
-		base = 0x80180400;
-		break;
-	case 9:
-		base = 0x80180410;
-		break;
-	case 10:
-		base = 0x80180420;
-		break;
-	case 11:
-		base = 0x80180430;
-		break;
-	case 12:
-		base = 0x80180440;
-		break;
-	case 13:
-		base = 0x80180450;
-		break;
-	case 14:
-		base = 0x80180460;
-		break;
-	case 15:
-		base = 0x80180470;
-		break;
-	case 16:
-		base = 0x80180480;
-		break;
-	case 17:
-		base = 0x80180490;
-		break;
-	case 18:
-		base = 0x801804a0;
-		break;
-	case 19:
-		base = 0x801804b0;
-		break;
-	case 20:
-		base = 0x801804c0;
-		break;
-	case 21:
-		base = 0x80180660;
-		break;
-	case 22:
-		base = 0x80180680;
-		break;
-	case 23:
-		base = 0x80180630;
-		break;
-	case 24:
-		base = 0x801807b0;
-		break;
-	case 25:
-		base = 0x80180830;
-		break;
+	SPKG_INSPECT_STATUS_CASE(1,  0x801803f1, 0x801803f2, 0x801803f3)
+	SPKG_INSPECT_STATUS_CASE(4,  0x801806a1, 0x801806a2, 0x801806a3)
+	SPKG_INSPECT_STATUS_CASE(8,  0x80180401, 0x80180402, 0x80180403)
+	SPKG_INSPECT_STATUS_CASE(9,  0x80180411, 0x80180412, 0x80180413)
+	SPKG_INSPECT_STATUS_CASE(10, 0x80180421, 0x80180422, 0x80180423)
+	SPKG_INSPECT_STATUS_CASE(11, 0x80180431, 0x80180432, 0x80180433)
+	SPKG_INSPECT_STATUS_CASE(12, 0x80180441, 0x80180442, 0x80180443)
+	SPKG_INSPECT_STATUS_CASE(13, 0x80180451, 0x80180452, 0x80180453)
+	SPKG_INSPECT_STATUS_CASE(14, 0x80180461, 0x80180463, 0x80180462)
+	SPKG_INSPECT_STATUS_CASE(15, 0x80180471, 0x80180473, 0x80180472)
+	SPKG_INSPECT_STATUS_CASE(16, 0x80180481, 0x80180483, 0x80180482)
+	SPKG_INSPECT_STATUS_CASE(17, 0x80180491, 0x80180493, 0x80180492)
+	SPKG_INSPECT_STATUS_CASE(18, 0x801804a1, 0x801804a3, 0x801804a2)
+	SPKG_INSPECT_STATUS_CASE(19, 0x801804b1, 0x801804b3, 0x801804b2)
+	SPKG_INSPECT_STATUS_CASE(20, 0x801804c1, 0x801804c3, 0x801804c2)
+	SPKG_INSPECT_STATUS_CASE(21, 0x80180661, 0x80180662, 0x80180663)
+	SPKG_INSPECT_STATUS_CASE(22, 0x80180681, 0x80180682, 0x80180680)
+	SPKG_INSPECT_STATUS_CASE(23, 0x80180631, 0x80180632, 0x80180633)
+	SPKG_INSPECT_STATUS_CASE(24, 0x801807b1, 0x801807b2, 0x801807b3)
+	SPKG_INSPECT_STATUS_CASE(25, 0x80180831, 0x80180832, 0x80180833)
 	default:
 		return 0;
 	}
-
-	switch (error) {
-	case SCE_SBL_US_ERROR_INVALID_ARGUMENT:
-		return base + 1;
-	case SCE_SBL_US_ERROR_NOT_FOUND:
-		if (packageType >= 14 && packageType <= 20)
-			return base + 3;
-		return base + 2;
-	case SCE_SBL_US_ERROR_NO_MEMORY:
-		if (packageType >= 14 && packageType <= 20)
-			return base + 2;
-		if (packageType == 22)
-			return base;
-		return base + 3;
-	default:
-		return error;
-	}
 }
+#undef SPKG_INSPECT_STATUS_CASE
+
+#define SPKG_INSPECT_REQUEST_CASE(pkgType, base) \
+	case (pkgType): \
+		switch (error) { \
+		case SCE_SBL_US_ERROR_NOT_PERMITTED: \
+			return (int)((base) + 1); \
+		case SCE_SBL_US_ERROR_INVALID_ARGUMENT: \
+			return (int)((base) + 2); \
+		case SCE_SBL_US_ERROR_INVALID_OP: \
+			return (int)((base) + 3); \
+		case SCE_SBL_US_ERROR_IO: \
+			return (int)((base) + 4); \
+		case SCE_SBL_US_ERROR_TRY_AGAIN: \
+			return (int)((base) + 5); \
+		case SCE_SBL_US_ERROR_NO_MEMORY: \
+			return (int)((base) + 6); \
+		case SCE_SBL_US_ERROR_BAD_MAGIC: \
+			return (int)((base) + 7); \
+		default: \
+			return error; \
+		}
 
 int SpkgGroup::ConvertErrorCodeInspectRequest(int packageType, int error)
 {
-	int base;
-
 	switch (packageType) {
-	case 1:
-		base = 0x80180210;
-		break;
-	case 4:
-		base = 0x80180690;
-		break;
-	case 8:
-		base = 0x80180220;
-		break;
-	case 9:
-		base = 0x80180230;
-		break;
-	case 10:
-		base = 0x80180240;
-		break;
-	case 11:
-		base = 0x80180250;
-		break;
-	case 12:
-		base = 0x80180260;
-		break;
-	case 13:
-		base = 0x80180270;
-		break;
-	case 14:
-		base = 0x80180280;
-		break;
-	case 15:
-		base = 0x80180290;
-		break;
-	case 16:
-		base = 0x801802a0;
-		break;
-	case 17:
-		base = 0x801802b0;
-		break;
-	case 18:
-		base = 0x801802c0;
-		break;
-	case 19:
-		base = 0x801802d0;
-		break;
-	case 20:
-		base = 0x801802e0;
-		break;
-	case 21:
-		base = 0x80180650;
-		break;
-	case 22:
-		base = 0x80180670;
-		break;
-	case 23:
-		base = 0x80180610;
-		break;
-	case 24:
-		base = 0x80180790;
-		break;
-	case 25:
-		base = 0x80180810;
-		break;
+	SPKG_INSPECT_REQUEST_CASE(1,  0x80180210)
+	SPKG_INSPECT_REQUEST_CASE(4,  0x80180690)
+	SPKG_INSPECT_REQUEST_CASE(8,  0x80180220)
+	SPKG_INSPECT_REQUEST_CASE(9,  0x80180230)
+	SPKG_INSPECT_REQUEST_CASE(10, 0x80180240)
+	SPKG_INSPECT_REQUEST_CASE(11, 0x80180250)
+	SPKG_INSPECT_REQUEST_CASE(12, 0x80180260)
+	SPKG_INSPECT_REQUEST_CASE(13, 0x80180270)
+	SPKG_INSPECT_REQUEST_CASE(14, 0x80180280)
+	SPKG_INSPECT_REQUEST_CASE(15, 0x80180290)
+	SPKG_INSPECT_REQUEST_CASE(16, 0x801802a0)
+	SPKG_INSPECT_REQUEST_CASE(17, 0x801802b0)
+	SPKG_INSPECT_REQUEST_CASE(18, 0x801802c0)
+	SPKG_INSPECT_REQUEST_CASE(19, 0x801802d0)
+	SPKG_INSPECT_REQUEST_CASE(20, 0x801802e0)
+	SPKG_INSPECT_REQUEST_CASE(21, 0x80180650)
+	SPKG_INSPECT_REQUEST_CASE(22, 0x80180670)
+	SPKG_INSPECT_REQUEST_CASE(23, 0x80180610)
+	SPKG_INSPECT_REQUEST_CASE(24, 0x80180790)
+	SPKG_INSPECT_REQUEST_CASE(25, 0x80180810)
 	default:
 		return 0;
 	}
-
-	switch (error) {
-	case SCE_SBL_US_ERROR_NOT_PERMITTED:
-		return base + 1;
-	case SCE_SBL_US_ERROR_INVALID_ARGUMENT:
-		return base + 2;
-	case SCE_SBL_US_ERROR_INVALID_OP:
-		return base + 3;
-	case SCE_SBL_US_ERROR_IO:
-		return base + 4;
-	case SCE_SBL_US_ERROR_TRY_AGAIN:
-		return base + 5;
-	case SCE_SBL_US_ERROR_NO_MEMORY:
-		return base + 6;
-	case SCE_SBL_US_ERROR_BAD_MAGIC:
-		return base + 7;
-	default:
-		return error;
-	}
 }
+#undef SPKG_INSPECT_REQUEST_CASE
 
 int SpkgGroup::InspectSpkg(SpkgOperationElement *element)
 {
