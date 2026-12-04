@@ -21,10 +21,11 @@ static int ClockIndex(unsigned mode)
 
 int ScePervasiveForDriver_E9D95643(unsigned mode, unsigned speed)
 {
-	uint32_t raw, high;
+	uint32_t raw;
 	unsigned current;
 	uint16_t path;
 	int state;
+	int step;
 
 	if (mode > 15 || mode == 2 ||
 #if FW_DEBUG
@@ -47,10 +48,12 @@ int ScePervasiveForDriver_E9D95643(unsigned mode, unsigned speed)
 		 * precedes it in rodata.
 		 */
 		path = s_clockTransition[ClockIndex(current)][ClockIndex(mode)];
-		high = raw & ~15U;
-		while (path) {
+		/* one step per nibble of the table entry, lowest first */
+		for (step = 0; step < 4; step++) {
+			if (path == 0)
+				break;
 			LowioDmb();
-			BASECLK_REGS->armMultiplier = high | (path & 15);
+			BASECLK_REGS->armMultiplier = (raw & ~15U) | (path & 15);
 			LowioDmb();
 			path >>= 4;
 		}
