@@ -30,7 +30,7 @@ extern "C" {
 typedef struct SceNpDrmLicense {
 	SceInt16 version;		/* -1 Vita (free), 0 PSP, 1 PSP on Vita */
 	SceInt16 version_flags;
-	SceInt16 license_type;
+	SceUInt16 license_type;
 	SceInt16 license_flags;		/* 0x400: no ECDSA check */
 	SceUInt64 account_id;		/* 0 for free content */
 	char content_id[0x30];

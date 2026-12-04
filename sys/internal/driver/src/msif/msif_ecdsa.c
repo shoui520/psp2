@@ -380,23 +380,23 @@ void MsifIntegerRemainder(uint32_t *destination, const uint32_t *source,
 void MsifIntegerShiftRight(uint32_t *destination, const uint32_t *source,
 	int words, unsigned int shift)
 {
+	int amount = shift & 63;
 	int index;
 
-	shift &= 63;
-	if (shift != 0) {
+	if (amount != 0) {
 		uint32_t carry = 0;
-		unsigned int reverse = 32 - shift;
 
 		for (index = words - 1; index >= 0; --index) {
 			uint32_t word = source[index];
-			uint32_t shifted = shift < 32 ? word >> shift : 0;
 
-			destination[index] = carry | shifted;
-			carry = reverse < 32 ? word << reverse : 0;
+			destination[index] = carry | (word >> amount);
+			carry = word << (32 - amount);
 		}
 	} else {
-		for (index = 0; index < words; ++index)
-			destination[index] = source[index];
+		while (amount < words) {
+			destination[amount] = source[amount];
+			++amount;
+		}
 	}
 }
 
@@ -774,13 +774,12 @@ void MsifIntegerShiftLeft(uint32_t *destination, const uint32_t *source,
 
 	if (amount != 0) {
 		uint32_t carry = 0;
-		unsigned int reverse = 32u - amount;
 
 		for (index = 0; index < words; ++index) {
 			uint32_t word = source[index];
 
-			destination[index] = carry | (amount < 32 ? word << amount : 0);
-			carry = reverse < 32 ? word >> reverse : 0;
+			destination[index] = carry | (word << amount);
+			carry = word >> (32 - amount);
 		}
 	} else {
 		while (amount < words) {
@@ -913,15 +912,10 @@ uint32_t *MsifModularAdd(uint32_t *destination, const uint32_t *left,
 	}
 	remaining = words & ~(words >> 31);
 	if (carry == 0) {
-		const uint32_t *end = destination + remaining;
-		const uint32_t *primeEnd = prime + remaining;
-
 		do {
 			if (remaining-- <= 0)
 				break;
-			if (*--end != *--primeEnd)
-				break;
-		} while (1);
+		} while (destination[remaining] == prime[remaining]);
 		if (remaining >= 0 && destination[remaining] < prime[remaining])
 			return destination;
 	}

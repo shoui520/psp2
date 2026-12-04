@@ -1177,9 +1177,9 @@ int SceNpDrmForDriver_FF63672D(SceNpDrmLicense *license)
 		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
 	licenseType = __builtin_bswap16((unsigned short)license->license_type);
 	drmType = __builtin_bswap16((unsigned short)license->license_flags);
-	freeLicense = !licenseType;
+	freeLicense = licenseType == 0;
 	deviceBound = drmType & 0x100;
-	gameCard = (drmType & 0x400) != 0;
+	gameCard = drmType & 0x400;
 	if (gNpDrmIsDevelopment) {
 		NpDrmGetDebugSkuFlag(&value);
 		licenseType = __builtin_bswap16((unsigned short)license->license_type);
@@ -1205,9 +1205,11 @@ int SceNpDrmForDriver_FF63672D(SceNpDrmLicense *license)
 				return SCE_NPDRM_ERROR_GAMECARD_AUTH_FAILED;
 		}
 	}
-	if ((unsigned char)drmType == 13 || !(unsigned char)drmType)
+	if ((unsigned char)drmType == 13 || (unsigned char)drmType == 0)
 		return SCE_NPDRM_ERROR_INVALID_FORMAT;
-	if (!licenseType || !gameCard)
+	if (!licenseType)
+		return 0;
+	if (!gameCard)
 		return 0;
 	result = NpDrmGetRifKey(license, klicense, NULL, NULL, NULL, NULL, 1);
 	if (result < 0)
@@ -1945,9 +1947,11 @@ struct NpDrmAesCbcContext {
 int NpDrmAesCbcDecryptWorker(void *buffer, SceSize size, const void *key,
 	const void *iv, void **end)
 {
-	struct NpDrmAesCbcContext context __attribute__((aligned(8)));
-	unsigned char zeroIv[16];
-	union NpDrmAesBlockBuffer plainBlock __attribute__((aligned(8)));
+	struct {
+		struct NpDrmAesCbcContext context;
+		unsigned char zeroIv[16];
+		union NpDrmAesBlockBuffer plainBlock;
+	} workspace;
 	unsigned char *current = buffer;
 	unsigned char *last = current + (size & ~0xf);
 	unsigned int blockBytes;
@@ -1957,52 +1961,64 @@ int NpDrmAesCbcDecryptWorker(void *buffer, SceSize size, const void *key,
 	if (end)
 		*end = last;
 	if (!iv) {
-		memset(zeroIv, 0, sizeof(zeroIv));
-		iv = zeroIv;
+		memset(workspace.zeroIv, 0, sizeof(workspace.zeroIv));
+		iv = workspace.zeroIv;
 	}
-	if (SceKernelUtilsForDriver_72408E29(&context.aes, 128, 128, key) >= 0 &&
-	    context.aes.blockWords * 4)
-		memcpy(context.chaining.bytes, iv, context.aes.blockWords * 4);
+	if (SceKernelUtilsForDriver_72408E29(&workspace.context.aes, 128, 128,
+					     key) >= 0 &&
+	    workspace.context.aes.blockWords * 4)
+		memcpy(workspace.context.chaining.bytes, iv,
+		       workspace.context.aes.blockWords * 4);
 	while (current < last) {
-		SceKernelUtilsForDriver_E39CD272(&context.aes, current, plainBlock.bytes);
-		blockBytes = context.aes.blockWords * 4;
+		SceKernelUtilsForDriver_E39CD272(&workspace.context.aes, current,
+						 workspace.plainBlock.bytes);
+		blockBytes = workspace.context.aes.blockWords * 4;
 		if (blockBytes) {
 			if (blockBytes > 15) {
 				NpDrmAesVector *curVec = (NpDrmAesVector *)current;
 
-				plain = plainBlock.vec[0] ^ context.chaining.vec[0];
+				plain = workspace.plainBlock.vec[0] ^
+					workspace.context.chaining.vec[0];
 				ciphertext = curVec[0];
-				context.chaining.vec[0] = ciphertext;
+				workspace.context.chaining.vec[0] = ciphertext;
 				curVec[0] = plain;
 				index = (blockBytes >> 4) << 4;
 				if (blockBytes >> 4 != 1) {
-					plain = plainBlock.vec[1] ^ context.chaining.vec[1];
+					plain = workspace.plainBlock.vec[1] ^
+						workspace.context.chaining.vec[1];
 					ciphertext = curVec[1];
-					context.chaining.vec[1] = ciphertext;
+					workspace.context.chaining.vec[1] =
+						ciphertext;
 					curVec[1] = plain;
 				}
 				if (index != blockBytes) {
 					do {
-						unsigned char chain = context.chaining.bytes[index];
-						unsigned char decrypted = plainBlock.bytes[index];
+						unsigned char chain =
+							workspace.context.chaining.bytes[index];
+						unsigned char decrypted =
+							workspace.plainBlock.bytes[index];
 
-						context.chaining.bytes[index] = current[index];
+						workspace.context.chaining.bytes[index] =
+							current[index];
 						current[index++] = chain ^ decrypted;
 					} while (blockBytes > index);
 				}
 			} else {
 				for (index = 0; index < blockBytes; index++) {
-					unsigned char chain = context.chaining.bytes[index];
+					unsigned char chain =
+						workspace.context.chaining.bytes[index];
 					unsigned char encrypted = current[index];
 
-					current[index] = chain ^ plainBlock.bytes[index];
-					context.chaining.bytes[index] = encrypted;
+					current[index] = chain ^
+						workspace.plainBlock.bytes[index];
+					workspace.context.chaining.bytes[index] =
+						encrypted;
 				}
 			}
 		}
 		current += 16;
 	}
-	memset(&context, 0, sizeof(context));
+	memset(&workspace.context, 0, sizeof(workspace.context));
 	return 0;
 }
 
@@ -2014,26 +2030,32 @@ __attribute__((noinline)) int NpDrmAesCbcDecrypt(void *buffer, SceSize size,
 
 int NpDrmLoadSettings(void)
 {
-	SceUInt64 accountId = 0;
-	int debugUpgradable;
-	int looseBind;
+	struct {
+		int debugUpgradable;
+		int reserved;
+		int looseBind;
+		int alignmentPadding;
+		SceUInt64 accountId;
+	} locals;
 	int result;
 
-	if (sceRegMgrGetKeyBin("/CONFIG/NP", "account_id", &accountId,
-			       sizeof(accountId)) < 0) {
-		accountId = 0;
+	locals.accountId = 0;
+	if (sceRegMgrGetKeyBin("/CONFIG/NP", "account_id", &locals.accountId,
+			       sizeof(locals.accountId)) < 0) {
+		locals.accountId = 0;
 	}
-	gNpDrmAccountId = accountId;
+	gNpDrmAccountId = locals.accountId;
 	if (sceRegMgrGetKeyInt("/CONFIG/NP", "debug_upgradable",
-			       &debugUpgradable) < 0) {
-		debugUpgradable = 0;
+			       &locals.debugUpgradable) < 0) {
+		locals.debugUpgradable = 0;
 	}
-	gNpDrmDebugUpgradable = debugUpgradable;
+	gNpDrmDebugUpgradable = locals.debugUpgradable;
 	result = SceQafMgrForDriver_DEC6DF4E();
 	gNpDrmDebugDrmLooseBind = result == 1 &&
 		(result = sceRegMgrGetKeyInt("/CONFIG/NP2",
 					    "debug_drm_loose_bind",
-					    &looseBind)) == 0 && looseBind == 1;
+					    &locals.looseBind)) == 0 &&
+		locals.looseBind == 1;
 	return result;
 }
 
@@ -2051,16 +2073,20 @@ int NpDrmUpdateAccountId(SceUInt64 accountId)
 
 int NpDrmUpdateDebugSettings(void)
 {
-	int debugUpgradable;
-	int looseBind;
+	struct {
+		int debugUpgradable;
+		int reserved;
+		int looseBind;
+	} locals;
 
 	if (sceRegMgrGetKeyInt("/CONFIG/NP", "debug_upgradable",
-			       &debugUpgradable) < 0)
-		debugUpgradable = 0;
-	gNpDrmDebugUpgradable = debugUpgradable;
+			       &locals.debugUpgradable) < 0)
+		locals.debugUpgradable = 0;
+	gNpDrmDebugUpgradable = locals.debugUpgradable;
 	gNpDrmDebugDrmLooseBind = SceQafMgrForDriver_DEC6DF4E() == 1 &&
 		sceRegMgrGetKeyInt("/CONFIG/NP2", "debug_drm_loose_bind",
-				   &looseBind) == 0 && looseBind == 1;
+				   &locals.looseBind) == 0 &&
+		locals.looseBind == 1;
 	return 0;
 }
 
@@ -2088,23 +2114,17 @@ int NpDrmIsLooseAccountBind(void)
 int NpDrmFormatRifName(char *name, SceSize size, SceUInt64 accountId,
 	SceUInt64 kind)
 {
-	union {
-		struct {
-			SceUInt64 kind;
-			SceUInt64 accountId;
-		} plain;
-		unsigned char bytes[16];
-	} rif;
+	SceUInt64 rif[2];
 
 	if (!name)
 		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
-	rif.plain.kind = kind;
-	rif.plain.accountId = accountId;
-	NpDrmAesEncryptBlocks(rif.bytes, sizeof(rif.bytes), gNpDrmRifNameKey,
-		NULL);
+	rif[0] = kind;
+	rif[1] = accountId;
+	NpDrmAesEncryptBlocks((unsigned char *)rif, sizeof(rif),
+		gNpDrmRifNameKey, NULL);
 	snprintf(name, size, "%016llx%016llx.rif",
-		 (unsigned long long)__builtin_bswap64(rif.plain.kind),
-		 (unsigned long long)__builtin_bswap64(rif.plain.accountId));
+		 (unsigned long long)__builtin_bswap64(rif[0]),
+		 (unsigned long long)__builtin_bswap64(rif[1]));
 	return 0;
 }
 
@@ -4263,9 +4283,11 @@ int SceSblGcAuthMgrDrmBBForDriver_4FE89ADB(const void *key, const void *pgd,
 int SceNpDrmForDriver_4E321BDE(const SceNpDrmLicense *license, const char *doc,
 	unsigned int size, void *key)
 {
-	struct NpDrmPspEdatHeader header;
-	unsigned char klicense[16];
-	unsigned char contentKey[16];
+	struct {
+		unsigned char klicense[16];
+		unsigned char contentKey[16];
+		struct NpDrmPspEdatHeader header;
+	} locals;
 	int result;
 
 	if (!key || !doc)
@@ -4273,33 +4295,34 @@ int SceNpDrmForDriver_4E321BDE(const SceNpDrmLicense *license, const char *doc,
 	NpDrmClearMemory(key, 16);
 	if (size <= 0x8f)
 		return SCE_NPDRM_ERROR_INVALID_FORMAT;
-	memcpy(&header, doc, sizeof(header));
-	if (header.magic != 0x5441444550535000ULL)
+	memcpy(&locals.header, doc, sizeof(locals.header));
+	if (locals.header.magic != 0x5441444550535000ULL)
 		return SCE_NPDRM_ERROR_INVALID_FORMAT;
-	NpDrmClearMemory(klicense, 16);
-	if (header.flags >= 0) {
-		result = NpDrmEcdsaVerifyData(&header,
+	NpDrmClearMemory(locals.klicense, 16);
+	if (locals.header.flags >= 0) {
+		result = NpDrmEcdsaVerifyData(&locals.header,
 			offsetof(struct NpDrmPspEdatHeader, signature),
-			header.signature, 1);
+			locals.header.signature, 1);
 		if (result < 0)
 			return result;
-		if (!(header.flags & 0x1000000)) {
+		if (!(locals.header.flags & 0x1000000)) {
 			if (!license)
 				return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
-			result = NpDrmGetRifKey(license, klicense, NULL, NULL,
-				NULL, NULL, 1);
+			result = NpDrmGetRifKey(license, locals.klicense, NULL,
+				NULL, NULL, NULL, 0);
 			if (result < 0)
 				return result;
 		}
 	}
-	result = SceSblGcAuthMgrDrmBBForDriver_4C5DE1AA(&header, klicense, 0,
-		contentKey);
+	result = SceSblGcAuthMgrDrmBBForDriver_4C5DE1AA(&locals.header,
+		locals.klicense, 0, locals.contentKey);
 	if (result < 0)
 		return result;
-	if (size < header.dataOffset)
+	if (size < locals.header.dataOffset)
 		return SCE_NPDRM_ERROR_INVALID_FORMAT;
-	result = SceSblGcAuthMgrDrmBBForDriver_4FE89ADB(contentKey,
-		doc + header.dataOffset, size - header.dataOffset, key, 8);
+	result = SceSblGcAuthMgrDrmBBForDriver_4FE89ADB(locals.contentKey,
+		doc + locals.header.dataOffset, size - locals.header.dataOffset,
+		key, 8);
 	return result < 0 ? result : 0;
 }
 
