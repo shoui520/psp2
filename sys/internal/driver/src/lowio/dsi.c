@@ -1,7 +1,6 @@
 /* SceDsi: the two MIPI DSI transmitters, head 0 for the built-in panel and
  * head 1 for HDMI. Private helper and context names are ours.
  */
-#include "dsi_data.h"
 #include "lowio_internal.h"
 #include <intrmgr/intrmgr.h>
 #include <sysmem/sysmem.h>
@@ -69,7 +68,7 @@ typedef struct DsiContext {
 	uint8_t output;			/* SceDsiForDriver_F2921E29: head 0 1 = LCD */
 	uint32_t gapBeforeVic;
 	uint32_t vic;
-	const DsiVicMode *mode;
+	const struct DsiVicMode *mode;
 	int enabled;
 	uint32_t framePixels;		/* hTotal * vTotal */
 	uint32_t targetFramePixels;	/* framePixels scaled by SceDsiForDriver_8610B795 */
@@ -84,6 +83,9 @@ typedef struct DsiContext {
 
 _Static_assert(sizeof(DsiContext) == 0x48, "DSI context layout");
 static DsiContext s_dsi[2];
+
+/* The mode and PHY tables, after the contexts: Sony's .bss holds s_dsi first. */
+#include "dsi_data.h"
 
 static int DsiSysEvent(int resume, int eventId, void *args, void *opt);
 
@@ -337,7 +339,7 @@ static const struct {
 	},
 };
 
-static SceKernelIntrRegisterOpt s_dsiIntrOpt = {
+static const SceKernelIntrRegisterOpt s_dsiIntrOpt = {
 	0x14,
 	5,
 	(void *)&s_dsiIntrHandlers,

@@ -175,7 +175,7 @@ static const struct {
     },
 };
 
-static SceKernelIntrRegisterOpt s_csiIntrOpt = {
+static const SceKernelIntrRegisterOpt s_csiIntrOpt = {
     0x14,
     4,
     (void *)&s_csiIntrHandlers,

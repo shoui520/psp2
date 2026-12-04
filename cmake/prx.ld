@@ -71,7 +71,9 @@ SECTIONS
 		KEEP(*(.init_array))
 		PROVIDE(__stop__Zinit_array = .);
 	}
-	.bss : { *(.bss .bss.*) *(COMMON) }
+	/* Sony's .bss starts on a 16-byte boundary after the data (os0 kernel modules: the first
+	   .bss object their code addresses is the next 16-byte boundary after .data's file bytes) */
+	.bss ALIGN(16) : { *(.bss .bss.*) *(COMMON) }
 
 	.ARM.attributes 0 : { *(.ARM.attributes) }
 	.comment 0 : { *(.comment) }

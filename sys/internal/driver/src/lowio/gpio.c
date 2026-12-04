@@ -448,7 +448,7 @@ static const struct {
 	},
 };
 
-static SceKernelIntrRegisterOpt s_gpioIntrOpt = {
+static const SceKernelIntrRegisterOpt s_gpioIntrOpt = {
 	0x14, 0x20, (void *)&s_gpioIntrHandlers, 0, 0,
 };
 

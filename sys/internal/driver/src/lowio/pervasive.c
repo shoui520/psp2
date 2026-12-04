@@ -26,7 +26,8 @@ void LowioIdleEntry(void);
  */
 static struct {
 #if !LOWIO_KBL
-	SceKernelFastMutex mutex;
+	/* 8-aligned in Sony's image: .bss pads to 0x8100b0a8 before this object */
+	SceKernelFastMutex mutex __attribute__((aligned(8)));
 	SceUID uids[16];
 #endif
 	uint8_t *tas[8];
