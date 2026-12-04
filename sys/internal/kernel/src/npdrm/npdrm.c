@@ -2616,14 +2616,15 @@ int NpDrmEbootSigGenerate(const char *ebootPath, const void *sha256, int type,
 	unsigned int bufferSize)
 {
 	struct NpDrmEbootSignature block;
+	struct {
+		unsigned char headDigest[32];
+		unsigned char dataDigest[32];
+	} digests;
 	SceIoStat stat;
-	SceRtcTick tick;
 	SceUInt64 accountId;
-	unsigned char headDigest[32];
-	unsigned char dataDigest[32];
+	SceRtcTick tick;
 	unsigned int systemVersion;
 	unsigned int size;
-	unsigned int index;
 	int result;
 	int fd;
 
@@ -2655,7 +2656,7 @@ int NpDrmEbootSigGenerate(const char *ebootPath, const void *sha256, int type,
 		return result;
 	fd = result;
 	result = NpDrmEbootSigRead(fd, stat.st_size, sha256,
-		headDigest, dataDigest, buffer, size);
+		digests.headDigest, digests.dataDigest, buffer, size);
 	if (result < 0) {
 		sceIoClose(fd);
 		return result;
@@ -2676,19 +2677,19 @@ int NpDrmEbootSigGenerate(const char *ebootPath, const void *sha256, int type,
 		__builtin_memcpy(block.magic, "NPUMDSIG", 8);
 		__builtin_memcpy(block.info, npumd->titleInfo, sizeof(block.info));
 	}
-	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(headDigest,
+	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(digests.headDigest,
 		block.headSignature, 1);
 	if (result < 0)
 		return result;
-	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(dataDigest,
+	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(digests.dataDigest,
 		block.dataSignature, 1);
 	if (result < 0)
 		return result;
 	result = sceSha224Digest(&block,
-		offsetof(struct NpDrmEbootSignature, blockSignature), headDigest);
+		offsetof(struct NpDrmEbootSignature, blockSignature), digests.headDigest);
 	if (result < 0)
 		return result;
-	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(headDigest,
+	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(digests.headDigest,
 		block.blockSignature, 1);
 	if (result < 0)
 		return result;
