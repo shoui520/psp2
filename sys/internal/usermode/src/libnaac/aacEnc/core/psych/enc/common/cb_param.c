@@ -2,50 +2,93 @@
 
 static float naacFreqToBark(float freqHz)
 {
-	float khz = freqHz * 0.001f;
-	return 13.0f * naacAtanf(0.76f * khz) + 3.5f * naacAtanf((freqHz / 7500.0f) * (freqHz / 7500.0f));
+	float fKhz = freqHz * 0.001f;
+	float highRatio = freqHz / 7500.0f;
+	return 13.0f * naacAtanf(0.76f * fKhz) + 3.5f * naacAtanf(highRatio * highRatio);
 }
 
+/* Compute adaptive Bark-scale critical band partition widths for long blocks */
 void CalculateBarcCbWidthVal(int32_t sampleRate, int32_t numLines, float *outWidths, int32_t *outNumCb)
 {
 	if (outWidths == NULL || outNumCb == NULL || sampleRate <= 0 || numLines <= 0)
 		return;
 
-	float nyquist = (float)sampleRate * 0.5f;
-	float maxBark = naacFreqToBark(nyquist);
-	int32_t numCb = (int32_t)(maxBark * 2.0f) + 1;
-	if (numCb > NAAC_MAX_CB)
-		numCb = NAAC_MAX_CB;
-	if (numCb < 1)
-		numCb = 1;
+	float binStep = (float)sampleRate / (float)(2 * numLines);
+	int32_t cbCount = 0;
+	int32_t curLine = 0;
 
-	float step = maxBark / (float)numCb;
-	for (int32_t i = 0; i < numCb; i++)
-		outWidths[i] = step;
-	*outNumCb = numCb;
+	while (curLine < numLines && cbCount < NAAC_MAX_CB) {
+		float startBark = naacFreqToBark((float)curLine * binStep);
+		float targetBark = startBark + 0.33f;
+		int32_t nextLine = curLine + 1;
+		while (nextLine < numLines) {
+			float curBark = naacFreqToBark((float)nextLine * binStep);
+			if (curBark >= targetBark)
+				break;
+			nextLine++;
+		}
+		outWidths[cbCount] = naacFreqToBark((float)nextLine * binStep) - startBark;
+		if (outWidths[cbCount] < 0.05f)
+			outWidths[cbCount] = 0.05f;
+		cbCount++;
+		curLine = nextLine;
+	}
+	*outNumCb = cbCount;
 }
 
+/* Compute fixed Bark-scale partition widths for short blocks */
 void CalculateFixedBarcCbWidthVal(int32_t sampleRate, int32_t numLines, float *outWidths, int32_t *outNumCb)
 {
 	if (outWidths == NULL || outNumCb == NULL || sampleRate <= 0 || numLines <= 0)
 		return;
 
-	int32_t numCb = 14;
-	if (numCb > NAAC_MAX_CB)
-		numCb = NAAC_MAX_CB;
-	for (int32_t i = 0; i < numCb; i++)
-		outWidths[i] = 1.0f;
-	*outNumCb = numCb;
+	float binStep = (float)sampleRate / (float)(2 * numLines);
+	int32_t cbCount = 0;
+	int32_t curLine = 0;
+
+	while (curLine < numLines && cbCount < NAAC_MAX_CB) {
+		float startBark = naacFreqToBark((float)curLine * binStep);
+		float targetBark = startBark + 0.5f;
+		int32_t nextLine = curLine + 1;
+		while (nextLine < numLines) {
+			float curBark = naacFreqToBark((float)nextLine * binStep);
+			if (curBark >= targetBark)
+				break;
+			nextLine++;
+		}
+		outWidths[cbCount] = naacFreqToBark((float)nextLine * binStep) - startBark;
+		if (outWidths[cbCount] < 0.1f)
+			outWidths[cbCount] = 0.1f;
+		cbCount++;
+		curLine = nextLine;
+	}
+	*outNumCb = cbCount;
 }
 
+/* Compute normalized ISO/IEC 13818-7 asymmetric Bark spreading energy factors */
 void CalculateSpreadingFunction(int32_t numCb, const float *widths, float *outSpread)
 {
 	if (widths == NULL || outSpread == NULL || numCb <= 0)
 		return;
 
+	float barkPos[NAAC_MAX_CB];
+	float accBark = 0.0f;
 	for (int32_t i = 0; i < numCb && i < NAAC_MAX_CB; i++) {
-		float dz = widths[i];
-		float spreadDb = -15.0f * dz;
-		outSpread[i] = naacPowf(10.0f, spreadDb * 0.1f);
+		barkPos[i] = accBark + 0.5f * widths[i];
+		accBark += widths[i];
+	}
+
+	for (int32_t i = 0; i < numCb && i < NAAC_MAX_CB; i++) {
+		float sumWeight = 0.0f;
+		for (int32_t j = 0; j < numCb && j < NAAC_MAX_CB; j++) {
+			float dz = barkPos[j] - barkPos[i];
+			float temp = (dz >= 0.0f) ? (1.5f * dz) : (-3.0f * dz);
+			float tmpx = (dz >= 0.0f) ? (1.05f * dz) : (2.5f * dz);
+			float val = 15.811389f + 7.5f * (tmpx + 0.474f)
+			            - 17.5f * naacSqrtf(1.0f + (tmpx + 0.474f) * (tmpx + 0.474f));
+			if (val > -60.0f && temp < 30.0f)
+				sumWeight += naacPowf(10.0f, 0.1f * val);
+		}
+		outSpread[i] = (sumWeight > 1e-6f) ? (1.0f / sumWeight) : 1.0f;
 	}
 }

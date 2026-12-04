@@ -418,4 +418,86 @@ int32_t naacAdvancePsychoacoustic(NaacPsychoacoustic *psy, const float *interlea
 int32_t __f98CreateLoopKernel(NaacLoopKernel *loop, int32_t numChannels, int32_t sampleRate, int32_t bitRate);
 int32_t __f98AdvanceLoopKernel(NaacLoopKernel *loop, NaacCodChannel *channels, const NaacPsyParam *param);
 
+/* Psychoacoustic bitrate/sampling-rate tuning preset (psy_tables.c) */
+#define NAAC_PSY_TUNE_PRESET_COUNT 353
+
+typedef struct NaacPsyTunePreset {
+	int32_t channelMode;
+	int32_t minBitrate;
+	int32_t maxBitrate;
+	float sampleRateMin;
+	float sampleRateMax;
+	float longBandwidthHz;
+	int32_t longPeMin;
+	int32_t longPeMax;
+	float longMaskSlope[8];
+	float shortBandwidthHz;
+	int32_t shortPeMin;
+	int32_t shortPeMax;
+	float shortMaskSlope[8];
+} NaacPsyTunePreset;
+
+extern const NaacPsyTunePreset g_naacPsyTunePresets[NAAC_PSY_TUNE_PRESET_COUNT];
+const NaacPsyTunePreset *naacSelectPsyTunePreset(int32_t numChannels, int32_t sampleRate, int32_t bitRate);
+
+/* ISO/IEC 13818-7 AAC Huffman tables & gain/MDCT tables (huff_tables.c) */
+extern const uint16_t g_naacHcbLen12[81][2];
+extern const uint32_t g_naacHcbCode1[81];
+extern const uint32_t g_naacHcbCode2[81];
+extern const uint16_t g_naacHcbLen34[81][2];
+extern const uint32_t g_naacHcbCode3[81];
+extern const uint32_t g_naacHcbCode4[81];
+extern const uint16_t g_naacHcbLen56[81][2];
+extern const uint32_t g_naacHcbCode5[81];
+extern const uint32_t g_naacHcbCode6[81];
+extern const uint16_t g_naacHcbLen78[64][2];
+extern const uint32_t g_naacHcbCode7[64];
+extern const uint32_t g_naacHcbCode8[64];
+extern const uint16_t g_naacHcbLen910[169][2];
+extern const uint32_t g_naacHcbCode9[169];
+extern const uint32_t g_naacHcbCode10[169];
+extern const uint32_t g_naacHcbLen11[289];
+extern const uint32_t g_naacHcbCode11[289];
+extern const uint32_t g_naacHcbSfLen[121];
+extern const uint32_t g_naacHcbSfCode[121];
+extern const float g_naacPow2Pos[40];
+extern const float g_naacPow2Neg[40];
+extern const uint16_t g_naacMdctBitRev[128][2];
+
+/* Spectral Huffman bit counting and encoding helpers (bit_aac.c) */
+int32_t naacCountSfbHuffmanBits(const int32_t *quantSpec, int32_t startLine, int32_t endLine, int32_t codebook);
+void naacWriteSfbSpectralData(NaacBitBuffer *bb, const int32_t *quantSpec, int32_t startLine, int32_t endLine, int32_t codebook);
+int32_t naacCountScaleFactorBits(const NaacCodChannel *chan);
+
+/* Polar Model 2, MDCT filterbank, syntax writers & quantizer refinement */
+void naacComputePolarModel2(int32_t chanIdx, const float *timeSignal, NaacThrChannel *thrChan, const NaacPsyParam *param);
+void naacInitMdctTables(void);
+void naacMdct2048Fast(const float *windowed, float *specOut);
+void naacMdct256Fast(const float *windowed, float *specOut);
+void naacApplyFirLowpass(const float *inPcm, float *outPcm, int32_t length, float normCutoff);
+void naacWriteTnsBitstream(NaacBitBuffer *bb, const NaacTnsData *tns, int32_t blockType, int32_t maxSfb);
+void naacWriteDataStreamElement(NaacBitBuffer *bb, int32_t tag, const uint8_t *payload, int32_t length);
+int32_t naacWriteAdifHeader(NaacBitBuffer *bb, const NaacFrameInfo *frameInfo, const NaacChannelMap *map, const char *comment);
+int32_t naacWriteLoasLatmFrame(NaacBitBuffer *bb, const NaacCoreInfo *info, const uint8_t *rawPayload, int32_t rawBytes, int32_t sendMuxConfig);
+void naacWriteCceGainLists(NaacBitBuffer *bb, const NaacCodChannel *chan, int32_t numTargets);
+int32_t naacRefineScaleFactors(NaacCodChannel *chan, const NaacPsyParam *param, int32_t targetBits);
+int32_t naacComputeReservoirTarget(const NaacLoopKernel *loop, const NaacCodChannel *channels, const NaacPsyParam *param, const NaacPsyTunePreset *preset);
+void naacAnalyzeStereoCoupling(NaacCodChannel *left, NaacCodChannel *right, const NaacPsyParam *param, float *outCoherence);
+
+/* Standard ISO/IEC 13818-7 quantizer & window LUTs (quant_lut.c) */
+extern const float g_naacPow43Lut[8192];
+extern const float g_naacPow34Lut[2048];
+extern const float g_naacSineWinLong[1024];
+extern const float g_naacKbdWinLong[1024];
+extern const float g_naacSineWinShort[128];
+extern const float g_naacKbdWinShort[128];
+extern const float g_naacMdctCosLong[512];
+extern const float g_naacMdctSinLong[512];
+
+/* Short-block psychoacoustic model & PNS/IS engines (psy_short.c, pns_is.c) */
+void naacComputeShortBlockPsy(NaacCodChannel *cod, const float *timeSignal, const NaacPsyParam *param);
+int32_t naacAnalyzePnsBands(NaacCodChannel *chan, const NaacPsyParam *param, int32_t bitRate, int32_t *outNoiseEnergy, uint8_t *outPnsMask);
+int32_t naacAnalyzeIntensityStereo(NaacCodChannel *left, NaacCodChannel *right, const NaacPsyParam *param, int32_t bitRate, int32_t *outIsPosition, int32_t *outIsSign);
+void naacAdaptSpectralBandwidth(NaacCodChannel *chan, const NaacPsyParam *param, int32_t bitReservoir, int32_t maxReservoir);
+
 #endif /* NAAC_INTERNAL_H */
