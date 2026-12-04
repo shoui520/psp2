@@ -469,7 +469,7 @@ __attribute__((noinline)) int promoterUtilIpcEndProgress(IPMI::Client *client, i
 }
 
 __attribute__((noinline)) int promoterUtilIpcRemoveSavedata(IPMI::Client *client,
-								    const char *titleId, int arg1, int arg2)
+								    const char *titleId, int option, int flags)
 {
 	int result = 0;
 	int args[2];
@@ -480,8 +480,8 @@ __attribute__((noinline)) int promoterUtilIpcRemoveSavedata(IPMI::Client *client
 	in[0].dataSize = sizeof(args);
 	in[1].pData = titleId;
 	in[1].dataSize = promoterUtilSize(titleId);
-	args[0] = arg1;
-	args[1] = arg2;
+	args[0] = option;
+	args[1] = flags;
 	ret = client->invokeSyncMethod(PROMOTER_UTIL_METHOD_REMOVE_SAVEDATA, in, 2, &result, NULL, 0);
 	if (ret != 0)
 		return ret;

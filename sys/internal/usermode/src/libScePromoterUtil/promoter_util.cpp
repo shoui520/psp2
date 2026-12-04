@@ -123,7 +123,7 @@ extern "C" SceInt32 ScePromoterUtil_D4E87DCB(const char *path)
 	if (state != 0)
 		return PROMOTER_UTIL_ERROR_BUSY;
 	sce_paf_memset(&request, 0, PROMOTER_UTIL_RIF_REQUEST_SIZE);
-	request.reserved80[0] = 0;
+	request.flags[0] = 0;
 	sce_paf_strncpy(request.path, path, 0x7F);
 	return promoterUtilIpcAddRif(SceShellSvc_B31E7F1C(), &request);
 }
@@ -414,13 +414,13 @@ extern "C" SceInt32 ScePromoterUtil_59DA665E(const char *titleId, int arg, void 
 	return result;
 }
 
-extern "C" SceInt32 scePromoterUtilityRemoveSavedata(const char *titleId, int arg1, int arg2)
+extern "C" SceInt32 scePromoterUtilityRemoveSavedata(const char *titleId, int option, int flags)
 {
 	int state;
 	int value;
 	int result;
 
-	result = promoterUtilIpcRemoveSavedata(SceShellSvc_B31E7F1C(), titleId, arg1, arg2);
+	result = promoterUtilIpcRemoveSavedata(SceShellSvc_B31E7F1C(), titleId, option, flags);
 	if (result >= 0) {
 		state = 1;
 		for (;;) {

@@ -66,16 +66,16 @@ extern "C" int sceKernelDelayThread(SceUInt32 usec);
 typedef struct PromoterUtilPkgRequest {
 	char path[0x80];
 	SceUInt8 enable;
-	SceUInt8 reserved81;
+	SceUInt8 padding;
 	SceUInt8 sync;
 	SceUInt8 flag;
 	SceInt32 mode;
-	SceUInt8 reserved88[0x98];
+	SceUInt8 reserved[0x98];
 } PromoterUtilPkgRequest;
 
 typedef struct PromoterUtilRifRequest {
 	char path[0x80];
-	SceUInt8 reserved80[0xC];
+	SceUInt8 flags[0xC];
 } PromoterUtilRifRequest;
 
 /* ScePromoterUtilityLAUpdate */
@@ -151,6 +151,6 @@ int promoterUtilIpcEndInfo(IPMI::Client *client, int requestId);
 int promoterUtilIpcStartProgress(IPMI::Client *client, int *pRequestId,
 					const IPMI::EventFlagInfo *pEventFlag, const char *titleId, int arg);
 int promoterUtilIpcEndProgress(IPMI::Client *client, int requestId);
-int promoterUtilIpcRemoveSavedata(IPMI::Client *client, const char *titleId, int arg1, int arg2);
+int promoterUtilIpcRemoveSavedata(IPMI::Client *client, const char *titleId, int option, int flags);
 
 #endif
