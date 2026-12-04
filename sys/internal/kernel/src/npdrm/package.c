@@ -1103,30 +1103,33 @@ __attribute__((noinline)) int NpDrmPackageSetAesWorkspace(void *workspace,
 	int *kernelActType = actType, *kernelVersionFlag = versionFlag; \
 	uint64_t *kernelAccountId = accountId; \
 	uint64_t *kernelStartTime, *kernelExpirationTime; \
+	uint64_t *userStartTime, *userExpirationTime; \
 	int ret, result; \
  \
 	ARGS_IN(args, userArgs); \
+	userStartTime = args.startTime; \
+	userExpirationTime = args.expirationTime; \
+	kernelStartTime = userStartTime; \
+	kernelExpirationTime = userExpirationTime; \
 	if (actType) { \
 		kernelActType = __builtin_alloca(sizeof(*kernelActType)); \
-		*kernelActType = 0; \
+		__builtin_memset(kernelActType, 0, sizeof(*kernelActType)); \
 	} \
 	if (versionFlag) { \
 		kernelVersionFlag = __builtin_alloca(sizeof(*kernelVersionFlag)); \
-		*kernelVersionFlag = 0; \
+		__builtin_memset(kernelVersionFlag, 0, sizeof(*kernelVersionFlag)); \
 	} \
 	if (accountId) { \
 		kernelAccountId = __builtin_alloca(sizeof(*kernelAccountId)); \
-		*kernelAccountId = 0; \
+		__builtin_memset(kernelAccountId, 0, sizeof(*kernelAccountId)); \
 	} \
-	kernelStartTime = args.startTime; \
-	if (args.startTime) { \
+	if (userStartTime) { \
 		kernelStartTime = __builtin_alloca(sizeof(*kernelStartTime)); \
-		*kernelStartTime = 0; \
+		__builtin_memset(kernelStartTime, 0, sizeof(*kernelStartTime)); \
 	} \
-	kernelExpirationTime = args.expirationTime; \
-	if (args.expirationTime) { \
+	if (userExpirationTime) { \
 		kernelExpirationTime = __builtin_alloca(sizeof(*kernelExpirationTime)); \
-		*kernelExpirationTime = 0; \
+		__builtin_memset(kernelExpirationTime, 0, sizeof(*kernelExpirationTime)); \
 	} \
 	result = _call(kernelActType, kernelVersionFlag, kernelAccountId, \
 		kernelStartTime, kernelExpirationTime); \
@@ -1145,15 +1148,15 @@ __attribute__((noinline)) int NpDrmPackageSetAesWorkspace(void *workspace,
 		if (ret < 0) \
 			return ret; \
 	} \
-	if (args.startTime) { \
-		ret = sceKernelCopyToUser(args.startTime, kernelStartTime, \
-			sizeof(*args.startTime)); \
+	if (userStartTime) { \
+		ret = sceKernelCopyToUser(userStartTime, kernelStartTime, \
+			sizeof(*userStartTime)); \
 		if (ret < 0) \
 			return ret; \
 	} \
-	if (args.expirationTime) \
-		return copyResult(result, sceKernelCopyToUser(args.expirationTime, \
-			kernelExpirationTime, sizeof(*args.expirationTime))); \
+	if (userExpirationTime) \
+		return copyResult(result, sceKernelCopyToUser(userExpirationTime, \
+			kernelExpirationTime, sizeof(*userExpirationTime))); \
 	return result; \
 
 int _sceNpDrmCheckActData(int *actType, int *versionFlag, uint64_t *accountId,
