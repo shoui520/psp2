@@ -215,7 +215,7 @@ static void onControlTransferCompletion(int result, int count, void *arg)
 	sceKernelSetEventFlag(a->controlEvent, result < 0 ? CONTROL_FAILED : CONTROL_DONE);
 }
 
-static int readRegister(struct SceUsbEtherSmscContext *a, unsigned short reg, unsigned int *value)
+static int __attribute__((noinline, noclone)) readRegister(struct SceUsbEtherSmscContext *a, unsigned short reg, unsigned int *value)
 {
 	unsigned int bits;
 	int ret;
@@ -241,7 +241,7 @@ static int readRegister(struct SceUsbEtherSmscContext *a, unsigned short reg, un
 	return ret;
 }
 
-static int writeRegister(struct SceUsbEtherSmscContext *a, unsigned short reg, unsigned int value)
+static int __attribute__((noinline, noclone)) writeRegister(struct SceUsbEtherSmscContext *a, unsigned short reg, unsigned int value)
 {
 	unsigned int bits;
 	int ret;
@@ -296,12 +296,12 @@ static int __attribute__((noinline)) receiveBuffer(struct SceUsbEtherSmscContext
 
 static int __attribute__((noinline)) connected(struct SceUsbEtherSmscContext *a)
 {
-	__atomic_fetch_or(&a->flags, SMSC_FLAG_ATTACHED, __ATOMIC_SEQ_CST);
+	__atomic_fetch_or(&a->flags, SMSC_FLAG_ATTACHED, __ATOMIC_RELEASE);
 	return sceKernelSetEventFlag(a->workerEvent, WORKER_ATTACHED);
 }
 static int __attribute__((noinline)) disconnected(struct SceUsbEtherSmscContext *a)
 {
-	__atomic_fetch_and(&a->flags, ~SMSC_FLAG_ATTACHED, __ATOMIC_SEQ_CST);
+	__atomic_fetch_and(&a->flags, ~SMSC_FLAG_ATTACHED, __ATOMIC_RELEASE);
 	sceKernelSetEventFlag(a->workerEvent, WORKER_DETACH);
 	a->link = 0;
 	return 0;
@@ -323,16 +323,19 @@ static int probeDevice(int device)
 {
 	SceUsbdDeviceDescriptor *desc;
 	SceUsbdInterfaceDescriptor *iface;
+	unsigned short vendor, product;
 	void *scan;
 
 	desc = SceUsbdForDriver_BC3EF82B(device, NULL, 1);
 	if (!desc)
 		return -1;
-	if (desc->idVendor == SMSC_VENDOR) {
-		if (desc->idProduct != SMSC_PRODUCT_LAN9500 &&
-		    desc->idProduct != SMSC_PRODUCT_LAN9500A)
+	vendor = desc->idVendor;
+	product = desc->idProduct;
+	if (vendor == SMSC_VENDOR) {
+		if (product != SMSC_PRODUCT_LAN9500 &&
+		    product != SMSC_PRODUCT_LAN9500A)
 			return -1;
-	} else if (desc->idVendor != SONY_VENDOR || desc->idProduct != SONY_PRODUCT_ETHER) {
+	} else if (vendor != SONY_VENDOR || product != SONY_PRODUCT_ETHER) {
 		return -1;
 	}
 	s_probed = 1;
@@ -351,13 +354,15 @@ static int onAttach(int device)
 	SceUsbdEndpointDescriptor *endpoint;
 	SceUsbdDeviceRequest request;
 	unsigned int bits;
-	unsigned int speed = 0xb01;
+	unsigned int speed;
 	void *scan;
 	int ret, i;
 
 	if (!a)
 		return -1;
-	a->controlPipe = a->rxPipe = a->txPipe = -1;
+	a->controlPipe = -1;
+	a->rxPipe = -1;
+	a->txPipe = -1;
 	ret = sceKernelClearEventFlag(a->controlEvent, 0);
 	if (ret < 0)
 		return ret;
@@ -421,7 +426,6 @@ static int onAttach(int device)
 }
 static int __attribute__((noinline, noclone)) initializeUsb(struct SceUsbEtherSmscContext *a)
 {
-	unsigned int hardware;
 	int ret, n;
 
 	ret = sceKernelCreateEventFlag("SceSmscControlTransfer", 0, 0, NULL);
@@ -437,25 +441,28 @@ static int __attribute__((noinline, noclone)) initializeUsb(struct SceUsbEtherSm
 	if (SceSblAIMgrForDriver_71608CA3()) {
 		SceSysconForDriver_3274A925(1);
 		sceSysconCtrlDeviceReset(0x20, 1);
-	}
-	hardware = SceSysconForDriver_CBD6D8BC();
-	if ((hardware & 0xff0000) != 0x100000)
+		if ((SceSysconForDriver_CBD6D8BC() & 0xff0000) != 0x100000)
+			return SceUsbdForDriver_1EC94F18(&s_driver);
+	} else if ((SceSysconForDriver_CBD6D8BC() & 0xff0000) != 0x100000) {
 		return SceUsbdForDriver_1EC94F18(&s_driver);
-	ret = sceUsbServMacSelect(2, 0);
-	if (ret < 0 && ret != (int)0x80248001)
-		return ret;
-	s_probed = 0;
-	ret = SceUsbdForDriver_1EC94F18(&s_driver);
-	if (ret < 0)
-		return ret;
-	for (n = 0; n < 50; n++) {
-		if (s_probed)
-			return 0;
-		sceKernelDelayThread(10000);
 	}
-	SceUsbdForDriver_216F108D(&s_driver);
-	ret = sceUsbServMacSelect(2, 1);
-	return ret < 0 ? ret : SMSC_ERROR_NO_DEVICE;
+	ret = sceUsbServMacSelect(2, 0);
+	if (ret >= 0 || ret == (int)0x80248001) {
+		s_probed = 0;
+		ret = SceUsbdForDriver_1EC94F18(&s_driver);
+		if (ret >= 0) {
+			for (n = 0; n < 50; n++) {
+				if (s_probed)
+					return 0;
+				sceKernelDelayThread(10000);
+			}
+			SceUsbdForDriver_216F108D(&s_driver);
+			ret = sceUsbServMacSelect(2, 1);
+			if (ret >= 0)
+				ret = SMSC_ERROR_NO_DEVICE;
+		}
+	}
+	return ret;
 }
 
 static inline __attribute__((always_inline)) int pollMii(struct SceUsbEtherSmscContext *a, unsigned int *value)
@@ -516,123 +523,129 @@ static int updateLink(struct SceUsbEtherSmscContext *a)
 	int ret;
 
 	lockFastMutex(&a->mutex);
-	ret = readPhy(a, MII_BMSR, (unsigned short *)&data);
-	if (ret < 0)
-		goto out;
-	if (a->link & NET_DRIVER_LINK_UP) {
-		if (!(data & BMSR_LSTATUS)) {
-			a->link = 0;
-			a->driver.notify(&a->driver, NET_DRIVER_EVENT_LINK_DOWN, NULL, 0);
+	do {
+		ret = readPhy(a, MII_BMSR, (unsigned short *)&data);
+		if (ret < 0)
+			break;
+		if (a->link & NET_DRIVER_LINK_UP) {
+			if (!(data & BMSR_LSTATUS)) {
+				a->link = 0;
+				a->driver.notify(&a->driver, NET_DRIVER_EVENT_LINK_DOWN, NULL, 0);
+			}
+			break;
 		}
-		goto out;
-	}
-	if (!(data & BMSR_LSTATUS))
-		goto out;
-	ret = readPhy(a, MII_BMCR, (unsigned short *)&data);
-	if (ret < 0)
-		goto out;
-	if (data & BMCR_ANENABLE) {
-		ret = readPhy(a, MII_LPA, &partner);
+		if (!(data & BMSR_LSTATUS))
+			break;
+		ret = readPhy(a, MII_BMCR, (unsigned short *)&data);
 		if (ret < 0)
-			goto out;
-		ret = readPhy(a, MII_ADVERTISE, (unsigned short *)&advertised);
-		if (ret < 0)
-			goto out;
-		data = partner & (unsigned short)advertised;
-		if (data & ADVERTISE_100FULL)
-			a->link = LINK_AUTO_100M | NET_DRIVER_LINK_FULL_DUPLEX;
-		else if (data & ADVERTISE_100HALF)
-			a->link = LINK_AUTO_100M;
-		else if (data & ADVERTISE_10FULL)
-			a->link = LINK_AUTO_10M | NET_DRIVER_LINK_FULL_DUPLEX;
-		else if (data & ADVERTISE_10HALF)
-			a->link = LINK_AUTO_10M;
-	} else {
-		a->link = data & BMCR_SPEED100 ? LINK_UP_100M : LINK_UP_10M;
-		if (data & BMCR_FULLDPLX)
-			a->link |= NET_DRIVER_LINK_FULL_DUPLEX;
-	}
-	mac = a->macControl & ~(MAC_CR_FDPX | MAC_CR_RCVOWN);
-	mac |= a->link & NET_DRIVER_LINK_FULL_DUPLEX ? MAC_CR_FDPX : MAC_CR_RCVOWN;
-	a->macControl = mac;
-	ret = writeRegister(a, SMSC_MAC_CR, mac);
-	if (ret >= 0)
-		a->driver.notify(&a->driver, NET_DRIVER_EVENT_LINK_UP, NULL, 0);
-out:
+			break;
+		if (data & BMCR_ANENABLE) {
+			ret = readPhy(a, MII_LPA, &partner);
+			if (ret < 0)
+				break;
+			ret = readPhy(a, MII_ADVERTISE, (unsigned short *)&advertised);
+			if (ret < 0)
+				break;
+			data = partner & (unsigned short)advertised;
+			if (data & ADVERTISE_100FULL)
+				a->link = LINK_AUTO_100M | NET_DRIVER_LINK_FULL_DUPLEX;
+			else if (data & ADVERTISE_100HALF)
+				a->link = LINK_AUTO_100M;
+			else if (data & ADVERTISE_10FULL)
+				a->link = LINK_AUTO_10M | NET_DRIVER_LINK_FULL_DUPLEX;
+			else if (data & ADVERTISE_10HALF)
+				a->link = LINK_AUTO_10M;
+		} else {
+			a->link = data & BMCR_SPEED100 ? LINK_UP_100M : LINK_UP_10M;
+			if (data & BMCR_FULLDPLX)
+				a->link |= NET_DRIVER_LINK_FULL_DUPLEX;
+		}
+		mac = a->macControl & ~(MAC_CR_FDPX | MAC_CR_RCVOWN);
+		mac |= a->link & NET_DRIVER_LINK_FULL_DUPLEX ? MAC_CR_FDPX : MAC_CR_RCVOWN;
+		a->macControl = mac;
+		ret = writeRegister(a, SMSC_MAC_CR, mac);
+		if (ret >= 0)
+			a->driver.notify(&a->driver, NET_DRIVER_EVENT_LINK_UP, NULL, 0);
+	} while (0);
 	sceKernelUnlockFastMutex(&a->mutex);
 	return ret;
 }
-static int setLink(struct SceUsbEtherSmscContext *a, unsigned int mode)
+static int __attribute__((noinline, noclone)) setLink(struct SceUsbEtherSmscContext *a, unsigned int mode)
 {
 	unsigned int control, advertisement = 0, data;
-	int ret, n;
+	int ret, n, valid = 1;
 
 	lockFastMutex(&a->mutex);
-	switch (mode) {
-	case 0:
-		control = BMCR_PDOWN;
-		break;
-	case LINK_UP_10M:
-		control = 0;
-		break;
-	case LINK_UP_10M | NET_DRIVER_LINK_FULL_DUPLEX:
-		control = BMCR_FULLDPLX;
-		break;
-	case LINK_AUTO_10M:
-		control = BMCR_ANENABLE | BMCR_ANRESTART;
-		advertisement = ADVERTISE_10HALF;
-		break;
-	case LINK_AUTO_10M | NET_DRIVER_LINK_FULL_DUPLEX:
-		control = BMCR_ANENABLE | BMCR_ANRESTART | BMCR_FULLDPLX;
-		advertisement = ADVERTISE_10FULL;
-		break;
-	case LINK_UP_100M:
-		control = BMCR_SPEED100;
-		break;
-	case LINK_UP_100M | NET_DRIVER_LINK_FULL_DUPLEX:
-		control = BMCR_SPEED100 | BMCR_FULLDPLX;
-		break;
-	case LINK_AUTO_100M:
-		control = BMCR_SPEED100 | BMCR_ANENABLE | BMCR_ANRESTART;
-		advertisement = ADVERTISE_100HALF;
-		break;
-	case LINK_AUTO_100M | NET_DRIVER_LINK_FULL_DUPLEX:
-		control = BMCR_SPEED100 | BMCR_ANENABLE | BMCR_ANRESTART | BMCR_FULLDPLX;
-		advertisement = ADVERTISE_100FULL;
-		break;
-	case NET_DRIVER_LINK_ANY:
-		control = BMCR_SPEED100 | BMCR_ANENABLE | BMCR_ANRESTART | BMCR_FULLDPLX;
-		advertisement = ADVERTISE_ALL;
-		break;
-	default:
-		ret = SMSC_ERROR_NOT_SUPPORTED;
-		goto out;
-	}
-	ret = writePhy(a, MII_BMCR, control);
-	if (ret < 0)
-		goto out;
-	if (mode & NET_DRIVER_LINK_AUTO) {
-		ret = writePhy(a, MII_ADVERTISE, advertisement);
+	do {
+		switch (mode) {
+		case 0:
+			control = BMCR_PDOWN;
+			break;
+		case LINK_UP_10M:
+			control = 0;
+			break;
+		case LINK_UP_10M | NET_DRIVER_LINK_FULL_DUPLEX:
+			control = BMCR_FULLDPLX;
+			break;
+		case LINK_AUTO_10M:
+			control = BMCR_ANENABLE | BMCR_ANRESTART;
+			advertisement = ADVERTISE_10HALF;
+			break;
+		case LINK_AUTO_10M | NET_DRIVER_LINK_FULL_DUPLEX:
+			control = BMCR_ANENABLE | BMCR_ANRESTART | BMCR_FULLDPLX;
+			advertisement = ADVERTISE_10FULL;
+			break;
+		case LINK_UP_100M:
+			control = BMCR_SPEED100;
+			break;
+		case LINK_UP_100M | NET_DRIVER_LINK_FULL_DUPLEX:
+			control = BMCR_SPEED100 | BMCR_FULLDPLX;
+			break;
+		case LINK_AUTO_100M:
+			control = BMCR_SPEED100 | BMCR_ANENABLE | BMCR_ANRESTART;
+			advertisement = ADVERTISE_100HALF;
+			break;
+		case LINK_AUTO_100M | NET_DRIVER_LINK_FULL_DUPLEX:
+			control = BMCR_SPEED100 | BMCR_ANENABLE | BMCR_ANRESTART | BMCR_FULLDPLX;
+			advertisement = ADVERTISE_100FULL;
+			break;
+		case NET_DRIVER_LINK_ANY:
+			control = BMCR_SPEED100 | BMCR_ANENABLE | BMCR_ANRESTART | BMCR_FULLDPLX;
+			advertisement = ADVERTISE_ALL;
+			break;
+		default:
+			ret = SMSC_ERROR_NOT_SUPPORTED;
+			valid = 0;
+			break;
+		}
+		if (!valid)
+			break;
+		ret = writePhy(a, MII_BMCR, control);
 		if (ret < 0)
-			goto out;
-	}
-	a->link = 0;
-	if (a->flags & SMSC_FLAG_REGISTERED)
-		a->driver.notify(&a->driver, NET_DRIVER_EVENT_LINK_DOWN, NULL, 0);
-	ret = readPhy(a, MII_BMCR, (unsigned short *)&data);
-	if (ret < 0)
-		goto out;
-	ret = writePhy(a, MII_BMCR, (data & 0x7fff) | BMCR_RESET);
-	if (ret < 0)
-		goto out;
-	for (n = 0; n < 100; n++) {
+			break;
+		if (mode & NET_DRIVER_LINK_AUTO) {
+			ret = writePhy(a, MII_ADVERTISE, advertisement);
+			if (ret < 0)
+				break;
+		}
+		a->link = 0;
+		if (a->flags & SMSC_FLAG_REGISTERED)
+			a->driver.notify(&a->driver, NET_DRIVER_EVENT_LINK_DOWN, NULL, 0);
 		ret = readPhy(a, MII_BMCR, (unsigned short *)&data);
-		if (ret < 0 || !(data & BMCR_RESET))
-			goto out;
-		sceKernelDelayThread(10000);
-	}
-	ret = SMSC_ERROR_TIMEOUT;
-out:
+		if (ret < 0)
+			break;
+		ret = writePhy(a, MII_BMCR, (data & 0x7fff) | BMCR_RESET);
+		if (ret < 0)
+			break;
+		for (n = 0; n < 100; n++) {
+			ret = readPhy(a, MII_BMCR, (unsigned short *)&data);
+			if (ret < 0 || !(data & BMCR_RESET))
+				break;
+			sceKernelDelayThread(10000);
+		}
+		if (n == 100)
+			ret = SMSC_ERROR_TIMEOUT;
+	} while (0);
 	sceKernelUnlockFastMutex(&a->mutex);
 	return ret;
 }
@@ -640,52 +653,53 @@ out:
 static int setMulticast(struct NetDriver *driver, const unsigned char *addresses, unsigned int length)
 {
 	struct SceUsbEtherSmscContext *a = driver->private;
-	unsigned int lower = 0, upper = 0, crc, index, i, bit, count;
+	unsigned int lower = 0, upper = 0, crc, index, mask, i, bit, count;
 	int ret;
 
 	if (!a->active)
 		return SMSC_ERROR_NOT_READY;
 	sceKernelAtomicAddAndGet32(&a->references, 1);
 	lockFastMutex(&a->mutex);
-	if (!addresses) {
-		if (length) {
-			ret = SMSC_ERROR_INVALID_ARGUMENT;
-			goto out;
-		}
-		a->macControl &= ~(MAC_CR_MCPAS | MAC_CR_HPFILT);
-	} else {
-		if (length % sizeof(SceNetEtherAddr)) {
-			ret = SMSC_ERROR_INVALID_ARGUMENT;
-			goto out;
-		}
-		a->macControl = (a->macControl & ~MAC_CR_MCPAS) | MAC_CR_HPFILT;
-		for (count = length / sizeof(SceNetEtherAddr); count; count--, addresses += sizeof(SceNetEtherAddr)) {
-			crc = ~0U;
-			for (i = 0; i < 6; i++) {
-				for (bit = 0; bit < 8; bit++) {
-					unsigned int feedback = (crc ^ (addresses[i] >> bit)) & 1;
-
-					crc >>= 1;
-					if (feedback)
-						crc ^= 0xedb88320;
-				}
+	do {
+		if (addresses) {
+			if (length % sizeof(SceNetEtherAddr)) {
+				ret = SMSC_ERROR_INVALID_ARGUMENT;
+				break;
 			}
-			index = 0;
-			for (bit = 0; bit < 6; bit++)
-				index = (index << 1) | ((crc >> bit) & 1);
-			if (index & 32)
-				upper |= 1U << (index & 31);
-			else
-				lower |= 1U << index;
+			a->macControl = (a->macControl & ~(MAC_CR_MCPAS | MAC_CR_HPFILT)) | MAC_CR_HPFILT;
+			for (count = length / sizeof(SceNetEtherAddr); count; count--, addresses += sizeof(SceNetEtherAddr)) {
+				crc = ~0U;
+				for (i = 0; i < 6; i++) {
+					for (bit = 0; bit < 8; bit++) {
+						unsigned int feedback = (crc ^ (addresses[i] >> bit)) & 1;
+
+						crc >>= 1;
+						if (feedback)
+							crc ^= 0xedb88320;
+					}
+				}
+				index = ((crc & 0x20) >> 5) | ((crc & 0x10) >> 3) |
+					((crc & 0x08) >> 1) | ((crc & 0x04) << 1) |
+					((crc & 0x02) << 3) | ((crc & 0x01) << 5);
+				mask = 1U << (index & 31);
+				if (index & 32)
+					upper |= mask;
+				else
+					lower |= mask;
+			}
+		} else if (length == 0) {
+			a->macControl &= ~(MAC_CR_MCPAS | MAC_CR_HPFILT);
+		} else {
+			ret = SMSC_ERROR_INVALID_ARGUMENT;
+			break;
 		}
-	}
-	ret = writeRegister(a, SMSC_MAC_CR, a->macControl);
-	if (ret >= 0) {
-		ret = writeRegister(a, SMSC_HASHH, upper);
-		if (ret >= 0)
-			ret = writeRegister(a, SMSC_HASHL, lower);
-	}
-out:
+		ret = writeRegister(a, SMSC_MAC_CR, a->macControl);
+		if (ret >= 0) {
+			ret = writeRegister(a, SMSC_HASHH, upper);
+			if (ret >= 0)
+				ret = writeRegister(a, SMSC_HASHL, lower);
+		}
+	} while (0);
 	sceKernelUnlockFastMutex(&a->mutex);
 	sceKernelAtomicSubAndGet32(&a->references, 1);
 	return ret;
@@ -699,7 +713,7 @@ static int kickTx(struct NetDriver *driver, int argument)
 	if (!a->active)
 		return SMSC_ERROR_NOT_READY;
 	sceKernelAtomicAddAndGet32(&a->references, 1);
-	if (__atomic_fetch_add(&a->pendingTx, 1, __ATOMIC_SEQ_CST) == 0)
+	if (__atomic_fetch_add(&a->pendingTx, 1, __ATOMIC_RELEASE) == 0)
 		sceKernelSetEventFlag(a->workerEvent, WORKER_TX);
 	sceKernelAtomicSubAndGet32(&a->references, 1);
 	return 0;
@@ -743,15 +757,17 @@ static int interfaceClose(struct NetDriver *driver, int argument)
 static int interfaceOpen(struct NetDriver *driver, int argument)
 {
 	struct SceUsbEtherSmscContext *a = driver->private;
-	int error = NET_DRIVER_ERROR_NOT_READY;
 
 	(void)argument;
-	if (a->state & SMSC_STATE_USB_POWER)
+	if (a->state & SMSC_STATE_USB_POWER) {
 		sceKernelSetEventFlag(a->workerEvent, WORKER_OPEN);
-	else
+	} else {
+		int error = NET_DRIVER_ERROR_NOT_READY;
+
 		driver->notify(driver,
 			NET_DRIVER_EVENT(NET_DRIVER_EVENT_STATUS,
 					 NET_DRIVER_STATUS_ERROR), &error, 4);
+	}
 	return 0;
 }
 static int interfaceControl(struct NetDriver *driver, unsigned int command,
@@ -773,17 +789,23 @@ static int interfaceControl(struct NetDriver *driver, unsigned int command,
 		case NET_DRIVER_CTL_SET_LINK:
 			ret = setLink(a, *value);
 			break;
-		case NET_DRIVER_CTL_SET_PROMISCUOUS:
+		case NET_DRIVER_CTL_SET_PROMISCUOUS: {
+			int enable = *value;
+
 			lockFastMutex(&a->mutex);
-			if (*value == 1)
+			if (enable == 1)
 				a->macControl |= MAC_CR_PRMS;
 			else
 				a->macControl &= ~MAC_CR_PRMS;
 			ret = writeRegister(a, SMSC_MAC_CR, a->macControl);
 			sceKernelUnlockFastMutex(&a->mutex);
 			break;
+		}
 		case NET_DRIVER_CTL_GET_PROMISCUOUS:
-			*value = !!(a->macControl & MAC_CR_PRMS);
+			if (a->macControl & MAC_CR_PRMS)
+				*value = 1;
+			else
+				*value = 0;
 			ret = 0;
 			break;
 		default:
@@ -854,68 +876,74 @@ static inline __attribute__((always_inline)) int initializeAdapter(struct SceUsb
 	int ret, count, uid;
 
 	lockFastMutex(&a->mutex);
-	ret = writeRegister(a, SMSC_HW_CFG, HW_CFG_BIR | HW_CFG_LRST);
-	if (ret < 0)
-		goto unlock;
-	for (;;) {
+	do {
+		ret = writeRegister(a, SMSC_HW_CFG, HW_CFG_BIR | HW_CFG_LRST);
+		if (ret < 0)
+			break;
+		for (;;) {
+			ret = readRegister(a, SMSC_HW_CFG, &value);
+			if (ret < 0)
+				break;
+			if (!(value & HW_CFG_LRST))
+				break;
+			sceKernelDelayThread(10000);
+		}
+		if (ret < 0)
+			break;
+		ret = writeRegister(a, SMSC_PM_CTRL, PM_CTRL_PHY_RST);
+		if (ret < 0)
+			break;
+		for (;;) {
+			ret = readRegister(a, SMSC_PM_CTRL, &value);
+			if (ret < 0)
+				break;
+			if (!(value & PM_CTRL_PHY_RST))
+				break;
+			sceKernelDelayThread(10000);
+		}
+		if (ret < 0)
+			break;
 		ret = readRegister(a, SMSC_HW_CFG, &value);
 		if (ret < 0)
-			goto unlock;
-		if (!(value & HW_CFG_LRST))
 			break;
-		sceKernelDelayThread(10000);
-	}
-	ret = writeRegister(a, SMSC_PM_CTRL, PM_CTRL_PHY_RST);
-	if (ret < 0)
-		goto unlock;
-	for (;;) {
-		ret = readRegister(a, SMSC_PM_CTRL, &value);
+		value = (value & ~HW_CFG_RXDOFF_MASK) | HW_CFG_BIR | HW_CFG_RXDOFF_2 | HW_CFG_MEF | HW_CFG_BCE;
+		ret = writeRegister(a, SMSC_HW_CFG, value);
 		if (ret < 0)
-			goto unlock;
-		if (!(value & PM_CTRL_PHY_RST))
 			break;
-		sceKernelDelayThread(10000);
-	}
-	ret = readRegister(a, SMSC_HW_CFG, &value);
-	if (ret < 0)
-		goto unlock;
-	value = (value & ~HW_CFG_RXDOFF_MASK) | HW_CFG_BIR | HW_CFG_RXDOFF_2 | HW_CFG_MEF | HW_CFG_BCE;
-	ret = writeRegister(a, SMSC_HW_CFG, value);
-	if (ret < 0)
-		goto unlock;
-	value = __aeabi_uidiv(a->bufferSize, a->rxMaxPacket);
-	ret = writeRegister(a, SMSC_BURST_CAP, value);
-	if (ret < 0)
-		goto unlock;
-	ret = writeRegister(a, SMSC_BULK_IN_DLY, 0x2000);
-	if (ret < 0)
-		goto unlock;
-	ret = writeRegister(a, SMSC_INT_EP_CTL, 0x48000);
-	if (ret < 0)
-		goto unlock;
-	a->macControl = 0;
-	ret = writeRegister(a, SMSC_MAC_CR, 0);
-	if (ret < 0)
-		goto unlock;
-	ret = writeRegister(a, SMSC_VLAN1, 0x8100);	/* the 802.1Q tag */
-	if (ret < 0)
-		goto unlock;
-	ret = writeRegister(a, SMSC_COE_CR, 0x10001);
-	if (ret < 0)
-		goto unlock;
-	ret = writeRegister(a, SMSC_AFC_CFG, 0xf830a1);
-	if (ret < 0)
-		goto unlock;
-	ret = writeRegister(a, SMSC_LED_GPIO_CFG, 0x1110000);
-	if (ret < 0)
-		goto unlock;
-	ret = writeRegister(a, SMSC_GPIO_CFG, 0xfe01018f);
-	if (ret < 0)
-		goto unlock;
-	ret = readPhy(a, PHY_INT_SRC, &phy);
-	if (ret < 0)
-		goto unlock;
-	ret = writePhy(a, PHY_INT_MASK, PHY_INT_ANEG_COMPLETE | PHY_INT_LINK_DOWN);
+		value = __aeabi_uidiv(a->bufferSize, a->rxMaxPacket);
+		ret = writeRegister(a, SMSC_BURST_CAP, value);
+		if (ret < 0)
+			break;
+		ret = writeRegister(a, SMSC_BULK_IN_DLY, 0x2000);
+		if (ret < 0)
+			break;
+		ret = writeRegister(a, SMSC_INT_EP_CTL, 0x48000);
+		if (ret < 0)
+			break;
+		a->macControl = 0;
+		ret = writeRegister(a, SMSC_MAC_CR, 0);
+		if (ret < 0)
+			break;
+		ret = writeRegister(a, SMSC_VLAN1, 0x8100);	/* the 802.1Q tag */
+		if (ret < 0)
+			break;
+		ret = writeRegister(a, SMSC_COE_CR, 0x10001);
+		if (ret < 0)
+			break;
+		ret = writeRegister(a, SMSC_AFC_CFG, 0xf830a1);
+		if (ret < 0)
+			break;
+		ret = writeRegister(a, SMSC_LED_GPIO_CFG, 0x1110000);
+		if (ret < 0)
+			break;
+		ret = writeRegister(a, SMSC_GPIO_CFG, 0xfe01018f);
+		if (ret < 0)
+			break;
+		ret = readPhy(a, PHY_INT_SRC, &phy);
+		if (ret < 0)
+			break;
+		ret = writePhy(a, PHY_INT_MASK, PHY_INT_ANEG_COMPLETE | PHY_INT_LINK_DOWN);
+	} while (0);
 	sceKernelUnlockFastMutex(&a->mutex);
 	if (ret < 0)
 		return ret;
@@ -986,7 +1014,7 @@ static inline __attribute__((always_inline)) int initializeAdapter(struct SceUsb
 		ret = SceNetPsForDriver_1ABF937D(&a->driver);
 		if (ret < 0)
 			return ret;
-		__atomic_fetch_or(&a->flags, SMSC_FLAG_REGISTERED, __ATOMIC_SEQ_CST);
+		__atomic_fetch_or(&a->flags, SMSC_FLAG_REGISTERED, __ATOMIC_RELEASE);
 		memset(&opt, 0, sizeof(opt));
 		opt.size = sizeof(opt);
 		opt.attr = SCE_KERNEL_ALLOC_MEMBLOCK_ATTR_PHYCONT |
@@ -1023,7 +1051,7 @@ static inline __attribute__((always_inline)) int initializeAdapter(struct SceUsb
 	ret = receiveBuffer(a, a->rxBuffer, a->bufferSize);
 	if (ret < 0)
 		return ret;
-	__atomic_fetch_or(&a->flags, SMSC_FLAG_INITIALIZED, __ATOMIC_SEQ_CST);
+	__atomic_fetch_or(&a->flags, SMSC_FLAG_INITIALIZED, __ATOMIC_RELEASE);
 	a->state |= SMSC_STATE_USB_POWER;
 	ScePowerForDriver_B24263F0(2, powerEvent);
 	for (count = 0; count < 30; count++) {
@@ -1033,27 +1061,25 @@ static inline __attribute__((always_inline)) int initializeAdapter(struct SceUsb
 			break;
 	}
 	return 0;
-unlock:
-	sceKernelUnlockFastMutex(&a->mutex);
-	return ret;
 }
 
 static inline __attribute__((always_inline)) int startInterface(struct SceUsbEtherSmscContext *a, int *retries)
 {
-	int ret;
+	int ret, n;
 
-	for (int n = 0; n < 10; n++) {
+	for (n = 0; n < 10; n++) {
 		if (a->flags & SMSC_FLAG_ATTACHED)
-			goto attached;
+			break;
 		sceKernelDelayThread(1000000);
 	}
-	/* Sony leaves the retry count alone when the device never attached */
-	ret = SMSC_ERROR_NO_DEVICE;
-	a->driver.notify(&a->driver,
-		NET_DRIVER_EVENT(NET_DRIVER_EVENT_STATUS,
-				 NET_DRIVER_STATUS_ERROR), &ret, 4);
-	return ret;
-attached:
+	if (n == 10) {
+		/* Sony leaves the retry count alone when the device never attached */
+		ret = SMSC_ERROR_NO_DEVICE;
+		a->driver.notify(&a->driver,
+			NET_DRIVER_EVENT(NET_DRIVER_EVENT_STATUS,
+					 NET_DRIVER_STATUS_ERROR), &ret, 4);
+		return ret;
+	}
 	if ((a->flags & SMSC_FLAG_INITIALIZED) && (a->link & NET_DRIVER_LINK_UP)) {
 		lockFastMutex(&a->mutex);
 		a->macControl |= MAC_CR_TXEN;
@@ -1061,18 +1087,28 @@ attached:
 		if (ret >= 0)
 			ret = writeRegister(a, SMSC_TX_CFG, TX_CFG_ON);
 		sceKernelUnlockFastMutex(&a->mutex);
-		if (ret < 0)
-			goto error;
+		if (ret < 0) {
+			*retries = 0;
+			a->driver.notify(&a->driver,
+				NET_DRIVER_EVENT(NET_DRIVER_EVENT_STATUS,
+						 NET_DRIVER_STATUS_ERROR), &ret, 4);
+			return ret;
+		}
 		lockFastMutex(&a->mutex);
 		a->macControl |= MAC_CR_RXEN;
 		ret = writeRegister(a, SMSC_MAC_CR, a->macControl);
 		sceKernelUnlockFastMutex(&a->mutex);
-		if (ret < 0)
-			goto error;
+		if (ret < 0) {
+			*retries = 0;
+			a->driver.notify(&a->driver,
+				NET_DRIVER_EVENT(NET_DRIVER_EVENT_STATUS,
+						 NET_DRIVER_STATUS_ERROR), &ret, 4);
+			return ret;
+		}
 		a->driver.notify(&a->driver,
 			NET_DRIVER_EVENT(NET_DRIVER_EVENT_STATUS,
 					 NET_DRIVER_STATUS_STARTED), NULL, 0);
-		__atomic_fetch_or(&a->flags, SMSC_FLAG_OPEN, __ATOMIC_SEQ_CST);
+		__atomic_fetch_or(&a->flags, SMSC_FLAG_OPEN, __ATOMIC_RELEASE);
 		*retries = 0;
 	} else if (*retries == 10) {
 		ret = SMSC_ERROR_TIMEOUT;
@@ -1087,12 +1123,6 @@ attached:
 		sceKernelDelayThread(1000000);
 	}
 	return 0;
-error:
-	*retries = 0;
-	a->driver.notify(&a->driver,
-		NET_DRIVER_EVENT(NET_DRIVER_EVENT_STATUS,
-				 NET_DRIVER_STATUS_ERROR), &ret, 4);
-	return ret;
 }
 static inline __attribute__((always_inline)) int stopInterface(struct SceUsbEtherSmscContext *a)
 {
@@ -1106,73 +1136,74 @@ static inline __attribute__((always_inline)) int stopInterface(struct SceUsbEthe
 					 NET_DRIVER_STATUS_STOPPED), NULL, 0);
 		return 0;
 	}
-	__atomic_fetch_and(&a->flags, ~SMSC_FLAG_OPEN, __ATOMIC_SEQ_CST);
+	__atomic_fetch_and(&a->flags, ~SMSC_FLAG_OPEN, __ATOMIC_RELEASE);
 	lockFastMutex(&a->mutex);
-	ret = writeRegister(a, SMSC_TX_CFG, TX_CFG_STOP);
-	if (ret < 0)
-		goto errorUnlock;
-	for (count = 0; count < 100; count++) {
+	do {
+		ret = writeRegister(a, SMSC_TX_CFG, TX_CFG_STOP);
+		if (ret < 0)
+			break;
+		for (count = 0; count < 100; count++) {
+			ret = readRegister(a, SMSC_TX_CFG, &value);
+			if (ret < 0 || !(value & (TX_CFG_ON | TX_CFG_STOP)))
+				break;
+			sceKernelDelayThread(1000);
+		}
+		if (value & (TX_CFG_ON | TX_CFG_STOP)) {
+			ret = SMSC_ERROR_TIMEOUT;
+			break;
+		}
+		a->macControl &= ~MAC_CR_TXEN;
+		ret = writeRegister(a, SMSC_MAC_CR, a->macControl);
+		if (ret < 0)
+			break;
+		ret = writeRegister(a, SMSC_TX_CFG, TX_CFG_FIFO_FLUSH);
+		if (ret < 0)
+			break;
 		ret = readRegister(a, SMSC_TX_CFG, &value);
-		if (ret < 0 || !(value & (TX_CFG_ON | TX_CFG_STOP)))
+		if (ret < 0)
 			break;
-		sceKernelDelayThread(1000);
-	}
-	if (value & (TX_CFG_ON | TX_CFG_STOP)) {
-		ret = SMSC_ERROR_TIMEOUT;
-		goto errorUnlock;
-	}
-	a->macControl &= ~MAC_CR_TXEN;
-	ret = writeRegister(a, SMSC_MAC_CR, a->macControl);
-	if (ret < 0)
-		goto errorUnlock;
-	ret = writeRegister(a, SMSC_TX_CFG, TX_CFG_FIFO_FLUSH);
-	if (ret < 0)
-		goto errorUnlock;
-	ret = readRegister(a, SMSC_TX_CFG, &value);
-	if (ret < 0)
-		goto errorUnlock;
-	if (value & TX_CFG_FIFO_FLUSH) {
-		ret = SMSC_ERROR_NOT_READY;
-		goto errorUnlock;
-	}
-	sceKernelUnlockFastMutex(&a->mutex);
-	lockFastMutex(&a->mutex);
-	ret = writeRegister(a, SMSC_INT_STS, INT_STS_RX_STOP);
-	if (ret < 0)
-		goto errorUnlock;
-	ret = readRegister(a, SMSC_MAC_CR, &value);
-	if (ret < 0)
-		goto errorUnlock;
-	a->macControl &= ~MAC_CR_RXEN;
-	ret = writeRegister(a, SMSC_MAC_CR, a->macControl);
-	if (ret < 0)
-		goto errorUnlock;
-	for (count = 0; count < 2; count++) {
-		ret = readRegister(a, SMSC_INT_STS, &value);
-		if (ret < 0 || (value & INT_STS_RX_STOP))
+		if (value & TX_CFG_FIFO_FLUSH) {
+			ret = SMSC_ERROR_NOT_READY;
 			break;
-		sceKernelDelayThread(1000);
-	}
-	if (!(value & INT_STS_RX_STOP)) {
-		ret = SMSC_ERROR_TIMEOUT;
-		goto errorUnlock;
-	}
-	ret = writeRegister(a, SMSC_RX_CFG, RX_CFG_FIFO_FLUSH);
-	if (ret < 0)
-		goto errorUnlock;
-	ret = readRegister(a, SMSC_RX_CFG, &value);
-	if (ret < 0)
-		goto errorUnlock;
-	if (value & RX_CFG_FIFO_FLUSH) {
-		ret = SMSC_ERROR_NOT_READY;
-		goto errorUnlock;
-	}
-	sceKernelUnlockFastMutex(&a->mutex);
-	a->driver.notify(&a->driver,
-		NET_DRIVER_EVENT(NET_DRIVER_EVENT_STATUS,
-				 NET_DRIVER_STATUS_STOPPED), NULL, 0);
-	return 0;
-errorUnlock:
+		}
+		sceKernelUnlockFastMutex(&a->mutex);
+		lockFastMutex(&a->mutex);
+		ret = writeRegister(a, SMSC_INT_STS, INT_STS_RX_STOP);
+		if (ret < 0)
+			break;
+		ret = readRegister(a, SMSC_MAC_CR, &value);
+		if (ret < 0)
+			break;
+		a->macControl &= ~MAC_CR_RXEN;
+		ret = writeRegister(a, SMSC_MAC_CR, a->macControl);
+		if (ret < 0)
+			break;
+		for (count = 0; count < 2; count++) {
+			ret = readRegister(a, SMSC_INT_STS, &value);
+			if (ret < 0 || (value & INT_STS_RX_STOP))
+				break;
+			sceKernelDelayThread(1000);
+		}
+		if (!(value & INT_STS_RX_STOP)) {
+			ret = SMSC_ERROR_TIMEOUT;
+			break;
+		}
+		ret = writeRegister(a, SMSC_RX_CFG, RX_CFG_FIFO_FLUSH);
+		if (ret < 0)
+			break;
+		ret = readRegister(a, SMSC_RX_CFG, &value);
+		if (ret < 0)
+			break;
+		if (value & RX_CFG_FIFO_FLUSH) {
+			ret = SMSC_ERROR_NOT_READY;
+			break;
+		}
+		sceKernelUnlockFastMutex(&a->mutex);
+		a->driver.notify(&a->driver,
+			NET_DRIVER_EVENT(NET_DRIVER_EVENT_STATUS,
+					 NET_DRIVER_STATUS_STOPPED), NULL, 0);
+		return 0;
+	} while (0);
 	sceKernelUnlockFastMutex(&a->mutex);
 	a->driver.notify(&a->driver,
 		NET_DRIVER_EVENT(NET_DRIVER_EVENT_STATUS,
@@ -1192,7 +1223,7 @@ static inline __attribute__((always_inline)) void startTx(struct SceUsbEtherSmsc
 	unsigned char *ether;
 	int old, ret;
 
-	old = __atomic_exchange_n(&a->pendingTx, 1, __ATOMIC_SEQ_CST);
+	old = __atomic_exchange_n(&a->pendingTx, 1, __ATOMIC_RELEASE);
 	while (prefix + ETHER_MAX_FRAME <= free) {
 		packet = a->driver.dequeueTx(&a->driver);
 		if (!packet)
@@ -1234,7 +1265,7 @@ static inline __attribute__((always_inline)) void startTx(struct SceUsbEtherSmsc
 		}
 		a->driver.txErrors += packets;
 	}
-	old = __atomic_fetch_sub(&a->pendingTx, 1, __ATOMIC_SEQ_CST);
+	old = __atomic_fetch_sub(&a->pendingTx, 1, __ATOMIC_RELEASE);
 	if (old > 1)
 		sceKernelSetEventFlag(a->workerEvent, WORKER_TX);
 }
@@ -1287,7 +1318,7 @@ static int workerEntry(SceSize arglen, void *argp)
 {
 	struct SceUsbEtherSmscContext *a = *(struct SceUsbEtherSmscContext **)argp;
 	unsigned int bits;
-	SceUInt timeout = 0;
+	SceUInt timeout;
 	SceUInt64 last = 0, elapsed = 0, now;
 	int ret, retries = 0, count;
 
@@ -1341,7 +1372,7 @@ static int workerEntry(SceSize arglen, void *argp)
 				sceKernelDelayThread(1000);
 			}
 			if (a->flags & SMSC_FLAG_INITIALIZED)
-				__atomic_fetch_and(&a->flags, ~(SMSC_FLAG_INITIALIZED | SMSC_FLAG_OPEN), __ATOMIC_SEQ_CST);
+				__atomic_fetch_and(&a->flags, ~(SMSC_FLAG_INITIALIZED | SMSC_FLAG_OPEN), __ATOMIC_RELEASE);
 			retries = 0;
 		}
 		if ((bits & WORKER_ATTACHED) && initializeAdapter(a) == 0)
