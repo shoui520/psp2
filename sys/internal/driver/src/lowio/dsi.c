@@ -619,7 +619,7 @@ static inline __attribute__((always_inline)) unsigned DsiProgressiveProgram(
 	uint32_t *program, const DsiContext *ctx, const DsiVicMode *mode)
 {
 	uint32_t *p = program;
-	uint32_t hfp, hsa, hbp, sync, back, pixels, width, lines;
+	uint32_t hfp, hsa, hbp, width, lines;
 	unsigned pixelSize = ctx->pixelSize;
 
 	width = mode->hTotal - (mode->hBackPorch + mode->hFrontPorch) - mode->hSyncWidth;
@@ -633,62 +633,59 @@ static inline __attribute__((always_inline)) unsigned DsiProgressiveProgram(
 	hbp = 0;
 	if (mode->flags & DSI_MODE_HBP_BLANKING)
 		hbp = ((mode->hBackPorch * pixelSize >> 3) - 10) | 0x80000000;
-	sync = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
-	back = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, 0);
-	pixels = DsiPixels(width, pixelSize, 0);
 
 	*p++ = hfp ? SCE_DSI_PROGRAM_REPEAT(0x17, 0xffff) : SCE_DSI_PROGRAM_REPEAT(0xd, 0xffff);
 	*p++ = ctx->lanes == 3 ? DSI_SETUP_HDMI_3LANE : DSI_SETUP_HDMI;
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_VSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_VSYNC_START);
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vSyncWidth - 2);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_VSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_VSYNC_END);
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vBackPorch - 2);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 	if (hfp) {
 		*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-		*p++ = sync;
+		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
-		*p++ = back;
-		*p++ = pixels;
+		*p++ = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, 0);
+		*p++ = DsiPixels(width, pixelSize, 0);
 		*p++ = SCE_DSI_PROGRAM_LONG(DSI_BLANKING, hfp);
 		*p++ = SCE_DSI_PROGRAM_REPEAT(5, lines - 2);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-		*p++ = sync;
+		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
-		*p++ = back;
-		*p++ = pixels;
+		*p++ = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, 0);
+		*p++ = DsiPixels(width, pixelSize, 0);
 		*p++ = SCE_DSI_PROGRAM_LONG(DSI_BLANKING, hfp);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-		*p++ = sync;
+		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 		*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vFrontPorch - 2);
 	} else {
 		*p++ = SCE_DSI_PROGRAM_REPEAT(5, lines - 1);
 		*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-		*p++ = sync;
+		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
-		*p++ = back;
-		*p++ = pixels;
+		*p++ = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, 0);
+		*p++ = DsiPixels(width, pixelSize, 0);
 		*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vFrontPorch - 1);
 	}
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_END;
 	return p - program;
@@ -699,7 +696,7 @@ static inline __attribute__((always_inline)) unsigned DsiInterlacedProgram(
 	uint32_t *program, const DsiContext *ctx, const DsiVicMode *mode)
 {
 	uint32_t *p = program;
-	uint32_t hsa, hbp, sync, back, pixels, width, lines, active;
+	uint32_t hsa, hbp, width, lines, active;
 	unsigned pixelSize = ctx->pixelSize;
 
 	lines = (mode->vTotal + 1 - 2 * (mode->vSyncWidth + mode->vFrontPorch +
@@ -711,9 +708,6 @@ static inline __attribute__((always_inline)) unsigned DsiInterlacedProgram(
 	hbp = 0;
 	if (mode->flags & DSI_MODE_HBP_BLANKING)
 		hbp = ((mode->hBackPorch * pixelSize >> 3) - 10) | 0x80000000;
-	sync = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
-	back = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, DSI_CHANNEL(2));
-	pixels = DsiPixels(width, pixelSize, DSI_CHANNEL(2));
 	active = SCE_DSI_PROGRAM_REPEAT(5, lines - 1);
 
 	*p++ = SCE_DSI_PROGRAM_REPEAT(0x15, 0xffff);
@@ -722,33 +716,33 @@ static inline __attribute__((always_inline)) unsigned DsiInterlacedProgram(
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_SECOND_FIELD | SCE_DSI_WAIT_VSYNC |
 		SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_VSYNC_START | DSI_CHANNEL(2));
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vSyncWidth - 2);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_VSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_VSYNC_END | DSI_CHANNEL(2));
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vBackPorch - 3);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = active;
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
-	*p++ = back;
-	*p++ = pixels;
+	*p++ = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, DSI_CHANNEL(2));
+	*p++ = DsiPixels(width, pixelSize, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vFrontPorch);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	/* second field */
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_VSYNC);
@@ -756,29 +750,40 @@ static inline __attribute__((always_inline)) unsigned DsiInterlacedProgram(
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vSyncWidth - 1);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_VSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_VSYNC_END | DSI_CHANNEL(3));
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vBackPorch - 2);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = active;
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
-	*p++ = back;
-	*p++ = pixels;
+	*p++ = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, DSI_CHANNEL(2));
+	*p++ = DsiPixels(width, pixelSize, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vFrontPorch - 1);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = sync;
+	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_END;
 	return p - program;
+}
+
+/* Lane setting for later SoC revisions (revision bits 8..16 nonzero). */
+static inline void DsiSetLaneConfig(volatile SceDsiRegisters *regs,
+	const DsiContext *ctx)
+{
+	regs->laneConfig[0] = (regs->laneConfig[0] & ~3U) | 2;
+	regs->laneConfig[1] = (regs->laneConfig[1] & ~3U) | 2;
+	regs->laneConfig[2] = (regs->laneConfig[2] & ~3U) | 2;
+	if (ctx->lanes == 3)
+		regs->laneConfig[3] = (regs->laneConfig[3] & ~3U) | 2;
 }
 
 int sceDsiStartMaster(unsigned head)
@@ -789,7 +794,7 @@ int sceDsiStartMaster(unsigned head)
 	const DsiPhyTiming *phy;
 	uint32_t program[63];
 	uint32_t intr;
-	unsigned count, i;
+	int count, i;
 
 	if (head > 1)
 		return DSI_ERROR_HEAD;
@@ -804,13 +809,8 @@ int sceDsiStartMaster(unsigned head)
 	mode = ctx->mode;
 	regs->interruptEnable = 0;
 	regs->dsiStart = 1;
-	if ((ScePervasiveForDriver_714EEFB7() & 0x1ff00) > 0xff) {
-		regs->laneConfig[0] = (regs->laneConfig[0] & ~3U) | 2;
-		regs->laneConfig[1] = (regs->laneConfig[1] & ~3U) | 2;
-		regs->laneConfig[2] = (regs->laneConfig[2] & ~3U) | 2;
-		if (ctx->lanes == 3)
-			regs->laneConfig[3] = (regs->laneConfig[3] & ~3U) | 2;
-	}
+	if (((uint32_t)ScePervasiveForDriver_714EEFB7() & 0x1ff00) > 0xff)
+		DsiSetLaneConfig(regs, ctx);
 	regs->lanePower[0] = 0x200;
 	regs->lanePower[1] = 0x200;
 	regs->lanePower[2] = 0x200;
@@ -829,16 +829,16 @@ int sceDsiStartMaster(unsigned head)
 		regs->programReset = 0xffffffff;
 		if (ctx->output == 1)
 			count = DsiFixedProgram(program, &s_dsi[1], mode);
-		else if (mode->interlaced)
-			count = DsiInterlacedProgram(program, &s_dsi[1], mode);
-		else
+		else if (!mode->interlaced)
 			count = DsiProgressiveProgram(program, &s_dsi[1], mode);
+		else
+			count = DsiInterlacedProgram(program, &s_dsi[1], mode);
 	} else {
 		regs->laneEnable = 7;
 		regs->continuousClock = 0;
 		regs->phyReset = 1;
 		regs->programReset = 0xffffffff;
-		count = DsiPanelProgram(program, &s_dsi[0], mode);
+		count = DsiPanelProgram(program, ctx, mode);
 	}
 	for (i = 0; i < count; i++)
 		regs->dsiConfw = program[i];

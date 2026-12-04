@@ -389,7 +389,11 @@ int sceIftuSetInputFrameBuffer(unsigned int index, SceIftuPlaneState *state,
 		plane->bilinear = bilinear;
 	if (plane->state != IFTU_STATE_DISABLED) {
 		regs = plane->registers;
-		if (plane->state != IFTU_STATE_STARTING && !sync) {
+		if (plane->state == IFTU_STATE_STARTING) {
+			plane->state = IFTU_STATE_ENABLED;
+			sync = 1;
+		}
+		if (!sync) {
 			/* Move the frame in both banks at once. */
 			bank = (regs->crtcMask >> 1) & 1;
 			buffer = &regs->buffer[bank];
@@ -407,8 +411,6 @@ int sceIftuSetInputFrameBuffer(unsigned int index, SceIftuPlaneState *state,
 			buffer->sourceConfig[1] = state->sourceConfig[1];
 			buffer->sourceConfig[2] = state->sourceConfig[2];
 		} else {
-			if (plane->state == IFTU_STATE_STARTING)
-				plane->state = IFTU_STATE_ENABLED;
 			/* Load the bank not being scanned out, then switch to it. */
 			status = regs->crtcMask;
 			control = plane->planeControl;
@@ -691,15 +693,23 @@ int sceIftuConvert(SceIftuFrameBuf *dst, SceIftuPlaneState *src,
 	buffer->sampleY = src->sampleY;
 	regs->interruptEnable = 3;
 	regs->pathConfig = 0x108;
-	if (field == 2) {
+	switch (field) {
+	case 2:
 		regs->fieldMode = 0;
 		regs->control = 5;
-	} else if (field == 3) {
+		break;
+	case 3:
 		regs->fieldMode = 0;
 		regs->control = 13;
-	} else {
-		regs->fieldMode = field == 1;
+		break;
+	case 1:
+		regs->fieldMode = 1;
 		regs->control = 1;
+		break;
+	default:
+		regs->fieldMode = 0;
+		regs->control = 1;
+		break;
 	}
 	LowioDmb();
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&converter->lock, intr);
@@ -759,7 +769,7 @@ static __attribute__((noinline)) int IftuInit(void)
 		if (s_iftuDevices[i].controlPaddr != 0) {
 			if (i & 1) {
 				plane->controlUid = -1;
-				plane->control = plane[-1].control;
+				plane->control = s_iftuPlanes[i - 1].control;
 				plane->planeControl = &plane->control->plane[1];
 			} else {
 				opt.size = 0x58;
