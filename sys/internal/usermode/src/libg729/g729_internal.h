@@ -335,23 +335,47 @@ int32_t g729Prm2BitsLd8c(const int32_t *prm, uint8_t *bitstreamOut, int32_t *num
 int32_t g729Bits2PrmLd8c(const uint8_t *bitstreamIn, int32_t *prm, uint32_t bitLength, int32_t *bfi, G729BitDecState *bitDec);
 void g729InitDecBitState(G729BitDecState *bitDec);
 
+/* Common SID/CNG tail block preceding internalError (+0x6C) in both enc and dec states */
+typedef struct G729CngCommonState {
+	uint32_t header[2];
+	float curGain;
+	float sidLsp[G729_LPC_ORDER];
+	float sidGain;
+	uint8_t stateTail[0x34];
+	int32_t internalError;
+} G729CngCommonState;
+
+_Static_assert(offsetof(G729CngCommonState, curGain) == 0x08, "curGain offset mismatch");
+_Static_assert(offsetof(G729CngCommonState, sidLsp) == 0x0C, "sidLsp offset mismatch");
+_Static_assert(offsetof(G729CngCommonState, sidGain) == 0x34, "sidGain offset mismatch");
+_Static_assert(offsetof(G729CngCommonState, internalError) == 0x6C, "cng internalError offset mismatch");
+
 /* LPC / LSP / Filter helpers (g729_lpc.c) */
-void g729Autocorr(const float *samples, int32_t order, float *corr);
-void g729LagWindow(int32_t order, float *corr);
-float g729Levinson(const float *corr, float *lpc, float *refl, int32_t order);
-void g729AzLsp(const float *lpc, float *lsp, const float *oldLsp);
+void g729Convolve(const float *vecA, const float *vecB, float *out, uint32_t length);
+void g729SynFilt(uint32_t order, const float *lpc, const float *exc, float *synth, uint32_t length, const float *mem);
+void g729Residu40(uint32_t order, const float *lpc, const float *speech, float *residual);
+void g729Residu80(uint32_t order, const float *lpc, const float *speech, float *residual);
+void g729GetLspPol(const float *lsp, float *poly);
 void g729LspAz(const float *lsp, float *lpc);
+void g729LspLsf(const float *lsp, float *lsf, int32_t order);
+G729_VFP void g729WeightAz(const float *lpc, float gamma, uint32_t order, float *weighted);
 void g729IntQlpc(const float *lspOld, const float *lspNew, float *azBoth);
 void g729IntLpc(const float *lspOld, const float *lspNew, float *lsfInt, float *lsfNew, float *azBoth);
-void g729LspLsf(const float *lsp, float *lsf, int32_t order);
-void g729LsfLsp(const float *lsf, float *lsp, int32_t order);
-void g729WeightAz(const float *lpc, float gamma, int32_t order, float *weighted);
-void g729Residu(const float *lpc, const float *input, float *residual, int32_t length, int32_t order);
-void g729SynFilt(const float *lpc, const float *exc, float *synth, int32_t length, float *mem, int32_t update, int32_t order);
-void g729Convolve(const float *vecA, const float *vecB, float *out, int32_t length);
-void g729QuaLsp(const float *lsp, float *lspQ, int32_t *indices, float freqPrev[G729_MA_NP][G729_LPC_ORDER]);
-void g729DecLsp(const int32_t *indices, float *lspQ, int32_t bfi, float freqPrev[G729_MA_NP][G729_LPC_ORDER]);
-void g729BwdLpcAnalysis(G729BwdState *bwd, const float *synthFrame);
+G729_VFP void g729LspExpand1(float *buf, float gap);
+G729_VFP void g729LspExpand2(float *buf, float gap);
+G729_VFP void g729LspExpand12(float *buf, float gap);
+void g729LspPrevCompose(const float *lspEle, float *lsp, const float fg[G729_MA_NP][G729_LPC_ORDER],
+                        const float freqPrev[G729_MA_NP][G729_LPC_ORDER], const float *fgSum);
+void g729LspPrevExtract(const float *lsp, float *lspEle, const float fg[G729_MA_NP][G729_LPC_ORDER],
+                        const float freqPrev[G729_MA_NP][G729_LPC_ORDER], const float *fgSumInv);
+void g729LspPrevUpdate(const float *lspEle, float freqPrev[G729_MA_NP][G729_LPC_ORDER]);
+void g729LspStability(float *buf, G729CngCommonState *cng);
+void g729LspGetQuant(const float lspCb1[][G729_LPC_ORDER], const float lspCb2[][G729_LPC_ORDER],
+                     int32_t code0, int32_t code1, int32_t code2,
+                     const float fg[G729_MA_NP][G729_LPC_ORDER],
+                     const float freqPrev[G729_MA_NP][G729_LPC_ORDER],
+                     float *lspQ, const float *fgSum, float *lspEleOut, G729CngCommonState *cng);
+void g729PredLt3(float *exc, int32_t pitchLag, int32_t pitchFrac, int32_t subfrLen);
 
 /* Encoder core (g729_coder.c) */
 void g729PreProcessInit(G729CoderState *coder);
