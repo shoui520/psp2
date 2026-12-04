@@ -1,32 +1,39 @@
 /* DSI pixel clocks in rodata order: PLL coefficient sets (named after the
  * first clock that uses each), each clock's PLL, source and divider words
  * with its frequency and pixel frequency in MHz, and the clock index
- * (clocks in units of 100 Hz). */
+ * (clocks in units of 100 Hz).
+ *
+ * Built with -fno-toplevel-reorder, every table lands where it is defined; a
+ * static forward declaration would pull its table up to the declaration, so
+ * the tables used before their definition are file-scope globals declared
+ * extern. */
 
-static const uint32_t s_pixelPll1006301[3];
-static const uint32_t s_pixelPll1080000[3];
-static const uint32_t s_pixelPll1948052[3];
-static const uint32_t s_pixelPll1558442[3];
-static const uint32_t s_pixelPll2000000[3];
-static const uint32_t s_pixelPll3409091[3];
-static const uint32_t s_pixelPll3708791[3];
-static const uint32_t s_pixelPll1600000[3];
-static const uint32_t s_pixelPll3252273[3];
-static const uint32_t s_pixelPll1258741[3];
-static const uint32_t s_pixelPll2653427[3];
-static const uint32_t s_pixelPll2243100[3];
-static const uint32_t s_pixelPll2356363[3];
-static const uint32_t s_pixelPll2298462[3];
+extern const uint32_t s_pixelPll1006301[3];
+extern const uint32_t s_pixelPll1080000[3];
+extern const uint32_t s_pixelPll1948052[3];
+extern const uint32_t s_pixelPll1558442[3];
+extern const uint32_t s_pixelPll2000000[3];
+extern const uint32_t s_pixelPll3409091[3];
+extern const uint32_t s_pixelPll3708791[3];
+extern const uint32_t s_pixelPll1600000[3];
+extern const uint32_t s_pixelPll3252273[3];
+extern const uint32_t s_pixelPll1258741[3];
+extern const uint32_t s_pixelPll2653427[3];
+extern const uint32_t s_pixelPll2243100[3];
+extern const uint32_t s_pixelPll2356363[3];
+extern const uint32_t s_pixelPll2298462[3];
+extern const PixelClockSetting s_pixelClock2243100;
+extern const PixelClockSetting s_pixelClock1600000;
 
-static const uint32_t s_pixelPll1006301[3] = {
+const uint32_t s_pixelPll1006301[3] = {
 	0x00000017, 0x00000b01, 0x04180301,
 };
 
-static const uint32_t s_pixelPll1080000[3] = {
+const uint32_t s_pixelPll1080000[3] = {
 	0x004c074c, 0x00000904, 0x10180301,
 };
 
-static const uint32_t s_pixelPll1948052[3] = {
+const uint32_t s_pixelPll1948052[3] = {
 	0x00060063, 0x00000a01, 0x10000301,
 };
 
@@ -54,7 +61,7 @@ static const PixelClockSetting s_pixelClock2356363 = {
 	216.0, 36.0,
 };
 
-static const uint32_t s_pixelPll1558442[3] = {
+const uint32_t s_pixelPll1558442[3] = {
 	0x0002014f, 0x00000a00, 0x10000301,
 };
 
@@ -106,7 +113,7 @@ static const PixelClockSetting s_pixelClock2000000 = {
 	200.0, 40.0,
 };
 
-static const uint32_t s_pixelPll2000000[3] = {
+const uint32_t s_pixelPll2000000[3] = {
 	0x00020031, 0x00000202, 0x10000301,
 };
 
@@ -122,7 +129,7 @@ static const PixelClockSetting s_pixelClock2600000 = {
 	260.0, 65.0,
 };
 
-static const uint32_t s_pixelPll3409091[3] = {
+const uint32_t s_pixelPll3409091[3] = {
 	0x00000031, 0x00000a00, 0x04180301,
 };
 
@@ -138,11 +145,11 @@ static const PixelClockSetting s_pixelClock3708791 = {
 	370.8791198730469, 74.17582702636719,
 };
 
-static const uint32_t s_pixelPll3708791[3] = {
+const uint32_t s_pixelPll3708791[3] = {
 	0x00060063, 0x00000c01, 0x10000301,
 };
 
-static const uint32_t s_pixelPll1600000[3] = {
+const uint32_t s_pixelPll1600000[3] = {
 	0x00020027, 0x00000203, 0x10000301,
 };
 
@@ -152,19 +159,19 @@ static const PixelClockSetting s_pixelClock1948052 = {
 	194.80520629882812, 38.96104049682617,
 };
 
-static const uint32_t s_pixelPll3252273[3] = {
+const uint32_t s_pixelPll3252273[3] = {
 	0x00000034, 0x00000a00, 0x08100301,
 };
 
-static const uint32_t s_pixelPll1258741[3] = {
+const uint32_t s_pixelPll1258741[3] = {
 	0x00000031, 0x00000c00, 0x04180301,
 };
 
-static const uint32_t s_pixelPll2653427[3] = {
+const uint32_t s_pixelPll2653427[3] = {
 	0x00020143, 0x00000a00, 0x10000301,
 };
 
-static const uint32_t s_pixelPll2243100[3] = {
+const uint32_t s_pixelPll2243100[3] = {
 	0x0000001a, 0x00000c01, 0x08100301,
 };
 
@@ -174,24 +181,8 @@ static const PixelClockSetting s_pixelClock2970000 = {
 	297.0, 74.25,
 };
 
-static const uint32_t s_pixelPll2356363[3] = {
+const uint32_t s_pixelPll2356363[3] = {
 	0x00020147, 0x00000a00, 0x10000301,
-};
-
-static const PixelClockSetting s_pixelClock2243100 = {
-	0x00000010, 0x00000002, s_pixelPll2243100,
-	{ 0x0001001f, 0x00000000, 0x04180301 },
-	224.3076934814453, 37.38461685180664,
-};
-
-static const uint32_t s_pixelPll2298462[3] = {
-	0x00010052, 0x00000800, 0x04180301,
-};
-
-static const PixelClockSetting s_pixelClock1600000 = {
-	0x00000010, 0x00000000, s_pixelPll1600000,
-	{ 0x0002001f, 0x00000100, 0x04180301 },
-	160.0, 40.0,
 };
 
 static const PixelClockEntry s_pixelClocks[20] = {
@@ -215,4 +206,20 @@ static const PixelClockEntry s_pixelClocks[20] = {
 	{ 3409091, &s_pixelClock3409091 },
 	{ 3708791, &s_pixelClock3708791 },
 	{ 3712500, &s_pixelClock3712500 },
+};
+
+const PixelClockSetting s_pixelClock2243100 = {
+	0x00000010, 0x00000002, s_pixelPll2243100,
+	{ 0x0001001f, 0x00000000, 0x04180301 },
+	224.3076934814453, 37.38461685180664,
+};
+
+const uint32_t s_pixelPll2298462[3] = {
+	0x00010052, 0x00000800, 0x04180301,
+};
+
+const PixelClockSetting s_pixelClock1600000 = {
+	0x00000010, 0x00000000, s_pixelPll1600000,
+	{ 0x0002001f, 0x00000100, 0x04180301 },
+	160.0, 40.0,
 };

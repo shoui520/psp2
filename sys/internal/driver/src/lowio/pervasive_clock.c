@@ -7,7 +7,6 @@
 #include <threadmgr/threadmgr.h>
 #include <lowio/pervasive.h>
 #include <lowio/pervasive_pixel.h>
-#include "uart_clock_table.h"
 #include "clock_transition_table.h"
 
 #if !LOWIO_KBL
@@ -462,6 +461,9 @@ int ScePervasiveForDriver_9F8E589C(unsigned port, uint32_t value)
 #endif
 
 #if !LOWIO_KBL
+/* after the pixel clock tables, as in the original's rodata */
+#include "uart_clock_table.h"
+
 int ScePervasiveForDriver_8BAB45F8(unsigned port, unsigned baud)
 {
 	unsigned i;

@@ -436,22 +436,6 @@ static int GpioSysEvent(int resume, int event, void *args, void *opt)
 	return 0;
 }
 
-/* Raw option layout avoids the SDK's extra callback pointer indirection. */
-static const struct {
-	uint32_t size;
-	void *callbacks[9];
-} s_gpioIntrHandlers = {
-	0x28, {
-		NULL, NULL, NULL, GpioDisableSubIntr, GpioEnableSubIntr,
-		GpioDisableSubIntr, GpioSuspendSubIntr, GpioSetSubIntr,
-		GpioIntrPending,
-	},
-};
-
-static const SceKernelIntrRegisterOpt s_gpioIntrOpt = {
-	0x14, 0x20, (void *)&s_gpioIntrHandlers, 0, 0,
-};
-
 typedef struct GpioIntr {
 	int code;
 	const char *name;
@@ -459,24 +443,40 @@ typedef struct GpioIntr {
 	unsigned targetCpu;
 } GpioIntr;
 
-static const GpioIntr s_gpioIntrs[2][5] = {
-	{
-		{ 0xf8, "SceGpio0Gate0", 0x50, 0xf },
-		{ 0xf9, "SceGpio0Gate1", 0x70, 0xf },
-		{ 0xfa, "SceGpio0Gate2", 0xa0, 0xf },
-		{ 0xfb, "SceGpio0Gate3", 0xc0, 0xf },
-		{ 0xfc, "SceGpio0Gate4", 0xd0, 0xf },
-	}, {
-		{ 0xfd, "SceGpio1Gate0", 0x50, 0xf },
-		{ 0xfe, "SceGpio1Gate1", 0x70, 0xf },
-		{ 0x31, "SceGpio1Gate2", 0xa0, 0xf },
-		{ 0x32, "SceGpio1Gate3", 0xc0, 0xf },
-		{ 0x33, "SceGpio1Gate4", 0xd0, 0xf },
-	},
-};
-
 static __attribute__((noinline)) int GpioInit(void)
 {
+	/* Raw option layout avoids the SDK's extra callback pointer indirection. */
+	static const struct {
+		uint32_t size;
+		void *callbacks[9];
+	} s_gpioIntrHandlers = {
+		0x28, {
+			NULL, NULL, NULL, GpioDisableSubIntr, GpioEnableSubIntr,
+			GpioDisableSubIntr, GpioSuspendSubIntr, GpioSetSubIntr,
+			GpioIntrPending,
+		},
+	};
+
+	static const SceKernelIntrRegisterOpt s_gpioIntrOpt = {
+		0x14, 0x20, (void *)&s_gpioIntrHandlers, 0, 0,
+	};
+
+	static const GpioIntr s_gpioIntrs[2][5] = {
+		{
+			{ 0xf8, "SceGpio0Gate0", 0x50, 0xf },
+			{ 0xf9, "SceGpio0Gate1", 0x70, 0xf },
+			{ 0xfa, "SceGpio0Gate2", 0xa0, 0xf },
+			{ 0xfb, "SceGpio0Gate3", 0xc0, 0xf },
+			{ 0xfc, "SceGpio0Gate4", 0xd0, 0xf },
+		}, {
+			{ 0xfd, "SceGpio1Gate0", 0x50, 0xf },
+			{ 0xfe, "SceGpio1Gate1", 0x70, 0xf },
+			{ 0x31, "SceGpio1Gate2", 0xa0, 0xf },
+			{ 0x32, "SceGpio1Gate3", 0xc0, 0xf },
+			{ 0x33, "SceGpio1Gate4", 0xd0, 0xf },
+		},
+	};
+
 	SceKernelAllocMemBlockKernelOpt opt;
 	GpioContext *ctx;
 	void *base;
