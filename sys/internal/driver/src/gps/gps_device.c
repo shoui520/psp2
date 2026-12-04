@@ -188,6 +188,7 @@ int startDevice(unsigned mode)
 {
 	GpsDriver *driver;
 	int ret, ready;
+	int started = 0;
 
 	if (s_selected - 1U >= 4)
 		return GPS_ERROR(32);
@@ -199,7 +200,7 @@ int startDevice(unsigned mode)
 			clearData();
 			ret = driver->start ? driver->start() : GPS_ERROR(32);
 			if (!ret)
-				goto started;
+				started = 1;
 		}
 	} else if ((mode & 15) == 1) {
 		ready = getDeviceState() == 2;
@@ -208,74 +209,81 @@ int startDevice(unsigned mode)
 		if (ready) {
 			ret = driver->restart ? driver->restart() : GPS_ERROR(34);
 			if (!ret)
-				goto started;
+				started = 1;
 		}
 	} else
 		ret = GPS_ERROR(32);
-	putDeviceState(0);
-	gpsSetState(3);
-	gpsUnlock(GPS_LOCK_DATA);
-	return ret;
-started:
-	if (!(driver->flags & 8)) {
-		putDeviceState(1);
-		gpsSetState(5);
-	}
-	gpsUnlock(GPS_LOCK_DATA);
-	return 0;
-}
-
-int stopDevice(unsigned mode)
-{
-	GpsDriver *driver;
-	int ret;
-
-	if (s_selected - 1U >= 4)
-		return GPS_ERROR(32);
-	driver = &s_drivers[s_selected - 1];
-	gpsLock(GPS_LOCK_DATA);
-	ret = s_stopErrors[gpsState()];
-	if (ret)
-		goto failure;
-	if (!(mode & 15)) {
-		if (!driver->stop)
-			goto invalid;
-		ret = driver->stop();
-	} else if ((mode & 15) == 1) {
-		if (getDeviceState() == 1) {
-			if (driver->device != 1) {
-				clearData();
-				goto stopped;
-			}
-			ret = specialStop(driver);
-		} else {
-			if (driver->flags & 0x10) {
-				gpsLock(GPS_LOCK_DATA);
-				gpsContext()->stopResult = 0;
-				gpsUnlock(GPS_LOCK_DATA);
-				sceKernelSetEventFlag(gpsContext()->event, 0x40);
-			}
-			clearData();
-			goto stopped;
+	if (started) {
+		if (!(driver->flags & 8)) {
+			putDeviceState(1);
+			gpsSetState(5);
 		}
-	} else
-		goto invalid;
-	clearData();
-	if (ret)
-		goto failure;
-stopped:
-	if (driver->flags & 0x10) {
 		gpsUnlock(GPS_LOCK_DATA);
 		return 0;
 	}
 	putDeviceState(0);
 	gpsSetState(3);
 	gpsUnlock(GPS_LOCK_DATA);
-	return 0;
-invalid:
-	ret = GPS_ERROR(32);
-	clearData();
-failure:
+	return ret;
+}
+
+int stopDevice(unsigned mode)
+{
+	GpsDriver *driver;
+	int ret;
+	int stopped = 0;
+
+	if (s_selected - 1U >= 4)
+		return GPS_ERROR(32);
+	driver = &s_drivers[s_selected - 1];
+	gpsLock(GPS_LOCK_DATA);
+	ret = s_stopErrors[gpsState()];
+	if (!ret) {
+		if (!(mode & 15)) {
+			if (!driver->stop) {
+				ret = GPS_ERROR(32);
+			} else {
+				ret = driver->stop();
+			}
+			clearData();
+			if (!ret)
+				stopped = 1;
+		} else if ((mode & 15) == 1) {
+			if (getDeviceState() == 1) {
+				if (driver->device != 1) {
+					clearData();
+					stopped = 1;
+				} else {
+					ret = specialStop(driver);
+					clearData();
+					if (!ret)
+						stopped = 1;
+				}
+			} else {
+				if (driver->flags & 0x10) {
+					gpsLock(GPS_LOCK_DATA);
+					gpsContext()->stopResult = 0;
+					gpsUnlock(GPS_LOCK_DATA);
+					sceKernelSetEventFlag(gpsContext()->event, 0x40);
+				}
+				clearData();
+				stopped = 1;
+			}
+		} else {
+			ret = GPS_ERROR(32);
+			clearData();
+		}
+	}
+	if (stopped) {
+		if (driver->flags & 0x10) {
+			gpsUnlock(GPS_LOCK_DATA);
+			return 0;
+		}
+		putDeviceState(0);
+		gpsSetState(3);
+		gpsUnlock(GPS_LOCK_DATA);
+		return 0;
+	}
 	putDeviceState(1);
 	gpsSetState(5);
 	gpsUnlock(GPS_LOCK_DATA);

@@ -173,60 +173,69 @@ int module_start(SceSize arglen, void *argp)
 {
 	GpsContext *context = &s_context;
 	int ret = 0;
+	unsigned stage = 0;
 
 	memset(context, 0, sizeof(*context));
-	context->event = sceKernelCreateEventFlag("SceGps", 0, 0, NULL);
-	if (context->event < 0)
-		goto failed;
-	context->apiMutex = sceKernelCreateMutex("SceGpsApi", 2, 0, NULL);
-	if (context->apiMutex < 0)
-		goto event;
-	context->dataMutex = sceKernelCreateMutex("SceGpsData", 2, 0, NULL);
-	if (context->dataMutex < 0)
-		goto api;
-	ret = sceKernelCreateHeap("SceGps", 0x2000, NULL);
-	if (ret < 0)
-		goto mutex;
-	context->heap = ret;
-	ret = sceKernelCreateThread("SceGpsd", acquisitionWorker, 0x5f, 0x2000, 0x10000000, 0x80000, NULL);
-	if (ret < 0)
-		goto heap;
-	context->callback = 0;
-	context->mode = 0;
-	context->queuedCallbacks = context->callbackPending = 0;
-	context->state = context->deviceState = 0;
-	context->thread = ret;
-	ret = sceKernelRegisterSysEventHandler("SceGpsd", systemEvent, context);
-	if (ret < 0)
-		goto handler;
-	context->suspended = 0;
-	s_queue.head = s_queue.tail = NULL;
-	s_active = context;
-	context->setClock = 1;
-	context->systemHandler = ret;
-	ret = sceKernelInitializeFastMutex(&s_queue.mutex, "SceGps", 2, NULL);
-	if (ret < 0)
-		goto thread;
-	s_activeQueue = &s_queue;
-	ret = sceKernelStartThread(context->thread, 4, &s_active);
-	if (ret >= 0)
-		return ret;
-	clearNotices();
-	sceKernelFinalizeFastMutex(&s_activeQueue->mutex);
-	s_activeQueue = NULL;
-thread:
-	sceKernelDeleteThread(context->thread);
-handler:
-	sceKernelUnregisterSysEventHandler(context->systemHandler);
-heap:
-	sceKernelDeleteHeap(context->heap);
-mutex:
-	sceKernelDeleteMutex(context->dataMutex);
-api:
-	sceKernelDeleteMutex(context->apiMutex);
-event:
-	sceKernelDeleteEventFlag(context->event);
-failed:
+	do {
+		context->event = sceKernelCreateEventFlag("SceGps", 0, 0, NULL);
+		if (context->event < 0)
+			break;
+		stage = 1;
+		context->apiMutex = sceKernelCreateMutex("SceGpsApi", 2, 0, NULL);
+		if (context->apiMutex < 0)
+			break;
+		stage = 2;
+		context->dataMutex = sceKernelCreateMutex("SceGpsData", 2, 0, NULL);
+		if (context->dataMutex < 0)
+			break;
+		stage = 3;
+		ret = sceKernelCreateHeap("SceGps", 0x2000, NULL);
+		if (ret < 0)
+			break;
+		context->heap = ret;
+		stage = 4;
+		ret = sceKernelCreateThread("SceGpsd", acquisitionWorker, 0x5f, 0x2000, 0x10000000, 0x80000, NULL);
+		if (ret < 0)
+			break;
+		context->callback = 0;
+		context->mode = 0;
+		context->queuedCallbacks = context->callbackPending = 0;
+		context->state = context->deviceState = 0;
+		context->thread = ret;
+		stage = 5;
+		ret = sceKernelRegisterSysEventHandler("SceGpsd", systemEvent, context);
+		if (ret < 0)
+			break;
+		context->suspended = 0;
+		s_queue.head = s_queue.tail = NULL;
+		s_active = context;
+		context->setClock = 1;
+		context->systemHandler = ret;
+		stage = 6;
+		ret = sceKernelInitializeFastMutex(&s_queue.mutex, "SceGps", 2, NULL);
+		if (ret < 0)
+			break;
+		s_activeQueue = &s_queue;
+		ret = sceKernelStartThread(context->thread, 4, &s_active);
+		if (ret >= 0)
+			return ret;
+		clearNotices();
+		sceKernelFinalizeFastMutex(&s_activeQueue->mutex);
+		s_activeQueue = NULL;
+	} while (0);
+
+	if (stage >= 6)
+		sceKernelDeleteThread(context->thread);
+	if (stage >= 5)
+		sceKernelUnregisterSysEventHandler(context->systemHandler);
+	if (stage >= 4)
+		sceKernelDeleteHeap(context->heap);
+	if (stage >= 3)
+		sceKernelDeleteMutex(context->dataMutex);
+	if (stage >= 2)
+		sceKernelDeleteMutex(context->apiMutex);
+	if (stage >= 1)
+		sceKernelDeleteEventFlag(context->event);
 	resetDevices(0);
 	s_active = NULL;
 	memset(context, 0, sizeof(*context));
@@ -264,64 +273,69 @@ int gpsNotify(unsigned event, unsigned result)
 		return s_active->queuedCallbacks;
 	}
 	lockFastMutex(&s_activeQueue->mutex);
-	if (!s_active->callbackPending) {
-		ret = s_active->callbackPending;
-		if (s_active->callback > 0) {
-			ret = sceKernelNotifyCallback(s_active->callback, event | (uint8_t)result);
-			s_active->callbackPending = 1;
-		}
-		goto unlock;
-	}
-	ret = 0;
-	notice = sceKernelAllocHeapMemory(s_active->heap, sizeof(*notice));
-	if (!notice)
-		goto unlock;
-	notice->event = event;
-	notice->result = result;
-	notice->priority = 0;
-	priority = 0;
-	entry = findPriority(event);
-	if (entry) {
-		priority = entry->priority;
-		notice->priority = priority;
-	}
-	queue = s_activeQueue;
-	if (!queue->head) {
-		queue->head = notice;
-		queue->tail = notice;
-		notice->prev = NULL;
-		notice->next = NULL;
-		goto unlock;
-	}
-	/* after the last notice of a higher priority; one notice per priority */
-	for (after = queue->tail; after; after = after->prev) {
-		if ((int)after->priority < (int)priority)
+	do {
+		if (!s_active->callbackPending) {
+			ret = s_active->callbackPending;
+			if (s_active->callback > 0) {
+				ret = sceKernelNotifyCallback(s_active->callback, event | (uint8_t)result);
+				s_active->callbackPending = 1;
+			}
 			break;
-		if (after->priority == priority) {
-			if (!priority)
-				break;
-			freeHeap(notice);
-			goto unlock;
 		}
-	}
-	if (!after) {
-		next = queue->head;
-		queue->head = notice;
-		notice->prev = NULL;
-		notice->next = next;
-		next->prev = notice;
-	} else if ((next = after->next)) {
-		next->prev = notice;
-		after->next = notice;
-		notice->prev = after;
-		notice->next = next;
-	} else {
-		after->next = notice;
-		notice->prev = after;
-		notice->next = NULL;
-		queue->tail = notice;
-	}
-unlock:
+		ret = 0;
+		notice = sceKernelAllocHeapMemory(s_active->heap, sizeof(*notice));
+		if (!notice)
+			break;
+		notice->event = event;
+		notice->result = result;
+		notice->priority = 0;
+		priority = 0;
+		entry = findPriority(event);
+		if (entry) {
+			priority = entry->priority;
+			notice->priority = priority;
+		}
+		queue = s_activeQueue;
+		if (!queue->head) {
+			queue->head = notice;
+			queue->tail = notice;
+			notice->prev = NULL;
+			notice->next = NULL;
+			break;
+		}
+		/* after the last notice of a higher priority; one notice per priority */
+		int duplicate = 0;
+		for (after = queue->tail; after; after = after->prev) {
+			if ((int)after->priority < (int)priority)
+				break;
+			if (after->priority == priority) {
+				if (!priority)
+					break;
+				freeHeap(notice);
+				duplicate = 1;
+				break;
+			}
+		}
+		if (duplicate)
+			break;
+		if (!after) {
+			next = queue->head;
+			queue->head = notice;
+			notice->prev = NULL;
+			notice->next = next;
+			next->prev = notice;
+		} else if ((next = after->next)) {
+			next->prev = notice;
+			after->next = notice;
+			notice->prev = after;
+			notice->next = next;
+		} else {
+			after->next = notice;
+			notice->prev = after;
+			notice->next = NULL;
+			queue->tail = notice;
+		}
+	} while (0);
 	sceKernelUnlockFastMutex(&s_activeQueue->mutex);
 	return ret;
 }

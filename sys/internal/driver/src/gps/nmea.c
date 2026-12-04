@@ -49,56 +49,47 @@ int gpsResetParser(unsigned what)
 	return 0;
 }
 
-/* Sony inlines these where noted and keeps a copy for the other callers */
-#define INLINE static inline __attribute__((always_inline))
-#define OUTLINE static __attribute__((noinline))
+/* Sony inlines these in some callers and keeps out-of-line copies for others */
+#define INLINE static inline
 
 INLINE int white(unsigned c)
 {
 	return c == ' ' || (c >= '\t' && c <= '\r');
 }
 
-INLINE unsigned integerValue(const char *value)
+unsigned parseInteger(const char *value)
 {
+	unsigned i = 0;
 	unsigned number = 0;
 
-	while (white((uint8_t)*value))
-		value++;
-	while ((uint8_t)*value - '0' < 10U)
-		number = number * 10 + (uint8_t)*value++ - '0';
+	while (white((uint8_t)value[i]))
+		i++;
+	while ((uint8_t)value[i] - '0' < 10U)
+		number = number * 10 + (int)(int8_t)value[i++] - '0';
 	return number;
 }
 
-INLINE float floatValue(const char *value)
+float parseFloat(const char *value)
 {
+	unsigned i = 0;
 	float sign = 1.0f, result = 0.0f, divisor = 1.0f;
 
-	while (white((uint8_t)*value))
-		value++;
-	if (*value == '-') {
+	while (white((uint8_t)value[i]))
+		i++;
+	if (value[i] == '-') {
 		sign = -1.0f;
-		value++;
+		i++;
 	}
-	while ((uint8_t)*value - '0' < 10U)
-		result = result * 10.0f + (float)((uint8_t)*value++ - '0');
-	if (*value == '.') {
-		value++;
-		while ((uint8_t)*value - '0' < 10U) {
+	while ((uint8_t)value[i] - '0' < 10U)
+		result = result * 10.0f + (float)((int)(int8_t)value[i++] - '0');
+	if (value[i] == '.') {
+		i++;
+		while ((uint8_t)value[i] - '0' < 10U) {
 			divisor *= 10.0f;
-			result = result * 10.0f + (float)((uint8_t)*value++ - '0');
+			result = result * 10.0f + (float)((int)(int8_t)value[i++] - '0');
 		}
 	}
 	return (sign * result) / divisor;
-}
-
-OUTLINE float parseFloat(const char *value)
-{
-	return floatValue(value);
-}
-
-OUTLINE unsigned parseInteger(const char *value)
-{
-	return integerValue(value);
 }
 
 INLINE void clearNumber(void)
@@ -112,7 +103,7 @@ INLINE void copyNumber(const char *field, unsigned size)
 	memcpy(s_field.number, field, size);
 }
 
-OUTLINE unsigned integerField(const char *field, unsigned size)
+unsigned integerField(const char *field, unsigned size)
 {
 	if (size >= 32)
 		return 0;
@@ -120,17 +111,17 @@ OUTLINE unsigned integerField(const char *field, unsigned size)
 	if (!field || !size)
 		return 0;
 	copyNumber(field, size);
-	return integerValue(s_field.number);
+	return parseInteger(s_field.number);
 }
 
-OUTLINE float floatField(const char *field, unsigned size)
+float floatField(const char *field, unsigned size)
 {
 	if (size >= 32)
 		return 0.0f;
 	clearNumber();
 	if (field && size)
 		copyNumber(field, size);
-	return floatValue(s_field.number);
+	return parseFloat(s_field.number);
 }
 
 INLINE const char *copyField(const char *field, unsigned size)

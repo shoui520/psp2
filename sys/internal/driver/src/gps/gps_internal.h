@@ -56,18 +56,18 @@ typedef struct GpsNavigation {
 	float altitude;				/* GGA */
 	float geoidSeparation;
 	uint8_t fixQuality;
-	uint8_t padding0[3];
+	uint8_t fixQualityAlign[3];
 	float hdop;				/* GGA */
 	uint8_t fixType;			/* GSA */
-	uint8_t reserved0[35];
+	uint8_t gsaPrnPadding[35];
 	float gsaHdop;				/* GSA, not published */
 	float vdop;
 	float pdop;
-	uint32_t reserved1;
+	uint32_t dopAlign;
 	float speed;				/* VTG */
 	float course;
 	float magneticCourse;
-	uint32_t reserved2;
+	uint32_t vtgAlign;
 	union {
 		uint8_t sentence[4];		/* received: RMC, GGA, GSA, VTG */
 		uint32_t all;
@@ -76,22 +76,22 @@ typedef struct GpsNavigation {
 
 /* the satellites being parsed from GSA and GSV */
 typedef struct GpsSatelliteParse {
-	uint8_t reserved0;
+	uint8_t gsaLeadingPad;
 	uint8_t usedCount;			/* GSA */
 	uint8_t used[12];			/* GSA: the PRNs in the fix */
-	uint8_t reserved1[38];
+	uint8_t gsaTrailingPad[38];
 	uint8_t count;				/* GSV: satellites in view */
 	uint8_t receiving;			/* a GSV sequence is in progress */
 	uint8_t messages;			/* GSV messages in the sequence */
 	uint8_t message;			/* this message's number */
 	uint8_t next;				/* the next satellite record */
-	uint8_t reserved2[3];
+	uint8_t gsvAlign[3];
 	GpsSatellite satellite[GPS_SATELLITES_MAX];
 	union {
 		uint8_t sentence[2];		/* received: GSA, the whole GSV sequence */
 		uint16_t all;
 	} received;
-	uint8_t reserved3[2];
+	uint8_t receivedAlign[2];
 } GpsSatelliteParse;
 
 _Static_assert(sizeof(GpsNavigation) == 0x80, "GpsNavigation");

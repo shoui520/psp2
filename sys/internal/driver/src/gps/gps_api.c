@@ -27,24 +27,25 @@ int openCallback(SceUID callback)
 	SceUID uid;
 	int ret = permission();
 
-	if (ret)
-		goto leave;
-	uid = scePUIDtoGUID(0, callback);
-	if (uid < 0) {
-		ret = uid | 0x40000000;
-		goto leave;
-	}
-	if (!gpsContext()) {
-		ret = GPS_ERROR(1);
-		goto leave;
-	}
-	ret = gpsCheckState(0);
-	if (ret)
-		goto leave;
-	gpsLock(GPS_LOCK_API);
-	ret = gpsSetCallback(uid);
-	gpsUnlock(GPS_LOCK_API);
-leave:
+	do {
+		if (ret)
+			break;
+		uid = scePUIDtoGUID(0, callback);
+		if (uid < 0) {
+			ret = uid | 0x40000000;
+			break;
+		}
+		if (!gpsContext()) {
+			ret = GPS_ERROR(1);
+			break;
+		}
+		ret = gpsCheckState(0);
+		if (ret)
+			break;
+		gpsLock(GPS_LOCK_API);
+		ret = gpsSetCallback(uid);
+		gpsUnlock(GPS_LOCK_API);
+	} while (0);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -54,19 +55,20 @@ int closeCallback(void)
 	SceUInt32 saved = sceSyscallEnter();
 	int ret = permission();
 
-	if (ret)
-		goto leave;
-	if (!gpsContext()) {
-		ret = GPS_ERROR(1);
-		goto leave;
-	}
-	ret = gpsCheckState(3);
-	if (ret)
-		goto leave;
-	gpsLock(GPS_LOCK_API);
-	ret = gpsClose();
-	gpsUnlock(GPS_LOCK_API);
-leave:
+	do {
+		if (ret)
+			break;
+		if (!gpsContext()) {
+			ret = GPS_ERROR(1);
+			break;
+		}
+		ret = gpsCheckState(3);
+		if (ret)
+			break;
+		gpsLock(GPS_LOCK_API);
+		ret = gpsClose();
+		gpsUnlock(GPS_LOCK_API);
+	} while (0);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -76,16 +78,17 @@ int startAcquisition(unsigned mode)
 	SceUInt32 saved = sceSyscallEnter();
 	int ret = permission();
 
-	if (ret)
-		goto leave;
-	if ((mode & 15) > 1 || (mode & ~31U)) {
-		ret = GPS_ERROR(32);
-		goto leave;
-	}
-	gpsLock(GPS_LOCK_API);
-	ret = gpsStart(mode);
-	gpsUnlock(GPS_LOCK_API);
-leave:
+	do {
+		if (ret)
+			break;
+		if ((mode & 15) > 1 || (mode & ~31U)) {
+			ret = GPS_ERROR(32);
+			break;
+		}
+		gpsLock(GPS_LOCK_API);
+		ret = gpsStart(mode);
+		gpsUnlock(GPS_LOCK_API);
+	} while (0);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -95,12 +98,11 @@ int stopAcquisition(void)
 	SceUInt32 saved = sceSyscallEnter();
 	int ret = permission();
 
-	if (ret)
-		goto leave;
-	gpsLock(GPS_LOCK_API);
-	ret = gpsStop();
-	gpsUnlock(GPS_LOCK_API);
-leave:
+	if (!ret) {
+		gpsLock(GPS_LOCK_API);
+		ret = gpsStop();
+		gpsUnlock(GPS_LOCK_API);
+	}
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -111,31 +113,32 @@ int requestIoctl(unsigned command, void *data, unsigned size)
 	GpsDeviceInfo info;
 	int ret = permission();
 
-	if (ret)
-		goto leave;
-	ret = gpsCheckState(7);
-	if (ret)
-		goto leave;
-	ret = getDeviceInfo(&info);
-	if (ret)
-		goto leave;
-	if ((command & 0xf000) != info.device << 12) {
-		ret = GPS_ERROR(32);
-		goto leave;
-	}
-	if ((command & 0xf0000000) == 0xa0000000) {
-		/* the device answers at once: Sony keeps its output, not its result */
-		deviceIoctl(command, data, size);
-	} else if ((command & 0xf0000000) == 0x50000000) {
-		/* the worker sends it */
-		gpsLock(GPS_LOCK_API);
-		ret = gpsStagePending(command, data, size);
-		if (!ret)
-			ret = gpsSignal(7, 0);
-		gpsUnlock(GPS_LOCK_API);
-	} else
-		ret = GPS_ERROR(34);
-leave:
+	do {
+		if (ret)
+			break;
+		ret = gpsCheckState(7);
+		if (ret)
+			break;
+		ret = getDeviceInfo(&info);
+		if (ret)
+			break;
+		if ((command & 0xf000) != info.device << 12) {
+			ret = GPS_ERROR(32);
+			break;
+		}
+		if ((command & 0xf0000000) == 0xa0000000) {
+			/* the device answers at once: Sony keeps its output, not its result */
+			deviceIoctl(command, data, size);
+		} else if ((command & 0xf0000000) == 0x50000000) {
+			/* the worker sends it */
+			gpsLock(GPS_LOCK_API);
+			ret = gpsStagePending(command, data, size);
+			if (!ret)
+				ret = gpsSignal(7, 0);
+			gpsUnlock(GPS_LOCK_API);
+		} else
+			ret = GPS_ERROR(34);
+	} while (0);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -145,15 +148,16 @@ int chooseDevice(unsigned device)
 	SceUInt32 saved = sceSyscallEnter();
 	int ret = permission();
 
-	if (ret)
-		goto leave;
-	ret = gpsCheckState(6);
-	if (ret)
-		goto leave;
-	gpsLock(GPS_LOCK_API);
-	ret = gpsSelectDevice(device);
-	gpsUnlock(GPS_LOCK_API);
-leave:
+	do {
+		if (ret)
+			break;
+		ret = gpsCheckState(6);
+		if (ret)
+			break;
+		gpsLock(GPS_LOCK_API);
+		ret = gpsSelectDevice(device);
+		gpsUnlock(GPS_LOCK_API);
+	} while (0);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -163,17 +167,18 @@ int readState(unsigned *state)
 	SceUInt32 saved = sceSyscallEnter();
 	int ret = permission();
 
-	if (ret)
-		goto leave;
-	if (!state) {
-		ret = GPS_ERROR(32);
-		goto leave;
-	}
-	gpsLock(GPS_LOCK_API);
-	*state = gpsState();
-	ret = gpsSuspended();
-	gpsUnlock(GPS_LOCK_API);
-leave:
+	do {
+		if (ret)
+			break;
+		if (!state) {
+			ret = GPS_ERROR(32);
+			break;
+		}
+		gpsLock(GPS_LOCK_API);
+		*state = gpsState();
+		ret = gpsSuspended();
+		gpsUnlock(GPS_LOCK_API);
+	} while (0);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -183,19 +188,20 @@ int readLocation(GpsLocation *location, GpsSatellites *satellites)
 	SceUInt32 saved = sceSyscallEnter();
 	int ret = permission();
 
-	if (ret)
-		goto leave;
-	if (!location || !satellites) {
-		ret = GPS_ERROR(32);
-		goto leave;
-	}
-	ret = gpsCheckState(4);
-	if (ret)
-		goto leave;
-	gpsLock(GPS_LOCK_API);
-	ret = gpsGetData(location, satellites);
-	gpsUnlock(GPS_LOCK_API);
-leave:
+	do {
+		if (ret)
+			break;
+		if (!location || !satellites) {
+			ret = GPS_ERROR(32);
+			break;
+		}
+		ret = gpsCheckState(4);
+		if (ret)
+			break;
+		gpsLock(GPS_LOCK_API);
+		ret = gpsGetData(location, satellites);
+		gpsUnlock(GPS_LOCK_API);
+	} while (0);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -205,19 +211,20 @@ int readInfo(GpsDeviceInfo *info)
 	SceUInt32 saved = sceSyscallEnter();
 	int ret = permission();
 
-	if (ret)
-		goto leave;
-	if (!info) {
-		ret = GPS_ERROR(32);
-		goto leave;
-	}
-	ret = gpsCheckState(5);
-	if (ret)
-		goto leave;
-	gpsLock(GPS_LOCK_API);
-	ret = getDeviceInfo(info);
-	gpsUnlock(GPS_LOCK_API);
-leave:
+	do {
+		if (ret)
+			break;
+		if (!info) {
+			ret = GPS_ERROR(32);
+			break;
+		}
+		ret = gpsCheckState(5);
+		if (ret)
+			break;
+		gpsLock(GPS_LOCK_API);
+		ret = getDeviceInfo(info);
+		gpsUnlock(GPS_LOCK_API);
+	} while (0);
 	sceSyscallLeave(saved);
 	return ret;
 }
@@ -238,12 +245,11 @@ int resumeNotices(void)
 	SceUInt32 saved = sceSyscallEnter();
 	int ret = permission();
 
-	if (ret)
-		goto leave;
-	gpsLock(GPS_LOCK_API);
-	ret = gpsResumeCallback();
-	gpsUnlock(GPS_LOCK_API);
-leave:
+	if (!ret) {
+		gpsLock(GPS_LOCK_API);
+		ret = gpsResumeCallback();
+		gpsUnlock(GPS_LOCK_API);
+	}
 	sceSyscallLeave(saved);
 	return ret;
 }
