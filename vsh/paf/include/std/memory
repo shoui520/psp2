@@ -51,8 +51,8 @@ public:
 			if (m_ptr != NULL)
 				m_ptr->Release();
 			m_ptr = ptr;
-			if (ptr != NULL)
-				ptr->AddRef();
+			if (m_ptr != NULL)
+				m_ptr->AddRef();
 		}
 		return *this;
 	}

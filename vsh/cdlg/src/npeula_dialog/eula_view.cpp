@@ -26,6 +26,8 @@
 
 using namespace paf;
 
+const char s_eula_empty_url[] = "";
+
 /* the page and its widgets (names ours) */
 #define NPEULA_PAGE			0xF7E05328
 #define NPEULA_TEXT			0xEDA7221A
@@ -53,9 +55,9 @@ using namespace paf;
 
 /* the widget of the page with the ID, when it is of the type */
 #define NPEULA_FIND(page, type, id)							\
-	((page)->FindChild(IDParam(s_empty_name, (id)), 0) != NULL &&			\
-	 (page)->FindChild(IDParam(s_empty_name, (id)), 0)->IsInherit(type::TypeName()) ?	\
-	 (type *)(page)->FindChild(IDParam(s_empty_name, (id)), 0) : NULL)
+	((page)->FindChild(IDParam((id)), 0) != NULL &&					\
+	 (page)->FindChild(IDParam((id)), 0)->IsInherit(type::TypeName()) ?		\
+	 (type *)(page)->FindChild(IDParam((id)), 0) : NULL)
 
 /* shows and hides a widget over the timer's time (inline in paf's callers) */
 static inline void ShowWidget(ui::Widget *widget, Timer *timer)
@@ -92,19 +94,27 @@ EulaView::~EulaView()
 {
 }
 
+static inline void SetRichTextMarginWidth(ui::RichText *text, float marginWidth)
+{
+	text->m_margin_width = marginWidth;
+}
+
+static inline void SetRichTextMarginY(ui::RichText *text, float marginY)
+{
+	text->m_margin_y = marginY;
+}
+
 /* the page, its text hidden until it is laid out; a notice has only the cancel button */
 int EulaView::Open(Plugin *plugin)
 {
 	CommonDialogNpEulaParam *work;
 
 	work = (CommonDialogNpEulaParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_NPEULA);
-	m_mode = work->option == NPEULA_MODE_NOTICE;
-	{
-		IDParam page(s_empty_name, NPEULA_PAGE);
-		Plugin::PageOpenParam openParam;
-
-		m_page = plugin->PageOpen(page, openParam);
-	}
+	if (work->option == NPEULA_MODE_NOTICE)
+		m_mode = 1;
+	else
+		m_mode = 0;
+	m_page = plugin->PageOpen(IDParam(NPEULA_PAGE), Plugin::PageOpenParam());
 	m_text = NPEULA_FIND(m_page, ui::RichText, NPEULA_TEXT);
 	m_scrollBar = NPEULA_FIND(m_page, ui::ScrollBarTouch, NPEULA_SCROLL_BAR);
 	m_buttons = NPEULA_FIND(m_page, ui::Group, NPEULA_BUTTONS);
@@ -112,18 +122,20 @@ int EulaView::Open(Plugin *plugin)
 	m_acceptButton = NPEULA_FIND(m_page, ui::Button, NPEULA_ACCEPT_BUTTON);
 	m_declineButton = NPEULA_FIND(m_page, ui::Button, NPEULA_DECLINE_BUTTON);
 	if (m_mode == NPEULA_MODE_NOTICE) {
-		HideWidget(m_buttons, NULL);
-		HideWidget(m_acceptButton, NULL);
-		HideWidget(m_declineButton, NULL);
+		m_buttons->Hide(0xff, NULL, NULL, 0.0f);
+		m_acceptButton->Hide(0xff, NULL, NULL, 0.0f);
+		m_declineButton->Hide(0xff, NULL, NULL, 0.0f);
 	}
 	m_busyIndicator = NPEULA_FIND(m_page, ui::BusyIndicator, NPEULA_BUSY_INDICATOR);
-	HideWidget(m_text, NULL);
+	m_text->Hide(0xff, NULL, NULL, 0.0f);
 	m_text->m_margin_x = NPEULA_TEXT_MARGIN;
-	m_text->m_margin_width = m_scrollBar->GetSize(0)->extract_x() * 2.0f;
-	if (m_mode != 0)
-		m_text->m_margin_y = NPEULA_TEXT_MARGIN;
+	SetRichTextMarginWidth(m_text, m_scrollBar->GetSize(0)->extract_x() * 2.0f);
+	ui::RichText *text = m_text;
+
+	if (m_mode == 0)
+		SetRichTextMarginY(text, m_buttons->GetSize(0)->extract_y());
 	else
-		m_text->m_margin_y = m_buttons->GetSize(0)->extract_y();
+		text->m_margin_y = NPEULA_TEXT_MARGIN;
 	AddButtonListener(m_cancelButton);
 	AddButtonListener(m_acceptButton);
 	AddButtonListener(m_declineButton);
@@ -192,7 +204,10 @@ void EulaView::SetImage(intrusive_ptr<graph::Surface> surface, int index)
 	if (surface.get() == NULL)
 		return;
 	m_text->GetHtmlImageSize(index, size);
-	if (size.extract_x() > 0.0f && size.extract_y() > 0.0f) {
+	float w = size.extract_x();
+	float h = size.extract_y();
+
+	if (w > 0.0f && h > 0.0f) {
 		m_text->SetImageSize(index, size);
 		return;
 	}
@@ -225,7 +240,10 @@ void EulaView::OnImageSize(ui::Widget *widget, ui::Event *e)
 
 	m_text->GetImageUrl(index, url);
 	m_text->GetHtmlImageSize(index, size);
-	if (size.extract_x() > 0.0f && size.extract_y() > 0.0f)
+	float w = size.extract_x();
+	float h = size.extract_y();
+
+	if (w > 0.0f && h > 0.0f)
 		m_text->SetImageSize(index, size);
 	m_owner->GetImage(url, index);
 }
@@ -243,6 +261,12 @@ void EulaView::OnLayout(ui::Widget *widget)
 	}
 }
 
+static inline void SetRichTextTexture(EulaView *view, intrusive_ptr<graph::Surface> texture, int index)
+{
+	if (texture.get() != NULL)
+		view->m_text->SetTexture(texture, index, 0);
+}
+
 void EulaView::OnItem(ui::Widget *widget, ui::Event *e)
 {
 	if (widget != m_text)
@@ -258,10 +282,7 @@ void EulaView::OnItem(ui::Widget *widget, ui::Event *e)
 
 	if (surface.get() != NULL) {
 		SetImage(surface, index);
-		intrusive_ptr<graph::Surface> texture = surface;
-
-		if (texture.get() != NULL)
-			m_text->SetTexture(texture, index, 0);
+		SetRichTextTexture(this, surface, index);
 	}
 }
 

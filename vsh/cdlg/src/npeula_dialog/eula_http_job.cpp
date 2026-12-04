@@ -64,7 +64,6 @@ EulaHttpJob::~EulaHttpJob()
  */
 int EulaHttpJob::Run()
 {
-	uint32_t size = 0;
 	uint64_t length;
 	int ret;
 
@@ -72,6 +71,7 @@ int EulaHttpJob::Run()
 		m_result = NPEULA_HTTP_NO_URL;
 		return -1;
 	}
+	uint32_t size = 0;
 	http::Client::Param param;
 
 	param.m_resolve_timeout = NPEULA_HTTP_RESOLVE_TIMEOUT;

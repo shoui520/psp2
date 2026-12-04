@@ -94,13 +94,15 @@ public:
 		{
 			if (node != NULL) {
 				if (!node->right->isnil) {
-					node = node->right;
-					while (!node->left->isnil)
-						node = node->left;
+					_Node *n = node->right;
+
+					while (!n->left->isnil)
+						n = n->left;
+					node = n;
 				} else {
 					_Node *parent;
 
-					while (!(parent = node->parent)->isnil && node != parent->left)
+					while (!(parent = node->parent)->isnil && parent->left != node)
 						node = parent;
 					node = parent;
 				}

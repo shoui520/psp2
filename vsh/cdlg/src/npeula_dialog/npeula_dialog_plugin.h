@@ -123,9 +123,11 @@ public:
 	int m_mode;
 };
 
+extern const char s_eula_empty_url[] __attribute__((weak));
+
 /* the image of an index in the text, with its URL */
 struct EulaImage {
-	EulaImage() : url(paf::s_empty_name)
+	EulaImage() : url(s_eula_empty_url)
 	{
 	}
 
@@ -136,7 +138,7 @@ struct EulaImage {
 class EulaHttpJob;
 
 /* a job's function: (size, error) of each piece received, (result, received) at its end */
-typedef void (*EulaHttpJobFunction)(int arg1, int arg2, EulaHttpJob *job);
+typedef void (*EulaHttpJobFunction)(int statusOrSize, int receivedOrError, EulaHttpJob *job);
 
 /* what the HTTP request asks while it waits: whether the job is canceled */
 class EulaHttpCancelCheck : public StateCheck {

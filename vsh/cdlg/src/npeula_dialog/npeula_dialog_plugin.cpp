@@ -26,6 +26,8 @@ extern "C" {
 
 using namespace paf;
 
+const char paf::s_empty_name[] = "";
+
 /* the smallest SceHttp memory pool the dialog works with */
 #define NPEULA_HTTP_POOL_MIN		0x10000
 
@@ -205,7 +207,8 @@ intrusive_ptr<graph::Surface> EulaDialog::GetImage(const string &url, int index)
 	m_mutex.Lock();
 	for (map<int, EulaImage>::iterator it = m_images.begin(); it != m_images.end(); ++it) {
 		if (key == it->second.url) {
-			surface = it->second.surface;
+			if (it->second.surface.get() != NULL)
+				surface = it->second.surface;
 			break;
 		}
 	}
@@ -223,6 +226,7 @@ intrusive_ptr<graph::Surface> EulaDialog::GetImage(const string &url, int index)
 			SetState(NPEULA_STATE_ERROR);
 			return intrusive_ptr<graph::Surface>();
 		}
+	} else {
 		return intrusive_ptr<graph::Surface>();
 	}
 	return intrusive_ptr<graph::Surface>();
@@ -252,7 +256,12 @@ void EulaDialog::StartIndex()
 		return;
 	}
 	m_view.SetBusy(true);
-	m_url = "http://a1.ww.";
+	{
+		const char *prefix = "http://a1.ww.";
+		size_t len = sce_paf_strlen(prefix);
+
+		m_url.assign(prefix, len);
+	}
 	m_url += environment;
 	m_url += ".dl.playstation.net/eula/";
 	m_url += environment;
@@ -475,27 +484,28 @@ void EulaDialog::OnIndexFinished(int result, common::SharedPtr<Buffer> buffer, i
 		m_result = ret;
 		SetState(NPEULA_STATE_ERROR);
 	} else if (m_url.length() != 0 && file->m_name[0] != '\0') {
-		if (m_version < file->m_version || m_option != 0) {
-			m_resultVersion = file->m_version;
-			string url(m_url);
-
-			url += file->m_name;
-			common::SharedPtr<job::JobItem> job(new EulaHttpJob(url, common::SharedPtr<Buffer>(),
-									    OnReceive, OnTextJobFinished,
-									    this));
-
-			if (m_jobQueue->Enqueue(job) != 0) {
-				/* Sony's: the error reported is the search's result */
-				m_result = ret;
-				SetState(NPEULA_STATE_ERROR);
-				goto done;
-			}
-		} else {
+		if (m_version >= file->m_version && m_option == 0) {
 			m_resultVersion = m_version;
 			m_state = NPEULA_STATE_UP_TO_DATE;
+		} else {
+			do {
+				m_resultVersion = file->m_version;
+				string url(m_url);
+
+				url += file->m_name;
+				common::SharedPtr<job::JobItem> job(new EulaHttpJob(url, common::SharedPtr<Buffer>(),
+										    OnReceive, OnTextJobFinished,
+										    this));
+
+				if (m_jobQueue->Enqueue(job) != 0) {
+					/* Sony's: the error reported is the search's result */
+					m_result = ret;
+					SetState(NPEULA_STATE_ERROR);
+					break;
+				}
+			} while (0);
 		}
 	}
-done:
 	EulaIndex::Destroy(index);
 	EulaIndexParser::Destroy(parser);
 }
@@ -512,33 +522,33 @@ void EulaDialog::OnImageFinished(int result, int received, EulaHttpJob *job)
 		SetState(NPEULA_STATE_ERROR);
 		return;
 	}
-	if (job == NULL)
-		return;
-	common::SharedPtr<Buffer> buffer = job->m_buffer;
+	if (job != NULL) {
+		common::SharedPtr<Buffer> buffer = job->m_buffer;
 
-	if (buffer.get() == NULL)
-		return;
-	if (buffer->GetSize() != 0) {
-		EulaDialog *owner = job->m_owner;
+		if (buffer.get() != NULL && buffer->GetSize() != 0) {
+			EulaDialog *owner = job->m_owner;
 
-		if (owner != NULL) {
-			graph::Surface::LoadOption option;
-			intrusive_ptr<graph::Surface> surface = graph::Surface::Load(
-				m_plugin->m_surface_pool, buffer->GetAddr(), buffer->GetSize(), &option);
+			if (owner != NULL) {
+				graph::Surface::LoadOption option;
+				intrusive_ptr<graph::Surface> surface = graph::Surface::Load(
+					m_plugin->m_surface_pool, buffer->GetAddr(), buffer->GetSize(), &option);
 
-			if (option.error != 0) {
-				m_result = option.error;
-				SetState(NPEULA_STATE_ERROR);
-				return;
+				if (option.error != 0) {
+					m_result = option.error;
+					SetState(NPEULA_STATE_ERROR);
+					return;
+				}
+				{
+					EulaImage image;
+
+					image.surface = surface;
+					image.url = job->m_url;
+					m_mutex.Lock();
+					m_images.insert(pair<int, EulaImage>(job->m_id, image));
+					owner->m_view.SetImage(image.surface, job->m_id);
+					m_mutex.Unlock();
+				}
 			}
-			EulaImage image;
-
-			image.surface = surface;
-			image.url = job->m_url;
-			m_mutex.Lock();
-			m_images.insert(pair<int, EulaImage>(job->m_id, image));
-			owner->m_view.SetImage(image.surface, job->m_id);
-			m_mutex.Unlock();
 		}
 	}
 }

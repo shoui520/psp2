@@ -31,7 +31,14 @@ public:
 	struct RefCounter {
 		int32_t inc_counter()
 		{
-			return PAF_SHARED_ATOMIC_INC32(&m_counter);
+#ifdef PAF_BUILD_2014
+			return sceAtomicIncrement32Relaxed(&m_counter);
+#else
+			sceAtomicMemoryBarrier();
+			int32_t ret = sceAtomicIncrement32Relaxed(&m_counter);
+			sceAtomicMemoryBarrier();
+			return ret;
+#endif
 		}
 
 		int32_t dec_counter()
@@ -93,7 +100,7 @@ public:
 #endif
 	{
 		if (m_ptr != NULL)
-			PAF_SHARED_ATOMIC_INC32(&m_ref_counter->m_counter);
+			m_ref_counter->inc_counter();
 	}
 
 	/* From a SharedPtr of a derived (or less const) class: the same counter block. */
@@ -102,7 +109,7 @@ public:
 		: m_ptr(src.m_ptr), m_ref_counter((RefCounter *)src.m_ref_counter)
 	{
 		if (m_ptr != NULL)
-			PAF_SHARED_ATOMIC_INC32(&m_ref_counter->m_counter);
+			m_ref_counter->inc_counter();
 	}
 
 	/* What a weak pointer holds while a strong reference remains, else nothing. */
@@ -111,7 +118,7 @@ public:
 		if (m_ref_counter != NULL && m_ref_counter->m_counter != 0) {
 			m_ptr = m_ref_counter->m_ptr;
 			if (m_ptr != NULL)
-				PAF_SHARED_ATOMIC_INC32(&m_ref_counter->m_counter);
+				m_ref_counter->inc_counter();
 		} else {
 			m_ptr = NULL;
 		}
@@ -128,15 +135,16 @@ public:
 	SharedPtr &operator=(const SharedPtr &src)
 #endif
 	{
+		T *old = m_ptr;
 		T *ptr = src.m_ptr;
 		RefCounter *counter = src.m_ref_counter;
 
-		if (m_ptr != ptr) {
+		if (ptr != old) {
 			Release();
 			m_ptr = ptr;
 			m_ref_counter = counter;
 			if (m_ptr != NULL)
-				PAF_SHARED_ATOMIC_INC32(&m_ref_counter->m_counter);
+				m_ref_counter->inc_counter();
 		}
 		return *this;
 	}
@@ -145,15 +153,16 @@ public:
 	template<class U>
 	SharedPtr &operator=(const SharedPtr<U> &src)
 	{
-		if (m_ptr != src.m_ptr) {
-			T *ptr = src.m_ptr;
-			RefCounter *counter = (RefCounter *)src.m_ref_counter;
+		T *old = m_ptr;
+		T *ptr = src.m_ptr;
+		RefCounter *counter = (RefCounter *)src.m_ref_counter;
 
+		if (ptr != old) {
 			Release();
 			m_ptr = ptr;
 			m_ref_counter = counter;
 			if (m_ptr != NULL)
-				PAF_SHARED_ATOMIC_INC32(&m_ref_counter->m_counter);
+				m_ref_counter->inc_counter();
 		}
 		return *this;
 	}
