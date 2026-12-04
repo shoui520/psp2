@@ -10,21 +10,21 @@ NpTrophyClientManager *g_trophyManager = NULL;
 /* Wire structs for getTrophyTitleData / getTrophyGroupData / getTrophyData */
 struct WireTitleInfo {
 	SceUInt8 commId[12];		/* +0x00 */
-	SceUInt8 field0c[4];		/* +0x0C */
-	SceUInt32 reserved10;		/* +0x10 */
-	SceUInt32 field14;		/* +0x14 */
-	SceUInt8 field18[4];		/* +0x18 */
-	SceUInt8 field1c[16];		/* +0x1C */
-	SceUInt8 field2c[64];		/* +0x2C */
+	SceUInt8 titleVersion[4];	/* +0x0C */
+	SceUInt32 reservedWord;		/* +0x10 */
+	SceUInt32 trophyCount;		/* +0x14 */
+	SceUInt8 gradeCounts[4];	/* +0x18 */
+	SceUInt8 unlockedBits[16];	/* +0x1C */
+	SceUInt8 titleDigest[64];	/* +0x2C */
 };					/* 108 bytes */
 
 struct OutTitleInfo {
 	SceUInt8 commId[12];		/* +0x00 */
-	SceUInt8 field0c[4];		/* +0x0C */
-	SceUInt32 field10;		/* +0x10 */
-	SceUInt8 field14[4];		/* +0x14 */
-	SceUInt8 field18[16];		/* +0x18 */
-	SceUInt8 field28[64];		/* +0x28 */
+	SceUInt8 titleVersion[4];	/* +0x0C */
+	SceUInt32 trophyCount;		/* +0x10 */
+	SceUInt8 gradeCounts[4];	/* +0x14 */
+	SceUInt8 unlockedBits[16];	/* +0x18 */
+	SceUInt8 titleDigest[64];	/* +0x28 */
 };					/* 104 bytes */
 
 struct WireTitleStats {
@@ -220,7 +220,9 @@ static int abortHandleInternal(int kind, int handleId)
 	}
 
 	ret = npTrophyIpcAbortHandle(handle->getId());
-	return (ret < 0) ? ret : 0;
+	if (ret < 0)
+		return ret;
+	return 0;
 }
 
 /* 0x81000EEA */
@@ -262,15 +264,18 @@ static int unlockTrophyInternal(int handleId, int titleSession, int ctxId,
 	{
 		ScopedLock lock(&g_trophyManager->m_mutex);
 		ret = g_trophyManager->findHandle(handleId, &handle);
-		if (ret >= 0)
-			ret = g_trophyManager->findContext(ctxId, &ctx);
+		if (ret < 0)
+			return ret;
+		ret = g_trophyManager->findContext(ctxId, &ctx);
+		if (ret < 0)
+			return ret;
 	}
-	if (ret < 0)
-		return ret;
 
 	ret = npTrophyIpcUnlockTrophy(handle->getId(), titleSession, ctx->getId(),
 				      static_cast<int>(trophyId), outPlatinumId, ioFlag);
-	return (ret < 0) ? ret : 0;
+	if (ret < 0)
+		return ret;
+	return 0;
 }
 
 extern "C" {
@@ -337,13 +342,11 @@ int sceNpTrophyCreateContext(SceNpTrophyContext *context,
 		} else {
 			SceNpCommunicationConfig commConf;
 			if (commId == NULL) {
-				if (commSign != NULL) {
-					ret = NP_TROPHY_ERR_INVALID_ARGUMENT;
-					goto fail;
-				}
+				if (commSign != NULL)
+					return NP_TROPHY_ERR_INVALID_ARGUMENT;
 				ret = SceNpManager_96DF1B76(&commConf);
 				if (ret < 0)
-					goto fail;
+					return ret;
 				commId = commConf.commId;
 				commSign = commConf.commSignature;
 			}
@@ -379,7 +382,6 @@ int sceNpTrophyCreateContext(SceNpTrophyContext *context,
 			}
 		}
 	}
-fail:
 	if (ctxId != -1)
 		npTrophyIpcDestroyContext(ctxId);
 	return ret;
@@ -971,11 +973,15 @@ int SceNpTrophy_722D9BAD(int handleId, int titleSession, int ctxId,
 	if (outInfo != NULL) {
 		sceClibMemset(outInfo, 0, sizeof(*outInfo));
 		sceClibMemcpy_safe(outInfo->commId, wireInfo.commId, sizeof(outInfo->commId));
-		sceClibMemcpy_safe(outInfo->field0c, wireInfo.field0c, sizeof(outInfo->field0c));
-		outInfo->field10 = wireInfo.field14;
-		sceClibMemcpy_safe(outInfo->field14, wireInfo.field18, sizeof(outInfo->field14));
-		sceClibMemcpy_safe(outInfo->field18, wireInfo.field1c, sizeof(outInfo->field18));
-		sceClibMemcpy_safe(outInfo->field28, wireInfo.field2c, sizeof(outInfo->field28));
+		sceClibMemcpy_safe(outInfo->titleVersion, wireInfo.titleVersion,
+				   sizeof(outInfo->titleVersion));
+		outInfo->trophyCount = wireInfo.trophyCount;
+		sceClibMemcpy_safe(outInfo->gradeCounts, wireInfo.gradeCounts,
+				   sizeof(outInfo->gradeCounts));
+		sceClibMemcpy_safe(outInfo->unlockedBits, wireInfo.unlockedBits,
+				   sizeof(outInfo->unlockedBits));
+		sceClibMemcpy_safe(outInfo->titleDigest, wireInfo.titleDigest,
+				   sizeof(outInfo->titleDigest));
 	}
 	if (outStats != NULL) {
 		sceClibMemset(outStats, 0, sizeof(*outStats));
