@@ -1178,101 +1178,119 @@ int _sceNpDrmGetRifInfo(const SceNpDrmLicense *license, unsigned int license_siz
 {
 	struct NpDrmGetRifInfoArgs args, kernel;
 	SceNpDrmLicense *kernelLicense = NULL;
+	char *userContentId;
+	uint64_t *userAccountId;
+	int *userLicenseVersion;
+	int *userLicenseFlags;
+	int *userFlags;
+	unsigned int *userSkuFlags;
+	uint64_t *userStartTime;
+	uint64_t *userExpirationTime;
+	uint64_t *userExtendedFlags;
 	int ret, result;
 
 	ARGS_IN(args, userArgs);
+	userContentId = args.content_id;
+	userAccountId = args.account_id;
+	userLicenseVersion = args.license_version;
+	userLicenseFlags = args.license_flags;
+	userFlags = args.flags;
+	userSkuFlags = args.sku_flags;
+	userStartTime = args.lic_start_time;
+	userExpirationTime = args.lic_exp_time;
+	userExtendedFlags = args.extendedFlags;
 	BLOCK_IN(kernelLicense, license, sizeof(*kernelLicense));
-	kernel.content_id = args.content_id;
-	if (args.content_id) {
+	kernel.content_id = userContentId;
+	if (userContentId) {
 		kernel.content_id = __builtin_alloca(48);
 		__builtin_memset(kernel.content_id, 0, 48);
 	}
-	kernel.account_id = args.account_id;
-	if (args.account_id) {
+	kernel.account_id = userAccountId;
+	if (userAccountId) {
 		kernel.account_id = __builtin_alloca(8);
-		*kernel.account_id = 0;
+		__builtin_memset(kernel.account_id, 0, 8);
 	}
-	kernel.license_version = args.license_version;
-	if (args.license_version) {
+	kernel.license_version = userLicenseVersion;
+	if (userLicenseVersion) {
 		kernel.license_version = __builtin_alloca(4);
 		*kernel.license_version = 0;
 	}
-	kernel.license_flags = args.license_flags;
-	if (args.license_flags) {
+	kernel.license_flags = userLicenseFlags;
+	if (userLicenseFlags) {
 		kernel.license_flags = __builtin_alloca(4);
 		*kernel.license_flags = 0;
 	}
-	kernel.flags = args.flags;
-	if (args.flags) {
+	kernel.flags = userFlags;
+	if (userFlags) {
 		kernel.flags = __builtin_alloca(4);
 		*kernel.flags = 0;
 	}
-	kernel.sku_flags = args.sku_flags;
-	if (args.sku_flags) {
+	kernel.sku_flags = userSkuFlags;
+	if (userSkuFlags) {
 		kernel.sku_flags = __builtin_alloca(4);
 		*kernel.sku_flags = 0;
 	}
-	kernel.lic_start_time = args.lic_start_time;
-	if (args.lic_start_time) {
+	kernel.lic_start_time = userStartTime;
+	if (userStartTime) {
 		kernel.lic_start_time = __builtin_alloca(8);
-		*kernel.lic_start_time = 0;
+		__builtin_memset(kernel.lic_start_time, 0, 8);
 	}
-	kernel.lic_exp_time = args.lic_exp_time;
-	if (args.lic_exp_time) {
+	kernel.lic_exp_time = userExpirationTime;
+	if (userExpirationTime) {
 		kernel.lic_exp_time = __builtin_alloca(8);
-		*kernel.lic_exp_time = 0;
+		__builtin_memset(kernel.lic_exp_time, 0, 8);
 	}
-	kernel.extendedFlags = args.extendedFlags;
-	if (args.extendedFlags) {
+	kernel.extendedFlags = userExtendedFlags;
+	if (userExtendedFlags) {
 		kernel.extendedFlags = __builtin_alloca(8);
-		*kernel.extendedFlags = 0;
+		__builtin_memset(kernel.extendedFlags, 0, 8);
 	}
 	result = NpDrmGetRifInfo(kernelLicense, license_size, check_sign,
 		kernel.content_id, kernel.account_id, kernel.license_version,
 		kernel.license_flags, kernel.flags, kernel.sku_flags,
 		kernel.lic_start_time, kernel.lic_exp_time, kernel.extendedFlags);
-	if (args.content_id) {
-		ret = sceKernelCopyToUser(args.content_id, kernel.content_id, 48);
+	if (userContentId) {
+		ret = sceKernelCopyToUser(userContentId, kernel.content_id, 48);
 		if (ret < 0)
 			return ret;
 	}
-	if (args.account_id) {
-		ret = sceKernelCopyToUser(args.account_id, kernel.account_id, 8);
+	if (userAccountId) {
+		ret = sceKernelCopyToUser(userAccountId, kernel.account_id, 8);
 		if (ret < 0)
 			return ret;
 	}
-	if (args.license_version) {
-		ret = sceKernelCopyToUser(args.license_version, kernel.license_version, 4);
+	if (userLicenseVersion) {
+		ret = sceKernelCopyToUser(userLicenseVersion, kernel.license_version, 4);
 		if (ret < 0)
 			return ret;
 	}
-	if (args.license_flags) {
-		ret = sceKernelCopyToUser(args.license_flags, kernel.license_flags, 4);
+	if (userLicenseFlags) {
+		ret = sceKernelCopyToUser(userLicenseFlags, kernel.license_flags, 4);
 		if (ret < 0)
 			return ret;
 	}
-	if (args.flags) {
-		ret = sceKernelCopyToUser(args.flags, kernel.flags, 4);
+	if (userFlags) {
+		ret = sceKernelCopyToUser(userFlags, kernel.flags, 4);
 		if (ret < 0)
 			return ret;
 	}
-	if (args.sku_flags) {
-		ret = sceKernelCopyToUser(args.sku_flags, kernel.sku_flags, 4);
+	if (userSkuFlags) {
+		ret = sceKernelCopyToUser(userSkuFlags, kernel.sku_flags, 4);
 		if (ret < 0)
 			return ret;
 	}
-	if (args.lic_start_time) {
-		ret = sceKernelCopyToUser(args.lic_start_time, kernel.lic_start_time, 8);
+	if (userStartTime) {
+		ret = sceKernelCopyToUser(userStartTime, kernel.lic_start_time, 8);
 		if (ret < 0)
 			return ret;
 	}
-	if (args.lic_exp_time) {
-		ret = sceKernelCopyToUser(args.lic_exp_time, kernel.lic_exp_time, 8);
+	if (userExpirationTime) {
+		ret = sceKernelCopyToUser(userExpirationTime, kernel.lic_exp_time, 8);
 		if (ret < 0)
 			return ret;
 	}
-	if (args.extendedFlags)
-		return copyResult(result, sceKernelCopyToUser(args.extendedFlags,
+	if (userExtendedFlags)
+		return copyResult(result, sceKernelCopyToUser(userExtendedFlags,
 			kernel.extendedFlags, 8));
 	return result;
 }
