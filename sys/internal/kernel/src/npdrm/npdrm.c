@@ -2957,14 +2957,14 @@ int NpDrmEbootSigGenerateMultiDisc(const char *ebootPath, const void *discInfo,
 		info->dataSignature, 1000);
 	if (result < 0)
 		return result;
-	memcpy(block.magic, "MULTISIG", 8);
+	__builtin_memcpy(block.magic, "MULTISIG", 8);
 	block.version = 1;
 	block.type = 4;
 	block.fileSize = stat.st_size;
 	block.discCount = count;
-	memcpy(block.info, info->titleInfo, sizeof(block.info));
-	memcpy(block.discOffsets, info->discOffsets, sizeof(block.discOffsets));
-	memcpy(block.dataSignature, info->dataSignature,
+	__builtin_memcpy(block.info, info->titleInfo, sizeof(block.info));
+	__builtin_memcpy(block.discOffsets, info->discOffsets, sizeof(block.discOffsets));
+	__builtin_memcpy(block.dataSignature, info->dataSignature,
 		sizeof(block.dataSignature));
 	result = SceSblGcAuthMgrDrmBBForDriver_050DC6DF(headDigest,
 		block.headSignature, 1);
