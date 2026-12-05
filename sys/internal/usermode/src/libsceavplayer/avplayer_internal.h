@@ -73,26 +73,26 @@ int32_t sceCodecEngineFreeMemoryFromUnmapMemBlock(SceUID uid, SceUIntVAddr addr)
 int32_t SceThreadmgrCoredumpTime_sceKernelExitThread(int32_t status);
 
 /* Imported SceMp4 functions */
-void *SceMp4_920623C8(void);
-void SceMp4_94E1305D(void *demux);
-int32_t SceMp4_30E49E4D(void *demux, void *fileOps, void *fileCtx);
-int32_t SceMp4_C05DFF01(void *demux);
-int32_t SceMp4_D2871F1C(void *demux);
-int32_t SceMp4_A870587F(void *demux);
-int32_t SceMp4_6B69F900(void *demux, uint32_t trackIndex, void *streamDesc);
-int32_t SceMp4_20A01112(void *demux, uint32_t trackIndex, void *auOut);
-int32_t SceMp4_40C64DC0(void *demux, uint32_t trackIndex, int32_t enable);
-int32_t SceMp4_7B4832FE(void *demux, uint32_t trackIndex, uint64_t timeMs, uint32_t mode);
-int32_t SceMp4_32A15788(void *demux, uint32_t trackIndex, uint32_t *outOffset);
-int32_t SceMp4_05474AF0(void *demux, int32_t debugLevel);
-int32_t SceMp4_609E57AD(void *demux, uint32_t trackIndex, void *extraOut);
-int32_t SceMp4_D5B26179(void *demux, uint32_t trackIndex, void *codecOut);
-int32_t SceMp4_A7C09746(void *demux, uint32_t trackIndex, uint64_t *outPts);
+void *SceMp4_05474AF0(const char *uri, void *fileOps, void *memAlloc, void *demuxMem, uint32_t demuxMemSize, int32_t priority, int32_t debugLevel);
+int32_t SceMp4_30E49E4D(void *demux, int32_t *outStreamCount, int64_t *outDuration100us);
+int32_t SceMp4_920623C8(void *demux);
+int32_t SceMp4_7B4832FE(void *demux, void *sampleBuf);
+int32_t SceMp4_D5B26179(void *demux, uint32_t trackIndex, void *streamDesc);
+int32_t SceMp4_609E57AD(void *demux, uint32_t trackIndex, int32_t enable);
 int32_t SceMp4_40351E1A(void *demux);
-int32_t SceMp4_96676BA0(void *demux);
-int32_t SceMp4_CB91CEBC(void *demux);
-int32_t SceMp4_D092A066(void *demux);
-int32_t SceMp4_EFE299C9(void *demux);
+int32_t SceMp4_20A01112(void *demux, void *sampleOut);
+int32_t SceMp4_32A15788(void *demux, void *sampleOut);
+int32_t SceMp4_40C64DC0(void *demux, void *sampleOut);
+int32_t SceMp4_D092A066(void *demux, void *dst);
+int32_t SceMp4_96676BA0(void *demux, int64_t targetTicks90k);
+uint64_t SceMp4_A7C09746(uint64_t ticks90k);
+uint64_t SceMp4_6B69F900(uint64_t time100us);
+int32_t SceMp4_94E1305D(void *demux);
+int32_t SceMp4_EFE299C9(void *demux, void *arg);
+int32_t SceMp4_A870587F(void *demux, int32_t idx, void *arg);
+void SceMp4_D2871F1C(void *demux);
+void SceMp4_CB91CEBC(void *demux);
+void SceMp4_C05DFF01(void *demux);
 
 #ifdef __cplusplus
 }
@@ -519,7 +519,9 @@ struct AvStreamDescriptor {
 
 /* Access unit descriptor (56 bytes) */
 struct AvAccessUnit {
-	uint32_t trackIndex;
+	uint8_t trackIndex;
+	uint8_t isVideo;
+	uint8_t reservedTrack[2];
 	uint32_t size;
 	uint8_t isSyncSample;
 	uint8_t reservedSync[7];
@@ -674,7 +676,29 @@ public:
 	bool isLow();
 };
 
-/* AvSourceFilter base class (virtual interface) */
+/* MP4 demuxer sample descriptor (56 bytes = 0x38) */
+struct AvMp4DemuxSample {
+	uint8_t *data;
+	int32_t capacity;
+	int32_t size;
+	int32_t reserved;
+	int64_t pts;
+	int64_t dts;
+	int64_t duration;
+	int32_t isKeyFrame;
+	int32_t trackIndex;
+	uint8_t isVideo;
+	uint8_t samplePad[7];
+};
+
+/* MP4 memory replacement struct (12 bytes) */
+struct AvMp4MemReplacement {
+	void *objectPointer;
+	SceAvPlayerAllocate allocate;
+	SceAvPlayerDeallocate deallocate;
+};
+
+/* AvSourceFilter base class (virtual interface, 24 bytes) */
 class AvSourceFilter {
 public:
 	SceAvPlayerFileReplacement *fileOpsPtr;
@@ -684,59 +708,64 @@ public:
 	uint32_t demuxHeapSize;
 
 	virtual ~AvSourceFilter();
-	virtual int32_t init(const char *path, SceAvPlayerFileReplacement *fileOps, int32_t debugLevel);
-	virtual int32_t open();
-	virtual int32_t close();
-	virtual int32_t getStreamCount();
-	virtual int32_t getStreamInfo(uint32_t trackIndex, AvStreamDescriptor *outDesc);
-	virtual int32_t enableStream(uint32_t trackIndex, int32_t enable);
-	virtual int32_t readAccessUnit(uint32_t trackIndex, AvAccessUnit *outAu);
-	virtual int32_t seekToTime(uint32_t trackIndex, uint64_t timeMs, uint32_t mode);
-	virtual int32_t getTrackOffset(uint32_t trackIndex, uint32_t *outOffset);
-	virtual int32_t getCodecConfig(uint32_t trackIndex, void *outConfig);
-	virtual int32_t getExtraData(uint32_t trackIndex, void *outExtra);
-	virtual int64_t getNextSyncPts(uint32_t trackIndex);
-	virtual int64_t getDuration();
-	virtual void setDebugLevel(int32_t level);
-	virtual void resetState();
-	virtual void clearFlags();
-	virtual int32_t getSourceType();
-	virtual int32_t isSeekable(void *arg);
-	virtual int32_t getEncryptionInfo(int32_t idx, void *arg);
+	virtual int32_t verifyURI(const char *uri, int32_t priority);
+	virtual int32_t init();
 	virtual int32_t shutdown();
+	virtual int32_t getStreamInfo(uint32_t trackIndex, AvStreamDescriptor *outDesc);
+	virtual int32_t enableStream(uint32_t trackIndex);
+	virtual int32_t disableStream(uint32_t trackIndex);
+	virtual int32_t resetCursors();
+	virtual int32_t getNextAuInfo(AvAccessUnit *outAu);
+	virtual int32_t copySampleData(void *dst);
+	virtual int32_t discardSample();
+	virtual int32_t seekToTime(int64_t targetTicks90k);
+	virtual int64_t convertTicksToSec(uint64_t ticks90k);
+	virtual int64_t convertTime100usToTicks(uint64_t time100us);
+	virtual void suspendStreaming();
+	virtual void resumeStreaming();
+	virtual void abortStreaming();
+	virtual int32_t sourceOpA();
+	virtual int32_t sourceOpB(void *arg);
+	virtual int32_t sourceOpC(int32_t idx, void *arg);
+	virtual int32_t getSourceType();
 };
 
-/* AvMp4SourceFilter : public AvSourceFilter */
+/* AvMp4SourceFilter : public AvSourceFilter (120 bytes = 0x78) */
 class AvMp4SourceFilter : public AvSourceFilter {
 public:
+	int32_t playbackMode;
+	int32_t state;
 	void *mp4Demux;
-	SceAvPlayerFileReplacement fileOps;
-	SceUID defaultFileFd;
-	uint64_t defaultFileSize;
-	char sourcePath[64];
+	int32_t streamCount;
+	AvMp4DemuxSample currentSample;
+	int64_t duration100us;
+	SceAvPlayerFileReplacement *fileOpsCopy;
+	AvMp4MemReplacement *memAllocCopy;
+	int32_t sourceType;
+	uint32_t sourceTypePad;
 
 	AvMp4SourceFilter();
 	virtual ~AvMp4SourceFilter();
-	virtual int32_t init(const char *path, SceAvPlayerFileReplacement *fileOps, int32_t debugLevel);
-	virtual int32_t open();
-	virtual int32_t close();
-	virtual int32_t getStreamCount();
-	virtual int32_t getStreamInfo(uint32_t trackIndex, AvStreamDescriptor *outDesc);
-	virtual int32_t enableStream(uint32_t trackIndex, int32_t enable);
-	virtual int32_t readAccessUnit(uint32_t trackIndex, AvAccessUnit *outAu);
-	virtual int32_t seekToTime(uint32_t trackIndex, uint64_t timeMs, uint32_t mode);
-	virtual int32_t getTrackOffset(uint32_t trackIndex, uint32_t *outOffset);
-	virtual int32_t getCodecConfig(uint32_t trackIndex, void *outConfig);
-	virtual int32_t getExtraData(uint32_t trackIndex, void *outExtra);
-	virtual int64_t getNextSyncPts(uint32_t trackIndex);
-	virtual int64_t getDuration();
-	virtual void setDebugLevel(int32_t level);
-	virtual void resetState();
-	virtual void clearFlags();
-	virtual int32_t getSourceType();
-	virtual int32_t isSeekable(void *arg);
-	virtual int32_t getEncryptionInfo(int32_t idx, void *arg);
+	virtual int32_t verifyURI(const char *uri, int32_t priority);
+	virtual int32_t init();
 	virtual int32_t shutdown();
+	virtual int32_t getStreamInfo(uint32_t trackIndex, AvStreamDescriptor *outDesc);
+	virtual int32_t enableStream(uint32_t trackIndex);
+	virtual int32_t disableStream(uint32_t trackIndex);
+	virtual int32_t resetCursors();
+	virtual int32_t getNextAuInfo(AvAccessUnit *outAu);
+	virtual int32_t copySampleData(void *dst);
+	virtual int32_t discardSample();
+	virtual int32_t seekToTime(int64_t targetTicks90k);
+	virtual int64_t convertTicksToSec(uint64_t ticks90k);
+	virtual int64_t convertTime100usToTicks(uint64_t time100us);
+	virtual void suspendStreaming();
+	virtual void resumeStreaming();
+	virtual void abortStreaming();
+	virtual int32_t sourceOpA();
+	virtual int32_t sourceOpB(void *arg);
+	virtual int32_t sourceOpC(int32_t idx, void *arg);
+	virtual int32_t getSourceType();
 };
 
 /* AvDecoder base class (152 bytes) */

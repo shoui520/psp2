@@ -19,25 +19,19 @@ AvSourceFilter::~AvSourceFilter()
 {
 }
 
-int32_t AvSourceFilter::init(const char *path, SceAvPlayerFileReplacement *ops, int32_t dbgLevel)
+int32_t AvSourceFilter::verifyURI(const char *uri, int32_t priority)
 {
-	(void)path;
-	(void)ops;
-	(void)dbgLevel;
+	(void)uri;
+	(void)priority;
 	return -1;
 }
 
-int32_t AvSourceFilter::open()
-{
-	return -1;
-}
-
-int32_t AvSourceFilter::close()
+int32_t AvSourceFilter::init()
 {
 	return -1;
 }
 
-int32_t AvSourceFilter::getStreamCount()
+int32_t AvSourceFilter::shutdown()
 {
 	return -1;
 }
@@ -49,228 +43,289 @@ int32_t AvSourceFilter::getStreamInfo(uint32_t trackIndex, AvStreamDescriptor *o
 	return -1;
 }
 
-int32_t AvSourceFilter::enableStream(uint32_t trackIndex, int32_t enable)
+int32_t AvSourceFilter::enableStream(uint32_t trackIndex)
 {
 	(void)trackIndex;
-	(void)enable;
 	return -1;
 }
 
-int32_t AvSourceFilter::readAccessUnit(uint32_t trackIndex, AvAccessUnit *outAu)
+int32_t AvSourceFilter::disableStream(uint32_t trackIndex)
 {
 	(void)trackIndex;
+	return -1;
+}
+
+int32_t AvSourceFilter::resetCursors()
+{
+	return -1;
+}
+
+int32_t AvSourceFilter::getNextAuInfo(AvAccessUnit *outAu)
+{
 	(void)outAu;
 	return -1;
 }
 
-int32_t AvSourceFilter::seekToTime(uint32_t trackIndex, uint64_t timeMs, uint32_t mode)
+int32_t AvSourceFilter::copySampleData(void *dst)
 {
-	(void)trackIndex;
-	(void)timeMs;
-	(void)mode;
+	(void)dst;
 	return -1;
 }
 
-int32_t AvSourceFilter::getTrackOffset(uint32_t trackIndex, uint32_t *outOffset)
-{
-	(void)trackIndex;
-	(void)outOffset;
-	return -1;
-}
-
-int32_t AvSourceFilter::getCodecConfig(uint32_t trackIndex, void *outConfig)
-{
-	(void)trackIndex;
-	(void)outConfig;
-	return -1;
-}
-
-int32_t AvSourceFilter::getExtraData(uint32_t trackIndex, void *outExtra)
-{
-	(void)trackIndex;
-	(void)outExtra;
-	return -1;
-}
-
-int64_t AvSourceFilter::getNextSyncPts(uint32_t trackIndex)
-{
-	(void)trackIndex;
-	return -1;
-}
-
-int64_t AvSourceFilter::getDuration()
+int32_t AvSourceFilter::discardSample()
 {
 	return -1;
 }
 
-void AvSourceFilter::setDebugLevel(int32_t level)
+int32_t AvSourceFilter::seekToTime(int64_t targetTicks90k)
 {
-	(void)level;
+	(void)targetTicks90k;
+	return -1;
 }
 
-void AvSourceFilter::resetState()
+int64_t AvSourceFilter::convertTicksToSec(uint64_t ticks90k)
+{
+	(void)ticks90k;
+	return -1;
+}
+
+int64_t AvSourceFilter::convertTime100usToTicks(uint64_t time100us)
+{
+	(void)time100us;
+	return -1;
+}
+
+void AvSourceFilter::suspendStreaming()
 {
 }
 
-void AvSourceFilter::clearFlags()
+void AvSourceFilter::resumeStreaming()
 {
 }
 
-int32_t AvSourceFilter::getSourceType()
+void AvSourceFilter::abortStreaming()
+{
+}
+
+int32_t AvSourceFilter::sourceOpA()
 {
 	return -1;
 }
 
-int32_t AvSourceFilter::isSeekable(void *arg)
+int32_t AvSourceFilter::sourceOpB(void *arg)
 {
 	(void)arg;
 	return -1;
 }
 
-int32_t AvSourceFilter::getEncryptionInfo(int32_t idx, void *arg)
+int32_t AvSourceFilter::sourceOpC(int32_t idx, void *arg)
 {
 	(void)idx;
 	(void)arg;
 	return -1;
 }
 
-int32_t AvSourceFilter::shutdown()
+int32_t AvSourceFilter::getSourceType()
 {
 	return 0;
 }
 
-/* Default sceIo file callbacks for AvMp4SourceFilter */
-static int avDefaultFileOpen(void *argP, const char *filename)
-{
-	AvMp4SourceFilter *filter = (AvMp4SourceFilter *)argP;
-	if (filter == NULL || filename == NULL)
-		return -1;
-	SceUID fd = sceIoOpen(filename, SCE_O_RDONLY, 0);
-	if (fd < 0)
-		return fd;
-	filter->defaultFileFd = fd;
-	SceOff fileLen = sceIoLseek(fd, 0, SCE_SEEK_END);
-	sceIoLseek(fd, 0, SCE_SEEK_SET);
-	filter->defaultFileSize = (fileLen > 0) ? (uint64_t)fileLen : 0;
-	return 0;
-}
+/* Global default file descriptor for sceIo fallback callbacks */
+static SceUID g_avDefaultFileFd = 0;
 
 static int avDefaultFileClose(void *argP)
 {
-	AvMp4SourceFilter *filter = (AvMp4SourceFilter *)argP;
-	if (filter == NULL || filter->defaultFileFd < 0)
+	(void)argP;
+	if (sceIoClose(g_avDefaultFileFd) < 0)
 		return -1;
-	int32_t ret = sceIoClose(filter->defaultFileFd);
-	filter->defaultFileFd = -1;
+	return 0;
+}
+
+static int avDefaultFileOpen(void *argP, const char *filename)
+{
+	(void)argP;
+	int32_t ret = 0;
+	g_avDefaultFileFd = 0;
+	g_avDefaultFileFd = sceIoOpen(filename, SCE_O_RDONLY, 0);
+	if (g_avDefaultFileFd < 0)
+		ret = -1;
 	return ret;
 }
 
 static int avDefaultFileReadOffset(void *argP, uint8_t *buffer, uint64_t position, uint32_t length)
 {
-	AvMp4SourceFilter *filter = (AvMp4SourceFilter *)argP;
-	if (filter == NULL || filter->defaultFileFd < 0 || buffer == NULL)
+	(void)argP;
+	int ret = sceIoPread(g_avDefaultFileFd, buffer, length, (SceOff)position);
+	if (ret != (int)length && ret != 0)
 		return -1;
-	return sceIoPread(filter->defaultFileFd, buffer, length, (SceOff)position);
+	return ret;
 }
 
 static uint64_t avDefaultFileSize(void *argP)
 {
-	AvMp4SourceFilter *filter = (AvMp4SourceFilter *)argP;
-	if (filter == NULL)
+	(void)argP;
+	SceUID fd = g_avDefaultFileFd;
+	if (sceIoLseek(fd, 0, SCE_SEEK_SET) < 0)
 		return 0;
-	return filter->defaultFileSize;
+	SceOff size = sceIoLseek(fd, 0, SCE_SEEK_END);
+	if (size < 0)
+		return 0;
+	if (sceIoLseek(fd, 0, SCE_SEEK_SET) < 0)
+		return 0;
+	return (uint64_t)size;
 }
 
 /* AvMp4SourceFilter implementation */
 AvMp4SourceFilter::AvMp4SourceFilter()
 {
-	mp4Demux = NULL;
+	memAllocPtr = NULL;
 	debugLevel = SCE_AVPLAYER_DBG_WARNINGS;
-	sceClibMemset(&fileOps, 0, sizeof(fileOps));
-	defaultFileFd = -1;
-	defaultFileSize = 0;
-	sceClibMemset(sourcePath, 0, sizeof(sourcePath));
+	demuxHeapMem = NULL;
+	demuxHeapSize = 0;
+	playbackMode = AV_PLAYMODE_NORMAL;
+	fileOpsPtr = NULL;
+	state = 0;
+	mp4Demux = NULL;
+	streamCount = 0;
+	duration100us = 0;
+	sourceType = 0;
+	sceClibMemset(&currentSample, 0, sizeof(currentSample));
 }
 
 AvMp4SourceFilter::~AvMp4SourceFilter()
 {
-	shutdown();
 }
 
-int32_t AvMp4SourceFilter::init(const char *path, SceAvPlayerFileReplacement *ops, int32_t dbgLevel)
+int32_t AvMp4SourceFilter::verifyURI(const char *uri, int32_t priority)
 {
-	if (path == NULL)
+	if (uri == NULL)
 		return -1;
 
-	debugLevel = dbgLevel;
-	sceClibSnprintf(sourcePath, sizeof(sourcePath), "%s", path);
-
-	const char *ext = sceClibStrrchr(path, '.');
-	bool isSupportedExt = false;
+	const char *ext = sceClibStrrchr(uri, '.');
+	int32_t extType;
 	if (ext != NULL) {
-		isSupportedExt =
-			sceClibStrncasecmp(ext, ".mp4", 4) == 0 ||
-			sceClibStrncasecmp(ext, ".m4v", 4) == 0 ||
-			sceClibStrncasecmp(ext, ".m3d", 4) == 0 ||
-			sceClibStrncasecmp(ext, ".m4a", 4) == 0 ||
-			sceClibStrncasecmp(ext, ".mov", 4) == 0;
+		if (sceClibStrncasecmp(ext, ".mp4", 4) == 0 ||
+		    sceClibStrncasecmp(ext, ".m4v", 4) == 0 ||
+		    sceClibStrncasecmp(ext, ".m3d", 4) == 0 ||
+		    sceClibStrncasecmp(ext, ".m4a", 4) == 0 ||
+		    sceClibStrncasecmp(ext, ".mov", 4) == 0) {
+			extType = 1;
+		} else if (sceClibStrncasecmp(ext, ".m3d", 4) == 0) {
+			extType = 1;
+		} else {
+			extType = 0;
+		}
+	} else {
+		extType = 0;
 	}
-	(void)isSupportedExt;
 
-	SceAvPlayerFileReplacement *fileCopy = (SceAvPlayerFileReplacement *)avMspaceAlloc(4, sizeof(SceAvPlayerFileReplacement));
-	if (fileCopy == NULL)
+	switch (extType) {
+	case 1:
+		sourceType = 1;
+		break;
+	case 2:
+		sourceType = 2;
+		break;
+	case 3:
+		sourceType = 3;
+		break;
+	case 4:
+		sourceType = 4;
+		break;
+	case 5:
+		sourceType = 5;
+		break;
+	case 6:
+		sourceType = 6;
+		break;
+	case 8:
+		sourceType = 8;
+		break;
+	case 9:
+		sourceType = 9;
+		break;
+	default:
+		sourceType = 0;
+		break;
+	}
+
+	fileOpsCopy = (SceAvPlayerFileReplacement *)avMspaceAlloc(4, sizeof(SceAvPlayerFileReplacement));
+	if (fileOpsCopy == NULL)
 		return -1;
 
-	fileCopy->objectPointer = (ops != NULL && ops->objectPointer != NULL) ? ops->objectPointer : this;
-	fileCopy->open = (ops != NULL && ops->open != NULL) ? ops->open : avDefaultFileOpen;
-	fileCopy->close = (ops != NULL && ops->close != NULL) ? ops->close : avDefaultFileClose;
-	fileCopy->readOffset = (ops != NULL && ops->readOffset != NULL) ? ops->readOffset : avDefaultFileReadOffset;
-	fileCopy->size = (ops != NULL && ops->size != NULL) ? ops->size : avDefaultFileSize;
-	fileOps = *fileCopy;
+	fileOpsCopy->objectPointer = fileOpsPtr->objectPointer;
+	fileOpsCopy->close = (fileOpsPtr->close != NULL) ? fileOpsPtr->close : avDefaultFileClose;
+	fileOpsCopy->open = (fileOpsPtr->open != NULL) ? fileOpsPtr->open : avDefaultFileOpen;
+	fileOpsCopy->readOffset = (fileOpsPtr->readOffset != NULL) ? fileOpsPtr->readOffset : avDefaultFileReadOffset;
+	fileOpsCopy->size = (fileOpsPtr->size != NULL) ? fileOpsPtr->size : avDefaultFileSize;
 
-	void *memRep = avMspaceAlloc(4, 12);
-	if (memRep == NULL) {
+	memAllocCopy = (AvMp4MemReplacement *)avMspaceAlloc(4, sizeof(AvMp4MemReplacement));
+	if (memAllocCopy == NULL) {
 		avLogError(debugLevel, "VerifyURI", 90, " Cannot allocate memory for memory replacement %d ", 12);
-		avMspaceFree(fileCopy);
 		return -1;
 	}
 
-	mp4Demux = SceMp4_920623C8();
+	memAllocCopy->allocate = memAllocPtr->allocate;
+	memAllocCopy->deallocate = memAllocPtr->deallocate;
+	memAllocCopy->objectPointer = memAllocPtr->objectPointer;
+
+	int32_t mp4DbgLevel;
+	switch (debugLevel) {
+	case 1:
+		mp4DbgLevel = 3;
+		break;
+	case 2:
+		mp4DbgLevel = 2;
+		break;
+	case 3:
+		mp4DbgLevel = 4;
+		break;
+	default:
+		mp4DbgLevel = 0;
+		break;
+	}
+
+	state = 1;
+	mp4Demux = SceMp4_05474AF0(uri, fileOpsCopy, memAllocCopy, demuxHeapMem, demuxHeapSize, priority + 10, mp4DbgLevel);
 	if (mp4Demux == NULL) {
-		avLogError(debugLevel, "VerifyURI", 183, " Failed to Open File (%s) ", path);
-		avMspaceFree(memRep);
-		avMspaceFree(fileCopy);
+		avLogError(debugLevel, "VerifyURI", 183, " Failed to Open File (%s) ", uri);
+		state = 7;
 		return -1;
 	}
-
-	SceMp4_05474AF0(mp4Demux, debugLevel);
-	int32_t ret = SceMp4_30E49E4D(mp4Demux, &fileOps, (void *)sourcePath);
-	avMspaceFree(memRep);
-	avMspaceFree(fileCopy);
-	if (ret < 0)
-		avLogError(debugLevel, "VerifyURI", 183, " Failed to Open File (%s) ", path);
-	return ret;
+	return 0;
 }
 
-int32_t AvMp4SourceFilter::open()
+int32_t AvMp4SourceFilter::init()
+{
+	if (state != 1) {
+		avLogWarn(debugLevel, "Init", 194, "Invalid state for Starting File streaming: %d ", state);
+		return -1;
+	}
+	if (SceMp4_30E49E4D(mp4Demux, &streamCount, &duration100us) < 0) {
+		avLogError(debugLevel, "Init", 199, " Failed to start File ");
+		state = 7;
+		return -1;
+	}
+	state = 2;
+	avLogDebug(debugLevel, "Init", 205, " Streams count: %d ", streamCount);
+	return streamCount;
+}
+
+int32_t AvMp4SourceFilter::shutdown()
 {
 	if (mp4Demux == NULL)
 		return -1;
-	return SceMp4_C05DFF01(mp4Demux);
-}
-
-int32_t AvMp4SourceFilter::close()
-{
-	if (mp4Demux == NULL)
-		return -1;
-	return SceMp4_D2871F1C(mp4Demux);
-}
-
-int32_t AvMp4SourceFilter::getStreamCount()
-{
-	if (mp4Demux == NULL)
-		return -1;
-	return SceMp4_A870587F(mp4Demux);
+	state = 4;
+	if (SceMp4_920623C8(mp4Demux) < 0)
+		avLogError(debugLevel, "Shutdown", 216, "Failed to Close file");
+	SceMp4_7B4832FE(mp4Demux, &currentSample);
+	avMspaceFree(fileOpsCopy);
+	avMspaceFree(memAllocCopy);
+	fileOpsCopy = NULL;
+	memAllocCopy = NULL;
+	state = 5;
+	mp4Demux = NULL;
+	return 0;
 }
 
 struct AvMp4RawStreamDesc {
@@ -292,13 +347,11 @@ struct AvMp4RawStreamDesc {
 
 int32_t AvMp4SourceFilter::getStreamInfo(uint32_t trackIndex, AvStreamDescriptor *outDesc)
 {
-	if (mp4Demux == NULL || outDesc == NULL)
-		return -1;
-
 	AvMp4RawStreamDesc raw;
 	sceClibMemset(&raw, 0, sizeof(raw));
 	int32_t ret = SceMp4_D5B26179(mp4Demux, trackIndex, &raw);
-	if (raw.streamType == 0) {
+	switch (raw.streamType) {
+	case 0:
 		if (raw.codecType != 1) {
 			outDesc->trackId = 4;
 			avLogDebug(debugLevel, "GetStreamInfo", 327, "GetStreamInfo: Unsupported Codec type ");
@@ -309,24 +362,33 @@ int32_t AvMp4SourceFilter::getStreamInfo(uint32_t trackIndex, AvStreamDescriptor
 		outDesc->width = raw.widthOrSampleRate;
 		outDesc->height = raw.heightOrBitsPerSample;
 		outDesc->aspectRatioScaled = raw.aspectRatioScaled;
-		outDesc->frameRateNum = (uint16_t)raw.profileOrBitrateMax;
-		outDesc->frameRateDen = (uint16_t)raw.levelOrBitrateAvg;
-		outDesc->maxAuSize = raw.maxBufferSize;
-	} else if (raw.streamType == 1) {
-		if (raw.codecType != 2 && raw.codecType != 4) {
+		outDesc->avcProfile = (uint16_t)raw.profileOrBitrateMax;
+		outDesc->frameRateNum = (uint16_t)raw.levelOrBitrateAvg;
+		outDesc->maxRefFrames = (uint8_t)raw.refFramesOrBufferSize;
+		outDesc->maxDecFrames = (uint8_t)raw.maxReorderOrChannels;
+		outDesc->bitRate = raw.maxBufferSize;
+		break;
+	case 1:
+		switch (raw.codecType) {
+		case 2:
+		case 4:
+			outDesc->trackId = 2;
+			outDesc->streamType = 1;
+			outDesc->channelCount = (uint16_t)raw.maxReorderOrChannels;
+			outDesc->sampleRate = raw.widthOrSampleRate;
+			break;
+		default:
 			outDesc->trackId = 4;
 			avLogError(debugLevel, "GetStreamInfo", 351, "GetStreamInfo: Unsupported Codec type ");
 			return -1;
 		}
-		outDesc->streamType = 1;
-		outDesc->trackId = 2;
-		outDesc->channelCount = (uint16_t)raw.maxReorderOrChannels;
-		outDesc->sampleRate = raw.widthOrSampleRate;
-	} else if (raw.streamType == 2) {
+		break;
+	case 2:
 		outDesc->streamType = 2;
 		outDesc->trackId = 4;
 		outDesc->fontSize = (uint8_t)raw.heightOrBitsPerSample;
-	} else {
+		break;
+	default:
 		return -1;
 	}
 
@@ -334,121 +396,125 @@ int32_t AvMp4SourceFilter::getStreamInfo(uint32_t trackIndex, AvStreamDescriptor
 	outDesc->languageCode[1] = raw.languageCode[1];
 	outDesc->languageCode[2] = raw.languageCode[2];
 	outDesc->languageCode[3] = raw.languageCode[3];
-	outDesc->duration = defaultFileSize;
+	outDesc->duration = (uint64_t)duration100us;
 	outDesc->startTime = 0;
 	return ret;
 }
 
-int32_t AvMp4SourceFilter::enableStream(uint32_t trackIndex, int32_t enable)
+int32_t AvMp4SourceFilter::enableStream(uint32_t trackIndex)
 {
-	if (mp4Demux == NULL)
+	if (state != 2)
 		return -1;
-	return SceMp4_40C64DC0(mp4Demux, trackIndex, enable);
+	return SceMp4_609E57AD(mp4Demux, trackIndex, 1);
 }
 
-int32_t AvMp4SourceFilter::readAccessUnit(uint32_t trackIndex, AvAccessUnit *outAu)
+int32_t AvMp4SourceFilter::disableStream(uint32_t trackIndex)
 {
-	if (mp4Demux == NULL || outAu == NULL)
+	if (state != 2)
 		return -1;
-	return SceMp4_20A01112(mp4Demux, trackIndex, outAu);
+	return SceMp4_609E57AD(mp4Demux, trackIndex, 0);
 }
 
-int32_t AvMp4SourceFilter::seekToTime(uint32_t trackIndex, uint64_t timeMs, uint32_t mode)
+int32_t AvMp4SourceFilter::resetCursors()
 {
-	if (mp4Demux == NULL)
+	if (state != 2)
 		return -1;
-	return SceMp4_7B4832FE(mp4Demux, trackIndex, timeMs, mode);
+	return SceMp4_40351E1A(mp4Demux);
 }
 
-int32_t AvMp4SourceFilter::getTrackOffset(uint32_t trackIndex, uint32_t *outOffset)
+int32_t AvMp4SourceFilter::getNextAuInfo(AvAccessUnit *outAu)
 {
-	if (mp4Demux == NULL || outOffset == NULL)
+	if (outAu == NULL)
 		return -1;
-	return SceMp4_32A15788(mp4Demux, trackIndex, outOffset);
-}
-
-int32_t AvMp4SourceFilter::getCodecConfig(uint32_t trackIndex, void *outConfig)
-{
-	if (mp4Demux == NULL || outConfig == NULL)
+	if (state != 2)
 		return -1;
-	return SceMp4_D5B26179(mp4Demux, trackIndex, outConfig);
-}
 
-int32_t AvMp4SourceFilter::getExtraData(uint32_t trackIndex, void *outExtra)
-{
-	if (mp4Demux == NULL || outExtra == NULL)
+	int32_t ret;
+	if (playbackMode == AV_PLAYMODE_FF) {
+		ret = SceMp4_32A15788(mp4Demux, &currentSample);
+	} else if (playbackMode == AV_PLAYMODE_RW) {
+		ret = SceMp4_40C64DC0(mp4Demux, &currentSample);
+	} else {
+		ret = SceMp4_20A01112(mp4Demux, &currentSample);
+	}
+
+	if (ret < 0) {
+		avLogError(debugLevel, "GetNextAUInfo", 451, "Error in GetNextAU");
 		return -1;
-	return SceMp4_609E57AD(mp4Demux, trackIndex, outExtra);
+	}
+
+	int32_t isKey = currentSample.isKeyFrame;
+	int32_t trkIdx = currentSample.trackIndex;
+	outAu->dts = (uint64_t)currentSample.dts;
+	int32_t sz = currentSample.size;
+	outAu->pts = (uint64_t)currentSample.pts;
+	outAu->size = (uint32_t)sz;
+	outAu->trackIndex = (uint8_t)trkIdx;
+	outAu->isSyncSample = (isKey != 0) ? 1 : 0;
+	outAu->isVideo = currentSample.isVideo;
+	return ret;
 }
 
-int64_t AvMp4SourceFilter::getNextSyncPts(uint32_t trackIndex)
+int32_t AvMp4SourceFilter::copySampleData(void *dst)
 {
-	if (mp4Demux == NULL)
+	return SceMp4_D092A066(mp4Demux, dst);
+}
+
+int32_t AvMp4SourceFilter::discardSample()
+{
+	return 0;
+}
+
+int32_t AvMp4SourceFilter::seekToTime(int64_t targetTicks90k)
+{
+	if (state != 2)
 		return -1;
-	uint64_t pts = 0;
-	if (SceMp4_A7C09746(mp4Demux, trackIndex, &pts) < 0)
-		return -1;
-	return (int64_t)pts;
+	return SceMp4_96676BA0(mp4Demux, targetTicks90k);
 }
 
-int64_t AvMp4SourceFilter::getDuration()
+int64_t AvMp4SourceFilter::convertTicksToSec(uint64_t ticks90k)
 {
-	if (mp4Demux == NULL)
-		return -1;
-	return (int64_t)SceMp4_40351E1A(mp4Demux);
+	return (int64_t)SceMp4_A7C09746(ticks90k);
 }
 
-void AvMp4SourceFilter::setDebugLevel(int32_t level)
+int64_t AvMp4SourceFilter::convertTime100usToTicks(uint64_t time100us)
 {
-	debugLevel = level;
-	if (mp4Demux != NULL)
-		SceMp4_05474AF0(mp4Demux, level);
+	return (int64_t)SceMp4_6B69F900(time100us);
 }
 
-void AvMp4SourceFilter::resetState()
+int32_t AvMp4SourceFilter::sourceOpA()
 {
-	if (mp4Demux != NULL)
-		SceMp4_96676BA0(mp4Demux);
+	return SceMp4_94E1305D(mp4Demux);
 }
 
-void AvMp4SourceFilter::clearFlags()
+int32_t AvMp4SourceFilter::sourceOpB(void *arg)
 {
-	if (mp4Demux != NULL)
+	return SceMp4_EFE299C9(mp4Demux, arg);
+}
+
+int32_t AvMp4SourceFilter::sourceOpC(int32_t idx, void *arg)
+{
+	return SceMp4_A870587F(mp4Demux, idx, arg);
+}
+
+void AvMp4SourceFilter::suspendStreaming()
+{
+	SceMp4_D2871F1C(mp4Demux);
+}
+
+void AvMp4SourceFilter::resumeStreaming()
+{
+	if (state == 2)
 		SceMp4_CB91CEBC(mp4Demux);
+}
+
+void AvMp4SourceFilter::abortStreaming()
+{
+	if (state == 2)
+		SceMp4_C05DFF01(mp4Demux);
 }
 
 int32_t AvMp4SourceFilter::getSourceType()
 {
-	if (mp4Demux == NULL)
-		return -1;
-	return SceMp4_D092A066(mp4Demux);
-}
-
-int32_t AvMp4SourceFilter::isSeekable(void *arg)
-{
-	(void)arg;
-	if (mp4Demux == NULL)
-		return 0;
-	return SceMp4_EFE299C9(mp4Demux);
-}
-
-int32_t AvMp4SourceFilter::getEncryptionInfo(int32_t idx, void *arg)
-{
-	(void)idx;
-	(void)arg;
-	return 0;
-}
-
-int32_t AvMp4SourceFilter::shutdown()
-{
-	if (mp4Demux != NULL) {
-		SceMp4_D2871F1C(mp4Demux);
-		SceMp4_94E1305D(mp4Demux);
-		mp4Demux = NULL;
-	}
-	if (defaultFileFd >= 0) {
-		sceIoClose(defaultFileFd);
-		defaultFileFd = -1;
-	}
-	return 0;
+	return sourceType;
 }

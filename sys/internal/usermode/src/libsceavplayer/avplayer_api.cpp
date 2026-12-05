@@ -699,7 +699,7 @@ int32_t avPlayerSourceOpA(SceAvPlayerHandle h)
 	SceAvPlayerInstance *player = (SceAvPlayerInstance *)h;
 	if (player == NULL)
 		return SCE_AVPLAYER_ERR_INVALID_PARAMS;
-	return (player->sourceFilter->getSourceType() >= 0)
+	return (player->sourceFilter->sourceOpA() >= 0)
 	       ? SCE_AVPLAYER_NO_ERR : SCE_AVPLAYER_ERR_OPERATION_FAILED;
 }
 
@@ -708,7 +708,7 @@ int32_t avPlayerSourceOpB(SceAvPlayerHandle h, void *arg)
 	SceAvPlayerInstance *player = (SceAvPlayerInstance *)h;
 	if (arg == NULL || player == NULL)
 		return SCE_AVPLAYER_ERR_INVALID_PARAMS;
-	return (player->sourceFilter->isSeekable(arg) >= 0)
+	return (player->sourceFilter->sourceOpB(arg) >= 0)
 	       ? SCE_AVPLAYER_NO_ERR : SCE_AVPLAYER_ERR_OPERATION_FAILED;
 }
 
@@ -717,7 +717,7 @@ int32_t avPlayerSourceOpC(SceAvPlayerHandle h, int32_t idx, void *arg)
 	SceAvPlayerInstance *player = (SceAvPlayerInstance *)h;
 	if (arg == NULL || player == NULL)
 		return SCE_AVPLAYER_ERR_INVALID_PARAMS;
-	return (player->sourceFilter->getEncryptionInfo(idx, arg) >= 0)
+	return (player->sourceFilter->sourceOpC(idx, arg) >= 0)
 	       ? SCE_AVPLAYER_NO_ERR : SCE_AVPLAYER_ERR_OPERATION_FAILED;
 }
 

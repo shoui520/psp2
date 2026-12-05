@@ -77,17 +77,12 @@ int32_t AvCoreDemux::checkSource(const char *path, SceAvPlayerFileReplacement *f
 		}
 	}
 
-	if (sourceFilter->init(path, fileOps, debugLevel) < 0) {
+	if (sourceFilter->verifyURI(path, basePriority) < 0) {
 		avLogError(debugLevel, "CheckSource", 188, "Failed to init source filter");
 		return -1;
 	}
 
-	if (sourceFilter->open() < 0) {
-		avLogError(debugLevel, "CheckSource", 194, "Failed to open source");
-		return -1;
-	}
-
-	int32_t trackCount = sourceFilter->getStreamCount();
+	int32_t trackCount = sourceFilter->init();
 	if (trackCount <= 0) {
 		avLogError(debugLevel, "CheckSource", 202, "No valid streams found in source");
 		return -1;
@@ -101,7 +96,7 @@ int32_t AvCoreDemux::checkSource(const char *path, SceAvPlayerFileReplacement *f
 	}
 	if (isRetry == 1 && sourcePathList.count != 0) {
 		char *lastPath = sourcePathList.at(sourcePathList.count - 1);
-		if (sourceFilter->init(lastPath, fileOps, debugLevel) < 0)
+		if (sourceFilter->verifyURI(lastPath, basePriority) < 0)
 			avLogError(debugLevel, "CheckSource", 66, "File doesnt exist");
 	}
 
@@ -172,13 +167,8 @@ int32_t AvCoreDemux::processEvent()
 	if (ev.type == AV_EVENT_JUMP) {
 		flushAllAUs();
 		int32_t seekResult = 0;
-		uint64_t timeMs = (uint64_t)ev.payload / 90u;
-		for (uint32_t i = 0; i < trackEnableList.count; i++) {
-			if (trackEnableList.at(i) != 0 && sourceFilter != NULL) {
-				if (sourceFilter->seekToTime(i, timeMs, (uint32_t)playbackMode) < 0)
-					seekResult = -1;
-			}
-		}
+		if (sourceFilter != NULL && sourceFilter->seekToTime(ev.payload) < 0)
+			seekResult = -1;
 		eofReached = 0;
 		if (stateMachine != NULL)
 			stateMachine->postAckEvent(AV_SENDER_DEMUX, AV_EVENT_JUMP, ev.payload, seekResult);
@@ -232,7 +222,7 @@ void AvCoreDemux::demuxThread()
 			continue;
 		}
 
-		int32_t readRet = sourceFilter->readAccessUnit(0, au);
+		int32_t readRet = sourceFilter->getNextAuInfo(au);
 		if (readRet < 0) {
 			avMspaceFree(au);
 			if (stateMachine != NULL)
@@ -252,10 +242,8 @@ void AvCoreDemux::demuxThread()
 		if (readRet > 0 || au->isEof != 0) {
 			avMspaceFree(au);
 			if (loopEnabled != 0 || (controller != NULL && controller->loopingEnabled != 0)) {
-				for (uint32_t i = 0; i < trackEnableList.count; i++) {
-					if (trackEnableList.at(i) != 0 && sourceFilter != NULL)
-						sourceFilter->seekToTime(i, 0, AV_PLAYMODE_NORMAL);
-				}
+				if (sourceFilter != NULL)
+					sourceFilter->resetCursors();
 				for (uint32_t i = 0; i < auFifoList.count; i++) {
 					if (auFifoList.at(i) != NULL) {
 						AvAccessUnit *marker = (AvAccessUnit *)avMspaceAlloc(1, sizeof(AvAccessUnit));
@@ -375,7 +363,7 @@ int32_t AvCoreDemux::stop()
 
 	eventQueue.clear();
 	if (sourceFilter != NULL)
-		sourceFilter->resetState();
+		sourceFilter->abortStreaming();
 	if (threadId < 0 ||
 	    sceKernelWaitThreadEnd(threadId, NULL, NULL) < 0 ||
 	    sceKernelDeleteThread(threadId) < 0) {
@@ -383,7 +371,7 @@ int32_t AvCoreDemux::stop()
 	}
 	threadId = -1;
 	if (sourceFilter != NULL)
-		sourceFilter->close();
+		sourceFilter->suspendStreaming();
 	return 0;
 }
 
@@ -426,8 +414,12 @@ int32_t AvCoreDemux::setStreamFifo(uint32_t trackIndex, AvAuFifo *fifo)
 		return -1;
 	auFifoList.at(trackIndex) = fifo;
 	trackEnableList.at(trackIndex) = (fifo != NULL) ? 1 : 0;
-	if (sourceFilter != NULL)
-		sourceFilter->enableStream(trackIndex, (fifo != NULL) ? 1 : 0);
+	if (sourceFilter != NULL) {
+		if (fifo != NULL)
+			sourceFilter->enableStream(trackIndex);
+		else
+			sourceFilter->disableStream(trackIndex);
+	}
 	return 0;
 }
 
@@ -437,7 +429,7 @@ int32_t AvCoreDemux::disableStream(uint32_t trackIndex)
 		return -1;
 	trackEnableList.at(trackIndex) = 0;
 	if (sourceFilter != NULL)
-		sourceFilter->enableStream(trackIndex, 0);
+		sourceFilter->disableStream(trackIndex);
 	return 0;
 }
 
@@ -448,9 +440,7 @@ int32_t AvCoreDemux::setPlaybackMode(int32_t mode)
 
 int32_t AvCoreDemux::getTrackOffset(uint32_t trackIndex)
 {
-	uint32_t offset = 0;
-	if (sourceFilter != NULL && sourceFilter->getTrackOffset(trackIndex, &offset) >= 0)
-		return (int32_t)offset;
+	(void)trackIndex;
 	return 0;
 }
 
