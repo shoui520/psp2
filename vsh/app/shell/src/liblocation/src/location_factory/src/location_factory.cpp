@@ -67,11 +67,8 @@ __attribute__((noinline)) int LocationFactoryClient::connect()
 	ret = client->connect(NULL, 0, &result);
 	if (ret != 0) {
 		error = SCE_LOCATION_ERROR_FATAL_ERROR;
-		switch (ret) {
-		case IPMI_ERROR_CONNECTION_REFUSED:
+		if (ret <= IPMI_ERROR_CONNECTION_REFUSED && ret > IPMI_ERROR_CONNECTION_REFUSED - 1)
 			error = ret;
-			break;
-		}
 		client->destroy();
 		s_allocator.free(memory);
 		return error;
