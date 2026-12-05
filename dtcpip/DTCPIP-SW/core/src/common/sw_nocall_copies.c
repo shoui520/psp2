@@ -1270,3 +1270,86 @@ int *swReturnZeroFlagCopy(int *out)
 		*out = 0;
 	return out;
 }
+
+/* byte at +0x9d and word at +0xd4 getters */
+struct SwByte9DGetView {
+	unsigned char gap[0x9d];
+	unsigned char value;
+};
+
+struct SwWordD4View {
+	unsigned char gap[0xd4];
+	unsigned int value;
+};
+
+unsigned char swByteGet9DCopy(void *self)
+{
+	return ((struct SwByte9DGetView *)self)->value;
+}
+
+unsigned int swWordGetD4Copy(void *self)
+{
+	return ((struct SwWordD4View *)self)->value;
+}
+
+/* initialize the fields at +4/+8/+c/+10 and +54..+98 */
+struct SwInitAesReqView {
+	unsigned char lead0[4];
+	unsigned char byte4;
+	unsigned char gap5[3];
+	unsigned int word8;
+	unsigned int wordC;
+	unsigned int word10;
+	unsigned char gap14[0x54 - 0x14];
+	unsigned int word54;
+	unsigned int word58;
+	unsigned int word5C;
+	unsigned int word60;
+	unsigned int word64;
+	unsigned int word68;
+	unsigned int word6C;
+	unsigned int word70;
+	unsigned int word74;
+	unsigned int word78;
+	unsigned int word7C;
+	unsigned int word80;
+	unsigned int word84;
+	unsigned int word88;
+	unsigned int word8C;
+	unsigned int word90;
+	unsigned int word94;
+	unsigned int word98;
+};
+
+struct SwInitAesReqSrcView {
+	unsigned char pad[8];
+	unsigned char byte8;
+};
+
+void swInitAesReqCopy(void *dst, void *src)
+{
+	struct SwInitAesReqView *view = (struct SwInitAesReqView *)dst;
+
+	view->byte4 = ((struct SwInitAesReqSrcView *)src)->byte8;
+	view->wordC = 0;
+	view->word8 = 0;
+	view->word10 = 0;
+	view->word54 = 0;
+	view->word58 = 0;
+	view->word5C = 0;
+	view->word60 = 0;
+	view->word64 = 0;
+	view->word68 = 0;
+	view->word6C = 0;
+	view->word70 = 0;
+	view->word74 = 0;
+	view->word78 = 0;
+	view->word7C = 0;
+	view->word80 = 0;
+	view->word84 = 0;
+	view->word88 = 0;
+	view->word8C = 0;
+	view->word90 = 0;
+	view->word94 = 0;
+	view->word98 = 0;
+}
