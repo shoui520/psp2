@@ -74,7 +74,7 @@ public:
 	virtual int build();
 
 	virtual int parse(const uint8_t *buf, uint32_t len);
-	virtual int getFrameHeader(void *out4) const;
+	virtual int getFrameHeader(void *out4, uint32_t *offset) const;
 	virtual uint16_t payloadLength() const { return m_payloadLen; }
 	virtual uint8_t frameType() const { return m_frameType; }
 	virtual uint8_t akeProcedure() const { return m_akeProcedure; }

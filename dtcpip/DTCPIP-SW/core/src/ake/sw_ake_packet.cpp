@@ -59,13 +59,14 @@ int SwAkeFrameBase::parseFrameHeader(const uint8_t *buf, uint32_t len)
 	return 0;
 }
 
-int SwAkeFrameBase::getFrameHeader(void *out4) const
+int SwAkeFrameBase::getFrameHeader(void *out4, uint32_t *offset) const
 {
 	if (!out4)
 		return 5;
 	if (!m_hdr4)
 		return 4;
 	memcpy(out4, m_hdr4, 4);
+	*offset += 4;
 	return 0;
 }
 
@@ -704,4 +705,30 @@ extern "C" int swTagLengthCheck(SwAkeFrameBase *context, unsigned char *tagOut)
 		}
 	}
 	return result;
+}
+
+/* copy the frame header plus the AKE header into an output buffer */
+struct SwHeaderCopyView {
+	unsigned char gap[32];
+	const void *data;	/* +0x20 */
+	unsigned int length;	/* +0x24 */
+};
+
+extern "C" int swCopyAkeHeaders(SwAkeFrameBase *self, unsigned char *out,
+				unsigned int *offset)
+{
+	struct SwHeaderCopyView *view = (struct SwHeaderCopyView *)self;
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	if (view->data == NULL)
+		return 4;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0) {
+		memcpy(out + *offset, view->data, view->length);
+		*offset += view->length;
+	}
+	return err;
 }
