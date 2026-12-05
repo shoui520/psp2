@@ -794,3 +794,93 @@ SW_IS_ZERO_COPY(6)
 SW_IS_ZERO_COPY(7)
 
 SW_IS_ZERO_COPY(8)
+
+/* additional one-return byte-local copies */
+int swByteReturnOneCopy4(void *self, unsigned char value)
+{
+	unsigned char local = value;
+
+	(void)self;
+	(void)local;
+	return 1;
+}
+
+int swByteReturnOneCopy5(void *self, unsigned char value)
+{
+	unsigned char local = value;
+
+	(void)self;
+	(void)local;
+	return 1;
+}
+
+int swByteReturnOneCopy6(void *self, unsigned char value)
+{
+	unsigned char local = value;
+
+	(void)self;
+	(void)local;
+	return 1;
+}
+
+/* word field with a null-checked out pointer and a constant payload */
+struct SwWord3CGet { unsigned char gap[0x3c]; unsigned int value; };
+struct SwWord40Get { unsigned char gap[0x40]; unsigned int value; };
+struct SwWord44Get { unsigned char gap[0x44]; unsigned int value; };
+struct SwWord48Get { unsigned char gap[0x48]; unsigned int value; };
+
+#define SW_WORD_GET_CONST_COPY(n, type, constant)			\
+	int swWordGetConstCopy##n(void *self, unsigned int *out,	\
+				  unsigned int *out2)			\
+	{								\
+		struct type *view = (struct type *)self;		\
+									\
+		if (out == 0)						\
+			return 5;					\
+		if (view->value == 0)					\
+			return 4;					\
+		*out = view->value;					\
+		*out2 = constant;					\
+		return 0;						\
+	}
+
+SW_WORD_GET_CONST_COPY(01, SwWord44Get, 26)
+SW_WORD_GET_CONST_COPY(02, SwWord44Get, 26)
+SW_WORD_GET_CONST_COPY(03, SwWord48Get, 27)
+SW_WORD_GET_CONST_COPY(04, SwWord48Get, 27)
+SW_WORD_GET_CONST_COPY(05, SwWord44Get, 19)
+SW_WORD_GET_CONST_COPY(06, SwWord44Get, 19)
+SW_WORD_GET_CONST_COPY(07, SwWord3CGet, 2)
+SW_WORD_GET_CONST_COPY(08, SwWord3CGet, 2)
+SW_WORD_GET_CONST_COPY(09, SwWord3CGet, 10)
+SW_WORD_GET_CONST_COPY(10, SwWord3CGet, 10)
+SW_WORD_GET_CONST_COPY(11, SwWord40Get, 14)
+SW_WORD_GET_CONST_COPY(12, SwWord40Get, 14)
+
+/* advance a cursor through a node's third word */
+struct SwValueCursorView {
+	void *vptr;
+	void *node;
+};
+
+struct SwListNodeValueView {
+	void *next;
+	void *prev;
+	void *value;
+};
+
+void *swCursorValueAdvanceCopy1(void *self)
+{
+	struct SwValueCursorView *cursor = (struct SwValueCursorView *)self;
+
+	cursor->node = ((struct SwListNodeValueView *)cursor->node)->value;
+	return self;
+}
+
+void *swCursorValueAdvanceCopy2(void *self)
+{
+	struct SwValueCursorView *cursor = (struct SwValueCursorView *)self;
+
+	cursor->node = ((struct SwListNodeValueView *)cursor->node)->value;
+	return self;
+}
