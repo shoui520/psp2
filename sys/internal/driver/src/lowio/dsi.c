@@ -531,9 +531,9 @@ static inline __attribute__((always_inline)) uint32_t DsiPixels(
 static inline __attribute__((always_inline)) uint32_t DsiBlank(
 	uint32_t bytes, uint32_t events, uint32_t channel)
 {
-	if (bytes)
-		return SCE_DSI_PROGRAM_LONG(DSI_BLANKING | channel, bytes);
-	return SCE_DSI_PROGRAM_WAIT(events);
+	if (bytes == 0)
+		return SCE_DSI_PROGRAM_WAIT(events);
+	return SCE_DSI_PROGRAM_LONG(DSI_BLANKING | channel, bytes);
 }
 
 /* Head 0: the panel's video program. */
@@ -606,8 +606,8 @@ static inline __attribute__((always_inline)) unsigned DsiFixedProgram(
 	return 24;
 }
 
-/* Head 1: a progressive HDMI video program. */
-static inline __attribute__((always_inline)) unsigned DsiProgressiveProgram(
+/* Head 1: a progressive HDMI video program; returns the end of the program. */
+static inline __attribute__((always_inline)) uint32_t *DsiProgressiveProgram(
 	uint32_t *program, const DsiContext *ctx, const DsiVicMode *mode)
 {
 	uint32_t *p = program;
@@ -646,7 +646,20 @@ static inline __attribute__((always_inline)) unsigned DsiProgressiveProgram(
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
 	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
-	if (hfp) {
+	if (!hfp) {
+		*p++ = SCE_DSI_PROGRAM_REPEAT(5, lines - 1);
+		*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
+		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
+		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
+		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
+		*p++ = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, 0);
+		*p++ = DsiPixels(width, pixelSize, 0);
+		*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vFrontPorch - 1);
+		*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
+		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
+		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
+		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
+	} else {
 		*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
 		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
@@ -665,34 +678,26 @@ static inline __attribute__((always_inline)) unsigned DsiProgressiveProgram(
 		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 		*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vFrontPorch - 2);
-	} else {
-		*p++ = SCE_DSI_PROGRAM_REPEAT(5, lines - 1);
 		*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
 		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
-		*p++ = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, 0);
-		*p++ = DsiPixels(width, pixelSize, 0);
-		*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vFrontPorch - 1);
 	}
-	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
-	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
-	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_END;
-	return p - program;
+	return p;
 }
 
-/* Head 1: an interlaced HDMI video program, both fields. */
-static inline __attribute__((always_inline)) unsigned DsiInterlacedProgram(
+/* Head 1: an interlaced HDMI video program, both fields; returns its end. */
+static inline __attribute__((always_inline)) uint32_t *DsiInterlacedProgram(
 	uint32_t *program, const DsiContext *ctx, const DsiVicMode *mode)
 {
 	uint32_t *p = program;
 	uint32_t hsa, hbp, width, lines, active;
 	unsigned pixelSize = ctx->pixelSize;
 
-	lines = (mode->vTotal + 1 - 2 * (mode->vSyncWidth + mode->vFrontPorch +
-		mode->vBackPorch)) >> 1;
+	lines = mode->vTotal + 1 - 2 * (mode->vSyncWidth + mode->vFrontPorch +
+		mode->vBackPorch);
+	lines >>= 1;
 	width = mode->hTotal - (mode->hSyncWidth + mode->hBackPorch) - mode->hFrontPorch;
 	hsa = 0;
 	if (mode->flags & DSI_MODE_HSA_BLANKING)
@@ -764,7 +769,7 @@ static inline __attribute__((always_inline)) unsigned DsiInterlacedProgram(
 	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_END;
-	return p - program;
+	return p;
 }
 
 /* Lane setting for later SoC revisions (revision bits 8..16 nonzero). */
@@ -785,6 +790,7 @@ int sceDsiStartMaster(unsigned head)
 	const DsiVicMode *mode;
 	const DsiPhyTiming *phy;
 	uint32_t program[63];
+	uint32_t *p;
 	uint32_t intr;
 	int count, i;
 
@@ -819,12 +825,15 @@ int sceDsiStartMaster(unsigned head)
 		regs->continuousClock = 0;
 		regs->phyReset = 1;
 		regs->programReset = 0xffffffff;
-		if (ctx->output == 1)
+		if (ctx->output == 1) {
 			count = DsiFixedProgram(program, &s_dsi[1], mode);
-		else if (!mode->interlaced)
-			count = DsiProgressiveProgram(program, &s_dsi[1], mode);
-		else
-			count = DsiInterlacedProgram(program, &s_dsi[1], mode);
+		} else {
+			if (!mode->interlaced)
+				p = DsiProgressiveProgram(program, &s_dsi[1], mode);
+			else
+				p = DsiInterlacedProgram(program, &s_dsi[1], mode);
+			count = p - program;
+		}
 	} else {
 		regs->laneEnable = 7;
 		regs->continuousClock = 0;
