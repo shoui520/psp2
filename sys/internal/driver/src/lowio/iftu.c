@@ -284,9 +284,9 @@ static __attribute__((noinline)) int IftuInit(void)
 	memset(s_iftuPlanes, 0, sizeof(s_iftuPlanes));
 	for (i = 0; i < 5; i++) {
 		plane = &s_iftuPlanes[i];
+		plane->bilinear = 1;
 		plane->alpha = 0xff;
 		plane->mergeSetting = IFTU_NO_MERGE;
-		plane->bilinear = 1;
 		if (i == IFTU_CONVERTER)
 			plane->eventFlag = sceKernelCreateEventFlag("SceIftu2",
 				0x1000, 0, NULL);
@@ -692,6 +692,24 @@ int sceIftuDisable(unsigned int index)
 	return 0;
 }
 
+static inline void IftuSetCsc1(IftuPlane *plane, const SceIftuCscParams *csc)
+{
+	__builtin_memcpy(&plane->cscParams1, csc, sizeof(SceIftuCscParams));
+	if (plane->state == IFTU_STATE_DISABLED)
+		return;
+	IftuLoadCsc1(plane->registers, csc);
+	LowioDmb();
+}
+
+static inline void IftuSetCsc2(IftuPlane *plane, const SceIftuCscParams *csc)
+{
+	__builtin_memcpy(&plane->cscParams2, csc, sizeof(SceIftuCscParams));
+	if (plane->state == IFTU_STATE_DISABLED)
+		return;
+	IftuLoadCsc2(plane->registers, csc);
+	LowioDmb();
+}
+
 int sceIftuConvert(SceIftuFrameBuf *dst, SceIftuPlaneState *src,
 	SceIftuConvParams *params)
 {
@@ -734,22 +752,10 @@ int sceIftuConvert(SceIftuFrameBuf *dst, SceIftuPlaneState *src,
 	LowioDsb();
 	if (params != NULL) {
 		regs->filter = params->filterMode;
-		if (params->csc_params1 != NULL) {
-			__builtin_memcpy(&converter->cscParams1, params->csc_params1,
-				sizeof(SceIftuCscParams));
-			if (converter->state != IFTU_STATE_DISABLED) {
-				IftuLoadCsc1(converter->registers, params->csc_params1);
-				LowioDmb();
-			}
-		}
-		if (params->csc_params2 != NULL) {
-			__builtin_memcpy(&converter->cscParams2, params->csc_params2,
-				sizeof(SceIftuCscParams));
-			if (converter->state != IFTU_STATE_DISABLED) {
-				IftuLoadCsc2(converter->registers, params->csc_params2);
-				LowioDmb();
-			}
-		}
+		if (params->csc_params1 != NULL)
+			IftuSetCsc1(converter, params->csc_params1);
+		if (params->csc_params2 != NULL)
+			IftuSetCsc2(converter, params->csc_params2);
 		regs->cscControl = params->csc_control;
 		regs->backgroundColor[0] = params->backgroundColor[0];
 		regs->backgroundColor[1] = params->backgroundColor[1];

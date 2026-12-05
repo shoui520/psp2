@@ -190,7 +190,7 @@ _Static_assert(sizeof(SceDsiRegisters) == 0x1000, "DSI register page");
 #define SCE_DSI_PROGRAM_LP_CMD(lanes, code) \
 	(0x30000000 | (((lanes) & 0x1f) << 3) | ((code) & 7))
 #define SCE_DSI_PROGRAM_LONG(type, count) \
-	(0x40000000 | ((count) & 0xffff) << 8 | (type))
+	(0x40000000 | (((count) * 0x100) & 0xffff00) | (type))
 #define SCE_DSI_PROGRAM_CFG_WRITE(addr, data) \
 	(0x80000000 | (((addr) & 0x1f) << 24) | ((data) & 0xffffff))
 #define SCE_DSI_PROGRAM_CFG_SET(addr, data) \

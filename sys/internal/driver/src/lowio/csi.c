@@ -267,23 +267,21 @@ int LowioCsiInit(SceSize arglen, const void *argp)
 
 int SceCsiForDriver_B508822B(unsigned head, uint32_t width, uint32_t height)
 {
-	uint32_t ret;
-
-	if (head <= 1) {
-		s_csi[head].width = width;
-		s_csi[head].height = height;
-		ret = 0;
-	} else {
-		ret = CSI_ERROR_HEAD;
-	}
-	return ret;
+	if (head > 1)
+		return CSI_ERROR_HEAD;
+	s_csi[head].width = width;
+	s_csi[head].height = height;
+	return 0;
 }
 
 int SceCsiForDriver_10545393(unsigned head, const CsiTransferConfig *data)
 {
+	CsiContext *ctx;
+
 	if (head > 1)
 		return CSI_ERROR_HEAD;
-	__builtin_memcpy(&s_csi[head].transfer, data, sizeof(*data));
+	ctx = &s_csi[head];
+	__builtin_memcpy(&ctx->transfer, data, sizeof(ctx->transfer));
 	return 0;
 }
 

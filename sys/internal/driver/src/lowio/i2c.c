@@ -63,13 +63,10 @@ static int I2cIntrHandler(int intrCode, void *arg)
 
 static void I2cHardwareTiming(I2cContext *ctx)
 {
-	unsigned speed;
-
-	if ((SceSysrootForDriver_930B1342() & 0xff0000) > 0x7fffff)
-		speed = 4;
+	if ((SceSysrootForDriver_930B1342() & 0xff0000) < 0x800000)
+		ctx->base->speed = 5;
 	else
-		speed = 5;
-	ctx->base->speed = speed;
+		ctx->base->speed = 4;
 }
 
 static int I2cSysEvent(int resume, int event, void *args, void *opt)
@@ -112,7 +109,6 @@ static int I2cSysEvent(int resume, int event, void *args, void *opt)
 static __attribute__((noinline)) int I2cInit(void)
 {
 	I2cContext *ctx;
-	void *base;
 	unsigned bus;
 	int ret;
 
@@ -122,6 +118,7 @@ static __attribute__((noinline)) int I2cInit(void)
 			.size = sizeof(opt),
 			.attr = SCE_KERNEL_ALLOC_MEMBLOCK_ATTR_HAS_PADDR,
 		};
+		void *base;
 
 		if (bus == 0) {
 			opt.paddr = I2C_REG_BASE(0);
@@ -158,9 +155,7 @@ static __attribute__((noinline)) int I2cInit(void)
 		ctx->timing[0] = 0x8c;
 		ctx->timing[1] = 0x46;
 		I2cHardwareTiming(ctx);
-		ctx->timing[0] = 0xe8;
-		ctx->timing[1] = 0x77;
-		I2cHardwareTiming(ctx);
+		SceI2cForDriver_30CF9469(bus, 0xe8, 0x77);
 		ctx->base->interruptEnable = 0x01000000;
 	}
 	sceKernelSetEventFlag(s_i2c[1].event, 0x80000000);
@@ -216,14 +211,18 @@ int SceI2cForDriver_9CF8F3D6(unsigned bus)
 int SceI2cForDriver_30CF9469(unsigned bus, uint32_t first, uint32_t second)
 {
 	I2cContext *ctx;
+	SceI2cRegisters *base;
 
 	if (bus >= 2)
 		return I2C_ERROR_BUS;
 	ctx = &s_i2c[bus];
 	ctx->timing[0] = first;
 	ctx->timing[1] = second;
-	ctx->base->speed =
-		(SceSysrootForDriver_930B1342() & 0xff0000) < 0x800000 ? 5 : 4;
+	base = ctx->base;
+	if ((SceSysrootForDriver_930B1342() & 0xff0000) < 0x800000)
+		base->speed = 5;
+	else
+		base->speed = 4;
 	return 0;
 }
 

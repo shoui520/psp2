@@ -139,16 +139,14 @@ static int DsiSuspendSubIntr(int intrCode, int subIntr, uint32_t *enabled)
 static inline __attribute__((always_inline)) void DsiRunCommand(
 	volatile SceDsiRegisters *regs, const uint32_t *program, unsigned count)
 {
-	unsigned i;
-
 	regs->commandMode = 1;
 	while (!(regs->status & SCE_DSI_STATUS_READY))
 		;
 	regs->dsiReset = SCE_DSI_RESET_BEFORE_COMMAND;
 	(void)regs->dsiReset;
 	LowioDsb();
-	for (i = 0; i < count; i++)
-		regs->commandProgram = program[i];
+	while (count--)
+		regs->commandProgram = *program++;
 	regs->dsiIntClear = regs->dsiInt;
 	while (regs->dsiInt & SCE_DSI_INT_COMMAND_BUSY)
 		;
@@ -162,6 +160,7 @@ static int DsiShortWrite(unsigned head, uint32_t packet)
 {
 	DsiContext *ctx;
 	volatile SceDsiRegisters *regs;
+	uint32_t program[63];
 	uint32_t intr;
 
 	if (head > 1)
@@ -173,20 +172,15 @@ static int DsiShortWrite(unsigned head, uint32_t packet)
 		return DSI_ERROR_DISABLED;
 	}
 	regs = s_dsi[head].registers;
-	{
-		uint32_t program[] = {
-			SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_ACKERR_INTENA, 0x00bf7f),
-			SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_RXERR_INTENA, 0x1affff),
-			SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_ERR_INTENA, 0x0001ff),
-			SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_INT_ENA, 0x043f0f),
-			ctx->lanes == 3 ? DSI_SETUP_COMMAND_3LANE : DSI_SETUP_COMMAND,
-			SCE_DSI_PROGRAM_SHORT(packet),
-			SCE_DSI_PROGRAM_LP_CMD(0, SCE_DSI_LP_BTA),
-			SCE_DSI_PROGRAM_END,
-		};
-
-		DsiRunCommand(regs, program, 8);
-	}
+	program[0] = SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_ACKERR_INTENA, 0x00bf7f);
+	program[1] = SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_RXERR_INTENA, 0x1affff);
+	program[2] = SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_ERR_INTENA, 0x0001ff);
+	program[3] = SCE_DSI_PROGRAM_CFG_WRITE(SCE_DSI_CFG_INT_ENA, 0x043f0f);
+	program[4] = ctx->lanes == 3 ? DSI_SETUP_COMMAND_3LANE : DSI_SETUP_COMMAND;
+	program[5] = SCE_DSI_PROGRAM_SHORT(packet);
+	program[6] = SCE_DSI_PROGRAM_LP_CMD(0, SCE_DSI_LP_BTA);
+	program[7] = SCE_DSI_PROGRAM_END;
+	DsiRunCommand(regs, program, 8);
 	regs->dsiIntClear = SCE_DSI_INT_COMMAND_DONE;
 	while (regs->dsiInt & SCE_DSI_INT_COMMAND_DONE)
 		;
@@ -370,6 +364,7 @@ static __attribute__((noinline)) int DsiInit(void)
 	void *base;
 	unsigned i;
 	int ret;
+	uint32_t revision;
 
 	memset(s_dsi, 0, sizeof(s_dsi));
 	for (i = 0; i < 2; i++) {
@@ -398,10 +393,10 @@ static __attribute__((noinline)) int DsiInit(void)
 	sceKernelRegisterSysEventHandler("SceDsi", DsiSysEvent, NULL);
 	s_dsi[0].continuousClock = 0;
 	s_dsi[1].continuousClock = 1;
-	ret = ScePervasiveForDriver_714EEFB7();
+	revision = ScePervasiveForDriver_714EEFB7();
 	s_dsi[0].output = 0;
 	s_dsi[1].lanes = 3;
-	s_dsiPhyOledCurrent = (ret & 0x1ff00) > 0xff ? s_dsiPhyOled : s_dsiPhyOledEs;
+	s_dsiPhyOledCurrent = (revision & 0x1ff00) > 0xff ? s_dsiPhyOled : s_dsiPhyOledEs;
 	s_dsiVicTable[0].mode = &s_dsiModeOled60;
 	s_dsiVicTable[1].mode = &s_dsiModeOled50;
 	s_dsiVicTable[2].mode = &s_dsiModeOled48;
@@ -452,9 +447,9 @@ int sceDsiSetDisplayMode(unsigned head, unsigned lanes, unsigned pixelSize)
 	if (head > 1)
 		return DSI_ERROR_HEAD;
 	if (head == 0) {
-		if (lanes != 2 || pixelSize != 24)
+		if (pixelSize != 24 || lanes != 2)
 			return DSI_ERROR_PARAM;
-	} else {
+	} else if (head == 1) {
 		if ((pixelSize != 24 && pixelSize != 30) || lanes - 2 > 1)
 			return DSI_ERROR_PARAM;
 	}
@@ -471,7 +466,7 @@ int SceDsiForDriver_B3A70C05(unsigned vic, SceUInt32 *width, SceUInt32 *height)
 	if (mode == NULL)
 		return DSI_ERROR_VIC;
 	if (width != NULL) {
-		w = mode->hTotal - (mode->hBackPorch + mode->hFrontPorch) - mode->hSyncWidth;
+		w = mode->hTotal - (mode->hFrontPorch + mode->hBackPorch) - mode->hSyncWidth;
 		if (mode->flags & DSI_MODE_NARROW)
 			w -= 2;
 		*width = w;
@@ -480,7 +475,7 @@ int SceDsiForDriver_B3A70C05(unsigned vic, SceUInt32 *width, SceUInt32 *height)
 		return 0;
 	if (mode->interlaced == 1)
 		*height = mode->vTotal + 1 -
-			2 * (mode->vFrontPorch + mode->vSyncWidth + mode->vBackPorch);
+			2 * (mode->vSyncWidth + mode->vFrontPorch + mode->vBackPorch);
 	else
 		*height = mode->vTotal - (mode->vBackPorch + mode->vSyncWidth) -
 			mode->vFrontPorch;
@@ -548,8 +543,8 @@ static inline __attribute__((always_inline)) unsigned DsiPanelProgram(
 	uint32_t blank, width;
 
 	width = mode->hTotal - (mode->hFrontPorch + mode->hSyncWidth);
-	blank = ctx->output ? SCE_DSI_PROGRAM_LONG(DSI_BLANKING, 0xb78) :
-		SCE_DSI_PROGRAM_LONG(DSI_BLANKING, 0xb40);
+	blank = ctx->output == 0 ? SCE_DSI_PROGRAM_LONG(DSI_BLANKING, 0xb40) :
+		SCE_DSI_PROGRAM_LONG(DSI_BLANKING, 0xb78);
 	program[0] = SCE_DSI_PROGRAM_REPEAT(7, 0xffff);
 	program[1] = DSI_SETUP_PANEL;
 	program[2] = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_VSYNC);

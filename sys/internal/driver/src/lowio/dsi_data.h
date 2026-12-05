@@ -27,14 +27,14 @@ typedef struct DsiVicMode {
 	uint32_t pixelClock30;		/* 30 bits per pixel; 0: not supported */
 	const DsiPhyTiming *phy30;
 	uint32_t hTotal;
-	uint32_t vTotal;
+	int vTotal;
 	uint32_t interlaced;
-	uint32_t hFrontPorch;
-	uint32_t hSyncWidth;
-	uint32_t hBackPorch;
-	uint32_t vFrontPorch;
-	uint32_t vSyncWidth;
-	uint32_t vBackPorch;
+	int hFrontPorch;
+	int hSyncWidth;
+	int hBackPorch;
+	int vFrontPorch;
+	int vSyncWidth;
+	int vBackPorch;
 } DsiVicMode;
 
 typedef struct DsiVicEntry {
