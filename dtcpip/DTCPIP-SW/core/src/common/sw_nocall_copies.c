@@ -294,3 +294,110 @@ SW_BYTE_RETURN_ONE_COPY(3)
 
 SW_BYTE_RETURN_ZERO_COPY(1)
 SW_BYTE_RETURN_ZERO_COPY(2)
+
+/* +0x18: no-op with a discarded byte argument and its local */
+void swByteArgNoopCopy(void *self, unsigned char value)
+{
+	unsigned char local = value;
+
+	(void)self;
+	(void)local;
+}
+
+/* +0x4c: store the constant 4 */
+struct SwWord4CView {
+	unsigned char gap[0x4c];
+	unsigned int value;
+};
+
+int swWord4CStoreCopy(void *self)
+{
+	((struct SwWord4CView *)self)->value = 4;
+	return 4;
+}
+
+/* +0x04 / +0x05: set a flag byte */
+struct SwByte04View {
+	unsigned char gap[4];
+	unsigned char value;
+};
+
+struct SwByte05View {
+	unsigned char gap[5];
+	unsigned char value;
+};
+
+int swByte04SetCopy(void *self)
+{
+	((struct SwByte04View *)self)->value = 1;
+	return 1;
+}
+
+int swByte05SetCopy(void *self)
+{
+	((struct SwByte05View *)self)->value = 1;
+	return 1;
+}
+
+int swByte05ClearCopy(void *self)
+{
+	((struct SwByte05View *)self)->value = 0;
+	return 0;
+}
+
+/* +0x30: store the constant 1 */
+struct SwWord30View {
+	unsigned char gap[0x30];
+	unsigned int value;
+};
+
+int swWord30StoreCopy(void *self)
+{
+	((struct SwWord30View *)self)->value = 1;
+	return 1;
+}
+
+/* two-argument no-op with a discarded byte argument (two copies) */
+#define SW_BYTE_ARG2_NOOP_COPY(n)					\
+	void swByteArg2NoopCopy##n(void *self, unsigned char value)	\
+	{								\
+		unsigned char local = value;				\
+									\
+		(void)self;						\
+		(void)local;						\
+	}
+
+SW_BYTE_ARG2_NOOP_COPY(1)
+SW_BYTE_ARG2_NOOP_COPY(2)
+
+/* three-argument no-op with a discarded byte argument (three copies) */
+#define SW_BYTE_ARG3_NOOP_COPY(n)					\
+	void swByteArg3NoopCopy##n(void *a, void *b,			\
+				  unsigned char value)			\
+	{								\
+		unsigned char local = value;				\
+									\
+		(void)a;						\
+		(void)b;						\
+		(void)local;						\
+	}
+
+SW_BYTE_ARG3_NOOP_COPY(1)
+SW_BYTE_ARG3_NOOP_COPY(2)
+SW_BYTE_ARG3_NOOP_COPY(3)
+
+/* four-argument no-op with a discarded byte argument (two copies) */
+#define SW_BYTE_ARG4_NOOP_COPY(n)					\
+	void swByteArg4NoopCopy##n(void *a, void *b, void *c,		\
+				  unsigned char value)			\
+	{								\
+		unsigned char local = value;				\
+									\
+		(void)a;						\
+		(void)b;						\
+		(void)c;						\
+		(void)local;						\
+	}
+
+SW_BYTE_ARG4_NOOP_COPY(1)
+SW_BYTE_ARG4_NOOP_COPY(2)
