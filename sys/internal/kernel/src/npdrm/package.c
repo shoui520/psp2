@@ -1881,12 +1881,13 @@ __attribute__((noinline)) int NpDrmPackageCheckForUser(const void *buffer,
 	args.data = (unsigned char *)kernelPage + (SceUInt32)authId;
 	ret = NpDrmPackageSetAesWorkspace(gNpDrmPackageAesWorkspaces,
 		sizeof(gNpDrmPackageAesWorkspaces[0]), 6, identifier);
-	if (!ret) {
-		args.size = size;
-		args.digest = digest;
-		args.flags = identifier;
-		ret = SceThreadmgrForDriver_E54FD746(0x2000, NpDrmPackageCheckOnStack, &args);
-	}
+	if (__builtin_expect(ret != 0, 0))
+		goto unmap;
+	args.size = size;
+	args.digest = digest;
+	args.flags = identifier;
+	ret = SceThreadmgrForDriver_E54FD746(0x2000, NpDrmPackageCheckOnStack, &args);
+unmap:
 	sceKernelUserUnmap(mapId, buffer, size);
 out:
 	sceSyscallLeave(syscall);
