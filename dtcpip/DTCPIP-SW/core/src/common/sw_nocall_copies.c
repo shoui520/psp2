@@ -1353,3 +1353,98 @@ void swInitAesReqCopy(void *dst, void *src)
 	view->word94 = 0;
 	view->word98 = 0;
 }
+
+/* AES request ring slot and owner (16-byte slot header) */
+struct SwAesRingSlotView {
+	unsigned int src;
+	unsigned int dst;
+	unsigned int count;
+	unsigned char consumed;
+	unsigned char gapD[3];
+};
+
+struct SwAesRingView {
+	unsigned char lead5C[0x5c];
+	struct SwAesRingSlotView *slot;
+	unsigned int word60;
+	unsigned int word64;
+	unsigned int word68;
+	unsigned char gap6C[4];
+	unsigned int word70;
+	unsigned int word74;
+	unsigned char gap78[8];
+	unsigned int word80;
+	unsigned char gap84[4];
+	unsigned int word88;
+	unsigned int word8C;
+	unsigned char gap90[8];
+	unsigned int word98;
+};
+
+void swAesRingFill70Copy(void *self)
+{
+	struct SwAesRingView *ring = (struct SwAesRingView *)self;
+	struct SwAesRingSlotView *slot = ring->slot;
+	unsigned int count = 0x10;
+	unsigned int n;
+
+	slot->src = (unsigned int)(slot + 1);
+	slot->dst = ring->word70;
+	slot->count = count;
+	if (slot->consumed != 0) {
+		n = count - slot->consumed;
+	} else {
+		n = count;
+		if (ring->word98 + n > ring->word8C)
+			n = ring->word8C - ring->word98;
+		slot->consumed = (unsigned char)(count - n);
+	}
+	ring->word98 += n;
+	ring->word70 += n;
+	ring->word74 -= n;
+	ring->word80 = 0;
+}
+
+void swAesRingFillSlotCopy(void *self)
+{
+	struct SwAesRingView *ring = (struct SwAesRingView *)self;
+	struct SwAesRingSlotView *slot = ring->slot;
+	unsigned int count = 0x10;
+	unsigned int n;
+
+	slot->src = (unsigned int)(slot + 1);
+	slot->dst = (unsigned int)(slot + 2);
+	slot->count = count;
+	if (slot->consumed != 0) {
+		n = count - slot->consumed;
+	} else {
+		n = count;
+		if (ring->word98 + n > ring->word8C) {
+			n = ring->word8C - ring->word98;
+			slot->consumed = (unsigned char)(count - n);
+		}
+	}
+	ring->word98 += n;
+	ring->word80 = 0;
+	ring->word88 = n;
+}
+
+void swAesRingAdvance64Copy(void *self)
+{
+	struct SwAesRingView *ring = (struct SwAesRingView *)self;
+	struct SwAesRingSlotView *slot = ring->slot;
+	unsigned int count = 0x10;
+	unsigned int n = count;
+
+	slot->src = ring->word64;
+	slot->dst = (unsigned int)(slot + 2);
+	slot->count = count;
+	ring->word64 += count;
+	ring->word68 -= count;
+	if (ring->word98 + n > ring->word8C) {
+		n = ring->word8C - ring->word98;
+		slot->consumed = (unsigned char)(count - n);
+	}
+	ring->word98 += n;
+	ring->word88 = n;
+}
