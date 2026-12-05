@@ -18,7 +18,7 @@ void g729Convolve(const float *vecA, const float *vecB, float *out, uint32_t len
 	}
 }
 
-void g729SynFilt(uint32_t order, const float *lpc, const float *exc, float *synth, uint32_t length, const float *mem)
+void g729SynFilt(uint32_t order, const float *lpc, const float *exc, float *synth, uint32_t length, float *mem, int32_t update)
 {
 	float work[G729_SUBFRAME_LEN + G729_LPC_ORDER_BWD];
 
@@ -36,6 +36,11 @@ void g729SynFilt(uint32_t order, const float *lpc, const float *exc, float *synt
 		float sample = accEven + accOdd;
 		work[order + i] = sample;
 		synth[i] = sample;
+	}
+
+	if (update != 0) {
+		for (uint32_t i = 0; i < order; i++)
+			mem[i] = work[length + i];
 	}
 }
 
@@ -360,5 +365,155 @@ void g729PredLt3(float *exc, int32_t pitchLag, int32_t pitchFrac, int32_t subfrL
 			accBwd += xBwd[k] * cBwd[3 * k];
 		}
 		exc[j] = accFwd + accBwd;
+	}
+}
+
+void g729DLsp(const int32_t *prm, float *lspQ, int32_t eraseFlag,
+              float freqPrev[G729_MA_NP][G729_LPC_ORDER], float *prevLsp, int32_t *prevMa,
+              G729CngCommonState *cng)
+{
+	float lspEle[G729_LPC_ORDER];
+
+	if (eraseFlag != 0) {
+		for (int32_t i = 0; i < G729_LPC_ORDER; i++)
+			lspQ[i] = prevLsp[i];
+		g729LspPrevExtract(prevLsp, lspEle, g_g729MaPred[*prevMa], freqPrev, g_g729MaPredSumInv[*prevMa]);
+	} else {
+		int32_t modeIndex = (prm[0] >> 7) & 1;
+		int32_t code0 = prm[0] & 0x7F;
+		int32_t code1 = (prm[1] >> 5) & 0x1F;
+		int32_t code2 = prm[1] & 0x1F;
+
+		g729LspGetQuant(g_g729LspCb1, g_g729LspCb2, code0, code1, code2,
+		                g_g729MaPred[modeIndex], freqPrev, lspQ, g_g729MaPredSum[modeIndex],
+		                lspEle, cng);
+		for (int32_t i = 0; i < G729_LPC_ORDER; i++)
+			prevLsp[i] = lspQ[i];
+		*prevMa = modeIndex;
+	}
+
+	g729LspPrevUpdate(lspEle, freqPrev);
+	for (int32_t i = 0; i < G729_LPC_ORDER; i++)
+		lspQ[i] = g729Cosf(lspQ[i]);
+}
+
+void g729Levinson(int32_t order, float *autoCorr, float *lpcOut, float *reflCoef,
+                  float *oldLpc, float *oldReflCoef)
+{
+	float corr0 = autoCorr[0];
+	float corr1 = autoCorr[1];
+
+	if (corr1 > corr0) {
+		corr1 = corr0;
+		autoCorr[1] = corr0;
+	}
+	reflCoef[0] = -corr1 / corr0;
+	lpcOut[0] = 1.0f;
+	lpcOut[1] = reflCoef[0];
+	float err = corr0 + reflCoef[0] * corr1;
+
+	for (int32_t stage = 2; stage <= order; stage++) {
+		float sum = 0.0f;
+		for (int32_t j = 0; j < stage; j++)
+			sum += lpcOut[j] * autoCorr[stage - j];
+
+		if (err == 0.0f) {
+			reflCoef[stage - 1] = 1.0f;
+			for (int32_t j = 0; j <= order; j++)
+				lpcOut[j] = oldLpc[j];
+			reflCoef[0] = oldReflCoef[0];
+			reflCoef[1] = oldReflCoef[1];
+			return;
+		}
+
+		float kStage = -sum / err;
+		reflCoef[stage - 1] = kStage;
+		if (g729Fabsf(kStage) > 0.999451f) {
+			for (int32_t j = 0; j <= order; j++)
+				lpcOut[j] = oldLpc[j];
+			reflCoef[0] = oldReflCoef[0];
+			reflCoef[1] = oldReflCoef[1];
+			return;
+		}
+
+		int32_t half = stage >> 1;
+		for (int32_t j = 1; j <= half; j++) {
+			float lo = lpcOut[j];
+			float hi = lpcOut[stage - j];
+			lpcOut[j] = lo + kStage * hi;
+			lpcOut[stage - j] = hi + kStage * lo;
+		}
+		lpcOut[stage] = kStage;
+		err += sum * kStage;
+		if (err <= 0.0f)
+			err = 0.001f;
+	}
+
+	for (int32_t j = 0; j <= order; j++)
+		oldLpc[j] = lpcOut[j];
+	oldReflCoef[0] = reflCoef[0];
+	oldReflCoef[1] = reflCoef[1];
+}
+
+static inline float g729ChebEval(float gridX, const float *poly)
+{
+	float twoX = gridX + gridX;
+	float cheb4 = twoX + poly[1];
+	float cheb3 = twoX * cheb4 - 1.0f + poly[2];
+	float cheb2 = twoX * cheb3 - cheb4 + poly[3];
+	float cheb1 = twoX * cheb2 - cheb3 + poly[4];
+	return gridX * cheb1 - cheb2 + 0.5f * poly[5];
+}
+
+void g729AzLsp(const float *lpc, float *lspOut, const float *oldLsp)
+{
+	float polyEven[6];
+	float polyOdd[6];
+
+	polyEven[0] = 1.0f;
+	polyOdd[0] = 1.0f;
+	for (int32_t i = 1; i <= G729_NC_ORDER; i++) {
+		polyEven[i] = lpc[i] + lpc[G729_LPC_ORDER + 1 - i] - polyEven[i - 1];
+		polyOdd[i] = lpc[i] - lpc[G729_LPC_ORDER + 1 - i] + polyOdd[i - 1];
+	}
+
+	int32_t numRoots = 0;
+	int32_t polySel = 0;
+	const float *curPoly = polyEven;
+	float xLow = g_g729ChebGrid[0];
+	float yLow = g729ChebEval(xLow, curPoly);
+	int32_t gridIdx = 0;
+
+	while (numRoots < G729_LPC_ORDER && gridIdx < 60) {
+		gridIdx++;
+		float xHigh = xLow;
+		float yHigh = yLow;
+		xLow = g_g729ChebGrid[gridIdx];
+		yLow = g729ChebEval(xLow, curPoly);
+
+		if (yLow * yHigh <= 0.0f) {
+			for (int32_t step = 0; step < 4; step++) {
+				float xMid = 0.5f * (xLow + xHigh);
+				float yMid = g729ChebEval(xMid, curPoly);
+				if (yMid * yLow <= 0.0f) {
+					xHigh = xMid;
+					yHigh = yMid;
+				} else {
+					xLow = xMid;
+					yLow = yMid;
+				}
+			}
+			float root = xLow - yLow * (xHigh - xLow) / (yHigh - yLow);
+			lspOut[numRoots++] = root;
+			polySel = 1 - polySel;
+			curPoly = (polySel != 0) ? polyOdd : polyEven;
+			xLow = root;
+			yLow = g729ChebEval(xLow, curPoly);
+		}
+	}
+
+	if (numRoots < G729_LPC_ORDER) {
+		for (int32_t i = 0; i < G729_LPC_ORDER; i++)
+			lspOut[i] = oldLsp[i];
 	}
 }

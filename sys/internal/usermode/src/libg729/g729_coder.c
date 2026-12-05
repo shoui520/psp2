@@ -8,7 +8,7 @@ int32_t g729EncExec(const int16_t *pcmIn, uint8_t *bitstreamOut, G729EncoderCont
 	for (int32_t i = 0; i < 18; i++)
 		prm[i] = 0;
 
-	ctx->coder.internalError = 0;
+	ctx->coder.cngCommon.internalError = 0;
 	ctx->encodedBits = 0;
 	if (ctx->coder.frameNumber == 0x7FFF)
 		ctx->coder.frameNumber = 256;
@@ -22,11 +22,11 @@ int32_t g729EncExec(const int16_t *pcmIn, uint8_t *bitstreamOut, G729EncoderCont
 	g729PreProcess(speech, G729_FRAME_LEN, &ctx->coder);
 	if (g729CoderLd8c(prm, ctx->coder.frameNumber, (int32_t)ctx->activeVad, ctx->activeRate, &ctx->coder) != 0)
 		return -1;
-	if (g729Prm2BitsLd8c(prm, bitstreamOut, &numBits, &ctx->coder.bitState) != 0)
+	if (g729Prm2BitsLd8c(prm, bitstreamOut, &numBits, &ctx->coder.cngCommon) != 0)
 		return -1;
 
 	ctx->encodedBits = numBits;
-	return (ctx->coder.internalError != 0) ? -1 : 0;
+	return (ctx->coder.cngCommon.internalError != 0) ? -1 : 0;
 }
 
 __attribute__((noinline))
@@ -88,7 +88,7 @@ int32_t g729EncGetError(G729EncParam *param, const G729EncoderContext *ctx)
 {
 	if (param == NULL || ctx == NULL)
 		return -1;
-	param->statusError = (uint32_t)ctx->coder.internalError;
+	param->statusError = (uint32_t)ctx->coder.cngCommon.internalError;
 	return 0;
 }
 
@@ -100,7 +100,7 @@ int32_t g729EncGetInfo(G729EncParam *param, const G729EncoderContext *ctx)
 	param->statusRate = ctx->activeRate;
 	param->statusVad = ctx->activeVad;
 	param->statusBits = ctx->encodedBits;
-	param->statusError = (uint32_t)ctx->coder.internalError;
+	param->statusError = (uint32_t)ctx->coder.cngCommon.internalError;
 	return 0;
 }
 
@@ -124,7 +124,7 @@ void g729InitCoderLd8c(int32_t vadEnable, G729CoderState *coder)
 	(void)vadEnable;
 	sceClibMemset(coder->oldSpeech, 0, sizeof(coder->oldSpeech));
 	coder->newSpeech = &coder->oldSpeech[G729_PAST_SPEECH_LEN - G729_FRAME_LEN];
-	coder->internalError = 0;
+	coder->cngCommon.internalError = 0;
 }
 
 __attribute__((noinline))

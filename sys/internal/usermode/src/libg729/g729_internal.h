@@ -91,17 +91,31 @@ typedef struct G729BwdState {
 	float meanPitchGain;
 } G729BwdState;
 
-/* Bitstream encoder/decoder auxiliary state (0x6C bytes) */
-typedef struct G729BitEncState {
-	uint32_t words[27];
-} G729BitEncState;
+/* Common SID/CNG, backward-dominance, phase-dispersion and taming state block (0x70 bytes) */
+typedef struct G729CngCommonState {
+	uint32_t bwdCount;                /* +0x00 */
+	uint32_t fwdCount;                /* +0x04 */
+	float curGain;                    /* +0x08 */
+	float sidLsp[G729_LPC_ORDER];     /* +0x0C..+0x33 */
+	float sidGain;                    /* +0x34 */
+	int32_t bfiMode;                  /* +0x38 */
+	float pastPitchGain[6];           /* +0x3C..+0x53 */
+	float pastCodeGain;               /* +0x54 */
+	int32_t onsetFlag;                /* +0x58 */
+	float excErr[4];                  /* +0x5C..+0x6B */
+	int32_t internalError;            /* +0x6C */
+} G729CngCommonState;
 
-typedef struct G729BitDecState {
-	uint32_t header[3];
-	float cosTable[G729_LPC_ORDER];
-	float sidScale;
-	uint32_t tail[13];
-} G729BitDecState;
+typedef G729CngCommonState G729TamingState;
+typedef G729CngCommonState G729BwdCountState;
+
+_Static_assert(sizeof(G729CngCommonState) == 0x70, "G729CngCommonState size mismatch");
+_Static_assert(offsetof(G729CngCommonState, curGain) == 0x08, "curGain offset mismatch");
+_Static_assert(offsetof(G729CngCommonState, sidLsp) == 0x0C, "sidLsp offset mismatch");
+_Static_assert(offsetof(G729CngCommonState, sidGain) == 0x34, "sidGain offset mismatch");
+_Static_assert(offsetof(G729CngCommonState, bfiMode) == 0x38, "bfiMode offset mismatch");
+_Static_assert(offsetof(G729CngCommonState, excErr) == 0x5C, "excErr offset mismatch");
+_Static_assert(offsetof(G729CngCommonState, internalError) == 0x6C, "cng internalError offset mismatch");
 
 /* VAD state block embedded at coder + 0x1640 (size = 0xB4) */
 typedef struct G729VadBlock {
@@ -124,22 +138,6 @@ typedef struct G729VadBlock {
 	int32_t speechFlag;               /* +0xB0 (a1[1468]) */
 } G729VadBlock;
 
-/* Taming / excitation-error state block (used by g729UpdateBfiGain, Init/Test/UpdateExcErr) */
-typedef struct G729TamingState {
-	uint32_t prefix[14];              /* +0x00..+0x37 */
-	int32_t bfiMode;                  /* +0x38 */
-	float pastPitchGain[6];           /* +0x3C..+0x53 */
-	float pastCodeGain;               /* +0x54 */
-	int32_t onsetFlag;                /* +0x58 */
-	float excErr[4];                  /* +0x5C..+0x6B */
-} G729TamingState;
-
-/* Backward/forward mode dominance counter */
-typedef struct G729BwdCountState {
-	uint32_t bwdCount;
-	uint32_t fwdCount;
-} G729BwdCountState;
-
 /* Core encoder DSP state (exact Sony layout at ctx + 0x28, size = 0x1778) */
 typedef struct G729CoderState {
 	float oldSpeech[G729_PAST_SPEECH_LEN];
@@ -158,8 +156,7 @@ typedef struct G729CoderState {
 	G729HpfState hpf;                 /* +0x1628..+0x1637 */
 	uint32_t preProcPad[2];           /* +0x1638..+0x163F */
 	G729VadBlock vad;                 /* +0x1640..+0x16F3 */
-	G729BitEncState bitState;         /* +0x16F4..+0x175F */
-	int32_t internalError;            /* +0x1760 (ctx + 0x1788) */
+	G729CngCommonState cngCommon;     /* +0x16F4..+0x1763 (internalError at +0x1760 / ctx + 0x1788) */
 	int32_t frameNumber;              /* +0x1764 (ctx + 0x178C) */
 	uint32_t trailing[4];             /* +0x1768..+0x1777 */
 } G729CoderState;
@@ -186,12 +183,45 @@ typedef struct G729EncoderContext {
 
 /* Core decoder DSP state (exact Sony layout at ctx + 0x20, size = 0x12C4) */
 typedef struct G729DecoderCoreState {
-	uint8_t decPreLsp[0x3AC];         /* +0x0000..+0x03AB */
+	float oldExc[234];                /* +0x0000..+0x03A7 (154 past + 80 frame) */
+	float *exc;                       /* +0x03A8 (= &oldExc[154]) */
 	float lspOld[G729_LPC_ORDER];     /* +0x03AC..+0x03D3 (ctx + 0x03CC) */
-	uint8_t decMid[0x410];            /* +0x03D4..+0x07E3 */
+	float memSyn[G729_LPC_ORDER_BWD]; /* +0x03D4..+0x044B */
+	float sharp;                      /* +0x044C */
+	float gainCode;                   /* +0x0450 */
+	float gainPitch;                  /* +0x0454 */
+	int32_t oldPitchLag;              /* +0x0458 */
+	int32_t oldPitchFrac;             /* +0x045C */
+	int32_t pastFtyp;                 /* +0x0460 */
+	float sidSav;                     /* +0x0464 */
+	uint16_t seed;                    /* +0x0468 */
+	uint16_t seed2;                   /* +0x046A */
+	float rexp[G729_LPC_ORDER_BWD + 1];     /* +0x046C..+0x04E7 */
+	float aBwdMem[G729_LPC_ORDER_BWD + 1];  /* +0x04E8..+0x0563 */
+	float aBwdPrev[G729_LPC_ORDER_BWD + 1]; /* +0x0564..+0x05DF */
+	int32_t prevVoicing;              /* +0x05E0 */
+	int32_t prevBfi;                  /* +0x05E4 */
+	int32_t prevLpcMode;              /* +0x05E8 */
+	float bwdInterpAlpha;             /* +0x05EC */
+	float cStatBwd;                   /* +0x05F0 */
+	float oldABwd[G729_LPC_ORDER_BWD + 1];  /* +0x05F4..+0x066F */
+	int32_t prevLagSmooth;            /* +0x0670 */
+	int32_t smoothCount;              /* +0x0674 */
+	int32_t savedLag;                 /* +0x0678 */
+	int32_t savedFrac;                /* +0x067C */
+	float oldALev[G729_LPC_ORDER_BWD + 1];  /* +0x0680..+0x06FB */
+	float oldRcLev[2];                /* +0x06FC..+0x0703 */
+	float lastPitchGain;              /* +0x0704 */
+	float lastCodeGain;               /* +0x0708 */
+	float prevPitchGain;              /* +0x070C */
+	int32_t prevBfiCount;             /* +0x0710 */
+	int32_t bwdBfiCount;              /* +0x0714 */
+	float freqPrev[G729_MA_NP][G729_LPC_ORDER]; /* +0x0718..+0x07B7 */
+	int32_t prevMa;                   /* +0x07B8 */
+	float prevLsp[G729_LPC_ORDER];    /* +0x07BC..+0x07E3 */
 	float pastQuaEnergy[4];           /* +0x07E4..+0x07F3 (ctx + 0x0804) */
 	G729HpfState postHpf;             /* +0x07F4..+0x0803 */
-	uint8_t postHpfTail[0x7C];        /* +0x0804..+0x087F */
+	float pfAp3[G729_LPC_ORDER_BWD + 1]; /* +0x0804..+0x087F */
 	float pfMemZero;                  /* +0x0880 */
 	float pfMemSynPst[G729_LPC_ORDER_BWD];  /* +0x0884..+0x08FB */
 	float pfMemSigIn[G729_LPC_ORDER_BWD];   /* +0x08FC..+0x0973 */
@@ -203,7 +233,7 @@ typedef struct G729DecoderCoreState {
 	float shortRes2Buf[183];          /* +0x0C80..+0x0F5B */
 	float *shortRes2Ptr;              /* +0x0F5C */
 	float shortMemSynPst[G729_LPC_ORDER];   /* +0x0F60..+0x0F87 */
-	float shortPfPad;                 /* +0x0F88 */
+	float shortMemPre;                /* +0x0F88 */
 	float shortPastGain;              /* +0x0F8C */
 	float synthHist[65];              /* +0x0F90..+0x1093 (ctx + 0x0FB0) */
 	float synthFrame[G729_FRAME_LEN]; /* +0x1094..+0x11D3 (ctx + 0x10B4) */
@@ -215,8 +245,7 @@ typedef struct G729DecoderCoreState {
 	int32_t lastOrder;                /* +0x1238 (ctx + 0x1258) */
 	int32_t lastRate;                 /* +0x123C (ctx + 0x125C) */
 	int32_t bwdDominant;              /* +0x1240 (ctx + 0x1260) */
-	G729BitDecState bitDec;           /* +0x1244..+0x12AF (ctx + 0x1264) */
-	int32_t internalError;            /* +0x12B0 (ctx + 0x12D0) */
+	G729CngCommonState cngCommon;     /* +0x1244..+0x12B3 (ctx + 0x1264; internalError at +0x12B0 / ctx + 0x12D0) */
 	uint32_t trailing[4];             /* +0x12B4..+0x12C3 */
 } G729DecoderCoreState;
 
@@ -243,8 +272,8 @@ _Static_assert(sizeof(G729DecoderContext) == G729_DECODER_CONTEXT_SIZE, "G729Dec
 _Static_assert(offsetof(G729EncoderContext, coder) == 0x28, "coder offset mismatch");
 _Static_assert(offsetof(G729EncoderContext, coder.newSpeech) == 0x3F4, "newSpeech offset mismatch");
 _Static_assert(offsetof(G729EncoderContext, coder.hpf) == 0x1650, "hpf offset mismatch");
-_Static_assert(offsetof(G729EncoderContext, coder.bitState) == 0x171C, "bitState offset mismatch");
-_Static_assert(offsetof(G729EncoderContext, coder.internalError) == 0x1788, "enc internalError offset mismatch");
+_Static_assert(offsetof(G729EncoderContext, coder.cngCommon) == 0x171C, "cngCommon offset mismatch");
+_Static_assert(offsetof(G729EncoderContext, coder.cngCommon.internalError) == 0x1788, "enc internalError offset mismatch");
 _Static_assert(offsetof(G729EncoderContext, coder.frameNumber) == 0x178C, "frameNumber offset mismatch");
 _Static_assert(offsetof(G729DecoderContext, core) == 0x20, "core offset mismatch");
 _Static_assert(offsetof(G729DecoderContext, core.lspOld) == 0x3CC, "lspOld offset mismatch");
@@ -255,8 +284,8 @@ _Static_assert(offsetof(G729DecoderContext, core.shortRes2Ptr) == 0xF7C, "shortR
 _Static_assert(offsetof(G729DecoderContext, core.synthFrame) == 0x10B4, "synthFrame offset mismatch");
 _Static_assert(offsetof(G729DecoderContext, core.parm) == 0x11F4, "parm offset mismatch");
 _Static_assert(offsetof(G729DecoderContext, core.lastOrder) == 0x1258, "lastOrder offset mismatch");
-_Static_assert(offsetof(G729DecoderContext, core.bitDec) == 0x1264, "bitDec offset mismatch");
-_Static_assert(offsetof(G729DecoderContext, core.internalError) == 0x12D0, "dec internalError offset mismatch");
+_Static_assert(offsetof(G729DecoderContext, core.cngCommon) == 0x1264, "dec cngCommon offset mismatch");
+_Static_assert(offsetof(G729DecoderContext, core.cngCommon.internalError) == 0x12D0, "dec internalError offset mismatch");
 
 /* Tables (g729_tables.c) */
 extern const float g_g729HamWindow[G729_LPC_WINDOW_LEN];
@@ -267,15 +296,35 @@ extern const float g_g729LspInit[G729_LPC_ORDER];
 extern const float g_g729MaPred[2][G729_MA_NP][G729_LPC_ORDER];
 extern const float g_g729MaPredSum[2][G729_LPC_ORDER];
 extern const float g_g729MaPredSumInv[2][G729_LPC_ORDER];
+extern const float g_g729MaPredSid[2][G729_MA_NP][G729_LPC_ORDER];
+extern const float g_g729MaPredSumSid[2][G729_LPC_ORDER];
+extern const float g_g729PhImpHigh[G729_SUBFRAME_LEN];
+extern const float g_g729PhImpMid[G729_SUBFRAME_LEN];
+extern const float g_g729PhImpLow[G729_SUBFRAME_LEN];
+extern const float g_g729HybWindow[145];
+extern const float g_g729TabHupL[7][16];
+extern const float g_g729TabHupS[7][4];
 extern const float g_g729GainCodebookA[8][2];
 extern const float g_g729GainCodebookB[16][2];
+extern const int32_t g_g729GainMap1[8];
+extern const int32_t g_g729GainMap2[16];
+extern const float g_g729GainCodebookA6k[8][2];
+extern const float g_g729GainCodebookB6k[8][2];
+extern const int32_t g_g729GainMap1_6k[8];
+extern const int32_t g_g729GainMap2_6k[8];
+extern const float g_g729TabSidGain[32];
+extern const float g_g729SidFact[3];
+extern const int32_t g_g729PtrTab1[32];
+extern const int32_t g_g729PtrTab2[2][16];
+extern const float g_g729LspCb1[128][G729_LPC_ORDER];
+extern const float g_g729LspCb2[32][G729_LPC_ORDER];
 extern const float g_g729Inter3L[31];
 extern const float g_g729Inter3[13];
 extern const float g_g729ChebGrid[61];
 extern const int32_t g_g729BitsNo8k[11];
-extern const int32_t g_g729BitsNo64k[11];
-extern const int32_t g_g729BitsNo118kFwd[14];
-extern const int32_t g_g729BitsNo118kBwd[12];
+extern const int32_t g_g729BitsNo64k[10];
+extern const int32_t g_g729BitsNo118kFwd[17];
+extern const int32_t g_g729BitsNo118kBwd[15];
 extern const int32_t g_g729BitsNoSid[4];
 extern const float g_g729PreProcA[3];
 extern const float g_g729PreProcB[3];
@@ -333,28 +382,55 @@ static inline uint16_t g729PrngNext(uint32_t *seed)
 /* Bitstream packing / unpacking (g729_bits.c) */
 int32_t g729ParityPitch(int32_t pitchIndex);
 int32_t g729CheckParityPitch(int32_t pitchIndex, int32_t parityBit);
-int32_t g729Prm2BitsLd8c(const int32_t *prm, uint8_t *bitstreamOut, int32_t *numBits, G729BitEncState *bitState);
-int32_t g729Bits2PrmLd8c(const uint8_t *bitstreamIn, int32_t *prm, uint32_t bitLength, int32_t *bfi, G729BitDecState *bitDec);
-void g729InitDecBitState(G729BitDecState *bitDec);
+int32_t g729Prm2BitsLd8c(const int32_t *prm, uint8_t *bitstreamOut, int32_t *numBits, G729CngCommonState *cng);
+int32_t g729Bits2PrmLd8c(uint8_t *bitstreamIn, int32_t *prm, uint32_t bitLength, int32_t *bfi, G729CngCommonState *cng);
+void g729InitDecBitState(G729CngCommonState *cng);
+void g729SidLspDecode(const int32_t *index, float *lspq, float freqPrev[G729_MA_NP][G729_LPC_ORDER], G729CngCommonState *cng);
+G729_VFP void g729DecCng(int32_t pastFtyp, float sidSav, const int32_t *parm, float *exc, float *lspOld,
+                         float *aT, uint16_t *seed, float freqPrev[G729_MA_NP][G729_LPC_ORDER],
+                         G729CngCommonState *cng);
+void g729QuaSidGain(const float *energy, int32_t nbEner, float *enerq, int32_t *idx);
+G729_VFP void g729CalcExcRand(float curGain, float *exc, uint16_t *seed, int32_t flagCod, G729CngCommonState *cng);
+G729_VFP void g729DecGain(uint32_t index, const float *code, int32_t lSubfr, int32_t bfi,
+                          float *gainPit, float *gainCod, int32_t rateFlag, float *prevPitchGain,
+                          int32_t prevBfiCount, int32_t voicedFlag, G729DecoderCoreState *core,
+                          float lastPitchGain, float lastCodeGain);
+void g729DecGain64k(uint32_t index, const float *code, int32_t lSubfr, int32_t bfi,
+                    float *gainPit, float *gainCod, G729DecoderCoreState *core);
 
-/* Common SID/CNG tail block preceding internalError (+0x6C) in both enc and dec states */
-typedef struct G729CngCommonState {
-	uint32_t header[2];
-	float curGain;
-	float sidLsp[G729_LPC_ORDER];
-	float sidGain;
-	uint8_t stateTail[0x34];
-	int32_t internalError;
-} G729CngCommonState;
-
-_Static_assert(offsetof(G729CngCommonState, curGain) == 0x08, "curGain offset mismatch");
-_Static_assert(offsetof(G729CngCommonState, sidLsp) == 0x0C, "sidLsp offset mismatch");
-_Static_assert(offsetof(G729CngCommonState, sidGain) == 0x34, "sidGain offset mismatch");
-_Static_assert(offsetof(G729CngCommonState, internalError) == 0x6C, "cng internalError offset mismatch");
+/* Gain / ACELP / taming / VAD helpers (g729_dsp.c) */
+void g729LagControl(int32_t *curLag, int32_t *curFrac, int32_t *prevLag, int32_t *smoothCount,
+                    int32_t *savedLag, int32_t *savedFrac);
+void g729DecPulses(uint32_t index, int32_t track, uint32_t numPulses, float *codeVec);
+void g729DecAcelp4p(uint32_t signBits, uint32_t posBits, float *codeVec);
+void g729DecAcelp10p(const uint32_t *indices, float *codeVec);
+void g729DecAcelp12p(const uint32_t *indices, float *codeVec);
+void g729DecAcelp2p(uint32_t signBits, uint32_t posBits, float *codeVec);
+G729_VFP void g729UpdateBfiGain(G729TamingState *state, float pitchGain, float codeGain);
+void g729BwdStatMode(int32_t *bwdDominant, int32_t isBwd, G729BwdCountState *counts);
+void g729InitExcErr(G729TamingState *state);
+int32_t g729TestErr(int32_t pitchLag, int32_t pitchFrac, const G729TamingState *state);
+G729_VFP void g729UpdateExcErr(int32_t pitchLag, G729TamingState *state, float gainPitch);
+void g729GainPredict(const float *pastQuaEn, const float *codeVec, int32_t subfrLen, float *outGcode);
+G729_VFP void g729GainUpdate(float *pastQuaEn, float codeGain);
+void g729GainUpdateErasure(float *pastQuaEn);
+void g729SetStatBwd(int32_t *statBwd, int32_t *valStatBwd, float *statCoeff, int16_t *globalStat);
+void g729PwfGamma(float *gammaNum, float *gammaDen, int32_t isBwd);
+void g729VadInit(G729CoderState *coder);
+G729_VFP void g729PhDisp(const float *excIn, float *excOut, float *codeVec, G729CngCommonState *state,
+                         float gainCode, float gainPitch);
+void g729IntBwd(float *aBwd, const float *oldABwd, float *cStatBwd);
+G729_VFP float g729EnerDb(const float *synth, int32_t lWindow);
+void g729AutocorrHybWindow(const float *synth, float *rBwd, float *rexp);
 
 /* LPC / LSP / Filter helpers (g729_lpc.c) */
 void g729Convolve(const float *vecA, const float *vecB, float *out, uint32_t length);
-void g729SynFilt(uint32_t order, const float *lpc, const float *exc, float *synth, uint32_t length, const float *mem);
+void g729SynFilt(uint32_t order, const float *lpc, const float *exc, float *synth, uint32_t length, float *mem, int32_t update);
+void g729DLsp(const int32_t *prm, float *lspQ, int32_t eraseFlag,
+              float freqPrev[G729_MA_NP][G729_LPC_ORDER], float *prevLsp, int32_t *prevMa,
+              G729CngCommonState *cng);
+void g729Levinson(int32_t order, float *autoCorr, float *lpcOut, float *reflCoef, float *oldLpc, float *oldReflCoef);
+void g729AzLsp(const float *a, float *lsp, const float *oldLsp);
 void g729Residu40(uint32_t order, const float *lpc, const float *speech, float *residual);
 void g729Residu80(uint32_t order, const float *lpc, const float *speech, float *residual);
 void g729GetLspPol(const float *lsp, float *poly);
@@ -393,6 +469,19 @@ void g729LagWindow(int32_t order, float *corr);
 void g729LagWindowBwd(float *corr);
 void g729LspEncwReset(float freqPrev[G729_MA_NP][G729_LPC_ORDER]);
 void g729GetWeigt(const float *lsf, float *weights);
+void g729Relspwed(const float *lsp, const float *wegt, float *lspq,
+                  const float lspCb1[][G729_LPC_ORDER], const float lspCb2[][G729_LPC_ORDER],
+                  const float fg[2][G729_MA_NP][G729_LPC_ORDER],
+                  float freqPrev[G729_MA_NP][G729_LPC_ORDER],
+                  const float fgSum[2][G729_LPC_ORDER],
+                  const float fgSumInv[2][G729_LPC_ORDER],
+                  int32_t *codeAna, float *freqCur, G729CngCommonState *cng);
+void g729LspQuaCs(const float *flspIn, float *lspqOut, int32_t *code,
+                  float freqPrev[G729_MA_NP][G729_LPC_ORDER],
+                  float *freqCur, G729CngCommonState *cng);
+void g729QuaLsp(const float *lsp, float *lspQ, int32_t *ana,
+                float freqPrev[G729_MA_NP][G729_LPC_ORDER],
+                float *freqCur, G729CngCommonState *cng);
 
 /* Encoder core (g729_coder.c) */
 void g729PreProcessInit(G729CoderState *coder);
@@ -407,9 +496,9 @@ void g729PostProcess(float *signal, int32_t length, G729DecoderCoreState *core);
 void g729PostFilterInit(G729DecoderCoreState *core);
 G729_VFP void g729PostFilter(int32_t pitchDelay, const float *synthIn, const float *lpc, float *synthOut, int32_t *voicing, int32_t maxOrder, int32_t order, int32_t rate, G729DecoderCoreState *core, float gammaDen, float gammaNum, float gammaHarm);
 void g729InitPostFilterShort(G729DecoderCoreState *core);
-void g729PostFilterShort(const float *synthIn, const float *lpc, const int32_t *pitchDelays, G729DecoderCoreState *core);
+void g729PostFilterShort(float *synthIn, const float *lpc, const int32_t *pitchDelays, G729DecoderCoreState *core);
 void g729InitDecodLd8c(G729DecoderCoreState *core);
-void g729DecodLd8c(const int32_t *prm, int32_t voicing, float *synthBuf, float *azDec, int32_t *t0First, int32_t *bwdDominant, int32_t *mStat, int32_t *mRate, G729DecoderCoreState *core);
+void g729DecodLd8c(int32_t *prm, int32_t voicing, float *synthBuf, float *azDec, int32_t *t0First, int32_t *bwdDominant, int32_t *mStat, int32_t *mRate, G729DecoderCoreState *core);
 
 /* Encoder/decoder wrapper interfaces (external TUs called by g729_api.c) */
 int32_t g729EncGetWorkSize(void);

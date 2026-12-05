@@ -222,7 +222,7 @@ G729_VFP void g729UpdateExcErr(int32_t pitchLag, G729TamingState *state, float g
 
 	if (startOffset < 0) {
 		float tmp = 1.0f + gainPitch * state->excErr[0];
-		if (worst <= tmp)
+		if (worst < tmp)
 			worst = tmp;
 		tmp = 1.0f + gainPitch * tmp;
 		if (worst < tmp)
@@ -317,4 +317,138 @@ void g729VadInit(G729CoderState *coder)
 	coder->vad.hangoverCount = 0;
 	coder->vad.prevVadDecision = 1;
 	coder->vad.speechFlag = 0;
+}
+
+G729_VFP void g729PhDisp(const float *excIn, float *excOut, float *codeVec, G729CngCommonState *state,
+                         float gainCode, float gainPitch)
+{
+	float ltpExc[G729_SUBFRAME_LEN];
+	float origCode[G729_SUBFRAME_LEN];
+	int32_t pulsePos[G729_SUBFRAME_LEN];
+	int32_t numPulses = 0;
+
+	for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++) {
+		ltpExc[i] = excIn[i] - gainCode * codeVec[i];
+		origCode[i] = codeVec[i];
+		codeVec[i] = 0.0f;
+	}
+
+	for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++) {
+		if (origCode[i] != 0.0f)
+			pulsePos[numPulses++] = i;
+	}
+
+	int32_t dispMode;
+	if (gainPitch <= 0.6f)
+		dispMode = 0;
+	else if (gainPitch >= 0.9f)
+		dispMode = 2;
+	else
+		dispMode = 1;
+
+	for (int32_t i = 5; i > 0; i--)
+		state->pastPitchGain[i] = state->pastPitchGain[i - 1];
+	state->pastPitchGain[0] = gainPitch;
+
+	if (gainCode > 2.0f * state->pastCodeGain) {
+		state->onsetFlag = 2;
+	} else if (state->onsetFlag != 0) {
+		state->onsetFlag--;
+	}
+
+	int32_t lowPitchCount = 0;
+	for (int32_t i = 0; i < 6; i++) {
+		if (state->pastPitchGain[i] < 0.6f)
+			lowPitchCount++;
+	}
+	if (lowPitchCount > 2 && state->onsetFlag == 0)
+		dispMode = 0;
+
+	if (state->onsetFlag == 0) {
+		if (dispMode - state->bfiMode > 1)
+			dispMode--;
+	} else {
+		if (dispMode < 2)
+			dispMode++;
+	}
+
+	state->bfiMode = dispMode;
+	state->pastCodeGain = gainCode;
+
+	const float *impTable = NULL;
+	if (dispMode == 0)
+		impTable = g_g729PhImpLow;
+	else if (dispMode == 1)
+		impTable = g_g729PhImpMid;
+	else if (dispMode == 2)
+		impTable = g_g729PhImpHigh;
+
+	if (impTable != NULL) {
+		for (int32_t p = 0; p < numPulses; p++) {
+			int32_t pos = pulsePos[p];
+			float amp = origCode[pos];
+			for (int32_t k = pos; k < G729_SUBFRAME_LEN; k++)
+				codeVec[k] += impTable[k - pos] * amp;
+			for (int32_t k = 0; k < pos; k++)
+				codeVec[k] += impTable[G729_SUBFRAME_LEN - pos + k] * amp;
+		}
+	}
+
+	for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++)
+		excOut[i] = ltpExc[i] + codeVec[i] * gainCode;
+}
+
+void g729IntBwd(float *aBwd, const float *oldABwd, float *cStatBwd)
+{
+	float coeff = *cStatBwd - 0.1f;
+	if (coeff < 0.0f)
+		coeff = 0.0f;
+
+	float oneMinusCoeff = 1.0f - coeff;
+	float *aBwdSecond = &aBwd[G729_LPC_ORDER_BWD + 1];
+
+	for (int32_t i = 0; i <= G729_LPC_ORDER_BWD; i++)
+		aBwdSecond[i] = oneMinusCoeff * aBwdSecond[i] + coeff * oldABwd[i];
+
+	for (int32_t i = 0; i <= G729_LPC_ORDER_BWD; i++)
+		aBwd[i] = 0.5f * (oldABwd[i] + aBwdSecond[i]);
+
+	*cStatBwd = coeff;
+}
+
+G729_VFP float g729EnerDb(const float *synth, int32_t lWindow)
+{
+	float energy = 0.0f;
+	for (int32_t i = 0; i < lWindow; i++)
+		energy += synth[i] * synth[i];
+
+	float log2Energy = g729Log10f(energy) / g729Log10f(2.0f);
+	if (log2Energy < 4.0f)
+		return 0.005f;
+	if (energy > 2147483648.0f)
+		return 93.181396f;
+
+	int32_t exp = (int32_t)log2Energy;
+	int32_t masked = ((int32_t)energy) & (-1 << (exp - 4));
+	return 10.0f * g729Log10f((float)masked);
+}
+
+void g729AutocorrHybWindow(const float *synth, float *rBwd, float *rexp)
+{
+	float windowed[145];
+
+	for (int32_t n = 0; n < 145; n++)
+		windowed[n] = synth[n] * g_g729HybWindow[144 - n];
+
+	for (int32_t lag = 0; lag <= G729_LPC_ORDER_BWD; lag++) {
+		float sumRec = 0.0f;
+		for (int32_t j = 30; j < 110; j++)
+			sumRec += windowed[j] * windowed[j - lag];
+		rexp[lag] = 0.31640625f * rexp[lag] + sumRec;
+
+		float sumTail = 0.0f;
+		for (int32_t j = 110; j < 145; j++)
+			sumTail += windowed[j] * windowed[j - lag];
+		rBwd[lag] = rexp[lag] + sumTail;
+	}
 }
