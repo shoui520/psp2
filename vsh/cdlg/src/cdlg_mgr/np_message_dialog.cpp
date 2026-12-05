@@ -112,9 +112,8 @@ static inline bool showsListForDetail(const char *titleId)
 	       sceClibStrncmp("PCSG00039", titleId, NP_MESSAGE_DIALOG_TITLE_ID_SIZE) == 0;
 }
 
-static inline int lockWorkMemory(CommonDialogNpMessageParam **outWork, const char *name)
+static inline int lockWorkMemory(CommonDialogNpMessageParam *&work, const char *name)
 {
-	CommonDialogNpMessageParam *work;
 	int ret;
 
 	ret = LockDialog(COMMON_DIALOG_TYPE_NP_MESSAGE);
@@ -122,12 +121,12 @@ static inline int lockWorkMemory(CommonDialogNpMessageParam **outWork, const cha
 		return ret;
 	work = (CommonDialogNpMessageParam *)GetWorkMemory(COMMON_DIALOG_TYPE_NP_MESSAGE);
 	if (work == NULL) {
+		ret = NP_MESSAGE_DIALOG_ERROR_NO_WORK_MEMORY;
 		UnlockDialog(COMMON_DIALOG_TYPE_NP_MESSAGE);
-		return NP_MESSAGE_DIALOG_ERROR_NO_WORK_MEMORY;
+		return ret;
 	}
 	sceClibStrncpy(work->apiName, name, sizeof(work->apiName));
 	work->apiName[sizeof(work->apiName) - 1] = '\0';
-	*outWork = work;
 	return SCE_OK;
 }
 
@@ -149,8 +148,8 @@ static inline int unlockWorkMemory(CommonDialogNpMessageParam *work, const char 
    parameter) */
 int OnInit(void *arg)
 {
-	SceNpMessageDialogParam *param = (SceNpMessageDialogParam *)arg;
 	CommonDialogNpMessageParam *work = NULL;
+	SceNpMessageDialogParam *param = (SceNpMessageDialogParam *)arg;
 	bool infobarShown;
 	int unlockRet;
 	int ret;
@@ -265,7 +264,7 @@ int OnInit(void *arg)
 			break;
 		/* the work memory taken by hand: when the info bar cannot be set, Sony's
 		   returns with the dialog still locked */
-		ret = lockWorkMemory(&work, __FUNCTION__);
+		ret = lockWorkMemory(work, __FUNCTION__);
 		if (ret == SCE_OK) {
 			sceClibMemset(work, 0, __builtin_offsetof(CommonDialogNpMessageParam, apiName));
 			sceClibMemcpy_safe(&work->param, param, sizeof(work->param));

@@ -156,18 +156,18 @@ static inline const CommonDialogTableEntry *findDialog(int dialogType)
 }
 
 /* takes a free slot */
-static inline bool reserveSlot(CommonDialogSlot *slot)
+static inline int32_t reserveSlot(volatile int32_t *statePtr)
 {
 	int32_t state;
 
 	__builtin_dmb();
 	do {
-		state = __builtin_ldrex(&slot->state);
+		state = __builtin_ldrex(statePtr);
 		if (state != COMMON_DIALOG_SLOT_FREE)
 			break;
-	} while (__builtin_strex(COMMON_DIALOG_SLOT_RESERVED, &slot->state) != 0);
+	} while (__builtin_strex(COMMON_DIALOG_SLOT_RESERVED, statePtr) != 0);
 	__builtin_dmb();
-	return state == COMMON_DIALOG_SLOT_FREE;
+	return state;
 }
 
 /* frees the last slot, the dialog's */
@@ -185,8 +185,8 @@ static inline void releaseSlot(int dialogType)
 	if (block != -1)
 		CDLG_ASSERT_OK(sceKernelFreeMemBlock(block));
 	g_work.slot[idx].workMemoryBlock = -1;
-	g_work.slot[idx].pluginName[0] = '\0';
 	g_work.slot[idx].workMemory = NULL;
+	g_work.slot[idx].pluginName[0] = '\0';
 	g_work.slot[idx].paramReady = false;
 }
 
@@ -601,7 +601,7 @@ int InitImpl(int dialogType, bool withArg, void *param, void *arg)
 		return COMMON_DIALOG_ERROR_UNKNOWN_TYPE;
 	if (g_work.cdialogMode && SceSvcCtrl_8BEB8B7C() != 0)
 		return SCE_COMMON_DIALOG_ERROR_IME_IN_USE;
-	if (!reserveSlot(&g_work.slot[0])) {
+	if (reserveSlot(&g_work.slot[0].state) != COMMON_DIALOG_SLOT_FREE) {
 		SceSvcCtrl_077F8AF1();
 		return SCE_COMMON_DIALOG_ERROR_BUSY;
 	}
@@ -634,21 +634,46 @@ int InitImpl(int dialogType, bool withArg, void *param, void *arg)
 	return ret;
 }
 
+static inline void releaseNestedSlot(int dialogType, CommonDialogSlot *slots)
+{
+	SceUInt32 idx = g_work.lastSlot;
+	CommonDialogSlot *slot = &slots[idx];
+	SceUID block;
+
+	CDLG_ASSERT(g_work.slot[idx].dialogType == dialogType);
+	g_work.slot[idx].dialogType = 0;
+	slot->dialogStatus = SCE_COMMON_DIALOG_STATUS_NONE;
+	slot->userData = 0;
+	slot->state = COMMON_DIALOG_SLOT_FREE;
+	block = slot->workMemoryBlock;
+	if (block != -1)
+		CDLG_ASSERT_OK(sceKernelFreeMemBlock(block));
+	slot->workMemoryBlock = -1;
+	slot->pluginName[0] = '\0';
+	slot->workMemory = NULL;
+	slot->paramReady = false;
+	g_work.lastSlot--;
+}
+
 /* a dialog opened on a running one, on the worker thread: the next slot */
 int NestInitImpl(int dialogType, void *param, void *arg)
 {
 	const CommonDialogTableEntry *entry;
+	CommonDialogSlot *slots;
+	SceUInt32 idx;
 	int ret;
 
 	if (g_work.slot[0].state != COMMON_DIALOG_SLOT_RUNNING)
 		return COMMON_DIALOG_ERROR_NEST_NOT_RUNNING;
 	/* Sony's test compares the slot with the error code, not with the slots */
-	if (g_work.lastSlot >= (SceUInt32)COMMON_DIALOG_ERROR_NEST_TOO_DEEP)
+	idx = g_work.lastSlot;
+	if (idx >= (SceUInt32)COMMON_DIALOG_ERROR_NEST_TOO_DEEP)
 		return COMMON_DIALOG_ERROR_NEST_TOO_DEEP;
 	entry = findDialog(dialogType);
 	if (entry == NULL)
 		return COMMON_DIALOG_ERROR_UNKNOWN_TYPE;
-	if (!reserveSlot(&g_work.slot[g_work.lastSlot + 1]))
+	slots = g_work.slot;
+	if (reserveSlot(&slots[idx + 1].state) != COMMON_DIALOG_SLOT_FREE)
 		return SCE_COMMON_DIALOG_ERROR_BUSY;
 
 	g_work.lastSlot++;
@@ -659,13 +684,11 @@ int NestInitImpl(int dialogType, void *param, void *arg)
 		ret = entry->onInit(param);
 	if (ret == SCE_OK) {
 		if (((CommonDialogLoadFunc)g_work.loadFunc)(dialogType) != SCE_OK) {
-			releaseSlot(dialogType);
-			g_work.lastSlot--;
+			releaseNestedSlot(dialogType, slots);
 			return SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
 		}
 	} else {
-		releaseSlot(dialogType);
-		g_work.lastSlot--;
+		releaseNestedSlot(dialogType, slots);
 	}
 	return ret;
 }
@@ -729,10 +752,10 @@ int TermImpl(int dialogType)
 		printBudget("[SceCommonDialog] Term() completed, type %u", dialogType);
 		if (sceKernelIsCDialogAvailable() && sceKernelCDialogSetLeaseLimit(1) != SCE_OK)
 			return COMMON_DIALOG_ERROR_NO_BUDGET;
-	} else {
-		releaseSlot(dialogType);
-		g_work.lastSlot--;
+		return SCE_OK;
 	}
+	releaseSlot(dialogType);
+	g_work.lastSlot--;
 	return SCE_OK;
 }
 

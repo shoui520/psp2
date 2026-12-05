@@ -89,7 +89,11 @@ static inline int convertResult(int ret)
 {
 	if (ret == (int)SCE_IME_DIALOG_ERROR_PARAM)
 		return ret;
-	return toCommonDialogResult(ret);
+	if (isCommonDialogError(ret))
+		return ret;
+	if (ret < 0)
+		return SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
+	return ret;
 }
 
 /* sceKernelGetSystemSwVersion output with its 64-bit version word */
@@ -224,10 +228,12 @@ static inline void copyText(SceWChar16 *dst, const SceWChar16 *src, int max)
 
 	for (n = 0; src[n] != 0 && n < max; n++)
 		dst[n] = src[n];
-	if (n < max)
+	if (n < max) {
 		dst[n] = 0;
-	else
-		dst[n - 1] = 0;
+	} else {
+		n--;
+		dst[n] = 0;
+	}
 }
 
 /* the caller's parameter into the work memory, with copies of its title and its text */
@@ -244,9 +250,8 @@ int copyParam(CommonDialogImeParam *work, const SceImeDialogParam *param)
 	return SCE_OK;
 }
 
-static inline int lockWorkMemory(CommonDialogImeParam **outWork, const char *name)
+static inline int lockWorkMemory(CommonDialogImeParam *&work, const char *name)
 {
-	CommonDialogImeParam *work;
 	int ret;
 
 	ret = LockDialog(COMMON_DIALOG_TYPE_IME);
@@ -254,12 +259,12 @@ static inline int lockWorkMemory(CommonDialogImeParam **outWork, const char *nam
 		return ret;
 	work = (CommonDialogImeParam *)GetWorkMemory(COMMON_DIALOG_TYPE_IME);
 	if (work == NULL) {
+		ret = SAVEDATA_DIALOG_ERROR_NO_WORK_MEMORY;
 		UnlockDialog(COMMON_DIALOG_TYPE_IME);
-		return SAVEDATA_DIALOG_ERROR_NO_WORK_MEMORY;
+		return ret;
 	}
 	sceClibStrncpy(work->apiName, name, sizeof(work->apiName));
 	work->apiName[sizeof(work->apiName) - 1] = '\0';
-	*outWork = work;
 	return SCE_OK;
 }
 
@@ -276,12 +281,10 @@ static inline int unlockWorkMemory(CommonDialogImeParam *work, const char *name)
 	return SCE_OK;
 }
 
-static inline bool isDialogModeSupported(const SceImeDialogParam *param)
+static inline bool isDialogModeSupported(SceUInt32 sdkVersion)
 {
 	ImeSystemSwVersion version;
-	SceUInt32 sdkVersion;
 
-	sdkVersion = param->sdkVersion;
 	version.size = sizeof(version);
 	if (sceKernelGetSystemSwVersion((SceKernelSystemSwVersion *)&version) < 0)
 		return false;
@@ -293,10 +296,10 @@ static inline bool isDialogModeSupported(const SceImeDialogParam *param)
 /* Init and Init2: the parameter checked, then into the work memory */
 static inline int init(const SceImeDialogParam *param, bool internal, const char *name)
 {
+	int ret;
 	CommonDialogImeParam *work;
 	bool infobarShown;
 	int unlockRet;
-	int ret;
 
 	work = NULL;
 	if (param == NULL) {
@@ -309,11 +312,11 @@ static inline int init(const SceImeDialogParam *param, bool internal, const char
 		if (ret == SCE_OK) {
 			ret = AllocateWorkMemory(COMMON_DIALOG_TYPE_IME, sizeof(CommonDialogImeParam));
 			if (ret == SCE_OK) {
-				ret = lockWorkMemory(&work, name);
+				ret = lockWorkMemory(work, name);
 				if (ret == SCE_OK) {
 					ret = copyParam(work, param);
 					if (ret == SCE_OK) {
-						if (isDialogModeSupported(param))
+						if (isDialogModeSupported(param->sdkVersion))
 							work->hasButton = true;
 						else
 							work->hasButton = false;

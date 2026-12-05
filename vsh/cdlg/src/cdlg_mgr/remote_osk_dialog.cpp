@@ -71,11 +71,13 @@ int setParam(CommonDialogRemoteOskParam *work, const RemoteOskDialogParam *param
 	if (title == NULL)
 		title = s_emptyTitle;
 	for (n = 0; title[n] != 0 && n < REMOTE_OSK_DIALOG_TITLE_LENGTH; n++)
-		work->title[n] = title[n];
-	if (n < REMOTE_OSK_DIALOG_TITLE_LENGTH)
+		dst[n] = title[n];
+	if (n < REMOTE_OSK_DIALOG_TITLE_LENGTH) {
 		work->title[n] = 0;
-	else
-		work->title[n - 1] = 0;
+	} else {
+		n--;
+		work->title[n] = 0;
+	}
 	work->param.title = dst;
 	return SCE_OK;
 }
@@ -94,6 +96,7 @@ int convertResult(int ret)
 	case SCE_COMMON_DIALOG_ERROR_NOT_SUPPORTED:
 		return ret;
 	case SCE_COMMON_DIALOG_ERROR_NOT_FINISHED:
+		return ret;
 	case SCE_COMMON_DIALOG_ERROR_NOT_IN_USE:
 		return ret;
 	case SCE_COMMON_DIALOG_ERROR_INVALID_INFOBAR_PARAM:

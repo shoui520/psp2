@@ -76,6 +76,7 @@ int convertResult(int ret)
 	case SCE_COMMON_DIALOG_ERROR_NOT_SUPPORTED:
 		return ret;
 	case SCE_COMMON_DIALOG_ERROR_NOT_FINISHED:
+		return ret;
 	case SCE_COMMON_DIALOG_ERROR_NOT_IN_USE:
 		return ret;
 	case SCE_COMMON_DIALOG_ERROR_INVALID_INFOBAR_PARAM:
