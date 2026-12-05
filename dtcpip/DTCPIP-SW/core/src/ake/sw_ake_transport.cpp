@@ -19,6 +19,35 @@ SwAkeSessionEntryThunk::SwAkeSessionEntryThunk()
 {
 }
 
+struct SwPtrListSessionThunk {
+	SwPtrList<SwAkeSessionEntry> list;
+	SwPtrListSessionThunk();
+};
+
+SwPtrListSessionThunk::SwPtrListSessionThunk()
+{
+}
+
+struct SwPtrListSessionArgThunk {
+	SwPtrList<SwAkeSessionEntry> list;
+	explicit SwPtrListSessionArgThunk(void *parent);
+};
+
+SwPtrListSessionArgThunk::SwPtrListSessionArgThunk(void *parent)
+{
+	(void)parent;
+}
+
+struct SwPtrListSessionArg2Thunk {
+	SwPtrList<SwAkeSessionEntry> list;
+	explicit SwPtrListSessionArg2Thunk(void *parent);
+};
+
+SwPtrListSessionArg2Thunk::SwPtrListSessionArg2Thunk(void *parent)
+{
+	(void)parent;
+}
+
 extern "C" void swAkeSessionEntryDelete(SwAkeSessionEntry *entry)
 {
 	entry->~SwAkeSessionEntry();

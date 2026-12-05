@@ -57,6 +57,26 @@ SwPtrListChunkThunk::SwPtrListChunkThunk()
 {
 }
 
+struct SwPtrListChunkArgThunk {
+	SwPtrList<SdiBufferChunk> list;
+	explicit SwPtrListChunkArgThunk(void *parent);
+};
+
+SwPtrListChunkArgThunk::SwPtrListChunkArgThunk(void *parent)
+{
+	(void)parent;
+}
+
+struct SwPtrListChunkArg2Thunk {
+	SwPtrList<SdiBufferChunk> list;
+	explicit SwPtrListChunkArg2Thunk(void *parent);
+};
+
+SwPtrListChunkArg2Thunk::SwPtrListChunkArg2Thunk(void *parent)
+{
+	(void)parent;
+}
+
 /* ---- SdiBuffer ---- */
 
 SdiBuffer::SdiBuffer(void *extMem, uint32_t capacity, const SwString &label)
