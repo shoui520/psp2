@@ -72,6 +72,7 @@ public:
 
 	virtual int serialize(uint8_t **outBuf, uint32_t *outLen);
 	virtual int build();
+
 	virtual int parse(const uint8_t *buf, uint32_t len);
 	virtual int getFrameHeader(void *out4) const;
 	virtual uint16_t payloadLength() const { return m_payloadLen; }
@@ -115,6 +116,27 @@ public:
 	virtual int build();
 	virtual int parse(const uint8_t *buf, uint32_t len);
 	virtual int getAkeHeader(void *out7) const;
+
+	/* per-TU out-of-line copies of build() */
+	static int buildCopy01(SwAkePacket *packet);
+	static int buildCopy02(SwAkePacket *packet);
+	static int buildCopy03(SwAkePacket *packet);
+	static int buildCopy04(SwAkePacket *packet);
+	static int buildCopy05(SwAkePacket *packet);
+	static int buildCopy06(SwAkePacket *packet);
+	static int buildCopy07(SwAkePacket *packet);
+	static int buildCopy08(SwAkePacket *packet);
+	static int buildCopy09(SwAkePacket *packet);
+	static int buildCopy10(SwAkePacket *packet);
+	static int buildCopy11(SwAkePacket *packet);
+	static int buildCopy12(SwAkePacket *packet);
+	static int buildCopy13(SwAkePacket *packet);
+	static int buildCopy14(SwAkePacket *packet);
+	static int buildCopy15(SwAkePacket *packet);
+	static int buildCopy16(SwAkePacket *packet);
+	static int buildCopy17(SwAkePacket *packet);
+	static int buildCopy18(SwAkePacket *packet);
+	static int buildCopy19(SwAkePacket *packet);
 
 	uint64_t typeMask() const { return m_typeMask; }
 	uint8_t versionHi() const { return m_versionHi; }

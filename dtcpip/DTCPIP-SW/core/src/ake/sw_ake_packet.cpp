@@ -223,6 +223,140 @@ int SwAkePacket::build()
 	return 0;
 }
 
+int SwAkePacket::buildCopy01(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy02(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy03(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy04(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy05(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy06(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy07(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy08(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy09(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy10(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy11(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy12(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy13(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy14(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy15(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy16(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy17(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy18(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+int SwAkePacket::buildCopy19(SwAkePacket *packet)
+{
+	int err = packet->buildFrameHeader();
+	if (err == 0)
+		err = packet->buildAkeHeader();
+	return err;
+}
+
 int SwAkePacket::parse(const uint8_t *buf, uint32_t len)
 {
 	if (!buf || len < 11)
