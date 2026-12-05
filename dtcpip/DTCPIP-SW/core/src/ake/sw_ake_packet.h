@@ -84,7 +84,6 @@ public:
 
 	const uint8_t *wireData() const { return m_wireBuf; }
 	bool hasHdr4() const;
-	uint32_t wireLength() const { return m_wireLen; }
 
 protected:
 	int buildFrameHeader();
@@ -93,20 +92,18 @@ protected:
 	{
 		delete[] m_wireBuf;
 		m_wireBuf = NULL;
-		m_wireLen = 0;
 	}
 
 	uint32_t m_frameKind;		/* +0x04 */
-	uint16_t m_payloadLen;		/* +0x08 */
-	uint8_t m_frameType;		/* +0x0A */
-	uint8_t m_akeProcedure;		/* +0x0B */
-	uint8_t m_statusCode;		/* +0x0C */
-	uint8_t : 8;	/* +0x0D */
+	uint8_t m_frameType;		/* +0x08 */
+	uint8_t : 8;	/* +0x09 */
+	uint16_t m_payloadLen;		/* +0x0A */
+	uint8_t m_akeProcedure;		/* +0x0C */
+	uint8_t m_statusCode;		/* +0x0D */
 	uint8_t : 8;	/* +0x0E */
 	uint8_t : 8;	/* +0x0F */
 	uint8_t *m_hdr4;		/* +0x10 */
 	uint8_t *m_wireBuf;		/* +0x14 */
-	uint32_t m_wireLen;		/* +0x18 */
 };
 
 /* ---- SwAkePacket (7-byte AKE command/response header + optional payload) ---- */
@@ -122,6 +119,7 @@ public:
 	virtual int build();
 	virtual int parse(const uint8_t *buf, uint32_t len);
 	virtual int getAkeHeader(void *out7) const;
+	int getAkeHeader(void *out7, uint32_t *offset) const;
 
 	/* per-TU out-of-line copies of build() */
 	static int buildCopy01(SwAkePacket *packet);

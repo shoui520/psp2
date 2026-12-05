@@ -10,9 +10,9 @@
 
 SwAkeFrameBase::SwAkeFrameBase(uint32_t frameKind, uint16_t payloadLen, uint8_t frameType,
 			       uint8_t akeProcedure, uint8_t statusCode)
-	: m_frameKind(frameKind), m_payloadLen(payloadLen), m_frameType(frameType),
+	: m_frameKind(frameKind), m_frameType(frameType), m_payloadLen(payloadLen),
 	  m_akeProcedure(akeProcedure), m_statusCode(statusCode),
-	  m_hdr4(NULL), m_wireBuf(NULL), m_wireLen(0)
+	  m_hdr4(NULL), m_wireBuf(NULL)
 {
 }
 
@@ -80,7 +80,6 @@ int SwAkeFrameBase::build()
 	if (!m_wireBuf)
 		return 2;
 	memcpy(m_wireBuf, m_hdr4, 4);
-	m_wireLen = 4;
 	return 0;
 }
 
@@ -99,7 +98,7 @@ int SwAkeFrameBase::serialize(uint8_t **outBuf, uint32_t *outLen)
 			return err;
 	}
 	*outBuf = m_wireBuf;
-	*outLen = m_wireLen;
+	*outLen = 11u + ((SwAkePacket *)this)->payloadSize();
 	return 0;
 }
 
@@ -183,6 +182,17 @@ int SwAkePacket::getAkeHeader(void *out7) const
 	return 0;
 }
 
+int SwAkePacket::getAkeHeader(void *out7, uint32_t *offset) const
+{
+	if (!out7)
+		return 5;
+	if (!m_akeHdr7)
+		return 4;
+	memcpy(out7, m_akeHdr7, 7);
+	*offset += 7;
+	return 0;
+}
+
 int SwAkePacket::setPayload(const void *data, uint32_t len)
 {
 	delete[] m_payload;
@@ -218,7 +228,6 @@ int SwAkePacket::build()
 	memcpy(m_wireBuf + 4, m_akeHdr7, 7);
 	if (m_payload && m_payloadSize > 0)
 		memcpy(m_wireBuf + 11, m_payload, m_payloadSize);
-	m_wireLen = total;
 	return 0;
 }
 
@@ -730,5 +739,20 @@ extern "C" int swCopyAkeHeaders(SwAkeFrameBase *self, unsigned char *out,
 		memcpy(out + *offset, view->data, view->length);
 		*offset += view->length;
 	}
+	return err;
+}
+
+/* serialize the frame header followed by the AKE header */
+extern "C" int swSerializeHeadersCopy(SwAkePacket *self, unsigned char *out,
+				      unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
 	return err;
 }
