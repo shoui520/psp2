@@ -1008,21 +1008,11 @@ int sceDsiStartDisplay(unsigned head, unsigned start)
 	return 0;
 }
 
-int sceDsiStopDisplay(unsigned head)
+/* our name: blanks the panel and stops the lanes */
+static void DsiStopDisplaySequence(unsigned head, DsiContext *ctx)
 {
-	DsiContext *ctx;
-	volatile SceDsiRegisters *regs;
-	uint32_t intr;
+	volatile SceDsiRegisters *regs = s_dsi[head].registers;
 
-	if (head > 1)
-		return DSI_ERROR_HEAD;
-	ctx = &s_dsi[head];
-	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
-	if (!ctx->enabled) {
-		sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, intr);
-		return 0;
-	}
-	regs = s_dsi[head].registers;
 	regs->dsiReset = SCE_DSI_RESET_BEFORE_BLANK;
 	(void)regs->dsiReset;
 	LowioDmb();
@@ -1049,6 +1039,22 @@ int sceDsiStopDisplay(unsigned head)
 	regs->control = 0;
 	(void)regs->control;
 	LowioDmb();
+}
+
+int sceDsiStopDisplay(unsigned head)
+{
+	DsiContext *ctx;
+	uint32_t intr;
+
+	if (head > 1)
+		return DSI_ERROR_HEAD;
+	ctx = &s_dsi[head];
+	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
+	if (!ctx->enabled) {
+		sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, intr);
+		return 0;
+	}
+	DsiStopDisplaySequence(head, ctx);
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, intr);
 	return 0;
 }
