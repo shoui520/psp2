@@ -473,6 +473,26 @@ extern "C" unsigned int swCStrLessCopy(const char *other, const SwString *self)
 	return (unsigned int)strcmp(other, SwMwUriTextGet(self)) >> 31;
 }
 
+extern "C" unsigned int swStringGreaterCopy(const SwString *self, const char *other)
+{
+	int cmp;
+
+	if (!self->hasBuf() || other == NULL)
+		return 0;
+	cmp = strcmp(SwMwUriTextGet(self), other);
+	return (unsigned int)((cmp >> 31) - cmp) >> 31;
+}
+
+extern "C" unsigned int swCStrGreaterCopy(const char *other, const SwString *self)
+{
+	int cmp;
+
+	if (other == NULL || !self->hasBuf())
+		return 0;
+	cmp = strcmp(other, SwMwUriTextGet(self));
+	return (unsigned int)((cmp >> 31) - cmp) >> 31;
+}
+
 extern "C" int SwMwUriSet(void *uri, const void *text, unsigned short port)
 {
 	return reinterpret_cast<SwNetAddress *>(uri)->set(

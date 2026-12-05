@@ -1448,3 +1448,19 @@ void swAesRingAdvance64Copy(void *self)
 	ring->word98 += n;
 	ring->word88 = n;
 }
+
+/* +0xa0 pointer gate forwarding to the byte gate */
+struct SwPtr160View {
+	unsigned char gap[0xa0];
+	void *pointer;
+};
+
+int swByte160GateCopy(void *self)
+{
+	struct SwPtr160View *view = (struct SwPtr160View *)self;
+	unsigned char result = 0;
+
+	if (view->pointer != 0)
+		return swByte18GateCopy(view->pointer);
+	return result;
+}
