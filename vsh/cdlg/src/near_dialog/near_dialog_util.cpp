@@ -157,22 +157,30 @@ int NearDialogCheckSdkVersion(SceUInt32 sdkVersion)
  * The format with %1..%9, %(10) and %(11) replaced by the arguments, %% by %, and a letter by
  * what g_nearDialogFormatLetter gives for it; a % at the end stops it.
  */
-wstring NearDialogFormat(const wchar_t *format, const wchar_t *arg1, const wchar_t *arg2,
-			const wchar_t *arg3, const wchar_t *arg4, const wchar_t *arg5,
-			const wchar_t *arg6, const wchar_t *arg7, const wchar_t *arg8,
-			const wchar_t *arg9, const wchar_t *arg10, const wchar_t *arg11)
+wstring NearDialogFormat(const wchar_t *format, const wchar_t *valA, const wchar_t *valB,
+			const wchar_t *valC, const wchar_t *valD, const wchar_t *valE,
+			const wchar_t *valF, const wchar_t *valG, const wchar_t *valH,
+			const wchar_t *valI, const wchar_t *valJ, const wchar_t *valK)
 {
-	const wchar_t *args[11] = { arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10,
-				    arg11 };
+	const wchar_t *args[11] = { valA, valB, valC, valD, valE, valF, valG, valH, valI, valJ,
+				    valK };
 	wstring out;
 	const wchar_t *p = format;
 	const wchar_t *percent;
 	const wchar_t *arg;
 	int count = 0;
 
-	while ((percent = sce_paf_wcschr(p, L'%')) != NULL) {
+	for (count = 0;; count++) {
 		wchar_t c;
 
+		percent = sce_paf_wcschr(p, L'%');
+		if (percent == NULL) {
+			if (count == 0)
+				out.assign(format);
+			else
+				out.append(p, sce_paf_wcslen(p));
+			break;
+		}
 		out.append(p, percent - p);
 		c = percent[1];
 		if (c == L'%') {
@@ -191,19 +199,13 @@ wstring NearDialogFormat(const wchar_t *format, const wchar_t *arg1, const wchar
 				arg = args[percent[3] - L'0' + 9];
 				out.append(arg, sce_paf_wcslen(arg));
 				p = percent + 5;
-				count++;
 				continue;
 			}
 		} else if (c == L'\0') {
-			return out;
+			break;
 		}
 		p = percent + 2;
-		count++;
 	}
-	if (count != 0)
-		out.append(p, sce_paf_wcslen(p));
-	else
-		out.assign(format);
 	return out;
 }
 

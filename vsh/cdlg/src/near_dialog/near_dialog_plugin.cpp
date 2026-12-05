@@ -37,20 +37,23 @@ using namespace paf;
  */
 class NearDialogPluginApiScope {
 public:
-	NearDialogPluginApiScope(const char *name, int &ret) : m_name(name), m_work(NULL)
+	NearDialogPluginApiScope(const char *name) : m_name(name)
 	{
-		ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_NEAR);
-		if (ret != SCE_OK)
+		int ret = SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_NEAR);
+		if (ret != SCE_OK) {
+			m_ret = ret;
+			m_work = NULL;
 			return;
+		}
 		m_work = (CommonDialogNearParam *)SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_NEAR);
 		if (m_work == NULL) {
-			ret = NEAR_DIALOG_PLUGIN_ERROR_NO_WORK_MEMORY;
+			m_ret = NEAR_DIALOG_PLUGIN_ERROR_NO_WORK_MEMORY;
 			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_NEAR);
 			return;
 		}
 		sce_paf_strncpy(m_work->apiName, name, sizeof(m_work->apiName));
 		m_work->apiName[sizeof(m_work->apiName) - 1] = '\0';
-		ret = SCE_OK;
+		m_ret = SCE_OK;
 	}
 
 	~NearDialogPluginApiScope()
@@ -68,9 +71,15 @@ public:
 		return m_work;
 	}
 
+	int result(void) const
+	{
+		return m_ret;
+	}
+
 private:
 	const char *m_name;
 	CommonDialogNearParam *m_work;
+	int m_ret;
 };
 
 /* what the dialog passes its callback as its user data */
@@ -137,12 +146,14 @@ static __attribute__((noinline)) void nearDialogInit(SceSize argSize, const void
 		if (*init != NULL)
 			(*init)();
 	}
+	Module *module = *(Module *const *)argp;
+
 	s_moduleInterface.init_func = nearDialogPluginInit;
 	s_moduleInterface.start_func = nearDialogPluginStart;
 	s_moduleInterface.stop_func = nearDialogPluginStop;
 	s_moduleInterface.exit_func = nearDialogPluginExit;
 	s_moduleInterface.set_param_func = nearDialogPluginSetParam;
-	(*(Module *const *)argp)->SetInterface(0, &s_moduleInterface);
+	module->SetInterface(0, &s_moduleInterface);
 }
 
 static __attribute__((noinline)) void nearDialogTerm(void)
@@ -195,200 +206,206 @@ static void SetResult(CommonDialogNearParam *work, SceInt32 ret)
  */
 static void OnUpdate(void *userdata)
 {
-	int ret;
-	NearDialogPluginApiScope scope(__FUNCTION__, ret);
+	NearDialogPluginApiScope scope(__FUNCTION__);
+	int ret = scope.result();
 	CommonDialogNearParam *work = scope.work();
 	SceUInt32 flags;
 	SceInt32 step;
 
-	if (ret != SCE_OK)
-		goto out;
-	s_checkinLib->Update();
-	flags = work->flags;
-	if (flags & NEAR_DIALOG_FLAG_INIT) {
-		work->flags = flags & ~NEAR_DIALOG_FLAG_INIT;
-		ret = NearDialogCheckSdkVersion(work->param.sdkVersion);
-		if (ret != SCE_OK)
-			goto out;
-		ret = NearDialogNextState(work, 0);
-		if (ret != SCE_OK)
-			goto out;
-		flags = work->flags;
-	}
-	if (flags & NEAR_DIALOG_FLAG_OPEN) {
-		work->flags = flags & ~NEAR_DIALOG_FLAG_OPEN;
-		ret = NearDialog::Create(&work->msgParam, NearDialogCallback, NEAR_DIALOG_USERDATA);
-		if (ret != SCE_OK)
-			goto out;
-		flags = work->flags;
-	}
-	if (flags & NEAR_DIALOG_FLAG_CANCEL_CHECKIN) {
-		if (work->cancelling) {
-			ret = s_checkinLib->GetCheckinStatus(&work->checkinStatus);
-			if (ret != SCE_OK) {
-				ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
-				goto error;
+	if (ret == SCE_OK) {
+		do {
+			s_checkinLib->Update();
+			flags = work->flags;
+			if (flags & NEAR_DIALOG_FLAG_INIT) {
+				work->flags = flags & ~NEAR_DIALOG_FLAG_INIT;
+				ret = NearDialogCheckSdkVersion(work->param.sdkVersion);
+				if (ret != SCE_OK)
+					break;
+				ret = NearDialogNextState(work, 0);
+				if (ret != SCE_OK)
+					break;
+				flags = work->flags;
 			}
-			if (work->checkinStatus.finished) {
-				work->cancelling = false;
-				work->jobState = NEAR_DIALOG_JOB_NONE;
-				work->flags &= ~NEAR_DIALOG_FLAG_CANCEL_CHECKIN;
-				work->closeRequest = NEAR_DIALOG_CLOSE_REQUESTED;
+			if (flags & NEAR_DIALOG_FLAG_OPEN) {
+				work->flags = flags & ~NEAR_DIALOG_FLAG_OPEN;
+				ret = NearDialog::Create(&work->msgParam, NearDialogCallback,
+							 NEAR_DIALOG_USERDATA);
+				if (ret != SCE_OK)
+					break;
+				flags = work->flags;
 			}
-		} else {
-			work->cancelling = true;
-			if (work->jobState == NEAR_DIALOG_JOB_STARTED) {
-				work->flags = flags & ~NEAR_DIALOG_FLAG_CANCEL_CHECKIN;
-			} else {
-				ret = s_checkinLib->Cancel();
-				if (ret != SCE_OK) {
-					ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
-					goto error;
+			if (flags & NEAR_DIALOG_FLAG_CANCEL_CHECKIN) {
+				if (work->cancelling) {
+					ret = s_checkinLib->GetCheckinStatus(&work->checkinStatus);
+					if (ret != SCE_OK) {
+						ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
+						break;
+					}
+					if (work->checkinStatus.finished) {
+						work->cancelling = false;
+						work->jobState = NEAR_DIALOG_JOB_NONE;
+						work->flags &= ~NEAR_DIALOG_FLAG_CANCEL_CHECKIN;
+						work->closeRequest = NEAR_DIALOG_CLOSE_REQUESTED;
+					}
+				} else {
+					work->cancelling = true;
+					if (work->jobState != NEAR_DIALOG_JOB_STARTED) {
+						ret = s_checkinLib->Cancel();
+						if (ret != SCE_OK) {
+							ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
+							break;
+						}
+					} else {
+						work->flags = flags & ~NEAR_DIALOG_FLAG_CANCEL_CHECKIN;
+					}
 				}
 			}
-		}
-	}
-	if (work->flags & NEAR_DIALOG_FLAG_CHECKIN_STATUS) {
-		if (work->jobState == NEAR_DIALOG_JOB_RUNNING) {
-			ret = s_checkinLib->GetCheckinStatus(&work->checkinStatus);
-			if (ret != SCE_OK) {
-				ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
-				goto error;
-			}
-			if (work->checkinStatus.finished)
-				work->jobState = NEAR_DIALOG_JOB_NONE;
-		}
-		step = NearDialogGetStepResult(work, work->state);
-		if (step != NEAR_DIALOG_STEP_PENDING) {
-			work->stepResult = step;
-			ret = NearDialogNextState(work, 0);
-			if (ret != SCE_OK)
-				goto out;
-		}
-	}
-	flags = work->flags;
-	if (flags & NEAR_DIALOG_FLAG_START_CHECKIN) {
-		work->flags = flags & ~NEAR_DIALOG_FLAG_START_CHECKIN;
-		if (work->retry)
-			step = s_checkinLib->StartCheckinRetry(StartCheckinCallback, NULL);
-		else
-			step = s_checkinLib->StartCheckin(StartCheckinCallback, NULL);
-		work->retry = false;
-		if (step != SCE_OK) {
-			ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
-			goto error;
-		}
-		ret = NearDialogNextState(work, 0);
-		if (ret != SCE_OK)
-			goto out;
-		flags = work->flags;
-		work->jobState = NEAR_DIALOG_JOB_STARTED;
-	}
-	if (flags & NEAR_DIALOG_FLAG_CANCEL_DOWNLOAD) {
-		if (work->cancelling) {
-			ret = s_checkinLib->GetItemDownloadStatus(&work->downloadStatus);
-			if (ret != SCE_OK || work->downloadStatus.finished) {
-				work->cancelling = false;
-				work->jobState = NEAR_DIALOG_JOB_NONE;
-				work->flags &= ~NEAR_DIALOG_FLAG_CANCEL_DOWNLOAD;
-				SetResult(work, SCE_NEAR_DIALOG_RESULT_DOWNLOAD_CANCELED);
-			}
-		} else {
-			work->cancelling = true;
-			if (work->jobState == NEAR_DIALOG_JOB_STARTED) {
-				work->flags = flags & ~NEAR_DIALOG_FLAG_CANCEL_DOWNLOAD;
-			} else {
-				ret = s_checkinLib->Cancel();
-				if (ret != SCE_OK) {
-					ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
-					goto error;
+			if (work->flags & NEAR_DIALOG_FLAG_CHECKIN_STATUS) {
+				if (work->jobState == NEAR_DIALOG_JOB_RUNNING) {
+					ret = s_checkinLib->GetCheckinStatus(&work->checkinStatus);
+					if (ret != SCE_OK) {
+						ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
+						break;
+					}
+					if (work->checkinStatus.finished)
+						work->jobState = NEAR_DIALOG_JOB_NONE;
+				}
+				step = NearDialogGetStepResult(work, work->state);
+				if (step != NEAR_DIALOG_STEP_PENDING) {
+					work->stepResult = step;
+					ret = NearDialogNextState(work, 0);
+					if (ret != SCE_OK)
+						break;
 				}
 			}
-		}
-	}
-	flags = work->flags;
-	if (flags & NEAR_DIALOG_FLAG_DOWNLOAD_STATUS) {
-		ret = s_checkinLib->GetItemDownloadStatus(&work->downloadStatus);
-		if (ret != SCE_OK) {
-			ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
-			goto error;
-		}
-		flags = work->flags;
-		if (work->downloadStatus.finished) {
-			flags &= ~NEAR_DIALOG_FLAG_DOWNLOAD_STATUS;
-			work->flags = flags;
-			if (work->downloadStatus.errorCode != SCE_OK)
-				work->closeRequest = NEAR_DIALOG_CLOSE_REQUESTED;
-			work->downloadResult = work->downloadStatus.errorCode;
-			work->jobState = NEAR_DIALOG_JOB_NONE;
-		}
-		if (work->downloadStatus.rate > work->progressRate) {
-			flags |= NEAR_DIALOG_FLAG_PROGRESS;
-			work->progressRate = work->downloadStatus.rate;
-			work->flags = flags;
-		}
-	}
-	if (flags & NEAR_DIALOG_FLAG_START_DOWNLOAD) {
-		work->flags = flags & ~NEAR_DIALOG_FLAG_START_DOWNLOAD;
-		{
-			string giftDiscoveringId(work->giftDiscoveringId);
+			flags = work->flags;
+			if (flags & NEAR_DIALOG_FLAG_START_CHECKIN) {
+				work->flags = flags & ~NEAR_DIALOG_FLAG_START_CHECKIN;
+				if (!work->retry)
+					step = s_checkinLib->StartCheckin(StartCheckinCallback,
+									  NULL);
+				else
+					step = s_checkinLib->StartCheckinRetry(StartCheckinCallback,
+									       NULL);
+				work->retry = false;
+				if (step != SCE_OK) {
+					ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
+					break;
+				}
+				ret = NearDialogNextState(work, 0);
+				if (ret != SCE_OK)
+					break;
+				flags = work->flags;
+				work->jobState = NEAR_DIALOG_JOB_STARTED;
+			}
+			if (flags & NEAR_DIALOG_FLAG_CANCEL_DOWNLOAD) {
+				if (work->cancelling) {
+					ret = s_checkinLib->GetItemDownloadStatus(
+						&work->downloadStatus);
+					if (ret != SCE_OK || work->downloadStatus.finished) {
+						work->cancelling = false;
+						work->jobState = NEAR_DIALOG_JOB_NONE;
+						work->flags &= ~NEAR_DIALOG_FLAG_CANCEL_DOWNLOAD;
+						SetResult(work,
+							  SCE_NEAR_DIALOG_RESULT_DOWNLOAD_CANCELED);
+					}
+				} else {
+					work->cancelling = true;
+					if (work->jobState != NEAR_DIALOG_JOB_STARTED) {
+						ret = s_checkinLib->Cancel();
+						if (ret != SCE_OK) {
+							ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
+							break;
+						}
+					} else {
+						work->flags = flags &
+							      ~NEAR_DIALOG_FLAG_CANCEL_DOWNLOAD;
+					}
+				}
+			}
+			if (work->flags & NEAR_DIALOG_FLAG_DOWNLOAD_STATUS) {
+				ret = s_checkinLib->GetItemDownloadStatus(&work->downloadStatus);
+				if (ret != SCE_OK) {
+					ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
+					break;
+				}
+				if (work->downloadStatus.finished) {
+					work->flags &= ~NEAR_DIALOG_FLAG_DOWNLOAD_STATUS;
+					if (work->downloadStatus.errorCode != SCE_OK)
+						work->closeRequest = NEAR_DIALOG_CLOSE_REQUESTED;
+					work->downloadResult = work->downloadStatus.errorCode;
+					work->jobState = NEAR_DIALOG_JOB_NONE;
+				}
+				if (work->downloadStatus.rate > work->progressRate) {
+					work->progressRate = work->downloadStatus.rate;
+					work->flags |= NEAR_DIALOG_FLAG_PROGRESS;
+				}
+			}
+			if (work->flags & NEAR_DIALOG_FLAG_START_DOWNLOAD) {
+				work->flags &= ~NEAR_DIALOG_FLAG_START_DOWNLOAD;
+				{
+					string giftDiscoveringId(work->giftDiscoveringId);
 
-			step = s_checkinLib->StartItemDownload(giftDiscoveringId, StartItemDownloadCallback,
-								NULL);
-		}
-		if (step != SCE_OK) {
-			ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
-			goto error;
-		}
-		ret = NearDialogNextState(work, 0);
-		if (ret != SCE_OK)
-			goto out;
-		flags = work->flags;
-		work->jobState = NEAR_DIALOG_JOB_STARTED;
-	}
-	if (flags & NEAR_DIALOG_FLAG_PROGRESS) {
-		if (NearDialog::Get() != NULL && NearDialog::Get()->m_opened != 0) {
-			work->flags &= ~NEAR_DIALOG_FLAG_PROGRESS;
-			NearDialog::Get()->ProgInc(work->progressTarget, work->progressRate);
-			if (work->progressRate >= 100)
-				work->closeRequest = NEAR_DIALOG_CLOSE_REQUESTED;
-		}
-	}
-	if (work->closeRequest == NEAR_DIALOG_CLOSE_REQUESTED) {
-		if (NearDialog::Get() != NULL) {
-			ret = NearDialog::Abort(SceCommonDialogMain_75F10F83(COMMON_DIALOG_TYPE_NEAR));
-		} else {
-			if (!SceCommonDialogMain_75F10F83(COMMON_DIALOG_TYPE_NEAR)) {
-				ret = NEAR_DIALOG_PLUGIN_ERROR_STATE;
-				s_checkinLib->Cancel();
-				goto error;
+					step = s_checkinLib->StartItemDownload(
+						giftDiscoveringId, StartItemDownloadCallback, NULL);
+				}
+				if (step != SCE_OK) {
+					ret = SCE_NEAR_DIALOG_RESULT_BGPROC_DISCONNECTED;
+					break;
+				}
+				ret = NearDialogNextState(work, 0);
+				if (ret != SCE_OK)
+					break;
+				work->jobState = NEAR_DIALOG_JOB_STARTED;
 			}
-			if (work->jobState == NEAR_DIALOG_JOB_NONE) {
-				SetResult(work, SCE_COMMON_DIALOG_RESULT_ABORTED);
-			} else if (work->jobState != NEAR_DIALOG_JOB_STARTED) {
-				s_checkinLib->Cancel();
-				SetResult(work, SCE_COMMON_DIALOG_RESULT_ABORTED);
+			if (work->flags & NEAR_DIALOG_FLAG_PROGRESS) {
+				if (NearDialog::Get() != NULL && NearDialog::Get()->m_opened != 0) {
+					work->flags &= ~NEAR_DIALOG_FLAG_PROGRESS;
+					NearDialog::Get()->ProgInc(work->progressTarget,
+								   work->progressRate);
+					if (work->progressRate >= 100)
+						work->closeRequest = NEAR_DIALOG_CLOSE_REQUESTED;
+				}
 			}
-		}
-		work->closeRequest = NEAR_DIALOG_CLOSE_DONE;
+			if (work->closeRequest == NEAR_DIALOG_CLOSE_REQUESTED) {
+				if (NearDialog::Get() != NULL) {
+					ret = NearDialog::Abort(SceCommonDialogMain_75F10F83(
+						COMMON_DIALOG_TYPE_NEAR));
+				} else {
+					if (SceCommonDialogMain_75F10F83(COMMON_DIALOG_TYPE_NEAR)) {
+						if (work->jobState == NEAR_DIALOG_JOB_NONE) {
+							SetResult(work,
+								  SCE_COMMON_DIALOG_RESULT_ABORTED);
+						} else if (work->jobState !=
+							   NEAR_DIALOG_JOB_STARTED) {
+							s_checkinLib->Cancel();
+							SetResult(work,
+								  SCE_COMMON_DIALOG_RESULT_ABORTED);
+						}
+					} else {
+						ret = NEAR_DIALOG_PLUGIN_ERROR_STATE;
+						s_checkinLib->Cancel();
+						break;
+					}
+				}
+				work->closeRequest = NEAR_DIALOG_CLOSE_DONE;
+			}
+			if (work->flags & NEAR_DIALOG_FLAG_TERM) {
+				common::MainThreadCallList::Unregister(OnUpdate, NULL);
+				/* Sony's assertion: its message is left out of the release build */
+				if (SceCommonDialogMain_05EFC635(COMMON_DIALOG_TYPE_NEAR) != SCE_OK)
+					__breakpoint(0);
+				sce_paf_memset(work, 0, offsetof(CommonDialogNearParam, result));
+				work->flags &= ~NEAR_DIALOG_FLAG_TERM;
+				ret = SCE_OK;
+				break;
+			}
+		} while (0);
 	}
-	if (work->flags & NEAR_DIALOG_FLAG_TERM) {
-		common::MainThreadCallList::Unregister(OnUpdate, NULL);
-		/* Sony's assertion: its message is left out of the release build */
-		if (SceCommonDialogMain_05EFC635(COMMON_DIALOG_TYPE_NEAR) != SCE_OK)
-			__breakpoint(0);
-		sce_paf_memset(work, 0, offsetof(CommonDialogNearParam, result));
-		work->flags &= ~NEAR_DIALOG_FLAG_TERM;
-		goto done;
-	}
-out:
 	if (ret < 0) {
-error:
 		work->closeRequest = 0;
 		SetResult(work, ret);
 	}
-done:
-	;
 }
 
 /* the page has no init event handlers of its own; the check-in library is the plugin's */
@@ -425,8 +442,8 @@ static void nearDialogPluginSetParam(Plugin::InitParam2 *param)
 /* the state's dialog has closed: the state's result ends the dialog, or the next state starts */
 static void NearDialogCallback(SceInt32 result, SceInt32 mode, SceInt32 button, void *userdata)
 {
-	int ret;
-	NearDialogPluginApiScope scope(__FUNCTION__, ret);
+	NearDialogPluginApiScope scope(__FUNCTION__);
+	int ret = scope.result();
 	CommonDialogNearParam *work = scope.work();
 	SceInt32 res;
 
@@ -451,8 +468,8 @@ static void NearDialogCallback(SceInt32 result, SceInt32 mode, SceInt32 button, 
 /* the check-in has started: its result, and the next state waits for its status */
 static void StartCheckinCallback(SceInt32 result, void *userdata)
 {
-	int ret;
-	NearDialogPluginApiScope scope(__FUNCTION__, ret);
+	NearDialogPluginApiScope scope(__FUNCTION__);
+	int ret = scope.result();
 	CommonDialogNearParam *work = scope.work();
 
 	if (ret == SCE_OK) {
@@ -478,8 +495,8 @@ static void StartCheckinCallback(SceInt32 result, void *userdata)
 /* the download has started: its result, with the download's own error when it has one */
 static void StartItemDownloadCallback(SceInt32 result, void *userdata)
 {
-	int ret;
-	NearDialogPluginApiScope scope(__FUNCTION__, ret);
+	NearDialogPluginApiScope scope(__FUNCTION__);
+	int ret = scope.result();
 	CommonDialogNearParam *work = scope.work();
 
 	if (ret == SCE_OK) {
@@ -510,8 +527,8 @@ static void StartItemDownloadCallback(SceInt32 result, void *userdata)
 /* the check-in library has terminated: the dialog ends */
 static void TermCallback(SceInt32 result, void *userdata)
 {
-	int ret;
-	NearDialogPluginApiScope scope(__FUNCTION__, ret);
+	NearDialogPluginApiScope scope(__FUNCTION__);
+	int ret = scope.result();
 	CommonDialogNearParam *work = scope.work();
 
 	if (ret == SCE_OK)

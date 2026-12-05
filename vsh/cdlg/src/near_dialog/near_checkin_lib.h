@@ -116,8 +116,8 @@ public:
 
 	IPMI::Client *m_client;
 	/* set to -1 by the connection; nothing reads them */
-	SceInt32 m_reserved1;
-	SceInt32 m_reserved2;
+	SceInt32 m_sessionId;
+	SceInt32 m_eventId;
 	void *m_buffer;
 	/* the service ended the connection */
 	bool m_terminated;

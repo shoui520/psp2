@@ -92,12 +92,12 @@ bool NearDialogStateResult(CommonDialogNearParam *work, SceInt32 result, SceInt3
    (near_dialog_util.cpp): the SDK check, the %1..%11 formatter, and a number in a country's
    format */
 int NearDialogCheckSdkVersion(SceUInt32 sdkVersion);
-paf::wstring NearDialogFormat(const wchar_t *format, const wchar_t *arg1 = L"",
-			      const wchar_t *arg2 = L"", const wchar_t *arg3 = L"",
-			      const wchar_t *arg4 = L"", const wchar_t *arg5 = L"",
-			      const wchar_t *arg6 = L"", const wchar_t *arg7 = L"",
-			      const wchar_t *arg8 = L"", const wchar_t *arg9 = L"",
-			      const wchar_t *arg10 = L"", const wchar_t *arg11 = L"");
+paf::wstring NearDialogFormat(const wchar_t *format, const wchar_t *valA = L"",
+			      const wchar_t *valB = L"", const wchar_t *valC = L"",
+			      const wchar_t *valD = L"", const wchar_t *valE = L"",
+			      const wchar_t *valF = L"", const wchar_t *valG = L"",
+			      const wchar_t *valH = L"", const wchar_t *valI = L"",
+			      const wchar_t *valJ = L"", const wchar_t *valK = L"");
 paf::string NearDialogFormatNumberString(paf::string number, SceInt32 language,
 					 paf::string country);
 paf::string NearDialogFormatNumber(SceInt32 value, SceInt32 language, paf::string country);
@@ -197,7 +197,7 @@ public:
 
 	static int Create(const NearDialogMsgParam *param, NearDialogFunction callback,
 			  void *userdata);
-	static int Abort(bool soon);
+	static int Abort(SceInt32 soon);
 	static NearDialog *Get(void);
 
 	NearDialogFunction m_callback;

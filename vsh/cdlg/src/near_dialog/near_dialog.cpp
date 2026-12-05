@@ -413,185 +413,185 @@ static int SysMsg(SceInt32 type, NearDialogContent *content)
 	switch (type) {
 	case 1:
 		textId = s_sysMsgTable[0].textId;
-		content->layout = SceCommonGuiDialog_92752DE2;
 		content->sound = s_sysMsgTable[0].sound;
+		content->layout = SceCommonGuiDialog_92752DE2;
 		break;
 	case 4:
 		textId = s_sysMsgTable[1].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[1].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 5:
 		textId = s_sysMsgTable[2].textId;
-		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		content->sound = s_sysMsgTable[2].sound;
+		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		break;
 	case 7:
 		textId = s_sysMsgTable[4].textId;
-		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		content->sound = s_sysMsgTable[4].sound;
+		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		break;
 	case 8:
 		textId = s_sysMsgTable[5].textId;
-		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		content->sound = s_sysMsgTable[5].sound;
+		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		break;
 	case 9:
 		textId = s_sysMsgTable[6].textId;
-		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		content->sound = s_sysMsgTable[6].sound;
+		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		break;
 	case 10:
 		textId = s_sysMsgTable[7].textId;
-		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		content->sound = s_sysMsgTable[7].sound;
+		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		break;
 	case 11:
 		textId = s_sysMsgTable[8].textId;
-		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		content->sound = s_sysMsgTable[8].sound;
+		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		break;
 	case 12:
 	case 43:
 		textId = s_sysMsgTable[9].textId;
-		content->layout = SceCommonGuiDialog_2A68B4A4;
 		content->sound = s_sysMsgTable[9].sound;
+		content->layout = SceCommonGuiDialog_2A68B4A4;
 		break;
 	case 13:
 		textId = s_sysMsgTable[10].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[10].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 14:
 		textId = s_sysMsgTable[11].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[11].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 15:
 		textId = s_sysMsgTable[12].textId;
-		content->layout = s_locationRetryLayout;
 		content->sound = s_sysMsgTable[12].sound;
+		content->layout = s_locationRetryLayout;
 		break;
 	case 16:
 		textId = s_sysMsgTable[13].textId;
-		content->layout = s_locationRetryLayout;
 		content->sound = s_sysMsgTable[13].sound;
+		content->layout = s_locationRetryLayout;
 		break;
 	case 17:
 		textId = s_sysMsgTable[14].textId;
-		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		content->sound = s_sysMsgTable[14].sound;
+		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		break;
 	case 18:
 		textId = s_sysMsgTable[15].textId;
-		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		content->sound = s_sysMsgTable[15].sound;
+		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		break;
 	case 19:
 		textId = s_sysMsgTable[17].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[17].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 20:
 		textId = s_sysMsgTable[18].textId;
-		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		content->sound = s_sysMsgTable[18].sound;
+		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		break;
 	case 21:
 		textId = s_sysMsgTable[19].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[19].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 24:
 		textId = s_sysMsgTable[20].textId;
-		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_giftButtons);
 		content->sound = s_sysMsgTable[20].sound;
+		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_giftButtons);
 		break;
 	case 25:
 		textId = s_sysMsgTable[22].textId;
-		SetLayout(&content->layout, SceCommonGuiDialog_F8B2D7E1, s_giftCancelButtons);
 		content->sound = s_sysMsgTable[22].sound;
+		SetLayout(&content->layout, SceCommonGuiDialog_F8B2D7E1, s_giftCancelButtons);
 		break;
 	case 28:
 		textId = s_sysMsgTable[23].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[23].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 33:
 		textId = s_sysMsgTable[24].textId;
-		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		content->sound = s_sysMsgTable[24].sound;
+		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		break;
 	case 35:
 		textId = s_sysMsgTable[26].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[26].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 36:
 		textId = s_sysMsgTable[27].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[27].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 37:
 		textId = s_sysMsgTable[28].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[28].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 38:
 		textId = s_sysMsgTable[29].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[29].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 39:
 		textId = s_sysMsgTable[30].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[30].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 6:
 	case 32:
 		textId = s_sysMsgTable[3].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[3].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 26:
 	case 40:
 		textId = s_sysMsgTable[31].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[31].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 27:
 	case 41:
 		textId = s_sysMsgTable[32].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[32].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 29:
 	case 42:
 		textId = s_sysMsgTable[50].textId;
-		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		content->sound = s_sysMsgTable[50].sound;
+		content->layout = SceCommonGuiDialog_F8B2D7E1;
 		break;
 	case 22:
 		textId = s_sysMsgTable[21].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[21].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case NEAR_DIALOG_SYSMSG_FINISH:
 		/* the end screen's text is its list */
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[33].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	case 2:
 	case 30:
 		textId = s_sysMsgTable[42].textId;
-		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		content->sound = s_sysMsgTable[42].sound;
+		SetLayout(&content->layout, SceCommonGuiDialog_22B17F2B, s_confirmButtons);
 		break;
 	case 3:
 	case 31:
 		textId = s_sysMsgTable[43].textId;
-		content->layout = SceCommonGuiDialog_AF75CA6D;
 		content->sound = s_sysMsgTable[43].sound;
+		content->layout = SceCommonGuiDialog_AF75CA6D;
 		break;
 	default:
 		ret = NEAR_DIALOG_PLUGIN_ERROR_INVALID;
@@ -601,8 +601,13 @@ static int SysMsg(SceInt32 type, NearDialogContent *content)
 	return ret;
 }
 
+struct NearProgressBarContent {
+	wstring text;
+	CommonGuiDialogLayout layout;
+};
+
 /* a progress bar's text and layout */
-static __attribute__((noinline)) int ProgressBar(SceInt32 type, NearDialogContent *content)
+static __attribute__((noinline)) int ProgressBar(SceInt32 type, NearProgressBarContent *content)
 {
 	int ret = SCE_OK;
 
@@ -660,16 +665,22 @@ int NearDialogFinishScreen::Build(void)
 	ui::Widget *contents;
 	ui::Widget *box;
 
-	if (m_plugin == NULL || m_dialogId == -1)
+	if (m_plugin == NULL)
+		return NEAR_DIALOG_PLUGIN_ERROR_STATE;
+	if (m_dialogId == -1)
 		return NEAR_DIALOG_PLUGIN_ERROR_STATE;
 	contents = SceCommonGuiDialog_8947FC23(m_dialogId, NEAR_DIALOG_WIDGET_CONTENTS);
 	if (contents == NULL)
 		return NEAR_DIALOG_PLUGIN_ERROR_STATE;
 
-	NearFinishInfoList::Param param = {
-		"SceNearFinishInfoList", contents, m_plugin, 0, NEAR_DIALOG_FINISH_FONT_SIZE,
-		NEAR_DIALOG_FINISH_WIDTH
-	};
+	NearFinishInfoList::Param param;
+
+	param.name = "SceNearFinishInfoList";
+	param.parent = contents;
+	param.plugin = m_plugin;
+	param.type = 0;
+	param.fontSize = NEAR_DIALOG_FINISH_FONT_SIZE;
+	param.width = NEAR_DIALOG_FINISH_WIDTH;
 
 	m_list = new NearFinishInfoList(param);
 	if (m_list == NULL)
@@ -764,6 +775,19 @@ int NearDialogFinishScreen::Build(void)
 	return SCE_OK;
 }
 
+static inline int OpenFinishScreen(SceInt32 dialogId, SceInt32 postCount, const char *country,
+				   float total, bool metric, float today)
+{
+	string countryStr(country);
+	NearDialogFinishScreen screen(g_nearDialogPlugin, dialogId, s_finishInfoList, postCount,
+				      metric, total, today, countryStr);
+	int ret = screen.Build();
+
+	if (ret != SCE_OK)
+		return ret;
+	return SCE_OK;
+}
+
 /* opens the dialog the plugin's message parameter describes */
 int NearDialog::Create(const NearDialogMsgParam *param, NearDialogFunction callback,
 		       void *userdata)
@@ -775,92 +799,87 @@ int NearDialog::Create(const NearDialogMsgParam *param, NearDialogFunction callb
 		if (s_dialog == NULL)
 			return NEAR_DIALOG_PLUGIN_ERROR_NO_MEMORY;
 	} else {
-		ret = NEAR_DIALOG_PLUGIN_ERROR_DIALOG_OPEN;
 		if (s_dialog->m_dialogId == -1) {
 			s_dialog->m_mode = param->mode;
-			ret = SCE_OK;
 			s_dialog->m_callback = callback;
 			s_dialog->m_userdata = userdata;
+		} else {
+			ret = NEAR_DIALOG_PLUGIN_ERROR_DIALOG_OPEN;
 		}
-		if (ret != SCE_OK)
-			return ret;
 	}
-	switch (param->mode) {
-	case 0:
-		ret = NEAR_DIALOG_PLUGIN_ERROR_INVALID;
-		break;
-	case 1: {
-		common::EncodedString encoded;
-		wstring text(ScePafMisc_53948F03(ScePafMisc_C11CB5E4(&encoded,
-								     (const char *)param->msg, 1)));
-
-		ScePafMisc_B45A7521(&encoded);
-		CommonGuiDialogLayout layout = SceCommonGuiDialog_AF75CA6D;
-
-		s_dialog->OpenLayout(text, &layout);
-		ret = SCE_OK;
-		break;
-	}
-	case 2: {
-		NearDialogContent content;
-		const NearDialogTrcMsg *trc;
-		SceInt32 type;
-
-		ret = SysMsg(param->sysMsgType, &content);
-		if (ret < 0)
+	if (ret == SCE_OK) {
+		switch (param->mode) {
+		case 0:
+			ret = NEAR_DIALOG_PLUGIN_ERROR_INVALID;
 			break;
-		s_dialog->OpenLayout(content.text, &content.layout);
-		if (param->sysMsgType == NEAR_DIALOG_SYSMSG_FINISH) {
-			SceInt32 dialogId = s_dialog->m_dialogId;
+		case 1: {
+			common::EncodedString encoded;
+			wstring text;
 
-			s_finishInfoList = NULL;
-			float today = param->finishInfo.todayDistance;
-			float total = param->finishInfo.totalDistance;
-			SceInt32 postCount = param->finishInfo.postCount;
-			bool metric = param->finishInfo.imperial == 0;
-			string country(param->finishInfo.country);
-			NearDialogFinishScreen screen(g_nearDialogPlugin, dialogId, s_finishInfoList,
-						      postCount, metric, total, today, country);
+			text = ScePafMisc_53948F03(
+				ScePafMisc_C11CB5E4(&encoded, (const char *)param->msg, 1));
+			ScePafMisc_B45A7521(&encoded);
+			CommonGuiDialogLayout layout = SceCommonGuiDialog_AF75CA6D;
 
-			if (screen.Build() != SCE_OK) {
-				/* the dialog shows without the results */
-			}
+			s_dialog->OpenLayout(text, &layout);
+			ret = SCE_OK;
+			break;
 		}
-		if (content.sound != 0)
-			Framework::Instance()->PlayCommonSE(content.sound, 1.0f, false);
-		type = param->sysMsgType;
-		for (trc = s_trcMsgTable; trc->type != 0; trc++) {
-			if (trc->type == type) {
-				AppmgrNotificationRequest request;
+		case 2: {
+			NearDialogContent content;
+			const NearDialogTrcMsg *trc;
+			SceInt32 type;
 
-				sce_paf_memset(&request, 0, sizeof(request));
-				sceAppMgrSendNotificationRequest(&request, 1);
+			ret = SysMsg(param->sysMsgType, &content);
+			if (ret < 0)
 				break;
-			}
-		}
-		ret = SCE_OK;
-		break;
-	}
-	case 3:
-		s_dialog->OpenErrorCode(param->errorCode);
-		ret = SCE_OK;
-		break;
-	case 4: {
-		NearDialogContent content;
+			s_dialog->OpenLayout(content.text, &content.layout);
+			if (param->sysMsgType == NEAR_DIALOG_SYSMSG_FINISH) {
+				SceInt32 dialogId = s_dialog->m_dialogId;
 
-		ret = ProgressBar(param->sysMsgType, &content);
-		if (ret < 0)
+				s_finishInfoList = NULL;
+				OpenFinishScreen(dialogId, param->finishInfo.postCount,
+						 param->finishInfo.country,
+						 param->finishInfo.totalDistance,
+						 param->finishInfo.imperial == 0,
+						 param->finishInfo.todayDistance);
+			}
+			if (content.sound != 0)
+				Framework::Instance()->PlayCommonSE(content.sound, 1.0f, false);
+			type = param->sysMsgType;
+			for (trc = s_trcMsgTable; trc->type != 0; trc++) {
+				if (trc->type == type) {
+					AppmgrNotificationRequest request;
+
+					sce_paf_memset(&request, 0, sizeof(request));
+					sceAppMgrSendNotificationRequest(&request, 1);
+					break;
+				}
+			}
+			ret = SCE_OK;
 			break;
-		s_dialog->OpenLayout(content.text, &content.layout);
-		ret = SCE_OK;
-		break;
-	}
+		}
+		case 3:
+			s_dialog->OpenErrorCode(param->errorCode);
+			ret = SCE_OK;
+			break;
+		case 4: {
+			NearProgressBarContent content;
+
+			ret = ProgressBar(param->sysMsgType, &content);
+			if (ret < 0)
+				break;
+			s_dialog->OpenLayout(content.text, &content.layout);
+			ret = SCE_OK;
+			break;
+		}
+		}
 	}
 	return ret;
 }
 
 /* closes the dialog after a while: soon when the caller asks, later for a progress bar */
-int NearDialog::Abort(bool soon)
+int NearDialog::Abort(SceInt32 soon)
 {
 	NearDialog *dialog = s_dialog;
 

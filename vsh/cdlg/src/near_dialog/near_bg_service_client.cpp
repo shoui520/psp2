@@ -57,8 +57,8 @@ int NearBGServiceClient::Connect(const NearBGServiceConnectParam *param)
 		return err;
 	}
 	m_terminated = false;
-	m_reserved1 = -1;
-	m_reserved2 = -1;
+	m_sessionId = -1;
+	m_eventId = -1;
 	return 0;
 }
 

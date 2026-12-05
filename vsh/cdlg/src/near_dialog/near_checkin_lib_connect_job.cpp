@@ -53,6 +53,11 @@ int NearCheckinLibConnectJob::Setup(SceInt32 type, NearCheckinLib *owner, EndFun
 	return 0;
 }
 
+static inline bool HasNearPrefix(const string &str, const string &prefix)
+{
+	return sce_paf_strcmp(str.substr(0, 5).c_str(), prefix.c_str()) == 0;
+}
+
 /* the parts of a gift discovering ID, with or without its "near:" */
 static int NearParseGiftDiscoveringId(const string &giftDiscoveringId, NearGiftDiscoveringId *id)
 {
@@ -67,14 +72,8 @@ static int NearParseGiftDiscoveringId(const string &giftDiscoveringId, NearGiftD
 	end = NULL;
 
 	list<string>::iterator it = parts.begin();
-	bool prefixed;
 
-	{
-		string prefix("near:");
-
-		prefixed = sce_paf_strcmp(it->substr(0, 5).c_str(), prefix.c_str()) == 0;
-	}
-	if (prefixed)
+	if (HasNearPrefix(*it, "near:"))
 		++it;
 	if (it->size() > NEAR_GIFT_DISCOVERING_ID_NUMBER_LEN)
 		return NearCheckinLib::RESULT_PARAM;
@@ -143,12 +142,18 @@ static inline int NearCheckinLibConnect(const NearBGServiceConnectParam *param)
 int NearCheckinLibConnectJob::Run()
 {
 	int ret;
+	bool finished;
+	bool busy;
+	NearBGServiceConnectParam param;
+	NearBGServiceReady ready;
+	SceInt32 mode;
 
 	if (IsCancelRequested())
 		return NEAR_CHECKIN_LIB_JOB_CANCELED;
-	for (int tries = 0;;) {
-		NearBGServiceConnectParam param;
 
+	int tries = 0;
+
+	while (1) {
 		ret = Launch();
 		if (ret != 0)
 			return ret;
@@ -165,8 +170,7 @@ int NearCheckinLibConnectJob::Run()
 	if (IsCancelRequested())
 		return NEAR_CHECKIN_LIB_JOB_CANCELED;
 
-	SceInt32 mode = 0;
-
+	mode = 0;
 	ret = NearBGServiceGetMode(&mode);
 	if (ret != 0)
 		return ret;
@@ -175,8 +179,7 @@ int NearCheckinLibConnectJob::Run()
 	if (IsCancelRequested())
 		return Abort();
 
-	bool busy = false;
-
+	busy = false;
 	ret = NearBGServiceIsBusy(&busy);
 	if (ret != 0)
 		return ret;
@@ -184,8 +187,6 @@ int NearCheckinLibConnectJob::Run()
 		return NEAR_CHECKIN_LIB_JOB_BUSY;
 	if (IsCancelRequested())
 		return Abort();
-
-	NearBGServiceReady ready;
 
 	ready.initialized = false;
 	ready.permitted = false;
@@ -197,8 +198,7 @@ int NearCheckinLibConnectJob::Run()
 	if (IsCancelRequested())
 		return Abort();
 
-	bool finished = false;
-
+	finished = false;
 	ret = UpdateStatus(&finished);
 	if (ret != 0)
 		return ret;

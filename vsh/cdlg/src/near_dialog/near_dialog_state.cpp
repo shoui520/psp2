@@ -208,14 +208,19 @@ static int UpdateStateSetup(CommonDialogNearParam *work)
 }
 
 /* the state after a check-in step that failed with the error */
-static inline void UpdateStateError(CommonDialogNearParam *work, SceInt32 error)
+static inline int UpdateStateError(CommonDialogNearParam *work, SceInt32 error)
 {
 	if (error == (SceInt32)SCE_NP_MANAGER_ERROR_NEED_CALL_NETCHECK_DIALOG) {
 		work->state = 8;
 	} else {
+		if (error == (SceInt32)0x80104519) {
+			if (error == 0)
+				return NEAR_DIALOG_PLUGIN_ERROR_STATE;
+		}
 		work->errorCode = error;
 		work->state = 30;
 	}
+	return SCE_OK;
 }
 
 /* the update state after the dialog's button or the step the state waited for */
@@ -287,9 +292,12 @@ static int UpdateNextState(CommonDialogNearParam *work, SceInt32 button)
 		case 11:
 			work->state = 12;
 			break;
-		default:
-			UpdateStateError(work, work->checkinStatus.errorCode);
+		default: {
+			int err = UpdateStateError(work, work->checkinStatus.errorCode);
+			if (err != SCE_OK)
+				return err;
 			break;
+		}
 		}
 		break;
 	case 34:
@@ -322,9 +330,12 @@ static int UpdateNextState(CommonDialogNearParam *work, SceInt32 button)
 		case 16:
 			work->state = 19;
 			break;
-		default:
-			UpdateStateError(work, work->checkinStatus.errorCode);
+		default: {
+			int err = UpdateStateError(work, work->checkinStatus.errorCode);
+			if (err != SCE_OK)
+				return err;
 			break;
+		}
 		}
 		break;
 	case 13:

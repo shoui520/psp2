@@ -105,34 +105,44 @@ NearFinishInfoList::NearFinishInfoList(const Param &param)
    their names already */
 int NearFinishInfoList::AddLine(ui::Widget *box, ui::Widget *title, ui::Widget *value)
 {
-	SceUInt32 titleId;
-	SceUInt32 valueId;
+	int ret = NEAR_DIALOG_PLUGIN_ERROR_STATE;
 
-	if (title == NULL || value == NULL)
-		return NEAR_DIALOG_PLUGIN_ERROR_STATE;
-	titleId = title->m_name.m_idhash;
-	if (titleId == 0)
-		return NEAR_DIALOG_PLUGIN_ERROR_STATE;
-	valueId = value->m_name.m_idhash;
-	if (valueId == 0)
-		return NEAR_DIALOG_PLUGIN_ERROR_STATE;
-	for (vector<Line>::iterator it = m_lines.begin(); it != m_lines.end(); ++it) {
-		if (it->titleId == titleId && it->valueId == valueId) {
-			it->titleWidth = 0.0f;
-			it->valueWidth = 0.0f;
-			it->title = title;
-			it->value = value;
-			it->titleSized = 0;
-			it->valueSized = 0;
-			it->box = box;
-			return SCE_OK;
+	if (title != NULL && value != NULL &&
+	    title->m_name.m_idhash != 0 && value->m_name.m_idhash != 0) {
+		SceUInt32 titleId = title->m_name.m_idhash;
+		SceUInt32 valueId = value->m_name.m_idhash;
+		vector<Line>::iterator it = m_lines.begin();
+
+		while (it != m_lines.end()) {
+			if (it->titleId == titleId && it->valueId == valueId) {
+				it->titleWidth = 0.0f;
+				it->valueWidth = 0.0f;
+				it->title = title;
+				it->value = value;
+				it->titleSized = 0;
+				it->valueSized = 0;
+				it->box = box;
+				return SCE_OK;
+			}
+			++it;
 		}
+
+		Line line;
+
+		line.titleId = titleId;
+		line.valueId = valueId;
+		line.titleWidth = 0.0f;
+		line.valueWidth = 0.0f;
+		line.title = title;
+		line.value = value;
+		line.titleSized = 0;
+		line.valueSized = 0;
+		line.box = box;
+
+		m_lines.push_back(line);
+		ret = SCE_OK;
 	}
-
-	Line line = { titleId, valueId, 0.0f, 0.0f, title, value, 0, 0, box };
-
-	m_lines.push_back(line);
-	return SCE_OK;
+	return ret;
 }
 
 /* what a text calls once it has its size: when every text of the list has one, both columns are
@@ -164,44 +174,43 @@ static void NearFinishInfoListSizeHandler(int32_t type, ui::Handler *self, ui::E
 
 	sized = 0;
 	for (it = list->m_lines.begin(); it != list->m_lines.end(); ++it) {
-		if (it->titleSized != 0 && it->valueSized != 0)
+		if (it->titleSized && it->valueSized)
 			sized++;
 	}
-	if (list->m_lines.size() != sized)
-		return;
+	if ((size_t)sized == list->m_lines.size()) {
+		float titleWidth = 0.0f;
+		float valueWidth = 0.0f;
 
-	float titleWidth = 0.0f;
-	float valueWidth = 0.0f;
-
-	for (it = list->m_lines.begin(); it != list->m_lines.end(); ++it) {
-		if (titleWidth < it->titleWidth)
-			titleWidth = it->titleWidth;
-		if (valueWidth < it->valueWidth)
-			valueWidth = it->valueWidth;
-	}
-	for (it = list->m_lines.begin(); it != list->m_lines.end(); ++it) {
-		if (it->titleWidth < titleWidth) {
-			float offset = titleWidth - it->titleWidth;
-			math::v4 pos = it->box->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-
-			pos.set_x(pos.extract_x() + offset * 0.5f);
-			it->box->SetPos(pos);
+		for (it = list->m_lines.begin(); it != list->m_lines.end(); ++it) {
+			if (titleWidth < it->titleWidth)
+				titleWidth = it->titleWidth;
+			if (valueWidth < it->valueWidth)
+				valueWidth = it->valueWidth;
 		}
-		if (it->valueWidth < valueWidth) {
-			float offset = valueWidth - it->valueWidth;
-			math::v4 pos = it->box->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		for (it = list->m_lines.begin(); it != list->m_lines.end(); ++it) {
+			if (it->titleWidth < titleWidth) {
+				float offset = titleWidth - it->titleWidth;
+				math::v4 pos = it->box->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 
-			pos.set_x(pos.extract_x() - offset * 0.5f);
-			it->box->SetPos(pos);
+				pos.set_x(pos.extract_x() + offset * 0.5f);
+				it->box->SetPos(pos);
+			}
+			if (it->valueWidth < valueWidth) {
+				float offset = valueWidth - it->valueWidth;
+				math::v4 pos = it->box->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+
+				pos.set_x(pos.extract_x() - offset * 0.5f);
+				it->box->SetPos(pos);
+			}
+			it->title->SetMetaAlpha(0.0f);
+			it->title->SetMetaAlpha(1.0f, new Timer(NEAR_FINISH_INFO_LIST_FADE_TIME));
+			ShowWidget(it->title, NULL);
+			it->value->SetMetaAlpha(0.0f);
+			it->value->SetMetaAlpha(1.0f, new Timer(NEAR_FINISH_INFO_LIST_FADE_TIME));
+			ShowWidget(it->value, NULL);
 		}
-		it->title->SetMetaAlpha(0.0f);
-		it->title->SetMetaAlpha(1.0f, new Timer(NEAR_FINISH_INFO_LIST_FADE_TIME));
-		ShowWidget(it->title, NULL);
-		it->value->SetMetaAlpha(0.0f);
-		it->value->SetMetaAlpha(1.0f, new Timer(NEAR_FINISH_INFO_LIST_FADE_TIME));
-		ShowWidget(it->value, NULL);
+		list->m_lines.clear();
 	}
-	list->m_lines.clear();
 }
 
 /* the line of the label and the value, its widgets named with the name */
@@ -211,17 +220,19 @@ int NearFinishInfoList::AddItem(const wstring &title, const wstring &value, cons
 	ui::Widget *valueText;
 	ui::Widget *box;
 
+	int ret = NEAR_DIALOG_PLUGIN_ERROR_STATE;
+
 	if (m_box == NULL)
-		return NEAR_DIALOG_PLUGIN_ERROR_STATE;
+		return ret;
 	if (m_plugin->TemplateOpen(m_box, IDParam(s_empty_name, NEAR_FINISH_INFO_LIST_LINE_TEMPLATE),
 				   Plugin::TemplateOpenParam()) != SCE_OK)
-		return NEAR_DIALOG_PLUGIN_ERROR_STATE;
+		return ret;
 
 	titleText = NEAR_FINISH_INFO_LIST_FIND(m_box, ui::Text, NEAR_FINISH_INFO_LIST_LINE_TITLE);
 	if (titleText == NULL)
-		return NEAR_DIALOG_PLUGIN_ERROR_STATE;
+		return ret;
 	titleText->SetString(title);
-	SetWidgetName(titleText, name, "_left");
+	titleText->m_name = IDParam(string(name) + "_left");
 	scePafWidgetSetFontSize(titleText, m_fontSize, graph::TextStyleAttribute_Point, 0, 0);
 	titleText->AddEventListener(ui::Handler::CB_STATE_READY,
 				    new ui::EventCBListener(NearFinishInfoListSizeHandler, this),
@@ -230,9 +241,9 @@ int NearFinishInfoList::AddItem(const wstring &title, const wstring &value, cons
 
 	valueText = NEAR_FINISH_INFO_LIST_FIND(m_box, ui::Text, NEAR_FINISH_INFO_LIST_LINE_VALUE);
 	if (valueText == NULL)
-		return NEAR_DIALOG_PLUGIN_ERROR_STATE;
+		return ret;
 	valueText->SetString(value);
-	SetWidgetName(valueText, name, "_right");
+	valueText->m_name = IDParam(string(name) + "_right");
 	scePafWidgetSetFontSize(valueText, m_fontSize, graph::TextStyleAttribute_Point, 0, 0);
 	valueText->AddEventListener(ui::Handler::CB_STATE_READY,
 				    new ui::EventCBListener(NearFinishInfoListSizeHandler, this),
@@ -241,11 +252,10 @@ int NearFinishInfoList::AddItem(const wstring &title, const wstring &value, cons
 
 	box = NEAR_FINISH_INFO_LIST_FIND(m_box, ui::Box, NEAR_FINISH_INFO_LIST_LINE_BOX);
 	if (box == NULL)
-		return NEAR_DIALOG_PLUGIN_ERROR_STATE;
-	SetWidgetName(box, name, "_box");
+		return ret;
+	box->m_name = IDParam(string(name) + "_box");
 
-	int ret = AddLine(box, titleText, valueText);
-
+	ret = AddLine(box, titleText, valueText);
 	if (ret != SCE_OK)
 		return ret;
 	return SCE_OK;
@@ -266,7 +276,7 @@ int NearFinishInfoList::AddTitle(const wstring &title, const char *name, float w
 	if (text == NULL)
 		return NEAR_DIALOG_PLUGIN_ERROR_STATE;
 	text->SetString(title);
-	SetWidgetName(text, name, "_title");
+	text->m_name = IDParam(string(name) + "_title");
 	scePafWidgetSetFontSize(text, NEAR_FINISH_INFO_LIST_TITLE_FONT_SIZE,
 				graph::TextStyleAttribute_Point, 0, 0);
 
