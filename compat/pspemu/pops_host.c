@@ -238,6 +238,7 @@ popsUpdateDisplayFrameBuf(const PopsDisplayState *state, void *dstFrameBuf, int 
 	uint32_t horizDiv;
 	uint32_t scaledWidth;
 	uint32_t scaleX;
+	uint32_t scaleXOut;
 	uint32_t scaleY;
 	int32_t posX;
 	int32_t posY;
@@ -275,7 +276,8 @@ popsUpdateDisplayFrameBuf(const PopsDisplayState *state, void *dstFrameBuf, int 
 	srcFb.size = sizeof(srcFb);
 	srcFb.base = &vramBase[(uint32_t)slot->frameIndex * POPS_VRAM_STRIDE_BYTES];
 	srcFb.height = (uint32_t)slot->height;
-	scaledWidth = (uint32_t)((uint32_t)slot->width * horizDiv) / 140U;
+	scaledWidth = ((uint32_t)slot->width * horizDiv) / 280U;
+	scaleXOut = (scaleX * horizDiv) >> 15;
 	srcFb.width = scaledWidth;
 
 	if ((slot->modeFlags & 0x10U) != 0U) {
@@ -301,9 +303,9 @@ popsUpdateDisplayFrameBuf(const PopsDisplayState *state, void *dstFrameBuf, int 
 		posX -= 160;
 		posY -= isPal ? 16 : 32;
 		if (slot->width > 2560) {
-			float ratio = (float)slot->width / 2560.0f;
-			scaleX = (uint32_t)(int32_t)((float)scaleX * ratio);
-			scaleY = (uint32_t)(int32_t)((float)scaleY * ratio);
+			float w = (float)slot->width;
+			scaleXOut = (uint32_t)(int32_t)(((float)(int32_t)scaleXOut * w) / 2560.0f);
+			scaleY = (uint32_t)(int32_t)((w * (float)scaleY) / 2560.0f);
 		}
 	}
 
@@ -321,7 +323,7 @@ popsUpdateDisplayFrameBuf(const PopsDisplayState *state, void *dstFrameBuf, int 
 	return sceDisplaySetFrameBufForCompat(
 		posX,
 		posY,
-		(int)scaleX,
+		(int)scaleXOut,
 		(int)(scaleY << interlaceShift),
 		((slot->modeFlags & 0x80U) == 0U && srcFb.height != 0U) ? &srcFb : NULL,
 		dstFrameBuf);

@@ -648,7 +648,7 @@ uint32_t popsSpuMixSample(void)
 	shared->hostLockWord = 1U;
 	while ((*(volatile uint32_t *)&shared->guestLock & 0xFF00FFFFU) == 0x00000100U)
 		;
-	__sync_synchronize();
+	__asm__ volatile("dsb" ::: "memory");
 
 	ctrlSnap = shared->ctrl;
 	syncSnap = shared->sync;
@@ -656,9 +656,9 @@ uint32_t popsSpuMixSample(void)
 
 	spuControl = ctrlSnap.spuControl;
 	if ((spuControl & 0x8000U) == 0U) {
-		__sync_synchronize();
+		__asm__ volatile("dsb" ::: "memory");
 		*(volatile uint8_t *)&shared->hostLockWord = 0U;
-		__sync_synchronize();
+		__asm__ volatile("dmb" ::: "memory");
 
 		shared->sync.cdWriteIdx = 0U;
 		shared->sync.cdReadIdx = 0U;
@@ -700,9 +700,9 @@ uint32_t popsSpuMixSample(void)
 		shared->sync.pendingKeyOn = 0U;
 		shared->sync.pendingKeyOff = 0U;
 		shared->ctrl.keyOnMask = 0U;
-		__sync_synchronize();
+		__asm__ volatile("dsb" ::: "memory");
 		*(volatile uint8_t *)&shared->hostLockWord = 0U;
-		__sync_synchronize();
+		__asm__ volatile("dmb" ::: "memory");
 
 		g_spuState.endxStatus = ctrlSnap.endxMask & ~keyOnPending;
 		if (syncSnap.clearIrqFlag != 0U) {

@@ -1159,7 +1159,7 @@ int remotePocsIsSavePending(void);
 void remotePocsNotifyVmcDirty(void);
 void pocsHandleGuestMemcWrite(uint32_t writeCmd);
 uint32_t remotePocsStartCore(void);
-int remotePocsWaitSaveIdle(void);
+void remotePocsWaitSaveIdle(void);
 int remotePocsStopBackgroundTasks(void);
 int remotePocsFlushVmc(void);
 int pocsRenderCurrentDisplay(void);

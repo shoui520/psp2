@@ -603,12 +603,10 @@ uint32_t remotePocsStartCore(void)
 }
 
 /* 0x81029744 */
-int remotePocsWaitSaveIdle(void)
+void remotePocsWaitSaveIdle(void)
 {
-	int ret = 0;
 	while (g_pocsState.saveCountdown >= 0)
-		ret = sceDisplayWaitVblankStartCB();
-	return ret;
+		sceDisplayWaitVblankStartCB();
 }
 
 /* 0x81029764 */
@@ -640,12 +638,13 @@ void pocsHandleGuestMemcWrite(uint32_t writeCmd)
 /* 0x810297c8 */
 int remotePocsConsumeDirtyFlag(void)
 {
-	uint32_t biosStatus;
-
 	if (g_pocsState.vmcInserted == 0U)
 		return 0;
-	memcpy(&biosStatus, &g_pocsState.internalRam[POCS_RAM_OFF_BIOS_STATUS], sizeof(biosStatus));
-	return ((biosStatus ^ 0x200U) & 0x200U) != 0U;
+	{
+		const uint32_t *biosStatus =
+			(const uint32_t *)&g_pocsState.internalRam[POCS_RAM_OFF_BIOS_STATUS];
+		return ((*biosStatus ^ 0x200U) & 0x200U) != 0U;
+	}
 }
 
 /* 0x810297e4 */
@@ -883,36 +882,45 @@ int remotePocsCancelAdhocTarget(void)
 static int pocsMainThread(SceSize args, void *argp)
 {
 	SceUID saveThid;
+	int ret;
 
 	(void)args;
 	(void)argp;
 
-	if (pocsGxmInit(g_pocsGxmFramebufferState) < 0 ||
-	    vmcManagerRegisterSlot(3U, g_pocsMcxImage, POCS_VMP_IMAGE_SIZE) < 0)
-		pspemuTriggerFatalError(0);
+	ret = pocsGxmInit(g_pocsGxmFramebufferState);
+	if (ret < 0)
+		pspemuTriggerFatalError(ret);
+	ret = vmcManagerRegisterSlot(3U, g_pocsMcxImage, POCS_VMP_IMAGE_SIZE);
+	if (ret < 0)
+		pspemuTriggerFatalError(ret);
 
 	g_pocsState.flashDataPtr = g_pocsMcxImage + POCS_VMP_HEADER_SIZE;
 	if (pocsLoadMcxFile() < 0) {
-		if (vmcManagerFormatSlot(3U) < 0)
-			pspemuTriggerFatalError(0);
+		ret = vmcManagerFormatSlot(3U);
+		if (ret < 0)
+			pspemuTriggerFatalError(ret);
 		pocsSignAndSaveMcx(1);
 	}
 
-	if (vmcManagerMountFile(3U, -1, g_pocsMcxPath) < 0)
-		pspemuTriggerFatalError(0);
+	ret = vmcManagerMountFile(3U, -1, g_pocsMcxPath);
+	if (ret < 0)
+		pspemuTriggerFatalError(ret);
 
 	pocsResetAllHardware();
 
 	if (pspemuCompatHasFlag(0x80000000U) != 0) {
-		if (sceNetAdhocMatchingInit(POCS_ADHOC_POOL_SIZE, g_pocsAdhocPool) < 0)
-			pspemuTriggerFatalError(0);
+		ret = sceNetAdhocMatchingInit(POCS_ADHOC_POOL_SIZE, g_pocsAdhocPool);
+		if (ret < 0)
+			pspemuTriggerFatalError(ret);
 		g_pocsAdhocMatchingId = sceNetAdhocMatchingCreate(
 			SCE_NET_ADHOC_MATCHING_MODE_P2P, POCS_ADHOC_MAX_PEERS,
 			0x4E20U, 0x4000, 1000000U, 5000000U, 10, 1000000U,
 			pocsAdhocMatchingCallback);
-		if (g_pocsAdhocMatchingId < 0 ||
-		    sceAppUtilSystemParamGetString(3U, (SceChar8 *)g_pocsLocalNickname, 17U) < 0)
-			pspemuTriggerFatalError(0);
+		if (g_pocsAdhocMatchingId < 0)
+			pspemuTriggerFatalError(g_pocsAdhocMatchingId);
+		ret = sceAppUtilSystemParamGetString(3U, (SceChar8 *)g_pocsLocalNickname, 17U);
+		if (ret < 0)
+			pspemuTriggerFatalError(ret);
 	} else {
 		sceNetTerm();
 	}
@@ -920,13 +928,16 @@ static int pocsMainThread(SceSize args, void *argp)
 	g_pocsState.saveCountdown = -1;
 	g_pocsSaveEventFlag = sceKernelCreateEventFlag("ScePocketStationSaveRequest", 0, 0, NULL);
 	if (g_pocsSaveEventFlag < 0)
-		pspemuTriggerFatalError(0);
+		pspemuTriggerFatalError(g_pocsSaveEventFlag);
 
 	saveThid = sceKernelCreateThread("ScePocketStationMemcSave",
 	                                 (SceKernelThreadEntry)pocsMemcSaveThread,
 	                                 127, 0x2000U, 0, 0x40000, NULL);
-	if (saveThid < 0 || sceKernelStartThread(saveThid, 0, NULL) < 0)
-		pspemuTriggerFatalError(0);
+	if (saveThid < 0)
+		pspemuTriggerFatalError(saveThid);
+	ret = sceKernelStartThread(saveThid, 0, NULL);
+	if (ret < 0)
+		pspemuTriggerFatalError(ret);
 
 	for (;;) {
 		if (pspemuIsPocketStationInstalled() != 0) {
