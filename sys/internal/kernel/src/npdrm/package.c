@@ -1542,6 +1542,7 @@ int scePsmDrmGetRifNameForInstall(char *name, const ScePsmDrmLicense *license)
 	return ret;
 }
 
+__attribute__((optimize("O3")))
 int scePsmDrmGetRifKey(const ScePsmDrmLicense *license_buf,
 	ScePsmDrmKeySet *keydata, int *flags, const ScePsmDrmExpireTime *exp_time)
 {
@@ -1591,9 +1592,11 @@ int scePsmDrmGetRifKey(const ScePsmDrmLicense *license_buf,
 		if (ret < 0)
 			return ret;
 	}
-	if (userExpirationTime)
-		return copyResult(result, sceKernelCopyToUser(userExpirationTime,
-			kernelExpirationTime, sizeof(*userExpirationTime)));
+	if (userExpirationTime) {
+		ret = sceKernelCopyToUser(userExpirationTime, kernelExpirationTime,
+			sizeof(*userExpirationTime));
+		return ret < 0 ? ret : result;
+	}
 	return result;
 }
 
