@@ -1008,11 +1008,11 @@ int NpDrmPackageTransformData(unsigned char *data, unsigned int size,
 		license.version_flags = 256;
 		license.license_flags = 0;
 		license.account_id = 0;
-		memcpy(license.content_id, gNpDrmPackageContentId,
+		__builtin_memcpy(license.content_id, gNpDrmPackageContentId,
 			sizeof(license.content_id));
-		memset(license.key_table, 0, 32);
-		memset(license.ecdsa_signature, 0, sizeof(license.ecdsa_signature));
-		memset(license.key2, 0, 32);
+		__builtin_memset(license.key_table, 0, 32);
+		__builtin_memset(license.ecdsa_signature, 0, sizeof(license.ecdsa_signature));
+		__builtin_memset(license.key2, 0, 32);
 		memset(license.open_psid, 0, 60);
 		sceSha256Digest(&license, 256, hash);
 		privateKey.primeP = (unsigned int *)material->primeP;
