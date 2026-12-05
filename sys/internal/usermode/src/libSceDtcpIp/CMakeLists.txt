@@ -28,3 +28,7 @@ target_compile_definitions(${PSP2_TARGET} PRIVATE SNC_WEAK_CALLS_ON)
 # Sony's linker kept only the runtime routines the library calls
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
+# the original carries the SNC weak-call stubs (they are unreferenced); keep both
+target_link_options(${PSP2_TARGET} PRIVATE
+	-Wl,--undefined=screenShotForwardOff
+	-Wl,--undefined=screenShotForwardOn)

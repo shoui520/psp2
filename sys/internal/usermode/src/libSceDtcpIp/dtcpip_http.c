@@ -35,12 +35,12 @@ struct SceDtcpIpHttp {
 	int mode;		/* the stream's range kind: 0 none, 1 NPT, 2 bytes */
 	int state;		/* SCE_DTCP_IP_HTTP_* */
 	int eof;		/* the body was read to its end */
-	int reserved0;
+	int : 32;
 	SceUInt64 start;	/* the range's start: NPT milliseconds or bytes */
 	SceUInt64 end;		/* the range's end: NPT milliseconds or bytes, 0 for open */
 	char *url;		/* the url's copy the connection was made with */
 	int aborted;		/* the request was aborted */
-	int reserved1;
+	int : 32;
 };
 
 static struct SceDtcpIpHttp g_http;
