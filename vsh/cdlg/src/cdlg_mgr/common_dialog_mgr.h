@@ -106,19 +106,19 @@ typedef struct CommonDialogSlot {
 	int userData;
 	/* CommonDialogSlotState */
 	int32_t state;
-	SceUInt8 reserved16[4];
+	SceUInt8 statePad[4];
 	/* the work memory the dialog's Init allocates (AllocateWorkMemory), and its base */
 	SceUID workMemoryBlock;
 	void *workMemory;
-	SceUInt8 reserved28[4];
+	SceUInt8 workMemoryPad[4];
 	bool paramReady;
-	SceUInt8 reserved33[3];
+	SceUInt8 paramReadyPad[3];
 	CommonDialogPlugin *plugin;
-	SceUInt8 reserved40[8];
+	SceUInt8 pluginPad[8];
 	SceKernelLwMutexWork mutex;
 	SceUID doneSema;
 	char pluginName[32];
-	SceUInt8 reserved116[4];
+	SceUInt8 pluginNamePad[4];
 } CommonDialogSlot;
 
 typedef struct CommonDialogColor {
@@ -138,11 +138,11 @@ typedef struct CommonDialogConfig {
 
 typedef struct CommonDialogWork {
 	bool hasConfig;
-	SceUInt8 reserved1[3];
+	SceUInt8 hasConfigPad[3];
 	CommonDialogConfig config;
 	bool hasDimmerColor;
 	CommonDialogColor dimmerColor;
-	SceUInt8 reserved53[3];
+	SceUInt8 dimmerPad[3];
 	int drawPriority;
 	/* the dialog runs in a game's common dialog mode (sceKernelIsCDialogAvailable, paf loaded):
 	   only the PafMain thread drives it, and the input stays intercepted */
@@ -150,13 +150,13 @@ typedef struct CommonDialogWork {
 	/* the 1280x720 and the 1440 or 1920x1080 render targets are accepted */
 	bool allow720p;
 	bool allow1080p;
-	SceUInt8 reserved63[1];
+	SceUInt8 displayFlagsPad[1];
 	int32_t openCount;
 	SceUInt32 lastSlot;
 	CommonDialogSlot slot[COMMON_DIALOG_SLOT_NUM];
 	bool frameworkShared;
 	bool pafLoaded;
-	SceUInt8 reserved434[2];
+	SceUInt8 pafFlagsPad[2];
 	SceUID pafMainThread;
 	SceUID frameworkSema;
 	void *initFunc;
@@ -165,12 +165,12 @@ typedef struct CommonDialogWork {
 	void *stopFunc;
 	void *runFunc;
 	void *updateFunc;
-	SceUInt8 reserved468[4];
+	SceUInt8 funcsPad[4];
 	/* "SceCommonDialogPafUpdateMutex": the update callback against the PafMain thread's term */
 	SceKernelLwMutexWork updateMutex;
 	/* the main module's flags, cleared when its work ends (clearMainWorkFlags) */
 	bool mainWorkFlags[3];
-	SceUInt8 reserved507[1];
+	SceUInt8 mainWorkFlagsPad[1];
 	/* the free budget at module start, and the main module's SDK version */
 	SceSize initialBudgetFree;
 	SceUInt32 sdkVersion;
@@ -656,7 +656,7 @@ typedef struct NearCheckinStatus {
 	SceUInt8 padding[3];
 	SceInt32 postType;
 	bool finished;
-	SceUInt8 padding2[3];
+	SceUInt8 finishedPad[3];
 	NearDialogFinishInfo finishInfo;
 } NearCheckinStatus;
 

@@ -42,7 +42,7 @@ target_include_directories(vs0_sys_external_libcdlg PRIVATE "${PSP2_SRC}/vsh/paf
 	"${PSP2_SRC}/vsh/paf")
 # Sony linked with psp2ld --strip-unused: a section per SNC function, and --gc-sections
 target_compile_definitions(vs0_sys_external_libcdlg PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(vs0_sys_external_libcdlg PRIVATE -Wl,--gc-sections)
+target_link_options(vs0_sys_external_libcdlg PRIVATE -Wl,--gc-sections -Wl,--undefined=_Z14clearWorkFlagsv)
 set_source_files_properties(common_dialog_mgr.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=8)
 set_source_files_properties(videoimport_dialog.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=8)
 set_source_files_properties(calendar_review_dialog.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=8)

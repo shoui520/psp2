@@ -42,6 +42,7 @@ typedef enum ScePhotoImportDialogFormatType {
 } ScePhotoImportDialogFormatType;
 
 typedef SceInt32 ScePhotoImportDialogMode;
+#define SCE_PHOTOIMPORT_DIALOG_MODE_DEFAULT			(0)
 
 /* type of photo orientation */
 typedef enum ScePhotoImportDialogOrientation {

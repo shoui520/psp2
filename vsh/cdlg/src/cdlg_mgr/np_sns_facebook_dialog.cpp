@@ -219,10 +219,10 @@ int OnInit(void *arg)
 	return convertResult(ret);
 }
 
-int OnInit2(void *arg1, void *arg2)
+int OnInit2(void *paramPtr, void *initArgPtr)
 {
-	const SceNpSnsFacebookDialogParam *param = (const SceNpSnsFacebookDialogParam *)arg1;
-	const NpSnsFacebookDialogInitArg *initArg = (const NpSnsFacebookDialogInitArg *)arg2;
+	const SceNpSnsFacebookDialogParam *param = (const SceNpSnsFacebookDialogParam *)paramPtr;
+	const NpSnsFacebookDialogInitArg *initArg = (const NpSnsFacebookDialogInitArg *)initArgPtr;
 	CommonDialogNpSnsFacebookParam *work;
 	bool infobarShown;
 	int ret;

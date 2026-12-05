@@ -173,39 +173,42 @@ static inline bool reserveSlot(CommonDialogSlot *slot)
 /* frees the last slot, the dialog's */
 static inline void releaseSlot(int dialogType)
 {
-	CommonDialogSlot *slot = &g_work.slot[g_work.lastSlot];
+	SceUInt32 idx = g_work.lastSlot;
+	SceUID block;
 
-	CDLG_ASSERT(slot->dialogType == dialogType);
-	slot->dialogType = 0;
-	slot->dialogStatus = SCE_COMMON_DIALOG_STATUS_NONE;
-	slot->userData = 0;
-	slot->state = COMMON_DIALOG_SLOT_FREE;
-	if (slot->workMemoryBlock != -1)
-		CDLG_ASSERT_OK(sceKernelFreeMemBlock(slot->workMemoryBlock));
-	slot->workMemoryBlock = -1;
-	slot->workMemory = NULL;
-	slot->paramReady = false;
-	slot->pluginName[0] = '\0';
+	CDLG_ASSERT(g_work.slot[idx].dialogType == dialogType);
+	g_work.slot[idx].dialogType = 0;
+	g_work.slot[idx].dialogStatus = SCE_COMMON_DIALOG_STATUS_NONE;
+	g_work.slot[idx].userData = 0;
+	g_work.slot[idx].state = COMMON_DIALOG_SLOT_FREE;
+	block = g_work.slot[idx].workMemoryBlock;
+	if (block != -1)
+		CDLG_ASSERT_OK(sceKernelFreeMemBlock(block));
+	g_work.slot[idx].workMemoryBlock = -1;
+	g_work.slot[idx].pluginName[0] = '\0';
+	g_work.slot[idx].workMemory = NULL;
+	g_work.slot[idx].paramReady = false;
 }
 
 /* the budget left, and what the dialogs before kept of it */
 static inline void printBudget(const char *format, int dialogType)
 {
 	SceKernelSubbudgetInfo info;
+	SceSize freeSize;
 	int leak;
 
 	info.size = sizeof(info);
-	if (sceKernelGetSubbudgetInfo(CDLG_SUBBUDGET_CDIALOG, &info) != SCE_OK || info.free == 0) {
+	if (sceKernelGetSubbudgetInfo(CDLG_SUBBUDGET_CDIALOG, &info) == SCE_OK && (freeSize = info.free) != 0) {
+		leak = g_work.initialBudgetFree - freeSize - CDLG_BUDGET_MARGIN;
+		if (leak > 0)
+			sceClibPrintf("[SceCommonDialog] *WARNING* Possible memory leak detected (%d KiB)\n",
+				      leak / 1024);
+		sceClibPrintf(format, dialogType);
+		sceClibPrintf(", budget %u KiB free\n", freeSize >> 10);
+	} else {
 		sceClibPrintf(format, dialogType);
 		sceClibPrintf("\n");
-		return;
 	}
-	leak = g_work.initialBudgetFree - info.free - CDLG_BUDGET_MARGIN;
-	if (leak > 0)
-		sceClibPrintf("[SceCommonDialog] *WARNING* Possible memory leak detected (%d KiB)\n",
-			      leak / 1024);
-	sceClibPrintf(format, dialogType);
-	sceClibPrintf(", budget %u KiB free\n", info.free >> 10);
 }
 
 int createSyncObjects(void)
@@ -213,22 +216,23 @@ int createSyncObjects(void)
 	char name[32];
 	SceUInt32 i;
 	SceUInt32 j;
+	SceUID compSema;
 	SceUID sema;
 	int ret;
 
-	ret = sceKernelCreateSema("SceCommonDialogComp", SCE_KERNEL_SEMA_ATTR_TH_PRIO, 0, 1, NULL);
-	if (ret < 0)
-		return ret;
-	g_work.frameworkSema = ret;
+	compSema = sceKernelCreateSema("SceCommonDialogComp", SCE_KERNEL_SEMA_ATTR_TH_PRIO, 0, 1, NULL);
+	if (compSema < 0)
+		return compSema;
+	g_work.frameworkSema = compSema;
 
 	for (i = 0; i < COMMON_DIALOG_SLOT_NUM; i++) {
+		g_work.slot[i].workMemory = NULL;
+		g_work.slot[i].paramReady = false;
 		g_work.slot[i].dialogType = 0;
 		g_work.slot[i].dialogStatus = SCE_COMMON_DIALOG_STATUS_NONE;
 		g_work.slot[i].userData = 0;
 		g_work.slot[i].state = COMMON_DIALOG_SLOT_FREE;
 		g_work.slot[i].workMemoryBlock = -1;
-		g_work.slot[i].workMemory = NULL;
-		g_work.slot[i].paramReady = false;
 		g_work.slot[i].pluginName[0] = '\0';
 
 		sceClibSnprintf(name, sizeof(name), "SceCommonDialogSharedMutex%u", i);
@@ -578,10 +582,10 @@ int InitImpl(int dialogType, bool withArg, void *param, void *arg)
 	int err;
 
 	if (sceKernelIsCDialogAvailable()) {
-		if (g_work.slot[0].state != COMMON_DIALOG_SLOT_FREE)
-			cdialogMode = g_work.cdialogMode;
-		else
+		if (g_work.slot[0].state == COMMON_DIALOG_SLOT_FREE)
 			cdialogMode = sceSysmoduleIsLoadedInternal(SCE_SYSMODULE_INTERNAL_PAF) != SCE_OK;
+		else
+			cdialogMode = g_work.cdialogMode;
 	} else {
 		cdialogMode = false;
 	}
@@ -608,7 +612,17 @@ int InitImpl(int dialogType, bool withArg, void *param, void *arg)
 		ret = entry->onInit2(param, arg);
 	else
 		ret = entry->onInit(param);
-	if (ret != SCE_OK) {
+	if (ret == SCE_OK) {
+		if (startPafMainThread() == SCE_OK) {
+			enableInputIntercept();
+			if (!g_work.cdialogMode)
+				paf::inputdevice::Lock(CDLG_INPUT_DEVICE_ALL);
+		} else {
+			releaseSlot(dialogType);
+			SceSvcCtrl_077F8AF1();
+			return SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
+		}
+	} else {
 		releaseSlot(dialogType);
 		SceSvcCtrl_077F8AF1();
 		err = sceAppMgrSetInfobarStateForCommonDialog(CDLG_INFOBAR_APPLICATION, 0, 0);
@@ -616,16 +630,7 @@ int InitImpl(int dialogType, bool withArg, void *param, void *arg)
 			CDLG_PRINT_FATAL(err);
 			return COMMON_DIALOG_ERROR_FATAL;
 		}
-		return ret;
 	}
-	if (startPafMainThread() != SCE_OK) {
-		releaseSlot(dialogType);
-		SceSvcCtrl_077F8AF1();
-		return SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
-	}
-	enableInputIntercept();
-	if (!g_work.cdialogMode)
-		paf::inputdevice::Lock(CDLG_INPUT_DEVICE_ALL);
 	return ret;
 }
 
@@ -652,15 +657,15 @@ int NestInitImpl(int dialogType, void *param, void *arg)
 		ret = entry->onInit2(param, arg);
 	else
 		ret = entry->onInit(param);
-	if (ret != SCE_OK) {
+	if (ret == SCE_OK) {
+		if (((CommonDialogLoadFunc)g_work.loadFunc)(dialogType) != SCE_OK) {
+			releaseSlot(dialogType);
+			g_work.lastSlot--;
+			return SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
+		}
+	} else {
 		releaseSlot(dialogType);
 		g_work.lastSlot--;
-		return ret;
-	}
-	if (((CommonDialogLoadFunc)g_work.loadFunc)(dialogType) != SCE_OK) {
-		releaseSlot(dialogType);
-		g_work.lastSlot--;
-		return SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
 	}
 	return ret;
 }
@@ -668,18 +673,21 @@ int NestInitImpl(int dialogType, void *param, void *arg)
 /* waits until the dialog's plugin is done */
 static inline int waitPluginDone(int dialogType)
 {
-	int i;
+	CommonDialogSlot *slots = g_work.slot;
+	SceUInt32 i;
 	int ret;
 
-	i = findSlot(dialogType);
-	if (i < 0)
-		return SCE_COMMON_DIALOG_ERROR_NOT_IN_USE;
-	ret = sceKernelWaitSema(g_work.slot[i].doneSema, 1, NULL);
-	if (ret != SCE_OK) {
-		CDLG_PRINT_FATAL(ret);
-		return COMMON_DIALOG_ERROR_FATAL;
+	for (i = 0; i < COMMON_DIALOG_SLOT_NUM; i++) {
+		if (slots[i].dialogType == dialogType) {
+			ret = sceKernelWaitSema(slots[i].doneSema, 1, NULL);
+			if (ret != SCE_OK) {
+				CDLG_PRINT_FATAL(ret);
+				return COMMON_DIALOG_ERROR_FATAL;
+			}
+			return SCE_OK;
+		}
 	}
-	return SCE_OK;
+	return SCE_COMMON_DIALOG_ERROR_NOT_IN_USE;
 }
 
 /* a dialog's Term, on the worker thread: the first dialog's ends the PafMain thread */
@@ -702,30 +710,29 @@ int TermImpl(int dialogType)
 		return COMMON_DIALOG_ERROR_FATAL;
 	}
 
-	if (i != 0) {
+	if (i == 0) {
+		ret = sceKernelWaitThreadEnd(g_work.pafMainThread, &status, NULL);
+		if (ret != SCE_OK) {
+			CDLG_PRINT_FATAL(ret);
+			return COMMON_DIALOG_ERROR_FATAL;
+		}
+		ret = sceKernelDeleteThread(g_work.pafMainThread);
+		if (ret != SCE_OK) {
+			CDLG_PRINT_FATAL(ret);
+			return COMMON_DIALOG_ERROR_FATAL;
+		}
+		if (g_work.cdialogMode)
+			clearWorkerThreadOwner();
+		releaseSlot(dialogType);
+		if (g_work.cdialogMode)
+			SceSvcCtrl_077F8AF1();
+		printBudget("[SceCommonDialog] Term() completed, type %u", dialogType);
+		if (sceKernelIsCDialogAvailable() && sceKernelCDialogSetLeaseLimit(1) != SCE_OK)
+			return COMMON_DIALOG_ERROR_NO_BUDGET;
+	} else {
 		releaseSlot(dialogType);
 		g_work.lastSlot--;
-		return SCE_OK;
 	}
-
-	ret = sceKernelWaitThreadEnd(g_work.pafMainThread, &status, NULL);
-	if (ret != SCE_OK) {
-		CDLG_PRINT_FATAL(ret);
-		return COMMON_DIALOG_ERROR_FATAL;
-	}
-	ret = sceKernelDeleteThread(g_work.pafMainThread);
-	if (ret != SCE_OK) {
-		CDLG_PRINT_FATAL(ret);
-		return COMMON_DIALOG_ERROR_FATAL;
-	}
-	if (g_work.cdialogMode)
-		clearWorkerThreadOwner();
-	releaseSlot(dialogType);
-	if (g_work.cdialogMode)
-		SceSvcCtrl_077F8AF1();
-	printBudget("[SceCommonDialog] Term() completed, type %u", dialogType);
-	if (sceKernelIsCDialogAvailable() && sceKernelCDialogSetLeaseLimit(1) != SCE_OK)
-		return COMMON_DIALOG_ERROR_NO_BUDGET;
 	return SCE_OK;
 }
 

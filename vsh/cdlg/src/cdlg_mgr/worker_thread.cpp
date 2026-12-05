@@ -38,7 +38,7 @@ typedef struct CommonDialogWorker {
 	bool exitRequested;
 	/* no worker thread: the calls run on the caller */
 	bool direct;
-	SceUInt8 reserved10[6];
+	SceUInt8 directPad[6];
 	SceKernelLwMutexWork apiMutex;
 	SceUID apiMutexId;
 	SceUID requestSema;
@@ -255,6 +255,7 @@ int dispatch(void *func, SceUInt32 numArgs, va_list args, bool tryLock)
 
 	if (s_worker.direct) {
 		SceUInt32 argv[CDLG_DISPATCH_ARG_MAX];
+		int directResult;
 
 		for (i = 0; i < numArgs; i++)
 			argv[i] = va_arg(args, SceUInt32);
@@ -263,12 +264,13 @@ int dispatch(void *func, SceUInt32 numArgs, va_list args, bool tryLock)
 			CDLG_PRINT_FATAL(ret);
 			return COMMON_DIALOG_ERROR_FATAL;
 		}
-		result = callFunction(func, numArgs, argv);
+		directResult = callFunction(func, numArgs, argv);
 		ret = sceKernelUnlockLwMutex(&s_worker.apiMutex, 1);
-		if (ret == SCE_OK)
-			return result;
-		CDLG_PRINT_FATAL(ret);
-		return COMMON_DIALOG_ERROR_FATAL;
+		if (ret != SCE_OK) {
+			CDLG_PRINT_FATAL(ret);
+			return COMMON_DIALOG_ERROR_FATAL;
+		}
+		return directResult;
 	}
 
 	if (s_worker.thread == thread || s_worker.owner == thread) {

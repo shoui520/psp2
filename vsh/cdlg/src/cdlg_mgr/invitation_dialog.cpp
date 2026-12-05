@@ -200,12 +200,20 @@ int GetResult(SceInvitationDialogResult *result)
 	result->callbackArg = work->param.callbackArg;
 	result->result = work->result;
 	result->errorCode = work->errorCode;
-	if (work->param.mode == SCE_INVITATION_DIALOG_MODE_SEND && work->result == SCE_COMMON_DIALOG_RESULT_OK
-	    && work->errorCode == SCE_OK && result->sentOnlineIds != NULL) {
-		for (i = 0; i < work->sentNpIdCount; i++)
-			sceClibMemcpy_safe(&result->sentOnlineIds->onlineId[i], &work->sentNpId[i].handle,
-					   sizeof(SceNpOnlineId));
-		result->sentOnlineIds->count = work->sentNpIdCount;
+	switch (work->param.mode) {
+	case SCE_INVITATION_DIALOG_MODE_SEND:
+		if (work->result == SCE_COMMON_DIALOG_RESULT_OK && work->errorCode == SCE_OK
+		    && result->sentOnlineIds != NULL) {
+			for (i = 0; i < work->sentNpIdCount; i++)
+				sceClibMemcpy_safe(&result->sentOnlineIds->onlineId[i], &work->sentNpId[i].handle,
+						   sizeof(SceNpOnlineId));
+			result->sentOnlineIds->count = work->sentNpIdCount;
+		}
+		break;
+	case SCE_INVITATION_DIALOG_MODE_RECV:
+		break;
+	default:
+		break;
 	}
 	sceClibMemset(work->apiName, 0, sizeof(work->apiName));
 	UnlockDialog(COMMON_DIALOG_TYPE_INVITATION);

@@ -84,7 +84,6 @@ namespace VideoImportDialog {
 int checkParam(const SceVideoImportDialogParam *param)
 {
 	int ret;
-	int num;
 	int i;
 	int j;
 
@@ -95,9 +94,7 @@ int checkParam(const SceVideoImportDialogParam *param)
 		return ret;
 	if ((param->visibleCategory & ~SCE_VIDEOIMPORT_DIALOG_CATEGORY_DEFAULT) != 0)
 		return ret;
-	if (param->itemCount == 0)
-		return ret;
-	if (param->itemCount > SCE_VIDEOIMPORT_DIALOG_MAX_ITEM_NUM)
+	if (param->itemCount == 0 || param->itemCount > SCE_VIDEOIMPORT_DIALOG_MAX_ITEM_NUM)
 		return ret;
 	if ((param->filterType & ~(SCE_VIDEOIMPORT_DIALOG_FILTER_SELF_RECORDING
 				   | SCE_VIDEOIMPORT_DIALOG_FILTER_TITLE_ID)) != 0)
@@ -107,8 +104,7 @@ int checkParam(const SceVideoImportDialogParam *param)
 			return ret;
 		if (param->filterTitleIdNum > SCE_VIDEOIMPORT_DIALOG_MAX_TITLE_ID_FILTER_NUM)
 			return ret;
-		num = param->filterTitleIdNum;
-		for (i = 0; i < num; i++) {
+		for (i = 0; i < (int)param->filterTitleIdNum; i++) {
 			for (j = 0; j < SCE_VIDEOIMPORT_DIALOG_TITLE_ID_DATA_SIZE; j++) {
 				char c = (char)param->filterTitleId[i][j];
 

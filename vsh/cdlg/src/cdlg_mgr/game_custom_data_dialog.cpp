@@ -124,12 +124,22 @@ int checkUtf8Length(const char *str, SceUInt32 max)
 	return 0;
 }
 
+static inline int getLanguageId(const char *code)
+{
+	SceUInt32 i;
+
+	for (i = 0; i < GAME_CUSTOM_DATA_LANGUAGE_NUM; i++) {
+		if (sceClibStrcmp(s_languages[i].code, code) == 0)
+			return s_languages[i].language;
+	}
+	return SCE_SYSTEM_PARAM_LANG_ENGLISH_US;
+}
+
 /* true when every string is valid and no language comes twice */
 bool checkMultiLanguageStrings(SceUInt32 num, SceUInt32 max, const SceGameCustomDataMultiLanguageString *strings)
 {
 	bool used[GAME_CUSTOM_DATA_LANGUAGE_NUM];
 	SceUInt32 i;
-	SceUInt32 j;
 	int language;
 
 	if (num == 0)
@@ -138,20 +148,14 @@ bool checkMultiLanguageStrings(SceUInt32 num, SceUInt32 max, const SceGameCustom
 		return false;
 	for (i = 0; i < GAME_CUSTOM_DATA_LANGUAGE_NUM; i++)
 		used[i] = false;
-	for (i = 0; i < num; i++) {
-		if (strings[i].language == NULL)
+	for (SceUInt32 idx = 0; idx < num; idx++) {
+		if (strings[idx].language == NULL)
 			return false;
-		if (strings[i].str == NULL || strings[i].str[0] == '\0')
+		if (strings[idx].str == NULL || strings[idx].str[0] == '\0')
 			return false;
-		if (checkUtf8Length((const char *)strings[i].str, max) != 0)
+		if (checkUtf8Length((const char *)strings[idx].str, max) != 0)
 			return false;
-		language = SCE_SYSTEM_PARAM_LANG_ENGLISH_US;
-		for (j = 0; j < GAME_CUSTOM_DATA_LANGUAGE_NUM; j++) {
-			if (sceClibStrcmp(s_languages[j].code, (const char *)strings[i].language) == 0) {
-				language = s_languages[j].language;
-				break;
-			}
-		}
+		language = getLanguageId((const char *)strings[idx].language);
 		if (used[language])
 			return false;
 		used[language] = true;
@@ -412,10 +416,8 @@ int GetResult(SceGameCustomDataDialogResult *result)
 		return SCE_COMMON_DIALOG_ERROR_NULL;
 	if (GetStatus(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA) != SCE_COMMON_DIALOG_STATUS_FINISHED)
 		return SCE_COMMON_DIALOG_ERROR_NOT_FINISHED;
-	for (i = 0; i < sizeof(result->reserved); i++) {
-		if (result->reserved[i] != 0)
-			return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-	}
+	if (!isZeroFilled(result->reserved, sizeof(result->reserved)))
+		return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
 	LockDialog(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 	work = (CommonDialogGameCustomDataParam *)GetWorkMemory(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 	sceClibStrncpy(work->apiName, __FUNCTION__, sizeof(work->apiName) - 1);
@@ -433,6 +435,10 @@ int GetResult(SceGameCustomDataDialogResult *result)
 						   sizeof(SceNpOnlineId));
 			result->sentOnlineIds->count = work->sentNpIdCount;
 		}
+		break;
+	case SCE_GAME_CUSTOM_DATA_DIALOG_MODE_RECV:
+		break;
+	default:
 		break;
 	}
 	sceClibMemset(work->apiName, 0, sizeof(work->apiName));

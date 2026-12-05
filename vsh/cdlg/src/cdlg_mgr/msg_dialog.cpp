@@ -101,14 +101,6 @@ static inline int paramError(int number)
 	return SCE_MSG_DIALOG_ERROR_PARAM;
 }
 
-/* a button's text copied into the work memory */
-static inline void copyButtonMsg(SceChar8 *dst, const SceChar8 **msg)
-{
-	sceClibStrncpy((char *)dst, (const char *)*msg, SCE_MSG_DIALOG_BUTTON_MSG_SIZE);
-	*msg = dst;
-	dst[SCE_MSG_DIALOG_BUTTON_MSG_SIZE - 1] = '\0';
-}
-
 /* the caller's parameter into the work memory, with what its mode points to */
 int copyParam(CommonDialogMsgParam *work, const SceMsgDialogParam *param)
 {
@@ -129,12 +121,27 @@ int copyParam(CommonDialogMsgParam *work, const SceMsgDialogParam *param)
 				sceClibMemcpy_safe(&work->buttonParam, param->userMsgParam->buttonParam,
 						   sizeof(work->buttonParam));
 				work->param.userMsgParam->buttonParam = &work->buttonParam;
-				if (param->userMsgParam->buttonParam->msg1 != NULL)
-					copyButtonMsg(work->buttonMsg1, &work->buttonParam.msg1);
-				if (param->userMsgParam->buttonParam->msg2 != NULL)
-					copyButtonMsg(work->buttonMsg2, &work->buttonParam.msg2);
-				if (param->userMsgParam->buttonParam->msg3 != NULL)
-					copyButtonMsg(work->buttonMsg3, &work->buttonParam.msg3);
+				if (param->userMsgParam->buttonParam->msg1 != NULL) {
+					sceClibStrncpy((char *)work->buttonMsg1,
+						       (const char *)work->buttonParam.msg1,
+						       SCE_MSG_DIALOG_BUTTON_MSG_SIZE);
+					work->buttonParam.msg1 = work->buttonMsg1;
+					work->buttonMsg1[SCE_MSG_DIALOG_BUTTON_MSG_SIZE - 1] = '\0';
+				}
+				if (param->userMsgParam->buttonParam->msg2 != NULL) {
+					sceClibStrncpy((char *)work->buttonMsg2,
+						       (const char *)work->buttonParam.msg2,
+						       SCE_MSG_DIALOG_BUTTON_MSG_SIZE);
+					work->buttonParam.msg2 = work->buttonMsg2;
+					work->buttonMsg2[SCE_MSG_DIALOG_BUTTON_MSG_SIZE - 1] = '\0';
+				}
+				if (param->userMsgParam->buttonParam->msg3 != NULL) {
+					sceClibStrncpy((char *)work->buttonMsg3,
+						       (const char *)work->buttonParam.msg3,
+						       SCE_MSG_DIALOG_BUTTON_MSG_SIZE);
+					work->buttonParam.msg3 = work->buttonMsg3;
+					work->buttonMsg3[SCE_MSG_DIALOG_BUTTON_MSG_SIZE - 1] = '\0';
+				}
 			}
 		}
 		break;

@@ -68,21 +68,27 @@ int convertResult(int ret)
 {
 	switch (ret) {
 	case SCE_COMMON_DIALOG_ERROR_BUSY:
+		return ret;
 	case SCE_COMMON_DIALOG_ERROR_NULL:
+		return ret;
 	case SCE_COMMON_DIALOG_ERROR_NOT_RUNNING:
+		return ret;
 	case SCE_COMMON_DIALOG_ERROR_NOT_SUPPORTED:
+		return ret;
 	case SCE_COMMON_DIALOG_ERROR_NOT_FINISHED:
 	case SCE_COMMON_DIALOG_ERROR_NOT_IN_USE:
+		return ret;
 	case SCE_COMMON_DIALOG_ERROR_INVALID_INFOBAR_PARAM:
 	case SCE_COMMON_DIALOG_ERROR_INVALID_BG_COLOR:
 	case SCE_COMMON_DIALOG_ERROR_INVALID_DIMMER_COLOR:
+		return ret;
 	case COMPANION_UTIL_DIALOG_ERROR_INVALID_PARAM:
-		break;
+		return ret;
 	default:
-		if (ret < 0)
-			ret = SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
 		break;
 	}
+	if (ret < 0)
+		return SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
 	return ret;
 }
 

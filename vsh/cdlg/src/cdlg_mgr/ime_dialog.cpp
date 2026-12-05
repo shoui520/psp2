@@ -92,11 +92,18 @@ static inline int convertResult(int ret)
 	return toCommonDialogResult(ret);
 }
 
+/* sceKernelGetSystemSwVersion output with its 64-bit version word */
+typedef struct ImeSystemSwVersion {
+	SceSize size;
+	char versionString[0x1c];
+	SceUInt64 version;
+} ImeSystemSwVersion;
+
 /* the caller's parameter, as the SDK the application was built with allows
    it (internal: the system's own callers, through Init2) */
 int checkParam(const SceImeDialogParam *param, bool internal)
 {
-	SceKernelSystemSwVersion version;
+	ImeSystemSwVersion version;
 	SceUInt32 sdkVersion;
 	SceUInt32 maxType;
 	SceUInt32 maxTextLength;
@@ -110,20 +117,29 @@ int checkParam(const SceImeDialogParam *param, bool internal)
 
 	sdkVersion = param->sdkVersion;
 	version.size = sizeof(version);
-	if (sceKernelGetSystemSwVersion(&version) < 0)
+	if (sceKernelGetSystemSwVersion((SceKernelSystemSwVersion *)&version) < 0)
 		return SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
-	if (sdkVersion > version.version)
-		sdkVersion = version.version;
+	if (sdkVersion > (SceUInt32)version.version)
+		sdkVersion = (SceUInt32)version.version;
 	if (internal) {
-		if ((param->supportedLanguages & ~IME_DIALOG_SUPPORTED_LANGUAGES_INTERNAL) != 0)
+		if (((param->supportedLanguages ^ IME_DIALOG_SUPPORTED_LANGUAGES_INTERNAL) &
+		     param->supportedLanguages) != 0)
 			return SCE_IME_ERROR_INVALID_SUPPORTED_LANGUAGES;
 		if (param->type > SCE_IME_TYPE_MAIL &&
 		    (param->type < IME_DIALOG_TYPE_INTERNAL_FIRST || param->type > IME_DIALOG_TYPE_INTERNAL_LAST))
 			return SCE_IME_ERROR_INVALID_TYPE;
 		option = param->option;
 		multiline = option & SCE_IME_OPTION_MULTILINE;
+		if (multiline != 0) {
+			if (param->textBoxMode == SCE_IME_DIALOG_TEXTBOX_MODE_PASSWORD)
+				return (int)SCE_IME_DIALOG_ERROR_INVALID_TEXT_BOX_MODE;
+			if (sdkVersion >= IME_DIALOG_SDK_VERSION_TEXT_BOX_CLEAR &&
+			    param->textBoxMode == SCE_IME_DIALOG_TEXTBOX_MODE_WITH_CLEAR)
+				return (int)SCE_IME_DIALOG_ERROR_INVALID_TEXT_BOX_MODE;
+		}
 	} else {
-		if ((param->supportedLanguages & ~IME_DIALOG_SUPPORTED_LANGUAGES) != 0)
+		if (((param->supportedLanguages ^ IME_DIALOG_SUPPORTED_LANGUAGES) &
+		     param->supportedLanguages) != 0)
 			return SCE_IME_ERROR_INVALID_SUPPORTED_LANGUAGES;
 		maxType = SCE_IME_TYPE_EXTENDED_NUMBER;
 		if (sdkVersion >= IME_DIALOG_SDK_VERSION_MAIL)
@@ -131,37 +147,43 @@ int checkParam(const SceImeDialogParam *param, bool internal)
 		if (param->type > maxType)
 			return SCE_IME_ERROR_INVALID_TYPE;
 		option = param->option;
-		if ((option & ~IME_DIALOG_OPTIONS) != 0)
+		if (((option ^ IME_DIALOG_OPTIONS) & option) != 0)
 			return SCE_IME_ERROR_INVALID_OPTION;
-		multiline = param->option & SCE_IME_OPTION_MULTILINE;
-	}
-	if (option & SCE_IME_OPTION_MULTILINE) {
-		if (param->textBoxMode == SCE_IME_DIALOG_TEXTBOX_MODE_PASSWORD)
-			return (int)SCE_IME_DIALOG_ERROR_INVALID_TEXT_BOX_MODE;
-		if (sdkVersion >= IME_DIALOG_SDK_VERSION_TEXT_BOX_CLEAR &&
-		    param->textBoxMode == SCE_IME_DIALOG_TEXTBOX_MODE_WITH_CLEAR)
-			return (int)SCE_IME_DIALOG_ERROR_INVALID_TEXT_BOX_MODE;
+		multiline = option & SCE_IME_OPTION_MULTILINE;
+		if (multiline != 0) {
+			if (param->textBoxMode == SCE_IME_DIALOG_TEXTBOX_MODE_PASSWORD)
+				return (int)SCE_IME_DIALOG_ERROR_INVALID_TEXT_BOX_MODE;
+			if (sdkVersion >= IME_DIALOG_SDK_VERSION_TEXT_BOX_CLEAR &&
+			    param->textBoxMode == SCE_IME_DIALOG_TEXTBOX_MODE_WITH_CLEAR)
+				return (int)SCE_IME_DIALOG_ERROR_INVALID_TEXT_BOX_MODE;
+		}
 	}
 	if (param->languagesForced != SCE_FALSE && param->languagesForced != SCE_TRUE)
 		return SCE_IME_ERROR_INTERNAL;
 	if (param->inputMethod != 0)
 		return SCE_IME_ERROR_INVALID_INPUT_METHOD;
-	if (param->enterLabel > SCE_IME_ENTER_LABEL_GO)
+	if ((SceInt32)param->enterLabel < 0 || (SceInt32)param->enterLabel > SCE_IME_ENTER_LABEL_GO)
 		return SCE_IME_ERROR_INVALID_ENTER_LABEL;
 	if (param->enterLabel != SCE_IME_ENTER_LABEL_DEFAULT && option == SCE_IME_OPTION_MULTILINE)
 		return SCE_IME_ERROR_INVALID_ENTER_LABEL;
 	if (sdkVersion >= IME_DIALOG_SDK_VERSION_TEXT_BOX_CLEAR) {
-		if (param->textBoxMode > SCE_IME_DIALOG_TEXTBOX_MODE_WITH_CLEAR)
+		if (param->textBoxMode != SCE_IME_DIALOG_TEXTBOX_MODE_DEFAULT &&
+		    param->textBoxMode != SCE_IME_DIALOG_TEXTBOX_MODE_PASSWORD &&
+		    param->textBoxMode != SCE_IME_DIALOG_TEXTBOX_MODE_WITH_CLEAR)
 			return (int)SCE_IME_DIALOG_ERROR_INVALID_TEXT_BOX_MODE;
-	} else if (param->textBoxMode >= SCE_IME_DIALOG_TEXTBOX_MODE_WITH_CLEAR) {
-		return (int)SCE_IME_DIALOG_ERROR_INVALID_TEXT_BOX_MODE;
+	} else {
+		if (param->textBoxMode != SCE_IME_DIALOG_TEXTBOX_MODE_DEFAULT &&
+		    param->textBoxMode != SCE_IME_DIALOG_TEXTBOX_MODE_PASSWORD)
+			return (int)SCE_IME_DIALOG_ERROR_INVALID_TEXT_BOX_MODE;
 	}
 	ret = (int)SCE_IME_DIALOG_ERROR_INVALID_DIALOG_MODE;
 	if (sdkVersion >= IME_DIALOG_SDK_VERSION_DIALOG_MODE) {
-		if (param->dialogMode > SCE_IME_DIALOG_DIALOG_MODE_WITH_CANCEL)
+		if (param->dialogMode != SCE_IME_DIALOG_DIALOG_MODE_DEFAULT &&
+		    param->dialogMode != SCE_IME_DIALOG_DIALOG_MODE_WITH_CANCEL)
 			return ret;
-	} else if (param->dialogMode != SCE_IME_DIALOG_DIALOG_MODE_DEFAULT) {
-		return ret;
+	} else {
+		if (param->dialogMode != SCE_IME_DIALOG_DIALOG_MODE_DEFAULT)
+			return ret;
 	}
 	maxTextLength = SCE_IME_DIALOG_MAX_TEXT_LENGTH;
 	if (param->sdkVersion <= IME_DIALOG_SDK_VERSION_LONG_TEXT)
@@ -222,12 +244,61 @@ int copyParam(CommonDialogImeParam *work, const SceImeDialogParam *param)
 	return SCE_OK;
 }
 
+static inline int lockWorkMemory(CommonDialogImeParam **outWork, const char *name)
+{
+	CommonDialogImeParam *work;
+	int ret;
+
+	ret = LockDialog(COMMON_DIALOG_TYPE_IME);
+	if (ret != SCE_OK)
+		return ret;
+	work = (CommonDialogImeParam *)GetWorkMemory(COMMON_DIALOG_TYPE_IME);
+	if (work == NULL) {
+		UnlockDialog(COMMON_DIALOG_TYPE_IME);
+		return SAVEDATA_DIALOG_ERROR_NO_WORK_MEMORY;
+	}
+	sceClibStrncpy(work->apiName, name, sizeof(work->apiName));
+	work->apiName[sizeof(work->apiName) - 1] = '\0';
+	*outWork = work;
+	return SCE_OK;
+}
+
+static inline int unlockWorkMemory(CommonDialogImeParam *work, const char *name)
+{
+	int ret;
+
+	if (sceClibStrncmp(work->apiName, name, sizeof(work->apiName)) != 0)
+		return SAVEDATA_DIALOG_ERROR_API_NAME;
+	sceClibMemset(work->apiName, 0, sizeof(work->apiName));
+	ret = UnlockDialog(COMMON_DIALOG_TYPE_IME);
+	if (ret != SCE_OK)
+		return ret;
+	return SCE_OK;
+}
+
+static inline bool isDialogModeSupported(const SceImeDialogParam *param)
+{
+	ImeSystemSwVersion version;
+	SceUInt32 sdkVersion;
+
+	sdkVersion = param->sdkVersion;
+	version.size = sizeof(version);
+	if (sceKernelGetSystemSwVersion((SceKernelSystemSwVersion *)&version) < 0)
+		return false;
+	if (sdkVersion > (SceUInt32)version.version)
+		sdkVersion = (SceUInt32)version.version;
+	return sdkVersion >= IME_DIALOG_SDK_VERSION_DIALOG_MODE;
+}
+
 /* Init and Init2: the parameter checked, then into the work memory */
 static inline int init(const SceImeDialogParam *param, bool internal, const char *name)
 {
+	CommonDialogImeParam *work;
 	bool infobarShown;
+	int unlockRet;
 	int ret;
 
+	work = NULL;
 	if (param == NULL) {
 		ret = SCE_COMMON_DIALOG_ERROR_NULL;
 	} else {
@@ -235,30 +306,25 @@ static inline int init(const SceImeDialogParam *param, bool internal, const char
 		if (ret != SCE_OK)
 			return ret;
 		ret = checkCommonParamWithInfobar(&param->commonParam, &infobarShown, false, false);
-		if (ret == SCE_OK)
-			ret = AllocateWorkMemory(COMMON_DIALOG_TYPE_IME, sizeof(CommonDialogImeParam));
 		if (ret == SCE_OK) {
-			ImeApiScope scope(name, ret);
-
+			ret = AllocateWorkMemory(COMMON_DIALOG_TYPE_IME, sizeof(CommonDialogImeParam));
 			if (ret == SCE_OK) {
-				CommonDialogImeParam *work = scope.work();
-
-				ret = copyParam(work, param);
+				ret = lockWorkMemory(&work, name);
 				if (ret == SCE_OK) {
-					SceKernelSystemSwVersion version;
-					SceUInt32 sdkVersion;
-
-					sdkVersion = param->sdkVersion;
-					version.size = sizeof(version);
-					if (sceKernelGetSystemSwVersion(&version) >= 0) {
-						if (sdkVersion > version.version)
-							sdkVersion = version.version;
-						work->hasButton = sdkVersion >= IME_DIALOG_SDK_VERSION_DIALOG_MODE;
-					} else {
-						work->hasButton = false;
+					ret = copyParam(work, param);
+					if (ret == SCE_OK) {
+						if (isDialogModeSupported(param))
+							work->hasButton = true;
+						else
+							work->hasButton = false;
+						work->paramSet = 1;
+						work->infobarShown = infobarShown;
 					}
-					work->paramSet = 1;
-					work->infobarShown = infobarShown;
+				}
+				if (work != NULL) {
+					unlockRet = unlockWorkMemory(work, name);
+					if (unlockRet != SCE_OK && ret == SCE_OK)
+						ret = unlockRet;
 				}
 			}
 		}

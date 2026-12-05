@@ -228,7 +228,7 @@ int checkParam(const SceCameraImportDialogParam *param)
 
 /* the parameter of SDK 1.03 and later: the resolutions on offer size the
    output buffer, and the GPU check also takes mapped memory */
-int checkParam2(const SceCameraImportDialogParam *param)
+int checkParamExtended(const SceCameraImportDialogParam *param)
 {
 	SceKernelMemBlockInfo info;
 	const SceCameraImportDialogMemoryRawParam *raw;
@@ -366,7 +366,7 @@ int _OnInit(const SceCameraImportDialogParam *param, int priority, int drawPrior
 		if (param->sdkVersion < CAMERAIMPORT_DIALOG_SDK_VERSION_CHECK2)
 			ret = checkParam(param);
 		else
-			ret = checkParam2(param);
+			ret = checkParamExtended(param);
 		if (ret == SCE_OK) {
 			option.keepInfobar = false;
 			option.hideInfobar = true;

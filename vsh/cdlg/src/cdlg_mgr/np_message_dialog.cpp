@@ -112,53 +112,35 @@ static inline bool showsListForDetail(const char *titleId)
 	       sceClibStrncmp("PCSG00039", titleId, NP_MESSAGE_DIALOG_TITLE_ID_SIZE) == 0;
 }
 
-/* the send dialog's parameter */
-static inline int checkSendParam(const SceNpMessageDialogParam *param, const char *communicationId)
+static inline int lockWorkMemory(CommonDialogNpMessageParam **outWork, const char *name)
 {
-	SceIoStat stat;
-	const SceChar8 *body;
-	SceChar8 c;
-	SceUInt32 n;
+	CommonDialogNpMessageParam *work;
+	int ret;
 
-	if (param->sendParam->npIdsCount > SCE_NP_MESSAGE_DIALOG_MAX_RECIPIENTS)
-		return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-	if (param->sendParam->indexIconPath != NULL &&
-	    (sceIoGetstat((const char *)param->sendParam->indexIconPath, &stat) < 0 ||
-	     stat.st_size > SCE_NP_MESSAGE_DIALOG_MAX_INDEX_ICON_SIZE))
-		return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-	body = param->sendParam->body;
-	if (body != NULL) {
-		c = *body;
-		n = 0;
-		if (c != 0) {
-			while (n < SCE_NP_MESSAGE_DIALOG_MAX_BODY_SIZE) {
-				c = *++body;
-				n++;
-				if (c == 0)
-					break;
-			}
-			if (n == SCE_NP_MESSAGE_DIALOG_MAX_BODY_SIZE && c != 0)
-				return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-		}
+	ret = LockDialog(COMMON_DIALOG_TYPE_NP_MESSAGE);
+	if (ret != SCE_OK)
+		return ret;
+	work = (CommonDialogNpMessageParam *)GetWorkMemory(COMMON_DIALOG_TYPE_NP_MESSAGE);
+	if (work == NULL) {
+		UnlockDialog(COMMON_DIALOG_TYPE_NP_MESSAGE);
+		return NP_MESSAGE_DIALOG_ERROR_NO_WORK_MEMORY;
 	}
-	if (param->sendParam->dataSize > SCE_NP_MESSAGE_DIALOG_MAX_ATTACHMENT_SIZE)
-		return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-	if (param->type == SCE_NP_MESSAGE_DIALOG_TYPE_STORE_LINK_ATTACHMENT) {
-		if (param->sendParam->indexIconPath != NULL)
-			return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-		if (param->sendParam->data == NULL ||
-		    param->sendParam->dataSize < NP_MESSAGE_DIALOG_STORE_LINK_SCHEME_LENGTH ||
-		    sceClibStrncmp((const char *)param->sendParam->data, NP_MESSAGE_DIALOG_STORE_LINK_SCHEME,
-				   NP_MESSAGE_DIALOG_STORE_LINK_SCHEME_LENGTH) != 0)
-			return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-	}
-	if (param->type == SCE_NP_MESSAGE_DIALOG_TYPE_INVITATION_ATTACHMENT &&
-	    param->sendParam->expireMinutes == 0 && !sceAppMgrIsDevelopmentMode()) {
-		if (sceClibStrncmp(communicationId, NP_MESSAGE_DIALOG_SYSTEM_COMMUNICATION_ID,
-				   sceClibStrnlen(NP_MESSAGE_DIALOG_SYSTEM_COMMUNICATION_ID,
-						  NP_MESSAGE_DIALOG_COMMUNICATION_ID_SIZE)) != 0)
-			return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-	}
+	sceClibStrncpy(work->apiName, name, sizeof(work->apiName));
+	work->apiName[sizeof(work->apiName) - 1] = '\0';
+	*outWork = work;
+	return SCE_OK;
+}
+
+static inline int unlockWorkMemory(CommonDialogNpMessageParam *work, const char *name)
+{
+	int ret;
+
+	if (sceClibStrncmp(work->apiName, name, sizeof(work->apiName)) != 0)
+		return NP_MESSAGE_DIALOG_ERROR_API_NAME;
+	sceClibMemset(work->apiName, 0, sizeof(work->apiName));
+	ret = UnlockDialog(COMMON_DIALOG_TYPE_NP_MESSAGE);
+	if (ret != SCE_OK)
+		return ret;
 	return SCE_OK;
 }
 
@@ -168,94 +150,145 @@ static inline int checkSendParam(const SceNpMessageDialogParam *param, const cha
 int OnInit(void *arg)
 {
 	SceNpMessageDialogParam *param = (SceNpMessageDialogParam *)arg;
-	char titleId[NP_MESSAGE_DIALOG_TITLE_ID_SIZE] = { 0 };
-	char communicationId[NP_MESSAGE_DIALOG_COMMUNICATION_ID_SIZE] = { 0 };
-	CommonDialogNpMessageParam *work;
+	CommonDialogNpMessageParam *work = NULL;
 	bool infobarShown;
 	int unlockRet;
 	int ret;
 
-	if (param == NULL)
-		return SCE_COMMON_DIALOG_ERROR_NULL;
-	if (sceAppMgrAppParamGetString(sceKernelGetProcessId(), CDLG_APP_PARAM_TITLE_ID, titleId,
-				       sizeof(titleId)) != SCE_OK)
-		return SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
-	if (showsListForDetail(titleId) && param->detailParam == NULL && param->listParam != NULL &&
-	    param->mode == SCE_NP_MESSAGE_DIALOG_MODE_MESSAGE_DETAIL)
-		param->mode = SCE_NP_MESSAGE_DIALOG_MODE_MESSAGE_LIST;
-	if (!sceAppMgrIsDevelopmentMode()) {
-		if (sceAppMgrAppParamGetString(sceKernelGetProcessId(), CDLG_APP_PARAM_NP_COMMUNICATION_ID,
-					       communicationId, sizeof(communicationId)) != SCE_OK)
-			return SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
-		if (communicationId[0] == '\0') {
-			sceClibPrintf("sceNpMessageDialogInit() Error param.sfo NP_COMMUNICATION_ID\n");
-			return SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
+	do {
+		if (param == NULL) {
+			ret = SCE_COMMON_DIALOG_ERROR_NULL;
+			break;
 		}
-	}
-	if (param->mode <= SCE_NP_MESSAGE_DIALOG_MODE_INVALID || param->mode > SCE_NP_MESSAGE_DIALOG_MODE_MESSAGE_GET)
-		return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-	if (param->type <= SCE_NP_MESSAGE_DIALOG_TYPE_INVALID ||
-	    param->type > SCE_NP_MESSAGE_DIALOG_TYPE_STORE_LINK_ATTACHMENT)
-		return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-	if ((param->options & SCE_NP_MESSAGE_DIALOG_OPTION_FORBID_EDIT_MESSAGE) != 0 &&
-	    (param->options & SCE_NP_MESSAGE_DIALOG_OPTION_PERMIT_EDIT_PREDEFINED_MESSAGE) != 0)
-		return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-	if (param->mode == SCE_NP_MESSAGE_DIALOG_MODE_MESSAGE_SEND && param->sendParam != NULL) {
-		ret = checkSendParam(param, communicationId);
+		char titleId[NP_MESSAGE_DIALOG_TITLE_ID_SIZE] = { 0 };
+		char communicationId[NP_MESSAGE_DIALOG_COMMUNICATION_ID_SIZE] = { 0 };
+		if (sceAppMgrAppParamGetString(sceKernelGetProcessId(), CDLG_APP_PARAM_TITLE_ID, titleId,
+					       sizeof(titleId)) != SCE_OK) {
+			ret = SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
+			break;
+		}
+		if (showsListForDetail(titleId) && param->detailParam == NULL && param->listParam != NULL &&
+		    param->mode == SCE_NP_MESSAGE_DIALOG_MODE_MESSAGE_DETAIL)
+			param->mode = SCE_NP_MESSAGE_DIALOG_MODE_MESSAGE_LIST;
+		if (!sceAppMgrIsDevelopmentMode()) {
+			if (sceAppMgrAppParamGetString(sceKernelGetProcessId(), CDLG_APP_PARAM_NP_COMMUNICATION_ID,
+						       communicationId, sizeof(communicationId)) != SCE_OK) {
+				ret = SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
+				break;
+			}
+			if (communicationId[0] == '\0') {
+				sceClibPrintf("sceNpMessageDialogInit() Error param.sfo NP_COMMUNICATION_ID\n");
+				ret = SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
+				break;
+			}
+		}
+		if (param->mode <= SCE_NP_MESSAGE_DIALOG_MODE_INVALID ||
+		    param->mode > SCE_NP_MESSAGE_DIALOG_MODE_MESSAGE_GET) {
+			ret = SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
+			break;
+		}
+		if (param->type <= SCE_NP_MESSAGE_DIALOG_TYPE_INVALID ||
+		    param->type > SCE_NP_MESSAGE_DIALOG_TYPE_STORE_LINK_ATTACHMENT) {
+			ret = SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
+			break;
+		}
+		if ((param->options & SCE_NP_MESSAGE_DIALOG_OPTION_FORBID_EDIT_MESSAGE) != 0 &&
+		    (param->options & SCE_NP_MESSAGE_DIALOG_OPTION_PERMIT_EDIT_PREDEFINED_MESSAGE) != 0) {
+			ret = SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
+			break;
+		}
+		if (param->mode == SCE_NP_MESSAGE_DIALOG_MODE_MESSAGE_SEND && param->sendParam != NULL) {
+			SceIoStat stat;
+			SceUInt32 n;
+
+			if (param->sendParam->npIdsCount > SCE_NP_MESSAGE_DIALOG_MAX_RECIPIENTS) {
+				ret = SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
+				break;
+			}
+			if (param->sendParam->indexIconPath != NULL &&
+			    (sceIoGetstat((const char *)param->sendParam->indexIconPath, &stat) < 0 ||
+			     (stat.st_size > 0 && stat.st_size > SCE_NP_MESSAGE_DIALOG_MAX_INDEX_ICON_SIZE))) {
+				ret = SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
+				break;
+			}
+			if (param->sendParam->body != NULL) {
+				const char *p = (const char *)param->sendParam->body;
+
+				n = 0;
+				while (p[n] != '\0' && n < SCE_NP_MESSAGE_DIALOG_MAX_BODY_SIZE)
+					n++;
+				if (n == SCE_NP_MESSAGE_DIALOG_MAX_BODY_SIZE && p[n] != '\0') {
+					ret = SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
+					break;
+				}
+			}
+			if (param->sendParam->dataSize > SCE_NP_MESSAGE_DIALOG_MAX_ATTACHMENT_SIZE) {
+				ret = SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
+				break;
+			}
+			if (param->type == SCE_NP_MESSAGE_DIALOG_TYPE_STORE_LINK_ATTACHMENT) {
+				if (param->sendParam->indexIconPath != NULL) {
+					ret = SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
+					break;
+				}
+				if (param->sendParam->data == NULL ||
+				    param->sendParam->dataSize < NP_MESSAGE_DIALOG_STORE_LINK_SCHEME_LENGTH ||
+				    sceClibStrncmp((const char *)param->sendParam->data,
+						   NP_MESSAGE_DIALOG_STORE_LINK_SCHEME,
+						   NP_MESSAGE_DIALOG_STORE_LINK_SCHEME_LENGTH) != 0) {
+					ret = SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
+					break;
+				}
+			}
+			if (param->type == SCE_NP_MESSAGE_DIALOG_TYPE_INVITATION_ATTACHMENT &&
+			    param->sendParam->expireMinutes == 0 && !sceAppMgrIsDevelopmentMode()) {
+				if (sceClibStrncmp(communicationId, NP_MESSAGE_DIALOG_SYSTEM_COMMUNICATION_ID,
+						   sceClibStrnlen(NP_MESSAGE_DIALOG_SYSTEM_COMMUNICATION_ID,
+								  NP_MESSAGE_DIALOG_COMMUNICATION_ID_SIZE)) != 0) {
+					ret = SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
+					break;
+				}
+			}
+		}
+		if (param->mode == SCE_NP_MESSAGE_DIALOG_MODE_MESSAGE_GET) {
+			if (param->getParam->messageBody == NULL) {
+				ret = SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
+				break;
+			}
+			if (param->getParam->attachedData == NULL) {
+				ret = SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
+				break;
+			}
+		}
+		ret = AllocateWorkMemory(COMMON_DIALOG_TYPE_NP_MESSAGE, sizeof(CommonDialogNpMessageParam));
 		if (ret != SCE_OK)
-			return ret;
-	}
-	if (param->mode == SCE_NP_MESSAGE_DIALOG_MODE_MESSAGE_GET) {
-		if (param->getParam->messageBody == NULL)
-			return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-		if (param->getParam->attachedData == NULL)
-			return SCE_COMMON_DIALOG_ERROR_INVALID_ARGUMENT;
-	}
-	ret = AllocateWorkMemory(COMMON_DIALOG_TYPE_NP_MESSAGE, sizeof(CommonDialogNpMessageParam));
-	if (ret != SCE_OK)
-		return ret;
-	/* the work memory taken by hand: when the info bar cannot be set, Sony's
-	   returns with the dialog still locked */
-	work = NULL;
-	ret = LockDialog(COMMON_DIALOG_TYPE_NP_MESSAGE);
-	if (ret == SCE_OK) {
-		work = (CommonDialogNpMessageParam *)GetWorkMemory(COMMON_DIALOG_TYPE_NP_MESSAGE);
+			break;
+		/* the work memory taken by hand: when the info bar cannot be set, Sony's
+		   returns with the dialog still locked */
+		ret = lockWorkMemory(&work, __FUNCTION__);
+		if (ret == SCE_OK) {
+			sceClibMemset(work, 0, __builtin_offsetof(CommonDialogNpMessageParam, apiName));
+			sceClibMemcpy_safe(&work->param, param, sizeof(work->param));
+			work->pluginResult = -1;
+			if (param->commonParam.bgColor != NULL) {
+				sceClibMemcpy_safe(&work->bgColor, param->commonParam.bgColor, sizeof(work->bgColor));
+				work->param.commonParam.bgColor = &work->bgColor;
+			} else {
+				work->bgColor.r = 38;
+				work->bgColor.g = 40;
+				work->bgColor.b = 46;
+				work->bgColor.a = 255;
+			}
+			ret = checkCommonParamWithInfobar(&param->commonParam, &infobarShown, true, false);
+			if (ret != SCE_OK)
+				break;
+		}
 		if (work != NULL) {
-			sceClibStrncpy(work->apiName, __FUNCTION__, sizeof(work->apiName));
-			work->apiName[sizeof(work->apiName) - 1] = '\0';
-			ret = SCE_OK;
-		} else {
-			ret = NP_MESSAGE_DIALOG_ERROR_NO_WORK_MEMORY;
-			UnlockDialog(COMMON_DIALOG_TYPE_NP_MESSAGE);
+			unlockRet = unlockWorkMemory(work, __FUNCTION__);
+			if (unlockRet != SCE_OK && ret == SCE_OK)
+				ret = unlockRet;
 		}
-	}
-	if (ret == SCE_OK) {
-		sceClibMemset(work, 0, __builtin_offsetof(CommonDialogNpMessageParam, apiName));
-		sceClibMemcpy_safe(&work->param, param, sizeof(work->param));
-		work->pluginResult = -1;
-		if (param->commonParam.bgColor != NULL) {
-			sceClibMemcpy_safe(&work->bgColor, param->commonParam.bgColor, sizeof(work->bgColor));
-			work->param.commonParam.bgColor = &work->bgColor;
-		} else {
-			work->bgColor.r = 38;
-			work->bgColor.g = 40;
-			work->bgColor.b = 46;
-			work->bgColor.a = 255;
-		}
-		ret = checkCommonParamWithInfobar(&param->commonParam, &infobarShown, true, false);
-		if (ret != SCE_OK)
-			return ret;
-	}
-	if (work != NULL) {
-		if (sceClibStrncmp(work->apiName, __FUNCTION__, sizeof(work->apiName)) != 0) {
-			unlockRet = NP_MESSAGE_DIALOG_ERROR_API_NAME;
-		} else {
-			sceClibMemset(work->apiName, 0, sizeof(work->apiName));
-			unlockRet = UnlockDialog(COMMON_DIALOG_TYPE_NP_MESSAGE);
-		}
-		if (unlockRet != SCE_OK && ret == SCE_OK)
-			ret = unlockRet;
-	}
+	} while (0);
 	return ret;
 }
 

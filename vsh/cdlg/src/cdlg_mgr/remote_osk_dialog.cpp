@@ -62,25 +62,21 @@ static const SceWChar16 s_emptyTitle[] = { 0 };
 int setParam(CommonDialogRemoteOskParam *work, const RemoteOskDialogParam *param)
 {
 	const SceWChar16 *title;
-	SceWChar16 c;
+	SceWChar16 *dst;
 	int n;
 
 	sceClibMemcpy_safe(&work->param, param, sizeof(work->param));
 	title = param->title;
+	dst = work->title;
 	if (title == NULL)
 		title = s_emptyTitle;
-	c = *title;
-	n = 0;
-	while (c != 0 && n < REMOTE_OSK_DIALOG_TITLE_LENGTH) {
-		work->title[n] = c;
-		c = *++title;
-		n++;
-	}
-	if (n >= REMOTE_OSK_DIALOG_TITLE_LENGTH)
-		work->title[n - 1] = 0;
-	else
+	for (n = 0; title[n] != 0 && n < REMOTE_OSK_DIALOG_TITLE_LENGTH; n++)
+		work->title[n] = title[n];
+	if (n < REMOTE_OSK_DIALOG_TITLE_LENGTH)
 		work->title[n] = 0;
-	work->param.title = work->title;
+	else
+		work->title[n - 1] = 0;
+	work->param.title = dst;
 	return SCE_OK;
 }
 
@@ -90,21 +86,27 @@ int convertResult(int ret)
 {
 	switch (ret) {
 	case SCE_COMMON_DIALOG_ERROR_BUSY:
+		return ret;
 	case SCE_COMMON_DIALOG_ERROR_NULL:
+		return ret;
 	case SCE_COMMON_DIALOG_ERROR_NOT_RUNNING:
+		return ret;
 	case SCE_COMMON_DIALOG_ERROR_NOT_SUPPORTED:
+		return ret;
 	case SCE_COMMON_DIALOG_ERROR_NOT_FINISHED:
 	case SCE_COMMON_DIALOG_ERROR_NOT_IN_USE:
+		return ret;
 	case SCE_COMMON_DIALOG_ERROR_INVALID_INFOBAR_PARAM:
 	case SCE_COMMON_DIALOG_ERROR_INVALID_BG_COLOR:
 	case SCE_COMMON_DIALOG_ERROR_INVALID_DIMMER_COLOR:
+		return ret;
 	case REMOTE_OSK_DIALOG_ERROR_UNKNOWN:
-		break;
+		return ret;
 	default:
-		if (ret < 0)
-			ret = SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
 		break;
 	}
+	if (ret < 0)
+		return SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;
 	return ret;
 }
 
