@@ -710,3 +710,56 @@ unsigned int swUnsignedDeltaCopy(unsigned int a, unsigned int b)
 		return a - b - 1;
 	return a - b;
 }
+
+/* validate an out-pointer pair and clear both words */
+#define SW_CLEAR_PAIR_COPY(n)						\
+	int swClearPairCopy##n(void *unused, unsigned int *first,	\
+			      unsigned int *second)			\
+	{								\
+		(void)unused;						\
+		if (first == 0)						\
+			return 5;					\
+		*first = 0;						\
+		*second = 0;						\
+		return 0;						\
+	}
+
+SW_CLEAR_PAIR_COPY(01)
+
+SW_CLEAR_PAIR_COPY(02)
+
+SW_CLEAR_PAIR_COPY(03)
+
+SW_CLEAR_PAIR_COPY(04)
+
+SW_CLEAR_PAIR_COPY(05)
+
+SW_CLEAR_PAIR_COPY(06)
+
+SW_CLEAR_PAIR_COPY(07)
+
+SW_CLEAR_PAIR_COPY(08)
+
+SW_CLEAR_PAIR_COPY(09)
+
+SW_CLEAR_PAIR_COPY(10)
+
+SW_CLEAR_PAIR_COPY(11)
+
+SW_CLEAR_PAIR_COPY(12)
+
+SW_CLEAR_PAIR_COPY(13)
+
+SW_CLEAR_PAIR_COPY(14)
+
+SW_CLEAR_PAIR_COPY(15)
+
+SW_CLEAR_PAIR_COPY(16)
+
+SW_CLEAR_PAIR_COPY(17)
+
+SW_CLEAR_PAIR_COPY(18)
+
+SW_CLEAR_PAIR_COPY(19)
+
+SW_CLEAR_PAIR_COPY(20)
