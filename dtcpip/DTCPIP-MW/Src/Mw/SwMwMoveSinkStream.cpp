@@ -188,6 +188,12 @@ extern "C" int SwMwMoveSinkStreamAbort(struct SwMwSinkStream *stream)
 	return status;
 }
 
+/* the end-of-stream accessor the manager calls: the out-of-line SetEOS entry */
+extern "C" int SwMwMoveSinkStreamSetEOS(struct SwMwSinkStream *stream)
+{
+	return SwMwMoveSinkStreamAbort(stream);
+}
+
 /* destroy the move stream: release its transfer, flush the sink's move and free it */
 extern "C" int SwMwMoveSinkStreamDestroy(struct SwMwSinkStream *stream)
 {

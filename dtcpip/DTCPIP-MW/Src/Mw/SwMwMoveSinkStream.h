@@ -46,5 +46,6 @@ int SwMwMoveSinkStreamIsOpen(struct SwMwSinkStream *stream);
 int SwMwMoveSinkStreamSetName(struct SwMwSinkStream *stream, const char *name);
 int SwMwMoveSinkStreamNoop(void);
 int SwMwMoveSinkStreamPoll(struct SwMwSinkStream *stream);
+int SwMwMoveSinkStreamSetEOS(struct SwMwSinkStream *stream);
 struct SwMwGate *SwMwMoveSinkStreamGate(struct SwMwSinkStream *stream);
 }
