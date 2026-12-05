@@ -7,7 +7,7 @@
 #   0 (12 B) fmt:4 symseg:4 code:8 patchseg:4 code2:8 dist2:4 | addend | offset
 #   1 ( 8 B) fmt:4 symseg:4 code:8 patchseg:4 offset_lo:12 | offset_hi:10 addend:22
 #   2 ( 8 B) fmt:4 symseg:4 code:8 offset:16 | addend          (offset += previous)
-#   3 ( 8 B) fmt:4 symseg:4 thumb:1 offset:18 dist2:5 | addend:22   (MOVW/MOVT pair)
+#   3 ( 8 B) fmt:4 symseg:4 thumb:1 offset:18 dist2:5 | addend          (MOVW/MOVT pair)
 #   4 ( 4 B) fmt:4 offset:23 dist2:5                           (pair, previous symbol)
 #   5 ( 4 B) fmt:4 dist1:9 dist2:5 dist3:9 dist4:5             (two pairs)
 #   6 ( 4 B) fmt:4 offset:28                                   (ABS32, addend from content)
@@ -109,7 +109,7 @@ def relocate(read, write, segs, data):
 			symseg, thumb = w0 >> 4 & 0xf, w0 >> 8 & 1
 			g["offset"] += w0 >> 9 & 0x3ffff
 			dist2 = w0 >> 27
-			A = w1 & 0x3fffff
+			A = w1
 			t1, t2 = (THM_MOVW, THM_MOVT) if thumb else (MOVW, MOVT)
 			g.update(S=base(symseg), A=A, type=t1, type2=t2)
 			P = g["addr"] + g["offset"]
