@@ -31,7 +31,7 @@
 typedef void (*SceTriggerUtilCallback)(int result, void *pArg);
 
 typedef struct SceTriggerUtilPeriodicTimerParam {
-	SceUInt8 reserved0[8];
+	SceUInt8 headerPad[8];
 	SceUInt32 interval;		/* never 0 */
 	SceUInt8 reserved[68];
 } SceTriggerUtilPeriodicTimerParam;
@@ -41,9 +41,9 @@ typedef struct SceTriggerUtilTimeOfDayTimerParam {
 } SceTriggerUtilTimeOfDayTimerParam;
 
 typedef struct SceTriggerUtilDailyTimerParam {
-	SceUInt32 reserved0;
+	SceUInt32 headerPad;
 	SceUInt32 time;			/* seconds after midnight */
-	SceUInt32 reserved1;
+	SceUInt32 dayPad;
 	SceUInt16 days;			/* SCE_TRIGGER_UTIL_DAILY_TIMER_DAYS_MASK bits, not none */
 	SceUInt8 reserved[66];
 } SceTriggerUtilDailyTimerParam;
