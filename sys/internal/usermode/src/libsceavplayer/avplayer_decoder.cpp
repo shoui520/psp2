@@ -206,7 +206,7 @@ int32_t AvCoreDecoder::processEvent()
 			avMspaceFree(flushFrame);
 		}
 
-		inputFifo->flush(avMspaceFree);
+		inputFifo->flush(::operator delete);
 		stateMachine->postAckEvent(AV_SENDER_DECODER, evType, ev.payload, 0);
 	} else if (evType == 3) {
 		avLogDebug(debugLevel, "ProcessEvent", 151, "Processing STOP event of Decoder");

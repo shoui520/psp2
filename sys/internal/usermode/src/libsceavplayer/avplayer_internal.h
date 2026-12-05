@@ -208,14 +208,19 @@ static inline int32_t avAtomicDecS32(volatile int32_t *target)
 
 /* Global mspace allocator and logging (avplayer_api.cpp) */
 extern SceClibMspace g_avCoreMspace;
+extern SceAvPlayerMemAllocator *g_avActiveMemAlloc;
 extern uint8_t g_avMp4Preloaded;
 
 int32_t avMspaceInit(SceSize size, void *memblock);
+void avMspaceDestroy();
 void *avMspaceAlloc(uint32_t alignment, SceSize size);
-void avMspaceFree(void *ptr);
-void *operator new(size_t size);
 void *operator new(size_t size, void *placement);
 void operator delete(void *ptr) throw();
+
+static inline void avMspaceFree(void *ptr)
+{
+	::operator delete(ptr);
+}
 
 void avLogDebug(int32_t level, const char *funcName, uint32_t line, const char *fmt, ...);
 void avLogError(int32_t level, const char *funcName, uint32_t line, const char *fmt, ...);
@@ -308,9 +313,8 @@ struct AvList {
 		sentinel = node;
 	}
 
-	void destroy()
+	void destroyMembers()
 	{
-		clear();
 		if (ownIterators == 0) {
 			if (beginIter != NULL)
 				avMspaceFree(beginIter);
@@ -320,6 +324,12 @@ struct AvList {
 				avMspaceFree(sentinel);
 		}
 		sceKernelDeleteLwMutex(&mutex);
+	}
+
+	void destroy()
+	{
+		clear();
+		destroyMembers();
 	}
 
 	void pushBack(const T &item)
@@ -667,6 +677,12 @@ public:
 /* AvSourceFilter base class (virtual interface) */
 class AvSourceFilter {
 public:
+	SceAvPlayerFileReplacement *fileOpsPtr;
+	SceAvPlayerMemAllocator *memAllocPtr;
+	int32_t debugLevel;
+	void *demuxHeapMem;
+	uint32_t demuxHeapSize;
+
 	virtual ~AvSourceFilter();
 	virtual int32_t init(const char *path, SceAvPlayerFileReplacement *fileOps, int32_t debugLevel);
 	virtual int32_t open();
@@ -685,8 +701,8 @@ public:
 	virtual void resetState();
 	virtual void clearFlags();
 	virtual int32_t getSourceType();
-	virtual int32_t isSeekable();
-	virtual int32_t getEncryptionInfo();
+	virtual int32_t isSeekable(void *arg);
+	virtual int32_t getEncryptionInfo(int32_t idx, void *arg);
 	virtual int32_t shutdown();
 };
 
@@ -694,7 +710,6 @@ public:
 class AvMp4SourceFilter : public AvSourceFilter {
 public:
 	void *mp4Demux;
-	int32_t debugLevel;
 	SceAvPlayerFileReplacement fileOps;
 	SceUID defaultFileFd;
 	uint64_t defaultFileSize;
@@ -719,8 +734,8 @@ public:
 	virtual void resetState();
 	virtual void clearFlags();
 	virtual int32_t getSourceType();
-	virtual int32_t isSeekable();
-	virtual int32_t getEncryptionInfo();
+	virtual int32_t isSeekable(void *arg);
+	virtual int32_t getEncryptionInfo(int32_t idx, void *arg);
 	virtual int32_t shutdown();
 };
 
@@ -882,6 +897,7 @@ public:
 	int32_t flushAllAUs();
 	int32_t getStreamCount();
 	void setLooping(uint8_t enable);
+	int32_t getEnabledStreamCount();
 };
 
 /* State machine callback type */
@@ -1001,11 +1017,11 @@ public:
 	int32_t fetchFrame(int32_t streamType, uint32_t streamIndex, SceAvPlayerFrameInfo *outFrame);
 	int32_t syncLoopAudio(uint32_t streamIndex, SceAvPlayerFrameInfo *outFrame);
 	void drainInactiveAudio(uint32_t *activeAudioIdx, uint32_t *enabledAudioIdx);
-	int32_t getAudioData(SceAvPlayerFrameInfo *outFrame);
+	bool getAudioData(SceAvPlayerFrameInfo *outFrame);
 	int32_t syncLoopVideo(uint32_t streamIndex, SceAvPlayerFrameInfo *outFrame);
-	int32_t getVideoData(SceAvPlayerFrameInfo *outFrame);
+	bool getVideoData(SceAvPlayerFrameInfo *outFrame);
 	int32_t getVideoDataEx(SceAvPlayerFrameInfoEx *outFrame);
-	int32_t isActive();
+	bool isActive();
 	int32_t isEof();
 	int32_t finalize();
 	int32_t setLooping(uint8_t loopFlag);
@@ -1022,21 +1038,10 @@ struct SceAvPlayerInstance {
 	AvController *controller;
 	AvMp4SourceFilter *sourceFilter;
 	AvList<AvDecoder *> decoderList;
-	void *demuxHeapMem;
-	SceAvPlayerEventReplacement userEventCb;
-	SceAvPlayerMemAllocator userMemAlloc;
-	SceAvPlayerFileReplacement userFileOps;
-	int32_t debugLevel;
-	uint32_t basePriority;
-	int32_t numOutputVideoFrameBuffers;
-	bool autoStart;
-	uint8_t reservedAuto[3];
-	const char *defaultLanguage;
 	void *coreHeapMem;
-	SceUID apiMutex;
+	void *demuxHeapMem;
+	SceAvPlayerInitData initData;
 	volatile uint32_t sourceAdded;
-	int32_t sourceCount;
-	int32_t activeFlag;
 };
 
 #endif /* SCE_AVPLAYER_INTERNAL_H */

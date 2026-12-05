@@ -34,6 +34,7 @@ target_link_options(vs0_sys_external_libsceavplayer PRIVATE
 	-Wl,--undefined=_ZN13AvCoreDecoder23flushTillNextSyncSampleEv
 	-Wl,--undefined=_ZN11AvCoreDemux14getStreamCountEv
 	-Wl,--undefined=_ZN11AvCoreDemux10setLoopingEh
+	-Wl,--undefined=_ZN11AvCoreDemux21getEnabledStreamCountEv
 	-Wl,--undefined=_ZN12AvController15setSourceFilterEP14AvSourceFilter
 	-Wl,--undefined=_ZN12AvControllerD1Ev
 	-Wl,--undefined=_ZN12AvControllerD2Ev

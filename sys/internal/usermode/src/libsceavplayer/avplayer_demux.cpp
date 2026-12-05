@@ -69,7 +69,8 @@ int32_t AvCoreDemux::checkSource(const char *path, SceAvPlayerFileReplacement *f
 			g_avMp4Preloaded = 1;
 		}
 
-		sourceFilter = new AvMp4SourceFilter();
+		void *mem = avMspaceAlloc(4, sizeof(AvMp4SourceFilter));
+		sourceFilter = (mem != NULL) ? new (mem) AvMp4SourceFilter() : NULL;
 		if (sourceFilter == NULL) {
 			avLogError(debugLevel, "CheckSource", 180, "Failed to allocate AvMp4SourceFilter");
 			return -1;
@@ -480,7 +481,17 @@ int32_t AvCoreDemux::flushAllAUs()
 	for (uint32_t i = 0; i < auFifoList.count; i++) {
 		AvAuFifo *fifo = auFifoList.at(i);
 		if (fifo != NULL)
-			fifo->flush(avMspaceFree);
+			fifo->flush(::operator delete);
 	}
 	return 0;
+}
+
+int32_t AvCoreDemux::getEnabledStreamCount()
+{
+	int32_t enabledCount = 0;
+	for (uint32_t i = 0; i < auFifoList.count; i++) {
+		if (auFifoList.at(i) != NULL)
+			enabledCount++;
+	}
+	return enabledCount;
 }

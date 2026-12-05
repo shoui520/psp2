@@ -121,13 +121,16 @@ int32_t AvSourceFilter::getSourceType()
 	return -1;
 }
 
-int32_t AvSourceFilter::isSeekable()
+int32_t AvSourceFilter::isSeekable(void *arg)
 {
+	(void)arg;
 	return -1;
 }
 
-int32_t AvSourceFilter::getEncryptionInfo()
+int32_t AvSourceFilter::getEncryptionInfo(int32_t idx, void *arg)
 {
+	(void)idx;
+	(void)arg;
 	return -1;
 }
 
@@ -421,15 +424,18 @@ int32_t AvMp4SourceFilter::getSourceType()
 	return SceMp4_D092A066(mp4Demux);
 }
 
-int32_t AvMp4SourceFilter::isSeekable()
+int32_t AvMp4SourceFilter::isSeekable(void *arg)
 {
+	(void)arg;
 	if (mp4Demux == NULL)
 		return 0;
 	return SceMp4_EFE299C9(mp4Demux);
 }
 
-int32_t AvMp4SourceFilter::getEncryptionInfo()
+int32_t AvMp4SourceFilter::getEncryptionInfo(int32_t idx, void *arg)
 {
+	(void)idx;
+	(void)arg;
 	return 0;
 }
 

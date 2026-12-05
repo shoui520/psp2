@@ -634,8 +634,12 @@ int32_t AvController::init(SceAvPlayerInitData *initData, void *playerInstance)
 	if (demux == NULL || demux->init(stateMachine, this, basePriority, debugLevel) < 0)
 		return -1;
 
-	registerVideoDecoder(new AvAvcDecoder());
-	registerAudioDecoder(new AvAacDecoder());
+	void *vidMem = avMspaceAlloc(1, sizeof(AvAvcDecoder));
+	if (vidMem != NULL)
+		registerVideoDecoder(new (vidMem) AvAvcDecoder());
+	void *audMem = avMspaceAlloc(1, sizeof(AvAacDecoder));
+	if (audMem != NULL)
+		registerAudioDecoder(new (audMem) AvAacDecoder());
 	return 0;
 }
 
@@ -1510,7 +1514,7 @@ void AvController::drainInactiveAudio(uint32_t *activeAudioIdx, uint32_t *enable
 	sceKernelUnlockMutex(streamMutex, 1);
 }
 
-int32_t AvController::getAudioData(SceAvPlayerFrameInfo *outFrame)
+bool AvController::getAudioData(SceAvPlayerFrameInfo *outFrame)
 {
 	int32_t result = 0;
 	int8_t curState = (int8_t)*stateMachine->getStatePtr();
@@ -1627,7 +1631,7 @@ int32_t AvController::syncLoopVideo(uint32_t streamIndex, SceAvPlayerFrameInfo *
 	return 0;
 }
 
-int32_t AvController::getVideoData(SceAvPlayerFrameInfo *outFrame)
+bool AvController::getVideoData(SceAvPlayerFrameInfo *outFrame)
 {
 	int32_t hasEnabledAudio = 0;
 	int32_t gotFrame = 0;
@@ -1776,7 +1780,7 @@ int32_t AvController::getVideoDataEx(SceAvPlayerFrameInfoEx *outFrame)
 	return got;
 }
 
-int32_t AvController::isActive()
+bool AvController::isActive()
 {
 	int32_t videoReady = 0;
 	int32_t audioReady = 0;
@@ -2151,7 +2155,7 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 					if (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO)
 						hasAudioDecoder = 1;
 				} else if (streamList.at(i)->auFifo != NULL) {
-					streamList.at(i)->auFifo->flush(avMspaceFree);
+					streamList.at(i)->auFifo->flush(::operator delete);
 				}
 			}
 			if (hasAudioDecoder == 0) {
