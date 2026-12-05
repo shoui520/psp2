@@ -9,15 +9,14 @@ namespace metagen {
 
 static inline uint16_t SwapU16(uint16_t v)
 {
-	return (uint16_t)((v << 8) | (v >> 8));
+	return (uint16_t)(((v & 0xFFu) << 8) + ((v >> 8) & 0xFFu));
 }
 
 static inline uint32_t SwapU32(uint32_t v)
 {
-	return ((v & 0x000000FFu) << 24) |
-	       ((v & 0x0000FF00u) << 8) |
-	       ((v & 0x00FF0000u) >> 8) |
-	       ((v & 0xFF000000u) >> 24);
+	uint32_t hi = ((v & 0xFFu) << 24) | (((v >> 8) & 0xFFu) << 16);
+	uint32_t lo = (((v >> 16) & 0xFFu) << 8) | ((v >> 24) & 0xFFu);
+	return hi | lo;
 }
 
 static const PhotoColumnMapEntry kTiffColumnMap[32] = {
@@ -142,84 +141,85 @@ int TiffPromoter::ParseHeader()
 			return SCE_PHOTO_ERROR_HEADER;
 
 		if (!littleEndian) {
-			tag = SwapU16(tag);
 			type = SwapU16(type);
+			tag = SwapU16(tag);
 			count = SwapU32(count);
+			if (type == 0 || type > 12)
+				return SCE_PHOTO_ERROR_HEADER;
+		} else {
+			if (type == 0 || type > 12)
+				return SCE_PHOTO_ERROR_HEADER;
 		}
-		if (type == 0 || type > 12)
-			return SCE_PHOTO_ERROR_HEADER;
 
-		if (tag >= 256 && tag <= 274) {
-			switch (tag) {
-			case 256: /* ImageWidth */
-				if ((type == 3 || type == 4) && count == 1) {
-					uint32_t v = value;
-					if (type == 3) {
-						v = (uint16_t)value;
-						if (!littleEndian)
-							v = SwapU16((uint16_t)value);
-					} else if (!littleEndian) {
-						v = SwapU32(value);
-					}
-					m_fields[47].i32 = (int32_t)v;
-					m_fields[47].valid = true;
-					m_fields[47].type = PHOTO_FIELD_INT32;
-					m_fields[47].count = 1;
-					ret = 0;
-				} else {
-					ret = SCE_PHOTO_ERROR_HEADER;
-				}
-				break;
-			case 257: /* ImageLength */
-				if ((type == 3 || type == 4) && count == 1) {
-					uint32_t v = value;
-					if (type == 3) {
-						v = (uint16_t)value;
-						if (!littleEndian)
-							v = SwapU16((uint16_t)value);
-					} else if (!littleEndian) {
-						v = SwapU32(value);
-					}
-					m_fields[48].i32 = (int32_t)v;
-					m_fields[48].valid = true;
-					m_fields[48].type = PHOTO_FIELD_INT32;
-					m_fields[48].count = 1;
-					ret = 0;
-				} else {
-					ret = SCE_PHOTO_ERROR_HEADER;
-				}
-				break;
-			case 262: /* PhotometricInterpretation */
-				if (type == 3 && count == 1) {
-					uint16_t v = (uint16_t)value;
+		switch (tag) {
+		case 256: /* ImageWidth */
+			if ((type == 3 || type == 4) && count == 1) {
+				if (type == 3) {
+					uint32_t v = (uint16_t)value;
 					if (!littleEndian)
-						v = SwapU16(v);
-					m_fields[50].i32 = (int32_t)v;
-					m_fields[50].valid = true;
-					m_fields[50].type = PHOTO_FIELD_INT32;
-					m_fields[50].count = 1;
-					ret = 0;
-				} else {
-					ret = SCE_PHOTO_ERROR_HEADER;
+						v = SwapU16((uint16_t)value);
+					value = v;
+				} else if (!littleEndian) {
+					value = SwapU32(value);
 				}
-				break;
-			case 274: /* Orientation */
-				if (type == 3 && count == 1) {
-					uint16_t v = (uint16_t)value;
-					if (!littleEndian)
-						v = SwapU16(v);
-					m_fields[49].i32 = (int32_t)v;
-					m_fields[49].valid = true;
-					m_fields[49].type = PHOTO_FIELD_INT32;
-					m_fields[49].count = 1;
-					ret = 0;
-				} else {
-					ret = SCE_PHOTO_ERROR_HEADER;
-				}
-				break;
-			default:
-				break;
+				m_fields[47].intVal = (int32_t)value;
+				m_fields[47].valid = true;
+				m_fields[47].type = PHOTO_FIELD_INT32;
+				m_fields[47].count = 1;
+				ret = 0;
+			} else {
+				ret = SCE_PHOTO_ERROR_HEADER;
 			}
+			break;
+		case 257: /* ImageLength */
+			if ((type == 3 || type == 4) && count == 1) {
+				if (type == 3) {
+					uint32_t v = (uint16_t)value;
+					if (!littleEndian)
+						v = SwapU16((uint16_t)value);
+					value = v;
+				} else if (!littleEndian) {
+					value = SwapU32(value);
+				}
+				m_fields[48].intVal = (int32_t)value;
+				m_fields[48].valid = true;
+				m_fields[48].type = PHOTO_FIELD_INT32;
+				m_fields[48].count = 1;
+				ret = 0;
+			} else {
+				ret = SCE_PHOTO_ERROR_HEADER;
+			}
+			break;
+		case 274: /* Orientation */
+			if (type == 3 && count == 1) {
+				uint16_t v = (uint16_t)value;
+				if (!littleEndian)
+					v = SwapU16(v);
+				m_fields[49].intVal = (int32_t)v;
+				m_fields[49].valid = true;
+				m_fields[49].type = PHOTO_FIELD_INT32;
+				m_fields[49].count = 1;
+				ret = 0;
+			} else {
+				ret = SCE_PHOTO_ERROR_HEADER;
+			}
+			break;
+		case 262: /* PhotometricInterpretation */
+			if (type == 3 && count == 1) {
+				uint16_t v = (uint16_t)value;
+				if (!littleEndian)
+					v = SwapU16(v);
+				m_fields[50].intVal = (int32_t)v;
+				m_fields[50].valid = true;
+				m_fields[50].type = PHOTO_FIELD_INT32;
+				m_fields[50].count = 1;
+				ret = 0;
+			} else {
+				ret = SCE_PHOTO_ERROR_HEADER;
+			}
+			break;
+		default:
+			break;
 		}
 	}
 
@@ -231,8 +231,8 @@ int TiffPromoter::ParseHeader()
 
 bool TiffPromoter::ValidateDimensions()
 {
-	int32_t pixels = m_fields[47].i32 * m_fields[48].i32;
-	if (m_fields[50].valid && m_fields[50].i32 == 3)
+	int32_t pixels = m_fields[47].intVal * m_fields[48].intVal;
+	if (m_fields[50].valid && m_fields[50].intVal == 3)
 		return pixels <= 0x7F800;
 	return pixels <= 0x1E0000;
 }
@@ -244,8 +244,8 @@ int TiffPromoter::FillTableFields()
 	EmitColumn(48, &err, false);
 	EmitColumn(49, &err, false);
 
-	m_width = m_fields[47].i32;
-	m_height = m_fields[48].i32;
+	m_width = m_fields[47].intVal;
+	m_height = m_fields[48].intVal;
 
 	EmitColumn(PHOTO_F_TITLE, &err, false);
 	EmitColumn(PHOTO_F_GENRE_TYPE, &err, false);

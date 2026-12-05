@@ -559,46 +559,46 @@ int JpegParserBase::ParseSof(int kind)
 	}
 
 	m_fields[wField].valid = true;
-	m_fields[wField].i32 = (int32_t)width;
+	m_fields[wField].intVal = (int32_t)width;
 	m_fields[wField].type = PHOTO_FIELD_INT32;
 	m_fields[wField].count = 1;
 
 	m_fields[hField].valid = true;
-	m_fields[hField].i32 = (int32_t)height;
+	m_fields[hField].intVal = (int32_t)height;
 	m_fields[hField].type = PHOTO_FIELD_INT32;
 	m_fields[hField].count = 1;
 
 	if (flagField != 99) {
 		m_fields[flagField].valid = true;
-		m_fields[flagField].i32 = 1;
+		m_fields[flagField].intVal = 1;
 		m_fields[flagField].type = PHOTO_FIELD_INT32;
 		m_fields[flagField].count = 1;
 	}
 
 	m_fields[codecField].valid = true;
 	m_fields[codecField].type = PHOTO_FIELD_INT32;
-	m_fields[codecField].i32 = PHOTO_CODEC_JPEG;
+	m_fields[codecField].intVal = PHOTO_CODEC_JPEG;
 	m_fields[codecField].count = 1;
 
 	if (subField != 99) {
 		if (c0 == 0x11 && c1 == 0x11 && c2 == 0x11) {
 			m_fields[subField].valid = true;
-			m_fields[subField].i32 = 1;
+			m_fields[subField].intVal = 1;
 			m_fields[subField].type = PHOTO_FIELD_INT32;
 			m_fields[subField].count = 1;
 		} else if (c0 == 0x21 && c1 == 0x11 && c2 == 0x11) {
 			m_fields[subField].valid = true;
-			m_fields[subField].i32 = 2;
+			m_fields[subField].intVal = 2;
 			m_fields[subField].type = PHOTO_FIELD_INT32;
 			m_fields[subField].count = 1;
 		} else if (c0 == 0x22 && c1 == 0x11 && c2 == 0x11) {
 			m_fields[subField].valid = true;
-			m_fields[subField].i32 = 3;
+			m_fields[subField].intVal = 3;
 			m_fields[subField].type = PHOTO_FIELD_INT32;
 			m_fields[subField].count = 1;
 		} else if (c0 == 0x41 && c1 == 0x11 && c2 == 0x11) {
 			m_fields[subField].valid = true;
-			m_fields[subField].i32 = 4;
+			m_fields[subField].intVal = 4;
 			m_fields[subField].type = PHOTO_FIELD_INT32;
 			m_fields[subField].count = 1;
 		}
@@ -636,7 +636,7 @@ int JpegParserBase::ParseApp13Iptc()
 					if (p[1] == 2 && p[2] == 120) {
 						char *caption = p + 5;
 						if (caption + recLen <= buf + len) {
-							if (!m_fields[23].AllocBuffer((SceSize)recLen + 1)) {
+							if (m_fields[23].AllocBuffer((SceSize)recLen + 1) != 0) {
 								return (int)0x80103F17;
 							}
 							sce_paf_memcpy(m_fields[23].allocBuf, caption, recLen);
@@ -664,10 +664,10 @@ int JpegParserBase::ParseApp13Iptc()
 
 int JpegParserBase::ParseExifThumbSof()
 {
-	if (!m_fields[69].valid || !m_fields[70].valid || m_fields[69].i32 <= 0)
+	if (!m_fields[69].valid || !m_fields[70].valid || m_fields[69].intVal <= 0)
 		return 0;
 
-	if (m_reader->Seek((int64_t)m_fields[69].i32, true) != 0)
+	if (m_reader->Seek((int64_t)m_fields[69].intVal, true) != 0)
 		return (int)0x80103F02;
 
 	uint8_t hdr[6] = { 0, 0, 0, 0, 0, 0 };
@@ -680,8 +680,8 @@ int JpegParserBase::ParseExifThumbSof()
 	if (soi != 0xFFD8)
 		return (int)0x80103F02;
 
-	int32_t nextPos = m_fields[69].i32 + (int32_t)segLen + 4;
-	while (nextPos < m_fields[69].i32 + m_fields[70].i32) {
+	int32_t nextPos = m_fields[69].intVal + (int32_t)segLen + 4;
+	while (nextPos < m_fields[69].intVal + m_fields[70].intVal) {
 		if (marker == 0xFFC0) {
 			m_thumbSeg.marker = marker;
 			m_thumbSeg.len = segLen;
@@ -1067,7 +1067,7 @@ int JpegParserBase::OnTag(uint16_t tag)
 				}
 
 				if (enc == 1) {
-					if (!m_fields[90].AllocBuffer(got - 7))
+					if (m_fields[90].AllocBuffer(got - 7) != 0)
 						return (int)0x80103F17;
 					fieldId = 90;
 					sce_paf_memcpy(m_fields[90].allocBuf, buf + 8, got - 8);
@@ -1081,7 +1081,7 @@ int JpegParserBase::OnTag(uint16_t tag)
 					paf::string utf8;
 					paf::common::Utf16ToUtf8(ws, &utf8);
 					if (utf8.length() != 0) {
-						if (!m_fields[90].AllocBuffer(utf8.length() + 1))
+						if (m_fields[90].AllocBuffer(utf8.length() + 1) != 0)
 							return (int)0x80103F17;
 						fieldId = 90;
 						sce_paf_memcpy(m_fields[90].allocBuf, utf8.c_str(), utf8.length());
@@ -1159,21 +1159,21 @@ int JpegParserBase::OnTag(uint16_t tag)
 			m_fields[69].type = PHOTO_FIELD_INT32;
 			m_fields[69].valid = true;
 			m_fields[69].count = 1;
-			m_fields[69].i32 = (int32_t)(m_tag.inlineVal + (uint32_t)m_tiffBaseOffset);
+			m_fields[69].intVal = (int32_t)(m_tag.inlineVal + (uint32_t)m_tiffBaseOffset);
 			goto apply_generic;
 		case 514: /* JPEGInterchangeFormatLength */ {
 			if (!m_fields[69].valid || m_tag.type != 4 || m_tag.count != 1)
 				goto unhandled;
 			if (m_tag.inlineVal >= m_seg.len)
 				goto unhandled;
-			int64_t thumbOff = (int64_t)m_fields[69].i32;
+			int64_t thumbOff = (int64_t)m_fields[69].intVal;
 			int64_t segEnd = m_seg.pos + (int64_t)m_seg.len;
 			if (thumbOff <= m_seg.pos || thumbOff >= segEnd ||
 			    thumbOff + (int64_t)m_tag.inlineVal > segEnd)
 				goto unhandled;
 			fieldId = 70;
 			m_fields[70].type = PHOTO_FIELD_INT32;
-			m_fields[70].i32 = (int32_t)m_tag.inlineVal;
+			m_fields[70].intVal = (int32_t)m_tag.inlineVal;
 			m_fields[70].valid = true;
 			m_fields[70].count = 1;
 			goto apply_generic;
@@ -1206,7 +1206,7 @@ int JpegParserBase::OnTag(uint16_t tag)
 			double deg = (ref[0] == 'N') ? ParseDmsToDegrees(dms, true)
 						     : ParseDmsToDegrees(dms, false);
 			fieldId = PHOTO_F_LATITUDE;
-			m_fields[PHOTO_F_LATITUDE].f64 = deg;
+			m_fields[PHOTO_F_LATITUDE].doubleVal = deg;
 			m_fields[PHOTO_F_LATITUDE].valid = true;
 			m_fields[PHOTO_F_LATITUDE].type = PHOTO_FIELD_DOUBLE;
 			m_fields[PHOTO_F_LATITUDE].count = 1;
@@ -1231,7 +1231,7 @@ int JpegParserBase::OnTag(uint16_t tag)
 			double deg = (ref[0] == 'E') ? ParseDmsToDegrees(dms, true)
 						     : ParseDmsToDegrees(dms, false);
 			fieldId = PHOTO_F_LONGITUDE;
-			m_fields[PHOTO_F_LONGITUDE].f64 = deg;
+			m_fields[PHOTO_F_LONGITUDE].doubleVal = deg;
 			m_fields[PHOTO_F_LONGITUDE].valid = true;
 			m_fields[PHOTO_F_LONGITUDE].type = PHOTO_FIELD_DOUBLE;
 			m_fields[PHOTO_F_LONGITUDE].count = 1;
@@ -1260,7 +1260,7 @@ int JpegParserBase::OnTag(uint16_t tag)
 			else if (altRef != 0)
 				goto unhandled;
 			fieldId = PHOTO_F_ALTITUDE;
-			m_fields[PHOTO_F_ALTITUDE].f64 = alt;
+			m_fields[PHOTO_F_ALTITUDE].doubleVal = alt;
 			m_fields[PHOTO_F_ALTITUDE].valid = true;
 			m_fields[PHOTO_F_ALTITUDE].type = PHOTO_FIELD_DOUBLE;
 			m_fields[PHOTO_F_ALTITUDE].count = 1;
@@ -1273,11 +1273,11 @@ int JpegParserBase::OnTag(uint16_t tag)
 			sce_paf_memcpy(ref, &m_tag.inlineVal, 2);
 			fieldId = 32;
 			if (ref[0] == 'T' && ref[1] == '\0')
-				m_fields[32].i32 = 1;
+				m_fields[32].intVal = 1;
 			else if (ref[0] == 'M' && ref[1] == '\0')
-				m_fields[32].i32 = 2;
+				m_fields[32].intVal = 2;
 			else
-				m_fields[32].i32 = 0;
+				m_fields[32].intVal = 0;
 			m_fields[32].valid = true;
 			m_fields[32].type = PHOTO_FIELD_INT32;
 			m_fields[32].count = 1;
@@ -1297,7 +1297,7 @@ int JpegParserBase::OnTag(uint16_t tag)
 			if (rat[1] == 0)
 				goto unhandled;
 			fieldId = 31;
-			m_fields[31].f64 = (double)rat[0] / (double)rat[1];
+			m_fields[31].doubleVal = (double)rat[0] / (double)rat[1];
 			m_fields[31].valid = true;
 			m_fields[31].type = PHOTO_FIELD_DOUBLE;
 			m_fields[31].count = 1;
@@ -1330,7 +1330,7 @@ int JpegParserBase::OnTag(uint16_t tag)
 				if (m_ifdKind == 2)
 					return 0;
 				fieldId = PHOTO_F_ORIENTATION_TYPE;
-				m_fields[PHOTO_F_ORIENTATION_TYPE].i32 = (int32_t)m_tag.inlineVal;
+				m_fields[PHOTO_F_ORIENTATION_TYPE].intVal = (int32_t)m_tag.inlineVal;
 				m_fields[PHOTO_F_ORIENTATION_TYPE].valid = true;
 				m_fields[PHOTO_F_ORIENTATION_TYPE].type = PHOTO_FIELD_INT32;
 				m_fields[PHOTO_F_ORIENTATION_TYPE].count = 1;
@@ -1369,7 +1369,7 @@ int JpegParserBase::OnTag(uint16_t tag)
 	case 258: /* BitsPerSample */ {
 		m_fields[92].type = PHOTO_FIELD_STRING;
 		fieldId = 92;
-		if (!m_fields[92].AllocBuffer(12))
+		if (m_fields[92].AllocBuffer(12) != 0)
 			return (int)0x80103F17;
 		int n = sce_paf_snprintf((char *)m_fields[92].allocBuf, 12, "%d", (int)m_tag.inlineVal);
 		m_fields[92].strPtr = (char *)m_fields[92].allocBuf;
@@ -1383,7 +1383,7 @@ int JpegParserBase::OnTag(uint16_t tag)
 		if (m_ifdCount <= 0)
 			goto unhandled;
 		fieldId = 71;
-		m_fields[71].i32 = (m_tag.inlineVal == 6) ? PHOTO_CODEC_JPEG : 0;
+		m_fields[71].intVal = (m_tag.inlineVal == 6) ? PHOTO_CODEC_JPEG : 0;
 		m_fields[71].type = PHOTO_FIELD_INT32;
 		m_fields[71].count = 1;
 		m_fields[71].valid = true;
@@ -1405,7 +1405,7 @@ apply_generic:
 			uint32_t sz = m_tag.byteSize;
 			if (sz > 0x2000)
 				sz = 0x2000;
-			if (!m_fields[fieldId].AllocBuffer(sz + 1))
+			if (m_fields[fieldId].AllocBuffer(sz + 1) != 0)
 				return (int)0x80103F17;
 			if (m_tag.byteSize > 4) {
 				int r = ReadTagData(m_fields[fieldId].allocBuf, sz, NULL);
@@ -1435,13 +1435,13 @@ apply_generic:
 			break;
 		}
 		case 3:
-			m_fields[fieldId].i32 = (int32_t)m_tag.inlineVal;
+			m_fields[fieldId].intVal = (int32_t)m_tag.inlineVal;
 			m_fields[fieldId].valid = true;
 			m_fields[fieldId].type = PHOTO_FIELD_INT32;
 			m_fields[fieldId].count = 1;
 			break;
 		case 4:
-			m_fields[fieldId].i32 = (int32_t)m_tag.inlineVal;
+			m_fields[fieldId].intVal = (int32_t)m_tag.inlineVal;
 			m_fields[fieldId].valid = true;
 			if (m_fields[fieldId].type == 0)
 				m_fields[fieldId].type = PHOTO_FIELD_INT32;
@@ -1459,7 +1459,7 @@ apply_generic:
 				rat[0] = SwapU32(rat[0]);
 				rat[1] = SwapU32(rat[1]);
 			}
-			if (!m_fields[fieldId].AllocBuffer(64))
+			if (m_fields[fieldId].AllocBuffer(64) != 0)
 				return (int)0x80103F17;
 			int n = sce_paf_snprintf((char *)m_fields[fieldId].allocBuf, 64,
 						 "%d/%d", (int)rat[0], (int)rat[1]);
@@ -1521,8 +1521,8 @@ int JpegPromoter::ParseHeader()
 bool JpegPromoter::ValidateDimensions()
 {
 	if ((m_flags & 1) != 0) {
-		int64_t pixels = (int64_t)m_fields[53].i32 * (int64_t)m_fields[54].i32;
-		if (m_fields[56].valid && m_fields[56].i32 == 1) {
+		int64_t pixels = (int64_t)m_fields[53].intVal * (int64_t)m_fields[54].intVal;
+		if (m_fields[56].valid && m_fields[56].intVal == 1) {
 			if (pixels <= 0 || pixels > 522240)
 				return false;
 		} else {
@@ -1530,7 +1530,7 @@ bool JpegPromoter::ValidateDimensions()
 				return false;
 		}
 	} else {
-		int64_t pixels = (int64_t)m_fields[48].i32 * (int64_t)m_fields[49].i32;
+		int64_t pixels = (int64_t)m_fields[48].intVal * (int64_t)m_fields[49].intVal;
 		if (pixels <= 0 || pixels > 40000000)
 			return false;
 	}
@@ -1563,14 +1563,14 @@ int JpegPromoter::FillTableFields()
 		EmitColumn(53, &err, false);
 		EmitColumn(54, &err, false);
 		EmitColumn(55, &err, false);
-		m_width = m_fields[53].i32;
-		m_height = m_fields[54].i32;
+		m_width = m_fields[53].intVal;
+		m_height = m_fields[54].intVal;
 	} else {
 		EmitColumn(48, &err, false);
 		EmitColumn(49, &err, false);
 		EmitColumn(50, &err, false);
-		m_width = m_fields[48].i32;
-		m_height = m_fields[49].i32;
+		m_width = m_fields[48].intVal;
+		m_height = m_fields[49].intVal;
 	}
 
 	if ((m_flags & 4) != 0) {
@@ -1780,8 +1780,8 @@ int MpoPromoter::ParseHeader()
 bool MpoPromoter::ValidateDimensions()
 {
 	if ((m_flags & 1) != 0) {
-		int64_t pixels = (int64_t)m_fields[53].i32 * (int64_t)m_fields[54].i32;
-		if (m_fields[56].valid && m_fields[56].i32 == 1) {
+		int64_t pixels = (int64_t)m_fields[53].intVal * (int64_t)m_fields[54].intVal;
+		if (m_fields[56].valid && m_fields[56].intVal == 1) {
 			if (pixels <= 0 || pixels > 522240)
 				return false;
 		} else {
@@ -1789,7 +1789,7 @@ bool MpoPromoter::ValidateDimensions()
 				return false;
 		}
 	} else {
-		int64_t pixels = (int64_t)m_fields[48].i32 * (int64_t)m_fields[49].i32;
+		int64_t pixels = (int64_t)m_fields[48].intVal * (int64_t)m_fields[49].intVal;
 		if (pixels <= 0 || pixels > 40000000)
 			return false;
 	}

@@ -36,6 +36,11 @@ const SceUInt8 CollatorJapanese::s_groupOrder[COLLATOR_CHAR_TYPE_COUNT] =
 static SceCesSJisUcsProfile *s_sjisProfile;
 static SceCesUcsProfileSheet s_sjisProfileSheet;
 
+struct SjisBuffer {
+	uint8_t bytes[16];
+	uint32_t length;
+};
+
 int CollatorJapanese::GetIndexOfLetter(unsigned int c)
 {
 	int index = COLLATOR_INDEX_NONE;
@@ -62,14 +67,13 @@ int CollatorJapanese::GetCharType(unsigned int c)
 	if (IsKana(c))
 		return COLLATOR_CHAR_KANA;
 	if (IsHan(c)) {
-		uint8_t sjis[16];
-		uint32_t length;
+		SjisBuffer buf;
 		int type = COLLATOR_CHAR_HAN;
 
 		if (s_sjisProfile == NULL)
 			s_sjisProfile = sceCesUcsProfileInitSJis1997Cp932(&s_sjisProfileSheet);
-		if (sceCesUtf32ToMbc(c, &s_sjisProfile->cesMbcsUcsPrf, sjis, sizeof(sjis),
-				     &length) == 0 && length != 0)
+		if (sceCesUtf32ToMbc(c, &s_sjisProfile->cesMbcsUcsPrf, buf.bytes, sizeof(buf.bytes),
+				     &buf.length) == 0 && buf.length != 0)
 			type = COLLATOR_CHAR_HAN_READING;
 		return type;
 	}
@@ -79,17 +83,16 @@ int CollatorJapanese::GetCharType(unsigned int c)
 /* a Han character by its Shift_JIS code, which orders JIS X 0208's kanji by reading */
 unsigned int CollatorJapanese::GetHanReadingWeight(unsigned int c)
 {
-	uint8_t sjis[16];
-	uint32_t length;
+	SjisBuffer buf;
 
 	if (c >= 0xffff)
 		return 0;
 	if (s_sjisProfile == NULL)
 		s_sjisProfile = sceCesUcsProfileInitSJis1997Cp932(&s_sjisProfileSheet);
-	if (sceCesUtf32ToMbc(c, &s_sjisProfile->cesMbcsUcsPrf, sjis, sizeof(sjis), &length) != 0 ||
-	    length == 0)
+	if (sceCesUtf32ToMbc(c, &s_sjisProfile->cesMbcsUcsPrf, buf.bytes, sizeof(buf.bytes),
+			     &buf.length) != 0 || buf.length == 0)
 		return 0xffffffff;
-	return sjis[0] << 8 | sjis[1];
+	return buf.bytes[0] << 8 | buf.bytes[1];
 }
 
 CollatorJapanese::CollatorJapanese()

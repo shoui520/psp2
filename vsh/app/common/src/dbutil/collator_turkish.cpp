@@ -39,20 +39,20 @@ static const SceUInt8 s_turkishWeight[0x160] = {
 unsigned int CollatorTurkish::ToLower(unsigned int c)
 {
 	switch (c) {
-	case 'I':
-		return 0x131;
 	case 0xc7:	/* Ç */
 		return 0xe7;
-	case 0xd6:	/* Ö */
-		return 0xf6;
-	case 0xdc:	/* Ü */
-		return 0xfc;
 	case 0x11e:	/* Ğ */
 		return 0x11f;
+	case 'I':
+		return 0x131;
 	case 0x130:	/* İ */
 		return 'i';
+	case 0xd6:	/* Ö */
+		return 0xf6;
 	case 0x15e:	/* Ş */
 		return 0x15f;
+	case 0xdc:	/* Ü */
+		return 0xfc;
 	}
 	if (c >= 'A' && c <= 'Z')
 		return c + ('a' - 'A');
@@ -75,8 +75,9 @@ unsigned int CollatorTurkish::RemoveAccent(unsigned int c)
 	case 0x15e:
 	case 0x15f:
 		return c;
+	default:
+		return Collator::RemoveAccent(c);
 	}
-	return Collator::RemoveAccent(c);
 }
 
 unsigned int CollatorTurkish::GetLatinWeight(unsigned int c)

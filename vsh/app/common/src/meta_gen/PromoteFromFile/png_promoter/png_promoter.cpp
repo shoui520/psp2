@@ -152,12 +152,12 @@ int PngParserBase::ParseIHDR()
 	if (width == 0 || height == 0 || width >= 0x80000000u || height >= 0x80000000u)
 		return SCE_PHOTO_ERROR_HEADER;
 
-	m_fields[47].i32 = (int32_t)width;
+	m_fields[47].intVal = (int32_t)width;
 	m_fields[47].valid = true;
 	m_fields[47].type = PHOTO_FIELD_INT32;
 	m_fields[47].count = 1;
 
-	m_fields[48].i32 = (int32_t)height;
+	m_fields[48].intVal = (int32_t)height;
 	m_fields[48].valid = true;
 	m_fields[48].type = PHOTO_FIELD_INT32;
 	m_fields[48].count = 1;
@@ -167,7 +167,7 @@ int PngParserBase::ParseIHDR()
 	if (m_reader->Read(1, &ihdrFlags[1]) != 1)
 		return SCE_PHOTO_ERROR_HEADER;
 
-	m_fields[49].i32 = (int32_t)ihdrFlags[1];
+	m_fields[49].intVal = (int32_t)ihdrFlags[1];
 	m_fields[49].valid = true;
 	m_fields[49].type = PHOTO_FIELD_INT32;
 	m_fields[49].count = 1;
@@ -185,7 +185,7 @@ int PngParserBase::ParseIHDR()
 	if (m_reader->Read(1, &interlace) != 1)
 		return SCE_PHOTO_ERROR_HEADER;
 
-	m_fields[50].i32 = (int32_t)interlace;
+	m_fields[50].intVal = (int32_t)interlace;
 	m_fields[50].valid = true;
 	m_fields[50].type = PHOTO_FIELD_INT32;
 	m_fields[50].count = 1;
@@ -269,14 +269,14 @@ int PngParserBase::ParseHeader()
 
 bool PngParserBase::ValidateDimensions()
 {
-	int32_t pixels = m_fields[47].i32 * m_fields[48].i32;
+	int32_t pixels = m_fields[47].intVal * m_fields[48].intVal;
 	if (pixels <= 0)
 		return false;
 
-	if (m_fields[50].valid && m_fields[50].i32 == 1)
+	if (m_fields[50].valid && m_fields[50].intVal == 1)
 		return pixels <= 0x7F800;
 
-	if (m_fields[49].i32 == 3)
+	if (m_fields[49].intVal == 3)
 		return pixels <= 0x7F800;
 
 	return pixels <= 0x1E0000;
@@ -323,8 +323,8 @@ int PngPromoter::FillTableFields()
 	EmitColumn(47, &err, false);
 	EmitColumn(48, &err, false);
 
-	m_width = m_fields[47].i32;
-	m_height = m_fields[48].i32;
+	m_width = m_fields[47].intVal;
+	m_height = m_fields[48].intVal;
 
 	EmitColumn(PHOTO_F_TITLE, &err, false);
 	EmitColumn(PHOTO_F_GENRE_TYPE, &err, false);

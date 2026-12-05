@@ -24,10 +24,9 @@ int _sceCesJisRow_1_8_GetLevel(uint8_t ku, uint8_t ten)
 		const uint8_t *range;
 		const uint8_t *info = cesJIS2004Row1To8_lv3CharInfo;
 
-		i = ku - 1;
-		if (i != 0)
-			index = info[i - 1];
-		count = (info[i] - index) / 2;
+		if (ku != 1)
+			index = info[ku - 2];
+		count = (info[ku - 1] - index) / 2;
 		range = &info[8 + index];
 		for (; count != 0; count--, range += 2) {
 			if (ten < range[0])
@@ -53,38 +52,37 @@ int sceCesJisGetLevel(uint8_t men, uint8_t ku, uint8_t ten, uint32_t *level)
 	switch (men) {
 	case 1:
 		if (ku <= 8) {
-			if (_sceCesJisRow_1_8_GetLevel(ku, ten) == 3) {
-				if ((ku == 4 && ten >= 92) ||
-				    (ku == 8 && ((ten >= 63 && ten <= 70) || ten >= 93)))
-					ret = SCE_CES_ERROR_UNASSIGNED_CODE;
-				*level = 3;
-			} else {
+			if (_sceCesJisRow_1_8_GetLevel(ku, ten) != 3) {
 				*level = 1;
+				return ret;
 			}
-		} else if (ku < 16) {
+			if ((ku == 4 && ten >= 92) ||
+			    (ku == 8 && ((ten >= 63 && ten <= 70) || ten >= 93)))
+				ret = SCE_CES_ERROR_UNASSIGNED_CODE;
+		} else if (ku >= 16) {
+			if (ku <= 47) {
+				if (ku < 47 || ten <= 51) {
+					*level = 1;
+					return ret;
+				}
+			} else if (ku <= 84) {
+				if (ku < 84 || ten <= 6) {
+					*level = 2;
+					return ret;
+				}
+			}
+		} else {
 			if ((ku == 12 && ten >= 84 && ten <= 92) ||
 			    (ku == 13 && ((ten >= 56 && ten <= 62) || (ten >= 80 && ten <= 82) ||
 					  (ten >= 84 && ten <= 87) || (ten >= 90 && ten <= 92))))
 				ret = SCE_CES_ERROR_UNASSIGNED_CODE;
-			*level = 3;
-		} else if (ku <= 47) {
-			if (ku == 47 && ten > 51)
-				*level = 3;
-			else
-				*level = 1;
-		} else if (ku <= 84) {
-			if (ku == 84 && ten > 6)
-				*level = 3;
-			else
-				*level = 2;
-		} else {
-			*level = 3;
 		}
+		*level = 3;
 		return ret;
 	case 2:
 		*level = 4;
 		if (ku < 16) {
-			if (ku == 2 || ku == 6 || ku == 7 || ku == 9 || ku == 10 || ku == 11)
+			if ((1 << ku) & 0x0ec4)
 				ret = SCE_CES_ERROR_UNASSIGNED_CODE;
 		} else if (ku <= 77 || (ku == 94 && ten >= 87)) {
 			ret = SCE_CES_ERROR_UNASSIGNED_CODE;

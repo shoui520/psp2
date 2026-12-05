@@ -78,124 +78,140 @@ int BmpPromoter::Term(DbContext *dbCtx)
 	return ResetFields();
 }
 
+#pragma pack(push, 1)
+struct BmpHeader {
+	char magic[2];
+	uint32_t fileSize;
+	uint16_t appSpecificA;
+	uint16_t appSpecificB;
+	uint32_t dataOffset;
+	int32_t dibSize;
+	uint8_t extra[120];
+};
+#pragma pack(pop)
+
 int BmpPromoter::ParseHeader()
 {
-	uint8_t header[18];
+	BmpHeader header;
 	m_reader->InitFileSize();
 	if (m_reader->Seek(0, true) != 0)
 		return SCE_PHOTO_ERROR_HEADER;
 
-	if (m_reader->Read(sizeof(header), header) != (int)sizeof(header))
+	if (m_reader->Read(18, &header) != 18)
 		return SCE_PHOTO_ERROR_HEADER;
 
-	if (sce_paf_strncmp((const char *)header, "BM", 2) != 0)
+	if (sce_paf_strncmp(header.magic, "BM", 2) != 0)
 		return SCE_PHOTO_ERROR_HEADER;
 
-	int32_t dibSize = (int32_t)((uint32_t)header[14] |
-				    ((uint32_t)header[15] << 8) |
-				    ((uint32_t)header[16] << 16) |
-				    ((uint32_t)header[17] << 24));
 	int ret = 0;
 
-	if (dibSize == 124 || dibSize == 108 || dibSize == 64 || dibSize == 56 || dibSize == 40) {
-		int32_t width = 0;
-		if (m_reader->Read(4, &width) == 4) {
-			int32_t height = 0;
-			if (m_reader->Read(4, &height) == 4) {
-				if (width > 0 && height != 0) {
-					if (height < 0)
-						height = -height;
-					m_fields[47].i32 = width;
-					m_fields[47].valid = true;
-					m_fields[47].type = PHOTO_FIELD_INT32;
-					m_fields[47].count = 1;
-
-					m_fields[48].i32 = height;
-					m_fields[48].valid = true;
-					m_fields[48].type = PHOTO_FIELD_INT32;
-					m_fields[48].count = 1;
-
-					int16_t planes = 0;
-					if (m_reader->Read(2, &planes) == 2) {
-						int16_t bpp = 0;
-						if (m_reader->Read(2, &bpp) == 2) {
-							m_fields[49].i32 = (int32_t)bpp;
-							m_fields[49].valid = true;
-							m_fields[49].type = PHOTO_FIELD_INT32;
-							m_fields[49].count = 1;
-
-							int32_t comp = 0;
-							if (m_reader->Read(4, &comp) == 4) {
-								if ((bpp == 1 && comp == 0) ||
-								    (bpp == 4 && comp == 0) ||
-								    (bpp == 8 && comp == 0) ||
-								    (bpp == 16 && (comp == 0 || comp == 3)) ||
-								    (bpp == 24 && comp == 0) ||
-								    (bpp == 32 && (comp == 0 || comp == 3)))
-									ret = 0;
-								else
-									ret = SCE_PHOTO_ERROR_UNSUPPORTED;
-							} else {
-								ret = SCE_PHOTO_ERROR_HEADER;
-							}
-						} else {
-							ret = SCE_PHOTO_ERROR_HEADER;
-						}
-					} else {
-						ret = SCE_PHOTO_ERROR_HEADER;
-					}
-				} else {
-					ret = SCE_PHOTO_ERROR_HEADER;
-				}
-			} else {
-				ret = SCE_PHOTO_ERROR_HEADER;
-			}
-		} else {
-			ret = SCE_PHOTO_ERROR_HEADER;
-		}
-	} else if (dibSize == 12) {
+	switch (header.dibSize) {
+	case 12: {
 		int16_t width = 0;
-		if (m_reader->Read(2, &width) == 2) {
-			int16_t height = 0;
-			if (m_reader->Read(2, &height) == 2) {
-				if (width > 0 && height != 0) {
-					if (height < 0)
-						height = -height;
-					m_fields[47].i32 = (int32_t)width;
-					m_fields[47].valid = true;
-					m_fields[47].type = PHOTO_FIELD_INT32;
-					m_fields[47].count = 1;
-
-					m_fields[48].i32 = (int32_t)height;
-					m_fields[48].valid = true;
-					m_fields[48].type = PHOTO_FIELD_INT32;
-					m_fields[48].count = 1;
-
-					int16_t planes = 0;
-					if (m_reader->Read(2, &planes) == 2) {
-						int16_t bpp = 0;
-						if (m_reader->Read(2, &bpp) == 2) {
-							m_fields[49].i32 = (int32_t)bpp;
-							m_fields[49].valid = true;
-							m_fields[49].type = PHOTO_FIELD_INT32;
-							m_fields[49].count = 1;
-						} else {
-							ret = SCE_PHOTO_ERROR_HEADER;
-						}
-					} else {
-						ret = SCE_PHOTO_ERROR_HEADER;
-					}
-				} else {
-					ret = SCE_PHOTO_ERROR_HEADER;
-				}
-			} else {
-				ret = SCE_PHOTO_ERROR_HEADER;
-			}
-		} else {
+		if (m_reader->Read(2, &width) != 2) {
 			ret = SCE_PHOTO_ERROR_HEADER;
+			break;
 		}
-	} else {
+		int16_t height = 0;
+		if (m_reader->Read(2, &height) != 2) {
+			ret = SCE_PHOTO_ERROR_HEADER;
+			break;
+		}
+		if (width <= 0 || height == 0) {
+			ret = SCE_PHOTO_ERROR_HEADER;
+			break;
+		}
+		height = (height < 0) ? (int16_t)-height : height;
+		m_fields[47].intVal = (int32_t)width;
+		m_fields[47].valid = true;
+		m_fields[47].type = PHOTO_FIELD_INT32;
+		m_fields[47].count = 1;
+
+		m_fields[48].intVal = (int32_t)height;
+		m_fields[48].valid = true;
+		m_fields[48].type = PHOTO_FIELD_INT32;
+		m_fields[48].count = 1;
+
+		int16_t planes = 0;
+		if (m_reader->Read(2, &planes) != 2) {
+			ret = SCE_PHOTO_ERROR_HEADER;
+			break;
+		}
+		int16_t bpp = 0;
+		if (m_reader->Read(2, &bpp) != 2) {
+			ret = SCE_PHOTO_ERROR_HEADER;
+			break;
+		}
+		m_fields[49].intVal = (int32_t)bpp;
+		m_fields[49].valid = true;
+		m_fields[49].type = PHOTO_FIELD_INT32;
+		m_fields[49].count = 1;
+		break;
+	}
+	case 40:
+	case 56:
+	case 64:
+	case 108:
+	case 124: {
+		int32_t width = 0;
+		if (m_reader->Read(4, &width) != 4) {
+			ret = SCE_PHOTO_ERROR_HEADER;
+			break;
+		}
+		int32_t height = 0;
+		if (m_reader->Read(4, &height) != 4) {
+			ret = SCE_PHOTO_ERROR_HEADER;
+			break;
+		}
+		if (width <= 0 || height == 0) {
+			ret = SCE_PHOTO_ERROR_HEADER;
+			break;
+		}
+		height = (height < 0) ? -height : height;
+		m_fields[47].intVal = width;
+		m_fields[47].valid = true;
+		m_fields[47].type = PHOTO_FIELD_INT32;
+		m_fields[47].count = 1;
+
+		m_fields[48].intVal = height;
+		m_fields[48].valid = true;
+		m_fields[48].type = PHOTO_FIELD_INT32;
+		m_fields[48].count = 1;
+
+		int16_t planes = 0;
+		if (m_reader->Read(2, &planes) != 2) {
+			ret = SCE_PHOTO_ERROR_HEADER;
+			break;
+		}
+		int16_t bpp = 0;
+		if (m_reader->Read(2, &bpp) != 2) {
+			ret = SCE_PHOTO_ERROR_HEADER;
+			break;
+		}
+		m_fields[49].intVal = (int32_t)bpp;
+		m_fields[49].valid = true;
+		m_fields[49].type = PHOTO_FIELD_INT32;
+		m_fields[49].count = 1;
+
+		int32_t comp = 0;
+		if (m_reader->Read(4, &comp) != 4) {
+			ret = SCE_PHOTO_ERROR_HEADER;
+			break;
+		}
+		if ((bpp == 1 && comp == 0) ||
+		    (bpp == 4 && comp == 0) ||
+		    (bpp == 8 && comp == 0) ||
+		    (bpp == 16 && (comp == 0 || comp == 3)) ||
+		    (bpp == 24 && comp == 0) ||
+		    (bpp == 32 && (comp == 0 || comp == 3)))
+			ret = 0;
+		else
+			ret = SCE_PHOTO_ERROR_UNSUPPORTED;
+		break;
+	}
+	default:
 		ret = SCE_PHOTO_ERROR_HEADER;
+		break;
 	}
 
 	if (!m_fields[47].valid || !m_fields[48].valid || !m_fields[49].valid)
@@ -206,11 +222,11 @@ int BmpPromoter::ParseHeader()
 
 bool BmpPromoter::ValidateDimensions()
 {
-	int64_t pixels = (int64_t)m_fields[47].i32 * (int64_t)m_fields[48].i32;
+	int64_t pixels = (int64_t)m_fields[47].intVal * (int64_t)m_fields[48].intVal;
 	if (pixels <= 0)
 		return false;
 
-	switch (m_fields[49].i32) {
+	switch (m_fields[49].intVal) {
 	case 1:
 	case 4:
 	case 8:
@@ -230,8 +246,8 @@ int BmpPromoter::FillTableFields()
 	EmitColumn(47, &err, false);
 	EmitColumn(48, &err, false);
 
-	m_width = m_fields[47].i32;
-	m_height = m_fields[48].i32;
+	m_width = m_fields[47].intVal;
+	m_height = m_fields[48].intVal;
 
 	EmitColumn(PHOTO_F_TITLE, &err, false);
 	EmitColumn(PHOTO_F_GENRE_TYPE, &err, false);

@@ -50,6 +50,11 @@ struct PromoterGroupContext;
 
 /* Metadata field passed from a promoter plugin to DbAdapter (28 bytes) */
 struct MetadataField {
+	MetadataField()
+		: isKey(false), type(0), name(), data(NULL), size(0)
+	{
+	}
+
 	bool isKey;			/* +0x00: included in WHERE clause */
 	int32_t type;			/* +0x04: 1=int, 2=text, 3=blob, 4=datetime, 5=real, 6=null */
 	paf::string name;		/* +0x08..+0x13: column name */

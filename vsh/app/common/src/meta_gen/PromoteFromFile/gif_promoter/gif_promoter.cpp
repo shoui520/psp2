@@ -78,32 +78,39 @@ int GifPromoter::Term(DbContext *dbCtx)
 	return ResetFields();
 }
 
+#pragma pack(push, 1)
+struct GifHeader {
+	char magic[3];
+	char version[3];
+	uint16_t width;
+	uint16_t height;
+	uint8_t extra[6];
+};
+#pragma pack(pop)
+
 int GifPromoter::ParseHeader()
 {
-	uint8_t header[16];
+	GifHeader header;
 	m_reader->InitFileSize();
 	if (m_reader->Seek(0, true) != 0)
 		return SCE_PHOTO_ERROR_HEADER;
 
-	if (m_reader->Read(sizeof(header), header) != (int)sizeof(header))
+	if (m_reader->Read(sizeof(header), &header) != (int)sizeof(header))
 		return SCE_PHOTO_ERROR_HEADER;
 
-	if (sce_paf_strncmp((const char *)header, "GIF", 3) != 0)
+	if (sce_paf_strncmp(header.magic, "GIF", 3) != 0)
 		return SCE_PHOTO_ERROR_HEADER;
 
-	if (sce_paf_strncmp((const char *)(header + 3), "89a", 3) != 0 &&
-	    sce_paf_strncmp((const char *)(header + 3), "87a", 3) != 0)
+	if (sce_paf_strncmp(header.version, "89a", 3) != 0 &&
+	    sce_paf_strncmp(header.version, "87a", 3) != 0)
 		return SCE_PHOTO_ERROR_HEADER;
 
-	uint16_t width = (uint16_t)((uint32_t)header[6] | ((uint32_t)header[7] << 8));
-	uint16_t height = (uint16_t)((uint32_t)header[8] | ((uint32_t)header[9] << 8));
-
-	m_fields[47].i32 = (int32_t)width;
+	m_fields[47].intVal = (int32_t)header.width;
 	m_fields[47].valid = true;
 	m_fields[47].type = PHOTO_FIELD_INT32;
 	m_fields[47].count = 1;
 
-	m_fields[48].i32 = (int32_t)height;
+	m_fields[48].intVal = (int32_t)header.height;
 	m_fields[48].valid = true;
 	m_fields[48].type = PHOTO_FIELD_INT32;
 	m_fields[48].count = 1;
@@ -113,7 +120,7 @@ int GifPromoter::ParseHeader()
 
 bool GifPromoter::ValidateDimensions()
 {
-	int64_t pixels = (int64_t)m_fields[47].i32 * (int64_t)m_fields[48].i32;
+	int64_t pixels = (int64_t)m_fields[47].intVal * (int64_t)m_fields[48].intVal;
 	if (pixels > 0 && pixels <= 0x7F800)
 		return true;
 	return false;
@@ -125,8 +132,8 @@ int GifPromoter::FillTableFields()
 	EmitColumn(47, &err, false);
 	EmitColumn(48, &err, false);
 
-	m_width = m_fields[47].i32;
-	m_height = m_fields[48].i32;
+	m_width = m_fields[47].intVal;
+	m_height = m_fields[48].intVal;
 
 	EmitColumn(PHOTO_F_TITLE, &err, false);
 	EmitColumn(PHOTO_F_GENRE_TYPE, &err, false);

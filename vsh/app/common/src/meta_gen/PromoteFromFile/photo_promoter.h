@@ -128,8 +128,8 @@ struct PhotoColumnMapEntry {
 /* Typed metadata slot (80 bytes, 8-byte aligned) */
 struct PhotoField {
 	PhotoField()
-		: valid(false), flag01(false), field04(-1), type(0), count(0),
-		  f32(0.0f), f64(0.0), i32(0), i64(0),
+		: valid(false), isDynamic(false), subType(-1), type(0), count(0),
+		  floatVal(0.0f), doubleVal(0.0), intVal(0), int64Val(0),
 		  blobPtr(NULL), allocBuf(NULL), allocSize(0),
 		  strPtr(NULL), strLen(0), altStrPtr(NULL), altStrLen(0),
 		  useAltStr(false)
@@ -153,67 +153,67 @@ struct PhotoField {
 		valid = false;
 	}
 
-	bool AllocBuffer(SceSize size)
+	int AllocBuffer(SceSize size)
 	{
 		FreeBuffer();
 		allocBuf = sce_paf_malloc(size);
 		if (allocBuf == NULL)
-			return false;
+			return 1;
 		sce_paf_memset(allocBuf, 0, size);
 		allocSize = size;
 		valid = false;
-		return true;
+		return 0;
 	}
 
 	void SetInt32(int32_t val)
 	{
-		i32 = val;
+		intVal = val;
 		useAltStr = false;
 		valid = true;
-		flag01 = false;
+		isDynamic = false;
 		type = PHOTO_FIELD_INT32;
 		count = 1;
 	}
 
 	void SetInt64(int64_t val)
 	{
-		i64 = val;
+		int64Val = val;
 		useAltStr = false;
 		valid = true;
-		flag01 = false;
+		isDynamic = false;
 		type = PHOTO_FIELD_INT64;
 		count = 1;
 	}
 
 	void SetFloat(float val)
 	{
-		f32 = val;
+		floatVal = val;
 		useAltStr = false;
 		valid = true;
-		flag01 = false;
+		isDynamic = false;
 		type = PHOTO_FIELD_FLOAT;
 		count = 1;
 	}
 
 	void SetDouble(double val)
 	{
-		f64 = val;
+		doubleVal = val;
 		useAltStr = false;
 		valid = true;
-		flag01 = false;
+		isDynamic = false;
 		type = PHOTO_FIELD_DOUBLE;
 		count = 1;
 	}
 
 	bool valid;		/* +0x00 */
-	bool flag01;		/* +0x01 */
-	int32_t field04;	/* +0x04 */
+	bool isDynamic;		/* +0x01 */
+	int32_t subType;	/* +0x04 */
 	int32_t type;		/* +0x08 */
 	int32_t count;		/* +0x0C */
-	float f32;		/* +0x10 */
-	double f64;		/* +0x18 */
-	int32_t i32;		/* +0x20 */
-	int64_t i64;		/* +0x28 */
+	float floatVal;		/* +0x10 */
+	double doubleVal;		/* +0x18 */
+	int32_t intVal;		/* +0x20 */
+	int64_t int64Val;		/* +0x28 */
 	void *blobPtr;		/* +0x30 */
 	void *allocBuf;		/* +0x34 */
 	SceSize allocSize;	/* +0x38 */
@@ -263,7 +263,7 @@ public:
 	virtual bool ValidateDimensions() = 0;
 	virtual int FillTableFields() = 0;
 	virtual int EmitColumn(int fieldId, int *outErr, bool isKey) = 0;
-	virtual ~PhotoPromoter() = 0;
+	~PhotoPromoter();
 
 	int Execute(DbContext *dbCtx, int (*const *checkCancel)(DbContext *),
 		    const DbCallbacks *callbacks, PromoterFileContext *fileCtx);
@@ -295,7 +295,7 @@ protected:
 	size_t m_thumbSize;				/* +0x28 */
 	int32_t m_width;				/* +0x2C */
 	int32_t m_height;				/* +0x30 */
-	int32_t m_reserved34;				/* +0x34 */
+	int32_t m_unused;				/* +0x34 */
 	int32_t m_genreType;				/* +0x38 */
 	paf::memory::HeapAllocator *m_allocator;	/* +0x3C */
 	int32_t m_updateOnly;				/* +0x40 */

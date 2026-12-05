@@ -9,7 +9,7 @@
 
 uint32_t _sceCesJisMenKuTenNECExFromUcs(const SceCesJisUcsProfile *prof, uint32_t ucs4)
 {
-	uint16_t jisMenKuten;
+	uint32_t jisMenKuten;
 	int i;
 
 	i = _sceCesSJisIBMIndexFromUcs(ucs4);

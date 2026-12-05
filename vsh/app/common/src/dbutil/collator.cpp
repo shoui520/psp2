@@ -38,11 +38,18 @@ static inline unsigned int DecodeUtf8(const SceUInt8 *str, int length)
 	unsigned int c;
 	int i;
 
-	c = (SceUInt8)(str[0] & mask[length - 1]) << (6 * (length - 1));
+	c = (SceUInt8)(mask[length - 1] & str[0]) << (6 * (length - 1));
 	for (i = 1; i < length; i++)
 		c |= (str[i] & 0x3f) << (6 * (length - 1 - i));
 	return c;
 }
+
+#pragma pack(push, 1)
+struct SortKeyEntry {
+	SceUInt8 group;
+	SceUInt32 weight;
+};
+#pragma pack(pop)
 
 static inline SceUInt32 ToBigEndian(SceUInt32 value)
 {
@@ -205,46 +212,44 @@ const SceUInt8 *Collator::ParseNumber(const SceUInt8 *str, int length, unsigned 
 /* str past a leading article and the space after it */
 const SceUInt8 *Collator::SkipArticle(const SceUInt8 *str, int length)
 {
-	const char *articles[3];
+	const char *articles[3] = { "the", "a", "an" };
 	unsigned int word[8];
 	unsigned int article[8];
 	const SceUInt8 *p = str;
 	const SceUInt8 *next;
 	int consumed = 0;
-	unsigned int count = 0;
+	int count = 0;
 	unsigned int i;
 
-	articles[0] = "the";
-	articles[1] = "a";
-	articles[2] = "an";
-	for (;;) {
+	do {
 		unsigned int charLength = s_utf8Length[*p];
-		unsigned int c = DecodeUtf8(p, charLength);
 
 		next = p + charLength;
-		word[count] = FoldCase(c);
-		if (word[count] == ' ')
-			break;
+		word[count] = FoldCase(DecodeUtf8(p, charLength));
+		if (word[count] == ' ') {
+			if (count == 0)
+				return str;
+			goto match_articles;
+		}
 		p = next;
 		consumed += charLength;
-		if (consumed >= length)
+		if (length <= consumed)
 			return str;
-		if (++count >= 8)
-			return str;
-	}
-	if (count == 0)
-		return str;
+	} while ((unsigned int)++count < 8);
+	return str;
+
+match_articles:
 	for (i = 0; i < 3; i++) {
 		const char *a = articles[i];
 		int articleLength = sce_paf_strlen(a);
 		int j;
 
-		if (articleLength != (int)count)
+		if (articleLength != count)
 			continue;
 		for (j = 0; j < articleLength; j++, a++)
 			article[j] = FoldCase(DecodeUtf8((const SceUInt8 *)a,
 							 s_utf8Length[*(const SceUInt8 *)a]));
-		if (sce_paf_memcmp(word, article, count * sizeof(word[0])) == 0)
+		if (sce_paf_memcmp(word, article, (SceSize)(count * sizeof(word[0]))) == 0)
 			return next;
 	}
 	return str;
@@ -259,6 +264,7 @@ int Collator::GetSortKey(const char *str, int length, SceUInt8 *key, int keySize
 	unsigned int charLength = 0;
 	int position;
 	int size = 0;
+	int result = 0;
 
 	if (str != NULL) {
 		start = (const SceUInt8 *)str;
@@ -266,8 +272,8 @@ int Collator::GetSortKey(const char *str, int length, SceUInt8 *key, int keySize
 		if (length >= 3 && sce_paf_memcmp(str, s_utf8Bom, 3) == 0)
 			p = start + 3;
 	} else {
-		start = NULL;
-		p = NULL;
+		start = (const SceUInt8 *)str;
+		p = start;
 	}
 	if (start == NULL || length == 0) {
 		if (key != NULL && keySize > 0)
@@ -297,8 +303,9 @@ int Collator::GetSortKey(const char *str, int length, SceUInt8 *key, int keySize
 				p = ParseNumber(p - charLength, length, &c);
 			position = p - (const SceUInt8 *)str;
 			if (key != NULL && keySize > 0) {
-				key[0] = GetGroup(type);
-				*(SceUInt32 *)(key + 1) = ToBigEndian(GetWeight(type, c));
+				SortKeyEntry *entry = reinterpret_cast<SortKeyEntry *>(key);
+				entry->group = GetGroup(type);
+				entry->weight = ToBigEndian(GetWeight(type, c));
 				key += 5;
 			}
 			size += 5;
@@ -311,7 +318,7 @@ int Collator::GetSortKey(const char *str, int length, SceUInt8 *key, int keySize
 	}
 	if (keyLength != NULL)
 		*keyLength = size;
-	return 0;
+	return result;
 }
 
 int Collator::GetIndex(const char *str, int length)
@@ -319,9 +326,14 @@ int Collator::GetIndex(const char *str, int length)
 	const SceUInt8 *p;
 	int index = COLLATOR_INDEX_NONE;
 
-	p = (const SceUInt8 *)str;
-	if (str != NULL && length >= 3 && sce_paf_memcmp(str, s_utf8Bom, 3) == 0)
-		p = (const SceUInt8 *)str + 3;
+	if (str != NULL) {
+		const SceUInt8 *start = (const SceUInt8 *)str;
+		if (length >= 3 && sce_paf_memcmp(str, s_utf8Bom, 3) == 0)
+			start += 3;
+		p = start;
+	} else {
+		p = (const SceUInt8 *)str;
+	}
 	if (m_attribute[COLLATOR_ATTR_IGNORE_ARTICLES])
 		p = SkipArticle(p, length - (p - (const SceUInt8 *)str));
 	if (length - (p - (const SceUInt8 *)str) > 0) {
