@@ -81,10 +81,10 @@ static __inline int bnIsZero(const uint32_t *a, int words)
 	return 1;
 }
 
-static __inline uint32_t bnComputeN0Inv(uint32_t p0)
+static __inline uint32_t bnComputeN0Inv(uint32_t modulusLow)
 {
 	uint32_t inv = 1;
-	uint32_t neg = (uint32_t)(0u - p0);
+	uint32_t neg = (uint32_t)(0u - modulusLow);
 	uint32_t bit;
 
 	for (bit = 2; bit != 0; bit <<= 1)
@@ -316,10 +316,10 @@ int swBnModInv(uint32_t *out, const uint32_t *a, const uint32_t *mod, int words)
 {
 	uint32_t u[64];
 	uint32_t v[64];
-	uint32_t x1[65];
-	uint32_t y1[65];
-	uint32_t x2[65];
-	uint32_t y2[65];
+	uint32_t coeffA[65];
+	uint32_t coeffB[65];
+	uint32_t coeffC[65];
+	uint32_t coeffD[65];
 	uint32_t orA = 0;
 	uint32_t orM = 0;
 	int i;
@@ -334,39 +334,39 @@ int swBnModInv(uint32_t *out, const uint32_t *a, const uint32_t *mod, int words)
 		orM |= mod[i];
 		u[i] = a[i];
 		v[i] = mod[i];
-		x1[i + 1] = 0;
-		y1[i + 1] = 0;
-		x2[i + 1] = 0;
-		y2[i + 1] = 0;
+		coeffA[i + 1] = 0;
+		coeffB[i + 1] = 0;
+		coeffC[i + 1] = 0;
+		coeffD[i + 1] = 0;
 	}
 	if (orA == 0 || orM == 0)
 		return 0;
 
-	x1[0] = 1;
-	y1[0] = 0;
-	x2[0] = 0;
-	y2[0] = 1;
+	coeffA[0] = 1;
+	coeffB[0] = 0;
+	coeffC[0] = 0;
+	coeffD[0] = 1;
 
 	do {
 		while ((v[0] & 1u) == 0) {
 			uint32_t cV = 0, cX, cY;
 
-			if (((x1[0] | y1[0]) & 1u) != 0) {
-				x1[words] += swBnAdd(x1, x1, a, words, 0);
-				y1[words] -= swBnSub(y1, y1, mod, words, 0);
+			if (((coeffA[0] | coeffB[0]) & 1u) != 0) {
+				coeffA[words] += swBnAdd(coeffA, coeffA, a, words, 0);
+				coeffB[words] -= swBnSub(coeffB, coeffB, mod, words, 0);
 			}
-			cX = x1[words] << 31;
-			cY = y1[words] << 31;
-			x1[words] = (uint32_t)((int32_t)x1[words] >> 1);
-			y1[words] = (uint32_t)((int32_t)y1[words] >> 1);
+			cX = coeffA[words] << 31;
+			cY = coeffB[words] << 31;
+			coeffA[words] = (uint32_t)((int32_t)coeffA[words] >> 1);
+			coeffB[words] = (uint32_t)((int32_t)coeffB[words] >> 1);
 			for (i = words - 1; i >= 0; --i) {
 				uint32_t nv = v[i];
-				uint32_t nx = x1[i];
-				uint32_t ny = y1[i];
+				uint32_t nx = coeffA[i];
+				uint32_t ny = coeffB[i];
 
 				v[i] = (nv >> 1) | cV;
-				x1[i] = (nx >> 1) | cX;
-				y1[i] = (ny >> 1) | cY;
+				coeffA[i] = (nx >> 1) | cX;
+				coeffB[i] = (ny >> 1) | cY;
 				cV = nv << 31;
 				cX = nx << 31;
 				cY = ny << 31;
@@ -375,22 +375,22 @@ int swBnModInv(uint32_t *out, const uint32_t *a, const uint32_t *mod, int words)
 		while ((u[0] & 1u) == 0) {
 			uint32_t cU = 0, cX, cY;
 
-			if (((x2[0] | y2[0]) & 1u) != 0) {
-				x2[words] += swBnAdd(x2, x2, a, words, 0);
-				y2[words] -= swBnSub(y2, y2, mod, words, 0);
+			if (((coeffC[0] | coeffD[0]) & 1u) != 0) {
+				coeffC[words] += swBnAdd(coeffC, coeffC, a, words, 0);
+				coeffD[words] -= swBnSub(coeffD, coeffD, mod, words, 0);
 			}
-			cX = x2[words] << 31;
-			cY = y2[words] << 31;
-			x2[words] = (uint32_t)((int32_t)x2[words] >> 1);
-			y2[words] = (uint32_t)((int32_t)y2[words] >> 1);
+			cX = coeffC[words] << 31;
+			cY = coeffD[words] << 31;
+			coeffC[words] = (uint32_t)((int32_t)coeffC[words] >> 1);
+			coeffD[words] = (uint32_t)((int32_t)coeffD[words] >> 1);
 			for (i = words - 1; i >= 0; --i) {
 				uint32_t nu = u[i];
-				uint32_t nx = x2[i];
-				uint32_t ny = y2[i];
+				uint32_t nx = coeffC[i];
+				uint32_t ny = coeffD[i];
 
 				u[i] = (nu >> 1) | cU;
-				x2[i] = (nx >> 1) | cX;
-				y2[i] = (ny >> 1) | cY;
+				coeffC[i] = (nx >> 1) | cX;
+				coeffD[i] = (ny >> 1) | cY;
 				cU = nu << 31;
 				cX = nx << 31;
 				cY = ny << 31;
@@ -398,12 +398,12 @@ int swBnModInv(uint32_t *out, const uint32_t *a, const uint32_t *mod, int words)
 		}
 		if (swBnGt(u, v, words)) {
 			swBnSub(u, u, v, words, 0);
-			swBnSub(x2, x2, x1, words + 1, 0);
-			swBnSub(y2, y2, y1, words + 1, 0);
+			swBnSub(coeffC, coeffC, coeffA, words + 1, 0);
+			swBnSub(coeffD, coeffD, coeffB, words + 1, 0);
 		} else {
 			swBnSub(v, v, u, words, 0);
-			swBnSub(x1, x1, x2, words + 1, 0);
-			swBnSub(y1, y1, y2, words + 1, 0);
+			swBnSub(coeffA, coeffA, coeffC, words + 1, 0);
+			swBnSub(coeffB, coeffB, coeffD, words + 1, 0);
 		}
 	} while (!bnIsZero(v, words));
 
@@ -414,20 +414,20 @@ int swBnModInv(uint32_t *out, const uint32_t *a, const uint32_t *mod, int words)
 			return 0;
 	}
 
-	if ((int32_t)y2[words] < 0) {
+	if ((int32_t)coeffD[words] < 0) {
 		do {
-			y2[words] += swBnAdd(y2, y2, mod, words, 0);
-		} while (y2[words] != 0);
+			coeffD[words] += swBnAdd(coeffD, coeffD, mod, words, 0);
+		} while (coeffD[words] != 0);
 	} else {
-		while (y2[words] != 0 || !swBnGt(mod, y2, words)) {
+		while (coeffD[words] != 0 || !swBnGt(mod, coeffD, words)) {
 			do {
-				y2[words] -= swBnSub(y2, y2, mod, words, 0);
-			} while (y2[words] != 0);
+				coeffD[words] -= swBnSub(coeffD, coeffD, mod, words, 0);
+			} while (coeffD[words] != 0);
 		}
 	}
 
 	for (i = 0; i < words; ++i)
-		out[i] = y2[i];
+		out[i] = coeffD[i];
 	return 1;
 }
 
@@ -499,13 +499,13 @@ void swBnMontMul(uint32_t *dst, const uint32_t *a, const uint32_t *b,
 
 	for (i = 0; i < words; ++i) {
 		uint32_t m = (acc[0] + a[i] * b[0]) * n0inv;
-		uint32_t c1, c2;
+		uint32_t carryLo, carryHi;
 
 		swBnMulWord(mp, p, words, m);
 		swBnMulWord(ab, b, words, a[i]);
-		c1 = swBnAdd(mp, mp, ab, words + 1, 0);
-		c2 = swBnAdd(acc, &acc[1], &mp[1], words, (mp[0] | acc[0]) != 0u ? 1u : 0u);
-		acc[words] = c1 + c2;
+		carryLo = swBnAdd(mp, mp, ab, words + 1, 0);
+		carryHi = swBnAdd(acc, &acc[1], &mp[1], words, (mp[0] | acc[0]) != 0u ? 1u : 0u);
+		acc[words] = carryLo + carryHi;
 	}
 
 	if (acc[words] != 0 || !swBnGt(p, acc, words))
@@ -548,153 +548,153 @@ void swBnMontReduce(uint32_t *dst, const uint32_t *a, int aWords,
 void swEccJacDouble(struct SwBnPoint *pt, const uint32_t *aMont,
 		    const uint32_t *p, int words, uint32_t n0inv)
 {
-	uint32_t t1[7], t2[7], t3[7], t4[7];
+	uint32_t tmpA[7], tmpB[7], tmpC[7], tmpD[7];
 
 	if (words <= 0 || words > 7 || bnIsZero(pt->z, words))
 		return;
 
-	swBnMontMul(t1, pt->x, pt->x, p, words, n0inv);
-	swBnMontMul(t2, pt->z, pt->z, p, words, n0inv);
-	swBnMontMul(t2, t2, t2, p, words, n0inv);
-	swBnModAdd(t3, t1, t1, p, words);
-	swBnModAdd(t1, t1, t3, p, words);
-	swBnMontMul(t2, aMont, t2, p, words, n0inv);
-	swBnModAdd(t1, t1, t2, p, words);
+	swBnMontMul(tmpA, pt->x, pt->x, p, words, n0inv);
+	swBnMontMul(tmpB, pt->z, pt->z, p, words, n0inv);
+	swBnMontMul(tmpB, tmpB, tmpB, p, words, n0inv);
+	swBnModAdd(tmpC, tmpA, tmpA, p, words);
+	swBnModAdd(tmpA, tmpA, tmpC, p, words);
+	swBnMontMul(tmpB, aMont, tmpB, p, words, n0inv);
+	swBnModAdd(tmpA, tmpA, tmpB, p, words);
 
-	swBnMontMul(t3, pt->y, pt->z, p, words, n0inv);
-	swBnModAdd(pt->z, t3, t3, p, words);
+	swBnMontMul(tmpC, pt->y, pt->z, p, words, n0inv);
+	swBnModAdd(pt->z, tmpC, tmpC, p, words);
 
-	swBnMontMul(t2, pt->x, pt->y, p, words, n0inv);
-	swBnMontMul(t2, t2, pt->y, p, words, n0inv);
-	swBnModAdd(t2, t2, t2, p, words);
-	swBnModAdd(t2, t2, t2, p, words);
+	swBnMontMul(tmpB, pt->x, pt->y, p, words, n0inv);
+	swBnMontMul(tmpB, tmpB, pt->y, p, words, n0inv);
+	swBnModAdd(tmpB, tmpB, tmpB, p, words);
+	swBnModAdd(tmpB, tmpB, tmpB, p, words);
 
-	swBnMontMul(t4, t1, t1, p, words, n0inv);
-	swBnModAdd(t3, t2, t2, p, words);
-	swBnModSub(pt->x, t4, t3, p, words);
+	swBnMontMul(tmpD, tmpA, tmpA, p, words, n0inv);
+	swBnModAdd(tmpC, tmpB, tmpB, p, words);
+	swBnModSub(pt->x, tmpD, tmpC, p, words);
 
-	swBnMontMul(t3, pt->y, pt->y, p, words, n0inv);
-	swBnMontMul(t3, t3, t3, p, words, n0inv);
-	swBnModAdd(t3, t3, t3, p, words);
-	swBnModAdd(t3, t3, t3, p, words);
-	swBnModAdd(t3, t3, t3, p, words);
+	swBnMontMul(tmpC, pt->y, pt->y, p, words, n0inv);
+	swBnMontMul(tmpC, tmpC, tmpC, p, words, n0inv);
+	swBnModAdd(tmpC, tmpC, tmpC, p, words);
+	swBnModAdd(tmpC, tmpC, tmpC, p, words);
+	swBnModAdd(tmpC, tmpC, tmpC, p, words);
 
-	swBnModSub(t2, t2, pt->x, p, words);
-	swBnMontMul(t1, t1, t2, p, words, n0inv);
-	swBnModSub(pt->y, t1, t3, p, words);
+	swBnModSub(tmpB, tmpB, pt->x, p, words);
+	swBnMontMul(tmpA, tmpA, tmpB, p, words, n0inv);
+	swBnModSub(pt->y, tmpA, tmpC, p, words);
 }
 
 /* Jacobian point doubling specialized for a = p - 3 */
 void swEccJacDoubleA3(struct SwBnPoint *pt, const uint32_t *aMont,
 		      const uint32_t *p, int words, uint32_t n0inv)
 {
-	uint32_t t1[7], t2[7], t3[7], t4[7];
+	uint32_t tmpA[7], tmpB[7], tmpC[7], tmpD[7];
 
 	(void)aMont;
 	if (words <= 0 || words > 7 || bnIsZero(pt->z, words))
 		return;
 
-	swBnMontMul(t1, pt->z, pt->z, p, words, n0inv);
-	swBnModAdd(t2, pt->x, t1, p, words);
-	swBnModSub(t3, pt->x, t1, p, words);
-	swBnMontMul(t1, t2, t3, p, words, n0inv);
-	swBnModAdd(t3, t1, t1, p, words);
-	swBnModAdd(t1, t3, t1, p, words);
+	swBnMontMul(tmpA, pt->z, pt->z, p, words, n0inv);
+	swBnModAdd(tmpB, pt->x, tmpA, p, words);
+	swBnModSub(tmpC, pt->x, tmpA, p, words);
+	swBnMontMul(tmpA, tmpB, tmpC, p, words, n0inv);
+	swBnModAdd(tmpC, tmpA, tmpA, p, words);
+	swBnModAdd(tmpA, tmpC, tmpA, p, words);
 
-	swBnMontMul(t3, pt->y, pt->z, p, words, n0inv);
-	swBnModAdd(pt->z, t3, t3, p, words);
+	swBnMontMul(tmpC, pt->y, pt->z, p, words, n0inv);
+	swBnModAdd(pt->z, tmpC, tmpC, p, words);
 
-	swBnMontMul(t2, pt->x, pt->y, p, words, n0inv);
-	swBnMontMul(t2, t2, pt->y, p, words, n0inv);
-	swBnModAdd(t2, t2, t2, p, words);
-	swBnModAdd(t2, t2, t2, p, words);
+	swBnMontMul(tmpB, pt->x, pt->y, p, words, n0inv);
+	swBnMontMul(tmpB, tmpB, pt->y, p, words, n0inv);
+	swBnModAdd(tmpB, tmpB, tmpB, p, words);
+	swBnModAdd(tmpB, tmpB, tmpB, p, words);
 
-	swBnMontMul(t4, t1, t1, p, words, n0inv);
-	swBnModAdd(t3, t2, t2, p, words);
-	swBnModSub(pt->x, t4, t3, p, words);
+	swBnMontMul(tmpD, tmpA, tmpA, p, words, n0inv);
+	swBnModAdd(tmpC, tmpB, tmpB, p, words);
+	swBnModSub(pt->x, tmpD, tmpC, p, words);
 
-	swBnMontMul(t3, pt->y, pt->y, p, words, n0inv);
-	swBnMontMul(t3, t3, t3, p, words, n0inv);
-	swBnModAdd(t3, t3, t3, p, words);
-	swBnModAdd(t3, t3, t3, p, words);
-	swBnModAdd(t3, t3, t3, p, words);
+	swBnMontMul(tmpC, pt->y, pt->y, p, words, n0inv);
+	swBnMontMul(tmpC, tmpC, tmpC, p, words, n0inv);
+	swBnModAdd(tmpC, tmpC, tmpC, p, words);
+	swBnModAdd(tmpC, tmpC, tmpC, p, words);
+	swBnModAdd(tmpC, tmpC, tmpC, p, words);
 
-	swBnModSub(t2, t2, pt->x, p, words);
-	swBnMontMul(t1, t1, t2, p, words, n0inv);
-	swBnModSub(pt->y, t1, t3, p, words);
+	swBnModSub(tmpB, tmpB, pt->x, p, words);
+	swBnMontMul(tmpA, tmpA, tmpB, p, words, n0inv);
+	swBnModSub(pt->y, tmpA, tmpC, p, words);
 }
 
 /* Jacobian point addition P1 += P2 */
-void swEccJacAdd(struct SwBnPoint *p1, const struct SwBnPoint *p2,
+void swEccJacAdd(struct SwBnPoint *pointA, const struct SwBnPoint *pointB,
 		 const uint32_t *aMont, const uint32_t *p, int words, uint32_t n0inv)
 {
-	uint32_t u2[7], u1[7], h[7], s2[7], s1[7], r[7];
+	uint32_t valueB[7], valueA[7], h[7], sumB[7], sumA[7], r[7];
 	int i;
 
 	if (words <= 0 || words > 7)
 		return;
-	if (bnIsZero(p1->z, words)) {
+	if (bnIsZero(pointA->z, words)) {
 		for (i = 0; i < words; ++i) {
-			p1->x[i] = p2->x[i];
-			p1->y[i] = p2->y[i];
-			p1->z[i] = p2->z[i];
+			pointA->x[i] = pointB->x[i];
+			pointA->y[i] = pointB->y[i];
+			pointA->z[i] = pointB->z[i];
 		}
 		return;
 	}
-	if (bnIsZero(p2->z, words))
+	if (bnIsZero(pointB->z, words))
 		return;
 
-	swBnMontMul(s2, p1->z, p1->z, p, words, n0inv);
-	swBnMontMul(s1, p2->z, p2->z, p, words, n0inv);
-	swBnMontMul(u2, p2->x, s2, p, words, n0inv);
-	swBnMontMul(u1, p1->x, s1, p, words, n0inv);
-	swBnModSub(h, u2, u1, p, words);
-	swBnMontMul(s2, s2, p1->z, p, words, n0inv);
-	swBnMontMul(s1, s1, p2->z, p, words, n0inv);
-	swBnMontMul(s2, s2, p2->y, p, words, n0inv);
-	swBnMontMul(s1, s1, p1->y, p, words, n0inv);
-	swBnModSub(r, s2, s1, p, words);
+	swBnMontMul(sumB, pointA->z, pointA->z, p, words, n0inv);
+	swBnMontMul(sumA, pointB->z, pointB->z, p, words, n0inv);
+	swBnMontMul(valueB, pointB->x, sumB, p, words, n0inv);
+	swBnMontMul(valueA, pointA->x, sumA, p, words, n0inv);
+	swBnModSub(h, valueB, valueA, p, words);
+	swBnMontMul(sumB, sumB, pointA->z, p, words, n0inv);
+	swBnMontMul(sumA, sumA, pointB->z, p, words, n0inv);
+	swBnMontMul(sumB, sumB, pointB->y, p, words, n0inv);
+	swBnMontMul(sumA, sumA, pointA->y, p, words, n0inv);
+	swBnModSub(r, sumB, sumA, p, words);
 
 	if (bnIsZero(h, words)) {
 		if (bnIsZero(r, words)) {
-			swEccJacDouble(p1, aMont, p, words, n0inv);
+			swEccJacDouble(pointA, aMont, p, words, n0inv);
 		} else {
 			for (i = 1; i < words; ++i) {
-				p1->x[i] = 0;
-				p1->y[i] = 0;
-				p1->z[i] = 0;
+				pointA->x[i] = 0;
+				pointA->y[i] = 0;
+				pointA->z[i] = 0;
 			}
-			p1->x[0] = 1;
-			p1->y[0] = 1;
-			p1->z[0] = 0;
+			pointA->x[0] = 1;
+			pointA->y[0] = 1;
+			pointA->z[0] = 0;
 		}
 		return;
 	}
 
-	swBnModAdd(u2, u2, u1, p, words);
-	swBnModAdd(s2, s2, s1, p, words);
-	swBnMontMul(s1, p2->z, p1->z, p, words, n0inv);
-	swBnMontMul(p1->z, s1, h, p, words, n0inv);
-	swBnMontMul(u1, r, r, p, words, n0inv);
-	swBnMontMul(s1, h, h, p, words, n0inv);
-	swBnMontMul(u2, u2, s1, p, words, n0inv);
-	swBnModSub(p1->x, u1, u2, p, words);
-	swBnModSub(u2, u2, p1->x, p, words);
-	swBnModSub(u2, u2, p1->x, p, words);
-	swBnMontMul(u2, u2, r, p, words, n0inv);
-	swBnMontMul(s1, s1, h, p, words, n0inv);
-	swBnMontMul(s2, s2, s1, p, words, n0inv);
-	swBnModSub(s1, u2, s2, p, words);
+	swBnModAdd(valueB, valueB, valueA, p, words);
+	swBnModAdd(sumB, sumB, sumA, p, words);
+	swBnMontMul(sumA, pointB->z, pointA->z, p, words, n0inv);
+	swBnMontMul(pointA->z, sumA, h, p, words, n0inv);
+	swBnMontMul(valueA, r, r, p, words, n0inv);
+	swBnMontMul(sumA, h, h, p, words, n0inv);
+	swBnMontMul(valueB, valueB, sumA, p, words, n0inv);
+	swBnModSub(pointA->x, valueA, valueB, p, words);
+	swBnModSub(valueB, valueB, pointA->x, p, words);
+	swBnModSub(valueB, valueB, pointA->x, p, words);
+	swBnMontMul(valueB, valueB, r, p, words, n0inv);
+	swBnMontMul(sumA, sumA, h, p, words, n0inv);
+	swBnMontMul(sumB, sumB, sumA, p, words, n0inv);
+	swBnModSub(sumA, valueB, sumB, p, words);
 
 	{
 		uint32_t carry = 0;
 
-		if ((s1[0] & 1u) != 0)
-			carry = swBnAdd(s1, s1, p, words, 0) << 31;
+		if ((sumA[0] & 1u) != 0)
+			carry = swBnAdd(sumA, sumA, p, words, 0) << 31;
 		for (i = words - 1; i >= 0; --i) {
-			uint32_t w = s1[i];
+			uint32_t w = sumA[i];
 
-			p1->y[i] = (w >> 1) | carry;
+			pointA->y[i] = (w >> 1) | carry;
 			carry = w << 31;
 		}
 	}
@@ -702,7 +702,7 @@ void swEccJacAdd(struct SwBnPoint *p1, const struct SwBnPoint *p2,
 
 /* convert affine point to Montgomery Jacobian point */
 void swEccAffineToMontJac(struct SwBnPoint *dst, const struct SwBnPoint *src,
-			  const uint32_t *r2, const uint32_t *p, int words, uint32_t n0inv)
+			  const uint32_t *radixSquared, const uint32_t *p, int words, uint32_t n0inv)
 {
 	int i;
 
@@ -717,9 +717,9 @@ void swEccAffineToMontJac(struct SwBnPoint *dst, const struct SwBnPoint *src,
 		dst->z[0] = 0;
 		return;
 	}
-	swBnMontMul(dst->x, src->x, r2, p, words, n0inv);
-	swBnMontMul(dst->y, src->y, r2, p, words, n0inv);
-	swBnMontReduce(dst->z, r2, words, p, words, n0inv);
+	swBnMontMul(dst->x, src->x, radixSquared, p, words, n0inv);
+	swBnMontMul(dst->y, src->y, radixSquared, p, words, n0inv);
+	swBnMontReduce(dst->z, radixSquared, words, p, words, n0inv);
 }
 
 /* compute R^2 mod p and convert up to two points + curve a to Montgomery form */
@@ -727,21 +727,21 @@ void swEccMontSetup(struct SwBnPoint *dst1, struct SwBnPoint *dst2, uint32_t *aM
 		    const struct SwBnPoint *src1, const struct SwBnPoint *src2,
 		    const uint32_t *a, const uint32_t *p, int words, uint32_t n0inv)
 {
-	uint32_t r2[15];
+	uint32_t radixSquared[15];
 	int i;
 
 	if (words <= 0 || words > 7)
 		return;
 	for (i = 0; i < 2 * words; ++i)
-		r2[i] = 0;
-	r2[2 * words] = 1;
-	swBnMod(r2, r2, 2 * words + 1, p, words);
+		radixSquared[i] = 0;
+	radixSquared[2 * words] = 1;
+	swBnMod(radixSquared, radixSquared, 2 * words + 1, p, words);
 	if (src1 != NULL)
-		swEccAffineToMontJac(dst1, src1, r2, p, words, n0inv);
+		swEccAffineToMontJac(dst1, src1, radixSquared, p, words, n0inv);
 	if (src2 != NULL)
-		swEccAffineToMontJac(dst2, src2, r2, p, words, n0inv);
+		swEccAffineToMontJac(dst2, src2, radixSquared, p, words, n0inv);
 	if (a != NULL)
-		swBnMontMul(aMont, r2, a, p, words, n0inv);
+		swBnMontMul(aMont, radixSquared, a, p, words, n0inv);
 }
 
 /* convert Montgomery Jacobian point back to affine coordinates */
@@ -914,10 +914,10 @@ void swEccAffineScalarMul(struct SwBnPoint *out, const struct SwBnPoint *pt,
 	swEccMontJacToAffine(out, &resPt, p, words, n0inv);
 }
 
-/* Shamir simultaneous Jacobian multiplication out = u1*P + u2*Q */
+/* Shamir simultaneous Jacobian multiplication out = valueA*P + valueB*Q */
 void swEccJacShamirMul(struct SwBnPoint *out, const struct SwBnPoint *pPt,
-		       const struct SwBnPoint *qPt, const uint32_t *u1,
-		       const uint32_t *u2, const uint32_t *aMont, const uint32_t *p,
+		       const struct SwBnPoint *qPt, const uint32_t *valueA,
+		       const uint32_t *valueB, const uint32_t *aMont, const uint32_t *p,
 		       int words, uint32_t n0inv, SwEccJacDoubleFn dbl)
 {
 	uint32_t pqX[7], pqY[7], pqZ[7];
@@ -933,8 +933,8 @@ void swEccJacShamirMul(struct SwBnPoint *out, const struct SwBnPoint *pPt,
 	acc.y = accY;
 	acc.z = accZ;
 
-	lz1 = bnCountLeadingZeros(u1, words);
-	lz2 = bnCountLeadingZeros(u2, words);
+	lz1 = bnCountLeadingZeros(valueA, words);
+	lz2 = bnCountLeadingZeros(valueB, words);
 	maxBits = 32 * words - ((lz1 < lz2) ? lz1 : lz2);
 
 	for (i = 0; i < words; ++i) {
@@ -954,9 +954,9 @@ void swEccJacShamirMul(struct SwBnPoint *out, const struct SwBnPoint *pPt,
 	accZ[0] = 0;
 
 	for (bit = maxBits - 1; bit >= 0; --bit) {
-		unsigned int b1 = (u1[bit >> 5] >> (bit & 31)) & 1u;
-		unsigned int b2 = (u2[bit >> 5] >> (bit & 31)) & 1u;
-		unsigned int sel = (b1 << 1) | b2;
+		unsigned int bitA = (valueA[bit >> 5] >> (bit & 31)) & 1u;
+		unsigned int bitB = (valueB[bit >> 5] >> (bit & 31)) & 1u;
+		unsigned int sel = (bitA << 1) | bitB;
 
 		dbl(&acc, aMont, p, words, n0inv);
 		if (sel == 3u)
@@ -974,10 +974,10 @@ void swEccJacShamirMul(struct SwBnPoint *out, const struct SwBnPoint *pPt,
 	}
 }
 
-/* affine Shamir simultaneous multiplication out = u1*P + u2*Q */
+/* affine Shamir simultaneous multiplication out = valueA*P + valueB*Q */
 void swEccAffineShamirMul(struct SwBnPoint *out, const struct SwBnPoint *pPt,
-			  const struct SwBnPoint *qPt, const uint32_t *u1,
-			  const uint32_t *u2, const uint32_t *p, const uint32_t *a,
+			  const struct SwBnPoint *qPt, const uint32_t *valueA,
+			  const uint32_t *valueB, const uint32_t *p, const uint32_t *a,
 			  int words)
 {
 	uint32_t aMont[7];
@@ -1013,7 +1013,7 @@ void swEccAffineShamirMul(struct SwBnPoint *out, const struct SwBnPoint *pPt,
 	n0inv = bnComputeN0Inv(p[0]);
 
 	swEccMontSetup(&mP, &mQ, aMont, pPt, qPt, a, p, words, n0inv);
-	swEccJacShamirMul(&resPt, &mP, &mQ, u1, u2, aMont, p, words, n0inv, dbl);
+	swEccJacShamirMul(&resPt, &mP, &mQ, valueA, valueB, aMont, p, words, n0inv, dbl);
 	swEccMontJacToAffine(out, &resPt, p, words, n0inv);
 }
 
@@ -1188,7 +1188,7 @@ static int swEccEcdsaVerifyCore(const struct SwEccPoint *sig, const unsigned cha
 	uint32_t p[7], a[7], n[7], r[7], s[7], e[7];
 	uint32_t gx[7], gy[7], gz[7];
 	uint32_t qx[7], qy[7], qz[7];
-	uint32_t u1[7], u2[14];
+	uint32_t valueA[7], valueB[14];
 	struct SwBnPoint genPt, pubPt;
 	int i;
 
@@ -1219,12 +1219,12 @@ static int swEccEcdsaVerifyCore(const struct SwEccPoint *sig, const unsigned cha
 		return -1;
 
 	swBnModInv(s, s, n, words);
-	swBnMul(u2, e, words, s, words);
-	swBnMod(u1, u2, 2 * words, n, words);
-	swBnMul(u2, r, words, s, words);
-	swBnMod(u2, u2, 2 * words, n, words);
+	swBnMul(valueB, e, words, s, words);
+	swBnMod(valueA, valueB, 2 * words, n, words);
+	swBnMul(valueB, r, words, s, words);
+	swBnMod(valueB, valueB, 2 * words, n, words);
 
-	swEccAffineShamirMul(&pubPt, &genPt, &pubPt, u1, u2, p, a, words);
+	swEccAffineShamirMul(&pubPt, &genPt, &pubPt, valueA, valueB, p, a, words);
 	swBnMod(qx, qx, words, n, words);
 
 	if (words <= 0)

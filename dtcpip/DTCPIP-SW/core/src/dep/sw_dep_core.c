@@ -10,6 +10,15 @@
 #include <scetypes.h>
 #include "sw_dep_internal.h"
 
+/* prefixes of the driver context and CCI descriptor handed to us by the kernel driver */
+struct SwDepDriverHeader {
+	uint32_t header;
+};
+
+struct SwCciDescriptorHeader {
+	uint32_t header;
+};
+
 struct SwDepModeChanEntry {
 	unsigned int mode;
 	unsigned int chan;
@@ -1059,7 +1068,8 @@ int swDepStreamNotifyCci(struct SwDepStream *stream, void *cciDesc, unsigned cha
 			 unsigned char prevCci)
 {
 	swSetCciExt(stream->core->driverCtx, stream->streamId,
-		    (const unsigned char *)cciDesc + 4, cci, prevCci);
+		    (const unsigned char *)&((const struct SwCciDescriptorHeader *)cciDesc)[1],
+		    cci, prevCci);
 	return 0;
 }
 
@@ -1801,7 +1811,9 @@ int swDepRxOne(void *driverCtx, unsigned char streamId, unsigned int writtenLen,
 	}
 	desc->flags = descFlags;
 	if (notify != 0) {
-		memcpy(&parentCtx, (unsigned char *)driverCtx + 4, sizeof(parentCtx));
+		memcpy(&parentCtx,
+		       &((const struct SwDepDriverHeader *)driverCtx)[1],
+		       sizeof(parentCtx));
 		return swRxCompCallback(parentCtx, streamId, (uint32_t)pktInfo);
 	}
 	return 0;

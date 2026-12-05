@@ -451,7 +451,7 @@ extern "C" int SwMwMoveSinkGetInfoCommand(struct SwMwCommChannel *channel,
 			memcpy(info.third, payload + 8, 16);
 			memcpy(info.second, payload + 4, 16);
 			info.value1 = payload[13];
-			info.byte = *((unsigned char *)payload + 56);
+			info.byte = ((const unsigned char *)payload)[56];
 			if (payload[15] > 0x200) {
 				SwMwMoveSinkReplyStatus(channel, request, 12003);
 				swMwTrace("[SWMW] Error %d in %s:%d\n", 12003,

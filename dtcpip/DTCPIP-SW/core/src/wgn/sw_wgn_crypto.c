@@ -5,6 +5,28 @@
  */
 #include "sw_wgn_internal.h"
 
+/* command block shared by the Wagner commands: cdev, status, 32-bit value, payload */
+struct SwWgnCmdPbuf {
+	uint8_t cdevId;		/* +0x00 */
+	uint8_t gap1;
+	uint8_t status;		/* +0x02 */
+	uint8_t gap3;
+	uint32_t value;		/* +0x04 */
+	unsigned char data[];	/* +0x08 */
+} __attribute__((packed));
+
+/* 32-byte AES key followed by its 16-byte IV (J-AES output) */
+struct SwWgnKeyIv {
+	unsigned char key[16];
+	unsigned char iv[16];
+};
+
+/* two big-endian words of a content nonce (Nc) */
+struct SwNonce {
+	uint32_t low;
+	uint32_t high;
+};
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -91,8 +113,8 @@ int swCmdGetCert(struct SwWgnCtx *ctx, unsigned char *arg)
 {
 	struct SwNvpTable *nvp = ctx->shmNvp;
 
-	memcpy(arg + 8, nvp->cert, nvp->certLen);
-	*(uint32_t *)(arg + 4) = nvp->certLen;
+	memcpy(((struct SwWgnCmdPbuf *)arg)->data, nvp->cert, nvp->certLen);
+	((struct SwWgnCmdPbuf *)arg)->value = nvp->certLen;
 	if ((g_swWgnLogMask & 4u) != 0)
 		swMwTrace("sw: GET_CERT: cdev_id=%d cert_size=%d\n", arg[0], nvp->certLen);
 	arg[2] = 0;
@@ -113,10 +135,10 @@ int swCmdGetSrm(struct SwWgnCtx *ctx, unsigned char *arg)
 		if (srmSize > SW_MAX_SRM_SIZE)
 			srmSize = 0;
 		else
-			memcpy(arg + 8, tbl->srm, srmSize);
+			memcpy(((struct SwWgnCmdPbuf *)arg)->data, tbl->srm, srmSize);
 	}
 	swUnlockMtx(&ctx->semSrm);
-	*(uint32_t *)(arg + 4) = srmSize;
+	((struct SwWgnCmdPbuf *)arg)->value = srmSize;
 	if ((g_swWgnLogMask & 4u) != 0)
 		swMwTrace("sw: GET_SRM: cdev_id=%d srm_size=%d\n", arg[0], srmSize);
 	arg[2] = 0;
@@ -158,8 +180,9 @@ int swCmdUpdSrm(struct SwWgnCtx *ctx, unsigned char *arg)
 {
 	struct SwShmTable *tbl = ctx->shmTbl;
 	unsigned char ownXsrmg = (unsigned char)(ctx->shmNvp->cert[1] >> 4);
-	unsigned char *srmData = arg + 8;
-	int srmLen = *(int *)(arg + 4);
+	struct SwWgnCmdPbuf *cmd = (struct SwWgnCmdPbuf *)arg;
+	unsigned char *srmData = cmd->data;
+	int srmLen = (int)cmd->value;
 	uint32_t maxKeep;
 	uint16_t targetVer, ownVer;
 	unsigned char targetCnt = 0;
@@ -488,7 +511,7 @@ int swCmdExpKx(struct SwWgnCtx *ctx, unsigned char *arg)
 /* ECDSA_VFY command handler */
 int swCmdEcdsaVerify(struct SwWgnCtx *ctx, unsigned char *arg)
 {
-	uint32_t msgLen = *(uint32_t *)(arg + 4);
+	uint32_t msgLen = ((struct SwWgnCmdPbuf *)arg)->value;
 	unsigned char which = arg[3096];
 	const unsigned char *pubKey;
 	int ret;
@@ -538,7 +561,7 @@ static void swGenRandom40(struct SwWgnCtx *ctx, unsigned char out40[40])
 /* ECDSA_SIG command handler */
 int swCmdEcdsaSign(struct SwWgnCtx *ctx, unsigned char *arg)
 {
-	uint32_t msgLen = *(uint32_t *)(arg + 4);
+	uint32_t msgLen = ((struct SwWgnCmdPbuf *)arg)->value;
 	unsigned char privKey[32];
 	unsigned char scratch[40];
 
@@ -586,8 +609,8 @@ int swCmdGenRand(struct SwWgnCtx *ctx, unsigned char *arg)
 {
 	if ((g_swWgnLogMask & 4u) != 0)
 		swMwTrace("sw: GEN_RAND:\n");
-	swWgnGenRandom20(ctx, arg + 8);
-	*(uint32_t *)(arg + 4) = 20;
+	swWgnGenRandom20(ctx, ((struct SwWgnCmdPbuf *)arg)->data);
+	((struct SwWgnCmdPbuf *)arg)->value = 20;
 	arg[2] = 0;
 	return 0;
 }
@@ -900,12 +923,15 @@ void swDeriveContentKeyIv(int eemiIdx, const unsigned char *kx, const unsigned c
 	for (i = 0; i < 16; ++i)
 		outKeyIv[i] = (unsigned char)(enc[i] ^ input[i]);
 
+	struct SwWgnKeyIv *keyIv = (struct SwWgnKeyIv *)outKeyIv;
+
 	memcpy(enc, g_swJaesIvConst, 8);
 	memcpy(enc + 8, nc, 8);
-	swDepAes128Ecb(enc, 16, outKeyIv + 16, 16, outKeyIv, 0);
+	swDepAes128Ecb(enc, 16, keyIv->iv, 16, keyIv->key, 0);
 	if ((g_swWgnLogMask & 0x200u) != 0)
-		swMwTrace("sw: J-AES: 0x%x, 0x%x\n", *(uint32_t *)outKeyIv,
-			  *(uint32_t *)(outKeyIv + 16));
+		swMwTrace("sw: J-AES: 0x%x, 0x%x\n",
+			  ((const struct SwNonce *)keyIv->key)->low,
+			  ((const struct SwNonce *)keyIv->iv)->low);
 }
 
 void swKmPrepareKeys(struct SwKeyPool *pool, uint32_t count, const unsigned char *initNc)
@@ -1006,8 +1032,8 @@ void swKmSched(struct SwWgnCtx *ctx)
 						if ((g_swWgnLogMask & 0x200u) != 0)
 							swMwTrace("sw: km_sched: Nc created, %d, f=%d, r=%d, nc=0x%x,%x\n",
 								  pool->streamId, pool->front, pool->rear,
-								  *(uint32_t *)nextSlot->nc,
-								  *(uint32_t *)(nextSlot->nc + 4));
+								  ((const struct SwNonce *)nextSlot->nc)->low,
+								  ((const struct SwNonce *)nextSlot->nc)->high);
 					}
 				} else {
 					int j;

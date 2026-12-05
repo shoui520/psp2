@@ -14,6 +14,53 @@ struct SwDeviceSlot {
 	int openCount;
 };
 
+/* start_transfer ioctl argument (STT_TRANS) */
+struct SwWgnStartTransParam {
+	uint8_t leadByte;	/* +0x00 */
+	uint8_t gap1[3];
+	uint8_t modeByte;	/* +0x04 */
+	uint8_t paramBytes[8];	/* +0x05 */
+	uint8_t gap13[11];
+	uint32_t syncLen;	/* +0x18 */
+	uint8_t gap28[36];
+	uint32_t route;		/* +0x40 */
+	uint8_t gap68[4];
+	uint8_t streamId;	/* +0x48 output */
+	uint8_t gap73[20];
+	uint8_t tailByte;	/* +0x5D */
+} __attribute__((packed));
+
+/* command block the start_transfer ioctl forwards to the driver */
+struct SwWgnPreReq {
+	uint8_t leadByte;	/* +0x00 */
+	uint8_t streamId;	/* +0x01 */
+	uint8_t modeByte;	/* +0x02 */
+	uint8_t resultCode;	/* +0x03 */
+	uint8_t paramBytes[8];	/* +0x04 */
+	uint32_t route;		/* +0x0C */
+	uint32_t syncLen;	/* +0x10 */
+	uint8_t statusByte;	/* +0x14 */
+} __attribute__((packed));
+
+/* sync_trans ioctl argument */
+struct SwWgnSyncParam {
+	uint32_t streamId;	/* +0x00 */
+	int timeoutMs;		/* +0x04 */
+	uint32_t doneAddr;	/* +0x08 */
+	uint32_t doneLength;	/* +0x0C */
+	uint8_t portSelect;	/* +0x10 */
+	uint8_t gap17[56];
+	uint8_t doneFlag;	/* +0x49 */
+} __attribute__((packed));
+
+/* mov_endp ioctl argument */
+struct SwWgnMovEndpParam {
+	uint32_t streamId;	/* +0x00 */
+	uint8_t portIdx;	/* +0x04 */
+	uint8_t gap5[3];
+	uint32_t offset;	/* +0x08 */
+} __attribute__((packed));
+
 static struct SwDeviceSlot g_swDevices[1];
 static struct SwFilePrivate *g_swOpenFds[4];
 uint32_t g_swWgnLogMask = 7;
@@ -100,12 +147,12 @@ static int swWaitEventTimeout(struct SwWgnEvent *ev, int timeoutMs)
 
 	sceKernelLockLwMutex(&ev->mutex, 1, NULL);
 	while (ev->signaled == 0) {
-		uint32_t t0 = swGetTimeMs();
+		uint32_t startMs = swGetTimeMs();
 		SceUInt32 timeoutUs = (SceUInt32)(1000 * remain);
-		uint32_t t1;
+		uint32_t endMs;
 
 		status = sceKernelWaitLwCond(&ev->cond, &timeoutUs);
-		t1 = swGetTimeMs();
+		endMs = swGetTimeMs();
 		if (status <= (int)0x80020005u) {
 			if (status > (int)0x80020004u)
 				status = 116;
@@ -117,7 +164,7 @@ static int swWaitEventTimeout(struct SwWgnEvent *ev, int timeoutMs)
 			return status;
 		}
 		if (ev->signaled == 0) {
-			remain -= (int)swElapsedMs(t1, t0);
+			remain -= (int)swElapsedMs(endMs, startMs);
 			if (remain <= 0) {
 				sceKernelUnlockLwMutex(&ev->mutex, 1);
 				return status;
@@ -572,7 +619,8 @@ void swMarkPortDone(struct SwWgnInfo *info, unsigned char streamId, int portIdx,
 
 static int swCheckStartTransParam(struct SwWgnInfo *info, unsigned char *param)
 {
-	uint32_t route = *(uint32_t *)(param + 64);
+	struct SwWgnStartTransParam *req = (struct SwWgnStartTransParam *)param;
+	uint32_t route = req->route;
 	int tsif = 0;
 
 	if ((route & 0x10000000u) == 0) {
@@ -612,7 +660,7 @@ static int swCheckStartTransParam(struct SwWgnInfo *info, unsigned char *param)
 			swMwTrace("sw: WAGNER_IOC_STT_TRANS illegal route(0x%08x)\n", route);
 			return 11;
 		}
-		*(uint32_t *)(param + 64) = route;
+		req->route = route;
 	} else if (!SW_IS_VALID_ROUTE(route)) {
 		swMwTrace("sw: WAGNER_IOC_STT_TRANS illegal route(0x%08x)\n", route);
 		return 11;
@@ -696,9 +744,9 @@ static int swCheckStartTransParam(struct SwWgnInfo *info, unsigned char *param)
 		case 0x0A:
 		case 0x0C:
 		case 0xFF:
-			if (*(int *)(param + 24) > 0x08000000) {
+			if ((int)req->syncLen > 0x08000000) {
 				swMwTrace("sw: WAGNER_IOC_STT_TRANS, illegal sync_len(0x%08x)\n",
-					  *(uint32_t *)(param + 24));
+					  req->syncLen);
 				return 11;
 			}
 			break;
@@ -719,6 +767,8 @@ static int swIoctlStartTransfer(struct SwWgnInfo *info, struct SwFilePrivate *pr
 {
 	int tsif;
 	unsigned char preReq[24];
+	struct SwWgnStartTransParam *req = (struct SwWgnStartTransParam *)param;
+	struct SwWgnPreReq *pre = (struct SwWgnPreReq *)preReq;
 	int cmdStatus = 0;
 	unsigned char streamId;
 	struct SwStreamState *st;
@@ -729,13 +779,13 @@ static int swIoctlStartTransfer(struct SwWgnInfo *info, struct SwFilePrivate *pr
 		return tsif;
 
 	memset(preReq, 0, sizeof(preReq));
-	preReq[0] = param[0];
-	preReq[2] = param[4];
-	if (preReq[2] != 0)
-		memcpy(preReq + 4, param + 5, 8);
-	*(uint32_t *)(preReq + 12) = *(uint32_t *)(param + 64);
-	*(uint32_t *)(preReq + 16) = *(uint32_t *)(param + 24);
-	preReq[20] = param[93];
+	pre->leadByte = req->leadByte;
+	pre->modeByte = req->modeByte;
+	if (pre->modeByte != 0)
+		memcpy(pre->paramBytes, req->paramBytes, 8);
+	pre->route = req->route;
+	pre->syncLen = req->syncLen;
+	pre->statusByte = req->tailByte;
 
 	swExecCommand(info, 0xC4B07814u, preReq, sizeof(preReq), &cmdStatus);
 	if (cmdStatus != 0) {
@@ -746,13 +796,13 @@ static int swIoctlStartTransfer(struct SwWgnInfo *info, struct SwFilePrivate *pr
 		return 11;
 	}
 
-	param[72] = preReq[3];
-	streamId = preReq[1];
+	req->streamId = pre->resultCode;
+	streamId = pre->streamId;
 	if ((g_swWgnLogMask & 4u) != 0)
 		swMwTrace("sw: start_transfer %d\n", streamId);
 
 	st = &info->stream[streamId];
-	st->route = *(uint32_t *)(param + 64);
+	st->route = req->route;
 	st->lastCount = 0;
 	st->flags = 0;
 	for (p = 0; p < 2; ++p)
@@ -1258,10 +1308,11 @@ static void swBuildSyncStatus(struct SwDmaPort *port, uint32_t streamBits,
 }
 
 #define SW_FINISH_SYNC_RESPONSE(info, st, port, portIdx, arg, priv, hasData) do { \
+	struct SwWgnSyncParam *_sync = (struct SwWgnSyncParam *)(arg); \
 	uint32_t _savedFlags; \
 	if (hasData) { \
-		*(uint32_t *)((arg) + 8) = (uint32_t)(port)->doneHead->addr; \
-		*(uint32_t *)((arg) + 12) = (port)->doneHead->length; \
+		_sync->doneAddr = (uint32_t)(port)->doneHead->addr; \
+		_sync->doneLength = (port)->doneHead->length; \
 		(port)->lastSyncPos = (port)->doneHead->pos; \
 		if ((port)->doneHead == (port)->doneTail) { \
 			(port)->doneHead->addr += (port)->doneHead->length; \
@@ -1273,8 +1324,8 @@ static void swBuildSyncStatus(struct SwDmaPort *port, uint32_t streamBits,
 		} \
 	} else { \
 		uint32_t _addr = ((port)->doneHead != NULL) ? (uint32_t)(port)->doneHead->addr : 0; \
-		*(uint32_t *)((arg) + 8) = _addr; \
-		*(uint32_t *)((arg) + 12) = 0; \
+		_sync->doneAddr = _addr; \
+		_sync->doneLength = 0; \
 	} \
 	_savedFlags = (port)->stateFlags; \
 	if ((_savedFlags & 0x113000u) != 0) \
@@ -1294,14 +1345,15 @@ static void swBuildSyncStatus(struct SwDmaPort *port, uint32_t streamBits,
 
 static int swIoctlSyncTrans(struct SwWgnInfo *info, unsigned char *arg, struct SwFilePrivate *priv)
 {
-	unsigned char streamId = (unsigned char)*(uint32_t *)arg;
+	struct SwWgnSyncParam *sync = (struct SwWgnSyncParam *)arg;
+	unsigned char streamId = (unsigned char)sync->streamId;
 	struct SwStreamState *st;
 	int portIdx;
 	struct SwDmaPort *port;
 	int bothActive = 0;
 	int firstTry = 1;
 	int elapsed = 0;
-	int timeoutMs = *(int *)(arg + 4);
+	int timeoutMs = sync->timeoutMs;
 
 	if (streamId != 0) {
 		swMwTrace("sw: sync_trans illegal stream#%d\n", streamId);
@@ -1418,9 +1470,10 @@ static int swIoctlSyncTrans(struct SwWgnInfo *info, unsigned char *arg, struct S
 
 static int swIoctlMovEndp(struct SwWgnInfo *info, const unsigned char *arg)
 {
-	unsigned char streamId = (unsigned char)*(const uint32_t *)arg;
-	uint32_t portIdx = arg[4];
-	uint32_t offset = *(const uint32_t *)(arg + 8);
+	const struct SwWgnMovEndpParam *req = (const struct SwWgnMovEndpParam *)arg;
+	unsigned char streamId = (unsigned char)req->streamId;
+	uint32_t portIdx = req->portIdx;
+	uint32_t offset = req->offset;
 	struct SwStreamState *st;
 	struct SwDmaPort *port;
 	struct SwDmaSgl *wsgl;

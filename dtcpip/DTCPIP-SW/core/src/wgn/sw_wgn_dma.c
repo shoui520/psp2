@@ -137,12 +137,12 @@ static int swDmaEventWaitTimeout(struct SwWgnEvent *ev, int timeoutMs)
 		return 0;
 	}
 	for (;;) {
-		uint32_t t0 = swTimerGetTickMs();
+		uint32_t startMs = swTimerGetTickMs();
 		unsigned int timeoutUs = (unsigned int)(1000 * remain);
-		uint32_t t1;
+		uint32_t endMs;
 
 		status = sceKernelWaitLwCond(&ev->cond, &timeoutUs);
-		t1 = swTimerGetTickMs();
+		endMs = swTimerGetTickMs();
 		if (status <= (int)0x80020005u) {
 			if (status > (int)0x80020004u)
 				status = 116;
@@ -154,7 +154,7 @@ static int swDmaEventWaitTimeout(struct SwWgnEvent *ev, int timeoutMs)
 			return status;
 		}
 		if (ev->signaled == 0) {
-			remain -= (int)swTimerElapsedMs(t1, t0);
+			remain -= (int)swTimerElapsedMs(endMs, startMs);
 			if (remain <= 0) {
 				sceKernelUnlockLwMutex(&ev->mutex, 1);
 				return status;

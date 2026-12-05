@@ -209,11 +209,12 @@ extern "C" int SwMwSinkDeviceNotify(int handle, int value)
 extern "C" void SwMwContentGetInfo(void *descriptor, void *info)
 {
 	int *source = (int *)descriptor;
+	int *destination = (int *)info;
 
-	memcpy(info, source + 1, 16);
-	memcpy((int *)info + 4, source + 5, 16);
-	((int *)info)[8] = source[9];
-	memcpy((int *)info + 9, source + 10, 0x20);
+	memcpy(destination, source + 1, 16);
+	memcpy(destination + 4, source + 5, 16);
+	destination[8] = source[9];
+	memcpy(destination + 9, source + 10, 0x20);
 }
 
 /* the content descriptor's status */
