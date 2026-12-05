@@ -70,7 +70,7 @@ matchingNotifyEvent(AdhocMatchingContext *ctx, int event, SceNetInAddr *addr,
 
 void matchingProcessPacket(AdhocMatchingContext *ctx, AdhocMatchingPeer *peer)
 {
-	unsigned int pktType = peer->recvPacket[1];
+	int pktType = peer->recvPacket[1];
 	unsigned int sessionId = 0;
 	int activeCount;
 
@@ -107,7 +107,6 @@ void matchingProcessPacket(AdhocMatchingContext *ctx, AdhocMatchingPeer *peer)
 			if (sessionId != peer->remoteSessionId) {
 				switch (peer->state) {
 				case ADHOC_MATCHING_PEER_INIT:
-				case ADHOC_MATCHING_PEER_REQUEST_SENT:
 					break;
 				case ADHOC_MATCHING_PEER_REQUEST_RECV:
 				case ADHOC_MATCHING_PEER_ACCEPT_SENT:
@@ -117,6 +116,8 @@ void matchingProcessPacket(AdhocMatchingContext *ctx, AdhocMatchingPeer *peer)
 						matchingInvokeHandler(ctx, 0, ctx->id,
 								      SCE_NET_ADHOC_MATCHING_EVENT_CANCEL,
 								      &peer->addr, 0, NULL);
+					break;
+				case ADHOC_MATCHING_PEER_REQUEST_SENT:
 					break;
 				case ADHOC_MATCHING_PEER_ESTABLISHED:
 					matchingSetPeerState(ctx, peer, ADHOC_MATCHING_PEER_INIT);
@@ -161,9 +162,13 @@ void matchingProcessPacket(AdhocMatchingContext *ctx, AdhocMatchingPeer *peer)
 				}
 				break;
 			case ADHOC_MATCHING_PEER_REQUEST_RECV:
+				break;
 			case ADHOC_MATCHING_PEER_ACCEPT_SENT:
+				break;
 			case ADHOC_MATCHING_PEER_REQUEST_SENT:
+				break;
 			case ADHOC_MATCHING_PEER_ESTABLISHED:
+				break;
 			default:
 				break;
 			}
@@ -173,10 +178,7 @@ void matchingProcessPacket(AdhocMatchingContext *ctx, AdhocMatchingPeer *peer)
 	case ADHOC_MATCHING_PKT_REQUEST:
 		switch (peer->state) {
 		case ADHOC_MATCHING_PEER_INIT:
-			if (activeCount + 1 >= ctx->maxNum) {
-				matchingSendControlPacket(ctx, peer, ADHOC_MATCHING_PKT_CANCEL,
-							  0, NULL);
-			} else {
+			if (activeCount + 1 < ctx->maxNum) {
 				matchingSetPeerState(ctx, peer, ADHOC_MATCHING_PEER_REQUEST_RECV);
 				peer->remoteSessionId = sessionId;
 				matchingSendControlPacket(ctx, peer, ADHOC_MATCHING_PKT_REQUEST_ACK,
@@ -184,10 +186,16 @@ void matchingProcessPacket(AdhocMatchingContext *ctx, AdhocMatchingPeer *peer)
 				matchingNotifyEvent(ctx, SCE_NET_ADHOC_MATCHING_EVENT_REQUEST,
 						    &peer->addr, peer->recvPayloadEnd - 4,
 						    peer->recvPacket + 4);
+			} else {
+				matchingSendControlPacket(ctx, peer, ADHOC_MATCHING_PKT_CANCEL,
+							  0, NULL);
 			}
 			break;
 		case ADHOC_MATCHING_PEER_REQUEST_RECV:
-			if (activeCount + 1 >= ctx->maxNum) {
+			if (activeCount + 1 < ctx->maxNum) {
+				matchingSendControlPacket(ctx, peer, ADHOC_MATCHING_PKT_REQUEST_ACK,
+							  0, NULL);
+			} else {
 				matchingSetPeerState(ctx, peer, ADHOC_MATCHING_PEER_INIT);
 				matchingStopPeerTimers(ctx, peer);
 				matchingSendControlPacket(ctx, peer, ADHOC_MATCHING_PKT_CANCEL,
@@ -196,9 +204,6 @@ void matchingProcessPacket(AdhocMatchingContext *ctx, AdhocMatchingPeer *peer)
 					matchingInvokeHandler(ctx, 0, ctx->id,
 							      SCE_NET_ADHOC_MATCHING_EVENT_CANCEL,
 							      &peer->addr, 0, NULL);
-			} else {
-				matchingSendControlPacket(ctx, peer, ADHOC_MATCHING_PKT_REQUEST_ACK,
-							  0, NULL);
 			}
 			break;
 		case ADHOC_MATCHING_PEER_ACCEPT_SENT:
@@ -255,33 +260,20 @@ void matchingProcessPacket(AdhocMatchingContext *ctx, AdhocMatchingPeer *peer)
 						      SCE_NET_ADHOC_MATCHING_EVENT_ESTABLISHED,
 						      &peer->addr, 0, NULL);
 			break;
-		case ADHOC_MATCHING_PEER_REQUEST_SENT: {
-			void *optPtr;
-			int optLen;
-
+		case ADHOC_MATCHING_PEER_REQUEST_SENT:
 			matchingSetPeerState(ctx, peer, ADHOC_MATCHING_PEER_ESTABLISHED);
 			peer->remoteSessionId = sessionId;
 			matchingSendControlPacket(ctx, peer, ADHOC_MATCHING_PKT_CONFIRM, 0, NULL);
 			matchingStartKeepaliveTimer(ctx, peer);
 			peer->keepaliveCount = ctx->initCount;
-			optPtr = peer->recvPacket + 4;
-			optLen = peer->recvPayloadEnd - 4;
-			if (ctx->handler != NULL) {
-				if (optLen > 0)
-					matchingInvokeHandler(ctx, 0, ctx->id,
-							      SCE_NET_ADHOC_MATCHING_EVENT_ACCEPT,
-							      &peer->addr, optLen, optPtr);
-				else
-					matchingInvokeHandler(ctx, 0, ctx->id,
-							      SCE_NET_ADHOC_MATCHING_EVENT_ACCEPT,
-							      &peer->addr, 0, NULL);
-				if (ctx->handler != NULL)
-					matchingInvokeHandler(ctx, 0, ctx->id,
-							      SCE_NET_ADHOC_MATCHING_EVENT_ESTABLISHED,
-							      &peer->addr, 0, NULL);
-			}
+			matchingNotifyEvent(ctx, SCE_NET_ADHOC_MATCHING_EVENT_ACCEPT,
+					    &peer->addr, peer->recvPayloadEnd - 4,
+					    peer->recvPacket + 4);
+			if (ctx->handler != NULL)
+				matchingInvokeHandler(ctx, 0, ctx->id,
+						      SCE_NET_ADHOC_MATCHING_EVENT_ESTABLISHED,
+						      &peer->addr, 0, NULL);
 			break;
-		}
 		case ADHOC_MATCHING_PEER_ESTABLISHED:
 			matchingSendControlPacket(ctx, peer, ADHOC_MATCHING_PKT_CONFIRM, 0, NULL);
 			break;
@@ -324,6 +316,7 @@ void matchingProcessPacket(AdhocMatchingContext *ctx, AdhocMatchingPeer *peer)
 						      &peer->addr, 0, NULL);
 			break;
 		case ADHOC_MATCHING_PEER_ESTABLISHED:
+			break;
 		default:
 			break;
 		}
