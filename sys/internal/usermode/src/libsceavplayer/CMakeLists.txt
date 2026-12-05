@@ -28,7 +28,10 @@ target_link_options(vs0_sys_external_libsceavplayer PRIVATE
 	-Wl,--undefined=__aeabi_unwind_cpp_pr2
 	-Wl,--undefined=_ZN8AvAuFifo12isEmptyReadyEv
 	-Wl,--undefined=_ZN12AvOutputFifo5isLowEv
-	-Wl,--undefined=_ZN13AvCoreDecoder17decodeThreadEntryEv
+	-Wl,--undefined=_ZN13AvCoreDecoder13flushInputAUsEv
+	-Wl,--undefined=_ZN13AvCoreDecoder21getDiscardInformationEx
+	-Wl,--undefined=_ZN13AvCoreDecoder16setDiscardTargetEy
+	-Wl,--undefined=_ZN13AvCoreDecoder23flushTillNextSyncSampleEv
 	-Wl,--undefined=_ZN11AvCoreDemux14getStreamCountEv
 	-Wl,--undefined=_ZN11AvCoreDemux10setLoopingEh
 	-Wl,--undefined=_ZN12AvController15setSourceFilterEP14AvSourceFilter

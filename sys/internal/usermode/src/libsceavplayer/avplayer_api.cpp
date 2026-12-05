@@ -500,7 +500,7 @@ int32_t sceAvPlayerEnableStream(SceAvPlayerHandle h, uint32_t argStreamID)
 			AvDecoder *baseDec = dec;
 			player->decoderList.pushBack(baseDec);
 			player->controller->registerVideoDecoder(dec);
-			dec->memAlloc = player->userMemAlloc;
+			dec->memAlloc = &player->userMemAlloc;
 			dec->debugLevel = player->debugLevel;
 		} else if (info.type == SCE_AVPLAYER_AUDIO) {
 			AvAacDecoder *audioDec = NULL;
@@ -514,7 +514,7 @@ int32_t sceAvPlayerEnableStream(SceAvPlayerHandle h, uint32_t argStreamID)
 				player->decoderList.pushBack(baseDec);
 				player->controller->registerAudioDecoder(audioDec);
 			}
-			audioDec->memAlloc = player->userMemAlloc;
+			audioDec->memAlloc = &player->userMemAlloc;
 			audioDec->debugLevel = player->debugLevel;
 		}
 	}

@@ -792,7 +792,7 @@ int32_t AvController::hasDecoderForType(int32_t streamType)
 		AvDecoder *dec = decoderList.at(i);
 		if (dec == NULL)
 			break;
-		if (dec->descriptor.streamType == streamType || dec->streamType == streamType)
+		if (dec->descriptor.streamType == streamType)
 			return 1;
 	}
 	return 0;
@@ -804,7 +804,7 @@ AvDecoder *AvController::findDecoderForType(int32_t streamType)
 		AvDecoder *dec = decoderList.at(i);
 		if (dec == NULL)
 			break;
-		if (dec->descriptor.streamType == streamType || dec->streamType == streamType)
+		if (dec->descriptor.streamType == streamType)
 			return dec;
 	}
 	return NULL;
@@ -958,9 +958,11 @@ int32_t AvController::enableDecoder(AvStreamSlot *slot, uint32_t trackOffset)
 
 	AvCoreDecoder *core = (AvCoreDecoder *)avMspaceAlloc(4, sizeof(AvCoreDecoder));
 	if (core != NULL) {
-		core->initCore();
-		core->outputFifo = slot->outputFifo;
-		core->stateMachine = stateMachine;
+		sceClibMemset(core, 0, sizeof(AvCoreDecoder));
+		core->discardUntilPts = 0xFFFFFFFFFFFFFFFFULL;
+		core->playbackMode = AV_PLAYMODE_NORMAL;
+		core->lockMutex = sceKernelCreateMutex("CoreDecoder", 0x2000u, 0, NULL);
+		core->eventQueue.init();
 	}
 	slot->coreDecoder = core;
 
@@ -979,7 +981,7 @@ int32_t AvController::enableDecoder(AvStreamSlot *slot, uint32_t trackOffset)
 	}
 
 	if (slot->outputFifo != NULL && core != NULL) {
-		core->setInputAndDecoder(slot->auFifo, dec);
+		core->setInputAndDecoder(slot->auFifo, dec, slot->outputFifo, stateMachine);
 		if (core->initDecoder(slot->descriptor, &memAlloc, debugLevel) < 0) {
 			avLogError(debugLevel, "EnableDecoder", 1266, " Cannot supply details to decoder filter ");
 			return -1;
@@ -1013,7 +1015,9 @@ int32_t AvController::enableStream(uint32_t streamIndex)
 				return -1;
 			streamList.at((uint32_t)activeAudioStream)->coreDecoder->setInputAndDecoder(
 			    streamList.at(streamIndex)->auFifo,
-			    findDecoderForType(streamList.at(streamIndex)->descriptor->streamType));
+			    findDecoderForType(streamList.at(streamIndex)->descriptor->streamType),
+			    streamList.at(streamIndex)->outputFifo,
+			    stateMachine);
 		} else {
 			int8_t savedState = (int8_t)*stateMachine->getStatePtr();
 			if (savedState == AV_STATE_READY)
@@ -1814,7 +1818,11 @@ int32_t AvController::finalize()
 			    (slot->descriptor->streamType == SCE_AVPLAYER_AUDIO || slot->descriptor->streamType == SCE_AVPLAYER_VIDEO)) {
 				if (slot->descriptor->streamType == SCE_AVPLAYER_AUDIO && activeAudioStream >= 0) {
 					AvStreamSlot *activeSlot = streamList.at((uint32_t)activeAudioStream);
-					activeSlot->coreDecoder->setInputAndDecoder(slot->auFifo, findDecoderForType(slot->descriptor->streamType));
+					activeSlot->coreDecoder->setInputAndDecoder(
+					    slot->auFifo,
+					    findDecoderForType(slot->descriptor->streamType),
+					    slot->outputFifo,
+					    stateMachine);
 				}
 				if (slot->coreDecoder != NULL && slot->coreDecoder->shutdown() < 0)
 					avLogError(debugLevel, "Finalize", 2152, " Failed to Shutdown Decoder");

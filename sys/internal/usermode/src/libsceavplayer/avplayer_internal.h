@@ -351,8 +351,6 @@ struct AvList {
 			AvListNode<T> *prevNode = victim->findPrev(victim);
 			if (prevNode != NULL)
 				prevNode->next = NULL;
-			else
-				head = NULL;
 			avMspaceFree(victim);
 			tail = prevNode;
 			count--;
@@ -498,7 +496,9 @@ struct AvStreamDescriptor {
 	uint32_t width;
 	uint32_t height;
 	uint32_t cropLeft;
-	uint32_t cropTop;
+	uint8_t maxRefFrames;
+	uint8_t maxDecFrames;
+	uint16_t avcProfile;
 	uint16_t frameRateNum;
 	uint16_t frameRateDen;
 	uint32_t videoReserved;
@@ -522,7 +522,8 @@ struct AvAccessUnit {
 	uint8_t isLoopBoundary;
 	uint8_t reservedFlags[5];
 	uint8_t *buffer;
-	uint32_t capacity;
+	uint8_t isConsumed;
+	uint8_t consumedPad[3];
 };
 
 /* Decoded output frame descriptor (56 bytes) */
@@ -726,79 +727,75 @@ public:
 /* AvDecoder base class (152 bytes) */
 class AvDecoder {
 public:
-	int32_t streamType;
-	uint32_t decoderState;
-	uint32_t codecFlags;
+	SceAvPlayerMemAllocator *memAlloc;
+	int32_t debugLevel;
+	uint32_t alignPad;
 	AvStreamDescriptor descriptor;
 
 	AvDecoder()
 	{
-		streamType = SCE_AVPLAYER_UNKNOWN;
-		decoderState = 0;
-		codecFlags = 0;
+		memAlloc = NULL;
+		debugLevel = 0;
 		sceClibMemset(&descriptor, 0, sizeof(descriptor));
 	}
 	virtual ~AvDecoder();
-	virtual int32_t init(AvStreamDescriptor *desc, SceAvPlayerMemAllocator *alloc, int32_t debugLevel);
-	virtual int32_t decode(AvAccessUnit *au, AvDecodedFrame *outFrame, int32_t *gotOutput);
-	virtual int32_t reset();
+	virtual int32_t init(AvStreamDescriptor *desc);
+	virtual int32_t start();
+	virtual int32_t decode(AvAccessUnit *au, AvDecodedFrame *outFrame, int32_t playbackMode);
+	virtual int32_t flushFrames(AvDecodedFrame *outFrame, int32_t playbackMode);
 	virtual int32_t shutdown();
 	virtual int32_t stop();
-	virtual int32_t flush(AvDecodedFrame *outFrame);
-	virtual int32_t getInfo(void *outInfo);
+	virtual int32_t flushOutput(AvDecodedFrame *outFrame);
 };
 
-/* AvAacDecoder : public AvDecoder */
+/* AvAacDecoder : public AvDecoder (236 bytes) */
 class AvAacDecoder : public AvDecoder {
 public:
-	SceAvPlayerMemAllocator memAlloc;
-	int32_t debugLevel;
 	SceAudiodecCtrl audioCtrl;
-	SceAudiodecInfoAac aacInfo;
+	SceAudiodecInfo aacInfo;
+	volatile uint32_t stopFlag;
 	void *contextMem;
 	SceUID unmapUid;
 	SceUIntVAddr vaContext;
-	uint32_t contextSize;
-	uint8_t isInitialized;
-	uint8_t reservedPad[3];
 
 	AvAacDecoder();
 	virtual ~AvAacDecoder();
-	virtual int32_t init(AvStreamDescriptor *desc, SceAvPlayerMemAllocator *alloc, int32_t debugLevel);
-	virtual int32_t decode(AvAccessUnit *au, AvDecodedFrame *outFrame, int32_t *gotOutput);
-	virtual int32_t reset();
+	virtual int32_t init(AvStreamDescriptor *desc);
+	virtual int32_t decode(AvAccessUnit *au, AvDecodedFrame *outFrame, int32_t playbackMode);
 	virtual int32_t shutdown();
-	virtual int32_t stop();
 };
 
-/* AvAvcDecoder : public AvDecoder */
+/* AvAvcDecoder : public AvDecoder (268 bytes) */
 class AvAvcDecoder : public AvDecoder {
 public:
-	SceAvPlayerMemAllocator memAlloc;
-	int32_t debugLevel;
 	SceVideodecCtrl videodecCtrl;
 	SceAvcdecCtrl avcdecCtrl;
-	void *libMem;
-	void *frameMem;
+	void *codecMem;
 	SceUID unmapUid;
-	SceUIntVAddr vaContext;
-	uint32_t contextSize;
+	SceUIntVAddr vaVideodec;
+	SceUIntVAddr vaAvcdec;
+	uint32_t framePitch;
 	uint32_t frameWidth;
 	uint32_t frameHeight;
-	uint32_t alignedWidth;
-	uint32_t alignedHeight;
-	uint8_t isInitialized;
-	uint8_t libInitialized;
-	uint8_t reservedPad[2];
+	uint32_t ptsPad;
+	int64_t lastPts;
+	volatile uint32_t stopFlag;
+	uint32_t extraState[3];
+	uint32_t pendingResetFlag;
+	uint32_t suppliedCount;
+	uint32_t decodedCount;
+	uint32_t maxCapacity;
+	SceAvcdecQueryDecoderInfo decQuery;
 
 	AvAvcDecoder();
 	virtual ~AvAvcDecoder();
-	virtual int32_t init(AvStreamDescriptor *desc, SceAvPlayerMemAllocator *alloc, int32_t debugLevel);
-	virtual int32_t decode(AvAccessUnit *au, AvDecodedFrame *outFrame, int32_t *gotOutput);
-	virtual int32_t reset();
+	virtual int32_t init(AvStreamDescriptor *desc);
+	virtual int32_t start();
+	virtual int32_t decode(AvAccessUnit *au, AvDecodedFrame *outFrame, int32_t playbackMode);
+	virtual int32_t flushFrames(AvDecodedFrame *outFrame, int32_t playbackMode);
 	virtual int32_t shutdown();
 	virtual int32_t stop();
-	virtual int32_t flush(AvDecodedFrame *outFrame);
+	virtual int32_t flushOutput(AvDecodedFrame *outFrame);
 };
 
 /* AvCoreDecoder (128 bytes) */
@@ -806,7 +803,7 @@ class AvCoreDecoder {
 public:
 	volatile uint32_t stopFlag;
 	volatile uint32_t eventPendingFlag;
-	uint32_t decodeMode;
+	volatile uint32_t decodeMode;
 	uint32_t reservedAlign;
 	volatile uint64_t discardUntilPts;
 	AvAuFifo *inputFifo;
@@ -818,17 +815,19 @@ public:
 	AvDecoder *decoder;
 	int32_t debugLevel;
 	AvList<AvEvent> eventQueue;
-	uint32_t highFrameRateFlag;
+	uint8_t highFrameRateFlag;
+	uint8_t hfrPad[3];
+	uint32_t decoderState;
 
-	void initCore();
-	void setInputAndDecoder(AvAuFifo *fifo, AvDecoder *dec);
+	int32_t flushInputAUs();
+	void setInputAndDecoder(AvAuFifo *inFifo, AvDecoder *dec, AvOutputFifo *outFifo, AvStateMachine *sm);
 	int32_t initDecoder(AvStreamDescriptor *desc, SceAvPlayerMemAllocator *alloc, int32_t dbgLevel);
 	int32_t startVideo(int32_t priority, const char *threadName, uint8_t highFps);
 	int32_t startAudio(int32_t priority, const char *threadName);
 	int32_t addNewEvent(int32_t eventType, int64_t payload);
 	int32_t processEvent();
-	void decodeThread();
-	void decodeThreadEntry();
+	void decodeThread(uint8_t highFps);
+	static void decodeThreadEntry(void *context);
 	int32_t reset();
 	int32_t stop();
 	int32_t shutdown();
