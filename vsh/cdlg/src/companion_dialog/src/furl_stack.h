@@ -1,12 +1,13 @@
 /*
- * SceCompanionDialogPlugin: FurlStack page-furling widget stack controller.
+ * SceCompanionDialogPlugin: FurlStack page-furling widget stack controller
+ * (0x8100BA40..0x8100C764).
  */
 #ifndef COMPANION_FURL_STACK_H
 #define COMPANION_FURL_STACK_H
 
 #include <scetypes.h>
 #include <std/vector>
-#include <math/ngp/v4.h>
+#include <math/math.h>
 #include <widget/core/widget.h>
 
 enum FurlLayerState {
@@ -15,20 +16,24 @@ enum FurlLayerState {
 	FURL_STATE_BACKGROUND = 2
 };
 
+/* Captured widget state on the furl stack (72 bytes, 0x48). */
 struct FurlStackEntry {
+	FurlStackEntry(paf::ui::Widget *w);
+
 	paf::ui::Widget *widget;
-	SceUInt32 pad;
 	paf::math::v4 initialPos;
-	paf::math::v4 initialRot;
+	paf::math::quaternion initialQuat;
 	float initialAlpha;
-	SceInt32 savedAnchorX;
+	SceUInt32 savedAlignX;
 	paf::math::v4 furlPos;
 	SceInt32 layerState;
-	SceUInt32 reserved;
 };
 
 typedef void (*FurlStackNotifyCallback)(class FurlStack *stack, void *userData);
 
+/*
+ * 3D page-furling widget stack controller (84 bytes, 0x54).
+ */
 class FurlStack {
 public:
 	explicit FurlStack(bool useOverlay);
@@ -38,35 +43,35 @@ public:
 	virtual void Layout(bool immediate);
 
 	void Push(paf::ui::Widget *widget);
-	void Pop();
+	paf::ui::Widget *Pop();
 	void Clear();
-	void SetNotifyCallback(FurlStackNotifyCallback cb, void *userData);
+	SceSize GetCount() const;
+	void SetUseOverlay(bool useOverlay);
 
 private:
-	void RemoveEntry(SceSize index, bool destroying);
+	void RemoveEntry(paf::vector<FurlStackEntry>::iterator it, bool destroying);
 	static void AnimateWidget(paf::ui::Widget *widget, const paf::math::v4 &pos,
-		const paf::math::v4 &rot, float alpha, float durationMs);
+		const paf::math::quaternion &quat, float alpha, float durationMs);
 	static void OnWidgetDestroyed(paf::ui::Widget *widget, void *userData);
 	static void OnOverlayButtonEvent(SceInt32 eventId, paf::ui::Handler *handler,
 		paf::ui::Event *event, void *userData);
 
 	paf::vector<FurlStackEntry> m_entries;
-	SceUInt32 m_pad;
 	float m_enterOffsetX;
-	float m_enterOffsetY;
+	float m_enterOffsetZ;
 	float m_enterRotY;
-	float m_enterRotZ;
+	float m_enterAlpha;
 	float m_secondOffsetX;
-	float m_secondOffsetY;
+	float m_secondOffsetZ;
 	float m_secondRotY;
 	float m_secondAlpha;
 	float m_bgOffsetX;
-	float m_bgOffsetY;
+	float m_bgOffsetZ;
 	float m_bgRotY;
 	float m_bgAlpha;
 	FurlStackNotifyCallback m_notifyCb;
 	void *m_notifyUserData;
-	float m_overlayFadeMs;
+	float m_animDurationMs;
 	bool m_useOverlay;
 };
 

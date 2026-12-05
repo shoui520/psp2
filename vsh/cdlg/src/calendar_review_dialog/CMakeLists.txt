@@ -4,7 +4,6 @@ enable_language(CXX)
 set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_calendar_review KIND user COMPILER snc SOURCES
 	src/calendar_review_dialog_plugin.cpp
-	../companion_dialog/src/furl_stack.cpp
 	../friendlist2_dialog/src/popup_list_view.cpp
 	../msg_dialog/msg_dialog_util.cpp
 	../../../../sys/sdk/target/src/libsnc/aeabi_div0.c

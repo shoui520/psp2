@@ -21,6 +21,7 @@ target_include_directories(vs0_sys_external_libcdlg_companion PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf"
 	"${PSP2_SRC}/vsh/lowlayer/src/common_gui_dialog"
+	"${PSP2_SRC}/sys/internal/include/common_gui_dialog"
 	"${PSP2_SRC}/vsh/cdlg/src/common_dialog_main"
 	"${PSP2_SRC}/sys/sdk/target/include"
 	"${PSP2_SRC}/sys/sdk/target/src/hmac"
@@ -28,10 +29,14 @@ target_include_directories(vs0_sys_external_libcdlg_companion PRIVATE
 # Sony linked with psp2ld --strip-unused: a section per SNC function, and --gc-sections
 target_compile_definitions(vs0_sys_external_libcdlg_companion PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(vs0_sys_external_libcdlg_companion PRIVATE -Wl,--gc-sections)
-# The SDK's libSceHmac, libSceSha256 and libSceAes, which Sony built with GCC and without stack guards
+# The SDK's libSceHmac, libSceSha256 and libSceAes, which Sony built with GCC and without stack guards.
+# libSceHmac (sha256.c + libhmac.c) keeps its block API functions in the same .text section as Digest.
 set_source_files_properties(
 	../../../../sys/sdk/target/src/hmac/sha256.c
 	../../../../sys/sdk/target/src/hmac/libhmac.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector")
+set_source_files_properties(
 	../../../../sys/sdk/target/src/sha256/libsha256.c
 	../../../../sys/sdk/target/src/aes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48

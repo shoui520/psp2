@@ -49,14 +49,6 @@ SceInt32 SceNetInternal_7493FB0C(SceUInt32 flags);
 SceUInt32 CompanionGetTargetIpAddr();
 }
 
-struct NetSockAddrIn {
-	uint8_t sin_len;
-	uint8_t sin_family;
-	SceUInt16 sin_port;
-	SceUInt32 sin_addr;
-	uint8_t sin_zero[8];
-};
-
 struct NetIfInfo {
 	uint8_t header[32];
 	SceUInt32 ipAddrHost;
@@ -70,11 +62,6 @@ struct RemotePlayCryptoContext {
 	uint8_t key[16];
 	uint8_t nonce[16];
 	uint8_t iv[16];
-};
-
-struct ClientProfile {
-	uint8_t reserved[8];
-	const char *clientType;
 };
 
 static const uint8_t kPinKeyBase[16] = {
@@ -101,20 +88,28 @@ static SceInt32 g_netCtlCallbackId = 0;
 static SceInt32 g_globalSocketHandle = 0;
 
 static const SceUInt16 kRemotePlayRegistPort = 9295;
-static const SceInt32 kErrRegistParseFailed = (SceInt32)0x8010D9C1;
-static const SceInt32 kErrRegistAborted = (SceInt32)0x8010D9C5;
-static const SceInt32 kErrRegistNotFound = (SceInt32)0x8010D9C7;
-static const SceInt32 kErrRegistRefused = (SceInt32)0x8010D913;
-static const SceInt32 kErrRegistInvalidResp = (SceInt32)0x80115003;
-static const SceInt32 kErrRegistTimeout = (SceInt32)0x80115008;
+static const SceInt32 kErrRegistParseFailed = (SceInt32)0x801014C1;
+static const SceInt32 kErrRegistAborted = (SceInt32)0x801014C5;
+static const SceInt32 kErrRegistNotFound = (SceInt32)0x801014C7;
+static const SceInt32 kErrRegistRefused = (SceInt32)0x80101413;
+static const SceInt32 kErrRegistInvalidResp = (SceInt32)0x80108B03;
+static const SceInt32 kErrRegistTimeout = (SceInt32)0x80108B08;
 
-static void FillClientProfile(ClientProfile *profile, uint8_t clientMode)
+__attribute__((noinline)) SceInt32 FillClientProfile(ClientProfile *profile, SceInt32 clientMode)
 {
 	sce_paf_memset(profile, 0, sizeof(*profile));
-	if (clientMode == 2)
-		profile->clientType = "VITA";
-	else
+	GetLocalMacAddress(profile->localMac);
+	GetLocalDeviceId(profile->localDeviceId);
+	profile->clientMode = (uint8_t)clientMode;
+	profile->version = 1;
+	profile->flags = 0;
+	if (clientMode == 0)
+		profile->clientType = "Phone";
+	else if (clientMode == 1)
 		profile->clientType = "PC";
+	else
+		profile->clientType = "VITA";
+	return 1;
 }
 
 static int HexDigitValue(char ch)
@@ -210,7 +205,7 @@ static SceInt32 ParseRegistResponse(const char *body, SceInt32 bodyLen, RemotePl
 	return kErrRegistParseFailed;
 }
 
-static void CryptoSessionInit(SceUInt32 pin)
+void CryptoSessionInit(SceUInt32 pin)
 {
 	if (g_cryptoCtx != 0) {
 		delete g_cryptoCtx;
@@ -260,7 +255,7 @@ static void CryptoSessionInit(SceUInt32 pin)
 	g_decryptCounter = 0;
 }
 
-static void CryptoFillRandomAscii(uint8_t *buf, SceSize len)
+__attribute__((noinline)) void CryptoFillRandomAscii(uint8_t *buf, SceSize len)
 {
 	if (g_cryptoCtx == 0 || buf == 0)
 		return;
@@ -276,7 +271,7 @@ static void CryptoFillRandomAscii(uint8_t *buf, SceSize len)
 	}
 }
 
-static void CryptoEncryptPayload(uint8_t *buf, SceInt32 len, uint8_t *outIv, SceInt32 ivLen)
+__attribute__((noinline)) void CryptoEncryptPayload(uint8_t *buf, SceInt32 len, uint8_t *outIv, SceInt32 ivLen)
 {
 	if (g_cryptoCtx == 0 || buf == 0 || ivLen != 16)
 		return;
@@ -285,7 +280,7 @@ static void CryptoEncryptPayload(uint8_t *buf, SceInt32 len, uint8_t *outIv, Sce
 	sce_paf_memcpy(outIv, g_cryptoCtx->iv, 16);
 }
 
-static void CryptoDecryptPayload(uint8_t *buf, SceInt32 len)
+__attribute__((noinline)) void CryptoDecryptPayload(uint8_t *buf, SceInt32 len)
 {
 	if (g_cryptoCtx == 0 || buf == 0)
 		return;
@@ -293,7 +288,7 @@ static void CryptoDecryptPayload(uint8_t *buf, SceInt32 len)
 	cipher.Decrypt(g_cryptoCtx->mode, buf, len, g_cryptoCtx->key, g_cryptoCtx->nonce, &g_decryptCounter);
 }
 
-static void CryptoSessionTerm()
+__attribute__((noinline)) void CryptoSessionTerm()
 {
 	if (g_cryptoCtx != 0) {
 		delete g_cryptoCtx;
@@ -301,7 +296,7 @@ static void CryptoSessionTerm()
 	}
 }
 
-static SceInt32 SocketOpen(RemotePlaySocket *sock, SceInt32 protoMode)
+SceInt32 SocketOpen(RemotePlaySocket *sock, SceInt32 protoMode)
 {
 	int type = (protoMode == 0) ? 1 : 2;
 	SceInt32 handle = sceNetSocket("SceRemotePlaySaSocket", 2, type, 0);
@@ -332,7 +327,7 @@ static SceInt32 SocketOpen(RemotePlaySocket *sock, SceInt32 protoMode)
 	return 0;
 }
 
-static SceInt32 SocketClose(RemotePlaySocket *sock)
+__attribute__((noinline)) SceInt32 SocketClose(RemotePlaySocket *sock)
 {
 	if (sock->handle > 0)
 		sceNetSocketClose(sock->handle);
@@ -340,18 +335,18 @@ static SceInt32 SocketClose(RemotePlaySocket *sock)
 	return 0;
 }
 
-static SceInt32 SocketAbort(RemotePlaySocket *sock)
+__attribute__((noinline)) SceInt32 SocketAbort(RemotePlaySocket *sock)
 {
 	if (sock->handle > 0)
 		sceNetSocketAbort(sock->handle, 3);
 	return 0;
 }
 
-static SceInt32 SocketConnect(RemotePlaySocket *sock, const NetSockAddrIn *addr, SceUInt32 addrLen)
+__attribute__((noinline)) SceInt32 SocketConnect(RemotePlaySocket *sock, const NetSockAddrIn *addr, SceUInt32 addrLen)
 {
 	SceInt32 ret = sceNetConnect(sock->handle, addr, addrLen);
 	switch (ret) {
-	case (SceInt32)0x8041013C:
+	case (SceInt32)0x80410123:
 		return kErrRegistTimeout;
 	case (SceInt32)0x8041013D:
 		return kErrRegistRefused;
@@ -362,7 +357,7 @@ static SceInt32 SocketConnect(RemotePlaySocket *sock, const NetSockAddrIn *addr,
 	}
 }
 
-static SceInt32 SocketSend(RemotePlaySocket *sock, const void *buf, SceUInt32 len, SceInt32 *outSent)
+__attribute__((noinline)) SceInt32 SocketSend(RemotePlaySocket *sock, const void *buf, SceUInt32 len, SceInt32 *outSent)
 {
 	SceInt32 sent = sceNetSend(sock->handle, buf, len, 0);
 	SceInt32 ret = 0;
@@ -375,7 +370,7 @@ static SceInt32 SocketSend(RemotePlaySocket *sock, const void *buf, SceUInt32 le
 	return ret;
 }
 
-static SceInt32 SocketSendTo(RemotePlaySocket *sock, const void *buf, SceUInt32 len,
+__attribute__((noinline)) SceInt32 SocketSendTo(RemotePlaySocket *sock, const void *buf, SceUInt32 len,
 	SceInt32 *outSent, const NetSockAddrIn *to, SceUInt32 toLen)
 {
 	SceInt32 sent = sceNetSendto(sock->handle, buf, len, 0, to, toLen);
@@ -386,12 +381,12 @@ static SceInt32 SocketSendTo(RemotePlaySocket *sock, const void *buf, SceUInt32 
 	return 0;
 }
 
-static SceInt32 SocketRecv(RemotePlaySocket *sock, void *buf, SceUInt32 len, SceInt32 *outRecv)
+__attribute__((noinline)) SceInt32 SocketRecv(RemotePlaySocket *sock, void *buf, SceUInt32 len, SceInt32 *outRecv)
 {
 	SceInt32 recvd = sceNetRecv(sock->handle, buf, len, 0);
 	SceInt32 ret = 0;
 	if (recvd < 0) {
-		if (recvd == (SceInt32)0x8041013C)
+		if (recvd == (SceInt32)0x80410123)
 			recvd = kErrRegistTimeout;
 		ret = recvd;
 		recvd = 0;
@@ -401,13 +396,13 @@ static SceInt32 SocketRecv(RemotePlaySocket *sock, void *buf, SceUInt32 len, Sce
 	return ret;
 }
 
-static SceInt32 SocketRecvFrom(RemotePlaySocket *sock, void *buf, SceUInt32 len,
+__attribute__((noinline)) SceInt32 SocketRecvFrom(RemotePlaySocket *sock, void *buf, SceUInt32 len,
 	SceInt32 *outRecv, NetSockAddrIn *from, SceUInt32 *fromLen)
 {
 	SceInt32 recvd = sceNetRecvfrom(sock->handle, buf, len, 0, from, fromLen);
 	SceInt32 ret = 0;
 	if (recvd < 0) {
-		if (recvd == (SceInt32)0x8041013C)
+		if (recvd == (SceInt32)0x80410123)
 			recvd = kErrRegistTimeout;
 		ret = recvd;
 		recvd = 0;
@@ -417,19 +412,19 @@ static SceInt32 SocketRecvFrom(RemotePlaySocket *sock, void *buf, SceUInt32 len,
 	return ret;
 }
 
-static SceInt32 SocketSetSendTimeout(RemotePlaySocket *sock, SceInt32 seconds)
+__attribute__((noinline)) SceInt32 SocketSetSendTimeout(RemotePlaySocket *sock, SceInt32 seconds)
 {
 	SceInt32 timeoutUs = 1000000 * seconds;
 	return sceNetSetsockopt(sock->handle, 0xFFFF, 4101, &timeoutUs, sizeof(timeoutUs));
 }
 
-static SceInt32 SocketSetRecvTimeout(RemotePlaySocket *sock, SceInt32 seconds)
+__attribute__((noinline)) SceInt32 SocketSetRecvTimeout(RemotePlaySocket *sock, SceInt32 seconds)
 {
 	SceInt32 timeoutUs = 1000000 * seconds;
 	return sceNetSetsockopt(sock->handle, 0xFFFF, 4102, &timeoutUs, sizeof(timeoutUs));
 }
 
-static SceInt32 GetLocalInterfaceAddresses(SceInt32 *inOutCount, SceUInt32 *outIp, SceUInt32 *outMask)
+__attribute__((noinline)) SceInt32 GetLocalInterfaceAddresses(SceInt32 *inOutCount, SceUInt32 *outIp, SceUInt32 *outMask)
 {
 	SceInt32 found = 0;
 	SceInt32 ret = 0;
@@ -452,14 +447,14 @@ static SceInt32 GetLocalInterfaceAddresses(SceInt32 *inOutCount, SceUInt32 *outI
 	return ret;
 }
 
-static void GetLocalMacAddress(uint8_t *outMac)
+__attribute__((noinline)) void GetLocalMacAddress(uint8_t *outMac)
 {
 	NetIfInfo ifInfo;
 	if (SceNetInternal_235DE96C(4, &ifInfo, 1) > 0 || SceNetInternal_235DE96C(1, &ifInfo, 1) > 0)
 		sce_paf_memcpy(outMac, ifInfo.macAddr, 6);
 }
 
-static void GetLocalDeviceId(uint8_t *outId)
+__attribute__((noinline)) void GetLocalDeviceId(uint8_t *outId)
 {
 	NetIfInfo ifInfo;
 	sce_paf_memset(outId, 1, 16);
@@ -467,7 +462,7 @@ static void GetLocalDeviceId(uint8_t *outId)
 		sce_paf_memcpy(outId, ifInfo.macAddr, 6);
 }
 
-SceInt32 RemotePlayGetClientName(char *buf, SceSize bufSize)
+__attribute__((noinline)) SceInt32 RemotePlayGetClientName(char *buf, SceSize bufSize)
 {
 	SceInt32 ret = sceAppUtilSystemParamGetString(3, buf, bufSize);
 	if (ret >= 0) {
@@ -478,7 +473,7 @@ SceInt32 RemotePlayGetClientName(char *buf, SceSize bufSize)
 	return ret;
 }
 
-void RemotePlayNetAbortGlobal()
+__attribute__((noinline)) void RemotePlayNetAbortGlobal()
 {
 	if (g_globalSocketHandle > 0)
 		sceNetSocketAbort(g_globalSocketHandle, 3);
@@ -549,7 +544,7 @@ SceInt32 RemotePlayNetCheckCallback()
 	return sceNetCtlCheckCallback();
 }
 
-RemotePlayCipherBackend::RemotePlayCipherBackend()
+__attribute__((noinline)) RemotePlayCipherBackend::RemotePlayCipherBackend()
 {
 }
 
@@ -587,7 +582,7 @@ void RemotePlayCipherBackend::CryptCfb(const uint8_t *inBuf, uint8_t *outBuf, Sc
 	*ivOffset = pos;
 }
 
-void RemotePlayCipherBackend::EncryptInPlace(SceInt32 mode, uint8_t *buf, SceInt32 length,
+__attribute__((noinline)) void RemotePlayCipherBackend::EncryptInPlace(SceInt32 mode, uint8_t *buf, SceInt32 length,
 	const uint8_t *key, const uint8_t *iv)
 {
 	(void)mode;
@@ -597,7 +592,7 @@ void RemotePlayCipherBackend::EncryptInPlace(SceInt32 mode, uint8_t *buf, SceInt
 	CryptCfb(buf, buf, length, key, ivCopy, &ivOffset, 1);
 }
 
-void RemotePlayCipherBackend::DecryptInPlace(SceInt32 mode, uint8_t *buf, SceInt32 length,
+__attribute__((noinline)) void RemotePlayCipherBackend::DecryptInPlace(SceInt32 mode, uint8_t *buf, SceInt32 length,
 	const uint8_t *key, const uint8_t *iv)
 {
 	(void)mode;
@@ -607,19 +602,19 @@ void RemotePlayCipherBackend::DecryptInPlace(SceInt32 mode, uint8_t *buf, SceInt
 	CryptCfb(buf, buf, length, key, ivCopy, &ivOffset, 0);
 }
 
-void RemotePlayCipherBackend::SeedRng()
+__attribute__((noinline)) void RemotePlayCipherBackend::SeedRng()
 {
 	SceUInt64 tick = 0;
 	sceRtcGetCurrentTick(&tick);
 	sce_paf_srand((unsigned int)tick);
 }
 
-SceInt32 RemotePlayCipherBackend::NextRandom()
+__attribute__((noinline)) SceInt32 RemotePlayCipherBackend::NextRandom()
 {
 	return sce_paf_rand();
 }
 
-RemotePlayCipher::RemotePlayCipher()
+__attribute__((noinline)) RemotePlayCipher::RemotePlayCipher()
 	: m_backend(new RemotePlayCipherBackend())
 {
 }
@@ -655,7 +650,7 @@ SceInt32 RemotePlayCipher::DeriveIv(uint8_t *outIv, const uint8_t *key, SceInt32
 	return ret;
 }
 
-void RemotePlayCipher::Encrypt(SceInt32 mode, uint8_t *buf, SceInt32 length,
+__attribute__((noinline)) void RemotePlayCipher::Encrypt(SceInt32 mode, uint8_t *buf, SceInt32 length,
 	const uint8_t *key, const uint8_t *seed, SceUInt64 *counter)
 {
 	if (m_backend == 0)
@@ -667,7 +662,7 @@ void RemotePlayCipher::Encrypt(SceInt32 mode, uint8_t *buf, SceInt32 length,
 	}
 }
 
-void RemotePlayCipher::Decrypt(SceInt32 mode, uint8_t *buf, SceInt32 length,
+__attribute__((noinline)) void RemotePlayCipher::Decrypt(SceInt32 mode, uint8_t *buf, SceInt32 length,
 	const uint8_t *key, const uint8_t *seed, SceUInt64 *counter)
 {
 	if (m_backend == 0)
@@ -679,20 +674,20 @@ void RemotePlayCipher::Decrypt(SceInt32 mode, uint8_t *buf, SceInt32 length,
 	}
 }
 
-void RemotePlayCipher::SeedRng()
+__attribute__((noinline)) void RemotePlayCipher::SeedRng()
 {
 	if (m_backend != 0)
 		m_backend->SeedRng();
 }
 
-SceInt32 RemotePlayCipher::NextRandom()
+__attribute__((noinline)) SceInt32 RemotePlayCipher::NextRandom()
 {
 	if (m_backend != 0)
 		return m_backend->NextRandom();
 	return 0;
 }
 
-static SceInt32 ReadHttpLine(RemotePlaySession *session, char *lineBuf, SceInt32 maxLen)
+static inline SceInt32 ReadHttpLine(RemotePlaySession *session, char *lineBuf, SceInt32 maxLen)
 {
 	SceInt32 len = 0;
 	while (len + 1 < maxLen) {
@@ -747,19 +742,14 @@ static SceInt32 ExecuteHttpRegistration(RemotePlaySession *session, SceUInt32 pi
 	}
 
 	if (ret >= 0 && session->aborted == 0) {
-		uint8_t localMac[6];
-		uint8_t localDeviceId[16];
-		GetLocalMacAddress(localMac);
-		GetLocalDeviceId(localDeviceId);
-
 		char macHex[16];
 		for (int idx = 0; idx < 6; ++idx)
-			sce_paf_snprintf(macHex + idx * 2, 3, "%02x", localMac[idx]);
+			sce_paf_snprintf(macHex + idx * 2, 3, "%02x", profile.localMac[idx]);
 		macHex[12] = '\0';
 
 		char devIdHex[33];
 		for (int idx = 0; idx < 16; ++idx)
-			sce_paf_snprintf(devIdHex + idx * 2, 3, "%02x", localDeviceId[idx]);
+			sce_paf_snprintf(devIdHex + idx * 2, 3, "%02x", profile.localDeviceId[idx]);
 		devIdHex[32] = '\0';
 
 		char clientName[260];
@@ -824,20 +814,20 @@ static SceInt32 ExecuteHttpRegistration(RemotePlaySession *session, SceUInt32 pi
 								} else if (sce_paf_strncmp("RP-Application-Reason: ", httpBuf, 23) == 0) {
 									SceInt32 reason = (SceInt32)sce_paf_strtol(httpBuf + 23, 0, 16);
 									switch (reason) {
-									case (SceInt32)0x80115002:
-									case (SceInt32)0x80115004:
-									case (SceInt32)0x80115009:
+									case (SceInt32)0x80108B02:
+									case (SceInt32)0x80108B04:
+									case (SceInt32)0x80108B09:
 										ret = reason;
 										break;
-									case (SceInt32)0x80115003:
-									case (SceInt32)0x80115005:
-									case (SceInt32)0x80115006:
-									case (SceInt32)0x80115007:
-									case (SceInt32)0x80115008:
+									case (SceInt32)0x80108B03:
+									case (SceInt32)0x80108B05:
+									case (SceInt32)0x80108B06:
+									case (SceInt32)0x80108B07:
+									case (SceInt32)0x80108B08:
 										ret = kErrRegistInvalidResp;
 										break;
 									default:
-										ret = (SceInt32)0x80115031;
+										ret = (SceInt32)0x80108B31;
 										break;
 									}
 								}
@@ -857,7 +847,7 @@ static SceInt32 ExecuteHttpRegistration(RemotePlaySession *session, SceUInt32 pi
 										CryptoDecryptPayload(bodyBuf, contentLen);
 										bodyBuf[contentLen] = '\0';
 										ret = ParseRegistResponse((const char *)bodyBuf, contentLen, outRecord);
-										sce_paf_memcpy(outMac, localMac, 6);
+										sce_paf_memcpy(outMac, profile.localMac, 6);
 									}
 								} else {
 									ret = kErrRegistInvalidResp;
@@ -955,4 +945,9 @@ SceInt32 RemotePlaySessionAbort(RemotePlaySession *session)
 	session->aborted = 1;
 	RemotePlayNetAbortGlobal();
 	return SocketAbort(&session->sock);
+}
+
+void RemotePlaySessionTerm(RemotePlaySession *session)
+{
+	(void)session;
 }

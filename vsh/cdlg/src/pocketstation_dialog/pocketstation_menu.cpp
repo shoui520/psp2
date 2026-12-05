@@ -111,7 +111,6 @@ PocketStationMenu::PocketStationMenu()
 PocketStationMenu::~PocketStationMenu()
 {
 	CloseGuiDialog();
-	m_furlStack.Clear();
 	m_pageStack.clear();
 }
 
