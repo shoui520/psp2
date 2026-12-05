@@ -827,6 +827,49 @@ int swDepEventWait(struct SwDepEvent *event)
 }
 
 /* wait on event unless work is already pending */
+/* counter updated under the local raw mutex copies */
+struct SwCounterMutexView {
+	unsigned char gap[0x348];
+	SceKernelLwMutexWork mutex;
+	int value;
+};
+
+int swMutexCounterAddCopy04(void *self, int amount)
+{
+	struct SwCounterMutexView *view = (struct SwCounterMutexView *)self;
+
+	swDepMutexLockRawCopy04(&view->mutex);
+	view->value += amount;
+	return swDepMutexUnlockRawCopy04(&view->mutex);
+}
+
+int swMutexCounterAddCopy17(void *self, int amount)
+{
+	struct SwCounterMutexView *view = (struct SwCounterMutexView *)self;
+
+	swDepMutexLockRawCopy17(&view->mutex);
+	view->value += amount;
+	return swDepMutexUnlockRawCopy17(&view->mutex);
+}
+
+int swMutexCounterSubCopy04(void *self, int amount)
+{
+	struct SwCounterMutexView *view = (struct SwCounterMutexView *)self;
+
+	swDepMutexLockRawCopy04(&view->mutex);
+	view->value -= amount;
+	return swDepMutexUnlockRawCopy04(&view->mutex);
+}
+
+int swMutexCounterSubCopy17(void *self, int amount)
+{
+	struct SwCounterMutexView *view = (struct SwCounterMutexView *)self;
+
+	swDepMutexLockRawCopy17(&view->mutex);
+	view->value -= amount;
+	return swDepMutexUnlockRawCopy17(&view->mutex);
+}
+
 int swDepEventWaitCopy01(struct SwDepEvent *event)
 {
 	if (sceKernelLockLwMutex(&event->mutex, 1, NULL) < 0)
