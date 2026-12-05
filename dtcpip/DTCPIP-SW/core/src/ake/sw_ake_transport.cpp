@@ -7,6 +7,24 @@
 #include <string.h>
 #include <new>
 
+extern "C" int SwMwUriIsSet(const void *uri);
+
+int SwAkeSessionEntry::setPeerAddr(const SwNetAddress &addr)
+{
+	if (SwMwUriIsSet(&addr) == 0)
+		return 5;
+	peerAddr = addr;
+	return 0;
+}
+
+int SwAkeSessionEntry::getPeerAddr(SwNetAddress *out) const
+{
+	if (SwMwUriIsSet(&peerAddr) == 0)
+		return 4;
+	*out = peerAddr;
+	return 0;
+}
+
 static int g_swAkeListenBacklog = 5;
 
 /* ---- SwTimer ---- */

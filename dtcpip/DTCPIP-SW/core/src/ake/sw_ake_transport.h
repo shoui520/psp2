@@ -96,6 +96,9 @@ struct SwAkeSessionEntry {
 	uint32_t keyExpireSec;
 	SwCert peerCert;
 	uint8_t active;
+
+	int setPeerAddr(const SwNetAddress &addr);
+	int getPeerAddr(SwNetAddress *out) const;
 };
 
 class SwAkeSessionList {

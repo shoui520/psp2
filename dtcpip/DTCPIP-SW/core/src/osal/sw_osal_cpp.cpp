@@ -112,13 +112,8 @@ SwString::SwString(const char *src, size_t len)
 SwString::SwString(const SwString &other)
 	: m_buf(NULL), m_error(0)
 {
-	m_reserved[0] = 0;
-	m_reserved[1] = 0;
-	m_reserved[2] = 0;
 	if (other.m_buf)
 		m_buf = other.m_buf->clone();
-	else
-		initFrom("", 0);
 }
 
 SwString::~SwString()
@@ -186,8 +181,10 @@ bool SwString::empty() const
 
 SwString &SwString::operator=(const SwString &other)
 {
-	if (this != &other)
-		assign(other);
+	if (this != &other && m_buf != other.m_buf) {
+		delete m_buf;
+		m_buf = other.m_buf ? other.m_buf->clone() : NULL;
+	}
 	return *this;
 }
 
@@ -389,22 +386,25 @@ void SwString::clear()
 /* ---- SwNetAddress ---- */
 
 SwNetAddress::SwNetAddress()
-	: m_host(), m_port(0), m_reserved(0)
-{
-}
-
-SwNetAddress::SwNetAddress(const SwString &host, uint16_t port)
-	: m_host(host), m_port(port), m_reserved(0)
-{
-}
-
-SwNetAddress::SwNetAddress(const SwNetAddress &other)
-	: m_host(other.m_host), m_port(other.m_port), m_reserved(0)
+	: m_host(), m_port(0)
 {
 }
 
 SwNetAddress::~SwNetAddress()
 {
+}
+
+extern "C" SwString *swStringAssignCopy(SwString *dest, const SwString *src)
+{
+	*dest = *src;
+	return dest;
+}
+
+SwNetAddress &SwNetAddress::operator=(const SwNetAddress &other)
+{
+	swStringAssignCopy(&m_host, &other.m_host);
+	m_port = other.m_port;
+	return *this;
 }
 
 int SwNetAddress::set(const SwString &host, uint16_t port)
@@ -511,6 +511,30 @@ extern "C" int SwMwUriFormatText(void *outText, const void *uri)
 extern "C" int SwMwUriIsSet(const void *uri)
 {
 	return reinterpret_cast<const SwNetAddress *>(uri)->isValid() ? 1 : 0;
+}
+
+/* text member at +4 of a URI-like object */
+struct SwStringMemberView {
+	unsigned char gap[4];
+	SwString text;
+};
+
+extern "C" int swStringMemberSet(void *self, const SwString *src)
+{
+	struct SwStringMemberView *view = (struct SwStringMemberView *)self;
+
+	if (src->empty())
+		return 5;
+	swStringAssignCopy(&view->text, src);
+	return 0;
+}
+
+extern "C" int swStringMemberGet(void *self, SwString *out)
+{
+	struct SwStringMemberView *view = (struct SwStringMemberView *)self;
+
+	swStringAssignCopy(out, &view->text);
+	return 0;
 }
 
 /* ---- SwListBase ---- */
