@@ -1736,7 +1736,7 @@ int NpDrmRsaVerify(const struct NpDrmRsaVerifyArgs *args)
 	switch (args->keyType) {
 	case 2:
 		error = SCE_NPDRM_ERROR_INVALID_SIGNATURE;
-		memcpy(modulus, gNpDrmRsaModuli[1], sizeof(modulus));
+		memcpy(modulus, gNpDrmRsaModuli[2], sizeof(modulus));
 		break;
 	case 4:
 	case 5:
@@ -1745,10 +1745,12 @@ int NpDrmRsaVerify(const struct NpDrmRsaVerifyArgs *args)
 		break;
 	case 0:
 	case 1:
+		error = SCE_NPDRM_ERROR_INVALID_SIGNATURE;
+		memcpy(modulus, gNpDrmRsaModuli[0], sizeof(modulus));
+		break;
 	case 3:
 		error = SCE_NPDRM_ERROR_INVALID_SIGNATURE;
-		memcpy(modulus, gNpDrmRsaModuli[args->keyType == 3 ? 2 : 0],
-			sizeof(modulus));
+		memcpy(modulus, gNpDrmRsaModuli[1], sizeof(modulus));
 		break;
 	default:
 		return SCE_NPDRM_ERROR_INVALID_ARGUMENT;
