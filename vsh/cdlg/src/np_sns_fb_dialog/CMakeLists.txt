@@ -5,9 +5,15 @@ enable_language(CXX)
 set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_np_sns_fb KIND user COMPILER snc SOURCES
 	fb_dialog_plugin.cpp
+	fb_dialog_mutex.cpp
+	fb_dialog_job_base.cpp
 	fb_dialog_job.cpp
 	fb_dialog_view_mgr.cpp
+	fb_dialog_base.cpp
+	fb_dialog_controller_base.cpp
 	fb_dialog_controller.cpp
+	fb_dialog_long_token.cpp
+	fb_dialog_input_base.cpp
 	fb_dialog_views.cpp
 	../msg_dialog/msg_dialog_util.cpp
 	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c

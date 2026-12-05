@@ -37,125 +37,22 @@ struct FbShortTokenResponse {
 	char accessToken[256];
 };
 
-/* Event bus */
-FbEventBus::FbEventBus() : m_listeners()
-{
-}
-
-FbEventBus::~FbEventBus()
-{
-}
-
-void FbEventBus::PostEvent(int event, void *arg)
-{
-	for (size_t i = 0; i < m_listeners.size(); ++i) {
-		if (m_listeners[i] != NULL)
-			m_listeners[i]->OnEvent(event, arg);
-	}
-}
-
-int FbEventBus::AddListener(FbEventListener *listener)
-{
-	for (size_t i = 0; i < m_listeners.size(); ++i) {
-		if (m_listeners[i] == listener)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-	}
-	m_listeners.push_back(listener);
-	return 0;
-}
-
-int FbEventBus::RemoveListener(FbEventListener *listener)
-{
-	for (vector<FbEventListener *>::iterator it = m_listeners.begin(); it != m_listeners.end();
-	     ++it) {
-		if (*it == listener) {
-			m_listeners.erase(it);
-			return 0;
-		}
-	}
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-/* Lightweight mutex wrapper */
-FbMutex::FbMutex(const char *name)
-{
-	sceKernelCreateLwMutex(&m_mutex, name, 2, 0, NULL);
-}
-
-FbMutex::~FbMutex()
-{
-	sceKernelDeleteLwMutex(&m_mutex);
-}
-
-int FbMutex::Lock()
-{
-	return sceKernelLockLwMutex(&m_mutex, 1, NULL);
-}
-
-int FbMutex::Unlock()
-{
-	return sceKernelUnlockLwMutex(&m_mutex, 1);
-}
-
-/* Scoped lock */
-FbScopedLock::FbScopedLock(FbMutex *mutex) : m_mutex(mutex)
-{
-	if (m_mutex != NULL)
-		m_mutex->Lock();
-}
-
-FbScopedLock::~FbScopedLock()
-{
-	if (m_mutex != NULL)
-		m_mutex->Unlock();
-}
-
-/* Base FbDialogJob (also serves as sync barrier job) */
-FbDialogJob::FbDialogJob(FbEventBus *bus)
-	: job::JobItem("FbDialogJob", NULL), m_bus(bus), m_requestId(0)
-{
-}
-
-FbDialogJob::~FbDialogJob()
-{
-}
-
-void FbDialogJob::Cancel()
+/* Sync barrier job item (vtable 0x810110D8) */
+void FbSyncBarrierJob::Cancel()
 {
 	job::JobItem::Cancel();
 }
 
-int FbDialogJob::Run()
+int FbSyncBarrierJob::Run()
 {
 	return 0;
 }
 
-void FbDialogJob::Finish(int result)
+void FbSyncBarrierJob::Finish(int result)
 {
 	int res = result;
 
 	m_bus->PostEvent(5, &res);
-}
-
-void FbDialogJob::SetRequestId(int reqId)
-{
-	m_requestId = reqId;
-}
-
-int FbDialogJob::CreateRequest(int index)
-{
-	int reqId = SceNpSnsFacebook_A9C661E9(index);
-
-	if (reqId > 0)
-		SetRequestId(reqId);
-	return reqId;
-}
-
-int FbDialogJob::AbortRequest(int index)
-{
-	if (m_requestId > 0)
-		return SceNpSnsFacebook_46C23078(index, m_requestId);
-	return 0;
 }
 
 /* Job 0: Check PSN sign-in and chat restriction */
@@ -894,39 +791,45 @@ int FbJobManager::StartSyncBarrier()
 {
 	if (m_busy != 0)
 		return FB_DIALOG_ERROR_INVALID_STATE;
-	common::SharedPtr<job::JobItem> item(new FbDialogJob(m_bus));
+	common::SharedPtr<job::JobItem> item(static_cast<FbDialogJob *>(new FbSyncBarrierJob(m_bus)));
 
 	m_queue->Enqueue(item);
 	m_busy = 1;
 	return 0;
 }
 
-int FbJobManager::OnEvent(int event, void *arg)
+void FbJobManager::OnEvent(int event, void *arg)
 {
 	if (arg == NULL)
-		return 0;
+		return;
 	int *a = (int *)arg;
 	/* Dispatch to owning controller (FbDialogBase virtual callbacks) */
 	switch (event) {
 	case 0:
 		m_busy = 0;
-		return m_owner->OnJobAuthCheckDone(a[0], a[1], a[2]);
+		m_owner->OnJobAuthCheckDone(a[0], a[1], a[2]);
+		break;
 	case 1:
 		m_busy = 0;
-		return m_owner->OnJobBindDone(a[0], a[1]);
+		m_owner->OnJobBindDone(a[0], a[1]);
+		break;
 	case 2:
 		m_busy = 0;
-		return m_owner->OnJobCheckPermissionsDone(a[0], a[1]);
+		m_owner->OnJobCheckPermissionsDone(a[0], a[1]);
+		break;
 	case 3:
 		m_busy = 0;
-		return m_owner->OnJobGetAccessTokenDone(a[0]);
+		m_owner->OnJobGetAccessTokenDone(a[0]);
+		break;
 	case 4:
 		m_busy = 0;
-		return m_owner->OnJobPostFeedDone(a[0], a[1]);
+		m_owner->OnJobPostFeedDone(a[0], a[1]);
+		break;
 	case 5:
 		m_busy = 0;
-		return m_owner->OnJobSyncDone();
+		m_owner->OnJobSyncDone();
+		break;
 	default:
-		return 0;
+		break;
 	}
 }

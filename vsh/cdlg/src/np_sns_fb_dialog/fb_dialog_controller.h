@@ -74,7 +74,6 @@ public:
 	int m_aborting;
 	FbDialogFinishCallback m_finishCallback;
 	paf::vector<FbComponent *> m_children;
-	int m_reserved;
 	FbEventBus m_eventBus;
 	FbViewManager *m_viewMgr;
 	FbJobManager *m_jobMgr;
@@ -159,7 +158,6 @@ public:
 	uint8_t m_profilePadding[3];
 	int m_profileReserved[4];
 	paf::vector<FbPermissionDesc> m_permList;
-	int m_permReserved;
 	int m_enableShareOnBind;
 	int m_bindReserved;
 	SceNpSnsFacebookLongAccessTokenResult m_token;

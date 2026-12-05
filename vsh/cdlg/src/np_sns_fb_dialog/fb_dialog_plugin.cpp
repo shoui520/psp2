@@ -380,6 +380,10 @@ static void FbInnerStop(Plugin *plugin)
 	plugin->PageCloseAll();
 }
 
+static __attribute__((noinline)) void FbCleanupHook(void)
+{
+}
+
 static void FbInnerExit(Plugin *plugin)
 {
 	(void)plugin;
@@ -388,6 +392,7 @@ static void FbInnerExit(Plugin *plugin)
 		delete s_controller;
 	}
 	s_controller = NULL;
+	FbCleanupHook();
 	Framework::Instance()->SetCommonResourceLocale((Locale)s_savedDrawPriority);
 	s_savedDrawPriority = -1;
 }

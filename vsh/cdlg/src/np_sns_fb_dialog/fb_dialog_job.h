@@ -29,7 +29,7 @@ public:
 class FbEventListener {
 public:
 	virtual ~FbEventListener() {}
-	virtual int OnEvent(int event, void *arg) = 0;
+	virtual void OnEvent(int event, void *arg);
 };
 
 /* Event bus owned by FbDialogBase */
@@ -106,12 +106,22 @@ public:
 	int m_requestId;
 };
 
+/* Sync barrier job item (vtable 0x810110D8) */
+class FbSyncBarrierJob : public FbDialogJob {
+public:
+	FbSyncBarrierJob(FbEventBus *bus) : FbDialogJob(bus) {}
+	virtual ~FbSyncBarrierJob() {}
+	virtual void Cancel();
+	virtual int Run();
+	virtual void Finish(int result);
+};
+
 /* Manages async FbDialogJob execution on SceFbDialogJobQueue */
 class FbJobManager : public FbComponent, public FbEventListener {
 public:
 	FbJobManager(FbEventBus *bus, paf::job::JobQueue *queue);
 	virtual ~FbJobManager();
-	virtual int OnEvent(int event, void *arg);
+	virtual void OnEvent(int event, void *arg);
 
 	int CancelCurrent();
 	void Abort();

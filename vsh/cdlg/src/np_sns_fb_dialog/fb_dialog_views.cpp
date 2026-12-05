@@ -25,6 +25,7 @@
 #include "fb_dialog_job.h"
 #include "fb_dialog_view_mgr.h"
 #include "fb_dialog_controller.h"
+#include "fb_dialog_input_base.h"
 
 using namespace paf;
 using namespace paf::ui;
@@ -36,7 +37,54 @@ static const wchar_t *GetPluginText(Plugin *plugin, uint32_t hash)
 {
 	IDParam id(s_empty, hash);
 
-	return plugin != NULL ? plugin->GetString(id) : NULL;
+	return FbGetPluginString(plugin, id);
+}
+
+/* Helper to read input textboxes and submit email/password to the controller */
+static inline void SubmitFbInputView(FbInputBaseView *view, bool isLogin)
+{
+	wstring emailStr;
+	wstring passStr;
+	Widget *page = isLogin ? view->m_plugin->PageRoot(view->m_id)
+			       : view->m_plugin->PageRoot(view->ActivePageId());
+
+	if (page != NULL) {
+		TextBox *emailBox = (TextBox *)page->FindChild(view->m_emailBoxId, 0);
+
+		if (emailBox != NULL) {
+			emailBox->GetString(emailStr);
+			TextBox *passBox = (TextBox *)page->FindChild(view->m_passBoxId, 0);
+
+			if (passBox != NULL) {
+				passBox->GetString(passStr);
+				common::EncodedString enc;
+
+				ScePafMisc_DCBA2BD4(&enc, emailStr.c_str(),
+						    common::EncodedString::Encoding_Utf16);
+				sce_paf_strncpy(view->m_accountBuf.email,
+						ScePafMisc_A7C6AF5C(&enc), 0x13F);
+				ScePafMisc_B45A7521(&enc);
+
+				ScePafMisc_DCBA2BD4(&enc, passStr.c_str(),
+						    common::EncodedString::Encoding_Utf16);
+				sce_paf_strncpy(view->m_passwordBuf, ScePafMisc_A7C6AF5C(&enc),
+						0xFF);
+				ScePafMisc_B45A7521(&enc);
+
+				if (isLogin)
+					view->m_owner->OnLoginSubmit(&view->m_accountBuf,
+								     view->m_passwordBuf);
+				else
+					view->m_owner->OnInputSubmit(&view->m_accountBuf,
+								     view->m_passwordBuf);
+				return;
+			}
+		}
+	}
+	if (isLogin)
+		view->m_owner->OnLoginSubmit(NULL, NULL);
+	else
+		view->m_owner->OnInputSubmit(NULL, NULL);
 }
 
 /* Helper to set a Text widget's string by hash ID */
@@ -122,380 +170,8 @@ public:
 };
 
 /* =========================================================================
- * 2. FbInputBaseView + FbLoginView + FbInputShortView + FbInputLongView
+ * 2. FbLoginView + FbInputShortView + FbInputLongView (base in fb_dialog_input_base.cpp)
  * ========================================================================= */
-class FbInputBaseView : public FbViewBase {
-public:
-	__attribute__((noinline)) FbInputBaseView(FbEventBus *bus, Plugin *plugin)
-		: FbViewBase(bus, plugin), m_altPageId(s_empty, 0x7BC96F04), m_useAltPage(0),
-		  m_emailBoxId(s_empty, 0x687895D7), m_passBoxId(s_empty, 0x9559D299),
-		  m_okBtnId(s_empty, 0xBA8C98A3), m_cancelBtnId(s_empty, 0x4D84F6D1),
-		  m_accountParam(NULL), m_passwordParam(NULL)
-	{
-		sce_paf_memset(&m_accountBuf, 0, sizeof(m_accountBuf));
-		sce_paf_memset(m_passwordBuf, 0, sizeof(m_passwordBuf));
-	}
-
-	virtual __attribute__((noinline)) ~FbInputBaseView() {}
-
-	const IDParam &ActivePageId() const
-	{
-		return m_useAltPage != 0 ? m_altPageId : m_id;
-	}
-
-	virtual int Open()
-	{
-		if (m_open != 0)
-			return 0;
-		m_useAltPage = (m_accountParam != NULL && m_accountParam->reserved != 0) ? 1 : 0;
-		Plugin::PageOpenParam opt;
-		IDParam pageId = ActivePageId();
-		Widget *page = m_plugin->PageOpen(pageId, opt);
-
-		if (page == NULL)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-		m_plugin->PageActivate(pageId);
-		int ret = SetupButtons();
-
-		if (ret < 0)
-			return ret;
-		ret = SetupTextBoxes();
-		if (ret < 0)
-			return ret;
-		m_open = 1;
-		return Resume();
-	}
-
-	virtual int Resume()
-	{
-		if (m_open == 0)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-		m_plugin->PageActivate(m_id);
-		if (m_accountParam != NULL) {
-			int ret = PopulateEmail();
-
-			if (ret < 0)
-				return ret;
-		}
-		int ret = ClearPassword();
-
-		UpdateOkButton();
-		return ret;
-	}
-
-	virtual int Close()
-	{
-		if (m_open != 0) {
-			IDParam pageId = ActivePageId();
-			Plugin::PageCloseParam opt;
-
-			m_plugin->PageClose(pageId, opt);
-		}
-		m_open = 0;
-		m_useAltPage = 0;
-		return 0;
-	}
-
-	virtual void SetAccount(const void *ptr)
-	{
-		m_accountParam = (const FbAccountId *)ptr;
-	}
-
-	virtual void SetPassword(const void *ptr)
-	{
-		m_passwordParam = (const char *)ptr;
-	}
-
-	virtual void OnCancelButton() {}
-	virtual void OnOkButton() = 0;
-
-	virtual void OnEmailEditEnd()
-	{
-		IDParam pageId = ActivePageId();
-		Widget *page = m_plugin->PageRoot(pageId);
-
-		if (page != NULL && page->FindChild(m_emailBoxId, 0) != NULL)
-			UpdateOkButton();
-	}
-
-	virtual void OnEmailEnter()
-	{
-		IDParam pageId = ActivePageId();
-		Widget *page = m_plugin->PageRoot(pageId);
-
-		if (page == NULL)
-			return;
-		TextBox *emailBox = (TextBox *)page->FindChild(m_emailBoxId, 0);
-
-		if (emailBox == NULL)
-			return;
-		TextBox *passBox = (TextBox *)page->FindChild(m_passBoxId, 0);
-
-		if (passBox != NULL) {
-			passBox->SetCaretIndex(0);
-			passBox->BeginEdit();
-			UpdateOkButton();
-		} else {
-			emailBox->EndEdit();
-		}
-	}
-
-	virtual void OnPassEditEnd()
-	{
-		UpdateOkButton();
-	}
-
-	virtual void OnPassEnter()
-	{
-		IDParam pageId = ActivePageId();
-		Widget *page = m_plugin->PageRoot(pageId);
-
-		if (page == NULL)
-			return;
-		TextBox *passBox = (TextBox *)page->FindChild(m_passBoxId, 0);
-
-		if (passBox != NULL)
-			passBox->EndEdit();
-	}
-
-	virtual int SetupButtons()
-	{
-		IDParam pageId = ActivePageId();
-		Widget *page = m_plugin->PageRoot(pageId);
-
-		if (page == NULL)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-		Widget *cancelBtn = page->FindChild(m_cancelBtnId, 0);
-
-		if (cancelBtn == NULL)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-		cancelBtn->AddEventListener(0x10000008,
-					    new EventCBListener(CancelBtnCb, this), false);
-		cancelBtn->m_event_enable |= 0x10;
-		ScePafWidget_21125870(cancelBtn, 32);
-
-		Widget *okBtn = page->FindChild(m_okBtnId, 0);
-
-		if (okBtn == NULL)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-		okBtn->AddEventListener(0x10000008, new EventCBListener(OkBtnCb, this), false);
-		return 0;
-	}
-
-	virtual int SetupTextBoxes()
-	{
-		IDParam pageId = ActivePageId();
-		Widget *page = m_plugin->PageRoot(pageId);
-
-		if (page == NULL)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-		TextBox *emailBox = (TextBox *)page->FindChild(m_emailBoxId, 0);
-
-		if (emailBox == NULL)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-
-		TextBox::ImeParam emailIme;
-
-		emailIme.type = 4;
-		emailIme.filter = (int32_t (*)(wchar_t *, uint32_t *, const wchar_t *,
-					       uint32_t))ScePafWidget_48D5B0D2;
-		emailBox->SetImeParam(emailIme);
-		emailBox->AddEventListener(TextBox::CB_TEXT_BOX_EDIT_END,
-					   new EventCBListener(EmailEditEndCb, this), false);
-		emailBox->AddEventListener(TextBox::CB_TEXT_BOX_ENTER_PRESSED,
-					   new EventCBListener(EmailEnterCb, this), false);
-
-		TextBox *passBox = (TextBox *)page->FindChild(m_passBoxId, 0);
-
-		if (passBox == NULL)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-
-		TextBox::ImeParam passIme;
-
-		passIme.type = 1;
-		passBox->SetImeParam(passIme);
-		passBox->AddEventListener(TextBox::CB_TEXT_BOX_EDIT_END,
-					  new EventCBListener(PassEditEndCb, this), false);
-		passBox->AddEventListener(TextBox::CB_TEXT_BOX_ENTER_PRESSED,
-					  new EventCBListener(PassEnterCb, this), false);
-		return 0;
-	}
-
-	virtual void UpdateOkButton()
-	{
-		wstring emailStr;
-		wstring passStr;
-		IDParam pageId = ActivePageId();
-		Widget *page = m_plugin->PageRoot(pageId);
-
-		if (page == NULL)
-			return;
-		TextBox *emailBox = (TextBox *)page->FindChild(m_emailBoxId, 0);
-
-		if (emailBox == NULL)
-			return;
-		emailBox->GetString(emailStr);
-		TextBox *passBox = (TextBox *)page->FindChild(m_passBoxId, 0);
-
-		if (passBox == NULL)
-			return;
-		passBox->GetString(passStr);
-
-		bool enabled = (emailStr.size() != 0 && passStr.size() != 0);
-		ButtonBase *okBtn = (ButtonBase *)page->FindChild(m_okBtnId, 0);
-
-		if (okBtn == NULL)
-			return;
-		okBtn->Show(0xff, NULL, NULL, 0.0f);
-		if (enabled)
-			okBtn->Enable(false);
-		else
-			okBtn->Disable(false);
-	}
-
-	__attribute__((noinline)) int ClearPassword()
-	{
-		wstring empty;
-		IDParam pageId = ActivePageId();
-		Widget *page = m_plugin->PageRoot(pageId);
-
-		if (page == NULL)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-		TextBox *passBox = (TextBox *)page->FindChild(m_passBoxId, 0);
-
-		if (passBox == NULL)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-		passBox->SetString(empty);
-		return 0;
-	}
-
-	__attribute__((noinline)) int PopulateEmail()
-	{
-		if (m_accountParam == NULL)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-		IDParam pageId = ActivePageId();
-		Widget *page = m_plugin->PageRoot(pageId);
-
-		if (page == NULL)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-		string utf8(m_accountParam->email);
-		wstring utf16;
-
-		common::Utf8ToUtf16(utf8, &utf16, 0);
-		TextBox *emailBox = (TextBox *)page->FindChild(m_emailBoxId, 0);
-
-		if (emailBox == NULL)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-		emailBox->SetString(utf16);
-		return 0;
-	}
-
-	void ReadInputAndSubmit(bool isLogin)
-	{
-		wstring emailStr;
-		wstring passStr;
-		Widget *page = isLogin ? m_plugin->PageRoot(m_id)
-				       : m_plugin->PageRoot(ActivePageId());
-
-		if (page != NULL) {
-			TextBox *emailBox = (TextBox *)page->FindChild(m_emailBoxId, 0);
-
-			if (emailBox != NULL) {
-				emailBox->GetString(emailStr);
-				TextBox *passBox = (TextBox *)page->FindChild(m_passBoxId, 0);
-
-				if (passBox != NULL) {
-					passBox->GetString(passStr);
-					common::EncodedString enc;
-
-					ScePafMisc_DCBA2BD4(&enc, emailStr.c_str(),
-							    common::EncodedString::Encoding_Utf16);
-					sce_paf_strncpy(m_accountBuf.email,
-							ScePafMisc_A7C6AF5C(&enc), 0x13F);
-					ScePafMisc_B45A7521(&enc);
-
-					ScePafMisc_DCBA2BD4(&enc, passStr.c_str(),
-							    common::EncodedString::Encoding_Utf16);
-					sce_paf_strncpy(m_passwordBuf, ScePafMisc_A7C6AF5C(&enc),
-							0xFF);
-					ScePafMisc_B45A7521(&enc);
-
-					if (isLogin)
-						m_owner->OnLoginSubmit(&m_accountBuf,
-								       m_passwordBuf);
-					else
-						m_owner->OnInputSubmit(&m_accountBuf,
-								       m_passwordBuf);
-					return;
-				}
-			}
-		}
-		if (isLogin)
-			m_owner->OnLoginSubmit(NULL, NULL);
-		else
-			m_owner->OnInputSubmit(NULL, NULL);
-	}
-
-	static void EmailEditEndCb(int32_t ev, Handler *self, Event *e, void *ud)
-	{
-		(void)ev;
-		(void)self;
-		(void)e;
-		((FbInputBaseView *)ud)->OnEmailEditEnd();
-	}
-
-	static void EmailEnterCb(int32_t ev, Handler *self, Event *e, void *ud)
-	{
-		(void)ev;
-		(void)self;
-		(void)e;
-		((FbInputBaseView *)ud)->OnEmailEnter();
-	}
-
-	static void PassEditEndCb(int32_t ev, Handler *self, Event *e, void *ud)
-	{
-		(void)ev;
-		(void)self;
-		(void)e;
-		((FbInputBaseView *)ud)->OnPassEditEnd();
-	}
-
-	static void PassEnterCb(int32_t ev, Handler *self, Event *e, void *ud)
-	{
-		(void)ev;
-		(void)self;
-		(void)e;
-		((FbInputBaseView *)ud)->OnPassEnter();
-	}
-
-	static void CancelBtnCb(int32_t ev, Handler *self, Event *e, void *ud)
-	{
-		(void)ev;
-		(void)self;
-		(void)e;
-		((FbInputBaseView *)ud)->OnCancelButton();
-	}
-
-	static void OkBtnCb(int32_t ev, Handler *self, Event *e, void *ud)
-	{
-		(void)ev;
-		(void)self;
-		(void)e;
-		((FbInputBaseView *)ud)->OnOkButton();
-	}
-
-	IDParam m_altPageId;
-	int m_useAltPage;
-	IDParam m_emailBoxId;
-	IDParam m_passBoxId;
-	IDParam m_okBtnId;
-	IDParam m_cancelBtnId;
-	FbAccountId m_accountBuf;
-	char m_passwordBuf[256];
-	const FbAccountId *m_accountParam;
-	const char *m_passwordParam;
-};
-
 class FbLoginView : public FbInputBaseView {
 public:
 	FbLoginView(FbEventBus *bus, Plugin *plugin) : FbInputBaseView(bus, plugin)
@@ -574,7 +250,7 @@ public:
 
 	virtual void OnOkButton()
 	{
-		ReadInputAndSubmit(true);
+		SubmitFbInputView(this, true);
 	}
 
 	char m_titleName[128];
@@ -600,7 +276,7 @@ public:
 
 	virtual void OnOkButton()
 	{
-		ReadInputAndSubmit(false);
+		SubmitFbInputView(this, false);
 	}
 };
 
@@ -624,7 +300,7 @@ public:
 
 	virtual void OnOkButton()
 	{
-		ReadInputAndSubmit(false);
+		SubmitFbInputView(this, false);
 	}
 };
 

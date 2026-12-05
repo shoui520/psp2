@@ -54,361 +54,10 @@ typedef struct FbFeedBatchActivityPayload {
 	FbFeedBatchActivityItem items[16];
 } FbFeedBatchActivityPayload;
 
-/* FbDialogBase */
-FbDialogBase::FbDialogBase()
-	: m_aborting(0), m_finishCallback(NULL), m_children(), m_reserved(0), m_eventBus(),
-	  m_viewMgr(NULL), m_jobMgr(NULL), m_jobQueue(NULL), m_result(0), m_internalResult(0)
-{
-}
-
-FbDialogBase::~FbDialogBase()
-{
-	m_children.clear();
-}
-
-int FbDialogBase::AddChild(void *childPtr)
-{
-	FbComponent *child = (FbComponent *)childPtr;
-
-	if (child == NULL)
-		return FB_DIALOG_ERROR_INVALID_STATE;
-	for (size_t i = 0; i < m_children.size(); ++i) {
-		if (m_children[i] == child)
-			return FB_DIALOG_ERROR_INVALID_STATE;
-	}
-	m_children.push_back(child);
-	child->OnAttach(this);
-	return 0;
-}
-
-int FbDialogBase::RemoveChild(void *childPtr)
-{
-	FbComponent *child = (FbComponent *)childPtr;
-
-	for (vector<FbComponent *>::iterator it = m_children.begin(); it != m_children.end(); ++it) {
-		if (*it == child) {
-			child->OnDetach();
-			m_children.erase(it);
-			return 0;
-		}
-	}
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::Start(const FbPluginStartParam *param, Plugin *plugin, FbDialogFinishCallback cb)
-{
-	(void)param;
-	(void)plugin;
-	(void)cb;
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::Abort()
-{
-	return 0;
-}
-
-int FbDialogBase::WaitEnd()
-{
-	return 0;
-}
-
-int FbDialogBase::OnFinishTrigger()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnJobSyncDone()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnBgAction()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnLoginCancel()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnLoginSubmit(const FbAccountId *account, const char *password)
-{
-	(void)account;
-	(void)password;
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnConfirmBindCancel()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnConfirmBindAccept()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnInputCancel()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnInputSubmit(const FbAccountId *account, const char *password)
-{
-	(void)account;
-	(void)password;
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnPermissionCancel()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnPermissionAccept()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnWaitCancel()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnWaitClosed()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnErrorClosed(int error)
-{
-	(void)error;
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnChatRestrictClosed()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnRetryAuthClosed(int step)
-{
-	(void)step;
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnNoticeClosed()
-{
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnJobAuthCheckDone(int result, int signedIn, int chatAllowed)
-{
-	(void)result;
-	(void)signedIn;
-	(void)chatAllowed;
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnJobBindDone(int result, int step)
-{
-	(void)result;
-	(void)step;
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnJobCheckPermissionsDone(int result, int needPerms)
-{
-	(void)result;
-	(void)needPerms;
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnJobGetAccessTokenDone(int result)
-{
-	(void)result;
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::OnJobPostFeedDone(int result, int subResult)
-{
-	(void)result;
-	(void)subResult;
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogBase::InitComponents(Plugin *plugin)
-{
-	job::JobQueue::Option opt;
-
-	opt.numThreads = 1;
-	opt.priority = 0;
-	opt.stackSize = 0x4000;
-	m_jobQueue = new job::JobQueue("SceFbDialogJobQueue", &opt);
-	if (m_jobQueue == NULL)
-		return FB_DIALOG_ERROR_NO_MEMORY;
-
-	m_viewMgr = new FbViewManager(&m_eventBus, plugin);
-	if (m_viewMgr == NULL)
-		return FB_DIALOG_ERROR_NO_MEMORY;
-	int ret = AddChild(m_viewMgr);
-
-	if (ret < 0)
-		return ret;
-
-	m_jobMgr = new FbJobManager(&m_eventBus, m_jobQueue);
-	if (m_jobMgr == NULL)
-		return FB_DIALOG_ERROR_NO_MEMORY;
-	return AddChild(m_jobMgr);
-}
-
-int FbDialogBase::TermComponents()
-{
-	if (m_jobQueue != NULL) {
-		if (m_jobQueue->NumItems() != 0) {
-			m_jobQueue->CancelAllItems();
-			m_jobQueue->WaitEmpty();
-		}
-		delete m_jobQueue;
-		m_jobQueue = NULL;
-	}
-	if (m_jobMgr != NULL) {
-		RemoveChild(m_jobMgr);
-		delete m_jobMgr;
-		m_jobMgr = NULL;
-	}
-	if (m_viewMgr != NULL) {
-		RemoveChild(m_viewMgr);
-		delete m_viewMgr;
-		m_viewMgr = NULL;
-	}
-	return 0;
-}
-
-/* FbDialogControllerBase (vtable 0x81010FF8) */
-FbDialogControllerBase::FbDialogControllerBase()
-	: m_state(FB_STATE_IDLE), m_lastJobResult(0), m_lastSubResult(0), m_lastBindStep(0),
-	  m_waitingForView(0)
-{
-}
-
-FbDialogControllerBase::~FbDialogControllerBase()
-{
-}
-
-void FbDialogControllerBase::SetState(int state)
-{
-	m_state = state;
-}
-
-int FbDialogControllerBase::Abort()
-{
-	m_aborting = 1;
-	m_viewMgr->SetAborting();
-	m_jobMgr->Abort();
-	m_waitingForView = 0;
-
-	switch (m_state) {
-	case FB_STATE_IDLE:
-	case FB_STATE_DONE:
-	case FB_STATE_LOGIN:
-	case FB_STATE_INPUT:
-	case FB_STATE_CONFIRM_BIND:
-	case FB_STATE_PERMISSION:
-		m_viewMgr->CloseAll();
-		m_state = FB_STATE_DONE;
-		return 1;
-	case FB_STATE_AUTH_CHECK:
-	case FB_STATE_BIND:
-	case FB_STATE_CHECK_PERMISSIONS:
-	case FB_STATE_GET_ACCESS_TOKEN:
-	case FB_STATE_ERROR:
-	case FB_STATE_CHAT_RESTRICT:
-	case FB_STATE_RETRY_AUTH:
-	case FB_STATE_POST_FEED:
-	case FB_STATE_POST_FEED_RETRY:
-		return m_viewMgr->CloseAll();
-	default:
-		m_state = FB_STATE_DONE;
-		return 1;
-	}
-}
-
-int FbDialogControllerBase::WaitEnd()
-{
-	while (m_state != FB_STATE_DONE)
-		sceKernelDelayThread(20000);
-	return TermComponents();
-}
-
-int FbDialogControllerBase::OnFinishTrigger()
-{
-	return m_jobMgr->StartSyncBarrier();
-}
-
-int FbDialogControllerBase::SetDefaultBgColor()
-{
-	math::v4 color(74.0f / 255.0f, 73.0f / 255.0f, 86.0f / 255.0f, 1.0f);
-
-	return m_viewMgr->SetBgColor(color);
-}
-
-int FbDialogControllerBase::ApplyBgColor(const FbPluginStartParam *param)
-{
-	if (param->hasBgColor != 0) {
-		math::v4 color((float)param->bgColor.r / 255.0f, (float)param->bgColor.g / 255.0f,
-			       (float)param->bgColor.b / 255.0f, (float)param->bgColor.a / 255.0f);
-
-		return m_viewMgr->SetBgColor(color);
-	}
-	math::v4 color(74.0f / 255.0f, 73.0f / 255.0f, 86.0f / 255.0f, 1.0f);
-
-	return m_viewMgr->SetBgColor(color);
-}
-
-int FbDialogControllerBase::OnUnexpectedState()
-{
-	m_state = FB_STATE_IDLE;
-	OnFinishTrigger();
-	return FB_DIALOG_ERROR_INVALID_STATE;
-}
-
-int FbDialogControllerBase::ShowRetryableError(int error, int isAuthFlow)
-{
-	switch (error) {
-	case SNSFB_ERR_FB_14:
-		if (isAuthFlow == 0)
-			return m_viewMgr->ShowNotice(error);
-		return m_viewMgr->ShowRetryServer(error);
-	case SNSFB_ERR_FB_15:
-	case SNSFB_ERR_FB_16:
-	case SNSFB_ERR_FB_17:
-	case SNSFB_ERR_FB_18:
-		return m_viewMgr->ShowNotice(error);
-	default:
-		return m_viewMgr->ShowError(error);
-	}
-}
-
-void FbDialogControllerBase::SetWaitingFlag()
-{
-	m_waitingForView = 0;
-}
-
-int FbDialogControllerBase::ShowNotice(Plugin *plugin)
-{
-	m_viewMgr->AddView(CreateFbNoticeView(&m_eventBus, plugin));
-	m_state = FB_STATE_NOTICE;
-	m_viewMgr->ShowNotice((SceInt32)0x80106101);
-	return 0;
-}
-
 /* FbAccessTokenController (vtable 0x810106C0) */
 FbAccessTokenController::FbAccessTokenController()
 	: m_shortMode(0), m_fbAppId(0), m_signedIn(0), m_chatAllowed(0), m_needPerms(0),
-	  m_permList(), m_permReserved(0), m_enableShareOnBind(0), m_bindReserved(0),
+	  m_permList(), m_enableShareOnBind(0), m_bindReserved(0),
 	  m_autoBind(0)
 {
 	sce_paf_memset(m_profileReserved, 0, sizeof(m_profileReserved));
@@ -622,7 +271,7 @@ int FbAccessTokenController::OnErrorClosed(int error)
 		SetState(FB_STATE_DONE);
 		return 0;
 	}
-	m_viewMgr->CloseAllLayers();
+	m_viewMgr->CheckTopDismissed();
 	m_internalResult = error;
 	if (error == SNSFB_ERR_NOT_SIGNIN)
 		m_result = (SceInt32)0x80106104;
@@ -642,7 +291,7 @@ int FbAccessTokenController::OnChatRestrictClosed()
 		SetState(FB_STATE_DONE);
 		return 0;
 	}
-	m_viewMgr->CloseAllLayers();
+	m_viewMgr->CheckTopDismissed();
 	m_result = (SceInt32)0x80106105;
 	SetState(FB_STATE_IDLE);
 	return OnFinishTrigger();
@@ -656,7 +305,7 @@ int FbAccessTokenController::OnRetryAuthClosed(int step)
 		SetState(FB_STATE_DONE);
 		return 0;
 	}
-	m_viewMgr->CloseAllLayers();
+	m_viewMgr->CheckTopDismissed();
 	if (step == 3) {
 		SetState(FB_STATE_LOGIN);
 		return m_viewMgr->ShowLogin(m_titleName, &m_account, m_password);
@@ -1036,7 +685,7 @@ FbFeedController::~FbFeedController()
 {
 }
 
-int FbFeedController::StartFeedJob()
+__attribute__((noinline)) int FbFeedController::StartFeedJob()
 {
 	if (m_postType == 1 || m_postType == 2) {
 		return m_jobMgr->StartPostFeed(m_feedDataType, m_postType, m_visibility, m_story,
@@ -1212,7 +861,7 @@ int FbFeedController::OnErrorClosed(int error)
 		SetState(FB_STATE_DONE);
 		return 0;
 	}
-	m_viewMgr->CloseAllLayers();
+	m_viewMgr->CheckTopDismissed();
 	m_internalResult = error;
 	if (error == SNSFB_ERR_NOT_SIGNIN)
 		m_result = (SceInt32)0x80106104;
@@ -1232,7 +881,7 @@ int FbFeedController::OnRetryAuthClosed(int step)
 		SetState(FB_STATE_DONE);
 		return 0;
 	}
-	m_viewMgr->CloseAllLayers();
+	m_viewMgr->CheckTopDismissed();
 	if (step == 4) {
 		SetState(FB_STATE_INPUT);
 		return m_viewMgr->ShowInput(&m_account, m_password);
@@ -1339,212 +988,6 @@ int FbFeedController::HandlePostFeed(int result, int subResult, int isRetry)
 		return ShowRetryableError(result, 0);
 	}
 	if (result >= 0) {
-		m_viewMgr->CloseTop();
-		m_result = 0;
-		SetState(FB_STATE_IDLE);
-		return OnFinishTrigger();
-	}
-	SetState(FB_STATE_ERROR);
-	m_viewMgr->ShowError(result);
-	return result;
-}
-
-/* FbLongAccessTokenController (vtable 0x81010800) */
-FbLongAccessTokenController::FbLongAccessTokenController()
-{
-}
-
-FbLongAccessTokenController::~FbLongAccessTokenController()
-{
-}
-
-int FbLongAccessTokenController::Start(const FbPluginStartParam *param, Plugin *plugin,
-				       FbDialogFinishCallback cb)
-{
-	if (m_state != FB_STATE_IDLE)
-		return FB_DIALOG_ERROR_INVALID_STATE;
-	m_finishCallback = cb;
-	int ret = InitComponents(plugin);
-
-	if (ret < 0)
-		return ret;
-
-	m_viewMgr->AddView(CreateFbBgView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbInputLongView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbWaitView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbErrorView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbChatRestrictView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbFeedConfirmView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbRetryAuthView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbRetryServerView(&m_eventBus, plugin));
-	m_viewMgr->m_useLongInput = 1;
-
-	ret = ApplyBgColor(param);
-	if (ret < 0)
-		return ret;
-
-	int hasEmail = 0;
-
-	ret = FbGetAccountEmail(&hasEmail, &m_account, 0);
-	if (ret < 0)
-		return ret;
-	m_account.reserved = hasEmail;
-
-	ret = m_jobMgr->StartAuthCheck();
-	if (ret < 0)
-		return ret;
-	m_waitingForView = 0;
-	ret = m_viewMgr->ShowWait();
-	if (ret < 0)
-		return ret;
-	SetState(FB_STATE_AUTH_CHECK);
-	return ret;
-}
-
-int FbLongAccessTokenController::OnWaitClosed()
-{
-	if (m_state != FB_STATE_AUTH_CHECK && m_state != FB_STATE_BIND)
-		return OnUnexpectedState();
-	m_waitingForView = 0;
-	return OnWaitStep();
-}
-
-int FbLongAccessTokenController::OnRetryAuthClosed(int step)
-{
-	if (m_state != FB_STATE_RETRY_AUTH)
-		return OnUnexpectedState();
-	if (m_aborting != 0) {
-		SetState(FB_STATE_DONE);
-		return 0;
-	}
-	m_viewMgr->CloseAllLayers();
-	if (step == 4) {
-		SetState(FB_STATE_INPUT);
-		return m_viewMgr->ShowInput(&m_account, m_password);
-	}
-	SetState(FB_STATE_IDLE);
-	return OnFinishTrigger();
-}
-
-int FbLongAccessTokenController::OnJobAuthCheckDone(int result, int signedIn, int chatAllowed)
-{
-	if (m_state != FB_STATE_AUTH_CHECK)
-		return OnUnexpectedState();
-	m_lastJobResult = result;
-	m_signedIn = signedIn;
-	m_chatAllowed = chatAllowed;
-	m_viewMgr->CloseTop();
-	return OnWaitStep();
-}
-
-int FbLongAccessTokenController::OnJobBindDone(int result, int step)
-{
-	if (m_state != FB_STATE_BIND)
-		return OnUnexpectedState();
-	m_lastJobResult = result;
-	m_lastBindStep = step;
-	m_viewMgr->CloseTop();
-	return OnWaitStep();
-}
-
-void FbLongAccessTokenController::SetWaitingFlag()
-{
-	m_waitingForView = 0;
-}
-
-int FbLongAccessTokenController::OnWaitStep()
-{
-	if (m_jobMgr->m_busy != 0)
-		return 0;
-	if (m_viewMgr->IsWaitOpen() != 0) {
-		if (m_waitingForView != 0) {
-			m_waitingForView = 0;
-			m_viewMgr->CloseTop();
-		}
-		return 0;
-	}
-	if (m_aborting != 0) {
-		SetState(FB_STATE_DONE);
-		return 0;
-	}
-	if (m_result == 1) {
-		if (m_state == FB_STATE_BIND && m_account.reserved == 0)
-			FbInitService(0);
-		if (m_state != FB_STATE_AUTH_CHECK && m_state != FB_STATE_BIND)
-			return OnUnexpectedState();
-		m_result = 1;
-		SetState(FB_STATE_IDLE);
-		return OnFinishTrigger();
-	}
-	if (m_state == FB_STATE_AUTH_CHECK)
-		return HandleAuthCheck(m_lastJobResult, m_signedIn, m_chatAllowed);
-	if (m_state == FB_STATE_BIND)
-		return HandleBind(m_lastJobResult, m_lastBindStep);
-	return OnUnexpectedState();
-}
-
-int FbLongAccessTokenController::HandleAuthCheck(int result, int signedIn, int chatAllowed)
-{
-	int hasEmail = 0;
-	int hasProfile = 0;
-
-	if (m_state != FB_STATE_AUTH_CHECK)
-		return OnUnexpectedState();
-	if (result >= 0) {
-		if (signedIn == 0) {
-			m_internalResult = result;
-			m_result = (SceInt32)0x80106104;
-			SetState(FB_STATE_ERROR);
-			return m_viewMgr->ShowError(m_result);
-		}
-		if (chatAllowed == 0) {
-			SetState(FB_STATE_CHAT_RESTRICT);
-			return m_viewMgr->ShowChatRestrict(result);
-		}
-		result = FbGetAccountEmail(&hasEmail, &m_account, 0);
-		if (result >= 0) {
-			if (hasEmail == 0) {
-				SetState(FB_STATE_INPUT);
-				return m_viewMgr->ShowInput(NULL, NULL);
-			}
-			result = FbGetUserProfile(&m_account, &hasProfile, &m_profile, 0);
-			if (result >= 0) {
-				if (hasProfile != 0) {
-					SetState(FB_STATE_BIND);
-					m_autoBind = 1;
-					m_jobMgr->StartBind(3, NULL, NULL, 0);
-					return m_viewMgr->ShowWait();
-				}
-				SetState(FB_STATE_INPUT);
-				return m_viewMgr->ShowInput(&m_account, NULL);
-			}
-		}
-	}
-	SetState(FB_STATE_ERROR);
-	m_viewMgr->ShowError(result);
-	return result;
-}
-
-int FbLongAccessTokenController::HandleBind(int result, int step)
-{
-	if (m_state != FB_STATE_BIND)
-		return OnUnexpectedState();
-	if (result == SNSFB_ERR_AUTH_09 || result == SNSFB_ERR_AUTH_0A ||
-	    result == SNSFB_ERR_ACCOUNT_NOT_BOUND) {
-		if (m_autoBind != 0) {
-			SetState(FB_STATE_INPUT);
-			return m_viewMgr->ShowInput(&m_account, NULL);
-		}
-		SetState(FB_STATE_RETRY_AUTH);
-		return m_viewMgr->ShowFeedConfirm(result, step);
-	}
-	if (FbIsRetryableError(result) != 0) {
-		SetState(FB_STATE_ERROR);
-		return ShowRetryableError(result, 1);
-	}
-	if (result >= 0) {
-		if (m_account.reserved == 0)
-			FbTermService(0);
 		m_viewMgr->CloseTop();
 		m_result = 0;
 		SetState(FB_STATE_IDLE);

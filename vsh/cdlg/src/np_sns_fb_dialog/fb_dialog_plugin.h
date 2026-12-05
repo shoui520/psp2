@@ -149,6 +149,7 @@ typedef struct FbUserProfile {
 class FbDialogBase;
 
 /* Helpers in fb_dialog_plugin.cpp */
+const wchar_t *FbGetPluginString(paf::Plugin *plugin, const paf::IDParam &id);
 int FbGetAccountEmail(int *hasEmail, FbAccountId *account, int index);
 int FbGetUserProfile(const FbAccountId *account, int *hasProfile, FbUserProfile *profile,
 		     int index);

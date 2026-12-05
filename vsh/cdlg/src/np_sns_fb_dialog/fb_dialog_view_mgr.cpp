@@ -107,7 +107,7 @@ void FbViewBase::SetPassword(const void *password)
 /* FbViewManager */
 FbViewManager::FbViewManager(FbEventBus *bus, Plugin *plugin)
 	: m_aborting(0), m_bus(bus), m_plugin(plugin), m_useLongInput(0), m_stackDepth(0),
-	  m_views(), m_reserved(0), m_layer1Id(s_fbEmptyName, 0), m_layer2Id(s_fbEmptyName, 0)
+	  m_views(), m_layer1Id(s_fbEmptyName, 0), m_layer2Id(s_fbEmptyName, 0)
 {
 	m_bus->AddListener(this);
 }
@@ -140,11 +140,10 @@ void FbViewManager::OnDetach()
 	m_owner = NULL;
 }
 
-int FbViewManager::OnEvent(int event, void *arg)
+void FbViewManager::OnEvent(int event, void *arg)
 {
 	(void)event;
 	(void)arg;
-	return 0;
 }
 
 int FbViewManager::AddView(FbViewBase *view)
@@ -220,7 +219,7 @@ int FbViewManager::CloseTop()
 	return FB_DIALOG_ERROR_INVALID_STATE;
 }
 
-int FbViewManager::CloseAllLayers()
+__attribute__((noinline)) int FbViewManager::CloseAllLayers()
 {
 	if (m_stackDepth == 2)
 		return CloseTop();
@@ -468,7 +467,7 @@ int FbViewManager::ShowFeedConfirm(int postType, int feedData)
 			NULL, NULL, NULL);
 }
 
-int FbViewManager::ShowRetryAuth(int error)
+__attribute__((noinline)) int FbViewManager::ShowRetryAuth(int error)
 {
 	return ShowView(IDParam(s_fbEmptyName, FB_VIEW_RETRY_AUTH_ID), error, 0, NULL, NULL, NULL,
 			NULL);

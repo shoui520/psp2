@@ -67,7 +67,7 @@ public:
 	virtual ~FbViewManager();
 	virtual void OnAttach(FbDialogBase *owner);
 	virtual void OnDetach();
-	virtual int OnEvent(int event, void *arg);
+	virtual void OnEvent(int event, void *arg);
 
 	int AddView(FbViewBase *view);
 	void SetAborting();
@@ -104,7 +104,6 @@ public:
 	uint8_t m_padding[3];
 	int m_stackDepth;
 	paf::vector<FbViewBase *> m_views;
-	int m_reserved;
 	paf::IDParam m_layer1Id;
 	paf::IDParam m_layer2Id;
 };
