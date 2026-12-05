@@ -61,24 +61,31 @@ static int PwmSysEvent(int resume, int eventId, void *args, void *opt)
 	return 0;
 }
 
-int LowioPwmInit(SceSize arglen, const void *argp)
+static inline int PwmInit(void)
 {
-	SceKernelAllocMemBlockKernelOpt opt;
+	SceKernelAllocMemBlockKernelOpt opt = {
+		.size = sizeof(opt),
+		.attr = 2,
+		.paddr = PWM_REG_BASE,
+	};
 	int ret;
 
-	(void)arglen;
-	(void)argp;
-	memset(&opt, 0, sizeof(opt));
-	opt.size = 0x58;
-	opt.attr = 2;
-	opt.paddr = PWM_REG_BASE;
 	ret = sceKernelAllocMemBlockForKernel("ScePwmReg", 0x20100806, 0x1000, &opt);
 	if (ret < 0)
-		return 2;
+		return ret;
 	s_pwm.uid = ret;
 	sceKernelGetMemBlockBase(ret, (void **)&s_pwm.registers);
 	PwmRestoreState();
 	sceKernelRegisterSysEventHandler("ScePwm", PwmSysEvent, NULL);
+	return 0;
+}
+
+int LowioPwmInit(SceSize arglen, const void *argp)
+{
+	(void)arglen;
+	(void)argp;
+	if (PwmInit() < 0)
+		return 2;
 	return 0;
 }
 

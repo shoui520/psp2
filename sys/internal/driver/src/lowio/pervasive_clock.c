@@ -535,6 +535,19 @@ int PervasiveMiscInit(void)
 }
 
 #if !LOWIO_KBL
+/* Store a Misc word; returns whether it was set before. */
+static inline __attribute__((always_inline)) int MiscReplace(
+	volatile uint32_t *reg, uint32_t value)
+{
+	uint32_t previous = *reg;
+	int set;
+
+	*reg = value;
+	set = previous != 0;
+	LowioDmb();
+	return set;
+}
+
 int ScePervasiveForDriver_6B2BE37E(unsigned port, uint32_t value)
 {
 	uint32_t intr;

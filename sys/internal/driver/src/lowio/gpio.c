@@ -30,20 +30,23 @@ _Static_assert(sizeof(GpioContext) == 0x4c, "GPIO context layout");
 static GpioContext s_gpio[2];
 
 /* The GPIO block and gate an interrupt code belongs to; -1 for other codes. */
-static inline int GpioIntrContext(int intrCode, GpioContext **ctx, unsigned *gate)
+static inline __attribute__((always_inline)) int GpioIntrContext(int intrCode,
+	GpioContext **ctx, unsigned *gate)
 {
 	if (intrCode > 0xf7) {
-		if (intrCode > 0xfc) {
+		if (intrCode <= 0xfc) {
+			*ctx = &s_gpio[0];
+			*gate = intrCode - 0xf8;
+		} else {
 			if (intrCode > 0xfe)
 				return -1;
 			*ctx = &s_gpio[1];
 			*gate = intrCode - 0xfd;
-		} else {
-			*ctx = &s_gpio[0];
-			*gate = intrCode - 0xf8;
 		}
 	} else {
-		if ((unsigned)(intrCode - 0x31) > 2)
+		if (intrCode < 0x31)
+			return -1;
+		if (intrCode > 0x33)
 			return -1;
 		*ctx = &s_gpio[1];
 		*gate = intrCode - 0x2f;
@@ -105,10 +108,10 @@ static int GpioSuspendSubIntr(int intrCode, unsigned port, uint32_t *previous)
 		return 0;
 	regs = ctx->base;
 	state = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
-	intrMask = regs->interruptMask;
 	mask = ctx->intrEnable[gate];
 	if (previous)
 		*previous = mask >> port & 1;
+	intrMask = regs->interruptMask;
 	mask &= ~(1U << port);
 	ctx->intrEnable[gate] = mask;
 	intrMask[gate] = (ctx->excludedPorts & intrMask[gate]) |

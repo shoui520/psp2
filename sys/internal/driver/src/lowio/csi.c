@@ -52,20 +52,17 @@ static int CifIntrHandler(int intrCode, void *arg)
 	CsiContext *ctx = arg;
 	volatile SceCifRegisters *cif = ctx->cifRegisters;
 	uint32_t status, frameInfo, mask;
+	int i;
 
 	status = cif->interruptStatus;
 	frameInfo = cif->frameInfo;
 	cif->interruptStatus = status;
 	if (status & SCE_CIF_INTR_FRAME) {
 		mask = ctx->subIntrMask;
-		if (mask & 1)
-			sceKernelCallSubIntrHandler(intrCode, 0, (void *)frameInfo);
-		if (mask & 2)
-			sceKernelCallSubIntrHandler(intrCode, 1, (void *)frameInfo);
-		if (mask & 4)
-			sceKernelCallSubIntrHandler(intrCode, 2, (void *)frameInfo);
-		if (mask & 8)
-			sceKernelCallSubIntrHandler(intrCode, 3, (void *)frameInfo);
+		for (i = 0; i < 4; i++) {
+			if (mask & (1U << i))
+				sceKernelCallSubIntrHandler(intrCode, i, (void *)frameInfo);
+		}
 	}
 	(void)cif->interruptStatus;
 	LowioDsb();

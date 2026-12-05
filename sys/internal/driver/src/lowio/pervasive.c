@@ -783,7 +783,10 @@ static inline __attribute__((always_inline)) uint32_t MiscReplaceLocked(
 	uint32_t intr, previous;
 
 	intr = PervasiveLock();
-	previous = MiscReplace(reg, value);
+	previous = *reg;
+	*reg = value;
+	previous = previous != 0;
+	LowioDmb();
 	PervasiveUnlock(intr);
 	return previous;
 }

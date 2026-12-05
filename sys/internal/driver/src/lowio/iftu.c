@@ -82,8 +82,8 @@ static inline void IftuLoadCsc2(volatile SceIftuRegisters *regs,
 	regs->cscParams2.matrix[8] = csc->ctm[2][2];
 }
 
-static inline void IftuLoadCsc1(volatile SceIftuRegisters *regs,
-	const SceIftuCscParams *csc)
+static inline __attribute__((always_inline)) void IftuLoadCsc1(
+	volatile SceIftuRegisters *regs, const SceIftuCscParams *csc)
 {
 	regs->cscParams1.add[0] = csc->post_add_0;
 	regs->cscParams1.add[1] = csc->post_add_1_2;
@@ -222,8 +222,11 @@ static int IftuSysEvent(int resume, int eventId, void *args, void *opt)
 			break;
 		for (plane = s_iftuPlanes; plane != converter; plane++) {
 			intr = sceKernelSpinlockLowLockCpuSuspendIntr(&plane->lock);
-			if (plane->state != IFTU_STATE_DISABLED)
-				IftuStop(plane);
+			if (plane->state == IFTU_STATE_DISABLED) {
+				sceKernelSpinlockLowUnlockCpuResumeIntr(&plane->lock, intr);
+				continue;
+			}
+			IftuStop(plane);
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&plane->lock, intr);
 		}
 		break;
