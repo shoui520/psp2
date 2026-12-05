@@ -1,12 +1,18 @@
 enable_language(CXX)
 # SceTwLoginDialogPlugin (vs0:sys/external/libcdlg_tw_login.suprx), built by Sony with SNC 3.57
 # in C++: the Twitter login common dialog plugin. Its paf imports take libpaf's link names.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml
+	vsh/cdlg/src/npeula_dialog/state_check.imports.yml)
 psp2_module(vs0_sys_external_libcdlg_tw_login KIND user COMPILER snc SOURCES
 	tw_login_dialog_plugin.cpp
+	tw_login_dialog_app.cpp
+	tw_login_page.cpp
 	tw_lx_util.cpp
+	tw_lx_node_list.cpp
+	tw_lx_variant.cpp
 	tw_lx_http.cpp
 	tw_lx_oauth.cpp
+	tw_lx_session.cpp
 	tw_dialog_common.cpp
 	../msg_dialog/msg_dialog_util.cpp
 	../../../../sys/sdk/target/src/hmac/sha1.c
@@ -29,6 +35,9 @@ target_link_options(vs0_sys_external_libcdlg_tw_login PRIVATE -Wl,--gc-sections)
 set_source_files_properties(
 	../../../../sys/sdk/target/src/hmac/sha1.c
 	../../../../sys/sdk/target/src/hmac/libhmac.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector")
+set_source_files_properties(
 	../../../../sys/sdk/target/src/sha1/libsha1.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")

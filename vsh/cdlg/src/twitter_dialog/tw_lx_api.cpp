@@ -3,7 +3,9 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include <float.h>
 #include <scetypes.h>
+#include <regmgr/regmgr.h>
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/list>
@@ -15,13 +17,46 @@
 #define LX_ERROR_ABORTED		((SceInt32)0xA0000704)
 #define LX_ERROR_TOO_LARGE		((SceInt32)0xA000070B)
 #define LX_ERROR_HTTP_BAD_STATUS	((SceInt32)0xA000070D)
+#define LX_ERROR_TWITTER_ABORTED	((SceInt32)0xA0000304)
 #define LX_ERROR_TWITTER_AUTH		((SceInt32)0xA0000305)
+#define LX_ERROR_TWITTER_NOT_AUTH	((SceInt32)0xA0000306)
 
-extern "C" {
-void _ZN3paf15HeapAllocBuffer8AllocateEjPNS_6memory13HeapAllocatorE(
-	paf::common::SharedPtr<LxPafBuffer> *outBuf, SceSize size,
-	paf::memory::HeapAllocator *allocator);
-SceInt32 sceHttpGetResponseContentLength(SceInt32 reqId, SceUInt64 *contentLength);
+using namespace paf;
+
+struct TwRegTokenEntry {
+	int keyId;
+	int regParamId;
+};
+
+static const TwRegTokenEntry s_twitterRegTokens[] = {
+	{ 1, 0x005F6737 },
+	{ 2, 0x0091F34F },
+	{ 0, 0 },
+};
+
+LxString LxReadTwitterRegToken(int keyId)
+{
+	LxString out;
+
+	for (int i = 0; s_twitterRegTokens[i].regParamId != 0; ++i) {
+		if (s_twitterRegTokens[i].keyId == keyId) {
+			char buf[64];
+
+			sce_paf_memset(buf, 0, sizeof(buf));
+			if (sceRegMgrSystemParamGetStr(s_twitterRegTokens[i].regParamId, buf,
+						       sizeof(buf)) >= 0) {
+				out.Assign(buf, sce_paf_strlen(buf));
+			}
+			break;
+		}
+	}
+	return out;
+}
+
+LxTweetOptions::LxTweetOptions()
+	: inReplyToStatusId((SceUInt64)-1), latitude((double)FLT_MAX), longitude((double)FLT_MAX),
+	  mediaPath()
+{
 }
 
 static const char *FindAsciiSubstr(const char *haystack, const char *needle)
@@ -40,25 +75,25 @@ static const char *FindAsciiSubstr(const char *haystack, const char *needle)
 }
 
 struct DownloadChunk {
-	paf::common::SharedPtr<LxPafBuffer> buffer;
+	common::SharedPtr<Buffer> buffer;
 	SceSize validBytes;
 };
 
-SceInt32 LxHttpDownloadChunked(LxHttpRequest &req, paf::memory::HeapAllocator *allocator,
-			       paf::common::SharedPtr<LxPafBuffer> &outBuf,
+SceInt32 LxHttpDownloadChunked(LxHttpRequest &req, memory::HeapAllocator *allocator,
+			       common::SharedPtr<Buffer> &outBuf,
 			       SceUInt64 maxBytes)
 {
 	static const SceSize CHUNK_SIZE = 0x8000;
-	paf::list<DownloadChunk> chunks;
+	list<DownloadChunk> chunks;
 	SceUInt64 totalBytes = 0;
 
 	for (;;) {
 		if (totalBytes + CHUNK_SIZE > maxBytes)
 			return LX_ERROR_TOO_LARGE;
 
-		paf::common::SharedPtr<LxPafBuffer> chunkBuf;
+		common::SharedPtr<Buffer> chunkBuf(
+			HeapAllocBuffer::Allocate(CHUNK_SIZE, allocator));
 
-		_ZN3paf15HeapAllocBuffer8AllocateEjPNS_6memory13HeapAllocatorE(&chunkBuf, CHUNK_SIZE, allocator);
 		if (chunkBuf.get() == NULL)
 			return LX_ERROR_NO_MEM;
 
@@ -87,15 +122,15 @@ SceInt32 LxHttpDownloadChunked(LxHttpRequest &req, paf::memory::HeapAllocator *a
 			break;
 	}
 
-	paf::common::SharedPtr<LxPafBuffer> combined;
+	common::SharedPtr<Buffer> combined(
+		HeapAllocBuffer::Allocate((SceSize)totalBytes, allocator));
 
-	_ZN3paf15HeapAllocBuffer8AllocateEjPNS_6memory13HeapAllocatorE(&combined, (SceSize)totalBytes, allocator);
 	if (combined.get() == NULL)
 		return LX_ERROR_NO_MEM;
 
 	uint8_t *writePtr = (uint8_t *)combined->GetAddr();
 
-	for (paf::list<DownloadChunk>::iterator it = chunks.begin(); it != chunks.end(); ++it) {
+	for (list<DownloadChunk>::iterator it = chunks.begin(); it != chunks.end(); ++it) {
 		if (it->validBytes > 0) {
 			sce_paf_memcpy(writePtr, it->buffer->GetAddr(), it->validBytes);
 			writePtr += it->validBytes;
@@ -105,21 +140,21 @@ SceInt32 LxHttpDownloadChunked(LxHttpRequest &req, paf::memory::HeapAllocator *a
 	return 0;
 }
 
-SceInt32 LxHttpDownloadBody(LxHttpRequest &req, paf::memory::HeapAllocator *allocator,
-			    paf::common::SharedPtr<LxPafBuffer> &outBuf,
+SceInt32 LxHttpDownloadBody(LxHttpRequest &req, memory::HeapAllocator *allocator,
+			    common::SharedPtr<Buffer> &outBuf,
 			    SceUInt64 maxBytes)
 {
 	SceUInt64 contentLength = 0;
-	SceInt32 ret = sceHttpGetResponseContentLength(req.m_reqId, &contentLength);
+	SceInt32 ret = req.GetResponseContentLength(&contentLength);
 
 	if (ret < 0)
 		return LxHttpDownloadChunked(req, allocator, outBuf, maxBytes);
 	if (contentLength > maxBytes)
 		return LX_ERROR_TOO_LARGE;
 
-	paf::common::SharedPtr<LxPafBuffer> bodyBuf;
+	common::SharedPtr<Buffer> bodyBuf(
+		HeapAllocBuffer::Allocate((SceSize)contentLength, allocator));
 
-	_ZN3paf15HeapAllocBuffer8AllocateEjPNS_6memory13HeapAllocatorE(&bodyBuf, (SceSize)contentLength, allocator);
 	if (bodyBuf.get() == NULL)
 		return LX_ERROR_NO_MEM;
 
@@ -143,8 +178,8 @@ SceInt32 LxHttpDownloadBody(LxHttpRequest &req, paf::memory::HeapAllocator *allo
 	return 0;
 }
 
-SceInt32 LxHttpDownloadUrl(const char *url, paf::memory::HeapAllocator *allocator,
-			   paf::common::SharedPtr<LxPafBuffer> &outBuf,
+SceInt32 LxHttpDownloadUrl(const char *url, memory::HeapAllocator *allocator,
+			   common::SharedPtr<Buffer> &outBuf,
 			   LxAbortCondition *abortCond, SceUInt64 maxBytes)
 {
 	LxRefPtr<LxHttpTemplate> tmpl = LxHttpGetDefaultTemplate();
@@ -171,93 +206,125 @@ SceInt32 LxHttpDownloadUrl(const char *url, paf::memory::HeapAllocator *allocato
 
 /* LxTwitterApiClient */
 LxTwitterApiClient::LxTwitterApiClient(const LxOAuthConfig &config)
-	: m_signer(), m_request(config.tmpl), m_abortCond(config.abortCond)
+	: m_reserved(0), m_signer(), m_request(config.tmpl), m_abortCond(config.abortCond),
+	  m_arrayCallback(NULL)
 {
-	LxString token;
-	LxString tokenSecret;
-	LxRegistry reg;
+	LxString token = LxReadTwitterRegToken(1);
+	LxString tokenSecret = LxReadTwitterRegToken(2);
 
-	reg.Init();
-	reg.Term();
 	m_signer.Init(config.consumerKey.CStr(), config.consumerSecret.CStr(),
 		      token.CStr(), tokenSecret.CStr());
 }
 
-LxTwitterApiClient::~LxTwitterApiClient()
-{
-}
-
 SceInt32 LxTwitterApiClient::CallEndpoint(LxVariant &outJson, const char *endpoint,
-					  paf::map<LxString, LxString> &params,
-					  const char *method,
-					  LxJsonArrayCallback *arrayCb,
+					  map<LxString, LxString> &params,
+					  const char *method, const char *baseUrl,
 					  LxMultipartForm &multipart)
 {
-	(void)arrayCb;
-	LxString url("https://api.twitter.com/1.1/");
+	outJson.SetType(LxVariant::TYPE_NULL);
 
-	url.Append(endpoint, sce_paf_strlen(endpoint));
-	url.Append(".json", 5);
+	SceInt32 sendRet = 0;
 
-	SceInt32 ret = 0;
+	for (int retries = 1; retries >= 0; --retries) {
+		if (m_abortCond != NULL && m_abortCond->IsReady() != 0)
+			return LX_ERROR_TWITTER_ABORTED;
 
-	if (multipart.m_parts.size() != 0) {
-		SceUInt64 contentLen = 0;
+		LxString url((baseUrl != NULL) ? baseUrl : "https://api.twitter.com/1.1/");
 
-		ret = multipart.ComputeContentLength(&contentLen);
-		if (ret < 0)
-			return ret;
+		url.Append(endpoint, sce_paf_strlen(endpoint));
+		url.Append(".json", 5);
 
-		paf::map<LxString, LxString> oauthOnly;
-		LxString authHeader = m_signer.BuildAuthHeader(method, url.CStr(), oauthOnly);
-
-		ret = m_request.Open(url.CStr(), method, contentLen, m_abortCond);
-		if (ret < 0)
-			return ret;
-		m_request.AddHeader("Authorization", authHeader.CStr());
-		ret = multipart.SetContentTypeHeader(m_request);
-		if (ret < 0)
-			return ret;
-		ret = multipart.SendAll(m_request);
-		if (ret < 0)
-			return ret;
-	} else {
-		ret = m_signer.SendSignedRequest(m_request, method, url.CStr(), params,
-						 m_abortCond);
-		if (ret < 0)
-			return ret;
+		if (multipart.m_parts.size() != 0) {
+			sendRet = m_signer.SendSignedMultipartRequest(m_request, url.CStr(),
+								      multipart, m_abortCond);
+		} else {
+			sendRet = m_signer.SendSignedRequest(m_request, method, url.CStr(), params,
+							     m_abortCond);
+		}
+		if (sendRet >= 0 || ((SceUInt32)sendRet & 0xF0000000U) == 0xA0000000U)
+			break;
 	}
 
+	if (sendRet != (SceInt32)0x80431069 && sendRet < 0)
+		return sendRet;
+
 	SceInt32 statusCode = 0;
+	SceInt32 ret = m_request.GetStatusCode(&statusCode);
 
-	ret = m_request.GetStatusCode(&statusCode);
 	if (ret < 0)
 		return ret;
 
-	LxString body;
+	LxString contentType;
 
-	ret = m_signer.ReadResponseBody(m_request, body);
+	ret = m_request.GetResponseContentType(contentType);
 	if (ret < 0)
 		return ret;
 
-	if (!body.Empty())
-		LxJsonParseString(body.CStr(), body.Length(), outJson);
+	SceInt32 parseRet = 0;
 
-	LxVariant &statusMember = LxVariantEnsureMember(outJson, LxString("__http_status_code"));
+	if (sce_paf_strcmp(contentType.CStr(), "application/json") == 0) {
+		parseRet = LxJsonParseHttp(outJson, m_request, m_arrayCallback);
+	} else {
+		SceUInt64 contentLen = (SceUInt64)-1;
 
-	statusMember.SetType(LxVariant::TYPE_INT64);
-	statusMember.m_value.intVal = statusCode;
+		if (sce_paf_strcmp(contentType.CStr(), "text/html") == 0 &&
+		    m_request.GetResponseContentLength(&contentLen) >= 0 && contentLen <= 0x800) {
+			LxBuffer htmlBuf;
 
-	if (statusCode == 401)
-		return LX_ERROR_TWITTER_AUTH;
-	if (statusCode < 200 || statusCode >= 300)
+			htmlBuf.Resize((SceSize)contentLen);
+			parseRet = m_request.ReadAll(htmlBuf.begin, htmlBuf.Capacity(), NULL);
+			if (parseRet < 0)
+				return parseRet;
+			outJson.SetType(LxVariant::TYPE_MAP);
+			LxString errStr((const char *)htmlBuf.begin, htmlBuf.Capacity());
+
+			(*outJson.m_value.mapVal)[LxString("error")].SetString(errStr);
+		} else {
+			parseRet = m_request.DrainResponse();
+			if (parseRet < 0)
+				return parseRet;
+		}
+	}
+
+	if (statusCode < 200 || statusCode >= 300) {
+		if (outJson.m_type == LxVariant::TYPE_NULL)
+			outJson.SetType(LxVariant::TYPE_MAP);
+		if (outJson.m_type == LxVariant::TYPE_MAP && outJson.m_value.mapVal != NULL) {
+			(*outJson.m_value.mapVal)[LxString("__http_status_code")].SetInt(
+				statusCode);
+		}
+
+		const LxVariant &errVar = LxVariantGetMember(outJson, LxString("error"));
+		const LxString &errStr = (errVar.m_type == LxVariant::TYPE_STRING &&
+					  errVar.m_value.strVal != NULL)
+						 ? *errVar.m_value.strVal
+						 : g_lxEmptyStringObj;
+
+		if (!errStr.Empty()) {
+			if (sce_paf_strcmp(errStr.CStr(), "Could not authenticate with OAuth.") == 0)
+				return LX_ERROR_TWITTER_AUTH;
+			if (sce_paf_strcmp(errStr.CStr(), "Not authorized") == 0)
+				return LX_ERROR_TWITTER_NOT_AUTH;
+		} else {
+			SceInt32 code = 0;
+			LxString detail;
+
+			if (ExtractErrorDetail(outJson, &code, detail)) {
+				if (code == 89)
+					return LX_ERROR_TWITTER_AUTH;
+				if (code == 32)
+					return LX_ERROR_TWITTER_NOT_AUTH;
+			}
+		}
 		return LX_ERROR_HTTP_STATUS;
-	return 0;
+	}
+
+	return (parseRet >= 0) ? 0 : parseRet;
 }
 
 SceInt32 LxTwitterApiClient::GetConfiguration(LxVariant &outJson)
 {
-	paf::map<LxString, LxString> params;
+	map<LxString, LxString> params;
 	LxMultipartForm emptyForm;
 
 	return CallEndpoint(outJson, "help/configuration", params, "GET", NULL, emptyForm);
@@ -265,7 +332,7 @@ SceInt32 LxTwitterApiClient::GetConfiguration(LxVariant &outJson)
 
 SceInt32 LxTwitterApiClient::VerifyCredentials(LxVariant &outJson)
 {
-	paf::map<LxString, LxString> params;
+	map<LxString, LxString> params;
 	LxMultipartForm emptyForm;
 
 	return CallEndpoint(outJson, "account/verify_credentials", params, "GET", NULL, emptyForm);
@@ -274,20 +341,21 @@ SceInt32 LxTwitterApiClient::VerifyCredentials(LxVariant &outJson)
 SceInt32 LxTwitterApiClient::PostTweet(LxVariant &outJson, const char *statusText,
 				       const LxTweetOptions &options)
 {
-	paf::map<LxString, LxString> params;
+	map<LxString, LxString> params;
 	LxMultipartForm multipart;
+	bool hasLoc = (options.latitude != (double)FLT_MAX && options.longitude != (double)FLT_MAX);
 
 	if (!options.mediaPath.Empty()) {
 		multipart.AddTextField(LxString("status"), LxString(statusText));
-		if (options.inReplyToStatusId != 0) {
+		if (options.inReplyToStatusId != (SceUInt64)-1) {
 			multipart.AddTextField(LxString("in_reply_to_status_id"),
 					       LxUInt64ToString(options.inReplyToStatusId));
 		}
-		if (options.hasLocation) {
+		if (hasLoc) {
 			multipart.AddTextField(LxString("lat"),
-					       LxFormatString("%f", options.latitude));
+					       LxFloatToString((float)options.latitude));
 			multipart.AddTextField(LxString("long"),
-					       LxFormatString("%f", options.longitude));
+					       LxFloatToString((float)options.longitude));
 		}
 		const char *dot = sce_paf_strrchr(options.mediaPath.CStr(), '.');
 		const char *mime = (dot != NULL) ? LxGetMimeTypeForExtension(dot + 1) : NULL;
@@ -299,12 +367,12 @@ SceInt32 LxTwitterApiClient::PostTweet(LxVariant &outJson, const char *statusTex
 	}
 
 	params[LxString("status")] = LxString(statusText);
-	if (options.inReplyToStatusId != 0)
+	if (options.inReplyToStatusId != (SceUInt64)-1)
 		params[LxString("in_reply_to_status_id")] =
 			LxUInt64ToString(options.inReplyToStatusId);
-	if (options.hasLocation) {
-		params[LxString("lat")] = LxFormatString("%f", options.latitude);
-		params[LxString("long")] = LxFormatString("%f", options.longitude);
+	if (hasLoc) {
+		params[LxString("lat")] = LxFloatToString((float)options.latitude);
+		params[LxString("long")] = LxFloatToString((float)options.longitude);
 	}
 	return CallEndpoint(outJson, "statuses/update", params, "POST", NULL, multipart);
 }
@@ -318,11 +386,15 @@ bool LxTwitterApiClient::ExtractErrorDetail(const LxVariant &json, SceInt32 *out
 	    errors.m_value.listVal->size() != 0) {
 		const LxVariant &first = errors.m_value.listVal->front();
 		const LxVariant &msg = LxVariantGetMember(first, LxString("message"));
+		const LxVariant &code = LxVariantGetMember(first, LxString("code"));
 
 		if (msg.m_type == LxVariant::TYPE_STRING && msg.m_value.strVal != NULL) {
 			outMessage = *msg.m_value.strVal;
-			if (outCode != NULL)
-				*outCode = 0;
+			if (outCode != NULL) {
+				*outCode = (code.m_type == LxVariant::TYPE_INT64)
+						   ? (SceInt32)code.m_value.intVal
+						   : 0;
+			}
 			return true;
 		}
 	}

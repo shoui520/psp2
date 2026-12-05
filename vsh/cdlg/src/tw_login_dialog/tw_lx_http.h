@@ -26,6 +26,7 @@ public:
 	virtual ~LxHttpConnectionPool() {}
 	virtual int Acquire(LxRefPtr<LxHttpConnection> &outConn, SceInt32 tmplId, const char *url);
 	virtual void ReleaseConnection(LxRefPtr<LxHttpConnection> &conn) {}
+	virtual void CloseAll() {}
 };
 
 /* Parameters for creating LxHttpTemplate */
@@ -66,9 +67,12 @@ public:
 		 LxAbortCondition *abortCond);
 	int AddHeader(const char *name, const char *value);
 	int GetStatusCode(int *statusCode);
+	int GetResponseContentLength(uint64_t *contentLength);
+	int GetResponseContentType(LxString &mimeOut);
 	int Send(const void *postData, SceSize size);
 	int Read(void *buf, SceSize size, SceSize *bytesRead);
-	int Abort();
+	int ReadAll(void *buf, SceSize size, SceSize *bytesRead);
+	int DrainResponse();
 
 	static int OnRedirect(SceInt32 reqId, SceInt32 statusCode, SceInt32 *method,
 			      const char *location, void *userArg);

@@ -14,7 +14,6 @@
 /* OAuth session configuration */
 struct LxOAuthConfig {
 	LxOAuthConfig(LxAbortCondition *abortCond, int flags);
-	~LxOAuthConfig();
 
 	LxRefPtr<LxHttpTemplate> tmpl;
 	LxAbortCondition *abortCond;
@@ -23,11 +22,15 @@ struct LxOAuthConfig {
 	int flags;
 };
 
+class LxMultipartForm;
+
 /* OAuth 1.0a signer and HTTP request helper */
 class LxOAuthSigner {
 public:
-	LxOAuthSigner();
-	~LxOAuthSigner();
+	LxOAuthSigner()
+		: m_consumerKey(), m_consumerSecret(), m_token(), m_tokenSecret(), m_oauthParams()
+	{
+	}
 
 	void Init(const char *consumerKey, const char *consumerSecret, const char *token,
 		  const char *tokenSecret);
@@ -39,6 +42,9 @@ public:
 	int SendSignedRequest(LxHttpRequest &request, const char *method, const char *url,
 			      paf::map<LxString, LxString> &params,
 			      LxAbortCondition *abortCond);
+	int SendSignedMultipartRequest(LxHttpRequest &request, const char *url,
+				       LxMultipartForm &multipart,
+				       LxAbortCondition *abortCond);
 	int ReadResponseBody(LxHttpRequest &request, LxString &bodyOut);
 	void ParseQueryString(const LxString &query, paf::map<LxString, LxString> &outMap);
 	int RequestXAuthToken(LxHttpRequest &request, const char *url, const char *username,
@@ -56,7 +62,6 @@ class LxTwitterOAuthClient {
 public:
 	LxTwitterOAuthClient(const LxOAuthConfig &config, const char *token,
 			     const char *tokenSecret);
-	~LxTwitterOAuthClient();
 
 	int Login(LxString &tokenOut, LxString &secretOut, const char *username,
 		  const char *password);
@@ -68,15 +73,18 @@ public:
 	int m_flags;
 };
 
-/* High-level login session used by TwLoginDialogApp */
+/* High-level login session used by TwLoginDialogApp / TwitterSession */
 class LxLoginSession {
 public:
-	static void InitHeap();
-	static void TermHeap();
-	static void Init(paf::Plugin *plugin);
-	static void Term();
-	static int Login(void *jobItem, const char *username, const char *password,
-			 LxString &errorDetailOut);
+	LxLoginSession();
+	~LxLoginSession();
+
+	void InitHeap();
+	void TermHeap();
+	void Init(paf::Plugin *plugin);
+	void Term();
+	int Login(void *jobItem, const char *username, const char *password,
+		  LxString &errorDetailOut);
 };
 
 #endif /* TW_LX_OAUTH_H */

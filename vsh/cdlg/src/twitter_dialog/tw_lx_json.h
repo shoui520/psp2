@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include "../tw_login_dialog/tw_lx.h"
+#include "../tw_login_dialog/tw_lx_http.h"
 
 /* Optional streaming callback invoked when an array element is parsed */
 class LxJsonArrayCallback {
@@ -42,6 +43,9 @@ LxVariant &LxVariantEnsureMember(LxVariant &obj, const LxString &key);
 
 /* JSON parsing entry points */
 bool LxJsonParseValue(LxVariant &outValue, LxJsonStream &stream);
-bool LxJsonParseString(const char *jsonText, SceSize jsonLen, LxVariant &outValue);
+SceInt32 LxJsonParseStream(LxVariant &outValue, LxJsonReadCharFn readChar, void *ctx,
+			   LxJsonArrayCallback *arrayCb);
+SceInt32 LxJsonParseHttp(LxVariant &outValue, LxHttpRequest &request,
+			 LxJsonArrayCallback *arrayCb);
 
 #endif /* TWITTER_DIALOG_TW_LX_JSON_H */

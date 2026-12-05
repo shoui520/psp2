@@ -176,7 +176,7 @@ bool LxHttpRequest::CanReuseConnection()
 		return true;
 	if (m_method != SCE_HTTP_METHOD_GET && m_method != SCE_HTTP_METHOD_HEAD)
 		return false;
-	if (m_abortWatcher != NULL && m_abortWatcher->m_condition->IsAborted() != 0)
+	if (m_abortWatcher != NULL && m_abortWatcher->m_condition->IsReady() != 0)
 		return false;
 	SceInt32 err = 0;
 
@@ -215,7 +215,7 @@ static void OnRequestAbort(void *userData)
 {
 	LxHttpRequest *req = (LxHttpRequest *)userData;
 
-	req->Abort();
+	sceHttpAbortRequest(req->m_reqId);
 }
 
 int LxHttpRequest::Open(const char *url, const char *method, uint64_t contentLength,
@@ -267,9 +267,60 @@ int LxHttpRequest::GetStatusCode(int *statusCode)
 	return sceHttpGetStatusCode(m_reqId, statusCode);
 }
 
+int LxHttpRequest::GetResponseContentLength(uint64_t *contentLength)
+{
+	return sceHttpGetResponseContentLength(m_reqId, contentLength);
+}
+
+int LxHttpRequest::GetResponseContentType(LxString &mimeOut)
+{
+	mimeOut.Assign(NULL, 0);
+
+	char *header = NULL;
+	SceSize headerSize = 0;
+	int ret = sceHttpGetAllResponseHeaders(m_reqId, &header, &headerSize);
+
+	if (ret < 0)
+		return ret;
+
+	const char *fieldValue = NULL;
+	SceSize valueLen = 0;
+
+	ret = sceHttpParseResponseHeader(header, headerSize, "Content-Type", &fieldValue,
+					 &valueLen);
+	if (ret < 0)
+		return ret;
+
+	LxString mime(fieldValue, valueLen);
+	const char *delim = "; ";
+	const char *str = mime.CStr();
+
+	for (SceSize i = 0; i < mime.Length(); ++i) {
+		if (str[i] == delim[0] || str[i] == delim[1]) {
+			mime.Erase(i, (SceSize)-1);
+			break;
+		}
+	}
+
+	bool hasSlash = false;
+
+	str = mime.CStr();
+	for (SceSize i = 0; i < mime.Length(); ++i) {
+		if (str[i] == '/') {
+			hasSlash = true;
+			break;
+		}
+	}
+	if (!hasSlash)
+		return (SceInt32)0xA0000709;
+
+	mimeOut = mime;
+	return 0;
+}
+
 int LxHttpRequest::Send(const void *postData, SceSize size)
 {
-	if (m_abortWatcher != NULL && m_abortWatcher->m_condition->IsAborted() != 0)
+	if (m_abortWatcher != NULL && m_abortWatcher->m_condition->IsReady() != 0)
 		return LX_ERROR_HTTP_ABORTED;
 	m_sent = 1;
 	return sceHttpSendRequest(m_reqId, postData, size);
@@ -277,7 +328,7 @@ int LxHttpRequest::Send(const void *postData, SceSize size)
 
 int LxHttpRequest::Read(void *buf, SceSize size, SceSize *bytesRead)
 {
-	if (m_abortWatcher != NULL && m_abortWatcher->m_condition->IsAborted() != 0)
+	if (m_abortWatcher != NULL && m_abortWatcher->m_condition->IsReady() != 0)
 		return LX_ERROR_HTTP_ABORTED;
 	int ret = sceHttpReadData(m_reqId, buf, size);
 
@@ -289,9 +340,44 @@ int LxHttpRequest::Read(void *buf, SceSize size, SceSize *bytesRead)
 	return ret;
 }
 
-int LxHttpRequest::Abort()
+int LxHttpRequest::ReadAll(void *buf, SceSize size, SceSize *bytesRead)
 {
-	return sceHttpAbortRequest(m_reqId);
+	SceSize total = 0;
+	int ret = 0;
+
+	while (total < size) {
+		SceSize chunk = 0;
+
+		if (m_abortWatcher != NULL && m_abortWatcher->m_condition->IsReady() != 0)
+			return (SceInt32)0xA0000704;
+		ret = sceHttpReadData(m_reqId, (uint8_t *)buf + total, size - total);
+		if (ret < 0)
+			return ret;
+		chunk = (SceSize)ret;
+		ret = 0;
+		if (chunk == 0)
+			break;
+		total += chunk;
+	}
+	if (bytesRead != NULL)
+		*bytesRead = total;
+	return ret;
+}
+
+static uint8_t s_httpDrainBuf[256];
+
+int LxHttpRequest::DrainResponse()
+{
+	for (;;) {
+		if (m_abortWatcher != NULL && m_abortWatcher->m_condition->IsReady() != 0)
+			return (SceInt32)0xA0000704;
+		int ret = sceHttpReadData(m_reqId, s_httpDrainBuf, sizeof(s_httpDrainBuf));
+
+		if (ret < 0)
+			return ret;
+		if (ret == 0)
+			return 0;
+	}
 }
 
 int LxHttpRequest::OnRedirect(SceInt32 reqId, SceInt32 statusCode, SceInt32 *method,

@@ -8,21 +8,19 @@
 #include <std/string.h>
 #include "tw_lx_json.h"
 
-static const LxVariant s_nullVariant;
-
 const LxVariant &LxVariantGetMember(const LxVariant &obj, const LxString &key)
 {
 	if (obj.m_type != LxVariant::TYPE_MAP || obj.m_value.mapVal == NULL)
-		return s_nullVariant;
+		return g_lxEmptyVariantObj;
 	paf::map<LxString, LxVariant> *mapObj = obj.m_value.mapVal;
 	paf::map<LxString, LxVariant>::iterator it = mapObj->find(key);
 
 	if (it == mapObj->end())
-		return s_nullVariant;
+		return g_lxEmptyVariantObj;
 	return it->second;
 }
 
-LxVariant &LxVariantEnsureMember(LxVariant &obj, const LxString &key)
+__attribute__((noinline)) LxVariant &LxVariantEnsureMember(LxVariant &obj, const LxString &key)
 {
 	obj.SetType(LxVariant::TYPE_MAP);
 	return (*obj.m_value.mapVal)[key];
@@ -271,6 +269,25 @@ static void PopKeyScope(LxJsonStream &stream)
 		stream.currentKey = stream.keyStack[stream.depth];
 }
 
+static inline void AppendEmptyVariant(paf::list<LxVariant> *listObj)
+{
+	if (listObj->head == NULL)
+		return;
+	paf::_list_node<LxVariant> *node =
+		(paf::_list_node<LxVariant> *)LxMalloc(sizeof(paf::_list_node<LxVariant>));
+
+	if (node == NULL)
+		return;
+	node->value.m_type = LxVariant::TYPE_NULL;
+	node->value.m_padding = 0;
+	node->value.m_value.uintVal = 0;
+	node->prev = listObj->head->prev;
+	node->next = listObj->head;
+	listObj->head->prev->next = node;
+	listObj->head->prev = node;
+	listObj->count++;
+}
+
 static bool ParseArray(LxVariant &outValue, LxJsonStream &stream)
 {
 	PushKeyScope(stream);
@@ -286,7 +303,7 @@ static bool ParseArray(LxVariant &outValue, LxJsonStream &stream)
 	StreamPushBack(stream);
 
 	for (;;) {
-		listObj->push_back(LxVariant());
+		AppendEmptyVariant(listObj);
 		LxVariant &elem = listObj->back();
 
 		if (!LxJsonParseValue(elem, stream)) {
@@ -423,44 +440,72 @@ bool LxJsonParseValue(LxVariant &outValue, LxJsonStream &stream)
 	return false;
 }
 
-struct JsonStringReaderCtx {
-	const char *data;
-	SceSize len;
-	SceSize pos;
-};
-
-static SceInt32 ReadCharFromString(int *outCh, void *ctx)
+SceInt32 LxJsonParseStream(LxVariant &outValue, LxJsonReadCharFn readChar, void *ctx,
+			   LxJsonArrayCallback *arrayCb)
 {
-	JsonStringReaderCtx *reader = (JsonStringReaderCtx *)ctx;
-
-	if (reader->pos >= reader->len) {
-		*outCh = -1;
-		return 0;
-	}
-	*outCh = (unsigned char)reader->data[reader->pos++];
-	return 0;
-}
-
-bool LxJsonParseString(const char *jsonText, SceSize jsonLen, LxVariant &outValue)
-{
-	JsonStringReaderCtx reader;
-
-	reader.data = jsonText;
-	reader.len = jsonLen;
-	reader.pos = 0;
-
 	LxJsonStream stream;
 
 	sce_paf_memset(&stream, 0, sizeof(stream));
-	stream.readChar = ReadCharFromString;
-	stream.ctx = &reader;
+	stream.readChar = readChar;
+	stream.ctx = ctx;
+	stream.arrayCallback = arrayCb;
 	stream.currentChar = -1;
 	stream.numberBuf.Resize(64);
 	stream.stringBuf.Resize(256);
 
 	bool ok = LxJsonParseValue(outValue, stream);
+	SceInt32 err = stream.lastError;
 
 	stream.numberBuf.Resize(0);
 	stream.stringBuf.Resize(0);
-	return ok;
+	if (err < 0)
+		return err;
+	return ok ? 0 : (SceInt32)0xA0000709;
+}
+
+struct JsonHttpReaderCtx {
+	LxHttpRequest *request;
+	LxBuffer buf;
+	uint8_t *data;
+	SceSize valid;
+	SceSize pos;
+};
+
+static SceInt32 ReadCharFromHttp(int *outCh, void *ctx)
+{
+	JsonHttpReaderCtx *reader = (JsonHttpReaderCtx *)ctx;
+
+	if (reader->pos == reader->valid) {
+		SceSize bytesRead = 0;
+		SceInt32 ret = reader->request->Read(reader->buf.begin, reader->buf.Capacity(),
+						     &bytesRead);
+
+		if (ret < 0)
+			return ret;
+		if (bytesRead == 0) {
+			*outCh = -1;
+			return 0;
+		}
+		reader->valid = bytesRead;
+		reader->pos = 0;
+	}
+	*outCh = reader->data[reader->pos++];
+	return 0;
+}
+
+SceInt32 LxJsonParseHttp(LxVariant &outValue, LxHttpRequest &request,
+			 LxJsonArrayCallback *arrayCb)
+{
+	JsonHttpReaderCtx reader;
+
+	reader.request = &request;
+	reader.buf.Resize(0x200);
+	reader.data = reader.buf.begin;
+	reader.valid = 0;
+	reader.pos = 0;
+
+	SceInt32 ret = LxJsonParseStream(outValue, ReadCharFromHttp, &reader, arrayCb);
+
+	reader.buf.Resize(0);
+	return ret;
 }

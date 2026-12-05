@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
+#include <appmgr.h>
 #include <regmgr/regmgr.h>
 #include <rtc.h>
 #include <std/string.h>
@@ -22,22 +23,22 @@ extern "C" {
 paf::memory::HeapAllocator *GetGlobalHeapAllocator();
 SceUInt64 sceKernelGetProcessTimeWide(void);
 SceUInt64 sceRtcGetAccumulativeTime(void);
+int _sceAppMgrGetAppState(SceAppMgrAppState *appState, SceSize len, uint32_t version);
+int sceAppMgrReceiveSystemEvent(SceAppMgrSystemEvent *systemEvent);
 }
 
 using namespace paf;
 
 /* Global state */
-static memory::HeapAllocator *s_lxHeap = NULL;
-static LxNodeList *s_lxTaskRoot = NULL;
-static LxNodeList *s_lxRootParent = NULL;
+memory::HeapAllocator *g_lxHeap = NULL;
 static LxRegistry *s_lxRegistry = NULL;
 static Plugin *s_lxPlugin = NULL;
 static void *s_lxSystemInterface = NULL;
 static uint64_t s_rtcBaseTime = 0;
 static uint64_t s_rtcBaseAccum = 0;
 
-static char s_lxEmptyStr[1] = { '\0' };
-static wchar_t s_lxEmptyWStr[1] = { L'\0' };
+char g_lxEmptyStr[1] = { '\0' };
+wchar_t g_lxEmptyWStr[1] = { L'\0' };
 static thread::Mutex s_fileBlockResumeMutex("SceLxFileBlockResumeOpen", 0);
 
 /* Registry parameter mapping */
@@ -59,62 +60,17 @@ static const char s_base64Chars[] =
 /* Heap allocator */
 memory::HeapAllocator *LxGetHeapAllocator()
 {
-	return s_lxHeap;
+	return g_lxHeap;
 }
 
 void LxInitHeapAllocator()
 {
-	s_lxHeap = GetGlobalHeapAllocator();
+	g_lxHeap = GetGlobalHeapAllocator();
 }
 
 void LxTermHeapAllocator()
 {
-	s_lxHeap = NULL;
-}
-
-void *LxMalloc(SceSize size)
-{
-	if (s_lxHeap == NULL)
-		return NULL;
-	return s_lxHeap->sce_paf_malloc(size);
-}
-
-void *LxRealloc(void *ptr, SceSize size)
-{
-	if (s_lxHeap == NULL)
-		return NULL;
-	return s_lxHeap->sce_paf_realloc(ptr, size);
-}
-
-void LxFree(void *ptr)
-{
-	if (s_lxHeap != NULL && ptr != NULL)
-		s_lxHeap->sce_paf_free(ptr);
-}
-
-/* LxRefCounted */
-void LxRefCounted::AddRef()
-{
-	unsigned int val;
-
-	__builtin_dmb();
-	do {
-		val = __builtin_ldrex(&m_refCount);
-	} while (__builtin_strex(val + 1, &m_refCount) != 0);
-	__builtin_dmb();
-}
-
-void LxRefCounted::Release()
-{
-	unsigned int val;
-
-	__builtin_dmb();
-	do {
-		val = __builtin_ldrex(&m_refCount);
-	} while (__builtin_strex(val - 1, &m_refCount) != 0);
-	__builtin_dmb();
-	if (val == 1)
-		delete this;
+	g_lxHeap = NULL;
 }
 
 /* LxBuffer */
@@ -165,44 +121,46 @@ bool LxBuffer::Grow(SceSize len)
 
 /* LxString */
 LxString::LxString()
-	: m_data(s_lxEmptyStr), m_length(0), m_reserved(0)
+	: m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
 {
-}
-
-LxString::LxString(const char *str)
-	: m_data(s_lxEmptyStr), m_length(0), m_reserved(0)
-{
-	if (str != NULL)
-		Assign(str, sce_paf_strlen(str));
-}
-
-LxString::LxString(const char *str, SceSize len)
-	: m_data(s_lxEmptyStr), m_length(0), m_reserved(0)
-{
-	Assign(str, len);
-}
-
-LxString::LxString(const LxString &other)
-	: m_data(s_lxEmptyStr), m_length(0), m_reserved(0)
-{
-	Assign(other.m_data, other.m_length);
 }
 
 LxString::~LxString()
 {
-	if (m_data != s_lxEmptyStr)
+	if (m_data != g_lxEmptyStr)
 		LxFree(m_data);
-	m_data = NULL;
-	m_length = 0;
+	m_data = (char *)-1;
+	m_length = (SceSize)-1;
+}
+
+LxString &LxString::operator=(const LxString &other)
+{
+	if (this != &other) {
+		if (m_data != g_lxEmptyStr)
+			LxFree(m_data);
+		if (other.m_length != 0) {
+			char *buf = (char *)LxMalloc(other.m_length + 1);
+
+			if (buf != NULL) {
+				m_data = buf;
+				m_length = other.m_length;
+				sce_paf_memcpy(buf, other.m_data, other.m_length + 1);
+				return *this;
+			}
+		}
+		m_data = g_lxEmptyStr;
+		m_length = 0;
+	}
+	return *this;
 }
 
 LxString &LxString::Assign(const char *str, SceSize len)
 {
 	if (m_data == str)
 		return *this;
-	if (m_data != s_lxEmptyStr)
+	if (m_data != g_lxEmptyStr)
 		LxFree(m_data);
-	if (str != NULL && len > 0) {
+	if (str != NULL && len > 0 && *str != '\0') {
 		char *buf = (char *)LxMalloc(len + 1);
 
 		if (buf != NULL) {
@@ -213,24 +171,29 @@ LxString &LxString::Assign(const char *str, SceSize len)
 			return *this;
 		}
 	}
-	m_data = s_lxEmptyStr;
+	m_data = g_lxEmptyStr;
 	m_length = 0;
 	return *this;
 }
 
-LxString &LxString::Append(const char *str, SceSize len)
+LxString &LxString::Erase(SceSize pos, SceSize count)
 {
-	if (str == NULL || len == 0)
-		return *this;
-	SceSize newLen = m_length + len;
+	if (pos > m_length)
+		pos = m_length;
+	if (count > m_length - pos)
+		count = m_length - pos;
+	SceSize newLen = m_length - count;
 	char *buf = (char *)LxMalloc(newLen + 1);
 
 	if (buf != NULL) {
-		if (m_length > 0)
-			sce_paf_memcpy(buf, m_data, m_length);
-		sce_paf_memcpy(buf + m_length, str, len);
+		SceSize tailLen = m_length - pos - count;
+
+		if (pos > 0)
+			sce_paf_memcpy(buf, m_data, pos);
+		if (tailLen > 0)
+			sce_paf_memcpy(buf + pos, m_data + pos + count, tailLen);
 		buf[newLen] = '\0';
-		if (m_data != s_lxEmptyStr)
+		if (m_data != g_lxEmptyStr)
 			LxFree(m_data);
 		m_data = buf;
 		m_length = newLen;
@@ -238,9 +201,31 @@ LxString &LxString::Append(const char *str, SceSize len)
 	return *this;
 }
 
-LxString &LxString::AppendChar(char ch)
+LxString &LxString::Replace(SceSize pos, SceSize count, const char *str, SceSize offset,
+			    SceSize len)
 {
-	return Append(&ch, 1);
+	if (pos > m_length)
+		return *this;
+	if (pos < m_length) {
+		if (count >= m_length - pos)
+			count = m_length - pos;
+		SceSize newLen = len + m_length - count;
+		SceSize tailLen = m_length - (pos + count);
+		char *buf = (char *)LxMalloc(newLen + 1);
+
+		if (buf != NULL) {
+			sce_paf_memcpy(buf, m_data, pos);
+			sce_paf_memcpy(buf + pos, str + offset, len);
+			if (tailLen != 0)
+				sce_paf_memcpy(buf + pos + len, m_data + pos + count, tailLen);
+			buf[newLen] = '\0';
+			if (m_data != g_lxEmptyStr)
+				LxFree(m_data);
+			m_data = buf;
+			m_length = newLen;
+		}
+	}
+	return *this;
 }
 
 LxString LxString::Substr(SceSize pos, SceSize count) const
@@ -262,36 +247,11 @@ bool LxString::operator==(const LxString &other) const
 }
 
 /* LxWString */
-LxWString::LxWString()
-	: m_data(s_lxEmptyWStr), m_length(0), m_reserved(0)
-{
-}
-
-LxWString::LxWString(const wchar_t *str, SceSize len)
-	: m_data(s_lxEmptyWStr), m_length(0), m_reserved(0)
-{
-	Assign(str, len);
-}
-
-LxWString::LxWString(const LxWString &other)
-	: m_data(s_lxEmptyWStr), m_length(0), m_reserved(0)
-{
-	Assign(other.m_data, other.m_length);
-}
-
-LxWString::~LxWString()
-{
-	if (m_data != s_lxEmptyWStr)
-		LxFree(m_data);
-	m_data = NULL;
-	m_length = 0;
-}
-
 LxWString &LxWString::Assign(const wchar_t *str, SceSize len)
 {
 	if (m_data == str)
 		return *this;
-	if (m_data != s_lxEmptyWStr)
+	if (m_data != g_lxEmptyWStr)
 		LxFree(m_data);
 	if (str != NULL && len > 0) {
 		wchar_t *buf = (wchar_t *)LxMalloc((len + 1) * sizeof(wchar_t));
@@ -304,124 +264,56 @@ LxWString &LxWString::Assign(const wchar_t *str, SceSize len)
 			return *this;
 		}
 	}
-	m_data = s_lxEmptyWStr;
+	m_data = g_lxEmptyWStr;
 	m_length = 0;
 	return *this;
 }
 
-/* LxVariant */
-LxVariant::LxVariant()
-	: m_type(TYPE_NULL), m_padding(0)
+LxWString LxWString::Substr(SceSize pos, SceSize count) const
 {
-	m_value.uintVal = 0;
+	if (pos >= m_length)
+		return LxWString();
+	SceSize avail = m_length - pos;
+
+	if (count == (SceSize)-1 || pos + count > m_length)
+		count = avail;
+	return LxWString(m_data + pos, count);
 }
 
-LxVariant::LxVariant(const LxVariant &other)
-	: m_type(TYPE_NULL), m_padding(0)
+SceSize LxWString::Find(const wchar_t *needle, SceSize pos, SceSize needleLen) const
 {
-	m_value.uintVal = 0;
-	CopyFrom(other);
-}
+	if (needleLen == 0 && pos <= m_length)
+		return pos;
+	if (pos < m_length) {
+		SceSize remain = m_length - pos;
 
-LxVariant::~LxVariant()
-{
-	SetType(TYPE_NULL);
-}
+		if (needleLen <= remain) {
+			const wchar_t *cur = m_data + pos;
 
-void LxVariant::SetType(int type)
-{
-	if (m_type == type)
-		return;
-	if (m_type == TYPE_STRING) {
-		delete m_value.strVal;
-	} else if (m_type == TYPE_LIST) {
-		delete m_value.listVal;
-	} else if (m_type == TYPE_MAP) {
-		delete m_value.mapVal;
+			while (remain != 0) {
+				const wchar_t *hit = sce_paf_wcschr(cur, needle[0]);
+
+				if (hit == NULL)
+					break;
+				if (sce_paf_wcsncmp(hit, needle, needleLen) == 0)
+					return (SceSize)(hit - m_data);
+				remain -= (SceSize)(hit - cur) + 1;
+				cur = hit + 1;
+			}
+		}
 	}
-	m_type = type;
-	m_value.uintVal = 0;
-	switch (type) {
-	case TYPE_BOOL:
-		m_value.boolVal = false;
-		break;
-	case TYPE_INT64:
-	case TYPE_UINT64:
-	case TYPE_DOUBLE:
-		m_value.uintVal = 0;
-		break;
-	case TYPE_STRING:
-		m_value.strVal = new LxString();
-		break;
-	case TYPE_LIST:
-		m_value.listVal = new list<LxVariant>();
-		break;
-	case TYPE_MAP:
-		m_value.mapVal = new map<LxString, LxVariant>();
-		break;
-	default:
-		break;
-	}
-}
-
-void LxVariant::SetString(const LxString &value)
-{
-	SetType(TYPE_STRING);
-	if (m_value.strVal != NULL)
-		*m_value.strVal = value;
-}
-
-void LxVariant::CopyFrom(const LxVariant &other)
-{
-	switch (other.m_type) {
-	case TYPE_NULL:
-		SetType(TYPE_NULL);
-		break;
-	case TYPE_BOOL:
-		SetType(TYPE_BOOL);
-		m_value.boolVal = other.m_value.boolVal;
-		break;
-	case TYPE_INT64:
-		SetType(TYPE_INT64);
-		m_value.intVal = other.m_value.intVal;
-		break;
-	case TYPE_UINT64:
-		SetType(TYPE_UINT64);
-		m_value.uintVal = other.m_value.uintVal;
-		break;
-	case TYPE_DOUBLE:
-		SetType(TYPE_DOUBLE);
-		m_value.doubleVal = other.m_value.doubleVal;
-		break;
-	case TYPE_STRING:
-		SetType(TYPE_STRING);
-		if (m_value.strVal != NULL && other.m_value.strVal != NULL)
-			*m_value.strVal = *other.m_value.strVal;
-		break;
-	case TYPE_LIST:
-		SetType(TYPE_LIST);
-		if (m_value.listVal != NULL && other.m_value.listVal != NULL)
-			*m_value.listVal = *other.m_value.listVal;
-		break;
-	case TYPE_MAP:
-		SetType(TYPE_MAP);
-		if (m_value.mapVal != NULL && other.m_value.mapVal != NULL)
-			*m_value.mapVal = *other.m_value.mapVal;
-		break;
-	default:
-		break;
-	}
+	return (SceSize)-1;
 }
 
 /* LxNode */
-LxNode::LxNode(LxNode *parent, int tag)
+__attribute__((noinline)) LxNode::LxNode(LxNode *parent, int tag)
 	: m_tag(tag), m_parent(NULL), m_children(), m_reserved(0), m_active(0)
 {
 	if (parent != NULL)
 		parent->InsertChild(this, 0x7FFFFFFF);
 }
 
-LxNode::~LxNode()
+__attribute__((noinline)) LxNode::~LxNode()
 {
 	DestroyChildren();
 	if (m_parent != NULL)
@@ -505,82 +397,21 @@ void LxNode::RemoveChild(LxNode *child)
 	child->m_parent = NULL;
 }
 
-/* LxNodeList */
-LxNodeList::LxNodeList(LxNode *parent, int tag)
-	: LxNode(parent, tag), m_iter(NULL)
+/* LxTimeoutAbortCondition */
+LxTimeoutAbortCondition::LxTimeoutAbortCondition(LxAbortCondition *inner, SceInt64 timeoutUs)
+	: m_inner(inner), m_deadline(LxGetProcessTime() + (SceUInt64)timeoutUs)
 {
 }
 
-void LxNodeList::OnUpdate()
+LxTimeoutAbortCondition::~LxTimeoutAbortCondition()
 {
-	IterState state;
-
-	state.item = NULL;
-	state.adjusted = 0;
-	state.current = (m_children.size() > 0) ? &m_children[0] : NULL;
-	m_iter = &state;
-	while (state.current != NULL && state.current != &m_children[0] + m_children.size()) {
-		state.item = *state.current;
-		state.item->OnUpdate();
-		if (state.adjusted != 0)
-			state.adjusted = 0;
-		else
-			++state.current;
-	}
-	m_iter = NULL;
 }
 
-void LxNodeList::OnChildAdded(LxNode *child)
+int LxTimeoutAbortCondition::IsReady()
 {
-	(void)child;
-	if (m_iter == NULL || m_children.size() == 0)
-		return;
-	LxNode **base = &m_children[0];
-	LxNode **end = base + m_children.size();
-	LxNode **it = base;
-
-	while (it != end && *it != m_iter->item)
-		++it;
-	m_iter->current = it;
-}
-
-void LxNodeList::OnChildRemoved(LxNode *child, LxNode *next)
-{
-	if (m_iter == NULL)
-		return;
-	LxNode **base = (m_children.size() > 0) ? &m_children[0] : NULL;
-	LxNode **end = base + m_children.size();
-
-	if (m_iter->item == child) {
-		if (next != NULL && base != NULL) {
-			LxNode **it = base;
-
-			while (it != end && *it != next)
-				++it;
-			m_iter->current = it;
-			m_iter->adjusted = 1;
-			m_iter->item = next;
-		} else {
-			m_iter->current = end;
-			m_iter->adjusted = 1;
-			m_iter->item = NULL;
-		}
-	} else if (base != NULL) {
-		LxNode **it = base;
-
-		while (it != end && *it != m_iter->item)
-			++it;
-		m_iter->current = it;
-	}
-}
-
-void LxNodeList::OnChildrenCleared()
-{
-	if (m_iter == NULL)
-		return;
-	m_iter->current = (m_children.size() > 0) ? &m_children[0] + m_children.size() : NULL;
-	m_iter->adjusted = 1;
-	m_iter->item = NULL;
+	if (LxGetProcessTime() >= m_deadline)
+		return (m_inner != NULL) ? m_inner->IsReady() : 0;
+	return 0;
 }
 
 /* LxAbortWatcher */
@@ -600,7 +431,7 @@ void LxAbortWatcher::OnMainThreadUpdate(void *arg)
 {
 	LxAbortWatcher *self = (LxAbortWatcher *)arg;
 
-	if (self->m_condition->IsAborted() != 0) {
+	if (self->m_condition->IsReady() != 0) {
 		if (self->m_oneShot)
 			common::MainThreadCallList::Unregister(OnMainThreadUpdate, self);
 		self->m_callback(self->m_userData);
@@ -608,18 +439,93 @@ void LxAbortWatcher::OnMainThreadUpdate(void *arg)
 }
 
 /* LxRegistry */
-LxRegistry::LxRegistry()
-	: m_reserved(0), m_mutex("SceTwitterLxRegMutexRegistry", 0), m_cache()
-{
-}
-
 LxRegistry::~LxRegistry()
 {
 }
 
+void LxRegistry::Load()
+{
+}
+
+int LxRegistry::Save()
+{
+	return 0;
+}
+
+int LxRegistry::SetValue(int keyId, const char *value)
+{
+	m_mutex.Lock();
+	if (m_cache.m_type != LxVariant::TYPE_MAP)
+		m_cache.SetType(LxVariant::TYPE_MAP);
+	LxString key = LxIntToString(keyId);
+	LxString val(value);
+
+	(*m_cache.m_value.mapVal)[key].SetString(val);
+	int ret = Save();
+
+	m_mutex.Unlock();
+	return ret;
+}
+
+LxString LxRegistry::GetValue(int keyId, bool *foundOut)
+{
+	m_mutex.Lock();
+	if (m_cache.m_type == LxVariant::TYPE_MAP && m_cache.m_value.mapVal != NULL) {
+		LxString key = LxIntToString(keyId);
+		map<LxString, LxVariant>::iterator it = m_cache.m_value.mapVal->find(key);
+
+		if (it != m_cache.m_value.mapVal->end()) {
+			if (foundOut != NULL)
+				*foundOut = true;
+			LxString result = (it->second.m_type == LxVariant::TYPE_STRING &&
+					   it->second.m_value.strVal != NULL)
+						  ? *it->second.m_value.strVal
+						  : g_lxEmptyStringObj;
+
+			m_mutex.Unlock();
+			return result;
+		}
+	}
+	if (foundOut != NULL)
+		*foundOut = false;
+	LxString empty(g_lxEmptyStringObj);
+
+	m_mutex.Unlock();
+	return empty;
+}
+
+int LxRegMgrRegistry::SetValue(int keyId, const char *value)
+{
+	for (int i = 0; s_regKeyTable[i].regParamId != 0; ++i) {
+		if (s_regKeyTable[i].keyId == keyId)
+			return sceRegMgrSystemParamSetStr(s_regKeyTable[i].regParamId, value, 64);
+	}
+	return 0;
+}
+
+LxString LxRegMgrRegistry::GetValue(int keyId, bool *foundOut)
+{
+	(void)foundOut;
+	LxString out;
+
+	for (int i = 0; s_regKeyTable[i].regParamId != 0; ++i) {
+		if (s_regKeyTable[i].keyId == keyId) {
+			char buf[64];
+
+			sce_paf_memset(buf, 0, sizeof(buf));
+			if (sceRegMgrSystemParamGetStr(s_regKeyTable[i].regParamId, buf,
+						       sizeof(buf)) >= 0) {
+				out.Assign(buf, sce_paf_strlen(buf));
+			}
+			break;
+		}
+	}
+	return out;
+}
+
 void LxRegistry::Init()
 {
-	s_lxRegistry = new LxRegistry();
+	s_lxRegistry = new LxRegMgrRegistry();
 }
 
 void LxRegistry::Term()
@@ -783,7 +689,23 @@ SceUInt64 LxGetProcessTime()
 	return sceKernelGetProcessTimeWide();
 }
 
-LxString LxIntToString(int value)
+void LxSleepMs(int ms)
+{
+	thread::Sleep(ms);
+}
+
+void LxSleepAbortable(int ms, LxAbortCondition *abortCond)
+{
+	SceUInt64 deadline = LxGetProcessTime() + 1000ULL * (SceUInt64)ms;
+
+	while (abortCond->IsReady() == 0) {
+		if (LxGetProcessTime() >= deadline)
+			break;
+		thread::Sleep(1);
+	}
+}
+
+__attribute__((noinline)) LxString LxIntToString(int value)
 {
 	char buf[32];
 
@@ -799,12 +721,33 @@ LxString LxUInt64ToString(SceUInt64 value)
 	return LxString(buf, sce_paf_strlen(buf));
 }
 
+LxString LxFloatToString(float value)
+{
+	char buf[32];
+
+	sce_paf_snprintf(buf, sizeof(buf), "%f", (double)value);
+	return LxString(buf, sce_paf_strlen(buf));
+}
+
 void LxUtf8ToWString(LxWString &dst, const LxString &src)
 {
 	wstring wide;
 
 	common::Utf8ToUtf16(src.CStr(), &wide, 0);
 	dst.Assign(wide.c_str(), wide.size());
+}
+
+void LxWStringToUtf8(LxString &dst, const LxWString &src)
+{
+	string utf8;
+
+	common::Utf16ToUtf8(src.CStr(), &utf8);
+	dst.Assign(utf8.c_str(), utf8.size());
+}
+
+void LxUtf8ToPafWString(wstring &dst, const LxString &src)
+{
+	common::Utf8ToUtf16(src.CStr(), &dst, 0);
 }
 
 /* String splitting and key=value parsing */
@@ -893,18 +836,4 @@ void LxTermSystemPlugin()
 const wchar_t *LxGetLocalizedString(const IDParam &id)
 {
 	return s_lxPlugin->GetString(id);
-}
-
-void LxInitTaskRoot()
-{
-	if (s_lxTaskRoot == NULL)
-		s_lxTaskRoot = new LxNodeList(s_lxRootParent, 0);
-}
-
-void LxTermTaskRoot()
-{
-	if (s_lxTaskRoot != NULL) {
-		delete s_lxTaskRoot;
-		s_lxTaskRoot = NULL;
-	}
 }

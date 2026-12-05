@@ -27,7 +27,7 @@ struct LxMultipartPart {
 class LxMultipartForm {
 public:
 	LxMultipartForm();
-	~LxMultipartForm();
+	~LxMultipartForm() {}
 
 	void SetBoundary(const LxString &boundary);
 	void AddPart(SceInt32 kind, const LxString &dataOrPath,

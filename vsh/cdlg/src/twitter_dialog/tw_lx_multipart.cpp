@@ -10,6 +10,7 @@
 #include <std/string.h>
 #include <thread/thread.h>
 #include <file/localfile.h>
+#include "../tw_login_dialog/tw_lx_oauth.h"
 #include "tw_lx_multipart.h"
 
 #define LX_ERROR_ABORTED	((SceInt32)0xA0000704)
@@ -62,7 +63,7 @@ LxString LxFormatString(const char *fmt, ...)
 	return LxString(buf, (SceSize)n);
 }
 
-const char *LxGetPathBasename(const char *path)
+__attribute__((noinline)) const char *LxGetPathBasename(const char *path)
 {
 	if (path == NULL)
 		return "";
@@ -85,11 +86,7 @@ LxMultipartForm::LxMultipartForm()
 	SetBoundary(empty);
 }
 
-LxMultipartForm::~LxMultipartForm()
-{
-}
-
-void LxMultipartForm::SetBoundary(const LxString &boundary)
+__attribute__((noinline)) void LxMultipartForm::SetBoundary(const LxString &boundary)
 {
 	if (boundary.Empty()) {
 		m_boundary.Assign("----------VitaTwitterBoundary", 29);
@@ -191,7 +188,7 @@ SceInt32 LxMultipartForm::ComputeContentLength(SceUInt64 *outLen)
 	return 0;
 }
 
-SceInt32 LxMultipartForm::SetContentTypeHeader(LxHttpRequest &req) const
+__attribute__((noinline)) SceInt32 LxMultipartForm::SetContentTypeHeader(LxHttpRequest &req) const
 {
 	LxString contentType;
 	SceInt32 ret = GetContentType(contentType);
@@ -270,7 +267,7 @@ SceInt32 LxMultipartForm::SendPart(LxMultipartPart &part, LxHttpRequest &req)
 						       (SceOff)offset);
 				if (bytesRead != SCE_ERROR_ERRNO_ENODEV)
 					break;
-				paf::thread::Sleep(1000);
+				LxSleepMs(1000);
 				if (fd >= 0) {
 					sceIoClose(fd);
 					fd = -1;
@@ -346,4 +343,32 @@ SceInt32 LxMultipartForm::SendAll(LxHttpRequest &req)
 	if (ret < 0)
 		return ret;
 	return req.Send("--\r\n", 4);
+}
+
+int LxOAuthSigner::SendSignedMultipartRequest(LxHttpRequest &request, const char *url,
+					      LxMultipartForm &multipart,
+					      LxAbortCondition *abortCond)
+{
+	SceUInt64 contentLen = 0;
+	SceInt32 ret = multipart.ComputeContentLength(&contentLen);
+
+	if (ret < 0)
+		return ret;
+	ret = request.Open(url, "POST", contentLen, abortCond);
+	if (ret < 0)
+		return ret;
+
+	paf::map<LxString, LxString> emptyParams;
+	LxString authHeader = BuildAuthHeader("POST", url, emptyParams);
+
+	ret = request.AddHeader("Authorization", authHeader.CStr());
+	if (ret < 0)
+		return ret;
+	ret = multipart.SetContentTypeHeader(request);
+	if (ret < 0)
+		return ret;
+	ret = multipart.SendAll(request);
+	if (ret < 0)
+		return ret;
+	return 0;
 }

@@ -14,17 +14,24 @@
 #include <std/vector>
 #include "tw_lx.h"
 
-/* Page lifecycle listener registered in TwPageManager */
-class TwPageHandler {
+/* Page lifecycle listener interface (vtable 0x810115E0) */
+class TwPageHandlerBase {
 public:
-	TwPageHandler() : m_pageWidget(NULL), m_onPageInit(NULL), m_userData(NULL) {}
-	virtual ~TwPageHandler() {}
+	virtual void OnPageInit(paf::ui::Widget *pageWidget) = 0;
+	virtual ~TwPageHandlerBase() {}
+};
+
+/* Page lifecycle listener registered in TwPageManager */
+class TwPageHandler : public TwPageHandlerBase {
+public:
+	TwPageHandler();
 	virtual void OnPageInit(paf::ui::Widget *pageWidget)
 	{
 		m_pageWidget = pageWidget;
 		if (m_onPageInit != NULL)
 			m_onPageInit(pageWidget, m_userData);
 	}
+	virtual ~TwPageHandler() {}
 
 	paf::ui::Widget *m_pageWidget;
 	void (*m_onPageInit)(paf::ui::Widget *pageWidget, void *userData);
@@ -34,7 +41,7 @@ public:
 /* Entry in static page handler table */
 struct TwPageHandlerEntry {
 	uint32_t pageIdHash;
-	TwPageHandler *handler;
+	TwPageHandlerBase *handler;
 	uint32_t reserved;
 };
 
@@ -46,8 +53,9 @@ public:
 
 	void Init(paf::Plugin *plugin);
 	void Term();
+	void OnStart();
 	void CloseAll();
-	void RegisterHandler(uint32_t pageIdHash, TwPageHandler *handler);
+	void RegisterHandler(uint32_t pageIdHash, TwPageHandlerBase *handler);
 	void UnregisterHandler(uint32_t pageIdHash);
 
 	void OpenPage(uint32_t pageIdHash);
@@ -75,10 +83,12 @@ public:
 
 	void Init(paf::Plugin *plugin);
 	void SetError(SceInt32 errorCode, const LxString &detail);
+	void SetError(SceInt32 errorCode);
+	void SetMessage(const wchar_t *message);
 	void Show(CloseCallback callback, void *userData, int16_t mode, int16_t flags);
 	void Close();
 
-	static int OnDialogResult(void *self, int event, int buttonId);
+	int OnDialogResult(int event, int buttonId);
 
 	paf::Plugin *m_plugin;
 	SceInt32 m_dialogId;
@@ -94,6 +104,8 @@ public:
 /* Infobar visibility helper */
 class TwInfobar {
 public:
+	TwInfobar();
+	~TwInfobar();
 	static int Show();
 	static int Hide();
 };
@@ -103,7 +115,6 @@ class TwJobItem;
 
 class TwJobCallback {
 public:
-	virtual ~TwJobCallback() {}
 	virtual void OnJobStart(void *userData) = 0;
 	virtual int OnJobRun(void *userData, TwJobItem *job) = 0;
 	virtual void OnJobSuccess(void *userData, int result) = 0;
@@ -112,7 +123,6 @@ public:
 
 class TwJobObserver {
 public:
-	virtual ~TwJobObserver() {}
 	virtual void OnJobAdded(TwJobItem *job) = 0;
 	virtual void OnJobRemoved(TwJobItem *job) = 0;
 	virtual int CancelAll(void (*doneCb)(void *), void *userData, bool force) = 0;
@@ -127,6 +137,7 @@ public:
 
 	virtual int Run();
 	virtual void Finish(int result);
+	bool IsJobCanceled() const;
 
 	TwJobCallback *m_callback;
 	TwJobObserver *m_observer;
@@ -179,10 +190,15 @@ public:
 
 	int Open(paf::Plugin *plugin, const paf::wstring &message, int styleIndex,
 		 CloseCallback callback, void *userData);
+	void AttachCancelButton();
 	int Close();
 
-	static int OnDialogEvent(void *self, int event, int result);
-	static int OnDialogClosed(void *self, int event, int result);
+	int OnDialogEvent(int event, int result);
+	int OnDialogClosed(int event, int result);
+	static void OnCancelPress(int32_t type, paf::ui::Handler *handler, paf::ui::Event *ev,
+				  void *userData);
+	static void OnCancelDecide(int32_t type, paf::ui::Handler *handler, paf::ui::Event *ev,
+				   void *userData);
 
 	SceInt32 m_dialogId;
 	CloseCallback m_callback;
@@ -190,5 +206,6 @@ public:
 };
 
 void TwInitPluginContext(paf::Plugin *plugin);
+void TwTermPluginContext();
 
 #endif /* TW_DIALOG_COMMON_H */

@@ -11,6 +11,7 @@
 #include <common/shared_ptr.h>
 #include <job/job.h>
 #include <memory/heap_allocator.h>
+#include <widget/w_button.h>
 #include "tw_dialog_common.h"
 
 extern "C" {
@@ -21,21 +22,21 @@ int sceAppMgrSetInfobarStateForCommonDialog(int visibility, int color, int trans
 using namespace paf;
 
 /* Adapter for CommonGuiDialogHandler */
+template <typename T>
 class TwCommonGuiHandler : public CommonGuiDialogHandler {
 public:
-	typedef int (*CallbackFn)(void *self, int event, int buttonId);
+	typedef int (T::*CallbackFn)(int event, int buttonId);
 
-	TwCommonGuiHandler(void *self, CallbackFn fn) : m_self(self), m_fn(fn), m_reserved(0) {}
+	TwCommonGuiHandler(T *self, CallbackFn fn) : m_self(self), m_fn(fn) {}
 	virtual ~TwCommonGuiHandler() {}
 	virtual void operator()(SceInt32 value, SceInt32 button)
 	{
-		if (m_fn != NULL)
-			m_fn(m_self, value, button);
+		if (m_self != NULL && m_fn != NULL)
+			(m_self->*m_fn)(value, button);
 	}
 
-	void *m_self;
+	T *m_self;
 	CallbackFn m_fn;
-	int m_reserved;
 };
 
 /* Internal error codes displayed in TwErrorDialog */
@@ -60,12 +61,9 @@ struct TwWaitDialogStyle {
 };
 
 static TwWaitDialogStyle s_waitDialogStyles[5];
-static bool s_waitStylesInit = false;
 
-static void InitWaitDialogStyles()
+__attribute__((always_inline)) static inline int InitWaitDialogStyles()
 {
-	if (s_waitStylesInit)
-		return;
 	s_waitDialogStyles[0].bgLayout = &SceCommonGuiDialog_F8B2D7E1;
 	s_waitDialogStyles[0].frameLayout = &SceCommonGuiDialog_2A68B4A4;
 	s_waitDialogStyles[0].contentLayout = &SceCommonGuiDialog_EF2C5382;
@@ -85,13 +83,24 @@ static void InitWaitDialogStyles()
 	s_waitDialogStyles[4].bgLayout = &SceCommonGuiDialog_6CD802FC;
 	s_waitDialogStyles[4].frameLayout = (const void *)0x4740;
 	s_waitDialogStyles[4].contentLayout = (const void *)0x2F01;
-	s_waitStylesInit = true;
+	return 1;
+}
+
+static int s_waitStylesInit = InitWaitDialogStyles();
+
+TwPageHandler::TwPageHandler()
+	: m_pageWidget(NULL), m_onPageInit(NULL), m_userData(NULL)
+{
 }
 
 void TwInitPluginContext(Plugin *plugin)
 {
 	if (plugin != NULL)
 		s_pluginContext = plugin->m_surface_pool;
+}
+
+void TwTermPluginContext()
+{
 }
 
 /* TwPageManager */
@@ -140,13 +149,17 @@ void TwPageManager::Term()
 	m_plugin = NULL;
 }
 
+void TwPageManager::OnStart()
+{
+}
+
 void TwPageManager::CloseAll()
 {
 	if (m_plugin != NULL)
 		m_plugin->PageCloseAll();
 }
 
-void TwPageManager::RegisterHandler(uint32_t pageIdHash, TwPageHandler *handler)
+void TwPageManager::RegisterHandler(uint32_t pageIdHash, TwPageHandlerBase *handler)
 {
 	for (int i = 0; m_entries[i].pageIdHash != 0 || m_entries[i].handler != NULL; ++i) {
 		if (m_entries[i].pageIdHash == pageIdHash) {
@@ -316,6 +329,20 @@ void TwErrorDialog::SetError(SceInt32 errorCode, const LxString &detail)
 	}
 }
 
+void TwErrorDialog::SetError(SceInt32 errorCode)
+{
+	LxString empty;
+
+	SetError(errorCode, empty);
+}
+
+void TwErrorDialog::SetMessage(const wchar_t *message)
+{
+	m_errorCode = -1;
+	m_message.assign(message, (message != NULL) ? sce_paf_wcslen(message) : 0);
+	m_useSystemMessage = 0;
+}
+
 void TwErrorDialog::Show(CloseCallback callback, void *userData, int16_t mode, int16_t flags)
 {
 	m_callback = callback;
@@ -330,7 +357,7 @@ void TwErrorDialog::Show(CloseCallback callback, void *userData, int16_t mode, i
 		((uint32_t)((uint16_t)flags | ((uint16_t)mode << 12)) << 8) | 0x11U;
 	param.buttonCount = 1;
 	param.message = m_message;
-	param.handler = new TwCommonGuiHandler(this, OnDialogResult);
+	param.handler = new TwCommonGuiHandler<TwErrorDialog>(this, &TwErrorDialog::OnDialogResult);
 
 	m_dialogId = SceCommonGuiDialog_20B141F1(&param);
 	if (m_useSystemMessage == 0) {
@@ -350,21 +377,27 @@ void TwErrorDialog::Close()
 	m_dialogId = -1;
 }
 
-int TwErrorDialog::OnDialogResult(void *selfPtr, int event, int buttonId)
+int TwErrorDialog::OnDialogResult(int event, int buttonId)
 {
 	(void)event;
-	TwErrorDialog *self = (TwErrorDialog *)selfPtr;
-
-	if (self->m_callback != NULL) {
-		self->m_callback(buttonId, self->m_userData);
-		self->m_callback = NULL;
-		self->m_userData = NULL;
+	if (m_callback != NULL) {
+		m_callback(buttonId, m_userData);
+		m_callback = NULL;
+		m_userData = NULL;
 		return 0;
 	}
 	return buttonId;
 }
 
 /* TwInfobar */
+TwInfobar::TwInfobar()
+{
+}
+
+TwInfobar::~TwInfobar()
+{
+}
+
 int TwInfobar::Show()
 {
 	return sceAppMgrSetInfobarStateForCommonDialog(1, 0, 0);
@@ -406,6 +439,11 @@ void TwJobItem::Finish(int result)
 	else
 		m_callback->OnJobSuccess(m_userData, result);
 	m_observer->OnJobRemoved(this);
+}
+
+__attribute__((noinline)) bool TwJobItem::IsJobCanceled() const
+{
+	return paf::common::SlotJobItem::IsCanceled();
 }
 
 /* TwJobController */
@@ -494,7 +532,6 @@ int TwJobController::CancelAll(AllCanceledFn doneCb, void *userData, bool force)
 TwWaitDialog::TwWaitDialog()
 	: m_dialogId(-1), m_callback(NULL), m_userData(NULL)
 {
-	InitWaitDialogStyles();
 }
 
 TwWaitDialog::~TwWaitDialog()
@@ -505,7 +542,6 @@ TwWaitDialog::~TwWaitDialog()
 int TwWaitDialog::Open(Plugin *plugin, const wstring &message, int styleIndex,
 		       CloseCallback callback, void *userData)
 {
-	InitWaitDialogStyles();
 	CommonGuiLayoutDialogParam param;
 
 	param.resourcePlugin = plugin;
@@ -515,15 +551,65 @@ int TwWaitDialog::Open(Plugin *plugin, const wstring &message, int styleIndex,
 		(const ui::Dialog::PartsList *)s_waitDialogStyles[styleIndex].frameLayout;
 	param.layout.buttons =
 		(const CommonGuiDialogButton *)s_waitDialogStyles[styleIndex].contentLayout;
-	param.handler = new TwCommonGuiHandler(this, OnDialogClosed);
-
+	param.handler = new TwCommonGuiHandler<TwWaitDialog>(this, &TwWaitDialog::OnDialogEvent);
 	m_callback = callback;
 	m_userData = userData;
+	param.handler = new TwCommonGuiHandler<TwWaitDialog>(this, &TwWaitDialog::OnDialogClosed);
 	int dialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 
 	if (dialogId >= 0)
 		m_dialogId = dialogId;
 	return dialogId;
+}
+
+void TwWaitDialog::AttachCancelButton()
+{
+	ui::Button *cancelBtn = NULL;
+	ui::Widget *w = SceCommonGuiDialog_8947FC23(m_dialogId, 12);
+
+	if (w != NULL && w->IsInherit(ui::Button::TypeName()))
+		cancelBtn = (ui::Button *)w;
+	if (cancelBtn != NULL) {
+		cancelBtn->EnableEvent(0xFFF0);
+		cancelBtn->AddEventCallback(0x10000003, OnCancelPress, this);
+		cancelBtn->AddEventCallback(0x10000008, OnCancelDecide, this);
+	}
+}
+
+void TwWaitDialog::OnCancelPress(int32_t type, ui::Handler *handler, ui::Event *ev,
+				 void *userData)
+{
+	(void)type;
+	(void)handler;
+	(void)ev;
+	TwWaitDialog *self = (TwWaitDialog *)userData;
+
+	if (self->m_callback != NULL) {
+		self->m_callback(0, self->m_userData);
+		self->m_callback = NULL;
+		self->m_userData = NULL;
+	}
+}
+
+void TwWaitDialog::OnCancelDecide(int32_t type, ui::Handler *handler, ui::Event *ev,
+				  void *userData)
+{
+	(void)type;
+	(void)handler;
+	(void)ev;
+	TwWaitDialog *self = (TwWaitDialog *)userData;
+
+	if (self->m_callback != NULL) {
+		self->m_callback(0, self->m_userData);
+		self->m_callback = NULL;
+		self->m_userData = NULL;
+	}
+	if (self->m_dialogId >= 0) {
+		SceCommonGuiDialog_BC311DC0(self->m_dialogId);
+		self->m_dialogId = -1;
+		self->m_callback = NULL;
+		self->m_userData = NULL;
+	}
 }
 
 int TwWaitDialog::Close()
@@ -537,35 +623,31 @@ int TwWaitDialog::Close()
 	return 0;
 }
 
-int TwWaitDialog::OnDialogEvent(void *selfPtr, int event, int result)
+int TwWaitDialog::OnDialogEvent(int event, int result)
 {
 	(void)event;
-	TwWaitDialog *self = (TwWaitDialog *)selfPtr;
-
-	if (self->m_callback != NULL) {
-		self->m_callback(result, self->m_userData);
-		self->m_callback = NULL;
-		self->m_userData = NULL;
+	if (m_callback != NULL) {
+		m_callback(result, m_userData);
+		m_callback = NULL;
+		m_userData = NULL;
 		return 0;
 	}
 	return result;
 }
 
-int TwWaitDialog::OnDialogClosed(void *selfPtr, int event, int result)
+int TwWaitDialog::OnDialogClosed(int event, int result)
 {
 	(void)event;
-	TwWaitDialog *self = (TwWaitDialog *)selfPtr;
-
-	if (self->m_callback != NULL) {
-		self->m_callback(result, self->m_userData);
-		self->m_callback = NULL;
-		self->m_userData = NULL;
+	if (m_callback != NULL) {
+		m_callback(result, m_userData);
+		m_callback = NULL;
+		m_userData = NULL;
 	}
-	if (self->m_dialogId >= 0) {
-		SceCommonGuiDialog_BC311DC0(self->m_dialogId);
-		self->m_dialogId = -1;
-		self->m_callback = NULL;
-		self->m_userData = NULL;
+	if (m_dialogId >= 0) {
+		SceCommonGuiDialog_BC311DC0(m_dialogId);
+		m_dialogId = -1;
+		m_callback = NULL;
+		m_userData = NULL;
 		return 0;
 	}
 	return result;

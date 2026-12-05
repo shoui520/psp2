@@ -1,15 +1,25 @@
 enable_language(CXX)
 # SceTwitterDialogPlugin (vs0:sys/external/libcdlg_twitter.suprx), built by Sony with SNC 3.57
 # in C++: the Twitter tweet common dialog plugin. Its paf imports take libpaf's link names.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
+set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml
+	vsh/cdlg/src/npeula_dialog/state_check.imports.yml)
 psp2_module(vs0_sys_external_libcdlg_twitter KIND user COMPILER snc SOURCES
 	twitter_dialog_plugin.cpp
+	twitter_dialog_app.cpp
+	twitter_session.cpp
+	tweet_page.cpp
 	tw_lx_json.cpp
 	tw_lx_multipart.cpp
 	tw_lx_api.cpp
+	tw_appinfo_client.cpp
+	tw_appinfo_ipc.cpp
+	tw_image_loader.cpp
 	../tw_login_dialog/tw_lx_util.cpp
+	../tw_login_dialog/tw_lx_node_list.cpp
+	../tw_login_dialog/tw_lx_variant.cpp
 	../tw_login_dialog/tw_lx_http.cpp
 	../tw_login_dialog/tw_lx_oauth.cpp
+	../tw_login_dialog/tw_lx_session.cpp
 	../tw_login_dialog/tw_dialog_common.cpp
 	../msg_dialog/msg_dialog_util.cpp
 	../../../../sys/sdk/target/src/hmac/sha1.c
@@ -32,6 +42,9 @@ target_link_options(vs0_sys_external_libcdlg_twitter PRIVATE -Wl,--gc-sections)
 set_source_files_properties(
 	../../../../sys/sdk/target/src/hmac/sha1.c
 	../../../../sys/sdk/target/src/hmac/libhmac.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector")
+set_source_files_properties(
 	../../../../sys/sdk/target/src/sha1/libsha1.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")

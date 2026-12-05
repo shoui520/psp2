@@ -6,6 +6,7 @@
 
 #include <stdint.h>
 #include <scetypes.h>
+#include <buffer/buffer.h>
 #include <common/shared_ptr.h>
 #include <memory/heap_allocator.h>
 #include "../tw_login_dialog/tw_lx.h"
@@ -14,45 +15,39 @@
 #include "tw_lx_json.h"
 #include "tw_lx_multipart.h"
 
-/* PAF reference-counted memory buffer returned by ScePafMisc_E9C6A564 */
-class LxPafBuffer {
-public:
-	virtual void *GetAddr() = 0;
-	virtual SceSize GetSize() = 0;
-	virtual ~LxPafBuffer() {}
-};
-
 /* Optional tweet parameters for PostTweet */
 struct LxTweetOptions {
-	LxTweetOptions() : hasLocation(false), latitude(0.0), longitude(0.0),
-			   inReplyToStatusId(0), mediaPath() {}
-	bool hasLocation;
+	LxTweetOptions();
+
+	SceUInt64 inReplyToStatusId;
 	double latitude;
 	double longitude;
-	SceUInt64 inReplyToStatusId;
 	LxString mediaPath;
 };
 
+/* Registry token reader (keyId 1 = access token, keyId 2 = access token secret) */
+LxString LxReadTwitterRegToken(int keyId);
+
 /* HTTP binary download helpers (used for Twitter profile icons) */
 SceInt32 LxHttpDownloadChunked(LxHttpRequest &req, paf::memory::HeapAllocator *allocator,
-			       paf::common::SharedPtr<LxPafBuffer> &outBuf,
+			       paf::common::SharedPtr<paf::Buffer> &outBuf,
 			       SceUInt64 maxBytes);
 SceInt32 LxHttpDownloadBody(LxHttpRequest &req, paf::memory::HeapAllocator *allocator,
-			    paf::common::SharedPtr<LxPafBuffer> &outBuf,
+			    paf::common::SharedPtr<paf::Buffer> &outBuf,
 			    SceUInt64 maxBytes);
 SceInt32 LxHttpDownloadUrl(const char *url, paf::memory::HeapAllocator *allocator,
-			   paf::common::SharedPtr<LxPafBuffer> &outBuf,
+			   paf::common::SharedPtr<paf::Buffer> &outBuf,
 			   LxAbortCondition *abortCond, SceUInt64 maxBytes);
 
 /* Twitter REST API client over LxOAuthSigner + LxHttpRequest + LxJsonParser */
 class LxTwitterApiClient {
 public:
 	explicit LxTwitterApiClient(const LxOAuthConfig &config);
-	~LxTwitterApiClient();
+	~LxTwitterApiClient() {}
 
 	SceInt32 CallEndpoint(LxVariant &outJson, const char *endpoint,
 			      paf::map<LxString, LxString> &params,
-			      const char *method, LxJsonArrayCallback *arrayCb,
+			      const char *method, const char *baseUrl,
 			      LxMultipartForm &multipart);
 	SceInt32 GetConfiguration(LxVariant &outJson);
 	SceInt32 VerifyCredentials(LxVariant &outJson);
@@ -64,9 +59,11 @@ public:
 	static void ExtractHttpError(const LxVariant &json, SceInt32 *outHttpStatus,
 				     LxString &outMessage);
 
+	int m_reserved;
 	LxOAuthSigner m_signer;
 	LxHttpRequest m_request;
 	LxAbortCondition *m_abortCond;
+	LxJsonArrayCallback *m_arrayCallback;
 };
 
 #endif /* TWITTER_DIALOG_TW_LX_API_H */

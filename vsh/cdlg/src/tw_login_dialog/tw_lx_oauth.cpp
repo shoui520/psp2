@@ -20,16 +20,6 @@ static const char s_xauthConsumerKey[] = "4ly7suWYkOW0GOOwljTQw";
 static const char s_xauthConsumerSecret[] = "M0oav9gxv6XgC0S7friqQemSJHRYMR1HurHT0T1Ckpk";
 static const char s_xauthAccessTokenUrl[] = "https://api.twitter.com/oauth/access_token";
 
-/* Abort condition adapter over paf::job::JobItem */
-class LxJobAbortCondition : public LxAbortCondition {
-public:
-	explicit LxJobAbortCondition(job::JobItem *job) : m_job(job) {}
-	virtual ~LxJobAbortCondition() {}
-	virtual int IsAborted() { return (m_job != NULL) ? (m_job->IsCanceled() ? 1 : 0) : 0; }
-
-	job::JobItem *m_job;
-};
-
 /* LxOAuthConfig */
 LxOAuthConfig::LxOAuthConfig(LxAbortCondition *cond, int cfgFlags)
 	: tmpl(LxHttpGetDefaultTemplate()), abortCond(cond), consumerKey(), consumerSecret(),
@@ -41,18 +31,13 @@ LxOAuthConfig::LxOAuthConfig(LxAbortCondition *cond, int cfgFlags)
 	}
 }
 
-LxOAuthConfig::~LxOAuthConfig()
+/* Wrapper calling SDK sceHmacSha1Digest (0x810084e4) */
+__attribute__((noinline)) static SceInt32 LxHmacSha1Digest(const unsigned char *key,
+							   SceUInt32 keyLen,
+							   const unsigned char *data,
+							   SceUInt32 dataLen, unsigned char *digest)
 {
-}
-
-/* LxOAuthSigner */
-LxOAuthSigner::LxOAuthSigner()
-	: m_consumerKey(), m_consumerSecret(), m_token(), m_tokenSecret(), m_oauthParams()
-{
-}
-
-LxOAuthSigner::~LxOAuthSigner()
-{
+	return sceHmacSha1Digest(key, keyLen, data, dataLen, digest);
 }
 
 void LxOAuthSigner::Init(const char *consumerKey, const char *consumerSecret, const char *token,
@@ -114,10 +99,12 @@ struct OAuthParamRef {
 	map<LxString, LxString> *source;
 };
 
-static bool CompareOAuthParamRef(const OAuthParamRef &lhs, const OAuthParamRef &rhs)
-{
-	return sce_paf_strcmp(lhs.key, rhs.key) < 0;
-}
+struct CompareOAuthParamRef {
+	bool operator()(const OAuthParamRef &lhs, const OAuthParamRef &rhs) const
+	{
+		return sce_paf_strcmp(lhs.key, rhs.key) < 0;
+	}
+};
 
 LxString LxOAuthSigner::ComputeSignature(const char *method, const char *url,
 					 map<LxString, LxString> &params)
@@ -139,7 +126,7 @@ LxString LxOAuthSigner::ComputeSignature(const char *method, const char *url,
 		ref.source = &m_oauthParams;
 		sorted.push_back(ref);
 	}
-	sort(sorted.begin(), sorted.end(), CompareOAuthParamRef);
+	sort(sorted.begin(), sorted.end(), CompareOAuthParamRef());
 
 	LxString paramStr;
 
@@ -169,8 +156,8 @@ LxString LxOAuthSigner::ComputeSignature(const char *method, const char *url,
 	uint8_t digest[20];
 	char base64Digest[32];
 
-	sceHmacSha1Digest((const unsigned char *)signingKey.CStr(), signingKey.Length(),
-			  (const unsigned char *)baseStr.CStr(), baseStr.Length(), digest);
+	LxHmacSha1Digest((const unsigned char *)signingKey.CStr(), signingKey.Length(),
+			 (const unsigned char *)baseStr.CStr(), baseStr.Length(), digest);
 	size_t encodedLen = LxBase64Encode(base64Digest, digest, sizeof(digest));
 
 	return LxString(base64Digest, encodedLen);
@@ -338,10 +325,6 @@ LxTwitterOAuthClient::LxTwitterOAuthClient(const LxOAuthConfig &config, const ch
 	m_signer.Init(config.consumerKey.CStr(), config.consumerSecret.CStr(), token, tokenSecret);
 }
 
-LxTwitterOAuthClient::~LxTwitterOAuthClient()
-{
-}
-
 int LxTwitterOAuthClient::Login(LxString &tokenOut, LxString &secretOut, const char *username,
 				const char *password)
 {
@@ -351,56 +334,6 @@ int LxTwitterOAuthClient::Login(LxString &tokenOut, LxString &secretOut, const c
 	if (ret >= 0) {
 		tokenOut = m_signer.m_token;
 		secretOut = m_signer.m_tokenSecret;
-	}
-	return ret;
-}
-
-/* LxLoginSession */
-void LxLoginSession::InitHeap()
-{
-	LxInitHeapAllocator();
-}
-
-void LxLoginSession::TermHeap()
-{
-	LxTermHeapAllocator();
-}
-
-void LxLoginSession::Init(Plugin *plugin)
-{
-	LxInitSystemPlugin(plugin);
-	LxInitTaskRoot();
-	LxRegistry::Init();
-	LxHttpInit();
-	LxRefPtr<LxHttpTemplate> tmpl = LxHttpGetDefaultTemplate();
-
-	if (!tmpl.IsNull())
-		tmpl->m_flushCookies = 1;
-}
-
-void LxLoginSession::Term()
-{
-	LxHttpTerm();
-	LxRegistry::Term();
-	LxTermTaskRoot();
-	LxTermSystemPlugin();
-}
-
-int LxLoginSession::Login(void *jobItem, const char *username, const char *password,
-			  LxString &errorDetailOut)
-{
-	(void)errorDetailOut;
-	LxJobAbortCondition abortCond((job::JobItem *)jobItem);
-	LxOAuthConfig config(&abortCond, 0);
-	LxTwitterOAuthClient client(config, "", "");
-	LxString token;
-	LxString secret;
-
-	int ret = client.Login(token, secret, username, password);
-
-	if (ret == 0) {
-		LxRegistry::SetParamString(1, token.CStr());
-		LxRegistry::SetParamString(2, secret.CStr());
 	}
 	return ret;
 }

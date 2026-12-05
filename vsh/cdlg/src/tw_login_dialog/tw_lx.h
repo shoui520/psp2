@@ -10,6 +10,8 @@
 #include <scetypes.h>
 #include <plugin.h>
 #include <memory/heap_allocator.h>
+#include <common/state_check.h>
+#include <job/job.h>
 #include <thread/thread.h>
 #include <std/string.h>
 #include <std/string>
@@ -30,12 +32,27 @@
 #define LX_ERROR_HTTP_NO_POOL		((SceInt32)0xA0000806)
 
 /* Global Lx heap allocator (set to paf::GetGlobalHeapAllocator()) */
+extern paf::memory::HeapAllocator *g_lxHeap;
+
 paf::memory::HeapAllocator *LxGetHeapAllocator();
 void LxInitHeapAllocator();
 void LxTermHeapAllocator();
-void *LxMalloc(SceSize size);
-void *LxRealloc(void *ptr, SceSize size);
-void LxFree(void *ptr);
+
+inline void *LxMalloc(SceSize size)
+{
+	return (g_lxHeap != NULL) ? g_lxHeap->sce_paf_malloc(size) : NULL;
+}
+
+inline void *LxRealloc(void *ptr, SceSize size)
+{
+	return (g_lxHeap != NULL) ? g_lxHeap->sce_paf_realloc(ptr, size) : NULL;
+}
+
+inline void LxFree(void *ptr)
+{
+	if (g_lxHeap != NULL && ptr != NULL)
+		g_lxHeap->sce_paf_free(ptr);
+}
 
 /* Ref-counted base with atomic Cortex-A9 ldrex/strex increment/decrement */
 class LxRefCounted {
@@ -43,8 +60,29 @@ public:
 	LxRefCounted() : m_refCount(0) {}
 	virtual ~LxRefCounted() {}
 
-	void AddRef();
-	void Release();
+	void AddRef()
+	{
+		unsigned int val;
+
+		__builtin_dmb();
+		do {
+			val = __builtin_ldrex(&m_refCount);
+		} while (__builtin_strex(val + 1, &m_refCount) != 0);
+		__builtin_dmb();
+	}
+
+	void Release()
+	{
+		unsigned int val;
+
+		__builtin_dmb();
+		do {
+			val = __builtin_ldrex(&m_refCount);
+		} while (__builtin_strex(val - 1, &m_refCount) != 0);
+		__builtin_dmb();
+		if (val == 1)
+			delete this;
+	}
 
 	volatile unsigned int m_refCount;
 };
@@ -103,20 +141,56 @@ struct LxBuffer {
 	SceSize Capacity() const { return (begin != NULL) ? (SceSize)(end - begin) : 0; }
 };
 
+/* Empty string sentinels shared by LxString */
+extern char g_lxEmptyStr[1];
+class LxString;
+extern LxString g_lxEmptyStringObj;
+
 /* C++ string backed by LxMalloc/LxFree */
 class LxString {
 public:
 	LxString();
-	LxString(const char *str);
-	LxString(const char *str, SceSize len);
-	LxString(const LxString &other);
+	LxString(const char *str) : m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
+	{
+		if (str != NULL)
+			Assign(str, sce_paf_strlen(str));
+	}
+	LxString(const char *str, SceSize len) : m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
+	{
+		Assign(str, len);
+	}
+	LxString(const LxString &other)
+		: m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
+	{
+		*this = other;
+	}
 	~LxString();
 
-	LxString &operator=(const LxString &other) { return Assign(other.m_data, other.m_length); }
+	LxString &operator=(const LxString &other);
 	LxString &Assign(const char *str, SceSize len);
-	LxString &Append(const char *str, SceSize len);
+	LxString &Append(const char *str, SceSize len)
+	{
+		if (str == NULL || len == 0)
+			return *this;
+		SceSize newLen = m_length + len;
+		char *buf = (char *)LxMalloc(newLen + 1);
+
+		if (buf != NULL) {
+			if (m_length > 0)
+				sce_paf_memcpy(buf, m_data, m_length);
+			sce_paf_memcpy(buf + m_length, str, len);
+			buf[newLen] = '\0';
+			if (m_data != g_lxEmptyStr)
+				LxFree(m_data);
+			m_data = buf;
+			m_length = newLen;
+		}
+		return *this;
+	}
 	LxString &Append(const LxString &other) { return Append(other.m_data, other.m_length); }
-	LxString &AppendChar(char ch);
+	LxString &AppendChar(char ch) { return Append(&ch, 1); }
+	LxString &Erase(SceSize pos, SceSize count);
+	LxString &Replace(SceSize pos, SceSize count, const char *str, SceSize offset, SceSize len);
 	LxString Substr(SceSize pos, SceSize count) const;
 
 	const char *CStr() const { return m_data; }
@@ -134,15 +208,34 @@ public:
 	SceSize m_reserved;
 };
 
+/* Empty wide string sentinel shared by LxWString */
+extern wchar_t g_lxEmptyWStr[1];
+
 /* Wide string backed by LxMalloc/LxFree */
 class LxWString {
 public:
-	LxWString();
-	LxWString(const wchar_t *str, SceSize len);
-	LxWString(const LxWString &other);
-	~LxWString();
+	LxWString() : m_data(g_lxEmptyWStr), m_length(0), m_reserved(0) {}
+	LxWString(const wchar_t *str, SceSize len)
+		: m_data(g_lxEmptyWStr), m_length(0), m_reserved(0)
+	{
+		Assign(str, len);
+	}
+	LxWString(const LxWString &other)
+		: m_data(g_lxEmptyWStr), m_length(0), m_reserved(0)
+	{
+		Assign(other.m_data, other.m_length);
+	}
+	~LxWString()
+	{
+		if (m_data != g_lxEmptyWStr)
+			LxFree(m_data);
+		m_data = (wchar_t *)(intptr_t)-1;
+		m_length = (SceSize)-1;
+	}
 
 	LxWString &Assign(const wchar_t *str, SceSize len);
+	LxWString Substr(SceSize pos, SceSize count) const;
+	SceSize Find(const wchar_t *needle, SceSize pos, SceSize needleLen) const;
 	const wchar_t *CStr() const { return m_data; }
 	SceSize Length() const { return m_length; }
 
@@ -171,6 +264,7 @@ public:
 
 	void SetType(int type);
 	void SetString(const LxString &value);
+	void SetInt(int64_t value);
 	void CopyFrom(const LxVariant &other);
 
 	int m_type;
@@ -186,19 +280,22 @@ public:
 	} m_value;
 };
 
-/* Parent/child tree node */
+extern LxVariant g_lxEmptyVariantObj;
+
+/* Parent/child tree node (vtable 0x810116C0) */
 class LxNode {
 public:
 	LxNode(LxNode *parent, int tag);
+	virtual bool IsType(int type) { return type == 1; }
+	virtual int GetType() { return 1; }
 	virtual ~LxNode();
 
-	virtual void DestroyChildren();
 	virtual void InsertChild(LxNode *child, int index);
 	virtual void RemoveChild(LxNode *child);
+	virtual void DestroyChildren();
 	virtual void OnChildAdded(LxNode *child) {}
 	virtual void OnChildRemoved(LxNode *child, LxNode *next) {}
 	virtual void OnChildrenCleared() {}
-	virtual void OnUpdate() {}
 
 	int m_tag;
 	LxNode *m_parent;
@@ -207,7 +304,7 @@ public:
 	uint8_t m_active;
 };
 
-/* Safe-iteration node container */
+/* Safe-iteration node container (vtable 0x81011750) */
 class LxNodeList : public LxNode {
 public:
 	struct IterState {
@@ -217,6 +314,8 @@ public:
 	};
 
 	LxNodeList(LxNode *parent, int tag);
+	virtual bool IsType(int type) { return type == 2 || LxNode::IsType(type); }
+	virtual int GetType() { return 2; }
 	virtual ~LxNodeList() {}
 
 	virtual void OnChildAdded(LxNode *child);
@@ -227,11 +326,54 @@ public:
 	IterState *m_iter;
 };
 
-/* Abort condition interface polled on main thread */
-class LxAbortCondition {
+/* Application event posted by LxAppEventMonitor */
+struct LxEventData {
+	int eventId;
+	uint32_t reserved;
+	LxVariant payload;
+};
+
+void LxPostAppEvent(const LxEventData &eventData);
+
+/* AppMgr state & system event polling node (vtable 0x81011620) */
+class LxAppEventMonitor : public LxNodeList {
 public:
-	virtual ~LxAbortCondition() {}
-	virtual int IsAborted() = 0;
+	LxAppEventMonitor(LxNode *parent, int tag)
+		: LxNodeList(parent, tag), m_systemUiOverlaid(0), m_lastResumeTime(0)
+	{
+	}
+	virtual bool IsType(int type) { return type == 3 || LxNodeList::IsType(type); }
+	virtual int GetType() { return 3; }
+	virtual ~LxAppEventMonitor() {}
+	virtual void OnUpdate();
+
+	uint8_t m_systemUiOverlaid;
+	uint8_t m_pad[7];
+	SceUInt64 m_lastResumeTime;
+};
+
+/* Abort condition interface (Sony's libpaf ::StateCheck) */
+typedef StateCheck LxAbortCondition;
+
+/* Abort condition adapter over paf::job::JobItem */
+class LxJobAbortCondition : public StateCheck {
+public:
+	explicit LxJobAbortCondition(paf::job::JobItem *job) : m_job(job) {}
+	virtual ~LxJobAbortCondition() {}
+	virtual int IsReady() { return (m_job != NULL) ? (m_job->IsCanceled() ? 1 : 0) : 0; }
+
+	paf::job::JobItem *m_job;
+};
+
+/* Abort condition with deadline timeout wrapping an inner condition */
+class LxTimeoutAbortCondition : public StateCheck {
+public:
+	LxTimeoutAbortCondition(LxAbortCondition *inner, SceInt64 timeoutUs);
+	virtual ~LxTimeoutAbortCondition();
+	virtual int IsReady();
+
+	LxAbortCondition *m_inner;
+	SceUInt64 m_deadline;
 };
 
 /* Polls LxAbortCondition on MainThreadCallList and invokes callback once aborted */
@@ -251,11 +393,19 @@ public:
 	bool m_oneShot;
 };
 
-/* Twitter registry store (SceTwitterLxRegMutexRegistry) */
+/* Twitter registry store base (vtable 0x810116F0, SceTwitterLxRegMutexRegistry) */
 class LxRegistry {
 public:
-	LxRegistry();
+	LxRegistry()
+		: m_reserved(0), m_mutex("SceTwitterLxRegMutexRegistry", 0), m_cache()
+	{
+	}
 	virtual ~LxRegistry();
+
+	virtual void Load();
+	virtual int Save();
+	virtual int SetValue(int keyId, const char *value);
+	virtual LxString GetValue(int keyId, bool *foundOut);
 
 	static void Init();
 	static void Term();
@@ -266,15 +416,30 @@ public:
 	LxVariant m_cache;
 };
 
+/* System RegMgr-backed registry store (vtable 0x81011710) */
+class LxRegMgrRegistry : public LxRegistry {
+public:
+	LxRegMgrRegistry() {}
+	virtual ~LxRegMgrRegistry() {}
+
+	virtual int SetValue(int keyId, const char *value);
+	virtual LxString GetValue(int keyId, bool *foundOut);
+};
+
 /* Encoding, string, time, and system plugin helpers */
 LxString LxUrlEncode(const char *src);
 LxString LxUrlDecode(const char *src);
 LxString LxFormEncode(const char *src);
 size_t LxBase64Encode(char *dst, const uint8_t *src, size_t len);
 SceUInt64 LxGetProcessTime();
+void LxSleepMs(int ms);
+void LxSleepAbortable(int ms, LxAbortCondition *abortCond);
 LxString LxIntToString(int value);
 LxString LxUInt64ToString(SceUInt64 value);
+LxString LxFloatToString(float value);
 void LxUtf8ToWString(LxWString &dst, const LxString &src);
+void LxWStringToUtf8(LxString &dst, const LxWString &src);
+void LxUtf8ToPafWString(paf::wstring &dst, const LxString &src);
 
 void LxSplitString(paf::list<LxString> &outList, const LxString &src, SceSize startPos,
 		   char delim);
