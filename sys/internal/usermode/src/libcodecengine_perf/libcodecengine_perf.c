@@ -2,9 +2,8 @@
  * SceCodecEnginePerf: the CodecEngine debug and performance entry points, each
  * a forward to the SceCodecEngineWrapper syscall of the same name.
  *
- * The public names of the six NID-only exports follow their syscalls. The
- * kernel side of those six ignores its arguments and returns 0, so their
- * argument lists are not known (PLACEHOLDER: argument lists).
+ * The public names of the six NID-only exports follow their syscalls; each is an
+ * 8-byte tail forward whose kernel side ignores its arguments and returns 0.
  */
 #include <stddef.h>
 #include <scetypes.h>

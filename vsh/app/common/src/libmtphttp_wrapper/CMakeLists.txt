@@ -6,4 +6,5 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	../../../../../sys/sdk/target/src/libsnc/weak_calls.c
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
+# psp2ld kept weak_calls.c's screenShotForwardOff, which nothing calls
+target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections -Wl,--undefined=screenShotForwardOff)
