@@ -6,14 +6,14 @@
 
 static inline uint32_t ReadU32LE(const uint8_t *p)
 {
-	return (uint32_t)p[0] |
-	       (((uint32_t)p[1] |
-		 ((uint32_t)(uint16_t)((uint32_t)p[2] | ((uint32_t)p[3] << 8)) << 8)) << 8);
+	uint16_t hi = (uint16_t)(((uint32_t)p[3] << 8) | (uint32_t)p[2]);
+	uint32_t mid = ((uint32_t)hi << 8) | (uint32_t)p[1];
+	return (mid << 8) | (uint32_t)p[0];
 }
 
 static inline uint16_t ReadU16LE(const uint8_t *p)
 {
-	return (uint16_t)((uint32_t)p[0] | ((uint32_t)p[1] << 8));
+	return (uint16_t)(((uint32_t)p[1] << 8) | (uint32_t)p[0]);
 }
 
 namespace metagen {
@@ -42,13 +42,49 @@ int RiffPromoter::Initialize()
 	return 0;
 }
 
-void RiffPromoter::ParseDisp(int64_t chunkSize)
+inline int32_t RiffPromoter::ReadU16()
 {
-	uint8_t typeBuf[4];
+	uint8_t buf[2];
 	int32_t readBytes = 0;
 
-	Read(typeBuf, 4, &readBytes);
-	if (readBytes == 4 && ReadU32LE(typeBuf) == 1 && (uint64_t)chunkSize < 0x100) {
+	Read(buf, 2, &readBytes);
+	if (readBytes == 2)
+		return (int32_t)ReadU16LE(buf);
+	return 0xFFFF;
+}
+
+inline int32_t RiffPromoter::ReadU32()
+{
+	uint8_t buf[4];
+	int32_t readBytes = 0;
+
+	Read(buf, 4, &readBytes);
+	if (readBytes == 4)
+		return (int32_t)ReadU32LE(buf);
+	return -1;
+}
+
+inline int64_t RiffPromoter::ReadChunkHeader()
+{
+	int32_t readBytes = 0;
+
+	Read(m_buf, 8, &readBytes);
+	if (readBytes == 0)
+		return 0;
+	if (readBytes == 8)
+		return (int64_t)ReadU32LE(m_buf + 4);
+	return -1;
+}
+
+inline int RiffPromoter::SeekAbs(int64_t offset)
+{
+	int64_t outPos = 0;
+	return Seek(offset, 0, &outPos);
+}
+
+void RiffPromoter::ParseDisp(int64_t chunkSize)
+{
+	if (ReadU32() == 1 && (uint64_t)chunkSize < 0x100) {
 		int32_t dataRead = 0;
 		Read(m_buf, (size_t)chunkSize, &dataRead);
 	}
@@ -56,17 +92,7 @@ void RiffPromoter::ParseDisp(int64_t chunkSize)
 
 int RiffPromoter::ParseAdtl()
 {
-	int32_t readBytes = 0;
-	Read(m_buf, 8, &readBytes);
-
-	int64_t chunkSize;
-	if (readBytes == 0)
-		chunkSize = 0;
-	else if (readBytes == 8)
-		chunkSize = (int64_t)ReadU32LE(m_buf + 4);
-	else
-		chunkSize = -1;
-
+	int64_t chunkSize = ReadChunkHeader();
 	if (chunkSize == 0)
 		return 0;
 	if (chunkSize < 0)
@@ -86,36 +112,25 @@ int RiffPromoter::ParseAdtl()
 	int32_t chRead;
 	do {
 		chRead = 0;
-	} while (Read(m_buf, 1, &chRead) == 0 && chRead != 0 && chRead == 1 && m_buf[0] != 0);
+	} while (Read(m_buf, 1, &chRead) == 0 && chRead == 1 && m_buf[0] != 0);
 
-	int64_t newPos = 0;
-	Seek(startPos + chunkSize, 0, &newPos);
+	SeekAbs(startPos + chunkSize);
 	return 0;
 }
 
 int RiffPromoter::ParseInfo()
 {
-	int32_t readBytes = 0;
-	Read(m_buf, 8, &readBytes);
-
-	int64_t chunkSize;
-	if (readBytes == 0)
-		chunkSize = 0;
-	else if (readBytes == 8)
-		chunkSize = (int64_t)ReadU32LE(m_buf + 4);
-	else
-		chunkSize = -1;
-
+	int64_t chunkSize = ReadChunkHeader();
 	if (chunkSize == 0)
 		return 0;
 	if (chunkSize < 0)
 		return -1;
 
+	int64_t startPos = m_pos;
 	char tag[5];
 	sce_paf_memcpy(tag, m_buf, 4);
 	tag[4] = 0;
 
-	int64_t startPos = m_pos;
 	if (chunkSize % 2 == 1)
 		chunkSize++;
 
@@ -124,7 +139,7 @@ int RiffPromoter::ParseInfo()
 
 	int32_t dataRead = 0;
 	Read(m_buf, (size_t)chunkSize, &dataRead);
-	if (dataRead != chunkSize)
+	if ((uint32_t)dataRead != (uint64_t)chunkSize)
 		return -1;
 
 	paf::string rawStr((const char *)m_buf, (size_t)dataRead);
@@ -167,8 +182,7 @@ int RiffPromoter::ParseInfo()
 		sce_paf_memcmp(m_buf, "ITCH", 4);
 	}
 
-	int64_t newPos = 0;
-	Seek(startPos + chunkSize, 0, &newPos);
+	SeekAbs(startPos + chunkSize);
 	return 0;
 }
 
@@ -193,17 +207,8 @@ int RiffPromoter::ParseList(uint32_t endPos)
 	}
 
 	while ((uint64_t)m_pos < (uint64_t)endPos) {
-		int32_t hdrRead = 0;
-		Read(m_buf, 8, &hdrRead);
+		int64_t chunkSize = ReadChunkHeader();
 		int64_t startPos = m_pos;
-
-		int64_t chunkSize;
-		if (hdrRead == 0)
-			chunkSize = 0;
-		else if (hdrRead == 8)
-			chunkSize = (int64_t)ReadU32LE(m_buf + 4);
-		else
-			chunkSize = -1;
 
 		if (chunkSize <= 0)
 			return -1;
@@ -212,20 +217,15 @@ int RiffPromoter::ParseList(uint32_t endPos)
 		if (chunkSize % 2 == 1)
 			chunkSize++;
 
-		int64_t newPos = 0;
-		Seek(startPos + chunkSize, 0, &newPos);
+		SeekAbs(startPos + chunkSize);
 	}
 	return 0;
 }
 
 int RiffPromoter::ParseCue()
 {
-	uint8_t countBuf[4];
-	int32_t readBytes = 0;
-
-	Read(countBuf, 4, &readBytes);
-	if (readBytes == 4) {
-		int32_t count = (int32_t)ReadU32LE(countBuf);
+	int32_t count = ReadU32();
+	if (count > 0) {
 		for (int32_t i = 0; i < count; i++) {
 			uint8_t entryBuf[5];
 			int32_t itemRead = 0;
@@ -240,20 +240,23 @@ int RiffPromoter::ParseCue()
 
 void RiffPromoter::ParseFmt()
 {
-	uint8_t fmtBuf[2];
-	uint8_t chBuf[2];
-	uint8_t srBuf[4];
-	uint8_t avgBuf[4];
-	uint8_t alignBuf[2];
-	uint8_t bpsBuf[2];
+	int16_t fmtTag = (int16_t)ReadU16();
+	switch (fmtTag) {
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 4:
+	case 5:
+	case 6:
+	case 7:
+		break;
+	default:
+		break;
+	}
 
-	int32_t readBytes = 0;
-	Read(fmtBuf, 2, &readBytes);
-
-	readBytes = 0;
-	Read(chBuf, 2, &readBytes);
-	int32_t channels = (readBytes == 2) ? (int32_t)ReadU16LE(chBuf) : 0xFFFF;
-	if (channels != 0) {
+	int32_t channels = ReadU16();
+	if (channels > 0) {
 		int32_t chType = 0;
 		switch (channels) {
 		case 1:
@@ -282,22 +285,13 @@ void RiffPromoter::ParseFmt()
 		m_meta.channelType = chType;
 	}
 
-	readBytes = 0;
-	Read(srBuf, 4, &readBytes);
-	int32_t samplingRate = (readBytes == 4) ? (int32_t)ReadU32LE(srBuf) : -1;
+	int32_t samplingRate = ReadU32();
 	if (samplingRate != 0)
 		m_meta.samplingRate = samplingRate;
 
-	readBytes = 0;
-	Read(avgBuf, 4, &readBytes);
-	int32_t avgBytes = (readBytes == 4) ? (int32_t)ReadU32LE(avgBuf) : -1;
-
-	readBytes = 0;
-	Read(alignBuf, 2, &readBytes);
-
-	readBytes = 0;
-	Read(bpsBuf, 2, &readBytes);
-	int32_t bitsPerSample = (readBytes == 2) ? (int32_t)ReadU16LE(bpsBuf) : 0xFFFF;
+	int32_t avgBytes = ReadU32();
+	(void)ReadU16();
+	int32_t bitsPerSample = ReadU16();
 
 	if (avgBytes != 0 && channels > 0 && bitsPerSample > 0 && samplingRate != 0) {
 		uint32_t bitrate = (uint32_t)(samplingRate * bitsPerSample * channels);
@@ -312,22 +306,11 @@ int RiffPromoter::ParseChunks(uint64_t startOffset, uint64_t endOffset)
 	if (endOffset != 0 && endOffset <= startOffset)
 		return 1;
 
-	int64_t curPos = 0;
-	if (Seek((int64_t)startOffset, 0, &curPos) != 0)
+	if (SeekAbs((int64_t)startOffset) != 0)
 		return 2;
 
 	while (1) {
-		int32_t hdrRead = 0;
-		Read(m_buf, 8, &hdrRead);
-
-		int64_t chunkSize;
-		if (hdrRead == 0)
-			chunkSize = 0;
-		else if (hdrRead == 8)
-			chunkSize = (int64_t)ReadU32LE(m_buf + 4);
-		else
-			chunkSize = -1;
-
+		int64_t chunkSize = ReadChunkHeader();
 		if (chunkSize <= 0)
 			break;
 
@@ -339,14 +322,13 @@ int RiffPromoter::ParseChunks(uint64_t startOffset, uint64_t endOffset)
 		if (chunkSize % 2 == 1)
 			chunkSize++;
 
-		int64_t nextPos = (int64_t)bodyPos + chunkSize;
 		if (sce_paf_memcmp(m_buf, "fmt ", 4) == 0) {
 			ParseFmt();
 		} else if (sce_paf_memcmp(m_buf, "fact", 4) == 0) {
 		} else if (sce_paf_memcmp(m_buf, "cue ", 4) == 0) {
 			ParseCue();
 		} else if (sce_paf_memcmp(m_buf, "LIST", 4) == 0) {
-			ParseList((uint32_t)nextPos);
+			ParseList((uint32_t)(bodyPos + (uint64_t)chunkSize));
 		} else if (sce_paf_memcmp(m_buf, "DISP", 4) == 0) {
 			ParseDisp(chunkSize);
 		} else if (sce_paf_memcmp(m_buf, "plst", 4) == 0) {
@@ -357,27 +339,21 @@ int RiffPromoter::ParseChunks(uint64_t startOffset, uint64_t endOffset)
 			m_flags |= 4;
 		}
 
-		int64_t soughtPos = 0;
-		Seek(nextPos, 0, &soughtPos);
+		SeekAbs((int64_t)bodyPos + chunkSize);
 	}
 	return 0;
 }
 
 int RiffPromoter::ParseRiff()
 {
-	int64_t startPos = 0;
-	if (Seek(0, 0, &startPos) != 0)
+	if (SeekAbs(0) != 0)
 		return 37;
 
-	int32_t readBytes = 0;
-	Read(m_buf, 8, &readBytes);
-	if (readBytes == 0)
+	int64_t chunkSize = ReadChunkHeader();
+	if (chunkSize == 0)
 		return 0;
-	if (readBytes != 8)
+	if (chunkSize < 0)
 		return 37;
-
-	if (ReadU32LE(m_buf + 4) == 0)
-		return 0;
 
 	if (sce_paf_memcmp(m_buf, "RIFF", 4) != 0) {
 		m_buf[4] = 0;
@@ -398,20 +374,23 @@ int RiffPromoter::ParseRiff()
 	m_flags |= 2;
 
 	int ret = ParseChunks((uint64_t)m_pos, 50000);
-	if (ret == 0) {
-		uint64_t pos = (uint64_t)m_pos;
-		uint64_t size = (uint64_t)m_fileSize;
-		if (pos < size) {
-			uint64_t tailStart = pos;
-			if (size >= 5000) {
-				uint64_t cand = size - 5000;
-				if (cand >= pos)
-					tailStart = cand;
-			}
-			ret = ParseChunks(tailStart, 0);
+	if (ret != 0)
+		return ret;
+
+	uint64_t pos = (uint64_t)m_pos;
+	uint64_t size = (uint64_t)m_fileSize;
+	if (pos < size) {
+		uint64_t tailStart = pos;
+		if (size >= 5000) {
+			uint64_t cand = size - 5000;
+			if (cand >= pos)
+				tailStart = cand;
 		}
+		ret = ParseChunks(tailStart, 0);
+		if (ret != 0)
+			return ret;
 	}
-	return ret;
+	return 0;
 }
 
 int RiffPromoter::Parse(const char *path, MusicMetadata *outMeta)
@@ -473,31 +452,30 @@ extern "C" int RiffPromoterPromote(metagen::DbContext *dbCtx,
 	metagen::RiffPromoter *promoter = NULL;
 	int32_t configVer = -1;
 
-	if (fileCtx != NULL && fileCtx->filePath != NULL) {
-		promoter = new metagen::RiffPromoter();
-		if (promoter != NULL && promoter->Initialize() == 0 &&
-		    promoter->Parse(fileCtx->filePath, &meta) == 0) {
-			promoter->Release();
-		} else {
-			meta.status = 7;
-		}
-	} else {
+	if (fileCtx == NULL || fileCtx->filePath == NULL ||
+	    (promoter = new metagen::RiffPromoter()) == NULL ||
+	    promoter->Initialize() != 0 ||
+	    promoter->Parse(fileCtx->filePath, &meta) != 0) {
 		meta.status = 7;
+	} else {
+		promoter->Release();
 	}
 
 	if (fileCtx != NULL) {
-		paf::string path(fileCtx->filePath);
+		paf::string path;
+		path = fileCtx->filePath;
 		if (!path.empty()) {
 			size_t slashPos = path.rfind("/", path.size(), sce_paf_strlen("/"));
-			if (slashPos == paf::string::npos) {
-				meta.fileName = path;
-			} else {
+			if (slashPos != paf::string::npos) {
 				meta.dirPath = path.substr(0, slashPos);
 				meta.fileName = path.substr(slashPos + 1, path.size() - slashPos);
+			} else {
+				meta.fileName = path;
 			}
 		}
-		configVer = fileCtx->configVersion;
 	}
+	if (fileCtx != NULL)
+		configVer = fileCtx->configVersion;
 
 	metagen::MusicDbWriter writer;
 	int ret = writer.Write(dbCtx, callbacks, checkCancel, &meta, true, configVer);

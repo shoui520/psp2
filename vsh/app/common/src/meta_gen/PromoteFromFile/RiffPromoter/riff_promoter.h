@@ -14,8 +14,8 @@ public:
 	RiffPromoter();
 	virtual ~RiffPromoter();
 
-	int Release();
-	int Initialize();
+	int __attribute__((noinline)) Release();
+	int __attribute__((noinline)) Initialize();
 	void ParseDisp(int64_t chunkSize);
 	int ParseAdtl();
 	int ParseInfo();
@@ -26,6 +26,13 @@ public:
 	int ParseRiff();
 	int Parse(const char *path, MusicMetadata *outMeta);
 
+private:
+	inline int32_t ReadU16();
+	inline int32_t ReadU32();
+	inline int64_t ReadChunkHeader();
+	inline int SeekAbs(int64_t offset);
+
+public:
 	int32_t m_flags;		/* +0x03C */
 	MusicMetadata m_meta;		/* +0x040..+0x187 */
 };

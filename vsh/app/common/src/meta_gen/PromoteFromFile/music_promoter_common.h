@@ -35,20 +35,30 @@ MusicHeapOps * __attribute__((noinline)) InitMusicHeap(paf::memory::HeapAllocato
 /* Metadata collected by an audio format parser (328 bytes) */
 struct MusicMetadata {
 	MusicMetadata()
-		: mrid(-1), contentId(-1), hasContent(false), status(0),
-		  artist(), artistReading(), albumName(), albumNameReading(),
-		  albumArtist(), albumArtistReading(), title(), titleReading(),
-		  genre(), genreReading(), dirPath(), fileName(),
-		  trackNum(0), totalTracks(0), discNum(0),
-		  releasedDate(), comment(), iconPath(),
-		  iconOffset(0), iconSize(0), iconCodecType(0),
-		  iconWidth(0), iconHeight(0), iconDataType(0),
-		  composer(), lyricist(),
-		  drmType(0), reservedFlags(0), duration(0),
-		  bitrate(0), samplingRate(0), codecType(0),
-		  channelType(0), containerType(0), fileSize(0),
-		  titleFromFilename(false)
 	{
+		mrid = -1;
+		contentId = -1;
+		hasContent = false;
+		status = 0;
+		trackNum = 0;
+		totalTracks = 0;
+		discNum = 0;
+		iconOffset = 0;
+		iconSize = 0;
+		iconCodecType = 0;
+		iconWidth = 0;
+		iconHeight = 0;
+		iconDataType = 0;
+		drmType = 0;
+		reservedFlags = 0;
+		duration = 0;
+		bitrate = 0;
+		samplingRate = 0;
+		codecType = 0;
+		channelType = 0;
+		containerType = 0;
+		fileSize = 0;
+		titleFromFilename = false;
 		artist.clear();
 		artistReading.clear();
 		albumName.clear();
