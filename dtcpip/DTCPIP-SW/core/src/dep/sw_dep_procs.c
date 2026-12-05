@@ -2108,7 +2108,15 @@ static int swDepAesHwSubmit(struct SwDepAesHw *hw, struct SwDepAesReq *req)
 static void swDepAesReqRingInit(struct SwDepAesReqRing *ring)
 {
 	ring->head = ring->items;
-	ring->tail = ring->items;
+	ring->tail = ring->head;
+	ring->end = ring->items + 16;
+	ring->count = 0;
+}
+
+void swDepAesReqRingInitCopy01(struct SwDepAesReqRing *ring)
+{
+	ring->head = ring->items;
+	ring->tail = ring->head;
 	ring->end = ring->items + 16;
 	ring->count = 0;
 }

@@ -760,6 +760,44 @@ int swDepMutexDeleteCopy01(SceKernelLwMutexWork *mutex)
 	return swDepMutexDeleteRawCopy04(mutex);
 }
 
+/* per-TU copies of the event and thread helpers */
+int swDepEventFiniCopy01(struct SwDepEvent *event)
+{
+	sceKernelDeleteLwCond(&event->cond);
+	sceKernelDeleteLwMutex(&event->mutex);
+	return 0;
+}
+
+int swDepEventFiniCopy02(struct SwDepEvent *event)
+{
+	sceKernelDeleteLwCond(&event->cond);
+	sceKernelDeleteLwMutex(&event->mutex);
+	return 0;
+}
+
+int swDepEventSignalCopy01(struct SwDepEvent *event)
+{
+	sceKernelLockLwMutex(&event->mutex, 1, NULL);
+	event->signaled = 1;
+	sceKernelSignalLwCond(&event->cond);
+	sceKernelUnlockLwMutex(&event->mutex, 1);
+	return 0;
+}
+
+int swDepThreadJoinRawCopy01(struct SwDepThread *thread)
+{
+	int status;
+
+	status = sceKernelWaitThreadEnd(thread->threadId, NULL, NULL);
+	sceKernelDeleteThread(thread->threadId);
+	return status;
+}
+
+void *swDepMallocCopy01(size_t size)
+{
+	return malloc(size);
+}
+
 /* heap wrappers */
 void *swDepMalloc(size_t size)
 {
