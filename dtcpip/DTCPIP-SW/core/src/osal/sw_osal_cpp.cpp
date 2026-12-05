@@ -1383,7 +1383,7 @@ extern "C" unsigned int swGetTickMsCopy01(void)
 	return swGetTickMs();
 }
 
-extern "C" int swTimeOutsideWindowCopy(int unused, unsigned int *start,
+extern "C" int swTimeOutsideWindowCopy(void *unused, unsigned int *start,
 				       unsigned int *end)
 {
 	unsigned char result = 0;
@@ -1396,5 +1396,181 @@ extern "C" int swTimeOutsideWindowCopy(int unused, unsigned int *start,
 	} else if (now >= *end && *start > now) {
 		result = 1;
 	}
+	return result;
+}
+
+/* timeout table: 12 start/end pairs with a per-slot enable byte */
+struct SwTimeoutSlotTable {
+	unsigned char preTimeoutFields[0x90];
+	unsigned int start0;		/* 0x90 */
+	unsigned int end0;		/* 0x94 */
+	unsigned int start1;		/* 0x98 */
+	unsigned int end1;		/* 0x9c */
+	unsigned int start2;		/* 0xa0 */
+	unsigned int end2;		/* 0xa4 */
+	unsigned int start3;		/* 0xa8 */
+	unsigned int end3;		/* 0xac */
+	unsigned int start4;		/* 0xb0 */
+	unsigned int end4;		/* 0xb4 */
+	unsigned int start5;		/* 0xb8 */
+	unsigned int end5;		/* 0xbc */
+	unsigned int start6;		/* 0xc0 */
+	unsigned int end6;		/* 0xc4 */
+	unsigned int start7;		/* 0xc8 */
+	unsigned int end7;		/* 0xcc */
+	unsigned int start8;		/* 0xd0 */
+	unsigned int end8;		/* 0xd4 */
+	unsigned char enabled0;		/* 0xd8 */
+	unsigned char enabled1;		/* 0xd9 */
+	unsigned char enabled2;		/* 0xda */
+	unsigned char enabled3;		/* 0xdb */
+	unsigned char enabled4;		/* 0xdc */
+	unsigned char enabled5;		/* 0xdd */
+	unsigned char enabled6;		/* 0xde */
+	unsigned char enabled7;		/* 0xdf */
+	unsigned char enabled8;		/* 0xe0 */
+	unsigned char gapE1[3];	/* 0xe1 */
+	unsigned int start9;		/* 0xe4 */
+	unsigned int end9;		/* 0xe8 */
+	unsigned char enabled9;		/* 0xec */
+	unsigned char gapED[3];	/* 0xed */
+	unsigned int start10;		/* 0xf0 */
+	unsigned int end10;		/* 0xf4 */
+	unsigned char enabled10;	/* 0xf8 */
+	unsigned char gapF9[3];	/* 0xf9 */
+	unsigned int start11;		/* 0xfc */
+	unsigned int end11;		/* 0x100 */
+	unsigned char enabled11;	/* 0x104 */
+};
+
+extern "C" int swTimeoutOutsideWindowCopy01(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	unsigned char result = 0;
+
+	if (view->enabled0 != 0)
+		result = (unsigned char)swTimeOutsideWindowCopy(self,
+				&view->start0, &view->end0);
+	return result;
+}
+
+extern "C" int swTimeoutOutsideWindowCopy02(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	unsigned char result = 0;
+
+	if (view->enabled1 != 0)
+		result = (unsigned char)swTimeOutsideWindowCopy(self,
+				&view->start1, &view->end1);
+	return result;
+}
+
+extern "C" int swTimeoutOutsideWindowCopy03(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	unsigned char result = 0;
+
+	if (view->enabled2 != 0)
+		result = (unsigned char)swTimeOutsideWindowCopy(self,
+				&view->start2, &view->end2);
+	return result;
+}
+
+extern "C" int swTimeoutOutsideWindowCopy04(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	unsigned char result = 0;
+
+	if (view->enabled3 != 0)
+		result = (unsigned char)swTimeOutsideWindowCopy(self,
+				&view->start3, &view->end3);
+	return result;
+}
+
+extern "C" int swTimeoutOutsideWindowCopy05(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	unsigned char result = 0;
+
+	if (view->enabled4 != 0)
+		result = (unsigned char)swTimeOutsideWindowCopy(self,
+				&view->start4, &view->end4);
+	return result;
+}
+
+extern "C" int swTimeoutOutsideWindowCopy06(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	unsigned char result = 0;
+
+	if (view->enabled5 != 0)
+		result = (unsigned char)swTimeOutsideWindowCopy(self,
+				&view->start5, &view->end5);
+	return result;
+}
+
+extern "C" int swTimeoutOutsideWindowCopy07(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	unsigned char result = 0;
+
+	if (view->enabled6 != 0)
+		result = (unsigned char)swTimeOutsideWindowCopy(self,
+				&view->start6, &view->end6);
+	return result;
+}
+
+extern "C" int swTimeoutOutsideWindowCopy08(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	unsigned char result = 0;
+
+	if (view->enabled7 != 0)
+		result = (unsigned char)swTimeOutsideWindowCopy(self,
+				&view->start7, &view->end7);
+	return result;
+}
+
+extern "C" int swTimeoutOutsideWindowCopy09(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	unsigned char result = 0;
+
+	if (view->enabled8 != 0)
+		result = (unsigned char)swTimeOutsideWindowCopy(self,
+				&view->start8, &view->end8);
+	return result;
+}
+
+extern "C" int swTimeoutOutsideWindowCopy10(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	unsigned char result = 0;
+
+	if (view->enabled9 != 0)
+		result = (unsigned char)swTimeOutsideWindowCopy(self,
+				&view->start9, &view->end9);
+	return result;
+}
+
+extern "C" int swTimeoutOutsideWindowCopy11(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	unsigned char result = 0;
+
+	if (view->enabled10 != 0)
+		result = (unsigned char)swTimeOutsideWindowCopy(self,
+				&view->start10, &view->end10);
+	return result;
+}
+
+extern "C" int swTimeoutOutsideWindowCopy12(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	unsigned char result = 0;
+
+	if (view->enabled11 != 0)
+		result = (unsigned char)swTimeOutsideWindowCopy(self,
+				&view->start11, &view->end11);
 	return result;
 }

@@ -848,3 +848,425 @@ extern "C" int swPtr4CTargetNibbleCopy(void *self, unsigned short *out,
 	*nibble = target->nibble & 0xF;
 	return 0;
 }
+
+extern "C" int swSerializeHeadersCopy01(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy02(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy03(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy04(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy05(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy06(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy07(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy08(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy09(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy10(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy11(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy12(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy13(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy14(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy15(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy16(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy17(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy18(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+extern "C" int swSerializeHeadersCopy19(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset)
+{
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	return err;
+}
+
+/* extra header data referenced by the concrete packet subclasses */
+struct SwPacketExtraView {
+	unsigned char gap[0x3c];
+	const void *at3c;	/* 0x3c */
+	const void *at40;	/* 0x40 */
+	const void *at44;	/* 0x44 */
+	const void *at48;	/* 0x48 */
+};
+
+extern "C" int swSerializeHeadersExtra44L2CCopy(SwAkePacket *self, unsigned char *out,
+					   unsigned int *offset)
+{
+	struct SwPacketExtraView *view = (struct SwPacketExtraView *)self;
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	if (view->at44 == NULL)
+		return 4;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		err = self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	if (err == 0) {
+		memcpy(out + *offset, view->at44, 0x2c);
+		*offset += 0x2c;
+	}
+	return err;
+}
+
+extern "C" int swSerializeHeadersExtra44L1ACopy(SwAkePacket *self, unsigned char *out,
+					   unsigned int *offset)
+{
+	struct SwPacketExtraView *view = (struct SwPacketExtraView *)self;
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	if (view->at44 == NULL)
+		return 4;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		err = self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	if (err == 0) {
+		memcpy(out + *offset, view->at44, 0x1a);
+		*offset += 0x1a;
+	}
+	return err;
+}
+
+extern "C" int swSerializeHeadersExtra40L0ECopy(SwAkePacket *self, unsigned char *out,
+					   unsigned int *offset)
+{
+	struct SwPacketExtraView *view = (struct SwPacketExtraView *)self;
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	if (view->at40 == NULL)
+		return 4;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		err = self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	if (err == 0) {
+		memcpy(out + *offset, view->at40, 0xe);
+		*offset += 0xe;
+	}
+	return err;
+}
+
+extern "C" int swSerializeHeadersExtra3CL01Copy(SwAkePacket *self, unsigned char *out,
+					   unsigned int *offset)
+{
+	struct SwPacketExtraView *view = (struct SwPacketExtraView *)self;
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	if (view->at3c == NULL)
+		return 4;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		err = self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	if (err == 0) {
+		memcpy(out + *offset, view->at3c, 1);
+		*offset += 1;
+	}
+	return err;
+}
+
+extern "C" int swSerializeHeadersExtra48L1BCopy(SwAkePacket *self, unsigned char *out,
+					   unsigned int *offset)
+{
+	struct SwPacketExtraView *view = (struct SwPacketExtraView *)self;
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	if (view->at48 == NULL)
+		return 4;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		err = self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	if (err == 0) {
+		memcpy(out + *offset, view->at48, 0x1b);
+		*offset += 0x1b;
+	}
+	return err;
+}
+
+extern "C" int swSerializeHeadersExtra3CL01BCopy(SwAkePacket *self, unsigned char *out,
+					   unsigned int *offset)
+{
+	struct SwPacketExtraView *view = (struct SwPacketExtraView *)self;
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	if (view->at3c == NULL)
+		return 4;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		err = self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	if (err == 0) {
+		memcpy(out + *offset, view->at3c, 1);
+		*offset += 1;
+	}
+	return err;
+}
+
+extern "C" int swSerializeHeadersExtra40L0EBCopy(SwAkePacket *self, unsigned char *out,
+					   unsigned int *offset)
+{
+	struct SwPacketExtraView *view = (struct SwPacketExtraView *)self;
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	if (view->at40 == NULL)
+		return 4;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		err = self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	if (err == 0) {
+		memcpy(out + *offset, view->at40, 0xe);
+		*offset += 0xe;
+	}
+	return err;
+}
