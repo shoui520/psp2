@@ -143,6 +143,16 @@ int SwString::initFrom(const char *src, size_t len)
 	return 1;
 }
 
+int SwString::assignCStrCopy(SwString *self, const char *src)
+{
+	const char *data = src;
+	size_t len = 0;
+
+	if (src != NULL)
+		len = strlen(src);
+	return self->initFrom(data, len);
+}
+
 const char *SwString::c_str() const
 {
 	if (!m_buf)

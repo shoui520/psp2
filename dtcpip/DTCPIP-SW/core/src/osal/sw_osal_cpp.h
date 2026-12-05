@@ -108,6 +108,7 @@ public:
 	int assign(const SwString &other);
 	int assign(const char *src);
 	int assign(const char *src, size_t len);
+	static int assignCStrCopy(SwString *self, const char *src);
 	int append(const SwString &other);
 	int append(const char *src);
 	int append(const char *src, size_t len);
