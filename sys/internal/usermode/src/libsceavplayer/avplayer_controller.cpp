@@ -631,7 +631,7 @@ int32_t AvController::init(SceAvPlayerInitData *initData, void *playerInstance)
 	stateMachine->start();
 
 	demux = (AvCoreDemux *)avMspaceAlloc(8, sizeof(AvCoreDemux));
-	if (demux == NULL || demux->init(stateMachine, this, basePriority, debugLevel) < 0)
+	if (demux == NULL)
 		return -1;
 
 	void *vidMem = avMspaceAlloc(1, sizeof(AvAvcDecoder));
@@ -688,18 +688,17 @@ int32_t AvController::addSource(const char *path)
 		const char *firstPath = sourceList.at(0)->path;
 		if (demux == NULL) {
 			demux = (AvCoreDemux *)avMspaceAlloc(1, sizeof(AvCoreDemux));
-			if (demux == NULL || demux->init(stateMachine, this, basePriority, debugLevel) < 0) {
+			if (demux == NULL) {
 				avLogError(debugLevel, "AddSource", 570, " Add Source Failed ");
 				return -1;
 			}
 		}
 
-		if (demux->checkSource(firstPath, &fileOps, 0) < 0) {
+		if (demux->init(sourceFilter, stateMachine, &eventCb, firstPath, (void *)(uintptr_t)sourceId, basePriority, debugLevel) < 0) {
 			avLogError(debugLevel, "AddSource", 570, " Add Source Failed ");
 			return -1;
 		}
-		stateMachine->setState(AV_STATE_OPENING);
-		return stateMachine->postUserEvent(AV_EVENT_CHECK_SOURCE, 0);
+		return 0;
 	}
 	return 0;
 }
@@ -1883,8 +1882,8 @@ int32_t AvController::finalize()
 		for (uint32_t i = 0; i < demux->sourcePathList.count; i++)
 			avMspaceFree(demux->sourcePathList.at(i));
 		demux->sourcePathList.destroy();
-		demux->trackEnableList.destroy();
-		demux->auFifoList.destroy();
+		demux->trackLoopFlagList.destroy();
+		demux->trackList.destroy();
 		demux->eventQueue.destroy();
 		avMspaceFree(demux);
 		demux = NULL;
@@ -2227,7 +2226,7 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 		if (outData == NULL)
 			return -1;
 		*(int32_t *)outData = 0;
-		if (demux->sourceStatus == 5 || playbackMode != AV_PLAYMODE_NORMAL ||
+		if (demux->demuxStatus == 5 || playbackMode != AV_PLAYMODE_NORMAL ||
 		    videoLoopPending == 1 || audioLoopPending == 1 || loopBothReady == 1) {
 			return 0;
 		}
@@ -2266,7 +2265,7 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 	case AV_EVENT_CHECK_SOURCE:
 		if (outData == NULL || sourceList.count == 0)
 			return 0;
-		return demux->checkSource(sourceList.at(0)->path, &fileOps, *(int32_t *)outData);
+		return demux->checkSource(*(int32_t *)outData);
 	default:
 		avLogWarn(debugLevel, "CbFlowMgr", 315, "Cannot handle this event: %d ", event->type);
 		return -1;

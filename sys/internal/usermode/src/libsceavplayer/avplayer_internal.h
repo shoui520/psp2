@@ -698,7 +698,7 @@ struct AvMp4MemReplacement {
 	SceAvPlayerDeallocate deallocate;
 };
 
-/* AvSourceFilter base class (virtual interface, 24 bytes) */
+/* AvSourceFilter base class (virtual interface, 28 bytes) */
 class AvSourceFilter {
 public:
 	SceAvPlayerFileReplacement *fileOpsPtr;
@@ -706,6 +706,7 @@ public:
 	int32_t debugLevel;
 	void *demuxHeapMem;
 	uint32_t demuxHeapSize;
+	int32_t playbackMode;
 
 	virtual ~AvSourceFilter();
 	virtual int32_t verifyURI(const char *uri, int32_t priority);
@@ -733,7 +734,6 @@ public:
 /* AvMp4SourceFilter : public AvSourceFilter (120 bytes = 0x78) */
 class AvMp4SourceFilter : public AvSourceFilter {
 public:
-	int32_t playbackMode;
 	int32_t state;
 	void *mp4Demux;
 	int32_t streamCount;
@@ -887,29 +887,41 @@ struct AvSourceEntry {
 	char path[512];
 };
 
-/* AvCoreDemux (328 bytes) */
+/* Demux per-track FIFO entry (12 bytes) */
+struct AvDemuxTrackEntry {
+	uint32_t trackIndex;
+	int32_t enabled;
+	AvAuFifo *fifo;
+};
+
+/* AvCoreDemux (328 bytes = 0x148) */
 class AvCoreDemux {
 public:
 	volatile uint32_t stopFlag;
-	volatile uint32_t eventPendingFlag;
-	SceUID threadId;
-	AvSourceFilter *sourceFilter;
-	int32_t debugLevel;
-	int32_t basePriority;
-	AvStateMachine *stateMachine;
-	AvController *controller;
-	AvList<AvEvent> eventQueue;
-	AvList<AvAuFifo *> auFifoList;
-	int32_t playbackMode;
-	int32_t sourceStatus;
-	int32_t eofReached;
-	int32_t loopEnabled;
+	volatile uint32_t isRunning;
 	int32_t streamCount;
-	AvList<int32_t> trackEnableList;
+	AvSourceFilter *sourceFilter;
+	uint8_t loopEnabled;
+	uint8_t pausedForSeek;
+	uint8_t demuxFlagsPad[6];
+	volatile int64_t discardTargetPts;
+	int32_t playbackMode;
+	uint32_t playbackModePad;
+	AvList<AvEvent> eventQueue;
+	AvList<AvDemuxTrackEntry *> trackList;
+	AvStateMachine *stateMachine;
+	SceUID threadId;
+	SceAvPlayerEventReplacement *eventCb;
+	void *playerInstance;
+	int32_t debugLevel;
+	int32_t demuxStatus;
+	int32_t basePriority;
+	uint32_t demuxAlignPad;
+	AvList<int32_t> trackLoopFlagList;
 	AvList<char *> sourcePathList;
 
-	int32_t init(AvStateMachine *sm, AvController *ctrl, int32_t priority, int32_t dbgLevel);
-	int32_t checkSource(const char *path, SceAvPlayerFileReplacement *fileOps, int32_t isRetry);
+	int32_t init(AvSourceFilter *srcFilter, AvStateMachine *sm, SceAvPlayerEventReplacement *evtCb, const char *path, void *player, int32_t priority, int32_t dbgLevel);
+	int32_t checkSource(int32_t isRetry);
 	int32_t start();
 	int32_t addNewEvent(int32_t eventType, int64_t payload);
 	int32_t processEvent();
@@ -922,8 +934,8 @@ public:
 	int32_t setPlaybackMode(int32_t mode);
 	int32_t getTrackOffset(uint32_t trackIndex);
 	int32_t getSourceType();
-	int32_t discardAu(uint32_t trackIndex);
-	int32_t flushAllAUs();
+	int32_t discardAu(int64_t pts);
+	int32_t flushAllAUs(uint32_t trackIndex);
 	int32_t getStreamCount();
 	void setLooping(uint8_t enable);
 	int32_t getEnabledStreamCount();
