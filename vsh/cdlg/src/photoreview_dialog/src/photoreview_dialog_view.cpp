@@ -307,7 +307,7 @@ PhotoReviewView::PhotoReviewView(Plugin *plugin)
 	  m_path(), m_mode(0), m_uiShown(false), m_hasFatalError(false), m_fatalError(0),
 	  m_saveConfirmDialog(), m_saveWaitDialog(), m_errorDialog(),
 	  m_photoSize(0.0f, 0.0f, 0.0f, 0.0f), m_fitSize(0.0f, 0.0f, 0.0f, 0.0f),
-	  m_reserved624(0.0f, 0.0f, 0.0f, 0.0f), m_reserved640(0.0f, 0.0f), m_decodeHeap(NULL),
+	  m_zoomOrigin(0.0f, 0.0f, 0.0f, 0.0f), m_panOffset(0.0f, 0.0f), m_decodeHeap(NULL),
 	  m_workMemory(NULL), m_infobarShown(1), m_bgColor(1.0f, 1.0f, 1.0f, 1.0f),
 	  m_viewSize(s_viewSizeFull), m_photoTitle(""), m_gameTitle(""), m_gameComment(""),
 	  m_storeContentId()
@@ -732,17 +732,17 @@ void PhotoReviewView::OnGesture14(int32_t type, ui::Handler *self, ui::Event *e)
 	if (w == NULL || !w->IsInherit(ui::Plane::TypeName()))
 		return;
 
-	const inputdevice::touchscreen::Data *t1 = NULL;
-	const inputdevice::touchscreen::Data *t2 = NULL;
+	const inputdevice::touchscreen::Data *touchA = NULL;
+	const inputdevice::touchscreen::Data *touchB = NULL;
 
 	s_pinchStartDist = 0.0f;
-	inputdevice::touchscreen::GetData(0, (uint32_t)e->m_data[0], &t1);
-	inputdevice::touchscreen::GetData(0, (uint32_t)e->m_data[1], &t2);
-	if (t1 != NULL && t2 != NULL) {
-		math::v2 p1((float)t1->x, (float)t1->y);
-		math::v2 p2((float)t2->x, (float)t2->y);
+	inputdevice::touchscreen::GetData(0, (uint32_t)e->m_data[0], &touchA);
+	inputdevice::touchscreen::GetData(0, (uint32_t)e->m_data[1], &touchB);
+	if (touchA != NULL && touchB != NULL) {
+		math::v2 posA((float)touchA->x, (float)touchA->y);
+		math::v2 posB((float)touchB->x, (float)touchB->y);
 
-		s_pinchStartDist = sce::Vectormath::Simd::Aos::length((p2 - p1).getImpl()).getAsFloat();
+		s_pinchStartDist = sce::Vectormath::Simd::Aos::length((posB - posA).getImpl()).getAsFloat();
 	}
 
 	Plugin::TemplateOpenParam tmplParam;
@@ -792,15 +792,15 @@ void PhotoReviewView::OnGesture15(int32_t type, ui::Handler *self, ui::Event *e)
 				 curSize.extract_y() >= maxSize.extract_y() - 1.0f));
 
 	if (atMin || atMax) {
-		const inputdevice::touchscreen::Data *t1 = NULL;
-		const inputdevice::touchscreen::Data *t2 = NULL;
+		const inputdevice::touchscreen::Data *touchA = NULL;
+		const inputdevice::touchscreen::Data *touchB = NULL;
 
-		inputdevice::touchscreen::GetData(0, (uint32_t)e->m_data[0], &t1);
-		inputdevice::touchscreen::GetData(0, (uint32_t)e->m_data[1], &t2);
-		if (t1 != NULL && t2 != NULL) {
-			math::v2 p1((float)t1->x, (float)t1->y);
-			math::v2 p2((float)t2->x, (float)t2->y);
-			float dist = sce::Vectormath::Simd::Aos::length((p2 - p1).getImpl()).getAsFloat();
+		inputdevice::touchscreen::GetData(0, (uint32_t)e->m_data[0], &touchA);
+		inputdevice::touchscreen::GetData(0, (uint32_t)e->m_data[1], &touchB);
+		if (touchA != NULL && touchB != NULL) {
+			math::v2 posA((float)touchA->x, (float)touchA->y);
+			math::v2 posB((float)touchB->x, (float)touchB->y);
+			float dist = sce::Vectormath::Simd::Aos::length((posB - posA).getImpl()).getAsFloat();
 			float alpha = ((atMin && dist < s_pinchStartDist) ||
 				       (atMax && dist > s_pinchStartDist))
 					      ? 0.3f
@@ -1018,10 +1018,10 @@ void PhotoReviewView::OnZoomAnimEnd(paf::Timer *t, ui::AnimListener *listener)
 		sv->SetMinViewSize(math::v2(m_viewSize.extract_x(), m_viewSize.extract_y()));
 }
 
-void PhotoReviewView::ZoomAnimEndCB(paf::Timer *t, ui::AnimListener *listener, void *data1,
-				    void *data2, void *data3)
+void PhotoReviewView::ZoomAnimEndCB(paf::Timer *t, ui::AnimListener *listener, void *userdata,
+				    void *argB, void *argC)
 {
-	((PhotoReviewView *)data1)->OnZoomAnimEnd(t, listener);
+	((PhotoReviewView *)userdata)->OnZoomAnimEnd(t, listener);
 }
 
 void PhotoReviewView::OnStoreButtonDecide(int32_t type, ui::Handler *self)

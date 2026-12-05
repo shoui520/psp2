@@ -34,6 +34,20 @@ using namespace paf;
 
 static const char s_magic[PHOTO_MAKERNOTE_MAGIC_SIZE] = "SONY PS\0\0\0\0\0SIE\x01\0";
 
+struct __attribute__((packed)) MakerNoteHeader {
+	uint8_t magic[PHOTO_MAKERNOTE_MAGIC_SIZE];
+	uint32_t framesSize;
+	uint16_t count;
+};
+
+struct __attribute__((packed)) MakerNoteGeobValue {
+	uint8_t prefix[3];
+	uint32_t tag;
+	uint8_t pad;
+	uint32_t num;
+	uint32_t den;
+};
+
 PhotoMakerNote::PhotoMakerNote()
 {
 }
@@ -69,8 +83,9 @@ int PhotoMakerNote::Parse(const uint8_t *data, uint32_t size)
 	ret = PHOTO_MAKERNOTE_ERROR_PARSE;
 	if (sce_paf_memcmp(data, s_magic, PHOTO_MAKERNOTE_MAGIC_SIZE) != 0)
 		return PHOTO_MAKERNOTE_ERROR_INVALID_DATA;
-	value = *(const uint32_t *)(data + offset + 18);
-	value16 = *(const uint16_t *)(data + offset + 22);
+	const MakerNoteHeader *hdr = (const MakerNoteHeader *)(data + offset);
+	value = hdr->framesSize;
+	value16 = hdr->count;
 	count = PHOTO_MAKERNOTE_SWAP16(value16);
 	offset += PHOTO_MAKERNOTE_HEADER_SIZE;
 	framesSize = PHOTO_MAKERNOTE_SWAP32(value);
@@ -160,15 +175,15 @@ int PhotoMakerNote::GetTag(uint32_t tag, PhotoMakerNoteText *text, int index)
 
 int PhotoMakerNote::GetValue(const PhotoMakerNoteFrame *frame, PhotoMakerNoteValue *val)
 {
-	const uint8_t *data = frame->m_data;
-	uint32_t value = *(const uint32_t *)(data + 3);
+	const MakerNoteGeobValue *geob = (const MakerNoteGeobValue *)frame->m_data;
+	uint32_t value = geob->tag;
 	uint32_t tag = PHOTO_MAKERNOTE_SWAP32(value);
 
 	if (frame->m_size < 8)
 		return -1;
 	if (IsTag(tag, PHOTO_MAKERNOTE_TAG_KIND_VALUE) != 0) {
-		uint32_t numRaw = *(const uint32_t *)(data + 8);
-		uint32_t denRaw = *(const uint32_t *)(data + 12);
+		uint32_t numRaw = geob->num;
+		uint32_t denRaw = geob->den;
 		val->tag = tag;
 		val->num = (int32_t)PHOTO_MAKERNOTE_SWAP32(numRaw);
 		val->valid = true;

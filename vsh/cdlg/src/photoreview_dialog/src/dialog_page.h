@@ -64,8 +64,8 @@ public:
 	virtual void OnUnused84();
 	virtual void OnUnused88();
 	/* a fade of FadeIn or FadeOut has ended */
-	virtual void OnFadeEnd(paf::Timer *t, paf::ui::AnimListener *listener, void *data1,
-			       void *data2, void *data3);
+	virtual void OnFadeEnd(paf::Timer *t, paf::ui::AnimListener *listener, void *argA,
+			       void *userdata, void *argC);
 	/* Hide or SlideOut has ended */
 	virtual void OnHidden();
 
@@ -82,10 +82,10 @@ public:
 			       void *userdata);
 	static void DecideCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
 	static void ButtonCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
-	static void FadeEndCB(paf::Timer *t, paf::ui::AnimListener *listener, void *data1,
-			      void *data2, void *data3);
-	static void HiddenCB(paf::Timer *t, paf::ui::AnimListener *listener, void *data1,
-			     void *data2, void *data3);
+	static void FadeEndCB(paf::Timer *t, paf::ui::AnimListener *listener, void *argA,
+			      void *userdata, void *argC);
+	static void HiddenCB(paf::Timer *t, paf::ui::AnimListener *listener, void *argA,
+			     void *userdata, void *argC);
 
 	paf::Plugin *m_plugin;
 	paf::IDParam m_id;

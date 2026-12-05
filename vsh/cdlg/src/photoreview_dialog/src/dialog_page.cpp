@@ -255,8 +255,8 @@ void DialogPage::OnUnused88()
 {
 }
 
-void DialogPage::OnFadeEnd(Timer *t, ui::AnimListener *listener, void *data1, void *data2,
-			   void *data3)
+void DialogPage::OnFadeEnd(Timer *t, ui::AnimListener *listener, void *argA, void *userdata,
+			   void *argC)
 {
 }
 
@@ -294,16 +294,16 @@ void DialogPage::ButtonCB(int32_t type, ui::Handler *self, ui::Event *e, void *u
 		((DialogPage *)userdata)->OnButton(type, self, e);
 }
 
-void DialogPage::FadeEndCB(Timer *t, ui::AnimListener *listener, void *data1, void *data2,
-			   void *data3)
+void DialogPage::FadeEndCB(Timer *t, ui::AnimListener *listener, void *argA, void *userdata,
+			   void *argC)
 {
-	if (data2 != NULL)
-		((DialogPage *)data2)->OnFadeEnd(t, listener, data1, data2, data3);
+	if (userdata != NULL)
+		((DialogPage *)userdata)->OnFadeEnd(t, listener, argA, userdata, argC);
 }
 
-void DialogPage::HiddenCB(Timer *t, ui::AnimListener *listener, void *data1, void *data2,
-			  void *data3)
+void DialogPage::HiddenCB(Timer *t, ui::AnimListener *listener, void *argA, void *userdata,
+			  void *argC)
 {
-	if (data2 != NULL)
-		((DialogPage *)data2)->OnHidden();
+	if (userdata != NULL)
+		((DialogPage *)userdata)->OnHidden();
 }

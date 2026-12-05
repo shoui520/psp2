@@ -93,11 +93,11 @@ public:
 class JpegSegment {
 public:
 	uint16_t marker;
-	uint16_t reserved0;
-	uint32_t reserved1;
+	uint16_t markerPad;
+	uint32_t headerPad;
 	int64_t offset;
 	uint32_t length;
-	uint32_t reserved2;
+	uint32_t lengthPad;
 };
 
 /* a TIFF header's byte order, and where the TIFF data starts and how long it is */
@@ -141,38 +141,23 @@ public:
 	virtual void Free(void *ptr) = 0;
 
 	/* each segment that is neither APP1 nor APP2 */
-	virtual int OnSegment(const JpegSegment &segment)
-	{
-		return 0;
-	}
+	virtual int OnSegment(const JpegSegment &segment);
 
 	/* reads the EXIF IFDs */
 	virtual int OnApp1(const JpegSegment &segment);
 
-	virtual int OnApp2(const JpegSegment &segment)
-	{
-		return 0;
-	}
+	virtual int OnApp2(const JpegSegment &segment);
 
 	/* each IFD entry, to the method for its IFD */
 	virtual int OnTag(const TiffContext *ctx, const ExifIfd *ifd, const ExifEntry *entry);
 
 	virtual int OnPrimaryTag(const TiffContext *ctx, const ExifIfd *ifd,
-				 const ExifEntry *entry)
-	{
-		return 0;
-	}
+				 const ExifEntry *entry);
 
-	virtual int OnExifTag(const TiffContext *ctx, const ExifIfd *ifd, const ExifEntry *entry)
-	{
-		return 0;
-	}
+	virtual int OnExifTag(const TiffContext *ctx, const ExifIfd *ifd, const ExifEntry *entry);
 
 	virtual int OnInteropTag(const TiffContext *ctx, const ExifIfd *ifd,
-				 const ExifEntry *entry)
-	{
-		return 0;
-	}
+				 const ExifEntry *entry);
 
 	/* the JPEG's segments up to its image data */
 	int Parse(paf::common::SharedPtr<paf::File> file);

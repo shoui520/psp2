@@ -10,6 +10,7 @@ psp2_module(vs0_sys_external_libcdlg_photoreview KIND user COMPILER snc SOURCES
 	src/plugin_app.cpp
 	src/photoreview_dialog_view.cpp
 	src/exif_reader.cpp
+	src/makernote_reader.cpp
 	src/gui_dialog.cpp
 	src/gesture_handler.cpp
 	src/photo_app_launch_job.cpp

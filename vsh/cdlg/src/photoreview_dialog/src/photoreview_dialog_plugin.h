@@ -106,8 +106,8 @@ private:
 
 	static void JobRemovedCB(uint32_t index, paf::common::SharedPtr<paf::job::JobItem> item,
 				 void *userdata);
-	static void ZoomAnimEndCB(paf::Timer *t, paf::ui::AnimListener *listener, void *data1,
-				  void *data2, void *data3);
+	static void ZoomAnimEndCB(paf::Timer *t, paf::ui::AnimListener *listener, void *userdata,
+				  void *argB, void *argC);
 	static void StoreButtonCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
 				  void *userdata);
 
@@ -122,9 +122,9 @@ private:
 	GuiMessageDialog m_errorDialog;
 	paf::math::v4 m_photoSize;
 	paf::math::v4 m_fitSize;
-	paf::math::v4 m_reserved624;
-	paf::math::v2 m_reserved640;
-	SceUInt8 m_reserved648[32];
+	paf::math::v4 m_zoomOrigin;
+	paf::math::v2 m_panOffset;
+	SceUInt8 m_viewPad[32];
 	paf::memory::HeapAllocator *m_decodeHeap;
 	void *m_workMemory;
 	SceInt32 m_infobarShown;
