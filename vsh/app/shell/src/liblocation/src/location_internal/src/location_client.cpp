@@ -182,19 +182,15 @@ __attribute__((noinline)) int IpcClientList::createClients(SceUInt32 count, SceU
 /* the first sceLocationInit makes the heap, unless the system supplied an allocator */
 inline int IpcClientList::acquireHeap(SceSize size)
 {
-	int ret;
+	int ret = 0;
 
-	if (s_useHeap) {
-		ret = 0;
-		if (s_heapRefCount == 0) {
-			s_allocator = s_defaultAllocator;
-			ret = locationHeapCreate(size);
-		}
-		if (ret == 0)
-			s_heapRefCount++;
-		return ret;
+	if (s_heapRefCount == 0) {
+		s_allocator = s_defaultAllocator;
+		ret = locationHeapCreate(size);
 	}
-	return 0;
+	if (ret == 0)
+		s_heapRefCount++;
+	return ret;
 }
 
 /* the system's sceLocationInit, before any of SceLibLocation's own */
@@ -233,9 +229,11 @@ int IpcClientList::init(SceUInt32 open, SceUInt32 mode)
 	    !SceLibLocation_2311B24A())
 		return SCE_LOCATION_ERROR_INVALID_VALUE;
 
-	ret = acquireHeap(s_heapSize);
-	if (ret != 0)
-		return ret;
+	if (s_useHeap) {
+		ret = acquireHeap(s_heapSize);
+		if (ret != 0)
+			return ret;
+	}
 
 	if (s_instance == NULL) {
 		s_instance = new IpcClientList;
@@ -338,17 +336,19 @@ void IpcClientList::setInstance(IpcClientList *list)
 int IpcClientList::getLocationWifiHistory(IpcClientInfo *info, bool query, SceRtcTick timestamp,
 					  SceUInt32 timeout, SceLocationLocationInfo *linfo)
 {
+	IPMI::Client *client;
 	SceUInt32 pattern;
 	int ret;
 
 	ret = locationServiceGetLocationWifiHistory(info->client, info->handle, query, true,
 						    timestamp, timeout, linfo);
+	client = info->client;
 	if (ret == SCE_LOCATION_ERROR_INTERNAL_FILE_INVALID) {
-		ret = info->client->waitEventFlag(0, query ? LOCATION_EVENTS_WIFI_HISTORY_QUERY :
-							     LOCATION_EVENTS_WIFI_HISTORY,
-						  SCE_KERNEL_EVF_WAITMODE_OR |
-						  SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
-						  &pattern, NULL);
+		ret = client->waitEventFlag(0, query ? LOCATION_EVENTS_WIFI_HISTORY_QUERY :
+						       LOCATION_EVENTS_WIFI_HISTORY,
+					    SCE_KERNEL_EVF_WAITMODE_OR |
+					    SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
+					    &pattern, NULL);
 		if (ret == 0) {
 			if ((pattern & (LOCATION_EVENT_LOCATION | LOCATION_EVENT_QUERY_LOCATION)) != 0)
 				ret = locationServiceGetLocationWifiHistoryResult(info->client,
