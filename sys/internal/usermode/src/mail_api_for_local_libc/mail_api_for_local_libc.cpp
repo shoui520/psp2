@@ -31,9 +31,6 @@ int sceAppMgrWorkDirMount(SceUInt32 id, char *pMountPoint);
 int sceAppMgrUmount(const char *pMountPoint);
 }
 
-/* Sony's code calls assign(const char *) once, so its out-of-line copy is part of the module */
-template std::string &std::string::assign(const char *);
-
 struct MailLocalSlot {
 	SceUInt32 tag;
 	const MailLocalAttachment *pAttachment;
@@ -105,7 +102,16 @@ static void WalkDirectory(SceIoDirent *pDirent, std::string &path, DirectoryObse
 	pObserver->End();
 }
 
-static inline __attribute__((always_inline)) SceInt32 FlushBuffer(SceUID fd, char *pBuffer, char **ppCursor)
+static inline SceInt32 CountMessages(const char *pDir)
+{
+	MessageCounter counter;
+	SceIoDirent dirent;
+	std::string root(pDir);
+	WalkDirectory(&dirent, root, &counter);
+	return counter.count;
+}
+
+static inline SceInt32 FlushBuffer(SceUID fd, char *pBuffer, char **ppCursor)
 {
 	SceSize size = *ppCursor - pBuffer;
 	SceSSize ret = sceIoWrite(fd, pBuffer, size);
@@ -113,43 +119,40 @@ static inline __attribute__((always_inline)) SceInt32 FlushBuffer(SceUID fd, cha
 		*ppCursor = pBuffer;
 		return 0;
 	}
-	if (ret > 0)
-		ret = MAIL_LOCAL_ERROR_SHORT_WRITE;
-	return ret;
+	return (ret > 0) ? MAIL_LOCAL_ERROR_SHORT_WRITE : ret;
 }
 
+struct RecordHeader {
+	SceUInt32 tag;
+	SceUInt32 size;
+};
+
 /* appends a TLV record, flushing the buffer first when it does not fit */
-static inline __attribute__((always_inline)) SceInt32 PutRecord(SceUID fd, char *pBuffer, char **ppCursor, char *pEnd, SceUInt32 tag,
+static inline SceInt32 PutRecord(SceUID fd, char *pBuffer, char **ppCursor, char *pEnd, SceUInt32 tag,
 			  const void *pData, SceSize size)
 {
-	SceUInt32 header[2];
+	RecordHeader header;
 	SceSSize ret;
 
-	header[0] = tag;
-	header[1] = size;
-	if (pEnd - *ppCursor < (SceSSize)(size + 8)) {
+	header.tag = tag;
+	header.size = size;
+	if ((SceSize)(pEnd - *ppCursor) < size + 8) {
 		ret = FlushBuffer(fd, pBuffer, ppCursor);
 		if (ret != 0)
 			return ret;
 		if (size + 8 > MAIL_LOCAL_BUFFER_SIZE) {
-			ret = sceIoWrite(fd, header, 8);
-			if (ret != 8) {
-				if (ret > 0)
-					ret = MAIL_LOCAL_ERROR_SHORT_WRITE;
-				return ret;
-			}
+			ret = sceIoWrite(fd, &header, 8);
+			if (ret != 8)
+				return (ret > 0) ? MAIL_LOCAL_ERROR_SHORT_WRITE : ret;
 			ret = sceIoWrite(fd, pData, size);
-			if (ret != (SceSSize)size) {
-				if (ret > 0)
-					ret = MAIL_LOCAL_ERROR_SHORT_WRITE;
-				return ret;
-			}
+			if (ret != (SceSSize)size)
+				return (ret > 0) ? MAIL_LOCAL_ERROR_SHORT_WRITE : ret;
 			return 0;
 		}
 	}
 	SceUInt32 *p = (SceUInt32 *)*ppCursor;
-	p[0] = header[0];
-	p[1] = header[1];
+	p[0] = header.tag;
+	p[1] = header.size;
 	*ppCursor += 8;
 	if (pData != NULL && size != 0) {
 		memcpy_s(*ppCursor, pEnd - *ppCursor, pData, size);
@@ -159,46 +162,48 @@ static inline __attribute__((always_inline)) SceInt32 PutRecord(SceUID fd, char 
 }
 
 /* appends a file as a record: its type, its size, then its contents */
-static inline __attribute__((always_inline)) SceInt32 PutFile(SceUID fd, char *pBuffer, char **ppCursor, SceUInt32 tag, const char *pPath)
+static inline SceInt32 PutFile(SceUID fd, char *pBuffer, char **ppCursor, SceUInt32 tag, const char *pPath)
 {
 	SceIoStat stat;
-	SceUInt32 header[2];
+	RecordHeader header;
 	SceSSize ret;
 
 	if (sceIoGetstat(pPath, &stat) != 0)
 		return MAIL_LOCAL_ERROR_SHORT_WRITE;
-	header[0] = tag;
-	header[1] = stat.st_size;
-	ret = sceIoWrite(fd, pBuffer, *ppCursor - pBuffer);
-	if (ret == *ppCursor - pBuffer) {
-		*ppCursor = pBuffer;
-	} else {
-		if (ret > 0)
-			return MAIL_LOCAL_ERROR_SHORT_WRITE;
+	header.tag = tag;
+	header.size = stat.st_size;
+	ret = FlushBuffer(fd, pBuffer, ppCursor);
+	if (ret != 0)
+		return ret;
+	SceUID src = sceIoOpen(pPath, 0x10001, 0400);
+	if (src >= 0) {
+		ret = sceIoWrite(fd, &header, 8);
+		if (ret != 8)
+			return (ret > 0) ? MAIL_LOCAL_ERROR_SHORT_WRITE : ret;
+		SceSSize n;
+		while ((n = sceIoRead(src, pBuffer, MAIL_LOCAL_BUFFER_SIZE)) != 0) {
+			ret = sceIoWrite(fd, pBuffer, n);
+			if (ret != n)
+				return (ret > 0) ? MAIL_LOCAL_ERROR_SHORT_WRITE : ret;
+		}
+		sceIoClose(src);
+	}
+	return 0;
+}
+
+static inline SceInt32 PutFixed(SceUID fd, char *pBuffer, char **ppCursor, char *pEnd, SceUInt32 tag,
+				const void *pData, SceSize size)
+{
+	if ((SceSize)(pEnd - *ppCursor) < size + 8) {
+		SceInt32 ret = FlushBuffer(fd, pBuffer, ppCursor);
 		if (ret != 0)
 			return ret;
 	}
-
-	SceUID src = sceIoOpen(pPath, 0x10001, 0400);
-	if (src < 0)
-		return 0;
-	ret = sceIoWrite(fd, header, 8);
-	if (ret == 8) {
-		SceSSize n;
-		do {
-			n = sceIoRead(src, pBuffer, MAIL_LOCAL_BUFFER_SIZE);
-			if (n == 0) {
-				sceIoClose(src);
-				return 0;
-			}
-			ret = sceIoWrite(fd, pBuffer, n);
-		} while (ret == n);
-		if (ret > 0)
-			ret = MAIL_LOCAL_ERROR_SHORT_WRITE;
-	} else if (ret > 0) {
-		ret = MAIL_LOCAL_ERROR_SHORT_WRITE;
-	}
-	return ret;
+	((SceUInt32 *)*ppCursor)[0] = tag;
+	((SceUInt32 *)*ppCursor)[1] = size;
+	memcpy_s(*ppCursor + 8, pEnd - (*ppCursor + 8), pData, size);
+	*ppCursor += size + 8;
+	return 0;
 }
 
 static void *AllocateZeroed(SceSize size)
@@ -226,7 +231,8 @@ struct BufferHolder {
 
 	~BufferHolder()
 	{
-		free(pBuffer);
+		if (pBuffer != NULL)
+			free(pBuffer);
 	}
 };
 
@@ -240,8 +246,6 @@ static __attribute__((noinline)) SceInt32 MailLocalWrite(const MailLocalMessage 
 	char *pBuffer = holder.pBuffer;
 	if (pBuffer == NULL)
 		return SCE_MAIL_API_FOR_LOCAL_ERROR_NO_MEMORY;
-	char *pEnd = pBuffer + MAIL_LOCAL_BUFFER_SIZE;
-	char *pCursor = pBuffer;
 
 	SceRtcTick tick;
 	if (pMessage->pTime != NULL)
@@ -250,18 +254,11 @@ static __attribute__((noinline)) SceInt32 MailLocalWrite(const MailLocalMessage 
 		sceRtcGetCurrentTick(&tick);
 
 	std::string dir;
-	dir = pMountPoint;
-	dir += "received/";
+	dir.assign(pMountPoint) += "received/";
 	sceIoMkdir(dir.c_str(), 0x186);
 
-	{
-		MessageCounter counter;
-		SceIoDirent dirent;
-		std::string root(dir.c_str());
-		WalkDirectory(&dirent, root, &counter);
-		if (counter.count > MAIL_LOCAL_MAX_MESSAGES)
-			return SCE_MAIL_API_FOR_LOCAL_ERROR_TOO_MANY_MESSAGES;
-	}
+	if (CountMessages(dir.c_str()) > MAIL_LOCAL_MAX_MESSAGES)
+		return SCE_MAIL_API_FOR_LOCAL_ERROR_TOO_MANY_MESSAGES;
 
 	/* the first free name, counting up from the time */
 	char *pName = pBuffer + sizeof(SceIoStat);
@@ -272,14 +269,16 @@ static __attribute__((noinline)) SceInt32 MailLocalWrite(const MailLocalMessage 
 			break;
 		id = ++tick.tick;
 	}
-	dir = pName;
+	dir.assign(pName);
 
-	std::string file(pMountPoint);
-	file += "localmessage.bin";
+	std::string file;
+	file.assign(pMountPoint) += "localmessage.bin";
+	char *pCursor = pBuffer;
 	FileCloser out;
 	out.fd = sceIoOpen(file.c_str(), 0x602, 0x186);
 	if (out.fd < 0)
 		out.fd = -1;
+	char *pEnd = pBuffer + MAIL_LOCAL_BUFFER_SIZE;
 
 	if (pMessage->pTitle != NULL && strlen(pMessage->pTitle) != 0) {
 		if (PutRecord(out.fd, pBuffer, &pCursor, pEnd, MAIL_LOCAL_TAG_TITLE, pMessage->pTitle,
@@ -292,14 +291,8 @@ static __attribute__((noinline)) SceInt32 MailLocalWrite(const MailLocalMessage 
 			return SCE_MAIL_API_FOR_LOCAL_ERROR_IO_WRITE;
 	}
 
-	if ((SceSize)(pEnd - pCursor) < 0x10) {
-		if (FlushBuffer(out.fd, pBuffer, &pCursor) != 0)
-			return SCE_MAIL_API_FOR_LOCAL_ERROR_IO_WRITE;
-	}
-	((SceUInt32 *)pCursor)[0] = MAIL_LOCAL_TAG_TIME;
-	((SceUInt32 *)pCursor)[1] = sizeof(SceUInt64);
-	memcpy_s(pCursor + 8, pEnd - (pCursor + 8), &tick, sizeof(SceUInt64));
-	pCursor += 16;
+	if (PutFixed(out.fd, pBuffer, &pCursor, pEnd, MAIL_LOCAL_TAG_TIME, &tick, sizeof(SceUInt64)) != 0)
+		return SCE_MAIL_API_FOR_LOCAL_ERROR_IO_WRITE;
 
 	if (pMessage->pAddress != NULL && strlen(pMessage->pAddress) != 0) {
 		if (PutRecord(out.fd, pBuffer, &pCursor, pEnd, MAIL_LOCAL_TAG_ADDRESS, pMessage->pAddress,
@@ -326,11 +319,11 @@ static __attribute__((noinline)) SceInt32 MailLocalWrite(const MailLocalMessage 
 
 			SceIoStat *pStat = (SceIoStat *)malloc(sizeof(SceIoStat));
 			if (pStat != NULL) {
-				if (sceIoGetstat(path.c_str(), pStat) != 0) {
+				if (sceIoGetstat(path.c_str(), pStat) == 0) {
+					fileSize = pStat->st_size;
+				} else {
 					exists = SCE_FALSE;
 					fileSize = 0;
-				} else {
-					fileSize = pStat->st_size;
 				}
 				free(pStat);
 			}
@@ -342,17 +335,18 @@ static __attribute__((noinline)) SceInt32 MailLocalWrite(const MailLocalMessage 
 					if (pCheck == NULL)
 						return SCE_MAIL_API_FOR_LOCAL_ERROR_NO_MEMORY;
 					SceUID checkFd = sceIoOpen(path.c_str(), SCE_O_RDONLY, 0400);
-					if (checkFd < 0) {
-						free(pCheck);
-						return SCE_MAIL_API_FOR_LOCAL_ERROR_IO_READ;
-					}
-					if (sceIoRead(checkFd, pCheck, fileSize) == 0) {
+					if (checkFd >= 0) {
+						if (sceIoRead(checkFd, pCheck, fileSize) == 0) {
+							sceIoClose(checkFd);
+							free(pCheck);
+							return SCE_MAIL_API_FOR_LOCAL_ERROR_IO_READ;
+						}
 						sceIoClose(checkFd);
 						free(pCheck);
+					} else {
+						free(pCheck);
 						return SCE_MAIL_API_FOR_LOCAL_ERROR_IO_READ;
 					}
-					sceIoClose(checkFd);
-					free(pCheck);
 				} else if (fileSize > slots[i].limit) {
 					return SCE_MAIL_API_FOR_LOCAL_ERROR_TOO_LARGE;
 				}
@@ -376,14 +370,9 @@ static __attribute__((noinline)) SceInt32 MailLocalWrite(const MailLocalMessage 
 	}
 
 	if (pMessage->pFlags != NULL) {
-		if ((SceSize)(pEnd - pCursor) < 0xC) {
-			if (FlushBuffer(out.fd, pBuffer, &pCursor) != 0)
-				return SCE_MAIL_API_FOR_LOCAL_ERROR_IO_WRITE;
-		}
-		((SceUInt32 *)pCursor)[0] = MAIL_LOCAL_TAG_FLAGS;
-		((SceUInt32 *)pCursor)[1] = sizeof(SceUInt32);
-		memcpy_s(pCursor + 8, pEnd - (pCursor + 8), pMessage->pFlags, sizeof(SceUInt32));
-		pCursor += 12;
+		if (PutFixed(out.fd, pBuffer, &pCursor, pEnd, MAIL_LOCAL_TAG_FLAGS, pMessage->pFlags,
+			     sizeof(SceUInt32)) != 0)
+			return SCE_MAIL_API_FOR_LOCAL_ERROR_IO_WRITE;
 	}
 
 	if (FlushBuffer(out.fd, pBuffer, &pCursor) != 0)

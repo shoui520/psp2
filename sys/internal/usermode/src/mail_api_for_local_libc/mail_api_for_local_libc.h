@@ -6,6 +6,9 @@
 
 #include <scetypes.h>
 #include <rtc.h>
+#ifndef __cplusplus
+#include <stdbool.h>
+#endif
 
 #define SCE_MAIL_API_FOR_LOCAL_ERROR_INVALID_ARGUMENT	(0x80107F01)
 #define SCE_MAIL_API_FOR_LOCAL_ERROR_NO_MEMORY		(0x80107F02)
@@ -21,7 +24,7 @@ extern "C" {
 
 /* an attachment: a file to copy, or data to store */
 typedef struct MailLocalAttachment {
-	SceBool isFile;
+	bool isFile;
 	const void *pData;	/* the file's path when isFile */
 	SceSize size;
 } MailLocalAttachment;
