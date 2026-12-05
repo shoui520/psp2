@@ -665,7 +665,7 @@ int SwMutex::createCondition(SwCondition **outCond)
 	return cond ? 0 : 2;
 }
 
-static uint32_t swElapsedTickMs(uint32_t now, uint32_t start)
+__attribute__((always_inline)) static uint32_t swElapsedTickMs(uint32_t now, uint32_t start)
 {
 	if (start > now)
 		return now - start - 1;
@@ -1374,6 +1374,27 @@ extern "C" int swNetAddressEqualCopy(void *self, void *other)
 		if (mine->port != theirs->port ||
 		    mine->host.compare(theirs->host) != 0)
 			return 0;
+	}
+	return result;
+}
+
+extern "C" unsigned int swGetTickMsCopy01(void)
+{
+	return swGetTickMs();
+}
+
+extern "C" int swTimeOutsideWindowCopy(int unused, unsigned int *start,
+				       unsigned int *end)
+{
+	unsigned char result = 0;
+	unsigned int now = swGetTickMsCopy01();
+
+	(void)unused;
+	if (*end >= *start) {
+		if (*start > now || now >= *end)
+			result = 1;
+	} else if (now >= *end && *start > now) {
+		result = 1;
 	}
 	return result;
 }
