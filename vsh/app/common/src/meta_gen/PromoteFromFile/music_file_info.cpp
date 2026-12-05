@@ -16,61 +16,64 @@ MusicFileInfoUtil::~MusicFileInfoUtil()
 
 int MusicFileInfoUtil::Populate(const char *path, MusicMetadata *meta)
 {
-	if (path == NULL)
-		return 1;
+	int ret = 0;
 
-	paf::string srcPath(path);
-	paf::string copyPath;
-	TextEncodingConverter conv;
-	copyPath = srcPath;
-
-	paf::string fullPath;
-	fullPath = copyPath;
-	paf::string dirPart;
-	paf::string namePart;
-
-	size_t slashPos = fullPath.rfind("/", fullPath.size(), sce_paf_strlen("/"));
-	if (slashPos == paf::string::npos) {
-		namePart = fullPath;
+	if (path == NULL) {
+		ret = 1;
 	} else {
-		dirPart = fullPath.substr(0, slashPos);
-		namePart = fullPath.substr(slashPos + 1, fullPath.size() - slashPos);
-	}
+		paf::string srcPath(path);
+		paf::string copyPath;
+		TextEncodingConverter conv;
+		copyPath = srcPath;
 
-	if (meta->title.empty()) {
-		paf::string baseName;
-		size_t dotPos = namePart.rfind(".", fullPath.size(), sce_paf_strlen("."));
-		if (dotPos == paf::string::npos)
-			baseName = namePart;
-		else
-			baseName = namePart.substr(0, dotPos);
-		meta->title = baseName;
-		meta->titleFromFilename = true;
-	}
+		paf::string fullPath;
+		fullPath = copyPath;
+		paf::string dirPart;
+		paf::string namePart;
 
-	if (!fullPath.empty()) {
-		size_t pos = fullPath.rfind("/", fullPath.size(), sce_paf_strlen("/"));
-		if (pos == paf::string::npos) {
-			meta->fileName = fullPath;
+		size_t slashPos = fullPath.rfind("/", fullPath.size(), sce_paf_strlen("/"));
+		if (slashPos != paf::string::npos) {
+			dirPart = fullPath.substr(0, slashPos);
+			namePart = fullPath.substr(slashPos + 1, fullPath.size() - slashPos);
 		} else {
-			meta->dirPath = fullPath.substr(0, pos);
-			meta->fileName = fullPath.substr(pos + 1, fullPath.size() - pos);
+			namePart = fullPath;
+		}
+
+		if (meta->title.empty()) {
+			paf::string baseName;
+			size_t dotPos = namePart.rfind(".", fullPath.size(), sce_paf_strlen("."));
+			if (dotPos != paf::string::npos)
+				baseName = namePart.substr(0, dotPos);
+			else
+				baseName = namePart;
+			meta->title = baseName;
+			meta->titleFromFilename = true;
+		}
+
+		if (!fullPath.empty()) {
+			static const char kPathSeparator[] = "/";
+			size_t pos = fullPath.rfind(kPathSeparator, fullPath.size(),
+						    sce_paf_strlen(kPathSeparator));
+			if (pos != paf::string::npos) {
+				meta->dirPath = fullPath.substr(0, pos);
+				meta->fileName = fullPath.substr(pos + 1, fullPath.size() - pos);
+			} else {
+				meta->fileName = fullPath;
+			}
+		}
+
+		BufferedFileReader reader;
+		int64_t fileSize = 0;
+		if (reader.GetFileSizeByPath(path, &fileSize) == 0) {
+			meta->fileSize = fileSize;
+			if (meta->fileSize < 0)
+				meta->fileSize = 0;
+			if (meta->fileSize >= 0x80000000LL)
+				meta->status = 7;
 		}
 	}
 
-	BufferedFileReader reader;
-	int64_t fileSize = 0;
-	if (reader.GetFileSizeByPath(path, &fileSize) == 0) {
-		meta->fileSize = fileSize;
-		if (fileSize < 0) {
-			fileSize = 0;
-			meta->fileSize = 0;
-		}
-		if (fileSize >= 0x80000000LL)
-			meta->status = 7;
-	}
-
-	return 0;
+	return ret;
 }
 
 } /* namespace metagen */

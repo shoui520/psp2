@@ -91,9 +91,11 @@ int MusicModuleLoader::LoadForAac(bool loadAac)
 
 int MusicModuleLoader::Load(uint32_t mode)
 {
-	int ret = 0;
-	switch (mode) {
-	case 1:
+	if ((int32_t)mode < 0 || (int32_t)mode >= 4)
+		return 1;
+
+	if (mode == 1) {
+		int ret = 0;
 		if (m_sensMe == NULL) {
 			if ((int)paf::LocalFile::Exists("vs0:/vsh/common/mms/SensMe.suprx") == 1) {
 				m_sensMe = new paf::Module("vs0:/vsh/common/mms/SensMe.suprx",
@@ -105,11 +107,11 @@ int MusicModuleLoader::Load(uint32_t mode)
 			}
 		}
 		return ret;
-	case 2:
+	} else if (mode == 2) {
 		return LoadForAac(false);
-	case 3:
+	} else if (mode == 3) {
 		return LoadForRiff(false);
-	default:
+	} else {
 		return 1;
 	}
 }
@@ -150,8 +152,10 @@ int MusicModuleLoader::UnloadForAac()
 
 int MusicModuleLoader::Unload(uint32_t mode)
 {
-	switch (mode) {
-	case 1:
+	if ((int32_t)mode < 0 || (int32_t)mode >= 4)
+		return 1;
+
+	if (mode == 1) {
 		if (m_mp3 != NULL) {
 			delete m_mp3;
 			m_mp3 = NULL;
@@ -161,11 +165,11 @@ int MusicModuleLoader::Unload(uint32_t mode)
 			m_sensMe = NULL;
 		}
 		return 0;
-	case 2:
+	} else if (mode == 2) {
 		return UnloadForAac();
-	case 3:
+	} else if (mode == 3) {
 		return UnloadForRiff();
-	default:
+	} else {
 		return 1;
 	}
 }

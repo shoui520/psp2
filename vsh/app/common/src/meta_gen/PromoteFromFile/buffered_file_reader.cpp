@@ -43,8 +43,7 @@ int BufferedFileReader::AllocReadBuffer()
 	if (ret != 0)
 		ret = 0;
 
-	paf::common::SharedPtr<paf::MallocBuffer> buf = paf::MallocBuffer::Allocate(4096);
-	m_readBuf = buf;
+	m_readBuf = paf::MallocBuffer::Allocate(4096);
 
 	if (m_readBuf.get() == NULL)
 		ret = 1;

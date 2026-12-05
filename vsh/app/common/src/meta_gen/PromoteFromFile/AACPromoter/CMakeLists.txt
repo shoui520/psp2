@@ -41,6 +41,5 @@ set_source_files_properties(
 set_source_files_properties(
 	../music_module_loader.cpp
 	../buffered_file_reader.cpp
-	../sensme_client.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0
 )

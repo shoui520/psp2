@@ -122,10 +122,10 @@ int TextEncodingConverter::ConvertMusicPath(paf::string *path, int32_t mode)
 	}
 
 	paf::string orig(*path);
-	if (orig.find(dstPrefix) == 0)
+	if (orig.find(dstPrefix, 0, sce_paf_strlen(dstPrefix)) == 0)
 		return 0;
 
-	if (orig.find(srcPrefix) != 0)
+	if (orig.find(srcPrefix, 0, sce_paf_strlen(srcPrefix)) != 0)
 		return -1;
 
 	path->clear();

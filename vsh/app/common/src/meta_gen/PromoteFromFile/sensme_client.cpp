@@ -72,9 +72,15 @@ int SensMeClient::ApplyChunkData(int32_t chunkType, const float *data, SensMeInf
 		break;
 	case 3:
 		break;
-	case 4:
-		outInfo->bestSabi = *(const int32_t *)(data + 7);
+	case 4: {
+		union {
+			float f;
+			int32_t i;
+		} raw;
+		raw.f = data[7];
+		outInfo->bestSabi = raw.i;
 		break;
+	}
 	case 5:
 	case 6:
 	case 7:
@@ -98,52 +104,40 @@ int SensMeClient::ReadChannels(const void *buf, uint32_t size, SensMeInfo *outIn
 	int32_t count = SceSensMe_A08C3E30(buf, size, 0, channels, 13, &extra);
 	if (count >= 0) {
 		for (int32_t i = 0; i < count; i++) {
-			if (channels[i] == 0) {
+			int32_t ch = channels[i];
+			if (ch == 0)
 				outInfo->channels[0] = 1;
-			} else {
-				switch (channels[i]) {
-				case 1:
-				case 3:
-					outInfo->channels[3] = 1;
-					break;
-				case 2:
-					outInfo->channels[2] = 1;
-					break;
-				case 4:
-					outInfo->channels[4] = 1;
-					break;
-				case 5:
-					outInfo->channels[5] = 1;
-					break;
-				case 6:
-				case 7:
-					outInfo->channels[6] = 1;
-					break;
-				case 8:
-					outInfo->channels[8] = 1;
-					break;
-				case 9:
-					outInfo->channels[9] = 1;
-					break;
-				case 10:
-					outInfo->channels[10] = 1;
-					break;
-				case 11:
-					outInfo->channels[11] = 1;
-					break;
-				case 12:
-					outInfo->channels[12] = 1;
-					break;
-				default:
-					break;
-				}
-			}
+			else if (ch == 1)
+				outInfo->channels[3] = 1;
+			else if (ch == 2)
+				outInfo->channels[2] = 1;
+			else if (ch == 3)
+				outInfo->channels[3] = 1;
+			else if (ch == 4)
+				outInfo->channels[4] = 1;
+			else if (ch == 5)
+				outInfo->channels[5] = 1;
+			else if (ch == 6)
+				outInfo->channels[6] = 1;
+			else if (ch == 7)
+				outInfo->channels[6] = 1;
+			else if (ch == 8)
+				outInfo->channels[8] = 1;
+			else if (ch == 9)
+				outInfo->channels[9] = 1;
+			else if (ch == 10)
+				outInfo->channels[10] = 1;
+			else if (ch == 11)
+				outInfo->channels[11] = 1;
+			else if (ch == 12)
+				outInfo->channels[12] = 1;
 		}
 	}
 	return 0;
 }
 
-int SensMeClient::ReadAnalysis(const void *buf, uint32_t size, SensMeInfo *outInfo)
+int __attribute__((noinline)) SensMeClient::ReadAnalysis(const void *buf, uint32_t size,
+							 SensMeInfo *outInfo)
 {
 	int ret = ReadChannels(buf, size, outInfo);
 	if (ret == 0) {
@@ -169,7 +163,7 @@ int SensMeClient::ReadChunks(const void *buf, uint32_t size, SensMeInfo *outInfo
 		return 0;
 
 	uint32_t chunkCount = 0;
-	int32_t itemCount = 0;
+	int32_t itemCount;
 	int32_t extraCount;
 	ret = SceSensMe_9A5DFC17(buf, size, NULL, 0, &itemCount, 1);
 	if (ret == 0 && itemCount != 0) {
@@ -185,9 +179,9 @@ int SensMeClient::ReadChunks(const void *buf, uint32_t size, SensMeInfo *outInfo
 	if (ret == 0) {
 		ret = SceSensMe_445BDF6F(buf, size, &chunkCount);
 		if (ret == 0) {
-			uint8_t chunkBuf[1056];
+			float chunkBuf[264];
 			for (uint32_t i = 0; i < chunkCount; i++) {
-				int32_t chunkType = 0;
+				int32_t chunkType;
 				ret = SceSensMe_370D4089(buf, size, i, &chunkType);
 				if (ret != 0)
 					break;
@@ -196,9 +190,9 @@ int SensMeClient::ReadChunks(const void *buf, uint32_t size, SensMeInfo *outInfo
 					break;
 			}
 			if (ret == 0) {
-				uint8_t groupBuf[1056];
+				float groupBuf[264];
 				for (uint32_t g = 0; g < 10 && ret == 0; g++) {
-					uint32_t groupCount = 0;
+					uint32_t groupCount;
 					ret = SceSensMe_AFE9C3E8(buf, size, g, &groupCount);
 					if (ret != 0)
 						break;
@@ -211,7 +205,7 @@ int SensMeClient::ReadChunks(const void *buf, uint32_t size, SensMeInfo *outInfo
 				if (ret == 0) {
 					float dataBuf[264];
 					for (uint32_t i = 0; i < chunkCount; i++) {
-						int32_t chunkType = 0;
+						int32_t chunkType;
 						ret = SceSensMe_370D4089(buf, size, i, &chunkType);
 						if (ret != 0)
 							break;
@@ -262,27 +256,31 @@ int SensMeClient::DecodeUtf16ToUtf8(uint8_t *buf, uint32_t byteLen, uint32_t enc
 
 int SensMeClient::ReadTagString(void *handle, int32_t tagId, paf::string *outStr)
 {
-	if (handle == NULL)
-		return 1;
-
 	int ret = 0;
-	uint32_t size = 0;
-	uint32_t encoding;
-	if (SceSensMe_C00E142D(handle, tagId, NULL, &size, &encoding) == 0 && size != 0) {
-		char *buf = new char[size + 2];
-		if (buf != NULL) {
-			sce_paf_memset(buf, 0, size + 2);
-			if (SceSensMe_C00E142D(handle, tagId, buf, &size, &encoding) == 0 &&
-			    size != 0) {
-				if (encoding == 1) {
-					*outStr = buf;
-				} else if (encoding == 2 || encoding == 3 || encoding == 4 ||
-					   encoding == 5) {
-					ret = DecodeUtf16ToUtf8((uint8_t *)buf, size, encoding,
-								outStr);
+	if (handle == NULL) {
+		ret = 1;
+	} else {
+		uint32_t size = 0;
+		uint32_t encoding;
+		if (SceSensMe_C00E142D(handle, tagId, NULL, &size, &encoding) == 0 && size != 0) {
+			char *buf = new char[size + 2];
+			if (buf != NULL) {
+				sce_paf_memset(buf, 0, size + 2);
+				if (SceSensMe_C00E142D(handle, tagId, buf, &size, &encoding) == 0) {
+					uint32_t len = size;
+					uint32_t enc = encoding;
+					if (len != 0) {
+						if (enc == 1) {
+							*outStr = buf;
+						} else if (enc == 2 || enc == 3 || enc == 4 ||
+							   enc == 5) {
+							ret = DecodeUtf16ToUtf8((uint8_t *)buf, len,
+										enc, outStr);
+						}
+					}
 				}
+				delete[] buf;
 			}
-			delete[] buf;
 		}
 	}
 	return ret;
@@ -296,7 +294,7 @@ int SensMeClient::ReadTagMetadata(void *handle, SensMeInfo *outInfo)
 	ReadTagString(handle, 1, &outInfo->title);
 	ReadTagString(handle, 0, &outInfo->artist);
 	ReadTagString(handle, 3, &outInfo->albumName);
-	ReadTagString(handle, 4, &outInfo->field_8C);
+	ReadTagString(handle, 4, &outInfo->comment);
 	if (ReadTagString(handle, 2, &outInfo->genre) == 0 && !outInfo->genre.empty() &&
 	    (sce_paf_look_ctype_table((int)(signed char)outInfo->genre.c_str()[0]) & 4) != 0) {
 		int32_t id = sce_paf_atoi(outInfo->genre.c_str());
@@ -351,7 +349,7 @@ int SensMeClient::LoadPayload(const char *path, void **outBuf, uint32_t *outSize
 				       &fmt) == 0) {
 			outInfo->iconOffset = (int64_t)picOffset;
 			outInfo->iconSize = (int64_t)picSize;
-			if (picSize != 0) {
+			if (outInfo->iconSize > 0) {
 				if (fmt == 0)
 					outInfo->iconCodecType = 17;
 				else if (fmt == 1)

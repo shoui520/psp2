@@ -35,16 +35,16 @@ MusicHeapOps * __attribute__((noinline)) InitMusicHeap(paf::memory::HeapAllocato
 /* Metadata collected by an audio format parser (328 bytes) */
 struct MusicMetadata {
 	MusicMetadata()
-		: mrid(-1), field_08(-1), field_10(false), status(0),
+		: mrid(-1), contentId(-1), hasContent(false), status(0),
 		  artist(), artistReading(), albumName(), albumNameReading(),
 		  albumArtist(), albumArtistReading(), title(), titleReading(),
 		  genre(), genreReading(), dirPath(), fileName(),
 		  trackNum(0), totalTracks(0), discNum(0),
 		  releasedDate(), comment(), iconPath(),
 		  iconOffset(0), iconSize(0), iconCodecType(0),
-		  iconWidth(0), iconHeight(0), field_F4(0),
-		  field_F8(), field_104(),
-		  field_110(0), field_114(0), duration(0),
+		  iconWidth(0), iconHeight(0), iconDataType(0),
+		  composer(), lyricist(),
+		  drmType(0), reservedFlags(0), duration(0),
 		  bitrate(0), samplingRate(0), codecType(0),
 		  channelType(0), containerType(0), fileSize(0),
 		  titleFromFilename(false)
@@ -64,13 +64,13 @@ struct MusicMetadata {
 		releasedDate.clear();
 		comment.clear();
 		iconPath.clear();
-		field_F8.clear();
-		field_104.clear();
+		composer.clear();
+		lyricist.clear();
 	}
 
 	int64_t mrid;			/* +0x000 */
-	int64_t field_08;		/* +0x008 */
-	bool field_10;			/* +0x010 */
+	int64_t contentId;		/* +0x008 */
+	bool hasContent;		/* +0x010 */
 	int32_t status;			/* +0x014 */
 	paf::string artist;		/* +0x018 */
 	paf::string artistReading;	/* +0x024 */
@@ -95,11 +95,11 @@ struct MusicMetadata {
 	int32_t iconCodecType;		/* +0x0E8 */
 	int32_t iconWidth;		/* +0x0EC */
 	int32_t iconHeight;		/* +0x0F0 */
-	int32_t field_F4;		/* +0x0F4 */
-	paf::string field_F8;		/* +0x0F8 */
-	paf::string field_104;		/* +0x104 */
-	int32_t field_110;		/* +0x110 */
-	int32_t field_114;		/* +0x114 */
+	int32_t iconDataType;		/* +0x0F4 */
+	paf::string composer;		/* +0x0F8 */
+	paf::string lyricist;		/* +0x104 */
+	int32_t drmType;		/* +0x110 */
+	int32_t reservedFlags;		/* +0x114 */
 	int64_t duration;		/* +0x118 */
 	int32_t bitrate;		/* +0x120 */
 	int32_t samplingRate;		/* +0x124 */
@@ -115,15 +115,30 @@ struct SensMeInfo {
 	SensMeInfo()
 		: analyzed(false), contentId(-1), status(0), pcsd(0),
 		  sensmeVersion(0), bestSabi(0), peak(0), rms(0), gain(0),
-		  title(), artist(), albumName(), field_8C(),
+		  title(), artist(), albumName(), comment(),
 		  genre(), releasedDate(), trackNum(0), totalTracks(0),
 		  iconPath(), iconOffset(0), iconSize(0), iconCodecType(0),
 		  iconWidth(0), iconHeight(0), bpm(0)
 	{
-		for (int i = 0; i < 5; i++)
-			keys[i] = 0.0;
-		for (int i = 0; i < 14; i++)
-			channels[i] = 0;
+		keys[0] = 0.0;
+		keys[1] = 0.0;
+		keys[2] = 0.0;
+		keys[3] = 0.0;
+		keys[4] = 0.0;
+		channels[0] = 0;
+		channels[1] = 0;
+		channels[2] = 0;
+		channels[3] = 0;
+		channels[4] = 0;
+		channels[5] = 0;
+		channels[6] = 0;
+		channels[7] = 0;
+		channels[8] = 0;
+		channels[9] = 0;
+		channels[10] = 0;
+		channels[11] = 0;
+		channels[12] = 0;
+		channels[13] = 0;
 	}
 
 	bool analyzed;			/* +0x00 */
@@ -140,7 +155,7 @@ struct SensMeInfo {
 	paf::string title;		/* +0x68 */
 	paf::string artist;		/* +0x74 */
 	paf::string albumName;		/* +0x80 */
-	paf::string field_8C;		/* +0x8C */
+	paf::string comment;		/* +0x8C */
 	paf::string genre;		/* +0x98 */
 	paf::string releasedDate;	/* +0xA4 */
 	int32_t trackNum;		/* +0xB0 */
