@@ -411,3 +411,9 @@ void SwAkeSessionList::clearAll()
 		delete SwPtrList<SwAkeSessionEntry>::deref(it);
 	m_entries.clear();
 }
+
+/* the out-of-line copy of the session-list clear */
+extern "C" void SwAkeSessionListClearAllEntry(SwAkeSessionList *list)
+{
+	list->clearAll();
+}
