@@ -1241,3 +1241,32 @@ SW_WORD_GET_CONST_COPY(18, SwWord44Get, 0x53)
 SW_WORD_GET_CONST_COPY(19, SwWord4CGet, 0x5c)
 SW_WORD_GET_CONST_COPY(20, SwWord40Get, 1)
 SW_WORD_GET_CONST_COPY(21, SwWord40Get, 0xa)
+
+/* wrappers over the already-reproduced helpers */
+int swWord0CIsZeroCopy(void *self)
+{
+	return swWordGet0CCopy(self) == 0;
+}
+
+struct SwPtr18View {
+	unsigned char gap[0x18];
+	void *pointer;
+};
+
+int swByte18GateCopy(void *self)
+{
+	struct SwPtr18View *view = (struct SwPtr18View *)self;
+	unsigned char result = 0;
+
+	if (view->pointer != 0)
+		return swByteAt10Copy1(view->pointer);
+	return result;
+}
+
+int *swReturnZeroFlagCopy(int *out)
+{
+	*out = 1;
+	if (swReturnZero0Copy1() != 0)
+		*out = 0;
+	return out;
+}
