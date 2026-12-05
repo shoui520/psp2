@@ -12,6 +12,7 @@
 #include <apputil/apputil_psp.h>
 #include <savedata_psp_dialog.h>
 #include <plugin.h>
+#include <std/string>
 #include "../cdlg_mgr/common_dialog_mgr.h"
 #include "../cdlg_main/common_dialog_main.h"
 
@@ -34,6 +35,8 @@
 #define SAVEDATA_DIALOG_ERROR_CANCELLED		(-2146432127)	/* 0x80100B81 */
 #define SAVEDATA_DIALOG_ERROR_NOT_READY		(-2146432126)	/* 0x80100B82 */
 #define SAVEDATA_DIALOG_ERROR_NO_MEMORY_CARD	(-2146432096)	/* 0x80100BA0 */
+#define SAVEDATA_DIALOG_ERROR_NO_ALLOWED_SDK	(-2146432095)	/* 0x80100BA1 */
+#define SAVEDATA_DIALOG_ERROR_INVALID_SDK_VER	(-2146432094)	/* 0x80100BA2 */
 #define SAVEDATA_DIALOG_ERROR_COMMON_GENERAL	(-2147351425)	/* 0x8002047F */
 
 /* User-data tag passed to SaveDataDialogCallback */
@@ -86,14 +89,16 @@ struct CommonDialogSaveDataParam {
 	char apiName[64];
 };
 
-/* Displayable slot summary passed back to SaveDataDialogCallback */
-struct SaveDataDialogSlotResultInfo {
+/* Displayable slot summary (104 bytes, matches Sony's SaveDataSlotDisplayInfo layout) */
+struct SaveDataSlotDisplayInfo {
 	SceAppUtilSaveDataSlotId slotId;
 	paf::wstring title;
 	paf::wstring subTitle;
 	paf::wstring detail;
 	paf::wstring dirName;
 	paf::string iconPath;
+	const void *iconBuf;
+	SceSize iconBufSize;
 	SceInt32 status;
 	SceInt32 userParam;
 	SceDateTime modifiedTime;
@@ -103,14 +108,16 @@ struct SaveDataDialogSlotResultInfo {
 
 typedef void (*SaveDataDialogResultCallback)(SceInt32 result,
 	SceSaveDataDialogMode mode, SceInt32 buttonAction,
-	const SaveDataDialogSlotResultInfo *slotInfo, void *userData);
+	const SaveDataSlotDisplayInfo *slotInfo, void *userData);
 
 extern paf::Plugin *g_saveDataDialogPlugin;
 extern SceInt32 g_saveDataParamErrorCode;
 
+/* Parameter validation functions (savedata_param_check.cpp) */
 void PrintSaveDataParamError(void);
-SceInt32 ValidateSaveDataParam(const SceSaveDataDialogParam *param, SceBool isContinue);
-SceInt32 ValidatePspSaveDataParam(const ScePspSaveDataDialogParam *param, SceBool isContinue);
+SceInt32 ValidateTargetSlot(const SceAppUtilSaveDataSlot *slot);
+SceInt32 ValidateSaveDataParam(const SceSaveDataDialogParam *param, SceInt32 isContinue);
+SceInt32 ValidatePspSaveDataParam(const ScePspSaveDataDialogParam *param, SceInt32 isContinue);
 SceInt32 ValidateSaveDataFinishParam(const SceSaveDataDialogFinishParam *finishParam);
 
 #endif /* SAVEDATA_DIALOG_PLUGIN_H */

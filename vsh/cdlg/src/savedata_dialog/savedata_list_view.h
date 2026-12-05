@@ -1,69 +1,89 @@
 /*
- * SceSaveDataDialogPlugin: SaveDataItemVisualizer and SaveDataListView.
+ * SceSaveDataDialogPlugin: SaveDataFurlView and SaveDataListView.
  */
 #ifndef SAVEDATA_LIST_VIEW_H
 #define SAVEDATA_LIST_VIEW_H
 
 #include <scetypes.h>
+#include <std/string>
 #include <std/memory>
+#include <common/shared_ptr.h>
 #include <plugin.h>
+#include <graphics/surface/surface.h>
 #include <widget/core/widget.h>
-#include "../companion_dialog/src/furl_stack.h"
-#include "filelist_view.h"
+#include <widget/w_file_list.h>
+#include "furl_stack.h"
 #include "savedata_job.h"
+#include "savedata_detail_view.h"
 
-typedef void (*SaveDataListSelectCallback)(SceSize selectedIndex, void *userData);
+typedef void (*SaveDataSlotSelectCallback)(SceInt32 result,
+	const SaveDataSlotDisplayInfo *slotInfo, void *userData);
 
-class SaveDataItemVisualizer : public FileListVisualizer {
+/*
+ * Singleton FurlStack wrapper hosting the list and detail views (92 bytes, 0x5C).
+ */
+class SaveDataFurlView {
 public:
-	SaveDataItemVisualizer(paf::Plugin *plugin,
-		const paf::common::SharedPtr<SaveDataSlotList> &slotList);
-	virtual ~SaveDataItemVisualizer();
+	static void Create(paf::Plugin *plugin, paf::ui::Widget *parent);
+	static void Destroy(void);
+	static SaveDataFurlView *Instance(void)
+	{
+		return s_instance;
+	}
 
-	virtual bool IsInherit(const char *typeName) const;
-	virtual const char *GetTypeName(void) const;
+	void PushView(paf::ui::Widget *widget);
+	void PopView(void);
+	paf::string MakeUniqueViewName(void);
 
-	void UpdateCell(paf::ui::Widget *cellWidget, SceSize index);
-	void PositionTitleWidget(paf::ui::Widget *titleWidget, bool hasDetails);
-	void RequestCellIcon(paf::ui::Widget *iconWidget, const SaveDataListEntry &entry);
-
-	static const char *TypeName(void);
+	paf::Plugin *m_plugin;
+	paf::ui::Widget *m_parentWidget;
+	FurlStack m_furlStack;
 
 private:
-	paf::Plugin *m_plugin;
-	paf::common::SharedPtr<SaveDataSlotList> m_slotList;
-	SceUInt32 m_lineCount;
+	SaveDataFurlView(paf::Plugin *plugin, paf::ui::Widget *parent)
+		: m_plugin(plugin), m_parentWidget(parent), m_furlStack(false)
+	{
+		m_furlStack.SetUseOverlay(true);
+	}
+
+	static SaveDataFurlView *s_instance;
 };
 
+/*
+ * FileList controller for the save-data slot list and detail drill-down (48 bytes, 0x30).
+ */
 class SaveDataListView {
 public:
 	SaveDataListView(paf::Plugin *plugin, paf::ui::Widget *parentPage);
 	~SaveDataListView();
 
-	SceInt32 BindSlotList(const paf::common::SharedPtr<SaveDataSlotList> &slotList,
-		SaveDataListSelectCallback selectCb, void *userData);
+	void ShowList(paf::common::SharedPtr<SaveDataSlotList> slotList,
+		SaveDataSlotSelectCallback selectCb, void *userData);
 	void Show(void);
 	void Hide(void);
-	void FocusIndex(SceInt32 index);
-	void Refresh(void);
-	void Close(void);
+	void UpdateItem(SceInt32 index);
+	void DeleteItem(SceInt32 index);
+	void ShiftVitaEntriesFrom(SceInt32 index);
 
-	paf::ui::Widget *GetListWidget(void) const { return m_listWidget; }
+	static void OnVitaItemEvent(paf::ui::ListItem *item, SceInt32 action,
+		const SaveDataVitaSlotEntry *entry, void *userData);
+	static void OnPspItemEvent(paf::ui::ListItem *item, SceInt32 action,
+		const SaveDataPspSlotEntry *entry, void *userData);
+	static void OnDetailClose(SceInt32 result, void *unused, void *userData);
+	static void OnPspDetailInfoLoaded(SceInt32 result, Job_GetSaveDataPspInfo *job,
+		void *userData);
 
-private:
-	paf::string BuildViewWidgetName(void);
-
+	SceInt32 m_initialized;
 	paf::Plugin *m_plugin;
 	paf::ui::Widget *m_parentPage;
-	paf::ui::Widget *m_listWidget;
+	paf::ui::FileList *m_fileList;
 	paf::common::SharedPtr<SaveDataSlotList> m_slotList;
-	paf::common::SharedPtr<BasicSegmentSource> m_segmentSource;
-	paf::common::SharedPtr<SaveDataItemVisualizer> m_visualizer;
-	FurlStack m_furlStack;
-	SaveDataListSelectCallback m_selectCb;
+	const char *m_pspMountRoot;
+	SaveDataDetailView *m_detailView;
+	paf::intrusive_ptr<paf::graph::Surface> m_detailIconSurf;
+	Job_GetSaveDataPspInfo *m_pspDetailJob;
+	SaveDataSlotSelectCallback m_selectCb;
 	void *m_selectUserData;
-	SceUInt32 m_viewSerial;
-	SceBool m_initialized;
 };
 
 #endif /* SAVEDATA_LIST_VIEW_H */

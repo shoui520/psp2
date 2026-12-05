@@ -3,12 +3,19 @@ enable_language(CXX)
 set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
 psp2_module(vs0_sys_external_libcdlg_savedata KIND user COMPILER snc SOURCES
 	savedata_dialog_plugin.cpp
+	savedata_param_check.cpp
 	savedata_job.cpp
 	savedata_dialog.cpp
+	savedata_util.cpp
+	savedata_detail_view.cpp
 	savedata_list_view.cpp
-	filelist_view.cpp
+	savedata_item_visualizer.cpp
+	savedata_psp_job.cpp
 	../msg_dialog/msg_dialog_util.cpp
-	../companion_dialog/src/furl_stack.cpp
+	furl_stack.cpp
+	basic_segment_source.cpp
+	basic_visualizer.cpp
+	null_cell_source.cpp
 	../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
 	../../../../sys/sdk/target/src/libsnc/i32ops.c
 	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c

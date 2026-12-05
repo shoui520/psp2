@@ -1,71 +1,50 @@
 /*
- * SceSaveDataDialogPlugin: PluginJobQueue, image decode job, and Vita/PSP save-data I/O jobs.
+ * SceSaveDataDialogPlugin (vs0:sys/external/libcdlg_savedata.suprx):
+ * background job queue, Vita save-data slot models, and Vita I/O jobs (TU 2).
  */
+#include <stddef.h>
 #include <string.h>
 #include <scetypes.h>
-#include <libkernel/libkernel.h>
 #include <kernel/iofilemgr.h>
-#include <rtc.h>
-#include <appmgr/appmgr.h>
-#include <appmgr/appmgr_savedata.h>
-#include <apputil/apputil_internal.h>
-#include <std/stdio.h>
+#include <libkernel/libkernel.h>
 #include <std/string.h>
-#include <common/char_encoding.h>
-#include <common/encoded_string.h>
-#include <graphics/surface/surface.h>
+#include <std/string>
+#include <image/image.h>
 #include <file/localfile.h>
-#include <widget/w_plane.h>
-#include "../msg_dialog/msg_dialog_util.h"
+#include <graphics/surface/surface.h>
+#include <timer/timer.h>
+#include <widget/core/widget.h>
 #include "savedata_job.h"
 
 using namespace paf;
 
-extern "C" {
-int sceAppMgrGetMediaTypeFromDrive(const char *drive, SceInt32 *mediaType);
-int sceAppMgrPspSaveDataGetParams(AppmgrPspSaveDataParamSfo *param);
-}
-
 static PluginJobQueue *s_jobQueueInstance = NULL;
-static PluginJobQueueConfig s_jobQueueConfig;
-static job::JobItem *s_activeSlotJobs[6];
-
-static void ConvertUtf8ToWide(const char *utf8, wstring *outWide)
-{
-	if (utf8 == NULL || utf8[0] == '\0') {
-		outWide->clear();
-		return;
-	}
-	common::EncodedString encoded;
-	ScePafMisc_C11CB5E4(&encoded, utf8, common::EncodedString::Encoding_Utf8);
-	const wchar_t *wide = ScePafMisc_53948F03(&encoded);
-	if (wide != NULL)
-		*outWide = wide;
-	else
-		outWide->clear();
-	ScePafMisc_B45A7521(&encoded);
-}
+static PluginJobQueueConfig s_config;
+static job::JobItem *s_activeSlotJobs[PluginJobQueue::SLOT_COUNT];
 
 void PluginJobQueue::Initialize(const PluginJobQueueConfig *config)
 {
 	if (s_jobQueueInstance == NULL) {
-		s_jobQueueInstance = new PluginJobQueue();
-		if (config != NULL)
-			s_jobQueueConfig = *config;
-		if (s_jobQueueConfig.allocator == NULL && g_saveDataDialogPlugin != NULL)
-			s_jobQueueConfig.allocator = g_saveDataDialogPlugin->m_private_heap;
-		if (s_jobQueueConfig.jobQueue == NULL)
-			s_jobQueueConfig.jobQueue = job::JobQueue::default_queue;
+		PluginJobQueue *instance = new PluginJobQueue();
+		if (instance != NULL) {
+			if (config != NULL)
+				s_config = *config;
+			if (s_config.surfacePool == NULL)
+				s_config.surfacePool = g_saveDataDialogPlugin->m_surface_pool;
+			if (s_config.jobQueue == NULL)
+				s_config.jobQueue = job::JobQueue::default_queue;
+		}
+		s_jobQueueInstance = instance;
 	}
 	sce_paf_memset(s_activeSlotJobs, 0, sizeof(s_activeSlotJobs));
 }
 
 void PluginJobQueue::CancelAllJobs(void)
 {
-	for (SceInt32 idx = 0; idx < 6; ++idx) {
-		if (s_activeSlotJobs[idx] != NULL) {
-			s_activeSlotJobs[idx]->Cancel();
-			s_activeSlotJobs[idx] = NULL;
+	for (SceInt32 i = 0; i < SLOT_COUNT; ++i) {
+		if (s_activeSlotJobs[i] != NULL) {
+			s_activeSlotJobs[i]->Cancel();
+			s_activeSlotJobs[i] = NULL;
 		}
 	}
 }
@@ -74,14 +53,21 @@ void PluginJobQueue::Finalize(void)
 {
 	if (s_jobQueueInstance == NULL)
 		return;
-	if (s_jobQueueConfig.jobQueue != NULL &&
-	    s_jobQueueConfig.jobQueue != job::JobQueue::default_queue) {
-		CancelAllJobs();
-		s_jobQueueConfig.jobQueue->WaitEmpty();
-		delete s_jobQueueConfig.jobQueue;
-		s_jobQueueConfig.jobQueue = NULL;
+
+	if (s_config.jobQueue != NULL && s_config.jobQueue != job::JobQueue::default_queue) {
+		for (SceInt32 i = 0; i < SLOT_COUNT; ++i) {
+			if (s_activeSlotJobs[i] != NULL) {
+				s_activeSlotJobs[i]->Cancel();
+				s_activeSlotJobs[i] = NULL;
+			}
+		}
+		s_config.jobQueue->WaitEmpty();
+		if (s_config.jobQueue != NULL)
+			delete s_config.jobQueue;
 	}
-	delete s_jobQueueInstance;
+
+	if (s_jobQueueInstance != NULL)
+		delete s_jobQueueInstance;
 	s_jobQueueInstance = NULL;
 }
 
@@ -97,46 +83,53 @@ PluginJobQueue::~PluginJobQueue()
 void PluginJobQueue::EnqueueSlotJob(SceInt32 slotIndex,
 	common::SharedPtr<job::JobItem> &job)
 {
-	if (slotIndex < 0 || slotIndex >= 6)
-		return;
 	if (s_activeSlotJobs[slotIndex] != NULL) {
 		s_activeSlotJobs[slotIndex]->Cancel();
 		s_activeSlotJobs[slotIndex] = NULL;
 	}
-	if (s_jobQueueConfig.jobQueue != NULL)
-		s_jobQueueConfig.jobQueue->Enqueue(job);
+	if (s_config.jobQueue != NULL)
+		s_config.jobQueue->Enqueue(job);
 	s_activeSlotJobs[slotIndex] = job.get();
 }
 
 void PluginJobQueue::ClearSlotJob(SceInt32 slotIndex)
 {
-	if (slotIndex >= 0 && slotIndex < 6)
-		s_activeSlotJobs[slotIndex] = NULL;
+	s_activeSlotJobs[slotIndex] = NULL;
 }
 
 void PluginJobQueue::CancelSlotJob(SceInt32 slotIndex)
 {
-	if (slotIndex >= 0 && slotIndex < 6 && s_activeSlotJobs[slotIndex] != NULL) {
+	if (s_activeSlotJobs[slotIndex] != NULL) {
 		s_activeSlotJobs[slotIndex]->Cancel();
 		s_activeSlotJobs[slotIndex] = NULL;
 	}
 }
 
+/* --- Job_ImageDecode --- */
+
 Job_ImageDecode::Job_ImageDecode(const common::SharedPtr<SaveDataImageRequest> &request,
 	ui::Widget *targetWidget, SceInt32 partIndex,
 	const intrusive_ptr<graph::Surface> &fallbackSurface,
 	PluginJobQueue *queue)
-	: job::JobItem("PluginJobQueue::Job_ImageDecode", NULL)
-	, m_queue(queue)
-	, m_request(request)
-	, m_fallbackSurface(fallbackSurface)
-	, m_callback(NULL)
-	, m_callbackUserData(NULL)
-	, m_targetWidget(targetWidget)
-	, m_partIndex(partIndex)
+	: job::JobItem("PluginJobQueue::Job_ImageDecode", NULL),
+	  m_queue(queue),
+	  m_request(request),
+	  m_fallbackSurface(fallbackSurface),
+	  m_decodedSurface(),
+	  m_origWidth(0),
+	  m_origHeight(0),
+	  m_callback(NULL),
+	  m_callbackUserData(NULL),
+	  m_targetWidget(targetWidget),
+	  m_textureIndex(partIndex)
 {
-	sce_paf_memset(&m_option, 0, sizeof(m_option));
-	m_option.scaleMode = 2;
+	m_option.subRect.origin.x = 0;
+	m_option.subRect.origin.y = 0;
+	m_option.subRect.extent.w = 0;
+	m_option.subRect.extent.h = 0;
+	m_option.scale.w = 0;
+	m_option.scale.h = 0;
+	m_option.resizeType = 2;
 }
 
 Job_ImageDecode::~Job_ImageDecode()
@@ -148,255 +141,262 @@ void Job_ImageDecode::SetOption(const SaveDataImageDecodeOption &option)
 	m_option = option;
 }
 
+void Job_ImageDecode::Enqueue(void)
+{
+	if (m_queue == NULL)
+		return;
+	m_request->state = 1;
+	common::SharedPtr<job::JobItem> jobPtr(this);
+	PluginJobQueue::EnqueueSlotJob(PluginJobQueue::SLOT_IMAGE_DECODE, jobPtr);
+}
+
 void Job_ImageDecode::SetCallback(SaveDataImageDecodeCallback callback, void *userData)
 {
 	m_callback = callback;
 	m_callbackUserData = userData;
 }
 
-void Job_ImageDecode::Enqueue(void)
+int Job_ImageDecode::Run()
 {
-	if (m_queue == NULL)
-		return;
-	if (m_request.get() != NULL)
-		m_request->state = 1;
-	common::SharedPtr<job::JobItem> self(this);
-	PluginJobQueue::EnqueueSlotJob(0, self);
+	return DoRun();
 }
 
-SceInt32 Job_ImageDecode::Run(void)
-{
-	if (IsCanceled() || m_request.get() == NULL)
-		return SAVEDATA_DIALOG_ERROR_CANCELLED;
-
-	if (m_request->buffer != NULL && m_request->bufferSize > 0) {
-		intrusive_ptr<graph::Surface> surface = graph::Surface::Load(
-			(graph::SurfacePool *)s_jobQueueConfig.surfacePool,
-			(void *)m_request->buffer, (int64_t)m_request->bufferSize, NULL);
-		if (surface.get() != NULL) {
-			m_decodedSurface = surface;
-			return SCE_OK;
-		}
-		return SAVEDATA_DIALOG_ERROR_INTERNAL;
-	}
-
-	if (m_request->path.empty())
-		return SAVEDATA_DIALOG_ERROR_INTERNAL;
-
-	SceInt32 openErr = SCE_OK;
-	common::SharedPtr<File> file = LocalFile::Open(
-		m_request->path.c_str(), SCE_O_RDONLY, 0, &openErr);
-	if (file.get() == NULL || openErr < 0)
-		return (openErr < 0) ? openErr : SAVEDATA_DIALOG_ERROR_INTERNAL;
-
-	intrusive_ptr<graph::Surface> surface = graph::Surface::Load(
-		(graph::SurfacePool *)s_jobQueueConfig.surfacePool, file, NULL);
-	if (surface.get() != NULL) {
-		m_decodedSurface = surface;
-		return SCE_OK;
-	}
-	return SAVEDATA_DIALOG_ERROR_INTERNAL;
-}
-
-void Job_ImageDecode::Finish(SceInt32 result)
+void Job_ImageDecode::Finish(int result)
 {
 	if (!IsCanceled())
-		PluginJobQueue::ClearSlotJob(0);
+		PluginJobQueue::ClearSlotJob(PluginJobQueue::SLOT_IMAGE_DECODE);
 
-	if (m_request.get() != NULL) {
-		if (result != SCE_OK || IsCanceled()) {
-			m_request->surface = m_fallbackSurface;
-			m_request->state = 3;
+	if (result != 0 || IsCanceled()) {
+		m_request->surface = m_fallbackSurface;
+		m_request->state = 3;
+	} else {
+		m_request->surface = m_decodedSurface;
+		m_request->state = 2;
+	}
+
+	if (!IsCanceled() && m_targetWidget != NULL) {
+		if (m_textureIndex >= 0) {
+			intrusive_ptr<graph::Surface> surf(m_request->surface);
+			m_targetWidget->SetTexture(surf, m_textureIndex, 0);
 		} else {
-			m_request->surface = m_decodedSurface;
-			m_request->state = 2;
+			intrusive_ptr<graph::Surface> surf(m_request->surface);
+			m_targetWidget->SetTexture(surf);
 		}
+		Timer *timer = new Timer(200.0f);
+		m_targetWidget->SetMetaAlpha(1.0f, timer, 0x10003, 0, 0.0f, NULL, NULL);
 	}
 
-	if (!IsCanceled() && m_targetWidget != NULL && m_request.get() != NULL) {
-		m_targetWidget->SetTexture(m_request->surface);
+	if (!IsCanceled() && m_callback != NULL) {
+		intrusive_ptr<graph::Surface> surf(m_request->surface);
+		m_callback(result, this, surf, m_callbackUserData);
+	}
+}
+
+bool Job_ImageDecode::IsDecodeCanceled(void *userData)
+{
+	Job_ImageDecode *self = static_cast<Job_ImageDecode *>(userData);
+	return self->IsCanceled();
+}
+
+int Job_ImageDecode::DoRun()
+{
+	const char *path = m_request->path.c_str();
+	const void *buf = m_request->buffer;
+	SceSize bufSize = m_request->bufferSize;
+	bool fromBuf = (buf != NULL && bufSize != 0);
+
+	common::SharedPtr<image::Image> img;
+	if (fromBuf) {
+		img = image::Image::Open(const_cast<void *>(buf), bufSize, NULL,
+			image::ImageFormat_None);
+	} else {
+		img = image::Image::Open(path, NULL, image::ImageFormat_None, 0, 0);
 	}
 
-	if (!IsCanceled() && m_callback != NULL && m_request.get() != NULL)
-		m_callback(result, this, m_request->surface, m_callbackUserData);
-}
+	if (img.get() == NULL)
+		return -1;
 
-SaveDataSlotList::SaveDataSlotList()
-	: m_loadState(0)
-{
-}
+	image::ImageExtent ext = img->GetExtent();
+	if (ext.w > 960 || ext.h > 544)
+		return -1;
 
-SaveDataSlotList::~SaveDataSlotList()
-{
-	Clear();
-}
+	if (IsCanceled())
+		return SAVEDATA_DIALOG_ERROR_CANCELLED;
 
-void SaveDataSlotList::Clear(void)
-{
-	m_entries.clear();
-	m_loadState = 0;
-}
-
-void SaveDataSlotList::Reserve(SceSize count)
-{
-	m_entries.reserve(count);
-}
-
-void SaveDataSlotList::AddVitaSlot(const SceAppUtilSaveDataSlot &slot)
-{
-	SaveDataListEntry entry;
-	entry.existState = 0;
-	entry.slotId = slot.id;
-	entry.status = slot.status;
-	entry.userParam = slot.userParam;
-	entry.sizeKiB = 0;
-	sce_paf_memset(&entry.modifiedTime, 0, sizeof(entry.modifiedTime));
-	sce_paf_memset(&entry.rawSlotParam, 0, sizeof(entry.rawSlotParam));
-	entry.iconBuf = NULL;
-	entry.iconBufSize = 0;
-	entry.isEmptyCustom = SCE_FALSE;
-
-	if (slot.emptyParam != NULL) {
-		entry.isEmptyCustom = SCE_TRUE;
-		if (slot.emptyParam->title != NULL)
-			ConvertUtf8ToWide((const char *)slot.emptyParam->title, &entry.title);
-		if (slot.emptyParam->iconPath != NULL)
-			entry.iconPath = (const char *)slot.emptyParam->iconPath;
-		entry.iconBuf = slot.emptyParam->iconBuf;
-		entry.iconBufSize = slot.emptyParam->iconBufSize;
+	common::SharedPtr<File> file;
+	int32_t openErr = 0;
+	if (!fromBuf) {
+		file = LocalFile::Open(path, SCE_O_RDONLY, 1, &openErr);
+		if (file.get() == NULL)
+			return -1;
 	}
-	m_entries.push_back(entry);
+	if (openErr != 0)
+		return openErr;
+
+	image::ImageFormat fmt;
+	if (fromBuf)
+		fmt = image::Image::DetectFormat(const_cast<void *>(buf), bufSize);
+	else
+		fmt = image::Image::DetectFormat(file, 0, 0);
+
+	if (fmt != image::ImageFormat_Png)
+		return -1;
+
+	if (fromBuf) {
+		if (bufSize > 0x1FE000u)
+			return -1;
+	} else {
+		if (file->GetFileSize() > 0x1FE000)
+			return -1;
+	}
+
+	graph::Surface::LoadOption opt;
+	opt.decode_heap = s_config.decodeHeap;
+	opt.data_load_heap = s_config.dataLoadHeap;
+	opt.cancel = IsDecodeCanceled;
+	opt.cancel_userdata = this;
+
+	if (GetSaveDataSdkVersionLevel() >= 5 && m_option.resizeType == 1) {
+		opt.scale = m_option.scale;
+	}
+	opt.sub_rect = m_option.subRect;
+	opt.resize_type = (image::ImageResizeType)m_option.resizeType;
+
+	if (IsCanceled())
+		return SAVEDATA_DIALOG_ERROR_CANCELLED;
+
+	if (fromBuf) {
+		m_decodedSurface = graph::Surface::Load(s_config.surfacePool, const_cast<void *>(buf),
+			(int64_t)bufSize, &opt);
+	} else {
+		m_decodedSurface = graph::Surface::Load(s_config.surfacePool, file, &opt);
+	}
+
+	if (m_decodedSurface.get() == NULL)
+		return -1;
+
+	m_origWidth = ext.w;
+	m_origHeight = ext.h;
+	return 0;
 }
 
-void SaveDataSlotList::AddPspDirName(const char *dirName)
+/* --- SaveDataSlotInfo --- */
+
+void SaveDataSlotInfo::InitFromTargetSlot(const SceAppUtilSaveDataSlot *slot)
 {
-	SaveDataListEntry entry;
-	entry.existState = 0;
-	entry.slotId = SCE_APPUTIL_SAVEDATA_SLOT_ID_INVALID;
-	entry.status = 0;
-	entry.userParam = 0;
-	entry.sizeKiB = 0;
-	sce_paf_memset(&entry.modifiedTime, 0, sizeof(entry.modifiedTime));
-	sce_paf_memset(&entry.rawSlotParam, 0, sizeof(entry.rawSlotParam));
-	entry.iconBuf = NULL;
-	entry.iconBufSize = 0;
-	entry.isEmptyCustom = SCE_FALSE;
-	if (dirName != NULL)
-		ConvertUtf8ToWide(dirName, &entry.dirName);
-	m_entries.push_back(entry);
+	sce_paf_memset(&m_vitaEntry, 0, sizeof(m_vitaEntry));
+	if (slot != NULL)
+		m_vitaEntry.slotId = slot->id;
+	else
+		m_vitaEntry.slotId = SCE_APPUTIL_SAVEDATA_SLOT_ID_INVALID;
 }
 
-SceSize SaveDataSlotList::GetCount(void) const
+void SaveDataSlotInfo::SetSlotParam(const SceAppUtilSaveDataSlotParam *param)
 {
-	return m_entries.size();
+	if (param == NULL)
+		sce_paf_memset(&m_vitaEntry.slotParam, 0, sizeof(m_vitaEntry.slotParam));
+	else
+		m_vitaEntry.slotParam = *param;
 }
 
-SaveDataListEntry *SaveDataSlotList::GetEntry(SceSize index)
+void SaveDataSlotInfo::SetEmptyParam(const SceAppUtilSaveDataSlotEmptyParam *emptyParam)
 {
-	if (index >= m_entries.size())
-		return NULL;
-	return &m_entries[index];
-}
-
-const SaveDataListEntry *SaveDataSlotList::GetEntry(SceSize index) const
-{
-	if (index >= m_entries.size())
-		return NULL;
-	return &m_entries[index];
-}
-
-const char *SaveDataSlotList::GetPspDirName(SceSize index) const
-{
-	if (index >= m_entries.size())
-		return NULL;
-	return m_entries[index].iconPath.c_str();
-}
-
-void SaveDataSlotList::UpdateVitaEntry(SceSize index, SceInt32 existState,
-	const SceAppUtilSaveDataSlotParam &slotParam)
-{
-	if (index >= m_entries.size())
+	if (emptyParam == NULL) {
+		sce_paf_memset(&m_vitaEntry.emptyParam, 0, sizeof(m_vitaEntry.emptyParam));
+		m_emptyParamPtr = NULL;
 		return;
-	SaveDataListEntry &entry = m_entries[index];
-	entry.existState = existState;
-	entry.rawSlotParam = slotParam;
-	if (existState == 1) {
-		entry.status = slotParam.status;
-		entry.userParam = slotParam.userParam;
-		entry.sizeKiB = slotParam.sizeKiB;
-		entry.modifiedTime = slotParam.modifiedTime;
-		ConvertUtf8ToWide((const char *)slotParam.title, &entry.title);
-		ConvertUtf8ToWide((const char *)slotParam.subTitle, &entry.subTitle);
-		ConvertUtf8ToWide((const char *)slotParam.detail, &entry.detail);
-		entry.iconPath = (const char *)slotParam.iconPath;
 	}
+
+	sce_paf_memset(m_emptyTitleBuf, 0, 0xA8u);
+	sce_paf_memset(&m_emptyParamCopy, 0, sizeof(m_emptyParamCopy));
+	if (emptyParam->title != NULL) {
+		sce_paf_strncpy(m_emptyTitleBuf, (const char *)emptyParam->title,
+			sizeof(m_emptyTitleBuf));
+		m_emptyParamCopy.title = (SceChar8 *)m_emptyTitleBuf;
+	}
+	if (emptyParam->iconPath != NULL) {
+		sce_paf_strncpy(m_emptyIconPathBuf, (const char *)emptyParam->iconPath,
+			sizeof(m_emptyIconPathBuf));
+		m_emptyParamCopy.iconPath = (SceChar8 *)m_emptyIconPathBuf;
+	}
+	m_emptyIconBuf = emptyParam->iconBuf;
+	m_emptyIconBufSize = emptyParam->iconBufSize;
+	m_emptyParamCopy.iconBuf = emptyParam->iconBuf;
+	m_emptyParamCopy.iconBufSize = emptyParam->iconBufSize;
+	m_emptyParamPtr = &m_emptyParamCopy;
+	m_vitaEntry.emptyParam = m_emptyParamCopy;
 }
 
-void SaveDataSlotList::UpdatePspEntry(SceSize index, SceInt32 existState,
-	const SceAppUtilPspSaveDataParamSfo &paramSfo,
-	const SceDateTime &modifiedTime, SceUInt32 sizeKiB,
-	const char *iconPath)
+void SaveDataSlotInfo::SetDisplayInfo(const SaveDataSlotDisplayInfo *info)
 {
-	if (index >= m_entries.size())
-		return;
-	SaveDataListEntry &entry = m_entries[index];
-	entry.existState = existState;
-	if (existState == 1) {
-		ConvertUtf8ToWide((const char *)paramSfo.title, &entry.title);
-		ConvertUtf8ToWide((const char *)paramSfo.saveDataTitle, &entry.subTitle);
-		ConvertUtf8ToWide((const char *)paramSfo.detail, &entry.detail);
-		ConvertUtf8ToWide((const char *)paramSfo.saveDataDirectory, &entry.dirName);
-		entry.userParam = paramSfo.parentalLev;
-		entry.sizeKiB = sizeKiB;
-		entry.modifiedTime = modifiedTime;
-		if (iconPath != NULL)
-			entry.iconPath = iconPath;
+	if (info != NULL) {
+		m_displayInfo.slotId = info->slotId;
+		m_displayInfo.title = info->title;
+		m_displayInfo.subTitle = info->subTitle;
+		m_displayInfo.detail = info->detail;
+		m_displayInfo.dirName = info->dirName;
+		m_displayInfo.iconPath = info->iconPath;
+		m_displayInfo.iconBuf = info->iconBuf;
+		m_displayInfo.iconBufSize = info->iconBufSize;
+		m_displayInfo.status = info->status;
+		m_displayInfo.userParam = info->userParam;
+		m_displayInfo.modifiedTime = info->modifiedTime;
+		m_displayInfo.sizeKiB = info->sizeKiB;
+		m_displayInfo.existState = info->existState;
+	} else {
+		m_displayInfo.slotId = 0;
+		m_displayInfo.title.assign((const wchar_t *)NULL, 0);
+		m_displayInfo.subTitle.assign((const wchar_t *)NULL, 0);
+		m_displayInfo.detail.assign((const wchar_t *)NULL, 0);
+		m_displayInfo.dirName.assign((const wchar_t *)NULL, 0);
+		m_displayInfo.iconPath.assign((const char *)NULL, 0);
+		m_displayInfo.iconBuf = NULL;
+		m_displayInfo.iconBufSize = 0;
+		m_displayInfo.status = 0;
+		m_displayInfo.userParam = 0;
+		sce_paf_memset(&m_displayInfo.modifiedTime, 0, sizeof(m_displayInfo.modifiedTime));
+		m_displayInfo.sizeKiB = 0;
+		m_displayInfo.existState = 0;
 	}
 }
 
-Job_GetSaveDataInfo::Job_GetSaveDataInfo(SceAppUtilSaveDataSlotId slotId,
-	const SceAppUtilMountPoint *mountPoint,
+/* --- Job_GetSaveDataInfo --- */
+
+Job_GetSaveDataInfo::Job_GetSaveDataInfo(SceInt32 mountPointId,
+	SceAppUtilSaveDataSlotId slotId,
 	const SceAppUtilSaveDataSlotEmptyParam *emptyParam,
 	SaveDataInfoJobCallback callback, void *userData,
 	PluginJobQueue *queue)
-	: job::JobItem("Job_GetSaveDataInfo", NULL)
-	, m_queue(queue)
-	, m_slotId(slotId)
-	, m_hasEmptyParam(SCE_FALSE)
-	, m_callback(callback)
-	, m_callbackUserData(userData)
+	: job::JobItem("Job_GetSaveDataInfo", NULL),
+	  m_queue(queue),
+	  m_unused(0),
+	  m_loadState(0),
+	  m_callback(callback),
+	  m_callbackUserData(userData),
+	  m_unusedFlag(0),
+	  m_mountPointId(mountPointId),
+	  m_slotId(slotId),
+	  m_emptyParamPtr(NULL)
 {
-	sce_paf_memset(&m_mountPoint, 0, sizeof(m_mountPoint));
-	if (mountPoint != NULL)
-		m_mountPoint = *mountPoint;
-	else
-		sce_paf_strncpy((char *)m_mountPoint.data, "savedata0:",
-			sizeof(m_mountPoint.data) - 1);
-
-	sce_paf_memset(&m_emptyParam, 0, sizeof(m_emptyParam));
-	sce_paf_memset(m_emptyTitle, 0, sizeof(m_emptyTitle));
-	sce_paf_memset(m_emptyIconPath, 0, sizeof(m_emptyIconPath));
 	if (emptyParam != NULL) {
-		m_hasEmptyParam = SCE_TRUE;
+		sce_paf_memset(m_emptyTitleBuf, 0, 0xA8u);
+		sce_paf_memset(&m_emptyParamCopy, 0, sizeof(m_emptyParamCopy));
 		if (emptyParam->title != NULL) {
-			sce_paf_strncpy(m_emptyTitle, (const char *)emptyParam->title,
-				sizeof(m_emptyTitle) - 1);
-			m_emptyParam.title = (SceChar8 *)m_emptyTitle;
+			sce_paf_strncpy(m_emptyTitleBuf, (const char *)emptyParam->title,
+				sizeof(m_emptyTitleBuf));
+			m_emptyParamCopy.title = (SceChar8 *)m_emptyTitleBuf;
 		}
 		if (emptyParam->iconPath != NULL) {
-			sce_paf_strncpy(m_emptyIconPath, (const char *)emptyParam->iconPath,
-				sizeof(m_emptyIconPath) - 1);
-			m_emptyParam.iconPath = (SceChar8 *)m_emptyIconPath;
+			sce_paf_strncpy(m_emptyIconPathBuf, (const char *)emptyParam->iconPath,
+				sizeof(m_emptyIconPathBuf));
+			m_emptyParamCopy.iconPath = (SceChar8 *)m_emptyIconPathBuf;
 		}
-		m_emptyParam.iconBuf = emptyParam->iconBuf;
-		m_emptyParam.iconBufSize = emptyParam->iconBufSize;
+		m_emptyIconBuf = emptyParam->iconBuf;
+		m_emptyIconBufSize = emptyParam->iconBufSize;
+		m_emptyParamCopy.iconBuf = emptyParam->iconBuf;
+		m_emptyParamCopy.iconBufSize = emptyParam->iconBufSize;
+		m_emptyParamPtr = &m_emptyParamCopy;
 	}
-	m_resultInfo.slotId = slotId;
-	m_resultInfo.status = 0;
-	m_resultInfo.userParam = 0;
-	m_resultInfo.sizeKiB = 0;
-	m_resultInfo.existState = 0;
-	sce_paf_memset(&m_resultInfo.modifiedTime, 0, sizeof(m_resultInfo.modifiedTime));
 }
 
 Job_GetSaveDataInfo::~Job_GetSaveDataInfo()
@@ -407,72 +407,314 @@ void Job_GetSaveDataInfo::Enqueue(void)
 {
 	if (m_queue == NULL)
 		return;
-	common::SharedPtr<job::JobItem> self(this);
-	PluginJobQueue::EnqueueSlotJob(1, self);
+	m_loadState = 1;
+	common::SharedPtr<job::JobItem> jobPtr(this);
+	PluginJobQueue::EnqueueSlotJob(PluginJobQueue::SLOT_GET_SAVEDATA_INFO, jobPtr);
 }
 
-SceInt32 Job_GetSaveDataInfo::Run(void)
+SceInt32 Job_GetSaveDataInfo::CopyResultToSlotInfo(
+	common::SharedPtr<SaveDataSlotInfo> &outInfo)
 {
-	if (IsCanceled())
-		return SAVEDATA_DIALOG_ERROR_CANCELLED;
-
-	SceAppMgrSaveDataSlot req;
-	sce_paf_memset(&req, 0, sizeof(req));
-	req.size = sizeof(req);
-	req.slotId = m_slotId;
-	req.mountPoint = m_mountPoint;
-
-	SceInt32 ret = sceAppMgrSaveDataSlotGetParam(&req);
-	if (ret == SCE_OK) {
-		m_resultInfo.existState = 1;
-		m_resultInfo.status = req.slotParam.status;
-		m_resultInfo.userParam = req.slotParam.userParam;
-		m_resultInfo.sizeKiB = req.slotParam.sizeKiB;
-		m_resultInfo.modifiedTime = req.slotParam.modifiedTime;
-		ConvertUtf8ToWide(req.slotParam.title, &m_resultInfo.title);
-		ConvertUtf8ToWide(req.slotParam.subTitle, &m_resultInfo.subTitle);
-		ConvertUtf8ToWide(req.slotParam.detail, &m_resultInfo.detail);
-		m_resultInfo.iconPath = req.slotParam.iconPath;
-		return SCE_OK;
+	SaveDataSlotDisplayInfo displayInfo;
+	SceInt32 ret = 0;
+	if (outInfo.get() != NULL) {
+		outInfo->m_loadState = m_loadState;
+		outInfo->SetSlotParam(&m_slotParam);
+		outInfo->m_vitaEntry.existState = m_existState;
+		outInfo->SetEmptyParam(m_emptyParamPtr);
+		ret = ConvertVitaSlotEntryToDisplayInfo(&outInfo->m_vitaEntry, &displayInfo);
+		if (ret >= 0)
+			outInfo->SetDisplayInfo(&displayInfo);
 	}
-
-	m_resultInfo.existState = 0;
-	if (m_hasEmptyParam) {
-		if (m_emptyParam.title != NULL)
-			ConvertUtf8ToWide((const char *)m_emptyParam.title, &m_resultInfo.title);
-		if (m_emptyParam.iconPath != NULL)
-			m_resultInfo.iconPath = (const char *)m_emptyParam.iconPath;
-	}
-	return SCE_OK;
+	return ret;
 }
 
-void Job_GetSaveDataInfo::Finish(SceInt32 result)
+int Job_GetSaveDataInfo::Run()
+{
+	return DoRun();
+}
+
+void Job_GetSaveDataInfo::Finish(int result)
 {
 	if (!IsCanceled())
-		PluginJobQueue::ClearSlotJob(1);
+		PluginJobQueue::ClearSlotJob(PluginJobQueue::SLOT_GET_SAVEDATA_INFO);
+
+	if (result != 0 || IsCanceled())
+		m_loadState = 3;
+	else
+		m_loadState = 2;
+
 	if (m_callback != NULL) {
-		SceInt32 cbResult = IsCanceled() ? 1 : result;
-		m_callback(cbResult, m_resultInfo, m_callbackUserData);
+		if (IsCanceled())
+			result = 1;
+		m_callback(result, this, m_callbackUserData);
 	}
 }
 
-Job_GetSaveDataList::Job_GetSaveDataList(
+int Job_GetSaveDataInfo::DoRun()
+{
+	if (m_unusedFlag != 0)
+		return -22;
+
+	sce_paf_memset(&m_slotParam, 0, sizeof(m_slotParam));
+	if (GetVitaSlotParamFromAppMgr(m_slotId, &m_slotParam, m_mountPointId) != 0) {
+		sce_paf_memset(&m_slotParam, 0, sizeof(m_slotParam));
+		m_existState = (m_emptyParamPtr != NULL) ? 2 : 0;
+	} else {
+		m_existState = 1;
+	}
+	return 0;
+}
+
+/* --- SaveDataSlotList --- */
+
+void SaveDataSlotList::SetVitaFocus(SceSaveDataDialogFocusPos focusPos,
+	SceAppUtilSaveDataSlotId focusId)
+{
+	m_focusPos = focusPos;
+	m_focusSlotId = focusId;
+	m_focusDirName.assign((const char *)NULL, 0);
+}
+
+void SaveDataSlotList::SetPspFocus(SceSaveDataDialogFocusPos focusPos, const char *focusDirName)
+{
+	m_focusPos = focusPos;
+	m_focusSlotId = SCE_APPUTIL_SAVEDATA_SLOT_ID_INVALID;
+	size_t len = (focusDirName != NULL) ? sce_paf_strlen(focusDirName) : 0;
+	m_focusDirName.assign(focusDirName, len);
+}
+
+SceUInt32 SaveDataSlotList::FindPspFocusIndex(void)
+{
+	SceDateTime bestTime;
+	if (m_focusPos == SCE_SAVEDATA_DIALOG_FOCUS_POS_DATALATEST)
+		sce_paf_memset(&bestTime, 0, sizeof(bestTime));
+	else if (m_focusPos == SCE_SAVEDATA_DIALOG_FOCUS_POS_DATAOLDEST)
+		sce_paf_memset(&bestTime, 0xFF, sizeof(bestTime));
+
+	SceUInt32 result = 0;
+	for (SceUInt32 i = 0; i < m_validCount; ++i) {
+		switch (m_focusPos) {
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_LISTTAIL:
+			return m_validCount - 1;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATAHEAD:
+			if (m_pspEntries[i].existState == 1)
+				return i;
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATATAIL:
+			if (m_pspEntries[i].existState == 1)
+				result = i;
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATALATEST:
+			if (m_pspEntries[i].existState == 1 &&
+			    CompareSaveDataDateTime(&m_pspEntries[i].meta.modifiedTime, &bestTime) > 0) {
+				bestTime = m_pspEntries[i].meta.modifiedTime;
+				result = i;
+			}
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATAOLDEST:
+			if (m_pspEntries[i].existState == 1 &&
+			    CompareSaveDataDateTime(&m_pspEntries[i].meta.modifiedTime, &bestTime) < 0) {
+				bestTime = m_pspEntries[i].meta.modifiedTime;
+				result = i;
+			}
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_ID:
+			if (sce_paf_strncmp(m_focusDirName.c_str(),
+					    m_pspEntries[i].meta.dirName, 32) == 0)
+				return i;
+			break;
+		default:
+			return result;
+		}
+	}
+	return result;
+}
+
+SceUInt32 SaveDataSlotList::FindFocusIndex(void)
+{
+	if (m_isPsp == 1)
+		return FindPspFocusIndex();
+
+	SceDateTime bestTime;
+	if (m_focusPos == SCE_SAVEDATA_DIALOG_FOCUS_POS_DATALATEST)
+		sce_paf_memset(&bestTime, 0, sizeof(bestTime));
+	else if (m_focusPos == SCE_SAVEDATA_DIALOG_FOCUS_POS_DATAOLDEST)
+		sce_paf_memset(&bestTime, 0xFF, sizeof(bestTime));
+
+	SceUInt32 result = 0;
+	for (SceUInt32 i = 0; i < m_validCount; ++i) {
+		switch (m_focusPos) {
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_LISTTAIL:
+			return m_validCount - 1;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_EMPTYHEAD:
+			if (m_vitaEntries[i].existState == 2)
+				return i;
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_EMPTYTAIL:
+			if (m_vitaEntries[i].existState == 2)
+				result = i;
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATAHEAD:
+			if (m_vitaEntries[i].existState == 1)
+				return i;
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATATAIL:
+			if (m_vitaEntries[i].existState == 1)
+				result = i;
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATALATEST:
+			if (m_vitaEntries[i].existState == 1 &&
+			    CompareSaveDataDateTime(&m_vitaEntries[i].slotParam.modifiedTime,
+						    &bestTime) > 0) {
+				bestTime = m_vitaEntries[i].slotParam.modifiedTime;
+				result = i;
+			}
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_DATAOLDEST:
+			if (m_vitaEntries[i].existState == 1 &&
+			    CompareSaveDataDateTime(&m_vitaEntries[i].slotParam.modifiedTime,
+						    &bestTime) < 0) {
+				bestTime = m_vitaEntries[i].slotParam.modifiedTime;
+				result = i;
+			}
+			break;
+		case SCE_SAVEDATA_DIALOG_FOCUS_POS_ID:
+			if (m_focusSlotId == m_vitaEntries[i].slotId)
+				return i;
+			break;
+		default:
+			return result;
+		}
+	}
+	return result;
+}
+
+SceInt32 SaveDataSlotList::SetVitaSlotParam(SceUInt32 index,
+	const SceAppUtilSaveDataSlotParam *param)
+{
+	if (m_isPsp != 0 || index >= m_validCount)
+		return -1;
+	if (param != NULL)
+		m_vitaEntries[index].slotParam = *param;
+	else
+		sce_paf_memset(&m_vitaEntries[index].slotParam, 0,
+			sizeof(m_vitaEntries[index].slotParam));
+	return 0;
+}
+
+void SaveDataSlotList::SetSlotConfig(const SceSaveDataDialogSlotConfigParam *config)
+{
+	ParseSubDirConfig(config, &m_srcSubDir, &m_dstSubDir);
+	ParseMountPointConfig(config, &m_mountPointId);
+}
+
+SaveDataVitaSlotEntry *SaveDataSlotList::GetVitaEntry(SceUInt32 index)
+{
+	if (m_isPsp != 0 || index >= m_validCount)
+		return NULL;
+	return &m_vitaEntries[index];
+}
+
+SceInt32 SaveDataSlotList::SetVitaExistState(SceUInt32 index, SceInt32 existState)
+{
+	if (index >= m_validCount || m_isPsp != 0)
+		return -1;
+	m_vitaEntries[index].existState = existState;
+	return 0;
+}
+
+const SceAppUtilSaveDataSlotEmptyParam *SaveDataSlotList::GetInputEmptyParam(SceUInt32 index)
+{
+	if (index >= m_inputCount)
+		return NULL;
+	return m_inputVitaSlots[index].emptyParam;
+}
+
+SceUInt32 SaveDataSlotList::AppendEntryId(SceInt32 id)
+{
+	SceUInt32 idx = m_validCount;
+	m_validCount = idx + 1;
+	if (m_isPsp == 1)
+		m_pspEntries[idx].index = (SceUInt32)id;
+	else
+		m_vitaEntries[idx].slotId = (SceAppUtilSaveDataSlotId)id;
+	return m_validCount;
+}
+
+SceUInt32 SaveDataSlotList::RemoveEntryAt(SceUInt32 index)
+{
+	if (m_validCount == 0 || index >= m_validCount)
+		return m_validCount;
+
+	if (m_isPsp == 1) {
+		sce_paf_memset(&m_pspEntries[index], 0, sizeof(SaveDataPspSlotEntry));
+	} else {
+		sce_paf_memset(&m_vitaEntries[index], 0, sizeof(SaveDataVitaSlotEntry));
+		for (SceUInt32 next = index + 1; next < m_validCount; ++next) {
+			sce_paf_memcpy(&m_vitaEntries[next - 1], &m_vitaEntries[next],
+				sizeof(SaveDataVitaSlotEntry));
+		}
+	}
+	--m_validCount;
+	return m_validCount;
+}
+
+SceInt32 SaveDataSlotList::FindEntryById(SceInt32 id)
+{
+	for (SceUInt32 i = 0; i < m_validCount; ++i) {
+		if (m_isPsp == 1) {
+			if (m_pspEntries[i].index == (SceUInt32)id)
+				return (SceInt32)i;
+		} else {
+			if (m_vitaEntries[i].slotId == (SceAppUtilSaveDataSlotId)id)
+				return (SceInt32)i;
+		}
+	}
+	return -1;
+}
+
+const char *SaveDataSlotList::GetInputPspDirName(SceUInt32 index)
+{
+	if (m_isPsp == 1 && index < m_inputCount)
+		return (const char *)m_inputPspDirs[index].data;
+	return NULL;
+}
+
+SceInt32 SaveDataSlotList::SetPspEntry(SceUInt32 index, SceInt32 existState,
+	const SaveDataPspMetadata *meta)
+{
+	if (index >= m_validCount || m_isPsp != 1)
+		return -1;
+	m_pspEntries[index].index = index;
+	m_pspEntries[index].existState = existState;
+	if (meta != NULL)
+		m_pspEntries[index].meta = *meta;
+	else
+		sceClibMemset(&m_pspEntries[index].meta, 0, sizeof(SaveDataPspMetadata));
+	return 0;
+}
+
+SaveDataPspSlotEntry *SaveDataSlotList::GetPspEntry(SceUInt32 index)
+{
+	if (m_isPsp == 1 && index < m_validCount)
+		return &m_pspEntries[index];
+	return NULL;
+}
+
+/* --- Job_GetSaveDataList --- */
+
+Job_GetSaveDataList::Job_GetSaveDataList(SceInt32 mountPointId,
 	const common::SharedPtr<SaveDataSlotList> &list,
-	const SceAppUtilMountPoint *mountPoint,
 	SaveDataListJobCallback callback, void *userData,
 	PluginJobQueue *queue)
-	: job::JobItem("Job_GetSaveDataList", NULL)
-	, m_queue(queue)
-	, m_list(list)
-	, m_callback(callback)
-	, m_callbackUserData(userData)
+	: job::JobItem("Job_GetSaveDataList", NULL),
+	  m_queue(queue),
+	  m_list(list),
+	  m_callback(callback),
+	  m_callbackUserData(userData),
+	  m_mountPointId(mountPointId)
 {
-	sce_paf_memset(&m_mountPoint, 0, sizeof(m_mountPoint));
-	if (mountPoint != NULL)
-		m_mountPoint = *mountPoint;
-	else
-		sce_paf_strncpy((char *)m_mountPoint.data, "savedata0:",
-			sizeof(m_mountPoint.data) - 1);
 }
 
 Job_GetSaveDataList::~Job_GetSaveDataList()
@@ -483,104 +725,177 @@ void Job_GetSaveDataList::Enqueue(void)
 {
 	if (m_queue == NULL)
 		return;
-	if (m_list.get() != NULL)
-		m_list->SetLoadState(1);
-	common::SharedPtr<job::JobItem> self(this);
-	PluginJobQueue::EnqueueSlotJob(2, self);
+	m_list->m_loadState = 1;
+	common::SharedPtr<job::JobItem> jobPtr(this);
+	PluginJobQueue::EnqueueSlotJob(PluginJobQueue::SLOT_GET_SAVEDATA_LIST, jobPtr);
 }
 
-SceInt32 Job_GetSaveDataList::Run(void)
+int Job_GetSaveDataList::Run()
 {
-	if (m_list.get() == NULL)
-		return SAVEDATA_DIALOG_ERROR_INTERNAL;
-
-	AppmgrSaveDataSlotFileInfo fileInfo;
-	sce_paf_memset(&fileInfo, 0, sizeof(fileInfo));
-	SceInt32 openRet = sceAppMgrSaveDataSlotFileOpen((const char *)m_mountPoint.data, &fileInfo);
-	SceSize count = m_list->GetCount();
-	for (SceSize idx = 0; idx < count; ++idx) {
-		if (IsCanceled()) {
-			if (openRet == SCE_OK)
-				sceAppMgrSaveDataSlotFileClose((const char *)m_mountPoint.data);
-			return SAVEDATA_DIALOG_ERROR_CANCELLED;
-		}
-		SaveDataListEntry *entry = m_list->GetEntry(idx);
-		if (entry == NULL)
-			continue;
-
-		SceAppMgrSaveDataSlotParam mgrParam;
-		sce_paf_memset(&mgrParam, 0, sizeof(mgrParam));
-		SceInt32 ret = -1;
-		if (openRet == SCE_OK) {
-			ret = sceAppMgrSaveDataSlotFileGetParam(entry->slotId, &mgrParam);
-		} else {
-			SceAppMgrSaveDataSlot req;
-			sce_paf_memset(&req, 0, sizeof(req));
-			req.size = sizeof(req);
-			req.slotId = entry->slotId;
-			req.mountPoint = m_mountPoint;
-			ret = sceAppMgrSaveDataSlotGetParam(&req);
-			if (ret == SCE_OK)
-				mgrParam = req.slotParam;
-		}
-
-		if (ret == SCE_OK) {
-			SceAppUtilSaveDataSlotParam utilParam;
-			sce_paf_memset(&utilParam, 0, sizeof(utilParam));
-			utilParam.status = (SceAppUtilSaveDataSlotStatus)mgrParam.status;
-			sceClibMemcpy_safe(utilParam.title, mgrParam.title, sizeof(utilParam.title));
-			sceClibMemcpy_safe(utilParam.subTitle, mgrParam.subTitle,
-				sizeof(utilParam.subTitle));
-			sceClibMemcpy_safe(utilParam.detail, mgrParam.detail,
-				sizeof(utilParam.detail));
-			sceClibMemcpy_safe(utilParam.iconPath, mgrParam.iconPath,
-				sizeof(utilParam.iconPath));
-			utilParam.userParam = mgrParam.userParam;
-			utilParam.sizeKiB = mgrParam.sizeKiB;
-			utilParam.modifiedTime = mgrParam.modifiedTime;
-			m_list->UpdateVitaEntry(idx, 1, utilParam);
-		}
-	}
-
-	if (openRet == SCE_OK)
-		sceAppMgrSaveDataSlotFileClose((const char *)m_mountPoint.data);
-	return SCE_OK;
+	return DoRun();
 }
 
-void Job_GetSaveDataList::Finish(SceInt32 result)
+void Job_GetSaveDataList::Finish(int result)
 {
 	if (!IsCanceled())
-		PluginJobQueue::ClearSlotJob(2);
-	if (m_list.get() != NULL)
-		m_list->SetLoadState((result != SCE_OK || IsCanceled()) ? 3 : 2);
+		PluginJobQueue::ClearSlotJob(PluginJobQueue::SLOT_GET_SAVEDATA_LIST);
+
+	if (result != 0 || IsCanceled())
+		m_list->m_loadState = 3;
+	else
+		m_list->m_loadState = 2;
+
 	if (m_callback != NULL) {
-		SceInt32 cbResult = IsCanceled() ? 1 : result;
-		m_callback(cbResult, m_list, m_callbackUserData);
+		if (IsCanceled())
+			result = 1;
+		common::SharedPtr<SaveDataSlotList> listRef(m_list);
+		m_callback(result, listRef, m_callbackUserData);
 	}
 }
 
-Job_GetSaveDataSlotParam::Job_GetSaveDataSlotParam(SceAppUtilSaveDataSlotId slotId,
-	const SceAppUtilMountPoint *mountPoint,
-	SaveDataInfoJobCallback callback, void *userData,
-	PluginJobQueue *queue)
-	: job::JobItem("Job_GetSaveDataSlotParam", NULL)
-	, m_queue(queue)
-	, m_slotId(slotId)
-	, m_callback(callback)
-	, m_callbackUserData(userData)
+int Job_GetSaveDataList::DoRun()
 {
-	sce_paf_memset(&m_mountPoint, 0, sizeof(m_mountPoint));
-	if (mountPoint != NULL)
-		m_mountPoint = *mountPoint;
+	char mountPoint[16];
+	if (m_mountPointId == 1)
+		sceClibMemcpy_safe(mountPoint, "savedata1:", sizeof(mountPoint));
 	else
-		sce_paf_strncpy((char *)m_mountPoint.data, "savedata0:",
-			sizeof(m_mountPoint.data) - 1);
-	m_resultInfo.slotId = slotId;
-	m_resultInfo.status = 0;
-	m_resultInfo.userParam = 0;
-	m_resultInfo.sizeKiB = 0;
-	m_resultInfo.existState = 0;
-	sce_paf_memset(&m_resultInfo.modifiedTime, 0, sizeof(m_resultInfo.modifiedTime));
+		sceClibMemcpy_safe(mountPoint, "savedata0:", sizeof(mountPoint));
+
+	AppmgrSaveDataSlotFileInfo fileInfo;
+	sceClibMemset(&fileInfo, 0, sizeof(fileInfo));
+
+	SceAppUtilSaveDataSlotParam slotParam;
+	SceAppMgrSaveDataSlotParam rawParam;
+
+	if (sceAppMgrSaveDataSlotFileOpen(mountPoint, &fileInfo) == 0) {
+		SceUInt32 count = m_list->m_inputCount;
+		for (SceUInt32 i = 0; i < count; ++i) {
+			if (IsCanceled()) {
+				sceAppMgrSaveDataSlotFileClose(mountPoint);
+				return SAVEDATA_DIALOG_ERROR_CANCELLED;
+			}
+			const SceAppUtilSaveDataSlot *inputSlot =
+				(i < m_list->m_inputCount) ? &m_list->m_inputVitaSlots[i] : NULL;
+			if (ValidateTargetSlot(inputSlot) != 0) {
+				PrintSaveDataParamError();
+				sceAppMgrSaveDataSlotFileClose(mountPoint);
+				return SAVEDATA_DIALOG_ERROR_PARAM;
+			}
+
+			SceAppUtilSaveDataSlotId slotId =
+				(i < m_list->m_inputCount) ? m_list->m_inputVitaSlots[i].id
+							   : SCE_APPUTIL_SAVEDATA_SLOT_ID_INVALID;
+			SceUInt8 occupied = (i < m_list->m_inputCount) ? fileInfo.occupied[slotId] : 0;
+			if (occupied == 1) {
+				sce_paf_memset(&slotParam, 0, sizeof(slotParam));
+				sce_paf_memset(&rawParam, 0, sizeof(rawParam));
+				if (sceAppMgrSaveDataSlotFileGetParam(slotId, &rawParam) != 0)
+					continue;
+				sce_paf_memcpy(&slotParam, &rawParam, sizeof(slotParam));
+
+				SceUInt32 outIdx = m_list->m_validCount;
+				m_list->AppendEntryId((SceInt32)slotId);
+				m_list->SetVitaExistState(outIdx, 1);
+				m_list->SetVitaSlotParam(outIdx, &slotParam);
+				const SceAppUtilSaveDataSlotEmptyParam *emptyParam =
+					m_list->GetInputEmptyParam(i);
+				SaveDataVitaSlotEntry *entry = m_list->GetVitaEntry(outIdx);
+				if (entry != NULL) {
+					if (emptyParam != NULL)
+						entry->emptyParam = *emptyParam;
+					else
+						sce_paf_memset(&entry->emptyParam, 0,
+							sizeof(entry->emptyParam));
+				}
+			} else if (i < m_list->m_inputCount &&
+				   m_list->m_inputVitaSlots[i].emptyParam != NULL) {
+				SceUInt32 outIdx = m_list->m_validCount;
+				m_list->AppendEntryId((SceInt32)slotId);
+				m_list->SetVitaExistState(outIdx, 2);
+				m_list->SetVitaSlotParam(outIdx, NULL);
+				const SceAppUtilSaveDataSlotEmptyParam *emptyParam =
+					m_list->GetInputEmptyParam(i);
+				SaveDataVitaSlotEntry *entry = m_list->GetVitaEntry(outIdx);
+				if (entry != NULL) {
+					if (emptyParam != NULL)
+						entry->emptyParam = *emptyParam;
+					else
+						sce_paf_memset(&entry->emptyParam, 0,
+							sizeof(entry->emptyParam));
+				}
+			}
+		}
+		sceAppMgrSaveDataSlotFileClose(mountPoint);
+		return 0;
+	}
+
+	/* Fallback: query each slot individually via sceAppMgrSaveDataSlotGetParam */
+	for (SceUInt32 i = 0; i < m_list->m_inputCount; ++i) {
+		if (IsCanceled())
+			return SAVEDATA_DIALOG_ERROR_CANCELLED;
+
+		sce_paf_memset(&slotParam, 0, sizeof(slotParam));
+		const SceAppUtilSaveDataSlot *inputSlot =
+			(i < m_list->m_inputCount) ? &m_list->m_inputVitaSlots[i] : NULL;
+		if (ValidateTargetSlot(inputSlot) != 0) {
+			PrintSaveDataParamError();
+			return SAVEDATA_DIALOG_ERROR_PARAM;
+		}
+
+		SceAppUtilSaveDataSlotId slotId =
+			(i < m_list->m_inputCount) ? m_list->m_inputVitaSlots[i].id
+						   : SCE_APPUTIL_SAVEDATA_SLOT_ID_INVALID;
+		if (GetVitaSlotParamFromAppMgr(slotId, &slotParam, m_list->m_mountPointId) == 0) {
+			SceUInt32 outIdx = m_list->m_validCount;
+			m_list->AppendEntryId((SceInt32)slotId);
+			m_list->SetVitaExistState(outIdx, 1);
+			m_list->SetVitaSlotParam(outIdx, &slotParam);
+			const SceAppUtilSaveDataSlotEmptyParam *emptyParam =
+				m_list->GetInputEmptyParam(i);
+			SaveDataVitaSlotEntry *entry = m_list->GetVitaEntry(outIdx);
+			if (entry != NULL) {
+				if (emptyParam != NULL)
+					entry->emptyParam = *emptyParam;
+				else
+					sce_paf_memset(&entry->emptyParam, 0,
+						sizeof(entry->emptyParam));
+			}
+		} else if (i < m_list->m_inputCount &&
+			   m_list->m_inputVitaSlots[i].emptyParam != NULL) {
+			SceUInt32 outIdx = m_list->m_validCount;
+			m_list->AppendEntryId((SceInt32)slotId);
+			m_list->SetVitaExistState(outIdx, 2);
+			m_list->SetVitaSlotParam(outIdx, NULL);
+			const SceAppUtilSaveDataSlotEmptyParam *emptyParam =
+				m_list->GetInputEmptyParam(i);
+			SaveDataVitaSlotEntry *entry = m_list->GetVitaEntry(outIdx);
+			if (entry != NULL) {
+				if (emptyParam != NULL)
+					entry->emptyParam = *emptyParam;
+				else
+					sce_paf_memset(&entry->emptyParam, 0,
+						sizeof(entry->emptyParam));
+			}
+		}
+	}
+
+	return 0;
+}
+
+/* --- Job_GetSaveDataSlotParam --- */
+
+Job_GetSaveDataSlotParam::Job_GetSaveDataSlotParam(SceInt32 mountPointId,
+	SceAppUtilSaveDataSlotId slotId,
+	SaveDataSlotParamJobCallback callback, void *userData,
+	PluginJobQueue *queue)
+	: job::JobItem("Job_GetSaveDataSlotParam", NULL),
+	  m_queue(queue),
+	  m_mountPointId(mountPointId),
+	  m_slotId(slotId),
+	  m_callback(callback),
+	  m_callbackUserData(userData)
+{
+	sce_paf_memset(&m_slotParam, 0, sizeof(m_slotParam));
 }
 
 Job_GetSaveDataSlotParam::~Job_GetSaveDataSlotParam()
@@ -591,319 +906,31 @@ void Job_GetSaveDataSlotParam::Enqueue(void)
 {
 	if (m_queue == NULL)
 		return;
-	common::SharedPtr<job::JobItem> self(this);
-	PluginJobQueue::EnqueueSlotJob(3, self);
+	common::SharedPtr<job::JobItem> jobPtr(this);
+	PluginJobQueue::EnqueueSlotJob(PluginJobQueue::SLOT_GET_SAVEDATA_SLOT_PARAM, jobPtr);
 }
 
-SceInt32 Job_GetSaveDataSlotParam::Run(void)
+int Job_GetSaveDataSlotParam::Run()
 {
-	if (IsCanceled())
-		return SAVEDATA_DIALOG_ERROR_CANCELLED;
-
-	SceAppMgrSaveDataSlot req;
-	sce_paf_memset(&req, 0, sizeof(req));
-	req.size = sizeof(req);
-	req.slotId = m_slotId;
-	req.mountPoint = m_mountPoint;
-
-	SceInt32 ret = sceAppMgrSaveDataSlotGetParam(&req);
-	if (ret == SCE_OK) {
-		m_resultInfo.existState = 1;
-		m_resultInfo.status = req.slotParam.status;
-		m_resultInfo.userParam = req.slotParam.userParam;
-		m_resultInfo.sizeKiB = req.slotParam.sizeKiB;
-		m_resultInfo.modifiedTime = req.slotParam.modifiedTime;
-		ConvertUtf8ToWide(req.slotParam.title, &m_resultInfo.title);
-		ConvertUtf8ToWide(req.slotParam.subTitle, &m_resultInfo.subTitle);
-		ConvertUtf8ToWide(req.slotParam.detail, &m_resultInfo.detail);
-		m_resultInfo.iconPath = req.slotParam.iconPath;
-	}
-	return ret;
+	return DoRun();
 }
 
-void Job_GetSaveDataSlotParam::Finish(SceInt32 result)
+void Job_GetSaveDataSlotParam::Finish(int result)
 {
 	if (!IsCanceled())
-		PluginJobQueue::ClearSlotJob(3);
+		PluginJobQueue::ClearSlotJob(PluginJobQueue::SLOT_GET_SAVEDATA_SLOT_PARAM);
+
 	if (m_callback != NULL) {
-		SceInt32 cbResult = IsCanceled() ? 1 : result;
-		m_callback(cbResult, m_resultInfo, m_callbackUserData);
-	}
-}
-
-SceBool SaveDataIsMediaAvailable(const char *mountPoint)
-{
-	SceInt32 mediaType = 0;
-	SceInt32 ret = sceAppMgrGetMediaTypeFromDrive(mountPoint, &mediaType);
-	return (ret == SCE_OK && mediaType != 0) ? SCE_TRUE : SCE_FALSE;
-}
-
-SceInt32 SaveDataReadPspParamSfo(const char *dirName, const char *mountPoint,
-	SceAppUtilPspSaveDataParamSfo *outSfo, SceUInt32 queryFlags)
-{
-	(void)mountPoint;
-	if (dirName == NULL || outSfo == NULL)
-		return SAVEDATA_DIALOG_ERROR_INTERNAL;
-	if (queryFlags == 0)
-		queryFlags = 0xFFu;
-	if ((queryFlags & 0x8Fu) == 0)
-		return SCE_OK;
-
-	AppmgrPspSaveDataParamSfo req;
-	sceClibMemset(&req, 0, sizeof(req));
-	sceClibStrncpy(req.saveDataDirectory, dirName, sizeof(req.saveDataDirectory) - 1);
-	SceInt32 ret = sceAppMgrPspSaveDataGetParams(&req);
-	if (ret != SCE_OK)
-		return ret;
-
-	if ((queryFlags & 0x01u) != 0)
-		sceClibStrncpy((char *)outSfo->title, req.title, sizeof(outSfo->title) - 1);
-	if ((queryFlags & 0x02u) != 0)
-		sceClibStrncpy((char *)outSfo->saveDataTitle, req.saveDataTitle,
-			sizeof(outSfo->saveDataTitle) - 1);
-	if ((queryFlags & 0x04u) != 0)
-		sceClibStrncpy((char *)outSfo->detail, req.detail, sizeof(outSfo->detail) - 1);
-	if ((queryFlags & 0x08u) != 0)
-		sceClibStrncpy((char *)outSfo->saveDataDirectory, req.saveDataDirectory,
-			sizeof(outSfo->saveDataDirectory) - 1);
-	if ((queryFlags & 0x80u) != 0)
-		outSfo->parentalLev = req.parentalLev;
-	return SCE_OK;
-}
-
-SceInt32 SaveDataReadPspDirMetadata(const char *dirName, const char *mountPoint,
-	SceDateTime *outModifiedTime, SceUInt32 *outSizeKiB,
-	char *outIconPath, SceSize iconPathSize, SceUInt32 queryFlags)
-{
-	if (dirName == NULL)
-		return SAVEDATA_DIALOG_ERROR_INTERNAL;
-	if (queryFlags == 0)
-		queryFlags = 0xFFu;
-
-	const char *root = (mountPoint != NULL) ? mountPoint : "";
-	char pathBuf[256];
-
-	if ((queryFlags & 0x10u) != 0 && outModifiedTime != NULL) {
-		sceClibMemset(pathBuf, 0, sizeof(pathBuf));
-		sceClibSnprintf(pathBuf, sizeof(pathBuf), "%s/PSP/SAVEDATA/%s/%s",
-			root, dirName, "PARAM.SFO");
-		SceIoStat stat;
-		if (sceIoGetstat(pathBuf, &stat) == SCE_OK) {
-			SceRtcTick ctick, mtick;
-			sceRtcGetTick(&stat.st_ctime, &ctick);
-			sceRtcGetTick(&stat.st_mtime, &mtick);
-			if (sceRtcCompareTick(&ctick, &mtick) > 0)
-				*outModifiedTime = stat.st_ctime;
-			else
-				*outModifiedTime = stat.st_mtime;
-		}
-	}
-
-	if ((queryFlags & 0x40u) != 0 && outIconPath != NULL && iconPathSize > 0) {
-		sceClibMemset(pathBuf, 0, sizeof(pathBuf));
-		sceClibSnprintf(pathBuf, sizeof(pathBuf), "%s/PSP/SAVEDATA/%s/%s",
-			root, dirName, "ICON0.PNG");
-		sceClibStrncpy(outIconPath, pathBuf, iconPathSize - 1);
-		outIconPath[iconPathSize - 1] = '\0';
-	}
-
-	if ((queryFlags & 0x20u) != 0 && outSizeKiB != NULL) {
-		sceClibMemset(pathBuf, 0, sizeof(pathBuf));
-		sceClibSnprintf(pathBuf, sizeof(pathBuf), "%s/PSP/SAVEDATA/%s/%s",
-			root, dirName, "");
-		SceUID dirFd = sceIoDopen(pathBuf);
-		if (dirFd >= 0) {
-			SceIoDirent dirent;
-			SceUInt32 totalBytes = 0;
-			while (sceIoDread(dirFd, &dirent) > 0)
-				totalBytes += (SceUInt32)dirent.d_stat.st_size;
-			sceIoDclose(dirFd);
-			*outSizeKiB = totalBytes >> 10;
-		}
-	}
-
-	return SCE_OK;
-}
-
-Job_GetSaveDataPspInfo::Job_GetSaveDataPspInfo(const char *dirName, const char *mountPoint,
-	SceUInt32 queryFlags, SaveDataInfoJobCallback callback,
-	void *userData, PluginJobQueue *queue)
-	: job::JobItem("Job_GetSaveDataPspInfo", NULL)
-	, m_queue(queue)
-	, m_queryFlags(queryFlags)
-	, m_callback(callback)
-	, m_callbackUserData(userData)
-{
-	sce_paf_memset(m_dirName, 0, sizeof(m_dirName));
-	sce_paf_memset(m_mountPoint, 0, sizeof(m_mountPoint));
-	if (dirName != NULL)
-		sce_paf_strncpy(m_dirName, dirName, sizeof(m_dirName) - 1);
-	if (mountPoint != NULL)
-		sce_paf_strncpy(m_mountPoint, mountPoint, sizeof(m_mountPoint) - 1);
-	m_resultInfo.slotId = SCE_APPUTIL_SAVEDATA_SLOT_ID_INVALID;
-	m_resultInfo.status = 0;
-	m_resultInfo.userParam = 0;
-	m_resultInfo.sizeKiB = 0;
-	m_resultInfo.existState = 0;
-	sce_paf_memset(&m_resultInfo.modifiedTime, 0, sizeof(m_resultInfo.modifiedTime));
-}
-
-Job_GetSaveDataPspInfo::~Job_GetSaveDataPspInfo()
-{
-}
-
-void Job_GetSaveDataPspInfo::Enqueue(void)
-{
-	if (m_queue == NULL)
-		return;
-	common::SharedPtr<job::JobItem> self(this);
-	PluginJobQueue::EnqueueSlotJob(4, self);
-}
-
-SceInt32 Job_GetSaveDataPspInfo::Run(void)
-{
-	if (IsCanceled())
-		return SAVEDATA_DIALOG_ERROR_CANCELLED;
-
-	SceAppUtilPspSaveDataParamSfo sfo;
-	sceClibMemset(&sfo, 0, sizeof(sfo));
-	if (MsgDialogGetSdkLevel() >= 4)
-		sceClibStrncpy((char *)sfo.saveDataDirectory, m_dirName,
-			sizeof(sfo.saveDataDirectory) - 1);
-
-	SceInt32 sfoRet = SaveDataReadPspParamSfo(m_dirName, m_mountPoint, &sfo, m_queryFlags);
-	SceDateTime modTime;
-	sceClibMemset(&modTime, 0, sizeof(modTime));
-	SceUInt32 sizeKiB = 0;
-	char iconPath[64];
-	sceClibMemset(iconPath, 0, sizeof(iconPath));
-	SceInt32 metaRet = SaveDataReadPspDirMetadata(m_dirName, m_mountPoint,
-		&modTime, &sizeKiB, iconPath, sizeof(iconPath), m_queryFlags);
-
-	if ((sfoRet | metaRet) == 0) {
-		m_resultInfo.existState = 1;
-		ConvertUtf8ToWide((const char *)sfo.title, &m_resultInfo.title);
-		ConvertUtf8ToWide((const char *)sfo.saveDataTitle, &m_resultInfo.subTitle);
-		ConvertUtf8ToWide((const char *)sfo.detail, &m_resultInfo.detail);
-		ConvertUtf8ToWide((const char *)sfo.saveDataDirectory, &m_resultInfo.dirName);
-		m_resultInfo.userParam = sfo.parentalLev;
-		m_resultInfo.modifiedTime = modTime;
-		m_resultInfo.sizeKiB = sizeKiB;
-		m_resultInfo.iconPath = iconPath;
-		return SCE_OK;
-	}
-
-	m_resultInfo.existState = 0;
-	ConvertUtf8ToWide(m_dirName, &m_resultInfo.dirName);
-	return metaRet;
-}
-
-void Job_GetSaveDataPspInfo::Finish(SceInt32 result)
-{
-	if (!IsCanceled())
-		PluginJobQueue::ClearSlotJob(4);
-	if (m_callback != NULL) {
-		SceInt32 cbResult = IsCanceled() ? 1 : result;
-		m_callback(cbResult, m_resultInfo, m_callbackUserData);
-	}
-}
-
-Job_GetSaveDataPspInfoList::Job_GetSaveDataPspInfoList(
-	const common::SharedPtr<SaveDataSlotList> &list,
-	const char *mountPoint, SaveDataListJobCallback callback,
-	void *userData, PluginJobQueue *queue)
-	: job::JobItem("Job_GetSaveDataPspInfoList", NULL)
-	, m_queue(queue)
-	, m_list(list)
-	, m_callback(callback)
-	, m_callbackUserData(userData)
-{
-	sce_paf_memset(m_mountPoint, 0, sizeof(m_mountPoint));
-	if (mountPoint != NULL)
-		sce_paf_strncpy(m_mountPoint, mountPoint, sizeof(m_mountPoint) - 1);
-}
-
-Job_GetSaveDataPspInfoList::~Job_GetSaveDataPspInfoList()
-{
-}
-
-void Job_GetSaveDataPspInfoList::Enqueue(void)
-{
-	if (m_queue == NULL)
-		return;
-	if (m_list.get() != NULL)
-		m_list->SetLoadState(1);
-	common::SharedPtr<job::JobItem> self(this);
-	PluginJobQueue::EnqueueSlotJob(5, self);
-}
-
-SceInt32 Job_GetSaveDataPspInfoList::Run(void)
-{
-	if (m_list.get() == NULL)
-		return SAVEDATA_DIALOG_ERROR_INTERNAL;
-
-	SceSize count = m_list->GetCount();
-	for (SceSize idx = 0; idx < count; ++idx) {
 		if (IsCanceled())
-			return SAVEDATA_DIALOG_ERROR_CANCELLED;
-		SaveDataListEntry *entry = m_list->GetEntry(idx);
-		if (entry == NULL)
-			continue;
-
-		common::EncodedString dirUtf8;
-		ScePafMisc_7709D1B2(&dirUtf8, entry->dirName, common::EncodedString::Encoding_Utf16);
-		const char *dirName = ScePafMisc_A7C6AF5C(&dirUtf8);
-		SceAppUtilPspSaveDataParamSfo sfo;
-		sceClibMemset(&sfo, 0, sizeof(sfo));
-		SceDateTime modTime;
-		sceClibMemset(&modTime, 0, sizeof(modTime));
-		SceUInt32 sizeKiB = 0;
-		char iconPath[64];
-		sceClibMemset(iconPath, 0, sizeof(iconPath));
-
-		if (dirName != NULL &&
-		    SaveDataReadPspParamSfo(dirName, m_mountPoint, &sfo, 0x7Bu) == SCE_OK &&
-		    SaveDataReadPspDirMetadata(dirName, m_mountPoint, &modTime, &sizeKiB,
-			iconPath, sizeof(iconPath), 0x7Bu) == SCE_OK) {
-			m_list->UpdatePspEntry(idx, 1, sfo, modTime, sizeKiB, iconPath);
-		}
-		ScePafMisc_B45A7521(&dirUtf8);
-	}
-	return SCE_OK;
-}
-
-void Job_GetSaveDataPspInfoList::Finish(SceInt32 result)
-{
-	if (!IsCanceled())
-		PluginJobQueue::ClearSlotJob(5);
-	if (m_list.get() != NULL)
-		m_list->SetLoadState((result != SCE_OK || IsCanceled()) ? 3 : 2);
-	if (m_callback != NULL) {
-		SceInt32 cbResult = IsCanceled() ? 1 : result;
-		m_callback(cbResult, m_list, m_callbackUserData);
+			result = 1;
+		m_callback(result, this, m_callbackUserData);
 	}
 }
 
-void SaveDataFormatBytes(wstring *outText, SceUInt64 bytes)
+int Job_GetSaveDataSlotParam::DoRun()
 {
-	wchar_t textBuf[16];
-	if (bytes > 0x9C3C00ULL) {
-		if (bytes > 0x270F00000ULL)
-			sce_paf_swprintf(textBuf, 16, L"%llu GB", bytes >> 30);
-		else
-			sce_paf_swprintf(textBuf, 16, L"%llu MB", bytes >> 20);
-	} else {
-		sce_paf_swprintf(textBuf, 16, L"%llu KB", bytes >> 10);
-	}
-	*outText = textBuf;
-}
-
-void SaveDataFormatModifiedTime(wstring *outText, const SceDateTime &dateTime)
-{
-	wchar_t textBuf[32];
-	sce_paf_swprintf(textBuf, 32, L"%04u/%02u/%02u %02u:%02u",
-		(unsigned int)dateTime.year, (unsigned int)dateTime.month,
-		(unsigned int)dateTime.day, (unsigned int)dateTime.hour,
-		(unsigned int)dateTime.minute);
-	*outText = textBuf;
+	SceInt32 ret = GetVitaSlotParamFromAppMgr(m_slotId, &m_slotParam, m_mountPointId);
+	if (ret != 0)
+		sce_paf_memset(&m_slotParam, 0, sizeof(m_slotParam));
+	return ret;
 }
