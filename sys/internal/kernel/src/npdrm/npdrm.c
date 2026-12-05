@@ -1861,7 +1861,7 @@ int NpDrmVerifyRifSignature(const SceNpDrmLicense *license, int vita)
 		memset(&buffer, 0, sizeof(buffer));
 		memcpy(&buffer, license, sizeof(buffer));
 		keyType = 1;
-		buffer.license.flags &= ~0x01000000ULL;
+		buffer.license.flags &= ~0x0100000000000000ULL;
 		goto verify;
 	}
 	memset(&buffer, 0, sizeof(buffer));
