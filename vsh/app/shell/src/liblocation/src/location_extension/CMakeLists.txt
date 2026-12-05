@@ -12,3 +12,4 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 )
 # SNC writes inline functions out of line as well; Sony's linker kept only what is called
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
+set_source_files_properties(src/location_extension.cpp PROPERTIES COMPILE_OPTIONS -Xalias=0)
