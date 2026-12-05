@@ -10,7 +10,7 @@
 
 /* the second input of every method: eight bytes the library always sends zeroed */
 typedef struct TelephonyUtilReserved {
-	SceUInt32 reserved[2];
+	SceUInt64 reserved;
 } TelephonyUtilReserved;
 
 #ifdef __cplusplus
