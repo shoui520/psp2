@@ -23,11 +23,9 @@ SwAkeFrameBase::~SwAkeFrameBase()
 	resetWire();
 }
 
-void SwAkeFrameBase::resetWire()
+bool SwAkeFrameBase::hasHdr4() const
 {
-	delete[] m_wireBuf;
-	m_wireBuf = NULL;
-	m_wireLen = 0;
+	return m_hdr4 != NULL;
 }
 
 int SwAkeFrameBase::buildFrameHeader()
@@ -598,4 +596,112 @@ int SwAkePacket::parseFrame(SwAkePacket **outPkt, const uint8_t *buf, unsigned i
 	}
 	*outPkt = pkt;
 	return 0;
+}
+
+/* DTCP-IP tag length validator (0x81040d9c) */
+struct SwTagCheckView {
+	unsigned char prefix[32];
+	const unsigned char *buffer;	/* +0x20 */
+	unsigned int length;		/* +0x24 */
+};
+
+unsigned int g_swTagLenC0;
+unsigned int g_swTagLenFF;
+unsigned int g_swTagLen91;
+unsigned int g_swTagLen92;
+unsigned int g_swTagLen90;
+unsigned int g_swTagLen82;
+unsigned int g_swTagLenA0;
+
+extern "C" int swTagLengthCheck(SwAkeFrameBase *context, unsigned char *tagOut)
+{
+	struct SwTagCheckView *view = (struct SwTagCheckView *)context;
+	unsigned char tag;
+	unsigned short expected = 7;
+	unsigned char known = 1;
+	unsigned char variable = 0;
+	int result = 0;
+
+	*tagOut = 0;
+	if (context->hasHdr4() && view->length >= 2) {
+		tag = view->buffer[1];
+		*tagOut = tag;
+		expected = 7;
+		known = 1;
+		variable = 0;
+		switch (tag) {
+		case 1:
+			expected = 111;
+			break;
+		case 2:
+			expected = 90;
+			break;
+		case 3:
+			expected = 21;
+			break;
+		case 4:
+			variable = 1;
+			break;
+		default:
+			switch (tag) {
+			case 0xC0:
+				expected = (unsigned short)(g_swTagLenC0 + 7);
+				break;
+			case 0xFF:
+				expected = (unsigned short)(g_swTagLenFF + 7);
+				break;
+			case 0x91:
+				expected = (unsigned short)(g_swTagLen91 + 7);
+				break;
+			case 17:
+				expected = 9;
+				break;
+			case 18:
+				expected = 17;
+				break;
+			case 0x92:
+				expected = (unsigned short)(g_swTagLen92 + 7);
+				break;
+			case 0x90:
+				expected = (unsigned short)(g_swTagLen90 + 7);
+				break;
+			case 19:
+				expected = 33;
+				break;
+			case 5:
+				expected = 99;
+				break;
+			case 0x82:
+				expected = (unsigned short)(g_swTagLen82 + 7);
+				break;
+			case 0xA0:
+				expected = (unsigned short)(g_swTagLenA0 + 7);
+				break;
+			case 0x21:
+				expected = 21;
+				break;
+			case 0x24:
+				expected = 34;
+				break;
+			case 0x23:
+			case 0x28:
+				expected = 8;
+				break;
+			case 0x22:
+				expected = 26;
+				break;
+			default:
+				known = 0;
+				break;
+			}
+			break;
+		}
+		if (known != 0) {
+			if (variable != 0)
+				return 1;
+			if (expected == view->length)
+				return 1;
+		}
+	}
+	return result;
 }

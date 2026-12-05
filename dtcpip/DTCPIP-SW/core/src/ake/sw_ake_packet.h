@@ -83,12 +83,18 @@ public:
 	virtual bool isControlFrame() const { return m_frameKind == 1; }
 
 	const uint8_t *wireData() const { return m_wireBuf; }
+	bool hasHdr4() const;
 	uint32_t wireLength() const { return m_wireLen; }
 
 protected:
 	int buildFrameHeader();
 	int parseFrameHeader(const uint8_t *buf, uint32_t len);
-	void resetWire();
+	__attribute__((always_inline)) void resetWire()
+	{
+		delete[] m_wireBuf;
+		m_wireBuf = NULL;
+		m_wireLen = 0;
+	}
 
 	uint32_t m_frameKind;		/* +0x04 */
 	uint16_t m_payloadLen;		/* +0x08 */
