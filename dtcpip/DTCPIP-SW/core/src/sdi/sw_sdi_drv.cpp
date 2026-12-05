@@ -47,6 +47,17 @@ static int g_swDrvRefCount = 0;
 static SwMutex g_swDrvIoctlMutex;
 static int g_swDrvInFlightIoctls = 0;
 
+/* the no-argument lock helpers the ioctl paths call */
+extern "C" void SwDrvLockIoctlMutex(void)
+{
+	g_swDrvIoctlMutex.lock();
+}
+
+extern "C" void SwDrvUnlockIoctlMutex(void)
+{
+	g_swDrvIoctlMutex.unlock();
+}
+
 SwDrvBase::SwDrvBase() {}
 SwDrvBase::~SwDrvBase() {}
 
