@@ -566,11 +566,12 @@ def elf(a):
 
 	names = [n.decode() for n in e.contents(".sce_vstub").split(b"\0")[:-1]]
 	vstub = sym.get("__sce_vstub_top", 0)
+	ref_entries = []
 	for i, var in enumerate(names):
-		refs.append(Reference(R_ARM_ABS32, vstub + 4 * i, top + len(table)))
+		ref_entries.append(Reference(R_ARM_ABS32, vstub + 4 * i, top + len(table)))
 		entry(var)
 	for stub in sorted({r.var for r in refs if isinstance(r.var, int)}):
-		refs.append(Reference(R_ARM_ABS32, stub + 12, top + len(table)))
+		ref_entries.append(Reference(R_ARM_ABS32, stub + 12, top + len(table)))
 		entry(stub, [(0xff, stub)])
 	unlisted = {r.var for r in refs if isinstance(r.var, str)} - set(names)
 	if unlisted:
@@ -584,6 +585,7 @@ def elf(a):
 		if base != data[0]:
 			move(e, refs, data[0], data[0] + len(data[1]) + data[2], base - data[0])
 			data[0] = base
+	refs.extend(ref_entries)
 	for r in refs:
 		r.store(e)
 
