@@ -15,6 +15,7 @@ static SceUInt8 s_emptyEs[256];
 
 /* what has been created when a create call fails, so far as it must be undone */
 enum {
+	CREATED_MUTEX,
 	CREATED_PARAM_MUTEX,
 	CREATED_DECODE_AU_EVENT_FLAG,
 	CREATED_GET_PICTURE_EVENT_FLAG,
@@ -119,7 +120,8 @@ static inline __attribute__((always_inline)) void destroyPlayer(SceAvcdecPlayer 
 								 int created)
 {
 	sceKernelLockLwMutex(&player->mutex, 1, NULL);
-	sceKernelLockLwMutex(&player->paramMutex, 1, NULL);
+	if (created != CREATED_MUTEX)
+		sceKernelLockLwMutex(&player->paramMutex, 1, NULL);
 	switch (created) {
 	case REGISTERED_CALLBACK:
 		sceAvcdecUnregisterCallbackInternal(&player->ctrl);
@@ -145,6 +147,9 @@ static inline __attribute__((always_inline)) void destroyPlayer(SceAvcdecPlayer 
 		/* fall through */
 	case CREATED_PARAM_MUTEX:
 		sceKernelDeleteLwMutex(&player->paramMutex);
+		/* fall through */
+	case CREATED_MUTEX:
+		break;
 	}
 	sceKernelDeleteLwMutex(&player->mutex);
 	player->magic = 0;
@@ -159,7 +164,7 @@ static inline __attribute__((always_inline)) int createPlayer(SceUInt32 codecTyp
 	SceUInt32 outBits;
 	char name[32];
 	SceUID pid;
-	int created, ret;
+	int ret;
 
 	if (player == NULL)
 		return SCE_AVCDEC_PLAYER_ERROR_INVALID_POINTER;
@@ -183,78 +188,105 @@ static inline __attribute__((always_inline)) int createPlayer(SceUInt32 codecTyp
 					     SCE_KERNEL_LW_MUTEX_ATTR_RECURSIVE, 0, NULL);
 	}
 	if (ret < 0) {
-		sceKernelLockLwMutex(&player->mutex, 1, NULL);
-		sceKernelDeleteLwMutex(&player->mutex);
-		player->magic = 0;
+		destroyPlayer(player, CREATED_MUTEX);
 		return ret;
 	}
 
-	created = CREATED_PARAM_MUTEX;
 	formatString(name, sizeof(name), "SceAvcdecPlayerDecodeAu%08x", pid);
 	player->decodeAuEventFlag = sceKernelCreateEventFlag(name, SCE_KERNEL_EVF_ATTR_MULTI, 0,
 							     NULL);
 	ret = player->decodeAuEventFlag;
-	if (ret < 0)
-		goto error;
-	created = CREATED_DECODE_AU_EVENT_FLAG;
-	formatString(name, sizeof(name), "SceAvcdecPlayerGetPic%08x", pid);
-	player->getPictureEventFlag = sceKernelCreateEventFlag(name, SCE_KERNEL_EVF_ATTR_MULTI, 0,
-							       NULL);
-	ret = player->getPictureEventFlag;
-	if (ret < 0)
-		goto error;
-	created = CREATED_GET_PICTURE_EVENT_FLAG;
-	formatString(name, sizeof(name), "SceAvcdecPlayerCB%08x", pid);
-	player->callbackEventFlag = sceKernelCreateEventFlag(name, 0, 0, NULL);
-	ret = player->callbackEventFlag;
-	if (ret < 0)
-		goto error;
-	created = CREATED_CALLBACK_EVENT_FLAG;
-	player->callbackThread = sceKernelCreateThread(name, callbackThreadEntry, player->priority,
-						       SCE_AVCDEC_PLAYER_THREAD_STACK_SIZE, 0,
-						       player->cpuAffinityMask, NULL);
-	ret = player->callbackThread;
-	if (ret < 0)
-		goto error;
-	created = CREATED_CALLBACK_THREAD;
-	ret = sceKernelStartThread(player->callbackThread, sizeof(player), &player);
-	if (ret < 0)
-		goto error;
-	created = STARTED_CALLBACK_THREAD;
-	ret = sceKernelWaitEventFlag(player->callbackEventFlag,
-				     SCE_AVCDEC_PLAYER_THREAD_READY | SCE_AVCDEC_PLAYER_THREAD_ERROR,
-				     SCE_KERNEL_EVF_WAITMODE_OR | SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
-				     &outBits, NULL);
-	if (ret < 0)
-		goto error;
-	if (outBits & SCE_AVCDEC_PLAYER_THREAD_ERROR) {
-		ret = player->callbackThreadError;
-		goto error;
+	if (ret < 0) {
+		destroyPlayer(player, CREATED_PARAM_MUTEX);
+	} else {
+		formatString(name, sizeof(name), "SceAvcdecPlayerGetPic%08x", pid);
+		player->getPictureEventFlag = sceKernelCreateEventFlag(name,
+								       SCE_KERNEL_EVF_ATTR_MULTI,
+								       0, NULL);
+		ret = player->getPictureEventFlag;
+		if (ret < 0) {
+			destroyPlayer(player, CREATED_DECODE_AU_EVENT_FLAG);
+		} else {
+			formatString(name, sizeof(name), "SceAvcdecPlayerCB%08x", pid);
+			player->callbackEventFlag = sceKernelCreateEventFlag(name, 0, 0, NULL);
+			ret = player->callbackEventFlag;
+			if (ret < 0) {
+				destroyPlayer(player, CREATED_GET_PICTURE_EVENT_FLAG);
+			} else {
+				player->callbackThread = sceKernelCreateThread(
+					name, callbackThreadEntry, player->priority,
+					SCE_AVCDEC_PLAYER_THREAD_STACK_SIZE, 0,
+					player->cpuAffinityMask, NULL);
+				ret = player->callbackThread;
+				if (ret < 0) {
+					destroyPlayer(player, CREATED_CALLBACK_EVENT_FLAG);
+				} else {
+					ret = sceKernelStartThread(player->callbackThread,
+								   sizeof(player), &player);
+					if (ret < 0) {
+						destroyPlayer(player, CREATED_CALLBACK_THREAD);
+					} else {
+						ret = sceKernelWaitEventFlag(
+							player->callbackEventFlag,
+							SCE_AVCDEC_PLAYER_THREAD_READY |
+							SCE_AVCDEC_PLAYER_THREAD_ERROR,
+							SCE_KERNEL_EVF_WAITMODE_OR |
+							SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
+							&outBits, NULL);
+						if (ret < 0) {
+							destroyPlayer(player,
+								      STARTED_CALLBACK_THREAD);
+						} else if (outBits &
+							   SCE_AVCDEC_PLAYER_THREAD_ERROR) {
+							ret = player->callbackThreadError;
+							destroyPlayer(player,
+								      STARTED_CALLBACK_THREAD);
+						} else {
+							if (nongameapp)
+								ret = sceAvcdecCreateDecoderNongameapp(
+									codecType, &player->ctrl,
+									pDecoderInfo);
+							else
+								ret = sceAvcdecCreateDecoder(
+									codecType, &player->ctrl,
+									pDecoderInfo);
+							if (ret < 0) {
+								destroyPlayer(
+									player,
+									STARTED_CALLBACK_THREAD);
+							} else {
+								ret = sceAvcdecRegisterCallbackInternal(
+									&player->ctrl,
+									player->pictureCallback,
+									SCE_AVCDEC_PLAYER_PICTURE_EVENTS);
+								if (ret < 0) {
+									destroyPlayer(
+										player,
+										CREATED_DECODER);
+								} else {
+									ret = sceAvcdecRegisterCallbackInternal(
+										&player->ctrl,
+										player->eventCallback,
+										SCE_AVCDEC_PLAYER_OTHER_EVENTS);
+									if (ret < 0) {
+										destroyPlayer(
+											player,
+											REGISTERED_CALLBACK);
+									} else {
+										player->magic =
+											SCE_AVCDEC_PLAYER_MAGIC;
+										player->decodedPictures = 0;
+										player->state =
+											SCE_AVCDEC_PLAYER_STATE_RESTART;
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
 	}
-	if (nongameapp)
-		ret = sceAvcdecCreateDecoderNongameapp(codecType, &player->ctrl, pDecoderInfo);
-	else
-		ret = sceAvcdecCreateDecoder(codecType, &player->ctrl, pDecoderInfo);
-	if (ret < 0)
-		goto error;
-	created = CREATED_DECODER;
-	ret = sceAvcdecRegisterCallbackInternal(&player->ctrl, player->pictureCallback,
-						SCE_AVCDEC_PLAYER_PICTURE_EVENTS);
-	if (ret < 0)
-		goto error;
-	created = REGISTERED_CALLBACK;
-	ret = sceAvcdecRegisterCallbackInternal(&player->ctrl, player->eventCallback,
-						SCE_AVCDEC_PLAYER_OTHER_EVENTS);
-	if (ret < 0)
-		goto error;
-	player->magic = SCE_AVCDEC_PLAYER_MAGIC;
-	player->decodedPictures = 0;
-	player->state = SCE_AVCDEC_PLAYER_STATE_RESTART;
-	goto out;
-
-error:
-	destroyPlayer(player, created);
-out:
 	sceKernelUnlockLwMutex(&player->mutex, 1);
 	return ret;
 }
