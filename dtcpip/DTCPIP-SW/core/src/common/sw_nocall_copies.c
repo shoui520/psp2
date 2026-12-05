@@ -1228,3 +1228,16 @@ void swRingTailAdvanceCopy(void *self)
 	if (ring->tail == ring->end)
 		ring->tail = ring->items;
 }
+
+/* additional word-field getter variants */
+struct SwWord4CGet { unsigned char gap[0x4c]; unsigned int value; };
+
+SW_WORD_GET_CONST_COPY(13, SwWord3CGet, 1)
+SW_WORD_GET_CONST_COPY(14, SwWord3CGet, 4)
+SW_WORD_GET_CONST_COPY(15, SwWord44Get, 0xc)
+SW_WORD_GET_CONST_COPY(16, SwWord44Get, 0x2c)
+SW_WORD_GET_CONST_COPY(17, SwWord3CGet, 1)
+SW_WORD_GET_CONST_COPY(18, SwWord44Get, 0x53)
+SW_WORD_GET_CONST_COPY(19, SwWord4CGet, 0x5c)
+SW_WORD_GET_CONST_COPY(20, SwWord40Get, 1)
+SW_WORD_GET_CONST_COPY(21, SwWord40Get, 0xa)
