@@ -124,6 +124,46 @@ int swDepInitCore(struct SwDepCore *core)
 	return status;
 }
 
+void swDepStreamTraceNoopCopy1(void *stream)
+{
+	(void)stream;
+}
+void swDepStreamTraceNoopCopy2(void *stream)
+{
+	(void)stream;
+}
+void swDepStreamTraceNoopCopy3(void *stream)
+{
+	(void)stream;
+}
+void swDepStreamTraceNoopCopy4(void *stream)
+{
+	(void)stream;
+}
+void swDepStreamTraceNoopCopy5(void *stream)
+{
+	(void)stream;
+}
+void swDepStreamTraceNoopCopy6(void *stream)
+{
+	(void)stream;
+}
+void swDepStreamTraceNoopCopy7(void *stream)
+{
+	(void)stream;
+}
+void swDepStreamTraceNoopCopy8(void *stream)
+{
+	(void)stream;
+}
+void swDepStreamTraceNoopCopy9(void *stream)
+{
+	(void)stream;
+}
+void swDepStreamTraceNoopCopy10(void *stream)
+{
+	(void)stream;
+}
 int swDepFiniCore(struct SwDepCore *core)
 {
 	swDepCoreFiniSubsystems(core);
