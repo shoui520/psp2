@@ -1558,3 +1558,114 @@ int swAesFlushCopy(void *self)
 	slot->consumed = (unsigned char)amount;
 	return (int)amount;
 }
+
+/* flag/payload block at +0xb4 (present), +0xbc and three arrays */
+struct SwFlagB0View {
+	unsigned char gap[180];
+	unsigned char present;
+	unsigned char gapB5[7];
+	unsigned char byte188;
+	unsigned char first[8];
+	unsigned char second[10];
+	unsigned char third[10];
+};
+
+struct SwFlagB0SrcView {
+	unsigned char gap[4];
+	unsigned char value;
+	unsigned char first[8];
+	unsigned char second[10];
+	unsigned char third[10];
+};
+
+int swClearB0FieldsCopy(void *self)
+{
+	struct SwFlagB0View *view = (struct SwFlagB0View *)self;
+
+	view->byte188 = 0;
+	memset(view->first, 0, 8);
+	memset(view->second, 0, 10);
+	memset(view->third, 0, 10);
+	view->present = 0;
+	return 0;
+}
+
+int swCopyIntoB0Copy(void *self, void *source)
+{
+	struct SwFlagB0View *view = (struct SwFlagB0View *)self;
+	struct SwFlagB0SrcView *src = (struct SwFlagB0SrcView *)source;
+	int result = view->present;
+
+	if (result == 0) {
+		view->byte188 = src->value;
+		memcpy(view->first, src->first, 8);
+		memcpy(view->second, src->second, 10);
+		memcpy(view->third, src->third, 10);
+		view->present = 1;
+		return 1;
+	}
+	return result;
+}
+
+/* +0x44 pointer: byte followed by 8- and 10-byte arrays */
+struct SwPtr44TripleView {
+	unsigned char value;
+	unsigned char first[8];
+	unsigned char second[10];
+};
+
+int swPtr44GetTripleCopy1(void *self, unsigned char *outByte, void *out8,
+			  void *out10)
+{
+	struct SwPtr44View *view = (struct SwPtr44View *)self;
+	if (out8 == 0 || out10 == 0)
+		return 5;
+	if (view->pointer == 0)
+		return 4;
+	*outByte = ((struct SwPtr44TripleView *)view->pointer)->value;
+	memcpy(out8, ((struct SwPtr44TripleView *)view->pointer)->first, 8);
+	memcpy(out10, ((struct SwPtr44TripleView *)view->pointer)->second, 10);
+	return 0;
+}
+
+int swPtr44GetTripleCopy2(void *self, unsigned char *outByte, void *out8,
+			  void *out10)
+{
+	struct SwPtr44View *view = (struct SwPtr44View *)self;
+	if (out8 == 0 || out10 == 0)
+		return 5;
+	if (view->pointer == 0)
+		return 4;
+	*outByte = ((struct SwPtr44TripleView *)view->pointer)->value;
+	memcpy(out8, ((struct SwPtr44TripleView *)view->pointer)->first, 8);
+	memcpy(out10, ((struct SwPtr44TripleView *)view->pointer)->second, 10);
+	return 0;
+}
+
+/* copy the next block of AES input into the current 16-byte slot */
+struct SwAesRingCopyView {
+	unsigned char gap64[0x64];
+	unsigned char *source;
+	unsigned int remaining;
+	unsigned char gap6C[0x10];
+	unsigned char *cursor;
+	unsigned int count;
+};
+
+unsigned int swAesRingCopyInCopy(void *self, unsigned int amount)
+{
+	struct SwAesRingCopyView *view = (struct SwAesRingCopyView *)self;
+	unsigned int space = 16 - view->count;
+	unsigned int n = amount;
+	unsigned int result;
+
+	if (space < amount)
+		n = space;
+	memcpy(view->cursor, view->source, n);
+	view->source += n;
+	view->remaining -= n;
+	view->cursor += n;
+	result = view->count + n;
+	view->count = result;
+	return result;
+}
