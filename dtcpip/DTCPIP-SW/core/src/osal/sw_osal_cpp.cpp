@@ -153,6 +153,11 @@ int SwString::assignCStrCopy(SwString *self, const char *src)
 	return self->initFrom(data, len);
 }
 
+bool SwString::hasBuf() const
+{
+	return m_buf != NULL;
+}
+
 const char *SwString::c_str() const
 {
 	if (!m_buf)
@@ -423,13 +428,6 @@ void SwNetAddress::toString(SwString &out) const
 	out.append(portBuf);
 }
 
-bool SwNetAddress::isValid() const
-{
-	if (m_port == 0 || m_host.empty())
-		return false;
-	return true;
-}
-
 bool SwNetAddress::isAnyHost() const
 {
 	return m_host.compare("0.0.0.0") == 0;
@@ -454,6 +452,20 @@ extern "C" int SwMwUriDone(void *uri)
 extern "C" const char *SwMwUriTextGet(const void *text)
 {
 	return reinterpret_cast<const SwString *>(text)->c_str();
+}
+
+extern "C" unsigned int swStringLessCopy(const SwString *self, const char *other)
+{
+	if (!self->hasBuf() || other == NULL)
+		return 0;
+	return (unsigned int)strcmp(SwMwUriTextGet(self), other) >> 31;
+}
+
+extern "C" unsigned int swCStrLessCopy(const char *other, const SwString *self)
+{
+	if (other == NULL || !self->hasBuf())
+		return 0;
+	return (unsigned int)strcmp(other, SwMwUriTextGet(self)) >> 31;
 }
 
 extern "C" int SwMwUriSet(void *uri, const void *text, unsigned short port)
@@ -1303,11 +1315,6 @@ uint32_t swGetTickMs(void)
 }
 
 /* the out-of-line length accessor SNC emits next to SwStringBuf */
-extern "C" size_t SwStringBufLengthEntry(SwStringBuf *buf)
-{
-	return buf->length();
-}
-
 /* the list subobject sits eight bytes into its owner in this accessor */
 struct SwListOwnerAt8 {
 	void *lead0;

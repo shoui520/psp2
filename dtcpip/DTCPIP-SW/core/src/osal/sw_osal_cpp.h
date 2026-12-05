@@ -103,6 +103,7 @@ public:
 	const char *c_str() const;
 	size_t length() const;
 	bool empty() const;
+	bool hasBuf() const;
 	bool hasError() const { return m_error != 0; }
 
 	int assign(const SwString &other);
@@ -146,7 +147,7 @@ public:
 	int set(const SwString &host, uint16_t port);
 	int get(SwString &outHost, uint16_t &outPort) const;
 	void toString(SwString &out) const;
-	bool isValid() const;
+	__attribute__((always_inline)) bool isValid() const { return m_port != 0 && !m_host.empty(); }
 	bool isAnyHost() const;
 	uint16_t port() const { return m_port; }
 	const SwString &host() const { return m_host; }
