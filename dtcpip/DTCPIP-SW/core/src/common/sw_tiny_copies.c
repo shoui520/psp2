@@ -395,3 +395,47 @@ void swEmpty4Copy4(void *a, void *b, void *c, void *d)
 	(void)d;
 }
 
+
+void swNoopVoid0Copy1(void)
+{
+}
+
+void swNoopVoid0Copy2(void)
+{
+}
+
+void swNoopVoid1Copy1(void *a)
+{
+	(void)a;
+}
+
+void swNoopVoid2Copy1(void *a, void *b)
+{
+	(void)a;
+	(void)b;
+}
+
+void swNoopVoid2Copy2(void *a, void *b)
+{
+	(void)a;
+	(void)b;
+}
+
+int swReturnZero0Copy1(void)
+{
+	return 0;
+}
+
+int swReturnZero2Copy1(void *a, void *b)
+{
+	(void)a;
+	(void)b;
+	return 0;
+}
+
+int swReturnOne2Copy1(void *a, void *b)
+{
+	(void)a;
+	(void)b;
+	return 1;
+}
