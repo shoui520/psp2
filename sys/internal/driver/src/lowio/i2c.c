@@ -324,8 +324,8 @@ int sceI2cMasterTransmit(unsigned bus, unsigned address,
 		base->flags = 4;
 		ret = I2cWait(ctx, &status[1]);
 		if (ret >= 0) {
-			ret = (status[0] & I2C_STATUS_MASK) == 1 ?
-				I2cStopError(status[1]) : I2cError(status[0], 0x803f0341);
+			ret = (status[0] & I2C_STATUS_MASK) != 1 ?
+				I2cError(status[0], 0x803f0341) : I2cStopError(status[1]);
 		}
 	}
 	if (ctx->debugHandlers)
@@ -374,8 +374,8 @@ int SceI2cForDriver_D1D0A9A4(unsigned bus, unsigned address,
 		base->flags = 4;
 		ret = I2cWait(ctx, &status[1]);
 		if (ret >= 0) {
-			ret = (status[0] & I2C_STATUS_MASK) == 1 ?
-				I2cStopError(status[1]) : I2cError(status[0], 0x803f0342);
+			ret = (status[0] & I2C_STATUS_MASK) != 1 ?
+				I2cError(status[0], 0x803f0342) : I2cStopError(status[1]);
 		}
 	}
 	if (ctx->debugHandlers)
