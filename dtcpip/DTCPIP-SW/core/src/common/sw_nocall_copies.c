@@ -1669,3 +1669,24 @@ unsigned int swAesRingCopyInCopy(void *self, unsigned int amount)
 	view->count = result;
 	return result;
 }
+
+/* +0x44 pointer: three consecutive blocks of 8, 8 and 10 bytes */
+struct SwPtr44Triple8View {
+	unsigned char first[8];
+	unsigned char second[8];
+	unsigned char third[10];
+};
+
+int swPtr44GetTriple8Copy(void *self, void *out8a, void *out8b, void *out10)
+{
+	struct SwPtr44View *view = (struct SwPtr44View *)self;
+
+	if (out8a == 0 || out8b == 0 || out10 == 0)
+		return 5;
+	if (view->pointer == 0)
+		return 4;
+	memcpy(out8a, ((struct SwPtr44Triple8View *)view->pointer)->first, 8);
+	memcpy(out8b, ((struct SwPtr44Triple8View *)view->pointer)->second, 8);
+	memcpy(out10, ((struct SwPtr44Triple8View *)view->pointer)->third, 10);
+	return 0;
+}

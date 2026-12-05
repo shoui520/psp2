@@ -827,6 +827,22 @@ int swDepEventWait(struct SwDepEvent *event)
 }
 
 /* wait on event unless work is already pending */
+int swDepEventWaitCopy01(struct SwDepEvent *event)
+{
+	if (sceKernelLockLwMutex(&event->mutex, 1, NULL) < 0)
+		return 22;
+	while (event->signaled == 0) {
+		if (sceKernelWaitLwCond(&event->cond, NULL) < 0) {
+			sceKernelUnlockLwMutex(&event->mutex, 1);
+			return 22;
+		}
+	}
+	event->signaled = 0;
+	if (sceKernelUnlockLwMutex(&event->mutex, 1) != 0)
+		return 22;
+	return 0;
+}
+
 int swDepEventWaitIfIdle(struct SwDepEvent *event, int hasPending)
 {
 	if (hasPending != 0)
