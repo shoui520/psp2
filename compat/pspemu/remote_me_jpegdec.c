@@ -61,7 +61,7 @@ int remoteMeWorkDispatch(int cmd, uint32_t argA, uint32_t argB)
 		return sceJpegWorkFree(hostPtr);
 	}
 	case 386: {
-		void *hostPtr = sceJpegWorkAllocZero(argA, argB);
+		void *hostPtr = sceJpegWorkAllocZero(argB, argA);
 		uint32_t guestAddr = 0U;
 		sceJpegWorkHostToGuest(hostPtr, &guestAddr);
 		return (int)guestAddr;

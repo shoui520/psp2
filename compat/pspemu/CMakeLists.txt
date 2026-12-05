@@ -65,7 +65,7 @@ psp2_module(vs0_app_NPXS10028_eboot KIND user COMPILER gcc48 SOURCES
 	pocs_gxm.c
 	pocs_hw_regs.c
 	pocs_rtc_audio.c
-	pocs_assets.c
+	pocs_assets.S
 	pops_spu.c
 	pops_host.c
 	pops_png_enc.c
@@ -125,7 +125,30 @@ if(TARGET vs0_app_NPXS10028_eboot)
 		"${PSP2_SRC}/sys/sdk/target/src/deflt"
 		"${PSP2_SRC}/toolchains/libgcc/target"
 		${pspemu_zlib_INCLUDE})
-	target_link_options(vs0_app_NPXS10028_eboot PRIVATE -Wl,--gc-sections)
+	target_link_options(vs0_app_NPXS10028_eboot PRIVATE
+		-Wl,--gc-sections
+		-Wl,-u,sceNetWlanGetChannelConfig
+		-Wl,-u,sceNetWlanSetChannelConfig
+		-Wl,-u,sceNetWlanConnect
+		-Wl,-u,sceNetWlanDisconnect
+		-Wl,-u,sceNetWlanGetRssi
+		-Wl,-u,sceNetWlanAdhocScanAndJoin
+		-Wl,-u,sceNetWlanSetManagementIe
+		-Wl,-u,sceNetWlanSetWakeNetwork
+		-Wl,-u,sceNetWlanClearWakeNetwork
+		-Wl,-u,sceNetWlanGetWakePeers
+		-Wl,-u,sceNetWlanSetTransmitRate
+		-Wl,-u,sceNetWlanWriteSettings
+		-Wl,-u,sceNetWlanReadSettings
+		-Wl,-u,sceNetWlanSetWakeScan
+		-Wl,-u,sceNetWlanGetWakeStatus
+		-Wl,-u,sceNetWlanGetCardInfo
+		-Wl,-u,sceNetWlanSetSecurityPreference
+		-Wl,-u,sceNetWlanGetSecurityPreference
+		-Wl,-u,sceNetWlanSetGpioOutput
+		-Wl,-u,sceNetWlanGetGpioInput
+		-Wl,-u,sceNetWlanSetEnergyDetectionOffset
+		-Wl,-u,sceNetWlanDisableEnergyDetection)
 endif()
 
 set_source_files_properties(
@@ -156,7 +179,6 @@ set_source_files_properties(
 	pocs_gxm.c
 	pocs_hw_regs.c
 	pocs_rtc_audio.c
-	pocs_assets.c
 	pops_spu.c
 	pops_host.c
 	pops_png_enc.c
@@ -172,7 +194,7 @@ set_source_files_properties(
 	remote_low_priority.c
 	iocache.c
 	osk_filter.c
-	PROPERTIES COMPILE_OPTIONS "-fno-toplevel-reorder;-fno-section-anchors;-fno-partial-inlining;-ffunction-sections")
+	PROPERTIES COMPILE_OPTIONS "-fno-toplevel-reorder;-fno-section-anchors;-fno-partial-inlining")
 
 set_source_files_properties(
 	${pspemu_ces_SOURCES}
@@ -186,12 +208,15 @@ set_source_files_properties(
 	crt0.c
 	lzrc.c
 	net_config.c
-	net_wlan.c
 	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/mp4rec_png.c
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
-	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
 	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
 	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
+	PROPERTIES COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
+
+set_source_files_properties(
+	net_wlan.c
+	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
 	update_mgr_stub.c
 	PROPERTIES COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
 

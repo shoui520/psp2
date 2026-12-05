@@ -701,7 +701,9 @@ int remotePocsHasActiveSession(void)
 		return 0;
 	if (g_pocsState.vmcInserted == 1U)
 		return (g_pocsState.gpioData & 0x10U) != 0U;
-	return ((g_pocsState.gpioData ^ 0x10U) & 0x10U) != 0U;
+	if (g_pocsState.vmcInserted == 0U)
+		return ((g_pocsState.gpioData ^ 0x10U) & 0x10U) != 0U;
+	return 0;
 }
 
 /* 0x8102990c */
@@ -732,9 +734,8 @@ int remotePocsDisconnectAdhoc(int stopMatching)
 {
 	if (pspemuCompatHasFlag(0x80000000U) != 0 && g_pocsAdhocMatchingId >= 0) {
 		if (g_pocsAdhocConnected != 0) {
-			SceNetInAddr addr;
-			addr.s_addr = g_pocsPeerSession.ipAddr;
-			sceNetAdhocMatchingCancelTarget(g_pocsAdhocMatchingId, &addr);
+			sceNetAdhocMatchingCancelTarget(g_pocsAdhocMatchingId,
+			                                (SceNetInAddr *)&g_pocsPeerSession.ipAddr);
 			if (g_pocsAdhocConnected != 0)
 				pocsAdhocClearPeer();
 		}
@@ -848,35 +849,34 @@ int remotePocsGetAdhocPeerList(void *outPeers, unsigned int *inOutCount)
 /* 0x81029b88 */
 int remotePocsSelectAdhocTarget(uint32_t peerIp)
 {
-	SceNetInAddr addr;
 	g_pocsPeerSession.ipAddr = peerIp;
 	g_pocsAdhocState = 2;
 	pocsIrdaSetRole(0);
-	addr.s_addr = g_pocsPeerSession.ipAddr;
-	return sceNetAdhocMatchingSelectTarget(g_pocsAdhocMatchingId, &addr, 18, g_pocsLocalNickname);
+	return sceNetAdhocMatchingSelectTarget(g_pocsAdhocMatchingId,
+	                                       (SceNetInAddr *)&g_pocsPeerSession.ipAddr,
+	                                       18, g_pocsLocalNickname);
 }
 
 /* 0x81029bc4 */
 int remotePocsAcceptAdhocTarget(void)
 {
-	SceNetInAddr addr;
 	g_pocsAdhocState = 2;
 	if (g_pocsPeerSession.ipAddr == 0U)
 		return -6;
 	pocsIrdaSetRole(1);
-	addr.s_addr = g_pocsPeerSession.ipAddr;
-	return sceNetAdhocMatchingSelectTarget(g_pocsAdhocMatchingId, &addr, 18, g_pocsLocalNickname);
+	return sceNetAdhocMatchingSelectTarget(g_pocsAdhocMatchingId,
+	                                       (SceNetInAddr *)&g_pocsPeerSession.ipAddr,
+	                                       18, g_pocsLocalNickname);
 }
 
 /* 0x81029c08 */
 int remotePocsCancelAdhocTarget(void)
 {
-	SceNetInAddr addr;
 	g_pocsAdhocErrorCode = 0;
 	if (g_pocsPeerSession.ipAddr == 0U)
 		return -6;
-	addr.s_addr = g_pocsPeerSession.ipAddr;
-	return sceNetAdhocMatchingCancelTarget(g_pocsAdhocMatchingId, &addr);
+	return sceNetAdhocMatchingCancelTarget(g_pocsAdhocMatchingId,
+	                                       (SceNetInAddr *)&g_pocsPeerSession.ipAddr);
 }
 
 /* 0x81029c38 */
@@ -1054,10 +1054,10 @@ int pocsAdhocSendData(int dataLen, void *data)
 {
 	int ret = pocsIrdaWaitSendReady();
 	if (ret == 0) {
-		SceNetInAddr addr;
 		g_pocsAdhocIdleCounter = POCS_ADHOC_IDLE_FRAMES;
-		addr.s_addr = g_pocsPeerSession.ipAddr;
-		return sceNetAdhocMatchingSendData(g_pocsAdhocMatchingId, &addr, dataLen, data);
+		return sceNetAdhocMatchingSendData(g_pocsAdhocMatchingId,
+		                                   (SceNetInAddr *)&g_pocsPeerSession.ipAddr,
+		                                   dataLen, data);
 	}
 	return ret;
 }

@@ -280,10 +280,10 @@ static int dmacplusChTwoCopy(const DmacplusParams *params)
 		uint32_t srcGuest = dmacplusNormalizeAddr(initialLli.src);
 		uint32_t dstGuest = dmacplusNormalizeAddr(initialLli.dst);
 
-		uint32_t totalBytes = 0U;
+		int totalBytes = 0;
 		DmacplusLli *lli = &initialLli;
 		for (;;) {
-			totalBytes += (lli->attr & 0xFFFU) << ((lli->attr >> 18) & 7U);
+			totalBytes += (int)((lli->attr & 0xFFFU) << ((lli->attr >> 18) & 7U));
 			uint32_t nextGuest = dmacplusNormalizeAddr(lli->next);
 			lli->next = nextGuest;
 			lli = (DmacplusLli *)remotefsTranslateGuestAddr(nextGuest, 1, sizeof(DmacplusLli));
@@ -291,17 +291,17 @@ static int dmacplusChTwoCopy(const DmacplusParams *params)
 				break;
 		}
 
-		void *dstHost = remotefsTranslateGuestAddr(dstGuest, 2, totalBytes);
+		void *dstHost = remotefsTranslateGuestAddr(dstGuest, 2, (uint32_t)totalBytes);
 		void *srcHost = meEdramGetBase(srcGuest);
 		if (srcHost == NULL)
-			srcHost = remotefsTranslateUserGuestAddr(srcGuest, 1, totalBytes);
+			srcHost = remotefsTranslateUserGuestAddr(srcGuest, 1, (uint32_t)totalBytes);
 
-		if (remoteMeAvcdecCopyFrameToHost(dstHost, srcHost, totalBytes) < 0) {
-			if (totalBytes < 0x4000U || pspemuCompatHasFlag(0x1000000U) != 0)
-				memcpy(dstHost, srcHost, totalBytes);
+		if (remoteMeAvcdecCopyFrameToHost(dstHost, srcHost, (uint32_t)totalBytes) < 0) {
+			if (totalBytes < 0x4000 || pspemuCompatHasFlag(0x1000000U) != 0)
+				memcpy(dstHost, srcHost, (size_t)totalBytes);
 			else
-				sceDmacMemcpy(dstHost, srcHost, totalBytes);
-			remotefsFlushGuestAddr(dstHost, totalBytes);
+				sceDmacMemcpy(dstHost, srcHost, (SceSize)totalBytes);
+			remotefsFlushGuestAddr(dstHost, (uint32_t)totalBytes);
 		}
 	}
 

@@ -236,12 +236,12 @@ int pspemuLockLwMutexOrFatal(SceKernelLwMutexWork *work)
 
 static void __attribute__((noinline, noclone)) avcdecResetState(void)
 {
-	g_avcFirstFramePending = 1;
 	g_avcFrameCount = 0;
 	g_avcTimestampValid = 0;
 	g_avcInterlacedStream = 0;
 	g_avcOutputCount = 0;
 	g_avcChecksumClearLateFrame = 0;
+	g_avcFirstFramePending = 1;
 	if (g_avcDynamicAsyncActive != 0) {
 		g_avcUseAuThread = 0;
 		g_avcProbeFirstFrameSei = 1;
@@ -1439,7 +1439,10 @@ int remoteMeAvcdecInit(void)
 		return ret;
 	}
 
-	memset(g_avcClearedBuf, (g_avcClearBufWhite != 0) ? 0xFF : 0x00, 0x200000U);
+	if (g_avcClearBufWhite != 0)
+		memset(g_avcClearedBuf, 0xFF, 0x200000U);
+	else
+		memset(g_avcClearedBuf, 0, 0x200000U);
 
 	g_avcPicoutSema = sceKernelCreateSema("ScePspemuAvcPicout", 0, 0, 4, NULL);
 	if (g_avcPicoutSema <= 0) {
@@ -1447,9 +1450,9 @@ int remoteMeAvcdecInit(void)
 		return g_avcPicoutSema;
 	}
 
+	g_avcAuWriteIdx = 0;
 	g_avcAuReadIdx = 0;
 	g_avcAuPending = 0;
-	g_avcAuWriteIdx = 0;
 	g_avcAuReqSema = sceKernelCreateSema("ScePspemuAuInputRequest", 0, 0, AVCDEC_AU_RING_SLOTS, NULL);
 	if (g_avcAuReqSema <= 0) {
 		avcdecCleanup(1);

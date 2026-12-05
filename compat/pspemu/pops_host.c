@@ -538,8 +538,7 @@ int popsHostReloadVmc(unsigned int slot)
 	}
 
 	sceCompatCache(PSPEMU_COMPAT_CACHE_WRITEBACK, popsHostGetVmcBuffer(slot), POPS_VMC_SIZE_BYTES);
-	popsSetVmcSyncFlag((int)slot, 1U);
-	return 0;
+	return popsSetVmcSyncFlag((int)slot, 1U);
 }
 
 /* 0x8102f9d4 */
@@ -1108,8 +1107,11 @@ uint8_t popsHostSetPocsAutoBoot(uint8_t enabled)
 
 static inline int32_t popsSaturateHalfSample(int32_t sample)
 {
-	int32_t result;
-	__asm__("ssat %0, #16, %1, asr #1" : "=r"(result) : "r"(sample));
+	int32_t result = sample >> 1;
+	if (result > 32767)
+		return 32767;
+	if (result < -32768)
+		return -32768;
 	return result;
 }
 

@@ -33,6 +33,13 @@ static uint32_t ReadBe32(const void *p)
 		((uint32_t)b[2] << 8) | (uint32_t)b[3];
 }
 
+static inline uint32_t ReadLe32(const void *p)
+{
+	uint32_t v;
+	__builtin_memcpy(&v, p, sizeof(v));
+	return v;
+}
+
 int32_t _scePngConvert24to32(void *buf, int32_t height, int32_t width, uint32_t transColor)
 {
 	uint32_t totalPixels = (uint32_t)(width * height);
@@ -134,7 +141,7 @@ static const void *pngDecAddInputData(SceDeflatePartialInputParam *param, unsign
 			st->error = SCE_PNG_ERROR_INVALID_FORMAT;
 			return NULL;
 		}
-		uint32_t tag = *(const uint32_t *)(src + 8);
+		uint32_t tag = ReadLe32(src + 8);
 		const uint8_t *chunkData = src + 12;
 		src += 12;
 		if (tag != 0x54414449U) {
@@ -163,7 +170,7 @@ int32_t scePngGetOutputInfo(const void *src, uint32_t insize,
 		return SCE_PNG_ERROR_INVALID_SIZE;
 
 	const uint8_t *p = (const uint8_t *)src;
-	if (*(const uint32_t *)p != 0x474E5089U || *(const uint32_t *)(p + 4) != 0x0A1A0A0DU)
+	if (ReadLe32(p) != 0x474E5089U || ReadLe32(p + 4) != 0x0A1A0A0DU)
 		return SCE_PNG_ERROR_INVALID_FORMAT;
 
 	p += 8;
@@ -178,7 +185,7 @@ int32_t scePngGetOutputInfo(const void *src, uint32_t insize,
 		if (chunkLen < 0 || remain < (uint32_t)(chunkLen + 12))
 			return SCE_PNG_ERROR_INVALID_FORMAT;
 
-		uint32_t tag = *(const uint32_t *)(p + 4);
+		uint32_t tag = ReadLe32(p + 4);
 		const uint8_t *data = p + 8;
 		remain -= (uint32_t)(chunkLen + 12);
 
@@ -247,7 +254,7 @@ int32_t scePngDec(void *dst, uint32_t outsize, const void *src, uint32_t insize,
 		return SCE_PNG_ERROR_INVALID_SIZE;
 
 	const uint8_t *p = (const uint8_t *)src;
-	if (*(const uint32_t *)p != 0x474E5089U || *(const uint32_t *)(p + 4) != 0x0A1A0A0DU)
+	if (ReadLe32(p) != 0x474E5089U || ReadLe32(p + 4) != 0x0A1A0A0DU)
 		return SCE_PNG_ERROR_INVALID_FORMAT;
 
 	p += 8;
@@ -265,7 +272,7 @@ int32_t scePngDec(void *dst, uint32_t outsize, const void *src, uint32_t insize,
 		if ((int32_t)chunkLen < 0 || remain < chunkLen + 12U)
 			return SCE_PNG_ERROR_INVALID_FORMAT;
 
-		uint32_t tag = *(const uint32_t *)(p + 4);
+		uint32_t tag = ReadLe32(p + 4);
 		const uint8_t *data = p + 8;
 		remain -= (chunkLen + 12U);
 
@@ -329,7 +336,7 @@ int32_t scePngDec(void *dst, uint32_t outsize, const void *src, uint32_t insize,
 			const void *nextSrc = NULL;
 			int32_t decLen;
 			PngIdatStream stream;
-			if (remain >= 8U && *(const uint32_t *)(data + chunkLen + 8U) == 0x54414449U) {
+			if (remain >= 8U && ReadLe32(data + chunkLen + 8U) == 0x54414449U) {
 				if (sceGzipCrc32(0, p + 4, chunkLen + 4U) != ReadBe32(data + chunkLen))
 					return SCE_PNG_ERROR_INVALID_FORMAT;
 				stream.param.size = sizeof(stream.param);
