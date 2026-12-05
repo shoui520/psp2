@@ -29,206 +29,6 @@ typedef struct GpioContext {
 _Static_assert(sizeof(GpioContext) == 0x4c, "GPIO context layout");
 static GpioContext s_gpio[2];
 
-int SceGpioForDriver_129DF5AC(unsigned bank, unsigned port)
-{
-	GpioContext *ctx;
-	uint32_t value;
-
-	if (bank >= 2)
-		return GPIO_ERROR_BANK;
-	ctx = &s_gpio[bank];
-	if (ctx->portMode & (1U << port))
-		value = ctx->base->output;
-	else
-		value = ctx->base->input;
-	return value >> port & 1;
-}
-
-int sceGpioPortSet(unsigned bank, unsigned port)
-{
-	if (bank >= 2)
-		return GPIO_ERROR_BANK;
-	if (port >= 32)
-		return GPIO_ERROR_PORT;
-	s_gpio[bank].base->outputSet = 1U << port;
-	(void)s_gpio[bank].base->output;
-	LowioDsb();
-	return 0;
-}
-
-int sceGpioPortClear(unsigned bank, unsigned port)
-{
-	if (bank >= 2)
-		return GPIO_ERROR_BANK;
-	if (port >= 32)
-		return GPIO_ERROR_PORT;
-	s_gpio[bank].base->outputClear = 1U << port;
-	(void)s_gpio[bank].base->output;
-	LowioDsb();
-	return 0;
-}
-
-int SceGpioForDriver_A1B5A462(unsigned bank, unsigned port)
-{
-	GpioContext *ctx;
-	volatile SceGpioRegisters *base;
-	uint32_t state, previous, bit;
-
-	if (bank >= 2)
-		return GPIO_ERROR_BANK;
-	if (port >= 32)
-		return GPIO_ERROR_PORT;
-	base = s_gpio[bank].base;
-	ctx = &s_gpio[bank];
-	state = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
-	previous = base->input;
-	bit = 1U << port;
-	base->outputClear = previous & bit;
-	base->outputSet = ~previous & bit;
-	(void)base->output;
-	LowioDsb();
-	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, state);
-	return previous >> port & 1;
-}
-
-int SceGpioForDriver_372022A4(unsigned bank, unsigned port, unsigned mode)
-{
-	GpioContext *ctx;
-	volatile SceGpioRegisters *base;
-	uint32_t state, previous;
-	int ret;
-
-	if (bank >= 2)
-		ret = GPIO_ERROR_BANK;
-	else if (port >= 32)
-		ret = GPIO_ERROR_PORT;
-	else if (mode >= 2)
-		ret = GPIO_ERROR_MODE;
-	else {
-		base = s_gpio[bank].base;
-		ctx = &s_gpio[bank];
-		state = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
-		previous = ctx->portMode;
-		ctx->portMode = (previous & ~(1U << port)) | (mode ^ 1U) << port;
-		ret = (previous & 1U << port) == 0;
-		base->portMode = ctx->portMode;
-		LowioDmb();
-		sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, state);
-	}
-	return ret;
-}
-
-int SceGpioForDriver_C4CB78E2(unsigned bank, unsigned port)
-{
-	if (bank >= 2)
-		return GPIO_ERROR_BANK;
-	if (port >= 32)
-		return GPIO_ERROR_PORT;
-	return (s_gpio[bank].portMode & (1U << port)) == 0;
-}
-
-int SceGpioForDriver_BBEA1DDC(unsigned bank, unsigned port, unsigned mode)
-{
-	GpioContext *ctx;
-	volatile SceGpioRegisters *base;
-	uint32_t state, shift, value;
-
-	if (bank >= 2)
-		return GPIO_ERROR_BANK;
-	if (port >= 32)
-		return GPIO_ERROR_PORT;
-	if (mode >= 4)
-		return GPIO_ERROR_MODE;
-	base = s_gpio[bank].base;
-	ctx = &s_gpio[bank];
-	state = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
-	shift = port * 2;
-	if (port < 16) {
-		value = (base->interruptMode[0] & ~(3U << shift)) | mode << shift;
-		base->interruptMode[0] = value;
-		ctx->intrMode[0] = value;
-	} else {
-		shift -= 32;
-		value = (base->interruptMode[1] & ~(3U << shift)) | mode << shift;
-		base->interruptMode[1] = value;
-		ctx->intrMode[1] = value;
-	}
-	LowioDmb();
-	if (mode == 2 || mode == 3)
-		ctx->edgeMask &= ~(1U << port);
-	else
-		ctx->edgeMask |= 1U << port;
-	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, state);
-	return 0;
-}
-
-int SceGpioForDriver_E97A3B31(unsigned bank, unsigned port)
-{
-	GpioContext *ctx;
-	uint32_t mode;
-
-	if (bank >= 2)
-		return GPIO_ERROR_BANK;
-	if (port >= 32)
-		return GPIO_ERROR_PORT;
-	ctx = &s_gpio[bank];
-	if (port < 16)
-		mode = ctx->intrMode[0] >> (port * 2);
-	else
-		mode = ctx->intrMode[1] >> (port * 2 - 32);
-	return mode & 3;
-}
-
-int SceGpioForDriver_010DC295(unsigned bank, unsigned port)
-{
-	GpioContext *ctx;
-	uint32_t pending;
-
-	if (bank >= 2)
-		return GPIO_ERROR_BANK;
-	if (port >= 32)
-		return GPIO_ERROR_PORT;
-	ctx = &s_gpio[bank];
-	pending = ctx->base->interruptStatus[0] & ctx->intrEnable[0];
-	pending |= ctx->base->interruptStatus[1] & ctx->intrEnable[1];
-	pending |= ctx->base->interruptStatus[2] & ctx->intrEnable[2];
-	pending |= ctx->base->interruptStatus[3] & ctx->intrEnable[3];
-	pending |= ctx->base->interruptStatus[4] & ctx->intrEnable[4];
-	return (pending & (1U << port)) != 0;
-}
-
-int SceGpioForDriver_35AAD77A(unsigned bank, unsigned port)
-{
-	GpioContext *ctx;
-	volatile SceGpioRegisters *base;
-	uint32_t state, pending, bit;
-	int ret;
-
-	if (bank >= 2)
-		return GPIO_ERROR_BANK;
-	if (port >= 32)
-		return GPIO_ERROR_PORT;
-	base = s_gpio[bank].base;
-	ctx = &s_gpio[bank];
-	state = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
-	bit = 1U << port;
-	pending = (base->interruptStatus[0] & ctx->intrEnable[0]) |
-		(base->interruptStatus[1] & ctx->intrEnable[1]) |
-		(base->interruptStatus[2] & ctx->intrEnable[2]) |
-		(base->interruptStatus[3] & ctx->intrEnable[3]) |
-		(base->interruptStatus[4] & ctx->intrEnable[4]);
-	base->interruptStatus[0] = bit;
-	base->interruptStatus[1] = bit;
-	base->interruptStatus[2] = bit;
-	base->interruptStatus[3] = bit;
-	base->interruptStatus[4] = bit;
-	ret = (pending & bit) != 0;
-	(void)base->interruptStatus[4];
-	LowioDsb();
-	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, state);
-	return ret;
-}
-
 /* The GPIO block and gate an interrupt code belongs to; -1 for other codes. */
 static inline int GpioIntrContext(int intrCode, GpioContext **ctx, unsigned *gate)
 {
@@ -293,6 +93,57 @@ static int GpioSetSubIntr(int intrCode, unsigned port, int enable)
 	return 0;
 }
 
+static int GpioSuspendSubIntr(int intrCode, unsigned port, uint32_t *previous)
+{
+	volatile SceGpioRegisters *regs;
+	GpioContext *ctx;
+	volatile uint32_t *intrMask;
+	unsigned gate;
+	uint32_t state, mask;
+
+	if (GpioIntrContext(intrCode, &ctx, &gate) < 0)
+		return 0;
+	regs = ctx->base;
+	state = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
+	intrMask = regs->interruptMask;
+	mask = ctx->intrEnable[gate];
+	if (previous)
+		*previous = mask >> port & 1;
+	mask &= ~(1U << port);
+	ctx->intrEnable[gate] = mask;
+	intrMask[gate] = (ctx->excludedPorts & intrMask[gate]) |
+		~(mask | ctx->excludedPorts);
+	(void)intrMask[gate];
+	LowioDsb();
+	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, state);
+	return 0;
+}
+
+static int GpioSysEvent(int resume, int event, void *args, void *opt)
+{
+	unsigned bank, gate;
+	GpioContext *ctx;
+
+	(void)args;
+	(void)opt;
+	switch (resume) {
+	case 1:
+		if (event == 0x10002) {
+			ScePervasiveForDriver_2F195C97();
+			for (bank = 0; bank < 2; bank++) {
+				ctx = &s_gpio[bank];
+				ctx->portMode = ctx->base->portMode;
+				for (gate = 0; gate < 5; gate++)
+					ctx->intrEnable[gate] = 0;
+				for (gate = 0; gate < 5; gate++)
+					sceKernelEnableIntr(ctx->intrCodes[gate]);
+			}
+		}
+		break;
+	}
+	return 0;
+}
+
 static int GpioEnableSubIntr(int intrCode, unsigned port)
 {
 	volatile SceGpioRegisters *regs;
@@ -331,32 +182,6 @@ static inline __attribute__((always_inline)) int GpioDisableSubIntr(
 	state = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
 	intrMask = regs->interruptMask;
 	mask = ctx->intrEnable[gate] & ~(1U << port);
-	ctx->intrEnable[gate] = mask;
-	intrMask[gate] = (ctx->excludedPorts & intrMask[gate]) |
-		~(mask | ctx->excludedPorts);
-	(void)intrMask[gate];
-	LowioDsb();
-	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, state);
-	return 0;
-}
-
-static int GpioSuspendSubIntr(int intrCode, unsigned port, uint32_t *previous)
-{
-	volatile SceGpioRegisters *regs;
-	GpioContext *ctx;
-	volatile uint32_t *intrMask;
-	unsigned gate;
-	uint32_t state, mask;
-
-	if (GpioIntrContext(intrCode, &ctx, &gate) < 0)
-		return 0;
-	regs = ctx->base;
-	state = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
-	intrMask = regs->interruptMask;
-	mask = ctx->intrEnable[gate];
-	if (previous)
-		*previous = mask >> port & 1;
-	mask &= ~(1U << port);
 	ctx->intrEnable[gate] = mask;
 	intrMask[gate] = (ctx->excludedPorts & intrMask[gate]) |
 		~(mask | ctx->excludedPorts);
@@ -409,31 +234,6 @@ static int GpioIntrHandler(int intrCode, void *arg)
 	}
 	sceKernelCpuResumeIntr(state);
 	return -1;
-}
-
-static int GpioSysEvent(int resume, int event, void *args, void *opt)
-{
-	unsigned bank, gate;
-	GpioContext *ctx;
-
-	(void)args;
-	(void)opt;
-	switch (resume) {
-	case 1:
-		if (event == 0x10002) {
-			ScePervasiveForDriver_2F195C97();
-			for (bank = 0; bank < 2; bank++) {
-				ctx = &s_gpio[bank];
-				ctx->portMode = ctx->base->portMode;
-				for (gate = 0; gate < 5; gate++)
-					ctx->intrEnable[gate] = 0;
-				for (gate = 0; gate < 5; gate++)
-					sceKernelEnableIntr(ctx->intrCodes[gate]);
-			}
-		}
-		break;
-	}
-	return 0;
 }
 
 typedef struct GpioIntr {
@@ -539,4 +339,210 @@ int LowioGpioInit(SceSize arglen, const void *argp)
 	if (GpioInit() < 0)
 		return 2;
 	return 0;
+}
+
+int SceGpioForDriver_129DF5AC(unsigned bank, unsigned port)
+{
+	GpioContext *ctx;
+	uint32_t value;
+
+	if (bank >= 2)
+		return GPIO_ERROR_BANK;
+	ctx = &s_gpio[bank];
+	if (ctx->portMode & (1U << port))
+		value = ctx->base->output;
+	else
+		value = ctx->base->input;
+	return value >> port & 1;
+}
+
+int sceGpioPortSet(unsigned bank, unsigned port)
+{
+	if (bank >= 2)
+		return GPIO_ERROR_BANK;
+	if (port >= 32)
+		return GPIO_ERROR_PORT;
+	s_gpio[bank].base->outputSet = 1U << port;
+	(void)s_gpio[bank].base->output;
+	LowioDsb();
+	return 0;
+}
+
+int sceGpioPortClear(unsigned bank, unsigned port)
+{
+	if (bank >= 2)
+		return GPIO_ERROR_BANK;
+	if (port >= 32)
+		return GPIO_ERROR_PORT;
+	s_gpio[bank].base->outputClear = 1U << port;
+	(void)s_gpio[bank].base->output;
+	LowioDsb();
+	return 0;
+}
+
+int SceGpioForDriver_A1B5A462(unsigned bank, unsigned port)
+{
+	GpioContext *ctx;
+	volatile SceGpioRegisters *base;
+	uint32_t state, previous, bit;
+
+	if (bank >= 2)
+		return GPIO_ERROR_BANK;
+	if (port >= 32)
+		return GPIO_ERROR_PORT;
+	base = s_gpio[bank].base;
+	ctx = &s_gpio[bank];
+	state = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
+	previous = base->input;
+	bit = 1U << port;
+	base->outputClear = previous & bit;
+	base->outputSet = ~previous & bit;
+	(void)base->output;
+	LowioDsb();
+	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, state);
+	return previous >> port & 1;
+}
+
+int SceGpioForDriver_372022A4(unsigned bank, unsigned port, unsigned mode)
+{
+	GpioContext *ctx;
+	volatile SceGpioRegisters *base;
+	uint32_t state, previous;
+	int ret;
+
+	if (bank >= 2)
+		ret = GPIO_ERROR_BANK;
+	else if (port >= 32)
+		ret = GPIO_ERROR_PORT;
+	else {
+		switch (mode) {
+		case 0:
+		case 1:
+			base = s_gpio[bank].base;
+			ctx = &s_gpio[bank];
+			state = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
+			previous = ctx->portMode;
+			ctx->portMode = (previous & ~(1U << port)) | (mode ^ 1U) << port;
+			ret = (previous & 1U << port) == 0;
+			base->portMode = ctx->portMode;
+			LowioDmb();
+			sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, state);
+			break;
+		default:
+			ret = GPIO_ERROR_MODE;
+			break;
+		}
+	}
+	return ret;
+}
+
+int SceGpioForDriver_C4CB78E2(unsigned bank, unsigned port)
+{
+	if (bank >= 2)
+		return GPIO_ERROR_BANK;
+	if (port >= 32)
+		return GPIO_ERROR_PORT;
+	return (s_gpio[bank].portMode & (1U << port)) == 0;
+}
+
+int SceGpioForDriver_BBEA1DDC(unsigned bank, unsigned port, unsigned mode)
+{
+	GpioContext *ctx;
+	volatile SceGpioRegisters *base;
+	uint32_t state, shift, value;
+
+	if (bank >= 2)
+		return GPIO_ERROR_BANK;
+	if (port >= 32)
+		return GPIO_ERROR_PORT;
+	if (mode >= 4)
+		return GPIO_ERROR_MODE;
+	base = s_gpio[bank].base;
+	ctx = &s_gpio[bank];
+	state = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
+	if (port < 16) {
+		shift = port * 2;
+		value = (base->interruptMode[0] & ~(3U << shift)) | mode << shift;
+		base->interruptMode[0] = value;
+		ctx->intrMode[0] = value;
+	} else {
+		shift = port * 2 - 32;
+		value = (base->interruptMode[1] & ~(3U << shift)) | mode << shift;
+		base->interruptMode[1] = value;
+		ctx->intrMode[1] = value;
+	}
+	LowioDmb();
+	if (mode == 2 || mode == 3)
+		ctx->edgeMask &= ~(1U << port);
+	else
+		ctx->edgeMask |= 1U << port;
+	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, state);
+	return 0;
+}
+
+int SceGpioForDriver_E97A3B31(unsigned bank, unsigned port)
+{
+	GpioContext *ctx;
+	uint32_t mode;
+
+	if (bank >= 2)
+		return GPIO_ERROR_BANK;
+	if (port >= 32)
+		return GPIO_ERROR_PORT;
+	ctx = &s_gpio[bank];
+	if (port < 16)
+		mode = ctx->intrMode[0] >> (port * 2);
+	else
+		mode = ctx->intrMode[1] >> (port * 2 - 32);
+	return mode & 3;
+}
+
+int SceGpioForDriver_010DC295(unsigned bank, unsigned port)
+{
+	GpioContext *ctx;
+	uint32_t pending;
+
+	if (bank >= 2)
+		return GPIO_ERROR_BANK;
+	if (port >= 32)
+		return GPIO_ERROR_PORT;
+	ctx = &s_gpio[bank];
+	pending = ctx->base->interruptStatus[0] & ctx->intrEnable[0];
+	pending |= ctx->base->interruptStatus[1] & ctx->intrEnable[1];
+	pending |= ctx->base->interruptStatus[2] & ctx->intrEnable[2];
+	pending |= ctx->base->interruptStatus[3] & ctx->intrEnable[3];
+	pending |= ctx->base->interruptStatus[4] & ctx->intrEnable[4];
+	return (pending & (1U << port)) != 0;
+}
+
+int SceGpioForDriver_35AAD77A(unsigned bank, unsigned port)
+{
+	GpioContext *ctx;
+	volatile SceGpioRegisters *base;
+	uint32_t state, pending, bit;
+	int ret;
+
+	if (bank >= 2)
+		return GPIO_ERROR_BANK;
+	if (port >= 32)
+		return GPIO_ERROR_PORT;
+	base = s_gpio[bank].base;
+	ctx = &s_gpio[bank];
+	state = sceKernelSpinlockLowLockCpuSuspendIntr(&ctx->lock);
+	bit = 1U << port;
+	pending = (base->interruptStatus[0] & ctx->intrEnable[0]) |
+		(base->interruptStatus[1] & ctx->intrEnable[1]) |
+		(base->interruptStatus[2] & ctx->intrEnable[2]) |
+		(base->interruptStatus[3] & ctx->intrEnable[3]) |
+		(base->interruptStatus[4] & ctx->intrEnable[4]);
+	base->interruptStatus[0] = bit;
+	base->interruptStatus[1] = bit;
+	base->interruptStatus[2] = bit;
+	base->interruptStatus[3] = bit;
+	base->interruptStatus[4] = bit;
+	ret = (pending & bit) != 0;
+	(void)base->interruptStatus[4];
+	LowioDsb();
+	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, state);
+	return ret;
 }

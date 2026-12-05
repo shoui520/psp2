@@ -122,12 +122,14 @@ static int CsiSysEvent(int resume, int eventId, void *args, void *opt)
 		}
 		break;
 	case 1:
-		if (eventId == 0x10004) {
+		switch (eventId) {
+		case 0x10004:
 			CsiReset();
 			sceKernelEnableIntr(s_csi[0].intrCode);
 			sceKernelEnableIntr(s_csi[0].cifIntrCode);
 			sceKernelEnableIntr(s_csi[1].intrCode);
 			sceKernelEnableIntr(s_csi[1].cifIntrCode);
+			break;
 		}
 		break;
 	}

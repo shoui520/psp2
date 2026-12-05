@@ -428,6 +428,19 @@ int ScePervasiveForDriver_043B33F5(unsigned port, unsigned mode)
 }
 #endif
 
+#if !LOWIO_SKBL
+int ScePervasiveForDriver_9F8E589C(unsigned port, uint32_t value)
+{
+	volatile uint32_t *config = MISC_REGS->sdifConfig;
+
+	if (port >= 4 || (value & ~0x700U) != 0)
+		return PERVASIVE_ERROR;
+	config[port] = value;
+	LowioDmb();
+	return 0;
+}
+#endif
+
 #if !LOWIO_KBL
 static int SetMiscBits(volatile uint32_t *reg, uint32_t mask,
 	unsigned enable)
@@ -450,19 +463,6 @@ int ScePervasiveForDriver_E6728E30(void)
 }
 #endif
 
-#if !LOWIO_SKBL
-int ScePervasiveForDriver_9F8E589C(unsigned port, uint32_t value)
-{
-	volatile uint32_t *config = MISC_REGS->sdifConfig;
-
-	if (port >= 4 || (value & ~0x700U) != 0)
-		return PERVASIVE_ERROR;
-	config[port] = value;
-	LowioDmb();
-	return 0;
-}
-#endif
-
 #if !LOWIO_KBL
 /* after the pixel clock tables, as in the original's rodata */
 #include "uart_clock_table.h"
@@ -474,11 +474,11 @@ int ScePervasiveForDriver_8BAB45F8(unsigned port, unsigned baud)
 	if (port >= 7)
 		return PERVASIVE_ERROR;
 	for (i = 0; i < sizeof(s_uartClockTable) / sizeof(s_uartClockTable[0]); i++) {
-		if (s_uartClockTable[i].baud != baud)
-			continue;
-		s_uartClock->port[port] = s_uartClockTable[i].value;
-		LowioDmb();
-		return 0;
+		if (s_uartClockTable[i].baud == baud) {
+			s_uartClock->port[port] = s_uartClockTable[i].value;
+			LowioDmb();
+			return 0;
+		}
 	}
 	return PERVASIVE_ERROR;
 }
@@ -589,26 +589,6 @@ int ScePervasiveForDriver_BB67EF58(unsigned head)
 	return 1;
 }
 
-int ScePervasiveForDriver_03EA9418(void)
-{
-	return SetMiscBits(&MISC_REGS->spareEnable, 1, 1);
-}
-
-int ScePervasiveForDriver_BD868E6E(void)
-{
-	return SetMiscBits(&MISC_REGS->spareEnable, 1, 0);
-}
-
-int ScePervasiveForDriver_FDD445C3(void)
-{
-	return SetMiscBits(&MISC_REGS->motionSpiDisable, 1, 1);
-}
-
-int ScePervasiveForDriver_132E514A(void)
-{
-	return SetMiscBits(&MISC_REGS->motionSpiDisable, 1, 0);
-}
-
 int ScePervasiveForDriver_29E65AE1(unsigned port, uint32_t address,
 	uint32_t size)
 {
@@ -640,6 +620,16 @@ int ScePervasiveForDriver_E3A735B9(unsigned port)
 	return 0;
 }
 
+int ScePervasiveForDriver_03EA9418(void)
+{
+	return SetMiscBits(&MISC_REGS->spareEnable, 1, 1);
+}
+
+int ScePervasiveForDriver_BD868E6E(void)
+{
+	return SetMiscBits(&MISC_REGS->spareEnable, 1, 0);
+}
+
 int ScePervasiveForDriver_551EEE82(void)
 {
 	return s_pervasive2->memoryCardInsert & 1;
@@ -653,5 +643,15 @@ int ScePervasiveForDriver_F9E7B023(void)
 	(void)s_pervasive2->memoryCardInterrupt;
 	LowioDsb();
 	return previous;
+}
+
+int ScePervasiveForDriver_FDD445C3(void)
+{
+	return SetMiscBits(&MISC_REGS->motionSpiDisable, 1, 1);
+}
+
+int ScePervasiveForDriver_132E514A(void)
+{
+	return SetMiscBits(&MISC_REGS->motionSpiDisable, 1, 0);
 }
 #endif

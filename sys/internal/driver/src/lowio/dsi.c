@@ -1054,11 +1054,15 @@ static int DsiSysEvent(int resume, int eventId, void *args, void *opt)
 {
 	(void)args;
 	(void)opt;
-	if (resume == 0 && eventId == 0x4004) {
-		sceDsiStopDisplay(0);
-		sceDsiStopDisplay(1);
-		sceDsiStopMaster(0);
-		sceDsiStopMaster(1);
+	switch (resume) {
+	case 0:
+		if (eventId == 0x4004) {
+			sceDsiStopDisplay(0);
+			sceDsiStopDisplay(1);
+			sceDsiStopMaster(0);
+			sceDsiStopMaster(1);
+		}
+		break;
 	}
 	return 0;
 }

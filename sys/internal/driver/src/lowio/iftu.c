@@ -256,6 +256,112 @@ static int IftuSysEvent(int resume, int eventId, void *args, void *opt)
 	return 0;
 }
 
+/* Interrupt, register blocks and IFTUC control block of each unit. */
+static const struct {
+	int intrCode;
+	const char *intrName;
+	const char *name;
+	uint32_t paddr;
+	const char *controlName;
+	uint32_t controlPaddr;
+} s_iftuDevices[5] = {
+	{ 0xcc, "SceIftu0a", "SceIftu0RegA", IFTU_PAGE_BASE(0, 0), "SceIftuc0Reg", IFTUC_REG_BASE(0) },
+	{ 0xcd, "SceIftu0b", "SceIftu0RegB", IFTU_PAGE_BASE(0, 1), NULL, IFTUC_REG_BASE(0) },
+	{ 0xce, "SceIftu1a", "SceIftu1RegA", IFTU_PAGE_BASE(1, 0), "SceIftuc1Reg", IFTUC_REG_BASE(1) },
+	{ 0xcf, "SceIftu1b", "SceIftu1RegB", IFTU_PAGE_BASE(1, 1), NULL, IFTUC_REG_BASE(1) },
+	{ 0xff, "SceIftu2", "SceIftu2Reg", IFTU2_REG_BASE, NULL, 0 },
+};
+
+static __attribute__((noinline)) int IftuInit(void)
+{
+	SceKernelAllocMemBlockKernelOpt opt;
+	IftuPlane *plane;
+	IftuPlane *converter = &s_iftuPlanes[IFTU_CONVERTER];
+	void *base;
+	unsigned int i;
+	int ret;
+
+	memset(s_iftuPlanes, 0, sizeof(s_iftuPlanes));
+	for (i = 0; i < 5; i++) {
+		plane = &s_iftuPlanes[i];
+		plane->alpha = 0xff;
+		plane->mergeSetting = IFTU_NO_MERGE;
+		plane->bilinear = 1;
+		if (i == IFTU_CONVERTER)
+			plane->eventFlag = sceKernelCreateEventFlag("SceIftu2",
+				0x1000, 0, NULL);
+		else
+			plane->eventFlag = -1;
+		memset(&opt, 0, sizeof(opt));
+		opt.size = 0x58;
+		opt.attr = 2;
+		opt.paddr = s_iftuDevices[i].paddr;
+		ret = sceKernelAllocMemBlockForKernel(s_iftuDevices[i].name, 0x20100806,
+			0x1000, &opt);
+		if (ret < 0)
+			return ret;
+		plane->controlUid = ret;
+		sceKernelGetMemBlockBase(ret, &base);
+		plane->registers = base;
+		if (s_iftuDevices[i].controlPaddr != 0) {
+			if (i & 1) {
+				plane->controlUid = -1;
+				plane->control = s_iftuPlanes[i - 1].control;
+				plane->planeControl = &plane->control->plane[1];
+			} else {
+				opt.size = 0x58;
+				opt.attr = 2;
+				opt.paddr = s_iftuDevices[i].controlPaddr;
+				ret = sceKernelAllocMemBlockForKernel(
+					s_iftuDevices[i].controlName, 0x20100806,
+					0x1000, &opt);
+				/* Sony does not check this allocation or mapping. */
+				sceKernelGetMemBlockBase(ret, &base);
+				plane->controlUid = ret;
+				plane->control = base;
+				plane->planeControl = &plane->control->plane[0];
+			}
+		} else {
+			plane->control = NULL;
+			plane->planeControl = NULL;
+			plane->controlUid = -1;
+		}
+		plane->intrCode = s_iftuDevices[i].intrCode;
+		if (plane->intrCode >= 0) {
+			if (i == IFTU_CONVERTER) {
+				sceKernelRegisterIntrHandler(plane->intrCode,
+					"SceIftu2", 0, Iftu2IntrHandler, plane, 0x50,
+					0xf, NULL);
+				sceKernelEnableIntr(converter->intrCode);
+				break;
+			}
+			sceKernelRegisterIntrHandler(plane->intrCode,
+				s_iftuDevices[i].intrName, 0, IftuIntrHandler, plane,
+				0x50, 0xf, NULL);
+		}
+	}
+	ScePervasiveForDriver_07F2A738();
+	ScePervasiveForDriver_E92E28FF();
+	(void)converter->registers->pathConfig;
+	LowioDsb();
+	converter->registers->pathConfig = 0x108;
+	converter->state = IFTU_STATE_ENABLED;
+	(void)converter->registers->pathConfig;
+	LowioDsb();
+	ScePervasiveForDriver_5AFE0AF0();
+	sceKernelInitializeFastMutex(&s_iftuFastMutex, "SceIftu2", 2, NULL);
+	sceKernelRegisterSysEventHandler("SceIftu", IftuSysEvent, NULL);
+	return 0;
+}
+
+int LowioIftuInit(SceSize arglen, const void *argp)
+{
+	(void)arglen;
+	(void)argp;
+	IftuInit();
+	return 0;
+}
+
 int SceIftuForDriver_0FCBF457(unsigned int index, SceIftuCscParams *param)
 {
 	IftuPlane *plane;
@@ -446,7 +552,7 @@ int SceIftuForDriver_357EAE24(unsigned int index, unsigned int alpha)
 	volatile SceIftuRegisters *regs;
 	uint32_t intr;
 
-	if ((index & ~2) != 1)
+	if (index != 1 && index != 3)
 		return SCE_IFTU_ERROR_INVALID_PLANE;
 	if (alpha > IFTU_NO_BLEND)
 		return SCE_IFTU_ERROR_INVALID_PARAM;
@@ -473,7 +579,7 @@ int sceIftuSetMergeSetting(unsigned int index, int setting)
 	volatile SceIftucRegisters *control;
 	uint32_t intr;
 
-	if ((index & ~2) != 1)
+	if (index != 1 && index != 3)
 		return SCE_IFTU_ERROR_INVALID_PLANE;
 	plane = &s_iftuPlanes[index];
 	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&plane->lock);
@@ -717,110 +823,4 @@ int sceIftuConvert(SceIftuFrameBuf *dst, SceIftuPlaneState *src,
 	ScePervasiveForDriver_5AFE0AF0();
 	ret = sceKernelUnlockFastMutex(&s_iftuFastMutex);
 	return ret < 0 ? ret : 0;
-}
-
-/* Interrupt, register blocks and IFTUC control block of each unit. */
-static const struct {
-	int intrCode;
-	const char *intrName;
-	const char *name;
-	uint32_t paddr;
-	const char *controlName;
-	uint32_t controlPaddr;
-} s_iftuDevices[5] = {
-	{ 0xcc, "SceIftu0a", "SceIftu0RegA", IFTU_PAGE_BASE(0, 0), "SceIftuc0Reg", IFTUC_REG_BASE(0) },
-	{ 0xcd, "SceIftu0b", "SceIftu0RegB", IFTU_PAGE_BASE(0, 1), NULL, IFTUC_REG_BASE(0) },
-	{ 0xce, "SceIftu1a", "SceIftu1RegA", IFTU_PAGE_BASE(1, 0), "SceIftuc1Reg", IFTUC_REG_BASE(1) },
-	{ 0xcf, "SceIftu1b", "SceIftu1RegB", IFTU_PAGE_BASE(1, 1), NULL, IFTUC_REG_BASE(1) },
-	{ 0xff, "SceIftu2", "SceIftu2Reg", IFTU2_REG_BASE, NULL, 0 },
-};
-
-static __attribute__((noinline)) int IftuInit(void)
-{
-	SceKernelAllocMemBlockKernelOpt opt;
-	IftuPlane *plane;
-	IftuPlane *converter = &s_iftuPlanes[IFTU_CONVERTER];
-	void *base;
-	unsigned int i;
-	int ret;
-
-	memset(s_iftuPlanes, 0, sizeof(s_iftuPlanes));
-	for (i = 0; i < 5; i++) {
-		plane = &s_iftuPlanes[i];
-		plane->alpha = 0xff;
-		plane->mergeSetting = IFTU_NO_MERGE;
-		plane->bilinear = 1;
-		if (i == IFTU_CONVERTER)
-			plane->eventFlag = sceKernelCreateEventFlag("SceIftu2",
-				0x1000, 0, NULL);
-		else
-			plane->eventFlag = -1;
-		memset(&opt, 0, sizeof(opt));
-		opt.size = 0x58;
-		opt.attr = 2;
-		opt.paddr = s_iftuDevices[i].paddr;
-		ret = sceKernelAllocMemBlockForKernel(s_iftuDevices[i].name, 0x20100806,
-			0x1000, &opt);
-		if (ret < 0)
-			return ret;
-		plane->controlUid = ret;
-		sceKernelGetMemBlockBase(ret, &base);
-		plane->registers = base;
-		if (s_iftuDevices[i].controlPaddr != 0) {
-			if (i & 1) {
-				plane->controlUid = -1;
-				plane->control = s_iftuPlanes[i - 1].control;
-				plane->planeControl = &plane->control->plane[1];
-			} else {
-				opt.size = 0x58;
-				opt.attr = 2;
-				opt.paddr = s_iftuDevices[i].controlPaddr;
-				ret = sceKernelAllocMemBlockForKernel(
-					s_iftuDevices[i].controlName, 0x20100806,
-					0x1000, &opt);
-				/* Sony does not check this allocation or mapping. */
-				sceKernelGetMemBlockBase(ret, &base);
-				plane->controlUid = ret;
-				plane->control = base;
-				plane->planeControl = &plane->control->plane[0];
-			}
-		} else {
-			plane->control = NULL;
-			plane->planeControl = NULL;
-			plane->controlUid = -1;
-		}
-		plane->intrCode = s_iftuDevices[i].intrCode;
-		if (plane->intrCode >= 0) {
-			if (i == IFTU_CONVERTER) {
-				sceKernelRegisterIntrHandler(plane->intrCode,
-					"SceIftu2", 0, Iftu2IntrHandler, plane, 0x50,
-					0xf, NULL);
-				sceKernelEnableIntr(converter->intrCode);
-				break;
-			}
-			sceKernelRegisterIntrHandler(plane->intrCode,
-				s_iftuDevices[i].intrName, 0, IftuIntrHandler, plane,
-				0x50, 0xf, NULL);
-		}
-	}
-	ScePervasiveForDriver_07F2A738();
-	ScePervasiveForDriver_E92E28FF();
-	(void)converter->registers->pathConfig;
-	LowioDsb();
-	converter->registers->pathConfig = 0x108;
-	converter->state = IFTU_STATE_ENABLED;
-	(void)converter->registers->pathConfig;
-	LowioDsb();
-	ScePervasiveForDriver_5AFE0AF0();
-	sceKernelInitializeFastMutex(&s_iftuFastMutex, "SceIftu2", 2, NULL);
-	sceKernelRegisterSysEventHandler("SceIftu", IftuSysEvent, NULL);
-	return 0;
-}
-
-int LowioIftuInit(SceSize arglen, const void *argp)
-{
-	(void)arglen;
-	(void)argp;
-	IftuInit();
-	return 0;
 }

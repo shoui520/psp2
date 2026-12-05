@@ -48,6 +48,135 @@ typedef struct I2cContext {
 _Static_assert(sizeof(I2cContext) == 0x40, "I2cContext layout");
 static I2cContext s_i2c[2];
 
+static int I2cIntrHandler(int intrCode, void *arg)
+{
+	I2cContext *ctx = arg;
+	uint32_t status = ctx->base->interruptStatus;
+
+	(void)intrCode;
+	ctx->base->interruptStatus = status;
+	LowioDmb();
+	ctx->intrPending |= 1;
+	sceKernelSetEventFlag(ctx->event, status);
+	return -1;
+}
+
+static void I2cHardwareTiming(I2cContext *ctx)
+{
+	unsigned speed;
+
+	if ((SceSysrootForDriver_930B1342() & 0xff0000) > 0x7fffff)
+		speed = 4;
+	else
+		speed = 5;
+	ctx->base->speed = speed;
+}
+
+static int I2cSysEvent(int resume, int event, void *args, void *opt)
+{
+	unsigned bus;
+
+	(void)args;
+	(void)opt;
+	switch (resume) {
+	case 0:
+		switch (event) {
+		case 0x402:
+			if (s_i2c[0].busy || s_i2c[1].busy)
+				return (int)0x803f0340;
+			break;
+		case 0x4002:
+			ScePervasiveForDriver_3F3E1AEA(0);
+			ScePervasiveForDriver_3F3E1AEA(1);
+			break;
+		}
+		break;
+	case 1:
+		if (event == 0x10002) {
+			for (bus = 0; bus < 2; bus++) {
+				ScePervasiveForDriver_86BEA9A4(bus);
+				ScePervasiveForDriver_C37CFDFC(bus);
+				SceI2cForDriver_9CF8F3D6(bus);
+				I2cHardwareTiming(&s_i2c[bus]);
+				s_i2c[bus].base->interruptEnable = 0x01000000;
+				sceKernelEnableIntr(s_i2c[bus].intrCode);
+			}
+			sceKernelSetEventFlag(s_i2c[1].event, 0x80000000);
+		}
+		break;
+	}
+	return 0;
+}
+
+/* our name */
+static __attribute__((noinline)) int I2cInit(void)
+{
+	I2cContext *ctx;
+	void *base;
+	unsigned bus;
+	int ret;
+
+	memset(s_i2c, 0, sizeof(s_i2c));
+	for (bus = 0; bus < 2; bus++) {
+		SceKernelAllocMemBlockKernelOpt opt = {
+			.size = sizeof(opt),
+			.attr = SCE_KERNEL_ALLOC_MEMBLOCK_ATTR_HAS_PADDR,
+		};
+
+		if (bus == 0) {
+			opt.paddr = I2C_REG_BASE(0);
+			ret = sceKernelAllocMemBlockForKernel("SceI2c0Reg", 0x20100806,
+				0x1000, &opt);
+		} else {
+			opt.paddr = I2C_REG_BASE(1);
+			ret = sceKernelAllocMemBlockForKernel("SceI2c1Reg", 0x20100806,
+				0x1000, &opt);
+		}
+		if (ret < 0)
+			return ret;
+		s_i2c[bus].uid = ret;
+		sceKernelGetMemBlockBase(ret, &base);
+		s_i2c[bus].base = base;
+	}
+	s_i2c[0].mutex = sceKernelCreateMutex("SceI2c0", 0, 0, NULL);
+	s_i2c[1].mutex = sceKernelCreateMutex("SceI2c1", 0, 0, NULL);
+	s_i2c[0].event = sceKernelCreateEventFlag("SceI2c0", 0, 0, NULL);
+	s_i2c[1].event = sceKernelCreateEventFlag("SceI2c1", 0, 0, NULL);
+	s_i2c[0].intrCode = 0x8e;
+	s_i2c[1].intrCode = 0x8f;
+	sceKernelRegisterIntrHandler(0x8e, "SceI2c0", 0, I2cIntrHandler,
+		&s_i2c[0], 0xa0, 0xf, NULL);
+	sceKernelRegisterIntrHandler(0x8f, "SceI2c1", 0, I2cIntrHandler,
+		&s_i2c[1], 0xa0, 0xf, NULL);
+	sceKernelEnableIntr(0x8e);
+	sceKernelEnableIntr(0x8f);
+	for (bus = 0; bus < 2; bus++) {
+		ctx = &s_i2c[bus];
+		ScePervasiveForDriver_86BEA9A4(bus);
+		ScePervasiveForDriver_C37CFDFC(bus);
+		SceI2cForDriver_9CF8F3D6(bus);
+		ctx->timing[0] = 0x8c;
+		ctx->timing[1] = 0x46;
+		I2cHardwareTiming(ctx);
+		ctx->timing[0] = 0xe8;
+		ctx->timing[1] = 0x77;
+		I2cHardwareTiming(ctx);
+		ctx->base->interruptEnable = 0x01000000;
+	}
+	sceKernelSetEventFlag(s_i2c[1].event, 0x80000000);
+	sceKernelRegisterSysEventHandler("SceI2c", I2cSysEvent, NULL);
+	return 0;
+}
+
+int LowioI2cInit(SceSize arglen, const void *argp)
+{
+	(void)arglen;
+	(void)argp;
+	if (I2cInit() < 0)
+		return 2;
+	return 0;
+}
+
 int SceI2cForDriver_A2C7CE62(unsigned bus, I2cDebugHandlers *handlers)
 {
 	if (bus >= 2)
@@ -96,13 +225,6 @@ int SceI2cForDriver_30CF9469(unsigned bus, uint32_t first, uint32_t second)
 	ctx->base->speed =
 		(SceSysrootForDriver_930B1342() & 0xff0000) < 0x800000 ? 5 : 4;
 	return 0;
-}
-
-int SceI2cForDriver_76D277AB(int enable)
-{
-	if (enable != 0)
-		return sceKernelSetEventFlag(s_i2c[1].event, 0x80000000);
-	return sceKernelClearEventFlag(s_i2c[1].event, 0x7fffffff);
 }
 
 static int I2cWaitReady(I2cContext *ctx)
@@ -352,131 +474,9 @@ int sceI2cMasterTransmitReceive(unsigned bus, unsigned writeAddress,
 	return ret;
 }
 
-static int I2cIntrHandler(int intrCode, void *arg)
+int SceI2cForDriver_76D277AB(int enable)
 {
-	I2cContext *ctx = arg;
-	uint32_t status = ctx->base->interruptStatus;
-
-	(void)intrCode;
-	ctx->base->interruptStatus = status;
-	LowioDmb();
-	ctx->intrPending |= 1;
-	sceKernelSetEventFlag(ctx->event, status);
-	return -1;
-}
-
-static void I2cHardwareTiming(I2cContext *ctx)
-{
-	unsigned speed;
-
-	if ((SceSysrootForDriver_930B1342() & 0xff0000) > 0x7fffff)
-		speed = 4;
-	else
-		speed = 5;
-	ctx->base->speed = speed;
-}
-
-static int I2cSysEvent(int resume, int event, void *args, void *opt)
-{
-	unsigned bus;
-
-	(void)args;
-	(void)opt;
-	switch (resume) {
-	case 0:
-		switch (event) {
-		case 0x402:
-			if (s_i2c[0].busy || s_i2c[1].busy)
-				return (int)0x803f0340;
-			break;
-		case 0x4002:
-			ScePervasiveForDriver_3F3E1AEA(0);
-			ScePervasiveForDriver_3F3E1AEA(1);
-			break;
-		}
-		break;
-	case 1:
-		if (event == 0x10002) {
-			for (bus = 0; bus < 2; bus++) {
-				ScePervasiveForDriver_86BEA9A4(bus);
-				ScePervasiveForDriver_C37CFDFC(bus);
-				SceI2cForDriver_9CF8F3D6(bus);
-				I2cHardwareTiming(&s_i2c[bus]);
-				s_i2c[bus].base->interruptEnable = 0x01000000;
-				sceKernelEnableIntr(s_i2c[bus].intrCode);
-			}
-			sceKernelSetEventFlag(s_i2c[1].event, 0x80000000);
-		}
-		break;
-	}
-	return 0;
-}
-
-/* our name */
-static __attribute__((noinline)) int I2cInit(void)
-{
-	I2cContext *ctx;
-	void *base;
-	unsigned bus;
-	int ret;
-
-	memset(s_i2c, 0, sizeof(s_i2c));
-	for (bus = 0; bus < 2; bus++) {
-		SceKernelAllocMemBlockKernelOpt opt = {
-			.size = sizeof(opt),
-			.attr = SCE_KERNEL_ALLOC_MEMBLOCK_ATTR_HAS_PADDR,
-		};
-
-		if (bus == 0) {
-			opt.paddr = I2C_REG_BASE(0);
-			ret = sceKernelAllocMemBlockForKernel("SceI2c0Reg", 0x20100806,
-				0x1000, &opt);
-		} else {
-			opt.paddr = I2C_REG_BASE(1);
-			ret = sceKernelAllocMemBlockForKernel("SceI2c1Reg", 0x20100806,
-				0x1000, &opt);
-		}
-		if (ret < 0)
-			return ret;
-		s_i2c[bus].uid = ret;
-		sceKernelGetMemBlockBase(ret, &base);
-		s_i2c[bus].base = base;
-	}
-	s_i2c[0].mutex = sceKernelCreateMutex("SceI2c0", 0, 0, NULL);
-	s_i2c[1].mutex = sceKernelCreateMutex("SceI2c1", 0, 0, NULL);
-	s_i2c[0].event = sceKernelCreateEventFlag("SceI2c0", 0, 0, NULL);
-	s_i2c[1].event = sceKernelCreateEventFlag("SceI2c1", 0, 0, NULL);
-	s_i2c[0].intrCode = 0x8e;
-	s_i2c[1].intrCode = 0x8f;
-	sceKernelRegisterIntrHandler(0x8e, "SceI2c0", 0, I2cIntrHandler,
-		&s_i2c[0], 0xa0, 0xf, NULL);
-	sceKernelRegisterIntrHandler(0x8f, "SceI2c1", 0, I2cIntrHandler,
-		&s_i2c[1], 0xa0, 0xf, NULL);
-	sceKernelEnableIntr(0x8e);
-	sceKernelEnableIntr(0x8f);
-	for (bus = 0; bus < 2; bus++) {
-		ctx = &s_i2c[bus];
-		ScePervasiveForDriver_86BEA9A4(bus);
-		ScePervasiveForDriver_C37CFDFC(bus);
-		SceI2cForDriver_9CF8F3D6(bus);
-		ctx->timing[0] = 0x8c;
-		ctx->timing[1] = 0x46;
-		I2cHardwareTiming(ctx);
-		ctx->timing[0] = 0xe8;
-		ctx->timing[1] = 0x77;
-		I2cHardwareTiming(ctx);
-		ctx->base->interruptEnable = 0x01000000;
-	}
-	sceKernelSetEventFlag(s_i2c[1].event, 0x80000000);
-	sceKernelRegisterSysEventHandler("SceI2c", I2cSysEvent, NULL);
-	return 0;
-}
-
-int LowioI2cInit(SceSize arglen, const void *argp)
-{
-	(void)arglen;
-	(void)argp;
-	if (I2cInit() < 0)
-		return 2;
-	return 0;
+	if (enable != 0)
+		return sceKernelSetEventFlag(s_i2c[1].event, 0x80000000);
+	return sceKernelClearEventFlag(s_i2c[1].event, 0x7fffffff);
 }

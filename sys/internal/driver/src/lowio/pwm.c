@@ -46,9 +46,11 @@ static int PwmSysEvent(int resume, int eventId, void *args, void *opt)
 	(void)opt;
 	switch (resume) {
 	case 0:
-		if (eventId == 0x4002) {
+		switch (eventId) {
+		case 0x4002:
 			s_pwm.state[0] = PWM_STATE_STOPPED;
 			s_pwm.state[1] = PWM_STATE_STOPPED;
+			break;
 		}
 		break;
 	case 1:
