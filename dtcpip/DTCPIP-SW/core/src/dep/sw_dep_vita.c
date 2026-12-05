@@ -148,6 +148,12 @@ SceUInt64 swDepGetLocalTimeSec(void)
 	return seconds;
 }
 
+/* the out-of-line forwarding copy of swDepElapsedSec */
+SceInt64 swDepElapsedSecEntry(SceInt64 nowSec, SceInt64 baseSec)
+{
+	return swDepElapsedSec(nowSec, baseSec);
+}
+
 /* read secure RTC time anchored on first call and advanced by local tick delta */
 SceUInt64 swDepGetSecureTimeSec(void)
 {
