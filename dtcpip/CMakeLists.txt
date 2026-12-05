@@ -27,6 +27,7 @@ psp2_module(vs0_app_NPXS10080_eboot KIND user COMPILER snc SOURCES
 	SWKeyManager/KeyManager/libactmgr/libdtcpip_actmgr.c
 	DTCPIP-SW/core/src/common/sw_status.cpp
 	DTCPIP-SW/core/src/common/sw_tiny_copies.c
+	DTCPIP-SW/core/src/common/sw_nocall_copies.c
 	DTCPIP-SW/core/src/common/sw_cert_srm.cpp
 	DTCPIP-SW/core/src/ake/sw_ake_packet.cpp
 	DTCPIP-SW/core/src/ake/sw_ake_transport.cpp
