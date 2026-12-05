@@ -47,6 +47,16 @@ private:
 	SdiBuffer *m_buf;
 };
 
+/* base-object construction thunk for SwPtrList<SdiBufferChunk> */
+struct SwPtrListChunkThunk {
+	SwPtrList<SdiBufferChunk> list;
+	SwPtrListChunkThunk();
+};
+
+SwPtrListChunkThunk::SwPtrListChunkThunk()
+{
+}
+
 /* ---- SdiBuffer ---- */
 
 SdiBuffer::SdiBuffer(void *extMem, uint32_t capacity, const SwString &label)

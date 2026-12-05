@@ -394,6 +394,35 @@ SwNetAddress::~SwNetAddress()
 {
 }
 
+/* base-object construction thunks */
+struct SwListIteratorThunk {
+	SwListIterator iter;
+	explicit SwListIteratorThunk(SwListNode *node);
+};
+
+SwListIteratorThunk::SwListIteratorThunk(SwListNode *node) : iter(node)
+{
+}
+
+struct SwStringBufThunk {
+	SwStringBuf buf;
+	SwStringBufThunk(size_t cap, const char *src, size_t len);
+};
+
+SwStringBufThunk::SwStringBufThunk(size_t cap, const char *src, size_t len)
+	: buf(cap, src, len)
+{
+}
+
+struct SwConditionThunk {
+	SwCondition cond;
+	explicit SwConditionThunk(SceKernelLwMutexWork *mutex);
+};
+
+SwConditionThunk::SwConditionThunk(SceKernelLwMutexWork *mutex) : cond(mutex)
+{
+}
+
 extern "C" SwString *swStringAssignCopy(SwString *dest, const SwString *src)
 {
 	*dest = *src;

@@ -9,6 +9,23 @@
 
 extern "C" int SwMwUriIsSet(const void *uri);
 
+/* base-object construction/destruction thunks */
+struct SwAkeSessionEntryThunk {
+	SwAkeSessionEntry entry;
+	SwAkeSessionEntryThunk();
+};
+
+SwAkeSessionEntryThunk::SwAkeSessionEntryThunk()
+{
+}
+
+extern "C" void swAkeSessionEntryDelete(SwAkeSessionEntry *entry)
+{
+	entry->~SwAkeSessionEntry();
+	::operator delete(entry);
+}
+
+
 int SwAkeSessionEntry::setPeerAddr(const SwNetAddress &addr)
 {
 	if (SwMwUriIsSet(&addr) == 0)

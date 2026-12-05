@@ -6,6 +6,28 @@
 
 #include <string.h>
 
+/* base-object construction thunk for SwAkeStateMask */
+struct SwAkeStateMaskThunk {
+	SwAkeStateMask mask;
+	explicit SwAkeStateMaskThunk(uint64_t value);
+};
+
+SwAkeStateMaskThunk::SwAkeStateMaskThunk(uint64_t value) : mask(value)
+{
+}
+
+/* base-object construction thunk for SwAkeStateTracker */
+struct SwAkeStateTrackerThunk {
+	SwAkeStateTracker tracker;
+	explicit SwAkeStateTrackerThunk(SwAkePhase phase);
+};
+
+SwAkeStateTrackerThunk::SwAkeStateTrackerThunk(SwAkePhase phase)
+	: tracker(phase)
+{
+}
+
+
 /* ---- SwAkeConfig ---- */
 
 SwAkeConfig::SwAkeConfig(uint8_t akeProc, uint8_t exchKeyType, uint8_t versionFlag)
