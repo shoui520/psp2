@@ -72,4 +72,15 @@ int SwMwMoveMessageDone(void *message)
 	return 0;
 }
 
+/* out-of-line forwarding entries SNC emits next to the message helpers */
+extern "C" int SwMwMoveMessageInitEntry(void *message)
+{
+	return SwMwMoveMessageInit(message);
+}
+
+extern "C" int SwMwMoveMessageDoneEntry(void *message)
+{
+	return SwMwMoveMessageDone(message);
+}
+
 } /* extern "C" */

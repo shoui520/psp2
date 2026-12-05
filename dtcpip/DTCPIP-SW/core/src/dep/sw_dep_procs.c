@@ -2524,6 +2524,12 @@ static void swDepAesAddReqClearDst(struct SwDepAesAddReq *add)
 	}
 }
 
+/* the out-of-line forwarding copy of the ADD request clear helper */
+void swDepAesAddReqClearDstEntry(struct SwDepAesAddReq *add)
+{
+	swDepAesAddReqClearDst(add);
+}
+
 static void swDepAesAddReqConsumeTmpDst(struct SwDepAesAddReq *add)
 {
 	unsigned int take = (add->tmpDstLen >= add->dstLen) ? add->dstLen : add->tmpDstLen;
