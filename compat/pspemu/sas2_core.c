@@ -20,11 +20,17 @@ typedef struct Sas2VoiceState {
 			int16_t vagSamples[29];
 		} vag;
 		struct {
+			uint8_t pad[56];
+			int32_t countdown;
+		} noise;
+		struct {
 			uint16_t frameBytes;
 			uint16_t pad;
 			uint8_t *pcmBuf;
 			void *workCtx;
 			int16_t skipSamples;
+			uint8_t padTail[42];
+			uint8_t *readPtr;
 		} at3;
 	} u;
 	uint32_t curAddr;
@@ -33,6 +39,8 @@ typedef struct Sas2VoiceState {
 	int32_t phase;
 } Sas2VoiceState;
 
+_Static_assert(offsetof(Sas2VoiceState, u.noise.countdown) == 0x38, "Sas2VoiceState countdown");
+_Static_assert(offsetof(Sas2VoiceState, u.at3.readPtr) == 0x38, "Sas2VoiceState readPtr");
 _Static_assert(offsetof(Sas2VoiceState, curAddr) == 0x3C, "Sas2VoiceState curAddr");
 _Static_assert(offsetof(Sas2VoiceState, phase) == 0x48, "Sas2VoiceState phase");
 _Static_assert(sizeof(Sas2VoiceState) == 0x4C, "Sas2VoiceState size");
@@ -433,8 +441,7 @@ static int16_t *sas2RenderBlock(int16_t *outBuf, Sas2Context *ctx, int allowPlan
 				Sas2VoiceState *st = voice->state;
 				uint32_t clockBits = st->curAddr;
 				int32_t lfsr = st->phase;
-				int32_t countdown = (int32_t)st->u.vag.vagSamples[27] |
-				                    ((int32_t)st->u.vag.vagSamples[28] << 16);
+				int32_t countdown = st->u.noise.countdown;
 				int32_t *cur = mixBuf;
 
 				for (;;) {
@@ -456,8 +463,7 @@ static int16_t *sas2RenderBlock(int16_t *outBuf, Sas2Context *ctx, int allowPlan
 					if (cur == mixBuf + SAS2_BLOCK_SAMPLES * 4) {
 						st->curAddr = clockBits;
 						st->phase = lfsr;
-						st->u.vag.vagSamples[27] = (int16_t)(countdown & 0xFFFF);
-						st->u.vag.vagSamples[28] = (int16_t)(countdown >> 16);
+						st->u.noise.countdown = countdown;
 						break;
 					}
 				}
@@ -599,8 +605,7 @@ static int16_t *sas2RenderBlock(int16_t *outBuf, Sas2Context *ctx, int allowPlan
 				Sas2VoiceState *st = voice->state;
 				int32_t ph = st->phase;
 				uint8_t *pcmBuf = st->u.at3.pcmBuf;
-				uint8_t *readPtr = (uint8_t *)(uintptr_t)((uint32_t)(uint16_t)st->u.vag.vagSamples[27] |
-				                                          ((uint32_t)(uint16_t)st->u.vag.vagSamples[28] << 16));
+				uint8_t *readPtr = st->u.at3.readPtr;
 				uint32_t *hdr = (uint32_t *)remotefsTranslateUserGuestAddr(voice->startAddr, 1, 256U);
 				uint8_t *nextBufHost = NULL;
 				int32_t *cur = mixBuf;
@@ -629,9 +634,7 @@ static int16_t *sas2RenderBlock(int16_t *outBuf, Sas2Context *ctx, int allowPlan
 						}
 						cur += 4;
 						if (cur == mixBuf + SAS2_BLOCK_SAMPLES * 4) {
-							uint32_t ptrVal = (uint32_t)(uintptr_t)readPtr;
-							voice->state->u.vag.vagSamples[27] = (int16_t)(ptrVal & 0xFFFFU);
-							voice->state->u.vag.vagSamples[28] = (int16_t)(ptrVal >> 16);
+							voice->state->u.at3.readPtr = readPtr;
 							voice->state->phase = ph;
 							at3Ended = -1;
 							break;
@@ -659,9 +662,7 @@ static int16_t *sas2RenderBlock(int16_t *outBuf, Sas2Context *ctx, int allowPlan
 								}
 								cur += 4;
 								if (cur == mixBuf + SAS2_BLOCK_SAMPLES * 4) {
-									uint32_t ptrVal = (uint32_t)(uintptr_t)readPtr;
-									voice->state->u.vag.vagSamples[27] = (int16_t)(ptrVal & 0xFFFFU);
-									voice->state->u.vag.vagSamples[28] = (int16_t)(ptrVal >> 16);
+									voice->state->u.at3.readPtr = readPtr;
 									voice->state->phase = ph;
 									at3Ended = -1;
 									break;
@@ -760,7 +761,7 @@ static int16_t *sas2RenderBlock(int16_t *outBuf, Sas2Context *ctx, int allowPlan
 					st->curAddr = hostStart;
 					st->endAddr = hostStart + 2U * (voice->endOrClock & 0xFFFFU);
 					if (voice->loopMode != 0U)
-						st->loopAddr = hostStart + 2U * (uint32_t)voice->pitch;
+						st->loopAddr = hostStart + 2U * (voice->endOrClock >> 16);
 					else
 						st->loopAddr = 0U;
 				} else if (voice->voiceType == 6U) {
@@ -772,8 +773,7 @@ static int16_t *sas2RenderBlock(int16_t *outBuf, Sas2Context *ctx, int allowPlan
 						void *workHost = NULL;
 						uint8_t *workBytes;
 
-						st->u.vag.vagSamples[27] = (int16_t)(streamHost & 0xFFFFU);
-						st->u.vag.vagSamples[28] = (int16_t)(streamHost >> 16);
+						st->u.at3.readPtr = (uint8_t *)(uintptr_t)streamHost;
 						st->curAddr = streamHost + hdr[43];
 						st->u.at3.frameBytes = (uint16_t)hdr[38];
 						sceJpegWorkGuestToHost(hdr[3], &workHost);

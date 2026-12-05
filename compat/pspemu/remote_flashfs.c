@@ -475,7 +475,7 @@ static int flashfsGetstat(const char *path, SceIoStat *stat)
 		return flashfsFillStat(path, stat);
 
 	if (dev == 2) {
-		if (strncmp(path, "flash2:/act.dat", 15) != 0)
+		if (strncmp(path, "flash2:/act.dat", 16) != 0)
 			return FLASHFS_ERROR_NOENT;
 
 		memset(stat, 0, sizeof(*stat));
@@ -564,7 +564,7 @@ static SceUID flashfsOpen(const char *path, int flags, SceMode mode)
 		return FLASHFS_ERROR_EMFILE;
 	}
 
-	if (dev == 2 && strncmp(path, "flash2:/act.dat", 15) == 0) {
+	if (dev == 2 && strncmp(path, "flash2:/act.dat", 16) == 0) {
 		if (g_flashActDatOpen != 0)
 			return FLASHFS_ERROR_EMFILE;
 

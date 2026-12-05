@@ -144,7 +144,7 @@ int vmpVerifyHeader(void *vmpBuf, uint32_t *outHeaderSize)
 	if (ret < 0)
 		return ret;
 
-	ret = vmpHmacSessionUpdate(&hmacCtx, VMP_IMAGE_TOTAL_SIZE, hdr);
+	ret = vmpHmacSessionUpdate(&hmacCtx, (uint64_t)hdrSize + 0x20000ULL, hdr);
 	if (ret != 0)
 		return ret;
 
@@ -394,13 +394,13 @@ static int __attribute__((noinline, noclone))
 vmpDecryptSeedInPlace(uint8_t *buf, uint32_t unusedArg, uint64_t size,
                       const uint8_t *iv, const uint8_t *key)
 {
-	uint8_t seedCopy[VMP_SEED_SIZE];
+	uint8_t seedCopy[32];
 
 	(void)unusedArg;
 	if (size != VMP_SEED_SIZE)
 		return -1;
 
-	memcpy(seedCopy, buf, sizeof(seedCopy));
+	memcpy(seedCopy, buf, VMP_SEED_SIZE);
 	vmpAesCbcCfbDecrypt(buf, seedCopy, VMP_SEED_SIZE, key, 128U, iv);
 	return 0;
 }
