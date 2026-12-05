@@ -4,6 +4,7 @@
  */
 
 #include <stdint.h>
+#include <string.h>
 
 #define SW_BYTE_CLEAR_COPY(n, offset)					\
 	struct SwByteClearCopy##n {					\
@@ -1463,4 +1464,97 @@ int swByte160GateCopy(void *self)
 	if (view->pointer != 0)
 		return swByte18GateCopy(view->pointer);
 	return result;
+}
+
+/* inline payload store with pointer/length metadata */
+struct SwInlinePayloadView {
+	unsigned int lead0;
+	unsigned int lead1;
+	unsigned int lead2;
+	unsigned int lead3;
+	unsigned int present;
+	unsigned char payload[64];
+	unsigned int payloadPtr;
+	unsigned int payloadLength;
+};
+
+int swStoreInlinePayloadCopy(void *self, const void *source, unsigned int length)
+{
+	struct SwInlinePayloadView *view = (struct SwInlinePayloadView *)self;
+
+	memcpy(view->payload, source, length);
+	view->payloadPtr = (unsigned int)view->payload;
+	view->payloadLength = length;
+	view->present = 1;
+	return 1;
+}
+
+/* +0x4c pointer's +0x2f five-byte field */
+struct SwPtr4CTarget2FView {
+	unsigned char gap[0x2f];
+	unsigned char value[5];
+};
+
+int swPtr4CGet5Copy(void *self, void *out)
+{
+	struct SwPtr4CView *view = (struct SwPtr4CView *)self;
+
+	if (out == 0)
+		return 5;
+	if (view->pointer == 0)
+		return 4;
+	memcpy(out, ((struct SwPtr4CTarget2FView *)view->pointer)->value, 5);
+	return 0;
+}
+
+/* +0x44 pointer split into a word and a 0x28-byte body */
+struct SwPtr44View {
+	unsigned char gap[0x44];
+	unsigned char *pointer;
+};
+
+struct SwPtr44TargetView {
+	unsigned int header;
+	unsigned char body[0x28];
+};
+
+int swPtr44GetPairCopy(void *self, void *out4, void *out40)
+{
+	struct SwPtr44View *view = (struct SwPtr44View *)self;
+
+	if (out4 == 0 || out40 == 0)
+		return 5;
+	if (view->pointer == 0)
+		return 4;
+	memcpy(out4, &((struct SwPtr44TargetView *)view->pointer)->header, 4);
+	memcpy(out40, ((struct SwPtr44TargetView *)view->pointer)->body, 0x28);
+	return 0;
+}
+
+/* flush the remaining bytes of the current 16-byte AES block */
+struct SwAesFlushSlotView {
+	unsigned char gapC[0xc];
+	unsigned char consumed;
+};
+
+struct SwAesFlushView {
+	unsigned char gap5C[0x5c];
+	unsigned char *slot;
+	unsigned char gap60[0x1c];
+	unsigned char *cursor;
+	unsigned int count;
+};
+
+int swAesFlushCopy(void *self)
+{
+	struct SwAesFlushView *view = (struct SwAesFlushView *)self;
+	struct SwAesFlushSlotView *slot =
+		(struct SwAesFlushSlotView *)view->slot;
+	unsigned int amount = 16 - view->count;
+
+	memset(view->cursor, 0, amount);
+	view->cursor += amount;
+	view->count += amount;
+	slot->consumed = (unsigned char)amount;
+	return (int)amount;
 }
