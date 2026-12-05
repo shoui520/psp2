@@ -153,6 +153,11 @@ int SwString::assignCStrCopy(SwString *self, const char *src)
 	return self->initFrom(data, len);
 }
 
+extern "C" size_t swStringLengthCopy(const SwString *self)
+{
+	return self->length();
+}
+
 bool SwString::hasBuf() const
 {
 	return m_buf != NULL;
