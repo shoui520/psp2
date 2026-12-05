@@ -28,6 +28,9 @@
 #include <math/ngp/v4.h>
 #include <math/rect.h>
 #include <plugin.h>
+#ifdef POPUP_LIST_VIEW_USE_PAF_SHOW_HELD
+#include <widget/core/show_held.h>
+#endif
 #include <timer/timer.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/event.h>
@@ -82,6 +85,12 @@ using namespace paf::ui;
 /* Helpers matching PAF inline patterns                                      */
 /* ========================================================================= */
 
+#ifdef POPUP_LIST_VIEW_USE_PAF_SHOW_HELD
+static inline __attribute__((always_inline)) bool IsWidgetShowHeld(Widget *w)
+{
+	return paf::ui::IsShowHeld(w) != 0;
+}
+#else
 static bool IsWidgetShowHeld(Widget *w)
 {
 	if (w->m_show_hold != 0)
@@ -90,6 +99,7 @@ static bool IsWidgetShowHeld(Widget *w)
 		return IsWidgetShowHeld(w->m_parent);
 	return false;
 }
+#endif
 
 static void SetWidgetColorU32(Widget *w, uint32_t rgba, Timer *t, int32_t id, int32_t opt,
 			      float delay, AnimCB cb, void *data)

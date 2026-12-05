@@ -32,6 +32,9 @@ extern "C" void (*__stop__Zinit_array[])(void);
 const char paf::s_empty_name[] = "";
 
 Plugin *g_pocketStationPlugin = NULL;
+static const InitEventFunctionEntry s_initEventHandler[] = {
+	{ IDParam((uint32_t)0), NULL }
+};
 static Plugin::ModuleInterface s_moduleInterface;
 
 class PocketStationPluginApiScope {
@@ -74,8 +77,8 @@ private:
 	CommonDialogPocketStationParam *m_work;
 };
 
-static void pocketStationDialogInit(SceSize argSize, const void *argp);
-static void pocketStationDialogTerm(void);
+static __attribute__((noinline)) void pocketStationDialogInit(SceSize argSize, const void *argp);
+static __attribute__((noinline)) void pocketStationDialogTerm(void);
 static void pocketStationPluginInit(Plugin *plugin);
 static void pocketStationPluginStart(Plugin *plugin);
 static void pocketStationPluginStop(Plugin *plugin);
@@ -126,7 +129,7 @@ static void pocketStationDialogTerm(void)
 	__cxa_finalize(&__dso_handle);
 }
 
-static void WritePocketStationResult(CommonDialogPocketStationParam *work, SceInt32 status)
+static __attribute__((noinline)) void WritePocketStationResult(CommonDialogPocketStationParam *work, SceInt32 status)
 {
 	if (work == NULL)
 		return;
@@ -138,7 +141,7 @@ static void WritePocketStationResult(CommonDialogPocketStationParam *work, SceIn
 			work->result.result = SCE_COMMON_DIALOG_RESULT_ABORTED;
 		else
 			work->result.result = status;
-		PocketStationMenu::CopyResultData(&work->result.selectedAction);
+		PocketStationMenu::CopyResultData(&work->result.screenMode);
 	}
 }
 
@@ -171,13 +174,14 @@ static void OnUpdate(void *userData)
 		common::MainThreadCallList::Unregister(OnUpdate, NULL);
 		SceInt32 closeRet = SceCommonDialogMain_05EFC635(COMMON_DIALOG_TYPE_POCKETSTATION);
 		if (closeRet != SCE_OK)
-			__builtin_trap();
+			*(volatile SceUInt32 *)0 = 0;
 	}
 }
 
 static void pocketStationPluginInit(Plugin *plugin)
 {
 	g_pocketStationPlugin = plugin;
+	plugin->SetInitEventHandler(s_initEventHandler);
 	SceInt32 ret = SCE_OK;
 	PocketStationPluginApiScope scope("Init", ret);
 	(void)ret;
@@ -201,7 +205,6 @@ static void pocketStationPluginExit(Plugin *plugin)
 {
 	(void)plugin;
 	PocketStationMenu::Finalize();
-	g_pocketStationPlugin = NULL;
 }
 
 static void pocketStationPluginSetParam(Plugin::InitParam2 *param)
@@ -224,5 +227,5 @@ static void CbClosePocketstationDialog(SceInt32 result)
 	common::MainThreadCallList::Unregister(OnUpdate, NULL);
 	SceInt32 closeRet = SceCommonDialogMain_05EFC635(COMMON_DIALOG_TYPE_POCKETSTATION);
 	if (work->result.result == 0 && closeRet != SCE_OK)
-		__builtin_trap();
+		*(volatile SceUInt32 *)0 = 0;
 }

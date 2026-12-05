@@ -143,11 +143,11 @@ void FurlStack::Push(ui::Widget *widget)
 	if (m_entries.size() >= 2) {
 		FurlStackEntry &top = m_entries[m_entries.size() - 1];
 		float halfW = GetSceneHalfWidthNeg(top.widget);
-		math::v4 enterPos(halfW + m_enterOffsetX, top.furlPos.extract_y(),
-			m_enterOffsetZ, 0.0f);
+		math::v4 enterPos(halfW + m_layers[0].offsetX, top.furlPos.extract_y(),
+			m_layers[0].offsetZ, 0.0f);
 		math::quaternion enterQuat = math::quaternion::FromEulerAnglesYXZ(
-			math::v3(0.0f, m_enterRotY, 0.0f));
-		AnimateWidget(top.widget, enterPos, enterQuat, m_enterAlpha, 0.0f);
+			math::v3(0.0f, m_layers[0].rotY, 0.0f));
+		AnimateWidget(top.widget, enterPos, enterQuat, m_layers[0].alpha, 0.0f);
 		AnimateWidget(top.widget, top.furlPos, top.initialQuat, top.initialAlpha,
 			m_animDurationMs);
 
@@ -216,6 +216,25 @@ SceSize FurlStack::GetCount() const
 	return m_entries.size();
 }
 
+void FurlStack::SetLayerParam(SceUInt32 layerIdx, float offsetX, float rotY, float alpha)
+{
+	if (layerIdx <= 2) {
+		FurlLayerParam &layer = m_layers[layerIdx];
+		float offsetZ = layer.offsetZ;
+		layer.offsetX = offsetX;
+		layer.rotY = rotY;
+		layer.alpha = alpha;
+		layer.offsetZ = offsetZ;
+	}
+}
+
+void FurlStack::SetAnimDuration(float durationMs)
+{
+	if (durationMs < 0.0f)
+		durationMs = 500.0f;
+	m_animDurationMs = durationMs;
+}
+
 void FurlStack::SetUseOverlay(bool useOverlay)
 {
 	m_useOverlay = useOverlay;
@@ -234,23 +253,23 @@ FurlStack::~FurlStack()
 /* 0x8100C210 */
 FurlStack::FurlStack(bool useOverlay)
 	: m_entries(),
-	  m_enterOffsetX(960.0f),
-	  m_enterOffsetZ(330.0f),
-	  m_enterRotY(-1.57079637f),
-	  m_enterAlpha(0.0f),
-	  m_secondOffsetX(-116.0f),
-	  m_secondOffsetZ(-150.0f),
-	  m_secondRotY(1.57079637f),
-	  m_secondAlpha(0.15f),
-	  m_bgOffsetX(-116.0f),
-	  m_bgOffsetZ(-150.0f),
-	  m_bgRotY(1.85353959f),
-	  m_bgAlpha(0.0f),
 	  m_notifyCb(NULL),
 	  m_notifyUserData(NULL),
 	  m_animDurationMs(500.0f),
 	  m_useOverlay(useOverlay)
 {
+	m_layers[0].offsetX = 960.0f;
+	m_layers[0].offsetZ = 330.0f;
+	m_layers[0].rotY = -1.57079637f;
+	m_layers[0].alpha = 0.0f;
+	m_layers[1].offsetX = -116.0f;
+	m_layers[1].offsetZ = -150.0f;
+	m_layers[1].rotY = 1.57079637f;
+	m_layers[1].alpha = 0.15f;
+	m_layers[2].offsetX = -116.0f;
+	m_layers[2].offsetZ = -150.0f;
+	m_layers[2].rotY = 1.85353959f;
+	m_layers[2].alpha = 0.0f;
 }
 
 /* 0x8100C2B4 */
@@ -294,11 +313,11 @@ void FurlStack::Layout(bool immediate)
 			if (immediate || it->layerState != FURL_STATE_BACKGROUND) {
 				float halfW = GetSceneHalfWidthNeg(it->widget);
 				it->layerState = FURL_STATE_BACKGROUND;
-				math::v4 pos(halfW + m_bgOffsetX, it->furlPos.extract_y(),
-					m_bgOffsetZ, 0.0f);
+				math::v4 pos(halfW + m_layers[2].offsetX, it->furlPos.extract_y(),
+					m_layers[2].offsetZ, 0.0f);
 				math::quaternion quat = math::quaternion::FromEulerAnglesYXZ(
-					math::v3(0.0f, m_bgRotY, 0.0f));
-				AnimateWidget(it->widget, pos, quat, m_bgAlpha, m_animDurationMs);
+					math::v3(0.0f, m_layers[2].rotY, 0.0f));
+				AnimateWidget(it->widget, pos, quat, m_layers[2].alpha, m_animDurationMs);
 				if (m_useOverlay)
 					HoldWidget(it->widget);
 			}
@@ -310,11 +329,11 @@ void FurlStack::Layout(bool immediate)
 		if (immediate || second.layerState != FURL_STATE_SECOND) {
 			float halfW = GetSceneHalfWidthNeg(second.widget);
 			second.layerState = FURL_STATE_SECOND;
-			math::v4 pos(halfW + m_secondOffsetX, second.furlPos.extract_y(),
-				m_secondOffsetZ, 0.0f);
+			math::v4 pos(halfW + m_layers[1].offsetX, second.furlPos.extract_y(),
+				m_layers[1].offsetZ, 0.0f);
 			math::quaternion quat = math::quaternion::FromEulerAnglesYXZ(
-				math::v3(0.0f, m_secondRotY, 0.0f));
-			AnimateWidget(second.widget, pos, quat, m_secondAlpha, m_animDurationMs);
+				math::v3(0.0f, m_layers[1].rotY, 0.0f));
+			AnimateWidget(second.widget, pos, quat, m_layers[1].alpha, m_animDurationMs);
 			if (m_useOverlay)
 				HoldWidget(second.widget);
 		}

@@ -31,6 +31,13 @@ struct FurlStackEntry {
 
 typedef void (*FurlStackNotifyCallback)(class FurlStack *stack, void *userData);
 
+struct FurlLayerParam {
+	float offsetX;
+	float offsetZ;
+	float rotY;
+	float alpha;
+};
+
 /*
  * 3D page-furling widget stack controller (84 bytes, 0x54).
  */
@@ -46,6 +53,8 @@ public:
 	paf::ui::Widget *Pop();
 	void Clear();
 	SceSize GetCount() const;
+	void SetLayerParam(SceUInt32 layerIdx, float offsetX, float rotY, float alpha);
+	void SetAnimDuration(float durationMs);
 	void SetUseOverlay(bool useOverlay);
 
 private:
@@ -57,18 +66,7 @@ private:
 		paf::ui::Event *event, void *userData);
 
 	paf::vector<FurlStackEntry> m_entries;
-	float m_enterOffsetX;
-	float m_enterOffsetZ;
-	float m_enterRotY;
-	float m_enterAlpha;
-	float m_secondOffsetX;
-	float m_secondOffsetZ;
-	float m_secondRotY;
-	float m_secondAlpha;
-	float m_bgOffsetX;
-	float m_bgOffsetZ;
-	float m_bgRotY;
-	float m_bgAlpha;
+	FurlLayerParam m_layers[3];
 	FurlStackNotifyCallback m_notifyCb;
 	void *m_notifyUserData;
 	float m_animDurationMs;
