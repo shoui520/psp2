@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
 
 #define SW_BYTE_CLEAR_COPY(n, offset)					\
 	struct SwByteClearCopy##n {					\
@@ -1689,4 +1690,29 @@ int swPtr44GetTriple8Copy(void *self, void *out8a, void *out8b, void *out10)
 	memcpy(out8b, ((struct SwPtr44Triple8View *)view->pointer)->second, 8);
 	memcpy(out10, ((struct SwPtr44Triple8View *)view->pointer)->third, 10);
 	return 0;
+}
+
+char *swStrStrCopy(const char *haystack, const char *needle)
+{
+	return strstr(haystack, needle);
+}
+
+void *swMallocArg3Copy(int unused1, int unused2, size_t size)
+{
+	(void)unused1;
+	(void)unused2;
+	return malloc(size);
+}
+
+struct SwPtrValueView {
+	void *value;
+};
+
+void *swConditionalNoopCopy(void *self)
+{
+	struct SwPtrValueView *view = (struct SwPtrValueView *)self;
+
+	if (view->value != 0)
+		swNoopVoid0Copy2();
+	return self;
 }

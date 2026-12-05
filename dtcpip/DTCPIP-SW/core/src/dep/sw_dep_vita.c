@@ -827,6 +827,15 @@ int swDepEventWait(struct SwDepEvent *event)
 }
 
 /* wait on event unless work is already pending */
+int swMutexCreateEntryCopy06(int unused1, int unused2,
+			     SceKernelLwMutexWork *mutex)
+{
+	(void)unused1;
+	(void)unused2;
+	swDepMutexCreateRawCopy06(mutex);
+	return 0;
+}
+
 /* counter updated under the local raw mutex copies */
 struct SwCounterMutexView {
 	unsigned char gap[0x348];

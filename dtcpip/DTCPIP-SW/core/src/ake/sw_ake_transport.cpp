@@ -5,6 +5,7 @@
 #include "sw_ake_transport.h"
 
 #include <string.h>
+#include <new>
 
 static int g_swAkeListenBacklog = 5;
 
@@ -416,4 +417,16 @@ void SwAkeSessionList::clearAll()
 extern "C" void SwAkeSessionListClearAllEntry(SwAkeSessionList *list)
 {
 	list->clearAll();
+}
+
+extern "C" int swTimerStopCopy(SwTimer *timer)
+{
+	timer->stop();
+	return 0;
+}
+
+extern "C" void swAkeSessionListDeleteCopy(SwAkeSessionList *list)
+{
+	list->clearAll();
+	::operator delete(list);
 }
