@@ -884,3 +884,140 @@ void *swCursorValueAdvanceCopy2(void *self)
 	cursor->node = ((struct SwListNodeValueView *)cursor->node)->value;
 	return self;
 }
+
+/* additional zero-test copies (54- and 52-byte codegen) */
+#define SW_IS_ZERO_COPY2(n)						\
+	int swIsZeroCopy##n(void *unused, unsigned char value)		\
+	{								\
+		unsigned char local = value;				\
+		unsigned char result = 0;				\
+									\
+		(void)unused;						\
+		if (local == 0)						\
+			result = 1;					\
+		else							\
+			result = 0;					\
+		return result;						\
+	}
+
+SW_IS_ZERO_COPY2(9)
+SW_IS_ZERO_COPY2(10)
+SW_IS_ZERO_COPY2(11)
+SW_IS_ZERO_COPY2(12)
+SW_IS_ZERO_COPY2(13)
+
+/* clear the two flag bytes at +0xdc / +0xdd */
+struct SwBytesDCView {
+	unsigned char gap[0xdc];
+	unsigned char dc;
+	unsigned char dd;
+};
+
+int swClearDcDdCopy(void *self)
+{
+	struct SwBytesDCView *view = (struct SwBytesDCView *)self;
+
+	view->dd = 0;
+	view->dc = 0;
+	return 0;
+}
+
+/* arm the +0x428 word and clear the +0x418 byte */
+struct SwArm428View {
+	unsigned char gap[0x418];
+	unsigned char byte418;
+	unsigned char pad[0x428 - 0x419];
+	unsigned int word428;
+};
+
+int swArm428Copy(void *self)
+{
+	struct SwArm428View *view = (struct SwArm428View *)self;
+
+	view->word428 = 1;
+	view->byte418 = 0;
+	return 0;
+}
+
+/* +0x88 state machine transitions */
+struct SwWord88StateView {
+	unsigned char gap[0x88];
+	unsigned int state;
+};
+
+void swStateToOneCopy(void *self)
+{
+	struct SwWord88StateView *view = (struct SwWord88StateView *)self;
+
+	if (view->state == 1 || view->state == 0x20)
+		view->state = 1;
+}
+
+void swStateTo80Copy(void *self)
+{
+	struct SwWord88StateView *view = (struct SwWord88StateView *)self;
+
+	if (view->state == 1 || view->state == 0x80)
+		view->state = 0x80;
+}
+
+/* compare +0x98 against +0x8c (unsigned) */
+struct SwCompare988CView {
+	unsigned char gap[0x8c];
+	unsigned int limit;
+	unsigned char pad[0x98 - 0x90];
+	unsigned int value;
+};
+
+int swCompare988CCopy(void *self)
+{
+	struct SwCompare988CView *view = (struct SwCompare988CView *)self;
+	int result = 0;
+
+	if (view->value >= view->limit)
+		result = 1;
+	return result;
+}
+
+/* compare a pointed-to word against +0xe0 */
+struct SwWordE0View {
+	unsigned char gap[0xe0];
+	unsigned int value;
+};
+
+int swCompareE0Copy(void *self, unsigned int *other)
+{
+	struct SwWordE0View *view = (struct SwWordE0View *)self;
+	unsigned char result = 0;
+
+	if (*other == view->value)
+		result = 1;
+	return result;
+}
+
+/* test bit 0 of the byte at +0x25 */
+struct SwByte25View {
+	unsigned char gap[0x25];
+	unsigned char value;
+};
+
+int swTestBit25Copy(void *self)
+{
+	struct SwByte25View *view = (struct SwByte25View *)self;
+	unsigned char result = 0;
+
+	if (view->value & 1)
+		result = 1;
+	else
+		result = 0;
+	return result;
+}
+
+/* byte-swap a 16-bit value */
+unsigned short swSwap16Copy(unsigned int value)
+{
+	unsigned short local = (unsigned short)value;
+
+	return (unsigned short)(((local << 8) & 0xff00u) |
+				((local >> 8) & 0xffu));
+}
