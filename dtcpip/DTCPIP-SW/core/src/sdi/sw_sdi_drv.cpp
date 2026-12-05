@@ -34,7 +34,7 @@ int SwTtlProbe::getPeerTtl()
 int SwTtlProbe::close()
 {
 	if (m_handle != 0) {
-		swTtlCloseSource(m_handle);
+		swTtlCloseSource(m_handle, 0);
 		m_handle = 0;
 	}
 	return 0;

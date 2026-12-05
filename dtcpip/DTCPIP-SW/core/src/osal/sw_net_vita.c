@@ -497,8 +497,25 @@ int swTtlGetPeerTtl(int handle, int *outTtl)
 	return 0;
 }
 
-int swTtlCloseSource(int handle)
+int swTtlCloseSource(int handle, int reserved)
 {
 	(void)handle;
+	(void)reserved;
 	return 0;
+}
+
+/* predicate adapter: true when the close reports success */
+struct SwTtlCloseContext {
+	void *owner;
+	int handle;
+};
+
+int swTtlCloseSourceEntry(struct SwTtlCloseContext *context, int reserved)
+{
+	int result = swTtlCloseSource(context->handle, reserved);
+	int closed = 0;
+
+	if (result == 0)
+		closed = 1;
+	return closed;
 }

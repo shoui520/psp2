@@ -52,7 +52,7 @@ int swTtlCloseSink(int handle);
 int swTtlOpenSource(int *outHandle, int sock);
 int swTtlOpenSourceWithCtx(void *unusedCtx, int *outHandle, int sock);
 int swTtlGetPeerTtl(int handle, int *outTtl);
-int swTtlCloseSource(int handle);
+int swTtlCloseSource(int handle, int reserved);
 
 int SwMwThreadTrampoline(SceSize args, void *argument);
 int SwsGetToolMode(void);
