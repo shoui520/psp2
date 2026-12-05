@@ -107,7 +107,7 @@ public:
 private:
 	static int parseGenerations(uint8_t *outGen, const uint8_t *data, size_t len);
 	static int getMaxSrmSize(uint32_t *outSize, uint8_t certType);
-	void clear() {
+	__attribute__((always_inline)) void clear() {
 		delete[] m_raw;
 		m_raw = NULL;
 		m_len = 0;

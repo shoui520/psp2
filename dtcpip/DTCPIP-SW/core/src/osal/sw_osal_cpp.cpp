@@ -1289,6 +1289,11 @@ uint16_t swSwap16(uint16_t val)
 	return (uint16_t)((val << 8) | (val >> 8));
 }
 
+extern "C" unsigned short swSwap16Copy2(unsigned short val)
+{
+	return (unsigned short)(((val << 8) & 0xff00u) | ((val >> 8) & 0xffu));
+}
+
 int swSleepMs(int ms)
 {
 	return sceKernelDelayThread((SceUInt32)(1000 * ms));

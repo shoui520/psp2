@@ -757,6 +757,8 @@ extern "C" int swSerializeHeadersCopy(SwAkePacket *self, unsigned char *out,
 	return err;
 }
 
+extern "C" unsigned short swSwap16Copy2(unsigned short val);
+
 /* swapped 16-bit values from +0x3c/+0x44/+0x4c pointers */
 struct SwPtr3CWordView {
 	unsigned char gap[0x3c];
@@ -825,7 +827,8 @@ extern "C" int swPtr44TargetNibbleCopy(void *self, unsigned short *out,
 		return 4;
 	target = (struct SwPtrTarget28View *)view->pointer;
 	memcpy(out, target->swapped, 2);
-	*out = swSwap16(*out);
+	*out = swSwap16Copy2(*out);
+	target = (struct SwPtrTarget28View *)view->pointer;
 	*nibble = target->nibble & 0xF;
 	return 0;
 }
@@ -840,7 +843,8 @@ extern "C" int swPtr4CTargetNibbleCopy(void *self, unsigned short *out,
 		return 4;
 	target = (struct SwPtrTarget28View *)view->pointer;
 	memcpy(out, target->swapped, 2);
-	*out = swSwap16(*out);
+	*out = swSwap16Copy2(*out);
+	target = (struct SwPtrTarget28View *)view->pointer;
 	*nibble = target->nibble & 0xF;
 	return 0;
 }
