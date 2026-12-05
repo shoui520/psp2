@@ -249,11 +249,11 @@ int sceRtcSetTime64_t(SceDateTime *time, SceUInt64 unixTime)
 	return 0;
 }
 
-int sceRtcSetTime_t(SceDateTime *time, unsigned int time32)
+int sceRtcSetTime_t(SceDateTime *time, unsigned int unixTime)
 {
 	if (time == NULL)
 		return SCE_RTC_ERROR_INVALID_POINTER;
-	rtcTickToDateTime(time, (SceUInt64)time32 * 1000000 + RTC_TICK_UNIX_EPOCH);
+	rtcTickToDateTime(time, (SceUInt64)unixTime * 1000000 + RTC_TICK_UNIX_EPOCH);
 	return 0;
 }
 
@@ -276,23 +276,23 @@ int sceRtcGetTime64_t(const SceDateTime *time, SceUInt64 *unixTime)
 	return 0;
 }
 
-int sceRtcGetTime_t(const SceDateTime *time, unsigned int *time32)
+int sceRtcGetTime_t(const SceDateTime *time, unsigned int *unixTime)
 {
 	SceUInt64 tick;
 	int ret;
 
-	if (time == NULL || time32 == NULL)
+	if (time == NULL || unixTime == NULL)
 		return SCE_RTC_ERROR_INVALID_POINTER;
 	ret = sceRtcCheckValid(time);
 	if (ret < 0)
 		return ret;
 	tick = rtcDateTimeToTick(time);
 	if (tick < RTC_TICK_UNIX_EPOCH) {
-		*time32 = 0;
+		*unixTime = 0;
 		return time->year <= 1969 ? SCE_RTC_ERROR_INVALID_YEAR : SCE_RTC_ERROR_INVALID_VALUE;
 	}
 	if (tick > RTC_TICK_TIME32_MAX) {
-		*time32 = 0x7fffffff;
+		*unixTime = 0x7fffffff;
 		if (time->year > 2038)
 			return SCE_RTC_ERROR_INVALID_YEAR;
 		if (time->month > 1)
@@ -307,7 +307,7 @@ int sceRtcGetTime_t(const SceDateTime *time, unsigned int *time32)
 			return SCE_RTC_ERROR_INVALID_SECOND;
 		return SCE_RTC_ERROR_INVALID_MICROSECOND;
 	}
-	*time32 = __aeabi_uldivmod(tick - RTC_TICK_UNIX_EPOCH, 1000000);
+	*unixTime = __aeabi_uldivmod(tick - RTC_TICK_UNIX_EPOCH, 1000000);
 	return 0;
 }
 
@@ -359,41 +359,51 @@ int sceRtcTickAddMicroseconds(SceRtcTick *res, const SceRtcTick *tick, SceInt64 
 
 int sceRtcTickAddSeconds(SceRtcTick *res, const SceRtcTick *tick, SceInt64 n)
 {
+	SceInt64 delta = n * 1000000;
+
 	if (res == NULL || tick == NULL)
 		return SCE_RTC_ERROR_INVALID_POINTER;
-	res->tick = tick->tick + n * 1000000;
+	res->tick = tick->tick + delta;
 	return 0;
 }
 
 int sceRtcTickAddMinutes(SceRtcTick *res, const SceRtcTick *tick, SceInt64 n)
 {
+	SceInt64 delta = n * 60000000;
+
 	if (res == NULL || tick == NULL)
 		return SCE_RTC_ERROR_INVALID_POINTER;
-	res->tick = tick->tick + n * 60000000;
+	res->tick = tick->tick + delta;
 	return 0;
 }
 
 int sceRtcTickAddHours(SceRtcTick *res, const SceRtcTick *tick, int n)
 {
+	SceInt64 delta = (SceInt64)n * 3600000000LL;
+
 	if (res == NULL || tick == NULL)
 		return SCE_RTC_ERROR_INVALID_POINTER;
-	res->tick = tick->tick + (SceInt64)n * 3600000000LL;
+	res->tick = tick->tick + delta;
 	return 0;
 }
 
 int sceRtcTickAddDays(SceRtcTick *res, const SceRtcTick *tick, int n)
 {
+	SceInt64 delta = (SceInt64)n * 86400000000LL;
+
 	if (res == NULL || tick == NULL)
 		return SCE_RTC_ERROR_INVALID_POINTER;
-	res->tick = tick->tick + (SceInt64)n * 86400000000LL;
+	res->tick = tick->tick + delta;
 	return 0;
 }
 
 int sceRtcTickAddWeeks(SceRtcTick *res, const SceRtcTick *tick, int n)
 {
+	SceInt64 delta = (SceInt64)n * 604800000000LL;
+
 	if (res == NULL || tick == NULL)
 		return SCE_RTC_ERROR_INVALID_POINTER;
-	res->tick = tick->tick + (SceInt64)n * 604800000000LL;
+	res->tick = tick->tick + delta;
 	return 0;
 }
 
