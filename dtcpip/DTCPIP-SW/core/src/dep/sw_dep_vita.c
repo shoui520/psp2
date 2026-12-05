@@ -486,6 +486,280 @@ int swDepMutexUnlock(SceKernelLwMutexWork *mutex)
 	return swDepMutexUnlockRaw(mutex);
 }
 
+
+/* per-TU copies of the dep-layer lightweight-mutex helpers */
+int swDepMutexCreateRawCopy01(SceKernelLwMutexWork *mutex)
+{
+	int status;
+
+	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
+	if (status >= 0)
+		return 0;
+	return status;
+}
+int swDepMutexCreateRawCopy02(SceKernelLwMutexWork *mutex)
+{
+	int status;
+
+	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
+	if (status >= 0)
+		return 0;
+	return status;
+}
+int swDepMutexCreateRawCopy03(SceKernelLwMutexWork *mutex)
+{
+	int status;
+
+	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
+	if (status >= 0)
+		return 0;
+	return status;
+}
+int swDepMutexCreateRawCopy04(SceKernelLwMutexWork *mutex)
+{
+	int status;
+
+	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
+	if (status >= 0)
+		return 0;
+	return status;
+}
+int swDepMutexCreateRawCopy05(SceKernelLwMutexWork *mutex)
+{
+	int status;
+
+	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
+	if (status >= 0)
+		return 0;
+	return status;
+}
+int swDepMutexCreateRawCopy06(SceKernelLwMutexWork *mutex)
+{
+	int status;
+
+	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
+	if (status >= 0)
+		return 0;
+	return status;
+}
+int swDepMutexCreateRawCopy07(SceKernelLwMutexWork *mutex)
+{
+	int status;
+
+	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
+	if (status >= 0)
+		return 0;
+	return status;
+}
+int swDepMutexDeleteRawCopy01(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelDeleteLwMutex(mutex);
+}
+int swDepMutexDeleteRawCopy02(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelDeleteLwMutex(mutex);
+}
+int swDepMutexDeleteRawCopy03(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelDeleteLwMutex(mutex);
+}
+int swDepMutexDeleteRawCopy04(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelDeleteLwMutex(mutex);
+}
+int swDepMutexDeleteRawCopy05(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelDeleteLwMutex(mutex);
+}
+int swDepMutexLockRawCopy01(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy02(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy03(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy04(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy05(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy06(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy07(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy08(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy09(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy10(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy11(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy12(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy13(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy14(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy15(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy16(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexLockRawCopy17(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelLockLwMutex(mutex, 1, NULL);
+}
+int swDepMutexUnlockRawCopy01(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy02(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy03(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy04(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy05(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy06(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy07(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy08(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy09(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy10(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy11(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy12(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy13(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy14(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy15(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy16(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexUnlockRawCopy17(SceKernelLwMutexWork *mutex)
+{
+	return sceKernelUnlockLwMutex(mutex, 1);
+}
+int swDepMutexLockCopy01(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexLockRawCopy06(mutex);
+}
+int swDepMutexLockCopy02(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexLockRawCopy08(mutex);
+}
+int swDepMutexLockCopy03(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexLockRawCopy09(mutex);
+}
+int swDepMutexLockCopy04(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexLockRawCopy11(mutex);
+}
+int swDepMutexLockCopy05(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexLockRawCopy12(mutex);
+}
+int swDepMutexLockCopy06(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexLockRawCopy14(mutex);
+}
+int swDepMutexUnlockCopy01(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexUnlockRawCopy06(mutex);
+}
+int swDepMutexUnlockCopy02(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexUnlockRawCopy08(mutex);
+}
+int swDepMutexUnlockCopy03(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexUnlockRawCopy09(mutex);
+}
+int swDepMutexUnlockCopy04(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexUnlockRawCopy11(mutex);
+}
+int swDepMutexUnlockCopy05(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexUnlockRawCopy12(mutex);
+}
+int swDepMutexUnlockCopy06(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexUnlockRawCopy14(mutex);
+}
+int swDepMutexDeleteCopy01(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexDeleteRawCopy04(mutex);
+}
+
 /* heap wrappers */
 void *swDepMalloc(size_t size)
 {
