@@ -204,8 +204,15 @@ int SceAppUtilExtPsNow_2CF451BE(const SceAppUtilSaveDataDataSlot *slot,
 				       sizeof(slotParam.detail) - 1);
 			sceClibStrncpy(slotParam.iconPath, (const char *)param->iconPath,
 				       sizeof(slotParam.iconPath) - 1);
-			if (sceRtcGetCurrentClockLocalTime(&now) == SCE_OK)
-				slotParam.modifiedTime = now;
+			if (sceRtcGetCurrentClockLocalTime(&now) == SCE_OK) {
+				slotParam.modifiedTime.year = now.year;
+				slotParam.modifiedTime.month = now.month;
+				slotParam.modifiedTime.day = now.day;
+				slotParam.modifiedTime.hour = now.hour;
+				slotParam.modifiedTime.minute = now.minute;
+				slotParam.modifiedTime.second = now.second;
+				slotParam.modifiedTime.microsecond = now.microsecond;
+			}
 			operation.slotParam = &slotParam;
 		} else {
 			operation.slotParam = NULL;
@@ -277,8 +284,15 @@ int SceAppUtilExtPsNow_2BF9A33D(const SceAppUtilSaveDataDataSlot *slot,
 				       sizeof(slotParam.detail) - 1);
 			sceClibStrncpy(slotParam.iconPath, (const char *)param->iconPath,
 				       sizeof(slotParam.iconPath) - 1);
-			if (sceRtcGetCurrentClockLocalTime(&now) == SCE_OK)
-				slotParam.modifiedTime = now;
+			if (sceRtcGetCurrentClockLocalTime(&now) == SCE_OK) {
+				slotParam.modifiedTime.year = now.year;
+				slotParam.modifiedTime.month = now.month;
+				slotParam.modifiedTime.day = now.day;
+				slotParam.modifiedTime.hour = now.hour;
+				slotParam.modifiedTime.minute = now.minute;
+				slotParam.modifiedTime.second = now.second;
+				slotParam.modifiedTime.microsecond = now.microsecond;
+			}
 			operation.slotParam = &slotParam;
 		} else {
 			operation.slotParam = NULL;
