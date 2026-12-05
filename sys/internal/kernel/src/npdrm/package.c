@@ -1896,21 +1896,25 @@ __attribute__((noinline)) int NpDrmPackageDecryptForUser(void *buffer,
 	unsigned int syscall = sceSyscallEnter();
 	SceUInt64 kernelPage;
 	SceUInt64 kernelSize;
-	uint64_t authId = 0;
-	struct NpDrmPackageDecryptArgs args;
+	union {
+		struct NpDrmPackageDecryptArgs args;
+		uint64_t authId;
+	} u;
 	SceUID mapId;
 	int ret;
+
+	u.authId = 0;
 
 	if (!sceSblACMgrIsSystemProgram(0)) {
 		ret = SCE_ERROR_ERRNO_ENOSYS;
 		goto out;
 	}
-	ret = sceSblACMgrGetPaid(0, &authId);
+	ret = sceSblACMgrGetPaid(0, &u.authId);
 	if (ret < 0)
 		goto out;
-	if (authId != UINT64_C(0x2800000000000001)) {
-		if (authId - UINT64_C(0x280000000000002d) >= 2) {
-			if (authId != UINT64_C(0x2800000000000039)) {
+	if (u.authId != UINT64_C(0x2800000000000001)) {
+		if (u.authId - UINT64_C(0x280000000000002d) >= 2) {
+			if (u.authId != UINT64_C(0x2800000000000039)) {
 				ret = SCE_ERROR_ERRNO_EACCES;
 				goto out;
 			}
@@ -1924,17 +1928,18 @@ __attribute__((noinline)) int NpDrmPackageDecryptForUser(void *buffer,
 	if (ret < 0)
 		goto out;
 	mapId = sceKernelUserMap("SceNpDrmPackageDec", 3, buffer, size,
-		(void **)&kernelPage, (SceSize *)&kernelSize, (SceUInt32 *)&authId);
+		(void **)&kernelPage, (SceSize *)&kernelSize,
+		(SceUInt32 *)&u.args.data);
 	if (mapId < 0) {
 		ret = mapId;
 		goto out;
 	}
-	args.data = (unsigned char *)kernelPage + (SceUInt32)authId;
-	args.size = size;
-	args.offset = offset;
-	args.flags = identifier;
-	args.reserved = 0;
-	ret = SceThreadmgrForDriver_E54FD746(0x2000, NpDrmPackageDecryptOnStack, &args);
+	u.args.data = (unsigned char *)kernelPage + (SceUInt32)u.args.data;
+	u.args.size = size;
+	u.args.offset = offset;
+	u.args.flags = identifier;
+	u.args.reserved = 0;
+	ret = SceThreadmgrForDriver_E54FD746(0x2000, NpDrmPackageDecryptOnStack, &u.args);
 	sceKernelUserUnmap(mapId, buffer, size);
 out:
 	sceSyscallLeave(syscall);
