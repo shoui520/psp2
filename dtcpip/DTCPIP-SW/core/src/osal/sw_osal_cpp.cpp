@@ -1291,3 +1291,9 @@ uint32_t swGetTickMs(void)
 	sceRtcGetCurrentTick(&tick);
 	return (uint32_t)(tick.tick / 1000ULL);
 }
+
+/* the out-of-line length accessor SNC emits next to SwStringBuf */
+extern "C" size_t SwStringBufLengthEntry(SwStringBuf *buf)
+{
+	return buf->length();
+}
