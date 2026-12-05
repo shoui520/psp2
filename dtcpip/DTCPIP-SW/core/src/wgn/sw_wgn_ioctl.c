@@ -1225,6 +1225,18 @@ int swRxErrCallback(struct SwWgnInfo *info, unsigned char streamId)
 	return 1;
 }
 
+/* the callback adapter: the first word owns the WGN info at +4 */
+struct SwWgnCallbackContext {
+	void *owner;
+	struct SwWgnInfo *info;
+};
+
+int swRxErrCallbackEntry(struct SwWgnCallbackContext *context,
+	unsigned char streamId)
+{
+	return swRxErrCallback(context->info, streamId);
+}
+
 void *swAllocMem(struct SwWgnInfo *info, size_t size, int unused)
 {
 	void *ptr;
