@@ -401,3 +401,312 @@ SW_BYTE_ARG3_NOOP_COPY(3)
 
 SW_BYTE_ARG4_NOOP_COPY(1)
 SW_BYTE_ARG4_NOOP_COPY(2)
+
+/* address-of-subobject getters */
+#define SW_TAIL_GETTER(n, offset)					\
+	struct SwTail##n {						\
+		unsigned char prefix[offset];				\
+		unsigned char tail[];					\
+	};								\
+									\
+	void *swTail##n##Copy(void *self)				\
+	{								\
+		return ((struct SwTail##n *)self)->tail;		\
+	}
+
+SW_TAIL_GETTER(A0, 0xa0)
+SW_TAIL_GETTER(9C, 0x9c)
+SW_TAIL_GETTER(D8, 0xd8)
+SW_TAIL_GETTER(E2, 0xe2)
+SW_TAIL_GETTER(48, 0x48)
+
+struct SwNodeTail0CView {
+	unsigned char prefix[0xc];
+	unsigned char tail[];
+};
+
+void *swNodeTail0CCopy(void *self)
+{
+	void *node = ((struct SwCursorView *)self)->node;
+
+	return ((struct SwNodeTail0CView *)node)->tail;
+}
+
+/* identity and constant returns */
+void *swIdentityCopy(void *self)
+{
+	return self;
+}
+
+int swReturnOneArgCopy(void *self)
+{
+	(void)self;
+	return 1;
+}
+
+int swByte04ClearCopy(void *self)
+{
+	((struct SwByte04View *)self)->value = 0;
+	return 0;
+}
+
+/* single byte fields */
+struct SwByteB1View {
+	unsigned char gap[0xb1];
+	unsigned char value;
+};
+
+struct SwByte06View {
+	unsigned char gap[6];
+	unsigned char value;
+};
+
+unsigned char swByteGetB1Copy(void *self)
+{
+	return ((struct SwByteB1View *)self)->value;
+}
+
+unsigned char swByteGet05Copy1(void *self)
+{
+	return ((struct SwByte05View *)self)->value;
+}
+
+unsigned char swByteGet05Copy2(void *self)
+{
+	return ((struct SwByte05View *)self)->value;
+}
+
+unsigned char swByteGet06Copy(void *self)
+{
+	return ((struct SwByte06View *)self)->value;
+}
+
+unsigned char swByteGet18Copy1(void *self)
+{
+	return ((struct SwByte18View *)self)->value;
+}
+
+unsigned char swByteGet18Copy2(void *self)
+{
+	return ((struct SwByte18View *)self)->value;
+}
+
+/* single word fields */
+struct SwWord34View {
+	unsigned char gap[0x34];
+	unsigned int value;
+};
+
+struct SwWord60View {
+	unsigned char gap[0x60];
+	unsigned int value;
+};
+
+struct SwWord0CView {
+	unsigned char gap[0xc];
+	unsigned int value;
+};
+
+struct SwWord10View {
+	unsigned char gap[0x10];
+	unsigned int value;
+};
+
+unsigned int swWordGet34Copy(void *self)
+{
+	return ((struct SwWord34View *)self)->value;
+}
+
+unsigned int swWordGet60Copy(void *self)
+{
+	return ((struct SwWord60View *)self)->value;
+}
+
+unsigned int swWordGet0CCopy(void *self)
+{
+	return ((struct SwWord0CView *)self)->value;
+}
+
+unsigned int swWordGet10Copy(void *self)
+{
+	return ((struct SwWord10View *)self)->value;
+}
+
+unsigned int swWordDerefCopy(void *self)
+{
+	return *(unsigned int *)self;
+}
+
+/* +0x30c gates two related word reads */
+struct SwWord30CView {
+	unsigned char gap[0x300];
+	unsigned int primary;
+	unsigned int secondary;
+	unsigned char gap2[0x30c - 0x308];
+	unsigned int state;
+};
+
+int swWord30CCheckCopy(void *self)
+{
+	struct SwWord30CView *view = (struct SwWord30CView *)self;
+
+	if (view->state != 0)
+		return view->primary;
+	return 0;
+}
+
+int swWord30CEq10Copy(void *self)
+{
+	struct SwWord30CView *view = (struct SwWord30CView *)self;
+
+	if (view->state == 0x10)
+		return 0;
+	return view->secondary;
+}
+
+/* +0x1c pointer or 100 */
+struct SwWord1CView2 {
+	unsigned char gap[0x1c];
+	void *value;
+};
+
+int swWord1CTake2Copy(void *self, void **out)
+{
+	struct SwWord1CView2 *view = (struct SwWord1CView2 *)self;
+	int result = 0;
+
+	if (view->value == 0)
+		return 100;
+	*out = view->value;
+	return result;
+}
+
+/* +0x10 gate and +0x11 payload byte */
+int swByteGateCopy(void *self, unsigned char *out)
+{
+	unsigned char *bytes = (unsigned char *)self;
+
+	if (bytes[0x10] != 0)
+		*out = bytes[0x11];
+	else
+		*out = 0;
+	return bytes[0x10];
+}
+
+/* +0x1c store with a negative check */
+struct SwWord1CSetView {
+	unsigned char gap[0x1c];
+	int value;
+};
+
+int swWord1CSetCheckedCopy(void *self, int value)
+{
+	if (value < 0)
+		return 5;
+	((struct SwWord1CSetView *)self)->value = value;
+	return 0;
+}
+
+/* +0x3c / +0x40: emit the first byte of a pointed-to buffer */
+struct SwPtr3CView {
+	unsigned char gap[0x3c];
+	unsigned char *buffer;
+};
+
+struct SwPtr40View {
+	unsigned char gap[0x40];
+	unsigned char *buffer;
+};
+
+int swPtr3CEmitCopy1(void *self, unsigned char *out)
+{
+	struct SwPtr3CView *view = (struct SwPtr3CView *)self;
+
+	if (view->buffer == 0)
+		return 4;
+	*out = view->buffer[0];
+	return 0;
+}
+
+int swPtr3CEmitCopy2(void *self, unsigned char *out)
+{
+	struct SwPtr3CView *view = (struct SwPtr3CView *)self;
+
+	if (view->buffer == 0)
+		return 4;
+	*out = view->buffer[0];
+	return 0;
+}
+
+int swPtr40EmitCopy(void *self, unsigned char *out)
+{
+	struct SwPtr40View *view = (struct SwPtr40View *)self;
+
+	if (view->buffer == 0)
+		return 4;
+	*out = view->buffer[0];
+	return 0;
+}
+
+/* two-word reads with an out-pointer precondition */
+struct SwDual40View {
+	unsigned char gap[0x40];
+	unsigned int first;
+	unsigned int second;
+};
+
+int swDual40GetCopy(void *self, unsigned int *first, unsigned int *second)
+{
+	struct SwDual40View *view = (struct SwDual40View *)self;
+
+	if (first == 0)
+		return 5;
+	if (view->first == 0)
+		return 4;
+	*first = view->first;
+	*second = view->second;
+	return 0;
+}
+
+struct SwDual44View {
+	unsigned char gap[0x44];
+	unsigned int first;
+	unsigned int second;
+};
+
+int swDual44GetCopy(void *self, unsigned int *first, unsigned int *second)
+{
+	struct SwDual44View *view = (struct SwDual44View *)self;
+
+	if (first == 0)
+		return 5;
+	if (view->first == 0)
+		return 4;
+	*first = view->first;
+	*second = view->second;
+	return 0;
+}
+
+struct SwDual3CView {
+	unsigned char gap[0x3c];
+	unsigned int value;
+};
+
+int swDual3CGetCopy(void *self, unsigned int *first, unsigned int *second)
+{
+	struct SwDual3CView *view = (struct SwDual3CView *)self;
+
+	if (first == 0)
+		return 5;
+	*first = view->value;
+	*second = 1;
+	return 0;
+}
+
+/* unsigned delta with an underflow guard */
+unsigned int swUnsignedDeltaCopy(unsigned int a, unsigned int b)
+{
+	if (b > a)
+		return a - b - 1;
+	return a - b;
+}
