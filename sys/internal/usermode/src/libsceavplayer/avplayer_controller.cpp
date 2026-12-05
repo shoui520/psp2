@@ -1,531 +1,48 @@
 #include "avplayer_internal.h"
 
-static void avControllerThreadEntry(void *context)
+int32_t avFlowMgrDispatch(AvController *controller, AvEvent *event, int32_t sender, void *outData)
 {
-	AvStateMachine *sm = (AvStateMachine *)context;
-	if (sm != NULL)
-		sm->controllerThread();
-}
-
-static int32_t avFlowMgrDispatch(AvController *controller, AvEvent *event, int32_t sender, void *outData)
-{
-	if (controller == NULL)
-		return -1;
-	return controller->handleFlowEvent(event, sender, outData);
-}
-
-/* AvStateMachine implementation */
-int32_t AvStateMachine::init(void *player, SceAvPlayerMemAllocator *alloc, int32_t priority, int32_t dbgLevel, AvController *ctrl, AvFlowMgrCallback cb)
-{
-	initBaseClock();
-	stopFlag = 0;
-	previousState = AV_STATE_UNINIT;
-	pendingAckCount = 0;
-	threadId = -1;
-	syncCheckFlag = 0;
-
-	SceKernelLwMutexOptParam opt;
-	sceClibMemset(&opt, 0, sizeof(opt));
-	opt.size = sizeof(opt);
-	if (sceKernelCreateLwMutex(&stateMutex, "StateMachine Critical ", 0, 0, &opt) < 0)
-		return -1;
-	if (sceKernelCreateLwMutex(&eventMutex, "EventHandler Critical ", 0, 0, &opt) < 0) {
-		sceKernelDeleteLwMutex(&stateMutex);
-		return -1;
-	}
-
-	userEventQueue.init();
-	ackEventQueue.init();
-
-	avAtomicStore8(&currentState, AV_STATE_INIT);
-	debugLevel = dbgLevel;
-	memAlloc = alloc;
-	basePriority = (priority != 0) ? priority : 140;
-	controller = ctrl;
-	flowCallback = cb;
-	playerInstance = player;
-	return 0;
-}
-
-int32_t AvStateMachine::start()
-{
-	avAtomicStore32(&stopFlag, 0);
-	SceUID tid = sceKernelCreateThread("avPlayer Controller",
-	                                   (SceKernelThreadEntry)avThreadTrampoline,
-	                                   basePriority + 9,
-	                                   0x4000u,
-	                                   0,
-	                                   0,
-	                                   NULL);
-	if (tid >= 0) {
-		threadId = tid;
-		AvThreadStartArg startArg;
-		startArg.entry = avControllerThreadEntry;
-		startArg.context = this;
-		sceKernelStartThread(tid, sizeof(startArg), &startArg);
-	}
-	return 0;
-}
-
-int32_t AvStateMachine::stop()
-{
-	if (stopFlag == 1)
-		return 0;
-
-	avAtomicStore32(&stopFlag, 1);
-	avLogDebug(debugLevel, "Stop", 68, "AvController stopped");
-	if (sceKernelLockLwMutex(&eventMutex, 1, NULL) < 0) {
-		avLogError(debugLevel, "Stop", 71, "Failed to enter Critical section for Events");
-		return -1;
-	}
-
-	ackEventQueue.clear();
-	userEventQueue.clear();
-
-	if (sceKernelUnlockLwMutex(&eventMutex, 1) < 0) {
-		avLogError(debugLevel, "Stop", 80, "Failed to Exit Critical section for Events");
-		return -2;
-	}
-	resetClock();
-	return 0;
-}
-
-int32_t AvStateMachine::shutdown()
-{
-	avLogDebug(debugLevel, "Shutdown", 92, "Shuting down AvController");
-	stop();
-	ackEventQueue.clear();
-	userEventQueue.clear();
-
-	if (threadId < 0 ||
-	    sceKernelWaitThreadEnd(threadId, NULL, NULL) < 0 ||
-	    sceKernelDeleteThread(threadId) < 0) {
-		avLogError(debugLevel, "Shutdown", 99, "Failed to exit AvController thread ");
-	}
-	threadId = -1;
-
-	avAtomicStore8(&currentState, AV_STATE_UNINIT);
-	sceKernelDeleteLwMutex(&stateMutex);
-	return 0;
-}
-
-int32_t AvStateMachine::isStateTransitionValid(int8_t nextState)
-{
-	int8_t cur = (int8_t)currentState;
-	switch (nextState) {
-	case AV_STATE_PLAY:
-		if (cur == AV_STATE_EOF || cur == AV_STATE_STOP || cur == AV_STATE_EOF_PAUSE || cur == AV_STATE_ERROR) {
-			avLogWarn(debugLevel, "IsStateTransitionValid", 522,
-			          "Cannot change state from %d to SCE_MVPCORE_STATE_PLAY", cur);
-			return 0;
-		}
-		return 1;
-	case AV_STATE_PAUSE:
-		if (cur == AV_STATE_EOF || cur == AV_STATE_STOP || cur == AV_STATE_EOF_PAUSE ||
-		    cur == AV_STATE_TRANSITION || cur == AV_STATE_ERROR) {
-			avLogWarn(debugLevel, "IsStateTransitionValid", 515,
-			          "Cannot change state from %d to SCE_MVPCORE_STATE_PAUSE", cur);
-			return 0;
-		}
-		return 1;
-	case AV_STATE_JUMP:
-		if (cur == AV_STATE_EOF || cur == AV_STATE_STOP || cur == AV_STATE_EOF_PAUSE ||
-		    cur == AV_STATE_TRANSITION || cur == AV_STATE_ERROR) {
-			avLogWarn(debugLevel, "IsStateTransitionValid", 540,
-			          "Cannot change state from %d to SCE_MVPCORE_STATE_JUMP", cur);
-			return 0;
-		}
-		return (cur == AV_STATE_TRICKMODE) ? 0 : 1;
-	case AV_STATE_TRICKMODE:
-		if (cur == AV_STATE_EOF || cur == AV_STATE_STOP || cur == AV_STATE_EOF_PAUSE ||
-		    cur == AV_STATE_TRANSITION || cur == AV_STATE_ERROR) {
-			avLogWarn(debugLevel, "IsStateTransitionValid", 530,
-			          "Cannot change state from %d to SCE_MVPCORE_STATE_TRICKMODE", cur);
-			return 0;
-		}
-		return (cur == AV_STATE_JUMP) ? 0 : 1;
-	case AV_STATE_BUFFERING:
-		if (cur == AV_STATE_EOF || cur == AV_STATE_EOF_PAUSE || cur == AV_STATE_STOP ||
-		    cur == AV_STATE_TRANSITION || cur == AV_STATE_ERROR || cur == AV_STATE_PAUSE) {
-			avLogWarn(debugLevel, "IsStateTransitionValid", 550,
-			          "Cannot change state from %d to SCE_MVPCORE_STATE_BUFFERING", cur);
-			return 0;
-		}
-		return 1;
-	default:
-		return 1;
-	}
-}
-
-int32_t AvStateMachine::setState(int8_t nextState)
-{
-	sceKernelLockLwMutex(&stateMutex, 1, NULL);
-	int32_t valid = isStateTransitionValid(nextState);
-	if (valid == 1) {
-		avAtomicStore8(&previousState, currentState);
-		avAtomicStore8(&currentState, (uint8_t)nextState);
-		avLogDebug(debugLevel, "SetState", 488, "State changed to : %d ", (int8_t)currentState);
-	}
-	sceKernelUnlockLwMutex(&stateMutex, 1);
-	return (valid == 1) ? 0 : -1;
-}
-
-volatile uint8_t *AvStateMachine::getStatePtr()
-{
-	return &currentState;
-}
-
-int8_t AvStateMachine::getPreviousState()
-{
-	return (int8_t)previousState;
-}
-
-int32_t AvStateMachine::postUserEvent(int32_t eventType, int64_t payload)
-{
-	int8_t cur = (int8_t)currentState;
-	if (cur == AV_STATE_STOP || cur == AV_STATE_EOF || cur == AV_STATE_EOF_PAUSE ||
-	    cur == AV_STATE_ERROR || cur == AV_STATE_TRANSITION || cur == AV_STATE_READY) {
-		avLogError(debugLevel, "UserEvent", 116, "Event cannot be handled in this state: %d ", cur);
-		return -1;
-	}
-	if (sceKernelLockLwMutex(&eventMutex, 1, NULL) < 0) {
-		avLogError(debugLevel, "UserEvent", 123, "Failed to enter Critical section for Events");
-		return -2;
-	}
-
-	AvEvent ev;
-	ev.type = eventType;
-	ev.reserved = 0;
-	ev.payload = payload;
-	userEventQueue.pushBack(ev);
-
-	if (sceKernelUnlockLwMutex(&eventMutex, 1) < 0) {
-		avLogError(debugLevel, "UserEvent", 130, "Failed to Exit Critical section for Events");
-		return -3;
-	}
-	avLogDebug(debugLevel, "UserEvent", 133, "New User Event added to Q, Type: %d at state: %d ", eventType, (int8_t)currentState);
-	return 0;
-}
-
-void AvStateMachine::postAckEvent(int32_t sender, int32_t eventType, int64_t timeStamp, int32_t status)
-{
-	AvAckEvent ack;
-	sceClibMemset(&ack, 0, sizeof(ack));
-	ack.sender = sender;
-	ack.eventType = eventType;
-	ack.timeStamp = timeStamp;
-	ack.status = status;
-	ackEventQueue.pushBack(ack);
-}
-
-int32_t AvStateMachine::mapStateCode(int32_t stateCode)
-{
-	if (stateCode >= AV_STATE_READY && stateCode <= AV_STATE_TRANSITION)
-		return stateCode;
-	return 0;
-}
-
-int32_t AvStateMachine::processUserEvent()
-{
-	if (currentState == AV_STATE_JUMP)
-		return -2;
-
-	if (sceKernelLockLwMutex(&eventMutex, 1, NULL) < 0) {
-		avLogError(debugLevel, "ProcessEvent", 146, "Failed to enter Critical section for Events");
-		return -3;
-	}
-
-	int8_t savedState = (int8_t)currentState;
-	if (userEventQueue.count == 0) {
-		if (sceKernelUnlockLwMutex(&eventMutex, 1) < 0) {
-			avLogError(debugLevel, "ProcessEvent", 153, "Failed to ExitCritical section for Events");
-			return -3;
-		}
-		return -1;
-	}
-
-	AvEvent ev = userEventQueue.at(0);
-	uint32_t ackExpected = 0;
-
-	switch (ev.type) {
-	case AV_EVENT_JUMP:
-		if (setState(AV_STATE_JUMP) >= 0) {
-			if (flowCallback(controller, &ev, AV_SENDER_DEMUX, &ackExpected) < 0) {
-				avLogWarn(debugLevel, "ProcessEvent", 169, "Cannot JUMP, revert back state");
-				setState(savedState);
-			}
-			avAtomicStore32(&pendingAckCount, ackExpected);
-		} else {
-			avLogWarn(debugLevel, "ProcessEvent", 164, "Cannot move to Jump State");
-		}
-		break;
-	case AV_EVENT_TRICKMODE:
-		if (flowCallback(controller, &ev, AV_SENDER_DEMUX, &ackExpected) < 0) {
-			avLogWarn(debugLevel, "ProcessEvent", 187, "Cannot JUMP, revert back state");
-			setState(savedState);
-		}
-		avAtomicStore32(&pendingAckCount, ackExpected);
-		break;
-	case AV_EVENT_JUMP_DONE_WARN: {
-		AvEvent warnEv;
-		warnEv.type = AV_EVENT_SEND_WARNING;
-		warnEv.reserved = 0;
-		warnEv.payload = (int64_t)SCE_AVPLAYER_WAR_JUMP_COMPLETE;
-		flowCallback(controller, &warnEv, AV_SENDER_MONITOR, NULL);
-		break;
-	}
-	case AV_EVENT_THUMBNAIL_DONE:
-		avLogDebug(debugLevel, "ProcessEvent", 202, "Thumbnail mode to Previous state (%d) ", (int8_t)previousState);
-		setState((int8_t)previousState);
-		break;
-	case AV_EVENT_CHECK_SOURCE: {
-		int32_t isFirst = (ev.payload != 1) ? 1 : 0;
-		if (flowCallback(controller, &ev, AV_SENDER_DEMUX, &isFirst) < 0) {
-			userEventQueue.at(0).payload = ev.payload + 1;
-			if (ev.payload + 1 < 2) {
-				if (sceKernelUnlockLwMutex(&eventMutex, 1) < 0)
-					avLogError(debugLevel, "ProcessEvent", 226, "Failed to Exit Eventhandler mutex");
-				return 0;
-			}
-			AvEvent warnEv;
-			warnEv.type = AV_EVENT_SEND_WARNING;
-			warnEv.reserved = 0;
-			warnEv.payload = (int64_t)SCE_AVPLAYER_ERR_NOT_SUPPORTED;
-			flowCallback(controller, &warnEv, AV_SENDER_MONITOR, NULL);
-			int8_t cur = (int8_t)currentState;
-			if (cur != AV_STATE_STOP && cur != AV_STATE_EOF && cur != AV_STATE_ERROR)
-				setState(AV_STATE_ERROR);
-		}
-		break;
-	}
-	case AV_EVENT_ERROR:
-		avLogDebug(debugLevel, "ProcessEvent", 194, "Processing Error Event ");
-		if (flowCallback(controller, &ev, AV_SENDER_DEMUX, &ackExpected) < 0) {
-			avLogWarn(debugLevel, "ProcessEvent", 196, "Cannot JUMP, revert back state");
-			setState(savedState);
-		}
-		break;
-	default:
-		break;
-	}
-
-	userEventQueue.eraseAt(0);
-	if (sceKernelUnlockLwMutex(&eventMutex, 1) < 0)
-		avLogError(debugLevel, "ProcessEvent", 240, "Failed to Exit Eventhandler mutex");
-	return 0;
-}
-
-int32_t AvStateMachine::processAckEvent()
-{
-	if (ackEventQueue.count == 0)
-		return -1;
-
-	AvAckEvent ack = ackEventQueue.at(0);
-
-	if (ack.eventType == AV_EVENT_RESET && ack.sender == AV_SENDER_DECODER) {
-		if (ackEventQueue.count < pendingAckCount)
-			return -1;
-
-		uint32_t matched = 0;
-		uint32_t cursor = 0;
-		while (cursor < ackEventQueue.count && matched < pendingAckCount) {
-			AvAckEvent &curAck = ackEventQueue.at(cursor);
-			if (curAck.sender == AV_SENDER_DECODER && curAck.eventType == AV_EVENT_RESET) {
-				ackEventQueue.eraseAt(cursor);
-				matched++;
-				cursor = 0;
-			} else {
-				cursor++;
-			}
-		}
-
-		int8_t prev = (int8_t)previousState;
-		if (prev == AV_STATE_PLAY || prev == AV_STATE_BUFFERING) {
-			setState(AV_STATE_PLAY);
-		} else if (prev == AV_STATE_PAUSE) {
-			setState(AV_STATE_JUMP_PAUSE);
-			previousState = AV_STATE_PAUSE;
-		} else {
-			setState(prev);
-		}
-		syncCheckFlag = 1;
-		return 0;
-	}
-
-	if (ack.eventType == AV_EVENT_JUMP) {
-		if (ack.sender == AV_SENDER_DEMUX) {
-			AvEvent decJump;
-			decJump.type = AV_EVENT_JUMP;
-			decJump.reserved = 0;
-			decJump.payload = ack.timeStamp;
-			updateVideoPts((uint64_t)ack.timeStamp);
-			resumeClock();
-			if (ack.status != 0) {
-				int8_t prev = (int8_t)previousState;
-				if (prev == AV_STATE_PLAY || prev == AV_STATE_BUFFERING)
-					setState(AV_STATE_PLAY);
-				else
-					setState(prev);
-			} else {
-				flowCallback(controller, &decJump, AV_SENDER_DECODER, NULL);
-			}
-		} else if (ack.sender == AV_SENDER_DECODER) {
-			if (ackEventQueue.count < pendingAckCount)
-				return -1;
-
-			uint32_t matched = 0;
-			uint32_t cursor = 0;
-			while (cursor < ackEventQueue.count && matched < pendingAckCount) {
-				AvAckEvent &curAck = ackEventQueue.at(cursor);
-				if (curAck.sender == AV_SENDER_DECODER && curAck.eventType == AV_EVENT_JUMP) {
-					AvEvent notifyEv;
-					notifyEv.type = AV_EVENT_JUMP;
-					notifyEv.reserved = 0;
-					notifyEv.payload = ack.timeStamp;
-					flowCallback(controller, &notifyEv, AV_SENDER_DECODER, (void *)-1);
-					ackEventQueue.eraseAt(cursor);
-					matched++;
-					cursor = 0;
-				} else {
-					cursor++;
-				}
-			}
-
-			int8_t prev = (int8_t)previousState;
-			if (prev == AV_STATE_PLAY || prev == AV_STATE_BUFFERING) {
-				setState(AV_STATE_PLAY);
-			} else if (prev == AV_STATE_PAUSE) {
-				setState(AV_STATE_JUMP_PAUSE);
-				previousState = AV_STATE_PAUSE;
-			} else {
-				setState(prev);
-			}
-			syncCheckFlag = 1;
-			resumeClock();
-			return 0;
-		}
-	} else if (ack.eventType == AV_EVENT_TRICKMODE) {
-		avLogDebug(debugLevel, "ProcessAckEvent", 356, "Received ack event for Trickspeed");
-	}
-
-	ackEventQueue.eraseAt(0);
-	return 0;
-}
-
-int32_t AvStateMachine::monitorBuffering()
-{
-	int8_t cur = (int8_t)currentState;
-	if (cur == AV_STATE_PLAY) {
-		int32_t needsBuffer = 0;
-		AvEvent ev;
-		ev.type = AV_EVENT_CHECK_BUFFERING;
-		ev.reserved = 0;
-		ev.payload = 0;
-		if (flowCallback(controller, &ev, AV_SENDER_MONITOR, &needsBuffer) < 0) {
-			avLogDebug(debugLevel, "MonitorPlayer", 436, " Cannot perform buffering check mode");
-			return -1;
-		}
-		if (needsBuffer == 1) {
-			avLogDebug(debugLevel, "MonitorPlayer", 441, "Entered Buffering mode");
-			ev.type = AV_EVENT_CHANGE_STATE;
-			ev.payload = AV_STATE_BUFFERING;
-			if (flowCallback(controller, &ev, AV_SENDER_MONITOR, NULL) < 0)
-				avLogWarn(debugLevel, "MonitorPlayer", 445, "Failed to process Callback event");
-		}
-	} else if (cur == AV_STATE_BUFFERING) {
-		int32_t stillBuffering = 0;
-		AvEvent ev;
-		ev.type = AV_EVENT_CHECK_BUFFERING;
-		ev.reserved = 0;
-		ev.payload = 50;
-		if (flowCallback(controller, &ev, AV_SENDER_MONITOR, &stillBuffering) < 0) {
-			avLogDebug(debugLevel, "MonitorPlayer", 454, " Cannot perform buffering check mode");
-			return -1;
-		}
-		if (stillBuffering == 0) {
-			avLogDebug(debugLevel, "MonitorPlayer", 458, "Changing from Buffering mode to previous state");
-			int8_t prev = (int8_t)previousState;
-			ev.type = AV_EVENT_CHANGE_STATE;
-			ev.payload = (prev == AV_STATE_JUMP || prev == AV_STATE_TRICKMODE) ? AV_STATE_PLAY : prev;
-			resumeClock();
-			if (flowCallback(controller, &ev, AV_SENDER_MONITOR, NULL) < 0)
-				avLogWarn(debugLevel, "MonitorPlayer", 472, "Failed to process Callback event");
-		}
-	}
-	return 0;
-}
-
-int32_t AvStateMachine::monitorAvSync()
-{
-	int8_t cur = (int8_t)currentState;
-	if (cur != AV_STATE_PLAY && cur != AV_STATE_EOF && cur != AV_STATE_EOF_PAUSE)
-		return -1;
-
-	int64_t videoPtsVal = 0;
-	int64_t audioPtsVal = 0;
-	AvEvent ev;
-	ev.type = AV_EVENT_GET_VIDEO_PTS;
-	ev.reserved = 0;
-	ev.payload = 0;
-	flowCallback(controller, &ev, AV_SENDER_MONITOR, &videoPtsVal);
-
-	ev.type = AV_EVENT_GET_AUDIO_PTS;
-	flowCallback(controller, &ev, AV_SENDER_MONITOR, &audioPtsVal);
-
-	if (videoPtsVal > 0 && audioPtsVal > 0) {
-		updateVideoPts((uint64_t)videoPtsVal);
-		int32_t syncDecision = evaluateVideoSync();
-		if (syncDecision == AV_CLOCK_AUDIO_AHEAD) {
-			ev.type = AV_EVENT_DROP_VIDEO_FRAME;
-			flowCallback(controller, &ev, AV_SENDER_MONITOR, NULL);
-			if (syncCheckFlag == 1)
-				syncCheckFlag = 0;
-		} else if (syncDecision == AV_CLOCK_DROP_LATE && syncCheckFlag == 1) {
-			ev.type = AV_EVENT_DROP_VIDEO_FRAME;
-			flowCallback(controller, &ev, AV_SENDER_MONITOR, NULL);
-		}
-	}
-	return 0;
-}
-
-void AvStateMachine::controllerThread()
-{
-	avLogDebug(debugLevel, "avControllerThread", 369, "Thread started");
-	while (stopFlag == 0) {
-		if (ackEventQueue.count != 0) {
-			processAckEvent();
-		} else if (userEventQueue.count != 0) {
-			processUserEvent();
-		} else {
-			sceKernelDelayThread(5000);
-			monitorAvSync();
-			monitorBuffering();
-		}
-	}
-	avLogDebug(debugLevel, "avControllerThread", 382, "Thread exiting");
-	SceThreadmgrCoredumpTime_sceKernelExitThread(0);
+	(void)controller;
+	(void)event;
+	(void)sender;
+	(void)outData;
+	return -1;
 }
 
 /* AvController implementation */
 AvController::~AvController()
 {
-	if (streamMutex > 0)
-		sceKernelDeleteMutex(streamMutex);
+	sceKernelDeleteMutex(streamMutex);
 	streamMutex = 0;
-	decoderList.destroy();
-	streamDescList.destroy();
-	streamList.destroy();
+	decoderList.destroyMembers();
+	sourceList.destroyMembers();
+	streamDescList.destroyMembers();
+	streamList.destroyMembers();
 }
 
-int32_t AvController::supplyReplacements(SceAvPlayerMemAllocator *alloc, SceAvPlayerEventReplacement *evt, int32_t dbgLevel, uint32_t priority, int32_t numVideoBufs, uint8_t autoStartFlag, const char *defaultLang)
+int32_t AvController::supplyReplacements(SceAvPlayerMemAllocator *alloc, SceAvPlayerEventReplacement *evt, int32_t dbgLevel, uint32_t priority, int32_t numVideoBufs, uint8_t autoStart, const char *defaultLang)
 {
-	if (alloc == NULL || alloc->allocate == NULL || alloc->deallocate == NULL ||
-	    alloc->allocateTexture == NULL || alloc->deallocateTexture == NULL)
+	if (alloc->allocate == NULL)
 		return -1;
+	memAlloc.allocate = alloc->allocate;
+	if (alloc->deallocate == NULL)
+		return -1;
+	memAlloc.deallocate = alloc->deallocate;
+	if (alloc->allocateTexture == NULL)
+		return -1;
+	memAlloc.allocateTexture = alloc->allocateTexture;
+	if (alloc->deallocateTexture == NULL)
+		return -1;
+	memAlloc.deallocateTexture = alloc->deallocateTexture;
+	memAlloc.objectPointer = alloc->objectPointer;
 
-	memAlloc = *alloc;
-	if (evt != NULL)
-		eventCb = *evt;
+	if (evt->eventCallback != NULL) {
+		eventCb.eventCallback = evt->eventCallback;
+		autoStartFlag = autoStart;
+	} else {
+		autoStartFlag = 1;
+	}
+	eventCb.objectPointer = evt->objectPointer;
 	debugLevel = dbgLevel;
 
 	uint32_t clampedPrio = priority;
@@ -545,21 +62,22 @@ int32_t AvController::supplyReplacements(SceAvPlayerMemAllocator *alloc, SceAvPl
 	else if (clampedBufs > 6)
 		clampedBufs = 6;
 	numOutputVideoBuffers = clampedBufs;
-	(void)autoStartFlag;
 
-	if (g_avMp4Preloaded == 0 && sceSysmoduleIsLoaded(SCE_SYSMODULE_MP4) != 0) {
-		if (sceSysmoduleLoadModule(SCE_SYSMODULE_MP4) < 0) {
-			avLogError(debugLevel, "SupplyReplacements", 911, "Loading MP4 sys module failed\n");
-			return -1;
-		}
+	if (g_avMp4Preloaded == 0 && sceSysmoduleIsLoaded(SCE_SYSMODULE_MP4) != 0 &&
+	    sceSysmoduleLoadModule(SCE_SYSMODULE_MP4) < 0) {
+		avLogError(debugLevel, "SupplyReplacements", 911, "Loading MP4 sys module failed\n");
+		return -1;
 	}
 
 	if (defaultLang != NULL)
 		sceClibMemcpy_safe(defaultLanguage, defaultLang, 3);
 
+	stateMachine->init(&streamDescList, alloc, (int32_t)clampedPrio, dbgLevel, this,
+	                   &AvController::handleFlowEvent);
 	avLogDebug(dbgLevel, "SupplyReplacements", 923, " Supplied required Params ");
-	if (stateMachine != NULL && stateMachine->start() < 0) {
+	if (stateMachine->start() < 0) {
 		avLogError(debugLevel, "SupplyReplacements", 927, "failed to start AvController thread");
+		stateMachine->setState(AV_STATE_ERROR);
 		return -1;
 	}
 	return 0;
@@ -567,80 +85,66 @@ int32_t AvController::supplyReplacements(SceAvPlayerMemAllocator *alloc, SceAvPl
 
 int32_t AvController::initFilters()
 {
-	if (streamList.count == 0 && demux != NULL) {
-		uint32_t total = (uint32_t)demux->getStreamCount();
-		for (uint32_t i = 0; i < total; i++) {
+	if (streamList.count == 0) {
+		uint32_t i = 0;
+		while (i < (uint32_t)demux->getStreamCount()) {
 			AvStreamSlot *slot = (AvStreamSlot *)avMspaceAlloc(1, sizeof(AvStreamSlot));
 			if (slot == NULL) {
 				avLogError(debugLevel, "InitFilters", 1074, " Failed to allocate memory");
 				return -1;
 			}
 			sceClibMemset(slot, 0, sizeof(AvStreamSlot));
+			slot->enabled = 0;
+			slot->active = 0;
 			slot->descriptor = streamDescList.at(i);
-			demux->disableStream(i);
+			slot->coreDecoder = NULL;
+			slot->auFifo = NULL;
+			slot->auBufferMem = NULL;
+			slot->outputFifo = NULL;
+			slot->currentFrame = NULL;
+			slot->outputBufferMem = NULL;
+			demux->setStreamFifo(i++, NULL);
 			streamList.pushBack(slot);
 		}
 	}
 	return 0;
 }
 
-int32_t AvController::init(SceAvPlayerInitData *initData, void *playerInstance)
+int32_t AvController::init()
 {
-	if (initData == NULL)
-		return -1;
-
-	streamList.init();
-	streamDescList.init();
-	sourceList.init();
-	decoderList.init();
-
-	demux = NULL;
-	loopFlagPending = 0;
-	clockSynced = 0;
-	loopingEnabled = 0;
-	videoLoopPending = 0;
-	audioLoopPending = 0;
-	loopBothReady = 0;
-	activeAudioStream = -1;
-	streamMutex = sceKernelCreateMutex("AvControllerMutex", 0x2000u, 0, NULL);
-	playbackMode = AV_PLAYMODE_NORMAL;
-	trickSpeed = SCE_AVPLAYER_SPEED_NORMAL;
-	jumpCompletePending = 0;
-	memAlloc = initData->memoryReplacement;
-	eventCb = initData->eventReplacement;
-	fileOps = initData->fileReplacement;
-	audioDecoder = NULL;
-	videoDecoder = NULL;
-	sourceFilter = NULL;
-	sceClibMemset(defaultLanguage, 0, sizeof(defaultLanguage));
-	sourceId = 0;
-	basePriority = (initData->basePriority != 0) ? (int32_t)initData->basePriority : 160;
-	numOutputVideoBuffers = (initData->numOutputVideoFrameBuffers >= 2 && initData->numOutputVideoFrameBuffers <= 6)
-	                        ? initData->numOutputVideoFrameBuffers : 2;
-	debugLevel = initData->debugLevel;
-	highFrameRateFlag = 0;
-	timedTextAuBufSize = 0x10000u;
-	audioAuBufSize = 0x20000u;
-	videoAuBufSize = 0x80000u;
-
-	stateMachine = (AvStateMachine *)avMspaceAlloc(8, sizeof(AvStateMachine));
-	if (stateMachine == NULL ||
-	    stateMachine->init(playerInstance, &memAlloc, basePriority, debugLevel, this, avFlowMgrDispatch) < 0) {
-		return -1;
+	AvStateMachine *sm = (AvStateMachine *)avMspaceAlloc(1, sizeof(AvStateMachine));
+	if (sm != NULL) {
+		sm->audioBaseOffset = -1;
+		sm->videoPts10k = -1;
+		sm->videoSysTime = 0;
+		sm->audioSysTime = 0;
+		sm->audioPts10k = 0;
+		sm->trickStartPts10k = 0;
+		sm->trickStartSysTime = 0;
+		sm->playbackSpeed = 100;
+		sm->clockMode = 0;
+		sm->normalResumeFlag = 0;
+		sm->stopFlag = 1;
+		sm->currentState = 0;
+		sm->previousState = 0;
+		sm->debugLevel = 0;
+		sm->memAlloc = NULL;
+		sm->basePriority = 0;
+		sm->controller = NULL;
+		sm->pendingAckCount = 0;
+		sm->userEventQueue.init();
+		sm->ackEventQueue.init();
+		sm->syncCheckFlag = 0;
+		SceKernelLwMutexOptParam opt;
+		sceClibMemset(&opt, 0, sizeof(opt));
+		opt.size = sizeof(opt);
+		if (sceKernelCreateLwMutex(&sm->eventMutex, "Event Handler Critical ", 0, 0, &opt) < 0)
+			avLogError(sm->debugLevel, "avStateMachine", 78, "Failed to create Critical section");
+		sm->userEventQueue.clear();
+		sm->ackEventQueue.clear();
 	}
-	stateMachine->start();
-
-	demux = (AvCoreDemux *)avMspaceAlloc(8, sizeof(AvCoreDemux));
-	if (demux == NULL)
-		return -1;
-
-	void *vidMem = avMspaceAlloc(1, sizeof(AvAvcDecoder));
-	if (vidMem != NULL)
-		registerVideoDecoder(new (vidMem) AvAvcDecoder());
-	void *audMem = avMspaceAlloc(1, sizeof(AvAacDecoder));
-	if (audMem != NULL)
-		registerAudioDecoder(new (audMem) AvAacDecoder());
-	return 0;
+	stateMachine = sm;
+	return (sm != NULL) ? 0 : -1;
 }
 
 int32_t AvController::setSourceFilter(AvSourceFilter *filter)
@@ -667,7 +171,7 @@ int32_t AvController::setDemuxVideoBufferSize(uint32_t size)
 
 int32_t AvController::addSource(const char *path)
 {
-	if (path == NULL || stateMachine == NULL)
+	if (path == NULL)
 		return -1;
 
 	AvSourceEntry *entry = (AvSourceEntry *)avMspaceAlloc(8, sizeof(AvSourceEntry));
@@ -675,8 +179,8 @@ int32_t AvController::addSource(const char *path)
 		return -1;
 
 	entry->sourceId = sourceId;
-	size_t pathLen = 0;
-	while (path[pathLen] != '\0' && pathLen < 512)
+	int32_t pathLen = 0;
+	while (path[pathLen] != '\0')
 		pathLen++;
 	if (pathLen > 512)
 		pathLen = 512;
@@ -686,21 +190,39 @@ int32_t AvController::addSource(const char *path)
 
 	if (sourceId == 0) {
 		const char *firstPath = sourceList.at(0)->path;
-		if (demux == NULL) {
-			demux = (AvCoreDemux *)avMspaceAlloc(1, sizeof(AvCoreDemux));
-			if (demux == NULL) {
-				avLogError(debugLevel, "AddSource", 570, " Add Source Failed ");
-				return -1;
-			}
+		AvCoreDemux *d = (AvCoreDemux *)avMspaceAlloc(1, sizeof(AvCoreDemux));
+		if (d != NULL) {
+			d->stopFlag = 0;
+			d->isRunning = 0;
+			d->streamCount = 0;
+			d->sourceFilter = NULL;
+			d->loopEnabled = 0;
+			d->pausedForSeek = 0;
+			d->discardTargetPts = -1;
+			d->playbackMode = AV_PLAYMODE_NORMAL;
+			d->eventQueue.init();
+			d->trackList.init();
+			d->stateMachine = NULL;
+			d->eventCb = NULL;
+			d->playerInstance = (void *)-1;
+			d->debugLevel = 2;
+			d->demuxStatus = 0;
+			d->basePriority = 0;
+			d->trackLoopFlagList.init();
+			d->sourcePathList.init();
+			d->eventQueue.clear();
 		}
-
-		if (demux->init(sourceFilter, stateMachine, &eventCb, firstPath, (void *)(uintptr_t)sourceId, basePriority, debugLevel) < 0) {
+		demux = d;
+		if (demux->init(sourceFilter, stateMachine, &eventCb, firstPath,
+		                (void *)(uintptr_t)sourceId, basePriority, debugLevel) < 0) {
 			avLogError(debugLevel, "AddSource", 570, " Add Source Failed ");
 			return -1;
 		}
-		return 0;
+		activeSourceId = sourceId;
 	}
-	return 0;
+	int32_t ret = activeSourceId;
+	sourceId++;
+	return ret;
 }
 
 int32_t AvController::getStreamCount()
@@ -712,8 +234,7 @@ int32_t AvController::getStreamCount()
 	if (streamDescList.count == 0) {
 		for (int32_t i = 0; i < count; i++) {
 			AvStreamDescriptor *desc = (AvStreamDescriptor *)avMspaceAlloc(1, sizeof(AvStreamDescriptor));
-			if (desc == NULL || demux->sourceFilter == NULL ||
-			    demux->sourceFilter->getStreamInfo((uint32_t)i, desc) < 0) {
+			if (sourceFilter->getStreamInfo((uint32_t)i, desc) < 0) {
 				for (uint32_t j = 0; j < streamDescList.count; j++)
 					avMspaceFree(streamDescList.at(j));
 				streamDescList.clear();
@@ -747,7 +268,7 @@ int32_t AvController::getStreamInfo(uint32_t streamIndex, SceAvPlayerStreamInfo 
 		outInfo->details.video.languageCode[1] = streamDescList.at(streamIndex)->languageCode[1];
 		outInfo->details.video.languageCode[2] = streamDescList.at(streamIndex)->languageCode[2];
 		outInfo->details.video.languageCode[3] = streamDescList.at(streamIndex)->languageCode[3];
-		outInfo->details.video.aspectRatio = (float)((double)streamDescList.at(streamIndex)->aspectRatioScaled / 1000000.0);
+		outInfo->details.video.aspectRatio = (float)streamDescList.at(streamIndex)->aspectRatioScaled / 1000000.0f;
 		if (streamDescList.at(streamIndex)->frameRateNum >= 100)
 			highFrameRateFlag = 1;
 	} else if (streamDescList.at(streamIndex)->streamType == SCE_AVPLAYER_AUDIO) {
@@ -836,7 +357,7 @@ void *AvController::avGraphicsMemAlign(uint32_t alignment, SceSize size)
 
 void AvController::avMemFree(void *ptr)
 {
-	if (ptr != NULL && memAlloc.deallocate != NULL)
+	if (ptr != NULL)
 		memAlloc.deallocate(memAlloc.objectPointer, ptr);
 }
 
@@ -854,6 +375,18 @@ int32_t AvController::enableFrameOutput(AvStreamSlot *slot)
 	if (fifo != NULL) {
 		fifo->readyQueue.init();
 		fifo->freeQueue.init();
+		fifo->poolBase = NULL;
+		fifo->slotCount = 0;
+		fifo->slotCountPad = 0;
+		fifo->writeIndex = 0;
+		fifo->inUseCount = 0;
+		fifo->slotSize = 0;
+		fifo->isActive = 0;
+		fifo->maxHoldCount = 0;
+		fifo->abortFlag = 0;
+		fifo->isFull = 0;
+		fifo->slotUsedFlags = NULL;
+		fifo->debugLevel = 0;
 	}
 	slot->outputFifo = fifo;
 
@@ -941,6 +474,11 @@ int32_t AvController::enableAuInput(AvStreamSlot *slot, uint32_t trackOffset)
 		return -1;
 	}
 	fifo->queue.init();
+	fifo->isActive = 0;
+	fifo->activePad = 0;
+	fifo->mspace = NULL;
+	fifo->abortFlag = 0;
+	fifo->isFull = 0;
 	fifo->debugLevel = debugLevel;
 	slot->auFifo = fifo;
 
@@ -964,8 +502,12 @@ int32_t AvController::enableDecoder(AvStreamSlot *slot, uint32_t trackOffset)
 		sceClibMemset(core, 0, sizeof(AvCoreDecoder));
 		core->discardUntilPts = 0xFFFFFFFFFFFFFFFFULL;
 		core->playbackMode = AV_PLAYMODE_NORMAL;
-		core->lockMutex = sceKernelCreateMutex("CoreDecoder", 0x2000u, 0, NULL);
+		core->debugLevel = 2;
 		core->eventQueue.init();
+		core->lockMutex = sceKernelCreateMutex("CoreDecoder", 0x2000u, 0, NULL);
+		if (core->lockMutex < 0)
+			core->lockMutex = 0;
+		core->eventQueue.clear();
 	}
 	slot->coreDecoder = core;
 
@@ -983,14 +525,16 @@ int32_t AvController::enableDecoder(AvStreamSlot *slot, uint32_t trackOffset)
 		return -1;
 	}
 
+	int32_t initRet = 0;
 	if (slot->outputFifo != NULL && core != NULL) {
 		core->setInputAndDecoder(slot->auFifo, dec, slot->outputFifo, stateMachine);
-		if (core->initDecoder(slot->descriptor, &memAlloc, debugLevel) < 0) {
+		initRet = core->initDecoder(slot->descriptor, &memAlloc, debugLevel);
+		if (initRet < 0) {
 			avLogError(debugLevel, "EnableDecoder", 1266, " Cannot supply details to decoder filter ");
 			return -1;
 		}
 	}
-	return 0;
+	return initRet;
 }
 
 int32_t AvController::enableStream(uint32_t streamIndex)
@@ -1128,7 +672,7 @@ int32_t AvController::changeFlowState(int8_t nextState)
 
 	int32_t ret = stateMachine->setState(nextState);
 	if (ret == 0 && eventCb.eventCallback != NULL)
-		eventCb.eventCallback(eventCb.objectPointer, publicEvent, sourceId, NULL);
+		eventCb.eventCallback(eventCb.objectPointer, publicEvent, activeSourceId, NULL);
 	return ret;
 }
 
@@ -1416,7 +960,7 @@ int32_t AvController::fetchFrame(int32_t streamType, uint32_t streamIndex, SceAv
 			outFrame->timeStamp = streamList.at(streamIndex)->currentFrame->pts / 90u;
 			outFrame->details.video.width = streamList.at(streamIndex)->currentFrame->width;
 			outFrame->details.video.height = streamList.at(streamIndex)->currentFrame->heightOrSize;
-			outFrame->details.video.aspectRatio = (float)((double)streamDescList.at(streamIndex)->aspectRatioScaled / 1000000.0);
+			outFrame->details.video.aspectRatio = (float)streamDescList.at(streamIndex)->aspectRatioScaled / 1000000.0f;
 			outFrame->details.video.languageCode[0] = streamDescList.at(streamIndex)->languageCode[0];
 			outFrame->details.video.languageCode[1] = streamDescList.at(streamIndex)->languageCode[1];
 			outFrame->details.video.languageCode[2] = streamDescList.at(streamIndex)->languageCode[2];
@@ -1467,7 +1011,7 @@ int32_t AvController::syncLoopAudio(uint32_t streamIndex, SceAvPlayerFrameInfo *
 		avAtomicStore32(&videoLoopPending, 0);
 		int32_t warnCode = SCE_AVPLAYER_WAR_LOOPING_BACK;
 		if (eventCb.eventCallback != NULL)
-			eventCb.eventCallback(eventCb.objectPointer, SCE_AVPLAYER_WARNING_ID, sourceId, &warnCode);
+			eventCb.eventCallback(eventCb.objectPointer, SCE_AVPLAYER_WARNING_ID, activeSourceId, &warnCode);
 		sceKernelUnlockMutex(streamMutex, 1);
 		return fetchFrame(SCE_AVPLAYER_AUDIO, streamIndex, outFrame);
 	}
@@ -1621,7 +1165,7 @@ int32_t AvController::syncLoopVideo(uint32_t streamIndex, SceAvPlayerFrameInfo *
 		avAtomicStore32(&videoLoopPending, 0);
 		int32_t warnCode = SCE_AVPLAYER_WAR_LOOPING_BACK;
 		if (eventCb.eventCallback != NULL)
-			eventCb.eventCallback(eventCb.objectPointer, SCE_AVPLAYER_WARNING_ID, sourceId, &warnCode);
+			eventCb.eventCallback(eventCb.objectPointer, SCE_AVPLAYER_WARNING_ID, activeSourceId, &warnCode);
 		sceKernelUnlockMutex(streamMutex, 1);
 		return fetchFrame(SCE_AVPLAYER_VIDEO, streamIndex, outFrame);
 	}
@@ -1669,7 +1213,7 @@ bool AvController::getVideoData(SceAvPlayerFrameInfo *outFrame)
 		if (streamList.at(vid)->currentFrame != NULL && streamList.at(vid)->currentFrame->resetFlag == 1) {
 			int32_t warnCode = SCE_AVPLAYER_WAR_LOOPING_BACK;
 			if (eventCb.eventCallback != NULL)
-				eventCb.eventCallback(eventCb.objectPointer, SCE_AVPLAYER_WARNING_ID, sourceId, &warnCode);
+				eventCb.eventCallback(eventCb.objectPointer, SCE_AVPLAYER_WARNING_ID, activeSourceId, &warnCode);
 		}
 	}
 
@@ -1717,7 +1261,7 @@ bool AvController::getVideoData(SceAvPlayerFrameInfo *outFrame)
 		outFrame->timeStamp = streamList.at(vid)->currentFrame->pts / 90u;
 		outFrame->details.video.width = streamList.at(vid)->currentFrame->width;
 		outFrame->details.video.height = streamList.at(vid)->currentFrame->heightOrSize;
-		outFrame->details.video.aspectRatio = (float)((double)streamDescList.at(vid)->aspectRatioScaled / 1000000.0);
+		outFrame->details.video.aspectRatio = (float)streamDescList.at(vid)->aspectRatioScaled / 1000000.0f;
 		outFrame->details.video.languageCode[0] = streamDescList.at(vid)->languageCode[0];
 		outFrame->details.video.languageCode[1] = streamDescList.at(vid)->languageCode[1];
 		outFrame->details.video.languageCode[2] = streamDescList.at(vid)->languageCode[2];
@@ -2102,15 +1646,15 @@ int32_t AvController::jumpTimeOffset(int64_t offsetMs)
 	return ret;
 }
 
-int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outData)
+int32_t AvController::handleFlowEvent(AvController *self, AvEvent *event, int32_t sender, void *outData)
 {
-	if (event == NULL)
+	if (self == NULL || event == NULL)
 		return -1;
 
 	int32_t videoIdx = -1;
-	for (uint32_t i = 0; i < streamList.count; i++) {
-		if (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO &&
-		    streamList.at(i)->enabled == 1) {
+	for (uint32_t i = 0; i < self->streamList.count; i++) {
+		if (self->streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO &&
+		    self->streamList.at(i)->enabled == 1) {
 			videoIdx = (int32_t)i;
 		}
 	}
@@ -2118,10 +1662,10 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 	if ((event->type == AV_EVENT_TRICKMODE || event->type == AV_EVENT_JUMP) &&
 	    sender == AV_SENDER_DEMUX && outData != NULL) {
 		int32_t activeDecoders = 0;
-		for (uint32_t i = 0; i < streamList.count; i++) {
-			if ((streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO ||
-			     streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO) &&
-			    streamList.at(i)->enabled == 1) {
+		for (uint32_t i = 0; i < self->streamList.count; i++) {
+			if ((self->streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO ||
+			     self->streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO) &&
+			    self->streamList.at(i)->enabled == 1) {
 				activeDecoders++;
 			}
 		}
@@ -2130,74 +1674,87 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 
 	switch (event->type) {
 	case AV_EVENT_ERROR:
-		return changeFlowState(AV_STATE_ERROR);
+		return self->changeFlowState(AV_STATE_ERROR);
 	case AV_EVENT_JUMP:
 		if (sender == AV_SENDER_DEMUX) {
-			int32_t ret = demux->jump(event->payload);
-			avLogDebug(debugLevel, "CbFlowMgr", 126, "Sent Jump event to Demux");
+			int32_t ret = self->demux->jump(event->payload);
+			avLogDebug(self->debugLevel, "CbFlowMgr", 126, "Sent Jump event to Demux");
 			return ret;
 		}
 		if (sender == AV_SENDER_DECODER) {
 			if (outData != NULL) {
-				jumpCompletePending = 1;
+				self->jumpCompletePending = 1;
 				return 0;
 			}
 			int32_t hasAudioDecoder = 0;
-			for (uint32_t i = 0; i < streamList.count; i++) {
-				if (streamList.at(i)->active != 1)
+			for (uint32_t i = 0; i < self->streamList.count; i++) {
+				if (self->streamList.at(i)->active != 1)
 					continue;
-				if (streamList.at(i)->coreDecoder != NULL &&
-				    (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO ||
-				     streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO)) {
-					if (streamList.at(i)->coreDecoder->jump(event->payload) == -1)
+				if (self->streamList.at(i)->coreDecoder != NULL &&
+				    (self->streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO ||
+				     self->streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO)) {
+					if (self->streamList.at(i)->coreDecoder->jump(event->payload) == -1)
 						break;
-					if (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO)
+					if (self->streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO)
 						hasAudioDecoder = 1;
-				} else if (streamList.at(i)->auFifo != NULL) {
-					streamList.at(i)->auFifo->flush(::operator delete);
+				} else if (self->streamList.at(i)->auFifo != NULL) {
+					self->streamList.at(i)->auFifo->flush(::operator delete);
 				}
 			}
 			if (hasAudioDecoder == 0) {
-				for (uint32_t i = 0; i < streamList.count; i++) {
-					if (streamList.at(i)->active == 1 && streamList.at(i)->currentFrame != NULL)
-						streamList.at(i)->currentFrame->pts = (uint64_t)event->payload;
+				for (uint32_t i = 0; i < self->streamList.count; i++) {
+					if (self->streamList.at(i)->active == 1 && self->streamList.at(i)->currentFrame != NULL)
+						self->streamList.at(i)->currentFrame->pts = (uint64_t)event->payload;
 				}
 			}
 		}
 		return 0;
 	case AV_EVENT_TRICKMODE:
 		if (sender == AV_SENDER_DEMUX) {
-			if (demux->setPlaybackMode((int32_t)event->payload) < 0)
-				avLogWarn(debugLevel, "CbFlowMgr", 118, "Playback mode failure");
-			avLogDebug(debugLevel, "CbFlowMgr", 119, "Sent Trick event to Demux with %d ", (int32_t)event->payload);
+			if (self->demux->setPlaybackMode((int32_t)event->payload) < 0)
+				avLogWarn(self->debugLevel, "CbFlowMgr", 118, "Playback mode failure");
+			avLogDebug(self->debugLevel, "CbFlowMgr", 119, "Sent Trick event to Demux with %d ", (int32_t)event->payload);
 		}
 		return 0;
 	case AV_EVENT_GET_VIDEO_PTS:
-		if (outData != NULL)
-			*(int64_t *)outData = -1LL;
-		if (videoLoopPending != 1 && videoIdx >= 0 && outData != NULL) {
-			uint32_t vid = (uint32_t)videoIdx;
-			if (streamList.at(vid)->outputFifo != NULL &&
-			    streamList.at(vid)->outputFifo->getReadyCount() > 0) {
-				AvDecodedFrame *peeked = streamList.at(vid)->outputFifo->peekOrPopReady(0);
-				if (peeked != NULL && peeked->resetFlag == 0 && peeked->pts != 0)
-					*(int64_t *)outData = (int64_t)peeked->pts;
+		if (self->videoLoopPending == 1) {
+			if (outData != NULL)
+				*(int64_t *)outData = -1LL;
+		} else {
+			for (uint32_t i = 0; i < self->streamList.count; i++) {
+				if (self->streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO &&
+				    self->streamList.at(i)->enabled == 1) {
+					if (outData != NULL)
+						*(int64_t *)outData = -1LL;
+					if (self->streamList.at(i)->outputFifo->getReadyCount() > 0) {
+						AvDecodedFrame *peeked = self->streamList.at(i)->outputFifo->peekOrPopReady(0);
+						if (peeked != NULL && peeked->resetFlag == 0 && peeked->pts != 0)
+							*(int64_t *)outData = (int64_t)peeked->pts;
+					}
+					break;
+				}
 			}
 		}
 		return 0;
 	case AV_EVENT_GET_AUDIO_PTS:
-		if (outData != NULL)
-			*(int64_t *)outData = -1LL;
-		if (audioLoopPending != 1 && outData != NULL) {
-			for (uint32_t i = 0; i < streamList.count; i++) {
-				if (streamList.at(i)->active == 1 &&
-				    streamList.at(i)->enabled == 1 &&
-				    streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO) {
-					if (streamList.at(i)->outputFifo != NULL &&
-					    streamList.at(i)->outputFifo->getReadyCount() > 0) {
-						AvDecodedFrame *peeked = streamList.at(i)->outputFifo->peekOrPopReady(0);
-						if (peeked != NULL)
-							*(int64_t *)outData = (int64_t)peeked->pts;
+		if (self->audioLoopPending == 1) {
+			if (outData != NULL)
+				*(int64_t *)outData = -1LL;
+		} else {
+			for (uint32_t i = 0; i < self->streamList.count; i++) {
+				if (self->streamList.at(i)->active == 1 &&
+				    self->streamList.at(i)->enabled == 1 &&
+				    self->streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO) {
+					if (outData != NULL) {
+						if (self->streamList.at(i)->outputFifo->getReadyCount() > 0) {
+							AvDecodedFrame *peeked = self->streamList.at(i)->outputFifo->peekOrPopReady(0);
+							if (peeked != NULL)
+								*(int64_t *)outData = (int64_t)peeked->pts;
+							else
+								*(int64_t *)outData = -1LL;
+						} else {
+							*(int64_t *)outData = -1LL;
+						}
 					}
 					break;
 				}
@@ -2207,15 +1764,15 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 	case AV_EVENT_DROP_VIDEO_FRAME:
 		if (videoIdx >= 0) {
 			uint32_t vid = (uint32_t)videoIdx;
-			if (streamList.at(vid)->active == 1 &&
-			    streamList.at(vid)->enabled == 1 &&
-			    streamList.at(vid)->outputFifo != NULL &&
-			    streamList.at(vid)->outputFifo->getReadyCount() > 0) {
-				AvDecodedFrame *peeked = streamList.at(vid)->outputFifo->peekOrPopReady(0);
+			if (self->streamList.at(vid)->active == 1 &&
+			    self->streamList.at(vid)->descriptor->streamType == SCE_AVPLAYER_VIDEO &&
+			    self->streamList.at(vid)->enabled == 1 &&
+			    self->streamList.at(vid)->outputFifo->getReadyCount() > 0) {
+				AvDecodedFrame *peeked = self->streamList.at(vid)->outputFifo->peekOrPopReady(0);
 				if (peeked != NULL && peeked->resetFlag == 0) {
-					AvDecodedFrame *dropped = streamList.at(vid)->outputFifo->popReady();
+					AvDecodedFrame *dropped = self->streamList.at(vid)->outputFifo->popReady();
 					if (dropped != NULL) {
-						stateMachine->updateVideoPts(dropped->pts);
+						self->stateMachine->updateVideoPts(dropped->pts);
 						avMspaceFree(dropped);
 					}
 				}
@@ -2226,26 +1783,22 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 		if (outData == NULL)
 			return -1;
 		*(int32_t *)outData = 0;
-		if (demux->demuxStatus == 5 || playbackMode != AV_PLAYMODE_NORMAL ||
-		    videoLoopPending == 1 || audioLoopPending == 1 || loopBothReady == 1) {
+		if (self->demux->demuxStatus == 5 || self->playbackMode != AV_PLAYMODE_NORMAL ||
+		    self->videoLoopPending == 1 || self->audioLoopPending == 1 || self->loopBothReady == 1) {
 			return 0;
 		}
 		int32_t starvedCount = 0;
-		for (uint32_t i = 0; i < streamList.count; i++) {
-			if (streamList.at(i)->active == 1 &&
-			    streamList.at(i)->enabled == 1 &&
-			    (streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO ||
-			     streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO)) {
-				if (streamList.at(i)->auFifo != NULL &&
-				    streamList.at(i)->auFifo->isBufferFull() &&
-				    streamList.at(i)->outputFifo != NULL &&
-				    streamList.at(i)->outputFifo->isBufferFull()) {
+		for (uint32_t i = 0; i < self->streamList.count; i++) {
+			if (self->streamList.at(i)->active == 1 &&
+			    self->streamList.at(i)->enabled == 1 &&
+			    (self->streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_VIDEO ||
+			     self->streamList.at(i)->descriptor->streamType == SCE_AVPLAYER_AUDIO)) {
+				if (self->streamList.at(i)->auFifo->isBufferFull() &&
+				    self->streamList.at(i)->outputFifo->isBufferFull()) {
 					return 0;
 				}
-				if (streamList.at(i)->auFifo != NULL &&
-				    (int64_t)streamList.at(i)->auFifo->getCount() <= event->payload) {
+				if ((int64_t)self->streamList.at(i)->auFifo->getCount() <= event->payload)
 					starvedCount++;
-				}
 			}
 		}
 		if (starvedCount != 0)
@@ -2253,21 +1806,21 @@ int32_t AvController::handleFlowEvent(AvEvent *event, int32_t sender, void *outD
 		return 0;
 	}
 	case AV_EVENT_CHANGE_STATE: {
-		int8_t mapped = (int8_t)stateMachine->mapStateCode((int32_t)event->payload);
-		return changeFlowState(mapped);
+		int8_t mapped = (int8_t)self->stateMachine->mapStateCode((int32_t)event->payload);
+		return self->changeFlowState(mapped);
 	}
 	case AV_EVENT_SEND_WARNING: {
 		int32_t warnCode = (int32_t)event->payload;
-		if (eventCb.eventCallback != NULL)
-			eventCb.eventCallback(eventCb.objectPointer, SCE_AVPLAYER_WARNING_ID, sourceId, &warnCode);
+		if (self->eventCb.eventCallback != NULL)
+			self->eventCb.eventCallback(self->eventCb.objectPointer, SCE_AVPLAYER_WARNING_ID, self->activeSourceId, &warnCode);
 		return 0;
 	}
 	case AV_EVENT_CHECK_SOURCE:
-		if (outData == NULL || sourceList.count == 0)
+		if (outData == NULL)
 			return 0;
-		return demux->checkSource(*(int32_t *)outData);
+		return self->demux->checkSource(*(int32_t *)outData);
 	default:
-		avLogWarn(debugLevel, "CbFlowMgr", 315, "Cannot handle this event: %d ", event->type);
+		avLogWarn(self->debugLevel, "CbFlowMgr", 315, "Cannot handle this event: %d ", event->type);
 		return -1;
 	}
 }

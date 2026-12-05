@@ -324,14 +324,15 @@ SceAvPlayerHandle sceAvPlayerInit(SceAvPlayerInitData *pInit)
 		controller->trickSpeed = 100;
 		controller->jumpCompletePending = 0;
 		controller->stateMachine = NULL;
+		controller->sourceFilter = NULL;
 		controller->audioDecoder = NULL;
 		controller->videoDecoder = NULL;
-		controller->sourceFilter = NULL;
 		controller->sourceList.init();
 		controller->sourceId = 0;
-		controller->basePriority = 0;
-		controller->numOutputVideoBuffers = 0x10000100;
-		controller->reservedBufPad = 0;
+		controller->activeSourceId = 0;
+		controller->basePriority = 0x10000100;
+		controller->numOutputVideoBuffers = 0;
+		controller->autoStartFlag = 1;
 		controller->decoderList.init();
 		controller->debugLevel = 2;
 		controller->highFrameRateFlag = 0;
@@ -349,7 +350,7 @@ SceAvPlayerHandle sceAvPlayerInit(SceAvPlayerInitData *pInit)
 	}
 	player->controller = controller;
 
-	if (player->controller->init(&player->initData, player) < 0 ||
+	if (player->controller->init() < 0 ||
 	    player->controller->supplyReplacements(&player->initData.memoryReplacement, &ctrlEventCb,
 	                                           player->initData.debugLevel,
 	                                           player->initData.basePriority,

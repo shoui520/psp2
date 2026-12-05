@@ -42,7 +42,7 @@ SceOff sceIoLseek(SceUID fd, SceOff offset, int whence);
 
 SceUInt64 sceKernelGetProcessTimeWide(void);
 
-#define SCE_SYSMODULE_MP4 0x0026
+#define SCE_SYSMODULE_MP4 0x002D
 
 typedef struct SceAvPlayerFrameInfoEx {
 	uint8_t *pData;
@@ -984,7 +984,7 @@ public:
 	void controllerThread();
 };
 
-/* AvController (424 bytes) */
+/* AvController (424 bytes = 0x1A8) */
 class AvController {
 public:
 	AvList<AvStreamSlot *> streamList;
@@ -1008,15 +1008,19 @@ public:
 	SceAvPlayerMemAllocator memAlloc;
 	SceAvPlayerEventReplacement eventCb;
 	SceAvPlayerFileReplacement fileOps;
+	uint32_t reservedFilterPad;
+	AvSourceFilter *sourceFilter;
 	AvDecoder *audioDecoder;
 	AvDecoder *videoDecoder;
-	AvSourceFilter *sourceFilter;
+	uint32_t reservedSourceListPad;
 	AvList<AvSourceEntry *> sourceList;
-	char defaultLanguage[4];
 	int32_t sourceId;
+	int32_t activeSourceId;
 	int32_t basePriority;
 	int32_t numOutputVideoBuffers;
-	uint32_t reservedBufPad;
+	uint8_t autoStartFlag;
+	char defaultLanguage[4];
+	uint8_t reservedLangPad[3];
 	AvList<AvDecoder *> decoderList;
 	int32_t debugLevel;
 	uint8_t highFrameRateFlag;
@@ -1024,9 +1028,10 @@ public:
 	uint32_t timedTextAuBufSize;
 	uint32_t audioAuBufSize;
 	uint32_t videoAuBufSize;
+	uint32_t reservedEndPad;
 
 	~AvController();
-	int32_t init(SceAvPlayerInitData *initData, void *playerInstance);
+	int32_t init();
 	int32_t supplyReplacements(SceAvPlayerMemAllocator *alloc, SceAvPlayerEventReplacement *evt, int32_t dbgLevel, uint32_t priority, int32_t numVideoBufs, uint8_t autoStartFlag, const char *defaultLang);
 	int32_t initFilters();
 	int32_t setSourceFilter(AvSourceFilter *filter);
@@ -1071,7 +1076,7 @@ public:
 	int32_t setTrickSpeed(int32_t speed);
 	int32_t jumpToTime(int64_t timeMs);
 	int32_t jumpTimeOffset(int64_t offsetMs);
-	int32_t handleFlowEvent(AvEvent *event, int32_t sender, void *outData);
+	static int32_t handleFlowEvent(AvController *self, AvEvent *event, int32_t sender, void *outData);
 };
 
 /* Top-level player handle (152 bytes) */

@@ -4,6 +4,7 @@ psp2_module(vs0_sys_external_libsceavplayer KIND user COMPILER snc SOURCES
 	avplayer_api.cpp
 	avplayer_demux.cpp
 	avplayer_controller.cpp
+	avplayer_statemachine.cpp
 	avplayer_mp4_source.cpp
 	avplayer_codec.cpp
 	avplayer_fifo.cpp
@@ -38,6 +39,7 @@ target_link_options(vs0_sys_external_libsceavplayer PRIVATE
 	-Wl,--undefined=_ZN12AvController15setSourceFilterEP14AvSourceFilter
 	-Wl,--undefined=_ZN12AvControllerD1Ev
 	-Wl,--undefined=_ZN12AvControllerD2Ev
+	-Wl,--undefined=_Z17avFlowMgrDispatchP12AvControllerP7AvEventiPv
 	-Wl,--undefined=avPlayerResetController
 	-Wl,--undefined=avPlayerSourceOpA
 	-Wl,--undefined=avPlayerSourceOpB
