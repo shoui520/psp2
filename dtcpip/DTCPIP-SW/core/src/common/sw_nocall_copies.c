@@ -1021,3 +1021,210 @@ unsigned short swSwap16Copy(unsigned int value)
 	return (unsigned short)(((local << 8) & 0xff00u) |
 				((local >> 8) & 0xffu));
 }
+
+/* +0xdc gate that latches a byte at +0xdd */
+struct SwByteDcView {
+	unsigned char gap[0xdc];
+	unsigned char dc;
+	unsigned char dd;
+};
+
+void swByteDcLatchCopy(void *self, unsigned char value)
+{
+	unsigned char local = value;
+	struct SwByteDcView *view = (struct SwByteDcView *)self;
+
+	if (view->dc == 0) {
+		view->dd = local;
+		view->dc = 1;
+	}
+}
+
+/* +0x4c pointer's +0x2e bit */
+struct SwPtr4CView {
+	unsigned char gap[0x4c];
+	unsigned char *pointer;
+};
+
+struct SwPtr4CTargetView {
+	unsigned char gap[0x2e];
+	unsigned char value;
+};
+
+int swPtr4CBitCopy(void *self, unsigned char *out)
+{
+	struct SwPtr4CView *view = (struct SwPtr4CView *)self;
+	int result = 0;
+
+	if (view->pointer == 0)
+		return 4;
+	*out = ((struct SwPtr4CTargetView *)view->pointer)->value & 1;
+	return result;
+}
+
+/* four-argument byte stub returning a zero local */
+int swFourArgByteStubCopy(void *self, unsigned char first,
+			  unsigned char second, unsigned char third)
+{
+	unsigned char localFirst = first;
+	unsigned char localSecond = second;
+	unsigned char localThird = third;
+	unsigned char result = 0;
+
+	(void)self;
+	(void)localFirst;
+	(void)localSecond;
+	(void)localThird;
+	return result;
+}
+
+/* +0x10 gate comparing a byte pointed to by the caller */
+struct SwByte10GateView {
+	unsigned char gap[0x10];
+	unsigned char gate;
+	unsigned char payload;
+};
+
+int swByteGateCompareCopy(void *self, unsigned char *other)
+{
+	struct SwByte10GateView *view = (struct SwByte10GateView *)self;
+	unsigned char result = 0;
+
+	if (view->gate != 0) {
+		if (*other == view->payload)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+/* +0x10 gate comparing a word pointed to by the caller */
+struct SwByte10WordGateView {
+	unsigned char gap[0x10];
+	unsigned char gate;
+	unsigned char pad[3];
+	unsigned int payload;
+};
+
+int swWordGateCompareCopy(void *self, unsigned int *other)
+{
+	struct SwByte10WordGateView *view = (struct SwByte10WordGateView *)self;
+	unsigned char result = 0;
+
+	if (view->gate != 0) {
+		if (*other == view->payload)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+/* zero-fill a fixed state block and arm its +0x30 word */
+struct SwInit30View {
+	unsigned char gap0[4];
+	unsigned int zero04;
+	unsigned int zero08;
+	unsigned int zero0C;
+	unsigned int zero10;
+	unsigned int zero14;
+	unsigned int zero18;
+	unsigned int zero1C;
+	unsigned int zero20;
+	unsigned int zero24;
+	unsigned char zero28;
+	unsigned char pad[3];
+	unsigned int zero2C;
+	unsigned int armed30;
+};
+
+void swInit30Copy(void *self)
+{
+	struct SwInit30View *view = (struct SwInit30View *)self;
+
+	view->zero04 = 0;
+	view->zero08 = 0;
+	view->zero0C = 0;
+	view->zero10 = 0;
+	view->zero14 = 0;
+	view->zero18 = 0;
+	view->zero1C = 0;
+	view->zero20 = 0;
+	view->zero24 = 0;
+	view->zero28 = 0;
+	view->zero2C = 0;
+	view->armed30 = 1;
+}
+
+/* account a transfer into the +0x5c output block and update counters */
+struct SwTransferOut {
+	unsigned int first;
+	unsigned int second;
+	unsigned int third;
+};
+
+struct SwTransferAccountView {
+	unsigned char gap5C[0x5c];
+	unsigned int *out;
+	unsigned int unused60;
+	unsigned int word64;
+	unsigned int word68;
+	unsigned int unused6C;
+	unsigned int word70;
+	unsigned int word74;
+	unsigned char gap78[0x20];
+	unsigned int word98;
+};
+
+void swTransferAccountCopy(void *self, unsigned int amount)
+{
+	struct SwTransferAccountView *view = (struct SwTransferAccountView *)self;
+	struct SwTransferOut *out = (struct SwTransferOut *)view->out;
+
+	out->first = view->word64;
+	out->second = view->word70;
+	out->third = amount;
+	view->word98 += amount;
+	view->word64 += amount;
+	view->word68 -= amount;
+	view->word70 += amount;
+	view->word74 -= amount;
+}
+
+/* ring slot cursor used by the AES request ring */
+struct SwRingSlot {
+	unsigned char bytes[0x30];
+};
+
+struct SwRingView {
+	struct SwRingSlot items[16];
+	struct SwRingSlot *head;
+	struct SwRingSlot *tail;
+	struct SwRingSlot *end;
+	unsigned int count;
+};
+
+void swRingHeadRetreatCopy(void *self)
+{
+	struct SwRingView *ring = (struct SwRingView *)self;
+
+	ring->count -= 1;
+	ring->head += 1;
+	if (ring->head == ring->end)
+		ring->head = ring->items;
+}
+
+void swRingTailAdvanceCopy(void *self)
+{
+	struct SwRingView *ring = (struct SwRingView *)self;
+
+	ring->count += 1;
+	ring->tail += 1;
+	if (ring->tail == ring->end)
+		ring->tail = ring->items;
+}
