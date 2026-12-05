@@ -247,27 +247,29 @@ int SwDrv::setModeFlag(int flag)
 	return drvIoctl(m_fd, 0x80047807u, &val, 1);
 }
 
-int SwDrv::setDeviceConfig(int p0, int p1, int p2, char p3, int p4, int p5,
-			   char p6, char p7, char p8, char p9, char p10,
-			   char p11, char p12)
+int SwDrv::setDeviceConfig(int configMode, int configEnableA, int configValue,
+			   char configEnableB, int configUnusedA, int configUnusedB,
+			   char configEnableC, char configEnableD, char configEnableE,
+			   char configEnableF, char configEnableG, char configValueB,
+			   char configValueC)
 {
-	(void)p4;
-	(void)p5;
+	(void)configUnusedA;
+	(void)configUnusedB;
 	if (!isOpen())
 		return 13;
 	uint8_t cfg[20];
 	memset(cfg, 0, sizeof(cfg));
-	cfg[0] = (uint8_t)p0;
-	cfg[1] = (p1 == 1) ? 1 : 0;
-	cfg[2] = (uint8_t)p2;
-	cfg[3] = (p3 == 1) ? 1 : 0;
-	cfg[6] = (p6 == 1) ? 1 : 0;
-	cfg[7] = (p7 == 1) ? 1 : 0;
-	cfg[8] = (p8 == 1) ? 1 : 0;
-	cfg[9] = (p9 == 1) ? 1 : 0;
-	cfg[10] = (p10 == 1) ? 1 : 0;
-	cfg[11] = (uint8_t)p11;
-	cfg[12] = (uint8_t)p12;
+	cfg[0] = (uint8_t)configMode;
+	cfg[1] = (configEnableA == 1) ? 1 : 0;
+	cfg[2] = (uint8_t)configValue;
+	cfg[3] = (configEnableB == 1) ? 1 : 0;
+	cfg[6] = (configEnableC == 1) ? 1 : 0;
+	cfg[7] = (configEnableD == 1) ? 1 : 0;
+	cfg[8] = (configEnableE == 1) ? 1 : 0;
+	cfg[9] = (configEnableF == 1) ? 1 : 0;
+	cfg[10] = (configEnableG == 1) ? 1 : 0;
+	cfg[11] = (uint8_t)configValueB;
+	cfg[12] = (uint8_t)configValueC;
 	return drvIoctl(m_fd, 0x80087888u, cfg, sizeof(cfg));
 }
 
@@ -286,10 +288,10 @@ int SwDrv::getSrm(void *outBuf, size_t *outSize)
 		return 13;
 
 	struct {
-		uint8_t reserved0;
-		uint8_t reserved1;
+		uint8_t gap0;
+		uint8_t gap1;
 		uint8_t status;
-		uint8_t reserved3;
+		uint8_t gap3;
 		uint32_t len;
 		uint8_t data[2048];
 	} req;
@@ -320,10 +322,10 @@ int SwDrv::setSrm(const void *buf, size_t size)
 		return ret;
 
 	struct {
-		uint8_t reserved0;
-		uint8_t reserved1;
+		uint8_t gap0;
+		uint8_t gap1;
 		uint8_t status;
-		uint8_t reserved3;
+		uint8_t gap3;
 		uint32_t len;
 		uint8_t data[2048];
 	} req;
@@ -363,9 +365,9 @@ SacSessionBase::~SacSessionBase() {}
 SacSessionCXD3705::SacSessionCXD3705()
 	: m_state(11001), m_channelId(0), m_drv(NULL)
 {
-	m_reserved[0] = 0;
-	m_reserved[1] = 0;
-	m_reserved[2] = 0;
+	m_gap[0] = 0;
+	m_gap[1] = 0;
+	m_gap[2] = 0;
 	SwMwSessionInit(&m_drv);
 }
 
@@ -424,11 +426,10 @@ int SacSessionCXD3705::exchangeKey(const void *inBuf, unsigned int inSize,
 		uint8_t outB[16];
 		uint8_t channelId;
 		uint8_t status;
-		uint8_t reserved[2];
+		uint8_t gap[2];
 	} req;
 	memset(&req, 0, sizeof(req));
-	memcpy(req.inA, inBuf, 16);
-	memcpy(req.inB, (const uint8_t *)inBuf + 16, 16);
+	memcpy(req.inA, inBuf, sizeof(req.inA) + sizeof(req.inB));
 
 	int ret = SwDrv::drvIoctl(m_drv->fd(), 0xC008789Fu, &req, sizeof(req));
 	if (ret != 0)
@@ -440,8 +441,7 @@ int SacSessionCXD3705::exchangeKey(const void *inBuf, unsigned int inSize,
 	if (req.channelId == 0)
 		return 11006;
 
-	memcpy(outBuf, req.outA, 16);
-	memcpy((uint8_t *)outBuf + 16, req.outB, 16);
+	memcpy(outBuf, req.outA, sizeof(req.outA) + sizeof(req.outB));
 	m_channelId = req.channelId;
 	m_state = 11002;
 	return 0;
@@ -462,7 +462,7 @@ int SacSessionCXD3705::authenticate(const void *inBuf, unsigned int inSize)
 		uint8_t token[16];
 		uint8_t channelId;
 		uint8_t status;
-		uint8_t reserved[2];
+		uint8_t gap[2];
 	} req;
 	memset(&req, 0, sizeof(req));
 	memcpy(req.token, inBuf, 16);

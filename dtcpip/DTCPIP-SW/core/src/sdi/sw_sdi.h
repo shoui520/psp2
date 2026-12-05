@@ -39,14 +39,14 @@ struct SdiStreamParams {
 	uint8_t cciMode;		/* +0x18 */
 	uint8_t hasTimestamp;		/* +0x19 */
 	uint8_t isPcpMode;		/* +0x1A */
-	uint8_t reserved1b;		/* +0x1B */
+	uint8_t gap1b;		/* +0x1B */
 	void *sacSession;		/* +0x1C */
 	uint8_t extKeyA[16];		/* +0x20 */
 	uint8_t extKeyB[16];		/* +0x30 */
 	uint32_t extKeyMode;		/* +0x40 */
 	uint8_t cciInfo[48];		/* +0x44 (+0x46 = cciType, +0x47 = cciVal, +0x64 = rxCci) */
 	uint8_t extFlag;		/* +0x74 */
-	uint8_t reserved75[3];		/* +0x75 */
+	uint8_t gap75[3];		/* +0x75 */
 	uint32_t chunkMaxSize;		/* +0x78 */
 	uint32_t chunkAlign;		/* +0x7C */
 	uint32_t chunkOffset;		/* +0x80 */
@@ -89,9 +89,12 @@ public:
 	virtual int getInfo(uint8_t kind, void *outBuf, uint32_t *outSize) = 0;
 	virtual int setDebugOption(void *buf, unsigned int size) = 0;
 	virtual int setModeFlag(int flag) = 0;
-	virtual int setDeviceConfig(int p0, int p1, int p2, char p3, int p4, int p5,
-				    char p6, char p7, char p8, char p9, char p10,
-				    char p11, char p12) = 0;
+	virtual int setDeviceConfig(int configMode, int configEnableA, int configValue,
+				    char configEnableB, int configUnusedA, int configUnusedB,
+				    char configEnableC, char configEnableD,
+				    char configEnableE, char configEnableF,
+				    char configEnableG, char configValueB,
+				    char configValueC) = 0;
 	virtual int setTimeOffset(uint32_t offset) = 0;
 	virtual int getSrm(void *outBuf, size_t *outSize) = 0;
 	virtual int setSrm(const void *buf, size_t size) = 0;
@@ -119,9 +122,12 @@ public:
 	virtual int getInfo(uint8_t kind, void *outBuf, uint32_t *outSize);
 	virtual int setDebugOption(void *buf, unsigned int size);
 	virtual int setModeFlag(int flag);
-	virtual int setDeviceConfig(int p0, int p1, int p2, char p3, int p4, int p5,
-				    char p6, char p7, char p8, char p9, char p10,
-				    char p11, char p12);
+	virtual int setDeviceConfig(int configMode, int configEnableA, int configValue,
+				    char configEnableB, int configUnusedA, int configUnusedB,
+				    char configEnableC, char configEnableD,
+				    char configEnableE, char configEnableF,
+				    char configEnableG, char configValueB,
+				    char configValueC);
 	virtual int setTimeOffset(uint32_t offset);
 	virtual int getSrm(void *outBuf, size_t *outSize);
 	virtual int setSrm(const void *buf, size_t size);
@@ -166,7 +172,7 @@ private:
 
 	int m_state;
 	uint8_t m_channelId;
-	uint8_t m_reserved[3];
+	uint8_t m_gap[3];
 	SwDrv *m_drv;
 };
 
@@ -226,7 +232,7 @@ protected:
 	uint32_t availableUnlocked() const;
 
 	uint8_t m_ownsMem;		/* +0x04 */
-	uint8_t m_reserved5[3];		/* +0x05 */
+	uint8_t m_gap5[3];		/* +0x05 */
 	uint8_t *m_mem;			/* +0x08 */
 	uint32_t m_capacity;		/* +0x0C */
 	SwString m_name;		/* +0x10 (12B) */
@@ -236,7 +242,7 @@ protected:
 	uint32_t m_readPos;		/* +0x54 */
 	uint8_t m_eof;			/* +0x58 */
 	uint8_t m_full;			/* +0x59 */
-	uint8_t m_reserved5a[2];	/* +0x5A */
+	uint8_t m_gap5a[2];	/* +0x5A */
 	SdiBufferChunk *m_readVec;	/* +0x5C */
 	SdiBufferChunk *m_writeVec;	/* +0x60 */
 	int m_error;			/* +0x64 */
@@ -291,11 +297,11 @@ private:
 	int m_sessionId;		/* +0x6C */
 	int m_drvFd;			/* +0x70 */
 	uint8_t m_streamId;		/* +0x74 */
-	uint8_t m_reserved75[3];	/* +0x75 */
+	uint8_t m_gap75[3];	/* +0x75 */
 	int m_isReadSide;		/* +0x78 */
 	uint8_t m_dirFlag;		/* +0x7C */
 	uint8_t m_bound;		/* +0x7D */
-	uint8_t m_reserved7e[2];	/* +0x7E */
+	uint8_t m_gap7e[2];	/* +0x7E */
 	SwPtrList<SdiBufferChunk> m_chunks; /* +0x80 (8B) */
 	uint8_t m_streamDone;		/* +0x88 */
 	uint8_t m_lastPacketSent;	/* +0x89 */
@@ -311,18 +317,18 @@ private:
 	uint32_t m_chunkAlign;		/* +0xA8 */
 	int32_t m_chunkOffset;		/* +0xAC */
 	uint8_t m_hasChunkOffset;	/* +0xB0 */
-	uint8_t m_reservedb1[3];	/* +0xB1 */
-	uint32_t m_reservedb4;		/* +0xB4 */
-	uint32_t m_reservedb8;		/* +0xB8 */
+	uint8_t m_gapb1[3];	/* +0xB1 */
+	uint32_t m_gapb4;		/* +0xB4 */
+	uint32_t m_gapb8;		/* +0xB8 */
 	uint32_t m_scanCursor;		/* +0xBC */
 	uint8_t m_hdrAccum[4];		/* +0xC0 */
 	uint8_t m_hdrAccumLen;		/* +0xC4 */
 	uint8_t m_retryLast;		/* +0xC5 */
-	uint8_t m_reservedc6[2];	/* +0xC6 */
+	uint8_t m_gapc6[2];	/* +0xC6 */
 	uint32_t m_lastCci;		/* +0xC8 */
 	uint32_t m_lastCopyMode;	/* +0xCC */
 	uint8_t m_lastRetention;	/* +0xD0 */
-	uint8_t m_reservedd1[3];	/* +0xD1 */
+	uint8_t m_gapd1[3];	/* +0xD1 */
 	int m_lastStatus;		/* +0xD4 */
 	int m_lastErrorFlags;		/* +0xD8 */
 	uint8_t m_lastCciInfo[48];	/* +0xDC */

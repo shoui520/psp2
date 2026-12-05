@@ -14,9 +14,6 @@ SwAkeFrameBase::SwAkeFrameBase(uint32_t frameKind, uint16_t payloadLen, uint8_t 
 	  m_akeProcedure(akeProcedure), m_statusCode(statusCode),
 	  m_hdr4(NULL), m_wireBuf(NULL), m_wireLen(0)
 {
-	m_reserved0d[0] = 0;
-	m_reserved0d[1] = 0;
-	m_reserved0d[2] = 0;
 }
 
 SwAkeFrameBase::~SwAkeFrameBase()

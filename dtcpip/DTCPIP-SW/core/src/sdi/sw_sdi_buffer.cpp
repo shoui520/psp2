@@ -64,8 +64,8 @@ SdiBuffer::SdiBuffer(void *extMem, uint32_t capacity, const SwString &label)
 	  m_writeVec(NULL),
 	  m_error(0)
 {
-	m_reserved5[0] = 0; m_reserved5[1] = 0; m_reserved5[2] = 0;
-	m_reserved5a[0] = 0; m_reserved5a[1] = 0;
+	m_gap5[0] = 0; m_gap5[1] = 0; m_gap5[2] = 0;
+	m_gap5a[0] = 0; m_gap5a[1] = 0;
 
 	if (label.empty())
 		m_name.append("12:04:36");
@@ -376,11 +376,11 @@ void SdiBufferCXD3705::initFields(uint32_t chunkMax, uint32_t chunkAlign, uint32
 	m_sessionId = 0;
 	m_drvFd = -1;
 	m_streamId = 0;
-	m_reserved75[0] = 0; m_reserved75[1] = 0; m_reserved75[2] = 0;
+	m_gap75[0] = 0; m_gap75[1] = 0; m_gap75[2] = 0;
 	m_isReadSide = 0;
 	m_dirFlag = 0xFF;
 	m_bound = 0;
-	m_reserved7e[0] = 0; m_reserved7e[1] = 0;
+	m_gap7e[0] = 0; m_gap7e[1] = 0;
 	m_streamDone = 0;
 	m_lastPacketSent = 0;
 	m_stoppedRx = 0;
@@ -395,18 +395,18 @@ void SdiBufferCXD3705::initFields(uint32_t chunkMax, uint32_t chunkAlign, uint32
 	m_chunkAlign = chunkAlign;
 	m_chunkOffset = (int32_t)chunkOff;
 	m_hasChunkOffset = 0;
-	m_reservedb1[0] = 0; m_reservedb1[1] = 0; m_reservedb1[2] = 0;
-	m_reservedb4 = 0;
-	m_reservedb8 = 0;
+	m_gapb1[0] = 0; m_gapb1[1] = 0; m_gapb1[2] = 0;
+	m_gapb4 = 0;
+	m_gapb8 = 0;
 	m_scanCursor = 0;
 	memset(m_hdrAccum, 0, sizeof(m_hdrAccum));
 	m_hdrAccumLen = 0;
 	m_retryLast = 0;
-	m_reservedc6[0] = 0; m_reservedc6[1] = 0;
+	m_gapc6[0] = 0; m_gapc6[1] = 0;
 	m_lastCci = 255;
 	m_lastCopyMode = 5;
 	m_lastRetention = 0;
-	m_reservedd1[0] = 0; m_reservedd1[1] = 0; m_reservedd1[2] = 0;
+	m_gapd1[0] = 0; m_gapd1[1] = 0; m_gapd1[2] = 0;
 	m_lastStatus = 0;
 	m_lastErrorFlags = 0;
 	memset(m_lastCciInfo, 0, sizeof(m_lastCciInfo));
@@ -1134,30 +1134,18 @@ int SdiBufferCXD3705::pollStream(uint32_t outAddrLen[2])
 				m_lastPacketSent = 1;
 				m_retryLast = 0;
 			} else {
-				if ((flags & 0x10) && txCb) {
-					typedef void (*FnTx)(void *);
-					(*(FnTx *)(*(uintptr_t *)txCb + 12))(txCb);
-				}
-				if ((flags & 0x3000160) && baseCb) {
-					typedef void (*FnBase)(void *, const char *, int *);
-					(*(FnBase *)(*(uintptr_t *)baseCb + 8))(baseCb, "CXD3705", &flags);
-				}
-				if ((flags & 0x200000) && m_eventCb) {
-					typedef void (*FnEv)(void *);
-					(*(FnEv *)(*(uintptr_t *)m_eventCb + 8))(m_eventCb);
-				}
-				if ((flags & 0x100000) && m_eventCb) {
-					typedef void (*FnEv)(void *);
-					(*(FnEv *)(*(uintptr_t *)m_eventCb + 12))(m_eventCb);
-				}
-				if ((flags & 0x8000000) && rxCb) {
-					typedef void (*FnKey)(void *, int);
-					(*(FnKey *)(*(uintptr_t *)rxCb + 24))(rxCb, 1);
-				}
-				if ((flags & 0x400000) && rxCb) {
-					typedef void (*FnDisc)(void *);
-					(*(FnDisc *)(*(uintptr_t *)rxCb + 28))(rxCb);
-				}
+				if ((flags & 0x10) && txCb)
+					((SwCbRxNotify *)txCb)->onTxEvent();
+				if ((flags & 0x3000160) && baseCb)
+					((SwCbRxNotify *)baseCb)->onNotifyBase("CXD3705", &flags);
+				if ((flags & 0x200000) && m_eventCb)
+					((SwCbEventNotify *)m_eventCb)->onEventA();
+				if ((flags & 0x100000) && m_eventCb)
+					((SwCbEventNotify *)m_eventCb)->onEventB();
+				if ((flags & 0x8000000) && rxCb)
+					((SwCbRxNotify *)rxCb)->onKeyExpired(1);
+				if ((flags & 0x400000) && rxCb)
+					((SwCbRxNotify *)rxCb)->onDiscard();
 			}
 		}
 	}
@@ -1203,8 +1191,7 @@ int SdiBufferCXD3705::pollStream(uint32_t outAddrLen[2])
 		if (mappedMode != m_lastCopyMode || mappedCci != m_lastCci) {
 			m_lastCopyMode = mappedMode;
 			m_lastCci = mappedCci;
-			typedef void (*FnCci)(void *, uint32_t, uint32_t, uint32_t);
-			(*(FnCci *)(*(uintptr_t *)rxCb + 20))(rxCb, m_lastCci, m_lastCopyMode, m_lastRetention);
+			((SwCbRxNotify *)rxCb)->onCciChange(m_lastCci, m_lastCopyMode, m_lastRetention);
 		}
 
 		uint32_t emi = 4;
@@ -1218,8 +1205,7 @@ int SdiBufferCXD3705::pollStream(uint32_t outAddrLen[2])
 			emi = 3;
 		if (m_lastEmi != emi) {
 			m_lastEmi = emi;
-			typedef void (*FnEmi)(void *, uint32_t);
-			(*(FnEmi *)(*(uintptr_t *)rxCb + 16))(rxCb, m_lastEmi);
+			((SwCbRxNotify *)rxCb)->onEmiChange(m_lastEmi);
 		}
 	}
 

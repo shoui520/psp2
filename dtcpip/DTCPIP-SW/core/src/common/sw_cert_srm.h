@@ -73,11 +73,11 @@ private:
 	uint8_t m_certType;	/* +0x0C */
 	uint8_t m_formatVer;	/* +0x0D */
 	uint8_t m_category;	/* +0x0E */
-	uint8_t m_reserved0f;	/* +0x0F */
-	uint8_t m_reserved10;	/* +0x10 */
+	uint8_t : 8;	/* +0x0F */
+	uint8_t : 8;	/* +0x10 */
 	uint8_t m_apFlag;	/* +0x11 */
 	uint8_t m_kpFlag;	/* +0x12 */
-	uint8_t m_reserved13;	/* +0x13 */
+	uint8_t : 8;	/* +0x13 */
 	SwDeviceId *m_deviceId;	/* +0x14 */
 	SwPubKey *m_pubKey;	/* +0x18 */
 	uint8_t *m_sig;		/* +0x1C */
@@ -112,24 +112,21 @@ private:
 		m_raw = NULL;
 		m_len = 0;
 		m_srmType = 0;
-		m_reserved0d = 0;
 		m_genFlag = 0;
-		m_reserved0f = 0;
 		m_version = 0;
 		m_generation = 0;
-		m_reserved13 = 0;
 		m_sig = NULL;
 	}
 
 	uint8_t *m_raw;		/* +0x04 */
 	size_t m_len;		/* +0x08 */
 	uint8_t m_srmType;	/* +0x0C */
-	uint8_t m_reserved0d;	/* +0x0D */
+	uint8_t : 8;	/* +0x0D */
 	uint8_t m_genFlag;	/* +0x0E */
-	uint8_t m_reserved0f;	/* +0x0F */
+	uint8_t : 8;	/* +0x0F */
 	uint16_t m_version;	/* +0x10 */
 	uint8_t m_generation;	/* +0x12 */
-	uint8_t m_reserved13;	/* +0x13 */
+	uint8_t : 8;	/* +0x13 */
 	uint8_t *m_sig;		/* +0x14 */
 };
 

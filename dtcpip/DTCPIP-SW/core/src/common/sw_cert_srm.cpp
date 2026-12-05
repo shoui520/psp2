@@ -139,8 +139,8 @@ int SwPubKey::get(void *out40) const
 
 SwCert::SwCert()
 	: m_raw(NULL), m_len(0), m_certType(0), m_formatVer(0), m_category(0),
-	  m_reserved0f(0), m_reserved10(0), m_apFlag(0), m_kpFlag(0),
-	  m_reserved13(0), m_deviceId(NULL), m_pubKey(NULL), m_sig(NULL),
+	  m_apFlag(0), m_kpFlag(0),
+	  m_deviceId(NULL), m_pubKey(NULL), m_sig(NULL),
 	  m_extInfo(0), m_extSig(NULL)
 {
 }
@@ -158,11 +158,8 @@ void SwCert::clear()
 	m_certType = 0;
 	m_formatVer = 0;
 	m_category = 0;
-	m_reserved0f = 0;
-	m_reserved10 = 0;
 	m_apFlag = 0;
 	m_kpFlag = 0;
-	m_reserved13 = 0;
 	delete m_deviceId;
 	m_deviceId = NULL;
 	delete m_pubKey;
@@ -191,8 +188,6 @@ int SwCert::setRaw(const void *data, uint32_t len)
 	m_certType = (uint8_t)(m_raw[0] >> 4);
 	m_formatVer = (uint8_t)(m_raw[0] & 0x0Fu);
 	m_category = (uint8_t)(m_raw[1] >> 4);
-	m_reserved0f = (uint8_t)(m_raw[1] & 0x0Fu);
-	m_reserved10 = (uint8_t)(m_raw[2] >> 2);
 	m_apFlag = (uint8_t)((m_raw[2] >> 1) & 1u);
 	m_kpFlag = (uint8_t)(m_raw[2] & 1u);
 
@@ -311,8 +306,8 @@ int SwCert::validateFormat() const
 /* ---- SwSrm ---- */
 
 SwSrm::SwSrm()
-	: m_raw(NULL), m_len(0), m_srmType(0), m_reserved0d(0), m_genFlag(0),
-	  m_reserved0f(0), m_version(0), m_generation(0), m_reserved13(0), m_sig(NULL)
+	: m_raw(NULL), m_len(0), m_srmType(0), m_genFlag(0),
+	  m_version(0), m_generation(0), m_sig(NULL)
 {
 }
 
@@ -373,7 +368,6 @@ int SwSrm::setRaw(const void *data, size_t len, const SwCert *deviceCert)
 	memcpy(m_raw, data, len);
 	m_len = len;
 	m_srmType = (uint8_t)(m_raw[0] >> 4);
-	m_reserved0d = (uint8_t)(m_raw[0] & 0x0Fu);
 	m_genFlag = m_raw[1];
 	uint16_t verBe = 0;
 	memcpy(&verBe, m_raw + 2, 2);

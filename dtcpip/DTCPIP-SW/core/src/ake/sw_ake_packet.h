@@ -94,7 +94,9 @@ protected:
 	uint8_t m_frameType;		/* +0x0A */
 	uint8_t m_akeProcedure;		/* +0x0B */
 	uint8_t m_statusCode;		/* +0x0C */
-	uint8_t m_reserved0d[3];	/* +0x0D */
+	uint8_t : 8;	/* +0x0D */
+	uint8_t : 8;	/* +0x0E */
+	uint8_t : 8;	/* +0x0F */
 	uint8_t *m_hdr4;		/* +0x10 */
 	uint8_t *m_wireBuf;		/* +0x14 */
 	uint32_t m_wireLen;		/* +0x18 */
