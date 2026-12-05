@@ -122,6 +122,17 @@ extern "C" int SwMwCommServerSetRequestValue(struct SwMwCommRequest *request, co
 	return 0;
 }
 
+/* the out-of-line pair adapter: request pointer followed by its reply */
+struct SwMwRequestReplyPair {
+	struct SwMwCommRequest *request;
+	struct SwMwCoreReply reply;
+};
+
+extern "C" int SwMwCommServerSetRequestValueEntry(struct SwMwRequestReplyPair *pair)
+{
+	return SwMwCommServerSetRequestValue(pair->request, &pair->reply);
+}
+
 /*
  * poll the application manager's events: the run loop calls it while a
  * receive times out. A quit request for this application's own identity ends the loop.
