@@ -63,6 +63,39 @@ int swWord88AdvanceCopy(void *self)
 	return result;
 }
 
+/* +0x88: 0x10000 -> 0x20000, disabling the first timeout slot */
+struct SwWord88TransitionView {
+	unsigned char gap[0x88];
+	unsigned int value;
+};
+
+int swWord88Advance10000Copy(void *self)
+{
+	struct SwWord88TransitionView *view = (struct SwWord88TransitionView *)self;
+	int result = view->value;
+
+	if (result == 0x10000) {
+		swByteClearCopy02(self);
+		view->value = 0x20000;
+		return 0x20000;
+	}
+	return result;
+}
+
+/* +0x88: 0x20000 -> 2, disabling the second timeout slot */
+int swWord88Advance20000Copy(void *self)
+{
+	struct SwWord88TransitionView *view = (struct SwWord88TransitionView *)self;
+	int result = view->value;
+
+	if (result == 0x20000) {
+		swByteClearCopy03(self);
+		view->value = 2;
+		return 2;
+	}
+	return result;
+}
+
 /* +0x18: store an argument byte and return it */
 struct SwByte18View {
 	unsigned char gap[0x18];
