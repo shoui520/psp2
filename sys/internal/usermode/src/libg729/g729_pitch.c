@@ -1,5 +1,349 @@
 #include "g729_internal.h"
 
+static inline float g729InterpCorr3(const float *corr, int32_t frac)
+{
+	int32_t shift = frac;
+	const float *center = corr;
+
+	if (shift < 0) {
+		shift += 3;
+		center--;
+	}
+	const float *left = center;
+	const float *right = center + 1;
+	const float *coefLeft = &g_g729Inter3[shift];
+	const float *coefRight = &g_g729Inter3[3 - shift];
+	float acc = 0.0f;
+
+	for (int32_t k = 0; k < 4; k++) {
+		acc += (*left--) * coefLeft[k * 3];
+		acc += (*right++) * coefRight[k * 3];
+	}
+	return acc;
+}
+
+int32_t g729PitchOl(const float *signal, int32_t length)
+{
+	int32_t lagLow = 39;
+	float maxCorrLow = -1.0e38f;
+	for (int32_t lag = 20; lag < 40; lag++) {
+		float corr = 0.0f;
+		const float *delayed = &signal[-lag];
+		for (int32_t j = 0; j < length; j += 2)
+			corr += signal[j] * delayed[j];
+		if (corr > maxCorrLow) {
+			maxCorrLow = corr;
+			lagLow = lag;
+		}
+	}
+	float enerLow = 0.01f;
+	for (int32_t j = 0; j < length; j += 2) {
+		float sample = signal[j - lagLow];
+		enerLow += sample * sample;
+	}
+	float normLow = maxCorrLow * (1.0f / __builtin_sqrtf(enerLow));
+
+	int32_t lagMid = 79;
+	float maxCorrMid = -1.0e38f;
+	for (int32_t lag = 40; lag < 80; lag++) {
+		float corr = 0.0f;
+		const float *delayed = &signal[-lag];
+		for (int32_t j = 0; j < length; j += 2)
+			corr += signal[j] * delayed[j];
+		if (corr > maxCorrMid) {
+			maxCorrMid = corr;
+			lagMid = lag;
+		}
+	}
+	float enerMid = 0.01f;
+	for (int32_t j = 0; j < length; j += 2) {
+		float sample = signal[j - lagMid];
+		enerMid += sample * sample;
+	}
+	float normMid = maxCorrMid * (1.0f / __builtin_sqrtf(enerMid));
+
+	int32_t lagHigh = 142;
+	float maxCorrHigh = -1.0e38f;
+	for (int32_t lag = 80; lag < 144; lag += 2) {
+		float corr = 0.0f;
+		const float *delayed = &signal[-lag];
+		for (int32_t j = 0; j < length; j += 2)
+			corr += signal[j] * delayed[j];
+		if (corr > maxCorrHigh) {
+			maxCorrHigh = corr;
+			lagHigh = lag;
+		}
+	}
+
+	int32_t centerHigh = lagHigh;
+	float corrPlus = 0.0f;
+	for (int32_t j = 0; j < length; j += 2)
+		corrPlus += signal[j] * signal[j - (centerHigh + 1)];
+	if (corrPlus > maxCorrHigh) {
+		maxCorrHigh = corrPlus;
+		lagHigh = centerHigh + 1;
+	}
+
+	float corrMinus = 0.0f;
+	for (int32_t j = 0; j < length; j += 2)
+		corrMinus += signal[j] * signal[j - (centerHigh - 1)];
+	if (corrMinus > maxCorrHigh) {
+		maxCorrHigh = corrMinus;
+		lagHigh = centerHigh - 1;
+	}
+
+	float enerHigh = 0.01f;
+	for (int32_t j = 0; j < length; j += 2) {
+		float sample = signal[j - lagHigh];
+		enerHigh += sample * sample;
+	}
+	float normHigh = maxCorrHigh * (1.0f / __builtin_sqrtf(enerHigh));
+
+	if (2 * lagMid - lagHigh <= 4)
+		normMid += normHigh * 0.25f;
+	if (3 * lagMid - lagHigh <= 6)
+		normMid += normHigh * 0.25f;
+	if (2 * lagLow - lagMid <= 4)
+		normLow += normMid * 0.2f;
+	if (3 * lagLow - lagMid <= 6)
+		normLow += normMid * 0.2f;
+
+	int32_t bestLag = lagLow;
+	float bestNorm = normLow;
+	if (bestNorm < normMid) {
+		bestNorm = normMid;
+		bestLag = lagMid;
+	}
+	if (bestNorm < normHigh)
+		bestLag = lagHigh;
+	return bestLag;
+}
+
+int32_t g729PitchFr3(const float *exc, const float *target, const float *impulse, uint32_t subfrLen,
+                     int32_t pitMin, int32_t pitMax, int32_t subfr, int32_t *pitFrac, int32_t rateFlag)
+{
+	float excf[G729_SUBFRAME_LEN];
+	float corrBuf[24];
+	int32_t lagStart = pitMin - 4;
+	int32_t lagEnd = pitMax + 4;
+
+	g729Convolve(&exc[-lagStart], impulse, excf, subfrLen);
+
+	for (int32_t lag = lagStart; lag <= lagEnd; lag++) {
+		float xy = 0.0f;
+		float yy = 0.01f;
+		for (uint32_t i = 0; i < subfrLen; i++) {
+			xy += target[i] * excf[i];
+			yy += excf[i] * excf[i];
+		}
+		corrBuf[lag - lagStart] = (subfrLen > 1U) ? (xy / __builtin_sqrtf(yy)) : 0.0f;
+
+		if (lag != lagEnd) {
+			float excPrev = exc[-(lag + 1)];
+			for (int32_t i = (int32_t)subfrLen - 1; i > 0; i--)
+				excf[i] = excf[i - 1] + excPrev * impulse[i];
+			excf[0] = excPrev;
+		}
+	}
+
+	int32_t bestLag = pitMin;
+	float maxCorr = corrBuf[pitMin - lagStart];
+	for (int32_t lag = pitMin + 1; lag <= pitMax; lag++) {
+		float val = corrBuf[lag - lagStart];
+		if (val >= maxCorr) {
+			maxCorr = val;
+			bestLag = lag;
+		}
+	}
+
+	if (subfr == 0 && bestLag > 84) {
+		*pitFrac = 0;
+		return bestLag;
+	}
+
+	const float *corrAtLag = &corrBuf[bestLag - lagStart];
+	int32_t fracStart;
+	int32_t fracEnd;
+	if (rateFlag != 0 || subfr == 0 || bestLag == pitMax - 5 || bestLag == pitMax - 4) {
+		fracStart = -2;
+		fracEnd = 2;
+	} else if (bestLag == pitMax - 3) {
+		fracStart = -2;
+		fracEnd = 0;
+	} else if (bestLag == pitMax - 6) {
+		fracStart = 0;
+		fracEnd = 2;
+	} else {
+		*pitFrac = 0;
+		return bestLag;
+	}
+
+	int32_t bestFrac = fracStart;
+	float bestInterp = g729InterpCorr3(corrAtLag, fracStart);
+	for (int32_t frac = fracStart + 1; frac <= fracEnd; frac++) {
+		float val = g729InterpCorr3(corrAtLag, frac);
+		if (val > bestInterp) {
+			bestInterp = val;
+			bestFrac = frac;
+		}
+	}
+
+	if (bestFrac == -2) {
+		bestLag--;
+		bestFrac = 1;
+	} else if (bestFrac == 2) {
+		bestLag++;
+		bestFrac = -1;
+	}
+
+	*pitFrac = bestFrac;
+	return bestLag;
+}
+
+int32_t g729QuaGain6k(const float *code, const float *gCoeff, int32_t subfrLen,
+                      float *gainPit, float *gainCod, int32_t tameFlag, G729CoderState *coder)
+{
+	float gcode0;
+
+	g729GainPredict(coder->pastQuaEnergy, code, subfrLen, &gcode0);
+
+	float coeffYy = gCoeff[0];
+	float coeffXy = gCoeff[1];
+	float coeffCc = gCoeff[2];
+	float coeffXc = gCoeff[3];
+	float coeffYc = gCoeff[4];
+	float invDet = -1.0f / (4.0f * coeffYy * coeffCc - coeffYc * coeffYc);
+	float gpOpt = invDet * (2.0f * coeffCc * coeffXy - coeffXc * coeffYc);
+	float gcOpt = invDet * (2.0f * coeffYy * coeffXc - coeffXy * coeffYc);
+
+	if (tameFlag == 1 && gpOpt > 0.94f)
+		gpOpt = 0.94f;
+
+	float yProj = (gcOpt - (gpOpt * 36.632507f + 0.073709f) * gcode0) * -0.027599f;
+	float xProj = ((gcode0 * 0.399259f) * (gpOpt * 36.632507f - 2.514171f) - gcOpt * 36.632507f) * -0.027599f;
+
+	int32_t candStartA;
+	int32_t candStartB;
+	if (gcode0 > 0.0f) {
+		if (xProj <= gcode0 * g_g729GainThr1_6k[0])
+			candStartA = 0;
+		else if (xProj <= gcode0 * g_g729GainThr1_6k[1])
+			candStartA = 1;
+		else
+			candStartA = 2;
+
+		if (yProj <= gcode0 * g_g729GainThr2_6k[0])
+			candStartB = 0;
+		else if (yProj <= gcode0 * g_g729GainThr2_6k[1])
+			candStartB = 1;
+		else
+			candStartB = 2;
+	} else {
+		if (xProj >= gcode0 * g_g729GainThr1_6k[0])
+			candStartA = 0;
+		else if (xProj >= gcode0 * g_g729GainThr1_6k[1])
+			candStartA = 1;
+		else
+			candStartA = 2;
+
+		if (yProj >= gcode0 * g_g729GainThr2_6k[0])
+			candStartB = 0;
+		else if (yProj >= gcode0 * g_g729GainThr2_6k[1])
+			candStartB = 1;
+		else
+			candStartB = 2;
+	}
+
+	float minDist = 1.0e38f;
+	int32_t bestIdxA = 0;
+	int32_t bestIdxB = 0;
+	for (int32_t i = candStartA; i < candStartA + 6; i++) {
+		for (int32_t j = candStartB; j < candStartB + 6; j++) {
+			float gpCand = g_g729GainCodebookA6k[i][0] + g_g729GainCodebookB6k[j][0];
+			if (tameFlag == 1 && gpCand >= 0.9999f)
+				continue;
+			float gcCand = (g_g729GainCodebookA6k[i][1] + g_g729GainCodebookB6k[j][1]) * gcode0;
+			float dist = gpCand * (gpCand * coeffYy + coeffXy + gcCand * coeffYc) + gcCand * (gcCand * coeffCc + coeffXc);
+			if (dist < minDist) {
+				minDist = dist;
+				bestIdxA = i;
+				bestIdxB = j;
+			}
+		}
+	}
+
+	float gFactor = g_g729GainCodebookA6k[bestIdxA][1] + g_g729GainCodebookB6k[bestIdxB][1];
+	*gainPit = g_g729GainCodebookA6k[bestIdxA][0] + g_g729GainCodebookB6k[bestIdxB][0];
+	*gainCod = gFactor * gcode0;
+	if (gFactor < 0.2f)
+		gFactor = 0.2f;
+	g729GainUpdate(coder->pastQuaEnergy, gFactor);
+
+	return g_g729GainImap2_6k[bestIdxB] + 8 * g_g729GainImap1_6k[bestIdxA];
+}
+
+int32_t g729QuaGain(const float *code, const float *gCoeff, int32_t subfrLen,
+                    float *gainPit, float *gainCod, int32_t tameFlag, G729CoderState *coder)
+{
+	float gcode0;
+
+	g729GainPredict(coder->pastQuaEnergy, code, subfrLen, &gcode0);
+
+	float coeffYy = gCoeff[0];
+	float coeffXy = gCoeff[1];
+	float coeffCc = gCoeff[2];
+	float coeffXc = gCoeff[3];
+	float coeffYc = gCoeff[4];
+	float invDet = -1.0f / (4.0f * coeffYy * coeffCc - coeffYc * coeffYc);
+	float gpOpt = invDet * (2.0f * coeffCc * coeffXy - coeffXc * coeffYc);
+	float gcOpt = invDet * (2.0f * coeffYy * coeffXc - coeffXy * coeffYc);
+
+	if (tameFlag == 1 && gpOpt > 0.94f)
+		gpOpt = 0.94f;
+
+	float yProj = (gcOpt - (gpOpt * 31.134575f + 0.053056f) * gcode0) * -0.032623f;
+	float xProj = ((gcode0 * 0.481389f) * (gpOpt * 31.134575f - 1.612322f) - gcOpt * 31.134575f) * -0.032623f;
+
+	int32_t candStartA = 0;
+	int32_t candStartB = 0;
+	if (gcode0 > 0.0f) {
+		while (candStartA < 4 && xProj > gcode0 * g_g729GainThr1[candStartA])
+			candStartA++;
+		while (candStartB < 8 && yProj > gcode0 * g_g729GainThr2[candStartB])
+			candStartB++;
+	} else {
+		while (candStartA < 4 && xProj < gcode0 * g_g729GainThr1[candStartA])
+			candStartA++;
+		while (candStartB < 8 && yProj < gcode0 * g_g729GainThr2[candStartB])
+			candStartB++;
+	}
+
+	float minDist = 1.0e38f;
+	int32_t bestIdxA = 0;
+	int32_t bestIdxB = 0;
+	for (int32_t i = candStartA; i < candStartA + 4; i++) {
+		for (int32_t j = candStartB; j < candStartB + 8; j++) {
+			float gpCand = g_g729GainCodebookA[i][0] + g_g729GainCodebookB[j][0];
+			if (tameFlag == 1 && gpCand >= 0.9999f)
+				continue;
+			float gcCand = (g_g729GainCodebookA[i][1] + g_g729GainCodebookB[j][1]) * gcode0;
+			float dist = gpCand * (gpCand * coeffYy + coeffXy + gcCand * coeffYc) + gcCand * (gcCand * coeffCc + coeffXc);
+			if (dist < minDist) {
+				minDist = dist;
+				bestIdxA = i;
+				bestIdxB = j;
+			}
+		}
+	}
+
+	float gFactor = g_g729GainCodebookA[bestIdxA][1] + g_g729GainCodebookB[bestIdxB][1];
+	*gainPit = g_g729GainCodebookA[bestIdxA][0] + g_g729GainCodebookB[bestIdxB][0];
+	*gainCod = gFactor * gcode0;
+	g729GainUpdate(coder->pastQuaEnergy, gFactor);
+
+	return g_g729GainImap2[bestIdxB] + 16 * g_g729GainImap1[bestIdxA];
+}
+
 G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCoeff, int32_t length)
 {
 	if (length <= 0) {

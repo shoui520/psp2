@@ -397,8 +397,8 @@ void g729DLsp(const int32_t *prm, float *lspQ, int32_t eraseFlag,
 		lspQ[i] = g729Cosf(lspQ[i]);
 }
 
-void g729Levinson(int32_t order, float *autoCorr, float *lpcOut, float *reflCoef,
-                  float *oldLpc, float *oldReflCoef)
+G729_VFP float g729Levinson(int32_t order, float *autoCorr, float *lpcOut, float *reflCoef,
+                            float *oldLpc, float *oldReflCoef)
 {
 	float corr0 = autoCorr[0];
 	float corr1 = autoCorr[1];
@@ -423,7 +423,7 @@ void g729Levinson(int32_t order, float *autoCorr, float *lpcOut, float *reflCoef
 				lpcOut[j] = oldLpc[j];
 			reflCoef[0] = oldReflCoef[0];
 			reflCoef[1] = oldReflCoef[1];
-			return;
+			return 0.001f;
 		}
 
 		float kStage = -sum / err;
@@ -433,7 +433,7 @@ void g729Levinson(int32_t order, float *autoCorr, float *lpcOut, float *reflCoef
 				lpcOut[j] = oldLpc[j];
 			reflCoef[0] = oldReflCoef[0];
 			reflCoef[1] = oldReflCoef[1];
-			return;
+			return err;
 		}
 
 		int32_t half = stage >> 1;
@@ -453,6 +453,7 @@ void g729Levinson(int32_t order, float *autoCorr, float *lpcOut, float *reflCoef
 		oldLpc[j] = lpcOut[j];
 	oldReflCoef[0] = reflCoef[0];
 	oldReflCoef[1] = reflCoef[1];
+	return err;
 }
 
 static inline float g729ChebEval(float gridX, const float *poly)
