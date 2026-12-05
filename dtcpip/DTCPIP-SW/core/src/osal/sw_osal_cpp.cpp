@@ -1297,3 +1297,15 @@ extern "C" size_t SwStringBufLengthEntry(SwStringBuf *buf)
 {
 	return buf->length();
 }
+
+/* the list subobject sits eight bytes into its owner in this accessor */
+struct SwListOwnerAt8 {
+	void *lead0;
+	void *lead1;
+	SwListBase list;
+};
+
+extern "C" size_t SwListBaseSizeAt8(void *object)
+{
+	return ((SwListOwnerAt8 *)object)->list.size();
+}
