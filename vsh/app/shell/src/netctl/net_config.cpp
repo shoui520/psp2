@@ -33,7 +33,6 @@ typedef struct NetRouteMetrics {
 	SceUInt32 rtt;
 	SceUInt32 rttvar;
 	SceUInt32 pksent;
-	SceUInt32 filler[4];
 } NetRouteMetrics;
 
 typedef struct NetRouteMsgHdr {
