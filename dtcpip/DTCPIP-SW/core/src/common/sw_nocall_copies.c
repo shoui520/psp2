@@ -763,3 +763,34 @@ SW_CLEAR_PAIR_COPY(18)
 SW_CLEAR_PAIR_COPY(19)
 
 SW_CLEAR_PAIR_COPY(20)
+
+/* test a byte argument for zero through a bool local */
+#define SW_IS_ZERO_COPY(n)						\
+	int swIsZeroCopy##n(void *unused, unsigned char value)		\
+	{								\
+		unsigned char local = value;				\
+		unsigned char result = 0;				\
+									\
+		(void)unused;						\
+		if (local == 0)						\
+			result = 1;					\
+		else							\
+			result = 0;					\
+		return result;						\
+	}
+
+SW_IS_ZERO_COPY(1)
+
+SW_IS_ZERO_COPY(2)
+
+SW_IS_ZERO_COPY(3)
+
+SW_IS_ZERO_COPY(4)
+
+SW_IS_ZERO_COPY(5)
+
+SW_IS_ZERO_COPY(6)
+
+SW_IS_ZERO_COPY(7)
+
+SW_IS_ZERO_COPY(8)
