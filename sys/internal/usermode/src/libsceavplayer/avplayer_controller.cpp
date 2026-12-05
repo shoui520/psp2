@@ -18,7 +18,6 @@ static int32_t avFlowMgrDispatch(AvController *controller, AvEvent *event, int32
 int32_t AvStateMachine::init(void *player, SceAvPlayerMemAllocator *alloc, int32_t priority, int32_t dbgLevel, AvController *ctrl, AvFlowMgrCallback cb)
 {
 	initBaseClock();
-	reservedAlign = 0;
 	stopFlag = 0;
 	previousState = AV_STATE_UNINIT;
 	pendingAckCount = 0;
@@ -475,7 +474,7 @@ int32_t AvStateMachine::monitorAvSync()
 
 	if (videoPtsVal > 0 && audioPtsVal > 0) {
 		updateVideoPts((uint64_t)videoPtsVal);
-		int32_t syncDecision = evaluateVideoSync((uint64_t)videoPtsVal);
+		int32_t syncDecision = evaluateVideoSync();
 		if (syncDecision == AV_CLOCK_AUDIO_AHEAD) {
 			ev.type = AV_EVENT_DROP_VIDEO_FRAME;
 			flowCallback(controller, &ev, AV_SENDER_MONITOR, NULL);
@@ -1654,7 +1653,7 @@ int32_t AvController::getVideoData(SceAvPlayerFrameInfo *outFrame)
 		return 0;
 
 	uint32_t vid = (uint32_t)videoIdx;
-	int32_t syncResult = stateMachine->evaluateVideoSync(streamList.at(vid)->currentFrame != NULL ? streamList.at(vid)->currentFrame->pts : 0);
+	int32_t syncResult = stateMachine->evaluateVideoSync();
 	if (syncResult == AV_CLOCK_SHOW_NOW)
 		clockSynced = 1;
 

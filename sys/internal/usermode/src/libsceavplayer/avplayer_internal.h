@@ -181,6 +181,31 @@ static inline void avAtomicStore64(volatile uint64_t *target, uint64_t value)
 	} while (__builtin_strexd(value, (volatile unsigned long long *)target) != 0);
 }
 
+static inline void avAtomicStoreS64(volatile int64_t *target, int64_t value)
+{
+	do {
+		(void)__builtin_ldrexd((volatile unsigned long long *)target);
+	} while (__builtin_strexd((unsigned long long)value, (volatile unsigned long long *)target) != 0);
+}
+
+static inline int32_t avAtomicIncS32(volatile int32_t *target)
+{
+	int32_t val;
+	do {
+		val = (int32_t)__builtin_ldrex((volatile unsigned int *)target);
+	} while (__builtin_strex((unsigned int)(val + 1), (volatile unsigned int *)target) != 0);
+	return val;
+}
+
+static inline int32_t avAtomicDecS32(volatile int32_t *target)
+{
+	int32_t val;
+	do {
+		val = (int32_t)__builtin_ldrex((volatile unsigned int *)target);
+	} while (__builtin_strex((unsigned int)(val - 1), (volatile unsigned int *)target) != 0);
+	return val;
+}
+
 /* Global mspace allocator and logging (avplayer_api.cpp) */
 extern SceClibMspace g_avCoreMspace;
 extern uint8_t g_avMp4Preloaded;
@@ -214,11 +239,9 @@ struct AvListNode {
 
 	T &getValueAt(uint32_t curIdx, uint32_t targetIdx)
 	{
-		if (curIdx == targetIdx)
-			return value;
-		if (curIdx >= targetIdx)
-			return prev->getValueAt(curIdx - 1, targetIdx);
-		return next->getValueAt(curIdx + 1, targetIdx);
+		if (curIdx != targetIdx)
+			return next->getValueAt(curIdx + 1, targetIdx);
+		return value;
 	}
 
 	AvListNode<T> *findPrev(AvListNode<T> *target)
@@ -334,6 +357,55 @@ struct AvList {
 			tail = prevNode;
 			count--;
 			byteSize -= sizeof(AvListNode<T>);
+		}
+		sceKernelUnlockLwMutex(&mutex, 1);
+	}
+
+	AvListIterator<T> *begin()
+	{
+		if (beginIter == NULL) {
+			AvListIterator<T> *it = (AvListIterator<T> *)avMspaceAlloc(8, sizeof(AvListIterator<T>));
+			if (it != NULL) {
+				it->owner = NULL;
+				it->node = NULL;
+				it->index = 0;
+			}
+			beginIter = it;
+		}
+		beginIter->owner = this;
+		beginIter->node = head;
+		beginIter->index = 0;
+		return beginIter;
+	}
+
+	void erase(AvListIterator<T> *iter)
+	{
+		sceKernelLockLwMutex(&mutex, 1, NULL);
+		T *valPtr;
+		if (iter->owner != NULL && iter->index < iter->owner->count)
+			valPtr = &iter->owner->at(iter->index);
+		else
+			valPtr = &iter->owner->sentinel->getValueAt(0, 0);
+		if (count != 0 && head != NULL) {
+			AvListNode<T> *cur = head->findNode(valPtr);
+			if (cur != NULL) {
+				AvListNode<T> *nextNode = cur->next;
+				AvListNode<T> *prevNode = cur->findPrev(cur);
+				if (cur == head) {
+					head = nextNode;
+					if (nextNode != NULL)
+						nextNode->prev = NULL;
+					if (count == 2)
+						tail = nextNode;
+				} else if (prevNode != NULL) {
+					prevNode->next = nextNode;
+				}
+				if (nextNode == NULL)
+					tail = prevNode;
+				avMspaceFree(cur);
+				count--;
+				byteSize -= sizeof(AvListNode<T>);
+			}
 		}
 		sceKernelUnlockLwMutex(&mutex, 1);
 	}
@@ -465,7 +537,9 @@ struct AvDecodedFrame {
 	uint32_t cropRightOffset;
 	uint32_t cropTopOffset;
 	uint32_t cropBottomOffset;
-	uint32_t reservedTail[3];
+	uint32_t reservedTail[2];
+	uint8_t slotIndex;
+	uint8_t slotPad[3];
 };
 
 /* Forward declarations */
@@ -497,24 +571,21 @@ struct AvStreamSlot {
 class AvAuFifo {
 public:
 	AvList<AvAccessUnit *> queue;
-	SceUID condMutex;
-	SceUID condVar;
+	volatile uint32_t isActive;
+	uint32_t activePad;
 	SceClibMspace mspace;
-	uint8_t *poolBase;
-	uint32_t poolSize;
-	uint32_t freeBytes;
-	uint32_t highWaterMark;
-	uint32_t lowWaterMark;
-	uint32_t maxAuSize;
-	uint32_t waitingFlag;
-	uint32_t abortFlag;
-	uint32_t fifoFlags;
+	uint32_t mspacePad;
+	SceKernelLwMutexWork criticalLock;
+	SceUID condVar;
+	SceUID condMutex;
+	volatile uint32_t abortFlag;
 	uint8_t isFull;
 	uint8_t reservedPad[3];
 	int32_t debugLevel;
+	uint32_t debugPad;
 
 	int32_t init(uint32_t size, void *buffer, const char *name);
-	int32_t allocateAu(AvAccessUnit *au, uint32_t size);
+	void *allocateAu(uint32_t size);
 	int32_t pushAu(AvAccessUnit *au);
 	AvAccessUnit *peekAu();
 	int32_t popAndFreeAu(AvAccessUnit *au);
@@ -522,40 +593,38 @@ public:
 	int32_t getCount();
 	int32_t destroy();
 	int32_t isBufferFull();
-	void signalAbort();
-	void clearAbort();
+	int32_t signalAbort();
+	int32_t clearAbort();
 	bool isEmptyReady();
 };
 
-/* AvBaseClock (68 bytes) */
+/* AvBaseClock (72 bytes) */
 class AvBaseClock {
 public:
-	uint64_t audioPts;
-	uint64_t videoPts;
-	uint64_t systemStartUs;
-	uint64_t baseMediaTime;
-	uint64_t lastMediaTime;
-	uint64_t pauseOffset;
-	int32_t playbackSpeed;
-	uint32_t clockFlags;
-	uint8_t hasAudioClock;
-	uint8_t hasVideoClock;
-	uint8_t isRunning;
-	uint8_t isPaused;
-	int32_t debugLevel;
+	volatile int64_t audioBaseOffset;
+	volatile int64_t videoSysTime;
+	int64_t videoPts10k;
+	volatile int64_t audioSysTime;
+	volatile int64_t audioPts10k;
+	volatile int64_t trickStartPts10k;
+	volatile int64_t trickStartSysTime;
+	volatile uint32_t playbackSpeed;
+	volatile uint32_t clockMode;
+	uint8_t normalResumeFlag;
+	uint8_t reservedPad[3];
 
-	void initBaseClock();
-	void updateVideoPts(uint64_t pts);
-	void updateAudioPts(uint64_t pts);
+	int32_t initBaseClock();
+	int32_t updateVideoPts(uint64_t pts);
+	int32_t updateAudioPts(uint64_t pts);
 	uint64_t getVideoPts();
 	uint64_t getAudioPts();
-	int32_t evaluateVideoSync(uint64_t framePts);
-	void setPlaybackSpeed(int32_t speed);
-	void resumeClock();
-	void resetClock();
-	uint64_t getCurrentMediaTime90k();
+	int32_t evaluateVideoSync();
+	int32_t setPlaybackSpeed(int32_t speed);
+	int32_t resumeClock();
+	int32_t resetClock();
+	int64_t getCurrentMediaTime90k();
 	int32_t getPlaybackSpeed();
-	uint64_t getCurrentMediaTimeMs();
+	int64_t getCurrentMediaTimeMs();
 };
 
 /* AvOutputFifo (184 bytes) */
@@ -563,32 +632,33 @@ class AvOutputFifo {
 public:
 	AvList<AvDecodedFrame *> readyQueue;
 	AvList<AvDecodedFrame *> freeQueue;
-	SceUID condMutex;
-	SceUID condVar;
 	uint8_t *poolBase;
-	uint32_t poolSize;
-	uint32_t slotSize;
 	uint32_t slotCount;
+	uint32_t slotCountPad;
+	volatile uint32_t writeIndex;
+	volatile int32_t inUseCount;
+	uint32_t slotSize;
+	volatile uint32_t isActive;
 	uint32_t maxHoldCount;
-	uint32_t allocatedCount;
-	uint32_t waitingFlag;
-	uint32_t abortFlag;
+	volatile uint32_t abortFlag;
 	uint8_t isFull;
 	uint8_t reservedPad[3];
+	uint8_t *slotUsedFlags;
+	SceUID condVar;
+	SceUID condMutex;
 	int32_t debugLevel;
-	uint32_t reservedTail[3];
 
 	int32_t init(uint32_t totalSize, uint32_t frameSize, uint32_t maxSlots, void *buffer, const char *name, int32_t dbgLevel);
 	uint8_t *acquireBuffer(uint32_t *outIndex);
 	int32_t pushFrame(AvDecodedFrame *frame);
-	AvDecodedFrame *peekOrPopReady(uint32_t popFlag);
+	AvDecodedFrame *peekOrPopReady(uint8_t popFlag);
 	AvDecodedFrame *popReadyNoWait();
 	AvDecodedFrame *popReady();
-	AvDecodedFrame *releaseOldest(uint32_t forceFlag);
+	AvDecodedFrame *releaseOldest(uint8_t forceFlag);
 	int32_t getReadyCount();
 	int32_t destroy();
-	void signalAbort();
-	void clearAbort();
+	int32_t signalAbort();
+	int32_t clearAbort();
 	int32_t isBufferFull();
 	bool isLow();
 };
@@ -821,7 +891,6 @@ typedef int32_t (*AvFlowMgrCallback)(AvController *controller, AvEvent *event, i
 /* AvStateMachine : public AvBaseClock (312 bytes) */
 class AvStateMachine : public AvBaseClock {
 public:
-	uint32_t reservedAlign;
 	AvFlowMgrCallback flowCallback;
 	volatile uint32_t stopFlag;
 	volatile uint8_t currentState;

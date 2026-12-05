@@ -261,7 +261,8 @@ void AvCoreDemux::demuxThread()
 						if (marker != NULL) {
 							marker->isLoopBoundary = 1;
 							marker->size = 8;
-							if (auFifoList.at(i)->allocateAu(marker, marker->size) == 0)
+							marker->buffer = (uint8_t *)auFifoList.at(i)->allocateAu(marker->size);
+							if (marker->buffer != NULL)
 								auFifoList.at(i)->pushAu(marker);
 							else
 								avMspaceFree(marker);
@@ -280,7 +281,8 @@ void AvCoreDemux::demuxThread()
 							if (eofAu != NULL) {
 								eofAu->isEof = 1;
 								eofAu->size = 8;
-								if (auFifoList.at(i)->allocateAu(eofAu, eofAu->size) == 0)
+								eofAu->buffer = (uint8_t *)auFifoList.at(i)->allocateAu(eofAu->size);
+								if (eofAu->buffer != NULL)
 									auFifoList.at(i)->pushAu(eofAu);
 								else
 									avMspaceFree(eofAu);
@@ -308,8 +310,12 @@ void AvCoreDemux::demuxThread()
 		if (track < auFifoList.count && trackEnableList.at(track) != 0 && auFifoList.at(track) != NULL) {
 			while (stopFlag == 0 && auFifoList.at(track)->isBufferFull())
 				sceKernelDelayThread(1000);
-			if (stopFlag == 0 && au->size > 0 && auFifoList.at(track)->allocateAu(au, au->size) == 0) {
-				auFifoList.at(track)->pushAu(au);
+			if (stopFlag == 0 && au->size > 0) {
+				au->buffer = (uint8_t *)auFifoList.at(track)->allocateAu(au->size);
+				if (au->buffer != NULL)
+					auFifoList.at(track)->pushAu(au);
+				else
+					avMspaceFree(au);
 			} else {
 				avMspaceFree(au);
 			}

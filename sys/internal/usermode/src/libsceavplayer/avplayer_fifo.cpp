@@ -1,156 +1,210 @@
 #include "avplayer_internal.h"
 
+static inline int32_t avCreateSyncMutex(SceUID *outMutex, const char *name)
+{
+	if (outMutex == NULL)
+		return -1;
+	*outMutex = sceKernelCreateMutex(name, 0x2000u, 0, NULL);
+	return (*outMutex < 0) ? -1 : 0;
+}
+
 /* AvAuFifo implementation */
 int32_t AvAuFifo::init(uint32_t size, void *buffer, const char *name)
 {
-	if (buffer == NULL || size == 0)
-		return -1;
+	SceKernelLwMutexOptParam opt;
+	sceClibMemset(&opt, 0, sizeof(opt));
+	opt.size = sizeof(opt);
 
-	poolBase = (uint8_t *)buffer;
-	poolSize = size;
-	freeBytes = size;
-	highWaterMark = size;
-	lowWaterMark = 0;
-	maxAuSize = 0;
-	waitingFlag = 0;
-	abortFlag = 0;
-	fifoFlags = 0;
-	isFull = 0;
+	if (sceKernelCreateLwMutex(&criticalLock, name, 0, 0, &opt) < 0) {
+		avLogError(debugLevel, "Init", 16, " Cannot Create AU Critical");
+		return -1;
+	}
+
+	if (avCreateSyncMutex(&condMutex, name) < 0) {
+		avLogError(debugLevel, "Init", 21, " Cannot Create AU Mutex");
+		return -1;
+	}
+
+	condVar = sceKernelCreateCond(name, 0x2000u, condMutex, NULL);
+	if (condVar < 0) {
+		avLogError(debugLevel, "Init", 26, " Cannot Create AU Mutex Condition");
+		return -1;
+	}
 
 	mspace = sceClibMspaceCreate(buffer, size);
 	if (mspace == NULL) {
-		avLogError(debugLevel, "AvAuFifo::Init", 56, "Failed to create AU mspace");
+		avLogError(debugLevel, "Init", 32, " Failed to allocate memory: 0x%x [%d] ", buffer, size);
 		return -1;
 	}
 
-	condMutex = sceKernelCreateMutex(name != NULL ? name : "FilterAu", 0x2000u, 0, NULL);
-	if (condMutex < 0)
-		return -1;
-
-	condVar = sceKernelCreateCond(name != NULL ? name : "FilterAuCond", 0, condMutex, NULL);
-	if (condVar < 0) {
-		sceKernelDeleteMutex(condMutex);
-		condMutex = -1;
-		return -1;
-	}
+	avAtomicStore32(&isActive, 1u);
 	return 0;
 }
 
-int32_t AvAuFifo::allocateAu(AvAccessUnit *au, uint32_t size)
+void *AvAuFifo::allocateAu(uint32_t size)
 {
-	if (au == NULL || mspace == NULL)
-		return -1;
-
-	sceKernelLockMutex(condMutex, 1, NULL);
-	uint8_t *mem = NULL;
-	while (abortFlag == 0) {
-		SceSize aligned = (size + 3u) & ~3u;
-		if (aligned == 0)
-			aligned = 4;
-		mem = (uint8_t *)sceClibMspaceMalloc(mspace, aligned);
-		if (mem != NULL) {
-			isFull = 0;
-			au->buffer = mem;
-			au->capacity = aligned;
-			if (freeBytes >= aligned)
-				freeBytes -= aligned;
-			else
-				freeBytes = 0;
-			break;
-		}
-		isFull = 1;
-		waitingFlag = 1;
-		sceKernelWaitCond(condVar, NULL);
-		waitingFlag = 0;
+	if (isActive == 0) {
+		avLogError(debugLevel, "GetBufferSpace", 43, " AU FIFO is not active");
+		return NULL;
 	}
-	sceKernelUnlockMutex(condMutex, 1);
-	return (mem != NULL) ? 0 : -1;
+	if (size == 0) {
+		avLogError(debugLevel, "GetBufferSpace", 47, " Buffer req with size %d ", 0);
+		return NULL;
+	}
+
+	SceSize aligned = (size + 3u) & ~3u;
+	while (1) {
+		void *mem = sceClibMspaceMalloc(mspace, aligned);
+		if (mem != NULL)
+			return mem;
+		if (abortFlag == 1)
+			return NULL;
+		if (sceKernelLockMutex(condMutex, 1, NULL) < 0)
+			return NULL;
+		isFull = 1;
+		int32_t waitRet = sceKernelWaitCond(condVar, NULL);
+		uint32_t active = isActive;
+		isFull = 0;
+		if (waitRet < 0)
+			return NULL;
+		if (active == 0)
+			return NULL;
+		if (sceKernelUnlockMutex(condMutex, 1) < 0)
+			return NULL;
+	}
 }
 
 int32_t AvAuFifo::pushAu(AvAccessUnit *au)
 {
-	if (au == NULL)
+	if (isActive == 0)
+		return 0;
+	if (sceKernelLockLwMutex(&criticalLock, 1, NULL) < 0)
 		return -1;
-	sceKernelLockMutex(condMutex, 1, NULL);
-	queue.pushBack(au);
-	if (waitingFlag != 0)
-		sceKernelSignalCond(condVar);
-	sceKernelUnlockMutex(condMutex, 1);
+	if (isActive != 0) {
+		queue.pushBack(au);
+		if (sceKernelUnlockLwMutex(&criticalLock, 1) < 0)
+			return -1;
+	} else {
+		if (sceKernelUnlockLwMutex(&criticalLock, 1) < 0)
+			return -1;
+	}
 	return 0;
 }
 
 AvAccessUnit *AvAuFifo::peekAu()
 {
-	sceKernelLockMutex(condMutex, 1, NULL);
 	AvAccessUnit *front = NULL;
-	if (queue.count > 0)
+	if (isActive == 0 || queue.count < 1 || sceKernelLockLwMutex(&criticalLock, 1, NULL) < 0)
+		return front;
+	if (queue.count != 0)
 		front = queue.at(0);
-	sceKernelUnlockMutex(condMutex, 1);
+	if (sceKernelUnlockLwMutex(&criticalLock, 1) < 0)
+		return NULL;
 	return front;
 }
 
 int32_t AvAuFifo::popAndFreeAu(AvAccessUnit *au)
 {
-	sceKernelLockMutex(condMutex, 1, NULL);
-	if (queue.count > 0) {
-		AvAccessUnit *front = queue.at(0);
-		queue.eraseAt(0);
-		if (front != NULL && front->buffer != NULL && mspace != NULL) {
-			sceClibMspaceFree(mspace, front->buffer);
-			freeBytes += front->capacity;
-			front->buffer = NULL;
+	if (isActive == 0)
+		return 0;
+	if (condMutex == 0 || au->buffer == NULL || queue.count == 0)
+		return -1;
+	if (sceKernelLockLwMutex(&criticalLock, 1, NULL) < 0)
+		return -1;
+	if (isActive != 0) {
+		if (au->buffer != NULL) {
+			sceClibMspaceFree(mspace, au->buffer);
+			au->buffer = NULL;
 		}
-		isFull = 0;
-		if (waitingFlag != 0)
-			sceKernelSignalCond(condVar);
-	} else if (au != NULL && au->buffer != NULL && mspace != NULL) {
-		sceClibMspaceFree(mspace, au->buffer);
-		au->buffer = NULL;
+		queue.erase(queue.begin());
+		if (sceKernelUnlockLwMutex(&criticalLock, 1) < 0)
+			return -1;
+		if (sceKernelLockMutex(condMutex, 1, NULL) < 0)
+			return -1;
+		if (sceKernelSignalCond(condVar) < 0)
+			return -1;
+		if (sceKernelUnlockMutex(condMutex, 1) < 0)
+			return -1;
+	} else {
+		if (sceKernelUnlockLwMutex(&criticalLock, 1) < 0)
+			return -1;
 	}
-	sceKernelUnlockMutex(condMutex, 1);
 	return 0;
 }
 
 int32_t AvAuFifo::flush(void (*freeFunc)(void *))
 {
-	sceKernelLockMutex(condMutex, 1, NULL);
-	while (queue.count > 0) {
+	if (queue.count == 0)
+		return 0;
+	if (sceKernelLockLwMutex(&criticalLock, 1, NULL) < 0)
+		return -1;
+	while (queue.count != 0) {
 		AvAccessUnit *front = queue.at(0);
-		queue.eraseAt(0);
-		if (front != NULL) {
-			if (front->buffer != NULL && mspace != NULL) {
-				sceClibMspaceFree(mspace, front->buffer);
-				front->buffer = NULL;
-			}
-			if (freeFunc != NULL)
-				freeFunc(front);
+		if (front->buffer != NULL) {
+			sceClibMspaceFree(mspace, front->buffer);
+			front->buffer = NULL;
+			freeFunc(front);
 		}
+		queue.erase(queue.begin());
 	}
-	freeBytes = poolSize;
-	isFull = 0;
-	if (waitingFlag != 0)
-		sceKernelSignalCond(condVar);
-	sceKernelUnlockMutex(condMutex, 1);
+	sceKernelUnlockLwMutex(&criticalLock, 1);
 	return 0;
+}
+
+bool AvAuFifo::isEmptyReady()
+{
+	return isActive != 0 && queue.count == 0;
 }
 
 int32_t AvAuFifo::getCount()
 {
-	return (int32_t)queue.count;
+	if (isActive == 0)
+		return 0;
+	int32_t cnt = (int32_t)queue.count;
+	if (cnt != 0)
+		return cnt;
+	if (sceKernelLockMutex(condMutex, 1, NULL) < 0)
+		return -1;
+	if (sceKernelSignalCond(condVar) < 0)
+		return -1;
+	if (sceKernelUnlockMutex(condMutex, 1) < 0)
+		return -1;
+	return cnt;
 }
 
 int32_t AvAuFifo::destroy()
 {
-	signalAbort();
-	flush(avMspaceFree);
-	if (condVar >= 0) {
-		sceKernelDeleteCond(condVar);
-		condVar = -1;
+	avAtomicStore32(&isActive, 0u);
+	if (sceKernelDeleteLwMutex(&criticalLock) < 0) {
+		avLogError(debugLevel, "Finalize", 274, " Cannot Destroy AU Critical");
+		return -1;
 	}
-	if (condMutex >= 0) {
-		sceKernelDeleteMutex(condMutex);
-		condMutex = -1;
+	if (sceKernelDeleteCond(condVar) < 0) {
+		avLogError(debugLevel, "Finalize", 280, " Cannot Destroy AU Condition");
+		return -1;
 	}
+	if (sceKernelDeleteMutex(condMutex) < 0) {
+		avLogError(debugLevel, "Finalize", 286, " Cannot Destroy AU Mutex");
+		return -1;
+	}
+	return 0;
+}
+
+int32_t AvAuFifo::signalAbort()
+{
+	avAtomicStore32(&abortFlag, 1u);
+	if (sceKernelLockMutex(condMutex, 1, NULL) < 0)
+		return -1;
+	if (sceKernelSignalCond(condVar) < 0)
+		return -1;
+	if (sceKernelUnlockMutex(condMutex, 1) < 0)
+		return -1;
+	return 0;
+}
+
+int32_t AvAuFifo::clearAbort()
+{
+	avAtomicStore32(&abortFlag, 0u);
 	return 0;
 }
 
@@ -159,337 +213,387 @@ int32_t AvAuFifo::isBufferFull()
 	return (int32_t)isFull;
 }
 
-void AvAuFifo::signalAbort()
-{
-	sceKernelLockMutex(condMutex, 1, NULL);
-	abortFlag = 1;
-	sceKernelSignalCond(condVar);
-	sceKernelUnlockMutex(condMutex, 1);
-}
-
-void AvAuFifo::clearAbort()
-{
-	sceKernelLockMutex(condMutex, 1, NULL);
-	abortFlag = 0;
-	sceKernelUnlockMutex(condMutex, 1);
-}
-
 /* AvBaseClock implementation */
-void AvBaseClock::initBaseClock()
+int32_t AvBaseClock::initBaseClock()
 {
-	audioPts = 0;
-	videoPts = 0;
-	systemStartUs = 0;
-	baseMediaTime = 0;
-	lastMediaTime = 0;
-	pauseOffset = 0;
-	playbackSpeed = SCE_AVPLAYER_SPEED_NORMAL;
-	clockFlags = 0;
-	hasAudioClock = 0;
-	hasVideoClock = 0;
-	isRunning = 0;
-	isPaused = 0;
-	debugLevel = SCE_AVPLAYER_DBG_WARNINGS;
+	avAtomicStore32(&clockMode, 0u);
+	return 0;
 }
 
-void AvBaseClock::updateVideoPts(uint64_t pts)
+int32_t AvBaseClock::updateVideoPts(uint64_t pts)
 {
-	videoPts = pts;
-	hasVideoClock = 1;
-	if (!isRunning) {
-		systemStartUs = sceKernelGetProcessTimeWide();
-		baseMediaTime = pts;
-		isRunning = 1;
-	}
-	lastMediaTime = pts;
+	videoSysTime = (int64_t)(sceKernelGetProcessTimeWide() / 100ULL);
+	videoPts10k = (int64_t)(pts / 9ULL);
+	return 0;
 }
 
-void AvBaseClock::updateAudioPts(uint64_t pts)
+int32_t AvBaseClock::updateAudioPts(uint64_t pts)
 {
-	audioPts = pts;
-	hasAudioClock = 1;
-	if (!isRunning) {
-		systemStartUs = sceKernelGetProcessTimeWide();
-		baseMediaTime = pts;
-		isRunning = 1;
-	}
-	lastMediaTime = pts;
+	int64_t sysTime = (int64_t)(sceKernelGetProcessTimeWide() / 100ULL);
+	int64_t audioPts = (int64_t)(pts / 9ULL);
+	avAtomicStoreS64(&audioSysTime, sysTime);
+	avAtomicStoreS64(&audioPts10k, audioPts);
+	avAtomicStoreS64(&audioBaseOffset, sysTime - audioPts);
+	return 0;
 }
 
 uint64_t AvBaseClock::getVideoPts()
 {
-	return videoPts;
+	int64_t pts = videoPts10k;
+	if (pts >= 0)
+		return (uint64_t)(9LL * pts);
+	return 0;
 }
 
 uint64_t AvBaseClock::getAudioPts()
 {
-	return audioPts;
+	int64_t pts = audioPts10k;
+	if (pts >= 0)
+		return (uint64_t)(9LL * pts);
+	return 0;
 }
 
-int32_t AvBaseClock::evaluateVideoSync(uint64_t framePts)
+int32_t AvBaseClock::evaluateVideoSync()
 {
-	if (!isRunning)
-		return AV_CLOCK_SHOW_NOW;
-
-	uint64_t refTime = getCurrentMediaTime90k();
-	int64_t diff = (int64_t)framePts - (int64_t)refTime;
-
-	if (diff > 3000)
-		return AV_CLOCK_WAIT;
-	if (diff < -4500)
-		return AV_CLOCK_DROP_LATE;
-	if (hasAudioClock && (int64_t)audioPts - (int64_t)framePts > 9000)
-		return AV_CLOCK_AUDIO_AHEAD;
-	if (!hasAudioClock)
+	if (audioBaseOffset == -1 || videoPts10k == -1)
 		return AV_CLOCK_NO_AUDIO;
-	return AV_CLOCK_SHOW_NOW;
+
+	int64_t now10k = (int64_t)(sceKernelGetProcessTimeWide() / 100ULL);
+	int32_t speed = (int32_t)playbackSpeed;
+	int64_t vPts = videoPts10k;
+
+	if (speed == 100) {
+		int64_t diff = 2 * now10k - (vPts + videoSysTime + audioBaseOffset);
+		if (normalResumeFlag != 0) {
+			if (diff < -6900)
+				return AV_CLOCK_WAIT;
+			normalResumeFlag = 0;
+		}
+		if (diff > 2800)
+			return AV_CLOCK_AUDIO_AHEAD;
+		if (diff < -6900)
+			return AV_CLOCK_DROP_LATE;
+		return (diff < 200) ? AV_CLOCK_WAIT : AV_CLOCK_SHOW_NOW;
+	} else {
+		int64_t deltaPts = vPts - trickStartPts10k;
+		int64_t speedFactor = (int64_t)speed / 100LL;
+		int64_t diff = (now10k - trickStartSysTime) - (deltaPts / speedFactor);
+		if (diff > 2800)
+			return AV_CLOCK_AUDIO_AHEAD;
+		if (diff < -6900)
+			return AV_CLOCK_WAIT;
+		return (diff < 200) ? AV_CLOCK_WAIT : AV_CLOCK_SHOW_NOW;
+	}
 }
 
-void AvBaseClock::setPlaybackSpeed(int32_t speed)
+int32_t AvBaseClock::setPlaybackSpeed(int32_t speed)
 {
-	baseMediaTime = getCurrentMediaTime90k();
-	systemStartUs = sceKernelGetProcessTimeWide();
-	playbackSpeed = speed;
+	if (speed == 0)
+		return -1;
+	if (speed == 100) {
+		avAtomicStore32(&playbackSpeed, 100u);
+		int64_t vPts = videoPts10k;
+		int64_t vSys = videoSysTime;
+		normalResumeFlag = 1;
+		audioPts10k = vPts;
+		audioSysTime = vSys;
+		avAtomicStoreS64(&audioBaseOffset, vSys - vPts);
+	} else {
+		int64_t now10k = (int64_t)(sceKernelGetProcessTimeWide() / 100ULL);
+		avAtomicStoreS64(&trickStartSysTime, now10k);
+		avAtomicStoreS64(&trickStartPts10k, videoPts10k);
+		avAtomicStore32(&playbackSpeed, (uint32_t)speed);
+		normalResumeFlag = 0;
+	}
+	return 0;
 }
 
-void AvBaseClock::resumeClock()
+int32_t AvBaseClock::resumeClock()
 {
-	systemStartUs = sceKernelGetProcessTimeWide();
-	baseMediaTime = lastMediaTime;
-	isPaused = 0;
-	isRunning = 1;
+	int64_t sys1 = (int64_t)(sceKernelGetProcessTimeWide() / 100ULL);
+	uint64_t raw2 = sceKernelGetProcessTimeWide();
+	avAtomicStoreS64(&audioSysTime, sys1);
+	avAtomicStoreS64(&audioBaseOffset, sys1 - audioPts10k);
+	int64_t sys2 = (int64_t)(raw2 / 100ULL);
+	avAtomicStoreS64(&videoSysTime, sys2);
+	return 0;
 }
 
-void AvBaseClock::resetClock()
+int32_t AvBaseClock::resetClock()
 {
-	audioPts = 0;
-	videoPts = 0;
-	systemStartUs = 0;
-	baseMediaTime = 0;
-	lastMediaTime = 0;
-	pauseOffset = 0;
-	hasAudioClock = 0;
-	hasVideoClock = 0;
-	isRunning = 0;
-	isPaused = 0;
+	audioBaseOffset = -1;
+	videoPts10k = -1;
+	videoSysTime = 0;
+	audioSysTime = 0;
+	audioPts10k = 0;
+	trickStartPts10k = 0;
+	trickStartSysTime = 0;
+	normalResumeFlag = 0;
+	clockMode = 0;
+	playbackSpeed = 100u;
+	return 0;
 }
 
-uint64_t AvBaseClock::getCurrentMediaTime90k()
+int64_t AvBaseClock::getCurrentMediaTime90k()
 {
-	if (!isRunning)
-		return baseMediaTime;
-	uint64_t nowUs = sceKernelGetProcessTimeWide();
-	uint64_t elapsedUs = (nowUs > systemStartUs) ? (nowUs - systemStartUs) : 0;
-	int64_t speed = (playbackSpeed != 0) ? (int64_t)playbackSpeed : 100;
-	int64_t delta90k = ((int64_t)elapsedUs * 9 * speed) / 10000;
-	int64_t mediaNow = (int64_t)baseMediaTime + delta90k;
-	if (mediaNow < 0)
-		mediaNow = 0;
-	return (uint64_t)mediaNow;
+	return 9LL * audioPts10k;
 }
 
 int32_t AvBaseClock::getPlaybackSpeed()
 {
-	return playbackSpeed;
+	return (int32_t)playbackSpeed;
 }
 
-uint64_t AvBaseClock::getCurrentMediaTimeMs()
+int64_t AvBaseClock::getCurrentMediaTimeMs()
 {
-	return getCurrentMediaTime90k() / 90u;
+	uint64_t nowUs = sceKernelGetProcessTimeWide();
+	return 9LL * (audioPts10k + (int64_t)(nowUs / 100ULL) - audioSysTime);
 }
 
 /* AvOutputFifo implementation */
 int32_t AvOutputFifo::init(uint32_t totalSize, uint32_t frameSize, uint32_t maxSlots, void *buffer, const char *name, int32_t dbgLevel)
 {
-	if (buffer == NULL || totalSize == 0 || frameSize == 0)
+	debugLevel = dbgLevel;
+	if (totalSize == 0 || frameSize == 0 || maxSlots == 0 || buffer == NULL || name == NULL)
 		return -1;
 
-	poolBase = (uint8_t *)buffer;
-	poolSize = totalSize;
 	slotSize = frameSize;
 	slotCount = totalSize / frameSize;
+	poolBase = (uint8_t *)buffer;
 	maxHoldCount = maxSlots;
-	allocatedCount = 0;
-	waitingFlag = 0;
-	abortFlag = 0;
-	isFull = 0;
-	debugLevel = dbgLevel;
 
-	condMutex = sceKernelCreateMutex(name != NULL ? name : "decbuff", 0x2000u, 0, NULL);
-	if (condMutex < 0)
+	if (avCreateSyncMutex(&condMutex, name) < 0)
 		return -1;
 
-	condVar = sceKernelCreateCond(name != NULL ? name : "decbuffCond", 0, condMutex, NULL);
+	condVar = sceKernelCreateCond(name, 0x2000u, condMutex, NULL);
 	if (condVar < 0) {
 		sceKernelDeleteMutex(condMutex);
-		condMutex = -1;
 		return -1;
 	}
+
+	avAtomicStore32(&isActive, 1u);
+	slotUsedFlags = (uint8_t *)avMspaceAlloc(1, slotCount);
+	sceClibMemset(slotUsedFlags, 0, slotCount);
+	avLogDebug(debugLevel, "Init", 46, "Created OutputFifo with %d, framesize: %d, memBuf ", totalSize, frameSize);
 	return 0;
 }
 
 uint8_t *AvOutputFifo::acquireBuffer(uint32_t *outIndex)
 {
-	sceKernelLockMutex(condMutex, 1, NULL);
-	uint8_t *result = NULL;
-	while (abortFlag == 0) {
-		if (readyQueue.count + freeQueue.count < slotCount) {
-			uint32_t idx = allocatedCount % slotCount;
-			allocatedCount++;
-			if (outIndex != NULL)
-				*outIndex = idx;
-			result = poolBase + (idx * slotSize);
-			isFull = 0;
+	if (isActive == 0 || sceKernelLockMutex(condMutex, 1, NULL) < 0)
+		return NULL;
+
+	uint32_t totalQueued = readyQueue.count + freeQueue.count;
+	while (totalQueued >= slotCount) {
+		if (abortFlag == 1) {
+			sceKernelUnlockMutex(condMutex, 1);
+			return NULL;
+		}
+		uint32_t timeout = 1000;
+		isFull = 1;
+		if (sceKernelWaitCond(condVar, &timeout) < 0) {
+			sceKernelUnlockMutex(condMutex, 1);
+			return NULL;
+		}
+	}
+
+	int32_t found = -1;
+	*outIndex = 0xFFFFFFFFu;
+	for (uint32_t i = 0; i < slotCount; i++) {
+		if (slotUsedFlags[i] == 0) {
+			*outIndex = i;
+			found = (int32_t)i;
 			break;
 		}
-		isFull = 1;
-		waitingFlag = 1;
-		sceKernelWaitCond(condVar, NULL);
-		waitingFlag = 0;
 	}
-	sceKernelUnlockMutex(condMutex, 1);
-	return result;
+
+	if (found < 0 || (uint32_t)found >= slotCount) {
+		sceKernelUnlockMutex(condMutex, 1);
+		return NULL;
+	}
+
+	isFull = 0;
+	if (sceKernelUnlockMutex(condMutex, 1) < 0 || abortFlag == 1)
+		return NULL;
+
+	return poolBase + (*outIndex * slotSize);
 }
 
 int32_t AvOutputFifo::pushFrame(AvDecodedFrame *frame)
 {
-	if (frame == NULL)
+	if (isActive == 0)
+		return 0;
+	if (sceKernelLockMutex(condMutex, 1, NULL) < 0)
 		return -1;
-	sceKernelLockMutex(condMutex, 1, NULL);
+
+	uint32_t slot = frame->slotIndex;
+	slotUsedFlags[slot] = 1;
 	readyQueue.pushBack(frame);
-	if (waitingFlag != 0)
-		sceKernelSignalCond(condVar);
-	sceKernelUnlockMutex(condMutex, 1);
+
+	if (sceKernelUnlockMutex(condMutex, 1) < 0)
+		return -1;
+	if (slot >= slotCount)
+		return -1;
+
+	uint32_t nextIdx = (writeIndex + 1u) % slotCount;
+	avAtomicStore32(&writeIndex, nextIdx);
+	avAtomicIncS32(&inUseCount);
 	return 0;
 }
 
-AvDecodedFrame *AvOutputFifo::peekOrPopReady(uint32_t popFlag)
+AvDecodedFrame *AvOutputFifo::peekOrPopReady(uint8_t popFlag)
 {
-	sceKernelLockMutex(condMutex, 1, NULL);
-	AvDecodedFrame *frame = NULL;
-	if (readyQueue.count > 0) {
-		frame = readyQueue.at(0);
-		if (popFlag != 0) {
-			readyQueue.eraseAt(0);
-			freeQueue.pushBack(frame);
-		}
-	}
-	sceKernelUnlockMutex(condMutex, 1);
-	return frame;
-}
-
-AvDecodedFrame *AvOutputFifo::popReadyNoWait()
-{
-	if (slotCount == 0)
+	if (readyQueue.count < 1 || isActive == 0)
 		return NULL;
 	if (sceKernelLockMutex(condMutex, 1, NULL) < 0)
 		return NULL;
 
-	AvDecodedFrame *frame = NULL;
+	AvDecodedFrame *result = NULL;
+	if (popFlag == 1) {
+		if (readyQueue.count != 0) {
+			AvDecodedFrame *front = readyQueue.at(0);
+			if (front != NULL) {
+				freeQueue.pushBack(front);
+				readyQueue.erase(readyQueue.begin());
+			}
+		}
+		if (freeQueue.count != 0)
+			result = freeQueue.at(freeQueue.count - 1);
+	} else if (readyQueue.count != 0) {
+		result = readyQueue.at(0);
+	}
+
+	if (sceKernelUnlockMutex(condMutex, 1) < 0)
+		return NULL;
+	return result;
+}
+
+AvDecodedFrame *AvOutputFifo::popReadyNoWait()
+{
+	if (isActive == 0)
+		return NULL;
+	if (sceKernelLockMutex(condMutex, 1, NULL) < 0)
+		return NULL;
+
 	if (readyQueue.count != 0) {
-		frame = readyQueue.at(0);
-		if (frame != NULL) {
-			freeQueue.pushBack(frame);
-			readyQueue.eraseAt(0);
-			isFull = 0;
-			if (waitingFlag != 0)
-				sceKernelSignalCond(condVar);
+		AvDecodedFrame *front = readyQueue.at(0);
+		if (front != NULL) {
+			freeQueue.pushBack(front);
+			readyQueue.erase(readyQueue.begin());
 		}
 	}
-	sceKernelUnlockMutex(condMutex, 1);
-	return frame;
+
+	AvDecodedFrame *result = NULL;
+	if (freeQueue.count != 0)
+		result = freeQueue.at(freeQueue.count - 1);
+
+	if (sceKernelUnlockMutex(condMutex, 1) < 0)
+		return NULL;
+	return result;
 }
 
 AvDecodedFrame *AvOutputFifo::popReady()
 {
-	sceKernelLockMutex(condMutex, 1, NULL);
-	AvDecodedFrame *frame = NULL;
-	if (readyQueue.count > 0) {
-		frame = readyQueue.at(0);
-		readyQueue.eraseAt(0);
-		isFull = 0;
-		if (waitingFlag != 0)
-			sceKernelSignalCond(condVar);
+	if (readyQueue.count < 1 || isActive == 0)
+		return NULL;
+	if (sceKernelLockMutex(condMutex, 1, NULL) < 0)
+		return NULL;
+
+	AvDecodedFrame *front = NULL;
+	if (readyQueue.count != 0) {
+		front = readyQueue.at(0);
+		slotUsedFlags[front->slotIndex] = 0;
+		readyQueue.erase(readyQueue.begin());
+		avAtomicDecS32(&inUseCount);
 	}
-	sceKernelUnlockMutex(condMutex, 1);
-	return frame;
+
+	if (sceKernelSignalCond(condVar) < 0) {
+		sceKernelUnlockMutex(condMutex, 1);
+		return NULL;
+	}
+	if (sceKernelUnlockMutex(condMutex, 1) < 0)
+		return NULL;
+	return front;
 }
 
-AvDecodedFrame *AvOutputFifo::releaseOldest(uint32_t forceFlag)
+AvDecodedFrame *AvOutputFifo::releaseOldest(uint8_t forceFlag)
 {
-	sceKernelLockMutex(condMutex, 1, NULL);
-	AvDecodedFrame *released = NULL;
-	if (freeQueue.count > maxHoldCount || (forceFlag != 0 && freeQueue.count > 0)) {
-		released = freeQueue.at(0);
-		freeQueue.eraseAt(0);
-		isFull = 0;
-		if (waitingFlag != 0)
-			sceKernelSignalCond(condVar);
+	if (isActive == 0)
+		return NULL;
+	if (condMutex == 0 || condVar == 0 || freeQueue.count == 0)
+		return NULL;
+	if (sceKernelLockMutex(condMutex, 1, NULL) < 0)
+		return NULL;
+
+	if (freeQueue.count < maxHoldCount && forceFlag == 0) {
+		sceKernelUnlockMutex(condMutex, 1);
+		return NULL;
 	}
-	sceKernelUnlockMutex(condMutex, 1);
-	return released;
+
+	AvDecodedFrame *oldest = freeQueue.at(0);
+	slotUsedFlags[oldest->slotIndex] = 0;
+	freeQueue.erase(freeQueue.begin());
+	avAtomicDecS32(&inUseCount);
+
+	if (sceKernelSignalCond(condVar) < 0) {
+		sceKernelUnlockMutex(condMutex, 1);
+		return NULL;
+	}
+	if (sceKernelUnlockMutex(condMutex, 1) < 0)
+		return NULL;
+	return oldest;
+}
+
+bool AvOutputFifo::isLow()
+{
+	if (isActive == 0)
+		return true;
+	return inUseCount < 2;
 }
 
 int32_t AvOutputFifo::getReadyCount()
 {
-	return (int32_t)readyQueue.count;
+	return (isActive != 0) ? (int32_t)inUseCount : -1;
 }
 
 int32_t AvOutputFifo::destroy()
 {
-	signalAbort();
-	sceKernelLockMutex(condMutex, 1, NULL);
-	while (readyQueue.count > 0) {
-		AvDecodedFrame *frame = readyQueue.at(0);
-		readyQueue.eraseAt(0);
-		if (frame != NULL)
-			avMspaceFree(frame);
+	avAtomicStore32(&isActive, 0u);
+	if (sceKernelDeleteCond(condVar) < 0)
+		return -1;
+	condVar = 0;
+	if (sceKernelDeleteMutex(condMutex) < 0)
+		return -1;
+	if (slotUsedFlags != NULL) {
+		avMspaceFree(slotUsedFlags);
+		slotUsedFlags = NULL;
 	}
-	while (freeQueue.count > 0) {
-		AvDecodedFrame *frame = freeQueue.at(0);
-		freeQueue.eraseAt(0);
-		if (frame != NULL)
-			avMspaceFree(frame);
-	}
-	sceKernelUnlockMutex(condMutex, 1);
+	condMutex = 0;
+	return 0;
+}
 
-	if (condVar >= 0) {
-		sceKernelDeleteCond(condVar);
-		condVar = -1;
-	}
-	if (condMutex >= 0) {
-		sceKernelDeleteMutex(condMutex);
-		condMutex = -1;
+int32_t AvOutputFifo::signalAbort()
+{
+	avLogDebug(debugLevel, "StopWaiting", 371, " Signalled...");
+	avAtomicStore32(&abortFlag, 1u);
+	if (sceKernelLockMutex(condMutex, 1, NULL) >= 0) {
+		if (sceKernelSignalCond(condVar) < 0) {
+			sceKernelUnlockMutex(condMutex, 1);
+			return 0;
+		}
+		sceKernelUnlockMutex(condMutex, 1);
 	}
 	return 0;
 }
 
-void AvOutputFifo::signalAbort()
+int32_t AvOutputFifo::clearAbort()
 {
-	sceKernelLockMutex(condMutex, 1, NULL);
-	abortFlag = 1;
-	sceKernelSignalCond(condVar);
-	sceKernelUnlockMutex(condMutex, 1);
-}
-
-void AvOutputFifo::clearAbort()
-{
-	sceKernelLockMutex(condMutex, 1, NULL);
-	abortFlag = 0;
-	sceKernelUnlockMutex(condMutex, 1);
+	avLogDebug(debugLevel, "ContinueWaiting", 392, " Signalled...");
+	avAtomicStore32(&abortFlag, 0u);
+	return 0;
 }
 
 int32_t AvOutputFifo::isBufferFull()
 {
 	return (int32_t)isFull;
-}
-
-bool AvAuFifo::isEmptyReady()
-{
-	return condMutex != 0 && queue.count == 0;
-}
-
-bool AvOutputFifo::isLow()
-{
-	return slotCount == 0 || allocatedCount < 2;
 }
