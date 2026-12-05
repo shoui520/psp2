@@ -756,3 +756,91 @@ extern "C" int swSerializeHeadersCopy(SwAkePacket *self, unsigned char *out,
 		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
 	return err;
 }
+
+/* swapped 16-bit values from +0x3c/+0x44/+0x4c pointers */
+struct SwPtr3CWordView {
+	unsigned char gap[0x3c];
+	unsigned char *pointer;
+};
+
+struct SwPtr44WordView {
+	unsigned char gap[0x44];
+	unsigned char *pointer;
+};
+
+struct SwPtr4CWordView {
+	unsigned char gap[0x4c];
+	unsigned char *pointer;
+};
+
+struct SwPtrTarget28View {
+	unsigned char gap[0x28];
+	unsigned char swapped[2];
+	unsigned char nibble;
+};
+
+
+extern "C" int swPtr3CGetSwappedCopy(void *self, unsigned short *out)
+{
+	struct SwPtr3CWordView *view = (struct SwPtr3CWordView *)self;
+
+	if (view->pointer == 0)
+		return 4;
+	memcpy(out, view->pointer, 2);
+	*out = swSwap16(*out);
+	return 0;
+}
+
+extern "C" int swPtr44GetSwappedCopy(void *self, unsigned short *out)
+{
+	struct SwPtr3CWordView *view = (struct SwPtr3CWordView *)self;
+
+	if (view->pointer == 0)
+		return 4;
+	memcpy(out, view->pointer, 2);
+	*out = swSwap16(*out);
+	return 0;
+}
+
+extern "C" int swPtr44TargetGetCopy(void *self, unsigned short *out)
+{
+	struct SwPtr44WordView *view = (struct SwPtr44WordView *)self;
+	struct SwPtrTarget28View *target;
+
+	if (view->pointer == 0)
+		return 4;
+	target = (struct SwPtrTarget28View *)view->pointer;
+	memcpy(out, target->swapped, 2);
+	*out = swSwap16(*out);
+	return 0;
+}
+
+extern "C" int swPtr44TargetNibbleCopy(void *self, unsigned short *out,
+				       unsigned char *nibble)
+{
+	struct SwPtr44WordView *view = (struct SwPtr44WordView *)self;
+	struct SwPtrTarget28View *target;
+
+	if (view->pointer == 0)
+		return 4;
+	target = (struct SwPtrTarget28View *)view->pointer;
+	memcpy(out, target->swapped, 2);
+	*out = swSwap16(*out);
+	*nibble = target->nibble & 0xF;
+	return 0;
+}
+
+extern "C" int swPtr4CTargetNibbleCopy(void *self, unsigned short *out,
+				       unsigned char *nibble)
+{
+	struct SwPtr4CWordView *view = (struct SwPtr4CWordView *)self;
+	struct SwPtrTarget28View *target;
+
+	if (view->pointer == 0)
+		return 4;
+	target = (struct SwPtrTarget28View *)view->pointer;
+	memcpy(out, target->swapped, 2);
+	*out = swSwap16(*out);
+	*nibble = target->nibble & 0xF;
+	return 0;
+}

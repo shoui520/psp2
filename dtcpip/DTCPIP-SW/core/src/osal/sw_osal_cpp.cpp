@@ -1351,3 +1351,24 @@ extern "C" size_t SwListBaseSizeAt8(void *object)
 {
 	return ((SwListOwnerAt8 *)object)->list.size();
 }
+
+struct SwNetAddressEqualView {
+	void *vptr;
+	SwString host;
+	unsigned short port;
+	unsigned short reserved;
+};
+
+extern "C" int swNetAddressEqualCopy(void *self, void *other)
+{
+	struct SwNetAddressEqualView *mine = (struct SwNetAddressEqualView *)self;
+	struct SwNetAddressEqualView *theirs = (struct SwNetAddressEqualView *)other;
+	unsigned char result = 1;
+
+	if (self != other) {
+		if (mine->port != theirs->port ||
+		    mine->host.compare(theirs->host) != 0)
+			return 0;
+	}
+	return result;
+}
