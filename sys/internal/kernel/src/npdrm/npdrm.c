@@ -2132,7 +2132,8 @@ int NpDrmFormatRifName(char *name, SceSize size, SceUInt64 accountId,
  * The PSM license checks run the same two workers with the PSM key (key type 4/5) on a
  * 768-byte message followed by its 256-byte RSA-2048 signature.
  */
-__attribute__((noinline)) int NpDrmPsmVerifyActData(void *buffer)
+__attribute__((noinline, optimize("O3")))
+int NpDrmPsmVerifyActData(void *buffer)
 {
 	const struct PsmDrmActivationData *activation = buffer;
 	struct NpDrmRsaVerifyArgs args;
@@ -2147,7 +2148,8 @@ __attribute__((noinline)) int NpDrmPsmVerifyActData(void *buffer)
 		(int (*)(void *))NpDrmRsaVerify, &args);
 }
 
-__attribute__((noinline)) int NpDrmPsmVerifyRif(void *buffer)
+__attribute__((noinline, optimize("O3")))
+int NpDrmPsmVerifyRif(void *buffer)
 {
 	const ScePsmDrmLicense *license = buffer;
 	struct NpDrmRsaVerifyArgs args;
@@ -2162,6 +2164,7 @@ __attribute__((noinline)) int NpDrmPsmVerifyRif(void *buffer)
 		(int (*)(void *))NpDrmRsaVerify, &args);
 }
 
+__attribute__((optimize("O3")))
 int NpDrmEcdsaVerifyData(const void *data, SceSize size, const void *signature,
 	int curve)
 {
