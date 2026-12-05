@@ -87,10 +87,39 @@ static inline void ShowWidget(ui::Widget *widget, Timer *timer)
 
 static inline void HideWidget(ui::Widget *widget, Timer *timer)
 {
+	float total = timer != NULL ? timer->GetTotalTime() : 0.0f;
+
 	widget->m_transition_complete = false;
 	widget->m_transition = 0xff;
-	widget->DoTransitionReverse_core(timer != NULL ? timer->GetTotalTime() : 0.0f, true);
+	widget->DoTransitionReverse_core(total, true);
 	ScePafWidget_4588699E(widget, timer, 2, 0.0f, NULL);
+}
+
+static inline ui::Widget *FindSceneChild(ui::Scene *scene, uint32_t hash)
+{
+	return scene->FindChild(IDParam(s_empty_name, hash), 0);
+}
+
+static inline void SetWidgetColor(ui::Widget *widget, float r, float g, float b, float a)
+{
+	widget->SetColor(math::v4(r, g, b, a));
+}
+
+static inline void SetWidgetSize(ui::Widget *widget, float x, float y, float z, float w)
+{
+	widget->SetSize(math::v4(x, y, z, w));
+}
+
+static inline void SetWidgetPos(ui::Widget *widget, float x, float y, float z, float w)
+{
+	widget->SetPos(math::v4(x, y, z, w));
+}
+
+static inline const ui::AdjustParam &GetAdjustParam(const ui::Widget *widget)
+{
+	if (widget->m_adjust_param != NULL)
+		return *widget->m_adjust_param;
+	return ScePafWidget_BE1CEA2E;
 }
 
 /* the IME's parameter of no text field: the system IME's defaults and the most text */
@@ -155,7 +184,6 @@ static void OnEnter(int32_t type, ui::Handler *self, ui::Event *e, void *userdat
 void RemoteOskDialog::Layout(bool open)
 {
 	ui::Widget *frame;
-	ui::Button *enter;
 
 	if (m_textBox != NULL) {
 		m_textBox->DestroyWidget();
@@ -170,31 +198,39 @@ void RemoteOskDialog::Layout(bool open)
 					      Plugin::TemplateOpenParam());
 	m_scrollView = REMOTE_OSK_DIALOG_FIND(m_scene, ui::ScrollView, REMOTE_OSK_DIALOG_SCROLL_VIEW);
 	m_textBox = REMOTE_OSK_DIALOG_FIND(m_scene, ui::TextBox, REMOTE_OSK_DIALOG_TEXT_BOX);
-	frame = m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_TEXT_FRAME), 0);
-	frame->SetMetaAlpha(0.0f);
-	frame->SetSize(math::v4(624.0f, 174.0f, 0.0f, 0.0f));
-	frame->SetPos(math::v4(-90.0f, 127.0f, 0.0f, 0.0f));
-	enter = REMOTE_OSK_DIALOG_FIND(m_scene, ui::Button, REMOTE_OSK_DIALOG_ENTER_BUTTON);
-	enter->SetMetaAlpha(0.0f);
-	enter->SetPos(math::v4(315.0f, 65.0f, 0.0f, 0.0f));
+	{
+		ui::Widget *textFrame = m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_TEXT_FRAME), 0);
+
+		textFrame->SetMetaAlpha(0.0f);
+		SetWidgetSize(textFrame, 624.0f, 174.0f, 0.0f, 0.0f);
+		SetWidgetPos(textFrame, -90.0f, 127.0f, 0.0f, 0.0f);
+	}
+	{
+		ui::Button *enter = REMOTE_OSK_DIALOG_FIND(m_scene, ui::Button, REMOTE_OSK_DIALOG_ENTER_BUTTON);
+
+		enter->SetMetaAlpha(0.0f);
+		SetWidgetPos(enter, 315.0f, 65.0f, 0.0f, 0.0f);
+	}
 	if (m_scrollView != NULL) {
 		int infobar;
 
 		m_scrollView->m_clip_mode = 1;
-		m_scrollView->SetColor(math::v4(0.5f, 0.5f, 0.5f, 0.0f));
+		SetWidgetColor(m_scrollView, 0.5f, 0.5f, 0.5f, 0.0f);
 		infobar = 0;
 		if (m_infobarShown)
 			infobar = REMOTE_OSK_DIALOG_INFOBAR_HEIGHT;
 		if (!(m_imeParam.option & SCE_IME_OPTION_MULTILINE)) {
 			float x = m_scrollView->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_x();
 			float width = 804.0f - m_scrollView->GetSize(0)->extract_x();
+			float y = 169.0f - (float)infobar;
 			float top = 0.0f;
 
+			x += width * 0.5f;
 			if (m_idle)
 				top = 164.0f;
+			y -= top;
 			m_scrollView->SetSize(math::v4(796.0f, 50.0f, 0.0f, 0.0f));
-			m_scrollView->SetPos(math::v4(x + width * 0.5f, (169.0f - (float)infobar) - top,
-						      0.0f, 0.0f));
+			m_scrollView->SetPos(math::v4(x, y, 0.0f, 0.0f));
 		} else {
 			m_scrollView->SetSize(math::v4(m_scrollView->GetSize(0)->extract_x() - 8.0f,
 						       (m_scrollView->GetSize(0)->extract_y() - 8.0f) - (float)infobar,
@@ -222,8 +258,7 @@ void RemoteOskDialog::Layout(bool open)
 		m_textBox->SetAlign(m_textBox->m_align_x, 2, m_textBox->m_align_z, NULL);
 		ScePafWidget_3EB376F2(m_textBox, TextFilter);
 		{
-			ui::AdjustParam adjustParam(m_textBox->m_adjust_param != NULL ?
-						    *m_textBox->m_adjust_param : ScePafWidget_BE1CEA2E);
+			ui::AdjustParam adjustParam = GetAdjustParam(m_textBox);
 
 			/* one line: no word wrap, centred; more: wrapped from the top, scrolled with the
 			   scroll view */
@@ -269,51 +304,55 @@ void RemoteOskDialog::Layout(bool open)
 				m_clearButton->SetSize(math::v4(32.0f, 32.0f, 0.0f, 0.0f));
 				m_clearButton->SetPos(math::v4(m_textBox->GetSize(0)->extract_x() * 0.5f - half,
 							       0.0f, 0.0f, 0.0f));
-				m_clearButton->AddEventListener(ui::ButtonBase::CB_BTN_DECIDE,
-								new ui::EventCBListener(OnClear, this));
+				m_clearButton->AddEventCallback(ui::ButtonBase::CB_BTN_DECIDE, OnClear, this);
 				HideWidget(m_clearButton, NULL);
 			}
 		}
 	}
-	enter = REMOTE_OSK_DIALOG_FIND(m_scene, ui::Button, REMOTE_OSK_DIALOG_ENTER_BUTTON);
-	if (enter != NULL) {
-		uint32_t label;
+	{
+		ui::Button *enter = REMOTE_OSK_DIALOG_FIND(m_scene, ui::Button, REMOTE_OSK_DIALOG_ENTER_BUTTON);
 
-		if (!(m_imeParam.option & SCE_IME_OPTION_MULTILINE)) {
-			float x = enter->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_x();
-			float y = m_scrollView->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y();
+		if (enter != NULL) {
+			uint32_t label;
 
-			enter->SetPos(math::v4(x, y - 60.0f, 0.0f, 0.0f));
-		}
-		enter->Disable(false);
-		enter->DeleteEventCallback(ui::ButtonBase::CB_BTN_DECIDE, OnEnter, this);
-		if (m_idle) {
-			enter->SetString(wstring(g_remoteOskDialogPlugin->GetString(
-				IDParam(s_empty_name, REMOTE_OSK_DIALOG_STR_ENTER))));
-		} else {
-			switch (m_imeParam.enterLabel) {
-			case SCE_IME_ENTER_LABEL_SEND:
-				label = REMOTE_OSK_DIALOG_STR_SEND;
-				break;
-			case SCE_IME_ENTER_LABEL_SEARCH:
-				label = REMOTE_OSK_DIALOG_STR_SEARCH;
-				break;
-			case SCE_IME_ENTER_LABEL_GO:
-				label = REMOTE_OSK_DIALOG_STR_GO;
-				break;
-			default:
-				label = REMOTE_OSK_DIALOG_STR_ENTER;
-				break;
+			if (!(m_imeParam.option & SCE_IME_OPTION_MULTILINE)) {
+				float x = enter->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_x();
+				float y = m_scrollView->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y();
+
+				SetWidgetPos(enter, x, y - 60.0f, 0.0f, 0.0f);
 			}
-			enter->SetString(wstring(g_remoteOskDialogPlugin->GetString(
-				IDParam(s_empty_name, label))));
+			enter->Disable(false);
+			enter->DeleteEventCallback(ui::ButtonBase::CB_BTN_DECIDE, OnEnter, this);
+			if (m_idle) {
+				enter->SetString(wstring(g_remoteOskDialogPlugin->GetString(
+					IDParam(s_empty_name, REMOTE_OSK_DIALOG_STR_ENTER))));
+			} else {
+				switch (m_imeParam.enterLabel) {
+				case SCE_IME_ENTER_LABEL_DEFAULT:
+				default:
+					label = REMOTE_OSK_DIALOG_STR_ENTER;
+					break;
+				case SCE_IME_ENTER_LABEL_SEND:
+					label = REMOTE_OSK_DIALOG_STR_SEND;
+					break;
+				case SCE_IME_ENTER_LABEL_SEARCH:
+					label = REMOTE_OSK_DIALOG_STR_SEARCH;
+					break;
+				case SCE_IME_ENTER_LABEL_GO:
+					label = REMOTE_OSK_DIALOG_STR_GO;
+					break;
+				}
+				enter->SetString(wstring(g_remoteOskDialogPlugin->GetString(
+					IDParam(s_empty_name, label))));
+			}
 		}
 	}
 	if (!open) {
 		m_scrollView->SetMetaAlpha(1.0f);
 		m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_TEXT_FRAME), 0)->SetMetaAlpha(1.0f);
 		m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_ENTER_BUTTON), 0)->SetMetaAlpha(1.0f);
-		m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_WAIT_TEXT), 0)->SetMetaAlpha(1.0f);
+		m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_WAIT_TEXT), 0)->
+			SetMetaAlpha(m_idle ? 1.0f : 0.0f);
 	}
 }
 
@@ -336,44 +375,44 @@ RemoteOskDialog::RemoteOskDialog(RemoteOskDialogParam *param, RemoteOskDialogFun
 	if (m_scene == NULL)
 		return;
 	{
-		ui::Text *title;
+		intrusive_ptr<graph::Surface> tex =
+			g_remoteOskDialogPlugin->GetTexture(IDParam(s_empty_name,
+								    REMOTE_OSK_DIALOG_TEX_PAGE));
 
-		g_remoteOskDialogPlugin->GetTexture(IDParam(s_empty_name, REMOTE_OSK_DIALOG_TEX_PAGE))->
-			SetMagFilter(graph::NEAREST);
-		title = REMOTE_OSK_DIALOG_FIND(m_scene, ui::Text, REMOTE_OSK_DIALOG_TITLE);
-		if (title != NULL) {
-			title->SetString(wstring((const wchar_t *)m_param->title));
-			if (m_param->title[0] == 0)
-				title->SetColor(math::v4(1.0f, 1.0f, 1.0f, 0.0f));
-			title->SetParent(title->m_parent, NULL, 6);
-			title->AddEventListener(ui::Handler::CB_STATE_READY,
-						new ui::EventCBListener(OnTitleReady, (void *)m_infobarShown));
-		}
-		if (m_imeParam.dialogMode == SCE_IME_DIALOG_DIALOG_MODE_WITH_CANCEL) {
-			ui::ImageButton *button = new ui::ImageButton(title, NULL);
-
-			if (button != NULL) {
-				intrusive_ptr<graph::Surface> icon =
-					g_remoteOskDialogPlugin->GetTexture(IDParam(s_empty_name,
-										    REMOTE_OSK_DIALOG_TEX_CANCEL));
-				float y = title->GetSize(0)->extract_y() * 0.5f - 32.0f;
-
-				button->SetTexture(icon);
-				button->SetTexture(g_remoteOskDialogPlugin->GetTexture(IDParam(s_empty_name,
-											 REMOTE_OSK_DIALOG_TEX_CANCEL_PRESSED)),
-						   2, 0);
-				button->SetSize(math::v4((float)icon->GetWidth(), (float)icon->GetHeight(),
-							 0.0f, 0.0f));
-				button->SetPos(math::v4(-448.0f, y, 0.0f, 0.0f));
-				button->GetDrawObj(0)->SetColor(math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-				button->GetDrawObj(2)->SetColor(math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-				button->AddEventListener(ui::ButtonBase::CB_BTN_DECIDE,
-							 new ui::EventCBListener(OnCancel, this));
-				ScePafWidget_EC6175D6(button, true);
-			}
-		}
-		Layout(true);
+		tex->SetMagFilter(graph::NEAREST);
 	}
+	ui::Text *title = REMOTE_OSK_DIALOG_FIND(m_scene, ui::Text, REMOTE_OSK_DIALOG_TITLE);
+	if (title != NULL) {
+		title->SetString(wstring((const wchar_t *)m_param->title));
+		if (m_param->title[0] == 0)
+			SetWidgetColor(title, 1.0f, 1.0f, 1.0f, 0.0f);
+		title->SetParent(title->m_parent, NULL, 6);
+		title->AddEventCallback(ui::Handler::CB_STATE_READY, OnTitleReady, (void *)m_infobarShown);
+	}
+	if (m_imeParam.dialogMode == SCE_IME_DIALOG_DIALOG_MODE_WITH_CANCEL) {
+		ui::ImageButton *button = new ui::ImageButton(title, NULL);
+
+		if (button != NULL) {
+			intrusive_ptr<graph::Surface> icon =
+				g_remoteOskDialogPlugin->GetTexture(IDParam(s_empty_name,
+									    REMOTE_OSK_DIALOG_TEX_CANCEL));
+			float y = title->GetSize(0)->extract_y() * 0.5f - 32.0f;
+
+			button->SetTexture(icon);
+			button->SetTexture(g_remoteOskDialogPlugin->GetTexture(IDParam(s_empty_name,
+										 REMOTE_OSK_DIALOG_TEX_CANCEL_PRESSED)),
+					   2, 0);
+			button->SetSize(math::v4((float)icon->GetWidth(), (float)icon->GetHeight(),
+						 0.0f, 0.0f));
+			button->SetPos(math::v4(-448.0f, y, 0.0f, 0.0f));
+			button->GetDrawObj(0)->SetColor(math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+			button->GetDrawObj(2)->SetColor(math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+			button->AddEventListener(ui::ButtonBase::CB_BTN_DECIDE,
+						 new ui::EventCBListener(OnCancel, this));
+			ScePafWidget_EC6175D6(button, true);
+		}
+	}
+	Layout(true);
 }
 
 /* the plugin's error: the dialog is open already */
@@ -431,7 +470,7 @@ static void OnAbortTimeout(int32_t type, ui::Handler *self, ui::Event *e, void *
 
 /* the caller's abort: the dialog closes, after a frame when soon is set, else after 400
    milliseconds */
-int RemoteOskDialog::Abort(bool soon)
+int RemoteOskDialog::Abort(SceInt32 soon)
 {
 	RemoteOskDialog *dialog = s_dialog;
 
@@ -464,10 +503,10 @@ void RemoteOskDialog::EndEdit()
 	m_textBox->DeleteEventCallback(0x1000000F, OnCaretMoved, this);
 	m_textBox->DeleteEventCallback(REMOTE_OSK_DIALOG_EVENT_SELECTION_CHANGED, OnSelectionChanged, this);
 	m_textBox->DeleteEventCallback(REMOTE_OSK_DIALOG_EVENT_EDIT_DONE, OnEditDone, this);
-	m_textBox->SetColor(math::v4(1.0f, 1.0f, 1.0f, REMOTE_OSK_DIALOG_IDLE_ALPHA));
+	SetWidgetColor(m_textBox, 1.0f, 1.0f, 1.0f, REMOTE_OSK_DIALOG_IDLE_ALPHA);
 	m_textBox->SetEditMode(false);
-	m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_TEXT_FRAME), 0)->
-		SetColor(math::v4(1.0f, 1.0f, 1.0f, REMOTE_OSK_DIALOG_IDLE_ALPHA));
+	SetWidgetColor(m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_TEXT_FRAME), 0),
+		       1.0f, 1.0f, 1.0f, REMOTE_OSK_DIALOG_IDLE_ALPHA);
 }
 
 /* the IME's parameter from the companion's text field: its languages, type, options, enter label
@@ -567,15 +606,15 @@ void RemoteOskDialog::BeginEdit()
 	m_textBox->SetMaxLength(m_imeParam.maxTextLength);
 	m_textBox->GetEditMode(editing);
 	if (m_idle) {
-		m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_TEXT_FRAME), 0)->
-			SetColor(math::v4(1.0f, 1.0f, 1.0f, REMOTE_OSK_DIALOG_IDLE_ALPHA));
-		m_textBox->SetColor(math::v4(1.0f, 1.0f, 1.0f, REMOTE_OSK_DIALOG_IDLE_ALPHA));
+		SetWidgetColor(m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_TEXT_FRAME), 0),
+			       1.0f, 1.0f, 1.0f, REMOTE_OSK_DIALOG_IDLE_ALPHA);
+		SetWidgetColor(m_textBox, 1.0f, 1.0f, 1.0f, REMOTE_OSK_DIALOG_IDLE_ALPHA);
 		m_textBox->SetEditMode(false);
 		ret = SCE_OK;
 	} else {
-		m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_TEXT_FRAME), 0)->
-			SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f));
-		m_textBox->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f));
+		SetWidgetColor(m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_TEXT_FRAME), 0),
+			       1.0f, 1.0f, 1.0f, 1.0f);
+		SetWidgetColor(m_textBox, 1.0f, 1.0f, 1.0f, 1.0f);
 		m_textBox->SetEditMode(true);
 		m_textBox->AddEventListener(REMOTE_OSK_DIALOG_EVENT_EDIT_BEGIN,
 					    new ui::EventCBListener(OnEditBegin, this));
@@ -601,13 +640,12 @@ void RemoteOskDialog::BeginEdit()
 		Abort(false);
 }
 
-/* a text field of the companion's opens (active) or closes: the text box is laid out for it and
-   starts or stops editing */
-int RemoteOskDialog::SetActive(bool active, const RemoteOskImeParam *imeParam)
+static inline void SetDialogActive(RemoteOskDialog *dialog, bool active,
+				   const RemoteOskImeParam *imeParam)
 {
-	RemoteOskDialog *dialog = s_dialog;
+	bool isActive = !dialog->m_idle;
 
-	if (dialog != NULL && active != !dialog->m_idle) {
+	if (active != isActive) {
 		memcpy(&dialog->m_imeParam, imeParam, 52);
 		dialog->m_idle = !active;
 		if (active) {
@@ -618,6 +656,14 @@ int RemoteOskDialog::SetActive(bool active, const RemoteOskImeParam *imeParam)
 			dialog->Layout(false);
 		}
 	}
+}
+
+/* a text field of the companion's opens (active) or closes: the text box is laid out for it and
+   starts or stops editing */
+int RemoteOskDialog::SetActive(bool active, const RemoteOskImeParam *imeParam)
+{
+	if (s_dialog != NULL)
+		SetDialogActive(s_dialog, active, imeParam);
 	return SCE_OK;
 }
 
@@ -661,7 +707,8 @@ static void OnEnterPressed(int32_t type, ui::Handler *self, ui::Event *e, void *
 	s_dialog->m_callback(2, SCE_COMMON_DIALOG_RESULT_OK);
 }
 
-static void OnClosed(Timer *t, ui::AnimListener *listener, void *data1, void *data2, void *data3);
+static void OnClosed(Timer *t, ui::AnimListener *listener, void *target, void *userdata,
+		     void *extra);
 
 /* the page slides out; the dialog's function is called when it is out */
 void RemoteOskDialog::Close(int reason)
@@ -725,6 +772,53 @@ static void OnTextChanged(int32_t type, ui::Handler *self, ui::Event *e, void *u
 					       s_dialog->m_textBox->m_adjust_z);
 }
 
+static inline int GetComposeSpan(graph::AttributedString &attributed, int &composeStart)
+{
+	bool underline = false;
+	_list_iterator<graph::TextStyleRun *> begin;
+	_list_iterator<graph::TextStyleRun *> end;
+
+	if (attributed.GetStyleRuns(begin, end) != SCE_OK)
+		return 0;
+	_list_iterator<graph::TextStyleRun *> it = begin;
+	int start = 0;
+	int composeLength = 0;
+
+	for (; it != end; ++it) {
+		graph::TextStyleRun *run = *it;
+		int length = run->len;
+
+		if (length == 0)
+			continue;
+		if (run->style.GetStyleAttribute(graph::TextStyleAttribute_Underline,
+						 underline) != SCE_OK)
+			return 0;
+		if (underline) {
+			composeLength = length;
+			++it;
+			break;
+		}
+		start += length;
+	}
+	if (!underline)
+		return 0;
+	for (; it != end; ++it) {
+		graph::TextStyleRun *run = *it;
+		int length = run->len;
+
+		if (length == 0)
+			continue;
+		if (run->style.GetStyleAttribute(graph::TextStyleAttribute_Underline,
+						 underline) != SCE_OK)
+			return 0;
+		if (!underline)
+			break;
+		composeLength += length;
+	}
+	composeStart = start;
+	return composeLength;
+}
+
 /*
  * The text box's text, the span the IME composes and the caret, to the companion, with the span
  * the change replaced: the text it added after the composing span or before the caret. The enter
@@ -732,15 +826,12 @@ static void OnTextChanged(int32_t type, ui::Handler *self, ui::Event *e, void *u
  */
 void RemoteOskDialog::TextChanged()
 {
-	int composeStart;
+	int composeStart = 0;
 	int composeLength;
 	int replaceStart;
 	int replaceLength;
 	uint32_t caret;
 	ui::Button *enter;
-	bool underline;
-	_list_iterator<graph::TextStyleRun *> it;
-	_list_iterator<graph::TextStyleRun *> end;
 
 	if (m_idle || m_imeParam.textChanged == NULL)
 		return;
@@ -752,42 +843,7 @@ void RemoteOskDialog::TextChanged()
 	attributed.GetString(text);
 	/* the span the IME composes: the underlined style runs after the first runs that are not;
 	   none when no run is underlined or a style cannot be read */
-	underline = false;
-	if (attributed.GetStyleRuns(it, end) != SCE_OK)
-		goto no_compose;
-	composeStart = 0;
-	for (; it != end; ++it) {
-		composeLength = (*it)->len;
-		if (composeLength == 0)
-			continue;
-		if ((*it)->style.GetStyleAttribute(graph::TextStyleAttribute_Underline,
-						   underline) != SCE_OK)
-			goto no_compose;
-		if (underline) {
-			++it;
-			break;
-		}
-		composeStart += composeLength;
-	}
-	if (!underline)
-		goto no_compose;
-	for (; it != end; ++it) {
-		int length = (*it)->len;
-
-		if (length == 0)
-			continue;
-		if ((*it)->style.GetStyleAttribute(graph::TextStyleAttribute_Underline,
-						   underline) != SCE_OK)
-			goto no_compose;
-		if (!underline)
-			break;
-		composeLength += length;
-	}
-	goto composed;
-no_compose:
-	composeLength = 0;
-	composeStart = 0;
-composed:
+	composeLength = GetComposeSpan(attributed, composeStart);
 	m_textBox->GetCaretIndex(caret);
 	if (composeLength != 0) {
 		replaceLength = 0;
@@ -796,19 +852,19 @@ composed:
 		int added = text.length() - m_length;
 
 		if (m_composeLength != 0) {
-			if (added >= 0) {
-				replaceStart = m_composeStart;
-				replaceLength = added + m_composeLength;
-			} else {
+			if (added < 0) {
 				replaceLength = 0;
 				replaceStart = 0;
+			} else {
+				replaceStart = m_composeStart;
+				replaceLength = added + m_composeLength;
 			}
-		} else if (added != 0) {
-			replaceStart = caret - added;
-			replaceLength = added;
-		} else {
+		} else if (added == 0) {
 			replaceLength = 0;
 			replaceStart = 0;
+		} else {
+			replaceStart = caret - added;
+			replaceLength = added;
 		}
 	}
 	m_imeParam.textChanged(composeStart, composeLength, caret, replaceStart, replaceLength,
@@ -818,7 +874,7 @@ composed:
 	m_length = text.length();
 	enter = REMOTE_OSK_DIALOG_FIND(m_scene, ui::Button, REMOTE_OSK_DIALOG_ENTER_BUTTON);
 	enter->Enable(false);
-	enter->AddEventListener(ui::ButtonBase::CB_BTN_DECIDE, new ui::EventCBListener(OnEnter, this));
+	enter->AddEventCallback(ui::ButtonBase::CB_BTN_DECIDE, OnEnter, this);
 }
 
 /* the caret moved: the companion hears of it once for each place */
@@ -831,8 +887,8 @@ static void OnCaretMoved(int32_t type, ui::Handler *self, ui::Event *e, void *us
 	if (!s_dialog->m_caretSent || s_dialog->m_caret != caret) {
 		s_dialog->TextChanged();
 		dialog = s_dialog;
-		dialog->m_caretSent = true;
 		dialog->m_caret = caret;
+		dialog->m_caretSent = true;
 	}
 }
 
@@ -862,27 +918,31 @@ static void OnEditDone(int32_t type, ui::Handler *self, ui::Event *e, void *user
 
 /* the page is in: the text box, its frame and the enter button show, and while no text field is
    open the waiting text */
-static __attribute__((noinline)) void FadeIn(Timer *t, ui::AnimListener *listener, void *data1,
-					    void *data2, void *data3)
+static __attribute__((noinline)) void FadeIn(Timer *t, ui::AnimListener *listener, void *target,
+					    void *userdata, void *extra)
 {
 	ui::Widget *widget;
 
 	s_dialog->m_scrollView->SetMetaAlpha(1.0f);
 	s_dialog->m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_TEXT_FRAME), 0)->
 		SetMetaAlpha(1.0f);
-	widget = s_dialog->m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_ENTER_BUTTON), 0);
-	widget->SetMetaAlpha(1.0f);
-	if (s_dialog->m_idle) {
-		widget = s_dialog->m_scene->FindChild(IDParam(s_empty_name, REMOTE_OSK_DIALOG_WAIT_TEXT), 0);
-		widget->SetMetaAlpha(1.0f);
+	{
+		ui::Scene *scene = s_dialog->m_scene;
+		IDParam id(s_empty_name, REMOTE_OSK_DIALOG_ENTER_BUTTON);
+
+		widget = scene->FindChild(id, 0);
 	}
+	widget->SetMetaAlpha(1.0f);
+	if (s_dialog->m_idle)
+		FindSceneChild(s_dialog->m_scene, REMOTE_OSK_DIALOG_WAIT_TEXT)->SetMetaAlpha(1.0f);
 }
 
 /* the page is out: the dialog's function, with the status of the companion's text field and the
    result of how it closed */
-static void OnClosed(Timer *t, ui::AnimListener *listener, void *data1, void *data2, void *data3)
+static void OnClosed(Timer *t, ui::AnimListener *listener, void *target, void *userdata,
+		     void *extra)
 {
-	int reason = (int)data2;
+	int reason = (int)userdata;
 	SceUInt32 status = 0;
 	SceUInt32 result = SCE_COMMON_DIALOG_RESULT_OK;
 
@@ -924,12 +984,12 @@ static wstring TextFilter(const wstring &text)
 /* the title is ready: the editing begins, and the title and the page slide in */
 static void OnTitleReady(int32_t type, ui::Handler *self, ui::Event *e, void *userdata)
 {
-	bool infobarShown = userdata != NULL;
 	int infobar;
 	ui::Plane *background;
 	ui::Text *title;
 
 	s_dialog->BeginEdit();
+	bool infobarShown = userdata != NULL;
 	infobar = 0;
 	if (infobarShown)
 		infobar = REMOTE_OSK_DIALOG_INFOBAR_HEIGHT;
@@ -938,9 +998,10 @@ static void OnTitleReady(int32_t type, ui::Handler *self, ui::Event *e, void *us
 	if (title != NULL) {
 		float y = title->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y();
 		float height = background->GetSize(0)->extract_y();
+		int newY = (int)((height + y) - (float)infobar);
 
 		title->SetPos(math::v4(title->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_x(),
-				       (float)(int)((y + height) - (float)infobar), 0.0f, 0.0f));
+				       (float)newY, 0.0f, 0.0f));
 		title->SetMetaAlpha(1.0f);
 	}
 	if (background != NULL) {

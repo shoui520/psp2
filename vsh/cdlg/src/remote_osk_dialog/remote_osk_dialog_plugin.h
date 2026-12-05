@@ -91,7 +91,7 @@ public:
 	static int Create(RemoteOskDialogParam *param, RemoteOskDialogFunction callback,
 			  bool infobarShown, const RemoteOskImeParam *imeParam, bool idle);
 	static int SetCurrentText(const paf::wstring &text);
-	static int Abort(bool soon);
+	static int Abort(SceInt32 soon);
 	static int SetActive(bool active, const RemoteOskImeParam *imeParam);
 	static int GetActive(bool *active);
 	static int Destroy();

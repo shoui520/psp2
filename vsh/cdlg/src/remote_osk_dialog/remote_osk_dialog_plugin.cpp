@@ -108,7 +108,7 @@ typedef struct RemoteOskEventData {
 #define REMOTE_OSK_FLAG_AUTO_CAPITALIZATION	0x400
 
 /* how the plugin stands with the companion (names ours) */
-enum {
+enum RemoteOskState {
 	REMOTE_OSK_STATE_NONE = 0,
 	REMOTE_OSK_STATE_WAIT = 1,
 	/* the companion is there: the dialog may open */
@@ -137,9 +137,15 @@ const char paf::s_empty_name[] = "";
 
 Plugin *g_remoteOskDialogPlugin;
 
-static int s_state;
+/* whether a text field of the companion's is open (names ours) */
+enum RemoteOskIdleState {
+	REMOTE_OSK_ACTIVE = 0,
+	REMOTE_OSK_IDLE = 1
+};
+
+static RemoteOskState s_state;
 /* no text field of the companion's is open */
-static int s_idle;
+static RemoteOskIdleState s_idle;
 /* the open text field's flags and length */
 static SceUInt32 s_imeFlags;
 static SceUInt32 s_maxTextLength;
@@ -188,7 +194,7 @@ static inline void SetDialogResult(CommonDialogRemoteOskParam *work, SceUInt32 s
 /* no text field of the companion's is open */
 static inline void SetIdle(void)
 {
-	s_idle = 1;
+	s_idle = REMOTE_OSK_IDLE;
 	s_maxTextLength = 1;
 	s_imeFlags = 0;
 	s_text = L"";
@@ -244,7 +250,7 @@ static void Init(Plugin *plugin)
 
 	g_remoteOskDialogPlugin = plugin;
 	s_state = REMOTE_OSK_STATE_NONE;
-	s_idle = 0;
+	s_idle = REMOTE_OSK_ACTIVE;
 	s_imeFlags = 0;
 	s_maxTextLength = 0;
 	s_text = L"";
@@ -308,40 +314,41 @@ static void Callback(SceUInt16 event, void *data)
 {
 	int ret;
 	RemoteOskDialogPluginApiScope scope(__FUNCTION__, ret);
-	const RemoteOskEventData *eventData = (const RemoteOskEventData *)data;
 
-	if (ret == SCE_OK) {
-	switch (event) {
-	case REMOTE_OSK_EVENT_TEXT:
-		if (s_state == REMOTE_OSK_STATE_OPEN || s_state == REMOTE_OSK_STATE_READY ||
-		    s_state == REMOTE_OSK_STATE_TEXT) {
+	if (scope.work() != NULL) {
+		switch (event) {
+		case REMOTE_OSK_EVENT_CLOSE:
+			SetIdle();
+			break;
+		case REMOTE_OSK_EVENT_CONNECT:
+			if (s_state == REMOTE_OSK_STATE_NONE)
+				s_state = REMOTE_OSK_STATE_READY;
+			SetIdle();
+			break;
+		case REMOTE_OSK_EVENT_OPEN: {
+			const RemoteOskEventData *eventData = (const RemoteOskEventData *)data;
 			SceUInt32 textLength = eventData->textLength;
 
-			if (s_state == REMOTE_OSK_STATE_OPEN)
-				s_state = REMOTE_OSK_STATE_TEXT;
+			if (s_state == REMOTE_OSK_STATE_NONE)
+				s_state = REMOTE_OSK_STATE_READY;
+			s_idle = REMOTE_OSK_ACTIVE;
+			s_imeFlags = eventData->flags;
+			s_maxTextLength = eventData->maxTextLength;
 			s_text = textLength != 0 ? eventData->text : L"";
+			break;
 		}
-		break;
-	case REMOTE_OSK_EVENT_CONNECT:
-		if (s_state == REMOTE_OSK_STATE_NONE)
-			s_state = REMOTE_OSK_STATE_READY;
-		SetIdle();
-		break;
-	case REMOTE_OSK_EVENT_CLOSE:
-		SetIdle();
-		break;
-	case REMOTE_OSK_EVENT_OPEN: {
-		SceUInt32 textLength = eventData->textLength;
+		case REMOTE_OSK_EVENT_TEXT:
+			if (s_state == REMOTE_OSK_STATE_OPEN || s_state == REMOTE_OSK_STATE_READY ||
+			    s_state == REMOTE_OSK_STATE_TEXT) {
+				const RemoteOskEventData *eventData = (const RemoteOskEventData *)data;
+				SceUInt32 textLength = eventData->textLength;
 
-		if (s_state == REMOTE_OSK_STATE_NONE)
-			s_state = REMOTE_OSK_STATE_READY;
-		s_idle = 0;
-		s_imeFlags = eventData->flags;
-		s_maxTextLength = eventData->maxTextLength;
-		s_text = textLength != 0 ? eventData->text : L"";
-		break;
-	}
-	}
+				if (s_state == REMOTE_OSK_STATE_OPEN)
+					s_state = REMOTE_OSK_STATE_TEXT;
+				s_text = textLength != 0 ? eventData->text : L"";
+			}
+			break;
+		}
 	}
 }
 
@@ -361,7 +368,8 @@ static int remoteOskDialogTextChanged(int composeStart, int composeLength, SceUI
 static void RemoteOskImeParamSet(RemoteOskImeParam *param, SceUInt32 flags,
 				 SceUInt32 maxTextLength)
 {
-	SceUInt32 type;
+	SceUInt32 type = SCE_IME_TYPE_DEFAULT;
+	SceUInt32 option;
 
 	param->inputMethod = 0;
 	switch ((flags & REMOTE_OSK_FLAG_TYPE_LOW) |
@@ -384,14 +392,12 @@ static void RemoteOskImeParamSet(RemoteOskImeParam *param, SceUInt32 flags,
 	case 5:
 		type = SCE_IME_TYPE_MAIL;
 		break;
-	default:
-		type = SCE_IME_TYPE_DEFAULT;
-		break;
 	}
 	param->type = type;
 	/* SCE_IME_OPTION_NO_AUTO_CAPITALIZATION unless the field capitalizes, and
 	   SCE_IME_OPTION_MULTILINE */
-	param->option = (((~flags >> 10) & 1) << 1) | ((flags >> 2) & 1);
+	option = ((flags >> 2) & 1) | (((~flags >> 10) & 1) << 1);
+	param->option = option;
 	param->enterLabel = (SceUInt8)flags >> REMOTE_OSK_FLAG_ENTER_LABEL_SHIFT;
 	/* SCE_IME_DIALOG_TEXTBOX_MODE_PASSWORD */
 	param->textBoxMode = (flags >> 3) & 1;
@@ -431,6 +437,67 @@ static void CloseDialogCallback(SceUInt32 status, SceUInt32 result)
 	}
 }
 
+static inline int UpdateOpenState(void)
+{
+	bool sent = false;
+	bool active = false;
+	SceUInt32 frames = 0;
+	int ret = RemoteOskDialog::GetActive(&active);
+
+	if (ret == SCE_OK) {
+		bool wanted = s_idle == 0;
+
+		if (active != wanted) {
+			RemoteOskImeParam imeParam;
+
+			RemoteOskImeParamInit(&imeParam);
+			RemoteOskImeParamSet(&imeParam, s_imeFlags, s_maxTextLength);
+			ret = RemoteOskImeParamCheck(&imeParam);
+			if (ret == SCE_OK) {
+				ret = RemoteOskDialog::SetActive(wanted, &imeParam);
+				if (ret == SCE_OK) {
+					ret = RemoteOskDialog::SetCurrentText(s_text);
+					s_text.clear();
+					if (ret == SCE_OK)
+						sent = true;
+				}
+			}
+		}
+	}
+	if (ret == SCE_OK && s_idle != 0) {
+		if (!sent)
+			frames = s_keepAliveFrames + 1;
+		s_keepAliveFrames = frames;
+		if (frames >= REMOTE_OSK_KEEP_ALIVE_FRAMES) {
+			s_keepAliveFrames = 0;
+			SceCompanionUtil_52AA755B();
+		}
+	}
+	return ret;
+}
+
+static inline int OpenRemoteOskDialog(CommonDialogRemoteOskParam *work)
+{
+	RemoteOskImeParam imeParam;
+	int ret;
+
+	s_state = REMOTE_OSK_STATE_OPEN;
+	RemoteOskImeParamInit(&imeParam);
+	RemoteOskImeParamSet(&imeParam, s_imeFlags, s_maxTextLength);
+	ret = RemoteOskImeParamCheck(&imeParam);
+	if (ret == SCE_OK) {
+		ret = RemoteOskDialog::Create(&work->param, CloseDialogCallback,
+					      work->infobarShown, &imeParam, s_idle != 0);
+		if (ret == SCE_OK) {
+			ret = RemoteOskDialog::SetCurrentText(s_text);
+			s_text.clear();
+			if (ret == SCE_OK)
+				work->paramSet = 0;
+		}
+	}
+	return ret;
+}
+
 /*
  * On the main thread: opens the dialog once the caller's parameter is set and the companion is
  * there, shows the companion's text and text fields in it, asks the companion for its state while
@@ -445,80 +512,33 @@ static void OnUpdate(void *userdata)
 	if (ret == SCE_OK) {
 		if (work->result.result != SCE_OK) {
 			ret = work->result.result;
-		} else if (work->paramSet == 0) {
-			if (work->abortResult == 1) {
-				work->abortResult = 2;
-				ret = RemoteOskDialog::Abort(SceCommonDialogMain_75F10F83(COMMON_DIALOG_TYPE_REMOTE_OSK));
-			} else if (work->abortResult != 2) {
-				if (s_state == REMOTE_OSK_STATE_TEXT) {
-					s_state = REMOTE_OSK_STATE_OPEN;
-					RemoteOskDialog::SetCurrentText(s_text);
-					s_text.clear();
-				} else if (s_state == REMOTE_OSK_STATE_OPEN) {
-					bool sent = false;
-					int frames = 0;
-					bool active = false;
-
-					ret = RemoteOskDialog::GetActive(&active);
-					if (ret == SCE_OK) {
-						bool wanted = s_idle == 0;
-
-						if (active != wanted) {
-							RemoteOskImeParam imeParam;
-
-							RemoteOskImeParamInit(&imeParam);
-							RemoteOskImeParamSet(&imeParam, s_imeFlags, s_maxTextLength);
-							ret = RemoteOskImeParamCheck(&imeParam);
-							if (ret == SCE_OK) {
-								ret = RemoteOskDialog::SetActive(wanted, &imeParam);
-								if (ret == SCE_OK) {
-									int textRet = RemoteOskDialog::SetCurrentText(s_text);
-
-									s_text.clear();
-									if (textRet != SCE_OK) {
-										ret = textRet;
-									} else {
-										sent = true;
-										ret = SCE_OK;
-									}
-								}
-							}
-						}
-					}
-					if (ret == SCE_OK && s_idle != 0) {
-						if (!sent)
-							frames = s_keepAliveFrames + 1;
-						s_keepAliveFrames = frames;
-						if ((SceUInt32)frames >= REMOTE_OSK_KEEP_ALIVE_FRAMES) {
-							s_keepAliveFrames = 0;
-							SceCompanionUtil_52AA755B();
-						}
-					}
-				}
-			}
-		} else if (work->paramSet == 1 && s_state != REMOTE_OSK_STATE_NONE) {
-			if (s_state == REMOTE_OSK_STATE_WAIT) {
-				ret = REMOTE_OSK_DIALOG_ERROR_NOT_READY;
-			} else if (s_state != REMOTE_OSK_STATE_READY) {
-				ret = REMOTE_OSK_DIALOG_ERROR_BUSY;
-			} else {
-				RemoteOskImeParam imeParam;
-
-				s_state = REMOTE_OSK_STATE_OPEN;
-				RemoteOskImeParamInit(&imeParam);
-				RemoteOskImeParamSet(&imeParam, s_imeFlags, s_maxTextLength);
-				ret = RemoteOskImeParamCheck(&imeParam);
-				if (ret == SCE_OK) {
-					ret = RemoteOskDialog::Create(&work->param, CloseDialogCallback,
-								      work->infobarShown, &imeParam,
-								      s_idle != 0);
-					if (ret == SCE_OK) {
-						ret = RemoteOskDialog::SetCurrentText(s_text);
+		} else {
+			switch ((SceUInt32)work->paramSet) {
+			case 0:
+				if (work->abortResult == 1) {
+					work->abortResult = 2;
+					ret = RemoteOskDialog::Abort(
+						SceCommonDialogMain_75F10F83(COMMON_DIALOG_TYPE_REMOTE_OSK));
+				} else if (work->abortResult != 2) {
+					if (s_state == REMOTE_OSK_STATE_TEXT) {
+						s_state = REMOTE_OSK_STATE_OPEN;
+						RemoteOskDialog::SetCurrentText(s_text);
 						s_text.clear();
-						if (ret == SCE_OK)
-							work->paramSet = 0;
+					} else if (s_state == REMOTE_OSK_STATE_OPEN) {
+						UpdateOpenState();
 					}
 				}
+				break;
+			case 1:
+				if (s_state != REMOTE_OSK_STATE_NONE) {
+					if (s_state == REMOTE_OSK_STATE_WAIT)
+						ret = REMOTE_OSK_DIALOG_ERROR_NOT_READY;
+					else if (s_state != REMOTE_OSK_STATE_READY)
+						ret = REMOTE_OSK_DIALOG_ERROR_BUSY;
+					else
+						ret = OpenRemoteOskDialog(work);
+				}
+				break;
 			}
 		}
 	}
