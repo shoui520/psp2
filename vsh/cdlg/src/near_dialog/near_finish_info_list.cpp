@@ -107,40 +107,44 @@ int NearFinishInfoList::AddLine(ui::Widget *box, ui::Widget *title, ui::Widget *
 {
 	int ret = NEAR_DIALOG_PLUGIN_ERROR_STATE;
 
-	if (title != NULL && value != NULL &&
-	    title->m_name.m_idhash != 0 && value->m_name.m_idhash != 0) {
+	if (title != NULL && value != NULL) {
 		SceUInt32 titleId = title->m_name.m_idhash;
-		SceUInt32 valueId = value->m_name.m_idhash;
-		vector<Line>::iterator it = m_lines.begin();
+		if (titleId != 0) {
+			SceUInt32 valueId = value->m_name.m_idhash;
+			if (valueId != 0) {
+				vector<Line>::iterator it = m_lines.begin();
+				vector<Line>::iterator end = m_lines.end();
 
-		while (it != m_lines.end()) {
-			if (it->titleId == titleId && it->valueId == valueId) {
-				it->titleWidth = 0.0f;
-				it->valueWidth = 0.0f;
-				it->title = title;
-				it->value = value;
-				it->titleSized = 0;
-				it->valueSized = 0;
-				it->box = box;
-				return SCE_OK;
+				while (it != end) {
+					if (it->titleId == titleId && it->valueId == valueId) {
+						it->titleWidth = 0.0f;
+						it->valueWidth = 0.0f;
+						it->title = title;
+						it->value = value;
+						it->titleSized = 0;
+						it->valueSized = 0;
+						it->box = box;
+						return SCE_OK;
+					}
+					it++;
+				}
+
+				Line line;
+
+				line.titleWidth = 0.0f;
+				line.titleId = titleId;
+				line.valueWidth = 0.0f;
+				line.valueId = valueId;
+				line.title = title;
+				line.value = value;
+				line.titleSized = 0;
+				line.valueSized = 0;
+				line.box = box;
+
+				m_lines.push_back(line);
+				ret = SCE_OK;
 			}
-			++it;
 		}
-
-		Line line;
-
-		line.titleId = titleId;
-		line.valueId = valueId;
-		line.titleWidth = 0.0f;
-		line.valueWidth = 0.0f;
-		line.title = title;
-		line.value = value;
-		line.titleSized = 0;
-		line.valueSized = 0;
-		line.box = box;
-
-		m_lines.push_back(line);
-		ret = SCE_OK;
 	}
 	return ret;
 }
@@ -152,42 +156,48 @@ static void NearFinishInfoListSizeHandler(int32_t type, ui::Handler *self, ui::E
 {
 	NearFinishInfoList *list = (NearFinishInfoList *)userdata;
 	ui::Widget *widget = (ui::Widget *)self;
-	vector<NearFinishInfoList::Line>::iterator it;
-	SceUInt32 id;
-	int sized;
 
 	if (list == NULL || widget == NULL)
 		return;
-	id = widget->m_name.m_idhash;
-	for (it = list->m_lines.begin(); it != list->m_lines.end(); ++it) {
-		if (it->titleId == id) {
+
+	vector<NearFinishInfoList::Line>::iterator it = list->m_lines.begin();
+
+	while (it != list->m_lines.end()) {
+		if (it->titleId == widget->m_name.m_idhash) {
 			it->titleWidth = it->title->GetSize(0)->extract_x();
 			it->titleSized = 1;
 			break;
 		}
-		if (it->valueId == id) {
+		if (it->valueId == widget->m_name.m_idhash) {
 			it->valueWidth = it->value->GetSize(0)->extract_x();
 			it->valueSized = 1;
 			break;
 		}
+		it++;
 	}
 
-	sized = 0;
-	for (it = list->m_lines.begin(); it != list->m_lines.end(); ++it) {
+	size_t sized = 0;
+
+	it = list->m_lines.begin();
+	while (it != list->m_lines.end()) {
 		if (it->titleSized && it->valueSized)
 			sized++;
+		it++;
 	}
-	if ((size_t)sized == list->m_lines.size()) {
+	if (list->m_lines.size() == sized) {
 		float titleWidth = 0.0f;
 		float valueWidth = 0.0f;
 
-		for (it = list->m_lines.begin(); it != list->m_lines.end(); ++it) {
+		it = list->m_lines.begin();
+		while (it != list->m_lines.end()) {
 			if (titleWidth < it->titleWidth)
 				titleWidth = it->titleWidth;
 			if (valueWidth < it->valueWidth)
 				valueWidth = it->valueWidth;
+			it++;
 		}
-		for (it = list->m_lines.begin(); it != list->m_lines.end(); ++it) {
+		it = list->m_lines.begin();
+		while (it != list->m_lines.end()) {
 			if (it->titleWidth < titleWidth) {
 				float offset = titleWidth - it->titleWidth;
 				math::v4 pos = it->box->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
@@ -208,6 +218,7 @@ static void NearFinishInfoListSizeHandler(int32_t type, ui::Handler *self, ui::E
 			it->value->SetMetaAlpha(0.0f);
 			it->value->SetMetaAlpha(1.0f, new Timer(NEAR_FINISH_INFO_LIST_FADE_TIME));
 			ShowWidget(it->value, NULL);
+			it++;
 		}
 		list->m_lines.clear();
 	}
