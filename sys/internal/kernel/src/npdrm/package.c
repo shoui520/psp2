@@ -1545,19 +1545,17 @@ int scePsmDrmGetRifNameForInstall(char *name, const ScePsmDrmLicense *license)
 int scePsmDrmGetRifKey(const ScePsmDrmLicense *license_buf,
 	ScePsmDrmKeySet *keydata, int *flags, const ScePsmDrmExpireTime *exp_time)
 {
-	ScePsmDrmExpireTime args;
 	ScePsmDrmLicense *kernelLicense = NULL;
 	ScePsmDrmKeySet *kernelKeydata = keydata;
 	int *kernelFlags = flags;
-	SceRtcTick *kernelStartTime, *kernelExpirationTime;
+	SceRtcTick *kernelStartTime = NULL, *kernelExpirationTime = NULL;
 	SceRtcTick *userStartTime, *userExpirationTime;
 	int ret, result;
+	ScePsmDrmExpireTime args;
 
 	ARGS_IN(args, exp_time);
 	userStartTime = args.start_date;
 	userExpirationTime = args.end_date;
-	kernelStartTime = userStartTime;
-	kernelExpirationTime = userExpirationTime;
 	BLOCK_IN(kernelLicense, license_buf, sizeof(*kernelLicense));
 	if (keydata) {
 		kernelKeydata = __builtin_alloca(sizeof(*kernelKeydata));
@@ -1842,11 +1840,10 @@ __attribute__((noinline)) int NpDrmPackageCheckForUser(const void *buffer,
 	unsigned int size, const unsigned char *digest, unsigned int identifier)
 {
 	unsigned int syscall = sceSyscallEnter();
+	SceUInt64 kernelPage;
+	SceUInt64 kernelSize;
 	uint64_t authId = 0;
 	struct NpDrmPackageCheckArgs args;
-	void *kernelPage;
-	SceSize kernelSize;
-	unsigned int kernelOffset;
 	SceUID mapId;
 	int ret;
 
@@ -1857,11 +1854,13 @@ __attribute__((noinline)) int NpDrmPackageCheckForUser(const void *buffer,
 	ret = sceSblACMgrGetPaid(0, &authId);
 	if (ret < 0)
 		goto out;
-	if (authId != UINT64_C(0x2800000000000001) &&
-		authId - UINT64_C(0x280000000000002d) >= 2 &&
-		authId != UINT64_C(0x2800000000000039)) {
-		ret = SCE_ERROR_ERRNO_EACCES;
-		goto out;
+	if (authId != UINT64_C(0x2800000000000001)) {
+		if (authId - UINT64_C(0x280000000000002d) >= 2) {
+			if (authId != UINT64_C(0x2800000000000039)) {
+				ret = SCE_ERROR_ERRNO_EACCES;
+				goto out;
+			}
+		}
 	}
 	if (!size) {
 		ret = SCE_ERROR_ERRNO_EINVAL;
@@ -1871,12 +1870,12 @@ __attribute__((noinline)) int NpDrmPackageCheckForUser(const void *buffer,
 	if (ret < 0)
 		goto out;
 	mapId = sceKernelUserMap("SceNpDrmPackageChk", 1, buffer, size,
-		&kernelPage, &kernelSize, &kernelOffset);
+		(void **)&kernelPage, (SceSize *)&kernelSize, (SceUInt32 *)&authId);
 	if (mapId < 0) {
 		ret = mapId;
 		goto out;
 	}
-	args.data = (unsigned char *)kernelPage + kernelOffset;
+	args.data = (unsigned char *)kernelPage + (SceUInt32)authId;
 	ret = NpDrmPackageSetAesWorkspace(gNpDrmPackageAesWorkspaces,
 		sizeof(gNpDrmPackageAesWorkspaces[0]), 6, identifier);
 	if (!ret) {
@@ -1895,11 +1894,10 @@ __attribute__((noinline)) int NpDrmPackageDecryptForUser(void *buffer,
 	unsigned int size, int64_t offset, unsigned int identifier)
 {
 	unsigned int syscall = sceSyscallEnter();
+	SceUInt64 kernelPage;
+	SceUInt64 kernelSize;
 	uint64_t authId = 0;
 	struct NpDrmPackageDecryptArgs args;
-	void *kernelPage;
-	SceSize kernelSize;
-	unsigned int kernelOffset;
 	SceUID mapId;
 	int ret;
 
@@ -1910,11 +1908,13 @@ __attribute__((noinline)) int NpDrmPackageDecryptForUser(void *buffer,
 	ret = sceSblACMgrGetPaid(0, &authId);
 	if (ret < 0)
 		goto out;
-	if (authId != UINT64_C(0x2800000000000001) &&
-		authId - UINT64_C(0x280000000000002d) >= 2 &&
-		authId != UINT64_C(0x2800000000000039)) {
-		ret = SCE_ERROR_ERRNO_EACCES;
-		goto out;
+	if (authId != UINT64_C(0x2800000000000001)) {
+		if (authId - UINT64_C(0x280000000000002d) >= 2) {
+			if (authId != UINT64_C(0x2800000000000039)) {
+				ret = SCE_ERROR_ERRNO_EACCES;
+				goto out;
+			}
+		}
 	}
 	if (!size) {
 		ret = SCE_ERROR_ERRNO_EINVAL;
@@ -1924,12 +1924,12 @@ __attribute__((noinline)) int NpDrmPackageDecryptForUser(void *buffer,
 	if (ret < 0)
 		goto out;
 	mapId = sceKernelUserMap("SceNpDrmPackageDec", 3, buffer, size,
-		&kernelPage, &kernelSize, &kernelOffset);
+		(void **)&kernelPage, (SceSize *)&kernelSize, (SceUInt32 *)&authId);
 	if (mapId < 0) {
 		ret = mapId;
 		goto out;
 	}
-	args.data = (unsigned char *)kernelPage + kernelOffset;
+	args.data = (unsigned char *)kernelPage + (SceUInt32)authId;
 	args.size = size;
 	args.offset = offset;
 	args.flags = identifier;
@@ -1946,10 +1946,9 @@ __attribute__((noinline)) int NpDrmPackageTransformForUser(void *buffer,
 	unsigned int flags)
 {
 	unsigned int syscall = sceSyscallEnter();
+	SceUInt64 kernelPage;
+	SceUInt64 kernelSize;
 	uint64_t authId = 0;
-	void *kernelPage;
-	SceSize kernelSize;
-	unsigned int kernelOffset;
 	SceUID mapId;
 	int ret;
 
@@ -1960,11 +1959,13 @@ __attribute__((noinline)) int NpDrmPackageTransformForUser(void *buffer,
 	ret = sceSblACMgrGetPaid(0, &authId);
 	if (ret < 0)
 		goto out;
-	if (authId != UINT64_C(0x2800000000000001) &&
-		authId - UINT64_C(0x280000000000002d) >= 2 &&
-		authId != UINT64_C(0x2800000000000039)) {
-		ret = SCE_ERROR_ERRNO_EACCES;
-		goto out;
+	if (authId != UINT64_C(0x2800000000000001)) {
+		if (authId - UINT64_C(0x280000000000002d) >= 2) {
+			if (authId != UINT64_C(0x2800000000000039)) {
+				ret = SCE_ERROR_ERRNO_EACCES;
+				goto out;
+			}
+		}
 	}
 	if (!size) {
 		ret = SCE_ERROR_ERRNO_EINVAL;
@@ -1974,12 +1975,12 @@ __attribute__((noinline)) int NpDrmPackageTransformForUser(void *buffer,
 	if (ret < 0)
 		goto out;
 	mapId = sceKernelUserMap("SceNpDrmPackageTrans", 1, buffer, size,
-		&kernelPage, &kernelSize, &kernelOffset);
+		(void **)&kernelPage, (SceSize *)&kernelSize, (SceUInt32 *)&authId);
 	if (mapId < 0) {
 		ret = mapId;
 		goto out;
 	}
-	ret = NpDrmPackageHashData((unsigned char *)kernelPage + kernelOffset,
+	ret = NpDrmPackageHashData((unsigned char *)kernelPage + (SceUInt32)authId,
 		size, context, flags);
 	sceKernelUserUnmap(mapId, buffer, size);
 out:
