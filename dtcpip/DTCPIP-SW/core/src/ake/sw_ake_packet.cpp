@@ -5,6 +5,7 @@
 #include "sw_ake_packet.h"
 
 #include <string.h>
+#include <new>
 
 /* ---- SwAkeFrameBase ---- */
 
@@ -1269,4 +1270,320 @@ extern "C" int swSerializeHeadersExtra40L0EBCopy(SwAkePacket *self, unsigned cha
 		*offset += 0xe;
 	}
 	return err;
+}
+
+/* virtual getters returning an empty SwString by value */
+extern "C" SwString swAkeStringResultCopy01(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy02(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy03(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy04(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy05(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy06(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy07(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy08(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy09(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy10(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy11(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy12(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy13(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy14(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy15(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy16(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy17(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy18(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy19(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy20(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy21(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy22(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy23(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy24(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy25(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy26(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy27(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy28(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy29(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy30(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy31(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy32(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy33(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy34(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy35(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy36(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy37(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy38(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy39(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy40(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy41(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy42(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy43(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy44(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
+}
+
+extern "C" SwString swAkeStringResultCopy45(const void *self, unsigned char arg)
+{
+	(void)self;
+	(void)arg;
+	return SwString();
 }
