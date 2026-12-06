@@ -236,20 +236,19 @@ static int I2cWaitReady(I2cContext *ctx)
 static int I2cBegin(unsigned bus, unsigned address)
 {
 	I2cContext *ctx = &s_i2c[bus];
-	int ret;
+	int ret = 0;
 
-	if (bus == 1 && address == 1) {
+	if (bus == 1 && address == 1)
 		ret = I2cWaitReady(ctx);
-		if (ret != 0)
-			return ret;
+	if (ret == 0) {
+		if (ctx->noLock == 0) {
+			ret = sceKernelLockMutex(ctx->mutex, 1, NULL);
+			if (ret < 0)
+				return ret;
+		}
+		ctx->busy = 1;
 	}
-	if (ctx->noLock == 0) {
-		ret = sceKernelLockMutex(ctx->mutex, 1, NULL);
-		if (ret < 0)
-			return ret;
-	}
-	ctx->busy = 1;
-	return 0;
+	return ret;
 }
 
 static void I2cEnd(I2cContext *ctx)
