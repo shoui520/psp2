@@ -95,13 +95,13 @@ int SceNpCommonPs4_F5EE219F(void *parserCtx, const void *data, SceSize size);
 int sceHttpUriEscape(char *out, SceSize *require, SceSize prepare, const char *in);
 
 int SceNearProfile_4172E56B(void);
-int SceNearProfile_D595DAE0(void);
-int SceNearProfile_58780C39(int ctx);
-int SceNearProfile_BE9CBDC3(int ctx, int flags);
-int SceNearProfile_198A0293(int ctx, const SceNpId *npId, void *outProfile);
-int SceNearProfile_5528D78C(int ctx, const SceNpId *npId, void *outGames);
-int SceNearProfile_6CAE5051(int ctx, const SceNpId *npId, void *outMatching);
-int SceNearProfile_773510AF(int ctx, const SceNpId *npId, void *outStats);
+void *SceNearProfile_D595DAE0(void *self);
+void *SceNearProfile_58780C39(void *self);
+int SceNearProfile_BE9CBDC3(void *self, void *outInfo);
+int SceNearProfile_198A0293(void *self, const SceNpId *npId, void *outProfile);
+int SceNearProfile_5528D78C(void *self, const SceNpId *npId, void *outGames);
+int SceNearProfile_6CAE5051(void *self, const SceNpId *npId, void *outMatching);
+int SceNearProfile_773510AF(void *self, const SceNpId *npId, void *outStats);
 
 int SceShellUtil_BB54D049(int type, int flags, int reserved);
 int sceRegMgrGetKeyInt(const char *category, const char *name, int *outVal);
@@ -185,15 +185,22 @@ enum Npp2Error {
 	kErrCacheExpired            = (int)0x80AF5409,
 	kErrCachePluginNotFound     = (int)0x80AF542F,
 	kErrSessionImageInvalid     = (int)0x80AF5507,
+	kErrJgaDenyWithReason       = (int)0x81000002,
+	kErrJgaCancelledByPeer      = (int)0x81000003,
+	kErrJgaDenied               = (int)0x81000004,
+	kErrJgaNotJoinable          = (int)0x81000005,
+	kErrJgaTimeout              = (int)0x81000006,
 	kErrSessionLocked           = (int)0x81000007,
 	kErrWebApiAuthBadRequest    = (int)0x82200400,
 	kErrWebApiAuthUnauthorized  = (int)0x82200401,
 	kErrWebApiFriendListPrivate = (int)0x8220220C,
+	kErrWebApiNotFriendA        = (int)0x82202900,
+	kErrWebApiNotFriendB        = (int)0x82202901,
 	kErrWebApiSessionMemberMiss = (int)0x8220400D,
 	kErrWebApiTokenExpired      = (int)0x82204101
 };
 
-/* ---------------- Exact Sony Core Structs (M2A) ---------------- */
+/* ---------------- Exact Sony Core Structs & List Caches ---------------- */
 
 /* 16B: session member entry inside ProfileSessionBase::m_members */
 struct ProfileSessionMemberBasic {
@@ -204,13 +211,17 @@ struct ProfileSessionMemberBasic {
 };
 typedef char ProfileSessionMemberBasicSize[sizeof(ProfileSessionMemberBasic) == 16 ? 1 : -1];
 
-/* 80B (align 8): base session info (0x8100d1d0..0x8100d396) */
+/* 80B (align 8): base session info (0x8100d1d0..0x8100d50a) */
 class ProfileSessionBase {
 public:
 	ProfileSessionBase();
 	virtual ~ProfileSessionBase();
 
-	void Reset();
+	virtual void Reset();
+	virtual SceInt32 InitJsonParser(void *parserCtx);
+	virtual SceInt32 HandleJsonEvent(int parserHandle, int eventType, uint32_t depth,
+					 uint32_t fieldIndex, int arrayFlag,
+					 const JsonTokenValue *value, int arrayIndex);
 
 	paf::string m_sessionId;
 	paf::string m_sessionName;
@@ -221,37 +232,52 @@ public:
 };
 typedef char ProfileSessionBaseSize[sizeof(ProfileSessionBase) == 80 ? 1 : -1];
 
-/* 152B (align 8): extended joinable session info (0x81019f34..0x8101a2d4) */
+/* 152B (align 8): extended joinable session info (0x81019f34..0x8101a404) */
 class ProfileSessionInfo : public ProfileSessionBase {
 public:
 	ProfileSessionInfo();
 	virtual ~ProfileSessionInfo();
 
-	void Reset();
+	virtual void Reset();
+	virtual SceInt32 InitJsonParser(void *parserCtx);
+	virtual SceInt32 HandleJsonEvent(int parserHandle, int eventType, uint32_t depth,
+					 uint32_t fieldIndex, int arrayFlag,
+					 const JsonTokenValue *value, int arrayIndex);
 
-	paf::string m_npTitleId;
-	paf::string m_altTitleIds;
+	void ClearAltTitleIds();
+	void SetAltTitleIds(const char *items, uint32_t count);
+
+	paf::string m_sessionStatus;
 	paf::string m_titleName;
-	int32_t m_platform;
-	paf::string m_imageUrl;
-	paf::intrusive_ptr<paf::graph::Surface> m_image;
-	paf::list<paf::string> m_extraTitles;
+	paf::string m_titleIconUrl;
+	int32_t m_titlePlatform;
+	paf::string m_titleId;
+	paf::intrusive_ptr<paf::graph::Surface> m_sessionImage;
+	paf::list<paf::string> m_altTitleIds;
 	bool m_lockFlag;
 };
 typedef char ProfileSessionInfoSize[sizeof(ProfileSessionInfo) == 152 ? 1 : -1];
 
 /* 24B (list node = 32B): presence session entry inside ProfileTargetInfo::m_presenceItems */
 struct ProfilePresenceItem {
-	ProfilePresenceItem() : m_type(0), m_platform(3), m_sessionId(), m_flags(0) {}
+	ProfilePresenceItem()
+		: m_type(0),
+		  m_platform(3),
+		  m_sessionId(),
+		  m_availableOnVita(false),
+		  m_defaultAvailable(true)
+	{
+	}
 
 	int32_t m_type;
 	int32_t m_platform;
 	paf::string m_sessionId;
-	int32_t m_flags;
+	bool m_availableOnVita;
+	bool m_defaultAvailable;
 };
 typedef char ProfilePresenceItemSize[sizeof(ProfilePresenceItem) == 24 ? 1 : -1];
 
-/* 544B (align 8): active target user profile (0x8100c530..0x8100ccae) */
+/* 544B (align 8): active target user profile (0x8100c058..0x8100ccf0) */
 class ProfileTargetInfo : public FriendUserProfile {
 public:
 	ProfileTargetInfo();
@@ -261,36 +287,55 @@ public:
 	void SetNpId(const SceNpId *npId);
 	void AssignFromFriendProfile(const FriendUserProfile *user);
 
-	paf::string m_aboutMe;
-	paf::list<int32_t> m_languagesUsed;
-	int32_t m_trophyProgress;
-	int32_t m_trophyPlatinum;
-	int32_t m_trophyGold;
-	int32_t m_trophySilver;
-	int32_t m_trophyBronze;
-	int32_t m_trophyTotal;
-	paf::string m_gameStatus;
-	paf::string m_npTitleId;
-	int32_t m_friendCount;
-	int32_t m_activityCount;
-	int32_t m_historyCount;
-	int32_t m_presenceFlags;
-	paf::string m_presenceCommId;
-	paf::string m_presenceTitleId;
-	paf::string m_presenceTitleName;
-	paf::string m_presenceData;
-	paf::string m_presenceStatus;
-	paf::string m_presenceExtra;
-	paf::string m_requestMessage;
-	paf::list<ProfilePresenceItem> m_presenceItems;
-	ProfileSessionBase m_primarySession;
-	ProfileSessionInfo m_joinableSession;
-	int32_t m_sessionFlags;
-	int32_t m_nearFlags;
-	int32_t m_activityPrivacy;
-	int32_t m_activityOption;
-	int32_t m_extraFlagsA;
-	int32_t m_extraFlagsB;
+	void AddLanguageUsed(const paf::string &lang);
+	SceInt32 HandleProfileJson(int parserHandle, int eventType, int depth,
+				   uint32_t fieldIndex, int arrayFlag,
+				   const JsonTokenValue *value, int arrayIndex);
+	SceInt32 InitProfileJsonParser(void *parserCtx);
+	SceInt32 HandleSessionsJson(int parserHandle, int eventType, int depth,
+				    uint32_t fieldIndex, int arrayFlag,
+				    const JsonTokenValue *value, int arrayIndex);
+	SceInt32 InitSessionsJsonParser(void *parserCtx);
+
+	void SetBasicPresenceTitle(const char *title, const char *status);
+	void SetNearStats(int32_t nearResult, int32_t meetCount, int32_t gameCount);
+	void SetJoinableState(int32_t state);
+	void SetBasicJoinableInfo(const char *title, const char *status,
+				  const char *titleId, const char *content);
+	void SetBasicCommId(const char *commId);
+	void SetBasicIconPath(const char *iconPath);
+	void SetBasicJoinAckReason(const char *reason);
+	bool HasJoinableOrSession() const;
+	const char *FindPartySessionId() const;
+	const char *FindGameSessionId() const;
+
+	paf::string m_aboutMe;                       /* +100 */
+	paf::list<int32_t> m_languagesUsed;          /* +112 */
+	int32_t m_trophyProgress;                    /* +124 */
+	int32_t m_trophyPlatinum;                    /* +128 */
+	int32_t m_trophyGold;                        /* +132 */
+	int32_t m_trophySilver;                      /* +136 */
+	int32_t m_trophyBronze;                      /* +140 */
+	int32_t m_friendCount;                       /* +144 */
+	paf::string m_gameStatus;                    /* +148 */
+	paf::string m_requestMessage;                /* +160 */
+	int32_t m_nearResult;                        /* +172 */
+	int32_t m_nearMeetCount;                     /* +176 */
+	int32_t m_nearGameCount;                     /* +180 */
+	int32_t m_joinableState;                     /* +184 */
+	paf::string m_basicTitle;                    /* +188 */
+	paf::string m_basicStatus;                   /* +200 */
+	paf::string m_basicIconPath;                 /* +212 */
+	paf::string m_basicCommId;                   /* +224 */
+	paf::string m_basicTitleId;                  /* +236 */
+	paf::string m_basicContent;                  /* +248 */
+	paf::string m_basicJoinAckReason;            /* +260 */
+	paf::list<ProfilePresenceItem> m_presenceItems; /* +272 */
+	ProfileSessionBase m_primarySession;         /* +288 */
+	ProfileSessionInfo m_joinableSession;        /* +368 */
+	uint64_t m_lastPlayedTimestamp;              /* +520 */
+	int32_t m_activityPrivacy;                   /* +528 */
+	uint64_t m_lastActivityTimestamp;            /* +536 */
 };
 typedef char ProfileTargetInfoSize[sizeof(ProfileTargetInfo) == 544 ? 1 : -1];
 
@@ -327,6 +372,215 @@ public:
 	paf::list<ProfileTargetBackEntry> m_backStack;
 };
 typedef char ProfileTargetStackSize[sizeof(ProfileTargetStack) == 568 ? 1 : -1];
+
+/* 56B (align 8): history item in SceFriendProfileHistoryList (0x8100aeec..0x8100b18e) */
+struct HistoryListItem {
+	HistoryListItem()
+		: m_valid(false),
+		  m_iconPath(),
+		  m_titleName(),
+		  m_timestamp(0),
+		  m_comment()
+	{
+	}
+	virtual ~HistoryListItem() {}
+
+	bool m_valid;
+	paf::string m_iconPath;
+	paf::string m_titleName;
+	uint64_t m_timestamp;
+	paf::string m_comment;
+};
+typedef char HistoryListItemSize[sizeof(HistoryListItem) == 56 ? 1 : -1];
+
+/* 24B: cached page inside HistoryListCache (0x8100afe6..0x8100b18e) */
+struct HistoryListPage {
+	HistoryListPage()
+		: m_startOffset(-1),
+		  m_items()
+	{
+	}
+	virtual ~HistoryListPage() {}
+
+	void Clear();
+	void Prepare(int32_t startOffset, uint32_t reserveCount);
+	void AddEntry(const char *iconPath, const char *titleName,
+		      const uint64_t *timestamp, const char *comment);
+
+	int32_t m_startOffset;
+	paf::vector<HistoryListItem> m_items;
+};
+
+/* 64B (align 8): SceFriendProfileHistoryList LRU page cache (0x8100b18e..0x8100b4d2) */
+class HistoryListCache {
+public:
+	HistoryListCache();
+	virtual ~HistoryListCache();
+
+	void Clear();
+	SceInt32 BeginFetch();
+	void EndFetch(int32_t totalOrError);
+	const HistoryListItem &GetAt(int32_t index);
+
+	paf::thread::RMutex m_mutex;
+	paf::list<HistoryListPage *> m_pages;
+	HistoryListPage *m_fetchingPage;
+	int32_t m_totalCount;
+};
+
+/* 96B (align 8): played-with user item in SceFriendProfileMyHistoryList (0x8100b5f0..0x8100b6f8) */
+struct MyHistoryListItem {
+	MyHistoryListItem()
+		: m_relation(0),
+		  m_avatarUrl(),
+		  m_panelBgColor(FRIEND_SELECT_DEFAULT_PANEL_COLOR),
+		  m_panelUrl(),
+		  m_isPlus(false),
+		  m_titleName(),
+		  m_timestamp(0)
+	{
+		sce_paf_memset(&m_npId, 0, sizeof(m_npId));
+	}
+	virtual ~MyHistoryListItem() {}
+
+	int32_t m_relation;
+	SceNpId m_npId;
+	paf::string m_avatarUrl;
+	uint32_t m_panelBgColor;
+	paf::string m_panelUrl;
+	bool m_isPlus;
+	paf::string m_titleName;
+	uint64_t m_timestamp;
+};
+typedef char MyHistoryListItemSize[sizeof(MyHistoryListItem) == 96 ? 1 : -1];
+
+/* 28B: cached page inside MyHistoryListCache (0x8100b6f8..0x8100bb5a) */
+struct MyHistoryListPage {
+	MyHistoryListPage()
+		: m_startOffset(-1),
+		  m_items(),
+		  m_scratchItem(NULL)
+	{
+	}
+	virtual ~MyHistoryListPage()
+	{
+		Clear();
+	}
+
+	SceInt32 HandleJsonEvent(int parserHandle, int eventType, uint32_t depth,
+				 int fieldIndex, int arrayFlag,
+				 const JsonTokenValue *value);
+	SceInt32 InitJsonParser(void *parserCtx);
+	void Clear();
+	void Prepare(int32_t startOffset, uint32_t reserveCount);
+	void AddEntry(const SceNpId *npId, const char *titleName, const uint64_t *timestamp);
+	MyHistoryListItem *GetItem(int32_t index);
+
+	int32_t m_startOffset;
+	paf::vector<MyHistoryListItem> m_items;
+	MyHistoryListItem *m_scratchItem;
+};
+
+/* 64B (align 8): SceFriendProfileMyHistoryList LRU page cache (0x8100bb5a..0x8100be28) */
+class MyHistoryListCache {
+public:
+	MyHistoryListCache();
+	virtual ~MyHistoryListCache();
+
+	void Clear();
+	SceInt32 BeginFetch();
+	void EndFetch(int32_t totalOrError);
+	const MyHistoryListItem &GetAt(int32_t index);
+
+	paf::thread::RMutex m_mutex;
+	paf::list<MyHistoryListPage *> m_pages;
+	MyHistoryListPage *m_fetchingPage;
+	int32_t m_totalCount;
+};
+
+/* 72B: session member item in SceFriendProfileSessionMemberList (0x8100d50a..0x8100d5f8) */
+struct SessionMemberListItem {
+	SessionMemberListItem(int32_t platform = 3)
+		: m_avatarUrl(),
+		  m_panelBgColor(FRIEND_SELECT_DEFAULT_PANEL_COLOR),
+		  m_panelUrl(),
+		  m_platform(platform)
+	{
+		sce_paf_memset(&m_npId, 0, sizeof(m_npId));
+	}
+	virtual ~SessionMemberListItem() {}
+
+	SceNpId m_npId;
+	paf::string m_avatarUrl;
+	uint32_t m_panelBgColor;
+	paf::string m_panelUrl;
+	int32_t m_platform;
+};
+typedef char SessionMemberListItemSize[sizeof(SessionMemberListItem) == 72 ? 1 : -1];
+
+/* 32B: cached page inside SessionMemberListCache (0x8100d5f8..0x8100d998) */
+struct SessionMemberListPage {
+	explicit SessionMemberListPage(const paf::vector<ProfileSessionMemberBasic> *members)
+		: m_members(members),
+		  m_startOffset(-1),
+		  m_items(),
+		  m_scratchItem(NULL)
+	{
+	}
+	virtual ~SessionMemberListPage()
+	{
+		Clear();
+	}
+
+	SceInt32 HandleJsonEvent(int parserHandle, int eventType, uint32_t depth,
+				 uint32_t fieldIndex, int arrayFlag,
+				 const JsonTokenValue *value);
+	SceInt32 InitJsonParser(void *parserCtx);
+	void Clear();
+	void Prepare(int32_t startOffset, uint32_t count);
+
+	const paf::vector<ProfileSessionMemberBasic> *m_members;
+	int32_t m_startOffset;
+	paf::vector<SessionMemberListItem> m_items;
+	SessionMemberListItem *m_scratchItem;
+};
+
+/* 56B (align 8): SceFriendProfileSessionMemberList LRU cache (0x8100d998..0x8100dc6c) */
+class SessionMemberListCache {
+public:
+	explicit SessionMemberListCache(const paf::vector<ProfileSessionMemberBasic> *members);
+	virtual ~SessionMemberListCache();
+
+	void Clear();
+	SceInt32 BeginFetch();
+	void EndFetch(int32_t result);
+	const char *GetOnlineIdAt(int32_t index) const;
+	const SessionMemberListItem &GetAt(int32_t index);
+
+	const paf::vector<ProfileSessionMemberBasic> *m_members;
+	paf::thread::RMutex m_mutex;
+	paf::list<SessionMemberListPage *> m_pages;
+	SessionMemberListPage *m_fetchingPage;
+};
+
+/* 12B: ActivityNet privacy & last-activity fetcher (0x8101a51c..0x8101a804) */
+class ActivityNetPrivacyFetcher {
+public:
+	explicit ActivityNetPrivacyFetcher(ProfileTargetInfo *target);
+	virtual ~ActivityNetPrivacyFetcher();
+
+	SceInt32 Run();
+	void Cancel();
+
+private:
+	SceInt32 FetchOther();
+	SceInt32 FetchSelf();
+
+	ProfileTargetInfo *m_target;
+	bool m_connOpen;
+	bool m_canceled;
+};
+typedef char ActivityNetPrivacyFetcherSize[sizeof(ActivityNetPrivacyFetcher) == 12 ? 1 : -1];
 
 /* 120B: argument payload passed to contacts_pa_plugin / contacts_near_plugin interface */
 struct SubPluginHostArg {
@@ -367,133 +621,8 @@ public:
 };
 typedef char SubPluginHostSize[sizeof(SubPluginHost) == 132 ? 1 : -1];
 
-/* ---------------- Legacy M1 Structs (kept for npp2_data_webapi / contacts_pa / contacts_near) ---------------- */
+/* ---------------- Sub-plugin interfaces (retained for M3 contacts_near / contacts_pa) ---------------- */
 
-/* Target profile relation state */
-enum ProfileRelation {
-	kRelationNone = 0,
-	kRelationSelf = 1,
-	kRelationFriend = 2,
-	kRelationRequestSent = 3,
-	kRelationRequestReceived = 4,
-	kRelationBlocked = 5
-};
-
-/* Target user profile data populated by WebAPI and local cache */
-struct ProfileData {
-	SceNpId npId;
-	char onlineId[20];
-	ProfileRelation relation;
-	bool isPlus;
-	bool hasRequestMessage;
-	bool isOnline;
-	bool isStandby;
-	bool isJoinable;
-	int trophyLevel;
-	int trophyProgress;
-	int trophyPlatinum;
-	int trophyGold;
-	int trophySilver;
-	int trophyBronze;
-	int friendCount;
-	int activityPrivacyLevel;
-	SceUInt32 panelBgColor;
-	paf::string avatarUrl;
-	paf::string panelUrl;
-	paf::string aboutMe;
-	paf::string languagesUsed;
-	paf::string requestMessage;
-	paf::string presenceTitle;
-	paf::string presencePlatform;
-	paf::string presenceStatus;
-	paf::string presenceCommId;
-	paf::string presenceTitleId;
-	paf::string presenceContent;
-	paf::string sessionId;
-	paf::string sessionName;
-	paf::string sessionPlatform;
-	paf::string sessionNpTitleType;
-	paf::string sessionTitleId;
-	paf::string sessionAltTitleIds;
-	paf::string sessionTitleName;
-	paf::intrusive_ptr<paf::graph::Surface> sessionImage;
-	SceUInt64 sessionCreateTimestamp;
-	int sessionMaxUser;
-	int sessionMemberCount;
-	bool sessionLockFlag;
-	paf::vector<paf::string> sessionMembers;
-	paf::vector<paf::string> sessionAvailablePlatforms;
-
-	ProfileData()
-		: relation(kRelationNone),
-		  isPlus(false),
-		  hasRequestMessage(false),
-		  isOnline(false),
-		  isStandby(false),
-		  isJoinable(false),
-		  trophyLevel(0),
-		  trophyProgress(0),
-		  trophyPlatinum(0),
-		  trophyGold(0),
-		  trophySilver(0),
-		  trophyBronze(0),
-		  friendCount(0),
-		  activityPrivacyLevel(0),
-		  panelBgColor(0xFF989898u),
-		  sessionCreateTimestamp(0),
-		  sessionMaxUser(0),
-		  sessionMemberCount(0),
-		  sessionLockFlag(false)
-	{
-		sce_paf_memset(&npId, 0, sizeof(npId));
-		sce_paf_memset(onlineId, 0, sizeof(onlineId));
-	}
-};
-
-/* History / played game entry */
-struct PlayedGameEntry {
-	paf::string titleId;
-	paf::string titleName;
-	paf::string iconUrl;
-	paf::string platform;
-	int earnedPlatinum;
-	int earnedGold;
-	int earnedSilver;
-	int earnedBronze;
-	int progress;
-	bool isShared;
-
-	PlayedGameEntry()
-		: earnedPlatinum(0),
-		  earnedGold(0),
-		  earnedSilver(0),
-		  earnedBronze(0),
-		  progress(0),
-		  isShared(false)
-	{
-	}
-};
-
-/* Session member list item */
-struct SessionMemberEntry {
-	SceNpId npId;
-	paf::string onlineId;
-	paf::string avatarUrl;
-	paf::string panelUrl;
-	SceUInt32 panelBgColor;
-	bool isPlus;
-	ProfileRelation relation;
-
-	SessionMemberEntry()
-		: panelBgColor(0xFF989898u),
-		  isPlus(false),
-		  relation(kRelationNone)
-	{
-		sce_paf_memset(&npId, 0, sizeof(npId));
-	}
-};
-
-/* Near profile plugin launch argument (0x81007548 / 0x81025f22) */
 struct ContactsNearLaunchArg {
 	SceInt32 status;
 	SceNpId npId;
@@ -503,60 +632,339 @@ struct ContactsNearLaunchArg {
 	SceSize dataTagLen;
 };
 
-/* Near profile plugin interface (registered as Plugin interface 1) */
 struct ContactsNearInterface {
 	int (*openView)(const ContactsNearLaunchArg *arg);
 	int (*closeView)(const char *viewName, int flags);
 };
 
-/* Contacts PA plugin interface (registered as Plugin interface 1) */
 struct ContactsPaInterface {
 	int (*openActivityList)(const SceNpId *npId, const char *listName, int flags);
 	int (*closeActivityList)(const char *listName, int flags);
 };
 
-/* Profile dialog flow states (12-state machine in friend_profile_plugin) */
-enum ProfileFlowState {
-	kFlowStateInit = 0,
-	kFlowStateLoadProfile = 1,
-	kFlowStateProfileMain = 2,
-	kFlowStateHistory = 3,
-	kFlowStateMyHistory = 4,
-	kFlowStateSessionDetail = 5,
-	kFlowStateSessionMembers = 6,
-	kFlowStateContactsPa = 7,
-	kFlowStateContactsNear = 8,
-	kFlowStateFriendOp = 9,
-	kFlowStateAppLaunch = 10,
-	kFlowStateClose = 11
+/* ---------------- AppLaunch Queue & Concrete Jobs (0x8100e348..0x8100f19c) ---------------- */
+
+class AppLaunchJobBase : public paf::job::JobItem {
+public:
+	explicit AppLaunchJobBase(Callback1<int32_t> *cb);
+	virtual ~AppLaunchJobBase();
+	virtual void Finish(int32_t result);
+	virtual void OnDone(int32_t result);
+
+	Callback1<int32_t> *m_callback;
 };
 
-/* Friend operation types */
-enum FriendOpKind {
-	kFriendOpSendRequest = 0,
-	kFriendOpAcceptRequest = 1,
-	kFriendOpCancelRequest = 2,
-	kFriendOpDeleteFriend = 3,
-	kFriendOpBlockUser = 4,
-	kFriendOpUnblockUser = 5
+class UriAppLaunchJob : public AppLaunchJobBase {
+public:
+	explicit UriAppLaunchJob(Callback1<int32_t> *cb);
+	virtual ~UriAppLaunchJob();
+	virtual int32_t Run();
+
+	paf::string m_uri;
+	int32_t m_flags;
 };
 
-/* App launch kinds (0x8100e5e8..0x8100f0b6) */
-enum AppLaunchKind {
-	kAppLaunchMessage = 0,
-	kAppLaunchTrophyCompare = 1,
-	kAppLaunchParty = 2,
-	kAppLaunchNearPlayerProfile = 3,
-	kAppLaunchSettingsProfile = 4,
-	kAppLaunchSettingsPanel = 5,
-	kAppLaunchJoinablePresence = 6,
-	kAppLaunchSessionInvitation = 7
+class MessageAppLaunchJob : public UriAppLaunchJob {
+public:
+	MessageAppLaunchJob(const ProfileTargetInfo *target, Callback1<int32_t> *cb);
+	virtual ~MessageAppLaunchJob() {}
+};
+
+class TrophyCompareAppLaunchJob : public UriAppLaunchJob {
+public:
+	TrophyCompareAppLaunchJob(const ProfileTargetInfo *target, Callback1<int32_t> *cb);
+	virtual ~TrophyCompareAppLaunchJob() {}
+};
+
+class PartyAppLaunchJob : public UriAppLaunchJob {
+public:
+	PartyAppLaunchJob(const ProfileTargetInfo *target, Callback1<int32_t> *cb);
+	virtual ~PartyAppLaunchJob() {}
+};
+
+class NearAppLaunchJob : public UriAppLaunchJob {
+public:
+	explicit NearAppLaunchJob(Callback1<int32_t> *cb);
+	virtual ~NearAppLaunchJob() {}
+};
+
+class SettingsProfileAppLaunchJob : public UriAppLaunchJob {
+public:
+	explicit SettingsProfileAppLaunchJob(Callback1<int32_t> *cb);
+	virtual ~SettingsProfileAppLaunchJob() {}
+};
+
+class SettingsPanelAppLaunchJob : public UriAppLaunchJob {
+public:
+	explicit SettingsPanelAppLaunchJob(Callback1<int32_t> *cb);
+	virtual ~SettingsPanelAppLaunchJob() {}
+};
+
+class JoinablePresenceAppLaunchJob : public UriAppLaunchJob {
+public:
+	JoinablePresenceAppLaunchJob(const ProfileTargetInfo *target, Callback1<int32_t> *cb);
+	virtual ~JoinablePresenceAppLaunchJob() {}
+};
+
+class SessionInvAppLaunchJob : public UriAppLaunchJob {
+public:
+	SessionInvAppLaunchJob(const ProfileSessionInfo *session, Callback1<int32_t> *cb);
+	virtual ~SessionInvAppLaunchJob() {}
+};
+
+class GriefReportLaunchJob : public AppLaunchJobBase {
+public:
+	GriefReportLaunchJob(const ProfileTargetInfo *target, Callback1<int32_t> *cb);
+	virtual ~GriefReportLaunchJob();
+	virtual int32_t Run();
+
+	const ProfileTargetInfo *m_target;
+};
+
+void AppLaunchInit(paf::job::JobQueue *queue);
+void AppLaunchTerm();
+bool AppLaunchIsBusy();
+void AppLaunchWaitOrInvoke(Callback0 *cb);
+void AppLaunchEnqueue(AppLaunchJobBase *job);
+
+/* ---------------- FriendOp, History, JGA & WebAPI Tasks (0x8100f20e..0x81011990) ---------------- */
+
+class FriendOpTaskBase : public FriendLibQueuedTask {
+public:
+	FriendOpTaskBase(const SceNpId *targetNpId, Callback1<int32_t> *cb);
+	virtual ~FriendOpTaskBase();
+
+	virtual int32_t Run();
+	virtual void Cancel();
+	virtual int32_t ExecuteOp() = 0;
+
+	const SceNpId *m_targetNpId;
+	int32_t m_flblHandle;
+};
+
+class SendFriendRequestTask : public FriendOpTaskBase {
+public:
+	inline SendFriendRequestTask(const SceNpId *targetNpId, const paf::string &message,
+				     Callback1<int32_t> *cb)
+		: FriendOpTaskBase(targetNpId, cb), m_message(message)
+	{
+	}
+	virtual ~SendFriendRequestTask() {}
+	virtual int32_t ExecuteOp();
+
+	paf::string m_message;
+};
+
+class AcceptFriendRequestTask : public FriendOpTaskBase {
+public:
+	inline AcceptFriendRequestTask(const SceNpId *targetNpId, Callback1<int32_t> *cb)
+		: FriendOpTaskBase(targetNpId, cb)
+	{
+	}
+	virtual ~AcceptFriendRequestTask() {}
+	virtual int32_t ExecuteOp();
+};
+
+class DeleteFriendTask : public FriendOpTaskBase {
+public:
+	inline DeleteFriendTask(const SceNpId *targetNpId, Callback1<int32_t> *cb)
+		: FriendOpTaskBase(targetNpId, cb)
+	{
+	}
+	virtual ~DeleteFriendTask() {}
+	virtual int32_t ExecuteOp();
+};
+
+class BlockUserTask : public FriendOpTaskBase {
+public:
+	inline BlockUserTask(const SceNpId *targetNpId, Callback1<int32_t> *cb)
+		: FriendOpTaskBase(targetNpId, cb)
+	{
+	}
+	virtual ~BlockUserTask() {}
+	virtual int32_t ExecuteOp();
+};
+
+class UnblockUserTask : public FriendOpTaskBase {
+public:
+	inline UnblockUserTask(const SceNpId *targetNpId, Callback1<int32_t> *cb)
+		: FriendOpTaskBase(targetNpId, cb)
+	{
+	}
+	virtual ~UnblockUserTask() {}
+	virtual int32_t ExecuteOp();
+};
+
+class ProfileJsonReceiver {
+public:
+	virtual ~ProfileJsonReceiver() {}
+	virtual SceInt32 InitParser(void *parserCtx) = 0;
+};
+
+class ProfileWebApiJob : public FriendLibQueuedTask {
+public:
+	explicit ProfileWebApiJob(Callback1<int32_t> *callback);
+	virtual ~ProfileWebApiJob();
+	virtual void Cancel();
+
+protected:
+	SceInt32 ExecuteGetRequest(const char *apiGroup, const char *path,
+				   ProfileJsonReceiver *receiver);
+	SceInt32 ExecuteGetSurface(const char *apiGroup, const char *path,
+				   paf::intrusive_ptr<paf::graph::Surface> *outSurf,
+				   const int32_t dims[2]);
+
+	SceInt64 m_requestId;
+};
+
+class FetchMyHistoryTask : public ProfileWebApiJob {
+public:
+	FetchMyHistoryTask(MyHistoryListCache *cache, int32_t index, Callback1<int32_t> *cb);
+	virtual ~FetchMyHistoryTask() {}
+	virtual int32_t Run();
+	virtual void NotifyCallback(int32_t result);
+
+private:
+	SceInt32 FetchLocalPlayLogs();
+	SceInt32 FetchBatchProfiles(int32_t totalCount);
+
+	MyHistoryListCache *m_cache;
+	int32_t m_alignedOffset;
+};
+
+class FetchHistoryTask : public FriendLibQueuedTask {
+public:
+	FetchHistoryTask(const ProfileTargetInfo *target, HistoryListCache *cache,
+			 int32_t index, Callback1<int32_t> *cb);
+	virtual ~FetchHistoryTask() {}
+	virtual int32_t Run();
+	virtual void NotifyCallback(int32_t result);
+
+	const ProfileTargetInfo *m_target;
+	HistoryListCache *m_cache;
+	int32_t m_alignedOffset;
+};
+
+class ClearHistoryTask : public FriendLibQueuedTask {
+public:
+	explicit ClearHistoryTask(Callback1<int32_t> *cb);
+	virtual ~ClearHistoryTask() {}
+	virtual int32_t Run();
+};
+
+class JoinGameAckTask : public FriendLibAsyncTask {
+public:
+	JoinGameAckTask(const SceNpId *targetNpId, Callback1<int32_t> *cb);
+	virtual ~JoinGameAckTask();
+	virtual void Start();
+	virtual void RequestCancel();
+
+	void HandleJgaEvent(int32_t eventType, const char *denyReason);
+
+	const SceNpId *m_targetNpId;
+	int32_t m_reqId;
+};
+
+class FetchProfileWebApiJob : public ProfileWebApiJob {
+public:
+	FetchProfileWebApiJob(ProfileTargetInfo *target, Callback1<int32_t> *cb);
+	virtual ~FetchProfileWebApiJob() {}
+	virtual int32_t Run();
+	virtual void Cancel();
+	virtual void NotifyCallback(int32_t result);
+
+private:
+	void FetchLastPlayedForOther();
+	SceInt32 FetchGameSessionDetail();
+	SceInt32 FetchPartySessionDetail();
+	void ApplyBasicPresence(const void *friendInfo);
+	void FetchBasicPresence();
+	void FetchNearStats();
+	SceInt32 FetchFriendCount();
+
+	ProfileTargetInfo *m_target;
+	ActivityNetPrivacyFetcher m_activityFetcher;
+};
+
+class FetchProfilePanelWebApiJob : public ProfileWebApiJob {
+public:
+	FetchProfilePanelWebApiJob(ProfileTargetInfo *target, Callback1<int32_t> *cb);
+	virtual ~FetchProfilePanelWebApiJob() {}
+	virtual int32_t Run();
+	virtual void NotifyCallback(int32_t result);
+
+	ProfileTargetInfo *m_target;
+};
+
+class FetchFriendListWebApiJob : public ProfileWebApiJob {
+public:
+	FetchFriendListWebApiJob(const ProfileTargetInfo *target, FriendListCache *cache,
+				 int32_t index, Callback1<int32_t> *cb);
+	virtual ~FetchFriendListWebApiJob() {}
+	virtual int32_t Run();
+	virtual void NotifyCallback(int32_t result);
+
+	const ProfileTargetInfo *m_target;
+	FriendListCache *m_cache;
+	int32_t m_alignedOffset;
+};
+
+class FetchSessionMembersWebApiJob : public ProfileWebApiJob {
+public:
+	FetchSessionMembersWebApiJob(ProfileTargetInfo *target, Callback1<int32_t> *cb);
+	virtual ~FetchSessionMembersWebApiJob() {}
+	virtual int32_t Run();
+	virtual void NotifyCallback(int32_t result);
+
+	ProfileTargetInfo *m_target;
+};
+
+class FetchSessionDetailImageWebApiJob : public ProfileWebApiJob {
+public:
+	FetchSessionDetailImageWebApiJob(ProfileTargetInfo *target, Callback1<int32_t> *cb);
+	virtual ~FetchSessionDetailImageWebApiJob() {}
+	virtual int32_t Run();
+	virtual void NotifyCallback(int32_t result);
+
+private:
+	SceInt32 FetchSessionDetailAndImage();
+
+	ProfileTargetInfo *m_target;
+};
+
+class FetchProfilesBatchWebApiJob : public ProfileWebApiJob {
+public:
+	FetchProfilesBatchWebApiJob(const ProfileTargetInfo *target,
+				    SessionMemberListCache *cache,
+				    int32_t index, Callback1<int32_t> *cb);
+	virtual ~FetchProfilesBatchWebApiJob() {}
+	virtual int32_t Run();
+	virtual void NotifyCallback(int32_t result);
+
+	const ProfileTargetInfo *m_target;
+	SessionMemberListCache *m_cache;
+	int32_t m_alignedOffset;
+};
+
+class FetchSessionInvGamesWebApiJob : public ProfileWebApiJob {
+public:
+	FetchSessionInvGamesWebApiJob(ProfileTargetInfo *target, Callback1<int32_t> *cb);
+	virtual ~FetchSessionInvGamesWebApiJob() {}
+	virtual int32_t Run();
+	virtual void Cancel();
+	virtual void NotifyCallback(int32_t result);
+
+private:
+	SceInt32 FetchAltTitleIds();
+	SceInt32 CheckSessionLock();
+
+	ProfileTargetInfo *m_target;
+	int32_t m_ps4Handle;
 };
 
 /* ---------------- Cross-TU M2A APIs (npprofile2_dialog_plugin.cpp) ---------------- */
 
 extern paf::Plugin *g_friendProfilePlugin;
-extern ProfileData *g_activeProfileData;
 inline paf::Plugin *GetFriendProfilePlugin()
 {
 	return g_friendProfilePlugin;
@@ -569,8 +977,12 @@ const wchar_t *GetProfileString(SceUInt32 hash);
 paf::intrusive_ptr<paf::graph::Surface> GetProfileTexture(SceUInt32 hash);
 paf::ui::Widget *OpenProfilePage(const paf::IDParam &pageId, SceInt32 priorityOffset);
 void CloseProfilePage(const paf::IDParam &pageId);
+void OpenProfileTemplate(paf::ui::Widget *parent, const paf::IDParam &id,
+			 const paf::Plugin::TemplateOpenParam &param);
+paf::ui::Widget *CreateProfileWidget(paf::ui::Widget *parent, const char *type,
+				     const paf::IDParam &id, const paf::IDParam &style);
 
-/* Sysmodule & ProfileSys allocator/pool/queue helpers (0x81010f98..0x8101114c, 0x8106b300..0x8106b328) */
+/* Sysmodule & ProfileSys allocator/pool/queue helpers */
 SceInt32 SysmoduleLoadInternalWithArg(SceUInt32 id, SceSize args, void *argp,
 				      SceUInt32 flags, int *result);
 SceInt32 SysmoduleUnloadInternalWithArg(SceUInt32 id, SceSize args, void *argp,
@@ -585,16 +997,14 @@ paf::job::JobQueue *ProfileGetJobQueue();
 SceInt32 ProfileLoadSysmodule(SceUInt32 id);
 SceInt32 ProfileUnloadSysmodule(SceUInt32 id);
 
-/* ProfileTargetStack singleton accessors */
-ProfileTargetStack *GetProfileTargetStack();
+/* ProfileTargetStack singleton accessor */
+extern ProfileTargetStack *g_targetStack;
+inline ProfileTargetStack *GetProfileTargetStack()
+{
+	return g_targetStack;
+}
 
-/* Legacy M1 accessors (still called by npp2_data_webapi.cpp / contacts_pa / contacts_near) */
-ProfileData *GetActiveProfileData();
-const SceNpId *GetSelfNpId();
-void RequestFlowTransition(ProfileFlowState nextState, SceInt32 resultCode);
-void NotifyProfileExit(SceInt32 exitCode);
-
-/* ---------------- M2A Background, Modal/Error Dialogs & Activity Env (npp2_profile_ui.cpp) ---------------- */
+/* ---------------- Background, Modal/Error Dialogs & Activity Env (npp2_profile_ui.cpp) ---------------- */
 
 void ProfileBgCreate();
 void ProfileBgDestroy();
@@ -619,10 +1029,8 @@ void ProfileActivityEnvTerm();
 void *ActivityAlloc(SceSize size);
 void ActivityFree(void *ptr);
 
-/* SceFriendLib time text helper (0x81058796) & ActivityNet privacy */
+/* SceFriendLib time text helper (0x81058796) */
 void FriendLibSetTimeText(paf::ui::Widget *widget, const SceDateTime *dt);
-int CheckActivityNetPrivacy(const char *onlineId, int *outLevel);
-int SetActivityNetPrivacy(int level);
 
 /* ---------------- Friends.db, WebAPI, FLBL & JGA (npp2_data_webapi.cpp) ---------------- */
 
@@ -632,34 +1040,20 @@ int UnmountFriendsDb();
 
 int WebApiSystemInit();
 void WebApiSystemTerm();
-int WebApiFetchProfile(const char *onlineId, ProfileData *outProfile);
-int WebApiFetchSessionDetail(const char *sessionId, const char *npLang, int mode,
-			     ProfileData *outProfile);
 int ResetWebApiContext();
 
-/* SceFriendLib JID & URI escape helpers (0x810568da..0x81056ad4) */
+/* SceFriendLib JSON timestamp, JID & URI escape helpers (0x81056092, 0x810567ba..0x81056ad4) */
+uint64_t ParseJsonTimestamp(const JsonTokenValue *val, uint64_t *out);
+void FriendLibEscapeJid(paf::string &jidStr);
 SceInt32 FriendLibJidToNpId(SceNpId *outNpId, const paf::string &jidStr, bool includeResource);
 SceInt32 FriendLibNpIdToJid(paf::string &outJid, const SceNpId *npId, bool includeResource);
 SceInt32 FriendLibUriEscape(paf::string &outEscaped, const char *rawText);
-
-int FetchPlayedGamesHistory(const SceNpId *npId, bool isSelf,
-			    paf::vector<PlayedGameEntry> *outGames);
-int FetchSessionMemberProfiles(const ProfileData *profile,
-			       paf::vector<SessionMemberEntry> *outMembers);
-int ExecuteFriendOp(FriendOpKind opKind, const char *targetOnlineId, const char *requestMessage);
-int LaunchProfileApp(AppLaunchKind kind, const ProfileData *profile);
 
 int FlblWrapperInitialize(int webApiCtxId);
 int FlblWrapperTerminate();
 int FlblWrapperSendFriendOp(const char *targetOnlineId, int method, const char *requestMessage);
 int FlblWrapperSendBlockOp(const char *targetOnlineId, int method);
 int FlblBuildRequestMessageJson(const char *requestMessage, paf::string &outJson);
-int JgaReqInitialize(void (*callback)(int reqId, const SceNpId *npId, int eventType,
-				      const void *data, void *arg), void *arg);
-int JgaReqTerminate();
-int JgaReqSendJoinRequest(const SceNpId *targetNpId, int *outReqId);
-int JgaReqPollTimeout();
-int JgaReqHandleIncomingPacket(const void *packet, SceSize size);
 
 /* ---------------- Contacts PA & Contacts Near sub-plugins ---------------- */
 

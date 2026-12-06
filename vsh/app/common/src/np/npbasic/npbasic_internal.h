@@ -20,6 +20,7 @@
 #include <kernel/threadmgr.h>
 #include "../../../../../lowlayer/src/ipmi_wrapper/ipmi_wrapper_client.h"
 #include "../impsutility_ipc/np_imps_utility_ipc_message_client.h"
+#include "npbasic.h"
 
 /* SCE_NP_BASIC_ERROR_* (SDK np/np_basic.h), as signed values */
 #define NP_BASIC_ERROR_UNKNOWN			-2141905663	/* 0x80551d01 */
@@ -59,32 +60,6 @@ extern int SceIpmi_D73C03D2(IpmiWrapper::Client *pClient);
 #ifdef __cplusplus
 }
 #endif
-
-/* the record the service answers a presence or own-information request with (1016 bytes) */
-typedef struct NpBasicPresenceTail {
-	int data[115];
-} NpBasicPresenceTail;
-
-typedef struct NpBasicPresenceRecord {
-	unsigned char reserved0[12];
-	char title[SCE_NP_BASIC_TITLE_SIZE_MAX];
-	SceNpCommunicationId friendCommId;
-	SceNpCommunicationId commId;
-	unsigned char block[48];
-	SceNpCommunicationId extraCommId;
-	SceNpBasicInGamePresence inGamePresence;
-	NpBasicPresenceTail tail;
-} NpBasicPresenceRecord;
-
-/* what the friend information exports give back (552 bytes) */
-typedef struct NpBasicFriendInfo {
-	SceSize size;
-	SceNpCommunicationId friendCommId;
-	unsigned char block[48];
-	SceNpCommunicationId commId;
-	SceNpCommunicationId extraCommId;
-	SceNpBasicGamePresence gamePresence;
-} NpBasicFriendInfo;
 
 /* the communication ID of the title, set when the handler is registered */
 
@@ -176,24 +151,8 @@ typedef struct NpBasicJgaSendMessage {
 	unsigned char data[168];
 } NpBasicJgaSendMessage;
 
-typedef struct NpBasicJgaEvent {
-	int type;
-	int requestId;
-	const void *peer;
-	const void *self;
-	const void *data;
-	int dataSize;
-} NpBasicJgaEvent;
-
-typedef void (*NpBasicJgaCallback)(const NpBasicJgaEvent *event);
-
 extern NpBasicJgaCallback g_jgaCallback;	/* 0x81007000 */
 
-extern int npBasicJgaStart(NpBasicJgaCallback callback);
-extern int npBasicJgaStop(void);
-extern int npBasicJgaSendMessage(int requestId, const SceNpId *self, const SceNpId *peer, const void *data,
-				 SceSize dataSize);
-extern int npBasicJgaPoll(void);
 extern void npBasicJgaIpcCallback(const NpBasicJgaMessage *message);
 
 /* the join game requests being answered: 8 entries (the library state) */

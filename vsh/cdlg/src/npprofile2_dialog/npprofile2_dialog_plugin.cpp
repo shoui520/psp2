@@ -63,290 +63,6 @@ extern "C" void (*__stop__Zinit_array[])(void);
 
 namespace npp2 {
 
-/* ---------------- Exact Sony Structs: ProfileSessionBase / Info / TargetInfo / Stack ---------------- */
-
-/* 0x8100d1d0: ProfileSessionBase::ProfileSessionBase() */
-ProfileSessionBase::ProfileSessionBase()
-	: m_sessionId(),
-	  m_sessionName(),
-	  m_createTimestamp(0),
-	  m_availablePlatforms(),
-	  m_maxUser(0),
-	  m_members()
-{
-}
-
-/* 0x8100d240: ProfileSessionBase::~ProfileSessionBase() */
-ProfileSessionBase::~ProfileSessionBase()
-{
-}
-
-/* 0x8100d308: ProfileSessionBase::Reset() */
-void ProfileSessionBase::Reset()
-{
-	m_sessionName.assign(NULL, 0);
-	m_availablePlatforms.clear();
-	m_createTimestamp = 0;
-	m_maxUser = 0;
-	m_members.clear();
-}
-
-/* 0x81019f34: ProfileSessionInfo::ProfileSessionInfo() */
-ProfileSessionInfo::ProfileSessionInfo()
-	: ProfileSessionBase(),
-	  m_npTitleId(),
-	  m_altTitleIds(),
-	  m_titleName(),
-	  m_platform(3),
-	  m_imageUrl(),
-	  m_image(),
-	  m_extraTitles(),
-	  m_lockFlag(false)
-{
-}
-
-/* 0x81019f90: ProfileSessionInfo::~ProfileSessionInfo() */
-ProfileSessionInfo::~ProfileSessionInfo()
-{
-}
-
-/* 0x8101a236: ProfileSessionInfo::Reset() */
-void ProfileSessionInfo::Reset()
-{
-	m_npTitleId.assign(NULL, 0);
-	m_altTitleIds.assign(NULL, 0);
-	m_titleName.assign(NULL, 0);
-	m_platform = 3;
-	m_imageUrl.assign(NULL, 0);
-	m_image.clear();
-	m_extraTitles.clear();
-	m_lockFlag = false;
-	ProfileSessionBase::Reset();
-}
-
-/* 0x8100c530: ProfileTargetInfo::ProfileTargetInfo() */
-ProfileTargetInfo::ProfileTargetInfo()
-	: FriendUserProfile(),
-	  m_aboutMe(),
-	  m_languagesUsed(),
-	  m_trophyProgress(-1),
-	  m_trophyPlatinum(-1),
-	  m_trophyGold(-1),
-	  m_trophySilver(-1),
-	  m_trophyBronze(-1),
-	  m_trophyTotal(-1),
-	  m_gameStatus(),
-	  m_npTitleId(),
-	  m_friendCount(-1),
-	  m_activityCount(-1),
-	  m_historyCount(-1),
-	  m_presenceFlags(0),
-	  m_presenceCommId(),
-	  m_presenceTitleId(),
-	  m_presenceTitleName(),
-	  m_presenceData(),
-	  m_presenceStatus(),
-	  m_presenceExtra(),
-	  m_requestMessage(),
-	  m_presenceItems(),
-	  m_primarySession(),
-	  m_joinableSession(),
-	  m_sessionFlags(0),
-	  m_nearFlags(0),
-	  m_activityPrivacy(1),
-	  m_activityOption(0),
-	  m_extraFlagsA(0),
-	  m_extraFlagsB(0)
-{
-}
-
-/* 0x8100c630: ProfileTargetInfo::~ProfileTargetInfo() */
-ProfileTargetInfo::~ProfileTargetInfo()
-{
-}
-
-/* 0x8100c7ac: ProfileTargetInfo::Reset() */
-void ProfileTargetInfo::Reset()
-{
-	FriendUserProfile::Reset();
-	m_aboutMe.assign(NULL, 0);
-	m_languagesUsed.clear();
-	m_trophyProgress = -1;
-	m_trophyPlatinum = -1;
-	m_trophyGold = -1;
-	m_trophySilver = -1;
-	m_trophyBronze = -1;
-	m_trophyTotal = -1;
-	m_gameStatus.assign(NULL, 0);
-	m_npTitleId.assign(NULL, 0);
-	m_friendCount = -1;
-	m_activityCount = -1;
-	m_historyCount = -1;
-	m_presenceFlags = 0;
-	m_presenceCommId.assign(NULL, 0);
-	m_presenceTitleId.assign(NULL, 0);
-	m_presenceTitleName.assign(NULL, 0);
-	m_presenceData.assign(NULL, 0);
-	m_presenceStatus.assign(NULL, 0);
-	m_presenceExtra.assign(NULL, 0);
-	m_requestMessage.assign(NULL, 0);
-	m_presenceItems.clear();
-	m_primarySession.Reset();
-	m_joinableSession.Reset();
-	m_sessionFlags = 0;
-	m_nearFlags = 0;
-	m_activityPrivacy = 1;
-	m_extraFlagsA = 0;
-	m_extraFlagsB = 0;
-}
-
-/* 0x8100c8ec: ProfileTargetInfo::SetNpId(const SceNpId *) */
-void ProfileTargetInfo::SetNpId(const SceNpId *npId)
-{
-	Reset();
-	sce_paf_memcpy(&m_npId, npId, sizeof(m_npId));
-}
-
-/* 0x8100c908: ProfileTargetInfo::AssignFromFriendProfile(const FriendUserProfile *) */
-void ProfileTargetInfo::AssignFromFriendProfile(const FriendUserProfile *user)
-{
-	m_relation = user->m_relation;
-	m_npId = user->m_npId;
-	m_avatarUrl = user->m_avatarUrl;
-	m_panelBgColor = user->m_panelBgColor;
-	m_panelUrl = user->m_panelUrl;
-	m_onlineStatus = user->m_onlineStatus;
-	m_platform = user->m_platform;
-	m_gameTitleName = user->m_gameTitleName;
-	m_trophyLevel = user->m_trophyLevel;
-	m_isPlus = user->m_isPlus;
-	m_hasRequestMessage = user->m_hasRequestMessage;
-	m_relation = 0;
-	m_aboutMe.assign(NULL, 0);
-	m_languagesUsed.clear();
-	m_trophyProgress = -1;
-	m_trophyPlatinum = -1;
-	m_trophyGold = -1;
-	m_trophySilver = -1;
-	m_trophyBronze = -1;
-	m_trophyTotal = -1;
-	m_gameStatus.assign(NULL, 0);
-	m_npTitleId.assign(NULL, 0);
-	m_friendCount = -1;
-	m_activityCount = -1;
-	m_historyCount = -1;
-	m_presenceFlags = 0;
-	m_presenceCommId.assign(NULL, 0);
-	m_presenceTitleId.assign(NULL, 0);
-	m_presenceTitleName.assign(NULL, 0);
-	m_presenceData.assign(NULL, 0);
-	m_presenceStatus.assign(NULL, 0);
-	m_presenceExtra.assign(NULL, 0);
-	m_requestMessage.assign(NULL, 0);
-	m_presenceItems.clear();
-	m_primarySession.Reset();
-	m_joinableSession.Reset();
-	m_sessionFlags = 0;
-	m_nearFlags = 0;
-	m_activityPrivacy = 1;
-	m_extraFlagsA = 0;
-	m_extraFlagsB = 0;
-}
-
-/* 0x8100ccf0 helper ctor / 0x8100cd70 dtor: ProfileTargetStack */
-ProfileTargetStack::ProfileTargetStack()
-	: m_current(),
-	  m_backStack()
-{
-}
-
-ProfileTargetStack::~ProfileTargetStack()
-{
-}
-
-/* 0x8100ce42: ProfileTargetStack::PushFromFriendProfile */
-void ProfileTargetStack::PushFromFriendProfile(int32_t sourceKind, const FriendUserProfile *user)
-{
-	if (user != NULL && user->m_relation != 0) {
-		ProfileTargetBackEntry entry;
-		entry.m_sourceKind = sourceKind;
-		entry.m_npId = m_current.m_npId;
-		entry.m_activityId = 0;
-		m_backStack.push_front(entry);
-		m_current.AssignFromFriendProfile(user);
-	}
-}
-
-/* 0x8100ceee: ProfileTargetStack::PushNpId */
-void ProfileTargetStack::PushNpId(int32_t sourceKind, const SceNpId *npId)
-{
-	if (npId != NULL) {
-		ProfileTargetBackEntry entry;
-		entry.m_sourceKind = sourceKind;
-		entry.m_npId = m_current.m_npId;
-		entry.m_activityId = 0;
-		m_backStack.push_front(entry);
-		m_current.SetNpId(npId);
-	}
-}
-
-/* 0x8100cf94: ProfileTargetStack::PushActivity */
-void ProfileTargetStack::PushActivity(int32_t sourceKind, const SceNpId *npId, uint64_t activityId)
-{
-	if (npId != NULL) {
-		ProfileTargetBackEntry entry;
-		entry.m_sourceKind = sourceKind;
-		entry.m_npId = m_current.m_npId;
-		entry.m_activityId = activityId;
-		m_backStack.push_front(entry);
-		m_current.SetNpId(npId);
-	}
-}
-
-/* 0x8100d042: ProfileTargetStack::PushSession */
-void ProfileTargetStack::PushSession(int32_t sourceKind, const SceNpId *npId,
-				     const paf::string &sessionId)
-{
-	if (npId != NULL) {
-		ProfileTargetBackEntry entry;
-		entry.m_sourceKind = sourceKind;
-		entry.m_npId = m_current.m_npId;
-		entry.m_activityId = 0;
-		entry.m_sessionId = sessionId;
-		m_backStack.push_front(entry);
-		m_current.SetNpId(npId);
-	}
-}
-
-/* 0x8100d0fe: ProfileTargetStack::Pop */
-bool ProfileTargetStack::Pop(int32_t *outKind, uint64_t *outActivityId, paf::string *outSessionId)
-{
-	if (m_backStack.size() == 0) {
-		*outKind = 0;
-		*outActivityId = 0;
-		return false;
-	}
-	const ProfileTargetBackEntry &top = m_backStack.front();
-	*outKind = top.m_sourceKind;
-	*outActivityId = top.m_activityId;
-	*outSessionId = top.m_sessionId;
-	m_current.SetNpId(&top.m_npId);
-	m_backStack.pop_front();
-	return true;
-}
-
-/* 0x8100d18e: ProfileTargetStack::IsFull */
-bool ProfileTargetStack::IsFull() const
-{
-	return m_backStack.size() >= 99u;
-}
-
-/* 0x8100d19c: ProfileTargetStack::HasBack */
-bool ProfileTargetStack::HasBack() const
-{
-	return m_backStack.size() != 0;
-}
-
 namespace {
 
 /* ---------------- Internal Constants & Interfaces ---------------- */
@@ -416,7 +132,6 @@ class ProfileHeader;
 class ProfileTaskBase;
 class ProfilePageBase;
 class ContactsCacheCompatJob;
-class AppLaunchJobBase;
 class ProfileContactsPaData;
 class ProfileFriendListData;
 class ProfileMyHistoryData;
@@ -448,18 +163,13 @@ static ProfileFriendListData *s_friendListData = NULL;
 static ProfileMyHistoryData *s_myHistoryData = NULL;
 static ProfileHistoryData *s_historyData = NULL;
 static ProfileSessionMembersData *s_sessionMembersData = NULL;
-static ProfileTargetStack *s_targetStack = NULL;
 
 static int32_t s_transitionMode = 1;
-static job::JobQueue *s_appLaunchQueue = NULL;
-static Callback0 *s_appLaunchPendingDoneCb = NULL;
 
 static memory::HeapAllocator *s_profileHeap = NULL;
 static graph::SurfacePool *s_profileSurfacePool = NULL;
 static job::JobQueue *s_profileJobQueue = NULL;
 static bool s_npBasicInitialized = false;
-
-/* Legacy M1 bridge pointer kept alive until M2B replaces WebAPI/data consumers */
 
 static void ProfileAppAbort();
 static ProfileSubInterface s_profileSubInterface = {
@@ -480,11 +190,6 @@ static void ProfileHeaderBarRestoreBackButton();
 static void ContactsCacheCompatInit(job::JobQueue *queue);
 static void ContactsCacheCompatTerm();
 static void ContactsCacheCompatEnqueue(ContactsCacheCompatJob *job);
-static void AppLaunchInit(job::JobQueue *queue);
-static void AppLaunchTerm();
-static bool AppLaunchIsBusy();
-static void AppLaunchWaitOrInvoke(Callback0 *cb);
-static void AppLaunchEnqueue(AppLaunchJobBase *job);
 static void NpBasicSysInit();
 static void NpBasicSysTerm();
 static void SysmoduleGroupInit();
@@ -546,7 +251,7 @@ public:
 		const FriendUserProfile &prof = m_cache.GetProfileAt(index);
 		if (prof.m_relation == 0)
 			return kErrLibNotReady;
-		if (s_targetStack->IsFull())
+		if (g_targetStack->IsFull())
 			return kErrLibNoMem;
 		m_selectedIndex = index;
 		return SCE_OK;
@@ -562,101 +267,6 @@ public:
 };
 typedef char ProfileFriendListDataSize[sizeof(ProfileFriendListData) == 88 ? 1 : -1];
 
-/* 56B (align 8): history item in SceFriendProfileHistoryList (0x8100aeec..0x8100afe6) */
-struct HistoryListItem {
-	HistoryListItem()
-		: m_valid(false),
-		  m_titleName(),
-		  m_commId(),
-		  m_iconUrl(),
-		  m_timestamp(0)
-	{
-	}
-	virtual ~HistoryListItem() {}
-
-	bool m_valid;
-	paf::string m_titleName;
-	paf::string m_commId;
-	paf::string m_iconUrl;
-	uint64_t m_timestamp;
-};
-typedef char HistoryListItemSize[sizeof(HistoryListItem) == 56 ? 1 : -1];
-
-static HistoryListItem s_emptyHistoryItem;
-
-/* 24B: cached page inside HistoryListCache */
-struct HistoryListPage {
-	HistoryListPage()
-		: m_startOffset(-1),
-		  m_items()
-	{
-	}
-	virtual ~HistoryListPage() {}
-
-	void Clear()
-	{
-		m_items.clear();
-		m_startOffset = -1;
-	}
-
-	int32_t m_startOffset;
-	paf::vector<HistoryListItem> m_items;
-};
-
-/* 64B (align 8): SceFriendProfileHistoryList LRU page cache (0x8100b18e..0x8100b4d2) */
-class HistoryListCache {
-public:
-	HistoryListCache()
-		: m_mutex("SceFriendProfileHistoryList", 0),
-		  m_pages(),
-		  m_fetchingPage(NULL),
-		  m_totalCount(-1)
-	{
-		for (int i = 0; i < 3; ++i)
-			m_pages.push_back(new HistoryListPage());
-	}
-
-	virtual ~HistoryListCache()
-	{
-		for (paf::list<HistoryListPage *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL)
-				delete *it;
-		}
-		if (m_fetchingPage != NULL)
-			delete m_fetchingPage;
-	}
-
-	const HistoryListItem &GetAt(int32_t index)
-	{
-		m_mutex.Lock();
-		if (m_totalCount >= 0) {
-			for (paf::list<HistoryListPage *>::iterator it = m_pages.begin();
-			     it != m_pages.end(); ++it) {
-				HistoryListPage *page = *it;
-				if (page->m_startOffset >= 0 && index >= page->m_startOffset &&
-				    index < page->m_startOffset +
-						    static_cast<int32_t>(page->m_items.size())) {
-					HistoryListItem &item =
-						page->m_items[static_cast<size_t>(
-							index - page->m_startOffset)];
-					m_pages.erase(it);
-					m_pages.push_front(page);
-					m_mutex.Unlock();
-					return item;
-				}
-			}
-		}
-		m_mutex.Unlock();
-		return s_emptyHistoryItem;
-	}
-
-	paf::thread::RMutex m_mutex;
-	paf::list<HistoryListPage *> m_pages;
-	HistoryListPage *m_fetchingPage;
-	int32_t m_totalCount;
-};
-
 /* 80B (align 8): my-history data singleton (0x8100b4fc..0x8100b5f0) */
 class ProfileMyHistoryData {
 public:
@@ -671,7 +281,7 @@ public:
 	{
 		if (!m_cache.GetAt(index).m_valid)
 			return kErrLibNotReady;
-		if (s_targetStack->IsFull())
+		if (g_targetStack->IsFull())
 			return kErrLibNoMem;
 		m_selectedIndex = index;
 		return SCE_OK;
@@ -687,116 +297,6 @@ public:
 };
 typedef char ProfileMyHistoryDataSize[sizeof(ProfileMyHistoryData) == 80 ? 1 : -1];
 
-/* 96B (align 8): played-with user item in SceFriendProfileMyHistoryList (0x8100b5f0..0x8100b6f8) */
-struct MyHistoryListItem {
-	MyHistoryListItem()
-		: m_relation(0),
-		  m_avatarUrl(),
-		  m_panelBgColor(FRIEND_SELECT_DEFAULT_PANEL_COLOR),
-		  m_panelUrl(),
-		  m_isPlus(false),
-		  m_titleName(),
-		  m_timestamp(0)
-	{
-		sce_paf_memset(&m_npId, 0, sizeof(m_npId));
-	}
-	virtual ~MyHistoryListItem() {}
-
-	int32_t m_relation;
-	SceNpId m_npId;
-	paf::string m_avatarUrl;
-	uint32_t m_panelBgColor;
-	paf::string m_panelUrl;
-	bool m_isPlus;
-	paf::string m_titleName;
-	uint64_t m_timestamp;
-};
-typedef char MyHistoryListItemSize[sizeof(MyHistoryListItem) == 96 ? 1 : -1];
-
-static MyHistoryListItem s_emptyMyHistoryItem;
-
-/* 28B: cached page inside MyHistoryListCache */
-struct MyHistoryListPage {
-	MyHistoryListPage()
-		: m_startOffset(-1),
-		  m_items(),
-		  m_scratchItem(NULL)
-	{
-	}
-	virtual ~MyHistoryListPage()
-	{
-		Clear();
-	}
-
-	void Clear()
-	{
-		m_items.clear();
-		m_startOffset = -1;
-		if (m_scratchItem != NULL) {
-			delete m_scratchItem;
-			m_scratchItem = NULL;
-		}
-	}
-
-	int32_t m_startOffset;
-	paf::vector<MyHistoryListItem> m_items;
-	MyHistoryListItem *m_scratchItem;
-};
-
-/* 64B (align 8): SceFriendProfileMyHistoryList LRU page cache (0x8100bb5a..0x8100be28) */
-class MyHistoryListCache {
-public:
-	MyHistoryListCache()
-		: m_mutex("SceFriendProfileMyHistoryList", 0),
-		  m_pages(),
-		  m_fetchingPage(NULL),
-		  m_totalCount(-1)
-	{
-		for (int i = 0; i < 3; ++i)
-			m_pages.push_back(new MyHistoryListPage());
-	}
-
-	virtual ~MyHistoryListCache()
-	{
-		for (paf::list<MyHistoryListPage *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL)
-				delete *it;
-		}
-		if (m_fetchingPage != NULL)
-			delete m_fetchingPage;
-	}
-
-	const MyHistoryListItem &GetAt(int32_t index)
-	{
-		m_mutex.Lock();
-		if (m_totalCount >= 0) {
-			for (paf::list<MyHistoryListPage *>::iterator it = m_pages.begin();
-			     it != m_pages.end(); ++it) {
-				MyHistoryListPage *page = *it;
-				if (page->m_startOffset >= 0 && index >= page->m_startOffset &&
-				    index < page->m_startOffset +
-						    static_cast<int32_t>(page->m_items.size())) {
-					MyHistoryListItem &item =
-						page->m_items[static_cast<size_t>(
-							index - page->m_startOffset)];
-					m_pages.erase(it);
-					m_pages.push_front(page);
-					m_mutex.Unlock();
-					return item;
-				}
-			}
-		}
-		m_mutex.Unlock();
-		return s_emptyMyHistoryItem;
-	}
-
-	paf::thread::RMutex m_mutex;
-	paf::list<MyHistoryListPage *> m_pages;
-	MyHistoryListPage *m_fetchingPage;
-	int32_t m_totalCount;
-};
-
 /* 80B (align 8): played-with history data singleton (0x8100be50..0x8100bf4e) */
 class ProfileHistoryData {
 public:
@@ -811,7 +311,7 @@ public:
 	{
 		if (m_cache.GetAt(index).m_relation == 0)
 			return kErrLibNotReady;
-		if (s_targetStack->IsFull())
+		if (g_targetStack->IsFull())
 			return kErrLibNoMem;
 		m_selectedIndex = index;
 		return SCE_OK;
@@ -830,110 +330,6 @@ public:
 };
 typedef char ProfileHistoryDataSize[sizeof(ProfileHistoryData) == 80 ? 1 : -1];
 
-/* 72B: session member item in SceFriendProfileSessionMemberList (0x8100d50a..0x8100d5f8) */
-struct SessionMemberListItem {
-	SessionMemberListItem()
-		: m_avatarUrl(),
-		  m_panelBgColor(FRIEND_SELECT_DEFAULT_PANEL_COLOR),
-		  m_panelUrl(),
-		  m_platform(3)
-	{
-		sce_paf_memset(&m_npId, 0, sizeof(m_npId));
-	}
-	virtual ~SessionMemberListItem() {}
-
-	SceNpId m_npId;
-	paf::string m_avatarUrl;
-	uint32_t m_panelBgColor;
-	paf::string m_panelUrl;
-	int32_t m_platform;
-};
-typedef char SessionMemberListItemSize[sizeof(SessionMemberListItem) == 72 ? 1 : -1];
-
-static SessionMemberListItem s_emptySessionMemberItem;
-
-/* 32B: cached page inside SessionMemberListCache */
-struct SessionMemberListPage {
-	explicit SessionMemberListPage(const paf::vector<ProfileSessionMemberBasic> *members)
-		: m_members(members),
-		  m_startOffset(-1),
-		  m_items(),
-		  m_scratchItem(NULL)
-	{
-	}
-	virtual ~SessionMemberListPage()
-	{
-		Clear();
-	}
-
-	void Clear()
-	{
-		m_items.clear();
-		m_startOffset = -1;
-		if (m_scratchItem != NULL) {
-			delete m_scratchItem;
-			m_scratchItem = NULL;
-		}
-	}
-
-	const paf::vector<ProfileSessionMemberBasic> *m_members;
-	int32_t m_startOffset;
-	paf::vector<SessionMemberListItem> m_items;
-	SessionMemberListItem *m_scratchItem;
-};
-
-/* 56B (align 8): SceFriendProfileSessionMemberList LRU cache (0x8100d998..0x8100dc6c) */
-class SessionMemberListCache {
-public:
-	explicit SessionMemberListCache(const paf::vector<ProfileSessionMemberBasic> *members)
-		: m_members(members),
-		  m_mutex("SceFriendProfileSessionMemberList", 0),
-		  m_pages(),
-		  m_fetchingPage(NULL)
-	{
-		for (int i = 0; i < 3; ++i)
-			m_pages.push_back(new SessionMemberListPage(m_members));
-	}
-
-	virtual ~SessionMemberListCache()
-	{
-		for (paf::list<SessionMemberListPage *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL)
-				delete *it;
-		}
-		if (m_fetchingPage != NULL)
-			delete m_fetchingPage;
-	}
-
-	const SessionMemberListItem &GetAt(int32_t index)
-	{
-		m_mutex.Lock();
-		for (paf::list<SessionMemberListPage *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			SessionMemberListPage *page = *it;
-			if (page->m_startOffset >= 0 && index >= page->m_startOffset &&
-			    index < page->m_startOffset +
-					    static_cast<int32_t>(page->m_items.size())) {
-				SessionMemberListItem &item =
-					page->m_items[static_cast<size_t>(
-						index - page->m_startOffset)];
-				m_pages.erase(it);
-				m_pages.push_front(page);
-				m_mutex.Unlock();
-				return item;
-			}
-		}
-		m_mutex.Unlock();
-		return s_emptySessionMemberItem;
-	}
-
-	const paf::vector<ProfileSessionMemberBasic> *m_members;
-	paf::thread::RMutex m_mutex;
-	paf::list<SessionMemberListPage *> m_pages;
-	SessionMemberListPage *m_fetchingPage;
-};
-
 /* 72B (align 8): session members data singleton (0x8100bf4e..0x8100c058) */
 class ProfileSessionMembersData {
 public:
@@ -948,7 +344,7 @@ public:
 	{
 		if (m_cache.GetAt(index).m_npId.handle.data[0] == '\0')
 			return kErrLibNotReady;
-		if (s_targetStack->IsFull())
+		if (g_targetStack->IsFull())
 			return kErrLibNoMem;
 		m_selectedIndex = index;
 		return SCE_OK;
@@ -1040,15 +436,15 @@ static void DestroySessionMembersData()
 
 static void CreateTargetStack()
 {
-	if (s_targetStack == NULL)
-		s_targetStack = new ProfileTargetStack();
+	if (g_targetStack == NULL)
+		g_targetStack = new ProfileTargetStack();
 }
 
 static void DestroyTargetStack()
 {
-	if (s_targetStack != NULL) {
-		delete s_targetStack;
-		s_targetStack = NULL;
+	if (g_targetStack != NULL) {
+		delete g_targetStack;
+		g_targetStack = NULL;
 	}
 }
 
@@ -1422,102 +818,6 @@ static void ContactsCacheCompatEnqueue(ContactsCacheCompatJob *job)
 	if (s_contactsCacheQueue != NULL) {
 		common::SharedPtr<job::JobItem> item(job);
 		s_contactsCacheQueue->Enqueue(item);
-	} else {
-		job->NotifyCallback(kErrLibBusy);
-		delete job;
-	}
-}
-
-/* ---------------- AppLaunchJobQueue (0x8100e348..0x8100e560) ---------------- */
-
-class AppLaunchJobBase : public job::JobItem {
-public:
-	explicit AppLaunchJobBase(Callback1<int32_t> *cb)
-		: job::JobItem("SceFriendProfileAppLaunch", NULL),
-		  m_callback(cb)
-	{
-	}
-
-	virtual ~AppLaunchJobBase()
-	{
-		if (m_callback != NULL) {
-			delete m_callback;
-			m_callback = NULL;
-		}
-	}
-
-	virtual void Finish(int32_t result)
-	{
-		if (IsCanceled())
-			result = -1;
-		NotifyCallback(result);
-	}
-
-	virtual void NotifyCallback(int32_t result)
-	{
-		if (m_callback != NULL) {
-			Callback1<int32_t> *cb = m_callback;
-			m_callback = NULL;
-			cb->Invoke(result);
-			delete cb;
-		}
-	}
-
-	Callback1<int32_t> *m_callback;
-};
-
-/* 0x8100e348 */
-static void AppLaunchInit(job::JobQueue *queue)
-{
-	s_appLaunchQueue = queue;
-	if (s_appLaunchQueue == NULL)
-		s_appLaunchQueue = ProfileGetJobQueue();
-	s_appLaunchPendingDoneCb = NULL;
-}
-
-/* 0x8100e372 */
-static void AppLaunchTerm()
-{
-	if (s_appLaunchQueue->NumItems() != 0)
-		s_appLaunchQueue->WaitEmpty();
-	s_appLaunchQueue = NULL;
-	if (s_appLaunchPendingDoneCb != NULL) {
-		delete s_appLaunchPendingDoneCb;
-		s_appLaunchPendingDoneCb = NULL;
-	}
-}
-
-/* 0x8100e3c4 */
-static bool AppLaunchIsBusy()
-{
-	if (s_appLaunchQueue != NULL)
-		return s_appLaunchQueue->NumItems() != 0;
-	return false;
-}
-
-/* 0x8100e3e2 */
-static void AppLaunchWaitOrInvoke(Callback0 *cb)
-{
-	if (cb == NULL)
-		return;
-	if (s_appLaunchQueue != NULL && s_appLaunchQueue->NumItems() != 0) {
-		if (s_appLaunchPendingDoneCb != NULL)
-			delete s_appLaunchPendingDoneCb;
-		s_appLaunchPendingDoneCb = cb;
-	} else {
-		cb->Invoke();
-		delete cb;
-	}
-}
-
-/* 0x8100e430 */
-static void AppLaunchEnqueue(AppLaunchJobBase *job)
-{
-	if (job == NULL)
-		return;
-	if (s_appLaunchQueue != NULL) {
-		common::SharedPtr<job::JobItem> item(job);
-		s_appLaunchQueue->Enqueue(item);
 	} else {
 		job->NotifyCallback(kErrLibBusy);
 		delete job;
@@ -1972,7 +1272,7 @@ public:
 				Plugin::UnloadAsync(found, NULL, Plugin::LoadUnloadOption_None);
 			return;
 		}
-		sce_paf_memcpy(&m_host.m_arg.m_npId, &s_targetStack->m_current.m_npId,
+		sce_paf_memcpy(&m_host.m_arg.m_npId, &g_targetStack->m_current.m_npId,
 			       sizeof(SceNpId));
 		sce_paf_strncpy(m_host.m_arg.m_pluginName, "contacts_pa_plugin",
 				sizeof(m_host.m_arg.m_pluginName));
@@ -2045,7 +1345,7 @@ public:
 		hdrParam.callback = NULL;
 		m_header.Configure(hdrParam);
 
-		ProfileTargetInfo &cur = s_targetStack->m_current;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
 		if (cur.m_relation == 0 && cur.m_panelBgColor == FRIEND_SELECT_DEFAULT_PANEL_COLOR) {
 			paf::string emptyUrl;
 			ProfileBgApply(0, emptyUrl);
@@ -2086,7 +1386,7 @@ public:
 	{
 		(void)arg;
 		if (result >= 0) {
-			ProfileTargetInfo &cur = s_targetStack->m_current;
+			ProfileTargetInfo &cur = g_targetStack->m_current;
 			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
 		}
 	}
@@ -2153,7 +1453,7 @@ public:
 				Plugin::UnloadAsync(found, NULL, Plugin::LoadUnloadOption_None);
 			return;
 		}
-		sce_paf_memcpy(&m_host.m_arg.m_npId, &s_targetStack->m_current.m_npId,
+		sce_paf_memcpy(&m_host.m_arg.m_npId, &g_targetStack->m_current.m_npId,
 			       sizeof(SceNpId));
 		sce_paf_strncpy(m_host.m_arg.m_pluginName, "contacts_near_plugin",
 				sizeof(m_host.m_arg.m_pluginName));
@@ -2252,18 +1552,7 @@ public:
 };
 typedef char ProfileContactsNearTaskSize[sizeof(ProfileContactsNearTask) == 156 ? 1 : -1];
 
-/* ---------------- 8 Concrete Profile Page Classes (M2A shells, fleshed out in M2B) ---------------- */
-
-static void SyncLegacyProfileFromCurrent()
-{
-	if (g_activeProfileData == NULL)
-		return;
-	const SceNpId &npId = s_targetStack->m_current.m_npId;
-	g_activeProfileData->npId = npId;
-	sce_paf_strncpy(g_activeProfileData->onlineId, npId.handle.data,
-			sizeof(g_activeProfileData->onlineId) - 1);
-	g_activeProfileData->onlineId[sizeof(g_activeProfileData->onlineId) - 1] = '\0';
-}
+/* ---------------- 8 Concrete Profile Page Classes (wired to real M2B-1 jobs; full UI in M2B-3) ---------------- */
 
 /* 0x81002294: ProfileAboutMePage */
 class ProfileAboutMePage : public ProfilePageBase {
@@ -2288,10 +1577,17 @@ public:
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
-		ProfileTargetInfo &cur = s_targetStack->m_current;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
 		ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
 		if (m_titleWidget != NULL)
 			SetHeaderTitleWithFit(m_titleWidget, GetProfileString(0x6F000000u), 0.0f);
+		if (m_bodyWidget != NULL) {
+			OpenProfileTemplate(m_bodyWidget, IDParam(0x6F000000u),
+					    Plugin::TemplateOpenParam());
+			m_extraWidget = CreateProfileWidget(m_bodyWidget, "text",
+							    IDParam(0x6F000000u),
+							    IDParam(static_cast<uint32_t>(0)));
+		}
 	}
 
 	virtual void ExitPage(int32_t result)
@@ -2334,6 +1630,10 @@ public:
 		m_header.Configure(hdrParam);
 		if (m_titleWidget != NULL)
 			SetHeaderTitleWithFit(m_titleWidget, GetProfileString(0x6F000000u), 0.0f);
+		if (s_friendListData != NULL) {
+			FriendLibStartTask(new FetchFriendListWebApiJob(
+				&g_targetStack->m_current, &s_friendListData->m_cache, 0, NULL));
+		}
 	}
 
 	virtual void OnExitFinished()
@@ -2373,11 +1673,15 @@ public:
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
-		SyncLegacyProfileFromCurrent();
-		if (g_activeProfileData != NULL) {
-			paf::vector<SessionMemberEntry> members;
-			FetchSessionMemberProfiles(g_activeProfileData, &members);
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		FriendLibStartTask(new FetchSessionDetailImageWebApiJob(&cur, NULL));
+		FriendLibStartTask(new FetchSessionInvGamesWebApiJob(&cur, NULL));
+		if (s_sessionMembersData != NULL) {
+			FriendLibStartTask(new FetchProfilesBatchWebApiJob(
+				&cur, &s_sessionMembersData->m_cache, 0, NULL));
 		}
+		if (m_joinBtn != NULL)
+			AppLaunchEnqueue(new SessionInvAppLaunchJob(&cur.m_joinableSession, NULL));
 	}
 
 	virtual void OnExitFinished()
@@ -2417,8 +1721,10 @@ public:
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
-		paf::vector<PlayedGameEntry> played;
-		FetchPlayedGamesHistory(&g_selfNpId, true, &played);
+		if (s_myHistoryData != NULL) {
+			FriendLibStartTask(new FetchHistoryTask(
+				&g_targetStack->m_current, &s_myHistoryData->m_cache, 0, NULL));
+		}
 	}
 
 	virtual void OnExitFinished()
@@ -2494,8 +1800,8 @@ public:
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
-		paf::vector<PlayedGameEntry> played;
-		FetchPlayedGamesHistory(&s_targetStack->m_current.m_npId, false, &played);
+		if (s_historyData != NULL)
+			FriendLibStartTask(new FetchMyHistoryTask(&s_historyData->m_cache, 0, NULL));
 	}
 
 	virtual void OnExitFinished()
@@ -2508,6 +1814,7 @@ public:
 		if (buttonId == 2) {
 			m_header.SetOptionVisible(!m_hasCleared);
 			m_hasCleared = !m_hasCleared;
+			FriendLibStartTask(new ClearHistoryTask(NULL));
 			return;
 		}
 		ProfilePageBase::OnHeaderButton(buttonId, userArg);
@@ -2546,11 +1853,10 @@ public:
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
-		SyncLegacyProfileFromCurrent();
-		if (g_activeProfileData != NULL && !g_activeProfileData->sessionId.empty()) {
-			WebApiFetchSessionDetail(g_activeProfileData->sessionId.c_str(),
-						 "en", 0, g_activeProfileData);
-		}
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		FriendLibStartTask(new FetchSessionMembersWebApiJob(&cur, NULL));
+		if (m_joinBtn != NULL)
+			FriendLibStartTask(new JoinGameAckTask(&cur.m_npId, NULL));
 	}
 
 	virtual void OnExitFinished()
@@ -2584,21 +1890,15 @@ public:
 	{
 		ProfileHeaderParam hdrParam;
 		hdrParam.showClose = true;
-		hdrParam.showBack = s_targetStack->HasBack();
+		hdrParam.showBack = g_targetStack->HasBack();
 		hdrParam.showOption = true;
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
 
-		SyncLegacyProfileFromCurrent();
-		if (g_activeProfileData != NULL) {
-			WebApiFetchProfile(g_activeProfileData->onlineId, g_activeProfileData);
-			int privacyLevel = 0;
-			if (CheckActivityNetPrivacy(g_activeProfileData->onlineId,
-						    &privacyLevel) >= 0) {
-				g_activeProfileData->activityPrivacyLevel = privacyLevel;
-			}
-		}
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		FriendLibStartTask(new FetchProfileWebApiJob(&cur, NULL));
+		FriendLibStartTask(new FetchProfilePanelWebApiJob(&cur, NULL));
 	}
 
 	virtual void OnExitFinished()
@@ -2609,22 +1909,50 @@ public:
 	virtual void OnHeaderButton(int32_t buttonId, void *userArg)
 	{
 		if (buttonId == 2) {
-			/* Option actions: friend ops, privacy, app launch, grief report */
-			if (g_activeProfileData != NULL) {
-				if (g_activeProfileData->relation == kRelationSelf) {
-					SetActivityNetPrivacy(
-						g_activeProfileData->activityPrivacyLevel);
-				} else if (g_activeProfileData->relation == kRelationBlocked) {
-					ExecuteFriendOp(kFriendOpUnblockUser,
-							g_activeProfileData->onlineId, NULL);
-				} else if (m_isSelf) {
-					LaunchProfileApp(kAppLaunchMessage, g_activeProfileData);
-				} else {
-					filelist::activityGriefReportProfile(
-						&g_activeProfileData->npId);
-				}
+			ProfileTargetInfo &cur = g_targetStack->m_current;
+			switch (cur.m_relation) {
+			case 1:
+				AppLaunchEnqueue(new SettingsProfileAppLaunchJob(NULL));
+				break;
+			case 2:
+				FriendLibStartTask(new DeleteFriendTask(&cur.m_npId, NULL));
+				break;
+			case 3:
+				FriendLibStartTask(new SendFriendRequestTask(
+					&cur.m_npId, cur.m_requestMessage, NULL));
+				break;
+			case 4:
+				FriendLibStartTask(new AcceptFriendRequestTask(&cur.m_npId, NULL));
+				break;
+			case 5:
+				FriendLibStartTask(new UnblockUserTask(&cur.m_npId, NULL));
+				break;
+			case 6:
+				FriendLibStartTask(new BlockUserTask(&cur.m_npId, NULL));
+				break;
+			case 7:
+				AppLaunchEnqueue(new MessageAppLaunchJob(&cur, NULL));
+				break;
+			case 8:
+				AppLaunchEnqueue(new TrophyCompareAppLaunchJob(&cur, NULL));
+				break;
+			case 9:
+				AppLaunchEnqueue(new PartyAppLaunchJob(&cur, NULL));
+				break;
+			case 10:
+				AppLaunchEnqueue(new NearAppLaunchJob(NULL));
+				break;
+			case 11:
+				AppLaunchEnqueue(new SettingsPanelAppLaunchJob(NULL));
+				break;
+			case 12:
+				AppLaunchEnqueue(new JoinablePresenceAppLaunchJob(&cur, NULL));
+				break;
+			default:
+				AppLaunchEnqueue(new GriefReportLaunchJob(&cur, NULL));
+				break;
 			}
-			ProfileModalShow(0, paf::wstring(), &s_targetStack->m_current, NULL);
+			ProfileModalShow(0, paf::wstring(), &cur, NULL);
 			return;
 		}
 		ProfilePageBase::OnHeaderButton(buttonId, userArg);
@@ -2796,16 +2124,16 @@ ProfileFlowStateBase *MainPageFlowState::NextState(int32_t *result)
 		CreateMyHistoryData();
 		return new MyHistoryFlowState();
 	case 8:
-		CreateSessionMembersData(&s_targetStack->m_current.m_joinableSession);
+		CreateSessionMembersData(&g_targetStack->m_current.m_joinableSession);
 		return new Session2FlowState();
 	case 9:
-		CreateSessionMembersData(&s_targetStack->m_current.m_primarySession);
+		CreateSessionMembersData(&g_targetStack->m_current.m_primarySession);
 		return new Session1FlowState();
 	case 2: {
 		int32_t backKind = 0;
 		uint64_t backActId = 0;
 		paf::string backSessionId;
-		s_targetStack->Pop(&backKind, &backActId, &backSessionId);
+		g_targetStack->Pop(&backKind, &backActId, &backSessionId);
 		switch (backKind) {
 		case 1:
 			CreateFriendListData();
@@ -2818,14 +2146,14 @@ ProfileFlowStateBase *MainPageFlowState::NextState(int32_t *result)
 			CreateHistoryData();
 			return new HistoryFlowState();
 		case 4:
-			s_targetStack->m_current.m_primarySession.m_sessionId =
+			g_targetStack->m_current.m_primarySession.m_sessionId =
 				backSessionId.c_str();
-			CreateSessionMembersData(&s_targetStack->m_current.m_primarySession);
+			CreateSessionMembersData(&g_targetStack->m_current.m_primarySession);
 			return new Session1FlowState();
 		case 5:
-			s_targetStack->m_current.m_joinableSession.m_sessionId =
+			g_targetStack->m_current.m_joinableSession.m_sessionId =
 				backSessionId.c_str();
-			CreateSessionMembersData(&s_targetStack->m_current.m_joinableSession);
+			CreateSessionMembersData(&g_targetStack->m_current.m_joinableSession);
 			return new Session2FlowState();
 		default:
 			return NULL;
@@ -2841,7 +2169,7 @@ ProfileFlowStateBase *FriendListFlowState::NextState(int32_t *result)
 {
 	if (*result == 0) {
 		const FriendUserProfile *sel = s_friendListData->GetSelected();
-		s_targetStack->PushFromFriendProfile(1, sel);
+		g_targetStack->PushFromFriendProfile(1, sel);
 		DestroyFriendListData();
 		return new MainPageFlowState();
 	}
@@ -2865,7 +2193,7 @@ ProfileFlowStateBase *HistoryFlowState::NextState(int32_t *result)
 {
 	if (*result == 0) {
 		const SceNpId *npId = s_historyData->GetSelectedNpId();
-		s_targetStack->PushNpId(3, npId);
+		g_targetStack->PushNpId(3, npId);
 		DestroyHistoryData();
 		return new MainPageFlowState();
 	}
@@ -2901,7 +2229,7 @@ ProfileFlowStateBase *ContactsPaFlowState::NextState(int32_t *result)
 {
 	if (*result == 0) {
 		uint64_t actId = s_contactsPaData->m_activityId;
-		s_targetStack->PushActivity(2, &s_contactsPaData->m_npId, actId);
+		g_targetStack->PushActivity(2, &s_contactsPaData->m_npId, actId);
 		DestroyContactsPaData();
 		return new MainPageFlowState();
 	}
@@ -2925,8 +2253,8 @@ ProfileFlowStateBase *Session1FlowState::NextState(int32_t *result)
 {
 	if (*result == 0) {
 		const SceNpId *npId = s_sessionMembersData->GetSelectedNpId();
-		s_targetStack->PushSession(4, npId,
-					   s_targetStack->m_current.m_primarySession.m_sessionId);
+		g_targetStack->PushSession(4, npId,
+					   g_targetStack->m_current.m_primarySession.m_sessionId);
 		DestroySessionMembersData();
 		return new MainPageFlowState();
 	}
@@ -2942,8 +2270,8 @@ ProfileFlowStateBase *Session2FlowState::NextState(int32_t *result)
 {
 	if (*result == 0) {
 		const SceNpId *npId = s_sessionMembersData->GetSelectedNpId();
-		s_targetStack->PushSession(5, npId,
-					   s_targetStack->m_current.m_joinableSession.m_sessionId);
+		g_targetStack->PushSession(5, npId,
+					   g_targetStack->m_current.m_joinableSession.m_sessionId);
 		DestroySessionMembersData();
 		return new MainPageFlowState();
 	}
@@ -2995,7 +2323,7 @@ public:
 			return;
 		}
 		CreateTargetStack();
-		s_targetStack->m_current.SetNpId(npIdArg);
+		g_targetStack->m_current.SetNpId(npIdArg);
 		m_state = new InitFlowState();
 		MemberCallback1<ProfileFlow, int32_t> *cb =
 			new MemberCallback1<ProfileFlow, int32_t>(
@@ -3260,22 +2588,6 @@ static void CloseAllProfilePages()
 {
 	Plugin *plg = GetFriendProfilePlugin();
 	plg->PageCloseAll();
-}
-
-/* 0x81002134 */
-static void OpenProfileTemplate(ui::Widget *parent, const IDParam &id,
-				const Plugin::TemplateOpenParam &param)
-{
-	Plugin *plg = GetFriendProfilePlugin();
-	plg->TemplateOpen(parent, id, param);
-}
-
-/* 0x8100215c */
-static ui::Widget *CreateProfileWidget(ui::Widget *parent, const char *type,
-				       const IDParam &id, const IDParam &style)
-{
-	Plugin *plg = GetFriendProfilePlugin();
-	return plg->CreateWidget(parent, type, id, style);
 }
 
 /* 0x8100218c */
@@ -3606,7 +2918,7 @@ int32_t SubPluginNotifyClose()
 /* 0x8100aab6 */
 bool SubPluginCanPushTarget()
 {
-	return !s_targetStack->IsFull();
+	return !g_targetStack->IsFull();
 }
 
 /* 0x8100aad2 */
@@ -3641,7 +2953,8 @@ SceInt32 SubPluginUnloadSysmodule(SceUInt32 id)
 /* ---------------- Cross-TU Accessors & ProfileEnv (0x81000890..0x8100211c) ---------------- */
 
 paf::Plugin *g_friendProfilePlugin = NULL;
-ProfileData *g_activeProfileData = NULL;
+
+ProfileTargetStack *g_targetStack = NULL;
 
 /* 0x81000890 */
 SceUInt32 GetProfileBgColor()
@@ -3701,6 +3014,22 @@ void CloseProfilePage(const IDParam &pageId)
 	Plugin *plg = GetFriendProfilePlugin();
 	Plugin::PageCloseParam closeParam;
 	plg->PageClose(pageId, closeParam);
+}
+
+/* 0x81002134 */
+void OpenProfileTemplate(ui::Widget *parent, const IDParam &id,
+			 const Plugin::TemplateOpenParam &param)
+{
+	Plugin *plg = GetFriendProfilePlugin();
+	plg->TemplateOpen(parent, id, param);
+}
+
+/* 0x8100215c */
+ui::Widget *CreateProfileWidget(ui::Widget *parent, const char *type,
+				const IDParam &id, const IDParam &style)
+{
+	Plugin *plg = GetFriendProfilePlugin();
+	return plg->CreateWidget(parent, type, id, style);
 }
 
 /* ---------------- ProfileSys & Sysmodule Helpers (0x81010f98..0x8101114c, 0x8106b300) ---------------- */
@@ -3808,41 +3137,6 @@ SceInt32 ProfileUnloadSysmodule(SceUInt32 id)
 	if (IsProfileAppMode())
 		return SysmoduleUnloadInternalWithArg(id, 0, NULL, 0, NULL);
 	return sceSysmoduleUnloadModuleInternal(static_cast<SceSysmoduleInternalModuleId>(id));
-}
-
-ProfileTargetStack *GetProfileTargetStack()
-{
-	return s_targetStack;
-}
-
-/* Legacy M1 accessors retained for contacts_pa / contacts_near / npp2_data_webapi */
-ProfileData *GetActiveProfileData()
-{
-	return g_activeProfileData;
-}
-
-const SceNpId *GetSelfNpId()
-{
-	return &g_selfNpId;
-}
-
-void RequestFlowTransition(ProfileFlowState nextState, SceInt32 resultCode)
-{
-	(void)nextState;
-	(void)resultCode;
-	/* Keep sub-plugin bridge helpers referenced for M3 wiring */
-	if (SubPluginIsSupported() && nextState == kFlowStateContactsPa) {
-		OpenProfileTemplate(NULL, IDParam(static_cast<uint32_t>(0)),
-				    Plugin::TemplateOpenParam());
-		CreateProfileWidget(NULL, "", IDParam(static_cast<uint32_t>(0)),
-				    IDParam(static_cast<uint32_t>(0)));
-	}
-}
-
-void NotifyProfileExit(SceInt32 exitCode)
-{
-	(void)exitCode;
-	ProfileAppAbort();
 }
 
 } /* namespace npp2 */

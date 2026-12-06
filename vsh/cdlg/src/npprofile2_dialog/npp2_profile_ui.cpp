@@ -748,61 +748,161 @@ void ProfileActivityEnvTerm()
 	UnmountFriendsDb();
 }
 
-/* ActivityNet privacy helpers (kept live for M2B/M3 migration) */
-int CheckActivityNetPrivacy(const char *onlineId, int *outLevel)
+/* ---------------- ActivityNetPrivacyFetcher (0x8101a51c..0x8101a804) ---------------- */
+
+/* 0x8101a51c */
+ActivityNetPrivacyFetcher::ActivityNetPrivacyFetcher(ProfileTargetInfo *target)
+	: m_target(target),
+	  m_connOpen(false),
+	  m_canceled(false)
 {
-	if (outLevel == NULL)
-		return kErrLibNoMem;
-	*outLevel = 0;
+}
 
-	if (s_activityNetCtx == 0)
-		return kErrActivityNetClosed;
+/* 0x8101a534 / 0x8101a542 */
+ActivityNetPrivacyFetcher::~ActivityNetPrivacyFetcher()
+{
+}
 
+/* 0x8101a556 */
+SceInt32 ActivityNetPrivacyFetcher::FetchOther()
+{
+	if (m_connOpen) {
+		if (SceNpActivityNet_F3586055(s_activityNetCtx) >= 0)
+			m_connOpen = false;
+	}
 	SceInt32 ret = SceNpActivityNet_BE4CC2D1(s_activityNetCtx, 0);
-	if (ret < 0)
-		return ret;
-
-	SceNpId queryId;
-	sce_paf_memset(&queryId, 0, sizeof(queryId));
-	if (onlineId != NULL && onlineId[0] != '\0')
-		sce_paf_strncpy(queryId.handle.data, onlineId, sizeof(queryId.handle.data) - 1);
-
-	int level = 0;
-	ret = SceNpActivityNet_48B5F8B3(s_activityNetCtx, &queryId, &level);
-	if (ret == kErrActivityNetClosed || ret == kErrActivityNetPrivate ||
-	    ret == kErrActivityNetRestricted || ret == kErrActivityNetAuth) {
-		SceNpActivityNet_F3586055(s_activityNetCtx);
-		return ret;
+	if (ret >= 0) {
+		m_connOpen = true;
+		ret = SCE_OK;
 	}
 
-	if (ret >= 0 && onlineId != NULL && onlineId[0] != '\0') {
-		NpActivityOwner owner;
-		sce_paf_memset(&owner, 0, sizeof(owner));
-		owner.npId = queryId;
-		NpActivityStatusList statusList;
-		sce_paf_memset(&statusList, 0, sizeof(statusList));
-		int maxCount = 1;
-		SceNpActivityNet_2000C248(s_activityNetCtx, &queryId, &owner, 1,
-					  &maxCount, &statusList);
+	NpActivityOwner *owner = NULL;
+	NpActivityStatusList *list = NULL;
+	if (ret >= 0) {
+		if (m_canceled) {
+			ret = -1;
+		} else {
+			int maxCount = 1;
+			owner = new NpActivityOwner[1];
+			if (owner != NULL) {
+				owner[0].type = NP_ACTIVITY_OWNER_USER;
+				sce_paf_memcpy(&owner[0].npId, &m_target->m_npId, sizeof(SceNpId));
+				list = new NpActivityStatusList[1];
+				if (list != NULL) {
+					sce_paf_memset(list, 0, sizeof(NpActivityStatusList));
+					list[0].statuses = new NpActivityStatus[1];
+					if (list[0].statuses != NULL) {
+						list[0].max = 1;
+						ret = SceNpActivityNet_2000C248(
+							s_activityNetCtx, &g_selfNpId,
+							owner, 1, &maxCount, list);
+						if (ret == kErrActivityNetClosed) {
+							m_target->m_activityPrivacy = 0;
+							ret = SCE_OK;
+						} else if (ret >= 0) {
+							ret = list[0].result;
+							if (ret == kErrActivityNetAuth ||
+							    ret == kErrActivityNetRestricted) {
+								m_target->m_activityPrivacy = 0;
+								ret = SCE_OK;
+							} else if (ret == kErrActivityNetPrivate) {
+								m_target->m_activityPrivacy = 1;
+								ret = SCE_OK;
+							} else if (ret >= 0) {
+								m_target->m_activityPrivacy = 2;
+								m_target->m_lastActivityTimestamp =
+									list[0].statuses[0].updateTime;
+							}
+						}
+					} else {
+						ret = kErrLibNoMem;
+					}
+				} else {
+					ret = kErrLibNoMem;
+				}
+			} else {
+				ret = kErrLibNoMem;
+			}
+		}
 	}
-	SceNpActivityNet_F3586055(s_activityNetCtx);
-	*outLevel = level;
+
+	if (m_connOpen && SceNpActivityNet_F3586055(s_activityNetCtx) >= 0)
+		m_connOpen = false;
+
+	if (list != NULL) {
+		if (list[0].statuses != NULL)
+			delete[] list[0].statuses;
+		delete[] list;
+	}
+	if (owner != NULL)
+		delete[] owner;
 	return ret;
 }
 
-int SetActivityNetPrivacy(int level)
+/* 0x8101a6f8 */
+SceInt32 ActivityNetPrivacyFetcher::FetchSelf()
 {
-	if (s_activityNetCtx == 0)
-		return kErrLibNoMem;
-	SceInt32 ret = SceNpActivityNet_BE4CC2D1(s_activityNetCtx, 0);
+	if (m_connOpen) {
+		if (SceNpActivityNet_F3586055(s_activityNetCtx) >= 0)
+			m_connOpen = false;
+	}
+	SceInt32 ret = SceNpActivityNet_BE4CC2D1(s_activityNetCtx, 1);
+	if (ret >= 0) {
+		m_connOpen = true;
+		ret = SCE_OK;
+	}
+
+	if (ret >= 0) {
+		struct ActivitySelfStatus {
+			int32_t value;
+			int32_t reserved;
+		};
+		ActivitySelfStatus *status = new ActivitySelfStatus();
+		if (status != NULL) {
+			if (m_canceled) {
+				ret = -1;
+			} else {
+				ret = SceNpActivityNet_48B5F8B3(
+					s_activityNetCtx, &m_target->m_npId, &status->value);
+				if (ret == kErrActivityNetAuth) {
+					ret = SCE_OK;
+					m_target->m_activityPrivacy = 0;
+				} else if (ret >= 0) {
+					m_target->m_activityPrivacy = 2;
+				}
+			}
+			delete status;
+		} else {
+			ret = kErrLibNoMem;
+		}
+	}
+
+	if (m_connOpen && SceNpActivityNet_F3586055(s_activityNetCtx) >= 0)
+		m_connOpen = false;
+	return ret;
+}
+
+/* 0x8101a7b6 */
+SceInt32 ActivityNetPrivacyFetcher::Run()
+{
+	m_canceled = false;
+	if (m_target->m_relation != FRIEND_RELATION_SELF)
+		return FetchOther();
+	SceInt32 ret = FetchSelf();
 	if (ret < 0)
 		return ret;
-	SceNpId selfId;
-	sce_paf_memset(&selfId, 0, sizeof(selfId));
-	int setting = level;
-	ret = SceNpActivityNet_48B5F8B3(s_activityNetCtx, &selfId, &setting);
-	SceNpActivityNet_F3586055(s_activityNetCtx);
-	return ret;
+	if (m_target->m_activityPrivacy == 0)
+		return SCE_OK;
+	if (m_canceled)
+		return -1;
+	return FetchOther();
+}
+
+/* 0x8101a7ee */
+void ActivityNetPrivacyFetcher::Cancel()
+{
+	m_canceled = true;
+	SceNpActivityNet_35B49CA4(s_activityNetCtx);
 }
 
 /* 0x81058796: SceFriendLib time formatter L"%d:%02d:%02d" */

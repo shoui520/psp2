@@ -434,6 +434,19 @@ paf::wstring FriendSelectFormatMessage(const wchar_t *fmt, const wchar_t *subA,
 				       const wchar_t *subH = NULL, const wchar_t *subI = NULL,
 				       const wchar_t *subJ = NULL, const wchar_t *subK = NULL);
 
+/* SceNpCommonPs4 JSON token scalar helpers (defined in friend_lib_list.cpp) */
+struct JsonTokenValue {
+	int32_t valueType;
+	char payload[1];
+};
+
+bool ParseJsonBool(const JsonTokenValue *val, bool *out);
+int32_t ParseJsonInt(const JsonTokenValue *val, int32_t *out);
+void ParseJsonHexColor(const JsonTokenValue *val, uint32_t *out);
+void ParseJsonString(const JsonTokenValue *val, paf::string *out);
+void ParseJsonNpId(const JsonTokenValue *val, SceNpId *out);
+int32_t ParseJsonPlatform(const JsonTokenValue *val, int32_t *out);
+
 /* SceFriendLib list & profile cache (friend_lib_list.cpp) */
 enum FriendRelation {
 	FRIEND_RELATION_NONE = 0,

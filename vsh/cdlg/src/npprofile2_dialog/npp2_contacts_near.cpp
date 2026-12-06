@@ -456,15 +456,15 @@ public:
 			return kErrNearUnavailable;
 
 		sce_paf_memset(m_outData, 0, sizeof(*m_outData));
-		int ctx = SceNearProfile_4172E56B();
-		if (ctx < 0) {
+		void *ctx = reinterpret_cast<void *>(static_cast<intptr_t>(SceNearProfile_4172E56B()));
+		if (ctx == NULL) {
 			m_outData->status = kErrNearUnavailable;
 			if (m_doneFlag != NULL)
 				*m_doneFlag = true;
 			return m_outData->status;
 		}
 
-		SceInt32 ret = SceNearProfile_BE9CBDC3(ctx, 0);
+		SceInt32 ret = SceNearProfile_BE9CBDC3(ctx, NULL);
 		if (ret >= 0 && !IsCanceled()) {
 			ret = SceNearProfile_198A0293(ctx, &m_npId, m_outData);
 		}
@@ -479,7 +479,7 @@ public:
 		}
 
 		SceNearProfile_58780C39(ctx);
-		SceNearProfile_D595DAE0();
+		SceNearProfile_D595DAE0(ctx);
 
 		m_outData->status = (ret < 0) ? kErrNearUnavailable : SCE_OK;
 		if (m_doneFlag != NULL)

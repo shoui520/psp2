@@ -43,6 +43,7 @@ psp2_module(vs0_sys_external_libcdlg_npprofile2 KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/src/filelist/lv1status_activity2_visualizer.cpp
 	${PSP2_SRC}/vsh/app/shell/src/filelist/lv2comment_activity_visualizer.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
+	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
 	${PSP2_SRC}/vsh/app/shell/shell_text_util.cpp

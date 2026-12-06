@@ -105,11 +105,7 @@ static const JsonSchemaEntry *const s_jsonLevels[7] = {
 
 static const JsonSchemaRoot s_friendListSchema = { s_jsonLevels, 7U };
 
-/* JSON scalar value from SceNpCommonPs4 parser */
-struct JsonTokenValue {
-	int32_t valueType;
-	char payload[1];
-};
+/* JSON scalar parse helpers (struct JsonTokenValue declared in friend_select_internal.h) */
 
 bool ParseJsonBool(const JsonTokenValue *val, bool *out)
 {
