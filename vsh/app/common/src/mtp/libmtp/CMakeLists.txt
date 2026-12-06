@@ -103,6 +103,46 @@ set_source_files_properties(
 # section, and the link collects the unreferenced ones.
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
+# what psp2ld kept although nothing calls it: three empty functions of the responder and every
+# function of SceSblGcAuthMgr's stub object
+target_link_options(${PSP2_TARGET} PRIVATE
+	-Wl,--undefined=mtpCoreImportNop
+	-Wl,--undefined=mtpCoreObjectTransferNop
+	-Wl,--undefined=mtpXferUnused
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB160Auth1
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB160Auth2
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB160Auth3
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB160Auth4
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB160Auth5
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB160BroadCastDecrypt
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB160BroadCastEncrypt
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB160GetKeys
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB160Init
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB160Shutdown
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB160UniCastDecrypt
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB160UniCastEncrypt
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB224Auth1
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB224Auth2
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB224Auth3
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB224Auth4
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB224Auth5
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB224GetKeys
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB224Init
+	-Wl,--undefined=sceSblGcAuthMgrAdhocBB224Shutdown
+	-Wl,--undefined=sceSblGcAuthMgrGetMediaIdType01
+	-Wl,--undefined=sceSblGcAuthMgrMsSaveBBCipherFinal
+	-Wl,--undefined=sceSblGcAuthMgrMsSaveBBCipherInit
+	-Wl,--undefined=sceSblGcAuthMgrMsSaveBBCipherUpdate
+	-Wl,--undefined=sceSblGcAuthMgrMsSaveBBMacFinal
+	-Wl,--undefined=sceSblGcAuthMgrMsSaveBBMacInit
+	-Wl,--undefined=sceSblGcAuthMgrMsSaveBBMacUpdate
+	-Wl,--undefined=sceSblGcAuthMgrPcactActivation
+	-Wl,--undefined=sceSblGcAuthMgrPkgVry
+	-Wl,--undefined=sceSblGcAuthMgrPsmactCreateC1
+	-Wl,--undefined=sceSblGcAuthMgrPsmactVerifyR1
+	-Wl,--undefined=sceSblGcAuthMgrSclkGetData1
+	-Wl,--undefined=sceSblGcAuthMgrSclkSetData2
+)
 # libSceMd5, which Sony built with GCC 4.8 and without stack guards
 set_source_files_properties(../../../../../../sys/sdk/target/src/md5/libmd5.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48 COMPILE_OPTIONS -fno-stack-protector)
