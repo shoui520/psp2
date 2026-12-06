@@ -141,13 +141,13 @@ NpImpsRawMsgClient *npImpsRawMsgClientGet(void)
 
 int npImpsRawMsgClientReceive(NpImpsRawMsgClient *client_, void *buffer, SceSize size, void *received)
 {
-	char dummy;
+	char discardedReceived;
 	char *out;
 	NpBasicClient *client;
 
 	if (s_client == NULL)
 		return NP_IMPS_RAW_MSG_ERROR_NOT_CREATED;
-	out = &dummy;
+	out = &discardedReceived;
 	if (received != NULL)
 		out = (char *)received;
 	client = SceIpmi_9EE9496B((int)s_client->client);
@@ -184,13 +184,22 @@ int npImpsRawMsgStop(void)
 	return npImpsRawMsgClientDestroy();
 }
 
+struct NpImpsRawMsgHeader {
+	int messageType;
+	int reserved;
+	int receiverCount;
+};
+
 int npImpsRawMsgSend(void *message, SceSize size)
 {
+	const struct NpImpsRawMsgHeader *header;
+
 	if (message == NULL)
 		return NP_IMPS_RAW_MSG_ERROR_INVALID_ARGUMENT;
-	if (*(int *)message != 3)
+	header = (const struct NpImpsRawMsgHeader *)message;
+	if (header->messageType != 3)
 		return NP_IMPS_RAW_MSG_ERROR_INVALID_MESSAGE;
-	if (((int *)message)[2] == 0)
+	if (header->receiverCount == 0)
 		return NP_IMPS_RAW_MSG_ERROR_NO_RECEIVER;
 	return npImpsRawMsgClientSend(npImpsRawMsgClientGet(), message, size);
 }

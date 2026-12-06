@@ -781,7 +781,8 @@ __attribute__((noinline)) static void ProfileHeaderBarRestoreBackButton()
 /* 32B: base job item for contacts cache compat (0x8100a74a..0x8100a806) */
 class ContactsCacheCompatJob : public job::JobItem {
 public:
-	explicit ContactsCacheCompatJob(Callback1<int32_t> *cb)
+	/* 0x8100a74a */
+	__attribute__((noinline)) explicit ContactsCacheCompatJob(Callback1<int32_t> *cb)
 		: job::JobItem("SceFriendProfileContactsCacheCompat", NULL),
 		  m_callback(cb)
 	{
@@ -847,6 +848,7 @@ public:
 };
 
 /* 0x8100a624 */
+__attribute__((noinline))
 static void ContactsCacheCompatInit(job::JobQueue *queue)
 {
 	s_contactsCacheQueue = queue;
@@ -855,6 +857,7 @@ static void ContactsCacheCompatInit(job::JobQueue *queue)
 }
 
 /* 0x8100a642 */
+__attribute__((noinline))
 static void ContactsCacheCompatTerm()
 {
 	if (s_contactsCacheQueue->NumItems() != 0)
@@ -879,6 +882,7 @@ static void ContactsCacheCompatEnqueue(ContactsCacheCompatJob *job)
 /* ---------------- NpBasicSys & SysmoduleGroup (0x8100f19c..0x81010e20) ---------------- */
 
 /* 0x8100f19c */
+__attribute__((noinline))
 static void NpBasicSysInit()
 {
 	if (IsProfileNormalMode()) {
@@ -889,6 +893,7 @@ static void NpBasicSysInit()
 }
 
 /* 0x8100f1ec */
+__attribute__((noinline))
 static void NpBasicSysTerm()
 {
 	if (s_npBasicInitialized) {
@@ -898,6 +903,7 @@ static void NpBasicSysTerm()
 }
 
 /* 0x81010dc8 */
+__attribute__((noinline))
 static void SysmoduleGroupInit()
 {
 	ProfileLoadSysmodule(kSysmodNpTrophy);
@@ -907,6 +913,7 @@ static void SysmoduleGroupInit()
 }
 
 /* 0x81010df4 */
+__attribute__((noinline))
 static void SysmoduleGroupTerm()
 {
 	ProfileUnloadSysmodule(kSysmodNpActivity);
@@ -966,6 +973,7 @@ public:
 typedef char ProfileTaskBaseSize[sizeof(ProfileTaskBase) == 16 ? 1 : -1];
 
 /* 0x8100dd2c */
+__attribute__((noinline))
 static void SetPageTransitionMode(int32_t mode)
 {
 	s_transitionMode = mode;
@@ -1094,7 +1102,7 @@ public:
 	virtual void OnClockChanged() {}
 
 	/* 0x8100ded6 */
-	void PlayEnterTransition()
+	__attribute__((noinline)) void PlayEnterTransition()
 	{
 		if (s_transitionMode <= 2) {
 			if (s_transitionMode == 1) {
@@ -1142,7 +1150,7 @@ public:
 	}
 
 	/* 0x8100e130 */
-	void PlayExitTransition()
+	__attribute__((noinline)) void PlayExitTransition()
 	{
 		float waitTime = 0.0f;
 		if (s_transitionMode <= 2) {
@@ -4945,6 +4953,7 @@ static void npProfile2PluginExit(Plugin *plugin)
 /* ---------------- SubPluginHost Methods & Global Bridge (0x8100a826..0x8100ab20) ---------------- */
 
 /* 0x8100a826 */
+__attribute__((noinline))
 SubPluginHost::SubPluginHost()
 	: m_eventCb(NULL),
 	  m_eventArg(NULL),
@@ -5236,6 +5245,7 @@ SceInt32 SysmoduleUnloadInternalWithArg(SceUInt32 id, SceSize args, void *argp,
 }
 
 /* 0x81010f98 */
+__attribute__((noinline))
 void ProfileSysInit()
 {
 	Plugin *plg = GetFriendProfilePlugin();
@@ -5253,6 +5263,7 @@ void ProfileSysInit()
 }
 
 /* 0x81011024 */
+__attribute__((noinline))
 void ProfileSysTerm()
 {
 	ProfileActivityEnvTerm();
@@ -5291,6 +5302,7 @@ void ProfileFree(void *ptr)
 }
 
 /* 0x810110e0 */
+__attribute__((noinline))
 graph::SurfacePool *ProfileGetSurfacePool()
 {
 	return s_profileSurfacePool;
@@ -5303,6 +5315,7 @@ job::JobQueue *ProfileGetJobQueue()
 }
 
 /* 0x810110f8 */
+__attribute__((noinline))
 SceInt32 ProfileLoadSysmodule(SceUInt32 id)
 {
 	if (IsProfileAppMode())
@@ -5311,6 +5324,7 @@ SceInt32 ProfileLoadSysmodule(SceUInt32 id)
 }
 
 /* 0x81011122 */
+__attribute__((noinline))
 SceInt32 ProfileUnloadSysmodule(SceUInt32 id)
 {
 	if (IsProfileAppMode())

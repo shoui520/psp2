@@ -272,16 +272,27 @@ public:
 		parts[4].index = 0;
 		parts[4].id = paf::IDParam(static_cast<const char *>(NULL));
 
-		static const CommonGuiDialogButton okCancelBtns[3] = {
-			{ 12, kBtnLabelCancel, 3, kBtnSoundCancel },
-			{ 13, kBtnLabelOk,     2, kBtnSoundOk },
-			{ 0,  0,               0, 0 }
-		};
-		static const CommonGuiDialogButton yesNoBtns[3] = {
-			{ 12, kBtnLabelNo,  5, kBtnSoundCancel },
-			{ 13, kBtnLabelYes, 4, kBtnSoundOk },
-			{ 0,  0,            0, 0 }
-		};
+		CommonGuiDialogButton okCancelBtns[3];
+		sce_paf_memset(okCancelBtns, 0, sizeof(okCancelBtns));
+		okCancelBtns[0].index = 12;
+		okCancelBtns[0].labelId = kBtnLabelCancel;
+		okCancelBtns[0].button = 3;
+		okCancelBtns[0].styleId = kBtnSoundCancel;
+		okCancelBtns[1].index = 13;
+		okCancelBtns[1].labelId = kBtnLabelOk;
+		okCancelBtns[1].button = 2;
+		okCancelBtns[1].styleId = kBtnSoundOk;
+
+		CommonGuiDialogButton yesNoBtns[3];
+		sce_paf_memset(yesNoBtns, 0, sizeof(yesNoBtns));
+		yesNoBtns[0].index = 12;
+		yesNoBtns[0].labelId = kBtnLabelNo;
+		yesNoBtns[0].button = 5;
+		yesNoBtns[0].styleId = kBtnSoundCancel;
+		yesNoBtns[1].index = 13;
+		yesNoBtns[1].labelId = kBtnLabelYes;
+		yesNoBtns[1].button = 4;
+		yesNoBtns[1].styleId = kBtnSoundOk;
 
 		CommonGuiDialogLayout layout;
 		layout.page = &page;

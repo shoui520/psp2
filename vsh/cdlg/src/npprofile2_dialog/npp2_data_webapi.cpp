@@ -875,6 +875,7 @@ static void FormatJsonScalar(int kind, SceInt64 sVal, SceUInt64 uVal, double dVa
 /* ---------------- SceFriendLib Timestamp, JID & URI Helpers (0x81056092, 0x810567ba..0x81056ad4) ---------------- */
 
 /* 0x81056092: Parse Unix milliseconds JSON number into Vita RTC microseconds */
+__attribute__((noinline))
 uint64_t ParseJsonTimestamp(const JsonTokenValue *val, uint64_t *out)
 {
 	if (val->valueType == 3) {
@@ -1194,6 +1195,7 @@ SceInt32 ProfileSessionInfo::HandleJsonEvent(int parserHandle, int eventType, ui
 }
 
 /* 0x8101a2d4 */
+__attribute__((noinline))
 void ProfileSessionInfo::ClearAltTitleIds()
 {
 	m_altTitleIds.clear();
@@ -1462,6 +1464,7 @@ SceInt32 ProfileTargetInfo::HandleProfileJson(int parserHandle, int eventType, i
 }
 
 /* 0x8100cac2 */
+__attribute__((noinline))
 SceInt32 ProfileTargetInfo::InitProfileJsonParser(void *parserCtx)
 {
 	return SceNpCommonPs4_EB1B7375(
@@ -1515,6 +1518,7 @@ SceInt32 ProfileTargetInfo::HandleSessionsJson(int parserHandle, int eventType, 
 }
 
 /* 0x8100cae0 */
+__attribute__((noinline))
 SceInt32 ProfileTargetInfo::InitSessionsJsonParser(void *parserCtx)
 {
 	return SceNpCommonPs4_EB1B7375(
@@ -1523,6 +1527,7 @@ SceInt32 ProfileTargetInfo::InitSessionsJsonParser(void *parserCtx)
 }
 
 /* 0x8100cafe */
+__attribute__((noinline))
 void ProfileTargetInfo::SetBasicPresenceTitle(const char *title, const char *status)
 {
 	if (m_platform == FRIEND_PLATFORM_PSVITA) {
@@ -1532,6 +1537,7 @@ void ProfileTargetInfo::SetBasicPresenceTitle(const char *title, const char *sta
 }
 
 /* 0x8100cb40 */
+__attribute__((noinline))
 void ProfileTargetInfo::SetNearStats(int32_t nearResult, int32_t meetCount, int32_t gameCount)
 {
 	m_nearResult = nearResult;
@@ -1540,12 +1546,14 @@ void ProfileTargetInfo::SetNearStats(int32_t nearResult, int32_t meetCount, int3
 }
 
 /* 0x8100cb4e */
+__attribute__((noinline))
 void ProfileTargetInfo::SetJoinableState(int32_t state)
 {
 	m_joinableState = state;
 }
 
 /* 0x8100cb54 */
+__attribute__((noinline))
 void ProfileTargetInfo::SetBasicJoinableInfo(const char *title, const char *status,
 					     const char *titleId, const char *content)
 {
@@ -1556,18 +1564,21 @@ void ProfileTargetInfo::SetBasicJoinableInfo(const char *title, const char *stat
 }
 
 /* 0x8100cbcc */
+__attribute__((noinline))
 void ProfileTargetInfo::SetBasicCommId(const char *commId)
 {
 	m_basicCommId.assign(commId, (commId != NULL) ? sce_paf_strlen(commId) : 0);
 }
 
 /* 0x8100cbec */
+__attribute__((noinline))
 void ProfileTargetInfo::SetBasicIconPath(const char *iconPath)
 {
 	m_basicIconPath.assign(iconPath, (iconPath != NULL) ? sce_paf_strlen(iconPath) : 0);
 }
 
 /* 0x8100cc0c */
+__attribute__((noinline))
 void ProfileTargetInfo::SetBasicJoinAckReason(const char *reason)
 {
 	m_basicJoinAckReason.assign(reason, (reason != NULL) ? sce_paf_strlen(reason) : 0);
@@ -1722,6 +1733,7 @@ void HistoryListPage::Clear()
 }
 
 /* 0x8100afe6 */
+__attribute__((noinline))
 void HistoryListPage::Prepare(int32_t startOffset, uint32_t reserveCount)
 {
 	m_items.clear();
@@ -1779,6 +1791,7 @@ void HistoryListCache::Clear()
 }
 
 /* 0x8100b354 */
+__attribute__((noinline))
 SceInt32 HistoryListCache::BeginFetch()
 {
 	m_mutex.Lock();
@@ -1907,6 +1920,7 @@ SceInt32 MyHistoryListPage::HandleJsonEvent(int parserHandle, int eventType, uin
 }
 
 /* 0x8100b980 */
+__attribute__((noinline))
 SceInt32 MyHistoryListPage::InitJsonParser(void *parserCtx)
 {
 	return SceNpCommonPs4_EB1B7375(
@@ -1926,6 +1940,7 @@ void MyHistoryListPage::Clear()
 }
 
 /* 0x8100b9ee */
+__attribute__((noinline))
 void MyHistoryListPage::Prepare(int32_t startOffset, uint32_t reserveCount)
 {
 	Clear();
@@ -1947,6 +1962,7 @@ void MyHistoryListPage::AddEntry(const SceNpId *npId, const char *titleName,
 }
 
 /* 0x8100bb36 */
+__attribute__((noinline))
 MyHistoryListItem *MyHistoryListPage::GetItem(int32_t index)
 {
 	if (m_startOffset >= 0 && index >= m_startOffset &&
@@ -1991,6 +2007,7 @@ void MyHistoryListCache::Clear()
 }
 
 /* 0x8100bcde */
+__attribute__((noinline))
 SceInt32 MyHistoryListCache::BeginFetch()
 {
 	m_mutex.Lock();
@@ -2005,6 +2022,7 @@ SceInt32 MyHistoryListCache::BeginFetch()
 }
 
 /* 0x8100bd2c */
+__attribute__((noinline))
 void MyHistoryListCache::EndFetch(int32_t totalOrError)
 {
 	m_mutex.Lock();
@@ -2101,6 +2119,7 @@ SceInt32 SessionMemberListPage::HandleJsonEvent(int parserHandle, int eventType,
 }
 
 /* 0x8100d840 */
+__attribute__((noinline))
 SceInt32 SessionMemberListPage::InitJsonParser(void *parserCtx)
 {
 	return SceNpCommonPs4_EB1B7375(
@@ -2168,6 +2187,7 @@ void SessionMemberListCache::Clear()
 }
 
 /* 0x8100db0c */
+__attribute__((noinline))
 SceInt32 SessionMemberListCache::BeginFetch()
 {
 	m_mutex.Lock();
@@ -2182,6 +2202,7 @@ SceInt32 SessionMemberListCache::BeginFetch()
 }
 
 /* 0x8100db5a */
+__attribute__((noinline))
 void SessionMemberListCache::EndFetch(int32_t result)
 {
 	m_mutex.Lock();
@@ -2198,6 +2219,7 @@ void SessionMemberListCache::EndFetch(int32_t result)
 }
 
 /* 0x8100dbaa */
+__attribute__((noinline))
 const char *SessionMemberListCache::GetOnlineIdAt(int32_t index) const
 {
 	if (index >= 0 && index < static_cast<int32_t>(m_members->size()))
@@ -2598,6 +2620,7 @@ int32_t UnblockUserTask::ExecuteOp()
 /* ---------------- ProfileWebApiJob Base (0x81011462..0x81011990) ---------------- */
 
 /* 0x8101142c */
+__attribute__((noinline))
 ProfileWebApiJob::ProfileWebApiJob(Callback1<int32_t> *callback)
 	: FriendLibQueuedTask(ProfileGetJobQueue(), callback, "SceFriendProfileWebApi"),
 	  m_requestId(-1)
@@ -3085,6 +3108,7 @@ FetchProfileWebApiJob::FetchProfileWebApiJob(ProfileTargetInfo *target, Callback
 }
 
 /* 0x8100fc78 */
+__attribute__((noinline))
 void FetchProfileWebApiJob::FetchLastPlayedForOther()
 {
 	int count = 0;
@@ -3205,6 +3229,7 @@ void FetchProfileWebApiJob::FetchBasicPresence()
 }
 
 /* 0x8101014e */
+__attribute__((noinline))
 void FetchProfileWebApiJob::FetchNearStats()
 {
 	if (!IsProfileHandheldModel())
@@ -3230,6 +3255,7 @@ void FetchProfileWebApiJob::FetchNearStats()
 }
 
 /* 0x810101de */
+__attribute__((noinline))
 SceInt32 FetchProfileWebApiJob::FetchFriendCount()
 {
 	char path[256];
@@ -3617,6 +3643,7 @@ SceInt32 FetchSessionInvGamesWebApiJob::FetchAltTitleIds()
 }
 
 /* 0x81010cc4 */
+__attribute__((noinline))
 SceInt32 FetchSessionInvGamesWebApiJob::CheckSessionLock()
 {
 	ProfileSessionInfo &session = m_target->m_joinableSession;
