@@ -109,28 +109,28 @@ template <typename A1>
 class Callback1 {
 public:
 	virtual ~Callback1() {}
-	virtual void Invoke(A1 a1) = 0;
+	virtual void Invoke(A1 first) = 0;
 };
 
 template <typename A1, typename A2>
 class Callback2 {
 public:
 	virtual ~Callback2() {}
-	virtual void Invoke(A1 a1, A2 a2) = 0;
+	virtual void Invoke(A1 first, A2 second) = 0;
 };
 
 template <typename R, typename A1>
 class FuncCallback1 {
 public:
 	virtual ~FuncCallback1() {}
-	virtual R Invoke(A1 a1) = 0;
+	virtual R Invoke(A1 first) = 0;
 };
 
 template <typename R, typename A1, typename A2, typename A3>
 class FuncCallback3 {
 public:
 	virtual ~FuncCallback3() {}
-	virtual R Invoke(A1 a1, A2 a2, A3 a3) = 0;
+	virtual R Invoke(A1 first, A2 second, A3 third) = 0;
 };
 
 template <typename Obj, typename Arg = void *>
@@ -168,10 +168,10 @@ public:
 
 	virtual ~MemberCallback1() {}
 
-	virtual void Invoke(A1 a1)
+	virtual void Invoke(A1 first)
 	{
 		if (m_obj != NULL && m_method != NULL)
-			(m_obj->*m_method)(a1, m_arg);
+			(m_obj->*m_method)(first, m_arg);
 	}
 
 	Obj *m_obj;
@@ -191,11 +191,11 @@ public:
 
 	virtual ~TaskMemberCallback1() {}
 
-	virtual void Invoke(A1 a1)
+	virtual void Invoke(A1 first)
 	{
 		if (m_obj->m_result == 0x7FFFFFFF) {
 			if (m_obj != NULL && m_method != NULL)
-				(m_obj->*m_method)(a1, m_arg);
+				(m_obj->*m_method)(first, m_arg);
 		} else if (!m_obj->m_closing) {
 			m_obj->Finish();
 		}
@@ -218,10 +218,10 @@ public:
 
 	virtual ~MemberCallback2() {}
 
-	virtual void Invoke(A1 a1, A2 a2)
+	virtual void Invoke(A1 first, A2 second)
 	{
 		if (m_obj != NULL && m_method != NULL)
-			(m_obj->*m_method)(a1, a2, m_arg);
+			(m_obj->*m_method)(first, second, m_arg);
 	}
 
 	Obj *m_obj;
@@ -241,10 +241,10 @@ public:
 
 	virtual ~MemberFuncCallback1() {}
 
-	virtual R Invoke(A1 a1)
+	virtual R Invoke(A1 first)
 	{
 		if (m_obj != NULL && m_method != NULL)
-			return (m_obj->*m_method)(a1, m_arg);
+			return (m_obj->*m_method)(first, m_arg);
 		return (R)0;
 	}
 
@@ -265,10 +265,10 @@ public:
 
 	virtual ~MemberFuncCallback3() {}
 
-	virtual R Invoke(A1 a1, A2 a2, A3 a3)
+	virtual R Invoke(A1 first, A2 second, A3 third)
 	{
 		if (m_obj != NULL && m_method != NULL)
-			return (m_obj->*m_method)(a1, a2, a3, m_arg);
+			return (m_obj->*m_method)(first, second, third, m_arg);
 		return R();
 	}
 
@@ -427,12 +427,12 @@ paf::ui::ListItem *FriendSelectCreateMultiItem(paf::ui::Widget *parent);
 void FriendSelectBindItemWidget(paf::ui::Widget *widget, const class FriendUserProfile &profile);
 void FriendSelectUnbindItemWidget(paf::ui::Widget *widget, const class FriendUserProfile &profile);
 
-paf::wstring FriendSelectFormatMessage(const wchar_t *fmt, const wchar_t *a1,
-				       const wchar_t *a2 = NULL, const wchar_t *a3 = NULL,
-				       const wchar_t *a4 = NULL, const wchar_t *a5 = NULL,
-				       const wchar_t *a6 = NULL, const wchar_t *a7 = NULL,
-				       const wchar_t *a8 = NULL, const wchar_t *a9 = NULL,
-				       const wchar_t *a10 = NULL, const wchar_t *a11 = NULL);
+paf::wstring FriendSelectFormatMessage(const wchar_t *fmt, const wchar_t *subA,
+				       const wchar_t *subB = NULL, const wchar_t *subC = NULL,
+				       const wchar_t *subD = NULL, const wchar_t *subE = NULL,
+				       const wchar_t *subF = NULL, const wchar_t *subG = NULL,
+				       const wchar_t *subH = NULL, const wchar_t *subI = NULL,
+				       const wchar_t *subJ = NULL, const wchar_t *subK = NULL);
 
 /* SceFriendLib list & profile cache (friend_lib_list.cpp) */
 enum FriendRelation {
@@ -620,7 +620,11 @@ public:
 
 class FriendLibGetSelfNpIdTask : public FriendLibNpTaskBase {
 public:
-	FriendLibGetSelfNpIdTask(SceNpId *outNpId, Callback1<int32_t> *callback);
+	inline __attribute__((always_inline))
+	FriendLibGetSelfNpIdTask(SceNpId *outNpId, Callback1<int32_t> *callback)
+		: FriendLibNpTaskBase(callback), m_outNpId(outNpId)
+	{
+	}
 	virtual ~FriendLibGetSelfNpIdTask() {}
 	virtual int32_t Run();
 

@@ -10,6 +10,7 @@
 #include <module/module.h>
 #include "friend_select_internal.h"
 
+#ifndef FRIEND_SELECT_EMBEDDED
 extern "C" {
 #include "../../../../../vsh/paf/src/std/stdc++/atexit.h"
 
@@ -19,6 +20,7 @@ extern void (*__stop__Zpreinit_array[])(void);
 extern void (*__start__Zinit_array[])(void);
 extern void (*__stop__Zinit_array[])(void);
 }
+#endif
 
 using namespace paf;
 
@@ -31,6 +33,7 @@ static FriendSelectInterface s_friendSelectInterface = {
 	FriendSelectAbortApi
 };
 
+#ifndef FRIEND_SELECT_EMBEDDED
 static Plugin::ModuleInterface s_friendSelectModuleInterface = {
 	FriendSelectSetParam,
 	FriendSelectInit,
@@ -75,6 +78,7 @@ extern "C" int module_stop(SceSize arglen, const void *argp)
 	FriendSelectModuleTerm();
 	return 0;
 }
+#endif
 
 void FriendSelectSetParam(Plugin::InitParam2 *param)
 {

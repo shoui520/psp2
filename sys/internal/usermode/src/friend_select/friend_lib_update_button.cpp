@@ -106,18 +106,18 @@ bool UpdateButtonWidget::StartSpin()
 
 	SetAnimListener(UPDATE_BUTTON_ANIM_SPIN, listener, 2);
 
-	DrawObj *obj0 = GetDrawObj(0);
+	DrawObj *bgObj = GetDrawObj(0);
 
-	if (obj0 != NULL)
-		obj0->m_flags.m_visible = false;
-	DrawObj *obj1 = GetDrawObj(1);
+	if (bgObj != NULL)
+		bgObj->m_flags.m_visible = false;
+	DrawObj *frameObj = GetDrawObj(1);
 
-	if (obj1 != NULL)
-		obj1->m_flags.m_visible = false;
-	DrawObj *obj3 = GetDrawObj(3);
+	if (frameObj != NULL)
+		frameObj->m_flags.m_visible = false;
+	DrawObj *hlObj = GetDrawObj(3);
 
-	if (obj3 != NULL)
-		obj3->m_flags.m_visible = false;
+	if (hlObj != NULL)
+		hlObj->m_flags.m_visible = false;
 
 	if ((m_event_enable & 0x400U) != 0)
 		EnableFocusEvent(false);
@@ -142,18 +142,18 @@ void UpdateButtonWidget::StopSpin()
 
 	arrowObj->SetRot(zeroRot);
 
-	DrawObj *obj0 = GetDrawObj(0);
+	DrawObj *bgObj = GetDrawObj(0);
 
-	if (obj0 != NULL)
-		obj0->m_flags.m_visible = true;
-	DrawObj *obj1 = GetDrawObj(1);
+	if (bgObj != NULL)
+		bgObj->m_flags.m_visible = true;
+	DrawObj *frameObj = GetDrawObj(1);
 
-	if (obj1 != NULL)
-		obj1->m_flags.m_visible = true;
-	DrawObj *obj3 = GetDrawObj(3);
+	if (frameObj != NULL)
+		frameObj->m_flags.m_visible = true;
+	DrawObj *hlObj = GetDrawObj(3);
 
-	if (obj3 != NULL)
-		obj3->m_flags.m_visible = true;
+	if (hlObj != NULL)
+		hlObj->m_flags.m_visible = true;
 
 	if ((m_event_enable & 0x400U) == 0)
 		EnableFocusEvent(true);

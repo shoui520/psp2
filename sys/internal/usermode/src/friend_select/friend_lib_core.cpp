@@ -46,11 +46,6 @@ FriendLibNpTaskBase::FriendLibNpTaskBase(Callback1<int32_t> *callback)
 {
 }
 
-FriendLibGetSelfNpIdTask::FriendLibGetSelfNpIdTask(SceNpId *outNpId, Callback1<int32_t> *callback)
-	: FriendLibNpTaskBase(callback), m_outNpId(outNpId)
-{
-}
-
 int32_t FriendLibGetSelfNpIdTask::Run()
 {
 	int npState = 0;

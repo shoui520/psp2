@@ -100,10 +100,10 @@ static bool IsWidgetShowHeld(Widget *w)
 static void SetWidgetColorU32(Widget *w, uint32_t rgba, Timer *t, int32_t id, int32_t opt,
 			      float delay, AnimCB cb, void *data)
 {
-	uint16x8_t u16 = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(rgba)));
-	float32x4_t f4 = vmulq_f32(vcvtq_f32_u32(vmovl_u16(vget_low_u16(u16))),
-				   vdupq_n_f32(1.0f / 255.0f));
-	v4 color((sce::Vectormath::Simd::Aos::Vector4)f4);
+	uint16x8_t rgba16 = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(rgba)));
+	float32x4_t rgbaF = vmulq_f32(vcvtq_f32_u32(vmovl_u16(vget_low_u16(rgba16))),
+				      vdupq_n_f32(1.0f / 255.0f));
+	v4 color((sce::Vectormath::Simd::Aos::Vector4)rgbaF);
 
 	w->SetColor(color, t, id, opt, delay, cb, data);
 }

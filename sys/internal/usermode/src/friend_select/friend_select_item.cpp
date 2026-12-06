@@ -585,12 +585,13 @@ void FriendSelectUnbindItemWidget(Widget *widget, const FriendUserProfile &profi
 /* Localized message formatter (%1..%9, %(10), %(11), %%, %A..%Z/%a..%z)     */
 /* ========================================================================= */
 
-wstring FriendSelectFormatMessage(const wchar_t *fmt, const wchar_t *a1, const wchar_t *a2,
-				  const wchar_t *a3, const wchar_t *a4, const wchar_t *a5,
-				  const wchar_t *a6, const wchar_t *a7, const wchar_t *a8,
-				  const wchar_t *a9, const wchar_t *a10, const wchar_t *a11)
+wstring FriendSelectFormatMessage(const wchar_t *fmt, const wchar_t *subA, const wchar_t *subB,
+				  const wchar_t *subC, const wchar_t *subD, const wchar_t *subE,
+				  const wchar_t *subF, const wchar_t *subG, const wchar_t *subH,
+				  const wchar_t *subI, const wchar_t *subJ, const wchar_t *subK)
 {
-	const wchar_t *args[11] = { a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11 };
+	const wchar_t *args[11] = { subA, subB, subC, subD, subE, subF,
+				    subG, subH, subI, subJ, subK };
 	wstring out;
 	const wchar_t *cur = fmt;
 	int32_t substitutions = 0;

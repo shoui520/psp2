@@ -22,6 +22,15 @@
 #include <widget/w_scene.h>
 #include "friend_select_internal.h"
 
+namespace paf {
+template <>
+inline __attribute__((always_inline))
+list<SceNpId, allocator<SceNpId> >::~list()
+{
+	PAF_LIST_DESTROY_ALL
+}
+}
+
 using namespace paf;
 using namespace paf::common;
 using namespace paf::graph;
@@ -103,7 +112,10 @@ public:
 
 class FriendSelectCloseTask : public FriendSelectTaskBase {
 public:
-	FriendSelectCloseTask();
+	inline __attribute__((always_inline))
+	FriendSelectCloseTask() : FriendSelectTaskBase()
+	{
+	}
 	virtual ~FriendSelectCloseTask();
 
 	virtual void Start(Callback1<int32_t> *callback);
@@ -621,10 +633,6 @@ void FriendSelectInitTask::OnErrorDismissed(void *arg)
 	Finish();
 }
 
-FriendSelectCloseTask::FriendSelectCloseTask() : FriendSelectTaskBase()
-{
-}
-
 FriendSelectCloseTask::~FriendSelectCloseTask()
 {
 }
@@ -743,10 +751,10 @@ void FriendSelectSinglePage::OnHeaderAction(int32_t action, void *arg)
 		openArg.plugin = FriendSelectGetPlugin();
 		openArg.anchorWidget = FriendSelectHeaderGetButton(1);
 		openArg.items.resize(2);
-		const wchar_t *s0 = FriendSelectGetString(IDParam(RCO_STR_SORT_BY_ID));
-		openArg.items[0].label = (s0 != NULL) ? s0 : L"";
-		const wchar_t *s1 = FriendSelectGetString(IDParam(RCO_STR_SORT_BY_STATUS));
-		openArg.items[1].label = (s1 != NULL) ? s1 : L"";
+		const wchar_t *sortByIdStr = FriendSelectGetString(IDParam(RCO_STR_SORT_BY_ID));
+		openArg.items[0].label = (sortByIdStr != NULL) ? sortByIdStr : L"";
+		const wchar_t *sortByStatusStr = FriendSelectGetString(IDParam(RCO_STR_SORT_BY_STATUS));
+		openArg.items[1].label = (sortByStatusStr != NULL) ? sortByStatusStr : L"";
 		openArg.selectedIndex = (s_singleData->m_listCache.m_sortMode != 0) ? 1 : 0;
 		openArg.callback = new MemberCallback1<FriendSelectSinglePage, int32_t>(
 			this, &FriendSelectSinglePage::OnSortMenuSelected);
@@ -985,10 +993,10 @@ void FriendSelectMultiPage::OnHeaderAction(int32_t action, void *arg)
 		openArg.plugin = FriendSelectGetPlugin();
 		openArg.anchorWidget = FriendSelectHeaderGetButton(1);
 		openArg.items.resize(2);
-		const wchar_t *s0 = FriendSelectGetString(IDParam(RCO_STR_SORT_BY_ID));
-		openArg.items[0].label = (s0 != NULL) ? s0 : L"";
-		const wchar_t *s1 = FriendSelectGetString(IDParam(RCO_STR_SORT_BY_STATUS));
-		openArg.items[1].label = (s1 != NULL) ? s1 : L"";
+		const wchar_t *sortByIdStr = FriendSelectGetString(IDParam(RCO_STR_SORT_BY_ID));
+		openArg.items[0].label = (sortByIdStr != NULL) ? sortByIdStr : L"";
+		const wchar_t *sortByStatusStr = FriendSelectGetString(IDParam(RCO_STR_SORT_BY_STATUS));
+		openArg.items[1].label = (sortByStatusStr != NULL) ? sortByStatusStr : L"";
 		openArg.selectedIndex = (s_multiData->m_listCache.m_sortMode != 0) ? 1 : 0;
 		openArg.callback = new MemberCallback1<FriendSelectMultiPage, int32_t>(
 			this, &FriendSelectMultiPage::OnSortMenuSelected);

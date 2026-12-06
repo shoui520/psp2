@@ -15,27 +15,11 @@
 #include <common/main_thread_call_list.h>
 #include "../../cdlg_mgr/common_dialog_mgr.h"
 #include "../../cdlg_main/common_dialog_main.h"
-#include "friend_select_plugin.h"
+#include "../../../../../sys/internal/usermode/src/friend_select/friend_select_internal.h"
 
 extern "C" {
 #include "../../../../paf/src/std/stdc++/atexit.h"
 
-struct SceHttpMemoryPoolStats {
-	uint32_t poolSize;
-	uint32_t maxInuseSize;
-	uint32_t currentInuseSize;
-	int32_t reserved;
-};
-
-struct SceSslMemoryPoolStats {
-	uint32_t poolSize;
-	uint32_t maxInuseSize;
-	uint32_t currentInuseSize;
-	int32_t reserved;
-};
-
-SceInt32 sceHttpGetMemoryPoolStats(SceHttpMemoryPoolStats *currentStat);
-SceInt32 sceSslGetMemoryPoolStats(SceSslMemoryPoolStats *currentStat);
 SceInt32 SceNpManager_A6964218(void);
 }
 
@@ -230,7 +214,7 @@ static void InitLauncherPlugin(Plugin *plugin)
 
 	if (LockFriendList2Work(&work, "InitLauncherPlugin", 280) >= 0) {
 		work->result.result = ret;
-		UnlockFriendList2Work(work, "InitLauncherPlugin", 280);
+		UnlockFriendList2Work(work, "InitLauncherPlugin", 288);
 	}
 }
 
