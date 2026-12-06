@@ -93,7 +93,7 @@ static inline paf::math::v4 ColorFromRgbaU32(uint32_t rgba)
 class ProfileBackground {
 public:
 	/* 0x81011990 */
-	ProfileBackground()
+	__attribute__((noinline)) ProfileBackground()
 	{
 		m_page = OpenProfilePage(paf::IDParam(kPageBg), 1);
 		m_plane = m_page->FindChild(paf::IDParam(kWidgetBgPlane), 0);
@@ -113,7 +113,7 @@ public:
 	}
 
 	/* 0x81011bf8 */
-	void SetVisible(int32_t mode)
+	__attribute__((noinline)) void SetVisible(int32_t mode)
 	{
 		if (mode == 0) {
 			m_page->Show(0xff, NULL, NULL, 0.0f);
@@ -130,7 +130,7 @@ public:
 	}
 
 	/* 0x81011d9e */
-	void Apply(uint32_t color, const paf::string &panelUrl)
+	__attribute__((noinline)) void Apply(uint32_t color, const paf::string &panelUrl)
 	{
 		if (color == 0)
 			color = m_defaultColor;
@@ -189,7 +189,7 @@ public:
 	}
 
 	/* 0x8101210c */
-	void OpenList()
+	__attribute__((noinline)) void OpenList()
 	{
 		CommonGuiListDialogParam param;
 		paf::Plugin *plugin = GetFriendProfilePlugin();
@@ -212,7 +212,7 @@ public:
 	}
 
 	/* 0x810123b6 */
-	void OpenLayout(const paf::wstring &text, const CommonGuiDialogLayout &layout)
+	__attribute__((noinline)) void OpenLayout(const paf::wstring &text, const CommonGuiDialogLayout &layout)
 	{
 		CommonGuiLayoutDialogParam param;
 		paf::Plugin *plugin = GetFriendProfilePlugin();
@@ -230,7 +230,7 @@ public:
 	}
 
 	/* 0x8101254c */
-	void OpenWarning(const paf::wstring &text, const ProfileTargetInfo *user)
+	__attribute__((noinline)) void OpenWarning(const paf::wstring &text, const ProfileTargetInfo *user)
 	{
 		OpenLayout(text, SceCommonGuiDialog_DEDA75E4);
 		if (m_dialogId >= 0) {
@@ -244,7 +244,7 @@ public:
 	}
 
 	/* 0x81012634 */
-	void OpenUserConfirm(uint32_t kind, const paf::wstring &text,
+	__attribute__((noinline)) void OpenUserConfirm(uint32_t kind, const paf::wstring &text,
 			     const ProfileTargetInfo *user)
 	{
 		if (user == NULL) {
@@ -272,12 +272,12 @@ public:
 		parts[4].index = 0;
 		parts[4].id = paf::IDParam(static_cast<const char *>(NULL));
 
-		CommonGuiDialogButton okCancelBtns[3] = {
+		static const CommonGuiDialogButton okCancelBtns[3] = {
 			{ 12, kBtnLabelCancel, 3, kBtnSoundCancel },
 			{ 13, kBtnLabelOk,     2, kBtnSoundOk },
 			{ 0,  0,               0, 0 }
 		};
-		CommonGuiDialogButton yesNoBtns[3] = {
+		static const CommonGuiDialogButton yesNoBtns[3] = {
 			{ 12, kBtnLabelNo,  5, kBtnSoundCancel },
 			{ 13, kBtnLabelYes, 4, kBtnSoundOk },
 			{ 0,  0,            0, 0 }
@@ -311,7 +311,7 @@ public:
 	}
 
 	/* 0x810129c4 */
-	void Open(uint32_t kind, const paf::wstring &text, const ProfileTargetInfo *user)
+	__attribute__((noinline)) void Open(uint32_t kind, const paf::wstring &text, const ProfileTargetInfo *user)
 	{
 		switch (kind) {
 		case 0u:
@@ -375,7 +375,7 @@ public:
 	virtual ~ProfileErrorDialog() {}
 
 	/* 0x81012cc6 */
-	static void ResolveErrorMessage(SceInt32 *errorCode, paf::wstring *outText,
+	__attribute__((noinline)) static void ResolveErrorMessage(SceInt32 *errorCode, paf::wstring *outText,
 					SceInt32 *outShowCode, SceInt32 *outAddHistory)
 	{
 		*outShowCode = 0;
@@ -457,7 +457,7 @@ public:
 	}
 
 	/* 0x81012f44 */
-	void Open(SceInt32 errorCode)
+	__attribute__((noinline)) void Open(SceInt32 errorCode)
 	{
 		CommonGuiMessageDialogParam param;
 		paf::Plugin *plugin = GetFriendProfilePlugin();
