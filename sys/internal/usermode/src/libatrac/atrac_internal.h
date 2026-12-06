@@ -23,14 +23,10 @@
 #endif
 
 #include <stddef.h>
-#include <psp2/types.h>
-#include <psp2/atrac.h>
-#include <psp2/audiodec.h>
-#include <psp2/kernel/threadmgr.h>
-
-/* SDK kernel/threadmgr.h, missing from the vitasdk headers */
-#define SCE_KERNEL_LW_MUTEX_ATTR_TH_PRIO	0x00002000U
-#define SCE_KERNEL_LW_MUTEX_ATTR_RECURSIVE	0x00000002U
+#include <scetypes.h>
+#include <atrac.h>
+#include <audiodec.h>
+#include <kernel/threadmgr.h>
 
 #define ATRAC_MAX_DECODERS		16
 #define ATRAC_PCM_BUFFER_SIZE		0x400	/* one frame, stereo 16 bit */
@@ -61,7 +57,7 @@ typedef struct AtracHeader {
 	SceUInt16 channels;		/* 0x04 */
 	SceUInt16 blockAlign;		/* 0x06 bytes per superframe */
 	SceUInt16 blockSamples;		/* 0x08 samples per superframe */
-	SceUInt16 unk0A;
+	SceUInt16 : 16;			/* 0x0a padding */
 	SceUInt32 samplingRate;		/* 0x0c */
 	SceUInt8 configData[4];		/* 0x10 ATRAC9 config word */
 	SceUInt32 dataOffset;		/* 0x14 offset of the data chunk's data */
@@ -116,7 +112,7 @@ typedef struct AtracDecoder {
 /* The decoder group. */
 typedef struct AtracDecoderGroup {
 	SceUInt32 atracType;		/* 0x00 */
-	SceUInt32 unk04;
+	SceUInt32 : 32;			/* 0x04 padding */
 	SceKernelLwMutexWork mutex;	/* 0x08 */
 	SceUInt32 totalCh;		/* 0x28 0: not created */
 	SceUInt32 vacantCh;		/* 0x2c */

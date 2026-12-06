@@ -1,28 +1,29 @@
 # 3.650.011-TOOL: vs0:sys/external/libatrac.suprx (generated)
 set(MODULE_NID 0x1FD182AC)
+set(MODULE_AUTH_ID 0x2800000000028083)
 set(MODULE_ATTR 6)
 set(MODULE_EXPORTS exports.yml)
 set(MODULE_SDK_VERSION 0x03650011)
+set(MODULE_EXPORT_ORDER 0x9AAEDAA0 0x00000000)
 set(MODULE_IMPORT_LIBS
 	0xCAE9ACE6:5:0x0
 	0x2AA62046:1:0x0
 )
-set(MODULE_IMPORT_FUNCS
-	sceKernelDeleteLwMutex
-	__stack_chk_fail
-	__sce_aeabi_idiv0
-	sceKernelLockLwMutex
-	sceKernelUnlockLwMutex
-	sceKernelCreateLwMutex
-	__sce_aeabi_ldiv0
-	sceAudiodecPartlyDecode
-	sceAudiodecInitLibrary
-	sceAudiodecTermLibrary
-	sceAudiodecCreateDecoder
-	sceAudiodecGetInternalError
-	sceAudiodecDeleteDecoder
-	sceAudiodecClearContext
-)
-set(MODULE_IMPORT_VARS
-	__stack_chk_guard
+set(MODULE_IMPORT_FORMAT 0x34)
+set(MODULE_IMPORT_NIDS
+	0xCAE9ACE6:F:0x244E76D2
+	0xCAE9ACE6:F:0x37691BF8
+	0xCAE9ACE6:F:0x4373B548
+	0xCAE9ACE6:F:0x46E7BE7B
+	0xCAE9ACE6:F:0x91FA6614
+	0xCAE9ACE6:F:0xDA6EC8EF
+	0xCAE9ACE6:F:0xFB235848
+	0xCAE9ACE6:V:0x93B8AA67
+	0x2AA62046:F:0x2742E642
+	0x2AA62046:F:0x445C2CEF
+	0x2AA62046:F:0x45719B9D
+	0x2AA62046:F:0x4DFD3AAA
+	0x2AA62046:F:0x883B0CF5
+	0x2AA62046:F:0xE7A24E16
+	0x2AA62046:F:0xF72F9B64
 )

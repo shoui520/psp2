@@ -2,7 +2,7 @@
 # built by Sony with SNC 3.57 from several translation units (the layout of
 # the original follows them).  i32ops.c and unwind_pr*.c are the parts of the
 # SNC runtime (libsnc) the original links in.
-psp2_module(vs0_sys_external_libatrac KIND user SOURCES
+psp2_module(vs0_sys_external_libatrac KIND user COMPILER snc SOURCES
 	atrac_util.c
 	atrac_decoder.c
 	atrac_stream.c
