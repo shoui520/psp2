@@ -66,6 +66,13 @@ private:
 	uint32_t m_arg;
 };
 
+/* concrete thread base that forwards the thread type to SwThread */
+class SwWorkerThreadBase : public SwThread {
+public:
+	explicit SwWorkerThreadBase(int threadType);
+	virtual ~SwWorkerThreadBase();
+};
+
 /* ---- SwAkeTcpChannel (buffered DTCP-IP AKE TCP frame reader/writer + TTL probe) ---- */
 class SwAkeTcpChannel {
 public:

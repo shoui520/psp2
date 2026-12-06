@@ -7,6 +7,9 @@
 
 #include <string.h>
 
+extern "C" int swClearB0FieldsCopy(void *self);
+extern "C" int swClearDcDdCopy(void *self);
+
 /* ---- SwSinkAkeSession ---- */
 
 SwSinkAkeSession::SwSinkAkeSession(uint8_t isMoveSubOp, uint8_t isMoveFinalize,
@@ -771,14 +774,16 @@ int SwSinkAkeSession::handleReceivedPacket(SwAkePacket *pkt)
 
 SwSinkAuthThread::SwSinkAuthThread(uint8_t isMoveAuth, uint8_t isMoveSubOp,
 				   uint8_t isMoveFinalize)
-	: SwThread(TYPE_SINK_AUTH), m_content(NULL), m_peerAddr(), m_mode(0),
+	: SwWorkerThreadBase(TYPE_SINK_AUTH), m_content(NULL), m_peerAddr(), m_mode(0),
 	  m_config(4, 8, 1), m_channel(NULL), m_session(NULL), m_keepRunning(1),
 	  m_isMoveAuth(isMoveAuth), m_isMoveSubOp(isMoveSubOp),
 	  m_isMoveFinalize(isMoveFinalize), m_hasMoveMsg(0),
-	  m_hasMoveCompleteLabel(0), m_moveCompleteLabel(0), m_reservedD(0),
+	  m_hasMoveCompleteLabel(0), m_moveCompleteLabel(0),
 	  m_sessionId(0xFFFFFFFFu), m_lock()
 {
-	memset(&m_moveMsg, 0, sizeof(m_moveMsg));
+	SwMwMoveMessageInit(&m_moveMsg);
+	swClearB0FieldsCopy(this);
+	swClearDcDdCopy(this);
 }
 
 SwSinkAuthThread::~SwSinkAuthThread()
@@ -787,6 +792,7 @@ SwSinkAuthThread::~SwSinkAuthThread()
 		cancel(0);
 	join();
 	cleanupChannelAndSession();
+	SwMwMoveMessageDone(&m_moveMsg);
 }
 
 void SwSinkAuthThread::cleanupChannelAndSession()

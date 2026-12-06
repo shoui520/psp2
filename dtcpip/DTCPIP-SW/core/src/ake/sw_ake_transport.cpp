@@ -258,6 +258,17 @@ SwActiveThreadBase::~SwActiveThreadBase()
 	join();
 }
 
+/* ---- SwWorkerThreadBase ---- */
+
+SwWorkerThreadBase::SwWorkerThreadBase(int threadType)
+	: SwThread(threadType)
+{
+}
+
+SwWorkerThreadBase::~SwWorkerThreadBase()
+{
+}
+
 /* ---- SwAkeTcpChannel ---- */
 
 SwAkeTcpChannel::SwAkeTcpChannel()

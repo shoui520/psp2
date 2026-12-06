@@ -342,7 +342,7 @@ private:
 };
 
 /* ---- SwSinkAuthThread (background AKE / Move worker thread) ---- */
-class SwSinkAuthThread : public SwThread {
+class SwSinkAuthThread : public SwWorkerThreadBase {
 public:
 	SwSinkAuthThread(uint8_t isMoveAuth = 0, uint8_t isMoveSubOp = 0,
 			 uint8_t isMoveFinalize = 0);
@@ -384,10 +384,11 @@ private:
 	uint8_t m_isMoveSubOp;
 	uint8_t m_isMoveFinalize;
 	uint8_t m_hasMoveMsg;
+	uint8_t m_reservedMove[3];
+	struct SwMwMoveMessage m_moveMsg;
 	uint8_t m_hasMoveCompleteLabel;
 	uint8_t m_moveCompleteLabel;
-	uint8_t m_reservedD;
-	struct SwMwMoveMessage m_moveMsg;
+	uint8_t m_reservedD[2];
 	uint32_t m_sessionId;
 	SwMutex m_lock;
 };
