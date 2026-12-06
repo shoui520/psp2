@@ -841,7 +841,8 @@ bool SwSinkAuthThread::matchesSessionId(const uint32_t *id) const
 
 void SwSinkAuthThread::cleanupChannelAndSession()
 {
-	SwScopedLock guard(m_lock);
+	SwScopedLock guard;
+	guard.lock(m_lock);
 	if (m_session != NULL) {
 		m_session->cancelSession();
 		delete m_session;
@@ -912,7 +913,8 @@ int SwSinkAuthThread::configureMoveComplete(SwContent *content, const SwNetAddre
 
 void SwSinkAuthThread::cancel(int reason)
 {
-	SwScopedLock guard(m_lock);
+	SwScopedLock guard;
+	guard.lock(m_lock);
 	if (!isStopped()) {
 		m_keepRunning = 0;
 		if (m_result == 0 && reason != 0)

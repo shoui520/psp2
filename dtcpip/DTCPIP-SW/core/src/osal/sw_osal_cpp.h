@@ -265,8 +265,8 @@ private:
 template <typename T>
 class SwPtrList : public SwListBase {
 public:
-	int pushFrontPtr(T *p) { return pushFront(reinterpret_cast<uintptr_t>(p)); }
-	int pushBackPtr(T *p) { return pushBack(reinterpret_cast<uintptr_t>(p)); }
+	__attribute__((always_inline)) int pushFrontPtr(T *p) { return pushFront(reinterpret_cast<uintptr_t>(p)); }
+	__attribute__((always_inline)) int pushBackPtr(T *p) { return pushBack(reinterpret_cast<uintptr_t>(p)); }
 	static T *deref(const SwListIterator &it) { return reinterpret_cast<T *>(*it); }
 };
 
@@ -311,11 +311,28 @@ private:
 
 class SwScopedLock {
 public:
-	explicit SwScopedLock(SwMutex &mtx) : m_mtx(&mtx) { m_mtx->lock(); }
-	~SwScopedLock() { m_mtx->unlock(); }
+	SwScopedLock() : m_mutex(NULL), m_locked(0) {}
+	~SwScopedLock()
+	{
+		if (m_mutex != NULL && m_locked != 0)
+			m_mutex->unlock();
+	}
+
+	bool lock(SwMutex &mtx)
+	{
+		if (m_mutex != NULL)
+			return false;
+		m_mutex = &mtx;
+		bool locked = m_mutex->lock();
+		if (locked)
+			m_locked = 1;
+		return locked;
+	}
 
 private:
-	SwMutex *m_mtx;
+	SwMutex *m_mutex;
+	uint8_t m_locked;
+	uint8_t m_reserved[3];
 };
 
 /* ---- SwSocket hierarchy ---- */

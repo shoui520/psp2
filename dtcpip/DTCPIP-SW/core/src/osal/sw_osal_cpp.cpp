@@ -925,6 +925,8 @@ bool SwMutex::unlock()
 	return true;
 }
 
+/* ---- SwScopedLock ---- */
+
 int SwMutex::createCondition(SwCondition **outCond)
 {
 	if (!outCond)

@@ -115,8 +115,7 @@ struct SwMwManager {
 
 /* the SWS content support singleton's interface the start builds ('s class) */
 struct SwMwContentSupport {
-	virtual void destroy() = 0;					/* 0x00 */
-	virtual void dispose() = 0;					/* 0x04 */
+	virtual ~SwMwContentSupport();					/* 0x00/0x04 */
 	virtual int createContent(void **content, void *observer) = 0;	/* 0x08 */
 	virtual int releaseContent() = 0;				/* 0x0c */
 	virtual int createManager(void **manager) = 0;			/* 0x10 */

@@ -126,7 +126,7 @@ struct SwAkeSessionEntry {
 class SwAkeSessionList {
 public:
 	SwAkeSessionList();
-	virtual ~SwAkeSessionList();
+	virtual ~SwAkeSessionList() { clearAll(); }
 
 	int add(SwAkeSessionEntry *entry);
 	int removeById(uint32_t sessionId);

@@ -474,14 +474,12 @@ private:
 class SwTransfer : public SwMwTransfer {
 public:
 	SwTransfer(void *extMem, uint32_t bufferSize);
-	~SwTransfer();
+	virtual ~SwTransfer();
 
 	int setup(uint32_t sessionId, int mediaFmt, struct SwMwStreamEvent *event,
 		  void *workOrParams, uint8_t isMove, uint8_t moveLabel);
 	uint32_t sessionId() const { return m_sessionId; }
 
-	virtual void destroy();
-	virtual void dispose();
 	virtual int setEvent(struct SwMwStreamEvent *event);
 	virtual int start();
 	virtual int reset();
@@ -554,14 +552,23 @@ private:
 	SwMutex m_mutex;
 };
 
+/* second SwContentSupport base: virtual destructor plus two mutexes */
+class SwDualMutexBase {
+public:
+	SwDualMutexBase();
+	virtual ~SwDualMutexBase();
+
+protected:
+	SwMutex m_contentMutex;
+	SwMutex m_managerMutex;
+};
+
 /* ---- SwContentSupport (process singleton behind SwMwContentSupportCreate) ---- */
-class SwContentSupport : public SwMwContentSupport {
+class SwContentSupport : public SwMwContentSupport, public SwDualMutexBase {
 public:
 	SwContentSupport();
 	~SwContentSupport();
 
-	virtual void destroy();
-	virtual void dispose();
 	virtual int createContent(void **content, void *observer);
 	virtual int releaseContent();
 	virtual int createManager(void **manager);
@@ -576,8 +583,6 @@ private:
 	int releaseContentLocked();
 	int releaseManagerLocked();
 
-	SwMutex m_contentMutex;
-	SwMutex m_managerMutex;
 	SwContent *m_content;
 	SwContentManager *m_manager;
 };

@@ -64,8 +64,7 @@ struct SwMwStreamEvent;
  * rest carry the behaviour their bodies showed. Ours (no Sony record names the library
  * class; recorded in agent/namecheck). */
 struct SwMwTransferBase {
-	virtual void destroy() = 0;				/* 0x00 */
-	virtual void dispose() = 0;				/* 0x04 */
+	virtual ~SwMwTransferBase() {}
 	virtual int setEvent(struct SwMwStreamEvent *event) = 0;	/* 0x08 */
 	virtual int start() = 0;				/* 0x0C */
 	virtual int reset() = 0;				/* 0x10 */

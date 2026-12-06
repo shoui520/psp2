@@ -503,22 +503,19 @@ SwAkeSessionList::SwAkeSessionList()
 {
 }
 
-SwAkeSessionList::~SwAkeSessionList()
-{
-	clearAll();
-}
-
 int SwAkeSessionList::add(SwAkeSessionEntry *entry)
 {
 	if (!entry)
 		return 5;
-	SwScopedLock lock(m_mutex);
+	SwScopedLock lock;
+	lock.lock(m_mutex);
 	return m_entries.pushBackPtr(entry);
 }
 
 int SwAkeSessionList::removeById(uint32_t sessionId)
 {
-	SwScopedLock lock(m_mutex);
+	SwScopedLock lock;
+	lock.lock(m_mutex);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it) {
 		SwAkeSessionEntry *e = SwPtrList<SwAkeSessionEntry>::deref(it);
 		if (e && e->sessionId == sessionId) {
@@ -532,7 +529,8 @@ int SwAkeSessionList::removeById(uint32_t sessionId)
 
 SwAkeSessionEntry *SwAkeSessionList::findByAddr(const SwNetAddress &addr)
 {
-	SwScopedLock lock(m_mutex);
+	SwScopedLock lock;
+	lock.lock(m_mutex);
 	SwString target;
 	addr.toString(target);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it) {
@@ -549,7 +547,8 @@ SwAkeSessionEntry *SwAkeSessionList::findByAddr(const SwNetAddress &addr)
 
 SwAkeSessionEntry *SwAkeSessionList::findById(uint32_t sessionId)
 {
-	SwScopedLock lock(m_mutex);
+	SwScopedLock lock;
+	lock.lock(m_mutex);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it) {
 		SwAkeSessionEntry *e = SwPtrList<SwAkeSessionEntry>::deref(it);
 		if (e && e->sessionId == sessionId)
@@ -560,7 +559,8 @@ SwAkeSessionEntry *SwAkeSessionList::findById(uint32_t sessionId)
 
 SwAkeSessionEntry *SwAkeSessionList::findByLabel(uint8_t label)
 {
-	SwScopedLock lock(m_mutex);
+	SwScopedLock lock;
+	lock.lock(m_mutex);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it) {
 		SwAkeSessionEntry *e = SwPtrList<SwAkeSessionEntry>::deref(it);
 		if (e && e->akeLabel == label)
@@ -571,7 +571,8 @@ SwAkeSessionEntry *SwAkeSessionList::findByLabel(uint8_t label)
 
 void SwAkeSessionList::clearAll()
 {
-	SwScopedLock lock(m_mutex);
+	SwScopedLock lock;
+	lock.lock(m_mutex);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it)
 		delete SwPtrList<SwAkeSessionEntry>::deref(it);
 	m_entries.clear();

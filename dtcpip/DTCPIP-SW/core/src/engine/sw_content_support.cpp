@@ -10,19 +10,7 @@
 
 #include <string.h>
 
-/* abstract content interface at vtable 0x8109A144 */
-class SwContentInterface {
-public:
-	virtual ~SwContentInterface();
-
-	virtual void destroy() = 0;
-	virtual void dispose() = 0;
-	virtual int createContent(void **content, void *observer) = 0;
-	virtual int releaseContent() = 0;
-	virtual int createManager(void **manager) = 0;
-};
-
-SwContentInterface::~SwContentInterface()
+SwMwContentSupport::~SwMwContentSupport()
 {
 }
 
@@ -42,7 +30,8 @@ extern "C" int SwMwContentSupportCreate(struct SwMwContentSupport **support)
 {
 	if (support == NULL)
 		return 5;
-	SwScopedLock guard(g_swContentSupportMutex);
+	SwScopedLock guard;
+	guard.lock(g_swContentSupportMutex);
 	static SwContentSupport s_instance;
 	*support = &s_instance;
 	return 0;
@@ -50,8 +39,16 @@ extern "C" int SwMwContentSupportCreate(struct SwMwContentSupport **support)
 
 /* ---- SwContentSupport ---- */
 
+SwDualMutexBase::SwDualMutexBase()
+{
+}
+
+SwDualMutexBase::~SwDualMutexBase()
+{
+}
+
 SwContentSupport::SwContentSupport()
-	: m_contentMutex(), m_managerMutex(), m_content(NULL), m_manager(NULL)
+	: m_content(NULL), m_manager(NULL)
 {
 	SdiDevice *dev = NULL;
 	SdiDevice::getInstance(&dev);
@@ -59,20 +56,12 @@ SwContentSupport::SwContentSupport()
 
 SwContentSupport::~SwContentSupport()
 {
-	destroy();
-}
-
-void SwContentSupport::destroy()
-{
-	SwScopedLock guardContent(m_contentMutex);
-	SwScopedLock guardManager(m_managerMutex);
+	SwScopedLock guardContent;
+	guardContent.lock(m_contentMutex);
+	SwScopedLock guardManager;
+	guardManager.lock(m_managerMutex);
 	releaseManagerLocked();
 	releaseContentLocked();
-}
-
-void SwContentSupport::dispose()
-{
-	delete this;
 }
 
 int SwContentSupport::releaseContentLocked()
@@ -99,7 +88,8 @@ int SwContentSupport::createContent(void **content, void *observer)
 {
 	if (content == NULL)
 		return 5;
-	SwScopedLock guard(m_contentMutex);
+	SwScopedLock guard;
+	guard.lock(m_contentMutex);
 	int err = 0;
 	if (m_content == NULL) {
 		m_content = new (std::nothrow) SwContent();
@@ -117,7 +107,8 @@ int SwContentSupport::createContent(void **content, void *observer)
 
 int SwContentSupport::releaseContent()
 {
-	SwScopedLock guard(m_contentMutex);
+	SwScopedLock guard;
+	guard.lock(m_contentMutex);
 	return releaseContentLocked();
 }
 
@@ -127,7 +118,8 @@ int SwContentSupport::createManager(void **manager)
 		return 5;
 	if (m_content == NULL)
 		return 4;
-	SwScopedLock guard(m_managerMutex);
+	SwScopedLock guard;
+	guard.lock(m_managerMutex);
 	int err = 0;
 	if (m_manager == NULL) {
 		m_manager = new (std::nothrow) SwContentManager(this);
@@ -144,7 +136,8 @@ int SwContentSupport::createManager(void **manager)
 
 int SwContentSupport::releaseManager()
 {
-	SwScopedLock guard(m_managerMutex);
+	SwScopedLock guard;
+	guard.lock(m_managerMutex);
 	return releaseManagerLocked();
 }
 
@@ -166,19 +159,22 @@ int SwContentSupport::setSrm(const void *data, size_t size)
 
 SwContent *SwContentSupport::content()
 {
-	SwScopedLock guard(m_contentMutex);
+	SwScopedLock guard;
+	guard.lock(m_contentMutex);
 	return m_content;
 }
 
 SwContentManager *SwContentSupport::manager()
 {
-	SwScopedLock guard(m_managerMutex);
+	SwScopedLock guard;
+	guard.lock(m_managerMutex);
 	return m_manager;
 }
 
 bool SwContentSupport::isSessionInUse(uint32_t sessionId)
 {
-	SwScopedLock guard(m_managerMutex);
+	SwScopedLock guard;
+	guard.lock(m_managerMutex);
 	if (m_manager == NULL)
 		return false;
 	return m_manager->isSessionInUse(sessionId);
@@ -254,7 +250,8 @@ int SwContent::findActiveMoveSession(SwSinkAkeSession **outSession,
 	if (outSession == NULL || !addr.isValid())
 		return 5;
 	*outSession = NULL;
-	SwScopedLock guard(m_threadsMutex);
+	SwScopedLock guard;
+	guard.lock(m_threadsMutex);
 	reapStoppedThreads();
 	for (SwListIterator it = m_threads.begin(); it != m_threads.end(); ++it) {
 		SwSinkAuthThread *th = SwPtrList<SwSinkAuthThread>::deref(it);
@@ -347,7 +344,9 @@ int SwContent::start(int *uriSet, struct SwMwUri *uri, int mode)
 	if (!addr->isValid())
 		return 5;
 
-	SwScopedLock guard(m_threadsMutex);
+	SwScopedLock guard;
+
+	guard.lock(m_threadsMutex);
 	reapStoppedThreads();
 	for (SwListIterator it = m_threads.begin(); it != m_threads.end(); ++it) {
 		SwSinkAuthThread *th = SwPtrList<SwSinkAuthThread>::deref(it);
@@ -384,7 +383,9 @@ int SwContent::close(struct SwMwUri *uri)
 	if (isSinkSessionInUse(*addr))
 		return 8;
 
-	SwScopedLock guard(m_threadsMutex);
+	SwScopedLock guard;
+
+	guard.lock(m_threadsMutex);
 	bool canceledAny = false;
 	SwListIterator it = m_threads.begin();
 	while (it != m_threads.end()) {
@@ -420,7 +421,9 @@ int SwContent::setUri(int *uriSet, struct SwMwUri *uri, int mode)
 	if (!addr->isValid())
 		return 5;
 
-	SwScopedLock guard(m_threadsMutex);
+	SwScopedLock guard;
+
+	guard.lock(m_threadsMutex);
 	SwSinkAuthThread *th = new (std::nothrow) SwSinkAuthThread(1, 0, 0);
 	if (th == NULL)
 		return 2;
@@ -448,7 +451,9 @@ int SwContent::operation(struct SwMwUri *uri, int *result)
 	if (isMoveSessionInUse(*addr, label))
 		return 8;
 
-	SwScopedLock guard(m_threadsMutex);
+	SwScopedLock guard;
+
+	guard.lock(m_threadsMutex);
 	bool canceledAny = false;
 	SwListIterator it = m_threads.begin();
 	while (it != m_threads.end()) {
@@ -493,7 +498,9 @@ int SwContent::finalize(struct SwMwUri *uri, struct SwMwMoveMessage *message)
 	if (!addr->isValid())
 		return 5;
 
-	SwScopedLock guard(m_threadsMutex);
+	SwScopedLock guard;
+
+	guard.lock(m_threadsMutex);
 	SwSinkAuthThread *th = new (std::nothrow) SwSinkAuthThread(0, 1, 1);
 	if (th == NULL)
 		return 2;
@@ -520,7 +527,9 @@ int SwContent::complete(struct SwMwUri *uri, unsigned char state)
 	if (findActiveMoveSession(&active, *addr, state) == 0 && active != NULL)
 		return active->sendMoveCompleteOnActive(state);
 
-	SwScopedLock guard(m_threadsMutex);
+	SwScopedLock guard;
+
+	guard.lock(m_threadsMutex);
 	SwSinkAuthThread *th = new (std::nothrow) SwSinkAuthThread(0, 1, 0);
 	if (th == NULL)
 		return 2;
@@ -543,7 +552,9 @@ int SwContent::abort(struct SwMwUri *uri, unsigned char state)
 	if (!addr->isValid())
 		return 5;
 
-	SwScopedLock guard(m_threadsMutex);
+	SwScopedLock guard;
+
+	guard.lock(m_threadsMutex);
 	SwListIterator it = m_threads.begin();
 	while (it != m_threads.end()) {
 		SwSinkAuthThread *th = SwPtrList<SwSinkAuthThread>::deref(it);
@@ -599,7 +610,8 @@ int SwContent::getStateResult(struct SwMwUri *uri, int mode)
 		if (err == 0) {
 			err = th->start();
 			if (err == 0) {
-				SwScopedLock guard(m_threadsMutex);
+				SwScopedLock guard;
+				guard.lock(m_threadsMutex);
 				m_threads.pushBackPtr(th);
 				sess = th->session();
 			}
@@ -620,7 +632,8 @@ int SwContent::getSessionIdForUri(const SwNetAddress &addr, uint32_t *outSession
 int SwContent::registerAuthenticatedSink(const SwNetAddress &addr, uint32_t sessionId,
 					 SwSinkAuthThread *thread)
 {
-	SwScopedLock guard(m_threadsMutex);
+	SwScopedLock guard;
+	guard.lock(m_threadsMutex);
 	if (thread != NULL && thread->isCanceled())
 		return 8;
 	int err = m_sessionTable.addSinkSession(addr, sessionId, 0);
@@ -632,7 +645,8 @@ int SwContent::registerAuthenticatedSink(const SwNetAddress &addr, uint32_t sess
 int SwContent::registerAuthenticatedMove(const SwNetAddress &addr, uint32_t sessionId,
 					 uint8_t label, SwSinkAuthThread *thread)
 {
-	SwScopedLock guard(m_threadsMutex);
+	SwScopedLock guard;
+	guard.lock(m_threadsMutex);
 	if (thread != NULL && thread->isCanceled())
 		return 8;
 	int err = m_sessionTable.addMoveSession(addr, sessionId, label, 0, 0);
@@ -676,7 +690,8 @@ void SwContentManager::dispose()
 
 void SwContentManager::releaseAllOrOne(struct SwMwTransfer *target)
 {
-	SwScopedLock guard(m_mutex);
+	SwScopedLock guard;
+	guard.lock(m_mutex);
 	SwListIterator it = m_transfers.begin();
 	while (it != m_transfers.end()) {
 		SwTransfer *tr = SwPtrList<SwTransfer>::deref(it);
@@ -722,7 +737,8 @@ int SwContentManager::createTransfer(struct SwMwTransfer **transfer, struct SwMw
 			err = tr->setup(sessionId, mode, event, work, 0, 0);
 	}
 	if (err == 0) {
-		SwScopedLock guard(m_mutex);
+		SwScopedLock guard;
+		guard.lock(m_mutex);
 		m_transfers.pushBackPtr(tr);
 		*transfer = static_cast<struct SwMwTransfer *>(tr);
 	} else {
@@ -763,7 +779,8 @@ int SwContentManager::createTransferOn(struct SwMwTransfer **transfer, struct Sw
 			err = tr->setup(sessionId, mode, event, work, 1, label);
 	}
 	if (err == 0) {
-		SwScopedLock guard(m_mutex);
+		SwScopedLock guard;
+		guard.lock(m_mutex);
 		m_transfers.pushBackPtr(tr);
 		*transfer = static_cast<struct SwMwTransfer *>(tr);
 	} else {
@@ -774,7 +791,8 @@ int SwContentManager::createTransferOn(struct SwMwTransfer **transfer, struct Sw
 
 bool SwContentManager::isSessionInUse(uint32_t sessionId)
 {
-	SwScopedLock guard(m_mutex);
+	SwScopedLock guard;
+	guard.lock(m_mutex);
 	for (SwListIterator it = m_transfers.begin(); it != m_transfers.end(); ++it) {
 		SwTransfer *tr = SwPtrList<SwTransfer>::deref(it);
 		if (tr != NULL && tr->sessionId() == sessionId)

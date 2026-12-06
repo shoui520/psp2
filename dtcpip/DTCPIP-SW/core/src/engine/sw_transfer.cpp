@@ -24,11 +24,6 @@ SwTransfer::SwTransfer(void *extMem, uint32_t bufferSize)
 
 SwTransfer::~SwTransfer()
 {
-	destroy();
-}
-
-void SwTransfer::destroy()
-{
 	if (m_buffer != NULL) {
 		SdiDevice *dev = NULL;
 		if (m_rxStarted && SdiDevice::getInstance(&dev) == 0 && dev != NULL) {
@@ -43,11 +38,6 @@ void SwTransfer::destroy()
 		delete m_ckcThread;
 		m_ckcThread = NULL;
 	}
-}
-
-void SwTransfer::dispose()
-{
-	delete this;
 }
 
 int SwTransfer::setup(uint32_t sessionId, int mediaFmt, struct SwMwStreamEvent *event,
