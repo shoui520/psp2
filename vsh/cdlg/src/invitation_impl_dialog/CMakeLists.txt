@@ -1,20 +1,76 @@
 enable_language(CXX)
 # SceInvitationDlgImplPlugin (vs0:sys/external/libcdlg_invitation_impl.suprx),
-# built by Sony with SNC 3.57 in C++: session invitation dialog implementation plugin.
-set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml)
+# built by Sony with SNC 3.57 in C++: Session Invitation dialog implementation plugin.
+set(MODULE_IMPORT_NAMES
+	vsh/paf/fw/3.650.011-CEX.exports.yml
+	sys/internal/usermode/src/common_gui_dialog/exports.yml
+	vsh/cdlg/src/cdlg_main/exports.yml
+)
+
 psp2_module(vs0_sys_external_libcdlg_invitation_impl KIND user COMPILER snc SOURCES
 	invitation_dialog_impl.cpp
+	si_app.cpp
+	si_event.cpp
+	si_network.cpp
+	si_page_base.cpp
+	si_page_address_list.cpp
+	si_page_online_id.cpp
+	si_page_error.cpp
+	si_page_list.cpp
+	si_page_get.cpp
+	si_page_detail.cpp
+	si_page_send.cpp
+	si_page_mgr.cpp
+	si_page_member_list.cpp
+	si_items.cpp
+	si_task.cpp
+	si_dialog_mgr.cpp
+	si_req_mgr.cpp
+	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_drawobj.cpp
+	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_shader.cpp
+	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/cg/programs.S
+	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community.c
+	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community_profile.c
+	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
+	si_module_crt.c
 	si_core.cpp
-	../friendlist2_dialog/src/popup_list_view.cpp
-	../msg_dialog/msg_dialog_util.cpp
-	../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
-	../../../../sys/sdk/target/src/libsnc/i32ops.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
-	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
+	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
+	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
+	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
+	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
 )
+
 target_include_directories(vs0_sys_external_libcdlg_invitation_impl PRIVATE
+	"${CMAKE_CURRENT_SOURCE_DIR}"
 	"${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf"
+	"${PSP2_SRC}/vsh/app/shell"
+	"${PSP2_SRC}/vsh/app/shell/src/activity_drawobj"
+	"${PSP2_SRC}/vsh/app/common/src"
+	"${PSP2_SRC}/vsh/app/common/src/np/np_community"
+	"${PSP2_SRC}/sys/internal/include"
 )
+
 target_compile_definitions(vs0_sys_external_libcdlg_invitation_impl PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(vs0_sys_external_libcdlg_invitation_impl PRIVATE -Wl,--gc-sections)
+
+# The SDK's libSceHmac and libSceSha1, which Sony built with GCC and without stack guards
+set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
+	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector")
+set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
+set_source_files_properties(${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
+
+include("${PSP2_SRC}/vsh/paf/cg/cg.cmake")
+psp2_paf_cg(vs0_sys_external_libcdlg_invitation_impl "${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/cg")
