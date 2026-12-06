@@ -473,7 +473,7 @@ typedef struct SceAppMgrDrmOpenParam {
 /* sceAppMgrLoopBackFormat's image size: in for create, out for query and shrink */
 typedef struct AppmgrLoopBackImageInfo {
 	SceUInt64 size;
-	SceUInt8 reserved[32];
+	char reserved[32];			/* must be zero */
 } AppmgrLoopBackImageInfo;
 
 _Static_assert(sizeof(AppmgrLoopBackImageInfo) == 40, "loop back image info");

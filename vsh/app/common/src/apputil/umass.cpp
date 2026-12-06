@@ -72,7 +72,6 @@ int umassInit(void)
 /* the image size and reserved bytes each kind takes */
 static inline int checkUmassFormatInfo(int type, const AppmgrLoopBackImageInfo *info)
 {
-	const SceUInt8 *reserved;
 	SceUInt64 size;
 	SceUInt32 i;
 
@@ -105,9 +104,8 @@ static inline int checkUmassFormatInfo(int type, const AppmgrLoopBackImageInfo *
 		paramError(170);
 		return 0;
 	}
-	reserved = info->reserved;
-	for (i = 0; i < sizeof(info->reserved); i++, reserved++) {
-		if (*reserved != 0) {
+	for (i = 0; i < sizeof(info->reserved); i++) {
+		if (info->reserved[i] != 0) {
 			paramError(177);
 			return 0;
 		}
