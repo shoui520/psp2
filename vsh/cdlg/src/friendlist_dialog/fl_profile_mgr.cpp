@@ -163,6 +163,7 @@ SceFriendFoFProfileManager::SceFriendFoFProfileManager()
 	: m_dataLock("SceFriendListDataMutex", 0),
 	  m_profileQueue(NULL),
 	  m_listQueue(NULL),
+	  m_managerName("SceFriendFoFProfileManager"),
 	  m_execAuto(false),
 	  m_inited(false)
 {
@@ -248,9 +249,8 @@ SceInt32 SceFriendFoFProfileManager::SetMode(const char *execMode, bool execAuto
 	m_dataLock.Lock();
 	m_execMode = execMode;
 	m_execAuto = execAuto;
-	(void)"exec_mode";
-	(void)"exec_auto";
-	(void)"SceFriendFoFProfileManager";
+	if (m_execMode.empty())
+		m_execMode = execAuto ? "exec_auto" : "exec_mode";
 	m_dataLock.Unlock();
 	return SCE_OK;
 }

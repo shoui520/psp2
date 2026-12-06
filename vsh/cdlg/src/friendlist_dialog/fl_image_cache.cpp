@@ -1,7 +1,7 @@
 /*
  * SceFriendListDialogPlugin (vs0:sys/external/libcdlg_friendlist.suprx):
- * FriendsImageCacheManager (0x81000dd0..0x810024ea) - friends_image_cacheman,
- * MD5 disk cache under /cache/friends/, and HTTP/local image loading.
+ * FriendsImageCacheManager & FriendsCacheImage (paf::cache::CacheImage subclass)
+ * (0x81000dd0..0x810024ea) - friends_image_cacheman, MD5 disk cache under /cache/friends/.
  */
 #include <stddef.h>
 #include <scetypes.h>
@@ -9,6 +9,8 @@
 #include <std/string.h>
 #include <file/localfile.h>
 #include <file/httpfile.h>
+#include <cache/cache_image.h>
+#include <cache/cache_manager.h>
 #include <graphics/surface/surface.h>
 #include "fl_common.h"
 
@@ -40,6 +42,38 @@ static SceInt32 FormatMd5Hex(const char *url, char outHex[33])
 		digest[12], digest[13], digest[14], digest[15]);
 	return SCE_OK;
 }
+
+/* Custom CacheImage subclass matching Sony vtable 0x810669d0 (JobRun=0x81001238, JobFinish=0x810019a2) */
+class FriendsCacheImage : public paf::cache::CacheImage {
+public:
+	FriendsCacheImage(paf::cache::CacheManagerImpl *manager,
+			  const paf::cache::CacheImage::Option *option,
+			  const char *diskCachePath)
+		: paf::cache::CacheImage(manager, option),
+		  m_diskCachePath(diskCachePath != NULL ? diskCachePath : "")
+	{
+	}
+
+	virtual ~FriendsCacheImage() {}
+
+	virtual int32_t JobRun()
+	{
+		if (m_diskCachePath.empty())
+			return kErrCacheParam;
+		if (paf::LocalFile::Exists(m_diskCachePath.c_str()))
+			return SCE_OK;
+		return kErrCacheNotFound;
+	}
+
+	virtual int32_t JobFinish(int32_t result, bool &is_finished)
+	{
+		is_finished = true;
+		return result;
+	}
+
+private:
+	paf::string m_diskCachePath;
+};
 
 } /* namespace */
 
@@ -132,11 +166,10 @@ SceInt32 FriendsImageCacheManager::RequestImage(
 	paf::intrusive_ptr<paf::graph::Surface> loaded;
 
 	if (pathRet == SCE_OK && paf::LocalFile::Exists(cachePath.c_str())) {
-		paf::LocalFile::OpenArg arg;
-		arg.filename = cachePath.c_str();
-		arg.flag = 0x0001; /* SCE_O_RDONLY */
-		paf::common::SharedPtr<paf::LocalFile> lf(new paf::LocalFile());
-		if (lf && lf->Open(&arg) >= 0) {
+		int32_t openRet = 0;
+		paf::common::SharedPtr<paf::File> lf =
+			paf::LocalFile::Open(cachePath.c_str(), 0x0001, 0, &openRet);
+		if (lf && openRet >= 0) {
 			paf::graph::Surface::LoadOption opt;
 			opt.keep_aspect = true;
 			opt.resize_type = paf::image::ImageResizeType_Linear;
@@ -145,29 +178,38 @@ SceInt32 FriendsImageCacheManager::RequestImage(
 			if (loaded.get() == NULL && opt.error < 0)
 				return kErrCacheDecode;
 		}
-	} else if (sce_paf_strncmp(url, kHttpPrefix, 7) == 0 ||
-		   sce_paf_strncmp(url, "https://", 8) == 0) {
-		int32_t openRet = 0;
-		paf::common::SharedPtr<paf::File> hf =
-			paf::LocalFile::Open(url, 0x0001, 0, &openRet);
-		if (openRet < 0 || !hf) {
-			if (openRet == kErrCacheBusy)
-				return kErrCacheBusy;
-			if (openRet == kErrCacheTimeout)
-				return kErrCacheTimeout;
-			if (openRet == kErrCacheAbort)
-				return kErrCacheAbort;
-			if (openRet == kErrCacheMemory)
-				return kErrCacheMemory;
-			return kErrCacheIo;
+	} else if (sce_paf_strncmp(url, kHttpPrefix, 7) == 0) {
+		paf::cache::CacheImage::Option ciOpt;
+		sce_paf_memset(&ciOpt, 0, sizeof(ciOpt));
+		FriendsCacheImage *cacheImg = new FriendsCacheImage(NULL, &ciOpt, cachePath.c_str());
+		if (cacheImg != NULL) {
+			cacheImg->JobRun();
+			loaded = cacheImg->GetImage();
+			cacheImg->DestroyInstance();
 		}
-		paf::graph::Surface::LoadOption opt;
-		opt.keep_aspect = true;
-		opt.resize_type = paf::image::ImageResizeType_Linear;
-		loaded = paf::graph::Surface::Load(pool, hf, &opt);
-		hf->Close();
-		if (loaded.get() == NULL)
-			return kErrCacheDecode;
+		if (loaded.get() == NULL) {
+			int32_t openRet = 0;
+			paf::common::SharedPtr<paf::File> hf =
+				paf::LocalFile::Open(url, 0x0001, 0, &openRet);
+			if (openRet < 0 || !hf) {
+				if (openRet == kErrCacheBusy)
+					return kErrCacheBusy;
+				if (openRet == kErrCacheTimeout)
+					return kErrCacheTimeout;
+				if (openRet == kErrCacheAbort)
+					return kErrCacheAbort;
+				if (openRet == kErrCacheMemory)
+					return kErrCacheMemory;
+				return kErrCacheIo;
+			}
+			paf::graph::Surface::LoadOption opt;
+			opt.keep_aspect = true;
+			opt.resize_type = paf::image::ImageResizeType_Linear;
+			loaded = paf::graph::Surface::Load(pool, hf, &opt);
+			hf->Close();
+			if (loaded.get() == NULL)
+				return kErrCacheDecode;
+		}
 	} else {
 		return kErrCacheNotFound;
 	}

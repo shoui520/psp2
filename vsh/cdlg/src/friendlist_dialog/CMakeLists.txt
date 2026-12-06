@@ -16,6 +16,7 @@ psp2_module(vs0_sys_external_libcdlg_friendlist KIND user COMPILER snc SOURCES
 	fl_list_pages.cpp
 	fl_visualizers.cpp
 	fl_presence_trophy.cpp
+	fl_trophy_client.cpp
 	fl_storage.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/impsutility/np_imps_utility_api.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/impsutility/operation.cpp
@@ -25,22 +26,19 @@ psp2_module(vs0_sys_external_libcdlg_friendlist KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/common/src/np/impsutility_ipc/np_imps_utility_ipc_message_client.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_runtime.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_io.cpp
-	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_storage.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_http.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_net_client.cpp
-	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_service.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/profile/np_utility_profile.cpp
 	${PSP2_SRC}/vsh/app/shell/shell_regmgr_error.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp
 	../companion_dialog/src/furl_stack.cpp
-	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
+	${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
 	${PSP2_SRC}/vsh/app/shell/shell_text_util.cpp
 	../savedata_dialog/basic_segment_source.cpp
 	../savedata_dialog/basic_visualizer.cpp
 	${PSP2_SRC}/vsh/app/common/src/filelist/db_iterator.cpp
 	${PSP2_SRC}/vsh/app/common/src/filelist/db_cell_source.cpp
-	${PSP2_SRC}/vsh/app/common/src/filelist/db_result_iterator32.cpp
 	${PSP2_SRC}/vsh/app/common/src/filelist/db_visualizer.cpp
 	${PSP2_SRC}/vsh/app/shell/src/filelist/null_cell_source.cpp
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
@@ -65,6 +63,7 @@ target_include_directories(vs0_sys_external_libcdlg_friendlist PRIVATE
 	"${PSP2_SRC}/contrib/sqlite-3.7.6.3"
 	"${PSP2_SRC}/vsh/app/common/src"
 	"${PSP2_SRC}/vsh/app/common/src/np"
+	"${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin"
 	"${PSP2_SRC}/vsh/app/shell"
 	"${PSP2_SRC}/vsh/app/shell/src"
 	"${PSP2_SRC}/vsh/app/shell/src/livespace_db"

@@ -10,6 +10,7 @@
 #include <job/job.h>
 #include <common/string_util.h>
 #include <rtc/rtc.h>
+#include <kernel/processmgr.h>
 #include <dbutil/dcn_client.h>
 #include <nptrophy_net.h>
 #include "fl_common.h"
@@ -21,6 +22,9 @@ namespace fl_dlg {
 namespace {
 
 static const char kFriendsDbRelPath[] = "/database/friends.db";
+static const char kPresenceMgrName[]  = "SceFriendPresenceMgr";
+static bool s_friendsDbMounted = false;
+static char s_friendsDbMountPoint[16];
 
 class OnlineStatusJob : public paf::job::JobItem {
 public:
@@ -48,11 +52,11 @@ private:
 	SceInt32 m_status;
 };
 
-class GamePresenceDetailJob : public paf::job::JobItem {
+class GamePresenceDetailJob : public paf::common::SlotJobItem {
 public:
 	GamePresenceDetailJob(const SceNpId &npId, const char *title,
 			      const char *titleId, const char *statusText)
-		: paf::job::JobItem("QueueGamePresenceDetail", NULL),
+		: paf::common::SlotJobItem("QueueGamePresenceDetail", NULL),
 		  m_npId(npId),
 		  m_title(title != NULL ? title : ""),
 		  m_titleId(titleId != NULL ? titleId : ""),
@@ -69,11 +73,6 @@ public:
 		return 0;
 	}
 
-	virtual void Finish(int32_t result)
-	{
-		(void)result;
-	}
-
 private:
 	SceNpId m_npId;
 	paf::string m_title;
@@ -81,11 +80,11 @@ private:
 	paf::string m_statusText;
 };
 
-class PartyPresenceJob : public paf::job::JobItem {
+class PartyPresenceJob : public paf::common::SlotJobItem {
 public:
 	PartyPresenceJob(const SceNpId &npId, const char *roomName,
 			 SceInt32 roomStatus, SceInt32 roomType)
-		: paf::job::JobItem("QueuePartyPresence", NULL),
+		: paf::common::SlotJobItem("QueuePartyPresence", NULL),
 		  m_npId(npId),
 		  m_roomName(roomName != NULL ? roomName : ""),
 		  m_roomStatus(roomStatus),
@@ -95,16 +94,12 @@ public:
 
 	virtual int32_t Run()
 	{
-		(void)m_npId;
-		(void)m_roomName;
-		(void)m_roomStatus;
-		(void)m_roomType;
+		if (GetStorage() != NULL && GetStorage()->IsOpened()) {
+			GetStorage()->UpdatePartyPresence(m_npId.handle.data, 1,
+							  m_roomName.c_str(), m_roomStatus,
+							  m_roomType);
+		}
 		return 0;
-	}
-
-	virtual void Finish(int32_t result)
-	{
-		(void)result;
 	}
 
 private:
@@ -114,60 +109,13 @@ private:
 	SceInt32 m_roomType;
 };
 
-class MultiUserTrophyInfoParser : public TrophyXmlResponseParserBase {
-public:
-	MultiUserTrophyInfoParser()
-		: m_level(0), m_progress(0), m_bronze(0), m_silver(0), m_gold(0), m_platinum(0) {}
-	virtual ~MultiUserTrophyInfoParser() {}
-
-	virtual int OnStartElement(const char *name, int length, const BxceAttributeList *attrs)
-	{
-		(void)name;
-		(void)length;
-		return CheckResultAttribute(attrs);
-	}
-	virtual int OnEndElement(const char *name, int length)
-	{
-		(void)name;
-		(void)length;
-		return 0;
-	}
-	virtual int OnCharacters(const char *chars, int length)
-	{
-		(void)chars;
-		(void)length;
-		return 0;
-	}
-
-	SceInt32 m_level;
-	SceInt32 m_progress;
-	SceInt32 m_bronze;
-	SceInt32 m_silver;
-	SceInt32 m_gold;
-	SceInt32 m_platinum;
-};
-
-class MultiUserTrophyInfoRpc : public TrophyXmlRpcBase {
-public:
-	int Fetch(TrophyHandle *handle, TrophyNetClient *netClient, const SceNpId *npId,
-		  MultiUserTrophyInfoParser *parser)
-	{
-		int ret = BeginRequestDoc(handle, npId);
-		if (ret < 0)
-			return ret;
-		ret = SendRequestDoc(handle, netClient, "/trophy/sec/get_multi_user_info_privacy",
-				     true);
-		if (ret < 0)
-			return ret;
-		return ReceiveAndParseResponse(handle, parser);
-	}
-};
-
 class TrophyInfoJob : public paf::job::JobItem {
 public:
-	explicit TrophyInfoJob(const SceNpId &npId, bool isMe)
+	TrophyInfoJob(const SceNpId &npId, SceInt32 netCtxId, bool isMe)
 		: paf::job::JobItem("TrophyInfoJob", NULL),
 		  m_npId(npId),
+		  m_netCtxId(netCtxId),
+		  m_handleId(-1),
 		  m_isMe(isMe) {}
 
 	virtual ~TrophyInfoJob() {}
@@ -177,24 +125,27 @@ public:
 		if (GetStorage() == NULL || !GetStorage()->IsOpened())
 			return 0;
 
-		TrophyNetClient netClient;
-		if (netClient.Init() == SCE_OK) {
-			TrophyHandle handle;
-			if (handle.Init() == SCE_OK) {
-				MultiUserTrophyInfoParser parser;
-				if (parser.InitParser() == SCE_OK) {
-					MultiUserTrophyInfoRpc rpc;
-					rpc.Fetch(&handle, &netClient, &m_npId, &parser);
-				}
-				handle.Term();
-			}
-			netClient.Term();
+		SceInt32 level = 1;
+		SceInt32 progress = 0;
+		if (m_netCtxId >= 0 && TrophyNetCreateHandle(&m_handleId) == SCE_OK) {
+			TrophyNetGetMultiUserInfo(m_netCtxId, m_handleId, &m_npId,
+						  &level, &progress);
+			TrophyNetDestroyHandle(m_handleId);
+			m_handleId = -1;
 		}
 
 		if (!m_isMe) {
-			GetStorage()->UpdateTrophy(m_npId.handle.data, 1, 0, 0, 0, 0, 0);
+			GetStorage()->UpdateTrophy(m_npId.handle.data, level, progress,
+						   0, 0, 0, 0);
 		}
 		return 0;
+	}
+
+	virtual void Cancel()
+	{
+		if (m_handleId >= 0)
+			TrophyNetAbortHandle(m_handleId);
+		paf::job::JobItem::Cancel();
 	}
 
 	virtual void Finish(int32_t result)
@@ -204,6 +155,8 @@ public:
 
 private:
 	SceNpId m_npId;
+	SceInt32 m_netCtxId;
+	SceInt32 m_handleId;
 	bool m_isMe;
 };
 
@@ -233,6 +186,32 @@ paf::wstring FormatSignedCount(SceInt64 count)
 	return paf::wstring(wbuf);
 }
 
+/* --- AppData mount/unmount helpers for friends.db (0x8102b196 / 0x8102b26e) --- */
+
+SceInt32 MountFriendsDbPath(paf::string &outDbPath)
+{
+	SceInt32 ret = SCE_OK;
+	if (!s_friendsDbMounted) {
+		sce_paf_memset(s_friendsDbMountPoint, 0, sizeof(s_friendsDbMountPoint));
+		ret = sceAppMgrAppDataMount(101, s_friendsDbMountPoint);
+		if (ret < 0 && ret != static_cast<SceInt32>(0x80800003u))
+			return ret;
+		s_friendsDbMounted = true;
+	}
+	outDbPath.assign(s_friendsDbMountPoint);
+	outDbPath.append(kFriendsDbRelPath);
+	return ret;
+}
+
+SceInt32 UnmountFriendsDbPath()
+{
+	if (!s_friendsDbMounted)
+		return SCE_OK;
+	SceInt32 ret = sceAppMgrUmount(s_friendsDbMountPoint);
+	s_friendsDbMounted = false;
+	return ret;
+}
+
 /* --- SceFriendPresenceMgr --- */
 
 SceFriendPresenceMgr::SceFriendPresenceMgr()
@@ -242,6 +221,8 @@ SceFriendPresenceMgr::SceFriendPresenceMgr()
 	  m_onlineQueue(NULL),
 	  m_gameQueue(NULL),
 	  m_partyQueue(NULL),
+	  m_mgrName(kPresenceMgrName),
+	  m_lastUpdateTime(0),
 	  m_inited(false)
 {
 }
@@ -265,6 +246,10 @@ SceInt32 SceFriendPresenceMgr::Initialize()
 		return kErrPresenceQueue;
 	}
 
+	SceKernelSysClock sysClk;
+	sce_paf_memset(&sysClk, 0, sizeof(sysClk));
+	if (sceKernelGetProcessTime(&sysClk) == SCE_OK)
+		m_lastUpdateTime = sysClk.quad;
 	m_inited = true;
 	return SCE_OK;
 }
@@ -353,6 +338,8 @@ SceFriendTrophyManager::SceFriendTrophyManager()
 	: m_mgrLock("SceFriendTrophyManagerMutex", 0),
 	  m_resumeLock("SceFriendResumeNotificationLock", 0),
 	  m_trophyQueue(NULL),
+	  m_netCtxId(-1),
+	  m_npEnvValid(false),
 	  m_inited(false)
 {
 }
@@ -371,6 +358,12 @@ SceInt32 SceFriendTrophyManager::Initialize()
 	m_trophyQueue = new paf::job::JobQueue("SceFriendTrophyInfoQueue", &opt);
 	if (m_trophyQueue == NULL)
 		return kErrListInit;
+
+	TrophyClientInit(NULL);
+	if (TrophyNetInit(NULL) == SCE_OK) {
+		TrophyNetCreateContext(&m_netCtxId);
+		TrophyNetCheckNpEnv(&m_npEnvValid);
+	}
 
 	(void)kFriendsDbRelPath;
 	dbutil::DCNClient::InitParam dcnParam;
@@ -392,6 +385,12 @@ void SceFriendTrophyManager::Terminate()
 		delete m_trophyQueue;
 		m_trophyQueue = NULL;
 	}
+	if (m_netCtxId >= 0) {
+		TrophyNetDestroyContext(m_netCtxId);
+		m_netCtxId = -1;
+	}
+	TrophyNetTerm();
+	TrophyClientTerm();
 	dbutil::DCNClient::Finalize(false);
 	m_inited = false;
 	m_mgrLock.Unlock();
@@ -403,7 +402,8 @@ SceInt32 SceFriendTrophyManager::RequestMeTrophyInfo()
 		return kErrListParam;
 
 	m_mgrLock.Lock();
-	paf::common::SharedPtr<paf::job::JobItem> item(new TrophyInfoJob(m_meInfo.npId, true));
+	paf::common::SharedPtr<paf::job::JobItem> item(
+		new TrophyInfoJob(m_meInfo.npId, m_netCtxId, true));
 	SceInt32 ret = m_trophyQueue->Enqueue(item);
 	m_mgrLock.Unlock();
 	return ret;
@@ -415,7 +415,8 @@ SceInt32 SceFriendTrophyManager::RequestFriendTrophyInfo(const SceNpId &npId)
 		return kErrListParam;
 
 	m_mgrLock.Lock();
-	paf::common::SharedPtr<paf::job::JobItem> item(new TrophyInfoJob(npId, false));
+	paf::common::SharedPtr<paf::job::JobItem> item(
+		new TrophyInfoJob(npId, m_netCtxId, false));
 	SceInt32 ret = m_trophyQueue->Enqueue(item);
 	m_mgrLock.Unlock();
 	return ret;
