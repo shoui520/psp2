@@ -1800,26 +1800,79 @@ int swPacketTypeStatusResponseCopy(void *self)
 	return result;
 }
 
-extern const unsigned long long g_swAkeStatusCommandMask000000;
+extern const unsigned long long g_swAkeRejectResponseMask;
 
 int swPacketTypeRejectResponseCopy(void *self)
 {
 	unsigned char result = 0;
 
-	if (((struct SwPacketTypeMaskView *)self)->value == g_swAkeStatusCommandMask000000)
+	if (((struct SwPacketTypeMaskView *)self)->value == g_swAkeRejectResponseMask)
 		result = 1;
 	else
 		result = 0;
 	return result;
 }
 
-extern const unsigned long long g_swAkeStatusResponseMask0000;
+extern const unsigned long long g_swAkeMoveTypeMask;
 
 int swPacketTypeMoveCopy(void *self)
 {
 	unsigned char result = 0;
 
-	if (((struct SwPacketTypeMaskView *)self)->value == g_swAkeStatusResponseMask0000)
+	if (((struct SwPacketTypeMaskView *)self)->value == g_swAkeMoveTypeMask)
+		result = 1;
+	else
+		result = 0;
+	return result;
+}
+
+extern const unsigned long long g_swAkeChallengeRspMask;
+extern const unsigned long long g_swAkeResponseRspMask;
+extern const unsigned long long g_swAkeExchangeKeyRspMask;
+extern const unsigned long long g_swAkeSrmRspMask;
+extern const unsigned long long g_swAkeContentKeyReqRspMask;
+extern const unsigned long long g_swAkeRttReadyRspMask;
+extern const unsigned long long g_swAkeRttSetupRspMask;
+extern const unsigned long long g_swAkeRttTestRspMask;
+extern const unsigned long long g_swAkeRttVerifyRspMask;
+extern const unsigned long long g_swAkeRttVerifyReadyRspMask;
+extern const unsigned long long g_swAkeCapabilityExchRspMask;
+extern const unsigned long long g_swAkeBgSrmRspMask;
+extern const unsigned long long g_swAkeCapabilityExchCmdMask;
+extern const unsigned long long g_swAkeHighTypeMask;
+extern const unsigned long long g_swAkeMoveInitRspMask;
+extern const unsigned long long g_swAkeMoveFinalizeRspMask;
+extern const unsigned long long g_swAkeMoveTypeMask;
+extern const unsigned long long g_swAkeMoveCancelRspMask;
+extern const unsigned long long g_swAkeMoveCancelCmdMask;
+extern const unsigned long long g_swAkeMoveStatusMask;
+extern const unsigned long long g_swAkeRejectResponseMask;
+
+int swPacketTypeIsAkeMessageCopy(void *self)
+{
+	unsigned char result = 0;
+
+	if (((struct SwPacketTypeMaskView *)self)->value == g_swAkeChallengeRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeResponseRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeExchangeKeyRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeSrmRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeContentKeyReqRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeRttReadyRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeRttSetupRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeRttTestRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeRttVerifyRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeRttVerifyReadyRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeCapabilityExchRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeBgSrmRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeRejectResponseMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeCapabilityExchCmdMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeHighTypeMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeMoveInitRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeMoveFinalizeRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeMoveTypeMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeMoveCancelRspMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeMoveCancelCmdMask
+	    || ((struct SwPacketTypeMaskView *)self)->value == g_swAkeMoveStatusMask)
 		result = 1;
 	else
 		result = 0;

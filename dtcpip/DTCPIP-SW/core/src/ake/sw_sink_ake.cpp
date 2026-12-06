@@ -785,6 +785,103 @@ int SwSinkAkeSession::handleExchangeKeyCommand(SwAkePacket *pkt)
 	return 0;
 }
 
+int SwSinkAkeSession::handleRttReadyCommand(SwAkePacket *pkt)
+{
+	if (m_protocol == NULL || m_channel == NULL || m_state == NULL ||
+	    m_procInfo == NULL || m_stateMasks[12] == NULL ||
+	    m_stateMasks[9] == NULL || m_stateMasks[10] == NULL) {
+		onAuthError(1, 1);
+		return 1;
+	}
+	m_state->setStateMask(m_stateMasks[12]);
+	int err = sendAckResponse(pkt, 0x0F);
+	if (err == 0) {
+		m_state->setStateMask(m_stateMasks[9]);
+		err = sendChallengeCommand();
+		if (err != 0)
+			err = 1516;
+	}
+	if (err != 0) {
+		onAuthError(err, 1);
+		return err;
+	}
+	m_state->setStateMask(m_stateMasks[10]);
+	return 0;
+}
+
+int SwSinkAkeSession::handleRttSetupCommand(SwAkePacket *pkt)
+{
+	if (m_protocol == NULL || m_channel == NULL || m_state == NULL ||
+	    m_procInfo == NULL || m_sinkMasks[3] == NULL ||
+	    m_sinkMasks[4] == NULL) {
+		onAuthError(1, 1);
+		return 1;
+	}
+	m_state->setStateMask(m_sinkMasks[3]);
+	if (pkt == NULL || pkt->payload() == NULL || pkt->payloadSize() < 2) {
+		onAuthError(1, 1);
+		return 1;
+	}
+	uint16_t value = (uint16_t)(((uint16_t)pkt->payload()[0] << 8) |
+				    pkt->payload()[1]);
+	int err = 0;
+	if ((uint16_t)(m_rttN + 1) != value)
+		err = 1504;
+	if (err == 0)
+		err = computeRttMacPair(m_rttMacA, 0);
+	if (err == 0)
+		err = sendAckResponse(pkt, 0x0F);
+	if (err != 0) {
+		onAuthError(err, 1);
+		return err;
+	}
+	m_state->setStateMask(m_sinkMasks[4]);
+	return 0;
+}
+
+int SwSinkAkeSession::handleRttTestCommand(SwAkePacket *pkt)
+{
+	if (m_protocol == NULL || m_channel == NULL || m_state == NULL ||
+	    m_sinkMasks[5] == NULL || m_sinkMasks[6] == NULL) {
+		onAuthError(1, 1);
+		return 1;
+	}
+	m_state->setStateMask(m_sinkMasks[5]);
+	int err = sendAckResponse(pkt, 0x0F);
+	if (err == 0 && pkt != NULL && pkt->payload() != NULL &&
+	    pkt->payloadSize() >= 10)
+		memcpy(m_rttMacB, pkt->payload(), 10);
+	if (err != 0) {
+		onAuthError(err, 1);
+		return err;
+	}
+	m_state->setStateMask(m_sinkMasks[6]);
+	return 0;
+}
+
+int SwSinkAkeSession::handleRttVerifyCommand(SwAkePacket *pkt)
+{
+	if (m_protocol == NULL || m_channel == NULL || m_state == NULL ||
+	    m_sinkMasks[7] == NULL || m_sinkMasks[8] == NULL ||
+	    m_sinkMasks[11] == NULL) {
+		onAuthError(1, 1);
+		return 1;
+	}
+	m_state->setStateMask(m_sinkMasks[7]);
+	if (memcmp(m_rttMacB, m_rttMacA, 10) != 0) {
+		sendAckResponse(pkt, 0x07);
+		onAuthError(1505, 1);
+		return 1505;
+	}
+	int err = sendAckResponse(pkt, 0x0F);
+	if (err != 0) {
+		onAuthError(err, 1);
+		return err;
+	}
+	m_state->setStateMask(m_isMove ? m_sinkMasks[11] : m_sinkMasks[8]);
+	return 0;
+}
+
 int SwSinkAkeSession::handleRttCommand(SwAkePacket *pkt)
 {
 	int err = sendAckResponse(pkt, 0x0F);
@@ -952,9 +1049,13 @@ int SwSinkAkeSession::handleReceivedPacket(SwAkePacket *pkt)
 	case SW_AKE_SUBFN_SRM:
 		return pkt->isResponse() ? handleSrmResponse(pkt) : handleSrmCommand(pkt);
 	case SW_AKE_SUBFN_RTT_READY:
+		return handleRttReadyCommand(pkt);
 	case SW_AKE_SUBFN_RTT_SETUP:
+		return handleRttSetupCommand(pkt);
 	case SW_AKE_SUBFN_RTT_TEST:
+		return handleRttTestCommand(pkt);
 	case SW_AKE_SUBFN_RTT_VERIFY:
+		return handleRttVerifyCommand(pkt);
 	case SW_AKE_SUBFN_RTT_VERIFY_READY:
 		return handleRttCommand(pkt);
 	case SW_AKE_SUBFN_MV_INIT:

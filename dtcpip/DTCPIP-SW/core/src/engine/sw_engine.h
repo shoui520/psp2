@@ -133,7 +133,7 @@ public:
 	virtual ~SwAkeStateTracker();
 
 	void transition(SwAkePhase nextPhase, uint64_t allowedMask = 0);
-	void setStateMask(SwAkeStateMask *mask) { m_stateMask = mask; }
+	__attribute__((always_inline)) void setStateMask(SwAkeStateMask *mask) { m_stateMask = mask; }
 	SwAkePhase phase() const { return m_phase; }
 	SwAkeStateMask *stateMask() const { return m_stateMask; }
 	const SwAkeStateMask &allowedMask() const { return m_mask; }
@@ -366,6 +366,10 @@ private:
 	int handleResponseCommand(SwAkePacket *pkt);
 	int handleResponseResponse(SwAkePacket *pkt);
 	int handleExchangeKeyCommand(SwAkePacket *pkt);
+	int handleRttReadyCommand(SwAkePacket *pkt);
+	int handleRttSetupCommand(SwAkePacket *pkt);
+	int handleRttTestCommand(SwAkePacket *pkt);
+	int handleRttVerifyCommand(SwAkePacket *pkt);
 	int handleRttCommand(SwAkePacket *pkt);
 	int handleMoveInitResponse(SwAkePacket *pkt);
 	int handleMoveFinalizeResponse(SwAkePacket *pkt);

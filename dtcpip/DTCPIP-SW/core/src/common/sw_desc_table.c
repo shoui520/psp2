@@ -186,5 +186,25 @@ uint32_t swDescriptorTableInit(void)
 
 const unsigned long long g_swAkeStatusCommandMask = 0x40ULL;
 const unsigned long long g_swAkeStatusResponseMask = 0x1000000ULL;
-const unsigned long long g_swAkeStatusCommandMask000000 = 0x40000000ULL;
-const unsigned long long g_swAkeStatusResponseMask0000 = 0x10000000000ULL;
+const unsigned long long g_swAkeRejectResponseMask = 0x40000000ULL;
+const unsigned long long g_swAkeMoveTypeMask = 0x10000000000ULL;
+
+const unsigned long long g_swAkeChallengeRspMask = 0x10000ULL;
+const unsigned long long g_swAkeResponseRspMask = 0x20000ULL;
+const unsigned long long g_swAkeExchangeKeyRspMask = 0x40000ULL;
+const unsigned long long g_swAkeSrmRspMask = 0x80000ULL;
+const unsigned long long g_swAkeContentKeyReqRspMask = 0x100000ULL;
+const unsigned long long g_swAkeRttReadyRspMask = 0x200000ULL;
+const unsigned long long g_swAkeRttSetupRspMask = 0x400000ULL;
+const unsigned long long g_swAkeRttTestRspMask = 0x2000000ULL;
+const unsigned long long g_swAkeRttVerifyRspMask = 0x4000000ULL;
+const unsigned long long g_swAkeRttVerifyReadyRspMask = 0x8000000ULL;
+const unsigned long long g_swAkeCapabilityExchRspMask = 0x10000000ULL;
+const unsigned long long g_swAkeBgSrmRspMask = 0x20000000ULL;
+const unsigned long long g_swAkeCapabilityExchCmdMask = 0x8000ULL;
+const unsigned long long g_swAkeHighTypeMask = 0x80000000ULL;
+const unsigned long long g_swAkeMoveInitRspMask = 0x4000000000ULL;
+const unsigned long long g_swAkeMoveFinalizeRspMask = 0x8000000000ULL;
+const unsigned long long g_swAkeMoveCancelRspMask = 0x20000000000ULL;
+const unsigned long long g_swAkeMoveCancelCmdMask = 0x40000000000ULL;
+const unsigned long long g_swAkeMoveStatusMask = 0x80000000000ULL;
