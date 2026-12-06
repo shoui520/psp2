@@ -826,12 +826,8 @@ public:
 
 	virtual int32_t Run()
 	{
-		paf::string mountPoint;
-		if (GetFriendsDbMountPoint(mountPoint) >= 0) {
-			return GetFriendsImageCache()->Initialize(
-				ProfileGetSurfacePool(), mountPoint.c_str());
-		}
-		return GetFriendsImageCache()->Initialize(ProfileGetSurfacePool(), NULL);
+		return FriendsImageCacheManager::Initialize(
+			NULL, NULL, NULL, ProfileGetSurfacePool());
 	}
 };
 
@@ -846,7 +842,7 @@ public:
 
 	virtual int32_t Run()
 	{
-		return GetFriendsImageCache()->Terminate();
+		return FriendsImageCacheManager::Terminate();
 	}
 };
 

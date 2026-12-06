@@ -580,7 +580,11 @@ static paf::intrusive_ptr<paf::graph::Surface> ProfileWebApiAllocSurface(
 	if (surf.get() != NULL && surf->GetMemory() != NULL)
 		return surf;
 
-	GetFriendsImageCache()->ClearMemoryCache();
+	paf::cache::CacheManager *cacheMgr = FriendsImageCacheManager::GetCacheManager();
+	if (cacheMgr != NULL) {
+		paf::string emptyPath;
+		cacheMgr->ClearCache(emptyPath);
+	}
 	paf::intrusive_ptr<paf::graph::Surface> retry(
 		new paf::graph::Surface(pool, ext.w, ext.h, mode, order,
 					static_cast<int32_t>(arr.y), numLevel, false));

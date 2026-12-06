@@ -19,6 +19,7 @@
 #include <std/map>
 #include <std/string>
 #include <std/vector>
+#include <cache/cache_manager.h>
 #include <common/char_encoding.h>
 #include <common/job_slots.h>
 #include <common/main_thread_call_list.h>
@@ -98,14 +99,14 @@ int SceNpCommonPs4_EB1B7375(void *parserCtx, const void *schema, void *callback,
 int SceNpCommonPs4_F5EE219F(void *parserCtx, const void *data, SceSize size);
 int sceHttpUriEscape(char *out, SceSize *require, SceSize prepare, const char *in);
 
-int SceNearProfile_4172E56B(void);
+int SceNearProfile_4172E56B(void *self);
 void *SceNearProfile_D595DAE0(void *self);
 void *SceNearProfile_58780C39(void *self);
 int SceNearProfile_BE9CBDC3(void *self, void *outInfo);
-int SceNearProfile_198A0293(void *self, const SceNpId *npId, void *outProfile);
+int SceNearProfile_198A0293(void *self, const SceNpId *npId, bool *outIsSelf);
 int SceNearProfile_5528D78C(void *self, const SceNpId *npId, void *outGames);
-int SceNearProfile_6CAE5051(void *self, const SceNpId *npId, void *outMatching);
-int SceNearProfile_773510AF(void *self, const SceNpId *npId, void *outStats);
+int SceNearProfile_6CAE5051(void *self, const SceNpId *npId, void *outOtherProfile);
+int SceNearProfile_773510AF(void *self, void *outSelfProfile, int reserved);
 
 int SceShellUtil_BB54D049(int type, int flags, int reserved);
 int sceRegMgrGetKeyInt(const char *category, const char *name, int *outVal);
@@ -627,19 +628,23 @@ public:
 };
 typedef char SubPluginHostSize[sizeof(SubPluginHost) == 132 ? 1 : -1];
 
+int32_t SubPluginIsSupported();
+int32_t SubPluginOnVisibleChanged(bool visible);
+int32_t SubPluginSetBackground(const paf::math::v4 *color, const char *panelUrl);
+int32_t SubPluginSetBackButtonCallback(int32_t type, paf::ui::HandlerCB fn, void *arg);
+int32_t SubPluginDeleteBackButtonCallback(int32_t type, paf::ui::HandlerCB fn, void *arg);
+paf::ui::Widget *SubPluginGetBackButton();
+int32_t SubPluginNotifyBack();
+int32_t SubPluginNotifyClose();
+bool SubPluginCanPushTarget();
+int32_t SubPluginNotifySelectProfile(const SubPluginHostArg *arg);
+SceInt32 SubPluginLoadSysmodule(SceUInt32 id);
+SceInt32 SubPluginUnloadSysmodule(SceUInt32 id);
+
 /* ---------------- Sub-plugin interfaces (retained for M3 contacts_near / contacts_pa) ---------------- */
 
-struct ContactsNearLaunchArg {
-	SceInt32 status;
-	SceNpId npId;
-	char pluginName[24];
-	char viewName[16];
-	char dataTag[32];
-	SceSize dataTagLen;
-};
-
 struct ContactsNearInterface {
-	int (*openView)(const ContactsNearLaunchArg *arg);
+	int (*openView)(const SubPluginHostArg *arg);
 	int (*closeView)(const char *viewName, int flags);
 };
 
@@ -1359,36 +1364,36 @@ void ContactsPaStart(paf::Plugin *plugin);
 void ContactsPaStop(paf::Plugin *plugin);
 void ContactsPaExit(paf::Plugin *plugin);
 
-void LoadContactsNearPlugin(const SceNpId *targetNpId, void (*onFinished)(SceInt32, void *),
-			    void *userArg);
-void AbortContactsNearPlugin();
 void ContactsNearSetParam(paf::Plugin::InitParam2 *param);
 void ContactsNearInit(paf::Plugin *plugin);
 void ContactsNearStart(paf::Plugin *plugin);
 void ContactsNearStop(paf::Plugin *plugin);
 void ContactsNearExit(paf::Plugin *plugin);
 
+/* 20B: FriendsImageCacheManager (0x8102b128..0x8102b3e8) */
 class FriendsImageCacheManager {
 public:
-	FriendsImageCacheManager();
+	FriendsImageCacheManager(paf::memory::HeapAllocator *instantHeap,
+				 paf::memory::HeapAllocator *longlifeHeap,
+				 paf::memory::HeapAllocator *instanceHeap,
+				 paf::graph::SurfacePool *pool);
 	~FriendsImageCacheManager();
 
-	SceInt32 Initialize(paf::graph::SurfacePool *pool, const char *cacheRoot);
-	SceInt32 Terminate();
-	SceInt32 BuildCachePath(const char *url, paf::string &outPath);
-	void ClearMemoryCache();
-	void *GetCacheManager() const { return m_cacheManager; }
-	paf::graph::SurfacePool *GetSurfacePool() const { return m_pool; }
+	static SceInt32 Initialize(paf::memory::HeapAllocator *instantHeap,
+				   paf::memory::HeapAllocator *longlifeHeap,
+				   paf::memory::HeapAllocator *instanceHeap,
+				   paf::graph::SurfacePool *pool);
+	static SceInt32 Terminate();
+	static paf::cache::CacheManager *GetCacheManager();
+	static void OnJobFinish(int32_t result, const paf::string &path, void *userdata);
 
-private:
-	paf::thread::RMutex m_lock;
-	paf::graph::SurfacePool *m_pool;
-	paf::string m_cacheDir;
-	void *m_cacheManager;
-	bool m_initialized;
+	paf::cache::CacheManager *m_cacheManager;
+	paf::memory::HeapAllocator *m_instantHeap;
+	paf::memory::HeapAllocator *m_longlifeHeap;
+	paf::memory::HeapAllocator *m_instanceHeap;
+	paf::graph::SurfacePool *m_surfacePool;
 };
-
-FriendsImageCacheManager *GetFriendsImageCache();
+typedef char FriendsImageCacheManagerSize[sizeof(FriendsImageCacheManager) == 20 ? 1 : -1];
 
 } /* namespace npp2 */
 
