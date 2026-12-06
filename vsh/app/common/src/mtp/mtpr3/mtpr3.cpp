@@ -234,6 +234,17 @@ struct Mtpr3AccountSaxParser {
 	Mtpr3AccountSaxParser(bool skipWhitespace, bool resolveEntity,
 			      Mtpr3HostAccountXmlInfo *outAccount, int *outError);
 
+	int parse(const char *xml, int size, bool isFinal)
+	{
+		if (parser == NULL) {
+			sce_paf_printf_dummy();
+			for (;;)
+				;
+		}
+		int ret = parser->parse(xml, size, isFinal);
+		return (ret < 0) ? ret : 0;
+	}
+
 	~Mtpr3AccountSaxParser()
 	{
 		if (handler != NULL) {
@@ -392,13 +403,7 @@ static void parseNpAccountInfo(const char *xml, int xmlSize, Mtpr3NpAccountResul
 	if (*err != 0)
 		return;
 
-	if (saxParser.parser == NULL) {
-		sce_paf_printf_dummy();
-		for (;;)
-			;
-	}
-	int parseRet = saxParser.parser->parse(xml, xmlSize, true);
-	*err = (parseRet < 0) ? parseRet : 0;
+	*err = saxParser.parse(xml, xmlSize, true);
 	if (*err != 0)
 		return;
 
@@ -621,16 +626,9 @@ int SceMtpr3_E3C57CF1(Mtpr3HostAccountXmlInfo *outAccount)
 							isFinal = true;
 						}
 
-						if (saxParser.parser == NULL) {
-							sce_paf_printf_dummy();
-							for (;;)
-								;
-						}
-
-						int parseRet = saxParser.parser->parse(
-							xmlChunk, static_cast<int>(received),
-							isFinal);
-						err = (parseRet < 0) ? parseRet : 0;
+						err = saxParser.parse(xmlChunk,
+								      static_cast<int>(received),
+								      isFinal);
 						if (err != 0)
 							break;
 
