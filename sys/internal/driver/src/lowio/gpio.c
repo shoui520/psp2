@@ -170,8 +170,7 @@ static int GpioEnableSubIntr(int intrCode, unsigned port)
 	return 0;
 }
 
-static inline __attribute__((always_inline)) int GpioDisableSubIntr(
-	int intrCode, unsigned port)
+static int GpioDisableSubIntr(int intrCode, unsigned port)
 {
 	volatile SceGpioRegisters *regs;
 	GpioContext *ctx;
@@ -197,43 +196,29 @@ static inline __attribute__((always_inline)) int GpioDisableSubIntr(
 static int GpioIntrHandler(int intrCode, void *arg)
 {
 	GpioContext *ctx = arg;
+	GpioContext *bankCtx;
 	volatile uint32_t *status = ctx->base->interruptStatus;
-	unsigned start, port;
+	unsigned start, port, gate;
 	uint32_t pending;
-	int state, gate;
+	int state;
 
 	state = sceKernelCpuSuspendIntr();
-	if (intrCode > 0xf7) {
-		if (intrCode <= 0xfc) {
-			gate = intrCode - 0xf8;
-		} else {
-			if (intrCode > 0xfe) {
-				sceKernelCpuResumeIntr(state);
-				return -1;
-			}
-			gate = intrCode - 0xfd;
-		}
-	} else {
-		if ((unsigned)(intrCode - 0x31) > 2) {
+	if (GpioIntrContext(intrCode, &bankCtx, &gate) == 0) {
+		pending = status[gate] & ctx->intrEnable[gate] & ~ctx->excludedPorts;
+		if (pending) {
+			start = ctx->nextPort;
+			ctx->nextPort = (start + 1) & 31;
+			port = (start + 31 - __builtin_clz((pending >> start) |
+				(pending << (32 - start)))) & 31;
+			status[gate] = 1U << port;
+			(void)status[gate];
+			LowioDsb();
 			sceKernelCpuResumeIntr(state);
+			if (sceKernelCallSubIntrHandler(intrCode, port,
+				(void *)(uintptr_t)port) == -2)
+				GpioDisableSubIntr(intrCode, port);
 			return -1;
 		}
-		gate = intrCode - 0x2f;
-	}
-	pending = status[gate] & ctx->intrEnable[gate] & ~ctx->excludedPorts;
-	if (pending) {
-		start = ctx->nextPort;
-		ctx->nextPort = (start + 1) & 31;
-		port = (start + 31 - __builtin_clz((pending >> start) |
-			(pending << (32 - start)))) & 31;
-		status[gate] = 1U << port;
-		(void)status[gate];
-		LowioDsb();
-		sceKernelCpuResumeIntr(state);
-		if (sceKernelCallSubIntrHandler(intrCode, port,
-			(void *)(uintptr_t)port) == -2)
-			GpioDisableSubIntr(intrCode, port);
-		return -1;
 	}
 	sceKernelCpuResumeIntr(state);
 	return -1;
