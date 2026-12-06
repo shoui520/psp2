@@ -905,8 +905,23 @@ void ActivityNetPrivacyFetcher::Cancel()
 	SceNpActivityNet_35B49CA4(s_activityNetCtx);
 }
 
+/* 0x81056126: SceFriendLib elapsed network tick to paf::rtc::DateTime */
+SceInt32 FriendLibCalcElapsedDateTime(paf::rtc::DateTime *outDt, const uint64_t *startTick)
+{
+	SceRtcTick now;
+	SceInt32 ret = sceRtcGetCurrentRetainedNetworkTick(&now);
+	if (ret < 0)
+		sceRtcGetCurrentTick(&now);
+	paf::rtc::Tick elapsed = 0;
+	uint64_t start = *startTick;
+	if (now.tick > start)
+		elapsed = now.tick - start;
+	paf::rtc::ConvertTickToDateTime(&elapsed, outDt, NULL);
+	return ret;
+}
+
 /* 0x81058796: SceFriendLib time formatter L"%d:%02d:%02d" */
-void FriendLibSetTimeText(paf::ui::Widget *widget, const SceDateTime *dt)
+void FriendLibSetTimeText(paf::ui::Widget *widget, const paf::rtc::DateTime *dt)
 {
 	if (widget == NULL || dt == NULL)
 		return;
@@ -917,6 +932,22 @@ void FriendLibSetTimeText(paf::ui::Widget *widget, const SceDateTime *dt)
 			 static_cast<int>(dt->hour),
 			 static_cast<int>(dt->minute),
 			 static_cast<int>(dt->second));
+	paf::wstring text(buf);
+	widget->SetString(text);
+	delete[] buf;
+}
+
+/* 0x81058830: SceFriendLib fraction formatter L"%d / %d" */
+void FriendLibSetFractionText(paf::ui::Widget *widget, int32_t maxVal, int32_t curVal,
+			      int32_t maxDigits)
+{
+	if (widget == NULL)
+		return;
+	int32_t bufLen = maxDigits * 2 + 4;
+	wchar_t *buf = new wchar_t[bufLen];
+	if (buf == NULL)
+		return;
+	sce_paf_swprintf(buf, bufLen, L"%d / %d", curVal, maxVal);
 	paf::wstring text(buf);
 	widget->SetString(text);
 	delete[] buf;

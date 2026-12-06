@@ -30,6 +30,7 @@
 #include <job/job.h>
 #include <memory/heap_allocator.h>
 #include <plugin.h>
+#include <rtc/rtc.h>
 #include <system/system.h>
 #include <thread/thread.h>
 #include <versatileparam/idparam.h>
@@ -113,6 +114,7 @@ int sceAppMgrLaunchAppByUri(int flags, const char *uri);
 int sceAppMgrUmount(const char *mountPoint);
 
 int sceMd5Digest(const void *plain, SceSize len, SceUInt8 digest[16]);
+int sceRtcGetCurrentRetainedNetworkTick(SceRtcTick *tick);
 
 } /* extern "C" */
 
@@ -977,8 +979,8 @@ const wchar_t *GetProfileString(SceUInt32 hash);
 paf::intrusive_ptr<paf::graph::Surface> GetProfileTexture(SceUInt32 hash);
 paf::ui::Widget *OpenProfilePage(const paf::IDParam &pageId, SceInt32 priorityOffset);
 void CloseProfilePage(const paf::IDParam &pageId);
-void OpenProfileTemplate(paf::ui::Widget *parent, const paf::IDParam &id,
-			 const paf::Plugin::TemplateOpenParam &param);
+SceInt32 OpenProfileTemplate(paf::ui::Widget *parent, const paf::IDParam &id,
+			     const paf::Plugin::TemplateOpenParam &param);
 paf::ui::Widget *CreateProfileWidget(paf::ui::Widget *parent, const char *type,
 				     const paf::IDParam &id, const paf::IDParam &style);
 
@@ -1029,8 +1031,177 @@ void ProfileActivityEnvTerm();
 void *ActivityAlloc(SceSize size);
 void ActivityFree(void *ptr);
 
-/* SceFriendLib time text helper (0x81058796) */
-void FriendLibSetTimeText(paf::ui::Widget *widget, const SceDateTime *dt);
+/* SceFriendLib time/duration/fraction text helpers (0x81056126, 0x81058796, 0x81058830) */
+SceInt32 FriendLibCalcElapsedDateTime(paf::rtc::DateTime *outDt, const uint64_t *startTick);
+void FriendLibSetTimeText(paf::ui::Widget *widget, const paf::rtc::DateTime *dt);
+void FriendLibSetFractionText(paf::ui::Widget *widget, int32_t maxVal, int32_t curVal,
+			      int32_t maxDigits);
+
+/* ---------------- ListView ItemFactories & Row Binders (npp2_list_factories.cpp) ---------------- */
+
+template <typename A1, typename A2, typename A3>
+class Callback3 {
+public:
+	virtual ~Callback3() {}
+	virtual void Invoke(A1 first, A2 second, A3 third) = 0;
+};
+
+template <typename R, typename A1, typename A2>
+class FuncCallback2 {
+public:
+	virtual ~FuncCallback2() {}
+	virtual R Invoke(A1 first, A2 second) = 0;
+};
+
+template <typename Obj, typename A1, typename A2, typename A3, typename Arg = void *>
+class MemberCallback3 : public Callback3<A1, A2, A3> {
+public:
+	typedef void (Obj::*Method)(A1, A2, A3, Arg);
+
+	MemberCallback3(Obj *obj, Method method, Arg arg = (Arg)0)
+		: m_obj(obj), m_method(method), m_arg(arg)
+	{
+	}
+
+	virtual ~MemberCallback3() {}
+
+	virtual void Invoke(A1 first, A2 second, A3 third)
+	{
+		if (m_obj != NULL && m_method != NULL)
+			(m_obj->*m_method)(first, second, third, m_arg);
+	}
+
+	Obj *m_obj;
+	Method m_method;
+	Arg m_arg;
+};
+
+template <typename Obj, typename R, typename A1, typename A2, typename Arg = void *>
+class MemberFuncCallback2 : public FuncCallback2<R, A1, A2> {
+public:
+	typedef R (Obj::*Method)(A1, A2, Arg);
+
+	MemberFuncCallback2(Obj *obj, Method method, Arg arg = (Arg)0)
+		: m_obj(obj), m_method(method), m_arg(arg)
+	{
+	}
+
+	virtual ~MemberFuncCallback2() {}
+
+	virtual R Invoke(A1 first, A2 second)
+	{
+		if (m_obj != NULL && m_method != NULL)
+			return (m_obj->*m_method)(first, second, m_arg);
+		return (R)0;
+	}
+
+	Obj *m_obj;
+	Method m_method;
+	Arg m_arg;
+};
+
+/* 36B: ListItem recycling factory for FriendList / History / MyHistory (0x81015c64..0x81016004) */
+class ProfileListItemFactory : public paf::ui::listview::ItemFactory {
+public:
+	ProfileListItemFactory(FuncCallback1<paf::ui::ListItem *, paf::ui::Widget *> *createCb,
+			       Callback2<paf::ui::Widget *, int32_t> *bindCb,
+			       Callback2<paf::ui::Widget *, int32_t> *disposeCb,
+			       Callback1<int32_t> *selectCb);
+	virtual ~ProfileListItemFactory();
+
+	void Stop();
+
+	virtual paf::ui::ListItem *Create(CreateParam &param);
+	virtual void Dispose(DisposeParam &param);
+
+	void OnItemDecide(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+
+	FuncCallback1<paf::ui::ListItem *, paf::ui::Widget *> *m_createCb;
+	Callback2<paf::ui::Widget *, int32_t> *m_bindCb;
+	Callback2<paf::ui::Widget *, int32_t> *m_disposeCb;
+	Callback1<int32_t> *m_selectCb;
+	paf::list<paf::ui::ListItem *> m_recycled;
+	bool m_stopped;
+};
+typedef char ProfileListItemFactorySize[sizeof(ProfileListItemFactory) == 36 ? 1 : -1];
+
+/* 36B: 4-segment session detail & member ListItem factory (0x8101641c..0x81016aca) */
+class SessionListItemFactory : public paf::ui::listview::ItemFactory {
+public:
+	SessionListItemFactory(
+		FuncCallback2<paf::ui::ListItem *, paf::ui::Widget *, int32_t> *createCb,
+		Callback3<paf::ui::Widget *, int32_t, int32_t> *bindCb,
+		Callback3<paf::ui::Widget *, int32_t, int32_t> *disposeCb,
+		Callback1<int32_t> *selectCb);
+	virtual ~SessionListItemFactory();
+
+	void InsertAllCells(paf::ui::ListView *listView, const ProfileSessionBase *session);
+	void ClearAllCells(paf::ui::ListView *listView);
+	void Stop();
+
+	virtual paf::ui::ListItem *Create(CreateParam &param);
+	virtual void Dispose(DisposeParam &param);
+
+	void OnMemberDecide(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+
+private:
+	paf::ui::ListItem *CreateMemberCell(paf::ui::Widget *parent, int32_t segment, int32_t cell);
+	paf::ui::ListItem *CreateFixedCell(paf::ui::Widget *parent, int32_t segment, int32_t cell);
+	void DisposeMemberCell(paf::ui::ListItem *item, int32_t segment, int32_t cell);
+
+public:
+	FuncCallback2<paf::ui::ListItem *, paf::ui::Widget *, int32_t> *m_createCb;
+	Callback3<paf::ui::Widget *, int32_t, int32_t> *m_bindCb;
+	Callback3<paf::ui::Widget *, int32_t, int32_t> *m_disposeCb;
+	Callback1<int32_t> *m_selectCb;
+	paf::list<paf::ui::ListItem *> m_recycled;
+	bool m_stopped;
+};
+typedef char SessionListItemFactorySize[sizeof(SessionListItemFactory) == 36 ? 1 : -1];
+
+/* Shared platform icon helpers (0x81016004, 0x810161c0) */
+paf::ui::Widget *CreatePlatformIconPlane(paf::ui::Widget *parent, int32_t platform);
+void SetPlatformIconWidget(paf::ui::Widget *widget, int32_t platform);
+
+/* FriendList, History & MyHistory list item creators/binders/disposers (0x81013406..0x81015c64) */
+paf::ui::ListItem *CreateFriendListItem(paf::ui::Widget *parent);
+void BindFriendListItem(paf::ui::Widget *widget, const FriendUserProfile &profile);
+void DisposeFriendListItem(paf::ui::Widget *widget, const FriendUserProfile &profile);
+
+paf::ui::ListItem *CreateHistoryItem(paf::ui::Widget *parent);
+void BindHistoryItem(paf::ui::Widget *widget, const MyHistoryListItem &item);
+void DisposeHistoryItem(paf::ui::Widget *widget, const MyHistoryListItem &item);
+
+paf::ui::ListItem *CreateMyHistoryItem(paf::ui::Widget *parent);
+void BindMyHistoryItem(paf::ui::Widget *widget, const HistoryListItem &item);
+void DisposeMyHistoryItem(paf::ui::Widget *widget, const HistoryListItem &item);
+
+/* Session1, Session2 & Member list item creators/binders/disposers (0x81016aca..0x81018b58) */
+void BindSession1Top(paf::ui::Widget *parent, const ProfileSessionBase &session);
+void DisposeSession1Top(paf::ui::Widget *parent);
+paf::ui::ListItem *CreateSession1DetailCell(paf::ui::Widget *parent);
+void BindSession1Detail(paf::ui::Widget *widget, const ProfileSessionBase &session);
+void DisposeSession1Detail(paf::ui::Widget *widget);
+
+void BindSession2Top(paf::ui::Widget *parent, const ProfileSessionInfo &session);
+void DisposeSession2Top(paf::ui::Widget *parent, const ProfileSessionInfo &session);
+paf::ui::ListItem *CreateSession2DetailCell(paf::ui::Widget *parent,
+					    const ProfileSessionInfo &session);
+void BindSession2Detail(paf::ui::Widget *widget, const ProfileSessionInfo &session);
+void DisposeSession2Detail(paf::ui::Widget *widget);
+
+paf::ui::ListItem *CreateSessionJoinCell(paf::ui::Widget *parent);
+void BindSessionJoinBtn(paf::ui::Widget *widget, paf::ui::EventListener *listener);
+void DisposeSessionJoinBtn(paf::ui::Widget *widget);
+
+paf::ui::ListItem *CreateSessionHeaderCell(paf::ui::Widget *parent);
+void BindSessionHeaderText(paf::ui::Widget *widget, SceUInt32 textId);
+void DisposeSessionHeader(paf::ui::Widget *widget);
+
+paf::ui::ListItem *CreateSessionMemberItem(paf::ui::Widget *parent);
+void BindSessionMemberFull(paf::ui::Widget *widget, const SessionMemberListItem &member);
+void BindSessionMemberBasic(paf::ui::Widget *widget, const ProfileSessionMemberBasic &member);
+void DisposeSessionMember(paf::ui::Widget *widget, const SessionMemberListItem &member);
 
 /* ---------------- Friends.db, WebAPI, FLBL & JGA (npp2_data_webapi.cpp) ---------------- */
 

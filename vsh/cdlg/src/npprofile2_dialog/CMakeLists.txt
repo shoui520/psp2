@@ -21,6 +21,7 @@ psp2_module(vs0_sys_external_libcdlg_npprofile2 KIND user COMPILER snc SOURCES
 	npprofile2_dialog_plugin.cpp
 	npp2_data_webapi.cpp
 	npp2_profile_ui.cpp
+	npp2_list_factories.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/npbasic/exports.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/npbasic/error.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/npbasic/ipmi_client.cpp
