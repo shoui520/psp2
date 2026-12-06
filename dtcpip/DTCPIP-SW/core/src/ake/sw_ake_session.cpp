@@ -16,6 +16,31 @@ SwAkeStateMaskThunk::SwAkeStateMaskThunk(uint64_t value) : mask(value)
 {
 }
 
+/* destructor thunks */
+struct SwAkeProcedureInfoDtorThunk {
+	SwAkeProcedureInfo info;
+	~SwAkeProcedureInfoDtorThunk();
+};
+SwAkeProcedureInfoDtorThunk::~SwAkeProcedureInfoDtorThunk() {}
+
+struct SwAkeStateMaskDtorThunk {
+	SwAkeStateMask mask;
+	~SwAkeStateMaskDtorThunk();
+};
+SwAkeStateMaskDtorThunk::~SwAkeStateMaskDtorThunk() {}
+
+struct SwPtrListSessionDtorThunk {
+	SwPtrList<SwAkeSessionEntry> list;
+	~SwPtrListSessionDtorThunk();
+};
+SwPtrListSessionDtorThunk::~SwPtrListSessionDtorThunk() {}
+
+struct SwPtrListSinkThreadDtorThunk {
+	SwPtrList<SwSinkAuthThread> list;
+	~SwPtrListSinkThreadDtorThunk();
+};
+SwPtrListSinkThreadDtorThunk::~SwPtrListSinkThreadDtorThunk() {}
+
 /* base-object construction thunks */
 struct SwAkeProcedureInfoThunk {
 	SwAkeProcedureInfo info;

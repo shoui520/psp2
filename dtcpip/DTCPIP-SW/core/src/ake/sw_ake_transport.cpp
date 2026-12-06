@@ -35,6 +35,25 @@ extern "C" int swTimerExpiredAt8CCopy(void *self)
 
 extern "C" int SwMwUriIsSet(const void *uri);
 
+/* destructor thunks */
+struct SwTimerDtorThunk {
+	SwTimer timer;
+	~SwTimerDtorThunk();
+};
+SwTimerDtorThunk::~SwTimerDtorThunk() {}
+
+struct SwNetAddressDtorThunk {
+	SwNetAddress address;
+	~SwNetAddressDtorThunk();
+};
+SwNetAddressDtorThunk::~SwNetAddressDtorThunk() {}
+
+struct SwAkeSessionEntryDtorThunk {
+	SwAkeSessionEntry entry;
+	~SwAkeSessionEntryDtorThunk();
+};
+SwAkeSessionEntryDtorThunk::~SwAkeSessionEntryDtorThunk() {}
+
 /* base-object construction thunks */
 struct SwAkeTcpChannelThunk {
 	SwAkeTcpChannel channel;

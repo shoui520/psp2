@@ -405,6 +405,31 @@ SwNetAddressCtorThunk::SwNetAddressCtorThunk(const SwNetAddress &other)
 {
 }
 
+/* destructor thunks */
+struct SwListBaseDtorThunk {
+	SwListBase list;
+	~SwListBaseDtorThunk();
+};
+SwListBaseDtorThunk::~SwListBaseDtorThunk() {}
+
+struct SwListIteratorDtorThunk {
+	SwListIterator iter;
+	~SwListIteratorDtorThunk();
+};
+SwListIteratorDtorThunk::~SwListIteratorDtorThunk() {}
+
+struct SwMutexDtorThunk {
+	SwMutex mutex;
+	~SwMutexDtorThunk();
+};
+SwMutexDtorThunk::~SwMutexDtorThunk() {}
+
+struct SwStringCtorThunk {
+	SwString text;
+	SwStringCtorThunk();
+};
+SwStringCtorThunk::SwStringCtorThunk() {}
+
 /* base-object construction thunks */
 struct SwListBaseThunk {
 	SwListBase list;
@@ -571,6 +596,139 @@ struct SwStringMemberView {
 	unsigned char gap[4];
 	SwString text;
 };
+
+struct SwUriTextView {
+	void *vptr;
+	void *buf;
+};
+
+static __attribute__((always_inline)) int swUriHasText(const void *self)
+{
+	const struct SwUriTextView *view = (const struct SwUriTextView *)self;
+
+	return view->buf != NULL;
+}
+
+static __attribute__((always_inline)) const char *swUriText(const void *self)
+{
+	return SwMwUriTextGet(self);
+}
+
+extern "C" int swUriEqCStr(const void *self, const char *other)
+{
+	if (other == NULL && !swUriHasText(self))
+		return 1;
+	if (other == NULL || !swUriHasText(self))
+		return 0;
+	return strcmp(swUriText(self), other) == 0;
+}
+
+extern "C" int swCStrEqUri(const char *self, const void *uri)
+{
+	if (self == NULL && !swUriHasText(uri))
+		return 1;
+	if (self == NULL || !swUriHasText(uri))
+		return 0;
+	return strcmp(self, swUriText(uri)) == 0;
+}
+
+extern "C" int swUriNeCStr(const void *self, const char *other)
+{
+	if (other == NULL && !swUriHasText(self))
+		return 0;
+	if (other == NULL || !swUriHasText(self))
+		return 1;
+	return strcmp(swUriText(self), other) != 0;
+}
+
+extern "C" int swCStrNeUri(const char *self, const void *uri)
+{
+	if (self == NULL && !swUriHasText(uri))
+		return 0;
+	if (self == NULL || !swUriHasText(uri))
+		return 1;
+	return strcmp(self, swUriText(uri)) != 0;
+}
+
+extern "C" int swUriLtUri(const void *self, const void *other)
+{
+	if (!swUriHasText(self) || !swUriHasText(other))
+		return 0;
+	return strcmp(swUriText(self), swUriText(other)) < 0;
+}
+
+extern "C" int swUriLeUri(const void *self, const void *other)
+{
+	int cmp;
+
+	if (!swUriHasText(self) && !swUriHasText(other))
+		return 1;
+	if (!swUriHasText(self) || !swUriHasText(other))
+		return 0;
+	cmp = strcmp(swUriText(self), swUriText(other));
+	return (cmp | (cmp - 1)) >> 31;
+}
+
+extern "C" int swUriGtUri(const void *self, const void *other)
+{
+	int cmp;
+
+	if (!swUriHasText(self) || !swUriHasText(other))
+		return 0;
+	cmp = strcmp(swUriText(self), swUriText(other));
+	return ((cmp >> 31) - cmp) >> 31;
+}
+
+extern "C" int swUriGeUri(const void *self, const void *other)
+{
+	if (!swUriHasText(self) && !swUriHasText(other))
+		return 1;
+	if (!swUriHasText(self) || !swUriHasText(other))
+		return 0;
+	return strcmp(swUriText(self), swUriText(other)) >= 0;
+}
+
+extern "C" int swUriLeCStr(const void *self, const char *other)
+{
+	int cmp;
+
+	if (other == NULL && !swUriHasText(self))
+		return 1;
+	if (other == NULL || !swUriHasText(self))
+		return 0;
+	cmp = strcmp(swUriText(self), other);
+	return (cmp | (cmp - 1)) >> 31;
+}
+
+extern "C" int swCStrLeUri(const char *self, const void *uri)
+{
+	int cmp;
+
+	if (self == NULL && !swUriHasText(uri))
+		return 1;
+	if (self == NULL || !swUriHasText(uri))
+		return 0;
+	cmp = strcmp(self, swUriText(uri));
+	return (cmp | (cmp - 1)) >> 31;
+}
+
+extern "C" int swUriGeCStr(const void *self, const char *other)
+{
+	if (other == NULL && !swUriHasText(self))
+		return 1;
+	if (other == NULL || !swUriHasText(self))
+		return 0;
+	return strcmp(swUriText(self), other) >= 0;
+}
+
+extern "C" int swCStrGeUri(const char *self, const void *uri)
+{
+	if (self == NULL && !swUriHasText(uri))
+		return 1;
+	if (self == NULL || !swUriHasText(uri))
+		return 0;
+	return strcmp(self, swUriText(uri)) >= 0;
+}
 
 extern "C" int swStringMemberSet(void *self, const SwString *src)
 {
