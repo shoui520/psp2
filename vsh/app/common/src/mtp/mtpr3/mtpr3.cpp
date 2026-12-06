@@ -316,16 +316,27 @@ static __attribute__((noinline)) void escapeXml(char *dst, const char *src, SceS
 	char *out = dst;
 	*out = '\0';
 	while (*src != '\0') {
-		char ch = *src;
-		switch (ch) {
+		int ch = *src;
+
+		switch ((char)ch) {
+		default:
+			*out++ = ch;
+			*out = '\0';
+			break;
+		case '"':
 		case '&':
+		case '\'':
 		case '<':
 		case '>':
-		case '"':
-		case '\'':
 			switch (ch) {
+			case '"':
+				sce_paf_strncat(out, "&quot;", dstSize - sce_paf_strlen(dst) - 1);
+				break;
 			case '&':
 				sce_paf_strncat(out, "&amp;", dstSize - sce_paf_strlen(dst) - 1);
+				break;
+			case '\'':
+				sce_paf_strncat(out, "&apos;", dstSize - sce_paf_strlen(dst) - 1);
 				break;
 			case '<':
 				sce_paf_strncat(out, "&lt;", dstSize - sce_paf_strlen(dst) - 1);
@@ -333,20 +344,10 @@ static __attribute__((noinline)) void escapeXml(char *dst, const char *src, SceS
 			case '>':
 				sce_paf_strncat(out, "&gt;", dstSize - sce_paf_strlen(dst) - 1);
 				break;
-			case '"':
-				sce_paf_strncat(out, "&quot;", dstSize - sce_paf_strlen(dst) - 1);
-				break;
-			case '\'':
-				sce_paf_strncat(out, "&apos;", dstSize - sce_paf_strlen(dst) - 1);
-				break;
 			default:
 				break;
 			}
 			out = dst + sce_paf_strlen(dst);
-			break;
-		default:
-			*out++ = ch;
-			*out = '\0';
 			break;
 		}
 		++src;
@@ -558,7 +559,9 @@ int SceMtpr3_E3C57CF1(Mtpr3HostAccountXmlInfo *outAccount)
 		return err;
 
 	char *xmlChunk = static_cast<char *>(sce_paf_malloc(MTPR3_XML_BUFFER_SIZE));
-	if (xmlChunk != NULL) {
+	if (xmlChunk == NULL) {
+		err = MTPR3_ERROR_NO_MEMORY;
+	} else {
 		err = s_mtpClient.Bgdl_81137CF0();
 		if (err == 0) {
 			err = waitConnected();
@@ -595,36 +598,34 @@ int SceMtpr3_E3C57CF1(Mtpr3HostAccountXmlInfo *outAccount)
 							break;
 
 						if (remaining == 0) {
-							if (saxParser.foundOnlineUser) {
-								saxParser.target->status =
-									MTPR3_ACCOUNT_STATUS_ONLINE;
-							} else {
+							if (!saxParser.foundOnlineUser) {
 								sce_paf_memset(saxParser.target, 0,
 									       sizeof(*saxParser.target));
+								if (saxParser.foundUserName)
+									saxParser.target->status =
+										MTPR3_ACCOUNT_STATUS_OFFLINE;
+								else
+									saxParser.target->status =
+										MTPR3_ACCOUNT_STATUS_NONE;
+							} else {
 								saxParser.target->status =
-									saxParser.foundUserName
-										? MTPR3_ACCOUNT_STATUS_OFFLINE
-										: MTPR3_ACCOUNT_STATUS_NONE;
+									MTPR3_ACCOUNT_STATUS_ONLINE;
 							}
 							break;
 						}
 					}
 
 					int endRet = s_mtpClient.EndGetSystemSetting(handle);
-					if (endRet != 0) {
-						if (endRet == MTPR3_MTP_ERROR_PROTOCOL_ABORT ||
-						    err == 0)
-							err = endRet;
-					}
+					if (endRet != 0)
+						err = (endRet == MTPR3_MTP_ERROR_PROTOCOL_ABORT ||
+						       err == 0) ? endRet : err;
 				}
 			}
 
 			int finRet = s_mtpClient.Bgdl_81137ADE();
-			if (finRet != 0 && err == 0)
-				err = finRet;
+			if (finRet != 0)
+				err = (err == 0) ? finRet : err;
 		}
-	} else {
-		err = MTPR3_ERROR_NO_MEMORY;
 	}
 
 	if (xmlChunk != NULL)
