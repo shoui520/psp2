@@ -377,6 +377,7 @@ int appEventParseTeleport(const SceAppUtilAppEventParam *eventParam, SceAppUtilT
 {
 	char text[SCE_APPUTIL_APPEVENT_PARAM_MAXSIZE];
 	const char *data;
+	const char *scheme;
 	SceSize len, n;
 	char c;
 
@@ -403,8 +404,14 @@ int appEventParseTeleport(const SceAppUtilAppEventParam *eventParam, SceAppUtilT
 	if (sceClibStrncmp(data, TELEPORT_PREFIX, len) != 0)
 		return SCE_APPUTIL_ERROR_APPEVENT_PARSE_INVALID_DATA;
 	/* the uri's scheme is left out */
-	for (n = 1, c = data[len]; c != ':' && c != '\0'; n++)
-		c = data[len + n];
+	scheme = &data[len];
+	c = *scheme;
+	for (n = 0;;) {
+		n++;
+		if (c == ':' || c == '\0')
+			break;
+		c = *++scheme;
+	}
 	sceClibStrncpy((char *)param->param, &data[len + n], sizeof(param->param) - 1);
 	return SCE_OK;
 }
@@ -735,62 +742,84 @@ static int urlDecodeChecked(char *dst, const char *src)
 }
 
 /*
- * the value after name in the first SCE_APPUTIL_APPEVENT_PARAM_MAXSIZE characters of str, up to
- * the next & (not terminated); notFound when str has no such name
+ * copies the value after name in the first SCE_APPUTIL_APPEVENT_PARAM_MAXSIZE characters of str,
+ * up to the next & and at most maxCount characters when maxCount is not 0 (not terminated); false
+ * when str has no such name
  */
-static inline int findValue(const char *str, char *value, const char *name, SceSize nameLen,
-			    int notFound)
+static inline bool findValue(const char *str, char *value, const char *name, SceSize nameLen,
+			     int maxCount)
 {
 	const SceUChar8 *p;
-	int i;
-	SceUChar8 c;
+	int i = 0;
 
-	for (i = 0, p = (const SceUChar8 *)str; *p != '\0'; ) {
-		if (sceClibStrncmp((const char *)p, name, nameLen) == 0) {
-			for (p = (const SceUChar8 *)&str[i]; (c = p[nameLen]) != '&' && c != '\0'; p++)
-				*value++ = c;
-			return SCE_OK;
-		}
-		i++;
-		p++;
-		if (i >= SCE_APPUTIL_APPEVENT_PARAM_MAXSIZE)
+	for (p = (const SceUChar8 *)str; i < SCE_APPUTIL_APPEVENT_PARAM_MAXSIZE; i++, p++) {
+		if (*p == '\0')
 			break;
+		if (sceClibStrncmp((const char *)p, name, nameLen) == 0) {
+			const SceUChar8 *src = (const SceUChar8 *)&str[i];
+			SceUChar8 c;
+			int n = 0;
+
+			for (; (c = src[nameLen]) != '&' && c != '\0'; src++) {
+				*value++ = c;
+				if (maxCount != 0 && ++n >= maxCount)
+					break;
+			}
+			return true;
+		}
 	}
-	return notFound;
+	return false;
 }
 
 static int appEventGetValue(const char *str, char *value, int key)
 {
 	switch (key) {
 	case APPEVENT_KEY_TYPE:
-		return findValue(str, value, "type=", 5, SCE_OK);
+		findValue(str, value, "type=", 5, 0);
+		break;
 	case APPEVENT_KEY_NPCOMMID:
-		return findValue(str, value, "npcommid=", 9, SCE_OK);
+		findValue(str, value, "npcommid=", 9, 0);
+		break;
 	case APPEVENT_KEY_UID:
-		return findValue(str, value, "uid=", 4, SCE_OK);
+		findValue(str, value, "uid=", 4, 0);
+		break;
 	case APPEVENT_KEY_JID:
-		return findValue(str, value, "jid=", 4, SCE_OK);
+		findValue(str, value, "jid=", 4, 0);
+		break;
 	case APPEVENT_KEY_GIFTID:
-		return findValue(str, value, "giftid=", 7, SCE_OK);
+		findValue(str, value, "giftid=", 7, 0);
+		break;
 	case APPEVENT_KEY_VERSION:
-		return findValue(str, value, "version=", 8, SCE_OK);
+		findValue(str, value, "version=", 8, 0);
+		break;
 	case APPEVENT_KEY_PARAM:
-		return findValue(str, value, "param=", 6, SCE_OK);
+		findValue(str, value, "param=", 6, 0);
+		break;
 	case APPEVENT_KEY_EVENT_TYPE:
-		return findValue(str, value, "event_type=", 11, SCE_OK);
+		findValue(str, value, "event_type=", 11, 0);
+		break;
 	case APPEVENT_KEY_TRIGGER_TYPE:
-		return findValue(str, value, "trigger_type=", 13, SCE_OK);
+		/* the trigger type is a single character */
+		findValue(str, value, "trigger_type=", 13, 1);
+		break;
 	case APPEVENT_KEY_PATH:
-		return findValue(str, value, "path=", 5, SCE_OK);
+		findValue(str, value, "path=", 5, 0);
+		break;
 	case APPEVENT_KEY_FACTOR:
-		return findValue(str, value, "factor=", 7, SCE_OK);
+		findValue(str, value, "factor=", 7, 0);
+		break;
 	case APPEVENT_KEY_SESSIONID:
-		return findValue(str, value, "sessionid=", 10, SCE_APPUTIL_ERROR_APPEVENT_PARSE_INVALID_DATA);
+		if (!findValue(str, value, "sessionid=", 10, 0))
+			return SCE_APPUTIL_ERROR_APPEVENT_PARSE_INVALID_DATA;
+		break;
 	case APPEVENT_KEY_INVITATIONID:
-		return findValue(str, value, "invitationid=", 13,
-				 SCE_APPUTIL_ERROR_APPEVENT_PARSE_INVALID_DATA);
+		if (!findValue(str, value, "invitationid=", 13, 0))
+			return SCE_APPUTIL_ERROR_APPEVENT_PARSE_INVALID_DATA;
+		break;
 	case APPEVENT_KEY_ITEMID:
-		return findValue(str, value, "itemid=", 7, SCE_APPUTIL_ERROR_APPEVENT_PARSE_INVALID_DATA);
+		if (!findValue(str, value, "itemid=", 7, 0))
+			return SCE_APPUTIL_ERROR_APPEVENT_PARSE_INVALID_DATA;
+		break;
 	}
 	return SCE_OK;
 }

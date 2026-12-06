@@ -146,7 +146,10 @@ int storeBrowse(SceAppUtilStoreBrowseParam *param)
 		c = sceAppMgrContentInstallPeriodStop();
 		if (c != 0)
 			ret = c;
-		return ret;
+		break;
+	default:
+		ret = sceAppMgrLaunchAppByUri(APPUTIL_STORE_LAUNCH_MODE, uri);
+		break;
 	}
-	return sceAppMgrLaunchAppByUri(APPUTIL_STORE_LAUNCH_MODE, uri);
+	return ret;
 }
