@@ -1,7 +1,8 @@
 /*
  * Secure monitor services and the idle loop, in the original's order. A function
  * followed by alignment padding owns it (the original's unwind table ends each
- * function where the next begins), so the padding is inside its size.
+ * function where the next begins), so the padding is inside its size. Each function
+ * has an unwind table entry with no unwind operations, as in the original.
  */
 .syntax unified
 .thumb
@@ -14,12 +15,14 @@
 	.type \name, %function
 	.thumb_func
 \name:
+	.fnstart
 	movw ip, #\number
 	smc #0
 	bx lr
 	.if \align
 	.balign \align, 0
 	.endif
+	.fnend
 	.size \name, .-\name
 .endm
 
@@ -29,10 +32,12 @@
 	.type \name, %function
 	.thumb_func
 \name:
+	.fnstart
 	mov.w r0, #\operation
 	movw ip, #0x11e
 	smc #0
 	bx lr
+	.fnend
 	.size \name, .-\name
 .endm
 
@@ -46,6 +51,7 @@ SERVICE Smc114, 0x114, 64
 .type LowioIdleEntry, %function
 .thumb_func
 LowioIdleEntry:
+	.fnstart
 	movw r3, #:lower16:s_baseClock
 	movt r3, #:upper16:s_baseClock
 	movw r8, #:lower16:SceSysrootForDriver_4B8C305A
@@ -110,6 +116,7 @@ LowioIdleEntry:
 .Lagain:
 	b .Lexit
 .balign 4
+.fnend
 .size LowioIdleEntry, .-LowioIdleEntry
 
 SERVICE Smc11B, 0x11b
@@ -122,11 +129,13 @@ SERVICE Smc11D, 0x11d
 .type Smc11EOperation1, %function
 .thumb_func
 Smc11EOperation1:
+	.fnstart
 	mov r1, r0
 	mov.w r0, #1
 	movw ip, #0x11e
 	smc #0
 	bx lr
+.fnend
 .size Smc11EOperation1, .-Smc11EOperation1
 
 SERVICE_11E Smc11EOperation2, 2
