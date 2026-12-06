@@ -309,7 +309,7 @@ void ImposeNetUi::ShowApList(void)
 		++baseRows;
 
 	cfg.itemCount = baseRows;
-	cfg.customCreateCb = new ImposeNetItemFactory(
+	cfg.customItemFactory = new ImposeNetItemFactory(
 		IDParam(IMPOSE_NET_ID_LIST_ITEM_TMPL),
 		IDParam(IMPOSE_NET_ID_LIST_ITEM_ROOT),
 		OnListItemCreate, OnListItemDispose, this);

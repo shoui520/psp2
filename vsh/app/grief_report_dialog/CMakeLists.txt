@@ -36,8 +36,12 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 target_compile_definitions(${PSP2_TARGET} PRIVATE
 	PSP2_STRIP_UNUSED
 	POPUP_LIST_VIEW_INLINE_DTOR
+	POPUP_LIST_VIEW_INLINE_VECTOR_DTORS
 )
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--gc-sections
 	-Wl,--defsym=SceIpmi_9EE9496B=_ZN11IpmiWrapper6Client9getClientEv
+	-Wl,--undefined=_ZN17PopupListItemDataD1Ev
 )
+set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0")

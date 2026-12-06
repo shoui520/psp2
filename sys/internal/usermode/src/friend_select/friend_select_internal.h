@@ -905,7 +905,7 @@ public:
 struct PopupListViewConfig {
 	inline __attribute__((always_inline)) PopupListViewConfig()
 		: style(0), plugin(NULL), pagePriority(0), titleText(), itemCount(0),
-		  initialSelectIndex(-1), legacyLabels(), items(), customCreateCb(NULL),
+		  initialSelectIndex(-1), legacyLabels(), items(), customItemFactory(NULL),
 		  customBindCb(NULL), selectCb(NULL), closeCb(NULL), checkMarkSide(1),
 		  position(0.0f, 0.0f, 0.0f, 0.0f), alignX(0), alignY(0), anchorX(4), anchorY(4),
 		  minSize(0.0f, 0.0f, 0.0f, 0.0f), maxSize(0.0f, 0.0f, 0.0f, 0.0f),
@@ -928,7 +928,8 @@ struct PopupListViewConfig {
 	int32_t initialSelectIndex;
 	paf::vector<paf::wstring> legacyLabels;
 	paf::vector<PopupListItemData> items;
-	void *customCreateCb;
+	/* makes the items in place of the template; owned by the popup */
+	paf::ui::listview::ItemFactory *customItemFactory;
 	void *customBindCb;
 	Callback2<int32_t, const PopupListItemData *> *selectCb;
 	PopupListCloseCallback *closeCb;

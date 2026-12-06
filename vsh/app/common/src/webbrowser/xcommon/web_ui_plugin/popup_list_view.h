@@ -16,6 +16,14 @@
 #include <math/ngp/v4.h>
 #include <widget/core/widget.h>
 
+namespace paf {
+namespace ui {
+namespace listview {
+class ItemFactory;
+}
+}
+}
+
 #ifndef WEB_UI_ERR_INVALID_ARG
 #define WEB_UI_ERR_INVALID_ARG		((SceInt32)0x80AF008F)
 #endif
@@ -31,6 +39,10 @@ struct PopupListPlacementRule {
 	uint32_t textureHash;
 	bool rotatePi;
 };
+
+#ifdef POPUP_LIST_VIEW_INLINE_VECTOR_DTORS
+PAF_VECTOR_INLINE_DTOR(PopupListPlacementRule)
+#endif
 
 struct PopupListItemData {
 	PopupListItemData()
@@ -58,13 +70,6 @@ public:
 	virtual void Invoke(TFirst first, TSecond second) = 0;
 };
 
-template <typename R, typename TFirst>
-class PopupFuncCallback1 {
-public:
-	virtual ~PopupFuncCallback1() {}
-	virtual R Invoke(TFirst first) = 0;
-};
-
 class PopupListBindCallback {
 public:
 	virtual ~PopupListBindCallback() {}
@@ -80,7 +85,7 @@ public:
 struct PopupListViewConfig {
 	inline __attribute__((always_inline)) PopupListViewConfig()
 		: style(0), plugin(NULL), pagePriority(16), titleText(), itemCount(0),
-		  initialSelectIndex(-1), legacyLabels(), items(), customCreateCb(NULL),
+		  initialSelectIndex(-1), legacyLabels(), items(), customItemFactory(NULL),
 		  customBindCb(NULL), selectCb(NULL), closeCb(NULL), checkMarkSide(1),
 		  position(0.0f, 0.0f, 0.0f, 0.0f), alignX(0), alignY(0), anchorX(4), anchorY(4),
 		  minSize(0.0f, 0.0f, 0.0f, 0.0f), maxSize(0.0f, 0.0f, 0.0f, 0.0f),
@@ -103,7 +108,8 @@ struct PopupListViewConfig {
 	int32_t initialSelectIndex;
 	paf::vector<paf::wstring> legacyLabels;
 	paf::vector<PopupListItemData> items;
-	void *customCreateCb;
+	/* makes the items in place of the template; owned by the popup */
+	paf::ui::listview::ItemFactory *customItemFactory;
 	PopupListBindCallback *customBindCb;
 	PopupCallback2<int32_t, const PopupListItemData *> *selectCb;
 	PopupListCloseCallback *closeCb;

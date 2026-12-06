@@ -17,7 +17,14 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections -Wl,--defsym=sceProcessParam=__sce_process_param)
+target_link_options(${PSP2_TARGET} PRIVATE
+	-Wl,--gc-sections
+	-Wl,--defsym=sceProcessParam=__sce_process_param
+	-Wl,--undefined=_Z24pafPrxLoaderUnloadModulejjPvjPi
+	-Wl,--undefined=_stop
+	-Wl,--undefined=getargc
+	-Wl,--undefined=getargv
+)
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x680000;PAF_PRX_LOADER_KEEP_UNLOAD"
 )

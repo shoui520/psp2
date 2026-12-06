@@ -1617,7 +1617,7 @@ static __attribute__((noinline)) void Ps1OpenLeftStickPopup(ui::Widget *listItem
 			break;
 		}
 	}
-	cfg.customCreateCb = new Ps1LeftStickPopupItemFactory();
+	cfg.customItemFactory = new Ps1LeftStickPopupItemFactory();
 	cfg.itemCount = 2;
 	PopupListViewOpen(cfg, 0, 0);
 }

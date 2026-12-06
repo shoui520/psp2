@@ -296,6 +296,10 @@ struct PopupColumnMetric {
 	float width;
 };
 
+#ifdef POPUP_LIST_VIEW_INLINE_VECTOR_DTORS
+PAF_VECTOR_INLINE_DTOR(PopupColumnMetric)
+#endif
+
 struct PopupSubMenuAnchor {
 	bool active;
 	v2 pos;
@@ -405,29 +409,56 @@ struct PopupColumnTextArg {
 class PopupListItemFactory : public listview::ItemFactory {
 public:
 	PopupListItemFactory(PopupListViewInstance *owner, Plugin *plugin,
-			     PopupFuncCallback1<ListItem *, listview::ItemFactory::CreateParam &> *createCb,
+			     listview::ItemFactory *customFactory,
 			     PopupListBindCallback *bindCb, const IDParam &templateId)
-		: m_owner(owner), m_plugin(plugin), m_customCreateCb(createCb),
+		: m_owner(owner), m_plugin(plugin), m_customFactory(customFactory),
 		  m_customBindCb(bindCb), m_templateId(templateId)
 	{
 	}
 
 	virtual ~PopupListItemFactory()
 	{
-		if (m_customCreateCb != NULL)
-			delete m_customCreateCb;
+		if (m_customFactory != NULL)
+			delete m_customFactory;
 		if (m_customBindCb != NULL)
 			delete m_customBindCb;
 	}
 
 	virtual ListItem *Create(listview::ItemFactory::CreateParam &param);
+#ifdef POPUP_LIST_VIEW_EMPTY_ITEM_HOOKS
+	/* SceWebUIPlugin's revision ignores the custom factory here */
 	virtual void Start(listview::ItemFactory::StartParam &param) { (void)param; }
 	virtual void Stop(listview::ItemFactory::StopParam &param) { (void)param; }
 	virtual void Dispose(listview::ItemFactory::DisposeParam &param) { (void)param; }
+#else
+	virtual void Start(listview::ItemFactory::StartParam &param)
+	{
+		if (m_customFactory != NULL)
+			m_customFactory->Start(param);
+		else
+			listview::ItemFactory::Start(param);
+	}
+
+	virtual void Stop(listview::ItemFactory::StopParam &param)
+	{
+		if (m_customFactory != NULL)
+			m_customFactory->Stop(param);
+		else
+			listview::ItemFactory::Stop(param);
+	}
+
+	virtual void Dispose(listview::ItemFactory::DisposeParam &param)
+	{
+		if (m_customFactory != NULL)
+			m_customFactory->Dispose(param);
+		else
+			listview::ItemFactory::Dispose(param);
+	}
+#endif
 
 	PopupListViewInstance *m_owner;
 	Plugin *m_plugin;
-	PopupFuncCallback1<ListItem *, listview::ItemFactory::CreateParam &> *m_customCreateCb;
+	listview::ItemFactory *m_customFactory;
 	PopupListBindCallback *m_customBindCb;
 	IDParam m_templateId;
 };
@@ -732,7 +763,7 @@ PopupListViewInstance::PopupListViewInstance(const IDParam &pageId,
 	  m_pageId(pageId), m_scene(NULL), m_dimBg(NULL), m_panel(NULL), m_listView(NULL),
 	  m_panelPadLeft(0.0f), m_panelPadRight(0.0f), m_columns(), m_computedWidth(0.0f),
 	  m_iconPosX(0.0f), m_checkOffset(32.0f), m_checkPosX(0.0f), m_subMenuPosX(0.0f),
-	  m_animState(0), m_usesBuiltinItem(cfg.customCreateCb == NULL ? 1 : 0),
+	  m_animState(0), m_usesBuiltinItem(cfg.customItemFactory == NULL ? 1 : 0),
 	  m_singleTextItem(false), m_customBtnChildIdx(-2), m_inputLockCount(0)
 {
 	const float minCheckPad = 64.0f;
@@ -1051,18 +1082,16 @@ PopupListViewInstance::PopupListViewInstance(const IDParam &pageId,
 	listSz.set_y(clampedH);
 	m_listView->SetSize(listSz, NULL, 65540, 0, 0.0f, NULL, NULL);
 
-	PopupFuncCallback1<ListItem *, listview::ItemFactory::CreateParam &> *customCreate =
-		(PopupFuncCallback1<ListItem *, listview::ItemFactory::CreateParam &> *)
-			cfg.customCreateCb;
+	listview::ItemFactory *customFactory = cfg.customItemFactory;
 
 	if (!m_items.empty()) {
-		if (customCreate != NULL)
-			delete customCreate;
-		customCreate = NULL;
+		if (customFactory != NULL)
+			delete customFactory;
+		customFactory = NULL;
 	}
 	IDParam itemTmplId((m_style > 1) ? POPUP_RCO_TMPL_ITEM_234 : POPUP_RCO_TMPL_ITEM_01);
 	PopupListItemFactory *factory = new PopupListItemFactory(
-		this, cfg.plugin, customCreate, (PopupListBindCallback *)cfg.customBindCb,
+		this, cfg.plugin, customFactory, (PopupListBindCallback *)cfg.customBindCb,
 		itemTmplId);
 
 	m_listView->SetItemFactory(factory);
@@ -1656,8 +1685,8 @@ ListItem *PopupListItemFactory::Create(listview::ItemFactory::CreateParam &param
 
 	ListItem *item = NULL;
 
-	if (m_customCreateCb != NULL) {
-		item = m_customCreateCb->Invoke(param);
+	if (m_customFactory != NULL) {
+		item = m_customFactory->Create(param);
 	} else {
 		Plugin::TemplateOpenParam tmplParam;
 
@@ -1717,8 +1746,8 @@ static int32_t ClosePopupInstance(PopupListViewInstance *inst, int32_t selectedI
 static inline __attribute__((always_inline)) void
 DestroyConfigCallbacks(const PopupListViewConfig &cfg)
 {
-	if (cfg.customCreateCb != NULL)
-		delete (PopupCallback0 *)cfg.customCreateCb;
+	if (cfg.customItemFactory != NULL)
+		delete cfg.customItemFactory;
 	if (cfg.customBindCb != NULL)
 		delete (PopupCallback0 *)cfg.customBindCb;
 	if (cfg.selectCb != NULL)

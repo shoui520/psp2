@@ -538,7 +538,7 @@ void PspMenuOpenRightStickPopup(ui::Widget *listItem)
 	cfg.maxSize = math::v4(800.0f, 0.0f, 0.0f, 0.0f);
 	cfg.style = 1;
 	cfg.initialSelectIndex = g_compatSettings.rightStickAssign;
-	cfg.customCreateCb = new PspRightStickPopupItemFactory();
+	cfg.customItemFactory = new PspRightStickPopupItemFactory();
 	cfg.itemCount = 8;
 	PopupListViewOpen(cfg, 0, 0);
 }

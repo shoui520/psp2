@@ -29,7 +29,8 @@ target_include_directories(vs0_sys_external_web_ui_plugin PRIVATE
 	"${PSP2_SRC}/vsh/paf"
 	"${PSP2_SRC}/sys/internal/include"
 )
-target_compile_definitions(vs0_sys_external_web_ui_plugin PRIVATE PSP2_STRIP_UNUSED)
+target_compile_definitions(vs0_sys_external_web_ui_plugin PRIVATE PSP2_STRIP_UNUSED
+	POPUP_LIST_VIEW_EMPTY_ITEM_HOOKS)
 target_compile_options(vs0_sys_external_web_ui_plugin PRIVATE
 	$<$<COMPILE_LANGUAGE:CXX>:-Xautoinlinesize=0>
 )
