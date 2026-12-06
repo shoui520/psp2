@@ -86,7 +86,31 @@ public:
 	int listenOn(const SwNetAddress &addr);
 	int acceptChannel(SwAkeTcpChannel **outChannel);
 	int waitReadable(int timeoutMs);
-	int sendPacket(SwAkePacket *pkt);
+	__attribute__((always_inline)) int sendPacket(SwAkePacket *pkt)
+	{
+		if (!pkt)
+			return 5;
+		if (!m_sock)
+			return 4;
+		uint8_t *wire = NULL;
+		uint32_t len = 0;
+		int err = pkt->serialize(&wire, &len);
+		if (err != 0)
+			return err;
+		uint32_t sentTotal = 0;
+		while (sentTotal < len) {
+			if (m_cancelFlag)
+				return 1024;
+			if (!m_sock->waitWritable(5000, &m_cancelFlag))
+				return 207;
+			int n = m_sock->send(wire + sentTotal, len - sentTotal);
+			if (n <= 0)
+				return 207;
+			sentTotal += (uint32_t)n;
+		}
+		return 0;
+	}
+	int sendRaw(const void *buf, uint32_t len);
 	int recvPacket(SwAkePacket **outPkt, int timeoutMs);
 	int getPeerTtl();
 	int getPeerAddress(SwNetAddress &out);

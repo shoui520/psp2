@@ -5,6 +5,7 @@
 #include "sw_ake_packet.h"
 #include "sw_ake_protocol.h"
 #include "sw_ake_transport.h"
+#include "../engine/sw_engine.h"
 
 #include <string.h>
 #include <new>
@@ -76,22 +77,23 @@ unsigned char SwFlagPair::second() const
 /* two values and three owned polymorphic objects (vtable 0x8109AE0C) */
 class SwTripleOwner {
 public:
-	SwTripleOwner(int first, SwAkeProtocolBase *protocol);
+	SwTripleOwner(SwAkeTcpChannel *channel, SwAkeProtocolBase *protocol);
 	virtual ~SwTripleOwner();
 
 	int init();
+	int sendPacket(SwAkePacket *pkt);
 	__attribute__((always_inline)) SwAkeProtocolBase *protocol() { return m_protocol; }
 
 private:
-	int m_first;
+	SwAkeTcpChannel *m_channel;
 	SwAkeProtocolBase *m_protocol;
 	SwAkeSessionUnit *m_unit;
 	SwAkeSessionUnitAux *m_aux;
 	SwAkeCmdTimerThread *m_timer;
 };
 
-SwTripleOwner::SwTripleOwner(int first, SwAkeProtocolBase *protocol)
-	: m_first(first), m_protocol(protocol), m_unit(NULL), m_aux(NULL),
+SwTripleOwner::SwTripleOwner(SwAkeTcpChannel *channel, SwAkeProtocolBase *protocol)
+	: m_channel(channel), m_protocol(protocol), m_unit(NULL), m_aux(NULL),
 	  m_timer(NULL)
 {
 }
@@ -114,8 +116,8 @@ int SwTripleOwner::init()
 	m_aux = NULL;
 	delete m_unit;
 	m_unit = NULL;
-	m_unit = new (std::nothrow) SwAkeSessionUnit(m_first);
-	m_aux = new (std::nothrow) SwAkeSessionUnitAux(m_first);
+	m_unit = new (std::nothrow) SwAkeSessionUnit(m_channel);
+	m_aux = new (std::nothrow) SwAkeSessionUnitAux(m_channel);
 	m_timer = new (std::nothrow) SwAkeCmdTimerThread(this);
 	if (m_unit == NULL || m_aux == NULL || m_timer == NULL) {
 		delete m_timer;
@@ -144,6 +146,28 @@ int SwTripleOwner::init()
 	return err;
 }
 
+extern "C" int swSerializeHeadersCopy08(SwAkePacket *self, unsigned char *out,
+					     unsigned int *offset);
+
+int SwTripleOwner::sendPacket(SwAkePacket *pkt)
+{
+	if (m_unit == NULL || m_timer == NULL)
+		return 4;
+	SwScopedArray<uint8_t> frame(1035);
+	uint32_t len = 0;
+	int err = swSerializeHeadersCopy08(pkt, frame.get(), &len);
+	if (err == 0) {
+		bool started = true;
+		if (pkt->statusCode() == 0 || pkt->statusCode() == 1)
+			started = m_timer->startTimer(0) != 0;
+		if (started)
+			err = m_channel->sendRaw(frame.get(), len);
+		else
+			err = 1034;
+	}
+	return err;
+}
+
 extern "C" int swAkeTimerNotify(void *owner, int error)
 {
 	SwTripleOwner *triple = static_cast<SwTripleOwner *>(owner);
@@ -154,8 +178,8 @@ extern "C" int swAkeTimerNotify(void *owner, int error)
 
 /* ---- SwAkeSessionUnit ---- */
 
-__attribute__((used)) SwAkeSessionUnit::SwAkeSessionUnit(uint32_t sessionId)
-	: m_sessionId(sessionId)
+__attribute__((used)) SwAkeSessionUnit::SwAkeSessionUnit(SwAkeTcpChannel *channel)
+	: m_channel(channel)
 {
 }
 
@@ -170,8 +194,8 @@ __attribute__((used)) int SwAkeSessionUnit::init()
 
 /* ---- SwAkeSessionUnitAux ---- */
 
-__attribute__((used)) SwAkeSessionUnitAux::SwAkeSessionUnitAux(uint32_t sessionId)
-	: m_sessionId(sessionId)
+__attribute__((used)) SwAkeSessionUnitAux::SwAkeSessionUnitAux(SwAkeTcpChannel *channel)
+	: m_channel(channel)
 {
 }
 
@@ -285,7 +309,7 @@ __attribute__((used)) int SwAkeProtocol::process()
 	m_owner = NULL;
 	delete m_triple;
 	m_triple = NULL;
-	m_triple = new (std::nothrow) SwTripleOwner(m_sessionId, this);
+	m_triple = new (std::nothrow) SwTripleOwner(m_session ? m_session->channel() : NULL, this);
 	if (m_triple == NULL)
 		return 2;
 	int err = m_triple->init();

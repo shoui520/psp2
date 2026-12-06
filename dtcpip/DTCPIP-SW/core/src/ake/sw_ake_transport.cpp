@@ -387,31 +387,21 @@ int SwAkeTcpChannel::waitReadable(int timeoutMs)
 	return m_sock->waitReadable(timeoutMs, &m_cancelFlag) ? 0 : 9;
 }
 
-int SwAkeTcpChannel::sendPacket(SwAkePacket *pkt)
+int SwAkeTcpChannel::sendRaw(const void *buf, uint32_t len)
 {
-	if (!pkt)
-		return 5;
-	if (!m_sock)
+	if (m_sock == NULL)
 		return 4;
-
-	uint8_t *wire = NULL;
-	uint32_t len = 0;
-	int err = pkt->serialize(&wire, &len);
-	if (err != 0)
-		return err;
-
-	uint32_t sentTotal = 0;
-	while (sentTotal < len) {
-		if (m_cancelFlag)
-			return 1024;
-		if (!m_sock->waitWritable(5000, &m_cancelFlag))
-			return 207;
-		int n = m_sock->send(wire + sentTotal, len - sentTotal);
-		if (n <= 0)
-			return 207;
-		sentTotal += (uint32_t)n;
+	int err = 0;
+	uint32_t sent = 0;
+	const uint8_t *data = static_cast<const uint8_t *>(buf);
+	while (err == 0 && sent != len) {
+		int n = m_sock->send(data + sent, len - sent);
+		if (n >= 0)
+			sent += (uint32_t)n;
+		else
+			err = 207;
 	}
-	return 0;
+	return err;
 }
 
 int SwAkeTcpChannel::fillBuffer(int timeoutMs)

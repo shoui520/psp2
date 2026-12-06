@@ -222,6 +222,7 @@ public:
 	void cancelSession();
 	bool isActive() const { return m_active != 0; }
 	SwAkeStateTracker *stateTracker() { return m_state; }
+	__attribute__((always_inline)) SwAkeTcpChannel *channel() const { return m_channel; }
 	int notifyState(int error);
 	void stopChannel();
 	int checkPeerTtl();
