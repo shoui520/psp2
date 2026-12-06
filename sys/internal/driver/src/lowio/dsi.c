@@ -88,6 +88,8 @@ static DsiContext s_dsi[2];
 #include "dsi_data.h"
 
 static int DsiSysEvent(int resume, int eventId, void *args, void *opt);
+int SceDsiForDriver_F2921E29(unsigned head, unsigned output);
+int sceDsiSetDisplayMode(unsigned head, unsigned lanes, unsigned pixelSize);
 
 /* our name: interrupt option callback */
 static int DsiIntrPending(int intrCode, int subIntr)
@@ -379,12 +381,12 @@ static __attribute__((noinline)) int DsiInit(void)
 			.attr = 2,
 		};
 		void *base;
-		if (i) {
-			opt.paddr = DSI_REG_BASE(1);
-			ret = sceKernelAllocMemBlockForKernel("SceDsi1Reg", 0x20100806, 0x1000, &opt);
-		} else {
+		if (i == 0) {
 			opt.paddr = DSI_REG_BASE(0);
 			ret = sceKernelAllocMemBlockForKernel("SceDsi0Reg", 0x20100806, 0x1000, &opt);
+		} else {
+			opt.paddr = DSI_REG_BASE(1);
+			ret = sceKernelAllocMemBlockForKernel("SceDsi1Reg", 0x20100806, 0x1000, &opt);
 		}
 		if (ret < 0)
 			return ret;
@@ -402,16 +404,14 @@ static __attribute__((noinline)) int DsiInit(void)
 	s_dsi[0].continuousClock = 0;
 	s_dsi[1].continuousClock = 1;
 	revision = ScePervasiveForDriver_714EEFB7();
-	s_dsi[0].output = 0;
-	s_dsi[1].lanes = 3;
 	s_dsiPhyOledCurrent = (revision & 0x1ff00) <= 0xff ? s_dsiPhyOledEs : s_dsiPhyOled;
+	s_dsi[0].output = 0;
 	s_dsiVicTable[0].mode = &s_dsiModeOled60;
 	s_dsiVicTable[1].mode = &s_dsiModeOled50;
 	s_dsiVicTable[2].mode = &s_dsiModeOled48;
-	s_dsi[0].pixelSize = 24;
-	s_dsi[1].pixelSize = 24;
-	s_dsi[0].lanes = 2;
-	s_dsi[1].output = 2;
+	sceDsiSetDisplayMode(0, 2, 24);
+	sceDsiSetDisplayMode(1, 3, 24);
+	SceDsiForDriver_F2921E29(1, 2);
 	DsiSetVic(0, 0);
 	DsiSetVic(1, 0x8300);
 	return 0;
