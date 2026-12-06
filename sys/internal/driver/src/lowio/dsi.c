@@ -526,22 +526,26 @@ int SceDsiForDriver_8610B795(unsigned head, uint32_t numerator, uint32_t denomin
 }
 
 /* The pixel stream packet for one line, by pixel size. */
-static inline __attribute__((always_inline)) uint32_t DsiPixels(
+static uint32_t *DsiEmitPixels(uint32_t *p,
 	unsigned width, unsigned pixelSize, uint32_t channel)
 {
 	if (pixelSize == 24)
-		return SCE_DSI_PROGRAM_LONG(DSI_PIXELS_24 | channel, width * 3);
-	return SCE_DSI_PROGRAM_LONG(DSI_PIXELS_30 | channel, width * 30 / 8);
+		*p++ = SCE_DSI_PROGRAM_LONG(DSI_PIXELS_24 | channel, width * 3);
+	else
+		*p++ = SCE_DSI_PROGRAM_LONG(DSI_PIXELS_30 | channel, width * 30 / 8);
+	return p;
 }
 
 /* A horizontal blanking period: a blanking packet when the mode sends one
  * (bytes has bit 31 set), otherwise a wait for the given event. */
-static inline __attribute__((always_inline)) uint32_t DsiBlank(
+static inline __attribute__((always_inline)) uint32_t *DsiEmitBlank(uint32_t *p,
 	uint32_t bytes, uint32_t events, uint32_t channel)
 {
-	if (bytes == 0)
-		return SCE_DSI_PROGRAM_WAIT(events);
-	return SCE_DSI_PROGRAM_LONG(DSI_BLANKING | channel, bytes);
+	if (bytes != 0)
+		*p++ = SCE_DSI_PROGRAM_LONG(DSI_BLANKING | channel, bytes);
+	else
+		*p++ = SCE_DSI_PROGRAM_WAIT(events);
+	return p;
 }
 
 /* Head 0: the panel's video program. */
@@ -638,57 +642,57 @@ static uint32_t *DsiProgressiveProgram(
 	*p++ = ctx->lanes == 3 ? DSI_SETUP_HDMI_3LANE : DSI_SETUP_HDMI;
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_VSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_VSYNC_START);
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vSyncWidth - 2);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_VSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_VSYNC_END);
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vBackPorch - 2);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 	if (!hfp) {
 		*p++ = SCE_DSI_PROGRAM_REPEAT(5, lines - 1);
 		*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
+		p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
-		*p++ = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, 0);
-		*p++ = DsiPixels(width, pixelSize, 0);
+		p = DsiEmitBlank(p, hbp, SCE_DSI_WAIT_ACTIVE_END, 0);
+		p = DsiEmitPixels(p, width, pixelSize, 0);
 		*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vFrontPorch - 1);
 		*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
+		p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 	} else {
 		*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
+		p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
-		*p++ = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, 0);
-		*p++ = DsiPixels(width, pixelSize, 0);
+		p = DsiEmitBlank(p, hbp, SCE_DSI_WAIT_ACTIVE_END, 0);
+		p = DsiEmitPixels(p, width, pixelSize, 0);
 		*p++ = SCE_DSI_PROGRAM_LONG(DSI_BLANKING, hfp);
 		*p++ = SCE_DSI_PROGRAM_REPEAT(5, lines - 2);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
+		p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
-		*p++ = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, 0);
-		*p++ = DsiPixels(width, pixelSize, 0);
+		p = DsiEmitBlank(p, hbp, SCE_DSI_WAIT_ACTIVE_END, 0);
+		p = DsiEmitPixels(p, width, pixelSize, 0);
 		*p++ = SCE_DSI_PROGRAM_LONG(DSI_BLANKING, hfp);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
+		p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 		*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vFrontPorch - 2);
 		*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START);
-		*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, 0);
+		p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, 0);
 		*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END);
 	}
 	*p++ = SCE_DSI_PROGRAM_END;
@@ -720,33 +724,33 @@ static uint32_t *DsiInterlacedProgram(
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_SECOND_FIELD | SCE_DSI_WAIT_VSYNC |
 		SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_VSYNC_START | DSI_CHANNEL(2));
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vSyncWidth - 2);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_VSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_VSYNC_END | DSI_CHANNEL(2));
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vBackPorch - 3);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_REPEAT(5, lines - 1);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
-	*p++ = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, DSI_CHANNEL(2));
-	*p++ = DsiPixels(width, pixelSize, DSI_CHANNEL(2));
+	p = DsiEmitBlank(p, hbp, SCE_DSI_WAIT_ACTIVE_END, DSI_CHANNEL(2));
+	p = DsiEmitPixels(p, width, pixelSize, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vFrontPorch);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	/* second field */
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_VSYNC);
@@ -754,26 +758,26 @@ static uint32_t *DsiInterlacedProgram(
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vSyncWidth - 1);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_VSYNC_END);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_VSYNC_END | DSI_CHANNEL(3));
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vBackPorch - 2);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_REPEAT(5, lines - 1);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
-	*p++ = DsiBlank(hbp, SCE_DSI_WAIT_ACTIVE_END, DSI_CHANNEL(2));
-	*p++ = DsiPixels(width, pixelSize, DSI_CHANNEL(2));
+	p = DsiEmitBlank(p, hbp, SCE_DSI_WAIT_ACTIVE_END, DSI_CHANNEL(2));
+	p = DsiEmitPixels(p, width, pixelSize, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_REPEAT(3, mode->vFrontPorch - 1);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
-	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
+	p = DsiEmitBlank(p, hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_END;
 	return p;
@@ -796,8 +800,8 @@ static int DsiBuildHdmiProgram(uint32_t *program, const DsiContext *ctx,
 	if (ctx->output == 1)
 		return DsiFixedProgram(program, ctx, mode);
 	if (mode->interlaced)
-		return DsiInterlacedProgram(program, ctx, mode) - program;
-	return DsiProgressiveProgram(program, ctx, mode) - program;
+		return DsiInterlacedProgram(program, &s_dsi[1], mode) - program;
+	return DsiProgressiveProgram(program, &s_dsi[1], mode) - program;
 }
 
 int sceDsiStartMaster(unsigned head)
