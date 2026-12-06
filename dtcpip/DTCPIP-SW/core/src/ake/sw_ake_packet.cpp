@@ -1937,3 +1937,58 @@ extern "C" int swSerializeHeadersExtra3CL0ACopy2(SwAkePacket *self, unsigned cha
 	}
 	return err;
 }
+
+/* variable-length extra blocks */
+struct SwPacketVarExtra44View {
+	unsigned char gap[0x44];
+	const void *data;
+	unsigned int length;
+};
+
+struct SwPacketVarExtra40View {
+	unsigned char gap[0x40];
+	const void *data;
+	unsigned int length;
+};
+
+extern "C" int swSerializeHeadersVar44Copy(SwAkePacket *self, unsigned char *out,
+					   unsigned int *offset)
+{
+	struct SwPacketVarExtra44View *view = (struct SwPacketVarExtra44View *)self;
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	if (view->data == NULL)
+		return 4;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		err = self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	if (err == 0) {
+		memcpy(out + *offset, view->data, view->length);
+		*offset += view->length;
+	}
+	return err;
+}
+
+extern "C" int swSerializeHeadersVar40Copy(SwAkePacket *self, unsigned char *out,
+					   unsigned int *offset)
+{
+	struct SwPacketVarExtra40View *view = (struct SwPacketVarExtra40View *)self;
+	int err;
+
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	if (view->data == NULL)
+		return 4;
+	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		err = self->SwAkePacket::getAkeHeader(out + *offset, offset);
+	if (err == 0) {
+		memcpy(out + *offset, view->data, view->length);
+		*offset += view->length;
+	}
+	return err;
+}

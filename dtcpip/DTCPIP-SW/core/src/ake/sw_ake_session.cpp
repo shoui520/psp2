@@ -16,6 +16,25 @@ SwAkeStateMaskThunk::SwAkeStateMaskThunk(uint64_t value) : mask(value)
 {
 }
 
+/* base-object construction thunks */
+struct SwAkeProcedureInfoThunk {
+	SwAkeProcedureInfo info;
+	SwAkeProcedureInfoThunk();
+};
+SwAkeProcedureInfoThunk::SwAkeProcedureInfoThunk() {}
+
+struct SwPtrListUintThunk {
+	SwPtrList<uint32_t> list;
+	SwPtrListUintThunk();
+};
+SwPtrListUintThunk::SwPtrListUintThunk() {}
+
+struct SwPtrListSinkThreadThunk {
+	SwPtrList<SwSinkAuthThread> list;
+	SwPtrListSinkThreadThunk();
+};
+SwPtrListSinkThreadThunk::SwPtrListSinkThreadThunk() {}
+
 /* base-object construction thunk for SwAkeStateTracker */
 struct SwAkeStateTrackerThunk {
 	SwAkeStateTracker tracker;

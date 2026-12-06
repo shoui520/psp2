@@ -416,12 +416,12 @@ public:
 	virtual void run() = 0;
 
 	int start();
+	static int joinNative(SwThreadStartArg *arg);
 
 protected:
 	static int threadMain(void *self);
 	static int spawnNative(SwThreadStartArg *outArg, int (*entry)(void *),
 			       void *arg, int threadType);
-	static int joinNative(SwThreadStartArg *arg);
 
 	int m_threadType;
 	int m_state;

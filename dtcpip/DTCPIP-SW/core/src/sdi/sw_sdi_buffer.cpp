@@ -47,6 +47,12 @@ private:
 	SdiBuffer *m_buf;
 };
 
+struct SwTtlProbeThunk {
+	SwTtlProbe probe;
+	SwTtlProbeThunk();
+};
+SwTtlProbeThunk::SwTtlProbeThunk() {}
+
 /* base-object construction thunk for SwPtrList<SdiBufferChunk> */
 struct SwPtrListChunkThunk {
 	SwPtrList<SdiBufferChunk> list;

@@ -394,7 +394,31 @@ SwNetAddress::~SwNetAddress()
 {
 }
 
+/* out-of-line copy-construction thunk for SwNetAddress */
+struct SwNetAddressCtorThunk {
+	SwNetAddress address;
+	SwNetAddressCtorThunk(const SwNetAddress &other);
+};
+
+SwNetAddressCtorThunk::SwNetAddressCtorThunk(const SwNetAddress &other)
+	: address(other)
+{
+}
+
 /* base-object construction thunks */
+struct SwListBaseThunk {
+	SwListBase list;
+	SwListBaseThunk();
+};
+SwListBaseThunk::SwListBaseThunk() {}
+
+struct SwMutexThunk {
+	SwMutex mutex;
+	SwMutexThunk();
+};
+SwMutexThunk::SwMutexThunk() {}
+
+
 struct SwListIteratorThunk {
 	SwListIterator iter;
 	explicit SwListIteratorThunk(SwListNode *node);
@@ -1431,16 +1455,54 @@ extern "C" int swNetAddressEqualCopy(void *self, void *other)
 	return result;
 }
 
-extern "C" unsigned int swGetTickMsCopy01(void)
+extern "C" unsigned int swGetTickMsCopy01(void *unused)
 {
+	(void)unused;
 	return swGetTickMs();
+}
+
+extern "C" unsigned int swGetTickMsCopy03(void)
+{
+	SceRtcTick tick;
+
+	sceRtcGetCurrentTick(&tick);
+	return (unsigned int)(tick.tick / 1000ULL);
+}
+
+extern "C" int swTimeWindowInitCopy(void *unused, unsigned int *outNow,
+				    int *outEnd, unsigned int *addA,
+				    unsigned int *addB)
+{
+	int result;
+
+	*outNow = swGetTickMsCopy01(unused);
+	result = (int)(*outNow + *addA + *addB);
+	*outEnd = result;
+	return result;
+}
+
+struct SwThreadHandleView {
+	unsigned char gap[8];
+	int present;			/* +8 */
+	SwThreadStartArg native;	/* +12 */
+};
+
+extern "C" int swThreadJoinHandleCopy(void *self)
+{
+	struct SwThreadHandleView *view = (struct SwThreadHandleView *)self;
+
+	if (view->present != 0) {
+		SwThread::joinNative(&view->native);
+		view->present = 0;
+	}
+	return 0;
 }
 
 extern "C" int swTimeOutsideWindowCopy(void *unused, unsigned int *start,
 				       unsigned int *end)
 {
 	unsigned char result = 0;
-	unsigned int now = swGetTickMsCopy01();
+	unsigned int now = swGetTickMsCopy01(NULL);
 
 	(void)unused;
 	if (*end >= *start) {
