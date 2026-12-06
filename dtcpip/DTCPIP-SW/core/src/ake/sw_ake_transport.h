@@ -18,7 +18,7 @@ public:
 	void start(uint32_t durationMs);
 	void stop();
 	bool isExpired() const;
-	bool isRunning() const { return m_running != 0; }
+	int isRunning() const;
 
 private:
 	uint8_t m_running;
@@ -39,10 +39,10 @@ public:
 	explicit SwAkeCmdTimerThread(SwAkeCmdTimerCallback *cb);
 	virtual ~SwAkeCmdTimerThread();
 
-	void startTimer(uint32_t timeoutMs);
-	void stopTimer();
+	int startTimer(uint32_t timeoutMs);
+	int stopTimer();
 
-	virtual void run();
+	virtual int run();
 
 private:
 	uint8_t m_active;

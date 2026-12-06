@@ -19,11 +19,6 @@ unsigned char swByteAt04Copy2(void *arg)
 	return ((struct SwByteAt04View *)arg)->value;
 }
 
-unsigned char swByteAt04Copy3(void *arg)
-{
-	return ((struct SwByteAt04View *)arg)->value;
-}
-
 int swReturnLocalZeroCopy1(void *arg)
 {
 	int result = 0;

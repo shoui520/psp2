@@ -359,7 +359,7 @@ public:
 				  uint32_t mode, const SwAkeConfig &config,
 				  uint8_t label);
 
-	virtual void run();
+	virtual int run();
 
 	bool isRunning() { return !isStopped(); }
 	void cancel(int reason);
@@ -400,7 +400,7 @@ public:
 
 	int init();
 	void stopCkc();
-	virtual void run();
+	virtual int run();
 
 private:
 	int performCkcExchange();

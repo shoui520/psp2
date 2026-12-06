@@ -221,6 +221,14 @@ unsigned short swShortTruncateCopy(unsigned int value)
 	return local;
 }
 
+/* identity through a local, preserving the call boundary */
+void *swIdentityTailCopy(void *self)
+{
+	void *local = self;
+
+	return swIdentityCopy(local);
+}
+
 /* +0x04 / +0x08: self-link the two cursor fields */
 struct SwLinkPairView {
 	unsigned char gap[4];
@@ -366,18 +374,6 @@ void swByteArgNoopCopy(void *self, unsigned char value)
 
 	(void)self;
 	(void)local;
-}
-
-/* +0x4c: store the constant 4 */
-struct SwWord4CView {
-	unsigned char gap[0x4c];
-	unsigned int value;
-};
-
-int swWord4CStoreCopy(void *self)
-{
-	((struct SwWord4CView *)self)->value = 4;
-	return 4;
 }
 
 /* +0x04 / +0x05: set a flag byte */
@@ -1075,15 +1071,6 @@ int swTestBit25Copy(void *self)
 	else
 		result = 0;
 	return result;
-}
-
-/* byte-swap a 16-bit value */
-unsigned short swSwap16Copy(unsigned int value)
-{
-	unsigned short local = (unsigned short)value;
-
-	return (unsigned short)(((local << 8) & 0xff00u) |
-				((local >> 8) & 0xffu));
 }
 
 /* +0xdc gate that latches a byte at +0xdd */

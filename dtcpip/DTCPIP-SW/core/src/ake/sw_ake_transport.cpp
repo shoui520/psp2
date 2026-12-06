@@ -7,7 +7,6 @@
 #include <string.h>
 #include <new>
 
-extern "C" int swByteAt04Copy3(void *self);
 extern "C" int swTimerStopCopy(SwTimer *timer);
 
 struct SwTimerAt8CView {
@@ -26,7 +25,7 @@ extern "C" int swTimerExpiredAt8CCopy(void *self)
 {
 	struct SwTimerAt8CView *view = (struct SwTimerAt8CView *)self;
 
-	if (swByteAt04Copy3(&view->timer) != 0) {
+	if (view->timer.isRunning() != 0) {
 		view->timer.stop();
 		return 1;
 	}
@@ -171,14 +170,16 @@ bool SwTimer::isExpired() const
 	return elapsed >= m_durationMs;
 }
 
+int SwTimer::isRunning() const
+{
+	return m_running;
+}
+
 /* ---- SwAkeCmdTimerThread ---- */
 
 SwAkeCmdTimerThread::SwAkeCmdTimerThread(SwAkeCmdTimerCallback *cb)
 	: SwThread(TYPE_AKE_CMD_TIMER), m_active(1), m_cb(cb), m_timer()
 {
-	m_reserved[0] = 0;
-	m_reserved[1] = 0;
-	m_reserved[2] = 0;
 }
 
 SwAkeCmdTimerThread::~SwAkeCmdTimerThread()
@@ -188,21 +189,26 @@ SwAkeCmdTimerThread::~SwAkeCmdTimerThread()
 	join();
 }
 
-void SwAkeCmdTimerThread::startTimer(uint32_t timeoutMs)
+int SwAkeCmdTimerThread::startTimer(uint32_t timeoutMs)
 {
+	if (m_timer.isRunning())
+		return 0;
 	m_timer.start(timeoutMs);
+	return 1;
 }
 
-void SwAkeCmdTimerThread::stopTimer()
+int SwAkeCmdTimerThread::stopTimer()
 {
-	m_condMutex.lock();
 	m_active = 0;
+	int locked = m_condMutex.lock();
 	if (m_cond)
 		m_cond->signal();
-	m_condMutex.unlock();
+	if (locked)
+		return m_condMutex.unlock();
+	return locked;
 }
 
-void SwAkeCmdTimerThread::run()
+int SwAkeCmdTimerThread::run()
 {
 	m_result = 0;
 	int err = 0;
@@ -234,6 +240,7 @@ void SwAkeCmdTimerThread::run()
 		}
 	}
 	m_result = err;
+	return err;
 }
 
 /* ---- SwAkeTcpChannel ---- */

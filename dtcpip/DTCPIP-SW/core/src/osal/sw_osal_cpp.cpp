@@ -1317,7 +1317,6 @@ int SwThread::threadMain(void *selfPtr)
 SwThread::SwThread(int threadType)
 	: m_threadType(threadType), m_state(0), m_reserved(0), m_result(4), m_cond(NULL)
 {
-	memset(&m_native, 0, sizeof(m_native));
 }
 
 SwThread::~SwThread()
@@ -1330,6 +1329,12 @@ SwThread::~SwThread()
 int SwThread::getResult() { return m_result; }
 bool SwThread::isStopped() { return m_state == 2; }
 int SwThread::getState() { return m_state; }
+void SwThread::stop() {}
+int SwThread::run()
+{
+	m_result = 4;
+	return 4;
+}
 
 int SwThread::spawnNative(SwThreadStartArg *outArg, int (*entry)(void *),
 			  void *arg, int threadType)
@@ -1461,6 +1466,18 @@ int SwThread::join()
 	return 0;
 }
 
+/* the shared activity-flag clear used by thread teardown paths (+0x84) */
+struct SwThreadActiveView {
+	unsigned char gap[132];
+	unsigned char active;
+};
+
+extern "C" int swThreadClearActiveCopy(void *self)
+{
+	((struct SwThreadActiveView *)self)->active = 0;
+	return 0;
+}
+
 /* ---- Utility helpers ---- */
 
 int swStringToUpper(SwString &str)
@@ -1521,7 +1538,7 @@ uint32_t swSwap32(uint32_t val)
 
 uint16_t swSwap16(uint16_t val)
 {
-	return (uint16_t)((val << 8) | (val >> 8));
+	return (uint16_t)(((val << 8) & 0xff00u) | ((val >> 8) & 0xffu));
 }
 
 extern "C" unsigned short swSwap16Copy2(unsigned short val)
@@ -1639,23 +1656,6 @@ extern "C" int swTimeWindowInitCopy(void *unused, unsigned int *outNow,
 	return result;
 }
 
-struct SwThreadHandleView {
-	unsigned char gap[8];
-	int present;			/* +8 */
-	SwThreadStartArg native;	/* +12 */
-};
-
-extern "C" int swThreadJoinHandleCopy(void *self)
-{
-	struct SwThreadHandleView *view = (struct SwThreadHandleView *)self;
-
-	if (view->present != 0) {
-		SwThread::joinNative(&view->native);
-		view->present = 0;
-	}
-	return 0;
-}
-
 extern "C" int swTimeOutsideWindowCopy(void *unused, unsigned int *start,
 				       unsigned int *end)
 {
@@ -1675,6 +1675,19 @@ extern "C" int swTimeOutsideWindowCopy(void *unused, unsigned int *start,
 /* timeout table: 12 start/end pairs with a per-slot enable byte */
 extern "C" const uint32_t g_swTimeoutDurations[12];
 extern "C" const uint32_t g_swTimeoutUnit;
+
+extern "C" int swByteClearCopy02(void *self);
+extern "C" int swByteClearCopy03(void *self);
+extern "C" int swByteClearCopy04(void *self);
+extern "C" int swByteClearCopy05(void *self);
+extern "C" int swByteClearCopy06(void *self);
+extern "C" int swByteClearCopy07(void *self);
+extern "C" int swByteClearCopy08(void *self);
+extern "C" int swByteClearCopy09(void *self);
+extern "C" int swByteClearCopy10(void *self);
+extern "C" int swByteClearCopy11(void *self);
+extern "C" int swByteClearCopy12(void *self);
+extern "C" int swByteClearCopy13(void *self);
 
 struct SwTimeoutSlotTable {
 	unsigned char preTimeoutFields[0x90];
@@ -1985,4 +1998,152 @@ extern "C" int swTimeoutInitCopy12(void *self)
 			     (unsigned int *)&g_swTimeoutUnit);
 	view->enabled11 = 1;
 	return 1;
+}
+
+struct SwTimeoutStateView {
+	unsigned char gap[136];
+	unsigned int state;		/* +0x88 */
+};
+
+extern "C" int swTimeoutStateAdvanceCopy01(void *self)
+{
+	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
+	int result = (int)view->state;
+
+	if (result == 1) {
+		swTimeoutInitCopy01(self);
+		swTimeoutInitCopy02(self);
+		view->state = 0x10000;
+		return 0x10000;
+	}
+	return result;
+}
+
+extern "C" int swTimeoutStateAdvanceCopy02(void *self)
+{
+	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
+	int result = (int)view->state;
+
+	if (result == 4) {
+		swTimeoutInitCopy05(self);
+		view->state = 0x80000;
+		return 0x80000;
+	}
+	return result;
+}
+
+extern "C" int swTimeoutStateAdvanceCopy03(void *self)
+{
+	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
+	int result = (int)view->state;
+
+	if (result == 0x100000) {
+		swByteClearCopy07(self);
+		swTimeoutInitCopy07(self);
+		view->state = 0x200000;
+		return 0x200000;
+	}
+	return result;
+}
+
+extern "C" int swTimeoutStateAdvanceCopy04(void *self)
+{
+	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
+	int result;
+
+	if (view->state == 0x80000) {
+		swByteClearCopy06(self);
+		swTimeoutInitCopy06(self);
+		view->state = 0x100000;
+		return 0x100000;
+	}
+	result = (int)view->state;
+	if (result == 0x200000) {
+		swByteClearCopy08(self);
+		swTimeoutInitCopy06(self);
+		view->state = 0x100000;
+		return 0x100000;
+	}
+	return result;
+}
+
+extern "C" int swTimeoutStateAdvanceCopy05(void *self, unsigned char flag)
+{
+	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
+	int result = (int)view->state;
+
+	if (result == 2) {
+		if (flag != 0) {
+			swTimeoutInitCopy03(self);
+			swTimeoutInitCopy10(self);
+			view->state = 0x1000000;
+			return 0x1000000;
+		}
+		swTimeoutInitCopy03(self);
+		swTimeoutInitCopy04(self);
+		view->state = 0x40000;
+		return 0x40000;
+	}
+	return result;
+}
+
+extern "C" int swTimeoutStateAdvanceCopy06(void *self, unsigned char flag)
+{
+	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
+	int result = (int)view->state;
+
+	if (result == 0x200000) {
+		if (flag != 0) {
+			swByteClearCopy08(self);
+			swTimeoutInitCopy11(self);
+			view->state = 0x2000000;
+			return 0x2000000;
+		}
+		swByteClearCopy08(self);
+		swTimeoutInitCopy08(self);
+		view->state = 0x400000;
+		return 0x400000;
+	}
+	return result;
+}
+
+extern "C" int swTimeoutStateAdvanceCopy07(void *self, unsigned char flag)
+{
+	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
+	int result;
+
+	if (flag != 0) {
+		result = (int)view->state;
+		if (result == 0x1000000) {
+			swByteClearCopy04(self);
+			swByteClearCopy11(self);
+			view->state = 4;
+			return 4;
+		}
+	} else {
+		result = (int)view->state;
+		if (result == 0x40000) {
+			swByteClearCopy04(self);
+			swByteClearCopy05(self);
+			view->state = 4;
+			return 4;
+		}
+	}
+	return result;
+}
+
+extern "C" int swTimeoutStateAdvanceCopy08(void *self)
+{
+	swByteClearCopy02(self);
+	swByteClearCopy03(self);
+	swByteClearCopy05(self);
+	swByteClearCopy04(self);
+	swByteClearCopy06(self);
+	swByteClearCopy07(self);
+	swByteClearCopy08(self);
+	swByteClearCopy09(self);
+	swByteClearCopy10(self);
+	swByteClearCopy11(self);
+	swByteClearCopy12(self);
+	return swByteClearCopy13(self);
 }

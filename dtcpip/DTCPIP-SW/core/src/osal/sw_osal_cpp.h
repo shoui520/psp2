@@ -410,10 +410,11 @@ public:
 	virtual ~SwThread();
 
 	virtual int getResult();
+	virtual void stop();
 	virtual bool isStopped();
 	virtual int getState();
 	virtual int join();
-	virtual void run() = 0;
+	virtual int run();
 
 	int start();
 	static int joinNative(SwThreadStartArg *arg);

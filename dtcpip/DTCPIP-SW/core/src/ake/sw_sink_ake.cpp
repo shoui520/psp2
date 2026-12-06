@@ -866,7 +866,7 @@ void SwSinkAuthThread::cancel(int reason)
 	}
 }
 
-void SwSinkAuthThread::run()
+int SwSinkAuthThread::run()
 {
 	int err = 0;
 	bool sessionStarted = false;
@@ -961,6 +961,7 @@ void SwSinkAuthThread::run()
 
 	cleanupChannelAndSession();
 	m_result = err;
+	return err;
 }
 
 /* ---- SwSinkCkcThread ---- */
@@ -1062,7 +1063,7 @@ int SwSinkCkcThread::performCkcExchange()
 	return err;
 }
 
-void SwSinkCkcThread::run()
+int SwSinkCkcThread::run()
 {
 	int err = 0;
 	while (m_running) {
@@ -1075,6 +1076,7 @@ void SwSinkCkcThread::run()
 		m_waitMutex.unlock();
 	}
 	m_result = err;
+	return err;
 }
 
 /* move-session state block at +366/+372..+401 */
@@ -1108,6 +1110,16 @@ extern "C" extern "C" int swSinkLoadMoveStateCopy(void *self, const unsigned cha
 	memcpy(view->moveBlockLow, src + 5, 8);
 	memcpy(view->moveBlockMid, src + 13, 10);
 	memcpy(view->moveBlockHigh, src + 23, 10);
+	view->present = 1;
+	return 1;
+}
+
+extern "C" int swSinkSetMoveStateCopy(void *self, unsigned char value)
+{
+	struct SwMoveStateView *view = (struct SwMoveStateView *)self;
+
+	swSinkClearMoveStateCopy(self);
+	view->byte372 = value;
 	view->present = 1;
 	return 1;
 }

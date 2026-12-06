@@ -2839,8 +2839,6 @@ extern "C" int swPacketBuildByte12Copy02(void *self)
 	return err;
 }
 
-extern "C" unsigned short swSwap16Copy(unsigned int value);
-
 extern "C" unsigned int swSwap32Copy(unsigned int value)
 {
 	return (value << 24) | ((value & 0x0000FF00u) << 8) |
@@ -2873,7 +2871,7 @@ extern "C" int swPacketBuildSwap16Copy01(void *self)
 		if (err == 0)
 			err = ((SwAkePacket *)self)->SwAkePacket::buildAkeHeader();
 		if (err == 0) {
-			swapped = swSwap16Copy(view->value);
+			swapped = swSwap16(view->value);
 			memcpy(view->buffer, &swapped, 2);
 		}
 	}
@@ -2903,7 +2901,7 @@ extern "C" int swPacketBuildSwap16Copy02(void *self)
 		if (err == 0)
 			err = ((SwAkePacket *)self)->SwAkePacket::buildAkeHeader();
 		if (err == 0) {
-			swapped = swSwap16Copy(view->value);
+			swapped = swSwap16(view->value);
 			memcpy(view->buffer, &swapped, 2);
 		}
 	}
@@ -3030,7 +3028,7 @@ extern "C" int swPacketBuildTriple40Copy(void *self)
 			err = ((SwAkePacket *)self)->SwAkePacket::buildAkeHeader();
 		if (err == 0) {
 			memcpy(view->buffer, view->first, 40);
-			swapped = swSwap16Copy(view->word34);
+			swapped = swSwap16(view->word34);
 			memcpy((unsigned char *)view->buffer + 40, &swapped, 2);
 			((unsigned char *)view->buffer)[42] =
 				(unsigned char)(((view->byte36 << 4) & 0xF0) |
@@ -3082,7 +3080,7 @@ extern "C" int swPacketBuildComplex92Copy(void *self)
 			err = ((SwAkePacket *)self)->SwAkePacket::buildAkeHeader();
 		if (err == 0) {
 			memcpy(view->buffer, view->first, 40);
-			swapped16 = swSwap16Copy(view->word34);
+			swapped16 = swSwap16(view->word34);
 			memcpy((unsigned char *)view->buffer + 40, &swapped16, 2);
 			((unsigned char *)view->buffer)[42] =
 				(unsigned char)(((view->byte36 << 4) & 0xF0) |
