@@ -433,16 +433,16 @@ int sysVoiceHandleStart(SysVoice *sys, VoiceCommand *cmd)
 		return 0;
 	}
 
+	/* the container's base goes straight into the attach command that replaces this one */
 	SceUID containerUid = (SceUID)cmd->payload.start.startParam.container;
-	void *baseAddr = NULL;
-	if (sceKernelGetMemBlockBase(containerUid, &baseAddr) != 0) {
+	if (sceKernelGetMemBlockBase(containerUid, &cmd->payload.attach.privateBase) != 0) {
 		return SCE_VOICE_ERROR_CONTAINER_INVALID;
 	}
 
 	cmd->commandId = VOICE_CMD_ATTACH;
-	cmd->payload.attach.privateBase = baseAddr;
-	cmd->payload.attach.sharedBase = (uint8_t *)baseAddr + inst->limits.totalMemSize;
 	cmd->payload.attach.containerUid = containerUid;
+	cmd->payload.attach.sharedBase =
+		(uint8_t *)cmd->payload.attach.privateBase + inst->limits.totalMemSize;
 	return sysVoiceDispatchCommand(sys, cmd);
 }
 
