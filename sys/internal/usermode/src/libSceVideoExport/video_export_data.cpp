@@ -39,8 +39,7 @@ extern "C" SceUID sceKernelGetProcessId(void);
 
 /* the parameter of the first call */
 typedef struct VideoExportStartParam {
-	SceUInt32 reserved0;
-	SceUInt32 reserved1;
+	SceUInt32 reserved[2];		/* kept for the next calls, not read */
 	const char *path;		/* the file's name, UTF-8, ends in .mp4 or .m4v */
 	SceUInt32 pathLength;
 	VideoExportCancelFunc cancelFunc;
@@ -48,20 +47,18 @@ typedef struct VideoExportStartParam {
 	void *userdata;
 	void *workMemory;
 	SceSize workMemorySize;
-	char reserved2[0x60];
+	char reservedTail[0x60];	/* must be zero */
 } VideoExportStartParam;
 
 /* what the first call keeps for the next two */
 typedef struct VideoExportState {
-	SceUInt32 reserved0;
-	SceUInt32 reserved1;
-	SceUInt32 reserved2;
+	SceUInt32 reserved[3];		/* the first two words of the parameter */
 	SceUInt32 pathLength;
 	VideoExportCancelFunc cancelFunc;
 	VideoExportProgressFunc progressFunc;
 	void *userdata;
 	void *workMemory;
-	SceUInt8 reserved3[0x68];
+	SceUInt8 reservedTail[0x68];
 	char path[0x100];		/* the file's name */
 	char mountPoint[0x10];		/* where the work directory is mounted */
 	char titleId[10];
@@ -99,12 +96,11 @@ extern "C" SceInt32 SceVideoExportData_3488EA69(const VideoExportStartParam *par
 	path = param->path;
 	if (path == NULL || param->workMemory == NULL)
 		return VIDEO_EXPORT_ERROR_PARAM;
-	for (i = 0; i < sizeof(param->reserved2); i++) {
-		if (param->reserved2[i] != 0)
+	for (i = 0; i < sizeof(param->reservedTail); i++) {
+		if (param->reservedTail[i] != 0)
 			return VIDEO_EXPORT_ERROR_PARAM;
 	}
 	ret = 0;
-	value = 0;
 	if (param->workMemorySize < VIDEO_EXPORT_HEAP_SIZE) {
 		ret = VIDEO_EXPORT_ERROR_PARAM;
 		goto end;
@@ -132,7 +128,8 @@ extern "C" SceInt32 SceVideoExportData_3488EA69(const VideoExportStartParam *par
 	sceAppMgrGetDevInfo("ux0:", &maxSize, &freeSize);
 	if (freeSize < VIDEO_EXPORT_MIN_FREE_SIZE) {
 		ret = VIDEO_EXPORT_ERROR_NO_SPACE;
-	} else if (sceRegMgrSystemParamGetInt(VIDEO_EXPORT_PARAM_MEDIA_FULL, &value) == 0 &&
+	} else if ((value = 0,
+		    sceRegMgrSystemParamGetInt(VIDEO_EXPORT_PARAM_MEDIA_FULL, &value) == 0) &&
 		   value == 1) {
 		ret = VIDEO_EXPORT_ERROR_NO_SPACE;
 	} else {
@@ -155,8 +152,8 @@ extern "C" SceInt32 SceVideoExportData_3488EA69(const VideoExportStartParam *par
 				sceIoClose(fd);
 				sceIoRemove(file);
 				sceClibStrncpy(videoExportState.path, param->path, param->pathLength);
-				videoExportState.reserved1 = param->reserved1;
-				videoExportState.reserved0 = param->reserved0;
+				videoExportState.reserved[1] = param->reserved[1];
+				videoExportState.reserved[0] = param->reserved[0];
 				videoExportState.pathLength = param->pathLength;
 				videoExportState.cancelFunc = param->cancelFunc;
 				videoExportState.progressFunc = param->progressFunc;

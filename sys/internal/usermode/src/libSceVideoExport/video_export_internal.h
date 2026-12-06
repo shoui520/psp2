@@ -38,21 +38,21 @@
 /* SceVideoExportEmpr_8493BF31's input and output */
 typedef struct VideoExportEmprInput {
 	char path[VIDEO_EXPORT_MAX_FS_PATH];
-	SceUInt8 reserved0[64];
+	SceUInt8 reserved[64];		/* must be zero */
 	SceInt32 mode;
 	VideoExportCancelFunc cancelFunc;
 	VideoExportProgressFunc progressFunc;
 	void *userdata;
 	void *workMemory;
 	SceSize workMemorySize;
-	SceUInt8 reserved1[64];
+	SceUInt8 reservedTail[64];	/* must be zero */
 } VideoExportEmprInput;
 
 typedef struct VideoExportEmprOutput {
 	char path[VIDEO_EXPORT_MAX_FS_PATH];
-	SceInt32 reserved0;
-	SceInt32 reserved1;
-	SceUInt8 reserved2[64];
+	SceInt32 contentIdLow;		/* the service's VideoExportOutputParam content id */
+	SceInt32 contentIdHigh;
+	SceUInt8 reserved[64];
 } VideoExportEmprOutput;
 
 /* one connection to the media service */

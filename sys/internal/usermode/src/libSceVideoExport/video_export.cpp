@@ -10,6 +10,7 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/sysmem/memblock.h>
 #include <kernel/threadmgr.h>
+#include <appmgr/appmgr.h>
 #include "../../../../../vsh/lowlayer/src/ipmi/ipmi_error.h"
 #include "video_export_internal.h"
 
@@ -25,19 +26,6 @@
 #define VIDEO_EXPORT_LAUNCH_STATE_NONE		0
 #define VIDEO_EXPORT_LAUNCH_STATE_LAUNCHED	1
 #define VIDEO_EXPORT_LAUNCH_STATE_READY		2
-
-/* the application's launch by URI (SceAppMgr): the callbacks it reports to */
-typedef struct VideoExportLaunchParam {
-	SceSize size;
-	SceInt32 reserved04;
-	SceInt32 reserved08;
-	SceUID appLaunchCallback;
-	SceUID getParamCallback;
-	SceInt32 reserved14;
-	SceUInt8 reserved18[40];
-} VideoExportLaunchParam;
-
-extern "C" int sceAppMgrLaunchAppByUri2(const char *uri, const VideoExportLaunchParam *param);
 
 static __attribute__((noinline)) void videoExportFree(VideoExportSession *session, void *ptr)
 {
@@ -94,7 +82,7 @@ static int videoExportOpenSession(VideoExportSession *session, VideoExportCancel
 	SceInt32 connectResult;
 	SceUID appLaunchCallback;
 	SceUID getParamCallback;
-	VideoExportLaunchParam launchParam;
+	AppmgrLaunchAppByNameOption launchParam;
 	int retry;
 	int ret;
 	int error;
@@ -169,12 +157,12 @@ static int videoExportOpenSession(VideoExportSession *session, VideoExportCancel
 				retry++;
 				if (launchState == VIDEO_EXPORT_LAUNCH_STATE_NONE) {
 					sceClibMemset(&launchParam, 0, sizeof(launchParam));
-					launchParam.reserved08 = -1;
-					launchParam.appLaunchCallback = appLaunchCallback;
+					launchParam.reserved = (SceUInt32)-1;
+					launchParam.launchCallbackId = appLaunchCallback;
 					launchParam.size = sizeof(launchParam);
-					launchParam.reserved04 = 0;
-					launchParam.getParamCallback = getParamCallback;
-					launchParam.reserved14 = -1;
+					launchParam.launchMode = 0;
+					launchParam.paramCallbackId = getParamCallback;
+					launchParam.creatorAppId = -1;
 					sceAppMgrLaunchAppByUri2("avmedia_service:", &launchParam);
 				}
 				sceKernelDelayThread(VIDEO_EXPORT_CONNECT_RETRY_USEC);
@@ -325,35 +313,24 @@ extern "C" SceInt32 sceVideoExportFromFile(const VideoExportInputParam *pItems, 
 	int j;
 	int ret;
 
-	if (pItems == NULL) {
-		ret = VIDEO_EXPORT_ERROR_PARAM;
-		goto end;
-	}
-	if (count == 0 || (SceUInt32)count > VIDEO_EXPORT_MAX_ITEMS) {
-		ret = VIDEO_EXPORT_ERROR_PARAM;
-		goto end;
-	}
+	if (pItems == NULL)
+		return VIDEO_EXPORT_ERROR_PARAM;
+	if (count == 0 || (SceUInt32)count > VIDEO_EXPORT_MAX_ITEMS)
+		return VIDEO_EXPORT_ERROR_PARAM;
 	if (mode <= 1) {
-		if (mode < 0) {
-			ret = VIDEO_EXPORT_ERROR_PARAM;
-			goto end;
-		}
+		if (mode < 0)
+			return VIDEO_EXPORT_ERROR_PARAM;
 	} else if (mode > 2) {
-		ret = VIDEO_EXPORT_ERROR_PARAM;
-		goto end;
+		return VIDEO_EXPORT_ERROR_PARAM;
 	}
 	pItem = pItems;
 	for (i = 0; i < (SceUInt32)count; i++) {
-		if (pItem->mode != 0 && pItem->mode != 1) {
-			ret = VIDEO_EXPORT_ERROR_PARAM;
-			goto end;
-		}
+		if (pItem->mode != 0 && pItem->mode != 1)
+			return VIDEO_EXPORT_ERROR_PARAM;
 		pByte = (const char *)pItem;
 		for (j = 0; j < 60; j++) {
-			if (pByte[offsetof(VideoExportInputParam, reserved)] != 0) {
-				ret = VIDEO_EXPORT_ERROR_PARAM;
-				goto end;
-			}
+			if (pByte[offsetof(VideoExportInputParam, reserved)] != 0)
+				return VIDEO_EXPORT_ERROR_PARAM;
 			pByte++;
 		}
 		pItem++;
@@ -375,14 +352,11 @@ extern "C" SceInt32 sceVideoExportFromFile(const VideoExportInputParam *pItems, 
 	session.pWorkMemory = workMemory;
 	session.progressMode = 0;
 	ret = videoExportOpenSession(&session, cancelFunc, userdata);
-	if (ret == 0) {
-		int result = videoExportRun(&session, count, pItems, mode, cancelFunc, progressFunc,
-					    userdata, pResults);
-
-		videoExportCloseSession(&session);
-		ret = result;
-	}
-end:
+	if (ret != 0)
+		return ret;
+	ret = videoExportRun(&session, count, pItems, mode, cancelFunc, progressFunc, userdata,
+			     pResults);
+	videoExportCloseSession(&session);
 	return ret;
 }
 
@@ -405,7 +379,7 @@ extern "C" SceInt32 SceVideoExportEmpr_8493BF31(const VideoExportEmprInput *pInp
 		return VIDEO_EXPORT_ERROR_PARAM;
 	pByte = (const char *)pInput;
 	for (i = 0; i < 64; i++) {
-		if (pByte[offsetof(VideoExportEmprInput, reserved0)] != 0)
+		if (pByte[offsetof(VideoExportEmprInput, reserved)] != 0)
 			return VIDEO_EXPORT_ERROR_PARAM;
 		pByte++;
 	}
@@ -415,14 +389,14 @@ extern "C" SceInt32 SceVideoExportEmpr_8493BF31(const VideoExportEmprInput *pInp
 		return VIDEO_EXPORT_ERROR_PARAM;
 	pByte = (const char *)pInput;
 	for (i = 0; i < 64; i++) {
-		if (pByte[offsetof(VideoExportEmprInput, reserved1)] != 0)
+		if (pByte[offsetof(VideoExportEmprInput, reservedTail)] != 0)
 			return VIDEO_EXPORT_ERROR_PARAM;
 		pByte++;
 	}
 	sceClibMemset(pOutput, 0, sizeof(*pOutput));
 	session.pClient = NULL;
-	pOutput->reserved0 = -1;
-	pOutput->reserved1 = -1;
+	pOutput->contentIdLow = -1;
+	pOutput->contentIdHigh = -1;
 	session.requestId = -1;
 	session.mspace = NULL;
 	session.memblockId = 0;
@@ -451,8 +425,8 @@ extern "C" SceInt32 SceVideoExportEmpr_8493BF31(const VideoExportEmprInput *pInp
 
 		sceClibStrncpy(pOutput->path, pResult->path, VIDEO_EXPORT_MAX_FS_PATH);
 		contentIdHigh = pResult->contentIdHigh;
-		pOutput->reserved0 = pResult->contentIdLow;
-		pOutput->reserved1 = contentIdHigh;
+		pOutput->contentIdLow = pResult->contentIdLow;
+		pOutput->contentIdHigh = contentIdHigh;
 	}
 	return result;
 }
