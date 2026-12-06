@@ -700,7 +700,7 @@ static uint32_t *DsiInterlacedProgram(
 	uint32_t *program, const DsiContext *ctx, const DsiVicMode *mode)
 {
 	uint32_t *p = program;
-	uint32_t hsa, hbp, width, lines, active;
+	uint32_t hsa, hbp, width, lines;
 	unsigned pixelSize = ctx->pixelSize;
 
 	lines = mode->vTotal + 1 - 2 * (mode->vSyncWidth + mode->vFrontPorch +
@@ -713,7 +713,6 @@ static uint32_t *DsiInterlacedProgram(
 	hbp = 0;
 	if (mode->flags & DSI_MODE_HBP_BLANKING)
 		hbp = ((mode->hBackPorch * pixelSize >> 3) - 10) | 0x80000000;
-	active = SCE_DSI_PROGRAM_REPEAT(5, lines - 1);
 
 	*p++ = SCE_DSI_PROGRAM_REPEAT(0x15, 0xffff);
 	*p++ = ctx->lanes == 3 ? DSI_SETUP_HDMI_3LANE : DSI_SETUP_HDMI;
@@ -737,7 +736,7 @@ static uint32_t *DsiInterlacedProgram(
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
 	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
-	*p++ = active;
+	*p++ = SCE_DSI_PROGRAM_REPEAT(5, lines - 1);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
 	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
@@ -764,7 +763,7 @@ static uint32_t *DsiInterlacedProgram(
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
 	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_END | DSI_CHANNEL(2));
-	*p++ = active;
+	*p++ = SCE_DSI_PROGRAM_REPEAT(5, lines - 1);
 	*p++ = SCE_DSI_PROGRAM_WAIT(SCE_DSI_WAIT_HSYNC);
 	*p++ = SCE_DSI_PROGRAM_SHORT(DSI_HSYNC_START | DSI_CHANNEL(2));
 	*p++ = DsiBlank(hsa, SCE_DSI_WAIT_HSYNC_END, DSI_CHANNEL(2));
