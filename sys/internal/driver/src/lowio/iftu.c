@@ -277,15 +277,15 @@ static const struct {
 
 static __attribute__((noinline)) int IftuInit(void)
 {
-	SceKernelAllocMemBlockKernelOpt opt;
 	IftuPlane *plane;
 	IftuPlane *converter = &s_iftuPlanes[IFTU_CONVERTER];
-	void *base;
 	unsigned int i;
 	int ret;
 
 	memset(s_iftuPlanes, 0, sizeof(s_iftuPlanes));
 	for (i = 0; i < 5; i++) {
+		void *base;
+
 		plane = &s_iftuPlanes[i];
 		plane->bilinear = 1;
 		plane->alpha = 0xff;
@@ -295,10 +295,11 @@ static __attribute__((noinline)) int IftuInit(void)
 				0x1000, 0, NULL);
 		else
 			plane->eventFlag = -1;
-		memset(&opt, 0, sizeof(opt));
-		opt.size = 0x58;
-		opt.attr = 2;
-		opt.paddr = s_iftuDevices[i].paddr;
+		SceKernelAllocMemBlockKernelOpt opt = {
+			.size = sizeof(opt),
+			.attr = 2,
+			.paddr = s_iftuDevices[i].paddr,
+		};
 		ret = sceKernelAllocMemBlockForKernel(s_iftuDevices[i].name, 0x20100806,
 			0x1000, &opt);
 		if (ret < 0)
@@ -628,11 +629,12 @@ int sceIftuEnable(unsigned int index)
 		}
 		for (i = 0; i < 2; i++) {
 			volatile SceIftuBufferRegisters *buffer = &regs->buffer[i];
+			uint32_t fmt = plane->planeState.fb.pixelformat;
 
 			buffer->dstFormat = plane->output.pixelFormat;
 			buffer->dstWidth = plane->output.width;
 			buffer->dstHeight = plane->output.height;
-			if (plane->planeState.fb.pixelformat == 0)
+			if (fmt == 0)
 				IftuLoadBlank(buffer, plane);
 			else
 				IftuLoadSource(buffer, &plane->planeState);

@@ -404,7 +404,7 @@ static __attribute__((noinline)) int DsiInit(void)
 	revision = ScePervasiveForDriver_714EEFB7();
 	s_dsi[0].output = 0;
 	s_dsi[1].lanes = 3;
-	s_dsiPhyOledCurrent = (revision & 0x1ff00) > 0xff ? s_dsiPhyOled : s_dsiPhyOledEs;
+	s_dsiPhyOledCurrent = (revision & 0x1ff00) <= 0xff ? s_dsiPhyOledEs : s_dsiPhyOled;
 	s_dsiVicTable[0].mode = &s_dsiModeOled60;
 	s_dsiVicTable[1].mode = &s_dsiModeOled50;
 	s_dsiVicTable[2].mode = &s_dsiModeOled48;

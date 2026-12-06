@@ -255,22 +255,18 @@ int LowioPixelClockInit(void)
 }
 
 #if !LOWIO_KBL
-static const PixelClockSetting *PixelClockFind(uint32_t clock)
-{
-	unsigned i;
-
-	for (i = 0; i < 20; i++) {
-		if (s_pixelClocks[i].clock == clock)
-			return s_pixelClocks[i].setting;
-	}
-	return NULL;
-}
-
 int ScePervasiveForDriver_243D0E78(uint32_t clock,
 	double *frequency, double *pixelFrequency)
 {
-	const PixelClockSetting *setting = PixelClockFind(clock);
+	const PixelClockSetting *setting = NULL;
+	unsigned i;
 
+	for (i = 0; i < 20; i++) {
+		if (s_pixelClocks[i].clock == clock) {
+			setting = s_pixelClocks[i].setting;
+			break;
+		}
+	}
 	if (!setting)
 		return (int)0x803f0000;
 	if (frequency)
@@ -346,13 +342,19 @@ int ScePervasiveForDriver_91C80C41(unsigned head, uint32_t clock)
 		PixelClockDisable(head);
 		return 0;
 	}
-	setting = PixelClockFind(clock);
+	setting = NULL;
+	for (i = 0; i < 20; i++) {
+		if (s_pixelClocks[i].clock == clock) {
+			setting = s_pixelClocks[i].setting;
+			break;
+		}
+	}
 	if (!setting)
 		return (int)0x803f0000;
 	ctx = &s_pixelClock[head];
 	regs = ctx->registers;
 	current = ctx->setting;
-	if (setting == current)
+	if (current == setting)
 		return 0;
 	regs->outputReset = 1;
 	regs->dividerReset = 1;
