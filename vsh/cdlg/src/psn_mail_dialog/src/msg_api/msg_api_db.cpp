@@ -983,6 +983,20 @@ void MsgApiDb::ParseOfferExt(IntrusivePtr<SqliteResult> &res, MsgApiMessageInfo 
 	info->ext.offer.gameDataType = res->GetColumnInt(15);
 }
 
+#ifdef PSM_PROXY_BUILD
+static bool ContainsSubstring(const char *haystack, const char *needle)
+{
+	SceSize needleLen = sce_paf_strlen(needle);
+	if (needleLen == 0)
+		return true;
+	for (const char *p = haystack; *p != '\0'; ++p) {
+		if (*p == *needle && sce_paf_strncmp(p, needle, needleLen) == 0)
+			return true;
+	}
+	return false;
+}
+#endif
+
 void MsgApiDb::ParseInviteExt(IntrusivePtr<SqliteResult> &res, MsgApiMessageInfo *info)
 {
 	const char *titleId = res->GetColumnText(9);
@@ -1024,7 +1038,11 @@ void MsgApiDb::ParseInviteExt(IntrusivePtr<SqliteResult> &res, MsgApiMessageInfo
 	const char *availPlats = res->GetColumnText(16);
 	if (availPlats != NULL) {
 		for (int i = 0; i < 2; ++i) {
+#ifdef PSM_PROXY_BUILD
+			if (ContainsSubstring(availPlats, s_platformFlags[i].token))
+#else
 			if (sce_paf_strstr(availPlats, s_platformFlags[i].token) != NULL)
+#endif
 				info->ext.invite.targetPlatformFlags |= s_platformFlags[i].flag;
 		}
 	}
@@ -1054,7 +1072,11 @@ void MsgApiDb::ParseSmapsExt(IntrusivePtr<SqliteResult> &res, MsgApiMessageInfo 
 	const char *availPlats = res->GetColumnText(14);
 	if (availPlats != NULL) {
 		for (int i = 0; i < 2; ++i) {
+#ifdef PSM_PROXY_BUILD
+			if (ContainsSubstring(availPlats, s_platformFlags[i].token))
+#else
 			if (sce_paf_strstr(availPlats, s_platformFlags[i].token) != NULL)
+#endif
 				info->ext.smaps.targetPlatformFlags |= s_platformFlags[i].flag;
 		}
 	}

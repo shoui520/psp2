@@ -26,10 +26,12 @@ namespace msg_api {
 
 PathConfig::~PathConfig()
 {
+#ifndef PSM_PROXY_BUILD
 	if (m_workMount[0] != '\0')
 		sceAppMgrUmount(m_workMount);
 	if (m_appDataMount[0] != '\0')
 		sceAppMgrUmount(m_appDataMount);
+#endif
 }
 
 SceInt32 PathConfig::Init(SceUInt32 flags)

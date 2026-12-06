@@ -392,6 +392,19 @@ SceInt32 MsgApiSessionImpl::Term()
 	return ret;
 }
 
+#ifdef PSM_PROXY_BUILD
+extern "C" unsigned long long sce_paf_strtoull(const char *nptr, char **endptr, int base);
+#endif
+
+static SceInt64 ParseDecimalInt64(const char *s)
+{
+#ifdef PSM_PROXY_BUILD
+	return static_cast<SceInt64>(sce_paf_strtoull(s, NULL, 10));
+#else
+	return sce_paf_strtoll(s, NULL, 10);
+#endif
+}
+
 SceInt32 MsgApiSessionImpl::ResolveRowId(SceInt64 groupId, const char *msgIdStr,
 					 SceInt64 *outRowId)
 {
@@ -400,7 +413,7 @@ SceInt32 MsgApiSessionImpl::ResolveRowId(SceInt64 groupId, const char *msgIdStr,
 		return m_core->m_db->FindInviteRowId(msgIdStr, outRowId);
 	if (kindMask == GROUP_ID_SENT_MASK)
 		return m_core->m_db->FindRowIdBySentMsgId(msgIdStr, outRowId);
-	*outRowId = sce_paf_strtoll(msgIdStr, NULL, 10);
+	*outRowId = ParseDecimalInt64(msgIdStr);
 	return 0;
 }
 
@@ -412,7 +425,7 @@ SceInt32 MsgApiSessionImpl::ResolveAttachmentKey(SceInt64 groupId, const char *m
 	case GROUP_ID_OFFER_MASK:
 	case GROUP_ID_LOCAL_MASK:
 		*outGroupId = groupId;
-		*outMsgId = sce_paf_strtoll(msgIdStr, NULL, 10);
+		*outMsgId = ParseDecimalInt64(msgIdStr);
 		return 0;
 	case GROUP_ID_INVITE_MASK:
 		*outGroupId = groupId;
@@ -421,12 +434,12 @@ SceInt32 MsgApiSessionImpl::ResolveAttachmentKey(SceInt64 groupId, const char *m
 		return m_core->m_db->FindGroupAndFakeUidBySentMsgId(msgIdStr, outGroupId, outMsgId);
 	case GROUP_ID_SMAPS_MASK:
 		*outGroupId = GROUP_ID_SMAPS_MASK | 1LL;
-		*outMsgId = sce_paf_strtoll(msgIdStr, NULL, 10);
+		*outMsgId = ParseDecimalInt64(msgIdStr);
 		return 0;
 	default:
 		*outGroupId = groupId;
 		return m_core->m_db->FindFakeUidByGroupAndUid(
-			groupId, sce_paf_strtoll(msgIdStr, NULL, 10), outMsgId);
+			groupId, ParseDecimalInt64(msgIdStr), outMsgId);
 	}
 }
 
