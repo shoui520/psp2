@@ -1076,3 +1076,38 @@ void SwSinkCkcThread::run()
 	}
 	m_result = err;
 }
+
+/* move-session state block at +366/+372..+401 */
+struct SwMoveStateView {
+	unsigned char gap[366];
+	unsigned char present;		/* +366 */
+	unsigned char gap367[5];	/* +367 */
+	unsigned char byte372;		/* +372 */
+	unsigned char moveBlockLow[8];	/* +373 */
+	unsigned char moveBlockMid[10];	/* +381 */
+	unsigned char moveBlockHigh[10];	/* +391 */
+};
+
+extern "C" extern "C" int swSinkClearMoveStateCopy(void *self)
+{
+	struct SwMoveStateView *view = (struct SwMoveStateView *)self;
+
+	view->byte372 = 0;
+	memset(view->moveBlockLow, 0, 8);
+	memset(view->moveBlockMid, 0, 10);
+	memset(view->moveBlockHigh, 0, 10);
+	view->present = 0;
+	return 0;
+}
+
+extern "C" extern "C" int swSinkLoadMoveStateCopy(void *self, const unsigned char *src)
+{
+	struct SwMoveStateView *view = (struct SwMoveStateView *)self;
+
+	view->byte372 = src[4];
+	memcpy(view->moveBlockLow, src + 5, 8);
+	memcpy(view->moveBlockMid, src + 13, 10);
+	memcpy(view->moveBlockHigh, src + 23, 10);
+	view->present = 1;
+	return 1;
+}

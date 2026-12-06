@@ -758,6 +758,40 @@ extern "C" int swSerializeHeadersCopy(SwAkePacket *self, unsigned char *out,
 	return err;
 }
 
+/* concrete-class extra getters */
+extern "C" int swAkeExtraClearCopy(void *self, unsigned int unused1,
+				   unsigned int unused2, unsigned char *outByte,
+				   unsigned int *outWord)
+{
+	(void)self;
+	(void)unused1;
+	(void)unused2;
+	*outByte = 0;
+	*outWord = 0;
+	return 0;
+}
+
+struct SwPtr44AbsentView {
+	unsigned char gap[0x2c];
+	const void *pointer;
+};
+
+extern "C" int swAkeExtraOptionalCopy(void *self, unsigned int unused1,
+				      unsigned int unused2, unsigned char *outByte,
+				      unsigned int *outWord)
+{
+	struct SwPtr44AbsentView *view = (struct SwPtr44AbsentView *)self;
+
+	(void)unused1;
+	(void)unused2;
+	*outByte = 0;
+	*outWord = 1;
+	if (view->pointer != NULL)
+		return 0;
+	*outWord = 0;
+	return 4;
+}
+
 extern "C" unsigned short swSwap16Copy2(unsigned short val);
 
 /* swapped 16-bit values from +0x3c/+0x44/+0x4c pointers */

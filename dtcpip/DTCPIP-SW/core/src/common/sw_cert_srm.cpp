@@ -599,3 +599,15 @@ int SwSrm::isDeviceRevokedRaw(uint8_t *outRevoked, uint8_t highByte, uint32_t lo
 	}
 	return err;
 }
+
+struct SwDeviceIdSourceView {
+	unsigned char gap[4];
+	unsigned char raw[5];
+};
+
+extern "C" int swDeviceIdSetAt04Copy(void *self, SwDeviceId *deviceId)
+{
+	struct SwDeviceIdSourceView *view = (struct SwDeviceIdSourceView *)self;
+
+	return deviceId->set(view->raw);
+}

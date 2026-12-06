@@ -96,6 +96,35 @@ int swWord88Advance20000Copy(void *self)
 	return result;
 }
 
+struct SwPtr48View {
+	unsigned char gap[0x48];
+	unsigned char *pointer;
+};
+
+/* +0x48 pointer: 8, 8, 10 bytes plus the byte at +26 */
+struct SwPtr48TripleView {
+	unsigned char first[8];
+	unsigned char second[8];
+	unsigned char third[10];
+	unsigned char flag;
+};
+
+int swPtr48GetTriple10ByteCopy(void *self, void *out8a, void *out8b,
+			       void *out10, unsigned char *outFlag)
+{
+	struct SwPtr48View *view = (struct SwPtr48View *)self;
+
+	if (out8a == 0 || out8b == 0 || out10 == 0 || outFlag == 0)
+		return 5;
+	if (view->pointer == 0)
+		return 4;
+	memcpy(out8a, ((struct SwPtr48TripleView *)view->pointer)->first, 8);
+	memcpy(out8b, ((struct SwPtr48TripleView *)view->pointer)->second, 8);
+	memcpy(out10, ((struct SwPtr48TripleView *)view->pointer)->third, 10);
+	*outFlag = ((struct SwPtr48TripleView *)view->pointer)->flag;
+	return 0;
+}
+
 /* +0x18: store an argument byte and return it */
 struct SwByte18View {
 	unsigned char gap[0x18];

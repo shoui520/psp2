@@ -7,6 +7,32 @@
 #include <string.h>
 #include <new>
 
+extern "C" int swByteAt04Copy3(void *self);
+extern "C" int swTimerStopCopy(SwTimer *timer);
+
+struct SwTimerAt8CView {
+	unsigned char gap[140];
+	SwTimer timer;
+};
+
+extern "C" int swTimerStopAt8CCopy(void *self)
+{
+	struct SwTimerAt8CView *view = (struct SwTimerAt8CView *)self;
+
+	return swTimerStopCopy(&view->timer);
+}
+
+extern "C" int swTimerExpiredAt8CCopy(void *self)
+{
+	struct SwTimerAt8CView *view = (struct SwTimerAt8CView *)self;
+
+	if (swByteAt04Copy3(&view->timer) != 0) {
+		view->timer.stop();
+		return 1;
+	}
+	return 0;
+}
+
 extern "C" int SwMwUriIsSet(const void *uri);
 
 /* base-object construction/destruction thunks */
