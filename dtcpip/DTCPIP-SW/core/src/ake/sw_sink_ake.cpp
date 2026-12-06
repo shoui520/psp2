@@ -1371,3 +1371,95 @@ extern "C" int swMoveDispatcherCopy(void *self, void *pkt)
 	destroyVtbl = (struct SwMovePacketDestroyVtbl *)*(void **)pkt;
 	return destroyVtbl->destroy(pkt);
 }
+
+/* CKC label/request helpers (AKE session view) */
+struct SwCkcLabelView {
+	unsigned char gap[0xd0];
+	unsigned short label;		/* +0xd0 */
+};
+
+struct SwCkcLabelVtbl {
+	void *slots[5];
+	int (*apply)(void *self, int one);
+};
+
+extern "C" int swCkcSetLabelCopy(void *self, unsigned int value)
+{
+	struct SwCkcLabelView *view = (struct SwCkcLabelView *)self;
+	struct SwCkcLabelVtbl *vtbl =
+		(struct SwCkcLabelVtbl *)*(void **)self;
+
+	if (value > 0x3FF)
+		return 5;
+	view->label = (unsigned short)value;
+	return vtbl->apply(self, 1);
+}
+
+struct SwCkcRequestVtbl {
+	void *slots[6];
+	int (*request)(void *self, void *arg, int one);
+};
+
+extern "C" int swCkcRequestCopy(void *self, void *arg)
+{
+	struct SwCkcRequestVtbl *vtbl =
+		(struct SwCkcRequestVtbl *)*(void **)self;
+
+	if (arg == NULL)
+		return 5;
+	return vtbl->request(self, arg, 1);
+}
+
+struct SwStatusPacketVtbl {
+	void *slots[15];
+	int (*getStatus)(void *self, unsigned char *out);
+};
+
+struct SwStatusSessionVtbl {
+	void *offsetToTop;
+	void *typeInfo;
+	void *thirdSlot;
+	int (*onAuthError)(void *self, int err, int sendStatus);
+	void *slot4To15[12];
+	void (*handleReceived)(void *self, void *pkt);
+};
+
+extern "C" int swSinkStatusDispatchCopy(void *self, void *pkt)
+{
+	struct SwStatusSessionVtbl *sessionVtbl =
+		(struct SwStatusSessionVtbl *)*(void **)self;
+	struct SwStatusPacketVtbl *pktVtbl =
+		(struct SwStatusPacketVtbl *)*(void **)pkt;
+	unsigned char status = 0;
+	int got = pktVtbl->getStatus(pkt, &status);
+
+	sessionVtbl->handleReceived(self, pkt);
+	if (got != 0) {
+		int err;
+		int authError = 0;
+
+		switch (status) {
+		case 1: err = 1543; break;
+		case 2: err = 1544; break;
+		case 4: authError = 1; err = 1545; break;
+		case 0x80: err = 1546; break;
+		case 0xC0: err = 1547; break;
+		case 0xFF: err = 1548; break;
+		case 0x91: err = 1549; break;
+		case 0x90: err = 1550; break;
+		case 0xA0: err = 1553; break;
+		case 0x28: err = 1554; break;
+		case 0x22: err = 1555; break;
+		case 0x23: err = 1556; break;
+		default: err = 1; break;
+		}
+		if (authError != 0)
+			sessionVtbl->onAuthError(self, err, 1);
+		else
+			((SwSinkAkeSession *)self)->callSendAckCode(
+				(unsigned int)err);
+	} else {
+		((SwSinkAkeSession *)self)->callOnAuthCompleteDirect();
+	}
+	return 0;
+}

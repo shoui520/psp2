@@ -296,6 +296,15 @@ public:
 		return sendAckResponse(reinterpret_cast<const SwAkePacket *>(
 			static_cast<uintptr_t>(arg)));
 	}
+	__attribute__((always_inline)) int callSendAckCode(unsigned int code)
+	{
+		return sendAckResponse(reinterpret_cast<const SwAkePacket *>(
+			static_cast<uintptr_t>(code)));
+	}
+	__attribute__((always_inline)) void callOnAuthCompleteDirect()
+	{
+		SwAkeSessionBase::onAuthComplete();
+	}
 
 	virtual void onAuthComplete();
 	virtual void onKeyCommitted();
