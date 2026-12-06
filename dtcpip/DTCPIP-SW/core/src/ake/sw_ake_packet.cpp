@@ -3152,3 +3152,913 @@ extern "C" int swPacketBuildFlags12Copy(void *self)
 	}
 	return err;
 }
+
+/* parse-with-extra-block views (per concrete-class offsets) */
+struct SwParse52View {
+	unsigned char gap30[0x30];
+	void *cached;
+	const unsigned char *raw;
+	unsigned int length;
+	void *buffer;
+};
+
+struct SwParse56View {
+	unsigned char gap34[0x34];
+	void *cached;
+	const unsigned char *raw;
+	unsigned int length;
+	void *buffer;
+	unsigned int capacity;
+};
+
+struct SwParse60View {
+	unsigned char gap3c[0x3c];
+	const unsigned char *raw;
+	unsigned int length;
+	void *buffer;
+	unsigned int capacity;
+};
+
+struct SwParse64View {
+	unsigned char gap40[0x40];
+	const unsigned char *raw;
+	unsigned int length;
+	void *buffer;
+	unsigned int capacity;
+};
+
+struct SwParse68View {
+	unsigned char gap44[0x44];
+	const unsigned char *raw;
+	unsigned int length;
+	void *buffer;
+	unsigned int capacity;
+};
+
+extern "C" int swPacketParseExtraCopy01(void *self)
+{
+	struct SwParse60View *v = (struct SwParse60View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 44 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[44];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 44);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy02(void *self)
+{
+	struct SwParse60View *v = (struct SwParse60View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 104 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->capacity = 104;
+	v->buffer = new (std::nothrow) unsigned char[v->capacity];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0)
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, v->capacity);
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+		v->capacity = 0;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy03(void *self)
+{
+	struct SwParse60View *v = (struct SwParse60View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 26 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[26];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 26);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy04(void *self)
+{
+	struct SwParse56View *v = (struct SwParse56View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 14 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[14];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 14);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy05(void *self)
+{
+	struct SwParse52View *v = (struct SwParse52View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 1 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[1];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 1);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy06(void *self)
+{
+	struct SwParse64View *v = (struct SwParse64View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 27 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[27];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 27);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy07(void *self)
+{
+	struct SwParse52View *v = (struct SwParse52View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 1 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[1];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 1);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy08(void *self)
+{
+	struct SwParse56View *v = (struct SwParse56View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 14 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[14];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 14);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy09(void *self)
+{
+	struct SwParse60View *v = (struct SwParse60View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 19 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[19];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 19);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy10(void *self)
+{
+	struct SwParse60View *v = (struct SwParse60View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 83 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[83];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 83);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy11(void *self)
+{
+	struct SwParse68View *v = (struct SwParse68View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 92 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[92];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 92);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy12(void *self)
+{
+	struct SwParse52View *v = (struct SwParse52View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 2 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[2];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 2);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy13(void *self)
+{
+	struct SwParse52View *v = (struct SwParse52View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 10 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[10];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 10);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy14(void *self)
+{
+	struct SwParse56View *v = (struct SwParse56View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (v->length < g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 48)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->capacity = v->length - g_swAkeFrameHeaderSize - g_swAkeAkeHeaderSize;
+	v->buffer = new (std::nothrow) unsigned char[v->capacity];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0)
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, v->capacity);
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+		v->capacity = 0;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy15(void *self)
+{
+	struct SwParse52View *v = (struct SwParse52View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 4 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[4];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 4);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy16(void *self)
+{
+	struct SwParse60View *v = (struct SwParse60View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 26 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[26];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 26);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy17(void *self)
+{
+	struct SwParse60View *v = (struct SwParse60View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 12 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[12];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 12);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy18(void *self)
+{
+	struct SwParse52View *v = (struct SwParse52View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 1 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[1];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 1);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy19(void *self)
+{
+	struct SwParse64View *v = (struct SwParse64View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 27 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[27];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 27);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy20(void *self)
+{
+	struct SwParse56View *v = (struct SwParse56View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 1 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[1];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 1);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy21(void *self)
+{
+	struct SwParse60View *v = (struct SwParse60View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 19 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[19];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 19);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy22(void *self)
+{
+	struct SwParse52View *v = (struct SwParse52View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 2 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[2];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 2);
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy23(void *self)
+{
+	struct SwParse56View *v = (struct SwParse56View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 10 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[10];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 10);
+			v->cached = v->buffer;
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketParseExtraCopy24(void *self)
+{
+	struct SwParse52View *v = (struct SwParse52View *)self;
+	int err;
+
+	if (v->raw == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize + 10 != v->length)
+		return 5;
+	if (v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	v->buffer = new (std::nothrow) unsigned char[10];
+	if (v->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::parseFrameHeader(
+			v->raw, v->length);
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::parseAkeHeader(
+				v->raw + g_swAkeFrameHeaderSize,
+				v->length - g_swAkeFrameHeaderSize);
+		if (err == 0) {
+			memcpy(v->buffer,
+			       v->raw + g_swAkeFrameHeaderSize +
+				       g_swAkeAkeHeaderSize, 10);
+			v->cached = v->buffer;
+		}
+	}
+	if (err != 0 && v->buffer != NULL) {
+		delete[] (unsigned char *)v->buffer;
+		v->buffer = NULL;
+	}
+	return err;
+}
