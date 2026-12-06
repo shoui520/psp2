@@ -152,7 +152,7 @@ Mp4AvcExtractor::Mp4AvcExtractor(const uint8_t *avcCData, int32_t avcCSize)
 		this->nalLengthSize = (avcCData[4] & 3) + 1;
 }
 
-Mp4AvcExtractor::~Mp4AvcExtractor()
+inline Mp4AvcExtractor::~Mp4AvcExtractor()
 {
 	mp4MspaceFree(this->avcCBuffer);
 	this->avcCBuffer = NULL;
@@ -295,7 +295,6 @@ int Mp4AvcExtractor::extractSample(Mp4DemuxSample *sample, Mp4Movie *movie, int6
 }
 
 /* SPS list helpers */
-template Mp4ListIterator<Mp4AvcSpsInfo>::~Mp4ListIterator();
 
 static Mp4ListNode<Mp4AvcSpsInfo> *mp4SpsListFindPrev(Mp4ListNode<Mp4AvcSpsInfo> *node, Mp4ListNode<Mp4AvcSpsInfo> *target)
 {

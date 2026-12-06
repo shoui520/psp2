@@ -31,8 +31,6 @@ target_link_options(vs0_sys_external_libscemp4 PRIVATE
 	-Wl,--undefined=mp4DefaultZeroCallback
 	-Wl,--undefined=mp4DefaultMspaceAlloc
 	-Wl,--undefined=mp4DefaultMspaceFree
-	-Wl,--undefined=_ZN15Mp4ListIteratorI13Mp4AvcSpsInfoED1Ev
-	-Wl,--undefined=_ZN15Mp4ListIteratorI13Mp4AvcSpsInfoED0Ev
 	-Wl,--undefined=_ZN15Mp4ListIteratorI12Mp4SidxEntryED1Ev
 	-Wl,--undefined=_ZN15Mp4ListIteratorI12Mp4SidxEntryED0Ev
 	-Wl,--undefined=_ZN18Mp4FragmentManager17getSidxEntryConstEj

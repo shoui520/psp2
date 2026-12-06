@@ -801,16 +801,6 @@ int Mp4FileStreamReader::configureCacheLimit(int64_t interleaveLimit)
 	return 1;
 }
 
-Mp4FileStreamDataReader::~Mp4FileStreamDataReader()
-{
-	if (this->streamReader != NULL) {
-		this->streamReader->stopAndClose();
-		this->streamReader->~Mp4FileStreamReader();
-		mp4MspaceFree(this->streamReader);
-		this->streamReader = NULL;
-	}
-}
-
 int64_t Mp4FileStreamDataReader::getLength()
 {
 	if (this->streamReader == NULL)
@@ -827,10 +817,6 @@ int Mp4FileStreamDataReader::read(int64_t offset, uint32_t length, uint8_t *dst)
 	if (err == MP4_OK && bytesRead != length)
 		return MP4_ERR_EOF;
 	return err;
-}
-
-Mp4DataReader::~Mp4DataReader()
-{
 }
 
 int Mp4DataReader::read(int64_t offset, uint32_t length, uint8_t *dst)

@@ -410,7 +410,8 @@ class Mp4Demuxer;
 /* Base data reader interface */
 class Mp4DataReader {
 public:
-	virtual ~Mp4DataReader();
+	static void operator delete(void *ptr) { sceClibMspaceFree(g_mp4Mspace, ptr); }
+	virtual ~Mp4DataReader() {}
 	virtual int read(int64_t offset, uint32_t length, uint8_t *dst);
 	virtual int64_t getLength();
 	virtual int isStreaming();
@@ -725,6 +726,7 @@ public:
 		this->activeFlag = 0;
 	}
 	~Mp4FileStreamReader();
+	static void operator delete(void *ptr) { sceClibMspaceFree(g_mp4Mspace, ptr); }
 	int releaseChunk(Mp4StreamChunk *chunk);
 	int seekTo(int64_t offset);
 	int suspendStreaming();
@@ -782,6 +784,15 @@ public:
 	Mp4FileStreamReader *streamReader;
 	int32_t              streamFlags;
 };
+
+inline Mp4FileStreamDataReader::~Mp4FileStreamDataReader()
+{
+	if (this->streamReader != NULL) {
+		this->streamReader->stopAndClose();
+		delete this->streamReader;
+		this->streamReader = NULL;
+	}
+}
 
 /* H.264 SPS / VUI parsed entry (80 bytes) */
 struct Mp4AvcSpsInfo {
@@ -1136,5 +1147,53 @@ int mp4CursorRewind(Mp4TrackCursor *cursor);
 int mp4CursorReadSample(Mp4TrackCursor *cursor, Mp4Movie *movie, Mp4DemuxSample *outSample);
 int mp4CursorSkipFragment(Mp4TrackCursor *cursor, Mp4DemuxSample *outSample);
 int mp4CursorSeekFragment(Mp4TrackCursor *cursor, int32_t unused, uint64_t targetTicks, int64_t *outActual);
+
+inline Mp4Movie::~Mp4Movie()
+{
+	for (uint32_t i = 0; i < this->tracks.count; i++) {
+		Mp4Track *trk = this->tracks.at(i);
+		if (trk != NULL) {
+			trk->~Mp4Track();
+			mp4MspaceFree(trk);
+		}
+	}
+
+	while (this->tracks.count != 0) {
+		sceKernelLockLwMutex(&this->tracks.mutex, 1, NULL);
+		if (this->tracks.count != 0 && this->tracks.tail != NULL) {
+			Mp4ListNode<Mp4Track *> *tail = this->tracks.tail;
+			Mp4ListNode<Mp4Track *> *prev = tail->findPrev(tail);
+			if (prev != NULL)
+				prev->next = NULL;
+			mp4MspaceFree(tail);
+			this->tracks.tail = prev;
+			this->tracks.count--;
+			this->tracks.totalBytes -= sizeof(Mp4ListNode<Mp4Track *>);
+		}
+		sceKernelUnlockLwMutex(&this->tracks.mutex, 1);
+	}
+
+	if (this->tracks.isShallowCopy == 0) {
+		if (this->tracks.beginIter != NULL)
+			delete this->tracks.beginIter;
+		if (this->tracks.endIter != NULL)
+			delete this->tracks.endIter;
+		if (this->tracks.sentinel != NULL)
+			mp4MspaceFree(this->tracks.sentinel);
+	}
+	sceKernelDeleteLwMutex(&this->tracks.mutex);
+
+	if (this->rootAtomRef != NULL) {
+		mp4AtomicDec32((volatile uint32_t *)&this->rootAtomRef->refCount);
+		if (this->rootAtomRef->refCount <= 0) {
+			sceKernelDeleteLwMutex(&this->rootAtomRef->mutex);
+			mp4MspaceFree(this->rootAtomRef);
+			if (this->rootAtom != NULL)
+				delete this->rootAtom;
+		}
+	}
+	this->rootAtom = NULL;
+	this->rootAtomRef = NULL;
+}
 
 #endif /* MP4_INTERNAL_H */
