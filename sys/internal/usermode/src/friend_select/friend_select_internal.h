@@ -782,6 +782,10 @@ public:
 
 extern paf::ui::FactoryFuncTable g_updateButtonFactoryTable;
 
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+#include "popup_list.h"
+typedef ShellPopupListItem PopupListItemData;
+#else
 struct PopupListItemData {
 	PopupListItemData() : label(), icon(), disabled(false), hasSubMenu(false), userValue(0) {}
 
@@ -791,6 +795,7 @@ struct PopupListItemData {
 	bool hasSubMenu;
 	int32_t userValue;
 };
+#endif
 
 struct PopupListOpenArg {
 	PopupListOpenArg()
@@ -941,11 +946,15 @@ struct PopupListPlacementRule {
 	bool rotatePi;
 };
 
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+typedef ShellPopupListCloseCallback PopupListCloseCallback;
+#else
 class PopupListCloseCallback {
 public:
 	virtual ~PopupListCloseCallback() {}
 	virtual void Invoke(int32_t selectedIndex) = 0;
 };
+#endif
 
 template <typename Obj>
 class PopupListCloseMemberCallback : public PopupListCloseCallback {
@@ -959,7 +968,11 @@ public:
 
 	virtual ~PopupListCloseMemberCallback() {}
 
+#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+	virtual void OnClose(int selectedIndex)
+#else
 	virtual void Invoke(int32_t selectedIndex)
+#endif
 	{
 		if (m_obj != NULL && m_method != NULL)
 			(m_obj->*m_method)(selectedIndex, m_arg);

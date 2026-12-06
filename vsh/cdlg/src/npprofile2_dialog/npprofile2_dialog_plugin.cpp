@@ -47,6 +47,14 @@
 
 #include "npp2_common.h"
 
+paf::wstring shellFormatText(const wchar_t *format, const wchar_t *first = L"",
+			     const wchar_t *second = L"", const wchar_t *third = L"",
+			     const wchar_t *fourth = L"", const wchar_t *fifth = L"",
+			     const wchar_t *sixth = L"", const wchar_t *seventh = L"",
+			     const wchar_t *eighth = L"", const wchar_t *ninth = L"",
+			     const wchar_t *tenth = L"", const wchar_t *eleventh = L"");
+paf::wstring shellTickText(const paf::rtc::Tick *tick, bool flag);
+
 extern "C" {
 #include "../../../paf/src/std/stdc++/atexit.h"
 }
@@ -93,6 +101,51 @@ enum {
 	kRcoPageHistory           = 0xAEE287BFu,
 	kRcoPageMyHistoryDetail   = 0x51D6541Fu,
 	kRcoPageMain              = 0xBD87ADD9u,
+
+	/* Shared widget/string/texture RCO hashes inside concrete pages */
+	kRcoWidgetListView        = 0x38B62BE4u,
+	kRcoWidgetUpdateBtn       = 0x9621BB66u,
+	kRcoWidgetEmptyText       = 0x19F34EE1u,
+	kRcoWidgetScrollView      = 0xC8E58A1Fu,
+	kRcoWidgetAboutMeBox      = 0x514BC8E5u,
+	kRcoWidgetTextBoxWrap     = 0x416526B2u,
+	kRcoWidgetTextBox         = 0x118A9989u,
+	kRcoWidgetReqAvatar       = 0x9C3BB49Fu,
+	kRcoWidgetReqOnlineId     = 0x965B8EA1u,
+	kRcoWidgetReqCancelBtn    = 0x28BE1C5Cu,
+	kRcoWidgetReqSendBtn      = 0xA809C2B2u,
+	kRcoTexDefaultAvatar      = 0xAA3E58D1u,
+	kRcoStrReqGuideText       = 0x83163A26u,
+	kRcoStrPleaseWait         = 0x632B6733u,
+	kRcoStrCheckingSession    = 0x078246E7u,
+	kRcoStrJgaDenied          = 0x09D0B5B8u,
+	kRcoWidgetFriendTitle     = 0x3C6DE1B7u,
+	kRcoStrMyFriendsTitle     = 0xEA8CF14Cu,
+	kRcoStrOtherFriendsTitle  = 0xBA872019u,
+	kRcoStrNoFriends          = 0x3BDAB4D6u,
+	kRcoStrFriendsPrivate     = 0x24B454EAu,
+	kRcoStrSession2Members    = 0x06FA09E9u,
+	kRcoStrSession1Members    = 0x9363C04Au,
+	kRcoWidgetDetailBox       = 0x1405DF66u,
+	kRcoWidgetDetailIcon      = 0x22520B2Cu,
+	kRcoTexDefaultGameIcon    = 0x9EA236FCu,
+	kRcoWidgetDetailTitle     = 0x0152ED47u,
+	kRcoWidgetDetailDate      = 0xE927D067u,
+	kRcoWidgetDetailDesc      = 0xB7F90D4Cu,
+	kRcoStrNoDescription      = 0xAF471967u,
+	kRcoStrClearHistoryOpt    = 0x840B1B21u,
+	kRcoStrClearHistoryMsg    = 0x136B241Du,
+	kRcoStrOptEditProfile     = 0x119D3E63u,
+	kRcoStrOptDeleteFriend    = 0x33676A7Bu,
+	kRcoStrOptCancelRequest   = 0x5C11F724u,
+	kRcoStrOptBlock           = 0xD3AC9C04u,
+	kRcoStrOptReport          = 0x5B1457ADu,
+	kRcoStrOptUnblock         = 0x7B0262F9u,
+	kRcoStrConfirmUnblock     = 0x72C8F689u,
+	kRcoStrConfirmBlock       = 0x0CF0F42Cu,
+	kRcoStrConfirmCancelReq   = 0xFD55DD34u,
+	kRcoStrConfirmDeleteFr    = 0x421C8EABu,
+	kErrStackFull             = (int)0x81000001,
 
 	/* Sysmodule IDs loaded by SysmoduleGroupInit (0x81010dc8) */
 	kSysmodNpTrophy           = 0x80000009u,
@@ -1361,6 +1414,11 @@ public:
 			new ContactsCacheInitJob(
 				new MemberCallback1<ProfileContactsPaTask, int32_t>(
 					this, &ProfileContactsPaTask::OnCacheInitDone)));
+		FriendLibStartTask(
+			new FetchProfilePanelWebApiJob(
+				&cur,
+				new MemberCallback1<ProfileContactsPaTask, int32_t>(
+					this, &ProfileContactsPaTask::OnPanelFetched)));
 	}
 
 	/* 0x81003314 */
@@ -1555,75 +1613,252 @@ public:
 };
 typedef char ProfileContactsNearTaskSize[sizeof(ProfileContactsNearTask) == 156 ? 1 : -1];
 
-/* ---------------- 8 Concrete Profile Page Classes (wired to real M2B-1 jobs; full UI in M2B-3) ---------------- */
+/* ---------------- 8 Concrete Profile Page Classes (0x81002294..0x8100a5d4) ---------------- */
 
-/* 0x81002294: ProfileAboutMePage */
+/* 72B: ProfileAboutMePage — Friend request compose screen (0x81002294..0x81002fe0) */
 class ProfileAboutMePage : public ProfilePageBase {
 public:
+	/* 0x81002294 */
 	ProfileAboutMePage()
 		: ProfilePageBase(IDParam(kRcoPageAboutMe)),
 		  m_header(),
-		  m_titleWidget(NULL),
-		  m_bodyWidget(NULL),
-		  m_langWidget(NULL),
-		  m_extraWidget(NULL)
+		  m_scrollView(NULL),
+		  m_box(NULL),
+		  m_textBoxContainer(NULL),
+		  m_textBox(NULL)
 	{
 	}
 	virtual ~ProfileAboutMePage() {}
 
+	/* 0x8100233a */
 	virtual void OnOpen()
 	{
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+
 		ProfileHeaderParam hdrParam;
-		hdrParam.showClose = true;
-		hdrParam.showBack = true;
+		hdrParam.showClose = false;
+		hdrParam.showBack = false;
 		hdrParam.showOption = false;
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
-		ProfileTargetInfo &cur = g_targetStack->m_current;
+
 		ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
-		if (m_titleWidget != NULL)
-			SetHeaderTitleWithFit(m_titleWidget, GetProfileString(0x6F000000u), 0.0f);
-		if (m_bodyWidget != NULL) {
-			OpenProfileTemplate(m_bodyWidget, IDParam(0x6F000000u),
-					    Plugin::TemplateOpenParam());
-			m_extraWidget = CreateProfileWidget(m_bodyWidget, "text",
-							    IDParam(0x6F000000u),
-							    IDParam(static_cast<uint32_t>(0)));
-		}
+
+		m_scrollView = static_cast<ui::ScrollView *>(
+			m_page->FindChild(IDParam(kRcoWidgetScrollView), 0));
+		m_box = static_cast<ui::Box *>(
+			m_scrollView->FindChild(IDParam(kRcoWidgetAboutMeBox), 0));
+		m_textBoxContainer = m_page->FindChild(IDParam(kRcoWidgetTextBoxWrap), 0);
+		m_textBox = static_cast<ui::TextBox *>(
+			m_page->FindChild(IDParam(kRcoWidgetTextBox), 0));
+
+		ui::Widget *avatar = m_page->FindChild(IDParam(kRcoWidgetReqAvatar), 0);
+		ui::Widget *onlineId = m_page->FindChild(IDParam(kRcoWidgetReqOnlineId), 0);
+		ui::Widget *cancelBtn = m_page->FindChild(IDParam(kRcoWidgetReqCancelBtn), 0);
+		ui::Widget *sendBtn = m_page->FindChild(IDParam(kRcoWidgetReqSendBtn), 0);
+
+		avatar->SetTexture(GetProfileTexture(IDParam(kRcoTexDefaultAvatar)));
+		if (!cur.m_avatarUrl.empty())
+			FriendLibRequestWidgetImage(cur.m_avatarUrl.c_str(), avatar);
+
+		wstring onlineW;
+		common::Utf8ToUtf16(cur.m_npId.handle.data, &onlineW);
+		onlineId->SetString(wstring(onlineW.c_str()));
+
+		ScePafWidget_3CA096AE(m_textBox,
+				      wstring(GetProfileString(IDParam(kRcoStrReqGuideText))));
+		ScePafWidget_DA5F91F8(m_textBox, m_scrollView);
+		m_textBox->SetMaxLength(512);
+
+		ui::TextBox::ImeParam imeParam;
+		imeParam.option = 1;
+		m_textBox->SetImeParam(imeParam);
+
+		m_textBox->AddEventListener(
+			ui::Handler::CB_STATE_READY,
+			new CardEventListener<ProfileAboutMePage>(
+				this, &ProfileAboutMePage::OnTextBoxStateReady),
+			false);
+		m_textBox->AddEventListener(
+			ui::TextBox::CB_TEXT_BOX_EDIT_BEGIN,
+			new CardEventListener<ProfileAboutMePage>(
+				this, &ProfileAboutMePage::OnTextBoxEditBegin),
+			false);
+		m_textBox->AddEventListener(
+			ui::TextBox::CB_TEXT_BOX_EDIT_END,
+			new CardEventListener<ProfileAboutMePage>(
+				this, &ProfileAboutMePage::OnTextBoxEditEnd),
+			false);
+		cancelBtn->AddEventListener(
+			ui::ButtonBase::CB_BTN_DECIDE,
+			new CardEventListener<ProfileAboutMePage>(
+				this, &ProfileAboutMePage::OnCancelClick),
+			false);
+		sendBtn->AddEventListener(
+			ui::ButtonBase::CB_BTN_DECIDE,
+			new CardEventListener<ProfileAboutMePage>(
+				this, &ProfileAboutMePage::OnSendClick),
+			false);
 	}
 
+	/* 0x81002a6c */
 	virtual void ExitPage(int32_t result)
 	{
+		ui::TextBoxEditListener *editListener = ui::wutil::GetEditListener();
+		if (editListener != NULL && editListener->GetTextBox() != NULL)
+			editListener->GetTextBox()->EndEdit();
+		m_textBox->DeleteEventListener(ui::Handler::CB_STATE_READY, NULL);
+		m_textBox->DeleteEventListener(ui::TextBox::CB_TEXT_BOX_EDIT_BEGIN, NULL);
+		m_textBox->DeleteEventListener(ui::TextBox::CB_TEXT_BOX_EDIT_END, NULL);
 		ProfilePageBase::ExitPage(result);
 	}
 
-	virtual void OnClockChanged() {}
+	/* 0x81002abc */
+	virtual void OnClockChanged()
+	{
+		ui::TextBoxEditListener *editListener = ui::wutil::GetEditListener();
+		if (editListener != NULL && editListener->GetTextBox() != NULL)
+			editListener->GetTextBox()->EndEdit();
+	}
+
+	/* 0x81002ad6 */
+	void OnTextBoxStateReady(ui::EventListener *listener, int32_t type, ui::Handler *self,
+				 ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		float lineHeight = 0.0f;
+		uint32_t lines = 0;
+		m_textBox->GetLayoutAttribute(static_cast<graph::TextLayoutAttribute>(5),
+					      lineHeight);
+		if (m_textBox->GetLineCount(lines) >= 0) {
+			if (lines < 3u)
+				lines = 3u;
+			math::v4 extra(0.0f, static_cast<float>(lines - 3u) * lineHeight, 0.0f,
+				       0.0f);
+			math::v4 boxSize = math::v4(660.0f, 126.0f, 0.0f, 0.0f) + extra;
+			m_textBoxContainer->SetSize(boxSize, NULL, 0, 0x10004, 0.0f, NULL, NULL);
+
+			math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+			math::v4 relPos = m_textBox->GetPosCenter(0, m_textBoxContainer, zero);
+			ui::FocusShape shape;
+			shape.m_offset = math::v3(0.0f, -relPos.extract_y(), 0.0f);
+			shape.m_size = math::v2(boxSize.extract_x(), boxSize.extract_y());
+			ScePafWidget_13B246E0(m_textBox, &shape);
+		}
+	}
+
+	/* 0x81002c22 */
+	void OnTextBoxEditBegin(ui::EventListener *listener, int32_t type, ui::Handler *self,
+				ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		m_scrollView->SetSize(math::v4(960.0f, 202.0f, 0.0f, 0.0f), NULL, 0, 0x10004,
+				      0.0f, NULL, NULL);
+		ui::Box::LayoutVars vars = m_box->GetLayoutVars();
+		vars.min_size = math::v4(0.0f, 202.0f, 0.0f, 0.0f);
+		vars.bottom_margin = 78.0f;
+		m_box->SetLayoutVars(vars);
+	}
+
+	/* 0x81002d10 */
+	void OnTextBoxEditEnd(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			      ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		m_scrollView->SetSize(math::v4(960.0f, 384.0f, 0.0f, 0.0f), NULL, 0, 0x10004,
+				      0.0f, NULL, NULL);
+		ui::Box::LayoutVars vars = m_box->GetLayoutVars();
+		vars.min_size = math::v4(0.0f, 384.0f, 0.0f, 0.0f);
+		vars.bottom_margin = 18.0f;
+		m_box->SetLayoutVars(vars);
+	}
+
+	/* 0x81002dfc */
+	void OnCancelClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			   ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		ExitPage(2);
+	}
+
+	/* 0x81002e08 */
+	void OnSendClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			 ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		ProfileModalShow(0, wstring(GetProfileString(IDParam(kRcoStrPleaseWait))),
+				 NULL, NULL);
+		paf::string utf8Msg;
+		wstring msgW;
+		m_textBox->GetString(msgW);
+		common::Utf16ToUtf8(msgW, &utf8Msg);
+		FriendLibStartTask(new SendFriendRequestTask(
+			&g_targetStack->m_current.m_npId, utf8Msg,
+			new MemberCallback1<ProfileAboutMePage, int32_t>(
+				this, &ProfileAboutMePage::OnSendDone)));
+	}
+
+	/* 0x81002fb8 */
+	void OnSendDone(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileModalClose(-2);
+		if (result >= 0)
+			ExitPage(0);
+		else
+			ProfileErrorShow(result, NULL);
+	}
 
 	ProfileHeader m_header;
-	ui::Widget *m_titleWidget;
-	ui::Widget *m_bodyWidget;
-	ui::Widget *m_langWidget;
-	ui::Widget *m_extraWidget;
+	ui::ScrollView *m_scrollView;
+	ui::Box *m_box;
+	ui::Widget *m_textBoxContainer;
+	ui::TextBox *m_textBox;
 };
+typedef char ProfileAboutMePageSize[sizeof(ProfileAboutMePage) == 72 ? 1 : -1];
 
-/* 0x810034ec: ProfileFriendListPage */
+/* 76B: ProfileFriendListPage (0x810034ec..0x81004244) */
 class ProfileFriendListPage : public ProfilePageBase {
 public:
+	/* 0x810034ec */
 	ProfileFriendListPage()
 		: ProfilePageBase(IDParam(kRcoPageFriendList)),
 		  m_header(),
 		  m_listView(NULL),
-		  m_factory(NULL),
+		  m_updateBtn(NULL),
 		  m_emptyText(NULL),
-		  m_count(-1),
-		  m_titleWidget(NULL)
+		  m_savedTopIndex(-1),
+		  m_factory(NULL)
 	{
 	}
 	virtual ~ProfileFriendListPage() {}
 
+	/* 0x81003594 */
 	virtual void OnOpen()
 	{
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+
 		ProfileHeaderParam hdrParam;
 		hdrParam.showClose = true;
 		hdrParam.showBack = true;
@@ -1631,10 +1866,33 @@ public:
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
-		if (m_titleWidget != NULL)
-			SetHeaderTitleWithFit(m_titleWidget, GetProfileString(0x6F000000u), 0.0f);
+
+		if (cur.m_relation == 0 && cur.m_panelBgColor == FRIEND_SELECT_DEFAULT_PANEL_COLOR) {
+			paf::string emptyUrl;
+			ProfileBgApply(0, emptyUrl);
+		} else {
+			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
+		}
+
 		m_listView = static_cast<ui::ListView *>(
-			m_page->FindChild(IDParam(0x38B62BE4u), 0));
+			m_page->FindChild(IDParam(kRcoWidgetListView), 0));
+		m_updateBtn = static_cast<UpdateButtonWidget *>(
+			m_page->FindChild(IDParam(kRcoWidgetUpdateBtn), 0));
+		m_emptyText = m_page->FindChild(IDParam(kRcoWidgetEmptyText), 0);
+		ui::Widget *titleText = m_page->FindChild(IDParam(kRcoWidgetFriendTitle), 0);
+
+		wstring titleW;
+		if (cur.IsSelf()) {
+			titleW = GetProfileString(IDParam(kRcoStrMyFriendsTitle));
+		} else {
+			wstring onlineW;
+			common::Utf8ToUtf16(cur.m_npId.handle.data, &onlineW);
+			titleW = shellFormatText(
+				GetProfileString(IDParam(kRcoStrOtherFriendsTitle)),
+				onlineW.c_str());
+		}
+		SetHeaderTitleWithFit(titleText, titleW.c_str(), 0.0f);
+
 		m_factory = new ProfileListItemFactory(
 			new MemberFuncCallback1<ProfileFriendListPage, ui::ListItem *, ui::Widget *>(
 				this, &ProfileFriendListPage::OnCreateItem),
@@ -1644,36 +1902,123 @@ public:
 				this, &ProfileFriendListPage::OnDisposeItem),
 			new MemberCallback1<ProfileFriendListPage, int32_t>(
 				this, &ProfileFriendListPage::OnSelectItem));
-		if (m_listView != NULL)
-			m_listView->SetItemFactory(m_factory);
-		if (s_friendListData != NULL) {
-			FriendLibStartTask(new FetchFriendListWebApiJob(
-				&g_targetStack->m_current, &s_friendListData->m_cache, 0, NULL));
+		m_listView->SetItemFactory(m_factory);
+		m_listView->InsertSegment(0, 1);
+
+		m_emptyText->Hide(0xff, NULL, NULL, 0.0f);
+		m_updateBtn->AddEventListener(
+			ui::ButtonBase::CB_BTN_DECIDE,
+			new CardEventListener<ProfileFriendListPage>(
+				this, &ProfileFriendListPage::OnUpdateClick),
+			false);
+		m_updateBtn->StartSpin();
+		FriendLibStartTask(new FetchProfilePanelWebApiJob(
+			&cur,
+			new MemberCallback1<ProfileFriendListPage, int32_t>(
+				this, &ProfileFriendListPage::OnPanelFetched)));
+	}
+
+	/* 0x81003ba0 */
+	void OnBindItem(ui::Widget *widget, int32_t index, void *arg)
+	{
+		(void)arg;
+		if (g_targetStack != NULL && s_friendListData != NULL) {
+			const FriendUserProfile &prof =
+				s_friendListData->m_cache.GetProfileAt(index);
+			BindFriendListItem(widget, prof);
+			if (prof.m_relation == 0 && !FriendLibIsTaskRunning()) {
+				FriendLibStartTask(new FetchFriendListWebApiJob(
+					&g_targetStack->m_current, &s_friendListData->m_cache,
+					index,
+					new MemberCallback1<ProfileFriendListPage, int32_t>(
+						this, &ProfileFriendListPage::OnListFetched)));
+			}
 		}
 	}
 
+	/* 0x81003c4c */
+	__attribute__((noinline)) void UpdateListView()
+	{
+		m_listView->BlockSync();
+		int32_t total = s_friendListData->m_cache.m_totalResults;
+		int32_t curNum = m_listView->GetCellNum(0);
+		if (total > 0) {
+			m_emptyText->Hide(0xff, NULL, NULL, 0.0f);
+			m_listView->Show(0xff, NULL, NULL, 0.0f);
+		} else {
+			m_listView->Hide(0xff, NULL, NULL, 0.0f);
+			uint32_t strHash = (total == 0) ? kRcoStrNoFriends : kRcoStrFriendsPrivate;
+			m_emptyText->SetString(wstring(GetProfileString(IDParam(strHash))));
+			m_emptyText->Show(0xff, NULL, NULL, 0.0f);
+			total = 0;
+		}
+		if (curNum < total)
+			m_listView->InsertCell(0, curNum, static_cast<uint32_t>(total - curNum));
+		else if (curNum > total)
+			m_listView->DeleteCell(0, total, static_cast<uint32_t>(curNum - total));
+
+		int32_t genNum = m_listView->GetGeneratedNum();
+		for (int32_t i = 0; i < genNum; ++i) {
+			ui::listview::ListPos pos = m_listView->GetGeneratedPos(i);
+			ui::ListItem *item = m_listView->GetListItem(pos.m_segment, pos.m_cell);
+			if (item != NULL)
+				OnBindItem(item->GetChild(0), item->GetCellIndex(), NULL);
+		}
+		m_listView->UnblockSync();
+	}
+
+	/* 0x81003ed0 */
 	virtual void OnExitFinished()
 	{
-		if (m_factory != NULL)
+		if (m_factory != NULL) {
 			m_factory->Stop();
+			m_factory = NULL;
+		}
 		ProfilePageBase::OnExitFinished();
 	}
 
-	virtual void OnClockChanged() {}
+	/* 0x81003ee8 */
+	void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			   ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		m_updateBtn->StartSpin();
+		ui::ListItem *topItem = m_listView->ScePafWidget_E744731A(0);
+		m_savedTopIndex = (topItem != NULL) ? topItem->GetCellIndex() : 0;
+		m_listView->DeleteCell(0, 0, static_cast<uint32_t>(m_listView->GetCellNum(0)));
+		s_friendListData->m_cache.ClearAll();
+		if (FriendLibIsTaskRunning()) {
+			FriendLibCancelActiveTask();
+			return;
+		}
+		FriendLibStartTask(new FetchProfilePanelWebApiJob(
+			&cur,
+			new MemberCallback1<ProfileFriendListPage, int32_t>(
+				this, &ProfileFriendListPage::OnPanelFetched)));
+	}
 
+	/* 0x81003fa4 */
+	virtual void OnClockChanged()
+	{
+		if (m_updateBtn->m_spinning)
+			FriendLibCancelActiveTask();
+		else
+			OnUpdateClick(NULL, 0, NULL, NULL, NULL);
+	}
+
+	/* 0x81003fca */
 	ui::ListItem *OnCreateItem(ui::Widget *parent, void *arg)
 	{
 		(void)arg;
 		return CreateFriendListItem(parent);
 	}
 
-	void OnBindItem(ui::Widget *widget, int32_t index, void *arg)
-	{
-		(void)arg;
-		if (s_friendListData != NULL)
-			BindFriendListItem(widget, s_friendListData->m_cache.GetProfileAt(index));
-	}
-
+	/* 0x81003fd4 */
 	void OnDisposeItem(ui::Widget *widget, int32_t index, void *arg)
 	{
 		(void)arg;
@@ -1681,36 +2026,104 @@ public:
 			DisposeFriendListItem(widget, s_friendListData->m_cache.GetProfileAt(index));
 	}
 
+	/* 0x81003ff6 */
 	void OnSelectItem(int32_t index, void *arg)
 	{
 		(void)arg;
-		if (s_friendListData != NULL && s_friendListData->SelectIndex(index) >= 0)
-			ExitPage(0);
+		if (s_friendListData != NULL) {
+			SceInt32 ret = s_friendListData->SelectIndex(index);
+			if (ret == kErrLibNoMem)
+				ProfileErrorShow(kErrStackFull, NULL);
+			else if (ret >= 0)
+				ExitPage(0);
+		}
+	}
+
+	/* 0x81004032 */
+	void OnPanelFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		if (result == -1) {
+			FriendLibStartTask(new FetchProfilePanelWebApiJob(
+				&cur,
+				new MemberCallback1<ProfileFriendListPage, int32_t>(
+					this, &ProfileFriendListPage::OnPanelFetched)));
+		} else if (result >= 0) {
+			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
+			int32_t startIdx = m_savedTopIndex;
+			if (startIdx < 0) {
+				ui::listview::ListPos pos = m_listView->GetGeneratedPos(0);
+				ui::ListItem *item =
+					m_listView->GetListItem(pos.m_segment, pos.m_cell);
+				startIdx = (item != NULL) ? item->GetCellIndex() : 0;
+			}
+			FriendLibStartTask(new FetchFriendListWebApiJob(
+				&cur, &s_friendListData->m_cache, startIdx,
+				new MemberCallback1<ProfileFriendListPage, int32_t>(
+					this, &ProfileFriendListPage::OnListFetched)));
+		} else {
+			m_updateBtn->StopSpin();
+			ProfileErrorShow(result, NULL);
+		}
+	}
+
+	/* 0x81004176 */
+	void OnListFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		if (result == -1) {
+			FriendLibStartTask(new FetchProfilePanelWebApiJob(
+				&g_targetStack->m_current,
+				new MemberCallback1<ProfileFriendListPage, int32_t>(
+					this, &ProfileFriendListPage::OnPanelFetched)));
+		} else {
+			m_updateBtn->StopSpin();
+			if (result >= 0) {
+				UpdateListView();
+				if (m_savedTopIndex >= 0) {
+					m_listView->SetFocus(
+						0, m_savedTopIndex,
+						ui::ListView::FOCUS_ALIGN_TYPE_HEAD, NULL);
+					m_savedTopIndex = -1;
+				}
+			} else {
+				m_listView->DeleteCell(
+					0, 0, static_cast<uint32_t>(m_listView->GetCellNum(0)));
+				s_friendListData->m_cache.ClearAll();
+				ProfileErrorShow(result, NULL);
+			}
+		}
 	}
 
 	ProfileHeader m_header;
 	ui::ListView *m_listView;
-	ProfileListItemFactory *m_factory;
+	UpdateButtonWidget *m_updateBtn;
 	ui::Widget *m_emptyText;
-	int32_t m_count;
-	ui::Widget *m_titleWidget;
+	int32_t m_savedTopIndex;
+	ProfileListItemFactory *m_factory;
 };
+typedef char ProfileFriendListPageSize[sizeof(ProfileFriendListPage) == 76 ? 1 : -1];
 
-/* 0x81004244: ProfileSession2Page */
+/* 68B: ProfileSession2Page — Joinable game session detail page (0x81004244..0x81004fbc) */
 class ProfileSession2Page : public ProfilePageBase {
 public:
+	/* 0x81004244 */
 	ProfileSession2Page()
 		: ProfilePageBase(IDParam(kRcoPageSession)),
 		  m_header(),
 		  m_listView(NULL),
-		  m_factory(NULL),
-		  m_joinBtn(NULL)
+		  m_updateBtn(NULL),
+		  m_factory(NULL)
 	{
 	}
 	virtual ~ProfileSession2Page() {}
 
+	/* 0x810042e8 */
 	virtual void OnOpen()
 	{
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+
 		ProfileHeaderParam hdrParam;
 		hdrParam.showClose = true;
 		hdrParam.showBack = true;
@@ -1718,8 +2131,19 @@ public:
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
+
+		if (cur.m_relation == 0 && cur.m_panelBgColor == FRIEND_SELECT_DEFAULT_PANEL_COLOR) {
+			paf::string emptyUrl;
+			ProfileBgApply(0, emptyUrl);
+		} else {
+			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
+		}
+
 		m_listView = static_cast<ui::ListView *>(
-			m_page->FindChild(IDParam(0x38B62BE4u), 0));
+			m_page->FindChild(IDParam(kRcoWidgetListView), 0));
+		m_updateBtn = static_cast<UpdateButtonWidget *>(
+			m_page->FindChild(IDParam(kRcoWidgetUpdateBtn), 0));
+
 		m_factory = new SessionListItemFactory(
 			new MemberFuncCallback2<ProfileSession2Page, ui::ListItem *, ui::Widget *,
 						int32_t>(
@@ -1730,36 +2154,168 @@ public:
 				this, &ProfileSession2Page::OnDisposeItem),
 			new MemberCallback1<ProfileSession2Page, int32_t>(
 				this, &ProfileSession2Page::OnSelectItem));
-		ProfileTargetInfo &cur = g_targetStack->m_current;
-		if (m_listView != NULL) {
-			m_listView->SetItemFactory(m_factory);
-			m_factory->InsertAllCells(m_listView, &cur.m_joinableSession);
-		}
-		FriendLibStartTask(new FetchSessionDetailImageWebApiJob(&cur, NULL));
-		FriendLibStartTask(new FetchSessionInvGamesWebApiJob(&cur, NULL));
-		if (s_sessionMembersData != NULL) {
-			FriendLibStartTask(new FetchProfilesBatchWebApiJob(
-				&cur, &s_sessionMembersData->m_cache, 0, NULL));
-		}
-		if (m_joinBtn != NULL)
-			AppLaunchEnqueue(new SessionInvAppLaunchJob(&cur.m_joinableSession, NULL));
+		m_listView->SetItemFactory(m_factory);
+		m_listView->InsertSegment(0, 4);
+		if (IsProfileAppMode())
+			m_listView->m_clip_mode = 1;
+
+		m_updateBtn->AddEventListener(
+			ui::ButtonBase::CB_BTN_DECIDE,
+			new CardEventListener<ProfileSession2Page>(
+				this, &ProfileSession2Page::OnUpdateClick),
+			false);
+		static_cast<ui::Widget *>(m_listView)->SetFocus(
+			static_cast<ui::Widget::SetFocusInfo *>(NULL));
+		m_updateBtn->StartSpin();
+		cur.m_joinableSession.Reset();
+		s_sessionMembersData->m_cache.Clear();
+		FriendLibStartTask(new FetchProfilePanelWebApiJob(
+			&cur,
+			new MemberCallback1<ProfileSession2Page, int32_t>(
+				this, &ProfileSession2Page::OnPanelFetched)));
 	}
 
+	/* 0x81004696 */
+	void OnBindItem(ui::Widget *widget, int32_t segment, int32_t cell, void *arg)
+	{
+		(void)arg;
+		if (g_targetStack == NULL || s_sessionMembersData == NULL)
+			return;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		switch (segment) {
+		case -1:
+			BindSession2Top(widget, cur.m_joinableSession);
+			break;
+		case 0:
+			BindSession2Detail(widget, cur.m_joinableSession);
+			break;
+		case 1:
+			BindSessionJoinBtn(
+				widget,
+				new CardEventListener<ProfileSession2Page>(
+					this, &ProfileSession2Page::OnJoinClick));
+			break;
+		case 2:
+			BindSessionHeaderText(widget, IDParam(kRcoStrSession2Members));
+			break;
+		case 3: {
+			const SessionMemberListItem &member =
+				s_sessionMembersData->m_cache.GetAt(cell);
+			if (member.m_npId.handle.data[0] != '\0') {
+				BindSessionMemberFull(widget, member);
+			} else {
+				BindSessionMemberBasic(
+					widget,
+					cur.m_joinableSession.m_members[static_cast<size_t>(cell)]);
+			}
+			if (member.m_npId.handle.data[0] == '\0' && !FriendLibIsTaskRunning()) {
+				FriendLibStartTask(new FetchProfilesBatchWebApiJob(
+					&cur, &s_sessionMembersData->m_cache, cell,
+					new MemberCallback1<ProfileSession2Page, int32_t>(
+						this,
+						&ProfileSession2Page::OnMembersBatchFetched)));
+			}
+			break;
+		}
+		default:
+			break;
+		}
+	}
+
+	/* 0x81004854 */
+	__attribute__((noinline)) void UpdateMemberCells()
+	{
+		m_listView->BlockSync();
+		int32_t total = static_cast<int32_t>(
+			g_targetStack->m_current.m_joinableSession.m_members.size());
+		int32_t curNum = m_listView->GetCellNum(3);
+		if (curNum < total)
+			m_listView->InsertCell(0, curNum, static_cast<uint32_t>(total - curNum));
+		else if (curNum > total)
+			m_listView->DeleteCell(0, total, static_cast<uint32_t>(curNum - total));
+
+		int32_t genNum = m_listView->GetGeneratedNum();
+		for (int32_t i = 0; i < genNum; ++i) {
+			ui::listview::ListPos pos = m_listView->GetGeneratedPos(i);
+			ui::ListItem *item = m_listView->GetListItem(pos.m_segment, pos.m_cell);
+			if (item != NULL && item->GetSegmentIndex() == 3)
+				OnBindItem(item->GetChild(0), 3, item->GetCellIndex(), NULL);
+		}
+		m_listView->UnblockSync();
+	}
+
+	/* 0x81004938 */
 	virtual void OnExitFinished()
 	{
 		if (m_factory != NULL) {
-			if (m_listView != NULL)
-				m_factory->ClearAllCells(m_listView);
 			m_factory->Stop();
+			m_factory = NULL;
 		}
+		g_targetStack->m_current.m_joinableSession.m_sessionImage.clear();
 		ProfilePageBase::OnExitFinished();
 	}
 
-	virtual void OnClockChanged() {}
+	/* 0x8100496e */
+	void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			   ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		m_updateBtn->StartSpin();
+		if (m_factory != NULL)
+			m_factory->ClearAllCells(m_listView);
+		cur.m_joinableSession.Reset();
+		s_sessionMembersData->m_cache.Clear();
+		if (FriendLibIsTaskRunning()) {
+			FriendLibCancelActiveTask();
+			return;
+		}
+		FriendLibStartTask(new FetchProfilePanelWebApiJob(
+			&cur,
+			new MemberCallback1<ProfileSession2Page, int32_t>(
+				this, &ProfileSession2Page::OnPanelFetched)));
+	}
 
+	/* 0x81004a1c */
+	virtual void OnClockChanged()
+	{
+		if (!AppLaunchIsBusy()) {
+			if (m_updateBtn->m_spinning)
+				FriendLibCancelActiveTask();
+			else
+				OnUpdateClick(NULL, 0, NULL, NULL, NULL);
+		}
+	}
+
+	/* 0x81004a4e */
+	void OnJoinClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			 ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		ProfileModalShow(
+			1, wstring(GetProfileString(IDParam(kRcoStrCheckingSession))), NULL,
+			new MemberCallback1<ProfileSession2Page, int32_t>(
+				this, &ProfileSession2Page::OnJoinModalClosed));
+		FriendLibStartTask(new FetchSessionInvGamesWebApiJob(
+			&g_targetStack->m_current,
+			new MemberCallback1<ProfileSession2Page, int32_t>(
+				this, &ProfileSession2Page::OnInvGamesFetched)));
+	}
+
+	/* 0x81004baa */
 	ui::ListItem *OnCreateItem(ui::Widget *parent, int32_t segment, void *arg)
 	{
 		(void)arg;
+		if (g_targetStack == NULL || s_sessionMembersData == NULL)
+			return NULL;
 		ProfileTargetInfo &cur = g_targetStack->m_current;
 		if (segment == 0)
 			return CreateSession2DetailCell(parent, cur.m_joinableSession);
@@ -1772,74 +2328,181 @@ public:
 		return NULL;
 	}
 
-	void OnBindItem(ui::Widget *widget, int32_t segment, int32_t cell, void *arg)
-	{
-		(void)arg;
-		ProfileTargetInfo &cur = g_targetStack->m_current;
-		if (segment == -1) {
-			BindSession2Top(widget, cur.m_joinableSession);
-		} else if (segment == 0) {
-			BindSession2Detail(widget, cur.m_joinableSession);
-		} else if (segment == 1) {
-			BindSessionJoinBtn(widget, NULL);
-		} else if (segment == 2) {
-			BindSessionHeaderText(widget, 0x0u);
-		} else if (segment == 3 && s_sessionMembersData != NULL) {
-			const SessionMemberListItem &member =
-				s_sessionMembersData->m_cache.GetAt(cell);
-			if (member.m_npId.handle.data[0] != '\0')
-				BindSessionMemberFull(widget, member);
-			else if (static_cast<size_t>(cell) < cur.m_joinableSession.m_members.size())
-				BindSessionMemberBasic(widget, cur.m_joinableSession.m_members[cell]);
-		}
-	}
-
+	/* 0x81004c02 */
 	void OnDisposeItem(ui::Widget *widget, int32_t segment, int32_t cell, void *arg)
 	{
 		(void)arg;
+		if (g_targetStack == NULL || s_sessionMembersData == NULL)
+			return;
 		ProfileTargetInfo &cur = g_targetStack->m_current;
-		if (segment == -1)
+		switch (segment) {
+		case -1:
 			DisposeSession2Top(widget, cur.m_joinableSession);
-		else if (segment == 0)
+			break;
+		case 0:
 			DisposeSession2Detail(widget);
-		else if (segment == 1)
+			break;
+		case 1:
 			DisposeSessionJoinBtn(widget);
-		else if (segment == 2)
+			break;
+		case 2:
 			DisposeSessionHeader(widget);
-		else if (segment == 3 && s_sessionMembersData != NULL)
+			break;
+		case 3:
 			DisposeSessionMember(widget, s_sessionMembersData->m_cache.GetAt(cell));
+			break;
+		default:
+			break;
+		}
 	}
 
+	/* 0x81004c6c */
 	void OnSelectItem(int32_t index, void *arg)
 	{
 		(void)arg;
-		if (s_sessionMembersData != NULL && s_sessionMembersData->SelectIndex(index) >= 0)
-			ExitPage(0);
+		if (s_sessionMembersData != NULL) {
+			SceInt32 ret = s_sessionMembersData->SelectIndex(index);
+			if (ret == kErrLibNoMem)
+				ProfileErrorShow(kErrStackFull, NULL);
+			else if (ret >= 0)
+				ExitPage(0);
+		}
+	}
+
+	/* 0x81004ca8 */
+	void OnPanelFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		if (result == -1) {
+			FriendLibStartTask(new FetchProfilePanelWebApiJob(
+				&cur,
+				new MemberCallback1<ProfileSession2Page, int32_t>(
+					this, &ProfileSession2Page::OnPanelFetched)));
+		} else if (result >= 0) {
+			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
+			FriendLibStartTask(new FetchSessionDetailImageWebApiJob(
+				&cur,
+				new MemberCallback1<ProfileSession2Page, int32_t>(
+					this, &ProfileSession2Page::OnSessionFetched)));
+		} else {
+			m_updateBtn->StopSpin();
+			ProfileErrorShow(result, NULL);
+		}
+	}
+
+	/* 0x81004d84 */
+	void OnSessionFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		if (result == -1) {
+			FriendLibStartTask(new FetchProfilePanelWebApiJob(
+				&cur,
+				new MemberCallback1<ProfileSession2Page, int32_t>(
+					this, &ProfileSession2Page::OnPanelFetched)));
+		} else {
+			m_updateBtn->StopSpin();
+			if (result >= 0) {
+				if (m_factory != NULL)
+					m_factory->InsertAllCells(m_listView,
+								  &cur.m_joinableSession);
+			} else {
+				Callback0 *errCb = NULL;
+				if (result == kErrWebApiSessionMemberMiss) {
+					errCb = new MemberCallback0<ProfileSession2Page>(
+						this, &ProfileSession2Page::OnSessionGoneClosed);
+				}
+				ProfileErrorShow(result, errCb);
+			}
+		}
+	}
+
+	/* 0x81004e58 */
+	void OnMembersBatchFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		if (result == -1) {
+			FriendLibStartTask(new FetchProfilePanelWebApiJob(
+				&cur,
+				new MemberCallback1<ProfileSession2Page, int32_t>(
+					this, &ProfileSession2Page::OnPanelFetched)));
+		} else if (result >= 0) {
+			UpdateMemberCells();
+		} else {
+			if (m_factory != NULL)
+				m_factory->ClearAllCells(m_listView);
+			cur.m_joinableSession.Reset();
+			s_sessionMembersData->m_cache.Clear();
+			ProfileErrorShow(result, NULL);
+		}
+	}
+
+	/* 0x81004f0c */
+	void OnInvGamesFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileModalClose(-2);
+		if (result == -1)
+			return;
+		if (result >= 0) {
+			AppLaunchEnqueue(new SessionInvAppLaunchJob(
+				&g_targetStack->m_current.m_joinableSession, NULL));
+		} else {
+			Callback0 *errCb = NULL;
+			if (result == kErrWebApiSessionMemberMiss) {
+				errCb = new MemberCallback0<ProfileSession2Page>(
+					this, &ProfileSession2Page::OnSessionGoneClosed);
+				result = kErrJgaCancelledByPeer;
+			}
+			ProfileErrorShow(result, errCb);
+		}
+	}
+
+	/* 0x81004fa0 */
+	void OnJoinModalClosed(int32_t result, void *arg)
+	{
+		(void)arg;
+		if (result == -1)
+			FriendLibCancelActiveTask();
+	}
+
+	/* 0x81004fae */
+	void OnSessionGoneClosed(void *arg)
+	{
+		(void)arg;
+		ExitPage(2);
 	}
 
 	ProfileHeader m_header;
 	ui::ListView *m_listView;
+	UpdateButtonWidget *m_updateBtn;
 	SessionListItemFactory *m_factory;
-	ui::Widget *m_joinBtn;
 };
+typedef char ProfileSession2PageSize[sizeof(ProfileSession2Page) == 68 ? 1 : -1];
 
-/* 0x81004fbc: ProfileMyHistoryPage */
+/* 76B: ProfileMyHistoryPage — Shared played-with games list (0x81004fbc..0x81005a68) */
 class ProfileMyHistoryPage : public ProfilePageBase {
 public:
+	/* 0x81004fbc */
 	ProfileMyHistoryPage()
 		: ProfilePageBase(IDParam(kRcoPageHistory)),
 		  m_header(),
 		  m_listView(NULL),
-		  m_factory(NULL),
+		  m_updateBtn(NULL),
 		  m_emptyText(NULL),
-		  m_count(-1),
-		  m_titleWidget(NULL)
+		  m_savedTopIndex(-1),
+		  m_factory(NULL)
 	{
 	}
 	virtual ~ProfileMyHistoryPage() {}
 
+	/* 0x81005064 */
 	virtual void OnOpen()
 	{
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+
 		ProfileHeaderParam hdrParam;
 		hdrParam.showClose = true;
 		hdrParam.showBack = true;
@@ -1847,8 +2510,20 @@ public:
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
+
+		if (cur.m_relation == 0 && cur.m_panelBgColor == FRIEND_SELECT_DEFAULT_PANEL_COLOR) {
+			paf::string emptyUrl;
+			ProfileBgApply(0, emptyUrl);
+		} else {
+			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
+		}
+
 		m_listView = static_cast<ui::ListView *>(
-			m_page->FindChild(IDParam(0x38B62BE4u), 0));
+			m_page->FindChild(IDParam(kRcoWidgetListView), 0));
+		m_updateBtn = static_cast<UpdateButtonWidget *>(
+			m_page->FindChild(IDParam(kRcoWidgetUpdateBtn), 0));
+		m_emptyText = m_page->FindChild(IDParam(kRcoWidgetEmptyText), 0);
+
 		m_factory = new ProfileListItemFactory(
 			new MemberFuncCallback1<ProfileMyHistoryPage, ui::ListItem *, ui::Widget *>(
 				this, &ProfileMyHistoryPage::OnCreateItem),
@@ -1858,36 +2533,120 @@ public:
 				this, &ProfileMyHistoryPage::OnDisposeItem),
 			new MemberCallback1<ProfileMyHistoryPage, int32_t>(
 				this, &ProfileMyHistoryPage::OnSelectItem));
-		if (m_listView != NULL)
-			m_listView->SetItemFactory(m_factory);
-		if (s_myHistoryData != NULL) {
-			FriendLibStartTask(new FetchHistoryTask(
-				&g_targetStack->m_current, &s_myHistoryData->m_cache, 0, NULL));
+		m_listView->SetItemFactory(m_factory);
+		m_listView->InsertSegment(0, 1);
+
+		m_emptyText->Hide(0xff, NULL, NULL, 0.0f);
+		m_updateBtn->AddEventListener(
+			ui::ButtonBase::CB_BTN_DECIDE,
+			new CardEventListener<ProfileMyHistoryPage>(
+				this, &ProfileMyHistoryPage::OnUpdateClick),
+			false);
+		m_updateBtn->StartSpin();
+		FriendLibStartTask(new FetchProfilePanelWebApiJob(
+			&cur,
+			new MemberCallback1<ProfileMyHistoryPage, int32_t>(
+				this, &ProfileMyHistoryPage::OnPanelFetched)));
+	}
+
+	/* 0x81005484 */
+	void OnBindItem(ui::Widget *widget, int32_t index, void *arg)
+	{
+		(void)arg;
+		if (g_targetStack != NULL && s_myHistoryData != NULL) {
+			const HistoryListItem &item = s_myHistoryData->m_cache.GetAt(index);
+			BindMyHistoryItem(widget, item);
+			if (!item.m_valid && !FriendLibIsTaskRunning()) {
+				FriendLibStartTask(new FetchHistoryTask(
+					&g_targetStack->m_current, &s_myHistoryData->m_cache,
+					index,
+					new MemberCallback1<ProfileMyHistoryPage, int32_t>(
+						this, &ProfileMyHistoryPage::OnListFetched)));
+			}
 		}
 	}
 
+	/* 0x81005530 */
+	__attribute__((noinline)) void UpdateListView()
+	{
+		m_listView->BlockSync();
+		int32_t total = s_myHistoryData->m_cache.m_totalCount;
+		int32_t curNum = m_listView->GetCellNum(0);
+		if (total > 0) {
+			m_emptyText->Hide(0xff, NULL, NULL, 0.0f);
+			m_listView->Show(0xff, NULL, NULL, 0.0f);
+		} else {
+			m_listView->Hide(0xff, NULL, NULL, 0.0f);
+			m_emptyText->Show(0xff, NULL, NULL, 0.0f);
+			total = 0;
+		}
+		if (curNum < total)
+			m_listView->InsertCell(0, curNum, static_cast<uint32_t>(total - curNum));
+		else if (curNum > total)
+			m_listView->DeleteCell(0, total, static_cast<uint32_t>(curNum - total));
+
+		int32_t genNum = m_listView->GetGeneratedNum();
+		for (int32_t i = 0; i < genNum; ++i) {
+			ui::listview::ListPos pos = m_listView->GetGeneratedPos(i);
+			ui::ListItem *item = m_listView->GetListItem(pos.m_segment, pos.m_cell);
+			if (item != NULL)
+				OnBindItem(item->GetChild(0), item->GetCellIndex(), NULL);
+		}
+		m_listView->UnblockSync();
+	}
+
+	/* 0x810056f4 */
 	virtual void OnExitFinished()
 	{
-		if (m_factory != NULL)
+		if (m_factory != NULL) {
 			m_factory->Stop();
+			m_factory = NULL;
+		}
 		ProfilePageBase::OnExitFinished();
 	}
 
-	virtual void OnClockChanged() {}
+	/* 0x8100570c */
+	void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			   ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		m_updateBtn->StartSpin();
+		ui::ListItem *topItem = m_listView->ScePafWidget_E744731A(0);
+		m_savedTopIndex = (topItem != NULL) ? topItem->GetCellIndex() : 0;
+		m_listView->DeleteCell(0, 0, static_cast<uint32_t>(m_listView->GetCellNum(0)));
+		s_myHistoryData->m_cache.Clear();
+		if (FriendLibIsTaskRunning()) {
+			FriendLibCancelActiveTask();
+			return;
+		}
+		FriendLibStartTask(new FetchProfilePanelWebApiJob(
+			&cur,
+			new MemberCallback1<ProfileMyHistoryPage, int32_t>(
+				this, &ProfileMyHistoryPage::OnPanelFetched)));
+	}
 
+	/* 0x810057c8 */
+	virtual void OnClockChanged()
+	{
+		if (m_updateBtn->m_spinning)
+			FriendLibCancelActiveTask();
+		else
+			OnUpdateClick(NULL, 0, NULL, NULL, NULL);
+	}
+
+	/* 0x810057ee */
 	ui::ListItem *OnCreateItem(ui::Widget *parent, void *arg)
 	{
 		(void)arg;
 		return CreateMyHistoryItem(parent);
 	}
 
-	void OnBindItem(ui::Widget *widget, int32_t index, void *arg)
-	{
-		(void)arg;
-		if (s_myHistoryData != NULL)
-			BindMyHistoryItem(widget, s_myHistoryData->m_cache.GetAt(index));
-	}
-
+	/* 0x810057f8 */
 	void OnDisposeItem(ui::Widget *widget, int32_t index, void *arg)
 	{
 		(void)arg;
@@ -1895,35 +2654,103 @@ public:
 			DisposeMyHistoryItem(widget, s_myHistoryData->m_cache.GetAt(index));
 	}
 
+	/* 0x8100581a */
 	void OnSelectItem(int32_t index, void *arg)
 	{
 		(void)arg;
-		if (s_myHistoryData != NULL && s_myHistoryData->SelectIndex(index) >= 0)
-			ExitPage(0);
+		if (s_myHistoryData != NULL) {
+			SceInt32 ret = s_myHistoryData->SelectIndex(index);
+			if (ret == kErrLibNoMem)
+				ProfileErrorShow(kErrStackFull, NULL);
+			else if (ret >= 0)
+				ExitPage(0);
+		}
+	}
+
+	/* 0x81005856 */
+	void OnPanelFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		if (result == -1) {
+			FriendLibStartTask(new FetchProfilePanelWebApiJob(
+				&cur,
+				new MemberCallback1<ProfileMyHistoryPage, int32_t>(
+					this, &ProfileMyHistoryPage::OnPanelFetched)));
+		} else if (result >= 0) {
+			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
+			int32_t startIdx = m_savedTopIndex;
+			if (startIdx < 0) {
+				ui::listview::ListPos pos = m_listView->GetGeneratedPos(0);
+				ui::ListItem *item =
+					m_listView->GetListItem(pos.m_segment, pos.m_cell);
+				startIdx = (item != NULL) ? item->GetCellIndex() : 0;
+			}
+			FriendLibStartTask(new FetchHistoryTask(
+				&cur, &s_myHistoryData->m_cache, startIdx,
+				new MemberCallback1<ProfileMyHistoryPage, int32_t>(
+					this, &ProfileMyHistoryPage::OnListFetched)));
+		} else {
+			m_updateBtn->StopSpin();
+			ProfileErrorShow(result, NULL);
+		}
+	}
+
+	/* 0x8100599a */
+	void OnListFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		if (result == -1) {
+			FriendLibStartTask(new FetchProfilePanelWebApiJob(
+				&g_targetStack->m_current,
+				new MemberCallback1<ProfileMyHistoryPage, int32_t>(
+					this, &ProfileMyHistoryPage::OnPanelFetched)));
+		} else {
+			m_updateBtn->StopSpin();
+			if (result >= 0) {
+				UpdateListView();
+				if (m_savedTopIndex >= 0) {
+					m_listView->SetFocus(
+						0, m_savedTopIndex,
+						ui::ListView::FOCUS_ALIGN_TYPE_HEAD, NULL);
+					m_savedTopIndex = -1;
+				}
+			} else {
+				m_listView->DeleteCell(
+					0, 0, static_cast<uint32_t>(m_listView->GetCellNum(0)));
+				s_myHistoryData->m_cache.Clear();
+				ProfileErrorShow(result, NULL);
+			}
+		}
 	}
 
 	ProfileHeader m_header;
 	ui::ListView *m_listView;
-	ProfileListItemFactory *m_factory;
+	UpdateButtonWidget *m_updateBtn;
 	ui::Widget *m_emptyText;
-	int32_t m_count;
-	ui::Widget *m_titleWidget;
+	int32_t m_savedTopIndex;
+	ProfileListItemFactory *m_factory;
 };
+typedef char ProfileMyHistoryPageSize[sizeof(ProfileMyHistoryPage) == 76 ? 1 : -1];
 
-/* 0x81005a68: ProfileMyHistoryDetailPage */
+/* 64B: ProfileMyHistoryDetailPage (0x81005a68..0x810064e0) */
 class ProfileMyHistoryDetailPage : public ProfilePageBase {
 public:
+	/* 0x81005a68 */
 	ProfileMyHistoryDetailPage()
 		: ProfilePageBase(IDParam(kRcoPageMyHistoryDetail)),
 		  m_header(),
-		  m_iconWidget(NULL),
-		  m_timeWidget(NULL)
+		  m_scrollView(NULL),
+		  m_reservedWidget(NULL)
 	{
 	}
 	virtual ~ProfileMyHistoryDetailPage() {}
 
+	/* 0x81005b0c */
 	virtual void OnOpen()
 	{
+		const HistoryListItem &item = s_myHistoryData->GetSelected();
+
 		ProfileHeaderParam hdrParam;
 		hdrParam.showClose = true;
 		hdrParam.showBack = true;
@@ -1931,45 +2758,169 @@ public:
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
-		if (m_timeWidget != NULL) {
-			paf::rtc::DateTime dt;
-			sce_paf_memset(&dt, 0, sizeof(dt));
-			FriendLibSetTimeText(m_timeWidget, &dt);
+
+		m_scrollView = static_cast<ui::ScrollView *>(
+			m_page->FindChild(IDParam(kRcoWidgetScrollView), 0));
+		ui::Widget *contentBox = m_scrollView->FindChild(IDParam(kRcoWidgetDetailBox), 0);
+
+		ui::Widget *icon = m_page->FindChild(IDParam(kRcoWidgetDetailIcon), 0);
+		if (icon != NULL) {
+			icon->SetTexture(GetProfileTexture(IDParam(kRcoTexDefaultGameIcon)));
+			if (!item.m_iconPath.empty())
+				FriendLibRequestWidgetImage(item.m_iconPath.c_str(), icon);
+		}
+
+		ui::Widget *titleText = m_page->FindChild(IDParam(kRcoWidgetDetailTitle), 0);
+		if (titleText != NULL) {
+			titleText->Hide(0xff, NULL, NULL, 0.0f);
+			titleText->AddEventListener(
+				ui::Handler::CB_STATE_READY,
+				new CardEventListener<ProfileMyHistoryDetailPage>(
+					this, &ProfileMyHistoryDetailPage::OnTitleResize,
+					contentBox),
+				false);
+			wstring titleW;
+			common::Utf8ToUtf16(item.m_titleName, &titleW);
+			titleText->SetString(wstring(titleW.c_str()));
+		}
+
+		ui::Widget *dateText = m_page->FindChild(IDParam(kRcoWidgetDetailDate), 0);
+		if (dateText != NULL) {
+			dateText->Hide(0xff, NULL, NULL, 0.0f);
+			dateText->AddEventListener(
+				ui::Handler::CB_STATE_READY,
+				new CardEventListener<ProfileMyHistoryDetailPage>(
+					this, &ProfileMyHistoryDetailPage::OnBodyResize,
+					contentBox),
+				false);
+			paf::rtc::Tick tick = item.m_timestamp;
+			wstring dateW = shellTickText(&tick, true);
+			dateText->SetString(dateW);
+		}
+
+		ui::Widget *descText = m_page->FindChild(IDParam(kRcoWidgetDetailDesc), 0);
+		if (descText != NULL) {
+			descText->Hide(0xff, NULL, NULL, 0.0f);
+			descText->AddEventListener(
+				ui::Handler::CB_STATE_READY,
+				new CardEventListener<ProfileMyHistoryDetailPage>(
+					this, &ProfileMyHistoryDetailPage::OnBodyResize,
+					contentBox),
+				false);
+			if (!item.m_comment.empty()) {
+				wstring descW;
+				common::Utf8ToUtf16(item.m_comment, &descW);
+				descText->SetString(wstring(descW.c_str()));
+			} else {
+				descText->SetString(
+					wstring(GetProfileString(IDParam(kRcoStrNoDescription))));
+			}
+		}
+
+		ui::Widget *sv = m_page->FindChild(IDParam(kRcoWidgetScrollView), 0);
+		static_cast<ui::Widget *>(sv)->SetFocus(
+			static_cast<ui::Widget::SetFocusInfo *>(NULL));
+	}
+
+	/* 0x810062c6 */
+	void OnTitleResize(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			   ui::Event *e, void *userData)
+	{
+		(void)type;
+		(void)e;
+		ui::Text *text = static_cast<ui::Text *>(self);
+		ui::Widget *box = static_cast<ui::Widget *>(userData);
+		uint32_t lines = 0;
+		if (text->GetLineCount(lines) >= 0) {
+			if (lines > 1u) {
+				text->SetPos(math::v4(-298.0f, -25.0f, 0.0f, 0.0f), NULL, 0,
+					     0x10000, 0.0f, NULL, NULL);
+				float lineHeight = 0.0f;
+				text->GetLayoutAttribute(
+					static_cast<graph::TextLayoutAttribute>(5), lineHeight);
+				math::v4 extra(0.0f, static_cast<float>(lines - 1u) * lineHeight,
+					       0.0f, 0.0f);
+				math::v4 nextSize = *box->GetSize(0) + extra;
+				box->SetSize(nextSize, NULL, 0, 0x10004, 0.0f, NULL, NULL);
+			}
+			text->Show(0xff, NULL, NULL, 0.0f);
+			text->DeleteEventListener(ui::Handler::CB_STATE_READY, listener);
+		}
+	}
+
+	/* 0x810063f8 */
+	void OnBodyResize(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			  ui::Event *e, void *userData)
+	{
+		(void)type;
+		(void)e;
+		ui::Text *text = static_cast<ui::Text *>(self);
+		ui::Widget *box = static_cast<ui::Widget *>(userData);
+		uint32_t lines = 0;
+		if (text->GetLineCount(lines) >= 0) {
+			if (lines > 1u) {
+				float lineHeight = 0.0f;
+				text->GetLayoutAttribute(
+					static_cast<graph::TextLayoutAttribute>(5), lineHeight);
+				math::v4 extra(0.0f, static_cast<float>(lines - 1u) * lineHeight,
+					       0.0f, 0.0f);
+				math::v4 nextSize = *box->GetSize(0) + extra;
+				box->SetSize(nextSize, NULL, 0, 0x10004, 0.0f, NULL, NULL);
+			}
+			text->Show(0xff, NULL, NULL, 0.0f);
+			text->DeleteEventListener(ui::Handler::CB_STATE_READY, listener);
 		}
 	}
 
 	ProfileHeader m_header;
-	ui::Widget *m_iconWidget;
-	ui::Widget *m_timeWidget;
+	ui::ScrollView *m_scrollView;
+	ui::Widget *m_reservedWidget;
 };
+typedef char ProfileMyHistoryDetailPageSize[sizeof(ProfileMyHistoryDetailPage) == 64 ? 1 : -1];
 
-/* 0x810064e0: ProfileHistoryPage */
+/* 80B: ProfileHistoryPage — Players met history list with clear option (0x810064e0..0x81007548) */
 class ProfileHistoryPage : public ProfilePageBase {
 public:
+	/* 0x810064e0 */
 	ProfileHistoryPage()
 		: ProfilePageBase(IDParam(kRcoPageHistory)),
 		  m_header(),
 		  m_listView(NULL),
-		  m_factory(NULL),
+		  m_updateBtn(NULL),
 		  m_emptyText(NULL),
-		  m_count(-1),
-		  m_titleWidget(NULL),
-		  m_hasCleared(false)
+		  m_savedTopIndex(-1),
+		  m_factory(NULL),
+		  m_clearing(false)
 	{
 	}
 	virtual ~ProfileHistoryPage() {}
 
+	/* 0x8100658c */
 	virtual void OnOpen()
 	{
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+
 		ProfileHeaderParam hdrParam;
 		hdrParam.showClose = true;
 		hdrParam.showBack = true;
-		hdrParam.showOption = true;
+		hdrParam.showOption = false;
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
+
+		if (cur.m_relation == 0 && cur.m_panelBgColor == FRIEND_SELECT_DEFAULT_PANEL_COLOR) {
+			paf::string emptyUrl;
+			ProfileBgApply(0, emptyUrl);
+		} else {
+			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
+		}
+
 		m_listView = static_cast<ui::ListView *>(
-			m_page->FindChild(IDParam(0x38B62BE4u), 0));
+			m_page->FindChild(IDParam(kRcoWidgetListView), 0));
+		m_updateBtn = static_cast<UpdateButtonWidget *>(
+			m_page->FindChild(IDParam(kRcoWidgetUpdateBtn), 0));
+		m_emptyText = m_page->FindChild(IDParam(kRcoWidgetEmptyText), 0);
+
 		m_factory = new ProfileListItemFactory(
 			new MemberFuncCallback1<ProfileHistoryPage, ui::ListItem *, ui::Widget *>(
 				this, &ProfileHistoryPage::OnCreateItem),
@@ -1979,45 +2930,152 @@ public:
 				this, &ProfileHistoryPage::OnDisposeItem),
 			new MemberCallback1<ProfileHistoryPage, int32_t>(
 				this, &ProfileHistoryPage::OnSelectItem));
-		if (m_listView != NULL)
-			m_listView->SetItemFactory(m_factory);
-		if (s_historyData != NULL)
-			FriendLibStartTask(new FetchMyHistoryTask(&s_historyData->m_cache, 0, NULL));
+		m_listView->SetItemFactory(m_factory);
+		m_listView->InsertSegment(0, 1);
+
+		math::v4 barMargin = m_listView->m_vertical_bar_margin;
+		barMargin.set_y(84.0f);
+		m_listView->SetVerticalBarMargin(barMargin);
+
+		m_emptyText->Hide(0xff, NULL, NULL, 0.0f);
+		m_updateBtn->SetFocusDirectionWidget(1, ProfileHeaderBarGetButton(2));
+		m_updateBtn->AddEventListener(
+			ui::ButtonBase::CB_BTN_DECIDE,
+			new CardEventListener<ProfileHistoryPage>(
+				this, &ProfileHistoryPage::OnUpdateClick),
+			false);
+		m_updateBtn->StartSpin();
+		FriendLibStartTask(new FetchProfilePanelWebApiJob(
+			&cur,
+			new MemberCallback1<ProfileHistoryPage, int32_t>(
+				this, &ProfileHistoryPage::OnPanelFetched)));
 	}
 
+	/* 0x810069ee */
+	void OnBindItem(ui::Widget *widget, int32_t index, void *arg)
+	{
+		(void)arg;
+		if (g_targetStack != NULL && s_historyData != NULL) {
+			const MyHistoryListItem &item = s_historyData->m_cache.GetAt(index);
+			BindHistoryItem(widget, item);
+			if (item.m_relation == 0 && !FriendLibIsTaskRunning()) {
+				FriendLibStartTask(new FetchMyHistoryTask(
+					&s_historyData->m_cache, index,
+					new MemberCallback1<ProfileHistoryPage, int32_t>(
+						this, &ProfileHistoryPage::OnListFetched)));
+			}
+		}
+	}
+
+	/* 0x81006a8e */
+	__attribute__((noinline)) void UpdateListView()
+	{
+		m_listView->BlockSync();
+		int32_t total = s_historyData->m_cache.m_totalCount;
+		int32_t curNum = m_listView->GetCellNum(0);
+		if (total > 0) {
+			m_emptyText->Hide(0xff, NULL, NULL, 0.0f);
+			m_listView->Show(0xff, NULL, NULL, 0.0f);
+			m_header.SetOptionVisible(true);
+		} else {
+			m_listView->Hide(0xff, NULL, NULL, 0.0f);
+			m_emptyText->Show(0xff, NULL, NULL, 0.0f);
+			m_header.SetOptionVisible(false);
+			total = 0;
+		}
+		if (curNum < total)
+			m_listView->InsertCell(0, curNum, static_cast<uint32_t>(total - curNum));
+		else if (curNum > total)
+			m_listView->DeleteCell(0, total, static_cast<uint32_t>(curNum - total));
+
+		int32_t genNum = m_listView->GetGeneratedNum();
+		for (int32_t i = 0; i < genNum; ++i) {
+			ui::listview::ListPos pos = m_listView->GetGeneratedPos(i);
+			ui::ListItem *item = m_listView->GetListItem(pos.m_segment, pos.m_cell);
+			if (item != NULL)
+				OnBindItem(item->GetChild(0), item->GetCellIndex(), NULL);
+		}
+		m_listView->UnblockSync();
+	}
+
+	/* 0x81006c6e */
 	virtual void OnExitFinished()
 	{
-		if (m_factory != NULL)
+		if (m_factory != NULL) {
 			m_factory->Stop();
+			m_factory = NULL;
+		}
 		ProfilePageBase::OnExitFinished();
 	}
 
+	/* 0x81006c86 */
 	virtual void OnHeaderButton(int32_t buttonId, void *userArg)
 	{
+		if (m_result != 0x7FFFFFFF)
+			return;
 		if (buttonId == 2) {
-			m_header.SetOptionVisible(!m_hasCleared);
-			m_hasCleared = !m_hasCleared;
-			FriendLibStartTask(new ClearHistoryTask(NULL));
+			PopupListOpenArg arg;
+			arg.plugin = GetFriendProfilePlugin();
+			arg.anchorWidget = ProfileHeaderBarGetButton(2);
+			arg.callback = new MemberCallback1<ProfileHistoryPage, int32_t>(
+				this, &ProfileHistoryPage::OnOptionSelected);
+			arg.items.resize(1);
+			arg.items[0].text = wstring(
+				GetProfileString(IDParam(kRcoStrClearHistoryOpt)));
+			arg.items[0].disabled = false;
+			arg.items[0].hasSubMenu = false;
+			arg.items[0].value = 0;
+			FriendLibPopupOpen(arg);
 			return;
 		}
 		ProfilePageBase::OnHeaderButton(buttonId, userArg);
 	}
 
-	virtual void OnClockChanged() {}
+	/* 0x81006e2a */
+	void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			   ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		m_updateBtn->StartSpin();
+		m_header.SetOptionVisible(false);
+		ui::ListItem *topItem = m_listView->ScePafWidget_E744731A(0);
+		m_savedTopIndex = (topItem != NULL) ? topItem->GetCellIndex() : 0;
+		m_listView->DeleteCell(0, 0, static_cast<uint32_t>(m_listView->GetCellNum(0)));
+		s_historyData->m_cache.Clear();
+		if (FriendLibIsTaskRunning()) {
+			FriendLibCancelActiveTask();
+			return;
+		}
+		FriendLibStartTask(new FetchProfilePanelWebApiJob(
+			&cur,
+			new MemberCallback1<ProfileHistoryPage, int32_t>(
+				this, &ProfileHistoryPage::OnPanelFetched)));
+	}
 
+	/* 0x81006ef0 */
+	virtual void OnClockChanged()
+	{
+		if (!m_clearing) {
+			if (m_updateBtn->m_spinning)
+				FriendLibCancelActiveTask();
+			else
+				OnUpdateClick(NULL, 0, NULL, NULL, NULL);
+		}
+	}
+
+	/* 0x81006f1c */
 	ui::ListItem *OnCreateItem(ui::Widget *parent, void *arg)
 	{
 		(void)arg;
 		return CreateHistoryItem(parent);
 	}
 
-	void OnBindItem(ui::Widget *widget, int32_t index, void *arg)
-	{
-		(void)arg;
-		if (s_historyData != NULL)
-			BindHistoryItem(widget, s_historyData->m_cache.GetAt(index));
-	}
-
+	/* 0x81006f26 */
 	void OnDisposeItem(ui::Widget *widget, int32_t index, void *arg)
 	{
 		(void)arg;
@@ -2025,37 +3083,173 @@ public:
 			DisposeHistoryItem(widget, s_historyData->m_cache.GetAt(index));
 	}
 
+	/* 0x81006f48 */
 	void OnSelectItem(int32_t index, void *arg)
 	{
 		(void)arg;
-		if (s_historyData != NULL && s_historyData->SelectIndex(index) >= 0)
-			ExitPage(0);
+		if (s_historyData != NULL) {
+			SceInt32 ret = s_historyData->SelectIndex(index);
+			if (ret == kErrLibNoMem)
+				ProfileErrorShow(kErrStackFull, NULL);
+			else if (ret >= 0)
+				ExitPage(0);
+		}
+	}
+
+	/* 0x81006f84 */
+	void OnPanelFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		if (result == -1) {
+			if (m_clearing) {
+				FriendLibStartTask(new ClearHistoryTask(
+					new MemberCallback1<ProfileHistoryPage, int32_t>(
+						this, &ProfileHistoryPage::OnHistoryCleared)));
+			} else {
+				FriendLibStartTask(new FetchProfilePanelWebApiJob(
+					&cur,
+					new MemberCallback1<ProfileHistoryPage, int32_t>(
+						this, &ProfileHistoryPage::OnPanelFetched)));
+			}
+		} else if (result >= 0) {
+			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
+			int32_t startIdx = m_savedTopIndex;
+			if (startIdx < 0) {
+				ui::listview::ListPos pos = m_listView->GetGeneratedPos(0);
+				ui::ListItem *item =
+					m_listView->GetListItem(pos.m_segment, pos.m_cell);
+				startIdx = (item != NULL) ? item->GetCellIndex() : 0;
+			}
+			FriendLibStartTask(new FetchMyHistoryTask(
+				&s_historyData->m_cache, startIdx,
+				new MemberCallback1<ProfileHistoryPage, int32_t>(
+					this, &ProfileHistoryPage::OnListFetched)));
+		} else {
+			m_updateBtn->StopSpin();
+			ProfileErrorShow(result, NULL);
+		}
+	}
+
+	/* 0x8100711c */
+	void OnListFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		if (result == -1) {
+			if (m_clearing) {
+				FriendLibStartTask(new ClearHistoryTask(
+					new MemberCallback1<ProfileHistoryPage, int32_t>(
+						this, &ProfileHistoryPage::OnHistoryCleared)));
+			} else {
+				FriendLibStartTask(new FetchProfilePanelWebApiJob(
+					&g_targetStack->m_current,
+					new MemberCallback1<ProfileHistoryPage, int32_t>(
+						this, &ProfileHistoryPage::OnPanelFetched)));
+			}
+		} else {
+			m_updateBtn->StopSpin();
+			if (result >= 0) {
+				UpdateListView();
+				if (m_savedTopIndex >= 0) {
+					m_listView->SetFocus(
+						0, m_savedTopIndex,
+						ui::ListView::FOCUS_ALIGN_TYPE_HEAD, NULL);
+					m_savedTopIndex = -1;
+				}
+			} else {
+				m_listView->DeleteCell(
+					0, 0, static_cast<uint32_t>(m_listView->GetCellNum(0)));
+				s_historyData->m_cache.Clear();
+				m_header.SetOptionVisible(false);
+				ProfileErrorShow(result, NULL);
+			}
+		}
+	}
+
+	/* 0x81007248 */
+	void OnHistoryCleared(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileModalClose(-2);
+		m_clearing = false;
+		if (result < 0) {
+			ProfileErrorShow(result, NULL);
+			return;
+		}
+		m_updateBtn->StartSpin();
+		m_header.SetOptionVisible(false);
+		m_listView->DeleteCell(0, 0, static_cast<uint32_t>(m_listView->GetCellNum(0)));
+		s_historyData->m_cache.Clear();
+		if (FriendLibIsTaskRunning()) {
+			FriendLibCancelActiveTask();
+			return;
+		}
+		FriendLibStartTask(new FetchProfilePanelWebApiJob(
+			&g_targetStack->m_current,
+			new MemberCallback1<ProfileHistoryPage, int32_t>(
+				this, &ProfileHistoryPage::OnPanelFetched)));
+	}
+
+	/* 0x81007312 */
+	void OnOptionSelected(int32_t index, void *arg)
+	{
+		(void)arg;
+		if (index >= 0) {
+			ProfileModalShow(
+				3, wstring(GetProfileString(IDParam(kRcoStrClearHistoryMsg))),
+				NULL,
+				new MemberCallback1<ProfileHistoryPage, int32_t>(
+					this, &ProfileHistoryPage::OnClearConfirmed));
+		}
+	}
+
+	/* 0x8100740e */
+	void OnClearConfirmed(int32_t result, void *arg)
+	{
+		(void)arg;
+		if (result != 0)
+			return;
+		ProfileModalShow(0, wstring(GetProfileString(IDParam(kRcoStrPleaseWait))),
+				 NULL, NULL);
+		m_clearing = true;
+		if (FriendLibIsTaskRunning()) {
+			FriendLibCancelActiveTask();
+		} else {
+			FriendLibStartTask(new ClearHistoryTask(
+				new MemberCallback1<ProfileHistoryPage, int32_t>(
+					this, &ProfileHistoryPage::OnHistoryCleared)));
+		}
 	}
 
 	ProfileHeader m_header;
 	ui::ListView *m_listView;
-	ProfileListItemFactory *m_factory;
+	UpdateButtonWidget *m_updateBtn;
 	ui::Widget *m_emptyText;
-	int32_t m_count;
-	ui::Widget *m_titleWidget;
-	bool m_hasCleared;
+	int32_t m_savedTopIndex;
+	ProfileListItemFactory *m_factory;
+	bool m_clearing;
 };
+typedef char ProfileHistoryPageSize[sizeof(ProfileHistoryPage) == 80 ? 1 : -1];
 
-/* 0x81007824: ProfileSession1Page */
+/* 68B: ProfileSession1Page — Party session detail page (0x81007824..0x810083a8) */
 class ProfileSession1Page : public ProfilePageBase {
 public:
+	/* 0x81007824 */
 	ProfileSession1Page()
 		: ProfilePageBase(IDParam(kRcoPageSession)),
 		  m_header(),
 		  m_listView(NULL),
-		  m_factory(NULL),
-		  m_joinBtn(NULL)
+		  m_updateBtn(NULL),
+		  m_factory(NULL)
 	{
 	}
 	virtual ~ProfileSession1Page() {}
 
+	/* 0x810078c8 */
 	virtual void OnOpen()
 	{
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+
 		ProfileHeaderParam hdrParam;
 		hdrParam.showClose = true;
 		hdrParam.showBack = true;
@@ -2063,8 +3257,19 @@ public:
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
+
+		if (cur.m_relation == 0 && cur.m_panelBgColor == FRIEND_SELECT_DEFAULT_PANEL_COLOR) {
+			paf::string emptyUrl;
+			ProfileBgApply(0, emptyUrl);
+		} else {
+			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
+		}
+
 		m_listView = static_cast<ui::ListView *>(
-			m_page->FindChild(IDParam(0x38B62BE4u), 0));
+			m_page->FindChild(IDParam(kRcoWidgetListView), 0));
+		m_updateBtn = static_cast<UpdateButtonWidget *>(
+			m_page->FindChild(IDParam(kRcoWidgetUpdateBtn), 0));
+
 		m_factory = new SessionListItemFactory(
 			new MemberFuncCallback2<ProfileSession1Page, ui::ListItem *, ui::Widget *,
 						int32_t>(
@@ -2075,31 +3280,160 @@ public:
 				this, &ProfileSession1Page::OnDisposeItem),
 			new MemberCallback1<ProfileSession1Page, int32_t>(
 				this, &ProfileSession1Page::OnSelectItem));
-		ProfileTargetInfo &cur = g_targetStack->m_current;
-		if (m_listView != NULL) {
-			m_listView->SetItemFactory(m_factory);
-			m_factory->InsertAllCells(m_listView, &cur.m_primarySession);
-		}
-		FriendLibStartTask(new FetchSessionMembersWebApiJob(&cur, NULL));
-		if (m_joinBtn != NULL)
-			FriendLibStartTask(new JoinGameAckTask(&cur.m_npId, NULL));
+		m_listView->SetItemFactory(m_factory);
+		m_listView->InsertSegment(0, 4);
+		if (IsProfileAppMode())
+			m_listView->m_clip_mode = 1;
+
+		m_updateBtn->AddEventListener(
+			ui::ButtonBase::CB_BTN_DECIDE,
+			new CardEventListener<ProfileSession1Page>(
+				this, &ProfileSession1Page::OnUpdateClick),
+			false);
+		static_cast<ui::Widget *>(m_listView)->SetFocus(
+			static_cast<ui::Widget::SetFocusInfo *>(NULL));
+		m_updateBtn->StartSpin();
+		cur.m_primarySession.Reset();
+		s_sessionMembersData->m_cache.Clear();
+		FriendLibStartTask(new FetchProfilePanelWebApiJob(
+			&cur,
+			new MemberCallback1<ProfileSession1Page, int32_t>(
+				this, &ProfileSession1Page::OnPanelFetched)));
 	}
 
+	/* 0x81007c76 */
+	void OnBindItem(ui::Widget *widget, int32_t segment, int32_t cell, void *arg)
+	{
+		(void)arg;
+		if (g_targetStack == NULL || s_sessionMembersData == NULL)
+			return;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		switch (segment) {
+		case -1:
+			BindSession1Top(widget, cur.m_primarySession);
+			break;
+		case 0:
+			BindSession1Detail(widget, cur.m_primarySession);
+			break;
+		case 1:
+			BindSessionJoinBtn(
+				widget,
+				new CardEventListener<ProfileSession1Page>(
+					this, &ProfileSession1Page::OnJoinClick));
+			break;
+		case 2:
+			BindSessionHeaderText(widget, IDParam(kRcoStrSession1Members));
+			break;
+		case 3: {
+			const SessionMemberListItem &member =
+				s_sessionMembersData->m_cache.GetAt(cell);
+			if (member.m_npId.handle.data[0] != '\0') {
+				BindSessionMemberFull(widget, member);
+			} else {
+				BindSessionMemberBasic(
+					widget,
+					cur.m_primarySession.m_members[static_cast<size_t>(cell)]);
+			}
+			if (member.m_npId.handle.data[0] == '\0' && !FriendLibIsTaskRunning()) {
+				FriendLibStartTask(new FetchProfilesBatchWebApiJob(
+					&cur, &s_sessionMembersData->m_cache, cell,
+					new MemberCallback1<ProfileSession1Page, int32_t>(
+						this,
+						&ProfileSession1Page::OnMembersBatchFetched)));
+			}
+			break;
+		}
+		default:
+			break;
+		}
+	}
+
+	/* 0x81007e34 */
+	__attribute__((noinline)) void UpdateMemberCells()
+	{
+		m_listView->BlockSync();
+		int32_t total = static_cast<int32_t>(
+			g_targetStack->m_current.m_primarySession.m_members.size());
+		int32_t curNum = m_listView->GetCellNum(3);
+		if (curNum < total)
+			m_listView->InsertCell(0, curNum, static_cast<uint32_t>(total - curNum));
+		else if (curNum > total)
+			m_listView->DeleteCell(0, total, static_cast<uint32_t>(curNum - total));
+
+		int32_t genNum = m_listView->GetGeneratedNum();
+		for (int32_t i = 0; i < genNum; ++i) {
+			ui::listview::ListPos pos = m_listView->GetGeneratedPos(i);
+			ui::ListItem *item = m_listView->GetListItem(pos.m_segment, pos.m_cell);
+			if (item != NULL && item->GetSegmentIndex() == 3)
+				OnBindItem(item->GetChild(0), 3, item->GetCellIndex(), NULL);
+		}
+		m_listView->UnblockSync();
+	}
+
+	/* 0x81007f18 */
 	virtual void OnExitFinished()
 	{
 		if (m_factory != NULL) {
-			if (m_listView != NULL)
-				m_factory->ClearAllCells(m_listView);
 			m_factory->Stop();
+			m_factory = NULL;
 		}
 		ProfilePageBase::OnExitFinished();
 	}
 
-	virtual void OnClockChanged() {}
+	/* 0x81007f30 */
+	void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			   ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		m_updateBtn->StartSpin();
+		if (m_factory != NULL)
+			m_factory->ClearAllCells(m_listView);
+		cur.m_primarySession.Reset();
+		s_sessionMembersData->m_cache.Clear();
+		if (FriendLibIsTaskRunning()) {
+			FriendLibCancelActiveTask();
+			return;
+		}
+		FriendLibStartTask(new FetchProfilePanelWebApiJob(
+			&cur,
+			new MemberCallback1<ProfileSession1Page, int32_t>(
+				this, &ProfileSession1Page::OnPanelFetched)));
+	}
 
+	/* 0x81007fde */
+	virtual void OnClockChanged()
+	{
+		if (!AppLaunchIsBusy()) {
+			if (m_updateBtn->m_spinning)
+				FriendLibCancelActiveTask();
+			else
+				OnUpdateClick(NULL, 0, NULL, NULL, NULL);
+		}
+	}
+
+	/* 0x81008010 */
+	void OnJoinClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			 ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		AppLaunchEnqueue(new PartyAppLaunchJob(&g_targetStack->m_current, NULL));
+	}
+
+	/* 0x8100803c */
 	ui::ListItem *OnCreateItem(ui::Widget *parent, int32_t segment, void *arg)
 	{
 		(void)arg;
+		if (g_targetStack == NULL || s_sessionMembersData == NULL)
+			return NULL;
 		if (segment == 0)
 			return CreateSession1DetailCell(parent);
 		if (segment == 1)
@@ -2111,172 +3445,678 @@ public:
 		return NULL;
 	}
 
-	void OnBindItem(ui::Widget *widget, int32_t segment, int32_t cell, void *arg)
-	{
-		(void)arg;
-		ProfileTargetInfo &cur = g_targetStack->m_current;
-		if (segment == -1) {
-			BindSession1Top(widget, cur.m_primarySession);
-		} else if (segment == 0) {
-			BindSession1Detail(widget, cur.m_primarySession);
-		} else if (segment == 1) {
-			BindSessionJoinBtn(widget, NULL);
-		} else if (segment == 2) {
-			BindSessionHeaderText(widget, 0x0u);
-		} else if (segment == 3 && s_sessionMembersData != NULL) {
-			const SessionMemberListItem &member =
-				s_sessionMembersData->m_cache.GetAt(cell);
-			if (member.m_npId.handle.data[0] != '\0')
-				BindSessionMemberFull(widget, member);
-			else if (static_cast<size_t>(cell) < cur.m_primarySession.m_members.size())
-				BindSessionMemberBasic(widget, cur.m_primarySession.m_members[cell]);
-		}
-	}
-
+	/* 0x81008090 */
 	void OnDisposeItem(ui::Widget *widget, int32_t segment, int32_t cell, void *arg)
 	{
 		(void)arg;
-		if (segment == -1)
+		if (g_targetStack == NULL || s_sessionMembersData == NULL)
+			return;
+		switch (segment) {
+		case -1:
 			DisposeSession1Top(widget);
-		else if (segment == 0)
+			break;
+		case 0:
 			DisposeSession1Detail(widget);
-		else if (segment == 1)
+			break;
+		case 1:
 			DisposeSessionJoinBtn(widget);
-		else if (segment == 2)
+			break;
+		case 2:
 			DisposeSessionHeader(widget);
-		else if (segment == 3 && s_sessionMembersData != NULL)
+			break;
+		case 3:
 			DisposeSessionMember(widget, s_sessionMembersData->m_cache.GetAt(cell));
+			break;
+		default:
+			break;
+		}
 	}
 
+	/* 0x810080fa */
 	void OnSelectItem(int32_t index, void *arg)
 	{
 		(void)arg;
-		if (s_sessionMembersData != NULL && s_sessionMembersData->SelectIndex(index) >= 0)
-			ExitPage(0);
+		if (s_sessionMembersData != NULL) {
+			SceInt32 ret = s_sessionMembersData->SelectIndex(index);
+			if (ret == kErrLibNoMem)
+				ProfileErrorShow(kErrStackFull, NULL);
+			else if (ret >= 0)
+				ExitPage(0);
+		}
+	}
+
+	/* 0x81008136 */
+	void OnPanelFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		if (result == -1) {
+			FriendLibStartTask(new FetchProfilePanelWebApiJob(
+				&cur,
+				new MemberCallback1<ProfileSession1Page, int32_t>(
+					this, &ProfileSession1Page::OnPanelFetched)));
+		} else if (result >= 0) {
+			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
+			FriendLibStartTask(new FetchSessionMembersWebApiJob(
+				&cur,
+				new MemberCallback1<ProfileSession1Page, int32_t>(
+					this, &ProfileSession1Page::OnSessionFetched)));
+		} else {
+			m_updateBtn->StopSpin();
+			ProfileErrorShow(result, NULL);
+		}
+	}
+
+	/* 0x81008212 */
+	void OnSessionFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		if (result == -1) {
+			FriendLibStartTask(new FetchProfilePanelWebApiJob(
+				&cur,
+				new MemberCallback1<ProfileSession1Page, int32_t>(
+					this, &ProfileSession1Page::OnPanelFetched)));
+		} else {
+			m_updateBtn->StopSpin();
+			if (result >= 0) {
+				if (m_factory != NULL)
+					m_factory->InsertAllCells(m_listView,
+								  &cur.m_primarySession);
+			} else {
+				Callback0 *errCb = NULL;
+				if (result == kErrWebApiSessionMemberMiss) {
+					errCb = new MemberCallback0<ProfileSession1Page>(
+						this, &ProfileSession1Page::OnSessionGoneClosed);
+				}
+				ProfileErrorShow(result, errCb);
+			}
+		}
+	}
+
+	/* 0x810082e6 */
+	void OnMembersBatchFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		if (result == -1) {
+			FriendLibStartTask(new FetchProfilePanelWebApiJob(
+				&cur,
+				new MemberCallback1<ProfileSession1Page, int32_t>(
+					this, &ProfileSession1Page::OnPanelFetched)));
+		} else if (result >= 0) {
+			UpdateMemberCells();
+		} else {
+			if (m_factory != NULL)
+				m_factory->ClearAllCells(m_listView);
+			cur.m_primarySession.Reset();
+			s_sessionMembersData->m_cache.Clear();
+			ProfileErrorShow(result, NULL);
+		}
+	}
+
+	/* 0x8100839a */
+	void OnSessionGoneClosed(void *arg)
+	{
+		(void)arg;
+		ExitPage(2);
 	}
 
 	ProfileHeader m_header;
 	ui::ListView *m_listView;
+	UpdateButtonWidget *m_updateBtn;
 	SessionListItemFactory *m_factory;
-	ui::Widget *m_joinBtn;
 };
+typedef char ProfileSession1PageSize[sizeof(ProfileSession1Page) == 68 ? 1 : -1];
 
-/* 0x810083a8: ProfileMainPage */
+/* 72B: ProfileMainPage — Main profile screen with 9 card segments (0x810083a8..0x8100a5d4) */
 class ProfileMainPage : public ProfilePageBase {
 public:
+	/* 0x810083a8 */
 	ProfileMainPage()
 		: ProfilePageBase(IDParam(kRcoPageMain)),
 		  m_header(),
 		  m_listView(NULL),
-		  m_factory(NULL),
 		  m_updateBtn(NULL),
-		  m_isSelf(false)
+		  m_factory(NULL),
+		  m_busyOp(false)
 	{
 	}
 	virtual ~ProfileMainPage() {}
 
+	/* 0x81008450 */
 	virtual void OnOpen()
 	{
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+
 		ProfileHeaderParam hdrParam;
 		hdrParam.showClose = true;
 		hdrParam.showBack = g_targetStack->HasBack();
-		hdrParam.showOption = true;
+		hdrParam.showOption = false;
 		hdrParam.callback = new MemberCallback1<ProfilePageBase, int32_t>(
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
 
+		if (cur.m_relation == 0 && cur.m_panelBgColor == FRIEND_SELECT_DEFAULT_PANEL_COLOR) {
+			paf::string emptyUrl;
+			ProfileBgApply(0, emptyUrl);
+		} else {
+			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
+		}
+
 		m_listView = static_cast<ui::ListView *>(
-			m_page->FindChild(IDParam(0x38B62BE4u), 0));
+			m_page->FindChild(IDParam(kRcoWidgetListView), 0));
+		m_updateBtn = static_cast<UpdateButtonWidget *>(
+			m_page->FindChild(IDParam(kRcoWidgetUpdateBtn), 0));
+
 		m_factory = new MainPageItemFactory(
 			new MemberCallback1<ProfileMainPage, int32_t>(
 				this, &ProfileMainPage::OnCardAction));
-		if (m_listView != NULL) {
-			m_listView->SetItemFactory(m_factory);
-			m_listView->InsertSegment(0, 9);
-			m_factory->InsertAllCells(m_listView);
-		}
+		m_listView->SetItemFactory(m_factory);
+		m_listView->InsertSegment(0, 9);
+		math::v2 genMargin(1000.0f, 1000.0f);
+		m_listView->SetGenerateMargin(genMargin);
+		if (IsProfileAppMode())
+			m_listView->m_clip_mode = 1;
 
-		ProfileTargetInfo &cur = g_targetStack->m_current;
-		FriendLibStartTask(new FetchProfileWebApiJob(&cur, NULL));
-		FriendLibStartTask(new FetchProfilePanelWebApiJob(&cur, NULL));
+		m_updateBtn->AddEventListener(
+			ui::ButtonBase::CB_BTN_DECIDE,
+			new CardEventListener<ProfileMainPage>(
+				this, &ProfileMainPage::OnUpdateClick),
+			false);
+		static_cast<ui::Widget *>(m_listView)->SetFocus(
+			static_cast<ui::Widget::SetFocusInfo *>(NULL));
+		m_updateBtn->StartSpin();
+		cur.Reset();
+		FriendLibStartTask(new FetchProfileWebApiJob(
+			&cur,
+			new MemberCallback1<ProfileMainPage, int32_t>(
+				this, &ProfileMainPage::OnProfileFetched)));
 	}
 
+	/* 0x8100875c */
+	__attribute__((noinline)) void StartRefresh()
+	{
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		m_updateBtn->StartSpin();
+		m_header.SetOptionVisible(false);
+		if (m_factory != NULL)
+			m_factory->ClearAllCells(m_listView);
+		cur.Reset();
+		if (FriendLibIsTaskRunning()) {
+			FriendLibCancelActiveTask();
+			return;
+		}
+		FriendLibStartTask(new FetchProfileWebApiJob(
+			&cur,
+			new MemberCallback1<ProfileMainPage, int32_t>(
+				this, &ProfileMainPage::OnProfileFetched)));
+	}
+
+	/* 0x810087f2 */
 	virtual void OnExitFinished()
 	{
 		if (m_factory != NULL) {
-			if (m_listView != NULL)
-				m_factory->ClearAllCells(m_listView);
 			m_factory->Stop();
+			m_factory = NULL;
 		}
 		ProfilePageBase::OnExitFinished();
 	}
 
-	void OnCardAction(int32_t actionId, void *userArg)
-	{
-		(void)userArg;
-		OnHeaderButton(actionId, NULL);
-	}
-
+	/* 0x8100880a */
 	virtual void OnHeaderButton(int32_t buttonId, void *userArg)
 	{
+		if (m_result != 0x7FFFFFFF)
+			return;
 		if (buttonId == 2) {
 			ProfileTargetInfo &cur = g_targetStack->m_current;
+			if (cur.m_relation == 0)
+				return;
+
+			PopupListOpenArg arg;
+			arg.plugin = GetFriendProfilePlugin();
+			arg.anchorWidget = ProfileHeaderBarGetButton(2);
+			arg.callback = new MemberCallback1<ProfileMainPage, int32_t>(
+				this, &ProfileMainPage::OnOptionSelected);
+
 			switch (cur.m_relation) {
-			case 1:
-				AppLaunchEnqueue(new SettingsProfileAppLaunchJob(NULL));
+			case FRIEND_RELATION_SELF:
+				arg.items.resize(1);
+				arg.items[0].text = wstring(
+					GetProfileString(IDParam(kRcoStrOptEditProfile)));
 				break;
-			case 2:
-				FriendLibStartTask(new DeleteFriendTask(&cur.m_npId, NULL));
+			case FRIEND_RELATION_FRIEND:
+				arg.items.resize(2);
+				arg.items[0].text = wstring(
+					GetProfileString(IDParam(kRcoStrOptDeleteFriend)));
+				arg.items[1].text = wstring(
+					GetProfileString(IDParam(kRcoStrOptBlock)));
 				break;
-			case 3:
-				FriendLibStartTask(new SendFriendRequestTask(
-					&cur.m_npId, cur.m_requestMessage, NULL));
+			case FRIEND_RELATION_REQUESTING:
+				arg.items.resize(2);
+				arg.items[0].text = wstring(
+					GetProfileString(IDParam(kRcoStrOptCancelRequest)));
+				arg.items[1].text = wstring(
+					GetProfileString(IDParam(kRcoStrOptBlock)));
 				break;
-			case 4:
-				FriendLibStartTask(new AcceptFriendRequestTask(&cur.m_npId, NULL));
+			case FRIEND_RELATION_REQUESTED:
+				if (cur.m_hasRequestMessage) {
+					arg.items.resize(2);
+					arg.items[0].text = wstring(
+						GetProfileString(IDParam(kRcoStrOptBlock)));
+					arg.items[1].text = wstring(
+						GetProfileString(IDParam(kRcoStrOptReport)));
+				} else {
+					arg.items.resize(1);
+					arg.items[0].text = wstring(
+						GetProfileString(IDParam(kRcoStrOptBlock)));
+				}
 				break;
-			case 5:
-				FriendLibStartTask(new UnblockUserTask(&cur.m_npId, NULL));
+			case FRIEND_RELATION_BLOCKED:
+				arg.items.resize(1);
+				arg.items[0].text = wstring(
+					GetProfileString(IDParam(kRcoStrOptUnblock)));
 				break;
-			case 6:
-				FriendLibStartTask(new BlockUserTask(&cur.m_npId, NULL));
-				break;
-			case 7:
-				AppLaunchEnqueue(new MessageAppLaunchJob(&cur, NULL));
-				break;
-			case 8:
-				AppLaunchEnqueue(new TrophyCompareAppLaunchJob(&cur, NULL));
-				break;
-			case 9:
-				AppLaunchEnqueue(new PartyAppLaunchJob(&cur, NULL));
-				break;
-			case 10:
-				AppLaunchEnqueue(new NearAppLaunchJob(NULL));
-				break;
-			case 11:
-				AppLaunchEnqueue(new SettingsPanelAppLaunchJob(NULL));
-				break;
-			case 12:
-				AppLaunchEnqueue(new JoinablePresenceAppLaunchJob(&cur, NULL));
+			case FRIEND_RELATION_OTHER:
+				arg.items.resize(1);
+				arg.items[0].text = wstring(
+					GetProfileString(IDParam(kRcoStrOptBlock)));
 				break;
 			default:
-				AppLaunchEnqueue(new GriefReportLaunchJob(&cur, NULL));
 				break;
 			}
-			ProfileModalShow(0, paf::wstring(), &cur, NULL);
+			FriendLibPopupOpen(arg);
 			return;
 		}
 		ProfilePageBase::OnHeaderButton(buttonId, userArg);
 	}
 
-	virtual void OnClockChanged() {}
+	/* 0x810091e0 */
+	virtual void OnClockChanged()
+	{
+		if (!m_busyOp && !AppLaunchIsBusy()) {
+			if (m_updateBtn->m_spinning)
+				FriendLibCancelActiveTask();
+			else
+				StartRefresh();
+		}
+	}
+
+	/* 0x81009208 */
+	void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+			   ui::Event *e, void *userData)
+	{
+		(void)listener;
+		(void)type;
+		(void)self;
+		(void)e;
+		(void)userData;
+		StartRefresh();
+	}
+
+	/* 0x81009210 */
+	void OnCardAction(int32_t actionId, void *userArg)
+	{
+		(void)userArg;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		switch (actionId) {
+		case 0:
+			ExitPage(0);
+			break;
+		case 1:
+			FriendLibPlayCommonSEWithVolume(0, 1.0f);
+			AppLaunchEnqueue(new MessageAppLaunchJob(&cur, NULL));
+			break;
+		case 2:
+			ExitPage(3);
+			break;
+		case 3:
+			ProfileModalShow(
+				0, wstring(GetProfileString(IDParam(kRcoStrPleaseWait))),
+				NULL, NULL);
+			m_busyOp = true;
+			FriendLibStartTask(new DeleteFriendTask(
+				&cur.m_npId,
+				new MemberCallback1<ProfileMainPage, int32_t>(
+					this, &ProfileMainPage::OnFriendOpDone)));
+			break;
+		case 4:
+			ProfileModalShow(
+				0, wstring(GetProfileString(IDParam(kRcoStrPleaseWait))),
+				NULL, NULL);
+			m_busyOp = true;
+			FriendLibStartTask(new AcceptFriendRequestTask(
+				&cur.m_npId,
+				new MemberCallback1<ProfileMainPage, int32_t>(
+					this, &ProfileMainPage::OnFriendOpDone)));
+			break;
+		case 5:
+			AppLaunchEnqueue(new JoinablePresenceAppLaunchJob(&cur, NULL));
+			break;
+		case 6:
+			ProfileModalShow(
+				1, wstring(GetProfileString(IDParam(kRcoStrCheckingSession))),
+				NULL,
+				new MemberCallback1<ProfileMainPage, int32_t>(
+					this, &ProfileMainPage::OnModalCancelTask));
+			FriendLibStartTask(new JoinGameAckTask(
+				&cur.m_npId,
+				new MemberCallback1<ProfileMainPage, int32_t>(
+					this, &ProfileMainPage::OnJgaDone)));
+			break;
+		case 7:
+			ProfileModalShow(
+				1, wstring(GetProfileString(IDParam(kRcoStrCheckingSession))),
+				NULL,
+				new MemberCallback1<ProfileMainPage, int32_t>(
+					this, &ProfileMainPage::OnModalCancelTask));
+			FriendLibStartTask(new FetchSessionInvGamesWebApiJob(
+				&cur,
+				new MemberCallback1<ProfileMainPage, int32_t>(
+					this, &ProfileMainPage::OnSessionInvDone)));
+			break;
+		case 8:
+			ExitPage(8);
+			break;
+		case 9:
+			AppLaunchEnqueue(new PartyAppLaunchJob(&cur, NULL));
+			break;
+		case 10:
+			ExitPage(9);
+			break;
+		case 11:
+			ExitPage(4);
+			break;
+		case 12:
+			AppLaunchEnqueue(new TrophyCompareAppLaunchJob(&cur, NULL));
+			break;
+		case 13:
+			AppLaunchEnqueue(new NearAppLaunchJob(NULL));
+			break;
+		case 14:
+			ExitPage(5);
+			break;
+		case 15:
+			if (cur.m_relation == FRIEND_RELATION_SELF)
+				ExitPage(6);
+			else
+				ExitPage(7);
+			break;
+		default:
+			break;
+		}
+	}
+
+	/* 0x81009808 */
+	void OnProfileFetched(int32_t result, void *arg)
+	{
+		(void)arg;
+		if (result == -1) {
+			FriendLibStartTask(new FetchProfileWebApiJob(
+				&g_targetStack->m_current,
+				new MemberCallback1<ProfileMainPage, int32_t>(
+					this, &ProfileMainPage::OnProfileFetched)));
+			return;
+		}
+		m_updateBtn->StopSpin();
+		if (result >= 0) {
+			m_header.SetOptionVisible(true);
+			ProfileTargetInfo &cur = g_targetStack->m_current;
+			ProfileBgApply(cur.m_panelBgColor, cur.m_panelUrl);
+			if (m_factory != NULL)
+				m_factory->InsertAllCells(m_listView);
+			if (!IsProfileNormalMode() && cur.m_relation == FRIEND_RELATION_SELF &&
+			    cur.m_panelUrl.empty() && !FriendLibHasShownPanelGuide()) {
+				ProfileModalShow(
+					5, wstring(), NULL,
+					new MemberCallback1<ProfileMainPage, int32_t>(
+						this, &ProfileMainPage::OnPanelPromptClosed));
+			}
+		} else {
+			Callback0 *errCb = NULL;
+			if (result == kErrWebApiProfileNotFound) {
+				errCb = new MemberCallback0<ProfileMainPage>(
+					this, &ProfileMainPage::OnNotFoundErrorClosed);
+			}
+			ProfileErrorShow(result, errCb);
+		}
+	}
+
+	/* 0x81009996 */
+	void OnSessionInvDone(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileModalClose(-2);
+		if (result == -1)
+			return;
+		if (result >= 0) {
+			AppLaunchEnqueue(new SessionInvAppLaunchJob(
+				&g_targetStack->m_current.m_joinableSession, NULL));
+		} else {
+			Callback0 *errCb = NULL;
+			if (result == kErrWebApiSessionMemberMiss) {
+				errCb = new MemberCallback0<ProfileMainPage>(
+					this, &ProfileMainPage::OnRefreshErrorClosed);
+			}
+			ProfileErrorShow(result, errCb);
+		}
+	}
+
+	/* 0x81009a28 */
+	void OnNotFoundErrorClosed(void *arg)
+	{
+		(void)arg;
+		if (g_targetStack->HasBack())
+			ExitPage(2);
+		else
+			ExitPage(-3);
+	}
+
+	/* 0x81009a5c */
+	void OnRefreshErrorClosed(void *arg)
+	{
+		(void)arg;
+		StartRefresh();
+	}
+
+	/* 0x81009a64 */
+	__attribute__((noinline)) void ConfirmUnblock()
+	{
+		ProfileModalShow(
+			3, wstring(GetProfileString(IDParam(kRcoStrConfirmUnblock))),
+			&g_targetStack->m_current,
+			new MemberCallback1<ProfileMainPage, int32_t>(
+				this, &ProfileMainPage::OnUnblockConfirmed));
+	}
+
+	/* 0x81009b68 */
+	__attribute__((noinline)) void ConfirmBlock()
+	{
+		ProfileModalShow(
+			2, wstring(GetProfileString(IDParam(kRcoStrConfirmBlock))),
+			&g_targetStack->m_current,
+			new MemberCallback1<ProfileMainPage, int32_t>(
+				this, &ProfileMainPage::OnBlockConfirmed));
+	}
+
+	/* 0x81009c6c */
+	__attribute__((noinline)) void ConfirmCancelRequest()
+	{
+		ProfileModalShow(
+			3, wstring(GetProfileString(IDParam(kRcoStrConfirmCancelReq))),
+			&g_targetStack->m_current,
+			new MemberCallback1<ProfileMainPage, int32_t>(
+				this, &ProfileMainPage::OnCancelReqConfirmed));
+	}
+
+	/* 0x81009d70 */
+	__attribute__((noinline)) void ConfirmDeleteFriend()
+	{
+		ProfileModalShow(
+			3, wstring(GetProfileString(IDParam(kRcoStrConfirmDeleteFr))),
+			&g_targetStack->m_current,
+			new MemberCallback1<ProfileMainPage, int32_t>(
+				this, &ProfileMainPage::OnDeleteFriendConfirmed));
+	}
+
+	/* 0x81009e74 */
+	void OnOptionSelected(int32_t index, void *arg)
+	{
+		(void)arg;
+		if (index < 0)
+			return;
+		ProfileTargetInfo &cur = g_targetStack->m_current;
+		switch (cur.m_relation) {
+		case FRIEND_RELATION_SELF:
+			if (index == 0)
+				AppLaunchEnqueue(new SettingsProfileAppLaunchJob(NULL));
+			break;
+		case FRIEND_RELATION_FRIEND:
+			if (index == 0)
+				ConfirmDeleteFriend();
+			else if (index == 1)
+				ConfirmBlock();
+			break;
+		case FRIEND_RELATION_REQUESTING:
+			if (index == 0)
+				ConfirmCancelRequest();
+			else if (index == 1)
+				ConfirmBlock();
+			break;
+		case FRIEND_RELATION_REQUESTED:
+			if (index == 0)
+				ConfirmBlock();
+			else if (index == 1)
+				AppLaunchEnqueue(new GriefReportLaunchJob(&cur, NULL));
+			break;
+		case FRIEND_RELATION_BLOCKED:
+			if (index == 0)
+				ConfirmUnblock();
+			break;
+		case FRIEND_RELATION_OTHER:
+			if (index == 0)
+				ConfirmBlock();
+			break;
+		default:
+			break;
+		}
+	}
+
+	/* 0x81009f1e */
+	void OnCancelReqConfirmed(int32_t result, void *arg)
+	{
+		(void)arg;
+		if (result != 0)
+			return;
+		ProfileModalShow(0, wstring(GetProfileString(IDParam(kRcoStrPleaseWait))),
+				 NULL, NULL);
+		m_busyOp = true;
+		FriendLibStartTask(new DeleteFriendTask(
+			&g_targetStack->m_current.m_npId,
+			new MemberCallback1<ProfileMainPage, int32_t>(
+				this, &ProfileMainPage::OnFriendOpDone)));
+	}
+
+	/* 0x8100a06a */
+	void OnDeleteFriendConfirmed(int32_t result, void *arg)
+	{
+		(void)arg;
+		if (result != 0)
+			return;
+		ProfileModalShow(0, wstring(GetProfileString(IDParam(kRcoStrPleaseWait))),
+				 NULL, NULL);
+		m_busyOp = true;
+		FriendLibStartTask(new DeleteFriendTask(
+			&g_targetStack->m_current.m_npId,
+			new MemberCallback1<ProfileMainPage, int32_t>(
+				this, &ProfileMainPage::OnFriendOpDone)));
+	}
+
+	/* 0x8100a1b6 */
+	void OnBlockConfirmed(int32_t result, void *arg)
+	{
+		(void)arg;
+		if (result != 0)
+			return;
+		ProfileModalShow(0, wstring(GetProfileString(IDParam(kRcoStrPleaseWait))),
+				 NULL, NULL);
+		m_busyOp = true;
+		FriendLibStartTask(new BlockUserTask(
+			&g_targetStack->m_current.m_npId,
+			new MemberCallback1<ProfileMainPage, int32_t>(
+				this, &ProfileMainPage::OnFriendOpDone)));
+	}
+
+	/* 0x8100a302 */
+	void OnUnblockConfirmed(int32_t result, void *arg)
+	{
+		(void)arg;
+		if (result != 0)
+			return;
+		ProfileModalShow(0, wstring(GetProfileString(IDParam(kRcoStrPleaseWait))),
+				 NULL, NULL);
+		m_busyOp = true;
+		FriendLibStartTask(new UnblockUserTask(
+			&g_targetStack->m_current.m_npId,
+			new MemberCallback1<ProfileMainPage, int32_t>(
+				this, &ProfileMainPage::OnFriendOpDone)));
+	}
+
+	/* 0x8100a44e */
+	void OnModalCancelTask(int32_t result, void *arg)
+	{
+		(void)arg;
+		if (result == -1)
+			FriendLibCancelActiveTask();
+	}
+
+	/* 0x8100a45c */
+	void OnPanelPromptClosed(int32_t result, void *arg)
+	{
+		(void)arg;
+		FriendLibSetShownPanelGuide(true);
+		if (result == 0)
+			AppLaunchEnqueue(new SettingsPanelAppLaunchJob(NULL));
+	}
+
+	/* 0x8100a486 */
+	void OnFriendOpDone(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileModalClose(-2);
+		m_busyOp = false;
+		if (result >= 0)
+			StartRefresh();
+		else
+			ProfileErrorShow(result, NULL);
+	}
+
+	/* 0x8100a4b0 */
+	void OnJgaDone(int32_t result, void *arg)
+	{
+		(void)arg;
+		ProfileModalClose(-2);
+		if (result == -1)
+			return;
+		if (result == kErrJgaDenyWithReason) {
+			ProfileModalShow(
+				4, wstring(GetProfileString(IDParam(kRcoStrJgaDenied))),
+				&g_targetStack->m_current, NULL);
+		} else if (result >= 0) {
+			AppLaunchEnqueue(
+				new JoinablePresenceAppLaunchJob(&g_targetStack->m_current, NULL));
+		} else {
+			ProfileErrorShow(result, NULL);
+		}
+	}
 
 	ProfileHeader m_header;
 	ui::ListView *m_listView;
+	UpdateButtonWidget *m_updateBtn;
 	MainPageItemFactory *m_factory;
-	ui::Widget *m_updateBtn;
-	bool m_isSelf;
+	bool m_busyOp;
 };
+typedef char ProfileMainPageSize[sizeof(ProfileMainPage) == 72 ? 1 : -1];
 
 /* ---------------- 12-State ProfileFlow State Machine (0x8100092c..0x81001278) ---------------- */
 
@@ -3292,17 +5132,17 @@ bool IsProfileHandheldModel()
 }
 
 /* 0x8100200c */
-const wchar_t *GetProfileString(SceUInt32 hash)
+const wchar_t *GetProfileString(const IDParam &id)
 {
 	Plugin *plg = GetFriendProfilePlugin();
-	return plg->GetString(IDParam(hash));
+	return plg->GetString(id);
 }
 
 /* 0x81002028 */
-intrusive_ptr<graph::Surface> GetProfileTexture(SceUInt32 hash)
+intrusive_ptr<graph::Surface> GetProfileTexture(const IDParam &id)
 {
 	Plugin *plg = GetFriendProfilePlugin();
-	return plg->GetTexture(IDParam(hash));
+	return plg->GetTexture(id);
 }
 
 /* 0x81002046 */

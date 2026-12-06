@@ -1145,7 +1145,7 @@ ListItem *CreateSessionHeaderCell(Widget *parent)
 }
 
 /* 0x81017fa8 */
-void BindSessionHeaderText(Widget *widget, SceUInt32 textId)
+void BindSessionHeaderText(Widget *widget, const IDParam &textId)
 {
 	Widget *headerText = widget->FindChild(IDParam(kRcoSessionHeaderText), 0);
 	if (headerText != NULL) {

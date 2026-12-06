@@ -13,6 +13,7 @@
 #include <std/string.h>
 #include <common/char_encoding.h>
 #include <common/transition.h>
+#include <framework.h>
 #include <graphics/surface/surface.h>
 #include <plugin.h>
 #include <widget/w_dialog.h>
@@ -951,6 +952,37 @@ void FriendLibSetFractionText(paf::ui::Widget *widget, int32_t maxVal, int32_t c
 	paf::wstring text(buf);
 	widget->SetString(text);
 	delete[] buf;
+}
+
+struct PanelGuideHooks {
+	bool (*hasShown)(void);
+	void (*setShown)(bool);
+};
+
+static PanelGuideHooks *s_panelGuideHooks = NULL;
+
+/* 0x810562b4: query optional host panel-guide hook (returns true when unset) */
+bool FriendLibHasShownPanelGuide()
+{
+	if (s_panelGuideHooks != NULL)
+		return s_panelGuideHooks->hasShown();
+	return true;
+}
+
+/* 0x810562cc: notify optional host panel-guide hook */
+void FriendLibSetShownPanelGuide(bool shown)
+{
+	if (s_panelGuideHooks != NULL)
+		s_panelGuideHooks->setShown(shown);
+}
+
+static const int32_t s_profileSeTable[5] = { 1, 2, 3, 12, 13 };
+
+/* 0x810566e4: play common SE with caller-specified volume */
+void FriendLibPlayCommonSEWithVolume(int32_t index, float volume)
+{
+	if (index >= 0 && index < 5)
+		paf::Framework::Instance()->PlayCommonSE(s_profileSeTable[index], volume, false);
 }
 
 } /* namespace npp2 */

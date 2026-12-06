@@ -85,6 +85,7 @@ target_compile_definitions(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 	PSP2_STRIP_UNUSED
 	FRIEND_SELECT_EMBEDDED
 	FRIEND_SELECT_INLINE_PAGE_CACHE
+	FRIEND_SELECT_USE_SHELL_POPUP_LIST
 )
 target_link_options(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 	-Wl,--gc-sections
@@ -98,19 +99,24 @@ target_link_options(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 	-Wl,--defsym=_ZN3paf5graph7TextObj17SetStyleAttributeENS0_18TextStyleAttributeEjjb=_ZN3paf5graph7TextObj17SetStyleAttributeENS0_18TextStyleAttributeEjjf
 	-Wl,--defsym=_ZN3paf2ui8ListView13SetScrollTypeENS1_10ScrollTypeE=_ZN4npp220ContactsNearSetParamEPN3paf6Plugin10InitParam2E
 	-Wl,--defsym=_Z18PopupListViewPopToi=_Z19shellPopupListClosej
+	-Wl,--defsym=_Z17PopupListViewPushRK19PopupListViewConfigji=_Z18shellPopupListOpenP19ShellPopupListParamji
 )
 
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_list.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_core.cpp
+	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_update_button.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0;-include;${CMAKE_CURRENT_SOURCE_DIR}/npp2_friend_dtors.h"
 )
 set_source_files_properties(
 	npp2_profile_cards.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_update_button.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_http.cpp
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_drawobj.cpp
+	PROPERTIES COMPILE_DEFINITIONS "PAF_GRAPHICS_DRAWOBJ_EFFECT_PATH_H"
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/common/src/np/npbasic/setup.cpp

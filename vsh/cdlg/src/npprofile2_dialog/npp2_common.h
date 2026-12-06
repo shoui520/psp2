@@ -38,13 +38,16 @@
 #include <widget/core/event.h>
 #include <widget/core/handler.h>
 #include <widget/core/widget.h>
+#include <widget/w_box.h>
 #include <widget/w_button.h>
 #include <widget/w_dialog.h>
 #include <widget/w_list_item.h>
 #include <widget/w_list_view.h>
 #include <widget/w_plane_button.h>
 #include <widget/w_scene.h>
+#include <widget/w_scroll_view_base.h>
 #include <widget/w_text.h>
+#include <widget/w_text_box.h>
 
 #include "common_gui_dialog/common_gui_dialog.h"
 #include "friend_select/friend_select_internal.h"
@@ -195,6 +198,7 @@ enum Npp2Error {
 	kErrSessionLocked           = (int)0x81000007,
 	kErrWebApiAuthBadRequest    = (int)0x82200400,
 	kErrWebApiAuthUnauthorized  = (int)0x82200401,
+	kErrWebApiProfileNotFound   = (int)0x8220200C,
 	kErrWebApiFriendListPrivate = (int)0x8220220C,
 	kErrWebApiNotFriendA        = (int)0x82202900,
 	kErrWebApiNotFriendB        = (int)0x82202901,
@@ -975,8 +979,16 @@ SceUInt32 GetProfileBgColor();
 bool IsProfileNormalMode();
 bool IsProfileAppMode();
 bool IsProfileHandheldModel();
-const wchar_t *GetProfileString(SceUInt32 hash);
-paf::intrusive_ptr<paf::graph::Surface> GetProfileTexture(SceUInt32 hash);
+const wchar_t *GetProfileString(const paf::IDParam &id);
+inline const wchar_t *GetProfileString(SceUInt32 hash)
+{
+	return GetProfileString(paf::IDParam(hash));
+}
+paf::intrusive_ptr<paf::graph::Surface> GetProfileTexture(const paf::IDParam &id);
+inline paf::intrusive_ptr<paf::graph::Surface> GetProfileTexture(SceUInt32 hash)
+{
+	return GetProfileTexture(paf::IDParam(hash));
+}
 paf::ui::Widget *OpenProfilePage(const paf::IDParam &pageId, SceInt32 priorityOffset);
 void CloseProfilePage(const paf::IDParam &pageId);
 SceInt32 OpenProfileTemplate(paf::ui::Widget *parent, const paf::IDParam &id,
@@ -1031,11 +1043,14 @@ void ProfileActivityEnvTerm();
 void *ActivityAlloc(SceSize size);
 void ActivityFree(void *ptr);
 
-/* SceFriendLib time/duration/fraction text helpers (0x81056126, 0x81058796, 0x81058830) */
+/* SceFriendLib time/duration/fraction, panel guide & SE helpers */
 SceInt32 FriendLibCalcElapsedDateTime(paf::rtc::DateTime *outDt, const uint64_t *startTick);
 void FriendLibSetTimeText(paf::ui::Widget *widget, const paf::rtc::DateTime *dt);
 void FriendLibSetFractionText(paf::ui::Widget *widget, int32_t maxVal, int32_t curVal,
 			      int32_t maxDigits);
+bool FriendLibHasShownPanelGuide();
+void FriendLibSetShownPanelGuide(bool shown);
+void FriendLibPlayCommonSEWithVolume(int32_t index, float volume);
 
 /* ---------------- ListView ItemFactories & Row Binders (npp2_list_factories.cpp) ---------------- */
 
@@ -1195,7 +1210,7 @@ void BindSessionJoinBtn(paf::ui::Widget *widget, paf::ui::EventListener *listene
 void DisposeSessionJoinBtn(paf::ui::Widget *widget);
 
 paf::ui::ListItem *CreateSessionHeaderCell(paf::ui::Widget *parent);
-void BindSessionHeaderText(paf::ui::Widget *widget, SceUInt32 textId);
+void BindSessionHeaderText(paf::ui::Widget *widget, const paf::IDParam &textId);
 void DisposeSessionHeader(paf::ui::Widget *widget);
 
 paf::ui::ListItem *CreateSessionMemberItem(paf::ui::Widget *parent);
