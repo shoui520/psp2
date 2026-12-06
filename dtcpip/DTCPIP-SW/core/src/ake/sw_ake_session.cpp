@@ -130,7 +130,7 @@ void SwAkeProcedureInfo::setMove(uint8_t akeLabel)
 /* ---- SwAkeStateTracker ---- */
 
 SwAkeStateTracker::SwAkeStateTracker(SwAkePhase initial)
-	: m_phase(initial), m_mask(0)
+	: m_stateMask(&m_mask), m_phase(initial), m_mask(0)
 {
 }
 
@@ -140,6 +140,7 @@ void SwAkeStateTracker::transition(SwAkePhase nextPhase, uint64_t allowedMask)
 {
 	m_phase = nextPhase;
 	m_mask.setMask(allowedMask);
+	m_stateMask = &m_mask;
 }
 
 bool SwAkeStateTracker::isInAuth() const
@@ -498,6 +499,41 @@ int SwAkeSessionBase::initSession()
 	return 0;
 }
 
+extern "C" int swTrackerMaskPredCopy09(void *self);
+extern "C" int swTrackerMaskPredCopy10(void *self);
+extern "C" int swTrackerMaskPredCopy11(void *self);
+extern "C" int swAkeMaskPredAuth(void *self);
+extern "C" int swAkeMaskPredSrm(void *self);
+extern "C" int swAkeMaskPredMove(void *self);
+
+int SwAkeSessionBase::notifyState(int error)
+{
+	if (m_state == NULL)
+		return 0;
+	int result = swTrackerMaskPredCopy09(m_state);
+	if (result != 0)
+		return result;
+	result = swTrackerMaskPredCopy10(m_state);
+	if (result != 0)
+		return result;
+	result = swTrackerMaskPredCopy11(m_state);
+	if (result != 0)
+		return result;
+	if (swAkeMaskPredAuth(m_state) != 0) {
+		onKeyCommitted(error, 1);
+		return 0;
+	}
+	if (swAkeMaskPredSrm(m_state) != 0) {
+		onAuthError(error, 1);
+		return 0;
+	}
+	if (swAkeMaskPredMove(m_state) != 0) {
+		onSrmError(error, 1);
+		return 0;
+	}
+	return 0;
+}
+
 int SwAkeProtocol::run(void *arg)
 {
 	if (m_session == NULL)
@@ -507,10 +543,7 @@ int SwAkeProtocol::run(void *arg)
 
 int SwAkeProtocol::onTimeout(int error)
 {
-	if (m_session == NULL)
-		return 0;
-	m_session->onAkeTimeout(error);
-	return 0;
+	return m_session->notifyState(error);
 }
 
 int SwAkeSessionBase::checkPeerTtl()
@@ -628,7 +661,6 @@ int SwAkeSessionBase::handleStatusCommand(SwAkePacket *pkt)
 }
 
 void SwAkeSessionBase::onAuthComplete() {}
-void SwAkeSessionBase::onKeyCommitted() {}
 
 void SwAkeSessionBase::onAuthError(int err, uint8_t sendStatus)
 {
@@ -687,39 +719,126 @@ extern "C" int swTrackerMaskEqualsCopy(void *self, unsigned long long mask)
 	return ((struct SwTrackerMaskView *)self)->mask == mask;
 }
 
-struct SwTrackerPhaseView {
+struct SwTrackerMaskPtrView {
 	void *vptr;
-	unsigned int phase;
+	void *mask;
 };
 
-extern "C" int swTrackerSetPhaseCopy(void *self, unsigned int phase)
+extern "C" uint32_t g_swDescriptorTable[170];
+extern "C" uint32_t swDescriptorTableInit(void);
+
+static inline __attribute__((always_inline)) uint64_t swDescriptorMask(uint32_t index)
 {
-	((struct SwTrackerPhaseView *)self)->phase = phase;
-	return (int)phase;
+	return *reinterpret_cast<const uint64_t *>(&g_swDescriptorTable[index]);
 }
 
-extern "C" unsigned long long g_swMaskEfd8;
-extern "C" unsigned long long g_swMaskEfe0;
-extern "C" unsigned long long g_swMaskEfe8;
-extern "C" unsigned long long g_swMaskEeb8;
-extern "C" unsigned long long g_swMaskEe98;
-extern "C" unsigned long long g_swMaskEeb0;
-extern "C" unsigned long long g_swMaskEea8;
-extern "C" unsigned long long g_swMaskEec0;
-extern "C" unsigned long long g_swMaskEd68;
-extern "C" unsigned long long g_swMaskEe60;
-extern "C" unsigned long long g_swMaskEe58;
-extern "C" unsigned long long g_swMaskEfa8;
-extern "C" unsigned long long g_swMaskEe78;
-extern "C" unsigned long long g_swMaskEfc8;
-extern "C" unsigned long long g_swMaskEea0;
+
+extern "C" int swAkeMaskPredAuth(void *self)
+{
+	struct SwTrackerMaskPtrView *view = (struct SwTrackerMaskPtrView *)self;
+	if (view->mask == NULL)
+		return 0;
+	return swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(10))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(20))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(22))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(24))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(26))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(28))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(30))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(32))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(34))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(36))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(38))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(40))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(42))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(44))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(46))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(48))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(50))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(52))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(54))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(56))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(58))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(16))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(18))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(78))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(80))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(100))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(102))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(104))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(106))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(108))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(110))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(112))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(114))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(116))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(118))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(120))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(122))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(124))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(126))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(128))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(130))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(132))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(134))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(136))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(138))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(140))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(142))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(96))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(98))
+	       ;
+}
+
+extern "C" int swAkeMaskPredSrm(void *self)
+{
+	struct SwTrackerMaskPtrView *view = (struct SwTrackerMaskPtrView *)self;
+	if (view->mask == NULL)
+		return 0;
+	return swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(60))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(62))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(64))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(66))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(72))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(74))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(144))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(146))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(148))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(150))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(156))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(158))
+	       ;
+}
+
+extern "C" int swAkeMaskPredMove(void *self)
+{
+	struct SwTrackerMaskPtrView *view = (struct SwTrackerMaskPtrView *)self;
+	if (view->mask == NULL)
+		return 0;
+	return swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(12))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(14))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(84))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(86))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(88))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(90))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(92))
+	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(94))
+	       ;
+}
+
+
+extern "C" int swTrackerSetPhaseCopy(void *self, void *mask)
+{
+	((struct SwTrackerMaskPtrView *)self)->mask = mask;
+	return (int)mask;
+}
+
 
 struct SwTrackerHolderView {
 	unsigned char gap[4];
 	void *tracker;
 };
 
-extern "C" unsigned long long g_swMaskEfd8;
 
 extern "C" int swTrackerMaskPredCopy01(void *self)
 {
@@ -727,7 +846,7 @@ extern "C" int swTrackerMaskPredCopy01(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEfd8) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(164)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -743,7 +862,7 @@ extern "C" int swTrackerMaskPredCopy02(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEfe0) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(166)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -759,7 +878,7 @@ extern "C" int swTrackerMaskPredCopy03(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEfe8) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(168)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -775,7 +894,7 @@ extern "C" int swTrackerMaskPredCopy04(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEeb8) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(92)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -791,7 +910,7 @@ extern "C" int swTrackerMaskPredCopy05(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEe98) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(84)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -807,7 +926,7 @@ extern "C" int swTrackerMaskPredCopy06(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEeb0) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(90)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -823,7 +942,7 @@ extern "C" int swTrackerMaskPredCopy07(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEea8) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(88)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -839,7 +958,7 @@ extern "C" int swTrackerMaskPredCopy08(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEec0) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(94)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -855,9 +974,9 @@ extern "C" int swTrackerMaskPredCopy09(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEd68) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(8)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEe60) != 0)
+		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(70)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -873,9 +992,9 @@ extern "C" int swTrackerMaskPredCopy10(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEe58) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(68)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEfa8) != 0)
+		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(152)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -891,9 +1010,9 @@ extern "C" int swTrackerMaskPredCopy11(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEe78) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(76)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEfc8) != 0)
+		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(160)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -909,11 +1028,11 @@ extern "C" int swTrackerMaskPredCopy12(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEe98) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(84)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEea0) != 0)
+		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(86)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEea8) != 0)
+		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(88)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -929,11 +1048,11 @@ extern "C" int swTrackerMaskPredCopy13(void *self)
 	unsigned char result = 0;
 
 	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEeb0) != 0)
+		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(90)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEeb8) != 0)
+		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(92)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEec0) != 0)
+		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(94)) != 0)
 			result = 1;
 		else
 			result = 0;

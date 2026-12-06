@@ -12,7 +12,20 @@ extern "C" int swClearDcDdCopy(void *self);
 
 static SwAkeConfig s_swSinkDefaultConfig(4, 8, 1);
 
-static uint64_t s_swAkeMaskValues[41];
+extern "C" uint32_t g_swDescriptorTable[170];
+extern "C" uint32_t swDescriptorTableInit(void);
+
+static inline __attribute__((always_inline)) uint64_t swDescriptorMask(uint32_t index)
+{
+	return *reinterpret_cast<const uint64_t *>(&g_swDescriptorTable[index]);
+}
+
+static const uint16_t s_swAkeMaskIndex[41] = {
+	78, 100, 102, 104, 106, 108, 110, 112, 114, 120, 122, 124, 126,
+	144, 146, 148, 150, 152, 156, 158, 160,
+	116, 118, 128, 130, 132, 134, 136, 138, 140, 142,
+	80, 96, 98, 84, 86, 88, 90, 92, 94, 154
+};
 
 static SwAkeStateMask *swAkeMaskCreate(void *owner, SwAkeStateMask **slot,
 				       uint64_t mask)
@@ -74,47 +87,49 @@ void SwSinkAkeSession::cleanupAll()
 
 int SwSinkAkeSession::initMasks()
 {
-	swAkeMaskCreate(this, &m_stateMasks[0], s_swAkeMaskValues[0]);
-	swAkeMaskCreate(this, &m_stateMasks[3], s_swAkeMaskValues[1]);
-	swAkeMaskCreate(this, &m_stateMasks[4], s_swAkeMaskValues[2]);
-	swAkeMaskCreate(this, &m_stateMasks[1], s_swAkeMaskValues[3]);
-	swAkeMaskCreate(this, &m_stateMasks[2], s_swAkeMaskValues[4]);
-	swAkeMaskCreate(this, &m_stateMasks[7], s_swAkeMaskValues[5]);
-	swAkeMaskCreate(this, &m_stateMasks[8], s_swAkeMaskValues[6]);
-	swAkeMaskCreate(this, &m_stateMasks[5], s_swAkeMaskValues[7]);
-	swAkeMaskCreate(this, &m_stateMasks[6], s_swAkeMaskValues[8]);
-	swAkeMaskCreate(this, &m_stateMasks[11], s_swAkeMaskValues[9]);
-	swAkeMaskCreate(this, &m_stateMasks[12], s_swAkeMaskValues[10]);
-	swAkeMaskCreate(this, &m_stateMasks[9], s_swAkeMaskValues[11]);
-	swAkeMaskCreate(this, &m_stateMasks[10], s_swAkeMaskValues[12]);
-	swAkeMaskCreate(this, &m_stateMasks[15], s_swAkeMaskValues[13]);
-	swAkeMaskCreate(this, &m_stateMasks[16], s_swAkeMaskValues[14]);
-	swAkeMaskCreate(this, &m_stateMasks[13], s_swAkeMaskValues[15]);
-	swAkeMaskCreate(this, &m_stateMasks[14], s_swAkeMaskValues[16]);
-	swAkeMaskCreate(this, &m_stateMasks[17], s_swAkeMaskValues[17]);
-	swAkeMaskCreate(this, &m_stateMasks[19], s_swAkeMaskValues[18]);
-	swAkeMaskCreate(this, &m_stateMasks[18], s_swAkeMaskValues[19]);
-	swAkeMaskCreate(this, &m_stateMasks[20], s_swAkeMaskValues[20]);
-	swAkeMaskCreate(this, &m_sinkMasks[0], s_swAkeMaskValues[21]);
-	swAkeMaskCreate(this, &m_sinkMasks[1], s_swAkeMaskValues[22]);
-	swAkeMaskCreate(this, &m_sinkMasks[2], s_swAkeMaskValues[23]);
-	swAkeMaskCreate(this, &m_sinkMasks[3], s_swAkeMaskValues[24]);
-	swAkeMaskCreate(this, &m_sinkMasks[4], s_swAkeMaskValues[25]);
-	swAkeMaskCreate(this, &m_sinkMasks[5], s_swAkeMaskValues[26]);
-	swAkeMaskCreate(this, &m_sinkMasks[6], s_swAkeMaskValues[27]);
-	swAkeMaskCreate(this, &m_sinkMasks[7], s_swAkeMaskValues[28]);
-	swAkeMaskCreate(this, &m_sinkMasks[8], s_swAkeMaskValues[29]);
-	swAkeMaskCreate(this, &m_sinkMasks[9], s_swAkeMaskValues[30]);
-	swAkeMaskCreate(this, &m_sinkMasks[10], s_swAkeMaskValues[31]);
-	swAkeMaskCreate(this, &m_sinkMasks[11], s_swAkeMaskValues[32]);
-	swAkeMaskCreate(this, &m_sinkMasks[12], s_swAkeMaskValues[33]);
-	swAkeMaskCreate(this, &m_sinkMasks[13], s_swAkeMaskValues[34]);
-	swAkeMaskCreate(this, &m_sinkMasks[14], s_swAkeMaskValues[35]);
-	swAkeMaskCreate(this, &m_sinkMasks[15], s_swAkeMaskValues[36]);
-	swAkeMaskCreate(this, &m_sinkMasks[16], s_swAkeMaskValues[37]);
-	swAkeMaskCreate(this, &m_sinkMasks[17], s_swAkeMaskValues[38]);
-	swAkeMaskCreate(this, &m_sinkMasks[18], s_swAkeMaskValues[39]);
-	swAkeMaskCreate(this, &m_sinkMasks[19], s_swAkeMaskValues[40]);
+	if (g_swDescriptorTable[2] == 0)
+		swDescriptorTableInit();
+	swAkeMaskCreate(this, &m_stateMasks[0], swDescriptorMask(s_swAkeMaskIndex[0]));
+	swAkeMaskCreate(this, &m_stateMasks[3], swDescriptorMask(s_swAkeMaskIndex[1]));
+	swAkeMaskCreate(this, &m_stateMasks[4], swDescriptorMask(s_swAkeMaskIndex[2]));
+	swAkeMaskCreate(this, &m_stateMasks[1], swDescriptorMask(s_swAkeMaskIndex[3]));
+	swAkeMaskCreate(this, &m_stateMasks[2], swDescriptorMask(s_swAkeMaskIndex[4]));
+	swAkeMaskCreate(this, &m_stateMasks[7], swDescriptorMask(s_swAkeMaskIndex[5]));
+	swAkeMaskCreate(this, &m_stateMasks[8], swDescriptorMask(s_swAkeMaskIndex[6]));
+	swAkeMaskCreate(this, &m_stateMasks[5], swDescriptorMask(s_swAkeMaskIndex[7]));
+	swAkeMaskCreate(this, &m_stateMasks[6], swDescriptorMask(s_swAkeMaskIndex[8]));
+	swAkeMaskCreate(this, &m_stateMasks[11], swDescriptorMask(s_swAkeMaskIndex[9]));
+	swAkeMaskCreate(this, &m_stateMasks[12], swDescriptorMask(s_swAkeMaskIndex[10]));
+	swAkeMaskCreate(this, &m_stateMasks[9], swDescriptorMask(s_swAkeMaskIndex[11]));
+	swAkeMaskCreate(this, &m_stateMasks[10], swDescriptorMask(s_swAkeMaskIndex[12]));
+	swAkeMaskCreate(this, &m_stateMasks[15], swDescriptorMask(s_swAkeMaskIndex[13]));
+	swAkeMaskCreate(this, &m_stateMasks[16], swDescriptorMask(s_swAkeMaskIndex[14]));
+	swAkeMaskCreate(this, &m_stateMasks[13], swDescriptorMask(s_swAkeMaskIndex[15]));
+	swAkeMaskCreate(this, &m_stateMasks[14], swDescriptorMask(s_swAkeMaskIndex[16]));
+	swAkeMaskCreate(this, &m_stateMasks[17], swDescriptorMask(s_swAkeMaskIndex[17]));
+	swAkeMaskCreate(this, &m_stateMasks[19], swDescriptorMask(s_swAkeMaskIndex[18]));
+	swAkeMaskCreate(this, &m_stateMasks[18], swDescriptorMask(s_swAkeMaskIndex[19]));
+	swAkeMaskCreate(this, &m_stateMasks[20], swDescriptorMask(s_swAkeMaskIndex[20]));
+	swAkeMaskCreate(this, &m_sinkMasks[0], swDescriptorMask(s_swAkeMaskIndex[21]));
+	swAkeMaskCreate(this, &m_sinkMasks[1], swDescriptorMask(s_swAkeMaskIndex[22]));
+	swAkeMaskCreate(this, &m_sinkMasks[2], swDescriptorMask(s_swAkeMaskIndex[23]));
+	swAkeMaskCreate(this, &m_sinkMasks[3], swDescriptorMask(s_swAkeMaskIndex[24]));
+	swAkeMaskCreate(this, &m_sinkMasks[4], swDescriptorMask(s_swAkeMaskIndex[25]));
+	swAkeMaskCreate(this, &m_sinkMasks[5], swDescriptorMask(s_swAkeMaskIndex[26]));
+	swAkeMaskCreate(this, &m_sinkMasks[6], swDescriptorMask(s_swAkeMaskIndex[27]));
+	swAkeMaskCreate(this, &m_sinkMasks[7], swDescriptorMask(s_swAkeMaskIndex[28]));
+	swAkeMaskCreate(this, &m_sinkMasks[8], swDescriptorMask(s_swAkeMaskIndex[29]));
+	swAkeMaskCreate(this, &m_sinkMasks[9], swDescriptorMask(s_swAkeMaskIndex[30]));
+	swAkeMaskCreate(this, &m_sinkMasks[10], swDescriptorMask(s_swAkeMaskIndex[31]));
+	swAkeMaskCreate(this, &m_sinkMasks[11], swDescriptorMask(s_swAkeMaskIndex[32]));
+	swAkeMaskCreate(this, &m_sinkMasks[12], swDescriptorMask(s_swAkeMaskIndex[33]));
+	swAkeMaskCreate(this, &m_sinkMasks[13], swDescriptorMask(s_swAkeMaskIndex[34]));
+	swAkeMaskCreate(this, &m_sinkMasks[14], swDescriptorMask(s_swAkeMaskIndex[35]));
+	swAkeMaskCreate(this, &m_sinkMasks[15], swDescriptorMask(s_swAkeMaskIndex[36]));
+	swAkeMaskCreate(this, &m_sinkMasks[16], swDescriptorMask(s_swAkeMaskIndex[37]));
+	swAkeMaskCreate(this, &m_sinkMasks[17], swDescriptorMask(s_swAkeMaskIndex[38]));
+	swAkeMaskCreate(this, &m_sinkMasks[18], swDescriptorMask(s_swAkeMaskIndex[39]));
+	swAkeMaskCreate(this, &m_sinkMasks[19], swDescriptorMask(s_swAkeMaskIndex[40]));
 	if (m_stateMasks[0] != NULL
 	    && m_stateMasks[3] != NULL
 	    && m_stateMasks[4] != NULL
@@ -249,7 +264,7 @@ int SwSinkAkeSession::notifySrmUpdated()
 	return err;
 }
 
-void SwSinkAkeSession::onKeyCommitted()
+void SwSinkAkeSession::onKeyCommitted(int error, uint8_t sendStatus)
 {
 	if (m_content == NULL)
 		return;
@@ -736,7 +751,7 @@ int SwSinkAkeSession::handleExchangeKeyCommand(SwAkePacket *pkt)
 	m_moveLabel = kxLabel;
 	m_moveLabelValid = 1;
 	m_keyPending = 0;
-	onKeyCommitted();
+	onKeyCommitted(0, 1);
 
 	int srmAction = 1;
 	void *sendPtr = NULL;

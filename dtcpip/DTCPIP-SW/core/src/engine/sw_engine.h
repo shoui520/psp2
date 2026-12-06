@@ -133,7 +133,9 @@ public:
 	virtual ~SwAkeStateTracker();
 
 	void transition(SwAkePhase nextPhase, uint64_t allowedMask = 0);
+	void setStateMask(SwAkeStateMask *mask) { m_stateMask = mask; }
 	SwAkePhase phase() const { return m_phase; }
+	SwAkeStateMask *stateMask() const { return m_stateMask; }
 	const SwAkeStateMask &allowedMask() const { return m_mask; }
 
 	bool isDone() const { return m_phase == SW_AKE_PHASE_DONE; }
@@ -152,6 +154,7 @@ public:
 	bool isMoveComplete() const { return m_phase == SW_AKE_PHASE_WAIT_MV_COMPLETE_RSP; }
 
 private:
+	SwAkeStateMask *m_stateMask;
 	SwAkePhase m_phase;
 	SwAkeStateMask m_mask;
 };
@@ -207,7 +210,7 @@ public:
 	virtual ~SwAkeSessionBase();
 
 	virtual void onAuthComplete();
-	virtual void onKeyCommitted();
+	virtual void onKeyCommitted(int error, uint8_t sendStatus) = 0;
 	virtual void onAuthError(int err, uint8_t sendStatus);
 	virtual void onSrmError(int err, uint8_t sendStatus);
 	virtual void onMoveError(int err, uint8_t sendStatus);
@@ -218,6 +221,8 @@ public:
 
 	void cancelSession();
 	bool isActive() const { return m_active != 0; }
+	SwAkeStateTracker *stateTracker() { return m_state; }
+	int notifyState(int error);
 	void stopChannel();
 	int checkPeerTtl();
 	int sendSrmPacket(const void *srmData, uint32_t srmLen);
@@ -342,7 +347,7 @@ public:
 	}
 
 	virtual void onAuthComplete();
-	virtual void onKeyCommitted();
+	virtual void onKeyCommitted(int error, uint8_t sendStatus);
 	virtual void onAuthError(int err, uint8_t sendStatus);
 	virtual void onSrmError(int err, uint8_t sendStatus);
 	virtual void onMoveError(int err, uint8_t sendStatus);
