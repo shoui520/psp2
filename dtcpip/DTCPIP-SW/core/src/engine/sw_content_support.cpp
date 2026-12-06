@@ -10,6 +10,29 @@
 
 #include <string.h>
 
+/* abstract content interface at vtable 0x8109A144 */
+class SwContentInterface {
+public:
+	virtual ~SwContentInterface();
+
+	virtual void destroy() = 0;
+	virtual void dispose() = 0;
+	virtual int createContent(void **content, void *observer) = 0;
+	virtual int releaseContent() = 0;
+	virtual int createManager(void **manager) = 0;
+};
+
+SwContentInterface::~SwContentInterface()
+{
+}
+
+int g_swContentInterfaceInstance;
+
+extern "C" int *swGetContentInterfaceCopy()
+{
+	return &g_swContentInterfaceInstance;
+}
+
 static SwMutex g_swContentSupportMutex;
 static SwAkeConfig g_swDefaultAkeConfig(4, 8, 1);
 

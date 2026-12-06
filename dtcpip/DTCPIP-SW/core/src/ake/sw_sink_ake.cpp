@@ -10,6 +10,8 @@
 extern "C" int swClearB0FieldsCopy(void *self);
 extern "C" int swClearDcDdCopy(void *self);
 
+static SwAkeConfig s_swSinkDefaultConfig(4, 8, 1);
+
 /* ---- SwSinkAkeSession ---- */
 
 SwSinkAkeSession::SwSinkAkeSession(uint8_t isMoveSubOp, uint8_t isMoveFinalize,
@@ -774,7 +776,7 @@ int SwSinkAkeSession::handleReceivedPacket(SwAkePacket *pkt)
 
 SwSinkAuthThread::SwSinkAuthThread()
 	: SwWorkerThreadBase(TYPE_SINK_AUTH), m_content(NULL), m_peerAddr(), m_mode(0),
-	  m_config(4, 8, 1), m_channel(NULL), m_session(NULL), m_keepRunning(1),
+	  m_config(s_swSinkDefaultConfig), m_channel(NULL), m_session(NULL), m_keepRunning(1),
 	  m_isMoveAuth(0), m_isMoveSubOp(0), m_isMoveFinalize(0), m_hasMoveMsg(0),
 	  m_hasMoveCompleteLabel(0), m_moveCompleteLabel(0),
 	  m_sessionId(0xFFFFFFFFu), m_lock()
@@ -787,7 +789,7 @@ SwSinkAuthThread::SwSinkAuthThread()
 SwSinkAuthThread::SwSinkAuthThread(uint8_t isMoveAuth, uint8_t isMoveSubOp,
 				   uint8_t isMoveFinalize)
 	: SwWorkerThreadBase(TYPE_SINK_AUTH), m_content(NULL), m_peerAddr(), m_mode(0),
-	  m_config(4, 8, 1), m_channel(NULL), m_session(NULL), m_keepRunning(1),
+	  m_config(s_swSinkDefaultConfig), m_channel(NULL), m_session(NULL), m_keepRunning(1),
 	  m_isMoveAuth(isMoveAuth), m_isMoveSubOp(isMoveSubOp),
 	  m_isMoveFinalize(isMoveFinalize), m_hasMoveMsg(0),
 	  m_hasMoveCompleteLabel(0), m_moveCompleteLabel(0),
