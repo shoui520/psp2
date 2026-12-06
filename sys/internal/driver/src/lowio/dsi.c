@@ -228,6 +228,18 @@ static int DsiRead(unsigned head, uint32_t packet, uint8_t *data, int size)
 	return 0;
 }
 
+/* our name: acknowledges the pending interrupts and returns them */
+static inline __attribute__((always_inline)) uint32_t DsiAckIntr(volatile SceDsiRegisters *regs)
+{
+	uint32_t status = regs->interruptStatus;
+
+	regs->interruptStatus = status;
+	LowioDmb();
+	(void)regs->interruptStatus;
+	LowioDsb();
+	return status;
+}
+
 /* our name: paces HDMI frames to the target rate, one line at a time */
 static int DsiIntrHandler(int intrCode, void *arg)
 {
@@ -243,11 +255,7 @@ static int DsiIntrHandler(int intrCode, void *arg)
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, intr);
 		return -2;
 	}
-	status = regs->interruptStatus;
-	regs->interruptStatus = status;
-	LowioDmb();
-	(void)regs->interruptStatus;
-	LowioDsb();
+	status = DsiAckIntr(regs);
 	if (status & 2) {
 		mode = ctx->mode;
 		target = ctx->targetPixels + ctx->targetFramePixels;

@@ -338,6 +338,15 @@ int SceCsiForDriver_2AFEA1B0(unsigned head, uint32_t mode)
 	return 0;
 }
 
+/* our name: acknowledges the pending CIF interrupts */
+static inline __attribute__((always_inline)) void CifAck(volatile SceCifRegisters *cif,
+	uint32_t status)
+{
+	cif->interruptStatus = status;
+	(void)cif->interruptStatus;
+	LowioDsb();
+}
+
 int SceCsiForDriver_A1D1805D(unsigned head)
 {
 	CsiContext *ctx;
@@ -357,9 +366,7 @@ int SceCsiForDriver_A1D1805D(unsigned head)
 			break;
 		status = cif->interruptStatus;
 		if (status != 0) {
-			cif->interruptStatus = status;
-			(void)cif->interruptStatus;
-			LowioDsb();
+			CifAck(cif, status);
 			if (status & SCE_CIF_INTR_FRAME)
 				break;
 		}
@@ -374,9 +381,7 @@ int SceCsiForDriver_A1D1805D(unsigned head)
 		busy = cif->status;
 		status = cif->interruptStatus;
 		if (status != 0) {
-			cif->interruptStatus = status;
-			(void)cif->interruptStatus;
-			LowioDsb();
+			CifAck(cif, status);
 			if (status & SCE_CIF_INTR_FRAME)
 				break;
 		}
