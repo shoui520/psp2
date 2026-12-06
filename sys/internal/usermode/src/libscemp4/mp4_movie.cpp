@@ -88,28 +88,6 @@ static inline __attribute__((always_inline)) void mp4ReleaseSampleSizeTable(Mp4S
 	*ctrlSlot = NULL;
 }
 
-static inline __attribute__((always_inline)) void mp4ReleaseTimeToSampleTable(Mp4TimeToSampleTable **objSlot, Mp4RefControl **ctrlSlot)
-{
-	Mp4RefControl *ctrl = *ctrlSlot;
-	if (ctrl != NULL) {
-		mp4AtomicDec32((volatile uint32_t *)&ctrl->refCount);
-		if (ctrl->refCount <= 0) {
-			sceKernelDeleteLwMutex(&ctrl->mutex);
-			mp4MspaceFree(ctrl);
-			Mp4TimeToSampleTable *tbl = *objSlot;
-			if (tbl != NULL) {
-				if (tbl->cttsMappedAtom != NULL)
-					tbl->cttsMappedAtom->unmapBuffer();
-				if (tbl->sttsMappedAtom != NULL)
-					tbl->sttsMappedAtom->unmapBuffer();
-				mp4MspaceFree(tbl);
-			}
-		}
-	}
-	*objSlot = NULL;
-	*ctrlSlot = NULL;
-}
-
 int Mp4Track::buildSampleOffsets(Mp4Atom *stscAtom)
 {
 	uint8_t *buf = NULL;
@@ -453,7 +431,7 @@ int Mp4Track::parseMedia(Mp4Atom *mdiaAtom, int64_t editOffset)
 	this->syncSampleTable->init(this->stblAtom);
 
 	Mp4TimeToSampleTable *tsTbl = new Mp4TimeToSampleTable();
-	mp4ReleaseTimeToSampleTable(&this->timeToSampleTable, &this->timeToSampleTableRef);
+	mp4ReleaseSmartPtr(&this->timeToSampleTable, &this->timeToSampleTableRef);
 	this->timeToSampleTable = tsTbl;
 	this->timeToSampleTableRef = mp4CreateRefControl();
 	if (this->timeToSampleTable == NULL) {

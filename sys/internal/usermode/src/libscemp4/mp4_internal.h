@@ -89,7 +89,7 @@ enum Mp4FourCC {
 	FOURCC_MP4V = MP4_FOURCC('m', 'p', '4', 'v'),
 	FOURCC_JVT1 = MP4_FOURCC('j', 'v', 't', '1'),
 	FOURCC_AVC1 = MP4_FOURCC('a', 'v', 'c', '1'),
-	FOURCC_RAW  = MP4_FOURCC('r', 'a', 'w', ' '),
+	FOURCC_RLE  = MP4_FOURCC('r', 'l', 'e', ' '),
 	FOURCC_I420 = MP4_FOURCC('I', '4', '2', '0'),
 	FOURCC_YUY2 = MP4_FOURCC('Y', 'U', 'Y', '2'),
 	FOURCC_MP4A = MP4_FOURCC('m', 'p', '4', 'a'),
@@ -97,7 +97,7 @@ enum Mp4FourCC {
 	FOURCC_ALAW = MP4_FOURCC('a', 'l', 'a', 'w'),
 	FOURCC_ULAW = MP4_FOURCC('u', 'l', 'a', 'w'),
 	FOURCC_SAMR = MP4_FOURCC('s', 'a', 'm', 'r'),
-	FOURCC_SAWB = MP4_FOURCC('s', 'a', 'w', 'b'),
+	FOURCC_SAMW = MP4_FOURCC('s', 'a', 'm', 'w'),
 	FOURCC_TX3G = MP4_FOURCC('t', 'x', '3', 'g'),
 	FOURCC_D263 = MP4_FOURCC('d', '2', '6', '3'),
 	FOURCC_DAMR = MP4_FOURCC('d', 'a', 'm', 'r')
@@ -139,13 +139,13 @@ static inline uint64_t mp4ReadBe64(const uint8_t *buf)
 
 static inline uint32_t mp4Bswap32(uint32_t val)
 {
-	return ((val & 0x000000FFu) << 24) | ((val & 0x0000FF00u) << 8) |
-	       ((val & 0x00FF0000u) >> 8) | ((val & 0xFF000000u) >> 24);
+	return ((val & 0xFFu) << 24) | (((val >> 8) & 0xFFu) << 16) |
+	       (((val >> 16) & 0xFFu) << 8) | ((val >> 24) & 0xFFu);
 }
 
 static inline uint16_t mp4Bswap16(uint16_t val)
 {
-	return (uint16_t)((val >> 8) | (val << 8));
+	return (uint16_t)(((val & 0xFF) << 8) | ((val >> 8) & 0xFF));
 }
 
 /* Global mspace and debug level */
@@ -206,6 +206,24 @@ static inline uint64_t mp4AtomicAdd64(volatile uint64_t *addr, uint64_t delta)
 }
 
 /* Reference count control block ("CriticalSmart") */
+/* ISO/IEC 14496-12 VisualSampleEntry body (after the box header) */
+struct Mp4VisualSampleEntry {
+	uint8_t  entryReserved[6];
+	uint16_t dataReferenceIndex;
+	uint16_t preDefined;
+	uint16_t visualReserved;
+	uint32_t preDefinedWords[3];
+	uint16_t width;
+	uint16_t height;
+	uint32_t horizResolution;
+	uint32_t vertResolution;
+	uint32_t dataSize;
+	uint16_t frameCount;
+	uint8_t  compressorName[32];
+	uint16_t depth;
+	int16_t  colorTableId;
+};
+
 struct Mp4RefControl {
 	SceKernelLwMutexWork mutex;
 	int32_t              refCount;
@@ -552,6 +570,13 @@ class Mp4TimeToSampleTable {
 public:
 	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	Mp4TimeToSampleTable();
+	~Mp4TimeToSampleTable()
+	{
+		if (this->cttsMappedAtom != NULL)
+			this->cttsMappedAtom->unmapBuffer();
+		if (this->sttsMappedAtom != NULL)
+			this->sttsMappedAtom->unmapBuffer();
+	}
 	int init(int32_t timescale, int64_t editOffset, Mp4Atom *stblAtom);
 	int64_t ticksToMediaTime(int64_t ticks90k);
 	int64_t mediaTimeToTicks(int64_t mediaTime);

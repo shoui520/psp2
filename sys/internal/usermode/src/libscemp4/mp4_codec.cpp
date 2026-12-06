@@ -464,10 +464,13 @@ int Mp4StreamFormat::parseEsdsAtom(Mp4Atom *esdsAtom)
 Mp4AvcSpsInfo *Mp4StreamFormat::getSpsInfo(uint32_t index)
 {
 	uint32_t count = this->spsList.count;
-	uint32_t idx = (index == 0 || index > count) ? this->defaultSpsIndex : index;
-	if (idx >= count)
-		idx = 0;
-	return &this->spsList.at(idx);
+	if (index == 0)
+		index = this->defaultSpsIndex;
+	if (index > count)
+		index = this->defaultSpsIndex;
+	if (index >= count)
+		index = 0;
+	return &this->spsList.at(index);
 }
 
 uint32_t Mp4StreamFormat::bumpAvcLevel(Mp4AvcSpsInfo *sps)
@@ -1048,35 +1051,35 @@ int Mp4StreamFormat::parseSampleDescription(int64_t frameDur, Mp4Atom *sampleEnt
 		return 0;
 	}
 
-	uint32_t fourcc = sampleEntryAtom->getFourCC();
 	bool parseChildrenGeneric = true;
-	int64_t childScanOffset = 0;
+	int32_t childScanOffset = 0;
 
-	if (fourcc == FOURCC_MP4V) {
+	if (sampleEntryAtom->getFourCC() == FOURCC_MP4V) {
 		this->format = MP4_FORMAT_MPEG4_VID;
 		this->videoWidth = mp4ReadBe16(buf + 24);
 		this->videoHeight = mp4ReadBe16(buf + 26);
 		childScanOffset = 78;
-	} else if (fourcc == FOURCC_JVT1) {
+	} else if (sampleEntryAtom->getFourCC() == FOURCC_JVT1) {
 		this->format = MP4_FORMAT_AVC;
 		this->videoWidth = mp4ReadBe16(buf + 24);
 		this->videoHeight = mp4ReadBe16(buf + 26);
 		childScanOffset = 78;
-	} else if (fourcc == FOURCC_AVC1) {
+	} else if (sampleEntryAtom->getFourCC() == FOURCC_AVC1) {
 		this->format = MP4_FORMAT_AVC;
 		this->videoWidth = mp4ReadBe16(buf + 24);
 		this->videoHeight = mp4ReadBe16(buf + 26);
 		childScanOffset = 78;
 		parseChildrenGeneric = false;
-	} else if (fourcc == FOURCC_RAW || fourcc == FOURCC_I420 || fourcc == FOURCC_YUY2) {
+	} else if (sampleEntryAtom->getFourCC() == FOURCC_RLE || sampleEntryAtom->getFourCC() == FOURCC_I420 || sampleEntryAtom->getFourCC() == FOURCC_YUY2) {
 		this->format = MP4_FORMAT_RAW_VID;
-		this->rawFourcc = mp4Bswap32(fourcc);
-		this->videoWidth = mp4ReadBe16(buf + 24);
-		this->videoHeight = mp4ReadBe16(buf + 26);
-		this->rawBitDepth = mp4ReadBe16(buf + 74);
+		const Mp4VisualSampleEntry *entry = (const Mp4VisualSampleEntry *)buf;
+		this->rawFourcc = mp4Bswap32(sampleEntryAtom->getFourCC());
+		this->videoWidth = mp4Bswap16(entry->width);
+		this->videoHeight = mp4Bswap16(entry->height);
+		this->rawBitDepth = mp4Bswap16(entry->depth);
 		sampleEntryAtom->unmapBuffer();
 		return 1;
-	} else if (fourcc == FOURCC_MP4A) {
+	} else if (sampleEntryAtom->getFourCC() == FOURCC_MP4A) {
 		this->format = MP4_FORMAT_AAC;
 		int version = mp4ReadBe16(buf + 8);
 		int hdrOff = 28;
@@ -1087,44 +1090,44 @@ int Mp4StreamFormat::parseSampleDescription(int64_t frameDur, Mp4Atom *sampleEnt
 		this->parseAudioSampleEntry(sampleEntryAtom);
 		childScanOffset = hdrOff;
 		if (mp4ReadBe32(buf + hdrOff + 4) == FOURCC_WAVE && version > 0) {
-			int64_t atomSz = sampleEntryAtom->getSize();
-			for (int64_t scan = 28; scan < atomSz - 8; scan++) {
+			for (int32_t scan = 28; scan < sampleEntryAtom->getSize() - 8; scan++) {
 				if (mp4ReadBe32(buf + scan + 4) == FOURCC_WAVE) {
 					this->format = MP4_FORMAT_PCM_AUDIO;
+					childScanOffset = scan;
 					break;
 				}
 			}
 		}
-	} else if (fourcc == FOURCC_LPCM || fourcc == FOURCC_ALAW || fourcc == FOURCC_ULAW ||
-	           fourcc == FOURCC_SAMR || fourcc == FOURCC_SAWB) {
+	} else if (sampleEntryAtom->getFourCC() == FOURCC_LPCM || sampleEntryAtom->getFourCC() == FOURCC_ALAW || sampleEntryAtom->getFourCC() == FOURCC_ULAW ||
+	           sampleEntryAtom->getFourCC() == FOURCC_SAMR || sampleEntryAtom->getFourCC() == FOURCC_SAMW) {
 		this->format = MP4_FORMAT_PCM_AUDIO;
 		childScanOffset = 28;
-	} else if (fourcc == FOURCC_TX3G) {
+	} else if (sampleEntryAtom->getFourCC() == FOURCC_TX3G) {
 		this->format = MP4_FORMAT_TIMEDTEXT;
-		this->rawFourcc = mp4Bswap32(fourcc);
-		int32_t cfgLen = (int32_t)sampleEntryAtom->getSize() - sampleEntryAtom->getHeaderSize();
+		this->rawFourcc = mp4Bswap32(sampleEntryAtom->getFourCC());
+		int32_t cfgLen = (int32_t)(sampleEntryAtom->getSize() - sampleEntryAtom->getHeaderSize());
 		this->codecConfigSize = cfgLen;
 		this->codecConfig = (uint8_t *)mp4MspaceAllocZero(4, (SceSize)cfgLen);
-		if (this->codecConfig != NULL) {
-			sceClibMemcpy_safe(this->codecConfig, buf, (SceSize)cfgLen);
-			this->parseTimedTextConfig();
+		if (this->codecConfig == NULL) {
 			sampleEntryAtom->unmapBuffer();
-			return 1;
+			return 0;
 		}
+		sceClibMemcpy_safe(this->codecConfig, buf, (SceSize)this->codecConfigSize);
+		this->parseTimedTextConfig();
 		sampleEntryAtom->unmapBuffer();
-		return 0;
+		return 1;
 	} else {
 		sampleEntryAtom->unmapBuffer();
 		return 0;
 	}
 
 	sampleEntryAtom->parseChildren(childScanOffset);
-	int childCount = sampleEntryAtom->getChildCount();
 
-	for (int i = 0; i < childCount; i++) {
+	for (int i = 0; i < sampleEntryAtom->getChildCount(); i++) {
 		Mp4Atom *child = sampleEntryAtom->getChildAt(i);
 		if (child == NULL) {
-			sampleEntryAtom->unmapBuffer();
+			if (sampleEntryAtom != NULL)
+				sampleEntryAtom->unmapBuffer();
 			return 0;
 		}
 
@@ -1133,65 +1136,64 @@ int Mp4StreamFormat::parseSampleDescription(int64_t frameDur, Mp4Atom *sampleEnt
 			childBuf += child->getHeaderSize();
 		if (childBuf == NULL) {
 			child->unmapBuffer();
-			sampleEntryAtom->unmapBuffer();
+			if (sampleEntryAtom != NULL)
+				sampleEntryAtom->unmapBuffer();
 			return 0;
 		}
 
-		int32_t childLen = (int32_t)child->getSize() - child->getHeaderSize();
-		uint32_t childFourcc = child->getFourCC();
+		int32_t childLen = (int32_t)(child->getSize() - child->getHeaderSize());
 
 		if (this->format == MP4_FORMAT_AVC && !parseChildrenGeneric) {
-			if (childFourcc == FOURCC_AVCC) {
+			if (child->getFourCC() == FOURCC_AVCC) {
 				this->codecConfigSize = childLen;
 				this->codecConfig = (uint8_t *)mp4MspaceAllocZero(4, (SceSize)childLen);
 				if (this->codecConfig == NULL) {
 					child->unmapBuffer();
-					sampleEntryAtom->unmapBuffer();
+					if (sampleEntryAtom != NULL)
+						sampleEntryAtom->unmapBuffer();
 					return 0;
 				}
-				sceClibMemcpy_safe(this->codecConfig, childBuf, (SceSize)childLen);
+				sceClibMemcpy_safe(this->codecConfig, childBuf, (SceSize)this->codecConfigSize);
 				this->parseAvcSpsList();
 				this->getSpsInfo(0);
 				child->unmapBuffer();
 				break;
 			}
-			child->unmapBuffer();
-			continue;
-		}
-
-		if (childFourcc == FOURCC_D263 || childFourcc == FOURCC_DAMR) {
+		} else if (child->getFourCC() == FOURCC_D263 || child->getFourCC() == FOURCC_DAMR) {
 			child->unmapBuffer();
 			break;
-		}
-		if (childFourcc == FOURCC_ESDS) {
+		} else if (child->getFourCC() == FOURCC_ESDS) {
 			if (this->parseEsdsAtom(child) == 0) {
 				child->unmapBuffer();
-				sampleEntryAtom->unmapBuffer();
+				if (sampleEntryAtom != NULL)
+					sampleEntryAtom->unmapBuffer();
 				return 0;
 			}
 			child->unmapBuffer();
 			break;
-		}
-		if (childFourcc == FOURCC_WAVE) {
-			int waveCount = child->getChildCount();
-			for (int j = 0; j < waveCount; j++) {
+		} else if (child->getFourCC() == FOURCC_WAVE) {
+			for (int j = 0; j < child->getChildCount(); j++) {
 				Mp4Atom *waveChild = child->getChildAt(j);
 				if (waveChild->getFourCC() == FOURCC_ESDS) {
 					if (this->parseEsdsAtom(waveChild) == 0) {
-						child->unmapBuffer();
-						sampleEntryAtom->unmapBuffer();
+						if (child != NULL)
+							child->unmapBuffer();
+						if (sampleEntryAtom != NULL)
+							sampleEntryAtom->unmapBuffer();
 						return 0;
 					}
 					break;
 				}
 			}
 			if (this->codecConfigSize > 0) {
-				child->unmapBuffer();
+				if (child != NULL)
+					child->unmapBuffer();
 				break;
 			}
 		}
 
-		child->unmapBuffer();
+		if (child != NULL)
+			child->unmapBuffer();
 	}
 
 	if (this->format == MP4_FORMAT_AAC || this->format == MP4_FORMAT_PCM_AUDIO ||
