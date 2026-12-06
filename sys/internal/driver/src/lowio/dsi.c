@@ -936,8 +936,8 @@ int sceDsiStartDisplay(unsigned head, unsigned start)
 	else
 		clocks = 5;
 	regs->hTotal = hTotal * clocks >> 1;
+	field = (vTotal + 1) >> 1;
 	if (interlaced == 1) {
-		field = (vTotal + 1) >> 1;
 		hHalf = hTotal * clocks >> 2;
 		regs->vTotal = (vTotal << 16 & 0x1fff0000) | (field & 0x1fff);
 		regs->hStart = 0x10001;
@@ -953,7 +953,6 @@ int sceDsiStartDisplay(unsigned head, unsigned start)
 		regs->vSyncEvenEnd = ((vsw + field) << 16 & 0x1fff0000) | (hHalf & 0xffff);
 	} else {
 		regs->vTotal = vTotal;
-		field = (vTotal + 1) >> 1;
 		regs->hStart = 0x10001;
 		regs->hActive = ((((width + hBlank) * clocks >> 1) + 1) & 0xffff) |
 			(hBlank * clocks >> 1) << 16;
