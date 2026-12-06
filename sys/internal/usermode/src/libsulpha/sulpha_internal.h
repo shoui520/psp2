@@ -480,6 +480,86 @@ static inline void sulphaAtomicDec32(volatile SceInt32 *ptr)
 	}
 }
 
+/* The server's lock-free event queue. */
+static inline __attribute__((always_inline)) void sulphaQueuePushNode(SulphaQueue *queue, SulphaQueueNode *node)
+{
+	node->next = (SulphaQueueNode *)queue;
+
+	for (;;) {
+		SceUInt32 tailTag = queue->tail.tag;
+		SulphaQueueNode *volatile tailPtr = (SulphaQueueNode *)queue->tail.ptr;
+		SceUInt64 expectedTail = sulphaPackTaggedPtr(tailPtr, tailTag);
+
+		while ((SulphaQueueNode *)sulphaAtomicLoad32(&tailPtr->next) == (SulphaQueueNode *)queue) {
+			if (sulphaAtomicStore32((SceUInt32)(SceUIntPtr)node, &tailPtr->next) == 0) {
+				SceUInt64 newTail = sulphaPackTaggedPtr(node, tailTag + 1);
+				while (sulphaAtomicLoad64(&queue->tail) == expectedTail &&
+				       sulphaAtomicStore64(newTail, &queue->tail) != 0)
+					;
+				sulphaAtomicInc32(&queue->count);
+				return;
+			}
+		}
+
+		SulphaQueueNode *nextPtr = tailPtr->next;
+		SceUInt64 advTail = sulphaPackTaggedPtr(nextPtr, tailTag + 1);
+		while (sulphaAtomicLoad64(&queue->tail) == expectedTail &&
+		       sulphaAtomicStore64(advTail, &queue->tail) != 0)
+			;
+	}
+}
+
+/*
+ * Takes the first node off the queue.  The sentinel that keeps the queue non-empty is pushed
+ * back when it comes off, and the pop starts over through popAgain.
+ */
+static inline __attribute__((always_inline)) SulphaQueueNode *sulphaQueuePopInternal(SulphaQueue *queue,
+	SulphaQueueNode *(*popAgain)(SulphaQueue *))
+{
+	SulphaQueueNode *volatile headPtr;
+
+	for (;;) {
+		SceUInt32 headTag = queue->head.tag;
+		SceUInt32 tailTag = queue->tail.tag;
+		headPtr = (SulphaQueueNode *)queue->head.ptr;
+		SulphaQueueNode *nextPtr = headPtr->next;
+
+		if (queue->head.tag != headTag)
+			continue;
+
+		if (queue->tail.ptr == headPtr) {
+			if (nextPtr == (SulphaQueueNode *)queue)
+				return NULL;
+			SceUInt64 expectedTail = sulphaPackTaggedPtr(headPtr, tailTag);
+			SceUInt64 advTail = sulphaPackTaggedPtr(nextPtr, tailTag + 1);
+			while (sulphaAtomicLoad64(&queue->tail) == expectedTail &&
+			       sulphaAtomicStore64(advTail, &queue->tail) != 0)
+				;
+			continue;
+		}
+
+		if (nextPtr == (SulphaQueueNode *)queue)
+			continue;
+
+		SceUInt64 expectedHead = sulphaPackTaggedPtr(headPtr, headTag);
+		SceUInt64 newHead = sulphaPackTaggedPtr(nextPtr, headTag + 1);
+		SceUInt64 observed;
+		do {
+			observed = sulphaAtomicLoad64(&queue->head);
+		} while (observed == expectedHead && sulphaAtomicStore64(newHead, &queue->head) != 0);
+
+		if (observed == expectedHead)
+			break;
+	}
+
+	sulphaAtomicDec32(&queue->count);
+	if (headPtr == &queue->sentinel) {
+		sulphaQueuePushNode(queue, headPtr);
+		headPtr = popAgain(queue);
+	}
+	return headPtr;
+}
+
 /* sulpha_agent.c */
 bool sulphaEncodeFieldList(SulphaBerStream *stream, const SulphaEventDef *eventDef);
 SceInt32 sulphaAgentInit(SulphaAgent *agent, SulphaServer *server,

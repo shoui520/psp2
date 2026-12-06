@@ -3,6 +3,7 @@ psp2_module(vs0_sys_external_libsulpha KIND user COMPILER gcc48 SOURCES
 	libsulpha.c
 	sulpha_codec.c
 	sulpha_pool.c
+	sulpha_protocol.c
 	sulpha_server.c
 	sulpha_string.c
 	sulpha_listener.c
@@ -19,6 +20,7 @@ set_source_files_properties(
 	libsulpha.c
 	sulpha_codec.c
 	sulpha_pool.c
+	sulpha_protocol.c
 	sulpha_server.c
 	sulpha_string.c
 	sulpha_listener.c
