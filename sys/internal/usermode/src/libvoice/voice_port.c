@@ -20,10 +20,7 @@ void voicePortInit(VoicePort *port, uint16_t portId)
 void voicePortConfigure(VoicePort *port, const SceVoicePortParam *param, const VoicePortFormatMetrics *metrics)
 {
 	port->param = *param;
-	port->frameDurationMs = metrics->frameDurationMs;
-	port->bufferBytes = metrics->bufferBytes;
-	port->frameSize = metrics->frameSize;
-	port->pcmFrameSize = metrics->pcmFrameSize;
+	port->metrics = *metrics;
 	if (port->param.portType == SCEVOICE_PORTTYPE_IN_DEVICE) {
 		port->param.threshold = 16;
 	}
@@ -103,7 +100,7 @@ int voicePortHasSameTopology(const VoicePort *portA, const VoicePort *portB)
 
 float voicePortGetThresholdMs(const VoicePort *port)
 {
-	float minMs = (float)(int32_t)port->frameDurationMs * 2.0f;
+	float minMs = (float)(int32_t)port->metrics.frameDurationMs * 2.0f;
 	float thresholdMs = (float)port->param.threshold;
 	return (thresholdMs >= minMs) ? thresholdMs : minMs;
 }
@@ -117,7 +114,7 @@ float voicePortGetBufferedMs(const VoicePort *port)
 		internalSamples /= 6.0f;
 	}
 	return internalSamples * 0.0625f +
-	       (float)(int32_t)port->frameDurationMs * ((float)sharedUsed / (float)port->frameSize);
+	       (float)(int32_t)port->metrics.frameDurationMs * ((float)sharedUsed / (float)port->metrics.frameSize);
 }
 
 void voicePortAllocBuffers(VoicePort *port)
@@ -126,27 +123,27 @@ void voicePortAllocBuffers(VoicePort *port)
 	case SCEVOICE_PORTTYPE_IN_VOICE:
 	case SCEVOICE_PORTTYPE_OUT_VOICE: {
 		uint8_t *buf = (uint8_t *)sysVoiceAllocMem(
-			&gSysVoice, port->bufferBytes + 384u, "Port workspace (voice)", 0);
-		uint16_t dataCap = (uint16_t)((port->bufferBytes / port->frameSize) * port->frameSize);
+			&gSysVoice, port->metrics.bufferBytes + 384u, "Port workspace (voice)", 0);
+		uint16_t dataCap = (uint16_t)((port->metrics.bufferBytes / port->metrics.frameSize) * port->metrics.frameSize);
 		voiceRingInit(&port->sharedRing, buf, dataCap);
-		uint16_t idxCap = (uint16_t)(2u * (port->bufferBytes / port->frameSize));
-		uint8_t *idxBuf = buf + port->bufferBytes;
+		uint16_t idxCap = (uint16_t)(2u * (port->metrics.bufferBytes / port->metrics.frameSize));
+		uint8_t *idxBuf = buf + port->metrics.bufferBytes;
 		voiceRingInit(&port->indexRing, idxBuf, idxCap);
 		voiceMemset(idxBuf, 0, idxCap);
 		break;
 	}
 	case SCEVOICE_PORTTYPE_IN_PCMAUDIO:
 	case SCEVOICE_PORTTYPE_OUT_PCMAUDIO: {
-		void *privBuf = sysVoiceAllocMem(&gSysVoice, port->bufferBytes, "Decoded Workspace", 1);
-		voiceRingInit(&port->internalRing, privBuf, port->bufferBytes);
-		void *sharedBuf = sysVoiceAllocMem(&gSysVoice, port->bufferBytes, "Port workspace (PCM)", 0);
-		voiceRingInit(&port->sharedRing, sharedBuf, port->bufferBytes);
+		void *privBuf = sysVoiceAllocMem(&gSysVoice, port->metrics.bufferBytes, "Decoded Workspace", 1);
+		voiceRingInit(&port->internalRing, privBuf, port->metrics.bufferBytes);
+		void *sharedBuf = sysVoiceAllocMem(&gSysVoice, port->metrics.bufferBytes, "Port workspace (PCM)", 0);
+		voiceRingInit(&port->sharedRing, sharedBuf, port->metrics.bufferBytes);
 		break;
 	}
 	case SCEVOICE_PORTTYPE_IN_DEVICE:
 	case SCEVOICE_PORTTYPE_OUT_DEVICE: {
-		void *privBuf = sysVoiceAllocMem(&gSysVoice, port->bufferBytes, "Decoded Workspace", 1);
-		voiceRingInit(&port->internalRing, privBuf, port->bufferBytes);
+		void *privBuf = sysVoiceAllocMem(&gSysVoice, port->metrics.bufferBytes, "Decoded Workspace", 1);
+		voiceRingInit(&port->internalRing, privBuf, port->metrics.bufferBytes);
 		break;
 	}
 	default:

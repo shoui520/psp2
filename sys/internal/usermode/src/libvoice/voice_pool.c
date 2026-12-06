@@ -82,7 +82,7 @@ void voiceDecoderPoolDecodeFrames(VoiceDecoderPool *pool, VoicePort *port, uint3
 			}
 		}
 
-		voiceRingRead(&port->sharedRing, pool->inputScratch, port->frameSize);
+		voiceRingRead(&port->sharedRing, pool->inputScratch, port->metrics.frameSize);
 
 		uint32_t outBytes;
 		if (port->param.portType == SCEVOICE_PORTTYPE_IN_VOICE ||
@@ -156,7 +156,7 @@ void voiceEncoderPoolEncodeFrames(VoiceEncoderPool *pool, VoicePort *port, uint3
                                   SysVoiceInstance *inst)
 {
 	for (uint32_t i = 0; i < frameCount; i++) {
-		voiceRingRead(&port->internalRing, pool->inputScratch, port->pcmFrameSize);
+		voiceRingRead(&port->internalRing, pool->inputScratch, port->metrics.pcmFrameSize);
 		uint32_t encodedBytes;
 		if (port->param.portType == SCEVOICE_PORTTYPE_IN_VOICE ||
 		    port->param.portType == SCEVOICE_PORTTYPE_OUT_VOICE) {

@@ -228,10 +228,7 @@ typedef struct VoicePort {
 	uint8_t audioInActive;
 	uint16_t reservedFlags;
 	SceVoicePortState state;
-	uint16_t frameDurationMs;
-	uint16_t bufferBytes;
-	uint16_t frameSize;
-	uint16_t pcmFrameSize;
+	VoicePortFormatMetrics metrics;
 	uint16_t codecSlotId;
 	uint16_t sharedOwnerPortId;
 	uint16_t edgeCount;

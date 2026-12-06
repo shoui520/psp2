@@ -14,7 +14,7 @@ void voiceEncoderSlotInit(VoiceEncoderSlot *slot, uint16_t slotIndex)
 int voiceEncoderSlotCreate(VoiceEncoderSlot *slot, VoicePort *port)
 {
 	slot->portId = port->portId;
-	voiceRingInit(&port->internalRing, slot->pcmBuf, port->bufferBytes);
+	voiceRingInit(&port->internalRing, slot->pcmBuf, port->metrics.bufferBytes);
 	voiceMemset(&slot->celpInfo, 0, sizeof(slot->celpInfo));
 	voiceMemset(&slot->ctrl, 0, sizeof(slot->ctrl));
 	slot->ctrl.pInfo = (SceAudioencInfo *)&slot->celpInfo;
@@ -65,8 +65,8 @@ void voiceEncoderSlotFreeBuf(VoiceEncoderSlot *slot)
 uint32_t voiceEncoderPassThrough(VoiceEncoderSlot *slot, VoicePort *port, const void *src, void *dst)
 {
 	(void)slot;
-	voiceMemcpy(dst, src, port->frameSize);
-	return port->frameSize;
+	voiceMemcpy(dst, src, port->metrics.frameSize);
+	return port->metrics.frameSize;
 }
 
 uint32_t voiceEncoderEncodeFrame(VoiceEncoderSlot *slot, VoicePort *port, const void *src, void *dst)
@@ -77,8 +77,8 @@ uint32_t voiceEncoderEncodeFrame(VoiceEncoderSlot *slot, VoicePort *port, const 
 	if (ret != 0) {
 		return 0;
 	}
-	if (slot->ctrl.outputEsSize == port->frameSize) {
-		return port->frameSize;
+	if (slot->ctrl.outputEsSize == port->metrics.frameSize) {
+		return port->metrics.frameSize;
 	}
 	slot->ctrl.outputEsSize = 0;
 	return 0;
@@ -94,7 +94,7 @@ void voiceDecoderSlotInit(VoiceDecoderSlot *slot, uint16_t slotIndex)
 int voiceDecoderSlotCreate(VoiceDecoderSlot *slot, VoicePort *port)
 {
 	slot->portId = port->portId;
-	voiceRingInit(&port->internalRing, slot->pcmBuf, port->bufferBytes);
+	voiceRingInit(&port->internalRing, slot->pcmBuf, port->metrics.bufferBytes);
 	voiceMemset(&slot->celpInfo, 0, sizeof(slot->celpInfo));
 	voiceMemset(&slot->ctrl, 0, sizeof(slot->ctrl));
 	slot->ctrl.pInfo = (SceAudiodecInfo *)&slot->celpInfo;
@@ -142,13 +142,13 @@ uint32_t voiceDecoderDecodeFrame(VoiceDecoderSlot *slot, VoicePort *port, void *
 {
 	slot->ctrl.pPcm = dst;
 	if (lostFlag != 0) {
-		voiceMemcpy(src, slot->lastFrame, port->frameSize);
+		voiceMemcpy(src, slot->lastFrame, port->metrics.frameSize);
 		slot->celpInfo.lostFlag = 1;
 	} else {
 		slot->celpInfo.lostFlag = 0;
 	}
 	slot->ctrl.pEs = src;
-	voiceMemcpy(slot->lastFrame, src, port->frameSize);
+	voiceMemcpy(slot->lastFrame, src, port->metrics.frameSize);
 
 	int ret = sceAudiodecDecode(&slot->ctrl);
 	if (ret != 0) {
@@ -182,7 +182,7 @@ uint32_t voiceDecoderScalePcm(VoiceDecoderSlot *slot, VoicePort *port, const int
 		gainQ8 = (int16_t)(int32_t)(port->param.volume * 256.0f);
 	}
 
-	uint32_t count = port->frameSize;
+	uint32_t count = port->metrics.frameSize;
 	for (uint32_t i = 0; i < count; i++) {
 		int32_t scaled = ((int32_t)src[i] * (int32_t)gainQ8) >> 8;
 		if (scaled < -32768) {

@@ -138,7 +138,7 @@ int sysVoiceInstanceReleasePort(SysVoiceInstance *inst, const VoicePort *port)
 	case SCEVOICE_PORTTYPE_IN_PCMAUDIO:
 	case SCEVOICE_PORTTYPE_OUT_PCMAUDIO:
 		inst->pcmPortCount--;
-		inst->pcmMemUsed -= 2u * port->bufferBytes;
+		inst->pcmMemUsed -= 2u * port->metrics.bufferBytes;
 		break;
 	case SCEVOICE_PORTTYPE_IN_VOICE:
 		inst->inVoiceCount--;
@@ -412,15 +412,15 @@ void sysVoiceProcessInputPorts(SysVoiceInstance *inst)
 			uint16_t internalFree = (uint16_t)(port->internalRing.capacity -
 			                                   (uint16_t)(port->internalRing.write.count -
 			                                              port->internalRing.read.count));
-			uint32_t maxOutFrames = (uint16_t)(internalFree / port->pcmFrameSize);
+			uint32_t maxOutFrames = (uint16_t)(internalFree / port->metrics.pcmFrameSize);
 			uint32_t availInFrames = (uint16_t)((uint16_t)(port->sharedRing.write.count -
 			                                               port->sharedRing.read.count) /
-			                                    port->frameSize);
+			                                    port->metrics.frameSize);
 			uint32_t frames = (maxOutFrames < availInFrames) ? maxOutFrames : availInFrames;
 			port->mixInputBuf = NULL;
 
 			if (port->state == SCEVOICE_PORTSTATE_READY) {
-				if (port->frameSize * frames == 0) {
+				if (port->metrics.frameSize * frames == 0) {
 					break;
 				}
 				port->state = SCEVOICE_PORTSTATE_BUFFERING;
@@ -511,7 +511,7 @@ void sysVoiceProcessOutputPorts(SysVoiceInstance *inst)
 			}
 			uint16_t usedBytes = (uint16_t)(outPort->internalRing.write.count -
 			                                outPort->internalRing.read.count);
-			uint16_t frames = (uint16_t)(usedBytes / outPort->pcmFrameSize);
+			uint16_t frames = (uint16_t)(usedBytes / outPort->metrics.pcmFrameSize);
 			if (outPort->state == SCEVOICE_PORTSTATE_READY) {
 				if (frames == 0) {
 					break;

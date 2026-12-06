@@ -368,7 +368,7 @@ void voiceSharedPortInit(VoiceSharedPort *sharedPort, const VoicePort *port, int
 
 	SceVoicePortType type = sharedPort->portType;
 	if (type == SCEVOICE_PORTTYPE_IN_VOICE || type == SCEVOICE_PORTTYPE_OUT_VOICE) {
-		sharedPort->frameSize = port->frameSize;
+		sharedPort->frameSize = port->metrics.frameSize;
 		if (type == SCEVOICE_PORTTYPE_IN_VOICE) {
 			voiceRingInit(&sharedPort->indexRing, port->indexRing.buffer + addrDelta,
 			              port->indexRing.capacity);
