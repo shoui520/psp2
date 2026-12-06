@@ -1673,6 +1673,9 @@ extern "C" int swTimeOutsideWindowCopy(void *unused, unsigned int *start,
 }
 
 /* timeout table: 12 start/end pairs with a per-slot enable byte */
+extern "C" const uint32_t g_swTimeoutDurations[12];
+extern "C" const uint32_t g_swTimeoutUnit;
+
 struct SwTimeoutSlotTable {
 	unsigned char preTimeoutFields[0x90];
 	unsigned int start0;		/* 0x90 */
@@ -1846,4 +1849,140 @@ extern "C" int swTimeoutOutsideWindowCopy12(void *self)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
 				&view->start11, &view->end11);
 	return result;
+}
+
+extern "C" const uint32_t g_swAkeFrameHeaderSize = 4;
+extern "C" const uint32_t g_swAkeAkeHeaderSize = 7;
+
+/* per-slot timeout window initializers */
+extern "C" int swTimeoutInitCopy01(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+
+	swTimeWindowInitCopy(self, &view->start0, (int *)&view->end0,
+			     (unsigned int *)&g_swTimeoutDurations[0],
+			     (unsigned int *)&g_swTimeoutUnit);
+	view->enabled0 = 1;
+	return 1;
+}
+
+extern "C" int swTimeoutInitCopy02(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+
+	swTimeWindowInitCopy(self, &view->start1, (int *)&view->end1,
+			     (unsigned int *)&g_swTimeoutDurations[1],
+			     (unsigned int *)&g_swTimeoutUnit);
+	view->enabled1 = 1;
+	return 1;
+}
+
+extern "C" int swTimeoutInitCopy03(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+
+	swTimeWindowInitCopy(self, &view->start2, (int *)&view->end2,
+			     (unsigned int *)&g_swTimeoutDurations[2],
+			     (unsigned int *)&g_swTimeoutUnit);
+	view->enabled2 = 1;
+	return 1;
+}
+
+extern "C" int swTimeoutInitCopy04(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+
+	swTimeWindowInitCopy(self, &view->start3, (int *)&view->end3,
+			     (unsigned int *)&g_swTimeoutDurations[3],
+			     (unsigned int *)&g_swTimeoutUnit);
+	view->enabled3 = 1;
+	return 1;
+}
+
+extern "C" int swTimeoutInitCopy05(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+
+	swTimeWindowInitCopy(self, &view->start4, (int *)&view->end4,
+			     (unsigned int *)&g_swTimeoutDurations[4],
+			     (unsigned int *)&g_swTimeoutUnit);
+	view->enabled4 = 1;
+	return 1;
+}
+
+extern "C" int swTimeoutInitCopy06(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+
+	swTimeWindowInitCopy(self, &view->start5, (int *)&view->end5,
+			     (unsigned int *)&g_swTimeoutDurations[5],
+			     (unsigned int *)&g_swTimeoutUnit);
+	view->enabled5 = 1;
+	return 1;
+}
+
+extern "C" int swTimeoutInitCopy07(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+
+	swTimeWindowInitCopy(self, &view->start6, (int *)&view->end6,
+			     (unsigned int *)&g_swTimeoutDurations[6],
+			     (unsigned int *)&g_swTimeoutUnit);
+	view->enabled6 = 1;
+	return 1;
+}
+
+extern "C" int swTimeoutInitCopy08(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+
+	swTimeWindowInitCopy(self, &view->start7, (int *)&view->end7,
+			     (unsigned int *)&g_swTimeoutDurations[7],
+			     (unsigned int *)&g_swTimeoutUnit);
+	view->enabled7 = 1;
+	return 1;
+}
+
+extern "C" int swTimeoutInitCopy09(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+
+	swTimeWindowInitCopy(self, &view->start8, (int *)&view->end8,
+			     (unsigned int *)&g_swTimeoutDurations[8],
+			     (unsigned int *)&g_swTimeoutUnit);
+	view->enabled8 = 1;
+	return 1;
+}
+
+extern "C" int swTimeoutInitCopy10(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+
+	swTimeWindowInitCopy(self, &view->start9, (int *)&view->end9,
+			     (unsigned int *)&g_swTimeoutDurations[9],
+			     (unsigned int *)&g_swTimeoutUnit);
+	view->enabled9 = 1;
+	return 1;
+}
+
+extern "C" int swTimeoutInitCopy11(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+
+	swTimeWindowInitCopy(self, &view->start10, (int *)&view->end10,
+			     (unsigned int *)&g_swTimeoutDurations[10],
+			     (unsigned int *)&g_swTimeoutUnit);
+	view->enabled10 = 1;
+	return 1;
+}
+
+extern "C" int swTimeoutInitCopy12(void *self)
+{
+	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+
+	swTimeWindowInitCopy(self, &view->start11, (int *)&view->end11,
+			     (unsigned int *)&g_swTimeoutDurations[11],
+			     (unsigned int *)&g_swTimeoutUnit);
+	view->enabled11 = 1;
+	return 1;
 }

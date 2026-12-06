@@ -1992,3 +1992,329 @@ extern "C" int swSerializeHeadersVar40Copy(SwAkePacket *self, unsigned char *out
 	}
 	return err;
 }
+
+extern "C" const uint32_t g_swAkeFrameHeaderSize;
+extern "C" const uint32_t g_swAkeAkeHeaderSize;
+
+extern "C" int swPacketParseAkeCopy01(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 1;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 1;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy02(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy03(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy04(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy05(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy06(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy07(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy08(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy09(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy10(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy11(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy12(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy13(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy14(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy15(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy16(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy17(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy18(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}
+
+extern "C" int swPacketParseAkeCopy19(SwAkePacket *self)
+{
+	int err;
+
+	if (self->payload() == NULL)
+		return 5;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != self->payloadSize())
+		return 5;
+	err = self->SwAkeFrameBase::parseFrameHeader(self->payload(),
+						    self->payloadSize());
+	if (err == 0)
+		err = self->SwAkePacket::parseAkeHeader(
+			self->payload() + g_swAkeFrameHeaderSize,
+			self->payloadSize() - g_swAkeFrameHeaderSize);
+	return err;
+}

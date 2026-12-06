@@ -85,9 +85,10 @@ public:
 	const uint8_t *wireData() const { return m_wireBuf; }
 	bool hasHdr4() const;
 
+	int parseFrameHeader(const uint8_t *buf, uint32_t len);
+
 protected:
 	int buildFrameHeader();
-	int parseFrameHeader(const uint8_t *buf, uint32_t len);
 	__attribute__((always_inline)) void resetWire()
 	{
 		delete[] m_wireBuf;
@@ -160,8 +161,8 @@ public:
 	bool isRejectResponse() const { return m_typeMask == SW_AKE_PKT_REJECT_RSP; }
 
 	int setPayload(const void *data, uint32_t len);
-	const uint8_t *payload() const { return m_payload; }
-	uint32_t payloadSize() const { return m_payloadSize; }
+	__attribute__((always_inline)) const uint8_t *payload() const { return m_payload; }
+	__attribute__((always_inline)) uint32_t payloadSize() const { return m_payloadSize; }
 
 	/* Convenience builders for standard DTCP-IP AKE packets */
 	static SwAkePacket *createChallenge(bool isResponse, uint8_t akeLabel,
@@ -194,9 +195,10 @@ public:
 	/* Factory: parse a complete framed DTCP-IP AKE packet from wire bytes */
 	static int parseFrame(SwAkePacket **outPkt, const uint8_t *buf, unsigned int len);
 
-protected:
 	int buildAkeHeader();
 	int parseAkeHeader(const uint8_t *buf, uint32_t len);
+
+protected:
 
 	uint64_t m_typeMask;
 	uint8_t m_versionHi;
