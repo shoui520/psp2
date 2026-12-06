@@ -640,8 +640,12 @@ bool SubPluginCanPushTarget();
 int32_t SubPluginNotifySelectProfile(const SubPluginHostArg *arg);
 SceInt32 SubPluginLoadSysmodule(SceUInt32 id);
 SceInt32 SubPluginUnloadSysmodule(SceUInt32 id);
+SceInt32 SubPluginJidToNpId(SceNpId *outNpId, const char *jid, bool includeResource);
+SceInt32 SubPluginNpIdToJid(const SceNpId *npId, paf::string *outJid, bool includeResource);
+SceInt32 SubPluginRegisterClockCallback(int32_t (*cb)(int32_t, void *), void *arg);
+void SubPluginUnregisterClockCallback(int32_t (*cb)(int32_t, void *), void *arg);
 
-/* ---------------- Sub-plugin interfaces (retained for M3 contacts_near / contacts_pa) ---------------- */
+/* ---------------- Sub-plugin interfaces (contacts_near / contacts_pa) ---------------- */
 
 struct ContactsNearInterface {
 	int (*openView)(const SubPluginHostArg *arg);
@@ -649,8 +653,10 @@ struct ContactsNearInterface {
 };
 
 struct ContactsPaInterface {
-	int (*openActivityList)(const SceNpId *npId, const char *listName, int flags);
-	int (*closeActivityList)(const char *listName, int flags);
+	int (*openParam)(const void *param, void (*cb)(int32_t, int32_t, int32_t, void *),
+			 void *cbArg);
+	int (*openView)(const SubPluginHostArg *arg);
+	int (*closeView)(const char *viewName);
 };
 
 /* ---------------- AppLaunch Queue & Concrete Jobs (0x8100e348..0x8100f19c) ---------------- */
@@ -1355,9 +1361,6 @@ SceInt32 NpUtilInitInternal(SceUInt32 mode, void *(*allocFn)(SceSize), void (*fr
 			    SceSize poolSize, void *poolMem);
 SceInt32 NpUtilInit(void *(*allocFn)(SceSize), void (*freeFn)(void *));
 SceInt32 NpUtilTerm();
-void LoadContactsPaPlugin(const SceNpId *targetNpId, void (*onFinished)(SceInt32, void *),
-			  void *userArg);
-void AbortContactsPaPlugin();
 void ContactsPaSetParam(paf::Plugin::InitParam2 *param);
 void ContactsPaInit(paf::Plugin *plugin);
 void ContactsPaStart(paf::Plugin *plugin);

@@ -208,7 +208,7 @@ static bool s_headerOptionVisible = false;
 
 static job::JobQueue *s_contactsCacheQueue = NULL;
 static SubPluginHost *s_activeSubPluginHost = NULL;
-static void (*s_subPluginClockCb)(int32_t, void *) = NULL;
+static int32_t (*s_subPluginClockCb)(int32_t, void *) = NULL;
 static void *s_subPluginClockArg = NULL;
 
 static ProfileContactsPaData *s_contactsPaData = NULL;
@@ -5095,6 +5095,38 @@ SceInt32 SubPluginLoadSysmodule(SceUInt32 id)
 SceInt32 SubPluginUnloadSysmodule(SceUInt32 id)
 {
 	return ProfileUnloadSysmodule(id);
+}
+
+/* 0x8100ac70 */
+SceInt32 SubPluginJidToNpId(SceNpId *outNpId, const char *jid, bool includeResource)
+{
+	paf::string jidStr;
+	if (jid != NULL)
+		jidStr.assign(jid, sce_paf_strlen(jid));
+	return FriendLibJidToNpId(outNpId, jidStr, includeResource);
+}
+
+/* 0x8100ace4 */
+SceInt32 SubPluginNpIdToJid(const SceNpId *npId, paf::string *outJid, bool includeResource)
+{
+	return FriendLibNpIdToJid(*outJid, npId, includeResource);
+}
+
+/* 0x8100acf4 */
+SceInt32 SubPluginRegisterClockCallback(int32_t (*cb)(int32_t, void *), void *arg)
+{
+	s_subPluginClockCb = cb;
+	s_subPluginClockArg = arg;
+	return 0;
+}
+
+/* 0x8100ad0c */
+void SubPluginUnregisterClockCallback(int32_t (*cb)(int32_t, void *), void *arg)
+{
+	(void)cb;
+	(void)arg;
+	s_subPluginClockCb = NULL;
+	s_subPluginClockArg = NULL;
 }
 
 /* ---------------- Cross-TU Accessors & ProfileEnv (0x81000890..0x8100211c) ---------------- */
