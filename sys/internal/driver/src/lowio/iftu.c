@@ -458,10 +458,7 @@ int sceIftuSetInputFrameBuffer(unsigned int index, SceIftuPlaneState *state,
 	if (index > IFTU_CONVERTER)
 		return SCE_IFTU_ERROR_INVALID_PLANE;
 	plane = &s_iftuPlanes[index];
-	if (state == NULL) {
-		state = &plane->planeState;
-		intr = sceKernelSpinlockLowLockCpuSuspendIntr(&plane->lock);
-	} else {
+	if (state != NULL) {
 		switch (state->fb.pixelformat) {
 		case 0:
 		case SCE_IFTU_PIXELFORMAT_BGR565:
@@ -487,9 +484,12 @@ int sceIftuSetInputFrameBuffer(unsigned int index, SceIftuPlaneState *state,
 		default:
 			return SCE_IFTU_ERROR_INVALID_PIXELFORMAT;
 		}
-		intr = sceKernelSpinlockLowLockCpuSuspendIntr(&plane->lock);
-		memcpy(&plane->planeState, state, sizeof(*state));
 	}
+	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&plane->lock);
+	if (state != NULL)
+		memcpy(&plane->planeState, state, sizeof(*state));
+	else
+		state = &plane->planeState;
 	if (bilinear >= 0)
 		plane->bilinear = bilinear;
 	if (plane->state != IFTU_STATE_DISABLED) {
@@ -599,6 +599,20 @@ int sceIftuSetMergeSetting(unsigned int index, int setting)
 	return 0;
 }
 
+static void IftuLoadBank(volatile SceIftuBufferRegisters *buffer,
+	const IftuPlane *plane)
+{
+	uint32_t fmt = plane->planeState.fb.pixelformat;
+
+	buffer->dstFormat = plane->output.pixelFormat;
+	buffer->dstWidth = plane->output.width;
+	buffer->dstHeight = plane->output.height;
+	if (fmt == 0)
+		IftuLoadBlank(buffer, plane);
+	else
+		IftuLoadSource(buffer, &plane->planeState);
+}
+
 int sceIftuEnable(unsigned int index)
 {
 	IftuPlane *plane;
@@ -627,18 +641,8 @@ int sceIftuEnable(unsigned int index)
 			regs->alpha = plane->alpha;
 			regs->alphaControl = 0;
 		}
-		for (i = 0; i < 2; i++) {
-			volatile SceIftuBufferRegisters *buffer = &regs->buffer[i];
-			uint32_t fmt = plane->planeState.fb.pixelformat;
-
-			buffer->dstFormat = plane->output.pixelFormat;
-			buffer->dstWidth = plane->output.width;
-			buffer->dstHeight = plane->output.height;
-			if (fmt == 0)
-				IftuLoadBlank(buffer, plane);
-			else
-				IftuLoadSource(buffer, &plane->planeState);
-		}
+		for (i = 0; i < 2; i++)
+			IftuLoadBank(&regs->buffer[i], plane);
 		control = plane->control;
 		planeControl = control->planeControl;
 		if (index == 1 || index == 3) {

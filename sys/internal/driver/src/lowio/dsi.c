@@ -368,17 +368,17 @@ static inline __attribute__((always_inline)) void DsiSetVic(unsigned head, unsig
 /* our name */
 static __attribute__((noinline)) int DsiInit(void)
 {
-	SceKernelAllocMemBlockKernelOpt opt;
-	void *base;
 	unsigned i;
 	int ret;
 	uint32_t revision;
 
 	memset(s_dsi, 0, sizeof(s_dsi));
 	for (i = 0; i < 2; i++) {
-		memset(&opt, 0, sizeof(opt));
-		opt.size = 0x58;
-		opt.attr = 2;
+		SceKernelAllocMemBlockKernelOpt opt = {
+			.size = sizeof(opt),
+			.attr = 2,
+		};
+		void *base;
 		if (i) {
 			opt.paddr = DSI_REG_BASE(1);
 			ret = sceKernelAllocMemBlockForKernel("SceDsi1Reg", 0x20100806, 0x1000, &opt);
