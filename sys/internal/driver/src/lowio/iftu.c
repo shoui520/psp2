@@ -773,89 +773,91 @@ int sceIftuConvert(SceIftuFrameBuf *dst, SceIftuPlaneState *src,
 		return SCE_IFTU_ERROR_INVALID_PIXELFORMAT;
 	}
 	ret = lockFastMutex(&s_iftuFastMutex);
-	if (ret < 0)
-		return ret;
-	intr = sceKernelSpinlockLowLockCpuSuspendIntr(&converter->lock);
-	ScePervasiveForDriver_07F2A738();
-	regs = converter->registers;
-	(void)regs->pathConfig;
-	LowioDsb();
-	if (params != NULL) {
-		regs->filter = params->filterMode;
-		if (params->csc_params1 != NULL)
-			IftuSetCsc1(converter, params->csc_params1);
-		if (params->csc_params2 != NULL)
-			IftuSetCsc2(converter, params->csc_params2);
-		regs->cscControl = params->csc_control;
-		regs->backgroundColor[0] = params->backgroundColor[0];
-		regs->backgroundColor[1] = params->backgroundColor[1];
-		regs->backgroundColor[2] = params->backgroundColor[2];
-		regs->alpha = params->alpha;
-		field = params->fieldMode & 3;
-	} else {
-		regs->filter = 1;
-		field = 0;
-		regs->cscControl = 0;
-		regs->backgroundColor[0] = 0;
-		regs->backgroundColor[1] = 0;
-		regs->backgroundColor[2] = 0;
-		regs->alpha = 0xff;
-	}
-	/* The converter's bank: source, destination, then the scaling. */
-	buffer = &regs->buffer[0];
-	buffer->disabled = 0;
-	buffer->format = src->fb.pixelformat;
-	buffer->width = src->fb.width;
-	buffer->height = src->fb.height;
-	buffer->linePadding = src->fb.leftover_stride;
-	buffer->leftoverAlign = src->fb.leftover_align;
-	buffer->address[0] = src->fb.paddr0;
-	buffer->address[1] = src->fb.paddr1;
-	buffer->address[2] = src->fb.paddr2;
-	buffer->sourceConfig[0] = src->sourceConfig[0];
-	buffer->sourceConfig[1] = src->sourceConfig[1];
-	buffer->sourceConfig[2] = src->sourceConfig[2];
-	buffer->vtopPadding = src->vtop_padding;
-	buffer->vbotPadding = src->vbot_padding;
-	buffer->hleftPadding = src->hleft_padding;
-	buffer->hrightPadding = src->hright_padding;
-	buffer->dstFormat = dst->pixelformat;
-	buffer->dstWidth = dst->width;
-	buffer->dstHeight = dst->height;
-	buffer->dstLinePadding = dst->leftover_stride;
-	buffer->dstLeftoverAlign = dst->leftover_align;
-	buffer->dstAddress[0] = dst->paddr0;
-	buffer->dstAddress[1] = dst->paddr1;
-	buffer->dstAddress[2] = dst->paddr2;
-	buffer->scaleX = src->scaleX;
-	buffer->scaleY = src->scaleY;
-	buffer->dstX = src->dst_x;
-	buffer->dstY = src->dst_y;
-	buffer->sampleX = src->sampleX;
-	buffer->sampleY = src->sampleY;
-	regs->interruptEnable = 3;
-	regs->pathConfig = 0x108;
-	switch (field) {
-	case 2:
-		regs->fieldMode = 0;
-		regs->control = 5;
-		break;
-	case 3:
-		regs->fieldMode = 0;
-		regs->control = 13;
-		break;
-	default:
-		if (field == 1)
-			regs->fieldMode = 1;
-		else
+	if (ret >= 0) {
+		intr = sceKernelSpinlockLowLockCpuSuspendIntr(&converter->lock);
+		ScePervasiveForDriver_07F2A738();
+		regs = converter->registers;
+		(void)regs->pathConfig;
+		LowioDsb();
+		if (params != NULL) {
+			regs->filter = params->filterMode;
+			if (params->csc_params1 != NULL)
+				IftuSetCsc1(converter, params->csc_params1);
+			if (params->csc_params2 != NULL)
+				IftuSetCsc2(converter, params->csc_params2);
+			regs->cscControl = params->csc_control;
+			regs->backgroundColor[0] = params->backgroundColor[0];
+			regs->backgroundColor[1] = params->backgroundColor[1];
+			regs->backgroundColor[2] = params->backgroundColor[2];
+			regs->alpha = params->alpha;
+			field = params->fieldMode & 3;
+		} else {
+			regs->filter = 1;
+			field = 0;
+			regs->cscControl = 0;
+			regs->backgroundColor[0] = 0;
+			regs->backgroundColor[1] = 0;
+			regs->backgroundColor[2] = 0;
+			regs->alpha = 0xff;
+		}
+		/* The converter's bank: source, destination, then the scaling. */
+		buffer = &regs->buffer[0];
+		buffer->disabled = 0;
+		buffer->format = src->fb.pixelformat;
+		buffer->width = src->fb.width;
+		buffer->height = src->fb.height;
+		buffer->linePadding = src->fb.leftover_stride;
+		buffer->leftoverAlign = src->fb.leftover_align;
+		buffer->address[0] = src->fb.paddr0;
+		buffer->address[1] = src->fb.paddr1;
+		buffer->address[2] = src->fb.paddr2;
+		buffer->sourceConfig[0] = src->sourceConfig[0];
+		buffer->sourceConfig[1] = src->sourceConfig[1];
+		buffer->sourceConfig[2] = src->sourceConfig[2];
+		buffer->vtopPadding = src->vtop_padding;
+		buffer->vbotPadding = src->vbot_padding;
+		buffer->hleftPadding = src->hleft_padding;
+		buffer->hrightPadding = src->hright_padding;
+		buffer->dstFormat = dst->pixelformat;
+		buffer->dstWidth = dst->width;
+		buffer->dstHeight = dst->height;
+		buffer->dstLinePadding = dst->leftover_stride;
+		buffer->dstLeftoverAlign = dst->leftover_align;
+		buffer->dstAddress[0] = dst->paddr0;
+		buffer->dstAddress[1] = dst->paddr1;
+		buffer->dstAddress[2] = dst->paddr2;
+		buffer->scaleX = src->scaleX;
+		buffer->scaleY = src->scaleY;
+		buffer->dstX = src->dst_x;
+		buffer->dstY = src->dst_y;
+		buffer->sampleX = src->sampleX;
+		buffer->sampleY = src->sampleY;
+		regs->interruptEnable = 3;
+		regs->pathConfig = 0x108;
+		switch (field) {
+		case 2:
 			regs->fieldMode = 0;
-		regs->control = 1;
-		break;
+			regs->control = 5;
+			break;
+		case 3:
+			regs->fieldMode = 0;
+			regs->control = 13;
+			break;
+		default:
+			if (field != 1)
+				regs->fieldMode = 0;
+			else
+				regs->fieldMode = 1;
+			regs->control = 1;
+			break;
+		}
+		LowioDmb();
+		sceKernelSpinlockLowUnlockCpuResumeIntr(&converter->lock, intr);
+		sceKernelWaitEventFlag(converter->eventFlag, 1, 5, NULL, NULL);
+		ScePervasiveForDriver_5AFE0AF0();
+		ret = sceKernelUnlockFastMutex(&s_iftuFastMutex);
+		if (ret >= 0)
+			ret = 0;
 	}
-	LowioDmb();
-	sceKernelSpinlockLowUnlockCpuResumeIntr(&converter->lock, intr);
-	sceKernelWaitEventFlag(converter->eventFlag, 1, 5, NULL, NULL);
-	ScePervasiveForDriver_5AFE0AF0();
-	ret = sceKernelUnlockFastMutex(&s_iftuFastMutex);
-	return ret < 0 ? ret : 0;
+	return ret;
 }
