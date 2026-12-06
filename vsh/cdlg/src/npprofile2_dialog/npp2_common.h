@@ -14,6 +14,7 @@
 #include <np/np_basic.h>
 #include <np/np_manager.h>
 #include <rtc.h>
+#include <sysmodule/sysmodule.h>
 #include <std/list>
 #include <std/map>
 #include <std/string>
@@ -22,22 +23,30 @@
 #include <common/job_slots.h>
 #include <common/main_thread_call_list.h>
 #include <common/shared_ptr.h>
+#include <common/transition.h>
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_pool.h>
+#include <inputdevice/inputdevice.h>
 #include <job/job.h>
+#include <memory/heap_allocator.h>
 #include <plugin.h>
+#include <system/system.h>
 #include <thread/thread.h>
 #include <versatileparam/idparam.h>
+#include <widget/core/environment.h>
 #include <widget/core/event.h>
 #include <widget/core/handler.h>
 #include <widget/core/widget.h>
 #include <widget/w_button.h>
+#include <widget/w_dialog.h>
 #include <widget/w_list_item.h>
 #include <widget/w_list_view.h>
 #include <widget/w_plane_button.h>
 #include <widget/w_scene.h>
+#include <widget/w_text.h>
 
 #include "common_gui_dialog/common_gui_dialog.h"
+#include "friend_select/friend_select_internal.h"
 #include "np/activity/np_activity.h"
 #include "np/np_utility/np_utility.h"
 #include "np_common/np_common.h"
@@ -45,6 +54,14 @@
 
 /* External Sony library C/C++ imports used by libcdlg_npprofile2 */
 extern "C" {
+
+paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);
+
+int SceNpBasic_999CC1E9(const int *mode);
+int sceNpBasicTerm(void);
+
+int SceActivityDb_7B0C84A3(const char *path, int flags);
+int SceActivityDb_36B8046C(void);
 
 int SceNpManager_A6964218(void);
 int SceNpManager_8D7981D4(void);
@@ -97,10 +114,11 @@ int sceAppMgrUmount(const char *mountPoint);
 
 int sceMd5Digest(const void *plain, SceSize len, SceUInt8 digest[16]);
 
-int sceSysmoduleLoadModuleInternal(SceUInt32 id);
-int sceSysmoduleUnloadModuleInternal(SceUInt32 id);
-
 } /* extern "C" */
+
+/* Activity UI init/term from vsh/app/shell/src/filelist/base_activity2_visualizer.cpp */
+void activityUiInit(void);
+void activityUiTerm(void);
 
 namespace filelist {
 int activityGriefReportProfile(const void *profilePayload);
@@ -174,6 +192,182 @@ enum Npp2Error {
 	kErrWebApiSessionMemberMiss = (int)0x8220400D,
 	kErrWebApiTokenExpired      = (int)0x82204101
 };
+
+/* ---------------- Exact Sony Core Structs (M2A) ---------------- */
+
+/* 16B: session member entry inside ProfileSessionBase::m_members */
+struct ProfileSessionMemberBasic {
+	ProfileSessionMemberBasic() : m_onlineId(), m_platform(3) {}
+
+	paf::string m_onlineId;
+	int32_t m_platform;
+};
+typedef char ProfileSessionMemberBasicSize[sizeof(ProfileSessionMemberBasic) == 16 ? 1 : -1];
+
+/* 80B (align 8): base session info (0x8100d1d0..0x8100d396) */
+class ProfileSessionBase {
+public:
+	ProfileSessionBase();
+	virtual ~ProfileSessionBase();
+
+	void Reset();
+
+	paf::string m_sessionId;
+	paf::string m_sessionName;
+	uint64_t m_createTimestamp;
+	paf::vector<int32_t> m_availablePlatforms;
+	int32_t m_maxUser;
+	paf::vector<ProfileSessionMemberBasic> m_members;
+};
+typedef char ProfileSessionBaseSize[sizeof(ProfileSessionBase) == 80 ? 1 : -1];
+
+/* 152B (align 8): extended joinable session info (0x81019f34..0x8101a2d4) */
+class ProfileSessionInfo : public ProfileSessionBase {
+public:
+	ProfileSessionInfo();
+	virtual ~ProfileSessionInfo();
+
+	void Reset();
+
+	paf::string m_npTitleId;
+	paf::string m_altTitleIds;
+	paf::string m_titleName;
+	int32_t m_platform;
+	paf::string m_imageUrl;
+	paf::intrusive_ptr<paf::graph::Surface> m_image;
+	paf::list<paf::string> m_extraTitles;
+	bool m_lockFlag;
+};
+typedef char ProfileSessionInfoSize[sizeof(ProfileSessionInfo) == 152 ? 1 : -1];
+
+/* 24B (list node = 32B): presence session entry inside ProfileTargetInfo::m_presenceItems */
+struct ProfilePresenceItem {
+	ProfilePresenceItem() : m_type(0), m_platform(3), m_sessionId(), m_flags(0) {}
+
+	int32_t m_type;
+	int32_t m_platform;
+	paf::string m_sessionId;
+	int32_t m_flags;
+};
+typedef char ProfilePresenceItemSize[sizeof(ProfilePresenceItem) == 24 ? 1 : -1];
+
+/* 544B (align 8): active target user profile (0x8100c530..0x8100ccae) */
+class ProfileTargetInfo : public FriendUserProfile {
+public:
+	ProfileTargetInfo();
+	virtual ~ProfileTargetInfo();
+	virtual void Reset();
+
+	void SetNpId(const SceNpId *npId);
+	void AssignFromFriendProfile(const FriendUserProfile *user);
+
+	paf::string m_aboutMe;
+	paf::list<int32_t> m_languagesUsed;
+	int32_t m_trophyProgress;
+	int32_t m_trophyPlatinum;
+	int32_t m_trophyGold;
+	int32_t m_trophySilver;
+	int32_t m_trophyBronze;
+	int32_t m_trophyTotal;
+	paf::string m_gameStatus;
+	paf::string m_npTitleId;
+	int32_t m_friendCount;
+	int32_t m_activityCount;
+	int32_t m_historyCount;
+	int32_t m_presenceFlags;
+	paf::string m_presenceCommId;
+	paf::string m_presenceTitleId;
+	paf::string m_presenceTitleName;
+	paf::string m_presenceData;
+	paf::string m_presenceStatus;
+	paf::string m_presenceExtra;
+	paf::string m_requestMessage;
+	paf::list<ProfilePresenceItem> m_presenceItems;
+	ProfileSessionBase m_primarySession;
+	ProfileSessionInfo m_joinableSession;
+	int32_t m_sessionFlags;
+	int32_t m_nearFlags;
+	int32_t m_activityPrivacy;
+	int32_t m_activityOption;
+	int32_t m_extraFlagsA;
+	int32_t m_extraFlagsB;
+};
+typedef char ProfileTargetInfoSize[sizeof(ProfileTargetInfo) == 544 ? 1 : -1];
+
+/* 64B (align 8, list node = 72B): backstack entry inside ProfileTargetStack */
+struct ProfileTargetBackEntry {
+	ProfileTargetBackEntry()
+		: m_sourceKind(0), m_activityId(0), m_sessionId()
+	{
+		sce_paf_memset(&m_npId, 0, sizeof(m_npId));
+	}
+
+	int32_t m_sourceKind;
+	SceNpId m_npId;
+	uint64_t m_activityId;
+	paf::string m_sessionId;
+};
+typedef char ProfileTargetBackEntrySize[sizeof(ProfileTargetBackEntry) == 64 ? 1 : -1];
+
+/* 568B (align 8): global active target & navigation backstack (0x8100ccf0..0x8100d1a8) */
+class ProfileTargetStack {
+public:
+	ProfileTargetStack();
+	virtual ~ProfileTargetStack();
+
+	void PushFromFriendProfile(int32_t sourceKind, const FriendUserProfile *user);
+	void PushNpId(int32_t sourceKind, const SceNpId *npId);
+	void PushActivity(int32_t sourceKind, const SceNpId *npId, uint64_t activityId);
+	void PushSession(int32_t sourceKind, const SceNpId *npId, const paf::string &sessionId);
+	bool Pop(int32_t *outKind, uint64_t *outActivityId, paf::string *outSessionId);
+	bool IsFull() const;
+	bool HasBack() const;
+
+	ProfileTargetInfo m_current;
+	paf::list<ProfileTargetBackEntry> m_backStack;
+};
+typedef char ProfileTargetStackSize[sizeof(ProfileTargetStack) == 568 ? 1 : -1];
+
+/* 120B: argument payload passed to contacts_pa_plugin / contacts_near_plugin interface */
+struct SubPluginHostArg {
+	SubPluginHostArg()
+		: m_extraDataSize(0), m_reserved(0)
+	{
+		sce_paf_memset(&m_npId, 0, sizeof(m_npId));
+		sce_paf_memset(m_pluginName, 0, sizeof(m_pluginName));
+		sce_paf_memset(m_viewName, 0, sizeof(m_viewName));
+		sce_paf_memset(m_extraData, 0, sizeof(m_extraData));
+	}
+	virtual ~SubPluginHostArg() {}
+
+	SceNpId m_npId;
+	char m_pluginName[24];
+	char m_viewName[16];
+	uint8_t m_extraData[32];
+	uint32_t m_extraDataSize;
+	int32_t m_reserved;
+};
+typedef char SubPluginHostArgSize[sizeof(SubPluginHostArg) == 120 ? 1 : -1];
+
+/* 132B: sub-plugin host controller (0x8100a826..0x8100ab20) */
+class SubPluginHost {
+public:
+	typedef void (*EventCallback)(int32_t eventCode, void *userArg);
+
+	SubPluginHost();
+	virtual ~SubPluginHost();
+
+	void Start(EventCallback cb, void *arg);
+	int32_t Stop();
+	void OnClockChanged();
+
+	EventCallback m_eventCb;
+	void *m_eventArg;
+	SubPluginHostArg m_arg;
+};
+typedef char SubPluginHostSize[sizeof(SubPluginHost) == 132 ? 1 : -1];
+
+/* ---------------- Legacy M1 Structs (kept for npp2_data_webapi / contacts_pa / contacts_near) ---------------- */
 
 /* Target profile relation state */
 enum ProfileRelation {
@@ -359,19 +553,79 @@ enum AppLaunchKind {
 	kAppLaunchSessionInvitation = 7
 };
 
-/* Cross-TU plugin & flow globals (defined in npprofile2_dialog_plugin.cpp) */
-paf::Plugin *GetFriendProfilePlugin();
-ProfileData *GetActiveProfileData();
-const SceNpId *GetSelfNpId();
+/* ---------------- Cross-TU M2A APIs (npprofile2_dialog_plugin.cpp) ---------------- */
+
+extern paf::Plugin *g_friendProfilePlugin;
+extern ProfileData *g_activeProfileData;
+inline paf::Plugin *GetFriendProfilePlugin()
+{
+	return g_friendProfilePlugin;
+}
 SceUInt32 GetProfileBgColor();
+bool IsProfileNormalMode();
+bool IsProfileAppMode();
+bool IsProfileHandheldModel();
 const wchar_t *GetProfileString(SceUInt32 hash);
 paf::intrusive_ptr<paf::graph::Surface> GetProfileTexture(SceUInt32 hash);
 paf::ui::Widget *OpenProfilePage(const paf::IDParam &pageId, SceInt32 priorityOffset);
 void CloseProfilePage(const paf::IDParam &pageId);
+
+/* Sysmodule & ProfileSys allocator/pool/queue helpers (0x81010f98..0x8101114c, 0x8106b300..0x8106b328) */
+SceInt32 SysmoduleLoadInternalWithArg(SceUInt32 id, SceSize args, void *argp,
+				      SceUInt32 flags, int *result);
+SceInt32 SysmoduleUnloadInternalWithArg(SceUInt32 id, SceSize args, void *argp,
+					SceUInt32 flags, int *result);
+void ProfileSysInit();
+void ProfileSysTerm();
+void *ProfileAlloc(SceSize size);
+void *ProfileRealloc(void *ptr, SceSize size);
+void ProfileFree(void *ptr);
+paf::graph::SurfacePool *ProfileGetSurfacePool();
+paf::job::JobQueue *ProfileGetJobQueue();
+SceInt32 ProfileLoadSysmodule(SceUInt32 id);
+SceInt32 ProfileUnloadSysmodule(SceUInt32 id);
+
+/* ProfileTargetStack singleton accessors */
+ProfileTargetStack *GetProfileTargetStack();
+
+/* Legacy M1 accessors (still called by npp2_data_webapi.cpp / contacts_pa / contacts_near) */
+ProfileData *GetActiveProfileData();
+const SceNpId *GetSelfNpId();
 void RequestFlowTransition(ProfileFlowState nextState, SceInt32 resultCode);
 void NotifyProfileExit(SceInt32 exitCode);
 
-/* Friends.db cache, history/session lists, app launch, WebAPI, FLBL & JGA (npp2_data_webapi.cpp) */
+/* ---------------- M2A Background, Modal/Error Dialogs & Activity Env (npp2_profile_ui.cpp) ---------------- */
+
+void ProfileBgCreate();
+void ProfileBgDestroy();
+void ProfileBgShow();
+void ProfileBgHide();
+void ProfileBgApply(uint32_t color, const paf::string &panelUrl);
+
+void ProfileModalInit();
+void ProfileModalTerm();
+SceInt32 ProfileModalShow(uint32_t kind, const paf::wstring &text,
+			  const ProfileTargetInfo *user, Callback1<int32_t> *callback);
+void ProfileModalClose(int32_t result);
+void ProfileModalCloseNoCallback();
+
+void ProfileErrorInit();
+void ProfileErrorTerm();
+SceInt32 ProfileErrorShow(SceInt32 errorCode, Callback0 *callback);
+void ProfileErrorCloseNoCallback();
+
+void ProfileActivityEnvInit();
+void ProfileActivityEnvTerm();
+void *ActivityAlloc(SceSize size);
+void ActivityFree(void *ptr);
+
+/* SceFriendLib time text helper (0x81058796) & ActivityNet privacy */
+void FriendLibSetTimeText(paf::ui::Widget *widget, const SceDateTime *dt);
+int CheckActivityNetPrivacy(const char *onlineId, int *outLevel);
+int SetActivityNetPrivacy(int level);
+
+/* ---------------- Friends.db, WebAPI, FLBL & JGA (npp2_data_webapi.cpp) ---------------- */
+
 int MountFriendsDbPath(paf::string &outDbPath);
 int GetFriendsDbMountPoint(paf::string &outMount);
 int UnmountFriendsDb();
@@ -383,11 +637,10 @@ int WebApiFetchSessionDetail(const char *sessionId, const char *npLang, int mode
 			     ProfileData *outProfile);
 int ResetWebApiContext();
 
-/* SceFriendLib JID, URI escape, and time text helpers (0x810568da..0x81056ad4, 0x81058796) */
+/* SceFriendLib JID & URI escape helpers (0x810568da..0x81056ad4) */
 SceInt32 FriendLibJidToNpId(SceNpId *outNpId, const paf::string &jidStr, bool includeResource);
 SceInt32 FriendLibNpIdToJid(paf::string &outJid, const SceNpId *npId, bool includeResource);
 SceInt32 FriendLibUriEscape(paf::string &outEscaped, const char *rawText);
-void FriendLibSetTimeText(paf::ui::Widget *widget, const SceDateTime *dt);
 
 int FetchPlayedGamesHistory(const SceNpId *npId, bool isSelf,
 			    paf::vector<PlayedGameEntry> *outGames);
@@ -396,7 +649,6 @@ int FetchSessionMemberProfiles(const ProfileData *profile,
 int ExecuteFriendOp(FriendOpKind opKind, const char *targetOnlineId, const char *requestMessage);
 int LaunchProfileApp(AppLaunchKind kind, const ProfileData *profile);
 
-/* SceNpFLBLWebApiWrapper & JGA request helpers (npp2_data_webapi.cpp) */
 int FlblWrapperInitialize(int webApiCtxId);
 int FlblWrapperTerminate();
 int FlblWrapperSendFriendOp(const char *targetOnlineId, int method, const char *requestMessage);
@@ -409,30 +661,8 @@ int JgaReqSendJoinRequest(const SceNpId *targetNpId, int *outReqId);
 int JgaReqPollTimeout();
 int JgaReqHandleIncomingPacket(const void *packet, SceSize size);
 
-/* Profile UI pages, CommonGuiDialog wrappers, ActivityNet (npp2_profile_ui.cpp) */
-void InitProfileUiState(paf::Plugin *plugin);
-void TermProfileUiState();
-void UpdateProfileBackground(SceUInt32 bgColor);
-int ShowProfileListDialog(paf::Plugin *plugin, CommonGuiDialogHandler *handler);
-int ShowProfileConfirmDialog(paf::Plugin *plugin, const paf::wstring &message,
-			     CommonGuiDialogHandler *handler, bool withWarningIcon);
-int ShowProfileErrorDialog(paf::Plugin *plugin, SceInt32 errorCode,
-			   CommonGuiDialogHandler *handler);
-int ShowProfileInfoDialog(paf::Plugin *plugin, const paf::wstring &message,
-			  CommonGuiDialogHandler *handler);
-void CloseActiveProfileDialog();
-int CheckActivityNetPrivacy(const char *onlineId, int *outLevel);
-int SetActivityNetPrivacy(int level);
-void BuildProfileMainPage(paf::Plugin *plugin, paf::ui::Widget *page, const ProfileData *profile);
-void BuildProfileHistoryPage(paf::Plugin *plugin, paf::ui::Widget *page,
-			     const paf::vector<PlayedGameEntry> &games, bool isSelf);
-void BuildProfileSessionPage(paf::Plugin *plugin, paf::ui::Widget *page,
-			     const ProfileData *profile,
-			     const paf::vector<SessionMemberEntry> &members);
-void BuildProfileActionMenu(paf::Plugin *plugin, paf::ui::Widget *anchor,
-			    const ProfileData *profile);
+/* ---------------- Contacts PA & Contacts Near sub-plugins ---------------- */
 
-/* Contacts PA sub-plugin & SceNpUtility init/term (npp2_contacts_pa.cpp) */
 SceInt32 NpUtilInitInternal(SceUInt32 mode, void *(*allocFn)(SceSize), void (*freeFn)(void *),
 			    SceSize poolSize, void *poolMem);
 SceInt32 NpUtilInit(void *(*allocFn)(SceSize), void (*freeFn)(void *));
@@ -446,7 +676,6 @@ void ContactsPaStart(paf::Plugin *plugin);
 void ContactsPaStop(paf::Plugin *plugin);
 void ContactsPaExit(paf::Plugin *plugin);
 
-/* Contacts Near sub-plugin & FriendsImageCacheManager (npp2_contacts_near.cpp) */
 void LoadContactsNearPlugin(const SceNpId *targetNpId, void (*onFinished)(SceInt32, void *),
 			    void *userArg);
 void AbortContactsNearPlugin();

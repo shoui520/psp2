@@ -649,6 +649,61 @@ void FriendLibClockUnregister(void *owner);
 void FriendLibPlayCommonSE(uint32_t index);
 void FriendLibNormalizeNewlines(paf::string &text);
 
+class FriendLibImageReceiver {
+public:
+	virtual ~FriendLibImageReceiver() {}
+	virtual void OnImageReady(const char *url, int32_t result,
+				  paf::intrusive_ptr<paf::graph::Surface> *surface) = 0;
+	virtual bool MatchesWidget(paf::ui::Widget *widget) const = 0;
+};
+
+#ifdef FRIEND_SELECT_EMBEDDED
+template <typename Obj, typename Arg = void *>
+class MemberImageReceiver : public FriendLibImageReceiver {
+public:
+	typedef void (Obj::*Method)(const char *, int32_t,
+				    paf::intrusive_ptr<paf::graph::Surface> *, Arg);
+
+	MemberImageReceiver(Obj *obj, Method method, Arg arg = (Arg)0)
+		: m_obj(obj), m_method(method), m_arg(arg)
+	{
+	}
+	virtual ~MemberImageReceiver() {}
+
+	virtual void OnImageReady(const char *url, int32_t result,
+				  paf::intrusive_ptr<paf::graph::Surface> *surface)
+	{
+		if (m_obj != NULL && m_method != NULL)
+			(m_obj->*m_method)(url, result, surface, m_arg);
+	}
+
+	virtual bool MatchesWidget(paf::ui::Widget *widget) const
+	{
+		(void)widget;
+		return false;
+	}
+
+	Obj *m_obj;
+	Method m_method;
+	Arg m_arg;
+};
+
+class FriendLibPowerTickGuard {
+public:
+	FriendLibPowerTickGuard();
+	virtual ~FriendLibPowerTickGuard();
+
+	void Start();
+
+	bool m_active;
+};
+
+void FriendLibRequestCallbackImage(const char *url, FriendLibImageReceiver *receiver,
+				   const int32_t maxDims[2]);
+void FriendLibClearImageCache(void);
+void FriendLibPopupDismiss(int32_t selectedIndex);
+#endif
+
 void FriendLibImageManagerInit(paf::graph::SurfacePool *surfacePool);
 void FriendLibImageManagerTerm(void);
 void FriendLibRequestWidgetImage(const char *url, paf::ui::Widget *widget);

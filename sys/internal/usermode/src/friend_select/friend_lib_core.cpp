@@ -25,6 +25,9 @@
 
 extern "C" {
 SceInt32 sceKernelGetProcessTime(SceKernelSysClock *pSysClock);
+#ifdef FRIEND_SELECT_EMBEDDED
+SceInt32 sceKernelPowerTick(SceInt32 type);
+#endif
 SceInt32 SceNpManager_B24FC028(int *state);
 SceInt32 SceNpManager_A775A452(void);
 SceInt32 SceNpManager_E45E4003(void *npIdOut);
@@ -58,6 +61,35 @@ int32_t FriendLibGetSelfNpIdTask::Run()
 		sce_paf_memcpy(m_outNpId, profileBuf, sizeof(SceNpId));
 	return ret;
 }
+
+#ifdef FRIEND_SELECT_EMBEDDED
+static void PowerTickCallback(void *userData)
+{
+	(void)userData;
+	sceKernelPowerTick(1);
+}
+
+FriendLibPowerTickGuard::FriendLibPowerTickGuard()
+	: m_active(false)
+{
+}
+
+FriendLibPowerTickGuard::~FriendLibPowerTickGuard()
+{
+	if (m_active) {
+		MainThreadCallList::Unregister(PowerTickCallback, this);
+		m_active = false;
+	}
+}
+
+void FriendLibPowerTickGuard::Start()
+{
+	if (!m_active) {
+		m_active = true;
+		MainThreadCallList::Register(PowerTickCallback, this);
+	}
+}
+#endif
 
 /* Clock-jump watcher */
 static list<FriendLibClockListener *> s_clockListeners;
@@ -333,14 +365,6 @@ JobQueue *FriendLibGetJobQueue(void)
 }
 
 /* SceFriendLibImageManager */
-class FriendLibImageReceiver {
-public:
-	virtual ~FriendLibImageReceiver() {}
-	virtual void OnImageReady(const char *url, int32_t result,
-				  intrusive_ptr<Surface> *surface) = 0;
-	virtual bool MatchesWidget(Widget *widget) const = 0;
-};
-
 class ImageWidgetReceiver : public FriendLibImageReceiver {
 public:
 	explicit ImageWidgetReceiver(Widget *widget) : m_widget(widget) {}
@@ -395,6 +419,9 @@ public:
 	void Request(const char *url, FriendLibImageReceiver *receiver, const int32_t maxDims[2]);
 	void CancelAll(Callback0 *onDone);
 	void CancelForWidget(const char *url, Widget *widget);
+#ifdef FRIEND_SELECT_EMBEDDED
+	void ClearAll(void);
+#endif
 	intrusive_ptr<Surface> AllocateSurface(SurfacePool *pool, Image *img, int32_t numPages,
 					       void *arg);
 	void OnImageLoaded(FriendLibImageJob *job, int32_t result, ImageCacheEntry *entry);
@@ -563,6 +590,31 @@ void FriendLibImageManager::CancelForWidget(const char *url, Widget *widget)
 	m_mutex.Unlock();
 }
 
+#ifdef FRIEND_SELECT_EMBEDDED
+void FriendLibImageManager::ClearAll(void)
+{
+	m_mutex.Lock();
+	while (m_cached.size() != 0) {
+		ImageCacheEntry *e = m_cached.front();
+		m_cached.pop_front();
+		delete e;
+	}
+	if (m_pending.size() != 0) {
+		for (list<ImageCacheEntry *>::iterator it = m_pending.begin();
+		     it != m_pending.end(); ++it) {
+			ImageCacheEntry *e = *it;
+			while (e->receivers.size() != 0) {
+				FriendLibImageReceiver *r = e->receivers.front();
+				e->receivers.erase(e->receivers.begin());
+				delete r;
+			}
+		}
+		m_loader->CancelAllJobs();
+	}
+	m_mutex.Unlock();
+}
+#endif
+
 intrusive_ptr<Surface> FriendLibImageManager::AllocateSurface(SurfacePool *pool, Image *img,
 							      int32_t numPages, void *arg)
 {
@@ -628,6 +680,21 @@ void FriendLibImageManagerTerm(void)
 		s_imageManager = NULL;
 	}
 }
+
+#ifdef FRIEND_SELECT_EMBEDDED
+void FriendLibRequestCallbackImage(const char *url, FriendLibImageReceiver *receiver,
+				   const int32_t maxDims[2])
+{
+	if (s_imageManager != NULL)
+		s_imageManager->Request(url, receiver, maxDims);
+}
+
+void FriendLibClearImageCache(void)
+{
+	if (s_imageManager != NULL)
+		s_imageManager->ClearAll();
+}
+#endif
 
 void FriendLibRequestWidgetImage(const char *url, Widget *widget)
 {

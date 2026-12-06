@@ -698,6 +698,74 @@ int sceNpBasicInit(void)
 	return result;
 }
 
+#ifdef PSP2_STRIP_UNUSED
+static void npBasicSenderClear(NpBasicSender *sender) __attribute__((noinline));
+static void npBasicSenderClear(NpBasicSender *sender)
+{
+	sender->interval = 0;
+	sender->tokens = 0;
+}
+
+static int npBasicStateClear(NpBasicState *state) __attribute__((noinline));
+static int npBasicStateClear(NpBasicState *state)
+{
+	npBasicSenderClear(&state->sender);
+	sceClibMemset(state->joinGameEntries, 0, sizeof(state->joinGameEntries));
+	sceClibMemset(&state->mutex, 0, sizeof(state->mutex));
+	sceClibMemset(&state->callbackTable, 0, sizeof(state->callbackTable));
+	sceClibMemset(&state->commId, 0, sizeof(state->commId));
+	state->initialized = 0;
+	state->joinGameAckHandler = NULL;
+	state->joinGameAckArg = NULL;
+	state->ipcBuffer = 0;
+	state->client = 0;
+	state->memBlock = 0;
+	state->mspace = 0;
+	state->joinGameAckMode = 0;
+	return 0;
+}
+
+int sceNpBasicTerm(void)
+{
+	int result;
+
+	if (g_state.initialized == 0)
+		return NP_BASIC_ERROR_NOT_INITIALIZED;
+	g_state.handlerRegistered = 0;
+	npBasicUnregisterHandler(SceIpmi_9EE9496B(g_state.client));
+	sceClibMemset(&g_state.callbackTable, 0, sizeof(g_state.callbackTable));
+	result = npBasicStateDeleteMutex(&g_state);
+	if (result >= 0) {
+		if (SceIpmi_9EE9496B(g_state.client) != NULL) {
+			result = SceIpmi_B943F5D9((IpmiWrapper::Client *)g_state.client);
+			if (result >= 0) {
+				result = SceIpmi_D73C03D2((IpmiWrapper::Client *)g_state.client);
+				if (result >= 0) {
+					g_state.client = 0;
+					sceClibMspaceFree((void *)g_state.mspace,
+							  (void *)g_state.ipcBuffer);
+					result = 0;
+				}
+				if (result >= 0) {
+					sceClibMspaceDestroy((void *)g_state.mspace);
+					g_state.mspace = 0;
+					sceKernelFreeMemBlock(g_state.memBlock);
+					g_state.memBlock = 0;
+					sceClibMemset(&g_state.callbackTable, 0,
+						      sizeof(g_state.callbackTable));
+					sceNpBasicUnregisterJoinGameAckHandler();
+					g_state.initialized = 0;
+					npBasicStateClear(&g_state);
+					return 0;
+				}
+			}
+		} else {
+			return NP_BASIC_ERROR_UNKNOWN;
+		}
+	}
+	return result;
+}
+#else
 int sceNpBasicTerm(void)
 {
 	int result;
@@ -742,6 +810,7 @@ int sceNpBasicTerm(void)
 	}
 	return result;
 }
+#endif
 
 int sceNpBasicRegisterHandler(const NpBasicEventHandlers *handlers, const SceNpCommunicationId *commId, void *arg)
 {

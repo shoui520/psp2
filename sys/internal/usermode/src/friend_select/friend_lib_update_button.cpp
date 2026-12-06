@@ -409,6 +409,28 @@ int32_t FriendLibPopupOpen(const PopupListOpenArg &arg)
 	return 0;
 }
 
+#ifdef FRIEND_SELECT_EMBEDDED
+void FriendLibPopupDismiss(int32_t selectedIndex)
+{
+	if (s_popupSession != NULL) {
+		if (s_popupSession->m_depth >= 0)
+			PopupListViewPopTo(0);
+		if (s_popupSession != NULL) {
+			delete s_popupSession;
+			s_popupSession = NULL;
+		}
+		Callback1<int32_t> *cb = s_popupCallback;
+
+		s_popupCallback = NULL;
+		if (cb != NULL) {
+			if (selectedIndex >= 0)
+				cb->Invoke(selectedIndex);
+			delete cb;
+		}
+	}
+}
+#endif
+
 void FriendLibSetNumberText(Widget *widget, int32_t value, int32_t maxDigits)
 {
 	if (widget == NULL)

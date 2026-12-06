@@ -81,6 +81,7 @@ target_include_directories(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 target_compile_definitions(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 	PSP2_STRIP_UNUSED
 	FRIEND_SELECT_EMBEDDED
+	FRIEND_SELECT_INLINE_PAGE_CACHE
 )
 target_link_options(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 	-Wl,--gc-sections

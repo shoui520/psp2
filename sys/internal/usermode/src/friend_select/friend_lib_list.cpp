@@ -251,6 +251,9 @@ void FriendUserProfile::SetOnlineStatusFromString(const string &statusStr)
 }
 
 /* FriendListPageCache */
+#ifdef FRIEND_SELECT_INLINE_PAGE_CACHE
+__attribute__((always_inline))
+#endif
 FriendListPageCache::FriendListPageCache()
 	: m_defaultRelation(FRIEND_RELATION_FRIEND), m_startOffset(-1), m_profiles(),
 	  m_totalResults(-1)

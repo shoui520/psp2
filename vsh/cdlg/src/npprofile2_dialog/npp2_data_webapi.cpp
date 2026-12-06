@@ -59,13 +59,11 @@ static bool s_friendsDbMounted = false;
 static char s_friendsDbMountPoint[16];
 
 /* WebAPI & NpCommonPs4 state (0x8101109a..0x81011990) */
-static paf::memory::HeapAllocator *s_profileHeap = NULL;
 static bool s_webApiModuleLoaded = false;
 static bool s_webApiAuthRetried = false;
 static void *s_webApiPoolA = NULL;
 static void *s_webApiReadBuf = NULL;
 static int s_webApiCtxId = -1;
-static paf::job::JobQueue *s_profileJobQueue = NULL;
 
 /* SceNpFLBLWebApiWrapper state (0x810213dc..0x81021c9a) */
 static bool s_flblInitialized = false;
@@ -119,24 +117,6 @@ static const char *const kInternalAppInfoKeys[] = {
 	"#_up_status",
 	"#appconf"
 };
-
-/* 0x8101109a / 0x810110c8: ProfileWebApi heap context wrappers */
-static __attribute__((noinline)) void *ProfileAlloc(SceSize size)
-{
-	if (s_profileHeap != NULL)
-		return s_profileHeap->sce_paf_malloc(size);
-	return sce_paf_malloc(size);
-}
-
-static __attribute__((noinline)) void ProfileFree(void *ptr)
-{
-	if (ptr == NULL)
-		return;
-	if (s_profileHeap != NULL)
-		s_profileHeap->sce_paf_free(ptr);
-	else
-		sce_paf_free(ptr);
-}
 
 /* 0x810112bc: Resolve current NP language code from paf::Framework */
 static __attribute__((noinline)) const char *GetNpLanguageString()
@@ -769,7 +749,7 @@ static paf::intrusive_ptr<paf::graph::Surface> ProfileWebApiAllocSurface(
 class ProfileWebApiJob : public FriendLibQueuedTask {
 public:
 	explicit ProfileWebApiJob(Callback1<int32_t> *callback)
-		: FriendLibQueuedTask(s_profileJobQueue, callback, "SceFriendProfileWebApi"),
+		: FriendLibQueuedTask(ProfileGetJobQueue(), callback, "SceFriendProfileWebApi"),
 		  m_requestId(-1)
 	{
 	}
@@ -1302,12 +1282,7 @@ static void SessionInvFree(void *ptr, void *arg)
 static void *SessionInvRealloc(void *ptr, SceSize size, void *arg)
 {
 	(void)arg;
-	void *next = ProfileAlloc(size);
-	if (next != NULL && ptr != NULL)
-		sce_paf_memcpy(next, ptr, size);
-	if (ptr != NULL)
-		ProfileFree(ptr);
-	return next;
+	return ProfileRealloc(ptr, size);
 }
 
 /* 0x81010cc4 / 0x81010d54 / 0x81010d96: Check session lock flag & fetch invitation games */
@@ -1474,22 +1449,6 @@ static void FormatJsonScalar(int kind, SceInt64 sVal, SceUInt64 uVal, double dVa
 	}
 }
 
-/* Lightweight job wrappers matching Sony's named job items */
-class ContactsCacheCompatJob : public paf::job::JobItem {
-public:
-	ContactsCacheCompatJob()
-		: paf::job::JobItem("SceFriendProfileContactsCacheCompat", NULL)
-	{
-	}
-	virtual ~ContactsCacheCompatJob() {}
-	virtual SceInt32 Run()
-	{
-		paf::string dbPath;
-		return MountFriendsDbPath(dbPath);
-	}
-	virtual void Finish(SceInt32 err) { (void)err; }
-};
-
 class ProfileAppLaunchJob : public paf::job::JobItem {
 public:
 	ProfileAppLaunchJob(const paf::string &uri, int flags)
@@ -1650,75 +1609,29 @@ int ResetWebApiContext()
 
 int WebApiSystemInit()
 {
-	if (s_webApiCtxId >= 0)
-		return SCE_OK;
-
-	SceNpId selfPlatId;
-	sceClibMemset(&selfPlatId, 0, sizeof(selfPlatId));
-	sceNpSetPlatformType(&selfPlatId, 2);
-	if (sceSysmoduleLoadModuleInternal(kWebApiSysmoduleId) < 0)
-		return -1;
-	s_webApiModuleLoaded = true;
-	s_webApiAuthRetried = false;
-
-	s_webApiPoolA = ProfileAlloc(kWebApiPoolSize);
-	if (s_webApiPoolA == NULL) {
-		WebApiSystemTerm();
-		return kErrLibNoMem;
+	if (sceSysmoduleLoadModuleInternal(kWebApiSysmoduleId) >= 0) {
+		s_webApiModuleLoaded = true;
+		s_webApiPoolA = ProfileAlloc(kWebApiPoolSize);
+		if (s_webApiPoolA != NULL) {
+			int ctx = SceNpWebApi_A11FBA1A(kWebApiPoolSize, s_webApiPoolA,
+						       "SceFriendProfile");
+			if (ctx >= 0) {
+				s_webApiCtxId = ctx;
+				if (SceNpWebApi_C42F1E67(ctx) >= 0) {
+					SceNpCommonPs4_32D6023F();
+					s_webApiReadBuf = ProfileAlloc(kWebApiReadBufSize);
+					if (s_webApiReadBuf != NULL)
+						return SCE_OK;
+				}
+			}
+		}
 	}
-
-	int ctx = SceNpWebApi_A11FBA1A(kWebApiPoolSize, s_webApiPoolA, "SceFriendProfile");
-	if (ctx < 0) {
-		WebApiSystemTerm();
-		return ctx;
-	}
-	s_webApiCtxId = ctx;
-
-	int regRet = SceNpWebApi_C42F1E67(s_webApiCtxId);
-	if (regRet < 0) {
-		WebApiSystemTerm();
-		return regRet;
-	}
-
-	SceNpCommonPs4_32D6023F();
-	s_webApiReadBuf = ProfileAlloc(kWebApiReadBufSize);
-	if (s_webApiReadBuf == NULL) {
-		WebApiSystemTerm();
-		return kErrLibNoMem;
-	}
-
-	paf::job::JobQueue::Option qOpt;
-	qOpt.stackSize = 0x10000u;
-	s_profileJobQueue = new paf::job::JobQueue("SceFriendProfileJobQueue", &qOpt);
-
-	sceNpBasicInit();
-	JgaReqInitialize(OnDefaultJgaResult, NULL);
-	s_friendListCache.ClearAll();
-	if (s_profileJobQueue != NULL) {
-		paf::common::SharedPtr<paf::job::JobItem> cacheJob(new ContactsCacheCompatJob());
-		s_profileJobQueue->Enqueue(cacheJob);
-	}
-	paf::string dbPath;
-	if (MountFriendsDbPath(dbPath) >= 0) {
-		paf::string mountPoint;
-		if (GetFriendsDbMountPoint(mountPoint) >= 0)
-			GetFriendsImageCache()->Initialize(FriendLibGetSurfacePool(),
-							   mountPoint.c_str());
-	}
-	FlblWrapperInitialize(s_webApiCtxId);
-	return SCE_OK;
+	WebApiSystemTerm();
+	return -1;
 }
 
 void WebApiSystemTerm()
 {
-	FlblWrapperTerminate();
-	JgaReqTerminate();
-	GetFriendsImageCache()->Terminate();
-	sceNpBasicTerm();
-	if (s_profileJobQueue != NULL) {
-		delete s_profileJobQueue;
-		s_profileJobQueue = NULL;
-	}
 	if (s_webApiReadBuf != NULL) {
 		ProfileFree(s_webApiReadBuf);
 		s_webApiReadBuf = NULL;
@@ -1999,11 +1912,20 @@ int LaunchProfileApp(AppLaunchKind kind, const ProfileData *profile)
 		return kErrLibInvalid;
 	}
 
-	if (s_profileJobQueue != NULL) {
+	paf::job::JobQueue *jobQueue = ProfileGetJobQueue();
+	if (jobQueue != NULL) {
 		paf::common::SharedPtr<paf::job::JobItem> job(
 			new ProfileAppLaunchJob(uri, kLaunchFlagsNormal));
-		s_profileJobQueue->Enqueue(job);
+		jobQueue->Enqueue(job);
 		return SCE_OK;
+	}
+	if (kind == kAppLaunchJoinablePresence) {
+		SceNpId selfPlatId;
+		sceClibMemset(&selfPlatId, 0, sizeof(selfPlatId));
+		sceNpSetPlatformType(&selfPlatId, 2);
+		JgaReqInitialize(OnDefaultJgaResult, NULL);
+		JgaReqPollTimeout();
+		JgaReqTerminate();
 	}
 	return sceAppMgrLaunchAppByUri(kLaunchFlagsNormal, uri.c_str());
 }
