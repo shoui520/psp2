@@ -426,7 +426,7 @@ private:
 };
 
 /* ---- SwContent (implements SwMwContent 14-slot interface) ---- */
-class SwContent : public SwMwContent, public SwAkeSessionTable {
+class SwContent : public SwMwContentBase, public SwAkeSessionTable {
 public:
 	SwContent();
 	virtual ~SwContent();
@@ -467,7 +467,7 @@ private:
 	void eraseThread(SwSinkAuthThread *thread);
 
 	SwSinkObserver *m_observer;
-	SwPtrList<SwSinkAuthThread> m_threads;
+	SwListBase m_threads;
 	SwMutex m_threadsMutex;
 };
 

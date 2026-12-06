@@ -132,20 +132,25 @@ struct SwMwContentManager {
 				      struct SwMwSinkWork *work, int sendBase) = 0;	/* 0x10 */
 };
 
-/* the content object (14 dispatch slots, in table order) */
-struct SwMwContent {
-	virtual ~SwMwContent() {}				/* 0x00/0x04 */
+/* first six content methods; SwMwContent adds the move extension */
+struct SwMwContentBase {
+	virtual ~SwMwContentBase() {}				/* 0x00/0x04 */
 	virtual int begin(void *uri, int value, int mode) = 0;	/* 0x08 */
 	virtual int start(int *uriSet, struct SwMwUri *uri, int mode) = 0;	/* 0x0c */
 	virtual int close(struct SwMwUri *uri) = 0;		/* 0x10 */
 	virtual int list(void *out) = 0;			/* 0x14 */
 	virtual int setUri(int *uriSet, struct SwMwUri *uri, int mode) = 0;	/* 0x18 */
 	virtual int operation(struct SwMwUri *uri, int *result) = 0;	/* 0x1c */
+};
+
+/* the content object: the six normal methods plus the move extension */
+struct SwMwContent : public SwMwContentBase {
+	virtual ~SwMwContent() {}				/* 0x00/0x04 */
 	virtual int request(struct SwMwUri *uri, unsigned char label,
 			    struct SwMwMoveMessage *message, int value) = 0;	/* 0x20 */
 	virtual int finalize(struct SwMwUri *uri, struct SwMwMoveMessage *message) = 0;	/* 0x24 */
 	virtual int complete(struct SwMwUri *uri, unsigned char state) = 0;		/* 0x28 */
-	virtual int abort(struct SwMwUri *uri, unsigned char state) = 0;		/* 0x2c */
+	virtual int abort(struct SwMwUri *uri, unsigned char state) = 0;	/* 0x2c */
 	virtual int getState() = 0;					/* 0x30 */
 	virtual int getStateResult(struct SwMwUri *uri, int mode) = 0;	/* 0x34 */
 };

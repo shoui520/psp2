@@ -101,7 +101,7 @@ int SwContentSupport::createContent(void **content, void *observer)
 		return err;
 	}
 	m_content->setObserver(static_cast<SwSinkObserver *>(observer));
-	*content = static_cast<struct SwMwContent *>(m_content);
+	*content = reinterpret_cast<struct SwMwContent *>(m_content);
 	return 0;
 }
 
@@ -183,7 +183,7 @@ bool SwContentSupport::isSessionInUse(uint32_t sessionId)
 /* ---- SwContent ---- */
 
 SwContent::SwContent()
-	: m_observer(NULL), m_threads(), m_threadsMutex()
+	: m_threads(), m_threadsMutex()
 {
 }
 
@@ -194,7 +194,7 @@ SwContent::~SwContent()
 		bool allStopped = true;
 		SwListIterator it = m_threads.begin();
 		while (it != m_threads.end()) {
-			SwSinkAuthThread *th = SwPtrList<SwSinkAuthThread>::deref(it);
+			SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
 			SwListIterator cur = it;
 			++it;
 			if (th == NULL) {
@@ -218,7 +218,7 @@ void SwContent::reapStoppedThreads()
 {
 	SwListIterator it = m_threads.begin();
 	while (it != m_threads.end()) {
-		SwSinkAuthThread *th = SwPtrList<SwSinkAuthThread>::deref(it);
+		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
 		SwListIterator cur = it;
 		++it;
 		if (th == NULL) {
@@ -234,7 +234,7 @@ void SwContent::eraseThread(SwSinkAuthThread *thread)
 {
 	SwListIterator it = m_threads.begin();
 	while (it != m_threads.end()) {
-		SwSinkAuthThread *th = SwPtrList<SwSinkAuthThread>::deref(it);
+		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
 		SwListIterator cur = it;
 		++it;
 		if (th == thread) {
@@ -254,7 +254,7 @@ int SwContent::findActiveMoveSession(SwSinkAkeSession **outSession,
 	guard.lock(m_threadsMutex);
 	reapStoppedThreads();
 	for (SwListIterator it = m_threads.begin(); it != m_threads.end(); ++it) {
-		SwSinkAuthThread *th = SwPtrList<SwSinkAuthThread>::deref(it);
+		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
 		if (th == NULL || !th->isRunning())
 			continue;
 		if (th->peerAddress().host().compare(addr.host()) == 0 &&
@@ -349,7 +349,7 @@ int SwContent::start(int *uriSet, struct SwMwUri *uri, int mode)
 	guard.lock(m_threadsMutex);
 	reapStoppedThreads();
 	for (SwListIterator it = m_threads.begin(); it != m_threads.end(); ++it) {
-		SwSinkAuthThread *th = SwPtrList<SwSinkAuthThread>::deref(it);
+		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
 		if (th != NULL && th->isRunning() && !th->isMoveAuth() &&
 		    th->peerAddress().host().compare(addr->host()) == 0 &&
 		    th->peerAddress().port() == addr->port()) {
@@ -365,7 +365,7 @@ int SwContent::start(int *uriSet, struct SwMwUri *uri, int mode)
 	if (err == 0) {
 		err = th->start();
 		if (err == 0) {
-			m_threads.pushBackPtr(th);
+			m_threads.pushBack(reinterpret_cast<uintptr_t>(th));
 			if (uriSet != NULL)
 				*uriSet = (int)sid;
 		}
@@ -389,7 +389,7 @@ int SwContent::close(struct SwMwUri *uri)
 	bool canceledAny = false;
 	SwListIterator it = m_threads.begin();
 	while (it != m_threads.end()) {
-		SwSinkAuthThread *th = SwPtrList<SwSinkAuthThread>::deref(it);
+		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
 		SwListIterator cur = it;
 		++it;
 		if (th != NULL &&
@@ -431,7 +431,7 @@ int SwContent::setUri(int *uriSet, struct SwMwUri *uri, int mode)
 	if (err == 0) {
 		err = th->start();
 		if (err == 0) {
-			m_threads.pushBackPtr(th);
+			m_threads.pushBack(reinterpret_cast<uintptr_t>(th));
 			if (uriSet != NULL)
 				*uriSet = (int)sid;
 		}
@@ -456,7 +456,7 @@ int SwContent::operation(struct SwMwUri *uri, int *result)
 	bool canceledAny = false;
 	SwListIterator it = m_threads.begin();
 	while (it != m_threads.end()) {
-		SwSinkAuthThread *th = SwPtrList<SwSinkAuthThread>::deref(it);
+		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
 		SwListIterator cur = it;
 		++it;
 		if (th != NULL && th->isMoveAuth() &&
@@ -507,7 +507,7 @@ int SwContent::finalize(struct SwMwUri *uri, struct SwMwMoveMessage *message)
 	if (err == 0) {
 		err = th->start();
 		if (err == 0)
-			m_threads.pushBackPtr(th);
+			m_threads.pushBack(reinterpret_cast<uintptr_t>(th));
 	}
 	if (err != 0)
 		delete th;
@@ -536,7 +536,7 @@ int SwContent::complete(struct SwMwUri *uri, unsigned char state)
 	if (err == 0) {
 		err = th->start();
 		if (err == 0)
-			m_threads.pushBackPtr(th);
+			m_threads.pushBack(reinterpret_cast<uintptr_t>(th));
 	}
 	if (err != 0)
 		delete th;
@@ -556,7 +556,7 @@ int SwContent::abort(struct SwMwUri *uri, unsigned char state)
 	guard.lock(m_threadsMutex);
 	SwListIterator it = m_threads.begin();
 	while (it != m_threads.end()) {
-		SwSinkAuthThread *th = SwPtrList<SwSinkAuthThread>::deref(it);
+		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
 		SwListIterator cur = it;
 		++it;
 		if (th == NULL) {
@@ -611,7 +611,7 @@ int SwContent::getStateResult(struct SwMwUri *uri, int mode)
 			if (err == 0) {
 				SwScopedLock guard;
 				guard.lock(m_threadsMutex);
-				m_threads.pushBackPtr(th);
+				m_threads.pushBack(reinterpret_cast<uintptr_t>(th));
 				sess = th->session();
 			}
 		}
