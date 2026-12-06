@@ -3,3 +3,4 @@
 psp2_module(${PSP2_TARGET} KIND kernel COMPILER gcc48 SOURCES
 	usbstorvstor.c
 )
+target_compile_options(${PSP2_TARGET} PRIVATE -fsigned-char)

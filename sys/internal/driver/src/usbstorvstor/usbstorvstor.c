@@ -900,19 +900,19 @@ static int __attribute__((noinline)) stopStorage(void)
 int module_start(SceSize size, void *args)
 {
 	const char *p = args;
+	int remaining = (int)size;
 
 	memset(&s, 0, offsetof(__typeof__(s), driver));
 	memset(s.path, 0, 256);
 	s.dataBlock = -1;
 	s.manager = -1;
-	while (p && (int)size > 0) {
-		if (*p == '-' && strncmp(p, "-nomgr", 7) == 0) {
-			s.manager = 0;
-			p += 8;
-			size -= 8;
-		} else {
-			p++;
-			size--;
+	if (p != NULL) {
+		for (; remaining > 0; remaining--, p++) {
+			if (*p == '-' && strncmp(p, "-nomgr", 7) == 0) {
+				s.manager = 0;
+				p += 7;
+				remaining -= 7;
+			}
 		}
 	}
 	s.driver.command = command;
