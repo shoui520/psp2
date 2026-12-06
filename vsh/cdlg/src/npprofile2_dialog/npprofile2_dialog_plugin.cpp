@@ -381,17 +381,6 @@ static void RunLoadProfileTask()
 		return;
 	}
 
-	int friendCount = 0;
-	if (WebApiFetchFriendCount(s_activeProfile.onlineId, &friendCount) >= 0)
-		s_activeProfile.friendCount = friendCount;
-
-	if (s_activeProfile.hasRequestMessage && s_hasSelfNpId) {
-		WebApiFetchRequestMessage(s_selfNpId.handle.data,
-					  s_activeProfile.onlineId,
-					  &s_activeProfile.requestMessage);
-	}
-
-	WebApiFetchUserSessions(s_activeProfile.onlineId, &s_activeProfile);
 	if (!s_activeProfile.sessionId.empty()) {
 		char npLang[16];
 		sce_paf_memset(npLang, 0, sizeof(npLang));
@@ -400,6 +389,8 @@ static void RunLoadProfileTask()
 		SceNpCommon_E426FEE8(&commId, npLang, sizeof(npLang));
 		WebApiFetchSessionDetail(s_activeProfile.sessionId.c_str(),
 					 npLang, 0, &s_activeProfile);
+		WebApiFetchSessionDetail(s_activeProfile.sessionId.c_str(),
+					 npLang, 3, &s_activeProfile);
 	}
 
 	int privacyLevel = 0;

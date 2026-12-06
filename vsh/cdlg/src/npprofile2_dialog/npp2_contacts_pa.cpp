@@ -25,6 +25,10 @@
 #include "npp2_common.h"
 #include "filelist_internal.h"
 #include "activity_drawobj.h"
+#include "appinfo_sclient_g.h"
+
+/* Sony's header inlined ~Lv2CommentVisualizerFactory() into derived dtors (0x81061dac) */
+inline filelist::Lv2CommentVisualizerFactory::~Lv2CommentVisualizerFactory() {}
 
 namespace npp2 {
 
@@ -70,6 +74,7 @@ static bool s_paExecAuto = false;
 static paf::string s_paListName;
 static ActivityDbSyncHandle *s_paSyncHandle = NULL;
 static paf::common::JobSlots s_paJobSlots;
+static AppInfoSClientImplG *s_paAppInfoClient = NULL;
 
 static void OnPaNotAvailableDialogClosed(SceInt32 value, SceInt32 button, void *arg)
 {
@@ -127,23 +132,61 @@ public:
 
 	virtual SceInt32 Run()
 	{
-		m_mutex.Lock();
-		if (m_canceled) {
-			m_mutex.Unlock();
+		char ticketOnlineId[36];
+		sce_paf_memset(ticketOnlineId, 0, sizeof(ticketOnlineId));
+		int ticketCtx = SceNpManager_8D7981D4();
+		if (ticketCtx >= 0) {
+			SceNpManager_82DA7CFD(ticketCtx, ticketOnlineId);
+			SceNpManager_80036A44(ticketCtx);
+		}
+		if (sce_paf_strncmp(ticketOnlineId, m_npId.handle.data, 0x10u) != 0) {
+			m_valid = false;
 			return -1;
 		}
-		int level = 100;
-		m_result = CheckActivityNetPrivacy(m_npId.handle.data, &level);
-		if (m_result >= 0)
-			m_privacyLevel = level;
-		s_paPrivacyLevel = m_privacyLevel;
-		m_mutex.Unlock();
-		return m_result;
-	}
 
-	virtual void Finish(SceInt32 err)
-	{
-		(void)err;
+		struct PrivacyResult {
+			SceInt32 level;
+			SceInt32 reserved;
+		};
+		PrivacyResult *outVal = new PrivacyResult();
+		if (outVal != NULL) {
+			outVal->level = 0;
+			outVal->reserved = 0;
+		}
+
+		int netHandle = 0;
+		bool connected = false;
+		m_mutex.Lock();
+		SceInt32 ret = 0;
+		if (!IsCanceled()) {
+			ret = SceNpActivityNet_F8049E41(&netHandle);
+			if (ret >= 0 && !IsCanceled()) {
+				ret = SceNpActivityNet_BE4CC2D1(netHandle, 1);
+				if (ret >= 0)
+					connected = true;
+			}
+		}
+		m_mutex.Unlock();
+
+		if (ret == 0 && outVal != NULL) {
+			ret = SceNpActivityNet_48B5F8B3(netHandle, &m_npId, &outVal->level);
+			if (ret == 0) {
+				m_privacyLevel = outVal->level;
+				s_paPrivacyLevel = m_privacyLevel;
+			}
+		}
+
+		if (outVal != NULL)
+			delete outVal;
+
+		m_mutex.Lock();
+		if (connected)
+			SceNpActivityNet_F3586055(netHandle);
+		if (netHandle != 0)
+			SceNpActivityNet_72346DA7(netHandle);
+		m_mutex.Unlock();
+		m_result = ret;
+		return ret;
 	}
 
 private:
@@ -175,11 +218,6 @@ public:
 		return m_result;
 	}
 
-	virtual void Finish(SceInt32 err)
-	{
-		(void)err;
-	}
-
 private:
 	SceInt32 m_result;
 	SceNpId m_selfId;
@@ -206,6 +244,147 @@ static void StartPaActivitySync(const SceNpId *npId)
 	s_paSyncHandle->SyncActivity(&param);
 }
 
+/* 0x8108be98: contacts_pa_plugin Lv2 comment visualizer subclass (120 bytes) */
+class ContactsPaLv2CommentVisualizer : public filelist::Lv2CommentActivityVisualizer {
+public:
+	ContactsPaLv2CommentVisualizer(
+		paf::ui::Widget *parent, paf::Plugin *plugin,
+		paf::cache::CacheManager *cacheManager,
+		const paf::common::SharedPtr<filelist::Live2Iterator> &iterator,
+		SceInt64 cellId,
+		const paf::intrusive_ptr<filelist::Live2Record> &parentRecord,
+		paf::Plugin *paPlugin,
+		paf::cache::CacheManager *paCacheManager,
+		void *paContext)
+		: filelist::Lv2CommentActivityVisualizer(
+			  parent, plugin, cacheManager, iterator, cellId, parentRecord),
+		  m_paPlugin(paPlugin),
+		  m_paCacheManager(paCacheManager),
+		  m_paContext(paContext)
+	{
+	}
+
+	virtual ~ContactsPaLv2CommentVisualizer()
+	{
+	}
+
+	paf::Plugin *m_paPlugin;
+	paf::cache::CacheManager *m_paCacheManager;
+	void *m_paContext;
+};
+
+/* 0x8108be80: Factory for ContactsPaLv2CommentVisualizer (CreateVisualizer = 0x81031310) */
+class ContactsPaLv2CommentVisualizerFactory : public filelist::Lv2CommentVisualizerFactory {
+public:
+	ContactsPaLv2CommentVisualizerFactory(
+		paf::Plugin *plugin, paf::cache::CacheManager *cacheManager,
+		const paf::intrusive_ptr<filelist::Live2Record> &parentRecord,
+		void *paContext)
+		: filelist::Lv2CommentVisualizerFactory(plugin, cacheManager, parentRecord),
+		  m_paContext(paContext)
+	{
+	}
+
+	virtual ~ContactsPaLv2CommentVisualizerFactory()
+	{
+	}
+
+	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
+		paf::ui::Widget *parent,
+		const paf::common::SharedPtr<filelist::Live2Iterator> &iterator,
+		int index, SceInt64 cellId)
+	{
+		(void)index;
+		return paf::intrusive_ptr<paf::ui::filelist::Visualizer>(
+			new ContactsPaLv2CommentVisualizer(
+				parent, m_plugin, m_cacheManager, iterator, cellId,
+				m_parentRecord, m_plugin, m_cacheManager, m_paContext));
+	}
+
+	void *m_paContext;
+};
+
+/* 0x8108be0c: contacts_pa_plugin ActivityStatusDialog subclass (dtor = 0x81030d08) */
+class ContactsPaStatusDialog : public filelist::ActivityStatusDialog {
+public:
+	ContactsPaStatusDialog(
+		paf::ui::Widget *parent, paf::Plugin *plugin,
+		paf::cache::CacheManager *cacheManager,
+		const paf::intrusive_ptr<filelist::Live2Record> &record,
+		int displayMode,
+		const paf::common::SharedPtr<filelist::Live2AccessorProxy> &accessorProxy,
+		const paf::common::SharedPtr<filelist::Live2VisualizerFactory> &commentFactory)
+		: filelist::ActivityStatusDialog(
+			  parent, plugin, cacheManager, record, displayMode,
+			  accessorProxy, commentFactory),
+		  m_ownerRef()
+	{
+	}
+
+	virtual ~ContactsPaStatusDialog()
+	{
+	}
+
+	paf::intrusive_ptr<paf::common::RefObj> m_ownerRef;
+};
+
+/* 0x8108bd84: contacts_pa_plugin Lv1 status card visualizer subclass (136 bytes, ctor = 0x8102ffc0, dtor = 0x810300b0) */
+class ContactsPaLv1StatusVisualizer : public filelist::Lv1StatusActivityVisualizer {
+public:
+	ContactsPaLv1StatusVisualizer(
+		paf::ui::Widget *parent, paf::Plugin *plugin,
+		paf::cache::CacheManager *cacheManager,
+		const paf::common::SharedPtr<filelist::Live2Iterator> &iterator,
+		SceInt64 cellId)
+		: filelist::Lv1StatusActivityVisualizer(
+			  parent, plugin, cacheManager, iterator, cellId),
+		  m_isMyActivity(false),
+		  m_paContext(NULL),
+		  m_statusFlags(0),
+		  m_detailOpen(false)
+	{
+	}
+
+	virtual ~ContactsPaLv1StatusVisualizer()
+	{
+	}
+
+	bool m_isMyActivity;
+	void *m_paContext;
+	int m_statusFlags;
+	bool m_detailOpen;
+};
+
+/* 0x8108bd6c: Factory for ContactsPaLv1StatusVisualizer (CreateVisualizer = 0x8102fee8) */
+class ContactsPaLv1StatusVisualizerFactory : public filelist::Lv1StatusVisualizerFactory {
+public:
+	ContactsPaLv1StatusVisualizerFactory(paf::Plugin *plugin,
+					     paf::cache::CacheManager *cacheManager)
+		: filelist::Lv1StatusVisualizerFactory(plugin, cacheManager),
+		  m_lastIterator()
+	{
+	}
+
+	virtual ~ContactsPaLv1StatusVisualizerFactory()
+	{
+	}
+
+	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
+		paf::ui::Widget *parent,
+		const paf::common::SharedPtr<filelist::Live2Iterator> &iterator,
+		int index, SceInt64 cellId)
+	{
+		(void)index;
+		paf::intrusive_ptr<paf::ui::filelist::Visualizer> vis(
+			new ContactsPaLv1StatusVisualizer(
+				parent, m_plugin, m_cacheManager, iterator, cellId));
+		m_lastIterator = iterator;
+		return vis;
+	}
+
+	paf::common::SharedPtr<filelist::Live2Iterator> m_lastIterator;
+};
+
 /* 0x8102e2c2: Configure file_list and live2/lv1status/lv2comment visualizers */
 static void SetupPaActivityList(paf::Plugin *plugin, paf::ui::Widget *page,
 				const char *listName)
@@ -218,6 +397,13 @@ static void SetupPaActivityList(paf::Plugin *plugin, paf::ui::Widget *page,
 	paf::string paListKey("palist_name");
 	(void)listKey;
 	(void)paListKey;
+
+	/* Query installed application icon metadata via AppInfoSClientImplG (ur0:shell/db/app.db) */
+	if (s_paAppInfoClient != NULL) {
+		paf::string titleId("NPXS10006");
+		LsdbIconPtr iconInfo;
+		s_paAppInfoClient->FindTitleIcon(&titleId, &iconInfo, false);
+	}
 
 	/* Register custom activity drawobj & filelist visualizers from donor TUs */
 	paf::IDParam listId(kPaRcoListView);
@@ -232,12 +418,14 @@ static void SetupPaActivityList(paf::Plugin *plugin, paf::ui::Widget *page,
 		}
 
 		paf::ui::FileList *fileList = static_cast<paf::ui::FileList *>(listWidget);
+		filelist::activityUiInitFileList(fileList);
+
 		paf::intrusive_ptr<filelist::BasicSegmentSource> segSource(
 			new filelist::BasicSegmentSource());
 		paf::common::SharedPtr<filelist::Live2AccessorFactory> accFactory(
 			new filelist::Live2StatusAccessorFactory(50));
 		paf::common::SharedPtr<filelist::Live2VisualizerFactory> visFactory(
-			new filelist::Lv1StatusVisualizerFactory(plugin, NULL));
+			new ContactsPaLv1StatusVisualizerFactory(plugin, NULL));
 		paf::intrusive_ptr<filelist::Live2CellSource> cellSource(
 			new filelist::Live2CellSource(visFactory, accFactory));
 
@@ -284,7 +472,7 @@ static SceInt32 ShowPaNotAvailableDialog(paf::Plugin *plugin)
 	return kErrPaNotAvailable;
 }
 
-static filelist::ActivityStatusDialog *s_paDetailDialog = NULL;
+static ContactsPaStatusDialog *s_paDetailDialog = NULL;
 
 /* 0x810300ec..0x81030d54: Open full ActivityStatusDialog with comment list */
 static void OpenPaActivityDetailDialog(paf::Plugin *plugin, paf::ui::Widget *parent,
@@ -299,8 +487,8 @@ static void OpenPaActivityDetailDialog(paf::Plugin *plugin, paf::ui::Widget *par
 		s_paDetailDialog = NULL;
 	}
 	paf::common::SharedPtr<filelist::Live2VisualizerFactory> commentFactory(
-		new filelist::Lv2CommentVisualizerFactory(plugin, NULL, NULL));
-	s_paDetailDialog = new filelist::ActivityStatusDialog(
+		new ContactsPaLv2CommentVisualizerFactory(plugin, NULL, record, NULL));
+	s_paDetailDialog = new ContactsPaStatusDialog(
 		parent, plugin, NULL, record, 0, proxy, commentFactory);
 	if (s_paDetailDialog != NULL)
 		s_paDetailDialog->Open(NULL);
@@ -486,7 +674,15 @@ void ContactsPaInit(paf::Plugin *plugin)
 	}
 
 	arlGraphicsInit(0);
+	activityUiInit();
+	activityUiEnqueueCacheInfoJob();
 	SceActivityDb_7B0C84A3("", 0);
+
+	if (s_paAppInfoClient == NULL) {
+		s_paAppInfoClient = new AppInfoSClientImplG();
+		if (s_paAppInfoClient != NULL)
+			s_paAppInfoClient->Open();
+	}
 
 	/* Allocate dedicated surface pool for activity cards (0x8102c696) */
 	if (s_paSurfacePool == NULL) {
@@ -550,6 +746,11 @@ void ContactsPaStop(paf::Plugin *plugin)
 void ContactsPaExit(paf::Plugin *plugin)
 {
 	(void)plugin;
+	if (s_paAppInfoClient != NULL) {
+		s_paAppInfoClient->Close();
+		delete s_paAppInfoClient;
+		s_paAppInfoClient = NULL;
+	}
 	if (s_paSyncHandle != NULL) {
 		delete s_paSyncHandle;
 		s_paSyncHandle = NULL;
@@ -568,8 +769,62 @@ void ContactsPaExit(paf::Plugin *plugin)
 		s_paSurfacePoolMem = NULL;
 	}
 	SceActivityDb_36B8046C();
+	activityUiTerm();
 	arlGraphicsTerm();
 	s_paPlugin = NULL;
+}
+
+/* 0x810316f0: SceNpUtility internal initialization */
+__attribute__((noinline))
+SceInt32 NpUtilInitInternal(SceUInt32 mode, void *(*allocFn)(SceSize), void (*freeFn)(void *),
+			    SceSize poolSize, void *poolMem)
+{
+	if (SceNpUtility_16954FFF() != 0)
+		return kErrNpUtilAlreadyInit;
+
+	if (mode > 1u) {
+		if (mode > 2u)
+			return kErrNpUtilInvalidArg;
+		SceNpUtility_B5711AF9(0, poolSize, poolMem);
+	} else if (mode != 0u) {
+		SceNpUtility_4A3FDD3B(0, allocFn, freeFn);
+	} else {
+		SceNpUtility_5FC4B7D5(0);
+	}
+
+	SceInt32 ret = SceNpUtility_E38548AB(0);
+	if (ret >= 0) {
+		ret = SceNpUtility_9F142A92(0);
+		if (ret >= 0) {
+			ret = SceNpUtility_17385829(0);
+			if (ret >= 0) {
+				SceNpUtility_5D6FC99E(1);
+				return SCE_OK;
+			}
+			SceNpUtility_6DF884DA(0);
+		}
+		SceNpUtility_26B4AC00(0);
+	}
+	return ret;
+}
+
+/* 0x8103178c: SceNpUtility init wrapper called by InitProfileUiState */
+SceInt32 NpUtilInit(void *(*allocFn)(SceSize), void (*freeFn)(void *))
+{
+	return NpUtilInitInternal(1u, allocFn, freeFn, 0, NULL);
+}
+
+/* 0x810317a6: SceNpUtility termination called by TermProfileUiState */
+SceInt32 NpUtilTerm()
+{
+	if (SceNpUtility_16954FFF() != 1)
+		return kErrNpUtilNotInit;
+	SceNpUtility_6DF884DA(0);
+	SceNpUtility_26B4AC00(0);
+	SceNpUtility_7A86C37E(0);
+	SceNpUtility_418E1324(0);
+	SceNpUtility_5D6FC99E(0);
+	return SCE_OK;
 }
 
 } /* namespace npp2 */

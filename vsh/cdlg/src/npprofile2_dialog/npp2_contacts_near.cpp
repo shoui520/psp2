@@ -13,18 +13,34 @@
 #include <std/string.h>
 #include <common/main_thread_call_list.h>
 #include <common/shared_ptr.h>
+#include <cache/cache_base.h>
+#include <cache/cache_image.h>
+#include <cache/cache_manager.h>
+#include <cache/cache_manager_impl.h>
 #include <file/httpfile.h>
 #include <file/localfile.h>
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_pool.h>
 #include <image/image.h>
 #include <job/job.h>
+#include <memory/heap_allocator.h>
 #include <plugin.h>
+#include <std/new>
 #include <thread/thread.h>
 #include <widget/w_button.h>
 #include <widget/w_scene.h>
 
 #include "npp2_common.h"
+
+extern "C" {
+void ScePafMisc_925B7948(paf::cache::CacheImage *cache);
+paf::intrusive_ptr<paf::graph::Surface> ScePafGraphics_AD93FF1B(
+	paf::graph::SurfacePool *pool, paf::common::SharedPtr<paf::File> fp,
+	paf::graph::Surface::LoadOption *option);
+paf::intrusive_ptr<paf::graph::Surface> ScePafGraphics_476AB004(
+	paf::graph::SurfacePool *pool, void *buf, int64_t size,
+	paf::graph::Surface::LoadOption *option);
+}
 
 namespace npp2 {
 
@@ -55,6 +71,16 @@ enum {
 static const char kCacheManagerName[] = "friends_image_cacheman";
 static const char kCacheSubDir[]      = "/cache/friends/";
 static const char kHttpPrefix[]       = "http://";
+static paf::string s_friendsDiskCacheDir;
+
+/* 24-byte on-disk header validated by FriendsCacheImage::OpenCachedHttpFile (0x8102bde4) */
+struct FriendsDiskCacheHeader {
+	SceUInt32 magic;
+	SceUInt32 version;
+	SceInt64 dataSize;
+	SceUInt32 urlLength;
+	SceUInt32 reserved;
+};
 
 /* 0x8102bde4: MD5 hex digest for disk cache filename */
 static SceInt32 FormatUrlMd5Hex(const char *url, char outHex[33])
@@ -77,6 +103,277 @@ static SceInt32 FormatUrlMd5Hex(const char *url, char outHex[33])
 		digest[12], digest[13], digest[14], digest[15]);
 	return SCE_OK;
 }
+
+/* 0x8102bde4: Open HTTP image from disk cache if valid header matches, else HttpFile::Open */
+static paf::common::SharedPtr<paf::File> OpenCachedHttpFile(const char *url, SceInt32 *outError)
+{
+	if (url == NULL)
+		return paf::HttpFile::Open(static_cast<const char *>(NULL), outError, 0);
+
+	paf::string urlStr(url);
+	if (urlStr.find(kHttpPrefix) == paf::string::npos)
+		return paf::LocalFile::Open(url, 1, 0, outError);
+
+	paf::string cachePath;
+	if (GetFriendsImageCache()->BuildCachePath(url, cachePath) < 0) {
+		char hexName[33];
+		if (FormatUrlMd5Hex(url, hexName) >= 0) {
+			cachePath = s_friendsDiskCacheDir;
+			cachePath += hexName;
+		}
+	}
+
+	paf::common::SharedPtr<paf::File> localFile =
+		paf::LocalFile::Open(cachePath.c_str(), 1, 0, outError);
+	if (localFile.get() != NULL && outError != NULL && *outError >= 0) {
+		FriendsDiskCacheHeader hdr;
+		if (localFile->Read(&hdr, sizeof(hdr)) >= static_cast<SceInt32>(sizeof(hdr)) &&
+		    hdr.magic == 0x80101C00u && hdr.version == 1u) {
+			char *storedUrl = new char[hdr.urlLength + 1u];
+			sce_paf_memset(storedUrl, 0, hdr.urlLength + 1u);
+			SceInt32 nRead = localFile->Read(storedUrl, hdr.urlLength);
+			if (nRead >= 0 && static_cast<SceUInt32>(nRead) >= hdr.urlLength) {
+				SceInt64 totalSize = localFile->GetFileSize();
+				SceInt64 payloadSize =
+					totalSize - static_cast<SceInt64>(hdr.urlLength + sizeof(hdr));
+				if (sce_paf_strcmp(url, storedUrl) == 0 &&
+				    payloadSize == hdr.dataSize) {
+					delete[] storedUrl;
+					return localFile;
+				}
+			}
+			delete[] storedUrl;
+		}
+		localFile->Close();
+	}
+
+	if (outError != NULL)
+		*outError = 0;
+	return paf::HttpFile::Open(url, outError, 0);
+}
+
+/* 0x8108bb1c / 0x8108bb64: Custom paf::cache::CacheImage subclass with disk cache lookup */
+class FriendsCacheImage : public paf::cache::CacheImage {
+public:
+	static FriendsCacheImage *CreateCacheInstance(paf::cache::CacheManagerImpl *manager,
+						      const paf::cache::CacheImage::Option *option)
+	{
+		void *mem;
+		if (manager->m_cache_instance_heap != NULL)
+			mem = manager->m_cache_instance_heap->sce_paf_malloc(
+				sizeof(FriendsCacheImage));
+		else
+			mem = sce_paf_malloc(sizeof(FriendsCacheImage));
+		return new (mem) FriendsCacheImage(manager, option);
+	}
+
+	FriendsCacheImage(paf::cache::CacheManagerImpl *manager,
+			  const paf::cache::CacheImage::Option *option)
+		: paf::cache::CacheImage(manager, option)
+	{
+	}
+
+	virtual ~FriendsCacheImage()
+	{
+	}
+
+	/* 0x8102b480 */
+	virtual int32_t JobRun()
+	{
+		int32_t ret = 0;
+		if (m_job->IsCanceled() == true)
+			return kErrCacheNotFound;
+		paf::cache::CacheManagerImpl *manager = m_manager;
+		if (manager == NULL)
+			return kErrCacheDecode;
+		if (manager->m_is_shutdown)
+			return kErrCacheExpired;
+
+		if (m_load_step == LoadStep_Direct) {
+			paf::common::SharedPtr<paf::File> fp;
+			if (m_open_func != NULL) {
+				fp = m_open_func(m_path.c_str(), m_open_userdata, &ret);
+			} else if (paf::cache::CacheManager::IsHttpFile(m_path)) {
+				fp = OpenCachedHttpFile(m_path.c_str(), &ret);
+			} else {
+				fp = paf::LocalFile::Open(m_path.c_str(), 1, 0, &ret);
+			}
+			if (fp.get() == NULL) {
+				Clear();
+				return ret;
+			}
+			if (m_job->IsCanceled() == true) {
+				fp->Close();
+				return kErrCacheNotFound;
+			}
+
+			paf::intrusive_ptr<paf::graph::Surface> surface;
+			paf::graph::Surface::LoadOption option;
+			option.decode_heap = m_manager->m_instant_heap;
+			option.alloc_heap = AllocHeap;
+			option.alloc_heap_userdata = this;
+			option.free_heap = FreeHeap;
+			option.free_heap_userdata = this;
+			option.alloc_surface = AllocSurface;
+			option.alloc_surface_userdata = this;
+			option.cancel = IsCancel;
+			option.cancel_userdata = this;
+			option.sub_rect = m_sub_rect;
+			option.scale = m_scale;
+			option.resize_type = m_resize_type;
+			option.read_size = m_read_size;
+			option.read_offset = m_read_offset;
+			option.direct_load = m_direct_load;
+			if (m_image_order != ImageOrder_NONE) {
+				option.image_order = m_image_order;
+				option.image_order_param = m_image_order_param;
+				surface = ScePafGraphics_AD93FF1B(
+					m_manager->m_surface_pool, fp, &option);
+			} else {
+				surface = paf::graph::Surface::Load(
+					m_manager->m_surface_pool, fp, &option);
+			}
+			ret = option.error;
+			if (ret < 0) {
+				m_surface.clear();
+				fp->Close();
+				return ret;
+			}
+			fp->Close();
+			paf::cache::CacheManagerImpl::m_rmutex.Lock();
+			m_surface = surface;
+			m_data = option.data_buff;
+			m_size = option.size;
+			if (!m_manager->m_cache_longlife_heap)
+				m_data = NULL;
+			paf::cache::CacheManagerImpl::m_rmutex.Unlock();
+			return ret;
+		} else if (m_load_step == LoadStep_ReadFile) {
+			if (m_data == NULL && m_size == 0)
+				ret = LoadFile();
+			return ret;
+		} else if (m_load_step == LoadStep_Decode) {
+			paf::intrusive_ptr<paf::graph::Surface> surface;
+			paf::graph::Surface::LoadOption option;
+			option.decode_heap = manager->m_instant_heap;
+			option.alloc_surface = AllocSurface;
+			option.alloc_surface_userdata = this;
+			option.cancel = IsCancel;
+			option.cancel_userdata = this;
+			option.sub_rect = m_sub_rect;
+			option.scale = m_scale;
+			option.resize_type = m_resize_type;
+			option.read_size = m_read_size;
+			option.read_offset = m_read_offset;
+			option.direct_load = m_direct_load;
+			if (m_image_order != ImageOrder_NONE) {
+				option.image_order = m_image_order;
+				option.image_order_param = m_image_order_param;
+				surface = ScePafGraphics_476AB004(
+					manager->m_surface_pool, m_data, m_size, &option);
+			} else {
+				surface = paf::graph::Surface::Load(
+					manager->m_surface_pool, m_data, m_size, &option);
+			}
+			ret = option.error;
+			paf::cache::CacheManagerImpl::m_rmutex.Lock();
+			if (ret < 0) {
+				if (!m_manager->m_cache_longlife_heap) {
+					FreeHeap(m_data, this);
+					m_data = NULL;
+					m_size = 0;
+				}
+				m_surface.clear();
+			} else {
+				m_surface = surface;
+				if (!m_manager->m_cache_longlife_heap) {
+					FreeHeap(m_data, this);
+					m_data = NULL;
+					m_size = 0;
+				}
+			}
+			paf::cache::CacheManagerImpl::m_rmutex.Unlock();
+			return ret;
+		}
+		return ret;
+	}
+
+	/* 0x8102bbea */
+	virtual int32_t JobFinish(int32_t result, bool &is_finished)
+	{
+		int32_t ret = 0;
+		paf::cache::CacheManagerImpl::m_rmutex.Lock();
+		if (m_manager == NULL) {
+			ret = kErrCacheDecode;
+		} else {
+			if (result < 0) {
+				Clear();
+				m_surface.clear();
+			}
+			m_error = result;
+			if (result < 0) {
+				is_finished = true;
+				m_retry_count = 0;
+				Touch();
+			} else if (m_load_step == LoadStep_ReadFile) {
+				if (m_manager->m_is_shutdown) {
+					is_finished = true;
+					m_load_step = LoadStep_ReadFile;
+					ret = kErrCacheExpired;
+				} else {
+					is_finished = false;
+					m_jobq[0] = paf::cache::CacheManager::GetJobQueue(
+						paf::cache::CacheManager::JobQueueType_Operating);
+					m_load_step = LoadStep_Decode;
+				}
+			} else if (m_load_step == LoadStep_Decode || m_load_step == LoadStep_Direct) {
+				is_finished = true;
+				ScePafMisc_925B7948(this);
+				Touch();
+			}
+		}
+		m_job = NULL;
+		paf::cache::CacheManagerImpl::m_rmutex.Unlock();
+		return ret;
+	}
+};
+
+/* 0x8102b400: Custom CacheManager creating FriendsCacheImage instances */
+class FriendsCacheManager : public paf::cache::CacheManager {
+public:
+	explicit FriendsCacheManager(const paf::cache::CacheManager::Params *params)
+		: paf::cache::CacheManager(params)
+	{
+	}
+
+	virtual ~FriendsCacheManager()
+	{
+	}
+
+	virtual int32_t CreateCache(
+		const paf::string &path,
+		paf::intrusive_ptr<paf::cache::CacheImageInterface> &ptr,
+		const paf::cache::CacheImage::Option *option,
+		paf::job::JobQueue *loadQueue,
+		paf::job::JobQueue *decodeQueue)
+	{
+		paf::cache::CacheManagerImpl::m_rmutex.Lock();
+		if (m_impl == NULL) {
+			paf::cache::CacheManagerImpl::m_rmutex.Unlock();
+			return kErrCacheAlloc;
+		}
+		if (m_impl->m_is_shutdown) {
+			paf::cache::CacheManagerImpl::m_rmutex.Unlock();
+			return kErrCacheExpired;
+		}
+		paf::job::JobQueue *queue = GetJobQueue(path, loadQueue);
+		int32_t ret = m_impl->CreateCache<FriendsCacheImage,
+						  paf::cache::CacheImageInterface>(
+			path, ptr, option, queue, decodeQueue);
+		paf::cache::CacheManagerImpl::m_rmutex.Unlock();
+		return ret;
+	}
+};
 
 /* Near user profile payload fetched via SceNearProfile (0x8102a8cc) */
 struct NearGameEntry {
@@ -223,10 +520,37 @@ public:
 			return -1;
 
 		paf::intrusive_ptr<paf::graph::Surface> surf;
-		SceInt32 ret = s_friendsImageCache.LoadSurface(m_url.c_str(), &surf);
-		if (ret >= 0 && surf.get() != NULL && !IsCanceled())
+		FriendsCacheManager *mgr =
+			static_cast<FriendsCacheManager *>(s_friendsImageCache.GetCacheManager());
+		if (mgr != NULL) {
+			paf::intrusive_ptr<paf::cache::CacheImageInterface> cached;
+			paf::cache::CacheImage::Option ciOpt;
+			sce_paf_memset(&ciOpt, 0, sizeof(ciOpt));
+			ciOpt.retry = true;
+			ciOpt.direct_load = true;
+			ciOpt.resize_type = paf::image::ImageResizeType_Linear;
+			if (mgr->CreateCache(m_url, cached, &ciOpt, NULL, NULL) >= 0 &&
+			    cached.get() != NULL)
+				surf = cached->GetImage();
+		}
+		if (surf.get() == NULL && s_friendsImageCache.GetSurfacePool() != NULL) {
+			SceInt32 openErr = 0;
+			paf::common::SharedPtr<paf::File> file =
+				OpenCachedHttpFile(m_url.c_str(), &openErr);
+			if (openErr == 0 && file.get() != NULL) {
+				paf::graph::Surface::LoadOption loadOpt;
+				loadOpt.keep_aspect = true;
+				loadOpt.resize_type = paf::image::ImageResizeType_Linear;
+				surf = paf::graph::Surface::Load(
+					s_friendsImageCache.GetSurfacePool(), file, &loadOpt);
+				file->Close();
+			}
+		}
+		if (surf.get() == NULL)
+			return kErrCacheNotFound;
+		if (!IsCanceled())
 			m_surface = surf;
-		return ret;
+		return SCE_OK;
 	}
 
 	virtual void Finish(SceInt32 err)
@@ -519,6 +843,7 @@ static void OnContactsNearLoaded(paf::Plugin *plugin)
 FriendsImageCacheManager::FriendsImageCacheManager()
 	: m_lock(kCacheManagerName, 0),
 	  m_pool(NULL),
+	  m_cacheManager(NULL),
 	  m_initialized(false)
 {
 }
@@ -528,34 +853,59 @@ FriendsImageCacheManager::~FriendsImageCacheManager()
 	Terminate();
 }
 
+/* 0x8102b208 */
 SceInt32 FriendsImageCacheManager::Initialize(paf::graph::SurfacePool *pool, const char *cacheRoot)
 {
 	m_lock.Lock();
-	if (m_initialized) {
-		m_lock.Unlock();
-		return SCE_OK;
-	}
 	if (pool == NULL) {
 		m_lock.Unlock();
-		return kErrImgCacheInvalid;
+		return kErrImgCacheNotInit;
+	}
+	if (m_initialized) {
+		m_lock.Unlock();
+		return kErrImgCacheBusy;
 	}
 	m_pool = pool;
 	m_cacheDir.clear();
 	if (cacheRoot != NULL && cacheRoot[0] != '\0')
 		m_cacheDir = cacheRoot;
 	m_cacheDir.append(kCacheSubDir);
+	s_friendsDiskCacheDir = m_cacheDir;
+
+	paf::cache::CacheManager::Params params;
+	params.name = kCacheManagerName;
+	params.surface_pool = pool;
+	FriendsCacheManager *mgr = new FriendsCacheManager(&params);
+	if (mgr == NULL) {
+		m_lock.Unlock();
+		return kErrImgCacheInvalid;
+	}
+	m_cacheManager = mgr;
 	m_initialized = true;
 	m_lock.Unlock();
 	return SCE_OK;
 }
 
-void FriendsImageCacheManager::Terminate()
+/* 0x8102b28a */
+SceInt32 FriendsImageCacheManager::Terminate()
 {
 	m_lock.Lock();
-	m_entries.clear();
+	if (!m_initialized) {
+		m_lock.Unlock();
+		return kErrImgCacheAlreadyTerm;
+	}
+	if (m_cacheManager != NULL) {
+		FriendsCacheManager *mgr = static_cast<FriendsCacheManager *>(m_cacheManager);
+		mgr->RequestShutdown();
+		while (mgr->GetJobCount() > 0)
+			paf::thread::Sleep(500);
+		delete mgr;
+		m_cacheManager = NULL;
+	}
 	m_pool = NULL;
 	m_initialized = false;
 	m_lock.Unlock();
+	return SCE_OK;
 }
 
 /* 0x8102bcf8 */
@@ -577,97 +927,6 @@ SceInt32 FriendsImageCacheManager::BuildCachePath(const char *url, paf::string &
 	return SCE_OK;
 }
 
-/* 0x8102b480 / 0x8102bbea */
-SceInt32 FriendsImageCacheManager::LoadSurface(
-	const char *url, paf::intrusive_ptr<paf::graph::Surface> *outSurf)
-{
-	if (outSurf == NULL || url == NULL || url[0] == '\0')
-		return kErrImgCacheInvalid;
-
-	m_lock.Lock();
-	if (!m_initialized || m_pool == NULL) {
-		m_lock.Unlock();
-		return kErrImgCacheNotInit;
-	}
-
-	paf::string key(url);
-	paf::map<paf::string, paf::intrusive_ptr<paf::graph::Surface> >::iterator it =
-		m_entries.find(key);
-	if (it != m_entries.end() && it->second.get() != NULL) {
-		*outSurf = it->second;
-		m_lock.Unlock();
-		return SCE_OK;
-	}
-
-	paf::string diskPath;
-	SceInt32 ret = BuildCachePath(url, diskPath);
-	if (ret < 0) {
-		m_lock.Unlock();
-		return ret;
-	}
-
-	SceInt32 openErr = 0;
-	paf::common::SharedPtr<paf::File> file;
-	if (sce_paf_strncmp(url, kHttpPrefix, 7) == 0) {
-		file = paf::LocalFile::Open(diskPath.c_str(), 1, 0, &openErr);
-		if (openErr != 0 || file.get() == NULL) {
-			file = paf::HttpFile::Open(url, &openErr, 0);
-			if (openErr != 0 || file.get() == NULL) {
-				m_lock.Unlock();
-				return kErrCacheNotFound;
-			}
-		}
-	} else {
-		file = paf::LocalFile::Open(url, 1, 0, &openErr);
-		if (openErr != 0 || file.get() == NULL) {
-			m_lock.Unlock();
-			return kErrImgCacheFile;
-		}
-	}
-
-	paf::graph::Surface::LoadOption loadOpt;
-	loadOpt.keep_aspect = true;
-	loadOpt.resize_type = paf::image::ImageResizeType_Linear;
-	paf::intrusive_ptr<paf::graph::Surface> decoded =
-		paf::graph::Surface::Load(m_pool, file, &loadOpt);
-	file->Close();
-	if (decoded.get() == NULL) {
-		m_lock.Unlock();
-		return kErrCacheDecode;
-	}
-
-	m_entries[key] = decoded;
-	*outSurf = decoded;
-	m_lock.Unlock();
-	return SCE_OK;
-}
-
-/* 0x8102b28a / 0x8102b400 */
-SceInt32 FriendsImageCacheManager::SaveToDiskCache(const char *url, const void *data, SceSize size)
-{
-	if (url == NULL || data == NULL || size == 0)
-		return kErrImgCacheInvalid;
-	if (!m_initialized)
-		return kErrImgCacheNotInit;
-
-	paf::string diskPath;
-	SceInt32 ret = BuildCachePath(url, diskPath);
-	if (ret < 0)
-		return ret;
-
-	SceInt32 openErr = 0;
-	paf::common::SharedPtr<paf::File> file =
-		paf::LocalFile::Open(diskPath.c_str(), 0x602, 6, &openErr);
-	if (openErr != 0 || file.get() == NULL)
-		return kErrImgCacheFile;
-
-	SceInt32 written = file->Write(data, size);
-	file->Close();
-	if (written <= 0)
-		return kErrCacheExpired;
-	return SCE_OK;
-}
-
 void FriendsImageCacheManager::ClearMemoryCache()
 {
 	m_lock.Lock();
@@ -675,7 +934,11 @@ void FriendsImageCacheManager::ClearMemoryCache()
 		m_lock.Unlock();
 		return;
 	}
-	m_entries.clear();
+	if (m_cacheManager != NULL) {
+		FriendsCacheManager *mgr = static_cast<FriendsCacheManager *>(m_cacheManager);
+		paf::string emptyPath;
+		mgr->ClearCache(emptyPath);
+	}
 	m_lock.Unlock();
 }
 

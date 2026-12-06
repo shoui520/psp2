@@ -268,6 +268,7 @@ void InitProfileUiState(paf::Plugin *plugin)
 	s_uiPlugin = plugin;
 	s_activeGuiDialogId = -1;
 	s_activityNetHandle = -1;
+	NpUtilInit(sce_paf_malloc, sce_paf_free);
 	if (SceNpActivityNet_348268A0(sce_paf_malloc, sce_paf_free) >= 0) {
 		int conn = -1;
 		if (SceNpActivityNet_F8049E41(&conn) >= 0)
@@ -284,7 +285,25 @@ void TermProfileUiState()
 		SceNpActivityNet_2351D75A();
 		s_activityNetHandle = -1;
 	}
+	NpUtilTerm();
 	s_uiPlugin = NULL;
+}
+
+/* 0x81058796: SceFriendLib time formatter L"%d:%02d:%02d" */
+void FriendLibSetTimeText(paf::ui::Widget *widget, const SceDateTime *dt)
+{
+	if (widget == NULL || dt == NULL)
+		return;
+	wchar_t *buf = new wchar_t[16];
+	if (buf == NULL)
+		return;
+	sce_paf_swprintf(buf, 16, L"%d:%02d:%02d",
+			 static_cast<int>(dt->hour),
+			 static_cast<int>(dt->minute),
+			 static_cast<int>(dt->second));
+	paf::wstring text(buf);
+	widget->SetString(text);
+	delete[] buf;
 }
 
 /* 0x81011990: Open background page and apply dialog bg_color */
@@ -609,11 +628,17 @@ void BuildProfileSessionPage(paf::Plugin *plugin, paf::ui::Widget *page,
 		return;
 	paf::ui::Widget *countText = page->FindChild(paf::IDParam(kUiSessionCountText), 0);
 	if (countText != NULL) {
-		wchar_t cntBuf[32];
-		sce_paf_swprintf(cntBuf, 32, L"%d / %d",
-				 static_cast<int>(members.size()),
-				 profile->sessionMaxUser);
-		countText->SetString(paf::wstring(cntBuf));
+		if (profile->sessionCreateTimestamp != 0) {
+			SceDateTime dt;
+			sceClibMemset(&dt, 0, sizeof(dt));
+			SceUInt32 daySec = static_cast<SceUInt32>(profile->sessionCreateTimestamp) % 86400u;
+			dt.hour = static_cast<unsigned short>(daySec / 3600u);
+			dt.minute = static_cast<unsigned short>((daySec % 3600u) / 60u);
+			dt.second = static_cast<unsigned short>(daySec % 60u);
+			FriendLibSetTimeText(countText, &dt);
+		} else {
+			FriendLibSetNumberText(countText, static_cast<int32_t>(members.size()), 4);
+		}
 	}
 	paf::ui::Widget *emptyText = page->FindChild(paf::IDParam(kUiEmptyText), 0);
 	SetWidgetVisible(emptyText, members.empty());
@@ -650,3 +675,20 @@ void BuildProfileActionMenu(paf::Plugin *plugin, paf::ui::Widget *anchor,
 }
 
 } /* namespace npp2 */
+
+namespace paf {
+/* 0x8106b558: Out-of-line specialization required by widget.h for PopupListInstance */
+template<>
+int vector<ui::FocusShape>::push_back(const ui::FocusShape &val)
+{
+	int res = 1;
+
+	if (count + 1 > limit)
+		res = reserve(limit + 10);
+	if (res != 0) {
+		new (&ptr[count]) ui::FocusShape(val);
+		res = ++count;
+	}
+	return res;
+}
+} /* namespace paf */

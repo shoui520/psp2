@@ -50,7 +50,6 @@ psp2_module(vs0_sys_external_libcdlg_npprofile2 KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_core.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_update_button.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_http.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/friend_select/popup_list_view.cpp
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
 	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
@@ -94,16 +93,18 @@ target_link_options(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 	-Wl,--defsym=_ZN24CommonGuiListDialogParamC1Ev=_ZN24CommonGuiListDialogParamC2Ev
 	-Wl,--defsym=_ZN3paf5graph7TextObj17SetStyleAttributeENS0_18TextStyleAttributeEjjb=_ZN3paf5graph7TextObj17SetStyleAttributeENS0_18TextStyleAttributeEjjf
 	-Wl,--defsym=_ZN3paf2ui8ListView13SetScrollTypeENS1_10ScrollTypeE=_ZN4npp220ContactsNearSetParamEPN3paf6Plugin10InitParam2E
+	-Wl,--defsym=_Z18PopupListViewPopToi=_Z19shellPopupListClosej
 )
 
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_list.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_core.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0;-include;${CMAKE_CURRENT_SOURCE_DIR}/npp2_friend_dtors.h"
+)
+set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_update_button.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_http.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/friend_select/popup_list_view.cpp
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
-	${PSP2_SRC}/vsh/app/shell/src/filelist/base_activity2_visualizer.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
 )
 set_source_files_properties(

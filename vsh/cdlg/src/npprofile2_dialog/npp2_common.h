@@ -39,6 +39,7 @@
 
 #include "common_gui_dialog/common_gui_dialog.h"
 #include "np/activity/np_activity.h"
+#include "np/np_utility/np_utility.h"
 #include "np_common/np_common.h"
 #include "npprofile2_dialog_plugin.h"
 
@@ -46,30 +47,35 @@
 extern "C" {
 
 int SceNpManager_A6964218(void);
+int SceNpManager_8D7981D4(void);
+int SceNpManager_82DA7CFD(int ticketCtx, char *outOnlineId);
+int SceNpManager_80036A44(int ticketCtx);
 
 int SceNpWebApi_A11FBA1A(SceSize poolSize, void *poolMem, const char *name);
-int SceNpWebApi_C42F1E67(void);
-int SceNpWebApi_66CEC1A6(void);
+int SceNpWebApi_C42F1E67(int ctxId);
+int SceNpWebApi_66CEC1A6(int ctxId);
 int SceNpWebApi_07913970(int ctxId);
 int SceNpWebApi_0D910413(int ctxId, const char *apiGroup, const char *path,
-			 int method, const void *contentParam, int flags, SceInt64 *outReqId);
-int SceNpWebApi_CB51F139(SceInt64 reqId, void *buf, SceSize size);
-int sceNpWebApiSendRequest(SceInt64 reqId, const void *data, SceSize dataSize, int flags);
-int sceNpWebApiGetHttpStatusCode(SceInt64 reqId, int flags, int *outStatus);
-int sceNpWebApiReadData(SceInt64 reqId, void *buf, SceSize size, int flags);
-int sceNpWebApiGetErrorCode(SceInt64 reqId, int *outError, void *opt);
-int sceNpWebApiAbortRequest(SceInt64 reqId, int flags);
+			 int method, const void *contentParam, const void *extraHeader,
+			 SceInt64 *outReqId);
+int SceNpWebApi_CB51F139(SceInt64 reqId, SceUInt64 *outContentLen);
+int sceNpWebApiSendRequest(SceInt64 reqId, const void *data, SceSize dataSize);
+int sceNpWebApiGetHttpStatusCode(SceInt64 reqId, int *outStatus);
+int sceNpWebApiReadData(SceInt64 reqId, void *buf, SceSize size);
+int sceNpWebApiGetErrorCode(int statusCode, const void *body, SceSize bodySize);
+int sceNpWebApiAbortRequest(SceInt64 reqId);
 int sceNpWebApiDeleteRequest(SceInt64 reqId);
 
 int SceNpCommonPs4_32D6023F(void);
 int SceNpCommonPs4_05C0A191(void);
-int SceNpCommonPs4_602C6A9A(void);
+int SceNpCommonPs4_602C6A9A(int handle);
 int SceNpCommonPs4_A525742F(const void *callbacks);
 int SceNpCommonPs4_09C98408(int handle);
 int SceNpCommonPs4_337328A1(int handle, const char *apiGroup, const char *titleId, int *outCount);
 int SceNpCommonPs4_CA8A4A5E(int handle, void *outItems, int count);
-int SceNpCommonPs4_EB1B7375(int handle, int mode, int flags, int option);
-int SceNpCommonPs4_F5EE219F(int handle, const void *data, SceSize size);
+int SceNpCommonPs4_EB1B7375(void *parserCtx, const void *schema, void *callback, void *userData);
+int SceNpCommonPs4_F5EE219F(void *parserCtx, const void *data, SceSize size);
+int sceHttpUriEscape(char *out, SceSize *require, SceSize prepare, const char *in);
 
 int SceNearProfile_4172E56B(void);
 int SceNearProfile_D595DAE0(void);
@@ -113,7 +119,7 @@ enum Npp2Error {
 	kErrImgCacheInvalid         = (int)0x80101CB0,
 	kErrImgCacheNotInit         = (int)0x80101CB1,
 	kErrImgCacheBusy            = (int)0x80101CB2,
-	kErrImgCacheFile            = (int)0x80101CB3,
+	kErrImgCacheAlreadyTerm     = (int)0x80101CB3,
 	kErrFriendsDbNotMounted     = (int)0x80101CB5,
 	kErrDialogCanceled          = (int)0x80101F01,
 	kErrDialogAborted           = (int)0x80101F03,
@@ -128,6 +134,9 @@ enum Npp2Error {
 	kErrHttpRedirect            = (int)0x80431071,
 	kErrHttpForbidden           = (int)0x80431072,
 	kErrNotSignedIn             = (int)0x80550002,
+	kErrNpUtilAlreadyInit       = (int)0x80550701,
+	kErrNpUtilNotInit           = (int)0x80550702,
+	kErrNpUtilInvalidArg        = (int)0x80550704,
 	kErrNpSignInRequired        = (int)0x80552906,
 	kErrNpOffline               = (int)0x80552907,
 	kErrActivityNetClosed       = (int)0x8055890C,
@@ -151,11 +160,19 @@ enum Npp2Error {
 	kErrLibNoMem                = (int)0x80AF0022,
 	kErrLibNotReady             = (int)0x80AF0025,
 	kErrWebApiHttpStatus        = (int)0x80AF5054,
+	kErrCacheNoMemory           = (int)0x80AF5404,
 	kErrCacheNotFound           = (int)0x80AF5405,
 	kErrCacheDecode             = (int)0x80AF5406,
 	kErrCacheAlloc              = (int)0x80AF5408,
 	kErrCacheExpired            = (int)0x80AF5409,
-	kErrSessionImageInvalid     = (int)0x80AF5507
+	kErrCachePluginNotFound     = (int)0x80AF542F,
+	kErrSessionImageInvalid     = (int)0x80AF5507,
+	kErrSessionLocked           = (int)0x81000007,
+	kErrWebApiAuthBadRequest    = (int)0x82200400,
+	kErrWebApiAuthUnauthorized  = (int)0x82200401,
+	kErrWebApiFriendListPrivate = (int)0x8220220C,
+	kErrWebApiSessionMemberMiss = (int)0x8220400D,
+	kErrWebApiTokenExpired      = (int)0x82204101
 };
 
 /* Target profile relation state */
@@ -205,6 +222,7 @@ struct ProfileData {
 	paf::string sessionTitleId;
 	paf::string sessionAltTitleIds;
 	paf::string sessionTitleName;
+	paf::intrusive_ptr<paf::graph::Surface> sessionImage;
 	SceUInt64 sessionCreateTimestamp;
 	int sessionMaxUser;
 	int sessionMemberCount;
@@ -361,20 +379,15 @@ int UnmountFriendsDb();
 int WebApiSystemInit();
 void WebApiSystemTerm();
 int WebApiFetchProfile(const char *onlineId, ProfileData *outProfile);
-int WebApiFetchProfilePanel(const char *onlineId, ProfileData *outProfile);
-int WebApiFetchFriendCount(const char *onlineId, int *outCount);
-int WebApiFetchFriendList(const char *onlineId, int offset, int limit,
-			  paf::vector<SessionMemberEntry> *outFriends);
-int WebApiFetchRequestMessage(const char *selfOnlineId, const char *targetOnlineId,
-			      paf::string *outMessage);
-int WebApiFetchUserSessions(const char *onlineId, ProfileData *outProfile);
 int WebApiFetchSessionDetail(const char *sessionId, const char *npLang, int mode,
 			     ProfileData *outProfile);
-int WebApiFetchSessionImage(const char *sessionId,
-			    paf::intrusive_ptr<paf::graph::Surface> *outSurf);
-int WebApiFetchProfilesBatch(const paf::vector<paf::string> &onlineIds, bool includeRelation,
-			     paf::vector<SessionMemberEntry> *outEntries);
-int WebApiFetchSessionInvitationGames(const char *titleId, paf::vector<paf::string> *outAltTitleIds);
+int ResetWebApiContext();
+
+/* SceFriendLib JID, URI escape, and time text helpers (0x810568da..0x81056ad4, 0x81058796) */
+SceInt32 FriendLibJidToNpId(SceNpId *outNpId, const paf::string &jidStr, bool includeResource);
+SceInt32 FriendLibNpIdToJid(paf::string &outJid, const SceNpId *npId, bool includeResource);
+SceInt32 FriendLibUriEscape(paf::string &outEscaped, const char *rawText);
+void FriendLibSetTimeText(paf::ui::Widget *widget, const SceDateTime *dt);
 
 int FetchPlayedGamesHistory(const SceNpId *npId, bool isSelf,
 			    paf::vector<PlayedGameEntry> *outGames);
@@ -419,7 +432,11 @@ void BuildProfileSessionPage(paf::Plugin *plugin, paf::ui::Widget *page,
 void BuildProfileActionMenu(paf::Plugin *plugin, paf::ui::Widget *anchor,
 			    const ProfileData *profile);
 
-/* Contacts PA sub-plugin (npp2_contacts_pa.cpp) */
+/* Contacts PA sub-plugin & SceNpUtility init/term (npp2_contacts_pa.cpp) */
+SceInt32 NpUtilInitInternal(SceUInt32 mode, void *(*allocFn)(SceSize), void (*freeFn)(void *),
+			    SceSize poolSize, void *poolMem);
+SceInt32 NpUtilInit(void *(*allocFn)(SceSize), void (*freeFn)(void *));
+SceInt32 NpUtilTerm();
 void LoadContactsPaPlugin(const SceNpId *targetNpId, void (*onFinished)(SceInt32, void *),
 			  void *userArg);
 void AbortContactsPaPlugin();
@@ -445,17 +462,17 @@ public:
 	~FriendsImageCacheManager();
 
 	SceInt32 Initialize(paf::graph::SurfacePool *pool, const char *cacheRoot);
-	void Terminate();
+	SceInt32 Terminate();
 	SceInt32 BuildCachePath(const char *url, paf::string &outPath);
-	SceInt32 LoadSurface(const char *url, paf::intrusive_ptr<paf::graph::Surface> *outSurf);
-	SceInt32 SaveToDiskCache(const char *url, const void *data, SceSize size);
 	void ClearMemoryCache();
+	void *GetCacheManager() const { return m_cacheManager; }
+	paf::graph::SurfacePool *GetSurfacePool() const { return m_pool; }
 
 private:
 	paf::thread::RMutex m_lock;
 	paf::graph::SurfacePool *m_pool;
 	paf::string m_cacheDir;
-	paf::map<paf::string, paf::intrusive_ptr<paf::graph::Surface> > m_entries;
+	void *m_cacheManager;
 	bool m_initialized;
 };
 
