@@ -133,7 +133,7 @@ struct ScsiSenseData {
 
 #define UNITS			8
 #define SENSE_UNIT_OTHER	7	/* the sense of every LUN above 6 */
-#define PACKET_SIZE		512	/* the buffered transfer size */
+#define PACKET_SIZE		512u	/* the buffered transfer size */
 #define DEVICE_INFO_SIZE	512
 #define IDSTORAGE_LEAF_USB	0x112	/* the serial number */
 #define STORAGE_THREAD_CPU	0x80000
@@ -525,15 +525,10 @@ int SceUsbstorForDriver_D3C7EE70(const void *buffer, unsigned size, unsigned tim
 	if (previous >= requested)
 		return 0;
 	limit = size < requested - previous ? size : requested - previous;
-	if (!(limit & (s.packetSize - 1))) {
-		if (!s.send.request.size) {
-			s.send.request.data = (void *)buffer;
-			s.send.request.size = limit;
-			return flushSend(timeout);
-		}
-		s.send.request.data = s.sendBuffer;
-		if (!limit)
-			return 0;
+	if (!(limit & (s.packetSize - 1)) && !s.send.request.size) {
+		s.send.request.data = (void *)buffer;
+		s.send.request.size = limit;
+		return flushSend(timeout);
 	}
 	s.send.request.data = s.sendBuffer;
 	while (limit) {
@@ -544,15 +539,12 @@ int SceUsbstorForDriver_D3C7EE70(const void *buffer, unsigned size, unsigned tim
 		p += n;
 		s.send.request.size += n;
 		if (s.send.request.size < PACKET_SIZE)
-			return copied;
+			break;
 		result = sendPacket(timeout);
 		if (result < 0)
 			return result;
-		if (!limit)
-			return copied;
-		s.send.request.size = 0;
 	}
-	return 0;
+	return copied;
 }
 
 /* name unknown: receive data from the host (a data-out command) */
