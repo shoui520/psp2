@@ -100,6 +100,38 @@ SwTripleOwner::~SwTripleOwner()
 	delete m_ownedA;
 }
 
+/* ---- SwAkeSessionUnit ---- */
+
+__attribute__((used)) SwAkeSessionUnit::SwAkeSessionUnit(uint32_t sessionId)
+	: m_sessionId(sessionId)
+{
+}
+
+__attribute__((used)) SwAkeSessionUnit::~SwAkeSessionUnit()
+{
+}
+
+__attribute__((used)) int SwAkeSessionUnit::init()
+{
+	return 0;
+}
+
+/* ---- SwAkeSessionUnitAux ---- */
+
+__attribute__((used)) SwAkeSessionUnitAux::SwAkeSessionUnitAux(uint32_t sessionId)
+	: m_sessionId(sessionId)
+{
+}
+
+__attribute__((used)) SwAkeSessionUnitAux::~SwAkeSessionUnitAux()
+{
+}
+
+__attribute__((used)) int SwAkeSessionUnitAux::init()
+{
+	return 0;
+}
+
 /* ---- SwAkeSessionOwner ---- */
 
 __attribute__((used)) SwAkeSessionOwner::SwAkeSessionOwner(uint32_t sessionId,

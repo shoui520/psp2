@@ -10,6 +10,30 @@
 
 class SwTripleOwner;
 
+/* 8-byte session unit: a session id plus a virtual destructor */
+class SwAkeSessionUnit {
+public:
+	explicit SwAkeSessionUnit(uint32_t sessionId);
+	virtual ~SwAkeSessionUnit();
+
+	int init();
+
+private:
+	uint32_t m_sessionId;		/* +0x04 */
+};
+
+/* 8-byte auxiliary session unit */
+class SwAkeSessionUnitAux {
+public:
+	explicit SwAkeSessionUnitAux(uint32_t sessionId);
+	virtual ~SwAkeSessionUnitAux();
+
+	int init();
+
+private:
+	uint32_t m_sessionId;		/* +0x04 */
+};
+
 /* 12-byte session owner: session id and the triple owner */
 class SwAkeSessionOwner {
 public:
