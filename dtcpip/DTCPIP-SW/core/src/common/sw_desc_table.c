@@ -183,3 +183,8 @@ uint32_t swDescriptorTableInit(void)
 
 	return g_swDescriptorTable[0];
 }
+
+const unsigned long long g_swAkeStatusCommandMask = 0x40ULL;
+const unsigned long long g_swAkeStatusResponseMask = 0x1000000ULL;
+const unsigned long long g_swAkeStatusCommandMask000000 = 0x40000000ULL;
+const unsigned long long g_swAkeStatusResponseMask0000 = 0x10000000000ULL;

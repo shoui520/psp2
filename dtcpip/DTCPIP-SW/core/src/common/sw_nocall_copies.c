@@ -1767,3 +1767,61 @@ void swFreeIgnoredArgCopy(void *unused, void *self)
 	free(self);
 }
 
+
+/* 64-bit packet type-mask predicates at +0x18 */
+struct SwPacketTypeMaskView {
+	unsigned char gap[0x18];
+	unsigned long long value;
+};
+
+extern const unsigned long long g_swAkeStatusCommandMask;
+
+int swPacketTypeStatusCommandCopy(void *self)
+{
+	unsigned char result = 0;
+
+	if (((struct SwPacketTypeMaskView *)self)->value == g_swAkeStatusCommandMask)
+		result = 1;
+	else
+		result = 0;
+	return result;
+}
+
+extern const unsigned long long g_swAkeStatusResponseMask;
+
+int swPacketTypeStatusResponseCopy(void *self)
+{
+	unsigned char result = 0;
+
+	if (((struct SwPacketTypeMaskView *)self)->value == g_swAkeStatusResponseMask)
+		result = 1;
+	else
+		result = 0;
+	return result;
+}
+
+extern const unsigned long long g_swAkeStatusCommandMask000000;
+
+int swPacketTypeRejectResponseCopy(void *self)
+{
+	unsigned char result = 0;
+
+	if (((struct SwPacketTypeMaskView *)self)->value == g_swAkeStatusCommandMask000000)
+		result = 1;
+	else
+		result = 0;
+	return result;
+}
+
+extern const unsigned long long g_swAkeStatusResponseMask0000;
+
+int swPacketTypeMoveCopy(void *self)
+{
+	unsigned char result = 0;
+
+	if (((struct SwPacketTypeMaskView *)self)->value == g_swAkeStatusResponseMask0000)
+		result = 1;
+	else
+		result = 0;
+	return result;
+}
