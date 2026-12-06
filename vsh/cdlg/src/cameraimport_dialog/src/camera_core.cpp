@@ -617,18 +617,19 @@ int CameraIf::ReadFrame(intrusive_ptr<Surface> *surface, CameraFrameInfo *outInf
 }
 
 /* MainThreadCaller */
-MainThreadCaller::MainThreadCaller()
+/* 0x810090A4 */
+__attribute__((noinline)) MainThreadCaller::MainThreadCaller()
 	: m_mutex("SceCameraCoreMainThreadCallerMutex", 0),
 	  m_cond(m_mutex, "SceCameraCoreMainThreadCallerCond", 0), m_listener(NULL), m_event(0),
 	  m_arg(0), m_result(0)
 {
 }
 
-MainThreadCaller::~MainThreadCaller()
+__attribute__((noinline)) MainThreadCaller::~MainThreadCaller()
 {
 }
 
-void MainThreadCaller::Invoke(CameraCoreListener *listener, int event, int arg, int result)
+__attribute__((noinline)) void MainThreadCaller::Invoke(CameraCoreListener *listener, int event, int arg, int result)
 {
 	if (listener == NULL)
 		return;
@@ -637,7 +638,8 @@ void MainThreadCaller::Invoke(CameraCoreListener *listener, int event, int arg, 
 	m_event = event;
 	m_arg = arg;
 	m_result = result;
-	common::MainThreadCallList::Register(CallbackEntry, this);
+	thread::CallQueue::main_thread_callqueue.Enqueue(
+		"SceCameraCoreMainThreadCallerCB", CallbackEntry, this);
 	m_cond.Wait(0);
 	m_mutex.Unlock();
 }
@@ -752,7 +754,7 @@ int CameraDeviceThread::SetConfig(int resolutionPreset, int framerateType, int f
 
 	DispatchEvent(CAMERA_CORE_EVENT_RESOLUTION_CHANGING, (void *)m_deviceId, 0);
 	m_loopMutex.Lock();
-	if (!m_listeners.size() || m_surfacePool == NULL) {
+	if (m_listeners.IsEmpty() || m_surfacePool == NULL) {
 		DispatchEvent(CAMERA_CORE_EVENT_RESOLUTION_CHANGED, (void *)m_deviceId, 0);
 	} else {
 		m_needReopen = true;
@@ -773,7 +775,7 @@ int CameraDeviceThread::SetProperty(uint32_t propId, int value)
 
 	DispatchEvent(CAMERA_CORE_EVENT_PROPERTY_CHANGING, (void *)m_deviceId, 0);
 	m_loopMutex.Lock();
-	if (!m_listeners.size() || m_surfacePool == NULL)
+	if (m_listeners.IsEmpty() || m_surfacePool == NULL)
 		DispatchEvent(CAMERA_CORE_EVENT_PROPERTY_CHANGED, (void *)m_deviceId, 0);
 	m_loopMutex.Unlock();
 	return 0;
@@ -793,44 +795,79 @@ int CameraDeviceThread::SetSurfacePool(SurfaceInstancePool *pool)
 
 		DispatchEvent(CAMERA_CORE_EVENT_FRAME_READY, &emptyPacket, 0);
 	}
-	if (!!m_listeners.size() && m_surfacePool != NULL)
+	if (!m_listeners.IsEmpty() && m_surfacePool != NULL)
 		m_loopCond.NotifyAll();
 	m_loopMutex.Unlock();
 	return 0;
 }
 
-void CameraDeviceThread::AddListener(CameraDeviceListener *listener)
+void CameraDeviceThread::AddListener(CameraCoreListener *listener)
 {
 	if (listener == NULL)
 		return;
 	m_loopMutex.Lock();
-	m_listeners.push_back(listener);
-	if (!!m_listeners.size() && m_surfacePool != NULL)
+	m_listeners.Add(listener);
+	if (!m_listeners.IsEmpty() && m_surfacePool != NULL)
 		m_loopCond.NotifyAll();
 	m_loopMutex.Unlock();
 }
 
-void CameraDeviceThread::RemoveListener(CameraDeviceListener *listener)
+__attribute__((noinline)) void CameraDeviceThread::RemoveListener(CameraCoreListener *listener)
 {
 	if (listener == NULL)
 		return;
 	m_loopMutex.Lock();
-	for (list<CameraDeviceListener *>::iterator it = m_listeners.begin();
-	     it != m_listeners.end(); ++it) {
-		if (*it == listener) {
-			m_listeners.erase(it);
-			break;
-		}
-	}
+	m_listeners.Remove(listener);
 	m_loopMutex.Unlock();
 }
 
 void CameraDeviceThread::DispatchEvent(int event, void *arg, int result)
 {
-	for (list<CameraDeviceListener *>::iterator it = m_listeners.begin();
-	     it != m_listeners.end(); ++it) {
+	m_listeners.Notify(event, arg, result);
+}
+
+/* CameraDeviceListenerList (0x81008FC4..0x810090A4) */
+__attribute__((noinline)) CameraDeviceListenerList::~CameraDeviceListenerList()
+{
+}
+
+/* 0x81008FC4 */
+__attribute__((noinline)) void CameraDeviceListenerList::Add(CameraCoreListener *listener)
+{
+	if (listener == NULL)
+		return;
+	for (list<CameraCoreListener *>::iterator it = m_list.begin(); it != m_list.end(); ++it) {
+		if (*it == listener)
+			return;
+	}
+	m_list.push_back(listener);
+}
+
+/* 0x8100900C */
+__attribute__((noinline)) void CameraDeviceListenerList::Remove(CameraCoreListener *listener)
+{
+	if (listener == NULL)
+		return;
+	for (list<CameraCoreListener *>::iterator it = m_list.begin(); it != m_list.end(); ++it) {
+		if (*it == listener) {
+			m_list.erase(it);
+			break;
+		}
+	}
+}
+
+/* 0x81009044 */
+__attribute__((noinline)) bool CameraDeviceListenerList::IsEmpty() const
+{
+	return m_list.size() == 0;
+}
+
+/* 0x8100904E */
+__attribute__((noinline)) void CameraDeviceListenerList::Notify(int event, void *arg, int result)
+{
+	for (list<CameraCoreListener *>::iterator it = m_list.begin(); it != m_list.end(); ++it) {
 		if (*it != NULL)
-			(*it)->OnDeviceEvent(event, arg, result);
+			(*it)->OnCameraEvent(event, (int)(intptr_t)arg, result);
 	}
 }
 
@@ -882,7 +919,7 @@ void CameraDeviceThread::EntryFunction()
 		CameraFramePacket emptyPacket;
 
 		DispatchEvent(CAMERA_CORE_EVENT_FRAME_READY, &emptyPacket, 0);
-		if (((!m_listeners.size() || m_surfacePool == NULL) && !IsCanceled()) ||
+		if (((m_listeners.IsEmpty() || m_surfacePool == NULL) && !IsCanceled()) ||
 		    waitForWake) {
 			waitForWake = false;
 			m_loopCond.Wait(0);
@@ -919,7 +956,7 @@ void CameraDeviceThread::EntryFunction()
 
 		for (;;) {
 			m_loopMutex.Lock();
-			bool shouldStop = !m_listeners.size() || m_surfacePool == NULL ||
+			bool shouldStop = m_listeners.IsEmpty() || m_surfacePool == NULL ||
 					  IsCanceled() || m_needReopen;
 
 			m_loopMutex.Unlock();
@@ -958,7 +995,7 @@ void CameraDeviceThread::EntryFunction()
 
 			if (capRet != 1) {
 				m_loopMutex.Lock();
-				if (!!m_listeners.size() && m_surfacePool != NULL && !IsCanceled())
+				if (!m_listeners.IsEmpty() && m_surfacePool != NULL && !IsCanceled())
 					DispatchEvent(CAMERA_CORE_EVENT_FRAME_READY, &packet, capRet);
 				if (capRet == CAMERA_CORE_ERROR_FORCED_STOP) {
 					if (m_errorListener != NULL)
@@ -1018,11 +1055,6 @@ void DeviceController::UpdateFrame(const intrusive_ptr<Surface> &surface,
 	m_mutex.Unlock();
 }
 
-int DeviceController::GetDeviceId() const
-{
-	return m_device != NULL ? m_device->GetDeviceId() : CAMERA_CORE_DEVICE_NONE;
-}
-
 int DeviceController::SetDevice(int deviceId)
 {
 	int curId = GetDeviceId();
@@ -1057,18 +1089,18 @@ int DeviceController::GetCurrentFrame(intrusive_ptr<Surface> *outSurface, Camera
 	return ret;
 }
 
-void DeviceController::OnDeviceEvent(int event, void *arg, int result)
+void DeviceController::OnCameraEvent(int event, int arg, int result)
 {
 	if (event == CAMERA_CORE_EVENT_FRAME_READY) {
-		if (arg != NULL && !m_paused) {
-			CameraFramePacket *pkt = (CameraFramePacket *)arg;
+		if (arg != 0 && !m_paused) {
+			CameraFramePacket *pkt = reinterpret_cast<CameraFramePacket *>(arg);
 
 			UpdateFrame(pkt->surface, pkt->info);
 		}
 		return;
 	}
 	if (m_callback != NULL)
-		m_callback->OnCameraEvent(event, (int)arg, result);
+		m_callback->OnCameraEvent(event, arg, result);
 }
 
 /* ImageEncodeJobItem */
@@ -1104,18 +1136,11 @@ ImageEncodeJobItem::~ImageEncodeJobItem()
 	m_overlay.surface = NULL;
 }
 
-int ImageEncodeJobItem::Run()
-{
-	int ret = PictureFileCreatorEncode(this);
-
-	m_input.surface = NULL;
-	m_overlay.surface = NULL;
-	return ret;
-}
-
+/* 0x8100A378 */
 void ImageEncodeJobItem::Finish(int result)
 {
 	m_result = result;
+	paf::common::SlotJobItem::Finish(result);
 }
 
 /* Global SceCameraCore API */
@@ -1145,7 +1170,7 @@ int CameraCoreInit(CameraCoreListener *errorListener)
 			err = initErr;
 	}
 	if ((int)err >= 0) {
-		err = (uint32_t)PictureFileCreatorInit();
+		err = (uint32_t)pictureFileCreatorInit();
 		if (err == 0)
 			err = (uint32_t)PhotoExportInit();
 	}

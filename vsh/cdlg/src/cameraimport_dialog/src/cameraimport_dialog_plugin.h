@@ -25,7 +25,7 @@
 /* Camera import dialog error codes */
 #define CAMERAIMPORT_PLUGIN_ERROR_NO_WORK_MEMORY	((int)0x80104722)
 #define CAMERAIMPORT_PLUGIN_ERROR_API_NAME		((int)0x80104721)
-#define CAMERAIMPORT_PLUGIN_ERROR_GENERIC		((int)0x800201FF)
+#define CAMERAIMPORT_PLUGIN_ERROR_GENERIC		((int)0x8002047F)
 #define CAMERAIMPORT_PLUGIN_ERROR_DEVICE_UNAVAILABLE	((int)0x80104704)
 #define CAMERAIMPORT_PLUGIN_ERROR_CAMERA_IN_USE		((int)0x80104701)
 
@@ -66,7 +66,6 @@ public:
 	virtual int Close();
 	virtual void OnInit(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnDecide(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
-	virtual void OnButton(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnEvent(EventDispatcher *sender, int32_t event, void *arg);
 	virtual void OnPadInput(const paf::inputdevice::pad::Data *data,
 				const paf::inputdevice::pad::Data *pre);

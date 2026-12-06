@@ -18,6 +18,7 @@
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_pool.h>
 #include <thread/thread.h>
+#include "picture_file_creator_internal.h"
 
 /* SceCameraCore error codes */
 #define CAMERA_CORE_ERROR_GENERIC		((int)0x80103E01)
@@ -135,37 +136,6 @@ struct CameraPhotoMeta {
 	paf::string software;
 };
 
-/* Optional string or rational MakerNote tag */
-struct CameraMakerNoteStringTag {
-	CameraMakerNoteStringTag() : present(false) {}
-
-	paf::string value;
-	bool present;
-};
-
-struct CameraMakerNoteRationalTag {
-	CameraMakerNoteRationalTag() : numerator(0), denominator(0), present(false) {}
-
-	uint32_t numerator;
-	uint32_t denominator;
-	bool present;
-};
-
-/* PlayStation MakerNote metadata */
-struct CameraMakerNoteParam {
-	CameraMakerNoteStringTag album;
-	CameraMakerNoteStringTag gameTitle;
-	CameraMakerNoteStringTag gameDescription;
-	CameraMakerNoteStringTag gameContentId;
-	CameraMakerNoteStringTag comment;
-	CameraMakerNoteStringTag effectVersion;
-	CameraMakerNoteStringTag frameId;
-	CameraMakerNoteRationalTag altitudeAccuracy;
-	CameraMakerNoteRationalTag directionAccuracy;
-	CameraMakerNoteRationalTag locationAccuracy;
-	CameraMakerNoteRationalTag yawPitchRoll;
-};
-
 /* Input image description for ImageEncodeJobItem */
 struct CameraEncodeInput {
 	CameraEncodeInput()
@@ -177,7 +147,7 @@ struct CameraEncodeInput {
 	CameraFrameInfo *frameInfo;
 	CameraLocationInfo *locationInfo;
 	CameraPhotoMeta *photoMeta;
-	CameraMakerNoteParam *makerNote;
+	PictureMakerNote *makerNote;
 };
 
 /* Overlay image description for ImageEncodeJobItem */
@@ -292,11 +262,17 @@ public:
 	int m_result;
 };
 
-/* Listener list helper for CameraDeviceThread */
-class CameraDeviceListener {
+/* Deduplicating listener list (0x81008FC4..0x810090A4) */
+class CameraDeviceListenerList {
 public:
-	virtual ~CameraDeviceListener() {}
-	virtual void OnDeviceEvent(int event, void *arg, int result) = 0;
+	~CameraDeviceListenerList();
+	void Add(CameraCoreListener *listener);
+	void Remove(CameraCoreListener *listener);
+	bool IsEmpty() const;
+	void Notify(int event, void *arg, int result);
+
+private:
+	paf::list<CameraCoreListener *> m_list;
 };
 
 /* Background camera capture thread */
@@ -313,8 +289,8 @@ public:
 	int SetConfig(int resolutionPreset, int framerateType, int formatType);
 	int SetProperty(uint32_t propId, int value);
 	int SetSurfacePool(SurfaceInstancePool *pool);
-	void AddListener(CameraDeviceListener *listener);
-	void RemoveListener(CameraDeviceListener *listener);
+	void AddListener(CameraCoreListener *listener);
+	void RemoveListener(CameraCoreListener *listener);
 
 private:
 	int OpenAndStart(int resolutionPreset, int framerateType, int formatType);
@@ -323,7 +299,7 @@ private:
 
 	bool m_initialized;
 	SurfaceInstancePool *m_surfacePool;
-	paf::list<CameraDeviceListener *> m_listeners;
+	CameraDeviceListenerList m_listeners;
 	int m_deviceId;
 	int m_resolutionPreset;
 	int m_framerateType;
@@ -341,13 +317,16 @@ private:
 };
 
 /* Per-widget camera frame controller */
-class DeviceController : public CameraDeviceListener {
+class DeviceController : public CameraCoreListener {
 public:
 	DeviceController(CameraCoreListener *callback);
 	virtual ~DeviceController();
-	virtual void OnDeviceEvent(int event, void *arg, int result);
+	virtual void OnCameraEvent(int event, int arg, int result);
 
-	int GetDeviceId() const;
+	inline int GetDeviceId() const
+	{
+		return m_device != NULL ? m_device->GetDeviceId() : CAMERA_CORE_DEVICE_NONE;
+	}
 	int SetDevice(int deviceId);
 	int GetCurrentFrame(paf::intrusive_ptr<paf::graph::Surface> *outSurface,
 			    CameraFrameInfo *outInfo);
@@ -388,7 +367,9 @@ public:
 	int m_outputOrientation;
 	int m_result;
 	uint32_t m_encodedSize;
-	CameraMakerNoteParam m_makerNoteCopy;
+	PictureExifData m_exif;
+	PictureExifGpsData m_gps;
+	PictureMakerNote m_makerNoteCopy;
 };
 
 /* Global SceCameraCore API */

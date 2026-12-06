@@ -318,7 +318,7 @@ void CameraImportDialog::OpenErrorDialog(int errorCode)
 		return;
 	m_pendingError = errorCode;
 
-	GuiDialogParam param(IDParam("", 0xC51B20F4U));
+	GuiDialogParam param(IDParam("", 0xC51AA4A4U));
 
 	param.plugin = m_plugin;
 	param.type = errorCode;

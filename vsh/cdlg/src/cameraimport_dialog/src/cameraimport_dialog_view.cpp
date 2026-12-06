@@ -56,23 +56,23 @@ using namespace paf::job;
 using namespace paf::ui;
 
 /* Resource widget ID hashes (from cameraimport_dialog_plugin.rco) */
-#define WIDGET_ID_CAMERA_PAGE		0xDDC04196U
+#define WIDGET_ID_CAMERA_PAGE		0xDDC04996U
 #define WIDGET_ID_VIEWFINDER_PLANE	0xFDE92FD8U
-#define WIDGET_ID_FLASH_PLANE		0xC7519CE6U
-#define WIDGET_ID_CONTROLS_PLANE	0x683D5B1CU
-#define WIDGET_ID_CONTROLS_TEMPLATE	0x78FA2B9DU
-#define WIDGET_ID_CANCEL_BTN		0xF0A5BF8AU
+#define WIDGET_ID_FLASH_PLANE		0xC75194E6U
+#define WIDGET_ID_CONTROLS_PLANE	0x683D571CU
+#define WIDGET_ID_CONTROLS_TEMPLATE	0x78FA2F9DU
+#define WIDGET_ID_CANCEL_BTN		0xF0A5BCEAU
 #define WIDGET_ID_CAMERA_SWITCH_BTN	0xCF5B7B74U
-#define WIDGET_ID_RES_SWITCH_BTN	0x0E603A36U
+#define WIDGET_ID_RES_SWITCH_BTN	0x0E604636U
 #define WIDGET_ID_SHUTTER_BTN		0xFF106454U
 #define WIDGET_ID_CONFIRM_BAR		0xBB89B6B6U
-#define WIDGET_ID_CONFIRM_TEMPLATE	0x39AE2D2DU
+#define WIDGET_ID_CONFIRM_TEMPLATE	0x39AE4D2DU
 #define WIDGET_ID_CONFIRM_OK_BTN	0xF78AE0C1U
-#define WIDGET_ID_CONFIRM_RETAKE_BTN	0x757D2C51U
+#define WIDGET_ID_CONFIRM_RETAKE_BTN	0x757D2C50U
 
 /* Shutter button icon texture ID hashes */
-#define TEXTURE_ID_SHUTTER_NORMAL	0x92C039B8U
-#define TEXTURE_ID_SHUTTER_PRESSED	0x8FD6EB86U
+#define TEXTURE_ID_SHUTTER_NORMAL	0x92C07038U
+#define TEXTURE_ID_SHUTTER_PRESSED	0x8FD6EA86U
 
 /* UI state bitmask (m_uiFlags) */
 #define VIEW_FLAG_FLASH_DONE		0x00000001U
@@ -208,7 +208,7 @@ int CameraImportView::OnDestroy()
 	return DialogPage::OnDestroy();
 }
 
-void CameraImportView::OnTick()
+__attribute__((noinline)) void CameraImportView::OnTick()
 {
 	if (!IsOpen())
 		return;
@@ -242,7 +242,7 @@ int CameraImportView::Open()
 	return 0;
 }
 
-CameraViewWidget *CameraImportView::FindCameraViewWidget()
+__attribute__((noinline)) CameraViewWidget *CameraImportView::FindCameraViewWidget()
 {
 	if (!IsOpen())
 		return NULL;
@@ -1095,13 +1095,6 @@ void CameraImportView::OnDecide(int32_t type, Handler *self, Event *e)
 	default:
 		break;
 	}
-}
-
-void CameraImportView::OnButton(int32_t type, Handler *self, Event *e)
-{
-	(void)type;
-	(void)self;
-	(void)e;
 }
 
 void CameraImportView::ConfirmFadeOutEndCB(int32_t type, Handler *self, Event *e, void *userData)

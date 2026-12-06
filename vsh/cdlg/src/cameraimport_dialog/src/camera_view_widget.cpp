@@ -96,11 +96,6 @@ job::JobQueue *CameraImportJobQueueGet(int index)
 	return s_jobQueuePool->queues[index];
 }
 
-job::JobQueue *CameraImportJobQueueGetEncode(void)
-{
-	return CameraImportJobQueueGet(3);
-}
-
 /* CameraViewWidget */
 const char *CameraViewWidget::WidgetType()
 {
