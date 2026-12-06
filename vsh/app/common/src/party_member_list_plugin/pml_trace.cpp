@@ -9,47 +9,9 @@ using namespace paf::common;
 using namespace paf::datetime;
 using namespace paf::thread;
 
-static vector<PmlTraceAppender *> s_pmlTraceAppenders;
 static PmlTraceLock *s_pmlTraceLock = NULL;
 static PmlTraceReloadState *s_pmlTraceReloadState = NULL;
 static RWLock s_pmlTraceReloadLock("ScePmlTraceReload", 0);
-
-static inline string PmlExtractBaseName(const char *path)
-{
-	string full(path);
-	size_t pos = full.rfind("\\", string::npos, sce_paf_strlen("\\"));
-	if (pos == string::npos)
-		pos = full.rfind("/", string::npos, sce_paf_strlen("/"));
-	return full.substr(pos + 1, full.size());
-}
-
-static inline string PmlExtractFuncName(const char *func)
-{
-	string full(func);
-	size_t pos = full.rfind(":", string::npos, sce_paf_strlen(":"));
-	return full.substr(pos + 1, full.size());
-}
-
-string PmlTraceFormat(const char *fmt, ...)
-{
-	va_list args;
-	char dummy[4];
-
-	va_start(args, fmt);
-	int len = sce_paf_vsnprintf(dummy, 0, fmt, args) + 1;
-	char *buf = (char *)::operator new((size_t)len);
-	if (buf != NULL) {
-		for (size_t i = 0; i < (size_t)len; ++i)
-			buf[i] = '\0';
-	}
-	sce_paf_vsnprintf(buf, (size_t)len, fmt, args);
-	va_end(args);
-
-	string result(buf);
-	if (buf != NULL)
-		::operator delete(buf);
-	return result;
-}
 
 /* ---- PmlTraceLevelFilter ---- */
 
@@ -69,36 +31,6 @@ bool PmlTraceLevelFilter::Match(SceInt32 type, const char *tag, SceInt32 level, 
 	if (type != m_type)
 		return true;
 	return m_maxLevel == 0 || level <= m_maxLevel;
-}
-
-/* ---- PmlTraceTagFilter ---- */
-
-__attribute__((noinline)) PmlTraceTagFilter::PmlTraceTagFilter(SceInt32 type, const vector<string> &tags)
-	: m_type(type), m_tags(tags)
-{
-}
-
-PmlTraceTagFilter::~PmlTraceTagFilter()
-{
-}
-
-bool PmlTraceTagFilter::Match(SceInt32 type, const char *tag, SceInt32 level, const char *msg)
-{
-	(void)level;
-	(void)msg;
-	if (type != m_type)
-		return true;
-	if (m_tags.empty())
-		return true;
-	if (tag == "")
-		return true;
-
-	string target(tag);
-	for (vector<string>::iterator it = m_tags.begin(); it != m_tags.end(); ++it) {
-		if (*it == tag)
-			return true;
-	}
-	return false;
 }
 
 /* ---- PmlTraceStringFilter ---- */
@@ -125,46 +57,6 @@ bool PmlTraceStringFilter::Match(SceInt32 type, const char *tag, SceInt32 level,
 	if (text.find(m_pattern) != string::npos)
 		return true;
 	return false;
-}
-
-/* ---- PmlTraceConsoleAppender ---- */
-
-PmlTraceConsoleAppender::PmlTraceConsoleAppender(const string &name,
-						 const vector<string> &tags,
-						 const string &level1,
-						 const string &level2,
-						 const string &pattern)
-{
-	(void)name;
-	m_filters.push_back(new PmlTraceLevelFilter(1, level1));
-	m_filters.push_back(new PmlTraceTagFilter(1, tags));
-	m_filters.push_back(new PmlTraceStringFilter(1, pattern));
-	m_filters.push_back(new PmlTraceLevelFilter(0, level2));
-	m_filters.push_back(new PmlTraceTagFilter(0, tags));
-}
-
-PmlTraceConsoleAppender::~PmlTraceConsoleAppender()
-{
-	for (vector<PmlTraceFilter *>::iterator it = m_filters.begin();
-	     it != m_filters.end(); ++it) {
-		if (*it != NULL)
-			delete *it;
-	}
-}
-
-void PmlTraceConsoleAppender::Write(const PmlTraceRecord &record)
-{
-	for (vector<PmlTraceFilter *>::iterator it = m_filters.begin();
-	     it != m_filters.end(); ++it) {
-		if (!(*it)->Match(record.formatType, record.tag, record.level, record.message))
-			return;
-	}
-
-	string baseName = PmlExtractBaseName(record.fileName);
-	string funcName = PmlExtractFuncName(record.funcName);
-
-	if (record.formatType == 0 || record.formatType == 1)
-		sce_paf_printf_dummy();
 }
 
 /* ---- PmlTraceFileAppender ---- */
@@ -255,17 +147,6 @@ void PmlTraceFileAppender::Write(const PmlTraceRecord &record)
 	}
 }
 
-/* ---- PmlTraceReloadState ---- */
-
-__attribute__((noinline)) PmlTraceReloadState::PmlTraceReloadState(SceInt32 flags, const vector<SceInt32> &levels)
-	: m_flags(flags), m_levels(levels)
-{
-}
-
-__attribute__((noinline)) PmlTraceReloadState::~PmlTraceReloadState()
-{
-}
-
 /* ---- PmlTrace ---- */
 
 void PmlTrace::Init()
@@ -275,7 +156,7 @@ void PmlTrace::Init()
 		string level1("0");
 		string level2("0");
 		string pattern("");
-		s_pmlTraceAppenders.push_back(
+		g_pmlTraceAppenders.push_back(
 			new PmlTraceConsoleAppender("CON", tags, level1, level2, pattern));
 	}
 	{
@@ -285,7 +166,7 @@ void PmlTrace::Init()
 		string pattern("");
 		string filePath("");
 		string openMode("w");
-		s_pmlTraceAppenders.push_back(
+		g_pmlTraceAppenders.push_back(
 			new PmlTraceFileAppender("FILE", tags, level1, level2, pattern,
 						 filePath, openMode));
 	}
@@ -301,12 +182,12 @@ void PmlTrace::Term()
 		delete s_pmlTraceLock;
 		s_pmlTraceLock = NULL;
 	}
-	for (vector<PmlTraceAppender *>::iterator it = s_pmlTraceAppenders.begin();
-	     it != s_pmlTraceAppenders.end(); ++it) {
+	for (vector<PmlTraceAppender *>::iterator it = g_pmlTraceAppenders.begin();
+	     it != g_pmlTraceAppenders.end(); ++it) {
 		if (*it != NULL)
 			delete *it;
 	}
-	s_pmlTraceAppenders.clear();
+	g_pmlTraceAppenders.clear();
 }
 
 void PmlTrace::BeginReload(SceInt32 flags, const vector<SceInt32> &levels)

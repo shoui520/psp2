@@ -6,6 +6,8 @@
 
 using namespace paf;
 
+static const math::v4 s_pmlDialogDefaultTint(0.6f, 0.6f, 0.6f, 1.0f);
+
 /* ---- PmlMessageDialogCallbackObject ---- */
 
 __attribute__((noinline)) PmlMessageDialogCallbackObject::PmlMessageDialogCallbackObject(PmlObserver *observer)

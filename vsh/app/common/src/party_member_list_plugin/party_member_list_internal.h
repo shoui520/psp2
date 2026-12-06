@@ -394,10 +394,9 @@ private:
 
 class PmlTraceFilter {
 public:
-	virtual ~PmlTraceFilter() = 0;
+	virtual ~PmlTraceFilter() {}
 	virtual bool Match(SceInt32 type, const char *tag, SceInt32 level, const char *msg) = 0;
 };
-inline PmlTraceFilter::~PmlTraceFilter() {}
 
 class PmlTraceLevelFilter : public PmlTraceFilter {
 public:
@@ -434,9 +433,10 @@ private:
 
 class PmlTraceAppender {
 public:
-	virtual ~PmlTraceAppender() {}
+	virtual ~PmlTraceAppender() = 0;
 	virtual void Write(const PmlTraceRecord &record) = 0;
 };
+inline PmlTraceAppender::~PmlTraceAppender() {}
 
 class PmlTraceConsoleAppender : public PmlTraceAppender {
 public:
@@ -490,6 +490,23 @@ public:
 };
 
 paf::string PmlTraceFormat(const char *fmt, ...);
+extern paf::vector<PmlTraceAppender *> g_pmlTraceAppenders;
+
+static inline paf::string PmlExtractBaseName(const char *path)
+{
+	paf::string full(path);
+	size_t pos = full.rfind("\\", paf::string::npos, sce_paf_strlen("\\"));
+	if (pos == paf::string::npos)
+		pos = full.rfind("/", paf::string::npos, sce_paf_strlen("/"));
+	return full.substr(pos + 1, full.size());
+}
+
+static inline paf::string PmlExtractFuncName(const char *func)
+{
+	paf::string full(func);
+	size_t pos = full.rfind(":", paf::string::npos, sce_paf_strlen(":"));
+	return full.substr(pos + 1, full.size());
+}
 
 /* ---- Party Invite List IPC Client ---- */
 
@@ -739,6 +756,7 @@ public:
 protected:
 	paf::vector<PmlEventEntry> m_events;
 };
+inline PmlEventPageBase::~PmlEventPageBase() {}
 
 /* ---- View Controller & GUI Components ---- */
 

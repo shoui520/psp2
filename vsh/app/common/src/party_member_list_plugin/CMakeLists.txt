@@ -13,6 +13,8 @@ psp2_module(vs0_sys_external_party_member_list KIND user COMPILER snc SOURCES
 	pml_plugin.cpp
 	pml_avatar_loader.cpp
 	pml_party_lib_wrapper.cpp
+	pml_trace_format.cpp
+	pml_trace_console.cpp
 	pml_observable.cpp
 	pml_list_gui.cpp
 	pml_message_dialog.cpp
@@ -29,3 +31,10 @@ target_include_directories(vs0_sys_external_party_member_list PRIVATE
 )
 target_compile_definitions(vs0_sys_external_party_member_list PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(vs0_sys_external_party_member_list PRIVATE -Wl,--gc-sections)
+# what psp2ld kept although every caller has its body inlined
+target_link_options(vs0_sys_external_party_member_list PRIVATE
+	-Wl,--undefined=_ZN8PmlTrace11BeginReloadEiRKN3paf6vectorIiNS0_9allocatorIiEEEE
+	-Wl,--undefined=_ZN8PmlTrace9EndReloadEv
+	-Wl,--undefined=_ZN3paf6vectorIiNS_9allocatorIiEEEC1ERKS3_
+	-Wl,--undefined=_ZN3paf6vectorI13PmlMemberInfoNS_9allocatorIS1_EEE9push_backERKS1_
+)

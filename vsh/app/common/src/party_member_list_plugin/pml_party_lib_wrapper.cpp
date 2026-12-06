@@ -241,3 +241,5 @@ uint8_t PmlMemberInfo::IsPreselected() const
 {
 	return m_preselected;
 }
+
+template int paf::vector<PmlMemberInfo>::push_back(const PmlMemberInfo &val);

@@ -17,6 +17,7 @@ struct PmlPageEntry {
 	PmlPluginPageBase *page;
 };
 
+static const v4 s_pmlPluginDefaultTint(0.6f, 0.6f, 0.6f, 1.0f);
 static Widget *s_pmlOpenScene = NULL;
 static list<PmlPageEntry> s_pmlPages;
 static vector<PmlAvatarJob *> s_pmlAvatarJobs;
@@ -62,10 +63,6 @@ void PmlPluginPageBase::OnWidgetEvent(int32_t type, Handler *handler, Event *eve
 	(void)handler;
 	(void)event;
 	(void)userArg;
-}
-
-PmlEventPageBase::~PmlEventPageBase()
-{
 }
 
 void PmlEventPageBase::OnInitEvent(int32_t type, Handler *handler, Event *event, void *userArg)
