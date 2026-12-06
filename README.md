@@ -4,14 +4,13 @@ Reimplementation of system software for PSP2 (PlayStation®Vita).
 ## Firmwares
 This project aims to fully reverse engineer and reimplement these PSP2 firmwares:
 
-| Firmware | Platform | Type | Available Partitions |
-| :--- | :--- | :--- | :--- |
-| **4.000.000-DEBUG** | System Debugger | Internal | `os0`, `slb2` only |
-| **3.650.011-TOOL** | Development Kit | External | Full |
-| **3.650.011-CEX** | Retail | External | Full |
+| Firmware | Platform | For | Type | Partitions |
+| :--- | :--- | :--- | :--- | :--- |
+| **4.000.000-DEBUG** | System Debugger | Internal | 3 | `os0`, `slb2` only |
+| **3.650.011-TOOL** | Development Kit | External | 3 | Full |
+| **3.650.011-CEX** | Retail | External | 3 | Full |
 
-"DEBUG" is firmware Sony built with debug flags, so it has the most verbose information and is the most valuable reverse engineering target.  
-`4.000.000-DEBUG` was taken from a Sony internal system debugger/QA testing unit. It is internally `3.650.000`, which is a few weeks older build than `3.650.011` (`4.00`: 2017/02/23, `3.650.011`: 2017/03/17).  
+"DEBUG" describes firmware that Sony built with debug flags. `4.000.000-DEBUG` has the most verbose information and is the most valuable reverse engineering target for the kernel. It was taken from a Sony internal system debugger/QA testing unit. Internally it is actually `3.650.000`, which is a few weeks older build than `3.650.011` (`4.000.000`: 2017/02/23, `3.650.011`: 2017/03/17).   
 
 The following are out of scope at the moment, but will be added once the full reimplementation of the above is completed:
 * **3.650.011-DEX** (Testing Kit)
@@ -20,7 +19,7 @@ The following are out of scope at the moment, but will be added once the full re
 ## Layout
 
 * `sys/`: kernel, managers, drivers+driver firmware, usermode libraries, TrustZone and deci4p.
-* `security/`: CMeP code, such as `*_sm` modules, `first_loader`, `second_loader` and `secure_kernel`.
+* `security/`: CMeP code, such as `os0:sm` modules, `first_loader`, `second_loader` and `secure_kernel`.
 * `vsh/`: system software UI, `NPXS*` apps, shell, shell common libraries, etc.
 * `third-party-libs-psp2/`: webcore.
 * `compat/`: the Vita/ARM-side of PspEmu (`NPXS10028`).
@@ -28,7 +27,7 @@ The following are out of scope at the moment, but will be added once the full re
 * `dtcpip/`: DTCP-IP DRM (`libSceDtcpIp` & `NPXS10080`), used by nasne and torne (Japan only).
 * `barkley/`: motion controller firmware.
 * `cp/`: Development Kit communication processor GROVER.
-* `wp/`: Welcome Park (`NPXS10007`). Always the same across all firmware.
+* `wp/`: Welcome Park (`NPXS10007`). Preinstallation data.
 * `ernie/`: the system controller (syscon) firmware.
 
 ### Build & Tooling
@@ -39,10 +38,10 @@ The following are out of scope at the moment, but will be added once the full re
 
 ### Headers
 
-* **`sys/internal/include/<component>/`** — Internal headers shared across multiple modules, grouped under the owning component (e.g., `<threadmgr/threadcb.h>`, `<sysmem/sysroot.h>`). Headers used by only one component stay inside that component's directory.
-* **`sys/sdk/target/include/`** — Rewritten SDK headers matching Sony's names (`<scetypes.h>`, `<kernel/types.h>`, `<libhmac.h>`, `<kernel/error.h>`) along with standard C headers (`<string.h>`, `<stdint.h>`, etc.).
-* **`net_ps/include/`** — NetBSD kernel headers for `net_ps`, holding the PSP2 `machine/` port and Sony's changes (the rest come unmodified from `contrib/`).
-* **`cmake/compat/vitasdk/`** — Compatibility shims for `vitasdk` user headers. Targets built with Sony's compilers never include `vitasdk` headers.
+* `sys/internal/include/<component>/`: Internal headers shared across multiple modules, grouped under the owning component (e.g., `<threadmgr/threadcb.h>`, `<sysmem/sysroot.h>`). Headers used by only one component stay inside that component's directory.
+* `sys/sdk/target/include/`: Rewritten SDK headers matching Sony's names (`<scetypes.h>`, `<kernel/types.h>`, `<libhmac.h>`, `<kernel/error.h>`) along with standard C headers (`<string.h>`, `<stdint.h>`, etc.).
+* `net_ps/include/`: NetBSD kernel headers for `net_ps`, holding the PSP2 `machine/` port and Sony's changes (the rest come unmodified from `contrib/`).
+* `cmake/compat/vitasdk/`: Compatibility shims for `vitasdk` user headers. We don't use vitasdk, these are shims only and kept for reference.
 
 ### Exports
 
@@ -50,14 +49,6 @@ The following are out of scope at the moment, but will be added once the full re
 * Unnamed exports use `<Library>_<NID>` (e.g., `SceSysmemForDriver_C94850C9`), with the `vitasdk` name noted in a comment on the declaration.
 * `tools/nids/vitasdk.tsv` maps NIDs to `vitasdk` names (e.g., `grep C94850C9 tools/nids/vitasdk.tsv`).
 
-## Tiers
-
-* T0: Inventoried
-* T1: Mapped
-* T2: Skeleton generated
-* T3: Reimplementation in progress
-* T4: Functionally identical
-* T5: Byte identical
 
 ## AI disclosure
 
@@ -81,13 +72,15 @@ GrapheneCt: ScePaf contributions. IMG DDK drop (PVR_PSP2).
 
 SonicMastr: for the encouragement, and telling me about 4.00.
 
-bythos14: Vita header research, SGX microkernel program disassembly, SceLibG729 contributions.
+bythos14: Vita header research, SGX microkernel program disassembly, SceLibG729 contributions. 
+
+xerpi: DSI and IFTU register research  
 
 isage (SarcasticCat): research on GROVER.
 
 TheOfficialFloW: the reason me and you can run unsigned code on the Vita.
 
-Team Molecule (DaveeFTW, yifanlu, ProximaV, xyzz): did the foundational work on reversing and exploiting the Vita kernel, secure world and CMeP. They were the first ones to do it. 
+Team Molecule (DaveeFTW, yifanlu, ProximaV, xyzz): key stuff, did the foundational work on reversing and exploiting the Vita kernel, secure world and CMeP. They were the first ones to do it. 
 
 TeamFAPS (dots-tb, CelesteBlue, Princess-of-Sleeping, LiEnby): sceutils, RE tools, key stuff  
 
