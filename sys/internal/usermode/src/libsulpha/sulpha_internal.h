@@ -95,6 +95,13 @@ struct SulphaBerReader {
 };
 _Static_assert(sizeof(SulphaBerReader) == 16, "SulphaBerReader size");
 
+/* The message header at the start of a stream buffer. */
+typedef struct SulphaMsgHeader {
+	SceUInt8 agentId;
+	SceUInt8 flags;
+	SceUInt16 payloadLength;	/* big-endian */
+} SulphaMsgHeader;
+
 struct SulphaBerStream {
 	union {
 		struct {
@@ -109,7 +116,7 @@ struct SulphaBerStream {
 	SceUInt32 reserved;
 	SceUInt32 capacity;
 	SceUInt8 *buffer;
-	SceUInt8 *header;
+	SulphaMsgHeader *header;
 };
 _Static_assert(sizeof(SulphaBerStream) == 36, "SulphaBerStream size");
 

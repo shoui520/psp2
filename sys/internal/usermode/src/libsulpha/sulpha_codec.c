@@ -4,6 +4,11 @@
 
 #include "sulpha_internal.h"
 
+static inline SceUInt16 sulphaBerSwap16(SceUInt16 val)
+{
+	return (SceUInt16)((val >> 8) | (val << 8));
+}
+
 static inline SceUInt32 sulphaBerHeaderSize(const SceUInt8 *data, SceUInt32 pos)
 {
 	SceUInt8 lenByte = data[pos + 1];
@@ -22,29 +27,47 @@ static inline __attribute__((always_inline)) SceBool sulphaBerValidateCurrent(co
 	return (hdrEnd + sulphaBerReadLength(reader)) <= reader->end;
 }
 
-SceUInt32 sulphaBerReadLength(const SulphaBerReader *reader)
+static inline __attribute__((always_inline)) SceUInt32 sulphaBerDecodeLength(const SulphaBerReader *reader)
 {
 	const SceUInt8 *p = &reader->data[reader->pos];
-	SceUInt8 lenByte = p[1];
+	union {
+		SceUInt32 word;
+		SceUInt16 halves[2];
+	} raw;
+	SceUInt32 shifted;
 
-	if ((lenByte & 0x80U) == 0)
-		return lenByte;
+	raw.word = 0;
+	if ((p[1] & 0x80U) == 0)
+		return p[1];
 
-	switch (lenByte & 0x7FU) {
+	/*
+	 * The long forms copy the length bytes to the start of a zeroed word and then convert it
+	 * as if they had landed at its end: a two-byte length reads as 0, a three-byte length
+	 * comes out shifted.  Only the four-byte form is decoded correctly.
+	 */
+	switch (p[1] & 0x7FU) {
 	case 0:
 		return 0;
 	case 1:
 		return p[2];
 	case 2:
-		return ((SceUInt32)p[2] << 8) | p[3];
+		sulphaMemcpy(&raw, &reader->data[reader->pos + 2], 2);
+		return sulphaBerSwap16(raw.halves[1]);
 	case 3:
-		return ((SceUInt32)p[2] << 16) | ((SceUInt32)p[3] << 8) | p[4];
+		sulphaMemcpy(&raw, &reader->data[reader->pos + 2], 3);
+		shifted = raw.word >> 8;
+		return ((shifted & 0xFFU) << 24) | ((shifted & 0xFF00U) << 8) | ((shifted & 0xFF0000U) >> 8);
 	case 4:
-		return ((SceUInt32)p[2] << 24) | ((SceUInt32)p[3] << 16) |
-		       ((SceUInt32)p[4] << 8) | p[5];
+		sulphaMemcpy(&raw, &reader->data[reader->pos + 2], 4);
+		return __builtin_bswap32(raw.word);
 	default:
 		return 0xFFFFU;
 	}
+}
+
+SceUInt32 sulphaBerReadLength(const SulphaBerReader *reader)
+{
+	return sulphaBerDecodeLength(reader);
 }
 
 /* A BER length field: the prefix byte, then size - 1 big-endian length bytes. */
@@ -145,7 +168,8 @@ SulphaBerReader *sulphaBerReaderCopy(SulphaBerReader *dst, const SulphaBerReader
 
 SceBool sulphaBerReaderNext(SulphaBerReader *reader)
 {
-	if (reader->state == SULPHA_BER_INIT) {
+	switch (reader->state) {
+	case SULPHA_BER_INIT:
 		if (reader->pos >= reader->end) {
 			reader->state = SULPHA_BER_EOF;
 			return false;
@@ -156,26 +180,28 @@ SceBool sulphaBerReaderNext(SulphaBerReader *reader)
 		}
 		reader->state = SULPHA_BER_ERROR;
 		return false;
+
+	case SULPHA_BER_OK: {
+		SceUInt32 hdrSize = sulphaBerHeaderSize(reader->data, reader->pos);
+		SceUInt32 payloadLen = sulphaBerDecodeLength(reader);
+		reader->pos += hdrSize + payloadLen;
+
+		if (reader->state == SULPHA_BER_EOF || reader->pos >= reader->end) {
+			reader->state = SULPHA_BER_EOF;
+			return false;
+		}
+
+		if (!sulphaBerValidateCurrent(reader)) {
+			reader->state = SULPHA_BER_ERROR;
+			return false;
+		}
+
+		return reader->state == SULPHA_BER_OK;
 	}
 
-	if (reader->state != SULPHA_BER_OK)
-		return false;
-
-	SceUInt32 hdrSize = sulphaBerHeaderSize(reader->data, reader->pos);
-	SceUInt32 payloadLen = sulphaBerReadLength(reader);
-	reader->pos += hdrSize + payloadLen;
-
-	if (reader->pos >= reader->end) {
-		reader->state = SULPHA_BER_EOF;
+	default:
 		return false;
 	}
-
-	if (!sulphaBerValidateCurrent(reader)) {
-		reader->state = SULPHA_BER_ERROR;
-		return false;
-	}
-
-	return reader->state == SULPHA_BER_OK;
 }
 
 SceUInt32 sulphaBerReaderEnter(SulphaBerReader *reader)
@@ -522,9 +548,8 @@ SulphaBerStream *sulphaBerInitStream(SulphaBerStream *stream, void *buf, SceUInt
 	stream->buffer = (SceUInt8 *)buf;
 
 	if (buf != NULL && capacity > 3) {
-		stream->header = (SceUInt8 *)buf;
-		stream->header[2] = 0;
-		stream->header[3] = 0;
+		stream->header = (SulphaMsgHeader *)buf;
+		stream->header->payloadLength = 0;
 		stream->writePos = 4;
 		stream->bodyStart = 4;
 		stream->containerOffset = 4;
@@ -551,34 +576,35 @@ SceUInt8 *sulphaBerGetBuffer(const SulphaBerStream *stream)
 
 SceUInt16 sulphaBerGetPayloadLength(const SulphaBerStream *stream)
 {
-	return (SceUInt16)(((SceUInt16)stream->header[2] << 8) | stream->header[3]);
+	return sulphaBerSwap16(stream->header->payloadLength);
 }
 
 SceUInt8 sulphaBerGetAgentId(const SulphaBerStream *stream)
 {
-	return stream->header[0];
+	return stream->header->agentId;
 }
 
 SulphaBerStream *sulphaBerSetAgentId(SulphaBerStream *stream, SceUInt8 agentId)
 {
-	stream->header[0] = agentId;
+	stream->header->agentId = agentId;
 	return stream;
 }
 
 SulphaBerStream *sulphaBerSetHeader(SulphaBerStream *stream, SceUInt8 flags, SceUInt8 agentId)
 {
-	stream->header[1] = flags;
-	stream->header[0] = agentId;
+	stream->header->flags = flags;
+	stream->header->agentId = agentId;
 	return stream;
 }
 
 SceUInt32 sulphaBerFinalize(SulphaBerStream *stream)
 {
 	SceUInt16 payloadLen = (SceUInt16)(stream->writePos - stream->bodyStart);
-	stream->header[2] = (SceUInt8)(payloadLen >> 8);
-	stream->header[3] = (SceUInt8)payloadLen;
+	SceUInt16 lengthField = sulphaBerSwap16(payloadLen);
+
+	stream->header->payloadLength = lengthField;
 	if (payloadLen != 0)
-		return (SceUInt32)payloadLen + 4U;
+		return (SceUInt16)(sulphaBerSwap16(lengthField) + 4U);
 	return 0;
 }
 
