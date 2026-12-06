@@ -1720,3 +1720,50 @@ void *swConditionalNoopCopy(void *self)
 		swNoopVoid0Copy2();
 	return self;
 }
+
+/* byte getters at +0x24 and +0x25 */
+struct SwByte24GetView {
+	unsigned char gap[0x24];
+	unsigned char value;
+};
+
+struct SwByte25GetView {
+	unsigned char gap[0x25];
+	unsigned char value;
+};
+
+unsigned char swByteGet24Copy(void *self)
+{
+	return ((struct SwByte24GetView *)self)->value;
+}
+
+unsigned char swByteGet25Copy(void *self)
+{
+	return ((struct SwByte25GetView *)self)->value;
+}
+
+/* flag setter at +0x110 */
+struct SwByte110View {
+	unsigned char gap[0x110];
+	unsigned char value;
+};
+
+int swByteSet110Copy(void *self)
+{
+	((struct SwByte110View *)self)->value = 1;
+	return 1;
+}
+
+/* per-TU free wrappers */
+void swFreeSelfCopy(void *self, void *unused)
+{
+	(void)unused;
+	free(self);
+}
+
+void swFreeIgnoredArgCopy(void *unused, void *self)
+{
+	(void)unused;
+	free(self);
+}
+

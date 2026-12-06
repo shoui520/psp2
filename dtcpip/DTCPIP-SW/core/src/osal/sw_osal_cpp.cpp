@@ -1619,9 +1619,14 @@ extern "C" unsigned short swSwap16Copy2(unsigned short val)
 	return (unsigned short)(((val << 8) & 0xff00u) | ((val >> 8) & 0xffu));
 }
 
-int swSleepMs(int ms)
+extern "C" int swSleepMsCopy(int ms)
 {
 	return sceKernelDelayThread((SceUInt32)(1000 * ms));
+}
+
+int swSleepMs(int ms)
+{
+	return swSleepMsCopy(ms);
 }
 
 int swYield(void)
