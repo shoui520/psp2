@@ -156,10 +156,7 @@ extern SceKernelLwMutexWork g_mp4DemuxMutex;
 int mp4MspaceInit(SceSize size, void *memblock);
 int mp4MspaceDestroy(void);
 void *mp4MspaceAllocZero(int alignment, SceSize size);
-static inline __attribute__((always_inline)) void mp4MspaceFree(void *ptr)
-{
-	operator delete(ptr);
-}
+void mp4MspaceFree(void *ptr);
 
 #ifdef __cplusplus
 void *operator new(size_t size);
@@ -305,6 +302,7 @@ template <typename T>
 class Mp4ListIterator {
 public:
 	static void *operator new(size_t size) { return mp4MspaceAllocZero(8, size); }
+	static void operator delete(void *ptr) { mp4MspaceFree(ptr); }
 	Mp4ListIterator() : listPtr(NULL), currentNode(NULL), index(0) {}
 	virtual ~Mp4ListIterator() {}
 
@@ -357,11 +355,12 @@ struct Mp4List {
 
 	T &at(uint32_t idx) const
 	{
-		if (idx >= count)
-			return sentinel->getValueAt(0, 0);
-		if (idx >= (count >> 1))
+		if (idx < count) {
+			if (idx < (count >> 1))
+				return head->getValueAt(0, idx);
 			return tail->getValueAt(count - 1, idx);
-		return head->getValueAt(0, idx);
+		}
+		return sentinel->getValueAt(0, 0);
 	}
 
 	Mp4ListIterator<T> begin()
@@ -410,6 +409,7 @@ class Mp4Demuxer;
 /* Base data reader interface */
 class Mp4DataReader {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	static void operator delete(void *ptr) { sceClibMspaceFree(g_mp4Mspace, ptr); }
 	virtual ~Mp4DataReader() {}
 	virtual int read(int64_t offset, uint32_t length, uint8_t *dst);
@@ -422,6 +422,8 @@ public:
 /* Sample extractor interface */
 class Mp4SampleExtractor {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
+	static void operator delete(void *ptr) { mp4MspaceFree(ptr); }
 	virtual ~Mp4SampleExtractor() {}
 	virtual int getOutputSize(int sampleSize) { (void)sampleSize; return 0; }
 	virtual void reset() {}
@@ -434,7 +436,9 @@ public:
 /* ISO BMFF Atom */
 class Mp4Atom {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	Mp4Atom(Mp4DataReader *reader, int64_t offset, int64_t size, uint32_t fourcc, int headerSize, SceAvPlayerMemAllocator *allocator);
+	static void operator delete(void *ptr) { mp4MspaceFree(ptr); }
 	virtual ~Mp4Atom()
 	{
 		for (Mp4ListIterator<Mp4Atom *> it = this->children.begin(); it != this->children.end(); ++it) {
@@ -501,6 +505,7 @@ public:
 /* Sample size / sample-to-chunk / chunk-offset table (stsz, stsc, stco/co64) */
 class Mp4SampleSizeTable {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	Mp4SampleSizeTable();
 	int init(Mp4Atom *stblAtom);
 	uint32_t getSampleSize(int sampleIndex);
@@ -530,6 +535,7 @@ public:
 /* Sync sample table (stss) */
 class Mp4SyncSampleTable {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	Mp4SyncSampleTable();
 	~Mp4SyncSampleTable();
 	int init(Mp4Atom *stblAtom);
@@ -544,6 +550,7 @@ public:
 /* Time-to-sample and composition-offset table (stts, ctts) */
 class Mp4TimeToSampleTable {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	Mp4TimeToSampleTable();
 	int init(int32_t timescale, int64_t editOffset, Mp4Atom *stblAtom);
 	int64_t ticksToMediaTime(int64_t ticks90k);
@@ -597,6 +604,7 @@ struct Mp4SidxEntry {
 /* Fragmented MP4 per-track run (traf / tfhd / trun) */
 class Mp4TrackFragment {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	Mp4TrackFragment(const uint32_t *initParams, int32_t fragmentCount, int32_t trackHint);
 	~Mp4TrackFragment();
 	int clear();
@@ -640,6 +648,7 @@ public:
 /* Fragmented MP4 manager (moof / mfhd / sidx) */
 class Mp4FragmentManager {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	Mp4FragmentManager(Mp4Atom *rootAtom, int32_t primaryVideoTimescale, int32_t moofCount, const uint32_t *initParams, int32_t trackHint);
 	~Mp4FragmentManager();
 	void clear();
@@ -679,6 +688,7 @@ struct Mp4StreamChunk {
 /* Asynchronous buffered file stream reader ("avPlayer FileStreaming") */
 class Mp4FileStreamReader {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	inline __attribute__((always_inline)) Mp4FileStreamReader(int32_t inFlags)
 	{
 		SceKernelLwMutexOptParam opt;
@@ -840,6 +850,7 @@ struct Mp4FontRecord {
 /* Track codec format & extractor owner (504 bytes) */
 class Mp4StreamFormat {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	Mp4StreamFormat(int32_t streamFlags);
 	~Mp4StreamFormat();
 	int parseEsdsAtom(Mp4Atom *esdsAtom);
@@ -907,6 +918,7 @@ public:
 /* Movie track (208 bytes) */
 class Mp4Track {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	Mp4Track(Mp4Atom *trakAtom, Mp4Movie *ownerMovie, int32_t trackIndex, SceAvPlayerMemAllocator *allocator, int32_t streamFlags);
 	inline __attribute__((always_inline)) ~Mp4Track();
 	bool parseStsd(int64_t avgFrameDuration, Mp4Atom *stsdAtom);
@@ -976,8 +988,10 @@ public:
 /* Parsed MP4 movie container (112 bytes) */
 class Mp4Movie {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	Mp4Movie(Mp4Atom *rootAtom, SceAvPlayerMemAllocator *allocator, int32_t streamFlags);
 	~Mp4Movie();
+	static void operator delete(void *ptr) { sceClibMspaceFree(g_mp4Mspace, ptr); }
 	int readData(int64_t offset, uint32_t length, void *dst);
 
 	Mp4Atom                 *rootAtom;

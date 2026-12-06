@@ -1,10 +1,5 @@
 #include "mp4_internal.h"
 
-void *operator new(size_t size)
-{
-	return mp4MspaceAllocZero(1, (SceSize)size);
-}
-
 static const uint32_t kAacSampleRates[16] = {
 	96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050,
 	16000, 12000, 11025,  8000,  7350,     0,     0,     0
