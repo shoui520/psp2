@@ -14,7 +14,8 @@ using namespace paf;
 namespace {
 
 struct StoreCheckoutPluginInterface {
-	void (*reserved0)(void);
+	/* not used by the grief dialog */
+	void (*reserved)(void);
 	void (*close)(void);
 	void (*openPage)(int pageId, int option);
 	void (*setFinishCallback)(void (*cb)(void));

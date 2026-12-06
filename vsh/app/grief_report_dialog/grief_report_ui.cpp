@@ -193,8 +193,7 @@ void onBlockButtonPressed(int32_t type, ui::Handler *self, ui::Event *e, void *u
 void onAddBlockDone(int result, int errCode, void *arg);
 void onCautionRichTextReady(int32_t type, ui::Handler *self, ui::Event *e, void *userdata);
 void onTermsUnloaded(const char *name);
-int32_t onInputPageLayout(ui::Layouter *layouter, ui::Widget *widget,
-			  void *data1, void *data2, void *data3);
+int32_t onInputPageLayout(ui::Layouter *layouter, ui::Widget *widget, void *, void *, void *);
 void onSignedOut();
 void pollNpCallback(void *arg);
 void onBlockConfirmDialogButton(SceInt32 value, SceInt32 button, void *arg);
@@ -805,12 +804,8 @@ void onTermsUnloaded(const char *name)
 		termsLink->m_event_enable |= 0x40u;
 }
 
-int32_t onInputPageLayout(ui::Layouter *layouter, ui::Widget *widget,
-			  void *data1, void *data2, void *data3)
+int32_t onInputPageLayout(ui::Layouter *layouter, ui::Widget *widget, void *, void *, void *)
 {
-	(void)data1;
-	(void)data2;
-	(void)data3;
 	math::v4 sendSize(0.0f, 0.0f, 0.0f, 0.0f);
 	math::v4 cancelSize(0.0f, 0.0f, 0.0f, 0.0f);
 

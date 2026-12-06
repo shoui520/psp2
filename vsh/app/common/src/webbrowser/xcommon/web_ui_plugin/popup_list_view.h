@@ -82,6 +82,10 @@ public:
 	virtual void Invoke(int32_t selectedIndex) = 0;
 };
 
+#ifdef POPUP_LIST_VIEW_THEME_POINTER
+struct PopupThemeInfo;
+#endif
+
 struct PopupListViewConfig {
 	inline __attribute__((always_inline)) PopupListViewConfig()
 		: style(0), plugin(NULL), pagePriority(16), titleText(), itemCount(0),
@@ -93,7 +97,12 @@ struct PopupListViewConfig {
 		  anchorWidget(NULL), anchorRadius(0.0f), dirMask(0),
 		  topLimit(272.0f), bottomLimit(-272.0f), leftLimit(-480.0f), rightLimit(480.0f),
 		  autoClose(true), transparentBg(true), playSe(true), wrapText(true),
-		  titleMinFontSize(0.0f), itemMinFontSize(0.0f), customRules()
+		  titleMinFontSize(0.0f), itemMinFontSize(0.0f),
+#ifdef POPUP_LIST_VIEW_THEME_POINTER
+		  theme(NULL)
+#else
+		  customRules()
+#endif
 	{
 	}
 #ifndef POPUP_LIST_VIEW_INLINE_DTOR
@@ -138,7 +147,12 @@ struct PopupListViewConfig {
 	bool wrapText;
 	float titleMinFontSize;
 	float itemMinFontSize;
+#ifdef POPUP_LIST_VIEW_THEME_POINTER
+	/* the older popup takes its whole look (colours, item textures, placement rules) from here */
+	const PopupThemeInfo *theme;
+#else
 	paf::vector<PopupListPlacementRule> customRules;
+#endif
 };
 
 namespace paf {

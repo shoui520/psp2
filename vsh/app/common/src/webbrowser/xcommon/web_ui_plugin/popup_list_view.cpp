@@ -300,16 +300,34 @@ struct PopupColumnMetric {
 PAF_VECTOR_INLINE_DTOR(PopupColumnMetric)
 #endif
 
+#ifdef POPUP_LIST_VIEW_THEME_POINTER
+/* the older popup builds its column list through the allocator constructor, out of line */
+namespace paf {
+template<> vector<PopupColumnMetric, allocator<PopupColumnMetric> >::vector(const allocator<PopupColumnMetric> &al)
+	: alloc(al)
+{
+	ptr = NULL;
+	limit = 0;
+	count = 0;
+}
+}
+#endif
+
 struct PopupSubMenuAnchor {
 	bool active;
 	v2 pos;
 };
 
 struct PopupThemeInfo {
+#ifdef POPUP_LIST_VIEW_THEME_POINTER
+	PopupThemeInfo();
+	PopupThemeInfo &operator=(const PopupThemeInfo &other) __attribute__((noinline));
+#else
 	PopupThemeInfo() : colorMask(0), bgColor(0), customRules()
 	{
 		sce_paf_memset(itemTexHashes, 0, sizeof(itemTexHashes));
 	}
+#endif
 
 	void ApplyDefaultTextures(int32_t style);
 
@@ -318,6 +336,23 @@ struct PopupThemeInfo {
 	uint32_t itemTexHashes[8];
 	vector<PopupListPlacementRule> customRules;
 };
+
+#ifdef POPUP_LIST_VIEW_THEME_POINTER
+/* the older popup leaves the colour and textures to the caller's theme or to ApplyDefaultTextures */
+PopupThemeInfo::PopupThemeInfo() : colorMask(0), customRules()
+{
+}
+
+PopupThemeInfo &PopupThemeInfo::operator=(const PopupThemeInfo &other)
+{
+	colorMask = other.colorMask;
+	bgColor = other.bgColor;
+	for (int32_t i = 0; i < 8; i++)
+		itemTexHashes[i] = other.itemTexHashes[i];
+	customRules = other.customRules;
+	return *this;
+}
+#endif
 
 void PopupThemeInfo::ApplyDefaultTextures(int32_t style)
 {
@@ -761,7 +796,13 @@ PopupListViewInstance::PopupListViewInstance(const IDParam &pageId,
 	  m_wrapText(cfg.wrapText), m_titleMinFontSize(cfg.titleMinFontSize),
 	  m_itemMinFontSize(cfg.itemMinFontSize), m_theme(), m_instanceId(instanceId),
 	  m_pageId(pageId), m_scene(NULL), m_dimBg(NULL), m_panel(NULL), m_listView(NULL),
-	  m_panelPadLeft(0.0f), m_panelPadRight(0.0f), m_columns(), m_computedWidth(0.0f),
+	  m_panelPadLeft(0.0f), m_panelPadRight(0.0f),
+#ifdef POPUP_LIST_VIEW_THEME_POINTER
+	  m_columns(allocator<PopupColumnMetric>()),
+#else
+	  m_columns(),
+#endif
+	  m_computedWidth(0.0f),
 	  m_iconPosX(0.0f), m_checkOffset(32.0f), m_checkPosX(0.0f), m_subMenuPosX(0.0f),
 	  m_animState(0), m_usesBuiltinItem(cfg.customItemFactory == NULL ? 1 : 0),
 	  m_singleTextItem(false), m_customBtnChildIdx(-2), m_inputLockCount(0)
@@ -787,11 +828,20 @@ PopupListViewInstance::PopupListViewInstance(const IDParam &pageId,
 	if (m_initialSelectIndex >= m_itemCount)
 		m_initialSelectIndex = -1;
 
+#ifdef POPUP_LIST_VIEW_THEME_POINTER
+	if (cfg.theme != NULL)
+		m_theme = *cfg.theme;
+	else if (m_style != 0 || m_transparentBg)
+		m_theme.ApplyDefaultTextures(m_style);
+	else
+		sce_paf_memset(m_theme.itemTexHashes, 0, sizeof(m_theme.itemTexHashes));
+#else
 	m_theme.customRules = cfg.customRules;
 	if (m_style != 0 || m_transparentBg)
 		m_theme.ApplyDefaultTextures(m_style);
 	else
 		sce_paf_memset(m_theme.itemTexHashes, 0, sizeof(m_theme.itemTexHashes));
+#endif
 
 	if (!m_items.empty()) {
 		bool hasIcon = false;

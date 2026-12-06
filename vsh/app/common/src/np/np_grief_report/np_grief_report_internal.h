@@ -59,11 +59,11 @@ typedef struct GriefBxceSerializer {
 } GriefBxceSerializer;
 
 typedef struct GriefBxceDocumentBuilder {
-	SceUInt8 pad0[0xAC];
+	SceUInt8 opaqueHead[0xAC];
 	int status;
-	SceUInt8 pad1[0x20];
+	SceUInt8 opaqueMiddle[0x20];
 	GriefBxceDocument *document;
-	SceUInt8 pad2[0x10];
+	SceUInt8 opaqueTail[0x10];
 } GriefBxceDocumentBuilder;
 
 typedef struct GriefBxceNodeList {
@@ -192,13 +192,13 @@ typedef struct NpGriefLegacyReportParam {
 typedef struct NpGriefMsgReportParam {
 	SceInt32 category;			/* +0x0000 */
 	SceInt32 reason;			/* +0x0004 */
-	SceUInt8 pad0[2048];			/* +0x0008 */
+	char attachmentPath[2048];		/* +0x0008 */
 	char attachmentName[256];		/* +0x0808 (2056) */
 	SceSize attachmentSize;			/* +0x0908 (2312) */
 	char senderPsId[33];			/* +0x090C (2316) */
 	SceNpId from;				/* +0x092D (2349) */
 	SceNpId to[100];			/* +0x0951 (2385) */
-	SceUInt8 pad1[3];			/* +0x1761 (5985) */
+	SceUInt8 padding[3];			/* +0x1761 (5985) */
 	SceInt32 toCount;			/* +0x1764 (5988) */
 	SceRtcTick date;			/* +0x1768 (5992) */
 	char messageId[513];			/* +0x1770 (6000) */
@@ -210,13 +210,13 @@ typedef struct NpGriefMsgReportParam {
 typedef struct NpGriefInvitationReportParam {
 	SceInt32 category;			/* +0x0000 */
 	SceInt32 reason;			/* +0x0004 */
-	SceUInt8 pad0[2048];			/* +0x0008 */
+	char attachmentPath[2048];		/* +0x0008 */
 	char attachmentName[256];		/* +0x0808 (2056) */
 	SceSize attachmentSize;			/* +0x0908 (2312) */
 	SceNpId from;				/* +0x090C (2316) */
 	SceNpId to[100];			/* +0x0930 (2352) */
 	SceInt32 toCount;			/* +0x1740 (5952) */
-	SceUInt32 pad1;				/* +0x1744 (5956) */
+	SceUInt32 padding;			/* +0x1744 (5956) */
 	SceRtcTick date;			/* +0x1748 (5960) */
 	char invitationId[61];			/* +0x1750 (5968) */
 	char npTitleId[13];			/* +0x178D (6029) */
@@ -230,13 +230,13 @@ typedef struct NpGriefInvitationReportParam {
 typedef struct NpGriefGameAlertReportParam {
 	SceInt32 category;			/* +0x0000 */
 	SceInt32 reason;			/* +0x0004 */
-	SceUInt8 pad0[2048];			/* +0x0008 */
+	char attachmentPath[2048];		/* +0x0008 */
 	char attachmentName[256];		/* +0x0808 (2056) */
 	SceSize attachmentSize;			/* +0x0908 (2312) */
 	char senderPsId[33];			/* +0x090C (2316) */
 	SceNpId from;				/* +0x092D (2349) */
 	SceNpId to[100];			/* +0x0951 (2385) */
-	SceUInt8 pad1[3];			/* +0x1761 (5985) */
+	SceUInt8 padding[3];			/* +0x1761 (5985) */
 	SceInt32 toCount;			/* +0x1764 (5988) */
 	SceRtcTick date;			/* +0x1768 (5992) */
 	char messageId[513];			/* +0x1770 (6000) */
@@ -249,7 +249,7 @@ typedef struct NpGriefGameAlertReportParam {
 typedef struct NpGriefActivityReportParam {
 	SceInt32 category;			/* +0x0000 */
 	SceInt32 reason;			/* +0x0004 */
-	SceUInt8 pad0[2048];			/* +0x0008 */
+	char attachmentPath[2048];		/* +0x0008 */
 	char attachmentName[256];		/* +0x0808 (2056) */
 	SceSize attachmentSize;			/* +0x0908 (2312) */
 	char offender[68];			/* +0x090C (2316) */
@@ -264,7 +264,7 @@ typedef struct NpGriefActivityReportParam {
 typedef struct NpGriefSimpleReportParam {
 	SceInt32 category;			/* +0x0000 */
 	SceInt32 reason;			/* +0x0004 */
-	SceUInt8 pad0[2048];			/* +0x0008 */
+	char attachmentPath[2048];		/* +0x0008 */
 	char attachmentName[256];		/* +0x0808 (2056) */
 	SceSize attachmentSize;			/* +0x0908 (2312) */
 	char offender[64];			/* +0x090C (2316) */

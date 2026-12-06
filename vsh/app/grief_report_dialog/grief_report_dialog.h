@@ -77,7 +77,7 @@ struct GriefInputGroupMessage {
 	char senderPsId[33];		/* +0x0904 (2308) */
 	SceNpId from;			/* +0x0925 (2341) */
 	SceNpId to[100];		/* +0x0949 (2377) */
-	SceUInt8 pad0[3];		/* +0x1759 (5977) */
+	SceUInt8 padding[3];		/* +0x1759 (5977) */
 	SceInt32 toCount;		/* +0x175C (5980) */
 	SceRtcTick date;		/* +0x1760 (5984) */
 	char messageId[513];		/* +0x1768 (5992) */
@@ -93,9 +93,9 @@ struct GriefInputActivity {
 	SceInt32 statusId;		/* +0x0088 (136) */
 	SceInt32 commentId;		/* +0x008C (140) */
 	char comment[1025];		/* +0x0090 (144) */
-	char pad0[15];			/* +0x0491..0x049F */
+	char commentPadding[15];	/* +0x0491..0x049F */
 	char thread[16385];		/* +0x04A0 (1184) */
-	char pad1[7];			/* -> 0x44A8 (17576) */
+	char threadPadding[7];		/* -> 0x44A8 (17576) */
 };
 
 struct GriefInputInvitation {
@@ -105,7 +105,7 @@ struct GriefInputInvitation {
 	SceNpId from;			/* +0x0904 (2308) */
 	SceNpId to[100];		/* +0x0928 (2344) */
 	SceInt32 toCount;		/* +0x1738 (5944) */
-	SceUInt32 pad0;			/* +0x173C (5948) */
+	SceUInt32 padding;		/* +0x173C (5948) */
 	SceRtcTick date;		/* +0x1740 (5952) */
 	char invitationId[61];		/* +0x1748 (5960) */
 	char npTitleId[13];		/* +0x1785 (6021) */
@@ -123,7 +123,7 @@ struct GriefInputGameAlert {
 	char senderPsId[33];		/* +0x0904 (2308) */
 	SceNpId from;			/* +0x0925 (2341) */
 	SceNpId to[100];		/* +0x0949 (2377) */
-	SceUInt8 pad0[3];		/* +0x1759 (5977) */
+	SceUInt8 padding[3];		/* +0x1759 (5977) */
 	SceInt32 toCount;		/* +0x175C (5980) */
 	SceRtcTick date;		/* +0x1760 (5984) */
 	char messageId[513];		/* +0x1768 (5992) */

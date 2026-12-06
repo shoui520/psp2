@@ -524,7 +524,7 @@ public:
 			return GRIEF_DLG_ERR_NOT_READY;
 
 		common::SharedPtr<File> file;
-		if (param->pad0 != NULL && sce_paf_strlen((const char *)param->pad0) != 0 &&
+		if (param->attachmentPath != NULL && sce_paf_strlen((const char *)param->attachmentPath) != 0 &&
 		    param->attachmentSize != 0 && LocalFile::IsFile(s_attachTempPath)) {
 			file = LocalFile::Open(s_attachTempPath, 1, 0, &m_result);
 			if (m_result >= 0) {
@@ -587,7 +587,7 @@ public:
 			return GRIEF_DLG_ERR_NOT_READY;
 
 		common::SharedPtr<File> file;
-		if (param->pad0 != NULL && sce_paf_strlen((const char *)param->pad0) != 0 &&
+		if (param->attachmentPath != NULL && sce_paf_strlen((const char *)param->attachmentPath) != 0 &&
 		    param->attachmentSize != 0 && LocalFile::IsFile(s_attachTempPath)) {
 			file = LocalFile::Open(s_attachTempPath, 1, 0, &m_result);
 			if (m_result >= 0) {
@@ -650,7 +650,7 @@ public:
 			return GRIEF_DLG_ERR_NOT_READY;
 
 		common::SharedPtr<File> file;
-		if (param->pad0 != NULL && sce_paf_strlen((const char *)param->pad0) != 0 &&
+		if (param->attachmentPath != NULL && sce_paf_strlen((const char *)param->attachmentPath) != 0 &&
 		    param->attachmentSize != 0 && LocalFile::IsFile(s_attachTempPath)) {
 			file = LocalFile::Open(s_attachTempPath, 1, 0, &m_result);
 			if (m_result >= 0) {
@@ -716,8 +716,8 @@ public:
 			return GRIEF_DLG_ERR_NOT_READY;
 
 		common::SharedPtr<File> file;
-		if (param->pad0 != NULL && sce_paf_strlen((const char *)param->pad0) != 0) {
-			file = LocalFile::Open((const char *)param->pad0, 1, 0, &m_result);
+		if (param->attachmentPath != NULL && sce_paf_strlen((const char *)param->attachmentPath) != 0) {
+			file = LocalFile::Open((const char *)param->attachmentPath, 1, 0, &m_result);
 			uint64_t remaining = (uint64_t)file->GetFileSize();
 			param->attachmentSize = (SceSize)remaining;
 			if (remaining != 0) {

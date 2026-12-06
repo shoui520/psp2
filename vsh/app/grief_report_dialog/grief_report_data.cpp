@@ -38,7 +38,7 @@ int GriefReportData::SetGeneral(const GriefInputGeneral *src)
 
 	if (src->message != NULL)
 		sce_paf_memcpy(m_general->message, src->message, sizeof(src->message));
-	sce_paf_memcpy(m_general->pad0, src->attachPath, sizeof(src->attachPath));
+	sce_paf_memcpy(m_general->attachmentPath, src->attachPath, sizeof(src->attachPath));
 	if (src->attachName != NULL)
 		sce_paf_memcpy(m_general->attachmentName, src->attachName, sizeof(src->attachName));
 	m_general->attachmentSize = src->attachSize;
@@ -78,7 +78,7 @@ int GriefReportData::SetGroupMessage(const GriefInputGroupMessage *src)
 		sce_paf_memcpy(m_msg->subject, src->subject, sizeof(src->subject));
 	if (src->body != NULL)
 		sce_paf_memcpy(m_msg->body, src->body, sizeof(src->body));
-	sce_paf_memcpy(m_msg->pad0, src->attachPath, sizeof(src->attachPath));
+	sce_paf_memcpy(m_msg->attachmentPath, src->attachPath, sizeof(src->attachPath));
 	if (src->attachName != NULL)
 		sce_paf_memcpy(m_msg->attachmentName, src->attachName, sizeof(src->attachName));
 	m_msg->attachmentSize = src->attachSize;
@@ -150,7 +150,7 @@ int GriefReportData::SetInvitation(const GriefInputInvitation *src)
 	if (src->sessionStatus != NULL)
 		sce_paf_memcpy(m_invite->sessionStatus, src->sessionStatus,
 			       sizeof(src->sessionStatus));
-	sce_paf_memcpy(m_invite->pad0, src->attachPath, sizeof(src->attachPath));
+	sce_paf_memcpy(m_invite->attachmentPath, src->attachPath, sizeof(src->attachPath));
 	if (src->attachName != NULL)
 		sce_paf_memcpy(m_invite->attachmentName, src->attachName, sizeof(src->attachName));
 	m_invite->attachmentSize = src->attachSize;
@@ -191,7 +191,7 @@ int GriefReportData::SetGameAlert(const GriefInputGameAlert *src)
 	if (src->subject != NULL)
 		sce_paf_memcpy(m_alert->subject, src->subject, sizeof(src->subject));
 	sce_paf_memcpy(m_alert->message, src->message, sizeof(src->message));
-	sce_paf_memcpy(m_alert->pad0, src->attachPath, sizeof(src->attachPath));
+	sce_paf_memcpy(m_alert->attachmentPath, src->attachPath, sizeof(src->attachPath));
 	if (src->attachName != NULL)
 		sce_paf_memcpy(m_alert->attachmentName, src->attachName, sizeof(src->attachName));
 	m_alert->attachmentSize = src->attachSize;
@@ -321,19 +321,19 @@ void GriefReportData::GetAttachPath(string *out)
 {
 	switch (s_instance->m_category) {
 	case GRIEF_CATEGORY_GENERAL:
-		*out = (const char *)m_general->pad0;
+		*out = (const char *)m_general->attachmentPath;
 		break;
 	case GRIEF_CATEGORY_GROUP_MESSAGE:
-		*out = (const char *)m_msg->pad0;
+		*out = (const char *)m_msg->attachmentPath;
 		break;
 	case GRIEF_CATEGORY_ACTIVITY:
-		*out = (const char *)m_activity->pad0;
+		*out = (const char *)m_activity->attachmentPath;
 		break;
 	case GRIEF_CATEGORY_INVITATION:
-		*out = (const char *)m_invite->pad0;
+		*out = (const char *)m_invite->attachmentPath;
 		break;
 	case GRIEF_CATEGORY_GAME_ALERT:
-		*out = (const char *)m_alert->pad0;
+		*out = (const char *)m_alert->attachmentPath;
 		break;
 	default:
 		break;
