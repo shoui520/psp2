@@ -1516,13 +1516,48 @@ extern "C" int swThreadClearActiveCopy(void *self)
 
 /* ---- Utility helpers ---- */
 
+/* SceLibc character-class and case-conversion tables. */
+extern "C" {
+extern const int16_t *_Ctype;
+extern const int16_t *_Tolotab;
+extern const int16_t *_Touptab;
+}
+
+extern "C" int swCharTestUpperCopy(int ch)
+{
+	return _Ctype[ch] & 2;
+}
+
+extern "C" int swCharToLowerCopy(int ch)
+{
+	int result = -1;
+
+	if (ch != -1)
+		result = _Tolotab[(unsigned char)ch];
+	return result;
+}
+
+extern "C" int swCharTestLowerCopy(int ch)
+{
+	return _Ctype[ch] & 0x10;
+}
+
+extern "C" int swCharToUpperCopy(int ch)
+{
+	int result = -1;
+
+	if (ch != -1)
+		result = _Touptab[(unsigned char)ch];
+	return result;
+}
+
 int swStringToUpper(SwString &str)
 {
 	char rep[2] = { 0, 0 };
-	for (size_t i = 0; i < str.length(); ++i) {
-		char ch = str.at(i);
-		if (ch >= 'a' && ch <= 'z') {
-			rep[0] = (char)(ch - ('a' - 'A'));
+	for (size_t i = 0; i < swStringLengthCopy(&str); ++i) {
+		rep[0] = str.at(i);
+		if (swCharTestLowerCopy(rep[0]) != 0) {
+			rep[0] = (char)swCharToUpperCopy(rep[0]);
 			str.replace(i, 1, rep);
 		}
 	}
@@ -1532,10 +1567,10 @@ int swStringToUpper(SwString &str)
 int swStringToLower(SwString &str)
 {
 	char rep[2] = { 0, 0 };
-	for (size_t i = 0; i < str.length(); ++i) {
-		char ch = str.at(i);
-		if (ch >= 'A' && ch <= 'Z') {
-			rep[0] = (char)(ch + ('a' - 'A'));
+	for (size_t i = 0; i < swStringLengthCopy(&str); ++i) {
+		rep[0] = str.at(i);
+		if (swCharTestUpperCopy(rep[0]) != 0) {
+			rep[0] = (char)swCharToLowerCopy(rep[0]);
 			str.replace(i, 1, rep);
 		}
 	}
