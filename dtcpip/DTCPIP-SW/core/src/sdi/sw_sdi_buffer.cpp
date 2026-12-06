@@ -40,7 +40,7 @@ uint32_t g_sdiTransferUnit = 0x8000u;
 /* ---- Scoped lock helper for SdiBuffer ---- */
 class SdiBufferLock {
 public:
-	explicit SdiBufferLock(SdiBuffer *buf) : m_buf(buf) { m_buf->lockBuffer(); }
+	__attribute__((always_inline)) explicit SdiBufferLock(SdiBuffer *buf) : m_buf(buf) { m_buf->lockBuffer(); }
 	~SdiBufferLock() { m_buf->unlockBuffer(); }
 
 private:

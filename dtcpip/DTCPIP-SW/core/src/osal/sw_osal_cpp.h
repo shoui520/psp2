@@ -207,7 +207,7 @@ struct SwListNode {
 
 class SwListIterator {
 public:
-	SwListIterator() : m_node(NULL) {}
+	SwListIterator();
 	explicit SwListIterator(SwListNode *node) : m_node(node) {}
 	SwListIterator(const SwListIterator &other) : m_node(other.m_node) {}
 	virtual ~SwListIterator() {}

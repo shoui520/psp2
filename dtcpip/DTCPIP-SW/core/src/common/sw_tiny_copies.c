@@ -9,11 +9,6 @@ struct SwByteAt10View {	unsigned char gap[0x10];	unsigned char value;	};
 struct SwWordAt04View {	unsigned char gap[4];	unsigned int value;	};
 struct SwWordAt30View {	unsigned char gap[0x30];	unsigned int value;	};
 
-unsigned char swByteAt04Copy1(void *arg)
-{
-	return ((struct SwByteAt04View *)arg)->value;
-}
-
 unsigned char swByteAt04Copy2(void *arg)
 {
 	return ((struct SwByteAt04View *)arg)->value;

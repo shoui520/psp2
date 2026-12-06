@@ -387,24 +387,6 @@ struct SwByte05View {
 	unsigned char value;
 };
 
-int swByte04SetCopy(void *self)
-{
-	((struct SwByte04View *)self)->value = 1;
-	return 1;
-}
-
-int swByte05SetCopy(void *self)
-{
-	((struct SwByte05View *)self)->value = 1;
-	return 1;
-}
-
-int swByte05ClearCopy(void *self)
-{
-	((struct SwByte05View *)self)->value = 0;
-	return 0;
-}
-
 /* +0x30: store the constant 1 */
 struct SwWord30View {
 	unsigned char gap[0x30];
@@ -504,12 +486,6 @@ int swReturnOneArgCopy(void *self)
 	return 1;
 }
 
-int swByte04ClearCopy(void *self)
-{
-	((struct SwByte04View *)self)->value = 0;
-	return 0;
-}
-
 /* single byte fields */
 struct SwByteB1View {
 	unsigned char gap[0xb1];
@@ -524,11 +500,6 @@ struct SwByte06View {
 unsigned char swByteGetB1Copy(void *self)
 {
 	return ((struct SwByteB1View *)self)->value;
-}
-
-unsigned char swByteGet05Copy1(void *self)
-{
-	return ((struct SwByte05View *)self)->value;
 }
 
 unsigned char swByteGet05Copy2(void *self)

@@ -418,6 +418,42 @@ struct SwListIteratorDtorThunk {
 };
 SwListIteratorDtorThunk::~SwListIteratorDtorThunk() {}
 
+/* three-pointer holder with a virtual destructor (vtable 0x8109CED8) */
+class SwTripleHolder {
+public:
+	SwTripleHolder();
+	explicit SwTripleHolder(void *arg);
+	virtual ~SwTripleHolder();
+
+private:
+	void *m_first;
+	void *m_second;
+	void *m_third;
+};
+
+SwTripleHolder::SwTripleHolder()
+	: m_first(NULL), m_second(NULL)
+{
+}
+
+struct SwPointerSource {
+	void *value;
+};
+
+SwTripleHolder::SwTripleHolder(void *arg)
+	: m_first(NULL), m_second(NULL),
+	  m_third(static_cast<SwPointerSource *>(arg)->value)
+{
+}
+
+SwTripleHolder::~SwTripleHolder()
+{
+}
+
+SwListIterator::SwListIterator() : m_node(NULL)
+{
+}
+
 struct SwMutexDtorThunk {
 	SwMutex mutex;
 	~SwMutexDtorThunk();

@@ -7,6 +7,70 @@
 #include <string.h>
 #include <new>
 
+/* two independent flag bytes at +0x04/+0x05 (vtable 0x8109A894) */
+class SwFlagPair {
+public:
+	SwFlagPair();
+	virtual ~SwFlagPair();
+
+	virtual int setFirst();
+	virtual int setSecond();
+
+	int clearFirst();
+	int clearSecond();
+	unsigned char first() const;
+	unsigned char second() const;
+
+private:
+	uint8_t m_first;
+	uint8_t m_second;
+};
+
+SwFlagPair::SwFlagPair()
+	: m_first(0), m_second(0)
+{
+}
+
+SwFlagPair::~SwFlagPair()
+{
+	m_first = 0;
+	m_second = 0;
+}
+
+int SwFlagPair::setFirst()
+{
+	m_first = 1;
+	return 1;
+}
+
+int SwFlagPair::setSecond()
+{
+	m_second = 1;
+	return 1;
+}
+
+int SwFlagPair::clearFirst()
+{
+	m_first = 0;
+	return 0;
+}
+
+int SwFlagPair::clearSecond()
+{
+	m_second = 0;
+	return 0;
+}
+
+unsigned char SwFlagPair::first() const
+{
+	return m_first;
+}
+
+unsigned char SwFlagPair::second() const
+{
+	return m_second;
+}
+
 /* ---- SwAkeFrameBase ---- */
 
 SwAkeFrameBase::SwAkeFrameBase(uint32_t frameKind, uint16_t payloadLen, uint8_t frameType,
