@@ -2838,3 +2838,317 @@ extern "C" int swPacketBuildByte12Copy02(void *self)
 	}
 	return err;
 }
+
+extern "C" unsigned short swSwap16Copy(unsigned int value);
+
+extern "C" unsigned int swSwap32Copy(unsigned int value)
+{
+	return (value << 24) | ((value & 0x0000FF00u) << 8) |
+	       ((value & 0x00FF0000u) >> 8) | (value >> 24);
+}
+
+struct SwBuildSwap16View {
+	unsigned char gap30[0x30];
+	unsigned short value;		/* 0x30 */
+	unsigned char gap32[0x3c - 0x32];
+	void *buffer;			/* 0x3c */
+};
+
+extern "C" int swPacketBuildSwap16Copy01(void *self)
+{
+	struct SwBuildSwap16View *view = (struct SwBuildSwap16View *)self;
+	int err;
+
+	if (view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	view->buffer = new (std::nothrow) unsigned char[2];
+	if (view->buffer == NULL) {
+		err = 2;
+	} else {
+		unsigned short swapped;
+
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::buildFrameHeader();
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::buildAkeHeader();
+		if (err == 0) {
+			swapped = swSwap16Copy(view->value);
+			memcpy(view->buffer, &swapped, 2);
+		}
+	}
+	if (err != 0 && view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	return err;
+}
+
+extern "C" int swPacketBuildSwap16Copy02(void *self)
+{
+	struct SwBuildSwap16View *view = (struct SwBuildSwap16View *)self;
+	int err;
+
+	if (view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	view->buffer = new (std::nothrow) unsigned char[2];
+	if (view->buffer == NULL) {
+		err = 2;
+	} else {
+		unsigned short swapped;
+
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::buildFrameHeader();
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::buildAkeHeader();
+		if (err == 0) {
+			swapped = swSwap16Copy(view->value);
+			memcpy(view->buffer, &swapped, 2);
+		}
+	}
+	if (err != 0 && view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	return err;
+}
+
+struct SwBuildSwap32View {
+	unsigned char gap30[0x30];
+	unsigned int value;		/* 0x30 */
+	unsigned char gap34[0x3c - 0x34];
+	void *buffer;			/* 0x3c */
+};
+
+extern "C" int swPacketBuildSwap32Copy01(void *self)
+{
+	struct SwBuildSwap32View *view = (struct SwBuildSwap32View *)self;
+	int err;
+
+	if (view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	view->buffer = new (std::nothrow) unsigned char[4];
+	if (view->buffer == NULL) {
+		err = 2;
+	} else {
+		unsigned int swapped;
+
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::buildFrameHeader();
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::buildAkeHeader();
+		if (err == 0) {
+			swapped = swSwap32Copy(view->value);
+			memcpy(view->buffer, &swapped, 4);
+		}
+	}
+	if (err != 0 && view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	return err;
+}
+
+struct SwBuildFlags44View {
+	unsigned char gap30[0x30];
+	unsigned char highBitFlag;		/* 0x30 */
+	unsigned char gap31[0x34 - 0x31];
+	unsigned int word34;		/* 0x34 */
+	const void *source;		/* 0x38 */
+	unsigned char gap3c[0x44 - 0x3c];
+	void *buffer;			/* 0x44 */
+};
+
+extern "C" int swPacketBuildFlags44Copy(void *self)
+{
+	struct SwBuildFlags44View *view = (struct SwBuildFlags44View *)self;
+	int err;
+
+	if (view->source == NULL)
+		return 1;
+	if (view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	view->buffer = new (std::nothrow) unsigned char[44];
+	if (view->buffer == NULL) {
+		err = 2;
+	} else {
+		unsigned int swapped;
+
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::buildFrameHeader();
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::buildAkeHeader();
+		if (err == 0) {
+			if (view->highBitFlag != 0)
+				swapped = swSwap32Copy(view->word34 | 0x80000000u);
+			else
+				swapped = swSwap32Copy(view->word34 & 0x7FFFFFFFu);
+			memcpy(view->buffer, &swapped, 4);
+			memcpy((unsigned char *)view->buffer + 4, view->source, 40);
+		}
+	}
+	if (err != 0 && view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	return err;
+}
+
+struct SwBuildTriple40View {
+	unsigned char gap30[0x30];
+	const void *first;		/* 0x30 */
+	unsigned short word34;		/* 0x34 */
+	unsigned char byte36;		/* 0x36 */
+	unsigned char byte37;		/* 0x37 */
+	const void *second;		/* 0x38 */
+	unsigned char gap3c[0x44 - 0x3c];
+	void *buffer;			/* 0x44 */
+};
+
+extern "C" int swPacketBuildTriple40Copy(void *self)
+{
+	struct SwBuildTriple40View *view = (struct SwBuildTriple40View *)self;
+	int err;
+
+	if (view->first == NULL || view->second == NULL)
+		return 1;
+	if (view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	view->buffer = new (std::nothrow) unsigned char[83];
+	if (view->buffer == NULL) {
+		err = 2;
+	} else {
+		unsigned short swapped;
+
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::buildFrameHeader();
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::buildAkeHeader();
+		if (err == 0) {
+			memcpy(view->buffer, view->first, 40);
+			swapped = swSwap16Copy(view->word34);
+			memcpy((unsigned char *)view->buffer + 40, &swapped, 2);
+			((unsigned char *)view->buffer)[42] =
+				(unsigned char)(((view->byte36 << 4) & 0xF0) |
+						(view->byte37 & 0x0F));
+			memcpy((unsigned char *)view->buffer + 43,
+			       view->second, 40);
+		}
+	}
+	if (err != 0 && view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	return err;
+}
+
+struct SwBuildComplex92View {
+	unsigned char gap30[0x30];
+	const void *first;		/* 0x30 */
+	unsigned short word34;		/* 0x34 */
+	unsigned char byte36;		/* 0x36 */
+	unsigned char byte37;		/* 0x37 */
+	unsigned int word38;		/* 0x38 */
+	const void *third;		/* 0x3c */
+	const void *fourth;		/* 0x40 */
+	unsigned char gap44[0x4c - 0x44];
+	void *buffer;			/* 0x4c */
+};
+
+extern "C" int swPacketBuildComplex92Copy(void *self)
+{
+	struct SwBuildComplex92View *view = (struct SwBuildComplex92View *)self;
+	int err;
+
+	if (view->first == NULL || view->third == NULL || view->fourth == NULL)
+		return 1;
+	if (view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	view->buffer = new (std::nothrow) unsigned char[92];
+	if (view->buffer == NULL) {
+		err = 2;
+	} else {
+		unsigned short swapped16;
+		unsigned int swapped32;
+
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::buildFrameHeader();
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::buildAkeHeader();
+		if (err == 0) {
+			memcpy(view->buffer, view->first, 40);
+			swapped16 = swSwap16Copy(view->word34);
+			memcpy((unsigned char *)view->buffer + 40, &swapped16, 2);
+			((unsigned char *)view->buffer)[42] =
+				(unsigned char)(((view->byte36 << 4) & 0xF0) |
+						(view->byte37 & 0x0F));
+			swapped32 = swSwap32Copy(view->word38);
+			memcpy((unsigned char *)view->buffer + 43, &swapped32, 4);
+			memcpy((unsigned char *)view->buffer + 47, view->third, 5);
+			memcpy((unsigned char *)view->buffer + 52,
+			       view->fourth, 40);
+		}
+	}
+	if (err != 0 && view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	return err;
+}
+
+struct SwBuildFlags12View {
+	unsigned char gap30[0x30];
+	unsigned char byte30;		/* 0x30 */
+	unsigned char byte31;		/* 0x31 */
+	unsigned char byte32;		/* 0x32 */
+	unsigned char byte33;		/* 0x33 */
+	unsigned char byte34;		/* 0x34 */
+	unsigned char byte35;		/* 0x35 */
+	unsigned char gap36[0x38 - 0x36];
+	const void *source;		/* 0x38 */
+	unsigned char gap3c[0x44 - 0x3c];
+	void *buffer;			/* 0x44 */
+};
+
+extern "C" int swPacketBuildFlags12Copy(void *self)
+{
+	struct SwBuildFlags12View *view = (struct SwBuildFlags12View *)self;
+	int err;
+
+	if (view->source == NULL)
+		return 1;
+	if (view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	view->buffer = new (std::nothrow) unsigned char[12];
+	if (view->buffer == NULL) {
+		err = 2;
+	} else {
+		err = ((SwAkeFrameBase *)self)->SwAkeFrameBase::buildFrameHeader();
+		if (err == 0)
+			err = ((SwAkePacket *)self)->SwAkePacket::buildAkeHeader();
+		if (err == 0) {
+			((unsigned char *)view->buffer)[0] = view->byte30;
+			((unsigned char *)view->buffer)[1] =
+				(unsigned char)(((view->byte31 << 4) & 0xF0) |
+						(view->byte32 & 0x0F));
+			((unsigned char *)view->buffer)[2] = view->byte33;
+			((unsigned char *)view->buffer)[3] =
+				(unsigned char)(((view->byte34 << 7) & 0xFE) |
+						(view->byte35 & 0x01));
+			memcpy((unsigned char *)view->buffer + 4,
+			       view->source, 8);
+		}
+	}
+	if (err != 0 && view->buffer != NULL) {
+		delete[] (unsigned char *)view->buffer;
+		view->buffer = NULL;
+	}
+	return err;
+}
