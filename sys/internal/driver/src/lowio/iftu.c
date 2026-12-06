@@ -844,12 +844,11 @@ int sceIftuConvert(SceIftuFrameBuf *dst, SceIftuPlaneState *src,
 		regs->fieldMode = 0;
 		regs->control = 13;
 		break;
-	case 1:
-		regs->fieldMode = 1;
-		regs->control = 1;
-		break;
 	default:
-		regs->fieldMode = 0;
+		if (field == 1)
+			regs->fieldMode = 1;
+		else
+			regs->fieldMode = 0;
 		regs->control = 1;
 		break;
 	}
