@@ -617,3 +617,248 @@ extern "C" int swTrackerSetPhaseCopy(void *self, unsigned int phase)
 	((struct SwTrackerPhaseView *)self)->phase = phase;
 	return (int)phase;
 }
+
+extern "C" unsigned long long g_swMaskEfd8;
+extern "C" unsigned long long g_swMaskEfe0;
+extern "C" unsigned long long g_swMaskEfe8;
+extern "C" unsigned long long g_swMaskEeb8;
+extern "C" unsigned long long g_swMaskEe98;
+extern "C" unsigned long long g_swMaskEeb0;
+extern "C" unsigned long long g_swMaskEea8;
+extern "C" unsigned long long g_swMaskEec0;
+extern "C" unsigned long long g_swMaskEd68;
+extern "C" unsigned long long g_swMaskEe60;
+extern "C" unsigned long long g_swMaskEe58;
+extern "C" unsigned long long g_swMaskEfa8;
+extern "C" unsigned long long g_swMaskEe78;
+extern "C" unsigned long long g_swMaskEfc8;
+extern "C" unsigned long long g_swMaskEea0;
+
+struct SwTrackerHolderView {
+	unsigned char gap[4];
+	void *tracker;
+};
+
+extern "C" unsigned long long g_swMaskEfd8;
+
+extern "C" int swTrackerMaskPredCopy01(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEfd8) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+extern "C" int swTrackerMaskPredCopy02(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEfe0) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+extern "C" int swTrackerMaskPredCopy03(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEfe8) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+extern "C" int swTrackerMaskPredCopy04(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEeb8) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+extern "C" int swTrackerMaskPredCopy05(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEe98) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+extern "C" int swTrackerMaskPredCopy06(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEeb0) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+extern "C" int swTrackerMaskPredCopy07(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEea8) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+extern "C" int swTrackerMaskPredCopy08(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEec0) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+extern "C" int swTrackerMaskPredCopy09(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEd68) != 0)
+			result = 1;
+		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEe60) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+extern "C" int swTrackerMaskPredCopy10(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEe58) != 0)
+			result = 1;
+		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEfa8) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+extern "C" int swTrackerMaskPredCopy11(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEe78) != 0)
+			result = 1;
+		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEfc8) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+extern "C" int swTrackerMaskPredCopy12(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEe98) != 0)
+			result = 1;
+		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEea0) != 0)
+			result = 1;
+		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEea8) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}
+
+extern "C" int swTrackerMaskPredCopy13(void *self)
+{
+	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	unsigned char result = 0;
+
+	if (view->tracker != NULL) {
+		if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEeb0) != 0)
+			result = 1;
+		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEeb8) != 0)
+			result = 1;
+		else if (swTrackerMaskEqualsCopy(view->tracker, g_swMaskEec0) != 0)
+			result = 1;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	return result;
+}

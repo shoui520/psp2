@@ -567,3 +567,19 @@ extern "C" const uint32_t g_swTimeoutDurations[12] = {
 extern "C" const uint32_t g_swTimeoutUnit = 1000;
 
 extern "C" const uint32_t g_swNonceSize = 16;
+
+extern "C" unsigned long long g_swMaskEfd8 = 0;
+extern "C" unsigned long long g_swMaskEfe0 = 0;
+extern "C" unsigned long long g_swMaskEfe8 = 0;
+extern "C" unsigned long long g_swMaskEeb8 = 0;
+extern "C" unsigned long long g_swMaskEe98 = 0;
+extern "C" unsigned long long g_swMaskEeb0 = 0;
+extern "C" unsigned long long g_swMaskEea8 = 0;
+extern "C" unsigned long long g_swMaskEec0 = 0;
+extern "C" unsigned long long g_swMaskEd68 = 0;
+extern "C" unsigned long long g_swMaskEe60 = 0;
+extern "C" unsigned long long g_swMaskEe58 = 0;
+extern "C" unsigned long long g_swMaskEfa8 = 0;
+extern "C" unsigned long long g_swMaskEe78 = 0;
+extern "C" unsigned long long g_swMaskEfc8 = 0;
+extern "C" unsigned long long g_swMaskEea0 = 0;
