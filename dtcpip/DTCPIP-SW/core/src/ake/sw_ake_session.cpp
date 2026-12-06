@@ -167,6 +167,27 @@ SwAkeSessionTable::~SwAkeSessionTable()
 	m_sinkSessions.clearAll();
 }
 
+void SwAkeSessionTable::clearSinkSessions()
+{
+	m_sinkSessions.clearAll();
+}
+
+SwAkeSessionList &SwAkeSessionTable::sinkList()
+{
+	return m_sinkSessions;
+}
+
+SwAkeSessionList &SwAkeSessionTable::moveList()
+{
+	return m_moveSessions;
+}
+
+int SwAkeSessionTable::list(void *out)
+{
+	(void)out;
+	return closeAllSessions();
+}
+
 int SwAkeSessionTable::addSinkSession(const SwNetAddress &addr, uint32_t sessionId,
 				      uint8_t flags)
 {

@@ -159,6 +159,7 @@ private:
 class SwAkeSessionTable {
 public:
 	SwAkeSessionTable();
+	virtual void clearSinkSessions();
 	virtual ~SwAkeSessionTable();
 
 	int addSinkSession(const SwNetAddress &addr, uint32_t sessionId, uint8_t flags);
@@ -178,8 +179,9 @@ public:
 				uint8_t *outNeedCkc);
 	int closeAllSessions();
 
-	SwAkeSessionList &sinkList() { return m_sinkSessions; }
-	SwAkeSessionList &moveList() { return m_moveSessions; }
+	virtual SwAkeSessionList &sinkList();
+	virtual SwAkeSessionList &moveList();
+	virtual int list(void *out);
 
 private:
 	SwAkeSessionList m_sinkSessions;
@@ -424,7 +426,7 @@ private:
 };
 
 /* ---- SwContent (implements SwMwContent 14-slot interface) ---- */
-class SwContent : public SwMwContent {
+class SwContent : public SwMwContent, public SwAkeSessionTable {
 public:
 	SwContent();
 	virtual ~SwContent();
@@ -445,7 +447,7 @@ public:
 
 	void setObserver(SwSinkObserver *obs) { m_observer = obs; }
 	SwSinkObserver *observer() const { return m_observer; }
-	SwAkeSessionTable &sessionTable() { return m_sessionTable; }
+	SwAkeSessionTable &sessionTable() { return *this; }
 
 	int getSessionIdForUri(const SwNetAddress &addr, uint32_t *outSessionId);
 	int registerAuthenticatedSink(const SwNetAddress &addr, uint32_t sessionId,
@@ -464,7 +466,6 @@ private:
 	void reapStoppedThreads();
 	void eraseThread(SwSinkAuthThread *thread);
 
-	SwAkeSessionTable m_sessionTable;
 	SwSinkObserver *m_observer;
 	SwPtrList<SwSinkAuthThread> m_threads;
 	SwMutex m_threadsMutex;

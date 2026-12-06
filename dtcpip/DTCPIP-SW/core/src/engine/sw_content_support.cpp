@@ -183,7 +183,7 @@ bool SwContentSupport::isSessionInUse(uint32_t sessionId)
 /* ---- SwContent ---- */
 
 SwContent::SwContent()
-	: m_sessionTable(), m_observer(NULL), m_threads(), m_threadsMutex()
+	: m_observer(NULL), m_threads(), m_threadsMutex()
 {
 }
 
@@ -275,7 +275,7 @@ bool SwContent::isSinkSessionInUse(const SwNetAddress &addr)
 {
 	SwPtrList<uint32_t> ids;
 	bool inUse = false;
-	if (m_sessionTable.findSinkSessionIds(addr, ids) == 0) {
+	if (findSinkSessionIds(addr, ids) == 0) {
 		struct SwMwContentSupport *supportBase = NULL;
 		if (SwMwContentSupportCreate(&supportBase) == 0 && supportBase != NULL) {
 			SwContentSupport *support = static_cast<SwContentSupport *>(supportBase);
@@ -298,7 +298,7 @@ bool SwContent::isMoveSessionInUse(const SwNetAddress &addr, uint8_t label)
 {
 	SwPtrList<uint32_t> ids;
 	bool inUse = false;
-	if (m_sessionTable.findMoveSessionIds(addr, label, ids) == 0) {
+	if (findMoveSessionIds(addr, label, ids) == 0) {
 		struct SwMwContentSupport *supportBase = NULL;
 		if (SwMwContentSupportCreate(&supportBase) == 0 && supportBase != NULL) {
 			SwContentSupport *support = static_cast<SwContentSupport *>(supportBase);
@@ -336,7 +336,7 @@ int SwContent::start(int *uriSet, struct SwMwUri *uri, int mode)
 		uint32_t sid = 0;
 		int err = dev->openSinkSession(&sid, *addr, 2, 0);
 		if (err == 0)
-			err = m_sessionTable.addSinkSession(*addr, sid, 0);
+			err = addSinkSession(*addr, sid, 0);
 		if (err == 0 && uriSet != NULL)
 			*uriSet = (int)sid;
 		return err;
@@ -401,7 +401,7 @@ int SwContent::close(struct SwMwUri *uri)
 			canceledAny = true;
 		}
 	}
-	int err = m_sessionTable.removeSinkSession(*addr);
+	int err = removeSinkSession(*addr);
 	if (err == 100 && canceledAny)
 		err = 0;
 	return err;
@@ -409,8 +409,7 @@ int SwContent::close(struct SwMwUri *uri)
 
 int SwContent::list(void *out)
 {
-	(void)out;
-	return m_sessionTable.closeAllSessions();
+	return SwAkeSessionTable::list(out);
 }
 
 int SwContent::setUri(int *uriSet, struct SwMwUri *uri, int mode)
@@ -469,7 +468,7 @@ int SwContent::operation(struct SwMwUri *uri, int *result)
 			canceledAny = true;
 		}
 	}
-	int err = m_sessionTable.removeMoveSession(*addr, label);
+	int err = removeMoveSession(*addr, label);
 	if (err == 100 && canceledAny)
 		err = 0;
 	return err;
@@ -626,7 +625,7 @@ int SwContent::getStateResult(struct SwMwUri *uri, int mode)
 
 int SwContent::getSessionIdForUri(const SwNetAddress &addr, uint32_t *outSessionId)
 {
-	return m_sessionTable.getSinkSessionId(addr, outSessionId);
+	return getSinkSessionId(addr, outSessionId);
 }
 
 int SwContent::registerAuthenticatedSink(const SwNetAddress &addr, uint32_t sessionId,
@@ -636,7 +635,7 @@ int SwContent::registerAuthenticatedSink(const SwNetAddress &addr, uint32_t sess
 	guard.lock(m_threadsMutex);
 	if (thread != NULL && thread->isCanceled())
 		return 8;
-	int err = m_sessionTable.addSinkSession(addr, sessionId, 0);
+	int err = addSinkSession(addr, sessionId, 0);
 	if (err == 0 && thread != NULL)
 		eraseThread(thread);
 	return err;
@@ -649,7 +648,7 @@ int SwContent::registerAuthenticatedMove(const SwNetAddress &addr, uint32_t sess
 	guard.lock(m_threadsMutex);
 	if (thread != NULL && thread->isCanceled())
 		return 8;
-	int err = m_sessionTable.addMoveSession(addr, sessionId, label, 0, 0);
+	int err = addMoveSession(addr, sessionId, label, 0, 0);
 	if (err == 0 && thread != NULL)
 		eraseThread(thread);
 	return err;
@@ -657,13 +656,13 @@ int SwContent::registerAuthenticatedMove(const SwNetAddress &addr, uint32_t sess
 
 int SwContent::checkSinkCkc(uint32_t sessionId, SwNetAddress *outAddr, uint8_t *outNeedCkc)
 {
-	return m_sessionTable.checkSinkSessionCkc(sessionId, outAddr, outNeedCkc);
+	return checkSinkSessionCkc(sessionId, outAddr, outNeedCkc);
 }
 
 int SwContent::checkMoveCkc(uint32_t sessionId, uint8_t label, SwNetAddress *outAddr,
 			    uint8_t *outNeedCkc)
 {
-	return m_sessionTable.checkMoveSessionCkc(sessionId, label, outAddr, outNeedCkc);
+	return checkMoveSessionCkc(sessionId, label, outAddr, outNeedCkc);
 }
 
 /* ---- SwContentManager ---- */
