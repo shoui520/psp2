@@ -184,7 +184,6 @@ static void ProfileHeaderBarInit();
 static void ProfileHeaderBarTerm();
 static void ProfileHeaderBarShow(int32_t mode);
 static void ProfileHeaderBarHide(int32_t mode);
-static ui::Widget *ProfileHeaderBarGetButton(int32_t id);
 static void ProfileHeaderBarDisableBackButton();
 static void ProfileHeaderBarRestoreBackButton();
 static void ContactsCacheCompatInit(job::JobQueue *queue);
@@ -688,8 +687,10 @@ static void SetHeaderTitleWithFit(ui::Widget *widget, const wchar_t *text, float
 	widget->SetString(wstring(text));
 }
 
+} /* namespace */
+
 /* 0x81001a52 */
-static ui::Widget *ProfileHeaderBarGetButton(int32_t id)
+ui::Widget *ProfileHeaderBarGetButton(int32_t id)
 {
 	if (id > 0) {
 		if (id <= 1)
@@ -701,6 +702,8 @@ static ui::Widget *ProfileHeaderBarGetButton(int32_t id)
 	}
 	return NULL;
 }
+
+namespace {
 
 /* 0x81001a8e */
 static void ProfileHeaderBarDisableBackButton()
@@ -2182,6 +2185,17 @@ public:
 			this, &ProfilePageBase::OnHeaderButton);
 		m_header.Configure(hdrParam);
 
+		m_listView = static_cast<ui::ListView *>(
+			m_page->FindChild(IDParam(0x38B62BE4u), 0));
+		m_factory = new MainPageItemFactory(
+			new MemberCallback1<ProfileMainPage, int32_t>(
+				this, &ProfileMainPage::OnCardAction));
+		if (m_listView != NULL) {
+			m_listView->SetItemFactory(m_factory);
+			m_listView->InsertSegment(0, 9);
+			m_factory->InsertAllCells(m_listView);
+		}
+
 		ProfileTargetInfo &cur = g_targetStack->m_current;
 		FriendLibStartTask(new FetchProfileWebApiJob(&cur, NULL));
 		FriendLibStartTask(new FetchProfilePanelWebApiJob(&cur, NULL));
@@ -2189,7 +2203,18 @@ public:
 
 	virtual void OnExitFinished()
 	{
+		if (m_factory != NULL) {
+			if (m_listView != NULL)
+				m_factory->ClearAllCells(m_listView);
+			m_factory->Stop();
+		}
 		ProfilePageBase::OnExitFinished();
+	}
+
+	void OnCardAction(int32_t actionId, void *userArg)
+	{
+		(void)userArg;
+		OnHeaderButton(actionId, NULL);
 	}
 
 	virtual void OnHeaderButton(int32_t buttonId, void *userArg)
@@ -2247,8 +2272,8 @@ public:
 	virtual void OnClockChanged() {}
 
 	ProfileHeader m_header;
-	ui::Widget *m_listView;
-	void *m_factory;
+	ui::ListView *m_listView;
+	MainPageItemFactory *m_factory;
 	ui::Widget *m_updateBtn;
 	bool m_isSelf;
 };

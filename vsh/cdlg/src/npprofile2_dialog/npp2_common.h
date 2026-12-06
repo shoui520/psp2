@@ -1203,6 +1203,109 @@ void BindSessionMemberFull(paf::ui::Widget *widget, const SessionMemberListItem 
 void BindSessionMemberBasic(paf::ui::Widget *widget, const ProfileSessionMemberBasic &member);
 void DisposeSessionMember(paf::ui::Widget *widget, const SessionMemberListItem &member);
 
+paf::ui::Widget *ProfileHeaderBarGetButton(int32_t id);
+
+/* 24B: Sony member event listener with 5-arg signature (EventListener*, type, self, event, userData) */
+template<typename T>
+class CardEventListener : public paf::ui::EventListener {
+public:
+	typedef void (T::*HandlerFn)(paf::ui::EventListener *, int32_t, paf::ui::Handler *,
+				     paf::ui::Event *, void *);
+
+	CardEventListener(T *obj, HandlerFn fn, void *userData = NULL)
+		: m_obj(obj), m_fn(fn), m_userData(userData)
+	{
+	}
+	virtual ~CardEventListener() {}
+	virtual int32_t Do(int32_t type, paf::ui::Handler *self, paf::ui::Event *e)
+	{
+		if (m_killed)
+			return -1;
+		if (m_obj != NULL && m_fn != NULL)
+			(m_obj->*m_fn)(this, type, self, e, m_userData);
+		return 0;
+	}
+
+	T *m_obj;
+	HandlerFn m_fn;
+	void *m_userData;
+};
+
+/* 16B: ProfileMainPage card list item factory (0x81018b58..0x81019f34, 0x8101a804..0x81020506) */
+class MainPageItemFactory : public paf::ui::listview::ItemFactory {
+public:
+	explicit MainPageItemFactory(Callback1<int32_t> *actionCb);
+	virtual ~MainPageItemFactory();
+
+	void BindTopHeader(paf::ui::Widget *topGroup);
+	void InsertAllCells(paf::ui::ListView *listView);
+	void DisposeTopHeader(paf::ui::Widget *topGroup);
+	void ClearAllCells(paf::ui::ListView *listView);
+	bool Stop();
+
+	virtual paf::ui::ListItem *Create(CreateParam &param);
+	virtual void Dispose(DisposeParam &param);
+
+	void OnActionDecide(paf::ui::EventListener *listener, int32_t type,
+			    paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnTextResize(paf::ui::EventListener *listener, int32_t type,
+			  paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnRequestMsgResize(paf::ui::EventListener *listener, int32_t type,
+				paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+
+private:
+	/* Segment 7: About Me (0x8101a804..0x8101aa4c) */
+	paf::ui::ListItem *CreateAboutMeCard(CreateParam &param);
+	void DisposeAboutMeCard(DisposeParam &param);
+
+	/* Segment 8: Languages (0x8101aa4c..0x8101acd4) */
+	paf::ui::ListItem *CreateLanguagesCard(CreateParam &param);
+	void DisposeLanguagesCard(DisposeParam &param);
+
+	/* Segment 3: Activity (0x8101acd4..0x8101b288) */
+	paf::ui::ListItem *CreateActivityCard(CreateParam &param);
+	void DisposeActivityCard(DisposeParam &param);
+
+	/* Segment 6: Friends / Played Together (0x8101b288..0x8101b66c) */
+	paf::ui::ListItem *CreateFriendsCard(CreateParam &param);
+	void DisposeFriendsCard(DisposeParam &param);
+
+	/* Segment 1: Game / Joinable Session (0x8101b66c..0x8101c9f2) */
+	void BindJoinableSessionCard(paf::ui::ListItem *item, paf::ui::Widget *container);
+	void BindBasicPresenceCard(paf::ui::ListItem *item, paf::ui::Widget *container);
+	paf::ui::ListItem *CreateSessionCard(CreateParam &param);
+	void DisposeSessionCard(DisposeParam &param);
+
+	/* Segment 2: Party (0x8101c9f2..0x8101d428) */
+	paf::ui::ListItem *CreatePartyCard(CreateParam &param);
+	void DisposePartyCard(DisposeParam &param);
+
+	/* Segment 5: Near (0x8101d428..0x8101e308) */
+	void BindNearEmptyContent(paf::ui::ListItem *item);
+	void BindNearMessageContent(paf::ui::ListItem *item, int32_t nearErr, bool isSelf);
+	void BindNearStatsContent(paf::ui::ListItem *item, int32_t meetCount, int32_t gameCount);
+	paf::ui::ListItem *CreateNearCard(CreateParam &param);
+	void DisposeNearCard(DisposeParam &param);
+
+	/* Segment 0: Presence / Friend Request / Blocked (0x8101e308..0x8101f90c) */
+	paf::ui::ListItem *CreateFriendRequestCard(CreateParam &param);
+	paf::ui::ListItem *CreateAddFriendCard(CreateParam &param);
+	paf::ui::ListItem *CreatePendingOrBlockedCard(CreateParam &param);
+	paf::ui::ListItem *CreateOnlinePresenceCard(CreateParam &param);
+	paf::ui::ListItem *CreatePresenceCard(CreateParam &param);
+	void DisposeFriendRequestCard(DisposeParam &param);
+	void DisposePresenceCard(DisposeParam &param);
+
+	/* Segment 4: Trophy (0x8101f90c..0x81020506) */
+	paf::ui::ListItem *CreateTrophyCard(CreateParam &param);
+	void DisposeTrophyCard(DisposeParam &param);
+
+	Callback1<int32_t> *m_actionCb;
+	uint32_t m_reserved;
+	bool m_stopped;
+};
+typedef char MainPageItemFactorySize[sizeof(MainPageItemFactory) == 16 ? 1 : -1];
+
 /* ---------------- Friends.db, WebAPI, FLBL & JGA (npp2_data_webapi.cpp) ---------------- */
 
 int MountFriendsDbPath(paf::string &outDbPath);

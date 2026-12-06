@@ -22,6 +22,7 @@ psp2_module(vs0_sys_external_libcdlg_npprofile2 KIND user COMPILER snc SOURCES
 	npp2_data_webapi.cpp
 	npp2_profile_ui.cpp
 	npp2_list_factories.cpp
+	npp2_profile_cards.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/npbasic/exports.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/npbasic/error.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/npbasic/ipmi_client.cpp
@@ -105,6 +106,7 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0;-include;${CMAKE_CURRENT_SOURCE_DIR}/npp2_friend_dtors.h"
 )
 set_source_files_properties(
+	npp2_profile_cards.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_update_button.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_http.cpp
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
