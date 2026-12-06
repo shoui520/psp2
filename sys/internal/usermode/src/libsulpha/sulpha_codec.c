@@ -47,44 +47,72 @@ SceUInt32 sulphaBerReadLength(const SulphaBerReader *reader)
 	}
 }
 
-SceBool sulphaBerWriteTagValue(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len)
-{
-	SceUInt8 lenBuf[4];
-	SceUInt8 lenPrefix = 0;
-	SceUInt32 lenExtra = 0;
-	SceUInt32 lenFieldBytes = 0;
+/* A BER length field: the prefix byte, then size - 1 big-endian length bytes. */
+typedef struct SulphaBerLength {
+	union {
+		SceUInt8 bytes[8];
+		SceUInt16 be16;
+		SceUInt32 be32;
+		SceUInt64 be64;
+	};
+	SceUInt8 prefix;
+	SceUInt8 size;
+} SulphaBerLength;
 
-	if (len != 0) {
-		if (len < 0x80U) {
-			lenPrefix = (SceUInt8)len;
-			lenFieldBytes = 1;
-			lenExtra = 0;
-		} else if (len < 0x100U) {
-			lenPrefix = 0x81U;
-			lenBuf[0] = (SceUInt8)len;
-			lenFieldBytes = 2;
-			lenExtra = 1;
-		} else if (len < 0x10000U) {
-			lenPrefix = 0x82U;
-			lenBuf[0] = (SceUInt8)(len >> 8);
-			lenBuf[1] = (SceUInt8)len;
-			lenFieldBytes = 3;
-			lenExtra = 2;
-		} else {
-			lenPrefix = 0x84U;
-			lenBuf[0] = (SceUInt8)(len >> 24);
-			lenBuf[1] = (SceUInt8)(len >> 16);
-			lenBuf[2] = (SceUInt8)(len >> 8);
-			lenBuf[3] = (SceUInt8)len;
-			lenFieldBytes = 5;
-			lenExtra = 4;
+static inline __attribute__((always_inline)) void sulphaBerEncodeLength(SulphaBerLength *field, SceUInt64 len)
+{
+	if (len == 0)
+		return;
+
+	if (len < 0x80U) {
+		field->prefix = (SceUInt8)len;
+		field->size = 1;
+	} else if (len < 0x100U) {
+		field->prefix = 0x81U;
+		field->bytes[0] = (SceUInt8)len;
+		field->size = 2;
+	} else if (len < 0x10000U) {
+		SceUInt16 len16 = (SceUInt16)len;
+		field->prefix = 0x82U;
+		field->be16 = (SceUInt16)((len16 >> 8) | (len16 << 8));
+		field->size = 3;
+	} else {
+		field->prefix = 0x84U;
+		field->be32 = __builtin_bswap32((SceUInt32)len);
+		field->size = 5;
+	}
+}
+
+static inline __attribute__((always_inline)) void sulphaBerPutBytes(SulphaBerStream *stream, const void *src, SceUInt32 size)
+{
+	if (size > 0x40U) {
+		sulphaMemcpy(&stream->buffer[stream->writePos], src, size);
+		stream->writePos += size;
+		stream->containerLen += size;
+	} else {
+		const SceUInt8 *bytes = (const SceUInt8 *)src;
+		for (SceUInt32 i = 0; i < size; i++) {
+			stream->buffer[stream->writePos++] = bytes[i];
+			stream->containerLen++;
 		}
 	}
+}
+
+static inline __attribute__((always_inline)) SceBool sulphaBerPutTagValue(SulphaBerStream *stream, SceUInt8 tag,
+	const void *data, SceUInt32 len)
+{
+	SulphaBerLength field;
+
+	field.be64 = 0;
+	field.prefix = 0;
+	field.size = 0;
+
+	sulphaBerEncodeLength(&field, len);
 
 	if (stream->state > SULPHA_BER_OK)
 		return false;
 
-	if (stream->capacity < stream->writePos + 1U + lenFieldBytes + len) {
+	if (stream->capacity < stream->writePos + 1U + len + field.size) {
 		stream->state = SULPHA_BER_ERROR;
 		return false;
 	}
@@ -92,31 +120,21 @@ SceBool sulphaBerWriteTagValue(SulphaBerStream *stream, SceUInt8 tag, const void
 	stream->state = SULPHA_BER_OK;
 	stream->buffer[stream->writePos++] = tag;
 	stream->containerLen++;
-	stream->buffer[stream->writePos++] = lenPrefix;
+	stream->buffer[stream->writePos++] = field.prefix;
 	stream->containerLen++;
 
-	if (lenFieldBytes > 1 && lenExtra != 0) {
-		for (SceUInt32 i = 0; i < lenExtra; i++) {
-			stream->buffer[stream->writePos++] = lenBuf[i];
-			stream->containerLen++;
-		}
-	}
+	if (field.size > 1)
+		sulphaBerPutBytes(stream, field.bytes, field.size - 1U);
 
-	if (len != 0 && data != NULL) {
-		if (len > 0x40U) {
-			sulphaMemcpy(&stream->buffer[stream->writePos], data, len);
-			stream->writePos += len;
-			stream->containerLen += len;
-		} else {
-			const SceUInt8 *src = (const SceUInt8 *)data;
-			for (SceUInt32 i = 0; i < len; i++) {
-				stream->buffer[stream->writePos++] = src[i];
-				stream->containerLen++;
-			}
-		}
-	}
+	if (len != 0 && data != NULL)
+		sulphaBerPutBytes(stream, data, len);
 
 	return true;
+}
+
+SceBool sulphaBerWriteTagValue(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len)
+{
+	return sulphaBerPutTagValue(stream, tag, data, len);
 }
 
 SulphaBerReader *sulphaBerReaderCopy(SulphaBerReader *dst, const SulphaBerReader *src)
@@ -241,21 +259,22 @@ SceBool sulphaBerWriteRaw(SulphaBerStream *stream, SceUInt8 tag, const void *dat
 	if (stream->state != SULPHA_BER_OK)
 		return false;
 
-	return sulphaBerWriteTagValue(stream, tag, data, len);
+	return sulphaBerPutTagValue(stream, tag, data, len);
 }
 
 SceBool sulphaBerWriteUInt16(SulphaBerStream *stream, SceUInt16 val)
 {
-	SceUInt8 buf[2];
-	buf[0] = (SceUInt8)(val >> 8);
-	buf[1] = (SceUInt8)val;
+	SceUInt16 be = __builtin_bswap16(val);
+	const SceUInt8 *bytes = (const SceUInt8 *)&be;
+	SceUInt32 len = 1;
+	SceUInt64 tmp = val;
+	while ((tmp >>= 8) != 0)
+		len++;
 
 	if (stream->state != SULPHA_BER_OK)
 		return false;
 
-	if ((val >> 8) != 0)
-		return sulphaBerWriteTagValue(stream, 2, buf, 2);
-	return sulphaBerWriteTagValue(stream, 2, &buf[1], 1);
+	return sulphaBerWriteTagValue(stream, 2, bytes + (2U - len), len);
 }
 
 SceBool sulphaBerWriteUInt32(SulphaBerStream *stream, SceUInt32 val)
@@ -278,18 +297,20 @@ SceBool sulphaBerWriteUInt32(SulphaBerStream *stream, SceUInt32 val)
 
 SceBool sulphaBerWriteTaggedUInt16(SulphaBerStream *stream, SceUInt8 tag, SceUInt16 val)
 {
-	SceUInt8 buf[2];
-	buf[0] = (SceUInt8)(val >> 8);
-	buf[1] = (SceUInt8)val;
+	SceUInt16 be = __builtin_bswap16(val);
+	const SceUInt8 *bytes = (const SceUInt8 *)&be;
+	SceUInt32 len = 1;
+	SceUInt64 tmp = val;
+	while ((tmp >>= 8) != 0)
+		len++;
 
 	if ((tag & 0xC0U) == 0)
 		tag |= 0x80U;
+
 	if (stream->state != SULPHA_BER_OK)
 		return false;
 
-	if ((val >> 8) != 0)
-		return sulphaBerWriteTagValue(stream, tag, buf, 2);
-	return sulphaBerWriteTagValue(stream, tag, &buf[1], 1);
+	return sulphaBerWriteTagValue(stream, tag, bytes + (2U - len), len);
 }
 
 SceBool sulphaBerWriteTaggedInt16(SulphaBerStream *stream, SceUInt8 tag, SceInt16 val)
@@ -386,14 +407,21 @@ SceBool sulphaBerWriteTaggedUInt8(SulphaBerStream *stream, SceUInt8 tag, SceUInt
 
 SceBool sulphaBerWriteTaggedInt8(SulphaBerStream *stream, SceUInt8 tag, SceInt8 val)
 {
-	SceUInt8 b = (SceUInt8)val;
-
 	if ((tag & 0xC0U) == 0)
 		tag |= 0x80U;
+
+	/* the byte count comes from the sign-extended value, as for the wider writers */
+	SceUInt32 len = 1;
+	SceUInt64 tmp = (SceUInt64)(SceInt64)val >> 8;
+	while (tmp != 0) {
+		len++;
+		tmp >>= 8;
+	}
+
 	if (stream->state != SULPHA_BER_OK)
 		return false;
 
-	return sulphaBerWriteTagValue(stream, tag, &b, 1);
+	return sulphaBerWriteTagValue(stream, tag, &val, len);
 }
 
 SceBool sulphaBerWriteTaggedFloat32(SulphaBerStream *stream, SceUInt8 tag, float val)
@@ -402,7 +430,7 @@ SceBool sulphaBerWriteTaggedFloat32(SulphaBerStream *stream, SceUInt8 tag, float
 	SceUInt32 be = __builtin_bswap32(conv.u);
 	const SceUInt8 *bytes = (const SceUInt8 *)&be;
 	SceUInt32 len = 1;
-	SceUInt32 tmp = conv.u >> 8;
+	SceUInt64 tmp = (SceUInt64)conv.u >> 8;
 
 	while (tmp != 0) {
 		len++;
