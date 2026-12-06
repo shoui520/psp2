@@ -128,8 +128,11 @@ static inline uint16_t mp4ReadBe16(const uint8_t *buf)
 
 static inline uint32_t mp4ReadBe32(const uint8_t *buf)
 {
-	return ((uint32_t)buf[0] << 24) | ((uint32_t)buf[1] << 16) |
-	       ((uint32_t)buf[2] << 8) | (uint32_t)buf[3];
+	uint32_t val = (uint32_t)buf[0] << 24;
+	val |= (uint32_t)buf[1] << 16;
+	val |= (uint32_t)buf[2] << 8;
+	val |= buf[3];
+	return val;
 }
 
 static inline uint64_t mp4ReadBe64(const uint8_t *buf)

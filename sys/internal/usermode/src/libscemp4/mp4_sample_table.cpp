@@ -142,7 +142,7 @@ int64_t Mp4SampleSizeTable::getSampleOffset(int sampleIndex)
 
 	int64_t byteOffsetInChunk = 0;
 	if (this->uniformSampleSize != 0) {
-		byteOffsetInChunk = (int64_t)sampleInChunk * this->uniformSampleSize;
+		byteOffsetInChunk = sampleInChunk * this->uniformSampleSize;
 	} else {
 		for (int32_t s = sampleIndex - sampleInChunk; s < sampleIndex; s++)
 			byteOffsetInChunk += (int32_t)mp4ReadBe32(this->stszData + 12 + s * 4);
