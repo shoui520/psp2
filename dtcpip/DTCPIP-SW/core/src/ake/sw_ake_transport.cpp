@@ -565,3 +565,5 @@ extern "C" const uint32_t g_swTimeoutDurations[12] = {
 	1000, 1000, 1000, 9000, 1000, 1000
 };
 extern "C" const uint32_t g_swTimeoutUnit = 1000;
+
+extern "C" const uint32_t g_swNonceSize = 16;

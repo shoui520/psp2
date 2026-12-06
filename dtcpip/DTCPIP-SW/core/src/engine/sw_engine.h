@@ -136,9 +136,16 @@ public:
 	const SwAkeStateMask &allowedMask() const { return m_mask; }
 
 	bool isDone() const { return m_phase == SW_AKE_PHASE_DONE; }
-	bool isError() const { return m_phase == SW_AKE_PHASE_ERROR; }
+	__attribute__((always_inline)) bool isError() const
+	{
+		return m_phase == SW_AKE_PHASE_ERROR;
+	}
 	bool isInAuth() const;
-	bool isInSrm() const;
+	__attribute__((always_inline)) bool isInSrm() const
+	{
+		return m_phase == SW_AKE_PHASE_WAIT_SRM_CMD ||
+		       m_phase == SW_AKE_PHASE_WAIT_SRM_RSP;
+	}
 	bool isInMove() const;
 	bool isMoveFinalize() const { return m_phase == SW_AKE_PHASE_WAIT_MV_FINALIZE_RSP; }
 	bool isMoveComplete() const { return m_phase == SW_AKE_PHASE_WAIT_MV_COMPLETE_RSP; }
@@ -267,6 +274,28 @@ public:
 
 	bool isAuthenticated() const { return m_authenticated != 0; }
 	bool getActiveMoveLabel(uint8_t *outLabel) const;
+
+	__attribute__((always_inline)) int callChallengeResponse(SwAkePacket *pkt)
+	{
+		return handleChallengeResponse(pkt);
+	}
+	__attribute__((always_inline)) int callMoveInitResponse(SwAkePacket *pkt)
+	{
+		return handleMoveInitResponse(pkt);
+	}
+	__attribute__((always_inline)) int callMoveFinalizeResponse(SwAkePacket *pkt)
+	{
+		return handleMoveFinalizeResponse(pkt);
+	}
+	__attribute__((always_inline)) int callMoveCompleteResponse(SwAkePacket *pkt)
+	{
+		return handleMoveCompleteResponse(pkt);
+	}
+	__attribute__((always_inline)) int callBaseErrorDispatch(unsigned int arg)
+	{
+		return sendAckResponse(reinterpret_cast<const SwAkePacket *>(
+			static_cast<uintptr_t>(arg)));
+	}
 
 	virtual void onAuthComplete();
 	virtual void onKeyCommitted();

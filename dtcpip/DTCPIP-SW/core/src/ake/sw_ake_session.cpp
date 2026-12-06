@@ -146,12 +146,6 @@ bool SwAkeStateTracker::isInAuth() const
 	       m_phase <= SW_AKE_PHASE_WAIT_RTT_VERIFY;
 }
 
-bool SwAkeStateTracker::isInSrm() const
-{
-	return m_phase == SW_AKE_PHASE_WAIT_SRM_CMD ||
-	       m_phase == SW_AKE_PHASE_WAIT_SRM_RSP;
-}
-
 bool SwAkeStateTracker::isInMove() const
 {
 	return m_phase >= SW_AKE_PHASE_WAIT_MV_INIT_RSP &&
@@ -599,4 +593,27 @@ void SwAkeSessionBase::onAkeTimeout(int errorCode)
 		onSrmError(errorCode, 1);
 	else if (m_state.isInMove())
 		onMoveError(errorCode, 1);
+}
+
+/* Sony state-tracker primitives: phase at +4, allowed mask at +8 */
+struct SwTrackerMaskView {
+	unsigned int phase;
+	unsigned int pad;
+	unsigned long long mask;
+};
+
+extern "C" int swTrackerMaskEqualsCopy(void *self, unsigned long long mask)
+{
+	return ((struct SwTrackerMaskView *)self)->mask == mask;
+}
+
+struct SwTrackerPhaseView {
+	void *vptr;
+	unsigned int phase;
+};
+
+extern "C" int swTrackerSetPhaseCopy(void *self, unsigned int phase)
+{
+	((struct SwTrackerPhaseView *)self)->phase = phase;
+	return (int)phase;
 }

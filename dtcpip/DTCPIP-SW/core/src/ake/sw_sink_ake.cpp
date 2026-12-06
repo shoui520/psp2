@@ -1111,3 +1111,263 @@ extern "C" extern "C" int swSinkLoadMoveStateCopy(void *self, const unsigned cha
 	view->present = 1;
 	return 1;
 }
+
+/* Sony move-session view: pointer/scalar layout of SwAkeSessionBase */
+struct SwMoveSessionView {
+	unsigned char gap0[4];
+	unsigned int sessionId;		/* +0x04 */
+	unsigned char isMove;		/* +0x08 */
+	unsigned char gap9[0x24 - 0x09];
+	unsigned int keyType;		/* +0x24 */
+	unsigned char gap28[0x2c - 0x28];
+	void *state;			/* +0x2c */
+	unsigned char gap30[0x40 - 0x30];
+	void *certA;			/* +0x40 */
+	void *certB;			/* +0x44 */
+	const unsigned char *nonce;	/* +0x48 */
+	const void *pubkey;		/* +0x4c */
+	unsigned char gap50[0x64 - 0x50];
+	void *packet;			/* +0x64 */
+	unsigned char gap68[0xa8 - 0x68];
+	unsigned int phaseLegacy;		/* +0xa8 */
+	unsigned char gapac[0x138 - 0xac];
+	unsigned int phaseSrm;		/* +0x138 */
+	unsigned char gap13c[0x144 - 0x13c];
+	unsigned int phaseMove;		/* +0x144 */
+};
+
+struct SwMoveSessionVtbl {
+	void *offsetToTop;
+	void *typeInfo;
+	int (*onAuthError)(void *self, int err, int sendStatus);
+};
+
+struct SwMovePacketVtbl {
+	void *slots[15];
+	int (*getPayload)(void *self, void **ptr, unsigned int *len);
+};
+
+struct SwMovePayloadView {
+	unsigned char first[43];
+	unsigned char signature[1];
+};
+
+extern "C" int swTrackerSetPhaseCopy(void *self, unsigned int phase);
+extern "C" const uint32_t g_swNonceSize;
+
+extern "C" int swMoveContinuationCopy(void *self)
+{
+	struct SwMoveSessionView *view = (struct SwMoveSessionView *)self;
+	struct SwMoveSessionVtbl *vtbl =
+		(struct SwMoveSessionVtbl *)*(void **)self;
+	unsigned char flagA = 0;
+	unsigned char flagB = 0;
+	int err;
+
+	if (view->certA == NULL || view->certB == NULL || view->state == NULL ||
+	    view->phaseLegacy == 0 || view->phaseSrm == 0 || view->phaseMove == 0 ||
+	    view->packet == NULL || view->nonce == NULL || view->pubkey == NULL) {
+		vtbl->onAuthError(self, 1, 1);
+		return 0;
+	}
+	err = ((SwCert *)view->certA)->getKpFlag(&flagA);
+	if (err == 0)
+		err = ((SwCert *)view->certB)->getKpFlag(&flagB);
+	if (err == 0) {
+		if (flagA != 0 && flagB != 0)
+			swTrackerSetPhaseCopy(view->state, view->phaseLegacy);
+		else if (view->isMove != 0)
+			swTrackerSetPhaseCopy(view->state, view->phaseMove);
+		else
+			swTrackerSetPhaseCopy(view->state, view->phaseSrm);
+	}
+	if (err == 0) {
+		SwPubKey *pubKey = NULL;
+		void *payload = NULL;
+		unsigned int payloadLen = 0;
+
+		err = ((SwCert *)view->certB)->getPubKey(&pubKey);
+		if (err == 0) {
+			struct SwMovePacketVtbl *pktVtbl =
+				(struct SwMovePacketVtbl *)*(void **)view->packet;
+			err = pktVtbl->getPayload(view->packet, &payload,
+						  &payloadLen);
+		}
+		if (err == 0) {
+			unsigned char signBuf[59];
+
+			memset(signBuf, 0, sizeof(signBuf));
+			if (payload != NULL && pubKey != NULL) {
+				SdiDevice *dev = NULL;
+
+				memcpy(signBuf, view->nonce, g_swNonceSize);
+				memcpy(signBuf + g_swNonceSize, payload, 43);
+				if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+					err = 1;
+				else
+					err = dev->verifySignature(
+						signBuf, 59,
+						((struct SwMovePayloadView *)payload)->signature,
+						pubKey);
+				if (err == 0) {
+					dev = NULL;
+					if (SdiDevice::getInstance(&dev) != 0 ||
+					    dev == NULL)
+						err = 1;
+					else
+						err = dev->setRemoteKey(
+							(unsigned char)view->sessionId,
+							(unsigned char)view->keyType,
+							view->pubkey, payload);
+				}
+			} else {
+				err = 1;
+			}
+		}
+	}
+	if (err != 0) {
+		if (err == 10001)
+			err = 1560;
+		vtbl->onAuthError(self, err, 1);
+	}
+	return 0;
+}
+
+struct SwMovePendingView {
+	unsigned char gap[0x68];
+	void *pending;			/* +0x68 */
+};
+
+struct SwMovePendingVtbl {
+	void *offsetToTop;
+	void *typeInfo;
+	void (*destroy)(void *self);
+};
+
+extern "C" int swMovePacketDispatchCopy(void *self, void *pkt)
+{
+	struct SwMovePendingView *view = (struct SwMovePendingView *)self;
+
+	if (pkt == NULL) {
+		struct SwMoveSessionVtbl *vtbl =
+			(struct SwMoveSessionVtbl *)*(void **)self;
+
+		return vtbl->onAuthError(self, 1, 1);
+	}
+	if (view->pending != NULL) {
+		struct SwMovePendingVtbl *pendingVtbl =
+			(struct SwMovePendingVtbl *)*(void **)view->pending;
+
+		pendingVtbl->destroy(view->pending);
+		view->pending = NULL;
+	}
+	view->pending = pkt;
+	return swMoveContinuationCopy(self);
+}
+
+extern "C" int swMoveRspContinueCopy(void *self)
+{
+	return swMoveContinuationCopy(self);
+}
+
+struct SwMoveInitCheckView {
+	unsigned char gap2c[0x2c];
+	void *state;			/* +0x2c */
+	unsigned char gap30[0x120 - 0x30];
+	unsigned int phaseCode;		/* +0x120 */
+};
+
+extern "C" int swMoveInitCheckCopy(void *self)
+{
+	struct SwMoveInitCheckView *view = (struct SwMoveInitCheckView *)self;
+
+	if (view->state != NULL && view->phaseCode != 0)
+		return swTrackerSetPhaseCopy(view->state, view->phaseCode);
+	{
+		struct SwMoveSessionVtbl *vtbl =
+			(struct SwMoveSessionVtbl *)*(void **)self;
+
+		return vtbl->onAuthError(self, 1, 1);
+	}
+}
+
+struct SwMovePacketTypeVtbl {
+	void *slots[17];
+	unsigned long long (*getTypeMask)(void *self);
+};
+
+struct SwMovePacketDestroyVtbl {
+	void *offsetToTop;
+	void *typeInfo;
+	int (*destroy)(void *self);
+};
+
+struct SwMoveSessionBaseVtbl {
+	void *slots[16];
+	int (*baseHandler)(void *self, void *pkt);
+};
+
+extern "C" int swMoveDispatcherCopy(void *self, void *pkt)
+{
+	struct SwMovePacketTypeVtbl *pktVtbl;
+	struct SwMovePacketDestroyVtbl *destroyVtbl;
+	unsigned long long type;
+
+	if (pkt == NULL)
+		return 0;
+	pktVtbl = (struct SwMovePacketTypeVtbl *)*(void **)pkt;
+	type = pktVtbl->getTypeMask(pkt);
+	switch (type) {
+	case 0x10000ULL:
+		return ((SwSinkAkeSession *)self)->callChallengeResponse(
+			(SwAkePacket *)pkt);
+	case 0x20000ULL:
+		return swMovePacketDispatchCopy(self, pkt);
+	case 0x80000ULL:
+		return ((SwSinkAkeSession *)self)->handleSrmResponse(
+			(SwAkePacket *)pkt);
+	case 0x100000ULL:
+	case 0x200000ULL:
+	case 0x400000ULL:
+	case 0x20000000ULL:
+	case 0x80000000ULL:
+	case 0x20000000000ULL:
+		destroyVtbl = (struct SwMovePacketDestroyVtbl *)*(void **)pkt;
+		return destroyVtbl->destroy(pkt);
+	case 0x2000000ULL:
+		swMoveInitCheckCopy(self);
+		destroyVtbl = (struct SwMovePacketDestroyVtbl *)*(void **)pkt;
+		return destroyVtbl->destroy(pkt);
+	case 0x8000ULL:
+		swMoveRspContinueCopy(self);
+		destroyVtbl = (struct SwMovePacketDestroyVtbl *)*(void **)pkt;
+		return destroyVtbl->destroy(pkt);
+	case 0x4000000000ULL:
+		((SwSinkAkeSession *)self)->callMoveInitResponse(
+			(SwAkePacket *)pkt);
+		destroyVtbl = (struct SwMovePacketDestroyVtbl *)*(void **)pkt;
+		return destroyVtbl->destroy(pkt);
+	case 0x40000000000ULL:
+		((SwSinkAkeSession *)self)->callMoveFinalizeResponse(
+			(SwAkePacket *)pkt);
+		destroyVtbl = (struct SwMovePacketDestroyVtbl *)*(void **)pkt;
+		return destroyVtbl->destroy(pkt);
+	case 0x80000000000ULL:
+		((SwSinkAkeSession *)self)->callMoveCompleteResponse(
+			(SwAkePacket *)pkt);
+		destroyVtbl = (struct SwMovePacketDestroyVtbl *)*(void **)pkt;
+		return destroyVtbl->destroy(pkt);
+	default:
+		break;
+	}
+	if (type != 0x80000000000ULL) {
+		struct SwMoveSessionBaseVtbl *baseVtbl =
+			(struct SwMoveSessionBaseVtbl *)*(void **)self;
+
+		baseVtbl->baseHandler(self, pkt);
+		return ((SwSinkAkeSession *)self)->callBaseErrorDispatch(1);
+	}
+	((SwSinkAkeSession *)self)->callMoveCompleteResponse((SwAkePacket *)pkt);
+	destroyVtbl = (struct SwMovePacketDestroyVtbl *)*(void **)pkt;
+	return destroyVtbl->destroy(pkt);
+}
