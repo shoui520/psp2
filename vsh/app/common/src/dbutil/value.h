@@ -119,11 +119,15 @@ public:
 	~ColumnValue();
 
 	int Release();
+#ifdef DBUTIL_IMPORT_ADDREF
+	int AddRef();
+#else
 	/* exported, and inlined by every caller in Sony's build */
 	__declspec(dllexport) int AddRef()
 	{
 		return sceAtomicIncrement32AcqRel(&m_refCount) + 1;
 	}
+#endif
 
 	bool operator==(const ColumnValue &other);
 	bool operator!=(const ColumnValue &other);

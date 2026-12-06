@@ -216,6 +216,13 @@ SceSize FurlStack::GetCount() const
 	return m_entries.size();
 }
 
+ui::Widget *FurlStack::GetWidget(SceUInt32 index) const
+{
+	if (index >= m_entries.size())
+		return NULL;
+	return m_entries.at(index).widget;
+}
+
 void FurlStack::SetLayerParam(SceUInt32 layerIdx, float offsetX, float rotY, float alpha)
 {
 	if (layerIdx <= 2) {

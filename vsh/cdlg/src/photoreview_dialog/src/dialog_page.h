@@ -58,7 +58,9 @@ public:
 	virtual void OnPressOut(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnUnused64();
 	virtual void OnDecide(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+#ifndef CDLG_NO_DIALOG_PAGE_BUTTON
 	virtual void OnButton(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+#endif
 	virtual void OnUnused76();
 	virtual void OnUnused80();
 	virtual void OnUnused84();
@@ -71,6 +73,7 @@ public:
 
 	paf::ui::Scene *GetRoot();
 	paf::ui::Widget *FindChild(const paf::IDParam &id, int32_t opt);
+	const wchar_t *GetString(const paf::IDParam &id);
 	void ShowChild(const paf::IDParam &id, float timeMs);
 	void HideChild(const paf::IDParam &id, float timeMs);
 	void ListenDecide(const paf::IDParam &id);
@@ -81,7 +84,9 @@ public:
 	static void PressOutCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
 			       void *userdata);
 	static void DecideCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+#ifndef CDLG_NO_DIALOG_PAGE_BUTTON
 	static void ButtonCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+#endif
 	static void FadeEndCB(paf::Timer *t, paf::ui::AnimListener *listener, void *argA,
 			      void *userdata, void *argC);
 	static void HiddenCB(paf::Timer *t, paf::ui::AnimListener *listener, void *argA,

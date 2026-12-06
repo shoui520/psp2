@@ -53,6 +53,7 @@ public:
 	paf::ui::Widget *Pop();
 	void Clear();
 	SceSize GetCount() const;
+	paf::ui::Widget *GetWidget(SceUInt32 index) const;
 	void SetLayerParam(SceUInt32 layerIdx, float offsetX, float rotY, float alpha);
 	void SetAnimDuration(float durationMs);
 	void SetUseOverlay(bool useOverlay);

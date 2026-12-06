@@ -169,6 +169,13 @@ ui::Widget *DialogPage::FindChild(const IDParam &id, int32_t opt)
 	return NULL;
 }
 
+const wchar_t *DialogPage::GetString(const IDParam &id)
+{
+	if (m_plugin != NULL)
+		return m_plugin->GetString(id);
+	return L"";
+}
+
 void DialogPage::ShowChild(const IDParam &id, float timeMs)
 {
 	ui::Scene *scene;
@@ -210,8 +217,12 @@ void DialogPage::ListenDecide(const IDParam &id)
 void DialogPage::MakeButton(ui::Widget *widget)
 {
 	if (widget != NULL) {
+#ifndef CDLG_NO_DIALOG_PAGE_BUTTON
 		widget->m_event_enable |= 0x10;
 		widget->AddEventCallback(DIALOG_PAGE_EVENT_BUTTON, ButtonCB, this);
+#else
+		widget->AddEventCallback(DIALOG_PAGE_EVENT_DECIDE, DecideCB, this);
+#endif
 	}
 }
 
@@ -235,9 +246,11 @@ void DialogPage::OnDecide(int32_t type, ui::Handler *self, ui::Event *e)
 {
 }
 
+#ifndef CDLG_NO_DIALOG_PAGE_BUTTON
 void DialogPage::OnButton(int32_t type, ui::Handler *self, ui::Event *e)
 {
 }
+#endif
 
 void DialogPage::OnUnused76()
 {
@@ -288,11 +301,13 @@ void DialogPage::DecideCB(int32_t type, ui::Handler *self, ui::Event *e, void *u
 		((DialogPage *)userdata)->OnDecide(type, self, e);
 }
 
+#ifndef CDLG_NO_DIALOG_PAGE_BUTTON
 void DialogPage::ButtonCB(int32_t type, ui::Handler *self, ui::Event *e, void *userdata)
 {
 	if (userdata != NULL)
 		((DialogPage *)userdata)->OnButton(type, self, e);
 }
+#endif
 
 void DialogPage::FadeEndCB(Timer *t, ui::AnimListener *listener, void *argA, void *userdata,
 			   void *argC)

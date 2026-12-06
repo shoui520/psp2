@@ -98,6 +98,7 @@ public:
 
 	BasicVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 		const paf::IDParam &templateId, const paf::IDParam &itemId);
+	explicit BasicVisualizer(paf::Plugin *plugin);
 	virtual ~BasicVisualizer() {}
 
 	virtual bool IsInherit(const char *type) const;
@@ -119,6 +120,7 @@ public:
 		const paf::IDParam &templateId, const paf::IDParam &itemId);
 	void AttachListItemEvents(paf::ui::ListItem *item);
 	void SetText(const paf::IDParam &childId, const paf::wstring &text, SceInt32 objIndex);
+	void SetText(const paf::IDParam &childId, const paf::string &utf8Text, SceInt32 objIndex);
 	void SetImageFromPathEx(const paf::IDParam &childId, const paf::string &path,
 		SceUInt32 openFlags, paf::graph::SurfacePool *pool,
 		const paf::graph::Surface::LoadOption *option, SceInt32 texIndex,
@@ -135,7 +137,11 @@ public:
 		paf::ui::HandlerCB cb, void *userData);
 	void SetShadowVisible(bool visible);
 	void SetCheckBoxState(int checkState, const CheckBoxStateParam &param);
-	paf::ui::Widget *DetachListItem();
+	void HideCheckBox(float time);
+	paf::ui::ListItem *DetachListItem();
+	void CreateOrPopCacheItem(SceUInt32 cacheId, paf::ui::Widget *parent,
+		const paf::IDParam &templateId, const paf::IDParam &itemId);
+	void PushCacheItem(SceUInt32 cacheId);
 
 	static void FocusInHandler(int eventId, paf::ui::Handler *handler,
 		paf::ui::Event *event, void *userdata);

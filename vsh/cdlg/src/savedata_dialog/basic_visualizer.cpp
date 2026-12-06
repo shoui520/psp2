@@ -5,6 +5,7 @@
  */
 #include "savedata_filelist.h"
 #include <std/string.h>
+#include <common/string_util.h>
 #include <file/file.h>
 #include <file/localfile.h>
 #include <file/memfile.h>
@@ -273,6 +274,14 @@ BasicVisualizer::BasicVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 	AttachListItemEvents(item);
 }
 
+BasicVisualizer::BasicVisualizer(paf::Plugin *plugin)
+	: m_listItem(NULL),
+	  m_plugin(plugin),
+	  m_surfacePool(plugin != NULL ? plugin->m_surface_pool : NULL),
+	  m_jobSlots()
+{
+}
+
 void BasicVisualizer::SetText(const paf::IDParam &childId, const paf::wstring &text,
 	SceInt32 objIndex)
 {
@@ -287,6 +296,24 @@ void BasicVisualizer::SetText(const paf::IDParam &childId, const paf::wstring &t
 		child->SetString(text, objIndex);
 	else
 		child->SetString(text);
+}
+
+void BasicVisualizer::SetText(const paf::IDParam &childId, const paf::string &utf8Text,
+	SceInt32 objIndex)
+{
+	if (m_listItem == NULL)
+		return;
+
+	paf::ui::Widget *child = m_listItem->FindChild(childId, 0);
+	if (child == NULL)
+		return;
+
+	paf::wstring wideText;
+	paf::common::Utf8ToUtf16(utf8Text, &wideText, 0);
+	if (objIndex >= 0)
+		child->SetString(wideText, objIndex);
+	else
+		child->SetString(wideText);
 }
 
 void BasicVisualizer::SetImageFromPathEx(const paf::IDParam &childId, const paf::string &path,
@@ -456,9 +483,16 @@ void BasicVisualizer::SetCheckBoxState(int checkState, const CheckBoxStateParam 
 	}
 }
 
-paf::ui::Widget *BasicVisualizer::DetachListItem()
+void BasicVisualizer::HideCheckBox(float time)
 {
-	paf::ui::Widget *item = m_listItem;
+	paf::ui::Widget *container = m_listItem->FindChild(kCheckBoxWidgetId, 0);
+	if (container != NULL)
+		container->Hide(time, 0.0f);
+}
+
+paf::ui::ListItem *BasicVisualizer::DetachListItem()
+{
+	paf::ui::ListItem *item = m_listItem;
 	if (item != NULL) {
 		CheckBoxStateParam clearParam;
 		SetCheckBoxState(-1, clearParam);
@@ -470,6 +504,21 @@ paf::ui::Widget *BasicVisualizer::DetachListItem()
 		m_listItem = NULL;
 	}
 	return item;
+}
+
+void BasicVisualizer::CreateOrPopCacheItem(SceUInt32 cacheId, paf::ui::Widget *parent,
+	const paf::IDParam &templateId, const paf::IDParam &itemId)
+{
+	paf::ui::ListItem *item = paf::ui::filelist::Manager::PopCacheItem(cacheId, parent);
+	if (item == NULL)
+		item = CreateListItemWidget(parent, templateId, itemId);
+	AttachListItemEvents(item);
+}
+
+void BasicVisualizer::PushCacheItem(SceUInt32 cacheId)
+{
+	paf::ui::ListItem *item = DetachListItem();
+	paf::ui::filelist::Manager::PushCacheItem(cacheId, item);
 }
 
 void BasicVisualizer::LayoutCheckBox(paf::ui::Widget *checkBox)

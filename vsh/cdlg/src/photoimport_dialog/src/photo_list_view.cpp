@@ -1,232 +1,616 @@
 /*
- * ScePhotoImportDialogPlugin: photo list view and category view hierarchy.
+ * ScePhotoImportDialogPlugin: PhotoListView (0x8100A7DC..0x8100B8A3) and subclasses
+ * PhotoMonthView, PhotoPlaylistView, PhotoScreenshotView, PhotoTopView, PhotoYearView.
  */
 #include <stddef.h>
-#include <string.h>
 #include <scetypes.h>
-#include <std/stdio.h>
-#include <versatileparam/idparam.h>
-#include <widget/w_scene.h>
-#include <widget/w_text.h>
 #include <widget/w_button.h>
-#include <common/encoded_string.h>
+#include <widget/w_list_item.h>
+#include "filelist/db_manager.h"
+#include "photo_icon_list_visualizer.h"
 #include "photo_list_view.h"
 
 using namespace paf;
+using namespace filelist;
+using namespace photoimport;
 
-static const char *const kViewKindNames[] = {
-	"photo_top_view",
-	"photo_year_view",
-	"photo_month_view",
-	"photo_grid_view",
-	"photo_playlist_view",
-	"photo_playlist_grid_view",
-	"photo_screenshot_view"
-};
+static const char kPhotoListViewTypeName[] = "photo_list_view";
+static const char kPhotoMonthViewTypeName[] = "photo_month_view";
+static const char kPhotoPlaylistViewTypeName[] = "photo_playlist_view";
+static const char kPhotoScreenshotViewTypeName[] = "photo_screenshot_view";
+static const char kPhotoTopViewTypeName[] = "photo_top_view";
+static const char kPhotoYearViewTypeName[] = "photo_year_view";
 
-PhotoCellSource::PhotoCellSource(PhotoDBManager *dbManager)
-	: m_dbManager(dbManager),
-	  m_records()
+static const int32_t kEventButtonDecide = 0x10000008;
+static const int32_t kEventButtonLongPress = 0x10000007;
+
+const math::v4 PhotoListView::s_cellSize(0.0f, 90.0f, 0.0f, 0.0f);
+const math::v4 PhotoTopView::s_topCellSize(80.0f, 80.0f, 0.0f, 0.0f);
+
+/* ===== PhotoListView ===== */
+
+const char *PhotoListView::TypeName()
 {
+	return kPhotoListViewTypeName;
 }
 
-PhotoCellSource::~PhotoCellSource()
+/* 0x8100A7DC */
+bool PhotoListView::IsInherit(const char *type) const
 {
+	if (type == kPhotoListViewTypeName)
+		return true;
+	return PhotoListBase::IsInherit(type);
 }
 
-void PhotoCellSource::SetRecords(const paf::vector<PhotoRecordInfo> &records)
+/* 0x8100A7F4 */
+const char *PhotoListView::GetTypeName() const
 {
-	m_records = records;
-	SetCellCount(0, (SceUInt32)m_records.size());
+	return kPhotoListViewTypeName;
 }
 
-const PhotoRecordInfo *PhotoCellSource::GetRecord(SceUInt32 index) const
-{
-	if (index >= (SceUInt32)m_records.size())
-		return NULL;
-	return &m_records[index];
-}
-
-SceUInt32 PhotoCellSource::GetCount() const
-{
-	return (SceUInt32)m_records.size();
-}
-
-PhotoItemVisualizer::PhotoItemVisualizer(Plugin *plugin, PhotoDBManager *dbManager,
-					 common::JobSlots *thumbSlots)
-	: m_plugin(plugin),
-	  m_dbManager(dbManager),
-	  m_thumbSlots(thumbSlots),
-	  m_source(NULL)
-{
-}
-
-PhotoItemVisualizer::~PhotoItemVisualizer()
-{
-}
-
-void PhotoItemVisualizer::SetSource(PhotoCellSource *source)
-{
-	m_source = source;
-}
-
-ui::Widget *PhotoItemVisualizer::CreateCellWidget(ui::Widget *parent, SceUInt32 index)
-{
-	(void)index;
-	if (m_plugin == NULL || parent == NULL)
-		return NULL;
-	Plugin::TemplateOpenParam openParam;
-	m_plugin->TemplateOpen(parent, IDParam("filelist_template_photo_item"), openParam);
-	return parent->FindChild(IDParam("filelist_widget_photo_item"), 0);
-}
-
-void PhotoItemVisualizer::BindCellWidget(ui::Widget *cell, SceUInt32 index)
-{
-	if (cell == NULL || m_source == NULL)
-		return;
-	const PhotoRecordInfo *rec = m_source->GetRecord(index);
-	if (rec == NULL)
-		return;
-
-	ui::Widget *button = cell->FindChild(IDParam("filelist_widget_photo_item_button"), 0);
-	if (button != NULL && m_dbManager != NULL && m_thumbSlots != NULL) {
-		ScePhotoThumbJob *thumbJob =
-			new ScePhotoThumbJob(m_dbManager, rec->mrid, 2, button);
-		if (thumbJob != NULL) {
-			common::SharedPtr<job::JobItem> item(thumbJob);
-			m_thumbSlots->Enqueue(0, job::JobQueue::default_queue, item);
-		}
-	}
-}
-
+/* 0x8100A800 */
+__attribute__((noinline))
 PhotoListView::PhotoListView(Plugin *plugin)
-	: m_plugin(plugin),
-	  m_dbManager(NULL),
-	  m_scene(NULL),
-	  m_listWidget(NULL),
-	  m_thumbSlots(),
-	  m_cellSource(NULL),
-	  m_visualizer(NULL),
-	  m_selectCallback(NULL),
-	  m_selectUserData(NULL),
-	  m_drawPriority(120),
-	  m_bgColor(0.149f, 0.157f, 0.157f, 1.0f),
-	  m_selectMode(0),
-	  m_visibleCategory(0x7u),
-	  m_currentView(PHOTO_VIEW_TOP),
-	  m_selectedMrid(0),
-	  m_opened(false)
+	: PhotoListBase(plugin),
+	  m_queryParam(0, 0)
 {
-	m_thumbSlots.Grow(1);
 }
 
+/* 0x8100A824 / 0x8100A92A / 0x8100A93A */
+__attribute__((noinline))
 PhotoListView::~PhotoListView()
 {
-	Close();
 }
 
-const char *PhotoListView::ViewKindName(PhotoViewKind kind)
+/* 0x8100A942 */
+void PhotoListView::NotifyListEvent(int32_t event, void *arg)
 {
-	SceUInt32 count = (SceUInt32)(sizeof(kViewKindNames) / sizeof(kViewKindNames[0]));
-	if ((SceUInt32)kind >= count)
-		return "photo_list_view";
-	return kViewKindNames[kind];
+	Notify(event, arg);
 }
 
-void PhotoListView::SetDisplayOption(SceInt32 drawPriority, const math::v4 &bgColor)
+/* 0x8100A94A */
+void PhotoListView::SetQueryType(SceInt32 queryType, SceInt32 sortOrder)
 {
-	m_drawPriority = drawPriority;
-	m_bgColor = bgColor;
+	m_queryParam.m_queryType = queryType;
+	m_queryParam.m_sortOrder = sortOrder;
 }
 
-void PhotoListView::SetSelectionOption(SceInt32 selectMode, SceUInt32 visibleCategory)
+/* 0x8100A954 */
+void PhotoListView::FocusCell(SceInt32 segmentIndex, SceInt32 cellIndex)
 {
-	m_selectMode = selectMode;
-	m_visibleCategory = visibleCategory;
-}
-
-void PhotoListView::SetSelectCallback(PhotoSelectNotify callback, void *userData)
-{
-	m_selectCallback = callback;
-	m_selectUserData = userData;
-}
-
-void PhotoListView::SetDBManager(PhotoDBManager *dbManager)
-{
-	m_dbManager = dbManager;
-}
-
-SceInt32 PhotoListView::Open()
-{
-	if (m_opened || m_plugin == NULL)
-		return SCE_OK;
-
-	m_cellSource = new PhotoCellSource(m_dbManager);
-	m_visualizer = new PhotoItemVisualizer(m_plugin, m_dbManager, &m_thumbSlots);
-	if (m_visualizer != NULL)
-		m_visualizer->SetSource(m_cellSource);
-
-	Plugin::PageOpenParam openParam;
-	openParam.overwrite_draw_priority = m_drawPriority;
-	m_scene = m_plugin->PageOpen(IDParam("photo_list_base"), openParam);
-	if (m_scene != NULL) {
-		ui::Widget *bgPlane = m_scene->FindChild(IDParam("plane"), 0);
-		if (bgPlane != NULL)
-			bgPlane->SetColor(m_bgColor);
-		m_listWidget = m_scene->FindChild(IDParam("file_list"), 0);
-	}
-
-	m_opened = true;
-	ShowCategory(PHOTO_VIEW_TOP, paf::string());
-	return SCE_OK;
-}
-
-void PhotoListView::Close()
-{
-	if (!m_opened)
-		return;
-	m_thumbSlots.Cancel(0);
-	if (m_plugin != NULL && m_scene != NULL) {
-		Plugin::PageCloseParam closeParam;
-		m_plugin->PageClose(IDParam("photo_list_base"), closeParam);
-		m_scene = NULL;
-	}
-	delete m_visualizer;
-	m_visualizer = NULL;
-	delete m_cellSource;
-	m_cellSource = NULL;
-	m_listWidget = NULL;
-	m_opened = false;
-}
-
-void PhotoListView::ShowCategory(PhotoViewKind kind, const paf::string &filterValue)
-{
-	m_currentView = kind;
-	if (m_dbManager == NULL || m_cellSource == NULL)
+	ui::FileList *fileList = GetFileList();
+	if (fileList == NULL)
 		return;
 
-	paf::string whereClause = "content_type='image' AND supported_version < '1800'";
-	if (kind == PHOTO_VIEW_SCREENSHOT) {
-		whereClause += " AND genre_type='screenshot'";
-		if (!filterValue.empty()) {
-			whereClause += " AND appli_title='";
-			whereClause += filterValue.c_str();
-			whereClause += "'";
+	fileList->SetFocus(segmentIndex, cellIndex, ui::ListView::FOCUS_ALIGN_TYPE_HEAD, NULL);
+	ui::ListItem *item = fileList->GetListItem(segmentIndex, cellIndex);
+	if (item == NULL)
+		return;
+
+	IDParam btnId(string("filelist_widget_photo_list_button"));
+	ui::Widget *btn = item->FindChild(btnId, 0);
+	if (btn != NULL && btn->IsInherit(ui::Button::TypeName()))
+		ScePafWidget_EC6175D6(btn, true);
+}
+
+/* 0x8100AB46 */
+intrusive_ptr<ui::filelist::SegmentSource> PhotoListView::CreateSegmentSource(ui::Widget *parent)
+{
+	(void)parent;
+	intrusive_ptr<DBConnectionHolder> connHolder(
+		new DBConnectionHolder(DBManager::GetConnection(0)));
+	intrusive_ptr<BasicSegmentSource> segSource(new BasicSegmentSource());
+
+	PhotoListVisualizerParam visParam(
+		m_plugin, m_queryParam.m_queryType, string(""),
+		VisualizerUpdatedCB, this, NULL, NULL);
+	visParam.cellSize = s_cellSize;
+	visParam.thumbCache = m_thumbCache;
+
+	common::SharedPtr<DBVisualizerFactory> factory(new PhotoListVisualizerFactory(visParam));
+	intrusive_ptr<PhotoCellSource> cellSource(
+		new PhotoCellSource(factory, CountChangedCB, NULL, this));
+
+	ui::filelist::SegmentListAccessor::OptionParam opt;
+	opt.m_layout_type = ui::ListView::LAYOUT_TYPE_LIST;
+	opt.m_header = NULL;
+	opt.m_header_size = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
+	opt.m_header_floating = false;
+	opt.m_header_disappearance = true;
+	opt.m_column_num = 0;
+	opt.m_min_size = math::v2(0.0f, 0.0f);
+	opt.m_joined = false;
+	segSource->InsertSegment(0, intrusive_ptr<ui::filelist::CellSource>(cellSource.get()), opt);
+
+	PhotoCellSourceParam queryCopy = m_queryParam;
+	cellSource->SetPhotoQuery(connHolder, queryCopy);
+
+	return intrusive_ptr<ui::filelist::SegmentSource>(segSource.get());
+}
+
+/* 0x8100AFE8 */
+void PhotoListView::UpdateCheckBoxes(ui::FileList *fileList)
+{
+	intrusive_ptr<BasicSelectionManager> sel = m_selection;
+	bool selecting = (sel.get() != NULL && sel->IsSelecting());
+	SceInt32 num = fileList->GetGeneratedNum();
+
+	for (SceInt32 i = 0; i < num; ++i) {
+		ui::listview::ListPos pos = fileList->GetGeneratedPos(i);
+		ui::ListItem *item = fileList->GetListItem(pos.m_segment, pos.m_cell);
+		intrusive_ptr<ui::filelist::Visualizer> baseVis = ui::filelist::GetVisualizer(item);
+		DBVisualizer *vis = NULL;
+		if (baseVis.get() != NULL && baseVis->IsInherit(DBVisualizer::TypeName()))
+			vis = static_cast<DBVisualizer *>(baseVis.get());
+
+		SceInt32 state = -1;
+		intrusive_ptr<DBRecordAccessor> acc = (vis != NULL) ? vis->m_recordAccessor : intrusive_ptr<DBRecordAccessor>();
+		if (acc.get() != NULL && selecting)
+			state = sel->GetSelectState(acc->m_id);
+
+		if (vis != NULL) {
+			CheckBoxStateParam cbParam;
+			vis->SetCheckBoxState(state, cbParam);
 		}
-	} else if (kind == PHOTO_VIEW_MONTH || kind == PHOTO_VIEW_YEAR) {
-		if (!filterValue.empty()) {
-			whereClause += " AND date(created_time) LIKE '";
-			whereClause += filterValue.c_str();
-			whereClause += "'";
+	}
+}
+
+/* 0x8100B15C */
+void PhotoListView::VisualizerUpdatedCB(DBVisualizer *visualizer, void *userdata)
+{
+	if (userdata != NULL)
+		static_cast<PhotoListView *>(userdata)->OnVisualizerUpdated(visualizer);
+}
+
+/* 0x8100B170 */
+void PhotoListView::ItemDecideCB(int32_t type, ui::Handler *handler, ui::Event *event, void *userdata)
+{
+	if (userdata != NULL)
+		static_cast<PhotoListView *>(userdata)->OnItemDecide(type, handler, event);
+}
+
+/* 0x8100B18C */
+void PhotoListView::ListVisualizerUpdatedCB(PhotoListVisualizer *visualizer, void *userdata)
+{
+	if (userdata != NULL)
+		static_cast<PhotoListView *>(userdata)->OnListVisualizerUpdated(visualizer);
+}
+
+/* 0x8100B1A0 */
+void PhotoListView::ItemLongPressCB(int32_t type, ui::Handler *handler, ui::Event *event, void *userdata)
+{
+	if (userdata != NULL)
+		static_cast<PhotoListView *>(userdata)->OnItemLongPress(type, handler, event);
+}
+
+/* 0x8100B1BC */
+void PhotoListView::CountChangedCB(DBCellSource *source, SceInt32 count, void *userdata)
+{
+	if (userdata != NULL)
+		static_cast<PhotoListView *>(userdata)->OnCountChanged(source, count);
+}
+
+/* 0x8100B1D2 */
+void PhotoListView::OnVisualizerUpdated(DBVisualizer *visualizer)
+{
+	PhotoListVisualizer *listVis = NULL;
+	if (visualizer != NULL && visualizer->IsInherit(PhotoListVisualizer::TypeName()))
+		listVis = static_cast<PhotoListVisualizer *>(visualizer);
+
+	if (listVis != NULL)
+		listVis->SetUpdateCallback(ListVisualizerUpdatedCB, this);
+
+	IDParam btnId(string("filelist_widget_photo_list_button"));
+	visualizer->AddChildEventCallback(btnId, kEventButtonDecide, ItemDecideCB, this);
+
+	ui::ListItem *listItem = visualizer->GetListItem();
+	if (listItem != NULL) {
+		ui::Widget *btn = listItem->FindChild(btnId, 0);
+		if (btn != NULL && btn->IsInherit(ui::Button::TypeName())) {
+			ui::ButtonBase *btnBase = static_cast<ui::ButtonBase *>(btn);
+			btnBase->m_enable_long_press = true;
+			btnBase->m_long_press_flag = true;
+			btnBase->m_long_press_msec = 5000;
+			btnBase->SetGestureMask(btnBase->m_touch_gesture_mask | 4u, false);
 		}
 	}
 
-	paf::vector<PhotoRecordInfo> records;
-	m_dbManager->QueryPhotoList(whereClause, PHOTO_SORT_CREATED_TIME_DESC, 0, 0, records);
-	m_cellSource->SetRecords(records);
+	visualizer->AddChildEventCallback(btnId, kEventButtonLongPress, ItemLongPressCB, this);
+
+	intrusive_ptr<BasicSelectionManager> sel = m_selection;
+	if (sel.get() != NULL && sel->IsSelecting()) {
+		intrusive_ptr<DBRecordAccessor> acc = visualizer->m_recordAccessor;
+		if (acc.get() != NULL) {
+			SceInt32 state = sel->GetSelectState(acc->m_id);
+			CheckBoxStateParam cbParam;
+			visualizer->SetCheckBoxState(state, cbParam);
+		}
+	}
 }
 
-SceInt64 PhotoListView::GetSelectedMrid() const
+/* 0x8100B5C4 */
+void PhotoListView::OnItemDecide(int32_t type, ui::Handler *handler, ui::Event *event)
 {
-	return m_selectedMrid;
+	(void)type;
+	(void)event;
+	ui::ListItem *item = ui::ListItem::GetListItem(static_cast<ui::Widget *>(handler));
+	intrusive_ptr<ui::filelist::Visualizer> baseVis = ui::filelist::GetVisualizer(item);
+	PhotoListVisualizer *vis = NULL;
+	if (baseVis.get() != NULL && baseVis->IsInherit(PhotoListVisualizer::TypeName()))
+		vis = static_cast<PhotoListVisualizer *>(baseVis.get());
+
+	intrusive_ptr<DBRecordAccessor> acc = (vis != NULL) ? vis->m_recordAccessor : intrusive_ptr<DBRecordAccessor>();
+	ui::filelist::GetCellID(item);
+	SceInt32 segIndex = item->GetSegmentIndex();
+	SceInt32 cellIndex = item->GetCellIndex();
+
+	intrusive_ptr<BasicSelectionManager> sel = m_selection;
+	if (!IsMultiSelect()) {
+		PhotoListEvent ev;
+		ev.segmentIndex = segIndex;
+		ev.cellIndex = cellIndex;
+		ev.visualizer = vis;
+		ev.count = 0;
+		ev.flags = 0;
+		Notify(0, &ev);
+	} else if (sel.get() != NULL && sel->IsSelecting() && acc.get() != NULL) {
+		SceInt32 newState = (sel->GetSelectState(acc->m_id) == 0) ? 1 : 0;
+		CheckBoxStateParam cbParam;
+		vis->SetCheckBoxState(newState, cbParam);
+	}
+}
+
+/* 0x8100B75C */
+void PhotoListView::OnListVisualizerUpdated(PhotoListVisualizer *visualizer)
+{
+	(void)visualizer;
+}
+
+/* 0x8100B75E */
+void PhotoListView::OnItemLongPress(int32_t type, ui::Handler *handler, ui::Event *event)
+{
+	(void)type;
+	(void)event;
+	ui::ListItem *item = ui::ListItem::GetListItem(static_cast<ui::Widget *>(handler));
+	ui::filelist::GetCellID(item);
+	item->GetSegmentIndex();
+	item->GetCellIndex();
+	Notify(2, NULL);
+}
+
+/* 0x8100B786 */
+void PhotoListView::OnCheckChanged(PhotoListVisualizer *visualizer, bool checked)
+{
+	PhotoListVisualizer *vis = NULL;
+	if (visualizer != NULL && visualizer->IsInherit(PhotoListVisualizer::TypeName()))
+		vis = visualizer;
+
+	intrusive_ptr<DBRecordAccessor> acc = (visualizer != NULL) ? visualizer->m_recordAccessor : intrusive_ptr<DBRecordAccessor>();
+	if (acc.get() != NULL) {
+		intrusive_ptr<BasicSelectionManager> sel = m_selection;
+		if (sel.get() != NULL) {
+			if (checked)
+				sel->Select(acc->m_id);
+			else
+				sel->Deselect(acc->m_id);
+		}
+		PhotoListEvent ev;
+		ev.segmentIndex = -1;
+		ev.cellIndex = -1;
+		ev.visualizer = vis;
+		ev.count = 0;
+		ev.flags = 0;
+		Notify(1, &ev);
+	}
+}
+
+/* 0x8100B836 */
+void PhotoListView::OnCountChanged(DBCellSource *source, SceInt32 count)
+{
+	(void)source;
+	if (count != 0)
+		HideEmptyInfo();
+	else
+		ShowEmptyInfo();
+
+	PhotoListEvent ev;
+	ev.segmentIndex = -1;
+	ev.cellIndex = -1;
+	ev.visualizer = NULL;
+	ev.count = count;
+	ev.flags = 0;
+	Notify(3, &ev);
+}
+
+/* ===== PhotoMonthView ===== */
+
+const char *PhotoMonthView::TypeName()
+{
+	return kPhotoMonthViewTypeName;
+}
+
+/* 0x81007D8C */
+bool PhotoMonthView::IsInherit(const char *type) const
+{
+	if (type == kPhotoMonthViewTypeName)
+		return true;
+	return PhotoListView::IsInherit(type);
+}
+
+/* 0x81007DA4 */
+const char *PhotoMonthView::GetTypeName() const
+{
+	return kPhotoMonthViewTypeName;
+}
+
+/* 0x81007DB0 */
+PhotoMonthView::PhotoMonthView(Plugin *plugin)
+	: PhotoListView(plugin)
+{
+	SetQueryType(PHOTO_QUERY_MONTHS, PHOTO_SORT_CREATED_TIME_ASC);
+}
+
+/* 0x81007DD4 / 0x81007DF0 */
+PhotoMonthView::~PhotoMonthView()
+{
+}
+
+/* 0x81007E10 */
+void PhotoMonthView::OnCountChanged(DBCellSource *source, SceInt32 count)
+{
+	if (count > 0)
+		FocusCell(0, count - 1);
+	PhotoListView::OnCountChanged(source, count);
+}
+
+/* ===== PhotoPlaylistView ===== */
+
+const char *PhotoPlaylistView::TypeName()
+{
+	return kPhotoPlaylistViewTypeName;
+}
+
+/* 0x81008128 */
+bool PhotoPlaylistView::IsInherit(const char *type) const
+{
+	if (type == kPhotoPlaylistViewTypeName)
+		return true;
+	return PhotoListView::IsInherit(type);
+}
+
+/* 0x81008140 */
+const char *PhotoPlaylistView::GetTypeName() const
+{
+	return kPhotoPlaylistViewTypeName;
+}
+
+/* 0x8100814C */
+PhotoPlaylistView::PhotoPlaylistView(Plugin *plugin)
+	: PhotoListView(plugin)
+{
+	SetQueryType(PHOTO_QUERY_ALBUMS, PHOTO_SORT_TITLE_ASC);
+}
+
+/* 0x81008170 / 0x8100818C */
+PhotoPlaylistView::~PhotoPlaylistView()
+{
+}
+
+/* ===== PhotoScreenshotView ===== */
+
+const char *PhotoScreenshotView::TypeName()
+{
+	return kPhotoScreenshotViewTypeName;
+}
+
+/* 0x810081AC */
+bool PhotoScreenshotView::IsInherit(const char *type) const
+{
+	if (type == kPhotoScreenshotViewTypeName)
+		return true;
+	return PhotoListView::IsInherit(type);
+}
+
+/* 0x810081C4 */
+const char *PhotoScreenshotView::GetTypeName() const
+{
+	return kPhotoScreenshotViewTypeName;
+}
+
+/* 0x810081D0 */
+PhotoScreenshotView::PhotoScreenshotView(Plugin *plugin)
+	: PhotoListView(plugin)
+{
+	SetQueryType(PHOTO_QUERY_SCREENSHOT_GROUPS, PHOTO_SORT_APPLI_TITLE_ASC);
+}
+
+/* 0x810081F4 / 0x81008210 */
+PhotoScreenshotView::~PhotoScreenshotView()
+{
+}
+
+/* ===== PhotoTopView ===== */
+
+const char *PhotoTopView::TypeName()
+{
+	return kPhotoTopViewTypeName;
+}
+
+/* 0x81008230 */
+bool PhotoTopView::IsInherit(const char *type) const
+{
+	if (type == kPhotoTopViewTypeName)
+		return true;
+	return PhotoListView::IsInherit(type);
+}
+
+/* 0x81008248 */
+const char *PhotoTopView::GetTypeName() const
+{
+	return kPhotoTopViewTypeName;
+}
+
+/* 0x81008254 */
+PhotoTopView::PhotoTopView(Plugin *plugin)
+	: PhotoListView(plugin),
+	  m_pendingSegments(0),
+	  m_totalCount(0),
+	  m_categoryMask(0)
+{
+}
+
+/* 0x8100827C / 0x81008298 */
+PhotoTopView::~PhotoTopView()
+{
+}
+
+/* 0x810082B8 */
+void PhotoTopView::EnableCategory(SceInt32 categoryIndex)
+{
+	m_categoryMask |= (1u << categoryIndex);
+}
+
+struct TopCategoryDesc {
+	SceInt32 categoryBit;
+	SceInt32 queryType;
+	IDParam msgId;
+	SceInt32 sortOrder;
+	IDParam iconId;
+};
+
+/* 0x810082CC */
+intrusive_ptr<ui::filelist::SegmentSource> PhotoTopView::CreateSegmentSource(ui::Widget *parent)
+{
+	(void)parent;
+	intrusive_ptr<DBConnectionHolder> connHolder(
+		new DBConnectionHolder(DBManager::GetConnection(0)));
+	intrusive_ptr<BasicSegmentSource> segSource(new BasicSegmentSource());
+
+	TopCategoryDesc categories[6] = {
+		{ 0, PHOTO_QUERY_ALL, IDParam((uint32_t)0x30272B9Du), PHOTO_SORT_CREATED_TIME_DESC,
+		  IDParam((uint32_t)0x28E537A8u) },
+		{ 1, PHOTO_QUERY_ALL, IDParam(string("msg_by_year")), PHOTO_SORT_CREATED_TIME_DESC,
+		  IDParam(string("filelist_texture_photo_default")) },
+		{ 2, PHOTO_QUERY_ALL, IDParam((uint32_t)0x6D110058u), PHOTO_SORT_CREATED_TIME_DESC,
+		  IDParam((uint32_t)0xBC199D73u) },
+		{ 3, PHOTO_QUERY_CAMERA_ALL, IDParam((uint32_t)0x98955B30u), PHOTO_SORT_CREATED_TIME_DESC,
+		  IDParam((uint32_t)0x6456611Eu) },
+		{ 4, PHOTO_QUERY_SCREENSHOT_ITEMS, IDParam((uint32_t)0x7189B694u), PHOTO_SORT_CREATED_TIME_DESC,
+		  IDParam((uint32_t)0x6FE4D2C4u) },
+		{ 5, PHOTO_QUERY_ALBUMS, IDParam((uint32_t)0x63E80E43u), PHOTO_SORT_NONE,
+		  IDParam((uint32_t)0x4521E095u) }
+	};
+
+	for (SceUInt32 i = 0; i < 6; ++i) {
+		if (((1u << categories[i].categoryBit) & m_categoryMask) != 0) {
+			IDParam iconId = categories[i].iconId;
+			PhotoListVisualizerParam visParam(
+				m_plugin, categories[i].queryType, string(""),
+				VisualizerUpdatedCB, this, NULL, NULL);
+			visParam.fallbackMsgId = categories[i].msgId;
+			visParam.templateId = IDParam(string("filelist_template_photo_list_small"));
+			visParam.cellSize = s_topCellSize;
+
+			common::SharedPtr<DBVisualizerFactory> factory(
+				new PhotoIconListVisualizerFactory(visParam, iconId));
+			intrusive_ptr<PhotoCellSource> cellSource(
+				new PhotoCellSource(factory, CountChangedCB, NULL, this));
+
+			ui::filelist::SegmentListAccessor::OptionParam opt;
+			opt.m_layout_type = ui::ListView::LAYOUT_TYPE_LIST;
+			opt.m_header = NULL;
+			opt.m_header_size = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
+			opt.m_header_floating = false;
+			opt.m_header_disappearance = true;
+			opt.m_column_num = 0;
+			opt.m_min_size = math::v2(0.0f, 0.0f);
+			opt.m_joined = false;
+			segSource->InsertSegment(i, intrusive_ptr<ui::filelist::CellSource>(cellSource.get()), opt);
+
+			PhotoCellSourceParam qparam(categories[i].queryType, categories[i].sortOrder);
+			qparam.m_limit = 1;
+			qparam.m_offset = 0;
+			cellSource->SetRefreshMode(3);
+			cellSource->SetPhotoQuery(connHolder, qparam);
+			++m_pendingSegments;
+		} else {
+			intrusive_ptr<ui::filelist::CellSource> emptySource(new ui::filelist::CellSource());
+			ui::filelist::SegmentListAccessor::OptionParam opt;
+			opt.m_layout_type = ui::ListView::LAYOUT_TYPE_LIST;
+			opt.m_header = NULL;
+			opt.m_header_size = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
+			opt.m_header_floating = false;
+			opt.m_header_disappearance = true;
+			opt.m_column_num = 0;
+			opt.m_min_size = math::v2(0.0f, 0.0f);
+			opt.m_joined = false;
+			segSource->InsertSegment(i, emptySource, opt);
+		}
+	}
+
+	return intrusive_ptr<ui::filelist::SegmentSource>(segSource.get());
+}
+
+/* 0x81008B2E */
+void PhotoTopView::OnCountChanged(DBCellSource *source, SceInt32 count)
+{
+	(void)source;
+	--m_pendingSegments;
+	m_totalCount += count;
+	if (m_pendingSegments <= 0) {
+		PhotoTopListEvent ev;
+		ev.segmentIndex = -1;
+		ev.cellIndex = -1;
+		ev.visualizer = NULL;
+		ev.count = m_totalCount;
+		ev.flags = 0;
+		ev.reserved = -1;
+		NotifyListEvent(3, &ev);
+
+		if (m_totalCount != 0)
+			HideEmptyInfo();
+		else
+			ShowEmptyInfo();
+	}
+}
+
+/* ===== PhotoYearView ===== */
+
+const char *PhotoYearView::TypeName()
+{
+	return kPhotoYearViewTypeName;
+}
+
+/* 0x81008B9C */
+bool PhotoYearView::IsInherit(const char *type) const
+{
+	if (type == kPhotoYearViewTypeName)
+		return true;
+	return PhotoListView::IsInherit(type);
+}
+
+/* 0x81008BB4 */
+const char *PhotoYearView::GetTypeName() const
+{
+	return kPhotoYearViewTypeName;
+}
+
+/* 0x81008BC0 */
+PhotoYearView::PhotoYearView(Plugin *plugin)
+	: PhotoListView(plugin)
+{
+	SetQueryType(PHOTO_QUERY_YEARS, PHOTO_SORT_CREATED_TIME_ASC);
+}
+
+/* 0x81008BE4 / 0x81008C00 */
+PhotoYearView::~PhotoYearView()
+{
+}
+
+/* 0x81008C20 */
+void PhotoYearView::OnCountChanged(DBCellSource *source, SceInt32 count)
+{
+	if (count > 0)
+		FocusCell(0, count - 1);
+	PhotoListView::OnCountChanged(source, count);
 }
