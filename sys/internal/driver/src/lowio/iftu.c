@@ -335,16 +335,16 @@ static __attribute__((noinline)) int IftuInit(void)
 		}
 		plane->intrCode = s_iftuDevices[i].intrCode;
 		if (plane->intrCode >= 0) {
-			if (i == IFTU_CONVERTER) {
+			if (i < IFTU_CONVERTER) {
+				sceKernelRegisterIntrHandler(plane->intrCode,
+					s_iftuDevices[i].intrName, 0, IftuIntrHandler, plane,
+					0x50, 0xf, NULL);
+			} else {
 				sceKernelRegisterIntrHandler(plane->intrCode,
 					"SceIftu2", 0, Iftu2IntrHandler, plane, 0x50,
 					0xf, NULL);
 				sceKernelEnableIntr(converter->intrCode);
-				break;
 			}
-			sceKernelRegisterIntrHandler(plane->intrCode,
-				s_iftuDevices[i].intrName, 0, IftuIntrHandler, plane,
-				0x50, 0xf, NULL);
 		}
 	}
 	ScePervasiveForDriver_07F2A738();
