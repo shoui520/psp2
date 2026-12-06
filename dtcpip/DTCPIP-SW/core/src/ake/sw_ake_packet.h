@@ -86,9 +86,9 @@ public:
 	bool hasHdr4() const;
 
 	int parseFrameHeader(const uint8_t *buf, uint32_t len);
+	int buildFrameHeader();
 
 protected:
-	int buildFrameHeader();
 	__attribute__((always_inline)) void resetWire()
 	{
 		delete[] m_wireBuf;
