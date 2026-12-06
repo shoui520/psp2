@@ -211,6 +211,79 @@ public:
 	paf::common::SharedPtr<OwnedValueList> m_bindValues;
 };
 
+/* Stage parameters passed to DBQueryStageProvider::BuildStageQuery. */
+struct DBStageQueryParam {
+	paf::string sql;
+	paf::common::SharedPtr<OwnedValueList> bindValues;
+	paf::intrusive_ptr<DBResultIterator> prevIterator;
+	SceInt32 stageIndex;
+};
+
+/* Multi-stage SQL query provider for DBMultistageIteratorFactory / 32. */
+class DBQueryStageProvider {
+public:
+	virtual ~DBQueryStageProvider() {}
+	virtual SceInt32 BuildStageQuery(paf::string &outSql,
+					 paf::intrusive_ptr<DBResultIterator> prevIterator,
+					 SceInt32 stageIndex)
+	{
+		(void)outSql;
+		(void)prevIterator;
+		(void)stageIndex;
+		return -1;
+	}
+	virtual SceInt32 BuildStageQuery(DBStageQueryParam &param)
+	{
+		return BuildStageQuery(param.sql, param.prevIterator, param.stageIndex);
+	}
+};
+
+/* Multi-stage SQL iterator factory producing 64-bit DBBasicResultIterator. */
+class DBMultistageIteratorFactory : public DBIteratorFactory {
+public:
+	static const char *TypeName();
+
+	DBMultistageIteratorFactory(
+		paf::intrusive_ptr<DBConnectionHolder> connHolder,
+		const paf::common::SharedPtr<DBQueryStageProvider> &provider,
+		void *heap,
+		SceUInt32 reserveCount)
+		: m_connHolder(connHolder),
+		  m_provider(provider),
+		  m_dbPath(),
+		  m_openFlags(0),
+		  m_heap(heap),
+		  m_reserveCount(reserveCount)
+	{
+	}
+	DBMultistageIteratorFactory(
+		const paf::string &dbPath,
+		SceInt32 openFlags,
+		const paf::common::SharedPtr<DBQueryStageProvider> &provider,
+		void *heap,
+		SceUInt32 reserveCount)
+		: m_connHolder(),
+		  m_provider(provider),
+		  m_dbPath(dbPath),
+		  m_openFlags(openFlags),
+		  m_heap(heap),
+		  m_reserveCount(reserveCount)
+	{
+	}
+	virtual ~DBMultistageIteratorFactory() {}
+
+	virtual bool IsInherit(const char *type) const;
+	virtual const char *GetTypeName() const;
+	virtual paf::intrusive_ptr<DBResultIterator> CreateIterator();
+
+	paf::intrusive_ptr<DBConnectionHolder> m_connHolder;
+	paf::common::SharedPtr<DBQueryStageProvider> m_provider;
+	paf::string m_dbPath;
+	SceInt32 m_openFlags;
+	void *m_heap;
+	SceUInt32 m_reserveCount;
+};
+
 /* Row data accessor bound to one rowid in a DBResultIterator, with typed column getters. */
 class DBRecordAccessor : public paf::common::RefObj {
 public:
@@ -319,22 +392,6 @@ public:
 	void *m_countCallbackArg;
 	UpdatedCallback m_updatedCallback;
 	void *m_updatedCallbackArg;
-};
-
-/* Stage parameters passed to DBQueryStageProvider::BuildStageQuery. */
-struct DBStageQueryParam {
-	paf::string sql;
-	paf::common::SharedPtr<OwnedValueList> bindValues;
-	paf::intrusive_ptr<DBResultIterator> prevIterator;
-	SceInt32 stageIndex;
-};
-
-/* Multi-stage SQL query provider for DBMultistageIteratorFactory32. */
-class DBQueryStageProvider {
-public:
-	virtual ~DBQueryStageProvider() {}
-	virtual void OnCanceled() {}
-	virtual SceInt32 BuildStageQuery(DBStageQueryParam &param) = 0;
 };
 
 class DBResultIterator32;

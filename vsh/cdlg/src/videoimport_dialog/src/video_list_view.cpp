@@ -1,220 +1,289 @@
 /*
- * SceVideoImportDialogPlugin: video list view, visualizers, and category queries.
+ * SceVideoImportDialogPlugin: VideoListView implementation (0x810095F4..0x8100A357).
  */
 #include <stddef.h>
-#include <string.h>
 #include <scetypes.h>
-#include <std/stdio.h>
-#include <versatileparam/idparam.h>
-#include <widget/w_scene.h>
-#include <widget/w_text.h>
 #include <widget/w_button.h>
+#include <widget/w_list_item.h>
+#include "filelist/db_manager.h"
 #include "video_list_view.h"
 
 using namespace paf;
+using namespace filelist;
+using namespace videoimport;
 
-static const char *const kVideoViewNames[] = {
-	"video_top_view",
-	"video_item_view",
-	"video_content_view",
-	"video_list_view"
-};
+static const char kVideoListViewTypeName[] = "video_list_view";
 
-VideoCellSource::VideoCellSource(VideoDBManager *dbManager)
-	: m_dbManager(dbManager),
-	  m_records()
+static const int32_t kEventButtonDecide = 0x10000008;
+static const int32_t kEventButtonLongPress = 0x10000007;
+
+const char *VideoListView::TypeName()
+{
+	return kVideoListViewTypeName;
+}
+
+/* 0x810095F4 */
+bool VideoListView::IsInherit(const char *type) const
+{
+	if (type == kVideoListViewTypeName)
+		return true;
+	return VideoListBase::IsInherit(type);
+}
+
+/* 0x8100960C */
+const char *VideoListView::GetTypeName() const
+{
+	return kVideoListViewTypeName;
+}
+
+/* 0x81009618 / 0x81009658 */
+__attribute__((noinline))
+VideoListView::VideoListView(Plugin *plugin)
+	: VideoListBase(plugin),
+	  m_queryParam()
 {
 }
 
-VideoCellSource::~VideoCellSource()
+/* 0x81009698 / 0x810096C4 / 0x810096F4 */
+__attribute__((noinline))
+VideoListView::~VideoListView()
 {
 }
 
-void VideoCellSource::SetRecords(const paf::vector<VideoRecordInfo> &records)
+/* 0x81009720 */
+void VideoListView::NotifyListEvent(int32_t event, void *arg)
 {
-	m_records = records;
-	SetCellCount(0, (SceUInt32)m_records.size());
+	Notify(event, arg);
 }
 
-const VideoRecordInfo *VideoCellSource::GetRecord(SceUInt32 index) const
+/* 0x8100972A */
+void VideoListView::SetQueryParam(const VideoCellSourceParam &param)
 {
-	if (index >= (SceUInt32)m_records.size())
-		return NULL;
-	return &m_records[index];
+	m_queryParam = param;
 }
 
-SceUInt32 VideoCellSource::GetCount() const
+/* 0x81009750 */
+intrusive_ptr<ui::filelist::SegmentSource> VideoListView::CreateSegmentSource(ui::Widget *parent)
 {
-	return (SceUInt32)m_records.size();
+	(void)parent;
+	intrusive_ptr<DBConnectionHolder> connHolder(
+		new DBConnectionHolder(DBManager::GetConnection(0)));
+	intrusive_ptr<BasicSegmentSource> segSource(new BasicSegmentSource());
+
+	VideoListVisualizerFactoryParam visParam(
+		m_plugin, m_queryParam.m_queryType, 999, string(""),
+		VisualizerUpdatedCB, this, CountUpdatedCB, this);
+
+	common::SharedPtr<DBVisualizerFactory> factory(new VideoListVisualizerFactory(visParam));
+	intrusive_ptr<VideoCellSource> cellSource(new VideoCellSource(factory));
+
+	ui::filelist::SegmentListAccessor::OptionParam opt;
+	opt.m_layout_type = ui::ListView::LAYOUT_TYPE_LIST;
+	opt.m_header = NULL;
+	opt.m_header_size = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
+	opt.m_header_floating = false;
+	opt.m_header_disappearance = true;
+	opt.m_column_num = 0;
+	opt.m_min_size = math::v2(0.0f, 0.0f);
+	opt.m_joined = false;
+	segSource->InsertSegment(0, intrusive_ptr<ui::filelist::CellSource>(cellSource.get()), opt);
+
+	cellSource->SetCountCallback(CountChangedCB, this);
+	cellSource->SetQuery(connHolder, m_queryParam);
+
+	return intrusive_ptr<ui::filelist::SegmentSource>(segSource.get());
 }
 
-VideoItemVisualizer::VideoItemVisualizer(Plugin *plugin, common::JobSlots *thumbSlots)
-	: m_plugin(plugin),
-	  m_thumbSlots(thumbSlots),
-	  m_source(NULL)
+/* 0x81009AB2 */
+void VideoListView::UpdateCheckBoxes(ui::FileList *fileList)
 {
-}
+	intrusive_ptr<BasicSelectionManager> sel = m_selection;
+	bool selecting = (sel.get() != NULL && sel->IsSelecting());
+	SceInt32 num = fileList->GetGeneratedNum();
 
-VideoItemVisualizer::~VideoItemVisualizer()
-{
-}
+	for (SceInt32 i = 0; i < num; ++i) {
+		ui::listview::ListPos pos = fileList->GetGeneratedPos(i);
+		ui::ListItem *item = fileList->GetListItem(pos.m_segment, pos.m_cell);
+		intrusive_ptr<ui::filelist::Visualizer> baseVis = ui::filelist::GetVisualizer(item);
+		DBVisualizer *vis = NULL;
+		if (baseVis.get() != NULL && baseVis->IsInherit(DBVisualizer::TypeName()))
+			vis = static_cast<DBVisualizer *>(baseVis.get());
 
-void VideoItemVisualizer::SetSource(VideoCellSource *source)
-{
-	m_source = source;
-}
+		SceInt32 state = -1;
+		intrusive_ptr<DBRecordAccessor> acc = (vis != NULL) ? vis->m_recordAccessor : intrusive_ptr<DBRecordAccessor>();
+		if (acc.get() != NULL && selecting)
+			state = sel->GetSelectState(acc->m_id);
 
-ui::Widget *VideoItemVisualizer::CreateCellWidget(ui::Widget *parent, SceUInt32 index)
-{
-	(void)index;
-	if (m_plugin == NULL || parent == NULL)
-		return NULL;
-	Plugin::TemplateOpenParam openParam;
-	m_plugin->TemplateOpen(parent, IDParam("filelist_template_video_item"), openParam);
-	return parent->FindChild(IDParam("filelist_widget_video_item"), 0);
-}
-
-void VideoItemVisualizer::BindCellWidget(ui::Widget *cell, SceUInt32 index)
-{
-	if (cell == NULL || m_source == NULL)
-		return;
-	const VideoRecordInfo *rec = m_source->GetRecord(index);
-	if (rec == NULL)
-		return;
-
-	ui::Widget *button = cell->FindChild(IDParam("filelist_widget_video_item_button"), 0);
-	if (button != NULL && m_thumbSlots != NULL && !rec->iconPath.empty() && rec->iconSize > 0) {
-		VideoThumbnailJob *thumbJob =
-			new VideoThumbnailJob(rec->iconPath, rec->iconOffset, rec->iconSize, button);
-		if (thumbJob != NULL) {
-			common::SharedPtr<job::JobItem> item(thumbJob);
-			m_thumbSlots->Enqueue(0, job::JobQueue::default_queue, item);
+		if (vis != NULL) {
+			CheckBoxStateParam cbParam;
+			vis->SetCheckBoxState(state, cbParam);
 		}
 	}
 }
 
-VideoListView::VideoListView(Plugin *plugin)
-	: m_plugin(plugin),
-	  m_dbManager(NULL),
-	  m_scene(NULL),
-	  m_listWidget(NULL),
-	  m_thumbSlots(),
-	  m_cellSource(NULL),
-	  m_visualizer(NULL),
-	  m_selectCallback(NULL),
-	  m_selectUserData(NULL),
-	  m_drawPriority(120),
-	  m_bgColor(0.149f, 0.157f, 0.157f, 1.0f),
-	  m_selectMode(0),
-	  m_visibleCategory(0x3u),
-	  m_filterType(0),
-	  m_currentView(VIDEO_VIEW_TOP),
-	  m_selectedMrid(0),
-	  m_opened(false)
+/* 0x81009C26 */
+void VideoListView::VisualizerUpdatedCB(DBVisualizer *visualizer, void *userdata)
 {
-	m_thumbSlots.Grow(1);
+	if (userdata != NULL)
+		static_cast<VideoListView *>(userdata)->OnVisualizerUpdated(visualizer, userdata);
 }
 
-VideoListView::~VideoListView()
+/* 0x81009C3A */
+void VideoListView::ItemDecideCB(int32_t type, ui::Handler *handler,
+				 ui::Event *event, void *userdata)
 {
-	Close();
+	if (userdata != NULL)
+		static_cast<VideoListView *>(userdata)->OnItemDecide(type, handler, event);
 }
 
-const char *VideoListView::ViewKindName(VideoViewKind kind)
+/* 0x81009C56 */
+void VideoListView::CountUpdatedCB(VideoListVisualizer *visualizer, void *userdata)
 {
-	SceUInt32 count = (SceUInt32)(sizeof(kVideoViewNames) / sizeof(kVideoViewNames[0]));
-	if ((SceUInt32)kind >= count)
-		return "video_list_view";
-	return kVideoViewNames[kind];
+	if (userdata != NULL)
+		static_cast<VideoListView *>(userdata)->OnCountUpdated(visualizer);
 }
 
-void VideoListView::SetDisplayOption(SceInt32 drawPriority, const math::v4 &bgColor)
+/* 0x81009C6A */
+void VideoListView::ItemLongPressCB(int32_t type, ui::Handler *handler,
+				    ui::Event *event, void *userdata)
 {
-	m_drawPriority = drawPriority;
-	m_bgColor = bgColor;
+	if (userdata != NULL)
+		static_cast<VideoListView *>(userdata)->OnItemLongPress(type, handler, event);
 }
 
-void VideoListView::SetSelectionOption(SceInt32 selectMode, SceUInt32 visibleCategory,
-				       SceUInt32 filterType)
+/* 0x81009C86 */
+void VideoListView::CountChangedCB(DBCellSource *source, SceInt32 count, void *userdata)
 {
-	m_selectMode = selectMode;
-	m_visibleCategory = visibleCategory;
-	m_filterType = filterType;
+	if (userdata != NULL)
+		static_cast<VideoListView *>(userdata)->OnCountChanged(source, count);
 }
 
-void VideoListView::SetSelectCallback(VideoSelectNotify callback, void *userData)
+/* 0x81009C9C */
+void VideoListView::OnVisualizerUpdated(DBVisualizer *visualizer, void *userdata)
 {
-	m_selectCallback = callback;
-	m_selectUserData = userData;
-}
+	VideoListVisualizer *listVis = NULL;
+	if (visualizer != NULL && visualizer->IsInherit(VideoListVisualizer::TypeName()))
+		listVis = static_cast<VideoListVisualizer *>(visualizer);
+	listVis->SetCountUpdatedCallback(CountUpdatedCB, userdata);
 
-void VideoListView::SetDBManager(VideoDBManager *dbManager)
-{
-	m_dbManager = dbManager;
-}
+	IDParam btnId(string("filelist_widget_video_list_button"));
+	visualizer->AddChildEventCallback(btnId, kEventButtonDecide, ItemDecideCB, userdata);
 
-SceInt32 VideoListView::Open()
-{
-	if (m_opened || m_plugin == NULL)
-		return SCE_OK;
-
-	m_cellSource = new VideoCellSource(m_dbManager);
-	m_visualizer = new VideoItemVisualizer(m_plugin, &m_thumbSlots);
-	if (m_visualizer != NULL)
-		m_visualizer->SetSource(m_cellSource);
-
-	Plugin::PageOpenParam openParam;
-	openParam.overwrite_draw_priority = m_drawPriority;
-	m_scene = m_plugin->PageOpen(IDParam("video_list_base"), openParam);
-	if (m_scene != NULL) {
-		ui::Widget *bgPlane = m_scene->FindChild(IDParam("plane"), 0);
-		if (bgPlane != NULL)
-			bgPlane->SetColor(m_bgColor);
-		m_listWidget = m_scene->FindChild(IDParam("file_list"), 0);
+	ui::ListItem *item = visualizer->GetListItem();
+	ui::Widget *btnWidget = item->FindChild(btnId, 0);
+	if (btnWidget != NULL && btnWidget->IsInherit(ui::Button::TypeName())) {
+		ui::Button *btn = static_cast<ui::Button *>(btnWidget);
+		btn->ui::ButtonBase::EnableLongPressTextAutoScroll(5000);
 	}
 
-	m_opened = true;
-	ShowCategory(VIDEO_VIEW_TOP, paf::string());
-	return SCE_OK;
+	visualizer->AddChildEventCallback(btnId, kEventButtonLongPress, ItemLongPressCB, userdata);
+
+	intrusive_ptr<BasicSelectionManager> sel = m_selection;
+	if (sel.get() != NULL && sel->IsSelecting()) {
+		intrusive_ptr<DBRecordAccessor> acc = visualizer->m_recordAccessor;
+		if (acc.get() != NULL) {
+			SceInt32 state = sel->GetSelectState(acc->m_id);
+			CheckBoxStateParam cbParam;
+			visualizer->SetCheckBoxState(state, cbParam);
+		}
+	}
 }
 
-void VideoListView::Close()
+/* 0x8100A08E */
+void VideoListView::OnItemDecide(int32_t type, ui::Handler *handler, ui::Event *event)
 {
-	if (!m_opened)
+	(void)type;
+	(void)event;
+	PlaySelectSE();
+
+	ui::ListItem *item = ui::ListItem::GetListItem(static_cast<ui::Widget *>(handler));
+	intrusive_ptr<ui::filelist::Visualizer> baseVis = ui::filelist::GetVisualizer(item);
+	VideoListVisualizer *vis = NULL;
+	if (baseVis.get() != NULL && baseVis->IsInherit(VideoListVisualizer::TypeName()))
+		vis = static_cast<VideoListVisualizer *>(baseVis.get());
+
+	intrusive_ptr<DBRecordAccessor> acc = vis->m_recordAccessor;
+	(void)ui::filelist::GetCellID(item);
+	SceInt32 segIdx = item->GetSegmentIndex();
+	SceInt32 cellIdx = item->GetCellIndex();
+	intrusive_ptr<BasicSelectionManager> sel = m_selection;
+
+	if (!IsMultiSelect()) {
+		VideoListEvent ev;
+		ev.segmentIndex = segIdx;
+		ev.cellIndex = cellIdx;
+		ev.visualizer = vis;
+		ev.count = 0;
+		ev.flags = 0;
+		Notify(0, &ev);
 		return;
-	m_thumbSlots.Cancel(0);
-	if (m_plugin != NULL && m_scene != NULL) {
-		Plugin::PageCloseParam closeParam;
-		m_plugin->PageClose(IDParam("video_list_base"), closeParam);
-		m_scene = NULL;
 	}
-	delete m_visualizer;
-	m_visualizer = NULL;
-	delete m_cellSource;
-	m_cellSource = NULL;
-	m_listWidget = NULL;
-	m_opened = false;
+
+	if (sel.get() != NULL && sel->IsSelecting() && acc.get() != NULL) {
+		SceInt32 nextState = (sel->GetSelectState(acc->m_id) == 0) ? 1 : 0;
+		CheckBoxStateParam cbParam;
+		vis->SetCheckBoxState(nextState, cbParam);
+	}
 }
 
-void VideoListView::ShowCategory(VideoViewKind kind, const paf::string &titleIdFilter)
+/* 0x8100A22C */
+void VideoListView::OnCountUpdated(VideoListVisualizer *visualizer)
 {
-	m_currentView = kind;
-	if (m_dbManager == NULL || m_cellSource == NULL)
+	(void)visualizer;
+}
+
+/* 0x8100A22E */
+void VideoListView::OnItemLongPress(int32_t type, ui::Handler *handler, ui::Event *event)
+{
+	(void)type;
+	(void)event;
+	ui::ListItem *item = ui::ListItem::GetListItem(static_cast<ui::Widget *>(handler));
+	(void)ui::filelist::GetCellID(item);
+	(void)item->GetSegmentIndex();
+	(void)item->GetCellIndex();
+	Notify(2, NULL);
+}
+
+/* 0x8100A256 */
+void VideoListView::OnCheckChanged(DBVisualizer *visualizer, bool checked)
+{
+	VideoListVisualizer *vis = NULL;
+	if (visualizer != NULL && visualizer->IsInherit(VideoListVisualizer::TypeName()))
+		vis = static_cast<VideoListVisualizer *>(visualizer);
+
+	intrusive_ptr<DBRecordAccessor> acc = visualizer->m_recordAccessor;
+	if (acc.get() == NULL)
 		return;
 
-	paf::string whereClause = "content_type='video' AND drm_string IS NULL";
-	if (!titleIdFilter.empty()) {
-		whereClause += " AND (appli_title_id ='";
-		whereClause += titleIdFilter.c_str();
-		whereClause += "')";
-	}
+	intrusive_ptr<BasicSelectionManager> sel = m_selection;
+	if (checked)
+		sel->Select(acc->m_id);
+	else
+		sel->Deselect(acc->m_id);
 
-	paf::vector<VideoRecordInfo> records;
-	m_dbManager->QueryVideoList(whereClause, VIDEO_SORT_TITLE_ASC, 0, 0, records);
-	m_cellSource->SetRecords(records);
+	VideoListEvent ev;
+	ev.segmentIndex = -1;
+	ev.cellIndex = -1;
+	ev.visualizer = vis;
+	ev.count = 0;
+	ev.flags = 0;
+	Notify(1, &ev);
 }
 
-SceInt64 VideoListView::GetSelectedMrid() const
+/* 0x8100A306 */
+void VideoListView::OnCountChanged(DBCellSource *source, SceInt32 count)
 {
-	return m_selectedMrid;
+	(void)source;
+	if (count != 0)
+		HideEmptyInfo();
+	else
+		ShowEmptyInfo();
+
+	VideoListEvent ev;
+	ev.segmentIndex = -1;
+	ev.cellIndex = -1;
+	ev.visualizer = NULL;
+	ev.count = count;
+	ev.flags = 0;
+	Notify(3, &ev);
 }

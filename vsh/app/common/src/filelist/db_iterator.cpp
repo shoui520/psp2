@@ -603,6 +603,53 @@ paf::intrusive_ptr<DBResultIterator> DBBasicIteratorFactory::CreateIterator()
 					  alloc, m_reserveCount));
 }
 
+/* ---- DBMultistageIteratorFactory ---- */
+
+const char *DBMultistageIteratorFactory::TypeName()
+{
+	return "db_multistage_iterator_factory";
+}
+
+bool DBMultistageIteratorFactory::IsInherit(const char *type) const
+{
+	return type == DBMultistageIteratorFactory::TypeName() || DBIteratorFactory::IsInherit(type);
+}
+
+const char *DBMultistageIteratorFactory::GetTypeName() const
+{
+	return DBMultistageIteratorFactory::TypeName();
+}
+
+paf::intrusive_ptr<DBResultIterator> DBMultistageIteratorFactory::CreateIterator()
+{
+	paf::intrusive_ptr<DBConnectionHolder> holder = m_connHolder;
+	if (holder.get() == NULL) {
+		holder = paf::intrusive_ptr<DBConnectionHolder>(new DBConnectionHolder());
+		if (holder.get() == NULL ||
+		    holder->GetConnection()->Open(m_dbPath, m_openFlags) != 0) {
+			return paf::intrusive_ptr<DBResultIterator>();
+		}
+	}
+
+	paf::intrusive_ptr<DBResultIterator> current;
+	for (SceInt32 stage = 0; ; ++stage) {
+		DBStageQueryParam stageParam;
+		stageParam.prevIterator = current;
+		stageParam.stageIndex = stage;
+		if (m_provider->BuildStageQuery(stageParam) != 0)
+			break;
+		if (stageParam.sql.empty())
+			return current;
+
+		dbutil::RowidResult::RowidAllocator alloc(m_heap);
+		current = paf::intrusive_ptr<DBResultIterator>(
+			new DBBasicResultIterator(holder, stageParam.sql,
+						  stageParam.bindValues.get(),
+						  alloc, m_reserveCount));
+	}
+	return paf::intrusive_ptr<DBResultIterator>();
+}
+
 /* ---- DBRecordAccessor ---- */
 
 DBRecordAccessor::DBRecordAccessor(paf::intrusive_ptr<DBResultIterator> iterator, SceInt64 id)
