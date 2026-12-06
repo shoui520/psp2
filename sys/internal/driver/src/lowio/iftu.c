@@ -209,6 +209,15 @@ static inline __attribute__((always_inline)) void IftuStop(IftuPlane *plane)
 	sceKernelDisableIntr(plane->intrCode);
 }
 
+static void IftuDisablePlane(IftuPlane *plane)
+{
+	uint32_t intr = sceKernelSpinlockLowLockCpuSuspendIntr(&plane->lock);
+
+	if (plane->state != IFTU_STATE_DISABLED)
+		IftuStop(plane);
+	sceKernelSpinlockLowUnlockCpuResumeIntr(&plane->lock, intr);
+}
+
 static int IftuSysEvent(int resume, int eventId, void *args, void *opt)
 {
 	IftuPlane *plane, *converter = &s_iftuPlanes[IFTU_CONVERTER];
@@ -220,15 +229,8 @@ static int IftuSysEvent(int resume, int eventId, void *args, void *opt)
 	case 0:
 		switch (eventId) {
 		case 0x4005:
-			for (plane = s_iftuPlanes; plane != converter; plane++) {
-				intr = sceKernelSpinlockLowLockCpuSuspendIntr(&plane->lock);
-				if (plane->state == IFTU_STATE_DISABLED) {
-					sceKernelSpinlockLowUnlockCpuResumeIntr(&plane->lock, intr);
-					continue;
-				}
-				IftuStop(plane);
-				sceKernelSpinlockLowUnlockCpuResumeIntr(&plane->lock, intr);
-			}
+			for (plane = s_iftuPlanes; plane != converter; plane++)
+				IftuDisablePlane(plane);
 			break;
 		}
 		break;
