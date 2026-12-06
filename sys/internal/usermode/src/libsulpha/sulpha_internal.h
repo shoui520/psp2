@@ -145,7 +145,7 @@ typedef struct SulphaHeapBlock {
 typedef struct SulphaHeap {
 	SulphaHeapBlock *base;
 	SulphaHeapBlock *freeHead;
-	SceUInt32 reserved;
+	SceUInt32 sizeLog2;	/* ceil(log2(size)); not read by the library */
 	SceUInt32 totalBlocks;
 	SceUInt32 allocCount;
 	SceUInt32 pad;
@@ -437,15 +437,35 @@ static inline SceUInt64 sulphaPackTaggedPtr(void *ptr, SceUInt32 tag)
 	return packed.value;
 }
 
-static inline SceUInt32 sulphaAtomicInc32(volatile SceInt32 *ptr)
+static inline void sulphaAtomicInc32(volatile SceInt32 *ptr)
 {
-	SceInt32 oldVal, newVal;
+	for (;;) {
+		SceInt32 oldVal = *ptr;
+		SceInt32 newVal = oldVal + 1;
+		while ((SceInt32)sulphaAtomicLoad32(ptr) == oldVal) {
+			if (sulphaAtomicStore32((SceUInt32)newVal, ptr) == 0)
+				return;
+		}
+	}
+}
+
+static inline SceUInt64 sulphaAtomicCompareSwap64(volatile void *ptr, SceUInt64 expected, SceUInt64 desired)
+{
+	SceUInt64 observed;
 	do {
-		oldVal = *ptr;
-		newVal = oldVal + 1;
-	} while ((SceInt32)sulphaAtomicLoad32(ptr) != oldVal ||
-		 sulphaAtomicStore32((SceUInt32)newVal, ptr) != 0);
-	return (SceUInt32)newVal;
+		observed = sulphaAtomicLoad64(ptr);
+	} while (observed == expected && sulphaAtomicStore64(desired, ptr) != 0);
+	return observed;
+}
+
+static inline void *sulphaAtomicCompareSwap32(void *volatile *ptr, void *expected, void *desired)
+{
+	void *observed;
+	do {
+		observed = (void *)(SceUIntPtr)sulphaAtomicLoad32(ptr);
+	} while (observed == expected &&
+		 sulphaAtomicStore32((SceUInt32)(SceUIntPtr)desired, ptr) != 0);
+	return observed;
 }
 
 static inline void sulphaAtomicDec32(volatile SceInt32 *ptr)

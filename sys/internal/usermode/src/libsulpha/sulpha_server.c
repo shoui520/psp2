@@ -263,6 +263,7 @@ SceBool sulphaProtoSendBuf(SulphaProtocol *proto)
 SceBool sulphaProtoRecvBuf(SulphaProtocol *proto)
 {
 	SceUInt8 *buf = sulphaBerGetBuffer(&proto->rxStream);
+	SceInt32 recvd = 0;
 
 	if (proto->rxRemaining != 0) {
 		if (!sulphaSocketIsOpen(&proto->socket)) {
@@ -270,7 +271,7 @@ SceBool sulphaProtoRecvBuf(SulphaProtocol *proto)
 			return true;
 		}
 
-		SceInt32 recvd = sulphaSocketRecv(&proto->socket, buf + proto->rxOffset, (SceInt32)proto->rxRemaining);
+		recvd = sulphaSocketRecv(&proto->socket, buf + proto->rxOffset, (SceInt32)proto->rxRemaining);
 		if (recvd <= 0) {
 			if (recvd == 0) {
 				sulphaProtoSetState(proto, SULPHA_PROTO_CLOSING);
@@ -283,10 +284,10 @@ SceBool sulphaProtoRecvBuf(SulphaProtocol *proto)
 			}
 			recvd = 0;
 		}
-		proto->rxOffset += (SceUInt32)recvd;
-		proto->rxRemaining -= (SceUInt32)recvd;
 	}
 
+	proto->rxOffset += (SceUInt32)recvd;
+	proto->rxRemaining -= (SceUInt32)recvd;
 	return proto->state == SULPHA_PROTO_ERROR || proto->rxRemaining == 0;
 }
 
@@ -379,20 +380,27 @@ void sulphaProtoReset(SulphaProtocol *proto, SceBool flush)
 SceInt32 sulphaProtoUpdate(SulphaProtocol *proto)
 {
 	const SulphaProtoStep *step = proto->rxStep;
-	while (step != NULL) {
-		if (!step->run(proto))
-			break;
-		step = proto->rxStep->next(proto);
-		proto->rxStep = step;
+	SceBool progress = true;
+
+	while (step != NULL && progress) {
+		progress = step->run(proto);
+		step = proto->rxStep;
+		if (progress) {
+			step = step->next(proto);
+			proto->rxStep = step;
+		}
 	}
 
 	if (proto->state == SULPHA_PROTO_STREAMING) {
 		step = proto->txStep;
-		while (step != NULL) {
-			if (!step->run(proto))
-				break;
-			step = proto->txStep->next(proto);
-			proto->txStep = step;
+		progress = true;
+		while (step != NULL && progress) {
+			progress = step->run(proto);
+			step = proto->txStep;
+			if (progress) {
+				step = step->next(proto);
+				proto->txStep = step;
+			}
 		}
 	}
 
@@ -922,7 +930,8 @@ SceBool sulphaServerIsStreaming(const SulphaServer *server)
 	return server->protocol.state == SULPHA_PROTO_STREAMING;
 }
 
-SceUInt32 sulphaServerGetActiveAgentIds(const SulphaServer *server, SceUInt8 *outIds, SceUInt32 maxCount)
+static inline __attribute__((always_inline)) SceUInt32 sulphaServerCollectAgentIds(const SulphaServer *server,
+	SceUInt8 *outIds, SceUInt32 maxCount)
 {
 	if (maxCount == 0)
 		return 0;
@@ -935,29 +944,31 @@ SceUInt32 sulphaServerGetActiveAgentIds(const SulphaServer *server, SceUInt8 *ou
 	return count;
 }
 
+SceUInt32 sulphaServerGetActiveAgentIds(const SulphaServer *server, SceUInt8 *outIds, SceUInt32 maxCount)
+{
+	return sulphaServerCollectAgentIds(server, outIds, maxCount);
+}
+
 SceInt32 sulphaServerDispatchMessage(SulphaServer *server, SulphaBerStream *stream, SceUInt8 msgType)
 {
-	SceUInt8 agentId = sulphaBerGetAgentId(stream);
+	SceUInt8 agentIds[SULPHA_MAX_AGENTS];
+	SceUInt8 count = 1;
 
-	if (agentId == 0xFFU) {
-		if (server->agentCount == 0)
-			return 0;
-
-		SceUInt32 activeCount = 0;
-		for (SceUInt32 i = 0; i < SULPHA_MAX_AGENTS && activeCount < server->agentCount; i++) {
-			if (server->agents[i].slotId != 0 && server->agents[i].disabled == 0)
-				activeCount++;
-		}
-		return (activeCount != 0) ? SULPHA_ERROR_INTERNAL : 0;
+	agentIds[0] = sulphaBerGetAgentId(stream);
+	if (agentIds[0] == 0xFFU) {
+		/* messages for every agent are not supported */
+		count = (SceUInt8)sulphaServerCollectAgentIds(server, agentIds, server->agentCount);
+		return (count != 0) ? SULPHA_ERROR_INTERNAL : 0;
 	}
 
-	SceUInt8 slotIndex = (SceUInt8)(agentId - 1U);
-	if (server->agents[slotIndex].server != server)
-		return SULPHA_ERROR_UNKNOWN_AGENT;
-	if (server->agents[slotIndex].disabled != 0)
-		return 0;
-
-	return sulphaAgentHandleMessage(&server->agents[slotIndex], stream, msgType);
+	for (SceUInt8 i = 0; i < count; i++) {
+		SulphaAgent *agent = &server->agents[agentIds[i] - 1];
+		if (agent->server != server)
+			return SULPHA_ERROR_UNKNOWN_AGENT;
+		if (agent->disabled == 0)
+			return sulphaAgentHandleMessage(agent, stream, msgType);
+	}
+	return 0;
 }
 
 SceInt32 sulphaServerSetBookmark(SulphaServer *server, const SceSulphaUTF8 *name, SceInt32 id)

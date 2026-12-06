@@ -49,49 +49,48 @@ SceInt32 sulphaPoolIsValid(const SulphaFixedPool *pool)
 
 void *sulphaPoolAlloc(SulphaFixedPool *pool)
 {
-	for (;;) {
-		void *headPtr = pool->head.ptr;
+	void *headPtr;
+	SceUInt32 tag;
+	SceUInt64 observed;
+
+	do {
+		headPtr = pool->head.ptr;
+		tag = pool->head.tag;
 		if (headPtr == NULL)
-			return NULL;
+			return headPtr;
 
 		void *nextPtr = *(void **)headPtr;
-		SceUInt32 tag = pool->head.tag;
-		SceUInt64 expected = sulphaPackTaggedPtr(headPtr, tag);
-		SceUInt64 replacement = sulphaPackTaggedPtr(nextPtr, tag + 1);
-		SceUInt64 observed;
+		observed = sulphaAtomicCompareSwap64(&pool->head, sulphaPackTaggedPtr(headPtr, tag),
+						     sulphaPackTaggedPtr(nextPtr, tag + 1));
+	} while (observed != sulphaPackTaggedPtr(headPtr, tag));
 
-		do {
-			observed = sulphaAtomicLoad64(&pool->head);
-		} while (observed == expected && sulphaAtomicStore64(replacement, &pool->head) != 0);
+	sulphaAtomicInc32(&pool->usedCount);
+	return (SceUInt8 *)headPtr + pool->align;
+}
 
-		if (observed == expected) {
-			sulphaAtomicInc32(&pool->usedCount);
-			return (SceUInt8 *)headPtr + pool->align;
-		}
-	}
+static inline SceBool sulphaPoolOwnsSlot(const SulphaFixedPool *pool, const void *slot)
+{
+	const SceUInt8 *base = (const SceUInt8 *)pool->base;
+	const SceUInt8 *end = base + (SceUInt32)pool->capacity * pool->stride;
+
+	if ((const SceUInt8 *)slot < base)
+		return SCE_FALSE;
+	return (const SceUInt8 *)slot < end;
 }
 
 void sulphaPoolFree(SulphaFixedPool *pool, void *ptr)
 {
-	SceUIntPtr slotAddr = (SceUIntPtr)ptr - pool->align;
-	SceUIntPtr baseAddr = (SceUIntPtr)pool->base;
-	SceUIntPtr endAddr = baseAddr + (SceUIntPtr)pool->capacity * pool->stride;
-
-	if (slotAddr < baseAddr || slotAddr >= endAddr)
+	void *volatile oldHead;
+	void **volatile slot = (void **)((SceUInt8 *)ptr - pool->align);
+	if (!sulphaPoolOwnsSlot(pool, slot))
 		return;
 
-	void **slot = (void **)slotAddr;
-	for (;;) {
-		void *oldHead = pool->head.ptr;
+	void *observed;
+	do {
+		oldHead = pool->head.ptr;
 		*slot = oldHead;
-		void *observed;
-		do {
-			observed = (void *)(SceUIntPtr)sulphaAtomicLoad32(&pool->head.ptr);
-		} while (observed == oldHead && sulphaAtomicStore32((SceUInt32)slotAddr, &pool->head.ptr) != 0);
-
-		if (observed == oldHead)
-			break;
-	}
+		observed = sulphaAtomicCompareSwap32(&pool->head.ptr, oldHead, slot);
+	} while (oldHead != observed);
 
 	sulphaAtomicDec32(&pool->usedCount);
 }
@@ -107,21 +106,26 @@ void sulphaHeapInit(SulphaHeap *heap, void *buf, SceUInt32 size)
 {
 	SceUInt32 totalBlocks = (size + 15U) >> 4;
 	SulphaHeapBlock *blocks = (SulphaHeapBlock *)buf;
+	SceUInt32 sizeLog2 = 0;
 
 	heap->base = blocks;
-	heap->freeHead = NULL;
-	heap->reserved = 0;
 	heap->totalBlocks = totalBlocks;
+	if (size > 1) {
+		do
+			sizeLog2++;
+		while (size > (1U << sizeLog2));
+	}
+	heap->freeHead = NULL;
+	heap->sizeLog2 = sizeLog2;
 	heap->allocCount = 0;
 	heap->pad = 0;
 
 	if (blocks != NULL) {
-		SulphaHeapBlock *sentinel = (SulphaHeapBlock *)((SceUInt8 *)blocks + (totalBlocks << 4));
-		heap->freeHead = sentinel;
-		blocks->blockCount = totalBlocks;
+		heap->freeHead = (SulphaHeapBlock *)((SceUInt8 *)blocks + (totalBlocks << 4));
 		blocks->next = NULL;
-		sentinel->blockCount = 0;
-		sentinel->next = blocks;
+		blocks->blockCount = totalBlocks;
+		heap->freeHead->blockCount = 0;
+		heap->freeHead->next = heap->base;
 	}
 }
 
