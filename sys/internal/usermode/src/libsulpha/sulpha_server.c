@@ -35,7 +35,7 @@ static inline __attribute__((always_inline)) void sulphaQueuePushNode(SulphaQueu
 
 	for (;;) {
 		SceUInt32 tailTag = queue->tail.tag;
-		SulphaQueueNode *tailPtr = (SulphaQueueNode *)queue->tail.ptr;
+		SulphaQueueNode *volatile tailPtr = (SulphaQueueNode *)queue->tail.ptr;
 		SceUInt64 expectedTail = sulphaPackTaggedPtr(tailPtr, tailTag);
 
 		while ((SulphaQueueNode *)sulphaAtomicLoad32(&tailPtr->next) == (SulphaQueueNode *)queue) {
@@ -57,17 +57,27 @@ static inline __attribute__((always_inline)) void sulphaQueuePushNode(SulphaQueu
 	}
 }
 
-static inline __attribute__((always_inline)) SulphaQueueNode *sulphaQueuePopInternal(SulphaQueue *queue)
+/*
+ * Takes the first node off the queue.  The sentinel that keeps the queue non-empty is pushed
+ * back when it comes off, and the pop starts over through popAgain.
+ */
+static inline __attribute__((always_inline)) SulphaQueueNode *sulphaQueuePopInternal(SulphaQueue *queue,
+	SulphaQueueNode *(*popAgain)(SulphaQueue *))
 {
+	SulphaQueueNode *volatile headPtr;
+
 	for (;;) {
 		SceUInt32 headTag = queue->head.tag;
-		SulphaQueueNode *headPtr = (SulphaQueueNode *)queue->head.ptr;
+		SceUInt32 tailTag = queue->tail.tag;
+		headPtr = (SulphaQueueNode *)queue->head.ptr;
 		SulphaQueueNode *nextPtr = headPtr->next;
+
+		if (queue->head.tag != headTag)
+			continue;
 
 		if (queue->tail.ptr == headPtr) {
 			if (nextPtr == (SulphaQueueNode *)queue)
 				return NULL;
-			SceUInt32 tailTag = queue->tail.tag;
 			SceUInt64 expectedTail = sulphaPackTaggedPtr(headPtr, tailTag);
 			SceUInt64 advTail = sulphaPackTaggedPtr(nextPtr, tailTag + 1);
 			while (sulphaAtomicLoad64(&queue->tail) == expectedTail &&
@@ -86,15 +96,16 @@ static inline __attribute__((always_inline)) SulphaQueueNode *sulphaQueuePopInte
 			observed = sulphaAtomicLoad64(&queue->head);
 		} while (observed == expectedHead && sulphaAtomicStore64(newHead, &queue->head) != 0);
 
-		if (observed == expectedHead) {
-			sulphaAtomicDec32(&queue->count);
-			if (headPtr == &queue->sentinel) {
-				sulphaQueuePushNode(queue, headPtr);
-				continue;
-			}
-			return headPtr;
-		}
+		if (observed == expectedHead)
+			break;
 	}
+
+	sulphaAtomicDec32(&queue->count);
+	if (headPtr == &queue->sentinel) {
+		sulphaQueuePushNode(queue, headPtr);
+		headPtr = popAgain(queue);
+	}
+	return headPtr;
 }
 
 const SulphaProtoStep *sulphaProtoCheckTxReady(SulphaProtocol *proto)
@@ -140,12 +151,12 @@ SceUInt32 sulphaProtoSetState(SulphaProtocol *proto, SceUInt32 newState)
 
 SulphaQueueNode *sulphaQueuePopA(SulphaQueue *queue)
 {
-	return sulphaQueuePopInternal(queue);
+	return sulphaQueuePopInternal(queue, sulphaQueuePopA);
 }
 
 SulphaQueueNode *sulphaQueuePopB(SulphaQueue *queue)
 {
-	return sulphaQueuePopInternal(queue);
+	return sulphaQueuePopInternal(queue, sulphaQueuePopB);
 }
 
 const SulphaProtoStep *sulphaProtoParseHeader(SulphaProtocol *proto)

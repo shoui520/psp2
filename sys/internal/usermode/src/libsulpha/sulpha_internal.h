@@ -420,7 +420,14 @@ SceUInt32 sulphaAtomicStore64(SceUInt64 val, volatile void *ptr);
 /* Inline atomic helpers */
 static inline SceUInt64 sulphaPackTaggedPtr(void *ptr, SceUInt32 tag)
 {
-	return ((SceUInt64)tag << 32) | (SceUInt32)(SceUIntPtr)ptr;
+	union {
+		SulphaTaggedPtr parts;
+		SceUInt64 value;
+	} packed;
+
+	packed.parts.ptr = ptr;
+	packed.parts.tag = tag;
+	return packed.value;
 }
 
 static inline SceUInt32 sulphaAtomicInc32(volatile SceInt32 *ptr)
@@ -438,7 +445,7 @@ static inline void sulphaAtomicDec32(volatile SceInt32 *ptr)
 {
 	for (;;) {
 		SceInt32 oldVal = *ptr;
-		SceInt32 newVal = *ptr - 1;
+		SceInt32 newVal = oldVal - 1;
 		while ((SceInt32)sulphaAtomicLoad32(ptr) == oldVal) {
 			if (sulphaAtomicStore32((SceUInt32)newVal, ptr) == 0)
 				return;
