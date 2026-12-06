@@ -293,6 +293,45 @@ static void PixelClockDelay(void)
 	}
 }
 
+static void PixelClockDisable(unsigned head)
+{
+	PixelClockContext *ctx = &s_pixelClock[head];
+	volatile ScePervasivePixelClockRegisters *regs = ctx->registers;
+
+	if (ctx->setting) {
+		regs->outputReset = 1;
+		regs->dividerReset = 1;
+		regs->pllReset = 1;
+		(void)regs->pllReset;
+		ctx->setting = NULL;
+		ctx->clock = 0;
+		ctx->frequency = 0;
+		ctx->pixelFrequency = 0;
+		LowioDsb();
+	}
+}
+
+static void PixelClockSetPll(volatile ScePervasivePixelClockRegisters *regs,
+	const PixelClockSetting *setting, uint32_t pllConfig)
+{
+	regs->pllConfig = pllConfig;
+	regs->pllReset = 1;
+	(void)regs->pllReset;
+	LowioDsb();
+	if (pllConfig & 0x10) {
+		const uint32_t *coefficient = setting->pllCoefficient;
+		uint32_t coef0 = coefficient[0], coef1 = coefficient[1], coef2 = coefficient[2];
+
+		regs->pllCoefficient[0] = coef0;
+		regs->pllCoefficient[1] = coef1;
+		regs->pllCoefficient[2] = coef2;
+		regs->pllReset = 0;
+		(void)regs->pllReset;
+		LowioDsb();
+		PixelClockDelay();
+	}
+}
+
 int ScePervasiveForDriver_91C80C41(unsigned head, uint32_t clock)
 {
 	volatile ScePervasivePixelClockRegisters *regs;
@@ -304,19 +343,7 @@ int ScePervasiveForDriver_91C80C41(unsigned head, uint32_t clock)
 	if (head >= 2)
 		return (int)0x803f0000;
 	if (clock == 0) {
-		ctx = &s_pixelClock[head];
-		regs = ctx->registers;
-		if (ctx->setting) {
-			regs->outputReset = 1;
-			regs->dividerReset = 1;
-			regs->pllReset = 1;
-			(void)regs->pllReset;
-			ctx->setting = NULL;
-			ctx->clock = 0;
-			ctx->frequency = 0;
-			ctx->pixelFrequency = 0;
-			LowioDsb();
-		}
+		PixelClockDisable(head);
 		return 0;
 	}
 	setting = PixelClockFind(clock);
@@ -333,24 +360,8 @@ int ScePervasiveForDriver_91C80C41(unsigned head, uint32_t clock)
 	LowioDsb();
 	pllConfig = setting->pllConfig;
 	if (ctx->pllConfig != pllConfig || !current ||
-		current->pllCoefficient != setting->pllCoefficient) {
-		regs->pllConfig = pllConfig;
-		regs->pllReset = 1;
-		(void)regs->pllReset;
-		LowioDsb();
-		if (pllConfig & 0x10) {
-			const uint32_t *coefficient = setting->pllCoefficient;
-			uint32_t coef0 = coefficient[0], coef1 = coefficient[1], coef2 = coefficient[2];
-
-			regs->pllCoefficient[0] = coef0;
-			regs->pllCoefficient[1] = coef1;
-			regs->pllCoefficient[2] = coef2;
-			regs->pllReset = 0;
-			(void)regs->pllReset;
-			LowioDsb();
-			PixelClockDelay();
-		}
-	}
+		current->pllCoefficient != setting->pllCoefficient)
+		PixelClockSetPll(regs, setting, pllConfig);
 	for (i = 0; i < 3; i++)
 		regs->divider[i] = setting->divider[i];
 	regs->source = setting->source;
