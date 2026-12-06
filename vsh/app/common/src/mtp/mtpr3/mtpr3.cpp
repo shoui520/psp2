@@ -45,7 +45,7 @@ struct Mtpr3HostAccountXmlInfo {
 	SceInt32 status;
 	char userName[64];
 	char signInId[128];
-	SceUInt8 accountId[8];
+	SceInt8 accountId[8];
 	char countryCode[16];
 	char langCode[16];
 	SceInt16 birthYear;
@@ -59,7 +59,7 @@ struct Mtpr3AccountCredential {
 };
 
 struct Mtpr3NpAccountResult {
-	SceUInt8 accountId[8];
+	SceInt8 accountId[8];
 	char countryCode[16];
 	char langCode[16];
 	SceInt16 birthYear;
@@ -138,7 +138,7 @@ int Mtpr3AccountSaxHandler::startElement(void *userData, const char *name, int l
 				static_cast<SceUInt64>(sce_paf_strtoll(hexAccount, NULL, 16));
 			for (int k = 0; k < 8; ++k) {
 				s_saxTargetAccount->accountId[k] =
-					static_cast<SceUInt8>(parsedId & 0xFFu);
+					static_cast<SceInt8>(parsedId & 0xFFu);
 				parsedId >>= 8;
 			}
 		} else if (sce_paf_strcmp(attrName, "countryCode") == 0) {
@@ -381,6 +381,43 @@ static __attribute__((noinline)) int sendDataChecked(int handle, const void *buf
 			ret = checkHostNotBusy();
 	}
 	return ret;
+}
+
+/* parse the host's npAccount reply into the caller's result; *err receives the outcome */
+static void parseNpAccountInfo(const char *xml, int xmlSize, Mtpr3NpAccountResult *outResult,
+			       int *err)
+{
+	Mtpr3HostAccountXmlInfo parsed;
+	Mtpr3AccountSaxParser saxParser(true, true, &parsed, err);
+	if (*err != 0)
+		return;
+
+	if (saxParser.parser == NULL) {
+		sce_paf_printf_dummy();
+		for (;;)
+			;
+	}
+	int parseRet = saxParser.parser->parse(xml, xmlSize, true);
+	*err = (parseRet < 0) ? parseRet : 0;
+	if (*err != 0)
+		return;
+
+	if (saxParser.foundOnlineUser) {
+		saxParser.target->status = MTPR3_ACCOUNT_STATUS_ONLINE;
+	} else {
+		sce_paf_memset(saxParser.target, 0, sizeof(*saxParser.target));
+		if (saxParser.foundUserName)
+			saxParser.target->status = MTPR3_ACCOUNT_STATUS_OFFLINE;
+		else
+			saxParser.target->status = MTPR3_ACCOUNT_STATUS_NONE;
+	}
+	for (int i = 0; i < 8; ++i)
+		outResult->accountId[i] = parsed.accountId[7 - i];
+	outResult->countryCode[0] = '\0';
+	sce_paf_strncat(outResult->countryCode, parsed.countryCode, 15);
+	outResult->langCode[0] = '\0';
+	sce_paf_strncat(outResult->langCode, parsed.langCode, 15);
+	sce_paf_memcpy(&outResult->birthYear, &parsed.birthYear, 4);
 }
 
 extern "C" {
@@ -648,7 +685,9 @@ int SceMtpr3_4CF037DD(const Mtpr3AccountCredential *cred, bool *outVerified)
 
 	char *xmlBuf = static_cast<char *>(sce_paf_malloc(MTPR3_XML_BUFFER_SIZE));
 	int ret;
-	if (xmlBuf != NULL) {
+	if (xmlBuf == NULL) {
+		ret = MTPR3_ERROR_NO_MEMORY;
+	} else {
 		ret = s_mtpClient.Bgdl_81137CF0();
 		if (ret == 0) {
 			waitConnected();
@@ -680,8 +719,8 @@ int SceMtpr3_4CF037DD(const Mtpr3AccountCredential *cred, bool *outVerified)
 					if (endRet == 0)
 						endRet = checkHostNotBusy();
 				}
-				if (endRet != 0 && ret == 0)
-					ret = endRet;
+				if (endRet != 0)
+					ret = (ret == 0) ? endRet : ret;
 
 				if (ret == 0) {
 					*outVerified = true;
@@ -692,11 +731,9 @@ int SceMtpr3_4CF037DD(const Mtpr3AccountCredential *cred, bool *outVerified)
 			}
 
 			int finRet = s_mtpClient.Bgdl_81137ADE();
-			if (finRet != 0 && ret == 0)
-				ret = finRet;
+			if (finRet != 0)
+				ret = (ret == 0) ? finRet : ret;
 		}
-	} else {
-		ret = MTPR3_ERROR_NO_MEMORY;
 	}
 
 	if (xmlBuf != NULL)
@@ -705,21 +742,25 @@ int SceMtpr3_4CF037DD(const Mtpr3AccountCredential *cred, bool *outVerified)
 }
 
 /* 0x810009de: set accountId on host */
-int SceMtpr3_D4B9A16E(const SceUInt8 accountId[8])
+int SceMtpr3_D4B9A16E(const SceInt8 accountId[8])
 {
 	if (accountId == NULL)
 		return MTPR3_ERROR_INVALID_ARGUMENT;
 
+	int handle;
+	SceSize sent;
 	int step = 0;
 	char *xmlBuf = static_cast<char *>(sce_paf_malloc(MTPR3_XML_BUFFER_SIZE));
 	int ret;
-	if (xmlBuf != NULL) {
+	if (xmlBuf == NULL) {
+		ret = MTPR3_ERROR_NO_MEMORY;
+	} else {
 		ret = s_mtpClient.Bgdl_81137CF0();
 		if (ret == 0) {
 			waitConnected();
 			SceUInt64 bigEndianId = 0;
 			for (int i = 0; i < 8; ++i)
-				bigEndianId = (bigEndianId << 8) | accountId[i];
+				bigEndianId = (bigEndianId << 8) | (static_cast<SceUInt64>(accountId[i]) & 0xff);
 
 			sce_paf_snprintf(
 				xmlBuf, MTPR3_XML_BUFFER_SIZE,
@@ -730,12 +771,10 @@ int SceMtpr3_D4B9A16E(const SceUInt8 accountId[8])
 				static_cast<unsigned long long>(bigEndianId));
 
 			SceSize remainingToSend = sce_paf_strlen(xmlBuf) + 1;
-			int handle;
 			ret = beginSetSystemSettingChecked(3, remainingToSend, &handle, &step);
 			if (ret == 0) {
 				const char *cursor = xmlBuf;
 				for (;;) {
-					SceSize sent;
 					SceUInt64 remaining;
 					ret = sendDataChecked(handle, cursor, remainingToSend,
 							      &sent, &remaining);
@@ -750,18 +789,15 @@ int SceMtpr3_D4B9A16E(const SceUInt8 accountId[8])
 
 			if (ret == 0 || step == 3) {
 				int endRet = s_mtpClient.EndSetSystemSetting(handle);
-				if (endRet != 0) {
-					if (endRet == MTPR3_MTP_ERROR_PROTOCOL_ABORT || ret == 0)
-						ret = endRet;
-				}
+				if (endRet != 0)
+					ret = (endRet == MTPR3_MTP_ERROR_PROTOCOL_ABORT || ret == 0)
+						? endRet : ret;
 			}
 
 			int finRet = s_mtpClient.Bgdl_81137ADE();
-			if (finRet != 0 && ret == 0)
-				ret = finRet;
+			if (finRet != 0)
+				ret = (ret == 0) ? finRet : ret;
 		}
-	} else {
-		ret = MTPR3_ERROR_NO_MEMORY;
 	}
 
 	if (xmlBuf != NULL)
@@ -842,48 +878,9 @@ int SceMtpr3_B6934EC0(const Mtpr3AccountCredential *cred, int *outServerError,
 				if (err == MTPR3_MTP_ERROR_NP_ACCOUNT_ERROR)
 					*outServerError |= 0x80106400;
 
-				if (err == 0) {
-					Mtpr3HostAccountXmlInfo parsed;
-					Mtpr3AccountSaxParser saxParser(true, true, &parsed, &err);
-					if (err == 0) {
-						if (saxParser.parser == NULL) {
-							sce_paf_printf_dummy();
-							for (;;)
-								;
-						}
-						int parseRet = saxParser.parser->parse(
-							xmlBuf, static_cast<int>(recvSize - 1),
-							true);
-						err = (parseRet < 0) ? parseRet : 0;
-						if (err == 0) {
-							if (saxParser.foundOnlineUser) {
-								saxParser.target->status =
-									MTPR3_ACCOUNT_STATUS_ONLINE;
-							} else {
-								sce_paf_memset(saxParser.target, 0,
-									       sizeof(*saxParser.target));
-								saxParser.target->status =
-									saxParser.foundUserName
-										? MTPR3_ACCOUNT_STATUS_OFFLINE
-										: MTPR3_ACCOUNT_STATUS_NONE;
-							}
-							const SceUInt8 *idBytes =
-								reinterpret_cast<const SceUInt8 *>(
-									&parsed.accountId);
-							for (int i = 0; i < 8; ++i)
-								outResult->accountId[i] =
-									idBytes[7 - i];
-							outResult->countryCode[0] = '\0';
-							sce_paf_strncat(outResult->countryCode,
-									parsed.countryCode, 15);
-							outResult->langCode[0] = '\0';
-							sce_paf_strncat(outResult->langCode,
-									parsed.langCode, 15);
-							sce_paf_memcpy(&outResult->birthYear,
-								       &parsed.birthYear, 4);
-						}
-					}
-				}
+				if (err == 0)
+					parseNpAccountInfo(xmlBuf, static_cast<int>(recvSize - 1),
+							   outResult, &err);
 			}
 
 			s_mtpClient.Bgdl_81137ADE();
