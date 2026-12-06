@@ -445,34 +445,6 @@ int sceIftuSetOutputFormat(int index, unsigned int width,
 	return state;
 }
 
-static inline __attribute__((always_inline)) int IftuValidSourceFormat(uint32_t format)
-{
-	switch (format) {
-	case 0:
-	case SCE_IFTU_PIXELFORMAT_BGR565:
-	case SCE_IFTU_PIXELFORMAT_RGB565:
-	case SCE_IFTU_PIXELFORMAT_BGRA5551:
-	case SCE_IFTU_PIXELFORMAT_RGBA5551:
-	case SCE_IFTU_PIXELFORMAT_BGRX8888:
-	case SCE_IFTU_PIXELFORMAT_RGBX8888:
-	case SCE_IFTU_PIXELFORMAT_BGRA1010102:
-	case SCE_IFTU_PIXELFORMAT_RGBA1010102:
-	case SCE_IFTU_PIXELFORMAT_BGRP:
-	case SCE_IFTU_PIXELFORMAT_RGBX8888_MULT:
-	case SCE_IFTU_PIXELFORMAT_BGRX8888_MULT:
-	case SCE_IFTU_PIXELFORMAT_RGBA1010102_MULT:
-	case SCE_IFTU_PIXELFORMAT_BGRA1010102_MULT:
-	case SCE_IFTU_PIXELFORMAT_NV12:
-	case SCE_IFTU_PIXELFORMAT_YUV420:
-	case SCE_IFTU_PIXELFORMAT_YUV422:
-	case 0x80020000:
-	case 0x80140000:
-	case 0x80180000:
-		return 1;
-	}
-	return 0;
-}
-
 int sceIftuSetInputFrameBuffer(unsigned int index, SceIftuPlaneState *state,
 	int bilinear, int sync)
 {
@@ -489,8 +461,31 @@ int sceIftuSetInputFrameBuffer(unsigned int index, SceIftuPlaneState *state,
 		state = &plane->planeState;
 		intr = sceKernelSpinlockLowLockCpuSuspendIntr(&plane->lock);
 	} else {
-		if (!IftuValidSourceFormat(state->fb.pixelformat))
+		switch (state->fb.pixelformat) {
+		case 0:
+		case SCE_IFTU_PIXELFORMAT_BGR565:
+		case SCE_IFTU_PIXELFORMAT_RGB565:
+		case SCE_IFTU_PIXELFORMAT_BGRA5551:
+		case SCE_IFTU_PIXELFORMAT_RGBA5551:
+		case SCE_IFTU_PIXELFORMAT_BGRX8888:
+		case SCE_IFTU_PIXELFORMAT_RGBX8888:
+		case SCE_IFTU_PIXELFORMAT_BGRA1010102:
+		case SCE_IFTU_PIXELFORMAT_RGBA1010102:
+		case SCE_IFTU_PIXELFORMAT_BGRP:
+		case SCE_IFTU_PIXELFORMAT_RGBX8888_MULT:
+		case SCE_IFTU_PIXELFORMAT_BGRX8888_MULT:
+		case SCE_IFTU_PIXELFORMAT_RGBA1010102_MULT:
+		case SCE_IFTU_PIXELFORMAT_BGRA1010102_MULT:
+		case SCE_IFTU_PIXELFORMAT_NV12:
+		case SCE_IFTU_PIXELFORMAT_YUV420:
+		case SCE_IFTU_PIXELFORMAT_YUV422:
+		case 0x80020000:
+		case 0x80140000:
+		case 0x80180000:
+			break;
+		default:
 			return SCE_IFTU_ERROR_INVALID_PIXELFORMAT;
+		}
 		intr = sceKernelSpinlockLowLockCpuSuspendIntr(&plane->lock);
 		memcpy(&plane->planeState, state, sizeof(*state));
 	}
@@ -524,18 +519,20 @@ int sceIftuSetInputFrameBuffer(unsigned int index, SceIftuPlaneState *state,
 			status = regs->crtcMask;
 			control = plane->planeControl;
 			bank = (status >> 1) & 1;
-			if (plane->bank == bank) {
+			if (bank != plane->bank) {
+				if (status & 1) {
+					control->bankSelect = bank;
+					plane->bank = bank;
+					bank = ((regs->crtcMask >> 1) & 1) ^ 1;
+				}
+			} else {
 				bank ^= 1;
-			} else if (status & 1) {
-				control->bankSelect = bank;
-				plane->bank = bank;
-				bank = ((regs->crtcMask >> 1) & 1) ^ 1;
 			}
 			buffer = &regs->buffer[bank];
-			if (state->fb.pixelformat != 0)
-				IftuLoadSource(buffer, state);
-			else
+			if (state->fb.pixelformat == 0)
 				IftuLoadBlank(buffer, plane);
+			else
+				IftuLoadSource(buffer, state);
 			control->bankSelect = bank;
 			plane->bank = bank;
 			if (regs->filter != (uint32_t)plane->bilinear) {
@@ -741,8 +738,31 @@ int sceIftuConvert(SceIftuFrameBuf *dst, SceIftuPlaneState *src,
 	default:
 		return SCE_IFTU_ERROR_INVALID_PIXELFORMAT;
 	}
-	if (!IftuValidSourceFormat(src->fb.pixelformat))
+	switch (src->fb.pixelformat) {
+	case 0:
+	case SCE_IFTU_PIXELFORMAT_BGR565:
+	case SCE_IFTU_PIXELFORMAT_RGB565:
+	case SCE_IFTU_PIXELFORMAT_BGRA5551:
+	case SCE_IFTU_PIXELFORMAT_RGBA5551:
+	case SCE_IFTU_PIXELFORMAT_BGRX8888:
+	case SCE_IFTU_PIXELFORMAT_RGBX8888:
+	case SCE_IFTU_PIXELFORMAT_BGRA1010102:
+	case SCE_IFTU_PIXELFORMAT_RGBA1010102:
+	case SCE_IFTU_PIXELFORMAT_BGRP:
+	case SCE_IFTU_PIXELFORMAT_RGBX8888_MULT:
+	case SCE_IFTU_PIXELFORMAT_BGRX8888_MULT:
+	case SCE_IFTU_PIXELFORMAT_RGBA1010102_MULT:
+	case SCE_IFTU_PIXELFORMAT_BGRA1010102_MULT:
+	case SCE_IFTU_PIXELFORMAT_NV12:
+	case SCE_IFTU_PIXELFORMAT_YUV420:
+	case SCE_IFTU_PIXELFORMAT_YUV422:
+	case 0x80020000:
+	case 0x80140000:
+	case 0x80180000:
+		break;
+	default:
 		return SCE_IFTU_ERROR_INVALID_PIXELFORMAT;
+	}
 	ret = lockFastMutex(&s_iftuFastMutex);
 	if (ret < 0)
 		return ret;

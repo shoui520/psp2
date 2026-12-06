@@ -9,6 +9,14 @@
 #include <lowio/pervasive_pixel.h>
 #include "clock_transition_table.h"
 
+static inline __attribute__((always_inline)) int WriteClock(
+	volatile uint32_t *reg, uint32_t value)
+{
+	*reg = value;
+	LowioDmb();
+	return 0;
+}
+
 #if !LOWIO_KBL
 static int ClockIndex(unsigned mode)
 {
@@ -33,11 +41,8 @@ int ScePervasiveForDriver_E9D95643(unsigned mode, unsigned speed)
 #endif
 	    mode == 11 || mode == 15 || speed - 8 > 8)
 		return PERVASIVE_ERROR;
-	if (mode == 0) {
-		BASECLK_REGS->armDivisor = 16 - speed;
-		LowioDmb();
-		return 0;
-	}
+	if (mode == 0)
+		return WriteClock(&BASECLK_REGS->armDivisor, 16 - speed);
 	state = PervasiveLock();
 	raw = BASECLK_REGS->armMultiplier;
 	current = raw & 15;
@@ -65,13 +70,6 @@ int ScePervasiveForDriver_E9D95643(unsigned mode, unsigned speed)
 	return 0;
 }
 #endif
-
-static int WriteClock(volatile uint32_t *reg, uint32_t value)
-{
-	*reg = value;
-	LowioDmb();
-	return 0;
-}
 
 int ScePervasiveForDriver_6AF0196F(unsigned first, unsigned second)
 {
