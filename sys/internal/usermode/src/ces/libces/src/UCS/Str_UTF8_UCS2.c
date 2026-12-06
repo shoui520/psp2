@@ -34,6 +34,7 @@ static int cesUtf8StrToUcs2Array(SceCesUcsContext *ces, const uint8_t *utf8str, 
 	int outputBom;
 	uint32_t utf8N = 0;
 	uint16_t ucs2 = 0;
+	uint32_t ucs2N;
 	const SceCesUtf8ToUcs2ErrorCallbacks *callbacks = NULL;
 	SceCesUtf8ToUcs2ErrorCallbacks Callbacks;
 
@@ -56,42 +57,48 @@ static int cesUtf8StrToUcs2Array(SceCesUcsContext *ces, const uint8_t *utf8str, 
 		dstStrMax = 0xffffffff;
 	}
 
-	utf8size = CES_UTF8_CODE_MAX;
-	if (utf8max != 0)
-		utf8size = utf8max;
+	utf8size = (utf8max != 0) ? utf8max : CES_UTF8_CODE_MAX;
 	if (ucs2buf == NULL)
 		ucs2max = 0;
 
-loop:
-	while (srcStrC < srcStrMax && dstStrC < dstStrMax) {
+	for (;;) {
 		uint32_t utf8C;
-		uint32_t ucs2N = 0;
+
+loop:
+		if (srcStrC >= srcStrMax || dstStrC >= dstStrMax)
+			break;
 
 		ret = sceCesUtf8ToUcs2(utf8addr, utf8size, &utf8N, &ucs2);
 		if (dstStrC == 0 && outputBom == SCE_CES_OUTPUT_TOP_SET) {
 			utf8C = 1;
 			if (ucs2 != CES_UCS_BOM) {
-				utf8N = 0;
+				utf8C = utf8N = 0;
 				ucs2 = CES_UCS_BOM;
-				utf8C = 0;
 			}
-		} else if (ret != SCE_CES_OK) {
+			ucs2N = 1;
+		} else if (ret == SCE_CES_OK) {
+			if (ucs2 == 0)
+				break;
+			utf8C = 1;
+			if (ucs2 == CES_UCS_BOM &&
+			    (outputBom == SCE_CES_OUTPUT_DISABLE ||
+			     (outputBom == SCE_CES_OUTPUT_TOP_CUT && srcStrC == 0)))
+				goto skip;
+			ucs2N = 1;
+		} else {
 			SceCesUtf8ToUcs2ErrorCallback *callback;
 
 			if (callbacks == NULL)
 				break;
 			callback = NULL;
-			switch (ret) {
-			case SCE_CES_ERROR_ILLEGAL_CODE:
+			ucs2N = 0;
+			if (ret == SCE_CES_ERROR_ILLEGAL_CODE) {
 				callback = callbacks->IllegalCode;
 				ucs2N = 1;
-				break;
-			case SCE_CES_ERROR_OUT_OF_CODE_RANGE:
+			} else if (ret == SCE_CES_ERROR_OUT_OF_CODE_RANGE) {
 				callback = callbacks->OutOfCodeRange;
-				break;
-			case SCE_CES_ERROR_INVALID_ENCODE:
+			} else if (ret == SCE_CES_ERROR_INVALID_ENCODE) {
 				callback = callbacks->InvalidEncode;
-				break;
 			}
 			if (callback == NULL)
 				break;
@@ -105,7 +112,7 @@ loop:
 				break;
 			if (utf8N == 0 || (utf8max != 0 && utf8N > utf8max)) {
 				ret = CES_ERROR_CALLBACK_SRC_LEN;
-				goto end;
+				break;
 			}
 			utf8C = 1;
 			if (ucs2N != 0)
@@ -113,27 +120,24 @@ loop:
 			if (ces->State.codeLen == 0)
 				goto skip;
 			ucs2N = ces->State.codeLen;
-			goto write;
-		} else {
-			if (ucs2 == 0)
-				break;
-			utf8C = 1;
-			if (ucs2 == CES_UCS_BOM) {
-				if (outputBom == SCE_CES_OUTPUT_DISABLE)
-					goto skip;
-				if (outputBom == SCE_CES_OUTPUT_TOP_CUT && srcStrC == 0)
-					goto skip;
-			}
 		}
-		ucs2N = 1;
+		goto write;
+
+skip:
+		if (dstOverLen == 0) {
+			srcLen += utf8N;
+			srcCount += utf8C;
+		}
+		goto advance;
+
 write:
-		if (ucs2max != 0)
+		if (ucs2max != 0 && ucs2N != 0)
 			*ucs2buf = ucs2;
 next:
 		if (ucs2N <= ucs2max) {
 			ucs2buf += ucs2N;
-			dstLen += ucs2N;
 			ucs2max -= ucs2N;
+			dstLen += ucs2N;
 			srcLen += utf8N;
 			srcCount += utf8C;
 		} else {
@@ -141,12 +145,6 @@ next:
 			dstOverLen += ucs2N;
 		}
 		dstStrC += ucs2N;
-		goto advance;
-skip:
-		if (dstOverLen == 0) {
-			srcCount += utf8C;
-			srcLen += utf8N;
-		}
 advance:
 		utf8addr += utf8N;
 		srcStrC += utf8C;
@@ -157,30 +155,26 @@ advance:
 		utf8max -= utf8N;
 		utf8size = utf8max;
 	}
-end:
-	if (ces != NULL) {
-		CesStrReport *report = ces->strReport;
 
-		if (report != NULL) {
-			report->srcCodeSize = sizeof(uint8_t);
-			report->dstCodeSize = sizeof(uint16_t);
-			report->lastCodeLen = utf8N;
-			report->lastCharCode = ucs2;
-			report->returnValue = ret;
-			report->strSrcLen = utf8addr - utf8str;
-			report->strDstLen = dstLen + dstOverLen;
-			report->strSrcCount = srcStrC;
-			report->strDstCount = dstStrC;
-			report->cnvSrcCount = srcCount;
-			report->cnvDstCount = dstLen;
-		}
+	if (ces != NULL && ces->strReport != NULL) {
+		ces->strReport->srcCodeSize = sizeof(uint8_t);
+		ces->strReport->dstCodeSize = sizeof(uint16_t);
+		ces->strReport->lastCodeLen = utf8N;
+		ces->strReport->lastCharCode = ucs2;
+		ces->strReport->returnValue = ret;
+		ces->strReport->strSrcLen = utf8addr - utf8str;
+		ces->strReport->strDstLen = dstLen + dstOverLen;
+		ces->strReport->strSrcCount = srcStrC;
+		ces->strReport->strDstCount = dstStrC;
+		ces->strReport->cnvSrcCount = srcCount;
+		ces->strReport->cnvDstCount = dstLen;
 	}
 	if (ucs2buf != NULL) {
 		if (dstOverLen != 0)
 			ret = SCE_CES_ERROR_DST_BUFFER_END;
 	} else {
-		srcLen = utf8addr - utf8str;
 		dstLen = dstLen + dstOverLen;
+		srcLen = utf8addr - utf8str;
 		if (ret == SCE_CES_OK)
 			ret = SCE_CES_ERROR_INVALID_DST_BUFFER;
 	}

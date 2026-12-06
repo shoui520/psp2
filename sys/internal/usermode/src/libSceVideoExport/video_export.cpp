@@ -90,9 +90,7 @@ static int videoExportOpenSession(VideoExportSession *session, VideoExportCancel
 	if (session->pClient != NULL)
 		return 0;
 	memblockId = 0;
-	if (session->pWorkMemory != NULL) {
-		pBase = session->pWorkMemory;
-	} else {
+	if (session->pWorkMemory == NULL) {
 		pBase = NULL;
 		memblockId = sceKernelAllocMemBlock("SceVideoExportHeap",
 						    VIDEO_EXPORT_HEAP_MEMBLOCK_TYPE,
@@ -100,6 +98,8 @@ static int videoExportOpenSession(VideoExportSession *session, VideoExportCancel
 		if (memblockId < 0)
 			return VIDEO_EXPORT_ERROR_NO_MEMORY;
 		sceKernelGetMemBlockBase(memblockId, &pBase);
+	} else {
+		pBase = session->pWorkMemory;
 	}
 	mspace = sceClibMspaceCreate(pBase, VIDEO_EXPORT_HEAP_SIZE);
 	if (mspace == NULL) {
@@ -142,8 +142,7 @@ static int videoExportOpenSession(VideoExportSession *session, VideoExportCancel
 						   videoExportGetParamCallback, &launchState);
 	error = VIDEO_EXPORT_ERROR_INTERNAL;
 	connectResult = VIDEO_EXPORT_ERROR_INTERNAL;
-	if (appLaunchCallback > 0) {
-		if (getParamCallback > 0) {
+	if (appLaunchCallback > 0 && getParamCallback > 0) {
 			retry = 0;
 			for (;;) {
 				if (cancelFunc != NULL && cancelFunc(userdata) != 0) {
@@ -170,9 +169,9 @@ static int videoExportOpenSession(VideoExportSession *session, VideoExportCancel
 					continue;
 				sceKernelCheckCallback();
 			}
-		}
-		sceKernelDeleteCallback(appLaunchCallback);
 	}
+	if (appLaunchCallback > 0)
+		sceKernelDeleteCallback(appLaunchCallback);
 	if (getParamCallback > 0)
 		sceKernelDeleteCallback(getParamCallback);
 	if (error != 0) {
@@ -307,39 +306,36 @@ extern "C" SceInt32 sceVideoExportFromFile(const VideoExportInputParam *pItems, 
 {
 	VideoExportSession session;
 	const VideoExportInputParam *pItem;
-	const char *pByte;
 	VideoExportOutputParam *pResult;
 	SceUInt32 i;
 	int j;
 	int ret;
 
+	ret = VIDEO_EXPORT_ERROR_PARAM;
 	if (pItems == NULL)
-		return VIDEO_EXPORT_ERROR_PARAM;
+		return ret;
 	if (count == 0 || (SceUInt32)count > VIDEO_EXPORT_MAX_ITEMS)
-		return VIDEO_EXPORT_ERROR_PARAM;
+		return ret;
 	if (mode <= 1) {
 		if (mode < 0)
-			return VIDEO_EXPORT_ERROR_PARAM;
+			return ret;
 	} else if (mode > 2) {
-		return VIDEO_EXPORT_ERROR_PARAM;
+		return ret;
 	}
 	pItem = pItems;
 	for (i = 0; i < (SceUInt32)count; i++) {
 		if (pItem->mode != 0 && pItem->mode != 1)
-			return VIDEO_EXPORT_ERROR_PARAM;
-		pByte = (const char *)pItem;
+			return ret;
 		for (j = 0; j < 60; j++) {
-			if (pByte[offsetof(VideoExportInputParam, reserved)] != 0)
-				return VIDEO_EXPORT_ERROR_PARAM;
-			pByte++;
+			if (pItem->reserved[j] != 0)
+				return ret;
 		}
 		pItem++;
 	}
 	if (pResults != NULL) {
 		pResult = pResults;
 		for (i = count; i != 0; i--) {
-			pResult->contentIdLow = -1;
-			pResult->contentIdHigh = -1;
+			pResult->contentId = (SceUInt64)-1;
 			sceClibMemset(pResult, 0, VIDEO_EXPORT_MAX_FS_PATH);
 			pResult++;
 		}
@@ -395,8 +391,7 @@ extern "C" SceInt32 SceVideoExportEmpr_8493BF31(const VideoExportEmprInput *pInp
 	}
 	sceClibMemset(pOutput, 0, sizeof(*pOutput));
 	session.pClient = NULL;
-	pOutput->contentIdLow = -1;
-	pOutput->contentIdHigh = -1;
+	pOutput->contentId = (SceUInt64)-1;
 	session.requestId = -1;
 	session.mspace = NULL;
 	session.memblockId = 0;
@@ -420,13 +415,8 @@ extern "C" SceInt32 SceVideoExportEmpr_8493BF31(const VideoExportEmprInput *pInp
 					pInput->userdata, pResult);
 	videoExportCloseSession(&session);
 	if (result == 0) {
-		/* the content id is copied as one 64-bit value: both halves are read first */
-		SceInt32 contentIdHigh;
-
 		sceClibStrncpy(pOutput->path, pResult->path, VIDEO_EXPORT_MAX_FS_PATH);
-		contentIdHigh = pResult->contentIdHigh;
-		pOutput->contentIdLow = pResult->contentIdLow;
-		pOutput->contentIdHigh = contentIdHigh;
+		pOutput->contentId = pResult->contentId;
 	}
 	return result;
 }

@@ -50,8 +50,7 @@ typedef struct VideoExportEmprInput {
 
 typedef struct VideoExportEmprOutput {
 	char path[VIDEO_EXPORT_MAX_FS_PATH];
-	SceInt32 contentIdLow;		/* the service's VideoExportOutputParam content id */
-	SceInt32 contentIdHigh;
+	SceUInt64 contentId;		/* the service's VideoExportOutputParam content id */
 	SceUInt8 reserved[64];
 } VideoExportEmprOutput;
 
