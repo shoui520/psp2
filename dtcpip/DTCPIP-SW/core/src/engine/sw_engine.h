@@ -314,6 +314,7 @@ public:
 	virtual int handleReceivedPacket(SwAkePacket *pkt);
 
 private:
+	void cleanupAkeObjects();
 	int runReceiveLoop();
 	int sendChallengeCommand();
 	int handleChallengeResponse(SwAkePacket *pkt);

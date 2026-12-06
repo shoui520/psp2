@@ -8,6 +8,7 @@
 #include <new>
 
 extern "C" int swTimerStopCopy(SwTimer *timer);
+extern "C" int swThreadClearActiveCopy(void *self);
 
 struct SwTimerAt8CView {
 	unsigned char gap[140];
@@ -241,6 +242,20 @@ int SwAkeCmdTimerThread::run()
 	}
 	m_result = err;
 	return err;
+}
+
+/* ---- SwActiveThreadBase ---- */
+
+SwActiveThreadBase::SwActiveThreadBase(uint32_t arg, int threadType)
+	: SwThread(threadType), m_active(1), m_value(1), m_arg(arg)
+{
+}
+
+SwActiveThreadBase::~SwActiveThreadBase()
+{
+	if (m_active)
+		swThreadClearActiveCopy(this);
+	join();
 }
 
 /* ---- SwAkeTcpChannel ---- */

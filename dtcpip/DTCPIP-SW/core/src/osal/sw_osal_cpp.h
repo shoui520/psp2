@@ -70,7 +70,7 @@ public:
 
 	bool isInline() const { return m_capacity <= 15; }
 	const char *data() const { return isInline() ? m_inline : m_heap; }
-	char *mutableData() { return isInline() ? m_inline : m_heap; }
+	__attribute__((always_inline)) char *mutableData() { return isInline() ? m_inline : m_heap; }
 	__attribute__((always_inline)) size_t length() const { return m_length; }
 	size_t capacity() const { return m_capacity; }
 	SwStringBuf *clone() const;

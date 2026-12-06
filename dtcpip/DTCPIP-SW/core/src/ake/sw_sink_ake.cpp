@@ -21,7 +21,15 @@ SwSinkAkeSession::SwSinkAkeSession(uint8_t isMoveSubOp, uint8_t isMoveFinalize,
 	memset(&m_moveMsg, 0, sizeof(m_moveMsg));
 }
 
-SwSinkAkeSession::~SwSinkAkeSession() {}
+SwSinkAkeSession::~SwSinkAkeSession()
+{
+	cleanupAkeObjects();
+}
+
+void SwSinkAkeSession::cleanupAkeObjects()
+{
+	cleanupObjects();
+}
 
 int SwSinkAkeSession::attachThread(SwSinkAuthThread *thread)
 {

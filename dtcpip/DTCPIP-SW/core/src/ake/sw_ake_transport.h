@@ -51,6 +51,21 @@ private:
 	SwTimer m_timer;
 };
 
+/* abstract worker base that tracks an activity flag before joining */
+class SwActiveThreadBase : public SwThread {
+public:
+	SwActiveThreadBase(uint32_t arg, int threadType);
+	virtual ~SwActiveThreadBase();
+
+	virtual int run() = 0;
+
+private:
+	uint8_t m_active;
+	uint8_t m_reserved[3];
+	uint32_t m_value;
+	uint32_t m_arg;
+};
+
 /* ---- SwAkeTcpChannel (buffered DTCP-IP AKE TCP frame reader/writer + TTL probe) ---- */
 class SwAkeTcpChannel {
 public:
