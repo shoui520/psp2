@@ -10,6 +10,9 @@
 #include <job/job.h>
 #include <common/string_util.h>
 #include <rtc/rtc.h>
+#include <rtc.h>
+#include <framework.h>
+#include <common/main_thread_call_list.h>
 #include <kernel/processmgr.h>
 #include <dbutil/dcn_client.h>
 #include <nptrophy_net.h>
@@ -24,7 +27,49 @@ namespace {
 static const char kFriendsDbRelPath[] = "/database/friends.db";
 static const char kPresenceMgrName[]  = "SceFriendPresenceMgr";
 static bool s_friendsDbMounted = false;
+static bool s_isAccountSignedIn = false;
 static char s_friendsDbMountPoint[16];
+static SceInt32 s_friendsDbConnId = 0;
+
+struct ClockJumpSlot {
+	ClockJumpCallback callback;
+	void *userdata;
+};
+static paf::thread::Mutex s_clockJumpMutex("SceFriendResumeNotificationLock", 0);
+static SceUInt64 s_lastProcessClock = 0;
+static SceUInt64 s_lastRtcTick = 0;
+static ClockJumpSlot s_clockJumpSlots[3];
+
+/* 0x8102b094 */
+static void OnClockJumpCheck(void *userdata)
+{
+	(void)userdata;
+	SceKernelSysClock sysClock;
+	sysClock.quad = 0;
+	SceRtcTick rtcTick;
+	rtcTick.tick = 0;
+	sceKernelGetProcessTime(&sysClock);
+	sceRtcGetCurrentTick(&rtcTick);
+
+	SceUInt64 rtcDelta = rtcTick.tick - s_lastRtcTick;
+	SceUInt64 procDelta = sysClock.quad - s_lastProcessClock;
+	SceUInt64 high = procDelta;
+	SceUInt64 low = rtcDelta;
+	if (procDelta < rtcDelta) {
+		high = rtcDelta;
+		low = procDelta;
+	}
+	if (static_cast<SceInt64>(high - low) > 500) {
+		s_clockJumpMutex.Lock();
+		for (int i = 0; i < 3; ++i) {
+			if (s_clockJumpSlots[i].callback != NULL)
+				s_clockJumpSlots[i].callback(0, s_clockJumpSlots[i].userdata);
+		}
+		s_clockJumpMutex.Unlock();
+	}
+	s_lastRtcTick = rtcTick.tick;
+	s_lastProcessClock = sysClock.quad;
+}
 
 class OnlineStatusJob : public paf::job::JobItem {
 public:
@@ -186,8 +231,180 @@ paf::wstring FormatSignedCount(SceInt64 count)
 	return paf::wstring(wbuf);
 }
 
-/* --- AppData mount/unmount helpers for friends.db (0x8102b196 / 0x8102b26e) --- */
+/* --- Environment, mount & clock helpers (0x8102acf4..0x8102b2f0) --- */
 
+/* 0x8102acf4 */
+SceInt32 OpenFriendsStorageDb(const char *dbPath)
+{
+	paf::string pathStr(dbPath != NULL ? dbPath : "");
+	if (GetStorage() != NULL) {
+		SceInt32 ret = GetStorage()->Open(pathStr.c_str());
+		if (ret >= 0)
+			s_friendsDbConnId = 1;
+		return ret;
+	}
+	return SCE_OK;
+}
+
+/* 0x8102ad66 */
+SceInt32 CloseFriendsStorageDb()
+{
+	if (GetStorage() != NULL)
+		GetStorage()->Close();
+	s_friendsDbConnId = 0;
+	return SCE_OK;
+}
+
+/* 0x8102ad70 */
+SceInt32 GetFriendsStorageDbConnId(SceInt32 *outConnId)
+{
+	if (s_friendsDbConnId == 0)
+		return -1;
+	*outConnId = s_friendsDbConnId;
+	return SCE_OK;
+}
+
+/* 0x8102ad8c */
+SceInt32 InitFriendsSystem()
+{
+	paf::common::MainThreadCallList::Register(OnClockJumpCheck, NULL);
+	if (GetPresenceMgr() != NULL)
+		GetPresenceMgr()->Initialize();
+	return SCE_OK;
+}
+
+/* 0x8102adc4 */
+SceInt32 TermFriendsSystem()
+{
+	paf::common::MainThreadCallList::Unregister(OnClockJumpCheck, NULL);
+	if (GetPresenceMgr() != NULL)
+		GetPresenceMgr()->Terminate();
+	return SCE_OK;
+}
+
+/* 0x8102ade6 */
+void ReplaceNewlinesWithSpaces(paf::wstring &text)
+{
+	size_t len = text.length();
+	for (size_t i = 0; i < len; ++i) {
+		if (text[i] == L'\n')
+			text[i] = L' ';
+	}
+}
+
+/* 0x8102ae0c */
+paf::wstring FormatRfc3339LocalTime(paf::Plugin *plugin, const char *rfc3339)
+{
+	(void)plugin;
+	wchar_t emptyBuf[64];
+	sce_paf_memset(emptyBuf, 0, sizeof(emptyBuf));
+	paf::rtc::Tick utcTick = 0;
+	paf::rtc::Tick localTick = 0;
+	paf::rtc::Tick currentTick = 0;
+	paf::rtc::DateTime dt;
+	if (paf::rtc::ParseRFC3339(&utcTick, rfc3339) != 0 ||
+	    paf::rtc::ConvertUtcToLocalTime(&utcTick, &localTick) != 0 ||
+	    paf::rtc::ConvertTickToDateTime(&localTick, &dt, NULL) != 0) {
+		return paf::wstring(emptyBuf);
+	}
+	paf::rtc::GetCurrentLocalTick(&currentTick);
+	(void)currentTick;
+	return FormatFriendTimestamp(dt.month, dt.day, dt.hour, dt.minute);
+}
+
+/* 0x8102aee6 */
+bool IsAccountSignedIn()
+{
+	return s_isAccountSignedIn;
+}
+
+/* 0x8102aef2 */
+SceInt32 RefreshAccountSignedIn()
+{
+	int signedInVal = 0;
+	SceInt32 ret = SceNpManager_B24FC028(&signedInVal);
+	if (ret != SCE_OK) {
+		s_isAccountSignedIn = false;
+		if (paf::Framework::Instance()->GetMode() != 5)
+			shellRegMgrLogError(ret, 1);
+	} else {
+		s_isAccountSignedIn = (signedInVal != 0);
+	}
+	return ret;
+}
+
+/* 0x8102af58 */
+SceInt32 IsNpOnline()
+{
+	return SceNpManager_A775A452();
+}
+
+/* 0x8102af60 */
+SceInt32 GetRegMgrKeyString(const char *category, const char *name, paf::string &outStr)
+{
+	char buf[128];
+	sce_paf_memset(buf, 0, sizeof(buf));
+	SceInt32 ret = sceRegMgrGetKeyStr(category, name, buf, sizeof(buf));
+	if (ret != SCE_OK) {
+		if (paf::Framework::Instance()->GetMode() != 5)
+			shellRegMgrLogError(ret, 1);
+	} else {
+		outStr.assign(buf, sce_paf_strlen(buf));
+	}
+	return ret;
+}
+
+/* 0x8102afd6 */
+SceInt32 RegisterClockJumpCallback(ClockJumpCallback callback, void *userdata)
+{
+	if (callback == NULL)
+		return kErrListInit;
+	s_clockJumpMutex.Lock();
+	int idx = 0;
+	for (; idx < 3; ++idx) {
+		if (s_clockJumpSlots[idx].callback == NULL) {
+			s_clockJumpSlots[idx].callback = callback;
+			s_clockJumpSlots[idx].userdata = userdata;
+			break;
+		}
+	}
+	if (idx == 3) {
+		s_clockJumpMutex.Unlock();
+		return kErrListParam;
+	}
+	s_clockJumpMutex.Unlock();
+	return SCE_OK;
+}
+
+/* 0x8102b04c */
+void UnregisterClockJumpCallback(ClockJumpCallback callback, void *userdata)
+{
+	if (callback == NULL)
+		return;
+	s_clockJumpMutex.Lock();
+	for (int i = 0; i < 3; ++i) {
+		if (s_clockJumpSlots[i].callback == callback &&
+		    s_clockJumpSlots[i].userdata == userdata) {
+			s_clockJumpSlots[i].callback = NULL;
+			s_clockJumpSlots[i].userdata = NULL;
+		}
+	}
+	s_clockJumpMutex.Unlock();
+}
+
+/* 0x8102b182 */
+SceInt32 InitFriendsDcnClient()
+{
+	return dbutil::DCNClient::Initialize(NULL);
+}
+
+/* 0x8102b18c */
+SceInt32 TermFriendsDcnClient()
+{
+	return dbutil::DCNClient::Finalize(false);
+}
+
+/* 0x8102b196 */
 SceInt32 MountFriendsDbPath(paf::string &outDbPath)
 {
 	SceInt32 ret = SCE_OK;
@@ -198,18 +415,32 @@ SceInt32 MountFriendsDbPath(paf::string &outDbPath)
 			return ret;
 		s_friendsDbMounted = true;
 	}
-	outDbPath.assign(s_friendsDbMountPoint);
-	outDbPath.append(kFriendsDbRelPath);
+	outDbPath.clear();
+	outDbPath = s_friendsDbMountPoint;
+	outDbPath += kFriendsDbRelPath;
 	return ret;
 }
 
-SceInt32 UnmountFriendsDbPath()
+/* 0x8102b26e */
+void UnmountFriendsDbPath()
 {
-	if (!s_friendsDbMounted)
+	if (s_friendsDbMounted) {
+		sceAppMgrUmount(s_friendsDbMountPoint);
+		sce_paf_memset(s_friendsDbMountPoint, 0, sizeof(s_friendsDbMountPoint));
+		s_friendsDbMounted = false;
+	}
+}
+
+/* 0x8102b2a4 */
+SceInt32 GetFriendsDbMountPoint(paf::string &outMountPoint)
+{
+	if (s_friendsDbMounted) {
+		outMountPoint.clear();
+		outMountPoint = s_friendsDbMountPoint;
 		return SCE_OK;
-	SceInt32 ret = sceAppMgrUmount(s_friendsDbMountPoint);
-	s_friendsDbMounted = false;
-	return ret;
+	}
+	outMountPoint.clear();
+	return kErrTrophyResume;
 }
 
 /* --- SceFriendPresenceMgr --- */

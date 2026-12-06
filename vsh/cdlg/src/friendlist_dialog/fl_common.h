@@ -29,6 +29,10 @@
 #include <thread/thread.h>
 #include <job/job.h>
 #include <graphics/surface/surface.h>
+#include <graphics/surface/surface_pool.h>
+#include <memory/heap_allocator.h>
+#include <cache/cache_image.h>
+#include <cache/cache_manager.h>
 #include <widget/core/widget.h>
 #include <widget/w_scene.h>
 #include <widget/w_text.h>
@@ -62,7 +66,11 @@ int SceNpFriendPrivacyLevel_0DBE63D7(int ctxId);
 int SceNpFriendPrivacyLevel_75AD3F62(int ctxId);
 int SceNpFriendPrivacyLevel_0FCF5624(int ctxId, int *levelOut);
 int SceNpFriendPrivacyLevel_4FCC8C4F(void);
+int SceNpManager_B24FC028(int *value);
+int SceNpManager_A775A452(void);
 }
+
+void shellRegMgrLogError(int errorCode, int showErrorDialog);
 
 namespace fl_dlg {
 
@@ -175,25 +183,73 @@ struct HistoryLogRecord {
 	}
 };
 
-/* --- Image cache manager (fl_image_cache.cpp) --- */
+/* --- contacts_list_plugin interface (0x81000a96 / 0x8100244e..0x8100262e) --- */
+struct ContactsListParam {
+	ContactsListParam()
+		: reserved(0), type(0), mode(0)
+	{
+		sce_paf_memset(&npId, 0, sizeof(npId));
+		listType = 0;
+		selected = NULL;
+		reservedA = 0;
+		reservedB = 0;
+		bgPlane = NULL;
+		reservedC = 0;
+	}
+
+	SceInt64 reserved;
+	paf::string title;
+	SceInt32 type;
+	SceInt32 mode;
+	SceNpId npId;
+	SceInt32 listType;
+	void (*selected)(SceInt32 result, SceInt32 status, const SceNpId *npId);
+	SceInt32 reservedA;
+	SceInt32 reservedB;
+	paf::ui::Widget *bgPlane;
+	SceInt32 reservedC;
+};
+typedef char ContactsListParamSize[sizeof(ContactsListParam) == 88 ? 1 : -1];
+
+struct ContactsListInterface {
+	void (*open)(ContactsListParam *param);
+};
+
+/* --- Image cache manager (fl_image_cache.cpp, 0x81000dd0..0x8100244e) --- */
 class FriendsImageCacheManager {
 public:
-	FriendsImageCacheManager();
+	FriendsImageCacheManager(paf::memory::HeapAllocator *instantHeap,
+				 paf::memory::HeapAllocator *longlifeHeap,
+				 paf::memory::HeapAllocator *instanceHeap,
+				 paf::graph::SurfacePool *pool);
 	~FriendsImageCacheManager();
 
-	SceInt32 Initialize(paf::graph::SurfacePool *pool, const char *cacheRootDir);
-	void Terminate();
-	SceInt32 BuildCacheFilePath(const char *url, paf::string &outPath);
-	SceInt32 RequestImage(const char *url, paf::intrusive_ptr<paf::graph::Surface> *outSurf);
-	void ClearMemoryCache();
+	static SceInt32 Initialize(paf::memory::HeapAllocator *instantHeap,
+				   paf::memory::HeapAllocator *longlifeHeap,
+				   paf::memory::HeapAllocator *instanceHeap,
+				   paf::graph::SurfacePool *pool);
+	static SceInt32 Terminate();
+	static inline __attribute__((always_inline)) FriendsImageCacheManager *GetInstance()
+	{
+		return s_instance;
+	}
+	static paf::cache::CacheManager *GetCacheManager();
+	static void OnJobFinish(int32_t result, const paf::string &path, void *userdata);
 
-private:
-	paf::thread::Mutex m_lock;
-	paf::graph::SurfacePool *m_pool;
-	paf::string m_cacheDir;
-	paf::map<paf::string, paf::intrusive_ptr<paf::graph::Surface> > m_cache;
-	bool m_inited;
+	SceInt32 CreateCache(const paf::string &path,
+			     paf::intrusive_ptr<paf::cache::CacheImageInterface> &ptr,
+			     const paf::cache::CacheImage::Option *option);
+	SceInt32 CancelCache(const paf::string &path);
+
+	static FriendsImageCacheManager *s_instance;
+
+	paf::cache::CacheManager *m_cacheManager;
+	paf::memory::HeapAllocator *m_instantHeap;
+	paf::memory::HeapAllocator *m_longlifeHeap;
+	paf::memory::HeapAllocator *m_instanceHeap;
+	paf::graph::SurfacePool *m_surfacePool;
 };
+typedef char FriendsImageCacheManagerSize[sizeof(FriendsImageCacheManager) == 20 ? 1 : -1];
 
 /* --- FoF profile & contacts_profile_plugin bridge (fl_profile_mgr.cpp) --- */
 class ProfilePluginLauncher {
@@ -240,9 +296,33 @@ private:
 	ProfilePluginLauncher m_launcher;
 };
 
-/* --- Presence & Trophy managers (fl_presence_trophy.cpp) --- */
+/* --- Environment, mount & clock helpers (fl_presence_trophy.cpp, 0x8102acf4..0x8102b2f0) --- */
+typedef void (*ClockJumpCallback)(SceInt32 event, void *userdata);
+
+SceInt32 OpenFriendsStorageDb(const char *dbPath);
+SceInt32 CloseFriendsStorageDb();
+SceInt32 GetFriendsStorageDbConnId(SceInt32 *outConnId);
+SceInt32 InitFriendsSystem();
+SceInt32 TermFriendsSystem();
+void ReplaceNewlinesWithSpaces(paf::wstring &text);
+paf::wstring FormatRfc3339LocalTime(paf::Plugin *plugin, const char *rfc3339);
+bool IsAccountSignedIn();
+SceInt32 RefreshAccountSignedIn();
+SceInt32 IsNpOnline();
+SceInt32 GetRegMgrKeyString(const char *category, const char *name, paf::string &outStr);
+SceInt32 RegisterClockJumpCallback(ClockJumpCallback callback, void *userdata);
+void UnregisterClockJumpCallback(ClockJumpCallback callback, void *userdata);
+SceInt32 InitFriendsDcnClient();
+SceInt32 TermFriendsDcnClient();
 SceInt32 MountFriendsDbPath(paf::string &outDbPath);
-SceInt32 UnmountFriendsDbPath();
+void UnmountFriendsDbPath();
+SceInt32 GetFriendsDbMountPoint(paf::string &outMountPoint);
+
+/* contacts_list_plugin lifecycle callbacks (fl_profile_mgr.cpp, 0x8100244e..0x8100262e) */
+void ContactsListPluginInit(paf::Plugin *plugin);
+void ContactsListPluginStart(paf::Plugin *plugin);
+void ContactsListPluginStop(paf::Plugin *plugin);
+void ContactsListPluginExit(paf::Plugin *plugin);
 
 class SceFriendPresenceMgr {
 public:
@@ -591,13 +671,29 @@ private:
 	bool m_inited;
 };
 
-/* Global subsystem accessors owned by SceFriendListDialogCtrl */
-FriendsImageCacheManager *GetImageCache();
-SceFriendFoFProfileManager *GetProfileMgr();
-SceFriendPresenceMgr *GetPresenceMgr();
-SceFriendTrophyManager *GetTrophyMgr();
-SceFriendStorage *GetStorage();
+/* Global subsystem accessors */
+extern SceFriendFoFProfileManager *g_profileMgr;
+extern SceFriendPresenceMgr *g_presenceMgr;
+extern SceFriendTrophyManager *g_trophyMgr;
+extern SceFriendStorage *g_storage;
 extern FriendListViewController *g_viewCtrl;
+
+static inline __attribute__((always_inline)) SceFriendFoFProfileManager *GetProfileMgr()
+{
+	return g_profileMgr;
+}
+static inline __attribute__((always_inline)) SceFriendPresenceMgr *GetPresenceMgr()
+{
+	return g_presenceMgr;
+}
+static inline __attribute__((always_inline)) SceFriendTrophyManager *GetTrophyMgr()
+{
+	return g_trophyMgr;
+}
+static inline __attribute__((always_inline)) SceFriendStorage *GetStorage()
+{
+	return g_storage;
+}
 
 } /* namespace fl_dlg */
 

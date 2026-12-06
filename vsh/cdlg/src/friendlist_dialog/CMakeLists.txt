@@ -28,7 +28,8 @@ psp2_module(vs0_sys_external_libcdlg_friendlist KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_io.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_http.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_net_client.cpp
-	${PSP2_SRC}/vsh/app/shell/src/np/profile/np_utility_profile.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community.c
+	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community_profile.c
 	${PSP2_SRC}/vsh/app/shell/shell_regmgr_error.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp

@@ -389,9 +389,13 @@ protected:
 		SetChildTextByHash(w, 0x15182698u, levelBuf);
 		SetChildTextByHash(w, 0x15532446u, "");
 
-		if (GetImageCache() != NULL && avatarUrl != NULL && avatarUrl[0] != '\0') {
-			paf::intrusive_ptr<paf::graph::Surface> surf;
-			GetImageCache()->RequestImage(avatarUrl, &surf);
+		if (FriendsImageCacheManager::GetInstance() != NULL &&
+		    avatarUrl != NULL && avatarUrl[0] != '\0') {
+			paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
+			paf::cache::CacheImage::Option opt;
+			paf::string urlStr(avatarUrl);
+			FriendsImageCacheManager::GetInstance()->CreateCache(
+				urlStr, img, &opt);
 		}
 	}
 

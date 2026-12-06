@@ -20,24 +20,6 @@ struct CommonDialogFriendListParam {
 	SceCommonDialogColor bgColor;
 	char apiName[64];
 };
-
-class SceFriendListDialogCtrl {
-public:
-	explicit SceFriendListDialogCtrl(paf::Plugin *plugin);
-	~SceFriendListDialogCtrl();
-
-	SceInt32 Start(const CommonDialogFriendListParam *work);
-	void Stop();
-	void Cancel();
-
-	bool IsActive() const;
-
-private:
-	paf::Plugin *m_plugin;
-	paf::ui::Scene *m_scene;
-	SceNpFriendListDialogParam m_param;
-	SceInt32 m_sessionHandle;
-	bool m_active;
-};
+typedef char CommonDialogFriendListParamSize[sizeof(CommonDialogFriendListParam) == 256 ? 1 : -1];
 
 #endif /* FRIENDLIST_DIALOG_PLUGIN_H */

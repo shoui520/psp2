@@ -46,7 +46,6 @@ public:
 		if (GetPresenceMgr() != NULL) {
 			GetPresenceMgr()->EnqueueOnlineStatus(m_npId, m_status);
 			GetPresenceMgr()->EnqueueGamePresenceDetail(m_npId, "", kContactsTitleId, "");
-			GetPresenceMgr()->EnqueuePartyPresence(m_npId, "", 0, 0);
 		}
 		return 0;
 	}
@@ -171,10 +170,12 @@ public:
 
 	virtual int32_t Run()
 	{
-		if (GetImageCache() == NULL || m_url.empty())
+		if (FriendsImageCacheManager::GetInstance() == NULL || m_url.empty())
 			return 0;
-		paf::intrusive_ptr<paf::graph::Surface> surf;
-		GetImageCache()->RequestImage(m_url.c_str(), &surf);
+		paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
+		paf::cache::CacheImage::Option opt;
+		FriendsImageCacheManager::GetInstance()->CreateCache(
+			m_url, img, &opt);
 		return 0;
 	}
 
@@ -197,14 +198,20 @@ public:
 
 	virtual int32_t Run()
 	{
-		if (GetImageCache() == NULL || m_url.empty())
+		if (FriendsImageCacheManager::GetInstance() == NULL || m_url.empty())
 			return 0;
-		paf::string path;
-		if (GetImageCache()->BuildCacheFilePath(m_url.c_str(), path) == SCE_OK) {
-			paf::intrusive_ptr<paf::graph::Surface> surf;
-			GetImageCache()->RequestImage(m_url.c_str(), &surf);
-		}
+		paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
+		paf::cache::CacheImage::Option opt;
+		FriendsImageCacheManager::GetInstance()->CreateCache(
+			m_url, img, &opt);
 		return 0;
+	}
+
+	virtual void Cancel()
+	{
+		paf::job::JobItem::Cancel();
+		if (FriendsImageCacheManager::GetInstance() != NULL && !m_url.empty())
+			FriendsImageCacheManager::GetInstance()->CancelCache(m_url);
 	}
 
 	virtual void Finish(int32_t result)

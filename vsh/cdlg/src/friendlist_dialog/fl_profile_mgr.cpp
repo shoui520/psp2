@@ -9,19 +9,8 @@
 #include <np/np_lookup.h>
 #include <np/np_utility/np_utility_internal.h>
 #include <np/impsutility/np_imps_utility.h>
+#include "../../../app/common/src/np/np_community/np_community.h"
 #include "fl_common.h"
-
-int npUtilityProfileInit(SceUInt32 allocMode, void *(*allocFunc)(SceSize),
-			 void (*freeFunc)(void *), SceSize memblockSize, void *memblock);
-int npUtilityProfileCreateTitleCtx(const SceNpCommunicationId *commId, const SceNpId *selfNpId);
-int npUtilityProfileDestroyTitleCtx(int titleCtxId);
-int npUtilityProfileCreateRequest(int titleCtxId);
-int npUtilityProfileDestroyRequest(int reqId);
-int npUtilityProfileGetUserProfile(int reqId, SceUInt32 avatarSizeType, SceUInt32 panelSizeType,
-				   const SceNpId *targetNpId, NpLookupProfile *outProfile,
-				   void *avatarBuffer, SceSize avatarBufferMax,
-				   SceSize *outAvatarSize, void *panelBuffer,
-				   SceSize panelBufferMax, SceSize *outPanelSize, void *option);
 
 namespace fl_dlg {
 
@@ -52,18 +41,19 @@ public:
 		SceNpCommunicationId commId;
 		sce_paf_memset(&commId, 0, sizeof(commId));
 		sce_paf_strncpy(commId.data, "NPXS10018", sizeof(commId.data) - 1);
-		int titleCtx = npUtilityProfileCreateTitleCtx(&commId, &m_npId);
+		int titleCtx = npCommunityCreateTitleCtx(&commId, &m_npId);
 		if (titleCtx >= 0) {
-			int reqId = npUtilityProfileCreateRequest(titleCtx);
+			int reqId = npCommunityCreateRequest(titleCtx);
 			if (reqId >= 0) {
 				NpLookupProfile profile;
+				SceInt32 result = 0;
 				sce_paf_memset(&profile, 0, sizeof(profile));
-				npUtilityProfileGetUserProfile(reqId, 0, 0, &m_npId,
-							       &profile,
-							       NULL, 0, NULL, NULL, 0, NULL, NULL);
-				npUtilityProfileDestroyRequest(reqId);
+				npCommunityGetUserProfiles(reqId, 0, 0, &m_npId, 1,
+							   &profile, &result);
+				npCommunityAbortRequest(reqId);
+				npCommunityDeleteRequest(reqId);
 			}
-			npUtilityProfileDestroyTitleCtx(titleCtx);
+			npCommunityDeleteTitleCtx(titleCtx);
 		}
 
 		FriendRecord rec;
@@ -199,7 +189,7 @@ SceInt32 SceFriendFoFProfileManager::Initialize(const char *titleId)
 		return kErrListInit;
 	}
 
-	npUtilityProfileInit(0, NULL, NULL, 0, NULL);
+	npCommunityInit(NP_COMMUNITY_INIT_DEFAULT, NULL, NULL, 0, NULL);
 	SceNpImpsUtilityInitParam impsParam;
 	sce_paf_memset(&impsParam, 0, sizeof(impsParam));
 	sceNpImpsUtilityInit(&impsParam);
@@ -290,6 +280,96 @@ SceInt32 SceFriendFoFProfileManager::GetActiveListTarget(
 	default:
 		return kErrListParam;
 	}
+}
+
+static paf::Plugin *s_contactsPlugin = NULL;
+static void (*s_selectedCb)(SceInt32, SceInt32, const SceNpId *) = NULL;
+
+static void ContactsListOpenBridge(ContactsListParam *param)
+{
+	if (param == NULL)
+		return;
+	s_selectedCb = param->selected;
+	if (g_viewCtrl != NULL) {
+		paf::Plugin *selfPlugin = paf::Plugin::Find("friendlist_dialog_plugin");
+		SceNpFriendListDialogParam dlgParam;
+		sce_paf_memset(&dlgParam, 0, sizeof(dlgParam));
+		dlgParam.mode = (param->listType == 4)
+			? SCE_NP_FRIENDLIST_DIALOG_MODE_PLAYERHISTORY
+			: 1;
+		g_viewCtrl->Initialize(selfPlugin, s_contactsPlugin, &dlgParam);
+		g_viewCtrl->RefreshActiveTab(param->listType == 4 ? 3 : 0);
+		g_viewCtrl->RequestCheckNewSubscribed();
+	}
+}
+
+static ContactsListInterface s_contactsListInterface = {
+	ContactsListOpenBridge
+};
+
+void ContactsListPluginInit(paf::Plugin *plugin)
+{
+	s_contactsPlugin = plugin;
+	if (plugin != NULL)
+		plugin->SetInterface(1, &s_contactsListInterface);
+	g_storage = new SceFriendStorage();
+	g_profileMgr = new SceFriendFoFProfileManager();
+	g_presenceMgr = new SceFriendPresenceMgr();
+	g_trophyMgr = new SceFriendTrophyManager();
+	if (g_profileMgr != NULL)
+		g_profileMgr->Initialize("NPXS10018");
+	if (g_trophyMgr != NULL)
+		g_trophyMgr->Initialize();
+	g_viewCtrl = new FriendListViewController();
+}
+
+void ContactsListPluginStart(paf::Plugin *plugin)
+{
+	(void)plugin;
+	if (GetTrophyMgr() != NULL)
+		GetTrophyMgr()->RequestMeTrophyInfo();
+}
+
+void ContactsListPluginStop(paf::Plugin *plugin)
+{
+	(void)plugin;
+	if (g_viewCtrl != NULL)
+		g_viewCtrl->Terminate();
+}
+
+void ContactsListPluginExit(paf::Plugin *plugin)
+{
+	(void)plugin;
+	if (g_viewCtrl != NULL) {
+		delete g_viewCtrl;
+		g_viewCtrl = NULL;
+	}
+	SceFriendTrophyManager *trophyMgr = g_trophyMgr;
+	SceFriendPresenceMgr *presenceMgr = g_presenceMgr;
+	SceFriendFoFProfileManager *profileMgr = g_profileMgr;
+	SceFriendStorage *storage = g_storage;
+	g_trophyMgr = NULL;
+	g_presenceMgr = NULL;
+	g_profileMgr = NULL;
+	g_storage = NULL;
+	if (trophyMgr != NULL) {
+		trophyMgr->Terminate();
+		delete trophyMgr;
+	}
+	if (presenceMgr != NULL) {
+		presenceMgr->Terminate();
+		delete presenceMgr;
+	}
+	if (profileMgr != NULL) {
+		profileMgr->Terminate();
+		delete profileMgr;
+	}
+	if (storage != NULL) {
+		storage->Close();
+		delete storage;
+	}
+	s_contactsPlugin = NULL;
+	s_selectedCb = NULL;
 }
 
 } /* namespace fl_dlg */

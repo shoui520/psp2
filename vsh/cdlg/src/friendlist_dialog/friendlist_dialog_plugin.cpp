@@ -1,22 +1,31 @@
 /*
  * SceFriendListDialogPlugin (vs0:sys/external/libcdlg_friendlist.suprx):
- * plugin entry points, CommonDialogMain work-memory bridge, surface pool setup,
- * contacts_list_plugin loader, and SceFriendListDialogCtrl.
+ * plugin entry points, CommonDialogMain work-memory bridge, internal sysmodule
+ * setup, private surface pool, error dialog wrapper, and contacts_list_plugin
+ * async loader (0x81000000..0x81000dd0).
  */
 #include <stddef.h>
 #include <string.h>
 #include <scetypes.h>
 #include <sceerror.h>
 #include <libkernel/libkernel.h>
-#include <kernel/sysmem.h>
+#include <sysmodule/sysmodule.h>
+#include <libhttp.h>
+#include <libssl.h>
 #include <common_dialog.h>
 #include <std/string.h>
+#include <math/ngp/v4.h>
 #include <framework.h>
 #include <plugin.h>
 #include <module/module.h>
 #include <file/localfile.h>
+#include <versatileparam/idparam.h>
 #include <common/main_thread_call_list.h>
+#include <graphics/graphmem/graphmem.h>
 #include <graphics/surface/surface_pool.h>
+#include <common_gui_dialog/common_gui_dialog.h>
+#include "../../../../sys/internal/usermode/src/bXCe/bxce_internal.h"
+#include "../../../app/common/src/np/np_community/np_community.h"
 #include "fl_common.h"
 
 extern "C" {
@@ -33,48 +42,69 @@ extern "C" void (*__stop__Zpreinit_array[])(void);
 extern "C" void (*__start__Zinit_array[])(void);
 extern "C" void (*__stop__Zinit_array[])(void);
 
+const char paf::s_empty_name[] = "";
+
 namespace fl_dlg {
 
-static FriendsImageCacheManager *g_imageCache = NULL;
-static SceFriendFoFProfileManager *g_profileMgr = NULL;
-static SceFriendPresenceMgr *g_presenceMgr = NULL;
-static SceFriendTrophyManager *g_trophyMgr = NULL;
-static SceFriendStorage *g_storage = NULL;
+SceFriendFoFProfileManager *g_profileMgr = NULL;
+SceFriendPresenceMgr *g_presenceMgr = NULL;
+SceFriendTrophyManager *g_trophyMgr = NULL;
+SceFriendStorage *g_storage = NULL;
 FriendListViewController *g_viewCtrl = NULL;
-
-FriendsImageCacheManager *GetImageCache() { return g_imageCache; }
-SceFriendFoFProfileManager *GetProfileMgr() { return g_profileMgr; }
-SceFriendPresenceMgr *GetPresenceMgr() { return g_presenceMgr; }
-SceFriendTrophyManager *GetTrophyMgr() { return g_trophyMgr; }
-SceFriendStorage *GetStorage() { return g_storage; }
 
 } /* namespace fl_dlg */
 
-static SceFriendListDialogCtrl *s_dialogCtrl = NULL;
-static SceUInt32 s_cachedSdkVersion = 0;
-static SceUID s_surfacePoolMemId = -1;
-static void *s_surfacePoolMemBase = NULL;
-static paf::graph::SurfacePool *s_surfacePool = NULL;
-static paf::Plugin *s_contactsListPlugin = NULL;
-static bool s_contactsListLoaded = false;
+namespace {
 
-static const SceSize kPrivateSurfacePoolSize = 0x200000u;
+static const SceSize kPrivateSurfacePoolSize   = 0x80000u;
+static const SceSize kLeastHttpFreePoolSize    = 0x18000u;
+static const SceSize kLeastSslFreePoolSize     = 0x20000u;
+static const SceUInt32 kBgPageHash             = 0x9573096Eu;
+static const SceUInt32 kBgPlaneHash            = 0x80F87C88u;
+static const SceInt32 kFriendListDrawPriority  = 80;
+static const SceInt32 kContactsListPriority    = 70;
+
 static const char kContactsListPluginName[] = "contacts_list_plugin";
-static const char kContactsListRcoPath[] = "vs0:data/external/cdlg/contacts_list_plugin.rco";
-static const char kFriendListPluginName[] = "friendlist_dialog_plugin";
+static const char kContactsListRcoPath[]    = "vs0:data/external/cdlg/contacts_list_plugin.rco";
+static const char kFriendListPluginName[]   = "friendlist_dialog_plugin";
 
-static void friendListPluginSetParam(Plugin::InitParam2 *param);
-static void friendListPluginInit(Plugin *plugin);
-static void friendListPluginStart(Plugin *plugin);
-static void friendListPluginStop(Plugin *plugin);
-static void friendListPluginExit(Plugin *plugin);
+/* 0x81066980: bXCe allocator forwarding to PAF heap in framework mode 5 */
+class PafBxceAllocator : public bXCe::MemAllocator {
+public:
+	PafBxceAllocator() {}
+	virtual ~PafBxceAllocator() {}
 
-static Plugin::ModuleInterface s_moduleInterface = {
-	friendListPluginSetParam,
-	friendListPluginInit,
-	friendListPluginStart,
-	friendListPluginStop,
-	friendListPluginExit
+	virtual void *allocate(size_t size, void *userData)
+	{
+		(void)userData;
+		return sce_paf_malloc(size);
+	}
+
+	virtual void deallocate(void *ptr, void *userData)
+	{
+		(void)userData;
+		sce_paf_free(ptr);
+	}
+};
+
+/* 0x810669ac: CommonGuiDialogHandler forwarding to a function pointer */
+class FriendListErrorDialogHandler : public CommonGuiDialogHandler {
+public:
+	FriendListErrorDialogHandler(CommonGuiDialogFunction func, void *arg)
+		: m_func(func), m_arg(arg)
+	{
+	}
+
+	virtual ~FriendListErrorDialogHandler() {}
+
+	virtual void operator()(SceInt32 value, SceInt32 button)
+	{
+		m_func(value, button, m_arg);
+	}
+
+private:
+	CommonGuiDialogFunction m_func;
+	void *m_arg;
 };
 
 class FriendListApiScope {
@@ -115,277 +145,121 @@ private:
 	const char *m_apiName;
 };
 
-static void LoadContactsListPluginFinishCallback(Plugin *loadedPlugin)
+static void *s_surfacePoolMem = NULL;                /* 0x81068000 */
+static graph::SurfacePool *s_surfacePool = NULL;     /* 0x81068004 */
+static SceUInt32 s_cachedSdkVersion = 0;             /* 0x81068008 */
+static Plugin::ModuleInterface s_moduleInterface;    /* 0x810690f0 */
+static bool s_contactsListLoading = false;           /* 0x81069104 */
+static SceInt32 s_errorDialogId = 0;                 /* 0x81069110 */
+
+/* 0x8104ae54 */
+__attribute__((noinline)) static int loadSysmoduleInternalWithArg(SceUInt32 id, SceSize args,
+								  void *argp, SceUInt32 flags,
+								  int *status)
 {
-	SceInt32 err = SCE_OK;
-	FriendListApiScope scope("LoadContactsListPluginFinishCallback", err);
-	CommonDialogFriendListParam *work = scope.work();
-
-	if (loadedPlugin == NULL) {
-		if (err == SCE_OK && work != NULL)
-			work->result.result = SCE_COMMON_DIALOG_RESULT_ABORTED;
-		SceCommonDialogMain_05EFC635(COMMON_DIALOG_TYPE_FRIENDLIST);
-		return;
-	}
-
-	s_contactsListPlugin = loadedPlugin;
-	s_contactsListLoaded = true;
-
-	if (fl_dlg::GetProfileMgr() != NULL) {
-		fl_dlg::GetProfileMgr()->SetMode("exec_mode", true);
-		paf::string tblName;
-		paf::string listName;
-		fl_dlg::GetProfileMgr()->GetActiveListTarget(0, tblName, listName);
-	}
-	if (fl_dlg::GetTrophyMgr() != NULL)
-		fl_dlg::GetTrophyMgr()->NotifyResume();
-
-	if (err == SCE_OK && work != NULL && fl_dlg::g_viewCtrl != NULL) {
-		Plugin *selfPlugin = Plugin::Find(kFriendListPluginName);
-		fl_dlg::g_viewCtrl->Initialize(
-			selfPlugin, s_contactsListPlugin, &work->param);
-		SceInt32 initialTab = (work->param.mode == SCE_NP_FRIENDLIST_DIALOG_MODE_PLAYERHISTORY)
-					      ? 3
-					      : 0;
-		fl_dlg::g_viewCtrl->RefreshActiveTab(initialTab);
-		fl_dlg::g_viewCtrl->RequestCheckNewSubscribed();
-	}
+	SysmoduleUserOpt opt;
+	opt.flags = flags;
+	opt.status = status;
+	return sceSysmoduleLoadModuleInternalWithArg(id, args, argp, &opt);
 }
 
-static void OnConcatsListSelected(const SceNpId *selectedIds, SceUInt32 count, SceInt32 resultCode)
+/* 0x8104ae68 */
+__attribute__((noinline)) static int unloadSysmoduleInternalWithArg(SceUInt32 id, SceSize args,
+								    void *argp, SceUInt32 flags,
+								    int *status)
 {
-	SceInt32 err = SCE_OK;
-	FriendListApiScope scope("OnConcatsListSelected", err);
-	CommonDialogFriendListParam *work = scope.work();
-	if (err != SCE_OK || work == NULL)
-		return;
+	SysmoduleUserOpt opt;
+	opt.flags = flags;
+	opt.status = status;
+	return sceSysmoduleUnloadModuleInternalWithArg(id, args, argp, &opt);
+}
 
-	if (selectedIds != NULL && count > 0) {
-		work->result.npId = selectedIds[0];
-		if (fl_dlg::g_viewCtrl != NULL)
-			fl_dlg::g_viewCtrl->OnItemSelected(selectedIds[0]);
-		if (fl_dlg::GetProfileMgr() != NULL) {
-			fl_dlg::GetProfileMgr()->EnqueueProfileFetch(selectedIds[0]);
-			fl_dlg::ProfilePluginLauncher &launcher =
-				fl_dlg::GetProfileMgr()->GetLauncher();
-			if (resultCode == 1)
-				launcher.ShowLocal(&selectedIds[0]);
-			else if (resultCode == 2)
-				launcher.RequestFriend(&selectedIds[0]);
-			else if (resultCode == 3)
-				launcher.AcceptFriend(&selectedIds[0]);
-			else if (resultCode == 4)
-				launcher.ShowMe(&selectedIds[0]);
-			else if (resultCode == 5)
-				launcher.OpenMessage(&selectedIds[0]);
-			else if (resultCode == 6)
-				launcher.RemoveFriend(&selectedIds[0]);
-		}
-		if (fl_dlg::GetTrophyMgr() != NULL)
-			fl_dlg::GetTrophyMgr()->RequestFriendTrophyInfo(selectedIds[0]);
-	}
-	work->result.result = (resultCode == SCE_OK)
-				      ? SCE_COMMON_DIALOG_RESULT_OK
-				      : SCE_COMMON_DIALOG_RESULT_USER_CANCELED;
+/* 0x81000dc6 */
+__attribute__((noinline)) static void CloseErrorDialog(SceInt32 dialogId)
+{
+	SceCommonGuiDialog_BC311DC0(dialogId);
+}
+
+/* 0x81000c98 */
+__attribute__((noinline)) static SceInt32 OpenErrorDialog(Plugin *plugin, SceInt32 error,
+							  CommonGuiDialogFunction func)
+{
+	CommonGuiMessageDialogParam param;
+	param.type = error;
+	param.option.flags = 5;
+	return SceCommonGuiDialog_A6422883(plugin, &param,
+					   new FriendListErrorDialogHandler(func, NULL), NULL);
+}
+
+/* 0x81000c8e */
+static void OnContactsListUnloaded(const char *name)
+{
+	(void)name;
 	SceCommonDialogMain_05EFC635(COMMON_DIALOG_TYPE_FRIENDLIST);
 }
 
-static SceInt32 CreatePrivateSurfacePool()
+/* 0x810000c0 */
+__attribute__((noinline)) static SceInt32 LoadInternalModules(void)
 {
-	if (s_surfacePool != NULL)
-		return SCE_OK;
+	if (Framework::Instance()->GetMode() == 5) {
+		SceInt32 ret = loadSysmoduleInternalWithArg(
+			SCE_SYSMODULE_INTERNAL_BXCE, 0, NULL, 16, NULL);
+		if (ret < 0)
+			return ret;
+		ret = loadSysmoduleInternalWithArg(
+			SCE_SYSMODULE_INTERNAL_SQLITE_VSH, 0, NULL, 16, NULL);
+		if (ret < 0)
+			return ret;
+		ret = loadSysmoduleInternalWithArg(
+			SCE_SYSMODULE_INTERNAL_DBUTIL, 0, NULL, 16, NULL);
+		if (ret < 0)
+			return ret;
+		ret = loadSysmoduleInternalWithArg(
+			SCE_SYSMODULE_INTERNAL_DB_RECOVERY_UTILITY, 0, NULL, 16, NULL);
+		if (ret < 0)
+			return ret;
 
-	s_surfacePoolMemId = sceKernelAllocMemBlock(
-		"SceNpFriendListPrivateSurfacePoolMem",
-		SCE_KERNEL_MEMBLOCK_TYPE_USER_RW,
-		kPrivateSurfacePoolSize, NULL);
-	if (s_surfacePoolMemId < 0)
-		return fl_dlg::kErrPluginLoad;
-
-	if (sceKernelGetMemBlockBase(s_surfacePoolMemId, &s_surfacePoolMemBase) < 0 ||
-	    s_surfacePoolMemBase == NULL) {
-		sceKernelFreeMemBlock(s_surfacePoolMemId);
-		s_surfacePoolMemId = -1;
-		return fl_dlg::kErrDialogState;
+		static PafBxceAllocator s_bxceAllocator;
+		ret = ScebXCe_EB4E6C8D(&s_bxceAllocator, NULL);
+		if (ret < 0)
+			return ret;
+		ret = ScebXCe_EF4AF9F9(0, NULL);
+		if (ret < 0)
+			return ret;
+		return npCommunityInitWithAllocator(sce_paf_malloc, sce_paf_free);
 	}
-
-	s_surfacePool = new graph::SurfacePool(
-		s_surfacePoolMemBase, kPrivateSurfacePoolSize,
-		"SceNpFriendListSurfacePool", NULL);
-	if (s_surfacePool == NULL)
-		return fl_dlg::kErrPluginLoad;
-
-	return SCE_OK;
+	return sceSysmoduleLoadModuleInternal(SCE_SYSMODULE_INTERNAL_DB_RECOVERY_UTILITY);
 }
 
-static void DestroyPrivateSurfacePool()
+/* 0x810001c8 */
+__attribute__((noinline)) static SceInt32 UnloadInternalModules(void)
 {
-	if (s_surfacePool != NULL) {
-		delete s_surfacePool;
-		s_surfacePool = NULL;
+	if (Framework::Instance()->GetMode() == 5) {
+		npCommunityTerm();
+		ScebXCe_2ECC8276();
+		unloadSysmoduleInternalWithArg(
+			SCE_SYSMODULE_INTERNAL_DB_RECOVERY_UTILITY, 0, NULL, 0, NULL);
+		unloadSysmoduleInternalWithArg(
+			SCE_SYSMODULE_INTERNAL_BXCE, 0, NULL, 0, NULL);
+		unloadSysmoduleInternalWithArg(
+			SCE_SYSMODULE_INTERNAL_SQLITE_VSH, 0, NULL, 0, NULL);
+		return unloadSysmoduleInternalWithArg(
+			SCE_SYSMODULE_INTERNAL_DBUTIL, 0, NULL, 0, NULL);
 	}
-	if (s_surfacePoolMemId >= 0) {
-		sceKernelFreeMemBlock(s_surfacePoolMemId);
-		s_surfacePoolMemId = -1;
-		s_surfacePoolMemBase = NULL;
-	}
+	return sceSysmoduleUnloadModuleInternal(SCE_SYSMODULE_INTERNAL_DB_RECOVERY_UTILITY);
 }
 
-SceFriendListDialogCtrl::SceFriendListDialogCtrl(Plugin *plugin)
-	: m_plugin(plugin),
-	  m_scene(NULL),
-	  m_sessionHandle(-1),
-	  m_active(false)
+/* 0x8100023a */
+static void OnErrorDialogClosed(SceInt32 value, SceInt32 button, void *arg)
 {
-	sce_paf_memset(&m_param, 0, sizeof(m_param));
+	(void)value;
+	(void)button;
+	(void)arg;
+	CloseErrorDialog(s_errorDialogId);
+	s_errorDialogId = -1;
 }
 
-SceFriendListDialogCtrl::~SceFriendListDialogCtrl()
-{
-	Stop();
-}
-
-SceInt32 SceFriendListDialogCtrl::Start(const CommonDialogFriendListParam *work)
-{
-	if (work != NULL)
-		m_param = work->param;
-
-	/* Verify caller's libhttp memory pool meets minimum requirement (96 KiB) */
-	SceHttpMemoryPoolStats httpPoolStats;
-	sce_paf_memset(&httpPoolStats, 0, sizeof(httpPoolStats));
-	if (sceHttpGetMemoryPoolStats(&httpPoolStats) == SCE_OK &&
-	    httpPoolStats.poolSize > 0 &&
-	    httpPoolStats.poolSize < SCE_NP_FRIENDLIST_DIALOG_LEAST_HTTP_POOL_SIZE) {
-		return fl_dlg::kErrDialogState;
-	}
-
-	SceInt32 ret = CreatePrivateSurfacePool();
-	if (ret < 0)
-		return ret;
-
-	if (fl_dlg::g_imageCache == NULL)
-		fl_dlg::g_imageCache = new fl_dlg::FriendsImageCacheManager();
-	if (fl_dlg::g_imageCache != NULL)
-		fl_dlg::g_imageCache->Initialize(s_surfacePool, "");
-
-	paf::string mountedDbPath;
-	if (fl_dlg::MountFriendsDbPath(mountedDbPath) < 0)
-		mountedDbPath = fl_dlg::SceFriendStorage::GetDefaultFriendsDbPath();
-
-	if (fl_dlg::g_storage == NULL)
-		fl_dlg::g_storage = new fl_dlg::SceFriendStorage();
-	if (fl_dlg::g_storage != NULL) {
-		fl_dlg::g_storage->Open(mountedDbPath.c_str());
-		SceInt64 selfRowId = -1;
-		fl_dlg::g_storage->FindRowId("tbl_game_psn_players", "online_id", "", &selfRowId);
-		fl_dlg::g_storage->FindLatestRowIdById("tbl_game_psn_players", "rowid", 0,
-						       "updatetime", &selfRowId);
-		paf::string tmpCol;
-		fl_dlg::g_storage->QuerySingleColumn("tbl_game_psn_players", "online_id",
-						     "rowid", 0, tmpCol);
-		if (selfRowId == 0) {
-			fl_dlg::FriendRecord emptyRec;
-			fl_dlg::g_storage->EnqueuePlayersSync(emptyRec, true);
-			fl_dlg::g_storage->InsertFriendReqMsg("", "", "");
-			fl_dlg::g_storage->EnqueueDeletePresence("");
-		}
-	}
-
-	if (fl_dlg::g_profileMgr == NULL)
-		fl_dlg::g_profileMgr = new fl_dlg::SceFriendFoFProfileManager();
-	if (fl_dlg::g_profileMgr != NULL)
-		fl_dlg::g_profileMgr->Initialize("NPXS10018");
-
-	if (fl_dlg::g_presenceMgr == NULL)
-		fl_dlg::g_presenceMgr = new fl_dlg::SceFriendPresenceMgr();
-	if (fl_dlg::g_presenceMgr != NULL)
-		fl_dlg::g_presenceMgr->Initialize();
-
-	if (fl_dlg::g_trophyMgr == NULL)
-		fl_dlg::g_trophyMgr = new fl_dlg::SceFriendTrophyManager();
-	if (fl_dlg::g_trophyMgr != NULL)
-		fl_dlg::g_trophyMgr->Initialize();
-
-	if (fl_dlg::g_viewCtrl == NULL)
-		fl_dlg::g_viewCtrl = new fl_dlg::FriendListViewController();
-
-	s_contactsListLoaded = false;
-	if (LocalFile::Exists(kContactsListRcoPath)) {
-		Plugin *existing = Plugin::Find(kContactsListPluginName);
-		if (existing != NULL) {
-			LoadContactsListPluginFinishCallback(existing);
-		} else {
-			Plugin::InitParam loadParam;
-			loadParam.name = kContactsListPluginName;
-			loadParam.resource_file = kContactsListRcoPath;
-			loadParam.caller_name = kFriendListPluginName;
-			Plugin::LoadAsync(loadParam, LoadContactsListPluginFinishCallback,
-					  Plugin::LoadUnloadOption_Default);
-		}
-	}
-
-	m_sessionHandle = 0;
-	m_active = true;
-	return SCE_OK;
-}
-
-void SceFriendListDialogCtrl::Stop()
-{
-	if (!m_active)
-		return;
-	m_active = false;
-	m_sessionHandle = -1;
-
-	if (fl_dlg::g_viewCtrl != NULL) {
-		if (m_param.mode == SCE_NP_FRIENDLIST_DIALOG_MODE_PLAYERHISTORY)
-			fl_dlg::g_viewCtrl->RequestClearHistory();
-		fl_dlg::g_viewCtrl->Terminate();
-		delete fl_dlg::g_viewCtrl;
-		fl_dlg::g_viewCtrl = NULL;
-	}
-	if (fl_dlg::g_trophyMgr != NULL) {
-		fl_dlg::g_trophyMgr->Terminate();
-		delete fl_dlg::g_trophyMgr;
-		fl_dlg::g_trophyMgr = NULL;
-	}
-	if (fl_dlg::g_presenceMgr != NULL) {
-		fl_dlg::g_presenceMgr->Terminate();
-		delete fl_dlg::g_presenceMgr;
-		fl_dlg::g_presenceMgr = NULL;
-	}
-	if (fl_dlg::g_profileMgr != NULL) {
-		fl_dlg::g_profileMgr->Terminate();
-		delete fl_dlg::g_profileMgr;
-		fl_dlg::g_profileMgr = NULL;
-	}
-	if (fl_dlg::g_storage != NULL) {
-		fl_dlg::g_storage->Close();
-		delete fl_dlg::g_storage;
-		fl_dlg::g_storage = NULL;
-	}
-	fl_dlg::UnmountFriendsDbPath();
-	if (fl_dlg::g_imageCache != NULL) {
-		fl_dlg::g_imageCache->Terminate();
-		delete fl_dlg::g_imageCache;
-		fl_dlg::g_imageCache = NULL;
-	}
-
-	s_contactsListPlugin = NULL;
-	s_contactsListLoaded = false;
-	DestroyPrivateSurfacePool();
-}
-
-void SceFriendListDialogCtrl::Cancel()
-{
-	OnConcatsListSelected(NULL, 0, fl_dlg::kErrDialogAbortCode);
-	Stop();
-}
-
-bool SceFriendListDialogCtrl::IsActive() const
-{
-	return m_active;
-}
-
+/* 0x81000254 */
 static void OnUpdate(void *userData)
 {
 	(void)userData;
@@ -395,17 +269,12 @@ static void OnUpdate(void *userData)
 	if (ret != SCE_OK || work == NULL)
 		return;
 
-	if (fl_dlg::g_viewCtrl != NULL &&
-	    fl_dlg::g_viewCtrl->GetSelectedCount() > 0) {
-		const paf::vector<SceNpId> &ids = fl_dlg::g_viewCtrl->GetSelectedIds();
-		OnConcatsListSelected(&ids[0], static_cast<SceUInt32>(ids.size()), SCE_OK);
-		common::MainThreadCallList::Unregister(OnUpdate, NULL);
-		return;
-	}
-
-	if (SceCommonDialogMain_75F10F83(COMMON_DIALOG_TYPE_FRIENDLIST)) {
-		if (s_dialogCtrl != NULL)
-			s_dialogCtrl->Cancel();
+	bool skipFinish = false;
+	if (SceCommonDialogMain_75F10F83(COMMON_DIALOG_TYPE_FRIENDLIST) != 0) {
+		if (s_errorDialogId != -1) {
+			CloseErrorDialog(s_errorDialogId);
+			s_errorDialogId = -1;
+		}
 		if (s_cachedSdkVersion == 0)
 			s_cachedSdkVersion = SceLibKernel_9F793F84();
 		if (s_cachedSdkVersion != 0) {
@@ -413,95 +282,300 @@ static void OnUpdate(void *userData)
 				? SCE_COMMON_DIALOG_RESULT_ABORTED
 				: SCE_COMMON_DIALOG_RESULT_OK;
 		}
-		common::MainThreadCallList::Unregister(OnUpdate, NULL);
+		if (Plugin::Find(kContactsListPluginName) != NULL)
+			Plugin::UnloadAsync(kContactsListPluginName, OnContactsListUnloaded, 0);
+		if (s_contactsListLoading)
+			skipFinish = true;
+	}
+
+	if (!skipFinish && work->result.result != SCE_COMMON_DIALOG_RESULT_OK &&
+	    s_errorDialogId == -1)
 		SceCommonDialogMain_05EFC635(COMMON_DIALOG_TYPE_FRIENDLIST);
+}
+
+/* 0x8100035e */
+static void OnConcatsListSelected(SceInt32 result, SceInt32 status, const SceNpId *npId)
+{
+	SceInt32 ret = SCE_OK;
+	FriendListApiScope scope("OnConcatsListSelected", ret);
+	CommonDialogFriendListParam *work = scope.work();
+	if (ret != SCE_OK || work == NULL)
+		return;
+
+	if (result == 0 && status == 0) {
+		SceNpId copy;
+		sce_paf_memcpy(&copy, npId, sizeof(copy));
+		copy.opt[4] = 0;
+		copy.opt[5] = 0;
+		copy.opt[6] = 0;
+		copy.opt[7] = 0;
+		sce_paf_memcpy(&work->result.npId, &copy, sizeof(work->result.npId));
+		work->result.result = SCE_COMMON_DIALOG_RESULT_OK;
+	} else if (result == 2 || result == 3) {
+		work->result.result = SCE_COMMON_DIALOG_RESULT_USER_CANCELED;
+	} else if (result == 1) {
+		work->result.result = status;
+	}
+
+	if (Plugin::Find(kContactsListPluginName) != NULL)
+		Plugin::UnloadAsync(kContactsListPluginName, OnContactsListUnloaded, 0);
+}
+
+/* 0x81000a96 */
+static void LoadContactsListPluginFinishCallback(Plugin *loadedPlugin)
+{
+	SceInt32 ret = SCE_OK;
+	FriendListApiScope scope("LoadContactsListPluginFinishCallback", ret);
+	CommonDialogFriendListParam *work = scope.work();
+
+	if (loadedPlugin != NULL) {
+		fl_dlg::ContactsListInterface *iface =
+			(fl_dlg::ContactsListInterface *)loadedPlugin->GetInterface(1);
+		if (iface != NULL) {
+			fl_dlg::ContactsListParam param;
+			if (work->param.mode == 1)
+				param.listType = 3;
+			else if (work->param.mode == 2)
+				param.listType = 4;
+			param.type = 3;
+			param.mode = 1;
+			param.selected = OnConcatsListSelected;
+
+			Plugin *selfPlugin = Plugin::Find(kFriendListPluginName);
+			if (selfPlugin != NULL) {
+				ui::Scene *page = selfPlugin->PageRoot(
+					IDParam(s_empty_name, kBgPageHash));
+				if (page != NULL) {
+					ui::Widget *bgPlane = page->FindChild(
+						IDParam(s_empty_name, kBgPlaneHash), 0);
+					if (bgPlane != NULL) {
+						param.bgPlane = bgPlane;
+						iface->open(&param);
+					}
+				}
+			}
+		}
 	}
 }
 
-static void friendListPluginSetParam(Plugin::InitParam2 *param)
+/* 0x81000458 */
+__attribute__((noinline)) static void FriendListStart(Plugin *plugin)
 {
-	(void)param;
-}
-
-static void friendListPluginInit(Plugin *plugin)
-{
-	SceInt32 initRet = SCE_OK;
-	FriendListApiScope initScope("Init", initRet);
-	(void)initScope;
-	Framework *fw = Framework::Instance();
-	if (fw == NULL || fw->GetMode() != 5)
-		sceSysmoduleLoadModuleInternal(0x80000018u);
-	s_dialogCtrl = new SceFriendListDialogCtrl(plugin);
-}
-
-static void friendListPluginStart(Plugin *plugin)
-{
-	(void)plugin;
 	SceInt32 ret = SCE_OK;
 	FriendListApiScope scope("Start", ret);
 	CommonDialogFriendListParam *work = scope.work();
-	if (ret == SCE_OK && work != NULL && s_dialogCtrl != NULL) {
-		SceInt32 st = s_dialogCtrl->Start(work);
-		if (st < 0) {
-			work->result.result = SCE_COMMON_DIALOG_RESULT_ABORTED;
-			SceCommonDialogMain_05EFC635(COMMON_DIALOG_TYPE_FRIENDLIST);
-			return;
+
+	if (work->result.result != SCE_COMMON_DIALOG_RESULT_OK) {
+		s_errorDialogId = OpenErrorDialog(
+			plugin, work->result.result, OnErrorDialogClosed);
+	} else {
+		Plugin::PageOpenParam openParam;
+		ui::Scene *page = plugin->PageOpen(
+			IDParam(s_empty_name, kBgPageHash), openParam);
+		ui::Widget *bgPlane = page->FindChild(
+			IDParam(s_empty_name, kBgPlaneHash), 0);
+
+		math::v4 color;
+		if (work->param.commonParam.bgColor != NULL) {
+			color = math::v4(
+				(float)work->bgColor.r / 255.0f,
+				(float)work->bgColor.g / 255.0f,
+				(float)work->bgColor.b / 255.0f,
+				(float)work->bgColor.a / 255.0f);
+		} else {
+			color = math::v4(
+				38.0f / 255.0f,
+				40.0f / 255.0f,
+				46.0f / 255.0f,
+				1.0f);
 		}
+
+		bgPlane->SetColor(color);
+		bgPlane->Hide(0.0f, 0.0f);
+		if (color.extract_w() > 0.95f)
+			ScePafWidget_0253DC9C(bgPlane, true);
 	}
-	common::MainThreadCallList::Register(OnUpdate, NULL);
+
+	common::MainThreadCallList::Register(OnUpdate, plugin);
 }
 
-static void friendListPluginStop(Plugin *plugin)
+/* 0x810006e4 */
+static void friendListPluginInit(Plugin *plugin)
 {
 	(void)plugin;
-	common::MainThreadCallList::Unregister(OnUpdate, NULL);
-	if (s_dialogCtrl != NULL)
-		s_dialogCtrl->Stop();
+	paf::string dbPath;
+	s_contactsListLoading = false;
+	s_cachedSdkVersion = 0;
+	s_errorDialogId = -1;
+
+	SceInt32 ret = LoadInternalModules();
+	if (ret >= 0) {
+		ret = fl_dlg::MountFriendsDbPath(dbPath);
+		if (ret >= 0) {
+			LocalFile::Exists(dbPath.c_str());
+			if (Framework::Instance()->GetMode() == 5) {
+				s_surfacePoolMem = GraphMem::AllocOSMemory(
+					GraphMem::DeviceType_SystemMemory,
+					kPrivateSurfacePoolSize,
+					"SceNpFriendListPrivateSurfacePoolMem", NULL);
+				if (s_surfacePoolMem != NULL) {
+					s_surfacePool = new graph::SurfacePool(
+						s_surfacePoolMem,
+						kPrivateSurfacePoolSize,
+						"SceNpFriendListSurfacePool", NULL);
+					if (s_surfacePool != NULL) {
+						ret = fl_dlg::FriendsImageCacheManager::Initialize(
+							NULL, NULL, NULL, s_surfacePool);
+					}
+				}
+			}
+		}
+	}
+
+	if (ret >= 0 && (Framework::Instance()->GetMode() != 5 || s_surfacePool != NULL)) {
+		ret = fl_dlg::InitFriendsDcnClient();
+		if (ret >= 0) {
+			ret = fl_dlg::OpenFriendsStorageDb(dbPath.c_str());
+			if (ret >= 0) {
+				ret = fl_dlg::InitFriendsSystem();
+				if (ret >= 0) {
+					ret = fl_dlg::RefreshAccountSignedIn();
+					if (ret >= 0) {
+						bool signedIn = fl_dlg::IsAccountSignedIn();
+						if (fl_dlg::IsNpOnline() == 0 || !signedIn)
+							ret = fl_dlg::kErrPluginLoad;
+
+						SceHttpMemoryPoolStats httpStats;
+						SceInt32 httpRet = sceHttpGetMemoryPoolStats(&httpStats);
+						if (httpRet != SCE_OK) {
+							ret = httpRet;
+						} else if (httpStats.poolSize -
+							   httpStats.currentInuseSize <
+							   kLeastHttpFreePoolSize) {
+							ret = fl_dlg::kErrDialogState;
+						} else {
+							SceSslMemoryPoolStats sslStats;
+							SceInt32 sslRet =
+								sceSslGetMemoryPoolStats(&sslStats);
+							if (sslRet != SCE_OK) {
+								ret = sslRet;
+							} else if (sslStats.poolSize -
+								   sslStats.currentInuseSize <
+								   kLeastSslFreePoolSize) {
+								ret = kLeastSslFreePoolSize;
+							}
+						}
+
+						if (ret >= 0) {
+							s_contactsListLoading = true;
+							Plugin::InitParam loadParam;
+							loadParam.name = kContactsListPluginName;
+							loadParam.resource_file = kContactsListRcoPath;
+							loadParam.caller_name = kFriendListPluginName;
+							loadParam.draw_priority = kContactsListPriority;
+							loadParam.init_func = fl_dlg::ContactsListPluginInit;
+							loadParam.start_func = fl_dlg::ContactsListPluginStart;
+							loadParam.stop_func = fl_dlg::ContactsListPluginStop;
+							loadParam.exit_func = fl_dlg::ContactsListPluginExit;
+							Plugin::LoadAsync(
+								loadParam,
+								LoadContactsListPluginFinishCallback,
+								Plugin::LoadUnloadOption_Default);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	SceInt32 scopeRet = SCE_OK;
+	FriendListApiScope scope("Init", scopeRet);
+	CommonDialogFriendListParam *work = scope.work();
+	work->result.result = ret;
 }
 
+/* 0x810009fa */
+static void friendListPluginStart(Plugin *plugin)
+{
+	FriendListStart(plugin);
+}
+
+/* 0x81000a02 */
+static void friendListPluginStop(Plugin *plugin)
+{
+	common::MainThreadCallList::Unregister(OnUpdate, plugin);
+}
+
+/* 0x81000a16 */
 static void friendListPluginExit(Plugin *plugin)
 {
 	(void)plugin;
-	if (s_dialogCtrl != NULL) {
-		delete s_dialogCtrl;
-		s_dialogCtrl = NULL;
+	s_errorDialogId = -1;
+	fl_dlg::TermFriendsSystem();
+	if (Framework::Instance()->GetMode() == 5)
+		fl_dlg::FriendsImageCacheManager::Terminate();
+	if (s_surfacePool != NULL) {
+		delete s_surfacePool;
+		s_surfacePool = NULL;
 	}
-	Framework *fw = Framework::Instance();
-	if (fw == NULL || fw->GetMode() != 5)
-		sceSysmoduleUnloadModuleInternal(0x80000018u);
+	if (s_surfacePoolMem != NULL) {
+		GraphMem::FreeOSMemory(GraphMem::DeviceType_SystemMemory, s_surfacePoolMem);
+		s_surfacePoolMem = NULL;
+	}
+	fl_dlg::CloseFriendsStorageDb();
+	fl_dlg::TermFriendsDcnClient();
+	fl_dlg::UnmountFriendsDbPath();
+	UnloadInternalModules();
 }
 
-static SceInt32 friendListModuleStart(SceSize arglen, const void *argp)
+/* 0x81000a90 */
+static void friendListPluginSetParam(Plugin::InitParam2 *param)
+{
+	param->draw_priority = kFriendListDrawPriority;
+}
+
+/* 0x81000014 */
+__attribute__((noinline)) static void friendListModuleStart(SceSize arglen, const void *argp)
 {
 	(void)arglen;
 	__dso_handle = &__dso_handle;
-	for (void (**fn)(void) = __start__Zpreinit_array; fn < __stop__Zpreinit_array; fn++) {
+	for (void (**fn)(void) = __start__Zpreinit_array; fn < __stop__Zpreinit_array; ++fn) {
 		if (*fn != NULL)
 			(*fn)();
 	}
-	for (void (**fn)(void) = __start__Zinit_array; fn < __stop__Zinit_array; fn++) {
+	for (void (**fn)(void) = __start__Zinit_array; fn < __stop__Zinit_array; ++fn) {
 		if (*fn != NULL)
 			(*fn)();
 	}
 	Module *module = *(Module *const *)argp;
+	s_moduleInterface.set_param_func = friendListPluginSetParam;
+	s_moduleInterface.init_func = friendListPluginInit;
+	s_moduleInterface.start_func = friendListPluginStart;
+	s_moduleInterface.stop_func = friendListPluginStop;
+	s_moduleInterface.exit_func = friendListPluginExit;
 	module->SetInterface(0, &s_moduleInterface);
+}
+
+/* 0x810000ae */
+__attribute__((noinline)) static void friendListModuleStop(void)
+{
+	__cxa_finalize(&__dso_handle);
+}
+
+} /* namespace */
+
+/* 0x81000000 */
+extern "C" int module_start(SceSize arglen, const void *argp)
+{
+	friendListModuleStart(arglen, argp);
 	return SCE_KERNEL_START_SUCCESS;
 }
 
-static SceInt32 friendListModuleStop(SceSize arglen, const void *argp)
+/* 0x8100000a */
+extern "C" int module_stop(SceSize arglen, const void *argp)
 {
 	(void)arglen;
 	(void)argp;
-	__cxa_finalize(&__dso_handle);
+	friendListModuleStop();
 	return SCE_KERNEL_STOP_SUCCESS;
-}
-
-extern "C" int module_start(SceSize arglen, const void *argp)
-{
-	return friendListModuleStart(arglen, argp);
-}
-
-extern "C" int module_stop(SceSize arglen, const void *argp)
-{
-	return friendListModuleStop(arglen, argp);
 }
