@@ -1004,6 +1004,51 @@ struct Mp4TrackCursor {
 /* Top-level MP4 demuxer handle (120 bytes) */
 class Mp4Demuxer {
 public:
+	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
+	inline __attribute__((always_inline)) Mp4Demuxer()
+	{
+		SceKernelLwMutexOptParam opt;
+		Mp4TrackCursor zeroCursor;
+
+		this->demuxHeaderReserved = 0;
+		this->allocator = NULL;
+		this->cursors.head = NULL;
+		this->cursors.tail = NULL;
+		this->cursors.count = 0;
+		this->cursors.totalBytes = 0;
+		this->cursors.isShallowCopy = 0;
+		this->cursors.beginIter = NULL;
+		this->cursors.endIter = NULL;
+
+		sceClibMemset(&opt, 0, sizeof(opt));
+		opt.size = sizeof(opt);
+		sceKernelCreateLwMutex(&this->cursors.mutex, "0Demux_Stl_Handler_Mutex ", 0, 0, &opt);
+
+		zeroCursor.enabled = 0;
+		zeroCursor.track = NULL;
+		zeroCursor.currentSample = 0;
+		zeroCursor.streamFlags = 0;
+		sceClibMemset(&zeroCursor, 0, sizeof(zeroCursor));
+		Mp4ListNode<Mp4TrackCursor> *sentinel = (Mp4ListNode<Mp4TrackCursor> *)mp4MspaceAllocZero(8, sizeof(Mp4ListNode<Mp4TrackCursor>));
+		if (sentinel != NULL) {
+			sentinel->prev = NULL;
+			sentinel->value.enabled = 0;
+			sentinel->value.track = NULL;
+			sentinel->value.currentSample = 0;
+			sentinel->value.streamFlags = 0;
+			sentinel->next = NULL;
+			sceClibMemcpy_safe(&sentinel->value, &zeroCursor, sizeof(zeroCursor));
+		}
+		this->cursors.sentinel = sentinel;
+		this->lastSample = NULL;
+		this->dataReader = NULL;
+		this->movie = NULL;
+		this->maxInterleaveGap = 0x100000;
+		this->defaultBufferSize = 0x100000;
+		this->demuxTailReserved = 0;
+		this->streamFlags = 1;
+		this->isNonInterleaved = 0;
+	}
 	int openFile(const char *filename, SceAvPlayerFileReplacement *fileOps, SceAvPlayerMemAllocator *allocator, int32_t basePriority, int32_t streamFlags);
 	int64_t parseMovie(int32_t *outTrackCount);
 	int closeMovie();

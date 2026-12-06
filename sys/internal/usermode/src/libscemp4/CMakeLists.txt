@@ -1,6 +1,7 @@
 enable_language(CXX)
 
 psp2_module(vs0_sys_external_libscemp4 KIND user COMPILER snc SOURCES
+	mp4_api.cpp
 	mp4_demux.cpp
 	mp4_codec.cpp
 	mp4_stream_reader.cpp
