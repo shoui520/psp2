@@ -263,7 +263,7 @@ static struct {
 	uint8_t receiveReserved[20];
 	struct BufferQueue free;
 	struct Buffer marker;		/* queued for an empty message end */
-	uint32_t reserved0;
+	uint32_t : 32;			/* unused word */
 	SceUID memblock;
 	SceUID unitMemblock;
 	SceUID sema;

@@ -285,7 +285,7 @@ typedef struct KrmEccCurve {
 	const uint32_t *b;
 	const KrmEccPublicKey *generator;
 	const uint32_t *order;
-	/* PLACEHOLDER: ancillary curve hooks are zero in this module's curve. */
+	/* ancillary curve hooks: zero in this module's curve */
 	void *operationArgument;
 	int (*multiplyPoint)(const KrmEccPublicKey *point, const uint32_t *scalar,
 		unsigned int wordCount, KrmEccPublicKey *result,
