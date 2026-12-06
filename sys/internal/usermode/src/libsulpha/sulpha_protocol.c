@@ -553,11 +553,8 @@ bool sulphaWriteBookmarkMsg(SulphaBerStream *stream, SulphaServer *server,
 	SulphaBerMarker marker;
 	SceSize nameLen = 0;
 
-	if (name != NULL) {
-		nameLen = sulphaStrlen((const char *)name);
-		if (nameLen > 100)
-			nameLen = 100;
-	}
+	if (name != NULL)
+		nameLen = (sulphaStrlen((const char *)name) > 100) ? 100 : sulphaStrlen((const char *)name);
 
 	const char *errStr = sulphaProtocolErrorString(0);
 	if (errStr != NULL)
@@ -569,7 +566,7 @@ bool sulphaWriteBookmarkMsg(SulphaBerStream *stream, SulphaServer *server,
 	    !sulphaBerEndContainer(stream, &marker))
 		return false;
 
-	SceBool ok = sulphaBerBeginContainer(stream, 26, 64, &marker);
+	bool ok = sulphaBerBeginContainer(stream, 26, 64, &marker);
 	if (ok && nameLen != 0)
 		ok = sulphaBerWriteRaw(stream, 12, name, nameLen);
 	if (ok && id >= 0)
