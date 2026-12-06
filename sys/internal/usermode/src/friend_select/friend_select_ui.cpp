@@ -23,13 +23,19 @@
 #include <widget/w_scene.h>
 #include <widget/w_text.h>
 #include "friend_select_internal.h"
+#ifdef FRIEND_SELECT_USE_MSG_DIALOG_UTIL
+#include <common_gui_dialog/common_gui_dialog.h>
+#include "msg_dialog_util.h"
+#endif
 
 extern "C" {
 int sceRegMgrIsBlueScreen(void);
 int SceShellUtil_BB54D049(int mode, uint32_t errorCode, int opt);
+#ifndef FRIEND_SELECT_USE_MSG_DIALOG_UTIL
 int SceCommonGuiDialog_696DB9C9(void *param);
 int SceCommonGuiDialog_20B141F1(void *param);
 int SceCommonGuiDialog_BC311DC0(int dialogId);
+#endif
 }
 
 using namespace paf;
@@ -104,6 +110,40 @@ void FriendSelectBgHide(void)
 		s_background->SetVisible(1);
 }
 
+#ifdef FRIEND_SELECT_USE_MSG_DIALOG_UTIL
+namespace paf {
+template <>
+inline __attribute__((always_inline)) vector<SceUInt32, allocator<SceUInt32> >::~vector()
+{
+	typedef SceUInt32 _Elem;
+	PAF_VECTOR_DESTROY_ALL
+}
+}
+
+template <typename Obj>
+class CommonGuiDialogMemberCallback : public CommonGuiDialogHandler {
+public:
+	typedef void (Obj::*Method)(int32_t, void *);
+
+	CommonGuiDialogMemberCallback(Obj *obj, Method method, void *arg = NULL)
+		: m_obj(obj), m_method(method), m_arg(arg)
+	{
+	}
+
+	virtual ~CommonGuiDialogMemberCallback() {}
+
+	virtual void operator()(SceInt32 result, SceInt32 button)
+	{
+		(void)button;
+		if (m_obj != NULL && m_method != NULL)
+			(m_obj->*m_method)(result, m_arg);
+	}
+
+	Obj *m_obj;
+	Method m_method;
+	void *m_arg;
+};
+#else
 /* CommonGuiDialog parameter block matching SceCommonGuiDialog ABI */
 struct CommonGuiDialogItem {
 	wstring title;
@@ -165,6 +205,7 @@ struct CommonGuiDialogParam {
 	CommonGuiDialogCallback *callback;
 	int32_t reserved;
 };
+#endif /* FRIEND_SELECT_USE_MSG_DIALOG_UTIL */
 
 class FriendSelectErrorDialog {
 public:
@@ -225,7 +266,11 @@ static void ResolveErrorMessage(int32_t *errorCode, wstring &outMsg, int32_t *ou
 		wchar_t numBuf[10];
 		sce_paf_swprintf(numBuf, 10, L"%d", FriendSelectGetMultiMaxTotal());
 		const wchar_t *fmt = FriendSelectGetString(IDParam(RCO_STR_MAX_SELECT_ERR));
+#ifdef FRIEND_SELECT_USE_MSG_DIALOG_UTIL
+		outMsg = MsgDialogFormat(fmt, numBuf);
+#else
 		outMsg = FriendSelectFormatMessage(fmt, numBuf);
+#endif
 		return;
 	}
 	if (*errorCode == FRIEND_SELECT_ERROR_HTTP_STATUS) {
@@ -244,6 +289,29 @@ static void ResolveErrorMessage(int32_t *errorCode, wstring &outMsg, int32_t *ou
 
 void FriendSelectErrorDialog::Open(int32_t errorCode)
 {
+#ifdef FRIEND_SELECT_USE_MSG_DIALOG_UTIL
+	CommonGuiMessageDialogParam param;
+	Plugin *plugin = FriendSelectGetPlugin();
+	param.resourcePlugin = plugin;
+	param.priority = plugin->m_draw_priority - 6;
+	param.option.flags = 5;
+	param.handler = new CommonGuiDialogMemberCallback<FriendSelectErrorDialog>(
+		this, &FriendSelectErrorDialog::OnClosed);
+	param.type = errorCode;
+
+	int32_t errVal = errorCode;
+	ResolveErrorMessage(&errVal, param.title.format, &param.defaultButton, &param.buttonCount);
+	param.type = errVal;
+
+	if (param.title.format.empty() && (((uint32_t)param.type >> 16) & 0xFFFU) == 0xDU) {
+		int32_t mode = (sceRegMgrIsBlueScreen() == 1) ? 4 : 5;
+		SceShellUtil_BB54D049(mode, (uint32_t)param.type, 0);
+	} else {
+		int32_t dlgId = SceCommonGuiDialog_20B141F1(&param);
+		if (dlgId >= 0)
+			m_dialogId = dlgId;
+	}
+#else
 	CommonGuiDialogParam param;
 	SceCommonGuiDialog_696DB9C9(&param);
 
@@ -280,6 +348,7 @@ void FriendSelectErrorDialog::Open(int32_t errorCode)
 		if (dlgId >= 0)
 			m_dialogId = dlgId;
 	}
+#endif
 }
 
 void FriendSelectErrorDialog::OnClosed(int32_t result, void *arg)

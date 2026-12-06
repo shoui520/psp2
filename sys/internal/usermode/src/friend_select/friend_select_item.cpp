@@ -35,6 +35,7 @@ using namespace paf::ui;
 
 #define FRIEND_EVENT_LAYOUT_DONE	0x00100004
 
+#ifndef FRIEND_SELECT_USE_MSG_DIALOG_UTIL
 typedef const wchar_t *(*MessageTokenResolver)(wchar_t token, void *ctx);
 
 static MessageTokenResolver s_messageTokenResolver = NULL;
@@ -131,6 +132,7 @@ static const LocaleSeparatorEntry s_localeSeparators[79] = {
 	{ "TH", 18, ".", "," },
 	{ "KR",  9, ".", "," }
 };
+#endif /* !FRIEND_SELECT_USE_MSG_DIALOG_UTIL */
 
 /* ========================================================================= */
 /* FriendSelectItemFactory                                                   */
@@ -581,6 +583,7 @@ void FriendSelectUnbindItemWidget(Widget *widget, const FriendUserProfile &profi
 		trophyText->SetString(wstring());
 }
 
+#ifndef FRIEND_SELECT_USE_MSG_DIALOG_UTIL
 /* ========================================================================= */
 /* Localized message formatter (%1..%9, %(10), %(11), %%, %A..%Z/%a..%z)     */
 /* ========================================================================= */
@@ -640,3 +643,4 @@ wstring FriendSelectFormatMessage(const wchar_t *fmt, const wchar_t *subA, const
 		out.assign(fmt, (fmt != NULL) ? sce_paf_wcslen(fmt) : 0);
 	return out;
 }
+#endif /* !FRIEND_SELECT_USE_MSG_DIALOG_UTIL */
