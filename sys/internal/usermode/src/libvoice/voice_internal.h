@@ -80,12 +80,19 @@ struct VoiceList {
 	uint32_t count;
 };
 
+/* one side of a ring: the byte index and the running count, moved between rings as one word */
+typedef union VoiceRingCursor {
+	struct {
+		uint16_t idx;
+		uint16_t count;
+	};
+	uint32_t word;
+} VoiceRingCursor;
+
 /* 16-byte ring buffer control block */
 typedef struct VoiceRingBuffer {
-	uint16_t writeIdx;
-	uint16_t writeCount;
-	uint16_t readIdx;
-	uint16_t readCount;
+	VoiceRingCursor write;
+	VoiceRingCursor read;
 	uint8_t *buffer;
 	uint16_t capacity;
 	uint16_t reserved;
@@ -463,7 +470,7 @@ typedef struct VoiceEventDispatcher {
 /* Global SysVoice singleton */
 typedef struct SysVoice {
 	uint32_t instanceCount;
-	SysVoiceInstance instance;
+	SysVoiceInstance instances[1];
 	uint8_t padAfterInstance[16];
 	VoicePort ports[VOICE_MAX_PORTS];
 	VoiceList freePortList;

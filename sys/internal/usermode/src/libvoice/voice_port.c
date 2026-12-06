@@ -52,22 +52,16 @@ VoiceSharedPort *voicePortSyncShared(VoicePort *port, SysVoiceInstance *inst)
 {
 	VoiceSharedPort *sharedPort = sysVoiceInstanceGetSharedPort(inst, port->portId);
 	if ((uint32_t)port->param.portType > SCEVOICE_PORTTYPE_IN_VOICE) {
-		port->sharedRing.readIdx = sharedPort->dataRing.readIdx;
-		port->sharedRing.readCount = sharedPort->dataRing.readCount;
-		sharedPort->dataRing.writeIdx = port->sharedRing.writeIdx;
-		sharedPort->dataRing.writeCount = port->sharedRing.writeCount;
+		port->sharedRing.read.word = sharedPort->dataRing.read.word;
+		sharedPort->dataRing.write.word = port->sharedRing.write.word;
 	} else {
-		port->sharedRing.writeIdx = sharedPort->dataRing.writeIdx;
-		port->sharedRing.writeCount = sharedPort->dataRing.writeCount;
-		sharedPort->dataRing.readIdx = port->sharedRing.readIdx;
-		sharedPort->dataRing.readCount = port->sharedRing.readCount;
+		port->sharedRing.write.word = sharedPort->dataRing.write.word;
+		sharedPort->dataRing.read.word = port->sharedRing.read.word;
 
 		if (port->param.portType == SCEVOICE_PORTTYPE_IN_VOICE ||
 		    port->param.portType == SCEVOICE_PORTTYPE_OUT_VOICE) {
-			port->indexRing.writeIdx = sharedPort->indexRing.writeIdx;
-			port->indexRing.writeCount = sharedPort->indexRing.writeCount;
-			sharedPort->indexRing.readIdx = port->indexRing.readIdx;
-			sharedPort->indexRing.readCount = port->indexRing.readCount;
+			port->indexRing.write.word = sharedPort->indexRing.write.word;
+			sharedPort->indexRing.read.word = port->indexRing.read.word;
 		}
 	}
 
@@ -116,8 +110,8 @@ float voicePortGetThresholdMs(const VoicePort *port)
 
 float voicePortGetBufferedMs(const VoicePort *port)
 {
-	uint16_t sharedUsed = (uint16_t)(port->sharedRing.writeCount - port->sharedRing.readCount);
-	uint16_t internalUsed = (uint16_t)(port->internalRing.writeCount - port->internalRing.readCount);
+	uint16_t sharedUsed = (uint16_t)(port->sharedRing.write.count - port->sharedRing.read.count);
+	uint16_t internalUsed = (uint16_t)(port->internalRing.write.count - port->internalRing.read.count);
 	float internalSamples = (float)internalUsed * 0.5f;
 	if (port->param.portType == SCEVOICE_PORTTYPE_OUT_DEVICE) {
 		internalSamples /= 6.0f;
@@ -417,17 +411,17 @@ int sysVoiceHandleInit(SysVoice *sys, VoiceCommand *cmd)
 	}
 
 	sysVoiceLockGlobal(sys, "Init");
-	if (sys->instance.libInstance != NULL) {
+	if (sys->instances[0].libInstance != NULL) {
 		sysVoiceUnlockGlobal(sys);
 		return SCE_VOICE_ERROR_RESOURCE_INSUFFICIENT;
 	}
 
-	sysVoiceInstanceInit(&sys->instance, cmd, 0);
+	sysVoiceInstanceInit(&sys->instances[0], cmd, 0);
 	if (sys->activeInstance == NULL) {
-		sys->activeInstance = &sys->instance;
+		sys->activeInstance = &sys->instances[0];
 	}
 	sys->instanceCount++;
-	sysVoiceInstanceUnlockData(&sys->instance);
+	sysVoiceInstanceUnlockData(&sys->instances[0]);
 	sysVoiceUnlockGlobal(sys);
 	return 0;
 }

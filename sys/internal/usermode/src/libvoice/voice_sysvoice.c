@@ -85,17 +85,14 @@ int sysVoiceDispatchCommand(SysVoice *sys, VoiceCommand *cmd)
 
 SysVoiceInstance *sysVoiceGetInstance(SysVoice *sys, uint32_t instanceId)
 {
-	if (instanceId != 0) {
+	SysVoiceInstance *inst = &sys->instances[instanceId];
+	if (inst == NULL || inst->libInstance == NULL) {
 		return NULL;
 	}
-	SysVoiceInstance *inst = &sys->instance;
-	if (inst->libInstance == NULL) {
-		return NULL;
+	if (instanceId == inst->libInstance->instanceId) {
+		return inst;
 	}
-	if (inst->libInstance->instanceId != instanceId) {
-		return NULL;
-	}
-	return inst;
+	return NULL;
 }
 
 VoicePort *sysVoiceGetPort(SysVoice *sys, uint32_t portId)
@@ -271,8 +268,8 @@ int sysVoiceUpdateThreadEntry(SceSize args, void *argp)
 
 void sysVoiceStaticInit(void)
 {
-	voiceListInit(&gSysVoice.instance.inputPortList);
-	voiceListInit(&gSysVoice.instance.outputPortList);
+	voiceListInit(&gSysVoice.instances[0].inputPortList);
+	voiceListInit(&gSysVoice.instances[0].outputPortList);
 	for (int i = 0; i < VOICE_MAX_PORTS; i++) {
 		gSysVoice.ports[i].node.prev = NULL;
 		gSysVoice.ports[i].node.next = NULL;

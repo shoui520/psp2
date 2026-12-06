@@ -432,13 +432,13 @@ int voiceSharedPortWrite(VoiceSharedPort *sharedPort, const void *data, uint32_t
 
 		if (sharedPort->partialBytes == sharedPort->frameSize) {
 			uint32_t cap = sharedPort->dataRing.capacity;
-			uint32_t freeBytes = (uint16_t)(cap - (uint16_t)(sharedPort->dataRing.writeCount -
-			                                                 sharedPort->dataRing.readCount));
+			uint32_t freeBytes = (uint16_t)(cap - (uint16_t)(sharedPort->dataRing.write.count -
+			                                                 sharedPort->dataRing.read.count));
 			if (sharedPort->partialBytes > freeBytes) {
 				*size = written;
 				return 0;
 			}
-			uint16_t offset = (uint16_t)(sharedPort->dataRing.writeIdx % cap);
+			uint16_t offset = (uint16_t)(sharedPort->dataRing.write.idx % cap);
 			voiceRingWrite(&sharedPort->dataRing, sharedPort->partialBuf, sharedPort->partialBytes);
 			voiceRingWrite(&sharedPort->indexRing, &offset, sizeof(offset));
 			sharedPort->partialBytes = 0;
@@ -448,15 +448,15 @@ int voiceSharedPortWrite(VoiceSharedPort *sharedPort, const void *data, uint32_t
 	int16_t backIdx = 0;
 	if (frameGaps >= 0) {
 		uint32_t idxFree = (uint16_t)(sharedPort->indexRing.capacity -
-		                              (uint16_t)(sharedPort->indexRing.writeCount -
-		                                         sharedPort->indexRing.readCount));
+		                              (uint16_t)(sharedPort->indexRing.write.count -
+		                                         sharedPort->indexRing.read.count));
 		if (idxFree < (uint32_t)(2 * (frameGaps + 1))) {
 			*size = written;
 			return 0;
 		}
 	} else {
 		uint32_t idxCap = sharedPort->indexRing.capacity;
-		int32_t rel = (int32_t)(sharedPort->indexRing.writeIdx % idxCap) + 2 * frameGaps;
+		int32_t rel = (int32_t)(sharedPort->indexRing.write.idx % idxCap) + 2 * frameGaps;
 		int32_t rem = rel % (int32_t)idxCap;
 		if (rem < 0) {
 			rem += (int32_t)idxCap;
@@ -466,8 +466,8 @@ int voiceSharedPortWrite(VoiceSharedPort *sharedPort, const void *data, uint32_t
 
 	while (*size >= sharedPort->frameSize) {
 		uint32_t cap = sharedPort->dataRing.capacity;
-		uint32_t freeBytes = (uint16_t)(cap - (uint16_t)(sharedPort->dataRing.writeCount -
-		                                                 sharedPort->dataRing.readCount));
+		uint32_t freeBytes = (uint16_t)(cap - (uint16_t)(sharedPort->dataRing.write.count -
+		                                                 sharedPort->dataRing.read.count));
 		if (sharedPort->frameSize > freeBytes) {
 			*size = written;
 			return 0;
@@ -484,12 +484,12 @@ int voiceSharedPortWrite(VoiceSharedPort *sharedPort, const void *data, uint32_t
 			backIdx = (int16_t)((backIdx + 2) % (int32_t)sharedPort->indexRing.capacity);
 		} else {
 			while (frameGaps > 0) {
-				uint16_t lostOffset = (uint16_t)((sharedPort->dataRing.writeIdx % cap) | 0xF000u);
+				uint16_t lostOffset = (uint16_t)((sharedPort->dataRing.write.idx % cap) | 0xF000u);
 				voiceRingWrite(&sharedPort->dataRing, zeroFrame, sharedPort->frameSize);
 				voiceRingWrite(&sharedPort->indexRing, &lostOffset, sizeof(lostOffset));
 				frameGaps--;
 			}
-			uint16_t frameOffset = (uint16_t)(sharedPort->dataRing.writeIdx % cap);
+			uint16_t frameOffset = (uint16_t)(sharedPort->dataRing.write.idx % cap);
 			voiceRingWrite(&sharedPort->dataRing, src, sharedPort->frameSize);
 			voiceRingWrite(&sharedPort->indexRing, &frameOffset, sizeof(frameOffset));
 		}
@@ -614,12 +614,12 @@ int libVoiceGetPortInfo(LibVoiceInstance *inst, uint32_t portId, SceVoiceBasePor
 
 	VoiceSharedPort *sharedPort = &table->ports[portId];
 	if ((uint32_t)sharedPort->portType > SCEVOICE_PORTTYPE_IN_VOICE) {
-		info->numByte = (uint16_t)(sharedPort->dataRing.writeCount - sharedPort->dataRing.readCount);
+		info->numByte = (uint16_t)(sharedPort->dataRing.write.count - sharedPort->dataRing.read.count);
 	} else {
 		uint32_t unit = sharedPort->frameSize;
 		uint16_t freeBytes = (uint16_t)(sharedPort->dataRing.capacity -
-		                                (uint16_t)(sharedPort->dataRing.writeCount -
-		                                           sharedPort->dataRing.readCount));
+		                                (uint16_t)(sharedPort->dataRing.write.count -
+		                                           sharedPort->dataRing.read.count));
 		info->numByte = unit * (uint16_t)(freeBytes / unit);
 	}
 

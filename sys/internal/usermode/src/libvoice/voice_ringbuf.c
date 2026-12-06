@@ -8,35 +8,35 @@ void voiceRingInit(VoiceRingBuffer *ring, void *buffer, uint16_t capacity)
 {
 	ring->buffer = (uint8_t *)buffer;
 	ring->capacity = capacity;
-	ring->readIdx = 0;
-	ring->readCount = 0;
-	ring->writeIdx = 0;
-	ring->writeCount = 0;
+	ring->read.idx = 0;
+	ring->read.count = 0;
+	ring->write.idx = 0;
+	ring->write.count = 0;
 }
 
 void voiceRingTerm(VoiceRingBuffer *ring)
 {
-	ring->readIdx = 0;
+	ring->read.idx = 0;
 	ring->buffer = (uint8_t *)(uintptr_t)VOICE_RING_POISON_ADDR;
-	ring->readCount = 0;
-	ring->writeIdx = 0;
-	ring->writeCount = 0;
+	ring->read.count = 0;
+	ring->write.idx = 0;
+	ring->write.count = 0;
 	ring->capacity = 0;
 }
 
 void voiceRingReset(VoiceRingBuffer *ring)
 {
-	ring->readIdx = 0;
-	ring->readCount = 0;
-	ring->writeIdx = 0;
-	ring->writeCount = 0;
+	ring->read.idx = 0;
+	ring->read.count = 0;
+	ring->write.idx = 0;
+	ring->write.count = 0;
 }
 
 uint32_t voiceRingWriteAt(VoiceRingBuffer *ring, uint32_t offset, const void *src, uint32_t size)
 {
 	const uint8_t *srcBytes = (const uint8_t *)src;
 	uint32_t capacity = ring->capacity;
-	uint32_t freeBytes = (uint16_t)(capacity - (uint16_t)(ring->writeCount - ring->readCount));
+	uint32_t freeBytes = (uint16_t)(capacity - (uint16_t)(ring->write.count - ring->read.count));
 	uint32_t toWrite = (freeBytes >= size) ? size : freeBytes;
 
 	if (offset + toWrite > capacity) {
@@ -53,9 +53,9 @@ uint32_t voiceRingRead(VoiceRingBuffer *ring, void *dst, uint32_t size)
 {
 	uint8_t *dstBytes = (uint8_t *)dst;
 	uint32_t capacity = ring->capacity;
-	uint32_t usedBytes = (uint16_t)(ring->writeCount - ring->readCount);
+	uint32_t usedBytes = (uint16_t)(ring->write.count - ring->read.count);
 	uint32_t toRead = (usedBytes >= size) ? size : usedBytes;
-	uint32_t readPos = ring->readIdx % capacity;
+	uint32_t readPos = ring->read.idx % capacity;
 
 	if (readPos + toRead > capacity) {
 		uint32_t firstPart = capacity - readPos;
@@ -65,8 +65,8 @@ uint32_t voiceRingRead(VoiceRingBuffer *ring, void *dst, uint32_t size)
 		voiceMemcpy(dstBytes, ring->buffer + readPos, toRead);
 	}
 
-	ring->readIdx = (uint16_t)((ring->readIdx + toRead) % ring->capacity);
-	ring->readCount = (uint16_t)(ring->readCount + toRead);
+	ring->read.idx = (uint16_t)((ring->read.idx + toRead) % ring->capacity);
+	ring->read.count = (uint16_t)(ring->read.count + toRead);
 	return toRead;
 }
 
@@ -74,9 +74,9 @@ uint32_t voiceRingWrite(VoiceRingBuffer *ring, const void *src, uint32_t size)
 {
 	const uint8_t *srcBytes = (const uint8_t *)src;
 	uint32_t capacity = ring->capacity;
-	uint32_t freeBytes = (uint16_t)(capacity - (uint16_t)(ring->writeCount - ring->readCount));
+	uint32_t freeBytes = (uint16_t)(capacity - (uint16_t)(ring->write.count - ring->read.count));
 	uint32_t toWrite = (freeBytes >= size) ? size : freeBytes;
-	uint32_t writePos = ring->writeIdx % capacity;
+	uint32_t writePos = ring->write.idx % capacity;
 
 	if (writePos + toWrite > capacity) {
 		uint32_t firstPart = capacity - writePos;
@@ -86,7 +86,7 @@ uint32_t voiceRingWrite(VoiceRingBuffer *ring, const void *src, uint32_t size)
 		voiceMemcpy(ring->buffer + writePos, srcBytes, toWrite);
 	}
 
-	ring->writeIdx = (uint16_t)((ring->writeIdx + toWrite) % ring->capacity);
-	ring->writeCount = (uint16_t)(ring->writeCount + toWrite);
+	ring->write.idx = (uint16_t)((ring->write.idx + toWrite) % ring->capacity);
+	ring->write.count = (uint16_t)(ring->write.count + toWrite);
 	return toWrite;
 }

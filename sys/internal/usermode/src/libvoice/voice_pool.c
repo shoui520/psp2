@@ -72,7 +72,7 @@ void voiceDecoderPoolDecodeFrames(VoiceDecoderPool *pool, VoicePort *port, uint3
 		if (port->param.portType == SCEVOICE_PORTTYPE_IN_VOICE ||
 		    port->param.portType == SCEVOICE_PORTTYPE_OUT_VOICE) {
 			uint16_t idxCap = port->indexRing.capacity;
-			uint16_t idxPos = port->indexRing.readIdx;
+			uint16_t idxPos = port->indexRing.read.idx;
 			uint16_t entry = 0;
 			voiceRingRead(&port->indexRing, &entry, sizeof(entry));
 			if ((entry & 0xF000u) != 0) {
@@ -256,11 +256,11 @@ void voiceMixerMixPort(VoiceMixer *mixer, VoicePort *outPort, uint8_t muteAll)
 			}
 		} else {
 			inPort->mixInputBuf = NULL;
-			uint16_t internalUsed = (uint16_t)(inPort->internalRing.writeCount -
-			                                   inPort->internalRing.readCount);
+			uint16_t internalUsed = (uint16_t)(inPort->internalRing.write.count -
+			                                   inPort->internalRing.read.count);
 			uint32_t frameBytes = (inPort->sampleRate == 8000u) ? 256u : 512u;
 			if (internalUsed < frameBytes &&
-			    (inPort->sharedRing.writeCount != inPort->sharedRing.readCount || internalUsed == 0)) {
+			    (inPort->sharedRing.write.count != inPort->sharedRing.read.count || internalUsed == 0)) {
 				srcSamples = (int16x4_t *)inPort->mixInputBuf;
 				if (srcSamples == NULL) {
 					continue;
