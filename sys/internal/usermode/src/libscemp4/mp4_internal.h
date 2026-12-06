@@ -830,6 +830,13 @@ inline Mp4FileStreamDataReader::~Mp4FileStreamDataReader()
 }
 
 /* H.264 SPS / VUI parsed entry (80 bytes) */
+/* Audio sample entry fields (channelcount, samplesize, samplerate) */
+struct Mp4AudioSampleEntry {
+	uint16_t channels;
+	uint16_t bitsPerSample;
+	uint16_t sampleRate;
+};
+
 struct Mp4AvcSpsInfo {
 	int32_t  nalSize;
 	uint8_t  valid;
@@ -934,9 +941,7 @@ public:
 	uint16_t                   tx3gFontPad;
 	Mp4FontRecord             *tx3gFonts;
 	int32_t                    streamFlags;
-	uint16_t                   audioChannels;
-	uint16_t                   audioBitsPerSample;
-	uint16_t                   audioSampleRate;
+	Mp4AudioSampleEntry        audioEntry;
 	uint16_t                   audioRatePad;
 };
 

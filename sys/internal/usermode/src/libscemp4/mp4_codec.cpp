@@ -7,6 +7,8 @@ static const uint32_t kAacSampleRates[16] = {
 
 /* MPEG-4 ESDS descriptor header */
 struct Mp4EsdsDescriptor {
+	Mp4EsdsDescriptor() : tag(0), headerLength(0), payloadSize(0), rawPtr(NULL) {}
+
 	uint32_t       tag;
 	int32_t        headerLength;
 	int32_t        payloadSize;
@@ -22,17 +24,13 @@ int mp4ParseEsdsDescriptor(Mp4EsdsDescriptor *outDesc, const uint8_t *buf, int32
 	int32_t hdrLen = 1;
 	int32_t sizeVal = 0;
 	const uint8_t *cur = buf + 1;
-	while (true) {
-		uint8_t byteVal = *cur;
-		sizeVal = (sizeVal << 7) | (byteVal & 0x7F);
+	do {
+		sizeVal = (*cur & 0x7F) | (sizeVal << 7);
 		outDesc->payloadSize = sizeVal;
 		if (hdrLen >= maxLen)
 			break;
-		cur++;
 		hdrLen++;
-		if ((byteVal & 0x80u) == 0)
-			break;
-	}
+	} while ((*cur++ & 0x80) != 0);
 
 	outDesc->headerLength = hdrLen;
 	if (hdrLen + sizeVal > maxLen) {
@@ -43,7 +41,7 @@ int mp4ParseEsdsDescriptor(Mp4EsdsDescriptor *outDesc, const uint8_t *buf, int32
 	return 1;
 }
 
-static inline __attribute__((always_inline)) int mp4ParseEsdsSubDescriptor(const Mp4EsdsDescriptor *parent, int32_t offset, Mp4EsdsDescriptor *outChild)
+int mp4ParseEsdsSubDescriptor(const Mp4EsdsDescriptor *parent, int32_t offset, Mp4EsdsDescriptor *outChild)
 {
 	const uint8_t *start = parent->rawPtr + parent->headerLength + offset;
 	int32_t remaining = parent->payloadSize - offset;
@@ -95,26 +93,11 @@ int Mp4PassthroughExtractor::extractSample(Mp4DemuxSample *sample, Mp4Movie *mov
 }
 
 /* Audio sample extractor (minimum 8KB buffer) */
-class Mp4AudioExtractor : public Mp4SampleExtractor {
+class Mp4AudioExtractor : public Mp4PassthroughExtractor {
 public:
 	virtual ~Mp4AudioExtractor() {}
 	virtual int getOutputSize(int sampleSize) { return (sampleSize < 0x2000) ? 0x2000 : sampleSize; }
-	virtual int extractSample(Mp4DemuxSample *sample, Mp4Movie *movie, int64_t offset, int sampleSize, int *outSize);
 };
-
-int Mp4AudioExtractor::extractSample(Mp4DemuxSample *sample, Mp4Movie *movie, int64_t offset, int sampleSize, int *outSize)
-{
-	if (mp4EnsureSampleCapacity(sample, sampleSize) == 0) {
-		*outSize = 0;
-		return MP4_ERR_GENERIC;
-	}
-	int err = movie->readData(offset, (uint32_t)sampleSize, sample->data);
-	if (err == MP4_OK) {
-		sample->size = sampleSize;
-		*outSize = sampleSize;
-	}
-	return err;
-}
 
 /* H.264/AVC Annex-B sample extractor */
 class Mp4AvcExtractor : public Mp4SampleExtractor {
@@ -214,24 +197,22 @@ int Mp4AvcExtractor::extractSample(Mp4DemuxSample *sample, Mp4Movie *movie, int6
 		}
 
 		const uint8_t *cur = this->avcCBuffer + 6;
-		int spsCount = this->avcCBuffer[5] & 0x1F;
-		for (int i = 0; i < spsCount; i++) {
-			int32_t consumed = 0;
-			if (this->appendNal3ByteStartCode(sample, cur, &consumed) == 0) {
+		for (uint32_t spsCount = this->avcCBuffer[5] & 0x1F; spsCount != 0; spsCount--) {
+			int32_t spsLength;
+			if (this->appendNal3ByteStartCode(sample, cur, &spsLength) == 0) {
 				*outSize = 0;
 				return MP4_ERR_GENERIC;
 			}
-			cur += consumed;
+			cur += spsLength;
 		}
 
-		int ppsCount = *cur++;
-		for (int i = 0; i < ppsCount; i++) {
-			int32_t consumed = 0;
-			if (this->appendNal4ByteStartCode(sample, cur, &consumed) == 0) {
+		for (uint32_t ppsCount = *cur++; ppsCount != 0; ppsCount--) {
+			int32_t ppsLength;
+			if (this->appendNal4ByteStartCode(sample, cur, &ppsLength) == 0) {
 				*outSize = 0;
 				return MP4_ERR_GENERIC;
 			}
-			cur += consumed;
+			cur += ppsLength;
 		}
 	} else {
 		if (mp4EnsureSampleCapacity(sample, startCodeSlack + sampleSize) == 0) {
@@ -244,7 +225,7 @@ int Mp4AvcExtractor::extractSample(Mp4DemuxSample *sample, Mp4Movie *movie, int6
 	int32_t remaining = sampleSize;
 
 	while (remaining > this->nalLengthSize) {
-		uint8_t lenBytes[4];
+		uint8_t lenBytes[8];
 		int err = movie->readData(curOffset, (uint32_t)this->nalLengthSize, lenBytes);
 		if (err != MP4_OK) {
 			*outSize = 0;
@@ -298,12 +279,29 @@ static Mp4ListNode<Mp4AvcSpsInfo> *mp4SpsListFindPrev(Mp4ListNode<Mp4AvcSpsInfo>
 	return mp4SpsListFindPrev(node->next, target);
 }
 
+static inline __attribute__((always_inline)) void mp4SpsListClear(Mp4List<Mp4AvcSpsInfo> *list)
+{
+	while (list->count != 0) {
+		sceKernelLockLwMutex(&list->mutex, 1, NULL);
+		Mp4ListNode<Mp4AvcSpsInfo> *tail = list->tail;
+		if (list->count != 0 && tail != NULL) {
+			Mp4ListNode<Mp4AvcSpsInfo> *prev = mp4SpsListFindPrev(tail, tail);
+			if (prev != NULL)
+				prev->next = NULL;
+			mp4MspaceFree(tail);
+			list->tail = prev;
+			list->count--;
+			list->totalBytes -= sizeof(Mp4ListNode<Mp4AvcSpsInfo>);
+		}
+		sceKernelUnlockLwMutex(&list->mutex, 1);
+	}
+}
+
 Mp4StreamFormat::Mp4StreamFormat(int32_t inFlags)
 {
 	SceKernelLwMutexOptParam opt;
 	Mp4AvcSpsInfo zeroSps;
 
-	this->format = MP4_FORMAT_UNKNOWN;
 	this->codecConfig = NULL;
 	this->codecConfigSize = 0;
 	this->esdsDecoderConfig = NULL;
@@ -338,11 +336,11 @@ Mp4StreamFormat::Mp4StreamFormat(int32_t inFlags)
 	this->spsList.sentinel = sentinel;
 	this->streamFlags = inFlags;
 
+	sceClibMemset(&this->format, 0, sizeof(this->format));
 	sceClibMemset(&this->selectedDesc, 0, sizeof(this->selectedDesc));
 	sceClibMemset(&this->tx3gDisplayFlags, 0, 40);
-	this->audioChannels = 0;
-	this->audioBitsPerSample = 0;
-	this->audioSampleRate = 0;
+	mp4SpsListClear(&this->spsList);
+	sceClibMemset(&this->audioEntry, 0, sizeof(this->audioEntry));
 }
 
 Mp4StreamFormat::~Mp4StreamFormat()
@@ -355,12 +353,11 @@ Mp4StreamFormat::~Mp4StreamFormat()
 		mp4MspaceFree(this->codecConfig);
 		this->codecConfig = NULL;
 	}
-	if (this->extractor != NULL) {
+	if (this->extractor != NULL)
 		delete this->extractor;
-		this->extractor = NULL;
-	}
+	this->extractor = NULL;
 	if (this->tx3gFonts != NULL) {
-		for (uint16_t i = 0; i < this->tx3gFontCount; i++) {
+		for (uint32_t i = 0; i < this->tx3gFontCount; i++) {
 			if (this->tx3gFonts[i].fontName != NULL) {
 				mp4MspaceFree(this->tx3gFonts[i].fontName);
 				this->tx3gFonts[i].fontName = NULL;
@@ -370,20 +367,7 @@ Mp4StreamFormat::~Mp4StreamFormat()
 		this->tx3gFonts = NULL;
 	}
 
-	while (this->spsList.count != 0) {
-		sceKernelLockLwMutex(&this->spsList.mutex, 1, NULL);
-		if (this->spsList.count != 0 && this->spsList.tail != NULL) {
-			Mp4ListNode<Mp4AvcSpsInfo> *tail = this->spsList.tail;
-			Mp4ListNode<Mp4AvcSpsInfo> *prev = mp4SpsListFindPrev(tail, tail);
-			if (prev != NULL)
-				prev->next = NULL;
-			mp4MspaceFree(tail);
-			this->spsList.tail = prev;
-			this->spsList.count--;
-			this->spsList.totalBytes -= sizeof(Mp4ListNode<Mp4AvcSpsInfo>);
-		}
-		sceKernelUnlockLwMutex(&this->spsList.mutex, 1);
-	}
+	mp4SpsListClear(&this->spsList);
 
 	if (this->spsList.isShallowCopy == 0) {
 		if (this->spsList.beginIter != NULL)
@@ -398,66 +382,69 @@ Mp4StreamFormat::~Mp4StreamFormat()
 
 int Mp4StreamFormat::parseEsdsAtom(Mp4Atom *esdsAtom)
 {
-	uint8_t *buf = NULL;
-	if (esdsAtom != NULL) {
-		buf = esdsAtom->mapBuffer();
-		if (buf != NULL)
-			buf += esdsAtom->getHeaderSize();
-	}
-	if (buf == NULL || buf[0] != 0) {
+	uint8_t *mapped = NULL;
+	uint8_t *buf;
+	if (esdsAtom != NULL)
+		mapped = esdsAtom->mapBuffer();
+	if (mapped == NULL || (buf = mapped + esdsAtom->getHeaderSize()) == NULL || buf[0] != 0) {
 		if (esdsAtom != NULL)
 			esdsAtom->unmapBuffer();
 		return 0;
 	}
 
-	int32_t payloadSize = (int32_t)esdsAtom->getSize() - esdsAtom->getHeaderSize();
+	int32_t payloadSize = (int32_t)(esdsAtom->getSize() - esdsAtom->getHeaderSize());
 	Mp4EsdsDescriptor esDesc;
 	sceClibMemset(&esDesc, 0, sizeof(esDesc));
 	if (mp4ParseEsdsDescriptor(&esDesc, buf + 4, payloadSize - 4) == 0 || esDesc.tag != 3) {
-		esdsAtom->unmapBuffer();
+		if (esdsAtom != NULL)
+			esdsAtom->unmapBuffer();
 		return 0;
 	}
 
-	uint8_t esFlags = buf[esDesc.headerLength + 6];
+	uint8_t esFlags = esDesc.rawPtr[esDesc.headerLength + 2];
 	int32_t subOff = 3;
 	if ((esFlags & 0x80u) != 0)
-		subOff += 2;
+		subOff = 5;
 	if ((esFlags & 0x40u) != 0)
-		subOff += buf[esDesc.headerLength + 4 + subOff] + 1;
+		subOff += esDesc.rawPtr[esDesc.headerLength + subOff] + 1;
 	if ((esFlags & 0x20u) != 0)
 		subOff += 2;
 
 	Mp4EsdsDescriptor decCfgDesc;
 	sceClibMemset(&decCfgDesc, 0, sizeof(decCfgDesc));
 	if (mp4ParseEsdsSubDescriptor(&esDesc, subOff, &decCfgDesc) == 0) {
-		esdsAtom->unmapBuffer();
+		if (esdsAtom != NULL)
+			esdsAtom->unmapBuffer();
 		return 0;
 	}
 
 	this->esdsDecoderConfigSize = decCfgDesc.payloadSize;
 	this->esdsDecoderConfig = (uint8_t *)mp4MspaceAllocZero(4, (SceSize)decCfgDesc.payloadSize);
 	if (this->esdsDecoderConfig == NULL) {
-		esdsAtom->unmapBuffer();
+		if (esdsAtom != NULL)
+			esdsAtom->unmapBuffer();
 		return 0;
 	}
 	sceClibMemcpy_safe(this->esdsDecoderConfig, decCfgDesc.rawPtr + decCfgDesc.headerLength, (SceSize)this->esdsDecoderConfigSize);
 
 	Mp4EsdsDescriptor decSpecInfo;
-	sceClibMemset(&decSpecInfo, 0, sizeof(decSpecInfo));
 	if (mp4ParseEsdsSubDescriptor(&decCfgDesc, 13, &decSpecInfo) == 0) {
-		esdsAtom->unmapBuffer();
+		if (esdsAtom != NULL)
+			esdsAtom->unmapBuffer();
 		return 0;
 	}
 
 	this->codecConfigSize = decSpecInfo.payloadSize;
 	this->codecConfig = (uint8_t *)mp4MspaceAllocZero(4, (SceSize)decSpecInfo.payloadSize);
 	if (this->codecConfig == NULL) {
-		esdsAtom->unmapBuffer();
+		if (esdsAtom != NULL)
+			esdsAtom->unmapBuffer();
 		return 0;
 	}
 	sceClibMemcpy_safe(this->codecConfig, decSpecInfo.rawPtr + decSpecInfo.headerLength, (SceSize)this->codecConfigSize);
 
-	esdsAtom->unmapBuffer();
+	if (esdsAtom != NULL)
+		esdsAtom->unmapBuffer();
 	return 1;
 }
 
@@ -475,128 +462,113 @@ Mp4AvcSpsInfo *Mp4StreamFormat::getSpsInfo(uint32_t index)
 
 uint32_t Mp4StreamFormat::bumpAvcLevel(Mp4AvcSpsInfo *sps)
 {
-	uint32_t level = sps->levelIdc;
+	int32_t level = sps->levelIdc;
 	if (level >= 10 && level <= 12) {
 		level++;
 		sps->levelIdc = (uint8_t)level;
-		return level;
-	}
-	switch (level) {
-	case 13:
-		sps->levelIdc = 20;
-		return 20;
-	case 20:
-	case 21:
+	} else if (level == 13) {
+		level = 20;
+		sps->levelIdc = (uint8_t)level;
+	} else if (level == 20 || level == 21) {
 		level++;
 		sps->levelIdc = (uint8_t)level;
-		return level;
-	case 22:
-		sps->levelIdc = 30;
-		return 30;
-	case 30:
-	case 31:
-		sps->levelIdc = 32;
-		return 32;
-	case 32:
-		sps->levelIdc = 40;
-		return 40;
-	default:
-		return level;
+	} else if (level == 22) {
+		level = 30;
+		sps->levelIdc = (uint8_t)level;
+	} else if (level == 30 || level == 31) {
+		level = 32;
+		sps->levelIdc = (uint8_t)level;
+	} else if (level == 32) {
+		level = 40;
+		sps->levelIdc = (uint8_t)level;
 	}
+	return level;
 }
 
 int Mp4StreamFormat::readExpGolomb(uint8_t *bitOffset, int32_t *outVal, const uint8_t *data, uint32_t maxVal)
 {
+	uint8_t startBit = *bitOffset;
+	int32_t ret = 0;
 	uint32_t maxBits = 0;
-	if (maxVal > 1) {
-		do {
-			maxBits++;
-		} while ((1ULL << maxBits) < (uint64_t)maxVal);
-	}
+	while ((uint64_t)(1 << maxBits) < maxVal)
+		maxBits++;
 
-	int32_t bitPos = *bitOffset;
-	uint32_t leadingZeros = 0;
-	uint8_t curByte = (uint8_t)(data[0] << bitPos);
-
-	while (true) {
+	uint8_t curByte = (uint8_t)(data[0] << startBit);
+	uint32_t leadingZeros = (uint32_t)-1;
+	int32_t bitPos = startBit - 1;
+	uint8_t bit;
+	do {
+		bitPos++;
+		leadingZeros++;
 		if ((bitPos & 7) == 0)
 			curByte = data[bitPos >> 3];
-		uint8_t bit = (uint8_t)(curByte >> 7);
+		bit = (uint8_t)(curByte >> 7);
 		curByte = (uint8_t)((curByte & 0x7Fu) << 1);
-		bitPos++;
-		if (bit != 0)
-			break;
-		leadingZeros++;
-	}
+	} while (bit == 0);
 
 	if (leadingZeros > maxBits)
 		return -1;
 
-	int32_t suffix = 0;
+	int32_t suffix = ret;
 	for (uint32_t i = 0; i < leadingZeros; i++) {
-		if ((bitPos & 7) == 0)
-			curByte = data[bitPos >> 3];
-		suffix = (suffix << 1) | ((curByte & 0x80u) != 0 ? 1 : 0);
+		uint32_t pos = startBit + leadingZeros + 1 + i;
+		if ((pos & 7) == 0)
+			curByte = data[pos >> 3];
+		suffix = (suffix << 1) | (curByte >> 7);
 		curByte = (uint8_t)((curByte & 0x7Fu) << 1);
-		bitPos++;
 	}
 
-	*bitOffset = (uint8_t)(*bitOffset + 2 * leadingZeros + 1);
-	*outVal = (leadingZeros != 0) ? ((1 << leadingZeros) + suffix - 1) : 0;
-	return 0;
+	*bitOffset = (uint8_t)(startBit + 2 * leadingZeros + 1);
+	*outVal = (leadingZeros != 0) ? ((1 << leadingZeros) + suffix - 1) : ret;
+	return ret;
 }
 
 int Mp4StreamFormat::readBits(const uint8_t **ptr, uint8_t *bitOffset, uint32_t numBits, int32_t *outVal, uint32_t maxVal, bool isExpGolomb)
 {
-	if (isExpGolomb) {
+	if (!isExpGolomb) {
+		if (numBits == 0)
+			return 0;
+
+		if (numBits == 1) {
+			*outVal = ((**ptr << *bitOffset) >> 7) & 1;
+			*bitOffset += 1;
+			*ptr += *bitOffset >> 3;
+			*bitOffset &= 7;
+		} else if (numBits < 8) {
+			*outVal = 0;
+			for (uint32_t i = 0; i < numBits; i++) {
+				*outVal = (*outVal << 1) | (((**ptr << *bitOffset) >> 7) & 1);
+				*bitOffset += 1;
+				*ptr += *bitOffset >> 3;
+				*bitOffset &= 7;
+			}
+		} else if ((numBits >> 3) != 0) {
+			uint8_t numBytes = (uint8_t)(numBits >> 3);
+			const uint8_t *cur = *ptr;
+			int32_t accum = 0;
+			for (int32_t i = 0; i < numBytes; i++) {
+				uint8_t hi = (uint8_t)(cur[i] << *bitOffset);
+				uint8_t lo = (uint8_t)(cur[i + 1] >> (8 - *bitOffset));
+				accum = (accum << 8) | (uint8_t)(hi | lo);
+			}
+			*outVal = accum;
+			*ptr = cur + numBytes;
+			*ptr += *bitOffset >> 3;
+			*bitOffset &= 7;
+		}
+	} else {
 		if (this->readExpGolomb(bitOffset, outVal, *ptr, maxVal) < 0)
 			return 0;
-		*ptr += (*bitOffset >> 3);
-		*bitOffset &= 7u;
-		return 1;
+		*ptr += *bitOffset >> 3;
+		*bitOffset &= 7;
 	}
-
-	if (numBits == 0)
-		return 0;
-
-	if (numBits == 1) {
-		*outVal = (((**ptr << *bitOffset) & 0x80u) != 0) ? 1 : 0;
-		uint8_t nextBit = (uint8_t)(*bitOffset + 1);
-		*ptr += (nextBit >> 3);
-		*bitOffset = nextBit & 7u;
-		return 1;
-	}
-
-	if (numBits >= 8) {
-		uint32_t numBytes = (uint8_t)(numBits >> 3);
-		int32_t accum = 0;
-		const uint8_t *cur = *ptr;
-		for (uint32_t i = 0; i < numBytes; i++) {
-			uint8_t hi = (uint8_t)(cur[i] << *bitOffset);
-			uint8_t lo = (uint8_t)(cur[i + 1] >> (8 - *bitOffset));
-			accum = (accum << 8) | (uint8_t)(hi | lo);
-		}
-		*outVal = accum;
-		*ptr = cur + numBytes + (*bitOffset >> 3);
-		*bitOffset &= 7u;
-		return 1;
-	}
-
-	int32_t accum = 0;
-	for (uint32_t i = 0; i < numBits; i++) {
-		accum = (accum << 1) | ((((**ptr << *bitOffset) & 0x80u) != 0) ? 1 : 0);
-		uint8_t nextBit = (uint8_t)(*bitOffset + 1);
-		*ptr += (nextBit >> 3);
-		*bitOffset = nextBit & 7u;
-	}
-	*outVal = accum;
 	return 1;
 }
 
 bool Mp4StreamFormat::skipHrdParameters(const uint8_t **ptr, uint8_t *bitOffset)
 {
+	int32_t discarded;
 	int32_t cpbCntMinus1 = 0;
-	int32_t discarded = 0;
 
 	if (this->readBits(ptr, bitOffset, 0, &cpbCntMinus1, 32, true) == 0)
 		return false;
@@ -605,16 +577,14 @@ bool Mp4StreamFormat::skipHrdParameters(const uint8_t **ptr, uint8_t *bitOffset)
 	if (this->readBits(ptr, bitOffset, 4, &discarded, 0, false) == 0)
 		return false;
 
-	if (cpbCntMinus1 != -1) {
-		for (uint32_t i = 0; i <= (uint32_t)cpbCntMinus1; i++) {
-			if (this->readBits(ptr, bitOffset, 0, &discarded, 0xFFFFFFFDu, true) == 0)
-				return false;
-			if (this->readBits(ptr, bitOffset, 0, &discarded, 0xFFFFFFFDu, true) == 0)
-				return false;
-			uint8_t nextBit = (uint8_t)(*bitOffset + 1);
-			*ptr += (nextBit >> 3);
-			*bitOffset = nextBit & 7u;
-		}
+	for (uint32_t i = 0; i < (uint32_t)(cpbCntMinus1 + 1); i++) {
+		if (this->readBits(ptr, bitOffset, 0, &discarded, 0xFFFFFFFDu, true) == 0)
+			return false;
+		if (this->readBits(ptr, bitOffset, 0, &discarded, 0xFFFFFFFDu, true) == 0)
+			return false;
+		*bitOffset += 1;
+		*ptr += *bitOffset >> 3;
+		*bitOffset &= 7;
 	}
 
 	if (this->readBits(ptr, bitOffset, 5, &discarded, 0, false) == 0)
@@ -1028,9 +998,9 @@ int Mp4StreamFormat::parseAudioSampleEntry(Mp4Atom *sampleEntryAtom)
 			buf += sampleEntryAtom->getHeaderSize();
 	}
 	if (this->format == MP4_FORMAT_AAC) {
-		this->audioChannels = mp4ReadBe16(buf + 16);
-		this->audioBitsPerSample = mp4ReadBe16(buf + 18);
-		this->audioSampleRate = mp4ReadBe16(buf + 24);
+		this->audioEntry.channels = mp4ReadBe16(buf + 16);
+		this->audioEntry.bitsPerSample = mp4ReadBe16(buf + 18);
+		this->audioEntry.sampleRate = mp4ReadBe16(buf + 24);
 	}
 	if (sampleEntryAtom != NULL)
 		sampleEntryAtom->unmapBuffer();
@@ -1220,10 +1190,10 @@ int Mp4StreamFormat::fillAudioDesc(Mp4StreamDescription *outDesc)
 	outDesc->streamType = 1;
 	outDesc->codecType = 2;
 
-	if (this->audioChannels != 0 && this->audioSampleRate != 0 && this->audioBitsPerSample != 0) {
-		outDesc->maxReorderOrChannels = this->audioChannels;
-		outDesc->heightOrBitsPerSample = this->audioBitsPerSample;
-		outDesc->widthOrSampleRate = this->audioSampleRate;
+	if (this->audioEntry.channels > 0 && this->audioEntry.sampleRate > 0 && this->audioEntry.bitsPerSample > 0) {
+		outDesc->maxReorderOrChannels = this->audioEntry.channels;
+		outDesc->heightOrBitsPerSample = this->audioEntry.bitsPerSample;
+		outDesc->widthOrSampleRate = this->audioEntry.sampleRate;
 	} else if (this->codecConfigSize == 0) {
 		outDesc->maxReorderOrChannels = 2;
 		outDesc->widthOrSampleRate = 48000;
@@ -1238,10 +1208,17 @@ int Mp4StreamFormat::fillAudioDesc(Mp4StreamDescription *outDesc)
 		outDesc->widthOrSampleRate = kAacSampleRates[srIdx];
 	}
 
-	const uint8_t *dec = this->esdsDecoderConfig;
-	outDesc->refFramesOrBufferSize = ((uint32_t)dec[2] << 16) | ((uint32_t)dec[3] << 8) | dec[4];
-	outDesc->profileOrBitrateMax = mp4ReadBe32(dec + 5);
-	outDesc->levelOrBitrateAvg = mp4ReadBe32(dec + 9);
+	outDesc->refFramesOrBufferSize = this->esdsDecoderConfig[4] |
+	                                 ((uint32_t)this->esdsDecoderConfig[3] << 8) |
+	                                 ((uint32_t)this->esdsDecoderConfig[2] << 16);
+	outDesc->profileOrBitrateMax = this->esdsDecoderConfig[8] |
+	                               ((uint32_t)this->esdsDecoderConfig[7] << 8) |
+	                               ((uint32_t)this->esdsDecoderConfig[6] << 16) |
+	                               ((uint32_t)this->esdsDecoderConfig[5] << 24);
+	outDesc->levelOrBitrateAvg = this->esdsDecoderConfig[12] |
+	                             ((uint32_t)this->esdsDecoderConfig[11] << 8) |
+	                             ((uint32_t)this->esdsDecoderConfig[10] << 16) |
+	                             ((uint32_t)this->esdsDecoderConfig[9] << 24);
 
 	if (this->codecConfigSize < 256) {
 		outDesc->configSize = (uint16_t)this->codecConfigSize;
@@ -1341,7 +1318,6 @@ bool Mp4StreamFormat::selectStreamDescription(const Mp4StreamDescription *desc)
 
 	Mp4StreamDescription candidate;
 	sceClibMemset(&candidate, 0, sizeof(candidate));
-	bool matched = false;
 	for (uint32_t i = 0; ; i++) {
 		if (this->getStreamDescription(&candidate, i, 0) == 0)
 			return false;
@@ -1351,37 +1327,26 @@ bool Mp4StreamFormat::selectStreamDescription(const Mp4StreamDescription *desc)
 		    sceClibMemcmp(candidate.configData, desc->configData, candidate.configSize) != 0)
 			continue;
 		if (candidate.streamType == 0) {
-			if (candidate.frameDuration == desc->frameDuration &&
-			    candidate.heightOrBitsPerSample == desc->heightOrBitsPerSample &&
-			    candidate.widthOrSampleRate == desc->widthOrSampleRate) {
-				matched = true;
-				break;
-			}
+			if (candidate.frameDuration != desc->frameDuration ||
+			    candidate.heightOrBitsPerSample != desc->heightOrBitsPerSample ||
+			    candidate.widthOrSampleRate != desc->widthOrSampleRate)
+				continue;
 		} else if (candidate.streamType == 1) {
-			if (candidate.maxReorderOrChannels == desc->maxReorderOrChannels &&
-			    candidate.heightOrBitsPerSample == desc->heightOrBitsPerSample &&
-			    candidate.widthOrSampleRate == desc->widthOrSampleRate) {
-				matched = true;
-				break;
-			}
-		} else {
-			matched = true;
-			break;
+			if (candidate.maxReorderOrChannels != desc->maxReorderOrChannels ||
+			    candidate.heightOrBitsPerSample != desc->heightOrBitsPerSample ||
+			    candidate.widthOrSampleRate != desc->widthOrSampleRate)
+				continue;
 		}
+
+		if (this->format == MP4_FORMAT_AAC) {
+			this->extractor = new Mp4AudioExtractor();
+		} else if (this->format == MP4_FORMAT_AVC) {
+			this->extractor = new Mp4AvcExtractor(this->codecConfig, this->codecConfigSize);
+		} else {
+			this->extractor = new Mp4PassthroughExtractor();
+		}
+		return this->extractor != NULL;
 	}
-
-	if (!matched)
-		return false;
-
-	if (this->format == MP4_FORMAT_AAC) {
-		this->extractor = new Mp4AudioExtractor();
-	} else if (this->format == MP4_FORMAT_AVC) {
-		this->extractor = new Mp4AvcExtractor(this->codecConfig, this->codecConfigSize);
-	} else {
-		this->extractor = new Mp4PassthroughExtractor();
-	}
-
-	return this->extractor != NULL;
 }
 
 bool Mp4StreamFormat::isVideo() const
