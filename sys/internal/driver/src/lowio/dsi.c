@@ -577,7 +577,7 @@ static inline __attribute__((always_inline)) unsigned DsiPanelProgram(
 }
 
 /* Head 1, output 1: a fixed-blanking program. */
-static inline __attribute__((always_inline)) unsigned DsiFixedProgram(
+static unsigned DsiFixedProgram(
 	uint32_t *program, const DsiContext *ctx, const DsiVicMode *mode)
 {
 	uint32_t width, pixels;
@@ -615,7 +615,7 @@ static inline __attribute__((always_inline)) unsigned DsiFixedProgram(
 }
 
 /* Head 1: a progressive HDMI video program; returns the end of the program. */
-static inline __attribute__((always_inline)) uint32_t *DsiProgressiveProgram(
+static uint32_t *DsiProgressiveProgram(
 	uint32_t *program, const DsiContext *ctx, const DsiVicMode *mode)
 {
 	uint32_t *p = program;
@@ -696,7 +696,7 @@ static inline __attribute__((always_inline)) uint32_t *DsiProgressiveProgram(
 }
 
 /* Head 1: an interlaced HDMI video program, both fields; returns its end. */
-static inline __attribute__((always_inline)) uint32_t *DsiInterlacedProgram(
+static uint32_t *DsiInterlacedProgram(
 	uint32_t *program, const DsiContext *ctx, const DsiVicMode *mode)
 {
 	uint32_t *p = program;
@@ -791,6 +791,16 @@ static inline void DsiSetLaneConfig(volatile SceDsiRegisters *regs,
 		regs->laneConfig[3] = (regs->laneConfig[3] & ~3U) | 2;
 }
 
+static int DsiBuildHdmiProgram(uint32_t *program, const DsiContext *ctx,
+	const DsiVicMode *mode)
+{
+	if (ctx->output == 1)
+		return DsiFixedProgram(program, ctx, mode);
+	if (mode->interlaced)
+		return DsiInterlacedProgram(program, ctx, mode) - program;
+	return DsiProgressiveProgram(program, ctx, mode) - program;
+}
+
 int sceDsiStartMaster(unsigned head)
 {
 	DsiContext *ctx;
@@ -798,7 +808,6 @@ int sceDsiStartMaster(unsigned head)
 	const DsiVicMode *mode;
 	const DsiPhyTiming *phy;
 	uint32_t program[63];
-	uint32_t *p;
 	uint32_t intr;
 	int count, i;
 
@@ -833,15 +842,7 @@ int sceDsiStartMaster(unsigned head)
 		regs->continuousClock = 0;
 		regs->phyReset = 1;
 		regs->programReset = 0xffffffff;
-		if (ctx->output == 1) {
-			count = DsiFixedProgram(program, &s_dsi[1], mode);
-		} else {
-			if (!mode->interlaced)
-				p = DsiProgressiveProgram(program, &s_dsi[1], mode);
-			else
-				p = DsiInterlacedProgram(program, &s_dsi[1], mode);
-			count = p - program;
-		}
+		count = DsiBuildHdmiProgram(program, ctx, mode);
 	} else {
 		regs->laneEnable = 7;
 		regs->continuousClock = 0;
@@ -1074,11 +1075,13 @@ static int DsiSysEvent(int resume, int eventId, void *args, void *opt)
 	(void)opt;
 	switch (resume) {
 	case 0:
-		if (eventId == 0x4004) {
+		switch (eventId) {
+		case 0x4004:
 			sceDsiStopDisplay(0);
 			sceDsiStopDisplay(1);
 			sceDsiStopMaster(0);
 			sceDsiStopMaster(1);
+			break;
 		}
 		break;
 	}

@@ -218,42 +218,46 @@ static int IftuSysEvent(int resume, int eventId, void *args, void *opt)
 	(void)opt;
 	switch (resume) {
 	case 0:
-		if (eventId != 0x4005)
-			break;
-		for (plane = s_iftuPlanes; plane != converter; plane++) {
-			intr = sceKernelSpinlockLowLockCpuSuspendIntr(&plane->lock);
-			if (plane->state == IFTU_STATE_DISABLED) {
+		switch (eventId) {
+		case 0x4005:
+			for (plane = s_iftuPlanes; plane != converter; plane++) {
+				intr = sceKernelSpinlockLowLockCpuSuspendIntr(&plane->lock);
+				if (plane->state == IFTU_STATE_DISABLED) {
+					sceKernelSpinlockLowUnlockCpuResumeIntr(&plane->lock, intr);
+					continue;
+				}
+				IftuStop(plane);
 				sceKernelSpinlockLowUnlockCpuResumeIntr(&plane->lock, intr);
-				continue;
 			}
-			IftuStop(plane);
-			sceKernelSpinlockLowUnlockCpuResumeIntr(&plane->lock, intr);
+			break;
 		}
 		break;
 	case 1:
-		if (eventId != 0x10005)
+		switch (eventId) {
+		case 0x10005:
+			ScePervasiveForDriver_07F2A738();
+			ScePervasiveForDriver_E92E28FF();
+			(void)converter->registers->pathConfig;
+			LowioDsb();
+			converter->registers->pathConfig = 0x108;
+			sceKernelEnableIntr(converter->intrCode);
+			intr = sceKernelSpinlockLowLockCpuSuspendIntr(&converter->lock);
+			if (converter->state != IFTU_STATE_DISABLED) {
+				IftuLoadCsc1(converter->registers, &converter->cscParams1);
+				LowioDmb();
+			}
+			sceKernelSpinlockLowUnlockCpuResumeIntr(&converter->lock, intr);
+			intr = sceKernelSpinlockLowLockCpuSuspendIntr(&converter->lock);
+			if (converter->state != IFTU_STATE_DISABLED) {
+				IftuLoadCsc2(converter->registers, &converter->cscParams2);
+				LowioDmb();
+			}
+			sceKernelSpinlockLowUnlockCpuResumeIntr(&converter->lock, intr);
+			(void)converter->registers->pathConfig;
+			LowioDsb();
+			ScePervasiveForDriver_5AFE0AF0();
 			break;
-		ScePervasiveForDriver_07F2A738();
-		ScePervasiveForDriver_E92E28FF();
-		(void)converter->registers->pathConfig;
-		LowioDsb();
-		converter->registers->pathConfig = 0x108;
-		sceKernelEnableIntr(converter->intrCode);
-		intr = sceKernelSpinlockLowLockCpuSuspendIntr(&converter->lock);
-		if (converter->state != IFTU_STATE_DISABLED) {
-			IftuLoadCsc1(converter->registers, &converter->cscParams1);
-			LowioDmb();
 		}
-		sceKernelSpinlockLowUnlockCpuResumeIntr(&converter->lock, intr);
-		intr = sceKernelSpinlockLowLockCpuSuspendIntr(&converter->lock);
-		if (converter->state != IFTU_STATE_DISABLED) {
-			IftuLoadCsc2(converter->registers, &converter->cscParams2);
-			LowioDmb();
-		}
-		sceKernelSpinlockLowUnlockCpuResumeIntr(&converter->lock, intr);
-		(void)converter->registers->pathConfig;
-		LowioDsb();
-		ScePervasiveForDriver_5AFE0AF0();
 		break;
 	}
 	return 0;
@@ -284,8 +288,6 @@ static __attribute__((noinline)) int IftuInit(void)
 
 	memset(s_iftuPlanes, 0, sizeof(s_iftuPlanes));
 	for (i = 0; i < 5; i++) {
-		void *base;
-
 		plane = &s_iftuPlanes[i];
 		plane->bilinear = 1;
 		plane->alpha = 0xff;
@@ -300,6 +302,7 @@ static __attribute__((noinline)) int IftuInit(void)
 			.attr = 2,
 			.paddr = s_iftuDevices[i].paddr,
 		};
+		void *base;
 		ret = sceKernelAllocMemBlockForKernel(s_iftuDevices[i].name, 0x20100806,
 			0x1000, &opt);
 		if (ret < 0)
