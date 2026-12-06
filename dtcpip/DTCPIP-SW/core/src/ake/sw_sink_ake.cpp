@@ -12,6 +12,32 @@ extern "C" int swClearDcDdCopy(void *self);
 
 static SwAkeConfig s_swSinkDefaultConfig(4, 8, 1);
 
+static uint64_t s_swAkeMaskValues[41];
+
+static SwAkeStateMask *swAkeMaskCreate(void *owner, SwAkeStateMask **slot,
+				       uint64_t mask)
+{
+	(void)owner;
+	if (slot == NULL)
+		return NULL;
+	if (*slot != NULL) {
+		delete *slot;
+		*slot = NULL;
+	}
+	*slot = new (std::nothrow) SwAkeStateMask(mask);
+	return *slot;
+}
+
+static void swAkeMaskDestroy(void *owner, SwAkeStateMask **slot)
+{
+	(void)owner;
+	if (slot != NULL && *slot != NULL) {
+		delete *slot;
+		*slot = NULL;
+	}
+}
+
+
 /* ---- SwSinkAkeSession ---- */
 
 SwSinkAkeSession::SwSinkAkeSession(uint8_t isMoveSubOp, uint8_t isMoveFinalize,
@@ -19,9 +45,11 @@ SwSinkAkeSession::SwSinkAkeSession(uint8_t isMoveSubOp, uint8_t isMoveFinalize,
 				   SwAkeTcpChannel *channel, SwContent *content,
 				   uint8_t isMoveAuth)
 	: SwAkeSessionBase(sessionId, config, channel, isMoveAuth),
-	  m_content(content), m_thread(NULL), m_authenticated(0),
+	  m_ownerContext(NULL), m_content(content), m_authenticated(0),
 	  m_isMoveFinalize(isMoveFinalize), m_hasMoveMsg(0), m_reservedC(0)
 {
+	memset(m_sinkMasks, 0, sizeof(m_sinkMasks));
+	memset(m_reservedMove, 0, sizeof(m_reservedMove));
 	m_moveSubOp = isMoveSubOp;
 	memset(&m_moveMsg, 0, sizeof(m_moveMsg));
 }
@@ -33,13 +61,165 @@ SwSinkAkeSession::~SwSinkAkeSession()
 
 void SwSinkAkeSession::cleanupAkeObjects()
 {
+	cleanupAll();
+}
+
+void SwSinkAkeSession::cleanupAll()
+{
+	cleanupMasks();
+	cleanupCrypto();
 	cleanupObjects();
+}
+
+int SwSinkAkeSession::initMasks()
+{
+	if (swAkeMaskCreate(this, &m_stateMasks[0], s_swAkeMaskValues[0]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[3], s_swAkeMaskValues[1]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[4], s_swAkeMaskValues[2]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[1], s_swAkeMaskValues[3]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[2], s_swAkeMaskValues[4]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[7], s_swAkeMaskValues[5]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[8], s_swAkeMaskValues[6]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[5], s_swAkeMaskValues[7]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[6], s_swAkeMaskValues[8]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[11], s_swAkeMaskValues[9]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[12], s_swAkeMaskValues[10]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[9], s_swAkeMaskValues[11]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[10], s_swAkeMaskValues[12]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[15], s_swAkeMaskValues[13]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[16], s_swAkeMaskValues[14]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[13], s_swAkeMaskValues[15]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[14], s_swAkeMaskValues[16]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[17], s_swAkeMaskValues[17]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[19], s_swAkeMaskValues[18]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[18], s_swAkeMaskValues[19]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_stateMasks[20], s_swAkeMaskValues[20]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[0], s_swAkeMaskValues[21]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[1], s_swAkeMaskValues[22]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[2], s_swAkeMaskValues[23]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[3], s_swAkeMaskValues[24]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[4], s_swAkeMaskValues[25]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[5], s_swAkeMaskValues[26]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[6], s_swAkeMaskValues[27]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[7], s_swAkeMaskValues[28]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[8], s_swAkeMaskValues[29]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[9], s_swAkeMaskValues[30]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[10], s_swAkeMaskValues[31]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[11], s_swAkeMaskValues[32]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[12], s_swAkeMaskValues[33]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[13], s_swAkeMaskValues[34]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[14], s_swAkeMaskValues[35]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[15], s_swAkeMaskValues[36]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[16], s_swAkeMaskValues[37]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[17], s_swAkeMaskValues[38]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[18], s_swAkeMaskValues[39]) == NULL)
+		return 2;
+	if (swAkeMaskCreate(this, &m_sinkMasks[19], s_swAkeMaskValues[40]) == NULL)
+		return 2;
+	return 0;
+}
+
+void SwAkeSessionBase::cleanupStateMasks()
+{
+	swAkeMaskDestroy(this, &m_stateMasks[20]);
+	swAkeMaskDestroy(this, &m_stateMasks[19]);
+	swAkeMaskDestroy(this, &m_stateMasks[18]);
+	swAkeMaskDestroy(this, &m_stateMasks[17]);
+	swAkeMaskDestroy(this, &m_stateMasks[16]);
+	swAkeMaskDestroy(this, &m_stateMasks[15]);
+	swAkeMaskDestroy(this, &m_stateMasks[14]);
+	swAkeMaskDestroy(this, &m_stateMasks[13]);
+	swAkeMaskDestroy(this, &m_stateMasks[12]);
+	swAkeMaskDestroy(this, &m_stateMasks[11]);
+	swAkeMaskDestroy(this, &m_stateMasks[10]);
+	swAkeMaskDestroy(this, &m_stateMasks[9]);
+	swAkeMaskDestroy(this, &m_stateMasks[8]);
+	swAkeMaskDestroy(this, &m_stateMasks[7]);
+	swAkeMaskDestroy(this, &m_stateMasks[6]);
+	swAkeMaskDestroy(this, &m_stateMasks[5]);
+	swAkeMaskDestroy(this, &m_stateMasks[4]);
+	swAkeMaskDestroy(this, &m_stateMasks[3]);
+	swAkeMaskDestroy(this, &m_stateMasks[2]);
+	swAkeMaskDestroy(this, &m_stateMasks[1]);
+	swAkeMaskDestroy(this, &m_stateMasks[0]);
+}
+
+void SwSinkAkeSession::cleanupMasks()
+{
+	swAkeMaskDestroy(this, &m_sinkMasks[19]);
+	swAkeMaskDestroy(this, &m_sinkMasks[18]);
+	swAkeMaskDestroy(this, &m_sinkMasks[17]);
+	swAkeMaskDestroy(this, &m_sinkMasks[16]);
+	swAkeMaskDestroy(this, &m_sinkMasks[15]);
+	swAkeMaskDestroy(this, &m_sinkMasks[14]);
+	swAkeMaskDestroy(this, &m_sinkMasks[13]);
+	swAkeMaskDestroy(this, &m_sinkMasks[12]);
+	swAkeMaskDestroy(this, &m_sinkMasks[11]);
+	swAkeMaskDestroy(this, &m_sinkMasks[10]);
+	swAkeMaskDestroy(this, &m_sinkMasks[9]);
+	swAkeMaskDestroy(this, &m_sinkMasks[8]);
+	swAkeMaskDestroy(this, &m_sinkMasks[7]);
+	swAkeMaskDestroy(this, &m_sinkMasks[6]);
+	swAkeMaskDestroy(this, &m_sinkMasks[5]);
+	swAkeMaskDestroy(this, &m_sinkMasks[4]);
+	swAkeMaskDestroy(this, &m_sinkMasks[3]);
+	swAkeMaskDestroy(this, &m_sinkMasks[2]);
+	swAkeMaskDestroy(this, &m_sinkMasks[1]);
+	swAkeMaskDestroy(this, &m_sinkMasks[0]);
+	cleanupStateMasks();
+}
+
+void SwSinkAkeSession::cleanupCrypto()
+{
+	cleanupCryptoObjects();
 }
 
 int SwSinkAkeSession::attachThread(SwSinkAuthThread *thread)
 {
 	m_thread = thread;
-	return initSession();
+	int err = initSession();
+	if (err != 0)
+		return err;
+	return initMasks();
 }
 
 bool SwSinkAkeSession::getActiveMoveLabel(uint8_t *outLabel) const
@@ -60,7 +240,7 @@ int SwSinkAkeSession::notifySrmUpdated()
 		return 1;
 	void *rawPtr = NULL;
 	size_t rawLen = 0;
-	int err = m_peerSrm.getRaw(&rawPtr, &rawLen);
+	int err = m_peerSrm->getRaw(&rawPtr, &rawLen);
 	if (err == 0)
 		m_content->observer()->onSrmUpdated(m_peerAddr, rawPtr, rawLen);
 	return err;
@@ -94,17 +274,17 @@ void SwSinkAkeSession::onKeyCommitted()
 
 void SwSinkAkeSession::onAuthComplete()
 {
-	if (m_peerSrm.length() > 0)
+	if (m_peerSrm->length() > 0)
 		notifySrmUpdated();
-	m_state.transition(SW_AKE_PHASE_DONE, 0);
+	m_state->transition(SW_AKE_PHASE_DONE, 0);
 }
 
 void SwSinkAkeSession::onAuthError(int err, uint8_t sendStatus)
 {
 	m_lastError = err;
 	if (sendStatus && m_channel != NULL) {
-		SwAkePacket *st = SwAkePacket::createStatus(false, m_procInfo.akeLabel(),
-							    m_procInfo.akeProcedure(), 0x0F);
+		SwAkePacket *st = SwAkePacket::createStatus(false, m_procInfo->akeLabel(),
+							    m_procInfo->akeProcedure(), 0x0F);
 		if (st != NULL) {
 			sendPacket(st);
 			delete st;
@@ -118,7 +298,7 @@ void SwSinkAkeSession::onAuthError(int err, uint8_t sendStatus)
 			m_content->observer()->onSinkAuthFailed(m_peerAddr, m_sessionId, err);
 		}
 	}
-	m_state.transition(SW_AKE_PHASE_ERROR, 0);
+	m_state->transition(SW_AKE_PHASE_ERROR, 0);
 	stopChannel();
 }
 
@@ -126,7 +306,7 @@ void SwSinkAkeSession::onSrmError(int err, uint8_t sendStatus)
 {
 	(void)sendStatus;
 	m_lastError = err;
-	m_state.transition(SW_AKE_PHASE_ERROR, 0);
+	m_state->transition(SW_AKE_PHASE_ERROR, 0);
 	if (m_content != NULL && m_content->observer() != NULL)
 		m_content->observer()->onSinkSrmTxFailed(m_peerAddr, err);
 	stopChannel();
@@ -135,7 +315,7 @@ void SwSinkAkeSession::onSrmError(int err, uint8_t sendStatus)
 void SwSinkAkeSession::notifyMoveFinalizeError(int err, uint8_t label)
 {
 	m_lastError = err;
-	m_state.transition(SW_AKE_PHASE_ERROR, 0);
+	m_state->transition(SW_AKE_PHASE_ERROR, 0);
 	if (m_content != NULL && m_content->observer() != NULL)
 		m_content->observer()->onMoveFinalizeFailed(m_peerAddr, label, err);
 	stopChannel();
@@ -144,7 +324,7 @@ void SwSinkAkeSession::notifyMoveFinalizeError(int err, uint8_t label)
 void SwSinkAkeSession::notifyMoveCompleteError(int err, uint8_t label)
 {
 	m_lastError = err;
-	m_state.transition(SW_AKE_PHASE_ERROR, 0);
+	m_state->transition(SW_AKE_PHASE_ERROR, 0);
 	if (m_content != NULL && m_content->observer() != NULL)
 		m_content->observer()->onMoveCompleteFailed(m_peerAddr, label, err);
 	stopChannel();
@@ -153,9 +333,9 @@ void SwSinkAkeSession::notifyMoveCompleteError(int err, uint8_t label)
 void SwSinkAkeSession::onMoveError(int err, uint8_t sendStatus)
 {
 	(void)sendStatus;
-	if (m_state.isMoveFinalize())
+	if (m_state->isMoveFinalize())
 		notifyMoveFinalizeError(err, m_moveMsg.label);
-	else if (m_state.isMoveComplete())
+	else if (m_state->isMoveComplete())
 		notifyMoveCompleteError(err, m_moveMsg.label);
 	else
 		onAuthError(err, 0);
@@ -166,17 +346,17 @@ int SwSinkAkeSession::sendChallengeCommand()
 	SdiDevice *dev = NULL;
 	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
 		return 1;
-	int err = dev->getRandom(m_localNonce, sizeof(m_localNonce));
+	int err = dev->getRandom(m_crypto->localNonce, sizeof(m_crypto->localNonce));
 	if (err != 0)
 		return err;
 	const void *certData = NULL;
 	uint32_t certLen = 0;
-	err = m_localCert.getRaw(&certData, &certLen);
+	err = m_localCert->getRaw(&certData, &certLen);
 	if (err != 0)
 		return err;
-	SwAkePacket *pkt = SwAkePacket::createChallenge(false, m_procInfo.akeLabel(),
-							m_procInfo.akeProcedure(), 0x0F,
-							m_localNonce, certData, certLen);
+	SwAkePacket *pkt = SwAkePacket::createChallenge(false, m_procInfo->akeLabel(),
+							m_procInfo->akeProcedure(), 0x0F,
+							m_crypto->localNonce, certData, certLen);
 	if (pkt == NULL)
 		return 2;
 	err = sendPacket(pkt);
@@ -203,13 +383,13 @@ int SwSinkAkeSession::runAuth(uint8_t akeProc, uint8_t exchKeyType)
 	if (err == 0) {
 		m_keyPending = 1;
 		uint8_t label = (uint8_t)(m_isMove ? m_moveSessionId : m_keyType);
-		err = m_procInfo.set(akeProc, exchKeyType, label);
+		err = m_procInfo->set(akeProc, exchKeyType, label);
 		if (err == 0) {
 			if (m_isMove) {
 				SwAkePacket *mvInit = SwAkePacket::createMovePacket(
 					SW_AKE_SUBFN_MV_INIT, false,
-					m_procInfo.akeLabel(), 0,
-					m_procInfo.akeProcedure(), 0x0F, NULL, 0);
+					m_procInfo->akeLabel(), 0,
+					m_procInfo->akeProcedure(), 0x0F, NULL, 0);
 				if (mvInit == NULL) {
 					err = 2;
 				} else {
@@ -228,10 +408,10 @@ int SwSinkAkeSession::runAuth(uint8_t akeProc, uint8_t exchKeyType)
 		return err;
 	}
 	if (m_isMove) {
-		m_state.transition(SW_AKE_PHASE_WAIT_MV_INIT_RSP, SW_AKE_PKT_MV_INIT_CMD |
+		m_state->transition(SW_AKE_PHASE_WAIT_MV_INIT_RSP, SW_AKE_PKT_MV_INIT_CMD |
 				   SW_AKE_PKT_REJECT_RSP | SW_AKE_PKT_AKE_STATUS_RSP);
 	} else {
-		m_state.transition(SW_AKE_PHASE_WAIT_CHALLENGE_RSP, SW_AKE_PKT_CHALLENGE_RSP |
+		m_state->transition(SW_AKE_PHASE_WAIT_CHALLENGE_RSP, SW_AKE_PKT_CHALLENGE_RSP |
 				   SW_AKE_PKT_REJECT_RSP | SW_AKE_PKT_AKE_STATUS_RSP);
 	}
 	if (m_cmdTimer != NULL)
@@ -248,14 +428,14 @@ int SwSinkAkeSession::runMoveFinalize(const struct SwMwMoveMessage *msg, uint8_t
 		notifyMoveFinalizeError(4, 0);
 		return 4;
 	}
-	int err = m_procInfo.set(akeProc, exchKeyType, 0xFF);
+	int err = m_procInfo->set(akeProc, exchKeyType, 0xFF);
 	if (err == 0) {
 		uint8_t body[18];
 		memcpy(body, msg->key, 8);
 		memcpy(body + 8, msg->first, 10);
 		SwAkePacket *pkt = SwAkePacket::createMovePacket(
 			SW_AKE_SUBFN_MV_FINALIZE, false, 0xFF, msg->label,
-			m_procInfo.akeProcedure(), 0x0F, body, sizeof(body));
+			m_procInfo->akeProcedure(), 0x0F, body, sizeof(body));
 		if (pkt == NULL) {
 			err = 2;
 		} else {
@@ -271,7 +451,7 @@ int SwSinkAkeSession::runMoveFinalize(const struct SwMwMoveMessage *msg, uint8_t
 	}
 	m_moveMsg = *msg;
 	m_hasMoveMsg = 1;
-	m_state.transition(SW_AKE_PHASE_WAIT_MV_FINALIZE_RSP,
+	m_state->transition(SW_AKE_PHASE_WAIT_MV_FINALIZE_RSP,
 			   SW_AKE_PKT_MV_FINALIZE_CMD | SW_AKE_PKT_REJECT_RSP);
 	if (m_cmdTimer != NULL)
 		m_cmdTimer->startTimer(30000);
@@ -282,11 +462,11 @@ int SwSinkAkeSession::runMoveFinalize(const struct SwMwMoveMessage *msg, uint8_t
 
 int SwSinkAkeSession::runMoveComplete(uint8_t label, uint8_t akeProc, uint8_t exchKeyType)
 {
-	int err = m_procInfo.set(akeProc, exchKeyType, 0xFF);
+	int err = m_procInfo->set(akeProc, exchKeyType, 0xFF);
 	if (err == 0) {
 		SwAkePacket *pkt = SwAkePacket::createMovePacket(
 			SW_AKE_SUBFN_MV_COMPLETE, false, 0xFF, label,
-			m_procInfo.akeProcedure(), 0x0F, NULL, 0);
+			m_procInfo->akeProcedure(), 0x0F, NULL, 0);
 		if (pkt == NULL) {
 			err = 2;
 		} else {
@@ -302,7 +482,7 @@ int SwSinkAkeSession::runMoveComplete(uint8_t label, uint8_t akeProc, uint8_t ex
 	}
 	m_moveMsg.label = label;
 	m_hasMoveMsg = 1;
-	m_state.transition(SW_AKE_PHASE_WAIT_MV_COMPLETE_RSP, SW_AKE_PKT_REJECT_RSP);
+	m_state->transition(SW_AKE_PHASE_WAIT_MV_COMPLETE_RSP, SW_AKE_PKT_REJECT_RSP);
 	if (m_cmdTimer != NULL)
 		m_cmdTimer->startTimer(30000);
 	err = runReceiveLoop();
@@ -321,14 +501,14 @@ int SwSinkAkeSession::sendMoveFinalizeOnActive(const struct SwMwMoveMessage *msg
 	memcpy(body + 8, msg->first, 10);
 	SwAkePacket *pkt = SwAkePacket::createMovePacket(
 		SW_AKE_SUBFN_MV_FINALIZE, false, 0xFF, msg->label,
-		m_procInfo.akeProcedure(), 0x0F, body, sizeof(body));
+		m_procInfo->akeProcedure(), 0x0F, body, sizeof(body));
 	if (pkt == NULL) {
 		notifyMoveFinalizeError(2, msg->label);
 		return 2;
 	}
 	m_moveMsg = *msg;
 	m_hasMoveMsg = 1;
-	m_state.transition(SW_AKE_PHASE_WAIT_MV_FINALIZE_RSP,
+	m_state->transition(SW_AKE_PHASE_WAIT_MV_FINALIZE_RSP,
 			   SW_AKE_PKT_MV_FINALIZE_CMD | SW_AKE_PKT_REJECT_RSP);
 	int err = sendPacket(pkt);
 	delete pkt;
@@ -347,14 +527,14 @@ int SwSinkAkeSession::sendMoveCompleteOnActive(uint8_t label)
 	}
 	SwAkePacket *pkt = SwAkePacket::createMovePacket(
 		SW_AKE_SUBFN_MV_COMPLETE, false, 0xFF, label,
-		m_procInfo.akeProcedure(), 0x0F, NULL, 0);
+		m_procInfo->akeProcedure(), 0x0F, NULL, 0);
 	if (pkt == NULL) {
 		notifyMoveCompleteError(2, label);
 		return 2;
 	}
 	m_moveMsg.label = label;
 	m_hasMoveMsg = 1;
-	m_state.transition(SW_AKE_PHASE_WAIT_MV_COMPLETE_RSP, SW_AKE_PKT_REJECT_RSP);
+	m_state->transition(SW_AKE_PHASE_WAIT_MV_COMPLETE_RSP, SW_AKE_PKT_REJECT_RSP);
 	int err = sendPacket(pkt);
 	delete pkt;
 	if (err != 0) {
@@ -368,7 +548,7 @@ int SwSinkAkeSession::sendMoveCancel(uint8_t label)
 {
 	SwAkePacket *pkt = SwAkePacket::createMovePacket(
 		SW_AKE_SUBFN_MV_CANCEL, false, 0xFF, label,
-		m_procInfo.akeProcedure(), 0x0F, NULL, 0);
+		m_procInfo->akeProcedure(), 0x0F, NULL, 0);
 	if (pkt == NULL)
 		return 2;
 	int err = sendPacket(pkt);
@@ -379,13 +559,13 @@ int SwSinkAkeSession::sendMoveCancel(uint8_t label)
 int SwSinkAkeSession::runReceiveLoop()
 {
 	int err = 0;
-	while (m_active && !m_state.isDone() && !m_state.isError()) {
+	while (m_active && !m_state->isDone() && !m_state->isError()) {
 		SwAkePacket *pkt = NULL;
 		err = m_channel->recvPacket(&pkt, 5000);
 		if (err == 9 || err == 1010 || err == 1011 || err == 1035)
 			continue;
 		if (err != 0) {
-			if (err != 1012 && !m_state.isDone() && !m_state.isError())
+			if (err != 1012 && !m_state->isDone() && !m_state->isError())
 				onAkeTimeout(err);
 			break;
 		}
@@ -404,7 +584,7 @@ int SwSinkAkeSession::runReceiveLoop()
 int SwSinkAkeSession::handleChallengeResponse(SwAkePacket *pkt)
 {
 	(void)pkt;
-	m_state.transition(SW_AKE_PHASE_WAIT_CHALLENGE_CMD, SW_AKE_PKT_CHALLENGE_CMD);
+	m_state->transition(SW_AKE_PHASE_WAIT_CHALLENGE_CMD, SW_AKE_PKT_CHALLENGE_CMD);
 	return 0;
 }
 
@@ -419,22 +599,22 @@ int SwSinkAkeSession::handleChallengeCommand(SwAkePacket *pkt)
 		onAuthError(1, 1);
 		return 1;
 	}
-	memcpy(m_peerNonce, pkt->payload(), 16);
-	err = m_peerCert.setRaw(pkt->payload() + 16, pkt->payloadSize() - 16);
+	memcpy(m_crypto->peerNonce, pkt->payload(), 16);
+	err = m_peerCert->setRaw(pkt->payload() + 16, pkt->payloadSize() - 16);
 	if (err == 0) {
 		const void *certData = NULL;
 		uint32_t certLen = 0;
 		const void *sig = NULL;
-		err = m_peerCert.getRaw(&certData, &certLen, &sig, NULL);
+		err = m_peerCert->getRaw(&certData, &certLen, &sig, NULL);
 		if (err == 0) {
 			SdiDevice *dev = NULL;
 			if (SdiDevice::getInstance(&dev) == 0 && dev != NULL) {
 				err = dev->verifySignature(certData, 48, sig, NULL);
 				if (err == 0)
-					err = m_peerCert.validateFormat();
+					err = m_peerCert->validateFormat();
 				if (err == 0) {
 					SwDeviceId *devId = NULL;
-					err = m_peerCert.getDeviceIdObj(&devId);
+					err = m_peerCert->getDeviceIdObj(&devId);
 					if (err == 0 && devId != NULL) {
 						uint8_t revoked = 0;
 						err = dev->checkCertRevoked(&revoked, devId);
@@ -453,7 +633,7 @@ int SwSinkAkeSession::handleChallengeCommand(SwAkePacket *pkt)
 		onAuthError(err, 1);
 		return err;
 	}
-	m_state.transition(SW_AKE_PHASE_WAIT_RESPONSE_CMD, SW_AKE_PKT_RESPONSE_CMD);
+	m_state->transition(SW_AKE_PHASE_WAIT_RESPONSE_CMD, SW_AKE_PKT_RESPONSE_CMD);
 	return 0;
 }
 
@@ -483,18 +663,18 @@ int SwSinkAkeSession::handleResponseCommand(SwAkePacket *pkt)
 		memset(pub40, 0, sizeof(pub40));
 		memset(sig40, 0, sizeof(sig40));
 		memset(signBuf, 0, sizeof(signBuf));
-		err = dev->genKeyPair(pub40, m_ephemeralPriv);
+		err = dev->genKeyPair(pub40, m_crypto->ephemeralPriv);
 		if (err == 0) {
-			memcpy(signBuf, m_peerNonce, 16);
+			memcpy(signBuf, m_crypto->peerNonce, 16);
 			memcpy(signBuf + 16, pub40, 40);
-			uint16_t srmVer = swSwap16(m_localSrm.version());
+			uint16_t srmVer = swSwap16(m_localSrm->version());
 			memcpy(signBuf + 56, &srmVer, 2);
-			signBuf[58] = m_localSrm.generation() & 0x0Fu;
+			signBuf[58] = m_localSrm->generation() & 0x0Fu;
 			err = dev->signData(sig40, signBuf, 59);
 		}
 		if (err == 0) {
 			SwAkePacket *rsp = SwAkePacket::createResponse(
-				false, m_procInfo.akeLabel(), m_procInfo.akeProcedure(),
+				false, m_procInfo->akeLabel(), m_procInfo->akeProcedure(),
 				0x0F, pub40, sig40);
 			if (rsp == NULL) {
 				err = 2;
@@ -510,7 +690,7 @@ int SwSinkAkeSession::handleResponseCommand(SwAkePacket *pkt)
 		onAuthError(err, 1);
 		return err;
 	}
-	m_state.transition(SW_AKE_PHASE_WAIT_RESPONSE_RSP,
+	m_state->transition(SW_AKE_PHASE_WAIT_RESPONSE_RSP,
 			   SW_AKE_PKT_RESPONSE_RSP | SW_AKE_PKT_EXCHANGE_KEY_CMD);
 	return 0;
 }
@@ -518,7 +698,7 @@ int SwSinkAkeSession::handleResponseCommand(SwAkePacket *pkt)
 int SwSinkAkeSession::handleResponseResponse(SwAkePacket *pkt)
 {
 	(void)pkt;
-	m_state.transition(SW_AKE_PHASE_WAIT_EXCHANGE_KEY_CMD,
+	m_state->transition(SW_AKE_PHASE_WAIT_EXCHANGE_KEY_CMD,
 			   SW_AKE_PKT_EXCHANGE_KEY_CMD | SW_AKE_PKT_RTT_READY_CMD |
 			   SW_AKE_PKT_RTT_SETUP_CMD | SW_AKE_PKT_RTT_TEST_CMD);
 	return 0;
@@ -561,9 +741,9 @@ int SwSinkAkeSession::handleExchangeKeyCommand(SwAkePacket *pkt)
 	uint8_t reqGen = 0;
 	uint8_t peerCat = 0;
 	uint8_t localCat = 0;
-	m_peerCert.getCategory(&peerCat);
-	m_localCert.getCategory(&localCat);
-	err = m_localSrm.compareForExchange(&srmAction, &sendPtr, &sendLen, &reqGen,
+	m_peerCert->getCategory(&peerCat);
+	m_localCert->getCategory(&localCat);
+	err = m_localSrm->compareForExchange(&srmAction, &sendPtr, &sendLen, &reqGen,
 					    m_peerSrmVersion, peerCat, m_peerSrmGen,
 					    localCat);
 	if (err != 0) {
@@ -571,16 +751,16 @@ int SwSinkAkeSession::handleExchangeKeyCommand(SwAkePacket *pkt)
 		return err;
 	}
 	if (srmAction == 0 && sendPtr != NULL && sendLen > 0) {
-		m_state.transition(SW_AKE_PHASE_WAIT_SRM_RSP, SW_AKE_PKT_SRM_RSP);
+		m_state->transition(SW_AKE_PHASE_WAIT_SRM_RSP, SW_AKE_PKT_SRM_RSP);
 		err = sendSrmPacket(sendPtr, sendLen);
 		if (err != 0) {
 			onSrmError(err, 1);
 			return err;
 		}
 	} else if (srmAction == 2) {
-		m_state.transition(SW_AKE_PHASE_WAIT_SRM_CMD, SW_AKE_PKT_SRM_CMD);
+		m_state->transition(SW_AKE_PHASE_WAIT_SRM_CMD, SW_AKE_PKT_SRM_CMD);
 	} else {
-		m_state.transition(SW_AKE_PHASE_DONE, 0);
+		m_state->transition(SW_AKE_PHASE_DONE, 0);
 		onAuthComplete();
 		stopChannel();
 	}
@@ -607,8 +787,8 @@ int SwSinkAkeSession::handleRttCommand(SwAkePacket *pkt)
 		}
 	} else if (subfn == SW_AKE_SUBFN_RTT_TEST) {
 		SwAkePacket *rsp = SwAkePacket::createRtt(
-			SW_AKE_SUBFN_RTT_TEST, true, m_procInfo.akeLabel(),
-			m_procInfo.akeProcedure(), 0x0F, m_rttMacB, 10);
+			SW_AKE_SUBFN_RTT_TEST, true, m_procInfo->akeLabel(),
+			m_procInfo->akeProcedure(), 0x0F, m_rttMacB, 10);
 		if (rsp != NULL) {
 			err = sendPacket(rsp);
 			delete rsp;
@@ -618,8 +798,8 @@ int SwSinkAkeSession::handleRttCommand(SwAkePacket *pkt)
 		err = computeRttMacPair(mac10, 1);
 		if (err == 0) {
 			SwAkePacket *rsp = SwAkePacket::createRtt(
-				SW_AKE_SUBFN_RTT_VERIFY, true, m_procInfo.akeLabel(),
-				m_procInfo.akeProcedure(), 0x0F, mac10, 10);
+				SW_AKE_SUBFN_RTT_VERIFY, true, m_procInfo->akeLabel(),
+				m_procInfo->akeProcedure(), 0x0F, mac10, 10);
 			if (rsp != NULL) {
 				err = sendPacket(rsp);
 				delete rsp;
@@ -637,7 +817,7 @@ int SwSinkAkeSession::handleMoveInitResponse(SwAkePacket *pkt)
 		onAuthError(err, 1);
 		return err;
 	}
-	m_state.transition(SW_AKE_PHASE_WAIT_CHALLENGE_RSP, SW_AKE_PKT_CHALLENGE_RSP);
+	m_state->transition(SW_AKE_PHASE_WAIT_CHALLENGE_RSP, SW_AKE_PKT_CHALLENGE_RSP);
 	return 0;
 }
 
@@ -660,7 +840,7 @@ int SwSinkAkeSession::handleMoveFinalizeResponse(SwAkePacket *pkt)
 	}
 	if (m_content != NULL && m_content->observer() != NULL)
 		m_content->observer()->onMoveFinalizeAccepted(m_peerAddr, label);
-	m_state.transition(SW_AKE_PHASE_DONE, 0);
+	m_state->transition(SW_AKE_PHASE_DONE, 0);
 	return 0;
 }
 
@@ -673,7 +853,7 @@ int SwSinkAkeSession::handleMoveCompleteResponse(SwAkePacket *pkt)
 	}
 	if (m_content != NULL && m_content->observer() != NULL)
 		m_content->observer()->onMoveCompleteAccepted(m_peerAddr, label);
-	m_state.transition(SW_AKE_PHASE_DONE, 0);
+	m_state->transition(SW_AKE_PHASE_DONE, 0);
 	onAuthComplete();
 	stopChannel();
 	return 0;

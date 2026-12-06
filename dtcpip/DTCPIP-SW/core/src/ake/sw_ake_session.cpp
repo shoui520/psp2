@@ -386,22 +386,28 @@ int SwAkeSessionTable::closeAllSessions()
 /* ---- SwAkeSessionBase ---- */
 
 SwAkeSessionBase::SwAkeSessionBase(uint32_t sessionId, const SwAkeConfig &config,
-				   SwAkeTcpChannel *channel, uint8_t isMoveSession)
-	: m_sessionId(sessionId), m_isMove(isMoveSession), m_moveLabelValid(0),
-	  m_moveLabel(0), m_active(1), m_moveSessionId(sessionId), m_config(config),
-	  m_channel(channel), m_procInfo(), m_keyType(0), m_keyPending(0),
-	  m_srmUpdateNeeded(0), m_state(SW_AKE_PHASE_IDLE), m_cmdTimer(NULL),
-	  m_localSrm(), m_peerSrm(), m_localCert(), m_peerCert(),
-	  m_rttN(0xFFFFu), m_peerSrmVersion(0), m_peerSrmGen(0), m_moveSubOp(0),
+				   SwAkeTcpChannel *channel, uint8_t isMoveAuth)
+	: m_sessionId(sessionId), m_isMove(0), m_moveSessionId(sessionId),
+	  m_moveLabelValid(0), m_moveLabel(0), m_active(1), m_config(&config),
+	  m_channel(channel), m_isMoveAuth(isMoveAuth), m_procInfo(NULL),
+	  m_keyType(0), m_keyPending(0), m_srmUpdateNeeded(0), m_state(NULL),
+	  m_protocol(NULL), m_cmdTimer(NULL), m_localSrm(NULL), m_peerSrm(NULL),
+	  m_localCert(NULL), m_peerCert(NULL), m_buffer(NULL), m_packet4C(NULL),
+	  m_packet50(NULL), m_crypto(NULL), m_thread(NULL), m_packet5C(NULL),
+	  m_packet60(NULL), m_worker(NULL), m_packet68(NULL), m_buildContext(NULL),
+	  m_exchangeContext(NULL), m_sessionContext(NULL), m_moveContext(NULL),
+	  m_rttN(0xFFFFu), m_rttGap(0), m_peerSrmVersion(0), m_peerSrmGen(0),
+	  m_srmGap(0), m_moveSubOp(0), m_tailByte1(0), m_tailByte2(0),
 	  m_peerAddr(), m_localHost(), m_lastError(0)
 {
-	m_reservedA[0] = 0;
-	m_reservedA[1] = 0;
-	m_reservedB[0] = 0;
-	m_reservedB[1] = 0;
-	memset(m_localNonce, 0, sizeof(m_localNonce));
-	memset(m_peerNonce, 0, sizeof(m_peerNonce));
-	memset(m_ephemeralPriv, 0, sizeof(m_ephemeralPriv));
+	memset(m_stateMasks, 0, sizeof(m_stateMasks));
+	memset(m_keyGap, 0, sizeof(m_keyGap));
+	memset(m_alignment, 0, sizeof(m_alignment));
+	m_procInfo = new (std::nothrow) SwAkeProcedureInfo();
+	m_state = new (std::nothrow) SwAkeStateTracker(SW_AKE_PHASE_IDLE);
+	m_crypto = new (std::nothrow) SwAkeCryptoBlock();
+	if (m_crypto != NULL)
+		memset(m_crypto, 0, sizeof(*m_crypto));
 	memset(m_rttMacA, 0, sizeof(m_rttMacA));
 	memset(m_rttMacB, 0, sizeof(m_rttMacB));
 }
@@ -409,15 +415,39 @@ SwAkeSessionBase::SwAkeSessionBase(uint32_t sessionId, const SwAkeConfig &config
 SwAkeSessionBase::~SwAkeSessionBase()
 {
 	cleanupObjects();
+	for (int i = 0; i < 21; ++i) {
+		delete m_stateMasks[i];
+		m_stateMasks[i] = NULL;
+	}
+	delete m_procInfo;
+	m_procInfo = NULL;
+	delete m_state;
+	m_state = NULL;
+	delete m_crypto;
+	m_crypto = NULL;
+	delete m_protocol;
+	m_protocol = NULL;
 }
 
 void SwAkeSessionBase::cleanupObjects()
 {
-	if (m_cmdTimer != NULL) {
-		m_cmdTimer->stopTimer();
-		delete m_cmdTimer;
-		m_cmdTimer = NULL;
-	}
+	cleanupCryptoObjects();
+	delete m_cmdTimer;
+	m_cmdTimer = NULL;
+	delete[] m_buffer;
+	m_buffer = NULL;
+}
+
+void SwAkeSessionBase::cleanupCryptoObjects()
+{
+	delete m_localSrm;
+	m_localSrm = NULL;
+	delete m_peerSrm;
+	m_peerSrm = NULL;
+	delete m_localCert;
+	m_localCert = NULL;
+	delete m_peerCert;
+	m_peerCert = NULL;
 }
 
 void SwAkeSessionBase::cancelSession()
@@ -442,10 +472,14 @@ int SwAkeSessionBase::initSession()
 	SdiDevice *dev = NULL;
 	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
 		return 1;
-	int err = dev->getDeviceCert(&m_localCert);
+	m_localCert = new (std::nothrow) SwCert();
+	m_localSrm = new (std::nothrow) SwSrm();
+	if (m_localCert == NULL || m_localSrm == NULL)
+		return 2;
+	int err = dev->getDeviceCert(m_localCert);
 	if (err != 0)
 		return err;
-	err = dev->getSrm(&m_localSrm);
+	err = dev->getSrm(m_localSrm);
 	if (err != 0)
 		return err;
 	if (m_channel != NULL)
@@ -509,8 +543,8 @@ int SwAkeSessionBase::sendAckResponse(const SwAkePacket *req, uint8_t statusCode
 
 int SwAkeSessionBase::sendSrmPacket(const void *srmData, uint32_t srmLen)
 {
-	SwAkePacket *pkt = SwAkePacket::createSrm(false, m_procInfo.akeLabel(),
-						  m_procInfo.akeProcedure(), 0x0F,
+	SwAkePacket *pkt = SwAkePacket::createSrm(false, m_procInfo->akeLabel(),
+						  m_procInfo->akeProcedure(), 0x0F,
 						  srmData, srmLen);
 	if (pkt == NULL)
 		return 2;
@@ -530,11 +564,11 @@ int SwAkeSessionBase::handleSrmCommand(SwAkePacket *pkt)
 		onSrmError(err, 1);
 		return err;
 	}
-	err = m_peerSrm.setRaw(pkt->payload(), pkt->payloadSize(), &m_peerCert);
-	if (err == 0 && m_peerSrm.version() >= m_peerSrmVersion) {
+	err = m_peerSrm->setRaw(pkt->payload(), pkt->payloadSize(), m_peerCert);
+	if (err == 0 && m_peerSrm->version() >= m_peerSrmVersion) {
 		SdiDevice *dev = NULL;
 		if (SdiDevice::getInstance(&dev) == 0 && dev != NULL) {
-			err = dev->setSrm(&m_peerSrm);
+			err = dev->setSrm(m_peerSrm);
 			if (err == 1015)
 				err = 0;
 		} else {
@@ -545,7 +579,7 @@ int SwAkeSessionBase::handleSrmCommand(SwAkePacket *pkt)
 		onSrmError(err, 1);
 		return err;
 	}
-	m_state.transition(SW_AKE_PHASE_DONE, 0);
+	m_state->transition(SW_AKE_PHASE_DONE, 0);
 	onAuthComplete();
 	stopChannel();
 	return 0;
@@ -557,7 +591,7 @@ int SwAkeSessionBase::handleSrmResponse(SwAkePacket *pkt)
 		onSrmError(1, 1);
 		return 1;
 	}
-	m_state.transition(SW_AKE_PHASE_DONE, 0);
+	m_state->transition(SW_AKE_PHASE_DONE, 0);
 	onAuthComplete();
 	stopChannel();
 	return 0;
@@ -577,7 +611,7 @@ void SwAkeSessionBase::onAuthError(int err, uint8_t sendStatus)
 {
 	(void)sendStatus;
 	m_lastError = err;
-	m_state.transition(SW_AKE_PHASE_ERROR, 0);
+	m_state->transition(SW_AKE_PHASE_ERROR, 0);
 	stopChannel();
 }
 
@@ -585,7 +619,7 @@ void SwAkeSessionBase::onSrmError(int err, uint8_t sendStatus)
 {
 	(void)sendStatus;
 	m_lastError = err;
-	m_state.transition(SW_AKE_PHASE_ERROR, 0);
+	m_state->transition(SW_AKE_PHASE_ERROR, 0);
 	stopChannel();
 }
 
@@ -593,7 +627,7 @@ void SwAkeSessionBase::onMoveError(int err, uint8_t sendStatus)
 {
 	(void)sendStatus;
 	m_lastError = err;
-	m_state.transition(SW_AKE_PHASE_ERROR, 0);
+	m_state->transition(SW_AKE_PHASE_ERROR, 0);
 	stopChannel();
 }
 
@@ -608,13 +642,13 @@ int SwAkeSessionBase::handleReceivedPacket(SwAkePacket *pkt)
 
 void SwAkeSessionBase::onAkeTimeout(int errorCode)
 {
-	if (m_state.isDone() || m_state.isError())
+	if (m_state->isDone() || m_state->isError())
 		return;
-	if (m_state.isInAuth())
+	if (m_state->isInAuth())
 		onAuthError(errorCode, 1);
-	else if (m_state.isInSrm())
+	else if (m_state->isInSrm())
 		onSrmError(errorCode, 1);
-	else if (m_state.isInMove())
+	else if (m_state->isInMove())
 		onMoveError(errorCode, 1);
 }
 

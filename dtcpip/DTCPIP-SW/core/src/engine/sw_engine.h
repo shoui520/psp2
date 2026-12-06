@@ -15,6 +15,7 @@
 #include "../common/sw_cert_srm.h"
 #include "../ake/sw_ake_packet.h"
 #include "../ake/sw_ake_transport.h"
+#include "../ake/sw_ake_protocol.h"
 
 #include "../../../../DTCPIP-MW/Src/Mw/SwMwContent.h"
 #include "../../../../DTCPIP-MW/Src/Mw/SwMwManager.h"
@@ -191,6 +192,13 @@ private:
 class SwContent;
 class SwSinkAuthThread;
 
+/* nonce/key material kept out of the ABI-visible session layout */
+struct SwAkeCryptoBlock {
+	uint8_t localNonce[16];
+	uint8_t peerNonce[16];
+	uint8_t ephemeralPriv[20];
+};
+
 /* ---- SwAkeSessionBase (base AKE protocol session) ---- */
 class SwAkeSessionBase : public SwAkeCmdTimerCallback {
 public:
@@ -219,41 +227,66 @@ public:
 
 protected:
 	void cleanupObjects();
+	void cleanupCryptoObjects();
+	void cleanupStateMasks();
+public:
+	SwAkeStateMask **stateMasks() { return m_stateMasks; }
+protected:
 	int sendPacket(SwAkePacket *pkt);
 	int sendAckResponse(const SwAkePacket *req, uint8_t statusCode = 0x0F);
 
-	uint32_t m_sessionId;
-	uint8_t m_isMove;
-	uint8_t m_moveLabelValid;
-	uint8_t m_moveLabel;
-	uint8_t m_active;
-	uint32_t m_moveSessionId;
-	SwAkeConfig m_config;
-	SwAkeTcpChannel *m_channel;
-	SwAkeProcedureInfo m_procInfo;
-	uint32_t m_keyType;
-	uint8_t m_keyPending;
-	uint8_t m_srmUpdateNeeded;
-	uint8_t m_reservedA[2];
-	SwAkeStateTracker m_state;
-	SwAkeCmdTimerThread *m_cmdTimer;
-	SwSrm m_localSrm;
-	SwSrm m_peerSrm;
-	SwCert m_localCert;
-	SwCert m_peerCert;
-	uint8_t m_localNonce[16];
-	uint8_t m_peerNonce[16];
-	uint8_t m_ephemeralPriv[20];
-	uint8_t m_rttMacA[10];
-	uint8_t m_rttMacB[10];
-	uint16_t m_rttN;
-	uint16_t m_peerSrmVersion;
-	uint8_t m_peerSrmGen;
-	uint8_t m_moveSubOp;
-	uint8_t m_reservedB[2];
-	SwNetAddress m_peerAddr;
-	SwString m_localHost;
-	int m_lastError;
+	uint32_t m_sessionId;			/* +0x04 */
+	uint8_t m_isMove;			/* +0x08 */
+	uint8_t m_isMoveGap[3];
+	uint32_t m_moveSessionId;		/* +0x0C */
+	uint8_t m_moveLabelValid;		/* +0x10 */
+	uint8_t m_moveLabel;			/* +0x11 */
+	uint8_t m_active;			/* +0x12 */
+	uint8_t m_labelGap;
+	const SwAkeConfig *m_config;		/* +0x14 */
+	SwAkeTcpChannel *m_channel;		/* +0x18 */
+	uint8_t m_isMoveAuth;			/* +0x1C */
+	uint8_t m_authGap[3];
+	SwAkeProcedureInfo *m_procInfo;		/* +0x20 */
+	uint32_t m_keyType;			/* +0x24 */
+	uint8_t m_keyPending;			/* +0x28 */
+	uint8_t m_srmUpdateNeeded;		/* +0x29 */
+	uint8_t m_keyGap[2];
+	SwAkeStateTracker *m_state;		/* +0x2C */
+	SwAkeProtocol *m_protocol;		/* +0x30 */
+	SwAkeCmdTimerThread *m_cmdTimer;	/* +0x34 */
+	SwSrm *m_localSrm;			/* +0x38 */
+	SwSrm *m_peerSrm;			/* +0x3C */
+	SwCert *m_localCert;			/* +0x40 */
+	SwCert *m_peerCert;			/* +0x44 */
+	uint8_t *m_buffer;			/* +0x48 */
+	SwAkePacket *m_packet4C;		/* +0x4C */
+	SwAkePacket *m_packet50;		/* +0x50 */
+	SwAkeCryptoBlock *m_crypto;		/* +0x54 */
+	SwSinkAuthThread *m_thread;		/* +0x58 */
+	SwAkePacket *m_packet5C;		/* +0x5C */
+	SwAkePacket *m_packet60;		/* +0x60 */
+	void *m_worker;				/* +0x64 */
+	SwAkePacket *m_packet68;		/* +0x68 */
+	void *m_buildContext;			/* +0x6C */
+	void *m_exchangeContext;		/* +0x70 */
+	void *m_sessionContext;			/* +0x74 */
+	void *m_moveContext;			/* +0x78 */
+	SwAkeStateMask *m_stateMasks[21];	/* +0x7C..+0xCF */
+	uint16_t m_rttN;			/* +0xD0 */
+	uint16_t m_rttGap;
+	uint16_t m_peerSrmVersion;		/* +0xD4 */
+	uint8_t m_peerSrmGen;			/* +0xD6 */
+	uint8_t m_srmGap;
+	uint8_t m_rttMacA[10];			/* +0xD8 */
+	uint8_t m_rttMacB[10];			/* +0xE2 */
+	SwNetAddress m_peerAddr;		/* +0xEC */
+	SwString m_localHost;			/* +0x100..+0x10B */
+	uint16_t m_lastError;			/* +0x10C */
+	uint8_t m_moveSubOp;			/* +0x10E */
+	uint8_t m_tailByte1;			/* +0x10F */
+	uint8_t m_tailByte2;			/* +0x110 */
+	uint8_t m_alignment[3];			/* +0x111..+0x113 */
 };
 
 /* ---- SwSinkAkeSession (sink-side DTCP-IP AKE + Move state machine) ---- */
@@ -317,7 +350,11 @@ public:
 
 private:
 	void cleanupAkeObjects();
-	int runReceiveLoop();
+	void cleanupAll();
+	int initMasks();
+	void cleanupMasks();
+	void cleanupCrypto();
+	__attribute__((always_inline)) int runReceiveLoop();
 	int sendChallengeCommand();
 	int handleChallengeResponse(SwAkePacket *pkt);
 	int handleChallengeCommand(SwAkePacket *pkt);
@@ -334,13 +371,15 @@ private:
 	void notifyMoveFinalizeError(int err, uint8_t label);
 	void notifyMoveCompleteError(int err, uint8_t label);
 
-	SwContent *m_content;
-	SwSinkAuthThread *m_thread;
-	uint8_t m_authenticated;
-	uint8_t m_isMoveFinalize;
-	uint8_t m_hasMoveMsg;
-	uint8_t m_reservedC;
-	struct SwMwMoveMessage m_moveMsg;
+	void *m_ownerContext;			/* +0x114 */
+	SwAkeStateMask *m_sinkMasks[20];	/* +0x118..+0x167 */
+	SwContent *m_content;			/* +0x168 */
+	uint8_t m_authenticated;		/* +0x16C */
+	uint8_t m_isMoveFinalize;		/* +0x16D */
+	uint8_t m_hasMoveMsg;			/* +0x16E */
+	uint8_t m_reservedC;			/* +0x16F */
+	struct SwMwMoveMessage m_moveMsg;	/* +0x170 */
+	uint8_t m_reservedMove[10];		/* +0x194 */
 };
 
 /* ---- SwSinkAuthThread (background AKE / Move worker thread) ---- */
