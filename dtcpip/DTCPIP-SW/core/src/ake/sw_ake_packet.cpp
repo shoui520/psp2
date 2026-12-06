@@ -3,6 +3,7 @@
  */
 
 #include "sw_ake_packet.h"
+#include "sw_ake_protocol.h"
 
 #include <string.h>
 #include <new>
@@ -97,6 +98,67 @@ SwTripleOwner::~SwTripleOwner()
 	m_ownedC = NULL;
 	delete m_ownedB;
 	delete m_ownedA;
+}
+
+/* ---- SwAkeSessionOwner ---- */
+
+__attribute__((used)) SwAkeSessionOwner::SwAkeSessionOwner(uint32_t sessionId,
+							   SwTripleOwner *owner)
+	: m_sessionId(sessionId), m_owner(owner)
+{
+}
+
+__attribute__((used)) SwAkeSessionOwner::~SwAkeSessionOwner()
+{
+}
+
+/* ---- SwAkeFrameReader ---- */
+
+__attribute__((used)) SwAkeFrameReader::SwAkeFrameReader(uint32_t sessionId,
+							 void *callback,
+							 void *channel)
+	: m_sessionId(sessionId), m_callback(callback), m_channel(channel),
+	  m_running(1)
+{
+	m_gap[0] = 0;
+	m_gap[1] = 0;
+	m_gap[2] = 0;
+}
+
+__attribute__((used)) SwAkeFrameReader::~SwAkeFrameReader()
+{
+}
+
+/* ---- SwAkeProtocolBase ---- */
+
+__attribute__((used)) SwAkeProtocolBase::SwAkeProtocolBase(uint32_t a, uint32_t b,
+							   uint32_t c)
+	: m_a(a), m_b(b), m_c(c), m_triple(NULL), m_owner(NULL), m_reader(NULL)
+{
+}
+
+__attribute__((used)) SwAkeProtocolBase::~SwAkeProtocolBase()
+{
+	delete m_triple;
+	m_triple = NULL;
+	delete m_owner;
+	m_owner = NULL;
+	delete m_reader;
+	m_reader = NULL;
+}
+
+/* ---- SwAkeProtocol ---- */
+
+__attribute__((used)) SwAkeProtocol::SwAkeProtocol(uint32_t sessionId, uint32_t a,
+						   uint32_t b, uint32_t c,
+						   uint32_t d, uint32_t e)
+	: SwAkeProtocolBase(a, b, c), m_sessionId(sessionId), m_session(reinterpret_cast<void *>(static_cast<uintptr_t>(d))),
+	  m_result(e)
+{
+}
+
+__attribute__((used)) SwAkeProtocol::~SwAkeProtocol()
+{
 }
 
 /* ---- SwAkeFrameBase ---- */
