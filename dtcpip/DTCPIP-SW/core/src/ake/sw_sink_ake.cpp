@@ -772,6 +772,18 @@ int SwSinkAkeSession::handleReceivedPacket(SwAkePacket *pkt)
 
 /* ---- SwSinkAuthThread ---- */
 
+SwSinkAuthThread::SwSinkAuthThread()
+	: SwWorkerThreadBase(TYPE_SINK_AUTH), m_content(NULL), m_peerAddr(), m_mode(0),
+	  m_config(4, 8, 1), m_channel(NULL), m_session(NULL), m_keepRunning(1),
+	  m_isMoveAuth(0), m_isMoveSubOp(0), m_isMoveFinalize(0), m_hasMoveMsg(0),
+	  m_hasMoveCompleteLabel(0), m_moveCompleteLabel(0),
+	  m_sessionId(0xFFFFFFFFu), m_lock()
+{
+	SwMwMoveMessageInit(&m_moveMsg);
+	swClearB0FieldsCopy(this);
+	swClearDcDdCopy(this);
+}
+
 SwSinkAuthThread::SwSinkAuthThread(uint8_t isMoveAuth, uint8_t isMoveSubOp,
 				   uint8_t isMoveFinalize)
 	: SwWorkerThreadBase(TYPE_SINK_AUTH), m_content(NULL), m_peerAddr(), m_mode(0),

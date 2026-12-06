@@ -344,8 +344,9 @@ private:
 /* ---- SwSinkAuthThread (background AKE / Move worker thread) ---- */
 class SwSinkAuthThread : public SwWorkerThreadBase {
 public:
-	SwSinkAuthThread(uint8_t isMoveAuth = 0, uint8_t isMoveSubOp = 0,
-			 uint8_t isMoveFinalize = 0);
+	SwSinkAuthThread();
+	SwSinkAuthThread(uint8_t isMoveAuth, uint8_t isMoveSubOp,
+			 uint8_t isMoveFinalize);
 	virtual ~SwSinkAuthThread();
 
 	int configure(SwContent *content, const SwNetAddress &addr, uint32_t mode,
