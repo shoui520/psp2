@@ -790,7 +790,7 @@ SceInt32 sulphaServerFileDisconnect(SulphaServer *server)
 	return sulphaFileCaptureClose(&server->fileCapture);
 }
 
-SceInt32 sulphaServerIsFileConnected(const SulphaServer *server, SceBool *outConnected)
+SceInt32 sulphaServerIsFileConnected(const SulphaServer *server, bool *outConnected)
 {
 	*outConnected = (server->fileCapture.enabled != 0);
 	return 0;
@@ -917,8 +917,8 @@ SceUInt32 sulphaServerGetActiveAgentIds(const SulphaServer *server, SceUInt8 *ou
 	if (maxCount == 0)
 		return 0;
 
-	SceUInt32 count = 0;
-	for (SceUInt32 i = 0; i < SULPHA_MAX_AGENTS - 1 && count < maxCount; i++) {
+	SceUInt8 count = 0;
+	for (SceUInt8 i = 0; i < SULPHA_MAX_AGENTS && count < maxCount; i++) {
 		if (server->agents[i].slotId != 0 && server->agents[i].disabled == 0)
 			outIds[count++] = server->agents[i].slotId;
 	}

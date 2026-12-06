@@ -556,7 +556,7 @@ SceInt32 sulphaServerShutdown(SulphaServer *server);
 SceInt32 sulphaServerUpdate(SulphaServer *server);
 SceInt32 sulphaServerFileConnect(SulphaServer *server, const char *filename);
 SceInt32 sulphaServerFileDisconnect(SulphaServer *server);
-SceInt32 sulphaServerIsFileConnected(const SulphaServer *server, SceBool *outConnected);
+SceInt32 sulphaServerIsFileConnected(const SulphaServer *server, bool *outConnected);
 SceInt32 sulphaServerAgentsGetNeededMemory(const SulphaServer *server, const SulphaAgentsConfig *cfg,
 					   SceUInt32 *outSize);
 SceInt32 sulphaServerAgentsRegister(SulphaServer *server, const SulphaAgentsConfig *cfg,
