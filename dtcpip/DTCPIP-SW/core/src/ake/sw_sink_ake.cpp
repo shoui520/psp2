@@ -19,13 +19,14 @@ static SwAkeStateMask *swAkeMaskCreate(void *owner, SwAkeStateMask **slot,
 {
 	(void)owner;
 	if (slot == NULL)
-		return NULL;
+		return reinterpret_cast<SwAkeStateMask *>(slot);
 	if (*slot != NULL) {
 		delete *slot;
 		*slot = NULL;
 	}
-	*slot = new (std::nothrow) SwAkeStateMask(mask);
-	return *slot;
+	SwAkeStateMask *created = new (std::nothrow) SwAkeStateMask(mask);
+	*slot = created;
+	return created;
 }
 
 static void swAkeMaskDestroy(void *owner, SwAkeStateMask **slot)
@@ -73,89 +74,91 @@ void SwSinkAkeSession::cleanupAll()
 
 int SwSinkAkeSession::initMasks()
 {
-	if (swAkeMaskCreate(this, &m_stateMasks[0], s_swAkeMaskValues[0]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[3], s_swAkeMaskValues[1]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[4], s_swAkeMaskValues[2]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[1], s_swAkeMaskValues[3]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[2], s_swAkeMaskValues[4]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[7], s_swAkeMaskValues[5]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[8], s_swAkeMaskValues[6]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[5], s_swAkeMaskValues[7]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[6], s_swAkeMaskValues[8]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[11], s_swAkeMaskValues[9]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[12], s_swAkeMaskValues[10]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[9], s_swAkeMaskValues[11]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[10], s_swAkeMaskValues[12]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[15], s_swAkeMaskValues[13]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[16], s_swAkeMaskValues[14]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[13], s_swAkeMaskValues[15]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[14], s_swAkeMaskValues[16]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[17], s_swAkeMaskValues[17]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[19], s_swAkeMaskValues[18]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[18], s_swAkeMaskValues[19]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_stateMasks[20], s_swAkeMaskValues[20]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[0], s_swAkeMaskValues[21]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[1], s_swAkeMaskValues[22]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[2], s_swAkeMaskValues[23]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[3], s_swAkeMaskValues[24]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[4], s_swAkeMaskValues[25]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[5], s_swAkeMaskValues[26]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[6], s_swAkeMaskValues[27]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[7], s_swAkeMaskValues[28]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[8], s_swAkeMaskValues[29]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[9], s_swAkeMaskValues[30]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[10], s_swAkeMaskValues[31]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[11], s_swAkeMaskValues[32]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[12], s_swAkeMaskValues[33]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[13], s_swAkeMaskValues[34]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[14], s_swAkeMaskValues[35]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[15], s_swAkeMaskValues[36]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[16], s_swAkeMaskValues[37]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[17], s_swAkeMaskValues[38]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[18], s_swAkeMaskValues[39]) == NULL)
-		return 2;
-	if (swAkeMaskCreate(this, &m_sinkMasks[19], s_swAkeMaskValues[40]) == NULL)
-		return 2;
-	return 0;
+	swAkeMaskCreate(this, &m_stateMasks[0], s_swAkeMaskValues[0]);
+	swAkeMaskCreate(this, &m_stateMasks[3], s_swAkeMaskValues[1]);
+	swAkeMaskCreate(this, &m_stateMasks[4], s_swAkeMaskValues[2]);
+	swAkeMaskCreate(this, &m_stateMasks[1], s_swAkeMaskValues[3]);
+	swAkeMaskCreate(this, &m_stateMasks[2], s_swAkeMaskValues[4]);
+	swAkeMaskCreate(this, &m_stateMasks[7], s_swAkeMaskValues[5]);
+	swAkeMaskCreate(this, &m_stateMasks[8], s_swAkeMaskValues[6]);
+	swAkeMaskCreate(this, &m_stateMasks[5], s_swAkeMaskValues[7]);
+	swAkeMaskCreate(this, &m_stateMasks[6], s_swAkeMaskValues[8]);
+	swAkeMaskCreate(this, &m_stateMasks[11], s_swAkeMaskValues[9]);
+	swAkeMaskCreate(this, &m_stateMasks[12], s_swAkeMaskValues[10]);
+	swAkeMaskCreate(this, &m_stateMasks[9], s_swAkeMaskValues[11]);
+	swAkeMaskCreate(this, &m_stateMasks[10], s_swAkeMaskValues[12]);
+	swAkeMaskCreate(this, &m_stateMasks[15], s_swAkeMaskValues[13]);
+	swAkeMaskCreate(this, &m_stateMasks[16], s_swAkeMaskValues[14]);
+	swAkeMaskCreate(this, &m_stateMasks[13], s_swAkeMaskValues[15]);
+	swAkeMaskCreate(this, &m_stateMasks[14], s_swAkeMaskValues[16]);
+	swAkeMaskCreate(this, &m_stateMasks[17], s_swAkeMaskValues[17]);
+	swAkeMaskCreate(this, &m_stateMasks[19], s_swAkeMaskValues[18]);
+	swAkeMaskCreate(this, &m_stateMasks[18], s_swAkeMaskValues[19]);
+	swAkeMaskCreate(this, &m_stateMasks[20], s_swAkeMaskValues[20]);
+	swAkeMaskCreate(this, &m_sinkMasks[0], s_swAkeMaskValues[21]);
+	swAkeMaskCreate(this, &m_sinkMasks[1], s_swAkeMaskValues[22]);
+	swAkeMaskCreate(this, &m_sinkMasks[2], s_swAkeMaskValues[23]);
+	swAkeMaskCreate(this, &m_sinkMasks[3], s_swAkeMaskValues[24]);
+	swAkeMaskCreate(this, &m_sinkMasks[4], s_swAkeMaskValues[25]);
+	swAkeMaskCreate(this, &m_sinkMasks[5], s_swAkeMaskValues[26]);
+	swAkeMaskCreate(this, &m_sinkMasks[6], s_swAkeMaskValues[27]);
+	swAkeMaskCreate(this, &m_sinkMasks[7], s_swAkeMaskValues[28]);
+	swAkeMaskCreate(this, &m_sinkMasks[8], s_swAkeMaskValues[29]);
+	swAkeMaskCreate(this, &m_sinkMasks[9], s_swAkeMaskValues[30]);
+	swAkeMaskCreate(this, &m_sinkMasks[10], s_swAkeMaskValues[31]);
+	swAkeMaskCreate(this, &m_sinkMasks[11], s_swAkeMaskValues[32]);
+	swAkeMaskCreate(this, &m_sinkMasks[12], s_swAkeMaskValues[33]);
+	swAkeMaskCreate(this, &m_sinkMasks[13], s_swAkeMaskValues[34]);
+	swAkeMaskCreate(this, &m_sinkMasks[14], s_swAkeMaskValues[35]);
+	swAkeMaskCreate(this, &m_sinkMasks[15], s_swAkeMaskValues[36]);
+	swAkeMaskCreate(this, &m_sinkMasks[16], s_swAkeMaskValues[37]);
+	swAkeMaskCreate(this, &m_sinkMasks[17], s_swAkeMaskValues[38]);
+	swAkeMaskCreate(this, &m_sinkMasks[18], s_swAkeMaskValues[39]);
+	swAkeMaskCreate(this, &m_sinkMasks[19], s_swAkeMaskValues[40]);
+	if (m_stateMasks[0] != NULL
+	    && m_stateMasks[3] != NULL
+	    && m_stateMasks[4] != NULL
+	    && m_stateMasks[1] != NULL
+	    && m_stateMasks[2] != NULL
+	    && m_stateMasks[7] != NULL
+	    && m_stateMasks[8] != NULL
+	    && m_stateMasks[5] != NULL
+	    && m_stateMasks[6] != NULL
+	    && m_stateMasks[11] != NULL
+	    && m_stateMasks[12] != NULL
+	    && m_stateMasks[9] != NULL
+	    && m_stateMasks[10] != NULL
+	    && m_stateMasks[15] != NULL
+	    && m_stateMasks[16] != NULL
+	    && m_stateMasks[13] != NULL
+	    && m_stateMasks[14] != NULL
+	    && m_stateMasks[17] != NULL
+	    && m_stateMasks[19] != NULL
+	    && m_stateMasks[18] != NULL
+	    && m_stateMasks[20] != NULL
+	    && m_sinkMasks[0] != NULL
+	    && m_sinkMasks[1] != NULL
+	    && m_sinkMasks[2] != NULL
+	    && m_sinkMasks[3] != NULL
+	    && m_sinkMasks[4] != NULL
+	    && m_sinkMasks[5] != NULL
+	    && m_sinkMasks[6] != NULL
+	    && m_sinkMasks[7] != NULL
+	    && m_sinkMasks[8] != NULL
+	    && m_sinkMasks[9] != NULL
+	    && m_sinkMasks[10] != NULL
+	    && m_sinkMasks[11] != NULL
+	    && m_sinkMasks[12] != NULL
+	    && m_sinkMasks[13] != NULL
+	    && m_sinkMasks[14] != NULL
+	    && m_sinkMasks[15] != NULL
+	    && m_sinkMasks[16] != NULL
+	    && m_sinkMasks[17] != NULL
+	    && m_sinkMasks[18] != NULL
+	    && m_sinkMasks[19] != NULL
+	    )
+		return 0;
+	return 2;
 }
 
 void SwAkeSessionBase::cleanupStateMasks()

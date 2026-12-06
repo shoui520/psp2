@@ -180,8 +180,8 @@ int SwTimer::isRunning() const
 
 /* ---- SwAkeCmdTimerThread ---- */
 
-SwAkeCmdTimerThread::SwAkeCmdTimerThread(SwAkeCmdTimerCallback *cb)
-	: SwThread(TYPE_AKE_CMD_TIMER), m_active(1), m_cb(cb), m_timer()
+SwAkeCmdTimerThread::SwAkeCmdTimerThread(void *owner)
+	: SwThread(TYPE_AKE_CMD_TIMER), m_active(1), m_owner(owner), m_timer()
 {
 }
 
@@ -220,8 +220,8 @@ int SwAkeCmdTimerThread::run()
 			err = 1033;
 			m_timer.stop();
 			m_active = 0;
-			if (m_cb)
-				m_cb->onAkeTimeout(1033);
+			if (m_owner)
+				swAkeTimerNotify(m_owner, 1033);
 		} else {
 			if (m_condMutex.lock()) {
 				if (m_cond) {

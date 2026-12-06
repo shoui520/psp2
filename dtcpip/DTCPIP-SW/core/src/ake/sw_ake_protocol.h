@@ -9,6 +9,8 @@
 #include <stdint.h>
 
 class SwTripleOwner;
+class SwAkeSessionBase;
+class SwAkeCmdTimerThread;
 
 /* 8-byte session unit: a session id plus a virtual destructor */
 class SwAkeSessionUnit {
@@ -40,6 +42,8 @@ public:
 	SwAkeSessionOwner(uint32_t sessionId, SwTripleOwner *owner);
 	virtual ~SwAkeSessionOwner();
 
+	int init();
+
 private:
 	uint32_t m_sessionId;		/* +0x04 */
 	SwTripleOwner *m_owner;		/* +0x08 */
@@ -51,6 +55,7 @@ public:
 	SwAkeFrameReader(uint32_t sessionId, void *callback, void *channel);
 	virtual ~SwAkeFrameReader();
 
+	int init();
 	int run();
 
 private:
@@ -67,14 +72,14 @@ public:
 	SwAkeProtocolBase(uint32_t a, uint32_t b, uint32_t c);
 	virtual ~SwAkeProtocolBase();
 
-	virtual int readerRun() = 0;
+	virtual int readerRun();
 	virtual int process() = 0;
-	virtual int ownerRun(void *arg) = 0;
+	virtual int ownerRun(void *arg);
 	virtual int run(void *arg) = 0;
-	virtual int getStateMask() = 0;
-	virtual int getResult() = 0;
+	virtual int getStateMask();
+	virtual int onTimeout(int error) = 0;
 
-private:
+protected:
 	uint32_t m_a;			/* +0x04 */
 	uint32_t m_b;			/* +0x08 */
 	uint32_t m_c;			/* +0x0C */
@@ -86,18 +91,17 @@ private:
 /* 40-byte protocol object: base plus session id and two words */
 class SwAkeProtocol : public SwAkeProtocolBase {
 public:
-	SwAkeProtocol(uint32_t sessionId, uint32_t a, uint32_t b, uint32_t c,
-		      uint32_t d, uint32_t e);
+	SwAkeProtocol(uint32_t sessionId, SwAkeSessionBase *session,
+		      uint32_t a, uint32_t b, uint32_t c, uint32_t d);
 	virtual ~SwAkeProtocol();
 
-	virtual int process() = 0;
-	virtual int run(void *arg) = 0;
-	virtual int getStateMask() = 0;
-	virtual int getResult() = 0;
+	virtual int process();
+	virtual int run(void *arg);
+	virtual int onTimeout(int error);
 
 private:
 	uint32_t m_sessionId;		/* +0x1C */
-	void *m_session;			/* +0x20 */
+	SwAkeSessionBase *m_session;	/* +0x20 */
 	uint32_t m_result;		/* +0x24 */
 };
 

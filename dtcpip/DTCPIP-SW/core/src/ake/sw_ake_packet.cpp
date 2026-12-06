@@ -4,6 +4,7 @@
 
 #include "sw_ake_packet.h"
 #include "sw_ake_protocol.h"
+#include "sw_ake_transport.h"
 
 #include <string.h>
 #include <new>
@@ -75,29 +76,80 @@ unsigned char SwFlagPair::second() const
 /* two values and three owned polymorphic objects (vtable 0x8109AE0C) */
 class SwTripleOwner {
 public:
-	SwTripleOwner(int first, int second);
+	SwTripleOwner(int first, SwAkeProtocolBase *protocol);
 	virtual ~SwTripleOwner();
+
+	int init();
+	__attribute__((always_inline)) SwAkeProtocolBase *protocol() { return m_protocol; }
 
 private:
 	int m_first;
-	int m_second;
-	SwStringBuf *m_ownedA;
-	SwStringBuf *m_ownedB;
-	SwStringBuf *m_ownedC;
+	SwAkeProtocolBase *m_protocol;
+	SwAkeSessionUnit *m_unit;
+	SwAkeSessionUnitAux *m_aux;
+	SwAkeCmdTimerThread *m_timer;
 };
 
-SwTripleOwner::SwTripleOwner(int first, int second)
-	: m_first(first), m_second(second), m_ownedA(NULL),
-	  m_ownedB(NULL), m_ownedC(NULL)
+SwTripleOwner::SwTripleOwner(int first, SwAkeProtocolBase *protocol)
+	: m_first(first), m_protocol(protocol), m_unit(NULL), m_aux(NULL),
+	  m_timer(NULL)
 {
 }
 
 SwTripleOwner::~SwTripleOwner()
 {
-	delete m_ownedC;
-	m_ownedC = NULL;
-	delete m_ownedB;
-	delete m_ownedA;
+	delete m_timer;
+	m_timer = NULL;
+	delete m_aux;
+	m_aux = NULL;
+	delete m_unit;
+	m_unit = NULL;
+}
+
+int SwTripleOwner::init()
+{
+	delete m_timer;
+	m_timer = NULL;
+	delete m_aux;
+	m_aux = NULL;
+	delete m_unit;
+	m_unit = NULL;
+	m_unit = new (std::nothrow) SwAkeSessionUnit(m_first);
+	m_aux = new (std::nothrow) SwAkeSessionUnitAux(m_first);
+	m_timer = new (std::nothrow) SwAkeCmdTimerThread(this);
+	if (m_unit == NULL || m_aux == NULL || m_timer == NULL) {
+		delete m_timer;
+		m_timer = NULL;
+		delete m_aux;
+		m_aux = NULL;
+		delete m_unit;
+		m_unit = NULL;
+		return 2;
+	}
+	int err = m_unit->init();
+	if (err == 0)
+		err = m_aux->init();
+	if (err == 0)
+		err = m_timer->stopTimer();
+	if (err == 0)
+		m_timer->start();
+	if (err != 0) {
+		delete m_timer;
+		m_timer = NULL;
+		delete m_aux;
+		m_aux = NULL;
+		delete m_unit;
+		m_unit = NULL;
+	}
+	return err;
+}
+
+extern "C" int swAkeTimerNotify(void *owner, int error)
+{
+	SwTripleOwner *triple = static_cast<SwTripleOwner *>(owner);
+	if (triple == NULL || triple->protocol() == NULL)
+		return 0;
+	return triple->protocol()->onTimeout(error);
 }
 
 /* ---- SwAkeSessionUnit ---- */
@@ -144,6 +196,11 @@ __attribute__((used)) SwAkeSessionOwner::~SwAkeSessionOwner()
 {
 }
 
+__attribute__((used)) int SwAkeSessionOwner::init()
+{
+	return 0;
+}
+
 /* ---- SwAkeFrameReader ---- */
 
 __attribute__((used)) SwAkeFrameReader::SwAkeFrameReader(uint32_t sessionId,
@@ -159,6 +216,16 @@ __attribute__((used)) SwAkeFrameReader::SwAkeFrameReader(uint32_t sessionId,
 
 __attribute__((used)) SwAkeFrameReader::~SwAkeFrameReader()
 {
+}
+
+__attribute__((used)) int SwAkeFrameReader::init()
+{
+	return 0;
+}
+
+__attribute__((used)) int SwAkeFrameReader::run()
+{
+	return 0;
 }
 
 /* ---- SwAkeProtocolBase ---- */
@@ -181,16 +248,69 @@ __attribute__((used)) SwAkeProtocolBase::~SwAkeProtocolBase()
 
 /* ---- SwAkeProtocol ---- */
 
-__attribute__((used)) SwAkeProtocol::SwAkeProtocol(uint32_t sessionId, uint32_t a,
-						   uint32_t b, uint32_t c,
-						   uint32_t d, uint32_t e)
-	: SwAkeProtocolBase(a, b, c), m_sessionId(sessionId), m_session(reinterpret_cast<void *>(static_cast<uintptr_t>(d))),
-	  m_result(e)
+__attribute__((used)) SwAkeProtocol::SwAkeProtocol(uint32_t sessionId,
+						   SwAkeSessionBase *session,
+						   uint32_t a, uint32_t b,
+						   uint32_t c, uint32_t d)
+	: SwAkeProtocolBase(a, b, c), m_sessionId(sessionId),
+	  m_session(session), m_result(d)
 {
 }
 
 __attribute__((used)) SwAkeProtocol::~SwAkeProtocol()
 {
+}
+
+__attribute__((used)) int SwAkeProtocolBase::readerRun()
+{
+	return m_reader != NULL ? m_reader->run() : 4;
+}
+
+__attribute__((used)) int SwAkeProtocolBase::ownerRun(void *arg)
+{
+	(void)arg;
+	return 4;
+}
+
+__attribute__((used)) int SwAkeProtocolBase::getStateMask()
+{
+	return 0;
+}
+
+__attribute__((used)) int SwAkeProtocol::process()
+{
+	delete m_reader;
+	m_reader = NULL;
+	delete m_owner;
+	m_owner = NULL;
+	delete m_triple;
+	m_triple = NULL;
+	m_triple = new (std::nothrow) SwTripleOwner(m_sessionId, this);
+	if (m_triple == NULL)
+		return 2;
+	int err = m_triple->init();
+	if (err == 0) {
+		m_owner = new (std::nothrow) SwAkeSessionOwner(m_sessionId,
+							       m_triple);
+		m_reader = new (std::nothrow) SwAkeFrameReader(m_sessionId, this,
+							      m_triple);
+		if (m_owner != NULL && m_reader != NULL) {
+			err = m_owner->init();
+			if (err == 0)
+				err = m_reader->init();
+		} else {
+			err = 2;
+		}
+	}
+	if (err != 0) {
+		delete m_reader;
+		m_reader = NULL;
+		delete m_owner;
+		m_owner = NULL;
+		delete m_triple;
+		m_triple = NULL;
+	}
+	return err;
 }
 
 /* ---- SwAkeFrameBase ---- */

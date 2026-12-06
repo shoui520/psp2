@@ -436,6 +436,8 @@ void SwAkeSessionBase::cleanupObjects()
 	m_cmdTimer = NULL;
 	delete[] m_buffer;
 	m_buffer = NULL;
+	delete m_protocol;
+	m_protocol = NULL;
 }
 
 void SwAkeSessionBase::cleanupCryptoObjects()
@@ -484,9 +486,30 @@ int SwAkeSessionBase::initSession()
 		return err;
 	if (m_channel != NULL)
 		m_channel->getPeerAddress(m_peerAddr);
-	m_cmdTimer = new (std::nothrow) SwAkeCmdTimerThread(this);
+	m_cmdTimer = new (std::nothrow) SwAkeCmdTimerThread(NULL);
 	if (m_cmdTimer == NULL)
 		return 2;
+	m_protocol = new (std::nothrow) SwAkeProtocol(m_sessionId, this, 0, 0, 0, 0);
+	if (m_protocol == NULL)
+		return 2;
+	int protocolErr = m_protocol->process();
+	if (protocolErr != 0)
+		return protocolErr;
+	return 0;
+}
+
+int SwAkeProtocol::run(void *arg)
+{
+	if (m_session == NULL)
+		return 1;
+	return m_session->handleReceivedPacket(static_cast<SwAkePacket *>(arg));
+}
+
+int SwAkeProtocol::onTimeout(int error)
+{
+	if (m_session == NULL)
+		return 0;
+	m_session->onAkeTimeout(error);
 	return 0;
 }
 

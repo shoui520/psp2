@@ -36,7 +36,7 @@ public:
 
 class SwAkeCmdTimerThread : public SwThread {
 public:
-	explicit SwAkeCmdTimerThread(SwAkeCmdTimerCallback *cb);
+	explicit SwAkeCmdTimerThread(void *owner);
 	virtual ~SwAkeCmdTimerThread();
 
 	int startTimer(uint32_t timeoutMs);
@@ -47,9 +47,11 @@ public:
 private:
 	uint8_t m_active;
 	uint8_t m_reserved[3];
-	SwAkeCmdTimerCallback *m_cb;
+	void *m_owner;
 	SwTimer m_timer;
 };
+
+extern "C" int swAkeTimerNotify(void *owner, int error);
 
 /* abstract worker base that tracks an activity flag before joining */
 class SwActiveThreadBase : public SwThread {
