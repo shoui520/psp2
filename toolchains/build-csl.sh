@@ -25,7 +25,7 @@ URL=https://src.fedoraproject.org/repo/pkgs/arm-none-eabi-gcc-cs/$A/f17815dccade
 SHA256=40a4a23215c77a0bb2032f8862f43b40a34d8ed261b6f6a551ce88c7a1a470c7
 D=$TC/downloads/gcc-2014.05-28
 P=${PREFIX:-$TC/csl-4.8-2014.05-strong$([ "$RAW" = 1 ] || echo -strd)}
-W=$HOME/gcc48-csl                                 # build on the machine's own disk (fast)
+W=${WORKDIR:-$HOME/gcc48-csl}                      # build on the machine's own disk (fast)
 AS=$P/bin/arm-none-eabi-as
 LANGS=${LANGS:-c,c++}
 
@@ -726,6 +726,657 @@ new = """(define_expand "anddi3"
 )"""
 assert s.count(old) == 1
 open(p, 'w').write(s.replace(old, new))
+PYEOF
+	# Thumb-2 short constant forms (arm_emit_movpair): when both 16-bit halves are non-zero,
+	# emit movw+lsls, mov#-1+lsrs, movw+rsbs, movw+mvns, or mov.w+adds/subs #k into a fresh
+	# pseudo subtarget when strictly shorter than movw/movt (lowio 0x3d090, 0x2dc6c0, 0x1ff00,
+	# 0x7fffff, 0xffff04f0, 0x407ffff; rtc sceRtcTickAddSeconds/Days; threadmgr 0x17fffff).
+	# Also split pre-reload symbol+offset (CONST) movw/movt pairs via ZERO_EXTRACT so df_lr
+	# tracks the partial-def destination backwards like Sony's compiler (lowio PervasiveInit,
+	# GpioInit, sceIftuConvert; motion; nskbl sceSblTzsBridgeInit).
+	python3 - $A/arm.md $A/arm.c <<'PYEOF'
+import sys
+md, ac = sys.argv[1:3]
+
+s = open(md).read()
+anchor = '(define_insn "*arm_movt"'
+assert s.count(anchor) == 1, 'arm_movt anchor'
+insns = r'''(define_insn "*arm_movw_ze"
+  [(set (zero_extract:SI (match_operand:SI 0 "s_register_operand" "+r")
+			 (const_int 16)
+			 (const_int 0))
+	(high:SI (match_operand:SI 1 "general_operand" "i")))]
+  "TARGET_32BIT && TARGET_USE_MOVT"
+  "movw%?\t%0, #:lower16:%c1"
+  [(set_attr "predicable" "yes")
+   (set_attr "type" "simple_alu_imm")
+   (set_attr "insn" "mov")
+   (set_attr "length" "4")]
+)
+
+(define_insn "*arm_movt_ze"
+  [(set (zero_extract:SI (match_operand:SI 0 "s_register_operand" "+r")
+			 (const_int 16)
+			 (const_int 16))
+	(high:SI (match_operand:SI 1 "general_operand" "i")))]
+  "TARGET_32BIT && TARGET_USE_MOVT"
+  "movt%?\t%0, #:upper16:%c1"
+  [(set_attr "predicable" "yes")
+   (set_attr "length" "4")]
+)
+
+'''
+open(md, 'w').write(s.replace(anchor, insns + anchor, 1))
+
+s = open(ac).read()
+old = """      HOST_WIDE_INT val = INTVAL (src);
+      emit_set_insn (dest, GEN_INT (val & 0x0000ffff));"""
+new = """      HOST_WIDE_INT val = INTVAL (src);
+      unsigned HOST_WIDE_INT u = val & 0xffffffff;
+      if (TARGET_THUMB2 && (u & 0xffff) != 0 && (u >> 16) != 0)
+	{
+	  rtx tmp = can_create_pseudo_p () ? gen_reg_rtx (SImode) : dest;
+	  /* bytes: movs #imm8 2, movw 4, movt 4, mov.w #-1 4, narrow shift/neg/mvn 2 */
+	  int pair = ((u & 0xffff) <= 0xff ? 2 : 4) + 4;
+	  int n = ctz_hwi (u);
+	  unsigned HOST_WIDE_INT x;
+	  if ((x = u >> n) <= 0xffff && (x <= 0xff ? 2 : 4) + 2 < pair)
+	    {
+	      emit_set_insn (tmp, GEN_INT (x));
+	      emit_set_insn (dest, gen_rtx_ASHIFT (SImode, tmp, GEN_INT (n)));
+	      return;
+	    }
+	  if (exact_log2 (u + 1) > 0 && 4 + 2 < pair)
+	    {
+	      emit_set_insn (tmp, constm1_rtx);
+	      emit_set_insn (dest, gen_rtx_LSHIFTRT (SImode, tmp,
+						     GEN_INT (32 - exact_log2 (u + 1))));
+	      return;
+	    }
+	  if ((x = (-u) & 0xffffffff) <= 0xffff && (x <= 0xff ? 2 : 4) + 2 < pair)
+	    {
+	      emit_set_insn (tmp, GEN_INT (x));
+	      emit_set_insn (dest, gen_rtx_NEG (SImode, tmp));
+	      return;
+	    }
+	  if ((x = ~u & 0xffffffff) <= 0xffff && (x <= 0xff ? 2 : 4) + 2 < pair)
+	    {
+	      emit_set_insn (tmp, GEN_INT (x));
+	      emit_set_insn (dest, gen_rtx_NOT (SImode, tmp));
+	      return;
+	    }
+	  if ((u & 0xffff) > 0xff)
+	    {
+	      int k;
+	      for (k = 1; k <= 255; k++)
+		{
+		  HOST_WIDE_INT up = trunc_int_for_mode (u + k, SImode);
+		  HOST_WIDE_INT dn = trunc_int_for_mode (u - k, SImode);
+		  if (const_ok_for_arm (up) || const_ok_for_arm (dn))
+		    {
+		      bool sub = const_ok_for_arm (up);
+		      emit_set_insn (tmp, GEN_INT (sub ? up : dn));
+		      emit_set_insn (dest, plus_constant (SImode, tmp,
+							  sub ? -k : k));
+		      return;
+		    }
+		}
+	    }
+	}
+      emit_set_insn (dest, GEN_INT (val & 0x0000ffff));"""
+assert s.count(old) == 1, 'arm_emit_movpair const'
+s = s.replace(old, new, 1)
+
+old_sym = """   emit_set_insn (dest, gen_rtx_HIGH (SImode, src));
+   emit_set_insn (dest, gen_rtx_LO_SUM (SImode, dest, src));"""
+new_sym = """   if (!reload_completed && GET_CODE (src) == CONST)
+     {
+       emit_set_insn (gen_rtx_ZERO_EXTRACT (SImode, dest, GEN_INT (16), GEN_INT (0)),
+		      gen_rtx_HIGH (SImode, src));
+       emit_set_insn (gen_rtx_ZERO_EXTRACT (SImode, dest, GEN_INT (16), GEN_INT (16)),
+		      gen_rtx_HIGH (SImode, src));
+       return;
+     }
+   emit_set_insn (dest, gen_rtx_HIGH (SImode, src));
+   emit_set_insn (dest, gen_rtx_LO_SUM (SImode, dest, src));"""
+assert s.count(old_sym) == 1, 'arm_emit_movpair sym'
+open(ac, 'w').write(s.replace(old_sym, new_sym, 1))
+PYEOF
+	# Narrow 32-bit bic rd, rd, rm to 16-bit flag-setting bics rd, rm in thumb2_reorg when CC
+	# is dead and both operands are low registers (lowio GpioSetSubIntr, A1B5A462).
+	python3 - $A/arm.c $A/thumb2.md <<'PYEOF'
+import sys
+ac, t2 = sys.argv[1:3]
+
+s = open(ac).read()
+old = """		    case AND:
+		    case IOR:
+		    case XOR:
+		      /* ANDS <Rdn>,<Rm>  */
+		      if (rtx_equal_p (dst, op0)"""
+new = """		    case AND:
+		      if (GET_CODE (op0) == NOT)
+			{
+			  /* BICS <Rdn>,<Rm>  */
+			  if (rtx_equal_p (dst, op1)
+			      && low_register_operand (XEXP (op0, 0), SImode))
+			    action = CONV;
+			  break;
+			}
+		      /* fall through */
+		    case IOR:
+		    case XOR:
+		      /* ANDS <Rdn>,<Rm>  */
+		      if (rtx_equal_p (dst, op0)"""
+assert s.count(old) == 1, 'thumb2_reorg bics'
+open(ac, 'w').write(s.replace(old, new, 1))
+
+s = open(t2).read()
+anchor = '(define_insn "*thumb2_shiftsi3_short"'
+pat = r'''(define_insn "*thumb2_bicsi3_short"
+  [(set (match_operand:SI 0 "low_register_operand" "=l")
+	(and:SI (not:SI (match_operand:SI 2 "low_register_operand" "l"))
+		(match_operand:SI 1 "low_register_operand" "0")))
+   (clobber (reg:CC CC_REGNUM))]
+  "TARGET_THUMB2 && reload_completed"
+  "bic%!\t%0, %1, %2"
+  [(set_attr "predicable" "yes")
+   (set_attr "length" "2")]
+)
+
+'''
+assert s.count(anchor) == 1, 'thumb2_bicsi3_short anchor'
+open(t2, 'w').write(s.replace(anchor, pat + anchor, 1))
+PYEOF
+	# Peephole LDRD/STRD rules observed across Sony's kernel corpus:
+	# * refuse peephole LDRD when either destination is the base register (0 non-consecutive
+	#   base-overwriting LDRDs across 75 Sony 4.00 kernel rx segments);
+	# * strip alias info on peephole LDRD memory operands (lowio IftuIntrHandler, sceIftuEnable,
+	#   D64F4C6B; iofilemgr vfsChstat; nskbl smsc_proxy);
+	# * make peephole STRD memory operands conflict with frame accesses so epilogue pop stays
+	#   after symbol-based strd while passing plain str (lowio 97BFEA76, B508822B).
+	python3 - $A/arm.c <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+
+old_raw = """  /* Make sure there is no dependency between the individual loads.  */
+  if (load && REGNO (operands[0]) == REGNO (base))
+    return false; /* RAW */
+"""
+new_raw = """  /* Make sure there is no dependency between the individual loads.  */
+  if (load && REGNO (operands[0]) == REGNO (base))
+    return false; /* RAW */
+  if (load && REGNO (operands[1]) == REGNO (base))
+    return false;
+"""
+assert s.count(old_raw) == 1, 'ldrd nobase'
+s = s.replace(old_raw, new_raw, 1)
+
+head = '\nbool\ngen_operands_ldrd_strd (rtx *operands, bool load,'
+assert s.count(head) == 1, 'gen_operands_ldrd_strd head'
+i = s.index(head)
+s = s.replace(head, '\nstatic bool\ngen_operands_ldrd_strd_1 (rtx *operands, bool load,', 1)
+j = s.index('\n}\n', i) + 3
+wrapper = """
+bool
+gen_operands_ldrd_strd (rtx *operands, bool load, bool const_store, bool commute)
+{
+  int i;
+
+  if (!gen_operands_ldrd_strd_1 (operands, load, const_store, commute))
+    return false;
+  if (load)
+    for (i = 2; i < 4; i++)
+      {
+	operands[i] = shallow_copy_rtx (operands[i]);
+	set_mem_alias_set (operands[i], 0);
+	set_mem_expr (operands[i], NULL_TREE);
+      }
+  else
+    for (i = 2; i < 4; i++)
+      if (MEM_ALIAS_SET (operands[i]) != 0)
+	{
+	  alias_set_type set = new_alias_set ();
+
+	  record_alias_subset (MEM_ALIAS_SET (operands[i]), set);
+	  record_alias_subset (get_frame_alias_set (), set);
+	  operands[i] = shallow_copy_rtx (operands[i]);
+	  set_mem_alias_set (operands[i], set);
+	}
+  return true;
+}
+"""
+open(p, 'w').write(s[:j] + wrapper + s[j:])
+PYEOF
+	# Cortex-A9 byte load (ldrb/ldrsb) to ALU consumer reading the loaded register has
+	# latency 4 instead of the 3-cycle load1_2 -> dp bypass (lowio sceDsiStopDisplay,
+	# ScePwmForDriver_0374213C; bt; iofilemgr: +9 exact, 0 losses).
+	python3 - $A/arm.c <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+
+assert s.count('arm_adjust_cost (rtx insn, rtx link, rtx dep, int cost)\n{') == 1
+i = s.index('arm_adjust_cost (rtx insn, rtx link, rtx dep, int cost)\n{')
+j = s.rfind('\nstatic', 0, i)
+helper = """
+static bool
+arm_a9_byte_load_alu_dep_p (rtx insn, rtx dep)
+{
+  enum attr_type dt, it;
+  int lat;
+  rtx set;
+
+  if (recog_memoized (dep) < 0 || recog_memoized (insn) < 0)
+    return false;
+  dt = get_attr_type (dep);
+  if (dt != TYPE_LOAD_BYTE)
+    return false;
+  it = get_attr_type (insn);
+  if (it != TYPE_ALU_REG && it != TYPE_SIMPLE_ALU_IMM && it != TYPE_ALU_SHIFT
+      && it != TYPE_ALU_SHIFT_REG && it != TYPE_SIMPLE_ALU_SHIFT)
+    return false;
+  lat = insn_default_latency (insn);
+  if (lat != 2 && lat != 3)
+    return false;
+  set = single_set (dep);
+  return set && reg_referenced_p (SET_DEST (set), PATTERN (insn));
+}
+
+"""
+s = s[:j] + '\n' + helper + s[j + 1:]
+
+old = """  if (current_tune->sched_adjust_cost != NULL)
+    {
+      if (!current_tune->sched_adjust_cost (insn, link, dep, &cost))
+	return cost;
+    }"""
+new = """  if (REG_NOTE_KIND (link) == 0 && arm_tune_cortex_a9
+      && arm_a9_byte_load_alu_dep_p (insn, dep))
+    return 4;
+
+""" + old
+assert s.count(old) == 1, 'arm_adjust_cost hook'
+open(p, 'w').write(s.replace(old, new, 1))
+PYEOF
+	# Thumb-2 address legitimization for (plus reg symbol/const): force the symbol operand
+	# into a pointer register while preserving operand order (lowio ScePervasiveForDriver_243D0E78,
+	# 91C80C41; acmgr FF7125DE; nskbl/skbl SerialDebugPutchar).
+	python3 - $A/arm.c <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = """  if (!TARGET_ARM)
+    {
+      /* TODO: legitimize_address for Thumb2.  */
+      if (TARGET_THUMB2)
+        return x;
+      return thumb_legitimize_address (x, orig_x, mode);
+    }"""
+new = """  if (!TARGET_ARM)
+    {
+      /* TODO: legitimize_address for Thumb2.  */
+      if (TARGET_THUMB2)
+	{
+	  if (GET_CODE (x) == PLUS)
+	    {
+	      rtx xop0 = XEXP (x, 0);
+	      rtx xop1 = XEXP (x, 1);
+	      if (GET_CODE (xop1) == SYMBOL_REF || GET_CODE (xop1) == CONST)
+		{
+		  xop1 = force_reg (SImode, xop1);
+		  mark_reg_pointer (xop1, BITS_PER_UNIT);
+		  return gen_rtx_PLUS (SImode, xop0, xop1);
+		}
+	      if (GET_CODE (xop0) == SYMBOL_REF || GET_CODE (xop0) == CONST)
+		{
+		  xop0 = force_reg (SImode, xop0);
+		  mark_reg_pointer (xop0, BITS_PER_UNIT);
+		  return gen_rtx_PLUS (SImode, xop0, xop1);
+		}
+	    }
+	  return x;
+	}
+      return thumb_legitimize_address (x, orig_x, mode);
+    }"""
+assert s.count(old) == 1, 'arm_legitimize_address'
+open(p, 'w').write(s.replace(old, new, 1))
+PYEOF
+	# Expression expansion (expr.c):
+	# * force symbol/const base into a register when expanding &sym[i] (EXPAND_NORMAL) and
+	#   &sym.field (modifier < EXPAND_SUM) so base registers stay shareable (lowio sceIftuDisable,
+	#   DsiSysEvent; motion);
+	# * fold constant byte offset before variable offset_rtx in expand_assignment when
+	#   MEM_ALIGN >= mode alignment (trunk 2014-05-28 stores-only; lowio 8610B795).
+	python3 - gcc/expr.c <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+
+old_var = """      if (modifier != EXPAND_NORMAL)
+	result = force_operand (result, NULL);
+      tmp = expand_expr (offset, NULL_RTX, tmode,"""
+new_var = """      if (modifier != EXPAND_NORMAL)
+	result = force_operand (result, NULL);
+      else if (GET_CODE (result) == SYMBOL_REF || GET_CODE (result) == CONST)
+	result = force_reg (tmode, result);
+      tmp = expand_expr (offset, NULL_RTX, tmode,"""
+assert s.count(old_var) == 1, 'expr addr var'
+s = s.replace(old_var, new_var, 1)
+
+old_const = """      result = convert_memory_address_addr_space (tmode, result, as);
+      result = plus_constant (tmode, result, bitpos / BITS_PER_UNIT);
+      if (modifier < EXPAND_SUM)
+	result = force_operand (result, target);"""
+new_const = """      result = convert_memory_address_addr_space (tmode, result, as);
+      if (modifier < EXPAND_SUM && GET_CODE (result) == SYMBOL_REF)
+	result = force_reg (tmode, result);
+      result = plus_constant (tmode, result, bitpos / BITS_PER_UNIT);
+      if (modifier < EXPAND_SUM)
+	result = force_operand (result, target);"""
+assert s.count(old_const) == 1, 'expr addr const'
+s = s.replace(old_const, new_const, 1)
+
+old_bp = """	  if (MEM_P (to_rtx)
+	      && GET_MODE (to_rtx) == BLKmode
+	      && GET_MODE (XEXP (to_rtx, 0)) != VOIDmode
+	      && bitsize > 0
+	      && (bitpos % bitsize) == 0
+	      && (bitsize % GET_MODE_ALIGNMENT (mode1)) == 0
+	      && MEM_ALIGN (to_rtx) == GET_MODE_ALIGNMENT (mode1))
+	    {
+	      to_rtx = adjust_address (to_rtx, mode1, bitpos / BITS_PER_UNIT);
+	      bitpos = 0;
+	    }
+"""
+new_bp = """	  if (mode1 != VOIDmode
+	      && bitpos != 0
+	      && bitsize > 0
+	      && (bitpos % bitsize) == 0
+	      && (bitsize % GET_MODE_ALIGNMENT (mode1)) == 0
+	      && MEM_ALIGN (to_rtx) >= GET_MODE_ALIGNMENT (mode1))
+	    {
+	      to_rtx = adjust_address (to_rtx, mode1, bitpos / BITS_PER_UNIT);
+	      bitregion_start = 0;
+	      if (bitregion_end >= (unsigned HOST_WIDE_INT) bitpos)
+		bitregion_end -= bitpos;
+	      bitpos = 0;
+	    }
+"""
+assert s.count(old_bp) == 1, 'expr expand_assignment bytepos'
+open(p, 'w').write(s.replace(old_bp, new_bp, 1))
+PYEOF
+	# cond_exec if-conversion moves a movable non-adjacent ELSE block after THEN when neither
+	# arm stores to memory, undoing the move if conversion fails (iofilemgr *ForUser ioPuidError
+	# tails: +20 exact, 0 losses).
+	python3 - gcc/ifcvt.c <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+
+helper = """
+static basic_block ifcvt_moved_else_from;
+
+static void
+ifcvt_move_block_after (basic_block bb, basic_block after)
+{
+  rtx first = BB_HEAD (bb), last = BB_END (bb), dest = BB_END (after);
+
+  if (NEXT_INSN (last) && BARRIER_P (NEXT_INSN (last)))
+    last = NEXT_INSN (last);
+  if (NEXT_INSN (dest) && BARRIER_P (NEXT_INSN (dest)))
+    dest = NEXT_INSN (dest);
+  reorder_insns_nobb (first, last, dest);
+  unlink_block (bb);
+  link_block (bb, after);
+}
+
+static void
+ifcvt_note_mem_store (rtx x, const_rtx pat ATTRIBUTE_UNUSED, void *data)
+{
+  if (MEM_P (x))
+    *(bool *) data = true;
+}
+
+static bool
+ifcvt_block_stores_p (basic_block bb)
+{
+  rtx insn;
+  bool stores = false;
+
+  FOR_BB_INSNS (bb, insn)
+    if (NONDEBUG_INSN_P (insn))
+      note_stores (PATTERN (insn), ifcvt_note_mem_store, &stores);
+  return stores;
+}
+
+static bool
+ifcvt_block_movable_p (basic_block bb)
+{
+  edge e;
+  edge_iterator ei;
+  rtx end = BB_END (bb);
+
+  FOR_EACH_EDGE (e, ei, bb->preds)
+    if (e->flags & (EDGE_FALLTHRU | EDGE_COMPLEX))
+      return false;
+  if (!single_succ_p (bb)
+      || (single_succ_edge (bb)->flags & EDGE_COMPLEX)
+      || single_succ (bb) == EXIT_BLOCK_PTR
+      || !LABEL_P (BB_HEAD (bb)))
+    return false;
+  if (single_succ_edge (bb)->flags & EDGE_FALLTHRU)
+    return !JUMP_P (end);
+  return JUMP_P (end) && simplejump_p (end)
+	 && NEXT_INSN (end) && BARRIER_P (NEXT_INSN (end));
+}
+
+"""
+anchor = '/* Determine if a given basic block heads a simple IF-THEN or IF-THEN-ELSE\n   block.'
+assert s.count(anchor) == 1, 'ifcvt anchor'
+s = s.replace(anchor, helper + anchor, 1)
+
+old = """  next = then_bb;
+  if (else_bb && (next = next->next_bb) != else_bb)
+    return FALSE;
+"""
+new = """  next = then_bb;
+  ifcvt_moved_else_from = NULL;
+  if (else_bb && then_bb->next_bb != else_bb
+      && JUMP_P (BB_END (then_bb)) && simplejump_p (BB_END (then_bb))
+      && NEXT_INSN (BB_END (then_bb)) && BARRIER_P (NEXT_INSN (BB_END (then_bb)))
+      && ifcvt_block_movable_p (else_bb)
+      && !ifcvt_block_stores_p (then_bb) && !ifcvt_block_stores_p (else_bb))
+    {
+      if (single_succ_edge (else_bb)->flags & EDGE_FALLTHRU)
+	{
+	  basic_block nb = force_nonfallthru (single_succ_edge (else_bb));
+	  gcc_assert (!nb);
+	}
+      ifcvt_moved_else_from = else_bb->prev_bb;
+      ifcvt_move_block_after (else_bb, then_bb);
+    }
+  if (else_bb && (next = next->next_bb) != else_bb)
+    return FALSE;
+"""
+assert s.count(old) == 1, 'ifcvt adjacency'
+s = s.replace(old, new, 1)
+
+old2 = """  if (cond_exec_process_if_block (ce_info, TRUE))
+    return TRUE;
+
+  if (ce_info->num_multiple_test_blocks)
+    {
+      cancel_changes (0);
+
+      if (cond_exec_process_if_block (ce_info, FALSE))
+	return TRUE;
+    }
+
+  return FALSE;
+}
+"""
+new2 = """  if (cond_exec_process_if_block (ce_info, TRUE))
+    return TRUE;
+
+  if (ce_info->num_multiple_test_blocks)
+    {
+      cancel_changes (0);
+
+      if (cond_exec_process_if_block (ce_info, FALSE))
+	return TRUE;
+    }
+
+  if (ifcvt_moved_else_from)
+    ifcvt_move_block_after (else_bb, ifcvt_moved_else_from);
+  return FALSE;
+}
+"""
+assert s.count(old2) == 1, 'ifcvt tail'
+open(p, 'w').write(s.replace(old2, new2, 1))
+PYEOF
+	# Under -fno-toplevel-reorder, emit each IPA clone right before its lowest-order caller
+	# instead of at the end of the file (lowio pervasive.c/pervasive_clock.c: +47 exact, 0 losses).
+	python3 - gcc/cgraphunit.c <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+
+helper = """
+static vec<cgraph_node_ptr> pending_clones;
+
+static int
+first_caller_order (struct cgraph_node *node, struct cgraph_node **first)
+{
+  struct cgraph_edge *e;
+  int best = -1;
+
+  *first = NULL;
+  for (e = node->callers; e; e = e->next_caller)
+    {
+      struct cgraph_node *c = e->caller->global.inlined_to
+			      ? e->caller->global.inlined_to : e->caller;
+      if (c == node)
+	continue;
+      if (best < 0 || c->symbol.order < best)
+	{
+	  best = c->symbol.order;
+	  *first = c;
+	}
+    }
+  return best;
+}
+
+static void
+emit_clones_before (struct cgraph_node *f)
+{
+  unsigned i;
+  struct cgraph_node *c, *first;
+
+  for (i = 0; pending_clones.iterate (i, &c); i++)
+    if (c && c->process)
+      {
+	first_caller_order (c, &first);
+	if (first == f)
+	  {
+	    pending_clones[i] = NULL;
+	    emit_clones_before (c);
+	    c->process = 0;
+	    expand_function (c);
+	  }
+      }
+}
+
+"""
+anchor = 'static void\noutput_in_order (void)'
+assert s.count(anchor) == 1, 'output_in_order'
+s = s.replace(anchor, helper + anchor, 1)
+
+old = """      if (pf->process && !pf->thunk.thunk_p && !pf->alias)
+	{
+	  i = pf->symbol.order;"""
+new = """      if (pf->process && !pf->thunk.thunk_p && !pf->alias)
+	{
+	  struct cgraph_node *first;
+	  if (pf->former_clone_of
+	      && first_caller_order (pf, &first) >= 0)
+	    {
+	      pending_clones.safe_push (pf);
+	      continue;
+	    }
+	  i = pf->symbol.order;"""
+assert s.count(old) == 1, 'cgraph fill'
+s = s.replace(old, new, 1)
+
+old2 = """	case ORDER_FUNCTION:
+	  nodes[i].u.f->process = 0;
+	  expand_function (nodes[i].u.f);
+	  break;"""
+new2 = """	case ORDER_FUNCTION:
+	  emit_clones_before (nodes[i].u.f);
+	  nodes[i].u.f->process = 0;
+	  expand_function (nodes[i].u.f);
+	  break;"""
+assert s.count(old2) == 1, 'cgraph emit'
+s = s.replace(old2, new2, 1)
+
+old3 = """  asm_nodes = NULL;
+  free (nodes);
+}"""
+new3 = """  {
+    unsigned j;
+    struct cgraph_node *c;
+    FOR_EACH_VEC_ELT (pending_clones, j, c)
+      if (c && c->process)
+	{
+	  c->process = 0;
+	  expand_function (c);
+	}
+    pending_clones.release ();
+  }
+  asm_nodes = NULL;
+  free (nodes);
+}"""
+assert s.count(old3) == 1, 'cgraph tail'
+open(p, 'w').write(s.replace(old3, new3, 1))
+PYEOF
+	# Stack-protector epilogue fail edge probability 6/10000 (matching Sony's __stack_chk_fail
+	# block placement in lowio I2cInit, GpioInit, DsiInit, sceI2cMasterTransmit, D1D0A9A4).
+	python3 - gcc/function.c <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = """  tmp = get_last_insn ();
+  if (JUMP_P (tmp))
+    predict_insn_def (tmp, PRED_NORETURN, TAKEN);
+"""
+new = """  tmp = get_last_insn ();
+  if (JUMP_P (tmp))
+    add_reg_note (tmp, REG_BR_PROB, GEN_INT (REG_BR_PROB_BASE - 6));
+"""
+assert s.count(old) == 1, 'ssp epilogue'
+open(p, 'w').write(s.replace(old, new, 1))
+PYEOF
+	# A basic volatile asm with no operands (e.g. asm volatile("dmb sy")) gets a GIMPLE
+	# virtual definition while leaving RTL without a memory clobber (lowio 59B7CA34 exact,
+	# E9D95643 proven, 0 losses).
+	python3 - gcc/tree-ssa-operands.c <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = """  /* Clobber all memory and addressable symbols for asm ("" : : : "memory");  */
+  if (gimple_asm_clobbers_memory_p (stmt))
+    add_virtual_operand (stmt, opf_def);"""
+new = """  /* Clobber all memory and addressable symbols for asm ("" : : : "memory");  */
+  if (gimple_asm_clobbers_memory_p (stmt)
+      || (gimple_asm_volatile_p (stmt)
+	  && gimple_asm_ninputs (stmt) == 0
+	  && gimple_asm_noutputs (stmt) == 0
+	  && gimple_asm_nclobbers (stmt) == 0))
+    add_virtual_operand (stmt, opf_def);"""
+assert s.count(old) == 1, 'asm vdef'
+open(p, 'w').write(s.replace(old, new, 1))
 PYEOF
 }
 
