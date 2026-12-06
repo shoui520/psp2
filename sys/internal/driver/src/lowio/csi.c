@@ -182,23 +182,21 @@ static const SceKernelIntrRegisterOpt s_csiIntrOpt = {
     0,
 };
 
-/* our name: device descriptors at original offset 0x9164. */
-static const struct {
+/* our name: one block's interrupt and registers (CSI or CIF) */
+typedef struct CsiDeviceInfo {
 	int intrCode;
 	const char *intrName;
 	const char *name;
 	uint32_t paddr;
 	uint32_t size;
-	int cifIntrCode;
-	const char *cifIntrName;
-	const char *cifName;
-	uint32_t cifPaddr;
-	uint32_t cifSize;
-} s_csiDevices[2] = {
-    {0xa0, "SceCsi0", "SceCsi0Reg", CSI_REG_BASE(0), CSI_REG_SIZE,
-	0xa6, "SceCif0", "SceCif0Reg", CIF_REG_BASE(0), CIF_REG_SIZE},
-    {0xa2, "SceCsi1", "SceCsi1Reg", CSI_REG_BASE(1), CSI_REG_SIZE,
-	0xa8, "SceCif1", "SceCif1Reg", CIF_REG_BASE(1), CIF_REG_SIZE},
+} CsiDeviceInfo;
+
+/* our name: [head][CSI, CIF] descriptors at original offset 0x9164 */
+static const CsiDeviceInfo s_csiDevices[2][2] = {
+    {{0xa0, "SceCsi0", "SceCsi0Reg", CSI_REG_BASE(0), CSI_REG_SIZE},
+	{0xa6, "SceCif0", "SceCif0Reg", CIF_REG_BASE(0), CIF_REG_SIZE}},
+    {{0xa2, "SceCsi1", "SceCsi1Reg", CSI_REG_BASE(1), CSI_REG_SIZE},
+	{0xa8, "SceCif1", "SceCif1Reg", CIF_REG_BASE(1), CIF_REG_SIZE}},
 };
 
 /* our name */
@@ -216,9 +214,9 @@ static __attribute__((noinline)) int CsiInit(void)
 		memset(&opt, 0, sizeof(opt));
 		opt.size = 0x58;
 		opt.attr = 2;
-		opt.paddr = s_csiDevices[i].paddr;
-		ret = sceKernelAllocMemBlockForKernel(s_csiDevices[i].name, 0x20100806,
-			s_csiDevices[i].size, &opt);
+		opt.paddr = s_csiDevices[i][0].paddr;
+		ret = sceKernelAllocMemBlockForKernel(s_csiDevices[i][0].name, 0x20100806,
+			s_csiDevices[i][0].size, &opt);
 		if (ret < 0)
 			return ret;
 		ctx->uid = ret;
@@ -229,9 +227,9 @@ static __attribute__((noinline)) int CsiInit(void)
 		memset(&opt, 0, sizeof(opt));
 		opt.size = 0x58;
 		opt.attr = 2;
-		opt.paddr = s_csiDevices[i].cifPaddr;
-		ret = sceKernelAllocMemBlockForKernel(s_csiDevices[i].cifName, 0x20100806,
-			s_csiDevices[i].cifSize, &opt);
+		opt.paddr = s_csiDevices[i][1].paddr;
+		ret = sceKernelAllocMemBlockForKernel(s_csiDevices[i][1].name, 0x20100806,
+			s_csiDevices[i][1].size, &opt);
 		if (ret < 0)
 			return ret;
 		ctx->cifUid = ret;
@@ -239,11 +237,11 @@ static __attribute__((noinline)) int CsiInit(void)
 		if (ret < 0)
 			return ret;
 		ctx->cifRegisters = base;
-		ctx->intrCode = s_csiDevices[i].intrCode;
-		ctx->cifIntrCode = s_csiDevices[i].cifIntrCode;
-		sceKernelRegisterIntrHandler(ctx->intrCode, s_csiDevices[i].intrName, 0,
+		ctx->intrCode = s_csiDevices[i][0].intrCode;
+		ctx->cifIntrCode = s_csiDevices[i][1].intrCode;
+		sceKernelRegisterIntrHandler(ctx->intrCode, s_csiDevices[i][0].intrName, 0,
 			CsiIntrHandler, ctx, 0xa0, 0xf, &s_csiIntrOpt);
-		sceKernelRegisterIntrHandler(ctx->cifIntrCode, s_csiDevices[i].cifIntrName, 0,
+		sceKernelRegisterIntrHandler(ctx->cifIntrCode, s_csiDevices[i][1].intrName, 0,
 			CifIntrHandler, ctx, 0xa0, 0xf, &s_csiIntrOpt);
 		sceKernelEnableIntr(ctx->intrCode);
 		sceKernelEnableIntr(ctx->cifIntrCode);
