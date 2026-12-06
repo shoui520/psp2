@@ -298,12 +298,12 @@ SceInt32 sulphaSocketAccept(const SulphaSocket *listenerSock, SulphaSocket *clie
 	return 0;
 }
 
-SceBool sulphaSocketIsReadable(const SulphaSocket *sock)
+bool sulphaSocketIsReadable(const SulphaSocket *sock)
 {
 	return sock->fd != -1 && g_sulphaDeci4p.callbackId != -1 && g_sulphaDeci4p.availBytes > 0;
 }
 
-SceBool sulphaSocketIsOpen(const SulphaSocket *sock)
+bool sulphaSocketIsOpen(const SulphaSocket *sock)
 {
 	return sock->fd != -1;
 }

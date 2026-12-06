@@ -24,7 +24,7 @@ SceInt32 sulphaListenerStart(SulphaListener *listener)
 	return res;
 }
 
-SceBool sulphaListenerHasPending(SulphaListener *listener)
+bool sulphaListenerHasPending(SulphaListener *listener)
 {
 	return sulphaSocketIsReadable(&listener->socket);
 }

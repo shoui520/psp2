@@ -481,7 +481,7 @@ static inline void sulphaAtomicDec32(volatile SceInt32 *ptr)
 }
 
 /* sulpha_agent.c */
-SceBool sulphaEncodeFieldList(SulphaBerStream *stream, const SulphaEventDef *eventDef);
+bool sulphaEncodeFieldList(SulphaBerStream *stream, const SulphaEventDef *eventDef);
 SceInt32 sulphaAgentInit(SulphaAgent *agent, SulphaServer *server,
 			 const SulphaAgentConfig *cfg, SulphaAllocator *alloc);
 SceInt32 sulphaAgentShutdown(SulphaAgent *agent);
@@ -497,27 +497,27 @@ SulphaAllocator *sulphaBumpAllocInit(SulphaAllocator *alloc, void *buf, SceUInt3
 
 /* sulpha_codec.c */
 SceUInt32 sulphaBerReadLength(const SulphaBerReader *reader);
-SceBool sulphaBerWriteTagValue(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len);
+bool sulphaBerWriteTagValue(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len);
 SulphaBerReader *sulphaBerReaderCopy(SulphaBerReader *dst, const SulphaBerReader *src);
-SceBool sulphaBerReaderNext(SulphaBerReader *reader);
+bool sulphaBerReaderNext(SulphaBerReader *reader);
 SceUInt32 sulphaBerReaderEnter(SulphaBerReader *reader);
-SceBool sulphaBerReadUInt8(SulphaBerReader *reader, SceUInt8 expectedTag, SceUInt8 *outVal);
-SceBool sulphaBerReadBytes(SulphaBerReader *reader, SceUInt8 expectedTag, const SceUInt8 **outPtr, SceUInt32 *outLen);
+bool sulphaBerReadUInt8(SulphaBerReader *reader, SceUInt8 expectedTag, SceUInt8 *outVal);
+bool sulphaBerReadBytes(SulphaBerReader *reader, SceUInt8 expectedTag, const SceUInt8 **outPtr, SceUInt32 *outLen);
 SulphaBerStream *sulphaBerResetBuffer(SulphaBerStream *stream, void *buf, SceUInt32 capacity);
-SceBool sulphaBerWriteRaw(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len);
-SceBool sulphaBerWriteUInt16(SulphaBerStream *stream, SceUInt16 val);
-SceBool sulphaBerWriteUInt32(SulphaBerStream *stream, SceUInt32 val);
-SceBool sulphaBerWriteTaggedUInt16(SulphaBerStream *stream, SceUInt8 tag, SceUInt16 val);
-SceBool sulphaBerWriteTaggedInt16(SulphaBerStream *stream, SceUInt8 tag, SceInt16 val);
-SceBool sulphaBerWriteTaggedUInt32(SulphaBerStream *stream, SceUInt8 tag, SceUInt32 val);
-SceBool sulphaBerWriteTaggedInt32(SulphaBerStream *stream, SceUInt8 tag, SceInt32 val);
-SceBool sulphaBerWriteTaggedUInt64(SulphaBerStream *stream, SceUInt8 tag, SceUInt64 val);
-SceBool sulphaBerWriteTaggedUInt8(SulphaBerStream *stream, SceUInt8 tag, SceUInt8 val);
-SceBool sulphaBerWriteTaggedInt8(SulphaBerStream *stream, SceUInt8 tag, SceInt8 val);
-SceBool sulphaBerWriteTaggedFloat32(SulphaBerStream *stream, SceUInt8 tag, float val);
-SceBool sulphaBerWriteTaggedBytes(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len);
-SceBool sulphaBerBeginContainer(SulphaBerStream *stream, SceUInt8 tag, SceUInt8 flags, SulphaBerMarker *marker);
-SceBool sulphaBerEndContainer(SulphaBerStream *stream, const SulphaBerMarker *marker);
+bool sulphaBerWriteRaw(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len);
+bool sulphaBerWriteUInt16(SulphaBerStream *stream, SceUInt16 val);
+bool sulphaBerWriteUInt32(SulphaBerStream *stream, SceUInt32 val);
+bool sulphaBerWriteTaggedUInt16(SulphaBerStream *stream, SceUInt8 tag, SceUInt16 val);
+bool sulphaBerWriteTaggedInt16(SulphaBerStream *stream, SceUInt8 tag, SceInt16 val);
+bool sulphaBerWriteTaggedUInt32(SulphaBerStream *stream, SceUInt8 tag, SceUInt32 val);
+bool sulphaBerWriteTaggedInt32(SulphaBerStream *stream, SceUInt8 tag, SceInt32 val);
+bool sulphaBerWriteTaggedUInt64(SulphaBerStream *stream, SceUInt8 tag, SceUInt64 val);
+bool sulphaBerWriteTaggedUInt8(SulphaBerStream *stream, SceUInt8 tag, SceUInt8 val);
+bool sulphaBerWriteTaggedInt8(SulphaBerStream *stream, SceUInt8 tag, SceInt8 val);
+bool sulphaBerWriteTaggedFloat32(SulphaBerStream *stream, SceUInt8 tag, float val);
+bool sulphaBerWriteTaggedBytes(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len);
+bool sulphaBerBeginContainer(SulphaBerStream *stream, SceUInt8 tag, SceUInt8 flags, SulphaBerMarker *marker);
+bool sulphaBerEndContainer(SulphaBerStream *stream, const SulphaBerMarker *marker);
 void *sulphaBerAllocStream(SulphaBerStream *stream, SulphaAllocator *alloc, SceUInt32 capacity);
 SulphaBerStream *sulphaBerInitStream(SulphaBerStream *stream, void *buf, SceUInt32 capacity);
 SulphaBerStream *sulphaBerResetStream(SulphaBerStream *stream);
@@ -551,10 +551,10 @@ SceUInt32 sulphaProtoSetState(SulphaProtocol *proto, SceUInt32 newState);
 SulphaQueueNode *sulphaQueuePopA(SulphaQueue *queue);
 SulphaQueueNode *sulphaQueuePopB(SulphaQueue *queue);
 const SulphaProtoStep *sulphaProtoParseHeader(SulphaProtocol *proto);
-SceBool sulphaProtoFlushTx(SulphaProtocol *proto);
-SceBool sulphaProtoSendBuf(SulphaProtocol *proto);
-SceBool sulphaProtoRecvBuf(SulphaProtocol *proto);
-SceBool sulphaProtoDrainQueue(SulphaProtocol *proto);
+bool sulphaProtoFlushTx(SulphaProtocol *proto);
+bool sulphaProtoSendBuf(SulphaProtocol *proto);
+bool sulphaProtoRecvBuf(SulphaProtocol *proto);
+bool sulphaProtoDrainQueue(SulphaProtocol *proto);
 void sulphaProtoInit(SulphaProtocol *proto, SulphaServer *server, SulphaAllocator *alloc);
 void sulphaProtoCloseSocket(SulphaProtocol *proto);
 void sulphaProtoReset(SulphaProtocol *proto, SceBool flush);
@@ -562,12 +562,12 @@ SceInt32 sulphaProtoUpdate(SulphaProtocol *proto);
 SceInt32 sulphaProtoAccept(SulphaProtocol *proto, SulphaListener *listener);
 SceInt32 sulphaProtoStartFileCapture(SulphaProtocol *proto, SulphaFileCapture *fc,
 				     const SceUInt8 *agentIds, SceUInt8 agentCount);
-SceBool sulphaWriteMsgHeader(SulphaBerStream *stream, SulphaServer *server,
+bool sulphaWriteMsgHeader(SulphaBerStream *stream, SulphaServer *server,
 			     SceUInt32 errCode, const char *errMsg, SceUInt64 *outTimestamp);
-SceBool sulphaWriteSimpleResponse(SulphaBerStream *stream, SulphaServer *server,
+bool sulphaWriteSimpleResponse(SulphaBerStream *stream, SulphaServer *server,
 				  SceUInt32 errCode, SceUInt8 respTag);
 const SulphaProtoStep *sulphaProtoHandleMessage(SulphaProtocol *proto);
-SceBool sulphaWriteBookmarkMsg(SulphaBerStream *stream, SulphaServer *server,
+bool sulphaWriteBookmarkMsg(SulphaBerStream *stream, SulphaServer *server,
 			       const SceSulphaUTF8 *name, SceInt32 id);
 void *sulphaMeasureAlloc(SulphaAllocator *alloc, SceUInt32 size, SceUInt32 align);
 SceInt32 sulphaServerGetNeededMemory(const SceSulphaConfig *config, SceUInt32 *outSize);
@@ -582,14 +582,14 @@ SceInt32 sulphaServerAgentsGetNeededMemory(const SulphaServer *server, const Sul
 SceInt32 sulphaServerAgentsRegister(SulphaServer *server, const SulphaAgentsConfig *cfg,
 				    SulphaAllocator *alloc, SceUInt64 *outHandles);
 SceInt32 sulphaServerAgentsUnregister(SulphaServer *server, const SceUInt64 *handles, SceUInt32 count);
-SceBool sulphaServerIsStreaming(const SulphaServer *server);
+bool sulphaServerIsStreaming(const SulphaServer *server);
 SceUInt32 sulphaServerGetActiveAgentIds(const SulphaServer *server, SceUInt8 *outIds, SceUInt32 maxCount);
 SceInt32 sulphaServerDispatchMessage(SulphaServer *server, SulphaBerStream *stream, SceUInt8 msgType);
 SceInt32 sulphaServerSetBookmark(SulphaServer *server, const SceSulphaUTF8 *name, SceInt32 id);
 SceInt32 sulphaServerFreeBookmark(SulphaServer *server, SulphaEvent *event);
 const char *sulphaProtocolErrorString(SceUInt32 errCode);
-SceBool sulphaVformatString(char *buf, SceInt32 size, const char *fmt, va_list args);
-SceBool sulphaFormatString(char *buf, SceInt32 size, const char *fmt, ...);
+bool sulphaVformatString(char *buf, SceInt32 size, const char *fmt, va_list args);
+bool sulphaFormatString(char *buf, SceInt32 size, const char *fmt, ...);
 
 /* sulpha_platform.c */
 SceSize sulphaStrlen(const char *s);
@@ -599,7 +599,7 @@ void *sulphaMemcpy(void *dst, const void *src, SceSize len);
 void sulphaListenerInit(SulphaListener *listener, const SceSulphaConfig *config, SulphaServer *server);
 void sulphaListenerClose(SulphaListener *listener);
 SceInt32 sulphaListenerStart(SulphaListener *listener);
-SceBool sulphaListenerHasPending(SulphaListener *listener);
+bool sulphaListenerHasPending(SulphaListener *listener);
 SceInt32 sulphaListenerAccept(SulphaListener *listener, SulphaSocket *outSocket);
 SceInt32 sulphaDeci4pInit(void);
 SceInt32 sulphaDeci4pShutdown(void);
@@ -608,8 +608,8 @@ void sulphaSocketShutdown(SulphaSocket *sock);
 SceInt32 sulphaSocketOpen(SulphaSocket *sock);
 SceInt32 sulphaSocketClose(SulphaSocket *sock);
 SceInt32 sulphaSocketAccept(const SulphaSocket *listenerSock, SulphaSocket *clientSock);
-SceBool sulphaSocketIsReadable(const SulphaSocket *sock);
-SceBool sulphaSocketIsOpen(const SulphaSocket *sock);
+bool sulphaSocketIsReadable(const SulphaSocket *sock);
+bool sulphaSocketIsOpen(const SulphaSocket *sock);
 void sulphaSocketSetNonBlocking(SulphaSocket *sock, SceInt32 nonBlock);
 SceInt32 sulphaSocketSend(SulphaSocket *sock, const void *buf, SceSize size);
 SceInt32 sulphaSocketRecv(SulphaSocket *sock, void *buf, SceInt32 size);

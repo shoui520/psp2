@@ -66,7 +66,7 @@ static inline __attribute__((always_inline)) void sulphaQueueEnqueue(SulphaQueue
 	}
 }
 
-SceBool sulphaEncodeFieldList(SulphaBerStream *stream, const SulphaEventDef *eventDef)
+bool sulphaEncodeFieldList(SulphaBerStream *stream, const SulphaEventDef *eventDef)
 {
 	SulphaBerMarker listMarker;
 	SulphaBerMarker itemMarker;

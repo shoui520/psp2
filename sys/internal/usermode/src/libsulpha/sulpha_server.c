@@ -189,7 +189,7 @@ const SulphaProtoStep *sulphaProtoParseHeader(SulphaProtocol *proto)
 	return &g_stepRecvBody;
 }
 
-SceBool sulphaProtoFlushTx(SulphaProtocol *proto)
+bool sulphaProtoFlushTx(SulphaProtocol *proto)
 {
 	SceInt32 res = 0;
 
@@ -230,7 +230,7 @@ SceBool sulphaProtoFlushTx(SulphaProtocol *proto)
 	return res < 0 || proto->state == SULPHA_PROTO_ERROR || proto->txRemaining == 0;
 }
 
-SceBool sulphaProtoSendBuf(SulphaProtocol *proto)
+bool sulphaProtoSendBuf(SulphaProtocol *proto)
 {
 	SceUInt8 *buf = sulphaBerGetBuffer(&proto->rxStream);
 
@@ -260,7 +260,7 @@ SceBool sulphaProtoSendBuf(SulphaProtocol *proto)
 	return proto->state == SULPHA_PROTO_ERROR || proto->rxRemaining == 0;
 }
 
-SceBool sulphaProtoRecvBuf(SulphaProtocol *proto)
+bool sulphaProtoRecvBuf(SulphaProtocol *proto)
 {
 	SceUInt8 *buf = sulphaBerGetBuffer(&proto->rxStream);
 	SceInt32 recvd = 0;
@@ -291,7 +291,7 @@ SceBool sulphaProtoRecvBuf(SulphaProtocol *proto)
 	return proto->state == SULPHA_PROTO_ERROR || proto->rxRemaining == 0;
 }
 
-SceBool sulphaProtoDrainQueue(SulphaProtocol *proto)
+bool sulphaProtoDrainQueue(SulphaProtocol *proto)
 {
 	SulphaServer *server = proto->server;
 	SceUInt32 total = proto->txOffset;
@@ -466,7 +466,7 @@ SceInt32 sulphaProtoStartFileCapture(SulphaProtocol *proto, SulphaFileCapture *f
 	return sulphaProtoUpdate(proto);
 }
 
-SceBool sulphaWriteMsgHeader(SulphaBerStream *stream, SulphaServer *server,
+bool sulphaWriteMsgHeader(SulphaBerStream *stream, SulphaServer *server,
 			     SceUInt32 errCode, const char *errMsg, SceUInt64 *outTimestamp)
 {
 	SulphaBerMarker marker;
@@ -499,7 +499,7 @@ SceBool sulphaWriteMsgHeader(SulphaBerStream *stream, SulphaServer *server,
 	return ok;
 }
 
-SceBool sulphaWriteSimpleResponse(SulphaBerStream *stream, SulphaServer *server,
+bool sulphaWriteSimpleResponse(SulphaBerStream *stream, SulphaServer *server,
 				  SceUInt32 errCode, SceUInt8 respTag)
 {
 	SulphaBerMarker marker;
@@ -627,7 +627,7 @@ const SulphaProtoStep *sulphaProtoHandleMessage(SulphaProtocol *proto)
 	return (proto->state == SULPHA_PROTO_ERROR) ? NULL : &g_stepSendResp;
 }
 
-SceBool sulphaWriteBookmarkMsg(SulphaBerStream *stream, SulphaServer *server,
+bool sulphaWriteBookmarkMsg(SulphaBerStream *stream, SulphaServer *server,
 			       const SceSulphaUTF8 *name, SceInt32 id)
 {
 	SulphaBerMarker marker;
@@ -925,7 +925,7 @@ SceInt32 sulphaServerAgentsUnregister(SulphaServer *server, const SceUInt64 *han
 	return 0;
 }
 
-SceBool sulphaServerIsStreaming(const SulphaServer *server)
+bool sulphaServerIsStreaming(const SulphaServer *server)
 {
 	return server->protocol.state == SULPHA_PROTO_STREAMING;
 }
@@ -1033,7 +1033,7 @@ const char *sulphaProtocolErrorString(SceUInt32 errCode)
 	}
 }
 
-SceBool sulphaVformatString(char *buf, SceInt32 size, const char *fmt, va_list args)
+bool sulphaVformatString(char *buf, SceInt32 size, const char *fmt, va_list args)
 {
 	SceInt32 written = sulphaClibVsnprintf(buf, (SceSize)size, fmt, args);
 	if (written < 0 || written >= size) {
@@ -1043,7 +1043,7 @@ SceBool sulphaVformatString(char *buf, SceInt32 size, const char *fmt, va_list a
 	return true;
 }
 
-SceBool sulphaFormatString(char *buf, SceInt32 size, const char *fmt, ...)
+bool sulphaFormatString(char *buf, SceInt32 size, const char *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);

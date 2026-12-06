@@ -155,7 +155,7 @@ static inline __attribute__((always_inline)) SceBool sulphaBerPutTagValue(Sulpha
 	return true;
 }
 
-SceBool sulphaBerWriteTagValue(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len)
+bool sulphaBerWriteTagValue(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len)
 {
 	return sulphaBerPutTagValue(stream, tag, data, len);
 }
@@ -166,7 +166,7 @@ SulphaBerReader *sulphaBerReaderCopy(SulphaBerReader *dst, const SulphaBerReader
 	return dst;
 }
 
-SceBool sulphaBerReaderNext(SulphaBerReader *reader)
+bool sulphaBerReaderNext(SulphaBerReader *reader)
 {
 	switch (reader->state) {
 	case SULPHA_BER_INIT:
@@ -229,7 +229,7 @@ SceUInt32 sulphaBerReaderEnter(SulphaBerReader *reader)
 	return origPos;
 }
 
-SceBool sulphaBerReadUInt8(SulphaBerReader *reader, SceUInt8 expectedTag, SceUInt8 *outVal)
+bool sulphaBerReadUInt8(SulphaBerReader *reader, SceUInt8 expectedTag, SceUInt8 *outVal)
 {
 	SceUInt8 tag = reader->data[reader->pos];
 	if ((tag & 0xC0U) != 0x80U || (tag & 0x1FU) != expectedTag)
@@ -245,7 +245,7 @@ SceBool sulphaBerReadUInt8(SulphaBerReader *reader, SceUInt8 expectedTag, SceUIn
 	return true;
 }
 
-SceBool sulphaBerReadBytes(SulphaBerReader *reader, SceUInt8 expectedTag,
+bool sulphaBerReadBytes(SulphaBerReader *reader, SceUInt8 expectedTag,
 			   const SceUInt8 **outPtr, SceUInt32 *outLen)
 {
 	SceUInt8 tag = reader->data[reader->pos];
@@ -280,7 +280,7 @@ SulphaBerStream *sulphaBerResetBuffer(SulphaBerStream *stream, void *buf, SceUIn
 	return stream;
 }
 
-SceBool sulphaBerWriteRaw(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len)
+bool sulphaBerWriteRaw(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len)
 {
 	if (stream->state != SULPHA_BER_OK)
 		return false;
@@ -288,7 +288,7 @@ SceBool sulphaBerWriteRaw(SulphaBerStream *stream, SceUInt8 tag, const void *dat
 	return sulphaBerPutTagValue(stream, tag, data, len);
 }
 
-SceBool sulphaBerWriteUInt16(SulphaBerStream *stream, SceUInt16 val)
+bool sulphaBerWriteUInt16(SulphaBerStream *stream, SceUInt16 val)
 {
 	SceUInt16 be = __builtin_bswap16(val);
 	const SceUInt8 *bytes = (const SceUInt8 *)&be;
@@ -303,7 +303,7 @@ SceBool sulphaBerWriteUInt16(SulphaBerStream *stream, SceUInt16 val)
 	return sulphaBerWriteTagValue(stream, 2, bytes + (2U - len), len);
 }
 
-SceBool sulphaBerWriteUInt32(SulphaBerStream *stream, SceUInt32 val)
+bool sulphaBerWriteUInt32(SulphaBerStream *stream, SceUInt32 val)
 {
 	SceUInt32 be = __builtin_bswap32(val);
 	const SceUInt8 *bytes = (const SceUInt8 *)&be;
@@ -321,7 +321,7 @@ SceBool sulphaBerWriteUInt32(SulphaBerStream *stream, SceUInt32 val)
 	return sulphaBerWriteTagValue(stream, 2, bytes + (4U - len), len);
 }
 
-SceBool sulphaBerWriteTaggedUInt16(SulphaBerStream *stream, SceUInt8 tag, SceUInt16 val)
+bool sulphaBerWriteTaggedUInt16(SulphaBerStream *stream, SceUInt8 tag, SceUInt16 val)
 {
 	SceUInt16 be = __builtin_bswap16(val);
 	const SceUInt8 *bytes = (const SceUInt8 *)&be;
@@ -339,7 +339,7 @@ SceBool sulphaBerWriteTaggedUInt16(SulphaBerStream *stream, SceUInt8 tag, SceUIn
 	return sulphaBerWriteTagValue(stream, tag, bytes + (2U - len), len);
 }
 
-SceBool sulphaBerWriteTaggedInt16(SulphaBerStream *stream, SceUInt8 tag, SceInt16 val)
+bool sulphaBerWriteTaggedInt16(SulphaBerStream *stream, SceUInt8 tag, SceInt16 val)
 {
 	SceUInt8 buf[2];
 	buf[0] = (SceUInt8)((SceUInt16)val >> 8);
@@ -360,7 +360,7 @@ SceBool sulphaBerWriteTaggedInt16(SulphaBerStream *stream, SceUInt8 tag, SceInt1
 	return sulphaBerWriteTagValue(stream, tag, buf + (2U - len), len);
 }
 
-SceBool sulphaBerWriteTaggedUInt32(SulphaBerStream *stream, SceUInt8 tag, SceUInt32 val)
+bool sulphaBerWriteTaggedUInt32(SulphaBerStream *stream, SceUInt8 tag, SceUInt32 val)
 {
 	SceUInt32 be = __builtin_bswap32(val);
 	const SceUInt8 *bytes = (const SceUInt8 *)&be;
@@ -380,7 +380,7 @@ SceBool sulphaBerWriteTaggedUInt32(SulphaBerStream *stream, SceUInt8 tag, SceUIn
 	return sulphaBerWriteTagValue(stream, tag, bytes + (4U - len), len);
 }
 
-SceBool sulphaBerWriteTaggedInt32(SulphaBerStream *stream, SceUInt8 tag, SceInt32 val)
+bool sulphaBerWriteTaggedInt32(SulphaBerStream *stream, SceUInt8 tag, SceInt32 val)
 {
 	SceUInt32 be = __builtin_bswap32((SceUInt32)val);
 	const SceUInt8 *bytes = (const SceUInt8 *)&be;
@@ -400,7 +400,7 @@ SceBool sulphaBerWriteTaggedInt32(SulphaBerStream *stream, SceUInt8 tag, SceInt3
 	return sulphaBerWriteTagValue(stream, tag, bytes + (4U - len), len);
 }
 
-SceBool sulphaBerWriteTaggedUInt64(SulphaBerStream *stream, SceUInt8 tag, SceUInt64 val)
+bool sulphaBerWriteTaggedUInt64(SulphaBerStream *stream, SceUInt8 tag, SceUInt64 val)
 {
 	SceUInt32 be[2];
 	be[0] = __builtin_bswap32((SceUInt32)(val >> 32));
@@ -421,7 +421,7 @@ SceBool sulphaBerWriteTaggedUInt64(SulphaBerStream *stream, SceUInt8 tag, SceUIn
 	return sulphaBerWriteTagValue(stream, tag, (const SceUInt8 *)be + (8U - len), len);
 }
 
-SceBool sulphaBerWriteTaggedUInt8(SulphaBerStream *stream, SceUInt8 tag, SceUInt8 val)
+bool sulphaBerWriteTaggedUInt8(SulphaBerStream *stream, SceUInt8 tag, SceUInt8 val)
 {
 	if ((tag & 0xC0U) == 0)
 		tag |= 0x80U;
@@ -431,7 +431,7 @@ SceBool sulphaBerWriteTaggedUInt8(SulphaBerStream *stream, SceUInt8 tag, SceUInt
 	return sulphaBerWriteTagValue(stream, tag, &val, 1);
 }
 
-SceBool sulphaBerWriteTaggedInt8(SulphaBerStream *stream, SceUInt8 tag, SceInt8 val)
+bool sulphaBerWriteTaggedInt8(SulphaBerStream *stream, SceUInt8 tag, SceInt8 val)
 {
 	if ((tag & 0xC0U) == 0)
 		tag |= 0x80U;
@@ -450,7 +450,7 @@ SceBool sulphaBerWriteTaggedInt8(SulphaBerStream *stream, SceUInt8 tag, SceInt8 
 	return sulphaBerWriteTagValue(stream, tag, &val, len);
 }
 
-SceBool sulphaBerWriteTaggedFloat32(SulphaBerStream *stream, SceUInt8 tag, float val)
+bool sulphaBerWriteTaggedFloat32(SulphaBerStream *stream, SceUInt8 tag, float val)
 {
 	union { float f; SceUInt32 u; } conv = { val };
 	SceUInt32 be = __builtin_bswap32(conv.u);
@@ -471,7 +471,7 @@ SceBool sulphaBerWriteTaggedFloat32(SulphaBerStream *stream, SceUInt8 tag, float
 	return sulphaBerWriteTagValue(stream, tag, bytes + (4U - len), len);
 }
 
-SceBool sulphaBerWriteTaggedBytes(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len)
+bool sulphaBerWriteTaggedBytes(SulphaBerStream *stream, SceUInt8 tag, const void *data, SceUInt32 len)
 {
 	if (len == 0 || data == NULL)
 		return true;
@@ -483,7 +483,7 @@ SceBool sulphaBerWriteTaggedBytes(SulphaBerStream *stream, SceUInt8 tag, const v
 	return sulphaBerWriteTagValue(stream, tag, data, len);
 }
 
-SceBool sulphaBerBeginContainer(SulphaBerStream *stream, SceUInt8 tag, SceUInt8 flags,
+bool sulphaBerBeginContainer(SulphaBerStream *stream, SceUInt8 tag, SceUInt8 flags,
 				SulphaBerMarker *marker)
 {
 	marker->prevOffset = 0xFFFFU;
@@ -514,7 +514,7 @@ SceBool sulphaBerBeginContainer(SulphaBerStream *stream, SceUInt8 tag, SceUInt8 
 	return marker->prevOffset != 0xFFFFU && marker->prevLen != 0xFFFFU;
 }
 
-SceBool sulphaBerEndContainer(SulphaBerStream *stream, const SulphaBerMarker *marker)
+bool sulphaBerEndContainer(SulphaBerStream *stream, const SulphaBerMarker *marker)
 {
 	if (stream->state != SULPHA_BER_OK || marker->prevOffset == 0xFFFFU)
 		return false;
