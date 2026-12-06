@@ -363,12 +363,16 @@ public:
 
 	virtual int run();
 
-	bool isRunning() { return !isStopped(); }
-	void cancel(int reason);
-	const SwNetAddress &peerAddress() const { return m_peerAddr; }
-	SwSinkAkeSession *session() const { return m_session; }
+	virtual void stop();
+	virtual bool isRunning();
+	virtual void cancel(int reason);
+	virtual const SwNetAddress &peerAddress() const;
+	virtual bool isMoveCapable() const;
+	virtual SwSinkAkeSession *session() const;
+	virtual bool matchesSessionId(const uint32_t *id) const;
+
 	bool isCanceled() const { return m_keepRunning == 0; }
-	bool isMoveAuth() const { return m_isMoveAuth != 0; }
+	__attribute__((always_inline)) bool isMoveAuth() const { return m_isMoveAuth != 0; }
 	uint32_t sessionId() const { return m_sessionId; }
 
 private:

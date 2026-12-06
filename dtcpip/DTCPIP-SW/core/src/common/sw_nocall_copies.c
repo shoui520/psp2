@@ -1039,22 +1039,6 @@ int swCompare988CCopy(void *self)
 	return result;
 }
 
-/* compare a pointed-to word against +0xe0 */
-struct SwWordE0View {
-	unsigned char gap[0xe0];
-	unsigned int value;
-};
-
-int swCompareE0Copy(void *self, unsigned int *other)
-{
-	struct SwWordE0View *view = (struct SwWordE0View *)self;
-	unsigned char result = 0;
-
-	if (*other == view->value)
-		result = 1;
-	return result;
-}
-
 /* test bit 0 of the byte at +0x25 */
 struct SwByte25View {
 	unsigned char gap[0x25];

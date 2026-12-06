@@ -807,6 +807,36 @@ SwSinkAuthThread::~SwSinkAuthThread()
 	SwMwMoveMessageDone(&m_moveMsg);
 }
 
+void SwSinkAuthThread::stop()
+{
+	cancel(0);
+}
+
+bool SwSinkAuthThread::isRunning()
+{
+	return !isStopped();
+}
+
+const SwNetAddress &SwSinkAuthThread::peerAddress() const
+{
+	return m_peerAddr;
+}
+
+bool SwSinkAuthThread::isMoveCapable() const
+{
+	return true;
+}
+
+SwSinkAkeSession *SwSinkAuthThread::session() const
+{
+	return m_session;
+}
+
+bool SwSinkAuthThread::matchesSessionId(const uint32_t *id) const
+{
+	return *id == m_sessionId;
+}
+
 void SwSinkAuthThread::cleanupChannelAndSession()
 {
 	SwScopedLock guard(m_lock);
