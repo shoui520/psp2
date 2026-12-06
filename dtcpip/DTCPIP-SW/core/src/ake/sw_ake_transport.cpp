@@ -7,6 +7,8 @@
 #include <string.h>
 #include <new>
 
+static SwMutex s_swAkeSessionListMutex __attribute__((used));
+
 extern "C" int swTimerStopCopy(SwTimer *timer);
 extern "C" int swThreadClearActiveCopy(void *self);
 

@@ -6,6 +6,8 @@
 
 #include <string.h>
 
+static SwAkeConfig s_swAkeDefaultConfig(4, 8, 1) __attribute__((used));
+
 /* base-object construction thunk for SwAkeStateMask */
 struct SwAkeStateMaskThunk {
 	SwAkeStateMask mask;

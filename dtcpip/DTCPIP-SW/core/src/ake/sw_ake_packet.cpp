@@ -71,6 +71,34 @@ unsigned char SwFlagPair::second() const
 	return m_second;
 }
 
+/* two values and three owned polymorphic objects (vtable 0x8109AE0C) */
+class SwTripleOwner {
+public:
+	SwTripleOwner(int first, int second);
+	virtual ~SwTripleOwner();
+
+private:
+	int m_first;
+	int m_second;
+	SwStringBuf *m_ownedA;
+	SwStringBuf *m_ownedB;
+	SwStringBuf *m_ownedC;
+};
+
+SwTripleOwner::SwTripleOwner(int first, int second)
+	: m_first(first), m_second(second), m_ownedA(NULL),
+	  m_ownedB(NULL), m_ownedC(NULL)
+{
+}
+
+SwTripleOwner::~SwTripleOwner()
+{
+	delete m_ownedC;
+	m_ownedC = NULL;
+	delete m_ownedB;
+	delete m_ownedA;
+}
+
 /* ---- SwAkeFrameBase ---- */
 
 SwAkeFrameBase::SwAkeFrameBase(uint32_t frameKind, uint16_t payloadLen, uint8_t frameType,
