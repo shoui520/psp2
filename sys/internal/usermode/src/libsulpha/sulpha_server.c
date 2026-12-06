@@ -134,17 +134,26 @@ const SulphaProtoStep *sulphaProtoResetRecvHeader(SulphaProtocol *proto)
 	return (proto->state == SULPHA_PROTO_ERROR) ? NULL : &g_stepRecvHeader;
 }
 
-SceUInt32 sulphaProtoSetState(SulphaProtocol *proto, SceUInt32 newState)
+inline SceUInt32 sulphaProtoSetState(SulphaProtocol *proto, SceUInt32 newState)
 {
 	SceUInt32 cur = proto->state;
+
 	if (cur == newState)
 		return cur;
-	if (cur == SULPHA_PROTO_STOPPING) {
+
+	switch (cur) {
+	case SULPHA_PROTO_STOPPING:
 		if (newState != 0 && newState != SULPHA_PROTO_STOPPED)
 			return cur;
-	} else if (cur == SULPHA_PROTO_STOPPED && newState > SULPHA_PROTO_IDLE) {
-		return cur;
+		break;
+	case SULPHA_PROTO_STOPPED:
+		if (newState > SULPHA_PROTO_IDLE)
+			return cur;
+		break;
+	default:
+		break;
 	}
+
 	proto->state = newState;
 	return newState;
 }
@@ -651,32 +660,8 @@ void *sulphaMeasureAlloc(SulphaAllocator *alloc, SceUInt32 size, SceUInt32 align
 	return NULL;
 }
 
-SceInt32 sulphaServerGetNeededMemory(const SceSulphaConfig *config, SceUInt32 *outSize)
-{
-	SulphaAllocator alloc;
-	SulphaServer tmpServer;
-	SceUInt32 poolSize = 0;
-
-	*outSize = 0;
-	alloc.magic = SULPHA_ALLOC_MAGIC_MEASURE;
-	alloc.totalSize = 0;
-	alloc.current = 0;
-	alloc.end = 0;
-	alloc.base = 0;
-	alloc.alloc = sulphaMeasureAlloc;
-
-	sulphaMemset(&tmpServer, 0, sizeof(tmpServer));
-	sulphaFileCaptureInit(&tmpServer.fileCapture, &alloc);
-	sulphaProtoInit(&tmpServer.protocol, &tmpServer, &alloc);
-	sulphaPoolGetNeededMemory((SceInt32)config->bookmarkCount, 152, 4, &poolSize);
-	sulphaPoolInit(&tmpServer.bookmarkPool, alloc.alloc(&alloc, poolSize, 4),
-		       (SceInt32)config->bookmarkCount, 152, 4);
-
-	*outSize = (SceUInt32)(((alloc.current + 3U) & ~3U) + sizeof(SulphaServer));
-	return 0;
-}
-
-SceInt32 sulphaServerInit(SulphaServer *server, const SceSulphaConfig *config, SulphaAllocator *alloc)
+static inline __attribute__((always_inline)) SceInt32 sulphaServerSetup(SulphaServer *server,
+	const SceSulphaConfig *config, SulphaAllocator *alloc)
 {
 	SceUInt32 poolSize = 0;
 
@@ -706,6 +691,31 @@ SceInt32 sulphaServerInit(SulphaServer *server, const SceSulphaConfig *config, S
 	if (res >= 0)
 		res = sulphaTimerStart(&server->timer);
 	sulphaListenerStart(&server->listener);
+	return res;
+}
+
+SceInt32 sulphaServerInit(SulphaServer *server, const SceSulphaConfig *config, SulphaAllocator *alloc)
+{
+	return sulphaServerSetup(server, config, alloc);
+}
+
+SceInt32 sulphaServerGetNeededMemory(const SceSulphaConfig *config, SceUInt32 *outSize)
+{
+	SulphaAllocator alloc;
+	SulphaServer tmpServer;
+	SceInt32 res;
+
+	*outSize = 0;
+	alloc.magic = SULPHA_ALLOC_MAGIC_MEASURE;
+	alloc.totalSize = 0;
+	alloc.current = 0;
+	alloc.end = 0;
+	alloc.base = 0;
+	alloc.alloc = sulphaMeasureAlloc;
+
+	res = sulphaServerSetup(&tmpServer, config, &alloc);
+	if (res >= 0)
+		*outSize = (SceUInt32)(((alloc.current + 3U) & ~3U) + sizeof(SulphaServer));
 	return res;
 }
 
