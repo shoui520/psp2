@@ -26,7 +26,7 @@ set_source_files_properties(
 	sulpha_file_capture.c
 	sulpha_clib.c
 	sulpha_system.c
-	PROPERTIES COMPILE_OPTIONS "-mfloat-abi=hard"
+	PROPERTIES COMPILE_OPTIONS "-mfloat-abi=hard;-fprefetch-loop-arrays"
 )
 
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--no-warn-mismatch)

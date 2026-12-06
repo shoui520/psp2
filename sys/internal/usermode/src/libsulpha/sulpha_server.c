@@ -482,7 +482,7 @@ bool sulphaWriteMsgHeader(SulphaBerStream *stream, SulphaServer *server,
 		return false;
 
 	SceUInt64 ts = sulphaTimerGetTimestamp(&server->timer);
-	SceBool ok = sulphaBerWriteTaggedUInt64(stream, 0, ts);
+	bool ok = sulphaBerWriteTaggedUInt64(stream, 0, ts);
 	if (ok && errCode != 0)
 		ok = sulphaBerWriteTaggedInt32(stream, 1, (SceInt32)errCode);
 	if (!ok)
@@ -671,7 +671,7 @@ void *sulphaMeasureAlloc(SulphaAllocator *alloc, SceUInt32 size, SceUInt32 align
 static inline __attribute__((always_inline)) SceInt32 sulphaServerSetup(SulphaServer *server,
 	const SceSulphaConfig *config, SulphaAllocator *alloc)
 {
-	SceUInt32 poolSize = 0;
+	SceUInt32 poolSize;
 
 	sulphaMemset(server, 0, sizeof(*server));
 	sulphaFileCaptureInit(&server->fileCapture, alloc);

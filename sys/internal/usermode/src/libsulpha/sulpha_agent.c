@@ -68,8 +68,8 @@ static inline __attribute__((always_inline)) void sulphaQueueEnqueue(SulphaQueue
 
 bool sulphaEncodeFieldList(SulphaBerStream *stream, const SulphaEventDef *eventDef)
 {
-	SulphaBerMarker listMarker;
 	SulphaBerMarker itemMarker;
+	SulphaBerMarker listMarker;
 	const SulphaFieldDef *fields = (const SulphaFieldDef *)eventDef->fields;
 	SceUInt32 i;
 
@@ -783,22 +783,21 @@ SceInt32 sulphaAgentEventDelete(SulphaAgent *agent, SulphaEvent *event, SceBool 
 		return 0;
 
 	SulphaServer *server = agent->server;
+	SulphaEventEncoder *enc = (SulphaEventEncoder *)event->payload;
 	if (server == NULL)
 		return 0;
 
-	if (event->payload != NULL) {
+	if (enc != NULL) {
 		sulphaSpinLockAcquire(&server->heapLock);
 		if (event->dataSize != 0) {
 			sulphaHeapFree(&agent->heap, event->payload);
-		} else {
-			SulphaEventEncoder *enc = (SulphaEventEncoder *)event->payload;
-			if (enc->stream.buffer != NULL)
-				sulphaHeapFree(&agent->heap, enc->stream.buffer);
+		} else if (enc->stream.buffer != NULL) {
+			sulphaHeapFree(&agent->heap, enc->stream.buffer);
 		}
 		sulphaSpinLockRelease(&server->heapLock);
 
 		if (event->dataSize == 0)
-			sulphaPoolFree(&agent->encoderPool, event->payload);
+			sulphaPoolFree(&agent->encoderPool, enc);
 	}
 
 	sulphaPoolFree(&agent->eventPool, event);
