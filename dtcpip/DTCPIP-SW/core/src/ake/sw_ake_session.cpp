@@ -597,6 +597,48 @@ int SwAkeSessionBase::sendAckResponse(const SwAkePacket *req, uint8_t statusCode
 	return m_channel->sendPacket(&rsp);
 }
 
+extern "C" int swTrackerSetPhaseCopy(void *self, void *mask);
+extern "C" int swLockGuardReleaseCopy(void *self);
+
+/* reset the phase tracker, destroy the state object and release the lock */
+struct SwAkeSessionResetView {
+	void *vptr;			/* +0x00 */
+	unsigned char gap4[0x28];
+	void *state;			/* +0x2C */
+	unsigned char gap30[0x90];
+	void *phase;			/* +0xC0 */
+	unsigned char gapc4[8];
+	void *lock;			/* +0xCC */
+};
+
+__attribute__((always_inline)) static int swAkeSessionResetView(void *self, unsigned int phaseOffset)
+{
+	struct SwAkeSessionResetView *view = (struct SwAkeSessionResetView *)self;
+	int result = (int)(uintptr_t)view->state;
+
+	if (result != 0) {
+		void *phase = (void *)((uintptr_t)view + phaseOffset);
+
+		result = (int)(uintptr_t)phase;
+		if (result != 0) {
+			swTrackerSetPhaseCopy(view->state, phase);
+			((void (*)(void *))(*(void ***)self)[0])(self);
+			return swLockGuardReleaseCopy(view->lock);
+		}
+	}
+	return result;
+}
+
+extern "C" int swAkeSessionResetAndStopCopy(void *self)
+{
+	return swAkeSessionResetView(self, 0xC0);
+}
+
+extern "C" int swAkeSessionResetAndStopAltCopy(void *self)
+{
+	return swAkeSessionResetView(self, 0xCC);
+}
+
 int SwAkeSessionBase::sendSrmPacket(const void *srmData, uint32_t srmLen)
 {
 	SwAkePacket *pkt = SwAkePacket::createSrm(false, m_procInfo->akeLabel(),

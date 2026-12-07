@@ -264,6 +264,7 @@ public:
 	int pushFront(const uintptr_t &val);
 	int pushBack(const uintptr_t &val);
 	int popBack();
+	int popFront();
 	SwListIterator insert(const SwListIterator &pos, const uintptr_t &value);
 	void insertFill(const SwListIterator &pos, size_t count,
 			const uintptr_t &value);

@@ -940,6 +940,17 @@ int SwListBase::pushBack(const uintptr_t &val)
 	return 0;
 }
 
+int SwListBase::popFront()
+{
+	SwListNode *first = m_sentinel->next;
+	SwListNode *next = first->next;
+
+	next->prev = m_sentinel;
+	m_sentinel->next = next;
+	swListDestroyNodeCopy(this, first, 0);
+	return 0;
+}
+
 int SwListBase::popBack()
 {
 	SwListNode *last = m_sentinel->prev;
