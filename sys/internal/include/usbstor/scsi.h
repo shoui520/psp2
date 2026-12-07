@@ -44,8 +44,9 @@
 #define SCSI_ASC_LBA_OUT_OF_RANGE	0x21
 #define SCSI_ASC_INVALID_FIELD_IN_CDB	0x24
 #define SCSI_ASC_LUN_NOT_SUPPORTED	0x25
-#define SCSI_ASC_MEDIUM_CHANGED		0x28	/* not ready to ready change; 0x2a: parameters changed */
+#define SCSI_ASC_MEDIUM_CHANGED		0x28	/* not ready to ready change */
 #define SCSI_ASC_POWER_ON_RESET		0x29
+#define SCSI_ASC_PARAMETERS_CHANGED	0x2a
 #define SCSI_ASC_INCOMPATIBLE_MEDIUM	0x30
 #define SCSI_ASC_SAVING_NOT_SUPPORTED	0x39
 #define SCSI_ASC_INTERNAL_FAILURE	0x44	/* internal target failure */

@@ -25,46 +25,49 @@ static SceUdcdInterface s_interface;
 static SceUdcdEndpoint s_endpoints[4];
 
 
+/* every field is listed: the copies below are block moves from these templates */
 static const SceUdcdDeviceDescriptor s_deviceTemplate = {
-	.bLength = 18,
-	.bDescriptorType = 1,
-	.bcdUSB = 0x200,
-	.bcdDevice = 0x100,
-	.bNumConfigurations = 1,
+	18,		/* bLength */
+	1,		/* bDescriptorType: device */
+	0x200,		/* bcdUSB */
+	0, 0, 0,	/* bDeviceClass, bDeviceSubClass, bDeviceProtocol */
+	0,		/* bMaxPacketSize0: set per speed */
+	0, 0,		/* idVendor, idProduct: filled in by udcd */
+	0x100,		/* bcdDevice */
+	0, 0, 0,	/* iManufacturer, iProduct, iSerialNumber */
+	1,		/* bNumConfigurations */
 };
 
 static const SceUdcdConfigDescriptor s_configTemplate = {
-	.bLength = 9,
-	.bDescriptorType = 2,
-	.wTotalLength = 0x27,
-	.bNumInterfaces = 1,
-	.bConfigurationValue = 1,
-	.bmAttributes = 0xc0,
+	9,		/* bLength */
+	2,		/* bDescriptorType: configuration */
+	0x27,		/* wTotalLength */
+	1,		/* bNumInterfaces */
+	1,		/* bConfigurationValue */
+	0,		/* iConfiguration */
+	0xc0,		/* bmAttributes: self powered */
+	0,		/* bMaxPower */
+	NULL, NULL, 0,
 };
 
-static const SceUdcdInterfaceSettings s_settingsTemplate = {
-	.numDescriptors = 1,
-};
+static const SceUdcdInterfaceSettings s_settingsTemplate = { NULL, 0, 1 };
 
 static const struct InterfaceDescriptors s_interfaceTemplate = {
-	.descriptor = {
-		{	/* vendor specific */
-			.bLength = 9,
-			.bDescriptorType = 4,
-			.bNumEndpoints = 3,
-			.bInterfaceClass = 0xff,
-			.bInterfaceSubClass = 1,
-			.bInterfaceProtocol = 0xff,
-			.iInterface = 1,
-		},
+	{
+		/* vendor specific: bLength, bDescriptorType, bInterfaceNumber, bAlternateSetting,
+		 * bNumEndpoints, bInterfaceClass, bInterfaceSubClass, bInterfaceProtocol, iInterface */
+		{ 9, 4, 0, 0, 3, 0xff, 1, 0xff, 1, NULL, NULL, 0 },
+		{ 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, NULL, 0 },
 	},
 };
 
 static const struct EndpointDescriptors s_endpointTemplate = {
-	.descriptor = {
-		{ .bLength = 7, .bDescriptorType = 5, .bEndpointAddress = 0x81, .bmAttributes = 2 },
-		{ .bLength = 7, .bDescriptorType = 5, .bEndpointAddress = 0x02, .bmAttributes = 2 },
-		{ .bLength = 7, .bDescriptorType = 5, .bEndpointAddress = 0x83, .bmAttributes = 3 },
+	{
+		/* bLength, bDescriptorType, bEndpointAddress, bmAttributes, wMaxPacketSize, bInterval */
+		{ 7, 5, 0x81, 2, 0, 0, NULL, 0 },
+		{ 7, 5, 0x02, 2, 0, 0, NULL, 0 },
+		{ 7, 5, 0x83, 3, 0, 0, NULL, 0 },
+		{ 0, 0, 0, 0, 0, 0, NULL, 0 },
 	},
 };
 
@@ -73,8 +76,8 @@ static const uint16_t s_productName[12] = {
 };
 
 static void __attribute__((noinline, noclone)) commandComplete(SceUdcdDeviceRequest *request);
-static void __attribute__((noinline, noclone)) resetComplete(SceUdcdDeviceRequest *request);
 static void __attribute__((noinline, noclone)) dataComplete(SceUdcdDeviceRequest *request);
+static void __attribute__((noinline, noclone)) sendHeaderComplete(SceUdcdDeviceRequest *request);
 static int __attribute__((noinline, noclone)) cancelChannel(struct Channel *channel);
 static int __attribute__((noinline, noclone)) attachCommunication(int speed, void *context);
 static int __attribute__((noinline, noclone)) stopCommunication(int size, void *args, void *context);
@@ -100,8 +103,6 @@ static inline __attribute__((always_inline)) void resetChannelState(struct Chann
 
 static inline __attribute__((always_inline)) void appendBufferInline(struct BufferQueue *queue, struct Buffer *buffer)
 {
-	if (buffer == NULL)
-		return;
 	if (queue->tail != NULL)
 		queue->tail->next = buffer;
 	else
@@ -164,11 +165,11 @@ static inline __attribute__((always_inline)) void releaseChannelInline(struct Ch
 
 static inline __attribute__((always_inline)) void initDescriptor(struct DescriptorSet *set, int highSpeed)
 {
-	set->device = s_deviceTemplate;
-	set->config = s_configTemplate;
-	set->settings = s_settingsTemplate;
-	set->interfaces = s_interfaceTemplate;
-	set->endpoints = s_endpointTemplate;
+	__builtin_memcpy(&set->device, &s_deviceTemplate, sizeof(set->device));
+	__builtin_memcpy(&set->config, &s_configTemplate, sizeof(set->config));
+	__builtin_memcpy(&set->settings, &s_settingsTemplate, sizeof(set->settings));
+	__builtin_memcpy(&set->interfaces, &s_interfaceTemplate, sizeof(set->interfaces));
+	__builtin_memcpy(&set->endpoints, &s_endpointTemplate, sizeof(set->endpoints));
 	set->configuration.configDescriptors = &set->config;
 	set->configuration.settings = &set->settings;
 	set->configuration.interfaceDescriptors = set->interfaces.descriptor;
@@ -191,8 +192,6 @@ static inline __attribute__((always_inline)) void initChannel(struct Channel *ch
 	channel->buffers = memory->buffers;
 	channel->resetRequest.header = &memory->resetHeader;
 	channel->headerRequest.header = &memory->header;
-	channel->dataRequest.endpoint = &s_endpoints[1];
-	channel->dataRequest.data = NULL;
 	channel->buffers[1].data = memory->receive[1];
 	channel->buffers[0].data = memory->receive[0];
 	channel->port = -1;
@@ -228,7 +227,9 @@ static inline __attribute__((always_inline)) void initChannel(struct Channel *ch
 	channel->headerRequest.request.unused = channel;
 	channel->headerRequest.request.transmitted = 0;
 	channel->headerRequest.request.returnCode = 1;
-	channel->headerRequest.request.onComplete = resetComplete;
+	channel->headerRequest.request.onComplete = sendHeaderComplete;
+	channel->dataRequest.endpoint = &s_endpoints[1];
+	channel->dataRequest.data = NULL;
 	channel->dataRequest.attributes = 0;
 	channel->dataRequest.next = NULL;
 	channel->dataRequest.unused = channel;
@@ -274,7 +275,7 @@ static inline __attribute__((always_inline)) void initFreeBuffers(unsigned int c
 static inline __attribute__((always_inline)) int allocUnits(unsigned int count)
 {
 	SceKernelAllocMemBlockKernelOpt options;
-	struct UnitMemory *units;
+	void *cursor;
 	unsigned int i;
 	int ret;
 
@@ -285,13 +286,18 @@ static inline __attribute__((always_inline)) int allocUnits(unsigned int count)
 						 (count * PCM_UNIT_SIZE + 0xfff) & ~0xfffu, &options);
 	if (s.unitMemblock < 0)
 		return s.unitMemblock;
-	ret = sceKernelGetMemBlockBase(s.unitMemblock, (void **)&units);
+	ret = sceKernelGetMemBlockBase(s.unitMemblock, &cursor);
 	if (ret < 0) {
 		sceKernelFreeMemBlock(s.unitMemblock);
 		return ret;
 	}
-	for (i = 0; (int)i < (int)count; i++)
-		initChannel(s.channels[i], i, &units[i]);
+	for (i = 0; (int)i < (int)count; i++) {
+		/* units are carved one after another, each starting on a cache line */
+		struct UnitMemory *unit = (struct UnitMemory *)PCM_ROUND_CACHE(cursor);
+
+		cursor = &unit->buffers[1];
+		initChannel(s.channels[i], i, unit);
+	}
 	initFreeBuffers(count);
 	return ret;
 }
@@ -308,15 +314,15 @@ static void __attribute__((noinline)) commandComplete(SceUdcdDeviceRequest *requ
 		sceKernelSetEventFlag(channel->event, PCM_EVENT_DISCONNECTED);
 }
 
-/* 0x8100002c */
-static void __attribute__((noinline)) resetComplete(SceUdcdDeviceRequest *request)
+/* 0x8100002c: a data packet was sent */
+static void __attribute__((noinline)) dataComplete(SceUdcdDeviceRequest *request)
 {
 	struct Channel *channel = request->unused;
 	sceKernelSetEventFlag(channel->event, request->returnCode ? PCM_EVENT_SEND_FAILED : PCM_EVENT_SENT);
 }
 
-/* 0x8100004c */
-static void __attribute__((noinline)) dataComplete(SceUdcdDeviceRequest *request)
+/* 0x8100004c: a packet header was sent; a header with nothing left to send ends the write */
+static void __attribute__((noinline)) sendHeaderComplete(SceUdcdDeviceRequest *request)
 {
 	struct Channel *channel = request->unused;
 	if (!request->returnCode && !channel->remaining)
@@ -404,22 +410,23 @@ static int __attribute__((noinline)) stopCommunication(int size, void *args, voi
 /* 0x810005e0 */
 static void __attribute__((noinline)) controlComplete(SceUdcdDeviceRequest *request)
 {
-	const PcmHostConfig *config = request->data;
-
 	if (request->returnCode != 0)
 		return;
 	if (s.setup.bRequest == PCM_REQUEST_SET_CONFIG) {
-		if (config->ports >= PCM_UNITS || config->units >= PCM_UNITS ||
+		const PcmHostConfig *config = request->data;
+		int units = config->units;
+
+		if (units >= PCM_UNITS || config->ports >= PCM_UNITS ||
 		    config->packetSize != PCM_PACKET_MAX)
 			return;
 		s.ports = config->ports;
-		if ((unsigned int)config->units != s.count) {
+		if ((unsigned int)units != s.count) {
 			if (s.unitMemblock >= 0) {
 				sceKernelFreeMemBlock(s.unitMemblock);
 				s.unitMemblock = -1;
 				s.count = 0;
 			}
-			if (allocUnits(config->units) < 0)
+			if (allocUnits(units) < 0)
 				return;
 		}
 		notifyConnection(&s.setup);
@@ -530,6 +537,8 @@ failBlock:
 /* 0x8100104c */
 void __attribute__((noinline)) appendBuffer(struct BufferQueue *queue, struct Buffer *buffer)
 {
+	if (buffer == NULL)
+		return;
 	appendBufferInline(queue, buffer);
 }
 
@@ -575,44 +584,46 @@ static void __attribute__((noinline)) releaseChannel(struct Channel *channel)
 /* 0x810011c8 */
 static int __attribute__((noinline)) processRequest(int recipient, int endpoint, SceUdcdEP0DeviceRequest *request, void *context)
 {
-	unsigned i, state;
+	struct Channel *channel;
+	unsigned state;
+	int i;
+
 	s.setup = *request;
-	if (endpoint < 0 || (request->bmRequestType != PCM_REQUEST_OUT &&
-			     request->bmRequestType != PCM_REQUEST_IN))
+	if (endpoint < 0)
 		return -1;
 	if (request->bmRequestType == PCM_REQUEST_IN) {
-		switch (request->bRequest) {
-		case PCM_REQUEST_GET_TITLE:
+		if (request->bRequest == PCM_REQUEST_GET_TITLE) {
 			s.control.size = s.titleLength;
 			memcpy(s.control.data, s.title, s.titleLength);
 			sceKernelDcacheCleanRange(s.control.data, PCM_ROUND_CACHE(s.control.size));
 			sceUdcdReqSend(&s.control);
 			return 0;
-		case PCM_REQUEST_ACCEPT:
-			s.controlBuffer[0] = 0;
+		}
+		if (request->bRequest == PCM_REQUEST_GET_FEATURES) {
+			if (s.hostVersion < 0x90000)
+				return -1;
+			*(SceUInt32 *)s.controlBuffer = 0x03000000;
+			s.control.size = sizeof(SceUInt32);
+		} else if (request->bRequest == PCM_REQUEST_ACCEPT) {
 			i = request->wValue & 255;
 			if (i < s.count && i < PCM_UNITS && s.channels[i]->state == PCM_CHANNEL_CONNECTING) {
 				s.channels[i]->state = PCM_CHANNEL_CONNECTED;
 				sceKernelSetEventFlag(s.channels[i]->event, PCM_EVENT_ACCEPTED);
 				s.controlBuffer[0] = 1;
+			} else {
+				s.controlBuffer[0] = 0;
 			}
 			s.control.size = 1;
-			break;
-		case PCM_REQUEST_GET_FEATURES:
-			if (s.hostVersion < 0x90000)
-				return -1;
-			*(SceUInt32 *)s.controlBuffer = 0x03000000;
-			s.control.size = sizeof(SceUInt32);
-			break;
-		default:
+		} else {
 			return -1;
 		}
 		sceKernelDcacheCleanRange(s.control.data, PCM_CACHE_LINE);
 		sceUdcdReqSend(&s.control);
 		return 0;
 	}
-	switch (request->bRequest) {
-	case PCM_REQUEST_SET_CONFIG:
+	if (request->bmRequestType != PCM_REQUEST_OUT)
+		return -1;
+	if (request->bRequest == PCM_REQUEST_SET_CONFIG) {
 		if (request->wLength) {
 			s.control.size = request->wLength < 64 ? request->wLength : 64;
 			sceKernelDcacheInvalidateRange(s.control.data, 64);
@@ -621,7 +632,7 @@ static int __attribute__((noinline)) processRequest(int recipient, int endpoint,
 		}
 		if (s.hostPort >= 0) {
 			for (i = 0; i < s.count; i++) {
-				struct Channel *channel = s.channels[i];
+				channel = s.channels[i];
 				resetChannelState(channel);
 				sceKernelSetEventFlag(channel->event, PCM_EVENT_CLOSED);
 				state = lock();
@@ -633,42 +644,44 @@ static int __attribute__((noinline)) processRequest(int recipient, int endpoint,
 		}
 		notifyConnection(request);
 		return 0;
-	case PCM_REQUEST_SET_PORTS:
+	} else if (request->bRequest == PCM_REQUEST_SET_PORTS) {
 		if (s.hostPort >= 0)
 			notifyPorts(request);
 		return 0;
-	case PCM_REQUEST_CLOSE:
-	case PCM_REQUEST_CANCEL:
-		i = request->wValue;
-		if (i < s.count && i < PCM_UNITS) {
-			struct Channel *channel = s.channels[i];
-
-			resetChannelState(channel);
-			if (request->bRequest == PCM_REQUEST_CLOSE) {
-				channel->write = NULL;
-				channel->remaining = 0;
-			}
-			sceKernelSetEventFlag(channel->event, request->bRequest == PCM_REQUEST_CLOSE ?
-					       PCM_EVENT_CLOSED : PCM_EVENT_CLOSED | PCM_EVENT_CANCELLED);
-			state = lock();
-			releaseChannel(channel);
-			unlock(state);
-		}
-		return 0;
-	case PCM_REQUEST_SET_VERSION:
+	} else if (request->bRequest == PCM_REQUEST_SET_VERSION) {
 		s.control.size = request->wLength < 64 ? request->wLength : 64;
 		sceKernelDcacheInvalidateRange(s.control.data, 64);
 		sceUdcdReqRecv(&s.control);
 		return 0;
-	default:
+	} else if (request->bRequest == PCM_REQUEST_CLOSE) {
+		i = request->wValue;
+		if (i >= s.count || i >= PCM_UNITS)
+			return 0;
+		channel = s.channels[i];
+		resetChannelState(channel);
+		channel->write = NULL;
+		channel->remaining = 0;
+		sceKernelSetEventFlag(channel->event, PCM_EVENT_CLOSED);
+	} else if (request->bRequest == PCM_REQUEST_CANCEL) {
+		i = request->wValue;
+		if (i >= s.count || i >= PCM_UNITS)
+			return 0;
+		channel = s.channels[i];
+		resetChannelState(channel);
+		sceKernelSetEventFlag(channel->event, PCM_EVENT_CLOSED | PCM_EVENT_CANCELLED);
+	} else {
 		return -1;
 	}
+	state = lock();
+	releaseChannel(channel);
+	unlock(state);
+	return 0;
 }
 
 /* 0x81001488 */
 static void __attribute__((noinline)) detachCommunication(void *context)
 {
-	unsigned i;
+	int i;
 	if (!s.attached)
 		return;
 	s.attached = 0;
@@ -716,11 +729,15 @@ static void __attribute__((noinline)) processHeader(unsigned int unit, const uin
 				return;
 			}
 		}
-		buffer = takeBufferInline(&s.free);
+		buffer = s.free.head;
 		if (!buffer) {
 			s.bufferWait = 1;
 			return;
 		}
+		if (!buffer->next)
+			s.free.tail = NULL;
+		s.free.head = buffer->next;
+		buffer->next = NULL;
 		s.receive.data = buffer->data;
 		s.receive.onComplete = receiveComplete;
 		s.receive.unused = buffer;
@@ -751,12 +768,13 @@ static void __attribute__((noinline)) receiveComplete(SceUdcdDeviceRequest *requ
 	unsigned state = lock();
 	PcmHeader *header = s.headerBuffer;
 	unsigned unit = header->unit;
-	struct Buffer *buffer = request->unused;
+	struct Buffer *buffer;
 	struct Channel *channel;
 	if (unit >= s.count || unit > 7) {
 		unlock(state);
 		return;
 	}
+	buffer = request->unused;
 	channel = s.channels[unit];
 	if (request->returnCode) {
 		releaseBuffer(buffer);
@@ -775,8 +793,12 @@ static void __attribute__((noinline)) receiveComplete(SceUdcdDeviceRequest *requ
 		if (!channel->read) {
 			if (channel->state == PCM_CHANNEL_CONNECTED) {
 				appendBufferInline(&channel->queue, buffer);
-				if ((header->flags & PCM_HEADER_LAST) && request->transmitted == PCM_PACKET_MAX)
-					appendBufferInline(&channel->queue, &s.marker);
+				if ((header->flags & PCM_HEADER_LAST) && request->transmitted == PCM_PACKET_MAX) {
+					/* a full last packet is followed by the end-of-message marker */
+					buffer->next = &s.marker;
+					channel->queue.tail = &s.marker;
+					s.marker.next = NULL;
+				}
 			} else {
 				releaseBuffer(buffer);
 			}
@@ -819,16 +841,17 @@ static void __attribute__((noinline)) headerComplete(SceUdcdDeviceRequest *reque
 int __attribute__((noinline)) connectChannel(const unsigned *args)
 {
 	struct Channel *channel = NULL;
-	unsigned i, semaTimeout = PCM_WAIT_TIMEOUT, timeout, bits, port;
+	unsigned timeout, bits, port;
 	unsigned *wait = NULL;
-	int ret;
+	int i, ret;
 	if (s.hostPort < 0)
 		return PCM_ERROR_DISCONNECTED;
 	if ((unsigned)s.hostPort == args[1])
 		return PCM_ERROR_ARGUMENT;
-	if (args[1] != 255 && ((int)args[1] < 0 || s.ports < (int)args[1] || !(s.connected & (1u << (args[1] & 255)))))
+	if (args[1] != 255 && ((int)args[1] < 0 || s.ports < (int)args[1] || !(s.connected & (1 << args[1]))))
 		return PCM_ERROR_NOT_FOUND;
-	ret = sceKernelWaitSema(s.sema, 1, &semaTimeout);
+	timeout = PCM_WAIT_TIMEOUT;
+	ret = sceKernelWaitSema(s.sema, 1, &timeout);
 	if (ret < 0)
 		return ret;
 	for (i = 0; i < s.count; i++) {
@@ -891,14 +914,15 @@ int __attribute__((noinline)) connectChannel(const unsigned *args)
 /* 0x81001c30 */
 int __attribute__((noinline)) cancelConnect(unsigned port)
 {
-	unsigned i, timeout = PCM_WAIT_TIMEOUT;
-	int ret;
+	unsigned timeout;
+	int i, ret;
 	if (s.hostPort < 0)
 		return PCM_ERROR_DISCONNECTED;
 	if ((unsigned)s.hostPort == port)
 		return PCM_ERROR_ARGUMENT;
-	if (port != 255 && ((int)port < 0 || s.ports < (int)port || !(s.connected & (1u << (port & 255)))))
+	if (port != 255 && ((int)port < 0 || s.ports < (int)port || !(s.connected & (1 << port))))
 		return PCM_ERROR_NOT_FOUND;
+	timeout = PCM_WAIT_TIMEOUT;
 	ret = sceKernelWaitSema(s.sema, 1, &timeout);
 	if (ret < 0)
 		return ret;

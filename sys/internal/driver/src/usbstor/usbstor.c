@@ -186,8 +186,15 @@ struct DescriptorSet {
 	SceUdcdEndpointDescriptor endpoints[3];
 };
 
+/*
+ * GCC places these in .bss in the reverse of their order here: Sony's layout is the serial and
+ * product strings, the state, then the driver, its endpoints and its interface
+ */
+static SceUdcdInterface storageInterface;
+static SceUdcdEndpoint storageEndpoints[3];
+static SceUdcdDriver storageDriver;
+
 static struct {
-	SceUdcdStringDescriptor serial, product;
 	unsigned deviceClass, flags, status, speed, type;
 	struct UsbstorFunction *functions[8];
 	int count, bindings[UNITS];
@@ -204,14 +211,14 @@ static struct {
 	struct UsbstorSense sense[UNITS];
 	struct UnitIdentity strings[UNITS];
 	uint8_t identity[128];
-	SceUdcdDriver driver;
-	SceUdcdEndpoint endpoints[3];
-	SceUdcdInterface interface;
 } s;
 
-_Static_assert(offsetof(__typeof__(s), driver) == 0x7f8, "driver layout");
-_Static_assert(offsetof(__typeof__(s), cbw) == 0x250, "CBW layout");
-_Static_assert(sizeof(s) == 0x888, "module state layout");
+/* the USB string descriptors: the product name and the serial number */
+static SceUdcdStringDescriptor productString;
+static SceUdcdStringDescriptor serialString;
+
+_Static_assert(offsetof(__typeof__(s), cbw) == 0x1d0, "CBW layout");
+_Static_assert(sizeof(s) == 0x778, "module state layout");
 _Static_assert(sizeof(struct RequestSlot) == 0x40, "request slot");
 _Static_assert(sizeof(struct UnitIdentity) == 0x9c, "unit identity");
 _Static_assert(sizeof(struct ScsiSenseData) == 18, "sense data");
@@ -231,12 +238,6 @@ static void completeSend(SceUdcdDeviceRequest *req);
 static void completeReceive(SceUdcdDeviceRequest *req);
 static void completeCbw(SceUdcdDeviceRequest *req);
 static void completeCsw(SceUdcdDeviceRequest *req);
-
-static inline __attribute__((always_inline)) void copyBytes(uint8_t *p, const uint8_t *q, unsigned n)
-{
-	while (n--)
-		*p++ = *q++;
-}
 
 static inline __attribute__((always_inline)) void clearBytes(uint8_t *p, unsigned n)
 {
@@ -270,11 +271,11 @@ static inline __attribute__((always_inline)) void initializeRequest(SceUdcdDevic
 
 static inline __attribute__((always_inline)) void initializeRequests(void)
 {
-	initializeRequest(&s.control.request, &s.endpoints[0], s.controlBuffer, 1, 1, completeControl);
-	initializeRequest(&s.send.request, &s.endpoints[1], s.sendBuffer, 0, 0, completeSend);
-	initializeRequest(&s.receive.request, &s.endpoints[2], NULL, 0, 0, completeReceive);
-	initializeRequest(&s.cbwRequest.request, &s.endpoints[2], s.cbw, 64, 0, completeCbw);
-	initializeRequest(&s.cswRequest.request, &s.endpoints[1], s.csw, USBMS_CSW_SIZE, 0, completeCsw);
+	initializeRequest(&s.control.request, &storageEndpoints[0], s.controlBuffer, 1, 1, completeControl);
+	initializeRequest(&s.send.request, &storageEndpoints[1], s.sendBuffer, 0, 0, completeSend);
+	initializeRequest(&s.receive.request, &storageEndpoints[2], NULL, 0, 0, completeReceive);
+	initializeRequest(&s.cbwRequest.request, &storageEndpoints[2], s.cbw, 64, 0, completeCbw);
+	initializeRequest(&s.cswRequest.request, &storageEndpoints[1], s.csw, USBMS_CSW_SIZE, 0, completeCsw);
 }
 
 static int stopStorage(int size, void *args, void *ctx)
@@ -296,6 +297,7 @@ static int startStorage(int type, void *args, void *ctx)
 {
 	int result = STOR_ERROR_GENERAL;
 	SceUdcdDeviceInfo info;
+	struct UnitIdentity *id;
 
 	s.flags = 0;
 	s.speed = 1;
@@ -304,37 +306,35 @@ static int startStorage(int type, void *args, void *ctx)
 	s.type = type;
 	if (s.status & STATUS_STOPPED)
 		return STOR_ERROR_STATE;
+	s.status = 0;
 	initializeRequests();
-	if (s.maxUnit < 0) {
-		s.status = STATUS_READY;
-	} else {
-		for (int i = 0; i <= s.maxUnit; i++) {
-			if (!s.strings[i].product[0] || !s.strings[i].revision[0])
-				return STOR_ERROR_GENERAL;
-			/* Sony advances the source LUN but always overwrites record zero. */
-			struct UnitIdentity *id = &s.deviceInfo->unit[0];
-			strncpy(id->vendor, "SONY", 8);
-			strncpy(id->product, s.strings[i].product, 16);
-			strncpy(id->revision, s.strings[i].revision, 4);
-		}
-		s.status |= STATUS_READY;
+	/* Sony advances the source LUN but never the record: every unit overwrites record zero. */
+	id = s.deviceInfo->unit;
+	for (int i = 0; i <= s.maxUnit; i++) {
+		if (!s.strings[i].product[0] || !s.strings[i].revision[0])
+			return STOR_ERROR_GENERAL;
+		strncpy(id->vendor, "SONY", 8);
+		strncpy(id->product, s.strings[i].product, 16);
+		strncpy(id->revision, s.strings[i].revision, 4);
 	}
-	if ((s.status & (STATUS_READY | STATUS_STARTED)) == STATUS_READY) {
+	s.status |= STATUS_READY;
+	if ((s.status & STATUS_READY) && !(s.status & STATUS_STARTED)) {
 		s.deviceClass = USBMS_SUBCLASS_SFF8070I;
-		s.driver.configuration_hi->interfaceDescriptors->bInterfaceSubClass = USBMS_SUBCLASS_SFF8070I;
-		s.driver.configuration->interfaceDescriptors->bInterfaceSubClass = USBMS_SUBCLASS_SFF8070I;
+		storageDriver.configuration_hi->interfaceDescriptors->bInterfaceSubClass = USBMS_SUBCLASS_SFF8070I;
+		storageDriver.configuration->interfaceDescriptors->bInterfaceSubClass = USBMS_SUBCLASS_SFF8070I;
 	}
 	for (int i = 0; i < s.count; i++) {
-		struct UsbstorFunction *fn = s.functions[i];
-		if (s.type == USBSTOR_TYPE_CDROM && fn->priority == 1)
+		if (s.type == USBSTOR_TYPE_CDROM && s.functions[i]->priority == 1)
 			continue;
-		if (fn->start) {
-			fn->busy = 0;
-			result = fn->start();
+		if (s.functions[i]->start) {
+			s.functions[i]->busy = 0;
+			result = s.functions[i]->start();
 			if (result < 0) {
 				for (int j = 0; j < i; j++) {
-					if (s.functions[j]->stop)
-						s.functions[j]->stop();
+					int (*stop)(void) = s.functions[j]->stop;
+
+					if (stop)
+						stop();
 				}
 				return result;
 			}
@@ -389,10 +389,10 @@ static int processRequest(int recipient, int number, SceUdcdEP0DeviceRequest *re
 		    req->bRequest == USBMS_REQ_RESET) {
 			s.flags |= FLAG_RESET;
 			notifyFunctions(USBSTOR_EVENT_RESET);
-			SceUdcdForDriver_38787672(&s.endpoints[1]);
-			SceUdcdForDriver_38787672(&s.endpoints[2]);
-			SceUdcdForDriver_9F53D64D(&s.endpoints[1]);
-			SceUdcdForDriver_9F53D64D(&s.endpoints[2]);
+			SceUdcdForDriver_38787672(&storageEndpoints[1]);
+			SceUdcdForDriver_38787672(&storageEndpoints[2]);
+			SceUdcdForDriver_9F53D64D(&storageEndpoints[1]);
+			SceUdcdForDriver_9F53D64D(&storageEndpoints[2]);
 			sceKernelSetEventFlag(s.eventFlag, EVF_RESET);
 			return 0;
 		}
@@ -458,13 +458,21 @@ static void completeCsw(SceUdcdDeviceRequest *req)
 	}
 }
 
+/* cancel an endpoint's requests and wait for the cancellation; *timeout is the caller's storage */
+static inline __attribute__((always_inline)) void cancelEndpointWait(int ep, unsigned cancelled, unsigned *timeout)
+{
+	*timeout = USBSTOR_TRANSFER_TIMEOUT;
+	if (SceUdcdForDriver_38787672(&storageEndpoints[ep]) != (int)SCE_UDCD_ERROR_DRIVER_IN_PROGRESS ||
+	    sceKernelWaitEventFlag(s.eventFlag, cancelled, SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT, NULL,
+				    timeout) >= 0)
+		SceUdcdForDriver_9F53D64D(&storageEndpoints[ep]);
+}
+
 static inline __attribute__((always_inline)) void cancelEndpoint(int ep, unsigned cancelled)
 {
-	unsigned timeout = USBSTOR_TRANSFER_TIMEOUT;
-	if (SceUdcdForDriver_38787672(&s.endpoints[ep]) != (int)SCE_UDCD_ERROR_DRIVER_IN_PROGRESS ||
-	    sceKernelWaitEventFlag(s.eventFlag, cancelled, SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT, NULL,
-				    &timeout) >= 0)
-		SceUdcdForDriver_9F53D64D(&s.endpoints[ep]);
+	unsigned timeout;
+
+	cancelEndpointWait(ep, cancelled, &timeout);
 }
 
 /* Sony's flushSend body; inlined into the send loop of D3C7EE70 */
@@ -593,73 +601,87 @@ int SceUsbstorForDriver_F1A690DC(void *buffer, unsigned size, unsigned timeout)
 /* name unknown: register a storage function */
 int SceUsbstorForDriver_C0944A04(struct UsbstorFunction *fn)
 {
-	int index;
+	int result, count, index;
+	unsigned flags;
 
 	if (s.status & STATUS_STARTED)
 		return STOR_ERROR_BUSY;
-	if (!fn || !fn->command || (fn->unit & USBSTOR_UNIT_INVALID))
+	if (!fn || !fn->command)
 		return STOR_ERROR_ARGUMENT;
-	if (s.count > 7)
+	flags = fn->unit;
+	result = flags & USBSTOR_UNIT_INVALID;
+	if (result)
+		return STOR_ERROR_ARGUMENT;
+	count = s.count;
+	if (count > 7)
 		return STOR_ERROR_FULL;
 	for (index = 0; index < 7; index++) {
-		if (index >= s.count)
+		if (index >= count)
 			break;
 		if (s.functions[index] == fn)
 			return STOR_ERROR_DUPLICATE;
 	}
 	if (fn->priority != USBSTOR_PRIORITY_LAST) {
 		for (index = 0; index < 7; index++) {
-			if (index >= s.count)
+			if (index >= count)
 				break;
 			if (fn->priority < s.functions[index]->priority)
 				break;
 		}
-		if (index < s.count)
-			memmove(s.functions + index + 1, s.functions + index,
-				(s.count - index) * sizeof(s.functions[0]));
+		if (index < count) {
+			int i = count;
+
+			do {
+				s.functions[i] = s.functions[i - 1];
+				i--;
+			} while (i > index);
+		}
 	} else {
-		index = s.count;
+		index = count;
 	}
+	s.count = count + 1;
 	s.functions[index] = fn;
-	s.count++;
-	if (!(fn->unit & USBSTOR_UNIT_ANY)) {
-		unsigned unit = fn->unit & USBSTOR_UNIT_MASK;
-		if (s.maxUnit <= (int)unit)
-			s.maxUnit = unit;
+	if (!(flags & USBSTOR_UNIT_ANY)) {
+		unsigned unit = flags & USBSTOR_UNIT_MASK;
+
+		s.maxUnit = unit >= (unsigned)s.maxUnit ? unit : (unsigned)s.maxUnit;
 		s.units[unit]++;
 	}
-	return 0;
+	return result;
 }
 
 /* name unknown: unregister a storage function */
 int SceUsbstorForDriver_EAC08C24(struct UsbstorFunction *fn)
 {
-	int index;
+	int count, last, index;
 
 	if (s.status & STATUS_STARTED)
 		return STOR_ERROR_BUSY;
 	if (!fn || !s.count)
 		return STOR_ERROR_ARGUMENT;
+	count = s.count;
 	for (index = 0; index < 8; index++) {
-		if (index >= s.count || s.functions[index] == fn)
+		if (index >= count || s.functions[index] == fn)
 			break;
 	}
-	if (index == s.count)
+	if (index == count)
 		return STOR_ERROR_NOT_FOUND;
-	if (index < s.count - 1)
-		memmove(s.functions + index, s.functions + index + 1,
-			(s.count - index - 1) * sizeof(s.functions[0]));
-	s.count--;
+	last = count - 1;
+	for (int i = index; i < last; i++)
+		s.functions[i] = s.functions[i + 1];
+	s.count = last;
 	if (!(fn->unit & USBSTOR_UNIT_ANY)) {
+		unsigned maxUnit = 0;
+
 		s.units[fn->unit & USBSTOR_UNIT_MASK]--;
-		s.maxUnit = 0;
 		for (int i = 0; i < 8; i++) {
-			if (i >= s.count)
+			if (i >= last)
 				break;
 			unsigned unit = s.functions[i]->unit & USBSTOR_UNIT_MASK;
-			if (s.maxUnit < (int)unit)
-				s.maxUnit = unit;
+			if (maxUnit < unit)
+				maxUnit = unit;
 		}
+		s.maxUnit = maxUnit;
 	}
 	return 0;
 }
@@ -671,7 +693,9 @@ int SceUsbstorForDriver_B6689597(unsigned unit, int field, void *buffer, unsigne
 	uint8_t *out = buffer;
 	unsigned limit;
 
-	if (!buffer || unit >= UNITS ||
+	if (!buffer)
+		return STOR_ERROR_ARGUMENT;
+	if (unit >= UNITS ||
 	    offsetof(struct DeviceInfo, unit) + (unit + 1) * sizeof(struct UnitIdentity) > DEVICE_INFO_SIZE)
 		return STOR_ERROR_ARGUMENT;
 	struct UnitIdentity *id = &s.deviceInfo->unit[unit];
@@ -698,8 +722,12 @@ int SceUsbstorForDriver_B6689597(unsigned unit, int field, void *buffer, unsigne
 	}
 	if (size < limit)
 		limit = size;
-	for (unsigned i = 0; i < limit; i++)
-		out[i] = p[i] >= ' ' && p[i] <= '~' ? p[i] : ' ';
+	for (unsigned i = 0; i < limit; i++) {
+		if (p[i] >= ' ' && p[i] <= '~')
+			out[i] = p[i];
+		else
+			out[i] = ' ';
+	}
 	return limit;
 }
 
@@ -717,8 +745,8 @@ int SceUsbstorForDriver_73F2FF9D(unsigned deviceClass)
 	if (deviceClass >= 7)
 		return STOR_ERROR_ARGUMENT;
 	s.deviceClass = deviceClass;
-	s.driver.configuration_hi->interfaceDescriptors->bInterfaceSubClass = deviceClass;
-	s.driver.configuration->interfaceDescriptors->bInterfaceSubClass = deviceClass;
+	storageDriver.configuration_hi->interfaceDescriptors->bInterfaceSubClass = deviceClass;
+	storageDriver.configuration->interfaceDescriptors->bInterfaceSubClass = deviceClass;
 	return 0;
 }
 
@@ -735,7 +763,7 @@ int SceUsbstorForDriver_ADB2AAF2(const char *product, const char *revision, unsi
 }
 
 /* name unknown: nonzero while a function is busy */
-__attribute__((noinline, optimize("O3"))) unsigned SceUsbstorForDriver_77B7E69E(void)
+__attribute__((noinline)) unsigned SceUsbstorForDriver_77B7E69E(void)
 {
 	unsigned busy = 0;
 	for (int i = 0; i < 8; i++) {
@@ -757,42 +785,90 @@ int SceUsbstor_5B3DF8DF(void)
 	return result;
 }
 
+static const SceUdcdInterfaceSettings interfaceSettings = { .numDescriptors = 1 };
+
+static const SceUdcdDeviceDescriptor deviceDescriptor = {
+	.bLength = USB_DT_DEVICE_SIZE, .bDescriptorType = USB_DT_DEVICE, .bcdUSB = 0x200,
+	.bcdDevice = 0x100, .iProduct = 2,
+	.iSerialNumber = 3, .bNumConfigurations = 1,
+};
+
+static const SceUdcdConfigDescriptor configDescriptor = {
+	.bLength = USB_DT_CONFIG_SIZE, .bDescriptorType = USB_DT_CONFIG,
+	.wTotalLength = USB_DT_CONFIG_SIZE + USB_DT_INTERFACE_SIZE + 2 * USB_DT_ENDPOINT_SIZE,
+	.bNumInterfaces = 1, .bConfigurationValue = 1,
+	.bmAttributes = 0xc0, .bMaxPower = 1,	/* self powered */
+};
+
+static const SceUdcdInterfaceDescriptor interfaceDescriptors[2] = {
+	{ .bLength = USB_DT_INTERFACE_SIZE, .bDescriptorType = USB_DT_INTERFACE,
+	  .bNumEndpoints = 2, .bInterfaceClass = USB_CLASS_MASS_STORAGE,
+	  .bInterfaceSubClass = USBMS_SUBCLASS_SFF8070I,
+	  .bInterfaceProtocol = USBMS_PROTOCOL_BULK_ONLY },
+};
+
+static const SceUdcdEndpointDescriptor endpointDescriptors[3] = {
+	{ .bLength = USB_DT_ENDPOINT_SIZE, .bDescriptorType = USB_DT_ENDPOINT,
+	  .bEndpointAddress = USB_ENDPOINT_IN | 1, .bmAttributes = USB_ENDPOINT_TYPE_BULK },
+	{ .bLength = USB_DT_ENDPOINT_SIZE, .bDescriptorType = USB_DT_ENDPOINT,
+	  .bEndpointAddress = USB_ENDPOINT_OUT | 2, .bmAttributes = USB_ENDPOINT_TYPE_BULK },
+};
+
+static const uint16_t productNameTypeA[] = u"\"PS Vita\" Type A";
+static const uint16_t productNameTypeC[] = u"\"PS Vita\" Type C";
+
+/*
+ * Lays one descriptor set out at the cursor: the device descriptor, the configuration, then the
+ * configuration descriptor with its settings, interfaces and endpoints behind it
+ */
+static inline __attribute__((always_inline)) void initializeDescriptorSet(uint8_t **cursor,
+									  SceUdcdDeviceDescriptor **deviceOut,
+									  SceUdcdConfiguration **configurationOut,
+									  unsigned packetSize)
+{
+	SceUdcdDeviceDescriptor *device;
+	SceUdcdConfiguration *configuration;
+	SceUdcdConfigDescriptor *config;
+	SceUdcdInterfaceSettings *settings;
+	SceUdcdInterfaceDescriptor *interfaces;
+	SceUdcdEndpointDescriptor *endpoints;
+
+	uint8_t *p = *cursor;
+
+	device = (SceUdcdDeviceDescriptor *)p;
+	p += sizeof(*device);
+	configuration = (SceUdcdConfiguration *)p;
+	p += sizeof(*configuration);
+	config = (SceUdcdConfigDescriptor *)p;
+	settings = (SceUdcdInterfaceSettings *)(config + 1);
+	interfaces = (SceUdcdInterfaceDescriptor *)(settings + 1);
+	endpoints = (SceUdcdEndpointDescriptor *)(interfaces + 2);
+	*configurationOut = configuration;
+	*deviceOut = device;
+	*cursor = p;
+	__builtin_memcpy(device, &deviceDescriptor, sizeof(deviceDescriptor));
+	configuration->configDescriptors = config;
+	configuration->settings = settings;
+	configuration->interfaceDescriptors = interfaces;
+	configuration->endpointDescriptors = endpoints;
+	__builtin_memcpy(p, &configDescriptor, sizeof(configDescriptor));
+	__builtin_memcpy(configuration->settings, &interfaceSettings, sizeof(interfaceSettings));
+	__builtin_memcpy(configuration->interfaceDescriptors, interfaceDescriptors, sizeof(interfaceDescriptors));
+	__builtin_memcpy(configuration->endpointDescriptors, endpointDescriptors, sizeof(endpointDescriptors));
+	configuration->configDescriptors->settings = configuration->settings;
+	configuration->settings->descriptors = configuration->interfaceDescriptors;
+	configuration->interfaceDescriptors->endpoints = configuration->endpointDescriptors;
+	configuration->endpointDescriptors[0].wMaxPacketSize = packetSize;
+	configuration->endpointDescriptors[1].wMaxPacketSize = packetSize;
+	device->bMaxPacketSize0 = 64;
+	*cursor = (uint8_t *)(endpoints + 3);
+}
+
 static __attribute__((noinline)) int initializeDescriptors(void)
 {
-	static const struct DescriptorSet template = {
-		.device = {
-			.bLength = USB_DT_DEVICE_SIZE, .bDescriptorType = USB_DT_DEVICE, .bcdUSB = 0x200,
-			.bcdDevice = 0x100, .iProduct = 2,
-			.iSerialNumber = 3, .bNumConfigurations = 1,
-		},
-		.config = {
-			.bLength = USB_DT_CONFIG_SIZE, .bDescriptorType = USB_DT_CONFIG,
-			.wTotalLength = USB_DT_CONFIG_SIZE + USB_DT_INTERFACE_SIZE + 2 * USB_DT_ENDPOINT_SIZE,
-			.bNumInterfaces = 1, .bConfigurationValue = 1,
-			.bmAttributes = 0xc0, .bMaxPower = 1,	/* self powered */
-		},
-		.settings = { .numDescriptors = 1 },
-		.interfaces = {
-			{ .bLength = USB_DT_INTERFACE_SIZE, .bDescriptorType = USB_DT_INTERFACE,
-			  .bNumEndpoints = 2, .bInterfaceClass = USB_CLASS_MASS_STORAGE,
-			  .bInterfaceSubClass = USBMS_SUBCLASS_SFF8070I,
-			  .bInterfaceProtocol = USBMS_PROTOCOL_BULK_ONLY },
-		},
-		.endpoints = {
-			{ .bLength = USB_DT_ENDPOINT_SIZE, .bDescriptorType = USB_DT_ENDPOINT,
-			  .bEndpointAddress = USB_ENDPOINT_IN | 1, .bmAttributes = USB_ENDPOINT_TYPE_BULK },
-			{ .bLength = USB_DT_ENDPOINT_SIZE, .bDescriptorType = USB_DT_ENDPOINT,
-			  .bEndpointAddress = USB_ENDPOINT_OUT | 2, .bmAttributes = USB_ENDPOINT_TYPE_BULK },
-		},
-	};
-	static const uint16_t names[2][16] = {
-		{ '"', 'P', 'S', ' ', 'V', 'i', 't', 'a', '"', ' ', 'T', 'y', 'p', 'e', ' ', 'A' },
-		{ '"', 'P', 'S', ' ', 'V', 'i', 't', 'a', '"', ' ', 'T', 'y', 'p', 'e', ' ', 'C' },
-	};
 	SceKernelAllocMemBlockKernelOpt opt;
-	struct DescriptorSet *descriptors;
 	struct Workspace *workspace;
-	void *base;
+	uint8_t *p;
 
 	memset(&opt, 0, sizeof(opt));
 	opt.size = sizeof(opt);
@@ -801,30 +877,15 @@ static __attribute__((noinline)) int initializeDescriptors(void)
 					     4096, &opt);
 	if (s.memblock < 0)
 		return STOR_ERROR_MEMORY;
-	if (sceKernelGetMemBlockBase(s.memblock, &base) < 0) {
+	if (sceKernelGetMemBlockBase(s.memblock, (void **)&p) < 0) {
 		sceKernelFreeMemBlock(s.memblock);
 		return STOR_ERROR_MEMORY;
 	}
-	descriptors = base;
-	for (int i = 0; i < 2; i++) {
-		struct DescriptorSet *d = descriptors + i;
-		copyBytes((uint8_t *)d, (const uint8_t *)&template, sizeof(template));
-		d->configuration.configDescriptors = &d->config;
-		d->configuration.settings = &d->settings;
-		d->configuration.interfaceDescriptors = d->interfaces;
-		d->configuration.endpointDescriptors = d->endpoints;
-		d->config.settings = &d->settings;
-		d->settings.descriptors = d->interfaces;
-		d->interfaces[0].endpoints = d->endpoints;
-		d->endpoints[0].wMaxPacketSize = i == 0 ? 512 : 64;
-		d->endpoints[1].wMaxPacketSize = i == 0 ? 512 : 64;
-		d->device.bMaxPacketSize0 = 64;
-	}
-	s.driver.descriptor_hi = &descriptors[0].device;
-	s.driver.configuration_hi = &descriptors[0].configuration;
-	s.driver.descriptor = &descriptors[1].device;
-	s.driver.configuration = &descriptors[1].configuration;
-	workspace = (void *)(((uintptr_t)(descriptors + 2) + 63) & ~63);
+	initializeDescriptorSet(&p, &storageDriver.descriptor_hi, &storageDriver.configuration_hi, 512);
+	initializeDescriptorSet(&p, &storageDriver.descriptor, &storageDriver.configuration, 64);
+	p = (uint8_t *)(((uintptr_t)p + 63) & ~63);
+	workspace = (struct Workspace *)p;
+	p += sizeof(*workspace);
 	s.cbw = &workspace->cbw;
 	s.csw = &workspace->csw;
 	s.controlBuffer = workspace->control;
@@ -832,12 +893,14 @@ static __attribute__((noinline)) int initializeDescriptors(void)
 	s.scratch = workspace->scratch;
 	s.deviceInfo = &workspace->info;
 	memset(s.deviceInfo, 0, DEVICE_INFO_SIZE);
-	s.serial.bLength = USB_STRING_LENGTH(17);
-	s.serial.bDescriptorType = USB_DT_STRING;
-	s.product.bLength = USB_STRING_LENGTH(16);
-	s.product.bDescriptorType = USB_DT_STRING;
-	copyBytes((uint8_t *)s.product.bString, (const uint8_t *)names[s.type == USBSTOR_TYPE_CDROM],
-		  sizeof(names[0]));
+	serialString.bLength = USB_STRING_LENGTH(17);
+	serialString.bDescriptorType = USB_DT_STRING;
+	productString.bLength = USB_STRING_LENGTH(16);
+	productString.bDescriptorType = USB_DT_STRING;
+	if (s.type == USBSTOR_TYPE_CDROM)
+		__builtin_memcpy(productString.bString, productNameTypeC, sizeof(productNameTypeC) - sizeof(productNameTypeC[0]));
+	else
+		__builtin_memcpy(productString.bString, productNameTypeA, sizeof(productNameTypeA) - sizeof(productNameTypeA[0]));
 	s.eventFlag = sceKernelCreateEventFlag("SceUsbstor", SCE_KERNEL_EVF_ATTR_MULTI, 0, NULL);
 	if (s.eventFlag < 0) {
 		sceKernelFreeMemBlock(s.memblock);
@@ -865,331 +928,337 @@ static inline __attribute__((always_inline)) void setSense(struct UsbstorSense *
 /* name unknown: the storage transport worker and its command dispatcher. */
 static int storageThread(SceSize size, void *args)
 {
-	unsigned bits, timeout, state = 0, unit, remaining, n;
+	unsigned timeout, state = 0, unit, remaining, n, stall;
+	int timed;
 	struct UsbstorSense *sense;
-	const uint8_t *cdb;
-	int result, commandResult, stallOut;
+	uint8_t opcode;
+	int result, commandResult;
 
 	s.status |= STATUS_STOPPED;
 	if (initializeDescriptors() < 0)
 		return 0;
 	memset(s.identity, 0, sizeof(s.identity));
 	if (sceIdStorageLookup(IDSTORAGE_LEAF_USB, 0, s.identity, 64) < 0) {
+		SceWChar16 *chars = (SceWChar16 *)s.identity;
+
 		for (int i = 0; i < 32; i++) {
-			s.identity[i * 2] = 0;
-			s.identity[i * 2 + 1] = '0';
+			((uint8_t *)&chars[i])[0] = 0;
+			((uint8_t *)&chars[i])[1] = '0';
 		}
 	}
-	copyBytes((uint8_t *)s.serial.bString, s.identity + 31, 34);
-start:
-	sceKernelWaitEventFlag(s.eventFlag, EVF_START,
-				SCE_KERNEL_EVF_WAITMODE_OR | SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
-				&bits, NULL);
-next:
-	if (state == 1)
-		goto receive;
-	if (state != 2)
-		goto waitNormal;
-sendCsw:
-	if (!(s.status & STATUS_IN_STALLED)) {
-		if (s.cswRequest.request.returnCode > REQUEST_IDLE)
-			cancelEndpoint(1, EVF_IN_CANCELLED);
-		if (sceUdcdReqSend(&s.cswRequest.request) < 0) {
-			state = 1;
-			goto receive;
-		}
-	}
-	if (s.status & STATUS_IN_STALLED)
-		goto waitTimed;
-	goto waitNormal;
-waitTimed:
-	timeout = 1000;
-	if (sceKernelWaitEventFlag(s.eventFlag, EVF_TRANSPORT,
-				    SCE_KERNEL_EVF_WAITMODE_OR | SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
-				    &bits, &timeout) < 0)
-		goto next;
-	goto events;
-waitNormal:
-	timeout = 1000;
-	if (sceKernelWaitEventFlag(s.eventFlag, EVF_TRANSPORT,
-				    SCE_KERNEL_EVF_WAITMODE_OR | SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
-				    &bits, NULL) < 0)
-		goto wake;
-events:
-	result = sceKernelCpuSuspendIntr();
-	s.flags &= ~FLAG_RESET;
-	sceKernelCpuResumeIntr(result);
-	if (bits & EVF_OUT_CANCELLED)
-		goto next;
-	if (bits & EVF_STOP)
-		goto wake;
-	if (bits & EVF_SETTING) {
-		state = 0;
-		if (s.cbwRequest.request.returnCode >= REQUEST_QUEUED)
-			goto waitNormal;
-		state = s.cbwRequest.request.returnCode < 0;
-		if (state)
-			s.cbwRequest.request.returnCode = REQUEST_IDLE;
-		result = sceKernelCpuSuspendIntr();
-		s.flags &= ~FLAG_SETTING;
-		sceKernelCpuResumeIntr(result);
-	}
-	if (bits & EVF_DETACH) {
-		state = 0;
-		s.status &= ~(STATUS_IN_STALLED | STATUS_OUT_STALLED);
-		goto waitNormal;
-	}
-	if (bits & EVF_ATTACH) {
-		resetBindings();
-		state = 1;
-		goto receive;
-	}
-	if (bits & EVF_RESET) {
-		cancelEndpoint(1, EVF_IN_CANCELLED);
-		cancelEndpoint(2, EVF_OUT_CANCELLED);
-		resetBindings();
-		s.status &= ~STATUS_BAD_CBW;
-		state = 1;
-		goto receiveNext;
-	}
-	if (bits & EVF_CSW_SENT) {
-		s.status &= ~STATUS_IN_STALLED;
-		state = 1;
-		goto receiveNext;
-	}
-	if (!(bits & EVF_CBW_RECEIVED))
-		goto next;
-	if (s.status & STATUS_BAD_CBW) {
-		state = 1;
-		goto receive;
-	}
-	s.status &= ~(STATUS_TIMEOUT | STATUS_CANCELLED | STATUS_OUT_STALLED);
-	if (s.cbwRequest.request.transmitted != USBMS_CBW_SIZE ||
-	    s.cbw->dCBWSignature != USBMS_CBW_SIGNATURE) {
-		s.status |= STATUS_IN_STALLED;
-		SceUdcdForDriver_34079250(&s.endpoints[1]);
-		s.status |= STATUS_BAD_CBW;
-		state = 1;
-		goto receiveNext;
-	}
-	remaining = s.cbw->dCBWDataTransferLength;
-	unit = s.cbw->bCBWLUN & USBMS_CBW_LUN_MASK;
-	if (unit > 6)
-		unit = SENSE_UNIT_OTHER;
-	cdb = s.cbw->CBWCB;
-	sense = &s.sense[unit];
-	s.send.request.size = 0;
-	s.transferred = 0;
-	s.residue = 0;
-	s.direction = s.cbw->bmCBWFlags & USBMS_CBW_DATA_IN ? DIRECTION_IN : DIRECTION_OUT;
-	if (!s.units[unit]) {
-		setSense(sense, SCSI_KEY_ILLEGAL_REQUEST, SCSI_ASC_LUN_NOT_SUPPORTED);
-		s.bindings[unit] = -1;
-	}
-	commandResult = USBSTOR_COMMAND_UNKNOWN;
-	if (cdb[0] == SCSI_REQUEST_SENSE) {
-		int binding = s.bindings[unit];
-		if (binding >= 0 && s.functions[binding]->requestSense && s.functions[binding]->command)
-			commandResult = s.functions[binding]->command(unit, cdb, sense);
-		if (commandResult == USBSTOR_COMMAND_UNKNOWN) {
-			struct ScsiSenseData response = {0};
-			response.responseCode = sense->deferred ? SCSI_SENSE_DEFERRED : SCSI_SENSE_CURRENT;
-			response.key = sense->key;
-			response.additionalLength = SCSI_SENSE_ADDITIONAL;
-			response.asc = sense->asc;
-			response.ascq = sense->ascq;
-			response.specific[0] = sense->specific[0];
-			response.specific[1] = sense->specific[1];
-			response.specific[2] = sense->specific[2];
-			n = cdb[4] < sizeof(response) ? cdb[4] : sizeof(response);
-			if (SceUsbstorForDriver_D3C7EE70(&response, n, USBSTOR_TRANSFER_TIMEOUT) < 0)
-				commandResult = USBSTOR_COMMAND_FAILED;
-			else {
-				commandResult = USBSTOR_COMMAND_DONE;
-				clearBytes((uint8_t *)sense, sizeof(*sense));
-			}
-		}
-	} else if (!s.units[unit] && cdb[0] != SCSI_INQUIRY) {
-		commandResult = USBSTOR_COMMAND_FAILED;
-	} else {
-		if (s.units[unit])
-			clearBytes((uint8_t *)sense, sizeof(*sense));
-		for (int i = 0; i < s.count; i++) {
-			struct UsbstorFunction *function = s.functions[i];
-			if (!function->command)
-				continue;
-			/* a unit with functions: its own and the ANY ones; else only unit 0 */
-			if (s.units[unit] ? !(function->unit & USBSTOR_UNIT_ANY) &&
-					    (function->unit & USBSTOR_UNIT_MASK) != unit
-					  : function->unit != 0)
-				continue;
-			commandResult = function->command(unit, cdb, sense);
-			if (commandResult != USBSTOR_COMMAND_UNKNOWN) {
-				if (s.units[unit])
-					s.bindings[unit] = i;
+	__builtin_memcpy(serialString.bString, s.identity + 31, 34);
+	for (;;) {
+		unsigned cancelTimeout, bits;
+
+		sceKernelWaitEventFlag(s.eventFlag, EVF_START,
+					SCE_KERNEL_EVF_WAITMODE_OR | SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
+					&bits, NULL);
+		for (;;) {
+			timed = 0;
+			switch (state) {
+			case 2:
+				/* send the CSW unless its endpoint is stalled */
+				if (!(s.status & STATUS_IN_STALLED)) {
+					if (s.cswRequest.request.returnCode > REQUEST_IDLE)
+						cancelEndpointWait(1, EVF_IN_CANCELLED, &cancelTimeout);
+					if (sceUdcdReqSend(&s.cswRequest.request) < 0)
+						state = 1;
+				}
+				if (state == 2) {
+					timed = (s.status & STATUS_IN_STALLED) != 0;
+					break;
+				}
+				/* fall through */
+			case 1:
+				/* queue the next CBW */
+				if (s.cbwRequest.request.returnCode < REQUEST_QUEUED)
+					s.cbwRequest.request.returnCode = state;
+				else
+					cancelEndpointWait(2, EVF_OUT_CANCELLED, &cancelTimeout);
+				timed = sceUdcdReqRecv(&s.cbwRequest.request) < 0 ||
+					(s.status & STATUS_OUT_STALLED);
 				break;
 			}
-		}
-		if (commandResult == USBSTOR_COMMAND_UNKNOWN) {
-			setSense(sense, SCSI_KEY_ILLEGAL_REQUEST, SCSI_ASC_INVALID_FIELD_IN_CDB);
-			s.bindings[unit] = -1;
-		}
-	}
-	if ((s.flags & (FLAG_ATTACHED | FLAG_SETTING)) != FLAG_ATTACHED || (s.status & STATUS_CANCELLED))
-		goto abortCommand;
-	stallOut = 0;
-	if (!remaining) {
-		if (s.transferred)
-			commandResult = USBSTOR_COMMAND_PHASE_ERROR;
-		goto buildCsw;
-	}
-	if (s.cbw->bmCBWFlags & USBMS_CBW_DATA_IN) {
-		if (s.direction == DIRECTION_OUT || remaining < s.transferred ||
-		    (s.status & STATUS_TIMEOUT)) {
-			commandResult = USBSTOR_COMMAND_PHASE_ERROR;
-			goto checkCommand;
-		}
-		if (remaining > s.transferred) {
-			if (commandResult == USBSTOR_COMMAND_UNKNOWN) {
-				s.residue = remaining;
-				s.csw->dCSWSignature = USBMS_CSW_SIGNATURE;
-				s.csw->dCSWTag = s.cbw->dCBWTag;
-				s.csw->dCSWDataResidue = remaining;
-				s.csw->bCSWStatus = USBMS_CSW_FAILED;
-				s.status |= STATUS_IN_STALLED;
-				SceUdcdForDriver_34079250(&s.endpoints[1]);
-				state = 2;
-				goto sendCsw;
+			timeout = 1000;
+			if (timed) {
+				if (sceKernelWaitEventFlag(s.eventFlag, EVF_TRANSPORT,
+							    SCE_KERNEL_EVF_WAITMODE_OR | SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
+							    &bits, &timeout) < 0)
+					continue;
+			} else if (sceKernelWaitEventFlag(s.eventFlag, EVF_TRANSPORT,
+							   SCE_KERNEL_EVF_WAITMODE_OR | SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
+							   &bits, NULL) < 0) {
+				break;
 			}
-			/* pad the data the command did not send */
+			result = sceKernelCpuSuspendIntr();
+			s.flags &= ~FLAG_RESET;
+			sceKernelCpuResumeIntr(result);
+			if (bits & EVF_OUT_CANCELLED)
+				continue;
+			if (bits & EVF_STOP)
+				break;
+			if (bits & EVF_SETTING) {
+				state = 0;
+				if (s.cbwRequest.request.returnCode >= REQUEST_QUEUED)
+					continue;
+				if (s.cbwRequest.request.returnCode < 0) {
+					state = 1;
+					s.cbwRequest.request.returnCode = REQUEST_IDLE;
+				}
+				result = sceKernelCpuSuspendIntr();
+				s.flags &= ~FLAG_SETTING;
+				sceKernelCpuResumeIntr(result);
+			}
+			if (bits & EVF_DETACH) {
+				state = 0;
+				s.status &= ~(STATUS_IN_STALLED | STATUS_OUT_STALLED);
+				continue;
+			}
+			if (bits & EVF_ATTACH) {
+				resetBindings();
+				state = 1;
+				continue;
+			}
+			if (bits & EVF_RESET) {
+				cancelEndpointWait(1, EVF_IN_CANCELLED, &cancelTimeout);
+				cancelEndpointWait(2, EVF_OUT_CANCELLED, &cancelTimeout);
+				resetBindings();
+				s.status &= ~STATUS_BAD_CBW;
+				state = 1;
+				continue;
+			}
+			if (bits & EVF_CSW_SENT) {
+				s.status &= ~STATUS_IN_STALLED;
+				state = 1;
+				continue;
+			}
+			if (!(bits & EVF_CBW_RECEIVED))
+				continue;
+			if (s.status & STATUS_BAD_CBW) {
+				state = 1;
+				continue;
+			}
+			s.status &= ~(STATUS_TIMEOUT | STATUS_CANCELLED | STATUS_OUT_STALLED);
+			if (s.cbwRequest.request.transmitted != USBMS_CBW_SIZE ||
+			    s.cbw->dCBWSignature != USBMS_CBW_SIGNATURE) {
+				s.status |= STATUS_IN_STALLED;
+				SceUdcdForDriver_34079250(&storageEndpoints[1]);
+				s.status |= STATUS_BAD_CBW;
+				state = 1;
+				continue;
+			}
+			remaining = s.cbw->dCBWDataTransferLength;
+			unit = s.cbw->bCBWLUN & USBMS_CBW_LUN_MASK;
+			if (unit > 6)
+				unit = SENSE_UNIT_OTHER;
+			opcode = s.cbw->CBWCB[0];
+			sense = &s.sense[unit];
+			s.send.request.size = 0;
+			s.transferred = 0;
+			s.residue = 0;
+			s.direction = s.cbw->bmCBWFlags & USBMS_CBW_DATA_IN ? DIRECTION_IN : DIRECTION_OUT;
+			if (!s.units[unit]) {
+				setSense(sense, SCSI_KEY_ILLEGAL_REQUEST, SCSI_ASC_LUN_NOT_SUPPORTED);
+				s.bindings[unit] = -1;
+			}
+			if (opcode == SCSI_REQUEST_SENSE) {
+				int binding = s.bindings[unit];
+
+				if (binding < 0 || !s.functions[binding]->requestSense || !s.functions[binding]->command ||
+				    (commandResult = s.functions[binding]->command(unit, s.cbw->CBWCB, sense)) == USBSTOR_COMMAND_UNKNOWN) {
+					struct ScsiSenseData response = {0};
+
+					response.responseCode = sense->deferred ? SCSI_SENSE_DEFERRED : SCSI_SENSE_CURRENT;
+					response.key = sense->key;
+					response.additionalLength = SCSI_SENSE_ADDITIONAL;
+					response.asc = sense->asc;
+					response.ascq = sense->ascq;
+					__builtin_memcpy(response.specific, sense->specific, sizeof(response.specific));
+					n = s.cbw->CBWCB[4];
+					if (n > sizeof(response) - 1)
+						n = sizeof(response);
+					if (SceUsbstorForDriver_D3C7EE70(&response, n, USBSTOR_TRANSFER_TIMEOUT) < 0) {
+						commandResult = USBSTOR_COMMAND_FAILED;
+					} else {
+						commandResult = USBSTOR_COMMAND_DONE;
+						__builtin_memset(sense, 0, sizeof(*sense));
+					}
+				}
+			} else {
+				commandResult = USBSTOR_COMMAND_UNKNOWN;
+				if (s.units[unit]) {
+					/* a unit with functions: its own and the ANY ones */
+					__builtin_memset(sense, 0, sizeof(*sense));
+					for (int i = 0; i < s.count; i++) {
+						struct UsbstorFunction *function = s.functions[i];
+
+						if (function->command &&
+						    ((function->unit & USBSTOR_UNIT_ANY) || unit == (function->unit & USBSTOR_UNIT_MASK))) {
+							commandResult = function->command(unit, s.cbw->CBWCB, sense);
+							if (commandResult != USBSTOR_COMMAND_UNKNOWN) {
+								s.bindings[unit] = i;
+								break;
+							}
+						}
+					}
+				} else if (opcode != SCSI_INQUIRY) {
+					commandResult = USBSTOR_COMMAND_FAILED;
+				} else {
+					/* an empty unit: only the unit 0 functions answer INQUIRY */
+					for (int i = 0; i < s.count; i++) {
+						struct UsbstorFunction *function = s.functions[i];
+
+						if (function->unit == 0 && function->command) {
+							commandResult = function->command(unit, s.cbw->CBWCB, sense);
+							if (commandResult != USBSTOR_COMMAND_UNKNOWN)
+								break;
+						}
+					}
+				}
+				if (commandResult == USBSTOR_COMMAND_UNKNOWN) {
+					setSense(sense, SCSI_KEY_ILLEGAL_REQUEST, SCSI_ASC_INVALID_FIELD_IN_CDB);
+					s.bindings[unit] = -1;
+				}
+			}
+			if ((s.flags & (FLAG_ATTACHED | FLAG_SETTING)) != FLAG_ATTACHED || (s.status & STATUS_CANCELLED))
+				goto abortCommand;
+			stall = 0;
+			if (!remaining) {
+				if (s.transferred)
+					commandResult = USBSTOR_COMMAND_PHASE_ERROR;
+				goto buildCsw;
+			}
+			if (s.cbw->bmCBWFlags & USBMS_CBW_DATA_IN) {
+				if (s.direction == DIRECTION_OUT || remaining < s.transferred ||
+				    (s.status & STATUS_TIMEOUT)) {
+					commandResult = USBSTOR_COMMAND_PHASE_ERROR;
+				} else if (remaining > s.transferred) {
+					if (commandResult == USBSTOR_COMMAND_UNKNOWN) {
+						s.residue = remaining;
+						goto buildCsw;
+					}
+					/* pad the data the command did not send */
+					remaining -= s.transferred;
+					s.residue = remaining;
+					memset(s.scratch, 0, PACKET_SIZE);
+					while (remaining) {
+						n = remaining < PACKET_SIZE ? remaining : PACKET_SIZE;
+						if (SceUsbstorForDriver_D3C7EE70(s.scratch, n, USBSTOR_TRANSFER_TIMEOUT) < 0) {
+							commandResult = USBSTOR_COMMAND_PHASE_ERROR;
+							break;
+						}
+						remaining -= n;
+					}
+				}
+				if (s.send.request.size && commandResult != USBSTOR_COMMAND_PHASE_ERROR)
+					commandResult = flushSend(USBSTOR_TRANSFER_TIMEOUT) < 0 ? USBSTOR_COMMAND_PHASE_ERROR
+										       : USBSTOR_COMMAND_DONE;
+				goto checkCommand;
+			}
+			if (s.direction == DIRECTION_IN) {
+				s.status |= STATUS_OUT_STALLED;
+				stall = STATUS_OUT_STALLED;
+				commandResult = USBSTOR_COMMAND_PHASE_ERROR;
+				goto checkStatus;
+			}
+			if (s.status & STATUS_TIMEOUT) {
+				s.status |= STATUS_OUT_STALLED;
+				stall = STATUS_OUT_STALLED;
+				goto checkStatus;
+			}
+			if (remaining == s.transferred)
+				goto buildCsw;
+			if (remaining < s.transferred) {
+				commandResult = USBSTOR_COMMAND_PHASE_ERROR;
+				goto buildCsw;
+			}
+			/* drain the data the command did not take; a failure keeps the command result */
 			remaining -= s.transferred;
 			s.residue = remaining;
-			memset(s.scratch, 0, PACKET_SIZE);
 			while (remaining) {
 				n = remaining < PACKET_SIZE ? remaining : PACKET_SIZE;
-				if (SceUsbstorForDriver_D3C7EE70(s.scratch, n, USBSTOR_TRANSFER_TIMEOUT) < 0) {
-					commandResult = USBSTOR_COMMAND_PHASE_ERROR;
-					goto checkCommand;
+				if (SceUsbstorForDriver_F1A690DC(s.scratch, n, USBSTOR_TRANSFER_TIMEOUT) < 0) {
+					stall = STATUS_OUT_STALLED;
+					s.status |= STATUS_OUT_STALLED;
+					break;
 				}
 				remaining -= n;
 			}
-		}
-		if (s.send.request.size && commandResult != USBSTOR_COMMAND_PHASE_ERROR)
-			commandResult = flushSend(USBSTOR_TRANSFER_TIMEOUT) < 0 ? USBSTOR_COMMAND_PHASE_ERROR
-								       : USBSTOR_COMMAND_DONE;
-		goto checkCommand;
-	}
-	if (s.direction == DIRECTION_IN) {
-		s.status |= STATUS_OUT_STALLED;
-		stallOut = 1;
-		commandResult = USBSTOR_COMMAND_PHASE_ERROR;
-		goto checkStatus;
-	}
-	if (s.status & STATUS_TIMEOUT) {
-		s.status |= STATUS_OUT_STALLED;
-		stallOut = 1;
-		goto checkStatus;
-	}
-	if (remaining < s.transferred) {
-		commandResult = USBSTOR_COMMAND_PHASE_ERROR;
-		goto buildCsw;
-	}
-	if (remaining == s.transferred)
-		goto buildCsw;
-	/* drain the data the command did not take */
-	remaining -= s.transferred;
-	s.residue = remaining;
-	while (remaining) {
-		n = remaining < PACKET_SIZE ? remaining : PACKET_SIZE;
-		if (SceUsbstorForDriver_F1A690DC(s.scratch, n, USBSTOR_TRANSFER_TIMEOUT) < 0) {
-			stallOut = 1;
-			s.status |= STATUS_OUT_STALLED;
-			/* The original preserves the command result on drain failure. */
-			goto checkCommand;
-		}
-		remaining -= n;
-	}
 checkCommand:
-	if ((s.flags & (FLAG_ATTACHED | FLAG_SETTING)) != FLAG_ATTACHED)
-		goto abortCommand;
+			if ((s.flags & (FLAG_ATTACHED | FLAG_SETTING)) != FLAG_ATTACHED)
+				goto abortCommand;
 checkStatus:
-	if (s.status & STATUS_CANCELLED)
-		goto abortCommand;
+			if (s.status & STATUS_CANCELLED)
+				goto abortCommand;
 buildCsw:
-	if (s.status & STATUS_TIMEOUT) {
-		s.status &= ~STATUS_TIMEOUT;
-		setSense(sense, SCSI_KEY_NOT_READY, SCSI_ASC_INTERFACE_FAILURE);
-		s.bindings[unit] = -1;
-	}
-	s.csw->dCSWSignature = USBMS_CSW_SIGNATURE;
-	s.csw->dCSWTag = s.cbw->dCBWTag;
-	s.csw->dCSWDataResidue = s.residue;
-	s.csw->bCSWStatus = commandResult == USBSTOR_COMMAND_DONE ? USBMS_CSW_PASSED :
-			    commandResult == USBSTOR_COMMAND_FAILED ||
-			    commandResult == USBSTOR_COMMAND_UNKNOWN ? USBMS_CSW_FAILED :
-			    USBMS_CSW_PHASE_ERROR;
-	if (commandResult != USBSTOR_COMMAND_DONE && commandResult != USBSTOR_COMMAND_FAILED) {
-		s.status |= STATUS_IN_STALLED;
-		SceUdcdForDriver_34079250(&s.endpoints[1]);
-	}
-	if (stallOut)
-		SceUdcdForDriver_34079250(&s.endpoints[2]);
-	state = 2;
-	goto sendCsw;
+			if (s.status & STATUS_TIMEOUT) {
+				s.status &= ~STATUS_TIMEOUT;
+				setSense(sense, SCSI_KEY_NOT_READY, SCSI_ASC_INTERFACE_FAILURE);
+				s.bindings[unit] = -1;
+			}
+			s.csw->dCSWDataResidue = s.residue;
+			s.csw->dCSWSignature = USBMS_CSW_SIGNATURE;
+			s.csw->dCSWTag = s.cbw->dCBWTag;
+			switch (commandResult) {
+			case USBSTOR_COMMAND_DONE:
+				s.csw->bCSWStatus = USBMS_CSW_PASSED;
+				break;
+			case USBSTOR_COMMAND_FAILED:
+				s.csw->bCSWStatus = USBMS_CSW_FAILED;
+				break;
+			case USBSTOR_COMMAND_UNKNOWN:
+				s.csw->bCSWStatus = USBMS_CSW_FAILED;
+				s.status |= STATUS_IN_STALLED;
+				stall |= STATUS_IN_STALLED;
+				break;
+			default:
+				s.status |= STATUS_IN_STALLED;
+				s.csw->bCSWStatus = USBMS_CSW_PHASE_ERROR;
+				stall |= STATUS_IN_STALLED;
+				break;
+			}
+			if (stall & STATUS_IN_STALLED)
+				SceUdcdForDriver_34079250(&storageEndpoints[1]);
+			if (stall & STATUS_OUT_STALLED)
+				SceUdcdForDriver_34079250(&storageEndpoints[2]);
+			state = 2;
+			continue;
 abortCommand:
-	s.status &= ~STATUS_CANCELLED;
-	setSense(sense, SCSI_KEY_NOT_READY, SCSI_ASC_INTERFACE_FAILURE);
-	s.bindings[unit] = -1;
-	state = 0;
-	goto waitNormal;
-receive:
-	if (s.cbwRequest.request.returnCode < REQUEST_QUEUED) {
-		/* after a reset, a CSW or a bad CBW Sony queues the next CBW without this check */
-receiveNext:
-		s.cbwRequest.request.returnCode = state;
-	} else {
-		timeout = USBSTOR_TRANSFER_TIMEOUT;
-		result = SceUdcdForDriver_38787672(&s.endpoints[2]);
-		if (result != (int)SCE_UDCD_ERROR_DRIVER_IN_PROGRESS ||
-		    sceKernelWaitEventFlag(s.eventFlag, EVF_OUT_CANCELLED,
-					    SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
-					    NULL, &timeout) >= 0)
-			SceUdcdForDriver_9F53D64D(&s.endpoints[2]);
+			s.status &= ~STATUS_CANCELLED;
+			setSense(sense, SCSI_KEY_NOT_READY, SCSI_ASC_INTERFACE_FAILURE);
+			s.bindings[unit] = -1;
+			state = 0;
+		}
+		sceKernelSetEventFlag(s.eventFlag, EVF_STOPPED);
 	}
-	if (sceUdcdReqRecv(&s.cbwRequest.request) < 0 || (s.status & STATUS_OUT_STALLED))
-		goto waitTimed;
-	goto waitNormal;
-wake:
-	sceKernelSetEventFlag(s.eventFlag, EVF_STOPPED);
-	goto start;
 }
 
 int module_start(SceSize size, void *args)
 {
-	s.endpoints[0].direction = 0xff;	/* control: both */
-	s.endpoints[0].driverEndpointNumber = 0;
-	s.endpoints[1].direction = USB_ENDPOINT_IN;
-	s.endpoints[1].driverEndpointNumber = 1;
-	s.endpoints[2].direction = USB_ENDPOINT_OUT;
-	s.endpoints[2].driverEndpointNumber = 2;
-	s.interface.expectNumber = 0;
-	s.interface.numInterfaces = 1;
-	s.driver.interface = &s.interface;
-	s.driver.endpoints = s.endpoints;
-	s.driver.driverName = "USBStor_Driver";
-	s.driver.numEndpoints = 3;
-	s.driver.processRequest = processRequest;
-	s.driver.changeSetting = changeSetting;
-	s.driver.attach = attachStorage;
-	s.driver.detach = detachStorage;
-	s.driver.start = startStorage;
-	s.driver.stop = stopStorage;
-	s.driver.configure = NULL;
-	s.driver.stringDescriptors = NULL;
-	s.driver.stringDescriptorProduct = &s.product;
-	s.driver.stringDescriptorSerial = &s.serial;
+	storageEndpoints[0].direction = 0xff;	/* control: both */
+	storageEndpoints[0].driverEndpointNumber = 0;
+	storageEndpoints[1].direction = USB_ENDPOINT_IN;
+	storageEndpoints[1].driverEndpointNumber = 1;
+	storageEndpoints[2].direction = USB_ENDPOINT_OUT;
+	storageEndpoints[2].driverEndpointNumber = 2;
+	storageInterface.expectNumber = 0;
+	storageInterface.numInterfaces = 1;
+	storageDriver.interface = &storageInterface;
+	storageDriver.endpoints = storageEndpoints;
+	storageDriver.driverName = "USBStor_Driver";
+	storageDriver.numEndpoints = 3;
+	storageDriver.processRequest = processRequest;
+	storageDriver.changeSetting = changeSetting;
+	storageDriver.attach = attachStorage;
+	storageDriver.detach = detachStorage;
+	storageDriver.start = startStorage;
+	storageDriver.stop = stopStorage;
+	storageDriver.configure = NULL;
+	storageDriver.stringDescriptors = NULL;
+	storageDriver.stringDescriptorProduct = &productString;
+	storageDriver.stringDescriptorSerial = &serialString;
 	/* everything from deviceClass up to the driver */
-	memset(&s.deviceClass, 0, offsetof(__typeof__(s), driver) - offsetof(__typeof__(s), deviceClass));
+	memset(&s, 0, sizeof(s));
 	s.thread = sceKernelCreateThread("SceUsbstor", storageThread, 0x1f, 4096, 0,
 					  STORAGE_THREAD_CPU, NULL);
 	if (s.thread < 0)
@@ -1199,7 +1268,7 @@ int module_start(SceSize size, void *args)
 		sceKernelDeleteThread(s.thread);
 		return SCE_KERNEL_START_FAILED;
 	}
-	if (sceUdcdRegister(&s.driver) < 0) {
+	if (sceUdcdRegister(&storageDriver) < 0) {
 		sceKernelDeleteThread(s.thread);
 		return SCE_KERNEL_START_FAILED;
 	}
@@ -1213,5 +1282,5 @@ int module_stop(SceSize size, void *args)
 	sceKernelDeleteEventFlag(s.eventFlag);
 	sceKernelFreeMemBlock(s.memblock);
 	s.status = (s.status & ~(STATUS_READY | STATUS_STARTED)) | STATUS_STOPPED;
-	return sceUdcdUnregister(&s.driver) < 0 ? SCE_KERNEL_STOP_FAIL : SCE_KERNEL_STOP_SUCCESS;
+	return sceUdcdUnregister(&storageDriver) < 0 ? SCE_KERNEL_STOP_FAIL : SCE_KERNEL_STOP_SUCCESS;
 }

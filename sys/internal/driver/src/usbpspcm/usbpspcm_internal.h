@@ -234,7 +234,7 @@ _Static_assert(sizeof(struct UnitMemory) == 0x3100, "unit stride");
 /* 0x81005000 .. 0x81005198 */
 struct PcmState {
 	int ports;
-	unsigned int count;
+	int count;
 	struct Channel *channels[PCM_UNITS];
 	SceUID events[PCM_UNITS];
 	char title[64];

@@ -67,7 +67,9 @@ typedef struct MtpDescriptors {
 typedef struct MtpOsStringDescriptor {
 	uint8_t bLength;
 	uint8_t bDescriptorType;
-	uint16_t bString[8];
+	uint16_t qwSignature[7];
+	uint8_t bMS_VendorCode;
+	uint8_t bPad;
 } MtpOsStringDescriptor;
 
 /* Microsoft extended compatible ID descriptor: one "MTP" function */
@@ -76,12 +78,12 @@ typedef struct MtpCompatibleIdDescriptor {
 	uint16_t bcdVersion;
 	uint16_t wIndex;
 	uint8_t bCount;
-	uint8_t reserved0[7];
+	uint8_t reservedHeader[7];
 	uint8_t bFirstInterfaceNumber;
-	uint8_t reserved1;
+	uint8_t reservedInterface;	/* 1 */
 	char compatibleID[8];
 	char subCompatibleID[8];
-	uint8_t reserved2[6];
+	uint8_t reservedFunction[6];
 } MtpCompatibleIdDescriptor;
 
 _Static_assert(sizeof(MtpDescriptors) == 0x94, "MtpDescriptors size");

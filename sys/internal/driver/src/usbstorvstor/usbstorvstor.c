@@ -89,6 +89,21 @@ struct ScsiInquiryData {
 	char vendorSpecific[20];
 };
 
+/* READ FORMAT CAPACITIES data, every word big-endian */
+struct ScsiFormatCapacities {
+	unsigned listLength;
+	unsigned blocks;
+	unsigned descriptor;			/* 2 << 24: formatted medium; the block size */
+	unsigned formattableBlocks;
+	unsigned formattableBlockSize;
+};
+
+/* READ CAPACITY(10) data, both words big-endian */
+struct ScsiCapacity {
+	unsigned lastBlock;
+	unsigned blockSize;
+};
+
 static struct {
 	int manager, speed, changed, fd;
 	uint32_t blocks;
@@ -125,19 +140,14 @@ static unsigned be16(const uint8_t *p)
 	return (unsigned)p[0] << 8 | p[1];
 }
 
+/* the CDB fields are big-endian and not aligned */
 static unsigned be32(const uint8_t *p)
 {
-	return (unsigned)p[0] << 24 | (unsigned)p[1] << 16 |
-	       (unsigned)p[2] << 8 | p[3];
+	return (unsigned)p[0] << 24 | (unsigned)p[1] << 16 | be16(p + 2);
 }
 
-static void put32(uint8_t *p, unsigned value)
-{
-	p[0] = value >> 24;
-	p[1] = value >> 16;
-	p[2] = value >> 8;
-	p[3] = value;
-}
+/* the capacity replies are words stored byte-swapped */
+#define BSWAP32(x)	((x) << 24 | ((x) & 0xff00) << 8 | ((x) & 0xff0000) >> 8 | (x) >> 24)
 
 static void clearBytes(uint8_t *p, unsigned size)
 {
@@ -145,15 +155,9 @@ static void clearBytes(uint8_t *p, unsigned size)
 		*p++ = 0;
 }
 
-static void copyBytes(uint8_t *p, const uint8_t *q, unsigned size)
+static inline __attribute__((always_inline)) int sendResponse(const void *data, unsigned size)
 {
-	while (size--)
-		*p++ = *q++;
-}
-
-static inline __attribute__((always_inline)) int sendResponse(unsigned size)
-{
-	return SceUsbstorForDriver_D3C7EE70(s.response, size, USBSTOR_TRANSFER_TIMEOUT) < 0 ?
+	return SceUsbstorForDriver_D3C7EE70(data, size, USBSTOR_TRANSFER_TIMEOUT) < 0 ?
 	       USBSTOR_COMMAND_FAILED : USBSTOR_COMMAND_DONE;
 }
 
@@ -224,7 +228,6 @@ static int __attribute__((noinline)) openImage(void)
 	void *base;
 	int result, permission;
 	int64_t length;
-	uint32_t blocks;
 
 	s.driver.busy = 0;
 	s.changed = 0;
@@ -261,7 +264,8 @@ static int __attribute__((noinline)) openImage(void)
 			goto freeData;
 		}
 		s.buffers[0] = base;
-		s.buffers[1] = (uint8_t *)base + s.blockSize * s.verifyLimit;
+		base = (uint8_t *)base + s.blockSize * s.verifyLimit;
+		s.buffers[1] = base;
 	}
 	if (s.type == USBSTOR_TYPE_DISK) {
 		permission = sceKernelSetThreadAccessLevel(0x40);
@@ -299,8 +303,7 @@ static int __attribute__((noinline)) openImage(void)
 		goto freeData;
 	}
 	/* The original accepts short images when open() returned a valid fd. */
-	blocks = s.blocks;
-	if (length / s.blockSize >= blocks || result >= 0) {
+	if (s.blocks <= length / s.blockSize || result >= 0) {
 		sceKernelSetEventFlag(s.eventFlag, EVF_OPEN);
 		return 0;
 	}
@@ -324,8 +327,7 @@ static int __attribute__((noinline)) devicePage(uint8_t *p)
 	p[8] = p[9] = p[10] = p[11] = 0;
 	p[12] = p[13] = p[14] = p[15] = 0;
 	p[3] = 0x80;
-	memset(p + 16, 0x20, 16);
-	SceUsbstorForDriver_B6689597(0, 0, p + 16, 16);
+	SceUsbstorForDriver_B6689597(0, 0, memset(p + 16, 0x20, 16), 16);
 	memset(p + 32, 0x20, 16);
 	SceUsbstorForDriver_B6689597(0, 1, p + 32, 16);
 	memset(p + 48, 0x20, 8);
@@ -457,7 +459,7 @@ static inline __attribute__((always_inline)) void marlinPage(uint8_t *p)
 static int __attribute__((noinline)) modeSense(const uint8_t *cdb, struct UsbstorSense *sense,
 		unsigned requested, unsigned header)
 {
-	unsigned mode = cdb[2], page = mode & 0x3f, control = mode >> 6, size = header;
+	unsigned mode = cdb[2], subpage = cdb[3], page = mode & 0x3f, control = mode >> 6, size = header;
 	uint8_t *response = s.response, *p = response + header;
 
 	if (control == 3)
@@ -465,7 +467,7 @@ static int __attribute__((noinline)) modeSense(const uint8_t *cdb, struct Usbsto
 	if (control == 1)
 		return setSense(sense, SCSI_KEY_ILLEGAL_REQUEST, SCSI_ASC_INVALID_FIELD_IN_CDB);
 	if (control || page) {
-		if (cdb[3] != 0 && cdb[3] != 0xff)
+		if (subpage != 0 && subpage != 0xff)
 			return setSense(sense, SCSI_KEY_ILLEGAL_REQUEST, SCSI_ASC_INVALID_FIELD_IN_CDB);
 		switch (page) {
 		case 1:
@@ -523,7 +525,7 @@ static int __attribute__((noinline)) modeSense(const uint8_t *cdb, struct Usbsto
 		response[0] = size - 1;
 		response[1] = response[2] = response[3] = 0;
 	} else {
-		response[0] = (size - 2) >> 8;
+		response[0] = (uint16_t)(size - 2) >> 8;
 		response[1] = size - 2;
 		response[2] = response[3] = response[4] = 0;
 		response[5] = response[6] = response[7] = 0;
@@ -540,41 +542,47 @@ static int __attribute__((noinline)) writeBlocks(unsigned block, unsigned count,
 	return transferBlocks(block, count, sense, 1);
 }
 
-static inline __attribute__((always_inline)) int inquiry(const uint8_t *cdb)
+static int inquiry(const uint8_t *cdb)
 {
 	struct ScsiInquiryData *data = (struct ScsiInquiryData *)s.response;
 	unsigned size = cdb[4];
 
 	memset(data, 0, RESPONSE_INQUIRY_SIZE);
-	if (s.type == USBSTOR_TYPE_DISK || s.type == USBSTOR_TYPE_CDROM) {
-		if (s.type == USBSTOR_TYPE_DISK) {
-			data->peripheral = USBSTOR_TYPE_DISK;
-			data->removable = 0x80;
-			data->version = 0;
-			data->responseFormat = 1;
-			data->additionalLength = 0x33;
-		} else {
-			data->peripheral = USBSTOR_TYPE_CDROM;
-			data->removable = 0;
-			data->version = 2;
-			data->responseFormat = 2;
-			data->additionalLength = 0x1f;
-		}
+	if (s.type == USBSTOR_TYPE_DISK) {
+		data->peripheral = USBSTOR_TYPE_DISK;
+		data->removable = 0x80;
+		data->version = 0;
+		data->responseFormat = 1;
+		data->additionalLength = 0x33;
 		SceUsbstorForDriver_B6689597(0, 0, data->vendor, sizeof(data->vendor));
 		SceUsbstorForDriver_B6689597(0, 1, data->product, sizeof(data->product));
 		SceUsbstorForDriver_B6689597(0, 2, data->revision, sizeof(data->revision));
-		if (s.type == USBSTOR_TYPE_DISK) {
-			static const uint8_t name[] = { 'E', 'M', 'F', 'M', 'T', ' ', ' ', ' ' };
-			copyBytes((uint8_t *)data->vendorSpecific, name, 8);
-		}
+		data->vendorSpecific[0] = 'E';
+		data->vendorSpecific[1] = 'M';
+		data->vendorSpecific[2] = 'F';
+		data->vendorSpecific[3] = 'M';
+		data->vendorSpecific[4] = 'T';
+		data->vendorSpecific[5] = ' ';
+		data->vendorSpecific[6] = ' ';
+		data->vendorSpecific[7] = ' ';
+	} else if (s.type == USBSTOR_TYPE_CDROM) {
+		data->peripheral = USBSTOR_TYPE_CDROM;
+		data->removable = 0;
+		data->version = 2;
+		data->responseFormat = 2;
+		data->additionalLength = 0x1f;
+		SceUsbstorForDriver_B6689597(0, 0, data->vendor, sizeof(data->vendor));
+		SceUsbstorForDriver_B6689597(0, 1, data->product, sizeof(data->product));
+		SceUsbstorForDriver_B6689597(0, 2, data->revision, sizeof(data->revision));
 	}
-	return sendResponse(size < RESPONSE_INQUIRY_SIZE ? size : RESPONSE_INQUIRY_SIZE);
+	return sendResponse(data, size < RESPONSE_INQUIRY_SIZE ? size : RESPONSE_INQUIRY_SIZE);
 }
 
-static inline __attribute__((always_inline)) int vendorPage(const uint8_t *cdb, struct UsbstorSense *sense)
+static int vendorPage(const uint8_t *cdb, struct UsbstorSense *sense)
 {
 	uint8_t *p = s.response;
 	unsigned page = be16(cdb + 2), requested = be16(cdb + 8), size;
+	int manager;
 	static const uint8_t capabilities[] = { 1, 2, 3, 0x11, 0x12, 0x13, 0x21, 0x22 };
 
 	clearBytes(p + 4, 4);
@@ -587,12 +595,13 @@ static inline __attribute__((always_inline)) int vendorPage(const uint8_t *cdb, 
 		size = devicePage(p + 8) + 8;
 		break;
 	case 0x120:
+		manager = s.manager;
 		p[8] = 1;
 		p[9] = 0x20;
 		p[10] = 0;
 		p[11] = 0x50;
 		clearBytes(p + 12, 4);
-		if (!s.manager) {
+		if (!manager) {
 			memset(p + 16, 0, 80);
 		} else {
 			for (unsigned i = 0; i < 8; i++) {
@@ -603,24 +612,39 @@ static inline __attribute__((always_inline)) int vendorPage(const uint8_t *cdb, 
 			p[33] = 0x23;
 			p[35] = 0x31;
 			p[37] = 0x32;
-			memset(p + 38, 0, 50);
+			for (uint8_t *end = p + 38; end < p + 88; end++)
+				*end = 0;
 		}
 		size = 88;
 		break;
-	case 0x140:
-	case 0x160:
 	case 0x121:
 		p[8] = 1;
-		p[9] = page;
+		p[9] = 0x21;
 		p[10] = 0;
 		p[11] = 0x30;
 		memset(p + 12, 0, 44);
-		if (page == 0x160 && s.manager)
+		p[16] = 0x20;
+		if (s.manager)
+			p[19] = 1;
+		size = 56;
+		break;
+	case 0x140:
+		p[8] = 1;
+		p[9] = 0x40;
+		p[10] = 0;
+		p[11] = 0x30;
+		memset(p + 12, 0, 44);
+		size = 56;
+		break;
+	case 0x160:
+		p[8] = 1;
+		p[9] = 0x60;
+		p[10] = 0;
+		p[11] = 0x30;
+		memset(p + 12, 0, 44);
+		if (s.manager) {
 			p[16] = 1;
-		if (page == 0x121) {
-			p[16] = 0x20;
-			if (s.manager)
-				p[19] = 1;
+			p[17] = 0;
 		}
 		size = 56;
 		break;
@@ -631,13 +655,13 @@ static inline __attribute__((always_inline)) int vendorPage(const uint8_t *cdb, 
 	p[1] = size;
 	p[2] = 0;
 	p[3] = 1;
-	return sendResponse(requested < size ? requested : size);
+	return sendResponse(p, requested < size ? requested : size);
 }
 
-static inline __attribute__((always_inline)) int verifyBlocks(const uint8_t *cdb, struct UsbstorSense *sense, int write)
+static int writeAndVerify(const uint8_t *cdb, struct UsbstorSense *sense)
 {
-	unsigned block = be32(cdb + 2), count = be16(cdb + 7), n, bytes;
-	int mismatch = 0, result = USBSTOR_COMMAND_FAILED;
+	unsigned check = cdb[1], block = be32(cdb + 2), count = be16(cdb + 7), n, bytes;
+	int mismatch = 0;
 
 	if (s.fd < 0)
 		return setSense(sense, SCSI_KEY_HARDWARE_ERROR, SCSI_ASC_INTERNAL_FAILURE);
@@ -648,118 +672,307 @@ static inline __attribute__((always_inline)) int verifyBlocks(const uint8_t *cdb
 	s.driver.busy = 1;
 	if (sceIoLseek(s.fd, (uint64_t)block * s.blockSize, SCE_SEEK_SET) < 0) {
 		setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_NO_SEEK_COMPLETE);
-		goto done;
+		goto failed;
 	}
-	while (count) {
+	for (;;) {
 		n = count < s.verifyLimit ? count : s.verifyLimit;
 		bytes = n * s.blockSize;
-		if (write || (cdb[1] & 2)) {
-			if (SceUsbstorForDriver_F1A690DC(s.buffers[0], bytes, USBSTOR_TRANSFER_TIMEOUT) < 0)
-				goto done;
+		if (SceUsbstorForDriver_F1A690DC(s.buffers[0], bytes, USBSTOR_TRANSFER_TIMEOUT) < 0)
+			goto failed;
+		if (sceIoWrite(s.fd, s.buffers[0], bytes) < 0) {
+			setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_WRITE_FAULT);
+			goto failed;
 		}
-		if (write) {
-			if (sceIoWrite(s.fd, s.buffers[0], bytes) < 0) {
-				setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_WRITE_FAULT);
-				goto done;
-			}
-			if (sceIoLseek(s.fd, -(int64_t)(int)bytes, SCE_SEEK_CUR) < 0) {
-				setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_NO_SEEK_COMPLETE);
-				goto done;
-			}
+		if (sceIoLseek(s.fd, -(int64_t)bytes, SCE_SEEK_CUR) < 0) {
+			setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_NO_SEEK_COMPLETE);
+			goto failed;
 		}
 		if (sceIoRead(s.fd, s.buffers[1], bytes) < 0) {
 			setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_UNRECOVERED_READ_ERROR);
-			goto done;
+			goto failed;
 		}
-		if ((cdb[1] & 2) && memcmp(s.buffers[0], s.buffers[1], bytes))
-			mismatch = 1;
+		if ((check & 2) && memcmp(s.buffers[0], s.buffers[1], bytes))
+			mismatch = -1;
 		count -= n;
+		if (!count)
+			break;
 	}
-	if (mismatch)
+	if (mismatch == -1) {
 		setSense(sense, SCSI_KEY_MISCOMPARE, 0);
-	else
-		result = USBSTOR_COMMAND_DONE;
-done:
+		goto failed;
+	}
 	s.driver.busy = 0;
-	return result;
+	return USBSTOR_COMMAND_DONE;
+failed:
+	s.driver.busy = 0;
+	return USBSTOR_COMMAND_FAILED;
 }
 
-static inline __attribute__((always_inline)) int readToc(const uint8_t *cdb)
+static int verify(const uint8_t *cdb, struct UsbstorSense *sense)
+{
+	unsigned check = cdb[1], block = be32(cdb + 2), count = be16(cdb + 7), n, bytes;
+	int mismatch = 0;
+
+	if (s.fd < 0)
+		return setSense(sense, SCSI_KEY_HARDWARE_ERROR, SCSI_ASC_INTERNAL_FAILURE);
+	if (block >= s.blocks || count > s.blocks - block)
+		return setSense(sense, SCSI_KEY_ILLEGAL_REQUEST, SCSI_ASC_LBA_OUT_OF_RANGE);
+	if (!count)
+		return USBSTOR_COMMAND_DONE;
+	s.driver.busy = 1;
+	if (sceIoLseek(s.fd, (uint64_t)block * s.blockSize, SCE_SEEK_SET) < 0) {
+		setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_NO_SEEK_COMPLETE);
+		goto failed;
+	}
+	if (check & 2) {
+		for (;;) {
+			n = count < s.verifyLimit ? count : s.verifyLimit;
+			bytes = n * s.blockSize;
+			if (SceUsbstorForDriver_F1A690DC(s.buffers[0], bytes, USBSTOR_TRANSFER_TIMEOUT) < 0)
+				goto failed;
+			if (sceIoRead(s.fd, s.buffers[1], bytes) < 0)
+				goto readError;
+			if (memcmp(s.buffers[0], s.buffers[1], bytes))
+				mismatch = -1;
+			count -= n;
+			if (!count)
+				break;
+		}
+		if (mismatch == -1) {
+			setSense(sense, SCSI_KEY_MISCOMPARE, 0);
+			goto failed;
+		}
+	} else {
+		do {
+			n = count < s.verifyLimit ? count : s.verifyLimit;
+			if (sceIoRead(s.fd, s.buffers[1], n * s.blockSize) < 0)
+				goto readError;
+			count -= n;
+		} while (count);
+	}
+	s.driver.busy = 0;
+	return USBSTOR_COMMAND_DONE;
+readError:
+	setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_UNRECOVERED_READ_ERROR);
+failed:
+	s.driver.busy = 0;
+	return USBSTOR_COMMAND_FAILED;
+}
+
+/* READ TOC format 2: the session, then points a0, a1, a2, track 1, b0 and c0 */
+static void fullToc(uint8_t *p)
+{
+	p[0] = 0;
+	p[1] = 0x44;
+	p[2] = 1;
+	p[3] = 1;
+	p[4] = 1;
+	p[5] = 0x14;
+	p[6] = 0;
+	p[7] = 0xa0;
+	p[8] = 0;
+	p[9] = 0;
+	p[10] = 0;
+	p[11] = 0;
+	p[12] = 1;
+	p[13] = 0x20;
+	p[14] = 0;
+	p[15] = 1;
+	p[16] = 0x14;
+	p[17] = 0;
+	p[18] = 0xa1;
+	p[19] = 0;
+	p[20] = 0;
+	p[21] = 0;
+	p[22] = 0;
+	p[23] = 1;
+	p[24] = 0;
+	p[25] = 0;
+	p[26] = 1;
+	p[27] = 0x14;
+	p[28] = 0;
+	p[29] = 0xa2;
+	p[30] = 0;
+	p[31] = 0;
+	p[32] = 0;
+	p[33] = 0;
+	p[34] = 0;
+	p[35] = 0xb;
+	p[36] = 0x44;
+	p[37] = 1;
+	p[38] = 0x14;
+	p[39] = 0;
+	p[40] = 1;
+	p[41] = 0;
+	p[42] = 0;
+	p[43] = 0;
+	p[44] = 0;
+	p[45] = 0;
+	p[46] = 2;
+	p[47] = 0;
+	p[48] = 1;
+	p[49] = 0x54;
+	p[50] = 0;
+	p[51] = 0xb0;
+	p[52] = 2;
+	p[53] = 0x29;
+	p[54] = 0x44;
+	p[55] = 2;
+	p[56] = 0x4f;
+	p[57] = 0x3b;
+	p[58] = 0x48;
+	p[59] = 1;
+	p[60] = 0x54;
+	p[61] = 0;
+	p[62] = 0xc0;
+	p[63] = 0x80;
+	p[64] = 0;
+	p[65] = 0x30;
+	p[66] = 0;
+	p[67] = 0x61;
+	p[68] = 0x18;
+	p[69] = 1;
+}
+
+static int readToc(const uint8_t *cdb)
 {
 	uint8_t *p = s.response;
-	unsigned format = cdb[2] & 15, size;
-	static const uint8_t fullToc[70] = {
-		0, 0x44, 1, 1, 1, 0x14, 0, 0xa0, 0, 0, 0, 0, 1, 0x20, 0, 1,
-		0x14, 0, 0xa1, 0, 0, 0, 0, 1, 0, 0, 1, 0x14, 0, 0xa2, 0, 0,
-		0, 0, 0, 0x0b, 0x44, 1, 0x14, 0, 1, 0, 0, 0, 0, 0, 2, 0,
-		1, 0x54, 0, 0xb0, 2, 0x29, 0x44, 2, 0x4f, 0x3b, 0x48, 1,
-		0x54, 0, 0xc0, 0x80, 0, 0x30, 0, 0x61, 0x18, 1,
-	};
+	unsigned format = cdb[2] & 15, requested = be16(cdb + 7), size;
+	int result;
 
-	if (!format)
-		format = cdb[9] >> 6;
+	if (!format) {
+		switch (cdb[9] & 0xc0) {
+		case 0:
+			break;
+		case 0x40:
+			format = 1;
+			break;
+		case 0x80:
+			format = 2;
+			break;
+		default:
+			format = 3;
+			break;
+		}
+	}
 	if (format == 0) {
-		clearBytes(p, 20);
+		p[0] = 0;
 		p[1] = 18;
-		p[2] = p[3] = p[6] = 1;
-		p[5] = p[13] = 0x14;
+		p[2] = 1;
+		p[3] = 1;
+		p[4] = 0;
+		p[5] = 0x14;
+		p[6] = 1;
+		p[7] = 0;
+		p[8] = 0;
+		p[9] = 0;
+		p[10] = 0;
+		p[11] = 0;
+		if (cdb[1] & 2)
+			p[10] = 2;
+		p[12] = 0;
+		p[13] = 0x14;
 		p[14] = 0xaa;
+		p[15] = 0;
+		p[16] = 0;
+		p[17] = 0;
 		p[18] = 2;
 		p[19] = 0xe7;
 		if (cdb[1] & 2) {
-			p[10] = 2;
 			p[18] = 11;
 			p[19] = 0x44;
 		}
 		size = 20;
 	} else if (format == 1) {
-		clearBytes(p, 12);
+		p[0] = 0;
 		p[1] = 10;
-		p[2] = p[3] = p[6] = 1;
+		p[2] = 1;
+		p[3] = 1;
+		p[4] = 0;
 		p[5] = 0x14;
-		if (cdb[1] & 2)
+		p[6] = 1;
+		p[7] = 0;
+		p[8] = 0;
+		p[9] = 0;
+		p[10] = 0;
+		p[11] = 0;
+		if (cdb[1] & 2) {
+			p[8] = 0;
+			p[9] = 0;
 			p[10] = 2;
+			p[11] = 0;
+		}
 		size = 12;
 	} else if (format == 2) {
-		copyBytes(p, fullToc, 70);
+		fullToc(p);
 		size = 70;
 	} else {
 		s.driver.busy = 0;
 		return USBSTOR_COMMAND_UNKNOWN;
 	}
-	unsigned requested = be16(cdb + 7);
-	int result = sendResponse(requested < size ? requested : size);
+	result = sendResponse(p, requested < size ? requested : size);
 	s.driver.busy = 0;
 	return result;
 }
 
+static int readFormatCapacities(const uint8_t *cdb,
+		struct UsbstorSense *sense)
+{
+	struct ScsiFormatCapacities *data = (struct ScsiFormatCapacities *)s.response;
+	unsigned requested = be16(cdb + 7);
+
+	if (s.fd < 0 || !s.blocks)
+		return setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_INCOMPATIBLE_MEDIUM);
+	data->listLength = BSWAP32(0x10u);
+	data->blocks = BSWAP32(s.blocks);
+	data->descriptor = BSWAP32(s.blockSize | 0x02000000);
+	data->formattableBlocks = BSWAP32(s.blocks);
+	data->formattableBlockSize = BSWAP32(s.blockSize);
+	return sendResponse(data, requested < 20 ? requested : 20);
+}
+
+static int readCapacity(void)
+{
+	struct ScsiCapacity *data = (struct ScsiCapacity *)s.response;
+
+	data->lastBlock = BSWAP32(s.blocks - 1);
+	data->blockSize = BSWAP32(s.blockSize);
+	return sendResponse(data, sizeof(*data));
+}
+
+/* The first command after a media change reports a unit attention. */
+static int unitAttention(unsigned op, struct UsbstorSense *sense)
+{
+	s.readLimit = s.writeLimit = 128;
+	if (s.verifyLimit < 128)
+		s.pipeline &= ~(PIPELINE_READ | PIPELINE_WRITE);
+	else
+		s.pipeline |= PIPELINE_READ | PIPELINE_WRITE;
+	setSense(sense, SCSI_KEY_UNIT_ATTENTION, SCSI_ASC_POWER_ON_RESET);
+	if (op == SCSI_INQUIRY)
+		return 0;
+	s.changed = 0;
+	return op == SCSI_REQUEST_SENSE ? 0 : USBSTOR_COMMAND_FAILED;
+}
+
 static int __attribute__((noinline)) command(int unit, const uint8_t *cdb, struct UsbstorSense *sense)
 {
-	unsigned op = cdb[0], block = be32(cdb + 2), count = be16(cdb + 7);
+	unsigned op = cdb[0];
 
-	if (s.changed) {
-		s.readLimit = s.writeLimit = 128;
-		if (s.verifyLimit < 128)
-			s.pipeline &= ~(PIPELINE_READ | PIPELINE_WRITE);
-		else
-			s.pipeline |= PIPELINE_READ | PIPELINE_WRITE;
-		setSense(sense, SCSI_KEY_UNIT_ATTENTION, SCSI_ASC_POWER_ON_RESET);
-		if (op == SCSI_INQUIRY)
-			return inquiry(cdb);
-		s.changed = 0;
-		if (op != SCSI_REQUEST_SENSE)
-			return USBSTOR_COMMAND_FAILED;
-	}
+	if (s.changed && unitAttention(op, sense) < 0)
+		return USBSTOR_COMMAND_FAILED;
 	switch (op) {
 	case SCSI_TEST_UNIT_READY:
 		return s.fd < 0 ? setSense(sense, SCSI_KEY_HARDWARE_ERROR, SCSI_ASC_INTERNAL_FAILURE) : 0;
 	case SCSI_INQUIRY:
 		return inquiry(cdb);
 	case SCSI_MODE_SENSE_6:
+		if (s.type == USBSTOR_TYPE_DISK)
+			return modeSense(cdb, sense, cdb[4], 4);
+		return USBSTOR_COMMAND_UNKNOWN;
 	case SCSI_MODE_SENSE_10:
 		if (s.type == USBSTOR_TYPE_DISK)
-			return modeSense(cdb, sense, op == SCSI_MODE_SENSE_6 ? cdb[4] : count,
-					 op == SCSI_MODE_SENSE_6 ? 4 : 8);
+			return modeSense(cdb, sense, be16(cdb + 7), 8);
 		return USBSTOR_COMMAND_UNKNOWN;
 	case SCSI_START_STOP_UNIT:
 		if (s.fd < 0)
@@ -768,43 +981,38 @@ static int __attribute__((noinline)) command(int unit, const uint8_t *cdb, struc
 	case SCSI_PREVENT_ALLOW_REMOVAL:
 		return cdb[4] & 1 ? setSense(sense, SCSI_KEY_ILLEGAL_REQUEST, SCSI_ASC_INVALID_FIELD_IN_CDB) : 0;
 	case SCSI_READ_FORMAT_CAPACITIES:
-		if (s.fd < 0 || !s.blocks)
-			return setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_INCOMPATIBLE_MEDIUM);
-		put32(s.response, 0x10);
-		put32(s.response + 4, s.blocks);
-		put32(s.response + 8, s.blockSize | 0x02000000);
-		put32(s.response + 12, s.blocks);
-		put32(s.response + 16, s.blockSize);
-		return sendResponse(count < 20 ? count : 20);
+		return readFormatCapacities(cdb, sense);
 	case SCSI_READ_CAPACITY_10:
 		if (s.fd < 0)
 			return setSense(sense, SCSI_KEY_HARDWARE_ERROR, SCSI_ASC_INTERNAL_FAILURE);
 		if (!s.blocks)
 			return setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_INCOMPATIBLE_MEDIUM);
-		put32(s.response, s.blocks - 1);
-		put32(s.response + 4, s.blockSize);
-		return sendResponse(8);
+		return readCapacity();
 	case SCSI_READ_10:
+		return readBlocks(be32(cdb + 2), be16(cdb + 7), sense);
 	case SCSI_READ_12:
-		return readBlocks(block, op == SCSI_READ_10 ? count : be32(cdb + 6), sense);
+		return readBlocks(be32(cdb + 2), be32(cdb + 6), sense);
 	case SCSI_WRITE_10:
+		if (s.type == USBSTOR_TYPE_DISK)
+			return writeBlocks(be32(cdb + 2), be16(cdb + 7), sense);
+		return USBSTOR_COMMAND_UNKNOWN;
 	case SCSI_WRITE_12:
 		if (s.type == USBSTOR_TYPE_DISK)
-			return writeBlocks(block, op == SCSI_WRITE_10 ? count : be32(cdb + 6), sense);
+			return writeBlocks(be32(cdb + 2), be32(cdb + 6), sense);
 		return USBSTOR_COMMAND_UNKNOWN;
 	case SCSI_SEEK_10:
 		if (s.fd < 0)
 			return setSense(sense, SCSI_KEY_HARDWARE_ERROR, SCSI_ASC_INTERNAL_FAILURE);
-		if (block >= s.blocks)
+		if (be32(cdb + 2) >= s.blocks)
 			return setSense(sense, SCSI_KEY_ILLEGAL_REQUEST, SCSI_ASC_LBA_OUT_OF_RANGE);
-		return sceIoLseek(s.fd, (uint64_t)block * s.blockSize, SCE_SEEK_SET) < 0 ?
+		return sceIoLseek(s.fd, (uint64_t)be32(cdb + 2) * s.blockSize, SCE_SEEK_SET) < 0 ?
 			setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_NO_SEEK_COMPLETE) : 0;
 	case SCSI_WRITE_AND_VERIFY_10:
 		if (s.type != USBSTOR_TYPE_DISK)
 			return USBSTOR_COMMAND_UNKNOWN;
-		return verifyBlocks(cdb, sense, 1);
+		return writeAndVerify(cdb, sense);
 	case SCSI_VERIFY_10:
-		return verifyBlocks(cdb, sense, 0);
+		return verify(cdb, sense);
 	case SCSI_READ_TOC:
 		return s.type == USBSTOR_TYPE_CDROM ? readToc(cdb) : USBSTOR_COMMAND_UNKNOWN;
 	case 0xd7:					/* vendor specific */
@@ -833,11 +1041,23 @@ static int __attribute__((noinline)) setImagePath(const char *path)
 	return 0;
 }
 
+/* nonzero: the image name after the folder prefix holds another '/' */
+static inline __attribute__((always_inline)) int inSubdirectory(unsigned start)
+{
+	for (unsigned i = start; i < 256; i++) {
+		if (s.path[i] == '\0')
+			break;
+		if (s.path[i] == '/')
+			return 1;
+	}
+	return 0;
+}
+
 static int __attribute__((noinline)) startStorage(int type)
 {
 	int result;
 	unsigned product;
-	static const uint8_t isoPrefix[] = {
+	static const char isoPrefix[] = {
 		0x89, 0x8c, 0xcf, 0xc5, 0x89, 0x8c, 0x97, 0xd0, 0x92, 0x8b,
 		0x8f, 0x8d, 0x9a, 0x8c, 0x8f, 0x90, 0x91, 0x9b, 0x9a, 0x8d,
 		0xd0, 0xbc, 0xb2, 0xbe, 0xb6, 0x91, 0x8c, 0x8b, 0x9e, 0x93,
@@ -846,27 +1066,26 @@ static int __attribute__((noinline)) startStorage(int type)
 
 	if (SceUdcdForDriver_409DD196(2) & 0x2000)
 		return VSTOR_ERROR_ACTIVE;
-	unsigned prefix;
 	if (type == USBSTOR_TYPE_DISK) {
 		s.blockSize = 512;
-		for (prefix = 0; prefix < 11; prefix++) {
-			if (s.path[prefix] != "ux0:/umass/"[prefix])
+		for (unsigned i = 0; i < 11; i++) {
+			if (s.path[i] != "ux0:/umass/"[i])
 				return VSTOR_ERROR_LOCATION;
 		}
+		if (inSubdirectory(11))
+			return VSTOR_ERROR_LOCATION;
 		product = VSTOR_PID_DISK;
 	} else if (type == USBSTOR_TYPE_CDROM) {
 		s.blockSize = 2048;
-		for (prefix = 0; prefix < sizeof(isoPrefix); prefix++) {
-			if ((uint8_t)s.path[prefix] != (uint8_t)~isoPrefix[prefix])
+		for (unsigned i = 0; i < sizeof(isoPrefix); i++) {
+			if (s.path[i] != ~isoPrefix[i])
 				return VSTOR_ERROR_LOCATION;
 		}
+		if (inSubdirectory(sizeof(isoPrefix)))
+			return VSTOR_ERROR_LOCATION;
 		product = VSTOR_PID_CDROM;
 	} else {
 		return VSTOR_ERROR_TYPE;
-	}
-	for (unsigned i = prefix; i < 256 && s.path[i]; i++) {
-		if (s.path[i] == '/')
-			return VSTOR_ERROR_LOCATION;
 	}
 	s.type = type;
 	result = sceUdcdStart("USBDeviceControllerDriver", 0, NULL);

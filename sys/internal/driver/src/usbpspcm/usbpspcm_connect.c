@@ -68,12 +68,12 @@ int __attribute__((noinline)) connectionThread(SceSize size, void *args)
 			dispatchNotification(event);
 		}
 		for (i = 0; (int)i < s.ports; i++) {
-			if ((departures & (1u << (i & 255))) && oldPort != (int)i) {
+			if ((departures & (1 << i)) && oldPort != (int)i) {
 				event[0] = i;
 				event[1] = 2;
 				dispatchNotification(event);
 			}
-			if ((active & (1u << (i & 255))) && port != (int)i) {
+			if ((active & (1 << i)) && port != (int)i) {
 				event[0] = i;
 				event[1] = 1;
 				dispatchNotification(event);
@@ -155,7 +155,7 @@ void __attribute__((noinline)) notifyPorts(const SceUdcdEP0DeviceRequest *reques
 {
 	unsigned changed = request->wValue ^ s.connected, i;
 	for (i = 0; i < (unsigned)s.ports && s.ports > 0; i++) {
-		unsigned bit = 1u << (i & 255);
+		unsigned bit = 1u << i;
 		if (bit & changed) {
 			if (!(bit & s_notify.changes) && (bit & s.connected))
 				s_notify.departures |= bit;
@@ -367,9 +367,9 @@ static inline __attribute__((always_inline)) int resetError(struct Channel *chan
 	return PCM_ERROR_RESET_RECEIVED;
 }
 
-static inline __attribute__((always_inline)) int copyRead(struct Channel *channel, void *target, const void *data, unsigned size)
+static inline __attribute__((always_inline)) int copyRead(unsigned user, void *target, const void *data, unsigned size)
 {
-	if (channel->user)
+	if (user)
 		return sceKernelCopyToUser(target, data, size);
 	memcpy(target, data, size);
 	return 0;
@@ -380,7 +380,8 @@ int __attribute__((noinline)) readChannel(unsigned unit, uint8_t *data, unsigned
 {
 	struct Channel *channel;
 	struct Buffer *buffer = NULL;
-	unsigned state, copied = 0, length, bits, total, actual;
+	const PcmHeader *header;
+	unsigned state, copied = 0, length, bits, total, actual, remaining;
 	int ret;
 	if (unit >= s.count || unit > 7 || !data)
 		return PCM_ERROR_ARGUMENT;
@@ -411,7 +412,7 @@ int __attribute__((noinline)) readChannel(unsigned unit, uint8_t *data, unsigned
 	if (buffer) {
 		length = buffer->size - channel->offset;
 		if (length < size) {
-			ret = copyRead(channel, data, buffer->data + channel->offset, length);
+			ret = copyRead(channel->user, data, buffer->data + channel->offset, length);
 			if (ret < 0) {
 				unlock(state);
 				goto done;
@@ -428,7 +429,7 @@ int __attribute__((noinline)) readChannel(unsigned unit, uint8_t *data, unsigned
 			size -= length;
 			copied = length;
 		} else {
-			ret = copyRead(channel, data, buffer->data + channel->offset, size);
+			ret = copyRead(channel->user, data, buffer->data + channel->offset, size);
 			if (ret < 0) {
 				unlock(state);
 				goto done;
@@ -439,8 +440,12 @@ int __attribute__((noinline)) readChannel(unsigned unit, uint8_t *data, unsigned
 					actual = channel->partial->size;
 					releaseBuffer(channel->partial);
 					channel->partial = NULL;
-					if (actual == PCM_PACKET_MAX && peekBuffer(&channel->queue) && !peekBuffer(&channel->queue)->size)
-						releaseBuffer(takeBuffer(&channel->queue));
+					if (actual == PCM_PACKET_MAX) {
+						struct Buffer *next = peekBuffer(&channel->queue);
+
+						if (next && !next->size)
+							releaseBuffer(takeBuffer(&channel->queue));
+					}
 				} else if (channel->partial->size == PCM_PACKET_MAX || !size) {
 					releaseBuffer(channel->partial);
 					channel->partial = NULL;
@@ -462,7 +467,7 @@ int __attribute__((noinline)) readChannel(unsigned unit, uint8_t *data, unsigned
 			break;
 		unlock(state);
 		if (size <= buffer->size) {
-			ret = copyRead(channel, data, buffer->data, size);
+			ret = copyRead(user, data, buffer->data, size);
 			if (ret < 0)
 				goto done;
 			channel->partial = buffer;
@@ -474,10 +479,14 @@ int __attribute__((noinline)) readChannel(unsigned unit, uint8_t *data, unsigned
 					releaseBuffer(buffer);
 					unlock(state);
 					channel->partial = NULL;
-					if (size == PCM_PACKET_MAX && peekBuffer(&channel->queue) && !peekBuffer(&channel->queue)->size) {
-						state = lock();
-						releaseBuffer(takeBuffer(&channel->queue));
-						unlock(state);
+					if (size == PCM_PACKET_MAX) {
+						struct Buffer *next = peekBuffer(&channel->queue);
+
+						if (next && !next->size) {
+							state = lock();
+							releaseBuffer(takeBuffer(&channel->queue));
+							unlock(state);
+						}
 					}
 				} else if (!size || size == PCM_PACKET_MAX) {
 					state = lock();
@@ -489,7 +498,7 @@ int __attribute__((noinline)) readChannel(unsigned unit, uint8_t *data, unsigned
 			ret = total;
 			goto done;
 		}
-		ret = copyRead(channel, data, buffer->data, buffer->size);
+		ret = copyRead(user, data, buffer->data, buffer->size);
 		if (ret < 0)
 			goto done;
 		length = buffer->size;
@@ -512,18 +521,24 @@ int __attribute__((noinline)) readChannel(unsigned unit, uint8_t *data, unsigned
 					      PCM_EVENT_READ | PCM_EVENT_DISCONNECTED |
 					      PCM_EVENT_CLOSED | PCM_EVENT_RESET,
 					      SCE_KERNEL_EVF_WAITMODE_OR, &bits, NULL);
-		buffer = s.receive.unused;
 		if (ret < 0)
 			goto clearBusy;
 		if (bits & (PCM_EVENT_DISCONNECTED | PCM_EVENT_CLOSED | PCM_EVENT_RESET)) {
+			channel->read = NULL;
+			channel->readRemaining = 0;
+			state = lock();
+			channel->busy &= ~PCM_BUSY_READ;
+			unlock(state);
 			if (bits & PCM_EVENT_DISCONNECTED)
 				ret = PCM_ERROR_DISCONNECTED;
 			else if (bits & PCM_EVENT_CLOSED)
 				ret = PCM_ERROR_STATE;
 			else if (bits & PCM_EVENT_RESET)
 				ret = PCM_ERROR_RESET;
-			goto clearBusy;
+			goto done;
 		}
+		header = s.headerBuffer;
+		buffer = s.receive.unused;
 		if (s.receive.returnCode < 0) {
 			ret = PCM_ERROR_CANCELLED;
 			goto done;
@@ -532,20 +547,25 @@ int __attribute__((noinline)) readChannel(unsigned unit, uint8_t *data, unsigned
 			break;
 		length = buffer->size;
 		if (channel->readRemaining <= length) {
-			if (channel->user)
+			if (channel->user) {
 				sceKernelDcacheInvalidateRange(buffer->data, PCM_ROUND_CACHE(length));
-			copyRead(channel, channel->read, buffer->data, channel->readRemaining);
+				sceKernelCopyToUser(channel->read, buffer->data, channel->readRemaining);
+			} else {
+				memcpy(channel->read, buffer->data, channel->readRemaining);
+			}
+			remaining = channel->readRemaining;
 			channel->partial = buffer;
-			channel->offset = channel->readRemaining;
+			channel->offset = remaining;
 			if (channel->mode & PCM_MODE_MESSAGE) {
-				if (channel->offset == buffer->size) {
+				if (remaining == buffer->size) {
 					releaseBuffer(buffer);
 					channel->partial = NULL;
-				} else if ((s.headerBuffer->flags & PCM_HEADER_LAST) && buffer->size == PCM_PACKET_MAX) {
+				} else if ((header->flags & PCM_HEADER_LAST) && buffer->size == PCM_PACKET_MAX) {
 					appendBuffer(&channel->queue, &s.marker);
 				}
-			} else {
-				if ((s.headerBuffer->flags & PCM_HEADER_LAST) && buffer->size == PCM_PACKET_MAX)
+			} else if (!(header->flags & PCM_HEADER_LAST) || buffer->size == PCM_PACKET_MAX) {
+				/* a short last packet is kept as the partial buffer */
+				if (header->flags & PCM_HEADER_LAST)
 					appendBuffer(&channel->queue, &s.marker);
 				if (buffer->size == channel->readRemaining && channel->readRemaining == PCM_PACKET_MAX) {
 					releaseBuffer(buffer);
@@ -559,10 +579,10 @@ int __attribute__((noinline)) readChannel(unsigned unit, uint8_t *data, unsigned
 			break;
 		}
 		sceKernelDcacheInvalidateRange(buffer->data, PCM_ROUND_CACHE(length));
-		copyRead(channel, channel->read, buffer->data, length);
+		copyRead(channel->user, channel->read, buffer->data, buffer->size);
 		channel->read += buffer->size;
 		channel->readRemaining -= buffer->size;
-		if (s.headerBuffer->flags & PCM_HEADER_LAST) {
+		if (header->flags & PCM_HEADER_LAST) {
 			channel->read = NULL;
 			releaseBuffer(buffer);
 			sceKernelSetEventFlag(channel->event, PCM_EVENT_DATA);
@@ -587,6 +607,20 @@ done:
 	state = lock();
 	channel->busy &= ~PCM_BUSY_READ;
 	unlock(state);
+	return ret;
+}
+
+/* the error a write returns for the events that ended its wait */
+static inline __attribute__((always_inline)) int sendError(unsigned bits, int ret)
+{
+	if (bits & PCM_EVENT_DISCONNECTED)
+		return PCM_ERROR_DISCONNECTED;
+	if (bits & PCM_EVENT_CLOSED)
+		return PCM_ERROR_STATE;
+	if (bits & PCM_EVENT_RESET)
+		return PCM_ERROR_RESET;
+	if (bits & PCM_EVENT_SEND_FAILED)
+		return PCM_ERROR_STATE;
 	return ret;
 }
 
@@ -632,20 +666,20 @@ int __attribute__((noinline)) writeChannel(unsigned unit, const uint8_t *data, u
 	header->length = length;
 	channel->headerRequest.request.next = NULL;
 	if (length) {
-		if (!channel->user)
-			memcpy(channel->sendBuffer, data, length);
-		else {
+		if (channel->user) {
 			ret = sceKernelCopyFromUser(channel->sendBuffer, data, length);
 			if (ret < 0)
 				goto done;
+		} else {
+			memcpy(channel->sendBuffer, data, length);
 		}
 		channel->dataRequest.data = channel->sendBuffer;
-		channel->dataRequest.size = header->length;
+		channel->dataRequest.size = channel->headerRequest.header->length;
 	}
 	if (channel->dataRequest.data)
 		sceKernelDcacheCleanInvalidateRange(channel->sendBuffer, PCM_ROUND_CACHE(channel->dataRequest.size));
 	channel->dataRequest.returnCode = 1;
-	sceKernelDcacheCleanInvalidateRange(header, PCM_CACHE_LINE);
+	sceKernelDcacheCleanInvalidateRange(channel->headerRequest.header, PCM_CACHE_LINE);
 	channel->headerRequest.request.returnCode = 1;
 	sceUdcdReqSend(&channel->headerRequest.request);
 	for (;;) {
@@ -654,10 +688,13 @@ int __attribute__((noinline)) writeChannel(unsigned unit, const uint8_t *data, u
 					      PCM_EVENT_CLOSED | PCM_EVENT_RESET |
 					      PCM_EVENT_SEND_FAILED, SCE_KERNEL_EVF_WAITMODE_OR,
 					      &bits, NULL);
-		if (ret < 0)
-			goto clear;
+		if (ret < 0) {
+			channel->write = NULL;
+			channel->remaining = 0;
+			goto done;
+		}
 		if (bits & (PCM_EVENT_DISCONNECTED | PCM_EVENT_CLOSED | PCM_EVENT_RESET | PCM_EVENT_SEND_FAILED))
-			goto failedEvent;
+			break;
 		sceKernelClearEventFlag(channel->event, ~PCM_EVENT_SENT);
 		sceKernelClearEventFlag(channel->event, ~PCM_EVENT_SEND_FAILED);
 		sceUdcdReqSend(&channel->dataRequest);
@@ -666,18 +703,27 @@ int __attribute__((noinline)) writeChannel(unsigned unit, const uint8_t *data, u
 					      PCM_EVENT_CLOSED | PCM_EVENT_RESET |
 					      PCM_EVENT_SEND_FAILED, SCE_KERNEL_EVF_WAITMODE_OR,
 					      &bits, NULL);
-		if (ret < 0)
-			goto clear;
-		if (bits & (PCM_EVENT_DISCONNECTED | PCM_EVENT_CLOSED | PCM_EVENT_RESET | PCM_EVENT_SEND_FAILED))
-			goto failedEvent;
+		if (ret < 0) {
+			channel->write = NULL;
+			channel->remaining = 0;
+			goto done;
+		}
+		if (bits & (PCM_EVENT_DISCONNECTED | PCM_EVENT_CLOSED | PCM_EVENT_RESET | PCM_EVENT_SEND_FAILED)) {
+			channel->write = NULL;
+			channel->remaining = 0;
+			ret = sendError(bits, ret);
+			goto done;
+		}
 		if (channel->write) {
 			channel->write += channel->dataRequest.transmitted;
 			channel->remaining -= channel->dataRequest.transmitted;
 		}
 		length = channel->remaining;
 		if (!length) {
+			channel->write = NULL;
 			ret = size;
-			goto clear;
+			channel->remaining = 0;
+			goto done;
 		}
 		header = channel->headerRequest.header;
 		header->flags = PCM_HEADER_DATA;
@@ -689,33 +735,24 @@ int __attribute__((noinline)) writeChannel(unsigned unit, const uint8_t *data, u
 		}
 		header->length = length;
 		sceKernelDcacheCleanInvalidateRange(header, PCM_CACHE_LINE);
-		if (!channel->user)
-			memcpy(channel->sendBuffer, channel->write, length);
-		else {
-			ret = sceKernelCopyFromUser(channel->sendBuffer, channel->write, length);
+		if (channel->user) {
+			ret = sceKernelCopyFromUser(channel->sendBuffer, channel->write, channel->headerRequest.header->length);
 			if (ret < 0)
 				goto done;
+		} else {
+			memcpy(channel->sendBuffer, channel->write, channel->headerRequest.header->length);
 		}
 		channel->dataRequest.data = channel->sendBuffer;
-		channel->dataRequest.size = header->length;
+		channel->dataRequest.size = channel->headerRequest.header->length;
 		sceKernelDcacheCleanInvalidateRange(channel->sendBuffer, PCM_ROUND_CACHE(channel->dataRequest.size));
 		sceKernelClearEventFlag(channel->event, ~PCM_EVENT_SENT);
 		channel->dataRequest.returnCode = 1;
 		channel->headerRequest.request.returnCode = 1;
 		sceUdcdReqSend(&channel->headerRequest.request);
 	}
-failedEvent:
-	if (bits & PCM_EVENT_DISCONNECTED)
-		ret = PCM_ERROR_DISCONNECTED;
-	else if (bits & PCM_EVENT_CLOSED)
-		ret = PCM_ERROR_STATE;
-	else if (bits & PCM_EVENT_RESET)
-		ret = PCM_ERROR_RESET;
-	else if (bits & PCM_EVENT_SEND_FAILED)
-		ret = PCM_ERROR_STATE;
-clear:
 	channel->write = NULL;
 	channel->remaining = 0;
+	ret = sendError(bits, ret);
 done:
 	state = lock();
 	channel->busy &= ~PCM_BUSY_WRITE;
@@ -998,7 +1035,7 @@ static inline __attribute__((always_inline)) unsigned devctlInputSize(unsigned c
 /* 0x81003838 */
 int sceUsbPspcmDevctl(unsigned command, const void *input, void *output, unsigned outputSize)
 {
-	unsigned syscall = sceSyscallEnter(), timeout = 0, result;
+	unsigned syscall = sceSyscallEnter(), timeout, result;
 	unsigned local[3], duplicate[3];
 	int ret = SCE_ERROR_ERRNO_ENOSYS;
 	if (!allowed())
@@ -1006,14 +1043,30 @@ int sceUsbPspcmDevctl(unsigned command, const void *input, void *output, unsigne
 	ret = checkReady();
 	if (ret < 0)
 		goto done;
-	if (devctlInputSize(command)) {
-		ret = PCM_ERROR_ARGUMENT;
-		if (!input)
+	timeout = 0;
+	switch (command) {
+	case 0x3415001:
+	case 0x3415002:
+	case 0x3415006:
+	case 0x3416102:
+	case 0x3415104:
+	case 0x3435005:
+		if (!input) {
+			ret = PCM_ERROR_ARGUMENT;
 			goto done;
-		ret = sceKernelCopyFromUser(local, input, devctlInputSize(command));
-		if (ret < 0)
-			goto done;
-		if (command == 0x3435005) {
+		}
+		if (command == 0x3415006) {
+			ret = sceKernelCopyFromUser(local, input, 4);
+			if (ret < 0)
+				goto done;
+		} else if (command != 0x3435005) {
+			ret = sceKernelCopyFromUser(local, input, devctlInputSize(command));
+			if (ret < 0)
+				goto done;
+		} else {
+			ret = sceKernelCopyFromUser(local, input, 12);
+			if (ret < 0)
+				goto done;
 			ret = sceKernelCopyFromUser(duplicate, input, 12);
 			if (ret < 0)
 				goto done;
@@ -1026,12 +1079,22 @@ int sceUsbPspcmDevctl(unsigned command, const void *input, void *output, unsigne
 				local[2] = 0;
 			}
 		}
+		break;
 	}
-	ret = PCM_ERROR_ARGUMENT;
-	if (outputSize && (!output || outputSize > 4))
-		goto done;
+	if (outputSize) {
+		if (!output) {
+			ret = PCM_ERROR_ARGUMENT;
+			goto done;
+		}
+		if (outputSize > 4) {
+			ret = PCM_ERROR_ARGUMENT;
+			goto done;
+		}
+	}
 	ret = devctl(command, local, devctlInputSize(command), &result, outputSize);
-	if (ret >= 0 && outputSize)
+	if (ret < 0)
+		goto done;
+	if (outputSize)
 		ret = sceKernelCopyToUser(output, &result, outputSize);
 done:
 	sceSyscallLeave(syscall);

@@ -73,11 +73,11 @@ typedef struct UsbMassCbw {
 	SceUInt32 signature;			/* UMASS_CBW_SIGNATURE */
 	SceUInt32 tag;
 	SceUInt32 dataTransferLength;
-	SceUInt8 flags;				/* UMASS_CBW_DATA_* */
+	char flags;				/* UMASS_CBW_DATA_*; Sony tests the sign */
 	SceUInt8 lun;
 	SceUInt8 cbLength;
 	ScsiCdb cb;
-} UsbMassCbw;
+} __attribute__((packed)) UsbMassCbw;
 
 /* Command Status Wrapper */
 typedef struct UsbMassCsw {
@@ -112,7 +112,7 @@ typedef struct ScsiModeHeader {
 	SceUInt8 modeDataLength;
 	SceUInt8 mediumType;
 	SceUInt8 deviceSpecific;		/* SCSI_MODE_WRITE_PROTECT */
-	SceUInt8 blockDescriptorLength;
+	char blockDescriptorLength;
 } ScsiModeHeader;
 
 /* name unknown: the device; the USB transfer areas each take a cache line */
@@ -186,11 +186,15 @@ static inline __attribute__((always_inline)) int waitTransfer(UsbMassDevice *dev
 	unsigned int bits;
 	int ret = sceKernelWaitEventFlag(dev->eventFlag, 3, mode, &bits, NULL);
 
-	if (ret == (int)SCE_KERNEL_ERROR_WAIT_DELETE || ret == (int)SCE_KERNEL_ERROR_WAIT_CANCEL)
+	switch (ret) {
+	case (int)SCE_KERNEL_ERROR_WAIT_DELETE:
+	case (int)SCE_KERNEL_ERROR_WAIT_CANCEL:
 		return UMASS_ERROR(1);
-	if (!ret)
+	case 0:
 		return bits & 2 ? UMASS_ERROR(1) : dev->result;
-	return ret;
+	default:
+		return ret;
+	}
 }
 
 static int _sceUsbMassDetach(int deviceId)
@@ -244,52 +248,103 @@ static int _sceUsbMassProbe(int deviceId)
 	return 0;
 }
 
-/* name unknown */
-static inline __attribute__((always_inline)) int clearHalt(UsbMassDevice *dev, SceUsbdEndpointDescriptor *endpoint, int inspect)
+/* name unknown: sends Clear Feature (ENDPOINT_HALT) */
+static inline __attribute__((always_inline)) int clearFeatureHalt(UsbMassDevice *dev, SceUsbdEndpointDescriptor *endpoint)
 {
-	SceUsbdDeviceRequest req = {
-		.bmRequestType = SCE_USBD_REQTYPE_RECIP_ENDPOINT,
-		.bRequest = SCE_USBD_REQUEST_CLEAR_FEATURE,
-		.wValue = 0, .wIndex = endpoint->bEndpointAddress, .wLength = 0,
-	};
-	unsigned int bits;
-	int ret = SceUsbdForDriver_2E05660F(dev->controlPipe, &req, NULL, transferDone, dev);
+	SceUsbdDeviceRequest req;
 
-	if (ret >= 0) {
-		if (inspect)
-			ret = waitTransfer(dev, 5);
-		else
-			sceKernelWaitEventFlag(dev->eventFlag, 3,
-						SCE_KERNEL_EVF_WAITMODE_OR |
-						SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT, &bits, NULL);
-	}
-	return ret;
+	req.bmRequestType = SCE_USBD_REQTYPE_RECIP_ENDPOINT;
+	req.bRequest = SCE_USBD_REQUEST_CLEAR_FEATURE;
+	req.wValue = 0;
+	req.wIndex = endpoint->bEndpointAddress;
+	req.wLength = 0;
+	return SceUsbdForDriver_2E05660F(dev->controlPipe, &req, NULL, transferDone, dev);
 }
 
 /* name unknown */
+static inline __attribute__((always_inline)) int clearHalt(UsbMassDevice *dev, SceUsbdEndpointDescriptor *endpoint)
+{
+	int ret = clearFeatureHalt(dev, endpoint);
+
+	if (ret >= 0)
+		ret = waitTransfer(dev, 5);
+	return ret;
+}
+
+/* name unknown: clears a stalled endpoint; the outcome is not looked at */
+static inline __attribute__((always_inline)) void clearStall(UsbMassDevice *dev, SceUsbdEndpointDescriptor *endpoint)
+{
+	unsigned int bits;
+
+	if (clearFeatureHalt(dev, endpoint) >= 0)
+		sceKernelWaitEventFlag(dev->eventFlag, 3,
+				       SCE_KERNEL_EVF_WAITMODE_OR | SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT,
+				       &bits, NULL);
+}
+
+/* name unknown: waits for a data transfer and clears the endpoint if it stalled */
+static inline __attribute__((always_inline)) int waitData(UsbMassDevice *dev, int input)
+{
+	unsigned int bits;
+	int ret = sceKernelWaitEventFlag(dev->eventFlag, 3, 3, &bits, NULL);
+
+	switch (ret) {
+	case (int)SCE_KERNEL_ERROR_WAIT_DELETE:
+	case (int)SCE_KERNEL_ERROR_WAIT_CANCEL:
+		return UMASS_ERROR(1);
+	case 0:
+		if (bits & 2)
+			return UMASS_ERROR(1);
+		ret = dev->result;
+		if (ret == SCE_USBD_ERROR_80240007 || ret == SCE_USBD_ERROR_8024000A)
+			clearStall(dev, input ? dev->inEndpoint : dev->outEndpoint);
+		return ret;
+	default:
+		return ret;
+	}
+}
+
+/* name unknown: Bulk-Only Mass Storage Reset */
+static inline __attribute__((always_inline)) int massStorageReset(UsbMassDevice *dev)
+{
+	SceUsbdDeviceRequest req;
+
+	req.bmRequestType = SCE_USBD_REQTYPE_TYPE_CLASS | SCE_USBD_REQTYPE_RECIP_INTERFACE;
+	req.bRequest = UMASS_REQUEST_RESET;
+	req.wValue = 0;
+	req.wIndex = dev->interface->bInterfaceNumber;
+	req.wLength = 0;
+	SceUsbdForDriver_2E05660F(dev->controlPipe, &req, NULL, transferDone, dev);
+	return waitTransfer(dev, 5);
+}
+
+/* name unknown: reset recovery */
 static int resetDevice(UsbMassDevice *dev)
 {
-	SceUsbdDeviceRequest req = {
-		.bmRequestType = SCE_USBD_REQTYPE_TYPE_CLASS | SCE_USBD_REQTYPE_RECIP_INTERFACE,
-		.bRequest = UMASS_REQUEST_RESET, .wValue = 0,
-		.wIndex = dev->interface->bInterfaceNumber, .wLength = 0,
-	};
 	int ret, inRet;
 
-	SceUsbdForDriver_2E05660F(dev->controlPipe, &req, NULL, transferDone, dev);
-	ret = waitTransfer(dev, 5);
+	ret = massStorageReset(dev);
 	if (ret == UMASS_ERROR(1))
 		return ret;
-	inRet = clearHalt(dev, dev->inEndpoint, 1);
-	ret = clearHalt(dev, dev->outEndpoint, 1);
+	inRet = clearHalt(dev, dev->inEndpoint);
+	ret = clearHalt(dev, dev->outEndpoint);
 	return inRet > 0 ? inRet : ret;
+}
+
+/* name unknown: the last byte is read back before the data is handed to the controller */
+static inline __attribute__((always_inline)) void syncBuffer(const SceUInt8 *buffer, unsigned int size)
+{
+	dmb();
+	(void)*(const volatile SceUInt8 *)(buffer + size - 1);
+	dsb();
 }
 
 static int _sceUsbMassDoCBW(UsbMassDevice *dev, UsbMassCbw *cbw, SceUInt8 *buffer, unsigned int length)
 {
 	int ret, tries = 2;
+	SceUInt64 remaining;		/* Sony counts the data phase in 64 bits */
 	unsigned int chunk;
-	int input = cbw->flags & UMASS_CBW_DATA_IN;
+	int input = (cbw->flags & UMASS_CBW_DATA_IN) != 0;
 
 	for (;;) {
 		ret = SceUsbdForDriver_235C094A(dev->outPipe, (unsigned char *)cbw,
@@ -304,8 +359,11 @@ static int _sceUsbMassDoCBW(UsbMassDevice *dev, UsbMassCbw *cbw, SceUInt8 *buffe
 				ret = UMASS_ERROR(10);
 				break;
 			}
-		} else if (!tries || ret != UMASS_ERROR(10)) {
-			break;
+		} else {
+			if (!tries)
+				break;
+			if (ret != UMASS_ERROR(10))
+				break;
 		}
 		tries--;
 	}
@@ -314,21 +372,22 @@ static int _sceUsbMassDoCBW(UsbMassDevice *dev, UsbMassCbw *cbw, SceUInt8 *buffe
 		return ret;
 	}
 	dev->transferred = 0;
-	while (length) {
-		chunk = length > UMASS_TRANSFER_MAX ? UMASS_TRANSFER_MAX : length;
+	for (remaining = length; remaining; remaining -= chunk) {
+		if (remaining > UMASS_TRANSFER_MAX)
+			chunk = UMASS_TRANSFER_MAX;
+		else
+			chunk = (unsigned int)remaining;
 		if (input) {
 			ret = SceUsbdForDriver_235C094A(dev->inPipe, dev->buffer, chunk, dataDone, dev);
+			if (ret >= 0)
+				ret = waitData(dev, 1);
 		} else {
 			if (dev->buffer != buffer)
 				memcpy(dev->buffer, buffer, chunk);
-			dmb();
-			dsb();
+			syncBuffer(dev->buffer, chunk);
 			ret = SceUsbdForDriver_235C094A(dev->outPipe, dev->buffer, chunk, dataDone, dev);
-		}
-		if (ret >= 0) {
-			ret = waitTransfer(dev, 3);
-			if (ret == SCE_USBD_ERROR_80240007 || ret == SCE_USBD_ERROR_8024000A)
-				clearHalt(dev, input ? dev->inEndpoint : dev->outEndpoint, 0);
+			if (ret >= 0)
+				ret = waitData(dev, 0);
 		}
 		if (ret == UMASS_ERROR(1))
 			return ret;
@@ -339,33 +398,22 @@ static int _sceUsbMassDoCBW(UsbMassDevice *dev, UsbMassCbw *cbw, SceUInt8 *buffe
 		if (input && dev->buffer != buffer)
 			memcpy(buffer, dev->buffer, chunk);
 		buffer += chunk;
-		length -= chunk;
 	}
 	return ret;
 }
 
 static int __attribute__((noinline, noclone)) _sceUsbMassDoCSW(UsbMassDevice *dev, UsbMassCbw *cbw, UsbMassCsw *csw, int requestSense);
 
-/* a little-endian USB field, stored a byte at a time */
-static inline void putLe32(void *field, SceUInt32 value)
-{
-	SceUInt8 *p = field;
-
-	p[0] = value;
-	p[1] = value >> 8;
-	p[2] = value >> 16;
-	p[3] = value >> 24;
-}
-
 /* name unknown */
 static inline __attribute__((always_inline)) void newCommand(UsbMassDevice *dev, UsbMassCbw *cbw, unsigned int length,
 		       unsigned int direction, unsigned int cbLength, unsigned int opcode)
 {
 	memset(cbw, 0, UMASS_CBW_SIZE);
-	putLe32(&cbw->signature, UMASS_CBW_SIGNATURE);
+	cbw->signature = UMASS_CBW_SIGNATURE;
 	cbw->tag = ++dev->tag;
-	putLe32(&cbw->dataTransferLength, length);
-	cbw->flags = direction;
+	cbw->dataTransferLength = length;
+	if (direction)
+		cbw->flags = direction;
 	cbw->cbLength = cbLength;
 	cbw->cb.bytes[0] = opcode;
 }
@@ -374,7 +422,6 @@ static void _sceUsbMassDoRequestSense(UsbMassDevice *dev)
 {
 	int result = dev->result, count = dev->count;
 	int ret;
-	unsigned int senseKey;
 
 	memset(&dev->sense, 0, sizeof(dev->sense));
 	newCommand(dev, &dev->senseCbw, sizeof(dev->sense), UMASS_CBW_DATA_IN, 12, SCSI_REQUEST_SENSE);
@@ -384,12 +431,17 @@ static void _sceUsbMassDoRequestSense(UsbMassDevice *dev)
 		if (ret < 0)
 			logError("_sceUsbMassDoRequestSense", "RequestSense CBW/Data failed %#x\n", ret);
 		ret = _sceUsbMassDoCSW(dev, &dev->senseCbw, &dev->senseCsw, 0);
-		senseKey = dev->sense.senseKey & 15;
-		if (!ret && (senseKey == SCSI_KEY_NOT_READY || senseKey == SCSI_KEY_UNIT_ATTENTION)) {
-			if ((dev->sense.asc & ~2) != SCSI_ASC_MEDIUM_CHANGED || dev->sense.ascq)
-				logError("_sceUsbMassDoRequestSense", "Unit Attention. Drive may not work %#x key=%#x asc=%#x ascq=%#x\n",
-					 0, dev->sense.senseKey, dev->sense.asc, dev->sense.ascq);
-			dev->mediaChanged = 1;
+		if (!ret) {
+			switch (dev->sense.senseKey & 15) {
+			case SCSI_KEY_NOT_READY:
+			case SCSI_KEY_UNIT_ATTENTION:
+				if ((dev->sense.asc != SCSI_ASC_MEDIUM_CHANGED &&
+				     dev->sense.asc != SCSI_ASC_PARAMETERS_CHANGED) || dev->sense.ascq)
+					logError("_sceUsbMassDoRequestSense", "Unit Attention. Drive may not work %#x key=%#x asc=%#x ascq=%#x\n",
+						 0, dev->sense.senseKey, dev->sense.asc, dev->sense.ascq);
+				dev->mediaChanged = 1;
+				break;
+			}
 		}
 	}
 	dev->result = result;
@@ -412,28 +464,25 @@ static int __attribute__((noinline, noclone)) _sceUsbMassDoCSW(UsbMassDevice *de
 			return ret;
 		if (ret == SCE_USBD_ERROR_80240007 || ret == SCE_USBD_ERROR_8024000A) {
 			if (tries == 1) {
-				clearHalt(dev, dev->inEndpoint, 0);
+				clearStall(dev, dev->inEndpoint);
 				tries = 0;
 				continue;
 			}
-			resetDevice(dev);
 		} else if (ret < 0) {
 			return ret;
 		} else if (dev->count != UMASS_CSW_SIZE) {
 			logError("_sceUsbMassDoCSW", "CSW length wrong %d\n", dev->count);
-			resetDevice(dev);
 			ret = UMASS_ERROR(2);
 		} else if (cbw->tag != csw->tag) {
 			logError("_sceUsbMassDoCSW", "CSW tag doesnot match %#x %#x\n", cbw->tag, csw->tag);
-			resetDevice(dev);
 			ret = UMASS_ERROR(3);
 		} else if (csw->signature != UMASS_CSW_SIGNATURE) {
 			logError("_sceUsbMassDoCSW", "CSW signature wrong %#x\n", csw->signature);
-			resetDevice(dev);
 			ret = UMASS_ERROR(4);
 		} else {
 			break;
 		}
+		resetDevice(dev);
 		if (tries) {
 			tries--;
 			continue;
@@ -453,19 +502,23 @@ static int __attribute__((noinline, noclone)) _sceUsbMassDoCSW(UsbMassDevice *de
 	}
 	if (csw->status == UMASS_CSW_PHASE_ERROR)
 		resetDevice(dev);
-	if (csw->status == UMASS_CSW_FAILED) {
-		if (requestSense)
-			_sceUsbMassDoRequestSense(dev);
-		return UMASS_ERROR(6);
-	}
-	if (csw->status == UMASS_CSW_PASSED) {
+	/* the status is read again afterwards: the sense request may have changed it */
+	if (requestSense && csw->status == UMASS_CSW_FAILED)
+		_sceUsbMassDoRequestSense(dev);
+	switch (csw->status) {
+	case UMASS_CSW_PASSED:
 		if (!csw->dataResidue || csw->dataResidue == cbw->dataTransferLength - dev->transferred)
 			return 0;
 		logError("_sceUsbMassDoCSW", "residue mismatch %#x %#x %#x\n",
 			 csw->dataResidue, cbw->dataTransferLength, dev->transferred);
 		return UMASS_ERROR(9);
+	case UMASS_CSW_FAILED:
+		return UMASS_ERROR(6);
+	case UMASS_CSW_PHASE_ERROR:
+		return UMASS_ERROR(7);
+	default:
+		return UMASS_ERROR(8);
 	}
-	return csw->status == UMASS_CSW_PHASE_ERROR ? UMASS_ERROR(7) : UMASS_ERROR(8);
 }
 
 static int _sceUsbMassDoReadCapacity(UsbMassDevice *dev)
@@ -499,35 +552,45 @@ static int _sceUsbMassDoReadCapacity(UsbMassDevice *dev)
 	return ret;
 }
 
-/* name unknown: the attach-time commands build the CBW without clearing it first */
-static void testUnitReadyCommand(UsbMassDevice *dev)
+/* name unknown: the attach-time commands clear the wrapper by assignment, not with memset */
+static inline __attribute__((always_inline)) void attachCommand(UsbMassDevice *dev, unsigned int length,
+								unsigned int cbLength, unsigned int opcode)
 {
-	UsbMassCbw *cbw = &dev->cbw;
-
-	putLe32(&cbw->signature, UMASS_CBW_SIGNATURE);
-	cbw->tag = ++dev->tag;
-	putLe32(&cbw->dataTransferLength, 0);
-	cbw->flags = UMASS_CBW_DATA_IN;
-	cbw->lun = 0;
-	cbw->cbLength = 6;
-	memset(&cbw->cb, 0, sizeof(cbw->cb));
-	cbw->cb.bytes[0] = SCSI_TEST_UNIT_READY;
+	dev->cbw = (UsbMassCbw){ 0 };
+	dev->cbw.signature = UMASS_CBW_SIGNATURE;
+	dev->cbw.tag = ++dev->tag;
+	dev->cbw.dataTransferLength = length;
+	dev->cbw.flags = UMASS_CBW_DATA_IN;
+	dev->cbw.cbLength = cbLength;
+	dev->cbw.cb.bytes[0] = opcode;
 }
 
-/* name unknown: READ(10) of sector 0 */
-static void firstReadCommand(UsbMassDevice *dev)
+/* name unknown: Set Configuration; the caller waits */
+static inline __attribute__((always_inline)) int setConfiguration(UsbMassDevice *dev, unsigned int value)
 {
-	UsbMassCbw *cbw = &dev->cbw;
+	SceUsbdDeviceRequest req;
 
-	putLe32(&cbw->signature, UMASS_CBW_SIGNATURE);
-	cbw->tag = ++dev->tag;
-	putLe32(&cbw->dataTransferLength, UMASS_SECTOR_SIZE);
-	cbw->flags = UMASS_CBW_DATA_IN;
-	cbw->lun = 0;
-	cbw->cbLength = 10;
-	memset(&cbw->cb, 0, sizeof(cbw->cb));
-	cbw->cb.rw10.opcode = SCSI_READ_10;
-	cbw->cb.rw10.length = __builtin_bswap16(1);
+	req.bmRequestType = 0;
+	req.bRequest = SCE_USBD_REQUEST_SET_CONFIGURATION;
+	req.wValue = value;
+	req.wIndex = 0;
+	req.wLength = 0;
+	return SceUsbdForDriver_2E05660F(dev->controlPipe, &req, NULL, transferDone, dev);
+}
+
+/* name unknown: Get Max LUN into dev->maxLun */
+static inline __attribute__((always_inline)) int getMaxLun(UsbMassDevice *dev)
+{
+	SceUsbdDeviceRequest req;
+
+	req.bmRequestType = SCE_USBD_REQTYPE_DIR_TO_HOST | SCE_USBD_REQTYPE_TYPE_CLASS |
+			    SCE_USBD_REQTYPE_RECIP_INTERFACE;
+	req.bRequest = UMASS_REQUEST_GET_MAX_LUN;
+	req.wValue = 0;
+	req.wIndex = dev->interface->bInterfaceNumber;
+	req.wLength = 1;
+	SceUsbdForDriver_2E05660F(dev->controlPipe, &req, &dev->maxLun, transferDone, dev);
+	return waitTransfer(dev, 5);
 }
 
 static int _sceUsbMassAttach(int deviceId)
@@ -535,9 +598,10 @@ static int _sceUsbMassAttach(int deviceId)
 	SceUsbdEndpointDescriptor *endpoint;
 	SceUsbdConfigurationDescriptor *config;
 	SceUsbdDeviceDescriptor *desc;
-	SceUsbdDeviceRequest req;
 	UsbMassDevice *dev = &device;
 	int inPipe = -1, outPipe = -1, ret;
+	unsigned int lun;
+	SceUInt8 *buffer;
 
 	if (attached) {
 		logError("_sceUsbMassAttach", "already attached \n");
@@ -549,18 +613,21 @@ static int _sceUsbMassAttach(int deviceId)
 	while (endpoint) {
 		if (inPipe > 0 && outPipe > 0)
 			break;
-		if (endpoint->bEndpointAddress & 0x80) {
+		switch ((SceUInt8)(endpoint->bEndpointAddress & ~0x7f)) {
+		case 0x80:
 			dev->inEndpoint = endpoint;
 			inPipe = SceUsbdForDriver_1CDBFF9F(deviceId, endpoint);
 			if (inPipe < 0)
 				goto fail;
 			dev->inPipe = inPipe;
-		} else {
+			break;
+		case 0x00:
 			dev->outEndpoint = endpoint;
 			outPipe = SceUsbdForDriver_1CDBFF9F(deviceId, endpoint);
 			if (outPipe < 0)
 				goto fail;
 			dev->outPipe = outPipe;
+			break;
 		}
 		endpoint = SceUsbdForDriver_BC3EF82B(deviceId, endpoint, SCE_USBD_DESCRIPTOR_ENDPOINT);
 	}
@@ -572,35 +639,24 @@ static int _sceUsbMassAttach(int deviceId)
 	sceKernelClearEventFlag(eventFlag, 0);
 	dev->mutex = mutex;
 	config = SceUsbdForDriver_BC3EF82B(deviceId, NULL, SCE_USBD_DESCRIPTOR_CONFIGURATION);
-	req.bmRequestType = 0;
-	req.bRequest = SCE_USBD_REQUEST_SET_CONFIGURATION;
-	req.wValue = config->bConfigurationValue;
-	req.wIndex = 0;
-	req.wLength = 0;
-	ret = SceUsbdForDriver_2E05660F(dev->controlPipe, &req, NULL, transferDone, dev);
+	ret = setConfiguration(dev, config->bConfigurationValue);
 	if (ret >= 0)
 		ret = waitTransfer(dev, 5);
 	if (ret < 0)
 		goto fail;
-	req.bmRequestType = SCE_USBD_REQTYPE_DIR_TO_HOST | SCE_USBD_REQTYPE_TYPE_CLASS |
-			    SCE_USBD_REQTYPE_RECIP_INTERFACE;
-	req.bRequest = UMASS_REQUEST_GET_MAX_LUN;
-	req.wValue = 0;
-	req.wIndex = dev->interface->bInterfaceNumber;
-	req.wLength = 1;
-	SceUsbdForDriver_2E05660F(dev->controlPipe, &req, &dev->maxLun, transferDone, dev);
-	ret = waitTransfer(dev, 5);
+	ret = getMaxLun(dev);
 	if (ret >= 0) {
-		dev->lun = dev->maxLun;
-		if (dev->lun) {
-			logError("_sceUsbMassAttach", "Multiple LUN %d\n", dev->lun);
+		lun = dev->maxLun;
+		if (lun)
+			logError("_sceUsbMassAttach", "Multiple LUN %d\n", lun);
+		dev->lun = lun;
+		if (lun)
 			goto fail;
-		}
 	} else {
 		dev->lun = 0;
 	}
 	for (int tries = 50; tries; tries--) {
-		testUnitReadyCommand(dev);
+		attachCommand(dev, 0, 6, SCSI_TEST_UNIT_READY);
 		ret = _sceUsbMassDoCBW(dev, &dev->cbw, NULL, 0);
 		if (ret == UMASS_ERROR(1))
 			break;
@@ -609,9 +665,11 @@ static int _sceUsbMassAttach(int deviceId)
 			dev->mediaChanged = 0;
 			_sceUsbMassDoReadCapacity(dev);
 			dev->mediaChanged = 0;
+			buffer = dev->buffer;
 			if (dev->capacityValid || (!_sceUsbMassDoReadCapacity(dev) && !dev->mediaChanged)) {
-				firstReadCommand(dev);
-				ret = _sceUsbMassDoCBW(dev, &dev->cbw, dev->buffer, UMASS_SECTOR_SIZE);
+				attachCommand(dev, UMASS_SECTOR_SIZE, 10, SCSI_READ_10);
+				dev->cbw.cb.rw10.length = __builtin_bswap16(1);
+				ret = _sceUsbMassDoCBW(dev, &dev->cbw, buffer, UMASS_SECTOR_SIZE);
 				if (ret < 0) {
 					logError("_sceUsbMassReadSector", "Read10 CBW/Data failed %#x\n", ret);
 					if (ret == UMASS_ERROR(1))
@@ -675,7 +733,7 @@ int _sceUsbMassGetDevInfo(SceUsbMassDevInfo *info)
 		ret = _sceUsbMassDoCSW(dev, &dev->cbw, &dev->csw, 1);
 		if (ret >= 0) {
 			/* Sony tests bit 7 of the block descriptor length, not the WP bit */
-			dev->readOnly = ((ScsiModeHeader *)dev->buffer)->blockDescriptorLength >> 7;
+			dev->readOnly = (((ScsiModeHeader *)dev->buffer)->blockDescriptorLength & 0x80) != 0;
 			info->sectorCount = dev->sectors;
 			info->blockSize = dev->sectorSize;
 			info->writeProtected = dev->readOnly;
@@ -703,39 +761,37 @@ static inline __attribute__((always_inline)) int transferSectors(unsigned int se
 		return (int)SCE_ERROR_ERRNO_ENODEV;
 	while (count) {
 		chunk = count > UMASS_SECTORS_MAX ? UMASS_SECTORS_MAX : count;
-		if (!dev->capacityValid) {
-			ret = _sceUsbMassDoReadCapacity(dev);
-			if (ret != 0)
-				goto next;
-		}
-		if (dev->mediaChanged) {
-			ret = UMASS_ERROR(13);
-			break;
-		}
-		if (!input && dev->readOnly) {
-			ret = UMASS_ERROR(12);
-			break;
-		}
-		newCommand(dev, &dev->cbw, chunk * UMASS_SECTOR_SIZE,
-			   input ? UMASS_CBW_DATA_IN : UMASS_CBW_DATA_OUT, 10,
-			   input ? SCSI_READ_10 : SCSI_WRITE_10);
-		dev->cbw.cb.rw10.lba = __builtin_bswap32(sector);
-		dev->cbw.cb.rw10.length = (chunk << 8) | (chunk >> 8);
-		ret = _sceUsbMassDoCBW(dev, &dev->cbw, buffer, chunk * UMASS_SECTOR_SIZE);
-		if (ret < 0) {
-			if (input)
-				logError("_sceUsbMassReadSector", "Read10 CBW/Data failed %#x\n", ret);
-			else
-				logError("_sceUsbMassWriteSector", "Write10 CBW/Data failed %#x\n", ret);
-			if (ret == UMASS_ERROR(1))
+		if (dev->capacityValid || !(ret = _sceUsbMassDoReadCapacity(dev))) {
+			if (dev->mediaChanged) {
+				sceKernelUnlockMutex(dev->mutex, 1);
+				return UMASS_ERROR(13);
+			}
+			if (!input && dev->readOnly) {
+				ret = UMASS_ERROR(12);
 				break;
+			}
+			newCommand(dev, &dev->cbw, chunk * UMASS_SECTOR_SIZE,
+				   input ? UMASS_CBW_DATA_IN : UMASS_CBW_DATA_OUT, 10,
+				   input ? SCSI_READ_10 : SCSI_WRITE_10);
+			dev->cbw.cb.rw10.lba = __builtin_bswap32(sector);
+			dev->cbw.cb.rw10.length = (chunk << 8) | (chunk >> 8);
+			ret = _sceUsbMassDoCBW(dev, &dev->cbw, buffer, chunk * UMASS_SECTOR_SIZE);
+			if (ret < 0) {
+				if (input)
+					logError("_sceUsbMassReadSector", "Read10 CBW/Data failed %#x\n", ret);
+				else
+					logError("_sceUsbMassWriteSector", "Write10 CBW/Data failed %#x\n", ret);
+				if (ret == UMASS_ERROR(1)) {
+					sceKernelUnlockMutex(dev->mutex, 1);
+					return ret;
+				}
+			}
+			status = _sceUsbMassDoCSW(dev, &dev->cbw, &dev->csw, 1);
+			if (!status && dev->csw.dataResidue) {
+				sceKernelUnlockMutex(dev->mutex, 1);
+				return UMASS_ERROR(9);
+			}
 		}
-		status = _sceUsbMassDoCSW(dev, &dev->cbw, &dev->csw, 1);
-		if (!status && dev->csw.dataResidue) {
-			ret = UMASS_ERROR(9);
-			break;
-		}
-next:
 		if (ret < 0)
 			break;
 		sector += chunk;
