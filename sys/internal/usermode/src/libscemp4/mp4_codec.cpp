@@ -1318,9 +1318,7 @@ bool Mp4StreamFormat::selectStreamDescription(const Mp4StreamDescription *desc)
 
 	Mp4StreamDescription candidate;
 	sceClibMemset(&candidate, 0, sizeof(candidate));
-	for (uint32_t i = 0; ; i++) {
-		if (this->getStreamDescription(&candidate, i, 0) == 0)
-			return false;
+	for (uint32_t i = 0; this->getStreamDescription(&candidate, i, 0) != 0; i++) {
 		if (candidate.streamType != desc->streamType ||
 		    candidate.codecType != desc->codecType ||
 		    candidate.configSize != desc->configSize ||
@@ -1347,6 +1345,7 @@ bool Mp4StreamFormat::selectStreamDescription(const Mp4StreamDescription *desc)
 		}
 		return this->extractor != NULL;
 	}
+	return false;
 }
 
 bool Mp4StreamFormat::isVideo() const
