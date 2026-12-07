@@ -154,6 +154,49 @@ SwAkeObserverBase::~SwAkeObserverBase()
 {
 }
 
+/* the AKE session pointer the entry keeps at +0x1C */
+struct SwAkeSessionSlotView {
+	unsigned char gap1c[0x1C];
+	void *session;
+};
+
+extern "C" int swAkeSessionEntryDetachCopy(void *self)
+{
+	struct SwAkeSessionSlotView *view = (struct SwAkeSessionSlotView *)self;
+	void *session = view->session;
+
+	if (session == NULL)
+		return 100;
+	if (((int (*)(void *))(*(void ***)session)[4])(session) != 0) {
+		((void (*)(void *))(*(void ***)session)[6])(session);
+		if (view->session != NULL)
+			((void (*)(void *))(*(void ***)view->session)[1])(
+				view->session);
+		view->session = NULL;
+	}
+	return 0;
+}
+
+extern "C" int swAkeSessionEntryAttachCopy(void *self, void *session)
+{
+	struct SwAkeSessionSlotView *view = (struct SwAkeSessionSlotView *)self;
+
+	swAkeSessionEntryDetachCopy(self);
+	if (view->session != NULL)
+		return 101;
+	view->session = session;
+	return 0;
+}
+
+extern "C" int swAkeSessionEntryStateCopy(void *self)
+{
+	struct SwAkeSessionSlotView *view = (struct SwAkeSessionSlotView *)self;
+
+	if (view->session == NULL)
+		return 0;
+	return ((int (*)(void *))(*(void ***)view->session)[11])(view->session);
+}
+
 int SwAkeSessionEntry::setPeerAddr(const SwNetAddress &addr)
 {
 	if (SwMwUriIsSet(&addr) == 0)
