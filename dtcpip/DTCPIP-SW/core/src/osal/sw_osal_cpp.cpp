@@ -450,6 +450,11 @@ SwTripleHolder::~SwTripleHolder()
 {
 }
 
+SwListNode *SwListIterator::nodeCopy() const
+{
+	return m_node;
+}
+
 SwListIterator::SwListIterator(const SwListIterator &other) : m_node(other.m_node)
 {
 }
@@ -1921,6 +1926,32 @@ extern "C" int swSleepMsCopy(int ms)
 }
 
 extern "C" int g_swTimeoutPollMs = 50;
+
+extern "C" void _ZN8SwStringC1EPKc(void *self, const char *text);
+extern "C" void _ZN8SwStringD1Ev(void *self);
+extern "C" int __aeabi_atexit(void *object, void (*destructor)(void *),
+			     void *dso_handle);
+extern "C" void *__dso_handle;
+extern "C" int *swReturnZeroFlagCopy(int *out);
+extern "C" void *swConditionalNoopCopy(void *self);
+
+static unsigned char g_swStaticString[sizeof(SwString)] __attribute__((aligned(4)));
+static int g_swStaticFlag;
+
+extern "C" int swStringStaticInitCopy(void)
+{
+	_ZN8SwStringC1EPKc(g_swStaticString, NULL);
+	return __aeabi_atexit(g_swStaticString, _ZN8SwStringD1Ev,
+			      &__dso_handle);
+}
+
+extern "C" int swFlagStaticInitCopy(void)
+{
+	swReturnZeroFlagCopy(&g_swStaticFlag);
+	return __aeabi_atexit(&g_swStaticFlag,
+			      (void (*)(void *))swConditionalNoopCopy,
+			      &__dso_handle);
+}
 
 int swSleepMs(int ms)
 {

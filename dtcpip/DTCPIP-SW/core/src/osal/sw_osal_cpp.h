@@ -240,6 +240,7 @@ public:
 	}
 	uintptr_t &operator*() const { return m_node->value; }
 	SwListNode *node() const { return m_node; }
+	SwListNode *nodeCopy() const;
 
 private:
 	friend class SwListBase;
