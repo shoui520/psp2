@@ -162,6 +162,18 @@ private:
 	int m_cancelFlag;		/* +0x428 */
 };
 
+/* event observer base (vtable 0x8109A004): a virtual destructor only */
+class SwMwEventObserver {
+public:
+	virtual ~SwMwEventObserver();
+};
+
+/* callback observer base (vtable 0x81099F74): a virtual destructor only */
+class SwAkeObserverBase {
+public:
+	virtual ~SwAkeObserverBase();
+};
+
 /* ---- SwAkeSessionRecord & SwAkeSessionList ---- */
 struct SwAkeSessionEntry {
 	uint32_t sessionId;

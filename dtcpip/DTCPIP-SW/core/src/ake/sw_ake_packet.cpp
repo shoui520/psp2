@@ -310,6 +310,18 @@ __attribute__((used)) SwAkeProtocol::~SwAkeProtocol()
 {
 }
 
+__attribute__((used)) SwAkeProtocolUnit::SwAkeProtocolUnit(uint32_t value,
+							   uint32_t a,
+							   uint32_t b,
+							   uint32_t c)
+	: SwAkeProtocolBase(a, b, c), m_value(value)
+{
+}
+
+__attribute__((used)) SwAkeProtocolUnit::~SwAkeProtocolUnit()
+{
+}
+
 __attribute__((used)) int SwAkeProtocolBase::readerRun()
 {
 	return m_reader != NULL ? m_reader->run() : 4;

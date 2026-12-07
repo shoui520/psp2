@@ -122,6 +122,14 @@ extern "C" void swAkeSessionEntryDelete(SwAkeSessionEntry *entry)
 }
 
 
+SwMwEventObserver::~SwMwEventObserver()
+{
+}
+
+SwAkeObserverBase::~SwAkeObserverBase()
+{
+}
+
 int SwAkeSessionEntry::setPeerAddr(const SwNetAddress &addr)
 {
 	if (SwMwUriIsSet(&addr) == 0)

@@ -107,4 +107,15 @@ private:
 	uint32_t m_result;		/* +0x24 */
 };
 
+/* one-word protocol variant (vtable 0x8109AB88): base fields plus the session
+ * pointer/word at +0x1C */
+class SwAkeProtocolUnit : public SwAkeProtocolBase {
+public:
+	SwAkeProtocolUnit(uint32_t value, uint32_t a, uint32_t b, uint32_t c);
+	virtual ~SwAkeProtocolUnit();
+
+private:
+	uint32_t m_value;		/* +0x1C */
+};
+
 #endif /* SW_AKE_PROTOCOL_H */
