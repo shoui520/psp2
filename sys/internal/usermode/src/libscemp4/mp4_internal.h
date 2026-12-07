@@ -376,11 +376,9 @@ struct Mp4List {
 
 	T &at(uint32_t idx) const
 	{
-		if (idx < count) {
-			if (idx < (count >> 1))
-				return head->getValueAt(0, idx);
-			return tail->getValueAt(count - 1, idx);
-		}
+		if (idx < count)
+			return idx < (count >> 1) ? head->getValueAt(0, idx)
+						  : tail->getValueAt(count - 1, idx);
 		return sentinel->getValueAt(0, 0);
 	}
 
