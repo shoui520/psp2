@@ -179,6 +179,33 @@ static __attribute__((noinline)) int initClientConfig(MtpClient *self,
 	return 0;
 }
 
+/* the status observer started */
+static inline int startObserver(MtpClient *self)
+{
+	SceKernelThreadOptParam opt;
+	MtpClient *arg;
+	SceUID thid;
+	int ret;
+
+	sce_paf_memset(&opt, 0, 8U);
+	thid = sceKernelCreateThread("SceMtpStatusObserver", observerThreadEntry, 89, 0x8000U, 0, 0, &opt);
+	if (thid < 0) {
+		finalizeClient(self);
+		return MTP_CLIENT_ERROR_THREAD;
+	}
+	self->m_observerThread = thid;
+	self->m_observerRunning = 1;
+	arg = self;
+	ret = 0;
+	if (sceKernelStartThread(thid, 4U, &arg) < 0) {
+		sceKernelDeleteThread(self->m_observerThread);
+		self->m_observerThread = -1;
+		finalizeClient(self);
+		ret = MTP_CLIENT_ERROR_THREAD;
+	}
+	return ret;
+}
+
 /* 0x81000354 */
 extern "C" int SceMtpClient_99E4CEED(MtpClient *self)
 {
@@ -200,24 +227,9 @@ extern "C" int SceMtpClient_99E4CEED(MtpClient *self)
 	if (ret < 0)
 		return ret;
 
-	SceKernelThreadOptParam opt;
-	sce_paf_memset(&opt, 0, 8U);
-	SceUID thid = sceKernelCreateThread("SceMtpStatusObserver",
-					    observerThreadEntry, 89, 0x8000U,
-					    0, 0, &opt);
-	if (thid < 0) {
-		finalizeClient(self);
-		return MTP_CLIENT_ERROR_THREAD;
-	}
-	self->m_observerThread = thid;
-	self->m_observerRunning = 1;
-	MtpClient *arg = self;
-	if (sceKernelStartThread(thid, 4U, &arg) < 0) {
-		sceKernelDeleteThread(self->m_observerThread);
-		self->m_observerThread = -1;
-		finalizeClient(self);
-		return MTP_CLIENT_ERROR_THREAD;
-	}
+	ret = startObserver(self);
+	if (ret < 0)
+		return ret;
 
 	ret = self->m_contexts.Initialize(1, 2);
 	if (ret < 0) {
@@ -459,14 +471,14 @@ extern "C" int SceMtpClient_4CFAD42B(MtpClient *self, SceUInt64 ohfi, int p1, in
 
 	int reqId;
 	ret = mtpRpcBeginExportObjectWithCheck(self->m_client, &reqId, &ev, ohfi, p1, p2, p3);
-	if (ret >= 0) {
-		self->m_contexts.Set(handle, reqId);
-		*outHandle = handle;
-	} else {
+	if (ret < 0) {
 		sceClibPrintf("[MTP %s] Error %s(%u): BeginExportObjectWithCheck failed: 0x%x\n",
 			      "CLIENT", "BeginExportObjectWithCheck", 586, ret);
 		self->m_contexts.Delete(handle);
+		return ret;
 	}
+	self->m_contexts.Set(handle, reqId);
+	*outHandle = handle;
 	return ret;
 }
 
@@ -2422,14 +2434,14 @@ extern "C" int SceMtpClient_28B9EFE6(MtpClient *self, int p0, SceUInt64 p1, SceU
 
 	int reqId;
 	ret = mtpRpcBeginResumeImportObject(self->m_client, &reqId, &ev, p0, p1, p2, str);
-	if (ret >= 0) {
-		self->m_contexts.Set(handle, reqId);
-		*outHandle = handle;
-	} else {
+	if (ret < 0) {
 		sceClibPrintf("[MTP %s] Error %s(%u): BeginResumeImportObject failed: 0x%x\n",
 			      "CLIENT", "BeginResumeImportObject", 5900, ret);
 		self->m_contexts.Delete(handle);
+		return ret;
 	}
+	self->m_contexts.Set(handle, reqId);
+	*outHandle = handle;
 	return ret;
 }
 

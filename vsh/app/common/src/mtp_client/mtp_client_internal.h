@@ -186,6 +186,7 @@ public:
 	int writeTaggedInt(int val);
 	int writeTaggedUInt(SceUInt32 val);
 	int writeArray(int elemType, const void *data, SceSize count);
+	int append(const void *data, SceSize size);
 
 private:
 	const SceUInt8 *m_readPtr;	/* +0x04 */

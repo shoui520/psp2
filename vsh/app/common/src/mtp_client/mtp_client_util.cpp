@@ -167,19 +167,45 @@ static inline SceSize mtpArrayByteSize(int elemType, SceSize count)
 	switch (elemType) {
 	case 2:
 		return count;
+	case 4:
+	case 5:
+		return count * 2;
 	case 3:
 	case 6:
 	case 7:
 		return count * 4;
-	case 4:
-	case 5:
-		return count * 2;
 	case 8:
 	case 9:
 		return count * 8;
 	default:
 		return 0;
 	}
+}
+
+/* the byte size of count elements; false for an unknown element type or an empty array */
+static inline bool mtpArrayHasByteSize(int elemType, SceSize count, SceSize *byteSize)
+{
+	switch (elemType) {
+	case 2:
+		*byteSize = count;
+		break;
+	case 4:
+	case 5:
+		*byteSize = count * 2;
+		break;
+	case 3:
+	case 6:
+	case 7:
+		*byteSize = count * 4;
+		break;
+	case 8:
+	case 9:
+		*byteSize = count * 8;
+		break;
+	default:
+		return false;
+	}
+	return *byteSize != 0;
 }
 
 /* 0x8100B4D0 */
@@ -365,6 +391,22 @@ int MtpRpcParamSerializer::writeTaggedUInt(SceUInt32 val)
 	return 0;
 }
 
+/* size bytes added to the end of the write buffer */
+inline int MtpRpcParamSerializer::append(const void *data, SceSize size)
+{
+	SceUInt8 *nb = static_cast<SceUInt8 *>(sce_paf_malloc(m_writeSize + size));
+	if (nb == NULL)
+		return MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+	if (m_writeBuf != NULL) {
+		sce_paf_memcpy(nb, m_writeBuf, m_writeSize);
+		sce_paf_free(m_writeBuf);
+	}
+	m_writeBuf = nb;
+	sce_paf_memcpy(nb + m_writeSize, data, size);
+	m_writeSize += size;
+	return 0;
+}
+
 /* 0x8100B938 */
 int MtpRpcParamSerializer::writeArray(int elemType, const void *data, SceSize count)
 {
@@ -374,35 +416,16 @@ int MtpRpcParamSerializer::writeArray(int elemType, const void *data, SceSize co
 	hdr[1] = static_cast<SceUInt32>(elemType);
 	hdr[2] = (data != NULL) ? count : 0U;
 
-	SceUInt8 *nb = static_cast<SceUInt8 *>(sce_paf_malloc(m_writeSize + 12U));
-	if (nb == NULL)
-		return MTP_CLIENT_ERROR_OUT_OF_MEMORY;
-	if (m_writeBuf != NULL) {
-		sce_paf_memcpy(nb, m_writeBuf, m_writeSize);
-		sce_paf_free(m_writeBuf);
+	int ret = append(hdr, sizeof(hdr));
+	if (ret == 0 && data != NULL) {
+		SceSize byteSize;
+
+		if (!mtpArrayHasByteSize(elemType, count, &byteSize))
+			ret = MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		else
+			ret = append(data, byteSize);
 	}
-	m_writeBuf = nb;
-	sce_paf_memcpy(nb + m_writeSize, hdr, 12U);
-	m_writeSize += 12U;
-
-	if (data == NULL)
-		return 0;
-
-	SceSize byteSize = mtpArrayByteSize(elemType, count);
-	if (byteSize == 0)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
-
-	nb = static_cast<SceUInt8 *>(sce_paf_malloc(m_writeSize + byteSize));
-	if (nb == NULL)
-		return MTP_CLIENT_ERROR_OUT_OF_MEMORY;
-	if (m_writeBuf != NULL) {
-		sce_paf_memcpy(nb, m_writeBuf, m_writeSize);
-		sce_paf_free(m_writeBuf);
-	}
-	m_writeBuf = nb;
-	sce_paf_memcpy(nb + m_writeSize, data, byteSize);
-	m_writeSize += byteSize;
-	return 0;
+	return ret;
 }
 
 /* MtpStatusObserver (0x8100BA44..0x8100BEE7) */
