@@ -2349,3 +2349,31 @@ extern "C" void *swListIteratorPrevCopy1(void *self, void *other, int postOpTag)
 	_ZN23SwListIteratorBaseThunkC1ERK14SwListIterator(self, other);
 	return swCursorPrevCopy1(other);
 }
+
+struct SwListIteratorTailThunk {
+	SwListIterator iter;
+	SwListIteratorTailThunk(SwListNode *node);
+};
+SwListIteratorTailThunk::SwListIteratorTailThunk(SwListNode *node)
+	: iter(node)
+{
+}
+
+extern "C" void _ZN23SwListIteratorTailThunkC1EP10SwListNode(void *self, void *node);
+
+extern "C" void *swListIteratorFromValueCopy(void *self, void *other)
+{
+	struct SwListIteratorCopyView *it = (struct SwListIteratorCopyView *)other;
+	void *value = ((struct SwListIteratorNodeView *)it->node)->next;
+
+	_ZN23SwListIteratorTailThunkC1EP10SwListNode(self, value);
+	return self;
+}
+
+extern "C" void *swListIteratorFromNodeCopy(void *self, void *other)
+{
+	struct SwListIteratorCopyView *it = (struct SwListIteratorCopyView *)other;
+
+	_ZN23SwListIteratorTailThunkC1EP10SwListNode(self, it->node);
+	return self;
+}
