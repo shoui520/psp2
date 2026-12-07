@@ -611,6 +611,36 @@ extern "C" void *swAkeControlFrameConstruct(void *self, void *payload, void *siz
 	return self;
 }
 
+/* control frame built from a packet source interface (vtable 0x8109C604) */
+extern "C" void *swAkeControlFrameConstructFromSource(void *self, void *source)
+{
+	struct SwAkeControlFrameView *view =
+		(struct SwAkeControlFrameView *)self;
+	void **vtable = *(void ***)source;
+	unsigned short payloadLen =
+		((unsigned short (*)(void *))vtable[6])(source);
+	unsigned char frameType =
+		((unsigned char (*)(void *))vtable[5])(source);
+	unsigned char akeProcedure =
+		((unsigned char (*)(void *))vtable[7])(source);
+
+	_ZN14SwAkeFrameBaseC2Ejthhh(self, 1, payloadLen, 8, frameType,
+				    akeProcedure);
+	*(void **)self = g_swAkeControlFrameVtable;
+	view->reservedWord = source;
+	view->payload = NULL;
+	view->size = NULL;
+	view->payloadArray = NULL;
+	view->payloadLength = 0;
+	return self;
+}
+
+extern "C" void *swAkeControlFrameConstructFromSourceForward(void *self,
+							     void *source)
+{
+	return swAkeControlFrameConstructFromSource(self, source);
+}
+
 extern "C" void *swAkeControlFrameConstructForward(void *self, void *payload,
 						   void *size)
 {

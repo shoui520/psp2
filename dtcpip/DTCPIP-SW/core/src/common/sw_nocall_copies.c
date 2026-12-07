@@ -1294,6 +1294,98 @@ int swAkeStatusGateZeroCopy(void *self)
 	       g_swAkeStatusGateRelaxed == 0;
 }
 
+/* packet/session status gate at 0x810402EE: all four status bytes clear */
+struct SwAkeSessionStatusView {
+	unsigned char gap[0x23];
+	unsigned char byte23;
+	unsigned char byte24;
+	unsigned char byte25;
+	unsigned char byte26;
+	unsigned char gap27[5];
+	unsigned int word2c;
+};
+
+extern int _ZNK11SwAkePacket18isVersionSupportedEv(void *self);
+
+/* status gate at 0x810408AE: the three status bytes clear */
+int swAkeStatusBytesZeroCopy(void *self, unsigned char *ok, unsigned int *status)
+{
+	struct SwAkeSessionStatusView *view = (struct SwAkeSessionStatusView *)self;
+	int allZero;
+
+	*ok = 0;
+	*status = 0;
+	if (view->word2c == 0)
+		return 4;
+	if (_ZNK11SwAkePacket18isVersionSupportedEv(self) == 0)
+		return 0;
+	if (swAkeStatusGateZeroCopy(self) == 0)
+		return 0;
+	allZero = view->byte23 == 0;
+	if (view->byte24 != 0)
+		allZero = 0;
+	if (view->byte25 != 0)
+		allZero = 0;
+	*ok = (allZero || g_swAkeStatusGateRelaxed == 0) ? 1 : 0;
+	return 0;
+}
+
+/* status gate at 0x8103B53A: status 15 with both tail bytes 0xFF */
+struct SwAkeStatusGateTailView {
+	unsigned char gap[0x25];
+	unsigned char byte25;
+	unsigned char byte26;
+	unsigned char statusCode;
+	unsigned char gap28[4];
+	unsigned int word2c;
+};
+
+int swAkeStatusGateFifteenAllCopy(void *self, unsigned char *ok,
+				  unsigned int *status)
+{
+	struct SwAkeStatusGateTailView *view =
+		(struct SwAkeStatusGateTailView *)self;
+	int fifteen;
+
+	*ok = 0;
+	*status = 0;
+	if (view->word2c == 0)
+		return 4;
+	if (_ZNK11SwAkePacket18isVersionSupportedEv(self) == 0)
+		return 0;
+	fifteen = view->statusCode == 0x0F;
+	if (view->byte25 != 0xFF)
+		fifteen = 0;
+	if (view->byte26 != 0xFF)
+		fifteen = 0;
+	*ok = (fifteen || g_swAkeStatusGateRelaxed == 0) ? 1 : 0;
+	return 0;
+}
+
+int swAkeStatusAllZeroCopy(void *self, unsigned char *ok, unsigned int *status)
+{
+	struct SwAkeSessionStatusView *view = (struct SwAkeSessionStatusView *)self;
+	int allZero;
+
+	*ok = 0;
+	*status = 0;
+	if (view->word2c == 0)
+		return 4;
+	if (_ZNK11SwAkePacket18isVersionSupportedEv(self) == 0)
+		return 0;
+	if (swAkeStatusGateZeroCopy(self) == 0)
+		return 0;
+	allZero = view->byte23 == 0;
+	if (view->byte24 != 0)
+		allZero = 0;
+	if (view->byte25 != 0)
+		allZero = 0;
+	if (view->byte26 != 0)
+		allZero = 0;
+	*ok = (allZero || g_swAkeStatusGateRelaxed == 0) ? 1 : 0;
+	return 0;
+}
+
 int *swReturnZeroFlagCopy(int *out)
 {
 	*out = 1;
