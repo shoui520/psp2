@@ -273,6 +273,12 @@ public:
 	void assign(const SwListIterator &first, const SwListIterator &last);
 	void resize(int count, const uintptr_t &value);
 	void resize(int count);
+	bool less(const SwListBase &other) const;
+	bool equals(const SwListBase &other) const;
+	bool notEquals(const SwListBase &other) const;
+	bool greater(const SwListBase &other) const;
+	bool greaterOrEqual(const SwListBase &other) const;
+	bool lessOrEqual(const SwListBase &other) const;
 	SwListIterator erase(SwListIterator &it);
 	void clear();
 

@@ -1015,6 +1015,66 @@ SwListIterator SwListBase::erase(SwListIterator &it)
 	return SwListIterator(next);
 }
 
+bool SwListBase::less(const SwListBase &other) const
+{
+	SwListBase *self = const_cast<SwListBase *>(this);
+	SwListBase *rhs = const_cast<SwListBase *>(&other);
+	SwListIterator a = self->begin();
+	SwListIterator ae = self->end();
+	SwListIterator b = rhs->begin();
+	SwListIterator be = rhs->end();
+
+	while (a != ae && b != be) {
+		if (*a < *b)
+			return true;
+		if (*a > *b)
+			return false;
+		++a;
+		++b;
+	}
+	return a == ae && b != be;
+}
+
+bool SwListBase::equals(const SwListBase &other) const
+{
+	SwListBase *self = const_cast<SwListBase *>(this);
+	SwListBase *rhs = const_cast<SwListBase *>(&other);
+	SwListIterator a = self->begin();
+	SwListIterator ae = self->end();
+	SwListIterator b = rhs->begin();
+	SwListIterator be = rhs->end();
+
+	while (a != ae) {
+		if (b == be)
+			break;
+		if (*a != *b)
+			break;
+		++a;
+		++b;
+	}
+	return a == ae && b == be;
+}
+
+bool SwListBase::notEquals(const SwListBase &other) const
+{
+	return equals(other) == 0;
+}
+
+bool SwListBase::greater(const SwListBase &other) const
+{
+	return less(other) == 0 && notEquals(other) != 0;
+}
+
+bool SwListBase::greaterOrEqual(const SwListBase &other) const
+{
+	return less(other) == 0;
+}
+
+bool SwListBase::lessOrEqual(const SwListBase &other) const
+{
+	return less(other) != 0 || equals(other) != 0;
+}
+
 void SwListBase::assign(size_t count, const uintptr_t &value)
 {
 	clear();
