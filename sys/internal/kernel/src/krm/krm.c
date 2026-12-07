@@ -478,7 +478,7 @@ denied:
 int SceKrm_350C8251(const void *wrappingKeyId, const KrmKey *key)
 {
 	KrmKey localKey;
-	SceKernelOpenPsId localId;
+	unsigned char localId[16];
 	unsigned int syscall = sceSyscallEnter();
 	int ret;
 
@@ -492,10 +492,10 @@ int SceKrm_350C8251(const void *wrappingKeyId, const KrmKey *key)
 		if (__builtin_expect(!KrmDriverIsAccessible(wrappingKeyId, 16, 1) ||
 		    !KrmDriverIsAccessible(key, sizeof(*key), 1), 0))
 			goto checkState;
-		ret = KrmDriverCopyFromUser(&localId, wrappingKeyId, sizeof(localId));
+		ret = KrmDriverCopyFromUser(localId, wrappingKeyId, sizeof(localId));
 		if (ret < 0)
 			goto clearId;
-		wrappingKeyId = &localId;
+		wrappingKeyId = localId;
 	} else if (!KrmDriverIsAccessible(key, sizeof(*key), 1)) {
 		goto checkState;
 	}
@@ -504,7 +504,7 @@ int SceKrm_350C8251(const void *wrappingKeyId, const KrmKey *key)
 		ret = KrmImportKey(&g_krmSignedState.state, wrappingKeyId, &localKey);
 	memset(&localKey, 0, sizeof(localKey));
 clearId:
-	__builtin_memset(&localId, 0, sizeof(localId));
+	__builtin_memset(localId, 0, sizeof(localId));
 checkState:
 	if (__builtin_expect(!KrmDriverGetState(), 1)) {
 		memset(&g_krmSignedState, 0, sizeof(g_krmSignedState));
@@ -522,8 +522,8 @@ leave:
 int SceKrm_2528D613(const void *wrappingKeyId, const void *keyId, KrmKey *key)
 {
 	KrmKey localKey;
-	SceKernelOpenPsId localWrappingId;
-	SceKernelOpenPsId localId;
+	unsigned char localWrappingId[16];
+	unsigned char localId[16];
 	unsigned int syscall = sceSyscallEnter();
 	int ret;
 
@@ -536,29 +536,29 @@ int SceKrm_2528D613(const void *wrappingKeyId, const void *keyId, KrmKey *key)
 	if (wrappingKeyId) {
 		if (__builtin_expect(!KrmDriverIsAccessible(wrappingKeyId, 16, 1), 0))
 			goto checkState;
-		ret = KrmDriverCopyFromUser(&localWrappingId, wrappingKeyId, 16);
+		ret = KrmDriverCopyFromUser(localWrappingId, wrappingKeyId, 16);
 		if (ret < 0)
 			goto clearWrappingId;
-		wrappingKeyId = &localWrappingId;
+		wrappingKeyId = localWrappingId;
 	}
 	if (keyId) {
 		if (__builtin_expect(!KrmDriverIsAccessible(keyId, 16, 1), 0)) {
 			ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
 			goto checkState;
 		}
-		ret = KrmDriverCopyFromUser(&localId, keyId, 16);
+		ret = KrmDriverCopyFromUser(localId, keyId, 16);
 		if (ret < 0)
 			goto clearId;
-		keyId = &localId;
+		keyId = localId;
 	}
 	ret = KrmExportKey(&g_krmSignedState.state, wrappingKeyId, keyId, &localKey);
 	if (__builtin_expect(ret == 0, 0))
 		ret = KrmDriverCopyToUser(key, &localKey, sizeof(localKey));
 	memset(&localKey, 0, sizeof(localKey));
 clearId:
-	__builtin_memset(&localId, 0, sizeof(localId));
+	__builtin_memset(localId, 0, sizeof(localId));
 clearWrappingId:
-	__builtin_memset(&localWrappingId, 0, sizeof(localWrappingId));
+	__builtin_memset(localWrappingId, 0, sizeof(localWrappingId));
 checkState:
 	if (__builtin_expect(!KrmDriverGetState(), 1)) {
 		memset(&g_krmSignedState, 0, sizeof(g_krmSignedState));
@@ -786,9 +786,9 @@ denied:
 
 int SceKrm_A9201DA3(const KrmSignatureRequest *request)
 {
-	KrmSignatureRequest local;
-	SceKernelOpenPsId keyId;
-	KrmEccSignature signature;
+	KrmSignatureRequest local __attribute__((aligned(8)));
+	unsigned char keyId[16];
+	unsigned char signature[sizeof(KrmEccSignature)];
 	SceUID pid;
 	SceUID currentPid;
 	unsigned int syscall = sceSyscallEnter();
@@ -834,22 +834,22 @@ int SceKrm_A9201DA3(const KrmSignatureRequest *request)
 	    !KrmDriverIsAccessible(local.signature, local.signatureSize, 2))
 		goto invalid;
 	if (local.keyId) {
-		ret = KrmDriverCopyFromUser(&keyId, local.keyId, 16);
+		ret = KrmDriverCopyFromUser(keyId, local.keyId, 16);
 		if (ret < 0)
 			goto clearKeyId;
-		local.keyId = &keyId;
+		local.keyId = keyId;
 	}
 	ret = KrmDriverCopyFromUser(g_krmCryptBuffer, local.src, local.srcSize);
 	if (ret >= 0) {
 		ret = KrmSignData(&g_krmSignedState.state, local.keyId, g_krmCryptBuffer,
-				  local.srcSize, &signature, local.signatureSize, local.digest);
+				  local.srcSize, signature, local.signatureSize, local.digest);
 		if (ret == 0)
-			ret = KrmDriverCopyToUser(local.signature, &signature, local.signatureSize);
-		memset(&signature, 0, sizeof(signature));
+			ret = KrmDriverCopyToUser(local.signature, signature, local.signatureSize);
+		memset(signature, 0, sizeof(signature));
 	}
 	memset(g_krmCryptBuffer, 0, sizeof(g_krmCryptBuffer));
 clearKeyId:
-	__builtin_memset(&keyId, 0, sizeof(keyId));
+	__builtin_memset(keyId, 0, sizeof(keyId));
 	goto clearLocal;
 invalid:
 	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
@@ -874,9 +874,9 @@ denied:
 
 int SceKrm_F0B626E7(const KrmSignatureRequest *request)
 {
-	KrmSignatureRequest local;
-	SceKernelOpenPsId keyId;
-	KrmEccSignature signature;
+	KrmSignatureRequest local __attribute__((aligned(8)));
+	unsigned char keyId[16];
+	unsigned char signature[sizeof(KrmEccSignature)];
 	SceUID pid;
 	SceUID currentPid;
 	unsigned int syscall = sceSyscallEnter();
@@ -918,22 +918,22 @@ int SceKrm_F0B626E7(const KrmSignatureRequest *request)
 	    !KrmDriverIsAccessible(local.signature, local.signatureSize, 1))
 		goto invalid;
 	if (local.keyId) {
-		ret = KrmDriverCopyFromUser(&keyId, local.keyId, 16);
+		ret = KrmDriverCopyFromUser(keyId, local.keyId, 16);
 		if (ret < 0)
 			goto clearKeyId;
-		local.keyId = &keyId;
+		local.keyId = keyId;
 	}
 	ret = KrmDriverCopyFromUser(g_krmCryptBuffer, local.src, local.srcSize);
 	if (ret >= 0) {
-		ret = KrmDriverCopyFromUser(&signature, local.signature, local.signatureSize);
+		ret = KrmDriverCopyFromUser(signature, local.signature, local.signatureSize);
 		if (ret >= 0)
 			ret = KrmVerifyData(&g_krmSignedState.state, local.keyId, g_krmCryptBuffer,
-					    local.srcSize, &signature, local.signatureSize, local.digest);
-		memset(&signature, 0, sizeof(signature));
+					    local.srcSize, signature, local.signatureSize, local.digest);
+		memset(signature, 0, sizeof(signature));
 	}
 	memset(g_krmCryptBuffer, 0, sizeof(g_krmCryptBuffer));
 clearKeyId:
-	__builtin_memset(&keyId, 0, sizeof(keyId));
+	__builtin_memset(keyId, 0, sizeof(keyId));
 	goto clearLocal;
 invalid:
 	ret = SCE_KRM_ERROR_INVALID_ARGUMENT;
@@ -959,7 +959,7 @@ denied:
 int SceKrm_41547BE1(const void *keyId, KrmKey *key)
 {
 	KrmKey local;
-	SceKernelOpenPsId localId;
+	unsigned char localId[16];
 	unsigned int syscall = sceSyscallEnter();
 	int ret;
 
@@ -973,10 +973,10 @@ int SceKrm_41547BE1(const void *keyId, KrmKey *key)
 		if (__builtin_expect(!KrmDriverIsAccessible(keyId, 16, 1) ||
 		    !KrmDriverIsAccessible(key, sizeof(*key), 2), 0))
 			goto checkState;
-		ret = KrmDriverCopyFromUser(&localId, keyId, 16);
+		ret = KrmDriverCopyFromUser(localId, keyId, 16);
 		if (ret < 0)
 			goto clearId;
-		keyId = &localId;
+		keyId = localId;
 	} else if (!KrmDriverIsAccessible(key, sizeof(*key), 2)) {
 		goto checkState;
 	}
@@ -985,7 +985,7 @@ int SceKrm_41547BE1(const void *keyId, KrmKey *key)
 		ret = KrmDriverCopyToUser(key, &local, sizeof(local));
 	memset(&local, 0, sizeof(local));
 clearId:
-	__builtin_memset(&localId, 0, sizeof(localId));
+	__builtin_memset(localId, 0, sizeof(localId));
 checkState:
 	if (__builtin_expect(!KrmDriverGetState(), 1)) {
 		memset(&g_krmSignedState, 0, sizeof(g_krmSignedState));

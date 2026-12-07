@@ -106,19 +106,22 @@ int KrmSetDefaultKey(KrmState *state, const void *keyId)
 
 int KrmGetDefaultKey(KrmState *state, void *keyId)
 {
+	const KrmKey *key;
+
 	if (!keyId || !state)
 		return SCE_KRM_ERROR_INVALID_ARGUMENT;
 	if (g_krmDefaultKeyIndex < 0 || g_krmDefaultKeyIndex >= state->config.keyCount ||
 	    !state->keys[g_krmDefaultKeyIndex].info.keyWords)
 		return SCE_KRM_ERROR_KEY_NOT_FOUND;
-	__builtin_memcpy(keyId, state->keys[g_krmDefaultKeyIndex].info.id, 16);
+	key = &state->keys[g_krmDefaultKeyIndex];
+	__builtin_memcpy(keyId, key->info.id, 16);
 	return 0;
 }
 
 int KrmImportKey(KrmState *state, const void *wrappingKeyId, const KrmKey *key)
 {
 	KrmKey local;
-	SceKernelOpenPsId iv;
+	unsigned char iv[16];
 	KrmKey *wrappingKey;
 	const unsigned char *id = wrappingKeyId;
 	SceSize srcSize;
@@ -196,8 +199,8 @@ int KrmImportKey(KrmState *state, const void *wrappingKeyId, const KrmKey *key)
 		srcSize = 32 * key->info.keyWords;
 		dstSize = srcSize;
 	}
-	__builtin_memset(&iv, 0, sizeof(iv));
-	ret = KrmDriverDecrypt(wrappingKey, iv.id, &local.material,
+	__builtin_memset(iv, 0, sizeof(iv));
+	ret = KrmDriverDecrypt(wrappingKey, iv, &local.material,
 			       srcSize, &local.material, dstSize);
 	if (ret >= 0) {
 store:
@@ -211,7 +214,7 @@ int KrmExportKey(KrmState *state, const void *wrappingKeyId,
 		 const void *keyId, KrmKey *key)
 {
 	KrmKey local;
-	SceKernelOpenPsId iv;
+	unsigned char iv[16];
 	KrmKey *selected;
 	KrmKey *wrappingKey;
 	unsigned char *ivBytes;
@@ -285,8 +288,8 @@ int KrmExportKey(KrmState *state, const void *wrappingKeyId,
 	if (ret < 0)
 		goto clear;
 	if (wrappingKey->info.algorithm != 1) {
-		__builtin_memset(&iv, 0, sizeof(iv));
-		ivBytes = iv.id;
+		__builtin_memset(iv, 0, sizeof(iv));
+		ivBytes = iv;
 		srcSize = 4 * local.info.keyWords;
 		dstSize = srcSize;
 	} else {
@@ -366,10 +369,12 @@ int sceKrmInternalGenerateKey(KrmState *state, const KrmKey *key)
 				ret = SCE_KRM_ERROR_CRYPTO_FAILED;
 		} while ((++attempt <= 15) & (ret != 0));
 	}
-	if (ret != 0)
+	if (ret != 0) {
 		memset(dst, 0, sizeof(*dst));
-	else
-		dst->info = key->info;
+	} else {
+		__builtin_memcpy(&dst->info, &key->info, offsetof(KrmKeyInfo, id));
+		__builtin_memcpy(dst->info.id, key->info.id, sizeof(dst->info.id));
+	}
 	return ret;
 }
 
@@ -510,15 +515,30 @@ int KrmGetKeyInfo(KrmState *state, const void *keyId, KrmKey *result)
 
 	if (!result || !state)
 		return SCE_KRM_ERROR_INVALID_ARGUMENT;
-	index = KrmFindKey(state, keyId);
-	if (index < 0)
-		return SCE_KRM_ERROR_KEY_NOT_FOUND;
-	key = &state->keys[index];
+	if (!keyId) {
+		if (g_krmDefaultKeyIndex < 0 || g_krmDefaultKeyIndex >= state->config.keyCount ||
+		    !state->keys[g_krmDefaultKeyIndex].info.keyWords)
+			return SCE_KRM_ERROR_KEY_NOT_FOUND;
+		key = &state->keys[g_krmDefaultKeyIndex];
+	} else {
+		if (state->config.keyCount <= 0)
+			return SCE_KRM_ERROR_KEY_NOT_FOUND;
+		index = 0;
+		for (;;) {
+			if (state->keys[index].info.keyWords &&
+			    timingsafe_memcmp(keyId, state->keys[index].info.id, 16) == 0)
+				break;
+			if (++index >= state->config.keyCount)
+				return SCE_KRM_ERROR_KEY_NOT_FOUND;
+		}
+		key = &state->keys[index];
+	}
 	ret = KrmDriverCheckExpiration(&key->info);
 	if (ret < 0)
 		return ret;
 	memset(result, 0, sizeof(*result));
-	result->info = key->info;
+	__builtin_memcpy(&result->info, &key->info, offsetof(KrmKeyInfo, id));
+	__builtin_memcpy(result->info.id, key->info.id, sizeof(result->info.id));
 	return 0;
 }
 
