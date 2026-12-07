@@ -104,6 +104,13 @@ typedef struct SceAvcencMemSizeInfo {
 	uint32_t maxAuSize;
 } SceAvcencMemSizeInfo;
 
+typedef struct SceAvcencNalUnit {
+	void *addr;
+	uint32_t size;
+	uint8_t nalType;
+	uint8_t reserved[3];
+} SceAvcencNalUnit;
+
 typedef struct SceAvcencEncoderHandle {
 	uint32_t internal;
 	SceUIntVAddr codecMemAddr;
@@ -112,11 +119,8 @@ typedef struct SceAvcencEncoderHandle {
 	uint32_t workMemSize;
 	void *contextMem;
 	uint32_t contextMemSize;
-	void *spsData;
-	uint32_t spsSize;
-	void *ppsData;
-	uint32_t ppsSize;
-	uint32_t reserved[2];
+	SceAvcencNalUnit sps;
+	SceAvcencNalUnit pps;
 } SceAvcencEncoderHandle;
 
 typedef struct SceAvcencEncodeParam {
@@ -156,13 +160,6 @@ typedef struct SceAvcencOutput {
 	uint32_t maxOutput;
 	SceAvcencAuInfo **auList;
 } SceAvcencOutput;
-
-typedef struct SceAvcencNalUnit {
-	uint32_t addr;
-	uint32_t size;
-	uint8_t nalType;
-	uint8_t reserved[3];
-} SceAvcencNalUnit;
 
 int32_t sceVideoencQueryMemSize(uint32_t codecType, uint32_t flags,
 	const SceVideoencInitParam *initParam, uint32_t *outMemSize);
@@ -381,6 +378,27 @@ typedef struct Mp4RecAvRecBufInfo {
 	void *ptr;
 	uint32_t size;
 } Mp4RecAvRecBufInfo;
+
+/* chapter table stored as a metadata item; multi-byte fields are big-endian */
+typedef struct Mp4RecChapterData {
+	uint8_t version;
+	uint8_t versionPad;
+	uint16_t flags;
+	uint32_t reserved;
+	uint32_t unwritten;
+	uint32_t totalDuration;		/* 90 kHz */
+	uint16_t chapterCount;
+	uint16_t countPad;
+	uint32_t chapterTime[SCE_MP4REC_CHAPTER_NUM_MAX];	/* 90 kHz */
+} Mp4RecChapterData;
+
+/* attribute block of a thumbnail sample description */
+typedef struct Mp4RecThumbnailAttr {
+	uint32_t codec;
+	uint32_t unused[12];
+	uint16_t depthPad;
+	uint16_t depth;
+} Mp4RecThumbnailAttr;
 
 /* Utility functions */
 uint32_t Mp4RecTranslateError(uint32_t err);

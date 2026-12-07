@@ -235,6 +235,7 @@ int32_t ff4_write_dref_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, 
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t hdr[8];
+	uint8_t *p;
 	uint32_t count = 0;
 	uint64_t total = 0;
 	const Ff4DrefEntry *entry;
@@ -252,9 +253,13 @@ int32_t ff4_write_dref_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, 
 		return ret;
 
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
-	ff4_put_be32(hdr + 4, count);
+	p = hdr;
+	ff4_put_be32(p, 0);
+	p += 4;
+	ff4_put_be32(p, count);
+	p += 4;
 
-	ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);
 	if (ret != FF4_OK)
 		return ret;
 
@@ -395,6 +400,7 @@ int32_t ff4_write_smhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const uint16_t *balance, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t buf[8];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -406,9 +412,15 @@ int32_t ff4_write_smhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 		return ret;
 
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be16(buf + 4, *balance);
+	p = buf;
+	ff4_put_be32(p, 0);
+	p += 4;
+	ff4_put_be16(p, *balance);
+	p += 2;
+	ff4_put_be16(p, 0);
+	p += 2;
 
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK) {
 		if (outWritten != NULL)
 			*outWritten = total;

@@ -751,6 +751,7 @@ int32_t ff4_write_mfhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const uint32_t *seqNum, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t buf[8];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -762,9 +763,13 @@ int32_t ff4_write_mfhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 		return ret;
 
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be32(buf + 4, *seqNum);
+	p = buf;
+	ff4_put_be32(p, 0);
+	p += 4;
+	ff4_put_be32(p, *seqNum);
+	p += 4;
 
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK) {
 		if (outWritten != NULL)
 			*outWritten = total;

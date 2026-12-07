@@ -101,6 +101,7 @@ int32_t ff4_write_short_box_header(Ff4SessionImpl *sess, void *fileCtx, uint64_t
 				   uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t buf[6];
+	uint8_t *p;
 	uint64_t written = 0;
 	int32_t ret;
 
@@ -114,10 +115,13 @@ int32_t ff4_write_short_box_header(Ff4SessionImpl *sess, void *fileCtx, uint64_t
 		return ret;
 
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be16(buf, (uint16_t)boxSize);
-	ff4_put_be32(buf + 2, fourcc);
+	p = buf;
+	ff4_put_be16(p, (uint16_t)boxSize);
+	p += 2;
+	ff4_put_be32(p, fourcc);
+	p += 4;
 
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), &written, NULL);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), &written, NULL);
 	if (ret == FF4_OK) {
 		if (outWritten != NULL)
 			*outWritten = written;
@@ -145,6 +149,7 @@ int32_t ff4_write_uuid_bytes(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			     const uint32_t uuid[4], uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t buf[16];
+	uint8_t *p;
 	uint64_t written = 0;
 	int32_t ret;
 
@@ -156,12 +161,17 @@ int32_t ff4_write_uuid_bytes(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 		return ret;
 
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be32(buf + 0, uuid[0]);
-	ff4_put_be32(buf + 4, uuid[1]);
-	ff4_put_be32(buf + 8, uuid[2]);
-	ff4_put_be32(buf + 12, uuid[3]);
+	p = buf;
+	ff4_put_be32(p, uuid[0]);
+	p += 4;
+	ff4_put_be32(p, uuid[1]);
+	p += 4;
+	ff4_put_be32(p, uuid[2]);
+	p += 4;
+	ff4_put_be32(p, uuid[3]);
+	p += 4;
 
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), &written, NULL);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), &written, NULL);
 	if (ret == FF4_OK) {
 		if (outWritten != NULL)
 			*outWritten = written;
@@ -329,6 +339,7 @@ int32_t ff4_write_ftyp_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const Ff4FtypPlan *plan, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t hdr[8];
+	uint8_t *p;
 	uint8_t brandBuf[4];
 	uint64_t total = 0;
 	const Ff4NodeU32 *node;
@@ -342,10 +353,13 @@ int32_t ff4_write_ftyp_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 		return ret;
 
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
-	ff4_put_be32(hdr + 0, plan->model->majorBrand);
-	ff4_put_be32(hdr + 4, plan->model->minorVersion);
+	p = hdr;
+	ff4_put_be32(p, plan->model->majorBrand);
+	p += 4;
+	ff4_put_be32(p, plan->model->minorVersion);
+	p += 4;
 
-	ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);
 	if (ret != FF4_OK)
 		return ret;
 

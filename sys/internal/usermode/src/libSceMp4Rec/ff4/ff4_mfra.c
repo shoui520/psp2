@@ -133,6 +133,7 @@ int32_t ff4_write_tfra_payload(Ff4SessionImpl *sess, Ff4Buffer *scratch, void *f
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t hdr[16];
+	uint8_t *p;
 	uint64_t total = 0;
 	uint64_t tableBytes;
 	uint8_t *tempAlloc = NULL;
@@ -147,12 +148,17 @@ int32_t ff4_write_tfra_payload(Ff4SessionImpl *sess, Ff4Buffer *scratch, void *f
 		return ret;
 
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
-	ff4_put_be32(hdr + 0, ((uint32_t)plan->version << 24) | (plan->flags & 0xFFFFFFu));
-	ff4_put_be32(hdr + 4, plan->trackId);
-	ff4_put_be32(hdr + 8, plan->lengthSizeField);
-	ff4_put_be32(hdr + 12, plan->entryCount);
+	p = hdr;
+	ff4_put_be32(p, ((uint32_t)plan->version << 24) | (plan->flags & 0xFFFFFFu));
+	p += 4;
+	ff4_put_be32(p, plan->trackId);
+	p += 4;
+	ff4_put_be32(p, plan->lengthSizeField);
+	p += 4;
+	ff4_put_be32(p, plan->entryCount);
+	p += 4;
 
-	ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);
 	if (ret != FF4_OK)
 		return ret;
 
@@ -326,6 +332,7 @@ int32_t ff4_write_mfro_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const uint32_t *mfroSize, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t buf[8];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -337,9 +344,13 @@ int32_t ff4_write_mfro_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 		return ret;
 
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be32(buf + 4, *mfroSize);
+	p = buf;
+	ff4_put_be32(p, 0);
+	p += 4;
+	ff4_put_be32(p, *mfroSize);
+	p += 4;
 
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK) {
 		if (outWritten != NULL)
 			*outWritten = total;

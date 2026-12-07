@@ -772,6 +772,7 @@ int32_t ff4_write_trex_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const Ff4TrexPlan *plan, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t buf[24];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -783,13 +784,21 @@ int32_t ff4_write_trex_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 		return ret;
 
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be32(buf + 4, plan->trackId);
-	ff4_put_be32(buf + 8, plan->descIdx);
-	ff4_put_be32(buf + 12, plan->sampleDur);
-	ff4_put_be32(buf + 16, plan->sampleSize);
-	ff4_put_be32(buf + 20, plan->sampleFlags);
+	p = buf;
+	ff4_put_be32(p, 0);
+	p += 4;
+	ff4_put_be32(p, plan->trackId);
+	p += 4;
+	ff4_put_be32(p, plan->descIdx);
+	p += 4;
+	ff4_put_be32(p, plan->sampleDur);
+	p += 4;
+	ff4_put_be32(p, plan->sampleSize);
+	p += 4;
+	ff4_put_be32(p, plan->sampleFlags);
+	p += 4;
 
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK) {
 		if (outWritten != NULL)
 			*outWritten = total;

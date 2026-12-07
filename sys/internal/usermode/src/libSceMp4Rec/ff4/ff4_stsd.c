@@ -884,9 +884,10 @@ int32_t ff4_write_plain_entry_payload(Ff4SessionImpl *sess, void *fileCtx, uint6
 				      uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4PlainEntryPlan *plan = (const Ff4PlainEntryPlan *)planPtr;
+	uint64_t total = 0;
 	Ff4PlainEntryData data;
 	uint8_t buf[12];
-	uint64_t total = 0;
+	uint8_t *p;
 	int32_t ret;
 
 	if (sess == NULL || plan == NULL)
@@ -896,8 +897,12 @@ int32_t ff4_write_plain_entry_payload(Ff4SessionImpl *sess, void *fileCtx, uint6
 	if (ret == FF4_OK) {
 		ff4_memcpy(sess, &data, sizeof(data), &plan->data, sizeof(data));
 		ff4_memset(sess, buf, 0, sizeof(buf));
-		ff4_put_be16(buf + 6, (uint16_t)data.dataRefIndex);
-		ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+		p = buf;
+		p += 6;
+		ff4_put_be16(p, (uint16_t)data.dataRefIndex);
+		p += 2;
+		p += 4;
+		ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 		if (ret == FF4_OK) {
 			if (outWritten != NULL)
 				*outWritten = total;
@@ -913,8 +918,8 @@ int32_t ff4_plan_plain_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 {
 	const Ff4StsdEntryFull *entry = (const Ff4StsdEntryFull *)entryPtr;
 	Ff4PlainEntryPlan *plan = (Ff4PlainEntryPlan *)outPlanPtr;
-	Ff4PlainEntryData data;
 	uint64_t payloadSize = 0;
+	Ff4PlainEntryData data;
 	int32_t ret;
 
 	if (sess == NULL || opts == NULL || entry == NULL || plan == NULL)
@@ -986,6 +991,7 @@ int32_t ff4_write_lcom_entry_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *
 	Ff4PlainEntryData data;
 	const Ff4StsdExtraPlan *cur;
 	uint8_t buf[8];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -998,8 +1004,11 @@ int32_t ff4_write_lcom_entry_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *
 
 	ff4_memcpy(sess, &data, sizeof(data), &plan->data, sizeof(data));
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be16(buf + 6, (uint16_t)data.dataRefIndex);
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+	p = buf;
+	p += 6;
+	ff4_put_be16(p, (uint16_t)data.dataRefIndex);
+	p += 2;
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret != FF4_OK)
 		return ret;
 
@@ -1082,9 +1091,10 @@ int32_t ff4_write_book_entry_payload(Ff4SessionImpl *sess, void *fileCtx, uint64
 				     uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4PlainEntryPlan *plan = (const Ff4PlainEntryPlan *)planPtr;
+	uint64_t total = 0;
 	Ff4PlainEntryData data;
 	uint8_t buf[12];
-	uint64_t total = 0;
+	uint8_t *p;
 	int32_t ret;
 
 	if (sess == NULL || plan == NULL)
@@ -1094,8 +1104,12 @@ int32_t ff4_write_book_entry_payload(Ff4SessionImpl *sess, void *fileCtx, uint64
 	if (ret == FF4_OK) {
 		ff4_memcpy(sess, &data, sizeof(data), &plan->data, sizeof(data));
 		ff4_memset(sess, buf, 0, sizeof(buf));
-		ff4_put_be16(buf + 6, (uint16_t)data.dataRefIndex);
-		ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+		p = buf;
+		p += 6;
+		ff4_put_be16(p, (uint16_t)data.dataRefIndex);
+		p += 2;
+		p += 4;
+		ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 		if (ret == FF4_OK) {
 			if (outWritten != NULL)
 				*outWritten = total;
@@ -1111,8 +1125,8 @@ int32_t ff4_plan_book_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 {
 	const Ff4StsdEntryFull *entry = (const Ff4StsdEntryFull *)entryPtr;
 	Ff4PlainEntryPlan *plan = (Ff4PlainEntryPlan *)outPlanPtr;
-	Ff4PlainEntryData data;
 	uint64_t payloadSize = 0;
+	Ff4PlainEntryData data;
 	int32_t ret;
 
 	if (sess == NULL || opts == NULL || entry == NULL || plan == NULL)
@@ -1235,6 +1249,7 @@ int32_t ff4_write_dec_config_payload(Ff4SessionImpl *sess, void *fileCtx, uint64
 {
 	const Ff4DecConfigPlan *plan = (const Ff4DecConfigPlan *)planPtr;
 	uint8_t buf[13];
+	uint8_t *p;
 	uint32_t packed;
 	uint64_t total = 0;
 	int32_t ret;
@@ -1252,12 +1267,16 @@ int32_t ff4_write_dec_config_payload(Ff4SessionImpl *sess, void *fileCtx, uint64
 		 (plan->bufferSizeDb & 0xFFFFFFu);
 
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	buf[0] = plan->objTypeInd;
-	ff4_put_be32(buf + 1, packed);
-	ff4_put_be32(buf + 5, plan->maxBitrate);
-	ff4_put_be32(buf + 9, plan->avgBitrate);
+	p = buf;
+	*p++ = plan->objTypeInd;
+	ff4_put_be32(p, packed);
+	p += 4;
+	ff4_put_be32(p, plan->maxBitrate);
+	p += 4;
+	ff4_put_be32(p, plan->avgBitrate);
+	p += 4;
 
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK) {
 		ret = ff4_write_dec_specific_descr(sess, fileCtx, pos + total, plan->decSpecific,
 						   NULL, &total);
@@ -1301,6 +1320,7 @@ int32_t ff4_write_es_descr_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t
 {
 	const Ff4EsDescrPlan *plan = (const Ff4EsDescrPlan *)planPtr;
 	uint8_t buf[3];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -1312,9 +1332,11 @@ int32_t ff4_write_es_descr_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t
 		return ret;
 
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be16(buf + 0, plan->esId);
-	buf[2] = plan->flags;
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+	p = buf;
+	ff4_put_be16(p, plan->esId);
+	p += 2;
+	*p++ = plan->flags;
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK)
 		ret = ff4_write_dec_config_descr(sess, fileCtx, pos + total, &plan->decConfig,
 						 NULL, &total);
@@ -1425,6 +1447,7 @@ int32_t ff4_write_mp4s_entry_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *
 	const Ff4Mp4sEntryPlan *plan = (const Ff4Mp4sEntryPlan *)planPtr;
 	Ff4PlainEntryData data;
 	uint8_t buf[8];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -1437,8 +1460,11 @@ int32_t ff4_write_mp4s_entry_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *
 
 	ff4_memcpy(sess, &data, sizeof(data), &plan->data, sizeof(data));
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be16(buf + 6, (uint16_t)data.dataRefIndex);
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+	p = buf;
+	p += 6;
+	ff4_put_be16(p, (uint16_t)data.dataRefIndex);
+	p += 2;
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK) {
 		ret = ff4_write_esds_box(sess, opts, fileCtx, pos + total, plan->esds,
 					 NULL, &total);
@@ -1676,6 +1702,7 @@ int32_t ff4_write_text_entry_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *
 	const Ff4TextEntryPlan *plan = (const Ff4TextEntryPlan *)planPtr;
 	Ff4TextEntryData data;
 	uint8_t buf[32];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -1690,17 +1717,29 @@ int32_t ff4_write_text_entry_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *
 
 	ff4_memcpy(sess, &data, sizeof(data), &plan->data, sizeof(data));
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be16(buf + 6, (uint16_t)data.dataRefIndex);
-	ff4_put_be16(buf + 8, data.version);
-	ff4_put_be16(buf + 12, data.width);
-	ff4_put_be16(buf + 14, data.height);
-	ff4_put_be32(buf + 16, data.horizRes);
-	ff4_put_be32(buf + 20, data.vertRes);
-	ff4_put_be16(buf + 24, data.originX);
-	ff4_put_be16(buf + 26, data.originY);
-	buf[28] = data.colorDepth;
+	p = buf;
+	p += 6;
+	ff4_put_be16(p, (uint16_t)data.dataRefIndex);
+	p += 2;
+	ff4_put_be16(p, data.version);
+	p += 2;
+	p += 2;
+	ff4_put_be16(p, data.width);
+	p += 2;
+	ff4_put_be16(p, data.height);
+	p += 2;
+	ff4_put_be32(p, data.horizRes);
+	p += 4;
+	ff4_put_be32(p, data.vertRes);
+	p += 4;
+	ff4_put_be16(p, data.originX);
+	p += 2;
+	ff4_put_be16(p, data.originY);
+	p += 2;
+	*p++ = data.colorDepth;
+	p += 3;
 
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK && kind == 9u)
 		ret = ff4_write_3stp_box(sess, opts, fileCtx, pos + total, plan->subBox,
 					 NULL, &total);
@@ -1788,6 +1827,7 @@ int32_t ff4_write_mp4a_entry_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *
 	Ff4Mp4aEntryData data;
 	const Ff4StsdExtraPlan *cur;
 	uint8_t buf[28];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -1800,12 +1840,20 @@ int32_t ff4_write_mp4a_entry_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *
 
 	ff4_memcpy(sess, &data, sizeof(data), &plan->data, sizeof(data));
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be16(buf + 6, (uint16_t)data.dataRefIndex);
-	ff4_put_be16(buf + 16, data.channelCount);
-	ff4_put_be16(buf + 18, data.sampleSize);
-	ff4_put_be32(buf + 24, data.sampleRate);
+	p = buf;
+	p += 6;
+	ff4_put_be16(p, (uint16_t)data.dataRefIndex);
+	p += 2;
+	p += 8;
+	ff4_put_be16(p, data.channelCount);
+	p += 2;
+	ff4_put_be16(p, data.sampleSize);
+	p += 2;
+	p += 4;
+	ff4_put_be32(p, data.sampleRate);
+	p += 4;
 
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK)
 		ret = ff4_write_esds_box(sess, opts, fileCtx, pos + total, plan->esds, NULL, &total);
 	if (ret == FF4_OK) {
@@ -2017,6 +2065,7 @@ int32_t ff4_write_avcc_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	Ff4AvccModel model;
 	uint32_t count = 0;
 	uint8_t hdr[6];
+	uint8_t *p;
 	uint8_t ppsCnt;
 	uint64_t total = 0;
 	int32_t ret;
@@ -2036,14 +2085,15 @@ int32_t ff4_write_avcc_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 		return FF4_ERR_OVERFLOW;
 
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
-	hdr[0] = model.configVersion;
-	hdr[1] = model.profileInd;
-	hdr[2] = model.profileCompat;
-	hdr[3] = model.levelInd;
-	hdr[4] = (uint8_t)((model.lenSizeMinusOne & 3u) | 0xFCu);
-	hdr[5] = (uint8_t)((count & 0x1Fu) | 0xE0u);
+	p = hdr;
+	*p++ = model.configVersion;
+	*p++ = model.profileInd;
+	*p++ = model.profileCompat;
+	*p++ = model.levelInd;
+	*p++ = (uint8_t)((model.lenSizeMinusOne & 3u) | 0xFCu);
+	*p++ = (uint8_t)((count & 0x1Fu) | 0xE0u);
 
-	ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);
 	if (ret != FF4_OK)
 		return ret;
 

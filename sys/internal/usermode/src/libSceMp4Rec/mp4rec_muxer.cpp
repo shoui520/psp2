@@ -62,30 +62,54 @@ uint32_t Mp4RecRescaleDuration(uint32_t ticks, uint32_t srcScale, uint32_t dstSc
 	return val;
 }
 
-static uint32_t SwapBe32(uint32_t v)
+static inline uint16_t Mp4RecToBe16(uint32_t v)
 {
-	return ((v & 0xFFU) << 24) | ((v & 0xFF00U) << 8) |
-		((v & 0xFF0000U) >> 8) | ((v >> 24) & 0xFFU);
+	union {
+		uint16_t value;
+		uint8_t byte[2];
+	} be;
+
+	be.byte[0] = (uint8_t)(v >> 8);
+	be.byte[1] = (uint8_t)v;
+	return be.value;
+}
+
+static inline uint32_t Mp4RecToBe32(uint32_t v)
+{
+	union {
+		uint32_t value;
+		uint8_t byte[4];
+	} be;
+
+	be.byte[2] = (uint8_t)(v >> 8);
+	be.byte[3] = (uint8_t)v;
+	be.byte[1] = (uint8_t)(v >> 16);
+	be.byte[0] = (uint8_t)(v >> 24);
+	return be.value;
 }
 
 int32_t Mp4RecBuildChapterData(uint8_t *outBuf, uint32_t outSize, const uint32_t *chapters,
 	uint32_t chapterCount, uint32_t totalDuration90k)
 {
-	(void)outSize;
-	outBuf[0] = 0;
-	*(uint16_t *)(outBuf + 2) = 0x0100U;
-	*(uint32_t *)(outBuf + 4) = 0;
-	*(uint32_t *)(outBuf + 12) = SwapBe32(totalDuration90k);
-
+	Mp4RecChapterData *data = (Mp4RecChapterData *)outBuf;
+	uint32_t *dst;
 	uint32_t count = 0;
-	uint32_t *dst = (uint32_t *)(outBuf + 20);
-	while (count < chapterCount && count < SCE_MP4REC_CHAPTER_NUM_MAX) {
-		uint32_t pts90k = (uint32_t)(90.0 * (double)chapters[count]);
-		dst[count] = SwapBe32(pts90k);
+
+	(void)outSize;
+	data->version = 0;
+	data->reserved = 0;
+	data->flags = 0x0100U;
+	data->totalDuration = Mp4RecToBe32(totalDuration90k);
+
+	dst = data->chapterTime;
+	for (int32_t i = 0; (uint32_t)i < chapterCount; i++) {
+		if (i >= SCE_MP4REC_CHAPTER_NUM_MAX)
+			break;
+		uint32_t pts90k = (uint32_t)(90.0 * (double)*chapters++);
+		*dst++ = Mp4RecToBe32(pts90k);
 		count++;
 	}
-	outBuf[16] = (uint8_t)((count >> 8) & 0xFFU);
-	outBuf[17] = (uint8_t)(count & 0xFFU);
+	data->chapterCount = Mp4RecToBe16(count);
 	return 0;
 }
 
@@ -1061,7 +1085,7 @@ int32_t Mp4Muxer::PrepareThumbnails(const AvrecThumbnailDesc *thumbs, uint32_t c
 		return MapFf4Error(ff4Res);
 
 	uint64_t hdrSize = 0;
-	ff4Res = Ff4WriteMtsdHeader(m_ff4Writer, NULL, 0, 0, &hdrSize);
+	ff4Res = Ff4WriteMtsdHeader(m_ff4Writer, NULL, 0, 0x400, &hdrSize);
 	if (ff4Res != 0)
 		return MapFf4Error(ff4Res);
 
@@ -1081,15 +1105,15 @@ int32_t Mp4Muxer::PrepareThumbnails(const AvrecThumbnailDesc *thumbs, uint32_t c
 		if (ff4Res != 0)
 			return MapFf4Error(ff4Res);
 
-		uint32_t attrBuf[14];
-		memset(attrBuf, 0, sizeof(attrBuf));
+		Mp4RecThumbnailAttr attr;
+		memset(&attr, 0, sizeof(attr));
 		uint32_t attrId = 1024;
 		if (thumbs[i].format == 1) {
-			attrBuf[0] = 0x504E4720U; /* 'PNG ' */
+			attr.codec = 0x504E4720U; /* 'PNG ' */
 			attrId = 1025;
 		}
-		((uint16_t *)attrBuf)[27] = thumbs[i].depth;
-		ff4Res = Ff4SetMtsdSampleDescAttr(m_ff4Writer, trackId, descId, attrId, attrBuf);
+		attr.depth = thumbs[i].depth;
+		ff4Res = Ff4SetMtsdSampleDescAttr(m_ff4Writer, trackId, descId, attrId, &attr);
 		if (ff4Res != 0)
 			return MapFf4Error(ff4Res);
 

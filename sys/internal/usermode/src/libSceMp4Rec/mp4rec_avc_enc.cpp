@@ -293,9 +293,10 @@ int32_t AvcEncoder::Encode(const void *yuv, uint32_t yuvSize, void *outBuf, uint
 			return ret;
 		if (nal.nalType == 5)
 			sawIdr = 1;
-		if (nal.addr < baseAddr || (nal.addr + nal.size) > endAddr)
+		uint32_t nalAddr = (uint32_t)(uintptr_t)nal.addr;
+		if (nalAddr < baseAddr || (nalAddr + nal.size) > endAddr)
 			return MP4REC_AVREC_ERR_VENC_INVALID_POINTER;
-		*(uint32_t *)(uintptr_t)(nal.addr - 4U) = WriteBe32(nal.size);
+		*(uint32_t *)(uintptr_t)(nalAddr - 4U) = WriteBe32(nal.size);
 	}
 
 	if (sawIdr != 0)
@@ -309,10 +310,10 @@ int32_t AvcEncoder::Encode(const void *yuv, uint32_t yuvSize, void *outBuf, uint
 int32_t AvcEncoder::GetParameterSets(void **outSps, uint32_t *outSpsSize,
 	void **outPps, uint32_t *outPpsSize)
 {
-	*outSps = m_encHandle.spsData;
-	*outSpsSize = m_encHandle.spsSize;
-	*outPps = m_encHandle.ppsData;
-	*outPpsSize = m_encHandle.ppsSize;
+	*outSps = m_encHandle.sps.addr;
+	*outSpsSize = m_encHandle.sps.size;
+	*outPps = m_encHandle.pps.addr;
+	*outPpsSize = m_encHandle.pps.size;
 	return 0;
 }
 

@@ -215,6 +215,7 @@ int32_t ff4_write_vprf_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const uint32_t *words, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t buf[44];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -224,17 +225,30 @@ int32_t ff4_write_vprf_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	ret = ff4_box_seek(sess, fileCtx, pos, 0);
 	if (ret == FF4_OK) {
 		ff4_memset(sess, buf, 0, sizeof(buf));
-		ff4_put_be32(buf + 4, words[0]);
-		ff4_put_be32(buf + 8, words[1]);
-		ff4_put_be32(buf + 12, words[2]);
-		ff4_put_be32(buf + 16, words[3]);
-		ff4_put_be32(buf + 20, words[4]);
-		ff4_put_be32(buf + 24, words[5]);
-		ff4_put_be32(buf + 28, words[6]);
-		ff4_put_be32(buf + 32, words[7]);
-		ff4_put_be32(buf + 36, words[8]);
-		ff4_put_be32(buf + 40, words[9]);
-		ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+		p = buf;
+		ff4_put_be32(p, 0);
+		p += 4;
+		ff4_put_be32(p, words[0]);
+		p += 4;
+		ff4_put_be32(p, words[1]);
+		p += 4;
+		ff4_put_be32(p, words[2]);
+		p += 4;
+		ff4_put_be32(p, words[3]);
+		p += 4;
+		ff4_put_be32(p, words[4]);
+		p += 4;
+		ff4_put_be32(p, words[5]);
+		p += 4;
+		ff4_put_be32(p, words[6]);
+		p += 4;
+		ff4_put_be32(p, words[7]);
+		p += 4;
+		ff4_put_be32(p, words[8]);
+		p += 4;
+		ff4_put_be32(p, words[9]);
+		p += 4;
+		ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 		if (ret == FF4_OK) {
 			if (outWritten != NULL)
 				*outWritten = total;
@@ -1197,6 +1211,7 @@ int32_t ff4_write_mtdt_item_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_
 				    uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t hdr[4];
+	uint8_t *p;
 	uint16_t packedLang;
 	uint64_t total = 0;
 	int32_t ret;
@@ -1210,10 +1225,13 @@ int32_t ff4_write_mtdt_item_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_
 
 	packedLang = (uint16_t)((entry->langCode & 0x7FFFu) | ((uint32_t)entry->isUtf16 << 15));
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
-	ff4_put_be16(hdr + 0, packedLang);
-	ff4_put_be16(hdr + 2, entry->dataType);
+	p = hdr;
+	ff4_put_be16(p, packedLang);
+	p += 2;
+	ff4_put_be16(p, entry->dataType);
+	p += 2;
 
-	ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);
 	if (ret == FF4_OK) {
 		ret = ff4_box_write(sess, fileCtx, entry->data, entry->size, NULL, &total);
 		if (ret == FF4_OK) {
@@ -1233,6 +1251,7 @@ int32_t ff4_write_mtdt_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	const Ff4MtdtEntry *cur;
 	uint32_t count = 0;
 	uint8_t hdr[2];
+	uint8_t *p;
 	uint64_t itemBoxSize = 0;
 	uint64_t total = 0;
 	int32_t ret;
@@ -1251,8 +1270,10 @@ int32_t ff4_write_mtdt_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 		return FF4_ERR_OVERFLOW;
 
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
-	ff4_put_be16(hdr, (uint16_t)count);
-	ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+	p = hdr;
+	ff4_put_be16(p, (uint16_t)count);
+	p += 2;
+	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);
 	if (ret != FF4_OK)
 		return ret;
 
@@ -1307,6 +1328,7 @@ int32_t ff4_write_mtdf_item_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_
 				    uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t hdr[4];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -1318,10 +1340,13 @@ int32_t ff4_write_mtdf_item_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_
 		return ret;
 
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
-	ff4_put_be16(hdr + 0, (uint16_t)(entry->langCode & 0x7FFFu));
-	ff4_put_be16(hdr + 2, entry->dataType);
+	p = hdr;
+	ff4_put_be16(p, (uint16_t)(entry->langCode & 0x7FFFu));
+	p += 2;
+	ff4_put_be16(p, entry->dataType);
+	p += 2;
 
-	ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);
 	if (ret == FF4_OK) {
 		ret = ff4_box_write(sess, fileCtx, entry->data, entry->size, NULL, &total);
 		if (ret == FF4_OK) {
@@ -1341,6 +1366,7 @@ int32_t ff4_write_mtdf_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	const Ff4MtdfEntry *cur;
 	uint32_t count = 0;
 	uint8_t hdr[2];
+	uint8_t *p;
 	uint64_t itemBoxSize = 0;
 	uint64_t total = 0;
 	int32_t ret;
@@ -1359,8 +1385,10 @@ int32_t ff4_write_mtdf_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 		return FF4_ERR_OVERFLOW;
 
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
-	ff4_put_be16(hdr, (uint16_t)count);
-	ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+	p = hdr;
+	ff4_put_be16(p, (uint16_t)count);
+	p += 2;
+	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);
 	if (ret != FF4_OK)
 		return ret;
 

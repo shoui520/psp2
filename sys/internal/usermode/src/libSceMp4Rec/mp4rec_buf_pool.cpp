@@ -9,13 +9,14 @@ int32_t BufferPoolFreeBlocks(BufferPool *pool, int32_t count)
 	BufferQueueTerm(&pool->queue);
 	if (pool->entries != NULL) {
 		for (int32_t i = 0; i < count; i++) {
-			BufferPoolBlock *blk = (BufferPoolBlock *)pool->entries[i].data;
-			if (blk != NULL) {
+			if (pool->entries[i].data != NULL) {
+				BufferPoolBlock *blk = (BufferPoolBlock *)pool->entries[i].data;
+
 				if (blk->data != NULL) {
 					alloc->Free(blk->data);
 					blk->data = NULL;
 				}
-				alloc->Free(blk);
+				alloc->Free(pool->entries[i].data);
 				pool->entries[i].data = NULL;
 			}
 		}

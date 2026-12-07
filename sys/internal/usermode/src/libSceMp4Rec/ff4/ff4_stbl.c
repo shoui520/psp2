@@ -196,6 +196,7 @@ int32_t ff4_write_od_es_id_inc_payload(Ff4SessionImpl *sess, void *fileCtx, uint
 {
 	const Ff4OdItemPlan *plan = (const Ff4OdItemPlan *)planPtr;
 	uint8_t buf[2];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -205,8 +206,10 @@ int32_t ff4_write_od_es_id_inc_payload(Ff4SessionImpl *sess, void *fileCtx, uint
 	ret = ff4_box_seek(sess, fileCtx, pos, 0);
 	if (ret == FF4_OK) {
 		ff4_memset(sess, buf, 0, sizeof(buf));
-		ff4_put_be16(buf, (uint16_t)plan->value);
-		ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+		p = buf;
+		ff4_put_be16(p, (uint16_t)plan->value);
+		p += 2;
+		ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 		if (ret == FF4_OK) {
 			if (outWritten != NULL)
 				*outWritten = total;
@@ -246,6 +249,7 @@ int32_t ff4_write_od_entry_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t
 	const Ff4OdEntryPlan *plan = (const Ff4OdEntryPlan *)planPtr;
 	const Ff4OdItemPlan *cur;
 	uint8_t hdr[2];
+	uint8_t *p;
 	uint16_t packed;
 	uint64_t total = 0;
 	int32_t ret;
@@ -259,8 +263,10 @@ int32_t ff4_write_od_entry_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t
 
 	packed = (uint16_t)(((plan->odId & 0x3FFu) << 6) | 0x1Fu);
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
-	ff4_put_be16(hdr, packed);
-	ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+	p = hdr;
+	ff4_put_be16(p, packed);
+	p += 2;
+	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);
 	if (ret != FF4_OK)
 		return ret;
 
@@ -1916,6 +1922,7 @@ int32_t ff4_write_stsd_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, 
 	const Ff4StsdListPlan *plan = (const Ff4StsdListPlan *)stsdListPlan;
 	const Ff4StsdPlan *cur;
 	uint8_t hdr[8];
+	uint8_t *p;
 	uint32_t count = 0;
 	uint64_t total = 0;
 	int32_t ret;
@@ -1932,8 +1939,12 @@ int32_t ff4_write_stsd_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, 
 		return ret;
 
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
-	ff4_put_be32(hdr + 4, count);
-	ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+	p = hdr;
+	ff4_put_be32(p, 0);
+	p += 4;
+	ff4_put_be32(p, count);
+	p += 4;
+	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);
 	if (ret != FF4_OK)
 		return ret;
 
