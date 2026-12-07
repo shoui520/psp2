@@ -298,7 +298,7 @@ int mtpCmdSendCapabilityInfo(const MtpOperation *operation, MtpOperation *respon
 {
 	SceUInt32 remaining = 0;
 	CapabilityInfoParser parser;
-	SceUInt32 result;
+	SceUInt32 result[1];
 	char *buf = NULL;
 	SceUInt32 size;
 	int ret;
@@ -338,8 +338,8 @@ int mtpCmdSendCapabilityInfo(const MtpOperation *operation, MtpOperation *respon
 	}
 	parser.Terminate();
 	mtpUtilFree(buf);
-	result = 0;
-	mtpUtilSetMtpResponse(MTP_RESPONSE_OK, &result, 1, operation, response);
+	result[0] = 0;
+	mtpUtilSetMtpResponse(MTP_RESPONSE_OK, result, 1, operation, response);
 	return 0;
 free:
 	if (buf != NULL)
@@ -388,7 +388,7 @@ int mtpCmdSendInitiatorInfo(const MtpOperation *operation, MtpOperation *respons
 {
 	SceUInt32 remaining = 0;
 	InitiatorInfoParser parser;
-	SceUInt32 result;
+	SceUInt32 result[1];
 	char *buf;
 	SceUInt32 size;
 	int ret;
@@ -430,8 +430,8 @@ int mtpCmdSendInitiatorInfo(const MtpOperation *operation, MtpOperation *respons
 	parser.Terminate();
 	if (mtpStatusGetPlatformClass() == MTP_PLATFORM_CLASS_PS)
 		mtpStatusSetState(5, -1, 0);
-	result = 0;
-	mtpUtilSetMtpResponse(MTP_RESPONSE_OK, &result, 1, operation, response);
+	result[0] = 0;
+	mtpUtilSetMtpResponse(MTP_RESPONSE_OK, result, 1, operation, response);
 	return 0;
 free:
 	if (buf != NULL)

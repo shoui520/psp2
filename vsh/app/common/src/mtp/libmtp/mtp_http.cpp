@@ -173,7 +173,7 @@ int mtpCmdHttpSendData(MtpOperation *operation, MtpOperation *response)
 	SceUInt32 contextId = operation->param[0];
 	SceUInt32 code = MTP_RESPONSE_GENERAL_ERROR;
 	MtpContext *context = NULL;
-	SceUInt32 result;
+	SceUInt32 result[1];
 	SceUInt64 size = 0;
 	int ret;
 
@@ -214,8 +214,8 @@ int mtpCmdHttpSendData(MtpOperation *operation, MtpOperation *response)
 	}
 	mtpContextPutContext(context, 1);
 	code = MTP_RESPONSE_OK;
-	result = 0;
-	mtpUtilSetMtpResponse(MTP_RESPONSE_OK, &result, 1, operation, response);
+	result[0] = 0;
+	mtpUtilSetMtpResponse(MTP_RESPONSE_OK, result, 1, operation, response);
 	return 0;
 error:
 	if (context != NULL)
@@ -231,9 +231,9 @@ int mtpCmdHttpSendProperty(MtpOperation *operation, MtpOperation *response)
 	SceUInt16 code = MTP_RESPONSE_GENERAL_ERROR;
 	MtpContext *context = NULL;
 	MtpHttpRequest *request;
-	char dateString[20];
-	SceUInt32 result;
 	MtpString date;
+	SceUInt32 result[1];
+	char dateString[20];
 	SceUInt8 *buf;
 	int ret;
 
@@ -278,8 +278,8 @@ int mtpCmdHttpSendProperty(MtpOperation *operation, MtpOperation *response)
 		mtpUtilStringToDateTime(dateString, &request->mtime);
 	mtpUtilFree(buf);
 	mtpContextPutContext(context, 1);
-	result = 0;
-	mtpUtilSetMtpResponse(MTP_RESPONSE_OK, &result, 1, operation, response);
+	result[0] = 0;
+	mtpUtilSetMtpResponse(MTP_RESPONSE_OK, result, 1, operation, response);
 	return 0;
 free:
 	if (buf != NULL)

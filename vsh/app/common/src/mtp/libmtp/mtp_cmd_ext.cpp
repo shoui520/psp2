@@ -1078,7 +1078,7 @@ int mtpCmdSendObjectThumbnail(const MtpOperation *operation, MtpOperation *respo
 	SceUInt32 length = 0;
 	MtpContext *context = NULL;
 	SceUInt64 size = 0;
-	SceUInt32 param;
+	SceUInt32 param[1];
 	int ret;
 	int n;
 
@@ -1127,8 +1127,8 @@ int mtpCmdSendObjectThumbnail(const MtpOperation *operation, MtpOperation *respo
 	}
 	mtpContextPutContext(context, 1);
 	code = MTP_RESPONSE_OK;
-	param = 0;
-	mtpUtilSetMtpResponse(MTP_RESPONSE_OK, &param, 1, operation, response);
+	param[0] = 0;
+	mtpUtilSetMtpResponse(MTP_RESPONSE_OK, param, 1, operation, response);
 	return 0;
 error:
 	if (context != NULL)
@@ -1399,7 +1399,7 @@ int mtpCmdSendPartOfObject(const MtpOperation *operation, MtpOperation *response
 	SceUInt32 code = MTP_RESPONSE_GENERAL_ERROR;
 	SceUInt64 size = 0;
 	MtpContext *context = NULL;
-	SceUInt32 param;
+	SceUInt32 param[1];
 	int ret;
 	int n;
 
@@ -1463,8 +1463,8 @@ int mtpCmdSendPartOfObject(const MtpOperation *operation, MtpOperation *response
 	}
 	mtpContextPutContext(context, 1);
 	code = MTP_RESPONSE_OK;
-	param = 0;
-	mtpUtilSetMtpResponse(MTP_RESPONSE_OK, &param, 1, operation, response);
+	param[0] = 0;
+	mtpUtilSetMtpResponse(MTP_RESPONSE_OK, param, 1, operation, response);
 	mtpCoreSetImportRunning(0);
 	mtpCoreSetImportContextId(0);
 	return 0;
