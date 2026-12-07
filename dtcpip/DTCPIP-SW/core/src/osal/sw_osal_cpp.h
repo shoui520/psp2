@@ -242,6 +242,8 @@ public:
 	SwListNode *node() const { return m_node; }
 
 private:
+	friend class SwListBase;
+
 	SwListNode *m_node;
 };
 
@@ -261,7 +263,12 @@ public:
 	int pushFront(const uintptr_t &val);
 	int pushBack(const uintptr_t &val);
 	int popBack();
-	SwListIterator erase(SwListIterator it);
+	SwListIterator insert(const SwListIterator &pos, const uintptr_t &value);
+	void insertFill(const SwListIterator &pos, size_t count,
+			const uintptr_t &value);
+	void insertRange(const SwListIterator &pos, const SwListIterator &first,
+			 const SwListIterator &last);
+	SwListIterator erase(SwListIterator &it);
 	void clear();
 
 private:

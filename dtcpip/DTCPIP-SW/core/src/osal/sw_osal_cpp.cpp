@@ -833,8 +833,9 @@ SwListBase::SwListBase(size_t count, uintptr_t value) : m_sentinel(NULL)
 {
 	m_sentinel = swListAllocNodeCopy(this);
 	swLinkSelfCopy(this, m_sentinel);
-	for (size_t i = 0; i < count; ++i)
-		pushBack(value);
+	SwListIterator endIt = end();
+
+	insertFill(endIt, count, value);
 }
 
 SwListBase::SwListBase(size_t count) : m_sentinel(NULL)
@@ -859,8 +860,11 @@ SwListBase::SwListBase(const SwListIterator &first, const SwListIterator &last)
 {
 	m_sentinel = swListAllocNodeCopy(this);
 	swLinkSelfCopy(this, m_sentinel);
-	for (SwListIterator it = first; it != last; ++it)
-		pushBack(*it);
+	SwListIterator endIt = end();
+	SwListIterator firstCopy(first);
+	SwListIterator lastCopy(last);
+
+	insertRange(endIt, firstCopy, lastCopy);
 }
 
 SwListBase::~SwListBase()
@@ -940,15 +944,65 @@ int SwListBase::popBack()
 	return 0;
 }
 
-SwListIterator SwListBase::erase(SwListIterator it)
+SwListIterator SwListBase::insert(const SwListIterator &pos,
+				  const uintptr_t &value)
 {
-	SwListNode *node = it.node();
-	if (!node || node == m_sentinel)
-		return end();
-	SwListNode *next = node->next;
-	node->prev->next = next;
-	next->prev = node->prev;
-	delete node;
+	SwListNode *node = swListAllocNodeCopy(this);
+	SwListNode *current;
+	SwListNode *prev;
+
+	node->value = value;
+	prev = pos.m_node->prev;
+	current = pos.m_node;
+	node->next = current;
+	node->prev = prev;
+	prev->next = node;
+	current->prev = node;
+	SwListIterator result;
+	result.m_node = node;
+	return result;
+}
+
+void SwListBase::insertFill(const SwListIterator &pos, size_t count,
+			    const uintptr_t &value)
+{
+	SwListIterator tmp;
+
+	for (size_t i = 0; i < count; ++i) {
+		SwListIterator posCopy(pos);
+		SwListIterator inserted = insert(posCopy, value);
+
+		tmp = inserted;
+	}
+}
+
+void SwListBase::insertRange(const SwListIterator &pos,
+			     const SwListIterator &first,
+			     const SwListIterator &last)
+{
+	SwListIterator tmp;
+	SwListIterator it(first);
+
+	while (it != last) {
+		SwListIterator posCopy(pos);
+		SwListIterator valueIt(it);
+		SwListIterator inserted = insert(posCopy, *valueIt);
+
+		++it;
+		tmp = inserted;
+	}
+}
+
+SwListIterator SwListBase::erase(SwListIterator &it)
+{
+	SwListIterator tmp;
+	SwListNode *prev = it.m_node->prev;
+	SwListNode *next = it.m_node->next;
+
+	prev->next = next;
+	next->prev = prev;
+	swListDestroyNodeCopy(this, it.m_node, 0);
+	it.m_node = NULL;
 	return SwListIterator(next);
 }
 
