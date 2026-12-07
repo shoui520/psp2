@@ -122,6 +122,14 @@ extern "C" void swAkeSessionEntryDelete(SwAkeSessionEntry *entry)
 }
 
 
+SwMwEventObserver::SwMwEventObserver()
+{
+}
+
+SwAkeObserverBase::SwAkeObserverBase()
+{
+}
+
 SwAkeObserverB::~SwAkeObserverB()
 {
 }
@@ -376,6 +384,9 @@ SwTimeoutThread::SwTimeoutThread(uint32_t arg)
 	m_timeoutExtra[2].flag = 0;
 }
 
+extern "C" int swByteClearCopy11(void *self);
+extern "C" int swByteClearCopy12(void *self);
+extern "C" int swTimeoutInitCopy12(void *self);
 extern "C" int swByteClearCopy04(void *self);
 extern "C" int swByteClearCopy05(void *self);
 extern "C" int swByteClearCopy09(void *self);
@@ -424,6 +435,23 @@ int SwTimeoutThread::resetTimeoutState()
 	((void (*)(SwTimeoutThread *))(*(void ***)this)[8])(this);
 	m_value = 1;
 	return 1;
+}
+
+int SwTimeoutThread::handleTimeoutStateAlt(uint32_t *message)
+{
+	int result;
+
+	if (m_value == 0x2000000 || (result = (int)m_value) == 0x1000000) {
+		if (message[0] == 2) {
+			swByteClearCopy11(this);
+			swByteClearCopy04(this);
+			swByteClearCopy12(this);
+			swTimeoutInitCopy12(this);
+			return (int)(m_value = 0x800000);
+		}
+		return ((int (*)(SwTimeoutThread *))(*(void ***)this)[11])(this);
+	}
+	return result;
 }
 
 int SwTimeoutThread::handleTimeoutState(uint32_t *message)

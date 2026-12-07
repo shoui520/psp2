@@ -1269,6 +1269,31 @@ int swByte18GateCopy(void *self)
 	return result;
 }
 
+/* expected-procedure gates on the AKE session state (0x8103034A/0x8103B0AA) */
+struct SwAkeStatusGateView {
+	unsigned char gap[0x27];
+	unsigned char procedure;
+	unsigned char statusCode;
+};
+
+unsigned char g_swAkeStatusGateRelaxed;
+
+int swAkeStatusGateFifteenCopy(void *self)
+{
+	struct SwAkeStatusGateView *view = (struct SwAkeStatusGateView *)self;
+
+	return (view->procedure == 0 && view->statusCode == 0x0F) ||
+	       g_swAkeStatusGateRelaxed == 0;
+}
+
+int swAkeStatusGateZeroCopy(void *self)
+{
+	struct SwAkeStatusGateView *view = (struct SwAkeStatusGateView *)self;
+
+	return (view->procedure == 0 && view->statusCode == 0) ||
+	       g_swAkeStatusGateRelaxed == 0;
+}
+
 int *swReturnZeroFlagCopy(int *out)
 {
 	*out = 1;

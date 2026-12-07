@@ -260,6 +260,7 @@ public:
 
 	bool empty() const;
 	size_t size() const;
+	uintptr_t &back();
 	SwListIterator begin();
 	SwListIterator end();
 	int pushFront(const uintptr_t &val);

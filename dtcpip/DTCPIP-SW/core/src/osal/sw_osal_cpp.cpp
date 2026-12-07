@@ -903,6 +903,11 @@ size_t SwListBase::size() const
 	return n;
 }
 
+uintptr_t &SwListBase::back()
+{
+	return m_sentinel->prev->value;
+}
+
 SwListIterator SwListBase::begin()
 {
 	return SwListIterator(m_sentinel->next);

@@ -2148,6 +2148,17 @@ static void swDepAesEngineInit(struct SwDepAesProc *eng, struct SwDepProc *proc,
 	eng->proc = proc;
 }
 
+int swDepAesEngineTeardown(struct SwDepAesProc *eng)
+{
+	swDepStreamTraceNoopCopy5(&eng->endReq);
+	swDepStreamTraceNoopCopy6(&eng->addReq);
+	swDepStreamTraceNoopCopy7(&eng->ring);
+	swDepStreamTraceNoopCopy8(&eng->hw);
+	swDepMsgQueueFini(&eng->srcQueue);
+	swDepMsgQueueFini(&eng->reqSrcQ);
+	return swDepMsgQueueFini(&eng->reqDstQ);
+}
+
 static int swDepAesEngineFini(struct SwDepAesProc *eng)
 {
 	swDepAesHwFini(&eng->hw);

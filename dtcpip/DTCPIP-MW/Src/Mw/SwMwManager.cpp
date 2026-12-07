@@ -1558,6 +1558,17 @@ static void *g_swMwManagerSlotsVtable[16] = {
 	(void *)SwMwManagerOnSinkAuthFailed,
 };
 
+extern "C" void _ZN17SwAkeObserverBaseC2Ev(void *self);
+
+/* the sink-slots base constructor: the observer vptr and a null owner */
+extern "C" void *SwMwManagerSinkSlotsConstruct(struct SwMwManagerSinkSlots *slots)
+{
+	_ZN17SwAkeObserverBaseC2Ev(slots);
+	slots->table = g_swMwManagerSlotsVtable;
+	slots->owner = NULL;
+	return slots;
+}
+
 /* construct and tear down the SwMwManager base fields */
 extern "C" struct SwMwManager *SwMwManagerBaseConstruct(struct SwMwManager *manager)
 {

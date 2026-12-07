@@ -79,6 +79,7 @@ public:
 
 	int resetTimeoutState();
 	int handleTimeoutState(uint32_t *message);
+	int handleTimeoutStateAlt(uint32_t *message);
 
 private:
 	struct TimeoutSlot {
@@ -176,12 +177,14 @@ public:
 /* event observer base (vtable 0x8109A004): a virtual destructor only */
 class SwMwEventObserver {
 public:
+	SwMwEventObserver();
 	virtual ~SwMwEventObserver();
 };
 
 /* callback observer base (vtable 0x81099F74): a virtual destructor only */
 class SwAkeObserverBase {
 public:
+	SwAkeObserverBase();
 	virtual ~SwAkeObserverBase();
 };
 
