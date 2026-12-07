@@ -236,7 +236,7 @@ struct SwLinkPairView {
 	void *second;
 };
 
-int swLinkSelfCopy(int reserved, void *node)
+int swLinkSelfCopy(void *reserved, void *node)
 {
 	struct SwLinkPairView *link = (struct SwLinkPairView *)node;
 

@@ -258,8 +258,9 @@ public:
 	size_t size() const;
 	SwListIterator begin();
 	SwListIterator end();
-	int pushFront(uintptr_t val);
-	int pushBack(uintptr_t val);
+	int pushFront(const uintptr_t &val);
+	int pushBack(const uintptr_t &val);
+	int popBack();
 	SwListIterator erase(SwListIterator it);
 	void clear();
 

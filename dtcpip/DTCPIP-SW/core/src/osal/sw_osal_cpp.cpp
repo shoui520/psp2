@@ -799,53 +799,56 @@ extern "C" int swStringMemberGet(void *self, SwString *out)
 
 /* ---- SwListBase ---- */
 
+extern "C" int swLinkSelfCopy(void *reserved, void *node);
+
+extern "C" SwListNode *swListAllocNodeCopy(void *owner)
+{
+	SwListNode *node = new (std::nothrow) SwListNode;
+
+	(void)owner;
+	if (node != NULL) {
+		node->vptr = NULL;
+		node->next = NULL;
+		node->prev = NULL;
+	}
+	return node;
+}
+
+extern "C" int swListDestroyNodeCopy(void *owner, SwListNode *node, int flag)
+{
+	(void)owner;
+	(void)flag;
+	delete node;
+	return 0;
+}
+
 SwListBase::SwListBase()
 	: m_sentinel(NULL)
 {
-	m_sentinel = new (std::nothrow) SwListNode;
-	if (m_sentinel) {
-		m_sentinel->vptr = NULL;
-		m_sentinel->next = m_sentinel;
-		m_sentinel->prev = m_sentinel;
-		m_sentinel->value = 0;
-	}
+	m_sentinel = swListAllocNodeCopy(this);
+	swLinkSelfCopy(this, m_sentinel);
 }
 
 SwListBase::SwListBase(size_t count, uintptr_t value) : m_sentinel(NULL)
 {
-	m_sentinel = new (std::nothrow) SwListNode;
-	if (m_sentinel) {
-		m_sentinel->vptr = NULL;
-		m_sentinel->next = m_sentinel;
-		m_sentinel->prev = m_sentinel;
-		m_sentinel->value = 0;
-	}
+	m_sentinel = swListAllocNodeCopy(this);
+	swLinkSelfCopy(this, m_sentinel);
 	for (size_t i = 0; i < count; ++i)
 		pushBack(value);
 }
 
 SwListBase::SwListBase(size_t count) : m_sentinel(NULL)
 {
-	m_sentinel = new (std::nothrow) SwListNode;
-	if (m_sentinel) {
-		m_sentinel->vptr = NULL;
-		m_sentinel->next = m_sentinel;
-		m_sentinel->prev = m_sentinel;
-		m_sentinel->value = 0;
-	}
+	m_sentinel = swListAllocNodeCopy(this);
+	swLinkSelfCopy(this, m_sentinel);
 	for (size_t i = 0; i < count; ++i)
 		pushBack(0);
 }
 
 SwListBase::SwListBase(const SwListBase &other) : m_sentinel(NULL)
 {
-	m_sentinel = new (std::nothrow) SwListNode;
-	if (m_sentinel) {
-		m_sentinel->vptr = NULL;
-		m_sentinel->next = m_sentinel;
-		m_sentinel->prev = m_sentinel;
-		m_sentinel->value = 0;
-	}
+	m_sentinel = swListAllocNodeCopy(this);
+	swLinkSelfCopy(this, m_sentinel);
 	for (SwListNode *node = other.m_sentinel->next; node != other.m_sentinel;
 	     node = node->next)
 		pushBack(node->value);
@@ -854,13 +857,8 @@ SwListBase::SwListBase(const SwListBase &other) : m_sentinel(NULL)
 SwListBase::SwListBase(const SwListIterator &first, const SwListIterator &last)
 	: m_sentinel(NULL)
 {
-	m_sentinel = new (std::nothrow) SwListNode;
-	if (m_sentinel) {
-		m_sentinel->vptr = NULL;
-		m_sentinel->next = m_sentinel;
-		m_sentinel->prev = m_sentinel;
-		m_sentinel->value = 0;
-	}
+	m_sentinel = swListAllocNodeCopy(this);
+	swLinkSelfCopy(this, m_sentinel);
 	for (SwListIterator it = first; it != last; ++it)
 		pushBack(*it);
 }
@@ -868,7 +866,7 @@ SwListBase::SwListBase(const SwListIterator &first, const SwListIterator &last)
 SwListBase::~SwListBase()
 {
 	clear();
-	delete m_sentinel;
+	swListDestroyNodeCopy(this, m_sentinel, 1);
 	m_sentinel = NULL;
 }
 
@@ -897,35 +895,48 @@ SwListIterator SwListBase::end()
 	return SwListIterator(m_sentinel);
 }
 
-int SwListBase::pushFront(uintptr_t val)
+int SwListBase::pushFront(const uintptr_t &val)
 {
-	if (!m_sentinel)
-		return 1;
-	SwListNode *node = new (std::nothrow) SwListNode;
-	if (!node)
-		return 2;
-	node->vptr = NULL;
+	SwListNode *node = swListAllocNodeCopy(this);
+	SwListNode *sentinel;
+	SwListNode *first;
+
 	node->value = val;
-	node->next = m_sentinel->next;
-	node->prev = m_sentinel;
-	m_sentinel->next->prev = node;
-	m_sentinel->next = node;
+	sentinel = m_sentinel;
+	first = sentinel->next;
+	node->prev = sentinel;
+	node->next = first;
+	sentinel->next = node;
+	first->prev = node;
 	return 0;
 }
 
-int SwListBase::pushBack(uintptr_t val)
+int SwListBase::pushBack(const uintptr_t &val)
 {
-	if (!m_sentinel)
-		return 1;
-	SwListNode *node = new (std::nothrow) SwListNode;
-	if (!node)
-		return 2;
-	node->vptr = NULL;
+	SwListNode *node = swListAllocNodeCopy(this);
+	SwListNode *last;
+	SwListNode *sentinel;
+
 	node->value = val;
-	node->next = m_sentinel;
-	node->prev = m_sentinel->prev;
-	m_sentinel->prev->next = node;
-	m_sentinel->prev = node;
+	last = m_sentinel->prev;
+	sentinel = m_sentinel;
+	node->prev = last;
+	node->next = sentinel;
+	last->next = node;
+	sentinel->prev = node;
+	return 0;
+}
+
+int SwListBase::popBack()
+{
+	SwListNode *last = m_sentinel->prev;
+	SwListNode *prev = m_sentinel->prev->prev;
+	SwListNode *sentinel = m_sentinel;
+
+	prev->next = sentinel;
+	sentinel->prev = prev;
+	swListDestroyNodeCopy(this, last, 0);
+	last = NULL;
 	return 0;
 }
 
@@ -943,16 +954,16 @@ SwListIterator SwListBase::erase(SwListIterator it)
 
 void SwListBase::clear()
 {
-	if (!m_sentinel)
-		return;
 	SwListNode *cur = m_sentinel->next;
+
 	while (cur != m_sentinel) {
-		SwListNode *next = cur->next;
-		delete cur;
-		cur = next;
+		SwListNode *entry = cur;
+
+		cur = cur->next;
+		swListDestroyNodeCopy(this, entry, 0);
+		entry = NULL;
 	}
-	m_sentinel->next = m_sentinel;
-	m_sentinel->prev = m_sentinel;
+	swLinkSelfCopy(this, m_sentinel);
 }
 
 /* ---- SwMutex & SwCondition ---- */
