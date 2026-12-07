@@ -2306,3 +2306,46 @@ extern "C" void *swListIteratorDecrementCopy(void *self, void *other, int postOp
 		((struct SwListIteratorPrevView *)
 		 ((struct SwListIteratorCopyView *)other)->node)->prev;
 }
+
+struct SwListIteratorMiddleThunk {
+	SwListIterator iter;
+	SwListIteratorMiddleThunk(const SwListIterator &other);
+};
+SwListIteratorMiddleThunk::SwListIteratorMiddleThunk(const SwListIterator &other)
+	: iter(other)
+{
+}
+
+extern "C" void _ZN25SwListIteratorMiddleThunkC1ERK14SwListIterator(void *self, const void *other);
+extern "C" void *swCursorValueAdvanceCopy1(void *self);
+extern "C" void *swCursorValueAdvanceCopy2(void *self);
+extern "C" void *swCursorPrevCopy1(void *self);
+extern "C" void *swCursorPrevCopy2(void *self);
+
+extern "C" void *swListIteratorValueAdvanceCopy1(void *self, void *other, int postOpTag)
+{
+	(void)postOpTag;
+	_ZN25SwListIteratorMiddleThunkC1ERK14SwListIterator(self, other);
+	return swCursorValueAdvanceCopy1(other);
+}
+
+extern "C" void *swListIteratorPrevCopy2(void *self, void *other, int postOpTag)
+{
+	(void)postOpTag;
+	_ZN25SwListIteratorMiddleThunkC1ERK14SwListIterator(self, other);
+	return swCursorPrevCopy2(other);
+}
+
+extern "C" void *swListIteratorValueAdvanceCopy2(void *self, void *other, int postOpTag)
+{
+	(void)postOpTag;
+	_ZN28SwListIteratorDecrementThunkC1ERK14SwListIterator(self, other);
+	return swCursorValueAdvanceCopy2(other);
+}
+
+extern "C" void *swListIteratorPrevCopy1(void *self, void *other, int postOpTag)
+{
+	(void)postOpTag;
+	_ZN23SwListIteratorBaseThunkC1ERK14SwListIterator(self, other);
+	return swCursorPrevCopy1(other);
+}
