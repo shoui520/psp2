@@ -81,11 +81,11 @@ public:
 	SwAkeTcpChannel();
 	virtual ~SwAkeTcpChannel();
 
-	int connectTo(const SwNetAddress &addr, int timeoutMs = 5000);
-	int attachAccepted(SwTcpSocket *clientSock, const SwSocket &serverSock);
-	int listenOn(const SwNetAddress &addr);
-	int acceptChannel(SwAkeTcpChannel **outChannel);
-	int waitReadable(int timeoutMs);
+	virtual int connectTo(const SwNetAddress &addr, int timeoutMs = 5000);
+	virtual int attachAccepted(SwTcpSocket *clientSock, const SwSocket &serverSock);
+	virtual int listenOn(const SwNetAddress &addr);
+	virtual int acceptChannel(SwAkeTcpChannel **outChannel);
+	virtual int waitReadable(int timeoutMs);
 	__attribute__((always_inline)) int sendPacket(SwAkePacket *pkt)
 	{
 		if (!pkt)
@@ -110,18 +110,21 @@ public:
 		}
 		return 0;
 	}
-	int sendRaw(const void *buf, uint32_t len);
+	virtual int sendRaw(const void *buf, uint32_t len);
 	int recvPacket(SwAkePacket **outPkt, int timeoutMs);
 	int getPeerTtl();
+	int getLocalAddress(SwNetAddress &out);
+	int getSocketFd(int *outFd);
 	int getPeerAddress(SwNetAddress &out);
-	void cancel();
-	void close();
+	int disconnectSocket();
+	int cancel();
+	int close();
 
 private:
 	static int configureSocket(SwTcpSocket *sock);
 	int fillBuffer(int timeoutMs);
 	bool hasHeader() const { return m_bufUsed >= 3; }
-	bool hasFullFrame(uint16_t payloadLen) const { return m_bufUsed >= (uint32_t)payloadLen + 3u; }
+	__attribute__((always_inline)) bool hasFullFrame(uint16_t payloadLen) const { return m_bufUsed >= (uint32_t)payloadLen + 3u; }
 
 	SwTcpSocket *m_sock;		/* +0x04 */
 	uint8_t m_rxBuf[1036];		/* +0x08 */

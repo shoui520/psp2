@@ -273,6 +273,8 @@ SwWorkerThreadBase::~SwWorkerThreadBase()
 
 /* ---- SwAkeTcpChannel ---- */
 
+extern const int g_swInvalidFd;
+
 SwAkeTcpChannel::SwAkeTcpChannel()
 	: m_sock(NULL), m_bufUsed(0), m_ttlEnabled(1),
 	  m_ttlProbe(), m_lastErr(0), m_cancelFlag(0)
@@ -461,6 +463,34 @@ int SwAkeTcpChannel::getPeerTtl()
 	return m_ttlProbe.getPeerTtl();
 }
 
+int SwAkeTcpChannel::getLocalAddress(SwNetAddress &out)
+{
+	if (!m_sock)
+		return 4;
+	return m_sock->getLocalAddress(out);
+}
+
+int SwAkeTcpChannel::getSocketFd(int *outFd)
+{
+	int err = 8;
+
+	if (m_sock != NULL) {
+		int fd = m_sock->fd();
+		*outFd = fd;
+		if (fd != g_swInvalidFd)
+			return 0;
+	}
+	return err;
+}
+
+int SwAkeTcpChannel::disconnectSocket()
+{
+	if (!m_sock)
+		return 4;
+	m_sock->close();
+	return 0;
+}
+
 int SwAkeTcpChannel::getPeerAddress(SwNetAddress &out)
 {
 	if (!m_sock)
@@ -468,22 +498,21 @@ int SwAkeTcpChannel::getPeerAddress(SwNetAddress &out)
 	return m_sock->getPeerAddress(out);
 }
 
-void SwAkeTcpChannel::cancel()
+int SwAkeTcpChannel::cancel()
 {
-	m_cancelFlag = 1;
+	m_lastErr = 1;
+	return 1;
 }
 
-void SwAkeTcpChannel::close()
+int SwAkeTcpChannel::close()
 {
+	if (m_sock == NULL)
+		return 4;
+	m_sock->close();
+	delete m_sock;
+	m_sock = NULL;
 	m_ttlProbe.close();
-	if (m_sock) {
-		m_sock->close();
-		delete m_sock;
-		m_sock = NULL;
-	}
-	m_bufUsed = 0;
-	m_lastErr = 0;
-	m_cancelFlag = 0;
+	return 0;
 }
 
 /* ---- SwAkeSessionList ---- */

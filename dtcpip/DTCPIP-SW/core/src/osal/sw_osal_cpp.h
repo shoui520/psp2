@@ -209,7 +209,7 @@ class SwListIterator {
 public:
 	SwListIterator();
 	explicit SwListIterator(SwListNode *node) : m_node(node) {}
-	SwListIterator(const SwListIterator &other) : m_node(other.m_node) {}
+	SwListIterator(const SwListIterator &other);
 	virtual ~SwListIterator() {}
 
 	SwListIterator &operator=(const SwListIterator &other)

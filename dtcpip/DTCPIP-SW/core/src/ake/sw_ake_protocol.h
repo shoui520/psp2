@@ -20,6 +20,7 @@ public:
 	virtual ~SwAkeSessionUnit();
 
 	int init();
+	int sendRaw(const void *buf, uint32_t len);
 
 private:
 	SwAkeTcpChannel *m_channel;	/* +0x04 */

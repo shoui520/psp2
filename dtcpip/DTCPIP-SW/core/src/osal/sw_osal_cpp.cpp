@@ -450,6 +450,10 @@ SwTripleHolder::~SwTripleHolder()
 {
 }
 
+SwListIterator::SwListIterator(const SwListIterator &other) : m_node(other.m_node)
+{
+}
+
 SwListIterator::SwListIterator() : m_node(NULL)
 {
 }
@@ -495,6 +499,15 @@ struct SwStringBufThunk {
 };
 
 SwStringBufThunk::SwStringBufThunk(size_t cap, const char *src, size_t len)
+	: buf(cap, src, len)
+{
+}
+
+struct SwStringBufBaseThunk {
+	SwStringBuf buf;
+	SwStringBufBaseThunk(size_t cap, const char *src, size_t len);
+};
+SwStringBufBaseThunk::SwStringBufBaseThunk(size_t cap, const char *src, size_t len)
 	: buf(cap, src, len)
 {
 }
@@ -2225,3 +2238,5 @@ extern "C" int swTimeoutStateAdvanceCopy08(void *self)
 	swByteClearCopy12(self);
 	return swByteClearCopy13(self);
 }
+
+extern const int g_swInvalidFd = -1;

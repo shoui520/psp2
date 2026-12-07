@@ -146,22 +146,20 @@ int SwTripleOwner::init()
 	return err;
 }
 
-extern "C" int swSerializeHeadersCopy08(SwAkePacket *self, unsigned char *out,
-					     unsigned int *offset);
-
 int SwTripleOwner::sendPacket(SwAkePacket *pkt)
 {
 	if (m_unit == NULL || m_timer == NULL)
 		return 4;
+	int err = 0;
 	SwScopedArray<uint8_t> frame(1035);
 	uint32_t len = 0;
-	int err = swSerializeHeadersCopy08(pkt, frame.get(), &len);
+	err = pkt->serializeHeaders(frame.get(), &len);
 	if (err == 0) {
-		bool started = true;
-		if (pkt->statusCode() == 0 || pkt->statusCode() == 1)
-			started = m_timer->startTimer(0) != 0;
+		uint8_t started = 1;
+		if (pkt->statusCode() != 0)
+			started = (uint8_t)m_timer->startTimer(0);
 		if (started)
-			err = m_channel->sendRaw(frame.get(), len);
+			err = m_unit->sendRaw(frame.get(), len);
 		else
 			err = 1034;
 	}
@@ -190,6 +188,13 @@ __attribute__((used)) SwAkeSessionUnit::~SwAkeSessionUnit()
 __attribute__((used)) int SwAkeSessionUnit::init()
 {
 	return 0;
+}
+
+int SwAkeSessionUnit::sendRaw(const void *buf, uint32_t len)
+{
+	if (buf == NULL)
+		return 5;
+	return m_channel->sendRaw(buf, len);
 }
 
 /* ---- SwAkeSessionUnitAux ---- */
@@ -522,6 +527,17 @@ int SwAkePacket::getAkeHeader(void *out7, uint32_t *offset) const
 	memcpy(out7, m_akeHdr7, 7);
 	*offset += 7;
 	return 0;
+}
+
+int SwAkePacket::serializeHeaders(uint8_t *out, uint32_t *offset) const
+{
+	*offset = 0;
+	if (out == NULL)
+		return 5;
+	int err = SwAkeFrameBase::getFrameHeader(out, offset);
+	if (err == 0)
+		return SwAkePacket::getAkeHeader(&out[*offset], offset);
+	return err;
 }
 
 int SwAkePacket::setPayload(const void *data, uint32_t len)
@@ -1299,20 +1315,6 @@ extern "C" int swSerializeHeadersCopy06(SwAkePacket *self, unsigned char *out,
 }
 
 extern "C" int swSerializeHeadersCopy07(SwAkePacket *self, unsigned char *out,
-					     unsigned int *offset)
-{
-	int err;
-
-	*offset = 0;
-	if (out == NULL)
-		return 5;
-	err = self->SwAkeFrameBase::getFrameHeader(out, offset);
-	if (err == 0)
-		return self->SwAkePacket::getAkeHeader(out + *offset, offset);
-	return err;
-}
-
-extern "C" int swSerializeHeadersCopy08(SwAkePacket *self, unsigned char *out,
 					     unsigned int *offset)
 {
 	int err;

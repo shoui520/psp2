@@ -78,9 +78,10 @@ public:
 	virtual uint16_t payloadLength() const { return m_payloadLen; }
 	virtual uint8_t frameType() const { return m_frameType; }
 	virtual uint8_t akeProcedure() const { return m_akeProcedure; }
-	virtual uint8_t statusCode() const { return m_statusCode; }
+	virtual int serializeHeaders(uint8_t *out, uint32_t *offset) const = 0;
 	virtual bool isAkeFrame() const { return m_frameKind == 0; }
 	virtual bool isControlFrame() const { return m_frameKind == 1; }
+	virtual uint8_t statusCode() const { return m_statusCode; }
 
 	const uint8_t *wireData() const { return m_wireBuf; }
 	bool hasHdr4() const;
@@ -119,6 +120,7 @@ public:
 
 	virtual int build();
 	virtual int parse(const uint8_t *buf, uint32_t len);
+	virtual int serializeHeaders(uint8_t *out, uint32_t *offset) const;
 	virtual int getAkeHeader(void *out7) const;
 	int getAkeHeader(void *out7, uint32_t *offset) const;
 
