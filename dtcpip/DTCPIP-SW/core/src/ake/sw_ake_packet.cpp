@@ -460,11 +460,9 @@ int SwAkeFrameBase::serialize(uint8_t **outBuf, uint32_t *outLen)
 {
 	if (!outBuf || !outLen)
 		return 5;
-	if (!m_wireBuf) {
-		int err = build();
-		if (err != 0)
-			return err;
-	}
+	int err = build();
+	if (err != 0)
+		return err;
 	*outBuf = m_wireBuf;
 	*outLen = 11u + ((SwAkePacket *)this)->payloadSize();
 	return 0;
@@ -488,9 +486,7 @@ SwAkePacket::SwAkePacket(uint64_t typeMask, uint16_t payloadLen, uint8_t frameTy
 	  m_akeInfoFlag(akeInfoFlag),
 	  m_exchKeyType(exchKeyType),
 	  m_subfnParam(subfnParam),
-	  m_akeHdr7(NULL),
-	  m_payload(NULL),
-	  m_payloadSize(0)
+	  m_akeHdr7(NULL)
 {
 }
 
@@ -498,7 +494,10 @@ SwAkePacket::~SwAkePacket()
 {
 	delete[] m_akeHdr7;
 	m_akeHdr7 = NULL;
-	delete[] m_payload;
+}
+
+SwAkePacketData::~SwAkePacketData()
+{
 	m_payload = NULL;
 }
 
@@ -572,41 +571,26 @@ int SwAkePacket::serializeHeaders(uint8_t *out, uint32_t *offset) const
 	return err;
 }
 
-int SwAkePacket::setPayload(const void *data, uint32_t len)
+int SwAkePacketData::build()
 {
-	delete[] m_payload;
-	m_payload = NULL;
-	m_payloadSize = 0;
-	if (!data || len == 0)
-		return 0;
-	m_payload = new (std::nothrow) uint8_t[len];
-	if (!m_payload)
-		return 2;
-	memcpy(m_payload, data, len);
-	m_payloadSize = len;
-	m_payloadLen = (uint16_t)(8u + len);
-	return 0;
-}
-
-int SwAkePacket::build()
-{
-	m_payloadLen = (uint16_t)(8u + m_payloadSize);
+	uint32_t payloadLen = m_payloadSize;
 	int err = buildFrameHeader();
+
 	if (err != 0)
 		return err;
 	err = buildAkeHeader();
 	if (err != 0)
 		return err;
 
-	resetWire();
-	uint32_t total = 11u + m_payloadSize;
-	m_wireBuf = new (std::nothrow) uint8_t[total];
-	if (!m_wireBuf)
-		return 2;
+	if (!m_wireBuf) {
+		m_wireBuf = new (std::nothrow) uint8_t[11u + payloadLen];
+		if (!m_wireBuf)
+			return 2;
+		memset(m_wireBuf, 0, 11);
+		m_payload = m_wireBuf + 11;
+	}
 	memcpy(m_wireBuf, m_hdr4, 4);
 	memcpy(m_wireBuf + 4, m_akeHdr7, 7);
-	if (m_payload && m_payloadSize > 0)
-		memcpy(m_wireBuf + 11, m_payload, m_payloadSize);
 	return 0;
 }
 
@@ -744,7 +728,7 @@ int SwAkePacket::buildCopy19(SwAkePacket *packet)
 	return err;
 }
 
-int SwAkePacket::parse(const uint8_t *buf, uint32_t len)
+int SwAkePacketData::parse(const uint8_t *buf, uint32_t len)
 {
 	if (!buf || len < 11)
 		return 5;
@@ -823,7 +807,7 @@ SwAkePacket *SwAkePacket::createChallenge(bool isResponse, uint8_t akeLabel,
 					  const void *certData, uint32_t certLen)
 {
 	uint8_t ctype = isResponse ? 0x09 : 0x00;
-	SwAkePacket *pkt = new (std::nothrow) SwAkePacket(
+	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
 		isResponse ? SW_AKE_PKT_CHALLENGE_RSP : SW_AKE_PKT_CHALLENGE_CMD,
 		(uint16_t)(8u + 8u + certLen), 0x01, ctype, SW_AKE_SUBFN_CHALLENGE,
 		akeLabel, 0xFF, 0xFF, 0x0F, 0x0F, akeProcedure, status, 0, 1);
@@ -847,7 +831,7 @@ SwAkePacket *SwAkePacket::createResponse(bool isResponse, uint8_t akeLabel,
 					 const uint8_t pub20[20], const uint8_t sig40[40])
 {
 	uint8_t ctype = isResponse ? 0x09 : 0x00;
-	SwAkePacket *pkt = new (std::nothrow) SwAkePacket(
+	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
 		isResponse ? SW_AKE_PKT_RESPONSE_RSP : SW_AKE_PKT_RESPONSE_CMD,
 		(uint16_t)(8u + 60u), 0x01, ctype, SW_AKE_SUBFN_RESPONSE,
 		akeLabel, 0xFF, 0xFF, 0x0F, 0x0F, akeProcedure, status, 0, 1);
@@ -868,7 +852,7 @@ SwAkePacket *SwAkePacket::createExchangeKey(bool isResponse, uint8_t akeLabel,
 					    uint8_t keyFlags)
 {
 	uint8_t ctype = isResponse ? 0x09 : 0x00;
-	SwAkePacket *pkt = new (std::nothrow) SwAkePacket(
+	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
 		isResponse ? SW_AKE_PKT_EXCHANGE_KEY_RSP : SW_AKE_PKT_EXCHANGE_KEY_CMD,
 		(uint16_t)(8u + (kx12 ? 12u : 0u)), 0x01, ctype, SW_AKE_SUBFN_EXCHANGE_KEY,
 		akeLabel, exchKeyLabel, keyFlags, 0x0F, 0x0F, akeProcedure, status, 0, 1);
@@ -882,7 +866,7 @@ SwAkePacket *SwAkePacket::createSrm(bool isResponse, uint8_t akeLabel,
 				    const void *srmData, uint32_t srmLen)
 {
 	uint8_t ctype = isResponse ? 0x09 : 0x00;
-	SwAkePacket *pkt = new (std::nothrow) SwAkePacket(
+	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
 		isResponse ? SW_AKE_PKT_SRM_RSP : SW_AKE_PKT_SRM_CMD,
 		(uint16_t)(8u + srmLen), 0x01, ctype, SW_AKE_SUBFN_SRM,
 		akeLabel, 0xFF, 0xFF, 0x0F, 0x0F, akeProcedure, status, 0, 1);
@@ -896,7 +880,7 @@ SwAkePacket *SwAkePacket::createRtt(uint8_t subfn, bool isResponse, uint8_t akeL
 				    const void *body, uint32_t bodyLen)
 {
 	uint8_t ctype = isResponse ? 0x09 : 0x00;
-	SwAkePacket *pkt = new (std::nothrow) SwAkePacket(
+	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
 		swClassifyAkePacket(ctype, subfn),
 		(uint16_t)(8u + bodyLen), 0x01, ctype, subfn,
 		akeLabel, 0xFF, 0xFF, 0x0F, 0x0F, akeProcedure, status, 0, 1);
@@ -910,7 +894,7 @@ SwAkePacket *SwAkePacket::createContentKeyReq(bool isResponse, uint8_t akeLabel,
 					      const uint8_t nonce8[8])
 {
 	uint8_t ctype = isResponse ? 0x09 : 0x00;
-	SwAkePacket *pkt = new (std::nothrow) SwAkePacket(
+	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
 		isResponse ? SW_AKE_PKT_CONTENT_KEY_REQ_RSP : SW_AKE_PKT_CONTENT_KEY_REQ_CMD,
 		(uint16_t)(8u + (nonce8 ? 8u : 0u)), 0x01, ctype,
 		SW_AKE_SUBFN_CONTENT_KEY_REQ, akeLabel, 0xFF, 0xFF, 0x0F, 0x0F,
@@ -926,7 +910,7 @@ SwAkePacket *SwAkePacket::createMovePacket(uint8_t subfn, bool isResponse,
 					   const void *body, uint32_t bodyLen)
 {
 	uint8_t ctype = isResponse ? 0x09 : 0x00;
-	SwAkePacket *pkt = new (std::nothrow) SwAkePacket(
+	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
 		swClassifyAkePacket(ctype, subfn),
 		(uint16_t)(8u + bodyLen), 0x01, ctype, subfn,
 		akeLabel, kxmLabel, 0xFF, 0x0F, 0x0F, akeProcedure, status, 0, 1);
@@ -939,7 +923,7 @@ SwAkePacket *SwAkePacket::createStatus(bool isResponse, uint8_t akeLabel,
 				       uint8_t akeProcedure, uint8_t status)
 {
 	uint8_t ctype = isResponse ? 0x09 : 0x01;
-	return new (std::nothrow) SwAkePacket(
+	return new (std::nothrow) SwAkePacketData(
 		isResponse ? SW_AKE_PKT_AKE_STATUS_RSP : SW_AKE_PKT_AKE_STATUS_CMD,
 		8, 0x01, ctype, SW_AKE_SUBFN_STATUS,
 		akeLabel, 0xFF, 0xFF, 0x0F, 0x0F, akeProcedure, status, 0, 1);
@@ -972,7 +956,7 @@ int SwAkePacket::parseFrame(SwAkePacket **outPkt, const uint8_t *buf, unsigned i
 	uint8_t ctype = buf[5];
 	uint8_t subfn = buf[6];
 	uint64_t typeMask = swClassifyAkePacket(ctype, subfn);
-	SwAkePacket *pkt = new (std::nothrow) SwAkePacket(
+	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
 		typeMask, payloadLen, buf[0], ctype, subfn,
 		buf[7], buf[8], buf[9], (uint8_t)(buf[10] >> 4), (uint8_t)(buf[10] & 0x0Fu),
 		akeProc, status, (uint8_t)(buf[4] >> 4), (uint8_t)(buf[4] & 0x0Fu));

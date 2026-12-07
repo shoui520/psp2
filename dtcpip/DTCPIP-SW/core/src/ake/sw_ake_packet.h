@@ -8,6 +8,9 @@
 #include "../osal/sw_osal_cpp.h"
 #include "../common/sw_cert_srm.h"
 
+#include <string.h>
+#include <new>
+
 /* ---- DTCP-IP AKE packet type bitmask flags (64-bit) ---- */
 enum SwAkePacketTypeBits {
 	SW_AKE_PKT_UNKNOWN              = 0,
@@ -109,6 +112,13 @@ protected:
 };
 
 /* ---- SwAkePacket (7-byte AKE command/response header + optional payload) ---- */
+/* payload word pair the per-type packet classes keep at +0x30/+0x34 */
+struct SwAkePacketPayloadView {
+	unsigned char gap30[0x30];
+	uint8_t *payload;
+	uint32_t payloadSize;
+};
+
 class SwAkePacket : public SwAkeFrameBase {
 public:
 	SwAkePacket(uint64_t typeMask, uint16_t payloadLen, uint8_t frameType,
@@ -118,8 +128,8 @@ public:
 		    uint8_t versionHi, uint8_t versionLo);
 	virtual ~SwAkePacket();
 
-	virtual int build();
-	virtual int parse(const uint8_t *buf, uint32_t len);
+	virtual int build() = 0;
+	virtual int parse(const uint8_t *buf, uint32_t len) = 0;
 	virtual int serializeHeaders(uint8_t *out, uint32_t *offset) const;
 	virtual int getAkeHeader(void *out7) const;
 	int getAkeHeader(void *out7, uint32_t *offset) const;
@@ -162,9 +172,14 @@ public:
 	bool isStatusResponse() const { return m_typeMask == SW_AKE_PKT_AKE_STATUS_RSP; }
 	bool isRejectResponse() const { return m_typeMask == SW_AKE_PKT_REJECT_RSP; }
 
-	int setPayload(const void *data, uint32_t len);
-	__attribute__((always_inline)) const uint8_t *payload() const { return m_payload; }
-	__attribute__((always_inline)) uint32_t payloadSize() const { return m_payloadSize; }
+	__attribute__((always_inline)) const uint8_t *payload() const
+	{
+		return ((const struct SwAkePacketPayloadView *)this)->payload;
+	}
+	__attribute__((always_inline)) uint32_t payloadSize() const
+	{
+		return ((const struct SwAkePacketPayloadView *)this)->payloadSize;
+	}
 
 	/* Convenience builders for standard DTCP-IP AKE packets */
 	static SwAkePacket *createChallenge(bool isResponse, uint8_t akeLabel,
@@ -213,8 +228,49 @@ protected:
 	uint8_t m_exchKeyType;
 	uint8_t m_subfnParam;
 	uint8_t *m_akeHdr7;
-	uint8_t *m_payload;
-	uint32_t m_payloadSize;
+};
+
+/* concrete packet carrying the payload in the per-type words at +0x30/+0x34 */
+class SwAkePacketData : public SwAkePacket {
+public:
+	__attribute__((always_inline))
+	SwAkePacketData(uint64_t typeMask, uint16_t payloadLen, uint8_t frameType,
+			uint8_t ctypeOrResponse, uint8_t subfunction, uint8_t akeLabel,
+			uint8_t exchKey, uint8_t akeInfoFlag, uint8_t exchKeyType,
+			uint8_t subfnParam, uint8_t akeProcedure, uint8_t statusCode,
+			uint8_t versionHi, uint8_t versionLo)
+		: SwAkePacket(typeMask, payloadLen, frameType, ctypeOrResponse,
+			      subfunction, akeLabel, exchKey, akeInfoFlag,
+			      exchKeyType, subfnParam, akeProcedure, statusCode,
+			      versionHi, versionLo),
+		  m_payload(NULL), m_payloadSize(0) {}
+	virtual ~SwAkePacketData();
+
+	virtual int build();
+	virtual int parse(const uint8_t *buf, uint32_t len);
+
+	__attribute__((always_inline)) int setPayload(const void *data, uint32_t len)
+	{
+		resetWire();
+		m_payload = NULL;
+		m_payloadSize = 0;
+		m_payloadLen = 8;
+		if (!data || len == 0)
+			return 0;
+		m_wireBuf = new (std::nothrow) uint8_t[11u + len];
+		if (!m_wireBuf)
+			return 2;
+		memset(m_wireBuf, 0, 11);
+		memcpy(m_wireBuf + 11, data, len);
+		m_payload = m_wireBuf + 11;
+		m_payloadSize = len;
+		m_payloadLen = (uint16_t)(8u + len);
+		return 0;
+	}
+
+private:
+	uint8_t *m_payload;	/* +0x30 */
+	uint32_t m_payloadSize;	/* +0x34 */
 };
 
 #endif /* SW_AKE_PACKET_H */

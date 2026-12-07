@@ -589,7 +589,7 @@ int SwAkeSessionBase::sendAckResponse(const SwAkePacket *req, uint8_t statusCode
 {
 	if (m_channel == NULL || req == NULL)
 		return 4;
-	SwAkePacket rsp(SW_AKE_PKT_AKE_STATUS_RSP, 7, req->frameType(), 0x09,
+	SwAkePacketData rsp(SW_AKE_PKT_AKE_STATUS_RSP, 7, req->frameType(), 0x09,
 			req->subfunction(), req->akeLabel(), req->exchangeKeyByte(),
 			0, req->exchKeyType(), req->subfnParam(),
 			req->akeProcedure(), statusCode,
