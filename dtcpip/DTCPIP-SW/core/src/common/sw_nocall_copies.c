@@ -1992,3 +1992,29 @@ int swState800000CallCopy(void *self)
 		return action(self);
 	return (int)view->state;
 }
+
+struct SwSdiDeviceIoView {
+	unsigned char gap4[4];
+	void *device;
+};
+
+typedef int (*SwSdiSlot2Fn)(void *self, int value);
+typedef int (*SwSdiSlot8Fn)(void *self, void *arg, int flags, int timeout);
+
+int swSdiDeviceStartCopy(void *self, int value)
+{
+	SwSdiSlot2Fn fn = ((SwSdiSlot2Fn *)(*(void ***)self))[2];
+
+	return fn(self, value) == 0;
+}
+
+int swSdiDeviceConfigureCopy(void *self, void *arg, int flags)
+{
+	struct SwSdiDeviceIoView *view = (struct SwSdiDeviceIoView *)self;
+	SwSdiSlot8Fn fn;
+
+	if (arg == NULL)
+		return 5;
+	fn = ((SwSdiSlot8Fn *)(*(void ***)view->device))[8];
+	return fn(view->device, arg, flags, 1000);
+}

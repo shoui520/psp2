@@ -557,3 +557,42 @@ extern "C" uint32_t swDrvGetIoctlCounterCopy(void)
 {
 	return g_swDrvIoctlCounter;
 }
+
+struct SwSdiBufferHolderView {
+	unsigned char gap18[24];
+	void *value;
+};
+
+typedef int (*SwSdiSlot2Fn)(void *);
+typedef int (*SwSdiSlot38Fn)(void *, void *);
+
+extern "C" int swSdiDeviceInitCopy(void *self)
+{
+	SdiDevice *device = NULL;
+	void **vtable;
+	SwSdiSlot2Fn fn;
+
+	if (SdiDevice::getInstance(&device) != 0 || device == NULL)
+		return 2;
+	vtable = *reinterpret_cast<void ***>(device);
+	fn = reinterpret_cast<SwSdiSlot2Fn>(vtable[2]);
+	return fn(device);
+}
+
+extern "C" int swSdiDeviceSetBufferCopy(void *self, void *arg)
+{
+	struct SwSdiBufferHolderView *view = (struct SwSdiBufferHolderView *)self;
+	SdiDevice *device = NULL;
+	void **vtable;
+	SwSdiSlot38Fn fn;
+	int err;
+
+	if (SdiDevice::getInstance(&device) != 0 || device == NULL)
+		return 1;
+	vtable = *reinterpret_cast<void ***>(device);
+	fn = reinterpret_cast<SwSdiSlot38Fn>(vtable[38]);
+	err = fn(device, arg);
+	if (err == 0)
+		view->value = arg;
+	return err;
+}
