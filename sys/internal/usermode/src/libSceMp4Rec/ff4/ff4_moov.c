@@ -19,9 +19,7 @@ typedef struct Ff4MvhdParamInput {
 	uint32_t nextTrackId;
 } Ff4MvhdParamInput;
 
-typedef struct Ff4MvhdPlanLocal {
-	uint8_t version;
-	uint8_t padA[7];
+typedef struct Ff4MvhdModelLocal {
 	uint32_t mask;
 	uint32_t padB;
 	uint64_t creationTime;
@@ -34,6 +32,12 @@ typedef struct Ff4MvhdPlanLocal {
 	uint16_t padD;
 	int32_t matrix[9];
 	uint32_t nextTrackId;
+} Ff4MvhdModelLocal;
+
+typedef struct Ff4MvhdPlanLocal {
+	uint8_t version;
+	uint8_t padA[7];
+	Ff4MvhdModelLocal model;
 } Ff4MvhdPlanLocal;
 
 int32_t ff4_init_iods(Ff4SessionImpl *sess, Ff4MovieModel *moov, const uint8_t *profileBytes,
@@ -343,9 +347,10 @@ int32_t ff4_write_mvhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const Ff4MoovPlan *moovMvhd, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4MvhdPlanLocal *plan = (const Ff4MvhdPlanLocal *)moovMvhd;
+	Ff4MvhdModelLocal model;
 	uint8_t buf[112];
 	uint64_t total = 0;
-	uint32_t off;
+	uint8_t *p;
 	int32_t i;
 	int32_t ret;
 
@@ -356,35 +361,46 @@ int32_t ff4_write_mvhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	if (ret != FF4_OK)
 		return ret;
 
+	ff4_memcpy(sess, &model, sizeof(model), &plan->model, sizeof(model));
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	buf[0] = plan->version;
+	p = buf;
+	ff4_put_be32(p, (uint32_t)plan->version << 24);
+	p += 4;
 	if (plan->version == 1) {
-		ff4_put_be64(buf + 4, plan->creationTime);
-		ff4_put_be64(buf + 12, plan->modTime);
-		ff4_put_be32(buf + 20, plan->timescale);
-		ff4_put_be64(buf + 24, plan->duration);
-		off = 32;
+		ff4_put_be64(p, model.creationTime);
+		p += 8;
+		ff4_put_be64(p, model.modTime);
+		p += 8;
+		ff4_put_be32(p, model.timescale);
+		p += 4;
+		ff4_put_be64(p, model.duration);
+		p += 8;
 	} else {
-		ff4_put_be32(buf + 4, (uint32_t)plan->creationTime);
-		ff4_put_be32(buf + 8, (uint32_t)plan->modTime);
-		ff4_put_be32(buf + 12, plan->timescale);
-		ff4_put_be32(buf + 16, (uint32_t)plan->duration);
-		off = 20;
+		ff4_put_be32(p, (uint32_t)model.creationTime);
+		p += 4;
+		ff4_put_be32(p, (uint32_t)model.modTime);
+		p += 4;
+		ff4_put_be32(p, model.timescale);
+		p += 4;
+		ff4_put_be32(p, (uint32_t)model.duration);
+		p += 4;
 	}
 
-	ff4_put_be32(buf + off, plan->rate);
-	ff4_put_be16(buf + off + 4, plan->volume);
-	off += 16; /* rate(4) + volume(2) + reserved(10) */
+	ff4_put_be32(p, model.rate);
+	p += 4;
+	ff4_put_be16(p, model.volume);
+	p += 2;
+	p += 10; /* reserved */
 
 	for (i = 0; i < 9; i++) {
-		ff4_put_be32(buf + off, (uint32_t)plan->matrix[i]);
-		off += 4;
+		ff4_put_be32(p, (uint32_t)model.matrix[i]);
+		p += 4;
 	}
-	off += 24; /* pre_defined[6] */
-	ff4_put_be32(buf + off, plan->nextTrackId);
-	off += 4;
+	p += 24; /* pre_defined[6] */
+	ff4_put_be32(p, model.nextTrackId);
+	p += 4;
 
-	ret = ff4_box_write(sess, fileCtx, buf, off, NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK) {
 		if (outWritten != NULL)
 			*outWritten = total;
@@ -569,15 +585,15 @@ int32_t ff4_plan_mvhd(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4
 	if (sess == NULL || opts == NULL || moov == NULL || outMvhdPlan == NULL)
 		return FF4_ERR_INVALID_ARG;
 
-	ff4_memcpy(sess, &plan->mask, 88u, moov, 88u);
-	if ((plan->mask & 8u) == 0)
+	ff4_memcpy(sess, &plan->model, sizeof(plan->model), moov, sizeof(plan->model));
+	if ((plan->model.mask & 8u) == 0)
 		ret = ff4_calc_movie_duration(sess, moov->timescale, moov->trackHead,
-					      &plan->duration);
-	if (ret == FF4_OK && (plan->mask & 0x200u) == 0)
-		ret = ff4_calc_next_track_id(sess, moov->trackHead, &plan->nextTrackId);
+					      &plan->model.duration);
+	if (ret == FF4_OK && (plan->model.mask & 0x200u) == 0)
+		ret = ff4_calc_next_track_id(sess, moov->trackHead, &plan->model.nextTrackId);
 	if (ret == FF4_OK)
-		ret = ff4_choose_box_version(opts, plan->creationTime, plan->modTime,
-					     plan->duration, &plan->version);
+		ret = ff4_choose_box_version(opts, plan->model.creationTime, plan->model.modTime,
+					     plan->model.duration, &plan->version);
 	return ret;
 }
 
@@ -841,7 +857,7 @@ int32_t ff4_write_mehd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 {
 	uint8_t buf[12];
 	uint64_t total = 0;
-	uint32_t len;
+	uint8_t *p;
 	int32_t ret;
 
 	if (sess == NULL || plan == NULL)
@@ -852,16 +868,18 @@ int32_t ff4_write_mehd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 		return ret;
 
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	buf[0] = plan->version;
+	p = buf;
+	ff4_put_be32(p, (uint32_t)plan->version << 24);
+	p += 4;
 	if (plan->version == 1) {
-		ff4_put_be64(buf + 4, plan->fragDuration);
-		len = 12;
+		ff4_put_be64(p, plan->fragDuration);
+		p += 8;
 	} else {
-		ff4_put_be32(buf + 4, (uint32_t)plan->fragDuration);
-		len = 8;
+		ff4_put_be32(p, (uint32_t)plan->fragDuration);
+		p += 4;
 	}
 
-	ret = ff4_box_write(sess, fileCtx, buf, len, NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK) {
 		if (outWritten != NULL)
 			*outWritten = total;

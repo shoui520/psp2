@@ -163,8 +163,10 @@ int32_t ff4_write_mdhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 {
 	Ff4MdhdModel model;
 	uint8_t buf[36];
+	uint8_t *p;
+	uint8_t version;
+	int16_t language;
 	uint64_t total = 0;
-	uint32_t off;
 	int32_t ret;
 
 	if (sess == NULL || plan == NULL)
@@ -175,27 +177,37 @@ int32_t ff4_write_mdhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 		return ret;
 
 	ff4_memcpy(sess, &model, sizeof(model), &plan->model, sizeof(model));
+	version = plan->version;
+	language = (int16_t)model.language;
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	buf[0] = plan->version;
+	p = buf;
+	ff4_put_be32(p, (uint32_t)version << 24);
+	p += 4;
 
 	if (plan->version == 1) {
-		ff4_put_be64(buf + 4, model.creationTime);
-		ff4_put_be64(buf + 12, model.modTime);
-		ff4_put_be32(buf + 20, model.timescale);
-		ff4_put_be64(buf + 24, model.duration);
-		off = 32;
+		ff4_put_be64(p, model.creationTime);
+		p += 8;
+		ff4_put_be64(p, model.modTime);
+		p += 8;
+		ff4_put_be32(p, model.timescale);
+		p += 4;
+		ff4_put_be64(p, model.duration);
+		p += 8;
 	} else {
-		ff4_put_be32(buf + 4, (uint32_t)model.creationTime);
-		ff4_put_be32(buf + 8, (uint32_t)model.modTime);
-		ff4_put_be32(buf + 12, model.timescale);
-		ff4_put_be32(buf + 16, (uint32_t)model.duration);
-		off = 20;
+		ff4_put_be32(p, (uint32_t)model.creationTime);
+		p += 4;
+		ff4_put_be32(p, (uint32_t)model.modTime);
+		p += 4;
+		ff4_put_be32(p, model.timescale);
+		p += 4;
+		ff4_put_be32(p, (uint32_t)model.duration);
+		p += 4;
 	}
-	buf[off + 0] = (uint8_t)((model.language >> 8) & 0x7Fu);
-	buf[off + 1] = (uint8_t)(model.language & 0xFFu);
-	off += 4;
+	ff4_put_be16(p, (uint16_t)(language & 0x7FFF));
+	p += 2;
+	p += 2;
 
-	ret = ff4_box_write(sess, fileCtx, buf, off, NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK) {
 		if (outWritten != NULL)
 			*outWritten = total;

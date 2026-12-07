@@ -43,9 +43,7 @@ typedef struct Ff4EdtsPlan {
 	Ff4ElstPlan elst;
 } Ff4EdtsPlan;
 
-typedef struct Ff4TkhdPlanLocal {
-	uint8_t version;
-	uint8_t padA[7];
+typedef struct Ff4TkhdModelLocal {
 	uint32_t mask;
 	uint32_t flags;
 	uint64_t creationTime;
@@ -61,6 +59,12 @@ typedef struct Ff4TkhdPlanLocal {
 	uint32_t width;
 	uint32_t height;
 	uint32_t padD;
+} Ff4TkhdModelLocal;
+
+typedef struct Ff4TkhdPlanLocal {
+	uint8_t version;
+	uint8_t padA[7];
+	Ff4TkhdModelLocal model;
 } Ff4TkhdPlanLocal;
 
 static inline int32_t ff4_init_track_common(Ff4SessionImpl *sess, uint32_t mediaKind, uint32_t tkhdMask,
@@ -913,9 +917,10 @@ int32_t ff4_write_tkhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const void *planPtr, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4TkhdPlanLocal *plan = (const Ff4TkhdPlanLocal *)planPtr;
+	Ff4TkhdModelLocal model;
 	uint8_t buf[96];
 	uint64_t total = 0;
-	uint32_t off;
+	uint8_t *p;
 	int32_t i;
 	int32_t ret;
 
@@ -926,36 +931,52 @@ int32_t ff4_write_tkhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	if (ret != FF4_OK)
 		return ret;
 
+	ff4_memcpy(sess, &model, sizeof(model), &plan->model, sizeof(model));
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be32(buf + 0, ((uint32_t)plan->version << 24) | (plan->flags & 0xFFFFFFu));
+	p = buf;
+	ff4_put_be32(p, ((uint32_t)plan->version << 24) | (model.flags & 0xFFFFFFu));
+	p += 4;
 	if (plan->version == 1) {
-		ff4_put_be64(buf + 4, plan->creationTime);
-		ff4_put_be64(buf + 12, plan->modTime);
-		ff4_put_be32(buf + 20, plan->trackId);
-		ff4_put_be64(buf + 28, plan->duration);
-		off = 44;
+		ff4_put_be64(p, model.creationTime);
+		p += 8;
+		ff4_put_be64(p, model.modTime);
+		p += 8;
+		ff4_put_be32(p, model.trackId);
+		p += 4;
+		p += 4; /* reserved */
+		ff4_put_be64(p, model.duration);
+		p += 8;
 	} else {
-		ff4_put_be32(buf + 4, (uint32_t)plan->creationTime);
-		ff4_put_be32(buf + 8, (uint32_t)plan->modTime);
-		ff4_put_be32(buf + 12, plan->trackId);
-		ff4_put_be32(buf + 20, (uint32_t)plan->duration);
-		off = 32;
+		ff4_put_be32(p, (uint32_t)model.creationTime);
+		p += 4;
+		ff4_put_be32(p, (uint32_t)model.modTime);
+		p += 4;
+		ff4_put_be32(p, model.trackId);
+		p += 4;
+		p += 4; /* reserved */
+		ff4_put_be32(p, (uint32_t)model.duration);
+		p += 4;
 	}
+	p += 8; /* reserved[2] */
 
-	ff4_put_be16(buf + off + 0, (uint16_t)plan->layer);
-	ff4_put_be16(buf + off + 2, (uint16_t)plan->altGroup);
-	ff4_put_be16(buf + off + 4, (uint16_t)plan->volume);
-	off += 8;
+	ff4_put_be16(p, (uint16_t)model.layer);
+	p += 2;
+	ff4_put_be16(p, (uint16_t)model.altGroup);
+	p += 2;
+	ff4_put_be16(p, (uint16_t)model.volume);
+	p += 2;
+	p += 2; /* reserved */
 
 	for (i = 0; i < 9; i++) {
-		ff4_put_be32(buf + off, (uint32_t)plan->matrix[i]);
-		off += 4;
+		ff4_put_be32(p, (uint32_t)model.matrix[i]);
+		p += 4;
 	}
-	ff4_put_be32(buf + off + 0, plan->width);
-	ff4_put_be32(buf + off + 4, plan->height);
-	off += 8;
+	ff4_put_be32(p, model.width);
+	p += 4;
+	ff4_put_be32(p, model.height);
+	p += 4;
 
-	ret = ff4_box_write(sess, fileCtx, buf, off, NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK) {
 		if (outWritten != NULL)
 			*outWritten = total;
@@ -1099,12 +1120,12 @@ int32_t ff4_plan_tkhd(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, uint32_t 
 	    track == NULL || outTkhdPlan == NULL)
 		return FF4_ERR_INVALID_ARG;
 
-	ff4_memcpy(sess, &plan->mask, 96u, track, 96u);
-	if ((plan->mask & 0x10u) == 0)
-		ret = ff4_calc_track_duration(sess, movieTimescale, track, &plan->duration);
+	ff4_memcpy(sess, &plan->model, sizeof(plan->model), track, sizeof(plan->model));
+	if ((plan->model.mask & 0x10u) == 0)
+		ret = ff4_calc_track_duration(sess, movieTimescale, track, &plan->model.duration);
 	if (ret == FF4_OK)
-		ret = ff4_choose_box_version(opts, plan->creationTime, plan->modTime,
-					     plan->duration, &plan->version);
+		ret = ff4_choose_box_version(opts, plan->model.creationTime, plan->model.modTime,
+					     plan->model.duration, &plan->version);
 	return ret;
 }
 
