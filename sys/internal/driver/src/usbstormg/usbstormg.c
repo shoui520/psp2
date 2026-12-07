@@ -29,12 +29,12 @@ static struct {
 	int device;
 	unsigned flags;
 	unsigned phase;
-	unsigned reserved0;
+	unsigned unusedAfterPhase;
 	unsigned stopped;
 	int memblock;
-	unsigned reserved1;
+	unsigned unusedAfterMemblock;
 	uint8_t *buffer;
-	unsigned reserved2;
+	unsigned unusedAfterBuffer;
 } s_mg;
 
 _Static_assert(sizeof(s_mg) == 96, "MagicGate USB command context");
@@ -510,78 +510,72 @@ static int Initialize(void)
 	SceKernelAllocMemBlockKernelOpt opt;
 	unsigned context = EnterContext();
 	void *base;
-	int permission, ret = 0;
+	int permission, ret, result;
 
-	if (!SceSblACMgrForDriver_A27E47A7(0))
-		goto disabled;
-	permission = sceKernelSetThreadAccessLevel(0x40);
-	if (permission < 0) {
-		if (permission == SCE_ERROR_ERRNO_ENOSYS)
-			goto disabled;
-		ret = permission;
-		goto out;
-	}
-	s_handler.busy = 0;
-	s_mg.stopped = 0;
-	s_mg.flags = MG_DISABLED;
-	memset(&opt, 0, sizeof(opt));
-	opt.size = sizeof(opt);
-	opt.attr = 0x200000;
-	s_mg.memblock = sceKernelAllocMemBlockForKernel("SceUsbstorMg", 0x10208006, 0x2000, &opt);
-	if (s_mg.memblock < 0) {
-		ret = MG_ERROR_MEMORY;
-		goto permissionOut;
-	}
-	if (sceKernelGetMemBlockBase(s_mg.memblock, &base) < 0) {
-		ret = MG_ERROR_MEMORY;
-		goto freeBlock;
-	}
-	memset(base, 0, 0x2000);
-	s_mg.buffer = (uint8_t *)(((uintptr_t)base + 0x3f) & ~0x3fU);
-	if (SceMagicGateForDriver_46A28FAA() < 0) {
-		ret = MG_ERROR_INIT;
-		s_mg.flags |= MG_DISABLED;
-		goto freeBlock;
-	}
-	if (SceMagicGateForDriver_12CE769D(&s_mg.info) < 0)
-		goto closeMagicGate;
-	s_mg.session = -1;
-	s_mg.device = -1;
-	if (SceMagicGateForDriver_30DF2E82() < 0)
-		goto closeMagicGate;
-	ret = SceMagicGateForDriver_7B052A10();
-	if (ret >= 0) {
-		s_mg.device = ret;
-		ret = SceMagicGateForDriver_FEF11D84(3);
-		if (ret >= 0) {
-			s_mg.session = ret;
-			s_mg.flags = 0;
+	if (SceSblACMgrForDriver_A27E47A7(0)) {
+		permission = sceKernelSetThreadAccessLevel(0x40);
+		if (permission >= 0) {
 			ret = 0;
-			goto permissionOut;
+			s_handler.busy = 0;
+			s_mg.stopped = 0;
+			s_mg.flags = MG_DISABLED;
+			memset(&opt, 0, sizeof(opt));
+			opt.size = sizeof(opt);
+			opt.attr = 0x200000;
+			s_mg.memblock = sceKernelAllocMemBlockForKernel("SceUsbstorMg", 0x10208006, 0x2000, &opt);
+			if (s_mg.memblock < 0) {
+				ret = MG_ERROR_MEMORY;
+				goto restore;
+			}
+			if (sceKernelGetMemBlockBase(s_mg.memblock, &base) < 0) {
+				ret = MG_ERROR_MEMORY;
+			} else {
+				memset(base, 0, 0x2000);
+				base = (void *)(((uintptr_t)base + 0x3f) & ~0x3fU);
+				s_mg.buffer = base;
+				if (SceMagicGateForDriver_46A28FAA() < 0) {
+					ret = MG_ERROR_INIT;
+					s_mg.flags |= MG_DISABLED;
+				} else if (SceMagicGateForDriver_12CE769D(&s_mg.info) < 0 ||
+					   (s_mg.session = -1, s_mg.device = -1,
+					    SceMagicGateForDriver_30DF2E82() < 0)) {
+					ret = MG_ERROR_INIT;
+					s_mg.flags |= MG_DISABLED;
+					SceMagicGateForDriver_6D3B42E6();
+				} else {
+					result = SceMagicGateForDriver_7B052A10();
+					if (result >= 0) {
+						s_mg.device = result;
+						result = SceMagicGateForDriver_FEF11D84(3);
+						if (result >= 0) {
+							s_mg.session = result;
+							s_mg.flags = 0;
+							goto restore;
+						}
+					}
+					ret = MG_ERROR_INIT;
+					s_mg.flags |= MG_DISABLED;
+					SceMagicGateForDriver_8E2E577E();
+					SceMagicGateForDriver_6D3B42E6();
+				}
+			}
+			if (s_mg.memblock >= 0) {
+				sceKernelFreeMemBlock(s_mg.memblock);
+				s_mg.memblock = -1;
+			}
+restore:
+			sceKernelSetThreadAccessLevel(permission);
+			LeaveContext(context);
+			return ret;
+		}
+		if (permission != SCE_ERROR_ERRNO_ENOSYS) {
+			LeaveContext(context);
+			return permission;
 		}
 	}
-	ret = MG_ERROR_INIT;
 	s_mg.flags |= MG_DISABLED;
-	SceMagicGateForDriver_8E2E577E();
-	SceMagicGateForDriver_6D3B42E6();
-	goto freeBlock;
-closeMagicGate:
-	ret = MG_ERROR_INIT;
-	s_mg.flags |= MG_DISABLED;
-	SceMagicGateForDriver_6D3B42E6();
-freeBlock:
-	if (s_mg.memblock >= 0) {
-		sceKernelFreeMemBlock(s_mg.memblock);
-		s_mg.memblock = -1;
-	}
-permissionOut:
-	sceKernelSetThreadAccessLevel(permission);
-	goto out;
-disabled:
-	s_mg.flags |= MG_DISABLED;
-out:
 	LeaveContext(context);
-	return ret;
+	return 0;
 }
 
 int module_start(unsigned args, void *argp)
