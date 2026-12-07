@@ -1898,3 +1898,97 @@ int swCallbackInvokeCopy(void *self, int value)
 
 	return view->callback(self, value, view->context);
 }
+
+struct SwLockGuardView {
+	unsigned char gap4[4];
+	void *mutex;
+	unsigned char gap8[8];
+	unsigned char locked;
+};
+
+typedef void (*SwLockVtableUnlock)(void *);
+
+int swLockGuardUnlockCopy(void *self)
+{
+	struct SwLockGuardView *view = (struct SwLockGuardView *)self;
+	SwLockVtableUnlock unlock =
+		((SwLockVtableUnlock *)(*(void ***)view->mutex))[10];
+
+	unlock(view->mutex);
+	view->locked = 0;
+	return 0;
+}
+
+struct SwLockHolderView {
+	unsigned char gap24[24];
+	void *guard;
+};
+
+int swLockGuardReleaseCopy(void *self)
+{
+	struct SwLockHolderView *view = (struct SwLockHolderView *)self;
+
+	if (view->guard == NULL)
+		return 0;
+	return swLockGuardUnlockCopy(view->guard);
+}
+
+int swLockGuardReleaseForwardCopy(void *self)
+{
+	return swLockGuardReleaseCopy(self);
+}
+
+struct SwSessionErrorView {
+	unsigned char gap84[0x84];
+	void *notifier;
+	unsigned char gap88[0x18];
+	unsigned char flag;
+};
+
+typedef int (*SwSessionNotifyFn)(void *self, int status);
+
+int swSessionErrorNotifyCopy(void *self)
+{
+	struct SwSessionErrorView *view = (struct SwSessionErrorView *)self;
+	SwSessionNotifyFn notify =
+		((SwSessionNotifyFn *)(*(void ***)view->notifier))[10];
+
+	view->flag = 0;
+	return notify(view->notifier, 1501);
+}
+
+int swSessionErrorNotifyForwardCopy(void *self, int status)
+{
+	(void)status;
+	return swSessionErrorNotifyCopy(self);
+}
+
+struct SwStateMachineView {
+	void *vptr;
+	unsigned char gap[0x84];
+	unsigned int state;		/* +0x88 */
+};
+
+typedef int (*SwStateActionFn)(void *self);
+
+int swState128CallCopy(void *self)
+{
+	struct SwStateMachineView *view = (struct SwStateMachineView *)self;
+	SwStateActionFn action =
+		((SwStateActionFn *)(*(void ***)self))[11];
+
+	if (view->state == 128)
+		return action(self);
+	return (int)view->state;
+}
+
+int swState800000CallCopy(void *self)
+{
+	struct SwStateMachineView *view = (struct SwStateMachineView *)self;
+	SwStateActionFn action =
+		((SwStateActionFn *)(*(void ***)self))[11];
+
+	if (view->state == 0x800000)
+		return action(self);
+	return (int)view->state;
+}
