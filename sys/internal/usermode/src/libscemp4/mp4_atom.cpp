@@ -24,7 +24,7 @@ static void mp4AtomListPushBack(Mp4List<Mp4Atom *> *list, Mp4Atom *atom)
 Mp4Atom::Mp4Atom(Mp4DataReader *inReader, int64_t offset, int64_t size, uint32_t fourcc, int headerSize, SceAvPlayerMemAllocator *inAllocator)
 {
 	SceKernelLwMutexOptParam opt;
-	Mp4Atom *nullAtom = NULL;
+	Mp4Atom *nullAtom;
 
 	this->allocator = inAllocator;
 	this->reader = inReader;
@@ -45,6 +45,8 @@ Mp4Atom::Mp4Atom(Mp4DataReader *inReader, int64_t offset, int64_t size, uint32_t
 	opt.size = sizeof(opt);
 	sceKernelCreateLwMutex(&this->children.mutex, "0Demux_Stl_Handler_Mutex ", 0, 0, &opt);
 
+	/* the list's end value is a zeroed element */
+	sceClibMemset(&nullAtom, 0, sizeof(nullAtom));
 	Mp4ListNode<Mp4Atom *> *sentinel = (Mp4ListNode<Mp4Atom *> *)mp4MspaceAllocZero(8, sizeof(Mp4ListNode<Mp4Atom *>));
 	if (sentinel != NULL) {
 		sentinel->prev = NULL;
@@ -52,7 +54,6 @@ Mp4Atom::Mp4Atom(Mp4DataReader *inReader, int64_t offset, int64_t size, uint32_t
 		sceClibMemcpy_safe(&sentinel->value, &nullAtom, sizeof(nullAtom));
 	}
 	this->children.sentinel = sentinel;
-	this->mappedData = NULL;
 	this->mapRefCount = 0;
 	this->parsedOffset = 0;
 }
@@ -71,7 +72,7 @@ int Mp4Atom::readData(int64_t relOffset, uint32_t length, void *dst)
 	for (uint32_t retry = 0; ; retry++) {
 		if (this->reader == NULL)
 			return MP4_ERR_NO_MEMORY;
-		int err = this->reader->read(this->atomOffset + relOffset, length, (uint8_t *)dst);
+		int err = this->reader->readData(this->atomOffset + relOffset, length, dst);
 		if (err != MP4_ERR_BUFFER_UNDERRUN || retry > 100)
 			return err;
 		sceKernelDelayThread(900);
@@ -162,7 +163,7 @@ int Mp4Atom::isLoaded()
 	if ((int32_t)this->mapRefCount > 0)
 		return 1;
 	if (this->reader != NULL)
-		return this->reader->isStreaming();
+		return this->reader->isLoaded();
 	return 0;
 }
 
@@ -172,8 +173,8 @@ uint8_t *Mp4Atom::mapBuffer()
 		return NULL;
 
 	if (this->mappedData == NULL) {
-		if (this->reader != NULL && this->reader->isStreaming() != 0 && this->atomOffset < 0x7FFFFFFFLL)
-			return (uint8_t *)((uintptr_t)this->reader->getBufferSize() + (uint32_t)this->atomOffset);
+		if (this->reader != NULL && this->reader->isLoaded() != 0 && this->atomOffset < 0x7FFFFFFFLL)
+			return this->reader->mapBuffer() + (uint32_t)this->atomOffset;
 
 		uint8_t *raw;
 		if (this->atomSize <= 1024) {
@@ -198,11 +199,11 @@ uint8_t *Mp4Atom::mapBuffer()
 	return this->mappedData;
 }
 
-int Mp4Atom::unmapBuffer()
+void Mp4Atom::unmapBuffer()
 {
 	int32_t ref = (int32_t)this->mapRefCount;
 	if (ref <= 0)
-		return ref;
+		return;
 
 	mp4AtomicDec32(&this->mapRefCount);
 	ref = (int32_t)this->mapRefCount;
@@ -215,9 +216,7 @@ int Mp4Atom::unmapBuffer()
 		else if (tag == MP4_TAG_MSPACE_DE)
 			mp4MspaceFree(raw);
 		this->mappedData = NULL;
-		return 0;
 	}
-	return ref;
 }
 
 void Mp4Atom::parseChildren(int64_t startOffset)

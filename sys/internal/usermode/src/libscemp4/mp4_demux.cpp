@@ -200,7 +200,7 @@ int64_t Mp4Demuxer::parseMovie(int32_t *outTrackCount)
 	int64_t fileLength = 0;
 	uint32_t waitCount = 0;
 	do {
-		fileLength = this->dataReader->getLength();
+		fileLength = this->dataReader->getSize();
 		waitCount++;
 		if (waitCount > 960) {
 			if (this->dataReader != NULL) {

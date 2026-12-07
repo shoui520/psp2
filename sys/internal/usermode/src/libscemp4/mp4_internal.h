@@ -431,11 +431,12 @@ public:
 	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	static void operator delete(void *ptr) { sceClibMspaceFree(g_mp4Mspace, ptr); }
 	virtual ~Mp4DataReader() {}
-	virtual int read(int64_t offset, uint32_t length, uint8_t *dst);
-	virtual int64_t getLength();
-	virtual int isStreaming();
-	virtual int getBufferSize();
-	virtual void reset();
+	virtual int readData(int64_t offset, uint32_t length, void *dst);
+	virtual int64_t getSize();
+	/* whether the data is in memory, and the memory it is in */
+	virtual int isLoaded();
+	virtual uint8_t *mapBuffer();
+	virtual void unmapBuffer();
 };
 
 /* Sample extractor interface */
@@ -453,7 +454,8 @@ public:
 };
 
 /* ISO BMFF Atom */
-class Mp4Atom {
+/* an atom is itself a reader of its own bytes */
+class Mp4Atom : public Mp4DataReader {
 public:
 	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	Mp4Atom(Mp4DataReader *reader, int64_t offset, int64_t size, uint32_t fourcc, int headerSize, SceAvPlayerMemAllocator *allocator);
@@ -496,7 +498,7 @@ public:
 	virtual int64_t getSize() { return atomSize; }
 	virtual int isLoaded();
 	virtual uint8_t *mapBuffer();
-	virtual int unmapBuffer();
+	virtual void unmapBuffer();
 	virtual int64_t getOffset() { return atomOffset; }
 	virtual uint32_t getFourCC() { return atomFourcc; }
 	virtual int getHeaderSize() { return atomHeaderSize; }
@@ -805,11 +807,11 @@ public:
 		this->streamReader = new Mp4FileStreamReader(inFlags);
 	}
 	virtual ~Mp4FileStreamDataReader();
-	virtual int read(int64_t offset, uint32_t length, uint8_t *dst);
-	virtual int64_t getLength();
-	virtual int isStreaming() { return 0; }
-	virtual int getBufferSize() { return 0; }
-	virtual void reset() {}
+	virtual int readData(int64_t offset, uint32_t length, void *dst);
+	virtual int64_t getSize();
+	virtual int isLoaded() { return 0; }
+	virtual uint8_t *mapBuffer() { return NULL; }
+	virtual void unmapBuffer() {}
 
 	Mp4FileStreamReader *streamReader;
 	int32_t              streamFlags;

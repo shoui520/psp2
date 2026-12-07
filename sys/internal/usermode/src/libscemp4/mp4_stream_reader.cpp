@@ -801,25 +801,25 @@ int Mp4FileStreamReader::configureCacheLimit(int64_t interleaveLimit)
 	return 1;
 }
 
-int64_t Mp4FileStreamDataReader::getLength()
+int64_t Mp4FileStreamDataReader::getSize()
 {
 	if (this->streamReader == NULL)
 		return 0;
 	return this->streamReader->queryFileSize();
 }
 
-int Mp4FileStreamDataReader::read(int64_t offset, uint32_t length, uint8_t *dst)
+int Mp4FileStreamDataReader::readData(int64_t offset, uint32_t length, void *dst)
 {
 	if (this->streamReader == NULL)
 		return MP4_ERR_NO_MEMORY;
 	uint32_t bytesRead = 0;
-	int err = this->streamReader->readAt(dst, offset, length, &bytesRead);
+	int err = this->streamReader->readAt((uint8_t *)dst, offset, length, &bytesRead);
 	if (err == MP4_OK && bytesRead != length)
 		return MP4_ERR_EOF;
 	return err;
 }
 
-int Mp4DataReader::read(int64_t offset, uint32_t length, uint8_t *dst)
+int Mp4DataReader::readData(int64_t offset, uint32_t length, void *dst)
 {
 	(void)offset;
 	(void)length;
@@ -827,21 +827,21 @@ int Mp4DataReader::read(int64_t offset, uint32_t length, uint8_t *dst)
 	return MP4_ERR_GENERIC;
 }
 
-int64_t Mp4DataReader::getLength()
+int64_t Mp4DataReader::getSize()
 {
 	return 0;
 }
 
-int Mp4DataReader::isStreaming()
+int Mp4DataReader::isLoaded()
 {
 	return 0;
 }
 
-int Mp4DataReader::getBufferSize()
+uint8_t *Mp4DataReader::mapBuffer()
 {
-	return 0;
+	return NULL;
 }
 
-void Mp4DataReader::reset()
+void Mp4DataReader::unmapBuffer()
 {
 }
