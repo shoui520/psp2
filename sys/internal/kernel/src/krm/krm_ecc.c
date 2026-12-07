@@ -704,7 +704,7 @@ int KrmEccEncodePoint(const KrmEccPublicKey *publicKey,
 	KrmEccPrivateKey scalar;
 	KrmEccPublicKey point, first, second;
 	unsigned char *wipe;
-	volatile unsigned char *erase;
+	unsigned int erase;
 	int ret = KRM_ECC_ERROR_INVALID_ARGUMENT;
 
 	if (__builtin_expect(!publicKey, 0) || __builtin_expect(!value, 0) ||
@@ -733,10 +733,8 @@ int KrmEccEncodePoint(const KrmEccPublicKey *publicKey,
 	if (ret >= 0)
 		ret = KrmEccExportCoordinates(&second, &g_krmEccCurve, &encoded->second);
 out:
-	erase = (volatile unsigned char *)&scalar;
-	do
-		*erase++ = 0;
-	while (erase != (volatile unsigned char *)(&scalar + 1));
+	for (erase = 0; erase < sizeof(scalar); ++erase)
+		((volatile unsigned char *)&scalar)[erase] = 0;
 	return ret;
 }
 
@@ -746,7 +744,7 @@ int KrmEccInternalEncode(const KrmEccPublicKey *publicKey,
 	KrmEccPublicKey point;
 	unsigned char workspace[632];
 	unsigned char *wipe = (unsigned char *)&point;
-	volatile unsigned char *erase;
+	unsigned int erase;
 	int ret = KRM_ECC_ERROR_INVALID_ARGUMENT;
 
 	do
@@ -763,10 +761,8 @@ int KrmEccInternalEncode(const KrmEccPublicKey *publicKey,
 	if (ret >= 0)
 		ret = KrmEccEncodePoint(publicKey, &point, encoded, workspace, ctx);
 out:
-	erase = (volatile unsigned char *)&point;
-	do
-		*erase++ = 0;
-	while (erase != (volatile unsigned char *)(&point + 1));
+	for (erase = 0; erase < sizeof(point); ++erase)
+		((volatile unsigned char *)&point)[erase] = 0;
 	return ret;
 }
 
