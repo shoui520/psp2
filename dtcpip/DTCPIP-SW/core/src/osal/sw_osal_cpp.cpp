@@ -2520,6 +2520,38 @@ struct SwListIteratorCopyView {
 	void *node;
 };
 
+extern "C" void *swListIteratorCopyDirect(void *self, const void *other)
+{
+	struct SwListIteratorCopyView *dst = (struct SwListIteratorCopyView *)self;
+	const struct SwListIteratorCopyView *src =
+		(const struct SwListIteratorCopyView *)other;
+
+	dst->vptr = src->vptr;
+	dst->node = src->node;
+	return self;
+}
+
+extern "C" void *swListIteratorCopyDirectForward(void *self, const void *other)
+{
+	return swListIteratorCopyDirect(self, other);
+}
+
+extern "C" void *swListIteratorCopyDirect2(void *self, const void *other)
+{
+	struct SwListIteratorCopyView *dst = (struct SwListIteratorCopyView *)self;
+	const struct SwListIteratorCopyView *src =
+		(const struct SwListIteratorCopyView *)other;
+
+	dst->vptr = src->vptr;
+	dst->node = src->node;
+	return self;
+}
+
+extern "C" void *swListIteratorCopyDirectForward2(void *self, const void *other)
+{
+	return swListIteratorCopyDirect2(self, other);
+}
+
 struct SwListIteratorNodeView {
 	unsigned char gap[8];
 	void *next;
