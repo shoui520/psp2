@@ -138,6 +138,22 @@ int SwString::initFrom(const char *src, size_t len)
 	return 1;
 }
 
+int SwString::initFromCopy(SwString *self, const char *src, size_t len)
+{
+	if (!src) {
+		self->m_buf = NULL;
+		return 0;
+	}
+	self->m_buf = new (std::nothrow) SwStringBuf(src, len);
+	if (!self->m_buf || (!self->m_buf->isInline() && self->m_buf->data() == NULL)) {
+		delete self->m_buf;
+		self->m_buf = NULL;
+		self->m_error = 1;
+		return 0;
+	}
+	return 1;
+}
+
 int SwString::assignCStrCopy(SwString *self, const char *src)
 {
 	const char *data = src;
@@ -340,6 +356,81 @@ int SwString::find(const char *needle, size_t startPos) const
 	if (!found)
 		return -1;
 	return (int)(found - m_buf->data());
+}
+
+/* locate a character from startPos */
+int swStringFindCharCopy(const SwString *self, char ch, size_t startPos)
+{
+	char needle[2];
+
+	needle[0] = ch;
+	needle[1] = '\0';
+	return self->find(needle, startPos);
+}
+
+/* src[pos : pos + count], count -1 keeps the tail */
+SwString swStringSubstrCopy(const SwString &src, int pos, int count)
+{
+	SwString out(src);
+
+	out.append("");
+	if (count != -1)
+		out.erase(pos + count, -1);
+	out.erase(0, pos);
+	return out;
+}
+
+/* replace [pos, pos+len) with src[subpos : subpos+sublen) */
+SwString *swStringReplaceRangeCopy(SwString *self, int pos, int len,
+				   const SwString &src, int subpos, int sublen)
+{
+	SwString head(swStringSubstrCopy(*self, 0, pos));
+	SwString tail(swStringSubstrCopy(*self, pos + len,
+					(int)self->length() - (pos + len)));
+	SwString mid(swStringSubstrCopy(src, subpos, sublen));
+
+	head.append(mid);
+	head.append(tail);
+	*self = head;
+	return self;
+}
+
+/* insert src before pos */
+SwString *swStringInsertCopy(SwString *self, int pos, const SwString &src)
+{
+	SwString head(swStringSubstrCopy(*self, 0, pos));
+	SwString tail(swStringSubstrCopy(*self, pos, (int)self->length() - pos));
+
+	head.append(src);
+	head.append(tail);
+	*self = head;
+	return self;
+}
+
+/* find needle at or before pos */
+int swStringFindStringCopy(const SwString *self, const SwString &needle, int pos)
+{
+	int result = -1;
+
+	if ((size_t)pos >= self->length() || pos == -1)
+		pos = (int)self->length();
+	if (needle.empty()) {
+		result = (int)self->length();
+		if ((int)self->length() != pos)
+			result = pos;
+	} else if (self->empty()) {
+		result = -1;
+	} else {
+		int start = pos;
+
+		while (start != -1 && result == -1) {
+			result = self->find(needle.c_str(), start);
+			if (result != -1 && pos < result)
+				result = -1;
+			--start;
+		}
+	}
+	return result;
 }
 
 int SwString::findChar(char ch, size_t startPos) const

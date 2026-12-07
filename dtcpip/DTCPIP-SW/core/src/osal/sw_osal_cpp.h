@@ -127,6 +127,8 @@ public:
 	void clear();
 	__attribute__((always_inline)) void detachBuf() { m_buf = NULL; }
 
+	static int initFromCopy(SwString *self, const char *src, size_t len);
+
 private:
 	int initFrom(const char *src, size_t len);
 
