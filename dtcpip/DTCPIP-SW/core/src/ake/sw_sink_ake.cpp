@@ -28,8 +28,24 @@ static const uint16_t s_swAkeMaskIndex[41] = {
 	80, 96, 98, 84, 86, 88, 90, 92, 94, 154
 };
 
-static SwAkeStateMask *swAkeMaskCreate(void *owner, SwAkeStateMask **slot,
-				       uint64_t mask)
+SwAkeStateMask *swAkeMaskCreate(void *owner, SwAkeStateMask **slot,
+			       uint64_t mask)
+{
+	(void)owner;
+	if (slot == NULL)
+		return reinterpret_cast<SwAkeStateMask *>(slot);
+	if (*slot != NULL) {
+		delete *slot;
+		*slot = NULL;
+	}
+	SwAkeStateMask *created = new (std::nothrow) SwAkeStateMask(mask);
+	*slot = created;
+	return created;
+}
+
+/* second copy of the state-mask creator (0x8101ED70) */
+SwAkeStateMask *swAkeMaskCreateCopy(void *owner, SwAkeStateMask **slot,
+				    uint64_t mask)
 {
 	(void)owner;
 	if (slot == NULL)
