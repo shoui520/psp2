@@ -39,7 +39,7 @@
 typedef struct NetMtpResponder {
 	SceUID mutex;
 	SceUInt32 state;
-	int phase;
+	SceUInt32 phase;
 	SceUInt32 canceledTransactionId;
 	SceUInt32 transactionId;
 	SceUInt32 reserved;
@@ -744,9 +744,22 @@ int netMtpResponderSendEvent(const MtpEvent *event)
 	if (event->code != MTP_OPERATION_CANCEL && event->code != MTP_OPERATION_PAUSE_EXPORT_OBJECT)
 		goto end;
 	transactionId = s_responder.transactionId;
-	if (event->transactionId != transactionId || s_responder.phase == NET_MTP_PHASE_IDLE)
+	if (event->transactionId != transactionId)
 		goto end;
 	switch (s_responder.phase) {
+	case NET_MTP_PHASE_DATA_IN:
+		res = send_canceled_operation_response(transactionId);
+		if (res < 0) {
+			MTP_ERR(MTP_TAG_NET_MTP_RESPONDER, 923,
+				"failed to send cancel operation response 0x%x\n", res);
+			ret = MTP_ERROR_PROTOCOL;
+			goto error;
+		}
+		s_responder.canceledTransactionId = s_responder.transactionId;
+		break;
+	case NET_MTP_PHASE_DATA_OUT:
+		s_responder.canceledTransactionId = s_responder.transactionId;
+		break;
 	case NET_MTP_PHASE_COMMAND:
 	case NET_MTP_PHASE_RESPONSE:
 		res = send_canceled_operation_response(transactionId);
@@ -758,25 +771,12 @@ int netMtpResponderSendEvent(const MtpEvent *event)
 		}
 		s_responder.canceledTransactionId = s_responder.transactionId;
 		break;
-	case NET_MTP_PHASE_DATA_OUT:
-		s_responder.canceledTransactionId = s_responder.transactionId;
-		break;
-	case NET_MTP_PHASE_DATA_IN:
-		res = send_canceled_operation_response(transactionId);
-		if (res < 0) {
-			MTP_ERR(MTP_TAG_NET_MTP_RESPONDER, 923,
-				"failed to send cancel operation response 0x%x\n", res);
-			ret = MTP_ERROR_PROTOCOL;
-			goto error;
-		}
-		s_responder.canceledTransactionId = s_responder.transactionId;
-		break;
 	default:
 		break;
 	}
 	goto end;
 error:
-	if (ret != MTP_ERROR_CANCELLED)
+	if (ret != 0 && ret != MTP_ERROR_CANCELLED)
 		closeConnection();
 end:
 	mutexUnlock(s_responder.mutex);
