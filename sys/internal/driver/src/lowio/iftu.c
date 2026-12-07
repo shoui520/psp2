@@ -701,12 +701,19 @@ int sceIftuDisable(unsigned int index)
 	return 0;
 }
 
+/* Non-always_inline wrapper so IPA inlines CSC1 register loading after profile estimation. */
+static void IftuLoadCsc1Params(volatile SceIftuRegisters *regs,
+	const SceIftuCscParams *csc)
+{
+	IftuLoadCsc1(regs, csc);
+}
+
 static inline void IftuSetCsc1(IftuPlane *plane, const SceIftuCscParams *csc)
 {
 	__builtin_memcpy(&plane->cscParams1, csc, sizeof(SceIftuCscParams));
 	if (plane->state == IFTU_STATE_DISABLED)
 		return;
-	IftuLoadCsc1(plane->registers, csc);
+	IftuLoadCsc1Params(plane->registers, csc);
 	LowioDmb();
 }
 
