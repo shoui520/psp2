@@ -76,9 +76,10 @@ public:
 	virtual void Stop(StopParam &param)
 	{
 		ItemFactory::Stop(param);
-		if (m_owner != NULL) {
+		PmlListGui *owner = m_owner;
+		if (owner != NULL) {
 			string onlineId(param.m_item->m_name.m_id);
-			m_owner->CancelAvatar(onlineId);
+			owner->CancelAvatar(onlineId);
 		}
 	}
 
@@ -100,14 +101,10 @@ private:
 PmlListGui::PmlListGui(PmlPartyLibWrapperInterface *partyLib)
 	: PmlGuiComponent("ScePmlListGui"),
 	  m_param(),
-	  m_selectedCount(0),
+	  m_selectionCopy(),
 	  m_members(),
 	  m_partyLib(partyLib)
 {
-	m_selectionCopy.type = 0;
-	m_selectionCopy.maxNum = 0;
-	m_selectionCopy.num = 0;
-	m_selectionCopy.entries = NULL;
 }
 
 PmlListGui::~PmlListGui()
@@ -164,21 +161,21 @@ void PmlListGui::RefreshList()
 		PmlEvent errEv(PML_EVENT_ERROR_OCCURRED, res.GetCode(), -1);
 		Notify(&errEv);
 		return;
-	} else if (fetched.m_members.empty()) {
+	} else if (fetched.empty()) {
 		wstring msg(plugin->GetString(PmlHashId(PML_RCO_STR_NO_MEMBERS)));
 		emptyText->SetString(msg);
 		emptyText->Show(0xFF, NULL, NULL, 0.0f);
 	}
 
-	bool changed = (fetched.m_members.size() != m_members.m_members.size());
+	bool changed = (fetched.size() != m_members.size());
 	if (!changed) {
-		for (size_t i = 0; i < fetched.m_members.size(); ++i) {
-			if (sceNpCmpNpId(fetched.m_members[i].GetNpId(),
-					 m_members.m_members[i].GetNpId()) != 0 ||
-			    fetched.m_members[i].GetStatus() !=
-			    m_members.m_members[i].GetStatus() ||
-			    sce_paf_strncmp(fetched.m_members[i].GetTitleName(),
-					    m_members.m_members[i].GetTitleName(), 128) != 0) {
+		for (size_t i = 0; i < fetched.size(); ++i) {
+			if (sceNpCmpNpId(fetched[i].GetNpId(),
+					 m_members[i].GetNpId()) != 0 ||
+			    fetched[i].GetStatus() !=
+			    m_members[i].GetStatus() ||
+			    sce_paf_strncmp(fetched[i].GetTitleName(),
+					    m_members[i].GetTitleName(), 128) != 0) {
 				changed = true;
 				break;
 			}
@@ -188,8 +185,8 @@ void PmlListGui::RefreshList()
 		return;
 
 	if (m_selectionCopy.type == 1 && m_selectionCopy.num != 0) {
-		vector<PmlMemberInfo>::iterator it = fetched.m_members.begin();
-		while (it != fetched.m_members.end()) {
+		vector<PmlMemberInfo>::iterator it = fetched.begin();
+		while (it != fetched.end()) {
 			bool erased = false;
 			const char *memberId = it->GetNpId()->handle.data;
 			size_t memberLen = sce_paf_strlen(memberId);
@@ -200,7 +197,7 @@ void PmlListGui::RefreshList()
 					if (m_selectionCopy.type == 1) {
 						it->SetPreselected(1);
 					} else {
-						it = fetched.m_members.erase(it);
+						it = fetched.erase(it);
 						erased = true;
 					}
 					break;
@@ -209,7 +206,7 @@ void PmlListGui::RefreshList()
 			if (!erased)
 				++it;
 		}
-		if (fetched.m_members.empty()) {
+		if (fetched.empty()) {
 			wstring msg(plugin->GetString(PmlHashId(PML_RCO_STR_NO_MEMBERS)));
 			emptyText->SetString(msg);
 			emptyText->Show(0xFF, NULL, NULL, 0.0f);
@@ -217,7 +214,7 @@ void PmlListGui::RefreshList()
 	}
 
 	if (m_selectionCopy.type == 1) {
-		if (!fetched.m_members.empty()) {
+		if (!fetched.empty()) {
 			Button *confirmBtn = PmlFindChild<Button>(root, PML_RCO_BTN_CONFIRM);
 			if (confirmBtn != NULL) {
 				confirmBtn->Disable(false);
@@ -235,13 +232,13 @@ void PmlListGui::RefreshList()
 		m_selectedCount = (SceInt32)m_selectionCopy.num;
 	}
 
-	m_members.m_members.clear();
-	for (vector<PmlMemberInfo>::iterator it = fetched.m_members.begin();
-	     it != fetched.m_members.end(); ++it) {
+	m_members.clear();
+	for (vector<PmlMemberInfo>::iterator it = fetched.begin();
+	     it != fetched.end(); ++it) {
 		PmlMemberInfo copy(it->GetNpId(), it->GetTitleName(), it->GetStatus());
 		if (it->IsPreselected() != 0)
 			copy.SetPreselected(1);
-		m_members.m_members.push_back(copy);
+		m_members.push_back(copy);
 	}
 
 	CallQueue::main_thread_callqueue.Enqueue(NULL, RebuildListViewCallback, this);
@@ -410,7 +407,7 @@ void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, 
 		return;
 
 	size_t cellIdx = (size_t)param.m_cell;
-	string onlineId(self->m_members.m_members[cellIdx].GetNpId()->handle.data);
+	string onlineId(self->m_members[cellIdx].GetNpId()->handle.data);
 	PmlFindChild<ListView>(root, PML_RCO_LIST_VIEW);
 
 	item->m_name = IDParam(onlineId);
@@ -437,7 +434,7 @@ void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, 
 
 	Plane *statusPlane = PmlFindChild<Plane>(item, PML_RCO_PLANE_STATUS_ICON);
 	if (statusPlane != NULL) {
-		uint8_t status = self->m_members.m_members[cellIdx].GetStatus();
+		uint8_t status = self->m_members[cellIdx].GetStatus();
 		uint32_t texId = PML_RCO_TEX_STATUS_DEFAULT;
 		if (status == 2)
 			texId = PML_RCO_TEX_STATUS_2;
@@ -455,7 +452,7 @@ void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, 
 	if (onlineIdText != NULL)
 		onlineIdText->SetString(wOnlineId);
 
-	string titleStr(self->m_members.m_members[cellIdx].GetTitleName());
+	string titleStr(self->m_members[cellIdx].GetTitleName());
 	EncodedString encTitle;
 	ScePafMisc_09BAD2FF(&encTitle, titleStr, EncodedString::Encoding_Utf8);
 	wstring wTitle(ScePafMisc_53948F03(&encTitle));
@@ -477,7 +474,7 @@ void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, 
 		Plane *platformPlane = PmlFindChild<Plane>(item, PML_RCO_PLANE_PLATFORM_ICON);
 		if (platformPlane != NULL) {
 			int platformType = sceNpGetPlatformType(
-				self->m_members.m_members[cellIdx].GetNpId());
+				self->m_members[cellIdx].GetNpId());
 			if (platformType == 2) {
 				intrusive_ptr<Surface> platTex =
 					FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_PLATFORM_PS3));
@@ -498,9 +495,9 @@ void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, 
 	if (self->m_selectionCopy.type == 1) {
 		CheckBox *checkBox = PmlFindChild<CheckBox>(item, PML_RCO_CHECK_BOX);
 		if (checkBox != NULL) {
-			if (self->m_members.m_members[cellIdx].IsPreselected() != 0) {
+			if (self->m_members[cellIdx].IsPreselected() != 0) {
 				checkBox->Hide(0xFF, NULL, NULL, 0.0f);
-			} else if (self->m_members.m_members[cellIdx].IsSelected() != 0) {
+			} else if (self->m_members[cellIdx].IsSelected() != 0) {
 				checkBox->SetCheck(true, 0.0f, false);
 			} else {
 				checkBox->SetCheck(false, 0.0f, false);
@@ -535,12 +532,12 @@ void PmlListGui::OnItemDecide(int32_t type, Handler *handler, Event *event, void
 
 	if (self->m_selectionCopy.type == 0) {
 		PmlTypedEvent<PmlMemberInfo> ev(PML_EVENT_SINGLE_SELECT, -1, -1);
-		ev.m_data = self->m_members.m_members[cellIdx];
+		ev.m_data = self->m_members[cellIdx];
 		self->Notify(&ev);
 	}
 
 	if (self->m_selectionCopy.type == 1) {
-		if (self->m_members.m_members[cellIdx].IsPreselected() != 0)
+		if (self->m_members[cellIdx].IsPreselected() != 0)
 			return;
 
 		Button *confirmBtn = PmlFindChild<Button>(root, PML_RCO_BTN_CONFIRM);
@@ -553,7 +550,7 @@ void PmlListGui::OnItemDecide(int32_t type, Handler *handler, Event *event, void
 
 		if (checkBox->IsChecked()) {
 			checkBox->SetCheck(false, 0.0f, false);
-			self->m_members.m_members[cellIdx].SetSelected(0);
+			self->m_members[cellIdx].SetSelected(0);
 			--self->m_selectedCount;
 			if (self->m_selectedCount - (SceInt32)self->m_selectionCopy.num == 0)
 				confirmBtn->Disable(false);
@@ -576,7 +573,7 @@ void PmlListGui::OnItemDecide(int32_t type, Handler *handler, Event *event, void
 			SceCommonGuiDialog_20B141F1(&dlgParam);
 		} else {
 			checkBox->SetCheck(true, 0.0f, false);
-			self->m_members.m_members[cellIdx].SetSelected(1);
+			self->m_members[cellIdx].SetSelected(1);
 			++self->m_selectedCount;
 			if (self->m_selectedCount > 0)
 				confirmBtn->Enable(false);
@@ -637,7 +634,7 @@ void PmlListGui::RebuildListViewCallback(void *arg)
 
 	int32_t curNum = listView->GetCellNum(0);
 	listView->DeleteCell(0, 0, (uint32_t)curNum);
-	for (size_t i = 0; i < self->m_members.m_members.size(); ++i) {
+	for (size_t i = 0; i < self->m_members.size(); ++i) {
 		int32_t pos = listView->GetCellNum(0);
 		listView->InsertCell(0, pos, 1);
 	}
@@ -654,6 +651,6 @@ void PmlListGui::OnSendButton(int32_t type, Handler *handler, Event *event, void
 		return;
 
 	PmlTypedEvent<PmlMemberList> ev(PML_EVENT_MULTI_SELECT, -1, -1);
-	ev.m_data.m_members = self->m_members.m_members;
+	static_cast<vector<PmlMemberInfo> &>(ev.m_data) = self->m_members;
 	self->Notify(&ev);
 }

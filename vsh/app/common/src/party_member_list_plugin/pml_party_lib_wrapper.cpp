@@ -69,7 +69,7 @@ PmlResult PmlPartyLibWrapperInterface::Finalize()
 PmlResult PmlPartyLibWrapperInterface::GetPartyMembers(PmlMemberList *outList)
 {
 	PmlResult res;
-	outList->m_members.clear();
+	outList->clear();
 
 	PmlInviteListResponse response;
 	sce_paf_memset(&response, 0, sizeof(response));
@@ -79,7 +79,7 @@ PmlResult PmlPartyLibWrapperInterface::GetPartyMembers(PmlMemberList *outList)
 			PmlMemberInfo info(&response.members[i].npId,
 					   response.members[i].titleName,
 					   response.members[i].status);
-			outList->m_members.push_back(info);
+			outList->push_back(info);
 		}
 		return res;
 	}

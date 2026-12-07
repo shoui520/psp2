@@ -140,6 +140,8 @@ struct PmlSelectionEntry {
 };
 
 struct PmlSelectionData {
+	PmlSelectionData() : type(0), maxNum(0), num(0), entries(NULL) {}
+
 	SceInt32 type;
 	SceUInt32 maxNum;
 	SceUInt32 num;
@@ -229,26 +231,23 @@ public:
 	uint8_t m_preselected;
 };
 
-class PmlMemberList : public PmlCloneable {
+class PmlMemberList : public paf::vector<PmlMemberInfo>, public PmlCloneable {
 public:
-	virtual ~PmlMemberList() {}
 	virtual paf::common::SharedPtr<PmlCloneable> Clone() const
 	{
-		PmlMemberList *copy = new PmlMemberList();
-		if (copy != NULL)
-			copy->m_members = m_members;
-		return paf::common::SharedPtr<PmlCloneable>((PmlCloneable *)copy);
+		return paf::common::SharedPtr<PmlCloneable>((PmlCloneable *)new PmlMemberList(*this));
 	}
 	virtual bool IsValid() const
 	{
-		for (size_t i = 0; i < m_members.count; ++i) {
-			if (!m_members.ptr[i].IsValid())
+		PmlMemberList *self = const_cast<PmlMemberList *>(this);
+
+		for (iterator it = self->begin(); it != self->end(); ++it) {
+			if (!it->IsValid())
 				return false;
 		}
 		return true;
 	}
 
-	paf::vector<PmlMemberInfo> m_members;
 };
 
 template<class T>
@@ -272,9 +271,11 @@ public:
 
 	virtual bool IsValid() const
 	{
-		if (!PmlEvent::IsValid())
-			return false;
-		return m_data.IsValid();
+		bool valid = false;
+
+		if (PmlEvent::IsValid() && m_data.IsValid())
+			valid = true;
+		return valid;
 	}
 
 	virtual void SetData(const T &data) { m_data = data; }
@@ -629,7 +630,7 @@ public:
 
 class PmlGuiComponent : public PmlObservableBase {
 public:
-	explicit PmlGuiComponent(const char *mutexName);
+	explicit PmlGuiComponent(const char *mutexName) __attribute__((noinline));
 	virtual ~PmlGuiComponent() {}
 	virtual void Attach(PmlObserver *observer)
 	{
@@ -974,7 +975,7 @@ public:
 	virtual void ErrorExit(PmlGuiStateMachineContext &context);
 	virtual void ErrorOccured(PmlGuiStateMachineContext &context,
 				  SceInt32 msgId, SceInt32 errorCode,
-				  const paf::string &msg);
+				  paf::string msg);
 	virtual void ListQuite(PmlGuiStateMachineContext &context);
 	virtual void ListSelect(PmlGuiStateMachineContext &context, const SceNpId *npId);
 	virtual void Unload(PmlGuiStateMachineContext &context);
@@ -992,7 +993,7 @@ public:
 	virtual void ErrorExit(PmlGuiStateMachineContext &context);
 	virtual void ErrorOccured(PmlGuiStateMachineContext &context,
 				  SceInt32 msgId, SceInt32 errorCode,
-				  const paf::string &msg);
+				  paf::string msg);
 	virtual void Unload(PmlGuiStateMachineContext &context);
 };
 

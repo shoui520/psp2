@@ -31,7 +31,7 @@ void PmlGuiState::ErrorExit(PmlGuiStateMachineContext &context)
 }
 
 void PmlGuiState::ErrorOccured(PmlGuiStateMachineContext &context,
-			       SceInt32 msgId, SceInt32 errorCode, const string &msg)
+			       SceInt32 msgId, SceInt32 errorCode, string msg)
 {
 	(void)msgId;
 	(void)errorCode;
@@ -93,7 +93,7 @@ void PmlGuiStateDefault::ErrorExit(PmlGuiStateMachineContext &context)
 }
 
 void PmlGuiStateDefault::ErrorOccured(PmlGuiStateMachineContext &context,
-				      SceInt32 msgId, SceInt32 errorCode, const string &msg)
+				      SceInt32 msgId, SceInt32 errorCode, string msg)
 {
 	PmlViewControllerInterface &owner = context.GetOwner();
 	PmlGuiState &endState = context.GetState();
