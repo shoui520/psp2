@@ -541,6 +541,39 @@ SW_AKE_DTOR_TRIO(40)
 SW_AKE_DTOR_TRIO(41)
 SW_AKE_DTOR_TRIO(42)
 
+/* the 0x81034840 group adds a payload length and a heap array to the packet */
+extern "C" void _ZN18SwAkePacketVariantD2Ev(void *self);
+
+struct SwAkePacketExtraView {
+	void *vptr;
+	unsigned char gap04[0x30];
+	uint32_t size;		/* +0x34 */
+	unsigned char gap38[4];
+	void *array;		/* +0x3C */
+};
+
+extern "C" void *swAkePacketDestroy43(void *self)
+{
+	struct SwAkePacketExtraView *view = (struct SwAkePacketExtraView *)self;
+
+	*(void **)self = g_swAkeStatusVtable;
+	view->size = 0;
+	delete[] (uint8_t *)view->array;
+	_ZN18SwAkePacketVariantD2Ev(self);
+	return self;
+}
+
+extern "C" void swAkePacketDelete43(void *self)
+{
+	swAkePacketDestroy43(self);
+	operator delete(self);
+}
+
+extern "C" void *swAkePacketDestroyForward43(void *self)
+{
+	return swAkePacketDestroy43(self);
+}
+
 
 
 /* ---- SwAkeFrameBase ---- */

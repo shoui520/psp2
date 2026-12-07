@@ -579,13 +579,6 @@ int SwAkeSessionBase::computeRttMacPair(uint8_t outMac10[10], uint8_t mode)
 	return err;
 }
 
-int SwAkeSessionBase::sendPacket(SwAkePacket *pkt)
-{
-	if (m_channel == NULL || pkt == NULL)
-		return 4;
-	return m_channel->sendPacket(pkt);
-}
-
 int SwAkeSessionBase::sendAckResponse(const SwAkePacket *req, uint8_t statusCode)
 {
 	if (m_channel == NULL || req == NULL)

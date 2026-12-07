@@ -238,7 +238,12 @@ protected:
 public:
 	SwAkeStateMask **stateMasks() { return m_stateMasks; }
 protected:
-	int sendPacket(SwAkePacket *pkt);
+	__attribute__((always_inline)) int sendPacket(SwAkePacket *pkt)
+	{
+		if (m_channel == NULL || pkt == NULL)
+			return 4;
+		return m_channel->sendPacket(pkt);
+	}
 	int sendAckResponse(const SwAkePacket *req, uint8_t statusCode = 0x0F);
 
 	uint32_t m_sessionId;			/* +0x04 */
