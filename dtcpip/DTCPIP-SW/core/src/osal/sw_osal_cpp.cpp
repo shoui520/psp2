@@ -2240,3 +2240,69 @@ extern "C" int swTimeoutStateAdvanceCopy08(void *self)
 }
 
 extern const int g_swInvalidFd = -1;
+
+struct SwListIteratorCopyView {
+	void *vptr;
+	void *node;
+};
+
+struct SwListIteratorNodeView {
+	unsigned char gap[8];
+	void *next;
+};
+
+struct SwListIteratorPrevView {
+	unsigned char gap[4];
+	void *prev;
+};
+
+extern "C" void _ZN14SwListIteratorC1ERKS_(void *self, const void *other);
+
+extern "C" void *swListIteratorIncrementCopy(void *self, void *other, int postOpTag)
+{
+	(void)postOpTag;
+	_ZN14SwListIteratorC1ERKS_(self, other);
+	return ((struct SwListIteratorCopyView *)other)->node =
+		((struct SwListIteratorNodeView *)
+		 ((struct SwListIteratorCopyView *)other)->node)->next;
+}
+
+struct SwListIteratorBaseThunk {
+	SwListIterator iter;
+	SwListIteratorBaseThunk(const SwListIterator &other);
+};
+SwListIteratorBaseThunk::SwListIteratorBaseThunk(const SwListIterator &other)
+	: iter(other)
+{
+}
+
+extern "C" void _ZN23SwListIteratorBaseThunkC1ERK14SwListIterator(void *self, const void *other);
+
+extern "C" void *swListIteratorIncrementCopy2(void *self, void *other, int postOpTag)
+{
+	(void)postOpTag;
+	_ZN23SwListIteratorBaseThunkC1ERK14SwListIterator(self, other);
+	return ((struct SwListIteratorCopyView *)other)->node =
+		((struct SwListIteratorNodeView *)
+		 ((struct SwListIteratorCopyView *)other)->node)->next;
+}
+
+struct SwListIteratorDecrementThunk {
+	SwListIterator iter;
+	SwListIteratorDecrementThunk(const SwListIterator &other);
+};
+SwListIteratorDecrementThunk::SwListIteratorDecrementThunk(const SwListIterator &other)
+	: iter(other)
+{
+}
+
+extern "C" void _ZN28SwListIteratorDecrementThunkC1ERK14SwListIterator(void *self, const void *other);
+
+extern "C" void *swListIteratorDecrementCopy(void *self, void *other, int postOpTag)
+{
+	(void)postOpTag;
+	_ZN28SwListIteratorDecrementThunkC1ERK14SwListIterator(self, other);
+	return ((struct SwListIteratorCopyView *)other)->node =
+		((struct SwListIteratorPrevView *)
+		 ((struct SwListIteratorCopyView *)other)->node)->prev;
+}
