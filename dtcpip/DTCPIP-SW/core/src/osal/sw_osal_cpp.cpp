@@ -805,6 +805,7 @@ extern "C" int swStringMemberGet(void *self, SwString *out)
 /* ---- SwListBase ---- */
 
 extern "C" int swLinkSelfCopy(void *reserved, void *node);
+extern "C" void *swLinkSwapCopy(void *reserved, void *node);
 
 extern "C" SwListNode *swListAllocNodeCopy(void *owner)
 {
@@ -1034,6 +1035,84 @@ SwListIterator SwListBase::erase(SwListIterator &it)
 	swListDestroyNodeCopy(this, it.m_node, 0);
 	it.m_node = NULL;
 	return SwListIterator(next);
+}
+
+SwListIterator SwListBase::eraseRange(SwListIterator first,
+				     const SwListIterator &last)
+{
+	while (first != last)
+		first = erase(first);
+	return SwListIterator(last);
+}
+
+void SwListBase::splice(const SwListIterator &pos, SwListBase &other,
+			const SwListIterator &it)
+{
+	SwListIterator posCopy(pos);
+	SwListIterator itCopy(it);
+
+	insert(posCopy, *itCopy);
+	other.erase(itCopy);
+}
+
+void SwListBase::splice(const SwListIterator &pos, SwListBase &other,
+			const SwListIterator &first, const SwListIterator &last)
+{
+	insertRange(pos, first, last);
+	other.eraseRange(first, last);
+}
+
+void SwListBase::remove(const uintptr_t &value)
+{
+	if (size() < 2)
+		return;
+	SwListIterator it = begin();
+
+	while (it != end()) {
+		if (value == *it) {
+			it = erase(it);
+		} else {
+			++it;
+		}
+	}
+}
+
+void SwListBase::unique()
+{
+	if (size() < 2)
+		return;
+	SwListIterator it = begin();
+	SwListIterator prev = it;
+
+	++it;
+	while (it != end()) {
+		if (*it == *prev) {
+			erase(it);
+			it = begin();
+			prev = it;
+			++it;
+		} else {
+			++prev;
+			++it;
+		}
+	}
+}
+
+void SwListBase::reverse()
+{
+	if (size() < 2)
+		return;
+	SwListIterator it = begin();
+	SwListIterator next = it;
+
+	++it;
+	while (next != end()) {
+		swLinkSwapCopy(this, next.m_node);
+		next = it;
+		++it;
+	}
+	SwListIterator last = end();
+	swLinkSwapCopy(this, last.m_node);
 }
 
 bool SwListBase::less(const SwListBase &other) const

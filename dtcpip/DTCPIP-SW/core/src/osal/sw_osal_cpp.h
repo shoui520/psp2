@@ -283,6 +283,15 @@ public:
 	bool greaterOrEqual(const SwListBase &other) const;
 	bool lessOrEqual(const SwListBase &other) const;
 	SwListIterator erase(SwListIterator &it);
+	SwListIterator eraseRange(SwListIterator first,
+				  const SwListIterator &last);
+	void splice(const SwListIterator &pos, SwListBase &other,
+		    const SwListIterator &it);
+	void splice(const SwListIterator &pos, SwListBase &other,
+		    const SwListIterator &first, const SwListIterator &last);
+	void remove(const uintptr_t &value);
+	void unique();
+	void reverse();
 	void clear();
 
 private:
