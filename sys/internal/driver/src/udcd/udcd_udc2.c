@@ -67,8 +67,8 @@ static inline int udcdVbusIntr(int bus)
 /* Original name unknown. The cookie alarm: bus 2 has no data link, only power. */
 SceUInt32 udcdCookieAlarm(void *argp)
 {
-	struct udcdBusState *state = &udcdState.buses[2];
-	struct udcdControllerState *controller = &udcdState.controllers[2];
+	struct udcdBusState *state = &udcdBuses[2];
+	struct udcdControllerState *controller = &udcdControllers[2];
 	SceKernelIntrStatus status;
 	int cookie = 0;
 
@@ -122,7 +122,7 @@ int udcdCompleteDma(struct udcdControllerEndpoint *endpoint, SceKernelIntrStatus
 	unsigned char attributes, controlFlags;
 	unsigned int number, received;
 
-	if (udcdState.buses[bus].controllerState != UDCD_CONTROLLER_STARTED)
+	if (udcdBuses[bus].controllerState != UDCD_CONTROLLER_STARTED)
 		return SCE_UDCD_ERROR_BUS_DRIVER_NOT_STARTED;
 	attributes = endpoint->attributes;
 	queue = endpoint->queue;
@@ -147,7 +147,7 @@ int udcdCompleteDma(struct udcdControllerEndpoint *endpoint, SceKernelIntrStatus
 		endpoint->attributes &= ~2;
 		request->transmitted = 0;
 	} else {
-		received = udcdState.controllers[bus].registers->dma[number].received;
+		received = udcdControllers[bus].registers->dma[number].received;
 		request->transmitted = received;
 		if (attributes & 4) {
 			udcdCompleteRequest(queue, -4, status, bus);
@@ -176,7 +176,7 @@ static inline void _sceUdcdDoCommand(volatile struct udcdControllerRegisters *re
 				 1 << 9 | 1 << UDC2_COMMAND_ABORT | 1 << UDC2_COMMAND_FIFO_CLEAR)))
 		return;
 	do {
-		endpoint = &udcdState.controllers[bus].registers->endpoints[number];
+		endpoint = &udcdControllers[bus].registers->endpoints[number];
 		switch (command) {
 		case UDC2_COMMAND_SETUP_DONE:
 			if (!(endpoint->status & 0x3000))
@@ -222,8 +222,8 @@ static inline void _sceUdcdDoCommand(volatile struct udcdControllerRegisters *re
 /* Original name unknown. The cable went away: stop the drivers and the transfers. */
 void udcdControllerDisconnect(int bus, SceKernelIntrStatus *status)
 {
-	struct udcdBusState *state = &udcdState.buses[bus];
-	struct udcdControllerState *controller = &udcdState.controllers[bus];
+	struct udcdBusState *state = &udcdBuses[bus];
+	struct udcdControllerState *controller = &udcdControllers[bus];
 	int number, intr, dmaIntr;
 
 	dmaIntr = 0xb6;
@@ -274,7 +274,7 @@ void udcdControllerDisconnect(int bus, SceKernelIntrStatus *status)
 /* Original name unknown. Suspend: the controller's interrupts off, its clock gated. */
 int udcdSuspendController(int bus)
 {
-	struct udcdBusState *state = &udcdState.buses[bus];
+	struct udcdBusState *state = &udcdBuses[bus];
 	SceKernelIntrStatus status;
 	int intr, vbusIntr;
 
@@ -289,7 +289,7 @@ int udcdSuspendController(int bus)
 		sceKernelDisableIntr(intr);
 		sceKernelDisableIntr(intr + 1);
 		sceKernelDisableIntr(vbusIntr);
-		if (udcdState.controllers[bus].board != 0)
+		if (udcdControllers[bus].board != 0)
 			sceKernelDisableSubIntr(0xfa, 5);
 		if (state->cableState != SCE_UDCD_STATUS_CABLE_DISCONNECTED && bus == 2)
 			udcdControllerDisconnect(2, &status);
@@ -302,8 +302,8 @@ int udcdSuspendController(int bus)
 /* Original name unknown. Stop the controller and release its DMA block. */
 int udcdStopController(int bus, SceKernelIntrStatus *status)
 {
-	struct udcdBusState *state = &udcdState.buses[bus];
-	struct udcdControllerState *controller = &udcdState.controllers[bus];
+	struct udcdBusState *state = &udcdBuses[bus];
+	struct udcdControllerState *controller = &udcdControllers[bus];
 	int number, intr, dmaIntr, vbusIntr;
 
 	if (state->controllerState == UDCD_CONTROLLER_STOPPED)
@@ -359,7 +359,7 @@ release:
 /* Original name unknown. The DMA descriptor of an endpoint's first request. */
 int udcdSetupDma(int number, int bus)
 {
-	struct udcdControllerEndpoint *endpoint = &udcdState.controllers[bus].endpoints[number];
+	struct udcdControllerEndpoint *endpoint = &udcdControllers[bus].endpoints[number];
 	struct udcdEndpointState *queue = endpoint->queue;
 	struct udcdDmaDescriptor *descriptor = endpoint->descriptor;
 	SceUdcdDeviceRequest *request = queue->requestHead;
@@ -408,7 +408,7 @@ int udcdSetupDma(int number, int bus)
 /* Original name unknown. Start the DMA of an endpoint's first request. */
 void udcdSubmitDma(int number, SceKernelIntrStatus *status, int bus)
 {
-	struct udcdControllerState *controller = &udcdState.controllers[bus];
+	struct udcdControllerState *controller = &udcdControllers[bus];
 	struct udcdControllerEndpoint *endpoint = &controller->endpoints[number];
 	volatile struct udcdControllerDmaRegisters *dma;
 	unsigned char flags = endpoint->flags;
@@ -417,7 +417,7 @@ void udcdSubmitDma(int number, SceKernelIntrStatus *status, int bus)
 	if ((flags & 0x80) || (flags & 1) || number == 0)
 		return;
 	endpoint->flags = flags | 1;
-	if (udcdState.buses[bus].controllerState == UDCD_CONTROLLER_STARTED) {
+	if (udcdBuses[bus].controllerState == UDCD_CONTROLLER_STARTED) {
 		dmaNumber = endpoint->queue->endpoint->endpointNumber;
 		if (!(endpoint->attributes & 2)) {
 			udcdSetupDma(dmaNumber, bus);
@@ -436,7 +436,7 @@ void udcdSubmitDma(int number, SceKernelIntrStatus *status, int bus)
 /* Original name unknown. Reset an endpoint's state and its controller side. */
 void udcdResetEndpoint(int number, int bus)
 {
-	struct udcdControllerState *controller = &udcdState.controllers[bus];
+	struct udcdControllerState *controller = &udcdControllers[bus];
 	struct udcdControllerEndpoint *endpoint = &controller->endpoints[number];
 
 	endpoint->flags = 0;
@@ -456,9 +456,9 @@ int udcdAbortEndpoint(int number, int bus)
 
 	if (!udcdIsDriverBus(bus))
 		return SCE_UDCD_ERROR_ARGUMENT_EXCEEDED_LIMIT;
-	if (udcdState.buses[bus].controllerState != UDCD_CONTROLLER_STARTED)
+	if (udcdBuses[bus].controllerState != UDCD_CONTROLLER_STARTED)
 		return SCE_UDCD_ERROR_BUS_DRIVER_NOT_STARTED;
-	controller = &udcdState.controllers[bus];
+	controller = &udcdControllers[bus];
 	endpoint = &controller->endpoints[number];
 	registers = controller->registers;
 	if (number != 0) {
@@ -485,7 +485,7 @@ int udcdAbortEndpoint(int number, int bus)
 /* Original name unknown. Set an endpoint up from its descriptor. */
 int udcdConfigureEndpoint(const SceUdcdEndpointDescriptor *descriptor, int bus)
 {
-	struct udcdControllerState *controller = &udcdState.controllers[bus];
+	struct udcdControllerState *controller = &udcdControllers[bus];
 	struct udcdEndpointState *queue;
 	volatile struct udcdControllerRegisters *registers;
 	unsigned int number, type, maxPacketSize, size, config;
@@ -535,19 +535,19 @@ int udcdConfigureEndpoint(const SceUdcdEndpointDescriptor *descriptor, int bus)
 /* Original name unknown. Bus 2 with power: a host, or only a charger (the cookie). */
 int udcdDetectCookie(int wake)
 {
-	struct udcdBusState *state = &udcdState.buses[2];
-	struct udcdControllerState *controller = &udcdState.controllers[2];
+	struct udcdBusState *state = &udcdBuses[2];
+	struct udcdControllerState *controller = &udcdControllers[2];
 	volatile struct udcdControllerRegisters *registers;
 	SceKernelIntrStatus status;
 
 	status = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
 	ScePervasiveForDriver_BB67EF58(2);
-	if ((udcdState.registers->usbVbus & 4) && state->cableState == SCE_UDCD_STATUS_CABLE_CONNECTED) {
+	if ((udcdPervasive2Registers->usbVbus & 4) && state->cableState == SCE_UDCD_STATUS_CABLE_CONNECTED) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&state->lock, status);
 		return -1;
 	}
 	if (SceGpioForDriver_129DF5AC(0, 5) == 0) {
-		if (!(udcdState.registers->usbVbus & 4)) {
+		if (!(udcdPervasive2Registers->usbVbus & 4)) {
 			state->suspendState = UDCD_BUS_RESUMED;
 			state->usbVersion = -1;
 			state->activationState = SCE_UDCD_STATUS_ACTIVATED;
@@ -600,8 +600,8 @@ int udcdDetectCookie(int wake)
 /* Original name unknown. VBUS came up: power the controller on and wait for the host. */
 void udcdVbusConnected(int bus, SceKernelIntrStatus *status)
 {
-	struct udcdBusState *state = &udcdState.buses[bus];
-	struct udcdControllerState *controller = &udcdState.controllers[bus];
+	struct udcdBusState *state = &udcdBuses[bus];
+	struct udcdControllerState *controller = &udcdControllers[bus];
 	volatile struct udcdControllerRegisters *registers;
 	unsigned int config;
 	int intr;
@@ -687,15 +687,15 @@ int udcdVbusInterrupt(int intr, void *argp)
 		fall = 0;
 		bus = -1;
 	}
-	state = &udcdState.buses[bus];
+	state = &udcdBuses[bus];
 	status = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
-	phy = udcdState.registers;
+	phy = udcdPervasive2Registers;
 	if ((phy->usbVbusInterrupt >> shift) & 1) {
 		phy->usbVbusInterrupt = rise;
 		if (state->cableState == SCE_UDCD_STATUS_CABLE_DISCONNECTED && ((phy->usbVbus >> bus) & 1)) {
 			state->deviceInformation.lastEvent = 1;
 			udcdVbusConnected(bus, &status);
-			phy = udcdState.registers;
+			phy = udcdPervasive2Registers;
 		}
 	}
 	if (fall & phy->usbVbusInterrupt) {
@@ -712,8 +712,8 @@ int udcdVbusInterrupt(int intr, void *argp)
 /* Original name unknown. Resume: the controller back on and VBUS watched again. */
 int udcdResumeController(int bus)
 {
-	struct udcdBusState *state = &udcdState.buses[bus];
-	struct udcdControllerState *controller = &udcdState.controllers[bus];
+	struct udcdBusState *state = &udcdBuses[bus];
+	struct udcdControllerState *controller = &udcdControllers[bus];
 	SceKernelIntrStatus status;
 	int vbusIntr;
 
@@ -727,7 +727,7 @@ int udcdResumeController(int bus)
 		if (state->deviceInformation.lastEvent != 4)
 			state->deviceInformation.lastEvent = 0x10;
 		if (controller->board == 0) {
-			if ((udcdState.registers->usbVbus >> bus) & 1)
+			if ((udcdPervasive2Registers->usbVbus >> bus) & 1)
 				udcdVbusConnected(bus, &status);
 		} else if (SceGpioForDriver_129DF5AC(0, 5) == 0) {
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&state->lock, status);
@@ -751,9 +751,9 @@ int udcdStallEndpoint(int number, int bus)
 
 	if (!udcdIsDriverBus(bus))
 		return SCE_UDCD_ERROR_ARGUMENT_EXCEEDED_LIMIT;
-	if (udcdState.buses[bus].controllerState != UDCD_CONTROLLER_STARTED)
+	if (udcdBuses[bus].controllerState != UDCD_CONTROLLER_STARTED)
 		return SCE_UDCD_ERROR_BUS_DRIVER_NOT_STARTED;
-	controller = &udcdState.controllers[bus];
+	controller = &udcdControllers[bus];
 	endpoint = &controller->endpoints[number];
 	if (number == 0) {
 		_sceUdcdDoCommand(controller->registers, bus, UDC2_COMMAND_STALL);
@@ -795,10 +795,10 @@ int udcdDmaInterrupt(int intr, void *argp)
 	int bus, number;
 
 	bus = udcdIntrBus(intr);
-	state = &udcdState.buses[bus];
-	controller = &udcdState.controllers[bus];
+	state = &udcdBuses[bus];
+	controller = &udcdControllers[bus];
 	status = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
-	if (((udcdState.registers->usbVbus >> bus) & 1) && state->cableState == SCE_UDCD_STATUS_CABLE_CONNECTED) {
+	if (((udcdPervasive2Registers->usbVbus >> bus) & 1) && state->cableState == SCE_UDCD_STATUS_CABLE_CONNECTED) {
 		pending = controller->registers->dmaInterrupt;
 		number = 1;
 		do {
@@ -889,8 +889,8 @@ static inline SceUdcdConfiguration *udcdActiveConfiguration(struct udcdBusState 
 /* Original name unknown. Stop the transfers of every endpoint the drivers use. */
 static inline void udcdAbortDriverEndpoints(SceKernelIntrStatus *status, int bus)
 {
-	struct udcdBusState *state = &udcdState.buses[bus];
-	struct udcdControllerState *controller = &udcdState.controllers[bus];
+	struct udcdBusState *state = &udcdBuses[bus];
+	struct udcdControllerState *controller = &udcdControllers[bus];
 	int number;
 
 	for (number = 0; number < (int)state->endpointCount; number++) {
@@ -904,8 +904,8 @@ static inline void udcdAbortDriverEndpoints(SceKernelIntrStatus *status, int bus
 /* Original name unknown. The standard requests of the control pipe. */
 int udcdStandardRequest(SceUdcdEP0DeviceRequest *request, SceKernelIntrStatus *status, int bus)
 {
-	struct udcdBusState *state = &udcdState.buses[bus];
-	struct udcdControllerState *controller = &udcdState.controllers[bus];
+	struct udcdBusState *state = &udcdBuses[bus];
+	struct udcdControllerState *controller = &udcdControllers[bus];
 	SceUdcdEP0DeviceRequest *control = &state->controlRequest;
 	SceUdcdDriver *driver;
 	unsigned int recipient, number, alternate;
@@ -1071,8 +1071,8 @@ static inline void udcdSendControlPacket(struct udcdControllerState *controller,
 /* Original name unknown. Start the controller: DMA descriptors, PHY, VBUS watching. */
 int udcdStartController(int bus, SceKernelIntrStatus *status)
 {
-	struct udcdBusState *state = &udcdState.buses[bus];
-	struct udcdControllerState *controller = &udcdState.controllers[bus];
+	struct udcdBusState *state = &udcdBuses[bus];
+	struct udcdControllerState *controller = &udcdControllers[bus];
 	SceKernelAllocMemBlockKernelOpt opt;
 	volatile ScePervasive2Registers *phy;
 	uintptr_t base = 0, address;
@@ -1119,7 +1119,7 @@ int udcdStartController(int bus, SceKernelIntrStatus *status)
 					sceGpioPortClear(0, 0x18);
 				}
 			}
-			phy = udcdState.registers;
+			phy = udcdPervasive2Registers;
 			enabled = state->controllerResumed;
 			phy->usbVbusInterruptEnable &= ~(3 << (bus << 2));
 			if (enabled != 1)
@@ -1148,7 +1148,7 @@ int udcdStartController(int bus, SceKernelIntrStatus *status)
 /* Original name unknown. Send an endpoint's first request (endpoint 0 through its FIFO). */
 void udcdSendRequest(int number, SceKernelIntrStatus *status, int bus)
 {
-	struct udcdControllerState *controller = &udcdState.controllers[bus];
+	struct udcdControllerState *controller = &udcdControllers[bus];
 	struct udcdControllerEndpoint *endpoint = &controller->endpoints[number];
 	volatile struct udcdControllerRegisters *registers;
 	volatile struct udcdControllerDmaRegisters *dma;
@@ -1173,7 +1173,7 @@ void udcdSendRequest(int number, SceKernelIntrStatus *status, int bus)
 		}
 		return;
 	}
-	if (udcdState.buses[bus].controllerState == UDCD_CONTROLLER_STARTED) {
+	if (udcdBuses[bus].controllerState == UDCD_CONTROLLER_STARTED) {
 		queue = endpoint->queue;
 		request = queue->requestHead;
 		dmaNumber = queue->endpoint->endpointNumber;
@@ -1207,8 +1207,8 @@ int udcdControllerInterrupt(int intr, void *argp)
 	bus = udcdIntrBus(intr);
 	if (bus != 0 && bus != 1 && bus != 2)
 		return -1;
-	state = &udcdState.buses[bus];
-	controller = &udcdState.controllers[bus];
+	state = &udcdBuses[bus];
+	controller = &udcdControllers[bus];
 	control = &state->controlRequest;
 	status = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
 	queue = controller->endpoints[0].queue;
@@ -1216,7 +1216,7 @@ int udcdControllerInterrupt(int intr, void *argp)
 		goto unlock;
 	registers = controller->registers;
 	events = registers->events;
-	if (!((udcdState.registers->usbVbus >> bus) & 1)) {
+	if (!((udcdPervasive2Registers->usbVbus >> bus) & 1)) {
 		registers->events = events;
 		goto unlock;
 	}
@@ -1436,7 +1436,7 @@ int udcdSuspendAll(void)
 	int bus;
 
 	for (bus = 1; bus != 3; bus++) {
-		state = &udcdState.buses[bus];
+		state = &udcdBuses[bus];
 		status = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
 		state->systemSuspended = 1;
 		if (state->controllerDriverState != UDCD_CONTROLLER_DRIVER_ABSENT) {
@@ -1455,9 +1455,9 @@ int udcdSuspendAll(void)
 /* Original name unknown. Before suspend: report USB charging as suspended. */
 int udcdSuspendCharging(void)
 {
-	struct udcdBusState *state = &udcdState.buses[2];
+	struct udcdBusState *state = &udcdBuses[2];
 
-	if (udcdState.controllers[2].board != 0 && state->controllerState == UDCD_CONTROLLER_STARTED && state->cableState == SCE_UDCD_STATUS_CABLE_CONNECTED) {
+	if (udcdControllers[2].board != 0 && state->controllerState == UDCD_CONTROLLER_STARTED && state->cableState == SCE_UDCD_STATUS_CABLE_CONNECTED) {
 		if (state->connectionState != SCE_UDCD_STATUS_CONNECTION_ESTABLISHED)
 			SceSysconForDriver_59DC5938(5);
 		ScePowerForDriver_E4E3C316(4);
@@ -1473,7 +1473,7 @@ void udcdResumeAll(void)
 	int bus, phyIntr;
 
 	for (bus = 0; bus != 3; bus++) {
-		state = &udcdState.buses[bus];
+		state = &udcdBuses[bus];
 		status = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
 		if (state->controllerDriverState == UDCD_CONTROLLER_DRIVER_ABSENT) {
 			sceKernelSpinlockLowUnlockCpuResumeIntr(&state->lock, status);
@@ -1528,18 +1528,18 @@ int udcdInitializeControllers(void)
 	block = sceKernelAllocMemBlockForKernel("SceUdcd", SCE_KERNEL_MEMBLOCK_TYPE_KERNEL_IO_RW, 0x1000, &opt);
 	if (block < 0)
 		return SCE_UDCD_ERROR_WAIT_TIMEOUT;
-	udcdState.phyRegisterBlock = block;
+	udcdPhyRegisterBlock = block;
 	if (sceKernelGetMemBlockBase(block, &base) < 0) {
 		result = SCE_UDCD_ERROR_WAIT_TIMEOUT;
 		goto release;
 	}
 	phy = base;
 	phy->usbVbusInterruptEnable = 0x333;
-	udcdState.registers = phy;
+	udcdPervasive2Registers = phy;
 	for (bus = 0; ; bus++) {
-		state = &udcdState.buses[bus];
-		controller = &udcdState.controllers[bus];
-		operations = &udcdState.operations[bus];
+		state = &udcdBuses[bus];
+		controller = &udcdControllers[bus];
+		operations = &udcdOperations[bus];
 		state->hardwareInfo = SceSysconForDriver_CBD6D8BC();
 		operations->resume = udcdResumeController;
 		operations->suspend = udcdSuspendController;
@@ -1632,26 +1632,26 @@ cleanup:
 	sceKernelReleaseIntrHandler(0xb5);
 	sceKernelReleaseIntrHandler(0xb6);
 	sceKernelReleaseIntrHandler(0xbf);
-	sceKernelFreeMemBlock(udcdState.controllers[0].registerBlock);
-	if (udcdState.controllers[0].board != 0)
+	sceKernelFreeMemBlock(udcdControllers[0].registerBlock);
+	if (udcdControllers[0].board != 0)
 		sceKernelReleaseSubIntrHandler(0xfa, 5);
 	sceKernelDisableIntr(0xa4);
 	sceKernelReleaseIntrHandler(0xa4);
 	sceKernelReleaseIntrHandler(0x97);
 	sceKernelReleaseIntrHandler(0x98);
 	sceKernelReleaseIntrHandler(0xa5);
-	sceKernelFreeMemBlock(udcdState.controllers[1].registerBlock);
-	if (udcdState.controllers[1].board != 0)
+	sceKernelFreeMemBlock(udcdControllers[1].registerBlock);
+	if (udcdControllers[1].board != 0)
 		sceKernelReleaseSubIntrHandler(0xfa, 5);
 	sceKernelDisableIntr(0xaa);
 	sceKernelReleaseIntrHandler(0xaa);
 	sceKernelReleaseIntrHandler(0x9b);
 	sceKernelReleaseIntrHandler(0x9c);
 	sceKernelReleaseIntrHandler(0xab);
-	sceKernelFreeMemBlock(udcdState.controllers[2].registerBlock);
-	if (udcdState.controllers[2].board != 0)
+	sceKernelFreeMemBlock(udcdControllers[2].registerBlock);
+	if (udcdControllers[2].board != 0)
 		sceKernelReleaseSubIntrHandler(0xfa, 5);
 release:
-	sceKernelFreeMemBlock(udcdState.phyRegisterBlock);
+	sceKernelFreeMemBlock(udcdPhyRegisterBlock);
 	return result;
 }

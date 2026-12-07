@@ -23,7 +23,7 @@
 /* Original name unknown. Register the bus 2 state callback (one thread at a time). */
 int udcdRegisterCallback(SceUID callback, SceUID process, unsigned int mask)
 {
-	struct udcdBusState *state = &udcdState.buses[2];
+	struct udcdBusState *state = &udcdBuses[2];
 	SceKernelIntrStatus status;
 	SceUID thread;
 
@@ -55,7 +55,7 @@ int udcdRegisterCallback(SceUID callback, SceUID process, unsigned int mask)
 /* Original name unknown. Unregister it: by its process or by its thread. */
 int udcdUnregisterCallback(SceUID process, SceUID thread)
 {
-	struct udcdBusState *state = &udcdState.buses[2];
+	struct udcdBusState *state = &udcdBuses[2];
 	SceKernelIntrStatus status;
 
 	status = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
@@ -193,7 +193,7 @@ int sceUdcdGetDeviceStateForUser(UdcdUserDeviceState *state)
 {
 	SceUInt32 t = sceSyscallEnter();
 	UdcdUserDeviceState kstate;
-	struct udcdBusState *bus = &udcdState.buses[2];
+	struct udcdBusState *bus = &udcdBuses[2];
 	unsigned int value;
 	int result;
 

@@ -109,12 +109,12 @@ struct udcdBusState {
 	void *fullSpeedDescriptorData;
 	SceUdcdStringDescriptor *languageDescriptor;
 	SceUdcdStringDescriptor *builtInStringDescriptors[3];
-	unsigned char reserved0[0x3f4];
+	unsigned char paddingAfterStringDescriptors[0x3f4];
 	unsigned int stringDescriptorCount;
 	SceUdcdEP0DeviceRequest controlRequest;
 	SceUdcdEndpoint controlEndpoint;
 	SceUdcdDeviceRequest controlTransfer;
-	unsigned char reserved1[0x14];
+	unsigned char paddingAfterControlTransfer[0x14];
 	SceUID stateEvent;
 	SceUID phyReadyEvent;
 	SceUID deviceMemBlock;
@@ -179,15 +179,15 @@ struct udcdDmaDescriptor {
 
 struct udcdControllerEndpoint {
 	struct udcdEndpointState *queue;
-	unsigned int reserved0;
+	unsigned int paddingAfterQueue;
 	unsigned char flags;			/* bit 0: busy, bit 7: stalled */
 	unsigned char controlFlags;		/* bits 0/1: cancel one/all, bit 5: DMA running */
 	unsigned char attributes;		/* bit 1: zero-length packet due, bit 2: cancelled */
 	unsigned char spareFlags;		/* cleared with the others, never read */
-	unsigned int reserved1;
+	unsigned int paddingAfterFlags;
 	struct udcdDmaDescriptor *descriptor;
 	uintptr_t dmaAddress;			/* of the descriptor, or an error */
-	unsigned int reserved2;
+	unsigned int paddingAfterDmaAddress;
 };
 
 /* the controller's registers */
@@ -207,35 +207,35 @@ struct udcdControllerDmaRegisters {
 	unsigned int control;
 	unsigned int interrupt;			/* events, write 1 to clear */
 	unsigned int endpointConfig;		/* 0x10000 once configured */
-	unsigned int reserved0;
+	unsigned int paddingAfterEndpointConfig;
 	uintptr_t descriptor;
-	unsigned int reserved1[3];
+	unsigned int paddingAfterDescriptor[3];
 	unsigned int received;
-	unsigned int reserved2[(0x100 - 0x2c) / 4];
+	unsigned int paddingAfterReceived[(0x100 - 0x2c) / 4];
 };
 
 struct udcdControllerRegisters {
-	unsigned int reserved0;
+	unsigned int paddingBeforeDmaInterrupt;
 	unsigned int dmaInterrupt;		/* bit n: endpoint n's DMA has events */
-	unsigned int reserved1[2];
+	unsigned int paddingAfterDmaInterrupt[2];
 	unsigned int interruptMask;		/* all but bit 0 once powered */
 	unsigned int interruptEnable;
-	unsigned int reserved2[3];
+	unsigned int paddingAfterInterruptEnable[3];
 	unsigned int events;			/* write 1 to clear (bits 16-21) */
 	unsigned int eventEnable;		/* the events bits 19-21 */
 	unsigned int initControl[2];		/* cleared before the bus initializes */
 	unsigned int powerControl;		/* 2: suspended, 4: resumed */
 	unsigned int interruptStatus;		/* bits 0-1: setup, bit 2: ... */
-	unsigned int reserved3[(0x200 - 0x3c) / 4];
+	unsigned int paddingAfterInterruptStatus[(0x200 - 0x3c) / 4];
 	unsigned int address;			/* bits 0-6; 0x200: addressed, 0x400: configured */
-	unsigned int reserved4;
+	unsigned int paddingAfterAddress;
 	unsigned int testMode;
 	unsigned int command;			/* endpoint << 4 | command */
 	unsigned int setup[4];			/* the SETUP packet: type | request << 8, value, index, length */
 	unsigned int interrupt;			/* config | the endpoint 0 events to clear */
-	unsigned int reserved5;
+	unsigned int paddingAfterInterrupt;
 	unsigned int endpointInterruptMask;
-	unsigned int reserved6;
+	unsigned int paddingAfterEndpointInterruptMask;
 	struct udcdControllerEndpointRegisters endpoints[29];
 	struct udcdControllerDmaRegisters dma[16];
 };
@@ -256,31 +256,6 @@ struct udcdControllerState {
 	unsigned int reserved;
 };
 
-struct udcdState {
-	struct udcdBusState buses[3];
-	struct udcdControllerOperations operations[3];
-	struct udcdControllerState controllers[3];
-	volatile ScePervasive2Registers *registers;
-	SceUID phyRegisterBlock;
-#if FW_IS_400
-	int processEventResult;
-	SceUdcdStringDescriptor languageDescriptors[3];
-	unsigned char controlResponse[2];
-	unsigned char padding0[6];
-	SceUdcdDriver *registeredDrivers[3];
-	unsigned char padding1[4];
-#else
-	SceUdcdStringDescriptor languageDescriptors[3];
-	unsigned char padding0[4];
-	unsigned char controlResponse[2];
-	unsigned char padding1[6];
-	int processEventResult;
-	unsigned int padding2;
-	SceUdcdDriver *registeredDrivers[3];
-	unsigned char padding3[4];
-#endif
-};
-
 _Static_assert(sizeof(struct udcdEndpointState) == 0x1c, "endpoint state");
 _Static_assert(sizeof(struct udcdControllerEndpoint) == 0x1c, "controller endpoint");
 _Static_assert(sizeof(struct udcdControllerState) == 0x12c, "controller state");
@@ -293,21 +268,23 @@ _Static_assert(offsetof(struct udcdBusState, highSpeedDevice) == 0x118,
 	       "high-speed device");
 _Static_assert(offsetof(struct udcdBusState, descriptorMemBlock) == 0x5b0,
 	       "descriptor allocation");
-_Static_assert(offsetof(struct udcdState, operations) == 0x1224, "operations");
-_Static_assert(offsetof(struct udcdState, registers) == 0x1674, "registers");
-_Static_assert(offsetof(struct udcdState, controlResponse) == 0x1740,
-	       "control response");
-#if FW_IS_400
-_Static_assert(offsetof(struct udcdState, registeredDrivers) == 0x1748,
-	       "debug registered driver lists");
-_Static_assert(sizeof(struct udcdState) == 0x1758, "debug state");
-#else
-_Static_assert(offsetof(struct udcdState, registeredDrivers) == 0x1750,
-	       "release registered driver lists");
-_Static_assert(sizeof(struct udcdState) == 0x1760, "release state");
-#endif
+extern struct udcdBusState udcdBuses[3];
+extern struct udcdControllerOperations udcdOperations[3];
 
-extern struct udcdState udcdState;
+/*
+ * The controller operation tables of all buses form one table of function
+ * pointers; an operation of a bus is found by stepping over whole tables.
+ */
+enum { UDCD_OPERATION_COUNT = sizeof(struct udcdControllerOperations) / sizeof(void (*)(void)) };
+#define UDCD_OPERATION(bus, operation) \
+	((&udcdOperations->operation)[(bus) * UDCD_OPERATION_COUNT])
+extern struct udcdControllerState udcdControllers[3];
+extern volatile ScePervasive2Registers *udcdPervasive2Registers;
+extern SceUID udcdPhyRegisterBlock;
+extern int udcdProcessEventResult;
+extern SceUdcdStringDescriptor udcdLanguageDescriptors[3];
+extern unsigned char udcdControlResponse[2];
+extern SceUdcdDriver *udcdRegisteredDrivers[3];
 
 /* udcd.c */
 void udcdCompleteRequest(struct udcdEndpointState *endpoint, int result,
