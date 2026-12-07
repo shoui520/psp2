@@ -5,6 +5,7 @@
 #include "../engine/sw_engine.h"
 
 #include <string.h>
+#include <new>
 
 static SwAkeConfig s_swAkeDefaultConfig(4, 8, 1) __attribute__((used));
 
@@ -658,11 +659,14 @@ extern "C" int swAkeSessionResetAndStopAltCopy(void *self)
 
 int SwAkeSessionBase::sendSrmPacket(const void *srmData, uint32_t srmLen)
 {
-	SwAkePacket *pkt = SwAkePacket::createSrm(false, m_procInfo->akeLabel(),
-						  m_procInfo->akeProcedure(), 0x0F,
-						  srmData, srmLen);
+	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
+		SW_AKE_PKT_SRM_CMD, (uint16_t)(8u + srmLen), 0x01, 0x00,
+		SW_AKE_SUBFN_SRM, m_procInfo->akeLabel(), 0xFF, 0xFF, 0x0F, 0x0F,
+		m_procInfo->akeProcedure(), 0x0F, 0, 1);
 	if (pkt == NULL)
 		return 2;
+	if (srmData != NULL && srmLen != 0)
+		pkt->setPayload(srmData, srmLen);
 	int err = sendPacket(pkt);
 	delete pkt;
 	return err != 0 ? 1512 : 0;

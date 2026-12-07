@@ -382,6 +382,36 @@ SwAkePacketVariant2::~SwAkePacketVariant2()
 {
 }
 
+/* in-place status-command packet construction (vtable 0x8109B038 shape) */
+static void *g_swAkeStatusVtable[34];
+
+extern "C" void _ZN11SwAkePacketC2Eythhhhhhhhhhhh(
+	void *self, unsigned long long typeMask, unsigned short payloadLen,
+	unsigned char, unsigned char, unsigned char, unsigned char,
+	unsigned char, unsigned char, unsigned char, unsigned char,
+	unsigned char, unsigned char, unsigned char, unsigned char);
+
+extern "C" void *swAkeStatusPacketConstruct(void *self, uint32_t payload,
+					    uint32_t size)
+{
+	struct SwAkePacketPayloadView *view =
+		(struct SwAkePacketPayloadView *)self;
+
+	_ZN11SwAkePacketC2Eythhhhhhhhhhhh(self, SW_AKE_PKT_AKE_STATUS_CMD, 0,
+					  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+	*(void **)self = g_swAkeStatusVtable;
+	view->payload = (uint8_t *)(uintptr_t)payload;
+	view->payloadSize = size;
+	return self;
+}
+
+extern "C" void *swAkeStatusPacketConstructForward(void *self,
+						   uint32_t payload,
+						   uint32_t size)
+{
+	return swAkeStatusPacketConstruct(self, payload, size);
+}
+
 /* ---- SwAkeFrameBase ---- */
 
 SwAkeFrameBase::SwAkeFrameBase(uint32_t frameKind, uint16_t payloadLen, uint8_t frameType,
@@ -885,20 +915,6 @@ SwAkePacket *SwAkePacket::createExchangeKey(bool isResponse, uint8_t akeLabel,
 		akeLabel, exchKeyLabel, keyFlags, 0x0F, 0x0F, akeProcedure, status, 0, 1);
 	if (pkt && kx12)
 		pkt->setPayload(kx12, 12);
-	return pkt;
-}
-
-SwAkePacket *SwAkePacket::createSrm(bool isResponse, uint8_t akeLabel,
-				    uint8_t akeProcedure, uint8_t status,
-				    const void *srmData, uint32_t srmLen)
-{
-	uint8_t ctype = isResponse ? 0x09 : 0x00;
-	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
-		isResponse ? SW_AKE_PKT_SRM_RSP : SW_AKE_PKT_SRM_CMD,
-		(uint16_t)(8u + srmLen), 0x01, ctype, SW_AKE_SUBFN_SRM,
-		akeLabel, 0xFF, 0xFF, 0x0F, 0x0F, akeProcedure, status, 0, 1);
-	if (pkt && srmData && srmLen > 0)
-		pkt->setPayload(srmData, srmLen);
 	return pkt;
 }
 

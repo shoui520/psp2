@@ -206,9 +206,6 @@ public:
 					      uint8_t exchKeyLabel, uint8_t akeProcedure,
 					      uint8_t status, const uint8_t kx12[12],
 					      uint8_t keyFlags);
-	static SwAkePacket *createSrm(bool isResponse, uint8_t akeLabel,
-				      uint8_t akeProcedure, uint8_t status,
-				      const void *srmData, uint32_t srmLen);
 	static SwAkePacket *createRtt(uint8_t subfn, bool isResponse, uint8_t akeLabel,
 				      uint8_t akeProcedure, uint8_t status,
 				      const void *body, uint32_t bodyLen);
