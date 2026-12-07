@@ -166,6 +166,26 @@ int SwTripleOwner::sendPacket(SwAkePacket *pkt)
 	return err;
 }
 
+/* session owners keep their triple owner at +8 and forward packets to it */
+struct SwSessionOwnerView {
+	unsigned char gap8[8];
+	SwTripleOwner *owner;
+};
+
+extern "C" int swSessionSendPacketCopy(void *self, SwAkePacket *pkt)
+{
+	struct SwSessionOwnerView *view = (struct SwSessionOwnerView *)self;
+
+	return view->owner->sendPacket(pkt);
+}
+
+extern "C" int swSessionSendPacketForwardCopy(void *self, SwAkePacket *pkt)
+{
+	struct SwSessionOwnerView *view = (struct SwSessionOwnerView *)self;
+
+	return view->owner->sendPacket(pkt);
+}
+
 extern "C" int swAkeTimerNotify(void *owner, int error)
 {
 	SwTripleOwner *triple = static_cast<SwTripleOwner *>(owner);

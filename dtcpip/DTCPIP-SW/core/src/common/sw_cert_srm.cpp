@@ -38,6 +38,8 @@ SdiBufferFactoryBase *swGetBufferFactory()
 
 /* ---- SwDeviceId ---- */
 
+extern "C" const unsigned char g_swDeviceIdXorKey = 0x13;
+
 void SwDeviceId::xorCopy5(const uint8_t *src, uint8_t *dst)
 {
 	for (unsigned int i = 0; i < 5; ++i)

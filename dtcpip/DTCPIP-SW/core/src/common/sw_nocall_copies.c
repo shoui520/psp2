@@ -2018,3 +2018,198 @@ int swSdiDeviceConfigureCopy(void *self, void *arg, int flags)
 	fn = ((SwSdiSlot8Fn *)(*(void ***)view->device))[8];
 	return fn(view->device, arg, flags, 1000);
 }
+
+/* session/thread state helpers used by the sink AKE thread's per-TU copies */
+struct SwSessionStateView {
+	unsigned char gap10[0x10];
+	int notifyTarget;		/* +0x10 */
+	unsigned char abortRequested;	/* +0x14 */
+	unsigned char gap15[3];
+	unsigned int phase18;		/* +0x18 */
+	unsigned char gap1c[8];
+	unsigned int phase24;		/* +0x24 */
+	unsigned char gap28[0x70];
+	void *tracker;			/* +0x98 */
+	unsigned char gap9c[4];
+	void *lock;			/* +0xa0 */
+};
+
+int swByteClearCopy01(void *self);
+int swTrackerSetPhaseCopy(void *self, unsigned int phase);
+int swTrackerMaskPredCopy02(void *self);
+int swTrackerMaskPredCopy03(void *self);
+int swReturnLocalZeroCopy3(void *arg);
+int swLockGuardReleaseCopy(void *self);
+int swSessionErrorNotifyForwardCopy(void *self, int status);
+
+int swSessionLockReleaseCopy(void *self)
+{
+	struct SwSessionStateView *view = (struct SwSessionStateView *)self;
+	int result = (int)(uintptr_t)view->lock;
+
+	if (result != 0)
+		return swLockGuardReleaseCopy(view->lock);
+	return result;
+}
+
+int swSessionStateClearCopy(void *self)
+{
+	struct SwSessionStateView *view = (struct SwSessionStateView *)self;
+	int result;
+
+	swByteClearCopy01((void *)(uintptr_t)view->notifyTarget);
+	result = (int)(uintptr_t)view->lock;
+	if (result != 0)
+		return swLockGuardReleaseCopy(view->lock);
+	return result;
+}
+
+int swSessionStateClearForwardCopy(void *self)
+{
+	return swSessionStateClearCopy(self);
+}
+
+int swSessionClearAndNotifyCopy(void *self, int status)
+{
+	struct SwSessionStateView *view = (struct SwSessionStateView *)self;
+
+	swSessionStateClearCopy(self);
+	return swSessionErrorNotifyForwardCopy((void *)(uintptr_t)view->notifyTarget,
+					       status);
+}
+
+int swSessionFlagReleaseCopy(void *self)
+{
+	struct SwSessionStateView *view = (struct SwSessionStateView *)self;
+
+	view->abortRequested = 1;
+	return swSessionLockReleaseCopy(self);
+}
+
+int swSessionPhaseReleaseCopy(void *self, int status)
+{
+	struct SwSessionStateView *view = (struct SwSessionStateView *)self;
+	int result = (int)(uintptr_t)view->tracker;
+
+	if (result != 0) {
+		result = (int)view->phase24;
+		if (result != 0) {
+			swTrackerSetPhaseCopy(view->tracker, view->phase24);
+			return swSessionClearAndNotifyCopy(self, status);
+		}
+	}
+	return result;
+}
+
+int swSessionPhaseBeginCopy(void *self)
+{
+	struct SwSessionStateView *view = (struct SwSessionStateView *)self;
+	int result;
+
+	if (view->tracker == NULL || view->phase18 == 0)
+		return 1;
+	result = 0;
+	if (view->abortRequested != 0)
+		return 1501;
+	swTrackerSetPhaseCopy(view->tracker, view->phase18);
+	swSessionFlagReleaseCopy(self);
+	return result;
+}
+
+int swSessionPhaseBeginOrReleaseCopy(void *self, int status)
+{
+	int result = swSessionPhaseBeginCopy(self);
+
+	if (result != 0)
+		return swSessionPhaseReleaseCopy(self, status);
+	return result;
+}
+
+/* the phase tracker and its owning session live at +0x0C and +0x1C */
+struct SwSessionPhaseView {
+	unsigned char gap0c[0x0C];
+	void *tracker;			/* +0x0C */
+	unsigned char gap10[0x0C];
+	void *owner;			/* +0x1C */
+};
+
+int swSessionMaskPhaseCopy(void *self, int status)
+{
+	struct SwSessionPhaseView *view = (struct SwSessionPhaseView *)self;
+	int result;
+
+	result = swTrackerMaskPredCopy02(view->tracker);
+	if (result == 0) {
+		result = swTrackerMaskPredCopy03(view->tracker);
+		if (result == 0)
+			return swSessionPhaseReleaseCopy(view->owner, status);
+	}
+	return result;
+}
+
+int swSessionForwardPhaseCopy(void *self, int status)
+{
+	struct SwSessionPhaseView *view = (struct SwSessionPhaseView *)self;
+
+	return swSessionPhaseBeginOrReleaseCopy(view->owner, status);
+}
+
+int swSessionAdvanceStateCopy(void *self)
+{
+	int result = swReturnLocalZeroCopy3(self);
+
+	((void (*)(void *))(*(void ***)self)[8])(self);
+	return result;
+}
+
+int swSessionReleaseObjectCopy(void *self, void **slot)
+{
+	(void)self;
+	if (slot == NULL)
+		return 0;
+	if (*slot == NULL)
+		return 0;
+	if (*slot != NULL)
+		((void (*)(void *))(*(void ***)*slot)[1])(*slot);
+	*slot = NULL;
+	return 0;
+}
+
+int swSessionIsIdleCopy(void *self)
+{
+	return ((int (*)(void *))(*(void ***)self)[4])(self) == 0;
+}
+
+extern const unsigned char g_swDeviceIdXorKey;
+
+unsigned int swDeviceIdXorCopy(const unsigned char *src, unsigned char *dst)
+{
+	unsigned int i;
+
+	for (i = 0; i < 5; ++i)
+		dst[i] = src[i] ^ g_swDeviceIdXorKey;
+	return i;
+}
+
+int swSessionSendPacketForwardCopy(void *self, void *pkt);
+
+/* verify the packet through slot 3, then hand it to the session owner */
+int swSessionCheckAndSendCopy(void *unused, void *packet, void *owner)
+{
+	int err = ((int (*)(void *))(*(void ***)packet)[3])(packet);
+
+	(void)unused;
+	if (err == 0)
+		return swSessionSendPacketForwardCopy(owner, packet);
+	return err;
+}
+
+int swSessionCheckAndSendAltCopy(void *unused, void *packet, void *owner)
+{
+	int err = ((int (*)(void *))(*(void ***)packet)[3])(packet);
+
+	(void)unused;
+	if (err == 0)
+		return swSessionSendPacketForwardCopy(owner, packet);
+	return err;
+}

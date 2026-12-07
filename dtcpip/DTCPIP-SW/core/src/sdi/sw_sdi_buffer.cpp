@@ -47,6 +47,23 @@ private:
 	SdiBuffer *m_buf;
 };
 
+/* out-of-line copies of the scoped buffer lock Sony emits per TU */
+struct SdiBufferLockThunk {
+	SdiBuffer *m_buf;
+	explicit SdiBufferLockThunk(SdiBuffer *buf);
+	~SdiBufferLockThunk();
+};
+
+SdiBufferLockThunk::SdiBufferLockThunk(SdiBuffer *buf) : m_buf(buf)
+{
+	m_buf->lockBuffer();
+}
+
+SdiBufferLockThunk::~SdiBufferLockThunk()
+{
+	m_buf->unlockBuffer();
+}
+
 struct SwTtlProbeDtorThunk {
 	SwTtlProbe probe;
 	~SwTtlProbeDtorThunk();
