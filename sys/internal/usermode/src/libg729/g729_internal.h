@@ -503,7 +503,7 @@ void g729Residu80(uint32_t order, const float *lpc, const float *speech, float *
 void g729GetLspPol(const float *lsp, float *poly);
 void g729LspAz(const float *lsp, float *lpc);
 void g729LspLsf(const float *lsp, float *lsf, int32_t order);
-G729_VFP void g729WeightAz(const float *lpc, float gamma, uint32_t order, float *weighted);
+G729_VFP void g729WeightAz(const float *lpc, float gamma, int32_t order, float *weighted);
 void g729IntQlpc(const float *lspOld, const float *lspNew, float *azBoth);
 void g729IntLpc(const float *lspOld, const float *lspNew, float *lsfInt, float *lsfNew, float *azBoth);
 G729_VFP void g729LspExpand1(float *buf, float gap);
@@ -530,7 +530,7 @@ int32_t g729QuaGain6k(const float *code, const float *gCoeff, int32_t subfrLen,
                       float *gainPit, float *gainCod, int32_t tameFlag, G729CoderState *coder);
 int32_t g729QuaGain(const float *code, const float *gCoeff, int32_t subfrLen,
                     float *gainPit, float *gainCod, int32_t tameFlag, G729CoderState *coder);
-G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCoeff, int32_t length);
+G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCoeff, uint32_t length);
 int32_t g729EncLag3(int32_t pitchLag, int32_t pitchFrac, int32_t *t0Min, int32_t *t0Max,
                     int32_t pitMin, int32_t pitMax, int32_t subfr, int32_t rateFlag);
 void g729CorrXy2(const float *target, const float *filtPitch, const float *filtCode, float *gCoeff);
@@ -572,7 +572,7 @@ int32_t g729CoderLd8c(int32_t *prm, int32_t frameNum, int32_t vadEnable, uint32_
 
 /* Encoder ACELP codebook search (g729_dsp.c) */
 void g729CorHMatrix(const float *impulse, float *corrMat, int32_t rateFlag);
-void g729CorHTrack(const float *impulse, const float *vec, int32_t track, const float *signVec,
+void g729CorHTrack(const float *impulse, const float *vec, uint32_t track, const float *signVec,
                    const float diagCorr[5][8], float *corTrackA, float *corTrackB);
 void g729CorHDiag(const float *signVec, const float *signNeg, const float *impulse, float *impulseNeg,
                   float diagCorr[5][8], float crossCorr[5][8][8]);

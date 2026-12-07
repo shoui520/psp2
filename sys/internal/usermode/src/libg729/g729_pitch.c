@@ -344,7 +344,7 @@ int32_t g729QuaGain(const float *code, const float *gCoeff, int32_t subfrLen,
 	return g_g729GainImap2[bestIdxB] + 16 * g_g729GainImap1[bestIdxA];
 }
 
-G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCoeff, int32_t length)
+G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCoeff, uint32_t length)
 {
 	if (length <= 0) {
 		gCoeff[0] = 0.01f;
@@ -354,7 +354,7 @@ G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCo
 
 	float xyEven = 0.0f;
 	float xyOdd = 0.0f;
-	for (int32_t i = 0; i < length; i += 2) {
+	for (uint32_t i = 0; i < length; i += 2) {
 		xyEven += filtered[i] * target[i];
 		xyOdd += filtered[i + 1] * target[i + 1];
 	}
@@ -362,7 +362,7 @@ G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCo
 
 	float yyEven = 0.0f;
 	float yyOdd = 0.0f;
-	for (int32_t i = 0; i < length; i += 2) {
+	for (uint32_t i = 0; i < length; i += 2) {
 		yyEven += filtered[i] * filtered[i];
 		yyOdd += filtered[i + 1] * filtered[i + 1];
 	}

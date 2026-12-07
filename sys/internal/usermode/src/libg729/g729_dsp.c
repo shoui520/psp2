@@ -507,7 +507,7 @@ void g729CorHMatrix(const float *impulse, float *corrMat, int32_t rateFlag)
 	g729FillCrossCorrBlock(impulse, mat->corr24, 2, 4);
 }
 
-void g729CorHTrack(const float *impulse, const float *vec, int32_t track, const float *signVec,
+void g729CorHTrack(const float *impulse, const float *vec, uint32_t track, const float *signVec,
                    const float diagCorr[5][8], float *corTrackA, float *corTrackB)
 {
 	int32_t nextTrack = (track + 1) % 5;
@@ -1492,7 +1492,7 @@ void g729PercVar(float *gamma1, float *gamma2, const float *lsfInt, const float 
 	coder->pwfLarOld[0] = larNew[0];
 	coder->pwfLarOld[1] = larNew[1];
 
-	for (int32_t sf = 0; sf < 2; sf++) {
+	for (uint32_t sf = 0; sf < 2; sf++) {
 		const float *lar = (sf == 0) ? larInt : larNew;
 		const float *lsf = (sf == 0) ? lsfInt : lsfNew;
 
@@ -1507,7 +1507,7 @@ void g729PercVar(float *gamma1, float *gamma2, const float *lsfInt, const float 
 		if (coder->pwfSmooth == 0) {
 			gamma1[sf] = 0.98f;
 			float minDist = lsf[1] - lsf[0];
-			for (int32_t i = 1; i < G729_LPC_ORDER - 1; i++) {
+			for (uint32_t i = 1; i < G729_LPC_ORDER - 1; i++) {
 				float d = lsf[i + 1] - lsf[i];
 				if (d < minDist)
 					minDist = d;

@@ -180,7 +180,7 @@ void g729LspLsf(const float *lsp, float *lsf, int32_t order)
 		lsf[i] = g729Acosf(lsp[i]);
 }
 
-G729_VFP void g729WeightAz(const float *lpc, float gamma, uint32_t order, float *weighted)
+G729_VFP void g729WeightAz(const float *lpc, float gamma, int32_t order, float *weighted)
 {
 	weighted[0] = lpc[0];
 	float fac = gamma;

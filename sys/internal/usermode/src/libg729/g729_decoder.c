@@ -461,7 +461,7 @@ void g729PostProcess(float *signal, int32_t length, G729DecoderCoreState *core)
 	float yPrev = core->postHpf.yHistPrev;
 	float yPrevPrev = core->postHpf.yHistPrevPrev;
 
-	for (int32_t i = 0; i < length; i++) {
+	for (uint32_t i = 0; i < length; i++) {
 		float xCur = signal[i];
 		float yCur = yPrevPrev * g_g729PostProcA[2] + yPrev * g_g729PostProcA[1]
 		           + xPrev * g_g729PostProcB[1] + xPrevPrev * g_g729PostProcB[2]
