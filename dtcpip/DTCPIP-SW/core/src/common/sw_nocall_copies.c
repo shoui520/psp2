@@ -1878,3 +1878,10 @@ int swPacketTypeIsAkeMessageCopy(void *self)
 		result = 0;
 	return result;
 }
+
+uint32_t *swAkeEmptyWordAddressCopy(void)
+{
+	static uint32_t emptyWord;
+
+	return &emptyWord;
+}

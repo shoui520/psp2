@@ -550,3 +550,10 @@ extern "C" int SwMwSacChannelRelease(SacSessionBase **sessionPtr)
 	*sessionPtr = NULL;
 	return 0;
 }
+
+uint32_t g_swDrvIoctlCounter;
+
+extern "C" uint32_t swDrvGetIoctlCounterCopy(void)
+{
+	return g_swDrvIoctlCounter;
+}
