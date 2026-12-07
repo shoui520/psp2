@@ -200,9 +200,10 @@ private:
 /* ---- SwList<T> (doubly-linked circular sentinel list, pointer/uint32 elements) ---- */
 
 struct SwListNode {
-	SwListNode *next;
-	SwListNode *prev;
-	uintptr_t value;
+	void *vptr;		/* 0x00 */
+	SwListNode *next;	/* 0x04 */
+	SwListNode *prev;	/* 0x08 */
+	uintptr_t value;	/* 0x0C */
 };
 
 class SwListIterator {
@@ -247,6 +248,10 @@ private:
 class SwListBase {
 public:
 	SwListBase();
+	SwListBase(size_t count, uintptr_t value);
+	explicit SwListBase(size_t count);
+	SwListBase(const SwListBase &other);
+	SwListBase(const SwListIterator &first, const SwListIterator &last);
 	virtual ~SwListBase();
 
 	bool empty() const;

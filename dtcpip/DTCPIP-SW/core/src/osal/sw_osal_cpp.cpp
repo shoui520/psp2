@@ -804,10 +804,65 @@ SwListBase::SwListBase()
 {
 	m_sentinel = new (std::nothrow) SwListNode;
 	if (m_sentinel) {
+		m_sentinel->vptr = NULL;
 		m_sentinel->next = m_sentinel;
 		m_sentinel->prev = m_sentinel;
 		m_sentinel->value = 0;
 	}
+}
+
+SwListBase::SwListBase(size_t count, uintptr_t value) : m_sentinel(NULL)
+{
+	m_sentinel = new (std::nothrow) SwListNode;
+	if (m_sentinel) {
+		m_sentinel->vptr = NULL;
+		m_sentinel->next = m_sentinel;
+		m_sentinel->prev = m_sentinel;
+		m_sentinel->value = 0;
+	}
+	for (size_t i = 0; i < count; ++i)
+		pushBack(value);
+}
+
+SwListBase::SwListBase(size_t count) : m_sentinel(NULL)
+{
+	m_sentinel = new (std::nothrow) SwListNode;
+	if (m_sentinel) {
+		m_sentinel->vptr = NULL;
+		m_sentinel->next = m_sentinel;
+		m_sentinel->prev = m_sentinel;
+		m_sentinel->value = 0;
+	}
+	for (size_t i = 0; i < count; ++i)
+		pushBack(0);
+}
+
+SwListBase::SwListBase(const SwListBase &other) : m_sentinel(NULL)
+{
+	m_sentinel = new (std::nothrow) SwListNode;
+	if (m_sentinel) {
+		m_sentinel->vptr = NULL;
+		m_sentinel->next = m_sentinel;
+		m_sentinel->prev = m_sentinel;
+		m_sentinel->value = 0;
+	}
+	for (SwListNode *node = other.m_sentinel->next; node != other.m_sentinel;
+	     node = node->next)
+		pushBack(node->value);
+}
+
+SwListBase::SwListBase(const SwListIterator &first, const SwListIterator &last)
+	: m_sentinel(NULL)
+{
+	m_sentinel = new (std::nothrow) SwListNode;
+	if (m_sentinel) {
+		m_sentinel->vptr = NULL;
+		m_sentinel->next = m_sentinel;
+		m_sentinel->prev = m_sentinel;
+		m_sentinel->value = 0;
+	}
+	for (SwListIterator it = first; it != last; ++it)
+		pushBack(*it);
 }
 
 SwListBase::~SwListBase()
@@ -819,8 +874,6 @@ SwListBase::~SwListBase()
 
 bool SwListBase::empty() const
 {
-	if (!m_sentinel)
-		return true;
 	return m_sentinel->next == m_sentinel;
 }
 
@@ -836,7 +889,7 @@ size_t SwListBase::size() const
 
 SwListIterator SwListBase::begin()
 {
-	return SwListIterator(m_sentinel ? m_sentinel->next : NULL);
+	return SwListIterator(m_sentinel->next);
 }
 
 SwListIterator SwListBase::end()
@@ -851,6 +904,7 @@ int SwListBase::pushFront(uintptr_t val)
 	SwListNode *node = new (std::nothrow) SwListNode;
 	if (!node)
 		return 2;
+	node->vptr = NULL;
 	node->value = val;
 	node->next = m_sentinel->next;
 	node->prev = m_sentinel;
@@ -866,6 +920,7 @@ int SwListBase::pushBack(uintptr_t val)
 	SwListNode *node = new (std::nothrow) SwListNode;
 	if (!node)
 		return 2;
+	node->vptr = NULL;
 	node->value = val;
 	node->next = m_sentinel;
 	node->prev = m_sentinel->prev;
