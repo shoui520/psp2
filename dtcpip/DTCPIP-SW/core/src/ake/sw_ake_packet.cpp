@@ -576,6 +576,70 @@ extern "C" void *swAkePacketDestroyForward43(void *self)
 
 
 
+/* control frame with the +0x14..+0x24 fields (vtable 0x8109C604) */
+static void *g_swAkeControlFrameVtable[8];
+
+extern "C" void _ZN14SwAkeFrameBaseC2Ejthhh(void *self, unsigned int frameKind,
+					    unsigned short payloadLen,
+					    unsigned char frameType,
+					    unsigned char akeProcedure,
+					    unsigned char statusCode);
+extern "C" void _ZN14SwAkeFrameBaseD2Ev(void *self);
+
+struct SwAkeControlFrameView {
+	void *vptr;
+	unsigned char gap04[0x10];
+	void *reservedWord;		/* +0x14 */
+	void *payload;		/* +0x18 */
+	void *size;		/* +0x1C */
+	void *payloadArray;		/* +0x20 */
+	uint32_t payloadLength;	/* +0x24 */
+};
+
+extern "C" void *swAkeControlFrameConstruct(void *self, void *payload, void *size)
+{
+	struct SwAkeControlFrameView *view =
+		(struct SwAkeControlFrameView *)self;
+
+	_ZN14SwAkeFrameBaseC2Ejthhh(self, 1, 0, 0, 0, 0);
+	*(void **)self = g_swAkeControlFrameVtable;
+	view->reservedWord = NULL;
+	view->payload = payload;
+	view->size = size;
+	view->payloadArray = NULL;
+	view->payloadLength = 0;
+	return self;
+}
+
+extern "C" void *swAkeControlFrameConstructForward(void *self, void *payload,
+						   void *size)
+{
+	return swAkeControlFrameConstruct(self, payload, size);
+}
+
+extern "C" void *swAkeControlFrameDestroy(void *self)
+{
+	struct SwAkeControlFrameView *view =
+		(struct SwAkeControlFrameView *)self;
+
+	*(void **)self = g_swAkeControlFrameVtable;
+	view->payload = NULL;
+	delete[] (uint8_t *)view->payloadArray;
+	_ZN14SwAkeFrameBaseD2Ev(self);
+	return self;
+}
+
+extern "C" void swAkeControlFrameDelete(void *self)
+{
+	swAkeControlFrameDestroy(self);
+	operator delete(self);
+}
+
+extern "C" void *swAkeControlFrameDestroyForward(void *self)
+{
+	return swAkeControlFrameDestroy(self);
+}
+
 /* ---- SwAkeFrameBase ---- */
 
 SwAkeFrameBase::SwAkeFrameBase(uint32_t frameKind, uint16_t payloadLen, uint8_t frameType,
