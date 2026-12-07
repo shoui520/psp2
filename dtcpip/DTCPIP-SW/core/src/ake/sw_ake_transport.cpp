@@ -126,6 +126,22 @@ SwMwEventObserver::~SwMwEventObserver()
 {
 }
 
+/* protocol worker container (vtable 0x8109AF78): list then mutex, the same
+ * member order the original constructor initializes */
+static void *g_swProtocolWorkerVtable[14];
+
+struct SwProtocolWorkerLayout {
+	void *vptr;		/* +0x00 */
+	SwListBase list;	/* +0x04 */
+	SwMutex mutex;		/* +0x10 */
+	SwProtocolWorkerLayout();
+};
+
+SwProtocolWorkerLayout::SwProtocolWorkerLayout()
+	: vptr(g_swProtocolWorkerVtable), list(), mutex()
+{
+}
+
 SwAkeObserverBase::~SwAkeObserverBase()
 {
 }
