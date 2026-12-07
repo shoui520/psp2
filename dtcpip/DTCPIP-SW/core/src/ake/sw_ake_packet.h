@@ -180,6 +180,18 @@ public:
 	{
 		return ((const struct SwAkePacketPayloadView *)this)->payloadSize;
 	}
+	__attribute__((always_inline)) const uint8_t *body() const
+	{
+		const uint8_t *frame = payload();
+
+		return frame != NULL ? frame + 11 : NULL;
+	}
+	__attribute__((always_inline)) uint32_t bodySize() const
+	{
+		uint32_t size = payloadSize();
+
+		return size > 11 ? size - 11 : 0;
+	}
 
 	/* Convenience builders for standard DTCP-IP AKE packets */
 	static SwAkePacket *createChallenge(bool isResponse, uint8_t akeLabel,
@@ -251,20 +263,18 @@ public:
 
 	__attribute__((always_inline)) int setPayload(const void *data, uint32_t len)
 	{
+		uint32_t bodyLen = (data != NULL) ? len : 0;
+
 		resetWire();
-		m_payload = NULL;
-		m_payloadSize = 0;
-		m_payloadLen = 8;
-		if (!data || len == 0)
-			return 0;
-		m_wireBuf = new (std::nothrow) uint8_t[11u + len];
+		m_wireBuf = new (std::nothrow) uint8_t[11u + bodyLen];
 		if (!m_wireBuf)
 			return 2;
 		memset(m_wireBuf, 0, 11);
-		memcpy(m_wireBuf + 11, data, len);
-		m_payload = m_wireBuf + 11;
-		m_payloadSize = len;
-		m_payloadLen = (uint16_t)(8u + len);
+		if (bodyLen != 0)
+			memcpy(m_wireBuf + 11, data, bodyLen);
+		m_payload = m_wireBuf;
+		m_payloadSize = 11u + bodyLen;
+		m_payloadLen = (uint16_t)(8u + bodyLen);
 		return 0;
 	}
 

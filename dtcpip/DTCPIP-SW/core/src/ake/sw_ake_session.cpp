@@ -620,7 +620,7 @@ int SwAkeSessionBase::handleSrmCommand(SwAkePacket *pkt)
 		onSrmError(err, 1);
 		return err;
 	}
-	err = m_peerSrm->setRaw(pkt->payload(), pkt->payloadSize(), m_peerCert);
+	err = m_peerSrm->setRaw(pkt->body(), pkt->bodySize(), m_peerCert);
 	if (err == 0 && m_peerSrm->version() >= m_peerSrmVersion) {
 		SdiDevice *dev = NULL;
 		if (SdiDevice::getInstance(&dev) == 0 && dev != NULL) {

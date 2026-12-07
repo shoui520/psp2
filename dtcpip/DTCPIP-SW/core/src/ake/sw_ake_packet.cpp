@@ -464,7 +464,7 @@ int SwAkeFrameBase::serialize(uint8_t **outBuf, uint32_t *outLen)
 	if (err != 0)
 		return err;
 	*outBuf = m_wireBuf;
-	*outLen = 11u + ((SwAkePacket *)this)->payloadSize();
+	*outLen = ((SwAkePacket *)this)->payloadSize();
 	return 0;
 }
 
@@ -573,9 +573,12 @@ int SwAkePacket::serializeHeaders(uint8_t *out, uint32_t *offset) const
 
 int SwAkePacketData::build()
 {
-	uint32_t payloadLen = m_payloadSize;
-	int err = buildFrameHeader();
+	uint32_t wireLen = m_payloadSize;
+	int err;
 
+	if (wireLen < 11)
+		wireLen = 11;
+	err = buildFrameHeader();
 	if (err != 0)
 		return err;
 	err = buildAkeHeader();
@@ -583,12 +586,13 @@ int SwAkePacketData::build()
 		return err;
 
 	if (!m_wireBuf) {
-		m_wireBuf = new (std::nothrow) uint8_t[11u + payloadLen];
+		m_wireBuf = new (std::nothrow) uint8_t[wireLen];
 		if (!m_wireBuf)
 			return 2;
 		memset(m_wireBuf, 0, 11);
-		m_payload = m_wireBuf + 11;
 	}
+	m_payload = m_wireBuf;
+	m_payloadSize = wireLen;
 	memcpy(m_wireBuf, m_hdr4, 4);
 	memcpy(m_wireBuf + 4, m_akeHdr7, 7);
 	return 0;
@@ -728,22 +732,24 @@ int SwAkePacket::buildCopy19(SwAkePacket *packet)
 	return err;
 }
 
+extern "C" const uint32_t g_swAkeAkeHeaderSize;
+extern "C" const uint32_t g_swAkeFrameHeaderSize;
+
 int SwAkePacketData::parse(const uint8_t *buf, uint32_t len)
 {
-	if (!buf || len < 11)
+	int err;
+
+	(void)buf;
+	(void)len;
+	if (m_payload == NULL)
 		return 5;
-	int err = parseFrameHeader(buf, len);
-	if (err != 0)
-		return err;
-	err = parseAkeHeader(buf + 4, len - 4);
-	if (err != 0)
-		return err;
-	if (len > 11) {
-		err = setPayload(buf + 11, len - 11);
-		if (err != 0)
-			return err;
-	}
-	return 0;
+	if (g_swAkeAkeHeaderSize + g_swAkeFrameHeaderSize != m_payloadSize)
+		return 5;
+	err = parseFrameHeader(m_payload, m_payloadSize);
+	if (err == 0)
+		err = parseAkeHeader(m_payload + g_swAkeFrameHeaderSize,
+				     m_payloadSize - g_swAkeFrameHeaderSize);
+	return err;
 }
 
 bool SwAkePacket::isCommand() const
@@ -962,7 +968,9 @@ int SwAkePacket::parseFrame(SwAkePacket **outPkt, const uint8_t *buf, unsigned i
 		akeProc, status, (uint8_t)(buf[4] >> 4), (uint8_t)(buf[4] & 0x0Fu));
 	if (!pkt)
 		return 2;
-	int err = pkt->parse(buf, len);
+	int err = pkt->setPayload(buf + 11, len - 11);
+	if (err == 0)
+		err = pkt->parse(buf, len);
 	if (err != 0) {
 		delete pkt;
 		return err;

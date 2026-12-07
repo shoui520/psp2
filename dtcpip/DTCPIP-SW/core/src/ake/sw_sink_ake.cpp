@@ -613,12 +613,12 @@ int SwSinkAkeSession::handleChallengeCommand(SwAkePacket *pkt)
 		onAuthError(err, 1);
 		return err;
 	}
-	if (pkt->payload() == NULL || pkt->payloadSize() <= 16) {
+	if (pkt->body() == NULL || pkt->bodySize() <= 16) {
 		onAuthError(1, 1);
 		return 1;
 	}
-	memcpy(m_crypto->peerNonce, pkt->payload(), 16);
-	err = m_peerCert->setRaw(pkt->payload() + 16, pkt->payloadSize() - 16);
+	memcpy(m_crypto->peerNonce, pkt->body(), 16);
+	err = m_peerCert->setRaw(pkt->body() + 16, pkt->bodySize() - 16);
 	if (err == 0) {
 		const void *certData = NULL;
 		uint32_t certLen = 0;
@@ -667,12 +667,12 @@ int SwSinkAkeSession::handleResponseCommand(SwAkePacket *pkt)
 		onAuthError(1, 1);
 		return 1;
 	}
-	if (pkt->payload() != NULL && pkt->payloadSize() >= 83) {
-		m_peerSrmVersion = (uint16_t)(((uint16_t)pkt->payload()[40] << 8) |
-					      pkt->payload()[41]);
-		m_peerSrmGen = pkt->payload()[42] & 0x0Fu;
+	if (pkt->body() != NULL && pkt->bodySize() >= 83) {
+		m_peerSrmVersion = (uint16_t)(((uint16_t)pkt->body()[40] << 8) |
+					      pkt->body()[41]);
+		m_peerSrmGen = pkt->body()[42] & 0x0Fu;
 		err = dev->setRemoteKey((uint8_t)m_sessionId, (uint8_t)m_keyType,
-					pkt->payload(), pkt->payload() + 43);
+					pkt->body(), pkt->body() + 43);
 	}
 	if (err == 0) {
 		uint8_t pub40[40];
@@ -734,14 +734,14 @@ int SwSinkAkeSession::handleExchangeKeyCommand(SwAkePacket *pkt)
 		onAuthError(1, 1);
 		return 1;
 	}
-	if (pkt->payload() == NULL || pkt->payloadSize() < 14) {
+	if (pkt->body() == NULL || pkt->bodySize() < 14) {
 		onAuthError(1, 1);
 		return 1;
 	}
-	uint8_t kxLabel = pkt->payload()[0];
-	uint8_t kxFlags = pkt->payload()[1];
+	uint8_t kxLabel = pkt->body()[0];
+	uint8_t kxFlags = pkt->body()[1];
 	err = dev->setExchangeKey((uint8_t)m_sessionId, (uint8_t)m_keyType, 0,
-				  pkt->payload() + 2, kxLabel, kxFlags);
+				  pkt->body() + 2, kxLabel, kxFlags);
 	if (err == 0)
 		err = dev->commitSourceKey((uint8_t)m_sessionId, (uint8_t)m_keyType);
 	if (err != 0) {
@@ -818,12 +818,12 @@ int SwSinkAkeSession::handleRttSetupCommand(SwAkePacket *pkt)
 		return 1;
 	}
 	m_state->setStateMask(m_sinkMasks[3]);
-	if (pkt == NULL || pkt->payload() == NULL || pkt->payloadSize() < 2) {
+	if (pkt == NULL || pkt->body() == NULL || pkt->bodySize() < 2) {
 		onAuthError(1, 1);
 		return 1;
 	}
-	uint16_t value = (uint16_t)(((uint16_t)pkt->payload()[0] << 8) |
-				    pkt->payload()[1]);
+	uint16_t value = (uint16_t)(((uint16_t)pkt->body()[0] << 8) |
+				    pkt->body()[1]);
 	int err = 0;
 	if ((uint16_t)(m_rttN + 1) != value)
 		err = 1504;
@@ -848,9 +848,9 @@ int SwSinkAkeSession::handleRttTestCommand(SwAkePacket *pkt)
 	}
 	m_state->setStateMask(m_sinkMasks[5]);
 	int err = sendAckResponse(pkt, 0x0F);
-	if (err == 0 && pkt != NULL && pkt->payload() != NULL &&
-	    pkt->payloadSize() >= 10)
-		memcpy(m_rttMacB, pkt->payload(), 10);
+	if (err == 0 && pkt != NULL && pkt->body() != NULL &&
+	    pkt->bodySize() >= 10)
+		memcpy(m_rttMacB, pkt->body(), 10);
 	if (err != 0) {
 		onAuthError(err, 1);
 		return err;
@@ -891,9 +891,9 @@ int SwSinkAkeSession::handleRttCommand(SwAkePacket *pkt)
 	}
 	uint8_t subfn = pkt->subfunction();
 	if (subfn == SW_AKE_SUBFN_RTT_SETUP) {
-		if (pkt->payload() != NULL && pkt->payloadSize() >= 2)
-			m_rttN = (uint16_t)(((uint16_t)pkt->payload()[0] << 8) |
-					    pkt->payload()[1]);
+		if (pkt->body() != NULL && pkt->bodySize() >= 2)
+			m_rttN = (uint16_t)(((uint16_t)pkt->body()[0] << 8) |
+					    pkt->body()[1]);
 		uint8_t mac10[10];
 		err = computeRttMacPair(mac10, 0);
 		if (err != 0) {
@@ -940,13 +940,13 @@ int SwSinkAkeSession::handleMoveFinalizeResponse(SwAkePacket *pkt)
 {
 	uint8_t label = m_moveMsg.label;
 	int err = 0;
-	if (pkt->payload() == NULL || pkt->payloadSize() < 18) {
+	if (pkt->body() == NULL || pkt->bodySize() < 18) {
 		err = 1;
 	} else {
 		uint8_t rxLabel = pkt->exchKeyType();
 		if (rxLabel != m_moveMsg.label)
 			err = 1018;
-		else if (memcmp(pkt->payload() + 8, m_moveMsg.second, 10) != 0)
+		else if (memcmp(pkt->body() + 8, m_moveMsg.second, 10) != 0)
 			err = 1019;
 	}
 	if (err != 0) {
@@ -1404,12 +1404,12 @@ int SwSinkCkcThread::performCkcExchange()
 			SwAkePacket *rsp = NULL;
 			err = m_channel->recvPacket(&rsp, 10000);
 			if (err == 0 && rsp != NULL) {
-				if (rsp->payload() != NULL && rsp->payloadSize() >= 26) {
+				if (rsp->body() != NULL && rsp->bodySize() >= 26) {
 					uint8_t ok = 0;
 					err = dev->verifyMoveMac(&ok, (uint8_t)m_sessionId,
-								 rsp->payload(),
-								 rsp->payload() + 8,
-								 rsp->payload() + 16);
+								 rsp->body(),
+								 rsp->body() + 8,
+								 rsp->body() + 16);
 					if (err == 0 && ok == 0)
 						err = 1501;
 				}
