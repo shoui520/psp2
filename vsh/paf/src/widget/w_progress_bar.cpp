@@ -36,10 +36,10 @@
 
 /* the glow's and the signal's animations (no names found) */
 extern "C" {
-void ScePafWidget_43E9F757(paf::Timer *t, paf::ui::AnimListener *listener, void *data1,
-			   void *data2, void *data3);
-void ScePafWidget_A6EC5158(paf::Timer *t, paf::ui::AnimListener *listener, void *data1,
-			   void *data2, void *data3);
+void ScePafWidget_43E9F757(paf::Timer *t, paf::ui::AnimListener *listener, void *tick_context,
+			   void *user_context, void *extra_context);
+void ScePafWidget_A6EC5158(paf::Timer *t, paf::ui::AnimListener *listener, void *tick_context,
+			   void *user_context, void *extra_context);
 }
 
 namespace paf {
@@ -269,7 +269,7 @@ ProgressBar::ProgressBar(Widget *parent, CreateParam *param)
 		common::SharedPtr<graph::DrawObj> ptr(bar);
 		DrawObjAttr attr(OBJ_BAR_FORE);
 
-		attr.m_flag1 = false;
+		attr.m_sync_size = false;
 		AddDrawObj(DrawObjEntry(ptr, attr), false);
 	}
 
@@ -424,7 +424,7 @@ void ProgressBar::ScePafWidget_536C8866()
 	common::SharedPtr<graph::DrawObj> ptr(bar);
 	DrawObjAttr attr(OBJ_BAR_BACK);
 
-	attr.m_flag1 = false;
+	attr.m_sync_size = false;
 	/* under the fore bar */
 	InsertDrawObj(FindDrawObj(OBJ_BAR_FORE), DrawObjEntry(ptr, attr), false);
 	ShowDrawObj(bar, m_bar_mode == BAR_MODE_DOUBLE);
@@ -562,7 +562,7 @@ void ProgressBar::ScePafWidget_16ACDAD6()
 	common::SharedPtr<graph::DrawObj> ptr(glow);
 	DrawObjAttr attr(OBJ_GLOW);
 
-	attr.m_flag1 = false;
+	attr.m_sync_size = false;
 	AddDrawObj(DrawObjEntry(ptr, attr), false);
 	ShowDrawObj(glow, m_glow_visible);
 }
@@ -633,7 +633,7 @@ void ProgressBar::ScePafWidget_7BBE5D41()
 	vector<DrawObjEntry>::iterator it = FindDrawObj(OBJ_BAR_FORE);
 	DrawObjAttr attr(OBJ_SIGNAL);
 
-	attr.m_flag1 = false;
+	attr.m_sync_size = false;
 	/* over the fore bar */
 	if (it == m_drawobjs.end())
 		AddDrawObj(DrawObjEntry(ptr, attr), false);
@@ -667,7 +667,7 @@ void ProgressBar::ScePafWidget_1E040ECD()
 	common::SharedPtr<graph::DrawObj> ptr(shadow);
 	DrawObjAttr attr(OBJ_BASE_SHADOW);
 
-	attr.m_flag1 = false;
+	attr.m_sync_size = false;
 	/* under everything */
 	InsertDrawObj(m_drawobjs.begin(), DrawObjEntry(ptr, attr), false);
 	ShowDrawObj(shadow, m_shadow_visible);
@@ -688,7 +688,7 @@ void ProgressBar::ScePafWidget_1FD5D71C()
 	vector<DrawObjEntry>::iterator it = FindDrawObj(OBJ_BASE_SHADOW);
 	DrawObjAttr attr(OBJ_BAR_SHADOW);
 
-	attr.m_flag1 = false;
+	attr.m_sync_size = false;
 	/* over the base's shadow */
 	if (it == m_drawobjs.end())
 		InsertDrawObj(m_drawobjs.begin(), DrawObjEntry(ptr, attr), false);
@@ -890,10 +890,10 @@ using namespace paf;
 using namespace paf::ui;
 
 /* the glow fading out as the timer runs, from the intensity it was given */
-extern "C" void ScePafWidget_43E9F757(Timer *t, AnimListener *listener, void *data1, void *data2,
-			   void *data3)
+extern "C" void ScePafWidget_43E9F757(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+			   void *extra_context)
 {
-	graph::DrawObj *draw = ((Widget *)data1)->GetDrawObj(ProgressBar::OBJ_GLOW);
+	graph::DrawObj *draw = ((Widget *)tick_context)->GetDrawObj(ProgressBar::OBJ_GLOW);
 
 	if (draw == NULL)
 		return;
@@ -903,16 +903,16 @@ extern "C" void ScePafWidget_43E9F757(Timer *t, AnimListener *listener, void *da
 		float intensity;
 	} u;
 
-	u.data = data2;
+	u.data = user_context;
 	((GlowObj *)draw)->SetIntensity((1.0f - t->m_mapped_x) * u.intensity);
 }
 
 /* the signal's texture scrolled along it as the timer runs, one texture wide per its width */
-extern "C" void ScePafWidget_A6EC5158(Timer *t, AnimListener *listener, void *data1, void *data2,
-			   void *data3)
+extern "C" void ScePafWidget_A6EC5158(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+			   void *extra_context)
 {
 	float pos = t->m_mapped_x;
-	graph::PlaneObj *signal = (graph::PlaneObj *)data2;
+	graph::PlaneObj *signal = (graph::PlaneObj *)user_context;
 	intrusive_ptr<graph::Surface> tex;
 
 	signal->GetTexture(tex, 0);

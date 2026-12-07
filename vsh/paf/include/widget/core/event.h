@@ -35,10 +35,10 @@ public:
 	};
 
 	Event();
-	Event(uint32_t type, Handler *target, uint32_t route, uint32_t detail, int32_t d0 = 0,
-	      int32_t d1 = 0, int32_t d2 = 0, int32_t d3 = 0);
-	Event(uint32_t type, uint32_t mode, uint32_t route, uint32_t detail, int32_t d0 = 0,
-	      int32_t d1 = 0, int32_t d2 = 0, int32_t d3 = 0);
+	Event(uint32_t type, Handler *target, uint32_t route, uint32_t detail, int32_t val_a = 0,
+	      int32_t val_b = 0, int32_t val_c = 0, int32_t val_d = 0);
+	Event(uint32_t type, uint32_t mode, uint32_t route, uint32_t detail, int32_t val_a = 0,
+	      int32_t val_b = 0, int32_t val_c = 0, int32_t val_d = 0);
 
 	virtual ~Event()
 	{

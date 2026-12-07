@@ -89,9 +89,9 @@ AnimListenerObj::AnimListenerObj(Timer *t, Widget *w, graph::DrawObj *obj, const
 	m_obj = obj;
 }
 
-void DirectBar::SendEvent(int32_t type, int32_t v0, int32_t v1, int32_t v2, int32_t v3)
+void DirectBar::SendEvent(int32_t type, int32_t val_a, int32_t val_b, int32_t val_c, int32_t val_d)
 {
-	Event e(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, v0, v1, v2, v3);
+	Event e(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, val_a, val_b, val_c, val_d);
 
 	DoEvent(type, &e);
 }
@@ -431,7 +431,7 @@ DirectBar::DirectBar(Widget *parent, CreateParam *param)
 	plane_style.deepen_color = 0;
 	plane_style.reduce_transparency = 0;
 	plane_style.surface_draw = 0;
-	plane_style.reserved1 = 0;
+	plane_style.unused_bits = 0;
 
 	graph::PlaneObj *plane = new graph::PlaneObj(plane_style);
 
@@ -448,7 +448,7 @@ DirectBar::DirectBar(Widget *parent, CreateParam *param)
 	text_style.deepen_color = 0;
 	text_style.reduce_transparency = 0;
 	text_style.surface_draw = 0;
-	text_style.reserved1 = 0;
+	text_style.unused_bits = 0;
 	for (int32_t i = OBJ_LABEL; i <= OBJ_BLANK_MARK; i++) {
 		graph::TextObj *text = new graph::TextObj(text_style);
 
@@ -461,7 +461,7 @@ DirectBar::DirectBar(Widget *parent, CreateParam *param)
 		common::SharedPtr<graph::DrawObj> ptr((graph::DrawObj *)text);
 		DrawObjAttr attr(i);
 
-		attr.m_flag1 = false;
+		attr.m_sync_size = false;
 		AddDrawObj(DrawObjEntry(ptr, attr), false);
 	}
 
@@ -489,7 +489,7 @@ DirectBar::DirectBar(Widget *parent, CreateParam *param)
 		common::SharedPtr<graph::DrawObj> ptr((graph::DrawObj *)balloon_label);
 		DrawObjAttr attr(OBJ_BALLOON_LABEL);
 
-		attr.m_flag1 = false;
+		attr.m_sync_size = false;
 		AddDrawObj(DrawObjEntry(ptr, attr), false);
 	}
 
@@ -1664,8 +1664,8 @@ void DirectBar::SetLaunchBtnY(float y)
 }
 
 #ifndef PAF_BUILD_2014
-void DirectBar::OnBalloonMove(Timer *t, AnimListener *listener, void *data1, void *data2,
-			      void *data3)
+void DirectBar::OnBalloonMove(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+			      void *extra_context)
 {
 	Widget *widget = listener->m_widget;
 
@@ -1683,7 +1683,7 @@ void DirectBar::OnBalloonMove(Timer *t, AnimListener *listener, void *data1, voi
 		return;
 	shape->m_offset.set_x(bar->GetDrawObj(OBJ_LABEL)->m_pos.extract_x());
 
-	bool *clamped = (bool *)data3;
+	bool *clamped = (bool *)extra_context;
 
 	if (clamped != NULL && *clamped) {
 		TimerListener *l = (TimerListener *)listener;

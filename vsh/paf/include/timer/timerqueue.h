@@ -24,7 +24,7 @@ public:
 
 	void Clear();
 	void ClearAll();
-	float DoTick(void *data1, void *data2);
+	float DoTick(void *tick_context, void *user_context);
 	int32_t EraseFront(bool auto_delete);
 	TimerListener *GetBack();
 	TimerListener *GetFront();

@@ -36,13 +36,13 @@ ListEdge::ListEdge(Widget *parent, CreateParam *param)
 	ListEdgeObj *upper = new ListEdgeObj(PlaneObjStyle());
 	upper->m_edgeSide = ListEdgeObj::EDGE_UPPER;
 	DrawObjEntry upperEntry(upper, 0);
-	upperEntry.m_attr.m_flag1 = false;
+	upperEntry.m_attr.m_sync_size = false;
 	m_drawobjs.push_back(upperEntry);
 
 	ListEdgeObj *lower = new ListEdgeObj(PlaneObjStyle());
 	lower->m_edgeSide = ListEdgeObj::EDGE_LOWER;
 	DrawObjEntry lowerEntry(lower, 1);
-	lowerEntry.m_attr.m_flag1 = false;
+	lowerEntry.m_attr.m_sync_size = false;
 	m_drawobjs.push_back(lowerEntry);
 }
 

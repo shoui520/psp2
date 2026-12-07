@@ -38,8 +38,8 @@ public:
 	virtual void SetSource(const arl::TextureSource &source) = 0;
 	virtual void SetStep(const math::v2 &step) = 0;
 	virtual void SetSpread(const float &spread) = 0;
-	virtual void Reserved0() = 0;
-	virtual void Reserved1() = 0;
+	virtual void UnusedParamA() = 0;
+	virtual void UnusedParamB() = 0;
 };
 
 /* clear.fp: one colour, ClearColor */
@@ -938,11 +938,11 @@ public:
 		m_spread.Set(spread);
 	}
 
-	virtual void Reserved0()
+	virtual void UnusedParamA()
 	{
 	}
 
-	virtual void Reserved1()
+	virtual void UnusedParamB()
 	{
 	}
 
@@ -1007,11 +1007,11 @@ public:
 	{
 	}
 
-	virtual void Reserved0()
+	virtual void UnusedParamA()
 	{
 	}
 
-	virtual void Reserved1()
+	virtual void UnusedParamB()
 	{
 	}
 
@@ -1075,11 +1075,11 @@ public:
 	{
 	}
 
-	virtual void Reserved0()
+	virtual void UnusedParamA()
 	{
 	}
 
-	virtual void Reserved1()
+	virtual void UnusedParamB()
 	{
 	}
 
@@ -1143,11 +1143,11 @@ public:
 	{
 	}
 
-	virtual void Reserved0()
+	virtual void UnusedParamA()
 	{
 	}
 
-	virtual void Reserved1()
+	virtual void UnusedParamB()
 	{
 	}
 
@@ -1211,11 +1211,11 @@ public:
 	{
 	}
 
-	virtual void Reserved0()
+	virtual void UnusedParamA()
 	{
 	}
 
-	virtual void Reserved1()
+	virtual void UnusedParamB()
 	{
 	}
 
@@ -1279,11 +1279,11 @@ public:
 	{
 	}
 
-	virtual void Reserved0()
+	virtual void UnusedParamA()
 	{
 	}
 
-	virtual void Reserved1()
+	virtual void UnusedParamB()
 	{
 	}
 

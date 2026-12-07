@@ -646,7 +646,7 @@ int32_t Surface::DecodeImage(SurfacePool *pool, LoadOption *option, intrusive_pt
 							  decode_image->GetMode(), order,
 							  decode_image->GetArraySize().y,
 							  option->align_bytes, 0, num_level,
-							  option->reserved5));
+							  option->extra_flag));
 	}
 	if (surf.get() == NULL)
 		return SCE_PAF_ERROR_GRAPHICS_NO_SPACE;
@@ -1441,7 +1441,7 @@ using namespace paf::math;
 using sce::Vectormath::Simd::Aos::Vector2;
 
 /* which preset a division ratio is: DivideRatio_Other when it is none of them */
-static inline __attribute__((always_inline)) uint8_t DivideRatioType(v2 ratio)
+static inline __attribute__((always_inline)) uint8_t DivideRatioType(math::v2 ratio)
 {
 	if (ratio.extract_x() != ratio.extract_y())
 		return Surface::DivideRatio_Other;
@@ -1457,24 +1457,24 @@ static inline __attribute__((always_inline)) uint8_t DivideRatioType(v2 ratio)
 }
 
 /* the value of a preset */
-static inline __attribute__((always_inline)) v2 DivideRatioValue(uint8_t type)
+static inline __attribute__((always_inline)) math::v2 DivideRatioValue(uint8_t type)
 {
 	switch (type) {
 	case Surface::DivideRatio_Third:
-		return v2(1.0f / 3, 1.0f / 3);
+		return math::v2(1.0f / 3, 1.0f / 3);
 	case Surface::DivideRatio_049:
-		return v2(0.49f, 0.49f);
+		return math::v2(0.49f, 0.49f);
 	case Surface::DivideRatio_Half:
-		return v2(0.5f, 0.5f);
+		return math::v2(0.5f, 0.5f);
 	default:
-		return v2(0.0f, 0.0f);
+		return math::v2(0.0f, 0.0f);
 	}
 }
 
-int32_t ScePafGraphics_36960B24(Surface *surface, v2 ratio_h, v2 ratio_v)
+int32_t ScePafGraphics_36960B24(Surface *surface, math::v2 ratio_h, math::v2 ratio_v)
 {
-	v2 h(maxPerElem(Vector2(0.0f), minPerElem(Vector2(1.0f), ratio_h.getImpl())));
-	v2 v(maxPerElem(Vector2(0.0f), minPerElem(Vector2(1.0f), ratio_v.getImpl())));
+	math::v2 h(maxPerElem(Vector2(0.0f), minPerElem(Vector2(1.0f), ratio_h.getImpl())));
+	math::v2 v(maxPerElem(Vector2(0.0f), minPerElem(Vector2(1.0f), ratio_v.getImpl())));
 	float *ratio = surface->m_div_ratio;
 	uint8_t type_h = DivideRatioType(h);
 	uint8_t type_v;
@@ -1497,7 +1497,7 @@ int32_t ScePafGraphics_36960B24(Surface *surface, v2 ratio_h, v2 ratio_v)
 	return 0;
 }
 
-void ScePafGraphics_AFAE7807(Surface *surface, v2 *ratio_h, v2 *ratio_v)
+void ScePafGraphics_AFAE7807(Surface *surface, math::v2 *ratio_h, math::v2 *ratio_v)
 {
 	uint8_t type_h = surface->m_div_ratio_h;
 	float *ratio = surface->m_div_ratio;
@@ -1509,21 +1509,21 @@ void ScePafGraphics_AFAE7807(Surface *surface, v2 *ratio_h, v2 *ratio_v)
 	*ratio_v = DivideRatioValue(type_v);
 	if (ratio != NULL) {
 		if (type_h == Surface::DivideRatio_Other)
-			*ratio_h = *(v2 *)&ratio[0];
+			*ratio_h = *(math::v2 *)&ratio[0];
 		if (type_v == Surface::DivideRatio_Other)
-			*ratio_v = *(v2 *)&ratio[2];
+			*ratio_v = *(math::v2 *)&ratio[2];
 	}
 }
 
 namespace paf {
 namespace graph {
 
-int32_t Surface::SetDivideStretchRatio(v2 ratio)
+int32_t Surface::SetDivideStretchRatio(math::v2 ratio)
 {
 	float *div_ratio = m_div_ratio;
 
 	if (div_ratio == NULL) {
-		if (ratio == v2(0.0f, 0.0f))
+		if (ratio == math::v2(0.0f, 0.0f))
 			return 0;
 		div_ratio = m_div_ratio = new float[6];
 		div_ratio[2] = 1.0f / 3;
@@ -1536,9 +1536,9 @@ int32_t Surface::SetDivideStretchRatio(v2 ratio)
 	return 0;
 }
 
-void Surface::GetDivideStretchRatio(v2 &ratio) const
+void Surface::GetDivideStretchRatio(math::v2 &ratio) const
 {
-	ratio = m_div_ratio != NULL ? *(const v2 *)&m_div_ratio[4] : v2(0.0f, 0.0f);
+	ratio = m_div_ratio != NULL ? *(const math::v2 *)&m_div_ratio[4] : math::v2(0.0f, 0.0f);
 }
 
 Surface::~Surface()

@@ -577,15 +577,15 @@ static inline math::v4 AlignOffsetToRotatedCenter(Widget *w, int32_t opt)
 		w->UpdateMatrix();
 
 	math::v4 center = w->GetAlignOffsetToCenter(opt);
-	float32x4_t c0 = w->m_local_matrix.x().getImpl().get128();
-	float32x4_t c1 = w->m_local_matrix.y().getImpl().get128();
-	float32x4_t c2 = w->m_local_matrix.z().getImpl().get128();
-	float32x4_t c3 = w->m_local_matrix.w().getImpl().get128();
+	float32x4_t col_x = w->m_local_matrix.x().getImpl().get128();
+	float32x4_t col_y = w->m_local_matrix.y().getImpl().get128();
+	float32x4_t col_z = w->m_local_matrix.z().getImpl().get128();
+	float32x4_t col_w = w->m_local_matrix.w().getImpl().get128();
 	float32x4_t offs = center.getImpl().get128();
 	float32x2_t low = vget_low_f32(offs);
 	float32x2_t high = vget_high_f32(offs);
-	float32x4_t a = vmlaq_lane_f32(vmulq_lane_f32(c0, low, 0), c2, high, 0);
-	float32x4_t b = vmlaq_lane_f32(vmulq_lane_f32(c1, low, 1), c3, high, 1);
+	float32x4_t a = vmlaq_lane_f32(vmulq_lane_f32(col_x, low, 0), col_z, high, 0);
+	float32x4_t b = vmlaq_lane_f32(vmulq_lane_f32(col_y, low, 1), col_w, high, 1);
 
 	return math::v4(sce::Vectormath::Simd::Aos::Vector4(vaddq_f32(a, b)));
 }
@@ -1484,7 +1484,7 @@ static inline FocusRoot *NewFocusRoot()
 		root->m_init_focus = NULL;
 		root->m_focus_moved = 0;
 		root->m_focus_hold = 0;
-		root->reserved16 = 0;
+		root->m_focus_unused = 0;
 		root->m_array = NULL;
 		root->m_array_count = 0;
 		root->m_array_limit = 0;
@@ -1550,7 +1550,7 @@ extern "C" int32_t ScePafWidget_2B1A1493(Widget *widget, int32_t index)
 			      sound->m_samplerate, false, env->m_sound_callback_data);
 #else
 	env->m_sound_callback(sound->m_buffer1, sound->m_size1, sound->m_buffer2, sound->m_size2,
-			      sound->m_samplerate, sound->reserved2, false, env->m_sound_callback_data);
+			      sound->m_samplerate, sound->m_volume, false, env->m_sound_callback_data);
 #endif
 	return 0;
 }
@@ -4866,7 +4866,7 @@ int32_t Widget::SetParent(Widget *parent, Widget *sibling, int32_t option)
 bool Widget::IsPrepareObjs()
 {
 	for (vector<DrawObjEntry>::iterator it = m_drawobjs.begin(); it != m_drawobjs.end(); ++it) {
-		if (it->m_attr.m_flag0 && it->m_obj->m_flags.m_prepare)
+		if (it->m_attr.m_check_state && it->m_obj->m_flags.m_prepare)
 			return true;
 	}
 	return false;
@@ -7170,13 +7170,13 @@ int32_t Widget::OnTextureSource(const intrusive_ptr<TextureSource> *source, int3
 		m_env->m_ev_queue.PushBack(e);
 		DoEvent(0x20100006, &e);
 		if (result != 0) {
-			if ((*source)->Reserved9() == 0) {
-				Event e2(0x1007, this, 0x40000, 0, 0, 0, 0, 0);
+			if ((*source)->CheckStatus() == 0) {
+				Event tex_event(0x1007, this, 0x40000, 0, 0, 0, 0, 0);
 
-				e2.m_data[0] = result;
-				e2.m_data[1] = obj;
-				m_env->m_ev_queue.PushBack(e2);
-				DoEvent(0x20100007, &e2);
+				tex_event.m_data[0] = result;
+				tex_event.m_data[1] = obj;
+				m_env->m_ev_queue.PushBack(tex_event);
+				DoEvent(0x20100007, &tex_event);
 			}
 			if (result != (int32_t)0x80AF5022)
 				return result;
@@ -7245,9 +7245,9 @@ void Widget::detach_scene()
 
 /* the widget taken out of the list, where it is in it (Sony's copy inline at each use; name
    ours) */
-static inline void RemoveFromList(vector<Widget *> &list, Widget *widget)
+static inline void RemoveFromList(vector<FocusWidgetRef> &list, Widget *widget)
 {
-	vector<Widget *>::iterator it;
+	vector<FocusWidgetRef>::iterator it;
 
 	for (it = list.begin(); it != list.end(); ++it) {
 		if (*it == widget)
@@ -7288,11 +7288,11 @@ void Widget::DestroyWidget()
 	FocusReferrers *referrers = m_focus_referrers;
 
 	if (referrers != NULL) {
-		vector<Widget *> roots(referrers->m_roots);
-		vector<Widget *> users(referrers->m_referrers);
+		vector<FocusWidgetRef> roots(referrers->m_roots);
+		vector<FocusWidgetRef> users(referrers->m_referrers);
 
 		/* out of the focus roots that search it */
-		for (vector<Widget *>::iterator it = roots.begin(); it != roots.end(); ++it) {
+		for (vector<FocusWidgetRef>::iterator it = roots.begin(); it != roots.end(); ++it) {
 			Widget *owner = *it;
 
 			if (owner == NULL)
@@ -7302,7 +7302,7 @@ void Widget::DestroyWidget()
 
 			if (root == NULL)
 				continue;
-			for (vector<Widget *>::iterator member = root->Members().begin();
+			for (vector<FocusWidgetRef>::iterator member = root->Members().begin();
 			     member != root->Members().end(); ++member) {
 				if (*member == this) {
 					FocusReferrers *own = (*member)->m_focus_referrers;
@@ -7316,7 +7316,7 @@ void Widget::DestroyWidget()
 		}
 
 		/* out of the focus directions that name it */
-		for (vector<Widget *>::iterator it = users.begin(); it != users.end(); ++it) {
+		for (vector<FocusWidgetRef>::iterator it = users.begin(); it != users.end(); ++it) {
 			Widget *user = *it;
 
 			if (user == NULL)
@@ -7345,7 +7345,7 @@ void Widget::DestroyWidget()
 
 	/* out of the roots of the widgets its focus root searches */
 	if (m_focus_root != NULL) {
-		for (vector<Widget *>::iterator it = m_focus_root->Members().begin();
+		for (vector<FocusWidgetRef>::iterator it = m_focus_root->Members().begin();
 		     it != m_focus_root->Members().end(); ++it) {
 			Widget *member = *it;
 
@@ -7423,7 +7423,7 @@ int32_t Widget::SetScene_core(Scene *scene)
 	return 0;
 }
 
-int32_t Widget::get_resolution_data2(const ResolutionData *array, uint32_t num, uint32_t id_a,
+int32_t Widget::get_resolution_data_pair(const ResolutionData *array, uint32_t num, uint32_t id_a,
 				     uint32_t id_b, const ResolutionData **a,
 				     const ResolutionData **b) const
 {
@@ -8345,7 +8345,7 @@ math::v4 *Widget::GetScale(int32_t opt)
 void Widget::UpdateSize()
 {
 	for (vector<DrawObjEntry>::iterator it = m_drawobjs.begin(); it != m_drawobjs.end(); ++it) {
-		if (it->m_attr.m_flag1)
+		if (it->m_attr.m_sync_size)
 			it->m_obj->SetSize(math::v3(m_size.getImpl().getXYZ()));
 	}
 }
@@ -9713,7 +9713,7 @@ Widget::~Widget()
 		m_adjust_param = NULL;
 	}
 	for (int32_t i = 0; i < 2; i++)
-		DeletePoison(m_user_data2[i]);
+		DeletePoison(m_typed_user_data[i]);
 	DeletePoison(m_resolution_timer_next);
 	DeletePoison(m_resolution_timer);
 	DeleteArrayPoison(m_pos_array);
@@ -9771,17 +9771,17 @@ Widget::Widget(Widget *parent, CreateParam *param) : Handler(0x5080)
 	m_state = 0;
 	m_user_data[0] = NULL;
 	m_user_data[1] = NULL;
-	m_user_data2[0] = NULL;
-	m_user_data2[1] = NULL;
+	m_typed_user_data[0] = NULL;
+	m_typed_user_data[1] = NULL;
 	m_env = NULL;
 	m_parent = NULL;
 	m_scene = NULL;
 #ifdef PAF_BUILD_2014
 	m_focus_child = NULL;
 #else
-	reserved3b0 = 0x7F;
+	m_pad_dir_low = 0x7F;
 	m_dim_held = true;
-	reserved3c0 = 0x7F;
+	m_pad_btn_low = 0x7F;
 	m_dim_held_enable = true;
 #endif
 	m_prepare_count = 0;
@@ -9891,8 +9891,8 @@ Widget::Widget(Widget *parent, CreateParam *param) : Handler(0x5080)
 	m_touch_captures.clear();
 	m_user_data[0] = NULL;
 	m_user_data[1] = NULL;
-	m_user_data2[0] = NULL;
-	m_user_data2[1] = NULL;
+	m_typed_user_data[0] = NULL;
+	m_typed_user_data[1] = NULL;
 	SetDragMode(0);
 	SetPinchMode(0);
 	if (param != NULL) {

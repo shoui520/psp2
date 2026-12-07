@@ -20,7 +20,7 @@ static CallListListener *s_instance;
 CallListListener *CallListListenerConstruct(CallListListener *self);
 __attribute__((always_inline)) TimerListener *CallListListenerDestroy(TimerListener *base);
 void CallListListenerDelete(TimerListener *base);
-void CallListListenerOnFinish(TimerListener *base, void *data1, void *data2);
+void CallListListenerOnFinish(TimerListener *base, void *tick_context, void *user_context);
 
 static const struct {
 	int offset_to_top;
@@ -123,7 +123,7 @@ void CallListListenerDelete(TimerListener *base)
 	PafDelete(base);
 }
 
-void CallListListenerOnFinish(TimerListener *base, void *data1, void *data2)
+void CallListListenerOnFinish(TimerListener *base, void *tick_context, void *user_context)
 {
 	CallListListener *self = (CallListListener *)base;
 

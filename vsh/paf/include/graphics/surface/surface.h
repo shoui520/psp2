@@ -224,7 +224,7 @@ public:
 			  resize_type(image::ImageResizeType_NearestNeighbor), read_size(0),
 			  read_offset(0), direct_load(false), rotate_type(0), flip_type(0),
 			  image_order(ImageOrder_NONE), image_order_param(0), extlines(0), surface_order(0),
-			  reserved5(false)
+			  extra_flag(false)
 		{
 		}
 
@@ -264,7 +264,7 @@ public:
 		uint32_t extlines;
 		/* ImageOrder_Tiled: a linear image tiled in the surface (name ours) */
 		int32_t surface_order;
-		bool reserved5;
+		bool extra_flag;
 	};
 
 	Surface(SurfacePool *pool, int32_t width, int32_t height, ImageMode format,

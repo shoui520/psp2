@@ -81,13 +81,13 @@ public:
 	{
 	}
 
-	virtual void OnTick(void *data1, void *data2)
+	virtual void OnTick(void *tick_context, void *user_context)
 	{
 		if (m_cb_anim != NULL)
 			m_cb_anim(m_timer, this, m_widget, m_data, NULL);
 	}
 
-	virtual void OnFinish(void *data1, void *data2)
+	virtual void OnFinish(void *tick_context, void *user_context)
 	{
 		if (m_cb_finish != NULL)
 			m_cb_finish(m_timer, this, m_widget, m_data, NULL);
@@ -400,7 +400,7 @@ public:
 	int32_t PushBack(TimerListener *listener, uint32_t slot);
 	int32_t PushFront(TimerListener *listener, uint32_t slot);
 	int32_t EraseFront(bool auto_delete, uint32_t slot);
-	float DoTick(void *data1, void *data2);
+	float DoTick(void *tick_context, void *user_context);
 	int32_t EraseType(int32_t type, bool reserved);
 
 	/* no queue with a listener still running */

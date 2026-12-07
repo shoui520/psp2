@@ -49,7 +49,7 @@ public:
 	{
 	}
 
-	virtual void OnTick(void *data1, void *data2)
+	virtual void OnTick(void *tick_context, void *user_context)
 	{
 		if (m_plane != NULL) {
 			float rate = m_timer->m_mapped_x;
@@ -96,7 +96,7 @@ ImageSlideBar::ImageSlideBar(Widget *parent, CreateParam *param)
 		common::SharedPtr<graph::DrawObj> ptr(bar);
 		DrawObjAttr attr(OBJ_BAR);
 
-		attr.m_flag1 = false;
+		attr.m_sync_size = false;
 		AddDrawObj(DrawObjEntry(ptr, attr), false);
 	}
 }

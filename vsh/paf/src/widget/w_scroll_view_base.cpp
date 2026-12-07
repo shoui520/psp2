@@ -130,7 +130,7 @@ public:
    back in place (name ours) */
 class TouchScrollListener : public UITouchListener {
 public:
-	TouchScrollListener(Environment *env) : UITouchListener(env, 0)
+	TouchScrollListener(Environment *env) : UITouchListener(env, 0, BaseInit())
 	{
 	}
 
@@ -595,7 +595,7 @@ public:
 	vector<TouchView> m_touch_views;
 	/* the ID the next snap point takes */
 	int32_t m_next_snap_id;
-	uint8_t reserved0[4];
+	uint8_t pad_head[4];
 	/* the moves of the mochi gesture */
 	MochiHistory m_mochi;
 	ScrollViewList m_views;
@@ -614,7 +614,7 @@ public:
 	/* the mochi gesture's velocity and how long (ms) it fades out over (names ours) */
 	math::v2 m_mochi_velocity;
 	float m_mochi_duration;
-	uint8_t reserved2[4];
+	uint8_t pad_tail[4];
 	uint64_t m_time;
 	/* the frame the touch last dragged the views in, 0 from its begin (name ours) */
 	uint64_t m_drag_time;
@@ -1530,9 +1530,9 @@ float ScrollViewBase::GetSnapPower()
 	return m_snap_power;
 }
 
-void ScrollViewBase::SendEvent(int32_t type, int32_t v0, int32_t v1, int32_t v2, int32_t v3)
+void ScrollViewBase::SendEvent(int32_t type, int32_t val_a, int32_t val_b, int32_t val_c, int32_t val_d)
 {
-	Event e(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, v0, v1, v2, v3);
+	Event e(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, val_a, val_b, val_c, val_d);
 
 	DoEvent(type, &e);
 }
@@ -4140,15 +4140,15 @@ math::v4 TouchScrollSupplier::GetRearPinchPos()
 			common::SharedPtr<inputdevice::GestureListener> listener =
 				input != NULL ? input->GetGestureListener(i, 20, view)
 					      : common::SharedPtr<inputdevice::GestureListener>();
-			float x0;
-			float y0;
-			float x1;
-			float y1;
+			float first_x;
+			float first_y;
+			float second_x;
+			float second_y;
 
 			PinchGestureListener *pinch = (PinchGestureListener *)listener.get();
 
-			if (pinch != NULL && pinch->GetPinchPos(&x0, &y0, &x1, &y1))
-				return math::v4(x0, y0, x1, y1);
+			if (pinch != NULL && pinch->GetPinchPos(&first_x, &first_y, &second_x, &second_y))
+				return math::v4(first_x, first_y, second_x, second_y);
 		}
 	}
 	return math::v4(0.0f, 0.0f, 0.0f, 0.0f);

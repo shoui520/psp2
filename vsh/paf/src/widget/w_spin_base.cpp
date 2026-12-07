@@ -77,7 +77,7 @@ SpinBase::SpinBase(Widget *parent, CreateParam *param)
 	base_style.deepen_color = 0;
 	base_style.reduce_transparency = 0;
 	base_style.surface_draw = 0;
-	base_style.reserved1 = 0;
+	base_style.unused_bits = 0;
 
 	graph::PlaneObj *base = new graph::PlaneObj(base_style);
 
@@ -94,7 +94,7 @@ SpinBase::SpinBase(Widget *parent, CreateParam *param)
 	text_style.deepen_color = 0;
 	text_style.reduce_transparency = 0;
 	text_style.surface_draw = 0;
-	text_style.reserved1 = 0;
+	text_style.unused_bits = 0;
 
 	graph::TextObj *text = new graph::TextObj(text_style);
 
@@ -106,7 +106,7 @@ SpinBase::SpinBase(Widget *parent, CreateParam *param)
 	common::SharedPtr<graph::DrawObj> ptr((graph::DrawObj *)text);
 	DrawObjAttr attr(OBJ_TEXT);
 
-	attr.m_flag1 = false;
+	attr.m_sync_size = false;
 	AddDrawObj(DrawObjEntry(ptr, attr), false);
 }
 
@@ -237,7 +237,7 @@ SpinDrum::SpinDrum(Widget *parent, CreateParam *param)
 	style.deepen_color = 0;
 	style.reduce_transparency = 0;
 	style.surface_draw = 0;
-	style.reserved1 = 0;
+	style.unused_bits = 0;
 	for (uint32_t i = 0; i < 10; i++) {
 		graph::TextObj *text = new graph::TextObj(style);
 
@@ -249,7 +249,7 @@ SpinDrum::SpinDrum(Widget *parent, CreateParam *param)
 		common::SharedPtr<graph::DrawObj> ptr((graph::DrawObj *)text);
 		DrawObjAttr attr(i);
 
-		attr.m_flag1 = false;
+		attr.m_sync_size = false;
 		AddDrawObj(DrawObjEntry(ptr, attr), false);
 	}
 }
@@ -490,8 +490,8 @@ void SpinBase::SetFocusDirectionWidget(int32_t dir, Widget *widget)
 				ScePafWidget_71349B04(m_focuser, dir)->m_focus_referrers;
 
 			if (referrers != NULL) {
-				vector<Widget *> &list = referrers->m_referrers;
-				vector<Widget *>::iterator it = list.begin();
+				vector<FocusWidgetRef> &list = referrers->m_referrers;
+				vector<FocusWidgetRef>::iterator it = list.begin();
 
 				for (; it != list.end(); ++it)
 					if (*it == this)
@@ -526,8 +526,8 @@ void SpinBase::SetFocusDirectionWidget(int32_t dir, Widget *widget)
 			if (widget->m_focus_referrers == NULL)
 				widget->m_focus_referrers = new FocusReferrers;
 
-			vector<Widget *> &list = widget->m_focus_referrers->m_referrers;
-			vector<Widget *>::iterator it = list.begin();
+			vector<FocusWidgetRef> &list = widget->m_focus_referrers->m_referrers;
+			vector<FocusWidgetRef>::iterator it = list.begin();
 
 			for (; it != list.end(); ++it)
 				if (*it == this)

@@ -42,9 +42,9 @@ public:
 	{
 	}
 
-	Rect(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
-		: m_x0(x0 < x1 ? x0 : x1), m_y0(y0 < y1 ? y0 : y1), m_x1(x0 > x1 ? x0 : x1),
-		  m_y1(y0 > y1 ? y0 : y1)
+	Rect(int32_t left, int32_t top, int32_t right, int32_t bottom)
+		: m_x0(left < right ? left : right), m_y0(top < bottom ? top : bottom), m_x1(left > right ? left : right),
+		  m_y1(top > bottom ? top : bottom)
 	{
 	}
 
@@ -176,7 +176,7 @@ public:
 	}
 
 	/* the top matrix's inverse, worked out the first time it is asked for (name ours) */
-	const math::matrix &GetInverse()
+	inline __attribute__((always_inline)) const math::matrix &GetInverse()
 	{
 		Entry &top = m_stack[m_depth - 1];
 
@@ -327,7 +327,7 @@ public:
 	/* set by a camera that loads the view or the projection stack */
 	bool m_view_changed;
 	bool m_projection_changed;
-	uint8_t m_reserved2[2];
+	uint8_t m_align_pad[2];
 #endif
 	ViewportStack m_viewport;
 };

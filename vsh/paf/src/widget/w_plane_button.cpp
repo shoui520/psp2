@@ -45,13 +45,13 @@ static graph::PlaneObj *CreateImage(PlaneButton *button)
 	style.deepen_color = 0;
 	style.reduce_transparency = 0;
 	style.surface_draw = 0;
-	style.reserved1 = 0;
+	style.unused_bits = 0;
 
 	graph::PlaneObj *obj = new graph::PlaneObj(style);
 	common::SharedPtr<graph::DrawObj> ptr(obj);
 	Widget::DrawObjAttr attr(PlaneButton::OBJ_IMAGE);
 
-	attr.m_flag1 = false;
+	attr.m_sync_size = false;
 	button->InsertDrawObj(button->LowerBoundDrawObj(PlaneButton::OBJ_IMAGE),
 			      Widget::DrawObjEntry(ptr, attr), false);
 	return (graph::PlaneObj *)ptr.get();
@@ -69,7 +69,7 @@ static graph::PlaneObj *CreateGlow(PlaneButton *button)
 	style.deepen_color = 0;
 	style.reduce_transparency = 0;
 	style.surface_draw = 0;
-	style.reserved1 = 0;
+	style.unused_bits = 0;
 
 	graph::PlaneObj *obj = new graph::PlaneObj(style);
 	common::SharedPtr<graph::DrawObj> ptr(obj);
@@ -247,7 +247,7 @@ void PlaneButton::GetFitGeometry(math::v4 *size, math::v4 *offs) const
 
 	/* the bounds of its visible draw objects that do not follow its size */
 	for (vector<DrawObjEntry>::iterator it = objs.begin(); it != objs.end(); ++it) {
-		if (it->m_attr.m_flag1)
+		if (it->m_attr.m_sync_size)
 			continue;
 
 		graph::DrawObj *obj = it->m_obj.get();

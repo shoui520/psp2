@@ -13,12 +13,12 @@
 typedef struct {
 	unsigned long touchedTime;	/* the cache's time of the last use, 0: empty */
 	ScePvfCacheKey key;
-	int data0Size;			/* -1: no buffer */
-	void *data0;
-	int data1Size;			/* -1: no buffer */
-	void *data1;
-	unsigned int bHasData0;
-	unsigned int bHasData1;
+	int primaryDataSize;		/* -1: no buffer */
+	void *primaryData;
+	int secondaryDataSize;		/* -1: no buffer */
+	void *secondaryData;
+	unsigned int hasPrimaryData;
+	unsigned int hasSecondaryData;
 } myPvfCache_t_Slot;
 
 typedef struct {
@@ -137,10 +137,10 @@ static void initCacheSlotN(myPvfCache_t_Rec *_this_, int N)
 		return;
 	pSlot = &_this_->pSlots[N];
 	pSlot->touchedTime = 0;
-	pSlot->data0Size = -1;
-	pSlot->data0 = NULL;
-	pSlot->data1Size = -1;
-	pSlot->data1 = NULL;
+	pSlot->primaryDataSize = -1;
+	pSlot->primaryData = NULL;
+	pSlot->secondaryDataSize = -1;
+	pSlot->secondaryData = NULL;
 	pSlot->key.keyValue0 = 0;
 	pSlot->key.keyValue1 = 0;
 	pSlot->key.keyValue2 = 0.0f;
@@ -150,8 +150,8 @@ static void initCacheSlotN(myPvfCache_t_Rec *_this_, int N)
 	pSlot->key.keyValue8 = 0.0f;
 	pSlot->key.keyValue4 = 0.0f;
 	pSlot->key.keyValue5 = 0.0f;
-	pSlot->bHasData0 = 0;
-	pSlot->bHasData1 = 0;
+	pSlot->hasPrimaryData = 0;
+	pSlot->hasSecondaryData = 0;
 }
 
 static void freeAllCacheSlots(myPvfCache_t_Rec *_this_)
@@ -172,18 +172,18 @@ static void freeACacheSlot(myPvfCache_t_Rec *_this_, myPvfCache_t_Slot *slot)
 		return;
 	if (!slot)
 		return;
-	if (slot->data0) {
-		_this_->initRec.freeFunc(slot->data0);
-		slot->data0 = NULL;
+	if (slot->primaryData) {
+		_this_->initRec.freeFunc(slot->primaryData);
+		slot->primaryData = NULL;
 	}
-	slot->data0Size = -1;
-	slot->bHasData0 = 0;
-	if (slot->data1) {
-		_this_->initRec.freeFunc(slot->data1);
-		slot->data1 = NULL;
+	slot->primaryDataSize = -1;
+	slot->hasPrimaryData = 0;
+	if (slot->secondaryData) {
+		_this_->initRec.freeFunc(slot->secondaryData);
+		slot->secondaryData = NULL;
 	}
-	slot->bHasData1 = 0;
-	slot->data1Size = -1;
+	slot->hasSecondaryData = 0;
+	slot->secondaryDataSize = -1;
 	slot->touchedTime = 0;
 }
 
@@ -254,8 +254,8 @@ static ScePvf_t_pointer cb_findFunc(ScePvf_t_pointer t, ScePvf_t_u32 hashValue,
 		return slot;
 	/* another glyph has the slot: it is taken over, keeping its buffers */
 	if (compareKey(key, &slot->key) != 0) {
-		slot->bHasData0 = 0;
-		slot->bHasData1 = 0;
+		slot->hasPrimaryData = 0;
+		slot->hasSecondaryData = 0;
 		slot->touchedTime = 0;
 		return slot;
 	}
@@ -293,22 +293,22 @@ static ScePvf_t_s32 cb_write0ToCacheFunc(ScePvf_t_pointer t, ScePvf_t_pointer s,
 	if (!slot)
 		return -1;
 	/* a buffer of the same size is reused */
-	if (slot->data0Size != dataSize) {
-		if (slot->data0)
-			_this_->initRec.freeFunc(slot->data0);
-		slot->data0 = _this_->initRec.allocFunc(dataSize);
-		if (!slot->data0) {
-			slot->data0Size = -1;
-			slot->bHasData0 = 0;
-			slot->bHasData1 = 0;
+	if (slot->primaryDataSize != dataSize) {
+		if (slot->primaryData)
+			_this_->initRec.freeFunc(slot->primaryData);
+		slot->primaryData = _this_->initRec.allocFunc(dataSize);
+		if (!slot->primaryData) {
+			slot->primaryDataSize = -1;
+			slot->hasPrimaryData = 0;
+			slot->hasSecondaryData = 0;
 			slot->touchedTime = 0;
 			return -1;
 		}
 	}
-	slot->bHasData0 = 1;
-	_this_->initRec.memcpyFunc((unsigned char *)slot->data0, (unsigned char *)data,
+	slot->hasPrimaryData = 1;
+	_this_->initRec.memcpyFunc((unsigned char *)slot->primaryData, (unsigned char *)data,
 				   (int)dataSize);
-	slot->data0Size = dataSize;
+	slot->primaryDataSize = dataSize;
 	slot->touchedTime = ++_this_->currentTime;
 	return 0;
 }
@@ -324,22 +324,22 @@ static ScePvf_t_s32 cb_write1ToCacheFunc(ScePvf_t_pointer t, ScePvf_t_pointer s,
 	if (!slot)
 		return -1;
 	/* a buffer of the same size is reused */
-	if (slot->data1Size != dataSize) {
-		if (slot->data1)
-			_this_->initRec.freeFunc(slot->data1);
-		slot->data1 = _this_->initRec.allocFunc(dataSize);
-		if (!slot->data1) {
-			slot->data1Size = -1;
-			slot->bHasData0 = 0;
-			slot->bHasData1 = 0;
+	if (slot->secondaryDataSize != dataSize) {
+		if (slot->secondaryData)
+			_this_->initRec.freeFunc(slot->secondaryData);
+		slot->secondaryData = _this_->initRec.allocFunc(dataSize);
+		if (!slot->secondaryData) {
+			slot->secondaryDataSize = -1;
+			slot->hasPrimaryData = 0;
+			slot->hasSecondaryData = 0;
 			slot->touchedTime = 0;
 			return -1;
 		}
 	}
-	slot->bHasData1 = 1;
-	_this_->initRec.memcpyFunc((unsigned char *)slot->data1, (unsigned char *)data,
+	slot->hasSecondaryData = 1;
+	_this_->initRec.memcpyFunc((unsigned char *)slot->secondaryData, (unsigned char *)data,
 				   (int)dataSize);
-	slot->data1Size = dataSize;
+	slot->secondaryDataSize = dataSize;
 	slot->touchedTime = ++_this_->currentTime;
 	return 0;
 }
@@ -354,12 +354,12 @@ static ScePvf_t_s32 cb_read0FromCacheFunc(ScePvf_t_pointer t, ScePvf_t_pointer s
 		return -1;
 	if (!slot)
 		return -1;
-	if (!slot->data0)
+	if (!slot->primaryData)
 		return -1;
-	if (!slot->bHasData0)
+	if (!slot->hasPrimaryData)
 		return -1;
-	_this_->initRec.memcpyFunc((unsigned char *)dst, (unsigned char *)slot->data0,
-				   (int)slot->data0Size);
+	_this_->initRec.memcpyFunc((unsigned char *)dst, (unsigned char *)slot->primaryData,
+				   (int)slot->primaryDataSize);
 	slot->touchedTime = ++_this_->currentTime;
 	return 0;
 }
@@ -374,12 +374,12 @@ static ScePvf_t_s32 cb_read1FromCacheFunc(ScePvf_t_pointer t, ScePvf_t_pointer s
 		return -1;
 	if (!slot)
 		return -1;
-	if (!slot->data1)
+	if (!slot->secondaryData)
 		return -1;
-	if (!slot->bHasData1)
+	if (!slot->hasSecondaryData)
 		return -1;
-	_this_->initRec.memcpyFunc((unsigned char *)dst, (unsigned char *)slot->data1,
-				   (int)slot->data1Size);
+	_this_->initRec.memcpyFunc((unsigned char *)dst, (unsigned char *)slot->secondaryData,
+				   (int)slot->secondaryDataSize);
 	slot->touchedTime = ++_this_->currentTime;
 	return 0;
 }

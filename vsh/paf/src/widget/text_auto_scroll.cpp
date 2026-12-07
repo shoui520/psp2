@@ -456,6 +456,22 @@ static inline __attribute__((always_inline)) bool HasFriend(vector<IDParam> &fri
 	return false;
 }
 
+/* Sony's AddFriend calls the vector's push_back, which SNC inlines here: keep it out of line
+   (0x812612dc CEX, 0x81261e94 TOOL) */
+}
+template<>
+inline __attribute__((noinline)) int vector<IDParam>::push_back(const IDParam &val)
+{
+	int result;
+
+	if (count + 1 <= limit || (result = reserve(limit + 10)) != 0) {
+		PAF_PLACEMENT_NEW_COPY(&ptr[count], IDParam, val);
+		result = ++count;
+	}
+	return result;
+}
+namespace ui {
+
 int32_t TextAutoScroll::AddFriend(const IDParam &id)
 {
 	if (HasFriend(m_friends, id))
@@ -488,20 +504,20 @@ void TextAutoScroll::OnLayoutReady(int32_t type, Handler *self, Event *e, void *
 	self->KillIntervalEvent(TIMER_WAIT_LAYOUT);
 }
 
-void TextAutoScroll::OnFadeTick(Timer *t, AnimListener *listener, void *data1, void *data2,
-				void *data3)
+void TextAutoScroll::OnFadeTick(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+				void *extra_context)
 {
-	TextAutoScroll *scroll = (TextAutoScroll *)data2;
+	TextAutoScroll *scroll = (TextAutoScroll *)user_context;
 
 	scroll->SetAlpha(t->m_mapped_x);
 	if (scroll->IsOnce())
 		scroll->Stop();
 }
 
-void TextAutoScroll::OnScrollTick(Timer *t, AnimListener *listener, void *data1, void *data2,
-				  void *data3)
+void TextAutoScroll::OnScrollTick(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+				  void *extra_context)
 {
-	TextAutoScroll *scroll = (TextAutoScroll *)data2;
+	TextAutoScroll *scroll = (TextAutoScroll *)user_context;
 
 	if (t->m_mapped_x < 1.0f) {
 		scroll->m_text_obj->SetLayoutAttribute(graph::TextLayoutAttribute_VisiblePos,
@@ -512,10 +528,10 @@ void TextAutoScroll::OnScrollTick(Timer *t, AnimListener *listener, void *data1,
 	}
 }
 
-void TextAutoScroll::OnFadeBackTick(Timer *t, AnimListener *listener, void *data1, void *data2,
-				    void *data3)
+void TextAutoScroll::OnFadeBackTick(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+				    void *extra_context)
 {
-	TextAutoScroll *scroll = (TextAutoScroll *)data2;
+	TextAutoScroll *scroll = (TextAutoScroll *)user_context;
 
 	scroll->SetAlpha(t->m_mapped_x);
 	if (scroll->IsRunning())
@@ -523,9 +539,4 @@ void TextAutoScroll::OnFadeBackTick(Timer *t, AnimListener *listener, void *data
 }
 
 }
-
-/* Sony's AddFriend calls the vector's push_back, which SNC inlines here: the copy Sony's build
-   has out of line (0x81261e94 in TOOL) */
-template int vector<IDParam>::push_back(const IDParam &val);
-
 }

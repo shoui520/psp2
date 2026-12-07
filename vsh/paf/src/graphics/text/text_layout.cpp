@@ -46,14 +46,14 @@ namespace graph {
 #define ENLARGED_LINE_PITCH	1.35f
 
 TextLayout::TextLayout(TextGraphics *graphics, thread::RMutex *mutex)
-	: m_placeholder(NULL), m_graphics(graphics), m_caret_index(0), m_selection_index(0),
+	: m_hint_layout(NULL), m_graphics(graphics), m_caret_index(0), m_selection_index(0),
 	  m_selection_len(0), m_bounds(0.0f, 0.0f), m_state(TextLayoutState_None),
 	  m_char_infos(NULL), m_char_info_count(0), m_mutex(mutex)
 {
 }
 
 TextLayout::TextLayout(const TextStyle &style, TextGraphics *graphics, thread::RMutex *mutex)
-	: m_str(style), m_placeholder(NULL), m_graphics(graphics), m_caret_index(0),
+	: m_str(style), m_hint_layout(NULL), m_graphics(graphics), m_caret_index(0),
 	  m_selection_index(0), m_selection_len(0), m_bounds(0.0f, 0.0f),
 	  m_state(TextLayoutState_None), m_char_infos(NULL), m_char_info_count(0), m_mutex(mutex)
 {
@@ -61,7 +61,7 @@ TextLayout::TextLayout(const TextStyle &style, TextGraphics *graphics, thread::R
 
 TextLayout::TextLayout(const AttributedString &str, TextGraphics *graphics,
 		       thread::RMutex *mutex)
-	: m_str(str), m_placeholder(NULL), m_graphics(graphics), m_caret_index(0),
+	: m_str(str), m_hint_layout(NULL), m_graphics(graphics), m_caret_index(0),
 	  m_selection_index(0), m_selection_len(0), m_bounds(0.0f, 0.0f),
 	  m_state(TextLayoutState_None), m_char_infos(NULL), m_char_info_count(0), m_mutex(mutex)
 {
@@ -70,7 +70,7 @@ TextLayout::TextLayout(const AttributedString &str, TextGraphics *graphics,
 TextLayout::~TextLayout()
 {
 	ReleaseLines();
-	delete m_placeholder;
+	delete m_hint_layout;
 	delete m_graphics;
 }
 
@@ -630,23 +630,23 @@ int32_t TextLayout::GetAttributedString(AttributedString &str)
 
 /* the placeholder's color: the string's faded to half (name ours); made in the static
    initializer with the vector's constructor inlined */
-static inline __attribute__((always_inline)) math::v4 PlaceholderColor()
+static inline __attribute__((always_inline)) math::v4 HintTextColor()
 {
 	return math::v4(1.0f, 1.0f, 1.0f, 0.5f);
 }
 
-static const math::v4 s_placeholder_color = PlaceholderColor();
+static const math::v4 s_hint_text_color = HintTextColor();
 
 /* the placeholder made, in the first character's style faded and unmasked */
 #ifdef PAF_BUILD_2014
-inline __attribute__((always_inline)) int32_t TextLayout::CreatePlaceholder()
+inline __attribute__((always_inline)) int32_t TextLayout::CreateHintLayout()
 #else
-int32_t TextLayout::CreatePlaceholder()
+int32_t TextLayout::CreateHintLayout()
 #endif
 {
 	int32_t ret = SCE_PAF_OK;
 
-	if (m_placeholder == NULL) {
+	if (m_hint_layout == NULL) {
 		TextStyle style;
 		math::v4 color;
 
@@ -654,10 +654,10 @@ int32_t TextLayout::CreatePlaceholder()
 		style.GetStyleAttribute(TextStyleAttribute_Color, color);
 		style.SetStyleAttribute(TextStyleAttribute_Color,
 					math::v4(mulPerElem(color.getImpl(),
-							    s_placeholder_color.getImpl())));
+							    s_hint_text_color.getImpl())));
 		style.SetStyleAttribute(TextStyleAttribute_Mask, false);
-		m_placeholder = new AttributedString(style);
-		if (m_placeholder == NULL)
+		m_hint_layout = new AttributedString(style);
+		if (m_hint_layout == NULL)
 			ret = SCE_PAF_ERROR_TEXT_NO_MEMORY;
 	}
 	return ret;
@@ -669,9 +669,9 @@ int32_t TextLayout::SetPlaceholderStyle(const TextStyle &style)
 
 	if (m_mutex != NULL)
 		m_mutex->Lock();
-	ret = CreatePlaceholder();
+	ret = CreateHintLayout();
 	if (ret == SCE_PAF_OK) {
-		ret = m_placeholder->SetStyle(0, 0, style);
+		ret = m_hint_layout->SetStyle(0, 0, style);
 		STRING_CHANGED(ret);
 	}
 	if (m_mutex != NULL)
@@ -684,12 +684,12 @@ int32_t TextLayout::SetPlaceholderString(const wstring &str)
 {
 	int32_t ret = SCE_PAF_OK;
 
-	if (m_placeholder != NULL || str.c_str()[0] != L'\0' || sce_paf_wcscmp(str.c_str(), L"") != 0) {
+	if (m_hint_layout != NULL || str.c_str()[0] != L'\0' || sce_paf_wcscmp(str.c_str(), L"") != 0) {
 		if (m_mutex != NULL)
 			m_mutex->Lock();
-		ret = CreatePlaceholder();
+		ret = CreateHintLayout();
 		if (ret == SCE_PAF_OK) {
-			ret = m_placeholder->SetString(str);
+			ret = m_hint_layout->SetString(str);
 			STRING_CHANGED(ret);
 		}
 		if (m_mutex != NULL)
@@ -700,8 +700,8 @@ int32_t TextLayout::SetPlaceholderString(const wstring &str)
 
 int32_t TextLayout::GetPlaceholderString(wstring &str)
 {
-	if (m_placeholder != NULL)
-		return m_placeholder->GetString(str);
+	if (m_hint_layout != NULL)
+		return m_hint_layout->GetString(str);
 	str = L"";
 	return SCE_PAF_OK;
 }
@@ -1762,12 +1762,12 @@ int32_t TextLayout::Update(FontRasterizer *rasterizer, FontRasterizer *emoji_ras
 
 	AttributedString *str = &m_str;
 
-	if (m_placeholder != NULL) {
+	if (m_hint_layout != NULL) {
 		uint32_t len;
 
 		m_str.GetLength(len);
 		if (len == 0)
-			str = m_placeholder;
+			str = m_hint_layout;
 	}
 	str->GetString(ctx.str);
 
@@ -1999,12 +1999,12 @@ int32_t TextLayout::GetLineInfo(uint32_t line, TextLayoutLineInfo &info)
 				const wchar_t *buf;
 				uint32_t buf_len;
 
-				if (m_placeholder != NULL) {
+				if (m_hint_layout != NULL) {
 					uint32_t len;
 
 					m_str.GetLength(len);
 					if (len == 0)
-						str = m_placeholder;
+						str = m_hint_layout;
 				}
 				str->GetStringBuffer(buf, buf_len);
 				if (IsControlChar(buf[info.index + info.len - 1]))

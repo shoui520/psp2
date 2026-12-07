@@ -433,20 +433,20 @@ public:
 template<class R, class T, class A1, class A2>
 class MemberCall2 {
 public:
-	MemberCall2(T *object, R (T::*method)(A1, A2), A1 arg1, A2 arg2)
-		: m_object(object), m_method(method), m_arg1(arg1), m_arg2(arg2)
+	MemberCall2(T *object, R (T::*method)(A1, A2), A1 first, A2 second)
+		: m_object(object), m_method(method), m_first(first), m_second(second)
 	{
 	}
 
 	R operator()()
 	{
-		return (m_object->*m_method)(m_arg1, m_arg2);
+		return (m_object->*m_method)(m_first, m_second);
 	}
 
 	T *m_object;
 	R (T::*m_method)(A1, A2);
-	A1 m_arg1;
-	A2 m_arg2;
+	A1 m_first;
+	A2 m_second;
 };
 
 template<class Call>

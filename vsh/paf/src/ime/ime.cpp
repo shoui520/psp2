@@ -515,8 +515,8 @@ static int32_t imeVshCheckParam(ImeVshServiceParam *out, const SceImeVshParam *p
 	}
 	out->sdkVersion = sdkVersion;
 
-	for (i = 0; i < sizeof(param->reserved0); i++) {
-		if (*param->reserved0 != 0)
+	for (i = 0; i < sizeof(param->unused_head); i++) {
+		if (*param->unused_head != 0)
 			return SCE_IME_ERROR_INVALID_RESERVED;
 	}
 

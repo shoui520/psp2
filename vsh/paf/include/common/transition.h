@@ -43,7 +43,7 @@ enum Type {
 	Type_SlideFromRight3 = 0x15,
 	Type_3D_SlideFromFront = 0x16,
 	Type_3D_SlideToBack1 = 0x17,
-	Type_18 = 0x18,
+	Type_3D_SlideToBackStep = 0x18,
 	Type_3D_SlideToBack2 = 0x19,
 	Type_Reset = 0xFF
 };

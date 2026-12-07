@@ -251,56 +251,56 @@ void FFT2D(int32_t width, int32_t height, bool inverse, const vector<math::v2> &
 	/* along the rows */
 	for (row = 0; row < w; row++) {
 		math::v2 *x = &out[row * h];
-		float c1 = -1.0f;
-		float c2 = 0.0f;
-		int32_t l2 = 1;
+		float cos_step = -1.0f;
+		float sin_step = 0.0f;
+		int32_t step = 1;
 
 		for (int32_t l = 0; l < log_width; l++) {
-			int32_t l1 = l2;
+			int32_t half_step = step;
 			math::v2 u(1.0f, 0.0f);
 
-			l2 *= 2;
-			for (j = 0; j < l1; j++) {
-				for (i = j; i < w; i += l2) {
-					math::v2 t = ComplexMul(u, x[i + l1]);
+			step *= 2;
+			for (j = 0; j < half_step; j++) {
+				for (i = j; i < w; i += step) {
+					math::v2 t = ComplexMul(u, x[i + half_step]);
 
-					x[i + l1] = x[i] - t;
+					x[i + half_step] = x[i] - t;
 					x[i] = x[i] + t;
 				}
-				u = ComplexMul(math::v2(c1, c2), u);
+				u = ComplexMul(math::v2(cos_step, sin_step), u);
 			}
-			c2 = FastSqrt((1.0f - c1) * 0.5f);
+			sin_step = FastSqrt((1.0f - cos_step) * 0.5f);
 			if (!inverse)
-				c2 = -c2;
-			c1 = FastSqrt((1.0f + c1) * 0.5f);
+				sin_step = -sin_step;
+			cos_step = FastSqrt((1.0f + cos_step) * 0.5f);
 		}
 	}
 
 	/* along the columns */
 	for (col = 0; col < h; col++) {
 		math::v2 *x = &out[col];
-		float c1 = -1.0f;
-		float c2 = 0.0f;
-		int32_t l2 = 1;
+		float cos_step = -1.0f;
+		float sin_step = 0.0f;
+		int32_t step = 1;
 
 		for (int32_t l = 0; l < log_height; l++) {
-			int32_t l1 = l2;
+			int32_t half_step = step;
 			math::v2 u(1.0f, 0.0f);
 
-			l2 *= 2;
-			for (j = 0; j < l1; j++) {
-				for (i = j; i < w; i += l2) {
-					math::v2 t = ComplexMul(u, x[(i + l1) * h]);
+			step *= 2;
+			for (j = 0; j < half_step; j++) {
+				for (i = j; i < w; i += step) {
+					math::v2 t = ComplexMul(u, x[(i + half_step) * h]);
 
-					x[(i + l1) * h] = x[i * h] - t;
+					x[(i + half_step) * h] = x[i * h] - t;
 					x[i * h] = x[i * h] + t;
 				}
-				u = ComplexMul(math::v2(c1, c2), u);
+				u = ComplexMul(math::v2(cos_step, sin_step), u);
 			}
-			c2 = FastSqrt((1.0f - c1) * 0.5f);
+			sin_step = FastSqrt((1.0f - cos_step) * 0.5f);
 			if (!inverse)
-				c2 = -c2;
-			c1 = FastSqrt((1.0f + c1) * 0.5f);
+				sin_step = -sin_step;
+			cos_step = FastSqrt((1.0f + cos_step) * 0.5f);
 		}
 	}
 

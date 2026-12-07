@@ -29,10 +29,10 @@ namespace ui {
 /* the button whose long press holds the text auto scroll now (name ours) */
 static ButtonBase *s_text_auto_scroll_button;
 
-static void OnGlowPulseFinish(Timer *t, AnimListener *listener, void *data1, void *data2,
-			      void *data3);
-static void OnGlowAnimFinish(Timer *t, AnimListener *listener, void *data1, void *data2,
-			     void *data3);
+static void OnGlowPulseFinish(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+			      void *extra_context);
+static void OnGlowAnimFinish(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+			     void *extra_context);
 
 /* the draw object's color animated from src to dst, the finish callback called with data once
    it ends (inlined SetObjAnim with a finish callback; name ours) */
@@ -923,17 +923,17 @@ void ButtonBase::SetGlowObj(int32_t obj)
 }
 
 /* a pulse's end starts it again (names ours) */
-static void OnGlowPulseFinish(Timer *t, AnimListener *listener, void *data1, void *data2,
-				   void *data3)
+static void OnGlowPulseFinish(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+				   void *extra_context)
 {
-	GlowPulse((ButtonBase *)data1, (int32_t)data2);
+	GlowPulse((ButtonBase *)tick_context, (int32_t)user_context);
 }
 
 /* the glow's end starts the stored animation again */
-static void OnGlowAnimFinish(Timer *t, AnimListener *listener, void *data1, void *data2,
-				  void *data3)
+static void OnGlowAnimFinish(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+				  void *extra_context)
 {
-	ButtonBase *button = (ButtonBase *)data2;
+	ButtonBase *button = (ButtonBase *)user_context;
 
 	if (button->m_glow_anim != 0)
 		button->SetGlowAnim(button->m_glow_anim, false);

@@ -160,7 +160,7 @@ public:
 	void Update();
 
 	FFTWaveSurface m_surface;
-	uint8_t reserved4[0x438];
+	uint8_t pad_after_surface[0x438];
 	/* the frame of the last update */
 	int32_t m_frame;
 	uint32_t m_reserved_word;
@@ -169,14 +169,14 @@ public:
 	float m_period;
 	uint8_t reserved[9];
 	bool m_paused;
-	uint8_t reserved2[10];
+	uint8_t pad_after_paused[10];
 	/* the parameters' keys, moved on by the frame time */
 	ParamSetKeysManager m_param_keys;
 	/* the panels' bubble light, packed as the lighting programs take it, set every frame
 	   (names ours) */
 	math::matrix m_point_light_pack1;
 	math::matrix m_point_light_pack2;
-	uint8_t reserved3[0x30c];
+	uint8_t pad_after_lights[0x30c];
 	/* how fast the time goes, times the frame time */
 	float m_speed;
 };
@@ -185,8 +185,8 @@ public:
    whose third switches it (names ours) */
 class CustomRendererOption {
 public:
-	virtual void reserved0();
-	virtual void reserved1();
+	virtual void UnusedSlotA();
+	virtual void UnusedSlotB();
 	virtual void SetEnabled(bool enabled);
 };
 
@@ -210,7 +210,7 @@ public:
 	virtual void Load(const string &dir, int32_t size, const string &dir2, int32_t size2);
 	/* the frame's time on (ScePafGraphics_9409C495) */
 	virtual void Update(float frame_time);
-	virtual void reserved5();
+	virtual void UnusedSlotE();
 	virtual CustomRendererOption *GetOption();
 	/* the trail's switch (name ours) */
 	virtual CustomRendererOption *GetTrailOption();
@@ -221,17 +221,17 @@ public:
 	/* the waves' values (WaveRenderer::m_wave_x, m_wave_y), 0 without waves */
 	float m_wave_x;
 	float m_wave_y;
-	uint8_t reserved2[4];
+	uint8_t pad_after_wave[4];
 	/* the presets, moved to "iboot" or "default" by ScePafGraphics_9569E74C, and the trail's */
 	ParamSetKeysManager m_manager;
-	uint8_t reserved3[0x173c - 0x68 - sizeof(ParamSetKeysManager)];
+	uint8_t pad_after_manager[0x173c - 0x68 - sizeof(ParamSetKeysManager)];
 	/* drawn by the scene while GetOption's switch is on, the trail's while the trail is on */
 	DrawLayer *m_rs_custom;
-	uint8_t reserved4[0x177c - 0x1740];
+	uint8_t pad_after_rs_custom[0x177c - 0x1740];
 	ParamSetKeysManager m_trail_manager;
-	uint8_t reserved6[0x2800 - 0x177c - sizeof(ParamSetKeysManager)];
+	uint8_t pad_after_trail_manager[0x2800 - 0x177c - sizeof(ParamSetKeysManager)];
 	CustomTrailPoints m_trail;
-	uint8_t reserved7[0x2c18 - 0x2814];
+	uint8_t pad_after_trail[0x2c18 - 0x2814];
 	/* set by the renderer when it moved the trail itself this frame, cleared before the
 	   moves are run */
 	bool m_trail_moved;
@@ -323,40 +323,40 @@ public:
 template<class T, class A1>
 class DrawLayerMemberCall1 : public DrawLayerCall {
 public:
-	DrawLayerMemberCall1(void (T::*func)(const A1 &), T *object, const A1 &arg1)
-		: m_func(func), m_object(object), m_arg1(arg1)
+	DrawLayerMemberCall1(void (T::*func)(const A1 &), T *object, const A1 &first)
+		: m_func(func), m_object(object), m_first(first)
 	{
 	}
 
 	virtual void Exec()
 	{
-		(m_object->*m_func)(m_arg1);
+		(m_object->*m_func)(m_first);
 	}
 
 	void (T::*m_func)(const A1 &);
 	T *m_object;
-	A1 m_arg1;
+	A1 m_first;
 };
 
 /* the same, with two arguments (names ours) */
 template<class T, class A1, class A2>
 class DrawLayerMemberCall2 : public DrawLayerCall {
 public:
-	DrawLayerMemberCall2(void (T::*func)(const A1 &, const A2 &), T *object, const A1 &arg1,
-			     const A2 &arg2)
-		: m_func(func), m_object(object), m_arg1(arg1), m_arg2(arg2)
+	DrawLayerMemberCall2(void (T::*func)(const A1 &, const A2 &), T *object, const A1 &first,
+			     const A2 &second)
+		: m_func(func), m_object(object), m_first(first), m_second(second)
 	{
 	}
 
 	virtual void Exec()
 	{
-		(m_object->*m_func)(m_arg1, m_arg2);
+		(m_object->*m_func)(m_first, m_second);
 	}
 
 	void (T::*m_func)(const A1 &, const A2 &);
 	T *m_object;
-	A1 m_arg1;
-	A2 m_arg2;
+	A1 m_first;
+	A2 m_second;
 };
 
 /* the same, with three arguments (names ours) */
@@ -364,21 +364,21 @@ template<class T, class A1, class A2, class A3>
 class DrawLayerMemberCall3 : public DrawLayerCall {
 public:
 	DrawLayerMemberCall3(void (T::*func)(const A1 &, const A2 &, const A3 &), T *object,
-			     const A1 &arg1, const A2 &arg2, const A3 &arg3)
-		: m_func(func), m_object(object), m_arg1(arg1), m_arg2(arg2), m_arg3(arg3)
+			     const A1 &first, const A2 &second, const A3 &third)
+		: m_func(func), m_object(object), m_first(first), m_second(second), m_third(third)
 	{
 	}
 
 	virtual void Exec()
 	{
-		(m_object->*m_func)(m_arg1, m_arg2, m_arg3);
+		(m_object->*m_func)(m_first, m_second, m_third);
 	}
 
 	void (T::*m_func)(const A1 &, const A2 &, const A3 &);
 	T *m_object;
-	A1 m_arg1;
-	A2 m_arg2;
-	A3 m_arg3;
+	A1 m_first;
+	A2 m_second;
+	A3 m_third;
 };
 
 /* the draws of a frame: each is built in the layer's buffer and sorted by its key (names ours) */
@@ -503,7 +503,7 @@ public:
 
 	template<class T, class A1>
 	void Push(uint32_t kind, uint32_t word, void (T::*func)(const A1 &), T *const &object,
-		  const A1 &arg1)
+		  const A1 &first)
 	{
 		if (m_state != 1 && m_state != 0)
 			return;
@@ -511,7 +511,7 @@ public:
 			common_internal::on_error();
 
 		DrawLayerMemberCall1<T, A1> *call =
-			new (&m_buffer[m_used]) DrawLayerMemberCall1<T, A1>(func, object, arg1);
+			new (&m_buffer[m_used]) DrawLayerMemberCall1<T, A1>(func, object, first);
 
 		call->m_queued = true;
 		m_entries.push_back(Entry(kind, word, call));
@@ -520,7 +520,7 @@ public:
 
 	template<class T, class A1, class A2>
 	void Push(uint32_t kind, uint32_t word, void (T::*func)(const A1 &, const A2 &),
-		  T *const &object, const A1 &arg1, const A2 &arg2)
+		  T *const &object, const A1 &first, const A2 &second)
 	{
 		if (m_state != 1 && m_state != 0)
 			return;
@@ -528,7 +528,7 @@ public:
 			common_internal::on_error();
 
 		DrawLayerMemberCall2<T, A1, A2> *call = new (&m_buffer[m_used])
-			DrawLayerMemberCall2<T, A1, A2>(func, object, arg1, arg2);
+			DrawLayerMemberCall2<T, A1, A2>(func, object, first, second);
 
 		call->m_queued = true;
 		m_entries.push_back(Entry(kind, word, call));
@@ -537,7 +537,7 @@ public:
 
 	template<class T, class A1, class A2, class A3>
 	void Push(uint32_t kind, uint32_t word, void (T::*func)(const A1 &, const A2 &, const A3 &),
-		  T *const &object, const A1 &arg1, const A2 &arg2, const A3 &arg3)
+		  T *const &object, const A1 &first, const A2 &second, const A3 &third)
 	{
 		if (m_state != 1 && m_state != 0)
 			return;
@@ -545,7 +545,7 @@ public:
 			common_internal::on_error();
 
 		DrawLayerMemberCall3<T, A1, A2, A3> *call = new (&m_buffer[m_used])
-			DrawLayerMemberCall3<T, A1, A2, A3>(func, object, arg1, arg2, arg3);
+			DrawLayerMemberCall3<T, A1, A2, A3>(func, object, first, second, third);
 
 		call->m_queued = true;
 		m_entries.push_back(Entry(kind, word, call));
@@ -764,7 +764,7 @@ public:
 	bool m_reserved_flag;
 	DepthOfField m_depth_of_field;
 	/* the flag ScePafGraphics_505CD74E sets; nothing in libpaf reads it */
-	bool m_flag_505CD74E;
+	bool m_extra_effect_flag;
 	DrawLayer *m_rs_world_grid;
 	DrawLayer *m_rs_dummy_background;
 	DrawLayer *m_rs_capture_reflections;

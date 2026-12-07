@@ -19,11 +19,11 @@ class Layouter;
 class Animator;
 
 /* a layout handler */
-typedef int32_t (*LayoutCB)(Layouter *layouter, Widget *widget, void *data1, void *data2,
-			    void *data3);
+typedef int32_t (*LayoutCB)(Layouter *layouter, Widget *widget, void *tick_context, void *user_context,
+			    void *extra_context);
 /* an animator's handler */
-typedef int32_t (*AnimatorCB)(Animator *animator, Widget *widget, void *data1, void *data2,
-			      void *data3);
+typedef int32_t (*AnimatorCB)(Animator *animator, Widget *widget, void *tick_context, void *user_context,
+			      void *extra_context);
 
 class Layouter {
 public:

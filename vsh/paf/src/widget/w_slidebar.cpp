@@ -257,7 +257,7 @@ void SlideBar::CreateBar()
 	vector<DrawObjEntry>::iterator it = FindDrawObj(OBJ_BASE);
 	DrawObjAttr attr(OBJ_BAR);
 
-	attr.m_flag1 = false;
+	attr.m_sync_size = false;
 	/* over the base */
 	if (it == m_drawobjs.end())
 		InsertDrawObj(m_drawobjs.begin(), DrawObjEntry(ptr, attr), false);
@@ -1309,7 +1309,7 @@ void SlideBarSlider::UpdateSize()
 	math::v3 size = m_plane->m_size;
 
 	for (vector<DrawObjEntry>::iterator it = m_drawobjs.begin(); it != m_drawobjs.end(); ++it) {
-		if (it->m_attr.m_id != 0 && it->m_attr.m_flag1)
+		if (it->m_attr.m_id != 0 && it->m_attr.m_sync_size)
 			it->m_obj->SetSize(size);
 	}
 }

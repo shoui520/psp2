@@ -191,12 +191,14 @@ public:
 	void swap(_Myt &other)
 	{
 		_Ty *old_ptr = ptr;
+
+		ptr = other.ptr;
+		other.ptr = old_ptr;
+
 		int old_count = count;
 
 		count = other.count;
-		ptr = other.ptr;
 		other.count = old_count;
-		other.ptr = old_ptr;
 
 		int old_limit = limit;
 
@@ -397,7 +399,9 @@ template<class _Ty, class _Ax>
 void
 vector<_Ty, _Ax>::resize(size_type size, _Ty val)
 {
-	if (size < count) {
+	size_type first = count;
+
+	if (first > size) {
 		int newlimit = limit;
 
 		while (size < count) {
@@ -413,8 +417,6 @@ vector<_Ty, _Ax>::resize(size_type size, _Ty val)
 
 		while (newlimit < size)
 			newlimit += 10;
-		size_type first = count;
-
 		if (limit != newlimit) {
 			bool reserved = reserve(newlimit);
 
@@ -574,13 +576,15 @@ template<class _Ty, class _Ax>
 inline int
 vector<_Ty, _Ax>::push_back(const _Ty &val)
 {
-	int result;
+	bool grown = true;
 
-	if (count + 1 <= limit || (result = reserve(limit + 10)) != 0) {
+	if (count + 1 > limit)
+		grown = reserve(limit + 10);
+	if (grown) {
 		PAF_PLACEMENT_NEW_COPY(&ptr[count], _Ty, val);
-		result = ++count;
+		return ++count;
 	}
-	return result;
+	return 0;
 }
 
 }

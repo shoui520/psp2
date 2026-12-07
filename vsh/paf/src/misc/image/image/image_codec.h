@@ -103,7 +103,7 @@ class BmpCodec : public ImageCodec {
 public:
 	/* Decodes the line at rect from buf, size bytes read from ctx. */
 	typedef bool (*LineFunc)(uint8_t *dst, const ImageRect *rect, BmpContext *ctx, void *buf,
-				 size_t size, int32_t arg0, int32_t arg1, const BmpMasks *masks);
+				 size_t size, int32_t line_opt_a, int32_t line_opt_b, const BmpMasks *masks);
 
 	BmpCodec();
 

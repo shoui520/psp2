@@ -90,7 +90,7 @@ TimerListener *TimerQueue::GetBack()
 	return NULL;
 }
 
-float TimerQueue::DoTick(void *data1, void *data2)
+float TimerQueue::DoTick(void *tick_context, void *user_context)
 {
 	TimerListener *t = GetFront();
 
@@ -102,7 +102,7 @@ float TimerQueue::DoTick(void *data1, void *data2)
 		if (t == NULL)
 			return 0.0f;
 	}
-	return t->DoTick(data1, data2);
+	return t->DoTick(tick_context, user_context);
 }
 
 bool TimerQueue::IsFinished()

@@ -506,17 +506,17 @@ void PanelRenderer::DrawPanel(const int32_t &kind, const PanelParam &param, cons
 		DrawMesh(m_meshes.m_face, gl);
 		return;
 	}
-	if (!param.m_flag0 && !param.m_flag1) {
+	if (!param.m_hide_side_tops && !param.m_hide_cap_tops) {
 		DrawMesh(m_meshes.m_borders[0], gl);
 		DrawMesh(m_meshes.m_borders[1], gl);
 		DrawMesh(m_meshes.m_borders[2], gl);
 		DrawMesh(m_meshes.m_borders[3], gl);
 	}
-	if (!param.m_flag1) {
+	if (!param.m_hide_cap_tops) {
 		DrawMesh(m_meshes.m_tops[0], gl);
 		DrawMesh(m_meshes.m_tops[2], gl);
 	}
-	if (!param.m_flag0) {
+	if (!param.m_hide_side_tops) {
 		DrawMesh(m_meshes.m_tops[1], gl);
 		DrawMesh(m_meshes.m_tops[3], gl);
 	}

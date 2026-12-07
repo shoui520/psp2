@@ -17,11 +17,11 @@ class TimerListenerList {
 public:
 	class ListenerParam {
 	public:
-		ListenerParam(TimerListener *listener, bool interval, void *data1, void *data2);
+		ListenerParam(TimerListener *listener, bool interval, void *tick_context, void *user_context);
 
 		TimerListener *m_listener;
-		void *m_data1;
-		void *m_data2;
+		void *m_tick_context;
+		void *m_user_context;
 		bool m_interval : 1;
 	};
 

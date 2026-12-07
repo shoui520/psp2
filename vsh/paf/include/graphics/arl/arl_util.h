@@ -24,8 +24,8 @@ inline void ReportError(const string &where, const string &what)
 /* how a file is loaded: both set by every caller, neither read */
 class LoadOption {
 public:
-	bool m_reserved0;
-	bool m_reserved1;
+	bool m_opt_a;
+	bool m_opt_b;
 };
 
 /* Sony's build calls both loaders rather than inlining them. */
@@ -56,7 +56,7 @@ inline __attribute__((noinline)) bool loadFromDisk(vector<uint8_t> &buffer, cons
 }
 
 inline __attribute__((noinline)) bool load(vector<uint8_t> &buffer, const string &filename,
-					    bool reserved0, bool reserved1)
+					    bool opt_a, bool opt_b)
 {
 	if (filename == "") {
 		ReportError("load", "filename string is the empty string");
@@ -65,8 +65,8 @@ inline __attribute__((noinline)) bool load(vector<uint8_t> &buffer, const string
 
 	LoadOption option;
 
-	option.m_reserved0 = reserved0;
-	option.m_reserved1 = reserved1;
+	option.m_opt_a = opt_a;
+	option.m_opt_b = opt_b;
 	if (loadFromDisk(buffer, filename, option))
 		return true;
 	return false;

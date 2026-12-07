@@ -193,7 +193,7 @@ public:
 	{
 	}
 
-	virtual void OnTick(void *data1, void *data2);
+	virtual void OnTick(void *tick_context, void *user_context);
 
 	virtual float *GetTargetF()
 	{

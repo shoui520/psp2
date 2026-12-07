@@ -86,11 +86,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -172,11 +172,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -465,11 +465,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -627,11 +627,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -747,11 +747,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -899,11 +899,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -1053,11 +1053,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -1171,11 +1171,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -1333,11 +1333,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -1461,11 +1461,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -1621,11 +1621,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -1787,11 +1787,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -1905,11 +1905,11 @@ public:
 	{
 	}
 
-	virtual void SetReserved1(const math::v4 &value)
+	virtual void SetExtraParamA(const math::v4 &value)
 	{
 	}
 
-	virtual void SetReserved2(const math::v4 &value)
+	virtual void SetExtraParamB(const math::v4 &value)
 	{
 	}
 
@@ -3332,7 +3332,7 @@ public:
 	common::SharedPtr<WaveRenderer> m_wave_renderer;
 	/* set by the constructor, released by the destructor and read nowhere: what it holds is
 	   not known (names ours) */
-	common::SharedPtr<uint8_t> m_unread_ptr2;
+	common::SharedPtr<uint8_t> m_extra_ptr;
 	intrusive_ptr<Surface> m_unread_surface;
 	/* the layers the draws are queued in (Sony's names, the layers') */
 	DrawLayer *m_rs_solid_3x3_panel;
@@ -3346,8 +3346,8 @@ template<>
 inline __attribute__((noinline)) void
 DrawLayer::Push(uint32_t kind, uint32_t word,
 		void (PanelRenderer::*func)(const int32_t &, const PanelParam &, const bool &),
-		PanelRenderer *const &object, const int32_t &arg1, const PanelParam &arg2,
-		const bool &arg3)
+		PanelRenderer *const &object, const int32_t &first, const PanelParam &second,
+		const bool &third)
 {
 	if (m_state != 1 && m_state != 0)
 		return;
@@ -3357,7 +3357,7 @@ DrawLayer::Push(uint32_t kind, uint32_t word,
 
 	DrawLayerMemberCall3<PanelRenderer, int32_t, PanelParam, bool> *call =
 		new (&m_buffer[m_used]) DrawLayerMemberCall3<PanelRenderer, int32_t, PanelParam, bool>(
-			func, object, arg1, arg2, arg3);
+			func, object, first, second, third);
 
 	call->m_queued = true;
 	m_entries.push_back(Entry(kind, word, call));

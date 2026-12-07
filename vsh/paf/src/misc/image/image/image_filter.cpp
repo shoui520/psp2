@@ -191,26 +191,26 @@ bool filter::Blend(ImageBuffer *dst, const ImageBuffer *src1, const ImageBuffer 
 	}
 
 	uint8_t *d = (uint8_t *)dst->buff;
-	const uint8_t *s1 = (const uint8_t *)src1->buff;
-	const uint8_t *s2 = (const uint8_t *)src2->buff;
+	const uint8_t *src_row_a = (const uint8_t *)src1->buff;
+	const uint8_t *src_row_b = (const uint8_t *)src2->buff;
 
 	for (int y = 0; y < extent.h; y++) {
 		uint8_t *dp = d;
-		const uint8_t *p1 = s1;
-		const uint8_t *p2 = s2;
+		const uint8_t *px_a = src_row_a;
+		const uint8_t *px_b = src_row_b;
 
 		for (int x = 0; x < extent.w; x++) {
-			dp[0] = Clamp(p1[0] + (int)((float)(p2[0] - p1[0]) * rate));
-			dp[1] = Clamp(p1[1] + (int)((float)(p2[1] - p1[1]) * rate));
-			dp[2] = Clamp(p1[2] + (int)((float)(p2[2] - p1[2]) * rate));
-			dp[3] = Clamp(p1[3] + (int)((float)(p2[3] - p1[3]) * rate));
-			p1 += 4;
+			dp[0] = Clamp(px_a[0] + (int)((float)(px_b[0] - px_a[0]) * rate));
+			dp[1] = Clamp(px_a[1] + (int)((float)(px_b[1] - px_a[1]) * rate));
+			dp[2] = Clamp(px_a[2] + (int)((float)(px_b[2] - px_a[2]) * rate));
+			dp[3] = Clamp(px_a[3] + (int)((float)(px_b[3] - px_a[3]) * rate));
+			px_a += 4;
 			dp += 4;
-			p2 += 4;
+			px_b += 4;
 		}
-		s2 += src_pitch;
+		src_row_b += src_pitch;
 		d += dst_pitch;
-		s1 += src_pitch;
+		src_row_a += src_pitch;
 	}
 	return true;
 }
@@ -362,7 +362,7 @@ static bool DecompressDxt(uint32_t *dst, const uint8_t *blocks, int dst_pitch, i
 		for (int bx = 0; bx < blocks_w; bx++) {
 			uint32_t rgba[16];
 
-			squish::Decompress((squish::u8 *)rgba, block, flags);
+			squish::Decompress((unsigned char *)rgba, block, flags);
 			if (by >= full_h || bx >= full_w) {
 				uint32_t *row = d;
 				const uint32_t *p = rgba;
@@ -476,7 +476,7 @@ static bool CompressDxt1(ImageBuffer *dst, const ImageBuffer *src, const ImageBu
 			default:
 				return false;
 			}
-			squish::CompressMasked((const squish::u8 *)rgba, 0xFFFF, block, flags);
+			squish::CompressMasked((const unsigned char *)rgba, 0xFFFF, block, flags);
 			block += 8;
 			p += block_step;
 		}
@@ -572,7 +572,7 @@ static inline bool CompressDxtAlpha(ImageBuffer *dst, const ImageBuffer *src,
 			default:
 				return false;
 			}
-			squish::CompressMasked((const squish::u8 *)rgba, mask, block, flags);
+			squish::CompressMasked((const unsigned char *)rgba, mask, block, flags);
 			block += 16;
 			p += block_step;
 		}
@@ -946,17 +946,17 @@ void filter::ResizeHalf(void *dst, const void *src, int dst_pitch, int src_pitch
 		const uint8_t *s = (const uint8_t *)src;
 
 		for (int y = 0; y < h / 2; y++) {
-			const uint8_t *s0 = s;
-			const uint8_t *s1 = s + src_pitch;
+			const uint8_t *row_a = s;
+			const uint8_t *row_b = s + src_pitch;
 			uint8_t *q = d;
 
 			for (int x = 0; x < w / 4; x++) {
-				uint8x8_t a = vrhadd_u8(vld1_u8(s0), vld1_u8(s1));
-				uint8x8_t b = vrhadd_u8(vld1_u8(s0 + 8), vld1_u8(s1 + 8));
+				uint8x8_t a = vrhadd_u8(vld1_u8(row_a), vld1_u8(row_b));
+				uint8x8_t b = vrhadd_u8(vld1_u8(row_a + 8), vld1_u8(row_b + 8));
 				int32x2x2_t t = vtrn_s32(vreinterpret_s32_u8(a), vreinterpret_s32_u8(b));
 
-				s0 += 16;
-				s1 += 16;
+				row_a += 16;
+				row_b += 16;
 				vst1_u8(q, vrhadd_u8(vreinterpret_u8_s32(t.val[0]),
 						     vreinterpret_u8_s32(t.val[1])));
 				q += 8;
@@ -970,17 +970,17 @@ void filter::ResizeHalf(void *dst, const void *src, int dst_pitch, int src_pitch
 
 		for (int y = 0; y < h / 2; y++) {
 			uint8_t *q = d;
-			const uint8_t *s0 = s;
-			const uint8_t *s1 = s + src_pitch;
+			const uint8_t *row_a = s;
+			const uint8_t *row_b = s + src_pitch;
 
 			for (int x = 0; x < w / 2; x++) {
-				q[0] = (s0[0] + s0[4] + s1[0] + s1[4]) / 4;
-				q[1] = (s0[1] + s0[5] + s1[1] + s1[5]) / 4;
-				q[2] = (s0[2] + s0[6] + s1[2] + s1[6]) / 4;
-				q[3] = (s0[3] + s0[7] + s1[3] + s1[7]) / 4;
+				q[0] = (row_a[0] + row_a[4] + row_b[0] + row_b[4]) / 4;
+				q[1] = (row_a[1] + row_a[5] + row_b[1] + row_b[5]) / 4;
+				q[2] = (row_a[2] + row_a[6] + row_b[2] + row_b[6]) / 4;
+				q[3] = (row_a[3] + row_a[7] + row_b[3] + row_b[7]) / 4;
 				q += 4;
-				s0 += 8;
-				s1 += 8;
+				row_a += 8;
+				row_b += 8;
 			}
 			d += dst_pitch;
 			s += 2 * src_pitch;
@@ -1007,26 +1007,26 @@ static __attribute__((noinline)) void ResizeQuarterScalar(void *dst, const void 
 	const uint8_t *s = (const uint8_t *)src;
 
 	for (int y = 0; y < h / 4; y++) {
-		const uint8_t *s0 = s;
+		const uint8_t *row_a = s;
 		uint8_t *q = d;
-		const uint8_t *s1 = s + src_pitch;
-		const uint8_t *s2 = s + 2 * src_pitch;
-		const uint8_t *s3 = s + 3 * src_pitch;
+		const uint8_t *row_b = s + src_pitch;
+		const uint8_t *row_c = s + 2 * src_pitch;
+		const uint8_t *row_d = s + 3 * src_pitch;
 
 		for (int x = 0; x < w / 4; x++) {
-			q[0] = (s0[0] + s0[4] + s0[8] + s0[12] + s1[0] + s1[4] + s1[8] + s1[12] +
-				s2[0] + s2[4] + s2[8] + s2[12] + s3[0] + s3[4] + s3[8] + s3[12]) / 16;
-			q[1] = (s0[1] + s0[5] + s0[9] + s0[13] + s1[1] + s1[5] + s1[9] + s1[13] +
-				s2[1] + s2[5] + s2[9] + s2[13] + s3[1] + s3[5] + s3[9] + s3[13]) / 16;
-			q[2] = (s0[2] + s0[6] + s0[10] + s0[14] + s1[2] + s1[6] + s1[10] + s1[14] +
-				s2[2] + s2[6] + s2[10] + s2[14] + s3[2] + s3[6] + s3[10] + s3[14]) / 16;
-			q[3] = (s0[3] + s0[7] + s0[11] + s0[15] + s1[3] + s1[7] + s1[11] + s1[15] +
-				s2[3] + s2[7] + s2[11] + s2[15] + s3[3] + s3[7] + s3[11] + s3[15]) / 16;
+			q[0] = (row_a[0] + row_a[4] + row_a[8] + row_a[12] + row_b[0] + row_b[4] + row_b[8] + row_b[12] +
+				row_c[0] + row_c[4] + row_c[8] + row_c[12] + row_d[0] + row_d[4] + row_d[8] + row_d[12]) / 16;
+			q[1] = (row_a[1] + row_a[5] + row_a[9] + row_a[13] + row_b[1] + row_b[5] + row_b[9] + row_b[13] +
+				row_c[1] + row_c[5] + row_c[9] + row_c[13] + row_d[1] + row_d[5] + row_d[9] + row_d[13]) / 16;
+			q[2] = (row_a[2] + row_a[6] + row_a[10] + row_a[14] + row_b[2] + row_b[6] + row_b[10] + row_b[14] +
+				row_c[2] + row_c[6] + row_c[10] + row_c[14] + row_d[2] + row_d[6] + row_d[10] + row_d[14]) / 16;
+			q[3] = (row_a[3] + row_a[7] + row_a[11] + row_a[15] + row_b[3] + row_b[7] + row_b[11] + row_b[15] +
+				row_c[3] + row_c[7] + row_c[11] + row_c[15] + row_d[3] + row_d[7] + row_d[11] + row_d[15]) / 16;
 			q += 4;
-			s0 += 16;
-			s1 += 16;
-			s2 += 16;
-			s3 += 16;
+			row_a += 16;
+			row_b += 16;
+			row_c += 16;
+			row_d += 16;
 		}
 		s += 4 * src_pitch;
 		d += dst_pitch;
@@ -1045,31 +1045,31 @@ void filter::ResizeQuarter(void *dst, const void *src, int dst_pitch, int src_pi
 	const uint8_t *s = (const uint8_t *)src;
 
 	for (int y = 0; y < h / 4; y++) {
-		const uint8_t *s0 = s;
-		const uint8_t *s1 = s + src_pitch;
+		const uint8_t *row_a = s;
+		const uint8_t *row_b = s + src_pitch;
 		uint8_t *q = d;
-		const uint8_t *s2 = s + 2 * src_pitch;
-		const uint8_t *s3 = s + 3 * src_pitch;
+		const uint8_t *row_c = s + 2 * src_pitch;
+		const uint8_t *row_d = s + 3 * src_pitch;
 
 		for (int x = 0; x < w / 8; x++) {
-			uint8x8_t p0 = vrhadd_u8(vrhadd_u8(vrhadd_u8(vld1_u8(s0), vld1_u8(s1)),
-							   vld1_u8(s2)), vld1_u8(s3));
-			uint8x8_t p1 = vrhadd_u8(vrhadd_u8(vrhadd_u8(vld1_u8(s0 + 8), vld1_u8(s1 + 8)),
-							   vld1_u8(s2 + 8)), vld1_u8(s3 + 8));
-			uint8x8_t p2 = vrhadd_u8(vrhadd_u8(vrhadd_u8(vld1_u8(s0 + 16),
-								     vld1_u8(s1 + 16)),
-							   vld1_u8(s2 + 16)), vld1_u8(s3 + 16));
-			uint8x8_t p3 = vrhadd_u8(vrhadd_u8(vrhadd_u8(vld1_u8(s0 + 24),
-								     vld1_u8(s1 + 24)),
-							   vld1_u8(s2 + 24)), vld1_u8(s3 + 24));
-			uint8x8_t a = vrhadd_u8(p0, p1);
-			uint8x8_t b = vrhadd_u8(p2, p3);
+			uint8x8_t avg_a = vrhadd_u8(vrhadd_u8(vrhadd_u8(vld1_u8(row_a), vld1_u8(row_b)),
+							      vld1_u8(row_c)), vld1_u8(row_d));
+			uint8x8_t avg_b = vrhadd_u8(vrhadd_u8(vrhadd_u8(vld1_u8(row_a + 8), vld1_u8(row_b + 8)),
+							      vld1_u8(row_c + 8)), vld1_u8(row_d + 8));
+			uint8x8_t avg_c = vrhadd_u8(vrhadd_u8(vrhadd_u8(vld1_u8(row_a + 16),
+									vld1_u8(row_b + 16)),
+							      vld1_u8(row_c + 16)), vld1_u8(row_d + 16));
+			uint8x8_t avg_d = vrhadd_u8(vrhadd_u8(vrhadd_u8(vld1_u8(row_a + 24),
+									vld1_u8(row_b + 24)),
+							      vld1_u8(row_c + 24)), vld1_u8(row_d + 24));
+			uint8x8_t a = vrhadd_u8(avg_a, avg_b);
+			uint8x8_t b = vrhadd_u8(avg_c, avg_d);
 			int32x2x2_t t = vtrn_s32(vreinterpret_s32_u8(a), vreinterpret_s32_u8(b));
 
-			s0 += 32;
-			s1 += 32;
-			s2 += 32;
-			s3 += 32;
+			row_a += 32;
+			row_b += 32;
+			row_c += 32;
+			row_d += 32;
 			vst1_u8(q, vrhadd_u8(vreinterpret_u8_s32(t.val[0]),
 					     vreinterpret_u8_s32(t.val[1])));
 			q += 8;
@@ -1902,19 +1902,19 @@ bool filter::Sharpen(ImageBuffer *dst, const ImageBuffer *src, int dst_pitch, in
 	uint8_t *t = tmp;
 	const uint8_t *s = (const uint8_t *)src->buff;
 	for (int y = 0; y < h; y++) {
-		int y0 = Mirror(y - 1, h) * src_pitch;
-		int y1 = Mirror(y, h) * src_pitch;
-		int y2 = Mirror(y + 1, h) * src_pitch;
+		int row_prev = Mirror(y - 1, h) * src_pitch;
+		int row_curr = Mirror(y, h) * src_pitch;
+		int row_next = Mirror(y + 1, h) * src_pitch;
 
 		for (int x = 0; x < w; x++) {
-			int x0 = 4 * Mirror(x - 1, w);
-			int x1 = 4 * Mirror(x, w);
-			int x2 = 4 * Mirror(x + 1, w);
+			int col_prev = 4 * Mirror(x - 1, w);
+			int col_curr = 4 * Mirror(x, w);
+			int col_next = 4 * Mirror(x + 1, w);
 
 			for (int c = 0; c < 3; c++)
-				t[c] = (s[y0 + x0 + c] + s[y0 + x1 + c] + s[y0 + x2 + c] +
-					s[y1 + x0 + c] + 4 * s[y1 + x1 + c] + s[y1 + x2 + c] +
-					s[y2 + x0 + c] + s[y2 + x1 + c] + s[y2 + x2 + c]) / 12;
+				t[c] = (s[row_prev + col_prev + c] + s[row_prev + col_curr + c] + s[row_prev + col_next + c] +
+					s[row_curr + col_prev + c] + 4 * s[row_curr + col_curr + c] + s[row_curr + col_next + c] +
+					s[row_next + col_prev + c] + s[row_next + col_curr + c] + s[row_next + col_next + c]) / 12;
 			t += 4;
 			s = (const uint8_t *)src->buff;
 		}
@@ -2218,7 +2218,8 @@ static __attribute__((noinline)) void ConvertRGB565WithEdge(void *dst, const uin
 							    int h, const PixelConvert &op,
 							    uint32_t edge)
 {
-	uint8_t *d = (uint8_t *)dst + 4 * edge + dst_pitch * edge;
+	uint8_t *d = static_cast<uint8_t *>(dst);
+	d += edge * 4 + dst_pitch * edge;
 	uint8_t *end = d + 4 * w;
 
 	for (int y = 0; y < h; y++) {
@@ -2235,7 +2236,8 @@ static __attribute__((noinline)) void ConvertRGBA5551WithEdge(void *dst, const u
 							      int h, const PixelConvert &op,
 							      uint32_t edge)
 {
-	uint8_t *d = (uint8_t *)dst + 4 * edge + dst_pitch * edge;
+	uint8_t *d = static_cast<uint8_t *>(dst);
+	d += edge * 4 + dst_pitch * edge;
 	uint8_t *end = d + 4 * w;
 
 	for (int y = 0; y < h; y++) {
@@ -2254,7 +2256,8 @@ static __attribute__((noinline)) void ConvertRGBA4444WithEdge(void *dst, const u
 							      int h, const PixelConvert &op,
 							      uint32_t edge)
 {
-	uint8_t *d = (uint8_t *)dst + 4 * edge + dst_pitch * edge;
+	uint8_t *d = static_cast<uint8_t *>(dst);
+	d += edge * 4 + dst_pitch * edge;
 	uint8_t *end = d + 4 * w;
 
 	for (int y = 0; y < h; y++) {

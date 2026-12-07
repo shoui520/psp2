@@ -42,7 +42,7 @@ void TimerListenerList::Update()
 
 	m_iterator = it;
 	while (it != m_list.end()) {
-		it->m_listener->DoTick(it->m_data1, it->m_data2);
+		it->m_listener->DoTick(it->m_tick_context, it->m_user_context);
 		if (m_iterator_updated) {
 			/* the listener unregistered itself: m_iterator is already the next one */
 			m_iterator_updated = false;
@@ -71,11 +71,11 @@ void TimerListenerList::Exit()
 }
 
 TimerListenerList::ListenerParam::ListenerParam(TimerListener *listener, bool interval,
-						void *data1, void *data2)
+						void *tick_context, void *user_context)
 {
 	m_listener = listener;
-	m_data1 = data1;
-	m_data2 = data2;
+	m_tick_context = tick_context;
+	m_user_context = user_context;
 	m_interval = interval;
 }
 

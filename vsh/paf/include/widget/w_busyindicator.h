@@ -47,7 +47,7 @@ public:
 	void SetBallSize(float size);
 	void Start();
 	void Stop();
-	void SendEvent(int32_t type, int32_t d0, int32_t d1, int32_t d2, int32_t d3);
+	void SendEvent(int32_t type, int32_t val_a, int32_t val_b, int32_t val_c, int32_t val_d);
 
 	/* where the indicator is in its start and stop (name ours) */
 	int32_t m_anim_state;

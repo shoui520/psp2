@@ -26,9 +26,9 @@ namespace arl {
 /* GXM's surfaces made by whoever attaches it; no code in paf makes one */
 class RenderBuffer {
 public:
-	uint8_t m_reserved0[16];
+	uint8_t m_unused_head[16];
 	SceGxmColorSurface *m_color_surface;
-	uint8_t m_reserved1[92];
+	uint8_t m_unused_mid[92];
 	SceGxmDepthStencilSurface *m_depth_stencil_surface;
 };
 

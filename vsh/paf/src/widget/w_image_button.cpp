@@ -33,7 +33,7 @@ static graph::PlaneObj *CreatePlane(ImageButton *button, int32_t id)
 	style.deepen_color = 0;
 	style.reduce_transparency = 0;
 	style.surface_draw = 0;
-	style.reserved1 = 0;
+	style.unused_bits = 0;
 
 	graph::PlaneObj *obj = new graph::PlaneObj(style);
 
@@ -43,8 +43,8 @@ static graph::PlaneObj *CreatePlane(ImageButton *button, int32_t id)
 		common::SharedPtr<graph::DrawObj> ptr(obj);
 		Widget::DrawObjAttr attr(id);
 
-		attr.m_flag0 = false;
-		attr.m_flag1 = false;
+		attr.m_check_state = false;
+		attr.m_sync_size = false;
 		button->InsertDrawObj(button->LowerBoundDrawObj(id), Widget::DrawObjEntry(ptr, attr),
 				      false);
 	}

@@ -794,7 +794,8 @@ void sceSasAsSynthVoiceGenerate(SceSasAsSynthVoiceIterator *iterator,
 			bytes += work->source.channel * 4;
 			if (work->source.type == SCE_SAS_AS_SYNTH_SOURCE_PCM32) {
 				for (i = n; i != 0; i--) {
-					*write++ = ((const SceInt16 *)bytes)[1];
+					const SceInt16 *sample = (const SceInt16 *)bytes;
+					*write++ = sample[1];
 					bytes += work->source.numChannels * 4;
 				}
 			} else {

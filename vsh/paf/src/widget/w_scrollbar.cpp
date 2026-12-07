@@ -199,7 +199,7 @@ void ScrollBar::CreateJetTail()
 	common::SharedPtr<graph::DrawObj> ptr(tail);
 	DrawObjAttr attr(OBJ_JET_TAIL);
 
-	attr.m_flag1 = false;
+	attr.m_sync_size = false;
 	slider->AddDrawObj(DrawObjEntry(ptr, attr), false);
 	tail->SetVisible(false);
 }
@@ -673,7 +673,7 @@ void ScrollBarSlider::UpdateSize()
 	math::v3 size = m_plane->m_size;
 
 	for (vector<DrawObjEntry>::iterator it = m_drawobjs.begin(); it != m_drawobjs.end(); ++it) {
-		if (it->m_attr.m_id != 0 && it->m_attr.m_flag1)
+		if (it->m_attr.m_id != 0 && it->m_attr.m_sync_size)
 			it->m_obj->SetSize(size);
 	}
 }

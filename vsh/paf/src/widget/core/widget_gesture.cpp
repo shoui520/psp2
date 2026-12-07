@@ -142,8 +142,8 @@ int32_t MultiTouchGestureListener::RefreshActiveTouch(uint32_t bitmap)
 }
 
 extern "C" int32_t ScePafWidget_C5939A92(TouchGestureListener *listener, int32_t gesture,
-					 uint32_t touch_id, int32_t arg, int32_t data2,
-					 int32_t data3, int32_t front, int32_t flag)
+					 uint32_t touch_id, int32_t arg, int32_t user_context,
+					 int32_t extra_context, int32_t front, int32_t flag)
 {
 	UIInputGestureListener *input = (UIInputGestureListener *)listener->m_input;
 
@@ -173,8 +173,8 @@ extern "C" int32_t ScePafWidget_C5939A92(TouchGestureListener *listener, int32_t
 	e.m_data[0] = touch_id;
 	detail = (detail & 0xFF0FFFFF) | ((listener->m_port & 0xF) << 20);
 	e.m_data[1] = arg;
-	e.m_data[2] = data2;
-	e.m_data[3] = data3;
+	e.m_data[2] = user_context;
+	e.m_data[3] = extra_context;
 	detail = (detail & 0xFFFF80FF) | ((gesture & 0x7F) << 8);
 	e.m_detail = detail;
 	if ((uint8_t)flag != 0)
@@ -349,7 +349,7 @@ static inline __attribute__((always_inline)) bool CapturedByOther(TouchGestureLi
 
 TouchTapListener::TouchTapListener(uint32_t port, uint32_t touch_id, void *user_data)
 	: MultiTouchGestureListener(port, touch_id, user_data, 1), m_state(0), m_x(0), m_y(0),
-	  reserved68(false), m_other(false), m_param()
+	  m_unused_pad_b(false), m_other(false), m_param()
 {
 }
 
@@ -460,7 +460,7 @@ int32_t TouchTapListener::OnUpdateMultiTouch(uint32_t bitmap, uint32_t bitmap_pr
 
 TouchLongPressListener::TouchLongPressListener(uint32_t port, uint32_t touch_id, void *user_data)
 	: MultiTouchGestureListener(port, touch_id, user_data, 2), m_state(0), m_id0(-1), m_id1(-1),
-	  m_x0(0), m_y0(0), m_x1(0), m_y1(0), reserved84(false), m_param()
+	  m_x0(0), m_y0(0), m_x1(0), m_y1(0), m_unused_pad_c(false), m_param()
 {
 }
 

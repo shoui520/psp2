@@ -682,14 +682,14 @@ Plugin::Plugin(const InitParam *param)
 		m_exit_func = iface->exit_func;
 	}
 
-	InitParam2 param2;
+	InitParam2 init_param;
 
 	if (m_set_param_func != NULL) {
-		m_set_param_func(&param2);
-		m_tex_load_filter = param2.texture_load_filter;
+		m_set_param_func(&init_param);
+		m_tex_load_filter = init_param.texture_load_filter;
 	}
 	if (m_draw_priority < 0)
-		m_draw_priority = param2.draw_priority;
+		m_draw_priority = init_param.draw_priority;
 	if (param->notify_callback != NULL)
 		m_notify_callback_list.push_back(param->notify_callback);
 	if (param->unload_callback != NULL)
@@ -747,20 +747,20 @@ Plugin::Plugin(const InitParam *param)
 
 	if (param->surface_pool != NULL) {
 		m_surface_pool = param->surface_pool;
-	} else if (param2.surface_pool_size != 0) {
+	} else if (init_param.surface_pool_size != 0) {
 		char name[64];
 
 		sce_paf_snprintf(name, sizeof(name), "ScePafSurfacePool(%s)", m_name.c_str());
 		m_surface_pool_addr = GraphMem::AllocOSMemory(GraphMem::DeviceType_SystemMemory,
-							      param2.surface_pool_size, name, NULL);
+							      init_param.surface_pool_size, name, NULL);
 #ifdef PAF_BUILD_2014
 		m_surface_pool = new graph::SurfacePool(m_surface_pool_addr,
-							param2.surface_pool_size, m_name.c_str(),
+							init_param.surface_pool_size, m_name.c_str(),
 							NULL,
 							graph::SurfacePool::MemoryType_Normal);
 #else
 		m_surface_pool = new graph::SurfacePool(m_surface_pool_addr,
-							param2.surface_pool_size, name, NULL,
+							init_param.surface_pool_size, name, NULL,
 							graph::SurfacePool::MemoryType_Normal);
 #endif
 	} else {
@@ -830,8 +830,8 @@ Plugin::Plugin(const InitParam *param)
 
 	if (param->graphics_flag != 128)
 		m_graphics_flag = param->graphics_flag;
-	else if (param2.graphics_flag != 128)
-		m_graphics_flag = param2.graphics_flag;
+	else if (init_param.graphics_flag != 128)
+		m_graphics_flag = init_param.graphics_flag;
 #endif
 
 	if (m_rscobj != NULL) {
@@ -1697,9 +1697,9 @@ ui::Widget *Plugin::CreateWidgetWithStyleType(ui::Widget *parent, const char *ty
 		return NULL;
 	}
 	info->m_style_id = style;
-	if (widget->m_user_data2[0] != NULL)
-		delete widget->m_user_data2[0];
-	widget->m_user_data2[0] = info;
+	if (widget->m_typed_user_data[0] != NULL)
+		delete widget->m_typed_user_data[0];
+	widget->m_typed_user_data[0] = info;
 
 	ui::WidgetParam *wparam = CallFactoryWidgetParam(type);
 
@@ -1832,7 +1832,7 @@ void Plugin::InstantiateWidget(const cxml::Element &elm, ui::Widget *parent, boo
 	if (is_template)
 		widget->m_under_template = true;
 
-	WidgetResourceInfo *info = static_cast<WidgetResourceInfo *>(widget->m_user_data2[0]);
+	WidgetResourceInfo *info = static_cast<WidgetResourceInfo *>(widget->m_typed_user_data[0]);
 
 	if (info != NULL) {
 		info->m_node = elm;
@@ -2335,7 +2335,7 @@ int32_t Plugin::MorphWidgetLayout(ui::Widget *widget, const cxml::Element &elm, 
 	if (widget == NULL)
 		return -1;
 
-	WidgetResourceInfo *info = static_cast<WidgetResourceInfo *>(widget->m_user_data2[0]);
+	WidgetResourceInfo *info = static_cast<WidgetResourceInfo *>(widget->m_typed_user_data[0]);
 
 	if (info == NULL)
 		return -1;
@@ -2363,7 +2363,7 @@ int32_t Plugin::MorphWidgetLayout(ui::Widget *widget, uint32_t index, Timer *tim
 	if (widget == NULL)
 		return -1;
 
-	WidgetResourceInfo *info = static_cast<WidgetResourceInfo *>(widget->m_user_data2[0]);
+	WidgetResourceInfo *info = static_cast<WidgetResourceInfo *>(widget->m_typed_user_data[0]);
 
 	if (info == NULL || info->m_list_layout.size() < index)
 		return -1;
@@ -2384,7 +2384,7 @@ int32_t Plugin::MorphWidgetLayout(ui::Widget *widget, const IDParam &id, Timer *
 	if (widget == NULL)
 		return -1;
 
-	WidgetResourceInfo *info = static_cast<WidgetResourceInfo *>(widget->m_user_data2[0]);
+	WidgetResourceInfo *info = static_cast<WidgetResourceInfo *>(widget->m_typed_user_data[0]);
 
 	if (info == NULL)
 		return -1;
@@ -2560,7 +2560,7 @@ int32_t Plugin::WriteWidget(ui::Widget *widget, common::SharedPtr<File> fp, uint
 		return 0;
 	}
 
-	WidgetResourceInfo *info = (WidgetResourceInfo *)widget->m_user_data2[0];
+	WidgetResourceInfo *info = (WidgetResourceInfo *)widget->m_typed_user_data[0];
 
 	if (info == NULL || info->m_wparam == NULL)
 		return -1;
@@ -3152,10 +3152,10 @@ void ScePafToplevel_4D79D4E2(Plugin *plugin)
 namespace paf {
 
 /* a hidden page's widget is destroyed when its hide animation ends */
-void Plugin::OnAnimPageHideFin(Timer *t, ui::AnimListener *anim, void *data1, void *data2,
-			       void *data3)
+void Plugin::OnAnimPageHideFin(Timer *t, ui::AnimListener *anim, void *tick_context, void *user_context,
+			       void *extra_context)
 {
-	ui::Widget *widget = (ui::Widget *)data1;
+	ui::Widget *widget = (ui::Widget *)tick_context;
 
 	if (widget != NULL && !widget->m_destroy_protected)
 		widget->DestroyWidget();
@@ -3235,7 +3235,7 @@ int32_t Plugin::PageDebugFocusCB(ui::Widget *focus, ui::Widget *prev, void *user
 	}
 
 	uint32_t reso_num = focus->m_pos_num;
-	WidgetResourceInfo *info = (WidgetResourceInfo *)focus->m_user_data2[0];
+	WidgetResourceInfo *info = (WidgetResourceInfo *)focus->m_typed_user_data[0];
 
 	if (info != NULL && info->m_plugin->m_resolution_debug_mode != ResolutionDebugMode_Off &&
 	    reso_num == 0) {

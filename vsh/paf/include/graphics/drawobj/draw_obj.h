@@ -58,7 +58,7 @@ public:
 			uint32_t deepen_color : 1;
 			uint32_t reduce_transparency : 1;
 			uint32_t surface_draw : 1;
-			uint32_t reserved1 : 14;
+			uint32_t unused_bits : 14;
 		};
 		uint32_t m_value;
 	};

@@ -1078,7 +1078,7 @@ Environment::Environment(Resolution *env_param, int32_t screen_orientation_mode)
 	  m_layer_weight_changed(false), m_display_area_scale(1.0f), m_display_area_applied(false),
 	  m_display_area_changed(false), m_texture_requests_busy(false),
 	  m_orientation_timer(NULL), m_screen_orientation_mode(screen_orientation_mode), m_orientation(4),
-	  m_env_param(env_param), m_reserved_flag7(false), m_root_widget(NULL),
+	  m_env_param(env_param), m_extra_env_flag(false), m_root_widget(NULL),
 	  m_root_camera(NULL), m_camera_roll_mode(0), m_next_camera_roll_mode(0), m_frame_state(0),
 	  m_draw_frame(false), m_term_requested(false), m_suspended(false),
 	  m_draw_when_suspended(false), m_env_option(true), m_sound_callback(NULL),
@@ -2872,7 +2872,7 @@ void Environment::OnUpdatePost()
 		m_focus_cursor.Update(0.0f);
 		m_focus_cursor_rear.Update(0.0f);
 	}
-	UpdateDisplayAreaSettings();
+	UpdateDisplayArea();
 	for (list<Scene *>::iterator it = m_scenes_onupdate.begin(); it != m_scenes_onupdate.end(); it++)
 		(*it)->OnUpdatePost();
 	OnUpdateTouchDeviceRegion();

@@ -784,15 +784,15 @@ int32_t DisplaySurface::GetUpdateInfo(UpdateInfo *info)
 	if (m_frame_buffer_mode != gutil::FrameBuffer_Shared_Create)
 		return SCE_PAF_ERROR_GRAPHICS_INVALID_SURFACE;
 	info->base = GetPagePtr(m_page_counter);
-	info->reserved0 = 0;
+	info->unused_after_base = 0;
 	info->depth_offset = m_depth_offset;
 	info->pitch = (m_stride * 8) >> m_pixel_bits;
 	info->width = m_width;
 	info->height = m_height;
 	info->format = GetColorSurfaceFormat();
 	info->sync_id = m_vsh_sync_ids[m_page_counter];
-	sce_paf_memset(info->reserved1, 0, sizeof(info->reserved1));
-	sce_paf_memset(info->reserved2, 0, sizeof(info->reserved2));
+	sce_paf_memset(info->unused_after_depth, 0, sizeof(info->unused_after_depth));
+	sce_paf_memset(info->unused_tail, 0, sizeof(info->unused_tail));
 	return 0;
 }
 

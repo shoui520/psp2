@@ -151,17 +151,17 @@ inline __attribute__((noinline)) void InitBicubicTable(common::SharedPtr<arl::Te
 		Half *texel = texels;
 
 		for (uint32_t i = 0; i < size; i++) {
-			float x2 = x * x;
-			float x3 = x2 * x;
-			float w1 = (x3 * 3.0f - x2 * 6.0f + 4.0f) * 0.16666667f;
-			float w3 = x3 * 0.16666667f;
-			float g0 = (x2 * 3.0f - x3 - x * 3.0f + 1.0f) * 0.16666667f + w1;
-			float g1 = (x3 * -3.0f + x2 * 3.0f + x * 3.0f + 1.0f) * 0.16666667f + w3;
+			float x_sq = x * x;
+			float x_cu = x_sq * x;
+			float weight_a = (x_cu * 3.0f - x_sq * 6.0f + 4.0f) * 0.16666667f;
+			float weight_b = x_cu * 0.16666667f;
+			float group_a = (x_sq * 3.0f - x_cu - x * 3.0f + 1.0f) * 0.16666667f + weight_a;
+			float group_b = (x_cu * -3.0f + x_sq * 3.0f + x * 3.0f + 1.0f) * 0.16666667f + weight_b;
 
-			texel[0] = Half(x + 1.0f - w1 / g0);
-			texel[1] = Half(1.0f - x + w3 / g1);
-			texel[2] = Half(g0);
-			texel[3] = Half(g1);
+			texel[0] = Half(x + 1.0f - weight_a / group_a);
+			texel[1] = Half(1.0f - x + weight_b / group_b);
+			texel[2] = Half(group_a);
+			texel[3] = Half(group_b);
 			texel += 4;
 			x += step;
 		}
@@ -180,27 +180,27 @@ inline __attribute__((noinline)) void InitBicubicTable(common::SharedPtr<arl::Te
 		uint8_t *texel = texels;
 
 		for (uint32_t i = 0; i < size; i++) {
-			float x2 = x * x;
-			float x3 = x2 * x;
-			float w1 = (x3 * 3.0f - x2 * 6.0f + 4.0f) * 0.16666667f;
-			float w3 = x3 * 0.16666667f;
-			float g0 = (x2 * 3.0f - x3 - x * 3.0f + 1.0f) * 0.16666667f + w1;
-			float g1 = (x3 * -3.0f + x2 * 3.0f + x * 3.0f + 1.0f) * 0.16666667f + w3;
+			float x_sq = x * x;
+			float x_cu = x_sq * x;
+			float weight_a = (x_cu * 3.0f - x_sq * 6.0f + 4.0f) * 0.16666667f;
+			float weight_b = x_cu * 0.16666667f;
+			float group_a = (x_sq * 3.0f - x_cu - x * 3.0f + 1.0f) * 0.16666667f + weight_a;
+			float group_b = (x_cu * -3.0f + x_sq * 3.0f + x * 3.0f + 1.0f) * 0.16666667f + weight_b;
 			float value;
 
-			value = (x + 1.0f - w1 / g0) * 255.0f;
+			value = (x + 1.0f - weight_a / group_a) * 255.0f;
 			if (value < 0.0f)
 				value = 0.0f;
 			texel[0] = (uint8_t)(value < 255.0f ? value : 255.0f);
-			value = (1.0f - x + w3 / g1) * 255.0f;
+			value = (1.0f - x + weight_b / group_b) * 255.0f;
 			if (value < 0.0f)
 				value = 0.0f;
 			texel[1] = (uint8_t)(value < 255.0f ? value : 255.0f);
-			value = g0 * 255.0f;
+			value = group_a * 255.0f;
 			if (value < 0.0f)
 				value = 0.0f;
 			texel[2] = (uint8_t)(value < 255.0f ? value : 255.0f);
-			value = g1 * 255.0f;
+			value = group_b * 255.0f;
 			if (value < 0.0f)
 				value = 0.0f;
 			texel[3] = (uint8_t)(value < 255.0f ? value : 255.0f);
@@ -392,7 +392,7 @@ void TextureOps::pureCopy(const common::SharedPtr<arl::Texture2D> &dest,
 
 void TextureOps::half(const common::SharedPtr<arl::Texture2D> &dest,
 		      const common::SharedPtr<arl::Texture2D> &source, uint32_t level,
-		      const CopyArea &area, bool flag0, bool flag1)
+		      const CopyArea &area, bool flip_x, bool flip_y)
 {
 	SetDrawStates();
 

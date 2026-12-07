@@ -1549,11 +1549,22 @@ template<class _RanIt, class _Pr>
 void SiftDown(_RanIt base, int32_t k, int32_t n, _Pr pred)
 {
 	for (int32_t j = 2 * k; j <= n; j = 2 * k) {
-		if (j < n && pred(*(base + j), *(base + j + 1)))
-			++j;
-		if (!pred(*(base + k), *(base + j)))
+		_RanIt child = base + j;
+
+		if (j < n) {
+			_RanIt right = child + 1;
+
+			if (pred(*child, *right)) {
+				++j;
+				child = right;
+			}
+		}
+
+		_RanIt cur = base + k;
+
+		if (!pred(*cur, *child))
 			break;
-		swap(*(base + k), *(base + j));
+		swap(*cur, *child);
 		k = j;
 	}
 }
@@ -1567,7 +1578,10 @@ void HeapSort(_RanIt first, _RanIt last, _Pr pred)
 	for (uint32_t k = n / 2; k >= 1; --k)
 		SiftDown(first, k, n, pred);
 	for (uint32_t m = n; m >= 2; --m) {
-		swap(*(first + 1), *(first + m));
+		_RanIt head = first + 1;
+		_RanIt tail = first + m;
+
+		swap(*head, *tail);
 		SiftDown(first, 1, m - 1, pred);
 	}
 }

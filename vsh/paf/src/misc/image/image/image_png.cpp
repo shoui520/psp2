@@ -667,9 +667,10 @@ int32_t paf::image::SavePng(const char *filename, const void *addr, uint32_t pit
 		file->Close();
 		return SCE_PAF_ERROR_IMAGE_OUT_OF_MEMORY;
 	}
+	const uint8_t *src = static_cast<const uint8_t *>(addr);
 	for (int32_t y = 0; y < ext.h; y++) {
-		rows[y] = (png_bytep)addr;
-		addr = (const uint8_t *)addr + 4 * pitch;
+		rows[y] = (png_bytep)src;
+		src += pitch * 4;
 	}
 	png_write_image(png, rows);
 	png_write_end(png, info);
@@ -733,9 +734,10 @@ int32_t paf::image::SavePng(void *dst, uint32_t max_size, uint32_t &written, con
 		png_destroy_write_struct(&png, &info);
 		return SCE_PAF_ERROR_IMAGE_OUT_OF_MEMORY;
 	}
+	const uint8_t *src = static_cast<const uint8_t *>(addr);
 	for (int32_t y = 0; y < ext.h; y++) {
-		rows[y] = (png_bytep)addr;
-		addr = (const uint8_t *)addr + 4 * pitch;
+		rows[y] = (png_bytep)src;
+		src += pitch * 4;
 	}
 	png_write_image(png, rows);
 	png_write_end(png, info);

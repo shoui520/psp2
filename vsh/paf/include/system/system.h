@@ -30,9 +30,9 @@ public:
 		Flag_OLED = 0x08,
 		Flag_LCD = 0x10,
 		Flag_HID = 0x20,
-		Flag_7ED8F03C = 0x40,
+		Flag_NoTeleport = 0x40,
 		/* what a game is told it has, without asking the kernel */
-		Flag_Game = Flag_Camera | Flag_OLED | Flag_7ED8F03C
+		Flag_Game = Flag_Camera | Flag_OLED | Flag_NoTeleport
 	};
 
 	Capability()
@@ -53,7 +53,7 @@ public:
 			if (vshKernelCheckModelCapability(9))
 				flags |= Flag_HID;
 			if (vshKernelCheckModelCapability(10))
-				flags |= Flag_7ED8F03C;
+				flags |= Flag_NoTeleport;
 		}
 	}
 

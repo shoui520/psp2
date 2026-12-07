@@ -13,10 +13,17 @@ const uint32_t g_screen_height_hd = 725;
 const uint32_t g_screen_width_full_hd = 1920;
 const uint32_t g_screen_height_full_hd = 1088;
 
-int ScePafWidget_9A7BE3B0(uint8_t *self, uint32_t value, uint8_t flag)
+typedef struct EnvironmentStateFields {
+	uint8_t head[184];
+	uint32_t mode;
+	uint8_t mid[17];
+	uint8_t enabled;
+} EnvironmentStateFields;
+
+int ScePafWidget_9A7BE3B0(EnvironmentStateFields *self, uint32_t value, uint8_t flag)
 {
-	self[205] = flag;
-	*(uint32_t *)(self + 184) = value;
+	self->enabled = flag;
+	self->mode = value;
 	return 0;
 }
 

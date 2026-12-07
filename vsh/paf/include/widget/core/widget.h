@@ -63,8 +63,8 @@ class Camera;
 class AnimListener;
 class AnimQueue;
 class TextureSource;
-typedef void (*AnimCB)(Timer *t, AnimListener *listener, void *data1, void *data2,
-		       void *data3);
+typedef void (*AnimCB)(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+		       void *extra_context);
 
 /* the bit of a key code in a widget's m_keycode, 0 for a key that has none (0x811411f6, name
    ours) */
@@ -293,7 +293,7 @@ public:
 	public:
 		/* the element and index named, no ID or waveforms yet (ButtonBaseSoundParam's) */
 		Sound(const char *name, uint32_t index)
-			: m_name(name), m_index(index), m_handle(-1), reserved2(-1.0f), m_buffer1(NULL),
+			: m_name(name), m_index(index), m_handle(-1), m_volume(-1.0f), m_buffer1(NULL),
 			  m_size1(0), m_buffer2(NULL), m_size2(0), m_samplerate(0), m_type(0)
 		{
 		}
@@ -305,7 +305,7 @@ public:
 		/* -1 until played */
 		int32_t m_handle;
 		/* made -1.0; its readers are not converted */
-		float reserved2;
+		float m_volume;
 		const char *m_buffer1;
 		uint32_t m_size1;
 		const char *m_buffer2;
@@ -557,6 +557,33 @@ public:
 #endif
 };
 
+#ifdef PAF_LIBRARY_BUILD
+/* wrapper for focus referrer/root widget lists (distinct 4-byte element type from vector<Widget *>) */
+struct FocusWidgetRef {
+	Widget *m_widget;
+	FocusWidgetRef()
+	{
+	}
+	FocusWidgetRef(Widget *widget) : m_widget(widget)
+	{
+	}
+	operator Widget *() const
+	{
+		return m_widget;
+	}
+	Widget *operator->() const
+	{
+		return m_widget;
+	}
+	bool operator==(const Widget *other) const
+	{
+		return m_widget == other;
+	}
+};
+#else
+typedef Widget *FocusWidgetRef;
+#endif
+
 /* the widgets whose focus directions name a widget (SetFocusDirectionWidget; names ours) */
 class FocusReferrers {
 public:
@@ -566,8 +593,8 @@ public:
 
 	/* the widgets whose focus roots search this one (FocusRoot's Members; DestroyWidget takes it
 	   out of them; name ours) */
-	vector<Widget *> m_roots;
-	vector<Widget *> m_referrers;
+	vector<FocusWidgetRef> m_roots;
+	vector<FocusWidgetRef> m_referrers;
 };
 
 /* the focus of the widgets under one that holds it (names ours) */
@@ -583,7 +610,7 @@ public:
 	uint32_t m_focus_moved;
 	/* nonzero: a scroll view under it does not take the focus (name ours, meaning open) */
 	uint32_t m_focus_hold;
-	uint32_t reserved16;
+	uint32_t m_focus_unused;
 	/* the widgets SearchFocus searches with its children, as a vector's array, count, limit
 	   and allocator; given back and the three set to -1 as a vector's destructor does (names
 	   ours; no constructor or destructor here, as one in this class moves SNC's stack slots
@@ -596,9 +623,9 @@ public:
 	bool m_pending;
 
 	/* m_array and its count as the vector they are (DestroyWidget; name ours) */
-	vector<Widget *> &Members()
+	vector<FocusWidgetRef> &Members()
 	{
-		return *reinterpret_cast<vector<Widget *> *>(&m_array);
+		return *reinterpret_cast<vector<FocusWidgetRef> *>(&m_array);
 	}
 };
 
@@ -716,7 +743,7 @@ public:
 		void *data;
 	};
 
-	/* what a widget keeps for its owner (m_user_data2), deleted with it */
+	/* what a widget keeps for its owner (m_typed_user_data), deleted with it */
 	class UserData {
 	public:
 		UserData()
@@ -803,30 +830,30 @@ public:
 	   made, its ID and a value made 0 */
 	class DrawObjAttr {
 	public:
-		DrawObjAttr(uint32_t id) : m_flag0(true), m_flag1(true), m_flag2(true), m_id(id), m_value(0)
+		DrawObjAttr(uint32_t id) : m_check_state(true), m_sync_size(true), m_draw_forward(true), m_id(id), m_value(0)
 		{
 		}
 
 		/* copied field by field, as Sony's copies are */
 		DrawObjAttr(const DrawObjAttr &other)
-			: m_flag0(other.m_flag0), m_flag1(other.m_flag1), m_flag2(other.m_flag2),
+			: m_check_state(other.m_check_state), m_sync_size(other.m_sync_size), m_draw_forward(other.m_draw_forward),
 			  m_id(other.m_id), m_value(other.m_value)
 		{
 		}
 
 		DrawObjAttr &operator=(const DrawObjAttr &other)
 		{
-			m_flag0 = other.m_flag0;
-			m_flag1 = other.m_flag1;
-			m_flag2 = other.m_flag2;
+			m_check_state = other.m_check_state;
+			m_sync_size = other.m_sync_size;
+			m_draw_forward = other.m_draw_forward;
 			m_id = other.m_id;
 			m_value = other.m_value;
 			return *this;
 		}
 
-		bool m_flag0 : 1;
-		bool m_flag1 : 1;
-		bool m_flag2 : 1;
+		bool m_check_state : 1;
+		bool m_sync_size : 1;
+		bool m_draw_forward : 1;
 		uint32_t m_id : 8;
 		uint32_t m_value : 4;
 	};
@@ -1789,7 +1816,7 @@ public:
 	ResolutionData *get_resolution_data(ResolutionData *array, uint32_t num, uint32_t id) const;
 	/* the entries of the array for the two resolutions (or their bases), 0 where both are found
 	   (0x81162cd2) */
-	int32_t get_resolution_data2(const ResolutionData *array, uint32_t num, uint32_t id_a,
+	int32_t get_resolution_data_pair(const ResolutionData *array, uint32_t num, uint32_t id_a,
 				     uint32_t id_b, const ResolutionData **a,
 				     const ResolutionData **b) const;
 
@@ -1809,7 +1836,7 @@ public:
 	IDParam m_name;
 	uint32_t m_state;
 	void *m_user_data[2];
-	UserData *m_user_data2[2];
+	UserData *m_typed_user_data[2];
 	Environment *m_env;
 	Widget *m_parent;
 	Scene *m_scene;
@@ -1871,13 +1898,13 @@ public:
 	/* the matrix GetPos takes a position to the widget's space with, made when another widget asks
 	   (name ours) */
 	math::matrix *m_inverse_matrix;
-	uint8_t reserved2a[4];
+	uint8_t m_pad_after_inv[4];
 	/* the rotation LookAt and SetPosture make, from a facing and an up vector (name ours) */
 	math::quaternion m_quat;
 	IDParam m_name;
 	uint32_t m_state;
 	void *m_user_data[2];
-	UserData *m_user_data2[2];
+	UserData *m_typed_user_data[2];
 	Environment *m_env;
 	Widget *m_parent;
 	Scene *m_scene;
@@ -1888,14 +1915,14 @@ public:
 	union {
 		int8_t m_pad_dir_port;
 		struct {
-			uint8_t reserved3b0 : 7;
+			uint8_t m_pad_dir_low : 7;
 			bool m_dim_held : 1;
 		};
 	};
 	union {
 		int8_t m_pad_button_port;
 		struct {
-			uint8_t reserved3c0 : 7;
+			uint8_t m_pad_btn_low : 7;
 			bool m_dim_held_enable : 1;
 		};
 	};
@@ -1912,7 +1939,7 @@ public:
 	uint8_t m_update_flag;
 	/* 0xff before a reverse transition (name after ScePaf-RE) */
 	uint8_t m_transition;
-	uint8_t reserved3a[3];
+	uint8_t m_pad_after_trans[3];
 	/* the keys bound to it while m_bound_keycode (names after ScePaf-RE) */
 	uint32_t m_keycode;
 	/* its draw priority and the layer it is drawn in, its scene's weight of the layer times the
@@ -2067,7 +2094,7 @@ public:
 	/* the entries of m_size_array and m_rot_array (names ours) */
 	uint8_t m_size_num;
 	uint8_t m_rot_num;
-	uint8_t reserved5[2];
+	uint8_t m_pad_after_rot[2];
 	/* the touches it holds, by port << 8 | touch ID (name ours) */
 	map<uint32_t, TouchCapture *> m_touch_captures;
 	/* the drag states of the touches dragging it, the first and the second; the second
@@ -2089,7 +2116,7 @@ public:
 	uint32_t m_hit_check : 8;
 	/* what SetDragMode sets */
 	uint32_t m_drag_mode : 16;
-	uint32_t reserved5a : 8;
+	uint32_t : 8;
 	/* what SetPinchMode sets (0x400: the pinch limits are the widget's size) */
 	uint16_t m_pinch_mode;
 	/* the drag mode kept while it is dragged by a touch, -1 for none (name ours) */
@@ -2126,13 +2153,13 @@ public:
 	uint32_t m_adjust_x : 4;
 	uint32_t m_adjust_y : 4;
 	uint32_t m_adjust_z : 4;
-	uint32_t reserved6b : 4;
+	uint32_t : 4;
 	/* the steps its drag moves it in, as a scene's layout debug mode sets them (Scene's
 	   m_debug_quant_x, y and z; names ours) */
 	uint8_t m_drag_quant_x;
 	uint8_t m_drag_quant_y;
 	uint8_t m_drag_quant_z;
-	uint8_t reserved7;
+	uint8_t m_pad_after_quant;
 #endif
 	/* the bounds its drag keeps it in, its smallest and largest position (or, pinched, its
 	   scale), made by SetDragMode (names ours) */
@@ -2522,15 +2549,21 @@ inline void Widget::SetFocusDirectionWidget(int32_t dir, Widget *widget)
 		FocusReferrers *referrers = ScePafWidget_71349B04(m_focuser, dir)->m_focus_referrers;
 
 		if (referrers != NULL) {
-			vector<Widget *>::iterator it = referrers->m_referrers.begin();
-			vector<Widget *>::iterator end = referrers->m_referrers.end();
+			vector<FocusWidgetRef>::iterator it = referrers->m_referrers.begin();
+			vector<FocusWidgetRef>::iterator end = referrers->m_referrers.end();
 
 			for (; it != end; ++it) {
 				if (*it == this)
 					break;
 			}
-			if (it != end)
-				referrers->m_referrers.erase(it);
+			if (it != end) {
+				for (it = referrers->m_referrers.begin(); it != end; ++it) {
+					if (*it == this)
+						break;
+				}
+				if (it != end)
+					referrers->m_referrers.erase(it);
+			}
 		}
 	}
 
@@ -2560,15 +2593,21 @@ inline void Widget::SetFocusDirectionWidget(int32_t dir, Widget *widget)
 			widget->m_focus_referrers = referrers;
 		}
 
-		vector<Widget *>::iterator it = referrers->m_referrers.begin();
-		vector<Widget *>::iterator end = referrers->m_referrers.end();
+		vector<FocusWidgetRef>::iterator it = referrers->m_referrers.begin();
+		vector<FocusWidgetRef>::iterator end = referrers->m_referrers.end();
 
 		for (; it != end; ++it) {
 			if (*it == this)
 				break;
 		}
-		if (it == end)
-			referrers->m_referrers.push_back(this);
+		if (it == end) {
+			for (it = referrers->m_referrers.begin(); it != end; ++it) {
+				if (*it == this)
+					break;
+			}
+			if (it == end)
+				referrers->m_referrers.push_back(this);
+		}
 	}
 }
 
@@ -2643,5 +2682,8 @@ inline math::v4 Widget::GetFocusShapeSize()
 
 PAF_VECTOR_INLINE_DTOR(ui::ResolutionData)
 PAF_VECTOR_INLINE_DTOR(ui::Widget::DeleteCBInfo)
+#if defined(PAF_LIBRARY_BUILD) && !defined(PAF_BUILD_2014)
+PAF_VECTOR_INLINE_DTOR(ui::FocusWidgetRef)
+#endif
 
 #endif

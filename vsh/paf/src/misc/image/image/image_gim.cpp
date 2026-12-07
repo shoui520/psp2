@@ -52,7 +52,7 @@ struct paf::image::GimImageHeader {
 	uint16_t height_align;
 	uint16_t dim_count;
 	uint16_t reserved;
-	uint16_t reserved2;
+	uint16_t unused_pad;
 	uint32_t offsets;	/* the table of each level's and frame's offset */
 	uint32_t images;
 	uint32_t total;

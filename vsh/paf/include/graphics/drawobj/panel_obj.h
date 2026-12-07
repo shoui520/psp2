@@ -82,8 +82,8 @@ public:
 	float m_pair_x;
 	/* set by ScePafGraphics_0C968320 */
 	PanelRevolution m_revolution;
-	bool m_flag0;
-	bool m_flag1;
+	bool m_hide_side_tops;
+	bool m_hide_cap_tops;
 	/* the name, kept in words (zeroed and copied a word at a time; names ours) */
 	struct Name {
 		uint32_t m_words[8];
@@ -117,8 +117,8 @@ math::v4 GetPanelRevolution(const PanelObj *obj);
 inline PanelParam::PanelParam()
 	: m_pos(PanelVec(0.0f, 0.0f, 0.0f, 1.0f)), m_rot(PanelVec(0.0f, 0.0f, 0.0f, 1.0f)),
 	  m_scale(PanelVec(1.0f, 1.0f, 1.0f, 1.0f)), m_edge(vdup_n_f32(0.1f)),
-	  m_color(s_color_white.getImpl().get128()), m_pair_y(1.0f), m_pair_x(1.0f), m_flag0(false),
-	  m_flag1(false)
+	  m_color(s_color_white.getImpl().get128()), m_pair_y(1.0f), m_pair_x(1.0f), m_hide_side_tops(false),
+	  m_hide_cap_tops(false)
 {
 	m_revolution.m_axis[0] = 0.0f;
 	m_revolution.m_axis[1] = 0.0f;

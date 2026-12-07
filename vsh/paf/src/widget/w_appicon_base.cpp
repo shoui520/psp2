@@ -191,7 +191,7 @@ void AppIconBase::SetDispMode(int32_t mode)
    wrapped, 18 point white, bold and shadowed, an ellipsis where it is cut) */
 AppIconBase::AppIconBase(Widget *parent, CreateParam *param)
 	: Widget(parent, param), m_label_width(0.0f), m_label_height(0.0f), m_icon_state(0),
-	  m_icon_mode(0), m_disp_mode(0), reserved1(false), m_hold_time(1000.0f), m_update_cb(NULL),
+	  m_icon_mode(0), m_disp_mode(0), m_unused_flag(false), m_hold_time(1000.0f), m_update_cb(NULL),
 	  m_update_cb_data(NULL), m_icon_cb(NULL), m_icon_cb_data(NULL), m_show_info(false), m_drag_value(0),
 	  m_dragging(false)
 {
@@ -212,7 +212,7 @@ AppIconBase::AppIconBase(Widget *parent, CreateParam *param)
 
 	DrawObjAttr icon_attr(0);
 
-	icon_attr.m_flag1 = false;
+	icon_attr.m_sync_size = false;
 	AddDrawObj(DrawObjEntry(common::SharedPtr<graph::DrawObj>(
 					new graph::DrawObj(graph::DrawObjStyle())),
 				icon_attr),
@@ -220,7 +220,7 @@ AppIconBase::AppIconBase(Widget *parent, CreateParam *param)
 
 	DrawObjAttr info_attr(1);
 
-	info_attr.m_flag1 = false;
+	info_attr.m_sync_size = false;
 	AddDrawObj(DrawObjEntry(common::SharedPtr<graph::DrawObj>(
 					new graph::PlaneObj(graph::PlaneObjStyle())),
 				info_attr),
@@ -236,7 +236,7 @@ AppIconBase::AppIconBase(Widget *parent, CreateParam *param)
 	style.deepen_color = 0;
 	style.reduce_transparency = 0;
 	style.surface_draw = 0;
-	style.reserved1 = 0;
+	style.unused_bits = 0;
 	m_text_obj = new graph::TextObj(style);
 	m_text_obj->SetLayoutAttribute(graph::TextLayoutAttribute_AlignX, 1);
 	m_text_obj->SetLayoutAttribute(graph::TextLayoutAttribute_AlignY, 2);
@@ -252,7 +252,7 @@ AppIconBase::AppIconBase(Widget *parent, CreateParam *param)
 
 	DrawObjAttr label_attr(2);
 
-	label_attr.m_flag1 = false;
+	label_attr.m_sync_size = false;
 	AddDrawObj(DrawObjEntry(common::SharedPtr<graph::DrawObj>(static_cast<graph::DrawObj *>(m_text_obj)), label_attr),
 		   false);
 	GetDrawObj(1)->SetSize(math::v3(54.0f, 54.0f, 0.0f));
@@ -309,7 +309,7 @@ void AppIconBase::UpdateSize()
 	math::v4 size = GetIconSize();
 
 	for (vector<DrawObjEntry>::iterator it = m_drawobjs.begin(); it != m_drawobjs.end(); ++it) {
-		if (!it->m_attr.m_flag1)
+		if (!it->m_attr.m_sync_size)
 			continue;
 		if (it->m_obj.get() != NULL)
 			it->m_obj->IsInherit(graph::PlaneObj::DrawObjType());
@@ -402,7 +402,7 @@ int32_t AppIconBase::HandleTouchNone()
 }
 
 /* raised: let go at an up (0x47), the others consumed */
-int32_t AppIconBase::HandleTouchState4(Event *e)
+int32_t AppIconBase::HandleTouchRaised(Event *e)
 {
 	uint32_t type = e->m_type & 0xffff;
 	uint32_t id = e->m_detail & 0xff;
@@ -418,7 +418,7 @@ int32_t AppIconBase::HandleTouchState4(Event *e)
 	return 1;
 }
 
-void AppIconBase::HandleTouchState3(Event *e)
+void AppIconBase::HandleTouchDragReady(Event *e)
 {
 	uint32_t type = e->m_type & 0xffff;
 	uint32_t id = e->m_detail & 0xff;
@@ -559,10 +559,10 @@ int32_t AppIconBase::HandleTouchEvent(Event *e)
 		HandleTouchHeld(e);
 		break;
 	case 3:
-		HandleTouchState3(e);
+		HandleTouchDragReady(e);
 		break;
 	case 4:
-		HandleTouchState4(e);
+		HandleTouchRaised(e);
 		break;
 	}
 	/* Sony's build still dispatches on the touch event's type here, every case empty */
@@ -678,11 +678,11 @@ AppIconBase::~AppIconBase()
 {
 }
 
-/* the event of the type, its data d0 to d3, dispatched forward from the icon (export
+/* the event of the type, its data val_a to val_d, dispatched forward from the icon (export
    16C6594A) */
-void AppIconBase::SendEvent(int32_t type, int32_t d0, int32_t d1, int32_t d2, int32_t d3)
+void AppIconBase::SendEvent(int32_t type, int32_t val_a, int32_t val_b, int32_t val_c, int32_t val_d)
 {
-	Event e(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, d0, d1, d2, d3);
+	Event e(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, val_a, val_b, val_c, val_d);
 
 	DoEvent(type, &e);
 }

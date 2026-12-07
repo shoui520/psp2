@@ -55,7 +55,7 @@ bool Capability::HasHID()
 bool ScePafMisc_7ED8F03C(void)
 {
 	CheckSystemProgram();
-	return (s_capability.flags & Capability::Flag_7ED8F03C) != 0;
+	return (s_capability.flags & Capability::Flag_NoTeleport) != 0;
 }
 
 bool Capability::HasFrontTouch()

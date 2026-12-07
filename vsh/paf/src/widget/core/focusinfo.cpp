@@ -78,14 +78,14 @@ FocusInfo::FocusInfo()
 	m_cursor = NULL;
 	m_target = NULL;
 	m_previous = NULL;
-	reserved0 = 0;
+	m_unused_focus_word = 0;
 	m_target_pos = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
 	m_touch_move = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
 	m_shape = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
 	m_color = math::v4(0.0f, 191.0f / 255.0f, 1.0f, 1.0f);
 	m_move_mode = 0;
 	m_move_mode_old = 0;
-	reserved1a = math::v4(0.0f, 0.0f, 0.0f, 1.0f);
+	m_unused_focus_vec = math::v4(0.0f, 0.0f, 0.0f, 1.0f);
 	m_leave_time = get_time_internal();
 	m_shown = false;
 	m_was_shown = false;
@@ -1202,7 +1202,7 @@ void FocusPlane::UpdateSize()
 
 	for (vector<FocusShape>::iterator part = m_focus_parts.begin(); part != m_focus_parts.end();
 	     ++part, ++index) {
-		if (!m_drawobjs[index].m_attr.m_flag1 || m_drawobjs[index].m_attr.m_id != 1)
+		if (!m_drawobjs[index].m_attr.m_sync_size || m_drawobjs[index].m_attr.m_id != 1)
 			continue;
 
 		intrusive_ptr<graph::Surface> texture(part->m_texture);

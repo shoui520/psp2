@@ -69,8 +69,8 @@ public:
 		Dirty_Selection = 0x40
 	};
 
-	TextGraphics(thread::RMutex *mutex);
-	virtual ~TextGraphics();
+	__attribute__((noinline)) TextGraphics(thread::RMutex *mutex);
+	__attribute__((noinline)) virtual ~TextGraphics();
 
 	virtual int32_t Update() = 0;
 	virtual int32_t Draw(const math::matrix &world, const math::v4 &color, Shader *shader) = 0;

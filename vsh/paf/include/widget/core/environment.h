@@ -463,7 +463,7 @@ public:
 	uint32_t m_state_a;
 	uint32_t m_state_b;
 	uint32_t m_state_c;
-	uint8_t reserved0[4];
+	uint8_t pad_after_state[4];
 	/* from the first touch's hit to the second's when the pinch began */
 	math::v4 m_dir;
 	/* the z and the y axis of the widget's rotation when the pinch began */
@@ -596,7 +596,7 @@ public:
 	/* the widget the cursor was on before (UpdateHighlight; name ours) */
 	Widget *m_previous;
 	/* set to 0 by the constructor; no reader found */
-	uint32_t reserved0;
+	uint32_t m_unused_focus_word;
 	/* where the target was (its world position) when the cursor left it (name ours) */
 	math::v4 m_target_pos;
 	/* cleared with the other port's where a scroll view takes a touch (name ours, meaning open) */
@@ -609,7 +609,7 @@ public:
 	   the cursor is sized to (name ours) */
 	math::v4 m_shape;
 	/* set to (0, 0, 0, 1) by the constructor; no reader found */
-	math::v4 reserved1a;
+	math::v4 m_unused_focus_vec;
 	/* how the cursor moved last; 1, 6 and 7 hide it at once (Hide; name ours, meaning open) */
 	uint32_t m_move_mode;
 	/* the move mode of the frame before (Update; name ours) */
@@ -626,8 +626,8 @@ public:
 	/* m_target_pos and m_shape hold the last target's (name ours) */
 	bool m_left_saved : 1;
 	bool m_moving_only : 1;
-	uint8_t reserved3 : 3;
-	uint8_t reserved4[3];
+	uint8_t : 3;
+	uint8_t pad_after_flags[3];
 	/* the last moves the focus made (one is kept) and how many */
 	History m_history[1];
 	uint32_t m_history_count;
@@ -635,7 +635,7 @@ public:
 	graph::Surface *m_texture;
 	/* the cursor's widget gave no texture and the default one is used (Show; name ours) */
 	bool m_default_texture;
-	uint8_t reserved5[3];
+	uint8_t pad_after_ready[3];
 	/* the frames the shown state waited to change, up to five (Update; name ours) */
 	int32_t m_show_wait;
 #endif
@@ -666,11 +666,11 @@ public:
 	virtual void GetSurface(intrusive_ptr<graph::Surface> *surface) = 0;
 	virtual int32_t GetResult() = 0;
 	virtual int32_t GetType() = 0;
-	virtual void Reserved5() = 0;
+	virtual void UnusedSlotE() = 0;
 	virtual void AddRef() = 0;
 	virtual void Release() = 0;
-	virtual void Reserved8() = 0;
-	virtual int32_t Reserved9() = 0;
+	virtual void UnusedSlotH() = 0;
+	virtual int32_t CheckStatus() = 0;
 };
 
 /* a draw object's texture the environment waits for: its source, the widget and the object's
@@ -972,7 +972,7 @@ public:
 #else
 	/* set: the widgets the focus leaves are kept in its history (name ours) */
 	bool m_focus_history_on;
-	uint8_t reserved_5a[3];
+	uint8_t pad_after_dirty[3];
 	/* the groups of scene priorities, a vector of four to begin with (Init; name ours) */
 	vector<EntryRange> m_entry_ranges;
 	/* the events of a simulated flick, moved to m_ev_queue by an interval timer of the widget
@@ -980,7 +980,7 @@ public:
 	list<Event> m_delayed_events;
 	/* a gesture was simulated since the last event loop ended (name ours) */
 	bool m_gesture_simulated;
-	uint8_t reserved_37[3];
+	uint8_t pad_after_term[3];
 	/* the scenes by their entry (ShowSceneEntry, GetSceneNum; name ours) */
 	map<int32_t, Widget *> m_scene_entries;
 	/* the scenes asked to be added, with their entries (IsTermAvailable counts them; name ours) */
@@ -990,14 +990,14 @@ public:
 	bool m_scene_restruct;
 	/* set when a scene's layer weights are made again (Scene::UpdateLayerWeight; name ours) */
 	bool m_layer_weight_changed;
-	uint8_t reserved_42[2];
+	uint8_t pad_after_roll[2];
 	/* the display area scale the root surface shows at (names ours) */
 	float m_display_area_scale;
 	bool m_display_area_applied;
 	bool m_display_area_changed;
 	/* a resize of the root surface asked for (ScePafWidget_E8F38C84; names ours) */
 	bool m_resize_pending;
-	uint8_t reserved8a[1];
+	uint8_t pad_after_focus[1];
 	uint16_t m_resize_width;
 	uint16_t m_resize_height;
 	/* the textures waited for; those added and those taken off while the first is walked
@@ -1006,7 +1006,7 @@ public:
 	list<TextureRequest> m_texture_requests_add;
 	list<TextureRequest> m_texture_requests_remove;
 	bool m_texture_requests_busy;
-	uint8_t reserved8c[3];
+	uint8_t pad_after_modal[3];
 	/* the gesture listener of the pad (name ours) */
 	common::SharedPtr<inputdevice::InputListener> m_pad_gesture_listener;
 	/* the gesture listeners of the front (0) and rear (1) touch ports (names ours) */
@@ -1027,8 +1027,8 @@ public:
 	int32_t m_orientation;
 	Resolution *m_env_param;
 	/* cleared by the constructor (meaning open; name ours) */
-	bool m_reserved_flag7;
-	uint8_t reserved7[3];
+	bool m_extra_env_flag;
+	uint8_t pad_after_extra[3];
 	/* the widget whose hit rect is the screen a rear touch scrolls within (TouchScrollSupplier's
 	   rear mochi gesture; name ours) */
 	Widget *m_root_widget;
@@ -1053,7 +1053,7 @@ public:
 	bool m_draw_when_suspended;
 	/* the Framework's InitParam::env_option */
 	bool m_env_option;
-	uint8_t reserved2[3];
+	uint8_t pad_after_touch[3];
 	SoundCallback m_sound_callback;
 	void *m_sound_callback_data;
 	CreateWidgetCallback m_create_widget_callback;
@@ -1089,7 +1089,7 @@ public:
 	bool m_release_focus_beyond;
 	/* the buttons move the focus (ScePafWidget_75FB31F1; name ours) */
 	bool m_focus_enabled;
-	uint8_t reserved4[5];
+	uint8_t pad_after_hit[5];
 	/* the focus cursor and the widget it is on, of the front and the rear panel */
 	FocusInfo m_focus_cursor;
 	FocusInfo m_focus_cursor_rear;
@@ -1140,7 +1140,7 @@ public:
 	bool m_finish_after_draw;
 	/* set by the constructor (meaning open; names ours) */
 	bool m_reserved_flag_c[4];
-	uint8_t reserved6e[1];
+	uint8_t pad_after_flags_c[1];
 	uint32_t m_reserved_word_a;
 	/* three surfaces released by the destructor; no other reader or writer found (names ours) */
 	intrusive_ptr<graph::Surface> m_reserved_surface_a;
@@ -1155,7 +1155,7 @@ public:
 	   sets them; names ours) */
 	void (*m_pre_draw)(void);
 	void (*m_post_draw)(void);
-	uint8_t reserved6b[4];
+	uint8_t pad_after_color[4];
 #endif
 };
 

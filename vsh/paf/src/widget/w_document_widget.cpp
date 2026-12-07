@@ -684,7 +684,7 @@ int32_t DocumentWidget::AttachDrawObj(graph::DrawObj *obj, int32_t obj_id)
 		common::SharedPtr<graph::DrawObj> shared_obj(obj);
 		DrawObjAttr attr((uint32_t)obj_id);
 
-		attr.m_flag1 = false;
+		attr.m_sync_size = false;
 		m_drawobjs.push_back(DrawObjEntry(shared_obj, attr));
 		ret = 0;
 	}

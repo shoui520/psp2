@@ -212,12 +212,12 @@ public:
 
 	static void OnVScrollBarChanged(int32_t type, Handler *self, Event *e, void *data);
 	static void OnHScrollBarChanged(int32_t type, Handler *self, Event *e, void *data);
-	static void OnCaretScrollPos(Timer *t, AnimListener *listener, void *data1, void *data2,
-				     void *data3);
-	static void OnCaretBlinkFadeIn(Timer *t, AnimListener *listener, void *data1, void *data2,
-				       void *data3);
-	static void OnCaretBlinkFadeOut(Timer *t, AnimListener *listener, void *data1, void *data2,
-					void *data3);
+	static void OnCaretScrollPos(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+				     void *extra_context);
+	static void OnCaretBlinkFadeIn(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+				       void *extra_context);
+	static void OnCaretBlinkFadeOut(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+					void *extra_context);
 
 	/* the glow plane (OBJ_GLOW), made by ScePafWidget_AFE7A212 (names ours) */
 	graph::PlaneObj *m_glow;

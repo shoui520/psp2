@@ -254,14 +254,15 @@ void ParamKeys<math::v4>::Normalize()
 
 	curve.keys = m_key[PARAM_KEY_EDIT];
 
-	float p0 = curve.keys.extract_x();
-	float p1 = curve.keys.extract_y();
-	float m0 = curve.keys.extract_z();
-	float m1 = curve.keys.extract_w();
+	float start_val = curve.keys.extract_x();
+	float end_val = curve.keys.extract_y();
+	float start_tangent = curve.keys.extract_z();
+	float end_tangent = curve.keys.extract_w();
 
 	/* the curve as a t^3 + b t^2 + c t + d */
-	curve.coef = math::v4(2.0f * p0 - 2.0f * p1 + m0 + m1, -3.0f * p0 + 3.0f * p1 - 2.0f * m0 - m1,
-			      m0, p0);
+	curve.coef = math::v4(2.0f * start_val - 2.0f * end_val + start_tangent + end_tangent,
+			      -3.0f * start_val + 3.0f * end_val - 2.0f * start_tangent - end_tangent,
+			      start_tangent, start_val);
 
 	float a = curve.coef.extract_x();
 	float b = curve.coef.extract_y();
@@ -292,8 +293,8 @@ void ParamKeys<math::v4>::Normalize()
 		}
 	}
 
-	float lo_y = p0 < p1 ? p0 : p1;
-	float hi_y = p0 > p1 ? p0 : p1;
+	float lo_y = start_val < end_val ? start_val : end_val;
+	float hi_y = start_val > end_val ? start_val : end_val;
 
 	curve.lo = math::v2(0.0f, lo_y);
 	curve.hi = math::v2(1.0f, hi_y);

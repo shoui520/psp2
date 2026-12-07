@@ -352,12 +352,12 @@ void ScreenSurface::SetScissor(int32_t left, int32_t top, uint32_t right, uint32
 	}
 }
 #else
-void ScreenSurface::SetScissor(float x0, float y0, float x1, float y1, bool update)
+void ScreenSurface::SetScissor(float left, float top, float right, float bottom, bool update)
 {
-	int32_t scissor_x0 = ClampToSize((int32_t)sce_paf_roundf(x0), m_width);
-	int32_t scissor_y0 = ClampToSize((int32_t)sce_paf_roundf(y0), m_height);
-	int32_t scissor_x1 = ClampToSize((int32_t)sce_paf_roundf(x1) - 1, m_width);
-	int32_t scissor_y1 = ClampToSize((int32_t)sce_paf_roundf(y1) - 1, m_height);
+	int32_t scissor_x0 = ClampToSize((int32_t)sce_paf_roundf(left), m_width);
+	int32_t scissor_y0 = ClampToSize((int32_t)sce_paf_roundf(top), m_height);
+	int32_t scissor_x1 = ClampToSize((int32_t)sce_paf_roundf(right) - 1, m_width);
+	int32_t scissor_y1 = ClampToSize((int32_t)sce_paf_roundf(bottom) - 1, m_height);
 
 	if (m_scissor_x0 == scissor_x0 && m_scissor_y0 == scissor_y0 &&
 	    m_scissor_x1 == scissor_x1 && m_scissor_y1 == scissor_y1)
@@ -547,20 +547,20 @@ int32_t ScreenSurface::Begin_(SceGxmRenderTarget *render_target, SceGxmSyncObjec
 	viewport.m_y1 = (int32_t)scene_size.extract_y();
 	ScePafGraphics_93CBC733(gl, viewport);
 
-	int32_t x0 = m_scissor_x0;
-	int32_t y0 = m_scissor_y0;
-	int32_t x1 = m_scissor_x1;
-	int32_t y1 = m_scissor_y1;
+	int32_t clip_left = m_scissor_x0;
+	int32_t clip_top = m_scissor_y0;
+	int32_t clip_right = m_scissor_x1;
+	int32_t clip_bottom = m_scissor_y1;
 
-	if (x0 < 0)
-		x0 = 0;
-	if (y0 < 0)
-		y0 = 0;
-	if (x1 > m_width - 1)
-		x1 = m_width - 1;
-	if (y1 > m_height - 1)
-		y1 = m_height - 1;
-	sceGxmColorSurfaceSetClip(color_surface, x0, y0, x1, y1);
+	if (clip_left < 0)
+		clip_left = 0;
+	if (clip_top < 0)
+		clip_top = 0;
+	if (clip_right > m_width - 1)
+		clip_right = m_width - 1;
+	if (clip_bottom > m_height - 1)
+		clip_bottom = m_height - 1;
+	sceGxmColorSurfaceSetClip(color_surface, clip_left, clip_top, clip_right, clip_bottom);
 #ifndef PAF_BUILD_2014
 	sceGxmSetYuvProfile(arl::Gl()->m_context, m_yuv_csc_index, m_yuv_profile);
 #endif
@@ -611,12 +611,12 @@ int32_t ScreenSurface::GenTexture()
 	return ret;
 }
 
-void ScreenSurface::SetClip(float x0, float y0, float x1, float y1, bool update)
+void ScreenSurface::SetClip(float left, float top, float right, float bottom, bool update)
 {
-	m_clip_x0 = ClampToSize((int32_t)sce_paf_roundf(x0), m_width);
-	m_clip_y0 = ClampToSize((int32_t)sce_paf_roundf(y0), m_height);
-	m_clip_x1 = ClampToSize((int32_t)sce_paf_roundf(x1) - 1, m_width);
-	m_clip_y1 = ClampToSize((int32_t)sce_paf_roundf(y1) - 1, m_height);
+	m_clip_x0 = ClampToSize((int32_t)sce_paf_roundf(left), m_width);
+	m_clip_y0 = ClampToSize((int32_t)sce_paf_roundf(top), m_height);
+	m_clip_x1 = ClampToSize((int32_t)sce_paf_roundf(right) - 1, m_width);
+	m_clip_y1 = ClampToSize((int32_t)sce_paf_roundf(bottom) - 1, m_height);
 	if (update && arl::Gl()->m_context != NULL)
 		sceGxmSetRegionClip(arl::Gl()->m_context, SCE_GXM_REGION_CLIP_OUTSIDE, m_clip_x0,
 				    m_clip_y0, m_clip_x1, m_clip_y1);

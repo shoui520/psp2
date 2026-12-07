@@ -123,6 +123,11 @@ public:
 	{
 		return sce::Vectormath::Simd::Aos::allElemEqual(getImpl(), rhs.getImpl()).getAsBool();
 	}
+
+	PAF_V4_OP_INLINE bool operator!=(v4 rhs) const
+	{
+		return !(*this == rhs);
+	}
 #undef PAF_V4_OP_INLINE
 
 	sce::Vectormath::Simd::floatInVec dot(v4 other) const

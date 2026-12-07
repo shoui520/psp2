@@ -248,7 +248,7 @@ static void ShortenAngles(math::v4 &from, const math::v4 &to)
 	}
 }
 
-void AnimListenerV4::OnTick(void *data1, void *data2)
+void AnimListenerV4::OnTick(void *tick_context, void *user_context)
 {
 	if (m_widget != NULL) {
 		if (m_prop != NULL) {
@@ -260,35 +260,35 @@ void AnimListenerV4::OnTick(void *data1, void *data2)
 			}
 
 			math::v4 t = m_timer->GetValueV4();
-			Vector4 p0 = m_anim_data[0].getImpl();
-			Vector4 p1 = m_anim_data[1].getImpl();
+			Vector4 start_val = m_anim_data[0].getImpl();
+			Vector4 end_val = m_anim_data[1].getImpl();
 			Vector4 result;
 
 			if (m_prop->m_type == 0x10007) {
 				math::quaternion q = math::quaternion::Slerp(
-					math::quaternion(sce::Vectormath::Simd::Aos::Quat(p0)),
-					math::quaternion(sce::Vectormath::Simd::Aos::Quat(p1)), t.extract_x(),
+					math::quaternion(sce::Vectormath::Simd::Aos::Quat(start_val)),
+					math::quaternion(sce::Vectormath::Simd::Aos::Quat(end_val)), t.extract_x(),
 					1.0e-4f);
 
 				result = Vector4(q.getImpl()) / sce::Vectormath::Simd::Aos::length(q.getImpl());
 			} else if (m_herm_data != NULL) {
-				Vector4 h0 = m_herm_data[0].getImpl();
-				Vector4 h1 = m_herm_data[1].getImpl();
+				Vector4 start_tan = m_herm_data[0].getImpl();
+				Vector4 end_tan = m_herm_data[1].getImpl();
 				Vector4 tv = t.getImpl();
-				Vector4 t2 = mulPerElem(tv, tv);
-				Vector4 a = mulPerElem(p0, Vector4(-3.0f)) - mulPerElem(h0, Vector4(2.0f)) +
-					    mulPerElem(p1, Vector4(3.0f));
-				Vector4 d = mulPerElem(((mulPerElem(p0, Vector4(2.0f)) + h0) -
-							mulPerElem(p1, Vector4(2.0f))) + h1,
-						       mulPerElem(t2, tv)) +
-					    mulPerElem(a - h1, t2) + mulPerElem(h0, tv);
+				Vector4 t_sq = mulPerElem(tv, tv);
+				Vector4 a = mulPerElem(start_val, Vector4(-3.0f)) - mulPerElem(start_tan, Vector4(2.0f)) +
+					    mulPerElem(end_val, Vector4(3.0f));
+				Vector4 d = mulPerElem(((mulPerElem(start_val, Vector4(2.0f)) + start_tan) -
+							mulPerElem(end_val, Vector4(2.0f))) + end_tan,
+						       mulPerElem(t_sq, tv)) +
+					    mulPerElem(a - end_tan, t_sq) + mulPerElem(start_tan, tv);
 
-				result = d + p0;
+				result = d + start_val;
 			} else {
-				result = mulPerElem(p1 - p0, t.getImpl()) + p0;
+				result = mulPerElem(end_val - start_val, t.getImpl()) + start_val;
 			}
 			if (m_timer->m_state == Timer::State_Finished)
-				result = p1;
+				result = end_val;
 			if (m_keep_x || m_keep_y || m_keep_z || m_keep_w) {
 				math::v4 cur = m_prop->m_cb_get(this);
 
@@ -330,33 +330,34 @@ void AnimListenerV4Resolution::OnTick(void *tick_context, void *user_context)
 }
 #endif
 
-void AnimListenerF1::OnTick(void *data1, void *data2)
+void AnimListenerF1::OnTick(void *tick_context, void *user_context)
 {
 	if (m_prop != NULL) {
-		float p0 = m_anim_data[0];
+		float start_val = m_anim_data[0];
 
 		if (m_timer->m_first_tick) {
-			p0 = m_prop->m_cb_get(this);
-			m_anim_data[0] = p0;
+			start_val = m_prop->m_cb_get(this);
+			m_anim_data[0] = start_val;
 		}
 
-		float p1 = m_anim_data[1];
+		float end_val = m_anim_data[1];
 		float t = m_timer->m_mapped_x;
-		float result = (p1 - p0) * t;
+		float result = (end_val - start_val) * t;
 
 		if (m_herm_data != NULL) {
-			float h0 = m_herm_data[0];
-			float h1 = m_herm_data[1];
-			float t2 = t * t;
-			float t3 = t2 * t;
-			float a = (h0 * 2.0f - p0 * -3.0f) + p1 * 3.0f;
+			float start_tan = m_herm_data[0];
+			float end_tan = m_herm_data[1];
+			float t_sq = t * t;
+			float t_cu = t_sq * t;
+			float a = (start_tan * 2.0f - start_val * -3.0f) + end_val * 3.0f;
 
-			result = ((a - h1) * t2) + ((((p0 * 2.0f) + h0) - p1 * 2.0f) + h1) * t3;
-			result = result + h0 * t;
+			result = ((a - end_tan) * t_sq) +
+				 ((((start_val * 2.0f) + start_tan) - end_val * 2.0f) + end_tan) * t_cu;
+			result = result + start_tan * t;
 		}
-		result = result + p0;
+		result = result + start_val;
 		if (m_timer->m_state == Timer::State_Finished)
-			result = p1;
+			result = end_val;
 		m_prop->m_cb_set(this, result);
 	}
 	if (m_cb_anim != NULL)
@@ -525,7 +526,7 @@ void TexAnimListenerObj::TexAnim(float rate)
 	SetFrameRegion(this, rate);
 }
 
-void TexAnimListenerObj::OnTick(void *data1, void *data2)
+void TexAnimListenerObj::OnTick(void *tick_context, void *user_context)
 {
 	SetFrameRegion(this, m_timer->m_mapped_x);
 }
@@ -546,28 +547,28 @@ void AnimQueueBase::LoopBackTangents(AnimListener *prev)
 		if (prev->m_semantic == AnimListener::SEMANTIC_V4) {
 			AnimListenerV4 *a = static_cast<AnimListenerV4 *>(prev);
 			AnimListenerV4 *f = static_cast<AnimListenerV4 *>(front);
-			Vector4 h1(0.0f);
+			Vector4 prev_end_tan(0.0f);
 
 			if (a->m_herm_data != NULL)
-				h1 = a->m_herm_data[1].getImpl();
+				prev_end_tan = a->m_herm_data[1].getImpl();
 
 			Vector4 start = a->m_anim_data[0].getImpl();
 			Vector4 target = a->m_anim_data[1].getImpl();
 			Vector4 next = f->GetTargetV4()->getImpl();
 			Vector4 slope = mulPerElem(next - target, Vector4(0.3f));
-			Vector4 h0;
+			Vector4 next_start_tan;
 
-			if (sce::Vectormath::Simd::Aos::allElemEqual(h1, Vector4(0.0f)).getAsBool())
-				h0 = mulPerElem(target - start, Vector4(0.85f));
+			if (sce::Vectormath::Simd::Aos::allElemEqual(prev_end_tan, Vector4(0.0f)).getAsBool())
+				next_start_tan = mulPerElem(target - start, Vector4(0.85f));
 			else
-				h0 = mulPerElem(h1, Vector4(0.85f));
-			h0 = h0 + slope;
+				next_start_tan = mulPerElem(prev_end_tan, Vector4(0.85f));
+			next_start_tan = next_start_tan + slope;
 
-			Vector4 end = h0 + target;
+			Vector4 end = next_start_tan + target;
 
 			if (f->m_herm_data == NULL)
 				f->m_herm_data = new math::v4[2];
-			f->m_herm_data[0] = math::v4(h0);
+			f->m_herm_data[0] = math::v4(next_start_tan);
 			f->m_herm_data[1] = math::v4(next - end);
 			f->m_anim_data[0] = math::v4(target);
 			f->m_anim_data[1] = math::v4(next);
@@ -576,24 +577,24 @@ void AnimQueueBase::LoopBackTangents(AnimListener *prev)
 		if (prev->m_semantic == AnimListener::SEMANTIC_FLOAT) {
 			AnimListenerF1 *a = static_cast<AnimListenerF1 *>(prev);
 			AnimListenerF1 *f = static_cast<AnimListenerF1 *>(front);
-			float h1 = 0.0f;
+			float prev_end_tan = 0.0f;
 
 			if (a->m_herm_data != NULL)
-				h1 = a->m_herm_data[1];
+				prev_end_tan = a->m_herm_data[1];
 
 			float start = a->m_anim_data[0];
 			float target = a->m_anim_data[1];
 			float next = *f->GetTargetF();
 
-			if (h1 == 0.0f)
-				h1 = target - start;
+			if (prev_end_tan == 0.0f)
+				prev_end_tan = target - start;
 
-			float h0 = (h1 * 0.85f) + ((next - target) * 0.3f);
+			float next_start_tan = (prev_end_tan * 0.85f) + ((next - target) * 0.3f);
 
 			if (f->m_herm_data == NULL)
 				f->m_herm_data = new float[2];
-			f->m_herm_data[0] = h0;
-			f->m_herm_data[1] = next - (target + h0);
+			f->m_herm_data[0] = next_start_tan;
+			f->m_herm_data[1] = next - (target + next_start_tan);
 			f->m_anim_data[0] = target;
 			f->m_anim_data[1] = next;
 		}
@@ -679,7 +680,7 @@ int32_t AnimQueue::EraseFront(bool auto_delete, uint32_t slot)
 	return ret;
 }
 
-float AnimQueue::DoTick(void *data1, void *data2)
+float AnimQueue::DoTick(void *tick_context, void *user_context)
 {
 	AnimQueueBase *move = m_queue[0];
 	AnimQueueBase *loop = m_queue[2];
@@ -757,7 +758,7 @@ float AnimQueue::DoTick(void *data1, void *data2)
 
 			if (front != NULL)
 				front->m_slot_type = i;
-			ticked = m_queue[i]->DoTick(data1, data2);
+			ticked = m_queue[i]->DoTick(tick_context, user_context);
 			if (ticked > total)
 				total = ticked;
 			if (m_queue[i]->Size() == 0) {

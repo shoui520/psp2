@@ -110,7 +110,7 @@ public:
 	/* 0x8109f94c: the amplitudes from the spectrum and the random values */
 	void GenerateH0();
 	/* 0x8109fc6e: the amplitudes turned by their phases into the spectrum, the phases moved on */
-	void UpdateSpectrum(const vector<math::v2> &h0, vector<math::v2> &spectrum);
+	void UpdateSpectrum(const vector<math::v2> &initial_spectrum, vector<math::v2> &spectrum);
 	/* 0x8109fd46: every phase at 0, turned on each update by its frequency */
 	void InitPhases();
 	/* 0x810a000c: the amplitudes made again */

@@ -48,7 +48,7 @@ public:
 	void FreeLongLifeHeap(void *ptr);
 	void *AllocInstantHeap(size_t size);
 	void FreeInstantHeap(void *ptr);
-	int32_t AddCache(CacheBase *cache, job::JobQueue *q0, job::JobQueue *q1);
+	int32_t AddCache(CacheBase *cache, job::JobQueue *io_queue, job::JobQueue *decode_queue);
 
 	/* The first cache of path whose option is option's, NULL for an empty path. */
 	template<class T>
@@ -60,8 +60,8 @@ public:
 	 */
 	template<class T, class P>
 	int32_t CreateCache(const string &path, intrusive_ptr<P> &ptr,
-			    const typename T::Option *option, job::JobQueue *q0,
-			    job::JobQueue *q1);
+			    const typename T::Option *option, job::JobQueue *io_queue,
+			    job::JobQueue *decode_queue);
 
 	static thread::RMutex m_rmutex;
 
@@ -111,8 +111,8 @@ T *CacheManagerImpl::FindCache(const string &path, const typename T::Option *opt
 
 template<class T, class P>
 int32_t CacheManagerImpl::CreateCache(const string &path, intrusive_ptr<P> &ptr,
-				      const typename T::Option *option, job::JobQueue *q0,
-				      job::JobQueue *q1)
+				      const typename T::Option *option, job::JobQueue *io_queue,
+				      job::JobQueue *decode_queue)
 {
 	int32_t ret;
 
@@ -150,7 +150,7 @@ int32_t CacheManagerImpl::CreateCache(const string &path, intrusive_ptr<P> &ptr,
 	uint32_t status = cache->GetJobStatus();
 
 	if (status == 0) {
-		ret = AddCache(cache, q0, q1);
+		ret = AddCache(cache, io_queue, decode_queue);
 		if (ret < 0) {
 			ptr.clear();
 			return ret;

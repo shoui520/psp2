@@ -67,7 +67,7 @@ int32_t CompositeButton::InsertDrawObj(common::SharedPtr<graph::DrawObj> &obj, i
 		vector<DrawObjEntry>::iterator it = FindDrawObj(id);
 
 		if (it != m_drawobjs.end())
-			it->m_attr.m_flag1 = update;
+			it->m_attr.m_sync_size = update;
 		SwapDrawObj(obj, id);
 	} else {
 		if (m_drawobjs.size() >= 0x400)
@@ -76,7 +76,7 @@ int32_t CompositeButton::InsertDrawObj(common::SharedPtr<graph::DrawObj> &obj, i
 		common::SharedPtr<graph::DrawObj> ptr(obj);
 		DrawObjAttr attr(id);
 
-		attr.m_flag1 = update;
+		attr.m_sync_size = update;
 		Widget::InsertDrawObj(LowerBoundDrawObj(id), DrawObjEntry(ptr, attr), update);
 	}
 	return 0;

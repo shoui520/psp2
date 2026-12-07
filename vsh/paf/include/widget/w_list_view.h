@@ -717,9 +717,9 @@ public:
 		/* a size was given to the cell */
 		bool m_cell_size_set;
 		bool reserved;
-		uint16_t reserved2;
+		uint16_t m_pad_after_flag;
 
-		CreateParam() : m_cell_size_set(false), reserved(false), reserved2(0)
+		CreateParam() : m_cell_size_set(false), reserved(false), m_pad_after_flag(0)
 		{
 		}
 	};

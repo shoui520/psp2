@@ -100,7 +100,7 @@ struct SceImeVshParam {
 	uint8_t enterLabel;
 	/* whether a focus is shown (ScePafWidget_529FB877) */
 	uint8_t focusShown;
-	uint8_t reserved0[2];
+	uint8_t unused_head[2];
 	uint32_t sdkVersion;
 	uint8_t reserved[12];
 };

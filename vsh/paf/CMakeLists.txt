@@ -490,6 +490,82 @@ target_link_options(vs0_sys_external_libpaf PRIVATE -Wl,--gc-sections)
 # libsas passes floats in VFP registers (-mfloat-abi=hard) and the rest of libpaf does not;
 # psp2ld does not compare the objects' float ABI attributes, GNU ld does unless told not to
 target_link_options(vs0_sys_external_libpaf PRIVATE -Wl,--no-warn-mismatch)
+# Functions present in Sony's linked libpaf with 0 direct BL callers (init_array/atexit hooks,
+# static-archive libsas/libdeflt/libgcc/giflib/libtiff entries, and 2-byte unused stubs kept
+# by psp2ld) that GNU ld --gc-sections would otherwise drop.
+target_link_options(vs0_sys_external_libpaf PRIVATE
+	-Wl,--undefined=_ZN3paf5image10BmpContext12TracePaletteEv
+	-Wl,--undefined=_ZN3paf5image10BmpContext9TraceOpenEv
+	-Wl,--undefined=_ZN3paf5image8BmpCodec11TraceDecodeEv
+	-Wl,--undefined=_Z10PngWarningP14png_struct_defPKc
+	-Wl,--undefined=_ZN3paf11inputdevice11hidkeyboard8ReservedEv
+	-Wl,--undefined=CallListListenerInitialize
+	-Wl,--undefined=SharedPtrInitialize
+	-Wl,--undefined=PrintGifError
+	-Wl,--undefined=TIFFMergeFieldInfo
+	-Wl,--undefined=_TIFFGetExifFieldInfo
+	-Wl,--undefined=TIFFCurrentRow
+	-Wl,--undefined=TIFFSetFileName
+	-Wl,--undefined=_ZN3paf5graph3arl14SceneDataStack6UnusedEv
+	-Wl,--undefined=_ZN3paf5graph3arl13TextureObject7Unused2Ev
+	-Wl,--undefined=_ZN3paf5graph14TextLayoutLine3NopEv
+	-Wl,--undefined=_ZN3paf5graph8Renderer11DrawNothingEv
+	-Wl,--undefined=_ZN3paf5graph13PanelRenderer7Unused0Ev
+	-Wl,--undefined=_ZN3paf5graph13PanelRenderer7Unused1Ev
+	-Wl,--undefined=_ZN3paf5graph16PageTurnRenderer7Unused0Ev
+	-Wl,--undefined=_ZN3paf5graph16PageTurnRenderer7Unused1Ev
+	-Wl,--undefined=_ZN3paf5graph12EffectUnusedEv
+	-Wl,--undefined=_ZN3paf5graph17WaveSwitchNothingEv
+	-Wl,--undefined=_ZN3paf2ui4Text9DoNothingEv
+	-Wl,--undefined=_ZN3paf2ui17ImeListenerUnusedEv
+	-Wl,--undefined=PafCrtManagerDestruct
+	-Wl,--undefined=PafCrtManagerInitialize
+	-Wl,--undefined=StdioInitialize
+	-Wl,--undefined=GlobalHeapDestruct
+	-Wl,--undefined=GlobalHeapInitialize
+	-Wl,--undefined=sceZlibGetCompressedData
+	-Wl,--undefined=sceZlibIsValid
+	-Wl,--undefined=sceSasCore
+	-Wl,--undefined=sceSasCoreWithMix
+	-Wl,--undefined=sceSasExit
+	-Wl,--undefined=sceSasGetDryPeak
+	-Wl,--undefined=sceSasGetEndState
+	-Wl,--undefined=sceSasGetEnvelope
+	-Wl,--undefined=sceSasGetGrain
+	-Wl,--undefined=sceSasGetNeededMemorySize
+	-Wl,--undefined=sceSasGetOutputmode
+	-Wl,--undefined=sceSasGetPauseState
+	-Wl,--undefined=sceSasGetPreMasterPeak
+	-Wl,--undefined=sceSasGetWetPeak
+	-Wl,--undefined=sceSasInitWithGrain
+	-Wl,--undefined=sceSasSetADSR
+	-Wl,--undefined=sceSasSetADSRmode
+	-Wl,--undefined=sceSasSetDistortion
+	-Wl,--undefined=sceSasSetEffect
+	-Wl,--undefined=sceSasSetEffectParam
+	-Wl,--undefined=sceSasSetEffectType
+	-Wl,--undefined=sceSasSetEffectVolume
+	-Wl,--undefined=sceSasSetGrain
+	-Wl,--undefined=sceSasSetKeyOff
+	-Wl,--undefined=sceSasSetKeyOn
+	-Wl,--undefined=sceSasSetNoise
+	-Wl,--undefined=sceSasSetOutputmode
+	-Wl,--undefined=sceSasSetPause
+	-Wl,--undefined=sceSasSetPitch
+	-Wl,--undefined=sceSasSetSL
+	-Wl,--undefined=sceSasSetSimpleADSR
+	-Wl,--undefined=sceSasSetVoice
+	-Wl,--undefined=sceSasSetVoicePCM
+	-Wl,--undefined=sceSasSetVolume
+	-Wl,--undefined=__fixdfdi
+	-Wl,--undefined=__aeabi_drsub
+	-Wl,--undefined=__aeabi_uldivmod
+	-Wl,--undefined=_ZNK3paf2ui6Widget24get_resolution_data_pairEPKNS0_14ResolutionDataEjjjPS4_S5_
+	-Wl,--undefined=_ZN3paf5graph12TextGraphicsC2EPNS_6thread6RMutexE
+	-Wl,--undefined=_ZN3paf5graph12TextGraphicsD2Ev
+	-Wl,--undefined=_ZN3paf2ui19DragGestureListenerC2EjjPv
+	-Wl,--undefined=_ZN3paf2ui19DragGestureListenerD2Ev
+)
 
 # libSceDeflt (the SDK's deflate, built from sys/sdk/target/src/deflt) was built with GCC 4.8 like
 # the SDK's other libraries; deflate.S is sceDeflateDecompress as Sony's assembly has it (libpaf's
@@ -589,6 +665,7 @@ set_source_files_properties(src/widget/w_sliding_drawer.cpp PROPERTIES COMPILE_O
 set_source_files_properties(src/widget/w_speech_balloon.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 set_source_files_properties(src/widget/w_spin_base.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 set_source_files_properties(src/widget/w_state_button_base.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
+set_source_files_properties(src/widget/gesture_drag.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=50)
 
 # libjpeg was built with SNC's default budget, 32 (its manual: the old -Xinllev's equivalent):
 # read_markers inlines get_soi, get_dac, get_dri and first_marker, while write_scan_header and

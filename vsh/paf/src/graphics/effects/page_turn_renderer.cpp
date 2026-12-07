@@ -220,8 +220,8 @@ GetPointLightPack2(const PointLightSphereParamSet::Values &values)
 }
 
 PageTurnRenderer::PageTurnRenderer(const string &dir)
-	: m_shaders(new PageTurnShaders), m_debug_transform(false), m_unused_flag0(false),
-	  m_unused_flag1(false), m_unused_flag2(false), m_wireframe(false), m_unused_flag3(false),
+	: m_shaders(new PageTurnShaders), m_debug_transform(false), m_extra_flag_a(false),
+	  m_extra_flag_b(false), m_extra_flag_c(false), m_wireframe(false), m_extra_flag_d(false),
 	  m_manager("PageTurnRenderer"), m_frame(-1), m_material(m_manager, ""),
 	  m_light(m_manager, ""), m_shadow_light(m_manager, "for_shadow"),
 	  m_turn_page(m_manager, ""), m_draw_material(true),

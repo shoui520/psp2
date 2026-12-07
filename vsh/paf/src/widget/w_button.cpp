@@ -60,7 +60,7 @@ static graph::PlaneObj *CreateBg(Button *button)
 	style.deepen_color = 0;
 	style.reduce_transparency = 0;
 	style.surface_draw = 0;
-	style.reserved1 = 0;
+	style.unused_bits = 0;
 
 	graph::PlaneObj *obj = new graph::PlaneObj(style);
 	common::SharedPtr<graph::DrawObj> ptr(obj);
@@ -83,13 +83,13 @@ static graph::TextObj *CreateLabel(Button *button)
 	style.deepen_color = 0;
 	style.reduce_transparency = 0;
 	style.surface_draw = 0;
-	style.reserved1 = 0;
+	style.unused_bits = 0;
 
 	graph::TextObj *obj = new graph::TextObj(style);
 	common::SharedPtr<graph::DrawObj> ptr(static_cast<graph::DrawObj *>(obj));
 	Widget::DrawObjAttr attr(Button::OBJ_LABEL);
 
-	attr.m_flag1 = false;
+	attr.m_sync_size = false;
 	button->InsertDrawObj(button->LowerBoundDrawObj(Button::OBJ_LABEL),
 			      Widget::DrawObjEntry(ptr, attr), false);
 	return (graph::TextObj *)ptr.get();
@@ -107,7 +107,7 @@ static graph::PlaneObj *CreateHighlight(Button *button)
 	style.deepen_color = 0;
 	style.reduce_transparency = 0;
 	style.surface_draw = 0;
-	style.reserved1 = 0;
+	style.unused_bits = 0;
 
 	graph::PlaneObj *obj = new graph::PlaneObj(style);
 	common::SharedPtr<graph::DrawObj> ptr(obj);
@@ -390,7 +390,7 @@ void Button::GetFitGeometry(math::v4 *size, math::v4 *offs) const
 	vector<DrawObjEntry> &objs = const_cast<vector<DrawObjEntry> &>(m_drawobjs);
 
 	for (vector<DrawObjEntry>::iterator it = objs.begin(); it != objs.end(); ++it) {
-		if (it->m_attr.m_flag1)
+		if (it->m_attr.m_sync_size)
 			continue;
 
 		graph::DrawObj *obj = it->m_obj.get();

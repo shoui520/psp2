@@ -41,9 +41,10 @@ public:
 /* an animated glyph: a page per frame, each shown for its delay in milliseconds (names ours) */
 class TextSurfaceAnim : public TextSurface {
 public:
-	TextSurfaceAnim(SurfacePool *pool, int32_t width, int32_t height, ImageMode format,
-			ImageOrder order, int32_t num_page, int32_t num_level, bool reserved,
-			bool alpha_mask);
+	__attribute__((noinline)) TextSurfaceAnim(SurfacePool *pool, int32_t width, int32_t height,
+						  ImageMode format, ImageOrder order,
+						  int32_t num_page, int32_t num_level,
+						  bool reserved, bool alpha_mask);
 	virtual ~TextSurfaceAnim();
 	/* the next frame shown once the frame's delay has passed */
 	virtual int32_t Prepare();

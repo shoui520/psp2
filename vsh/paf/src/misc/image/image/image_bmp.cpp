@@ -30,8 +30,8 @@ namespace image {
 struct BmpFileHeader {
 	uint16_t bfType;
 	uint32_t bfSize;
-	uint16_t bfReserved1;
-	uint16_t bfReserved2;
+	uint16_t bfAppReservedA;
+	uint16_t bfAppReservedB;
 	uint32_t bfOffBits;
 };
 
@@ -136,10 +136,10 @@ public:
 		File *m_file;
 		uint8_t *m_addr;
 	};
-	uint32_t m_padding0;
+	uint32_t m_align_after_source;
 	int64_t m_size;
 	uint32_t m_position;
-	uint32_t m_padding1;
+	uint32_t m_align_after_position;
 	int64_t m_offset;
 	BmpFileHeader m_fileheader;
 	BmpInfoHeader m_infoheader;
@@ -1106,8 +1106,8 @@ int32_t paf::image::SaveBmp(const char *filename, const void *addr, uint32_t pit
 	BmpFileHeader *fileheader = (BmpFileHeader *)data;
 	fileheader->bfType = 'B' | 'M' << 8;
 	fileheader->bfSize = size;
-	fileheader->bfReserved1 = 0;
-	fileheader->bfReserved2 = 0;
+	fileheader->bfAppReservedA = 0;
+	fileheader->bfAppReservedB = 0;
 	fileheader->bfOffBits = sizeof(BmpFileHeader) + sizeof(BmpInfoHeader);
 
 	BmpInfoHeader *infoheader = (BmpInfoHeader *)(data + sizeof(BmpFileHeader));
@@ -1384,11 +1384,11 @@ bool BmpCodec::Close()
 }
 
 static bool ReadLine16(uint8_t *dst, const ImageRect *rect, BmpContext *ctx, void *buf,
-		       size_t size, int32_t arg0, int32_t arg1, const BmpMasks *masks);
+		       size_t size, int32_t line_opt_a, int32_t line_opt_b, const BmpMasks *masks);
 static bool ReadLine24(uint8_t *dst, const ImageRect *rect, BmpContext *ctx, void *buf,
-		       size_t size, int32_t arg0, int32_t arg1, const BmpMasks *masks);
+		       size_t size, int32_t line_opt_a, int32_t line_opt_b, const BmpMasks *masks);
 static bool ReadLine32(uint8_t *dst, const ImageRect *rect, BmpContext *ctx, void *buf,
-		       size_t size, int32_t arg0, int32_t arg1, const BmpMasks *masks);
+		       size_t size, int32_t line_opt_a, int32_t line_opt_b, const BmpMasks *masks);
 
 bool BmpCodec::BeginLines(const ImageAttribute *attr, const ImageArray *images, uint32_t *pitch,
 			  bool *topdown)
@@ -1471,7 +1471,7 @@ bool BmpCodec::SkipLine()
 }
 
 static bool ReadLine16(uint8_t *dst, const ImageRect *rect, BmpContext *ctx, void *buf,
-		       size_t size, int32_t arg0, int32_t arg1, const BmpMasks *masks)
+		       size_t size, int32_t line_opt_a, int32_t line_opt_b, const BmpMasks *masks)
 {
 	if (!ctx->Read(buf, size))
 		return false;
@@ -1490,7 +1490,7 @@ static bool ReadLine16(uint8_t *dst, const ImageRect *rect, BmpContext *ctx, voi
 }
 
 static bool ReadLine24(uint8_t *dst, const ImageRect *rect, BmpContext *ctx, void *buf,
-		       size_t size, int32_t arg0, int32_t arg1, const BmpMasks *masks)
+		       size_t size, int32_t line_opt_a, int32_t line_opt_b, const BmpMasks *masks)
 {
 	if (!ctx->Read(buf, size))
 		return false;
@@ -1508,7 +1508,7 @@ static bool ReadLine24(uint8_t *dst, const ImageRect *rect, BmpContext *ctx, voi
 }
 
 static bool ReadLine32(uint8_t *dst, const ImageRect *rect, BmpContext *ctx, void *buf,
-		       size_t size, int32_t arg0, int32_t arg1, const BmpMasks *masks)
+		       size_t size, int32_t line_opt_a, int32_t line_opt_b, const BmpMasks *masks)
 {
 	if (!ctx->Read(buf, size))
 		return false;

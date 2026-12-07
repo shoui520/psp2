@@ -430,8 +430,8 @@ public:
 		struct {
 			/* a touch press holds it (HandleLongPress; name ours) */
 			bool m_touch_held : 1;
-			bool m_touch_state1 : 1;
-			bool m_touch_state2 : 1;
+			bool m_selecting : 1;
+			bool m_editing : 1;
 		};
 		int8_t m_touch_states;
 	};
@@ -484,7 +484,7 @@ public:
 	int32_t m_url_scheme;
 	int32_t m_auto_scroll;
 	float m_auto_scroll_speed;
-	IDParam m_placeholder;
+	IDParam m_hint_text;
 	IDParam m_scroll_view;
 #ifndef PAF_BUILD_2014
 	bool m_long_press_text_auto_scroll_mode;
@@ -554,7 +554,7 @@ int32_t ScePafWidget_D56954F6(paf::ui::Text *text);
 int32_t ScePafWidget_374B1ECF(paf::ui::Text *text, const paf::wstring &str);
 /* links made for the e-mail addresses in the string (auto_link_detect bit 1) */
 int32_t ScePafWidget_F7F1BE9A(paf::ui::Text *text, const paf::wstring &str);
-/* its text object's placeholder style and string, and the placeholder string got (names
+/* its text object's hint_text style and string, and the hint_text string got (names
    after graph::TextObj's) */
 int32_t ScePafWidget_BC74324A(paf::ui::Text *text, const paf::graph::TextStyle &style);
 int32_t ScePafWidget_3CA096AE(paf::ui::Text *text, const paf::wstring &str);

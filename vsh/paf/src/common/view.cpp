@@ -33,7 +33,7 @@ View::~View()
 
 void ScePafCommon_E234DA6E(View *self, Plugin *plugin, ui::Widget *widget)
 {
-	WidgetResourceInfo *info = static_cast<WidgetResourceInfo *>(widget->m_user_data2[0]);
+	WidgetResourceInfo *info = static_cast<WidgetResourceInfo *>(widget->m_typed_user_data[0]);
 	cxml::Element page = plugin->m_rscobj->GetTableElement(resource::TableType_Page);
 
 	if (info != NULL) {

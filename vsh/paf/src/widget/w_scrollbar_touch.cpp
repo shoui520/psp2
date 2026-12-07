@@ -166,7 +166,7 @@ void ScrollBarTouch::CreateBaseGlow()
 
 	DrawObjAttr attr(OBJ_BASE_GLOW);
 
-	attr.m_flag1 = false;
+	attr.m_sync_size = false;
 	AddDrawObj(DrawObjEntry(ptr, attr), false);
 	ShowGlow(OBJ_BASE_GLOW, m_page_touch_id >= 0);
 }

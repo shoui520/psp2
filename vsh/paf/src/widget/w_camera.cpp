@@ -872,10 +872,10 @@ int32_t Camera::add_obj(Widget *root, graph::DrawInfo &info)
 
 		Vector2 corner2 = sce::Vectormath::Simd::Aos::mulPerElem(flip.getImpl(), col0);
 		Vector2 corner3 = sce::Vectormath::Simd::Aos::mulPerElem(flip.getImpl(), col1);
-		Vector2 ext0(corner2.getX() + corner2.getY(), corner3.getX() + corner3.getY());
-		Vector2 ext1(corner0.getX() + corner0.getY(), corner1.getX() + corner1.getY());
+		Vector2 extent_a(corner2.getX() + corner2.getY(), corner3.getX() + corner3.getY());
+		Vector2 extent_b(corner0.getX() + corner0.getY(), corner1.getX() + corner1.getY());
 		math::v2 ext = math::v2(mulPerElem(
-			maxPerElem(absPerElem(ext0), absPerElem(ext1)), m_inv_scale.getImpl()) * ratio);
+			maxPerElem(absPerElem(extent_a), absPerElem(extent_b)), m_inv_scale.getImpl()) * ratio);
 		math::v2 out = offs - (ext * (1.0f - m_roll_abs_sin) + Swap(ext) * m_roll_abs_sin) -
 			       s_scissor_size * 0.6f;
 		int32_t ret = 0;
@@ -1032,7 +1032,7 @@ void ScePafWidget_80946FB9(Camera *camera)
 namespace paf {
 namespace ui {
 
-void RollListener::OnTick(void *data1, void *data2)
+void RollListener::OnTick(void *tick_context, void *user_context)
 {
 	float start = m_anim_data[0];
 

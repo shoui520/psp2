@@ -102,7 +102,7 @@ float ScePafCommon_C85E4F3A(Type type, ui::Widget *widget)
 		break;
 	case Type_3D_SlideFromFront:
 	case Type_3D_SlideToBack1:
-	case Type_18:
+	case Type_3D_SlideToBackStep:
 	case Type_3D_SlideToBack2:
 		delay = 500.0f;
 		break;
@@ -618,7 +618,7 @@ float ScePafCommon_6CF3A3C8(float parameter, ui::Widget *widget, Type effect, bo
 	case Type_3D_SlideToBack1:
 		Slide3D(widget, 1, 2, started, ignore_default_delay, delay);
 		break;
-	case Type_18:
+	case Type_3D_SlideToBackStep:
 		Slide3D(widget, 2, 3, started, ignore_default_delay, delay);
 		break;
 	case Type_3D_SlideToBack2:
@@ -720,7 +720,7 @@ float ScePafCommon_DE5322EB(Type type)
 		break;
 	case Type_3D_SlideFromFront:
 	case Type_3D_SlideToBack1:
-	case Type_18:
+	case Type_3D_SlideToBackStep:
 	case Type_3D_SlideToBack2:
 		delay = 500.0f;
 		break;
@@ -883,7 +883,7 @@ float ScePafCommon_B48C9BDC(float parameter, ui::Widget *widget, Type effect, bo
 	case Type_3D_SlideToBack1:
 		Slide3D(widget, 2, 1, started, ignore_default_delay, delay);
 		break;
-	case Type_18:
+	case Type_3D_SlideToBackStep:
 		Slide3D(widget, 3, 2, started, ignore_default_delay, delay);
 		break;
 	case Type_3D_SlideToBack2:

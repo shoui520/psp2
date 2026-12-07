@@ -461,18 +461,18 @@ int AppCommonMessageDialogListener::Method14(MessageDialogParam *param,
 	if (m_dialogId >= 0) {
 		Widget *line0 = SceCommonGuiDialog_8947FC23(m_dialogId, 23);
 		if (line0 != NULL)
-			line0->SetString(texts.text0.GetWString());
+			line0->SetString(texts.line_primary.GetWString());
 
 		Widget *line1 = SceCommonGuiDialog_8947FC23(m_dialogId, 24);
 		if (line1 != NULL)
-			line1->SetString(texts.text1.GetWString());
+			line1->SetString(texts.line_secondary.GetWString());
 
 		Widget *userWidget = SceCommonGuiDialog_8947FC23(m_dialogId, 22);
 		if (userWidget != NULL) {
 			m_inputs[0] = L"";
-			if (texts.text2.GetWString().size() != 0) {
-				userWidget->SetString(texts.text2.GetWString());
-				m_inputs[0] = texts.text2.GetWString();
+			if (texts.username.GetWString().size() != 0) {
+				userWidget->SetString(texts.username.GetWString());
+				m_inputs[0] = texts.username.GetWString();
 			}
 			if (userWidget->IsInherit(TextBox::TypeName())) {
 				userWidget->AddEventListener(TextBox::CB_TEXT_BOX_EDIT_BEGIN,
@@ -489,9 +489,9 @@ int AppCommonMessageDialogListener::Method14(MessageDialogParam *param,
 		Widget *passWidget = SceCommonGuiDialog_8947FC23(m_dialogId, 28);
 		if (passWidget != NULL) {
 			m_inputs[1] = L"";
-			if (texts.text3.GetWString().size() != 0) {
-				passWidget->SetString(texts.text3.GetWString());
-				m_inputs[1] = texts.text3.GetWString();
+			if (texts.password.GetWString().size() != 0) {
+				passWidget->SetString(texts.password.GetWString());
+				m_inputs[1] = texts.password.GetWString();
 			}
 			if (passWidget->IsInherit(TextBox::TypeName())) {
 				passWidget->AddEventListener(TextBox::CB_TEXT_BOX_EDIT_BEGIN,

@@ -149,7 +149,7 @@ public:
 	   flags are not read (arguments' names ours) */
 	void half(const common::SharedPtr<arl::Texture2D> &dest,
 		  const common::SharedPtr<arl::Texture2D> &source, uint32_t level,
-		  const CopyArea &area, bool flag0, bool flag1);
+		  const CopyArea &area, bool flip_x, bool flip_y);
 	/* 0x811a3de8 and 0x811a4732: source scaled into the level of dest, bicubic (arguments'
 	   names ours) */
 	void bicubic(const common::SharedPtr<arl::Texture2D> &dest,

@@ -259,9 +259,9 @@ void RadioBox::OnValueChanged(RadioButton *radio_button)
 	}
 }
 
-void RadioBox::SendEvent(int32_t type, int32_t v0, int32_t v1, int32_t v2, int32_t v3)
+void RadioBox::SendEvent(int32_t type, int32_t val_a, int32_t val_b, int32_t val_c, int32_t val_d)
 {
-	Event ev(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, v0, v1, v2, v3);
+	Event ev(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, val_a, val_b, val_c, val_d);
 
 	DoEvent(type, &ev);
 }

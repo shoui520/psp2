@@ -107,7 +107,7 @@ public:
 	virtual int32_t Show(float time);
 	virtual int32_t Hide(float time);
 
-	void SendEvent(int32_t type, int32_t v0, int32_t v1, int32_t v2, int32_t v3);
+	void SendEvent(int32_t type, int32_t val_a, int32_t val_b, int32_t val_c, int32_t val_d);
 	void OrientDragOutState(Event *e);
 	void OrientDragState(Event *e);
 	void OrientNormalState(Event *e);
@@ -175,8 +175,8 @@ public:
 
 	/* the balloon's move, kept beside the entry while it is clamped (name ours) */
 #ifndef PAF_BUILD_2014
-	static void OnBalloonMove(Timer *t, AnimListener *listener, void *data1, void *data2,
-				  void *data3);
+	static void OnBalloonMove(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+				  void *extra_context);
 #endif
 
 	int32_t m_state;

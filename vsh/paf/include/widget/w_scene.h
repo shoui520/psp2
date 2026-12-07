@@ -259,7 +259,7 @@ public:
 	bool m_env_param_owned;
 	/* the font flags its widgets' draw objects take (name after SurfaceDrawParam's) */
 	int8_t m_font_flags;
-	uint8_t reserved2[2];
+	uint8_t m_pad_after_font[2];
 	/* the widgets drawn into a surface, with where the camera's walk reached them (names
 	   ours) */
 	list<SurfaceWidget> m_surface_widgets;
@@ -272,7 +272,7 @@ public:
 	/* whether it shows scaled by the display area scale: 0 as the environment says, 1
 	   scaled, more not (name ours) */
 	uint8_t m_display_area_mode;
-	uint8_t reserved2c[3];
+	uint8_t m_pad_after_display_mode[3];
 #endif
 	/* the debug mode and its state (names after ScePaf-RE) */
 	uint32_t m_debug_mode;

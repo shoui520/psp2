@@ -247,8 +247,8 @@ int32_t CacheManager::CreateCache(const string &path, intrusive_ptr<CacheBase> &
 }
 
 int32_t CacheManager::CreateCache(const string &path, intrusive_ptr<CacheImageInterface> &ptr,
-				  const CacheImage::Option *option, job::JobQueue *q0,
-				  job::JobQueue *q1)
+				  const CacheImage::Option *option, job::JobQueue *io_queue,
+				  job::JobQueue *decode_queue)
 {
 	CacheManagerImpl::m_rmutex.Lock();
 	if (m_impl == NULL) {
@@ -259,9 +259,9 @@ int32_t CacheManager::CreateCache(const string &path, intrusive_ptr<CacheImageIn
 		CacheManagerImpl::m_rmutex.Unlock();
 		return SCE_PAF_ERROR_CACHE_SHUTDOWN;
 	}
-	q0 = GetJobQueue(path, q0);
+	io_queue = GetJobQueue(path, io_queue);
 
-	int32_t ret = m_impl->CreateCache<CacheImage>(path, ptr, option, q0, q1);
+	int32_t ret = m_impl->CreateCache<CacheImage>(path, ptr, option, io_queue, decode_queue);
 
 	CacheManagerImpl::m_rmutex.Unlock();
 	return ret;

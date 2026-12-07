@@ -78,9 +78,9 @@ public:
 #ifdef PAF_BUILD_2014
 	void SetScissor(int32_t left, int32_t top, uint32_t right, uint32_t bottom, bool update);
 #else
-	void SetScissor(float x0, float y0, float x1, float y1, bool update);
+	void SetScissor(float left, float top, float right, float bottom, bool update);
 #endif
-	void SetClip(float x0, float y0, float x1, float y1, bool update);
+	void SetClip(float left, float top, float right, float bottom, bool update);
 	int32_t DestroyRenderTarget(SceGxmRenderTarget *render_target);
 	SceGxmColorSurface *GetRawColorSurface(int32_t page);
 	int32_t InitColorSurface();

@@ -83,15 +83,15 @@ public:
 	/* the icon state, its move back to the icon size ended (export E8941D16, name ours) */
 	int32_t SetIconState(int32_t state, int32_t arg);
 
-	void SendEvent(int32_t type, int32_t d0, int32_t d1, int32_t d2, int32_t d3);
+	void SendEvent(int32_t type, int32_t val_a, int32_t val_b, int32_t val_c, int32_t val_d);
 
 	/* the touch event in icon state 0 to 4 (HandleTouchEvent's; exports C351C6BA, 9D7E9E6D,
 	   F23A1CF1, 8B6FD3F0, 1FD7EB26; names ours), and export CBA54017, which does nothing */
 	void HandleTouchIdle(Event *e);
 	void HandleTouchPressed(Event *e);
 	void HandleTouchHeld(Event *e);
-	void HandleTouchState3(Event *e);
-	int32_t HandleTouchState4(Event *e);
+	void HandleTouchDragReady(Event *e);
+	int32_t HandleTouchRaised(Event *e);
 	int32_t HandleTouchNone();
 
 	wstring m_label;
@@ -104,7 +104,7 @@ public:
 	int32_t m_icon_mode;
 	/* what SetDispMode sets */
 	int32_t m_disp_mode;
-	bool reserved1;
+	bool m_unused_flag;
 	/* how long a touch holds the icon before it is raised, in milliseconds (name ours) */
 	float m_hold_time;
 	/* what Update calls while nothing holds the icon */
@@ -114,7 +114,7 @@ public:
 	void *m_icon_cb_data;
 	/* the info plane (draw object 1) drawn (name ours) */
 	bool m_show_info;
-	uint8_t reserved4[3];
+	uint8_t m_pad_after_info[3];
 	/* the touch's position and hit at the touch down that held it (names ours) */
 	math::v2 m_touch_pos;
 	math::v2 m_hit_pos;

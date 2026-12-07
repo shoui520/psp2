@@ -131,8 +131,8 @@ public:
 			    const CacheBase::Option *option, job::JobQueue *q);
 	/* the manager's third virtual function (vtable 0x812E1114) */
 	virtual int32_t CreateCache(const string &path, intrusive_ptr<CacheImageInterface> &ptr,
-				    const CacheImage::Option *option, job::JobQueue *q0,
-				    job::JobQueue *q1);
+				    const CacheImage::Option *option, job::JobQueue *io_queue,
+				    job::JobQueue *decode_queue);
 	int32_t CreateCache(Plugin *plugin, IDParam &id, intrusive_ptr<CacheImageInterface> &ptr,
 			    const CacheImage::Option *option, job::JobQueue *q);
 	int32_t FindCache(const string &path, intrusive_ptr<CacheBase> &ptr);

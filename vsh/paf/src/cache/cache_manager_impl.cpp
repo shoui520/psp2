@@ -520,16 +520,17 @@ void CacheManagerImpl::ClearCacheAll(CacheManagerImpl *manager)
 }
 
 /* Registers cache under its path and queues its first job. */
-int32_t CacheManagerImpl::AddCache(CacheBase *cache, job::JobQueue *q0, job::JobQueue *q1)
+int32_t CacheManagerImpl::AddCache(CacheBase *cache, job::JobQueue *io_queue,
+				   job::JobQueue *decode_queue)
 {
-	if (cache == NULL || q0 == NULL || cache->m_path.size() == 0)
+	if (cache == NULL || io_queue == NULL || cache->m_path.size() == 0)
 		return SCE_PAF_ERROR_CACHE_INVALID_ARG;
 	if (!cache->m_regist_manager) {
 		m_caches[cache->m_path].push_back(intrusive_ptr<CacheBase>(cache));
 		cache->m_regist_manager = true;
 	}
-	cache->m_jobq[0] = q0;
-	cache->m_jobq[1] = q1 != NULL && m_image_cache_divide_thread ? q1 : q0;
+	cache->m_jobq[0] = io_queue;
+	cache->m_jobq[1] = decode_queue != NULL && m_image_cache_divide_thread ? decode_queue : io_queue;
 
 	int32_t ret = EnqueueCache(cache, 0);
 

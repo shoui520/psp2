@@ -3246,7 +3246,7 @@ ScePaf:
         - _ZN3paf2ui7Handler17HandleAnalogEventEPNS0_5EventE: 0x1FC4B3A1
         - _ZN3paf2ui5PlaneD2Ev: 0x1FCC4A01
         - _ZN3paf2ui11ProgressBar21ScePafWidget_1FD5D71CEv: 0x1FD5D71C
-        - _ZN3paf2ui11AppIconBase17HandleTouchState4EPNS0_5EventE: 0x1FD7EB26
+        - _ZN3paf2ui11AppIconBase17HandleTouchRaisedEPNS0_5EventE: 0x1FD7EB26
         - _ZN3paf2ui12PageTurnBase21ScePafWidget_1FE12722Ev: 0x1FE12722
         - _ZN3paf2ui14ScrollBarTouchD0Ev: 0x1FF1A14C
         - _ZN3paf2ui8SlideBar7DisableEv: 0x1FFB26DE
@@ -4270,7 +4270,7 @@ ScePaf:
         - _ZN3paf2ui10ScrollView14SetMinViewSizeERKNS_4math2v2E: 0x8AFE528F
         - _ZNK3paf2ui15StateButtonBase11GetTypeNameEv: 0x8B0C4F14
         - _ZN3paf2ui11ProgressBar8TypeNameEv: 0x8B33B970
-        - _ZN3paf2ui11AppIconBase17HandleTouchState3EPNS0_5EventE: 0x8B6FD3F0
+        - _ZN3paf2ui11AppIconBase20HandleTouchDragReadyEPNS0_5EventE: 0x8B6FD3F0
         - _ZNK3paf2ui13RadioBoxParam12GetParamNameEv: 0x8B816002
         - _ZN3paf2ui23ImageSlideBarStyleParam7GetEachEPNS0_6WidgetE: 0x8BAF4AD1
         - ScePafWidget_8BDEB047: 0x8BDEB047
@@ -4365,7 +4365,7 @@ ScePaf:
         - _ZN3paf2ui8ListView21ScePafWidget_96B46364ERNS0_8listview10SyncAnchorE: 0x96B46364
         - _ZN3paf2ui11ScrollBar2d10CheckStateEv: 0x96C73992
         - _ZN3paf2ui11Environment18UpdateModalWidgetsEv: 0x96E26237
-        - _ZNK3paf2ui6Widget20get_resolution_data2EPKNS0_14ResolutionDataEjjjPS4_S5_: 0x96FDCAE6
+        - _ZNK3paf2ui6Widget24get_resolution_data_pairEPKNS0_14ResolutionDataEjjjPS4_S5_: 0x96FDCAE6
         - _ZN3paf2ui7Focuser21ScePafWidget_97020684EPv: 0x97020684
         - _ZN3paf2ui13SlidingDrawer16HandleTouchEventEPNS0_5EventE: 0x970BAC60
         - _ZN3paf2ui17UIPadHoldListener8OnUpdateEPKNS_11inputdevice4DataE: 0x971CF15F

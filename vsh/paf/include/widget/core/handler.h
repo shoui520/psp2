@@ -148,7 +148,7 @@ public:
 	{
 	}
 
-	virtual void OnFinish(void *data1, void *data2);
+	virtual void OnFinish(void *tick_context, void *user_context);
 
 	int32_t m_id;
 };

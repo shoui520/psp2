@@ -17,42 +17,42 @@ int32_t VertexArraySpec::s_count;
 
 /* two, three and four float attributes interleaved; the first at the offset, the others
    after the first's floats as if it were at 0 */
-static void AddFloatAttributes(VertexArraySpec &spec, int32_t slot0, uint32_t components0,
-			       int32_t slot1, uint32_t components1, uint16_t offset)
+static void AddFloatAttributes(VertexArraySpec &spec, int32_t first_attr, uint32_t components0,
+			       int32_t second_attr, uint32_t components1, uint16_t offset)
 {
 	uint32_t stride = (components0 + components1) * sizeof(float);
 
-	spec.AddAttribute(slot0, components0, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride, offset);
-	spec.AddAttribute(slot1, components1, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride,
+	spec.AddAttribute(first_attr, components0, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride, offset);
+	spec.AddAttribute(second_attr, components1, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride,
 			  components0 * sizeof(float));
 }
 
-static void AddFloatAttributes(VertexArraySpec &spec, int32_t slot0, uint32_t components0,
-			       int32_t slot1, uint32_t components1, int32_t slot2,
+static void AddFloatAttributes(VertexArraySpec &spec, int32_t first_attr, uint32_t components0,
+			       int32_t second_attr, uint32_t components1, int32_t third_attr,
 			       uint32_t components2, uint16_t offset)
 {
 	uint32_t stride = (components0 + components1 + components2) * sizeof(float);
 
-	spec.AddAttribute(slot0, components0, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride, offset);
-	spec.AddAttribute(slot1, components1, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride,
+	spec.AddAttribute(first_attr, components0, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride, offset);
+	spec.AddAttribute(second_attr, components1, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride,
 			  components0 * sizeof(float));
-	spec.AddAttribute(slot2, components2, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride,
+	spec.AddAttribute(third_attr, components2, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride,
 			  (components0 + components1) * sizeof(float));
 }
 
-static void AddFloatAttributes(VertexArraySpec &spec, int32_t slot0, uint32_t components0,
-			       int32_t slot1, uint32_t components1, int32_t slot2,
-			       uint32_t components2, int32_t slot3, uint32_t components3,
+static void AddFloatAttributes(VertexArraySpec &spec, int32_t first_attr, uint32_t components0,
+			       int32_t second_attr, uint32_t components1, int32_t third_attr,
+			       uint32_t components2, int32_t fourth_attr, uint32_t components3,
 			       uint16_t offset)
 {
 	uint32_t stride = (components0 + components1 + components2 + components3) * sizeof(float);
 
-	spec.AddAttribute(slot0, components0, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride, offset);
-	spec.AddAttribute(slot1, components1, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride,
+	spec.AddAttribute(first_attr, components0, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride, offset);
+	spec.AddAttribute(second_attr, components1, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride,
 			  components0 * sizeof(float));
-	spec.AddAttribute(slot2, components2, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride,
+	spec.AddAttribute(third_attr, components2, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride,
 			  (components0 + components1) * sizeof(float));
-	spec.AddAttribute(slot3, components3, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride,
+	spec.AddAttribute(fourth_attr, components3, SCE_GXM_ATTRIBUTE_FORMAT_F32, stride,
 			  (components0 + components1 + components2) * sizeof(float));
 }
 

@@ -77,7 +77,7 @@ void PlaneShadow::UpdateSize()
 
 	math::v3 size = m_plane->m_size;
 	for (vector<DrawObjEntry>::iterator it = m_drawobjs.begin(); it != m_drawobjs.end(); ++it) {
-		if (it->m_attr.m_id != 0 && it->m_attr.m_flag1)
+		if (it->m_attr.m_id != 0 && it->m_attr.m_sync_size)
 			it->m_obj->SetSize(size);
 	}
 }

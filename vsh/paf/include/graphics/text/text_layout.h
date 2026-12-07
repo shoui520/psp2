@@ -333,9 +333,9 @@ public:
 private:
 	/* names ours */
 #ifdef PAF_BUILD_2014
-	inline __attribute__((always_inline)) int32_t CreatePlaceholder();
+	inline __attribute__((always_inline)) int32_t CreateHintLayout();
 #else
-	int32_t CreatePlaceholder();
+	int32_t CreateHintLayout();
 #endif
 	/* the selection and the caret given to the graphics */
 	int32_t UpdateSelection();
@@ -377,7 +377,7 @@ public:
 	TextLayoutParam m_param;
 	AttributedString m_str;
 	/* shown while the string is empty, in the first character's style faded */
-	AttributedString *m_placeholder;
+	AttributedString *m_hint_layout;
 	TextGraphics *m_graphics;
 	uint32_t m_caret_index;
 	uint32_t m_selection_index;

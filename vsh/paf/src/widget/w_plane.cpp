@@ -124,7 +124,7 @@ void Plane::UpdateSize()
 	if (m_drawobjs.size() >= 2) {
 		for (vector<DrawObjEntry>::iterator it = m_drawobjs.begin(); it != m_drawobjs.end();
 		     ++it) {
-			if (it->m_attr.m_flag1 && it->m_attr.m_id != 0) {
+			if (it->m_attr.m_sync_size && it->m_attr.m_id != 0) {
 				it->m_obj->SetSize(size);
 				it->m_obj->SetPos(pos);
 			}

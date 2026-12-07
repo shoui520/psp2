@@ -878,7 +878,7 @@ public:
 	uint32_t m_index;
 	/* 0 */
 	uint32_t m_reserved;
-	uint32_t m_reserved1[8];
+	uint32_t m_unused_pad[8];
 	Material m_material;
 	PointLightSphere m_point_light;
 	Fog m_fog;
@@ -964,11 +964,11 @@ public:
 	/* the instances' surfaces stand still */
 	bool m_paused;
 	/* set by the constructor and read nowhere (names ours) */
-	bool m_unread_flag1;
+	bool m_extra_flag_a;
 	/* handed to the surfaces' updates, which do not read it */
 	bool m_update_flag;
-	bool m_unread_flag2;
-	bool m_unread_flag3;
+	bool m_extra_flag_b;
+	bool m_extra_flag_c;
 	int32_t m_unread_value1;
 	/* the frame cleared to the fog colour before the waves are drawn (name ours) */
 	bool m_clear;

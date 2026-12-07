@@ -503,15 +503,18 @@ DateTime DateTime::ParseRFC3339(const char *pszDateTime)
 					if (sign == 'Z' || sign == 'z') {
 						tz = 0;
 					} else if ((sign == '+' || sign == '-') && end - (p + 1) >= 5) {
-						char h0 = p[1], h1 = p[2], m0 = p[4], m1 = p[5];
+						char hour_hi = p[1], hour_lo = p[2];
+						char min_hi = p[4], min_lo = p[5];
 						int32_t hours, minutes;
 
-						if (h0 >= '0' && h0 <= '9' && h1 >= '0' && h1 <= '9')
-							hours = (h0 - '0') * 10 + h1 - '0';
+						if (hour_hi >= '0' && hour_hi <= '9' &&
+						    hour_lo >= '0' && hour_lo <= '9')
+							hours = (hour_hi - '0') * 10 + hour_lo - '0';
 						else
 							hours = -1;
-						if (m0 >= '0' && m0 <= '9' && m1 >= '0' && m1 <= '9')
-							minutes = (m0 - '0') * 10 + m1 - '0';
+						if (min_hi >= '0' && min_hi <= '9' &&
+						    min_lo >= '0' && min_lo <= '9')
+							minutes = (min_hi - '0') * 10 + min_lo - '0';
 						else
 							minutes = -1;
 						if (hours >= 0 && p[3] == ':' && minutes >= 0) {

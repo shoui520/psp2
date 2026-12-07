@@ -51,9 +51,25 @@ public:
 /* the listener of a touch port: the touches down on it, the screen's resolution and the scale
    from the touch panel's to the screen's */
 class UITouchListener : public UIInputGestureListener {
+protected:
+	struct BaseInit {
+	};
+
+	inline __attribute__((always_inline)) UITouchListener(Environment *env, uint32_t port,
+							      BaseInit)
+		: UIInputGestureListener(env), m_port(port)
+	{
+		m_type = inputdevice::DEVICE_TYPE_TOUCHSCREEN_FRONT;
+		Init();
+	}
+
 public:
-	/* Sony's build keeps the constructor out of line (0x8123cdb4) */
-	UITouchListener(Environment *env, uint32_t port);
+	inline __attribute__((noinline)) UITouchListener(Environment *env, uint32_t port)
+		: UIInputGestureListener(env), m_port(port)
+	{
+		m_type = inputdevice::DEVICE_TYPE_TOUCHSCREEN_FRONT;
+		Init();
+	}
 
 	virtual ~UITouchListener()
 	{
@@ -85,7 +101,7 @@ public:
    rear (vtable 812F8ED0; its OnUpdate is the front's, called through) */
 class UITouchRearListener : public UITouchListener {
 public:
-	UITouchRearListener(Environment *env) : UITouchListener(env, 1)
+	UITouchRearListener(Environment *env) : UITouchListener(env, 1, BaseInit())
 	{
 		m_type = inputdevice::DEVICE_TYPE_TOUCHSCREEN_BACK;
 	}
@@ -139,7 +155,7 @@ public:
 	int32_t on_update_core();
 	/* the gesture's event sent to the widget: the gesture and the key, two numbers more
 	   (0x8114a0b4) */
-	int32_t PostGestureEvent(uint32_t gesture, uint32_t key, int32_t arg1, int32_t arg2);
+	int32_t PostGestureEvent(uint32_t gesture, uint32_t key, int32_t param_a, int32_t param_b);
 
 	uint32_t m_port;
 	/* where the gesture is (0 waiting for a key) */

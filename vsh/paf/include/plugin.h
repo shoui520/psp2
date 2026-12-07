@@ -337,8 +337,8 @@ public:
 	/* the debug mode's focus callback and the debug GUI's draw of its params */
 	static int32_t PageDebugFocusCB(ui::Widget *focus, ui::Widget *prev, void *userdata);
 	static void DrawVisualParams(void *userdata);
-	static void OnAnimPageHideFin(Timer *t, ui::AnimListener *anim, void *data1, void *data2,
-				      void *data3);
+	static void OnAnimPageHideFin(Timer *t, ui::AnimListener *anim, void *tick_context, void *user_context,
+				      void *extra_context);
 	static void WidgetDebugDeleteCb(ui::Widget *widget, void *userdata);
 	static void DebugAddResolution(ui::Widget *widget, ResolutionDebugMode mode);
 	static void RegistFactoryTable(const char *name, ui::FactoryFuncTable table);

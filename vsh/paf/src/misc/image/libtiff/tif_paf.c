@@ -16,7 +16,7 @@ void _TIFFmemcpy(tdata_t d, const tdata_t s, tsize_t c)
 	sce_paf_memcpy(d, s, (size_t)c);
 }
 
-int _TIFFmemcmp(const tdata_t p1, const tdata_t p2, tsize_t c)
+int _TIFFmemcmp(const tdata_t lhs, const tdata_t rhs, tsize_t c)
 {
-	return sce_paf_memcmp(p1, p2, (size_t)c);
+	return sce_paf_memcmp(lhs, rhs, (size_t)c);
 }

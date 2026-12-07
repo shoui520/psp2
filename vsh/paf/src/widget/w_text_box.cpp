@@ -75,7 +75,7 @@ TextBox::TextBox(Widget *parent, CreateParam *param)
 	  m_caret_scroll_from(0.0f, 0.0f)
 {
 	sce_paf_memset(&m_ime_param, 0, sizeof(m_ime_param));
-	m_touch_state1 = false;
+	m_selecting = false;
 	if (!(m_event_enable & 0x400))
 		static_cast<Widget *>(this)->EnableFocusEvent(true);
 	m_event_enable |= 0xFFF0;
@@ -125,12 +125,12 @@ int32_t TextBox::EndEdit()
 	int32_t ret = SCE_PAF_ERROR_NO_OBJECT;
 
 	if (m_text != NULL) {
-		if (m_edit_mode && m_touch_state2 && m_edit_listener != NULL) {
+		if (m_edit_mode && m_editing && m_edit_listener != NULL) {
 			if (m_edit_menu_listener != NULL)
 				m_edit_menu_listener->EndEdit(this);
 			ret = m_edit_listener->EndEdit(this);
 			if (ret == 0) {
-				m_touch_state2 = false;
+				m_editing = false;
 #ifdef PAF_BUILD_2014
 				RestoreAutoScrollClip();
 #else
@@ -326,7 +326,7 @@ uint32_t TextBox::ChangeState(uint32_t state, int32_t ev_type)
 	uint32_t old = m_state;
 	uint32_t ret = Text::ChangeState(state, ev_type);
 
-	if (m_text != NULL && state != old && state == 0 && m_touch_state2) {
+	if (m_text != NULL && state != old && state == 0 && m_editing) {
 		KillCaretBlink();
 		if (ScePafWidget_56384DA3(this, ANIM_CARET_SCROLL) != 0)
 			KillAnim(ANIM_CARET_SCROLL);
@@ -338,7 +338,7 @@ uint32_t TextBox::ChangeState(uint32_t state, int32_t ev_type)
 
 void TextBox::Update()
 {
-	if (m_touch_state2 && m_edit_listener != NULL)
+	if (m_editing && m_edit_listener != NULL)
 		m_edit_listener->Update(this);
 	Widget::Update();
 }
@@ -445,7 +445,7 @@ int32_t ScePafWidget_C4157A69(paf::ui::TextBox *text_box, const paf::wstring &st
 	using namespace paf;
 	using namespace paf::ui;
 
-	if (text_box->m_touch_state2 && text_box->m_edit_listener != NULL)
+	if (text_box->m_editing && text_box->m_edit_listener != NULL)
 		text_box->m_edit_listener->Commit(text_box);
 
 	int32_t ret;
@@ -458,7 +458,7 @@ int32_t ScePafWidget_C4157A69(paf::ui::TextBox *text_box, const paf::wstring &st
 	} else {
 		ret = text_box->Text::SetString(str, obj);
 	}
-	if (text_box->m_touch_state2 && text_box->m_edit_listener != NULL)
+	if (text_box->m_editing && text_box->m_edit_listener != NULL)
 		text_box->m_edit_listener->NotifyCaretMove(text_box);
 
 	Event ev(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, 0, 0, 0, 0);
@@ -502,7 +502,7 @@ int32_t TextBox::ReplaceStringCut(uint32_t index, uint32_t len, const wstring &s
 			} else {
 				ret = Text::ReplaceString(index, len, str);
 			}
-			if (m_touch_state2 && m_edit_listener != NULL)
+			if (m_editing && m_edit_listener != NULL)
 				m_edit_listener->NotifyCaretMove(this);
 
 			Event ev(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, 0, 0, 0, 0);
@@ -540,7 +540,7 @@ void TextBox::UpdateTouchMode()
 {
 	int32_t mode = 4;
 
-	if (m_focus_link != NULL || m_touch_modes == 0 || (m_edit_mode && !m_touch_state2))
+	if (m_focus_link != NULL || m_touch_modes == 0 || (m_edit_mode && !m_editing))
 		mode = 1;
 	m_touch_gesture_mask = mode;
 }
@@ -554,7 +554,7 @@ int32_t TextBox::MoveCaretUp()
 	if (ret == 0) {
 		if (ScePafWidget_56384DA3(this, ANIM_CARET_SCROLL) != 0)
 			KillAnim(ANIM_CARET_SCROLL);
-		if (m_touch_state2 && m_edit_listener != NULL)
+		if (m_editing && m_edit_listener != NULL)
 			m_edit_listener->NotifyCaretMove(this);
 
 		Event ev(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, 0, 0, 0, 0);
@@ -575,7 +575,7 @@ int32_t TextBox::MoveCaretDown()
 	if (ret == 0) {
 		if (ScePafWidget_56384DA3(this, ANIM_CARET_SCROLL) != 0)
 			KillAnim(ANIM_CARET_SCROLL);
-		if (m_touch_state2 && m_edit_listener != NULL)
+		if (m_editing && m_edit_listener != NULL)
 			m_edit_listener->NotifyCaretMove(this);
 
 		Event ev(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, 0, 0, 0, 0);
@@ -638,7 +638,7 @@ int32_t TextBox::SetCaretPos(const math::v2 &pos)
 	if (ret == 0) {
 		if (ScePafWidget_56384DA3(this, ANIM_CARET_SCROLL) != 0)
 			KillAnim(ANIM_CARET_SCROLL);
-		if (m_touch_state2 && m_edit_listener != NULL)
+		if (m_editing && m_edit_listener != NULL)
 			m_edit_listener->NotifyCaretMove(this);
 
 		Event ev(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, 0, 0, 0, 0);
@@ -662,7 +662,7 @@ int32_t TextBox::SetCaretIndex(uint32_t index)
 		SetCaretScroll();
 	}
 	SetCaretBlink();
-	if (m_touch_state2 && m_edit_listener != NULL)
+	if (m_editing && m_edit_listener != NULL)
 		m_edit_listener->NotifyCaretMove(this);
 	return ret;
 }
@@ -673,9 +673,9 @@ int32_t TextBox::SetSelectionRange(uint32_t index, uint32_t len)
 
 	if (ret == 0) {
 		if (len != 0)
-			m_touch_state1 = true;
+			m_selecting = true;
 		else
-			m_touch_state1 = false;
+			m_selecting = false;
 	}
 	UpdateTouchMode();
 	return ret;
@@ -794,7 +794,7 @@ int32_t TextBox::SetPasswordMode(bool mode)
 {
 	int32_t ret = SetStyleAttribute(graph::TextStyleAttribute_Mask, 0, 0, mode);
 
-	if (ret == 0 && m_touch_state2 && m_edit_listener != NULL)
+	if (ret == 0 && m_editing && m_edit_listener != NULL)
 		m_edit_listener->NotifyPasswordMode(this);
 	return ret;
 }
@@ -891,10 +891,10 @@ int32_t TextBox::BeginEdit()
 	int32_t ret = SCE_PAF_ERROR_NO_OBJECT;
 
 	if (m_text != NULL) {
-		if (m_edit_mode && !m_touch_state2 && m_edit_listener != NULL) {
+		if (m_edit_mode && !m_editing && m_edit_listener != NULL) {
 			ret = m_edit_listener->BeginEdit(this);
 			if (ret == 0) {
-				m_touch_state2 = true;
+				m_editing = true;
 #ifdef PAF_BUILD_2014
 				SaveAutoScrollClip();
 #else
@@ -929,7 +929,7 @@ int32_t TextBox::BeginEdit()
 
 bool TextBox::IsEditing()
 {
-	return m_touch_state2;
+	return m_editing;
 }
 
 }
@@ -1002,10 +1002,10 @@ int32_t TextBox::HandleTouchPress(Event *e)
 
 			int32_t mode = 4;
 
-			if (m_focus_link != NULL || m_touch_modes == 0 || (m_edit_mode && !m_touch_state2))
+			if (m_focus_link != NULL || m_touch_modes == 0 || (m_edit_mode && !m_editing))
 				mode = 1;
 			ApplyTouchGesture(hit->m_port, hit->m_touch_id, mode, NULL);
-			if (m_touch_state2) {
+			if (m_editing) {
 				SetCaretPos(pos);
 			} else if (m_glow != NULL) {
 				m_glow->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f));
@@ -1027,7 +1027,7 @@ int32_t TextBox::HandleTouchPress(Event *e)
 			ret = GetTouchTextPos(port, id, pos);
 			if (ret == 0) {
 				ScePafWidget_55EC0090(this, pos);
-				if (m_touch_state2) {
+				if (m_editing) {
 					SetCaretPos(pos);
 				} else if (m_glow != NULL) {
 					m_glow->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f));
@@ -1056,7 +1056,7 @@ int32_t TextBox::ScePafWidget_695200BA(Event *e)
 {
 	int32_t ret = Text::ScePafWidget_695200BA(e);
 
-	if (ret < 0 && !m_touch_state2) {
+	if (ret < 0 && !m_editing) {
 		if (m_glow != NULL) {
 			m_glow->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f));
 			SetObjAnim(OBJ_GLOW, 0x20300, math::v4(1.0f, 1.0f, 1.0f, 0.0f),
@@ -1098,7 +1098,7 @@ int32_t TextBox::UpdateTouch(const math::v2 &pos)
 {
 	int32_t ret = 0;
 
-	if (m_touch_state2) {
+	if (m_editing) {
 		SetCaretPos(pos);
 		ret = Text::UpdateTouch(pos);
 	} else {
@@ -1152,10 +1152,10 @@ void TextBox::OnHScrollBarChanged(int32_t type, Handler *self, Event *e, void *d
 	text_box->m_text->SetLayoutAttribute(graph::TextLayoutAttribute_VisiblePos, visible);
 }
 
-void TextBox::OnCaretScrollPos(Timer *t, AnimListener *listener, void *data1, void *data2,
-			       void *data3)
+void TextBox::OnCaretScrollPos(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+			       void *extra_context)
 {
-	TextBox *text_box = (TextBox *)data1;
+	TextBox *text_box = (TextBox *)tick_context;
 #ifdef PAF_BUILD_2014
 	const math::v2 &caret_scroll_to = text_box->m_auto_scroll_length;
 #else
@@ -1167,10 +1167,10 @@ void TextBox::OnCaretScrollPos(Timer *t, AnimListener *listener, void *data1, vo
 					t->m_mapped_x);
 }
 
-void TextBox::OnCaretBlinkFadeIn(Timer *t, AnimListener *listener, void *data1, void *data2,
-				 void *data3)
+void TextBox::OnCaretBlinkFadeIn(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+				 void *extra_context)
 {
-	TextBox *text_box = (TextBox *)data1;
+	TextBox *text_box = (TextBox *)tick_context;
 #ifdef PAF_BUILD_2014
 	text_box->SetCaretAlpha(t->m_mapped_x);
 #else
@@ -1182,10 +1182,10 @@ void TextBox::OnCaretBlinkFadeIn(Timer *t, AnimListener *listener, void *data1, 
 #endif
 }
 
-void TextBox::OnCaretBlinkFadeOut(Timer *t, AnimListener *listener, void *data1, void *data2,
-				  void *data3)
+void TextBox::OnCaretBlinkFadeOut(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+				  void *extra_context)
 {
-	TextBox *text_box = (TextBox *)data1;
+	TextBox *text_box = (TextBox *)tick_context;
 #ifdef PAF_BUILD_2014
 	text_box->SetCaretAlpha(1.0f - t->m_mapped_x);
 #else

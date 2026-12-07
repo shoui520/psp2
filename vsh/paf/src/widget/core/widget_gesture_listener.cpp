@@ -937,32 +937,33 @@ int32_t PinchGestureListener::OnUpdateMultiTouch(uint32_t bitmap, uint32_t bitma
 	return ret;
 }
 
-bool PinchGestureListener::GetPinchPos(float *x0, float *y0, float *x1, float *y1)
+bool PinchGestureListener::GetPinchPos(float *first_x, float *first_y, float *second_x,
+				       float *second_y)
 {
 	bool ret = false;
 
 	switch (m_pinch_state) {
 	case 2:
 		ret = true;
-		*x0 = m_pos[0];
-		*y0 = m_pos[1];
-		*x1 = m_pos[2];
-		*y1 = m_pos[3];
+		*first_x = m_pos[0];
+		*first_y = m_pos[1];
+		*second_x = m_pos[2];
+		*second_y = m_pos[3];
 		break;
 	case 0:
 	case 1:
 	case 3:
 		ret = true;
-		*x0 = m_pos[4];
-		*y0 = m_pos[5];
-		*x1 = m_pos[6];
-		*y1 = m_pos[7];
+		*first_x = m_pos[4];
+		*first_y = m_pos[5];
+		*second_x = m_pos[6];
+		*second_y = m_pos[7];
 		break;
 	default:
-		*y0 = 0.0f;
-		*x0 = 0.0f;
-		*y1 = 0.0f;
-		*x1 = 0.0f;
+		*first_y = 0.0f;
+		*first_x = 0.0f;
+		*second_y = 0.0f;
+		*second_x = 0.0f;
 		break;
 	}
 	return ret;

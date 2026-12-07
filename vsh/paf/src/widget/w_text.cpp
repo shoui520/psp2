@@ -3035,7 +3035,7 @@ int32_t Text::UpdateTouch(const math::v2 &pos)
 	if (m_touch_modes != 0) {
 		if (m_edit_menu_listener != NULL)
 			m_edit_menu_listener->Update(static_cast<TextBox *>(this), pos);
-		if (m_selection_mode && m_touch_state1)
+		if (m_selection_mode && m_selecting)
 			SetSelectionPos(m_touch_pos, pos);
 		ret = 0;
 	}
@@ -3316,7 +3316,7 @@ int32_t TextParam::Create(int32_t mode)
 						m_serial->AddParam("auto_scroll_speed", &m_auto_scroll_speed,
 								   ResourceParam::SEMANTIC_FLOAT);
 						if (m_serial != NULL) {
-							m_serial->AddParam("placeholder", &m_placeholder,
+							m_serial->AddParam("hint_text", &m_hint_text,
 									   ResourceParam::SEMANTIC_LABELREF);
 							if (m_serial != NULL) {
 								m_serial->AddParam("scroll_view", &m_scroll_view,
@@ -3383,10 +3383,10 @@ int32_t TextParam::Set()
 			text->RunAutoScroll();
 		}
 
-		wstring placeholder(GetString(m_placeholder));
+		wstring hint_text(GetString(m_hint_text));
 
 		if (text->m_text != NULL) {
-			int32_t set = text->m_text->SetPlaceholderString(placeholder);
+			int32_t set = text->m_text->SetPlaceholderString(hint_text);
 
 			if (set > 0 && (set & 2))
 				text->ChangeState(3, -1);
@@ -3408,10 +3408,10 @@ int32_t TextParam::Set()
 			text->StartAutoScroll((Text::ScrollType)m_auto_scroll);
 		ScePafWidget_7C976DF2(text, m_auto_scroll_speed);
 
-		wstring placeholder(GetString(m_placeholder));
+		wstring hint_text(GetString(m_hint_text));
 
 		if (text->m_text != NULL) {
-			int32_t set = text->m_text->SetPlaceholderString(placeholder);
+			int32_t set = text->m_text->SetPlaceholderString(hint_text);
 
 			if (set > 0 && (set & 2))
 				text->ChangeState(3, -1);

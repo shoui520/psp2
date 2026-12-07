@@ -171,7 +171,7 @@ public:
 	const SceGxmProgramParameter *m_point_color;
 	/* "size" */
 	const SceGxmProgramParameter *m_point_size;
-	uint32_t m_reserved1[4];
+	uint32_t m_unused_a[4];
 	SceUID m_quad_vertices_uid;
 	SceUID m_quad_indices_uid;
 	CanvasCopyVertex *m_quad_vertices;
@@ -187,7 +187,7 @@ public:
 	SceGxmFragmentProgram *m_brush_fragment;
 	/* "fColor" */
 	const SceGxmProgramParameter *m_brush_color;
-	uint32_t m_reserved2;
+	uint32_t m_unused_b;
 	SceUID m_positions_uid;
 	SceUID m_position_indices_uid;
 	/* the points' positions and their indices 0..19 */

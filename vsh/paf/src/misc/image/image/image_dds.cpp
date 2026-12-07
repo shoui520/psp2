@@ -74,13 +74,13 @@ struct DdsHeader {
 	uint32_t pitchOrLinearSize;
 	uint32_t depth;
 	uint32_t mipMapCount;
-	uint32_t reserved1[11];
+	uint32_t unused_header_words[11];
 	DdsPixelFormat ddspf;
 	uint32_t caps;
 	uint32_t caps2;
 	uint32_t caps3;
 	uint32_t caps4;
-	uint32_t reserved2;
+	uint32_t unused_tail;
 };
 
 }
@@ -475,8 +475,16 @@ int32_t paf::image::SaveDds(void *dst, uint32_t max_size, const void *addr, uint
 		}
 	}
 	header.caps = DDSCAPS_COMPLEX | DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
-	sce_paf_memcpy((uint8_t *)dst + 4, &header, sizeof(header));
-	sce_paf_memcpy((uint8_t *)dst + 4 + sizeof(header), addr, size);
+
+	struct DdsFilePrefix {
+		uint32_t magic;
+		DdsHeader header;
+		uint8_t payload[1];
+	};
+	DdsFilePrefix *out = static_cast<DdsFilePrefix *>(dst);
+
+	sce_paf_memcpy(&out->header, &header, sizeof(header));
+	sce_paf_memcpy(out->payload, addr, size);
 	return 1;
 }
 

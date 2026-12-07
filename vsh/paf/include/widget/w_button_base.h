@@ -286,7 +286,7 @@ public:
 	/* the fade to the disable color, 0 to 200 */
 	uint32_t m_disable_fade : 8;
 	uint32_t reserved : 16;
-	uint32_t reserved1 : 2;
+	uint32_t : 2;
 	uint16_t m_long_press_msec;
 	uint16_t m_repeat_begin;
 	uint16_t m_repeat_msec;

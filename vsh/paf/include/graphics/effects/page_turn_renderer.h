@@ -1819,11 +1819,11 @@ public:
 	   first and draws the page as lines with the third; nothing in libpaf sets them (names
 	   ours) */
 	bool m_debug_transform;
-	bool m_unused_flag0;
-	bool m_unused_flag1;
-	bool m_unused_flag2;
+	bool m_extra_flag_a;
+	bool m_extra_flag_b;
+	bool m_extra_flag_c;
 	bool m_wireframe;
-	bool m_unused_flag3;
+	bool m_extra_flag_d;
 	ExpMinusTexture m_exp_minus;
 	ParamSetKeysManager m_manager;
 	/* the frame of the last update, -1 before it */

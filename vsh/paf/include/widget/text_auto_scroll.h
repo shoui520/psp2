@@ -71,14 +71,14 @@ public:
 	/* 0x811ae4cc: the texts laid out, the scroll starts */
 	static void OnLayoutReady(int32_t type, Handler *self, Event *e, void *data);
 	/* 0x811ae500: the text fades out, and a scroll that runs once ends */
-	static void OnFadeTick(Timer *t, AnimListener *listener, void *data1, void *data2,
-			       void *data3);
+	static void OnFadeTick(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+			       void *extra_context);
 	/* 0x811ae53a */
-	static void OnScrollTick(Timer *t, AnimListener *listener, void *data1, void *data2,
-				 void *data3);
+	static void OnScrollTick(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+				 void *extra_context);
 	/* 0x811ae5a8: the text fades in, and the scroll ends */
-	static void OnFadeBackTick(Timer *t, AnimListener *listener, void *data1, void *data2,
-				   void *data3);
+	static void OnFadeBackTick(Timer *t, AnimListener *listener, void *tick_context, void *user_context,
+				   void *extra_context);
 
 	/* the text back at its start (inlined in Sony's code, name ours) */
 	void ResetPos()

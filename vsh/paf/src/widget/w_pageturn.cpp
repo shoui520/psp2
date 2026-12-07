@@ -112,7 +112,7 @@ PageTurn::PageTurn(Widget *parent, CreateParam *param)
 	style.deepen_color = 0;
 	style.reduce_transparency = 0;
 	style.surface_draw = 0;
-	style.reserved1 = 0;
+	style.unused_bits = 0;
 
 	graph::PlaneObj *plane = new graph::PlaneObj(style);
 
@@ -139,7 +139,7 @@ PageTurn::PageTurn(Widget *parent, CreateParam *param)
 	label_style.deepen_color = 0;
 	label_style.reduce_transparency = 0;
 	label_style.surface_draw = 0;
-	label_style.reserved1 = 0;
+	label_style.unused_bits = 0;
 
 	graph::TextObj *label = new graph::TextObj(label_style);
 
@@ -147,7 +147,7 @@ PageTurn::PageTurn(Widget *parent, CreateParam *param)
 		common::SharedPtr<graph::DrawObj> ptr((graph::DrawObj *)label);
 		DrawObjAttr attr(OBJ_LABEL);
 
-		attr.m_flag1 = false;
+		attr.m_sync_size = false;
 		AddDrawObj(DrawObjEntry(ptr, attr), false);
 	}
 	ScePafWidget_F378C87D(0.15f, 0.8f);

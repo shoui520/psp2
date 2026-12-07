@@ -171,11 +171,11 @@ int Timer::check_custom_param(float *param)
 /* A Bezier curve whose x does not rise monotonically falls back to linear. */
 int Timer::check_bezier_param(float *param)
 {
-	float x1 = param[0] * 3.0f;
-	float x2 = param[2] * 3.0f;
-	float a = (x1 - x2) + 1.0f;
-	float b = (param[0] * -6.0f + x2) / a;
-	float c = x1 / a;
+	float ctrl_x_a = param[0] * 3.0f;
+	float ctrl_x_b = param[2] * 3.0f;
+	float a = (ctrl_x_a - ctrl_x_b) + 1.0f;
+	float b = (param[0] * -6.0f + ctrl_x_b) / a;
+	float c = ctrl_x_a / a;
 	float d = 0.0f / a;
 	int ret = FUNC_BEZIER_3D;
 	float p = (c - (b * b) / 3.0f) / 3.0f;
@@ -1271,11 +1271,11 @@ float Timer::DoFuncBezier3d(float rate, const float *param)
 	if (rate <= 0.0f)
 		return 0.0f;
 
-	float x1 = param[0] * 3.0f;
-	float x2 = param[2] * 3.0f;
-	float a = (x1 - x2) + 1.0f;
-	float b = (param[0] * -6.0f + x2) / a;
-	float c = x1 / a;
+	float ctrl_x_a = param[0] * 3.0f;
+	float ctrl_x_b = param[2] * 3.0f;
+	float a = (ctrl_x_a - ctrl_x_b) + 1.0f;
+	float b = (param[0] * -6.0f + ctrl_x_b) / a;
+	float c = ctrl_x_a / a;
 	float d = -rate / a;
 	float p = (c - (b * b) / 3.0f) / 3.0f;
 	float q = (d + (sce_paf_powf(b, 3.0f) * 2.0f) / 27.0f) - (b * c) / 3.0f;
@@ -1283,13 +1283,14 @@ float Timer::DoFuncBezier3d(float rate, const float *param)
 	float root = __builtin_sqrtf(sce_paf_powf(half_q, 2.0f) + sce_paf_powf(p, 3.0f));
 	float shift = b / 3.0f;
 	float roots = Cbrt(root - half_q) + Cbrt(-q * 0.5f - root);
-	float y1 = param[1];
-	float y2 = param[3];
+	float ctrl_y_a = param[1];
+	float ctrl_y_b = param[3];
 	float t = roots - shift;
-	float t3 = sce_paf_powf(t, 3.0f);
+	float t_cubed = sce_paf_powf(t, 3.0f);
 
-	return ((y1 * 3.0f - y2 * 3.0f) + 1.0f) * t3 + (y1 * -6.0f + y2 * 3.0f) * sce_paf_powf(t, 2.0f) +
-	       y1 * 3.0f * t;
+	return ((ctrl_y_a * 3.0f - ctrl_y_b * 3.0f) + 1.0f) * t_cubed +
+	       (ctrl_y_a * -6.0f + ctrl_y_b * 3.0f) * sce_paf_powf(t, 2.0f) +
+	       ctrl_y_a * 3.0f * t;
 }
 
 float Timer::DoFuncExponent(float rate, float total, float initval, const float *param)

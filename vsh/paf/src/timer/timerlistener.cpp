@@ -12,7 +12,7 @@ TimerListener::~TimerListener()
 	m_timer = NULL;
 }
 
-float TimerListener::DoTick(void *data1, void *data2)
+float TimerListener::DoTick(void *tick_context, void *user_context)
 {
 	float ret;
 
@@ -24,9 +24,9 @@ float TimerListener::DoTick(void *data1, void *data2)
 		ret = static_cast<Timer2D *>(m_timer)->DoTick();
 	else
 		ret = m_timer->DoTick();
-	OnTick(data1, data2);
+	OnTick(tick_context, user_context);
 	if (m_timer->IsAllFinished())
-		OnFinish(data1, data2);
+		OnFinish(tick_context, user_context);
 	return ret;
 }
 

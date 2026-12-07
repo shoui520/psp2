@@ -501,7 +501,7 @@ public:
 	   else scaled by 20 over the over scroll length, by the distance's fourth root (1 at the
 	   least; name ours) */
 	float CalcScrollTime(float distance, bool fixed);
-	void SendEvent(int32_t type, int32_t v0, int32_t v1, int32_t v2, int32_t v3);
+	void SendEvent(int32_t type, int32_t val_a, int32_t val_b, int32_t val_c, int32_t val_d);
 
 	/* the touch port it tracks, -1 for none */
 	int32_t m_track_port;

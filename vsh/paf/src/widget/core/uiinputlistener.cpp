@@ -109,7 +109,7 @@ union PadGestureDetail {
 		uint32_t gesture : 7;
 		uint32_t reserved : 5;
 		uint32_t port : 4;
-		uint32_t reserved2 : 8;
+		uint32_t : 8;
 	} f;
 };
 
@@ -124,12 +124,11 @@ int32_t PadGestureListener::on_update_core()
 	int32_t port = s_pad_port;
 
 	m_port = port;
-	return OnPadUpdate((const inputdevice::pad::Data *)((const char *)s_pad_curr + 24 * port),
-			   (const inputdevice::pad::Data *)((const char *)s_pad_prev + 24 * port));
+	return OnPadUpdate(&s_pad_curr[port], &s_pad_prev[port]);
 }
 
-int32_t PadGestureListener::PostGestureEvent(uint32_t gesture, uint32_t key, int32_t arg1,
-					     int32_t arg2)
+int32_t PadGestureListener::PostGestureEvent(uint32_t gesture, uint32_t key, int32_t param_a,
+					     int32_t param_b)
 {
 	UIInputGestureListener *input = static_cast<UIInputGestureListener *>(m_input);
 
@@ -165,8 +164,8 @@ int32_t PadGestureListener::PostGestureEvent(uint32_t gesture, uint32_t key, int
 	detail.f.keycode = keycode;
 	detail.f.gesture = gesture;
 	e.SetDetail(detail.value);
-	e.m_data[2] = arg1;
-	e.m_data[3] = arg2;
+	e.m_data[2] = param_a;
+	e.m_data[3] = param_b;
 	env->m_ev_queue.PushBack(e);
 	return 0;
 }
@@ -844,12 +843,6 @@ int32_t UIPadHoldListener::PostPadEvent(uint32_t type, uint32_t port, uint32_t k
 	return 0;
 }
 
-UITouchListener::UITouchListener(Environment *env, uint32_t port) : UIInputGestureListener(env), m_port(port)
-{
-	m_type = inputdevice::DEVICE_TYPE_TOUCHSCREEN_FRONT;
-	Init();
-}
-
 __attribute__((noinline)) void UITouchListener::Init()
 {
 	uint32_t width, height;
@@ -942,7 +935,7 @@ union BtrmDetail {
 		uint32_t keycode : 8;
 		uint32_t reserved : 8;
 		uint32_t kind : 4;
-		uint32_t reserved2 : 12;
+		uint32_t : 12;
 	} f;
 };
 

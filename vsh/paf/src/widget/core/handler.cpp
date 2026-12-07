@@ -916,13 +916,13 @@ int32_t Handler::KillTimer(int32_t id)
 	return 0;
 }
 
-void TimeoutListener::OnFinish(void *data1, void *data2)
+void TimeoutListener::OnFinish(void *tick_context, void *user_context)
 {
-	if (data1 != NULL) {
-		Event ev(0x4000, (Handler *)data2, Event::ROUTE_FORWARD, 0, 0, 0, 0, 0);
+	if (tick_context != NULL) {
+		Event ev(0x4000, (Handler *)user_context, Event::ROUTE_FORWARD, 0, 0, 0, 0, 0);
 
 		ev.m_data[0] = m_id;
-		((EventQueue *)data1)->PushBack(ev);
+		((EventQueue *)tick_context)->PushBack(ev);
 	}
 }
 

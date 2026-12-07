@@ -428,11 +428,11 @@ String &String::operator+=(const String &str)
 void String::SetFormattedString(const char *format, ...)
 {
 	va_list args;
-	char dummy[4];
+	char probe_buf[4];
 
 	va_start(args, format);
 
-	vector<char> buffer(sce_paf_vsnprintf(dummy, 0, format, args) + 1);
+	vector<char> buffer(sce_paf_vsnprintf(probe_buf, 0, format, args) + 1);
 
 	sce_paf_vsnprintf(buffer.ptr, buffer.count, format, args);
 	m_string = string(buffer.ptr);
@@ -442,11 +442,11 @@ void String::SetFormattedString(const char *format, ...)
 void String::SetFormattedString(const wchar_t *format, ...)
 {
 	va_list args;
-	wchar_t dummy;
+	wchar_t probe_ch;
 
 	va_start(args, format);
 
-	vector<wchar_t> buffer(sce_paf_vswprintf(&dummy, 0, format, args) + 1);
+	vector<wchar_t> buffer(sce_paf_vswprintf(&probe_ch, 0, format, args) + 1);
 
 	sce_paf_vswprintf(buffer.ptr, buffer.count, format, args);
 	m_wstring = wstring(buffer.ptr);

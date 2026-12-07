@@ -222,11 +222,9 @@ public:
 		{
 		}
 
-#ifdef PAF_BUILD_2014
 		inline __attribute__((always_inline)) ~Values()
 		{
 		}
-#endif
 
 		Param<math::v3> m_color;
 		Param<math::v4> m_density;

@@ -53,8 +53,8 @@ typedef struct TimerListener TimerListener;
 typedef struct TimerListenerVTable {
 	TimerListener *(*Destroy)(TimerListener *self);
 	void (*Delete)(TimerListener *self);
-	void (*OnTick)(TimerListener *self, void *data1, void *data2);
-	void (*OnFinish)(TimerListener *self, void *data1, void *data2);
+	void (*OnTick)(TimerListener *self, void *tick_context, void *user_context);
+	void (*OnFinish)(TimerListener *self, void *tick_context, void *user_context);
 } TimerListenerVTable;
 
 struct TimerListener {
@@ -65,15 +65,15 @@ struct TimerListener {
 
 #define TimerListenerOnTick _ZN3paf13TimerListener6OnTickEPvS1_
 #define TimerListenerDestroyBase _ZN3paf13TimerListenerD2Ev
-void TimerListenerOnTick(TimerListener *self, void *data1, void *data2);
+void TimerListenerOnTick(TimerListener *self, void *tick_context, void *user_context);
 TimerListener *TimerListenerDestroyBase(TimerListener *self);
 
 typedef struct TimerListenerList TimerListenerList;
 
 typedef struct ListenerParam {
 	TimerListener *listener;
-	void *data1;
-	void *data2;
+	void *tick_context;
+	void *user_context;
 	unsigned char interval : 1;
 } ListenerParam;
 
@@ -84,7 +84,7 @@ extern TimerListenerList *s_default_list;
 #define TimerListenerListRegister _ZN3paf17TimerListenerList8RegisterERKNS0_13ListenerParamE
 #define TimerListenerListUnregister _ZN3paf17TimerListenerList10UnregisterEPNS_13TimerListenerE
 ListenerParam *ListenerParamConstruct(ListenerParam *self, TimerListener *listener,
-				      unsigned char interval, void *data1, void *data2);
+				      unsigned char interval, void *tick_context, void *user_context);
 void TimerListenerListRegister(TimerListenerList *self, const ListenerParam *param);
 void TimerListenerListUnregister(TimerListenerList *self, TimerListener *listener);
 

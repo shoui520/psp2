@@ -56,7 +56,7 @@ BusyIndicator::BusyIndicator(Widget *parent, CreateParam *param)
 	style.deepen_color = 0;
 	style.reduce_transparency = 0;
 	style.surface_draw = 0;
-	style.reserved1 = 0;
+	style.unused_bits = 0;
 
 	graph::PlaneObj *plane = new graph::PlaneObj(style);
 
@@ -190,10 +190,10 @@ int32_t BusyIndicator::OnDraw(graph::DrawInfo &info)
 	return 0;
 }
 
-/* the event of the type, its data d0 to d3, dispatched forward from the indicator */
-void BusyIndicator::SendEvent(int32_t type, int32_t d0, int32_t d1, int32_t d2, int32_t d3)
+/* the event of the type, its data val_a to val_d, dispatched forward from the indicator */
+void BusyIndicator::SendEvent(int32_t type, int32_t val_a, int32_t val_b, int32_t val_c, int32_t val_d)
 {
-	Event e(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, d0, d1, d2, d3);
+	Event e(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, val_a, val_b, val_c, val_d);
 
 	DoEvent(type, &e);
 }

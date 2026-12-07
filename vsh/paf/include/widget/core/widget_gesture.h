@@ -209,8 +209,9 @@ public:
 		STATE_FLICK_END = 4
 	};
 
-	DragGestureListener(uint32_t port, uint32_t touch_id, void *user_data);
-	virtual ~DragGestureListener();
+	__attribute__((noinline)) DragGestureListener(uint32_t port, uint32_t touch_id,
+						      void *user_data);
+	__attribute__((noinline)) virtual ~DragGestureListener();
 
 	virtual int32_t OnUpdateMultiTouch(uint32_t bitmap, uint32_t bitmap_pre, int32_t diff);
 	/* where the drag started and where it is, and how far into its start distance it is (0
@@ -306,7 +307,7 @@ public:
 	   a tick; false where they do not */
 	bool GetMove(float *x, float *y, float *speed_x, float *speed_y);
 	/* the pinch's two positions, as its state gives them; false and 0 where it has none */
-	bool GetPinchPos(float *x0, float *y0, float *x1, float *y1);
+	bool GetPinchPos(float *first_x, float *first_y, float *second_x, float *second_y);
 
 	/* the front touch panel's pixels per millimetre */
 	float m_pixel_per_mm;
@@ -468,7 +469,7 @@ common::SharedPtr<inputdevice::GestureListener> ScePafWidget_0F9F14D4(Widget *wi
    bits, as the callers give them), put in front of the queue if front, with the bit 0x8000 of its
    detail set if flag; 0, or -1 where there is no widget to send it to (no name found) */
 int32_t ScePafWidget_C5939A92(TouchGestureListener *listener, int32_t gesture, uint32_t touch_id,
-			   int32_t arg, int32_t data2, int32_t data3, int32_t front, int32_t flag);
+			   int32_t arg, int32_t user_context, int32_t extra_context, int32_t front, int32_t flag);
 }
 
 /* how long a touch is held before it counts as a press, in milliseconds: 500, or 300 where
@@ -601,7 +602,7 @@ public:
 	uint64_t m_start_time;
 	/* the touch in the last update */
 	const inputdevice::touchscreen::Data *m_touch;
-	uint32_t reserved60;
+	uint32_t m_unused_pad_a;
 	/* the taps counted */
 	uint32_t m_tap_count;
 	/* the taps the gesture waits for (meaning open) */
@@ -663,7 +664,7 @@ public:
 	/* where the touch was pressed */
 	int32_t m_x;
 	int32_t m_y;
-	bool reserved68;
+	bool m_unused_pad_b;
 	/* the touch is another listener's */
 	bool m_other;
 	TouchTapParam m_param;
@@ -719,7 +720,7 @@ public:
 	int32_t m_y0;
 	int32_t m_x1;
 	int32_t m_y1;
-	bool reserved84;
+	bool m_unused_pad_c;
 	TouchLongPressParam m_param;
 };
 
@@ -754,7 +755,7 @@ public:
 	uint64_t m_create_time;
 	/* the touch in the last update */
 	const inputdevice::touchscreen::Data *m_touch;
-	uint32_t reserved68;
+	uint32_t m_unused_pad_b;
 	/* where the touch was pressed */
 	int32_t m_x;
 	int32_t m_y;

@@ -29,26 +29,26 @@ Event::Event() : m_type(ROUTE_FORWARD | MODE_DISPATCH), m_detail(0), m_target(NU
 {
 }
 
-Event::Event(uint32_t type, Handler *target, uint32_t route, uint32_t detail, int32_t d0, int32_t d1,
-	     int32_t d2, int32_t d3)
+Event::Event(uint32_t type, Handler *target, uint32_t route, uint32_t detail, int32_t val_a, int32_t val_b,
+	     int32_t val_c, int32_t val_d)
 	: m_detail(detail), m_target(target)
 {
 	m_type = (type & 0xFFFF) | route | MODE_DIRECT;
-	m_data[0] = d0;
-	m_data[1] = d1;
-	m_data[2] = d2;
-	m_data[3] = d3;
+	m_data[0] = val_a;
+	m_data[1] = val_b;
+	m_data[2] = val_c;
+	m_data[3] = val_d;
 }
 
-Event::Event(uint32_t type, uint32_t mode, uint32_t route, uint32_t detail, int32_t d0, int32_t d1,
-	     int32_t d2, int32_t d3)
+Event::Event(uint32_t type, uint32_t mode, uint32_t route, uint32_t detail, int32_t val_a, int32_t val_b,
+	     int32_t val_c, int32_t val_d)
 	: m_detail(detail), m_target(NULL)
 {
 	m_type = (type & 0xFFFF) | ((mode | route) & 0xFFFF0000);
-	m_data[0] = d0;
-	m_data[1] = d1;
-	m_data[2] = d2;
-	m_data[3] = d3;
+	m_data[0] = val_a;
+	m_data[1] = val_b;
+	m_data[2] = val_c;
+	m_data[3] = val_d;
 }
 
 bool Event::Comp(const Event &e, uint32_t mode, uint32_t mask) const

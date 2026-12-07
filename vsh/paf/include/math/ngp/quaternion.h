@@ -14,7 +14,7 @@ class matrix;
 class quaternion {
 public:
 	static quaternion RotationBetween(v4 from, v4 to, float epsilon);
-	static quaternion Slerp(quaternion q0, quaternion q1, float t, float epsilon);
+	static quaternion Slerp(quaternion from_quat, quaternion to_quat, float t, float epsilon);
 	static quaternion FromEulerAnglesZYX(v3 angles);
 	static quaternion FromEulerAnglesYXZ(v3 angles);
 	static quaternion FromEulerAnglesXZY(v3 angles);

@@ -44,16 +44,16 @@ void FFTWaveSurface::GenerateH0()
 	for (int32_t y = 0; y < m_height; y++) {
 		for (int32_t x = 0; x < m_width; x++, i++) {
 			Vector2 k = mulPerElem(scale, Vector2((float)x, (float)y));
-			floatInVec k2 = dot(k, k);
+			floatInVec k_len_sq = dot(k, k);
 			floatInVec phillips(0.0f);
 
-			if (!(k2 == floatInVec(0.0f)).getAsBool()) {
+			if (!(k_len_sq == floatInVec(0.0f)).getAsBool()) {
 				floatInVec e = sce::Vectormath::Simd::expf(
-					floatInVec(m_param.m_log_a) - recipf(k2 * floatInVec(length2)));
-				Vector2 dir = k * recipf(sce::Vectormath::Simd::sqrtf(k2));
+					floatInVec(m_param.m_log_a) - recipf(k_len_sq * floatInVec(length2)));
+				Vector2 dir = k * recipf(sce::Vectormath::Simd::sqrtf(k_len_sq));
 				floatInVec w = dot(dir, wind);
 
-				phillips = e * recipf(k2 * k2) * w * w;
+				phillips = e * recipf(k_len_sq * k_len_sq) * w * w;
 			}
 			m_h0[i] = math::v2(m_random.m_data[i].getImpl() *
 					   sce::Vectormath::Simd::sqrtf(phillips) *
@@ -62,7 +62,7 @@ void FFTWaveSurface::GenerateH0()
 	}
 }
 
-void FFTWaveSurface::UpdateSpectrum(const vector<math::v2> &h0, vector<math::v2> &spectrum)
+void FFTWaveSurface::UpdateSpectrum(const vector<math::v2> &initial_spectrum, vector<math::v2> &spectrum)
 {
 	int32_t i = 0;
 
@@ -73,8 +73,8 @@ void FFTWaveSurface::UpdateSpectrum(const vector<math::v2> &h0, vector<math::v2>
 			FFTWavePhase &phase = m_phases[i];
 			float32x2_t rotation = phase.m_rotation.getImpl().get64();
 			float32x2_t step = phase.m_step.getImpl().get64();
-			float32x2_t other = h0[mirror].getImpl().get64();
-			float32x2_t amplitude = vsub_f32(h0[i].getImpl().get64(),
+			float32x2_t other = initial_spectrum[mirror].getImpl().get64();
+			float32x2_t amplitude = vsub_f32(initial_spectrum[i].getImpl().get64(),
 							 SelectX(other, vneg_f32(other)));
 			float32x2_t re = vmul_f32(SelectX(rotation, vneg_f32(rotation)), amplitude);
 			float32x2_t im = vmul_f32(vrev64_f32(rotation), amplitude);

@@ -541,8 +541,8 @@ void WaveRenderer::UpdateInstances()
 }
 
 WaveRenderer::WaveRenderer()
-	: m_wave_scale(1.0f), m_wave_speed(0.19f), m_wireframe(false), m_paused(false), m_unread_flag1(false),
-	  m_update_flag(false), m_unread_flag2(false), m_unread_flag3(true), m_unread_value1(0), m_clear(true),
+	: m_wave_scale(1.0f), m_wave_speed(0.19f), m_wireframe(false), m_paused(false), m_extra_flag_a(false),
+	  m_update_flag(false), m_extra_flag_b(false), m_extra_flag_c(true), m_unread_value1(0), m_clear(true),
 	  m_frame(-1), m_lit_scale(1.0f), m_lit_made(false), m_param_keys("WaveRenderer"),
 	  m_material(m_param_keys, ""), m_point_light(m_param_keys, ""),
 	  m_fog(m_param_keys, "sunlit_smoothstep"),
@@ -777,8 +777,8 @@ static inline float SoftLimit(float x, float limit, float zone)
 						    Vector4(-3.0f, 3.0f, -2.0f, -1.0f),
 						    Vector4(0.0f, 0.0f, 1.0f, 0.0f),
 						    Vector4(1.0f, 0.0f, 0.0f, 0.0f));
-	float t2 = t * t;
-	float h = dot(Vector4(0.0f, 0.5f, 1.0f, 0.0f), hermite * Vector4(t * t2, t2, t, 1.0f));
+	float t_sq = t * t;
+	float h = dot(Vector4(0.0f, 0.5f, 1.0f, 0.0f), hermite * Vector4(t * t_sq, t_sq, t, 1.0f));
 
 	return start + h * 2.0f * zone;
 }

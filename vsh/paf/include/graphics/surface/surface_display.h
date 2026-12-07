@@ -50,16 +50,16 @@ public:
 	class UpdateInfo {
 	public:
 		void *base;
-		uint32_t reserved0;
+		uint32_t unused_after_base;
 		uint32_t depth_offset;
-		uint32_t reserved1[4];
+		uint32_t unused_after_depth[4];
 		uint32_t pitch;
 		int32_t width;
 		int32_t height;
 		SceGxmColorFormat format;
 		/* the page's GXM sync object (FrameBuffer_Shared_Create), or its page number */
 		uint32_t sync_id;
-		uint32_t reserved2[4];
+		uint32_t unused_tail[4];
 	};
 
 	/* the frame buffer a caller gives for a frame (FrameBuffer_Given; names ours) */

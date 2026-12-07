@@ -19,15 +19,15 @@ public:
 
 	virtual ~TimerListener();
 
-	virtual void OnTick(void *data1, void *data2)
+	virtual void OnTick(void *tick_context, void *user_context)
 	{
 	}
 
-	virtual void OnFinish(void *data1, void *data2)
+	virtual void OnFinish(void *tick_context, void *user_context)
 	{
 	}
 
-	float DoTick(void *data1, void *data2);
+	float DoTick(void *tick_context, void *user_context);
 	void ResetTimer();
 
 	bool IsFinished()

@@ -59,7 +59,7 @@ static graph::TextObj *CreateLabel(StateButtonBase *button)
 	common::SharedPtr<graph::DrawObj> ptr(static_cast<graph::DrawObj *>(obj));
 	Widget::DrawObjAttr attr(StateButtonBase::OBJ_LABEL);
 
-	attr.m_flag1 = false;
+	attr.m_sync_size = false;
 	button->InsertDrawObj(button->LowerBoundDrawObj(StateButtonBase::OBJ_LABEL),
 			      Widget::DrawObjEntry(ptr, attr), false);
 	button->SetAnimator(new StateButtonBaseStyleAnimator);
@@ -213,9 +213,9 @@ void StateButtonBase::DoTexAnim(bool onoff, float time)
 	SetTexAnim(OBJ_IMAGE, 1, m_frame_num, start, end, t, 1, 0.0f, NULL, NULL);
 }
 
-void StateButtonBase::SendEvent(int32_t type, int32_t v0, int32_t v1, int32_t v2, int32_t v3)
+void StateButtonBase::SendEvent(int32_t type, int32_t val_a, int32_t val_b, int32_t val_c, int32_t val_d)
 {
-	Event ev(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, v0, v1, v2, v3);
+	Event ev(0x8000, Event::MODE_DISPATCH, Event::ROUTE_FORWARD, 0, val_a, val_b, val_c, val_d);
 
 	DoEvent(type, &ev);
 }
@@ -340,7 +340,7 @@ math::v2 StateButtonBase::GetFitSize() const
 	vector<DrawObjEntry> &objs = const_cast<vector<DrawObjEntry> &>(m_drawobjs);
 
 	for (vector<DrawObjEntry>::iterator it = objs.begin(); it != objs.end(); ++it) {
-		if (it->m_attr.m_flag1)
+		if (it->m_attr.m_sync_size)
 			continue;
 
 		graph::DrawObj *obj = it->m_obj.get();

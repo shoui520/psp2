@@ -63,16 +63,16 @@ struct MessageDialogParam {
 /* the four texts a dialog is opened with (the web view's: the two lines of its request, the
    user name and the password; names ours) */
 struct MessageDialogTexts {
-	MessageDialogTexts(const string &text0, const string &text1, const string &text2,
-		const string &text3)
-		: text0(text0), text1(text1), text2(text2), text3(text3)
+	MessageDialogTexts(const string &line_primary, const string &line_secondary, const string &username,
+		const string &password)
+		: line_primary(line_primary), line_secondary(line_secondary), username(username), password(password)
 	{
 	}
 
-	common::String text0;
-	common::String text1;
-	common::String text2;
-	common::String text3;
+	common::String line_primary;
+	common::String line_secondary;
+	common::String username;
+	common::String password;
 };
 
 class MessageDialogListener {
