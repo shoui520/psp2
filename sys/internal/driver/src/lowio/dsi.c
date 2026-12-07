@@ -84,6 +84,12 @@ typedef struct DsiContext {
 _Static_assert(sizeof(DsiContext) == 0x48, "DSI context layout");
 static DsiContext s_dsi[2];
 
+static int DsiIntrPending(int intrCode, int subIntr);
+static int DsiSetSubIntrHandler(int intrCode, int subIntr, void *handler);
+static int DsiSuspendSubIntr(int intrCode, int subIntr, uint32_t *enabled);
+static int DsiDisableSubIntr(int intrCode, int subIntr);
+static int DsiEnableSubIntr(int intrCode, int subIntr);
+
 /* The mode and PHY tables, after the contexts: Sony's .bss holds s_dsi first. */
 #include "dsi_data.h"
 
@@ -318,33 +324,6 @@ static int DsiEnableSubIntr(int intrCode, int subIntr)
 	sceKernelSpinlockLowUnlockCpuResumeIntr(&ctx->lock, intr);
 	return 0;
 }
-
-/* SDK callback typedefs have an extra pointer indirection; retain the raw ABI. */
-static const struct {
-	uint32_t size;
-	void *callbacks[9];
-} s_dsiIntrHandlers = {
-	0x28,
-	{
-		NULL,
-		NULL,
-		NULL,
-		DsiDisableSubIntr,
-		DsiEnableSubIntr,
-		DsiDisableSubIntr,
-		DsiSuspendSubIntr,
-		DsiSetSubIntrHandler,
-		DsiIntrPending,
-	},
-};
-
-static const SceKernelIntrRegisterOpt s_dsiIntrOpt = {
-	0x14,
-	5,
-	(void *)&s_dsiIntrHandlers,
-	0,
-	0,
-};
 
 static inline __attribute__((always_inline)) const DsiVicMode *DsiFindVic(unsigned vic)
 {
@@ -895,8 +874,6 @@ int sceDsiStopMaster(unsigned head)
 	ScePervasiveForDriver_F1908D3C(head);
 	return 0;
 }
-
-static const uint32_t s_dsiStartModes[4] = {2, 2, 3, 4};
 
 int sceDsiStartDisplay(unsigned head, unsigned start)
 {

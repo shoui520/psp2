@@ -25,6 +25,12 @@ extern const uint32_t s_pixelPll2298462[3];
 extern const PixelClockSetting s_pixelClock2243100;
 extern const PixelClockSetting s_pixelClock1600000;
 
+/* Sony's pixel-clock .rodata starts 8-byte aligned (0x81008408 after
+ * s_clockTransition ends at 0x81008402), matching a separate TU whose
+ * PixelClockSetting doubles give .rodata 8-byte alignment. */
+#if !LOWIO_KBL
+__attribute__((aligned(8)))
+#endif
 const uint32_t s_pixelPll1006301[3] = {
 	0x00000017, 0x00000b01, 0x04180301,
 };
