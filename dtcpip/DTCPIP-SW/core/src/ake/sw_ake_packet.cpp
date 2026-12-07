@@ -476,6 +476,72 @@ SW_AKE_CTOR_PAIR(41, 0x8000000ull)
 SW_AKE_CTOR_PAIR(42, 0x10000000ull)
 SW_AKE_CTOR_PAIR(43, 0x80000ull)
 
+extern "C" void _ZN11SwAkePacketD2Ev(void *self);
+
+#define SW_AKE_DTOR_TRIO(n)						\
+extern "C" void *swAkePacketDestroy##n(void *self)			\
+{									\
+	struct SwAkePacketPayloadView *view =				\
+		(struct SwAkePacketPayloadView *)self;			\
+									\
+	*(void **)self = g_swAkeStatusVtable;				\
+	view->payload = NULL;						\
+	_ZN11SwAkePacketD2Ev(self);					\
+	return self;							\
+}									\
+extern "C" void swAkePacketDelete##n(void *self)			\
+{									\
+	swAkePacketDestroy##n(self);					\
+	operator delete(self);						\
+}									\
+extern "C" void *swAkePacketDestroyForward##n(void *self)		\
+{									\
+	return swAkePacketDestroy##n(self);				\
+}
+SW_AKE_DTOR_TRIO(01)
+SW_AKE_DTOR_TRIO(02)
+SW_AKE_DTOR_TRIO(03)
+SW_AKE_DTOR_TRIO(04)
+SW_AKE_DTOR_TRIO(05)
+SW_AKE_DTOR_TRIO(06)
+SW_AKE_DTOR_TRIO(07)
+SW_AKE_DTOR_TRIO(08)
+SW_AKE_DTOR_TRIO(09)
+SW_AKE_DTOR_TRIO(10)
+SW_AKE_DTOR_TRIO(11)
+SW_AKE_DTOR_TRIO(12)
+SW_AKE_DTOR_TRIO(13)
+SW_AKE_DTOR_TRIO(14)
+SW_AKE_DTOR_TRIO(15)
+SW_AKE_DTOR_TRIO(16)
+SW_AKE_DTOR_TRIO(17)
+SW_AKE_DTOR_TRIO(18)
+SW_AKE_DTOR_TRIO(19)
+SW_AKE_DTOR_TRIO(20)
+SW_AKE_DTOR_TRIO(21)
+SW_AKE_DTOR_TRIO(22)
+SW_AKE_DTOR_TRIO(23)
+SW_AKE_DTOR_TRIO(24)
+SW_AKE_DTOR_TRIO(25)
+SW_AKE_DTOR_TRIO(26)
+SW_AKE_DTOR_TRIO(27)
+SW_AKE_DTOR_TRIO(28)
+SW_AKE_DTOR_TRIO(29)
+SW_AKE_DTOR_TRIO(30)
+SW_AKE_DTOR_TRIO(31)
+SW_AKE_DTOR_TRIO(32)
+SW_AKE_DTOR_TRIO(33)
+SW_AKE_DTOR_TRIO(34)
+SW_AKE_DTOR_TRIO(35)
+SW_AKE_DTOR_TRIO(36)
+SW_AKE_DTOR_TRIO(37)
+SW_AKE_DTOR_TRIO(38)
+SW_AKE_DTOR_TRIO(39)
+SW_AKE_DTOR_TRIO(40)
+SW_AKE_DTOR_TRIO(41)
+SW_AKE_DTOR_TRIO(42)
+
+
 
 /* ---- SwAkeFrameBase ---- */
 
