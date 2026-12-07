@@ -209,10 +209,7 @@ struct MtpStatusCallbackEntry {
 
 class MtpStatusObserver : public MtpStatusListenerBase {
 public:
-	inline MtpStatusObserver()
-		: m_client(NULL), m_connected(0), m_prevState(-1), m_nextId(0)
-	{
-	}
+	MtpStatusObserver();
 	virtual ~MtpStatusObserver();
 	virtual void onEvent(const void *msg);
 
@@ -231,10 +228,7 @@ public:
 
 class MtpCallbackObserver : public MtpCallbackListenerBase {
 public:
-	inline MtpCallbackObserver()
-		: m_callback(NULL), m_client(NULL), m_userdata(NULL)
-	{
-	}
+	MtpCallbackObserver();
 	virtual ~MtpCallbackObserver();
 	virtual void onEvent(const void *msg);
 

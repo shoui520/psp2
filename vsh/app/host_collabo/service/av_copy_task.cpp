@@ -100,10 +100,7 @@ int AvCopyTask::Execute()
 	bool hasFolder = false;
 	int ret = 0;
 
-	MtpCallbackObserver *observer =
-		(MtpCallbackObserver *)operator new(sizeof(MtpCallbackObserver));
-	if (observer != NULL)
-		observer = SceMtpClient_F13F51AF(observer);
+	MtpCallbackObserver *observer = new MtpCallbackObserver();
 	if (observer == NULL)
 		return HOST_COLLABO_ERROR_NO_MEMORY;
 	SceMtpClient_8A307D8B(observer, m_mtpClient);

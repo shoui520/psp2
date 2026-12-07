@@ -130,7 +130,6 @@ extern "C" {
 int SceMtpClient_99E4CEED(MtpClient *self);
 int SceMtpClient_8313A28C(MtpClient *self);
 MtpClient *SceMtpClient_90A60690(MtpClient *self);
-MtpCallbackObserver *SceMtpClient_F13F51AF(MtpCallbackObserver *self);
 int SceMtpClient_55751AC1(MtpCallbackObserver *self);
 int SceMtpClient_8A307D8B(MtpCallbackObserver *self, MtpClient *client);
 int SceMtpClient_A513AD28(MtpCallbackObserver *self,

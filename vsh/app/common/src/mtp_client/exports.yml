@@ -59,7 +59,7 @@ SceMtpClient:
         - SceMtpClient_4F90EE05: 0x4F90EE05
         - SceMtpClient_4FF4AB63: 0x4FF4AB63
         - SceMtpClient_513E056C: 0x513E056C
-        - SceMtpClient_514EA2F6: 0x514EA2F6
+        - _ZN17MtpStatusObserverC1Ev: 0x514EA2F6
         - SceMtpClient_51AC1C9D: 0x51AC1C9D
         - SceMtpClient_52167E75: 0x52167E75
         - SceMtpClient_54FD4700: 0x54FD4700
@@ -164,7 +164,7 @@ SceMtpClient:
         - SceMtpClient_ED1009CB: 0xED1009CB
         - SceMtpClient_EDE2B35C: 0xEDE2B35C
         - SceMtpClient_EFC0794A: 0xEFC0794A
-        - SceMtpClient_F13F51AF: 0xF13F51AF
+        - _ZN19MtpCallbackObserverC1Ev: 0xF13F51AF
         - SceMtpClient_F1D7DF6A: 0xF1D7DF6A
         - SceMtpClient_F1E562CB: 0xF1E562CB
         - SceMtpClient_F28AF4A1: 0xF28AF4A1

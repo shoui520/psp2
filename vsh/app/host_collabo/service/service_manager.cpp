@@ -100,10 +100,7 @@ int ServiceManager::Initialize()
 		return ret;
 	}
 
-	MtpCallbackObserver *obs = (MtpCallbackObserver *)operator new(sizeof(MtpCallbackObserver));
-	if (obs != NULL)
-		obs = SceMtpClient_F13F51AF(obs);
-	m_callbackObserver = obs;
+	m_callbackObserver = new MtpCallbackObserver();
 	if (m_callbackObserver == NULL) {
 		SceMtpClient_8313A28C(m_mtpClient);
 		delete m_mtpClient;

@@ -410,11 +410,10 @@ int MtpRpcParamSerializer::writeArray(int elemType, const void *data, SceSize co
 static paf::vector<MtpStatusCallbackEntry> *s_statusCallbacks = NULL;
 
 /* 0x8100BA44 */
-extern "C" MtpStatusObserver *SceMtpClient_514EA2F6(MtpStatusObserver *self)
+MtpStatusObserver::MtpStatusObserver()
+	: m_client(NULL), m_connected(0), m_prevState(-1), m_nextId(0)
 {
-	new (self) MtpStatusObserver();
 	s_statusCallbacks = NULL;
-	return self;
 }
 
 /* 0x8100BA6C */
@@ -588,9 +587,9 @@ void MtpStatusObserver::onEvent(const void *rawMsg)
 /* MtpCallbackObserver (0x8100BEE8..0x8100BFC1) */
 
 /* 0x8100BEE8 */
-extern "C" MtpCallbackObserver *SceMtpClient_F13F51AF(MtpCallbackObserver *self)
+MtpCallbackObserver::MtpCallbackObserver()
+	: m_callback(NULL), m_client(NULL), m_userdata(NULL)
 {
-	return new (self) MtpCallbackObserver();
 }
 
 /* 0x8100BEFE */
