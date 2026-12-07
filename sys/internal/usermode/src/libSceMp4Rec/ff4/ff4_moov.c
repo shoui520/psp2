@@ -198,18 +198,18 @@ int32_t ff4_write_es_id_inc_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_
 }
 
 int32_t ff4_write_es_id_inc_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
-				  const uint64_t *sizeAndEsId, uint64_t *outWritten, uint64_t *accumWritten)
+				  const Ff4EsIdIncPlan *plan, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint64_t total = 0;
 	int32_t ret;
 
-	if (sess == NULL || sizeAndEsId == NULL)
+	if (sess == NULL || plan == NULL)
 		return FF4_ERR_INVALID_ARG;
 
-	ret = ff4_write_descr_header(sess, fileCtx, pos, *sizeAndEsId, 14u, NULL, &total);
+	ret = ff4_write_descr_header(sess, fileCtx, pos, plan->size, 14u, NULL, &total);
 	if (ret == FF4_OK) {
 		ret = ff4_write_es_id_inc_payload(sess, fileCtx, pos + total,
-						  (const uint32_t *)sizeAndEsId, NULL, &total);
+						  (const uint32_t *)plan, NULL, &total);
 		if (ret == FF4_OK) {
 			if (outWritten != NULL)
 				*outWritten = total;
@@ -221,10 +221,11 @@ int32_t ff4_write_es_id_inc_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t 
 }
 
 int32_t ff4_write_iod_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
-			      const Ff4IodsPlan *plan, uint64_t *outWritten, uint64_t *accumWritten)
+			      const Ff4IodPlan *plan, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	Ff4IodsModel model;
 	uint8_t buf[7];
+	uint8_t *p;
 	uint16_t packedId;
 	uint64_t total = 0;
 	int32_t ret;
@@ -240,16 +241,18 @@ int32_t ff4_write_iod_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 	packedId = (uint16_t)(((model.objectDescrId & 0x3FFu) << 6) |
 			      ((model.urlFlag & 1u) << 4) | 0x0Fu);
 	ff4_memset(sess, buf, 0, sizeof(buf));
-	ff4_put_be16(buf, packedId);
-	buf[2] = model.includeInline;
-	buf[3] = model.odProfile;
-	buf[4] = model.sceneProfile;
-	buf[5] = model.audioProfile;
-	buf[6] = model.visualProfile;
+	p = buf;
+	ff4_put_be16(p, packedId);
+	p += 2;
+	*p++ = model.includeInline;
+	*p++ = model.odProfile;
+	*p++ = model.sceneProfile;
+	*p++ = model.audioProfile;
+	*p++ = model.visualProfile;
 
-	ret = ff4_box_write(sess, fileCtx, buf, sizeof(buf), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 	if (ret == FF4_OK) {
-		ret = ff4_write_es_id_inc_descr(sess, fileCtx, pos + total, &plan->esIdSize,
+		ret = ff4_write_es_id_inc_descr(sess, fileCtx, pos + total, &plan->esIdInc,
 						NULL, &total);
 		if (ret == FF4_OK) {
 			if (outWritten != NULL)
@@ -262,7 +265,7 @@ int32_t ff4_write_iod_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 }
 
 int32_t ff4_write_iod_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
-			    const Ff4IodsPlan *plan, uint64_t *outWritten, uint64_t *accumWritten)
+			    const Ff4IodPlan *plan, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint64_t total = 0;
 	int32_t ret;
@@ -270,7 +273,7 @@ int32_t ff4_write_iod_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 	if (sess == NULL || plan == NULL)
 		return FF4_ERR_INVALID_ARG;
 
-	ret = ff4_write_descr_header(sess, fileCtx, pos, plan->odSize, 16u, NULL, &total);
+	ret = ff4_write_descr_header(sess, fileCtx, pos, plan->size, 16u, NULL, &total);
 	if (ret == FF4_OK) {
 		ret = ff4_write_iod_payload(sess, fileCtx, pos + total, plan, NULL, &total);
 		if (ret == FF4_OK) {
@@ -300,7 +303,7 @@ int32_t ff4_write_iods_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
 	ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
 	if (ret == FF4_OK) {
-		ret = ff4_write_iod_descr(sess, fileCtx, pos + total, plan, NULL, &total);
+		ret = ff4_write_iod_descr(sess, fileCtx, pos + total, &plan->iod, NULL, &total);
 		if (ret == FF4_OK) {
 			if (outWritten != NULL)
 				*outWritten = total;
@@ -459,29 +462,27 @@ int32_t ff4_write_moov_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, 
 	return ret;
 }
 
-int32_t ff4_plan_es_id_inc(Ff4SessionImpl *sess, const Ff4IodsModel *model, void *outEsIdPlan)
+int32_t ff4_plan_es_id_inc(Ff4SessionImpl *sess, const Ff4IodsModel *model, Ff4EsIdIncPlan *outPlan)
 {
-	uint64_t *out = (uint64_t *)outEsIdPlan;
-	uint32_t *words = (uint32_t *)outEsIdPlan;
-
-	if (sess == NULL || model == NULL || outEsIdPlan == NULL)
+	if (sess == NULL || model == NULL || outPlan == NULL)
 		return FF4_ERR_INVALID_ARG;
-	words[2] = model->esId;
-	return ff4_write_es_id_inc_payload(sess, NULL, 0, words, out, NULL);
+	outPlan->esId = model->esId;
+	/* the payload writer is handed the plan as its words; the id is the third */
+	return ff4_write_es_id_inc_payload(sess, NULL, 0, (const uint32_t *)outPlan,
+					   &outPlan->size, NULL);
 }
 
-int32_t ff4_plan_iod_descr(Ff4SessionImpl *sess, const Ff4IodsModel *model, void *outOdPlan)
+int32_t ff4_plan_iod_descr(Ff4SessionImpl *sess, const Ff4IodsModel *model, Ff4IodPlan *outPlan)
 {
-	Ff4IodsPlan *plan = (Ff4IodsPlan *)((uint8_t *)outOdPlan - 8);
 	int32_t ret;
 
-	if (sess == NULL || model == NULL || outOdPlan == NULL)
+	if (sess == NULL || model == NULL || outPlan == NULL)
 		return FF4_ERR_INVALID_ARG;
 
-	ff4_memcpy(sess, &plan->model, sizeof(plan->model), model, sizeof(*model));
-	ret = ff4_plan_es_id_inc(sess, model, &plan->esIdSize);
+	ff4_memcpy(sess, &outPlan->model, sizeof(outPlan->model), model, sizeof(*model));
+	ret = ff4_plan_es_id_inc(sess, model, &outPlan->esIdInc);
 	if (ret == FF4_OK)
-		ret = ff4_write_iod_payload(sess, NULL, 0, plan, &plan->odSize, NULL);
+		ret = ff4_write_iod_payload(sess, NULL, 0, outPlan, &outPlan->size, NULL);
 	return ret;
 }
 
@@ -494,7 +495,7 @@ int32_t ff4_plan_iods(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4
 	if (sess == NULL || opts == NULL || model == NULL || outPlan == NULL)
 		return FF4_ERR_INVALID_ARG;
 
-	ret = ff4_plan_iod_descr(sess, model, &outPlan->odSize);
+	ret = ff4_plan_iod_descr(sess, model, &outPlan->iod);
 	if (ret == FF4_OK) {
 		ret = ff4_write_iods_payload(sess, NULL, 0, outPlan, &payloadSize, NULL);
 		if (ret == FF4_OK)
@@ -1207,31 +1208,37 @@ int32_t ff4_add_meta_item(Ff4SessionImpl *sess, Ff4MetaDataList *meta, const voi
 	Ff4MetaItemNode *node = NULL;
 	int32_t ret;
 
-	if (sess == NULL || meta == NULL || param == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_find_meta_item_by_tag(meta->dataHead, in->tag, &found, NULL);
-	if (ret == FF4_OK) {
-		if (found != NULL) {
-			found->flags = in->flags;
-			ret = ff4_copy_data_buf(sess, 0, (Ff4BoxDataBuf *)&found->data,
-						in->data, in->size);
-		} else {
-			node = (Ff4MetaItemNode *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-			if (node == NULL) {
-				ret = FF4_ERR_NO_MEM;
-			} else {
-				node->tag = in->tag;
-				node->flags = in->flags;
-				ret = ff4_copy_data_buf(sess, 0, (Ff4BoxDataBuf *)&node->data,
+	if (sess == NULL || meta == NULL || param == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_find_meta_item_by_tag(meta->dataHead, in->tag, &found, NULL);
+		if (ret == FF4_OK) {
+			if (found != NULL) {
+				found->flags = in->flags;
+				ret = ff4_copy_data_buf(sess, 0, (Ff4BoxDataBuf *)&found->data,
 							in->data, in->size);
-				if (ret == FF4_OK) {
-					if (meta->dataHead != NULL)
-						meta->dataTail->next = node;
-					else
-						meta->dataHead = node;
-					meta->dataTail = node;
-					node = NULL;
+			} else {
+				node = (Ff4MetaItemNode *)ff4_pool_alloc(sess, FF4_POOL_META,
+									 sizeof(*node));
+				if (node == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					node->tag = in->tag;
+					node->flags = in->flags;
+					ret = ff4_copy_data_buf(sess, 0,
+								(Ff4BoxDataBuf *)&node->data,
+								in->data, in->size);
+					if (ret == FF4_OK) {
+						if (meta->dataHead == NULL) {
+							meta->dataHead = node;
+							meta->dataTail = node;
+							node = NULL;
+						} else {
+							meta->dataTail->next = node;
+							meta->dataTail = node;
+							node = NULL;
+						}
+					}
 				}
 			}
 		}
@@ -1246,6 +1253,7 @@ int32_t ff4_write_meta_item_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_
 {
 	Ff4MetaItemNode item;
 	uint8_t hdr[3];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -1258,11 +1266,12 @@ int32_t ff4_write_meta_item_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_
 
 	ff4_memcpy(sess, &item, sizeof(item), plan->item, sizeof(item));
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
-	hdr[0] = item.tag;
-	hdr[1] = (uint8_t)(item.flags >> 8);
-	hdr[2] = (uint8_t)(item.flags & 0xFFu);
+	p = hdr;
+	*p++ = item.tag;
+	ff4_put_be16(p, item.flags);
+	p += 2;
 
-	ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);
 	if (ret == FF4_OK) {
 		ret = ff4_box_write(sess, fileCtx, item.data, item.size, NULL, &total);
 		if (ret == FF4_OK) {

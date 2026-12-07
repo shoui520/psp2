@@ -1,6 +1,6 @@
 /*
  * Sony FF4 MP4 muxer: Sample Description entries (stsd) — mp4v, avc1/avcC,
- * mp4a, mp4s, esds, sinf, STCS/3STG/3STP, LBIN, 3DSS UUID, and book/plain.
+ * mp4a, mp4s, esds, sinf, STCS/3STG/3STP, LBIN, 3DDS UUID, and book/plain.
  */
 #include "ff4_internal.h"
 
@@ -16,7 +16,7 @@
 #define FF4_BOX_STCS 0x53544353u
 #define FF4_BOX_3STG 0x33535447u
 #define FF4_BOX_3STP 0x33535450u
-#define FF4_UUID_3DSS_0 0x33445353u
+#define FF4_UUID_3DDS_0 0x33444453u
 #define FF4_UUID_SONY_1 0x21D24FCEu
 #define FF4_UUID_SONY_2 0xBB88695Cu
 #define FF4_UUID_SONY_3 0xFAC9C740u
@@ -1898,7 +1898,7 @@ int32_t ff4_plan_mp4a_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, uin
 	return ret;
 }
 
-/* ---- Video entries (mp4v, avc1/avcC, 3DSS UUID) ---- */
+/* ---- Video entries (mp4v, avc1/avcC, 3DDS UUID) ---- */
 
 int32_t ff4_write_3gpp_uuid_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				    const void *planPtr,
@@ -1917,7 +1917,7 @@ int32_t ff4_write_3gpp_uuid_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_
 		return ret;
 
 	ff4_memset(sess, uuid, 0, sizeof(uuid));
-	uuid[0] = FF4_UUID_3DSS_0;
+	uuid[0] = FF4_UUID_3DDS_0;
 	uuid[1] = FF4_UUID_SONY_1;
 	uuid[2] = FF4_UUID_SONY_2;
 	uuid[3] = FF4_UUID_SONY_3;
@@ -1967,13 +1967,13 @@ int32_t ff4_write_avcc_nalu_list(Ff4SessionImpl *sess, void *fileCtx, uint64_t p
 				 uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4NodeBuf *cur;
-	uint8_t lenBuf[2];
 	uint64_t total = 0;
 	int32_t ret;
 
 	if (sess == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (kind >= 2u)
+	/* 0: sequence parameter sets, 1: picture parameter sets */
+	if (kind != 0 && kind != 1)
 		return FF4_ERR_INTERNAL;
 
 	ret = ff4_box_seek(sess, fileCtx, pos, 0);
@@ -1983,10 +1983,21 @@ int32_t ff4_write_avcc_nalu_list(Ff4SessionImpl *sess, void *fileCtx, uint64_t p
 	for (cur = head; cur != NULL; cur = cur->next) {
 		if ((cur->size & ~0xFFFFULL) != 0)
 			return FF4_ERR_INTERNAL;
-		ff4_put_be16(lenBuf, (uint16_t)cur->size);
-		ret = ff4_box_write(sess, fileCtx, lenBuf, 2u, NULL, &total);
-		if (ret != FF4_OK)
-			return ret;
+		if (kind == 0) {
+			uint8_t spsLength[2];
+
+			ff4_put_be16(spsLength, (uint16_t)cur->size);
+			ret = ff4_box_write(sess, fileCtx, spsLength, 2u, NULL, &total);
+			if (ret != FF4_OK)
+				return ret;
+		} else {
+			uint8_t ppsLength[2];
+
+			ff4_put_be16(ppsLength, (uint16_t)cur->size);
+			ret = ff4_box_write(sess, fileCtx, ppsLength, 2u, NULL, &total);
+			if (ret != FF4_OK)
+				return ret;
+		}
 		ret = ff4_box_write(sess, fileCtx, cur->data, cur->size, NULL, &total);
 		if (ret != FF4_OK)
 			return ret;

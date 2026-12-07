@@ -246,10 +246,11 @@ typedef struct Ff4EditEntryNode {
 
 typedef struct Ff4MetaItemNode {
 	uint8_t tag;
-	uint8_t padA[3];
-	uint32_t flags;
-	uint8_t *data;
+	uint8_t padA;
+	uint16_t flags;
 	uint32_t padB;
+	uint8_t *data;
+	uint32_t padC;
 	uint64_t size;
 	struct Ff4MetaItemNode *next;
 } Ff4MetaItemNode;
@@ -1221,14 +1222,22 @@ int32_t ff4_read_cache_fragment(Ff4SessionImpl *sess, Ff4BufStream *stream, uint
 				uint64_t *outRead, uint64_t *accumRead);
 
 /* ff4_moov.c */
+typedef struct Ff4EsIdIncPlan {
+	uint64_t size;            /* +0x00 */
+	uint32_t esId;            /* +0x08 */
+	uint32_t padA;            /* +0x0C */
+} Ff4EsIdIncPlan; /* 16 bytes */
+
+typedef struct Ff4IodPlan {
+	uint64_t size;            /* +0x00 */
+	Ff4IodsModel model;       /* +0x08 (12 bytes) */
+	uint32_t padA;            /* +0x14 */
+	Ff4EsIdIncPlan esIdInc;   /* +0x18 */
+} Ff4IodPlan; /* 40 bytes */
+
 typedef struct Ff4IodsPlan {
 	uint64_t boxSize;         /* +0x00 */
-	uint64_t odSize;          /* +0x08 */
-	Ff4IodsModel model;       /* +0x10 (12 bytes) */
-	uint32_t padA;           /* +0x1C */
-	uint64_t esIdSize;        /* +0x20 */
-	uint32_t esId;            /* +0x28 */
-	uint32_t padB;           /* +0x2C */
+	Ff4IodPlan iod;           /* +0x08 */
 } Ff4IodsPlan; /* 48 bytes */
 
 typedef struct Ff4MehdPlan {
@@ -1275,11 +1284,11 @@ int32_t ff4_set_iods_params(Ff4SessionImpl *sess, Ff4IodsModel *iods, uint8_t ma
 int32_t ff4_write_es_id_inc_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				    const uint32_t *esIdPtr, uint64_t *outWritten, uint64_t *accumWritten);
 int32_t ff4_write_es_id_inc_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
-				  const uint64_t *sizeAndEsId, uint64_t *outWritten, uint64_t *accumWritten);
+				  const Ff4EsIdIncPlan *plan, uint64_t *outWritten, uint64_t *accumWritten);
 int32_t ff4_write_iod_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
-			      const Ff4IodsPlan *plan, uint64_t *outWritten, uint64_t *accumWritten);
+			      const Ff4IodPlan *plan, uint64_t *outWritten, uint64_t *accumWritten);
 int32_t ff4_write_iod_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
-			    const Ff4IodsPlan *plan, uint64_t *outWritten, uint64_t *accumWritten);
+			    const Ff4IodPlan *plan, uint64_t *outWritten, uint64_t *accumWritten);
 int32_t ff4_write_iods_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			       const Ff4IodsPlan *plan, uint64_t *outWritten, uint64_t *accumWritten);
 int32_t ff4_write_iods_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
@@ -1293,8 +1302,9 @@ int32_t ff4_write_mvhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void
 int32_t ff4_write_moov_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			       uint64_t pos, const Ff4MoovPlan *plan,
 			       uint64_t *outWritten, uint64_t *accumWritten);
-int32_t ff4_plan_es_id_inc(Ff4SessionImpl *sess, const Ff4IodsModel *model, void *outEsIdPlan);
-int32_t ff4_plan_iod_descr(Ff4SessionImpl *sess, const Ff4IodsModel *model, void *outOdPlan);
+int32_t ff4_plan_es_id_inc(Ff4SessionImpl *sess, const Ff4IodsModel *model,
+			   Ff4EsIdIncPlan *outPlan);
+int32_t ff4_plan_iod_descr(Ff4SessionImpl *sess, const Ff4IodsModel *model, Ff4IodPlan *outPlan);
 int32_t ff4_plan_iods(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4IodsModel *model,
 		      Ff4IodsPlan *outPlan);
 int32_t ff4_calc_next_track_id(Ff4SessionImpl *sess, const Ff4TrackModel *head, uint32_t *outNextId);
