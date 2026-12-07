@@ -283,4 +283,16 @@ private:
 	uint32_t m_payloadSize;	/* +0x34 */
 };
 
+/* fieldless derived packet variant (vtable 0x8109AF9C) */
+class SwAkePacketVariant : public SwAkePacket {
+public:
+	virtual ~SwAkePacketVariant();
+};
+
+/* second fieldless derived packet variant (vtable 0x8109BD94) */
+class SwAkePacketVariant2 : public SwAkePacket {
+public:
+	virtual ~SwAkePacketVariant2();
+};
+
 #endif /* SW_AKE_PACKET_H */

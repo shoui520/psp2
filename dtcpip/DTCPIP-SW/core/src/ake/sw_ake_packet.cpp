@@ -374,6 +374,14 @@ __attribute__((used)) int SwAkeProtocol::process()
 	return err;
 }
 
+SwAkePacketVariant::~SwAkePacketVariant()
+{
+}
+
+SwAkePacketVariant2::~SwAkePacketVariant2()
+{
+}
+
 /* ---- SwAkeFrameBase ---- */
 
 SwAkeFrameBase::SwAkeFrameBase(uint32_t frameKind, uint16_t payloadLen, uint8_t frameType,
