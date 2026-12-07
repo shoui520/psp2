@@ -129,6 +129,14 @@ static __always_inline int usbdIsDeviceId(unsigned int deviceId)
 	       (unsigned char)(USBD_ID_INDEX(deviceId) - 1) < USBD_DEVICES_PER_BUS - 1;
 }
 
+/* the same on an ID a user process gave */
+static __always_inline int usbdIsUserDeviceId(SceUID deviceId)
+{
+	unsigned int index = deviceId & 0xff;
+
+	return USBD_ID_BUS(deviceId) < USBD_BUS_COUNT && index >= 1 && index < USBD_DEVICES_PER_BUS;
+}
+
 static __always_inline int usbdIsPipeId(unsigned int pipeId)
 {
 	return USBD_ID_BUS(pipeId) < USBD_BUS_COUNT &&
@@ -248,7 +256,7 @@ static void usbdCompleteRequest(UsbdRequest *request)
 
 	if (event == NULL)
 		return;
-	event->arg0 = (unsigned int)request;
+	event->target = (unsigned int)request;
 	event->type = USBD_EVENT_COMPLETE;
 	usbdQueueEvent(&s_usbd.callbackEvents, event);
 	sceKernelSignalSema(s_usbd.callbackSemaId, 1);
@@ -419,31 +427,31 @@ static void usbdDetachChildren(UsbdDevice **children)
 {
 	UsbdDriver *driver;
 	UsbdDevice *device;
-	UsbdBus *bus;
+	unsigned int deviceId;
 	int i;
 
 	while ((device = *children) != NULL) {
 		usbdDetachChildren(&device->childHead);
 		while (device->pipeHead != NULL)
 			device->hcd->closePipe(device->pipeHead);
-		bus = device->bus;
 		for (i = 0; i < device->interfaceCount; i++) {
 			driver = device->driver[i];
 			if (driver == NULL)
 				continue;
 			if (driver->flags & USBD_DRIVER_KERNEL) {
+				deviceId = USBD_ID(device->bus->index, device->address);
 				usbdUnlock();
 				if (driver->flags & USBD_DRIVER_COMPOSITE)
-					driver->compositeDriver.detach(USBD_ID(bus->index, device->address));
+					driver->compositeDriver.detach(deviceId);
 				else
-					driver->driver.detach(USBD_ID(bus->index, device->address));
+					driver->driver.detach(deviceId);
 				usbdLock();
 			} else {
-				usbdNotifyClients(device, bus, USBD_CLIENT_EVENT_DETACH);
+				usbdNotifyClients(device, device->bus, USBD_CLIENT_EVENT_DETACH);
 			}
 		}
-		bus->device[device->address] = NULL;
-		usbdReleaseDevice(bus, device);
+		device->bus->device[device->address] = NULL;
+		usbdReleaseDevice(device->bus, device);
 	}
 }
 
@@ -1034,21 +1042,19 @@ static int usbdEventThread(SceSize args, void *argp)
 {
 	UsbdEvent *queued, event;
 
-	for (;;) {
-		if (sceKernelWaitSema(s_usbd.deviceEventSemaId, 1, NULL) < 0)
-			continue;
-		queued = usbdDequeueEvent(&s_usbd.deviceEvents);
-		if (queued == NULL)
-			continue;
-		event = *queued;
+	do {
+		do {
+			while (sceKernelWaitSema(s_usbd.deviceEventSemaId, 1, NULL) < 0)
+				;
+			queued = usbdDequeueEvent(&s_usbd.deviceEvents);
+		} while (queued == NULL);
+		__builtin_memcpy(&event, queued, sizeof(event));
 		usbdFree(queued);
 		if (event.type == USBD_EVENT_ATTACH)
-			usbdAttachDevice(event.arg0, event.arg1, event.arg2);
+			usbdAttachDevice(event.target, event.port, event.speed);
 		else if (event.type == USBD_EVENT_DETACH)
-			usbdDetachDevice(event.arg0, event.arg1);
-		else if (event.type == USBD_EVENT_QUIT)
-			break;
-	}
+			usbdDetachDevice(event.target, event.port);
+	} while (event.type != USBD_EVENT_QUIT);
 	return sceKernelExitThread(1);
 }
 
@@ -1102,7 +1108,7 @@ void usbdFreePipe(UsbdPipe *pipe)
 }
 
 /* back to the free list; called locked */
-void usbdFreeRequest(UsbdRequest *request)
+__attribute__((noinline)) void usbdFreeRequest(UsbdRequest *request)
 {
 	UsbdRequest *entry;
 
@@ -1138,79 +1144,88 @@ static int usbdCallbackThread(SceSize args, void *argp)
 	UsbdPipe *pipe;
 
 	for (;;) {
-		if (sceKernelWaitSema(s_usbd.callbackSemaId, 1, NULL) < 0)
-			continue;
-		queued = usbdDequeueEvent(&s_usbd.callbackEvents);
-		if (queued == NULL)
-			continue;
-		event = *queued;
+		do {
+			while (sceKernelWaitSema(s_usbd.callbackSemaId, 1, NULL) < 0)
+				;
+			queued = usbdDequeueEvent(&s_usbd.callbackEvents);
+		} while (queued == NULL);
+		__builtin_memcpy(&event, queued, sizeof(event));
 		usbdFree(queued);
-		if (event.type == USBD_EVENT_QUIT)
-			break;
-		if (event.type != USBD_EVENT_COMPLETE)
+		if (event.type != USBD_EVENT_COMPLETE) {
+			if (event.type == USBD_EVENT_QUIT)
+				break;
 			continue;
+		}
 
-		request = (UsbdRequest *)event.arg0;
+		request = (UsbdRequest *)event.target;
 		usbdLock();
-		if (request == NULL)
-			goto unlock;
-		pipe = request->pipe;
-		if (pipe == NULL || pipe->device == NULL) {
-			usbdDiscardRequest(request);
-			goto unlock;
-		}
-		client = request->client;
-		if (client != NULL) {
-			clientEvent = usbdAlloc(sizeof(*clientEvent));
-			if (clientEvent == NULL) {
+		if (request != NULL) {
+			pipe = request->pipe;
+			if (pipe == NULL || pipe->device == NULL) {
 				usbdDiscardRequest(request);
-				goto unlock;
+				usbdUnlock();
+				continue;
 			}
-			if (client->closing) {
-				usbdFree(clientEvent);
-				usbdDiscardRequest(request);
-				goto unlock;
+			client = request->client;
+			if (client != NULL) {
+				clientEvent = usbdAlloc(sizeof(*clientEvent));
+				if (clientEvent == NULL) {
+					usbdDiscardRequest(request);
+					usbdUnlock();
+					continue;
+				}
+				if (client->closing) {
+					usbdFree(clientEvent);
+					usbdDiscardRequest(request);
+					usbdUnlock();
+					continue;
+				}
+				pipe = request->pipe;
+				clientEvent->type = USBD_CLIENT_EVENT_COMPLETE;
+				clientEvent->address = pipe->device->address;
+				clientEvent->bus = pipe->device->bus->index;
+				clientEvent->requestId = request->id;
+				if (pipe->direction == SCE_USBD_ENDPOINT_DIRECTION_IN &&
+				    request->poolBuffer != NULL && request->length != 0 &&
+				    request->userBuffer != NULL &&
+				    sceKernelCopyToUserProc(request->client->pid, request->userBuffer,
+							     request->poolBuffer, request->length) < 0) {
+					usbdFree(clientEvent);
+					usbdDiscardRequest(request);
+					usbdUnlock();
+					continue;
+				}
+				USBD_LIST_APPEND(client->eventHead, client->eventTail, clientEvent);
+				sceKernelSignalSema(client->semaId, 1);
+				usbdUnlock();
+				continue;
 			}
-			clientEvent->type = USBD_CLIENT_EVENT_COMPLETE;
-			clientEvent->address = pipe->device->address;
-			clientEvent->bus = pipe->device->bus->index;
-			clientEvent->requestId = request->id;
-			if (pipe->direction == SCE_USBD_ENDPOINT_DIRECTION_IN &&
-			    request->poolBuffer != NULL && request->length != 0 &&
-			    request->userBuffer != NULL &&
-			    sceKernelCopyToUserProc(request->client->pid, request->userBuffer,
-						     request->poolBuffer, request->length) < 0) {
-				usbdFree(clientEvent);
-				usbdDiscardRequest(request);
-				goto unlock;
-			}
-			USBD_LIST_APPEND(client->eventHead, client->eventTail, clientEvent);
-			sceKernelSignalSema(client->semaId, 1);
-			goto unlock;
-		}
-		if (pipe->type == SCE_USBD_ENDPOINT_TRANSFER_TYPE_ISOCHRONOUS) {
-			void (*isochDone)(int, UsbdIsochRequest *, void *) = request->isochDone;
-			int result = request->result;
-			void *arg = request->arg;
+			if (pipe->type != SCE_USBD_ENDPOINT_TRANSFER_TYPE_CONTROL &&
+				   pipe->type != SCE_USBD_ENDPOINT_TRANSFER_TYPE_BULK &&
+				   pipe->type != SCE_USBD_ENDPOINT_TRANSFER_TYPE_INTERRUPT) {
+				void (*isochDone)(int, UsbdIsochRequest *, void *) = request->isochDone;
+				int result = request->result;
+				void *arg = request->arg;
 
-			isochStatus = request->isochStatus;
-			usbdFreeRequest(request);
-			usbdUnlock();
-			if (isochDone != NULL)
-				isochDone(result, &isochStatus, arg);
-		} else {
-			SceUsbdDoneCallback done = request->done;
-			int result = request->result;
-			int count = request->count;
-			void *arg = request->arg;
+				__builtin_memcpy(&isochStatus, &request->isochStatus, sizeof(isochStatus));
+				usbdFreeRequest(request);
+				usbdUnlock();
+				if (isochDone != NULL)
+					isochDone(result, &isochStatus, arg);
+				usbdLock();
+			} else {
+				SceUsbdDoneCallback done = request->done;
+				int result = request->result;
+				int count = request->count;
+				void *arg = request->arg;
 
-			usbdFreeRequest(request);
-			usbdUnlock();
-			if (done != NULL)
-				done(result, count, arg);
+				usbdFreeRequest(request);
+				usbdUnlock();
+				if (done != NULL)
+					done(result, count, arg);
+				usbdLock();
+			}
 		}
-		usbdLock();
-unlock:
 		usbdUnlock();
 	}
 	sceKernelExitThread(1);
@@ -1224,10 +1239,10 @@ void usbdNotifyAttach(unsigned int hubId, unsigned int port, unsigned int speed)
 
 	if (event == NULL)
 		return;
-	event->arg0 = hubId;
-	event->arg1 = port;
+	event->target = hubId;
+	event->port = port;
 	event->type = USBD_EVENT_ATTACH;
-	event->arg2 = speed;
+	event->speed = speed;
 	usbdQueueEvent(&s_usbd.deviceEvents, event);
 	sceKernelSignalSema(s_usbd.deviceEventSemaId, 1);
 }
@@ -1238,9 +1253,9 @@ void usbdNotifyDetach(unsigned int hubId, unsigned int port)
 
 	if (event == NULL)
 		return;
-	event->arg0 = hubId;
-	event->arg1 = port;
-	event->arg2 = 0;
+	event->target = hubId;
+	event->port = port;
+	event->speed = 0;
 	event->type = USBD_EVENT_DETACH;
 	usbdQueueEvent(&s_usbd.deviceEvents, event);
 	sceKernelSignalSema(s_usbd.deviceEventSemaId, 1);
@@ -1595,18 +1610,20 @@ int sceUsbdSuspendPhase2(int busIndex, int flag)
 			result = 0;
 			for (address = 1; address < USBD_DEVICES_PER_BUS; address++) {
 				device = bus->device[address];
-				if (device == NULL || device->hcd->resetPort == NULL ||
-				    device->vendorId != USBD_VENDOR_SONY || device->productId != 0x05c4)
+				if (device == NULL)
 					continue;
-				if (device->depth == 1) {
-					device->hcd->resetPort(bus, device->port);
-				} else {
-					reset = hubResetPort(USBD_ID(bus->index, device->parent->address),
-							     device->port);
-					if (result == 0)
-						result = reset;
+				if (device->hcd->resetPort != NULL &&
+				    device->vendorId == USBD_VENDOR_SONY && device->productId == 0x05c4) {
+					if (device->depth == 1) {
+						device->hcd->resetPort(bus, device->port);
+					} else {
+						reset = hubResetPort(USBD_ID(bus->index, device->parent->address),
+								     device->port);
+						if (result == 0)
+							result = reset;
+					}
+					usbdDelay(10000);
 				}
-				usbdDelay(10000);
 			}
 		} else {
 			result = SCE_USBD_ERROR_INVALID_PARAM;
@@ -1686,7 +1703,7 @@ int SceUsbdForDriver_1EC94F18(const SceUsbdDriver *driver)
 	}
 	slot->flags = USBD_DRIVER_KERNEL;
 	slot->name = driver->name;
-	slot->driver = *driver;
+	__builtin_memcpy(&slot->driver, driver, sizeof(slot->driver));
 	memset(&slot->compositeDriver, 0, sizeof(slot->compositeDriver));
 
 	USBD_FOR_EACH_DEVICE(bus, device, b, address) {
@@ -1743,7 +1760,7 @@ int sceUsbdRegisterCompositeLdd(const SceUsbdCompositeDriver *driver)
 	slot->flags = USBD_DRIVER_KERNEL | USBD_DRIVER_COMPOSITE;
 	slot->name = driver->name;
 	memset(&slot->driver, 0, sizeof(slot->driver));
-	slot->compositeDriver = *driver;
+	__builtin_memcpy(&slot->compositeDriver, driver, sizeof(slot->compositeDriver));
 
 	USBD_FOR_EACH_DEVICE(bus, device, b, address) {
 		if (device->driver[0] != NULL && (device->driver[0]->flags & USBD_DRIVER_COMPOSITE))
@@ -1783,6 +1800,7 @@ out:
 static __always_inline void usbdCloseDriverPipes(UsbdDevice *device, UsbdDriver *driver,
 					unsigned int interfaceNumber)
 {
+	const UsbdHcd *hcd = device->hcd;
 	UsbdPipe *pipe = device->pipeHead;
 
 	while (pipe != NULL) {
@@ -1796,7 +1814,7 @@ static __always_inline void usbdCloseDriverPipes(UsbdDevice *device, UsbdDriver 
 			   pipe->interfaceNumber != interfaceNumber) {
 			continue;
 		}
-		device->hcd->closePipe(pipe);
+		hcd->closePipe(pipe);
 		pipe = device->pipeHead;
 	}
 	device->configuration = -1;
@@ -2026,54 +2044,49 @@ static __always_inline int usbdSubmitRequest(UsbdPipe *pipe, UsbdRequest *reques
 int SceUsbdForDriver_2E05660F(SceUID pipeId, const SceUsbdDeviceRequest *req,
 			    unsigned char *buffer, SceUsbdDoneCallback cb, void *user_data)
 {
-	SceUsbdDeviceRequest *setup;
+	SceUsbdDeviceRequest *setup, deviceRequest;
 	UsbdRequest *request;
 	UsbdPipe *pipe;
 	SceSize length;
 	int result;
 
-	if (!s_usbd.initialized)
-		return SCE_USBD_ERROR_NOT_INITIALIZED;
-	usbdLock();
-	if (!usbdIsPipeId(pipeId) || (pipe = usbdGetPipe(pipeId)) == NULL || req == NULL ||
-	    pipe->type != SCE_USBD_ENDPOINT_TRANSFER_TYPE_CONTROL)
-		goto invalid;
-	if (buffer != NULL) {
-		if (req->wLength != 0 && (((SceUIntPtr)buffer & 0x3f) != 0 || req->wLength > 0x1000))
-			goto invalid;
-	} else if (req->wLength != 0) {
-		goto invalid;
+	if (s_usbd.initialized) {
+		usbdLock();
+		if (usbdIsPipeId(pipeId) && (pipe = usbdGetPipe(pipeId)) != NULL && req != NULL &&
+		    pipe->type == SCE_USBD_ENDPOINT_TRANSFER_TYPE_CONTROL &&
+		    (buffer != NULL ? req->wLength == 0 ||
+				      (((SceUIntPtr)buffer & 0x3f) == 0 && req->wLength <= 0x1000)
+				    : req->wLength == 0)) {
+			request = usbdAllocRequest();
+			if (request != NULL) {
+				setup = request->setup;
+				length = req->wLength;
+				request->pipe = pipe;
+				request->client = NULL;
+				request->poolBuffer = NULL;
+				request->complete = usbdCompleteRequest;
+				if (length == 0)
+					buffer = NULL;
+				request->syncCache = 1;
+				request->arg = user_data;
+				request->buffer = buffer;
+				deviceRequest = *req;
+				deviceRequest.wLength = length;
+				*setup = deviceRequest;
+				pipe->direction = deviceRequest.bmRequestType & SCE_USBD_REQTYPE_DIR_BITS;
+				result = usbdSubmitRequest(pipe, request, length, buffer, cb);
+				if (result < 0)
+					usbdFreeRequest(request);
+			} else {
+				result = SCE_USBD_ERROR_PIPE_NOT_FOUND;
+			}
+		} else {
+			result = SCE_USBD_ERROR_INVALID_PARAM;
+		}
+		usbdUnlock();
+	} else {
+		result = SCE_USBD_ERROR_NOT_INITIALIZED;
 	}
-	request = usbdAllocRequest();
-	if (request == NULL) {
-		result = SCE_USBD_ERROR_PIPE_NOT_FOUND;
-		goto out;
-	}
-	setup = request->setup;
-	length = req->wLength;
-	request->pipe = pipe;
-	request->client = NULL;
-	request->poolBuffer = NULL;
-	request->complete = usbdCompleteRequest;
-	if (length == 0)
-		buffer = NULL;
-	request->syncCache = 1;
-	request->arg = user_data;
-	request->buffer = buffer;
-	setup->bmRequestType = req->bmRequestType;
-	setup->bRequest = req->bRequest;
-	setup->wIndex = req->wIndex;
-	setup->wValue = req->wValue;
-	setup->wLength = length;
-	pipe->direction = req->bmRequestType & SCE_USBD_REQTYPE_DIR_BITS;
-	result = usbdSubmitRequest(pipe, request, length, buffer, cb);
-	if (result < 0)
-		usbdFreeRequest(request);
-	goto out;
-invalid:
-	result = SCE_USBD_ERROR_INVALID_PARAM;
-out:
-	usbdUnlock();
 	return result;
 }
 
@@ -2181,17 +2194,17 @@ int SceUsbdForDriver_2249BF99(SceUID pipeId, UsbdIsochRequest *transfer,
 		result = SCE_USBD_ERROR_PIPE_NOT_FOUND;
 		goto out;
 	}
-	request->isochDone = (void (*)(int, UsbdIsochRequest *, void *))cb;
-	request->complete = usbdCompleteRequest;
 	request->pipe = pipe;
 	request->client = NULL;
 	request->buffer = isoch->buffer;
 	request->poolBuffer = NULL;
 	request->length = length;
 	request->arg = user_data;
+	request->isochDone = (void (*)(int, UsbdIsochRequest *, void *))cb;
+	request->complete = usbdCompleteRequest;
 	request->syncCache = 1;
-	request->isochRequest = *isoch;
-	request->isochStatus = *isoch;
+	__builtin_memcpy(&request->isochRequest, isoch, sizeof(request->isochRequest));
+	__builtin_memcpy(&request->isochStatus, isoch, sizeof(request->isochStatus));
 	request->pipe = pipe;
 	request->count = 0;
 	request->result = 0;
@@ -2399,7 +2412,7 @@ int sceUsbdGetDeviceList(SceUID uid, SceSize num, UsbdDeviceInfo *info)
 	UsbdDevice *device;
 	UsbdBus *bus;
 	SceUInt32 state;
-	int result, count, b, address;
+	int result, count, limit, b, address, kind;
 
 	state = sceSyscallEnter();
 	usbdLock();
@@ -2407,9 +2420,8 @@ int sceUsbdGetDeviceList(SceUID uid, SceSize num, UsbdDeviceInfo *info)
 		result = SCE_USBD_ERROR_INVALID_PARAM;
 		goto out;
 	}
-	if (num > USBD_DEVICES_PER_BUS)
-		num = USBD_DEVICES_PER_BUS;
-	list = usbdAlloc(num * sizeof(*list));
+	limit = num > USBD_DEVICES_PER_BUS ? USBD_DEVICES_PER_BUS : num;
+	list = usbdAlloc(limit * sizeof(*list));
 	if (list == NULL) {
 		result = SCE_USBD_ERROR_NO_MEMORY;
 		goto out;
@@ -2419,28 +2431,30 @@ int sceUsbdGetDeviceList(SceUID uid, SceSize num, UsbdDeviceInfo *info)
 		bus = s_usbd.bus[b];
 		if (bus == NULL)
 			continue;
-		for (address = 1; address < USBD_DEVICES_PER_BUS && count < num; address++) {
+		for (address = 1; address < USBD_DEVICES_PER_BUS && count < limit; address++) {
 			device = bus->device[address];
 			if (device == NULL)
 				continue;
 			driver = usbdGetAttachedDriver(device);
+			if (driver == NULL)
+				kind = 0;
+			else if (driver->flags & USBD_DRIVER_COMPOSITE)
+				kind = 2;
+			else
+				kind = 1;
 			list[count].bus = bus->index;
 			list[count].address = device->index;
-			if (driver == NULL)
-				list[count].driverKind = 0;
-			else if (driver->flags & USBD_DRIVER_COMPOSITE)
-				list[count].driverKind = 2;
-			else
-				list[count].driverKind = 1;
+			list[count].driverKind = kind;
 			count++;
 		}
 	}
-	if (count < num)
-		num = count;
-	result = sceKernelCopyToUser(info, list, num * sizeof(*list));
-	if (result >= 0)
-		result = num;
+	if (count < limit)
+		limit = count;
+	result = sceKernelCopyToUser(info, list, limit * sizeof(*list));
+	if (result < 0)
+		limit = result;
 	usbdFree(list);
+	result = limit;
 out:
 	usbdUnlock();
 	sceSyscallLeave(state);
@@ -3034,7 +3048,7 @@ int sceUsbdIsochTransferData(SceUID uid, SceUID pipeId, const UsbdIsochRequest *
 	}
 	request->client = client;
 	request->syncCache = 1;
-	request->isochRequest = transfer;
+	__builtin_memcpy(&request->isochRequest, &transfer, sizeof(request->isochRequest));
 	request->isochRequest.buffer = poolBuffer;
 	result = usbdSubmitUserRequest(pipe, request, poolBuffer, transfer.buffer, length);
 	goto out;
@@ -3095,7 +3109,7 @@ int sceUsbdGetIsochTransferStatus(SceUID uid, const UsbdTransferStatusParam *use
 	if (param.requestId >= USBD_REQUEST_COUNT || (request = s_usbd.request[param.requestId]) == NULL)
 		goto invalid;
 	requestResult = request->result;
-	status = request->isochStatus;
+	__builtin_memcpy(&status, &request->isochStatus, sizeof(status));
 	usbdFreeRequest(request);
 	result = sceKernelCopyToUser(param.result, &status, sizeof(status));
 	if (result >= 0)
@@ -3118,7 +3132,7 @@ int sceUsbdGetDeviceAddress(SceUID uid, SceUID deviceId, SceUsbdDeviceAddress *a
 
 	state = sceSyscallEnter();
 	usbdLock();
-	if (usbdFindClient(uid) == NULL || !usbdIsDeviceId(deviceId)) {
+	if (usbdFindClient(uid) == NULL || !usbdIsUserDeviceId(deviceId)) {
 		result = SCE_USBD_ERROR_INVALID_PARAM;
 	} else if ((device = usbdGetDevice(deviceId)) == NULL) {
 		result = SCE_USBD_ERROR_DEVICE_NOT_FOUND;
@@ -3144,21 +3158,25 @@ int sceUsbdGetDeviceSpeed(SceUID uid, SceUID deviceId, unsigned int *speed)
 		result = SCE_USBD_ERROR_INVALID_PARAM;
 		goto out;
 	}
-	if (!usbdIsDeviceId(deviceId) || (device = usbdGetDevice(deviceId)) == NULL) {
+	if (!usbdIsUserDeviceId(deviceId) || (device = usbdGetDevice(deviceId)) == NULL) {
 		result = SCE_USBD_ERROR_DEVICE_NOT_FOUND;
 		goto out;
 	}
 	switch (device->speed) {
 	case SCE_USBD_DEVICE_SPEED_LS:
+		value = SCE_USBD_DEVICE_SPEED_LS;
+		break;
 	case SCE_USBD_DEVICE_SPEED_FS:
+		value = SCE_USBD_DEVICE_SPEED_FS;
+		break;
 	case SCE_USBD_DEVICE_SPEED_HS:
-		value = device->speed;
-		result = sceKernelCopyToUser(speed, &value, sizeof(value));
+		value = SCE_USBD_DEVICE_SPEED_HS;
 		break;
 	default:
 		result = SCE_USBD_ERROR_FATAL;
-		break;
+		goto out;
 	}
+	result = sceKernelCopyToUser(speed, &value, sizeof(value));
 out:
 	usbdUnlock();
 	sceSyscallLeave(state);
@@ -3175,7 +3193,7 @@ int sceUsbdResetDevice(SceUID uid, SceUID deviceId)
 
 	state = sceSyscallEnter();
 	usbdLock();
-	if (usbdFindClient(uid) == NULL || !usbdIsDeviceId(deviceId) ||
+	if (usbdFindClient(uid) == NULL || !usbdIsUserDeviceId(deviceId) ||
 	    (bus = s_usbd.bus[USBD_ID_BUS(deviceId)]) == NULL) {
 		result = SCE_USBD_ERROR_INVALID_PARAM;
 	} else if ((device = bus->device[USBD_ID_INDEX(deviceId)]) == NULL) {

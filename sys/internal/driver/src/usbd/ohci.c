@@ -6,7 +6,7 @@
  * isochronous TD, general TD and ED pools, then the static EDs. Each pool
  * descriptor has a record (OhciDescriptor) on a free list; a busy TD's record
  * is on its pipe's descriptor list and maps to the request it carries. Every
- * ED keeps an empty TD at its tail (UsbdPipe.dummy): a transfer fills it and
+ * ED keeps an empty TD at its tail (UsbdPipe.tailTd): a transfer fills it and
  * appends a new empty one. The static EDs are the interrupt tree (63 nodes,
  * the 32 leaves in the HCCA), the control and bulk list heads and the
  * isochronous anchor after the tree's root.
@@ -106,7 +106,7 @@ typedef struct OhciRegs {
 typedef struct OhciHcca {
 	SceUInt32 interruptTable[32];
 	SceUInt16 frameNumber;
-	SceUInt16 pad1;
+	SceUInt16 frameNumberPadding;
 	SceUInt32 doneHead;
 	SceUInt8 reserved[116];
 } OhciHcca;
@@ -367,7 +367,7 @@ static __always_inline int ohciItdIndex(Ohci *ohci, OhciItd *itd)
 
 static int ohciSetMaxPacketSize(UsbdPipe *pipe, int size)
 {
-	OhciEd *ed;
+	OhciEd *ed = pipe->endpoint.ohci->hw.ed;
 
 	if (pipe->type != SCE_USBD_ENDPOINT_TRANSFER_TYPE_CONTROL)
 		return SCE_USBD_ERROR_INVALID_PARAM;
@@ -383,7 +383,6 @@ static int ohciSetMaxPacketSize(UsbdPipe *pipe, int size)
 	default:
 		return SCE_USBD_ERROR_FATAL;
 	}
-	ed = pipe->endpoint.ohci->hw.ed;
 	ed->control = (ed->control & ~OHCI_ED_MAX_PACKET) | size << OHCI_ED_MAX_PACKET_SHIFT;
 	return 0;
 }
@@ -559,7 +558,7 @@ static int ohciClosePipe(UsbdPipe *pipe)
 			ohciFreeDescriptor(&ohci->freeItd, &ohci->freeCount.itd, descriptor);
 			usbdFreeRequest(request);
 		}
-		ohciFreeDescriptor(&ohci->freeItd, &ohci->freeCount.itd, pipe->dummy.ohci);
+		ohciFreeDescriptor(&ohci->freeItd, &ohci->freeCount.itd, pipe->tailTd.ohci);
 	} else {
 		for (i = 0; i < ohci->count.td; i++) {
 			request = ohci->tdRequest[i];
@@ -570,7 +569,7 @@ static int ohciClosePipe(UsbdPipe *pipe)
 			ohciFreeDescriptor(&ohci->freeTd, &ohci->freeCount.td, descriptor);
 			usbdFreeRequest(request);
 		}
-		ohciFreeDescriptor(&ohci->freeTd, &ohci->freeCount.td, pipe->dummy.ohci);
+		ohciFreeDescriptor(&ohci->freeTd, &ohci->freeCount.td, pipe->tailTd.ohci);
 	}
 	ed->tailTd = 0;
 	ed->headTd = 0;
@@ -644,7 +643,7 @@ static __always_inline void ohciScheduleInterrupt(Ohci *ohci, UsbdPipe *pipe, in
 
 static UsbdPipe *ohciAllocPipe(UsbdDevice *device, const SceUsbdEndpointDescriptor *endpoint)
 {
-	OhciDescriptor *descriptor, *dummy;
+	OhciDescriptor *descriptor, *tailTd;
 	OhciEd *ed, *slot;
 	UsbdPipe *pipe;
 	Ohci *ohci;
@@ -695,8 +694,8 @@ static UsbdPipe *ohciAllocPipe(UsbdDevice *device, const SceUsbdEndpointDescript
 		case SCE_USBD_ENDPOINT_TRANSFER_TYPE_ISOCHRONOUS:
 			pipe->slot = OHCI_ISOCHRONOUS_SLOT;
 			((OhciEndpoint *)descriptor)->slot = OHCI_ISOCHRONOUS_SLOT;
-			dummy = ohciAllocTd(&ohci->freeItd, &ohci->freeCount.itd);
-			if (dummy == NULL)
+			tailTd = ohciAllocTd(&ohci->freeItd, &ohci->freeCount.itd);
+			if (tailTd == NULL)
 				goto freeEd;
 			goto link;
 		case SCE_USBD_ENDPOINT_TRANSFER_TYPE_BULK:
@@ -714,15 +713,15 @@ static UsbdPipe *ohciAllocPipe(UsbdDevice *device, const SceUsbdEndpointDescript
 			goto out;
 		}
 	}
-	dummy = ohciAllocTd(&ohci->freeTd, &ohci->freeCount.td);
-	if (dummy == NULL)
+	tailTd = ohciAllocTd(&ohci->freeTd, &ohci->freeCount.td);
+	if (tailTd == NULL)
 		goto freeEd;
 
 link:
 	/* an empty TD at its tail, then into the list after its static ED */
-	pipe->dummy.ohci = dummy;
-	ed->tailTd = dummy->pa;
-	ed->headTd = dummy->pa;
+	pipe->tailTd.ohci = tailTd;
+	ed->tailTd = tailTd->pa;
+	ed->headTd = tailTd->pa;
 	slot = &ohci->staticEd[pipe->slot];
 	ed->nextEd = slot->nextEd;
 	slot->nextEd = usbdVAtoPA(ed);
@@ -768,7 +767,7 @@ static __always_inline void ohciCleanRequest(UsbdPipe *pipe, UsbdRequest *reques
 /* an isochronous transfer: up to eight packets in consecutive frames */
 static int ohciSubmitIsoch(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 {
-	OhciDescriptor *descriptor, *dummy;
+	OhciDescriptor *descriptor, *tailTd;
 	OhciEd *ed = pipe->endpoint.ohci->hw.ed;
 	OhciItd *itd;
 	SceUIntPtr pa;
@@ -797,7 +796,7 @@ static int ohciSubmitIsoch(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 
 	/* fill the empty isochronous TD at the tail; the new one becomes the tail */
 	itd = ohciFromPhys(ohci, ed->tailTd);
-	dummy = pipe->dummy.ohci;
+	tailTd = pipe->tailTd.ohci;
 	USBD_LIST_REMOVE(pipe->requestHead, pipe->requestTail, request);
 	if (pipe->requestHead == NULL && pipe->waiting)
 		ohciUnwaitPipe(ohci, pipe);
@@ -823,8 +822,8 @@ static int ohciSubmitIsoch(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 		offset += request->isochRequest.packets[i].length;
 	}
 	ohci->itdRequest[ohciItdIndex(ohci, itd)] = request;
-	USBD_LIST_APPEND(pipe->descHead.ohci, pipe->descTail.ohci, dummy);
-	pipe->dummy.ohci = descriptor;
+	USBD_LIST_APPEND(pipe->descHead.ohci, pipe->descTail.ohci, tailTd);
+	pipe->tailTd.ohci = descriptor;
 	ed->tailTd = descriptor->pa;
 	return 0;
 }
@@ -832,7 +831,7 @@ static int ohciSubmitIsoch(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 /* setup, data and status stages in three TDs */
 static int ohciSubmitControl(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 {
-	OhciDescriptor *setupStage, *dataStage, *statusStage, *dummy;
+	OhciDescriptor *setupStage, *dataStage, *statusStage, *tailTd;
 	SceUsbdDeviceRequest *setup;
 	OhciEd *ed = pipe->endpoint.ohci->hw.ed;
 	OhciTd *td;
@@ -853,17 +852,17 @@ static int ohciSubmitControl(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 	if (pipe->busy)
 		goto wait;
 
-	setupStage = pipe->dummy.ohci;
+	setupStage = pipe->tailTd.ohci;
 	if (request->buffer != NULL && request->length != 0) {
 		if (ohci->freeCount.td <= 2)
 			goto wait;
-		dummy = ohciAllocTd(&ohci->freeTd, &ohci->freeCount.td);
+		tailTd = ohciAllocTd(&ohci->freeTd, &ohci->freeCount.td);
 		statusStage = ohciAllocTd(&ohci->freeTd, &ohci->freeCount.td);
 		dataStage = ohciAllocTd(&ohci->freeTd, &ohci->freeCount.td);
 	} else {
 		if (ohci->freeCount.td <= 1)
 			goto wait;
-		dummy = ohciAllocTd(&ohci->freeTd, &ohci->freeCount.td);
+		tailTd = ohciAllocTd(&ohci->freeTd, &ohci->freeCount.td);
 		statusStage = ohciAllocTd(&ohci->freeTd, &ohci->freeCount.td);
 		dataStage = NULL;
 	}
@@ -907,13 +906,13 @@ static int ohciSubmitControl(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 	td->control = setup->bmRequestType & SCE_USBD_ENDPOINT_DIRECTION_IN ?
 		      OHCI_TD_STATUS_OUT : OHCI_TD_STATUS_IN;
 	td->currentBuffer = 0;
-	td->nextTd = dummy->pa;
+	td->nextTd = tailTd->pa;
 	td->bufferEnd = 0;
 	USBD_LIST_APPEND(pipe->descHead.ohci, pipe->descTail.ohci, statusStage);
 	ohci->tdRequest[ohciTdIndex(ohci, td)] = request;
 
-	pipe->dummy.ohci = dummy;
-	ed->tailTd = dummy->pa;
+	pipe->tailTd.ohci = tailTd;
+	ed->tailTd = tailTd->pa;
 	ohci->regs->commandStatus |= OHCI_COMMAND_CONTROL_FILLED;
 	return 0;
 
@@ -926,7 +925,7 @@ wait:
 /* a bulk or interrupt transfer, one TD per two pages (or one, when unaligned) */
 static int ohciSubmitBulk(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 {
-	OhciDescriptor *descriptor, *dummy;
+	OhciDescriptor *descriptor, *tailTd;
 	OhciEd *ed = pipe->endpoint.ohci->hw.ed;
 	OhciTd *td, *prev;
 	SceUIntPtr pa, end;
@@ -961,7 +960,7 @@ static int ohciSubmitBulk(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 	USBD_LIST_REMOVE(pipe->requestHead, pipe->requestTail, request);
 	if (pipe->requestHead == NULL && pipe->waiting)
 		ohciUnwaitPipe(ohci, pipe);
-	dummy = ohciAllocTd(&ohci->freeTd, &ohci->freeCount.td);
+	tailTd = ohciAllocTd(&ohci->freeTd, &ohci->freeCount.td);
 	pa = request->buffer != NULL ? usbdVAtoPA(request->buffer) : 0;
 	ohciCleanRequest(pipe, request);
 
@@ -971,14 +970,14 @@ static int ohciSubmitBulk(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 	prev = NULL;
 	for (i = 0; i < count; i++) {
 		if (descriptor == NULL)
-			descriptor = pipe->dummy.ohci;
+			descriptor = pipe->tailTd.ohci;
 		else
 			descriptor = ohciAllocTd(&ohci->freeTd, &ohci->freeCount.td);
 		td = descriptor->hw.td;
 		td->control = OHCI_TD_BULK;
 		td->currentBuffer = request->length != 0 ? pa : 0;
 		if (i == count - 1) {
-			td->nextTd = dummy->pa;
+			td->nextTd = tailTd->pa;
 			td->bufferEnd = end;
 			td->control = OHCI_TD_BULK_LAST;
 		} else {
@@ -991,8 +990,8 @@ static int ohciSubmitBulk(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 		USBD_LIST_APPEND(pipe->descHead.ohci, pipe->descTail.ohci, descriptor);
 		prev = td;
 	}
-	pipe->dummy.ohci = dummy;
-	ed->tailTd = dummy->pa;
+	pipe->tailTd.ohci = tailTd;
+	ed->tailTd = tailTd->pa;
 	return 0;
 
 wait:

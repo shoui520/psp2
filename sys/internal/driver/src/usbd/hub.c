@@ -109,10 +109,15 @@ static const SceUsbdDriver s_hubDriver = {
 	.detach = hubDetach,
 };
 
-static Hub *s_hubHead;			/* attached */
-static Hub *s_hubTail;
-static Hub *s_hubFreeHead;
-static Hub *s_hubFreeTail;
+typedef struct HubList {
+	Hub *head;
+	Hub *tail;
+} HubList;
+
+static HubList s_hubList;		/* attached */
+static HubList s_hubFreeList;
+
+#define HUB_LIST_APPEND(list, hub)	USBD_LIST_APPEND((list).head, (list).tail, hub)
 
 static void hubControlDone(int result, int count, void *arg);
 
@@ -151,7 +156,7 @@ static __always_inline Hub *hubFind(unsigned int deviceId)
 {
 	Hub *hub;
 
-	for (hub = s_hubHead; hub != NULL; hub = hub->next) {
+	for (hub = s_hubList.head; hub != NULL; hub = hub->next) {
 		if (hub->deviceId == deviceId)
 			break;
 	}
@@ -207,15 +212,15 @@ static int hubAttach(int deviceId)
 	SceUsbdEndpointDescriptor *endpoint;
 	SceUsbdDeviceDescriptor *device;
 	SceUsbdDeviceRequest setup;
-	SceSize length;
+	int length;
 	SceUID pipe;
 	Hub *hub;
 	int i;
 
-	hub = s_hubFreeHead;
+	hub = s_hubFreeList.head;
 	if (hub == NULL)
 		return -1;
-	USBD_LIST_REMOVE(s_hubFreeHead, s_hubFreeTail, hub);
+	USBD_LIST_REMOVE(s_hubFreeList.head, s_hubFreeList.tail, hub);
 	hub->deviceId = deviceId;
 	hub->state = HUB_STATE_POWER;
 	hub->interruptPending = 0;
@@ -225,7 +230,7 @@ static int hubAttach(int deviceId)
 	}
 	hub->requestHead = NULL;
 	hub->requestTail = NULL;
-	USBD_LIST_APPEND(s_hubHead, s_hubTail, hub);
+	HUB_LIST_APPEND(s_hubList, hub);
 
 	/* one interface with one interrupt IN endpoint */
 	device = SceUsbdForDriver_BC3EF82B(deviceId, NULL, SCE_USBD_DESCRIPTOR_DEVICE);
@@ -249,9 +254,7 @@ static int hubAttach(int deviceId)
 		goto fail;
 	hub->interruptPipe = pipe;
 	length = endpoint->wMaxPacketSize & 0x7ff;
-	if (length > HUB_BUFFER_SIZE)
-		length = HUB_BUFFER_SIZE;
-	hub->interruptLength = length;
+	hub->interruptLength = length < HUB_BUFFER_SIZE ? length : HUB_BUFFER_SIZE;
 	pipe = SceUsbdForDriver_1CDBFF9F(deviceId, NULL);
 	if (pipe < 0)
 		goto closeInterrupt;
@@ -269,8 +272,8 @@ static int hubAttach(int deviceId)
 closeInterrupt:
 	SceUsbdForDriver_F304DC5C(hub->interruptPipe);
 fail:
-	USBD_LIST_REMOVE(s_hubHead, s_hubTail, hub);
-	USBD_LIST_APPEND(s_hubFreeHead, s_hubFreeTail, hub);
+	USBD_LIST_REMOVE(s_hubList.head, s_hubList.tail, hub);
+	HUB_LIST_APPEND(s_hubFreeList, hub);
 	return -1;
 }
 
@@ -280,8 +283,8 @@ static int hubDetach(int deviceId)
 
 	if (hub == NULL)
 		return 0;
-	USBD_LIST_REMOVE(s_hubHead, s_hubTail, hub);
-	USBD_LIST_APPEND(s_hubFreeHead, s_hubFreeTail, hub);
+	USBD_LIST_REMOVE(s_hubList.head, s_hubList.tail, hub);
+	HUB_LIST_APPEND(s_hubFreeList, hub);
 	return 0;
 }
 
@@ -329,7 +332,9 @@ static void hubControlDone(int result, int count, void *arg)
 	unsigned int port, speed;
 	int feature;
 
-	if (result != 0 || count > HUB_BUFFER_SIZE)
+	if (result != 0)
+		return;
+	if (count > HUB_BUFFER_SIZE)
 		return;
 	request = hub->request;
 	hub->request = NULL;
@@ -351,7 +356,8 @@ static void hubControlDone(int result, int count, void *arg)
 		usbdFree(request);
 		status = &hub->port[port];
 		feature = hub->clearFeature;
-		*status = *hub->portStatusBuffer;
+		status->status = hub->portStatusBuffer->status;
+		status->change = hub->portStatusBuffer->change;
 		hub->clearFeature = 0;
 		if (status->change == 0) {
 			/* settled: a connection change attaches or detaches */
@@ -441,16 +447,16 @@ int hubInit(void)
 	if (pool == NULL)
 		return SCE_USBD_ERROR_NO_MEMORY;
 	memset(pool, 0, sizeof(*pool));
-	s_hubHead = NULL;
-	s_hubTail = NULL;
-	s_hubFreeHead = NULL;
-	s_hubFreeTail = NULL;
+	s_hubList.head = NULL;
+	s_hubList.tail = NULL;
+	s_hubFreeList.head = NULL;
+	s_hubFreeList.tail = NULL;
 	for (i = 0; i < HUB_COUNT; i++) {
 		hub = &pool->hub[i];
 		hub->descriptor = (HubDescriptor *)pool->descriptor[i];
 		hub->statusChange = pool->statusChange[i];
 		hub->portStatusBuffer = pool->portStatus[i];
-		USBD_LIST_APPEND(s_hubFreeHead, s_hubFreeTail, hub);
+		HUB_LIST_APPEND(s_hubFreeList, hub);
 	}
 	result = SceUsbdForDriver_1EC94F18(&s_hubDriver);
 	if (result < 0) {

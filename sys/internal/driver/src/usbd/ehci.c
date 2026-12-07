@@ -34,7 +34,7 @@ typedef struct EhciRegs {
 	SceUInt32 reserved[9];
 	SceUInt32 configFlag;
 	SceUInt32 portSc;
-	SceUInt32 reserved1[15];
+	SceUInt32 synopsysReserved[15];
 	SceUInt32 insnReg01;		/* Synopsys: OUT and IN packet buffer thresholds */
 } EhciRegs;
 
@@ -378,6 +378,7 @@ static __always_inline void ehciUnwaitPipe(Ehci *ehci, UsbdPipe *pipe)
 
 static int ehciSetMaxPacketSize(UsbdPipe *pipe, int size)
 {
+	EhciDescriptor *descriptor = pipe->endpoint.ehci;
 	EhciQh *qh;
 
 	switch (pipe->device->speed) {
@@ -396,7 +397,7 @@ static int ehciSetMaxPacketSize(UsbdPipe *pipe, int size)
 	default:
 		return SCE_USBD_ERROR_FATAL;
 	}
-	qh = pipe->endpoint.ehci->hw.qh;
+	qh = descriptor->hw.qh;
 	qh->endpoint = (qh->endpoint & ~EHCI_QH_MAX_PACKET) | size << EHCI_QH_MAX_PACKET_SHIFT;
 	return 0;
 }

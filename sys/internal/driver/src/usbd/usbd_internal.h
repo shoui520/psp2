@@ -15,6 +15,12 @@
 #include <usbd/usbd.h>
 #include <sysmem/procevent.h>
 
+/*
+ * Sony's string header declares strncmp pure: the module keeps loaded fields in
+ * registers across its calls (sceUsbdUnregisterLdd, SceUsbdForDriver_1EC94F18).
+ */
+int strncmp(const char *left, const char *right, size_t length) __attribute__((pure));
+
 /* Sony's helpers are inline functions; GCC would outline the bigger ones */
 #define __always_inline		inline __attribute__((always_inline))
 
@@ -153,7 +159,7 @@ struct UsbdPipe {
 	int bandwidthPeriod;		/* every how many frames, */
 	int bandwidthCost;		/* and its bytes per frame (full speed) */
 	UsbdHcdDescriptor endpoint;	/* the controller's queue head / endpoint descriptor */
-	UsbdHcdDescriptor dummy;	/* OHCI: the empty TD at the tail of the ED */
+	UsbdHcdDescriptor tailTd;	/* OHCI: the empty TD at the tail of the ED */
 	UsbdHcd *hcd;
 	UsbdDevice *device;
 	UsbdRequest *requestHead;	/* waiting for the controller */
@@ -194,7 +200,7 @@ struct UsbdDevice {
 	int interfaceCount;
 	SceUInt8 *descriptor;		/* device descriptor, then the configuration */
 	SceUInt8 *descriptorEnd;
-	unsigned int reserved1;
+	unsigned int unused;
 	UsbdBus *bus;
 	UsbdHcd *hcd;
 	UsbdPipe *defaultPipe;
@@ -285,9 +291,9 @@ typedef struct UsbdEvent {
 	struct UsbdEvent *next;
 	struct UsbdEvent *prev;
 	int type;			/* USBD_EVENT_* */
-	unsigned int arg0;
-	unsigned int arg1;
-	unsigned int arg2;
+	unsigned int target;		/* the hub's ID, or the finished UsbdRequest */
+	unsigned int port;
+	unsigned int speed;
 } UsbdEvent;
 
 typedef struct UsbdEventQueue {
@@ -342,9 +348,9 @@ typedef struct UsbdDeviceInfo {
 typedef struct UsbdAttachCompositeParam {
 	unsigned int driverId;
 	SceUInt8 bus;
-	SceUInt8 padding1[3];
+	SceUInt8 busPadding[3];
 	SceUInt8 address;
-	SceUInt8 padding2[3];
+	SceUInt8 addressPadding[3];
 	int interfaceNumber;
 	int configuration;
 } UsbdAttachCompositeParam;
