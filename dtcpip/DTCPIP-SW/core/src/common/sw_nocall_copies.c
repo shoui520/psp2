@@ -1885,3 +1885,16 @@ uint32_t *swAkeEmptyWordAddressCopy(void)
 
 	return &emptyWord;
 }
+
+struct SwCallbackView {
+	unsigned char gap38[0x38];
+	int (*callback)(void *self, int value, int context);
+	int context;
+};
+
+int swCallbackInvokeCopy(void *self, int value)
+{
+	struct SwCallbackView *view = (struct SwCallbackView *)self;
+
+	return view->callback(self, value, view->context);
+}
