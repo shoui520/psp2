@@ -14,6 +14,7 @@
 #include <scetypes.h>
 #include <usbd/usbd.h>
 #include <sysmem/procevent.h>
+#include <sysmem/cpu.h>
 
 /*
  * Sony's string header declares strncmp pure: the module keeps loaded fields in
@@ -371,6 +372,18 @@ typedef struct UsbdTransferStatusParam {
 #define USBD_CACHE_SIZE(addr, size)	\
 	((((SceUIntPtr)(addr) + (size) + USBD_CACHE_LINE - 1) & ~(USBD_CACHE_LINE - 1)) - \
 	 USBD_CACHE_BASE(addr))
+
+/* before a transfer: write its buffer's cache lines back, and drop them for an IN */
+static __always_inline void usbdSyncBuffer(void *buffer, SceSize length, int in)
+{
+	void *base = (void *)USBD_CACHE_BASE(buffer);
+	SceSize size = USBD_CACHE_SIZE(buffer, length);
+
+	if (in)
+		sceKernelDcacheCleanInvalidateRange(base, size);
+	else
+		sceKernelDcacheCleanRange(base, size);
+}
 
 /* usbd.c */
 void usbdNotifyAttach(unsigned int hubId, unsigned int port, unsigned int speed);

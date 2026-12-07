@@ -309,7 +309,7 @@ typedef struct Ehci {
 	EhciPipeEntry *pipeTail;
 } Ehci;
 
-#define EHCI_PAGE(pa)			((pa) >> 12 << 12)
+#define EHCI_PAGE(pa)			((pa) / 0x1000 * 0x1000)
 
 /* bInterval - 1 of a high speed interrupt endpoint: its start mask */
 static const SceUInt32 s_ehciInterruptStartMask[] = { 0xff, 0xaa, 0x44 };
@@ -882,12 +882,7 @@ static int ehciSubmitItd(Ehci *ehci, UsbdPipe *pipe, UsbdRequest *request)
 		return 0;
 	}
 	if (sceKernelGetMemBlockMemtypeByAddr(request->buffer) != USBD_MEMTYPE_UNCACHED) {
-		if (pipe->direction)
-			sceKernelDcacheCleanInvalidateRange((void *)USBD_CACHE_BASE(request->buffer),
-							     USBD_CACHE_SIZE(request->buffer, request->length));
-		else
-			sceKernelDcacheCleanRange((void *)USBD_CACHE_BASE(request->buffer),
-						   USBD_CACHE_SIZE(request->buffer, request->length));
+		usbdSyncBuffer(request->buffer, request->length, pipe->direction);
 	}
 	USBD_LIST_REMOVE(pipe->requestHead, pipe->requestTail, request);
 	if (pipe->requestHead == NULL && pipe->waiting)
@@ -895,7 +890,7 @@ static int ehciSubmitItd(Ehci *ehci, UsbdPipe *pipe, UsbdRequest *request)
 	USBD_LIST_APPEND(pipe->descHead.ehci, pipe->descTail.ehci, descriptor);
 
 	itd = descriptor->hw.itd;
-	*itd = *template->hw.itd;
+	__builtin_memcpy(itd, template->hw.itd, sizeof(*itd));
 	page = EHCI_PAGE(usbdVAtoPA(request->buffer));
 	packets = request->isochRequest.numPackets;
 	for (i = 0; i < packets; i++) {
@@ -907,8 +902,13 @@ static int ehciSubmitItd(Ehci *ehci, UsbdPipe *pipe, UsbdRequest *request)
 	}
 	last = packets - 1;
 	itd->transaction[last] |= EHCI_ITD_IOC;
-	for (i = 0; i < 7; i++)
-		itd->buffer[i] |= page + i * 0x1000;
+	itd->buffer[0] |= page;
+	itd->buffer[1] |= page + 0x1000;
+	itd->buffer[2] |= page + 0x2000;
+	itd->buffer[3] |= page + 0x3000;
+	itd->buffer[4] |= page + 0x4000;
+	itd->buffer[5] |= page + 0x5000;
+	itd->buffer[6] |= page + 0x6000;
 	ehci->itdRequest[descriptor - ehci->itdRecords.base] = request;
 
 	if (pipe->frame >= 0)
@@ -956,12 +956,7 @@ static int ehciSubmitSitd(Ehci *ehci, UsbdPipe *pipe, UsbdRequest *request)
 	USBD_LIST_REMOVE(pipe->requestHead, pipe->requestTail, request);
 	pa = usbdVAtoPA(request->isochRequest.buffer);
 	if (sceKernelGetMemBlockMemtypeByAddr(request->buffer) != USBD_MEMTYPE_UNCACHED) {
-		if (pipe->direction)
-			sceKernelDcacheCleanInvalidateRange((void *)USBD_CACHE_BASE(request->buffer),
-							     USBD_CACHE_SIZE(request->buffer, request->length));
-		else
-			sceKernelDcacheCleanRange((void *)USBD_CACHE_BASE(request->buffer),
-						   USBD_CACHE_SIZE(request->buffer, request->length));
+		usbdSyncBuffer(request->buffer, request->length, pipe->direction);
 	}
 
 	startMask = 0;
@@ -976,7 +971,7 @@ static int ehciSubmitSitd(Ehci *ehci, UsbdPipe *pipe, UsbdRequest *request)
 		sitd = descriptor[i]->hw.sitd;
 		ehci->sitdRequest[(EhciSplitDescriptor *)descriptor[i] -
 				  (EhciSplitDescriptor *)ehci->sitdRecords.base] = request;
-		*sitd = *template->hw.sitd;
+		__builtin_memcpy(sitd, template->hw.sitd, sizeof(*sitd));
 		if (pipe->direction) {
 			startMask = EHCI_SITD_START_IN;
 			completionMask = EHCI_SITD_COMPLETION_IN;
@@ -1109,12 +1104,7 @@ static int ehciSubmitControl(Ehci *ehci, UsbdPipe *pipe, UsbdRequest *request)
 		ehciFillQtdBuffer(qtd, usbdVAtoPA(request->buffer));
 		ehciQueueQtd(ehci, pipe, dataStage, request);
 		if (sceKernelGetMemBlockMemtypeByAddr(request->buffer) != USBD_MEMTYPE_UNCACHED) {
-			if (setup->bmRequestType & SCE_USBD_REQTYPE_DIR_BITS)
-				sceKernelDcacheCleanInvalidateRange((void *)USBD_CACHE_BASE(request->buffer),
-								     USBD_CACHE_SIZE(request->buffer, request->length));
-			else
-				sceKernelDcacheCleanRange((void *)USBD_CACHE_BASE(request->buffer),
-							   USBD_CACHE_SIZE(request->buffer, request->length));
+			usbdSyncBuffer(request->buffer, request->length, setup->bmRequestType & SCE_USBD_REQTYPE_DIR_BITS);
 		}
 	}
 
@@ -1175,12 +1165,7 @@ static int ehciSubmitBulk(Ehci *ehci, UsbdPipe *pipe, UsbdRequest *request)
 	}
 	if (request->syncCache &&
 	    sceKernelGetMemBlockMemtypeByAddr(request->buffer) != USBD_MEMTYPE_UNCACHED) {
-		if (pipe->direction)
-			sceKernelDcacheCleanInvalidateRange((void *)USBD_CACHE_BASE(request->buffer),
-							     USBD_CACHE_SIZE(request->buffer, request->length));
-		else
-			sceKernelDcacheCleanRange((void *)USBD_CACHE_BASE(request->buffer),
-						   USBD_CACHE_SIZE(request->buffer, request->length));
+		usbdSyncBuffer(request->buffer, request->length, pipe->direction);
 	}
 
 	remaining = request->length;

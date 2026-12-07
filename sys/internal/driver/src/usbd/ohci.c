@@ -756,12 +756,7 @@ static __always_inline void ohciCleanRequest(UsbdPipe *pipe, UsbdRequest *reques
 {
 	if (sceKernelGetMemBlockMemtypeByAddr(request->buffer) == USBD_MEMTYPE_UNCACHED)
 		return;
-	if (pipe->direction)
-		sceKernelDcacheCleanInvalidateRange((void *)USBD_CACHE_BASE(request->buffer),
-						     USBD_CACHE_SIZE(request->buffer, request->length));
-	else
-		sceKernelDcacheCleanRange((void *)USBD_CACHE_BASE(request->buffer),
-					   USBD_CACHE_SIZE(request->buffer, request->length));
+	usbdSyncBuffer(request->buffer, request->length, pipe->direction);
 }
 
 /* an isochronous transfer: up to eight packets in consecutive frames */
@@ -811,7 +806,7 @@ static int ohciSubmitIsoch(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 	ohciCleanRequest(pipe, request);
 
 	count = request->isochRequest.numPackets;
-	itd->bufferPage = pa >> 12 << 12;
+	itd->bufferPage = pa / 0x1000 * 0x1000;
 	itd->nextTd = descriptor->pa;
 	itd->control = (count - 1) << OHCI_ITD_FRAME_COUNT_SHIFT | OHCI_TD_NOT_ACCESSED |
 		       (SceUInt16)frame;
@@ -893,12 +888,7 @@ static int ohciSubmitControl(Ohci *ohci, UsbdPipe *pipe, UsbdRequest *request)
 		USBD_LIST_APPEND(pipe->descHead.ohci, pipe->descTail.ohci, dataStage);
 		ohci->tdRequest[ohciTdIndex(ohci, td)] = request;
 		if (sceKernelGetMemBlockMemtypeByAddr(request->buffer) != USBD_MEMTYPE_UNCACHED) {
-			if (setup->bmRequestType & SCE_USBD_ENDPOINT_DIRECTION_IN)
-				sceKernelDcacheCleanInvalidateRange((void *)USBD_CACHE_BASE(request->buffer),
-								     USBD_CACHE_SIZE(request->buffer, request->length));
-			else
-				sceKernelDcacheCleanRange((void *)USBD_CACHE_BASE(request->buffer),
-							   USBD_CACHE_SIZE(request->buffer, request->length));
+			usbdSyncBuffer(request->buffer, request->length, setup->bmRequestType & SCE_USBD_ENDPOINT_DIRECTION_IN);
 		}
 	}
 
