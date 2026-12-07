@@ -579,6 +579,141 @@ int SwAkeSessionBase::computeRttMacPair(uint8_t outMac10[10], uint8_t mode)
 	return err;
 }
 
+extern "C" int swSessionReleaseObjectCopy(void *self, void **slot);
+
+/* release the five session object slots at +0x18..+0x28, highest first */
+struct SwSessionReleaseView {
+	unsigned char gap18[0x18];
+	void *slotOne;
+	void *slotTwo;
+	void *slotThree;
+	void *slotFour;
+	void *slotFive;
+};
+
+extern "C" int swSessionReleaseFieldsCopy(void *self)
+{
+	struct SwSessionReleaseView *view = (struct SwSessionReleaseView *)self;
+
+	swSessionReleaseObjectCopy(self, &view->slotFive);
+	swSessionReleaseObjectCopy(self, &view->slotFour);
+	swSessionReleaseObjectCopy(self, &view->slotThree);
+	swSessionReleaseObjectCopy(self, &view->slotTwo);
+	return swSessionReleaseObjectCopy(self, &view->slotOne);
+}
+
+extern "C" int swSessionObjectResetCopy(void *self);
+
+/* release the +0xA0 object under the +0x30 mutex */
+struct SwSessionLockView {
+	unsigned char gap30[0x30];
+	SwMutex mutex;			/* +0x30 */
+	unsigned char gap60[0x40];
+	void *object;			/* +0xA0 */
+};
+
+extern "C" void swSessionLockedReleaseCopy(void *self)
+{
+	struct SwSessionLockView *view = (struct SwSessionLockView *)self;
+	SwScopedLock lock;
+
+	if (lock.lock(view->mutex) != 0 && view->object != NULL) {
+		((void (*)(void *))(*(void ***)view->object)[1])(view->object);
+		view->object = NULL;
+	}
+}
+
+/* release the +0x98/+0x9C/+0x90 objects */
+struct SwSessionObjectsView {
+	unsigned char gap90[0x90];
+	void *object90;			/* +0x90 */
+	unsigned char gap94[4];
+	void *object98;			/* +0x98 */
+	void *object9c;			/* +0x9C */
+};
+
+extern "C" int swSessionReleaseObjectsCopy(void *self)
+{
+	struct SwSessionObjectsView *view = (struct SwSessionObjectsView *)self;
+	int result;
+
+	swSessionLockedReleaseCopy(self);
+	if (view->object98 != NULL) {
+		((void (*)(void *))(*(void ***)view->object98)[1])(
+			view->object98);
+		view->object98 = NULL;
+	}
+	if (view->object9c != NULL) {
+		swSessionObjectResetCopy(self);
+		if (view->object9c != NULL)
+			((void (*)(void *))(*(void ***)view->object9c)[1])(
+				view->object9c);
+		view->object9c = NULL;
+	}
+	result = (int)(uintptr_t)view->object90;
+	if (result != 0) {
+		((void (*)(void *))(*(void ***)view->object90)[1])(
+			view->object90);
+		view->object90 = NULL;
+		return 0;
+	}
+	return result;
+}
+
+/* reset the object at +0x9C through slots 10, 11 and 12 */
+struct SwSessionResetView {
+	unsigned char gap9c[0x9C];
+	void *object;
+};
+
+extern "C" int swSessionObjectResetCopy(void *self)
+{
+	struct SwSessionResetView *view = (struct SwSessionResetView *)self;
+	int result;
+
+	if (view->object == NULL)
+		return 4;
+	((void (*)(void *))(*(void ***)view->object)[10])(view->object);
+	result = ((int (*)(void *))(*(void ***)view->object)[11])(view->object);
+	if (result == 0)
+		return ((int (*)(void *))(*(void ***)view->object)[12])(
+			view->object);
+	return result;
+}
+
+/* full session object teardown: release objects, then the two mutexes */
+static void *g_swSessionObjectVtable[12];
+
+struct SwSessionDestroyView {
+	void *vptr;
+	unsigned char gap04[0x2C];
+	SwMutex mutex30;		/* +0x30 */
+	SwMutex mutex60;		/* +0x60 */
+};
+
+extern "C" void *swSessionObjectDestroyCopy(void *self)
+{
+	struct SwSessionDestroyView *view = (struct SwSessionDestroyView *)self;
+
+	*(void **)self = g_swSessionObjectVtable;
+	swSessionReleaseObjectsCopy(self);
+	swSessionReleaseFieldsCopy(self);
+	view->mutex60.~SwMutex();
+	view->mutex30.~SwMutex();
+	return self;
+}
+
+extern "C" void swSessionObjectDeleteCopy(void *self)
+{
+	swSessionObjectDestroyCopy(self);
+	operator delete(self);
+}
+
+extern "C" void *swSessionObjectDestroyForwardCopy(void *self)
+{
+	return swSessionObjectDestroyCopy(self);
+}
+
 int SwAkeSessionBase::sendAckResponse(const SwAkePacket *req, uint8_t statusCode)
 {
 	if (m_channel == NULL || req == NULL)
