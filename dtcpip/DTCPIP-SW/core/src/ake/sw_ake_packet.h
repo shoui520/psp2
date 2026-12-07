@@ -209,9 +209,6 @@ public:
 	static SwAkePacket *createRtt(uint8_t subfn, bool isResponse, uint8_t akeLabel,
 				      uint8_t akeProcedure, uint8_t status,
 				      const void *body, uint32_t bodyLen);
-	static SwAkePacket *createContentKeyReq(bool isResponse, uint8_t akeLabel,
-						uint8_t akeProcedure, uint8_t status,
-						const uint8_t nonce8[8]);
 	static SwAkePacket *createMovePacket(uint8_t subfn, bool isResponse,
 					     uint8_t akeLabel, uint8_t kxmLabel,
 					     uint8_t akeProcedure, uint8_t status,

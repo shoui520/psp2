@@ -412,6 +412,71 @@ extern "C" void *swAkeStatusPacketConstructForward(void *self,
 	return swAkeStatusPacketConstruct(self, payload, size);
 }
 
+#define SW_AKE_CTOR_PAIR(n, mask)					\
+extern "C" void *swAkePacketConstruct##n(void *self, uint32_t payload,	\
+					 uint32_t size)			\
+{									\
+	struct SwAkePacketPayloadView *view =				\
+		(struct SwAkePacketPayloadView *)self;			\
+									\
+	_ZN11SwAkePacketC2Eythhhhhhhhhhhh(self, mask, 0, 0, 0, 0, 0, 0,	\
+					  0, 0, 0, 0, 0, 0, 0);		\
+	*(void **)self = g_swAkeStatusVtable;				\
+	view->payload = (uint8_t *)(uintptr_t)payload;			\
+	view->payloadSize = size;					\
+	return self;							\
+}									\
+extern "C" void *swAkePacketConstructForward##n(void *self,		\
+						uint32_t payload,	\
+						uint32_t size)		\
+{									\
+	return swAkePacketConstruct##n(self, payload, size);		\
+}
+SW_AKE_CTOR_PAIR(01, 0x800ull)
+SW_AKE_CTOR_PAIR(02, 0x10ull)
+SW_AKE_CTOR_PAIR(03, 0x100000000000ull)
+SW_AKE_CTOR_PAIR(04, 0x4000ull)
+SW_AKE_CTOR_PAIR(05, 0x1ull)
+SW_AKE_CTOR_PAIR(06, 0x1000ull)
+SW_AKE_CTOR_PAIR(07, 0x20ull)
+SW_AKE_CTOR_PAIR(08, 0x4ull)
+SW_AKE_CTOR_PAIR(09, 0x800000000ull)
+SW_AKE_CTOR_PAIR(10, 0x400000000ull)
+SW_AKE_CTOR_PAIR(11, 0x2000000000ull)
+SW_AKE_CTOR_PAIR(12, 0x200000000ull)
+SW_AKE_CTOR_PAIR(13, 0x1000000000ull)
+SW_AKE_CTOR_PAIR(14, 0x100000000ull)
+SW_AKE_CTOR_PAIR(15, 0x2ull)
+SW_AKE_CTOR_PAIR(16, 0x2000ull)
+SW_AKE_CTOR_PAIR(17, 0x80ull)
+SW_AKE_CTOR_PAIR(18, 0x100ull)
+SW_AKE_CTOR_PAIR(19, 0x200ull)
+SW_AKE_CTOR_PAIR(20, 0x400ull)
+SW_AKE_CTOR_PAIR(21, 0x8ull)
+SW_AKE_CTOR_PAIR(22, 0x400000ull)
+SW_AKE_CTOR_PAIR(23, 0x20000000ull)
+SW_AKE_CTOR_PAIR(24, 0x100000ull)
+SW_AKE_CTOR_PAIR(25, 0x80000000ull)
+SW_AKE_CTOR_PAIR(26, 0x10000ull)
+SW_AKE_CTOR_PAIR(27, 0x40000000ull)
+SW_AKE_CTOR_PAIR(28, 0x200000ull)
+SW_AKE_CTOR_PAIR(29, 0x40000ull)
+SW_AKE_CTOR_PAIR(30, 0x20000000000ull)
+SW_AKE_CTOR_PAIR(31, 0x10000000000ull)
+SW_AKE_CTOR_PAIR(32, 0x80000000000ull)
+SW_AKE_CTOR_PAIR(33, 0x8000000000ull)
+SW_AKE_CTOR_PAIR(34, 0x40000000000ull)
+SW_AKE_CTOR_PAIR(35, 0x4000000000ull)
+SW_AKE_CTOR_PAIR(36, 0x1000000ull)
+SW_AKE_CTOR_PAIR(37, 0x20000ull)
+SW_AKE_CTOR_PAIR(38, 0x8000ull)
+SW_AKE_CTOR_PAIR(39, 0x2000000ull)
+SW_AKE_CTOR_PAIR(40, 0x4000000ull)
+SW_AKE_CTOR_PAIR(41, 0x8000000ull)
+SW_AKE_CTOR_PAIR(42, 0x10000000ull)
+SW_AKE_CTOR_PAIR(43, 0x80000ull)
+
+
 /* ---- SwAkeFrameBase ---- */
 
 SwAkeFrameBase::SwAkeFrameBase(uint32_t frameKind, uint16_t payloadLen, uint8_t frameType,
@@ -929,21 +994,6 @@ SwAkePacket *SwAkePacket::createRtt(uint8_t subfn, bool isResponse, uint8_t akeL
 		akeLabel, 0xFF, 0xFF, 0x0F, 0x0F, akeProcedure, status, 0, 1);
 	if (pkt && body && bodyLen > 0)
 		pkt->setPayload(body, bodyLen);
-	return pkt;
-}
-
-SwAkePacket *SwAkePacket::createContentKeyReq(bool isResponse, uint8_t akeLabel,
-					      uint8_t akeProcedure, uint8_t status,
-					      const uint8_t nonce8[8])
-{
-	uint8_t ctype = isResponse ? 0x09 : 0x00;
-	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
-		isResponse ? SW_AKE_PKT_CONTENT_KEY_REQ_RSP : SW_AKE_PKT_CONTENT_KEY_REQ_CMD,
-		(uint16_t)(8u + (nonce8 ? 8u : 0u)), 0x01, ctype,
-		SW_AKE_SUBFN_CONTENT_KEY_REQ, akeLabel, 0xFF, 0xFF, 0x0F, 0x0F,
-		akeProcedure, status, 0, 1);
-	if (pkt && nonce8)
-		pkt->setPayload(nonce8, 8);
 	return pkt;
 }
 

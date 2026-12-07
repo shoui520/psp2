@@ -6,6 +6,7 @@
 #include "../engine/sw_engine.h"
 
 #include <string.h>
+#include <new>
 
 extern "C" int swClearB0FieldsCopy(void *self);
 extern "C" int swClearDcDdCopy(void *self);
@@ -1389,8 +1390,13 @@ int SwSinkCkcThread::performCkcExchange()
 		memset(mac10, 0, sizeof(mac10));
 		err = dev->genMoveKey(mac10, nonceA, (uint8_t)m_sessionId, nonceB);
 		if (err == 0) {
-			SwAkePacket *req = SwAkePacket::createContentKeyReq(
-				false, m_isMove ? m_moveLabel : 0, 4, 0x0F, nonceA);
+			SwAkePacketData *req = new (std::nothrow) SwAkePacketData(
+				SW_AKE_PKT_CONTENT_KEY_REQ_CMD, 16, 0x01, 0x00,
+				SW_AKE_SUBFN_CONTENT_KEY_REQ,
+				m_isMove ? m_moveLabel : 0, 0xFF, 0xFF, 0x0F,
+				0x0F, 4, 0x0F, 0, 1);
+			if (req != NULL)
+				req->setPayload(nonceA, 8);
 			if (req == NULL) {
 				err = 2;
 			} else {
