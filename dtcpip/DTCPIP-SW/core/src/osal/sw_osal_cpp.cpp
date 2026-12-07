@@ -850,9 +850,18 @@ SwListBase::SwListBase(const SwListBase &other) : m_sentinel(NULL)
 {
 	m_sentinel = swListAllocNodeCopy(this);
 	swLinkSelfCopy(this, m_sentinel);
+	*this = other;
+}
+
+SwListBase &SwListBase::operator=(const SwListBase &other)
+{
+	if (this == &other)
+		return *this;
+	clear();
 	for (SwListNode *node = other.m_sentinel->next; node != other.m_sentinel;
 	     node = node->next)
 		pushBack(node->value);
+	return *this;
 }
 
 SwListBase::SwListBase(const SwListIterator &first, const SwListIterator &last)
@@ -1004,6 +1013,47 @@ SwListIterator SwListBase::erase(SwListIterator &it)
 	swListDestroyNodeCopy(this, it.m_node, 0);
 	it.m_node = NULL;
 	return SwListIterator(next);
+}
+
+void SwListBase::assign(size_t count, const uintptr_t &value)
+{
+	clear();
+	SwListIterator endIt = end();
+
+	insertFill(endIt, count, value);
+}
+
+void SwListBase::assign(const SwListIterator &first, const SwListIterator &last)
+{
+	clear();
+	SwListIterator endIt = end();
+	SwListIterator firstCopy(first);
+	SwListIterator lastCopy(last);
+
+	insertRange(endIt, firstCopy, lastCopy);
+}
+
+void SwListBase::resize(int count, const uintptr_t &value)
+{
+	int n = (int)size();
+
+	if (count >= 0 && n != count) {
+		if (n <= count) {
+			SwListIterator endIt = end();
+
+			insertFill(endIt, count - n, value);
+		} else {
+			for (int i = 0; i < n - count; ++i)
+				popBack();
+		}
+	}
+}
+
+void SwListBase::resize(int count)
+{
+	uintptr_t value = 0;
+
+	resize(count, value);
 }
 
 void SwListBase::clear()

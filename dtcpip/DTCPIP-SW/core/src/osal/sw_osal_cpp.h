@@ -254,6 +254,7 @@ public:
 	explicit SwListBase(size_t count);
 	SwListBase(const SwListBase &other);
 	SwListBase(const SwListIterator &first, const SwListIterator &last);
+	SwListBase &operator=(const SwListBase &other);
 	virtual ~SwListBase();
 
 	bool empty() const;
@@ -268,6 +269,10 @@ public:
 			const uintptr_t &value);
 	void insertRange(const SwListIterator &pos, const SwListIterator &first,
 			 const SwListIterator &last);
+	void assign(size_t count, const uintptr_t &value);
+	void assign(const SwListIterator &first, const SwListIterator &last);
+	void resize(int count, const uintptr_t &value);
+	void resize(int count);
 	SwListIterator erase(SwListIterator &it);
 	void clear();
 
