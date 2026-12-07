@@ -67,13 +67,13 @@ int voiceDecoderPoolAcquire(VoiceDecoderPool *pool, VoicePort *port, const SysVo
 void voiceDecoderPoolDecodeFrames(VoiceDecoderPool *pool, VoicePort *port, uint32_t frameCount)
 {
 	int16_t *pcmScratch = (int16_t *)pool->outputScratch;
-	for (uint32_t i = 0; i < frameCount; i++) {
+	while (frameCount != 0) {
 		uint8_t lostFlag = 0;
 		if (port->param.portType == SCEVOICE_PORTTYPE_IN_VOICE ||
 		    port->param.portType == SCEVOICE_PORTTYPE_OUT_VOICE) {
 			uint16_t idxCap = port->indexRing.capacity;
 			uint16_t idxPos = port->indexRing.read.idx;
-			uint16_t entry = 0;
+			uint16_t entry;
 			voiceRingRead(&port->indexRing, &entry, sizeof(entry));
 			if ((entry & 0xF000u) != 0) {
 				entry &= 0x0FFFu;
@@ -93,6 +93,7 @@ void voiceDecoderPoolDecodeFrames(VoiceDecoderPool *pool, VoicePort *port, uint3
 			outBytes = voiceDecoderScalePcm((VoiceDecoderSlot *)pool->pcmPassthrough, port,
 			                                (const int16_t *)pool->inputScratch, pcmScratch);
 		}
+		frameCount--;
 		voiceRingWrite(&port->internalRing, pcmScratch, outBytes);
 	}
 }
@@ -155,7 +156,7 @@ int voiceEncoderPoolAcquire(VoiceEncoderPool *pool, VoicePort *port, const SysVo
 void voiceEncoderPoolEncodeFrames(VoiceEncoderPool *pool, VoicePort *port, uint32_t frameCount,
                                   SysVoiceInstance *inst)
 {
-	for (uint32_t i = 0; i < frameCount; i++) {
+	while (frameCount != 0) {
 		voiceRingRead(&port->internalRing, pool->inputScratch, port->metrics.pcmFrameSize);
 		uint32_t encodedBytes;
 		if (port->param.portType == SCEVOICE_PORTTYPE_IN_VOICE ||
@@ -166,6 +167,7 @@ void voiceEncoderPoolEncodeFrames(VoiceEncoderPool *pool, VoicePort *port, uint3
 			encodedBytes = voiceEncoderPassThrough((VoiceEncoderSlot *)pool->pcmPassthrough, port,
 			                                       pool->inputScratch, pool->outputScratch);
 		}
+		frameCount--;
 		if (encodedBytes != 0) {
 			voiceRingWrite(&port->sharedRing, pool->outputScratch, encodedBytes);
 			sysVoiceInstanceBroadcastEncoded(inst, port, pool->outputScratch, encodedBytes);
@@ -239,42 +241,46 @@ void voiceMixerMixPort(VoiceMixer *mixer, VoicePort *outPort, uint8_t muteAll)
 			continue;
 		}
 
-		int cachedSlot = -1;
-		for (int s = 0; s < VOICE_MAX_MIX_SLOTS; s++) {
-			if (mixer->cachedPortIds[s] == inPort->portId) {
-				cachedSlot = s;
+		int cachedSlot;
+		for (cachedSlot = 0; cachedSlot < VOICE_MAX_MIX_SLOTS; cachedSlot++) {
+			if (mixer->cachedPortIds[cachedSlot] == inPort->portId) {
 				break;
 			}
 		}
+		if (cachedSlot < VOICE_MAX_MIX_SLOTS) {
+			inPort->mixInputBuf = (uint8_t *)mixer->inputCacheBuf + (cachedSlot << 9);
+		} else {
+			inPort->mixInputBuf = NULL;
+		}
 
-		int16x4_t *srcSamples = NULL;
-		if (cachedSlot >= 0) {
-			srcSamples = (int16x4_t *)((uint8_t *)mixer->inputCacheBuf + (cachedSlot << 9));
-			inPort->mixInputBuf = srcSamples;
+		int16x4_t *srcSamples = (int16x4_t *)inPort->mixInputBuf;
+		if (srcSamples != NULL) {
 			if (inPort->state != SCEVOICE_PORTSTATE_RUNNING) {
 				continue;
 			}
 		} else {
-			inPort->mixInputBuf = NULL;
 			uint16_t internalUsed = (uint16_t)(inPort->internalRing.write.count -
 			                                   inPort->internalRing.read.count);
 			uint32_t frameBytes = (inPort->sampleRate == 8000u) ? 256u : 512u;
 			if (internalUsed < frameBytes &&
 			    (inPort->sharedRing.write.count != inPort->sharedRing.read.count || internalUsed == 0)) {
 				srcSamples = (int16x4_t *)inPort->mixInputBuf;
-				if (srcSamples == NULL) {
-					continue;
-				}
 			} else if (mixer->cachedCount < VOICE_MAX_MIX_SLOTS) {
 				uint16_t slotIdx = mixer->cachedCount;
 				mixer->cachedPortIds[slotIdx] = inPort->portId;
-				mixer->cachedCount = (uint16_t)(slotIdx + 1);
-				uint8_t *cacheBuf = (uint8_t *)mixer->inputCacheBuf + ((uint32_t)slotIdx << 9);
-				inPort->mixInputBuf = cacheBuf;
-				uint32_t got = voiceRingRead(&inPort->internalRing, cacheBuf, frameBytes);
-				voiceMemset(cacheBuf + 2u * got, 0, frameBytes - got);
+				mixer->cachedCount++;
+				inPort->mixInputBuf = (uint8_t *)mixer->inputCacheBuf + ((mixer->cachedCount - 1) << 9);
+				if (inPort->mixInputBuf == NULL) {
+					continue;
+				}
+				uint32_t got = voiceRingRead(&inPort->internalRing, inPort->mixInputBuf, frameBytes);
+				voiceMemset((uint8_t *)inPort->mixInputBuf + 2u * got, 0, frameBytes - got);
 				srcSamples = (int16x4_t *)inPort->mixInputBuf;
 			} else {
+				inPort->mixInputBuf = NULL;
+				continue;
+			}
+			if (srcSamples == NULL) {
 				continue;
 			}
 		}
@@ -284,19 +290,22 @@ void voiceMixerMixPort(VoiceMixer *mixer, VoicePort *outPort, uint8_t muteAll)
 			gainQ8 = (int16_t)(int32_t)(outPort->param.volume * 256.0f);
 		}
 
-		int16x4_t gainVec = vdup_n_s16(gainQ8);
+		int16x4_t *dst;
+		uint32_t blockCount;
 		if (inPort->sampleRate == 8000u) {
-			int16x4_t *dst = mix8k;
-			for (int k = 0; k < 32; k++) {
-				int32x4_t acc = vmlal_s16(vshlq_n_s32(vmovl_s16(*dst), 8), srcSamples[k], gainVec);
-				*dst++ = vqrshrn_n_s32(vrshrq_n_s32(acc, 4), 4);
-			}
+			dst = mix8k;
+			blockCount = 32;
 		} else if (inPort->sampleRate == 16000u) {
-			int16x4_t *dst = mix16k;
-			for (int k = 0; k < 64; k++) {
-				int32x4_t acc = vmlal_s16(vshlq_n_s32(vmovl_s16(*dst), 8), srcSamples[k], gainVec);
-				*dst++ = vqrshrn_n_s32(vrshrq_n_s32(acc, 4), 4);
-			}
+			dst = mix16k;
+			blockCount = 64;
+		} else {
+			mixedAny = 1;
+			continue;
+		}
+		int16x4_t gainVec = vdup_n_s16(gainQ8);
+		for (uint32_t k = 0; k < blockCount; k++) {
+			int32x4_t acc = vmlal_s16(vshlq_n_s32(vmovl_s16(*dst), 8), *srcSamples++, gainVec);
+			*dst++ = vqrshrn_n_s32(vrshrq_n_s32(acc, 4), 4);
 		}
 		mixedAny = 1;
 	}
@@ -307,43 +316,54 @@ void voiceMixerMixPort(VoiceMixer *mixer, VoicePort *outPort, uint8_t muteAll)
 
 	if (outPort->sampleRate == 8000u) {
 		voiceMemcpy(firSrc, outPort->resampleHistory, 160);
-		for (int k = 0; k < 64; k++) {
-			firSrc[10 + k] = vmulq_n_f32(vcvtq_f32_s32(vmovl_s16(mix16k[k])), 1.0f / 32768.0f);
-		}
+		const int16x4_t *mixIn = mix16k;
+		float32x4_t *firIn = firSrc + 10;
+		do {
+			*firIn++ = vmulq_n_f32(vcvtq_f32_s32(vmovl_s16(*mixIn++)), 1.0f / 32768.0f);
+		} while (firIn != firSrc + 74);
 		voiceMemcpy(outPort->resampleHistory, &firSrc[64], 160);
 		voiceFirDownsample2x((float *)firDst, 128, (const float *)firSrc, 296);
-		for (int k = 0; k < 32; k++) {
-			resampledInt[k] = vqmovn_s32(vcvtq_s32_f32(vmulq_n_f32(firDst[k], 32768.0f)));
-		}
-		for (int k = 0; k < 32; k++) {
-			mix8k[k] = vqadd_s16(mix8k[k], resampledInt[k]);
+		int16x4_t *quant = resampledInt;
+		do {
+			*quant++ = vqmovn_s32(vcvtq_s32_f32(vmulq_n_f32(*firDst++, 32768.0f)));
+		} while (quant != resampledInt + 32);
+		const int16x4_t *add = resampledInt;
+		int16x4_t *sum = mix8k;
+		for (int k = 32; k != 0; k--) {
+			*sum = vqadd_s16(*sum, *add++);
+			sum++;
 		}
 		voiceRingWrite(&outPort->internalRing, mix8k, 256);
 	} else {
 		voiceMemcpy(firSrc, outPort->resampleHistory, 160);
-		for (int k = 0; k < 32; k++) {
-			firSrc[10 + k] = vmulq_n_f32(vcvtq_f32_s32(vmovl_s16(mix8k[k])), 1.0f / 32768.0f);
-		}
+		const int16x4_t *mixIn = mix8k;
+		float32x4_t *firIn = firSrc + 10;
+		do {
+			*firIn++ = vmulq_n_f32(vcvtq_f32_s32(vmovl_s16(*mixIn++)), 1.0f / 32768.0f);
+		} while (firIn != firSrc + 42);
 		voiceMemcpy(outPort->resampleHistory, &firSrc[32], 160);
 		voiceFirUpsample2x((float *)firDst, 256, (const float *)firSrc, 168);
-		for (int k = 0; k < 64; k++) {
-			resampledInt[k] = vqmovn_s32(vcvtq_s32_f32(vmulq_n_f32(firDst[k], 32768.0f)));
-		}
-		for (int k = 0; k < 64; k++) {
-			mix16k[k] = vqadd_s16(mix16k[k], resampledInt[k]);
+		int16x4_t *quant = resampledInt;
+		do {
+			*quant++ = vqmovn_s32(vcvtq_s32_f32(vmulq_n_f32(*firDst++, 32768.0f)));
+		} while (quant != resampledInt + 64);
+		const int16x4_t *add = resampledInt;
+		int16x4_t *sum = mix16k;
+		for (int k = 64; k != 0; k--) {
+			*sum = vqadd_s16(*sum, *add++);
+			sum++;
 		}
 		voiceRingWrite(&outPort->internalRing, mix16k, 512);
 	}
 }
 
-int voiceAudioInPoolInit(VoiceAudioInPool *pool)
+void voiceAudioInPoolInit(VoiceAudioInPool *pool)
 {
 	voiceListInit(&pool->freeList);
 	voiceListInit(&pool->activeList);
 	voiceMemset(&pool->devices[0], 0, sizeof(VoiceAudioInDevice));
 	voiceListPushBack(&pool->freeList, &pool->devices[0].node);
 	voiceDeviceInit(&pool->devices[0], 0, 16000, 256);
-	return 0;
 }
 
 void voiceAudioInPoolTerm(VoiceAudioInPool *pool)
@@ -369,7 +389,7 @@ int voiceAudioInPoolAcquire(VoiceAudioInPool *pool, VoicePort *port, const SysVo
 	}
 	VoiceAudioInDevice *dev = (VoiceAudioInDevice *)voiceListPopFront(&pool->freeList);
 	voiceDeviceBindPort(dev, port);
-	port->deviceMagic = 0x3951A517u;
+	port->deviceMagic = 0x3951B717u;
 	port->codecSlotId = dev->slotIndex;
 	voiceListPushBack(&pool->activeList, &dev->node);
 	return voiceAudioInOpen(dev);
@@ -380,14 +400,13 @@ int voiceAudioInPoolProcess(VoiceAudioInPool *pool, VoicePort *port)
 	return voiceAudioInProcess(&pool->devices[port->codecSlotId], port);
 }
 
-int voiceAudioOutPoolInit(VoiceAudioOutPool *pool)
+void voiceAudioOutPoolInit(VoiceAudioOutPool *pool)
 {
 	voiceListInit(&pool->freeList);
 	voiceListInit(&pool->activeList);
 	voiceMemset(&pool->devices[0], 0, sizeof(VoiceAudioOutDevice));
 	voiceListPushBack(&pool->freeList, &pool->devices[0].node);
 	voiceDeviceInit((VoiceAudioInDevice *)&pool->devices[0], 0, 16000, 256);
-	return 0;
 }
 
 void voiceAudioOutPoolTerm(VoiceAudioOutPool *pool)

@@ -1,77 +1,33 @@
-#include "../../../../../naac_internal.h"
+/* psyparam.c: the psychoacoustic parameters for a block type, bit rate and sample rate */
+#include "naac_front.h"
 
-static const int32_t g_naacSampleRates[13] = {
-	96000, 88200, 64000, 48000, 44100, 32000,
-	24000, 22050, 16000, 12000, 11025, 8000, 7350
-};
-
-static const int32_t g_naacSfbWidthLong48k[49] = {
-	4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8,
-	12, 12, 12, 12, 12, 16, 16, 20, 20, 24, 24, 28, 28, 32, 32, 32,
-	32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 96
-};
-
-static const int32_t g_naacSfbWidthShort48k[14] = {
-	4, 4, 4, 4, 4, 4, 8, 8, 8, 12, 12, 16, 20, 20
-};
-
-int32_t naacSampleRateToIndex(int32_t sampleRate)
+int __f98CreatePsyParam(void *psych, PsyParam *param, SceInt32 blockLength, SceInt32 frameLength,
+			SceUInt32 bitRate, SceInt32 mode, SceInt32 blockType, SceInt32 noMaxSfb, float sampleRate,
+			float reserved)
 {
-	for (int32_t i = 0; i < 13; i++) {
-		if (g_naacSampleRates[i] == sampleRate)
-			return i;
-	}
-	return -1;
-}
+	float lines, sfbLines;
 
-int32_t __f98CreatePsyParam(NaacPsyParam *param, int32_t sampleRate)
-{
-	if (param == NULL)
-		return NAAC_ERR_INVALID_PARAM;
-
-	int32_t srIdx = naacSampleRateToIndex(sampleRate);
-	if (srIdx < 0)
-		return NAAC_ERR_INVALID_PARAM;
-
-	sceClibMemset(param, 0, sizeof(NaacPsyParam));
 	param->sampleRate = sampleRate;
-	param->sampleRateIndex = srIdx;
+	param->bitRate = bitRate;
+	param->lines = blockLength >> 1;
+	param->sfbParam = getSfbParam(blockType, frameLength, sampleRate);
+	selectPsyTuning(&param->tuning, blockType, bitRate, noMaxSfb);
+	selectThrParam(&param->thrParam, blockType, bitRate, mode, sampleRate, reserved);
+	if (param->sfbParam == NULL)
+		return __f98ReportError("../../aacEnc/core/psych/enc/common/psyparam.c", 81, "__f98CreatePsyParam",
+					"error initializing sfbParam");
 
-	param->numSfbLong = 49;
-	int32_t offset = 0;
-	for (int32_t i = 0; i < param->numSfbLong; i++) {
-		param->sfbOffsetLong[i] = offset;
-		offset += g_naacSfbWidthLong48k[i];
-	}
-	param->sfbOffsetLong[param->numSfbLong] = NAAC_FRAME_SAMPLES;
-
-	param->numSfbShort = 14;
-	offset = 0;
-	for (int32_t i = 0; i < param->numSfbShort; i++) {
-		param->sfbOffsetShort[i] = offset;
-		offset += g_naacSfbWidthShort48k[i];
-	}
-	param->sfbOffsetShort[param->numSfbShort] = NAAC_SHORT_SAMPLES;
-
-	CalculateBarcCbWidthVal(sampleRate, NAAC_FRAME_SAMPLES, param->cbWidthLong, &param->numCbLong);
-	CalculateFixedBarcCbWidthVal(sampleRate, NAAC_SHORT_SAMPLES, param->cbWidthShort, &param->numCbShort);
-	CalculateSpreadingFunction(param->numCbLong, param->cbWidthLong, param->spreadingLong);
-	CalculateSpreadingFunction(param->numCbShort, param->cbWidthShort, param->spreadingShort);
-	return NAAC_OK;
-}
-
-int32_t GetPsyBlockParam(const NaacPsyParam *param, int32_t blockType, int32_t *outSfbCount)
-{
-	if (param == NULL || outSfbCount == NULL)
-		return NAAC_ERR_INVALID_PARAM;
-	*outSfbCount = (blockType == NAAC_SHORT_WINDOW) ? param->numSfbShort : param->numSfbLong;
-	return NAAC_OK;
-}
-
-int32_t GetAdaptBlockParam(const NaacPsyParam *param, int32_t blockType, int32_t *outCbCount)
-{
-	if (param == NULL || outCbCount == NULL)
-		return NAAC_ERR_INVALID_PARAM;
-	*outCbCount = (blockType == NAAC_SHORT_WINDOW) ? param->numCbShort : param->numCbLong;
-	return NAAC_OK;
+	lines = (float)param->lines;
+	sfbLines = (float)param->sfbParam->lines;
+	param->lastLine = (SceInt32)((float)param->sfbParam->lastLine * (lines / sfbLines) + 0.5f);
+	param->bandwidthLine = (SceInt32)(sfbLines * (param->thrParam.bandwidth + param->thrParam.bandwidth) /
+					  param->sampleRate);
+	param->line1500Hz = (SceInt32)(1500.0 / (sampleRate * 0.5) * lines + 0.5);
+	param->lowLine = (SceInt32)(lines * (param->tuning.lowFrequency / (sampleRate * 0.5)) + 0.5);
+	if (param->lowLine > param->lastLine)
+		param->lowLine = param->lastLine;
+	param->highLine = (SceInt32)(lines * (param->tuning.highFrequency / (sampleRate * 0.5)) + 0.5);
+	if (param->highLine > param->lastLine)
+		param->highLine = param->lastLine;
+	return 0;
 }

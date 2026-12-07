@@ -57,7 +57,7 @@ typedef struct SceAppUtilPspSaveDataParams {
 	SceAppUtilPspSaveDataParamSfo *paramSfo;
 	void *dataBuf;
 	SceSize dataBufSize;
-	SceChar8 reserved2[4];
+	SceChar8 reservedTail[4];
 } SceAppUtilPspSaveDataParams;
 
 typedef struct SceAppUtilPspSaveDataDirName {

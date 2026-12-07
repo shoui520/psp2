@@ -22,7 +22,7 @@ static inline __attribute__((always_inline)) SceBool sulphaAcquireRef(void)
 	}
 }
 
-static void sulphaReleaseRef(void)
+static inline __attribute__((always_inline)) void sulphaReleaseRef(void)
 {
 	sulphaAtomicDec32(&g_sulphaInitRefCount);
 }
@@ -58,7 +58,7 @@ int sceSulphaGetNeededMemory(const SceSulphaConfig *config, SceUInt32 *sizeInByt
 
 int sceSulphaInit(const SceSulphaConfig *config, void *buffer, SceUInt32 sizeInBytes)
 {
-	SceUInt32 neededSize = 0;
+	SceUInt32 neededSize;
 	SulphaAllocator alloc;
 	SceInt32 res;
 
@@ -166,7 +166,8 @@ int sceSulphaFileDisconnect(void)
 	return res;
 }
 
-int sceSulphaAgentsGetNeededMemory(const SulphaAgentsConfig *config, SceUInt32 *sizeInBytes)
+static inline __attribute__((always_inline)) SceInt32 sulphaAgentsGetNeededMemory(
+	const SulphaAgentsConfig *config, SceUInt32 *sizeInBytes)
 {
 	if (config == NULL || sizeInBytes == NULL)
 		return SCE_SULPHA_ERROR_INVALID_POINTER;
@@ -182,10 +183,15 @@ int sceSulphaAgentsGetNeededMemory(const SulphaAgentsConfig *config, SceUInt32 *
 	return res;
 }
 
+int sceSulphaAgentsGetNeededMemory(const SulphaAgentsConfig *config, SceUInt32 *sizeInBytes)
+{
+	return sulphaAgentsGetNeededMemory(config, sizeInBytes);
+}
+
 int sceSulphaAgentsRegister(const SulphaAgentsConfig *config, void *buffer,
 			    SceUInt32 sizeInBytes, SceUInt64 *handles)
 {
-	SceUInt32 neededSize = 0;
+	SceUInt32 neededSize;
 	SulphaAllocator alloc;
 	SceInt32 res;
 
@@ -199,7 +205,7 @@ int sceSulphaAgentsRegister(const SulphaAgentsConfig *config, void *buffer,
 	if (!sulphaAcquireRef())
 		return SCE_SULPHA_ERROR_UNINITIALIZED;
 
-	res = sceSulphaAgentsGetNeededMemory(config, &neededSize);
+	res = sulphaAgentsGetNeededMemory(config, &neededSize);
 	if (res >= 0) {
 		if (sizeInBytes > neededSize)
 			return SCE_SULPHA_ERROR_OUT_OF_MEMORY;
@@ -303,7 +309,8 @@ int sceSulphaNodeDelete(SulphaNode *node, SceUInt8 eventId)
 	return res;
 }
 
-int sceSulphaEventNew(SulphaEvent **outEvent, SulphaAgent *agent, SceUInt8 eventId)
+int sceSulphaEventNew(SulphaEvent **outEvent, SulphaAgent *agent, SceUInt8 eventId,
+		      SceUInt64 *outTimestamp)
 {
 	if (outEvent == NULL)
 		return SCE_SULPHA_ERROR_INVALID_POINTER;
@@ -314,7 +321,7 @@ int sceSulphaEventNew(SulphaEvent **outEvent, SulphaAgent *agent, SceUInt8 event
 	if (!sulphaAcquireRef())
 		return SCE_SULPHA_ERROR_UNINITIALIZED;
 
-	SceInt32 res = sulphaAgentEventNew(agent, outEvent, eventId);
+	SceInt32 res = sulphaAgentEventNew(agent, outEvent, eventId, outTimestamp);
 	sulphaReleaseRef();
 	return res;
 }

@@ -24,6 +24,13 @@
 #define VOICE_MAX_ENCODERS           1
 #define VOICE_MAX_MIX_SLOTS          22
 #define VOICE_UNBOUND_SLOT           0xBAADu
+
+/* Port type classes: device/voice pairs and the input half (IN_* types sort first) */
+#define VOICE_PORTTYPE_IS_DEVICE(type) \
+	((type) == SCEVOICE_PORTTYPE_IN_DEVICE || (type) == SCEVOICE_PORTTYPE_OUT_DEVICE)
+#define VOICE_PORTTYPE_IS_VOICE(type) \
+	((type) == SCEVOICE_PORTTYPE_IN_VOICE || (type) == SCEVOICE_PORTTYPE_OUT_VOICE)
+#define VOICE_PORTTYPE_IS_INPUT(type) ((uint32_t)(type) <= SCEVOICE_PORTTYPE_IN_VOICE)
 #define VOICE_NO_OWNER_PORT          0xF00Du
 #define VOICE_INVALID_SLOT           0xBEEFu
 #define VOICE_RING_POISON_ADDR       0xBAADF00Du
@@ -396,7 +403,9 @@ typedef struct VoiceVadFilter {
 	float workMemory[512];
 	float *workPtr;
 	VoiceVadHangoverState hangoverState;
+	uint32_t reservedTail[3];
 } VoiceVadFilter;
+_Static_assert(sizeof(VoiceVadFilter) == 2104, "VoiceVadFilter size");
 
 /* Common audio device control block */
 typedef int (*VoiceAudioIoFunc)(int port, void *buf);
@@ -489,7 +498,7 @@ typedef struct SysVoice {
 	uint8_t reservedUpdate;
 	uint16_t updateTickCount;
 	VoiceAudioInPool audioInPool;
-	uint8_t padBeforeDecoders[28];
+	uint8_t padBeforeDecoders[16];
 	VoiceDecoderPool decoderPool;
 	VoiceMixer mixer;
 	uint8_t padBeforeEncoders[200];
@@ -533,12 +542,9 @@ static inline __attribute__((always_inline)) void voiceListInit(VoiceList *list)
 
 static inline __attribute__((always_inline)) void voiceListPushFront(VoiceList *list, VoiceListNode *node)
 {
-	VoiceListNode *head = list->head;
-	if (head != NULL) {
-		head->prev = node;
-	}
-	node->next = head;
-	node->prev = NULL;
+	if (list->head != NULL)
+		list->head->prev = node;
+	node->next = list->head;
 	list->head = node;
 	if (list->tail == NULL) {
 		list->tail = node;
@@ -549,12 +555,9 @@ static inline __attribute__((always_inline)) void voiceListPushFront(VoiceList *
 
 static inline __attribute__((always_inline)) void voiceListPushBack(VoiceList *list, VoiceListNode *node)
 {
-	VoiceListNode *tail = list->tail;
-	if (tail != NULL) {
-		tail->next = node;
-	}
-	node->prev = tail;
-	node->next = NULL;
+	if (list->tail != NULL)
+		list->tail->next = node;
+	node->prev = list->tail;
 	list->tail = node;
 	if (list->head == NULL) {
 		list->head = node;
@@ -576,9 +579,9 @@ static inline __attribute__((always_inline)) VoiceListNode *voiceListPopFront(Vo
 			list->tail = NULL;
 		}
 		list->count--;
-		node->prev = NULL;
 		node->next = NULL;
 		node->owner = NULL;
+		node->prev = NULL;
 	}
 	return node;
 }
@@ -724,7 +727,7 @@ void sysVoiceInstanceRemovePort(SysVoiceInstance *inst, VoicePort *port);
 void sysVoiceInstanceDeduplicateOutputs(SysVoiceInstance *inst);
 int sysVoiceInstanceConnectPorts(SysVoiceInstance *inst, VoicePort *iPort, VoicePort *oPort);
 int sysVoiceInstanceDisconnectPorts(SysVoiceInstance *inst, VoicePort *iPort, VoicePort *oPort);
-void *sysVoiceInstanceAllocSharedTable(SysVoiceInstance *inst);
+void sysVoiceInstanceAllocSharedTable(SysVoiceInstance *inst);
 void sysVoiceInstanceFreeSharedTable(SysVoiceInstance *inst);
 void sysVoiceInstanceBroadcastEncoded(SysVoiceInstance *inst, const VoicePort *srcPort,
                                       const void *encodedBuf, uint32_t encodedSize);
@@ -737,7 +740,7 @@ void sysVoiceProcessAudioOutPorts(SysVoiceInstance *inst);
 
 /* voice_mempool.c */
 void voiceMemPoolInit(VoiceMemPool *pool, void *baseAddr, uint32_t totalSize,
-                      VoiceMemBlock *blockTable, int blockCount, uint8_t isPrivate, const char *name);
+                      VoiceMemBlock *blockTable, uint32_t blockCount, uint8_t isPrivate, const char *name);
 void voiceMemPoolTerm(VoiceMemPool *pool);
 void *voiceMemPoolAlloc(VoiceMemPool *pool, uint32_t size);
 void voiceMemPoolCoalesce(VoiceMemBlock *target, VoiceList *freeList,
@@ -767,12 +770,12 @@ void voiceMixerResetCache(VoiceMixer *mixer);
 void voiceMixerAllocWorkBufs(VoiceMixer *mixer);
 void voiceMixerFreeWorkBufs(VoiceMixer *mixer);
 void voiceMixerMixPort(VoiceMixer *mixer, VoicePort *outPort, uint8_t muteAll);
-int voiceAudioInPoolInit(VoiceAudioInPool *pool);
+void voiceAudioInPoolInit(VoiceAudioInPool *pool);
 void voiceAudioInPoolTerm(VoiceAudioInPool *pool);
 int voiceAudioInPoolRelease(VoiceAudioInPool *pool, VoicePort *port);
 int voiceAudioInPoolAcquire(VoiceAudioInPool *pool, VoicePort *port, const SysVoiceInstance *inst);
 int voiceAudioInPoolProcess(VoiceAudioInPool *pool, VoicePort *port);
-int voiceAudioOutPoolInit(VoiceAudioOutPool *pool);
+void voiceAudioOutPoolInit(VoiceAudioOutPool *pool);
 void voiceAudioOutPoolTerm(VoiceAudioOutPool *pool);
 int voiceAudioOutPoolRelease(VoiceAudioOutPool *pool, VoicePort *port);
 int voiceAudioOutPoolAcquire(VoiceAudioOutPool *pool, VoicePort *port, const SysVoiceInstance *inst);

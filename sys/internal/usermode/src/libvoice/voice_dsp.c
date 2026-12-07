@@ -123,18 +123,18 @@ int voiceRealFft(float *data, int length)
 		float cosVal = voiceCosf(angle);
 		float sinVal = voiceSinf(angle);
 
-		float h1Re = 0.5f * (*(head - 1) + tail[0]);
-		float h1Im = 0.5f * (head[0] - tail[1]);
-		float h2Re = 0.5f * (head[0] + tail[1]);
-		float h2Im = -0.5f * (*(head - 1) - tail[0]);
+		float diffRe = *(head - 1) - tail[0];
+		float sumRe = *(head - 1) + tail[0];
+		float sumIm = head[0] + tail[1];
+		float diffIm = head[0] - tail[1];
 
-		float rotRe = cosVal * h2Re + sinVal * h2Im;
-		float rotIm = cosVal * h2Im - sinVal * h2Re;
+		float rotRe = -sinVal * diffRe + cosVal * sumIm;
+		float rotIm = cosVal * diffRe - -sinVal * sumIm;
 
-		*(head - 1) = h1Re + rotRe;
-		head[0] = h1Im + rotIm;
-		tail[0] = h1Re - rotRe;
-		tail[1] = rotIm - h1Im;
+		*(head - 1) = (rotRe + sumRe) * 0.5f;
+		head[0] = (diffIm - rotIm) * 0.5f;
+		tail[0] = (sumRe - rotRe) * 0.5f;
+		tail[1] = (rotIm + diffIm) * -0.5f;
 		head += 2;
 	}
 
@@ -164,7 +164,7 @@ float voiceExpf(float x)
 	float scale = 1.0f;
 	while (x > 1.0f) {
 		x -= 1.0f;
-		scale = (float)((double)scale * 2.71828183);
+		scale = (float)((double)scale * 2.718281828);
 	}
 	while (x < 0.0f) {
 		x += 1.0f;
@@ -184,54 +184,54 @@ float voiceLogf(float x)
 	if (x < 1.0e-7f) {
 		x = 1.0e-7f;
 	}
-	while ((double)x > 2.71828183) {
-		x = (float)((double)x / 2.71828183);
+	while ((double)x > 2.718281828) {
+		x = (float)((double)x / 2.718281828);
 		acc += 1.0;
 	}
-	while ((double)x * 2.71828183 < 1.0) {
-		x = (float)((double)x * 2.71828183);
+	while ((double)x * 2.718281828 < 1.0) {
+		x = (float)((double)x * 2.718281828);
 		acc -= 1.0;
 	}
 
 	double u = (double)(x - 1.0f);
 	double uPlus2 = u + 2.0;
-	double cf = (2.0 * u) / (uPlus2 + (-u * u) / (3.0 * uPlus2 + (-4.0 * u * u) / (5.0 * uPlus2)));
+	double cf = (2.0 * u) / (uPlus2 + (-u * u) / (3.0 * uPlus2 + (-4.0 * u * u) / (5.0 * uPlus2 + 0.0)));
 	return (float)(cf + acc);
 }
 
 float voiceLog10f(float x)
 {
-	return voiceLogf(x) * 0.43429f;
+	return voiceLogf(x) * 0.4342945f;
 }
 
-float voiceSinf(float x)
+__attribute__((noinline)) float voiceSinf(float x)
 {
 	float sign = 1.0f;
 	double xd = (double)x;
-	while (xd > 1.57079633) {
-		xd -= 3.14159265;
+	while (xd > 1.570796327) {
+		xd -= 3.141592654;
 		sign = -sign;
 		x = (float)xd;
 		xd = (double)x;
 	}
-	while (xd < -1.57079633) {
-		xd += 3.14159265;
+	while (xd < -1.570796327) {
+		xd += 3.141592654;
 		sign = -sign;
 		x = (float)xd;
 		xd = (double)x;
 	}
 
 	float xSq = x * x;
-	double cfOuter = (double)(42.0f - xSq);
+	double cfOuter = (double)(42.0f - xSq) + 0.0;
 	double cfMid = (double)(20.0f - xSq) + (double)(20.0f * x * x) / cfOuter;
 	double cfInner = (double)(6.0f - xSq) + (double)(6.0f * x * x) / cfMid;
 	double denom = 1.0 + (double)xSq / cfInner;
 	return (float)((double)sign * (xd / denom));
 }
 
-float voiceCosf(float x)
+__attribute__((noinline)) float voiceCosf(float x)
 {
-	return voiceSinf((float)((double)x + 1.57079633));
+	return voiceSinf((float)((double)x + 1.570796327));
 }
 
 float voiceSqrtf(float x)

@@ -8,7 +8,7 @@ LibVoiceInstance *gLibVoiceInstance = NULL;
 LibVoiceInstance gLibVoiceInstanceStorage;
 uint32_t gVoiceStartReserved = 0;
 
-int voiceSendCommand(VoiceCommand *cmd)
+__attribute__((noinline)) int voiceSendCommand(VoiceCommand *cmd)
 {
 	return sysVoiceDispatchCommand(&gSysVoice, cmd);
 }
@@ -112,8 +112,8 @@ int sceVoiceGetResourceInfo(SceVoiceResourceInfo *pInfo)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceGetResourceInfo");
 	cmd.commandId = VOICE_CMD_GET_RESOURCE_INFO;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.resourceInfo.info = pInfo;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = sysVoiceDispatchCommand(&gSysVoice, &cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);
@@ -147,8 +147,8 @@ int sceVoiceSetMuteFlagAll(uint16_t bMuted)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceSetMuteFlagAll");
 	cmd.commandId = VOICE_CMD_SET_MUTE_ALL;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.muteAll.muted = (bMuted != 0) ? 1 : 0;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);
@@ -168,9 +168,9 @@ int sceVoiceSetMuteFlag(uint32_t portId, uint16_t bMuted)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceSetMuteFlag");
 	cmd.commandId = VOICE_CMD_SET_MUTE;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.mute.portId = portId;
 	cmd.payload.mute.muted = (bMuted != 0) ? 1 : 0;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);
@@ -193,8 +193,8 @@ int sceVoiceGetMuteFlag(uint32_t portId, uint16_t *bMuted)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceSetMuteFlag");
 	cmd.commandId = VOICE_CMD_GET_MUTE;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.mute.portId = portId;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	if (ret == 0) {
@@ -217,9 +217,9 @@ int sceVoiceSetVolume(uint32_t portId, float volume)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceSetVolume");
 	cmd.commandId = VOICE_CMD_SET_VOLUME;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.volume.portId = portId;
 	cmd.payload.volume.volume = volume;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);
@@ -242,8 +242,8 @@ int sceVoiceGetVolume(uint32_t portId, float *volume)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceGetVolume");
 	cmd.commandId = VOICE_CMD_GET_VOLUME;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.volume.portId = portId;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	if (ret == 0) {
@@ -266,9 +266,9 @@ int sceVoiceSetBitRate(uint32_t portId, SceVoiceBitRate bitrate)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceSetBitRate");
 	cmd.commandId = VOICE_CMD_SET_BITRATE;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.bitrate.portId = portId;
 	cmd.payload.bitrate.bitrate = (uint32_t)bitrate;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);
@@ -291,8 +291,8 @@ int sceVoiceGetBitRate(uint32_t portId, uint32_t *bitrate)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceGetBitRate");
 	cmd.commandId = VOICE_CMD_GET_BITRATE;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.bitrate.portId = portId;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	if (ret == 0) {
@@ -318,10 +318,10 @@ int sceVoiceSetPortAttr(uint32_t portId, SceVoicePortAttr attr, void *attrValue)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceSetPortAttr");
 	cmd.commandId = VOICE_CMD_SET_PORT_ATTR;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.portAttr.portId = portId;
 	cmd.payload.portAttr.attr = attr;
 	cmd.payload.portAttr.setValue = *(const int32_t *)attrValue;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);
@@ -344,9 +344,9 @@ int sceVoiceGetPortAttr(uint32_t portId, SceVoicePortAttr attr, void *attrValue)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceGetPortAttr");
 	cmd.commandId = VOICE_CMD_GET_PORT_ATTR;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.portAttr.portId = portId;
 	cmd.payload.portAttr.attr = attr;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	if (ret == 0) {
@@ -361,15 +361,21 @@ void voiceSharedPortInit(VoiceSharedPort *sharedPort, const VoicePort *port, int
 	sharedPort->portId = port->portId;
 	sharedPort->portType = port->param.portType;
 	sharedPort->portState = port->state;
-	sharedPort->dataRing = port->sharedRing;
+	const VoiceRingBuffer *ring = &port->sharedRing;
+	VoiceRingCursor write = ring->write;
+	uint8_t *buffer = ring->buffer;
+	VoiceRingCursor read = ring->read;
+	sharedPort->dataRing.write = write;
+	sharedPort->dataRing.buffer = buffer;
+	sharedPort->dataRing.read = read;
+	sharedPort->dataRing.capacity = ring->capacity;
 	sharedPort->partialBytes = 0;
 
 	voiceRingInit(&sharedPort->dataRing, port->sharedRing.buffer + addrDelta, port->sharedRing.capacity);
 
-	SceVoicePortType type = sharedPort->portType;
-	if (type == SCEVOICE_PORTTYPE_IN_VOICE || type == SCEVOICE_PORTTYPE_OUT_VOICE) {
+	if (VOICE_PORTTYPE_IS_VOICE(sharedPort->portType)) {
 		sharedPort->frameSize = port->metrics.frameSize;
-		if (type == SCEVOICE_PORTTYPE_IN_VOICE) {
+		if (VOICE_PORTTYPE_IS_INPUT(sharedPort->portType)) {
 			voiceRingInit(&sharedPort->indexRing, port->indexRing.buffer + addrDelta,
 			              port->indexRing.capacity);
 		}
@@ -377,7 +383,8 @@ void voiceSharedPortInit(VoiceSharedPort *sharedPort, const VoicePort *port, int
 		sharedPort->frameSize = 2;
 	}
 
-	if (type == SCEVOICE_PORTTYPE_IN_PCMAUDIO || type == SCEVOICE_PORTTYPE_OUT_PCMAUDIO) {
+	if (sharedPort->portType == SCEVOICE_PORTTYPE_IN_PCMAUDIO ||
+	    sharedPort->portType == SCEVOICE_PORTTYPE_OUT_PCMAUDIO) {
 		sharedPort->pcmDataType = (int32_t)port->param.pcmaudio.format.dataType;
 	} else {
 		sharedPort->pcmDataType = -1;
@@ -422,8 +429,8 @@ int voiceSharedPortWrite(VoiceSharedPort *sharedPort, const void *data, uint32_t
 	uint8_t zeroFrame[64];
 
 	if (sharedPort->partialBytes != 0) {
-		uint32_t need = (uint8_t)(sharedPort->frameSize - sharedPort->partialBytes);
-		uint32_t take = (*size < need) ? *size : need;
+		uint16_t need = (uint16_t)(sharedPort->frameSize - sharedPort->partialBytes);
+		uint32_t take = (*size < (uint8_t)need) ? *size : (uint8_t)need;
 		voiceMemcpy(sharedPort->partialBuf + sharedPort->partialBytes, src, take);
 		src += take;
 		*size -= take;
@@ -447,34 +454,33 @@ int voiceSharedPortWrite(VoiceSharedPort *sharedPort, const void *data, uint32_t
 
 	int16_t backIdx = 0;
 	if (frameGaps >= 0) {
-		uint32_t idxFree = (uint16_t)(sharedPort->indexRing.capacity -
-		                              (uint16_t)(sharedPort->indexRing.write.count -
-		                                         sharedPort->indexRing.read.count));
-		if (idxFree < (uint32_t)(2 * (frameGaps + 1))) {
+		int32_t idxFree = (uint16_t)(sharedPort->indexRing.capacity -
+		                             (uint16_t)(sharedPort->indexRing.write.count -
+		                                        sharedPort->indexRing.read.count));
+		if (idxFree < 2 * (frameGaps + 1)) {
 			*size = written;
 			return 0;
 		}
 	} else {
 		uint32_t idxCap = sharedPort->indexRing.capacity;
-		int32_t rel = (int32_t)(sharedPort->indexRing.write.idx % idxCap) + 2 * frameGaps;
-		int32_t rem = rel % (int32_t)idxCap;
-		if (rem < 0) {
-			rem += (int32_t)idxCap;
+		uint16_t writePos = (uint16_t)(sharedPort->indexRing.write.idx % idxCap);
+		backIdx = (int16_t)((writePos + 2 * frameGaps) % (int32_t)idxCap);
+		if (backIdx < 0) {
+			backIdx = (int16_t)(backIdx + idxCap);
 		}
-		backIdx = (int16_t)rem;
 	}
 
 	while (*size >= sharedPort->frameSize) {
-		uint32_t cap = sharedPort->dataRing.capacity;
-		uint32_t freeBytes = (uint16_t)(cap - (uint16_t)(sharedPort->dataRing.write.count -
-		                                                 sharedPort->dataRing.read.count));
+		uint32_t freeBytes = (uint16_t)(sharedPort->dataRing.capacity -
+		                                (uint16_t)(sharedPort->dataRing.write.count -
+		                                           sharedPort->dataRing.read.count));
 		if (sharedPort->frameSize > freeBytes) {
 			*size = written;
 			return 0;
 		}
 
 		if (frameGaps < 0) {
-			uint16_t existing = 0;
+			uint16_t existing;
 			voiceMemcpy(&existing, sharedPort->indexRing.buffer + backIdx, sizeof(existing));
 			if ((existing & 0xF000u) != 0) {
 				existing &= 0x0FFFu;
@@ -484,12 +490,12 @@ int voiceSharedPortWrite(VoiceSharedPort *sharedPort, const void *data, uint32_t
 			backIdx = (int16_t)((backIdx + 2) % (int32_t)sharedPort->indexRing.capacity);
 		} else {
 			while (frameGaps > 0) {
-				uint16_t lostOffset = (uint16_t)((sharedPort->dataRing.write.idx % cap) | 0xF000u);
+				uint16_t lostOffset = (uint16_t)((sharedPort->dataRing.write.idx % sharedPort->dataRing.capacity) | 0xF000u);
 				voiceRingWrite(&sharedPort->dataRing, zeroFrame, sharedPort->frameSize);
 				voiceRingWrite(&sharedPort->indexRing, &lostOffset, sizeof(lostOffset));
 				frameGaps--;
 			}
-			uint16_t frameOffset = (uint16_t)(sharedPort->dataRing.write.idx % cap);
+			uint16_t frameOffset = (uint16_t)(sharedPort->dataRing.write.idx % sharedPort->dataRing.capacity);
 			voiceRingWrite(&sharedPort->dataRing, src, sharedPort->frameSize);
 			voiceRingWrite(&sharedPort->indexRing, &frameOffset, sizeof(frameOffset));
 		}
@@ -497,13 +503,14 @@ int voiceSharedPortWrite(VoiceSharedPort *sharedPort, const void *data, uint32_t
 		uint32_t step = sharedPort->frameSize;
 		*size -= step;
 		src += step;
-		written += step;
+		written += sharedPort->frameSize;
 	}
 
-	if (*size != 0) {
-		sharedPort->partialBytes = *size;
+	uint32_t rest = *size;
+	if (rest != 0) {
+		sharedPort->partialBytes = rest;
 		written += *size;
-		voiceMemcpy(sharedPort->partialBuf, src, *size);
+		voiceMemcpy(sharedPort->partialBuf, src, rest);
 	}
 
 	*size = written;
@@ -539,12 +546,12 @@ int libVoiceInitUserLock(LibVoiceInstance *inst)
 	return sceKernelCreateLwMutex(&inst->userMutex, "SceSysvoiceUser", 0, 0, NULL);
 }
 
-int libVoiceTermUserLock(LibVoiceInstance *inst)
+__attribute__((noinline)) int libVoiceTermUserLock(LibVoiceInstance *inst)
 {
 	return sceKernelDeleteLwMutex(&inst->userMutex);
 }
 
-int libVoiceLockUser(LibVoiceInstance *inst, const char *owner)
+__attribute__((noinline)) int libVoiceLockUser(LibVoiceInstance *inst, const char *owner)
 {
 	int ret = sceKernelLockLwMutex(&inst->userMutex, 1, NULL);
 	inst->userLockOwner = owner;
@@ -552,7 +559,7 @@ int libVoiceLockUser(LibVoiceInstance *inst, const char *owner)
 	return ret;
 }
 
-int libVoiceUnlockUser(LibVoiceInstance *inst)
+__attribute__((noinline)) int libVoiceUnlockUser(LibVoiceInstance *inst)
 {
 	inst->userLockOwner = "<none>";
 	inst->userLockCount--;
@@ -605,21 +612,21 @@ int libVoiceGetPortInfo(LibVoiceInstance *inst, uint32_t portId, SceVoiceBasePor
 		return SCE_VOICE_ERROR_SERVICE_DETACHED;
 	}
 
-	if (portId >= table->maxPorts || table->ports[portId].portId != portId) {
+	VoiceSharedPort *sharedPort = &table->ports[portId];
+	if (portId >= table->maxPorts || sharedPort->portId != portId) {
 		inst->dataLockCount--;
 		inst->dataLockOwner = "<none>";
 		sceKernelUnlockLwMutex(&inst->dataMutex, 1);
 		return SCE_VOICE_ERROR_TOPOLOGY;
 	}
 
-	VoiceSharedPort *sharedPort = &table->ports[portId];
 	if ((uint32_t)sharedPort->portType > SCEVOICE_PORTTYPE_IN_VOICE) {
 		info->numByte = (uint16_t)(sharedPort->dataRing.write.count - sharedPort->dataRing.read.count);
 	} else {
+		uint16_t usedBytes = (uint16_t)(sharedPort->dataRing.write.count -
+		                                sharedPort->dataRing.read.count);
+		uint16_t freeBytes = (uint16_t)(sharedPort->dataRing.capacity - usedBytes);
 		uint32_t unit = sharedPort->frameSize;
-		uint16_t freeBytes = (uint16_t)(sharedPort->dataRing.capacity -
-		                                (uint16_t)(sharedPort->dataRing.write.count -
-		                                           sharedPort->dataRing.read.count));
 		info->numByte = unit * (uint16_t)(freeBytes / unit);
 	}
 
@@ -725,14 +732,14 @@ int sceVoiceCreatePort(uint32_t *portId, const SceVoicePortParam *pArg)
 	if (gLibVoiceInstance == NULL) {
 		return SCE_VOICE_ERROR_LIBVOICE_NOT_INIT;
 	}
-	if (portId == NULL || pArg == NULL) {
+	if (pArg == NULL || portId == NULL) {
 		return SCE_VOICE_ERROR_ARGUMENT_INVALID;
 	}
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceCreatePort");
+	cmd.payload.portOp.param = *pArg;
 	cmd.commandId = VOICE_CMD_CREATE_PORT;
 	cmd.instanceId = gLibVoiceInstance->instanceId;
-	cmd.payload.portOp.param = *pArg;
 
 	int ret = voiceSendCommand(&cmd);
 	*portId = cmd.payload.portOp.portId;
@@ -756,9 +763,9 @@ int sceVoiceUpdatePort(uint32_t portId, const SceVoicePortParam *pArg)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceUpdatePort");
 	cmd.commandId = VOICE_CMD_UPDATE_PORT;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.portOp.portId = portId;
 	cmd.payload.portOp.param = *pArg;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);
@@ -778,9 +785,9 @@ int sceVoiceConnectIPortToOPort(uint32_t ips, uint32_t ops)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceConnectIPortToOPort");
 	cmd.commandId = VOICE_CMD_CONNECT_PORT;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.connect.iPortId = ips;
 	cmd.payload.connect.oPortId = ops;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);
@@ -800,9 +807,9 @@ int sceVoiceDisconnectIPortFromOPort(uint32_t ips, uint32_t ops)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceDisconnectIPortFromOPort");
 	cmd.commandId = VOICE_CMD_DISCONNECT_PORT;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.connect.iPortId = ips;
 	cmd.payload.connect.oPortId = ops;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);
@@ -822,8 +829,8 @@ int sceVoiceDeletePort(uint32_t portId)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceDeletePort");
 	cmd.commandId = VOICE_CMD_DELETE_PORT;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.portOp.portId = portId;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);
@@ -885,8 +892,8 @@ int sceVoiceResetPort(uint32_t portId)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceResetPort");
 	cmd.commandId = VOICE_CMD_RESET_PORT;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.portOp.portId = portId;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);
@@ -906,8 +913,8 @@ int sceVoicePausePort(uint32_t portId)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoicePausePort");
 	cmd.commandId = VOICE_CMD_PAUSE_PORT;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.portOp.portId = portId;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);
@@ -927,8 +934,8 @@ int sceVoiceResumePort(uint32_t portId)
 
 	libVoiceLockUser(gLibVoiceInstance, "sceVoiceResumePort");
 	cmd.commandId = VOICE_CMD_RESUME_PORT;
-	cmd.instanceId = gLibVoiceInstance->instanceId;
 	cmd.payload.portOp.portId = portId;
+	cmd.instanceId = gLibVoiceInstance->instanceId;
 
 	int ret = voiceSendCommand(&cmd);
 	libVoiceUnlockUser(gLibVoiceInstance);

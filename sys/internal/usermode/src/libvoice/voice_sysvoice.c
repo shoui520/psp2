@@ -6,13 +6,25 @@
 
 SysVoice gSysVoice;
 
+static inline SysVoiceInstance *sysVoiceLookupInstance(SysVoice *sys, uint32_t instanceId)
+{
+	SysVoiceInstance *inst = &sys->instances[instanceId];
+	if (inst == NULL || inst->libInstance == NULL) {
+		return NULL;
+	}
+	if (instanceId == inst->libInstance->instanceId) {
+		return inst;
+	}
+	return NULL;
+}
+
 int sysVoiceDispatchCommand(SysVoice *sys, VoiceCommand *cmd)
 {
 	if (cmd->commandId == VOICE_CMD_INIT) {
 		return sysVoiceHandleInit(&gSysVoice, cmd);
 	}
 
-	SysVoiceInstance *inst = sysVoiceGetInstance(sys, cmd->instanceId);
+	SysVoiceInstance *inst = sysVoiceLookupInstance(sys, cmd->instanceId);
 	if (inst == NULL) {
 		return SCE_VOICE_ERROR_LIBVOICE_NOT_INIT;
 	}
@@ -83,16 +95,9 @@ int sysVoiceDispatchCommand(SysVoice *sys, VoiceCommand *cmd)
 	}
 }
 
-SysVoiceInstance *sysVoiceGetInstance(SysVoice *sys, uint32_t instanceId)
+__attribute__((noinline)) SysVoiceInstance *sysVoiceGetInstance(SysVoice *sys, uint32_t instanceId)
 {
-	SysVoiceInstance *inst = &sys->instances[instanceId];
-	if (inst == NULL || inst->libInstance == NULL) {
-		return NULL;
-	}
-	if (instanceId == inst->libInstance->instanceId) {
-		return inst;
-	}
-	return NULL;
+	return sysVoiceLookupInstance(sys, instanceId);
 }
 
 VoicePort *sysVoiceGetPort(SysVoice *sys, uint32_t portId)
@@ -157,14 +162,19 @@ int sysVoiceValidatePortParam(SysVoice *sys, const SceVoicePortParam *param, Voi
 	case SCEVOICE_PORTTYPE_IN_PCMAUDIO:
 	case SCEVOICE_PORTTYPE_OUT_PCMAUDIO:
 		metrics->frameDurationMs = 16;
-		if (param->pcmaudio.format.sampleRate != SCEVOICE_SAMPLINGRATE_16000 ||
-		    param->pcmaudio.format.dataType != SCEVOICE_PCM_SHORT_LITTLE_ENDIAN) {
+		if (param->pcmaudio.format.sampleRate != SCEVOICE_SAMPLINGRATE_16000) {
+			return SCE_VOICE_ERROR_ARGUMENT_INVALID;
+		}
+		if (param->pcmaudio.format.dataType != SCEVOICE_PCM_SHORT_LITTLE_ENDIAN) {
 			return SCE_VOICE_ERROR_ARGUMENT_INVALID;
 		}
 		metrics->frameSize = 512;
 		metrics->pcmFrameSize = 512;
 		return 0;
 	case SCEVOICE_PORTTYPE_IN_VOICE:
+		return sysVoiceGetBitRateMetrics(sys, (uint32_t)param->voice.bitrate,
+		                                 &metrics->frameSize, &metrics->pcmFrameSize,
+		                                 &metrics->frameDurationMs);
 	case SCEVOICE_PORTTYPE_OUT_VOICE:
 		return sysVoiceGetBitRateMetrics(sys, (uint32_t)param->voice.bitrate,
 		                                 &metrics->frameSize, &metrics->pcmFrameSize,
@@ -258,10 +268,10 @@ int sysVoiceUpdateThreadEntry(SceSize args, void *argp)
 		gSysVoice.globalLockCount--;
 		sceKernelUnlockLwMutex(&gSysVoice.globalMutex, 1);
 
-		gSysVoice.updateTickCount++;
 		if (needDelay != 0) {
 			sceKernelDelayThread(4000);
 		}
+		gSysVoice.updateTickCount++;
 	}
 	return ret;
 }

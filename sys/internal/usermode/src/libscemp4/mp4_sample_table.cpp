@@ -239,6 +239,15 @@ Mp4TimeToSampleTable::Mp4TimeToSampleTable()
 	this->ticksPerMediaUnit = 0.0f;
 }
 
+/* nothing calls it (Mp4Track releases the tables itself), but psp2ld kept it */
+Mp4TimeToSampleTable::~Mp4TimeToSampleTable()
+{
+	if (this->cttsMappedAtom != NULL)
+		this->cttsMappedAtom->unmapBuffer();
+	if (this->sttsMappedAtom != NULL)
+		this->sttsMappedAtom->unmapBuffer();
+}
+
 int Mp4TimeToSampleTable::init(int32_t timescale, int64_t editOffset, Mp4Atom *stblAtom)
 {
 	this->mediaTimescale = timescale;

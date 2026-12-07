@@ -8,7 +8,7 @@ int voiceEventThreadEntry(SceSize args, void *argp)
 {
 	VoiceEventDispatcher *disp = (VoiceEventDispatcher *)argp;
 	SceVoiceEventData eventData __attribute__((aligned(32)));
-	SceSize receivedSize = 0;
+	SceSize receivedSize;
 	(void)args;
 
 	for (;;) {
@@ -66,7 +66,7 @@ int voiceEventDispatcherSend(VoiceEventDispatcher *disp, SceVoiceEventData *even
 		return SCE_VOICE_ERROR_ARGUMENT_INVALID;
 	}
 
-	SceSize sentSize = 0;
+	SceSize sentSize;
 	unsigned int timeout = 53000;
 	return sceKernelSendMsgPipe(disp->sendPipeUid, eventData, sizeof(SceVoiceEventData),
 	                            1, &sentSize, &timeout);

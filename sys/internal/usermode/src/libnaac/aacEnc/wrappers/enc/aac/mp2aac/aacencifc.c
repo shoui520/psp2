@@ -1,93 +1,185 @@
-#include "../../../../../naac_internal.h"
+/*
+ * aacEnc/wrappers/enc/aac/mp2aac/aacencifc.c: the mp2aac core interface, the psychoacoustic model, the
+ * quantiser loop and the bitstream encoder behind one instance.
+ */
+#include "naac_front.h"
 
-int32_t __f98aacSetOption(NaacEncoderInstance *inst, int32_t option)
+#define AACENCIFC_FILE	"../../aacEnc/wrappers/enc/aac/mp2aac/aacencifc.c"
+
+#define AAC_FRAME_LENGTH	1024
+
+/* the sampling_frequency_index table */
+static const SceInt32 naacSamplingFrequency[] = {
+	96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 0,
+};
+
+SceInt32 __f98aacSetHeaderMode(NaacCoreInstance *core, SceInt32 mode, SceInt32 size, const SceUInt8 *data)
 {
-	if (inst == NULL)
-		return NAAC_ERR_INVALID_PARAM;
-	inst->optionMode = option;
-	return NAAC_OK;
+	core->header.mode = mode;
+	core->header.data = data;
+	core->header.size = size;
+	return 0;
 }
 
-int32_t aacOpen2(NaacEncoderInstance *inst, const NaacChannelMap *map, int32_t sampleRate,
-	int32_t bitRate, int32_t writeAdts)
+void __f98aacClose(NaacSetup *setup)
 {
-	if (inst == NULL || map == NULL || sampleRate <= 0 || bitRate <= 0)
-		return NAAC_ERR_INVALID_PARAM;
-
-	int32_t srIdx = naacSampleRateToIndex(sampleRate);
-	if (srIdx < 0)
-		return NAAC_ERR_INVALID_PARAM;
-
-	sceClibMemcpy_safe(&inst->channelMap, map, sizeof(NaacChannelMap));
-	inst->writeHeader = writeAdts;
-
-	int32_t err = __f98CreatePsychoacoustic(&inst->psycho, map->numChannels, sampleRate);
-	if (err != NAAC_OK)
-		return err;
-
-	err = __f98CreateLoopKernel(&inst->loopKernel, map->numChannels, sampleRate, bitRate);
-	if (err != NAAC_OK)
-		return err;
-
-	err = __f98CreateBitstreamEncoder(&inst->bitEnc, map, sampleRate, bitRate, writeAdts);
-	if (err != NAAC_OK)
-		return err;
-
-	inst->info.sampleRate = sampleRate;
-	inst->info.cutoffFreqHz = (float)sampleRate * 0.45f;
-	inst->info.numChannels = map->numChannels;
-	inst->info.encoderDelay = 1600;
-	inst->info.bitRate = bitRate;
-	inst->info.audioObjectType = 2; /* AAC-LC */
-	inst->info.sampleRateIndex = srIdx;
-	inst->info.maxFrameBits = 6144 * map->numChannels;
-	inst->isOpen = 1;
-	return NAAC_OK;
+	if (setup != NULL)
+		__f98aacReleaseChannelMapping(&setup->mapping);
 }
 
-int32_t __f98aacOpen(NaacEncoderInstance *inst, const NaacChannelMap *map, int32_t sampleRate,
-	int32_t bitRate, int32_t writeAdts)
+static SceInt32 aacOpen2(NaacHeaderState *state, NaacCoreInstance *core, NaacSetup *setup, void *work,
+			 const SceInt32 *channelIndex, const SceInt32 *channelStride, const NaacCopyright *copyright,
+			 SceUInt32 originalCopy, SceUInt32 home, SceInt32 quality, float bandwidth)
 {
-	return aacOpen2(inst, map, sampleRate, bitRate, writeAdts);
+	SceInt32 sampleRate;
+	SceInt32 bitRate;
+	SceInt32 profile;
+	SceInt32 headerType;
+	SceInt32 sfi;
+	SceInt32 ret;
+	SceInt32 i;
+
+	bitRate = setup->bitRate;
+	profile = setup->mode;
+	headerType = setup->limit->headerType;
+	state->flags = (setup->tools & 0x20) != 0;
+	if (core == NULL)
+		return __f98ReportError(AACENCIFC_FILE, 596, "aacOpen2", "out of memory");
+
+	core->numChannels = setup->mapping.channelConfig;
+	for (i = 0; i < core->numChannels; i++) {
+		core->channelIndex[i] = channelIndex[i];
+		core->channelStride[i] = channelStride[i];
+	}
+
+	sampleRate = (SceInt32)setup->sampleRate;
+	for (sfi = 0; naacSamplingFrequency[sfi] != 0; sfi++) {
+		if (sampleRate == naacSamplingFrequency[sfi])
+			break;
+	}
+	if (naacSamplingFrequency[sfi] == 0)
+		return __f98ReportError(AACENCIFC_FILE, 616, "aacOpen2", "wrong samplerate");
+	core->info.samplingFrequencyIndex = sfi;
+	core->frameLength = AAC_FRAME_LENGTH;
+
+	ret = __f98CreatePsychoacoustic(state, work, &core->psy, core->numChannels, AAC_FRAME_LENGTH, bitRate,
+					&setup->mapping, (float)sampleRate, bandwidth);
+	if (ret != 0)
+		return ret;
+	ret = __f98CreateLoopKernel(state, &core->loop, &core->psy.config, &setup->mapping,
+				    work, AAC_FRAME_LENGTH);
+	if (ret != 0)
+		return ret;
+	ret = __f98CreateBitstreamEncoder(state, &core->bitstream, &core->psy.config, work, sampleRate, bitRate,
+					  AAC_FRAME_LENGTH, 0, profile, &setup->mapping, 3, headerType == 1, quality,
+					  originalCopy, home);
+	if (ret != 0)
+		return ret;
+	core->info.bitRate = bitRate;
+	core->info.profile = profile;
+
+	if (copyright == NULL) {
+		core->copyright = NULL;
+		return 0;
+	}
+	naacGetBitBuffer(work, 3, 73);
+	if (core->copyright == NULL)
+		return __f98ReportError(AACENCIFC_FILE, 727, "aacOpen2", "out of memory");
+	for (i = 0; i < 9; i++)
+		naacBitBufWrite(core->copyright, copyright->id[i], 8);
+	return 0;
 }
 
-int32_t __f98aacGetInfo(const NaacEncoderInstance *inst, NaacCoreInfo *outInfo)
+SceInt32 __f98aacOpen(NaacHeaderState *headerState, NaacCoreInstance **core, NaacSetup *setup, void *work,
+		      const SceInt32 *channelIndex, const SceInt32 *channelStride, const NaacCopyright *copyright,
+		      SceUInt32 originalCopy, SceUInt32 home, SceInt32 quality, float bandwidth)
 {
-	if (inst == NULL || outInfo == NULL || inst->isOpen == 0)
-		return NAAC_ERR_INVALID_PARAM;
-	*outInfo = inst->info;
-	return NAAC_OK;
+	NaacCoreInstance *instance;
+	SceInt32 ret;
+
+	if (setup == NULL) {
+		*core = NULL;
+		return __f98ReportError(AACENCIFC_FILE, 448, "__f98aacOpen", "invalid procedure parameters");
+	}
+	if (setup->limit->useLowpass != 0 && headerState == NULL)
+		headerState = naacGetHeaderState(work, 1);
+	instance = *core;
+	ret = aacOpen2(headerState, instance, setup, work, channelIndex, channelStride, copyright, originalCopy, home,
+		       quality, bandwidth);
+	if (ret != 0)
+		instance = NULL;
+	*core = instance;
+	if (setup->limit->useLowpass != 0)
+		naacClearHeaderState(headerState);
+	return ret;
 }
 
-void naacCoreSetHeaderMode(NaacEncoderInstance *inst, int32_t writeHeader)
+SceInt32 naacEncodeFrame(NaacCoreInstance *core, float *in, SceInt32 flags, SceUInt8 *out, SceInt32 *outBytes,
+			 SceInt32 maxOut, void *work)
 {
-	if (inst == NULL)
-		return;
-	inst->writeHeader = writeHeader;
-	inst->bitEnc.frameInfo.writeAdts = writeHeader;
+	SceInt32 targetBits[9];
+	SceInt32 written;
+	SceInt32 ret;
+	SceInt32 i;
+
+	for (i = 0; i < core->numChannels; i++)
+		naacCopyFloatStride(in + core->channelIndex[i], core->channelStride[i],
+				    core->input + core->frameLength * i, 1, core->frameLength);
+	ret = naacAdvancePsychoacoustic(&core->psy, core->input);
+	if (ret != 0)
+		return ret;
+	ret = __f98AdvanceBitstreamEncoder(core->bitstream, core->psy.psyOut, &core->psy.map,
+					   core->psy.blockType, flags, targetBits, &core->header, core->info.maxFrameBits);
+	if (ret != 0)
+		return ret;
+	ret = __f98AdvanceLoopKernel(core->loop, core->psy.psyOut, &core->psy.map,
+				     targetBits);
+	if (ret != 0)
+		return ret;
+	ret = __f98WriteBitstream(core->bitstream, core->loop, core->copyright, &written, out, &core->header, maxOut,
+				  work);
+	*outBytes = written;
+	return ret;
 }
 
-void naacCoreClose(NaacEncoderInstance *inst)
+SceInt32 __f98aacGetInfo(NaacCoreInstance *core, NaacCoreInfo **info)
 {
-	if (inst == NULL)
-		return;
-	inst->isOpen = 0;
+	if (core == NULL)
+		return __f98ReportError(AACENCIFC_FILE, 976, "__f98aacGetInfo", "invalid procedure parameters");
+	*info = &core->info;
+	core->info.sampleRate = core->psy.config.param[0].sampleRate;
+	core->info.bandwidth = core->psy.config.param[0].thrParam.bandwidth;
+	core->info.maxOutputBytes = 768 * core->numChannels;
+	core->info.delay = core->frameLength + core->frameLength / 16;
+	return 0;
 }
 
-int32_t naacCoreEncodeFrame(NaacEncoderInstance *inst, const float *interleavedPcm,
-	uint8_t *outBuf, int32_t *outBytes, int32_t maxOutBytes)
+SceInt32 __f98aacSetOption(NaacRateLimit *limit, SceInt32 option, const void *value)
 {
-	if (inst == NULL || inst->isOpen == 0 || interleavedPcm == NULL || outBuf == NULL || outBytes == NULL)
-		return NAAC_ERR_INVALID_PARAM;
+	switch (option) {
+	case 0:
+		limit->headerType = *(const SceUInt32 *)value;
+		return 0;
+	case 2:
+		limit->sampleRate = *(const float *)value;
+		return 0;
+	case 8:
+		limit->useLowpass = 0;
+		return 0;
+	default:
+		return __f98ReportError(AACENCIFC_FILE, 1019, "__f98aacSetOption", "invalid function parameter");
+	}
+}
 
-	int32_t err = naacAdvancePsychoacoustic(&inst->psycho, interleavedPcm, &inst->channelMap, 1, 1);
-	if (err != NAAC_OK)
-		return err;
+SceInt32 __f98aacInitOptions(NaacRateLimit **limit)
+{
+	(*limit)->headerType = 0;
+	(*limit)->sampleRate = 0.0f;
+	(*limit)->useLowpass = 1;
+	return 0;
+}
 
-	err = __f98AdvanceLoopKernel(&inst->loopKernel, inst->psycho.codChannels, &inst->psycho.psyParam);
-	if (err != NAAC_OK)
-		return err;
-
-	return __f98AdvanceBitstreamEncoder(&inst->bitEnc, inst->psycho.codChannels,
-		inst->psycho.msChannels, &inst->psycho.psyParam, outBuf, maxOutBytes, outBytes);
+NaacBitBuf *__f98aacGetBitBuffer(NaacCoreInstance *core)
+{
+	return __f98GetBitstreamBitBuffer(core->bitstream);
 }

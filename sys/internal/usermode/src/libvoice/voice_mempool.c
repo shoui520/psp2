@@ -5,7 +5,7 @@
 #include "voice_internal.h"
 
 void voiceMemPoolInit(VoiceMemPool *pool, void *baseAddr, uint32_t totalSize,
-                      VoiceMemBlock *blockTable, int blockCount, uint8_t isPrivate, const char *name)
+                      VoiceMemBlock *blockTable, uint32_t blockCount, uint8_t isPrivate, const char *name)
 {
 	pool->freeBytes = totalSize;
 	pool->name = name;
@@ -19,8 +19,8 @@ void voiceMemPoolInit(VoiceMemPool *pool, void *baseAddr, uint32_t totalSize,
 	voiceListInit(&pool->usedBlocks);
 	voiceListInit(&pool->freeBlocks);
 
-	voiceMemset(blockTable, 0, (uint32_t)blockCount * sizeof(VoiceMemBlock));
-	for (int i = 0; i < blockCount; i++) {
+	voiceMemset(blockTable, 0, blockCount * sizeof(VoiceMemBlock));
+	for (uint32_t i = 0; i < blockCount; i++) {
 		voiceListPushBack(&pool->availBlocks, &blockTable[i].node);
 	}
 
@@ -34,10 +34,7 @@ void voiceMemPoolInit(VoiceMemPool *pool, void *baseAddr, uint32_t totalSize,
 void voiceMemPoolTerm(VoiceMemPool *pool)
 {
 	while (pool->availBlocks.count != 0) {
-		VoiceListNode *node = voiceListPopFront(&pool->availBlocks);
-		if (node == NULL) {
-			break;
-		}
+		voiceListPopFront(&pool->availBlocks);
 	}
 	voiceListPopFront(&pool->freeBlocks);
 }
@@ -94,23 +91,22 @@ void voiceMemPoolInsertSorted(VoiceMemBlock *block, VoiceList *freeList)
 		return;
 	}
 
-	while (cursor != NULL && (uintptr_t)cursor->address <= (uintptr_t)block->address) {
+	while ((uintptr_t)cursor->address <= (uintptr_t)block->address) {
 		cursor = (VoiceMemBlock *)cursor->node.next;
-	}
-
-	if (cursor == NULL) {
-		voiceListPushBack(freeList, &block->node);
-		return;
+		if (cursor == NULL) {
+			voiceListPushBack(freeList, &block->node);
+			return;
+		}
 	}
 
 	VoiceListNode *prev = cursor->node.prev;
 	block->node.prev = prev;
 	block->node.next = &cursor->node;
 	cursor->node.prev = &block->node;
-	if (prev != NULL) {
-		prev->next = &block->node;
-	} else {
+	if (freeList->head == &cursor->node) {
 		freeList->head = &block->node;
+	} else {
+		prev->next = &block->node;
 	}
 	block->node.owner = freeList;
 	freeList->count++;

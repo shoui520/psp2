@@ -573,13 +573,7 @@ class Mp4TimeToSampleTable {
 public:
 	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
 	Mp4TimeToSampleTable();
-	~Mp4TimeToSampleTable()
-	{
-		if (this->cttsMappedAtom != NULL)
-			this->cttsMappedAtom->unmapBuffer();
-		if (this->sttsMappedAtom != NULL)
-			this->sttsMappedAtom->unmapBuffer();
-	}
+	~Mp4TimeToSampleTable();
 	int init(int32_t timescale, int64_t editOffset, Mp4Atom *stblAtom);
 	int64_t ticksToMediaTime(int64_t ticks90k);
 	int64_t mediaTimeToTicks(int64_t mediaTime);

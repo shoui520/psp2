@@ -442,10 +442,9 @@ SceInt32 atracStreamSetSubBuffer(AtracStream *stream, SceUChar8 *pSubBuffer,
 /* file offset of the superframe holding sample */
 SceUInt32 atracStreamSampleFilePos(const AtracStream *stream, SceUInt32 sample)
 {
-	SceUInt32 blockAlign = stream->blockAlign;
+	SceUInt32 offset = (sample - stream->frameSamples) / stream->blockSamples * stream->blockAlign;
 
-	return blockAlign * ((sample - stream->frameSamples) / stream->blockSamples) +
-	       stream->dataOffset;
+	return offset + stream->dataOffset;
 }
 
 SceInt32 atracStreamGetContentInfo(const AtracStream *stream,
@@ -662,15 +661,14 @@ SceUInt32 atracStreamWritePosition(AtracStream *stream)
 
 	switch (stream->bufferMode) {
 	case ATRAC_MODE_ALL_ON_MEMORY:
-		break;
+		return (SceUInt32)stream->buffer[0];
 	case ATRAC_MODE_FILLING:
-		offset = stream->dataOffset + stream->dataSize;
-		break;
+		return (SceUInt32)(stream->buffer[0] + stream->dataOffset + stream->dataSize);
 	case ATRAC_MODE_STREAM:
 		if (stream->filePos + stream->dataSize < stream->dataEnd)
 			offset = atracRingWrap(stream->readPos[0], stream->dataSize, stream->blockRemain,
 					       stream->blockAlign, stream->bufferSize[0]);
-		break;
+		return (SceUInt32)(stream->buffer[0] + offset);
 	case ATRAC_MODE_STREAM_SUB:
 		if (atracStreamCurrentSample(stream) > stream->loopEnd &&
 		    stream->subState != ATRAC_SUB_DONE) {
@@ -684,15 +682,15 @@ SceUInt32 atracStreamWritePosition(AtracStream *stream)
 						       stream->blockRemain, stream->blockAlign,
 						       stream->bufferSize[0]);
 			}
-			break;
+			return (SceUInt32)(stream->buffer[0] + offset);
 		}
 		/* fall through */
 	case ATRAC_MODE_STREAM_LOOP:
 		offset = atracRingWrap(stream->readPos[0], stream->dataSize, stream->blockRemain,
 				       stream->blockAlign, stream->bufferSize[0]);
-		break;
+		return (SceUInt32)(stream->buffer[0] + offset);
 	}
-	return (SceUInt32)(stream->buffer[0] + offset);
+	return (SceUInt32)stream->buffer[0];
 }
 
 SceUInt32 atracStreamReadPosition(AtracStream *stream)

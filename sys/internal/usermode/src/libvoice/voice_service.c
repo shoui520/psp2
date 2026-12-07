@@ -216,16 +216,15 @@ void sysVoiceInstanceDeduplicateOutputs(SysVoiceInstance *inst)
 
 int sysVoiceInstanceConnectPorts(SysVoiceInstance *inst, VoicePort *iPort, VoicePort *oPort)
 {
-	if ((uint32_t)iPort->param.portType > SCEVOICE_PORTTYPE_IN_VOICE) {
+	if (!VOICE_PORTTYPE_IS_INPUT(iPort->param.portType) ||
+	    VOICE_PORTTYPE_IS_INPUT(oPort->param.portType) ||
+	    (iPort->param.portType == SCEVOICE_PORTTYPE_IN_VOICE &&
+	     oPort->param.portType == SCEVOICE_PORTTYPE_OUT_VOICE)) {
 		return SCE_VOICE_ERROR_TOPOLOGY;
 	}
-	if ((uint32_t)oPort->param.portType <= SCEVOICE_PORTTYPE_IN_VOICE) {
-		return SCE_VOICE_ERROR_TOPOLOGY;
-	}
-	if (iPort->param.portType == SCEVOICE_PORTTYPE_IN_VOICE &&
-	    oPort->param.portType == SCEVOICE_PORTTYPE_OUT_VOICE) {
-		return SCE_VOICE_ERROR_TOPOLOGY;
-	}
+
+	uint16_t iPortId = iPort->portId;
+	uint16_t oPortId = oPort->portId;
 	if (inst->edgeCount == inst->limits.maxEdges) {
 		return SCE_VOICE_ERROR_RESOURCE_INSUFFICIENT;
 	}
@@ -233,18 +232,30 @@ int sysVoiceInstanceConnectPorts(SysVoiceInstance *inst, VoicePort *iPort, Voice
 	for (VoiceEdge *edge = (VoiceEdge *)oPort->edgeList.head;
 	     edge != NULL;
 	     edge = (VoiceEdge *)edge->node.next) {
-		if (edge->iPortId == iPort->portId) {
+		if (edge->iPortId == iPortId) {
 			return SCE_VOICE_ERROR_TOPOLOGY;
 		}
 	}
 
-	VoiceEdge *edge = (VoiceEdge *)voiceListPopFront(&gSysVoice.freeEdgeList);
+	VoiceList *freeList = &gSysVoice.freeEdgeList;
+	VoiceEdge *edge = (VoiceEdge *)freeList->head;
 	if (edge == NULL) {
 		return SCE_VOICE_ERROR_RESOURCE_INSUFFICIENT;
 	}
+	freeList->head = edge->node.next;
+	if (freeList->head != NULL) {
+		freeList->head->prev = NULL;
+	}
+	if (&edge->node == freeList->tail) {
+		freeList->tail = NULL;
+	}
+	freeList->count--;
 
-	edge->iPortId = iPort->portId;
-	edge->oPortId = oPort->portId;
+	edge->iPortId = iPortId;
+	edge->oPortId = oPortId;
+	edge->node.next = NULL;
+	edge->node.owner = NULL;
+	edge->node.prev = NULL;
 	iPort->edgeCount++;
 	oPort->edgeCount++;
 	voiceListPushBack(&oPort->edgeList, &edge->node);
@@ -262,8 +273,10 @@ int sysVoiceInstanceDisconnectPorts(SysVoiceInstance *inst, VoicePort *iPort, Vo
 	}
 
 	VoiceEdge *edge = (VoiceEdge *)oPort->edgeList.head;
+	uint16_t iPortId = iPort->portId;
+	uint16_t oPortId = oPort->portId;
 	while (edge != NULL &&
-	       (edge->iPortId != iPort->portId || edge->oPortId != oPort->portId)) {
+	       (edge->iPortId != iPortId || edge->oPortId != oPortId)) {
 		edge = (VoiceEdge *)edge->node.next;
 	}
 	if (edge == NULL) {
@@ -280,7 +293,7 @@ int sysVoiceInstanceDisconnectPorts(SysVoiceInstance *inst, VoicePort *iPort, Vo
 	return 0;
 }
 
-void *sysVoiceInstanceAllocSharedTable(SysVoiceInstance *inst)
+void sysVoiceInstanceAllocSharedTable(SysVoiceInstance *inst)
 {
 	intptr_t delta = (uint8_t *)inst->sharedMemStart - (uint8_t *)inst->sharedMemBase;
 	VoiceSharedPortTable *table = (VoiceSharedPortTable *)sysVoiceAllocMem(
@@ -289,11 +302,9 @@ void *sysVoiceInstanceAllocSharedTable(SysVoiceInstance *inst)
 		voiceMemset(table, 0, sizeof(VoiceSharedPortTable));
 		table->maxPorts = VOICE_MAX_PORTS;
 		uint8_t *tableBytes = (uint8_t *)table;
-		VoiceSharedPortTable *userTable = (VoiceSharedPortTable *)(tableBytes + delta);
-		inst->libInstance->sharedPortTable = userTable;
-		userTable->maxPorts = table->maxPorts;
+		inst->libInstance->sharedPortTable = (VoiceSharedPortTable *)(tableBytes + delta);
+		inst->libInstance->sharedPortTable->maxPorts = table->maxPorts;
 	}
-	return table;
 }
 
 void sysVoiceInstanceFreeSharedTable(SysVoiceInstance *inst)
@@ -367,21 +378,22 @@ int sysVoiceProcessAudioInPorts(SysVoiceInstance *inst)
 		voicePortSyncShared(port, inst);
 		port->mixInputBuf = NULL;
 		voiceAudioInPoolProcess(&gSysVoice.audioInPool, port);
+		SceVoicePortState state = port->state;
 		if (port->audioInActive != 0) {
 			needDelay = 0;
 		}
 
-		if (port->state == SCEVOICE_PORTSTATE_IDLE) {
-			voiceRingReset(&port->internalRing);
-			port->state = SCEVOICE_PORTSTATE_READY;
-		} else if (port->state == SCEVOICE_PORTSTATE_READY) {
+		if (state == SCEVOICE_PORTSTATE_READY) {
 			if (port->internalRing.write.count != port->internalRing.read.count) {
 				port->state = SCEVOICE_PORTSTATE_RUNNING;
 			}
-		} else if (port->state == SCEVOICE_PORTSTATE_RUNNING) {
+		} else if (state == SCEVOICE_PORTSTATE_RUNNING) {
 			if (port->internalRing.write.count == port->internalRing.read.count) {
 				port->state = SCEVOICE_PORTSTATE_READY;
 			}
+		} else if (state == SCEVOICE_PORTSTATE_IDLE) {
+			voiceRingReset(&port->internalRing);
+			port->state = SCEVOICE_PORTSTATE_READY;
 		}
 	}
 
@@ -407,11 +419,12 @@ void sysVoiceProcessInputPorts(SysVoiceInstance *inst)
 			continue;
 		}
 
-		for (;;) {
+		int done = 0;
+		while (!done) {
 			voicePortSyncShared(port, inst);
-			uint16_t internalFree = (uint16_t)(port->internalRing.capacity -
-			                                   (uint16_t)(port->internalRing.write.count -
-			                                              port->internalRing.read.count));
+			uint16_t internalUsed = (uint16_t)(port->internalRing.write.count -
+			                                   port->internalRing.read.count);
+			uint16_t internalFree = (uint16_t)(port->internalRing.capacity - internalUsed);
 			uint32_t maxOutFrames = (uint16_t)(internalFree / port->metrics.pcmFrameSize);
 			uint32_t availInFrames = (uint16_t)((uint16_t)(port->sharedRing.write.count -
 			                                               port->sharedRing.read.count) /
@@ -419,23 +432,29 @@ void sysVoiceProcessInputPorts(SysVoiceInstance *inst)
 			uint32_t frames = (maxOutFrames < availInFrames) ? maxOutFrames : availInFrames;
 			port->mixInputBuf = NULL;
 
-			if (port->state == SCEVOICE_PORTSTATE_READY) {
+			switch (port->state) {
+			case SCEVOICE_PORTSTATE_READY:
 				if (port->metrics.frameSize * frames == 0) {
+					done = 1;
 					break;
 				}
 				port->state = SCEVOICE_PORTSTATE_BUFFERING;
-			} else if (port->state == SCEVOICE_PORTSTATE_BUFFERING) {
+				break;
+			case SCEVOICE_PORTSTATE_BUFFERING: {
 				float bufferedMs = voicePortGetBufferedMs(port);
 				float thresholdMs = voicePortGetThresholdMs(port);
-				if (bufferedMs < thresholdMs ||
-				    port->sharedRing.write.count == port->sharedRing.read.count) {
-					if (port->idleDuration > voicePortGetThresholdMs(port) / 1000.0f) {
-						port->state = SCEVOICE_PORTSTATE_READY;
-					}
+				if (bufferedMs >= thresholdMs &&
+				    port->sharedRing.write.count != port->sharedRing.read.count) {
+					port->state = SCEVOICE_PORTSTATE_RUNNING;
 					break;
 				}
-				port->state = SCEVOICE_PORTSTATE_RUNNING;
-			} else if (port->state == SCEVOICE_PORTSTATE_RUNNING) {
+				if (port->idleDuration > voicePortGetThresholdMs(port) / 1000.0f) {
+					port->state = SCEVOICE_PORTSTATE_READY;
+				}
+				done = 1;
+				break;
+			}
+			case SCEVOICE_PORTSTATE_RUNNING:
 				if (frames != 0) {
 					voiceDecoderPoolDecodeFrames(&gSysVoice.decoderPool, port, frames);
 					port->idleDuration = 0.0f;
@@ -443,8 +462,10 @@ void sysVoiceProcessInputPorts(SysVoiceInstance *inst)
 				} else if (port->idleDuration > voicePortGetThresholdMs(port) / 1000.0f) {
 					port->state = SCEVOICE_PORTSTATE_BUFFERING;
 				}
+				done = 1;
 				break;
-			} else {
+			default:
+				done = 1;
 				break;
 			}
 		}
@@ -461,11 +482,12 @@ void sysVoiceProcessMixPorts(SysVoiceInstance *inst)
 	for (VoicePort *outPort = (VoicePort *)inst->outputPortList.head;
 	     outPort != NULL;
 	     outPort = (VoicePort *)outPort->node.next) {
+		if (outPort->sharedOwnerPortId != VOICE_NO_OWNER_PORT) {
+			continue;
+		}
 		uint16_t internalUsed = (uint16_t)(outPort->internalRing.write.count -
 		                                   outPort->internalRing.read.count);
-		if (outPort->sharedOwnerPortId == VOICE_NO_OWNER_PORT &&
-		    internalUsed != outPort->internalRing.capacity &&
-		    outPort->paused == 0) {
+		if (outPort->internalRing.capacity != internalUsed && outPort->paused == 0) {
 			voiceMixerMixPort(&gSysVoice.mixer, outPort, inst->muteAll);
 		}
 	}
@@ -478,17 +500,15 @@ void sysVoiceProcessOutputPorts(SysVoiceInstance *inst)
 	}
 
 	uint32_t activeEncoders = gSysVoice.encoderPool.activeList.count;
-	if (activeEncoders < inst->limits.maxEncoders) {
-		for (VoicePort *outPort = (VoicePort *)inst->outputPortList.head;
-		     outPort != NULL && activeEncoders < inst->limits.maxEncoders;
-		     outPort = (VoicePort *)outPort->node.next) {
-			if ((outPort->param.portType == SCEVOICE_PORTTYPE_IN_VOICE ||
-			     outPort->param.portType == SCEVOICE_PORTTYPE_OUT_VOICE) &&
-			    outPort->codecSlotId == VOICE_UNBOUND_SLOT &&
-			    outPort->edgeCount != 0) {
-				voicePortAcquireEncoder(outPort, inst);
-				activeEncoders++;
-			}
+	for (VoicePort *outPort = (VoicePort *)inst->outputPortList.head;
+	     outPort != NULL && activeEncoders < inst->limits.maxEncoders;
+	     outPort = (VoicePort *)outPort->node.next) {
+		if ((outPort->param.portType == SCEVOICE_PORTTYPE_IN_VOICE ||
+		     outPort->param.portType == SCEVOICE_PORTTYPE_OUT_VOICE) &&
+		    outPort->codecSlotId == VOICE_UNBOUND_SLOT &&
+		    outPort->edgeCount != 0) {
+			voicePortAcquireEncoder(outPort, inst);
+			activeEncoders++;
 		}
 	}
 
@@ -504,7 +524,8 @@ void sysVoiceProcessOutputPorts(SysVoiceInstance *inst)
 			continue;
 		}
 
-		for (;;) {
+		int done = 0;
+		while (!done) {
 			voicePortSyncShared(outPort, inst);
 			if (outPort->codecSlotId == VOICE_UNBOUND_SLOT) {
 				break;
@@ -512,19 +533,25 @@ void sysVoiceProcessOutputPorts(SysVoiceInstance *inst)
 			uint16_t usedBytes = (uint16_t)(outPort->internalRing.write.count -
 			                                outPort->internalRing.read.count);
 			uint16_t frames = (uint16_t)(usedBytes / outPort->metrics.pcmFrameSize);
-			if (outPort->state == SCEVOICE_PORTSTATE_READY) {
+			switch (outPort->state) {
+			case SCEVOICE_PORTSTATE_READY:
 				if (frames == 0) {
+					done = 1;
 					break;
 				}
 				outPort->state = SCEVOICE_PORTSTATE_RUNNING;
-			} else if (outPort->state == SCEVOICE_PORTSTATE_RUNNING) {
+				break;
+			case SCEVOICE_PORTSTATE_RUNNING:
 				if (frames != 0) {
 					voiceEncoderPoolEncodeFrames(&gSysVoice.encoderPool, outPort, frames, inst);
 				}
+				done = 1;
 				break;
-			} else if (outPort->state == SCEVOICE_PORTSTATE_IDLE) {
+			case SCEVOICE_PORTSTATE_IDLE:
 				outPort->state = SCEVOICE_PORTSTATE_READY;
-			} else {
+				break;
+			default:
+				done = 1;
 				break;
 			}
 		}
@@ -565,19 +592,26 @@ void sysVoiceProcessAudioOutPorts(SysVoiceInstance *inst)
 			continue;
 		}
 
-		for (;;) {
+		int done = 0;
+		while (!done) {
 			voicePortSyncShared(outPort, inst);
-			if (outPort->state == SCEVOICE_PORTSTATE_IDLE) {
+			switch (outPort->state) {
+			case SCEVOICE_PORTSTATE_IDLE:
 				outPort->state = SCEVOICE_PORTSTATE_READY;
-			} else if (outPort->state == SCEVOICE_PORTSTATE_READY) {
+				break;
+			case SCEVOICE_PORTSTATE_READY:
 				if (outPort->internalRing.write.count == outPort->internalRing.read.count) {
+					done = 1;
 					break;
 				}
 				outPort->state = SCEVOICE_PORTSTATE_RUNNING;
-			} else if (outPort->state == SCEVOICE_PORTSTATE_RUNNING) {
-				voiceAudioOutPoolProcess(&gSysVoice.audioOutPool, outPort);
 				break;
-			} else {
+			case SCEVOICE_PORTSTATE_RUNNING:
+				voiceAudioOutPoolProcess(&gSysVoice.audioOutPool, outPort);
+				done = 1;
+				break;
+			default:
+				done = 1;
 				break;
 			}
 		}

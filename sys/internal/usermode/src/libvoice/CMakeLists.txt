@@ -41,7 +41,7 @@ set_source_files_properties(
 	voice_event.c
 	voice_port.c
 	voice_vad.c
-	PROPERTIES COMPILE_OPTIONS "-mfloat-abi=hard"
+	PROPERTIES COMPILE_OPTIONS "-mfloat-abi=hard;-fno-strict-aliasing"
 )
 
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--no-warn-mismatch)

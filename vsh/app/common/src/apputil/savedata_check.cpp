@@ -698,9 +698,9 @@ bad_file:
 	}
 	if (g_sdkVersion < 0x2100000)
 		return 1;
-	/* reserved2 is checked from SDK 2.10 */
-	for (i = 0; i < sizeof(params->reserved2); i++) {
-		if (params->reserved2[i] != 0) {
+	/* the trailing reserved bytes are checked from SDK 2.10 */
+	for (i = 0; i < sizeof(params->reservedTail); i++) {
+		if (params->reservedTail[i] != 0) {
 			paramError(232);
 			return 0;
 		}

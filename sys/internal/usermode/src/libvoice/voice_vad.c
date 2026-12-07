@@ -65,9 +65,9 @@ void *voiceMemcpy(void *dst, const void *src, uint32_t size)
 
 int voiceMemcheck(const uint8_t *buf, uint8_t value, uint32_t size)
 {
-	if (((uintptr_t)buf & 0xFu) == 0 && size >= 4u) {
-		uint32_t pattern = ((uint32_t)value << 24) | ((uint32_t)value << 16) |
-		                   ((uint32_t)value << 8) | (uint32_t)value;
+	if (((uintptr_t)buf & 0xFu) == 0) {
+		uint32_t pattern = ((uint32_t)value << 16) | ((uint32_t)value << 8) | (uint32_t)value |
+		                   ((uint32_t)value << 24);
 		while (size >= 4u) {
 			if (*(const uint32_t *)buf != pattern) {
 				return -1;
@@ -102,17 +102,20 @@ int voiceVadHangoverUpdate(const VoiceVadHangoverConfig *cfg, VoiceVadHangoverSt
                            const int *decisionsBegin, const int *decisionsEnd)
 {
 	float elapsed = state->elapsed;
+	float releaseTime = cfg->releaseTime;
+	float attackTime = cfg->attackTime;
+	float frameStep = cfg->frameStep;
 	int active = state->active;
 
 	for (const int *cur = decisionsBegin; cur != decisionsEnd; cur++) {
 		int speech = (*cur != 0) ? 1 : 0;
-		elapsed = (speech == active) ? 0.0f : (elapsed + cfg->frameStep);
+		elapsed = (speech == active) ? 0.0f : (elapsed + frameStep);
 		if (speech != 0) {
-			if (elapsed > cfg->attackTime) {
-				active = 1;
+			if (elapsed > attackTime) {
+				active = speech;
 			}
 		} else {
-			if (elapsed > cfg->releaseTime) {
+			if (elapsed > releaseTime) {
 				active = 0;
 			}
 		}
@@ -133,9 +136,10 @@ int voiceVadFilterInit(VoiceVadFilter *vad, float sampleRate)
 	vad->alphaNoise = (frameRate * 10.0f) / (frameRate * 10.0f + 1.0f);
 
 	voiceMemset(vad->workPtr, 0, 384 * sizeof(float));
-	for (int i = 384; i < 512; i++) {
-		vad->workPtr[i] = 0.0001f;
-	}
+	float *work = vad->workPtr;
+
+	for (float *p = work + 384; p != work + 512; p++)
+		*p = 0.0036f;
 
 	vad->hangoverCfg.releaseTime = 0.0f;
 	vad->hangoverCfg.attackTime = 0.0f;
@@ -207,80 +211,87 @@ int voiceVadFilterTerm(VoiceVadFilter *vad)
 
 int voiceFirDownsample2x(float *dst, int dstCount, const float *src, int srcCount)
 {
-	int usableSrc = srcCount - 40;
-	if (srcCount <= 40 || dstCount <= 0) {
+	if (srcCount < 40) {
 		return 0;
 	}
 
+	int usableSrc = srcCount - 40;
 	int consumed = 0;
 	int produced = 0;
 	const float *center = src + 21;
 	float *out = dst;
 
-	do {
+	while (produced < dstCount && consumed < usableSrc) {
 		float acc0 = 0.0f;
 		float acc1 = 0.0f;
 		float acc2 = 0.0f;
 		float acc3 = 0.0f;
 		const float *tap = center - 15;
-		for (int k = 0; k < 16; k++) {
-			float coeff = gHalfbandFirCoeffs[k];
+		for (const float *coeffPtr = gHalfbandFirCoeffs; coeffPtr != gHalfbandFirCoeffs + 16; coeffPtr++) {
+			float coeff = *coeffPtr;
 			acc0 += coeff * tap[-6];
 			acc1 += coeff * tap[-4];
 			acc2 += coeff * tap[-2];
 			acc3 += coeff * tap[0];
 			tap += 2;
 		}
-		out[0] = acc0 + center[-6] * 0.50080824f;
-		out[1] = acc1 + center[-4] * 0.50080824f;
-		out[2] = acc2 + center[-2] * 0.50080824f;
-		out[3] = acc3 + center[0] * 0.50080824f;
+		float mid3 = center[0];
+		float mid1 = center[-4];
+		float mid2 = center[-2];
+		float mid0 = center[-6];
+		out[1] = acc1 + mid1 * 0.50080824f;
+		out[2] = acc2 + mid2 * 0.50080824f;
+		out[0] = acc0 + mid0 * 0.50080824f;
+		out[3] = acc3 + mid3 * 0.50080824f;
 		out += 4;
 		center += 8;
 		produced += 4;
 		consumed += 8;
-	} while (produced < dstCount && consumed < usableSrc);
+	}
 
 	return consumed;
 }
 
 int voiceFirUpsample2x(float *dst, int dstCount, const float *src, int srcCount)
 {
-	int usableSrc = srcCount - 40;
-	if (srcCount <= 40 || dstCount <= 0) {
+	if (srcCount < 40) {
 		return 0;
 	}
+	int usableSrc = srcCount - 40;
 
 	int consumed = 0;
 	const float *center = src + 10;
 	float *out = dst;
 
-	do {
+	while (consumed < usableSrc && 2 * consumed < dstCount) {
+		float mid3 = center[-3] * 0.50080824f;
+		float mid2 = center[-2] * 0.50080824f;
+		float mid1 = center[-1] * 0.50080824f;
+		float mid0 = center[0] * 0.50080824f;
 		float acc0 = 0.0f;
 		float acc1 = 0.0f;
 		float acc2 = 0.0f;
 		float acc3 = 0.0f;
 		const float *tap = center - 7;
-		for (int k = 0; k < 16; k++) {
-			float coeff = gHalfbandFirCoeffs[k];
-			acc0 += coeff * tap[-3];
-			acc1 += coeff * tap[-2];
-			acc2 += coeff * tap[-1];
-			acc3 += coeff * tap[0];
+		for (const float *coeff = gHalfbandFirCoeffs; coeff != gHalfbandFirCoeffs + 16; coeff++) {
+			acc0 += *coeff * tap[-3];
+			acc1 += *coeff * tap[-2];
+			acc2 += *coeff * tap[-1];
+			acc3 += *coeff * tap[0];
 			tap++;
 		}
-		out[0] = (center[-3] * 0.50080824f) * 2.0f;
-		out[1] = acc0 * 2.0f;
-		out[2] = (center[-2] * 0.50080824f) * 2.0f;
-		out[3] = acc1 * 2.0f;
-		out[4] = (center[-1] * 0.50080824f) * 2.0f;
-		out[5] = acc2 * 2.0f;
-		out[6] = (center[0] * 0.50080824f) * 2.0f;
-		out[7] = acc3 * 2.0f;
+		out[0] = mid3 + mid3;
+		out[1] = acc0 + acc0;
+		out[2] = mid2 + mid2;
+		out[3] = acc1 + acc1;
+		out[4] = mid1 + mid1;
+		out[5] = acc2 + acc2;
+		out[6] = mid0 + mid0;
+		out[7] = acc3 + acc3;
 		out += 8;
 		center += 4;
 		consumed += 4;
-	} while (consumed < usableSrc && (2 * consumed) < dstCount);
+	}
 
 	return consumed;
 }

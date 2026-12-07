@@ -90,9 +90,9 @@ static SceInt32 sulphaDeci4pCallback(SceInt32 notifyId, SceInt32 notifyCount,
 	(void)notifyCount;
 
 	if ((notifyArg & 0x60000000) != 0)
-		state->flags |= 4U;
+		state->hostConnected = 1;
 	else
-		state->flags &= (SceUInt8)~4U;
+		state->hostConnected = 0;
 
 	if ((notifyArg & 0x10000000) != 0) {
 		SceUInt32 avail = (SceUInt32)(notifyArg & 0x00FFFFFF);
@@ -107,70 +107,77 @@ static SceInt32 sulphaDeci4pCallback(SceInt32 notifyId, SceInt32 notifyCount,
 	return 0;
 }
 
-static SceInt32 sulphaDeci4pThread(SceSize argSize, void *argp)
+/* Serves read requests from sulphaSocketRecv until the thread is told to stop. */
+static inline __attribute__((always_inline)) SceInt32 sulphaDeci4pServe(SulphaDeci4pState *state)
 {
-	SulphaDeci4pState *state = *(SulphaDeci4pState **)argp;
-	SceUInt32 outBits = 0;
+	SceUInt32 outBits;
 	SceInt32 res;
-	SceBool initialized = false;
-	(void)argSize;
 
-	res = sceKernelCreateCallback("sulpha_deci_cb", 0, sulphaDeci4pCallback, state);
-	if (res >= 0) {
-		state->callbackId = res;
-		res = sceKernelCreateEventFlag("SceSulphaEventRecv", 0, 0, NULL);
-		if (res >= 0) {
-			state->recvEvFlag = res;
-			res = sceKernelCreateEventFlag("SceSulphaEventDone", 0, 0, NULL);
-			if (res >= 0) {
-				state->doneEvFlag = res;
-				state->flags |= 1U;
-				initialized = true;
-			}
+	for (;;) {
+		res = sceKernelWaitEventFlagCB(state->recvEvFlag, 3, 1, &outBits, NULL);
+		if (res < 0 || (outBits & 1U) != 0)
+			return res;
+
+		SceInt32 avail = state->availBytes;
+		void *buf = state->readBuf;
+		SceInt32 toRead = state->readSize;
+		if (avail < toRead)
+			toRead = avail;
+
+		if (buf == NULL) {
+			state->readError = SCE_SULPHA_ERROR_INVALID_VALUE;
+			sceKernelSetEventFlag(state->doneEvFlag, 2);
+			continue;
 		}
-	}
 
-	if (!initialized) {
-		state->flags |= 2U;
-	} else {
-		for (;;) {
-			res = sceKernelWaitEventFlagCB(state->recvEvFlag, 3, 1, &outBits, NULL);
-			if (res < 0 || (outBits & 1U) != 0)
-				break;
-
-			SceInt32 avail = state->availBytes;
-			void *buf = state->readBuf;
-			SceInt32 toRead = state->readSize;
-			if (avail < toRead)
-				toRead = avail;
-
-			if (buf == NULL) {
-				state->readError = SCE_SULPHA_ERROR_INVALID_VALUE;
+		if (toRead > 0) {
+			res = sceKernelDeci4pRead(state->socketId, buf, (SceSize)toRead, outBits & 1U);
+			if (res < 0) {
+				state->readError = res;
 				sceKernelSetEventFlag(state->doneEvFlag, 2);
 				continue;
 			}
+			avail = state->availBytes;
+		}
 
-			if (toRead > 0) {
-				res = sceKernelDeci4pRead(state->socketId, buf, (SceSize)toRead, outBits & 1U);
-				if (res < 0) {
-					state->readError = res;
-					sceKernelSetEventFlag(state->doneEvFlag, 2);
-					continue;
-				}
-				avail = state->availBytes;
+		state->readResult = res;
+		state->readError = 0;
+		SceInt32 rem = avail - res;
+		state->availBytes = (rem > 0) ? rem : 0;
+
+		res = sceKernelClearEventFlag(state->recvEvFlag, ~2U);
+		if (res < 0)
+			return res;
+		res = sceKernelSetEventFlag(state->doneEvFlag, 1);
+		if (res < 0)
+			return res;
+	}
+}
+
+static SceInt32 sulphaDeci4pThread(SceSize argSize, void *argp)
+{
+	SulphaDeci4pState *state = *(SulphaDeci4pState **)argp;
+	SceInt32 res;
+	(void)argSize;
+
+	res = sceKernelCreateCallback("sulpha_deci_cb", 0, sulphaDeci4pCallback, state);
+	if (res < 0) {
+		state->failed = 1;
+	} else {
+		state->callbackId = res;
+		res = sceKernelCreateEventFlag("SceSulphaEventRecv", 0, 0, NULL);
+		if (res < 0) {
+			state->failed = 1;
+		} else {
+			state->recvEvFlag = res;
+			res = sceKernelCreateEventFlag("SceSulphaEventDone", 0, 0, NULL);
+			if (res < 0) {
+				state->failed = 1;
+			} else {
+				state->doneEvFlag = res;
+				state->ready = 1;
+				res = sulphaDeci4pServe(state);
 			}
-
-			state->readResult = res;
-			state->readError = 0;
-			SceInt32 rem = avail - res;
-			state->availBytes = (rem > 0) ? rem : 0;
-
-			res = sceKernelClearEventFlag(state->recvEvFlag, ~2U);
-			if (res < 0)
-				break;
-			res = sceKernelSetEventFlag(state->doneEvFlag, 1);
-			if (res < 0)
-				break;
 		}
 	}
 
@@ -204,13 +211,15 @@ SceInt32 sulphaDeci4pInit(void)
 	if (thid >= 0) {
 		SulphaDeci4pState *arg = &g_sulphaDeci4p;
 		g_sulphaDeci4p.threadId = thid;
-		g_sulphaDeci4p.flags &= (SceUInt8)~7U;
+		g_sulphaDeci4p.ready = 0;
+		g_sulphaDeci4p.failed = 0;
+		g_sulphaDeci4p.hostConnected = 0;
 
 		res = sceKernelStartThread(thid, sizeof(arg), &arg);
 		if (res >= 0) {
-			while ((g_sulphaDeci4p.flags & 3U) == 0)
+			while (!g_sulphaDeci4p.ready && !g_sulphaDeci4p.failed)
 				;
-			if ((g_sulphaDeci4p.flags & 2U) == 0) {
+			if (!g_sulphaDeci4p.failed) {
 				g_sulphaDeci4pInitState = 0;
 				return 0;
 			}
@@ -221,7 +230,9 @@ SceInt32 sulphaDeci4pInit(void)
 	if (g_sulphaDeci4p.threadId != -1)
 		sceKernelDeleteThread(g_sulphaDeci4p.threadId);
 	g_sulphaDeci4p.threadId = -1;
-	g_sulphaDeci4p.flags &= (SceUInt8)~7U;
+	g_sulphaDeci4p.ready = 0;
+	g_sulphaDeci4p.failed = 0;
+	g_sulphaDeci4p.hostConnected = 0;
 	return res;
 }
 
@@ -320,7 +331,11 @@ SceInt32 sulphaSocketSend(SulphaSocket *sock, const void *buf, SceSize size)
 		return 0;
 
 	SceInt32 res = sceKernelDeci4pWrite(sock->fd, buf, size, 0);
-	return (res < 0) ? -1 : res;
+	if (res < 0)
+		return -1;
+	if (res == 0)
+		return 0;
+	return res;
 }
 
 SceInt32 sulphaSocketRecv(SulphaSocket *sock, void *buf, SceInt32 size)

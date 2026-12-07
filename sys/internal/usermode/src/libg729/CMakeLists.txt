@@ -15,6 +15,8 @@ set_source_files_properties(g729_bits.c g729_coder.c g729_decoder.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-fno-tree-reassoc;-fno-math-errno")
 set_source_files_properties(g729_lpc.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;--param=max-completely-peeled-insns=400;-ffinite-math-only;-fno-signed-zeros;-fno-trapping-math;-fno-math-errno")
-set_source_files_properties(g729_dsp.c g729_pitch.c
+set_source_files_properties(g729_dsp.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math")
+set_source_files_properties(g729_pitch.c
+	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math;-fno-tree-sink")
 set_source_files_properties(g729_math.c PROPERTIES COMPILE_OPTIONS "-fno-math-errno;-fno-tree-reassoc")

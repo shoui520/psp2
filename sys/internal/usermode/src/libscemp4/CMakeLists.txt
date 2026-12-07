@@ -21,6 +21,7 @@ set_source_files_properties(
 	../../../../sdk/target/src/libsnc/i64ops.c
 	../../../../sdk/target/src/libsnc/i64shr.c
 	../../../../sdk/target/src/libsnc/i32ops.c
+	mp4_sample_table.cpp
 	PROPERTIES COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
 target_link_options(vs0_sys_external_libscemp4 PRIVATE
 	-Wl,--gc-sections
@@ -35,4 +36,12 @@ target_link_options(vs0_sys_external_libscemp4 PRIVATE
 	-Wl,--undefined=_ZN15Mp4ListIteratorI12Mp4SidxEntryED1Ev
 	-Wl,--undefined=_ZN15Mp4ListIteratorI12Mp4SidxEntryED0Ev
 	-Wl,--undefined=_ZN18Mp4FragmentManager17getSidxEntryConstEj
+	-Wl,--undefined=_ZN20Mp4TimeToSampleTableD1Ev
+	-Wl,--undefined=_ZN18Mp4SampleSizeTableC2Ev
+	-Wl,--undefined=_ZN18Mp4SyncSampleTable18findNextSyncSampleEi
+	-Wl,--undefined=_ZN18Mp4SyncSampleTableC2Ev
+	-Wl,--undefined=_ZN18Mp4SyncSampleTableD2Ev
+	-Wl,--undefined=_ZN20Mp4TimeToSampleTable16mediaTimeToTicksEx
+	-Wl,--undefined=_ZN20Mp4TimeToSampleTable16ticksToMediaTimeEx
+	-Wl,--undefined=_ZN20Mp4TimeToSampleTableC2Ev
 )

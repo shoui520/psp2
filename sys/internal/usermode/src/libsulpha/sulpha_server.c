@@ -92,13 +92,13 @@ SceInt32 sulphaServerShutdown(SulphaServer *server)
 
 static inline __attribute__((always_inline)) void sulphaDrainAndDiscardEvents(SulphaServer *server)
 {
-	for (SceUInt32 i = 0; i < SULPHA_MAX_AGENTS; i++) {
+	for (SceUInt8 i = 0; i < SULPHA_MAX_AGENTS; i++) {
 		if (server->agents[i].slotId != 0)
 			server->agents[i].capturing = 0;
 	}
 
 	while (server->eventQueue.count != 0) {
-		SulphaEvent *ev = (SulphaEvent *)sulphaQueuePopInternal(&server->eventQueue, sulphaQueuePopB);
+		SulphaEvent *ev = (SulphaEvent *)sulphaQueuePopB(&server->eventQueue);
 		if (ev == NULL)
 			break;
 		if (ev->agent != NULL)
@@ -113,11 +113,7 @@ SceInt32 sulphaServerUpdate(SulphaServer *server)
 	if (server->protocol.rxStep == NULL && server->protocol.txStep == NULL) {
 		if (server->fileCapture.enabled != 0) {
 			SceUInt8 agentIds[SULPHA_MAX_AGENTS];
-			SceUInt8 count = 0;
-			for (SceUInt32 i = 0; i < SULPHA_MAX_AGENTS; i++) {
-				if (server->agents[i].slotId != 0 && server->agents[i].disabled == 0)
-					agentIds[count++] = server->agents[i].slotId;
-			}
+			SceUInt8 count = (SceUInt8)sulphaServerGetActiveAgentIds(server, agentIds, sizeof(agentIds));
 			sulphaProtoStartFileCapture(&server->protocol, &server->fileCapture, agentIds, count);
 		} else if (sulphaListenerHasPending(&server->listener)) {
 			sulphaProtoAccept(&server->protocol, &server->listener);
@@ -164,6 +160,7 @@ SceInt32 sulphaServerAgentsGetNeededMemory(const SulphaServer *server,
 {
 	SulphaAllocator alloc;
 	SulphaServer tmpServer;
+	SceInt32 res = 0;
 
 	*outSize = 0;
 	alloc.magic = SULPHA_ALLOC_MAGIC_MEASURE;
@@ -176,34 +173,34 @@ SceInt32 sulphaServerAgentsGetNeededMemory(const SulphaServer *server,
 	sulphaMemset(&tmpServer, 0, sizeof(tmpServer));
 	sulphaMemcpy(tmpServer.agents, server->agents, sizeof(tmpServer.agents));
 
-	if (cfg->count == 0 || cfg->agents == NULL) {
-		*outSize = (SceUInt32)((alloc.current + 3U) & ~3U);
-		return 0;
-	}
-
-	if (cfg->count + tmpServer.agentCount > SULPHA_MAX_AGENTS)
-		return SCE_SULPHA_ERROR_AGENT_LIMIT_REACHED;
-
-	for (SceUInt32 i = 0; i < cfg->count; i++) {
-		const SulphaAgentConfig *agentCfg = cfg->agents[i];
-		if (agentCfg == NULL || agentCfg->version != SULPHA_AGENT_VERSION)
-			return SCE_SULPHA_ERROR_INVALID_AGENT_VERSION;
-
-		SceUInt32 slot = 0;
-		while (slot < SULPHA_MAX_AGENTS && tmpServer.agents[slot].slotId != 0)
-			slot++;
-		if (slot == SULPHA_MAX_AGENTS)
+	if (cfg->count != 0 && cfg->agents != NULL) {
+		if (cfg->count + tmpServer.agentCount > SULPHA_MAX_AGENTS)
 			return SCE_SULPHA_ERROR_AGENT_LIMIT_REACHED;
 
-		tmpServer.agents[slot].slotId = (SceUInt8)(slot + 1);
-		SceInt32 res = sulphaAgentInit(&tmpServer.agents[slot], &tmpServer, agentCfg, &alloc);
-		if (res < 0)
-			return res;
-		tmpServer.agentCount++;
+		for (SceUInt32 i = 0; i < cfg->count; i++) {
+			const SulphaAgentConfig *agentCfg = cfg->agents[i];
+			if (agentCfg == NULL || agentCfg->version != SULPHA_AGENT_VERSION)
+				return SCE_SULPHA_ERROR_INVALID_AGENT_VERSION;
+
+			SulphaAgent *agent = tmpServer.agents;
+			SceUInt32 slot = 0;
+			while (agent->slotId != 0) {
+				slot++;
+				agent++;
+				if (slot == SULPHA_MAX_AGENTS)
+					return SCE_SULPHA_ERROR_AGENT_LIMIT_REACHED;
+			}
+
+			agent->slotId = (SceUInt8)(slot + 1);
+			res = sulphaAgentInit(agent, &tmpServer, agentCfg, &alloc);
+			if (res < 0)
+				return res;
+			tmpServer.agentCount++;
+		}
 	}
 
 	*outSize = (SceUInt32)((alloc.current + 3U) & ~3U);
-	return 0;
+	return res;
 }
 
 SceInt32 sulphaServerAgentsRegister(SulphaServer *server, const SulphaAgentsConfig *cfg,
@@ -274,23 +271,18 @@ bool sulphaServerIsStreaming(const SulphaServer *server)
 	return server->protocol.state == SULPHA_PROTO_STREAMING;
 }
 
-static inline __attribute__((always_inline)) SceUInt32 sulphaServerCollectAgentIds(const SulphaServer *server,
-	SceUInt8 *outIds, SceUInt32 maxCount)
-{
-	if (maxCount == 0)
-		return 0;
-
-	SceUInt8 count = 0;
-	for (SceUInt8 i = 0; i < SULPHA_MAX_AGENTS && count < maxCount; i++) {
-		if (server->agents[i].slotId != 0 && server->agents[i].disabled == 0)
-			outIds[count++] = server->agents[i].slotId;
-	}
-	return count;
-}
-
 SceUInt32 sulphaServerGetActiveAgentIds(const SulphaServer *server, SceUInt8 *outIds, SceUInt32 maxCount)
 {
-	return sulphaServerCollectAgentIds(server, outIds, maxCount);
+	SceUInt32 count = 0;
+
+	for (SceUInt8 i = 0; i < SULPHA_MAX_AGENTS && count < maxCount; i++) {
+		if (server->agents[i].slotId != 0 && server->agents[i].disabled == 0) {
+			outIds[count] = server->agents[i].slotId;
+			count = (SceUInt8)(count + 1);
+		}
+	}
+
+	return count;
 }
 
 SceInt32 sulphaServerDispatchMessage(SulphaServer *server, SulphaBerStream *stream, SceUInt8 msgType)
@@ -301,8 +293,9 @@ SceInt32 sulphaServerDispatchMessage(SulphaServer *server, SulphaBerStream *stre
 	agentIds[0] = sulphaBerGetAgentId(stream);
 	if (agentIds[0] == 0xFFU) {
 		/* messages for every agent are not supported */
-		count = (SceUInt8)sulphaServerCollectAgentIds(server, agentIds, server->agentCount);
-		return (count != 0) ? SULPHA_ERROR_INTERNAL : 0;
+		count = (SceUInt8)sulphaServerGetActiveAgentIds(server, agentIds, server->agentCount);
+		if (count != 0)
+			return SULPHA_ERROR_INTERNAL;
 	}
 
 	for (SceUInt8 i = 0; i < count; i++) {
@@ -327,8 +320,7 @@ SceInt32 sulphaServerSetBookmark(SulphaServer *server, const SceSulphaUTF8 *name
 	SceUInt8 *payloadBuf = (SceUInt8 *)(ev + 1);
 	SulphaBerStream stream;
 
-	ev->queueNode.next = NULL;
-	ev->queueNode.reserved = 0;
+	ev->queueNode.link = 0;
 	ev->agent = NULL;
 	ev->dataSize = 0;
 	ev->payload = payloadBuf;

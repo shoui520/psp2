@@ -17,7 +17,7 @@ void voicePortInit(VoicePort *port, uint16_t portId)
 	voiceMemset(&port->reservedTiming, 0, 24);
 }
 
-void voicePortConfigure(VoicePort *port, const SceVoicePortParam *param, const VoicePortFormatMetrics *metrics)
+__attribute__((noinline)) void voicePortConfigure(VoicePort *port, const SceVoicePortParam *param, const VoicePortFormatMetrics *metrics)
 {
 	port->param = *param;
 	port->metrics = *metrics;
@@ -26,7 +26,7 @@ void voicePortConfigure(VoicePort *port, const SceVoicePortParam *param, const V
 	}
 }
 
-void voicePortResetIds(VoicePort *port)
+__attribute__((noinline)) void voicePortResetIds(VoicePort *port)
 {
 	port->param.portType = SCEVOICE_PORTTYPE_NULL;
 	port->codecSlotId = VOICE_UNBOUND_SLOT;
@@ -119,17 +119,16 @@ float voicePortGetBufferedMs(const VoicePort *port)
 
 void voicePortAllocBuffers(VoicePort *port)
 {
-	switch (port->param.portType) {
-	case SCEVOICE_PORTTYPE_IN_VOICE:
-	case SCEVOICE_PORTTYPE_OUT_VOICE: {
-		uint8_t *buf = (uint8_t *)sysVoiceAllocMem(
-			&gSysVoice, port->metrics.bufferBytes + 384u, "Port workspace (voice)", 0);
-		uint16_t dataCap = (uint16_t)((port->metrics.bufferBytes / port->metrics.frameSize) * port->metrics.frameSize);
-		voiceRingInit(&port->sharedRing, buf, dataCap);
-		uint16_t idxCap = (uint16_t)(2u * (port->metrics.bufferBytes / port->metrics.frameSize));
-		uint8_t *idxBuf = buf + port->metrics.bufferBytes;
-		voiceRingInit(&port->indexRing, idxBuf, idxCap);
-		voiceMemset(idxBuf, 0, idxCap);
+	SceVoicePortType type = port->param.portType;
+	if (type == SCEVOICE_PORTTYPE_NULL) {
+		return;
+	}
+
+	switch (type) {
+	case SCEVOICE_PORTTYPE_IN_DEVICE:
+	case SCEVOICE_PORTTYPE_OUT_DEVICE: {
+		void *privBuf = sysVoiceAllocMem(&gSysVoice, port->metrics.bufferBytes, "Decoded Workspace", 1);
+		voiceRingInit(&port->internalRing, privBuf, port->metrics.bufferBytes);
 		break;
 	}
 	case SCEVOICE_PORTTYPE_IN_PCMAUDIO:
@@ -140,10 +139,17 @@ void voicePortAllocBuffers(VoicePort *port)
 		voiceRingInit(&port->sharedRing, sharedBuf, port->metrics.bufferBytes);
 		break;
 	}
-	case SCEVOICE_PORTTYPE_IN_DEVICE:
-	case SCEVOICE_PORTTYPE_OUT_DEVICE: {
-		void *privBuf = sysVoiceAllocMem(&gSysVoice, port->metrics.bufferBytes, "Decoded Workspace", 1);
-		voiceRingInit(&port->internalRing, privBuf, port->metrics.bufferBytes);
+	case SCEVOICE_PORTTYPE_IN_VOICE:
+	case SCEVOICE_PORTTYPE_OUT_VOICE: {
+		uint8_t *buf = (uint8_t *)sysVoiceAllocMem(
+			&gSysVoice, port->metrics.bufferBytes + 384u, "Port workspace (voice)", 0);
+		uint32_t frameSize = port->metrics.frameSize;
+		voiceRingInit(&port->sharedRing, buf,
+		              (uint16_t)((port->metrics.bufferBytes / frameSize) * frameSize));
+		uint8_t *idxBuf = buf + port->metrics.bufferBytes;
+		uint16_t idxCap = (uint16_t)(2u * (port->metrics.bufferBytes / frameSize));
+		voiceRingInit(&port->indexRing, idxBuf, idxCap);
+		voiceMemset(idxBuf, 0, idxCap);
 		break;
 	}
 	default:
@@ -210,7 +216,8 @@ void voicePortFreeBuffers(VoicePort *port)
 	} else {
 		sysVoiceFreeMem(&gSysVoice, port->internalRing.buffer, 1);
 		voiceRingTerm(&port->internalRing);
-		if (type == SCEVOICE_PORTTYPE_IN_PCMAUDIO || type == SCEVOICE_PORTTYPE_OUT_PCMAUDIO) {
+		if (port->param.portType == SCEVOICE_PORTTYPE_IN_PCMAUDIO ||
+		    port->param.portType == SCEVOICE_PORTTYPE_OUT_PCMAUDIO) {
 			sysVoiceFreeMem(&gSysVoice, port->sharedRing.buffer, 0);
 			voiceRingTerm(&port->sharedRing);
 		}
@@ -295,40 +302,31 @@ int voicePortCheckAudioInAdopt(VoicePort *port)
 		if (port->audioInActive != 0) {
 			return 1;
 		}
-		port->audioInActive = 1;
-		if (gSysVoice.eventDispatcher.running == 0) {
-			return 1;
-		}
-		SceVoiceEventData eventData __attribute__((aligned(32)));
-		voiceMemset(&eventData, 0, sizeof(eventData));
-		eventData.eventType = SCEVOICE_EVENT_AUDIOINPUT_STATUS;
-		eventData.audioInput.bActive = true;
-		voiceEventDispatcherSend(&gSysVoice.eventDispatcher, &eventData);
-		return 1;
-	}
-
-	if (port->audioInActive != 1) {
+		adopt = 1;
+	} else if (port->audioInActive != 1) {
 		return (port->audioInActive != 0) ? 1 : 0;
 	}
-	port->audioInActive = 0;
-	if (gSysVoice.eventDispatcher.running != 0) {
-		SceVoiceEventData eventData __attribute__((aligned(32)));
-		voiceMemset(&eventData, 0, sizeof(eventData));
-		eventData.eventType = SCEVOICE_EVENT_AUDIOINPUT_STATUS;
-		eventData.audioInput.bActive = false;
-		voiceEventDispatcherSend(&gSysVoice.eventDispatcher, &eventData);
+	port->audioInActive = (uint8_t)adopt;
+	if (gSysVoice.eventDispatcher.running == 0) {
+		return adopt;
 	}
+
+	SceVoiceEventData eventData __attribute__((aligned(32)));
+	voiceMemset(&eventData, 0, sizeof(eventData));
+	eventData.audioInput.bActive = (bool)adopt;
+	eventData.eventType = SCEVOICE_EVENT_AUDIOINPUT_STATUS;
+	voiceEventDispatcherSend(&gSysVoice.eventDispatcher, &eventData);
 	return (port->audioInActive != 0) ? 1 : 0;
 }
 
 int sysVoiceStartUpdateThread(SysVoice *sys)
 {
-	unsigned int outBits = 0;
+	unsigned int outBits;
 	sys->updateEventFlag = sceKernelCreateEventFlag("SceVoiceEvf", 4096, 0x10000000, NULL);
 	sys->updateThreadId = sceKernelCreateThread("SceVoiceUpdate",
 	                                            (SceKernelThreadEntry)sysVoiceUpdateThreadEntry,
-	                                            sys->threadPriority, 0x2000, 0,
-	                                            sys->threadAffinityMask, NULL);
+	                                            gSysVoice.threadPriority, 0x2000, 0,
+	                                            gSysVoice.threadAffinityMask, NULL);
 	sys->updateRunning = 1;
 	sceKernelStartThread(sys->updateThreadId, 0, NULL);
 	return sceKernelWaitEventFlag(sys->updateEventFlag, 0x20000000u, 4, &outBits, NULL);
@@ -388,6 +386,8 @@ int sysVoiceHandleInit(SysVoice *sys, VoiceCommand *cmd)
 		voiceMemset(sys->edges, 0, sizeof(sys->edges));
 		for (int i = 0; i < VOICE_MAX_EDGES; i++) {
 			voiceListPushBack(&sys->freeEdgeList, &sys->edges[i].node);
+		}
+		for (uint16_t i = 0; i < VOICE_MAX_EDGES; i++) {
 			sys->edges[i].iPortId = VOICE_INVALID_SLOT;
 			sys->edges[i].oPortId = VOICE_INVALID_SLOT;
 		}
@@ -512,11 +512,12 @@ int sysVoiceHandleDeletePort(SysVoice *sys, VoiceCommand *cmd)
 	}
 
 	if ((uint32_t)port->param.portType > SCEVOICE_PORTTYPE_IN_VOICE) {
-		while (port->edgeList.head != NULL) {
-			VoiceEdge *edge = (VoiceEdge *)port->edgeList.head;
+		VoiceEdge *edge = (VoiceEdge *)port->edgeList.head;
+		while (edge != NULL) {
 			VoicePort *iPort = sysVoiceGetPort(sys, edge->iPortId);
 			VoicePort *oPort = sysVoiceGetPort(sys, edge->oPortId);
 			sysVoiceInstanceDisconnectPorts(inst, iPort, oPort);
+			edge = (VoiceEdge *)port->edgeList.head;
 		}
 	} else {
 		for (VoicePort *outPort = (VoicePort *)inst->outputPortList.head;
@@ -614,10 +615,11 @@ int sysVoiceHandleEnd(SysVoice *sys, VoiceCommand *cmd)
 int sysVoiceHandleUpdatePort(SysVoice *sys, VoiceCommand *cmd)
 {
 	VoicePortFormatMetrics metrics;
+	uint32_t portId = cmd->payload.portOp.portId;
 
 	sysVoiceLockGlobal(sys, "UpdatePort");
 	SysVoiceInstance *inst = sysVoiceGetInstance(sys, cmd->instanceId);
-	VoicePort *port = (inst != NULL) ? sysVoiceGetPort(sys, cmd->payload.portOp.portId) : NULL;
+	VoicePort *port = (inst != NULL) ? sysVoiceGetPort(sys, portId) : NULL;
 	if (inst == NULL || port == NULL) {
 		sysVoiceUnlockGlobal(sys);
 		return SCE_VOICE_ERROR_TOPOLOGY;
@@ -716,9 +718,10 @@ int sysVoiceHandleDisconnectPort(SysVoice *sys, VoiceCommand *cmd)
 
 int sysVoiceHandleResetPort(SysVoice *sys, VoiceCommand *cmd)
 {
+	uint32_t portId = cmd->payload.portOp.portId;
 	sysVoiceLockGlobal(sys, "ResetPort");
 	SysVoiceInstance *inst = sysVoiceGetInstance(sys, cmd->instanceId);
-	VoicePort *port = (inst != NULL) ? sysVoiceGetPort(sys, cmd->payload.portOp.portId) : NULL;
+	VoicePort *port = (inst != NULL) ? sysVoiceGetPort(sys, portId) : NULL;
 	if (inst == NULL || port == NULL) {
 		sysVoiceUnlockGlobal(sys);
 		return SCE_VOICE_ERROR_TOPOLOGY;
@@ -726,7 +729,8 @@ int sysVoiceHandleResetPort(SysVoice *sys, VoiceCommand *cmd)
 
 	voiceRingReset(&port->sharedRing);
 	voiceRingReset(&port->internalRing);
-	if (port->param.portType == SCEVOICE_PORTTYPE_IN_VOICE) {
+	SceVoicePortType type = port->param.portType;
+	if (VOICE_PORTTYPE_IS_VOICE(type) && VOICE_PORTTYPE_IS_INPUT(type)) {
 		voiceRingReset(&port->indexRing);
 	}
 	if (port->state == SCEVOICE_PORTSTATE_RUNNING) {

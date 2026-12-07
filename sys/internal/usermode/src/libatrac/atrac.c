@@ -54,8 +54,10 @@ SceInt32 atracDeleteDecoderGroup(SceInt32 termAudiodecFlag, SceInt32 lock)
 		group->vacantCh = 0;
 		group->wordLength = 0;
 		for (i = 0; i < ATRAC_MAX_DECODERS; i++) {
+			AtracDecoder *decoder = &group->decoder[i];
+
 			group->decoder[i].usedCh = 0;
-			group->decoder[i].pcmBuffer = NULL;
+			decoder->pcmBuffer = NULL;
 		}
 	}
 	if (lock == 1) {
@@ -184,13 +186,17 @@ int sceAtracCreateDecoderGroup(SceUInt32 atracType, const SceAtracDecoderGroup *
 		group->vacantCh = pDecoderGroup->totalCh;
 		group->wordLength = pDecoderGroup->wordLength;
 		for (i = 0; i < pDecoderGroup->totalCh; i++) {
+			AtracDecoder *decoder = &group->decoder[i];
+
 			group->decoder[i].usedCh = 0;
-			group->decoder[i].pcmBuffer = work;
+			decoder->pcmBuffer = work;
 			work += ATRAC_PCM_BUFFER_SIZE;
 		}
 		for (; i < ATRAC_MAX_DECODERS; i++) {
+			AtracDecoder *decoder = &group->decoder[i];
+
 			group->decoder[i].usedCh = 0;
-			group->decoder[i].pcmBuffer = NULL;
+			decoder->pcmBuffer = NULL;
 		}
 	}
 	err = sceKernelUnlockLwMutex(&group->mutex, 1);
@@ -211,7 +217,6 @@ int sceAtracDeleteDecoderGroup(SceUInt32 atracType, int termAudiodecFlag)
 int sceAtracGetDecoderGroupInfo(SceUInt32 atracType, SceAtracDecoderGroup *pCreatedDecoder,
 				SceAtracDecoderGroup *pAvailableDecoder)
 {
-	AtracDecoderGroup *group = &g_at9DecoderGroup;
 	SceInt32 ret, err;
 
 	if (pCreatedDecoder == NULL || pAvailableDecoder == NULL)
@@ -221,18 +226,18 @@ int sceAtracGetDecoderGroupInfo(SceUInt32 atracType, SceAtracDecoderGroup *pCrea
 		return SCE_ATRAC_ERROR_INVALID_SIZE;
 	if (atracType != SCE_ATRAC_TYPE_AT9)
 		return SCE_ATRAC_ERROR_INVALID_TYPE;
-	ret = sceKernelLockLwMutex(&group->mutex, 1, NULL);
+	ret = sceKernelLockLwMutex(&g_at9DecoderGroup.mutex, 1, NULL);
 	if (ret < 0)
 		return ret;
-	if (group->totalCh == 0) {
+	if (g_at9DecoderGroup.totalCh == 0) {
 		ret = SCE_ATRAC_ERROR_NOT_CREATED;
 	} else {
-		pCreatedDecoder->wordLength = group->wordLength;
-		pCreatedDecoder->totalCh = group->totalCh;
-		pAvailableDecoder->wordLength = group->wordLength;
-		pAvailableDecoder->totalCh = group->vacantCh;
+		pCreatedDecoder->wordLength = g_at9DecoderGroup.wordLength;
+		pCreatedDecoder->totalCh = g_at9DecoderGroup.totalCh;
+		pAvailableDecoder->wordLength = g_at9DecoderGroup.wordLength;
+		pAvailableDecoder->totalCh = g_at9DecoderGroup.vacantCh;
 	}
-	err = sceKernelUnlockLwMutex(&group->mutex, 1);
+	err = sceKernelUnlockLwMutex(&g_at9DecoderGroup.mutex, 1);
 	if (err < 0 && ret == 0)
 		ret = err;
 	return ret;
@@ -272,7 +277,6 @@ static inline SceInt32 atracAcquireDecoder(AtracDecoderGroup *group, SceUInt32 c
 int sceAtracSetDataAndAcquireHandle(SceUChar8 *pucBuffer, SceUInt32 uiReadSize,
 				    SceUInt32 uiBufferSize)
 {
-	AtracDecoderGroup *group = &g_at9DecoderGroup;
 	AtracDecoder *decoder;
 	AtracHeader header;
 	SceInt32 index, ret;
@@ -289,13 +293,13 @@ int sceAtracSetDataAndAcquireHandle(SceUChar8 *pucBuffer, SceUInt32 uiReadSize,
 		return ret;
 	if (header.atracType != SCE_ATRAC_TYPE_AT9)
 		return SCE_ATRAC_ERROR_UNSUPPORTED_DATA;
-	if (group->totalCh == 0)
+	if (g_at9DecoderGroup.totalCh == 0)
 		return SCE_ATRAC_ERROR_NOT_CREATED;
 
-	index = atracAcquireDecoder(group, header.channels);
+	index = atracAcquireDecoder(&g_at9DecoderGroup, header.channels);
 	if (index < 0)
 		return index;
-	decoder = &group->decoder[index];
+	decoder = &g_at9DecoderGroup.decoder[index];
 	ret = atracStreamInit(&decoder->stream, &header, pucBuffer, uiReadSize, uiBufferSize);
 	if (ret >= 0) {
 		ret = createAtracCodecDecoder(decoder, &header);
@@ -310,9 +314,9 @@ int sceAtracSetDataAndAcquireHandle(SceUChar8 *pucBuffer, SceUInt32 uiReadSize,
 		}
 	}
 	if (ret < 0) {
-		if (sceKernelLockLwMutex(&group->mutex, 1, NULL) >= 0) {
-			atracReleaseChannels(group, index);
-			sceKernelUnlockLwMutex(&group->mutex, 1);
+		if (sceKernelLockLwMutex(&g_at9DecoderGroup.mutex, 1, NULL) >= 0) {
+			atracReleaseChannels(&g_at9DecoderGroup, index);
+			sceKernelUnlockLwMutex(&g_at9DecoderGroup.mutex, 1);
 		}
 		return ret;
 	}
@@ -344,12 +348,16 @@ int sceAtracReleaseHandle(int atracHandle)
 	decoder = NULL;
 	ret = 0;
 	index = atracHandle;
-	if (index >= (SceInt32)group->totalCh)
+	if (index >= (SceInt32)group->totalCh) {
 		ret = SCE_ATRAC_ERROR_INVALID_HANDLE;
-	else if (group->decoder[index].usedCh == 0)
-		ret = SCE_ATRAC_ERROR_INVALID_HANDLE;
-	else
-		decoder = &group->decoder[index];
+	} else {
+		AtracDecoder *found = &group->decoder[index];
+
+		if (found->usedCh == 0)
+			ret = SCE_ATRAC_ERROR_INVALID_HANDLE;
+		else
+			decoder = found;
+	}
 	if (ret < 0)
 		return ret;
 	ret = deleteAtracCodecDecoder(decoder);
@@ -359,7 +367,13 @@ int sceAtracReleaseHandle(int atracHandle)
 	ret = sceKernelLockLwMutex(&group->mutex, 1, NULL);
 	if (ret < 0)
 		return ret;
-	ret = atracReleaseChannels(group, index);
+	decoder = &group->decoder[index];
+	if (decoder->usedCh == 0) {
+		ret = SCE_ATRAC_ERROR_INVALID_HANDLE;
+	} else {
+		group->vacantCh += decoder->usedCh;
+		decoder->usedCh = 0;
+	}
 	err = sceKernelUnlockLwMutex(&group->mutex, 1);
 	if (err < 0 && ret == 0)
 		ret = err;

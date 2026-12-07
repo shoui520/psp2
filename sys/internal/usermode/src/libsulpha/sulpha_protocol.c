@@ -80,15 +80,8 @@ inline SceUInt32 sulphaProtoSetState(SulphaProtocol *proto, SceUInt32 newState)
 	return newState;
 }
 
-SulphaQueueNode *sulphaQueuePopA(SulphaQueue *queue)
-{
-	return sulphaQueuePopInternal(queue, sulphaQueuePopA);
-}
-
-SulphaQueueNode *sulphaQueuePopB(SulphaQueue *queue)
-{
-	return sulphaQueuePopInternal(queue, sulphaQueuePopB);
-}
+extern inline SulphaQueueNode *sulphaQueuePopA(SulphaQueue *queue);
+extern inline SulphaQueueNode *sulphaQueuePopB(SulphaQueue *queue);
 
 const SulphaProtoStep *sulphaProtoParseHeader(SulphaProtocol *proto)
 {
@@ -111,17 +104,23 @@ const SulphaProtoStep *sulphaProtoParseHeader(SulphaProtocol *proto)
 
 bool sulphaProtoFlushTx(SulphaProtocol *proto)
 {
+	SceUInt8 *buf = proto->txBuf;
 	SceInt32 res = 0;
+	SceUInt32 remaining;
 
 	if (proto->fileCapture != NULL) {
-		res = sulphaFileCaptureWrite(proto->fileCapture, proto->txBuf + proto->txOffset, proto->txRemaining);
+		res = sulphaFileCaptureWrite(proto->fileCapture, buf + proto->txOffset, proto->txRemaining);
 		proto->txOffset = 0;
 		proto->txRemaining = 0;
+		remaining = 0;
 	} else {
+		SceUInt32 offset = proto->txOffset;
 		SceInt32 sent = 0;
-		if (proto->txRemaining != 0) {
+
+		remaining = proto->txRemaining;
+		if (remaining != 0) {
 			if (sulphaSocketIsOpen(&proto->socket)) {
-				sent = sulphaSocketSend(&proto->socket, proto->txBuf + proto->txOffset, proto->txRemaining);
+				sent = sulphaSocketSend(&proto->socket, buf + offset, remaining);
 				if (sent <= 0) {
 					if (sent == 0) {
 						sulphaProtoSetState(proto, SULPHA_PROTO_CLOSING);
@@ -130,7 +129,6 @@ bool sulphaProtoFlushTx(SulphaProtocol *proto)
 						SceInt32 err = sulphaSocketGetError(&proto->socket);
 						if (err == 1 || (err == 0 && sent == -1)) {
 							sent = 0;
-							res = 0;
 						} else {
 							sent = 0;
 							sulphaProtoSetState(proto, SULPHA_PROTO_ERROR);
@@ -142,25 +140,29 @@ bool sulphaProtoFlushTx(SulphaProtocol *proto)
 				sulphaProtoSetState(proto, SULPHA_PROTO_CLOSING);
 				res = SCE_SULPHA_ERROR_INVALID_POINTER;
 			}
+			offset = proto->txOffset;
+			remaining = proto->txRemaining;
 		}
-		proto->txOffset += (SceUInt32)sent;
-		proto->txRemaining -= (SceUInt32)sent;
+		offset += (SceUInt32)sent;
+		remaining -= (SceUInt32)sent;
+		proto->txOffset = offset;
+		proto->txRemaining = remaining;
 	}
 
-	return res < 0 || proto->state == SULPHA_PROTO_ERROR || proto->txRemaining == 0;
+	return res < 0 || proto->state == SULPHA_PROTO_ERROR || remaining == 0;
 }
 
 bool sulphaProtoSendBuf(SulphaProtocol *proto)
 {
 	SceUInt8 *buf = sulphaBerGetBuffer(&proto->rxStream);
+	SceUInt32 remaining = proto->rxRemaining;
+	SceUInt32 offset = proto->rxOffset;
 
-	if (proto->rxRemaining != 0) {
-		if (!sulphaSocketIsOpen(&proto->socket)) {
-			sulphaProtoSetState(proto, SULPHA_PROTO_CLOSING);
-			return true;
-		}
+	if (remaining != 0) {
+		SceInt32 sent = 0;
 
-		SceInt32 sent = sulphaSocketSend(&proto->socket, buf + proto->rxOffset, proto->rxRemaining);
+		if (sulphaSocketIsOpen(&proto->socket))
+			sent = sulphaSocketSend(&proto->socket, buf + offset, remaining);
 		if (sent <= 0) {
 			if (sent == 0) {
 				sulphaProtoSetState(proto, SULPHA_PROTO_CLOSING);
@@ -177,21 +179,21 @@ bool sulphaProtoSendBuf(SulphaProtocol *proto)
 		proto->rxRemaining -= (SceUInt32)sent;
 	}
 
-	return proto->state == SULPHA_PROTO_ERROR || proto->rxRemaining == 0;
+	if (proto->state == SULPHA_PROTO_ERROR)
+		return true;
+	return proto->rxRemaining == 0;
 }
 
 bool sulphaProtoRecvBuf(SulphaProtocol *proto)
 {
 	SceUInt8 *buf = sulphaBerGetBuffer(&proto->rxStream);
+	SceUInt32 remaining = proto->rxRemaining;
+	SceUInt32 offset = proto->rxOffset;
 	SceInt32 recvd = 0;
 
-	if (proto->rxRemaining != 0) {
-		if (!sulphaSocketIsOpen(&proto->socket)) {
-			sulphaProtoSetState(proto, SULPHA_PROTO_CLOSING);
-			return true;
-		}
-
-		recvd = sulphaSocketRecv(&proto->socket, buf + proto->rxOffset, (SceInt32)proto->rxRemaining);
+	if (remaining != 0) {
+		if (sulphaSocketIsOpen(&proto->socket))
+			recvd = sulphaSocketRecv(&proto->socket, buf + offset, (SceInt32)remaining);
 		if (recvd <= 0) {
 			if (recvd == 0) {
 				sulphaProtoSetState(proto, SULPHA_PROTO_CLOSING);
@@ -208,7 +210,9 @@ bool sulphaProtoRecvBuf(SulphaProtocol *proto)
 
 	proto->rxOffset += (SceUInt32)recvd;
 	proto->rxRemaining -= (SceUInt32)recvd;
-	return proto->state == SULPHA_PROTO_ERROR || proto->rxRemaining == 0;
+	if (proto->state == SULPHA_PROTO_ERROR)
+		return true;
+	return proto->rxRemaining == 0;
 }
 
 bool sulphaProtoDrainQueue(SulphaProtocol *proto)
@@ -276,13 +280,13 @@ void sulphaProtoCloseSocket(SulphaProtocol *proto)
 void sulphaProtoReset(SulphaProtocol *proto, SceBool flush)
 {
 	if (flush && proto->state == SULPHA_PROTO_STREAMING) {
-		const SulphaProtoStep *step = proto->txStep;
-		proto->state = SULPHA_PROTO_CLOSING;
-		while (step != NULL) {
-			if (!step->run(proto))
-				break;
-			step = proto->txStep->next(proto);
-			proto->txStep = step;
+		SceBool progress = true;
+
+		sulphaProtoSetState(proto, SULPHA_PROTO_CLOSING);
+		while (proto->txStep != NULL && progress) {
+			progress = proto->txStep->run(proto);
+			if (progress)
+				proto->txStep = proto->txStep->next(proto);
 		}
 	}
 
@@ -293,34 +297,25 @@ void sulphaProtoReset(SulphaProtocol *proto, SceBool flush)
 	proto->txBuf = NULL;
 	proto->txMaxBatch = 0;
 
-	if (proto->state != SULPHA_PROTO_IDLE && proto->state != SULPHA_PROTO_STOPPING)
-		proto->state = SULPHA_PROTO_IDLE;
+	sulphaProtoSetState(proto, SULPHA_PROTO_IDLE);
 }
 
 SceInt32 sulphaProtoUpdate(SulphaProtocol *proto)
 {
-	const SulphaProtoStep *step = proto->rxStep;
 	SceBool progress = true;
 
-	while (step != NULL && progress) {
-		progress = step->run(proto);
-		step = proto->rxStep;
-		if (progress) {
-			step = step->next(proto);
-			proto->rxStep = step;
-		}
+	while (proto->rxStep != NULL && progress) {
+		progress = proto->rxStep->run(proto);
+		if (progress)
+			proto->rxStep = proto->rxStep->next(proto);
 	}
 
 	if (proto->state == SULPHA_PROTO_STREAMING) {
-		step = proto->txStep;
 		progress = true;
-		while (step != NULL && progress) {
-			progress = step->run(proto);
-			step = proto->txStep;
-			if (progress) {
-				step = step->next(proto);
-				proto->txStep = step;
-			}
+		while (proto->txStep != NULL && progress) {
+			progress = proto->txStep->run(proto);
+			if (progress)
+				proto->txStep = proto->txStep->next(proto);
 		}
 	}
 
@@ -353,11 +348,11 @@ SceInt32 sulphaProtoStartFileCapture(SulphaProtocol *proto, SulphaFileCapture *f
 				     const SceUInt8 *agentIds, SceUInt8 agentCount)
 {
 	SulphaBerStream *tx = &proto->txStream;
-	SulphaBerStream *writer = NULL;
+	SulphaBerStream *writer;
 	SulphaBerMarker marker;
 	SceUInt8 msgType;
 
-	for (SceUInt32 i = 0; i < agentCount; i++) {
+	for (SceUInt8 i = 0; i < agentCount; i++) {
 		sulphaBerResetStream(tx);
 		sulphaBerGetWriter(tx, &writer);
 		sulphaBerSetHeader(tx, 2, agentIds[i]);
@@ -374,7 +369,7 @@ SceInt32 sulphaProtoStartFileCapture(SulphaProtocol *proto, SulphaFileCapture *f
 
 	sulphaProtoSetState(proto, SULPHA_PROTO_STREAMING);
 
-	for (SceUInt32 i = 0; i < agentCount; i++) {
+	for (SceUInt8 i = 0; i < agentCount; i++) {
 		sulphaBerSetAgentId(tx, agentIds[i]);
 		sulphaServerDispatchMessage(proto->server, tx, 11);
 		sulphaBerFinalize(tx);
@@ -398,24 +393,22 @@ bool sulphaWriteMsgHeader(SulphaBerStream *stream, SulphaServer *server,
 	if (msg != NULL)
 		msgLen = sulphaStrlen(msg);
 
-	if (!sulphaBerBeginContainer(stream, 0, 64, &marker))
-		return false;
-
-	SceUInt64 ts = sulphaTimerGetTimestamp(&server->timer);
-	bool ok = sulphaBerWriteTaggedUInt64(stream, 0, ts);
-	if (ok && errCode != 0)
-		ok = sulphaBerWriteTaggedInt32(stream, 1, (SceInt32)errCode);
-	if (!ok)
-		return false;
-
-	if (msgLen != 0 && errMsg != NULL) {
-		if (!sulphaBerWriteRaw(stream, 12, msg, msgLen))
-			return false;
+	bool ok = sulphaBerBeginContainer(stream, 0, 64, &marker);
+	if (ok) {
+		SceUInt64 ts = sulphaTimerGetTimestamp(&server->timer);
+		ok = sulphaBerWriteTaggedUInt64(stream, 0, ts);
+		if (ok && errCode != 0)
+			ok = sulphaBerWriteTaggedInt32(stream, 1, (SceInt32)errCode);
+		if (ok) {
+			if (msgLen != 0 && errMsg != NULL)
+				ok = sulphaBerWriteRaw(stream, 12, msg, msgLen);
+			if (ok) {
+				ok = sulphaBerEndContainer(stream, &marker);
+				if (ok && outTimestamp != NULL)
+					*outTimestamp = ts;
+			}
+		}
 	}
-
-	ok = sulphaBerEndContainer(stream, &marker);
-	if (ok && outTimestamp != NULL)
-		*outTimestamp = ts;
 	return ok;
 }
 
@@ -450,7 +443,15 @@ bool sulphaWriteSimpleResponse(SulphaBerStream *stream, SulphaServer *server,
 const SulphaProtoStep *sulphaProtoHandleMessage(SulphaProtocol *proto)
 {
 	SulphaBerStream *rx = &proto->rxStream;
-	SceUInt8 msgType = 0;
+	SceUInt8 msgType;
+	SceUInt8 seqNum;
+	SceUInt8 protoVer;
+	const SceUInt8 *magicPtr;
+	SceUInt32 magicLen;
+	SulphaBerReader *reader;
+	SulphaBerStream *writer;
+	SulphaBerMarker respMarker, verMarker;
+	SceUInt8 agentIds[SULPHA_MAX_AGENTS];
 	SceUInt8 agentId = sulphaBerGetAgentId(rx);
 	SceInt32 dispatchRes = SULPHA_ERROR_INTERNAL;
 
@@ -464,27 +465,24 @@ const SulphaProtoStep *sulphaProtoHandleMessage(SulphaProtocol *proto)
 			break;
 
 		proto->state = SULPHA_PROTO_HELLO;
-		const SceUInt8 *magicPtr = NULL;
-		SceUInt32 magicLen = 0;
-		SceUInt8 seqNum = 0;
-		SceUInt8 protoVer = 1;
-		SulphaBerReader *reader = NULL;
-		SulphaBerStream *writer = NULL;
-		SulphaBerMarker respMarker, verMarker;
-		SceUInt8 agentIds[SULPHA_MAX_AGENTS];
+		magicPtr = NULL;
+		magicLen = 0;
+		seqNum = 0;
+		protoVer = 1;
+		SulphaServer *server = proto->server;
 
 		sulphaBerGetReader(rx, &reader);
-		for (;;) {
-			SceBool gotMagic = sulphaBerReadBytes(reader, 1, &magicPtr, &magicLen);
-			SceBool gotSeq = sulphaBerReadUInt8(reader, 2, &seqNum);
-			SceBool gotVer = sulphaBerReadUInt8(reader, 3, &protoVer);
-			if (!gotMagic && !gotSeq && !gotVer)
+		do {
+			SceBool found = sulphaBerReadBytes(reader, 1, &magicPtr, &magicLen);
+			if (sulphaBerReadUInt8(reader, 2, &seqNum))
+				found = SCE_TRUE;
+			if (sulphaBerReadUInt8(reader, 3, &protoVer))
+				found = SCE_TRUE;
+			if (!found)
 				break;
-			if (reader->state == SULPHA_BER_EOF ||
-			    reader->pos >= reader->end ||
-			    reader->state == SULPHA_BER_ERROR)
-				break;
-		}
+		} while (reader->state != SULPHA_BER_EOF &&
+			 reader->pos < reader->end &&
+			 reader->state != SULPHA_BER_ERROR);
 
 		if (magicPtr == NULL || magicLen != 4 ||
 		    magicPtr[0] != 'H' || magicPtr[1] != 'E' ||
@@ -494,11 +492,11 @@ const SulphaProtoStep *sulphaProtoHandleMessage(SulphaProtocol *proto)
 
 		sulphaBerResetStream(rx);
 		sulphaBerGetWriter(rx, &writer);
-		if (!sulphaWriteMsgHeader(writer, proto->server, 0, NULL, NULL) ||
+		if (!sulphaWriteMsgHeader(writer, server, 0, NULL, NULL) ||
 		    !sulphaBerBeginContainer(writer, 2, 64, &respMarker))
 			return NULL;
 
-		SceUInt32 count = sulphaServerGetActiveAgentIds(proto->server, agentIds, sizeof(agentIds));
+		SceUInt32 count = sulphaServerGetActiveAgentIds(server, agentIds, sizeof(agentIds));
 		sulphaBerWriteTaggedUInt8(writer, 2, seqNum);
 		sulphaBerWriteTaggedUInt8(writer, 3, 1);
 		if (sulphaBerBeginContainer(writer, 4, 128, &verMarker)) {
@@ -517,9 +515,10 @@ const SulphaProtoStep *sulphaProtoHandleMessage(SulphaProtocol *proto)
 		if (proto->state != SULPHA_PROTO_HELLO)
 			break;
 
+		SulphaServer *server = proto->server;
 		proto->state = SULPHA_PROTO_STREAMING;
 		sulphaBerResetBuffer(rx, rx->buffer, rx->capacity);
-		sulphaWriteSimpleResponse(rx, proto->server, 0, 8);
+		sulphaWriteSimpleResponse(rx, server, 0, 8);
 		if (proto->server->notifyCallback != NULL)
 			proto->server->notifyCallback(NULL);
 		dispatchRes = 0;
@@ -527,12 +526,11 @@ const SulphaProtoStep *sulphaProtoHandleMessage(SulphaProtocol *proto)
 	}
 
 	case 15:
-		if (proto->state != SULPHA_PROTO_STOPPING)
-			sulphaProtoSetState(proto, SULPHA_PROTO_STOPPING);
+		sulphaProtoSetState(proto, SULPHA_PROTO_STOPPING);
 		break;
 
 	case 19:
-		proto->state = SULPHA_PROTO_STOPPED;
+		sulphaProtoSetState(proto, SULPHA_PROTO_STOPPED);
 		break;
 
 	default:
@@ -544,7 +542,9 @@ const SulphaProtoStep *sulphaProtoHandleMessage(SulphaProtocol *proto)
 
 	proto->rxOffset = 0;
 	proto->rxRemaining = sulphaBerFinalize(rx);
-	return (proto->state == SULPHA_PROTO_ERROR) ? NULL : &g_stepSendResp;
+	if (proto->state == SULPHA_PROTO_ERROR)
+		return NULL;
+	return &g_stepSendResp;
 }
 
 bool sulphaWriteBookmarkMsg(SulphaBerStream *stream, SulphaServer *server,

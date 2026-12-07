@@ -15,3 +15,5 @@ psp2_module(vs0_sys_external_libatrac KIND user COMPILER snc SOURCES
 	../../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
 	../../../../../sys/sdk/target/src/libsnc/unwind_pr2.c
 )
+# sceAtracGetDecoderGroupInfo reloads the group's fields after each store to the caller's structures
+set_source_files_properties(atrac.c PROPERTIES COMPILE_OPTIONS -Xrelaxalias=1)

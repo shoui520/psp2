@@ -1,51 +1,78 @@
-#include "../../../../../naac_internal.h"
+/* calcwindow.c: the long and short analysis windows */
+#include "naac_front.h"
 
-static float naacBesselI0(float x)
+#define CALCWINDOW_FILE		"../../aacEnc/core/psych/enc/aac/calcwindow.c"
+
+void __f98CalculateLongWindow(float *window, int length, SceUInt32 shape)
 {
-	float sum = 1.0f;
-	float term = 1.0f;
-	float halfX = x * 0.5f;
-	for (int32_t k = 1; k <= 12; k++) {
-		term *= (halfX / (float)k) * (halfX / (float)k);
-		sum += term;
+	double kbd[512];
+	const double *table;
+	int half = length >> 1;
+	int i;
+
+	switch (shape) {
+	case WINDOW_SHAPE_SINE:
+		for (i = 0; i < half; i++)
+			window[i] = naacTrigf(NAAC_TRIG_SIN, (float)(NAAC_PI / (double)length * ((double)i + 0.5)));
+		break;
+	case WINDOW_SHAPE_KBD:
+		if (length == 1920) {
+			table = kbdLong1920;
+		} else if (length == 2048) {
+			table = kbdLong2048;
+		} else {
+			CalculateKbdWindow(kbd, length, 4.0);
+			table = kbd;
+		}
+		for (i = 0; i < half; i++)
+			window[i] = (float)table[i];
+		break;
+	case WINDOW_SHAPE_SINE_SQUARED:
+		for (i = 0; i < half; i++)
+			window[i] = naacTrigf(NAAC_TRIG_SIN, (float)(NAAC_PI / (double)length * ((double)i + 0.5)));
+		for (i = 0; i < half; i++)
+			window[i] = window[i] * window[i];
+		break;
+	default:
+		__f98ReportMessage("CalculateWindow() called with invalid window shape", CALCWINDOW_FILE, 143,
+				   "__f98CalculateLongWindow");
+		break;
 	}
-	return sum;
 }
 
-int32_t __f98CalculateLongWindow(float *window, int32_t length, int32_t shape)
+void __f98CalculateShortWindow(float *window, int length, SceUInt32 shape)
 {
-	if (window == NULL || length <= 0)
-		return NAAC_ERR_INVALID_PARAM;
+	double kbd[64];
+	const double *table;
+	int half = length >> 1;
+	int i;
 
-	const float pi = 3.141592653589793f;
-	if (shape == NAAC_SHAPE_SINE) {
-		for (int32_t i = 0; i < length; i++)
-			window[i] = naacSinf((pi / (float)(2 * length)) * ((float)i + 0.5f));
-		return NAAC_OK;
-	}
-	if (shape == NAAC_SHAPE_KBD) {
-		const float alphaPi = 4.0f * pi;
-		float denom = naacBesselI0(alphaPi);
-		float acc = 0.0f;
-		float halfLen = (float)length * 0.5f;
-		for (int32_t i = 0; i < length; i++) {
-			float norm = ((float)i - halfLen) / halfLen;
-			float rad = 1.0f - norm * norm;
-			if (rad < 0.0f)
-				rad = 0.0f;
-			acc += naacBesselI0(alphaPi * naacSqrtf(rad)) / denom;
-			window[i] = acc;
+	switch (shape) {
+	case WINDOW_SHAPE_SINE:
+		for (i = 0; i < half; i++)
+			window[i] = naacTrigf(NAAC_TRIG_SIN, (float)(NAAC_PI / (double)length * ((double)i + 0.5)));
+		break;
+	case WINDOW_SHAPE_KBD:
+		if (length == 240) {
+			table = kbdShort240;
+		} else if (length == 256) {
+			table = kbdShort256;
+		} else {
+			CalculateKbdWindow(kbd, length, 6.0);
+			table = kbd;
 		}
-		if (acc > 0.0f) {
-			for (int32_t i = 0; i < length; i++)
-				window[i] = naacSqrtf(window[i] / acc);
-		}
-		return NAAC_OK;
+		for (i = 0; i < half; i++)
+			window[i] = (float)table[i];
+		break;
+	case WINDOW_SHAPE_SINE_SQUARED:
+		for (i = 0; i < half; i++)
+			window[i] = naacTrigf(NAAC_TRIG_SIN, (float)(NAAC_PI / (double)length * ((double)i + 0.5)));
+		for (i = 0; i < half; i++)
+			window[i] = window[i] * window[i];
+		break;
+	default:
+		__f98ReportMessage("CalculateWindow() called with invalid window shape", CALCWINDOW_FILE, 192,
+				   "__f98CalculateShortWindow");
+		break;
 	}
-	return NAAC_ERR_INVALID_PARAM;
-}
-
-int32_t __f98CalculateShortWindow(float *window, int32_t length, int32_t shape)
-{
-	return __f98CalculateLongWindow(window, length, shape);
 }

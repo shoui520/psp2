@@ -123,9 +123,12 @@ void sulphaHeapInit(SulphaHeap *heap, void *buf, SceUInt32 size)
 	if (blocks != NULL) {
 		heap->freeHead = (SulphaHeapBlock *)((SceUInt8 *)blocks + (totalBlocks << 4));
 		blocks->next = NULL;
+
+		SulphaHeapBlock *first = heap->base, *end = heap->freeHead;
+
 		blocks->blockCount = totalBlocks;
-		heap->freeHead->blockCount = 0;
-		heap->freeHead->next = heap->base;
+		end->blockCount = 0;
+		end->next = first;
 	}
 }
 
@@ -161,11 +164,11 @@ void sulphaHeapFree(SulphaHeap *heap, void *ptr)
 		return;
 
 	SulphaHeapBlock *block = (SulphaHeapBlock *)((SceUInt32 *)ptr - 1);
+	SulphaHeapBlock *prev = heap->freeHead;
+	SulphaHeapBlock *next = prev->next;
 	if (block == NULL)
 		return;
 
-	SulphaHeapBlock *prev = heap->freeHead;
-	SulphaHeapBlock *next = prev->next;
 	while (next != NULL && block > next) {
 		prev = next;
 		next = next->next;
@@ -179,11 +182,11 @@ void sulphaHeapFree(SulphaHeap *heap, void *ptr)
 		}
 	}
 
-	block->next = next;
+	SceUInt32 prevCount = prev->blockCount;
 
-	SulphaHeapBlock *prevEnd = (SulphaHeapBlock *)((SceUInt8 *)prev + (prev->blockCount << 4));
-	if (prevEnd == block) {
-		prev->blockCount += block->blockCount;
+	block->next = next;
+	if ((SulphaHeapBlock *)((SceUInt8 *)prev + (prevCount << 4)) == block) {
+		prev->blockCount = prevCount + block->blockCount;
 		prev->next = next;
 	} else {
 		prev->next = block;

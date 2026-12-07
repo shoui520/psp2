@@ -152,9 +152,12 @@ typedef struct SulphaHeap {
 } SulphaHeap;
 _Static_assert(sizeof(SulphaHeap) == 24, "SulphaHeap size");
 
-typedef struct SulphaQueueNode {
-	struct SulphaQueueNode *volatile next;
-	SceUInt32 reserved;
+typedef union SulphaQueueNode {
+	struct {
+		union SulphaQueueNode *volatile next;
+		SceUInt32 reserved;
+	};
+	SceUInt64 link;
 } SulphaQueueNode;
 _Static_assert(sizeof(SulphaQueueNode) == 8, "SulphaQueueNode size");
 
@@ -259,7 +262,11 @@ _Static_assert(sizeof(SulphaExtFieldDef) == 32, "SulphaExtFieldDef size");
 typedef struct SulphaEventDef {
 	SceUInt8 id;
 	SceUInt8 fieldCount;
-	SceUInt16 flagsAndBlocks;
+	SceUInt16 defaultEnabled : 1;
+	SceUInt16 enabled : 1;
+	SceUInt16 attribute : 1;
+	SceUInt16 extendedFields : 1;
+	SceUInt16 blockCount : 10;
 	const char *name;
 	const char *desc;
 	void *fields;
@@ -283,13 +290,21 @@ typedef struct SulphaEnumDef {
 } SulphaEnumDef;
 _Static_assert(sizeof(SulphaEnumDef) == 16, "SulphaEnumDef size");
 
+typedef struct SulphaUuid {
+	SceUInt32 timeLow;
+	SceUInt16 timeMid;
+	SceUInt16 timeHiAndVersion;
+	SceUInt8 node[8];
+} SulphaUuid;
+_Static_assert(sizeof(SulphaUuid) == 16, "SulphaUuid size");
+
 typedef struct SulphaAgentDef {
 	const char *name;
 	SceUInt16 versionMajor;
 	SceUInt16 versionMinor;
 	SceUInt32 versionBuild;
 	const char *desc;
-	SceUInt32 uuid[4];
+	SulphaUuid uuid;
 	SceUInt32 typeId;
 	SceUInt8 eventDefCount;
 	SceUInt8 subEventDefCount;
@@ -404,7 +419,9 @@ typedef struct SulphaDeci4pState {
 	SceInt32 readSize;
 	SceInt32 readResult;
 	SceInt32 readError;
-	volatile SceUInt8 flags;
+	volatile SceInt8 ready : 1;
+	volatile SceInt8 failed : 1;
+	volatile SceInt8 hostConnected : 1;
 	SceUInt8 pad[3];
 } SulphaDeci4pState;
 _Static_assert(sizeof(SulphaDeci4pState) == 44, "SulphaDeci4pState size");
@@ -425,7 +442,7 @@ SceUInt64 sulphaAtomicLoad64(const volatile void *ptr);
 SceUInt32 sulphaAtomicStore64(SceUInt64 val, volatile void *ptr);
 
 /* Inline atomic helpers */
-static inline SceUInt64 sulphaPackTaggedPtr(void *ptr, SceUInt32 tag)
+static inline __attribute__((always_inline)) SceUInt64 sulphaPackTaggedPtr(void *ptr, SceUInt32 tag)
 {
 	union {
 		SulphaTaggedPtr parts;
@@ -437,19 +454,7 @@ static inline SceUInt64 sulphaPackTaggedPtr(void *ptr, SceUInt32 tag)
 	return packed.value;
 }
 
-static inline void sulphaAtomicInc32(volatile SceInt32 *ptr)
-{
-	for (;;) {
-		SceInt32 oldVal = *ptr;
-		SceInt32 newVal = oldVal + 1;
-		while ((SceInt32)sulphaAtomicLoad32(ptr) == oldVal) {
-			if (sulphaAtomicStore32((SceUInt32)newVal, ptr) == 0)
-				return;
-		}
-	}
-}
-
-static inline SceUInt64 sulphaAtomicCompareSwap64(volatile void *ptr, SceUInt64 expected, SceUInt64 desired)
+static inline __attribute__((always_inline)) SceUInt64 sulphaAtomicCompareSwap64(volatile void *ptr, SceUInt64 expected, SceUInt64 desired)
 {
 	SceUInt64 observed;
 	do {
@@ -458,7 +463,7 @@ static inline SceUInt64 sulphaAtomicCompareSwap64(volatile void *ptr, SceUInt64 
 	return observed;
 }
 
-static inline void *sulphaAtomicCompareSwap32(void *volatile *ptr, void *expected, void *desired)
+static inline __attribute__((always_inline)) void *sulphaAtomicCompareSwap32(void *volatile *ptr, void *expected, void *desired)
 {
 	void *observed;
 	do {
@@ -468,45 +473,72 @@ static inline void *sulphaAtomicCompareSwap32(void *volatile *ptr, void *expecte
 	return observed;
 }
 
-static inline void sulphaAtomicDec32(volatile SceInt32 *ptr)
+static inline __attribute__((always_inline)) SceInt32 sulphaAtomicCompareAndSwap32(volatile SceInt32 *ptr,
+	SceInt32 expected, SceInt32 swap)
 {
-	for (;;) {
-		SceInt32 oldVal = *ptr;
-		SceInt32 newVal = oldVal - 1;
-		while ((SceInt32)sulphaAtomicLoad32(ptr) == oldVal) {
-			if (sulphaAtomicStore32((SceUInt32)newVal, ptr) == 0)
-				return;
-		}
+	SceInt32 old;
+
+	while ((old = (SceInt32)sulphaAtomicLoad32(ptr)) == expected) {
+		if (sulphaAtomicStore32((SceUInt32)swap, ptr) == 0)
+			return expected;
 	}
+	return old;
+}
+
+static inline __attribute__((always_inline)) SceInt64 sulphaAtomicCompareAndSwap64(volatile SceInt64 *ptr,
+	SceInt64 expected, SceInt64 swap)
+{
+	SceInt64 old;
+
+	do {
+		old = (SceInt64)sulphaAtomicLoad64(ptr);
+	} while (old == expected && sulphaAtomicStore64((SceUInt64)swap, ptr) != 0);
+	return old;
+}
+
+static inline __attribute__((always_inline)) void sulphaAtomicInc32(volatile SceInt32 *ptr)
+{
+	SceInt32 old;
+
+	do {
+		old = *ptr;
+	} while (sulphaAtomicCompareAndSwap32(ptr, old, old + 1) != old);
+}
+
+static inline __attribute__((always_inline)) void sulphaAtomicDec32(volatile SceInt32 *ptr)
+{
+	SceInt32 old;
+
+	do {
+		old = *ptr;
+	} while (sulphaAtomicCompareAndSwap32(ptr, old, old - 1) != old);
 }
 
 /* The server's lock-free event queue. */
 static inline __attribute__((always_inline)) void sulphaQueuePushNode(SulphaQueue *queue, SulphaQueueNode *node)
 {
+	SceUInt32 tailTag;
+	SulphaQueueNode *volatile tailPtr;
+
 	node->next = (SulphaQueueNode *)queue;
 
 	for (;;) {
-		SceUInt32 tailTag = queue->tail.tag;
-		SulphaQueueNode *volatile tailPtr = (SulphaQueueNode *)queue->tail.ptr;
-		SceUInt64 expectedTail = sulphaPackTaggedPtr(tailPtr, tailTag);
+		tailTag = queue->tail.tag;
+		tailPtr = (SulphaQueueNode *)queue->tail.ptr;
 
-		while ((SulphaQueueNode *)sulphaAtomicLoad32(&tailPtr->next) == (SulphaQueueNode *)queue) {
-			if (sulphaAtomicStore32((SceUInt32)(SceUIntPtr)node, &tailPtr->next) == 0) {
-				SceUInt64 newTail = sulphaPackTaggedPtr(node, tailTag + 1);
-				while (sulphaAtomicLoad64(&queue->tail) == expectedTail &&
-				       sulphaAtomicStore64(newTail, &queue->tail) != 0)
-					;
-				sulphaAtomicInc32(&queue->count);
-				return;
-			}
-		}
+		if ((SulphaQueueNode *)sulphaAtomicCompareAndSwap32((volatile SceInt32 *)&tailPtr->next,
+				(SceInt32)queue, (SceInt32)node) == (SulphaQueueNode *)queue)
+			break;
 
-		SulphaQueueNode *nextPtr = tailPtr->next;
-		SceUInt64 advTail = sulphaPackTaggedPtr(nextPtr, tailTag + 1);
-		while (sulphaAtomicLoad64(&queue->tail) == expectedTail &&
-		       sulphaAtomicStore64(advTail, &queue->tail) != 0)
-			;
+		sulphaAtomicCompareAndSwap64((volatile SceInt64 *)&queue->tail,
+					     (SceInt64)sulphaPackTaggedPtr(tailPtr, tailTag),
+					     (SceInt64)sulphaPackTaggedPtr(tailPtr->next, tailTag + 1));
 	}
+
+	sulphaAtomicCompareAndSwap64((volatile SceInt64 *)&queue->tail,
+				     (SceInt64)sulphaPackTaggedPtr(tailPtr, tailTag),
+				     (SceInt64)sulphaPackTaggedPtr(node, tailTag + 1));
+	sulphaAtomicInc32(&queue->count);
 }
 
 /*
@@ -527,14 +559,12 @@ static inline __attribute__((always_inline)) SulphaQueueNode *sulphaQueuePopInte
 		if (queue->head.tag != headTag)
 			continue;
 
-		if (queue->tail.ptr == headPtr) {
-			if (nextPtr == (SulphaQueueNode *)queue)
+		if ((SceUIntPtr)queue->tail.ptr == (SceUIntPtr)headPtr) {
+			if ((SceUIntPtr)nextPtr == (SceUIntPtr)queue)
 				return NULL;
-			SceUInt64 expectedTail = sulphaPackTaggedPtr(headPtr, tailTag);
-			SceUInt64 advTail = sulphaPackTaggedPtr(nextPtr, tailTag + 1);
-			while (sulphaAtomicLoad64(&queue->tail) == expectedTail &&
-			       sulphaAtomicStore64(advTail, &queue->tail) != 0)
-				;
+			sulphaAtomicCompareAndSwap64((volatile SceInt64 *)&queue->tail,
+						     (SceInt64)sulphaPackTaggedPtr(headPtr, tailTag),
+						     (SceInt64)sulphaPackTaggedPtr(nextPtr, tailTag + 1));
 			continue;
 		}
 
@@ -542,22 +572,29 @@ static inline __attribute__((always_inline)) SulphaQueueNode *sulphaQueuePopInte
 			continue;
 
 		SceUInt64 expectedHead = sulphaPackTaggedPtr(headPtr, headTag);
-		SceUInt64 newHead = sulphaPackTaggedPtr(nextPtr, headTag + 1);
-		SceUInt64 observed;
-		do {
-			observed = sulphaAtomicLoad64(&queue->head);
-		} while (observed == expectedHead && sulphaAtomicStore64(newHead, &queue->head) != 0);
-
-		if (observed == expectedHead)
+		if ((SceUInt64)sulphaAtomicCompareAndSwap64((volatile SceInt64 *)&queue->head,
+				(SceInt64)expectedHead,
+				(SceInt64)sulphaPackTaggedPtr(nextPtr, headTag + 1)) == expectedHead)
 			break;
 	}
 
 	sulphaAtomicDec32(&queue->count);
-	if (headPtr == &queue->sentinel) {
+	if (__builtin_expect(headPtr == &queue->sentinel, 0)) {
 		sulphaQueuePushNode(queue, headPtr);
 		headPtr = popAgain(queue);
 	}
 	return headPtr;
+}
+
+/* The two pops repeat themselves once the sentinel has been put back. */
+inline SulphaQueueNode *sulphaQueuePopA(SulphaQueue *queue)
+{
+	return sulphaQueuePopInternal(queue, sulphaQueuePopA);
+}
+
+inline SulphaQueueNode *sulphaQueuePopB(SulphaQueue *queue)
+{
+	return sulphaQueuePopInternal(queue, sulphaQueuePopB);
 }
 
 /* sulpha_agent.c */
@@ -568,7 +605,8 @@ SceInt32 sulphaAgentShutdown(SulphaAgent *agent);
 SceInt32 sulphaAgentHandleMessage(SulphaAgent *agent, SulphaBerStream *stream, SceUInt8 msgType);
 SceInt32 sulphaAgentNodeNew(SulphaNode **outNode, SulphaAgent *agent, const SulphaNode *parent);
 SceInt32 sulphaAgentNodeDelete(SulphaAgent *agent, SulphaNode *node, SceUInt8 eventId);
-SceInt32 sulphaAgentEventNew(SulphaAgent *agent, SulphaEvent **outEvent, SceUInt8 eventId);
+SceInt32 sulphaAgentEventNew(SulphaAgent *agent, SulphaEvent **outEvent, SceUInt8 eventId,
+			     SceUInt64 *outTimestamp);
 SceInt32 sulphaAgentEventAdd(SulphaEvent *event, SceUInt8 fieldId, const void *data, SceUInt32 size);
 SceInt32 sulphaAgentEventDelete(SulphaAgent *agent, SulphaEvent *event, SceBool force);
 SceInt32 sulphaAgentEventReport(SulphaAgent *agent, SulphaEvent *event, const SulphaNode *node);
@@ -628,8 +666,11 @@ const SulphaProtoStep *sulphaProtoCheckTxReady(SulphaProtocol *proto);
 const SulphaProtoStep *sulphaProtoFinishTx(SulphaProtocol *proto);
 const SulphaProtoStep *sulphaProtoResetRecvHeader(SulphaProtocol *proto);
 SceUInt32 sulphaProtoSetState(SulphaProtocol *proto, SceUInt32 newState);
-SulphaQueueNode *sulphaQueuePopA(SulphaQueue *queue);
-SulphaQueueNode *sulphaQueuePopB(SulphaQueue *queue);
+
+/*
+ * Callers get the pop inline three times over: the two retries after the sentinel are inline
+ * too, and only the third is a call.
+ */
 const SulphaProtoStep *sulphaProtoParseHeader(SulphaProtocol *proto);
 bool sulphaProtoFlushTx(SulphaProtocol *proto);
 bool sulphaProtoSendBuf(SulphaProtocol *proto);
@@ -725,7 +766,8 @@ int sceSulphaAgentsUnregister(const SceUInt64 *handles, SceUInt32 count);
 int sceSulphaGetAgent(SceUInt64 handle, SulphaAgent **outAgent, void **outUserData);
 int sceSulphaNodeNew(SulphaNode **outNode, SulphaAgent *agent, const SulphaNode *parent);
 int sceSulphaNodeDelete(SulphaNode *node, SceUInt8 eventId);
-int sceSulphaEventNew(SulphaEvent **outEvent, SulphaAgent *agent, SceUInt8 eventId);
+int sceSulphaEventNew(SulphaEvent **outEvent, SulphaAgent *agent, SceUInt8 eventId,
+		      SceUInt64 *outTimestamp);
 int sceSulphaEventDelete(SulphaEvent *event);
 int sceSulphaEventAdd(SulphaEvent *event, SceUInt8 fieldId, const void *data, SceUInt32 size);
 int sceSulphaEventReport(SulphaEvent *event, const SulphaNode *node);

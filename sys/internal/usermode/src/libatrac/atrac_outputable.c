@@ -55,7 +55,7 @@ static inline SceUInt32 atracStreamBufferedOutput(const AtracStream *stream, Sce
 SceInt64 atracStreamOutputableSamplesSub(AtracStream *stream)
 {
 	SceUInt32 dataSize = stream->dataSize;
-	SceUInt32 rest, count, left, perLoop, loopBytes, loopStartPos, offset, samples, end;
+	SceUInt32 rest, count, left, perLoop, loopBytes, loopStartPos, offset, samples, end, blocks, blockSamples;
 	SceInt32 loopNum;
 	SceInt64 result;
 
@@ -65,49 +65,52 @@ SceInt64 atracStreamOutputableSamplesSub(AtracStream *stream)
 			rest = stream->loopEnd - atracStreamCurrentSample(stream) + 1;
 			count = atracStreamBufferedOutput(stream, rest);
 			result = count;
-			if (count < rest)
-				return result;
-			left = atracStreamBytesForSamples(stream, count);
-			if (left > dataSize)
-				return result;
-			left = dataSize - left;
-			if (loopNum != 0) {
-				perLoop = stream->loopEnd - stream->loopStart + 1;
-				loopStartPos = atracStreamSampleFilePos(stream, stream->loopStart);
-				loopBytes = atracStreamBlockEnd(stream, stream->loopEnd) - loopStartPos + 1;
-				do {
-					if (loopBytes > left)
-						break;
-					left -= loopBytes;
-					if (loopNum > 0)
-						loopNum--;
-					result += perLoop;
-				} while (loopNum != 0);
+			if (count >= rest) {
+				left = atracStreamBytesForSamples(stream, count);
+				if (left <= dataSize) {
+					left = dataSize - left;
+					if (loopNum != 0) {
+						perLoop = stream->loopEnd - stream->loopStart + 1;
+						loopStartPos = atracStreamSampleFilePos(stream, stream->loopStart);
+						loopBytes = atracStreamBlockEnd(stream, stream->loopEnd) -
+							    loopStartPos + 1;
+						do {
+							if (loopBytes > left)
+								break;
+							left -= loopBytes;
+							if (loopNum > 0)
+								loopNum--;
+							result += perLoop;
+						} while (loopNum != 0);
+					}
+					if (loopNum == 0) {
+						/* the rest of the loop end superframe and what the sub buffer holds */
+						end = alignSizeUp(stream->loopEnd + 1, stream->blockSamples);
+						result += end - stream->loopEnd - 1;
+						samples = stream->bufferSize[1] / stream->blockAlign *
+							  stream->blockSamples;
+						if (stream->endSample - end + 1 < samples)
+							samples = stream->endSample - end + 1;
+						result += samples;
+					} else {
+						/* stopped inside a loop pass: the superframes left */
+						offset = atracStreamLoopOffset(stream, stream->loopStart);
+						samples = left / stream->blockAlign * stream->blockSamples;
+						if (offset < samples)
+							result += samples - offset;
+					}
+				}
 			}
-			if (loopNum != 0) {
-				/* stopped inside a loop pass: the superframes left */
-				offset = atracStreamLoopOffset(stream, stream->loopStart);
-				samples = left / stream->blockAlign * stream->blockSamples;
-				if (samples > offset)
-					result += samples - offset;
-			} else {
-				/* the rest of the loop end superframe and what the sub buffer holds */
-				end = alignSizeUp(stream->loopEnd + 1, stream->blockSamples);
-				result += end - stream->loopEnd - 1;
-				samples = stream->bufferSize[1] / stream->blockAlign * stream->blockSamples;
-				if (stream->endSample - end + 1 < samples)
-					samples = stream->endSample - end + 1;
-				result += samples;
-			}
-		} else if (atracStreamBlockEnd(stream, stream->loopEnd) - stream->filePos + 1 >
+		} else if (atracStreamBlockEnd(stream, stream->loopEnd) - stream->filePos + 1 <=
 			   stream->dataSize) {
-			result = stream->pendingSamples;
-		} else {
-			end = stream->bufferSize[1] / stream->blockAlign * stream->blockSamples +
-			      alignSizeUp(stream->loopEnd + 1, stream->blockSamples);
+			blocks = stream->bufferSize[1] / stream->blockAlign;
+			blockSamples = stream->blockSamples;
+			end = blocks * blockSamples + alignSizeUp(stream->loopEnd + 1, blockSamples);
 			if (end > stream->endSample + 1)
 				end = stream->endSample + 1;
 			result = end - atracStreamCurrentSample(stream);
+		} else {
+			result = stream->pendingSamples;
 		}
 	} else {
 		result = atracStreamBufferedOutput(stream, (SceUInt32)atracStreamRemainSamples(stream));
@@ -118,7 +121,7 @@ SceInt64 atracStreamOutputableSamplesSub(AtracStream *stream)
 /* samples sceAtracDecode can output from the data in the buffer, -1 for infinite */
 SceInt64 atracStreamOutputableSamples(AtracStream *stream)
 {
-	SceUInt32 samples, current, rest, count, left, perLoop, loopBytes, loopStartPos, offset;
+	SceUInt32 samples, current, rest, count, left, perLoop, loopBytes, loopStartPos, offset, dataSize;
 	SceInt32 loopNum;
 	SceInt64 result;
 
@@ -132,11 +135,11 @@ SceInt64 atracStreamOutputableSamples(AtracStream *stream)
 		if (current < samples) {
 			result = samples - current;
 			if (stream->loopEnd != 0 && stream->loopEnd < samples && stream->loopNum != 0) {
-				if (stream->loopNum < 0)
-					result = -1;
-				else
+				if (stream->loopNum >= 0)
 					result += (SceUInt64)(stream->loopEnd - stream->loopStart + 1) *
 						  (SceInt64)stream->loopNum;
+				else
+					result = -1;
 			}
 		}
 		return result;
@@ -144,42 +147,48 @@ SceInt64 atracStreamOutputableSamples(AtracStream *stream)
 		rest = stream->endSample - atracStreamCurrentSample(stream) + 1;
 		return atracStreamBufferedOutput(stream, rest);
 	case ATRAC_MODE_STREAM_LOOP:
-		if (atracStreamCurrentSample(stream) > stream->loopEnd) {
-			if (atracStreamBlockEnd(stream, stream->loopEnd) - stream->filePos + 1 >
+		dataSize = stream->dataSize;
+		if (atracStreamCurrentSample(stream) <= stream->loopEnd) {
+			loopNum = stream->loopNum;
+			rest = stream->loopEnd - atracStreamCurrentSample(stream) + 1;
+			count = atracStreamBufferedOutput(stream, rest);
+			result = count;
+			if (count >= rest) {
+				left = atracStreamBytesForSamples(stream, count);
+				if (left <= dataSize) {
+					left = dataSize - left;
+					if (loopNum != 0) {
+						perLoop = stream->loopEnd - stream->loopStart + 1;
+						loopStartPos = atracStreamSampleFilePos(stream, stream->loopStart);
+						loopBytes = atracStreamBlockEnd(stream, stream->loopEnd) -
+							    loopStartPos + 1;
+						do {
+							if (loopBytes > left)
+								break;
+							left -= loopBytes;
+							if (loopNum > 0)
+								loopNum--;
+							result += perLoop;
+						} while (loopNum != 0);
+					}
+					if (loopNum == 0) {
+						result += stream->endSample - stream->loopEnd;
+					} else {
+						/* stopped inside a loop pass: the superframes left */
+						offset = atracStreamLoopOffset(stream, stream->loopStart);
+						samples = left / stream->blockAlign * stream->blockSamples;
+						if (offset < samples)
+							result += samples - offset;
+					}
+				}
+			}
+		} else {
+			if (atracStreamBlockEnd(stream, stream->loopEnd) - stream->filePos + 1 <=
 			    stream->dataSize)
-				return stream->pendingSamples;
-			return stream->endSample - atracStreamCurrentSample(stream) + 1;
+				result = stream->endSample - atracStreamCurrentSample(stream) + 1;
+			else
+				result = stream->pendingSamples;
 		}
-		loopNum = stream->loopNum;
-		rest = stream->loopEnd - atracStreamCurrentSample(stream) + 1;
-		count = atracStreamBufferedOutput(stream, rest);
-		result = count;
-		if (count < rest)
-			return result;
-		left = atracStreamBytesForSamples(stream, count);
-		if (left > stream->dataSize)
-			return result;
-		left = stream->dataSize - left;
-		if (loopNum != 0) {
-			perLoop = stream->loopEnd - stream->loopStart + 1;
-			loopStartPos = atracStreamSampleFilePos(stream, stream->loopStart);
-			loopBytes = atracStreamBlockEnd(stream, stream->loopEnd) - loopStartPos + 1;
-			do {
-				if (loopBytes > left)
-					break;
-				left -= loopBytes;
-				if (loopNum > 0)
-					loopNum--;
-				result += perLoop;
-			} while (loopNum != 0);
-		}
-		if (loopNum == 0)
-			return result + (stream->endSample - stream->loopEnd);
-		/* stopped inside a loop pass: the superframes left */
-		offset = atracStreamLoopOffset(stream, stream->loopStart);
-		samples = left / stream->blockAlign * stream->blockSamples;
-		if (samples > offset)
-			result += samples - offset;
 		return result;
 	case ATRAC_MODE_STREAM_SUB:
 		return atracStreamOutputableSamplesSub(stream);

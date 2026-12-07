@@ -163,12 +163,8 @@ uint32_t voiceDecoderDecodeFrame(VoiceDecoderSlot *slot, VoicePort *port, void *
 	uint32_t sampleCount = slot->ctrl.outputPcmSize >> 1;
 	for (uint32_t i = 0; i < sampleCount; i++) {
 		int32_t scaled = ((int32_t)dst[i] * (int32_t)gainQ8) >> 8;
-		if (scaled < -32768) {
-			scaled = -32768;
-		}
-		if (scaled > 32767) {
-			scaled = 32767;
-		}
+		scaled = (scaled < -32768) ? -32768 : scaled;
+		scaled = (scaled >= 32767) ? 32767 : scaled;
 		dst[i] = (int16_t)scaled;
 	}
 	return slot->ctrl.outputPcmSize;
@@ -182,18 +178,14 @@ uint32_t voiceDecoderScalePcm(VoiceDecoderSlot *slot, VoicePort *port, const int
 		gainQ8 = (int16_t)(int32_t)(port->param.volume * 256.0f);
 	}
 
-	uint32_t count = port->metrics.frameSize;
-	for (uint32_t i = 0; i < count; i++) {
-		int32_t scaled = ((int32_t)src[i] * (int32_t)gainQ8) >> 8;
-		if (scaled < -32768) {
-			scaled = -32768;
-		}
-		if (scaled > 32767) {
-			scaled = 32767;
-		}
-		dst[i] = (int16_t)scaled;
+	uint32_t i;
+	for (i = 0; i < port->metrics.frameSize; i++) {
+		int32_t scaled = ((int32_t)*src++ * (int32_t)gainQ8) >> 8;
+		scaled = (scaled < -32768) ? -32768 : scaled;
+		scaled = (scaled >= 32767) ? 32767 : scaled;
+		*dst++ = (int16_t)scaled;
 	}
-	return count;
+	return port->metrics.frameSize;
 }
 
 int sysVoiceHandleSetMuteAll(SysVoice *sys, VoiceCommand *cmd)
@@ -301,17 +293,19 @@ int sysVoiceHandleSetPortAttr(SysVoice *sys, VoiceCommand *cmd)
 
 int sysVoiceHandleGetPortAttr(SysVoice *sys, VoiceCommand *cmd)
 {
+	uint32_t portId = cmd->payload.portAttr.portId;
 	if (sysVoiceGetInstance(sys, cmd->instanceId) == NULL) {
 		return SCE_VOICE_ERROR_TOPOLOGY;
 	}
-	VoicePort *port = sysVoiceGetPort(sys, cmd->payload.portAttr.portId);
+	VoicePort *port = sysVoiceGetPort(sys, portId);
 	if (port == NULL) {
 		return SCE_VOICE_ERROR_PORT_INVALID;
 	}
 	if (cmd->payload.portAttr.attr != SCEVOICE_ATTR_AUDIOINPUT_ACTIVE) {
 		return SCE_VOICE_ERROR_ARGUMENT_INVALID;
 	}
-	if (port->param.portType == SCEVOICE_PORTTYPE_IN_DEVICE) {
+	SceVoicePortType type = port->param.portType;
+	if (VOICE_PORTTYPE_IS_DEVICE(type) && VOICE_PORTTYPE_IS_INPUT(type)) {
 		cmd->payload.portAttr.getValue = port->audioInActive;
 	}
 	return 0;
@@ -373,19 +367,19 @@ int sysVoiceHandleCheckTopology(SysVoice *sys, VoiceCommand *cmd)
 		}
 	}
 
-	int hasInDevice = 0;
-	int hasInPcm = 0;
+	uint8_t noInDevice = 1;
+	uint8_t noInPcm = 1;
 	for (VoicePort *inPort = (VoicePort *)inst->inputPortList.head;
 	     inPort != NULL;
 	     inPort = (VoicePort *)inPort->node.next) {
 		if (inPort->param.portType == SCEVOICE_PORTTYPE_IN_PCMAUDIO) {
-			hasInPcm = 1;
+			noInPcm = 0;
 		} else if (inPort->param.portType == SCEVOICE_PORTTYPE_IN_DEVICE) {
-			hasInDevice = 1;
+			noInDevice = 0;
 		}
 	}
 
-	if (hasInDevice && hasInPcm) {
+	if ((uint8_t)(noInDevice | noInPcm) == 0) {
 		for (VoicePort *outPort = firstOut;
 		     outPort != NULL;
 		     outPort = (VoicePort *)outPort->node.next) {
