@@ -166,6 +166,7 @@ public:
 	uint8_t exchKeyType() const { return m_exchKeyType; }
 	uint8_t subfnParam() const { return m_subfnParam; }
 
+	int isVersionSupported() const;
 	bool isCommand() const;
 	bool isResponse() const;
 	bool isStatusCommand() const { return m_typeMask == SW_AKE_PKT_AKE_STATUS_CMD; }

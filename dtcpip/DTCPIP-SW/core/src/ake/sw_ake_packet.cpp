@@ -760,6 +760,19 @@ int SwAkePacketData::parse(const uint8_t *buf, uint32_t len)
 	return err;
 }
 
+int SwAkePacket::isVersionSupported() const
+{
+	uint8_t result = 0;
+
+	if (m_versionHi != 0 || m_versionLo != 0) {
+		result = 1;
+		result = 1;
+		return result;
+	}
+	result = 1;
+	return result;
+}
+
 bool SwAkePacket::isCommand() const
 {
 	return (m_typeMask & 0x0000000000007FFFull) != 0 ||
