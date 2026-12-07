@@ -746,6 +746,101 @@ int swAkeSessionConfigureStreamCopy(void *self)
 extern "C" int swTrackerSetPhaseCopy(void *self, void *mask);
 extern "C" int swLockGuardReleaseCopy(void *self);
 
+/* one received AKE packet's info block: the two 8-byte tokens and the AKE info */
+struct SwAkeInfoBlock {
+	unsigned char random[8];	/* +0x00 */
+	unsigned char exchangeKey[8];	/* +0x08 */
+	unsigned char akeInfo[10];	/* +0x10 */
+};
+
+struct SwAkePacketSourceVtable {
+	void *slots[15];
+	int (*readInfo)(void *self, void **data, int *size);	/* +0x3C */
+};
+
+struct SwAkePacketSource {
+	struct SwAkePacketSourceVtable *vtable;	/* +0x00 */
+};
+
+struct SwAkeSessionProcessView {
+	void *vptr;			/* +0x00 */
+	unsigned int akeLabel;		/* +0x04 */
+	unsigned char gap08[0x18];
+	void *phaseOk;			/* +0x20 */
+	void *phaseFail;		/* +0x24 */
+	unsigned char gap28[0x70];
+	void *tracker;			/* +0x98 */
+};
+
+extern "C" int swSessionClearAndNotifyCopy(void *self, int error);
+extern "C" int swSessionStateClearForwardCopy(void *self);
+extern "C" int swSessionPhaseBeginCopy(void *self);
+
+extern "C" void swSessionProcessPacketCopy(void *selfPtr, void *sourcePtr)
+{
+	struct SwAkeSessionProcessView *self =
+		(struct SwAkeSessionProcessView *)selfPtr;
+	struct SwAkePacketSource *source = (struct SwAkePacketSource *)sourcePtr;
+	struct SwAkeInfoBlock *info;
+	SdiDevice *device = NULL;
+	void *data = NULL;
+	int size = 0;
+	int result;
+	unsigned char random[8];
+	unsigned char exchangeKey[8];
+	unsigned char akeInfo[0xA];
+	unsigned char verified;
+
+	if (self->tracker == NULL || self->phaseFail == NULL) {
+		swSessionClearAndNotifyCopy(self, 1);
+		return;
+	}
+	result = source->vtable->readInfo(source, &data, &size);
+	if (result == 0) {
+		memset(random, 0, 8);
+		memset(exchangeKey, 0, 8);
+		memset(akeInfo, 0, 0xA);
+		verified = 0;
+		if (data != NULL) {
+			info = (struct SwAkeInfoBlock *)data;
+			memcpy(random, info->random, 8);
+			memcpy(exchangeKey, info->exchangeKey, 8);
+			memcpy(akeInfo, info->akeInfo, 0xA);
+			SdiDevice::getInstance(&device);
+			if (device != NULL) {
+				result = ((int (*)(SdiDevice *, unsigned char *, unsigned int, void *, void *, void *))(*(void ***)device)[35])(
+					device, &verified, self->akeLabel,
+					random, exchangeKey, akeInfo);
+			} else {
+				result = 1;
+			}
+		} else {
+			result = 1;
+		}
+		if (result == 0) {
+			if (verified != 0) {
+				swTrackerSetPhaseCopy(self->tracker, self->phaseOk);
+				swSessionStateClearForwardCopy(self);
+			} else {
+				result = swSessionPhaseBeginCopy(self);
+			}
+		}
+	}
+	if (result != 0) {
+		swTrackerSetPhaseCopy(self->tracker, self->phaseFail);
+		swSessionClearAndNotifyCopy(self, result);
+	}
+}
+
+extern "C" int swSessionProcessPacketAndReleaseCopy(void *self, void *source)
+{
+	swSessionProcessPacketCopy(self, source);
+	if (source != NULL)
+		return ((int (*)(void *))(*(void ***)source)[2])(source);
+	return (int)(uintptr_t)source;
+}
+
+
 /* reset the phase tracker, destroy the state object and release the lock */
 struct SwAkeSessionResetView {
 	void *vptr;			/* +0x00 */
