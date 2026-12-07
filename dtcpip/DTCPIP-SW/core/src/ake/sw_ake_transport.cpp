@@ -260,6 +260,92 @@ SwActiveThreadBase::~SwActiveThreadBase()
 	join();
 }
 
+SwTimeoutThread::SwTimeoutThread(uint32_t arg)
+	: SwActiveThreadBase(arg, 4)
+{
+	m_timeoutWords[0] = 0;
+	m_timeoutWords[1] = 0;
+	m_timeoutWords[2] = 0;
+	m_timeoutWords[3] = 0;
+	m_timeoutWords[4] = 0;
+	m_timeoutWords[5] = 0;
+	m_timeoutWords[6] = 0;
+	m_timeoutWords[7] = 0;
+	m_timeoutWords[8] = 0;
+	m_timeoutWords[9] = 0;
+	m_timeoutWords[10] = 0;
+	m_timeoutWords[11] = 0;
+	m_timeoutWords[12] = 0;
+	m_timeoutWords[13] = 0;
+	m_timeoutWords[14] = 0;
+	m_timeoutWords[15] = 0;
+	m_timeoutWords[16] = 0;
+	m_timeoutWords[17] = 0;
+	m_timeoutFlags[0] = 0;
+	m_timeoutFlags[1] = 0;
+	m_timeoutFlags[2] = 0;
+	m_timeoutFlags[3] = 0;
+	m_timeoutFlags[4] = 0;
+	m_timeoutFlags[5] = 0;
+	m_timeoutFlags[6] = 0;
+	m_timeoutFlags[7] = 0;
+	m_timeoutFlags[8] = 0;
+	m_timeoutExtra[0].start = 0;
+	m_timeoutExtra[0].end = 0;
+	m_timeoutExtra[0].flag = 0;
+	m_timeoutExtra[1].start = 0;
+	m_timeoutExtra[1].end = 0;
+	m_timeoutExtra[1].flag = 0;
+	m_timeoutExtra[2].start = 0;
+	m_timeoutExtra[2].end = 0;
+	m_timeoutExtra[2].flag = 0;
+}
+
+extern "C" int g_swTimeoutPollMs;
+extern "C" int swTimeoutOutsideWindowCopy01(void *self);
+extern "C" int swTimeoutOutsideWindowCopy02(void *self);
+extern "C" int swTimeoutOutsideWindowCopy03(void *self);
+extern "C" int swTimeoutOutsideWindowCopy04(void *self);
+extern "C" int swTimeoutOutsideWindowCopy05(void *self);
+extern "C" int swTimeoutOutsideWindowCopy06(void *self);
+extern "C" int swTimeoutOutsideWindowCopy07(void *self);
+extern "C" int swTimeoutOutsideWindowCopy08(void *self);
+extern "C" int swTimeoutOutsideWindowCopy09(void *self);
+extern "C" int swTimeoutOutsideWindowCopy10(void *self);
+extern "C" int swTimeoutOutsideWindowCopy11(void *self);
+extern "C" int swTimeoutOutsideWindowCopy12(void *self);
+
+int SwTimeoutThread::run()
+{
+	m_result = 0;
+	while (m_active) {
+		if (swTimeoutOutsideWindowCopy01(this) != 0 ||
+		    swTimeoutOutsideWindowCopy02(this) != 0 ||
+		    swTimeoutOutsideWindowCopy03(this) != 0 ||
+		    swTimeoutOutsideWindowCopy04(this) != 0 ||
+		    swTimeoutOutsideWindowCopy05(this) != 0 ||
+		    swTimeoutOutsideWindowCopy06(this) != 0 ||
+		    swTimeoutOutsideWindowCopy07(this) != 0 ||
+		    swTimeoutOutsideWindowCopy08(this) != 0 ||
+		    swTimeoutOutsideWindowCopy10(this) != 0 ||
+		    swTimeoutOutsideWindowCopy11(this) != 0)
+			((void (*)(SwTimeoutThread *))(*(void ***)this)[9])(this);
+		if (swTimeoutOutsideWindowCopy09(this) != 0 ||
+		    swTimeoutOutsideWindowCopy12(this) != 0)
+			((void (*)(SwTimeoutThread *))(*(void ***)this)[10])(this);
+		if (m_result == 0)
+			swSleepMs(g_swTimeoutPollMs);
+	}
+	return m_active;
+}
+
+SwTimeoutThread::~SwTimeoutThread()
+{
+	if (m_active)
+		swThreadClearActiveCopy(this);
+	join();
+}
+
 /* ---- SwWorkerThreadBase ---- */
 
 SwWorkerThreadBase::SwWorkerThreadBase(int threadType)

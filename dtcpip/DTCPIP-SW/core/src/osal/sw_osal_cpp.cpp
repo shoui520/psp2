@@ -1867,6 +1867,8 @@ extern "C" int swSleepMsCopy(int ms)
 	return sceKernelDelayThread((SceUInt32)(1000 * ms));
 }
 
+extern "C" int g_swTimeoutPollMs = 50;
+
 int swSleepMs(int ms)
 {
 	return swSleepMsCopy(ms);

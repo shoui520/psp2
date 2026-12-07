@@ -61,11 +61,34 @@ public:
 
 	virtual int run() = 0;
 
-private:
+protected:
 	uint8_t m_active;
 	uint8_t m_reserved[3];
 	uint32_t m_value;
 	uint32_t m_arg;
+};
+
+/* timeout/state worker (vtable 0x8109AAF0): twelve timeout slots, the first nine
+ * kept as parallel word/flag arrays and the last three as slot records */
+class SwTimeoutThread : public SwActiveThreadBase {
+public:
+	explicit SwTimeoutThread(uint32_t arg);
+	virtual ~SwTimeoutThread();
+
+	virtual int run();
+
+private:
+	struct TimeoutSlot {
+		uint32_t start;
+		uint32_t end;
+		uint8_t flag;
+		uint8_t padding[3];
+	};
+
+	uint32_t m_timeoutWords[18];	/* +0x90 */
+	uint8_t m_timeoutFlags[9];	/* +0xD8 */
+	uint8_t m_timeoutGap[3];	/* +0xE1 */
+	struct TimeoutSlot m_timeoutExtra[3];	/* +0xE4 */
 };
 
 /* concrete thread base that forwards the thread type to SwThread */
