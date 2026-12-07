@@ -301,6 +301,10 @@ SwTimeoutThread::SwTimeoutThread(uint32_t arg)
 	m_timeoutExtra[2].flag = 0;
 }
 
+extern "C" int swByteClearCopy04(void *self);
+extern "C" int swByteClearCopy05(void *self);
+extern "C" int swByteClearCopy09(void *self);
+extern "C" int swTimeoutInitCopy09(void *self);
 extern "C" int g_swTimeoutPollMs;
 extern "C" int swTimeoutOutsideWindowCopy01(void *self);
 extern "C" int swTimeoutOutsideWindowCopy02(void *self);
@@ -337,6 +341,31 @@ int SwTimeoutThread::run()
 			swSleepMs(g_swTimeoutPollMs);
 	}
 	return m_active;
+}
+
+int SwTimeoutThread::resetTimeoutState()
+{
+	m_active = 0;
+	((void (*)(SwTimeoutThread *))(*(void ***)this)[8])(this);
+	m_value = 1;
+	return 1;
+}
+
+int SwTimeoutThread::handleTimeoutState(uint32_t *message)
+{
+	int result;
+
+	if (m_value == 0x400000 || (result = (int)m_value) == 0x40000) {
+		if (message[0] == 2) {
+			swByteClearCopy05(this);
+			swByteClearCopy04(this);
+			swByteClearCopy09(this);
+			swTimeoutInitCopy09(this);
+			return (int)(m_value = 0x800000);
+		}
+		return ((int (*)(SwTimeoutThread *))(*(void ***)this)[11])(this);
+	}
+	return result;
 }
 
 SwTimeoutThread::~SwTimeoutThread()

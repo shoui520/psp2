@@ -1130,6 +1130,48 @@ void SwListBase::clear()
 	swLinkSelfCopy(this, m_sentinel);
 }
 
+/* ---- SwObjectList ---- */
+
+SwObjectList::SwObjectList()
+	: m_value(0), m_flagA(0), m_flagB(0), m_word(0), m_flagC(0)
+{
+}
+
+SwObjectList::SwObjectList(int value)
+	: m_value(value), m_flagA(0), m_flagB(0), m_word(0), m_flagC(0)
+{
+}
+
+SwObjectList::SwObjectList(int value, uint8_t flag)
+	: m_value(value), m_flagA(1), m_flagB(flag), m_word(0), m_flagC(1)
+{
+}
+
+SwObjectList::SwObjectList(int value, uint8_t flag, int word)
+	: m_value(value), m_flagA(1), m_flagB(flag), m_word(word), m_flagC(1)
+{
+}
+
+struct SwObjectVtable {
+	void *completeDtor;
+	void (*destroy)(void *);
+};
+
+struct SwObjectView {
+	struct SwObjectVtable *vtable;
+};
+
+SwObjectList::~SwObjectList()
+{
+	for (SwListIterator it = m_list.begin(); it != m_list.end(); ++it) {
+		struct SwObjectView *object = (struct SwObjectView *)*it;
+
+		if (object != NULL)
+			object->vtable->destroy(object);
+	}
+	m_list.clear();
+}
+
 /* ---- SwMutex & SwCondition ---- */
 
 SwMutex::SwMutex()

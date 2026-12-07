@@ -77,6 +77,9 @@ public:
 
 	virtual int run();
 
+	int resetTimeoutState();
+	int handleTimeoutState(uint32_t *message);
+
 private:
 	struct TimeoutSlot {
 		uint32_t start;

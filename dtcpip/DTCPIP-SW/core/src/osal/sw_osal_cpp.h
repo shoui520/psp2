@@ -294,6 +294,25 @@ public:
 	static T *deref(const SwListIterator &it) { return reinterpret_cast<T *>(*it); }
 };
 
+/* owned-object list with a value word and three state flags (vtable 0x8109CB04) */
+class SwObjectList {
+public:
+	SwObjectList();
+	explicit SwObjectList(int value);
+	SwObjectList(int value, uint8_t flag);
+	SwObjectList(int value, uint8_t flag, int word);
+	virtual ~SwObjectList();
+
+private:
+	int m_value;		/* +0x04 */
+	SwListBase m_list;	/* +0x08 */
+	uint8_t m_flagA;	/* +0x10 */
+	uint8_t m_flagB;	/* +0x11 */
+	uint8_t m_reserved[2];	/* +0x12 */
+	int m_word;		/* +0x14 */
+	uint8_t m_flagC;	/* +0x18 */
+};
+
 /* ---- SwMutex (48 bytes) & SwCondition (72 bytes) ---- */
 
 class SwCondition;
