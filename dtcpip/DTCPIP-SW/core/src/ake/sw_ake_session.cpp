@@ -832,6 +832,83 @@ extern "C" void swSessionProcessPacketCopy(void *selfPtr, void *sourcePtr)
 	}
 }
 
+/* the variant info block carries a trailing version byte after the AKE info */
+struct SwAkeInfoBlockVariant {
+	unsigned char random[8];	/* +0x00 */
+	unsigned char exchangeKey[8];	/* +0x08 */
+	unsigned char akeInfo[10];	/* +0x10 */
+	unsigned char version;		/* +0x1A */
+};
+
+extern "C" void swSessionProcessPacketVariantCopy(void *selfPtr,
+						 void *sourcePtr)
+{
+	struct SwAkeSessionProcessView *self =
+		(struct SwAkeSessionProcessView *)selfPtr;
+	struct SwAkePacketSource *source = (struct SwAkePacketSource *)sourcePtr;
+	struct SwAkeInfoBlockVariant *info;
+	SdiDevice *device = NULL;
+	void *data = NULL;
+	int size = 0;
+	int result;
+	unsigned char random[8];
+	unsigned char exchangeKey[8];
+	unsigned char akeInfo[0xA];
+	unsigned char verified;
+	unsigned char version;
+
+	if (self->tracker == NULL || self->phaseFail == NULL) {
+		swSessionClearAndNotifyCopy(self, 1);
+		return;
+	}
+	result = source->vtable->readInfo(source, &data, &size);
+	if (result == 0) {
+		memset(random, 0, 8);
+		memset(exchangeKey, 0, 8);
+		memset(akeInfo, 0, 0xA);
+		verified = 0;
+		if (data != NULL) {
+			info = (struct SwAkeInfoBlockVariant *)data;
+			memcpy(random, info->random, 8);
+			memcpy(exchangeKey, info->exchangeKey, 8);
+			memcpy(akeInfo, info->akeInfo, 0xA);
+			version = info->version;
+			(void)version;
+			SdiDevice::getInstance(&device);
+			if (device != NULL) {
+				result = ((int (*)(SdiDevice *, unsigned char *, unsigned int, void *, void *, void *))(*(void ***)device)[35])(
+					device, &verified, self->akeLabel,
+					random, exchangeKey, akeInfo);
+			} else {
+				result = 1;
+			}
+		} else {
+			result = 1;
+		}
+		if (result == 0) {
+			if (verified != 0) {
+				swTrackerSetPhaseCopy(self->tracker, self->phaseOk);
+				swSessionStateClearForwardCopy(self);
+			} else {
+				result = swSessionPhaseBeginCopy(self);
+			}
+		}
+	}
+	if (result != 0) {
+		swTrackerSetPhaseCopy(self->tracker, self->phaseFail);
+		swSessionClearAndNotifyCopy(self, result);
+	}
+}
+
+extern "C" int swSessionProcessPacketVariantAndReleaseCopy(void *self,
+							   void *source)
+{
+	swSessionProcessPacketVariantCopy(self, source);
+	if (source != NULL)
+		return ((int (*)(void *))(*(void ***)source)[2])(source);
+	return (int)(uintptr_t)source;
+}
+
 extern "C" int swSessionProcessPacketAndReleaseCopy(void *self, void *source)
 {
 	swSessionProcessPacketCopy(self, source);
