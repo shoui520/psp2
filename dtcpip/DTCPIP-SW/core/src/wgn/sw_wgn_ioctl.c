@@ -63,7 +63,7 @@ struct SwWgnMovEndpParam {
 
 static struct SwDeviceSlot g_swDevices[1];
 static struct SwFilePrivate *g_swOpenFds[4];
-uint32_t g_swWgnLogMask = 7;
+uint32_t g_swWgnLogMask;
 
 static int swLockMtx(SceKernelLwMutexWork *mtx)
 {
@@ -975,6 +975,23 @@ static void swWritePcpContentLength(struct SwDmaPort *port, int pos, uint32_t co
 	hdr[1] = (unsigned char)(contentLen >> 16);
 	hdr[2] = (unsigned char)(contentLen >> 8);
 	hdr[3] = (unsigned char)contentLen;
+}
+
+/* the start-of-transfer PCP content-length writer (0x81058B3C) */
+void swWritePcpContentLengthCopy(struct SwWgnInfo *info, struct SwDmaPort *port,
+				 uint32_t contentLen)
+{
+	struct SwDmaPort *p = port;
+	unsigned char *hdr;
+
+	(void)info;
+	if (port->direction != 0 && (g_swWgnLogMask & 1u) != 0)
+		swMwTrace("sw: write cl at not DMA read mode\n");
+	hdr = (unsigned char *)p->wsgl[p->pcpStartPos].vaddr + 10;
+	hdr[0] = (unsigned char)(contentLen >> 24);
+	hdr[1] = (contentLen >> 16) & 0xFF;
+	hdr[2] = (contentLen >> 8) & 0xFF;
+	hdr[3] = contentLen & 0xFF;
 }
 
 static void swAppendDoneInfo(struct SwWgnInfo *info, struct SwDmaPort *port)

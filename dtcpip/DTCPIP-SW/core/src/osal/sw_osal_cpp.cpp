@@ -1136,6 +1136,16 @@ SwListIterator SwListBase::eraseRange(SwListIterator first,
 	return SwListIterator(last);
 }
 
+void SwListBase::splice(const SwListIterator &pos, SwListBase &other)
+{
+	SwListIterator posCopy(pos);
+	SwListIterator first(other.begin());
+	SwListIterator last(other.end());
+
+	insertRange(posCopy, first, last);
+	other.clear();
+}
+
 void SwListBase::splice(const SwListIterator &pos, SwListBase &other,
 			const SwListIterator &it)
 {

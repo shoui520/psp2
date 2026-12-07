@@ -287,6 +287,7 @@ public:
 	SwListIterator erase(SwListIterator &it);
 	SwListIterator eraseRange(SwListIterator first,
 				  const SwListIterator &last);
+	void splice(const SwListIterator &pos, SwListBase &other);
 	void splice(const SwListIterator &pos, SwListBase &other,
 		    const SwListIterator &it);
 	void splice(const SwListIterator &pos, SwListBase &other,

@@ -895,7 +895,63 @@ int swDepEventWaitCopy01(struct SwDepEvent *event)
 	return 0;
 }
 
-int swDepEventWaitIfIdle(struct SwDepEvent *event, int hasPending)
+extern unsigned int swGetTickMsCopy03(void);
+extern unsigned int swUnsignedDeltaCopy(unsigned int a, unsigned int b);
+
+/* timed wait on an event; a negative timeout waits without a deadline */
+int swDepEventWaitTimeout(struct SwDepEvent *event, int timeoutMs)
+{
+	int result = 0;
+	uint32_t tStart;
+	uint32_t tEnd;
+	SceUInt32 waitUsec;
+	int waitResult;
+
+	if (timeoutMs < 0)
+		return swDepEventWaitCopy01(event);
+	if (timeoutMs == 0) {
+		result = sceKernelLockLwMutex(&event->mutex, 1, NULL);
+		if (event->signaled != 0) {
+			event->signaled = 0;
+			sceKernelUnlockLwMutex(&event->mutex, 1);
+			return 0;
+		}
+		sceKernelUnlockLwMutex(&event->mutex, 1);
+		return 116;
+	}
+	sceKernelLockLwMutex(&event->mutex, 1, NULL);
+	if (event->signaled == 0) {
+		for (;;) {
+			tStart = swGetTickMsCopy03();
+			waitUsec = (SceUInt32)(1000 * timeoutMs);
+			result = sceKernelWaitLwCond(&event->cond, &waitUsec);
+			tEnd = swGetTickMsCopy03();
+			waitResult = result;
+			if (waitResult <= (int)0x80028005) {
+				if (waitResult > (int)0x80028004)
+					result = 116;
+				sceKernelUnlockLwMutex(&event->mutex, 1);
+				return result;
+			}
+			if (waitResult != 0) {
+				sceKernelUnlockLwMutex(&event->mutex, 1);
+				return result;
+			}
+			if (event->signaled == 0) {
+				timeoutMs -= (int)swUnsignedDeltaCopy(tEnd, tStart);
+				if (timeoutMs <= 0) {
+					sceKernelUnlockLwMutex(&event->mutex, 1);
+					return result;
+				}
+			}
+			if (event->signaled != 0)
+				break;
+		}
+	}
+	event->signaled = 0;
+	sceKernelUnlockLwMutex(&event->mutex, 1);
+	return result;
+}int swDepEventWaitIfIdle(struct SwDepEvent *event, int hasPending)
 {
 	if (hasPending != 0)
 		return 0;

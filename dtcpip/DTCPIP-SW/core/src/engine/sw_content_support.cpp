@@ -10,6 +10,14 @@
 
 #include <string.h>
 
+/* base-object constructor of the transfer pointer list (0x81052052) */
+extern "C" void _ZN9SwPtrListI10SwTransferEC1Ev(void *self);
+extern "C" void _ZN9SwPtrListI10SwTransferEC2Ev(void *self);
+extern "C" void _ZN9SwPtrListI10SwTransferEC2Ev(void *self)
+{
+	_ZN9SwPtrListI10SwTransferEC1Ev(self);
+}
+
 SwMwContentSupport::~SwMwContentSupport()
 {
 }
