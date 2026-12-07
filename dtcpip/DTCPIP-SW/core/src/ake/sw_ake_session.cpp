@@ -597,6 +597,23 @@ int SwAkeSessionBase::sendAckResponse(const SwAkePacket *req, uint8_t statusCode
 	return m_channel->sendPacket(&rsp);
 }
 
+/* stream parameter block the session hands to the SdiDevice slot 7 */
+struct SwAkeStreamParamsView {
+	unsigned char gap[0xA0];
+	unsigned char data[8];
+};
+
+int swAkeSessionConfigureStreamCopy(void *self)
+{
+	struct SwAkeStreamParamsView *view = (struct SwAkeStreamParamsView *)self;
+	SdiDevice *device = NULL;
+
+	if (SdiDevice::getInstance(&device) != 0 || device == NULL)
+		return 1;
+	return ((int (*)(SdiDevice *, void *, int))(*(void ***)device)[7])(
+		device, view->data, 8);
+}
+
 extern "C" int swTrackerSetPhaseCopy(void *self, void *mask);
 extern "C" int swLockGuardReleaseCopy(void *self);
 
