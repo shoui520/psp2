@@ -162,6 +162,17 @@ private:
 	int m_cancelFlag;		/* +0x428 */
 };
 
+/* callback observer variants (vtables 0x8109A2BC/0x8109A2D8): virtual dtors only */
+class SwAkeObserverB {
+public:
+	virtual ~SwAkeObserverB();
+};
+
+class SwAkeObserverC {
+public:
+	virtual ~SwAkeObserverC();
+};
+
 /* event observer base (vtable 0x8109A004): a virtual destructor only */
 class SwMwEventObserver {
 public:

@@ -122,6 +122,14 @@ extern "C" void swAkeSessionEntryDelete(SwAkeSessionEntry *entry)
 }
 
 
+SwAkeObserverB::~SwAkeObserverB()
+{
+}
+
+SwAkeObserverC::~SwAkeObserverC()
+{
+}
+
 SwMwEventObserver::~SwMwEventObserver()
 {
 }
