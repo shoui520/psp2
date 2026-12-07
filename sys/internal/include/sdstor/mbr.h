@@ -43,7 +43,7 @@ typedef struct SceMbr {
 	char magic[0x20];
 	SceUInt32 version;
 	SceUInt32 size;			/* in sectors */
-	SceUInt8 reserved0[8];
+	SceUInt8 reserved[8];
 	SceUInt32 loader_start;
 	SceUInt32 loader_count;
 	SceUInt32 current_bl_lba;
@@ -52,7 +52,7 @@ typedef struct SceMbr {
 	SceUInt32 current_os_lba;
 	SceUInt8 reservedBoot[8];
 	SceMbrPartitionEntry partitions[16];
-	SceUInt8 reserved1[94];
+	SceUInt8 padding[94];		/* zero in a valid block */
 	SceSdstorMbrPartition fdiskPartitions[4];
 	SceUInt16 signature;		/* 0xaa55 */
 } SceMbr;

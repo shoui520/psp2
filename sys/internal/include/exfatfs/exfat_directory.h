@@ -25,6 +25,13 @@ typedef struct SceExfatfsVolumeLabelEntry {
 	unsigned char reserved[8];
 } SceExfatfsVolumeLabelEntry;
 
+/* one 32-byte slot of an exFAT directory */
+typedef union SceExfatfsDirectoryEntry {
+	SceExfatfsAllocationBitmapEntry bitmap;
+	SceExfatfsUpcaseTableEntry upcase;
+	SceExfatfsVolumeLabelEntry label;
+} SceExfatfsDirectoryEntry;
+
 _Static_assert(sizeof(SceExfatfsAllocationBitmapEntry) == 32, "allocation bitmap entry");
 _Static_assert(sizeof(SceExfatfsUpcaseTableEntry) == 32, "upcase table entry");
 _Static_assert(sizeof(SceExfatfsVolumeLabelEntry) == 32, "volume label entry");

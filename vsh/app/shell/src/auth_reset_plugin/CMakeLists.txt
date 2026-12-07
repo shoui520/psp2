@@ -9,7 +9,6 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	auth_reset_factory.cpp
 	${PSP2_SRC}/vsh/app/common/src/format_util/format_partition.c
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format.c
-	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format_storage.c
 	${PSP2_SRC}/sys/internal/usermode/src/fsutil/partition.c
 	${PSP2_SRC}/sys/sdk/target/src/libSceNpDrm_stub/npdrm_act_stub.c
 	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_format_stub.c
@@ -23,13 +22,12 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format.c
 	PROPERTIES
 	COMPILE_DEFINITIONS "memset=sceClibMemset;memcpy=sceClibMemcpy_safe"
-	COMPILE_OPTIONS "-UFW_DEBUG;-DFW_DEBUG=1;-include;${CMAKE_CURRENT_SOURCE_DIR}/auth_reset_fat_compat.h;-Xautoinlinesize=50")
+	COMPILE_OPTIONS "-UFW_DEBUG;-DFW_DEBUG=1;-DFAT_FORMAT_USER_KEEP_INLINE;-include;${CMAKE_CURRENT_SOURCE_DIR}/auth_reset_fat_compat.h;-Xautoinlinesize=0;-Xrelaxalias=0")
 set_source_files_properties(
-	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format_storage.c
 	${PSP2_SRC}/sys/internal/usermode/src/fsutil/partition.c
 	PROPERTIES
 	COMPILE_DEFINITIONS "memset=sceClibMemset;memcpy=sceClibMemcpy_safe"
-	COMPILE_OPTIONS "-UFW_DEBUG;-DFW_DEBUG=1;-include;${CMAKE_CURRENT_SOURCE_DIR}/auth_reset_fat_compat.h")
+	COMPILE_OPTIONS "-UFW_DEBUG;-DFW_DEBUG=1;-DFAT_FORMAT_USER_KEEP_INLINE;-include;${CMAKE_CURRENT_SOURCE_DIR}/auth_reset_fat_compat.h;-Xautoinlinesize=0;-Xrelaxalias=0")
 target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf"

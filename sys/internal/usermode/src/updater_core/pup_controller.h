@@ -34,6 +34,15 @@ private:
 	__attribute__((noinline)) int getPupInfoCached(const char *fileName,
 						       SceUpdaterPupInformation *information);
 	int getPupInfoDirect(const char *fileName, SceUpdaterPupInformation *information);
+
+	static SceUID s_cachedPupFd;
+	static char *s_cachedPupPath;
+	static SceUpdaterPupInformation *s_cachedPupInfo;
+	static struct PupSegment *s_cachedSegments;
+	static int s_hasCachedHeader;
+	static SceUInt64 s_cachedSegmentCount;
+	static int s_hasCachedSegments;
+	static SceKernelLwMutexWork s_cacheMutex;
 #endif
 	int getSegmentInfo(const char *fileName, SceUInt64 segmentId, SceUInt64 *size,
 			   SceUInt64 *offset);

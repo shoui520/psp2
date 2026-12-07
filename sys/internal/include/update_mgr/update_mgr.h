@@ -104,6 +104,12 @@ int _sceSblUsSetSwInfoStr(const char *name, SceSize nameLength, const char *valu
 int _sceSblUsSetSwInfoBin(const char *name, SceSize nameLength, const void *value,
 			  SceSize valueLength);
 
+struct UpdateApplicableVersion;
+int _sceSblUsVerifyPupSegment(const char *path, SceUInt64 segmentIndex);
+int _sceSblUsVerifyPupWatermark(const char *path);
+int _sceSblUsVerifyPupAdditionalSign(const char *path);
+int _sceSblUsCheckSystemIntegrity(void);
+int _sceSblUsGetApplicableVersion(int type, struct UpdateApplicableVersion *version);
 int _sceSblUsVerifyPup(const char *path);
 int _sceSblUsVerifyPupHeader(const char *path);
 int _sceSblUsVerifyPupSegmentById(const char *path, SceUInt64 segmentId);
@@ -124,6 +130,11 @@ int _sceSblUsPowerControl(int operation, int flags);
 
 /* the stub library's wrappers */
 int sceSblUsVerifyPup(const char *path);
+int sceSblUsVerifyPupSegment(const char *path, SceUInt64 segmentIndex);
+int sceSblUsVerifyPupWatermark(const char *path);
+int sceSblUsVerifyPupAdditionalSign(const char *path);
+int sceSblUsCheckSystemIntegrity(void);
+int sceSblUsGetApplicableVersion(int type, struct UpdateApplicableVersion *version);
 int sceSblUsVerifyPupHeader(const char *path);
 int sceSblUsVerifyPupSegmentById(const char *path, SceUInt64 segmentId);
 int sceSblUsUpdateSpackage(int packageType, void *addr, SceSize size, uint32_t flags,

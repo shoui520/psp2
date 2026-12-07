@@ -2,7 +2,7 @@
  * console_info.h: the console information the shell records under ur0:ci (ur0:ci/prev,
  * ur0:temp/ci) and sends ("SceConsoleInfoSender", "SceConsoleInfoWriterJob": Sony's word for it):
  * its kinds, each kept as one record object, and the table of the records open. The files' and
- * the other names are ours (PLACEHOLDER: no record names them).
+ * the other names are ours (no record names them).
  */
 #ifndef _SHELL_CONSOLE_INFO_H
 #define _SHELL_CONSOLE_INFO_H
@@ -38,7 +38,7 @@
 #define CONSOLE_INFO_TEMP_DIR		"ur0:temp/ci"
 #define CONSOLE_INFO_PREV_DIR		"ur0:ci/prev"
 
-/* PLACEHOLDER: the file errors the records pass on (paf's) */
+/* the file errors the records pass on (paf's) */
 #define CONSOLE_INFO_ERROR_END_OF_FILE	-43
 #define CONSOLE_INFO_ERROR_INVALID_INDEX	-44
 #define CONSOLE_INFO_ERROR_NOT_FOUND		-2135994334	/* 0x80AF5022 */
@@ -47,7 +47,7 @@
 #define CONSOLE_INFO_BUFFER_SIZE	1024
 
 /*
- * PLACEHOLDER: a kind's record (1056 bytes, constructor 0x810E623E, vtable 0x8152FE90): its kind,
+ * a kind's record (1056 bytes, constructor 0x810E623E, vtable 0x8152FE90): its kind,
  * the size of its entries, the entry file open, the line being written, the entries' count, the
  * room left in the entry and the lines written to it. An entry is a header of "name=value"
  * fields joined by '&', then the lines, and its "nd=" count of lines.
@@ -121,7 +121,7 @@ int consoleInfoFormatLineCount(const ConsoleInfoRecord::Field *field, char *buf,
 int consoleInfoGetPlatform(void);
 int consoleInfoGetTelephony(int *restriction);
 
-/* PLACEHOLDER: a kind's record kept in the console only (no NP account; 0x810E74FC) */
+/* a kind's record kept in the console only (no NP account; 0x810E74FC) */
 class ConsoleInfoEntries : public ConsoleInfoRecord {
 public:
 	ConsoleInfoEntries(int type, int entrySize);
@@ -138,7 +138,7 @@ public:
 	}
 };
 
-/* PLACEHOLDER: the "ns" record (0x810E821C) */
+/* the "ns" record (0x810E821C) */
 class ConsoleInfoNs : public ConsoleInfoRecord {
 public:
 	ConsoleInfoNs(int entrySize);
@@ -150,7 +150,7 @@ public:
 	virtual unsigned int GetFieldCount();
 };
 
-/* PLACEHOLDER: the "uc" record (1056 bytes, 0x810F5DE8) */
+/* the "uc" record (1056 bytes, 0x810F5DE8) */
 class ConsoleInfoUc : public ConsoleInfoRecord {
 public:
 	ConsoleInfoUc();
@@ -180,7 +180,7 @@ static inline SceUInt64 consoleInfoSwap64(SceUInt64 v)
 #define CONSOLE_INFO_FILE_WRITE		(SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC)
 
 /*
- * PLACEHOLDER: a file of fixed-size records under ur0:ci (the console information files'
+ * a file of fixed-size records under ur0:ci (the console information files'
  * library, 0x813770FC-0x813777B0): its file, its name, the size of its records and its state.
  */
 class ConsoleInfoFile {
@@ -211,25 +211,25 @@ public:
 	int m_opened;
 };
 
-/* PLACEHOLDER: a flag of ur0:ci/file read (0x81376CDE) */
+/* a flag of ur0:ci/file read (0x81376CDE) */
 int consoleInfoFileReadFlag(int index, SceUInt8 *value, int mode);
-/* PLACEHOLDER: a flag of ur0:ci/file written (0x81376B04) */
+/* a flag of ur0:ci/file written (0x81376B04) */
 int consoleInfoFileWriteFlag(int index, SceUInt8 value, int mode);
-/* PLACEHOLDER: a 32-bit and a 64-bit value of ur0:ci/file read (0x81376CF8, 0x81376D16) */
+/* a 32-bit and a 64-bit value of ur0:ci/file read (0x81376CF8, 0x81376D16) */
 int consoleInfoFileReadInt(int index, SceUInt32 *value, int mode);
 int consoleInfoFileReadInt64(int index, SceUInt64 *value, int mode);
-/* PLACEHOLDER: a 32-bit value of ur0:ci/file added to (0x81376D36; the mode is not used) */
+/* a 32-bit value of ur0:ci/file added to (0x81376D36; the mode is not used) */
 int consoleInfoFileAddInt(int index, SceUInt32 value, int mode);
-/* PLACEHOLDER: a 32-bit and a 64-bit value of ur0:ci/file written (0x81376B3C, 0x81376B74) */
+/* a 32-bit and a 64-bit value of ur0:ci/file written (0x81376B3C, 0x81376B74) */
 int consoleInfoFileWriteInt(int index, SceUInt32 value, int mode);
 int consoleInfoFileWriteInt64(int index, SceUInt64 value, int mode);
-/* PLACEHOLDER: a registry key's text set and not empty (0x810F4B26) */
+/* a registry key's text set and not empty (0x810F4B26) */
 bool consoleInfoRegKeyIsSet(const char *category, const char *name);
 
 /* the "mi" record's process folder */
 #define CONSOLE_INFO_MI_PROC_DIR	"ur0:ci/mi/proc"
 
-/* PLACEHOLDER: a process event of the log (64 bytes): what happened to which title, when */
+/* a process event of the log (64 bytes): what happened to which title, when */
 struct ConsoleInfoMiEvent {
 	signed char state;		/* CONSOLE_INFO_MI_STATE_* */
 	signed char type;		/* the request's first attribute; 1 for the shell's own */
@@ -243,7 +243,7 @@ struct ConsoleInfoMiEvent {
 	SceUInt64 rtcTick;		/* the network time */
 };
 
-/* PLACEHOLDER: a title's record in its process file (96 bytes): the event that started it, its
+/* a title's record in its process file (96 bytes): the event that started it, its
    state, when it changed, and the time it was active and suspended */
 struct ConsoleInfoMiRecord {
 	ConsoleInfoMiEvent event;
@@ -254,7 +254,7 @@ struct ConsoleInfoMiRecord {
 	SceUInt64 suspendTime;
 };
 
-/* PLACEHOLDER: a title's process file, ur0:ci/mi/proc/<title> (136 bytes, 0x810E7D54) */
+/* a title's process file, ur0:ci/mi/proc/<title> (136 bytes, 0x810E7D54) */
 class ConsoleInfoProcFile : public ConsoleInfoFile {
 public:
 	ConsoleInfoProcFile(const char *titleId);
@@ -294,7 +294,7 @@ public:
 	char m_titleId[10];
 };
 
-/* PLACEHOLDER: an application's process file (0x810E804A) */
+/* an application's process file (0x810E804A) */
 class ConsoleInfoAppProcFile : public ConsoleInfoProcFile {
 public:
 	ConsoleInfoAppProcFile(const char *titleId)
@@ -306,12 +306,12 @@ public:
 	virtual int Update(const ConsoleInfoMiEvent *event);
 };
 
-/* PLACEHOLDER: an application's event (0x810E8204) */
+/* an application's event (0x810E8204) */
 bool consoleInfoIsAppEvent(const ConsoleInfoMiEvent *event);
 
 class ConsoleInfoMi;
 
-/* PLACEHOLDER: the process log written into the "mi" record (12 bytes, 0x810E76A0) */
+/* the process log written into the "mi" record (12 bytes, 0x810E76A0) */
 class ConsoleInfoMiProc {
 public:
 	ConsoleInfoMiProc(ConsoleInfoMi *owner);
@@ -327,7 +327,7 @@ public:
 	ConsoleInfoProcFile *m_current;
 };
 
-/* PLACEHOLDER: the "mi" record with an NP account (1068 bytes, 0x810E7554) */
+/* the "mi" record with an NP account (1068 bytes, 0x810E7554) */
 class ConsoleInfoMi : public ConsoleInfoRecord {
 public:
 	ConsoleInfoMi(int entrySize);
@@ -345,7 +345,7 @@ public:
 #define CONSOLE_INFO_PROC_LOG		"m.log"
 #define CONSOLE_INFO_PROC_LOG_COUNT	"m.cnt"
 
-/* PLACEHOLDER: the process event log, ur0:ci/m.log (28 bytes, 0x810F31F8): a ring of events, the
+/* the process event log, ur0:ci/m.log (28 bytes, 0x810F31F8): a ring of events, the
    next one written at m_next */
 class ConsoleInfoProcLog : public ConsoleInfoFile {
 public:
@@ -392,7 +392,7 @@ public:
 class ConsoleInfoCi;
 
 /*
- * PLACEHOLDER: a values file of the "ci" record (16 bytes, 0x810F3AF0): one value of m_size bytes
+ * a values file of the "ci" record (16 bytes, 0x810F3AF0): one value of m_size bytes
  * per field, ur0:temp/ci/ci<size>.dat while the record is made and ur0:ci/prev/ci/ci<size>.dat
  * once it is committed. Store writes the values now, Compare writes the lines of those changed.
  */
@@ -418,7 +418,7 @@ public:
 	int m_size;
 };
 
-/* PLACEHOLDER: the "ci" record's four values files: 32-bit, 64-bit and text values and the
+/* the "ci" record's four values files: 32-bit, 64-bit and text values and the
    network settings (20 bytes, 0x810F588C) */
 class ConsoleInfoCiFiles {
 public:
@@ -432,7 +432,7 @@ public:
 	ConsoleInfoCiValueFile *m_files[4];
 };
 
-/* PLACEHOLDER: the "ci" record with an NP account (1080 bytes, 0x810F394C): its values files,
+/* the "ci" record with an NP account (1080 bytes, 0x810F394C): its values files,
    and whether the system software changed since the record was last committed */
 class ConsoleInfoCi : public ConsoleInfoRecord {
 public:
@@ -613,7 +613,7 @@ struct ConsoleInfoCiRegField {
 	const char *m_type;
 };
 
-/* PLACEHOLDER: a values file of the fields a lookup gives by index, until it gives NULL (28 bytes,
+/* a values file of the fields a lookup gives by index, until it gives NULL (28 bytes,
    0x810F4294); the callbacks run before and after the values are stored */
 class ConsoleInfoCiFieldValueFile : public ConsoleInfoCiValueFile {
 public:
@@ -637,7 +637,7 @@ public:
 	Callback m_end;
 };
 
-/* PLACEHOLDER: the values file of the registry keys' fields, a 32-bit value each (16 bytes,
+/* the values file of the registry keys' fields, a 32-bit value each (16 bytes,
    0x810F4898) */
 class ConsoleInfoCiRegValueFile : public ConsoleInfoCiValueFile {
 public:
@@ -669,7 +669,7 @@ int consoleInfoCiGetVideoCount(ConsoleInfoCiIntField *field, int *value);
 int consoleInfoCiGetMusicCount(ConsoleInfoCiIntField *field, int *value);
 int consoleInfoCiGetPhotoCount(ConsoleInfoCiIntField *field, int *value);
 
-/* PLACEHOLDER: the console's activation data (an ini file's MID, DID, AID, OID, SVR and DIG
+/* the console's activation data (an ini file's MID, DID, AID, OID, SVR and DIG
    entries), read by 0x81361B3E; the struct's and its fields' names are ours */
 struct ShellActivationInfo {
 	ShellActivationInfo()
@@ -688,12 +688,13 @@ struct ShellActivationInfo {
 	bool hasDigest;
 };
 
-int shellActivationRead(ShellActivationInfo *info, int mode);
+/* devicePrefix: the device the file is on ("imc0:"), or NULL for ux0: */
+int shellActivationRead(ShellActivationInfo *info, const char *devicePrefix);
 
 /* a device's size and free space (0x8137E308) */
 int gameIoGetDeviceSpace(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize);
 
-/* PLACEHOLDER: an NP account ID is in the registry (/CONFIG/NP account_id; 0x81329E20) */
+/* an NP account ID is in the registry (/CONFIG/NP account_id; 0x81329E20) */
 int shellNpHasAccountId(int *has);
 
 /* the library made ready, its folders made (0x810E5964), and with the sender (0x810E5954) */
@@ -704,7 +705,7 @@ int shellConsoleInfoInit(void);
    queue ("SceConsoleInfoSendJobQueue") and its callbacks (0x810F2470) */
 int consoleInfoSenderReset(void);
 int consoleInfoSenderInit(void);
-/* PLACEHOLDER: the job sending the records: its function, the function run when it is done and
+/* the job sending the records: its function, the function run when it is done and
    the function's argument (0x810F2FA4-0x810F302C) */
 class ConsoleInfoSendDataJob : public paf::job::JobItem {
 public:
@@ -718,7 +719,7 @@ public:
 	int m_arg;
 };
 
-/* PLACEHOLDER: the sender's queue, and whether it is busy (0x810F2F4E) */
+/* the sender's queue, and whether it is busy (0x810F2F4E) */
 paf::job::JobQueue *consoleInfoSenderGetQueue(bool *busy);
 
 /* a kind's record made, opened into the table, written, read, closed (0x810E59A8-0x810E5C30) */

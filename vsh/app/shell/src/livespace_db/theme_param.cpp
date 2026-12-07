@@ -75,6 +75,17 @@ const IconParam *HomeProperty::GetIconParam(const char *titleId, int type) const
 	return NULL;
 }
 
+/* a file of the theme: the theme's folder and the file's name */
+void shellThemeInfoGetFilePath(const LsdbThemeInfo *info, paf::string *path,
+			       const paf::string &name)
+{
+	if (!name.empty()) {
+		*path = info->path + name;
+	} else {
+		*path = name;
+	}
+}
+
 static paf::string s_themeNameDefault("m_default");
 static paf::string s_themeNameParam("m_param");
 

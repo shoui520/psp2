@@ -602,3 +602,8 @@ void Bgdl_811329A2(SystemUpdateClient *client)
 {
 	s_client = client;
 }
+
+int systemUpdateError(int error)
+{
+	return error;
+}

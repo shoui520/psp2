@@ -44,7 +44,7 @@ struct ApplauncherIconView;
 /* an icon's data is livespace_db's LsdbIcon (its folder's LsdbFolder), as the data cache gives
    it */
 
-/* PLACEHOLDER: an icon of a page (72 bytes, vtable 0x8152F520; applauncher_icon.cpp) */
+/* an icon of a page (72 bytes, vtable 0x8152F520; applauncher_icon.cpp) */
 class ApplauncherIcon {
 public:
 	/* the icon of the data, its label from the data's title (the power icon's from the
@@ -73,6 +73,9 @@ public:
 	   label (0x810D0352), and its image loaded again (0x810D055C) */
 	void Reset(const LsdbIconPtr &data);
 	void Reload();
+#if !defined(FW_TYPE_CEX)
+	void ReloadAppHomeImage();
+#endif
 	/* PLACEHOLDER name: the icon's application started (a web link's in the browser), the
 	   launch effect played; 0 when nothing started (0x810D0566) */
 	int Launch();
@@ -124,23 +127,23 @@ public:
 	void SetLabel(const paf::wstring &label);
 #endif
 
-	paf::wstring m_label;			/* PLACEHOLDER: the label its widget shows */
-	ApplauncherIconView *m_icon;		/* PLACEHOLDER: its view from the icon pool */
-	ApplauncherPage *m_page;		/* PLACEHOLDER: the page it is on */
-	SceUInt32 m_launchLock;		/* PLACEHOLDER: not launched while it is set */
-	bool m_selected;			/* PLACEHOLDER: marked selected (Select, Unselect) */
-	bool m_hidden;				/* PLACEHOLDER: not shown (left out of the snaps) */
-	bool m_focusPending;			/* PLACEHOLDER: Focus asked before its widget came */
-	bool m_added;				/* PLACEHOLDER: just put on the home by entry #0 */
-	int m_slot;				/* PLACEHOLDER: its slot on the page */
-	ApplauncherPage *m_movePage;		/* PLACEHOLDER: the page its move began on */
-	int m_moveSlot;				/* PLACEHOLDER: the slot its move began in */
-	int m_homeSlot;				/* PLACEHOLDER: the slot it goes back to when moved aside */
-	paf::intrusive_ptr<paf::cache::CacheImageInterface> m_image;	/* PLACEHOLDER: its image */
-	LsdbIconPtr m_data;			/* PLACEHOLDER: its data */
-	bool m_unavailable;			/* PLACEHOLDER: a press shows an error, starts nothing */
-	bool m_removeEntry;			/* PLACEHOLDER: its title's topmenu entry removed with it */
-	/* PLACEHOLDER: the icon itself, kept from its creation to its delete (its view's effect
+	paf::wstring m_label;			/* the label its widget shows */
+	ApplauncherIconView *m_icon;		/* its view from the icon pool */
+	ApplauncherPage *m_page;		/* the page it is on */
+	SceUInt32 m_launchLock;		/* not launched while it is set */
+	bool m_selected;			/* marked selected (Select, Unselect) */
+	bool m_hidden;				/* not shown (left out of the snaps) */
+	bool m_focusPending;			/* Focus asked before its widget came */
+	bool m_added;				/* just put on the home by entry #0 */
+	int m_slot;				/* its slot on the page */
+	ApplauncherPage *m_movePage;		/* the page its move began on */
+	int m_moveSlot;				/* the slot its move began in */
+	int m_homeSlot;				/* the slot it goes back to when moved aside */
+	paf::intrusive_ptr<paf::cache::CacheImageInterface> m_image;	/* its image */
+	LsdbIconPtr m_data;			/* its data */
+	bool m_unavailable;			/* a press shows an error, starts nothing */
+	bool m_removeEntry;			/* its title's topmenu entry removed with it */
+	/* the icon itself, kept from its creation to its delete (its view's effect
 	   plays while it is set) */
 	paf::common::SharedPtr<ApplauncherIcon> m_self;
 #if !defined(FW_TYPE_CEX)
@@ -149,7 +152,7 @@ public:
 };
 
 /*
- * PLACEHOLDER: the home's wobble of an icon's view: its widget tipped about a normal that
+ * the home's wobble of an icon's view: its widget tipped about a normal that
  * swings back to upright, pushed by the page's moves and its own spin, and bobbed while the
  * icon is selected (96 bytes, applauncher_iconeffect.cpp)
  */
@@ -176,7 +179,7 @@ public:
 };
 
 /*
- * PLACEHOLDER: the edit's tilt of an icon's view: its widget falls back to the page's plane
+ * the edit's tilt of an icon's view: its widget falls back to the page's plane
  * and bounces, its tilt turned back with each bounce (56 bytes)
  */
 class ApplauncherIconTilt {
@@ -194,7 +197,7 @@ public:
 	float m_speed;				/* falling toward the plane */
 };
 
-/* PLACEHOLDER: an icon's view dropped in from above its slot (4 bytes) */
+/* an icon's view dropped in from above its slot (4 bytes) */
 class ApplauncherIconDrop {
 public:
 	ApplauncherIconDrop() : m_time(-1.0f)
@@ -207,7 +210,7 @@ public:
 	float m_time;
 };
 
-/* PLACEHOLDER: the effect an icon's view plays (160 bytes, its functions 0x810CC8D0 on) */
+/* the effect an icon's view plays (160 bytes, its functions 0x810CC8D0 on) */
 class ApplauncherIconEffect {
 public:
 	/* PLACEHOLDER names: made (0x810CC914), cleared (0x810CDD04), played
@@ -227,7 +230,7 @@ public:
 };
 
 /*
- * PLACEHOLDER: an icon's widgets, taken from the icon pool while the icon is shown (176
+ * an icon's widgets, taken from the icon pool while the icon is shown (176
  * bytes, 42 made by applauncherIconPoolCreate)
  */
 struct ApplauncherIconView {
@@ -242,7 +245,7 @@ struct ApplauncherIconView {
 };
 
 
-/* PLACEHOLDER: an icon taken off a page, as the page's saved order is told of it */
+/* an icon taken off a page, as the page's saved order is told of it */
 struct ApplauncherRemovedIcon {
 	int m_id;
 	int m_pageIndex;
@@ -250,7 +253,7 @@ struct ApplauncherRemovedIcon {
 };
 PAF_VECTOR_INLINE_DTOR(ApplauncherRemovedIcon)
 
-/* PLACEHOLDER: the image of a folder's child, and its surface, by its position in the folder */
+/* the image of a folder's child, and its surface, by its position in the folder */
 struct ApplauncherFolderImage {
 	int m_pos;
 	paf::intrusive_ptr<paf::cache::CacheImageInterface> m_image;
@@ -260,7 +263,7 @@ struct ApplauncherFolderSurface {
 	paf::intrusive_ptr<paf::graph::Surface> m_surface;
 };
 
-/* PLACEHOLDER: a folder's icon drawn from its children's surfaces by the icon capture
+/* a folder's icon drawn from its children's surfaces by the icon capture
    (SceShellIconCaptureManager), as a PNG the caller frees, its size given back (0x813C3A72) */
 void *applauncherIconCaptureFolder(const paf::vector<ApplauncherFolderSurface> *surfaces,
 				   int *size);
@@ -280,7 +283,7 @@ public:
 
 
 /*
- * PLACEHOLDER: a page's widgets, from the pool of three for the home's pages and one for a
+ * a page's widgets, from the pool of three for the home's pages and one for a
  * folder's (applauncher_pageview.cpp, 0x810C3B3C-0x810C61DC): the page's widget opened from its
  * template, the frames of its ten slots, the widget its icons go on, the edit's buttons and a
  * folder's name.
@@ -317,25 +320,25 @@ public:
 	void ShowSlotFrame(int slot, bool animate);
 	void HideSlotFrame(int slot, bool animate);
 
-	paf::ui::Widget *m_widget;		/* PLACEHOLDER: the page's widget, named after the view */
-	paf::ui::CompositeDrawer *m_slotFrames;	/* PLACEHOLDER: a plane for each slot's frame */
-	paf::ui::Widget *m_root;		/* PLACEHOLDER: the widget its icons go on, a button */
-	paf::ui::Widget *m_deleteButton;	/* PLACEHOLDER: the edit's buttons: the empty page */
+	paf::ui::Widget *m_widget;		/* the page's widget, named after the view */
+	paf::ui::CompositeDrawer *m_slotFrames;	/* a plane for each slot's frame */
+	paf::ui::Widget *m_root;		/* the widget its icons go on, a button */
+	paf::ui::Widget *m_deleteButton;	/* the edit's buttons: the empty page */
 	paf::ui::Widget *m_themeButton;		/* deleted, the theme chosen and a page added */
 	paf::ui::Widget *m_addButton;
-	paf::ui::TextBox *m_name;		/* PLACEHOLDER: a folder's name, edited in the edit */
-	bool m_nameHeld;			/* PLACEHOLDER: the name's show hold taken */
-	bool m_isFolder;			/* PLACEHOLDER: a folder's view */
-	bool m_slotShown[10];			/* PLACEHOLDER: each slot's frame shown */
-	ApplauncherPage *m_page;		/* PLACEHOLDER: the page it is taken for */
+	paf::ui::TextBox *m_name;		/* a folder's name, edited in the edit */
+	bool m_nameHeld;			/* the name's show hold taken */
+	bool m_isFolder;			/* a folder's view */
+	bool m_slotShown[10];			/* each slot's frame shown */
+	ApplauncherPage *m_page;		/* the page it is taken for */
 };
-/* PLACEHOLDER: a view taken from the pool for the page (the folder's for a folder's page), and
+/* a view taken from the pool for the page (the folder's for a folder's page), and
    given back to it (0x810C4A3A, 0x810C4E74) */
 ApplauncherPageView *applauncherPageViewGet(ApplauncherPage *page, bool fast);
 void applauncherPageViewRelease(ApplauncherPageView *view);
 
 /*
- * PLACEHOLDER: the theme chooser AppTabSetThemeMode shows (0x810C6498, 44 bytes, one at a
+ * the theme chooser AppTabSetThemeMode shows (0x810C6498, 44 bytes, one at a
  * time): a list of chips, the photo to pick, the page's image, the user's own wave and the 31
  * waves, with a cursor on the page's. The chips are made by the list's item factory.
  */
@@ -344,24 +347,24 @@ public:
 	ApplauncherThemeSelector();
 	~ApplauncherThemeSelector();
 
-	paf::ui::Widget *m_root;		/* PLACEHOLDER: the plane topmenu made for it */
-	paf::ui::Widget *m_frame;		/* PLACEHOLDER: the template's widgets: its frame, */
+	paf::ui::Widget *m_root;		/* the plane topmenu made for it */
+	paf::ui::Widget *m_frame;		/* the template's widgets: its frame, */
 	paf::ui::Widget *m_box;			/* the box, the cursor on the chosen chip */
 	paf::ui::Widget *m_cursor;
 	paf::ui::ListView *m_list;		/* and the list of chips */
-	int m_waitDialog;			/* PLACEHOLDER: the dialog while a photo converts */
-	int m_wallpaperIndex;			/* PLACEHOLDER: the wallpaper a pick started from */
+	int m_waitDialog;			/* the dialog while a photo converts */
+	int m_wallpaperIndex;			/* the wallpaper a pick started from */
 	bool reserved;				/* 0 at construction; not read */
-	bool m_photoPicking;			/* PLACEHOLDER: a photo pick open, */
+	bool m_photoPicking;			/* a photo pick open, */
 	bool m_wallpaperPicking;		/* and a wallpaper pick */
 	paf::common::SharedPtr<paf::job::JobItem> m_loadJob;	/* the page's image loaded */
 	paf::intrusive_ptr<paf::graph::Surface> m_image;	/* and the image */
 };
-/* PLACEHOLDER: the chooser made, taken down and the page it chose, once (0x810C6CD0,
+/* the chooser made, taken down and the page it chose, once (0x810C6CD0,
    0x810C6D84, 0x810C6DAC) */
 ApplauncherThemeSelector *applauncherThemeSelectorCreate(void);
 void applauncherThemeSelectorDestroy(void);
-/* PLACEHOLDER: the page the chooser chose, as it keeps it (its fields LsdbPage's, without
+/* the page the chooser chose, as it keeps it (its fields LsdbPage's, without
    its constructor) */
 struct ApplauncherThemePage {
 	paf::string themeFile;
@@ -370,7 +373,7 @@ struct ApplauncherThemePage {
 	int texHeight;
 	int imageWidth;
 	int imageHeight;
-	int reserved01;
+	int fontColor;
 };
 
 bool applauncherThemeSelectorGetPage(ApplauncherThemePage *page);
@@ -380,13 +383,13 @@ void applauncherBusyBegin(void);
 void applauncherBusyEnd(void);
 
 /*
- * PLACEHOLDER: a page of the home (its code in the file after this one, 0x810B297C on): its
+ * a page of the home (its code in the file after this one, 0x810B297C on): its
  * icons' slots, its state and its place in the scroller. The virtual functions the home calls
  * are named; the others are inferred from usage.
  */
 /* the slots of a page */
 #define APPLAUNCHER_PAGE_SLOTS		10
-/* PLACEHOLDER: the home's pages at most */
+/* the home's pages at most */
 #define APPLAUNCHER_PAGES_MAX		10
 
 class ApplauncherPageBase {
@@ -416,9 +419,9 @@ public:
 	int m_type;				/* 1: the last, empty page */
 	paf::common::SharedPtr<ApplauncherIcon> m_slots[APPLAUNCHER_PAGE_SLOTS];
 	int m_state;				/* 1: shown in place */
-	int m_moveSlot;				/* PLACEHOLDER: the slot an icon's move began in */
-	ApplauncherPageView *m_view;		/* PLACEHOLDER: its widgets, from the page pool */
-	bool m_changed;			/* PLACEHOLDER: an icon taken off it */
+	int m_moveSlot;				/* the slot an icon's move began in */
+	ApplauncherPageView *m_view;		/* its widgets, from the page pool */
+	bool m_changed;			/* an icon taken off it */
 	bool m_iconsLoaded;			/* its icons' widgets taken */
 	SceUInt8 tailPad[2];
 
@@ -429,7 +432,7 @@ public:
 };
 
 /*
- * PLACEHOLDER: the sway a page gives its icons while the wave fades in: a basis whose normal
+ * the sway a page gives its icons while the wave fades in: a basis whose normal
  * circles upright with the eased fade (68 bytes)
  */
 class ApplauncherPageSway {
@@ -483,9 +486,9 @@ public:
 	LsdbPage m_param;		/* what it was made from */
 	paf::ui::Widget *m_noticeText;		/* the notice page's text */
 	SceUInt32 noticePad;
-	ApplauncherPageSway m_sway;		/* PLACEHOLDER: its icons' sway */
-	paf::math::v4 m_prevPos;		/* PLACEHOLDER: its place on the last frame */
-	paf::math::v4 m_pos;			/* PLACEHOLDER: its place on this frame */
+	ApplauncherPageSway m_sway;		/* its icons' sway */
+	paf::math::v4 m_prevPos;		/* its place on the last frame */
+	paf::math::v4 m_pos;			/* its place on this frame */
 
 	/* an icon in every slot (0x810B4B0C) */
 	bool IsFull();
@@ -588,7 +591,7 @@ public:
 };
 
 /*
- * PLACEHOLDER: the page a folder's icon opens over the home, its icons read from the folder's
+ * the page a folder's icon opens over the home, its icons read from the folder's
  * page in the database (160 bytes, vtable 0x8152F2D4). The home keeps it as its ApplauncherPage
  * (m_appPage), its icon read through applauncherPageAsFolder: in Sony's build both are made on
  * ApplauncherPageBase, and the page methods it calls (AddIcon, UpdateFocusLinks, Load,
@@ -628,9 +631,9 @@ public:
 
 	paf::common::SharedPtr<ApplauncherIcon> m_icon;	/* the folder's icon it opened from */
 	int m_index;				/* the folder's page */
-	paf::string m_focusTitle;		/* PLACEHOLDER: the title given the focus */
-	bool m_select;				/* PLACEHOLDER: that icon selected too */
-	bool m_opened;				/* PLACEHOLDER: its icons put on it */
+	paf::string m_focusTitle;		/* the title given the focus */
+	bool m_select;				/* that icon selected too */
+	bool m_opened;				/* its icons put on it */
 	paf::ui::Widget *m_widget;
 	paf::common::SharedPtr<paf::job::JobItem> m_job;	/* its icons read */
 	paf::math::v4 m_iconPos;		/* where the folder's icon stood */
@@ -642,11 +645,11 @@ static inline ApplauncherFolderPage *applauncherPageAsFolder(ApplauncherPageBase
 	return static_cast<ApplauncherFolderPage *>(page);
 }
 
-/* PLACEHOLDER: where the slot's icon stands on a folder page, without one (0x810BB24A), and on
+/* where the slot's icon stands on a folder page, without one (0x810BB24A), and on
    a page of the home, at the home's scale (0x810D3B90, in a file not written yet) */
 paf::math::v2 applauncherFolderPageGetSlotPos(int slot);
 paf::math::v2 applauncherPageGetSlotPos(int slot);
-/* PLACEHOLDER: the folder renamed (0x810D00CE, in a file not written yet) */
+/* the folder renamed (0x810D00CE, in a file not written yet) */
 void applauncherFolderRename(ApplauncherIcon *folder, paf::wstring &name);
 /* PLACEHOLDER name: the timer's widget destroyed (its DestroyWidget; 0x810D40BC, the home
    page's file) */
@@ -740,55 +743,55 @@ public:
 	ApplauncherPageScroller m_scroller;
 	float m_scale;
 	int m_layer;				/* topmenu's layer the home is drawn in */
-	int m_snapId;				/* PLACEHOLDER: the snap ID of the page in view */
-	int m_backgroundState;			/* PLACEHOLDER: 2 while the background changes */
+	int m_snapId;				/* the snap ID of the page in view */
+	int m_backgroundState;			/* 2 while the background changes */
 	paf::intrusive_ptr<paf::cache::CacheImageInterface> m_task;	/* the background image's cache entry */
 	paf::string m_imagePath;
 	int m_waveType;
-	float m_texU;				/* PLACEHOLDER: the image's area in its texture */
+	float m_texU;				/* the image's area in its texture */
 	float m_texV;
 	float m_texScale[2];
 	float m_alpha;
 	paf::ui::Widget *m_background;
 	paf::ui::ScrollView *m_scrollView;
 	paf::ui::Widget *m_foreground;
-	paf::ui::Widget *m_editBar;		/* PLACEHOLDER: the edit's bar of buttons */
-	int m_editRequest;			/* PLACEHOLDER: the edit state asked for */
-	int m_editState;			/* PLACEHOLDER: 2 opens the edit, 4 and 5 decide it */
+	paf::ui::Widget *m_editBar;		/* the edit's bar of buttons */
+	int m_editRequest;			/* the edit state asked for */
+	int m_editState;			/* 2 opens the edit, 4 and 5 decide it */
 	ApplauncherPageIndicator *m_indicator;
 	bool m_ready;
 	int m_mode;
-	float m_fade[2];			/* PLACEHOLDER: the wave's fade, and eased (quad out) */
-	float m_fadeTime;			/* PLACEHOLDER: seconds since the fade began (m_mode 0 in, 1 out) */
+	float m_fade[2];			/* the wave's fade, and eased (quad out) */
+	float m_fadeTime;			/* seconds since the fade began (m_mode 0 in, 1 out) */
 	paf::ui::Widget *m_overlay;
 	bool m_homeFlags[3];
 	int m_waitDialog;			/* the waiting dialog's ID, -1 without one */
-	bool m_imageCached;			/* PLACEHOLDER: the background image taken from the surface pool */
+	bool m_imageCached;			/* the background image taken from the surface pool */
 	paf::math::v2 m_dragPos;
-	int m_waitingAppCount;			/* PLACEHOLDER: the applications with no room yet */
+	int m_waitingAppCount;			/* the applications with no room yet */
 #if !defined(FW_TYPE_CEX)
 	bool m_appHomeChecked;
 #endif
-	ApplauncherPage *m_noticePage;		/* PLACEHOLDER: the page saying why no more fit */
-	int m_appCount;				/* PLACEHOLDER: the applications on the home */
-	int m_folderCount;			/* PLACEHOLDER: the folders on the home (the full home's text) */
-	bool m_viewHeld;			/* PLACEHOLDER: the view's shows held */
+	ApplauncherPage *m_noticePage;		/* the page saying why no more fit */
+	int m_appCount;				/* the applications on the home */
+	int m_folderCount;			/* the folders on the home (the full home's text) */
+	bool m_viewHeld;			/* the view's shows held */
 	bool m_waveUpdated;
 	int m_dropIndex;
 	int m_dropPage;
-	bool m_openAnimate;			/* PLACEHOLDER: the opening kept animated */
+	bool m_openAnimate;			/* the opening kept animated */
 	paf::string m_appName;
-	ApplauncherPage *m_appPage;		/* PLACEHOLDER: the page of the application named */
-	paf::common::SharedPtr<ApplauncherIcon> m_appIcon;	/* PLACEHOLDER: the closed page's focus */
-	float m_appIconTime;			/* PLACEHOLDER: seconds it has waited for its widget */
+	ApplauncherPage *m_appPage;		/* the page of the application named */
+	paf::common::SharedPtr<ApplauncherIcon> m_appIcon;	/* the closed page's focus */
+	float m_appIconTime;			/* seconds it has waited for its widget */
 	LsdbEventListener *m_lsdbListener;
 };
 
 /* the icon being dragged, while one is (0x81555254) */
 extern paf::common::SharedPtr<ApplauncherIcon> g_applauncherDragItem;
-/* PLACEHOLDER: the icon moved aside for the dragged one (0x8155525C, the page's file) */
+/* the icon moved aside for the dragged one (0x8155525C, the page's file) */
 extern paf::common::SharedPtr<ApplauncherIcon> g_applauncherMoveIcon;
-/* PLACEHOLDER: the icon the dragged one is over (0x81555264, the page's file) */
+/* the icon the dragged one is over (0x81555264, the page's file) */
 extern paf::common::SharedPtr<ApplauncherIcon> g_applauncherDropTarget;
 /* PLACEHOLDER names: the time the icons move aside from an opened one in, 375 ms
    (0x8150781C), the icons' move time, 275 ms (0x81507820), and the time they come back in,
@@ -797,30 +800,30 @@ extern paf::common::SharedPtr<ApplauncherIcon> g_applauncherDropTarget;
 extern const float g_applauncherIconAsideTime;
 extern const float g_applauncherIconMoveTime;
 extern const float g_applauncherIconRestoreTime;
-/* PLACEHOLDER: the time a view is held for before its hold event, 1000 ms (0x81507DE8, the
+/* the time a view is held for before its hold event, 1000 ms (0x81507DE8, the
    icon pool's file) */
 extern float g_applauncherIconHoldTime;
-/* PLACEHOLDER: the time an icon moves to its slot in the edit, 750 ms (0x81507478, in a file
+/* the time an icon moves to its slot in the edit, 750 ms (0x81507478, in a file
    of shared times beside 0x8150746C-0x81507474, not written yet) */
 extern const float g_applauncherEditMoveTime;
-/* PLACEHOLDER: the depth the icons stand at in the edit, -200 (0x81507474, the same file) */
+/* the depth the icons stand at in the edit, -200 (0x81507474, the same file) */
 extern const float g_applauncherEditDepth;
-/* PLACEHOLDER: the time an icon moves into a folder in, 250 ms (0x8150746C, the same file;
+/* the time an icon moves into a folder in, 250 ms (0x8150746C, the same file;
    PutInFolder and 0x810D2C58) */
 extern const float g_applauncherFolderMoveTime;
-/* PLACEHOLDER: the icons' tilt effect moved on a frame (0x810CF2AA), and the drag left
+/* the icons' tilt effect moved on a frame (0x810CF2AA), and the drag left
    when the dragged widget is in its drag mode (0x810D1DE6) */
 void applauncherIconEffectUpdate(void);
 void applauncherIconCancelDrag(void);
-/* PLACEHOLDER: the pages' first load done (0x810B3502), and the home's start marked done
+/* the pages' first load done (0x810B3502), and the home's start marked done
    once (0x810B3B36), both in the page's file */
 bool applauncherPagesLoaded(void);
 void applauncherPagesSetStarted(void);
-/* PLACEHOLDER: the applauncher's request kept, outside the IDU mode and without one
+/* the applauncher's request kept, outside the IDU mode and without one
    (0x810B8830, applauncher_page.cpp). Its one argument is not read: an icon's view gives it as
    an event callback (the event's type), the page views their page */
 void applauncherPagesHoldRequest(void *arg);
-/* PLACEHOLDER: the IconCacheManager, its manager first (0x815553B0, the icon cache's file) */
+/* the IconCacheManager, its manager first (0x815553B0, the icon cache's file) */
 class ApplauncherIconCache {
 public:
 	/* (0x810BD248) */
@@ -829,24 +832,24 @@ public:
 	paf::cache::CacheManager *m_manager;
 };
 extern ApplauncherIconCache *g_applauncherIconCache;
-/* PLACEHOLDER: the dragged icon's widget put back in its icon mode and the home told whether a
+/* the dragged icon's widget put back in its icon mode and the home told whether a
    folder or an icon was let go (0x810BCB44) */
 void applauncherIconWidgetLeaveDrag(ApplauncherIconView *view);
-/* PLACEHOLDER: an icon made for the data, on the plugin (0x810CFD82, the icon's file) */
+/* an icon made for the data, on the plugin (0x810CFD82, the icon's file) */
 paf::common::SharedPtr<ApplauncherIcon> applauncherIconCreate(paf::Plugin *plugin,
 							 const LsdbIconPtr &data);
-/* PLACEHOLDER: an icon's size on a folder's page (0x810BBE8C) and on a page (0x810BBEAE), by
+/* an icon's size on a folder's page (0x810BBE8C) and on a page (0x810BBEAE), by
    the model; its label's colour from its page's (0x810BCB94); and its mark set by the sort
    (0x810BBE66) (the icon widget's file) */
 float applauncherIconWidgetFolderSize(void);
 float applauncherIconWidgetSize(void);
 void applauncherIconWidgetUpdateLabel(ApplauncherIconView *view);
 void applauncherIconWidgetUpdateMark(ApplauncherIconView *view);
-/* PLACEHOLDER: a free view taken for the icon (0x810BBED0), and given back, shrunk away first
+/* a free view taken for the icon (0x810BBED0), and given back, shrunk away first
    when animated (0x810BC560) (the icon pool's file) */
 ApplauncherIconView *applauncherIconPoolAlloc(const paf::common::SharedPtr<ApplauncherIcon> &icon);
 void applauncherIconPoolFree(ApplauncherIconView *view, bool animate);
-/* PLACEHOLDER: a view put in the edit, its pose taken when animated (0x810BC8D0), and out
+/* a view put in the edit, its pose taken when animated (0x810BC8D0), and out
    (0x810BCA36); its label set (0x810BCA56); dropped in (0x810BCA64); its icon's position
    (0x810BCA72); and its drag begun (0x810BCABA) (the icon pool's file) */
 void applauncherIconWidgetBeginEdit(ApplauncherIconView *view, bool animate);
@@ -872,7 +875,7 @@ ApplauncherPage *applauncherHomeGetNextPage(ApplauncherPage *page);
 /* the parameters of the page in view copied out (0x810ACFAA), and set (0x810AD192) */
 void applauncherHomeGetPageParam(LsdbPage *param);
 void applauncherHomeSetPageParam(const LsdbPage *param);
-/* PLACEHOLDER: the background's change timed out: the page in view's background shown
+/* the background's change timed out: the page in view's background shown
    (0x810B1964) */
 void applauncherHomeOnBackgroundTimeout(SceInt32 type, paf::ui::Handler *self, paf::ui::Event *e,
 					void *data);
@@ -881,10 +884,10 @@ void applauncherHomeOnBackgroundTimeout(SceInt32 type, paf::ui::Handler *self, p
 void applauncherHomeCloseAppPage(bool keepFocus);
 /* the view moved to the page at once, unless it is the application's page (0x810AD466) */
 void applauncherHomeJumpTo(ApplauncherPage *page);
-/* PLACEHOLDER: the folder page closed, back into its icon (0x810BAEFC, ApplauncherFolderPage's
+/* the folder page closed, back into its icon (0x810BAEFC, ApplauncherFolderPage's
    file) */
 void applauncherIconPoolCloseAppPage(ApplauncherPage *page);
-/* PLACEHOLDER: the image of the path loaded by the DataCacheManager into the image's cache, on
+/* the image of the path loaded by the DataCacheManager into the image's cache, on
    the queue (NULL: the manager's), read straight from the file when directLoad is set
    (0x810BA5A2, applauncher_datacache.cpp) */
 int applauncherDataCacheLoad(const paf::string &path,
@@ -925,18 +928,18 @@ void applauncherInterfaceScrollToFirst(void);
 /* the interface's entry #11: the icon image of the application's folder loaded (0x810B088E) */
 void applauncherInterfaceLoadIconImage(const char *dir,
 				       paf::intrusive_ptr<paf::cache::CacheImageInterface> *image);
-/* PLACEHOLDER: the interface's entry #3: the image of the title's icon, else the image asked of
+/* the interface's entry #3: the image of the title's icon, else the image asked of
    the pages; false without either (0x810B0896) */
 bool applauncherInterfaceGetIconImage(paf::intrusive_ptr<paf::cache::CacheImageInterface> *image,
 				      const paf::string &titleId, void *param, void *data);
-/* PLACEHOLDER: the icon effect of the title ended (0x810CE48A), and any (0x810CE4E2) */
+/* the icon effect of the title ended (0x810CE48A), and any (0x810CE4E2) */
 void applauncherIconEffectEnd(const paf::string &titleId);
 void applauncherIconEffectEndAll(void);
-/* PLACEHOLDER: the icon image (sce_sys/icon0.png) of the application's folder loaded into the
+/* the icon image (sce_sys/icon0.png) of the application's folder loaded into the
    icon cache (0x810D1F44) */
 void applauncherIconLoadImage(const char *dir,
 			      paf::intrusive_ptr<paf::cache::CacheImageInterface> *image);
-/* PLACEHOLDER: the image of the title asked of the pages (0x810B350E, the page's file) */
+/* the image of the title asked of the pages (0x810B350E, the page's file) */
 void applauncherPagesRequestImage(const paf::string &titleId, void *param, void *data);
 
 /* PLACEHOLDER names: the interface's entry #12, the title's icon marked for an update
@@ -944,7 +947,7 @@ void applauncherPagesRequestImage(const paf::string &titleId, void *param, void 
    (0x810B0EA2) */
 int applauncherInterfaceMarkAppUpdate(const char *titleId);
 int applauncherInterfaceRequestAppData(const char *titleId);
-/* PLACEHOLDER: the title's data asked of the data cache, but for Welcome Park (0x810B33D6, the
+/* the title's data asked of the data cache, but for Welcome Park (0x810B33D6, the
    page's file) */
 void applauncherPagesRequestData(const paf::string &titleId);
 
@@ -956,7 +959,7 @@ void applauncherInterfaceClearRequest(void);
 void applauncherHomeHideWave(void);
 
 /*
- * PLACEHOLDER: what a title's change log opened over another application calls once it closes:
+ * what a title's change log opened over another application calls once it closes:
  * the title, the value and argument it was opened with, and 1
  */
 typedef int (*ApplauncherChangeLogCallback)(const paf::string *titleId, int value, void *arg,
@@ -976,14 +979,14 @@ int applauncherInterfaceRefreshTheme(void);
 int applauncherInterfaceReloadTheme(void);
 /* PLACEHOLDER name: the interface's entry #26, the kept request marked (0x810B17D8) */
 int applauncherInterfaceSetRequest(void);
-/* PLACEHOLDER: what a theme read by applauncherThemeReload gives the home: each page's
+/* what a theme read by applauncherThemeReload gives the home: each page's
    background and each of its icons' data, in the order of shellThemeGetIconTitles */
 struct ApplauncherThemeData {
 	paf::vector<paf::common::SharedPtr<LsdbPage> > m_pages;
 	paf::vector<LsdbIconPtr > m_apps;
 };
 
-/* PLACEHOLDER: the theme read last applied to the pages and icons, and let go of
+/* the theme read last applied to the pages and icons, and let go of
    (0x810B1302) */
 void applauncherHomeApplyTheme(void);
 /* PLACEHOLDER names: the titles a theme gives icons for (twenty), their count given
@@ -993,7 +996,7 @@ const char **shellThemeGetIconTitles(SceUInt32 *count);
 void applauncherIconCacheClearPath(const paf::string &path);
 void applauncherIconCacheMakeSpace(void);
 
-/* PLACEHOLDER: topmenu_plugin's function that gives the object held while a dialog of the home
+/* topmenu_plugin's function that gives the object held while a dialog of the home
    (the change log, "about this game") is open; its 28th virtual function lets it go */
 #define TOPMENU_PLUGIN_FUNC_HOLD		51
 
@@ -1048,7 +1051,7 @@ void applauncherIconInfoClose(void);
 void applauncherIconInfoEnter(const paf::common::SharedPtr<ApplauncherIcon> &icon,
 			      void *context);
 
-/* PLACEHOLDER: a version's change information: its app_ver as a number (1.23 is 123), and its
+/* a version's change information: its app_ver as a number (1.23 is 123), and its
    text */
 struct ApplauncherChangeInfoEntry {
 	ApplauncherChangeInfoEntry(SceUInt32 version, const paf::string &text)
@@ -1061,7 +1064,7 @@ struct ApplauncherChangeInfoEntry {
 };
 
 /*
- * PLACEHOLDER: an application's change information (its sce_sys/changeinfo XML), read in a job
+ * an application's change information (its sce_sys/changeinfo XML), read in a job
  * and given as the RichText's marked-up text (applauncher_changeinfo.cpp, 0x810C9E24-0x810CAC4A).
  * The constructor is the vector's.
  */
@@ -1089,11 +1092,11 @@ public:
 	paf::vector<ApplauncherChangeInfoEntry *> m_entries;
 };
 
-/* PLACEHOLDER: the version as "1.23" (or "12.34"), a version over 99.99 an error (0x810CAE92) */
+/* the version as "1.23" (or "12.34"), a version over 99.99 an error (0x810CAE92) */
 int applauncherChangeInfoVersionToString(SceUInt32 version, paf::string *text);
 
 /*
- * PLACEHOLDER: a dialog's handler that calls the function with the dialog's value, the button and
+ * a dialog's handler that calls the function with the dialog's value, the button and
  * its argument (0x810BA6FC, 0x810BA710)
  */
 class ApplauncherDialogHandler : public CommonGuiDialogHandler {
@@ -1111,7 +1114,7 @@ public:
 };
 
 /*
- * PLACEHOLDER: a message dialog's open handler: the dialog shows the text of the error its type
+ * a message dialog's open handler: the dialog shows the text of the error its type
  * holds, with no default or cancel button, when the error has one of its own (0x810BA724,
  * 0x810BA76A)
  */
@@ -1122,28 +1125,28 @@ public:
 	virtual void operator()(CommonGuiMessageDialogParam *param);
 };
 
-/* PLACEHOLDER: the resource ID of an error's text, the generic one for the others (0x810BA734) */
+/* the resource ID of an error's text, the generic one for the others (0x810BA734) */
 SceUInt32 applauncherGetErrorTextId(int error);
 #define APPLAUNCHER_ERROR_TEXT_GENERIC		0xC51AA4A4
-/* PLACEHOLDER: the theme's UI refreshed, on the main thread (0x810B28B0) */
+/* the theme's UI refreshed, on the main thread (0x810B28B0) */
 void applauncherHomeOnRefreshThemeUI(void *data);
-/* PLACEHOLDER: a job's end, the semaphore given released (0x810B28B8) */
+/* a job's end, the semaphore given released (0x810B28B8) */
 class ApplauncherLsdbJob;
 void applauncherHomeOnJobDone(ApplauncherLsdbJob *job, void *data);
 
-/* PLACEHOLDER: the interface's entry #2: livearea_plugin waited for and its LiveArea opened, the
+/* the interface's entry #2: livearea_plugin waited for and its LiveArea opened, the
    icon of the title in focus faded in once its image is ready (0x810AFF96) */
 int applauncherInterfaceOpenLiveArea(const LsdbAppInfoPtr *app, bool animate);
-/* PLACEHOLDER: the icon's image ready or given up: the opening let go on (0x810B28C2) */
+/* the icon's image ready or given up: the opening let go on (0x810B28C2) */
 void applauncherHomeOnIconImage(SceInt32 type, paf::ui::Handler *self, paf::ui::Event *e,
 				void *data);
 /* livearea_plugin's GetInterface(1), fetched once (0x810A971E) */
 ShellPluginInterface *applauncherHomeGetLivearea(void);
-/* PLACEHOLDER: the folder page made from its icon, the one open closed first (0x810BAEBE,
+/* the folder page made from its icon, the one open closed first (0x810BAEBE,
    ApplauncherFolderPage's file) */
 ApplauncherPage *applauncherIconPoolOpenAppPage(const paf::common::SharedPtr<ApplauncherIcon> &icon,
 						const char *name, bool animate);
-/* PLACEHOLDER: the IconCacheManager's image of the path, loaded (0x810BD3A6) and cleared
+/* the IconCacheManager's image of the path, loaded (0x810BD3A6) and cleared
    (0x810BD482) */
 int applauncherIconCacheLoad(const paf::string &path,
 			     paf::intrusive_ptr<paf::cache::CacheImageInterface> *image,
@@ -1154,57 +1157,58 @@ void applauncherIconCacheClear(paf::intrusive_ptr<paf::cache::CacheImageInterfac
 /* the overlay faded in (0x810AF160), and out (0x810AF184) */
 void applauncherHomeShowOverlay(void);
 void applauncherHomeHideOverlay(void);
-/* PLACEHOLDER: the pages kept loaded set to the count (0x810B3338, the page's file) */
+/* the pages kept loaded set to the count (0x810B3338, the page's file) */
 void applauncherPagesSetCount(int count);
 
-/* PLACEHOLDER: the icon taken off its page (0x810B4408), and deleted (0x810CFE1C) */
+/* the icon taken off its page (0x810B4408), and deleted (0x810CFE1C) */
 void applauncherIconRemove(paf::common::SharedPtr<ApplauncherIcon> icon, bool fromFolder);
-/* PLACEHOLDER: the icon taken off its page alone, no folder and no focus moves (0x810B4C02) */
+/* the icon taken off its page alone, no folder and no focus moves (0x810B4C02) */
 void applauncherIconDetach(ApplauncherIcon *icon);
 void applauncherIconDelete(paf::common::SharedPtr<ApplauncherIcon> &icon, bool removeEntry,
 			   bool animate);
-/* PLACEHOLDER: the folders' icons drawn again from their children and saved (0x810B7FE0) */
+/* the folders' icons drawn again from their children and saved (0x810B7FE0) */
 void applauncherPagesRemoveIcons(paf::vector<ApplauncherRemovedIcon> *icons);
-/* PLACEHOLDER: livespace_db's export, not declared there yet: the title's application taken
+/* livespace_db's export, not declared there yet: the title's application taken
    off, whole with its folder or not */
 extern "C" int SceLsdb_DE0DA538(AppInfoSClient *client, const paf::string *titleId,
 	LsdbIconPtr *icon, int *pageNo, bool theme);
-/* PLACEHOLDER: livespace_db's export, not declared there yet: the icon image of the row, as a
+/* livespace_db's export, not declared there yet: the icon image of the row, as a
    shared blob, the result in *pResult */
 extern "C" paf::common::SharedPtr<DbBlob> SceLsdb_41185388(AppInfoSClient *client,
 	const SceInt64 *rowid, int *pResult);
-/* PLACEHOLDER: livespace_db's export, not declared there yet: the pages' rows read from the
+/* livespace_db's export, not declared there yet: the pages' rows read from the
    page given */
 extern "C" int SceLsdb_8FAD093B(AppInfoSClient *client, int pageNo, unsigned int flags,
 	LsdbPageList *pages);
-/* PLACEHOLDER: livespace_db's export, not declared there yet: an icon's fields written, its
+/* livespace_db's export, not declared there yet: an icon's fields written, its
    image given */
-/* PLACEHOLDER: livespace_db's export, not declared there yet: the pages' rows written */
+/* livespace_db's export, not declared there yet: the pages' rows written */
 extern "C" int SceLsdb_6769DBC4(AppInfoSClient *client, paf::vector<int> *pageNos,
 	LsdbPageList *pages);
-/* PLACEHOLDER: livespace_db's export, not declared there yet: icons moved */
+/* livespace_db's export, not declared there yet: icons moved */
 extern "C" int SceLsdb_BF7AFB42(AppInfoSClient *client, paf::vector<int> *fromPages,
 	paf::vector<int> *fromPositions, paf::vector<int> *toPages, paf::vector<int> *toPositions);
 extern "C" int SceLsdb_C1A82AC8(AppInfoSClient *client, int pageNo, const LsdbIconPtr *icon,
 	unsigned int fields, const void *image, int imageSize);
-extern "C" int SceLsdb_B33FE18E(AppInfoSClient *client, const paf::string &titleId, bool whole, int flags);
-/* PLACEHOLDER: livespace_db's exports, not declared there yet: a page added at a number, and a
+extern "C" int SceLsdb_B33FE18E(AppInfoSClient *client, const paf::string *titleId, bool removeFolder,
+	int *pageNo);
+/* livespace_db's exports, not declared there yet: a page added at a number, and a
    folder made of an icon */
 extern "C" int SceLsdb_3387B5A3(AppInfoSClient *client, int pageNo, LsdbIconList *icons,
 	LsdbPage *page);
 extern "C" int SceLsdb_E786531F(AppInfoSClient *client, int pageNo, const LsdbIconPtr *icon,
 	const LsdbIconPtr *folderIcon, const void *image, int imageSize);
 
-/* PLACEHOLDER: an icon's type for the power icon, whose title ID the home reads as "power" */
+/* an icon's type for the power icon, whose title ID the home reads as "power" */
 #define APPLAUNCHER_ICON_TYPE_POWER	6
 
-/* PLACEHOLDER: a system application's icon (NPXS10xxx below 150, PCSI90016, PS4 Link on a
+/* a system application's icon (NPXS10xxx below 150, PCSI90016, PS4 Link on a
    demo unit; any icon not an application's) (0x810CF650) */
 int applauncherIconIsSystem(const LsdbIconPtr *icon);
-/* PLACEHOLDER: the home's titles in their default order, ten to a page (0x810C996C) */
+/* the home's titles in their default order, ten to a page (0x810C996C) */
 int applauncherDefaultLayout(paf::vector<paf::string> *titles);
 
-/* PLACEHOLDER: the 42 icons of the pool dimmed or not (0x810BCC60, the icon pool's file) */
+/* the 42 icons of the pool dimmed or not (0x810BCC60, the icon pool's file) */
 void applauncherIconPoolSetDim(bool dim);
 
 /* a DeletePageJob for the page put on the queue (0x811C5986) */
@@ -1217,7 +1221,7 @@ paf::common::SharedPtr<paf::job::JobItem> applauncherCreateNewPageJobStart(
 	paf::job::JobQueue *queue, int page, const paf::vector<LsdbAppInfoPtr> &icons,
 	const LsdbPage &param, void *callback, void *userData);
 
-/* PLACEHOLDER: what the database jobs (0x811C5xxx) keep after paf's JobItem: the function
+/* what the database jobs (0x811C5xxx) keep after paf's JobItem: the function
    called when done with its argument, and what the database returned */
 class ApplauncherLsdbJob;
 typedef void (*ApplauncherLsdbJobCallback)(ApplauncherLsdbJob *job, void *arg);
@@ -1230,7 +1234,7 @@ public:
 	bool m_done;
 };
 
-/* PLACEHOLDER: the database jobs the pages read through, by the names Sony gives them: the pages
+/* the database jobs the pages read through, by the names Sony gives them: the pages
    counted (GetTotalPageJob), the icons of pages (GetPageLayoutJob), their parameters
    (GetPageThemeJob), the icons counted (GetIconNumJob), a title's icon (GetIconInfoJob) */
 class GetTotalPageJob : public ApplauncherLsdbJob {
@@ -1264,7 +1268,7 @@ public:
 	LsdbIconPtr m_icon;
 };
 
-/* PLACEHOLDER: Sony's job name (0x811C6A18 makes it, 0x811C6BF2 puts it on the queue): a
+/* Sony's job name (0x811C6A18 makes it, 0x811C6BF2 puts it on the queue): a
    folder made in the database, its icon the database gives back copied into the one given */
 class CreateNewFolderJob : public ApplauncherLsdbJob {
 public:
@@ -1274,7 +1278,7 @@ public:
 	LsdbIconPtr m_folder;		/* the folder's icon the database made */
 	LsdbIconPtr m_data;		/* the folder's icon given, filled when done */
 };
-/* PLACEHOLDER: a CreateNewFolderJob done: its folder's icon copied into the one given, and the
+/* a CreateNewFolderJob done: its folder's icon copied into the one given, and the
    icon of the same row updated (0x810D1FF6) */
 void applauncherIconFolderCreated(ApplauncherLsdbJob *job, void *arg);
 paf::common::SharedPtr<paf::job::JobItem> applauncherCreateNewFolderJobStart(
@@ -1282,7 +1286,7 @@ paf::common::SharedPtr<paf::job::JobItem> applauncherCreateNewFolderJobStart(
 	const paf::vector<ApplauncherFolderSurface> &images, ApplauncherLsdbJobCallback callback,
 	void *arg);
 
-/* PLACEHOLDER: those jobs put on the queue (0x811C5A3C, 0x811C4E4C, 0x811C5172, 0x811C4F52,
+/* those jobs put on the queue (0x811C5A3C, 0x811C4E4C, 0x811C5172, 0x811C4F52,
    0x811C5D92) */
 paf::common::SharedPtr<paf::job::JobItem> applauncherGetTotalPageJobStart(
 	paf::job::JobQueue *queue, ApplauncherLsdbJobCallback callback, void *arg);
@@ -1297,7 +1301,7 @@ paf::common::SharedPtr<paf::job::JobItem> applauncherGetIconNumJobStart(
 paf::common::SharedPtr<paf::job::JobItem> applauncherGetIconInfoJobStart(
 	paf::job::JobQueue *queue, const paf::string &titleId, ApplauncherLsdbJobCallback callback,
 	void *arg);
-/* PLACEHOLDER: a SetIconInfoJob for the page's icon (the flag's use not read yet) put on the
+/* a SetIconInfoJob for the page's icon (the flag's use not read yet) put on the
    queue (0x811C5F38) */
 paf::common::SharedPtr<paf::job::JobItem> applauncherSetIconInfoJobStart(
 	paf::job::JobQueue *queue, int page, const LsdbIconPtr &icon, int flag,
@@ -1350,33 +1354,33 @@ paf::common::SharedPtr<paf::job::JobItem> applauncherCreateNewPageAndInsertAppJo
 	const paf::vector<LsdbAppInfoPtr> &icons, const LsdbIconPtr &icon,
 	ApplauncherLsdbJobCallback callback, void *arg);
 
-/* PLACEHOLDER: what the interface's entry #0 is given: an application to put on the home or to
+/* what the interface's entry #0 is given: an application to put on the home or to
    rewrite there */
 struct ApplauncherInstallRequest {
 	LsdbIconPtr icon;			/* its icon's row */
 	LsdbAppInfoPtr app;			/* its parameters */
-	paf::vector<LsdbAppInfoPtr> icons;	/* PLACEHOLDER: the rows written with it */
-	int diff;				/* PLACEHOLDER: what changed, for mode 1 */
+	paf::vector<LsdbAppInfoPtr> icons;	/* the rows written with it */
+	int diff;				/* what changed, for mode 1 */
 	bool focus;				/* its page shown and its icon given the focus */
-	int mode;				/* PLACEHOLDER: 0 put in, 1 what changed rewritten,
+	int mode;				/* 0 put in, 1 what changed rewritten,
 						   2 rewritten */
 };
 
-/* PLACEHOLDER: livespace_db's exports, not declared there yet: an application's _eboot_attr,
+/* livespace_db's exports, not declared there yet: an application's _eboot_attr,
    LAREA_TYPE and #_promote_attr */
 extern "C" SceInt64 SceLsdb_45B38A03(const LsdbAppInfoPtr *app);
 extern "C" SceInt64 sceLsdbGetMetaContentsPath(const LsdbAppInfoPtr *app);
 extern "C" SceInt64 SceLsdb_0B16523B(const LsdbAppInfoPtr *app);
 
 
-/* PLACEHOLDER: the pages read again (0x810B31DE, applauncher_pages.cpp) */
+/* the pages read again (0x810B31DE, applauncher_pages.cpp) */
 void applauncherPagesReload(void);
-/* PLACEHOLDER: the wallpapers no page uses deleted (0x810B3482), and a folder's removed icons
+/* the wallpapers no page uses deleted (0x810B3482), and a folder's removed icons
    told to the database, its icon updated then (0x810B358C) */
 void applauncherPagesCleanTabpaper(void);
 void applauncherPagesReloadFolderIconCapture(const paf::vector<ApplauncherRemovedIcon> &icons,
 					     SceUInt64 appId);
-/* PLACEHOLDER: what the pages' database jobs call when done: the pages' icons (0x810B3606),
+/* what the pages' database jobs call when done: the pages' icons (0x810B3606),
    parameters (0x810B37F8), the icons counted (0x810B38E8), the pages counted (0x810B38F2),
    the first pages' icons again (0x810B3A96), a title's icon row (0x810B3AAE) */
 void applauncherPagesOnPageLayout(ApplauncherLsdbJob *job, void *arg);
@@ -1385,7 +1389,7 @@ void applauncherPagesOnIconNum(ApplauncherLsdbJob *job, void *arg);
 void applauncherPagesOnTotalPage(ApplauncherLsdbJob *job, void *arg);
 void applauncherPagesOnPageIcons(ApplauncherLsdbJob *job, void *arg);
 void applauncherPagesOnIconInfo(ApplauncherLsdbJob *job, void *arg);
-/* PLACEHOLDER: the launch effect made and taken down (0x810CDDCA, 0x810CDE64), begun for the
+/* the launch effect made and taken down (0x810CDDCA, 0x810CDE64), begun for the
    icon (0x810CE474), and whether it is not rising (0x810CF2BC) */
 void applauncherLaunchEffectCreate(void);
 void applauncherLaunchEffectDestroy(void);
@@ -1439,13 +1443,13 @@ enum {
 	LIVEAREA_PLUGIN_FUNC_APP_ADDED		= 20,
 };
 
-/* PLACEHOLDER: livearea_plugin (or the game plugin) did not come (0x80103301), a job could not be made
+/* livearea_plugin (or the game plugin) did not come (0x80103301), a job could not be made
    (0x80103302), and without a title in focus or the theme's titles (0x80103303) */
 #define APPLAUNCHER_ERROR_INVALID_ARG		((int)0x80103300)
 #define APPLAUNCHER_ERROR_NO_LIVEAREA		((int)0x80103301)
 #define APPLAUNCHER_ERROR_NO_MEMORY		((int)0x80103302)
 #define APPLAUNCHER_ERROR_NO_TITLE		((int)0x80103303)
-/* PLACEHOLDER: a job canceled (0x80103308), an application's change log missing from a
+/* a job canceled (0x80103308), an application's change log missing from a
    directory the game plugin did not mount (0x8010330F), an empty change log (0x80103322) and its
    other errors (0x80103321, 0x80103323) */
 #define APPLAUNCHER_ERROR_CANCELED		((int)0x80103308)

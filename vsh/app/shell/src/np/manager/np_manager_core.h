@@ -10,6 +10,7 @@
 #include <np/np_common.h>
 #include <std/string>
 #include "../ipc/np_ipc_internal.h"
+#include "../../../console_info/console_info.h"
 
 /* SceNpManager internal error codes */
 #define NP_MGR_ERR_ALREADY_INIT		-2141911807	/* 0x80550501 */
@@ -41,16 +42,6 @@ struct NpCommonSettings {
 	int adClockDiff;		/* +0x30 */
 	int geoFiltering;		/* +0x34 */
 	int debugFlag;			/* +0x38 */
-};
-
-/* ux0:id.dat update descriptor passed to SceDbsl writer (0x81361F44) */
-struct NpIdDatUpdateInfo {
-	paf::string memoryCardId;	/* +0x00 */
-	paf::string deviceId;		/* +0x0C */
-	SceUInt64 accountId;		/* +0x18 */
-	paf::string onlineId;		/* +0x20 */
-	SceUInt32 sysVersion;		/* +0x2C */
-	SceUInt8 hasDigest;		/* +0x30 */
 };
 
 /* Cached profile file layout persisted to <userDir>/np/myprofile.dat (328 bytes) */

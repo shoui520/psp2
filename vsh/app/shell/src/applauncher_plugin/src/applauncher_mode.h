@@ -22,30 +22,30 @@ public:
 	virtual const char *GetName();
 	virtual ~ModeBase();
 
-	/* PLACEHOLDER: the name GetName returns */
+	/* the name GetName returns */
 	static const char *s_className;
 };
 
 PAF_VECTOR_INLINE_DTOR(ModeBase *)
 
-/* PLACEHOLDER: no mode yet, and the parent of the root mode */
+/* no mode yet, and the parent of the root mode */
 #define MODE_MANAGER_NONE	(-65535)
-/* PLACEHOLDER: the mode asked for when every mode is to go */
+/* the mode asked for when every mode is to go */
 #define MODE_MANAGER_EXIT	(-1)
 
-/* PLACEHOLDER: a mode of the table: its parent's index and how it is made */
+/* a mode of the table: its parent's index and how it is made */
 struct ModeEntry {
 	int parent;
 	ModeBase *(*create)(void);
 };
 
-/* PLACEHOLDER: a manager's modes */
+/* a manager's modes */
 struct ModeTable {
 	const ModeEntry *entries;
 	int count;
 };
 
-/* PLACEHOLDER: the manager of a tree of modes (0x810C2130-0x810C236E). The table is its base:
+/* the manager of a tree of modes (0x810C2130-0x810C236E). The table is its base:
    Sony's constructor copies it before it sets the vtable */
 class ModeManager : public ModeTable {
 public:
@@ -71,13 +71,13 @@ public:
 	int m_previousMode;
 };
 
-/* PLACEHOLDER: a mode made for a table entry */
+/* a mode made for a table entry */
 template<class T> ModeBase *ModeCreate()
 {
 	return new T;
 }
 
-/* PLACEHOLDER: the applauncher's modes, by index in its table (0x815079A4), each under its
+/* the applauncher's modes, by index in its table (0x815079A4), each under its
    parent */
 #define APPLAUNCHER_MODE_LAUNCHER		0	/* LauncherMode, the root */
 #define APPLAUNCHER_MODE_EDIT			1	/* AppTabEditMode */
@@ -127,7 +127,7 @@ public:
 	static const char *s_className;
 };
 
-/* PLACEHOLDER: the modes of 8 bytes keep one word their own files name */
+/* the modes of 8 bytes keep one word their own files name */
 class AppTabIconDelMode : public ModeBase {
 public:
 	AppTabIconDelMode();
@@ -147,7 +147,7 @@ public:
 
 	static const char *s_className;
 
-	SceUInt32 reserved;		/* PLACEHOLDER: 0 from the constructor; nothing reads it */
+	SceUInt32 reserved;		/* 0 from the constructor; nothing reads it */
 };
 
 class AppTabIntellectualProperty : public ModeBase {
@@ -158,13 +158,13 @@ public:
 
 	static const char *s_className;
 
-	SceUInt32 reserved;		/* PLACEHOLDER: 0 from the constructor; nothing reads it */
+	SceUInt32 reserved;		/* 0 from the constructor; nothing reads it */
 };
 
-/* PLACEHOLDER: the intellectual property notice opened and closed (0x810DB78C, 0x810DB79E) */
+/* the intellectual property notice opened and closed (0x810DB78C, 0x810DB79E) */
 void applauncherIntellectualPropertyOpen(void);
 void applauncherIntellectualPropertyClose(void);
-/* PLACEHOLDER: the notice's mode asked for (0x810C2450) */
+/* the notice's mode asked for (0x810C2450) */
 void applauncherIntellectualPropertyEnter(void);
 
 class AppTabIconInfoMode : public ModeBase {
@@ -186,10 +186,10 @@ public:
 
 	static const char *s_className;
 
-	SceUInt32 reserved;		/* PLACEHOLDER: 0 from the constructor; nothing reads it */
+	SceUInt32 reserved;		/* 0 from the constructor; nothing reads it */
 };
 
-/* PLACEHOLDER: the applauncher's manager (0x810C1FE6-0x810C2100, applauncher_modemanager.cpp) */
+/* the applauncher's manager (0x810C1FE6-0x810C2100, applauncher_modemanager.cpp) */
 class ApplauncherModeManager;
 extern ApplauncherModeManager *g_applauncherModeManager;
 

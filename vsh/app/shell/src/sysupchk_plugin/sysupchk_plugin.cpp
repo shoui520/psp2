@@ -15,6 +15,7 @@
 #include <thread/thread.h>
 #include <versatileparam/idparam.h>
 #include <common_gui_dialog/common_gui_dialog.h>
+#include <updater_core/updater_core.h>
 #include <system_update/system_update_file.h>
 #include <system_update/system_update_version.h>
 #include "../../sysupchk.h"
@@ -57,12 +58,6 @@ struct ShellSysupchkInterface {
 	int (*checkLocalPup)(SceUInt32 requiredVersion);
 };
 
-struct SysupchkPupVersionInfo {
-	SceUInt32 headerReserved[2];
-	SceUInt32 version;
-	SceUInt32 bodyReserved[9];
-};
-
 struct SceKernelSwVersionInfo {
 	SceSize size;
 	char versionString[28];
@@ -70,12 +65,7 @@ struct SceKernelSwVersionInfo {
 	SceUInt32 versionExtra;
 };
 
-extern "C" {
-extern int sceUpdaterGetPupInformation(const char *fileName, void *information);
-extern int sceUpdaterCheckNewerThanSystemVersion(SceUInt32 version, int *result);
-}
-
-static inline int updaterCoreGetPupVersion(const char *pupPath, SysupchkPupVersionInfo *outInfo)
+static inline int updaterCoreGetPupVersion(const char *pupPath, SceUpdaterPupInformation *outInfo)
 {
 	return sceUpdaterGetPupInformation(pupPath, outInfo);
 }
@@ -97,6 +87,11 @@ extern int SceNpManager_0F6AC47E(int reqHandle, int checkLevel, int cacheOpt,
 extern int SceNpManager_80036A44(int reqHandle);
 extern int SceNpManager_29C9B8A5(int reqHandle, int flags);
 }
+
+/* local to the shell's build; the recovery plugin, which links this file, calls it from its own */
+#ifndef SYSUPCHK_LOCAL
+#define SYSUPCHK_LOCAL	static
+#endif
 
 static paf::wstring sysupchkDefaultGetVersionString(void);
 int shellSystemVersionCheck(SceUInt32 requiredVersion, int *outNeedsUpdate);
@@ -227,7 +222,7 @@ static int sysupchkLaunchUpdaterUri(int launchApiType, const char *target)
 }
 
 /* 0x8136350E: select updater destination based on launchMode and available PUP */
-static int sysupchkLaunchUpdater(const ShellSysupchkParam *param)
+SYSUPCHK_LOCAL int sysupchkLaunchUpdater(const ShellSysupchkParam *param)
 {
 	if (param->launchMode == 0)
 		return 0;
@@ -759,11 +754,16 @@ static void sysupchkOnPluginDestroy(paf::Plugin *plugin)
 /* 0x81363DA0 */
 int shellSystemVersionCheck(SceUInt32 requiredVersion, int *outNeedsUpdate)
 {
-	if (outNeedsUpdate != NULL) {
-		int updateFlag = 0;
-		if (updaterCoreCheckRequiredVersion(requiredVersion, &updateFlag) >= 0)
-			*outNeedsUpdate = (updateFlag != 0) ? 1 : 0;
-	}
+	int updateFlag;
+	int ret;
+
+	if (outNeedsUpdate == NULL)
+		return SYSUPCHK_ERR_INVALID_ARG;
+	updateFlag = 0;
+	ret = updaterCoreCheckRequiredVersion(requiredVersion, &updateFlag);
+	if (ret < 0)
+		return systemUpdateError(ret);
+	*outNeedsUpdate = (updateFlag != 0) ? 1 : 0;
 	return 0;
 }
 
@@ -774,7 +774,7 @@ static paf::wstring sysupchkDefaultGetVersionString(void)
 }
 
 /* 0x81363DFA: check downloaded PUP on ud0:/PSP2UPDATE */
-static inline __attribute__((always_inline)) int sysupchkCheckUd0Pup(SceUInt32 requiredVersion, SceUInt32 *outVersion)
+static __attribute__((noinline)) int sysupchkCheckUd0Pup(SceUInt32 requiredVersion, SceUInt32 *outVersion)
 {
 	paf::string pupInfoPath("ud0:/PSP2UPDATE");
 	pupInfoPath += "/";
@@ -786,7 +786,7 @@ static inline __attribute__((always_inline)) int sysupchkCheckUd0Pup(SceUInt32 r
 	if (readRes.error != 0 || updateInfo.state != 2)
 		return 0;
 
-	SysupchkPupVersionInfo pupInfo;
+	SceUpdaterPupInformation pupInfo;
 	pupInfo.version = 0;
 	*outVersion = 0;
 	if (updaterCoreGetPupVersion("ud0:/PSP2UPDATE/PSP2UPDAT.PUP", &pupInfo) == 0 &&
@@ -801,18 +801,19 @@ static inline __attribute__((always_inline)) int sysupchkCheckUd0Pup(SceUInt32 r
 static int sysupchkDefaultCheckLocalPup(SceUInt32 requiredVersion)
 {
 	SceUInt32 gamePupVer = 0;
-	SceUInt32 mcPupVer = 0;
+	SceUpdaterPupInformation mcPupInfo;
+	SceUpdaterPupInformation gamePupInfo;
 	SceUInt32 ud0PupVer = 0;
+	SceUInt32 mcPupVer;
 
-	SysupchkPupVersionInfo gamePupInfo;
 	gamePupInfo.version = 0;
 	if (updaterCoreGetPupVersion("gro0:/PSP2/UPDATE/PSP2UPDAT.PUP", &gamePupInfo) == 0 &&
 	    gamePupInfo.version >= requiredVersion) {
 		gamePupVer = gamePupInfo.version;
 	}
 
-	SysupchkPupVersionInfo mcPupInfo;
 	mcPupInfo.version = 0;
+	mcPupVer = 0;
 	if (updaterCoreGetPupVersion("ux0:/data/PSP2/UPDATE/PSP2UPDAT.PUP", &mcPupInfo) == 0 &&
 	    mcPupInfo.version >= requiredVersion) {
 		mcPupVer = mcPupInfo.version;

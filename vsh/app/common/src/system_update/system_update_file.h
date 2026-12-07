@@ -88,6 +88,9 @@ void Bgdl_81132986(bool value);
 void Bgdl_81132992(void);
 void Bgdl_811329A2(SystemUpdateClient *client);
 
+/* a check's error as the system update gives it: the error itself (the name ours) */
+int systemUpdateError(int error);
+
 /* other files' */
 const char *Bgdl_8137C484(int reserved);
 

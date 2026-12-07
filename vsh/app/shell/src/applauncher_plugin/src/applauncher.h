@@ -34,7 +34,7 @@ const wchar_t *applauncherGetString(const paf::IDParam &id);
 /* the DataCacheManager made and taken down (0x810BA558, 0x810BA56E) */
 void applauncherDataCacheCreate(paf::Plugin *plugin);
 void applauncherDataCacheDestroy(void);
-/* PLACEHOLDER: room made in the DataCacheManager's surface pool (0x810BA678) */
+/* room made in the DataCacheManager's surface pool (0x810BA678) */
 void applauncherDataCacheMakeSpace(void);
 /* the IconCacheManager made and taken down (0x810BD35C, 0x810BD372) */
 void applauncherIconCacheCreate(paf::Plugin *plugin);
@@ -45,12 +45,12 @@ struct ApplauncherWaveColors {
 	paf::math::v4 color[2];
 };
 void applauncherWaveSetColors(SceUInt32 index, ApplauncherWaveColors colors);
-/* PLACEHOLDER: whether the user's own wave colours were given (0x810C6DA0), and a wave's two
+/* whether the user's own wave colours were given (0x810C6DA0), and a wave's two
    colours by its preset, false for a preset with none (0x810C7D5A) */
 bool applauncherWaveColorsSet(void);
 bool applauncherWaveGetColors(int preset, paf::math::v4 *color0, paf::math::v4 *color1);
 
-/* PLACEHOLDER: the photo export library's conversion of an image file into a page's texture
+/* the photo export library's conversion of an image file into a page's texture
    (0x8136D050): what it reads and writes, and the sizes of what it wrote */
 #define PHOTO_EXPORT_CONVERT_JPEG	1
 #define PHOTO_EXPORT_CONVERT_PNG	2
@@ -95,7 +95,7 @@ void applauncherIconCaptureDestroy(void);
 /* the page made and taken down (0x810A96EE, 0x810A9706) */
 void applauncherPageCreate(paf::Plugin *plugin);
 void applauncherPageDestroy(void);
-/* PLACEHOLDER: the pool of page views (three, and one for a folder) made and taken down
+/* the pool of page views (three, and one for a folder) made and taken down
    (0x810C480E, 0x810C49B4) */
 void applauncherPageViewPoolCreate(void);
 void applauncherPageViewPoolDestroy(void);

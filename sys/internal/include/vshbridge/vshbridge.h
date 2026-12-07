@@ -26,6 +26,8 @@ SceUInt32 vshIoMount(int id, const char *path, int permission, void *data,
 		     SceUInt32 reservedLow, SceUInt32 reservedHigh);
 SceUInt32 vshIoUmount(int id, int force, SceUInt32 reservedLow, SceUInt32 reservedHigh);
 SceUInt32 vshKernelSendSysEvent(int event);
+SceUInt32 vshSblQafMgrIsAllowLoadMagicGate(void);
+int vshSblSsGenerateAppKey(const void *src, void *key);
 SceUInt32 vshSblQafMgrIsAllowKeepCoreFile(void);
 SceUInt32 vshSblQafMgrIsAllowFakeACInstall(void);
 SceUInt32 vshSblQafMgrIsAllowShowTitleUpgradeInfo(void);
@@ -60,6 +62,12 @@ SceUInt32 vshAppMgrBgdlSetQueueStatus(const void *status);
 SceUInt32 vshDisplaySetInvertColors(int head, int enable);
 /* through the stub library's wrapper (0x81417DA4 in SceShell): a title's rif re-read */
 int vshAppMgrUpdateRifInfo(const char *titleId);
+/* through the stub library's wrapper: the keystone and title of an additional content's
+ * directory in gro0:acinst
+ */
+struct SceAppMgrAcdirParam;
+int vshAppMgrAcInstGetAcdirParam(const char *titleId, const char *entitlementLabel,
+				 struct SceAppMgrAcdirParam *param);
 
 /* the display's viewport, through the stub library's wrappers (they pass the conf's size) */
 struct SceDisplayViewportConf;

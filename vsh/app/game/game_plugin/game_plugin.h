@@ -14,7 +14,7 @@
 #include <memory/pool_allocator.h>
 
 /*
- * PLACEHOLDER: the plugin's GetInterface(1) table, 65 functions (0x815431FC), each
+ * the plugin's GetInterface(1) table, 65 functions (0x815431FC), each
  * written out with the plugin's code.
  */
 struct GamePluginInterface {
@@ -130,7 +130,7 @@ int gamePluginPromote(const char *path, bool report, GameAppRegistration *reg);
 struct GamePromoteParam;
 
 /*
- * PLACEHOLDER: what an install (0x8102BFB2) is asked for, 176 bytes, and what an install of the
+ * what an install (0x8102BFB2) is asked for, 176 bytes, and what an install of the
  * second kind (0x8102C228) is asked for; only the title ID an error names is known.
  */
 struct GameInstallParam {
@@ -296,7 +296,7 @@ int gamePluginPsmAppIsAllowed(const paf::string &titleId, bool *allowed, int *mo
 #define GAME_PAF_ERROR_NO_DEVICE	-2135994332	/* 0x80AF5024 */
 
 /*
- * PLACEHOLDER: what 0x8136D9D4 reads from a split package's head.bin, 0x78 bytes, the head of an
+ * what 0x8136D9D4 reads from a split package's head.bin, 0x78 bytes, the head of an
  * installation's SceNpDrmInstallInfo; the content type, the body's size in 32-byte blocks and
  * the content ID are known.
  */
@@ -466,8 +466,7 @@ int gameFileToPafError(int error);
 int gamePathAppend(char *path, SceSize pathSize, const char *name, SceSize nameSize);
 
 /*
- * A file copied, by a job of its own, with buf as its work memory (0x8101AB80). PLACEHOLDER:
- * the meaning of the other words is not known; this file passes 0 for each.
+ * A file copied, by a job of its own, with buf as its work memory (0x8101AB80). * the meaning of the other words is not known; this file passes 0 for each.
  */
 int gameCopyFile(const char *src, const char *dst, int cancelFunc, int cancelArg, void *buf,
 		 SceSize bufSize, int progressPtr, int detailPtr);
@@ -495,7 +494,7 @@ inline __attribute__((always_inline)) int gameNpDrmGetInstallInfo(SceNpDrmInstal
 }
 
 /*
- * PLACEHOLDER: a package's header as the NpDrm package code the shell links reads it, 256 bytes:
+ * a package's header as the NpDrm package code the shell links reads it, 256 bytes:
  * its GamePackageInfo, then what gamePatchCheck compares (names from that; the tail it does not
  * read left reserved).
  */

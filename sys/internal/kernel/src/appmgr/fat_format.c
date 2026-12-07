@@ -12,6 +12,21 @@
 #include "../../../usermode/src/fsutil/partition.h"
 #include <sceerror.h>
 
+/*
+ * The kernel build (GCC) folds the small helpers into their callers; the user-mode
+ * builds (SNC) keep every one of them out of line. FAT_FORMAT_SIZED leaves the
+ * choice to GCC: the debug kernel keeps such a helper, the release kernels fold it.
+ */
+#ifdef __SNC__
+#define FAT_FORMAT_LOCAL static
+#define FAT_FORMAT_HELPER
+#define FAT_FORMAT_SIZED
+#else
+#define FAT_FORMAT_LOCAL static inline
+#define FAT_FORMAT_HELPER static inline
+#define FAT_FORMAT_SIZED static
+#endif
+
 /* Compressed Unicode uppercase mapping. 0xffff followed by a count skips
  * unchanged code points; the final 0xffff maps U+FFFF itself. */
 static const uint16_t exfatDefaultUpcaseTable[2918] = {
@@ -421,10 +436,35 @@ static const uint32_t fatPartitionSystemIds[4] = { 1, 6, 11, 7 };
 
 unsigned int appmgrPackFatDateTime(const SceDateTime *time)
 {
-	return (uint32_t)time->month << 21 | (uint32_t)time->day << 16 |
-	       (uint32_t)time->hour << 11 | (uint32_t)time->minute << 5 |
-	       time->second >> 1 | ((uint32_t)time->year - 80) << 25;
+	int packed;
+
+	packed = (time->year - 80) << 25;
+	packed |= time->month << 21;
+	packed |= time->day << 16;
+	packed |= time->hour << 11;
+	packed |= time->minute << 5;
+	packed |= time->second / 2;
+	return packed;
 }
+
+#ifdef VSH_APP_SHELL_FAT_FORMAT_USER_COMPAT_H
+#define FAT_FORMAT_DEVCTL_GET_DEV_INFO	0x3001
+
+/* a device's size and its free space, in bytes (the user-mode build's) */
+int fatFormatGetDeviceSpace(const char *device, uint64_t *maxSize, uint64_t *freeSize)
+{
+	SceIoDevInfo info;
+	int result;
+
+	memset(&info, 0, sizeof(info));
+	result = sceIoDevctl(device, FAT_FORMAT_DEVCTL_GET_DEV_INFO, NULL, 0, &info, sizeof(info));
+	if (result == 0) {
+		*maxSize = info.maxSize;
+		*freeSize = info.freeSize;
+	}
+	return result;
+}
+#endif
 
 int appmgrFatFormatDefaultNotification(struct AppmgrFatFormatArguments *arguments)
 {
@@ -433,510 +473,462 @@ int appmgrFatFormatDefaultNotification(struct AppmgrFatFormatArguments *argument
 }
 
 
-unsigned int appmgrPrepareFat32FsInfo(AppmgrFatFormatContext *context,
-				    unsigned int bufferOffset)
+static inline void appmgrFatStoreLe16(void *destination, uint16_t value)
+{
+	uint8_t *buffer = destination;
+
+	buffer[0] = value;
+	buffer[1] = value >> 8;
+}
+
+/* stores through the member itself, so the value may be loaded early */
+#define FAT_FORMAT_STORE_MEMBER_LE32(member, value) do { \
+	uint32_t stored = (value); \
+	((uint8_t *)&(member))[0] = stored; \
+	((uint8_t *)&(member))[1] = stored >> 8; \
+	((uint8_t *)&(member))[2] = stored >> 16; \
+	((uint8_t *)&(member))[3] = stored >> 24; \
+} while (0)
+
+static inline void appmgrFatStoreLe32(void *destination, uint32_t value)
+{
+	uint8_t *buffer = destination;
+
+	buffer[0] = value;
+	buffer[1] = value >> 8;
+	buffer[2] = value >> 16;
+	buffer[3] = value >> 24;
+}
+
+static inline void appmgrFatStoreLe64(void *destination, uint64_t value)
+{
+	uint8_t *buffer = destination;
+	int index;
+
+	for (index = 0; index < 8; index++) {
+		buffer[index] = value;
+		value >>= 8;
+	}
+}
+
+#define FAT_FORMAT_LOAD_LE16(bytes) \
+	(((const uint8_t *)(bytes))[1] << 8 | ((const uint8_t *)(bytes))[0])
+
+#define FAT_FORMAT_STORE_LE32(bytes, value) do { \
+	(bytes)[0] = (uint8_t)(value); \
+	(bytes)[1] = (uint8_t)((value) >> 8); \
+	(bytes)[2] = (uint8_t)((value) >> 16); \
+	(bytes)[3] = (uint8_t)((value) >> 24); \
+} while (0)
+
+void appmgrPrepareFat32FsInfo(AppmgrFatFormatContext *context,
+			      unsigned int bufferOffset)
 {
 	AppmgrFat32FsInfoSector *sector;
-	uint32_t freeClusters;
 
 	sector = (AppmgrFat32FsInfoSector *)
 		((uint8_t *)context->arguments->buffer + bufferOffset);
 	memset(sector, 0, context->bytesPerSector);
-	sector->trailSignature[3] = 0xaa;
 	sector->trailSignature[2] = 0x55;
+	sector->trailSignature[3] = 0xaa;
 	sector->leadSignature[0] = 'R';
-	sector->leadSignature[2] = 'a';
-	sector->structureSignature[3] = 'a';
 	sector->leadSignature[1] = 'R';
+	sector->leadSignature[2] = 'a';
 	sector->leadSignature[3] = 'A';
 	sector->structureSignature[0] = 'r';
 	sector->structureSignature[1] = 'r';
 	sector->structureSignature[2] = 'A';
-	sector->freeClusterCount[0] = context->clusterCount - 1;
-	sector->freeClusterCount[1] = (context->clusterCount - 1) >> 8;
-	sector->freeClusterCount[2] = (context->clusterCount - 1) >> 16;
-	freeClusters = context->clusterCount - 1;
-	sector->nextFreeCluster[0] = 0xff;
-	sector->nextFreeCluster[1] = 0xff;
-	sector->nextFreeCluster[2] = 0xff;
-	sector->nextFreeCluster[3] = 0xff;
-	sector->freeClusterCount[3] = freeClusters >> 24;
-	return freeClusters;
+	sector->structureSignature[3] = 'a';
+	FAT_FORMAT_STORE_LE32(sector->freeClusterCount, context->clusterCount - 1);
+	FAT_FORMAT_STORE_LE32(sector->nextFreeCluster, 0xffffffff);
 }
 
 int appmgrPrepareFat32RootCluster(AppmgrFatFormatContext *context)
 {
 	AppmgrFatFormatArguments *arguments;
-	uint64_t fatSpan, byteOffset;
-	uint32_t limit, clusterSize, bufferOffset, writeAlignment;
-	int result;
+	uint64_t fatOffset, fatSize, byteOffset;
+	uint32_t limit, sectorSize, alignment, clusterSize, bufferOffset;
+	int result = SCE_ERROR_ERRNO_EINVAL;
 
-	if (context->clusterCount == 0)
-		return SCE_ERROR_ERRNO_EINVAL;
 	limit = context->clusterCount + 2;
-	writeAlignment = context->writeAlignment;
-	arguments = context->arguments;
-	bufferOffset = context->bytesPerSector;
-	clusterSize = arguments->clusterSize;
-	fatSpan = (uint64_t)context->fatCount * writeAlignment;
-	byteOffset = (uint32_t)(clusterSize * (context->rootCluster - 2)) +
-		(uint64_t)(uint32_t)(context->reservedSectors * bufferOffset);
-	byteOffset += fatSpan *
-		(((uint64_t)writeAlignment - 1 + (uint32_t)(4 * limit)) /
-		 writeAlignment);
-	if (arguments->bufferSize <= bufferOffset)
-		bufferOffset = 0;
-	for (;;) {
-		result = zero_fill(context, bufferOffset, clusterSize, byteOffset, 1);
-		if (result >= 0)
-			break;
+	if (context->clusterCount != 0) {
+		sectorSize = context->bytesPerSector;
+		fatOffset = sectorSize * context->reservedSectors;
+		alignment = context->writeAlignment;
+		arguments = context->arguments;
+		fatSize = ((uint64_t)(context->clusterCount * 4 + 8) + alignment - 1) /
+			alignment * alignment;
 		clusterSize = arguments->clusterSize;
-		context->rootCluster++;
-		if (limit <= context->rootCluster)
-			break;
-		byteOffset += clusterSize;
+		byteOffset = fatSize * context->fatCount + fatOffset +
+			clusterSize * (context->rootCluster - 2);
+		bufferOffset = 0;
+		if (arguments->bufferSize > sectorSize)
+			bufferOffset = sectorSize;
+		do {
+			result = zero_fill(context, bufferOffset, clusterSize,
+					   byteOffset, 1);
+			if (result < 0) {
+				clusterSize = arguments->clusterSize;
+				byteOffset += clusterSize;
+			}
+		} while (result < 0 && ++context->rootCluster < limit);
+		context->firstUnusedCluster = context->rootCluster + 1;
 	}
-	context->firstUnusedCluster = context->rootCluster + 1;
 	return result;
 }
 
 #if FW_DEBUG
+#define FAT_FORMAT_TRACE(...)	sceKernelPrintfLevel(1, __VA_ARGS__)
+#else
+#define FAT_FORMAT_TRACE(...)	((void)0)
+#endif
+
+/* index 0 is the whole device, 1 and 2 are the partitions being formatted */
+FAT_FORMAT_LOCAL uint64_t _start_lba(AppmgrFatFormatContext *context, int index)
+{
+	switch (index) {
+	case 0:
+		return 0;
+	case 1:
+		return context->startLba;
+	case 2:
+		return context->alternate.startLba;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		return (uint64_t)-1;
+	}
+}
+
+FAT_FORMAT_LOCAL uint64_t _volume_size(AppmgrFatFormatContext *context, int index)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+
+	switch (index) {
+	case 0:
+		return arguments->volumeSize;
+	case 1:
+		return context->sectorCount * context->bytesPerSector;
+	case 2:
+		return context->alternate.sectorCount * context->bytesPerSector;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		return 0;
+	}
+}
+
+FAT_FORMAT_LOCAL int _set_start_lba(AppmgrFatFormatContext *context, int index,
+	uint64_t startLba)
+{
+	switch (index) {
+	case 0:
+		if (startLba != 0) {
+			FAT_FORMAT_TRACE("%s: unexpected lba[%#llx] for index(%d)\n",
+				__func__, startLba, index);
+			return SCE_ERROR_ERRNO_EINVAL;
+		}
+		return 0;
+	case 1:
+		context->startLba = startLba;
+		return 0;
+	case 2:
+		context->alternate.startLba = startLba;
+		return 0;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		return SCE_ERROR_ERRNO_EINVAL;
+	}
+}
+
+FAT_FORMAT_LOCAL int _set_volume_size(AppmgrFatFormatContext *context, int index,
+	uint64_t volumeSize)
+{
+	switch (index) {
+	case 0:
+		context->arguments->volumeSize = volumeSize;
+		return 0;
+	case 1:
+		context->sectorCount = volumeSize / context->bytesPerSector;
+		return 0;
+	case 2:
+		context->alternate.sectorCount = volumeSize / context->bytesPerSector;
+		return 0;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		return SCE_ERROR_ERRNO_EINVAL;
+	}
+}
+
 static inline unsigned int _request_type(AppmgrFatFormatContext *context,
-					 int index)
+	int index)
 {
-	if (index == 1)
+	switch (index) {
+	case 1:
 		return context->type;
-	if (index == 2)
+	case 2:
 		return context->alternate.type;
-	sceKernelPrintfLevel(1, "%s: unsupported index(%d)\n", __func__, index);
-	return 0;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		return 0;
+	}
 }
 
-static inline unsigned int _cluster_size(AppmgrFatFormatContext *context,
-					 int index)
+static inline uint32_t _cluster_size(AppmgrFatFormatContext *context, int index)
 {
-	if (index == 1)
-		return context->arguments->clusterSize;
-	if (index == 2)
+	AppmgrFatFormatArguments *arguments = context->arguments;
+
+	switch (index) {
+	case 1:
+		return arguments->clusterSize;
+	case 2:
 		return context->alternate.clusterSize;
-	sceKernelPrintfLevel(1, "%s: unsupported index(%d)\n", __func__, index);
-	return 0;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		return 0;
+	}
 }
 
-unsigned int appmgrGetFatUpcaseAllocationSize(AppmgrFatFormatContext *context,
-					     int index)
+static inline uint32_t _cluster_count(AppmgrFatFormatContext *context, int index)
+{
+	switch (index) {
+	case 1:
+		return context->clusterCount;
+	case 2:
+		return context->alternate.clusterCount;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		return 0;
+	}
+}
+
+static inline uint32_t _fat_count(AppmgrFatFormatContext *context, int index)
+{
+	switch (index) {
+	case 1:
+		return context->fatCount;
+	case 2:
+		return context->alternate.fatCount;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		return 0;
+	}
+}
+
+static inline uint32_t _fat_offset(AppmgrFatFormatContext *context, int index)
+{
+	switch (index) {
+	case 1:
+		return context->reservedSectors * context->bytesPerSector;
+	case 2:
+		return context->alternate.reservedSectors * context->bytesPerSector;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		return 0;
+	}
+}
+
+static inline void _set_fat_offset(AppmgrFatFormatContext *context, int index,
+	uint32_t reservedSectors)
+{
+	switch (index) {
+	case 1:
+		context->reservedSectors = reservedSectors;
+		context->legacyReservedSectors = reservedSectors;
+		break;
+	case 2:
+		context->alternate.reservedSectors = reservedSectors;
+		break;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		break;
+	}
+}
+
+static uint64_t _cluster_start_offset(AppmgrFatFormatContext *context, int index)
+{
+	switch (index) {
+	case 1:
+		return (context->reservedSectors +
+			context->fatSectors * context->fatCount) *
+			context->bytesPerSector + context->rootEntryCount * 32;
+	case 2:
+		return (context->alternate.reservedSectors +
+			context->alternate.fatSectors * context->alternate.fatCount) *
+			context->bytesPerSector + context->alternate.rootEntryCount * 32;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		return 0;
+	}
+}
+
+static inline uint32_t _default_reserved(int type)
+{
+	switch (type) {
+	case 0:
+	case 3:
+		return 32;
+	case 1:
+	case 2:
+		return 1;
+	case 4:
+		return 24;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported type(%d)\n", __func__, type);
+		return 0;
+	}
+}
+
+/* the reserved area of a volume at startLba, rounded up to the write alignment */
+static uint64_t _reserved_size(int type, uint64_t startLba, uint32_t sectorSize,
+	uint32_t alignment)
+{
+	return ((startLba + _default_reserved(type)) * sectorSize + alignment - 1) /
+		alignment * alignment - startLba * sectorSize;
+}
+
+static inline uint32_t _default_root_entries(int type)
+{
+	switch (type) {
+	case 1:
+	case 2:
+		return 512;
+	default:
+		return 0;
+	}
+}
+
+static void _set_request_type(AppmgrFatFormatContext *context, int index,
+	int type)
+{
+	uint32_t alignment = context->writeAlignment;
+
+	switch (index) {
+	case 1:
+		context->type = type;
+		_set_fat_offset(context, index, (uint32_t)_reserved_size(type,
+			context->startLba, context->bytesPerSector, alignment) /
+			context->bytesPerSector);
+		context->fatCount = 2;
+		context->rootEntryCount = _default_root_entries(type);
+		if (type == 4) {
+			context->upcaseTableSize = sizeof(exfatDefaultUpcaseTable);
+		} else {
+			context->upcaseTableSize = 0;
+			context->bitmapCluster1 = 0;
+			context->bitmapCluster2 = 0;
+			context->upcaseCluster = 0;
+			if (context->rootEntryCount != 0) {
+				context->rootCluster = 0;
+				context->firstUnusedCluster = 2;
+			} else {
+				context->rootCluster = 2;
+				context->firstUnusedCluster = 3;
+			}
+		}
+		break;
+	case 2:
+		context->alternate.type = type;
+		_set_fat_offset(context, index, (uint32_t)_reserved_size(type,
+			context->alternate.startLba, context->bytesPerSector,
+			alignment) / context->bytesPerSector);
+		context->alternate.fatCount = 2;
+		context->alternate.rootEntryCount = _default_root_entries(type);
+		if (type == 4) {
+			context->alternate.upcaseTableSize =
+				sizeof(exfatDefaultUpcaseTable);
+		} else {
+			context->alternate.upcaseTableSize = 0;
+			context->alternate.bitmapCluster1 = 0;
+			context->alternate.bitmapCluster2 = 0;
+			context->alternate.upcaseCluster = 0;
+			if (context->alternate.rootEntryCount != 0) {
+				context->alternate.rootCluster = 0;
+				context->alternate.firstUnusedCluster = 2;
+			} else {
+				context->alternate.rootCluster = 2;
+				context->alternate.firstUnusedCluster = 3;
+			}
+		}
+		break;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		break;
+	}
+}
+
+/* the size in bytes of a FAT that describes clusterCount clusters */
+FAT_FORMAT_LOCAL uint64_t _fat_size(uint32_t clusterCount, int type)
+{
+	switch (type) {
+	case 1:
+		return clusterCount + clusterCount / 2 + (clusterCount & 1) + 3;
+	case 2:
+		return clusterCount * 2 + 4;
+	case 3:
+	case 4:
+		return clusterCount * 4 + 8;
+	default:
+		return 0;
+	}
+}
+
+/* an exFAT allocation bitmap, rounded up to whole clusters */
+FAT_FORMAT_HELPER uint32_t appmgrFatBitmapAllocationSize(AppmgrFatFormatContext *context, int index)
+{
+	uint32_t clusterCount, clusterSize;
+
+	if (_request_type(context, index) != 4)
+		return 0;
+	clusterCount = _cluster_count(context, index);
+	clusterSize = _cluster_size(context, index);
+	return clusterSize *
+		(uint32_t)((((clusterCount + 7) >> 3) + (uint64_t)clusterSize - 1) /
+			   clusterSize);
+}
+
+/* the exFAT up-case table, rounded up to whole clusters */
+FAT_FORMAT_SIZED uint32_t appmgrGetFatUpcaseAllocationSize(AppmgrFatFormatContext *context,
+	int index)
 {
 	if (_request_type(context, index) != 4)
 		return 0;
-	return ((_cluster_size(context, index) + 5835) /
-		_cluster_size(context, index)) * _cluster_size(context, index);
+	return _cluster_size(context, index) *
+		((_cluster_size(context, index) + sizeof(exfatDefaultUpcaseTable) - 1) /
+		 _cluster_size(context, index));
 }
 
-unsigned int appmgrBuildFatClusterChain(AppmgrFatFormatContext *context,
-	unsigned int cluster, unsigned int bufferOffset, uint64_t length,
-	unsigned int bufferSize)
+static inline uint32_t _bitmaps_size(AppmgrFatFormatContext *context, int index)
 {
-	AppmgrFatFormatArguments *arguments = context->arguments;
-	uint8_t *entry = (uint8_t *)arguments->buffer + bufferOffset;
-	uint8_t *end = entry + bufferSize;
-	uint32_t clusterSize;
-	int hasSpace = entry < end;
-
-	if (arguments->clusterSize < length && hasSpace) {
-		do {
-			cluster++;
-			entry[0] = cluster;
-			entry[2] = cluster >> 16;
-			entry[1] = cluster >> 8;
-			entry[3] = cluster >> 24;
-			entry += 4;
-			clusterSize = arguments->clusterSize;
-			hasSpace = entry < end;
-			length -= clusterSize;
-		} while (clusterSize < length && hasSpace);
-	}
-	if (length != 0 && hasSpace) {
-		if (context->type == 4) {
-			cluster++;
-			entry[0] = 0xff;
-			entry[1] = 0xff;
-			entry[2] = 0xff;
-			entry[3] = 0xff;
-		} else {
-			entry[0] = 0xff;
-			cluster++;
-			entry[1] = 0xff;
-			entry[2] = 0xff;
-			entry[3] = 0x0f;
-		}
-	}
-	return cluster;
-}
-#endif
-
-uint32_t _fat32_cluster_count(uint64_t volumeSize, uint32_t clusterSize,
-	uint32_t sectorSize, uint64_t startLba, uint32_t reservedAlignment,
-	uint32_t fatAlignment)
-{
-	uint64_t reservedSize, limit, available, quotient, groupSize, groups;
-	uint64_t fatCopiesSize = 2 * (uint64_t)fatAlignment;
-	uint32_t entriesPerGroup, initialCount, count;
-	uint64_t initialFatSize;
-#if FW_DEBUG
-	const char *message;
-#endif
-
-	reservedSize = ((startLba + 32) * sectorSize + reservedAlignment - 1) /
-		reservedAlignment * reservedAlignment - startLba * sectorSize;
-	limit = (uint64_t)268435446 * clusterSize +
-		((1073741791 + (uint64_t)fatAlignment) / fatAlignment) *
-		fatCopiesSize + reservedSize;
-	if (volumeSize >= limit) {
-#if FW_DEBUG
-		message = "%s: volume_size(%llu) is too large for FAT32, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], too_large_size(%llu)\n";
-#endif
-		goto invalid;
-	}
-	limit = (uint64_t)65525 * clusterSize +
-		((262107 + (uint64_t)fatAlignment) / fatAlignment) *
-		fatCopiesSize + reservedSize;
-	if (volumeSize < limit) {
-#if FW_DEBUG
-		message = "%s: volume_size(%llu) is too small for FAT32, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], minimum_size(%llu)\n";
-#endif
-		goto invalid;
-	}
-	entriesPerGroup = fatAlignment >> 2;
-	initialCount = entriesPerGroup - 2;
-	initialFatSize = (uint32_t)(2 * fatAlignment);
-	available = volumeSize - initialFatSize - reservedSize;
-	quotient = available / clusterSize;
-	if (quotient < initialCount)
-		return quotient;
-	groupSize = (uint64_t)clusterSize * entriesPerGroup + initialFatSize;
-	available -= (uint64_t)initialCount * clusterSize;
-	groups = available / groupSize;
-	count = initialCount + groups * entriesPerGroup;
-	available -= groupSize * groups;
-	if (initialFatSize < available)
-		count += (available - initialFatSize) / clusterSize;
-	return count;
-invalid:
-#if FW_DEBUG
-	sceKernelPrintfLevel(1, message, __func__, volumeSize, reservedAlignment,
-		fatAlignment, clusterSize, limit);
-#endif
-	return 0;
+	if (_request_type(context, index) != 4)
+		return 0;
+	return appmgrFatBitmapAllocationSize(context, index) *
+		_fat_count(context, index);
 }
 
-uint16_t _fat16_cluster_count(uint64_t volumeSize, uint32_t clusterSize,
-	uint32_t sectorSize, uint64_t startLba, uint32_t reservedAlignment,
-	uint32_t fatAlignment)
+/* what a new volume's data area starts out with: bitmaps, up-case table, root */
+uint32_t appmgrGetFatInitialAllocationSize(AppmgrFatFormatContext *context,
+	int index)
 {
-	uint64_t reservedSize, limit, available, quotient, groupSize, groups;
-	uint64_t fatCopiesSize = 2 * (uint64_t)fatAlignment;
-	uint64_t initialFatSize;
-	uint32_t rootDirectorySize, entriesPerGroup;
-	uint16_t count;
-#if FW_DEBUG
-	const char *message;
-#endif
+	uint32_t clusterSize = _cluster_size(context, index);
+	uint32_t bitmapsSize = 0;
 
-	rootDirectorySize = ((sectorSize + 16383) / sectorSize) * sectorSize;
-	reservedSize = ((startLba + 1) * sectorSize + reservedAlignment - 1) /
-		reservedAlignment * reservedAlignment + rootDirectorySize -
-		startLba * sectorSize;
-	limit = (uint64_t)65525 * clusterSize +
-		((131053 + (uint64_t)fatAlignment) / fatAlignment) *
-		fatCopiesSize + reservedSize;
-	if (volumeSize >= limit) {
-#if FW_DEBUG
-		message = "%s: volume_size(%llu) is too large for FAT16, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], too_large_size(%llu)\n";
-#endif
-		goto invalid;
-	}
-	limit = (uint64_t)4085 * clusterSize +
-		((8173 + (uint64_t)fatAlignment) / fatAlignment) *
-		fatCopiesSize + reservedSize;
-	if (volumeSize < limit) {
-#if FW_DEBUG
-		message = "%s: volume_size(%llu) is too small for FAT16, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], minimum_size(%llu)\n";
-#endif
-		goto invalid;
-	}
-	entriesPerGroup = fatAlignment >> 1;
-	initialFatSize = (uint32_t)(2 * fatAlignment);
-	available = volumeSize - initialFatSize - reservedSize;
-	quotient = available / clusterSize;
-	count = quotient;
-	if (quotient >= (uint32_t)(entriesPerGroup - 2)) {
-		groupSize = (uint64_t)clusterSize * entriesPerGroup + initialFatSize;
-		available -= (uint64_t)count * clusterSize;
-		groups = available / groupSize;
-		count += entriesPerGroup * groups;
-		available -= groupSize * groups;
-		if (initialFatSize < available)
-			count += (available - initialFatSize) / clusterSize;
-	}
-	return count;
-invalid:
-#if FW_DEBUG
-	sceKernelPrintfLevel(1, message, __func__, volumeSize, reservedAlignment,
-		fatAlignment, clusterSize, limit);
-#endif
-	return 0;
-}
-
-uint16_t _fat12_cluster_count(uint64_t volumeSize, uint32_t clusterSize,
-	uint32_t sectorSize, uint64_t startLba, uint32_t reservedAlignment,
-	uint32_t fatAlignment)
-{
-	uint64_t reservedSize, limit, available, quotient, fatCopiesSize;
-	uint32_t rootDirectorySize, entriesPerGroup, remainder, accumulatedRemainder;
-	int32_t groupCount;
-	uint16_t count;
-
-	rootDirectorySize = ((sectorSize + 16383) / sectorSize) * sectorSize;
-	reservedSize = ((startLba + 1) * sectorSize + reservedAlignment - 1) /
-		reservedAlignment * reservedAlignment + rootDirectorySize -
-		startLba * sectorSize;
-	limit = (uint64_t)4085 * clusterSize +
-		((6130 + (uint64_t)fatAlignment) / fatAlignment) *
-		2 * (uint64_t)fatAlignment + reservedSize;
-	if (volumeSize >= limit) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1,
-			"%s: volume_size(%llu) is too large for FAT12, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], too_large_size(%llu)\n",
-			__func__, volumeSize, reservedAlignment, fatAlignment,
-			clusterSize, limit);
-#endif
+	switch (_request_type(context, index)) {
+	case 3:
+		return clusterSize;
+	case 4:
+		bitmapsSize = _bitmaps_size(context, index);
+		return appmgrGetFatUpcaseAllocationSize(context, index) +
+			bitmapsSize + clusterSize;
+	default:
 		return 0;
 	}
-	fatCopiesSize = (uint32_t)(2 * fatAlignment);
-	limit = reservedSize + fatCopiesSize;
-	if (volumeSize < limit) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1,
-			"%s: volume_size(%llu) is too small for FAT12, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], minimum_size(%llu)\n",
-			__func__, volumeSize, reservedAlignment, fatAlignment,
-			clusterSize, limit);
-#endif
-		return 0;
-	}
-	entriesPerGroup = 2 * (fatAlignment / 3);
-	groupCount = entriesPerGroup - 2;
-	remainder = fatAlignment % 3;
-	accumulatedRemainder = remainder;
-	if (remainder == 2)
-		groupCount = entriesPerGroup - 1;
-	count = 0;
-	available = volumeSize - limit;
-	for (;;) {
-		quotient = available / (uint64_t)clusterSize;
-		if (quotient < (uint64_t)(int64_t)groupCount)
-			return count + (uint16_t)quotient;
-		accumulatedRemainder += remainder;
-		count = (uint32_t)count + (uint32_t)groupCount;
-		available -= (uint64_t)(int64_t)groupCount * clusterSize;
-		if (fatCopiesSize >= available)
-			return count;
-		available -= fatCopiesSize;
-		switch (accumulatedRemainder) {
-		case 2:
-			groupCount = entriesPerGroup + 1;
-			break;
-		case 3:
-			accumulatedRemainder = 0;
-			groupCount = entriesPerGroup + 1;
-			break;
-		case 4:
-			groupCount = entriesPerGroup + 1;
-			break;
-		case 6:
-			accumulatedRemainder = 0;
-			groupCount = entriesPerGroup + 2;
-			break;
-		default:
-			groupCount = entriesPerGroup;
-			break;
-		}
-		if (clusterSize >= available)
-			return count;
-	}
 }
 
-int appmgrSelectFatFormat(uint64_t volumeSize, uint32_t clusterSize,
-	uint32_t sectorSize, uint64_t startLba, uint32_t alignment)
-{
-	if (_fat32_cluster_count(volumeSize, clusterSize, sectorSize, startLba,
-				alignment, alignment) != 0)
-		return 3;
-	if (_fat16_cluster_count(volumeSize, clusterSize, sectorSize, startLba,
-				alignment, alignment) != 0)
-		return 2;
-	return _fat12_cluster_count(volumeSize, clusterSize, sectorSize, startLba,
-				   alignment, alignment) != 0;
-}
 
-#if FW_DEBUG
-int device_fd_write(AppmgrFatFormatContext *context, const void *buffer,
-		    unsigned int size, uint64_t byteOffset)
-{
-	SceOff seekResult;
-	int result, error, notificationResult;
-	AppmgrFatFormatNotification notification;
-	AppmgrFatFormatArguments *arguments;
-
-	seekResult = sceIoLseek(context->file, byteOffset, SCE_SEEK_SET);
-	if (seekResult < 0) {
-		sceKernelPrintfLevel(1,
-			"%s: sceIoLseek for setup failed[%#llx]\n",
-			__func__, seekResult);
-		result = seekResult;
-		if (result >= 0)
-			goto notify;
-		error = result;
-		goto write_error;
-	}
-	result = sceIoWrite(context->file, buffer, size);
-	if (result < 0) {
-		sceKernelPrintfLevel(1, "%s: sceIoWrite failed[%#x]\n",
-			__func__, result);
-		error = result;
-		goto write_error;
-	}
-notify:
-	arguments = context->arguments;
-	notification = context->notification;
-	arguments->writtenDataSize += result;
-	if (notification) {
-		error = notification(arguments);
-		if (error < 0)
-			goto failed;
-	}
-	return result;
-write_error:
-	/* Sony inlines error_notification here, preserving the write error. */
-	sceKernelPrintfLevel(1, "%s: sceIoWrite failed[%#x]\n",
-		"error_notification", error);
-	notification = context->notification;
-	if (notification) {
-		notificationResult = notification(context->arguments);
-		if (notificationResult < 0)
-			sceKernelPrintfLevel(1,
-				"%s: return sceIoWrite error[%#x] instead of return value of notification[%#x]\n",
-				"error_notification", error, notificationResult);
-	}
-failed:
-	context->arguments->phase = 7;
-	return error;
-}
-#endif
-
-#define INITIALIZE_EXFAT_EXTENDED_SECTOR() do { \
-	clearSize = sectorSize - 4; \
-	memset(sector, 0, clearSize); \
-	sector[clearSize] = 0; \
-	sector[clearSize + 1] = 0; \
-	sector[clearSize + 2] = 0x55; \
-	sector[clearSize + 3] = 0xaa; \
-	sectorSize = *bytesPerSector; \
-	sector += sectorSize; \
-} while (0)
-
-int appmgrPrepareExfatBootRegion(AppmgrFatFormatArguments *arguments,
-				const uint16_t *bytesPerSector)
-{
-	uint8_t *sector, *buffer;
-	uint32_t sectorSize = *bytesPerSector;
-	uint32_t clearSize, checksum = 0, coveredBytes, index;
-
-	if (arguments->bufferSize < 12 * sectorSize)
-		return SCE_ERROR_ERRNO_ENOSPC;
-	sector = (uint8_t *)arguments->buffer + sectorSize;
-	/* The eight extended sectors precede the OEM and reserved sectors. */
-	INITIALIZE_EXFAT_EXTENDED_SECTOR();
-	INITIALIZE_EXFAT_EXTENDED_SECTOR();
-	INITIALIZE_EXFAT_EXTENDED_SECTOR();
-	INITIALIZE_EXFAT_EXTENDED_SECTOR();
-	INITIALIZE_EXFAT_EXTENDED_SECTOR();
-	INITIALIZE_EXFAT_EXTENDED_SECTOR();
-	INITIALIZE_EXFAT_EXTENDED_SECTOR();
-	INITIALIZE_EXFAT_EXTENDED_SECTOR();
-	memset(sector, 0, sectorSize);
-	sectorSize = *bytesPerSector;
-	sector += sectorSize;
-	memset(sector, 0, sectorSize);
-	sectorSize = *bytesPerSector;
-	buffer = arguments->buffer;
-	coveredBytes = 11 * sectorSize;
-	for (index = 0; index < coveredBytes; index++) {
-		if ((uint32_t)(index -
-			offsetof(SceExfatfsBootSector, exfat.volumeFlags)) <= 1 ||
-		    index == offsetof(SceExfatfsBootSector, exfat.percentInUse))
-			continue;
-		if (checksum & 1)
-			checksum = (checksum >> 1) | 0x80000000;
-		else
-			checksum >>= 1;
-		checksum += buffer[index];
-	}
-	sector += sectorSize;
-	for (index = 0; index < (sectorSize >> 2); index++) {
-		sector[0] = checksum;
-		sector[1] = checksum >> 8;
-		sector[2] = checksum >> 16;
-		sector[3] = checksum >> 24;
-		sector += 4;
-	}
-	return 0;
-}
-
-#undef INITIALIZE_EXFAT_EXTENDED_SECTOR
-
-#if !FW_DEBUG
-static inline unsigned int appmgrBuildFatClusterChain(
-	AppmgrFatFormatContext *context, unsigned int cluster,
-	unsigned int bufferOffset, uint64_t length, unsigned int bufferSize)
-{
-	AppmgrFatFormatArguments *arguments = context->arguments;
-	uint8_t *entry = (uint8_t *)arguments->buffer + bufferOffset;
-	uint8_t *end = entry + bufferSize;
-	uint32_t clusterSize;
-	int hasSpace = entry < end;
-
-	if (arguments->clusterSize < length && hasSpace) {
-		do {
-			cluster++;
-			entry[0] = cluster;
-			entry[2] = cluster >> 16;
-			entry[3] = cluster >> 24;
-			entry[1] = cluster >> 8;
-			entry += 4;
-			clusterSize = arguments->clusterSize;
-			hasSpace = entry < end;
-			length -= clusterSize;
-		} while (clusterSize < length && hasSpace);
-	}
-	if (length != 0 && hasSpace) {
-		entry[0] = 0xff;
-		entry[1] = 0xff;
-		entry[2] = 0xff;
-		if (context->type == 4)
-			entry[3] = 0xff;
-		else
-			entry[3] = 0x0f;
-		cluster++;
-	}
-	return cluster;
-}
-#endif
-
-static inline void appmgrFillBadFatEntries(AppmgrFatFormatContext *context,
-	unsigned int cluster, unsigned int bufferOffset, unsigned int count)
+FAT_FORMAT_LOCAL void appmgrFillBadFatEntries(AppmgrFatFormatContext *context,
+	unsigned int cluster, unsigned int bufferOffset, unsigned int size)
 {
 	uint8_t *entry = (uint8_t *)context->arguments->buffer + bufferOffset;
-	uint8_t *end = entry + 4 * count;
+	uint8_t *end = entry + size;
 
 	if (cluster == 0) {
 		entry[0] = 0xf8;
@@ -958,448 +950,796 @@ static inline void appmgrFillBadFatEntries(AppmgrFatFormatContext *context,
 	}
 }
 
-int _prepare_FAT32_area(AppmgrFatFormatContext *context)
+#if FW_DEBUG
+unsigned int appmgrBuildFatClusterChain(AppmgrFatFormatContext *context,
+#else
+static inline unsigned int appmgrBuildFatClusterChain(AppmgrFatFormatContext *context,
+#endif
+	unsigned int cluster, unsigned int bufferOffset, uint64_t length,
+	unsigned int bufferSize)
 {
 	AppmgrFatFormatArguments *arguments = context->arguments;
-	uint32_t fatSize = context->fatSectors * context->bytesPerSector;
-	uint32_t fatOffset = context->reservedSectors * context->bytesPerSector;
-	uint32_t cluster, entryOffset, clusterSize, copies;
-	uint64_t length;
-	uint8_t *fat;
+	uint8_t *entry = (uint8_t *)arguments->buffer + bufferOffset;
+	uint8_t *end = entry + bufferSize;
 
-	if (fatOffset + context->fatCount * fatSize > arguments->bufferSize)
-		return SCE_ERROR_ERRNO_ENOSPC;
-	copies = context->fatCount;
-	while (copies != 0) {
-		fat = (uint8_t *)context->arguments->buffer + fatOffset;
-		memset(fat, 0, fatSize);
-		fat[0] = 0xf8;
-		fat[1] = 0xff;
-		fat[2] = 0xff;
-		fat[3] = 0xff;
-		fat[4] = 0xff;
-		fat[5] = 0xff;
-		fat[6] = 0xff;
-		fat[7] = 0xff;
-		cluster = 2;
-		entryOffset = 8;
-		if (cluster < context->bitmapCluster1) {
-#if FW_DEBUG
-			sceKernelPrintfLevel(1,
-				"%s: bad cluster[%#x] exists before bitmap1[%#x]\n",
-				__func__, cluster, context->bitmapCluster1);
-#endif
-			appmgrFillBadFatEntries(context, cluster, fatOffset + entryOffset,
-				context->bitmapCluster1 - cluster);
-			cluster = context->bitmapCluster1;
-			entryOffset = cluster * 4;
-		}
-		if (context->bitmapCluster1 != 0) {
-			length = 0;
-			if (context->type == 4) {
-				clusterSize = context->arguments->clusterSize;
-				length = (uint32_t)(((uint64_t)clusterSize - 1 +
-					((context->clusterCount + 7) >> 3)) /
-					clusterSize) * clusterSize;
-			}
-			cluster = appmgrBuildFatClusterChain(context, cluster,
-				fatOffset + entryOffset, length, fatSize - entryOffset);
-			entryOffset = cluster * 4;
-		}
-		if (cluster < context->bitmapCluster2) {
-#if FW_DEBUG
-			sceKernelPrintfLevel(1,
-				"%s: bad cluster[%#x] exists before bitmap2[%#x]\n",
-				__func__, cluster, context->bitmapCluster2);
-#endif
-			appmgrFillBadFatEntries(context, cluster, fatOffset + entryOffset,
-				context->bitmapCluster2 - cluster);
-			cluster = context->bitmapCluster2;
-			entryOffset = cluster * 4;
-		}
-		if (context->bitmapCluster2 != 0) {
-			length = 0;
-			if (context->type == 4) {
-				clusterSize = context->arguments->clusterSize;
-				length = (uint32_t)(((uint64_t)clusterSize - 1 +
-					((context->clusterCount + 7) >> 3)) /
-					clusterSize) * clusterSize;
-			}
-			cluster = appmgrBuildFatClusterChain(context, cluster,
-				fatOffset + entryOffset, length, fatSize - entryOffset);
-			entryOffset = cluster * 4;
-		}
-		if (cluster < context->upcaseCluster) {
-#if FW_DEBUG
-			sceKernelPrintfLevel(1,
-				"%s: bad cluster[%#x] exists before upcase_table[%#x]\n",
-				__func__, cluster, context->upcaseCluster);
-#endif
-			appmgrFillBadFatEntries(context, cluster, fatOffset + entryOffset,
-				context->upcaseCluster - cluster);
-			cluster = context->bitmapCluster2;
-			entryOffset = cluster * 4;
-		}
-		if (context->upcaseCluster != 0) {
-#if FW_DEBUG
-			length = appmgrGetFatUpcaseAllocationSize(context, 1);
-#else
-			length = 0;
-			if (context->type == 4) {
-				clusterSize = context->arguments->clusterSize;
-				length = (uint32_t)((clusterSize + 5835) /
-					clusterSize) * clusterSize;
-			}
-#endif
-			cluster = appmgrBuildFatClusterChain(context, cluster,
-				fatOffset + entryOffset, length, fatSize - entryOffset);
-			entryOffset = cluster * 4;
-		}
-		if (cluster < context->rootCluster) {
-			appmgrFillBadFatEntries(context, cluster, fatOffset + entryOffset,
-				context->rootCluster - cluster);
-			cluster = context->rootCluster;
-			entryOffset = cluster * 4;
-		}
-		cluster = appmgrBuildFatClusterChain(context, cluster,
-			fatOffset + entryOffset, arguments->clusterSize,
-			fatSize - entryOffset);
-#if FW_DEBUG
-		if (context->firstUnusedCluster != cluster)
-			sceKernelPrintfLevel(1,
-				"%s: cluster[%#x] != expected[%#x]\n", __func__,
-				cluster, context->firstUnusedCluster);
-#endif
-		copies--;
+	while (length > arguments->clusterSize && entry < end) {
+		cluster++;
+		FAT_FORMAT_STORE_LE32(entry, cluster);
+		entry += 4;
+		length -= arguments->clusterSize;
 	}
-	return copies;
+	if (length != 0 && entry < end) {
+		if (context->type == 4) {
+			entry[0] = 0xff;
+			entry[1] = 0xff;
+			entry[2] = 0xff;
+			entry[3] = 0xff;
+		} else {
+			entry[0] = 0xff;
+			entry[1] = 0xff;
+			entry[2] = 0xff;
+			entry[3] = 0x0f;
+		}
+		cluster++;
+	}
+	return cluster;
 }
 
-static inline uint32_t _exfat_cluster_count(uint64_t volumeSize,
-	uint32_t clusterSize, uint32_t sectorSize, uint64_t startLba,
+/*
+ * How many clusters a volume of volumeSize bytes holds once its reserved area
+ * and fatCount FATs, each a multiple of fatAlignment bytes, are taken out.
+ * Zero when the size is outside what the FAT type can describe.
+ */
+static uint32_t _fat32_cluster_count(uint64_t volumeSize, uint32_t clusterSize,
+	int fatCount, uint32_t sectorSize, uint64_t startLba,
 	uint32_t reservedAlignment, uint32_t fatAlignment)
 {
-	uint64_t available, remaining, groupSize, groups, quotient;
-	uint64_t fatCopiesSize = (uint32_t)(2 * fatAlignment);
-	uint32_t entriesPerGroup = fatAlignment >> 2;
-	uint32_t initialCount = entriesPerGroup - 2;
-	uint32_t count;
+	uint32_t entries = fatAlignment >> 2;
+	uint64_t reservedSize = _reserved_size(3, startLba, sectorSize,
+		reservedAlignment);
+	uint64_t minimumSize = reservedSize +
+		((uint64_t)fatAlignment + 262107) / fatAlignment * fatAlignment *
+		fatCount + (uint64_t)65525 * clusterSize;
+	uint64_t tooLargeSize = reservedSize +
+		((uint64_t)fatAlignment + 1073741791) / fatAlignment * fatAlignment *
+		fatCount + (uint64_t)268435446 * clusterSize;
+	uint64_t available, group, groups;
+	uint32_t fatSize, count;
 
-	if (volumeSize < 0x100000) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1,
-			"%s: volume_size(%llu) is too small for exFAT, reserved_alignment[%#x], fat_alignment[%#x], minimum_size(%llu)\n",
+	if (volumeSize >= tooLargeSize) {
+		FAT_FORMAT_TRACE("%s: volume_size(%llu) is too large for FAT32, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], too_large_size(%llu)\n",
 			__func__, volumeSize, reservedAlignment, fatAlignment,
-			(uint64_t)0x100000);
-#endif
+			clusterSize, tooLargeSize);
 		return 0;
 	}
-	available = volumeSize - fatCopiesSize + startLba * sectorSize -
-		(((startLba + 24) * sectorSize + reservedAlignment - 1) /
-		 reservedAlignment) * reservedAlignment;
-	quotient = available / clusterSize;
-	if (quotient < initialCount)
-		return quotient;
-	remaining = available - clusterSize * (uint64_t)initialCount;
-	groupSize = entriesPerGroup * (uint64_t)clusterSize + fatCopiesSize;
-	groups = remaining / groupSize;
-	count = initialCount + (uint32_t)groups * entriesPerGroup;
-	remaining -= groups * groupSize;
-	if (fatCopiesSize < remaining)
-		count += (remaining - fatCopiesSize) / clusterSize;
+	if (volumeSize < minimumSize) {
+		FAT_FORMAT_TRACE("%s: volume_size(%llu) is too small for FAT32, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], minimum_size(%llu)\n",
+			__func__, volumeSize, reservedAlignment, fatAlignment,
+			clusterSize, minimumSize);
+		return 0;
+	}
+	fatSize = fatAlignment * fatCount;
+	available = volumeSize - (reservedSize + fatSize);
+	if (available / clusterSize < entries - 2)
+		return available / clusterSize;
+	available -= (uint64_t)clusterSize * (entries - 2);
+	group = fatSize + (uint64_t)clusterSize * entries;
+	groups = available / group;
+	available -= group * groups;
+	count = entries - 2 + (uint32_t)groups * entries;
+	if (available > fatSize)
+		count += (available - fatSize) / clusterSize;
 	return count;
 }
 
-static inline uint32_t _default_reserved(uint32_t type)
+static uint16_t _fat16_cluster_count(uint64_t volumeSize, uint32_t clusterSize,
+	int fatCount, uint32_t sectorSize, uint64_t startLba,
+	uint32_t reservedAlignment, uint32_t fatAlignment)
 {
-#if FW_DEBUG
-	switch (type) {
-	case 0:
-	case 3:
-		return 32;
-	case 1:
-	case 2:
-		return 1;
-	case 4:
-		return 24;
-	default:
-		sceKernelPrintfLevel(1, "%s: unsupported type(%d)\n",
-			__func__, type);
+	uint64_t reservedSize = _reserved_size(2, startLba, sectorSize,
+		reservedAlignment) + (sectorSize + 16383) / sectorSize * sectorSize;
+	uint64_t minimumSize = reservedSize +
+		((uint64_t)fatAlignment + 8173) / fatAlignment * fatAlignment *
+		fatCount + (uint64_t)4085 * clusterSize;
+	uint64_t tooLargeSize = reservedSize +
+		((uint64_t)fatAlignment + 131053) / fatAlignment * fatAlignment *
+		fatCount + (uint64_t)65525 * clusterSize;
+	uint64_t available, group, groups;
+	uint32_t fatSize, entries;
+	uint16_t count;
+
+	if (volumeSize >= tooLargeSize) {
+		FAT_FORMAT_TRACE("%s: volume_size(%llu) is too large for FAT16, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], too_large_size(%llu)\n",
+			__func__, volumeSize, reservedAlignment, fatAlignment,
+			clusterSize, tooLargeSize);
 		return 0;
 	}
-#else
-	return type <= 4 ? fatDefaultReservedSectors[type] : 0;
-#endif
+	if (volumeSize < minimumSize) {
+		FAT_FORMAT_TRACE("%s: volume_size(%llu) is too small for FAT16, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], minimum_size(%llu)\n",
+			__func__, volumeSize, reservedAlignment, fatAlignment,
+			clusterSize, minimumSize);
+		return 0;
+	}
+	fatSize = fatAlignment * fatCount;
+	entries = fatAlignment >> 1;
+	available = volumeSize - (reservedSize + fatSize);
+	if (available / clusterSize < entries - 2)
+		return available / clusterSize;
+	available -= (uint64_t)clusterSize * (entries - 2);
+	group = fatSize + (uint64_t)clusterSize * entries;
+	groups = available / group;
+	available -= group * groups;
+	count = entries - 2 + (uint32_t)groups * entries;
+	if (available > fatSize)
+		count += (available - fatSize) / clusterSize;
+	return count;
 }
 
-int appmgrConfigureFatFormat(AppmgrFatFormatContext *context, int index,
-			     unsigned int requestedType, unsigned int clusterSize)
+static uint16_t _fat12_cluster_count(uint64_t volumeSize, uint32_t clusterSize,
+	int fatCount, uint32_t sectorSize, uint64_t startLba,
+	uint32_t reservedAlignment, uint32_t fatAlignment)
+{
+	uint16_t count = 0;
+	uint64_t reservedSize = _reserved_size(1, startLba, sectorSize,
+		reservedAlignment) + (sectorSize + 16383) / sectorSize * sectorSize;
+	uint32_t fatSize = fatAlignment * fatCount;
+	uint64_t minimumSize = reservedSize + fatSize;
+	uint64_t tooLargeSize = reservedSize +
+		((uint64_t)fatAlignment + 6130) / fatAlignment * fatAlignment *
+		fatCount + (uint64_t)4085 * clusterSize;
+	uint64_t available, quotient;
+	uint32_t remainder;
+	int entries, step;
+
+	if (volumeSize >= tooLargeSize) {
+		FAT_FORMAT_TRACE("%s: volume_size(%llu) is too large for FAT12, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], too_large_size(%llu)\n",
+			__func__, volumeSize, reservedAlignment, fatAlignment,
+			clusterSize, tooLargeSize);
+		return count;
+	}
+	if (volumeSize < minimumSize) {
+		FAT_FORMAT_TRACE("%s: volume_size(%llu) is too small for FAT12, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], minimum_size(%llu)\n",
+			__func__, volumeSize, reservedAlignment, fatAlignment,
+			clusterSize, minimumSize);
+		return count;
+	}
+	/* a FAT12 entry is a byte and a half: carry each unit's odd bytes */
+	entries = fatAlignment / 3 * 2;
+	remainder = fatAlignment % 3;
+	step = entries - 2;
+	if (remainder == 2)
+		step = entries - 1;
+	available = volumeSize - minimumSize;
+	do {
+		quotient = available / clusterSize;
+		if (quotient < step) {
+			count += quotient;
+			available = 0;
+		} else {
+			count += step;
+			available -= step * (uint64_t)clusterSize;
+			if (available > fatSize) {
+				remainder += fatAlignment % 3;
+				available -= fatSize;
+				step = entries;
+				switch (remainder) {
+				case 6:
+					step = entries + 2;
+					remainder = 0;
+					break;
+				case 4:
+					step = entries + 1;
+					break;
+				case 3:
+					remainder = 0;
+					step = entries + 1;
+					break;
+				case 2:
+					step = entries + 1;
+					break;
+				default:
+					break;
+				}
+			} else {
+				available = 0;
+			}
+		}
+	} while (available > clusterSize);
+	return count;
+}
+
+/* The user library folds the selection into its one caller. */
+#ifdef __SNC__
+static inline
+#endif
+int appmgrSelectFatFormat(uint64_t volumeSize, uint32_t clusterSize,
+	uint32_t sectorSize, uint64_t startLba, uint32_t alignment)
+{
+	if (_fat32_cluster_count(volumeSize, clusterSize, 2, sectorSize, startLba,
+				alignment, alignment) != 0)
+		return 3;
+	if (_fat16_cluster_count(volumeSize, clusterSize, 2, sectorSize, startLba,
+				alignment, alignment) != 0)
+		return 2;
+	return _fat12_cluster_count(volumeSize, clusterSize, 2, sectorSize, startLba,
+				   alignment, alignment) != 0;
+}
+
+/*
+ * Reports a failed write to the caller's notification; the write error wins
+ * over whatever the notification returns.
+ */
+/* Folded into its callers by the user library; the kernel build decides for itself. */
+#ifdef __SNC__
+static inline
+#else
+static
+#endif
+int error_notification(AppmgrFatFormatArguments *const *arguments,
+	AppmgrFatFormatNotification *notification, int error)
+{
+	int result;
+
+	FAT_FORMAT_TRACE("%s: sceIoWrite failed[%#x]\n", __func__, error);
+	if (*notification) {
+		result = (*notification)(*arguments);
+		if (result < 0)
+			FAT_FORMAT_TRACE("%s: return sceIoWrite error[%#x] instead of return value of notification[%#x]\n",
+				__func__, error, result);
+	}
+	return error;
+}
+#define FAT_FORMAT_ERROR_NOTIFICATION(context, error) \
+	error_notification(&(context)->arguments, &(context)->notification, error)
+
+/* accounts for a finished transfer and reports it to the caller */
+static inline int appmgrFatNotifyTransferred(AppmgrFatFormatContext *context, int result)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	int notificationResult;
+
+	arguments->writtenDataSize += result;
+	if (context->notification) {
+		notificationResult = context->notification(arguments);
+		if (notificationResult < 0)
+			return notificationResult;
+	}
+	return result;
+}
+
+static inline int appmgrFatNotifyWrite(AppmgrFatFormatContext *context, int result)
+{
+	if (result < 0)
+		FAT_FORMAT_ERROR_NOTIFICATION(context, result);
+	else
+		result = appmgrFatNotifyTransferred(context, result);
+	return result;
+}
+
+#if FW_DEBUG
+int device_fd_write(AppmgrFatFormatContext *context, const void *buffer,
+		    unsigned int size, uint64_t byteOffset)
+{
+	SceOff seekResult;
+	int result;
+
+	seekResult = sceIoLseek(context->file, byteOffset, SCE_SEEK_SET);
+	if (seekResult < 0) {
+		sceKernelPrintfLevel(1,
+			"%s: sceIoLseek for setup failed[%#llx]\n",
+			__func__, seekResult);
+		result = seekResult;
+	} else {
+		result = sceIoWrite(context->file, buffer, size);
+		if (result < 0)
+			sceKernelPrintfLevel(1, "%s: sceIoWrite failed[%#x]\n",
+				__func__, result);
+	}
+	result = appmgrFatNotifyWrite(context, result);
+	if (result < 0)
+		context->arguments->phase = 7;
+	return result;
+}
+#endif
+
+/* Byte stores preserve the FAT wire encoding, including unaligned members. */
+#define STORE_LE16(member, value) do { \
+	((unsigned char *)&(member))[0] = (unsigned char)(value); \
+	((unsigned char *)&(member))[1] = (unsigned char)((unsigned short)(value) >> 8); \
+} while (0)
+#define STORE_LE32(member, value) do { \
+	((unsigned char *)&(member))[0] = (unsigned char)(value); \
+	((unsigned char *)&(member))[1] = (unsigned char)((unsigned short)(value) >> 8); \
+	((unsigned char *)&(member))[2] = (unsigned char)((value) >> 16); \
+	((unsigned char *)&(member))[3] = (unsigned char)((value) >> 24); \
+} while (0)
+
+/* where a partition-relative byte offset lies on the opened device */
+static inline uint64_t appmgrFatDeviceOffset(AppmgrFatFormatContext *context,
+	int index, uint64_t offset)
+{
+	if (context->currentLba != _start_lba(context, index))
+		offset += (_start_lba(context, index) - context->currentLba) *
+			context->bytesPerSector;
+	return offset;
+}
+
+int zero_fill(AppmgrFatFormatContext *context, unsigned int bufferOffset,
+	      unsigned int length, uint64_t byteOffset, int index)
 {
 	AppmgrFatFormatArguments *arguments;
-	uint32_t sectorSize = context->bytesPerSector;
-	uint32_t alignment, count, reserved, rootEntries, type, fatBytes;
-	uint32_t bitmapClusters, size, upcaseCluster;
-	uint64_t startLba, volumeSize, rounded, fatSize;
+	unsigned int capacity, fillSize;
+	unsigned char *buffer;
+	int written = 0;
+	SceOff result;
 
-	if (index == 1) {
-		startLba = context->startLba;
-		volumeSize = context->sectorCount * context->bytesPerSector;
-	} else if (index == 2) {
-		startLba = context->alternate.startLba;
-		volumeSize = context->alternate.sectorCount * context->bytesPerSector;
-	} else if (index == 0) {
-		startLba = 0;
-		volumeSize = context->arguments->volumeSize;
+	byteOffset = appmgrFatDeviceOffset(context, index, byteOffset);
+	result = sceIoLseek(context->file, byteOffset, SCE_SEEK_SET);
+	if (result >= 0) {
+		arguments = context->arguments;
+		fillSize = length;
+		capacity = arguments->bufferSize - bufferOffset;
+		buffer = (unsigned char *)arguments->buffer + bufferOffset;
+		if (capacity <= length)
+			fillSize = capacity / context->bytesPerSector *
+				context->bytesPerSector;
+		memset(buffer, 0, fillSize);
+		while (length != 0) {
+			if (fillSize < length)
+				result = sceIoWrite(context->file, buffer, fillSize);
+			else
+				result = sceIoWrite(context->file, buffer, length);
+			if (result < 0) {
+				FAT_FORMAT_TRACE("%s: sceIoWrite failed[%#llx]\n",
+					__func__, result);
+				break;
+			}
+			if (result == 0 || result > length) {
+				FAT_FORMAT_TRACE("%s: unexpected result[%#llx] of sceIoWrite\n",
+					__func__, result);
+				result = -1;
+				break;
+			}
+			length -= result;
+			written += result;
+		}
 	} else {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: unsupported index(%d)\n",
-			"_start_lba", index);
-#endif
-		startLba = UINT64_MAX;
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: unsupported index(%d)\n",
-			"_volume_size", index);
-#endif
-		volumeSize = 0;
+		FAT_FORMAT_TRACE("%s: sceIoLseek failed[%#llx]\n", __func__, result);
 	}
-	alignment = context->writeAlignment;
-	if (sectorSize == 0 || sectorSize > 4096 || (sectorSize & 511) != 0) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: invalid sector_size(%u)\n",
-			"_check_format_type", sectorSize);
-#endif
+	if (result >= 0)
+		return written;
+	return result;
+}
+
+/* wipes the sectors ahead of the first FAT so no stale volume is recognised */
+FAT_FORMAT_LOCAL int _invalidate_reserved_area(AppmgrFatFormatContext *context, int index)
+{
+	int result;
+
+	result = zero_fill(context, 0, _fat_offset(context, index), 0, index);
+	if (result < 0)
+		FAT_FORMAT_TRACE("%s: zero_fill failed[%#x]\n", __func__, result);
+	return result;
+}
+
+int _prepare_FAT_PBR(AppmgrFatFormatContext *context)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	unsigned int sectorSize = context->bytesPerSector;
+	uint64_t totalSectors = arguments->volumeSize / sectorSize;
+	SceExfatfsBootSector *boot = arguments->buffer;
+	SceExfatfsFatBootParameters *parameters = &boot->fat16.parameters;
+
+	memset(boot, 0, sectorSize);
+	STORE_LE32(parameters->jump, 0x90feebU);
+	memcpy(parameters->oemName, "SCEI       ", 8);
+	STORE_LE16(parameters->bytesPerSector, context->bytesPerSector);
+	parameters->sectorsPerCluster = context->arguments->clusterSize /
+		context->bytesPerSector;
+	STORE_LE16(parameters->reservedSectorCount, context->reservedSectors);
+	parameters->numberOfFats = context->fatCount;
+	STORE_LE16(parameters->rootEntryCount, context->rootEntryCount);
+	if (totalSectors < 0x10000)
+		STORE_LE16(parameters->totalSectors16, (uint32_t)totalSectors);
+	else
+		STORE_LE32(parameters->totalSectors32, (uint32_t)totalSectors);
+	parameters->media = 0xf8;
+	STORE_LE16(parameters->sectorsPerTrack, 63U);
+	STORE_LE16(parameters->numberOfHeads, 255U);
+	STORE_LE32(parameters->hiddenSectors, context->startLba);
+	switch ((int)context->arguments->type) {
+	case 1:
+	case 2:
+		STORE_LE32(boot->fat16.volumeSerial, context->arguments->serial);
+		STORE_LE16(parameters->fatSectors16, context->fatSectors);
+		boot->fat16.driveNumber = 0x80;
+		boot->fat16.extendedSignature = 0x29;
+		if (context->arguments->type == 2)
+			memcpy(boot->fat16.volumeLabel, "NO NAME    FAT16   ", 19);
+		else
+			memcpy(boot->fat16.volumeLabel, "NO NAME    FAT12   ", 19);
+		if (context->arguments->volumeLabel) {
+			memset(boot->fat16.volumeLabel, ' ', 11);
+			strncpy((char *)boot->fat16.volumeLabel,
+				context->arguments->volumeLabel, 11);
+		}
+		break;
+	case 3:
+		STORE_LE32(boot->fat32.volumeSerial, context->arguments->serial);
+		STORE_LE32(boot->fat32.fatSectors32, context->fatSectors);
+		STORE_LE32(boot->fat32.rootCluster, context->rootCluster);
+		STORE_LE16(boot->fat32.fsInfoSector, 1U);
+		STORE_LE16(boot->fat32.backupBootSector, 6U);
+		boot->fat32.driveNumber = 0x80;
+		boot->fat32.extendedSignature = 0x29;
+		memcpy(boot->fat32.volumeLabel, "NO NAME    FAT32   ", 19);
+		if (context->arguments->volumeLabel) {
+			memset(boot->fat32.volumeLabel, ' ', 11);
+			strncpy((char *)boot->fat32.volumeLabel,
+				context->arguments->volumeLabel, 11);
+		}
+		break;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported type(%d)\n", __func__,
+			context->arguments->type);
+		return SCE_ERROR_ERRNO_ENOTSUP;
+	}
+	STORE_LE16(boot->fat16.signature, 0xaa55U);
+	return 0;
+}
+
+static int appmgrPrepareExfatBootRegion(AppmgrFatFormatContext *context)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	uint32_t sectorSize = context->bytesPerSector;
+	uint8_t *sector, *end, *buffer;
+	uint32_t checksum, index, size;
+	int result = 0;
+	int count;
+
+	if ((uint64_t)(24 * sectorSize) / 2 <= arguments->bufferSize) {
+		sector = (uint8_t *)arguments->buffer + sectorSize;
+		/* The eight extended sectors precede the OEM and reserved sectors. */
+		for (count = 8; count != 0; count--) {
+			memset(sector, 0, sectorSize - 4);
+			end = sector + sectorSize;
+			appmgrFatStoreLe32(end - 4, 0xaa550000);
+			sectorSize = context->bytesPerSector;
+			sector += sectorSize;
+		}
+		memset(sector, 0, sectorSize);
+		sector += context->bytesPerSector;
+		memset(sector, 0, context->bytesPerSector);
+		sectorSize = context->bytesPerSector;
+		checksum = 0;
+		buffer = arguments->buffer;
+		size = 11 * sectorSize;
+		for (index = 0; size-- != 0; index++) {
+			if (index != offsetof(SceExfatfsBootSector, exfat.volumeFlags) &&
+			    index != offsetof(SceExfatfsBootSector, exfat.volumeFlags) + 1 &&
+			    index != offsetof(SceExfatfsBootSector, exfat.percentInUse)) {
+				if (checksum & 1)
+					checksum = (checksum >> 1) | 0x80000000;
+				else
+					checksum >>= 1;
+				checksum += *buffer;
+			}
+			buffer++;
+		}
+		sector += sectorSize;
+		count = sectorSize / 4;
+		while (count-- > 0) {
+			FAT_FORMAT_STORE_LE32(sector, checksum);
+			sector += 4;
+		}
+	} else {
+		result = SCE_ERROR_ERRNO_ENOSPC;
+	}
+	return result;
+}
+
+
+int _prepare_FAT32_area(AppmgrFatFormatContext *context)
+{
+	uint32_t fatOffset = context->reservedSectors * context->bytesPerSector;
+	uint32_t fatSize = context->fatSectors * context->bytesPerSector;
+	AppmgrFatFormatArguments *arguments;
+	uint32_t cluster, entryOffset, copies;
+	uint8_t *fat;
+	int result = 0;
+
+	copies = context->fatCount;
+	arguments = context->arguments;
+	if (fatOffset + fatSize * copies <= arguments->bufferSize) {
+		while (copies != 0) {
+			cluster = 2;
+			fat = (uint8_t *)context->arguments->buffer + fatOffset;
+			memset(fat, 0, fatSize);
+			fat[0] = 0xf8;
+			fat[1] = 0xff;
+			fat[2] = 0xff;
+			fat[3] = 0xff;
+			fat[4] = 0xff;
+			fat[5] = 0xff;
+			fat[6] = 0xff;
+			fat[7] = 0xff;
+			entryOffset = 8;
+			if (cluster < context->bitmapCluster1) {
+				FAT_FORMAT_TRACE("%s: bad cluster[%#x] exists before bitmap1[%#x]\n",
+					__func__, cluster, context->bitmapCluster1);
+				appmgrFillBadFatEntries(context, cluster, fatOffset + entryOffset,
+					4 * (context->bitmapCluster1 - cluster));
+				cluster = context->bitmapCluster1;
+				entryOffset = cluster * 4;
+			}
+			if (context->bitmapCluster1 != 0) {
+				cluster = appmgrBuildFatClusterChain(context, cluster,
+					fatOffset + entryOffset, appmgrFatBitmapAllocationSize(context, 1),
+					fatSize - entryOffset);
+				entryOffset = cluster * 4;
+			}
+			if (cluster < context->bitmapCluster2) {
+				FAT_FORMAT_TRACE("%s: bad cluster[%#x] exists before bitmap2[%#x]\n",
+					__func__, cluster, context->bitmapCluster2);
+				appmgrFillBadFatEntries(context, cluster, fatOffset + entryOffset,
+					4 * (context->bitmapCluster2 - cluster));
+				cluster = context->bitmapCluster2;
+				entryOffset = cluster * 4;
+			}
+			if (context->bitmapCluster2 != 0) {
+				cluster = appmgrBuildFatClusterChain(context, cluster,
+					fatOffset + entryOffset, appmgrFatBitmapAllocationSize(context, 1),
+					fatSize - entryOffset);
+				entryOffset = cluster * 4;
+			}
+			if (cluster < context->upcaseCluster) {
+				FAT_FORMAT_TRACE("%s: bad cluster[%#x] exists before upcase_table[%#x]\n",
+					__func__, cluster, context->upcaseCluster);
+				appmgrFillBadFatEntries(context, cluster, fatOffset + entryOffset,
+					4 * (context->upcaseCluster - cluster));
+				cluster = context->bitmapCluster2;
+				entryOffset = cluster * 4;
+			}
+			if (context->upcaseCluster != 0) {
+				cluster = appmgrBuildFatClusterChain(context, cluster,
+					fatOffset + entryOffset, appmgrGetFatUpcaseAllocationSize(context, 1),
+					fatSize - entryOffset);
+				entryOffset = cluster * 4;
+			}
+			if (cluster < context->rootCluster) {
+				appmgrFillBadFatEntries(context, cluster, fatOffset + entryOffset,
+					4 * (context->rootCluster - cluster));
+				cluster = context->rootCluster;
+				entryOffset = cluster * 4;
+			}
+			cluster = appmgrBuildFatClusterChain(context, cluster, fatOffset + entryOffset,
+				arguments->clusterSize,
+				fatSize - entryOffset);
+			if (cluster != context->firstUnusedCluster)
+				FAT_FORMAT_TRACE("%s: cluster[%#x] != expected[%#x]\n", __func__,
+					cluster, context->firstUnusedCluster);
+			copies--;
+		}
+	} else {
+		result = SCE_ERROR_ERRNO_ENOSPC;
+	}
+	return result;
+}
+
+static inline uint32_t _exfat_cluster_count(uint64_t volumeSize,
+	uint32_t clusterSize, int fatCount, uint32_t sectorSize, uint64_t startLba,
+	uint32_t reservedAlignment, uint32_t fatAlignment)
+{
+	uint32_t entries = fatAlignment >> 2;
+	uint64_t reservedSize = _reserved_size(4, startLba, sectorSize,
+		reservedAlignment);
+	uint64_t available, group, groups;
+	uint32_t fatSize, count;
+
+	if (volumeSize < 0x100000) {
+		FAT_FORMAT_TRACE("%s: volume_size(%llu) is too small for exFAT, reserved_alignment[%#x], fat_alignment[%#x], minimum_size(%llu)\n",
+			__func__, volumeSize, reservedAlignment, fatAlignment,
+			(uint64_t)0x100000);
+		return 0;
+	}
+	fatSize = fatAlignment * fatCount;
+	available = volumeSize - (reservedSize + fatSize);
+	if (available / clusterSize < entries - 2)
+		return available / clusterSize;
+	available -= (uint64_t)clusterSize * (entries - 2);
+	group = fatSize + (uint64_t)clusterSize * entries;
+	groups = available / group;
+	available -= group * groups;
+	count = entries - 2 + (uint32_t)groups * entries;
+	if (available > fatSize)
+		count += (available - fatSize) / clusterSize;
+	return count;
+}
+
+static inline uint32_t _max_cluster_size(int type)
+{
+	switch (type) {
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+		return 0x8000;
+	case 4:
+		return 0x2000000;
+	default:
+		return 0;
+	}
+}
+
+static inline void _set_cluster_size(AppmgrFatFormatContext *context, int index,
+	uint32_t clusterSize)
+{
+	switch (index) {
+	case 1:
+		context->arguments->clusterSize = clusterSize;
+		break;
+	case 2:
+		context->alternate.clusterSize = clusterSize;
+		break;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		break;
+	}
+}
+
+/* lay the FAT and, for exFAT, the first clusters out for clusterCount clusters */
+static inline void _change_cluster_count(AppmgrFatFormatContext *context,
+	int index, uint32_t clusterCount)
+{
+	switch (index) {
+	case 1: {
+		AppmgrFatFormatArguments *arguments = context->arguments;
+		uint64_t fatSize = _fat_size(clusterCount, context->type);
+		uint64_t alignment = context->writeAlignment;
+
+		context->clusterCount = clusterCount;
+		fatSize = (fatSize + alignment - 1) / alignment * alignment;
+		context->fatSectors = fatSize / context->bytesPerSector;
+		if (context->type == 4) {
+			uint32_t bitmapSize = appmgrFatBitmapAllocationSize(context, 1);
+			uint32_t clusterSize = arguments->clusterSize;
+			uint32_t bitmapClusters = bitmapSize / clusterSize;
+			uint32_t cluster = 2;
+
+			context->bitmapCluster1 = cluster;
+			cluster += bitmapClusters;
+			if (context->fatCount == 2) {
+				context->bitmapCluster2 = cluster;
+				cluster += bitmapClusters;
+			} else {
+				context->bitmapCluster2 = 0;
+			}
+			context->upcaseCluster = cluster;
+			cluster += (context->upcaseTableSize + clusterSize - 1) /
+				clusterSize;
+			context->rootCluster = cluster;
+			context->firstUnusedCluster = cluster + 1;
+		}
+		break;
+	}
+	case 2: {
+		uint32_t alignment = context->writeAlignment;
+		uint32_t sectorSize = context->bytesPerSector;
+		uint64_t fatSize = _fat_size(clusterCount, context->alternate.type);
+
+		context->alternate.clusterCount = clusterCount;
+		context->alternate.fatSectors = (fatSize + alignment - 1) / alignment *
+			alignment / sectorSize;
+		if (context->alternate.type == 4) {
+			uint32_t clusterSize = context->alternate.clusterSize;
+			uint32_t bitmapClusters = (((clusterCount + 7) >> 3) +
+				(uint64_t)clusterSize - 1) / clusterSize * clusterSize /
+				clusterSize;
+			uint32_t cluster = 2;
+
+			context->alternate.bitmapCluster1 = cluster;
+			cluster += bitmapClusters;
+			if (context->alternate.fatCount == 2) {
+				context->alternate.bitmapCluster2 = cluster;
+				cluster += bitmapClusters;
+			} else {
+				context->alternate.bitmapCluster2 = 0;
+			}
+			context->alternate.upcaseCluster = cluster;
+			cluster += (context->alternate.upcaseTableSize + clusterSize - 1) /
+				clusterSize;
+			context->alternate.rootCluster = cluster;
+			context->alternate.firstUnusedCluster = cluster + 1;
+		}
+		break;
+	}
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported index(%d)\n", __func__, index);
+		break;
+	}
+}
+
+/*
+ * Settle the FAT type (0 picks the largest that fits) and the cluster size
+ * for partition index, and lay the volume out for them.
+ */
+int _check_format_type(AppmgrFatFormatContext *context, int index, int type,
+	uint32_t clusterSize)
+{
+	uint32_t clusterCount = 0;
+	uint32_t sectorSize = context->bytesPerSector;
+	int result = 0;
+	uint64_t startLba = _start_lba(context, index);
+	uint64_t volumeSize = _volume_size(context, index);
+	uint32_t alignment = context->writeAlignment;
+
+	if (sectorSize == 0 || (sectorSize & 0x1ff) != 0 || sectorSize > 0x1000) {
+		FAT_FORMAT_TRACE("%s: invalid sector_size(%u)\n", __func__, sectorSize);
 		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	if (clusterSize == 0) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: invalid cluster_size(%u)\n",
-			"_check_format_type", clusterSize);
-#endif
+		FAT_FORMAT_TRACE("%s: invalid cluster_size(%u)\n", __func__, clusterSize);
 		return SCE_ERROR_ERRNO_EINVAL;
 	}
 	if (clusterSize % sectorSize != 0) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1,
-			"%s: cluster_size(%u) isn't aligned for sector_size(%u)\n",
-			"_check_format_type", clusterSize, sectorSize);
-#endif
+		FAT_FORMAT_TRACE("%s: cluster_size(%u) isn't aligned for sector_size(%u)\n",
+			__func__, clusterSize, sectorSize);
 		return SCE_ERROR_ERRNO_EINVAL;
 	}
-	if (clusterSize > (requestedType <= 4 ?
-		fatMaxClusterSizes[requestedType] : 0)) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: cluster_size(%u) is too large\n",
-			"_check_format_type", clusterSize);
-#endif
+	if (clusterSize > _max_cluster_size(type)) {
+		FAT_FORMAT_TRACE("%s: cluster_size(%u) is too large\n", __func__,
+			clusterSize);
 		return SCE_ERROR_ERRNO_EINVAL;
 	}
-	if (requestedType == 0) {
-		count = _fat32_cluster_count(volumeSize, clusterSize, sectorSize,
-			startLba, alignment, alignment);
-		if (count != 0) {
-			requestedType = 3;
+	if (type == 0) {
+		clusterCount = _fat32_cluster_count(volumeSize, clusterSize, 2,
+			sectorSize, startLba, alignment, alignment);
+		if (clusterCount != 0) {
+			type = 3;
 		} else {
-			count = _fat16_cluster_count(volumeSize, clusterSize, sectorSize,
-				startLba, alignment, alignment);
-			if (count != 0) {
-				requestedType = 2;
+			clusterCount = _fat16_cluster_count(volumeSize, clusterSize, 2,
+				sectorSize, startLba, alignment, alignment);
+			if (clusterCount != 0) {
+				type = 2;
 			} else {
-				count = _fat12_cluster_count(volumeSize, clusterSize,
-					sectorSize, startLba, alignment, alignment);
-				if (count == 0)
-					return SCE_ERROR_ERRNO_EINVAL;
-				requestedType = 1;
+				clusterCount = _fat12_cluster_count(volumeSize,
+					clusterSize, 2, sectorSize, startLba, alignment,
+					alignment);
+				if (clusterCount != 0)
+					type = 1;
 			}
 		}
-	} else {
-		switch (requestedType) {
-		case 1:
-			count = _fat12_cluster_count(volumeSize, clusterSize, sectorSize,
-				startLba, alignment, alignment);
-			break;
-		case 2:
-			count = _fat16_cluster_count(volumeSize, clusterSize, sectorSize,
-				startLba, alignment, alignment);
-			break;
-		case 3:
-			count = _fat32_cluster_count(volumeSize, clusterSize, sectorSize,
-				startLba, alignment, alignment);
-			break;
-		case 4:
-			count = _exfat_cluster_count(volumeSize, clusterSize, sectorSize,
-				startLba, alignment, alignment);
-			break;
-		default:
-			return SCE_ERROR_ERRNO_EINVAL;
-		}
-		if (count == 0)
-			return SCE_ERROR_ERRNO_EINVAL;
 	}
-#if FW_DEBUG
-	alignment = context->writeAlignment;
-#endif
-	rootEntries = (uint32_t)(requestedType - 1) <= 1 ? 512 : 0;
-	if (index == 1) {
-#if FW_DEBUG
-		sectorSize = context->bytesPerSector;
-#endif
-		startLba = context->startLba;
-		context->type = requestedType;
-		rounded = ((uint64_t)alignment - 1 +
-			(startLba + _default_reserved(requestedType)) * sectorSize) /
-			alignment;
-		reserved = ((uint32_t)rounded * alignment -
-			sectorSize * (uint32_t)startLba) / sectorSize;
-		context->fatCount = 2;
-		context->reservedSectors = reserved;
-#if !FW_DEBUG
-		context->legacyReservedSectors = reserved;
-#endif
-		context->rootEntryCount = rootEntries;
-#if FW_DEBUG
-		context->legacyReservedSectors = reserved;
-#endif
-		if (requestedType == 4) {
-			context->upcaseTableSize = 5836;
-		} else {
-			context->upcaseTableSize = 0;
-			context->bitmapCluster1 = 0;
-			context->bitmapCluster2 = 0;
-			context->upcaseCluster = 0;
-			if (rootEntries != 0) {
-				context->firstUnusedCluster = 2;
-				context->rootCluster = 0;
-			} else {
-				context->rootCluster = 2;
-				context->firstUnusedCluster = 3;
-			}
-		}
-		arguments = context->arguments;
-		arguments->clusterSize = clusterSize;
-		type = context->type;
-		switch (type) {
-		case 1:
-			fatBytes = count + 3 + (count >> 1) + (count & 1);
-			break;
-		case 2:
-			fatBytes = 2 * (count + 2);
-			break;
-		case 3:
-		case 4:
-			fatBytes = 4 * (count + 2);
-			break;
-		default:
-			fatBytes = 0;
-		}
-#if FW_DEBUG
-		alignment = context->writeAlignment;
-#endif
-		context->clusterCount = count;
-		fatSize = (((uint64_t)alignment - 1 + fatBytes) / alignment) *
-			alignment;
-		context->fatSectors = fatSize / sectorSize;
-		if (type == 4) {
-			size = arguments->clusterSize;
-			bitmapClusters = (uint32_t)((uint32_t)
-				(((uint64_t)size - 1 + ((count + 7) >> 3)) / size) *
-				size) / size;
-			context->bitmapCluster1 = 2;
-			if (context->fatCount == 2) {
-				context->bitmapCluster2 = bitmapClusters + 2;
-				upcaseCluster = bitmapClusters + 2 + bitmapClusters;
-			} else {
-				context->bitmapCluster2 = 0;
-				upcaseCluster = bitmapClusters + 2;
-			}
-			context->upcaseCluster = upcaseCluster;
-			reserved = (size + context->upcaseTableSize - 1) / size;
-#if !FW_DEBUG
-			upcaseCluster = context->upcaseCluster;
-#endif
-			context->rootCluster = upcaseCluster + reserved;
-			context->firstUnusedCluster = upcaseCluster + reserved + 1;
-		}
-	} else if (index == 2) {
-#if FW_DEBUG
-		sectorSize = context->bytesPerSector;
-#endif
-		startLba = context->alternate.startLba;
-		context->alternate.type = requestedType;
-		rounded = ((uint64_t)alignment - 1 +
-			(startLba + _default_reserved(requestedType)) * sectorSize) /
-			alignment;
-		reserved = ((uint32_t)rounded * alignment -
-			sectorSize * (uint32_t)startLba) / sectorSize;
-		context->alternate.fatCount = 2;
-		context->alternate.reservedSectors = reserved;
-		context->alternate.rootEntryCount = rootEntries;
-		if (requestedType == 4) {
-			context->alternate.upcaseTableSize = 5836;
-		} else {
-			context->alternate.upcaseTableSize = 0;
-			context->alternate.bitmapCluster1 = 0;
-			context->alternate.bitmapCluster2 = 0;
-			context->alternate.upcaseCluster = 0;
-			if (rootEntries != 0) {
-				context->alternate.rootCluster = 0;
-				context->alternate.firstUnusedCluster = 2;
-			} else {
-				context->alternate.rootCluster = 2;
-				context->alternate.firstUnusedCluster = 3;
-			}
-		}
-		context->alternate.clusterSize = clusterSize;
-		type = context->alternate.type;
-		switch (type) {
-		case 1:
-			fatBytes = count + 3 + (count >> 1) + (count & 1);
-			break;
-		case 2:
-			fatBytes = 2 * (count + 2);
-			break;
-		case 3:
-		case 4:
-			fatBytes = 4 * (count + 2);
-			break;
-		default:
-			fatBytes = 0;
-		}
-		context->alternate.clusterCount = count;
-		fatSize = (((uint64_t)alignment - 1 + fatBytes) / alignment) *
-			alignment;
-		context->alternate.fatSectors = fatSize / sectorSize;
-		if (type == 4) {
-			size = context->alternate.clusterSize;
-			bitmapClusters = ((((uint64_t)size - 1 +
-				((count + 7) >> 3)) / size) * size) / size;
-			context->alternate.bitmapCluster1 = 2;
-			if (context->alternate.fatCount == 2) {
-				context->alternate.bitmapCluster2 = bitmapClusters + 2;
-				upcaseCluster = bitmapClusters + 2 + bitmapClusters;
-			} else {
-				context->alternate.bitmapCluster2 = 0;
-				upcaseCluster = bitmapClusters + 2;
-			}
-			context->alternate.upcaseCluster = upcaseCluster;
-			reserved = (size + context->alternate.upcaseTableSize - 1) /
-				size;
-#if !FW_DEBUG
-			upcaseCluster = context->alternate.upcaseCluster;
-#endif
-			context->alternate.rootCluster = upcaseCluster + reserved;
-			context->alternate.firstUnusedCluster = upcaseCluster + reserved + 1;
-		}
-	} else {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: unsupported index(%d)\n",
-			"_set_request_type", index);
-		sceKernelPrintfLevel(1, "%s: unsupported index(%d)\n",
-			"_set_cluster_size", index);
-		sceKernelPrintfLevel(1, "%s: unsupported index(%d)\n",
-			"_change_cluster_count", index);
-#endif
+	switch (type) {
+	case 1:
+		if (clusterCount == 0)
+			clusterCount = _fat12_cluster_count(volumeSize, clusterSize,
+				2, sectorSize, startLba, alignment, alignment);
+		break;
+	case 2:
+		if (clusterCount == 0)
+			clusterCount = _fat16_cluster_count(volumeSize, clusterSize,
+				2, sectorSize, startLba, alignment, alignment);
+		break;
+	case 3:
+		if (clusterCount == 0)
+			clusterCount = _fat32_cluster_count(volumeSize, clusterSize,
+				2, sectorSize, startLba, alignment, alignment);
+		break;
+	case 4:
+		clusterCount = _exfat_cluster_count(volumeSize, clusterSize, 2,
+			sectorSize, startLba, alignment, alignment);
+		break;
+	default:
+		result = SCE_ERROR_ERRNO_EINVAL;
+		break;
 	}
-	return 0;
+	if (clusterCount == 0)
+		return SCE_ERROR_ERRNO_EINVAL;
+	_set_request_type(context, index, type);
+	_set_cluster_size(context, index, clusterSize);
+	_change_cluster_count(context, index, clusterCount);
+	return result;
 }
 
 static inline void appmgrClearFatEntries(AppmgrFatFormatContext *context,
@@ -1461,265 +1801,276 @@ int device_fd_write(AppmgrFatFormatContext *context, const void *buffer, unsigne
 
 int initialize_FAT32(AppmgrFatFormatContext *context)
 {
-	AppmgrFatFormatArguments *arguments = context->arguments;
-	AppmgrFatFormatArguments *initialArguments = context->arguments;
-	unsigned int copies = context->fatCount;
+	unsigned int reservedSectors = context->reservedSectors;
 	unsigned int sectorSize = context->bytesPerSector;
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	AppmgrFatFormatArguments *initialArguments = arguments;
+	int result = SCE_ERROR_ERRNO_EINVAL;
+	unsigned int fatOffset = reservedSectors * sectorSize;
+	unsigned int copies = context->fatCount;
 	unsigned int fatSize, remainingFat, bufferOffset, chunkSize;
 	unsigned int windowStart, cluster, initialCluster, entryCount, previous;
-	unsigned int target, gapEnd, size;
-	uint64_t fatOffset, remainingLength, length, position;
+	unsigned int target, filled, allocationSize;
+	uint64_t remainingLength;
 	void *writeBuffer;
-	int cleared, result;
+	int cleared;
 
-	if (copies == 0)
-		return SCE_ERROR_ERRNO_EINVAL;
-	fatSize = context->fatSectors * sectorSize;
-	fatOffset = (uint32_t)(context->reservedSectors * sectorSize);
-	do {
-		bufferOffset = sectorSize;
-		chunkSize = arguments->bufferSize;
-		remainingFat = fatSize;
-		if (sectorSize >= chunkSize)
+	if (copies != 0) {
+		fatSize = sectorSize * context->fatSectors;
+		do {
+			cleared = 0;
+			chunkSize = arguments->bufferSize;
+			remainingFat = fatSize;
+			windowStart = 0;
 			bufferOffset = 0;
-		else
-			chunkSize -= sectorSize;
-		writeBuffer = (uint8_t *)arguments->buffer + bufferOffset;
-		windowStart = 0;
-		remainingLength = 0;
-		cleared = 0;
-		for (;;) {
-			cluster = windowStart ? windowStart : 2;
-			initialCluster = cluster;
-			if (chunkSize >= remainingFat)
-				chunkSize = remainingFat;
-			entryCount = chunkSize >> 2;
-			target = context->bitmapCluster1;
-			if (windowStart < target) {
-				cluster = windowStart + entryCount;
-				if (target <= cluster) {
-					appmgrClearFatEntries(context, windowStart,
-						bufferOffset, chunkSize);
-					appmgrFillBadFatEntries(context, windowStart,
-						bufferOffset,
-						context->bitmapCluster1 - windowStart);
-					cluster = context->bitmapCluster1;
-				} else {
-					appmgrFillBadFatEntries(context, windowStart,
-						bufferOffset, entryCount);
-				}
+			remainingLength = 0;
+			if (chunkSize > sectorSize) {
+				chunkSize -= sectorSize;
+				bufferOffset = sectorSize;
 			}
-			if (cluster == initialCluster) {
-				if (!cleared)
-					appmgrClearFatEntries(context, windowStart,
-						bufferOffset, chunkSize);
-				cleared = 1;
-			}
-			if (cluster == context->bitmapCluster1) {
-#if FW_DEBUG
-				if (remainingLength != 0)
-					sceKernelPrintfLevel(1,
-						"%s: unexpected file_size(%llu)\n",
-						__func__, remainingLength);
-#endif
-				if (context->type == 4) {
-					size = context->arguments->clusterSize;
-					remainingLength = (uint32_t)((
-						(uint64_t)size - 1 +
-						((context->clusterCount + 7) >> 3)) /
-						size) * size;
-				} else {
-					remainingLength = 0;
-				}
-				if (cluster - windowStart < entryCount) {
-					cleared = 0;
-					previous = cluster;
-					cluster = appmgrBuildFatClusterChain(context, cluster,
-						4 * (cluster - windowStart) + bufferOffset,
-						remainingLength,
-						chunkSize - 4 * (cluster - windowStart));
-					remainingLength -= (uint32_t)(
-						initialArguments->clusterSize * (cluster - previous));
-				}
-			}
-			target = context->bitmapCluster2;
-			if (target != 0 && cluster - windowStart < entryCount) {
-				if (cluster < target) {
-					if (remainingLength != 0) {
-						previous = cluster;
-						cluster = appmgrBuildFatClusterChain(context, cluster,
-							4 * (cluster - windowStart) + bufferOffset,
-							remainingLength,
-							chunkSize - 4 * (cluster - windowStart));
-						remainingLength -= (uint32_t)(initialArguments->clusterSize *
-							(cluster - previous));
-						target = context->bitmapCluster2;
-					}
-					if (cluster < target && cluster - windowStart < entryCount) {
-#if FW_DEBUG
-						if (remainingLength != 0)
-							sceKernelPrintfLevel(1,
-								"%s: unexpected file_size(%llu)\n",
-								__func__, remainingLength);
-						target = context->bitmapCluster2;
-#endif
-						gapEnd = windowStart + entryCount;
-						if (gapEnd >= target)
-							gapEnd = target;
-						appmgrFillBadFatEntries(context, cluster,
-							4 * (cluster - windowStart) + bufferOffset,
-							gapEnd - cluster);
-						if (windowStart + entryCount < target)
-							cluster = windowStart + entryCount;
-						else
-							cluster = context->bitmapCluster2;
+			writeBuffer = (uint8_t *)arguments->buffer + bufferOffset;
+			for (;;) {
+				target = context->bitmapCluster1;
+				initialCluster = windowStart;
+				if (windowStart == 0)
+					initialCluster = 2;
+				cluster = initialCluster;
+				if (chunkSize > remainingFat)
+					chunkSize = remainingFat;
+				entryCount = chunkSize >> 2;
+				if (windowStart < target) {
+					if (windowStart + entryCount >= target) {
+						appmgrClearFatEntries(context, windowStart,
+							bufferOffset, chunkSize);
+						appmgrFillBadFatEntries(context, windowStart,
+							bufferOffset,
+							4 * (context->bitmapCluster1 -
+								windowStart));
+						cluster = context->bitmapCluster1;
+					} else {
+						appmgrFillBadFatEntries(context, windowStart,
+							bufferOffset, chunkSize);
+						cluster = windowStart + entryCount;
 					}
 				}
-				if (cluster == context->bitmapCluster2) {
-#if FW_DEBUG
+				filled = cluster - windowStart;
+				if (initialCluster == cluster && !cleared) {
+					appmgrClearFatEntries(context, windowStart,
+						bufferOffset, chunkSize);
+					cleared = 1;
+				}
+				if (cluster == context->bitmapCluster1) {
 					if (remainingLength != 0)
-						sceKernelPrintfLevel(1,
+						FAT_FORMAT_TRACE(
 							"%s: unexpected file_size(%llu)\n",
 							__func__, remainingLength);
-#endif
-					if (cluster - windowStart < entryCount) {
-						if (context->type == 4) {
-							size = context->arguments->clusterSize;
-							length = (uint32_t)(((uint64_t)size - 1 +
-								((context->clusterCount + 7) >> 3)) / size) * size;
-						} else {
-							length = 0;
-						}
+					remainingLength =
+						appmgrFatBitmapAllocationSize(context, 1);
+					if (filled < entryCount) {
 						previous = cluster;
-						cluster = appmgrBuildFatClusterChain(context, cluster,
-							4 * (cluster - windowStart) + bufferOffset,
-							length, chunkSize - 4 * (cluster - windowStart));
-						remainingLength = length - (uint32_t)(
-							initialArguments->clusterSize * (cluster - previous));
+						cluster = appmgrBuildFatClusterChain(context,
+							cluster, bufferOffset + 4 * filled,
+							remainingLength,
+							chunkSize - 4 * filled);
+						filled = cluster - windowStart;
+						remainingLength -= (cluster - previous) *
+							initialArguments->clusterSize;
+						cleared = 0;
 					}
 				}
-				cleared = 0;
-			}
-			target = context->upcaseCluster;
-			if (target != 0 && cluster - windowStart < entryCount) {
-				if (cluster < target) {
-					if (remainingLength != 0) {
+				target = context->bitmapCluster2;
+				if (target != 0 && filled < entryCount) {
+					if (cluster < target && remainingLength != 0) {
 						previous = cluster;
-						cluster = appmgrBuildFatClusterChain(context, cluster,
-							4 * (cluster - windowStart) + bufferOffset,
+						cluster = appmgrBuildFatClusterChain(context,
+							cluster, bufferOffset + 4 * filled,
 							remainingLength,
-							chunkSize - 4 * (cluster - windowStart));
-						remainingLength -= (uint32_t)(initialArguments->clusterSize *
-							(cluster - previous));
-						target = context->upcaseCluster;
+							chunkSize - 4 * filled);
+						target = context->bitmapCluster2;
+						filled = cluster - windowStart;
+						remainingLength -= (cluster - previous) *
+							initialArguments->clusterSize;
 					}
-					if (cluster < target && cluster - windowStart < entryCount) {
-#if FW_DEBUG
+					if (cluster < target) {
+						if (filled < entryCount) {
+							if (remainingLength != 0) {
+								FAT_FORMAT_TRACE(
+									"%s: unexpected file_size(%llu)\n",
+									__func__, remainingLength);
+								target = context->bitmapCluster2;
+							}
+							if (windowStart + entryCount >= target) {
+								appmgrFillBadFatEntries(context,
+									cluster,
+									bufferOffset + 4 * filled,
+									4 * (target - cluster));
+								target = context->bitmapCluster2;
+								cluster = target;
+								filled = target - windowStart;
+							} else {
+								appmgrFillBadFatEntries(context,
+									cluster,
+									bufferOffset + 4 * filled,
+									chunkSize - 4 * filled);
+								target = context->bitmapCluster2;
+								cluster = windowStart + entryCount;
+								filled = entryCount;
+							}
+						}
+					}
+					cleared = 0;
+					if (cluster == target) {
 						if (remainingLength != 0)
-							sceKernelPrintfLevel(1,
+							FAT_FORMAT_TRACE(
 								"%s: unexpected file_size(%llu)\n",
 								__func__, remainingLength);
-						target = context->upcaseCluster;
-#endif
-						gapEnd = windowStart + entryCount;
-						if (gapEnd >= target)
-							gapEnd = target;
-						appmgrFillBadFatEntries(context, cluster,
-							4 * (cluster - windowStart) + bufferOffset,
-							gapEnd - cluster);
-						if (windowStart + entryCount < target)
-							cluster = windowStart + entryCount;
-						else
-							cluster = context->upcaseCluster;
+						cleared = 0;
+						if (filled < entryCount) {
+							previous = cluster;
+							cleared = 0;
+							allocationSize =
+								appmgrFatBitmapAllocationSize(
+									context, 1);
+							cluster = appmgrBuildFatClusterChain(
+								context, cluster,
+								bufferOffset + 4 * filled,
+								allocationSize,
+								chunkSize - 4 * filled);
+							filled = cluster - windowStart;
+							remainingLength = (uint64_t)allocationSize -
+								(cluster - previous) *
+								initialArguments->clusterSize;
+						}
 					}
 				}
-				if (cluster == context->upcaseCluster &&
-				    cluster - windowStart < entryCount) {
-#if FW_DEBUG
-					length = appmgrGetFatUpcaseAllocationSize(context, 1);
-#else
-					if (context->type == 4) {
-						size = context->arguments->clusterSize;
-						length = ((size + 5835) / size) * size;
-					} else {
-						length = 0;
+				target = context->upcaseCluster;
+				if (target != 0 && filled < entryCount) {
+					if (cluster < target && remainingLength != 0) {
+						previous = cluster;
+						cluster = appmgrBuildFatClusterChain(context,
+							cluster, bufferOffset + 4 * filled,
+							remainingLength,
+							chunkSize - 4 * filled);
+						target = context->upcaseCluster;
+						filled = cluster - windowStart;
+						remainingLength -= (cluster - previous) *
+							initialArguments->clusterSize;
 					}
-#endif
+					if (cluster < target) {
+						if (filled < entryCount) {
+							if (remainingLength != 0) {
+								FAT_FORMAT_TRACE(
+									"%s: unexpected file_size(%llu)\n",
+									__func__, remainingLength);
+								target = context->upcaseCluster;
+							}
+							if (entryCount + windowStart >= target) {
+								appmgrFillBadFatEntries(context,
+									cluster,
+									bufferOffset + 4 * filled,
+									4 * (target - cluster));
+								target = context->upcaseCluster;
+								cluster = target;
+								filled = target - windowStart;
+							} else {
+								appmgrFillBadFatEntries(context,
+									cluster,
+									bufferOffset + 4 * filled,
+									chunkSize - 4 * filled);
+								target = context->upcaseCluster;
+								cluster = entryCount + windowStart;
+								filled = entryCount;
+							}
+						}
+					}
+					cleared = 0;
+					if (cluster == target) {
+						cleared = 0;
+						if (filled < entryCount) {
+							previous = cluster;
+							cleared = 0;
+							allocationSize =
+								appmgrGetFatUpcaseAllocationSize(
+									context, 1);
+							cluster = appmgrBuildFatClusterChain(
+								context, cluster,
+								bufferOffset + 4 * filled,
+								allocationSize,
+								chunkSize - 4 * filled);
+							filled = cluster - windowStart;
+							remainingLength = (uint64_t)allocationSize -
+								(cluster - previous) *
+								initialArguments->clusterSize;
+						}
+					}
+				}
+				if (cluster < context->rootCluster && filled < entryCount &&
+				    remainingLength != 0) {
 					previous = cluster;
 					cluster = appmgrBuildFatClusterChain(context, cluster,
-						4 * (cluster - windowStart) + bufferOffset,
-						length, chunkSize - 4 * (cluster - windowStart));
-					remainingLength = length - (uint32_t)(
-						initialArguments->clusterSize * (cluster - previous));
+						bufferOffset + 4 * filled, remainingLength,
+						chunkSize - 4 * filled);
+					filled = cluster - windowStart;
+					remainingLength -= (cluster - previous) *
+						initialArguments->clusterSize;
+					cleared = 0;
 				}
-				cleared = 0;
+				if (initialCluster == cluster && !cleared) {
+					appmgrClearFatEntries(context, windowStart,
+						bufferOffset, chunkSize);
+					if (cluster == windowStart)
+						cleared = 1;
+				}
+				target = context->rootCluster;
+				if (cluster < target && filled < entryCount) {
+					cleared = 0;
+					if (entryCount + windowStart >= target) {
+						appmgrFillBadFatEntries(context, cluster,
+							bufferOffset + 4 * filled,
+							4 * (target - cluster));
+						target = context->rootCluster;
+						cluster = target;
+						filled = target - windowStart;
+					} else {
+						appmgrFillBadFatEntries(context, cluster,
+							bufferOffset + 4 * filled,
+							chunkSize - 4 * filled);
+						target = context->rootCluster;
+						cluster = entryCount + windowStart;
+						filled = entryCount;
+					}
+				}
+				if (cluster == target && filled < entryCount) {
+					cleared = 0;
+					cluster = appmgrBuildFatClusterChain(context, cluster,
+						bufferOffset + 4 * filled,
+						initialArguments->clusterSize,
+						chunkSize - 4 * filled);
+					filled = cluster - windowStart;
+				}
+				if (filled < entryCount && !cleared) {
+					appmgrClearFatEntries(context, cluster,
+						bufferOffset + 4 * filled,
+						chunkSize - 4 * filled);
+					if (cluster == windowStart)
+						cleared = 1;
+				}
+				result = device_fd_write(context, writeBuffer, chunkSize,
+					appmgrFatDeviceOffset(context, 1,
+						(uint64_t)fatOffset + 4 * windowStart));
+				if (result < 0)
+					return result;
+				windowStart += entryCount;
+				arguments = context->arguments;
+				if (remainingFat == chunkSize)
+					break;
+				remainingFat -= chunkSize;
 			}
-			if (cluster < context->rootCluster &&
-			    cluster - windowStart < entryCount && remainingLength != 0) {
-				cleared = 0;
-				previous = cluster;
-				cluster = appmgrBuildFatClusterChain(context, cluster,
-					4 * (cluster - windowStart) + bufferOffset,
-					remainingLength,
-					chunkSize - 4 * (cluster - windowStart));
-				remainingLength -= (uint32_t)(initialArguments->clusterSize *
-					(cluster - previous));
-			}
-			if (cluster == initialCluster && !cleared) {
-				appmgrClearFatEntries(context, windowStart, bufferOffset,
-					chunkSize);
-				if (windowStart != 0)
-					cleared = cluster == windowStart;
-			}
-			target = context->rootCluster;
-			if (cluster < target && cluster - windowStart < entryCount) {
-				gapEnd = windowStart + entryCount;
-				if (target <= gapEnd)
-					gapEnd = target;
-				appmgrFillBadFatEntries(context, cluster,
-					4 * (cluster - windowStart) + bufferOffset,
-					gapEnd - cluster);
-				if (target > windowStart + entryCount)
-					cluster = windowStart + entryCount;
-				else
-					cluster = context->rootCluster;
-				cleared = 0;
-			}
-			if (cluster == context->rootCluster) {
-				if (cluster - windowStart >= entryCount)
-					goto write_chunk;
-				cleared = 0;
-				cluster = appmgrBuildFatClusterChain(context, cluster,
-					4 * (cluster - windowStart) + bufferOffset,
-					initialArguments->clusterSize,
-					chunkSize - 4 * (cluster - windowStart));
-			}
-			if (cluster - windowStart < entryCount && !cleared) {
-				appmgrClearFatEntries(context, cluster,
-					4 * (cluster - windowStart) + bufferOffset,
-					chunkSize - 4 * (cluster - windowStart));
-				cleared = cluster == windowStart;
-			}
-write_chunk:
-			position = fatOffset + (uint32_t)(4 * windowStart);
-			if (context->currentLba != context->startLba)
-				position += (context->startLba - context->currentLba) *
-					context->bytesPerSector;
-			result = device_fd_write(context, writeBuffer, chunkSize, position);
-			if (result < 0)
-				return result;
-			remainingFat -= chunkSize;
-			if (remainingFat == 0)
-				break;
-			windowStart += entryCount;
-		}
-		sectorSize = context->bytesPerSector;
-		if (--copies != 0) {
-			fatSize = context->fatSectors * sectorSize;
-			arguments = context->arguments;
+			sectorSize = context->bytesPerSector;
+			fatSize = sectorSize * context->fatSectors;
 			fatOffset += fatSize;
-		}
-	} while (copies != 0);
+		} while (--copies != 0);
+	}
 	return result;
 }
 
@@ -1738,25 +2089,32 @@ static inline uint32_t appmgrUpdateExfatBootChecksum(uint32_t checksum,
 	return checksum;
 }
 
+static inline uint32_t appmgrExfatSectorChecksum(uint32_t checksum,
+	const uint8_t *buffer, uint32_t size)
+{
+	while (size-- != 0) {
+		if (checksum & 1)
+			checksum = (checksum >> 1) | 0x80000000;
+		else
+			checksum >>= 1;
+		checksum += *buffer++;
+	}
+	return checksum;
+}
+
+/* one sector of the main boot region and its copy in the backup region */
 static inline int appmgrWriteExfatBootCopies(AppmgrFatFormatContext *context,
 	AppmgrFatFormatArguments *arguments, const void *buffer, unsigned int size,
-	unsigned int offset, uint64_t backupDistance)
+	unsigned int offset, uint64_t bootSize)
 {
-	uint64_t position = offset;
 	int result;
 
-	if (context->currentLba != context->startLba)
-		position += (context->startLba - context->currentLba) *
-			context->bytesPerSector;
-	result = device_fd_write(context, buffer, size, position);
-	size = context->bytesPerSector;
-	if (size == result) {
-		position = offset + backupDistance;
-		if (context->currentLba != context->startLba)
-			position += (context->startLba - context->currentLba) *
-				context->bytesPerSector;
-		result = device_fd_write(context, arguments->buffer, size, position);
-	}
+	result = device_fd_write(context, buffer, size,
+		appmgrFatDeviceOffset(context, 1, offset));
+	if (context->bytesPerSector == result)
+		result = device_fd_write(context, arguments->buffer,
+			context->bytesPerSector,
+			appmgrFatDeviceOffset(context, 1, offset + bootSize));
 	return result;
 }
 
@@ -1766,134 +2124,73 @@ int appmgrWriteExfatExtendedBootRegion(AppmgrFatFormatContext *context,
 	unsigned int sectorSize = context->bytesPerSector;
 	AppmgrFatFormatArguments *arguments = context->arguments;
 	uint8_t *buffer = arguments->buffer;
-	unsigned int trailerOffset = sectorSize - 4;
-	uint64_t backupDistance = 12 * sectorSize;
-	unsigned int offset = 0, count = 8, index;
-	int result;
+	uint64_t bootSize = (8 * sectorSize + 8 * sectorSize + 8 * sectorSize) >> 1;
+	unsigned int offset = 0, size;
+	uint8_t *end;
+	int result, count;
 
-	memset(buffer, 0, trailerOffset);
-	buffer[trailerOffset] = 0;
-	buffer[trailerOffset + 1] = 0;
-	buffer[trailerOffset + 2] = 0x55;
-	buffer[trailerOffset + 3] = 0xaa;
-	do {
-		sectorSize = context->bytesPerSector;
-		offset += sectorSize;
+	memset(buffer, 0, sectorSize - 4);
+	end = buffer + sectorSize;
+	appmgrFatStoreLe32(end - 4, 0xaa550000);
+	for (count = 0; count < 8; count++) {
+		size = context->bytesPerSector;
 		buffer = arguments->buffer;
-		checksum = appmgrUpdateExfatBootChecksum(checksum, buffer, sectorSize);
+		offset += size;
+		checksum = appmgrExfatSectorChecksum(checksum, buffer, size);
 		result = appmgrWriteExfatBootCopies(context, arguments, buffer,
-			sectorSize, offset, backupDistance);
+			size, offset, bootSize);
 		if (result < 0)
-			return result;
-	} while (--count != 0);
-	sectorSize = context->bytesPerSector;
-	offset += sectorSize;
-	memset(arguments->buffer, 0, sectorSize);
-	sectorSize = context->bytesPerSector;
-	buffer = arguments->buffer;
-	checksum = appmgrUpdateExfatBootChecksum(checksum, buffer, sectorSize);
-	result = appmgrWriteExfatBootCopies(context, arguments, buffer,
-		sectorSize, offset, backupDistance);
-	if (result < 0)
-		return result;
-	sectorSize = context->bytesPerSector;
-	memset(arguments->buffer, 0, sectorSize);
-	offset += sectorSize;
-	sectorSize = context->bytesPerSector;
-	buffer = arguments->buffer;
-	checksum = appmgrUpdateExfatBootChecksum(checksum, buffer, sectorSize);
-	result = appmgrWriteExfatBootCopies(context, arguments, buffer,
-		sectorSize, offset, backupDistance);
-	if (result < 0)
-		return result;
-	sectorSize = context->bytesPerSector;
-	offset += sectorSize;
-	buffer = arguments->buffer;
-	count = sectorSize >> 2;
-	for (index = 0; index < count; index++) {
-		buffer[0] = checksum;
-		buffer[1] = checksum >> 8;
-		buffer[2] = checksum >> 16;
-		buffer[3] = checksum >> 24;
-		buffer += 4;
+			break;
 	}
-	if (count != 0) {
-		sectorSize = context->bytesPerSector;
+	if (result >= 0) {
+		/* the OEM parameter sector */
+		size = context->bytesPerSector;
+		offset += size;
+		memset(arguments->buffer, 0, size);
 		buffer = arguments->buffer;
+		size = context->bytesPerSector;
+		checksum = appmgrExfatSectorChecksum(checksum, buffer, size);
+		result = appmgrWriteExfatBootCopies(context, arguments, buffer, size,
+			offset, bootSize);
+		if (result >= 0) {
+			/* the reserved sector */
+			size = context->bytesPerSector;
+			offset += size;
+			memset(arguments->buffer, 0, size);
+			buffer = arguments->buffer;
+			size = context->bytesPerSector;
+			checksum = appmgrExfatSectorChecksum(checksum, buffer, size);
+			result = appmgrWriteExfatBootCopies(context, arguments, buffer,
+				size, offset, bootSize);
+			if (result >= 0) {
+				/* the checksum sector */
+				size = context->bytesPerSector;
+				buffer = arguments->buffer;
+				offset += size;
+				count = size >> 2;
+				while (count-- > 0) {
+					FAT_FORMAT_STORE_LE32(buffer, checksum);
+					buffer += 4;
+				}
+				result = appmgrWriteExfatBootCopies(context, arguments,
+					arguments->buffer, context->bytesPerSector,
+					offset, bootSize);
+			}
+		}
 	}
-	return appmgrWriteExfatBootCopies(context, arguments, buffer,
-		sectorSize, offset, backupDistance);
+	return result;
 }
 
-unsigned int appmgrGetFatInitialAllocationSize(AppmgrFatFormatContext *context,
-	int index)
-{
-	unsigned int clusterSize, type, bitmapSize = 0;
-	unsigned int count, size, copies, upcaseSize = 0;
-	uint64_t bitmapClusters;
-
-#if FW_DEBUG
-	clusterSize = _cluster_size(context, index);
-	type = _request_type(context, index);
-#else
-	if (index == 1) {
-		clusterSize = context->arguments->clusterSize;
-		type = context->type;
-	} else if (index == 2) {
-		clusterSize = context->alternate.clusterSize;
-		type = context->alternate.type;
-	} else {
-		return 0;
-	}
-#endif
-	if (type == 3)
-		return clusterSize;
-	if (type != 4)
-		return 0;
-	if (index == 1) {
-		if (context->type == 4) {
-			copies = context->fatCount;
-			size = context->arguments->clusterSize;
-			count = context->clusterCount;
-			bitmapClusters = ((uint64_t)size - 1 + ((count + 7) >> 3)) /
-				size;
-			bitmapSize = (uint32_t)bitmapClusters * (size * copies);
-		}
-	} else if (index == 2) {
-		if (context->alternate.type == 4) {
-			copies = context->alternate.fatCount;
-			size = context->alternate.clusterSize;
-			count = context->alternate.clusterCount;
-			bitmapClusters = ((uint64_t)size - 1 + ((count + 7) >> 3)) /
-				size;
-			bitmapSize = (uint32_t)bitmapClusters * (size * copies);
-		}
-	}
-#if FW_DEBUG
-	upcaseSize = appmgrGetFatUpcaseAllocationSize(context, index);
-#else
-	if (index == 1) {
-		if (context->type == 4) {
-			size = context->arguments->clusterSize;
-			upcaseSize = ((size + 5835) / size) * size;
-		}
-	} else if (index == 2) {
-		if (context->alternate.type == 4) {
-			size = context->alternate.clusterSize;
-			upcaseSize = ((size + 5835) / size) * size;
-		}
-	}
-#endif
-	return clusterSize + upcaseSize + bitmapSize;
-}
 
 static inline int appmgrFatPathHasPrefix(const char *path, const char *prefix)
 {
-	while (*prefix != 0) {
-		if (*path++ != *prefix++)
-			return 0;
+	if (path == NULL || prefix == NULL)
+		return 0;
+	while (*prefix != 0 && *path == *prefix) {
+		path++;
+		prefix++;
 	}
-	return 1;
+	return *prefix == 0;
 }
 
 static inline int _check_buffer_alignment(AppmgrFatFormatArguments *arguments,
@@ -1931,32 +2228,6 @@ static inline int _check_buffer_alignment(AppmgrFatFormatArguments *arguments,
 #endif
 	}
 	return 0;
-}
-
-static inline void _set_start_lba(AppmgrFatFormatContext *context, int index,
-	uint64_t startLba)
-{
-	if (index == 1)
-		context->startLba = startLba;
-	else if (index == 2)
-		context->alternate.startLba = startLba;
-#if FW_DEBUG
-	else
-		sceKernelPrintfLevel(1, "%s: unsupported index(%d)\n", __func__, index);
-#endif
-}
-
-static inline void _set_volume_size(AppmgrFatFormatContext *context, int index,
-	uint64_t volumeSize)
-{
-	if (index == 1)
-		context->sectorCount = volumeSize / context->bytesPerSector;
-	else if (index == 2)
-		context->alternate.sectorCount = volumeSize / context->bytesPerSector;
-#if FW_DEBUG
-	else
-		sceKernelPrintfLevel(1, "%s: unsupported index(%d)\n", __func__, index);
-#endif
 }
 
 static inline int _prepare_partition_table(AppmgrFatFormatContext *context)
@@ -2006,7 +2277,7 @@ static inline int _prepare_partition_table(AppmgrFatFormatContext *context)
 						clusterSize, index, task);
 #endif
 				type = appmgrMbrGetFormatType(arguments->buffer, index);
-				result = appmgrConfigureFatFormat(context, task++, type, clusterSize);
+				result = _check_format_type(context, task++, type, clusterSize);
 			}
 			partitionSize = appmgrMbrGetPartitionSize(arguments->buffer, ++index);
 		} while (partitionSize != 0);
@@ -2019,7 +2290,7 @@ static inline int _prepare_partition_table(AppmgrFatFormatContext *context)
 			_set_start_lba(context, index + 1, startLba);
 			_set_volume_size(context, index + 1,
 				partitionSize * context->bytesPerSector);
-			result = appmgrConfigureFatFormat(context, index + 1,
+			result = _check_format_type(context, index + 1,
 				arguments->type, arguments->clusterSize);
 		}
 	}
@@ -2197,7 +2468,7 @@ int _check_arguments(AppmgrFatFormatArguments *arguments,
 				goto close_failed;
 		}
 		context->sectorCount = arguments->volumeSize / context->bytesPerSector;
-		result = appmgrConfigureFatFormat(context, 1, arguments->type,
+		result = _check_format_type(context, 1, arguments->type,
 			arguments->clusterSize);
 	}
 	if (result != 0) {
@@ -2230,93 +2501,39 @@ failed:
 	return result;
 }
 
-static inline void appmgrFatStoreLe32(void *destination, uint32_t value)
-{
-	uint8_t *buffer = destination;
-
-	buffer[0] = value;
-	buffer[1] = value >> 8;
-	buffer[2] = value >> 16;
-	buffer[3] = value >> 24;
-}
-
-static inline void appmgrFatStoreLe64(void *destination, uint64_t value)
-{
-	uint8_t *buffer = destination;
-
-	buffer[0] = value;
-	value >>= 8;
-	buffer[1] = value;
-	value >>= 8;
-	buffer[2] = value;
-	value >>= 8;
-	buffer[3] = value;
-	value >>= 8;
-	buffer[4] = value;
-	value >>= 8;
-	buffer[5] = value;
-	value >>= 8;
-	buffer[6] = value;
-	value >>= 8;
-	buffer[7] = value;
-}
-
-unsigned int appmgrSetExfatBootGeometry(SceExfatfsBootSector *sector,
+void appmgrSetExfatBootGeometry(SceExfatfsBootSector *sector,
 	AppmgrFatFormatContext *context)
 {
-	uint32_t startLba = context->startLba;
 	AppmgrFatFormatArguments *arguments = context->arguments;
-	uint64_t volumeLength;
-	uint32_t value, sectorSize, clusterSize;
-	uint8_t sectorShift = 9, clusterShift = 0;
-	unsigned int copies;
+	unsigned int count;
 
-	appmgrFatStoreLe64(&sector->exfat.partitionOffset, startLba);
-	volumeLength = arguments->volumeSize / context->bytesPerSector;
-	appmgrFatStoreLe64(&sector->exfat.volumeLength, volumeLength);
+	appmgrFatStoreLe64(&sector->exfat.partitionOffset, context->startLba);
+	appmgrFatStoreLe64(&sector->exfat.volumeLength,
+		arguments->volumeSize / context->bytesPerSector);
 	appmgrFatStoreLe32(&sector->exfat.fatOffset, context->reservedSectors);
 	appmgrFatStoreLe32(&sector->exfat.fatLength, context->fatSectors);
 	appmgrFatStoreLe32(&sector->exfat.clusterHeapOffset,
 		context->reservedSectors + context->fatSectors * context->fatCount);
 	appmgrFatStoreLe32(&sector->exfat.clusterCount, context->clusterCount);
 	appmgrFatStoreLe32(&sector->exfat.rootCluster, context->rootCluster);
-	value = arguments->serial;
+	appmgrFatStoreLe32(sector->exfat.volumeSerial, arguments->serial);
 	sector->exfat.bytesPerSectorShift = 9;
-	appmgrFatStoreLe32(sector->exfat.volumeSerial, value);
-	sectorSize = context->bytesPerSector;
-	if (sectorSize > 512) {
-		sectorSize >>= 9;
-		if (sectorSize != 1) {
-			do {
-				sectorSize >>= 1;
-				sectorShift++;
-			} while (sectorSize != 1);
-			sector->exfat.bytesPerSectorShift = sectorShift;
-		}
+	if (context->bytesPerSector > 512) {
+		for (count = context->bytesPerSector / 512; count > 1; count >>= 1)
+			sector->exfat.bytesPerSectorShift++;
 	}
 	sector->exfat.sectorsPerClusterShift = 0;
-	sectorSize = context->bytesPerSector;
-	clusterSize = arguments->clusterSize;
-	if (clusterSize > sectorSize) {
-		value = clusterSize / sectorSize;
-		if (value > 1) {
-			do {
-				value >>= 1;
-				clusterShift++;
-			} while (value > 1);
-			sector->exfat.sectorsPerClusterShift = clusterShift;
-		}
+	if (arguments->clusterSize > context->bytesPerSector) {
+		for (count = arguments->clusterSize / context->bytesPerSector;
+		     count > 1; count >>= 1)
+			sector->exfat.sectorsPerClusterShift++;
 	}
-	copies = context->fatCount;
-	sector->exfat.numberOfFats = copies;
-	return copies;
+	sector->exfat.numberOfFats = context->fatCount;
 }
 
-void *appmgrInitializeExfatBootSector(SceExfatfsBootSector *sector,
+void appmgrInitializeExfatBootSector(SceExfatfsBootSector *sector,
 	AppmgrFatFormatContext *context)
 {
-	void *result;
-
 	sector->exfat.jump[0] = 0xeb;
 	sector->exfat.jump[1] = 0x76;
 	sector->exfat.jump[2] = 0x90;
@@ -2329,56 +2546,38 @@ void *appmgrInitializeExfatBootSector(SceExfatfsBootSector *sector,
 	sector->exfat.fileSystemName[6] = ' ';
 	sector->exfat.fileSystemName[7] = ' ';
 	memset(sector->exfat.mustBeZero, 0, sizeof(sector->exfat.mustBeZero));
-	if (context != NULL) {
-		appmgrSetExfatBootGeometry(sector, context);
-	} else {
+	if (context == NULL) {
 		appmgrFatStoreLe64(&sector->exfat.partitionOffset, 0);
 		appmgrFatStoreLe64(&sector->exfat.volumeLength, exfatDefaultVolumeLength);
-		appmgrFatStoreLe32(&sector->exfat.fatOffset, exfatDefaultFatOffset);
-		appmgrFatStoreLe32(&sector->exfat.fatLength, exfatDefaultFatLength);
-		appmgrFatStoreLe32(&sector->exfat.clusterHeapOffset, exfatDefaultHeapOffset);
-		appmgrFatStoreLe32(&sector->exfat.clusterCount, exfatDefaultClusterCount);
-		appmgrFatStoreLe32(&sector->exfat.rootCluster, exfatDefaultRootCluster);
-		appmgrFatStoreLe32(sector->exfat.volumeSerial, 0);
+		FAT_FORMAT_STORE_MEMBER_LE32(sector->exfat.fatOffset, exfatDefaultFatOffset);
+		FAT_FORMAT_STORE_MEMBER_LE32(sector->exfat.fatLength, exfatDefaultFatLength);
+		FAT_FORMAT_STORE_MEMBER_LE32(sector->exfat.clusterHeapOffset, exfatDefaultHeapOffset);
+		FAT_FORMAT_STORE_MEMBER_LE32(sector->exfat.clusterCount, exfatDefaultClusterCount);
+		FAT_FORMAT_STORE_MEMBER_LE32(sector->exfat.rootCluster, exfatDefaultRootCluster);
+		FAT_FORMAT_STORE_MEMBER_LE32(sector->exfat.volumeSerial, 0);
 		sector->exfat.bytesPerSectorShift = 9;
 		sector->exfat.sectorsPerClusterShift = exfatDefaultClusterShift;
 		sector->exfat.numberOfFats = 1;
+	} else {
+		appmgrSetExfatBootGeometry(sector, context);
 	}
 	sector->exfat.driveSelect = 0x80;
-	sector->exfat.revision = 0x0100;
-	sector->exfat.volumeFlags = 0;
-	sector->exfat.reserved[0] = 0;
-	sector->exfat.reserved[1] = 0;
-	sector->exfat.reserved[2] = 0;
-	sector->exfat.reserved[3] = 0;
-	sector->exfat.reserved[4] = 0;
-	sector->exfat.reserved[5] = 0;
-	sector->exfat.reserved[6] = 0;
 	sector->exfat.percentInUse = 0xff;
-	result = memset(sector->exfat.bootCode, 0xf4, sizeof(sector->exfat.bootCode));
-	sector->exfat.signature = 0xaa55;
-	return result;
+	appmgrFatStoreLe32(&sector->exfat.revision, 0x0100);
+	memset(sector->exfat.reserved, 0, sizeof(sector->exfat.reserved));
+	memset(sector->exfat.bootCode, 0xf4, sizeof(sector->exfat.bootCode));
+	appmgrFatStoreLe16(&sector->exfat.signature, 0xaa55);
 }
 
 static inline uint64_t appmgrFatClusterDataOffset(AppmgrFatFormatContext *context)
 {
-	uint64_t alignment = context->writeAlignment;
-	uint64_t copies = (uint64_t)context->fatCount * (uint32_t)alignment;
-	uint32_t entries = 4 * (context->clusterCount + 2);
+	uint32_t clusterCount = context->clusterCount;
+	uint64_t fatOffset = context->bytesPerSector * context->reservedSectors;
+	uint32_t alignment = context->writeAlignment;
+	uint64_t fatSize = ((uint64_t)(clusterCount * 4 + 8) + alignment - 1) /
+		alignment * alignment;
 
-	return copies * ((alignment - 1 + entries) / context->writeAlignment) +
-		(uint32_t)(context->reservedSectors * context->bytesPerSector);
-}
-
-static inline uint64_t appmgrFatDeviceOffset(AppmgrFatFormatContext *context,
-	uint64_t offset)
-{
-	uint64_t current = context->currentLba;
-	uint32_t start = context->startLba;
-
-	if (current != start)
-		offset += (start - current) * context->bytesPerSector;
-	return offset;
+	return fatSize * context->fatCount + fatOffset;
 }
 
 static inline unsigned int appmgrFatUpcaseChecksum(void)
@@ -2387,23 +2586,15 @@ static inline unsigned int appmgrFatUpcaseChecksum(void)
 	const unsigned char *end = cursor + sizeof(exfatDefaultUpcaseTable);
 	unsigned int checksum = 0;
 
-	do {
-		checksum = ((checksum >> 1) | (checksum << 31)) + *cursor++;
-	} while (cursor != end);
+	unsigned int next;
+
+	for (; cursor < end; cursor++) {
+		next = *cursor + (checksum >> 1);
+		if (checksum & 1)
+			next += 0x80000000;
+		checksum = next;
+	}
 	return checksum;
-}
-
-static inline unsigned int appmgrFatBitmapAllocationSize(
-	AppmgrFatFormatContext *context)
-{
-	uint32_t clusterSize;
-	uint64_t size;
-
-	if (context->type != 4)
-		return 0;
-	clusterSize = context->arguments->clusterSize;
-	size = clusterSize - 1ULL + ((context->clusterCount + 7) >> 3);
-	return (uint32_t)(size / clusterSize) * clusterSize;
 }
 
 static inline void appmgrFatInitializeBitmap(unsigned char *buffer,
@@ -2411,28 +2602,31 @@ static inline void appmgrFatInitializeBitmap(unsigned char *buffer,
 {
 	unsigned int cluster = 2;
 
-	while (firstUnused > cluster + 7) {
-		cluster += 8;
+	while (cluster + 7 < firstUnused) {
 		*buffer++ = 0xff;
+		cluster += 8;
 	}
-	while (firstUnused > cluster++)
+	while (cluster++ < firstUnused)
 		*buffer = (*buffer << 1) | 1;
 }
 
-static inline void appmgrFatPrepareBitmapEntry(
-	SceExfatfsAllocationBitmapEntry *entry, unsigned int flags,
+FAT_FORMAT_HELPER void appmgrFatPrepareBitmapEntry(SceExfatfsDirectoryEntry *entries, int index,
 	uint32_t cluster, uint32_t clusterCount)
 {
+	SceExfatfsAllocationBitmapEntry *entry = &entries[index].bitmap;
+
 	entry->entryType = 0x81;
-	entry->bitmapFlags = flags;
+	entry->bitmapFlags = index;
 	memset(entry->reserved, 0, sizeof(entry->reserved));
 	appmgrFatStoreLe32(entry->firstCluster, cluster);
 	appmgrFatStoreLe64(entry->dataLength, (clusterCount + 7) >> 3);
 }
 
-static inline void appmgrFatPrepareUpcaseEntry(
-	SceExfatfsUpcaseTableEntry *entry, unsigned int checksum, uint32_t cluster)
+FAT_FORMAT_HELPER void appmgrFatPrepareUpcaseEntry(SceExfatfsDirectoryEntry *entries, int index,
+	uint32_t cluster, unsigned int checksum)
 {
+	SceExfatfsUpcaseTableEntry *entry = &entries[index].upcase;
+
 	entry->entryType = 0x82;
 	memset(entry->reserved, 0, sizeof(entry->reserved));
 	appmgrFatStoreLe32(entry->tableChecksum, checksum);
@@ -2441,353 +2635,388 @@ static inline void appmgrFatPrepareUpcaseEntry(
 	appmgrFatStoreLe64(entry->dataLength, sizeof(exfatDefaultUpcaseTable));
 }
 
-static inline void appmgrFatPrepareLabelEntry(SceExfatfsVolumeLabelEntry *entry,
+FAT_FORMAT_HELPER void appmgrFatPrepareLabelEntry(SceExfatfsDirectoryEntry *entries, int index,
 	const char *label)
 {
-	unsigned int count = 0;
-	uint16_t character;
+	SceExfatfsVolumeLabelEntry *entry = &entries[index].label;
+	unsigned char *character = entry->volumeLabel[0];
+	const char *cursor;
 
 	entry->entryType = 0x83;
 	memset(entry->volumeLabel, 0,
 		sizeof(entry->volumeLabel) + sizeof(entry->reserved));
-	while (count < 11 && label[count] != 0) {
-		character = (int8_t)label[count];
-		entry->volumeLabel[count][0] = character;
-		entry->volumeLabel[count][1] = character >> 8;
-		count++;
+	for (cursor = label; cursor < label + 11 && *cursor != 0; cursor++) {
+		appmgrFatStoreLe16(character, *cursor);
+		character += 2;
 	}
-	entry->characterCount = count;
+	entry->characterCount = cursor - label;
 }
 
-static inline int _prepare_exfat_root_directory(AppmgrFatFormatContext *context)
+/* the allocation bitmaps: every cluster below the first unused one is taken */
+static inline int _prepare_allocation_bitmap(AppmgrFatFormatContext *context)
 {
 	AppmgrFatFormatArguments *arguments = context->arguments;
 	uint64_t dataOffset = appmgrFatClusterDataOffset(context);
-	uint32_t rootOffset, cluster, count = 0;
-	uint32_t bitmapFlags = 0;
-	unsigned int checksum;
-	unsigned char *root;
+	int result = 0;
 
-	if (arguments->bufferSize < dataOffset +
-	    appmgrGetFatInitialAllocationSize(context, 1)) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1,
-			"%s: buffer_size(%d) is too small, please use larger buffer\n",
-			__func__, arguments->bufferSize);
-#endif
-		return SCE_ERROR_ERRNO_ENOSPC;
-	}
-	rootOffset = (uint32_t)dataOffset +
-		arguments->clusterSize * (context->rootCluster - 2);
-	memset((unsigned char *)arguments->buffer + rootOffset, 0,
-		arguments->clusterSize);
-	cluster = context->bitmapCluster1;
-	if (cluster) {
-		memset((unsigned char *)arguments->buffer + dataOffset +
-			arguments->clusterSize * (cluster - 2), 0,
-			appmgrFatBitmapAllocationSize(context));
-		root = (unsigned char *)arguments->buffer + rootOffset;
-		appmgrFatPrepareBitmapEntry((SceExfatfsAllocationBitmapEntry *)root,
-			0, context->bitmapCluster1, context->clusterCount);
-		bitmapFlags = 1;
-		count = 1;
-	}
-	cluster = context->bitmapCluster2;
-	if (cluster) {
-		memset((unsigned char *)arguments->buffer + dataOffset +
-			arguments->clusterSize * (cluster - 2), 0,
-			appmgrFatBitmapAllocationSize(context));
-		root = (unsigned char *)arguments->buffer + rootOffset +
-			count * sizeof(SceExfatfsAllocationBitmapEntry);
-		appmgrFatPrepareBitmapEntry((SceExfatfsAllocationBitmapEntry *)root,
-			bitmapFlags, context->bitmapCluster2, context->clusterCount);
-		count++;
-	}
-	cluster = context->upcaseCluster;
-	if (cluster) {
-		checksum = appmgrFatUpcaseChecksum();
-		memcpy((unsigned char *)arguments->buffer +
-			arguments->clusterSize * (cluster - 2) + dataOffset,
-			exfatDefaultUpcaseTable, sizeof(exfatDefaultUpcaseTable));
-		root = (unsigned char *)arguments->buffer + rootOffset +
-			count++ * sizeof(SceExfatfsUpcaseTableEntry);
-		appmgrFatPrepareUpcaseEntry((SceExfatfsUpcaseTableEntry *)root,
-			checksum, context->upcaseCluster);
-	}
-	if (context->arguments->volumeLabel) {
-		root = (unsigned char *)arguments->buffer + rootOffset +
-			count * sizeof(SceExfatfsVolumeLabelEntry);
-		appmgrFatPrepareLabelEntry((SceExfatfsVolumeLabelEntry *)root,
-			context->arguments->volumeLabel);
-	}
-	return 0;
-}
-
-
-static inline int _prepare_PBR(AppmgrFatFormatContext *context)
-{
-	unsigned int type = context->arguments->type;
-	SceExfatfsBootSector *boot;
-
-	if (type && type <= 3)
-		return _prepare_FAT_PBR(context);
-	if (type == 4) {
-		boot = context->arguments->buffer;
-		memset(boot, 0, context->bytesPerSector);
-		appmgrInitializeExfatBootSector(boot, context);
-		return 0;
-	}
-#if FW_DEBUG
-	sceKernelPrintfLevel(1, "%s: unsupported type(%d)\n", __func__, type);
-#endif
-	return SCE_ERROR_ERRNO_ENOTSUP;
-}
-
-static inline int _prepare_image(AppmgrFatFormatContext *context)
-{
-	AppmgrFatFormatArguments *arguments = context->arguments;
-	SceExfatfsBootSector *boot;
-	unsigned char *buffer, *fat;
-	uint64_t dataOffset;
-	uint32_t fatSize, fatOffset, rootSize, infoOffset, backupOffset;
-	unsigned int copies, count;
-	int result;
-
-	result = _prepare_PBR(context);
-	if (result < 0)
-		goto failed;
-	if (arguments->bufferSize < arguments->initialImageSize)
-		return result;
-	if (context->reservedSectors > 1)
-		memset((unsigned char *)context->arguments->buffer +
-			context->bytesPerSector, 0,
-			context->bytesPerSector * (context->reservedSectors - 1));
-	switch (context->type) {
-	case 1:
-	case 2:
-		fatSize = context->fatSectors * context->bytesPerSector;
-		copies = context->fatCount;
-		fatOffset = context->reservedSectors * context->bytesPerSector;
-		if (copies * fatSize + fatOffset > context->arguments->bufferSize) {
-			result = SCE_ERROR_ERRNO_ENOSPC;
-			break;
-		}
-		fat = (unsigned char *)context->arguments->buffer + fatOffset;
-		memset(fat, 0, copies * fatSize);
-		for (count = copies; count; count--) {
-			fat[0] = 0xf8;
-			fat[1] = 0xff;
-			fat[2] = 0xff;
-			fat[3] = context->type == 2 ? 0xff : 0;
-			fat += fatSize;
-		}
-		rootSize = 32 * context->rootEntryCount;
-		dataOffset = (context->legacyReservedSectors +
-			context->fatSectors * context->fatCount) *
-			(uint64_t)context->bytesPerSector;
-		if (context->arguments->bufferSize < dataOffset + rootSize) {
-			result = SCE_ERROR_ERRNO_ENOSPC;
-			break;
-		}
-		memset((unsigned char *)context->arguments->buffer + dataOffset,
-			0, rootSize);
-		return 0;
-	case 3:
-		arguments = context->arguments;
-		rootSize = arguments->clusterSize;
-		dataOffset = appmgrFatClusterDataOffset(context);
-		if (arguments->bufferSize < dataOffset + rootSize) {
-			result = SCE_ERROR_ERRNO_ENOSPC;
-			break;
-		}
-		memset((unsigned char *)arguments->buffer + dataOffset, 0,
-			rootSize);
-		result = _prepare_FAT32_area(context);
-		if (result < 0)
-			break;
-		boot = context->arguments->buffer;
-		rootSize = context->bytesPerSector;
-		infoOffset = rootSize * boot->fat32.fsInfoSector;
-		backupOffset = rootSize * boot->fat32.backupBootSector;
-		if (infoOffset + backupOffset + rootSize >
-		    context->arguments->bufferSize) {
-			result = SCE_ERROR_ERRNO_ENOSPC;
-			break;
-		}
-		buffer = (unsigned char *)boot + infoOffset;
-		appmgrPrepareFat32FsInfo(context, infoOffset);
-		memcpy(buffer + backupOffset, buffer, rootSize);
-		boot = context->arguments->buffer;
-		rootSize = context->bytesPerSector;
-		backupOffset = rootSize * boot->fat32.backupBootSector;
-		if (backupOffset + rootSize > context->arguments->bufferSize) {
-			result = SCE_ERROR_ERRNO_ENOSPC;
-			break;
-		}
-		memcpy((unsigned char *)boot + backupOffset, boot, rootSize);
-		return 0;
-	case 4:
-		result = _prepare_exfat_root_directory(context);
-		if (result < 0)
-			break;
-		arguments = context->arguments;
-		dataOffset = appmgrFatClusterDataOffset(context);
-		if (arguments->bufferSize < dataOffset +
-		    appmgrGetFatInitialAllocationSize(context, 1)) {
-			result = SCE_ERROR_ERRNO_ENOSPC;
-			break;
-		}
-		if (context->bitmapCluster1)
+	if (dataOffset + appmgrGetFatInitialAllocationSize(context, 1) <=
+	    arguments->bufferSize) {
+		if (context->bitmapCluster1 != 0)
 			appmgrFatInitializeBitmap((unsigned char *)arguments->buffer +
 				dataOffset + arguments->clusterSize *
 				(context->bitmapCluster1 - 2),
 				context->firstUnusedCluster);
-		if (context->bitmapCluster2)
+		if (context->bitmapCluster2 != 0)
 			appmgrFatInitializeBitmap((unsigned char *)arguments->buffer +
 				dataOffset + arguments->clusterSize *
 				(context->bitmapCluster2 - 2),
 				context->firstUnusedCluster);
 		appmgrSetExfatBootGeometry(arguments->buffer, context);
-		result = _prepare_FAT32_area(context);
-		if (result < 0)
-			break;
-		result = appmgrPrepareExfatBootRegion(context->arguments,
-			&context->bytesPerSector);
-		if (result < 0)
-			break;
-		rootSize = 24 * context->bytesPerSector;
-		if (rootSize > context->arguments->bufferSize) {
-			result = SCE_ERROR_ERRNO_ENOSPC;
-			break;
-		}
-		rootSize >>= 1;
-		buffer = context->arguments->buffer;
-		memcpy(buffer + rootSize, buffer, rootSize);
-		return 0;
-	default:
-		result = SCE_ERROR_ERRNO_EINVAL;
-		break;
+	} else {
+		result = SCE_ERROR_ERRNO_ENOSPC;
 	}
-failed:
-	context->arguments->phase = 7;
 	return result;
 }
 
-
-static inline int appmgrFatNotifyTransferred(AppmgrFatFormatContext *context, int result)
+static int _prepare_exfat_root_directory(AppmgrFatFormatContext *context)
 {
 	AppmgrFatFormatArguments *arguments = context->arguments;
-	AppmgrFatFormatNotification notification = context->notification;
-	int error;
+	uint64_t dataOffset = appmgrFatClusterDataOffset(context);
+	uint32_t rootOffset;
+	unsigned int checksum;
+	int count;
 
-	arguments->writtenDataSize += result;
-	if (notification) {
-		error = notification(arguments);
-		if (error < 0)
-			return error;
+	if (dataOffset + appmgrGetFatInitialAllocationSize(context, 1) <=
+	    arguments->bufferSize) {
+		count = 0;
+		rootOffset = dataOffset +
+			arguments->clusterSize * (context->rootCluster - 2);
+		memset((unsigned char *)arguments->buffer + rootOffset, 0,
+			arguments->clusterSize);
+		if (context->bitmapCluster1 != 0) {
+			memset((unsigned char *)arguments->buffer + dataOffset +
+				arguments->clusterSize * (context->bitmapCluster1 - 2), 0,
+				appmgrFatBitmapAllocationSize(context, 1));
+			appmgrFatPrepareBitmapEntry((SceExfatfsDirectoryEntry *)
+				((unsigned char *)arguments->buffer + rootOffset), count++,
+				context->bitmapCluster1, context->clusterCount);
+		}
+		if (context->bitmapCluster2 != 0) {
+			memset((unsigned char *)arguments->buffer + dataOffset +
+				arguments->clusterSize * (context->bitmapCluster2 - 2), 0,
+				appmgrFatBitmapAllocationSize(context, 1));
+			appmgrFatPrepareBitmapEntry((SceExfatfsDirectoryEntry *)
+				((unsigned char *)arguments->buffer + rootOffset), count++,
+				context->bitmapCluster2, context->clusterCount);
+		}
+		if (context->upcaseCluster != 0) {
+			checksum = appmgrFatUpcaseChecksum();
+			memcpy((unsigned char *)arguments->buffer + dataOffset +
+				arguments->clusterSize * (context->upcaseCluster - 2),
+				exfatDefaultUpcaseTable, sizeof(exfatDefaultUpcaseTable));
+			appmgrFatPrepareUpcaseEntry((SceExfatfsDirectoryEntry *)
+				((unsigned char *)arguments->buffer + rootOffset), count++,
+				context->upcaseCluster, checksum);
+		}
+		if (context->arguments->volumeLabel != NULL)
+			appmgrFatPrepareLabelEntry((SceExfatfsDirectoryEntry *)
+				((unsigned char *)arguments->buffer + rootOffset), count,
+				context->arguments->volumeLabel);
+	} else {
+		FAT_FORMAT_TRACE("%s: buffer_size(%d) is too small, please use larger buffer\n",
+			__func__, arguments->bufferSize);
+		return SCE_ERROR_ERRNO_ENOSPC;
+	}
+	return _prepare_allocation_bitmap(context);
+}
+
+
+static inline int _prepare_PBR(AppmgrFatFormatContext *context)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	SceExfatfsBootSector *boot;
+	int result = SCE_ERROR_ERRNO_ENOTSUP;
+
+	switch ((int)arguments->type) {
+	case 1 ... 3:
+		result = _prepare_FAT_PBR(context);
+		break;
+	case 4:
+		boot = arguments->buffer;
+		result = 0;
+		memset(boot, 0, context->bytesPerSector);
+		appmgrInitializeExfatBootSector(boot, context);
+		break;
+	default:
+		FAT_FORMAT_TRACE("%s: unsupported type(%d)\n", __func__,
+			arguments->type);
+		break;
 	}
 	return result;
 }
 
-static inline __attribute__((always_inline))
-int appmgrFatNotifyWrite(AppmgrFatFormatContext *context, int result)
+/* the FAT12/FAT16 allocation tables, each starting with the media entries */
+static inline int appmgrPrepareFat16Area(AppmgrFatFormatContext *context)
 {
-	AppmgrFatFormatArguments *arguments;
-	AppmgrFatFormatNotification notification;
-	int error;
-
-	if (result < 0) {
-#if FW_DEBUG
-		error_notification(&context->arguments, &context->notification, result);
-#else
-		if (context->notification)
-			context->notification(context->arguments);
-#endif
-		return result;
-	}
-	arguments = context->arguments;
-	notification = context->notification;
-	arguments->writtenDataSize += result;
-	if (notification) {
-		error = notification(arguments);
-		if (error < 0)
-			return error;
-	}
-	return result;
-}
-
-static inline int initialize_FAT(AppmgrFatFormatContext *context)
-{
-	unsigned char *buffer;
-	uint32_t bufferSize, remaining, chunk;
-	unsigned int copies;
-	SceOff seekResult;
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	uint32_t sectorSize = context->bytesPerSector;
+	uint32_t fatOffset = sectorSize * context->reservedSectors;
+	uint32_t fatSize = context->fatSectors * sectorSize;
+	uint32_t copies = context->fatCount;
+	unsigned char *fat;
 	int result = 0;
 
-	seekResult = sceIoLseek(context->file,
-		appmgrFatDeviceOffset(context, (uint64_t)context->bytesPerSector *
-			context->reservedSectors), SCE_SEEK_SET);
-	if (seekResult < 0) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: sceIoLseek failed[%#llx]\n",
-			__func__, seekResult);
-#endif
-		return seekResult;
-	}
-	result = seekResult;
-	copies = context->fatCount;
-	buffer = context->arguments->buffer;
-	bufferSize = context->arguments->bufferSize;
-	if (bufferSize > context->bytesPerSector) {
-		bufferSize -= context->bytesPerSector;
-		buffer += context->bytesPerSector;
-	}
-	memset(buffer, 0, bufferSize);
-	while (copies) {
-		remaining = context->fatSectors * context->bytesPerSector;
-		buffer[0] = 0xf8;
-		buffer[1] = 0xff;
-		buffer[2] = 0xff;
-		buffer[3] = context->arguments->type == 2 ? 0xff : 0;
-		chunk = remaining;
-		if (bufferSize < chunk)
-			chunk = bufferSize;
-		result = sceIoWrite(context->file, buffer, chunk);
-		result = appmgrFatNotifyWrite(context, result);
-		if (result < 0)
-			return result;
-		buffer[0] = 0;
-		buffer[1] = 0;
-		buffer[2] = 0;
-		buffer[3] = 0;
-		for (;;) {
-			remaining -= result;
-			if (!remaining)
-				break;
-			chunk = remaining;
-			if (bufferSize < chunk)
-				chunk = bufferSize;
-			result = sceIoWrite(context->file, buffer, chunk);
-			result = appmgrFatNotifyWrite(context, result);
-			if (result < 0)
-				return result;
+	if (fatOffset + fatSize * copies <= arguments->bufferSize) {
+		fat = (unsigned char *)arguments->buffer + fatOffset;
+		memset(fat, 0, fatSize * copies);
+		for (; copies != 0; copies--) {
+			if (context->type == 2) {
+				fat[0] = 0xf8;
+				fat[1] = 0xff;
+				fat[2] = 0xff;
+				fat[3] = 0xff;
+			} else {
+				fat[0] = 0xf8;
+				fat[1] = 0xff;
+				fat[2] = 0xff;
+				fat[3] = 0;
+			}
+			fat += fatSize;
 		}
-		copies--;
+	} else {
+		result = SCE_ERROR_ERRNO_ENOSPC;
+	}
+	return result;
+}
+
+static inline int appmgrPrepareFat16RootDirectory(AppmgrFatFormatContext *context)
+{
+	uint32_t sectors = context->legacyReservedSectors +
+		context->fatSectors * context->fatCount;
+	uint64_t rootOffset = (uint64_t)context->bytesPerSector * sectors;
+	uint32_t rootSize = context->rootEntryCount * 32;
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	int result = 0;
+
+	if (rootOffset + rootSize > arguments->bufferSize)
+		return SCE_ERROR_ERRNO_ENOSPC;
+	memset((unsigned char *)arguments->buffer + rootOffset, 0, rootSize);
+	return result;
+}
+
+static inline int appmgrPrepareFat32RootDirectory(AppmgrFatFormatContext *context)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	uint32_t clusterSize = arguments->clusterSize;
+	uint64_t dataOffset = appmgrFatClusterDataOffset(context);
+	int result = 0;
+
+	if (dataOffset + clusterSize <= arguments->bufferSize)
+		memset((unsigned char *)arguments->buffer + dataOffset, 0,
+			clusterSize);
+	else
+		result = SCE_ERROR_ERRNO_ENOSPC;
+	return result;
+}
+
+static inline int appmgrPrepareFat32InfoSectors(AppmgrFatFormatContext *context)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	uint32_t sectorSize = context->bytesPerSector;
+	SceExfatfsBootSector *boot = arguments->buffer;
+	uint32_t infoOffset = sectorSize *
+		FAT_FORMAT_LOAD_LE16(&boot->fat32.fsInfoSector);
+	uint32_t backupOffset = sectorSize *
+		FAT_FORMAT_LOAD_LE16(&boot->fat32.backupBootSector);
+	unsigned char *info;
+	int result = 0;
+
+	if (backupOffset + infoOffset + sectorSize <= arguments->bufferSize) {
+		info = (unsigned char *)boot + infoOffset;
+		appmgrPrepareFat32FsInfo(context, infoOffset);
+		memcpy(info + backupOffset, info, sectorSize);
+	} else {
+		result = SCE_ERROR_ERRNO_ENOSPC;
+	}
+	return result;
+}
+
+static inline int appmgrPrepareFat32BackupBoot(AppmgrFatFormatContext *context)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	uint32_t sectorSize = context->bytesPerSector;
+	SceExfatfsBootSector *boot = arguments->buffer;
+	uint32_t backupOffset = sectorSize *
+		FAT_FORMAT_LOAD_LE16(&boot->fat32.backupBootSector);
+	int result = 0;
+
+	if (sectorSize + backupOffset <= arguments->bufferSize)
+		memcpy((unsigned char *)boot + backupOffset, boot, sectorSize);
+	else
+		result = SCE_ERROR_ERRNO_ENOSPC;
+	return result;
+}
+
+static inline int appmgrPrepareExfatBackupBootRegion(AppmgrFatFormatContext *context)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	uint32_t sectorSize = context->bytesPerSector;
+	uint64_t bootSize = 24 * sectorSize;
+	int result = 0;
+
+	if (bootSize > arguments->bufferSize)
+		return SCE_ERROR_ERRNO_ENOSPC;
+	memcpy((unsigned char *)arguments->buffer + bootSize / 2,
+		arguments->buffer, bootSize / 2);
+	return result;
+}
+
+static int _prepare_after_PBR(AppmgrFatFormatContext *context)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	int result = SCE_ERROR_ERRNO_EINVAL;
+
+	if (context->reservedSectors > 1)
+		memset((unsigned char *)arguments->buffer +
+			context->bytesPerSector, 0,
+			context->reservedSectors * context->bytesPerSector -
+			context->bytesPerSector);
+	switch (context->type) {
+	case 1:
+	case 2:
+		result = appmgrPrepareFat16Area(context);
+		if (result >= 0)
+			result = appmgrPrepareFat16RootDirectory(context);
+		break;
+	case 3:
+		result = appmgrPrepareFat32RootDirectory(context);
+		if (result >= 0) {
+			result = _prepare_FAT32_area(context);
+			if (result >= 0) {
+				result = appmgrPrepareFat32InfoSectors(context);
+				if (result >= 0)
+					result = appmgrPrepareFat32BackupBoot(context);
+			}
+		}
+		break;
+	case 4:
+		result = _prepare_exfat_root_directory(context);
+		if (result >= 0) {
+			result = _prepare_FAT32_area(context);
+			if (result >= 0) {
+				result = appmgrPrepareExfatBootRegion(context);
+				if (result >= 0)
+					result = appmgrPrepareExfatBackupBootRegion(context);
+			}
+		}
+		break;
+	}
+	return result;
+}
+
+static inline int _prepare_image(AppmgrFatFormatContext *context)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	int result;
+
+	result = _prepare_PBR(context);
+	if (result < 0) {
+		arguments->phase = 7;
+	} else if (arguments->bufferSize >= arguments->initialImageSize) {
+		result = _prepare_after_PBR(context);
+		if (result < 0)
+			arguments->phase = 7;
+	}
+	return result;
+}
+
+static int initialize_FAT(AppmgrFatFormatContext *context)
+{
+	AppmgrFatFormatArguments *arguments;
+	unsigned char *buffer;
+	uint32_t bufferSize, remaining;
+	unsigned int copies;
+	uint64_t offset;
+	SceOff result;
+
+	offset = appmgrFatDeviceOffset(context, 1,
+		(uint64_t)context->reservedSectors * context->bytesPerSector);
+	result = sceIoLseek(context->file, offset, SCE_SEEK_SET);
+	if (result < 0) {
+		FAT_FORMAT_TRACE("%s: sceIoLseek failed[%#llx]\n", __func__, result);
+	} else {
+		copies = context->fatCount;
+		arguments = context->arguments;
+		bufferSize = arguments->bufferSize;
+		buffer = arguments->buffer;
+		if (bufferSize > context->bytesPerSector) {
+			bufferSize -= context->bytesPerSector;
+			buffer += context->bytesPerSector;
+		}
+		memset(buffer, 0, bufferSize);
+		while (copies != 0) {
+			remaining = context->fatSectors * context->bytesPerSector;
+			if (context->arguments->type == 2) {
+				buffer[0] = 0xf8;
+				buffer[1] = 0xff;
+				buffer[2] = 0xff;
+				buffer[3] = 0xff;
+			} else {
+				buffer[0] = 0xf8;
+				buffer[1] = 0xff;
+				buffer[2] = 0xff;
+				buffer[3] = 0;
+			}
+			if (bufferSize < remaining)
+				result = sceIoWrite(context->file, buffer, bufferSize);
+			else
+				result = sceIoWrite(context->file, buffer, remaining);
+			if (result < 0)
+				FAT_FORMAT_ERROR_NOTIFICATION(context, result);
+			else
+				result = appmgrFatNotifyTransferred(context, result);
+			if (result < 0)
+				break;
+			buffer[0] = 0;
+			remaining -= result;
+			buffer[1] = 0;
+			buffer[2] = 0;
+			buffer[3] = 0;
+			while (remaining != 0) {
+				if (bufferSize < remaining)
+					result = sceIoWrite(context->file, buffer,
+						bufferSize);
+				else
+					result = sceIoWrite(context->file, buffer,
+						remaining);
+				if (result < 0)
+					FAT_FORMAT_ERROR_NOTIFICATION(context, result);
+				else
+					result = appmgrFatNotifyTransferred(context,
+						result);
+				if (result < 0)
+					break;
+				remaining -= result;
+			}
+			if (result < 0)
+				break;
+			copies--;
+		}
 	}
 	return result;
 }
 
 static inline int clear_root_entries(AppmgrFatFormatContext *context)
 {
-	unsigned int bufferOffset = context->bytesPerSector;
+	uint64_t offset = (uint64_t)(context->legacyReservedSectors +
+		context->fatSectors * context->fatCount) * context->bytesPerSector;
+	unsigned int bufferOffset = 0;
 	int result;
 
-	if (context->arguments->bufferSize <= bufferOffset)
-		bufferOffset = 0;
+	if (context->arguments->bufferSize > context->bytesPerSector)
+		bufferOffset = context->bytesPerSector;
 	result = zero_fill(context, bufferOffset, 32 * context->rootEntryCount,
-		(uint64_t)(context->legacyReservedSectors +
-			context->fatSectors * context->fatCount) *
-			context->bytesPerSector, 1);
+		offset, 1);
 	if (result < 0) {
 #if FW_DEBUG
 		sceKernelPrintfLevel(1, "%s: zero_fill failed[%#x]\n", __func__,
@@ -2812,8 +3041,10 @@ static inline int write_info_sector(AppmgrFatFormatContext *context)
 	buffer = boot;
 	bufferOffset = 0;
 	if (sectorSize < arguments->bufferSize) {
-		infoOffset = (int32_t)(sectorSize * boot->fat32.fsInfoSector);
-		backupOffset = (int32_t)(sectorSize * boot->fat32.backupBootSector);
+		infoOffset = (int32_t)(sectorSize *
+			FAT_FORMAT_LOAD_LE16(&boot->fat32.fsInfoSector));
+		backupOffset = (int32_t)(sectorSize *
+			FAT_FORMAT_LOAD_LE16(&boot->fat32.backupBootSector));
 		buffer = (unsigned char *)buffer + sectorSize;
 		bufferOffset = sectorSize;
 	} else {
@@ -2822,7 +3053,7 @@ static inline int write_info_sector(AppmgrFatFormatContext *context)
 	}
 	appmgrPrepareFat32FsInfo(context, bufferOffset);
 	result = device_fd_write(context, buffer, context->bytesPerSector,
-		appmgrFatDeviceOffset(context, infoOffset));
+		appmgrFatDeviceOffset(context, 1, infoOffset));
 	if (result < 0) {
 #if FW_DEBUG
 		sceKernelPrintfLevel(1, "%s: default_write failed[%#x]\n",
@@ -2831,7 +3062,7 @@ static inline int write_info_sector(AppmgrFatFormatContext *context)
 		return result;
 	}
 	result = device_fd_write(context, buffer, context->bytesPerSector,
-		appmgrFatDeviceOffset(context, backupOffset + infoOffset));
+		appmgrFatDeviceOffset(context, 1, backupOffset + infoOffset));
 	if (result < 0)
 		return result;
 	arguments = context->arguments;
@@ -2843,292 +3074,357 @@ static inline int write_info_sector(AppmgrFatFormatContext *context)
 		sectorSize = context->bytesPerSector;
 	}
 	boot = arguments->buffer;
-	backupOffset = (int32_t)(sectorSize * boot->fat32.backupBootSector);
+	backupOffset = (int32_t)(sectorSize *
+		FAT_FORMAT_LOAD_LE16(&boot->fat32.backupBootSector));
 	return device_fd_write(context, boot, sectorSize,
-		appmgrFatDeviceOffset(context, backupOffset));
+		appmgrFatDeviceOffset(context, 1, backupOffset));
 }
 
 
-static inline int _write_exfat_root_directory(AppmgrFatFormatContext *context)
+/* device offset of a data cluster */
+static inline uint64_t appmgrFatClusterOffset(AppmgrFatFormatContext *context,
+	uint32_t cluster)
 {
-	AppmgrFatFormatArguments *arguments = context->arguments;
-	unsigned int sectorSize = context->bytesPerSector;
-	unsigned int bufferSize = arguments->bufferSize;
-	unsigned int bufferOffset = bufferSize <= sectorSize ? 0 : sectorSize;
-	unsigned int initialUnused, clusterSize, headerSize, count, checksum;
-	uint64_t bitmapOffset, rootOffset, offset;
-	unsigned char *buffer = (unsigned char *)arguments->buffer + bufferOffset;
-	uint32_t cluster;
-	int result, transferred;
+	uint64_t dataOffset = appmgrFatClusterDataOffset(context);
+	uint32_t clusterSize = context->arguments->clusterSize;
 
-	cluster = context->bitmapCluster1;
-	if (!cluster) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: unexpected bitmap_cluster_1\n",
-			__func__);
-#endif
-		return SCE_ERROR_ERRNO_EUNSUP;
-	}
-	clusterSize = arguments->clusterSize;
-	initialUnused = context->firstUnusedCluster;
-	bitmapOffset = appmgrFatClusterDataOffset(context) +
-		(uint32_t)(clusterSize * (cluster - 2));
-	result = zero_fill(context, bufferOffset,
-		appmgrFatBitmapAllocationSize(context) * context->fatCount,
-		bitmapOffset, 1);
-	if (result < 0) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: zero_fill failed[%#x]\n",
-			"_initialize_allocation_bitmap", result);
-#endif
-		result = appmgrFatNotifyWrite(context, result);
-		goto update;
-	}
-	headerSize = sectorSize *
-		((sectorSize - 1 + ((initialUnused + 5) >> 3)) / sectorSize);
-	transferred = result - context->fatCount * headerSize;
-	result = appmgrFatNotifyTransferred(context, transferred);
+	return dataOffset + (uint32_t)(cluster * clusterSize - 2 * clusterSize);
+}
+
+static inline unsigned int appmgrFatBitmapDataSize(AppmgrFatFormatContext *context)
+{
+	unsigned int sectorSize = context->bytesPerSector;
+
+	return (sectorSize + ((context->firstUnusedCluster + 5) >> 3) - 1) /
+		sectorSize * sectorSize;
+}
+
+FAT_FORMAT_LOCAL int _update_cluster_data(AppmgrFatFormatContext *context, uint32_t cluster,
+	const void *buffer, unsigned int size)
+{
+	uint64_t offset = appmgrFatClusterOffset(context, cluster);
+	int result;
+
+	result = device_fd_write(context, buffer, size,
+		appmgrFatDeviceOffset(context, 1, offset));
 	if (result < 0)
-		goto update;
-	if (bufferSize - bufferOffset < headerSize) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: buffer_size(%d) < data_size(%d)\n",
-			"_initialize_allocation_bitmap", bufferSize - bufferOffset,
-			headerSize);
-#endif
-		result = SCE_ERROR_ERRNO_ENOMEM;
-		goto update;
-	}
-	memset(buffer, 0, headerSize);
-	appmgrFatInitializeBitmap(buffer, context->firstUnusedCluster);
-	result = device_fd_write(context, buffer, headerSize,
-		appmgrFatDeviceOffset(context, bitmapOffset));
+		FAT_FORMAT_TRACE("%s: default_write failed[%#x]\n", __func__, result);
+	return result;
+}
+
+/* clears both bitmaps on the device, then marks the clusters in use */
+static inline int _initialize_allocation_bitmap(AppmgrFatFormatContext *context,
+	unsigned char *buffer, unsigned int bufferSize)
+{
+	uint64_t offset = appmgrFatClusterOffset(context, context->bitmapCluster1);
+	unsigned int allocationSize = appmgrFatBitmapAllocationSize(context, 1);
+	unsigned int dataSize = appmgrFatBitmapDataSize(context);
+	int result;
+
+	result = zero_fill(context,
+		buffer - (unsigned char *)context->arguments->buffer,
+		allocationSize * context->fatCount, offset, 1);
 	if (result < 0) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: default_write failed[%#x]\n",
-			"_initialize_allocation_bitmap", result);
-#endif
-		goto update;
+		FAT_FORMAT_TRACE("%s: zero_fill failed[%#x]\n", __func__, result);
+		FAT_FORMAT_ERROR_NOTIFICATION(context, result);
+	} else {
+		result -= context->fatCount * dataSize;
+		result = appmgrFatNotifyTransferred(context, result);
 	}
-	cluster = context->bitmapCluster2;
-	if (cluster) {
-		offset = bitmapOffset + (uint32_t)(context->arguments->clusterSize *
-			(cluster - context->bitmapCluster1));
-		result = device_fd_write(context, buffer, headerSize,
-			appmgrFatDeviceOffset(context, offset));
-		if (result < 0)
-			goto update;
-	}
-	if (context->upcaseCluster) {
-		memset(exfatUpcaseWriteBuffer, 0, sizeof(exfatUpcaseWriteBuffer));
-		memcpy(exfatUpcaseWriteBuffer, exfatDefaultUpcaseTable,
-			sizeof(exfatDefaultUpcaseTable));
-		offset = appmgrFatClusterDataOffset(context) +
-			(uint32_t)(context->arguments->clusterSize *
-				(context->upcaseCluster - 2));
-		result = device_fd_write(context, exfatUpcaseWriteBuffer,
-			sizeof(exfatUpcaseWriteBuffer),
-			appmgrFatDeviceOffset(context, offset));
-		if (result < 0) {
-#if FW_DEBUG
-			sceKernelPrintfLevel(1, "%s: default_write failed[%#x]\n",
-				"_write_clusters", result);
-#endif
-			goto update;
+	if (result >= 0) {
+		if (bufferSize < dataSize) {
+			FAT_FORMAT_TRACE("%s: buffer_size(%d) < data_size(%d)\n",
+				__func__, bufferSize, dataSize);
+			result = SCE_ERROR_ERRNO_ENOMEM;
+		} else {
+			memset(buffer, 0, dataSize);
+			appmgrFatInitializeBitmap(buffer, context->firstUnusedCluster);
+			result = device_fd_write(context, buffer, dataSize,
+				appmgrFatDeviceOffset(context, 1, offset));
+			if (result >= 0) {
+				if (context->bitmapCluster2 != 0)
+					result = device_fd_write(context, buffer,
+						dataSize,
+						appmgrFatDeviceOffset(context, 1, offset +
+							(uint32_t)(context->arguments->clusterSize *
+								(context->bitmapCluster2 -
+								 context->bitmapCluster1))));
+			} else {
+				FAT_FORMAT_TRACE("%s: default_write failed[%#x]\n",
+					__func__, result);
+			}
 		}
-	}
-	result = appmgrPrepareFat32RootCluster(context);
-	if (result < 0) {
-		result = appmgrFatNotifyWrite(context, result);
-		goto update;
-	}
-	sectorSize = context->bytesPerSector;
-	transferred = result - sectorSize;
-	result = appmgrFatNotifyTransferred(context, transferred);
-	if (result < 0)
-		goto update;
-	rootOffset = appmgrFatClusterDataOffset(context) +
-		(uint32_t)(arguments->clusterSize * (context->rootCluster - 2));
-	memset(buffer, 0, sectorSize);
-	appmgrFatPrepareBitmapEntry((SceExfatfsAllocationBitmapEntry *)buffer,
-		0, context->bitmapCluster1, context->clusterCount);
-	count = 1;
-	cluster = context->bitmapCluster2;
-	if (cluster) {
-		appmgrFatPrepareBitmapEntry((SceExfatfsAllocationBitmapEntry *)buffer +
-			1, 1, cluster, context->clusterCount);
-		count = 2;
-	}
-	cluster = context->upcaseCluster;
-	if (cluster) {
-		checksum = appmgrFatUpcaseChecksum();
-		appmgrFatPrepareUpcaseEntry((SceExfatfsUpcaseTableEntry *)buffer +
-			count++, checksum, cluster);
-	}
-	if (arguments->volumeLabel)
-		appmgrFatPrepareLabelEntry((SceExfatfsVolumeLabelEntry *)buffer +
-			count, arguments->volumeLabel);
-	result = device_fd_write(context, buffer, sectorSize,
-		appmgrFatDeviceOffset(context, rootOffset));
-update:
-	if (initialUnused != context->firstUnusedCluster) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: initial_unused(%d), unused_cluster(%d)\n",
-			__func__, initialUnused, context->firstUnusedCluster);
-#endif
-		sectorSize = context->bytesPerSector;
-		headerSize = sectorSize *
-			((sectorSize - 1 + ((context->firstUnusedCluster + 5) >> 3)) /
-				sectorSize);
-		memset(buffer, 0, headerSize);
-		appmgrFatInitializeBitmap(buffer, context->firstUnusedCluster);
-		offset = appmgrFatClusterDataOffset(context) +
-			(uint32_t)(context->arguments->clusterSize *
-				(context->bitmapCluster1 - 2));
-		result = device_fd_write(context, buffer, headerSize,
-			appmgrFatDeviceOffset(context, offset));
-		if (result < 0) {
-#if FW_DEBUG
-			sceKernelPrintfLevel(1, "%s: default_write failed[%#x]\n",
-				"_update_cluster_data", result);
-#endif
-		} else if (!result && context->bitmapCluster2) {
-			offset = appmgrFatClusterDataOffset(context) +
-				(uint32_t)(context->arguments->clusterSize *
-					(context->bitmapCluster2 - 2));
-			result = device_fd_write(context, buffer, headerSize,
-				appmgrFatDeviceOffset(context, offset));
-#if FW_DEBUG
-			if (result < 0)
-				sceKernelPrintfLevel(1,
-					"%s: default_write failed[%#x]\n",
-					"_update_cluster_data", result);
-#endif
-		}
-		appmgrSetExfatBootGeometry(arguments->buffer, context);
 	}
 	return result;
 }
 
-
-static inline int appmgrFatWriteExfatBootRegions(AppmgrFatFormatContext *context)
+/* the up-case table goes out from its own zero-padded buffer */
+static inline int _write_clusters(AppmgrFatFormatContext *context)
 {
-	AppmgrFatFormatArguments *arguments;
-	unsigned char *buffer;
-	unsigned int sectorSize, bootSize, checksum, index;
-	uint64_t offset;
 	int result;
 
-	sectorSize = context->bytesPerSector;
-	arguments = context->arguments;
-	bootSize = (24 * sectorSize) >> 1;
-	if (sectorSize >= arguments->bufferSize) {
-		buffer = arguments->buffer;
-		memset(buffer, 0, context->bytesPerSector);
-		appmgrInitializeExfatBootSector((SceExfatfsBootSector *)buffer,
-			context);
-		sectorSize = context->bytesPerSector;
-		buffer = arguments->buffer;
-		checksum = 0;
-		for (index = 0; index < sectorSize; index++) {
-			if (index != 106 && index != 107 && index != 112)
-				checksum = appmgrUpdateExfatBootChecksum(checksum,
-					&buffer[index], 1);
-		}
-		result = appmgrWriteExfatExtendedBootRegion(context, checksum);
-		if (result < 0)
-			return result;
-		buffer = context->arguments->buffer;
-		memset(buffer, 0, context->bytesPerSector);
-		appmgrInitializeExfatBootSector((SceExfatfsBootSector *)buffer,
-			context);
-		return device_fd_write(context, arguments->buffer,
-			context->bytesPerSector,
-			appmgrFatDeviceOffset(context, bootSize));
-	}
-	buffer = arguments->buffer;
-	if (bootSize <= arguments->bufferSize) {
-		void *afterBoot = buffer + sectorSize;
-
-		appmgrPrepareExfatBootRegion(context->arguments,
-			&context->bytesPerSector);
-		if (2 * bootSize <= arguments->bufferSize) {
-			buffer = arguments->buffer;
-			memcpy(buffer + bootSize, buffer, bootSize);
-			return device_fd_write(context, afterBoot,
-				2 * bootSize - sectorSize,
-				appmgrFatDeviceOffset(context, sectorSize));
-		}
-		result = device_fd_write(context, afterBoot, bootSize - sectorSize,
-			appmgrFatDeviceOffset(context, sectorSize));
-		if (result < 0)
-			return result;
-		buffer = arguments->buffer;
-		return device_fd_write(context, buffer, bootSize,
-			appmgrFatDeviceOffset(context, bootSize));
-	}
-	checksum = 0;
-	for (index = 0; index < sectorSize; index++) {
-		if (index != 106 && index != 107 && index != 112)
-			checksum = appmgrUpdateExfatBootChecksum(checksum, &buffer[index], 1);
-	}
-	result = appmgrWriteExfatExtendedBootRegion(context, checksum);
+	memset(exfatUpcaseWriteBuffer, 0, sizeof(exfatUpcaseWriteBuffer));
+	memcpy(exfatUpcaseWriteBuffer, exfatDefaultUpcaseTable,
+		sizeof(exfatDefaultUpcaseTable));
+	result = device_fd_write(context, exfatUpcaseWriteBuffer,
+		sizeof(exfatUpcaseWriteBuffer),
+		appmgrFatDeviceOffset(context, 1,
+			appmgrFatClusterOffset(context, context->upcaseCluster)));
 	if (result < 0)
-		return result;
-	offset = appmgrFatDeviceOffset(context, bootSize);
-	return device_fd_write(context, arguments->buffer, context->bytesPerSector,
-		offset);
+		FAT_FORMAT_TRACE("%s: default_write failed[%#x]\n", __func__, result);
+	return result;
 }
 
-static inline int _write_after_PBR(AppmgrFatFormatContext *context)
+static int _write_exfat_root_directory(AppmgrFatFormatContext *context)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	unsigned int bufferOffset = 0;
+	unsigned int bufferSize = arguments->bufferSize;
+	unsigned int initialUnused, size, dataSize, count;
+	uint64_t offset;
+	unsigned char *buffer;
+	int result;
+
+	if (bufferSize > context->bytesPerSector)
+		bufferOffset = context->bytesPerSector;
+	if (context->bitmapCluster1 != 0) {
+		initialUnused = context->firstUnusedCluster;
+		size = bufferSize - bufferOffset;
+		buffer = (unsigned char *)arguments->buffer + bufferOffset;
+		result = _initialize_allocation_bitmap(context, buffer, size);
+		if (result >= 0) {
+			if (context->upcaseCluster != 0)
+				result = _write_clusters(context);
+			if (result >= 0) {
+				result = appmgrPrepareFat32RootCluster(context);
+				if (result < 0) {
+					FAT_FORMAT_ERROR_NOTIFICATION(context, result);
+				} else {
+					result -= context->bytesPerSector;
+					size = context->bytesPerSector;
+					result = appmgrFatNotifyTransferred(context,
+						result);
+				}
+				if (result >= 0) {
+					offset = appmgrFatClusterOffset(context,
+						context->rootCluster);
+					memset(buffer, 0, size);
+					appmgrFatPrepareBitmapEntry(
+						(SceExfatfsDirectoryEntry *)buffer, 0,
+						context->bitmapCluster1,
+						context->clusterCount);
+					count = 1;
+					if (context->bitmapCluster2 != 0) {
+						appmgrFatPrepareBitmapEntry(
+							(SceExfatfsDirectoryEntry *)buffer,
+							1, context->bitmapCluster2,
+							context->clusterCount);
+						count = 2;
+					}
+					if (context->upcaseCluster != 0)
+						appmgrFatPrepareUpcaseEntry(
+							(SceExfatfsDirectoryEntry *)buffer,
+							count++, context->upcaseCluster,
+							appmgrFatUpcaseChecksum());
+					if (arguments->volumeLabel != NULL)
+						appmgrFatPrepareLabelEntry(
+							(SceExfatfsDirectoryEntry *)buffer,
+							count, arguments->volumeLabel);
+					result = device_fd_write(context, buffer, size,
+						appmgrFatDeviceOffset(context, 1, offset));
+				}
+			}
+		}
+		if (initialUnused != context->firstUnusedCluster) {
+			FAT_FORMAT_TRACE("%s: initial_unused(%d), unused_cluster(%d)\n",
+				__func__, initialUnused, context->firstUnusedCluster);
+			dataSize = appmgrFatBitmapDataSize(context);
+			memset(buffer, 0, dataSize);
+			appmgrFatInitializeBitmap(buffer, context->firstUnusedCluster);
+			result = _update_cluster_data(context, context->bitmapCluster1,
+				buffer, dataSize);
+			if (result == 0 && context->bitmapCluster2 != 0)
+				result = _update_cluster_data(context,
+					context->bitmapCluster2, buffer, dataSize);
+			appmgrSetExfatBootGeometry(arguments->buffer, context);
+		}
+	} else {
+		FAT_FORMAT_TRACE("%s: unexpected bitmap_cluster_1\n", __func__);
+		return SCE_ERROR_ERRNO_EUNSUP;
+	}
+	return result;
+}
+
+/* the boot checksum skips the two fields a mounted volume may change */
+static inline uint32_t appmgrExfatBootSectorChecksum(const uint8_t *buffer,
+	uint32_t size)
+{
+	uint32_t checksum = 0, index;
+
+	for (index = 0; size-- != 0; index++) {
+		if (index != offsetof(SceExfatfsBootSector, exfat.volumeFlags) &&
+		    index != offsetof(SceExfatfsBootSector, exfat.volumeFlags) + 1 &&
+		    index != offsetof(SceExfatfsBootSector, exfat.percentInUse)) {
+			if (checksum & 1)
+				checksum = (checksum >> 1) | 0x80000000;
+			else
+				checksum >>= 1;
+			checksum += *buffer;
+		}
+		buffer++;
+	}
+	return checksum;
+}
+
+static int appmgrFatWriteExfatBootRegions(AppmgrFatFormatContext *context)
+{
+	unsigned int sectorSize = context->bytesPerSector;
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	/* main and backup regions: 8 extended sectors and 4 others, twice */
+	unsigned int bootSize = (8 * sectorSize + 8 * sectorSize + 8 * sectorSize) >> 1;
+	unsigned int bufferSize = arguments->bufferSize;
+	unsigned char *buffer, *afterBoot;
+	uint32_t checksum;
+	int result;
+
+	if (bufferSize > sectorSize) {
+		afterBoot = (unsigned char *)arguments->buffer + sectorSize;
+		if (bootSize <= bufferSize) {
+			appmgrPrepareExfatBootRegion(context);
+			if (2 * bootSize <= arguments->bufferSize) {
+				memcpy((unsigned char *)arguments->buffer + bootSize,
+					arguments->buffer, bootSize);
+				result = device_fd_write(context, afterBoot,
+					2 * bootSize - sectorSize,
+					appmgrFatDeviceOffset(context, 1, sectorSize));
+			} else {
+				result = device_fd_write(context, afterBoot,
+					bootSize - sectorSize,
+					appmgrFatDeviceOffset(context, 1, sectorSize));
+				if (result >= 0)
+					result = device_fd_write(context,
+						arguments->buffer, bootSize,
+						appmgrFatDeviceOffset(context, 1, bootSize));
+			}
+		} else {
+			checksum = appmgrExfatBootSectorChecksum(arguments->buffer,
+				sectorSize);
+			result = appmgrWriteExfatExtendedBootRegion(context, checksum);
+			if (result >= 0)
+				result = device_fd_write(context, arguments->buffer,
+					context->bytesPerSector,
+					appmgrFatDeviceOffset(context, 1, bootSize));
+		}
+	} else {
+		buffer = arguments->buffer;
+		memset(buffer, 0, sectorSize);
+		appmgrInitializeExfatBootSector((SceExfatfsBootSector *)buffer,
+			context);
+		checksum = appmgrExfatBootSectorChecksum(arguments->buffer,
+			context->bytesPerSector);
+		result = appmgrWriteExfatExtendedBootRegion(context, checksum);
+		if (result >= 0) {
+			buffer = context->arguments->buffer;
+			memset(buffer, 0, context->bytesPerSector);
+			appmgrInitializeExfatBootSector(
+				(SceExfatfsBootSector *)buffer, context);
+			result = device_fd_write(context, arguments->buffer,
+				context->bytesPerSector,
+				appmgrFatDeviceOffset(context, 1, bootSize));
+		}
+	}
+	return result;
+}
+
+static int _write_after_PBR(AppmgrFatFormatContext *context)
 {
 	AppmgrFatFormatArguments *arguments = context->arguments;
 	unsigned int sectorSize = context->bytesPerSector;
+	unsigned int bufferSize = arguments->bufferSize;
 	unsigned int size = arguments->initialImageSize;
-	int result, transferred;
+	unsigned char *buffer = arguments->buffer;
+	int result;
 
-	if (arguments->bufferSize >= size)
-		return device_fd_write(context,
-			(unsigned char *)arguments->buffer + sectorSize,
+	if (bufferSize >= size)
+		return device_fd_write(context, buffer + sectorSize,
 			size - sectorSize,
-			appmgrFatDeviceOffset(context, (int64_t)(int32_t)sectorSize));
-#if FW_DEBUG
-	sceKernelPrintfLevel(1,
-		"%s: buffer_size[%#x] < initial_image_size[%#x]\n",
-		__func__, arguments->bufferSize, size);
-#endif
+			appmgrFatDeviceOffset(context, 1, (int64_t)(int32_t)sectorSize));
+	FAT_FORMAT_TRACE("%s: buffer_size[%#x] < initial_image_size[%#x]\n",
+		__func__, bufferSize, size);
 	switch (context->type) {
 	case 1:
 	case 2:
 		result = initialize_FAT(context);
-		if (result <= 0)
-			return result;
-		return clear_root_entries(context);
+		if (result > 0)
+			result = clear_root_entries(context);
+		break;
 	case 3:
 		context->rootCluster = 2;
 		result = appmgrPrepareFat32RootCluster(context);
-		if (result < 0)
-			return appmgrFatNotifyWrite(context, result);
-		transferred = result +
-			context->bytesPerSector * (context->legacyReservedSectors - 4);
-		result = appmgrFatNotifyTransferred(context, transferred);
-		if (result < 0)
-			return result;
-		result = initialize_FAT32(context);
-		if (result < 0)
-			return result;
-		return write_info_sector(context);
+		if (result < 0) {
+			FAT_FORMAT_ERROR_NOTIFICATION(context, result);
+		} else {
+			result += context->bytesPerSector *
+				context->legacyReservedSectors -
+				4 * context->bytesPerSector;
+			result = appmgrFatNotifyTransferred(context, result);
+		}
+		if (result >= 0) {
+			result = initialize_FAT32(context);
+			if (result >= 0)
+				result = write_info_sector(context);
+		}
+		break;
 	case 4:
 		result = _write_exfat_root_directory(context);
-		if (result < 0)
-			return result;
-		result = initialize_FAT32(context);
-		if (result < 0)
-			return result;
-		return appmgrFatWriteExfatBootRegions(context);
+		if (result >= 0) {
+			result = initialize_FAT32(context);
+			if (result >= 0)
+				result = appmgrFatWriteExfatBootRegions(context);
+		}
+		break;
 	default:
-		return SCE_ERROR_ERRNO_EINVAL;
+		result = SCE_ERROR_ERRNO_EINVAL;
+		break;
 	}
+	return result;
+}
+
+/* sizes the image built in memory: everything up to the first data cluster */
+static inline int _calculate_image_size(AppmgrFatFormatContext *context, int index)
+{
+	int result = SCE_ERROR_ERRNO_EINVAL;
+	uint64_t size;
+
+	size = _cluster_start_offset(context, index);
+	if (size) {
+		size += appmgrGetFatInitialAllocationSize(context, index);
+		if (size) {
+			result = 0;
+			context->arguments->initialImageSize += size;
+		}
+	}
+	return result;
+}
+
+static inline int _write_image(AppmgrFatFormatContext *context)
+{
+	return _write_after_PBR(context);
+}
+
+/* rewrites the boot sector last, so a half-written volume never mounts */
+static inline int _update_PBR(AppmgrFatFormatContext *context)
+{
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	int result = 0;
+
+	if (context->bytesPerSector == arguments->bufferSize)
+		result = _prepare_PBR(context);
+	if (result == 0)
+		result = device_fd_write(context, arguments->buffer,
+			context->bytesPerSector,
+			appmgrFatDeviceOffset(context, 1, 0));
+	return result;
 }
 
 #if FW_DEBUG
@@ -3138,283 +3434,233 @@ static inline int _format_partition(AppmgrFatFormatContext *context)
 #endif
 {
 	AppmgrFatFormatArguments *arguments = context->arguments;
-	unsigned int imageSize, phase;
 	int result = 0;
 
 	if (!arguments->initialImageSize) {
-		imageSize = 32 * context->rootEntryCount + context->bytesPerSector *
-			(context->reservedSectors + context->fatSectors *
-				context->fatCount);
-		if (imageSize)
-			context->arguments->initialImageSize += imageSize +
-				appmgrGetFatInitialAllocationSize(context, 1);
-		else {
-			result = SCE_ERROR_ERRNO_EINVAL;
-#if FW_DEBUG
-			sceKernelPrintfLevel(1,
-				"%s: _calculate_image_size failed[%#x]\n",
+		result = _calculate_image_size(context, 1);
+		if (result < 0)
+			FAT_FORMAT_TRACE("%s: _calculate_image_size failed[%#x]\n",
 				__func__, result);
-#endif
-		}
 	}
-	phase = arguments->phase;
-	if (phase == 1) {
+	if (arguments->phase == 1) {
 		arguments->phase = 2;
-		result = zero_fill(context, 0,
-			context->reservedSectors * context->bytesPerSector, 0, 1);
+		result = _invalidate_reserved_area(context, 1);
 		if (result < 0) {
-#if FW_DEBUG
-			sceKernelPrintfLevel(1, "%s: zero_fill failed[%#x]\n",
-				"_invalidate_reserved_area", result);
-			sceKernelPrintfLevel(1,
+			FAT_FORMAT_TRACE(
 				"%s: _invalidate_reserved_area failed[%#x]\n",
 				__func__, result);
-#endif
 			arguments->phase = 7;
-			return result;
 		}
-		phase = arguments->phase;
 	}
-	if (phase == 2) {
+	if (arguments->phase == 2) {
 		arguments->phase = 3;
 		result = _prepare_image(context);
 		if (result < 0) {
-#if FW_DEBUG
-			sceKernelPrintfLevel(1, "%s: _prepare_image failed[%#x]\n",
+			FAT_FORMAT_TRACE("%s: _prepare_image failed[%#x]\n",
 				__func__, result);
-#endif
 			arguments->phase = 7;
-			return result;
 		}
-		phase = arguments->phase;
 	}
-	if (phase == 3) {
+	if (arguments->phase == 3) {
 		arguments->phase = 4;
-		result = _write_after_PBR(context);
+		result = _write_image(context);
 		if (result < 0) {
-#if FW_DEBUG
-			sceKernelPrintfLevel(1, "%s: _write_image failed[%#x]\n",
+			FAT_FORMAT_TRACE("%s: _write_image failed[%#x]\n",
 				__func__, result);
-#endif
 			arguments->phase = 7;
-			return result;
 		}
-		phase = arguments->phase;
 	}
-	if (phase == 4) {
-		unsigned int sectorSize = context->bytesPerSector;
-		AppmgrFatFormatArguments *currentArguments = context->arguments;
-
+	if (arguments->phase == 4) {
 		arguments->phase = 5;
-		if (sectorSize == currentArguments->bufferSize) {
-			result = _prepare_PBR(context);
-			if (result)
-				goto finished;
-			sectorSize = context->bytesPerSector;
-		}
-		result = device_fd_write(context, currentArguments->buffer, sectorSize,
-			appmgrFatDeviceOffset(context, 0));
-finished:
-		if (result >= 0)
-			return 0;
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: _update_PBR failed[%#x]\n",
-			__func__, result);
-#endif
+		result = _update_PBR(context);
+		if (result < 0)
+			FAT_FORMAT_TRACE("%s: _update_PBR failed[%#x]\n",
+				__func__, result);
+		else
+			result = 0;
 	}
 	return result;
 }
 
-static inline uint64_t _volume_size(AppmgrFatFormatContext *context, int index)
+/* the boot sector of the whole device goes out before any partition */
+static inline int _write_partition_table(AppmgrFatFormatContext *context)
 {
-	if (index == 1)
-		return context->sectorCount * context->bytesPerSector;
-	if (index == 2)
-		return context->alternate.sectorCount * context->bytesPerSector;
-#if FW_DEBUG
-	sceKernelPrintfLevel(1, "%s: unsupported index(%d)\n", __func__, index);
-#endif
-	return 0;
+	AppmgrFatFormatArguments *arguments = context->arguments;
+	int result;
+
+	result = device_fd_write(context, arguments->buffer, 512, 0);
+	if (result >= 0) {
+		if (result == 512)
+			result = 0;
+	} else {
+		arguments->phase = 7;
+	}
+	return result;
 }
 
-static inline unsigned int _fat_offset(AppmgrFatFormatContext *context, int index)
+/*
+ * Memory cards take their layout from partition_conf.h: each configured
+ * partition overrides the caller's volume size, cluster size and type.
+ */
+static inline int create_partition_table(AppmgrFatFormatContext *context,
+	AppmgrFatFormatArguments *arguments, const char *caller)
 {
-	if (index == 1)
-		return context->reservedSectors * context->bytesPerSector;
-	if (index == 2)
-		return context->alternate.reservedSectors * context->bytesPerSector;
-#if FW_DEBUG
-	sceKernelPrintfLevel(1, "%s: unsupported index(%d)\n", __func__, index);
-#endif
-	return 0;
+	uint64_t volumeSize, partitionSize;
+	uint32_t clusterSize;
+	int result = 0, index, task;
+
+	if (appmgrFatPathHasPrefix(arguments->deviceName, "sdstor0:xmc-") &&
+	    _fs_util_device_format(arguments->deviceName) >= 0) {
+		result = _fs_util_prepare_rm_mbr(arguments->deviceName,
+			context->file, arguments->volumeSize,
+			context->bytesPerSector, arguments->buffer,
+			arguments->bufferSize);
+		if (result >= 0) {
+			index = 0;
+			task = 1;
+			while ((partitionSize = appmgrMbrGetPartitionSize(
+					arguments->buffer, index)) != 0) {
+				clusterSize = appmgrMbrGetClusterSize(
+					arguments->buffer, index);
+				if (clusterSize != 0) {
+					_set_start_lba(context, task,
+						appmgrMbrGetPartitionOffset(
+							arguments->buffer, index));
+					_set_volume_size(context, task,
+						partitionSize * context->bytesPerSector);
+					volumeSize = arguments->volumeSize;
+					if (volumeSize / context->bytesPerSector !=
+					    partitionSize)
+						FAT_FORMAT_TRACE(
+							"%s: change partition size[%#llx] -> [%#llx]\n",
+							caller, volumeSize,
+							_volume_size(context, task));
+					arguments->volumeSize =
+						_volume_size(context, task);
+					if (clusterSize != _cluster_size(context, task))
+						FAT_FORMAT_TRACE(
+							"%s: change cluster_size in arguments[%#x] -> [%#x] in partition_conf.h, partition_index(%d), format_task(%d)\n",
+							caller,
+							_cluster_size(context, task),
+							clusterSize, index, task);
+					result = _check_format_type(context, task,
+						appmgrMbrGetFormatType(
+							arguments->buffer, index),
+						clusterSize);
+					task++;
+				}
+				index++;
+			}
+		}
+	}
+	if (result == 0)
+		result = _write_partition_table(context);
+	return result;
+}
+
+/* a second partition is laid out but its formatting was never finished */
+static inline int _format_partition_n(AppmgrFatFormatContext *context)
+{
+	int result;
+
+	result = _format_partition(context);
+	if (result == 0 && context->alternate.startLba != 0) {
+		FAT_FORMAT_TRACE("%s: index(%d) isn't supported yet\n",
+			__func__, 2);
+		result = SCE_ERROR_ERRNO_EUNSUP;
+	}
+	return result;
+}
+
+static inline void cleanup(AppmgrFatFormatContext *context)
+{
+	int result;
+
+	if (context->arguments->phase != 7)
+		context->arguments->phase = 6;
+	result = sceIoClose(context->file);
+	if (result >= 0) {
+		if (context->arguments->phase == 6)
+			context->arguments->phase = 0;
+	} else {
+		FAT_FORMAT_TRACE("%s: sceIoClose failed[%#x]\n", __func__, result);
+		context->arguments->phase = 7;
+	}
 }
 
 int FatFormat(AppmgrFatFormatArguments *arguments)
 {
 	AppmgrFatFormatContext context;
-	uint64_t partitionSize;
-#if FW_DEBUG
-	uint64_t volumeSize;
-#endif
-	unsigned int clusterSize, imageSize, type;
-	int result, partitionResult, index, task, lastTask;
-	int format = 0, calculate = 0;
+	int result, fillResult, index;
+	int format, calculate;
 
 	result = _check_arguments(arguments, &context, 1);
 	if (result != 0)
 		return result;
-	if (arguments->phase != 8)
-		goto format_partition;
-	if (arguments->initialImageSize == 512) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: only create partition table\n", __func__);
-#endif
-	} else {
-		format = 1;
-		if (!arguments->initialImageSize) {
-			calculate = 1;
-			arguments->initialImageSize = context.bytesPerSector;
+	if (arguments->phase == 8) {
+		calculate = 0;
+		if (arguments->initialImageSize == 512) {
+			format = 0;
+			FAT_FORMAT_TRACE("%s: only create partition table\n",
+				__func__);
+		} else {
+			format = 1;
+			if (arguments->initialImageSize == 0) {
+				arguments->initialImageSize = context.bytesPerSector;
+				calculate = 1;
+			}
 		}
-	}
-	if (arguments->deviceName != NULL &&
-	    appmgrFatPathHasPrefix(arguments->deviceName, "sdstor0:xmc-") &&
-	    _fs_util_device_format(arguments->deviceName) >= 0) {
-		partitionResult = _fs_util_prepare_rm_mbr(arguments->deviceName,
-			context.file, arguments->volumeSize, context.bytesPerSector,
-			arguments->buffer, arguments->bufferSize);
-		if (partitionResult < 0)
-			goto partition_failed;
-		partitionSize = appmgrMbrGetPartitionSize(arguments->buffer, 0);
-		if (partitionSize) {
-			index = 0;
-			task = 1;
-			do {
-				clusterSize = appmgrMbrGetClusterSize(arguments->buffer, index);
-				if (clusterSize) {
-					_set_start_lba(&context, task,
-						appmgrMbrGetPartitionOffset(arguments->buffer, index));
-					_set_volume_size(&context, task,
-						partitionSize * context.bytesPerSector);
-#if FW_DEBUG
-					volumeSize = arguments->volumeSize;
-					if (partitionSize != volumeSize / context.bytesPerSector)
-						sceKernelPrintfLevel(1,
-							"%s: change partition size[%#llx] -> [%#llx]\n",
-							__func__, volumeSize, _volume_size(&context, task));
-#endif
-					arguments->volumeSize = _volume_size(&context, task);
-#if FW_DEBUG
-					if (clusterSize != _cluster_size(&context, task))
-						sceKernelPrintfLevel(1,
-							"%s: change cluster_size in arguments[%#x] -> [%#x] in partition_conf.h, partition_index(%d), format_task(%d)\n",
-							__func__, _cluster_size(&context, task),
-							clusterSize, index, task);
-#endif
-					type = appmgrMbrGetFormatType(arguments->buffer, index);
-					partitionResult = appmgrConfigureFatFormat(&context,
-						task++, type, clusterSize);
-				}
-				partitionSize = appmgrMbrGetPartitionSize(arguments->buffer, ++index);
-			} while (partitionSize);
-		}
-		if (partitionResult != 0)
-			goto partition_failed;
-	}
-	partitionResult = device_fd_write(&context, context.arguments->buffer, 512, 0);
-	if (partitionResult < 0) {
-		context.arguments->phase = 7;
-		goto partition_failed;
-	}
-	if (partitionResult != 512 && partitionResult != 0)
-		goto partition_failed;
-	if (!format)
-		goto format_partition;
-	lastTask = 1;
-	arguments->phase = 1;
-	if (!calculate) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: initial_image_size is already set\n", __func__);
-#endif
-		arguments->phase = 2;
-		goto format_partition;
-	}
-	imageSize = 32 * context.rootEntryCount + context.bytesPerSector *
-		(context.reservedSectors + context.fatSectors * context.fatCount);
-	if (!imageSize) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: _add_initial_image_size(%d) failed[%#x]\n",
-			__func__, 1, SCE_ERROR_ERRNO_EINVAL);
-#endif
-		result = SCE_ERROR_ERRNO_EINVAL;
-		goto cleanup;
-	}
-	context.arguments->initialImageSize += imageSize +
-		appmgrGetFatInitialAllocationSize(&context, 1);
-	if (context.alternate.sectorCount * context.bytesPerSector != 0) {
-		imageSize = 32 * context.alternate.rootEntryCount + context.bytesPerSector *
-			(context.alternate.reservedSectors +
-				context.alternate.fatSectors * context.alternate.fatCount);
-		if (!imageSize) {
-#if FW_DEBUG
-			sceKernelPrintfLevel(1,
-				"%s: _add_initial_image_size(%d) failed[%#x]\n",
-				__func__, 2, SCE_ERROR_ERRNO_EINVAL);
-#endif
-			result = SCE_ERROR_ERRNO_EINVAL;
-			goto cleanup;
-		}
-		context.arguments->initialImageSize += imageSize +
-			appmgrGetFatInitialAllocationSize(&context, 2);
-		lastTask = 2;
-	}
-	arguments->phase = 2;
-	for (task = lastTask; task != 0; task--) {
-		int fillResult = zero_fill(&context, 0, _fat_offset(&context, task), 0, task);
-
-		if (fillResult < 0) {
-#if FW_DEBUG
-			sceKernelPrintfLevel(1, "%s: zero_fill failed[%#x]\n",
-				"_invalidate_reserved_area", fillResult);
-			sceKernelPrintfLevel(1,
-				"%s: _invalidate_reserved_area failed[%#x], index(%d)\n",
-				__func__, fillResult, task);
-#endif
-			result = fillResult;
+		result = create_partition_table(&context, arguments, __func__);
+		if (result != 0) {
+			FAT_FORMAT_TRACE("%s: create_partition_table failed[%#x]\n",
+				__func__, result);
 			arguments->phase = 7;
+		} else if (format) {
+			index = 0;
+			arguments->phase = 1;
+			if (!calculate) {
+				FAT_FORMAT_TRACE(
+					"%s: initial_image_size is already set\n",
+					__func__);
+			} else {
+				result = _calculate_image_size(&context, 1);
+				if (result >= 0) {
+					index = 1;
+					if (_volume_size(&context, 2) != 0) {
+						result = _calculate_image_size(&context, 2);
+						if (result >= 0) {
+							index = 2;
+						} else {
+							FAT_FORMAT_TRACE(
+								"%s: _add_initial_image_size(%d) failed[%#x]\n",
+								__func__, 2, result);
+							index = 1;
+						}
+					}
+				} else {
+					FAT_FORMAT_TRACE(
+						"%s: _add_initial_image_size(%d) failed[%#x]\n",
+						__func__, 1, result);
+				}
+			}
+			if (result == 0) {
+				arguments->phase = 2;
+				for (; index != 0; index--) {
+					fillResult = _invalidate_reserved_area(&context,
+						index);
+					if (fillResult < 0) {
+						result = fillResult;
+						FAT_FORMAT_TRACE(
+							"%s: _invalidate_reserved_area failed[%#x], index(%d)\n",
+							__func__, fillResult, index);
+						arguments->phase = 7;
+					}
+				}
+			}
 		}
 	}
-	if (result != 0)
-		goto cleanup;
-format_partition:
-	result = _format_partition(&context);
-	if (result == 0 && context.alternate.startLba != 0) {
-		result = SCE_ERROR_ERRNO_EUNSUP;
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: index(%d) isn't supported yet\n",
-			"_format_partition_n", 2);
-#endif
-	}
-	goto cleanup;
-partition_failed:
-#if FW_DEBUG
-	sceKernelPrintfLevel(1, "%s: create_partition_table failed[%#x]\n",
-		__func__, partitionResult);
-#endif
-	result = partitionResult;
-	arguments->phase = 7;
-cleanup:
-	if (context.arguments->phase != 7)
-		context.arguments->phase = 6;
-	partitionResult = sceIoClose(context.file);
-	if (partitionResult < 0) {
-#if FW_DEBUG
-		sceKernelPrintfLevel(1, "%s: sceIoClose failed[%#x]\n",
-			"cleanup", partitionResult);
-#endif
-		context.arguments->phase = 7;
-	} else if (context.arguments->phase == 6) {
-		context.arguments->phase = 0;
-	}
+	if (result == 0)
+		result = _format_partition_n(&context);
+	cleanup(&context);
 	return result;
 }
-

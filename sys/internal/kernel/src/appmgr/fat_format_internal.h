@@ -68,11 +68,11 @@ typedef struct AppmgrFatFormatContext {
 
 typedef struct AppmgrFat32FsInfoSector {
 	uint8_t leadSignature[4];
-	uint8_t reserved0[480];
+	uint8_t leadPadding[480];
 	uint8_t structureSignature[4];
 	uint8_t freeClusterCount[4];
 	uint8_t nextFreeCluster[4];
-	uint8_t reserved1[12];
+	uint8_t trailPadding[12];
 	uint8_t trailSignature[4];
 } AppmgrFat32FsInfoSector;
 
@@ -82,14 +82,10 @@ _Static_assert(sizeof(AppmgrFatFormatAlternatePartition) == 72,
 _Static_assert(sizeof(AppmgrFatFormatContext) == 160, "formatter context");
 _Static_assert(sizeof(AppmgrFat32FsInfoSector) == 512, "FAT32 FSInfo sector");
 
-#if FW_DEBUG
-int error_notification(AppmgrFatFormatArguments *const *arguments,
-	AppmgrFatFormatNotification *notification, int result);
-#endif
-
 int _prepare_FAT_PBR(AppmgrFatFormatContext *context);
 int zero_fill(AppmgrFatFormatContext *context, unsigned int bufferOffset,
 	unsigned int length, uint64_t byteOffset, int index);
 
 unsigned int appmgrPackFatDateTime(const SceDateTime *time);
+int fatFormatGetDeviceSpace(const char *device, uint64_t *maxSize, uint64_t *freeSize);
 int FatFormat(AppmgrFatFormatArguments *arguments);

@@ -9,7 +9,7 @@
 extern int _vshSblSsGetNvsData(int area, void *buf, SceSize size, const SyscallSizeArgs *args);
 extern int _vshAppMgrCloudDataGetMcId(int type, void *mcId);
 extern int _vshAppMgrCloudDataSetMcId(int type, const void *mcId);
-#if FW_DEVKIT
+#if FW_DEVKIT && !defined(VSHBRIDGE_STUB_NO_DEBUG_TICK)
 extern int _vshRtcSetCurrentDebugNetworkTick(const struct SceRtcTick *tick);
 
 int vshRtcSetCurrentDebugNetworkTick(const struct SceRtcTick *tick)

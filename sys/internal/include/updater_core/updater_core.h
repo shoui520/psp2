@@ -135,7 +135,8 @@ typedef struct SceUpdaterSegmentData {
 typedef struct SceUpdaterPupInformation {
 	SceUInt32 magicVersion;		/* the magic's last byte */
 	SceUInt32 reserved;
-	SceUInt64 version;		/* the system version it installs */
+	SceUInt32 version;		/* the system version it installs */
+	SceUInt32 buildNo;
 	SceUInt64 fileSize;		/* the header's offset and size of the file */
 	SceUInt8 attribute[4];
 	SceUInt32 platform;

@@ -105,6 +105,10 @@ namespace metagen {
 
 /* Optional caller-supplied photo metadata attached via CancelContext::userData */
 struct PhotoPromoteOptions {
+	PhotoPromoteOptions() : updateOnly(0)
+	{
+	}
+
 	paf::string title;		/* +0x00 */
 	paf::string appliTitle;		/* +0x0C */
 	paf::string appliDescription;	/* +0x18 */

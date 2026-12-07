@@ -44,7 +44,6 @@ psp2_module(os0_kd_bootimage_appmgr KIND kernel COMPILER gcc48 SOURCES
 	psf_io.c
 	psf_util.c
 	fat_format.c
-	fat_format_storage.c
 	../../../usermode/src/fsutil/partition.c
 	debug_console.c
 )

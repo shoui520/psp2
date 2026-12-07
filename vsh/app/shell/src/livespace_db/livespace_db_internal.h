@@ -91,7 +91,7 @@ struct LsdbFolder {
 /* a page (tbl_appinfo_page) */
 struct LsdbPage {
 	LsdbPage() : bgColor(0), texWidth(0), texHeight(0), imageWidth(0), imageHeight(0),
-		reserved01(LSDB_PAGE_DEFAULT_RESERVED01)
+		fontColor(LSDB_PAGE_DEFAULT_RESERVED01)
 	{
 	}
 
@@ -101,7 +101,7 @@ struct LsdbPage {
 	int texHeight;
 	int imageWidth;
 	int imageHeight;
-	int reserved01;
+	int fontColor;
 };
 
 typedef paf::vector<paf::common::SharedPtr<LsdbPage> > LsdbPageList;
@@ -345,6 +345,9 @@ struct LsdbThemeInfo {
 	int m_status;				/* 0 at construction; not read */
 	SceUInt64 m_lastModifiedTime;		/* an rtc tick */
 };
+
+/* a file of the theme: its folder and name, or nothing for no name (theme_param.cpp) */
+void shellThemeInfoGetFilePath(const LsdbThemeInfo *info, paf::string *path, const paf::string &name);
 
 /* the layout the shell's code gives */
 typedef char LsdbThemeSizeCheck[sizeof(LsdbTheme) == 104 ? 1 : -1];

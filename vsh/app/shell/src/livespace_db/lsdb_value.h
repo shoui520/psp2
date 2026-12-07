@@ -20,6 +20,11 @@ struct LsdbValue {
 	{
 	}
 
+	/* a value of a type, a text one yet without its text */
+	explicit LsdbValue(int type) : type(type), text(NULL)
+	{
+	}
+
 	/* a text value, a copy of text ("" without one) */
 	LsdbValue(const paf::string *text) : type(LSDB_VALUE_TEXT),
 		text(text != NULL ? new paf::string(*text) : new paf::string(""))
@@ -41,8 +46,8 @@ struct LsdbValue {
 		if (type == LSDB_VALUE_INTEGER)
 			integer = other.integer;
 		else if (type == LSDB_VALUE_TEXT)
-			text = other.text != NULL ? new paf::string(
-				*other.text) : new paf::string("");
+			text = new paf::string(other.text != NULL ? *other.text :
+								     paf::string(""));
 	}
 
 	/* sets a copy of text, or an integer */

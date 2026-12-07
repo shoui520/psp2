@@ -11,7 +11,13 @@
 #include <sce_atomic.h>
 #include <std/new>
 
-#ifdef PAF_BUILD_2014
+/* Some plugins' own sources (gamecard_installer_plugin) count without the barriers, as the
+   2014 build does, while keeping the rest of the earlier headers. */
+#if defined(PAF_BUILD_2014) || defined(PAF_SHARED_PTR_RELAXED)
+#define PAF_SHARED_PTR_COUNT_RELAXED
+#endif
+
+#ifdef PAF_SHARED_PTR_COUNT_RELAXED
 #define PAF_SHARED_ATOMIC_INC32(p) sceAtomicIncrement32Relaxed(p)
 #define PAF_SHARED_ATOMIC_DEC32(p) sceAtomicDecrement32Relaxed(p)
 #else
@@ -31,7 +37,7 @@ public:
 	struct RefCounter {
 		int32_t inc_counter()
 		{
-#ifdef PAF_BUILD_2014
+#ifdef PAF_SHARED_PTR_COUNT_RELAXED
 			return sceAtomicIncrement32Relaxed(&m_counter);
 #else
 			sceAtomicMemoryBarrier();
@@ -43,7 +49,7 @@ public:
 
 		int32_t dec_counter()
 		{
-#ifdef PAF_BUILD_2014
+#ifdef PAF_SHARED_PTR_COUNT_RELAXED
 			return sceAtomicDecrement32Relaxed(&m_counter);
 #else
 			sceAtomicMemoryBarrier();
@@ -60,7 +66,7 @@ public:
 
 		int32_t dec_weak_counter()
 		{
-#ifdef PAF_BUILD_2014
+#ifdef PAF_SHARED_PTR_COUNT_RELAXED
 			return sceAtomicDecrement32Relaxed(&m_weak_counter);
 #else
 			sceAtomicMemoryBarrier();

@@ -157,7 +157,7 @@ struct DbContext {
 struct RequestHeader {
 	RequestHeader()
 		: reqId(0), mediaMask((uint32_t)-1), userData(NULL), cancelCb(NULL),
-		  reserved(0), doneCb(NULL), progressCb(NULL), statusCb(NULL),
+		  doneCb(NULL), progressCb(NULL), statusCb(NULL),
 		  extraFlags(0), fallbackTable()
 	{
 	}
@@ -166,7 +166,7 @@ struct RequestHeader {
 	uint32_t mediaMask;			/* +0x04 */
 	void *userData;				/* +0x08 */
 	CancelCallback cancelCb;		/* +0x0C */
-	int32_t reserved;			/* +0x10 */
+	int32_t reserved;			/* +0x10: the constructor leaves it unset */
 	DoneCallback doneCb;			/* +0x14 */
 	ProgressCallback progressCb;		/* +0x18 */
 	StatusCallback statusCb;		/* +0x1C */

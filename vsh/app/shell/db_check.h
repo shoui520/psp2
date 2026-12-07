@@ -35,9 +35,30 @@ typedef struct DbCheckResult {
 	unsigned int version;		/* the database's schema version */
 } DbCheckResult;
 
+/* a database's state (DbCheckIntegrityByPath) */
+#define DB_CHECK_STATE_CORRUPT		1
+#define DB_CHECK_STATE_UNKNOWN		2
+#define DB_CHECK_STATE_OK		3
+
+/*
+ * Who is told how far a database's check is: the callback is called every interval of SQLite's
+ * steps (100 when 0) with its argument, and stops the check when it returns nonzero.
+ */
+typedef struct DbCheckProgress {
+	int (*callback)(void *arg);
+	void *arg;
+	int interval;
+	int steps;			/* SQLite's steps so far; -1 before the check */
+	int total;			/* -1 */
+} DbCheckProgress;
+
 int DbCheckOpen(const DbCheckParam *param, DbCheckResult *result);	/* 0x8135FB5C */
 int DbCheckNeedsRecovery(int *needsRecovery);				/* 0x813603D8 */
 int DbCheckReset(int id);						/* 0x81360766 */
 int DbCheckSetCorrupt(int id, int corrupt);				/* 0x813607DA */
+/* the recovery plugin's uses of the library */
+int DbCheckIntegrityByPath(const char *path, int *outState, DbCheckProgress *progress);
+int DbCheckGetCorruptByPath(const char *path, int *outMarked, int *outCorrupt, int *outReset);
+int DbCheckRemoveCorruptByPath(const char *path);
 
 #endif

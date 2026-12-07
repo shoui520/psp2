@@ -12,4 +12,4 @@ SceDbRecovery:
       version: 1
       nid: 0x8A564258
       functions:
-        - SceDbRecovery_1B626C54: 0x1B626C54
+        - _Z22SceDbRecovery_1B626C54i: 0x1B626C54

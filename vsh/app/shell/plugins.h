@@ -13,7 +13,7 @@
 struct LsdbThemeInfo;
 
 /*
- * PLACEHOLDER: the function table a shell plugin gives through GetInterface(1), indexed until
+ * the function table a shell plugin gives through GetInterface(1), indexed until
  * each plugin's table is written out from its own file.
  */
 struct ShellPluginInterface {
@@ -48,7 +48,7 @@ enum {
 
 /* power_manage_plugin's functions */
 enum {
-	POWER_MANAGE_PLUGIN_FUNC_ADD_EXCLUSIVE_CALLBACK = 0,	/* PLACEHOLDER: the exclusive function manager's power callback */
+	POWER_MANAGE_PLUGIN_FUNC_ADD_EXCLUSIVE_CALLBACK = 0,	/* the exclusive function manager's power callback */
 	POWER_MANAGE_PLUGIN_FUNC_ADD_CALLBACK	= 2,	/* PLACEHOLDER names: a function called on */
 	POWER_MANAGE_PLUGIN_FUNC_REMOVE_CALLBACK = 3,	/* the power events, and no longer */
 	POWER_MANAGE_PLUGIN_FUNC_GAME_HOLD	= 5,	/* PLACEHOLDER names: the game plugin at work, */
@@ -58,7 +58,7 @@ enum {
 	POWER_MANAGE_PLUGIN_FUNC_BOOT_DONE	= 16,
 	POWER_MANAGE_PLUGIN_FUNC_MENU_OPENED	= 20,	/* PLACEHOLDER names: impose's menu opened, */
 	POWER_MANAGE_PLUGIN_FUNC_GET_LAYER	= 21,	/* and the widget it opens in */
-	POWER_MANAGE_PLUGIN_FUNC_IS_BUSY	= 25,	/* PLACEHOLDER: the console info is not written while it is not 0 */
+	POWER_MANAGE_PLUGIN_FUNC_IS_BUSY	= 25,	/* the console info is not written while it is not 0 */
 };
 
 /* coldboot_plugin's GetInterface(1) */

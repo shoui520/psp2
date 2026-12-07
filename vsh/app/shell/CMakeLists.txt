@@ -35,6 +35,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	trigger_mgr_start.cpp
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	${PSP2_SRC}/vsh/app/game/game_plugin/game_plugin.cpp
 	savedata_backup.cpp
 	${PSP2_SRC}/vsh/app/game/game_plugin/install_cleanup.cpp
@@ -640,7 +641,10 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/topmenu_plugin/src/online_storage_delete_launcher.cpp
 	src/topmenu_plugin/src/topmenu_lsdb_sync.cpp
 	src/dbsetup/dbsetup_lib.cpp
+	src/dbsetup/dbsetup_common.cpp
 	src/dbsetup/dbrecovery_lib.cpp
+	src/dbsetup/dbrecovery_state.cpp
+	src/dbsetup/id_dat_manager.cpp
 	src/dbsetup/id_dat.cpp
 	src/shell_svc/src/shell_svc_activity_client.cpp
 	src/sysupchk_plugin/sysupchk_plugin.cpp
@@ -681,7 +685,6 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/fsutil/fs_util.c
 	${PSP2_SRC}/sys/internal/usermode/src/fsutil/partition.c
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format.c
-	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format_storage.c
 	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
 	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
 	src/npdrm_package/npdrm_syscalls.cpp
@@ -795,15 +798,12 @@ set_source_files_properties(boot.cpp lsdb_start.cpp net.cpp event_server.cpp app
 	exclusive_func_wallpaper_pick.cpp
 	exclusive_func_ime.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=28)
+# IsMemoryCardChanged (0x81360c58) goes into CheckAndSyncMemoryCard, the larger members stay out of line
+set_source_files_properties(src/dbsetup/id_dat_manager.cpp
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=28)
 # the application's row's find (0x8140cc54) stays out of line in the game factory's CreateItem
 set_source_files_properties(src/applauncher_plugin/src/applauncher_iconinfo_game.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=20)
-# Match Sony's relaxed aliasing so _Tree::_Rebalance/_EraseFixup with non-char values ICF-fold onto Sony's single copies
-set_source_files_properties(
-	src/telephony_plugin/src/common/src/tel_timer_manager.cpp
-	src/indicator_plugin/src/indicator_notice_dialogs.cpp
-	src/shell_svc/src/shell_svc_telephony.cpp
-	PROPERTIES COMPILE_OPTIONS -Xrelaxalias=1)
 # Static library and service TUs whose internal helpers Sony keeps out of line (e.g. libSceNpPolling,
 # libSceNpRt, libSceNpImps, musiccore IPC, MTP dispatch, LibWMS)
 set_source_files_properties(
@@ -818,6 +818,7 @@ set_source_files_properties(
 	theme.cpp
 	src/bgapputil/bgapputil_server.cpp
 	src/dbsetup/dbsetup_lib.cpp
+	src/dbsetup/dbsetup_common.cpp
 	src/dbsetup/dbrecovery_lib.cpp
 	src/esecron/src/esehttp.cpp
 	src/filelist/base_activity2_visualizer.cpp
@@ -963,8 +964,14 @@ set_source_files_properties(
 	src/sysupchk_plugin/sysupchk_np.cpp
 	src/sysupchk_plugin/sysupchk_plugin.cpp
 	src/telephony_plugin/src/common/src/tel_message_thread.cpp
+	src/telephony_plugin/src/common/src/tel_operator_profile.cpp
 	src/telephony_plugin/src/common/src/tel_phone_number_util.cpp
+	src/telephony_plugin/src/general/tel_general_logic_mediator2.cpp
+	src/telephony_plugin/src/general/tel_general_logic_netctl.cpp
 	src/telephony_plugin/src/sms_pdu_transcoder/src/sms_pdu_transcoder/amsslib/LibWMS.cpp
+	src/filelist/live2_cell_source.cpp
+	src/filelist/lv1status_activity2_visualizer.cpp
+	np_friend_importer.cpp
 	src/teleport/teleport_app_helper.cpp
 	src/theme_plugin/src/theme_plugin.cpp
 	src/topmenu_plugin/src/app_check_job.cpp
@@ -1014,14 +1021,14 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/updater_core/pup_controller.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/updater_core/update_utility.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/updater_core/segment_analysis.cpp
-	PROPERTIES COMPILE_DEFINITIONS "PSP2_STRIP_UNUSED;UPDATER_CORE_2014;sceClibMemcpy=sceClibMemcpy_safe;SceLibKernel_A7819967=sceKernelLockLwMutex;SceLibKernel_499EA781=sceKernelUnlockLwMutex")
-# User-mode build of appmgr FAT/exFAT formatter (Sony inlines static inline write_info_sector into _write_after_PBR)
+	PROPERTIES COMPILE_DEFINITIONS "PSP2_STRIP_UNUSED;UPDATER_CORE_2014;UPDATER_CORE_VSH;sceClibMemcpy=sceClibMemcpy_safe;SceLibKernel_A7819967=sceKernelLockLwMutex;SceLibKernel_499EA781=sceKernelUnlockLwMutex")
+# The formatter library is the debug build that the recovery plugins also link
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format.c
-	PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/fsutil/fat_format_user_compat.h;-Xautoinlinesize=50")
-set_source_files_properties(
-	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format_storage.c
-	PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/fsutil/fat_format_user_compat.h")
+	${PSP2_SRC}/sys/internal/usermode/src/fsutil/partition.c
+	PROPERTIES
+	COMPILE_DEFINITIONS "memset=sceClibMemset;memcpy=sceClibMemcpy_safe"
+	COMPILE_OPTIONS "-UFW_DEBUG;-DFW_DEBUG=1;-DFAT_FORMAT_USER_KEEP_INLINE;-include;${CMAKE_CURRENT_SOURCE_DIR}/src/auth_reset_plugin/auth_reset_fat_compat.h;-Xautoinlinesize=0;-Xrelaxalias=0")
 # Statically linked libSceJson uses SceShell's global new/delete and ScePaf libc helpers
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/libSceJson/json_value.cpp

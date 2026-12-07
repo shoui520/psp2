@@ -100,12 +100,15 @@ string Bgdl_811360AA(void)
 	if (sceKernelGetSystemSwVersion(&info) == 0)
 		return string(info.versionString);
 
-	int major = 0xFF;
-	int minor = 0xFFF;
+	int major;
+	int minor;
 
 	if (sceUpdaterGetDeviceInfo(&version) >= 0) {
 		major = version.m_version >> 24;
 		minor = (version.m_version >> 12) & 0xFFF;
+	} else {
+		major = 0xFF;
+		minor = 0xFFF;
 	}
 	sce_paf_snprintf(text, sizeof(text), "%x.%03x", major, minor);
 	return string(text);

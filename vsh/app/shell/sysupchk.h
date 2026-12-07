@@ -1,7 +1,7 @@
 /*
  * sysupchk.h: the shell's loader of the system update check (sysupchk_plugin): its parameters,
  * passed to the plugin as arguments ("check_mode", "dialog_mode", ...), and the plugin's
- * InitParam. The names are ours (no record names them). PLACEHOLDER: the file that defines
+ * InitParam. The names are ours (no record names them). the file that defines
  * these (0x813623D8..0x81362AA0) is not written yet.
  */
 #ifndef _SHELL_SYSUPCHK_H
@@ -37,7 +37,7 @@ class ShellSysupchkInitParam {
 public:
 	ShellSysupchkInitParam();
 
-	/* PLACEHOLDER: Sony's copy is the COMDAT at 0x814091D0 (every caller calls it) */
+	/* Sony's copy is the COMDAT at 0x814091D0 (every caller calls it) */
 	~ShellSysupchkInitParam();
 
 	/* the parameters as the plugin's arguments, the callback as its notify callback
