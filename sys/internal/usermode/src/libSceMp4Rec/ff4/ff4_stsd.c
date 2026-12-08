@@ -289,21 +289,6 @@ int32_t ff4_init_stsd_mp4s(Ff4SessionImpl *sess, const uint32_t *in, void *outDa
 	return FF4_OK;
 }
 
-typedef struct Ff4TextInitInput {
-	uint32_t kind;
-	uint32_t dataRefIndex;
-	uint16_t version;
-	uint16_t width;
-	uint16_t height;
-	uint16_t horizResHi;
-	uint16_t horizResLo;
-	uint16_t vertResHi;
-	uint16_t vertResLo;
-	uint16_t originX;
-	uint16_t originY;
-	uint8_t colorDepth;
-} Ff4TextInitInput;
-
 int32_t ff4_init_stsd_text(Ff4SessionImpl *sess, const void *inPtr, void *outData)
 {
 	const Ff4TextInitInput *in = (const Ff4TextInitInput *)inPtr;
@@ -389,11 +374,6 @@ int32_t ff4_init_stsd_video(Ff4SessionImpl *sess, const void *inPtr, void *outDa
 	ff4_memcpy(sess, outData, sizeof(tmp), &tmp, sizeof(tmp));
 	return FF4_OK;
 }
-
-typedef struct Ff4StsdAddInput {
-	uint32_t kind;
-	uint32_t body[7];
-} Ff4StsdAddInput;
 
 int32_t ff4_add_stsd_entry(Ff4SessionImpl *sess, Ff4StsdEntry **headTail,
 			   const void *inputPtr, uint32_t *outIndex1)
@@ -789,29 +769,34 @@ int32_t ff4_set_stsd_esds(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const vo
 	return ret;
 }
 
-int32_t ff4_set_stsd_avcc_hdr(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const uint8_t hdr[5])
+int32_t ff4_set_stsd_avcc_hdr(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const Ff4AvcConfigParam *hdr)
 {
 	Ff4StsdEntryFull *entry = (Ff4StsdEntryFull *)entryPtr;
-	Ff4AvccModel *avcc;
+	Ff4AvccModel *avcc = NULL;
+	int32_t ret = FF4_OK;
 
-	if (sess == NULL || entry == NULL || hdr == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (entry->kind != 2u)
-		return FF4_ERR_INTERNAL;
-
-	avcc = (Ff4AvccModel *)entry->u.video.codecCfg;
-	if (avcc == NULL) {
-		avcc = (Ff4AvccModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*avcc));
+	if (sess == NULL || entry == NULL || hdr == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (entry->kind != 2u) {
+		ret = FF4_ERR_INTERNAL;
+	} else {
+		avcc = (Ff4AvccModel *)entry->u.video.codecCfg;
 		if (avcc == NULL)
-			return FF4_ERR_NO_MEM;
+			avcc = (Ff4AvccModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*avcc));
+		if (avcc == NULL) {
+			ret = FF4_ERR_NO_MEM;
+		} else {
+			avcc->configVersion = hdr->configurationVersion;
+			avcc->profileInd = hdr->profileIndication;
+			avcc->profileCompat = hdr->profileCompatibility;
+			avcc->levelInd = hdr->levelIndication;
+			avcc->lenSizeMinusOne = hdr->lengthSizeMinusOne;
+			entry->u.video.codecCfg = avcc;
+			avcc = NULL;
+		}
 	}
-	avcc->configVersion = hdr[0];
-	avcc->profileInd = hdr[1];
-	avcc->profileCompat = hdr[2];
-	avcc->levelInd = hdr[3];
-	avcc->lenSizeMinusOne = hdr[4];
-	entry->u.video.codecCfg = avcc;
-	return FF4_OK;
+	ff4_free_avcc_model(sess, avcc);
+	return ret;
 }
 
 int32_t ff4_add_avcc_nalu(Ff4SessionImpl *sess, Ff4NodeBuf **headTail, const void *naluInputPtr)

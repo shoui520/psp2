@@ -1006,7 +1006,6 @@ int32_t Mp4Muxer::AddAudioAu(const void *data, size_t size)
 int32_t Mp4Muxer::SetAvcConfig(const void *sps, uint32_t spsSize, const void *pps, uint32_t ppsSize)
 {
 	Ff4AvcConfigParam avcCfg;
-	memset(&avcCfg, 0, sizeof(avcCfg));
 	avcCfg.configurationVersion = 1;
 	avcCfg.profileIndication = 66;
 	avcCfg.profileCompatibility = 0xE0;
@@ -1014,15 +1013,17 @@ int32_t Mp4Muxer::SetAvcConfig(const void *sps, uint32_t spsSize, const void *pp
 	avcCfg.lengthSizeMinusOne = 3;
 
 	int32_t ff4Res = Ff4SetAvcConfigHeader(m_ff4Writer, m_videoTrackId, m_videoSampleDescId, &avcCfg);
-	if (ff4Res == 0) {
-		Ff4NalDataParam spsParam = { sps, spsSize };
-		ff4Res = Ff4AddAvcSps(m_ff4Writer, m_videoTrackId, m_videoSampleDescId, &spsParam);
-	}
-	if (ff4Res == 0) {
-		Ff4NalDataParam ppsParam = { pps, ppsSize };
-		ff4Res = Ff4AddAvcPps(m_ff4Writer, m_videoTrackId, m_videoSampleDescId, &ppsParam);
-	}
-	return (ff4Res != 0) ? MapFf4Error(ff4Res) : 0;
+	if (ff4Res != 0)
+		return MapFf4Error(ff4Res);
+	Ff4NalDataParam spsParam = { sps, spsSize };
+	ff4Res = Ff4AddAvcSps(m_ff4Writer, m_videoTrackId, m_videoSampleDescId, &spsParam);
+	if (ff4Res != 0)
+		return MapFf4Error(ff4Res);
+	Ff4NalDataParam ppsParam = { pps, ppsSize };
+	ff4Res = Ff4AddAvcPps(m_ff4Writer, m_videoTrackId, m_videoSampleDescId, &ppsParam);
+	if (ff4Res != 0)
+		return MapFf4Error(ff4Res);
+	return 0;
 }
 
 int32_t Mp4Muxer::AddMetadata(const AvrecMetadataItem *item)

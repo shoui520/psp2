@@ -1703,7 +1703,27 @@ typedef struct Ff4StsdSetParamInput {
 int32_t ff4_set_stsd_entry_params(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, uint32_t mask,
 				  const void *paramsPtr);
 int32_t ff4_set_stsd_esds(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const void *esdsInputPtr);
-int32_t ff4_set_stsd_avcc_hdr(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const uint8_t hdr[5]);
+int32_t ff4_set_stsd_avcc_hdr(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const Ff4AvcConfigParam *hdr);
+typedef struct Ff4TextInitInput {
+	uint32_t kind;
+	uint32_t dataRefIndex;
+	uint16_t version;
+	uint16_t width;
+	uint16_t height;
+	uint16_t horizResHi;
+	uint16_t horizResLo;
+	uint16_t vertResHi;
+	uint16_t vertResLo;
+	uint16_t originX;
+	uint16_t originY;
+	uint8_t colorDepth;
+} Ff4TextInitInput;
+
+typedef struct Ff4StsdAddInput {
+	uint32_t kind;
+	uint32_t body[7];
+} Ff4StsdAddInput;
+
 typedef struct Ff4AvccNaluInput {
 	uint32_t kind; /* 0 = SPS, 1 = PPS */
 	const uint8_t *data;

@@ -4,10 +4,10 @@
  */
 #include "ff4_internal.h"
 
-#define FF4_HDLR_PDAT FF4_FCC('P','D','A','T')
-#define FF4_HDLR_BOOK FF4_FCC('B','O','O','K')
+#define FF4_HDLR_PKDT FF4_FCC('P','K','D','T')
+#define FF4_HDLR_BKDT FF4_FCC('B','K','D','T')
 #define FF4_HDLR_ODSM FF4_FCC('o','d','s','m')
-#define FF4_HDLR_GRPH FF4_FCC('G','R','P','H')
+#define FF4_HDLR_GRAP FF4_FCC('G','R','A','P')
 #define FF4_HDLR_SOUN FF4_FCC('s','o','u','n')
 #define FF4_HDLR_VIDE FF4_FCC('v','i','d','e')
 
@@ -106,7 +106,7 @@ int32_t ff4_create_pdat_track(Ff4SessionImpl *sess, const uint32_t *params, Ff4T
 	if (sess == NULL || params == NULL || outTrack == NULL)
 		return FF4_ERR_INVALID_ARG;
 	return ff4_init_track_common(sess, 1u, 8u, params[2], 1u, (uint16_t)params[3],
-				     (int32_t)params[1], FF4_HDLR_PDAT,
+				     (int32_t)params[1], FF4_HDLR_PKDT,
 				     "Packed Data Media Handler", 26u,
 				     FF4_BOX_NMHD, (int32_t)params[0], outTrack);
 }
@@ -116,7 +116,7 @@ int32_t ff4_create_book_track(Ff4SessionImpl *sess, const uint32_t *params, Ff4T
 	if (sess == NULL || params == NULL || outTrack == NULL)
 		return FF4_ERR_INVALID_ARG;
 	return ff4_init_track_common(sess, 1u, 8u, params[2], 1u, (uint16_t)params[3],
-				     (int32_t)params[1], FF4_HDLR_BOOK,
+				     (int32_t)params[1], FF4_HDLR_BKDT,
 				     "Book Media Handler", 19u,
 				     FF4_BOX_NMHD, (int32_t)params[0], outTrack);
 }
@@ -165,7 +165,7 @@ int32_t ff4_create_grph_track(Ff4SessionImpl *sess, const void *params, Ff4Track
 		return FF4_ERR_INVALID_ARG;
 
 	ret = ff4_init_track_common(sess, 8u, 15368u, p->trackId, p->timescale, p->language,
-				    (int32_t)p->noEdts, FF4_HDLR_GRPH,
+				    (int32_t)p->noEdts, FF4_HDLR_GRAP,
 				    "Graphics Media Handler", 23u,
 				    FF4_BOX_NMHD, (int32_t)p->noZpck, &trk);
 	if (ret == FF4_OK) {
@@ -241,13 +241,13 @@ int32_t ff4_add_track(Ff4SessionImpl *sess, Ff4MovieModel *moov, const uint32_t 
 	case FF4_HDLR_ODSM:
 		ret = ff4_create_odsm_track(sess, params + 1, moov->timescale, &trk);
 		break;
-	case FF4_HDLR_PDAT:
+	case FF4_HDLR_PKDT:
 		ret = ff4_create_pdat_track(sess, params + 1, &trk);
 		break;
-	case FF4_HDLR_GRPH:
+	case FF4_HDLR_GRAP:
 		ret = ff4_create_grph_track(sess, params + 1, &trk);
 		break;
-	case FF4_HDLR_BOOK:
+	case FF4_HDLR_BKDT:
 		ret = ff4_create_book_track(sess, params + 1, &trk);
 		break;
 	default:
