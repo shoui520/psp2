@@ -5,22 +5,21 @@ static inline __attribute__((always_inline)) Mp4Track *mp4TrackListElem(const Mp
 	return list->at(index);
 }
 
-static void *mp4TaggedAlloc(SceAvPlayerMemAllocator *allocator, int alignment, SceSize size)
+static void *mp4TaggedAlloc(const Mp4Track *track, int alignment, SceSize size)
 {
 	uint8_t *raw = (uint8_t *)mp4MspaceAllocZero(alignment, size + 1);
 	if (raw != NULL) {
 		raw[0] = MP4_TAG_MSPACE_DF;
-		return raw + 1;
-	}
-	raw = (uint8_t *)allocator->allocate(allocator->objectPointer, (uint32_t)alignment, (uint32_t)(size + 1));
-	if (raw != NULL) {
+	} else {
+		raw = (uint8_t *)track->allocator->allocate(track->allocator->objectPointer, (uint32_t)alignment, (uint32_t)(size + 1));
+		if (raw == NULL)
+			return NULL;
 		raw[0] = MP4_TAG_EXT_ALLOC_D0;
-		return raw + 1;
 	}
-	return NULL;
+	return raw + 1;
 }
 
-static inline __attribute__((always_inline)) void mp4TaggedFree(SceAvPlayerMemAllocator *allocator, void *ptr)
+static inline __attribute__((always_inline)) void mp4TaggedFree(const Mp4Track *track, void *ptr)
 {
 	if (ptr == NULL)
 		return;
@@ -28,7 +27,7 @@ static inline __attribute__((always_inline)) void mp4TaggedFree(SceAvPlayerMemAl
 	if (raw[0] == MP4_TAG_MSPACE_DF)
 		mp4MspaceFree(raw);
 	else
-		allocator->deallocate(allocator->objectPointer, raw);
+		track->allocator->deallocate(track->allocator->objectPointer, raw);
 }
 
 static Mp4RefControl *mp4CreateRefControl()
@@ -68,43 +67,45 @@ static void mp4ReleaseSmartPtr(T **objSlot, Mp4RefControl **ctrlSlot)
 
 int Mp4Track::buildSampleOffsets(Mp4Atom *stscAtom)
 {
-	uint8_t *buf = NULL;
-	if (stscAtom != NULL) {
-		buf = stscAtom->mapBuffer();
-		if (buf != NULL)
-			buf += stscAtom->getHeaderSize();
+	uint8_t *buf = (stscAtom != NULL) ? stscAtom->mapBuffer() : NULL;
+	if (buf != NULL)
+		buf += stscAtom->getHeaderSize();
+	if (buf == NULL) {
+		if (stscAtom != NULL)
+			stscAtom->unmapBuffer();
+		return 0;
 	}
-	if (buf == NULL || this->chunkOffsets == NULL) {
+	if (this->chunkOffsets == NULL) {
 		if (stscAtom != NULL)
 			stscAtom->unmapBuffer();
 		return 0;
 	}
 
-	uint32_t entryCount = mp4ReadBe32(buf + 4);
-	uint32_t *firstChunkArr = (uint32_t *)mp4TaggedAlloc(this->allocator, 4, entryCount * 4);
-	uint32_t *samplesPerChunkArr = (uint32_t *)mp4TaggedAlloc(this->allocator, 4, entryCount * 4);
-	uint32_t *descIdxArr = (uint32_t *)mp4TaggedAlloc(this->allocator, 4, entryCount * 4);
+	int32_t entryCount = (int32_t)mp4ReadBe32(buf + 4);
+	uint32_t *firstChunkArr = (uint32_t *)mp4TaggedAlloc(this, 4, entryCount * 4);
+	uint32_t *samplesPerChunkArr = (uint32_t *)mp4TaggedAlloc(this, 4, entryCount * 4);
+	uint32_t *descIdxArr = (uint32_t *)mp4TaggedAlloc(this, 4, entryCount * 4);
 
 	if (firstChunkArr == NULL || samplesPerChunkArr == NULL || descIdxArr == NULL) {
-		mp4TaggedFree(this->allocator, firstChunkArr);
-		mp4TaggedFree(this->allocator, samplesPerChunkArr);
-		mp4TaggedFree(this->allocator, descIdxArr);
+		mp4TaggedFree(this, firstChunkArr);
+		mp4TaggedFree(this, samplesPerChunkArr);
+		mp4TaggedFree(this, descIdxArr);
 		if (stscAtom != NULL)
 			stscAtom->unmapBuffer();
 		return 0;
 	}
 
-	for (uint32_t i = 0; i < entryCount; i++) {
+	for (uint32_t i = 0; i < (uint32_t)entryCount; i++) {
 		firstChunkArr[i] = mp4ReadBe32(buf + 8 + i * 12);
 		samplesPerChunkArr[i] = mp4ReadBe32(buf + 12 + i * 12);
 		descIdxArr[i] = mp4ReadBe32(buf + 16 + i * 12);
 	}
 
-	this->sampleOffsets = (uint32_t *)mp4TaggedAlloc(this->allocator, 4, this->totalSampleCount * 4);
+	this->sampleOffsets = (uint32_t *)mp4TaggedAlloc(this, 4, this->totalSampleCount * 4);
 	if (this->sampleOffsets == NULL || this->sampleSizes == NULL) {
-		mp4TaggedFree(this->allocator, firstChunkArr);
-		mp4TaggedFree(this->allocator, samplesPerChunkArr);
-		mp4TaggedFree(this->allocator, descIdxArr);
+		mp4TaggedFree(this, firstChunkArr);
+		mp4TaggedFree(this, samplesPerChunkArr);
+		mp4TaggedFree(this, descIdxArr);
 		if (stscAtom != NULL)
 			stscAtom->unmapBuffer();
 		return 0;
@@ -113,11 +114,11 @@ int Mp4Track::buildSampleOffsets(Mp4Atom *stscAtom)
 	uint32_t sampleIdx = 0;
 	uint32_t chunkIdx = 0;
 	if (entryCount > 1) {
-		for (uint32_t e = 0; e < entryCount - 1; e++) {
+		for (uint32_t e = 0; e < (uint32_t)(entryCount - 1); e++) {
 			int32_t chunksInRun = (int32_t)(firstChunkArr[e + 1] - firstChunkArr[e]);
 			for (int32_t c = 0; c < chunksInRun; c++) {
 				uint32_t offInChunk = 0;
-				for (uint32_t s = 0; s < samplesPerChunkArr[e]; s++) {
+				for (int32_t s = 0; s < (int32_t)samplesPerChunkArr[e]; s++) {
 					this->sampleOffsets[sampleIdx] = this->chunkOffsets[chunkIdx] + offInChunk;
 					offInChunk += this->sampleSizes[sampleIdx];
 					sampleIdx++;
@@ -127,22 +128,23 @@ int Mp4Track::buildSampleOffsets(Mp4Atom *stscAtom)
 		}
 	}
 
-	if (entryCount != 0 && this->totalChunkCount > chunkIdx) {
-		uint32_t lastSpc = samplesPerChunkArr[entryCount - 1];
-		for (uint32_t c = chunkIdx; c < this->totalChunkCount; c++) {
+	uint32_t remainingChunks = this->totalChunkCount - chunkIdx;
+	if (entryCount != 0 && remainingChunks != 0) {
+		for (uint32_t c = 0; c < remainingChunks; c++) {
 			uint32_t offInChunk = 0;
-			for (uint32_t s = 0; s < lastSpc; s++) {
-				this->sampleOffsets[sampleIdx] = this->chunkOffsets[c] + offInChunk;
+			for (uint32_t s = 0; s < samplesPerChunkArr[entryCount - 1]; s++) {
+				this->sampleOffsets[sampleIdx] = this->chunkOffsets[chunkIdx] + offInChunk;
 				offInChunk += this->sampleSizes[sampleIdx];
 				sampleIdx++;
 			}
+			chunkIdx++;
 		}
 	}
 
-	mp4TaggedFree(this->allocator, firstChunkArr);
-	mp4TaggedFree(this->allocator, samplesPerChunkArr);
-	mp4TaggedFree(this->allocator, descIdxArr);
-	mp4TaggedFree(this->allocator, this->sampleSizes);
+	mp4TaggedFree(this, firstChunkArr);
+	mp4TaggedFree(this, samplesPerChunkArr);
+	mp4TaggedFree(this, descIdxArr);
+	mp4TaggedFree(this, this->sampleSizes);
 	this->sampleSizes = NULL;
 	this->allocator->deallocate(this->allocator->objectPointer, this->chunkOffsets);
 	this->chunkOffsets = NULL;
@@ -154,12 +156,9 @@ int Mp4Track::buildSampleOffsets(Mp4Atom *stscAtom)
 
 int Mp4Track::loadChunkOffsets(Mp4Atom *stcoAtom)
 {
-	uint8_t *buf = NULL;
-	if (stcoAtom != NULL) {
-		buf = stcoAtom->mapBuffer();
-		if (buf != NULL)
-			buf += stcoAtom->getHeaderSize();
-	}
+	uint8_t *buf = (stcoAtom != NULL) ? stcoAtom->mapBuffer() : NULL;
+	if (buf != NULL)
+		buf += stcoAtom->getHeaderSize();
 	if (buf == NULL) {
 		if (stcoAtom != NULL)
 			stcoAtom->unmapBuffer();
@@ -185,12 +184,9 @@ int Mp4Track::loadChunkOffsets(Mp4Atom *stcoAtom)
 
 int Mp4Track::loadSampleSizes(Mp4Atom *stszAtom)
 {
-	uint8_t *buf = NULL;
-	if (stszAtom != NULL) {
-		buf = stszAtom->mapBuffer();
-		if (buf != NULL)
-			buf += stszAtom->getHeaderSize();
-	}
+	uint8_t *buf = (stszAtom != NULL) ? stszAtom->mapBuffer() : NULL;
+	if (buf != NULL)
+		buf += stszAtom->getHeaderSize();
 	if (buf == NULL) {
 		if (stszAtom != NULL)
 			stszAtom->unmapBuffer();
@@ -200,7 +196,7 @@ int Mp4Track::loadSampleSizes(Mp4Atom *stszAtom)
 	uint32_t count = mp4ReadBe32(buf + 8);
 	this->maxSampleSize = 0;
 	this->maxSampleSizeIndex = 0;
-	this->sampleSizes = (uint32_t *)mp4TaggedAlloc(this->allocator, 4, count * 4);
+	this->sampleSizes = (uint32_t *)mp4TaggedAlloc(this, 4, count * 4);
 
 	uint32_t totalBytes = 0;
 	if (this->sampleSizes != NULL) {
@@ -230,34 +226,31 @@ int Mp4Track::loadSampleSizes(Mp4Atom *stszAtom)
 
 int Mp4Track::loadTimeToSample(Mp4Atom *sttsAtom, bool isVideoTrack)
 {
-	uint8_t *buf = NULL;
-	if (sttsAtom != NULL) {
-		buf = sttsAtom->mapBuffer();
-		if (buf != NULL)
-			buf += sttsAtom->getHeaderSize();
-	}
+	uint8_t *buf = (sttsAtom != NULL) ? sttsAtom->mapBuffer() : NULL;
+	if (buf != NULL)
+		buf += sttsAtom->getHeaderSize();
 	if (buf == NULL) {
 		if (sttsAtom != NULL)
 			sttsAtom->unmapBuffer();
 		return 0;
 	}
 
-	uint32_t entryCount = mp4ReadBe32(buf + 4);
+	int32_t entryCount = (int32_t)mp4ReadBe32(buf + 4);
 	if (entryCount == 0) {
 		if (sttsAtom != NULL)
 			sttsAtom->unmapBuffer();
 		return 0;
 	}
 
-	this->sttsSampleCounts = (uint32_t *)mp4TaggedAlloc(this->allocator, 4, entryCount * 16);
+	this->sttsSampleCounts = (uint32_t *)mp4TaggedAlloc(this, 4, entryCount * 16);
 	if (this->sttsSampleCounts == NULL) {
 		if (sttsAtom != NULL)
 			sttsAtom->unmapBuffer();
 		return 0;
 	}
-	this->sttsSampleDeltas = (uint32_t *)mp4TaggedAlloc(this->allocator, 4, entryCount * 16);
+	this->sttsSampleDeltas = (uint32_t *)mp4TaggedAlloc(this, 4, entryCount * 16);
 	if (this->sttsSampleDeltas == NULL) {
-		mp4TaggedFree(this->allocator, this->sttsSampleCounts);
+		mp4TaggedFree(this, this->sttsSampleCounts);
 		this->sttsSampleCounts = NULL;
 		if (sttsAtom != NULL)
 			sttsAtom->unmapBuffer();
@@ -267,22 +260,22 @@ int Mp4Track::loadTimeToSample(Mp4Atom *sttsAtom, bool isVideoTrack)
 	sceClibMemset(this->sttsSampleCounts, 0, entryCount * 4);
 	sceClibMemset(this->sttsSampleDeltas, 0, entryCount * 4);
 
-	uint32_t totalSamples = 0;
-	for (uint32_t i = 0; i < entryCount; i++) {
+	this->sttsTotalSamples = 0;
+	for (int32_t i = 0; i < entryCount; i++) {
 		this->sttsSampleCounts[i] = mp4ReadBe32(buf + 8 + i * 8);
 		this->sttsSampleDeltas[i] = mp4ReadBe32(buf + 12 + i * 8);
-		totalSamples += this->sttsSampleCounts[i];
+		this->sttsTotalSamples += this->sttsSampleCounts[i];
 	}
-
 	this->sttsEntryCount = entryCount;
-	this->sttsTotalSamples = totalSamples;
 
-	uint32_t tableLen = (!isVideoTrack && entryCount == 1) ? 1u : totalSamples;
+	uint32_t tableLen = this->sttsTotalSamples;
+	if (!isVideoTrack && entryCount == 1)
+		tableLen = 1;
 	if (this->sampleDts90k == NULL) {
 		this->sampleDts90k = (int64_t *)this->allocator->allocate(this->allocator->objectPointer, 4, tableLen * 8);
 		if (this->sampleDts90k == NULL) {
-			mp4TaggedFree(this->allocator, this->sttsSampleCounts);
-			mp4TaggedFree(this->allocator, this->sttsSampleDeltas);
+			mp4TaggedFree(this, this->sttsSampleCounts);
+			mp4TaggedFree(this, this->sttsSampleDeltas);
 			this->sttsSampleCounts = NULL;
 			this->sttsSampleDeltas = NULL;
 			if (sttsAtom != NULL)
@@ -292,12 +285,12 @@ int Mp4Track::loadTimeToSample(Mp4Atom *sttsAtom, bool isVideoTrack)
 		sceClibMemset(this->sampleDts90k, 0, tableLen * 8);
 	}
 
-	if (!isVideoTrack && entryCount == 1) {
+	if (!isVideoTrack && this->sttsEntryCount == 1) {
 		this->sampleDts90k[0] += (90000LL * (int64_t)this->sttsSampleDeltas[0]) / (int64_t)this->mediaTimescale;
 	} else {
 		int64_t accumMedia = 0;
 		uint32_t dstIdx = 1;
-		for (uint32_t i = 0; i < entryCount; i++) {
+		for (int32_t i = 0; i < entryCount; i++) {
 			if (i != 0) {
 				accumMedia += this->sttsSampleDeltas[i - 1];
 				this->sampleDts90k[dstIdx++] += (90000LL * accumMedia) / (int64_t)this->mediaTimescale;
@@ -309,8 +302,8 @@ int Mp4Track::loadTimeToSample(Mp4Atom *sttsAtom, bool isVideoTrack)
 		}
 	}
 
-	mp4TaggedFree(this->allocator, this->sttsSampleCounts);
-	mp4TaggedFree(this->allocator, this->sttsSampleDeltas);
+	mp4TaggedFree(this, this->sttsSampleCounts);
+	mp4TaggedFree(this, this->sttsSampleDeltas);
 	this->sttsSampleCounts = NULL;
 	this->sttsSampleDeltas = NULL;
 
@@ -679,12 +672,9 @@ int Mp4Track::readSampleData(int32_t sampleIndex, uint32_t length, void *dst)
 
 int Mp4Track::loadCompositionOffsets(Mp4Atom *cttsAtom)
 {
-	uint8_t *buf = NULL;
-	if (cttsAtom != NULL) {
-		buf = cttsAtom->mapBuffer();
-		if (buf != NULL)
-			buf += cttsAtom->getHeaderSize();
-	}
+	uint8_t *buf = (cttsAtom != NULL) ? cttsAtom->mapBuffer() : NULL;
+	if (buf != NULL)
+		buf += cttsAtom->getHeaderSize();
 	if (buf == NULL) {
 		if (cttsAtom != NULL)
 			cttsAtom->unmapBuffer();
@@ -692,11 +682,11 @@ int Mp4Track::loadCompositionOffsets(Mp4Atom *cttsAtom)
 	}
 
 	uint32_t entryCount = mp4ReadBe32(buf + 4);
-	uint32_t *counts = (uint32_t *)mp4TaggedAlloc(this->allocator, 4, entryCount * 16);
-	uint32_t *offsets = (uint32_t *)mp4TaggedAlloc(this->allocator, 4, entryCount * 16);
+	uint32_t *counts = (uint32_t *)mp4TaggedAlloc(this, 4, entryCount * 16);
+	uint32_t *offsets = (uint32_t *)mp4TaggedAlloc(this, 4, entryCount * 16);
 	if (counts == NULL || offsets == NULL) {
-		mp4TaggedFree(this->allocator, counts);
-		mp4TaggedFree(this->allocator, offsets);
+		mp4TaggedFree(this, counts);
+		mp4TaggedFree(this, offsets);
 		if (cttsAtom != NULL)
 			cttsAtom->unmapBuffer();
 		return 0;
@@ -717,8 +707,8 @@ int Mp4Track::loadCompositionOffsets(Mp4Atom *cttsAtom)
 		if (this->cttsOffsets90k == NULL) {
 			this->cttsOffsets90k = (int64_t *)this->allocator->allocate(this->allocator->objectPointer, 8, total * 8);
 			if (this->cttsOffsets90k == NULL) {
-				mp4TaggedFree(this->allocator, counts);
-				mp4TaggedFree(this->allocator, offsets);
+				mp4TaggedFree(this, counts);
+				mp4TaggedFree(this, offsets);
 				if (cttsAtom != NULL)
 					cttsAtom->unmapBuffer();
 				return 0;
@@ -727,14 +717,13 @@ int Mp4Track::loadCompositionOffsets(Mp4Atom *cttsAtom)
 
 		uint32_t dstIdx = 0;
 		for (uint32_t i = 0; i < entryCount; i++) {
-			int64_t scaled = (90000LL * (int32_t)offsets[i]) / (int64_t)this->mediaTimescale;
 			for (uint32_t s = 0; s < counts[i]; s++)
-				this->cttsOffsets90k[dstIdx++] = scaled;
+				this->cttsOffsets90k[dstIdx++] = (int64_t)(int32_t)(offsets[i] * 90000u) / (int64_t)this->mediaTimescale;
 		}
 	}
 
-	mp4TaggedFree(this->allocator, counts);
-	mp4TaggedFree(this->allocator, offsets);
+	mp4TaggedFree(this, counts);
+	mp4TaggedFree(this, offsets);
 	if (cttsAtom != NULL)
 		cttsAtom->unmapBuffer();
 	return 1;
@@ -755,16 +744,17 @@ int Mp4Track::loadSyncSamples(Mp4Atom *stssAtom)
 
 	uint32_t count = mp4ReadBe32(buf + 4);
 	this->syncSampleCount = count;
-	this->syncSampleIndices = (uint32_t *)mp4TaggedAlloc(this->allocator, 4, count * 4);
+	this->syncSampleIndices = (uint32_t *)mp4TaggedAlloc(this, 4, count * 4);
 	if (this->syncSampleIndices == NULL) {
 		stssAtom->unmapBuffer();
 		return 0;
 	}
 
-	for (uint32_t i = 0; i < count; i++)
+	for (int32_t i = 0; i < (int32_t)count; i++)
 		this->syncSampleIndices[i] = mp4ReadBe32(buf + 8 + i * 4) - 1;
 
-	stssAtom->unmapBuffer();
+	if (stssAtom != NULL)
+		stssAtom->unmapBuffer();
 	return 1;
 }
 
