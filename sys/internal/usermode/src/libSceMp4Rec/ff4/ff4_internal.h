@@ -1059,7 +1059,7 @@ int32_t ff4_set_mdhd_params(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4
 			    uint32_t mask, const uint32_t *params);
 int32_t ff4_set_mdhd_timestamps(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4MdhdModel *mdhd,
 				uint8_t flags, uint64_t creationTime, uint64_t modTime);
-int32_t ff4_set_hdlr_params(Ff4SessionImpl *sess, Ff4HdlrModel *hdlr, uint8_t mask,
+int32_t ff4_set_hdlr_params(Ff4SessionImpl *sess, Ff4HdlrModel *hdlr, uint32_t mask,
 			    const void *const *params);
 int32_t ff4_write_hdlr_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			       const Ff4HdlrPlan *plan, uint64_t *outWritten, uint64_t *accumWritten);
@@ -1133,9 +1133,9 @@ int32_t ff4_count_run_block_entries(const Ff4StblRunBlock *head, uint32_t *outCo
 int32_t ff4_get_fragment_at(Ff4SampleTableModel *head, uint32_t index1, Ff4SampleTableModel **outFrag);
 
 /* ff4_minf.c */
-int32_t ff4_set_vmhd_params(Ff4SessionImpl *sess, uint8_t hdrData[8], uint8_t mask,
+int32_t ff4_set_vmhd_params(Ff4SessionImpl *sess, uint8_t hdrData[8], uint32_t mask,
 			    const uint16_t *params);
-int32_t ff4_set_smhd_params(Ff4SessionImpl *sess, uint8_t hdrData[2], uint8_t mask,
+int32_t ff4_set_smhd_params(Ff4SessionImpl *sess, uint8_t hdrData[2], uint32_t mask,
 			    const uint8_t *params);
 int32_t ff4_copy_url_entry(Ff4SessionImpl *sess, const void *const *params, Ff4BoxDataBuf *outLoc);
 int32_t ff4_copy_urn_entry(Ff4SessionImpl *sess, const void *const *params,
@@ -1336,7 +1336,7 @@ int32_t ff4_init_iods(Ff4SessionImpl *sess, Ff4MovieModel *moov, const uint8_t *
 		      uint32_t esId);
 int32_t ff4_set_mvhd_params(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4MovieModel *moov,
 			    uint32_t mask, const uint32_t *params);
-int32_t ff4_set_iods_params(Ff4SessionImpl *sess, Ff4IodsModel *iods, uint8_t mask,
+int32_t ff4_set_iods_params(Ff4SessionImpl *sess, Ff4IodsModel *iods, uint32_t mask,
 			    const uint16_t *params);
 int32_t ff4_write_es_id_inc_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				    const uint32_t *esIdPtr, uint64_t *outWritten, uint64_t *accumWritten);
@@ -1695,7 +1695,7 @@ int32_t ff4_commit_chunk(Ff4SessionImpl *sess, Ff4WriterModels *models, uint32_t
 /* ff4_stsd.c cross-TU declarations */
 int32_t ff4_add_stsd_entry(Ff4SessionImpl *sess, Ff4StsdEntry **headTail,
 			   const void *inputPtr, uint32_t *outIndex1);
-int32_t ff4_set_stsd_entry_params(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, uint16_t mask,
+int32_t ff4_set_stsd_entry_params(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, uint32_t mask,
 				  const void *paramsPtr);
 int32_t ff4_set_stsd_esds(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const void *esdsInputPtr);
 int32_t ff4_set_stsd_avcc_hdr(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const uint8_t hdr[5]);

@@ -80,7 +80,7 @@ int32_t ff4_set_mdhd_timestamps(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	return ff4_set_mdhd_params(sess, opts, mdhd, mask, (const uint32_t *)&in);
 }
 
-int32_t ff4_set_hdlr_params(Ff4SessionImpl *sess, Ff4HdlrModel *hdlr, uint8_t mask,
+int32_t ff4_set_hdlr_params(Ff4SessionImpl *sess, Ff4HdlrModel *hdlr, uint32_t mask,
 			    const void *const *params)
 {
 	Ff4HdlrModel tmp;

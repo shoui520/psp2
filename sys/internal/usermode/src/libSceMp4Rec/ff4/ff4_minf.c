@@ -4,7 +4,7 @@
  */
 #include "ff4_internal.h"
 
-int32_t ff4_set_vmhd_params(Ff4SessionImpl *sess, uint8_t hdrData[8], uint8_t mask,
+int32_t ff4_set_vmhd_params(Ff4SessionImpl *sess, uint8_t hdrData[8], uint32_t mask,
 			    const uint16_t *params)
 {
 	uint8_t tmp[8];
@@ -22,7 +22,7 @@ int32_t ff4_set_vmhd_params(Ff4SessionImpl *sess, uint8_t hdrData[8], uint8_t ma
 	return FF4_OK;
 }
 
-int32_t ff4_set_smhd_params(Ff4SessionImpl *sess, uint8_t hdrData[2], uint8_t mask,
+int32_t ff4_set_smhd_params(Ff4SessionImpl *sess, uint8_t hdrData[2], uint32_t mask,
 			    const uint8_t *params)
 {
 	uint8_t tmp[2];
@@ -553,7 +553,7 @@ int32_t ff4_write_minf_hdr_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, 
 	return ret;
 }
 
-int32_t ff4_write_minf_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_minf_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			       uint64_t pos, const Ff4MinfPlan *plan,
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {

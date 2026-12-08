@@ -844,9 +844,9 @@ int32_t ff4_add_pdat_track(Ff4WriterImpl *writer, const Ff4SimpleTrackInitIn *pa
 	return ff4_add_track(writer->sess, writer->models.moov, (const uint32_t *)&in, outTrackHandle);
 }
 
-int32_t ff4_set_movie_iods_params(Ff4WriterImpl *writer, uint8_t mask, const uint16_t *params)
+int32_t ff4_set_movie_iods_params(Ff4WriterImpl *writer, uint32_t mask, const uint16_t *params)
 {
-	if (writer == NULL || params == NULL || (mask & 0x80u) != 0)
+	if (writer == NULL || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL || writer->models.moov->iods == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -889,7 +889,7 @@ int32_t ff4_set_track_mdhd_params(Ff4WriterImpl *writer, uint32_t trackHandle, u
 	Ff4TrackModel *track = NULL;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || params == NULL || (mask & ~0x1Fu) != 0)
+	if (writer == NULL || trackHandle == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -904,13 +904,13 @@ int32_t ff4_set_track_mdhd_params(Ff4WriterImpl *writer, uint32_t trackHandle, u
 				   (Ff4MdhdModel *)&track->mdhdMask, mask, params);
 }
 
-int32_t ff4_set_track_hdlr_params(Ff4WriterImpl *writer, uint32_t trackHandle, uint8_t mask,
+int32_t ff4_set_track_hdlr_params(Ff4WriterImpl *writer, uint32_t trackHandle, uint32_t mask,
 				  const void *const *params)
 {
 	Ff4TrackModel *track = NULL;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || params == NULL || (mask & ~1u) != 0)
+	if (writer == NULL || trackHandle == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -924,13 +924,13 @@ int32_t ff4_set_track_hdlr_params(Ff4WriterImpl *writer, uint32_t trackHandle, u
 	return ff4_set_hdlr_params(writer->sess, (Ff4HdlrModel *)&track->handlerType, mask, params);
 }
 
-int32_t ff4_set_track_vmhd_params(Ff4WriterImpl *writer, uint32_t trackHandle, uint8_t mask,
+int32_t ff4_set_track_vmhd_params(Ff4WriterImpl *writer, uint32_t trackHandle, uint32_t mask,
 				  const uint16_t *params)
 {
 	Ff4TrackModel *track = NULL;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || params == NULL || (mask & ~3u) != 0)
+	if (writer == NULL || trackHandle == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -940,19 +940,19 @@ int32_t ff4_set_track_vmhd_params(Ff4WriterImpl *writer, uint32_t trackHandle, u
 		return ret;
 	if (track == NULL)
 		return FF4_ERR_NOT_FOUND;
-	if (track->minfType != 1u)
+	if (track->minfType != FF4_BOX_VMHD)
 		return FF4_ERR_INVALID_STATE;
 
 	return ff4_set_vmhd_params(writer->sess, track->minfHdrData, mask, params);
 }
 
-int32_t ff4_set_track_smhd_params(Ff4WriterImpl *writer, uint32_t trackHandle, uint8_t mask,
+int32_t ff4_set_track_smhd_params(Ff4WriterImpl *writer, uint32_t trackHandle, uint32_t mask,
 				  const uint8_t *params)
 {
 	Ff4TrackModel *track = NULL;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || params == NULL || (mask & ~3u) != 0)
+	if (writer == NULL || trackHandle == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -962,7 +962,7 @@ int32_t ff4_set_track_smhd_params(Ff4WriterImpl *writer, uint32_t trackHandle, u
 		return ret;
 	if (track == NULL)
 		return FF4_ERR_NOT_FOUND;
-	if (track->minfType != 2u)
+	if (track->minfType != FF4_BOX_SMHD)
 		return FF4_ERR_INVALID_STATE;
 
 	return ff4_set_smhd_params(writer->sess, track->minfHdrData, mask, params);
@@ -1333,14 +1333,13 @@ int32_t ff4_add_plain_sample_desc(Ff4WriterImpl *writer, uint32_t trackHandle,
 }
 
 int32_t ff4_set_video_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandle,
-				       uint32_t descIndex, uint16_t mask, const uint32_t *params)
+				       uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;
 	Ff4StsdEntry *stsd = NULL;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL ||
-	    (mask & ~0x7FFu) != 0)
+	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -1381,14 +1380,13 @@ int32_t ff4_set_video_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHand
 }
 
 int32_t ff4_set_audio_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandle,
-				       uint32_t descIndex, uint16_t mask, const uint32_t *params)
+				       uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;
 	Ff4StsdEntry *stsd = NULL;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL ||
-	    (mask & ~0x1Fu) != 0)
+	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -1425,14 +1423,13 @@ int32_t ff4_set_audio_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHand
 }
 
 int32_t ff4_set_text_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandle,
-				      uint32_t descIndex, uint16_t mask, const uint32_t *params)
+				      uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;
 	Ff4StsdEntry *stsd = NULL;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL ||
-	    (mask & ~0x3Fu) != 0)
+	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -1473,14 +1470,13 @@ int32_t ff4_set_text_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandl
 }
 
 int32_t ff4_set_mp4s_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandle,
-				      uint32_t descIndex, uint16_t mask, const uint32_t *params)
+				      uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;
 	Ff4StsdEntry *stsd = NULL;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL ||
-	    (mask & ~3u) != 0)
+	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -1514,14 +1510,13 @@ int32_t ff4_set_mp4s_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandl
 }
 
 int32_t ff4_set_book_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandle,
-				      uint32_t descIndex, uint16_t mask, const uint32_t *params)
+				      uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;
 	Ff4StsdEntry *stsd = NULL;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL ||
-	    (mask & ~3u) != 0)
+	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -1555,14 +1550,13 @@ int32_t ff4_set_book_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandl
 }
 
 int32_t ff4_set_plain_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandle,
-				       uint32_t descIndex, uint16_t mask, const uint32_t *params)
+				       uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;
 	Ff4StsdEntry *stsd = NULL;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL ||
-	    (mask & ~3u) != 0)
+	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -2047,7 +2041,7 @@ int32_t ff4_set_mtsm_params(Ff4WriterImpl *writer, uint32_t mtsmHandle, uint32_t
 	Ff4MtsmEntry *mtsm = NULL;
 	int32_t ret;
 
-	if (writer == NULL || mtsmHandle == 0 || params == NULL || (mask & ~7u) != 0)
+	if (writer == NULL || mtsmHandle == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -2250,14 +2244,13 @@ int32_t ff4_add_mtsm_lcom_sample_desc(Ff4WriterImpl *writer, uint32_t mtsmHandle
 }
 
 int32_t ff4_set_mtsm_lcom_sample_desc_attr(Ff4WriterImpl *writer, uint32_t mtsmHandle,
-					   uint32_t descIndex, uint16_t mask, const uint32_t *params)
+					   uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4MtsmEntry *mtsm = NULL;
 	Ff4StsdEntry *stsd = NULL;
 	int32_t ret;
 
-	if (writer == NULL || mtsmHandle == 0 || descIndex == 0 || params == NULL ||
-	    (mask & ~3u) != 0)
+	if (writer == NULL || mtsmHandle == 0 || descIndex == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;

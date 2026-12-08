@@ -129,7 +129,7 @@ int32_t ff4_set_mvhd_timestamps(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	return ff4_set_mvhd_params(sess, opts, moov, mask, (const uint32_t *)&in);
 }
 
-int32_t ff4_set_iods_params(Ff4SessionImpl *sess, Ff4IodsModel *iods, uint8_t mask,
+int32_t ff4_set_iods_params(Ff4SessionImpl *sess, Ff4IodsModel *iods, uint32_t mask,
 			    const uint16_t *params)
 {
 	Ff4IodsModel tmp;

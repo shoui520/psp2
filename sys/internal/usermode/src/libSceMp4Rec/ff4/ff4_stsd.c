@@ -459,7 +459,7 @@ int32_t ff4_add_stsd_entry(Ff4SessionImpl *sess, Ff4StsdEntry **headTail,
 
 /* ---- Parameter setters ---- */
 
-int32_t ff4_set_stsd_plain_params(Ff4SessionImpl *sess, void *dst, uint8_t mask,
+int32_t ff4_set_stsd_plain_params(Ff4SessionImpl *sess, void *dst, uint32_t mask,
 				  const uint32_t *params)
 {
 	Ff4PlainEntryData tmp;
@@ -475,7 +475,7 @@ int32_t ff4_set_stsd_plain_params(Ff4SessionImpl *sess, void *dst, uint8_t mask,
 	return FF4_OK;
 }
 
-int32_t ff4_set_stsd_lcom_params(Ff4SessionImpl *sess, void *dst, uint8_t mask,
+int32_t ff4_set_stsd_lcom_params(Ff4SessionImpl *sess, void *dst, uint32_t mask,
 				 const uint32_t *params)
 {
 	Ff4PlainEntryData tmp;
@@ -491,7 +491,7 @@ int32_t ff4_set_stsd_lcom_params(Ff4SessionImpl *sess, void *dst, uint8_t mask,
 	return FF4_OK;
 }
 
-int32_t ff4_set_stsd_book_params(Ff4SessionImpl *sess, void *dst, uint8_t mask,
+int32_t ff4_set_stsd_book_params(Ff4SessionImpl *sess, void *dst, uint32_t mask,
 				 const uint32_t *params)
 {
 	Ff4PlainEntryData tmp;
@@ -507,7 +507,7 @@ int32_t ff4_set_stsd_book_params(Ff4SessionImpl *sess, void *dst, uint8_t mask,
 	return FF4_OK;
 }
 
-int32_t ff4_set_stsd_mp4s_params(Ff4SessionImpl *sess, void *dst, uint8_t mask,
+int32_t ff4_set_stsd_mp4s_params(Ff4SessionImpl *sess, void *dst, uint32_t mask,
 				 const uint32_t *params)
 {
 	Ff4PlainEntryData tmp;
@@ -538,7 +538,7 @@ typedef struct Ff4TextParamInput {
 	uint8_t colorDepth;
 } Ff4TextParamInput;
 
-int32_t ff4_set_stsd_text_params(Ff4SessionImpl *sess, void *dst, uint16_t mask,
+int32_t ff4_set_stsd_text_params(Ff4SessionImpl *sess, void *dst, uint32_t mask,
 				 const void *paramsPtr)
 {
 	const Ff4TextParamInput *in = (const Ff4TextParamInput *)paramsPtr;
@@ -624,7 +624,7 @@ typedef struct Ff4VideoParamInput {
 	uint16_t depth;
 } Ff4VideoParamInput;
 
-int32_t ff4_set_stsd_video_params(Ff4SessionImpl *sess, void *dst, uint16_t mask,
+int32_t ff4_set_stsd_video_params(Ff4SessionImpl *sess, void *dst, uint32_t mask,
 				  const void *paramsPtr)
 {
 	const Ff4VideoParamInput *in = (const Ff4VideoParamInput *)paramsPtr;
@@ -665,7 +665,7 @@ typedef struct Ff4StsdSetParamInput {
 	uint32_t body[14];
 } Ff4StsdSetParamInput;
 
-int32_t ff4_set_stsd_entry_params(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, uint16_t mask,
+int32_t ff4_set_stsd_entry_params(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, uint32_t mask,
 				  const void *paramsPtr)
 {
 	Ff4StsdEntryFull *entry = (Ff4StsdEntryFull *)entryPtr;
