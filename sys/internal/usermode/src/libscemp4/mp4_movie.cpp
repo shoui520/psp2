@@ -637,30 +637,55 @@ int Mp4Track::findSampleForSeek(int forward, uint64_t targetTicks, int32_t *outS
 
 bool Mp4Track::findKeyFrame(bool forward, uint32_t currentSample, uint32_t *outSample, int64_t *outTimestamp)
 {
-	if (!this->streamFormat->isVideo() || this->sampleDts90k == NULL || this->syncSampleIndices == NULL)
+	if (!this->streamFormat->isVideo())
+		return false;
+	int64_t *dtsTable = this->sampleDts90k;
+	if (dtsTable == NULL)
+		return false;
+	uint32_t *keys = this->syncSampleIndices;
+	if (keys == NULL)
 		return false;
 
-	for (uint32_t i = 1; i < this->syncSampleCount; i++) {
-		uint32_t prevKey = this->syncSampleIndices[i - 1];
-		uint32_t nextKey = this->syncSampleIndices[i];
+	uint32_t keyCount = this->syncSampleCount;
+	int64_t *cttsTable = this->cttsOffsets90k;
+	for (uint32_t i = 1; i < keyCount; i++) {
 		if (forward) {
-			if (prevKey <= currentSample && nextKey > currentSample) {
-				*outSample = nextKey;
-				*outTimestamp = this->sampleDts90k[nextKey] + ((this->cttsOffsets90k != NULL) ? this->cttsOffsets90k[nextKey] : 0);
+			if (keys[i - 1] <= currentSample && keys[i] > currentSample) {
+				uint32_t key = keys[i];
+				*outSample = key;
+				if (cttsTable != NULL)
+					*outTimestamp = dtsTable[key] + cttsTable[key];
+				else
+					*outTimestamp = dtsTable[key];
 				return true;
 			}
 		} else {
-			if (prevKey < currentSample && nextKey >= currentSample) {
-				*outSample = prevKey;
-				*outTimestamp = this->sampleDts90k[prevKey] + ((this->cttsOffsets90k != NULL) ? this->cttsOffsets90k[prevKey] : 0);
+			if (keys[i - 1] < currentSample && keys[i] >= currentSample) {
+				uint32_t key = keys[i - 1];
+				*outSample = key;
+				if (cttsTable != NULL)
+					*outTimestamp = dtsTable[key] + cttsTable[key];
+				else
+					*outTimestamp = dtsTable[key];
 				return true;
 			}
 		}
 	}
 
-	uint32_t edgeKey = forward ? this->syncSampleIndices[this->syncSampleCount - 1] : this->syncSampleIndices[0];
+	uint32_t edgeKey;
+	int64_t edgeDts;
+	if (forward) {
+		edgeKey = keys[keyCount - 1];
+		edgeDts = dtsTable[edgeKey];
+	} else {
+		edgeKey = keys[0];
+		edgeDts = dtsTable[edgeKey];
+	}
 	*outSample = edgeKey;
-	*outTimestamp = this->sampleDts90k[edgeKey] + ((this->cttsOffsets90k != NULL) ? this->cttsOffsets90k[edgeKey] : 0);
+	if (cttsTable != NULL)
+		*outTimestamp = edgeDts + cttsTable[edgeKey];
+	else
+		*outTimestamp = edgeDts;
 	return !forward;
 }
 
