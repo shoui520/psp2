@@ -87,14 +87,14 @@ void PmlViewController::ShowList()
 		PmlResult res = gui->Open(&param);
 		res.GetCode();
 		m_views.insert(pair<IDParam, PmlGuiComponent *>(
-			PmlHashId(PML_RCO_PAGE_LIST), gui));
+			IDParam(PML_RCO_PAGE_LIST), gui));
 	}
 }
 
 void PmlViewController::HideList()
 {
 	map<IDParam, PmlGuiComponent *>::iterator it =
-		m_views.find(PmlHashId(PML_RCO_PAGE_LIST));
+		m_views.find(IDParam(PML_RCO_PAGE_LIST));
 	PmlGuiComponent *gui = it->second;
 	if (gui != NULL) {
 		m_views.erase(it);
@@ -107,7 +107,7 @@ void PmlViewController::HideList()
 void PmlViewController::UpdateList(SceInt32 flag)
 {
 	map<IDParam, PmlGuiComponent *>::iterator it =
-		m_views.find(PmlHashId(PML_RCO_PAGE_LIST));
+		m_views.find(IDParam(PML_RCO_PAGE_LIST));
 	if (it != m_views.end()) {
 		PmlListGuiParam param;
 		param.m_isUpdate = flag;
@@ -128,14 +128,14 @@ void PmlViewController::ShowError(SceInt32 msgId, SceInt32 errorCode, const stri
 		PmlResult res = dlg->Open(&param);
 		res.GetCode();
 		m_views.insert(pair<IDParam, PmlGuiComponent *>(
-			PmlHashId(PML_RCO_DIALOG_ERROR), dlg));
+			IDParam(PML_RCO_DIALOG_ERROR), dlg));
 	}
 }
 
 void PmlViewController::HideError()
 {
 	map<IDParam, PmlGuiComponent *>::iterator it =
-		m_views.find(PmlHashId(PML_RCO_DIALOG_ERROR));
+		m_views.find(IDParam(PML_RCO_DIALOG_ERROR));
 	PmlGuiComponent *dlg = it->second;
 	if (dlg != NULL) {
 		m_views.erase(it);

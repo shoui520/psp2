@@ -12,6 +12,8 @@ using namespace paf::math;
 using namespace paf::thread;
 using namespace paf::ui;
 
+const char paf::s_empty_name[] = "";
+
 struct PmlPageEntry {
 	uint32_t pageHash;
 	PmlPluginPageBase *page;
