@@ -25,13 +25,13 @@ typedef struct Ff4MvhdPlanLocal {
 	Ff4MvhdModelLocal model;
 } Ff4MvhdPlanLocal;
 
-int32_t ff4_init_iods(Ff4SessionImpl *sess, Ff4MovieModel *moov, const uint8_t *profileBytes,
+int32_t ff4_init_iods(Ff4SessionImpl *sess, Ff4MovieModel *moov, const Ff4OdsmTrackInit *param,
 		      uint32_t esId)
 {
 	Ff4IodsModel *iods = NULL;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || moov == NULL || profileBytes == NULL) {
+	if (sess == NULL || moov == NULL || param == NULL) {
 		ret = FF4_ERR_INVALID_ARG;
 	} else if (moov->iods != NULL) {
 		ret = FF4_ERR_INTERNAL;
@@ -41,8 +41,8 @@ int32_t ff4_init_iods(Ff4SessionImpl *sess, Ff4MovieModel *moov, const uint8_t *
 			iods->objectDescrId = 1022u;
 			iods->includeInline = 0xFEu;
 			iods->odProfile = 0xFFu;
-			iods->sceneProfile = profileBytes[12];
-			iods->audioProfile = profileBytes[13];
+			iods->sceneProfile = param->sceneProfile;
+			iods->audioProfile = param->audioProfile;
 			iods->visualProfile = 0xFFu;
 			iods->esId = esId;
 			moov->iods = iods;

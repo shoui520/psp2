@@ -21,56 +21,6 @@ typedef struct Ff4WriterCreateCfg {
 	Ff4FormatOpts opts;
 } Ff4WriterCreateCfg;
 
-typedef struct Ff4VideoTrackInitIn {
-	uint32_t fourcc;
-	uint32_t padA;
-	uint32_t trackId;
-	uint32_t width;
-	uint32_t height;
-	uint32_t timescale;
-	uint16_t language;
-	uint16_t padB;
-	uint32_t handlerType;
-} Ff4VideoTrackInitIn;
-
-typedef struct Ff4AudioTrackInitIn {
-	uint32_t fourcc;
-	uint32_t padA;
-	uint32_t trackId;
-	uint32_t timescale;
-	uint16_t language;
-	uint16_t padB;
-} Ff4AudioTrackInitIn;
-
-typedef struct Ff4SimpleTrackInitIn {
-	uint32_t fourcc;
-	uint32_t padA;
-	uint32_t trackId;
-	uint32_t timescale;
-	uint16_t language;
-	uint16_t padB;
-} Ff4SimpleTrackInitIn;
-
-typedef struct Ff4OdsmTrackInitIn {
-	uint32_t fourcc;
-	uint32_t padA;
-	uint32_t trackId;
-	uint32_t timescale;
-	uint16_t language;
-	uint16_t padB;
-	uint8_t profileBytes[16];
-} Ff4OdsmTrackInitIn;
-
-typedef struct Ff4BookTrackInitIn {
-	uint32_t fourcc;
-	uint32_t padA;
-	uint32_t trackId;
-	uint32_t timescale;
-	uint16_t language;
-	uint16_t padB;
-	uint32_t extraParam;
-} Ff4BookTrackInitIn;
-
 typedef struct Ff4TrefParamIn {
 	uint32_t type;
 	uint32_t targetTrackId;
@@ -672,171 +622,195 @@ int32_t ff4_alloc_track_id(Ff4WriterImpl *writer, uint32_t *outTrackId)
 int32_t Ff4AddVideoTrack(Ff4Writer writerHandle, const Ff4VideoTrackParam *param, uint32_t *outTrackHandle)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
-	Ff4VideoTrackInitIn in;
+	Ff4MovieModel *moov;
+	Ff4TrackAddInput in;
 	int32_t avail = 0;
+	uint32_t trackIndex = 0;
 	int32_t ret;
 
 	if (writer == NULL || param == NULL || outTrackHandle == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-	if (param->timescale == 0 || (param->flags != 1u && param->flags != 2u))
+	if (param->timescale == 0)
 		return FF4_ERR_INVALID_ARG;
+	if ((param->language & 0x8000u) != 0)
+		return FF4_ERR_INVALID_ARG;
+	moov = writer->models.moov;
+	if (moov == NULL)
+		return FF4_ERR_INVALID_STATE;
 
-	ret = ff4_is_track_id_available(param->trackId, writer->models.moov->trackHead, &avail);
+	ret = ff4_is_track_id_available(param->trackId, moov->trackHead, &avail);
 	if (ret != FF4_OK)
 		return ret;
 	if (avail == 0)
 		return FF4_ERR_INVALID_ARG;
 
 	ff4_memset(writer->sess, &in, 0, sizeof(in));
-	in.fourcc = FF4_FCC('v','i','d','e');
-	in.trackId = param->trackId;
-	in.width = ((uint32_t)param->width << 16) | (uint32_t)param->widthFrac;
-	in.height = ((uint32_t)param->height << 16) | (uint32_t)param->heightFrac;
-	in.timescale = param->timescale;
-	in.language = param->language;
-	in.handlerType = param->flags;
-	return ff4_add_track(writer->sess, writer->models.moov, (const uint32_t *)&in, outTrackHandle);
+	in.handlerType = FF4_FCC('v','i','d','e');
+	ff4_memcpy(writer->sess, in.body, sizeof(*param), param, sizeof(*param));
+	ret = ff4_add_track(writer->sess, moov, &in, &trackIndex);
+	if (ret == FF4_OK)
+		*outTrackHandle = trackIndex;
+	return ret;
 }
 
 int32_t Ff4AddAudioTrack(Ff4Writer writerHandle, const Ff4AudioTrackParam *param, uint32_t *outTrackHandle)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
-	Ff4AudioTrackInitIn in;
+	Ff4MovieModel *moov;
+	Ff4TrackAddInput in;
 	int32_t avail = 0;
+	uint32_t trackIndex = 0;
 	int32_t ret;
 
 	if (writer == NULL || param == NULL || outTrackHandle == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
 	if (param->timescale == 0)
 		return FF4_ERR_INVALID_ARG;
+	if ((param->language & 0x8000u) != 0)
+		return FF4_ERR_INVALID_ARG;
+	moov = writer->models.moov;
+	if (moov == NULL)
+		return FF4_ERR_INVALID_STATE;
 
-	ret = ff4_is_track_id_available(param->trackId, writer->models.moov->trackHead, &avail);
+	ret = ff4_is_track_id_available(param->trackId, moov->trackHead, &avail);
 	if (ret != FF4_OK)
 		return ret;
 	if (avail == 0)
 		return FF4_ERR_INVALID_ARG;
 
 	ff4_memset(writer->sess, &in, 0, sizeof(in));
-	in.fourcc = FF4_FCC('s','o','u','n');
-	in.trackId = param->trackId;
-	in.timescale = param->timescale;
-	in.language = param->language;
-	return ff4_add_track(writer->sess, writer->models.moov, (const uint32_t *)&in, outTrackHandle);
+	in.handlerType = FF4_FCC('s','o','u','n');
+	ff4_memcpy(writer->sess, in.body, sizeof(in.body), param, sizeof(*param));
+	ret = ff4_add_track(writer->sess, moov, &in, &trackIndex);
+	if (ret == FF4_OK)
+		*outTrackHandle = trackIndex;
+	return ret;
 }
 
-int32_t ff4_add_grph_track(Ff4WriterImpl *writer, const Ff4SimpleTrackInitIn *param, uint32_t *outTrackHandle)
+int32_t ff4_add_grph_track(Ff4WriterImpl *writer, const Ff4VideoTrackParam *param, uint32_t *outTrackHandle)
 {
-	Ff4SimpleTrackInitIn in;
+	Ff4MovieModel *moov;
+	Ff4TrackAddInput in;
 	int32_t avail = 0;
+	uint32_t trackIndex = 0;
 	int32_t ret;
 
 	if (writer == NULL || param == NULL || outTrackHandle == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
 	if (param->timescale == 0)
 		return FF4_ERR_INVALID_ARG;
+	if ((param->language & 0x8000u) != 0)
+		return FF4_ERR_INVALID_ARG;
+	moov = writer->models.moov;
+	if (moov == NULL)
+		return FF4_ERR_INVALID_STATE;
 
-	ret = ff4_is_track_id_available(param->trackId, writer->models.moov->trackHead, &avail);
+	ret = ff4_is_track_id_available(param->trackId, moov->trackHead, &avail);
 	if (ret != FF4_OK)
 		return ret;
 	if (avail == 0)
 		return FF4_ERR_INVALID_ARG;
 
 	ff4_memset(writer->sess, &in, 0, sizeof(in));
-	in.fourcc = FF4_FCC('G','R','A','P');
-	in.trackId = param->trackId;
-	in.timescale = param->timescale;
-	in.language = param->language;
-	return ff4_add_track(writer->sess, writer->models.moov, (const uint32_t *)&in, outTrackHandle);
+	in.handlerType = FF4_FCC('G','R','A','P');
+	ff4_memcpy(writer->sess, in.body, offsetof(Ff4VideoTrackParam, mediaKind), param, offsetof(Ff4VideoTrackParam, mediaKind));
+	ret = ff4_add_track(writer->sess, moov, &in, &trackIndex);
+	if (ret == FF4_OK)
+		*outTrackHandle = trackIndex;
+	return ret;
 }
 
-int32_t ff4_add_odsm_track(Ff4WriterImpl *writer, const Ff4OdsmTrackInitIn *param, uint32_t *outTrackHandle)
+int32_t ff4_add_odsm_track(Ff4WriterImpl *writer, const Ff4OdsmTrackInit *param, uint32_t *outTrackHandle)
 {
-	Ff4OdsmTrackInitIn in;
+	Ff4MovieModel *moov;
+	Ff4TrackAddInput in;
 	int32_t avail = 0;
+	uint32_t trackIndex = 0;
 	int32_t ret;
 
 	if (writer == NULL || param == NULL || outTrackHandle == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-	if (param->timescale == 0 || writer->models.moov->iods != NULL)
+	moov = writer->models.moov;
+	if (moov == NULL || moov->iods != NULL)
 		return FF4_ERR_INVALID_STATE;
 
-	ret = ff4_is_track_id_available(param->trackId, writer->models.moov->trackHead, &avail);
+	ret = ff4_is_track_id_available(param->trackId, moov->trackHead, &avail);
 	if (ret != FF4_OK)
 		return ret;
 	if (avail == 0)
 		return FF4_ERR_INVALID_ARG;
 
 	ff4_memset(writer->sess, &in, 0, sizeof(in));
-	in.fourcc = FF4_FCC('o','d','s','m');
-	in.trackId = param->trackId;
-	in.timescale = param->timescale;
-	in.language = param->language;
-	ff4_memcpy(writer->sess, in.profileBytes, sizeof(in.profileBytes),
-		   param->profileBytes, sizeof(in.profileBytes));
-	return ff4_add_track(writer->sess, writer->models.moov, (const uint32_t *)&in, outTrackHandle);
+	in.handlerType = FF4_FCC('o','d','s','m');
+	ff4_memcpy(writer->sess, in.body, sizeof(*param), param, sizeof(*param));
+	ret = ff4_add_track(writer->sess, moov, &in, &trackIndex);
+	if (ret == FF4_OK)
+		ret = ff4_init_iods(writer->sess, moov, param, param->trackId);
+	if (ret == FF4_OK)
+		*outTrackHandle = trackIndex;
+	return ret;
 }
 
-int32_t ff4_add_book_track(Ff4WriterImpl *writer, const Ff4BookTrackInitIn *param, uint32_t *outTrackHandle)
+int32_t ff4_add_book_track(Ff4WriterImpl *writer, const Ff4DataTrackInit *param, uint32_t *outTrackHandle)
 {
-	Ff4BookTrackInitIn in;
+	Ff4MovieModel *moov;
+	Ff4TrackAddInput in;
 	int32_t avail = 0;
+	uint32_t trackIndex = 0;
 	int32_t ret;
 
 	if (writer == NULL || param == NULL || outTrackHandle == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-	if (param->timescale == 0)
+	if ((param->language & 0x8000u) != 0)
 		return FF4_ERR_INVALID_ARG;
+	moov = writer->models.moov;
+	if (moov == NULL)
+		return FF4_ERR_INVALID_STATE;
 
-	ret = ff4_is_track_id_available(param->trackId, writer->models.moov->trackHead, &avail);
+	ret = ff4_is_track_id_available(param->trackId, moov->trackHead, &avail);
 	if (ret != FF4_OK)
 		return ret;
 	if (avail == 0)
 		return FF4_ERR_INVALID_ARG;
 
 	ff4_memset(writer->sess, &in, 0, sizeof(in));
-	in.fourcc = FF4_FCC('B','K','D','T');
-	in.trackId = param->trackId;
-	in.timescale = param->timescale;
-	in.language = param->language;
-	in.extraParam = param->extraParam;
-	return ff4_add_track(writer->sess, writer->models.moov, (const uint32_t *)&in, outTrackHandle);
+	in.handlerType = FF4_FCC('B','K','D','T');
+	ff4_memcpy(writer->sess, in.body, sizeof(*param), param, sizeof(*param));
+	ret = ff4_add_track(writer->sess, moov, &in, &trackIndex);
+	if (ret == FF4_OK)
+		*outTrackHandle = trackIndex;
+	return ret;
 }
 
-int32_t ff4_add_pdat_track(Ff4WriterImpl *writer, const Ff4SimpleTrackInitIn *param, uint32_t *outTrackHandle)
+int32_t ff4_add_pdat_track(Ff4WriterImpl *writer, const Ff4DataTrackInit *param, uint32_t *outTrackHandle)
 {
-	Ff4SimpleTrackInitIn in;
+	Ff4MovieModel *moov;
+	Ff4TrackAddInput in;
 	int32_t avail = 0;
+	uint32_t trackIndex = 0;
 	int32_t ret;
 
 	if (writer == NULL || param == NULL || outTrackHandle == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-	if (param->timescale == 0)
+	if ((param->language & 0x8000u) != 0)
 		return FF4_ERR_INVALID_ARG;
+	moov = writer->models.moov;
+	if (moov == NULL)
+		return FF4_ERR_INVALID_STATE;
 
-	ret = ff4_is_track_id_available(param->trackId, writer->models.moov->trackHead, &avail);
+	ret = ff4_is_track_id_available(param->trackId, moov->trackHead, &avail);
 	if (ret != FF4_OK)
 		return ret;
 	if (avail == 0)
 		return FF4_ERR_INVALID_ARG;
 
 	ff4_memset(writer->sess, &in, 0, sizeof(in));
-	in.fourcc = FF4_FCC('P','K','D','T');
-	in.trackId = param->trackId;
-	in.timescale = param->timescale;
-	in.language = param->language;
-	return ff4_add_track(writer->sess, writer->models.moov, (const uint32_t *)&in, outTrackHandle);
+	in.handlerType = FF4_FCC('P','K','D','T');
+	ff4_memcpy(writer->sess, in.body, sizeof(*param), param, sizeof(*param));
+	ret = ff4_add_track(writer->sess, moov, &in, &trackIndex);
+	if (ret == FF4_OK)
+		*outTrackHandle = trackIndex;
+	return ret;
 }
 
 int32_t ff4_set_movie_iods_params(Ff4WriterImpl *writer, uint32_t mask, const uint16_t *params)

@@ -72,8 +72,8 @@ typedef struct Ff4ProfAudioParam {
 } Ff4ProfAudioParam;
 
 typedef struct Ff4VideoTrackParam {
-	uint32_t reserved0;
-	uint32_t reserved1;
+	uint32_t noZpck;
+	uint32_t noEdts;
 	uint32_t trackId;
 	uint16_t width;
 	uint16_t widthFrac;
@@ -82,12 +82,12 @@ typedef struct Ff4VideoTrackParam {
 	uint32_t timescale;
 	uint16_t language;
 	uint16_t pad;
-	uint32_t flags;
+	uint32_t mediaKind;
 } Ff4VideoTrackParam;
 
 typedef struct Ff4AudioTrackParam {
-	uint32_t reserved0;
-	uint32_t reserved1;
+	uint32_t noZpck;
+	uint32_t noEdts;
 	uint32_t trackId;
 	uint32_t timescale;
 	uint16_t language;

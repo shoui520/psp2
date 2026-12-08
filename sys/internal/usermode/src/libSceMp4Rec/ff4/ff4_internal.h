@@ -1332,7 +1332,30 @@ typedef struct Ff4MetaBoxPlan {
 	Ff4MetaItemPlan *tail;    /* +0x0C */
 } Ff4MetaBoxPlan; /* 16 bytes */
 
-int32_t ff4_init_iods(Ff4SessionImpl *sess, Ff4MovieModel *moov, const uint8_t *profileBytes,
+/* Track creation inputs: a handler fourcc followed by the caller's init block. */
+typedef struct Ff4DataTrackInit {
+	uint32_t noZpck;
+	uint32_t noEdts;
+	uint32_t trackId;
+	uint16_t language;
+	uint16_t pad;
+} Ff4DataTrackInit;
+
+typedef struct Ff4OdsmTrackInit {
+	uint32_t noZpck;
+	uint32_t noEdts;
+	uint32_t trackId;
+	uint8_t sceneProfile;
+	uint8_t audioProfile;
+	uint8_t pad[2];
+} Ff4OdsmTrackInit;
+
+typedef struct Ff4TrackAddInput {
+	uint32_t handlerType;
+	uint32_t body[8];
+} Ff4TrackAddInput;
+
+int32_t ff4_init_iods(Ff4SessionImpl *sess, Ff4MovieModel *moov, const Ff4OdsmTrackInit *param,
 		      uint32_t esId);
 int32_t ff4_set_mvhd_params(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4MovieModel *moov,
 			    uint32_t mask, const uint32_t *params);
@@ -1414,14 +1437,14 @@ int32_t ff4_write_meta_list_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t 
 				  const Ff4MetaBoxPlan *plan, uint64_t *outWritten, uint64_t *accumWritten);
 
 /* ff4_trak.c */
-int32_t ff4_create_pdat_track(Ff4SessionImpl *sess, const uint32_t *params, Ff4TrackModel **outTrack);
-int32_t ff4_create_book_track(Ff4SessionImpl *sess, const uint32_t *params, Ff4TrackModel **outTrack);
-int32_t ff4_create_odsm_track(Ff4SessionImpl *sess, const uint32_t *params, uint32_t movieTimescale,
+int32_t ff4_create_pdat_track(Ff4SessionImpl *sess, const void *params, Ff4TrackModel **outTrack);
+int32_t ff4_create_book_track(Ff4SessionImpl *sess, const void *params, Ff4TrackModel **outTrack);
+int32_t ff4_create_odsm_track(Ff4SessionImpl *sess, const void *params, uint32_t movieTimescale,
 			      Ff4TrackModel **outTrack);
 int32_t ff4_create_grph_track(Ff4SessionImpl *sess, const void *params, Ff4TrackModel **outTrack);
 int32_t ff4_create_soun_track(Ff4SessionImpl *sess, const void *params, Ff4TrackModel **outTrack);
 int32_t ff4_create_vide_track(Ff4SessionImpl *sess, const void *params, Ff4TrackModel **outTrack);
-int32_t ff4_add_track(Ff4SessionImpl *sess, Ff4MovieModel *moov, const uint32_t *params,
+int32_t ff4_add_track(Ff4SessionImpl *sess, Ff4MovieModel *moov, const Ff4TrackAddInput *params,
 		      uint32_t *outTrackIndex);
 int32_t ff4_set_tkhd_params(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4TrackModel *track,
 			    uint32_t mask, const void *params);

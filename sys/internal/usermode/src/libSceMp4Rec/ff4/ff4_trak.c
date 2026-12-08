@@ -47,181 +47,371 @@ typedef struct Ff4TkhdPlanLocal {
 	Ff4TkhdModelLocal model;
 } Ff4TkhdPlanLocal;
 
-static inline int32_t ff4_init_track_common(Ff4SessionImpl *sess, uint32_t mediaKind, uint32_t tkhdMask,
-				     uint32_t trackId, uint32_t timescale, uint16_t lang,
-				     int32_t noEdts, uint32_t hdlrType, const char *hdlrName,
-				     uint32_t hdlrNameLen, uint32_t minfType, int32_t noZpck,
-				     Ff4TrackModel **outTrack)
+int32_t ff4_create_pdat_track(Ff4SessionImpl *sess, const void *params, Ff4TrackModel **outTrack)
 {
+	const Ff4DataTrackInit *p = (const Ff4DataTrackInit *)params;
 	Ff4TrackModel *trk = NULL;
+	Ff4EditListModel *edts = NULL;
 	uint32_t tkhdFlags = 0;
 	uint32_t zpckVal[2];
-	int32_t ret;
+	char hdlrName[26];
+	int32_t ret = FF4_OK;
 
-	ff4_memset(sess, zpckVal, 0, sizeof(zpckVal));
-	trk = (Ff4TrackModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trk));
-	if (trk == NULL)
-		return FF4_ERR_NO_MEM;
-
-	ret = ff4_track_type_to_tkhd_flags(mediaKind, &tkhdFlags);
+	if (sess == NULL || p == NULL || outTrack == NULL)
+		ret = FF4_ERR_INVALID_ARG;
 	if (ret == FF4_OK) {
-		trk->tkhdMask = tkhdMask;
+		ff4_memset(sess, zpckVal, 0, sizeof(zpckVal));
+		ff4_memcpy(sess, hdlrName, sizeof(hdlrName), "Packed Data Media Handler", sizeof(hdlrName));
+		trk = (Ff4TrackModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trk));
+		if (trk == NULL)
+			ret = FF4_ERR_NO_MEM;
+	}
+	if (ret == FF4_OK)
+		ret = ff4_track_type_to_tkhd_flags(1u, &tkhdFlags);
+	if (ret == FF4_OK) {
+		trk->tkhdMask = 8u;
 		trk->tkhdFlags = tkhdFlags;
-		trk->trackId = trackId;
+		trk->trackId = p->trackId;
 		trk->matrix[0] = 0x10000;
 		trk->matrix[4] = 0x10000;
 		trk->matrix[8] = 0x40000000;
-		trk->mdhdTimescale = timescale;
-		trk->mdhdLanguage = (uint16_t)(lang & 0x7FFFu);
-
-		if (noEdts == 0) {
-			trk->edts = (Ff4EditListModel *)ff4_pool_alloc(sess, FF4_POOL_META,
-								       sizeof(*trk->edts));
-			if (trk->edts == NULL)
+		trk->mdhdTimescale = 1u;
+		trk->mdhdLanguage = (uint16_t)(p->language & 0x7FFFu);
+		if (p->noEdts == 0) {
+			edts = (Ff4EditListModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*edts));
+			if (edts == NULL)
 				ret = FF4_ERR_NO_MEM;
+			else
+				trk->edts = edts;
 		}
 	}
 	if (ret == FF4_OK) {
-		trk->handlerType = hdlrType;
-		ret = ff4_copy_data_buf(sess, 1, &trk->handlerName, hdlrName, hdlrNameLen);
+		trk->handlerType = FF4_HDLR_PKDT;
+		ret = ff4_copy_data_buf(sess, 1, &trk->handlerName, hdlrName, sizeof(hdlrName));
+		edts = NULL;
 	}
 	if (ret == FF4_OK) {
-		trk->minfType = minfType;
-		if (noZpck == 0) {
-			zpckVal[0] = mediaKind;
+		trk->minfType = FF4_BOX_NMHD;
+		if (p->noZpck == 0) {
+			zpckVal[0] = 1u;
 			ret = ff4_add_mtdt_zpck_header(sess, &trk->mtdtHead, 0, zpckVal);
 		}
 	}
-
 	if (ret == FF4_OK) {
 		*outTrack = trk;
 		trk = NULL;
 	}
 	ff4_free_track_list(sess, trk);
+	ff4_free_edit_list(sess, edts);
 	return ret;
 }
 
-int32_t ff4_create_pdat_track(Ff4SessionImpl *sess, const uint32_t *params, Ff4TrackModel **outTrack)
+int32_t ff4_create_book_track(Ff4SessionImpl *sess, const void *params, Ff4TrackModel **outTrack)
 {
-	if (sess == NULL || params == NULL || outTrack == NULL)
-		return FF4_ERR_INVALID_ARG;
-	return ff4_init_track_common(sess, 1u, 8u, params[2], 1u, (uint16_t)params[3],
-				     (int32_t)params[1], FF4_HDLR_PKDT,
-				     "Packed Data Media Handler", 26u,
-				     FF4_BOX_NMHD, (int32_t)params[0], outTrack);
+	const Ff4DataTrackInit *p = (const Ff4DataTrackInit *)params;
+	Ff4TrackModel *trk = NULL;
+	Ff4EditListModel *edts = NULL;
+	uint32_t tkhdFlags = 0;
+	uint32_t zpckVal[2];
+	char hdlrName[19];
+	int32_t ret = FF4_OK;
+
+	if (sess == NULL || p == NULL || outTrack == NULL)
+		ret = FF4_ERR_INVALID_ARG;
+	if (ret == FF4_OK) {
+		ff4_memset(sess, zpckVal, 0, sizeof(zpckVal));
+		ff4_memcpy(sess, hdlrName, sizeof(hdlrName), "Book Media Handler", sizeof(hdlrName));
+		trk = (Ff4TrackModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trk));
+		if (trk == NULL)
+			ret = FF4_ERR_NO_MEM;
+	}
+	if (ret == FF4_OK)
+		ret = ff4_track_type_to_tkhd_flags(1u, &tkhdFlags);
+	if (ret == FF4_OK) {
+		trk->tkhdMask = 8u;
+		trk->tkhdFlags = tkhdFlags;
+		trk->trackId = p->trackId;
+		trk->matrix[0] = 0x10000;
+		trk->matrix[4] = 0x10000;
+		trk->matrix[8] = 0x40000000;
+		trk->mdhdTimescale = 1u;
+		trk->mdhdLanguage = (uint16_t)(p->language & 0x7FFFu);
+		if (p->noEdts == 0) {
+			edts = (Ff4EditListModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*edts));
+			if (edts == NULL)
+				ret = FF4_ERR_NO_MEM;
+			else
+				trk->edts = edts;
+		}
+	}
+	if (ret == FF4_OK) {
+		trk->handlerType = FF4_HDLR_BKDT;
+		ret = ff4_copy_data_buf(sess, 1, &trk->handlerName, hdlrName, sizeof(hdlrName));
+		edts = NULL;
+	}
+	if (ret == FF4_OK) {
+		trk->minfType = FF4_BOX_NMHD;
+		if (p->noZpck == 0) {
+			zpckVal[0] = 1u;
+			ret = ff4_add_mtdt_zpck_header(sess, &trk->mtdtHead, 0, zpckVal);
+		}
+	}
+	if (ret == FF4_OK) {
+		*outTrack = trk;
+		trk = NULL;
+	}
+	ff4_free_track_list(sess, trk);
+	ff4_free_edit_list(sess, edts);
+	return ret;
 }
 
-int32_t ff4_create_book_track(Ff4SessionImpl *sess, const uint32_t *params, Ff4TrackModel **outTrack)
-{
-	if (sess == NULL || params == NULL || outTrack == NULL)
-		return FF4_ERR_INVALID_ARG;
-	return ff4_init_track_common(sess, 1u, 8u, params[2], 1u, (uint16_t)params[3],
-				     (int32_t)params[1], FF4_HDLR_BKDT,
-				     "Book Media Handler", 19u,
-				     FF4_BOX_NMHD, (int32_t)params[0], outTrack);
-}
-
-int32_t ff4_create_odsm_track(Ff4SessionImpl *sess, const uint32_t *params, uint32_t movieTimescale,
+int32_t ff4_create_odsm_track(Ff4SessionImpl *sess, const void *params, uint32_t movieTimescale,
 			      Ff4TrackModel **outTrack)
 {
-	if (sess == NULL || params == NULL || movieTimescale == 0 || outTrack == NULL)
-		return FF4_ERR_INVALID_ARG;
-	return ff4_init_track_common(sess, 1u, 8u, params[2], movieTimescale, 21956u,
-				     (int32_t)params[1], FF4_HDLR_ODSM,
-				     "ObjectDescriptor Media Handler", 31u,
-				     FF4_BOX_NMHD, (int32_t)params[0], outTrack);
+	const Ff4OdsmTrackInit *p = (const Ff4OdsmTrackInit *)params;
+	Ff4TrackModel *trk = NULL;
+	Ff4EditListModel *edts = NULL;
+	uint32_t tkhdFlags = 0;
+	uint32_t zpckVal[2];
+	char hdlrName[31];
+	int32_t ret = FF4_OK;
+
+	if (sess == NULL || p == NULL || movieTimescale == 0 || outTrack == NULL)
+		ret = FF4_ERR_INVALID_ARG;
+	if (ret == FF4_OK) {
+		ff4_memset(sess, zpckVal, 0, sizeof(zpckVal));
+		ff4_memcpy(sess, hdlrName, sizeof(hdlrName), "ObjectDescriptor Media Handler", sizeof(hdlrName));
+		trk = (Ff4TrackModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trk));
+		if (trk == NULL)
+			ret = FF4_ERR_NO_MEM;
+	}
+	if (ret == FF4_OK)
+		ret = ff4_track_type_to_tkhd_flags(1u, &tkhdFlags);
+	if (ret == FF4_OK) {
+		trk->tkhdMask = 8u;
+		trk->tkhdFlags = tkhdFlags;
+		trk->trackId = p->trackId;
+		trk->matrix[0] = 0x10000;
+		trk->matrix[4] = 0x10000;
+		trk->matrix[8] = 0x40000000;
+		trk->mdhdTimescale = movieTimescale;
+		trk->mdhdLanguage = 21956u;
+		if (p->noEdts == 0) {
+			edts = (Ff4EditListModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*edts));
+			if (edts == NULL)
+				ret = FF4_ERR_NO_MEM;
+			else
+				trk->edts = edts;
+		}
+	}
+	if (ret == FF4_OK) {
+		trk->handlerType = FF4_HDLR_ODSM;
+		ret = ff4_copy_data_buf(sess, 1, &trk->handlerName, hdlrName, sizeof(hdlrName));
+		edts = NULL;
+	}
+	if (ret == FF4_OK) {
+		trk->minfType = FF4_BOX_NMHD;
+		if (p->noZpck == 0) {
+			zpckVal[0] = 1u;
+			ret = ff4_add_mtdt_zpck_header(sess, &trk->mtdtHead, 0, zpckVal);
+		}
+	}
+	if (ret == FF4_OK) {
+		*outTrack = trk;
+		trk = NULL;
+	}
+	ff4_free_track_list(sess, trk);
+	ff4_free_edit_list(sess, edts);
+	return ret;
 }
-
-typedef struct Ff4VideoTrackInit {
-	uint32_t noZpck;
-	uint32_t noEdts;
-	uint32_t trackId;
-	uint16_t widthHi;
-	uint16_t widthLo;
-	uint16_t heightHi;
-	uint16_t heightLo;
-	uint32_t timescale;
-	uint16_t language;
-	uint16_t pad;
-	uint32_t mediaKind;
-} Ff4VideoTrackInit;
-
-typedef struct Ff4AudioTrackInit {
-	uint32_t noZpck;
-	uint32_t noEdts;
-	uint32_t trackId;
-	uint32_t timescale;
-	uint16_t language;
-	uint16_t pad;
-} Ff4AudioTrackInit;
 
 int32_t ff4_create_grph_track(Ff4SessionImpl *sess, const void *params, Ff4TrackModel **outTrack)
 {
-	const Ff4VideoTrackInit *p = (const Ff4VideoTrackInit *)params;
+	const Ff4VideoTrackParam *p = (const Ff4VideoTrackParam *)params;
 	Ff4TrackModel *trk = NULL;
-	int32_t ret;
+	Ff4EditListModel *edts = NULL;
+	uint32_t tkhdFlags = 0;
+	uint32_t zpckVal[2];
+	char hdlrName[23];
+	int32_t ret = FF4_OK;
 
 	if (sess == NULL || p == NULL || outTrack == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_init_track_common(sess, 8u, 15368u, p->trackId, p->timescale, p->language,
-				    (int32_t)p->noEdts, FF4_HDLR_GRAP,
-				    "Graphics Media Handler", 23u,
-				    FF4_BOX_NMHD, (int32_t)p->noZpck, &trk);
+		ret = FF4_ERR_INVALID_ARG;
 	if (ret == FF4_OK) {
-		trk->layer = -1;
-		trk->width = ((uint32_t)p->widthHi << 16) | p->widthLo;
-		trk->height = ((uint32_t)p->heightHi << 16) | p->heightLo;
-		trk->mdhdMask = 20u;
-		*outTrack = trk;
+		ff4_memset(sess, zpckVal, 0, sizeof(zpckVal));
+		ff4_memcpy(sess, hdlrName, sizeof(hdlrName), "Graphics Media Handler", sizeof(hdlrName));
+		trk = (Ff4TrackModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trk));
+		if (trk == NULL)
+			ret = FF4_ERR_NO_MEM;
 	}
+	if (ret == FF4_OK)
+		ret = ff4_track_type_to_tkhd_flags(8u, &tkhdFlags);
+	if (ret == FF4_OK) {
+		trk->tkhdMask = 15368u;
+		trk->tkhdFlags = tkhdFlags;
+		trk->layer = -1;
+		trk->trackId = p->trackId;
+		trk->matrix[0] = 0x10000;
+		trk->matrix[4] = 0x10000;
+		trk->matrix[8] = 0x40000000;
+		trk->width = ((uint32_t)p->width << 16) | p->widthFrac;
+		trk->height = ((uint32_t)p->height << 16) | p->heightFrac;
+		trk->mdhdMask = 20u;
+		trk->mdhdTimescale = p->timescale;
+		trk->mdhdLanguage = (uint16_t)(p->language & 0x7FFFu);
+		if (p->noEdts == 0) {
+			edts = (Ff4EditListModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*edts));
+			if (edts == NULL)
+				ret = FF4_ERR_NO_MEM;
+			else
+				trk->edts = edts;
+		}
+	}
+	if (ret == FF4_OK) {
+		trk->handlerType = FF4_HDLR_GRAP;
+		ret = ff4_copy_data_buf(sess, 1, &trk->handlerName, hdlrName, sizeof(hdlrName));
+		edts = NULL;
+	}
+	if (ret == FF4_OK) {
+		trk->minfType = FF4_BOX_NMHD;
+		if (p->noZpck == 0) {
+			zpckVal[0] = 8u;
+			ret = ff4_add_mtdt_zpck_header(sess, &trk->mtdtHead, 0, zpckVal);
+		}
+	}
+	if (ret == FF4_OK) {
+		*outTrack = trk;
+		trk = NULL;
+	}
+	ff4_free_track_list(sess, trk);
+	ff4_free_edit_list(sess, edts);
 	return ret;
 }
 
 int32_t ff4_create_soun_track(Ff4SessionImpl *sess, const void *params, Ff4TrackModel **outTrack)
 {
-	const Ff4AudioTrackInit *p = (const Ff4AudioTrackInit *)params;
+	const Ff4AudioTrackParam *p = (const Ff4AudioTrackParam *)params;
 	Ff4TrackModel *trk = NULL;
-	int32_t ret;
+	Ff4EditListModel *edts = NULL;
+	uint32_t tkhdFlags = 0;
+	uint32_t zpckVal[2];
+	char hdlrName[20];
+	int32_t ret = FF4_OK;
 
 	if (sess == NULL || p == NULL || outTrack == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_init_track_common(sess, 1u, 8u, p->trackId, p->timescale, p->language,
-				    (int32_t)p->noEdts, FF4_HDLR_SOUN,
-				    "Sound Media Handler", 20u,
-				    FF4_BOX_SMHD, (int32_t)p->noZpck, &trk);
+		ret = FF4_ERR_INVALID_ARG;
 	if (ret == FF4_OK) {
-		trk->volume = 256;
-		trk->mdhdMask = 20u;
-		*outTrack = trk;
+		ff4_memset(sess, zpckVal, 0, sizeof(zpckVal));
+		ff4_memcpy(sess, hdlrName, sizeof(hdlrName), "Sound Media Handler", sizeof(hdlrName));
+		trk = (Ff4TrackModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trk));
+		if (trk == NULL)
+			ret = FF4_ERR_NO_MEM;
 	}
+	if (ret == FF4_OK)
+		ret = ff4_track_type_to_tkhd_flags(1u, &tkhdFlags);
+	if (ret == FF4_OK) {
+		trk->tkhdMask = 8u;
+		trk->tkhdFlags = tkhdFlags;
+		trk->volume = 256;
+		trk->trackId = p->trackId;
+		trk->matrix[0] = 0x10000;
+		trk->matrix[4] = 0x10000;
+		trk->matrix[8] = 0x40000000;
+		trk->mdhdMask = 20u;
+		trk->mdhdTimescale = p->timescale;
+		trk->mdhdLanguage = (uint16_t)(p->language & 0x7FFFu);
+		if (p->noEdts == 0) {
+			edts = (Ff4EditListModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*edts));
+			if (edts == NULL)
+				ret = FF4_ERR_NO_MEM;
+			else
+				trk->edts = edts;
+		}
+	}
+	if (ret == FF4_OK) {
+		trk->handlerType = FF4_HDLR_SOUN;
+		ret = ff4_copy_data_buf(sess, 1, &trk->handlerName, hdlrName, sizeof(hdlrName));
+		edts = NULL;
+	}
+	if (ret == FF4_OK) {
+		trk->minfType = FF4_BOX_SMHD;
+		if (p->noZpck == 0) {
+			zpckVal[0] = 1u;
+			ret = ff4_add_mtdt_zpck_header(sess, &trk->mtdtHead, 0, zpckVal);
+		}
+	}
+	if (ret == FF4_OK) {
+		*outTrack = trk;
+		trk = NULL;
+	}
+	ff4_free_track_list(sess, trk);
+	ff4_free_edit_list(sess, edts);
 	return ret;
 }
 
 int32_t ff4_create_vide_track(Ff4SessionImpl *sess, const void *params, Ff4TrackModel **outTrack)
 {
-	const Ff4VideoTrackInit *p = (const Ff4VideoTrackInit *)params;
+	const Ff4VideoTrackParam *p = (const Ff4VideoTrackParam *)params;
 	Ff4TrackModel *trk = NULL;
-	int32_t ret;
+	Ff4EditListModel *edts = NULL;
+	uint32_t tkhdFlags = 0;
+	uint32_t zpckVal[2];
+	char hdlrName[20];
+	int32_t ret = FF4_OK;
 
 	if (sess == NULL || p == NULL || outTrack == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_init_track_common(sess, p->mediaKind, 15368u, p->trackId, p->timescale,
-				    p->language, (int32_t)p->noEdts, FF4_HDLR_VIDE,
-				    "Video Media Handler", 20u,
-				    FF4_BOX_VMHD, (int32_t)p->noZpck, &trk);
+		ret = FF4_ERR_INVALID_ARG;
 	if (ret == FF4_OK) {
-		trk->width = ((uint32_t)p->widthHi << 16) | p->widthLo;
-		trk->height = ((uint32_t)p->heightHi << 16) | p->heightLo;
-		trk->mdhdMask = 20u;
-		*outTrack = trk;
+		ff4_memset(sess, zpckVal, 0, sizeof(zpckVal));
+		ff4_memcpy(sess, hdlrName, sizeof(hdlrName), "Video Media Handler", sizeof(hdlrName));
+		trk = (Ff4TrackModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trk));
+		if (trk == NULL)
+			ret = FF4_ERR_NO_MEM;
 	}
+	if (ret == FF4_OK)
+		ret = ff4_track_type_to_tkhd_flags(p->mediaKind, &tkhdFlags);
+	if (ret == FF4_OK) {
+		trk->tkhdMask = 15368u;
+		trk->tkhdFlags = tkhdFlags;
+		trk->trackId = p->trackId;
+		trk->matrix[0] = 0x10000;
+		trk->matrix[4] = 0x10000;
+		trk->matrix[8] = 0x40000000;
+		trk->width = ((uint32_t)p->width << 16) | p->widthFrac;
+		trk->height = ((uint32_t)p->height << 16) | p->heightFrac;
+		trk->mdhdMask = 20u;
+		trk->mdhdTimescale = p->timescale;
+		trk->mdhdLanguage = (uint16_t)(p->language & 0x7FFFu);
+		if (p->noEdts == 0) {
+			edts = (Ff4EditListModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*edts));
+			if (edts == NULL)
+				ret = FF4_ERR_NO_MEM;
+			else
+				trk->edts = edts;
+		}
+	}
+	if (ret == FF4_OK) {
+		trk->handlerType = FF4_HDLR_VIDE;
+		ret = ff4_copy_data_buf(sess, 1, &trk->handlerName, hdlrName, sizeof(hdlrName));
+		edts = NULL;
+	}
+	if (ret == FF4_OK) {
+		trk->minfType = FF4_BOX_VMHD;
+		if (p->noZpck == 0) {
+			zpckVal[0] = p->mediaKind;
+			ret = ff4_add_mtdt_zpck_header(sess, &trk->mtdtHead, 0, zpckVal);
+		}
+	}
+	if (ret == FF4_OK) {
+		*outTrack = trk;
+		trk = NULL;
+	}
+	ff4_free_track_list(sess, trk);
+	ff4_free_edit_list(sess, edts);
 	return ret;
 }
 
-int32_t ff4_add_track(Ff4SessionImpl *sess, Ff4MovieModel *moov, const uint32_t *params,
+int32_t ff4_add_track(Ff4SessionImpl *sess, Ff4MovieModel *moov, const Ff4TrackAddInput *params,
 		      uint32_t *outTrackIndex)
 {
 	Ff4TrackModel *trk = NULL;
@@ -231,24 +421,24 @@ int32_t ff4_add_track(Ff4SessionImpl *sess, Ff4MovieModel *moov, const uint32_t 
 	if (sess == NULL || moov == NULL || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 
-	switch (params[0]) {
+	switch (params->handlerType) {
 	case FF4_HDLR_VIDE:
-		ret = ff4_create_vide_track(sess, params + 1, &trk);
+		ret = ff4_create_vide_track(sess, params->body, &trk);
 		break;
 	case FF4_HDLR_SOUN:
-		ret = ff4_create_soun_track(sess, params + 1, &trk);
+		ret = ff4_create_soun_track(sess, params->body, &trk);
 		break;
 	case FF4_HDLR_ODSM:
-		ret = ff4_create_odsm_track(sess, params + 1, moov->timescale, &trk);
+		ret = ff4_create_odsm_track(sess, params->body, moov->timescale, &trk);
 		break;
 	case FF4_HDLR_PKDT:
-		ret = ff4_create_pdat_track(sess, params + 1, &trk);
+		ret = ff4_create_pdat_track(sess, params->body, &trk);
 		break;
 	case FF4_HDLR_GRAP:
-		ret = ff4_create_grph_track(sess, params + 1, &trk);
+		ret = ff4_create_grph_track(sess, params->body, &trk);
 		break;
 	case FF4_HDLR_BKDT:
-		ret = ff4_create_book_track(sess, params + 1, &trk);
+		ret = ff4_create_book_track(sess, params->body, &trk);
 		break;
 	default:
 		return FF4_ERR_INTERNAL;
@@ -259,11 +449,15 @@ int32_t ff4_add_track(Ff4SessionImpl *sess, Ff4MovieModel *moov, const uint32_t 
 	if (trk == NULL)
 		return FF4_ERR_INTERNAL;
 
-	if (moov->trackHead != NULL)
-		moov->trackTail->next = trk;
-	else
+	if (moov->trackHead == NULL) {
 		moov->trackHead = trk;
-	moov->trackTail = trk;
+		trk = NULL;
+		moov->trackTail = moov->trackHead;
+	} else {
+		moov->trackTail->next = trk;
+		trk = NULL;
+		moov->trackTail = moov->trackTail->next;
+	}
 
 	ret = ff4_count_tracks(moov->trackHead, &count);
 	if (ret == FF4_OK)

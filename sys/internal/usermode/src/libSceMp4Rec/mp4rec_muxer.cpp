@@ -690,7 +690,7 @@ int32_t Mp4Muxer::Init(const AvrecConfig *cfg, const char *filePath, MemAllocato
 	vTrack.height = vProf.height;
 	vTrack.timescale = FrameRateCodeToTimescale(cfg->frameRateCode);
 	vTrack.language = SCE_MP4REC_LANG_ENGLISH;
-	vTrack.flags = 1;
+	vTrack.mediaKind = 1;
 	ff4Res = Ff4AddVideoTrack(m_ff4Writer, &vTrack, &m_videoTrackId);
 	if (ff4Res != 0)
 		return MapFf4Error(ff4Res);
