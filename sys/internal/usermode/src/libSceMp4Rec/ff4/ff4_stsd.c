@@ -1302,7 +1302,7 @@ int32_t ff4_write_es_descr_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t
 	return ret;
 }
 
-int32_t ff4_write_es_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_es_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			   const void *planPtr, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4EsDescrPlan *plan = (const Ff4EsDescrPlan *)planPtr;
@@ -1329,8 +1329,9 @@ int32_t ff4_write_esds_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const void *planPtr, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4EsdsPlan *plan = (const Ff4EsdsPlan *)planPtr;
-	uint8_t verFlags[4];
 	uint64_t total = 0;
+	uint8_t hdr[4];
+	uint8_t *p;
 	int32_t ret;
 
 	if (sess == NULL || plan == NULL)
@@ -1340,27 +1341,32 @@ int32_t ff4_write_esds_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	if (ret != FF4_OK)
 		return ret;
 
-	ff4_memset(sess, verFlags, 0, sizeof(verFlags));
-	ret = ff4_box_write(sess, fileCtx, verFlags, sizeof(verFlags), NULL, &total);
+	p = hdr;
+	ff4_memset(sess, hdr, 0, sizeof(hdr));
+	p += 4;
+	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);
 	if (ret != FF4_OK)
 		return ret;
 
-	if (plan->kind >= 2u)
+	if (plan->kind != 0u && plan->kind != 1u)
 		return FF4_ERR_INTERNAL;
 
-	if (plan->kind == 0u)
+	if (plan->kind == 0u) {
 		ret = ff4_write_es_descr(sess, fileCtx, pos + total, &plan->u.structured,
 					 NULL, &total);
-	else
+		if (ret != FF4_OK)
+			return ret;
+	} else {
 		ret = ff4_box_write(sess, fileCtx, plan->u.raw.data, plan->u.raw.size,
 				    NULL, &total);
-
-	if (ret == FF4_OK) {
-		if (outWritten != NULL)
-			*outWritten = total;
-		if (accumWritten != NULL)
-			*accumWritten += total;
+		if (ret != FF4_OK)
+			return ret;
 	}
+
+	if (outWritten != NULL)
+		*outWritten = total;
+	if (accumWritten != NULL)
+		*accumWritten += total;
 	return ret;
 }
 
