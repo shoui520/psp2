@@ -89,10 +89,19 @@ enum {
 
 /* Global plugin state */
 struct GriefJobQueueHolder {
+	~GriefJobQueueHolder()
+	{
+	}
+
 	job::JobQueue *queue;
 };
 
 struct GriefUiController {
+	~GriefUiController()
+	{
+		activeWidget = NULL;
+	}
+
 	Plugin *plugin;			/* +0x00 */
 	bool cautionScrolledBottom;	/* +0x04 */
 	bool reservedFlag;		/* +0x05 */
@@ -230,12 +239,13 @@ int createJobQueue()
 __attribute__((noinline))
 int destroyJobQueue()
 {
-	if (s_jobQueueHolder != NULL) {
-		if (s_jobQueueHolder->queue != NULL) {
-			s_jobQueueHolder->queue->CancelAllItems();
-			s_jobQueueHolder->queue->WaitEmpty();
-			delete s_jobQueueHolder->queue;
-			s_jobQueueHolder->queue = NULL;
+	GriefJobQueueHolder *holder = s_jobQueueHolder;
+	if (holder != NULL) {
+		if (holder->queue != NULL) {
+			holder->queue->CancelAllItems();
+			holder->queue->WaitEmpty();
+			delete holder->queue;
+			holder->queue = NULL;
 		}
 		delete s_jobQueueHolder;
 		s_jobQueueHolder = NULL;
@@ -268,8 +278,9 @@ void destroyUiController()
 	if (s_uiController != NULL) {
 		common::MainThreadCallList::Unregister(pollNpCallback, NULL);
 		StoreCheckoutHelper::Destroy();
-		s_uiController->activeWidget = NULL;
-		s_uiController->plugin->PageCloseAll();
+		GriefUiController *ctrl = s_uiController;
+		ctrl->activeWidget = NULL;
+		ctrl->plugin->PageCloseAll();
 		delete s_uiController;
 		s_uiController = NULL;
 	}
@@ -762,21 +773,23 @@ void onCautionRichTextReady(int32_t type, ui::Handler *self, ui::Event *e, void 
 		return;
 
 	math::v4 pos = termsLink->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-	math::v4 newPos(pos.extract_x(), 80.0f - contentHeight, pos.extract_z(), pos.extract_w());
+	math::v4 newPos(pos.extract_x(), 80.0f - contentHeight, pos.extract_z(), 0.0f);
 	termsLink->SetPos(newPos);
 
 	uint32_t len = 0;
 	termsLink->GetLength(len);
 	ScePafWidget_4D5F35D5(termsLink, 0, len);
 
-	graph::TextStyle style;
-	termsLink->GetStyle(0, style);
-	math::v4 color1(1.0f, 1.0f, 1.0f, 0.7f);
-	style.SetStyleAttribute((graph::TextStyleAttribute)2, color1);
-	ScePafWidget_B2A7DF66(termsLink, 1, style);
-	math::v4 color2(1.0f, 1.0f, 1.0f, 1.0f);
-	style.SetStyleAttribute((graph::TextStyleAttribute)2, color2);
-	ScePafWidget_B2A7DF66(termsLink, 2, style);
+	{
+		graph::TextStyle style;
+		termsLink->GetStyle(0, style);
+		math::v4 color(1.0f, 1.0f, 1.0f, 0.7f);
+		style.SetStyleAttribute((graph::TextStyleAttribute)2, color);
+		ScePafWidget_B2A7DF66(termsLink, 1, style);
+		color = math::v4(1.0f, 1.0f, 1.0f, 1.0f);
+		style.SetStyleAttribute((graph::TextStyleAttribute)2, color);
+		ScePafWidget_B2A7DF66(termsLink, 2, style);
+	}
 
 	termsLink->m_sound_mask |= 1;
 	termsLink->AddEventListener(0x10000003,
@@ -910,7 +923,7 @@ void setupBlockConfirmHeader(GriefUiController *ctrl, ui::Widget *headerWidget)
 void showBlockConfirmDialog(GriefUiController *ctrl, bool isFriend)
 {
 	wstring msg;
-	if (isFriend) {
+	if (isFriend == true) {
 		msg = ctrl->plugin->GetString(
 			IDParam(s_empty_name, HASH_STR_BLOCK_FRIEND_CONFIRM));
 	} else {
@@ -923,9 +936,11 @@ void showBlockConfirmDialog(GriefUiController *ctrl, bool isFriend)
 						   onBlockConfirmDialogButton, ctrl);
 	ctrl->blockConfirmDialogId = dialogId;
 
-	CommonGuiDialogTemplateFactory *factory = new CommonGuiDialogTemplateFactory(
-		ctrl->plugin, IDParam(s_empty_name, HASH_TMPL_BLOCK_USER_INFO));
-	if (SceCommonGuiDialog_061DD12B(dialogId, 6, factory) == 0) {
+	int ret = SceCommonGuiDialog_061DD12B(dialogId, 6,
+					      new CommonGuiDialogTemplateFactory(
+						      ctrl->plugin,
+						      IDParam(s_empty_name, HASH_TMPL_BLOCK_USER_INFO)));
+	if (ret == 0) {
 		ui::Widget *header = SceCommonGuiDialog_8947FC23(ctrl->blockConfirmDialogId, 4);
 		setupBlockConfirmHeader(ctrl, header);
 	}
@@ -970,18 +985,7 @@ void onFriendCheckDone(int result, bool isFriend, void *arg)
 void onBlockedCheckDone(int result, bool isBlocked, void *arg)
 {
 	(void)arg;
-	if (result >= 0) {
-		s_uiController->plugin->PageClose(IDParam(s_empty_name, HASH_PAGE_INPUT),
-						  Plugin::PageCloseParam());
-		Plugin::PageOpenParam openParam;
-		if (isBlocked) {
-			s_uiController->plugin->PageOpen(
-				IDParam(s_empty_name, HASH_PAGE_SEND_SUCCESS), openParam);
-		} else {
-			s_uiController->plugin->PageOpen(
-				IDParam(s_empty_name, HASH_PAGE_CONFIRM_BLOCK), openParam);
-		}
-	} else {
+	if (result < 0) {
 		GriefDialogCallbackHandler *handler =
 			new GriefDialogCallbackHandler(onErrorDialogCloseBlock, s_uiController);
 		if (handler != NULL) {
@@ -989,6 +993,17 @@ void onBlockedCheckDone(int result, bool isBlocked, void *arg)
 				GriefCommonDialog::GetInstance()->ShowError(handler, 0, result);
 		} else {
 			GriefReportData::GetInstance()->Notify(GRIEF_NOTIFY_ERROR_BLOCK, result);
+		}
+	} else {
+		s_uiController->plugin->PageClose(IDParam(s_empty_name, HASH_PAGE_INPUT),
+						  Plugin::PageCloseParam());
+		Plugin::PageOpenParam openParam;
+		if (isBlocked == true) {
+			s_uiController->plugin->PageOpen(
+				IDParam(s_empty_name, HASH_PAGE_SEND_SUCCESS), openParam);
+		} else {
+			s_uiController->plugin->PageOpen(
+				IDParam(s_empty_name, HASH_PAGE_CONFIRM_BLOCK), openParam);
 		}
 	}
 }

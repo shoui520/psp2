@@ -59,8 +59,9 @@ void GriefCommonDialog::ShowMessage(const IDParam &msgId, const CommonGuiDialogL
 	if (cb == NULL)
 		cb = DefaultDialogCallback;
 
-	m_dialogId = SceCommonGuiDialog_6CE14F66(m_plugin, wstring(), msg, layout, cb, arg);
-	SetTextStyle(m_dialogId, 300.0f);
+	int dialogId = SceCommonGuiDialog_6CE14F66(m_plugin, wstring(), msg, layout, cb, arg);
+	m_dialogId = dialogId;
+	SetTextStyle(dialogId, 300.0f);
 }
 
 void GriefCommonDialog::ShowError(CommonGuiDialogHandler *handler, uint32_t msgId, int errCode)
