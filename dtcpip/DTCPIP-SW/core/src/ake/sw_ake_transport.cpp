@@ -14,6 +14,8 @@ extern "C" int swThreadClearActiveCopy(void *self);
 extern "C" int swWord1CTake2Copy(void *self, void **out);
 extern "C" int swByte18StoreCopy(void *self, unsigned char value);
 extern "C" int swNetAddressEqualCopy(void *self, void *other);
+extern "C" unsigned char swByteGet18Copy2(void *self);
+extern "C" int swByteGateCompareCopy(void *self, unsigned char *other);
 extern "C" void *swWord1CTakeCopy(void *self);
 extern "C" uint32_t swWordAt04Copy3(void *arg);
 extern "C" void *swListIteratorPrevCopy1(void *self, void *other, int postOpTag);
@@ -829,6 +831,8 @@ struct SwAkeSessionListAt8View {
 	unsigned char gap[8];
 	SwPtrList<SwAkeSessionEntry> entries;	/* +0x08 */
 	uint8_t active;				/* +0x10 */
+	unsigned char reserved[7];
+	uint8_t haveSession;			/* +0x18 */
 };
 
 extern "C" int swAkeSessionEntryCreateCopy(void *selfPtr,
@@ -928,6 +932,272 @@ extern "C" int swAkeSessionDetachListCopy(void *selfPtr)
 			swAkeSessionEntryDetachCopy(entry);
 	}
 	return 0;
+}
+
+/* find a session by peer address and take its label/session (0x81045B1C/0x81045C1A) */
+extern "C" int swAkeSessionFindByAddrCopy(void *selfPtr,
+					  const SwNetAddress *addr,
+					  unsigned char *outLabel,
+					  void **outSession)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+	int result = 100;
+	SwListIterator it = view->entries.end();
+	SwListIterator scratch;
+
+	swListIteratorPrevCopy1(&scratch, &it, 0);
+	while (result == 100 && it != view->entries.end()) {
+		SwAkeSessionEntry *entry =
+			SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (entry != NULL) {
+			SwNetAddress peer;
+
+			if (entry->getPeerAddr(&peer) == 0 &&
+			    swNetAddressEqualCopy((void *)addr, &peer) != 0) {
+				result = 0;
+				*outLabel = swByteGet18Copy2(entry);
+				swWord1CTake2Copy(entry, outSession);
+			}
+		}
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return result;
+}
+
+extern "C" int swAkeSessionFindByAddrGateCopy(void *selfPtr,
+					      const SwNetAddress *addr,
+					      unsigned char gate,
+					      unsigned char *outLabel,
+					      void **outSession)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+	int result = 100;
+	SwListIterator it = view->entries.end();
+	SwListIterator scratch;
+
+	swListIteratorPrevCopy1(&scratch, &it, 0);
+	while (result == 100 && it != view->entries.end()) {
+		SwAkeSessionEntry *entry =
+			SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (entry != NULL) {
+			SwNetAddress peer;
+
+			if (entry->getPeerAddr(&peer) == 0 &&
+			    swNetAddressEqualCopy((void *)addr, &peer) != 0 &&
+			    swByteGateCompareCopy(selfPtr, &gate) != 0) {
+				result = 0;
+				*outLabel = swByteGet18Copy2(entry);
+				swWord1CTake2Copy(entry, outSession);
+			}
+		}
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return result;
+}
+
+/* collect the peer address of every session entry (0x81045D44) */
+extern "C" int swAkeSessionCollectAddrsCopy(void *selfPtr, SwListBase *outList)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwListIterator it = view->entries.end();
+	SwListIterator scratch;
+
+	swListIteratorPrevCopy1(&scratch, &it, 0);
+	while (it != view->entries.end()) {
+		SwAkeSessionEntry *entry =
+			SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (entry != NULL) {
+			SwNetAddress *peer = new (std::nothrow) SwNetAddress();
+
+			if (peer != NULL) {
+				if (entry->getPeerAddr(peer) != 0) {
+					delete peer;
+				} else {
+					outList->pushBack(
+						reinterpret_cast<uintptr_t>(peer));
+				}
+			}
+		}
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return 0;
+}
+
+/* store the label of the entry that matches the peer address (0x81045E2C) */
+extern "C" int swAkeSessionSetLabelByAddrCopy(void *selfPtr,
+					      const SwNetAddress *addr,
+					      uint8_t label)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+	int result = 100;
+
+	for (SwListIterator it = view->entries.begin();
+	     result == 100 && it != view->entries.end(); ++it) {
+		SwAkeSessionEntry *entry =
+			SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (entry != NULL) {
+			SwNetAddress peer;
+
+			if (entry->getPeerAddr(&peer) == 0 &&
+			    swNetAddressEqualCopy((void *)addr, &peer) != 0) {
+				swByte18StoreCopy(entry, label);
+				result = 0;
+			}
+		}
+	}
+	return result;
+}
+
+/* collect the peer addresses and report whether one matches (0x810463D6) */
+extern "C" int swAkeSessionHasAddressCopy(void *selfPtr,
+					  const SwNetAddress *addr)
+{
+	SwListBase addrs;
+	int found = 0;
+
+	if (swAkeSessionCollectAddrsCopy(selfPtr, &addrs) == 0 &&
+	    addrs.size() != 0) {
+		for (SwListIterator it = addrs.begin(); it != addrs.end(); ++it) {
+			SwNetAddress *peer = (SwNetAddress *)*it;
+
+			if (peer != NULL &&
+			    swNetAddressEqualCopy((void *)addr, peer) != 0)
+				found = 1;
+		}
+		for (SwListIterator it = addrs.begin(); it != addrs.end(); ++it) {
+			SwNetAddress *peer = (SwNetAddress *)*it;
+
+			if (peer != NULL)
+				delete peer;
+		}
+		addrs.clear();
+	}
+	return found;
+}
+
+extern "C" int swAkeSessionSetLabelByAddrGateCopy(void *selfPtr,
+						  const SwNetAddress *addr,
+						  uint8_t gate, uint8_t label)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+	int result = 100;
+
+	for (SwListIterator it = view->entries.begin();
+	     result == 100 && it != view->entries.end(); ++it) {
+		SwAkeSessionEntry *entry =
+			SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (entry != NULL) {
+			SwNetAddress peer;
+
+			if (entry->getPeerAddr(&peer) == 0 &&
+			    swNetAddressEqualCopy((void *)addr, &peer) != 0 &&
+			    swByteGateCompareCopy(selfPtr, &gate) != 0) {
+				swByte18StoreCopy(entry, label);
+				result = 0;
+			}
+		}
+	}
+	return result;
+}
+
+/* attach a session to the address-matching entry (0x8104602C) */
+extern "C" int swAkeSessionAttachByAddrCopy(void *selfPtr,
+					    const SwNetAddress *addr,
+					    void *session)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+	int result = 100;
+	int attachResult = 0;
+
+	for (SwListIterator it = view->entries.begin();
+	     result == 100 && it != view->entries.end(); ++it) {
+		SwAkeSessionEntry *entry =
+			SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (entry != NULL) {
+			SwNetAddress peer;
+
+			if (entry->getPeerAddr(&peer) == 0 &&
+			    swNetAddressEqualCopy((void *)addr, &peer) != 0) {
+				attachResult = swAkeSessionEntryAttachCopy(
+					entry, session);
+				result = 0;
+			}
+		}
+	}
+	if (result == 0 && attachResult != 0)
+		result = attachResult;
+	return result;
+}
+
+extern "C" int swAkeSessionAttachByAddrGateCopy(void *selfPtr,
+						const SwNetAddress *addr,
+						uint8_t gate, void *session)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+	int result = 100;
+	int attachResult = 0;
+
+	for (SwListIterator it = view->entries.begin();
+	     result == 100 && it != view->entries.end(); ++it) {
+		SwAkeSessionEntry *entry =
+			SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (entry != NULL) {
+			SwNetAddress peer;
+
+			if (entry->getPeerAddr(&peer) == 0 &&
+			    swNetAddressEqualCopy((void *)addr, &peer) != 0 &&
+			    swByteGateCompareCopy(selfPtr, &gate) != 0) {
+				attachResult = swAkeSessionEntryAttachCopy(
+					entry, session);
+				result = 0;
+			}
+		}
+	}
+	if (result == 0 && attachResult != 0)
+		result = attachResult;
+	return result;
+}
+
+/* clear the container active flag on the address-matching entry (0x81046244) */
+extern "C" int swAkeSessionDeactivateByAddrCopy(void *selfPtr,
+						const SwNetAddress *addr,
+						uint8_t gate)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+	int result = 100;
+
+	for (SwListIterator it = view->entries.begin();
+	     result == 100 && it != view->entries.end(); ++it) {
+		SwAkeSessionEntry *entry =
+			SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (entry != NULL) {
+			SwNetAddress peer;
+
+			if (entry->getPeerAddr(&peer) == 0 &&
+			    swNetAddressEqualCopy((void *)addr, &peer) != 0 &&
+			    swByteGateCompareCopy(selfPtr, &gate) != 0) {
+				view->haveSession = 0;
+				result = 0;
+			}
+		}
+	}
+	return result;
 }
 
 int SwAkeSessionList::removeById(uint32_t sessionId)
