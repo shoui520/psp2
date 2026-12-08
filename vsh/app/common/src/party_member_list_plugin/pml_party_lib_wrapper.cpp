@@ -1,8 +1,9 @@
 /*
- * ScePmlPartyLibWrapperInterface, PmlEvent, PmlMemberInfo, and
- * PmlMainThreadNotifier: party invite list wrapper and event/model primitives.
+ * ScePmlPartyLibWrapperInterface: party invite list wrapper.
  */
 #include "party_member_list_internal.h"
+
+PAF_VECTOR_NOINLINE_PUSH_BACK(PmlMemberInfo, paf::allocator<PmlMemberInfo>)
 
 using namespace paf;
 using namespace paf::common;
@@ -69,177 +70,21 @@ PmlResult PmlPartyLibWrapperInterface::Finalize()
 PmlResult PmlPartyLibWrapperInterface::GetPartyMembers(PmlMemberList *outList)
 {
 	PmlResult res;
-	outList->clear();
+	vector<PmlMemberInfo> *members = outList;
+	members->clear();
 
-	PmlInviteListResponse response;
-	sce_paf_memset(&response, 0, sizeof(response));
+	PmlInviteListResponse response = {0};
 	int ret = sceNpPartyInviteListGetMembers(&response);
 	if (ret >= 0) {
 		for (int i = 0; i < (int)response.count; ++i) {
 			PmlMemberInfo info(&response.members[i].npId,
 					   response.members[i].titleName,
 					   response.members[i].status);
-			outList->push_back(info);
+			members = outList;
+			members->push_back(info);
 		}
 		return res;
 	}
 
-	res.SetCode(ret);
-	return res;
+	return res.SetCode(ret);
 }
-
-/* ---- PmlEvent ---- */
-
-PmlEvent::PmlEvent(SceInt32 eventId, SceInt32 errorCode, SceInt32 extra)
-	: m_hasPayload(0), m_eventId(eventId), m_errorCode(errorCode), m_extra(extra)
-{
-}
-
-PmlEvent::~PmlEvent()
-{
-}
-
-SharedPtr<PmlCloneable> PmlEvent::Clone() const
-{
-	return SharedPtr<PmlCloneable>((PmlCloneable *)new PmlEvent(*this));
-}
-
-bool PmlEvent::IsValid() const
-{
-	return true;
-}
-
-SceInt32 PmlEvent::GetEventId() const
-{
-	return m_eventId;
-}
-
-SceInt32 PmlEvent::GetErrorCode() const
-{
-	return m_errorCode;
-}
-
-void PmlEvent::SetHasPayload(SceInt32 hasPayload)
-{
-	m_hasPayload = hasPayload;
-}
-
-/* ---- PmlMainThreadNotifier ---- */
-
-struct PmlMainThreadDispatchItem {
-	PmlMainThreadNotifier *notifier;
-	SharedPtr<PmlCloneable> event;
-
-	PmlMainThreadDispatchItem(PmlMainThreadNotifier *n, SharedPtr<PmlCloneable> ev)
-		: notifier(n), event(ev)
-	{
-	}
-};
-
-PmlMainThreadNotifier::PmlMainThreadNotifier()
-{
-}
-
-PmlMainThreadNotifier::~PmlMainThreadNotifier()
-{
-}
-
-void PmlMainThreadNotifier::OnMainThreadEvent(PmlEvent *event)
-{
-	(void)event;
-}
-
-void PmlMainThreadNotifier::WaitEmpty()
-{
-	CallQueue::main_thread_callqueue.WaitEmpty();
-}
-
-PmlResult PmlMainThreadNotifier::PostEvent(PmlEvent *event)
-{
-	PmlResult res;
-	PmlMainThreadDispatchItem *item =
-		new PmlMainThreadDispatchItem(this, event->Clone());
-	CallQueue::main_thread_callqueue.Enqueue(NULL, DispatchCallback, item);
-	return res;
-}
-
-void PmlMainThreadNotifier::DispatchCallback(void *arg)
-{
-	PmlMainThreadDispatchItem *item = (PmlMainThreadDispatchItem *)arg;
-	item->notifier->OnMainThreadEvent((PmlEvent *)item->event.get());
-	delete item;
-}
-
-/* ---- PmlMemberInfo ---- */
-
-PmlMemberInfo::PmlMemberInfo()
-	: m_status(0)
-{
-	sce_paf_memset(&m_npId, 0, sizeof(m_npId));
-	sce_paf_memset(m_titleName, 0, 4);
-	m_status = 0;
-	m_selected = 0;
-	m_preselected = 0;
-}
-
-PmlMemberInfo::PmlMemberInfo(const SceNpId *npId, const char *titleName, uint8_t status)
-	: m_status(status)
-{
-	sce_paf_memset(&m_npId, 0, sizeof(m_npId));
-	sce_paf_memset(m_titleName, 0, sizeof(m_titleName));
-	sce_paf_memcpy(&m_npId, npId, sizeof(m_npId));
-	sce_paf_memcpy(m_titleName, titleName, sizeof(m_titleName));
-	m_preselected = 0;
-	m_selected = 0;
-}
-
-PmlMemberInfo::~PmlMemberInfo()
-{
-}
-
-SharedPtr<PmlCloneable> PmlMemberInfo::Clone() const
-{
-	return SharedPtr<PmlCloneable>((PmlCloneable *)new PmlMemberInfo(*this));
-}
-
-bool PmlMemberInfo::IsValid() const
-{
-	return true;
-}
-
-const SceNpId *PmlMemberInfo::GetNpId() const
-{
-	return &m_npId;
-}
-
-const char *PmlMemberInfo::GetTitleName() const
-{
-	return m_titleName;
-}
-
-uint8_t PmlMemberInfo::GetStatus() const
-{
-	return m_status;
-}
-
-void PmlMemberInfo::SetSelected(uint8_t selected)
-{
-	m_selected = selected;
-}
-
-uint8_t PmlMemberInfo::IsSelected() const
-{
-	return m_selected;
-}
-
-void PmlMemberInfo::SetPreselected(uint8_t preselected)
-{
-	m_preselected = preselected;
-}
-
-uint8_t PmlMemberInfo::IsPreselected() const
-{
-	return m_preselected;
-}
-
-template int paf::vector<PmlMemberInfo>::push_back(const PmlMemberInfo &val);

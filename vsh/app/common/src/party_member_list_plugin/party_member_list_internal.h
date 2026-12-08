@@ -173,7 +173,7 @@ public:
 	~PmlResult();
 
 	SceInt32 GetCode() const;
-	void SetCode(SceInt32 code);
+	PmlResult &SetCode(SceInt32 code);
 
 private:
 	SceInt32 m_code;
@@ -492,22 +492,6 @@ public:
 
 paf::string PmlTraceFormat(const char *fmt, ...);
 extern paf::vector<PmlTraceAppender *> g_pmlTraceAppenders;
-
-static inline paf::string PmlExtractBaseName(const char *path)
-{
-	paf::string full(path);
-	size_t pos = full.rfind("\\", paf::string::npos, sce_paf_strlen("\\"));
-	if (pos == paf::string::npos)
-		pos = full.rfind("/", paf::string::npos, sce_paf_strlen("/"));
-	return full.substr(pos + 1, full.size());
-}
-
-static inline paf::string PmlExtractFuncName(const char *func)
-{
-	paf::string full(func);
-	size_t pos = full.rfind(":", paf::string::npos, sce_paf_strlen(":"));
-	return full.substr(pos + 1, full.size());
-}
 
 /* ---- Party Invite List IPC Client ---- */
 

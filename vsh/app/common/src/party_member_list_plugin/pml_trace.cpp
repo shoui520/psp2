@@ -114,20 +114,22 @@ void PmlTraceFileAppender::Write(const PmlTraceRecord &record)
 			return;
 	}
 
-	string baseName = PmlExtractBaseName(record.fileName);
-	string funcName = PmlExtractFuncName(record.funcName);
+	string baseName;
+	string filePath(record.fileName);
+	size_t pos = filePath.rfind("\\", string::npos, sce_paf_strlen("\\"));
+	if (pos == string::npos)
+		pos = filePath.rfind("/", string::npos, sce_paf_strlen("/"));
+	baseName = filePath.substr(pos + 1, filePath.size());
+
+	string funcName;
+	string funcPath(record.funcName);
+	pos = funcPath.rfind(":", string::npos, sce_paf_strlen(":"));
+	funcName = funcPath.substr(pos + 1, funcPath.size());
+
 	string formatted;
 
-	if (record.formatType == 0) {
-		DateTime dtHour(record.dateTime);
-		DateTime dtMin(record.dateTime);
-		DateTime dtSec(record.dateTime);
-		formatted = PmlTraceFormat("%s %02d:%02d:%02d 0x%x %s %s\n",
-					   record.message,
-					   dtHour.m_hour, dtMin.m_minute, dtSec.m_second,
-					   record.threadId,
-					   funcName.c_str(), baseName.c_str());
-	} else if (record.formatType == 1) {
+	switch (record.formatType) {
+	case 1: {
 		DateTime dtHour(record.dateTime);
 		DateTime dtMin(record.dateTime);
 		DateTime dtSec(record.dateTime);
@@ -136,12 +138,26 @@ void PmlTraceFileAppender::Write(const PmlTraceRecord &record)
 					   record.threadId,
 					   baseName.c_str(), record.line,
 					   funcName.c_str(), record.message);
+		break;
+	}
+	case 0: {
+		DateTime dtHour(record.dateTime);
+		DateTime dtMin(record.dateTime);
+		DateTime dtSec(record.dateTime);
+		formatted = PmlTraceFormat("%s %02d:%02d:%02d 0x%x %s %s\n",
+					   record.message,
+					   dtHour.m_hour, dtMin.m_minute, dtSec.m_second,
+					   record.threadId,
+					   funcName.c_str(), baseName.c_str());
+		break;
+	}
 	}
 
 	LocalFile localFile;
+	SharedPtr<File> file;
 	int32_t err = 0;
-	string fullPath = string("") + m_filePath;
-	SharedPtr<File> file = LocalFile::Open(fullPath.c_str(), 0x203, 0, &err);
+	string fullPath = "" + m_filePath;
+	file = LocalFile::Open(fullPath.c_str(), 0x203, 0, &err);
 	if (err == 0) {
 		int64_t fileSize = file->GetFileSize();
 		file->Seek(fileSize, 0);

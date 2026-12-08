@@ -13,6 +13,9 @@ psp2_module(vs0_sys_external_party_member_list KIND user COMPILER snc SOURCES
 	pml_plugin.cpp
 	pml_avatar_loader.cpp
 	pml_party_lib_wrapper.cpp
+	pml_event.cpp
+	pml_main_thread_notifier.cpp
+	pml_member_info.cpp
 	pml_trace_format.cpp
 	pml_trace_console.cpp
 	pml_observable.cpp

@@ -45,9 +45,10 @@ __attribute__((noinline)) SceInt32 PmlResult::GetCode() const
 	return m_code;
 }
 
-__attribute__((noinline)) void PmlResult::SetCode(SceInt32 code)
+__attribute__((noinline)) PmlResult &PmlResult::SetCode(SceInt32 code)
 {
 	m_code = code;
+	return *this;
 }
 
 extern "C" {

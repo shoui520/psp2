@@ -68,9 +68,24 @@ void PmlTraceConsoleAppender::Write(const PmlTraceRecord &record)
 			return;
 	}
 
-	string baseName = PmlExtractBaseName(record.fileName);
-	string funcName = PmlExtractFuncName(record.funcName);
+	string baseName;
+	string filePath(record.fileName);
+	size_t pos = filePath.rfind("\\", string::npos, sce_paf_strlen("\\"));
+	if (pos == string::npos)
+		pos = filePath.rfind("/", string::npos, sce_paf_strlen("/"));
+	baseName = filePath.substr(pos + 1, filePath.size());
 
-	if (record.formatType == 0 || record.formatType == 1)
+	string funcName;
+	string funcPath(record.funcName);
+	pos = funcPath.rfind(":", string::npos, sce_paf_strlen(":"));
+	funcName = funcPath.substr(pos + 1, funcPath.size());
+
+	switch (record.formatType) {
+	case 0:
 		sce_paf_printf_dummy();
+		break;
+	case 1:
+		sce_paf_printf_dummy();
+		break;
+	}
 }
