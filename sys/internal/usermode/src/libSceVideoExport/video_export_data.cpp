@@ -68,27 +68,61 @@ typedef struct VideoExportState {
 static SceUInt8 videoExportStarted;
 static VideoExportState videoExportState;
 
+/* whether a file of that name can be created in the work directory */
+static inline bool videoExportCanCreate(const char *path, SceUInt32 length)
+{
+	char file[0x400];
+	SceIoStat stat;
+	SceUID fd;
+
+	sceClibMemset(file, 0, sizeof(file));
+	sceClibStrncat(file, videoExportState.mountPoint, sizeof(videoExportState.mountPoint));
+	sceClibStrncat(file, path, length + 1);
+	if (sceIoGetstat(file, &stat) == 0 && sceIoRemove(file) < 0)
+		return false;
+	fd = sceIoOpen(file, VIDEO_EXPORT_OPEN_CREATE, VIDEO_EXPORT_FILE_MODE);
+	if (fd < 0)
+		return false;
+	sceIoClose(fd);
+	sceIoRemove(file);
+	return true;
+}
+
+/* whether the file name ends in .mp4 or .m4v and names no directory */
+static inline bool videoExportNameIsValid(const char *path, SceUInt32 length)
+{
+	const char *extension;
+	SceUInt32 i;
+
+	extension = sceClibStrrchr(path, '.');
+	if (extension == NULL ||
+	    (sceClibStrncasecmp(".mp4", extension, length - (extension - path)) != 0 &&
+	     sceClibStrncasecmp(".m4v", extension, length - (extension - path)) != 0))
+		return false;
+	for (i = 0; i < length; i++) {
+		if (path[i] == '\\' || path[i] == '/')
+			return false;
+	}
+	return true;
+}
+
 /* the parameter's file name, its mount point, the data file and the registry */
 extern "C" SceInt32 SceVideoExportData_3488EA69(const VideoExportStartParam *param)
 {
-	SceIoStat stat;
-	SceIoStat dataStat;
-	SceUInt64 maxSize;
-	SceUInt64 freeSize;
-	char file[0x400];
-	char title[16];
-	char mount[16];
-	char unmount[16];
-	SceCesUcsContext ucs;
+	int value;
 	SceUInt32 convSize;
 	SceUInt32 ucs2Len;
 	SceUInt32 utf32;
+	SceUInt64 maxSize;
+	SceUInt64 freeSize;
+	SceIoStat dataStat;
+	SceCesUcsContext ucs;
+	char title[16];
+	char mount[16];
+	char unmount[16];
 	const char *path;
-	const char *extension;
 	SceUInt32 length;
 	SceUInt32 i;
-	SceUID fd;
-	int value;
 	int ret;
 
 	if (param == NULL)
@@ -101,81 +135,57 @@ extern "C" SceInt32 SceVideoExportData_3488EA69(const VideoExportStartParam *par
 			return VIDEO_EXPORT_ERROR_PARAM;
 	}
 	ret = 0;
+	value = 0;
 	if (param->workMemorySize < VIDEO_EXPORT_HEAP_SIZE) {
 		ret = VIDEO_EXPORT_ERROR_PARAM;
-		goto end;
-	}
-	length = param->pathLength;
-	if (sceCesUtf8ToUtf32((const uint8_t *)path, length, &convSize, &utf32) != 0 ||
-	    (convSize == 3 && utf32 == 0xFEFF) ||
-	    (sceClibMemset(&ucs, 0, sizeof(ucs)), sceCesUcsContextInit(&ucs) != 0) ||
-	    sceCesUtf8StrGetUcs2Len(&ucs, (const uint8_t *)path, length, &convSize,
-				    &ucs2Len) != 0) {
+	} else if ((length = param->pathLength,
+		    sceCesUtf8ToUtf32((const uint8_t *)path, length, &convSize, &utf32) != 0) ||
+		   (convSize == 3 && utf32 == 0xFEFF) ||
+		   (sceClibMemset(&ucs, 0, sizeof(ucs)), sceCesUcsContextInit(&ucs) != 0) ||
+		   sceCesUtf8StrGetUcs2Len(&ucs, (const uint8_t *)path, length, &convSize,
+					   &ucs2Len) != 0) {
 		ret = VIDEO_EXPORT_ERROR_NOT_SUPPORTED_FORMAT;
-		goto end;
-	}
-	path = param->path;
-	length = param->pathLength;
-	extension = sceClibStrrchr(path, '.');
-	if (extension == NULL ||
-	    (sceClibStrncasecmp(".mp4", extension, length - (extension - path)) != 0 &&
-	     sceClibStrncasecmp(".m4v", extension, length - (extension - path)) != 0))
-		goto invalid;
-	for (i = 0; i < length; i++) {
-		if (path[i] == '\\' || path[i] == '/')
-			goto invalid;
-	}
-	sceAppMgrGetDevInfo("ux0:", &maxSize, &freeSize);
-	if (freeSize < VIDEO_EXPORT_MIN_FREE_SIZE) {
-		ret = VIDEO_EXPORT_ERROR_NO_SPACE;
-	} else if ((value = 0,
-		    sceRegMgrSystemParamGetInt(VIDEO_EXPORT_PARAM_MEDIA_FULL, &value) == 0) &&
-		   value == 1) {
-		ret = VIDEO_EXPORT_ERROR_NO_SPACE;
+	} else if (!videoExportNameIsValid(param->path, param->pathLength)) {
+		ret = VIDEO_EXPORT_ERROR_INVALID_PATH;
 	} else {
-		sceClibMemset(title, 0, sizeof(title));
-		if (sceAppMgrAppParamGetString(sceKernelGetProcessId(), 12, title, 10) < 0 ||
-		    (sceClibStrncpy(videoExportState.titleId, title, 10),
-		     sceClibMemset(mount, 0, sizeof(mount)),
-		     sceAppMgrWorkDirMountById(VIDEO_EXPORT_WORK_DIR_ID, title, mount) < 0)) {
-			ret = VIDEO_EXPORT_ERROR_INTERNAL;
+		sceAppMgrGetDevInfo("ux0:", &maxSize, &freeSize);
+		if (freeSize < VIDEO_EXPORT_MIN_FREE_SIZE) {
+			ret = VIDEO_EXPORT_ERROR_NO_SPACE;
+		} else if (sceRegMgrSystemParamGetInt(VIDEO_EXPORT_PARAM_MEDIA_FULL, &value) == 0 &&
+			   value == 1) {
+			ret = VIDEO_EXPORT_ERROR_NO_SPACE;
 		} else {
-			sceClibStrncpy(videoExportState.mountPoint, mount, sizeof(mount));
-			path = param->path;
-			length = param->pathLength;
-			sceClibMemset(file, 0, sizeof(file));
-			sceClibStrncat(file, videoExportState.mountPoint, sizeof(mount));
-			sceClibStrncat(file, path, length + 1);
-			if ((sceIoGetstat(file, &stat) != 0 || sceIoRemove(file) >= 0) &&
-			    (fd = sceIoOpen(file, VIDEO_EXPORT_OPEN_CREATE,
-					    VIDEO_EXPORT_FILE_MODE)) >= 0) {
-				sceIoClose(fd);
-				sceIoRemove(file);
-				sceClibStrncpy(videoExportState.path, param->path, param->pathLength);
-				videoExportState.reserved[1] = param->reserved[1];
-				videoExportState.reserved[0] = param->reserved[0];
-				videoExportState.pathLength = param->pathLength;
-				videoExportState.cancelFunc = param->cancelFunc;
-				videoExportState.progressFunc = param->progressFunc;
-				videoExportState.userdata = param->userdata;
-				videoExportState.workMemory = param->workMemory;
-				sceClibStrncat(videoExportState.dataPath, videoExportState.mountPoint,
-					       sizeof(mount));
-				sceClibStrncat(videoExportState.dataPath, VIDEO_EXPORT_DATA_FILE, 0x20);
-				if (sceIoGetstat(videoExportState.dataPath, &dataStat) != 0 ||
-				    sceIoRemove(videoExportState.dataPath) >= 0)
-					videoExportStarted = 1;
-				else
-					ret = VIDEO_EXPORT_ERROR_CREATE_FILE;
+			sceClibMemset(title, 0, sizeof(title));
+			if (sceAppMgrAppParamGetString(sceKernelGetProcessId(), 12, title, 10) < 0 ||
+			    (sceClibStrncpy(videoExportState.titleId, title, 10),
+			     sceClibMemset(mount, 0, sizeof(mount)),
+			     sceAppMgrWorkDirMountById(VIDEO_EXPORT_WORK_DIR_ID, title, mount) < 0)) {
+				ret = VIDEO_EXPORT_ERROR_INTERNAL;
 			} else {
-				ret = VIDEO_EXPORT_ERROR_INVALID_PATH;
+				sceClibStrncpy(videoExportState.mountPoint, mount, sizeof(mount));
+				if (videoExportCanCreate(param->path, param->pathLength)) {
+					sceClibStrncpy(videoExportState.path, param->path, param->pathLength);
+					videoExportState.cancelFunc = param->cancelFunc;
+					videoExportState.progressFunc = param->progressFunc;
+					videoExportState.reserved[0] = param->reserved[0];
+					videoExportState.reserved[1] = param->reserved[1];
+					videoExportState.userdata = param->userdata;
+					videoExportState.pathLength = param->pathLength;
+					videoExportState.workMemory = param->workMemory;
+					sceClibStrncat(videoExportState.dataPath, videoExportState.mountPoint,
+						       sizeof(mount));
+					sceClibStrncat(videoExportState.dataPath, VIDEO_EXPORT_DATA_FILE, 0x20);
+					if (sceIoGetstat(videoExportState.dataPath, &dataStat) != 0 ||
+					    sceIoRemove(videoExportState.dataPath) >= 0)
+						videoExportStarted = 1;
+					else
+						ret = VIDEO_EXPORT_ERROR_CREATE_FILE;
+				} else {
+					ret = VIDEO_EXPORT_ERROR_INVALID_PATH;
+				}
 			}
 		}
 	}
-	goto end;
-invalid:
-	ret = VIDEO_EXPORT_ERROR_INVALID_PATH;
-end:
 	if (videoExportStarted == 0 && videoExportState.mountPoint[0] != '\0') {
 		sceClibMemset(unmount, 0, sizeof(unmount));
 		sceClibStrncpy(unmount, videoExportState.mountPoint, sizeof(unmount));
