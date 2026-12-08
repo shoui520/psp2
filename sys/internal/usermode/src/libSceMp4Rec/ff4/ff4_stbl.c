@@ -596,33 +596,29 @@ int32_t ff4_count_stss_entries(const Ff4StblRunBlock *head, uint32_t *outCount)
 	return FF4_OK;
 }
 
-int32_t ff4_alloc_run_block(Ff4SessionImpl *sess, uint32_t cap, uint32_t elemSize,
+__attribute__((noinline)) int32_t ff4_alloc_run_block(Ff4SessionImpl *sess, uint32_t cap, uint32_t elemSize,
 			    Ff4StblRunBlock **headPtr, Ff4StblRunBlock **tailPtr)
 {
 	Ff4StblRunBlock *blk = NULL;
-	void *buf;
 	int32_t ret = FF4_OK;
 
 	if (sess == NULL || cap == 0 || elemSize == 0 || headPtr == NULL || tailPtr == NULL) {
 		ret = FF4_ERR_INVALID_ARG;
 	} else {
 		blk = (Ff4StblRunBlock *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*blk));
-		if (blk == NULL) {
-			ret = FF4_ERR_NO_MEM;
+		if (blk != NULL &&
+		    (blk->entries = ff4_pool_alloc(sess, FF4_POOL_META,
+						   (uint64_t)(cap * elemSize))) != NULL) {
+			if (*headPtr == NULL)
+				*headPtr = blk;
+			if (*tailPtr != NULL)
+				(*tailPtr)->next = blk;
+			*tailPtr = blk;
+			blk = NULL;
 		} else {
-			buf = ff4_pool_alloc(sess, FF4_POOL_META, (uint64_t)(cap * elemSize));
-			blk->entries = buf;
-			if (buf == NULL) {
-				ret = FF4_ERR_NO_MEM;
+			ret = FF4_ERR_NO_MEM;
+			if (blk != NULL)
 				ff4_pool_free(sess, blk->entries);
-			} else {
-				if (*headPtr == NULL)
-					*headPtr = blk;
-				if (*tailPtr != NULL)
-					(*tailPtr)->next = blk;
-				*tailPtr = blk;
-				blk = NULL;
-			}
 		}
 	}
 	ff4_pool_free(sess, blk);
@@ -738,7 +734,7 @@ int32_t ff4_stsc_commit_chunk(Ff4SessionImpl *sess, void *stscStatePtr)
 	return FF4_OK;
 }
 
-int32_t ff4_stsz_push_entry(Ff4SessionImpl *sess, uint32_t size, void *stszStatePtr)
+__attribute__((noinline)) int32_t ff4_stsz_push_entry(Ff4SessionImpl *sess, uint32_t size, void *stszStatePtr)
 {
 	Ff4StszState *st = (Ff4StszState *)stszStatePtr;
 	Ff4StblRunBlock *tail = st->tail;
@@ -746,12 +742,14 @@ int32_t ff4_stsz_push_entry(Ff4SessionImpl *sess, uint32_t size, void *stszState
 
 	if (tail == NULL || tail->count >= st->blockCap) {
 		ret = ff4_alloc_run_block(sess, st->blockCap, 4u, &st->head, &st->tail);
-		if (ret != FF4_OK)
-			return ret;
-		tail = st->tail;
+		if (ret == FF4_OK)
+			tail = st->tail;
 	}
-	((uint32_t *)tail->entries)[tail->count++] = size;
-	return FF4_OK;
+	if (ret == FF4_OK) {
+		((uint32_t *)tail->entries)[tail->count] = size;
+		tail->count++;
+	}
+	return ret;
 }
 
 int32_t ff4_stsz_append(Ff4SessionImpl *sess, uint32_t size, void *stszStatePtr)
@@ -765,23 +763,20 @@ int32_t ff4_stsz_append(Ff4SessionImpl *sess, uint32_t size, void *stszStatePtr)
 
 	if (st->totalSamples == 0) {
 		st->fixedSize = size;
-		st->totalSamples = 1u;
-		return FF4_OK;
-	}
-
-	if (st->fixedSize != 0 && st->fixedSize != size) {
-		for (i = 0; i < st->totalSamples; i++) {
-			ret = ff4_stsz_push_entry(sess, st->fixedSize, st);
+	} else {
+		if (st->fixedSize != 0 && st->fixedSize != size) {
+			for (i = 0; i < st->totalSamples; i++) {
+				ret = ff4_stsz_push_entry(sess, st->fixedSize, st);
+				if (ret != FF4_OK)
+					return ret;
+			}
+			st->fixedSize = 0;
+		}
+		if (st->fixedSize == 0) {
+			ret = ff4_stsz_push_entry(sess, size, st);
 			if (ret != FF4_OK)
 				return ret;
 		}
-		st->fixedSize = 0;
-	}
-
-	if (st->fixedSize == 0) {
-		ret = ff4_stsz_push_entry(sess, size, st);
-		if (ret != FF4_OK)
-			return ret;
 	}
 	st->totalSamples++;
 	return FF4_OK;
@@ -807,7 +802,7 @@ int32_t ff4_stco_append(Ff4SessionImpl *sess, uint64_t offset, void *stcoStatePt
 	return FF4_OK;
 }
 
-int32_t ff4_stss_push_entry(Ff4SessionImpl *sess, uint32_t sampleNum1, void *stssStatePtr)
+__attribute__((noinline)) int32_t ff4_stss_push_entry(Ff4SessionImpl *sess, uint32_t sampleNum1, void *stssStatePtr)
 {
 	Ff4StssState *st = (Ff4StssState *)stssStatePtr;
 	Ff4StblRunBlock *tail = st->tail;
@@ -815,12 +810,14 @@ int32_t ff4_stss_push_entry(Ff4SessionImpl *sess, uint32_t sampleNum1, void *sts
 
 	if (tail == NULL || tail->count >= st->blockCap) {
 		ret = ff4_alloc_run_block(sess, st->blockCap, 4u, &st->head, &st->tail);
-		if (ret != FF4_OK)
-			return ret;
-		tail = st->tail;
+		if (ret == FF4_OK)
+			tail = st->tail;
 	}
-	((uint32_t *)tail->entries)[tail->count++] = sampleNum1;
-	return FF4_OK;
+	if (ret == FF4_OK) {
+		((uint32_t *)tail->entries)[tail->count] = sampleNum1;
+		tail->count++;
+	}
+	return ret;
 }
 
 int32_t ff4_stss_append(Ff4SessionImpl *sess, uint32_t isSync, uint32_t sampleNum1,
