@@ -442,14 +442,11 @@ float Mp4FragmentManager::getSidxStartTime(uint32_t index)
 	return this->sidxEntries.at(index).startTimeTicks;
 }
 
-Mp4SidxEntry *Mp4FragmentManager::getSidxEntryConst(uint32_t index)
+float Mp4FragmentManager::getSidxDuration(uint32_t index)
 {
-	uint32_t count = this->sidxEntries.count;
-	if (index >= count)
-		return NULL;
-	if (index >= (count >> 1))
-		return &this->sidxEntries.tail->getValueAt(count - 1, index);
-	return &this->sidxEntries.head->getValueAt(0, index);
+	if (index >= this->sidxEntries.count)
+		return 0.0f;
+	return this->sidxEntries.at(index).durationTicks;
 }
 
 Mp4TrackFragment *Mp4FragmentManager::getTrackFragment(uint32_t index)
@@ -735,5 +732,5 @@ bool Mp4TrackFragment::isAtFirstSample()
 
 bool Mp4FragmentManager::isEndOfFile()
 {
-	return this->reachedEof != 0;
+	return this->reachedEof;
 }

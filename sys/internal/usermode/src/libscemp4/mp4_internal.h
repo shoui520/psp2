@@ -683,7 +683,7 @@ public:
 		return &this->sidxEntries.at(index);
 	}
 	float getSidxStartTime(uint32_t index);
-	Mp4SidxEntry *getSidxEntryConst(uint32_t index);
+	float getSidxDuration(uint32_t index);
 	int loadMoof(Mp4Atom *moofAtom);
 	int dispatchBox(Mp4Atom *atom, int mode);
 	int loadNextMoof();
@@ -696,7 +696,7 @@ public:
 	uint32_t                      currentMoofIndex;
 	int32_t                       primaryTimescale;
 	int32_t                       totalMoofCount;
-	uint8_t                       reachedEof;
+	bool                          reachedEof;
 	uint8_t                       eofPad[3];
 	Mp4List<Mp4TrackFragment *>   trackFragments;
 	Mp4List<Mp4SidxEntry>         sidxEntries;
