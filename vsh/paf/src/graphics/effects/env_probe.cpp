@@ -22,6 +22,13 @@ using sce::Vectormath::Simd::Aos::Vector2;
 using sce::Vectormath::Simd::Aos::Vector3;
 
 #ifdef PAF_BUILD_2014
+static __attribute__((noinline)) Vector3 CrossVec3(const Vector3 &a, Vector3 b)
+{
+	return cross(a, b);
+}
+#endif
+
+#ifdef PAF_BUILD_2014
 PAF_VECTOR_INLINE_RESERVE(common::SharedPtr<graph::EnvProbe>)
 #endif
 
@@ -33,6 +40,12 @@ inline __attribute__((noinline)) int
 vector<common::SharedPtr<graph::EnvProbe> >::push_back(
 	const common::SharedPtr<graph::EnvProbe> &val)
 {
+#ifdef PAF_BUILD_2014
+	if (count + 1 > limit)
+		reserve(limit + 10);
+	PAF_PLACEMENT_NEW_COPY(&ptr[count], common::SharedPtr<graph::EnvProbe>, val);
+	return ++count;
+#else
 	int result;
 
 	if (count + 1 <= limit || (result = reserve(limit + 10)) != 0) {
@@ -40,6 +53,7 @@ vector<common::SharedPtr<graph::EnvProbe> >::push_back(
 		result = ++count;
 	}
 	return result;
+#endif
 }
 
 namespace graph {
@@ -265,7 +279,11 @@ inline __attribute__((always_inline)) void Trackball::Update(const math::v3 &cen
 	math::matrix turn;
 
 	if (m_start_on_sphere) {
+#ifdef PAF_BUILD_2014
+		Vector3 normal = CrossVec3(a, b);
+#else
 		Vector3 normal = cross(a, b);
+#endif
 		Vector3 axis = normal * sce::Vectormath::Simd::recipf(length(normal));
 		float c = sce_paf_cosf(angle);
 		float s = sce_paf_sinf(angle);
@@ -447,7 +465,11 @@ inline void Trackball::Update(const math::v3 &center, const math::v3 &origin,
 	math::matrix turn;
 
 	if (m_start_on_sphere) {
+#ifdef PAF_BUILD_2014
+		Vector3 normal = CrossVec3(a, b);
+#else
 		Vector3 normal = cross(a, b);
+#endif
 		Vector3 axis = normal * sce::Vectormath::Simd::recipf(length(normal));
 		float c = sce_paf_cosf(angle);
 		float s = sce_paf_sinf(angle);

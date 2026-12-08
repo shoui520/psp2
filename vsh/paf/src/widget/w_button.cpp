@@ -670,6 +670,10 @@ void Button::SetStyleAnimator(StyleType style_type)
 
 	if (style_type != STYLE_MANUAL)
 		animator = new ButtonStyleAnimator;
+#ifdef PAF_BUILD_2014
+	else
+		animator = new StyleAnimator;
+#endif
 	SetAnimator(animator);
 }
 

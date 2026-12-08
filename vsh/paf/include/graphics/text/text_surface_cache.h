@@ -41,10 +41,26 @@ public:
 /* an animated glyph: a page per frame, each shown for its delay in milliseconds (names ours) */
 class TextSurfaceAnim : public TextSurface {
 public:
+#ifdef PAF_BUILD_2014
+	inline __attribute__((always_inline)) TextSurfaceAnim(SurfacePool *pool, int32_t width,
+							      int32_t height, ImageMode format,
+							      ImageOrder order, int32_t num_page,
+							      int32_t num_level, bool reserved,
+							      bool alpha_mask)
+		: TextSurface(pool, width, height, format, order, num_page, num_level, reserved,
+			      alpha_mask)
+	{
+		m_frame_delays = new float[num_page];
+		m_frame_time = -1.0f;
+		if (m_frame_delays != NULL)
+			sce_paf_memset(m_frame_delays, 0, num_page * sizeof(float));
+	}
+#else
 	__attribute__((noinline)) TextSurfaceAnim(SurfacePool *pool, int32_t width, int32_t height,
 						  ImageMode format, ImageOrder order,
 						  int32_t num_page, int32_t num_level,
 						  bool reserved, bool alpha_mask);
+#endif
 	virtual ~TextSurfaceAnim();
 	/* the next frame shown once the frame's delay has passed */
 	virtual int32_t Prepare();

@@ -149,7 +149,14 @@ public:
 
 	virtual int32_t OnUpdate_core();
 	/* nonzero once laid out (name ours) */
+#ifdef PAF_BUILD_2014
+	virtual int32_t Layout()
+	{
+		return 1;
+	}
+#else
 	virtual int32_t Layout() = 0;
+#endif
 
 	/* the widget's adjust, and as it was at the last layout (names ours) */
 	uint32_t m_adjust_x;

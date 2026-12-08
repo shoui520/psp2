@@ -462,6 +462,7 @@ public:
 	MapGeoCoord m_from_coord;
 	MapGeoCoord m_to_coord;
 	MapGeoCoord m_bounds_sw;
+	int32_t m_bounds_flags;
 	int32_t m_height;
 	int32_t m_width;
 	int32_t m_layout_flags;
@@ -470,6 +471,7 @@ public:
 	int32_t m_tile_mode;
 	const char *m_marker_image_url;
 	MapMarkerList *m_marker_list;
+	int32_t m_marker_list_flags;
 	MapMarker m_flag_marker;
 	MapPolyline *m_polyline;
 	MapCircle *m_circle;
@@ -489,6 +491,9 @@ public:
 /* Wraps MapJsRequest JSON payloads in javascript:jscallnativebinder('...');. */
 class MapJsScriptFormatter {
 public:
+	MapJsScriptFormatter();
+	~MapJsScriptFormatter();
+
 	char *FormatZoomCommand(MapJsRequest *request);
 	char *FormatMarkerList(MapJsRequest *request);
 	char *FormatDirectionSteps(MapJsRequest *request);
@@ -571,9 +576,11 @@ public:
 	MapJsBridge *m_js_bridge;
 	uint8_t padding[16];
 	MapGeoCoord m_default_coord;
+	uint8_t m_request_pad[8];
 	MapJsRequest m_request;
 	void *m_pending_callback;
 	void *m_active_listener;
+	uint32_t m_listener_pad;
 	MapView *m_map_view;
 	MapCanvas *m_canvas;
 	bool m_auto_init;

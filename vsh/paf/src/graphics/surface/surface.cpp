@@ -709,8 +709,16 @@ int32_t Surface::DecodeImage(SurfacePool *pool, LoadOption *option, intrusive_pt
 				if (buf.buff != NULL)
 					ScePafGraphics_F4986A3A(clut.get(), buf.buff);
 			}
+#ifdef PAF_BUILD_2014
+			surf->AttachCLUT(intrusive_ptr<SurfaceCLUT>(clut));
+		} else if (decode_image->GetMode() == ImageMode_index8) {
+			/* 8-bit alpha-only format (ImageMode enum value 14) */
+			surf->SetFormat((ImageMode)14);
+		}
+#else
 		}
 		surf->AttachCLUT(intrusive_ptr<SurfaceCLUT>(clut));
+#endif
 	}
 	return 0;
 }

@@ -28,6 +28,10 @@
 #include <timer/timer.h>
 #include <widget/core/widget.h>
 #include <widget/core/uiinputlistener.h>
+
+#ifdef PAF_BUILD_2014
+PAF_LIST_NOINLINE_PUSH_BACK_TYPE(paf::ui::Event)
+#endif
 #include <widget/core/show_held.h>
 #include <widget/w_camera.h>
 #include <widget/w_scene.h>
@@ -2522,6 +2526,9 @@ void Environment::EventLoop()
 	Widget::SetBaseDestroyCount(2);
 }
 
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 int32_t Environment::CalcOrderEntry(OrderEntry *out, Widget *widget,
 				    vector<OrderEntry>::iterator begin,
 				    vector<OrderEntry>::iterator end)
@@ -2610,6 +2617,9 @@ int32_t Environment::AddOrderedWidget(Widget *widget)
 	return 0;
 }
 
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 int32_t Environment::AddModalWidget(Widget *widget, int32_t mark)
 {
 	vector<OrderEntry> &entries = m_modal_lists[m_modal_buf_index];

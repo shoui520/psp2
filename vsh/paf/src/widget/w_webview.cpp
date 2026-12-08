@@ -15,6 +15,14 @@ static const int32_t s_button_decide_event = 0x10000008;
 static const int32_t s_textbox_enter_event = 0x10000009;
 
 const char WebView::m_widget_type[] = "webview";
+
+WebControllerObserver::WebControllerObserver()
+{
+}
+
+WebControllerObserver::~WebControllerObserver()
+{
+}
 const char WebViewParam::m_param_name[] = "web_view_base";
 const char WebViewStyleParam::m_param_name[] = "style_web_view";
 

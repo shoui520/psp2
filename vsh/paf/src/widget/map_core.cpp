@@ -46,6 +46,35 @@ static uint32_t s_marker_id_pool_b[255];
 static uint32_t s_marker_id_pool_c[255];
 static uint32_t s_marker_id_pool_d[255];
 
+struct MapMarkerIdPoolGuard {
+	inline __attribute__((always_inline)) MapMarkerIdPoolGuard()
+	{
+		for (int32_t i = 0; i < 255; ++i)
+			s_marker_id_pool_a[i] = 0;
+		for (int32_t i = 0; i < 255; ++i)
+			s_marker_id_pool_b[i] = 0;
+		for (int32_t i = 0; i < 255; ++i)
+			s_marker_id_pool_c[i] = 0;
+		for (int32_t i = 0; i < 255; ++i)
+			s_marker_id_pool_d[i] = 0;
+	}
+	~MapMarkerIdPoolGuard();
+};
+
+MapMarkerIdPoolGuard::~MapMarkerIdPoolGuard()
+{
+}
+
+static MapMarkerIdPoolGuard s_marker_id_pool_guard;
+
+static void __attribute__((constructor)) InitPendingInvocations()
+{
+	for (int32_t i = 0; i < 150; ++i) {
+		s_pending_invocations[i].m_atomic_id = 0;
+		s_pending_invocations[i].m_invocation = NULL;
+	}
+}
+
 static const int32_t s_js_field_types[17] = {
 	3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 4, 3, 3
 };
@@ -935,7 +964,6 @@ MapJsRequest::MapJsRequest()
 	  m_bounds_ne(),
 	  m_default_zoom(8),
 	  m_tile_mode(0),
-	  m_marker_image_url(NULL),
 	  m_marker_list(NULL),
 	  m_flag_marker(),
 	  m_polyline(NULL),
@@ -1377,11 +1405,19 @@ int32_t MapJsRequest::SerializeDirectionSteps(char **out_buf, uint32_t *out_len)
 	return 0;
 }
 
-static char *WrapJsBinder(char *payload, uint32_t length)
+static inline char *WrapJsBinder(char *payload, uint32_t length)
 {
 	sce_paf_memcpy(payload, s_js_binder_prefix, 30);
 	sce_paf_memcpy(payload + length, s_js_binder_suffix, 3);
 	return payload;
+}
+
+__attribute__((noinline)) MapJsScriptFormatter::MapJsScriptFormatter()
+{
+}
+
+MapJsScriptFormatter::~MapJsScriptFormatter()
+{
 }
 
 char *MapJsScriptFormatter::FormatZoomCommand(MapJsRequest *request)

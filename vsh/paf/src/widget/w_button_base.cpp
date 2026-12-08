@@ -23,6 +23,10 @@
 #include <widget/w_button_base.h>
 #include <widget/w_scene.h>
 
+#ifdef PAF_BUILD_2014
+PAF_LIST_NOINLINE_PUSH_BACK_TYPE(paf::ui::WidgetSoundParam::Sound)
+#endif
+
 namespace paf {
 namespace ui {
 

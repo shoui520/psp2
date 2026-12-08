@@ -41,6 +41,12 @@ template<>
 inline __attribute__((noinline)) int
 vector<ui::RichText::Cell>::push_back(const ui::RichText::Cell &val)
 {
+#ifdef PAF_BUILD_2014
+	if (count + 1 > limit)
+		reserve(limit + 10);
+	PAF_PLACEMENT_NEW_COPY(&ptr[count], ui::RichText::Cell, val);
+	return ++count;
+#else
 	int result;
 
 	if (count + 1 <= limit || (result = reserve(limit + 10)) != 0) {
@@ -48,7 +54,41 @@ vector<ui::RichText::Cell>::push_back(const ui::RichText::Cell &val)
 		result = ++count;
 	}
 	return result;
+#endif
 }
+
+#ifdef PAF_BUILD_2014
+template<>
+inline __attribute__((noinline)) void
+list<ui::RichText::Item *, allocator<ui::RichText::Item *> >::_Splice(
+	const iterator &where, _Myt &right, const iterator &first, const iterator &last,
+	size_type num)
+{
+	_Node *fnode = first.node;
+	size_type moved = num;
+	_Node *lnode = last.node;
+
+	if (num == 0) {
+		for (iterator it = first; it.node != lnode; ++it)
+			++moved;
+	}
+
+	iterator tail = last;
+
+	--tail;
+	fnode->prev->next = lnode;
+	lnode->prev = fnode->prev;
+
+	_Node *wnode = where.node;
+
+	wnode->prev->next = fnode;
+	fnode->prev = wnode->prev;
+	wnode->prev = tail.node;
+	tail.node->next = wnode;
+	right.count -= moved;
+	count += moved;
+}
+#endif
 
 namespace ui {
 
@@ -713,6 +753,14 @@ public:
 	math::v2 m_size;
 };
 
+#ifdef PAF_BUILD_2014
+}
+}
+PAF_LIST_NOINLINE_PUSH_BACK_TYPE(paf::ui::ImageEntry)
+namespace paf {
+namespace ui {
+#endif
+
 /* turns a marked-up text into elements, its images and its links */
 class HtmlParser {
 public:
@@ -820,7 +868,9 @@ public:
 	map<string, uint32_t> m_colors;
 	RichText::ElementQueue m_queue;
 	list<ImageEntry> m_images;
+#ifndef PAF_BUILD_2014
 	list<string> m_links;
+#endif
 	const char *m_begin;
 	const char *m_end;
 	math::v4 m_size;
@@ -835,9 +885,11 @@ public:
 	float m_scale;
 	float m_font_size[8];
 	bool m_no_image_size;
+#ifndef PAF_BUILD_2014
 	bool m_no_link;
 	bool m_no_list_type;
 	uint32_t m_flags;
+#endif
 	/* a line break and a space seen since the last character, and the last character */
 	bool m_newline;
 	bool m_space;
@@ -855,7 +907,11 @@ void HtmlParser::Take(RichText::ElementQueue *queue, list<ImageEntry> *images,
 {
 	queue->Take(m_queue);
 	images->splice(images->end(), m_images);
+#ifndef PAF_BUILD_2014
 	links->splice(links->end(), m_links);
+#else
+	(void)links;
+#endif
 }
 
 bool HtmlParser::PushElement(RichText::Element *e)
@@ -1142,7 +1198,11 @@ bool HtmlParser::ParseTag()
 			if (m_cur == m_end)
 				return true;
 
+#ifdef PAF_BUILD_2014
+			string value = ReadWord(m_cur, m_end, false, false);
+#else
 			string value = ReadWord(m_cur, m_end, (m_flags & 1) != 0, false);
+#endif
 
 			if (m_cur == m_end)
 				return true;
@@ -1338,12 +1398,10 @@ int32_t RichText::Parse()
 		for (int32_t i = 0; i < 8; ++i)
 			parser.m_font_size[i] = m_font_size[i];
 		parser.m_no_image_size = m_no_image_size;
+#ifndef PAF_BUILD_2014
 		parser.m_no_link = m_no_link;
 		parser.m_no_list_type = m_no_list_type;
-#ifndef PAF_BUILD_2014
 		parser.m_flags = m_flags;
-#else
-		parser.m_flags = 0;
 #endif
 		parser.Parse();
 
@@ -1479,6 +1537,9 @@ int32_t RichText::GetItemUrl(int32_t index, string &url) const
 	return 0;
 }
 
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 int32_t RichText::GetImageUrl(int32_t index, string &url) const
 {
 	if (index < 0 || index >= (int32_t)m_images.size())
@@ -1905,10 +1966,14 @@ void RichText::LineBuilder::Run()
 			item->m_size = size;
 			item->m_pos = m_cursor;
 
+#ifdef PAF_BUILD_2014
+			m_owner->GetImageUrl(img->m_image, item->m_url);
+#else
 			int32_t index = img->m_image;
 
 			if (index >= 0 && index < (int32_t)m_owner->m_images.size())
 				item->m_url = m_owner->m_images[index].m_url;
+#endif
 			item->m_link = img->m_link;
 			++m_it;
 			Place(item, false);
@@ -2606,7 +2671,11 @@ void HtmlParser::OnOl(const string &tag, map<string, string> &attrs)
 
 	char type = 0;
 
+#ifndef PAF_BUILD_2014
 	if (!m_no_list_type) {
+#else
+	{
+#endif
 		type = '1';
 
 		map<string, string>::iterator it = attrs.find(string("type"));

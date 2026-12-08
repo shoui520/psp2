@@ -6,6 +6,50 @@
 #include <vectormath.h>
 #include <graphics/drawobj/effect_path.h>
 #include <graphics/color.h>
+
+#ifdef PAF_BUILD_2014
+#include <common/shared_ptr.h>
+namespace paf {
+namespace graph {
+namespace arl {
+class VertexBuffer;
+class Texture2D;
+}
+}
+namespace common {
+template<>
+template<>
+inline __attribute__((always_inline))
+SharedPtr<graph::arl::VertexBuffer>::SharedPtr(graph::arl::VertexBuffer *ptr)
+{
+	init(ptr, (void (*)(graph::arl::VertexBuffer *))&SharedPtr<graph::arl::VertexBuffer>::DefaultDeleter);
+}
+
+template<>
+template<>
+inline __attribute__((always_inline))
+SharedPtr<graph::arl::Texture2D>::SharedPtr(graph::arl::Texture2D *ptr)
+{
+	init(ptr, (void (*)(graph::arl::Texture2D *))&SharedPtr<graph::arl::Texture2D>::DefaultDeleter);
+}
+
+template<>
+inline __attribute__((noinline)) SharedPtr<graph::arl::VertexBuffer> &
+SharedPtr<graph::arl::VertexBuffer>::operator=(const SharedPtr<graph::arl::VertexBuffer> &src)
+{
+	if (m_ptr != src.m_ptr) {
+		Release();
+		m_ptr = src.m_ptr;
+		m_ref_counter = src.m_ref_counter;
+		if (m_ptr != NULL)
+			m_ref_counter->inc_counter();
+	}
+	return *this;
+}
+}
+}
+#endif
+
 #include <graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/effects/particles.h>
 #include "../../std/math.h"
@@ -26,6 +70,16 @@ struct HalfQuad {
 	uint16_t m_z;
 	uint16_t m_w;
 };
+
+} /* namespace */
+} /* namespace graph */
+} /* namespace paf */
+
+PAF_VECTOR_INLINE_DTOR(paf::graph::HalfQuad)
+
+namespace paf {
+namespace graph {
+namespace {
 
 static inline uint16_t FloatToHalf(float value)
 {
@@ -102,6 +156,13 @@ static void CreateGlareRampTexture(common::SharedPtr<arl::Texture2D> &out_tex, u
 	out_tex->setWrapT(arl::TEXTURE_WRAP_CLAMP_FULL_BORDER);
 }
 
+static __attribute__((noinline)) void
+AddFloat4Attribute(common::SharedPtr<arl::VertexArraySpec> spec, uint32_t attr_id, uint32_t *offset)
+{
+	spec->AddAttribute(attr_id, 4, SCE_GXM_ATTRIBUTE_FORMAT_F32, 16, *offset);
+	*offset += 16;
+}
+
 } /* namespace */
 
 ParticlesGraphics::ParticlesGraphics(const string &dir, uint32_t max_particles,
@@ -112,7 +173,9 @@ ParticlesGraphics::ParticlesGraphics(const string &dir, uint32_t max_particles,
 
 	m_instance_spec = common::SharedPtr<arl::VertexArraySpec>(
 		new arl::VertexArraySpec(SCE_GXM_INDEX_SOURCE_INSTANCE_16BIT));
-	m_instance_spec->AddAttribute(0, 4, SCE_GXM_ATTRIBUTE_FORMAT_F32, 16, 0);
+	uint32_t attr_offset = 0;
+
+	AddFloat4Attribute(m_instance_spec, 0, &attr_offset);
 
 	common::SharedPtr<arl::VertexArraySpec> quad_spec =
 		ScePafGraphics_4D1E289A(gl, arl::VertexArraySpec::ATTRIB3_F2,

@@ -43,6 +43,21 @@ static inline float Wrap(float x)
 	return x;
 }
 
+#ifdef PAF_BUILD_2014
+static __attribute__((noinline)) Vector2 UVToSphereAngles(Vector2 uv)
+{
+	Vector2 pos = mulPerElem(uv - Vector2(0.5f), Vector2(2.0f));
+	float len_sq = dot(pos, pos).getAsFloat();
+	float radius =
+		len_sq > 0.0f ?
+			sce::Vectormath::Simd::sqrtf(sce::Vectormath::Simd::floatInVec(len_sq))
+				.getAsFloat() :
+			0.0f;
+
+	return Vector2(radius * PI, sce_paf_atan2f(pos.getY(), pos.getX()));
+}
+#endif
+
 void EnvAuto::UpdateSphereMap()
 {
 	if (m_sphere_angle == m_angle)
@@ -58,10 +73,16 @@ void EnvAuto::UpdateSphereMap()
 		float v = (float)y / (float)(height - 1);
 
 		for (int32_t x = 0; x != width; x++) {
+#ifdef PAF_BUILD_2014
+			Vector2 angles = UVToSphereAngles(Vector2((float)x / (float)(width - 1), v));
+			float theta = angles.getX();
+			float phi = angles.getY();
+#else
 			Vector2 pos = mulPerElem(Vector2((float)x / (float)(width - 1), v) - Vector2(0.5f),
 						 Vector2(2.0f));
 			float theta = length(pos) * PI;
 			float phi = sce_paf_atan2f(pos.getY(), pos.getX());
+#endif
 			float radius = sce_paf_sinf(theta);
 			float dir_x = radius * sce_paf_cosf(phi);
 			float dir_y = radius * sce_paf_sinf(phi);

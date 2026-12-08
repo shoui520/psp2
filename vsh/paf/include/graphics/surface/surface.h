@@ -69,6 +69,9 @@ public:
 	static int32_t GetPixelBits(ImageMode format);
 
 	int32_t PixelsToBytes(int32_t pixels) const;
+#ifdef PAF_BUILD_2014
+	int32_t SetFormat(ImageMode format);
+#endif
 
 	ImageMode m_format;
 #ifndef PAF_BUILD_2014

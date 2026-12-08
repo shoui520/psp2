@@ -29,6 +29,10 @@
 #include <widget/w_scroll_view_base.h>
 #include <widget/w_scene.h>
 #include <widget/w_text.h>
+
+#ifdef PAF_BUILD_2014
+PAF_VECTOR_INLINE_DTOR(int16_t)
+#endif
 #include <widget/w_text_box.h>
 #include "../paf_types.h"
 
@@ -1450,7 +1454,11 @@ static inline bool IsUrlChar(uint32_t c, bool paren)
 int32_t ScePafWidget_374B1ECF(Text *text, const wstring &str)
 {
 	vector<wstring> schemes;
+#ifdef PAF_BUILD_2014
+	vector<int16_t> bits;
+#else
 	vector<uint16_t> bits;
+#endif
 
 	for (uint32_t i = 0; i < 9; i++) {
 		if (text->m_url_scheme & (1 << i)) {

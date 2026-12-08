@@ -93,6 +93,16 @@ public:
 	int32_t m_num;
 };
 
+#ifdef PAF_BUILD_2014
+}
+}
+}
+PAF_VECTOR_NOINLINE_COPY(ui::listview::CellRange)
+namespace paf {
+namespace ui {
+namespace listview {
+#endif
+
 /* orders runs of cells by where they end (name ours) */
 class CellRangeLess {
 public:

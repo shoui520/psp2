@@ -321,6 +321,32 @@ ParamKeys<math::quaternion>::ParamKeys(const char *name, math::quaternion value,
 	m_flags = flags & ~PARAM_FLAG_RANGED;
 }
 
+#ifdef PAF_BUILD_2014
+template<>
+inline __attribute__((noinline))
+ParamKeys<math::v4>::ParamKeys(const char *name, math::v4 value, uint32_t flags)
+	: m_name(name), m_flags(flags)
+{
+	for (int32_t i = 0; i < PARAM_KEY_NUM; i++)
+		m_key[i] = value;
+	if ((flags & PARAM_FLAG_CURVE) == 0 && (flags & PARAM_FLAG_PROFILE) == 0)
+		flags |= PARAM_FLAG_UNRANGED;
+	m_flags = flags & ~PARAM_FLAG_RANGED;
+}
+
+template<>
+inline __attribute__((noinline))
+ParamKeys<math::v3>::ParamKeys(const char *name, math::v3 value, uint32_t flags)
+	: m_name(name), m_flags(flags)
+{
+	for (int32_t i = 0; i < PARAM_KEY_NUM; i++)
+		m_key[i] = value;
+	if ((flags & PARAM_FLAG_CURVE) == 0 && (flags & PARAM_FLAG_PROFILE) == 0)
+		flags |= PARAM_FLAG_UNRANGED;
+	m_flags = flags & ~PARAM_FLAG_RANGED;
+}
+#endif
+
 /* Sony keeps these out of line, but for a float's */
 template<typename T>
 __attribute__((noinline)) ParamKeys<T>::ParamKeys(const char *name, T value, T min, T max,

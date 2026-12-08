@@ -23,6 +23,24 @@ using sce::Vectormath::Simd::Aos::Vector3;
 
 const char DocumentWidget::m_widget_type[] = "document_widget";
 
+#ifdef PAF_BUILD_2014
+struct DocumentTouchState {
+	__attribute__((always_inline)) DocumentTouchState() : m_scale(1.0f)
+	{
+	}
+
+	__attribute__((noinline)) ~DocumentTouchState()
+	{
+	}
+
+	vector<uint8_t> m_primary;
+	vector<uint8_t> m_secondary;
+	float m_scale;
+};
+
+static DocumentTouchState s_doc_touch_state;
+#endif
+
 const char *DocumentWidget::TypeName()
 {
 	return m_widget_type;

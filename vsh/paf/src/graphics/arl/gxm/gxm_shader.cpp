@@ -18,6 +18,22 @@ PAF_VECTOR_INLINE_RESERVE(graph::arl::ShaderObject<graph::arl::FragProgram>::Ent
 
 namespace paf {
 
+#ifdef PAF_BUILD_2014
+template<>
+inline __attribute__((noinline))
+vector<unsigned char, allocator<unsigned char> >::vector(
+	const vector<unsigned char, allocator<unsigned char> > &src) : alloc(src.alloc)
+{
+	count = 0;
+	limit = 0;
+	ptr = alloc.allocate(src.limit);
+	count = src.count;
+	limit = src.limit;
+	for (size_type i = 0; i < count; ++i)
+		PAF_PLACEMENT_NEW_COPY(&ptr[i], unsigned char, src.ptr[i]);
+}
+#endif
+
 typedef graph::arl::ShaderObject<graph::arl::VertProgram>::Entry VertProgramEntry;
 typedef graph::arl::ShaderObject<graph::arl::FragProgram>::Entry FragProgramEntry;
 
@@ -26,6 +42,12 @@ template<>
 inline __attribute__((noinline)) int
 vector<VertProgramEntry>::push_back(const VertProgramEntry &val)
 {
+#ifdef PAF_BUILD_2014
+	if (count + 1 > limit)
+		reserve(limit + 10);
+	PAF_PLACEMENT_NEW_COPY(&ptr[count], VertProgramEntry, val);
+	return ++count;
+#else
 	int result;
 
 	if (count + 1 <= limit || (result = reserve(limit + 10)) != 0) {
@@ -33,12 +55,19 @@ vector<VertProgramEntry>::push_back(const VertProgramEntry &val)
 		result = ++count;
 	}
 	return result;
+#endif
 }
 
 template<>
 inline __attribute__((noinline)) int
 vector<FragProgramEntry>::push_back(const FragProgramEntry &val)
 {
+#ifdef PAF_BUILD_2014
+	if (count + 1 > limit)
+		reserve(limit + 10);
+	PAF_PLACEMENT_NEW_COPY(&ptr[count], FragProgramEntry, val);
+	return ++count;
+#else
 	int result;
 
 	if (count + 1 <= limit || (result = reserve(limit + 10)) != 0) {
@@ -46,6 +75,7 @@ vector<FragProgramEntry>::push_back(const FragProgramEntry &val)
 		result = ++count;
 	}
 	return result;
+#endif
 }
 
 namespace graph {

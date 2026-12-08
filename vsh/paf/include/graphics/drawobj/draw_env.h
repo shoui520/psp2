@@ -486,6 +486,9 @@ public:
 
 	/* a member function of an object called, under a key of two words */
 	template<class T>
+#ifdef PAF_DRAWLAYER_NOINLINE_PUSH
+	__attribute__((noinline))
+#endif
 	void Push(uint32_t kind, uint32_t word, void (T::*func)(), T *const &object)
 	{
 		if (m_state != 1 && m_state != 0)

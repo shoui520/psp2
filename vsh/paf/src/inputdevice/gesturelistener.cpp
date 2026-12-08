@@ -36,12 +36,18 @@ int32_t GestureListener::get_id_from_bitmap(uint32_t bitmap, uint32_t idx)
 	return -1;
 }
 
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 void GestureListener::AddUserDataList(void *data)
 {
 	if (s_user_data_list.find(data) == s_user_data_list.end())
 		s_user_data_list[data] = 1;
 }
 
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 void GestureListener::IncrUserDataList(void *data)
 {
 	map<void *, uint32_t>::iterator it = s_user_data_list.find(data);

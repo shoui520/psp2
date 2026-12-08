@@ -949,6 +949,9 @@ void ScrollViewBase::SetDefaultScrollBar()
 	SetHorizontalScrollBar(CreateScrollBar(ScrollBar::SCROLL_TYPE_HORIZONTAL));
 }
 
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 ScrollViewParent::ScrollViewParent(Widget *parent, CreateParam *param)
 	: Widget(parent, param), m_transform_offset(0.0f, 0.0f, 0.0f, 0.0f),
 	  m_transform_scale(1.0f, 1.0f, 1.0f, 0.0f), m_transform(false), m_transformed(false)
@@ -1497,6 +1500,9 @@ ScrollViewSnapPoint ScrollViewBase::GetSnapPoint(int32_t snap_id)
 	return *it;
 }
 
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 int32_t ScrollViewBase::FindSnapID(const ScrollViewSnapPoint &snap_point)
 {
 	for (list<Snap>::iterator it = m_snap_list.begin(); it != m_snap_list.end(); ++it) {

@@ -85,8 +85,10 @@ public:
 		count = 0;
 	}
 
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) && !defined(PAF_STRING_NOINLINE_CTOR_CSTR)
 	inline __attribute__((always_inline)) basic_string(const _Elem *src, const _Ax &al = _Ax())
+#elif defined(PAF_STRING_NOINLINE_CTOR_CSTR)
+	__attribute__((noinline)) basic_string(const _Elem *src, const _Ax &al = _Ax())
 #else
 	basic_string(const _Elem *src, const _Ax &al = _Ax())
 #endif
@@ -266,7 +268,11 @@ public:
 		return replace(pos, len, str.ptr, 0, str.count);
 	}
 
+#ifdef PAF_STRING_NOINLINE_FIND
+	__attribute__((noinline)) size_type find(const _Elem *str, size_type pos, size_type len) const
+#else
 	size_type find(const _Elem *str, size_type pos, size_type len) const
+#endif
 	{
 		if (len == 0 && pos <= count)
 			return pos;

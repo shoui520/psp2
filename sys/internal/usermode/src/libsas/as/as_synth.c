@@ -8,7 +8,9 @@
 #include <stddef.h>
 #include <kernel/threadmgr.h>
 
+#if defined(SCE_SAS_STATIC_RUNTIME) && (defined(__SSP__) || defined(__SSP_STRONG__) || defined(__SSP_ALL__))
 #include "as_ssp.h"
+#endif
 #include "as_synth.h"
 
 /* the status of a voice with nothing to report */

@@ -117,6 +117,9 @@ graph::DrawObj *StateButtonBase::CreateDrawObj(int32_t obj)
 	}
 }
 
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 StateButtonBase::StateButtonBase(Widget *parent, CreateParam *param)
 	: ButtonBase(parent, param), m_is_checked(false), m_frame_num(2),
 #ifndef PAF_BUILD_2014

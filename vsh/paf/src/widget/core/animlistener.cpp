@@ -217,6 +217,19 @@ AnimPropertyV4 AnimListenerObj::s_prop_obj_revolution = { 0x20700, AnimListenerO
 							  AnimListenerObj::PropObjRevolutionGet };
 
 
+#ifdef PAF_BUILD_2014
+static __attribute__((noinline)) void WrapAngles(math::v4 &angle)
+{
+	const float two_pi = 6.2831855f;
+	float x = angle.extract_x();
+	angle.set_x(x - (float)(int32_t)(x / two_pi) * two_pi);
+	float y = angle.extract_y();
+	angle.set_y(y - (float)(int32_t)(y / two_pi) * two_pi);
+	float z = angle.extract_z();
+	angle.set_z(z - (float)(int32_t)(z / two_pi) * two_pi);
+}
+#endif
+
 /* the angles of the second rotation property made the shorter way round: each one that is
    further than a half turn from its target is moved a turn nearer (name ours) */
 static void ShortenAngles(math::v4 &from, const math::v4 &to)
@@ -251,12 +264,24 @@ static void ShortenAngles(math::v4 &from, const math::v4 &to)
 void AnimListenerV4::OnTick(void *tick_context, void *user_context)
 {
 	if (m_widget != NULL) {
+#ifdef PAF_BUILD_2014
+		uint32_t morph_id = 0;
+		uint32_t morph_pre = 0;
+		float morph_time = 0.0f;
+		float morph_rate = 1.0f;
+		bool morphing = m_widget->IsMorphResolution(morph_id, morph_pre, morph_time, morph_rate);
+		(void)morphing;
+#endif
 		if (m_prop != NULL) {
 			if (m_timer->m_first_tick) {
 				m_anim_data[0] = m_prop->m_cb_get(this);
 				if ((m_prop->m_type == 0x10006 && m_prop == &s_prop_rot_short) ||
-				    (m_prop->m_type == 0x20400 && m_prop == &s_prop_obj_rot_short))
+				    (m_prop->m_type == 0x20400 && m_prop == &s_prop_obj_rot_short)) {
+#ifdef PAF_BUILD_2014
+					WrapAngles(m_anim_data[0]);
+#endif
 					ShortenAngles(m_anim_data[0], m_anim_data[1]);
+				}
 			}
 
 			math::v4 t = m_timer->GetValueV4();

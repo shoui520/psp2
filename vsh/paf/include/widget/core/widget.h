@@ -342,6 +342,12 @@ template<>
 inline __attribute__((noinline)) int
 vector<ui::WidgetSoundParam::Sound>::push_back(const ui::WidgetSoundParam::Sound &val)
 {
+#ifdef PAF_BUILD_2014
+	if (count + 1 > limit)
+		reserve(limit + 10);
+	PAF_PLACEMENT_NEW_COPY(&ptr[count], ui::WidgetSoundParam::Sound, val);
+	return ++count;
+#else
 	int result;
 
 	if (count + 1 <= limit || (result = reserve(limit + 10)) != 0) {
@@ -349,6 +355,7 @@ vector<ui::WidgetSoundParam::Sound>::push_back(const ui::WidgetSoundParam::Sound
 		result = ++count;
 	}
 	return result;
+#endif
 }
 
 namespace ui {

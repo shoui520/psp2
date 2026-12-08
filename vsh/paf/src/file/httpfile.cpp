@@ -11,6 +11,11 @@
 #include <std/ctype.h>
 #include "httpfile_reader.h"
 
+#ifdef PAF_BUILD_2014
+PAF_VECTOR_NOINLINE_PUSH_BACK(paf::string, paf::allocator<paf::string>)
+PAF_VECTOR_NOINLINE_COPY(paf::string)
+#endif
+
 namespace paf {
 
 int32_t HttpFile::OpenArg::ParseUrl(Url *url)

@@ -159,6 +159,8 @@ set(swu_libgcc_SOURCES
 	${swu_libgcc}/uldivmod.S
 	${swu_libgcc}/idiv_weak.S
 	${swu_libgcc}/udiv_weak.S
+	${swu_libgcc}/idiv_ft2.S
+	${swu_libgcc}/udiv_ft2.S
 	${swu_libgcc}/div64_gnu.c
 	${swu_libgcc}/udiv64_gnu.c
 	${swu_libgcc}/d2lz.c
@@ -643,6 +645,21 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,-u,sceZlibGetCompressedData
 	-Wl,-u,png_create_read_struct
 	-Wl,-u,__aeabi_drsub
+	-Wl,-u,__aeabi_d2lz
+	-Wl,-u,__aeabi_uldivmod
+	-Wl,-u,_ZN3paf2ui22UIInputGestureListenerD1Ev
+	-Wl,-u,_ZN3paf2ui22UIInputGestureListenerD0Ev
+	-Wl,-u,_ZN14PageObservableD2Ev
+	-Wl,-u,_ZN8PageBaseD2Ev
+	-Wl,-u,_ZN3paf5graph12TextGraphicsC2EPNS_6thread6RMutexE
+	-Wl,-u,_ZN3paf5graph12TextGraphicsD2Ev
+	-Wl,-u,_ZN3paf2ui19DragGestureListenerC2EjjPv
+	-Wl,-u,_ZN3paf2ui19DragGestureListenerD2Ev
+	-Wl,-u,_ZN3paf2ui20MapJsScriptFormatterC1Ev
+	-Wl,-u,__ft2_aeabi_idiv
+	-Wl,-u,__ft2_aeabi_idivmod
+	-Wl,-u,__ft2_aeabi_uidiv
+	-Wl,-u,__ft2_aeabi_uidivmod
 	-Wl,--defsym=sceProcessParam=__sce_process_param
 	-Wl,--defsym=__stack_chk_guard=__sce_process_param
 	-Wl,--defsym=SceFt2_04DCBE87=FT_New_Memory
@@ -800,15 +817,16 @@ set_source_files_properties(
 	${PAF}/src/graphics/drawobj/web_bg_obj.cpp
 	${PAF}/src/widget/w_mapview.cpp ${PAF}/src/widget/w_webview.cpp
 	${PAF}/src/widget/map_canvas.cpp
-	${PAF}/src/widget/js_document.cpp ${PAF}/src/widget/web_rect.cpp
-	${PAF}/src/widget/web_renderer.cpp ${PAF}/src/widget/web_controller.cpp
+	${PAF}/src/widget/web_rect.cpp
+	${PAF}/src/widget/web_controller.cpp
 	${PAF}/src/widget/w_webview_base.cpp ${PAF}/src/widget/map_bg_loader.cpp
-	${PAF}/src/widget/web_context_menu_info.cpp ${PAF}/src/widget/w_document_widget.cpp
+	${PAF}/src/widget/web_context_menu_info.cpp
 	${PAF}/src/widget/web_core.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 
 set_source_files_properties(${PAF}/src/widget/text_box_ime_listener.cpp PROPERTIES
 	COMPILE_DEFINITIONS SCE_PSP2_SDK_VERSION=0x00996100)
+set_source_files_properties(${PAF}/src/widget/gesture_drag.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=50)
 set_source_files_properties(${PAF}/src/widget/w_list_view.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=25)
 set_source_files_properties(${PAF}/src/cache/cache_image.cpp ${PAF}/src/timer/timerqueue.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=16)
@@ -817,10 +835,49 @@ set_source_files_properties(${PAF}/src/graphics/surface/surface_screen.cpp
 	${PAF}/src/graphics/effects/custom_trail.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=12)
 set_source_files_properties(${PAF}/src/graphics/text/text_graphics.cpp
-	${PAF}/src/graphics/text/text_queue.cpp
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=8)
+set_source_files_properties(${PAF}/src/graphics/text/text_queue.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=20)
+set_property(SOURCE
+	${PAF}/src/job/job.cpp
+	${PAF}/src/inputdevice/inputdevice.cpp
+	${PAF}/src/graphics/text/text_queue.cpp
+	APPEND PROPERTY COMPILE_DEFINITIONS PAF_LIST_NOINLINE_ERASE)
+set_property(SOURCE
+	${PAF}/src/resource/resource_obj.cpp
+	${PAF}/src/graphics/graphmem/graphmem.cpp
+	APPEND PROPERTY COMPILE_DEFINITIONS PAF_LIST_NOINLINE_PUSH_BACK)
+set_property(SOURCE
+	${PAF}/src/widget/core/widget.cpp
+	APPEND PROPERTY COMPILE_DEFINITIONS PAF_LIST_NOINLINE_PUSH_FRONT)
+set_property(SOURCE
+	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_wizard.cpp
+	APPEND PROPERTY COMPILE_DEFINITIONS PAF_LIST_NOINLINE_COPY)
+set_property(SOURCE
+	${PAF}/src/plugin.cpp
+	${PAF}/src/versatileparam/visualparam.cpp
+	${PAF}/src/resource/resource_obj.cpp
+	APPEND PROPERTY COMPILE_DEFINITIONS PAF_MAP_NOINLINE_INDEX)
+set_property(SOURCE
+	${PAF}/src/graphics/effects/wave_renderer.cpp
+	APPEND PROPERTY COMPILE_DEFINITIONS PAF_STRING_NOINLINE_CTOR_CSTR)
+set_property(SOURCE
+	${PAF}/src/widget/w_directbar.cpp
+	APPEND PROPERTY COMPILE_DEFINITIONS PAF_STRING_NOINLINE_FIND)
+set_property(SOURCE
+	${PAF}/src/graphics/effects/particles_pattern2.cpp
+	APPEND PROPERTY COMPILE_DEFINITIONS PAF_DRAWLAYER_NOINLINE_PUSH)
+set_property(SOURCE
+	${PAF}/src/graphics/text/text_graphics.cpp
+	APPEND PROPERTY COMPILE_DEFINITIONS PAF_MATRIX_STACK_NOINLINE_LOAD PAF_LIST_NOINLINE_BEGIN_END)
+set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/page_wizard/page_wizard.cpp
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=4)
 set_source_files_properties(${PAF}/src/graphics/text/text_layout.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_shader.cpp ${PAF}/src/common/property_list.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=24)
 set_source_files_properties(${PAF}/src/timer/timer.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=29)
 set_source_files_properties(${PAF}/src/graphics/text/text_style.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=32)
+set_source_files_properties(
+	${PAF}/src/widget/map_core.cpp
+	${PAF}/src/widget/js_document.cpp
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0)

@@ -396,7 +396,9 @@ bool JpgCodec::DecodeWhole(const ImageAttribute *attr, ImageArray *images, Image
 bool JpgCodec::ReadHeader(common::SharedPtr<File> file, ImageAttribute *attr,
 			  ImageArray *images, ImageArray *cluts)
 {
+#ifndef PAF_BUILD_2014
 	m_cinfo.client_data = images->GetHeapAllocator();
+#endif
 	m_cinfo.err = jpeg_std_error(&m_error.pub);
 	m_error.pub.error_exit = ErrorExit;
 
@@ -406,6 +408,9 @@ bool JpgCodec::ReadHeader(common::SharedPtr<File> file, ImageAttribute *attr,
 		return false;
 	}
 
+#ifdef PAF_BUILD_2014
+	m_cinfo.sce_allocator = images->GetHeapAllocator();
+#endif
 	jpeg_create_decompress(&m_cinfo);
 	if (file.get() != NULL) {
 		jpeg_paf_file_src(&m_cinfo, &m_source);

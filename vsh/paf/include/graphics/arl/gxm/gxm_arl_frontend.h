@@ -149,6 +149,9 @@ public:
 	}
 
 	/* the top matrix replaced, its inverse to be worked out again (name ours) */
+#ifdef PAF_MATRIX_STACK_NOINLINE_LOAD
+	__attribute__((noinline))
+#endif
 	void Load(const math::matrix &matrix)
 	{
 		Entry &top = m_stack[m_depth - 1];

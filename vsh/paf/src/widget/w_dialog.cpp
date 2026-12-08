@@ -12,8 +12,10 @@
 namespace paf {
 namespace ui {
 
+#ifndef PAF_BUILD_2014
 /* what GetPartsWidgetId gives for a part it does not have (name ours) */
 static IDParam s_null_id("");
+#endif
 
 Dialog::Dialog(Widget *parent) : Box(parent, NULL)
 {
@@ -63,10 +65,16 @@ void Dialog::SetPartsList(const PartsList *list)
 }
 
 #ifdef PAF_BUILD_2014
-inline __attribute__((always_inline)) const IDParam &Dialog::GetPartsWidgetId(int32_t index)
+Widget *Dialog::GetPartsWidget(int32_t index)
+{
+	map<int32_t, IDParam>::iterator it = m_parts.find(index);
+
+	if (it == m_parts.end() || it->second.m_idhash == 0)
+		return NULL;
+	return FindChild(it->second, 0);
+}
 #else
 const IDParam &Dialog::GetPartsWidgetId(int32_t index)
-#endif
 {
 	map<int32_t, IDParam>::iterator it = m_parts.find(index);
 
@@ -84,6 +92,7 @@ Widget *Dialog::GetPartsWidget(int32_t index)
 		widget = FindChild(id, 0);
 	return widget;
 }
+#endif
 
 int32_t Dialog::SetPartsString(int32_t index, const wstring &str)
 {

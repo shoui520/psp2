@@ -3,7 +3,9 @@
  * the SYNTH's, its effects the PVERBs', and its calls each on the handle it was given.
  */
 #include <stdarg.h>
+#if defined(SCE_SAS_STATIC_RUNTIME) && (defined(__SSP__) || defined(__SSP_STRONG__) || defined(__SSP_ALL__))
 #include "as/as_ssp.h"
+#endif
 #include "sas_internal.h"
 #include "as/as_buss.h"
 #include "as/as_core.h"

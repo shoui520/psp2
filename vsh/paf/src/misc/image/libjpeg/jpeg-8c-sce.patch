@@ -49,6 +49,24 @@
  encode_one_block (working_state * state, JCOEFPTR block, int last_dc_val,
  		  c_derived_tbl *dctbl, c_derived_tbl *actbl)
  {
+--- a/jdapimin.c
++++ b/jdapimin.c
+@@ -49,9 +49,15 @@
+   {
+     struct jpeg_error_mgr * err = cinfo->err;
+     void * client_data = cinfo->client_data; /* ignore Purify complaint here */
++#ifdef PAF_BUILD_2014
++    void * sce_allocator = cinfo->sce_allocator;
++#endif
+     MEMZERO(cinfo, SIZEOF(struct jpeg_decompress_struct));
+     cinfo->err = err;
+     cinfo->client_data = client_data;
++#ifdef PAF_BUILD_2014
++    cinfo->sce_allocator = sce_allocator;
++#endif
+   }
+   cinfo->is_decompressor = TRUE;
+ 
 --- a/jdhuff.c
 +++ b/jdhuff.c
 @@ -632,7 +632,11 @@
@@ -156,6 +174,32 @@
  	    err->msg_parm.i[0], err->msg_parm.i[1],
  	    err->msg_parm.i[2], err->msg_parm.i[3],
  	    err->msg_parm.i[4], err->msg_parm.i[5],
+--- a/jpeglib.h
++++ b/jpeglib.h
+@@ -247,12 +247,23 @@
+ 
+ /* Common fields between JPEG compression and decompression master structs. */
+ 
++#ifdef PAF_BUILD_2014
++#define jpeg_common_fields \
++  struct jpeg_error_mgr * err;	/* Error handler module */\
++  struct jpeg_memory_mgr * mem;	/* Memory manager module */\
++  struct jpeg_progress_mgr * progress; /* Progress monitor, or NULL if none */\
++  void * client_data;		/* Available for use by application */\
++  boolean is_decompressor;	/* So common code can tell which is which */\
++  int global_state;		/* For checking call sequence validity */\
++  void * sce_allocator		/* SCE 2014: PAF heap allocator */
++#else
+ #define jpeg_common_fields \
+   struct jpeg_error_mgr * err;	/* Error handler module */\
+   struct jpeg_memory_mgr * mem;	/* Memory manager module */\
+   struct jpeg_progress_mgr * progress; /* Progress monitor, or NULL if none */\
+   void * client_data;		/* Available for use by application */\
+   boolean is_decompressor;	/* So common code can tell which is which */\
+   int global_state		/* For checking call sequence validity */
++#endif
+ 
+ /* Routines that are to be used by both halves of the library are declared
 --- a/jmemnobs.c
 +++ b/jmemnobs.c
 @@ -19,6 +19,7 @@
@@ -172,7 +216,7 @@
  {
 -  return (void *) malloc(sizeofobject);
 +#ifdef PAF_BUILD_2014
-+  return jpeg_paf_malloc_small(cinfo->client_data, sizeofobject);	/* SCE */
++  return jpeg_paf_malloc_small(cinfo->sce_allocator, sizeofobject);	/* SCE */
 +#else
 +  return jpeg_paf_malloc(sizeofobject, cinfo->client_data);	/* SCE */
 +#endif
@@ -183,7 +227,7 @@
  {
 -  free(object);
 +#ifdef PAF_BUILD_2014
-+  jpeg_paf_free_small(cinfo->client_data, object);	/* SCE */
++  jpeg_paf_free_small(cinfo->sce_allocator, object);	/* SCE */
 +#else
 +  jpeg_paf_free(object, cinfo->client_data);	/* SCE */
 +#endif
@@ -196,7 +240,7 @@
  {
 -  return (void FAR *) malloc(sizeofobject);
 +#ifdef PAF_BUILD_2014
-+  return (void FAR *) jpeg_paf_malloc_large(cinfo->client_data, sizeofobject);	/* SCE */
++  return (void FAR *) jpeg_paf_malloc_large(cinfo->sce_allocator, sizeofobject);	/* SCE */
 +#else
 +  return (void FAR *) jpeg_paf_memalign(64, sizeofobject, cinfo->client_data);	/* SCE */
 +#endif
@@ -207,7 +251,7 @@
  {
 -  free(object);
 +#ifdef PAF_BUILD_2014
-+  jpeg_paf_free_large(cinfo->client_data, object);	/* SCE */
++  jpeg_paf_free_large(cinfo->sce_allocator, object);	/* SCE */
 +#else
 +  jpeg_paf_free(object, cinfo->client_data);	/* SCE */
 +#endif

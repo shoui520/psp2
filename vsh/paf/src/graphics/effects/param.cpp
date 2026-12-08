@@ -228,6 +228,68 @@ struct ParamCurveRoot {
 
 /* a Hermite curve's keys (p0, p1, m0, m1), its polynomial and its bounds (names ours) */
 struct ParamCurve {
+#ifdef PAF_BUILD_2014
+	__attribute__((noinline)) ParamCurve(const math::v4 &k)
+	{
+		keys = k;
+		float start_val = keys.extract_x();
+		float end_val = keys.extract_y();
+		float start_tangent = keys.extract_z();
+		float end_tangent = keys.extract_w();
+
+		coef = math::v4(2.0f * start_val - 2.0f * end_val + start_tangent + end_tangent,
+				-3.0f * start_val + 3.0f * end_val - 2.0f * start_tangent - end_tangent,
+				start_tangent, start_val);
+
+		float a = coef.extract_x();
+		float b = coef.extract_y();
+		float c = coef.extract_z();
+		float d = coef.extract_w();
+		float slope_a = 3.0f * a;
+		float slope_b = 2.0f * b;
+		float disc = slope_b * slope_b - 4.0f * slope_a * c;
+		ParamCurveRoot roots[2];
+
+		roots[0].valid = false;
+		roots[1].valid = false;
+		if (disc >= 0.0f) {
+			float scale = 1.0f / (2.0f * slope_a);
+
+			if (disc <= 0.0f) {
+				roots[0].t = math::v2(-slope_b * scale, -slope_b * scale);
+				roots[0].valid = true;
+			} else {
+				float root = sce::Vectormath::Simd::sqrtf(
+					sce::Vectormath::Simd::floatInVec(disc)).getAsFloat();
+
+				roots[0].t = math::v2((-slope_b + root) * scale, (-slope_b + root) * scale);
+				roots[0].valid = true;
+				roots[1].t = math::v2((-slope_b - root) * scale, (-slope_b - root) * scale);
+				roots[1].valid = true;
+			}
+		}
+
+		float lo_y = start_val < end_val ? start_val : end_val;
+		float hi_y = start_val > end_val ? start_val : end_val;
+
+		lo = math::v2(0.0f, lo_y);
+		hi = math::v2(1.0f, hi_y);
+		for (int32_t i = 0; i < 2; i++) {
+			if (!roots[i].valid)
+				continue;
+
+			float t = roots[i].t.extract_x();
+			float value = ((a * t + b) * t + c) * t + d;
+
+			if (t < 0.0f || t > 1.0f)
+				continue;
+			if (value < lo.extract_y())
+				lo.set_y(value);
+			if (value > hi.extract_y())
+				hi.set_y(value);
+		}
+	}
+#endif
 	math::v4 keys;
 	math::v4 coef;
 	math::v2 lo;
@@ -250,6 +312,10 @@ void ParamKeys<math::v4>::Normalize()
 	if (!vector || (m_flags & PARAM_FLAG_CURVE) == 0)
 		return;
 
+#ifdef PAF_BUILD_2014
+	ParamCurve curve(m_key[PARAM_KEY_EDIT]);
+	m_key[PARAM_KEY_EDIT] = curve.keys;
+#else
 	ParamCurve curve;
 
 	curve.keys = m_key[PARAM_KEY_EDIT];
@@ -313,6 +379,7 @@ void ParamKeys<math::v4>::Normalize()
 			curve.hi.set_y(value);
 	}
 	m_key[PARAM_KEY_EDIT] = curve.keys;
+#endif
 }
 
 }

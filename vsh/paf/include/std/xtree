@@ -92,7 +92,9 @@ public:
 		/* In order: the leftmost node of the right subtree, else the first ancestor on the left. */
 		iterator &operator++()
 		{
+#ifndef PAF_BUILD_2014
 			if (node != NULL) {
+#endif
 				if (!node->right->isnil) {
 					_Node *n = node->right;
 
@@ -106,7 +108,9 @@ public:
 						node = parent;
 					node = parent;
 				}
+#ifndef PAF_BUILD_2014
 			}
+#endif
 			return *this;
 		}
 
@@ -122,7 +126,9 @@ public:
 		   subtree, else the first ancestor on the right. */
 		iterator &operator--()
 		{
+#ifndef PAF_BUILD_2014
 			if (node != NULL) {
+#endif
 				if (node->isnil) {
 					node = node->right;
 				} else if (!node->left->isnil) {
@@ -136,7 +142,9 @@ public:
 						node = parent;
 					node = parent;
 				}
+#ifndef PAF_BUILD_2014
 			}
+#endif
 			return *this;
 		}
 
@@ -209,7 +217,11 @@ public:
 
 	iterator begin()
 	{
+#ifdef PAF_BUILD_2014
+		return iterator(head->left);
+#else
 		return iterator(head != NULL ? head->left : NULL);
+#endif
 	}
 
 	iterator end()
@@ -240,7 +252,11 @@ public:
 		_Tidy();
 	}
 
+#ifdef PAF_BUILD_2014
+	__attribute__((noinline)) void erase(iterator where);
+#else
 	void erase(iterator where);
+#endif
 	/* the node itself unlinked and deleted (libpaf_web_map_view's location answers call it
 	   for an iterator's node) */
 	void _Erase(_Node *erasednode);
@@ -254,8 +270,10 @@ private:
 	/* The node of key, else the nil node it ends at; NULL without a head. */
 	_Node *_Find(const key_type &key) const
 	{
+#ifndef PAF_BUILD_2014
 		if (head == NULL)
 			return NULL;
+#endif
 
 		_Node *node = head->parent;
 
@@ -272,8 +290,10 @@ private:
 
 	void _Lrotate(_Node *where)
 	{
+#ifndef PAF_BUILD_2014
 		if (head == NULL)
 			return;
+#endif
 
 		_Node *node = where->right;
 
@@ -293,8 +313,10 @@ private:
 
 	void _Rrotate(_Node *where)
 	{
+#ifndef PAF_BUILD_2014
 		if (head == NULL)
 			return;
+#endif
 
 		_Node *node = where->left;
 
@@ -324,13 +346,11 @@ __attribute__((noinline)) _Tree<_Traits>::_Tree() : count(0)
 	_Node *node = (_Node *)operator new(sizeof(_Node));
 
 	head = node;
-	if (node != NULL) {
-		node->parent = node;
-		node->left = node;
-		node->right = node;
-		node->color = _Black;
-		head->isnil = true;
-	}
+	node->parent = node;
+	node->left = node;
+	node->right = node;
+	node->color = _Black;
+	head->isnil = true;
 }
 #endif
 
@@ -344,7 +364,9 @@ _Tree<_Traits>::_Tree(const _Tree &src) : count(0)
 		ScePafStdc_D608246A();
 #endif
 	head = node;
+#ifndef PAF_BUILD_2014
 	if (node != NULL) {
+#endif
 		node->parent = node;
 		node->left = node;
 		node->right = node;
@@ -352,7 +374,11 @@ _Tree<_Traits>::_Tree(const _Tree &src) : count(0)
 		_Node *nil = head;
 
 		nil->isnil = true;
+#ifdef PAF_BUILD_2014
+		if (!src.head->parent->isnil) {
+#else
 		if (src.head != NULL && !src.head->parent->isnil) {
+#endif
 			_Node *root = _Copy(nil, src.head->parent);
 
 			nil = head;
@@ -374,7 +400,9 @@ _Tree<_Traits>::_Tree(const _Tree &src) : count(0)
 				count = src.count;
 			}
 		}
+#ifndef PAF_BUILD_2014
 	}
+#endif
 }
 
 /* A copy of src's subtree under parent, the colours kept. */
@@ -400,8 +428,10 @@ typename _Tree<_Traits>::_Node *_Tree<_Traits>::_Copy(_Node *parent, const _Node
 template<class _Traits>
 void _Tree<_Traits>::_Rebalance(_Node *node)
 {
+#ifndef PAF_BUILD_2014
 	if (head == NULL)
 		return;
+#endif
 
 	node->color = _Red;
 	while (node != head->parent && node->parent->color != _Black) {
@@ -447,15 +477,19 @@ void _Tree<_Traits>::_Rebalance(_Node *node)
 template<class _Traits>
 typename _Tree<_Traits>::_Node *_Tree<_Traits>::_Insert(const value_type &val, bool *inserted)
 {
+#ifndef PAF_BUILD_2014
 	if (head == NULL)
 		return NULL;
+#endif
 
 	_Node *where = head;
 	_Node *node = head->parent;
 	int dir = 0;
 
+#ifndef PAF_BUILD_2014
 	if (inserted != NULL)
 		*inserted = false;
+#endif
 	while (!node->isnil) {
 		where = node;
 		if (comp(_Traits::_Kfn(val), _Traits::_Kfn(node->value))) {
@@ -465,6 +499,10 @@ typename _Tree<_Traits>::_Node *_Tree<_Traits>::_Insert(const value_type &val, b
 			node = node->right;
 			dir = 1;
 		} else {
+#ifdef PAF_BUILD_2014
+			if (inserted != NULL)
+				*inserted = false;
+#endif
 			return node;
 		}
 	}
@@ -474,9 +512,9 @@ typename _Tree<_Traits>::_Node *_Tree<_Traits>::_Insert(const value_type &val, b
 #ifndef PAF_BUILD_2014
 	if (newnode == NULL)
 		ScePafStdc_D608246A();
-#endif
 	if (newnode == NULL)
 		return head;
+#endif
 	new (newnode) _Node(where, head, head, val);
 	if (dir == 0) {
 		_Node *root = head;
@@ -517,8 +555,10 @@ typename _Tree<_Traits>::iterator _Tree<_Traits>::find(const key_type &key) cons
 template<class _Traits>
 void _Tree<_Traits>::_Tidy()
 {
+#ifndef PAF_BUILD_2014
 	if (head == NULL)
 		return;
+#endif
 
 	_Node *node = head->left;
 
@@ -551,8 +591,10 @@ void _Tree<_Traits>::_Tidy()
 template<class _Traits>
 void _Tree<_Traits>::_EraseFixup(_Node *fixnode, _Node *fixnodeparent)
 {
+#ifndef PAF_BUILD_2014
 	if (head == NULL)
 		return;
+#endif
 
 	while (!fixnodeparent->isnil && fixnode->color == _Black) {
 		if (fixnode == fixnodeparent->left) {
@@ -620,8 +662,10 @@ void _Tree<_Traits>::_Erase(_Node *erasednode)
 {
 	_Node *nil = head;
 
+#ifndef PAF_BUILD_2014
 	if (nil == NULL)
 		return;
+#endif
 
 	_Node *pnode;
 	_Node *fixnodeparent;
@@ -703,16 +747,27 @@ void _Tree<_Traits>::erase(const key_type &key)
 {
 	_Node *node = _Find(key);
 
+#ifdef PAF_BUILD_2014
+	if (!node->isnil)
+#else
 	if (node != NULL && !node->isnil)
+#endif
 		_Erase(node);
 }
 
 /* By its key: the node itself is unlinked by _Erase. */
 template<class _Traits>
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 void _Tree<_Traits>::erase(iterator where)
 {
+#ifdef PAF_BUILD_2014
+	erase(_Traits::_Kfn(where.node->value));
+#else
 	if (where.node != NULL)
 		erase(_Traits::_Kfn(where.node->value));
+#endif
 }
 
 template<class _Traits>
@@ -725,6 +780,21 @@ void _Tree<_Traits>::erase(iterator first, iterator last)
 }
 
 /* _Tree<Traits>::_Tree inline, for types where Sony's 2014 build inlines it into map::map */
+#ifdef PAF_BUILD_2014
+#define PAF_TREE_INLINE_CTOR(...) \
+	namespace paf { \
+	template<> inline __attribute__((always_inline)) _Tree<__VA_ARGS__ >::_Tree() : count(0) \
+	{ \
+		_Node *node = (_Node *)operator new(sizeof(_Node)); \
+		head = node; \
+		node->parent = node; \
+		node->left = node; \
+		node->right = node; \
+		node->color = _Black; \
+		head->isnil = true; \
+	} \
+	}
+#else
 #define PAF_TREE_INLINE_CTOR(...) \
 	namespace paf { \
 	template<> inline __attribute__((always_inline)) _Tree<__VA_ARGS__ >::_Tree() : count(0) \
@@ -740,14 +810,40 @@ void _Tree<_Traits>::erase(iterator first, iterator last)
 		} \
 	} \
 	}
+#endif
+
+#ifdef PAF_BUILD_2014
+#define PAF_TREE_HEAD_GUARD_VOID
+#define PAF_TREE_HEAD_GUARD_NULL
+#define PAF_TREE_INSERT_INIT_FALSE(inserted)
+#define PAF_TREE_INSERT_DUP_FALSE(inserted) \
+		if ((inserted) != NULL) \
+			*(inserted) = false;
+#define PAF_TREE_INSERT_NEWNODE_CHECK(newnode)
+#else
+#define PAF_TREE_HEAD_GUARD_VOID \
+		if (head == NULL) \
+			return;
+#define PAF_TREE_HEAD_GUARD_NULL \
+		if (head == NULL) \
+			return NULL;
+#define PAF_TREE_INSERT_INIT_FALSE(inserted) \
+		if ((inserted) != NULL) \
+			*(inserted) = false;
+#define PAF_TREE_INSERT_DUP_FALSE(inserted)
+#define PAF_TREE_INSERT_NEWNODE_CHECK(newnode) \
+		if ((newnode) == NULL) \
+			ScePafStdc_D608246A(); \
+		if ((newnode) == NULL) \
+			return head;
+#endif
 
 /* _Tree<Traits>::_Rebalance inline, for types where Sony's 2014 build inlines it into _Insert */
 #define PAF_TREE_INLINE_REBALANCE(...) \
 	namespace paf { \
 	template<> inline __attribute__((always_inline)) void _Tree<__VA_ARGS__ >::_Rebalance(_Node *node) \
 	{ \
-		if (head == NULL) \
-			return; \
+		PAF_TREE_HEAD_GUARD_VOID \
 		node->color = _Red; \
 		while (node != head->parent && node->parent->color != _Black) { \
 			if (node->parent == node->parent->parent->left) { \
@@ -794,8 +890,7 @@ void _Tree<_Traits>::erase(iterator first, iterator last)
 	template<> inline __attribute__((noinline)) void _Tree<__VA_ARGS__ >::_Erase(_Node *erasednode) \
 	{ \
 		_Node *nil = head; \
-		if (nil == NULL) \
-			return; \
+		PAF_TREE_HEAD_GUARD_VOID \
 		_Node *pnode; \
 		_Node *fixnodeparent; \
 		if (erasednode->left->isnil || erasednode->right->isnil) { \
@@ -866,26 +961,16 @@ void _Tree<_Traits>::erase(iterator first, iterator last)
 	}
 
 /* _Tree<Traits>::_Insert out of line, for maps where Sony keeps _Insert out of line */
-#ifdef PAF_BUILD_2014
-#define PAF_TREE_INSERT_NULL_CHECK(newnode)
-#else
-#define PAF_TREE_INSERT_NULL_CHECK(newnode) \
-		if ((newnode) == NULL) \
-			ScePafStdc_D608246A();
-#endif
-
 #define PAF_TREE_NOINLINE_INSERT(...) \
 	namespace paf { \
 	template<> inline __attribute__((noinline)) \
 	_Tree<__VA_ARGS__ >::_Node *_Tree<__VA_ARGS__ >::_Insert(const value_type &val, bool *inserted) \
 	{ \
-		if (head == NULL) \
-			return NULL; \
+		PAF_TREE_HEAD_GUARD_NULL \
 		_Node *where = head; \
 		_Node *node = head->parent; \
 		int dir = 0; \
-		if (inserted != NULL) \
-			*inserted = false; \
+		PAF_TREE_INSERT_INIT_FALSE(inserted) \
 		while (!node->isnil) { \
 			where = node; \
 			if (comp(_Traits::_Kfn(val), _Traits::_Kfn(node->value))) { \
@@ -895,13 +980,12 @@ void _Tree<_Traits>::erase(iterator first, iterator last)
 				node = node->right; \
 				dir = 1; \
 			} else { \
+				PAF_TREE_INSERT_DUP_FALSE(inserted) \
 				return node; \
 			} \
 		} \
 		_Node *newnode = (_Node *)operator new(sizeof(_Node)); \
-		PAF_TREE_INSERT_NULL_CHECK(newnode) \
-		if (newnode == NULL) \
-			return head; \
+		PAF_TREE_INSERT_NEWNODE_CHECK(newnode) \
 		new (newnode) _Node(where, head, head, val); \
 		if (dir == 0) { \
 			_Node *root = head; \

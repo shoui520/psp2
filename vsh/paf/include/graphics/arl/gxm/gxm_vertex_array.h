@@ -76,7 +76,11 @@ public:
 		uint16_t m_offset;
 	};
 
+#ifdef PAF_BUILD_2014
+	__attribute__((always_inline)) VertexArraySpec(SceGxmIndexSource index_source)
+#else
 	VertexArraySpec(SceGxmIndexSource index_source)
+#endif
 	{
 		for (int32_t i = 0; i < MAX_ATTRIBUTES; i++) {
 			m_attributes[i].m_slot = -1;
@@ -147,7 +151,11 @@ public:
 /* vertices laid out by a spec, copied into video memory */
 class VertexArray {
 public:
+#ifdef PAF_BUILD_2014
+	__attribute__((always_inline)) VertexArray()
+#else
 	VertexArray()
+#endif
 	{
 	}
 

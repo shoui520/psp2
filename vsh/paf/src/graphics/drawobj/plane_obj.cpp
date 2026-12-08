@@ -680,8 +680,13 @@ void PlaneObj::SetDivCenterPos(float pos)
 
 /* the size a box of box_size fits the texture's inside (its size less the margins) to, keeping
    its aspect, on the axis; and the size of the whole texture at that scale (name ours) */
+#ifdef PAF_BUILD_2014
+static __attribute__((noinline)) float FitAspect(uint32_t axis, math::v2 box_size, math::v2 tex_size,
+						 math::v2 margins, float *extent)
+#else
 static inline float FitAspect(uint32_t axis, math::v2 box_size, math::v2 tex_size,
 			      math::v2 margins, float *extent)
+#endif
 {
 	float width = box_size.getImpl().getX();
 	float height = box_size.getImpl().getY();

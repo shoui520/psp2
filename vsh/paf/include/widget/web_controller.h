@@ -178,13 +178,8 @@ public:
  */
 class WebControllerObserver {
 public:
-	WebControllerObserver()
-	{
-	}
-
-	virtual ~WebControllerObserver()
-	{
-	}
+	WebControllerObserver();
+	virtual ~WebControllerObserver();
 
 	virtual void OnStartLoad()
 	{

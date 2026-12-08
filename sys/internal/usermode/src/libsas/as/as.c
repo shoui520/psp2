@@ -8,7 +8,9 @@
 #include <stddef.h>
 #include <kernel/threadmgr.h>
 
+#if defined(SCE_SAS_STATIC_RUNTIME) && (defined(__SSP__) || defined(__SSP_STRONG__) || defined(__SSP_ALL__))
 #include "as_ssp.h"
+#endif
 #if defined(SCE_SAS_STATIC_RUNTIME) && defined(PAF_BUILD_2014)
 #define SCE_SAS_AS_OUTLINE_LOCKS
 #endif

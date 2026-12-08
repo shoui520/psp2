@@ -1324,12 +1324,16 @@ diff -ruN a/libtiff/tif_jpeg.c b/libtiff/tif_jpeg.c
  }
  
  static uint32
-@@ -1939,6 +1942,9 @@
+@@ -1939,6 +1942,13 @@
      else
          decompress = 1;
  
 +    /* SCE: libjpeg allocates from the TIFF's heap (jmem_paf) */
++#ifdef PAF_BUILD_2014
++    sp->cinfo.comm.sce_allocator = tif->tif_memptr;
++#else
 +    sp->cinfo.comm.client_data = tif->tif_memptr;
++#endif
 +
      /*
       * Initialize libjpeg.

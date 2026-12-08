@@ -5,7 +5,9 @@
 
 #include <stddef.h>
 
+#if defined(SCE_SAS_STATIC_RUNTIME) && (defined(__SSP__) || defined(__SSP_STRONG__) || defined(__SSP_ALL__))
 #include "as_ssp.h"
+#endif
 #include "as_task.h"
 
 int sceSasAsTaskListCreate(SceSasAsAllocator *allocator, SceUInt32 capacity, SceSasAsTaskList **list)

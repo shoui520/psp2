@@ -218,6 +218,7 @@ release:
 	return ret;
 }
 
+#ifndef PAF_BUILD_2014
 TextSurfaceAnim::TextSurfaceAnim(SurfacePool *pool, int32_t width, int32_t height,
 				 ImageMode format, ImageOrder order, int32_t num_page,
 				 int32_t num_level, bool reserved, bool alpha_mask)
@@ -229,6 +230,7 @@ TextSurfaceAnim::TextSurfaceAnim(SurfacePool *pool, int32_t width, int32_t heigh
 	if (m_frame_delays != NULL)
 		sce_paf_memset(m_frame_delays, 0, num_page * sizeof(float));
 }
+#endif
 
 TextSurfaceAnim::~TextSurfaceAnim()
 {

@@ -30,6 +30,23 @@ static inline float RandomValue()
 	return (float)((uint32_t)sce_paf_rand() % 2056) * 2.0f / 2056.0f - 1.0f;
 }
 
+#ifdef PAF_BUILD_2014
+static __attribute__((noinline)) floatInVec PhillipsSpectrum(Vector2 k, Vector2 wind,
+							     floatInVec length2, floatInVec log_a)
+{
+	floatInVec k_len_sq = dot(k, k);
+
+	if ((k_len_sq == floatInVec(0.0f)).getAsBool())
+		return floatInVec(0.0f);
+
+	floatInVec e = sce::Vectormath::Simd::expf(log_a - recipf(k_len_sq * length2));
+	Vector2 dir = k * recipf(sce::Vectormath::Simd::sqrtf(k_len_sq));
+	floatInVec w = dot(dir, wind);
+
+	return e * recipf(k_len_sq * k_len_sq) * w * w;
+}
+#endif
+
 void FFTWaveSurface::GenerateH0()
 {
 	float wind_dir = m_param.m_wind_dir;
@@ -44,6 +61,10 @@ void FFTWaveSurface::GenerateH0()
 	for (int32_t y = 0; y < m_height; y++) {
 		for (int32_t x = 0; x < m_width; x++, i++) {
 			Vector2 k = mulPerElem(scale, Vector2((float)x, (float)y));
+#ifdef PAF_BUILD_2014
+			floatInVec phillips = PhillipsSpectrum(k, wind, floatInVec(length2),
+							       floatInVec(m_param.m_log_a));
+#else
 			floatInVec k_len_sq = dot(k, k);
 			floatInVec phillips(0.0f);
 
@@ -55,6 +76,7 @@ void FFTWaveSurface::GenerateH0()
 
 				phillips = e * recipf(k_len_sq * k_len_sq) * w * w;
 			}
+#endif
 			m_h0[i] = math::v2(m_random.m_data[i].getImpl() *
 					   sce::Vectormath::Simd::sqrtf(phillips) *
 					   floatInVec(0.70710678f));

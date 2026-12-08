@@ -65,6 +65,9 @@ static VersatileParam *s_debug_widget_param;
  */
 void Plugin::RegistFactoryTable(const char *name, ui::FactoryFuncTable table)
 {
+#ifdef PAF_BUILD_2014
+	s_factory_table[string(name)] = table;
+#else
 	typedef map<string, ui::FactoryFuncTable> Table;
 
 	const string &key = string(name);
@@ -72,6 +75,7 @@ void Plugin::RegistFactoryTable(const char *name, ui::FactoryFuncTable table)
 	ui::FactoryFuncTable &entry = s_factory_table._Insert(Table::value_type(key, ui::FactoryFuncTable()), NULL)->value.second;
 
 	entry = table;
+#endif
 }
 
 void Plugin::RemoveFactoryTable(const char *name)
@@ -84,6 +88,9 @@ void Plugin::RemoveFactoryTable(const char *name)
 
 void Plugin::RegistFactoryDrawObj(const char *name, ui::FactoryFuncDrawObj table)
 {
+#ifdef PAF_BUILD_2014
+	s_factory_drawobj_table[string(name)] = table;
+#else
 	typedef map<string, ui::FactoryFuncDrawObj> Table;
 
 	const string &key = string(name);
@@ -91,6 +98,7 @@ void Plugin::RegistFactoryDrawObj(const char *name, ui::FactoryFuncDrawObj table
 	ui::FactoryFuncDrawObj &entry = s_factory_drawobj_table._Insert(Table::value_type(key, ui::FactoryFuncDrawObj()), NULL)->value.second;
 
 	entry = table;
+#endif
 }
 
 void Plugin::RemoveFactoryDrawObj(const char *name)
@@ -1083,6 +1091,9 @@ ui::Widget *Plugin::GetNodeEntity_Widget(const IDParam &id) const
 	return it->second;
 }
 
+#ifdef PAF_BUILD_2014
+__attribute__((always_inline))
+#endif
 ui::Widget *Plugin::GetNodeEntity_Widget(const cxml::Element &node) const
 {
 	IDParam id(s_empty_name, 0);
@@ -1130,9 +1141,13 @@ __attribute__((noinline)) void Plugin::SetNodeEntity_CreatePage(const IDParam &i
 	if (page != NULL) {
 		string key(name);
 
+#ifdef PAF_BUILD_2014
+		m_create_page_table[key] = page;
+#else
 		/* map::operator[], inlined */
 		m_create_page_table._Insert(Table::value_type(key, NULL), NULL)->value.second =
 			page;
+#endif
 	} else {
 		m_create_page_table.erase(string(name));
 	}
@@ -1254,6 +1269,9 @@ void Plugin::PageActivateActually()
 	GetNodeEntity_Widget(*m_last_active_page_node);
 }
 
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 void Plugin::PageActivate(const cxml::Element &node)
 {
 	if (!m_initialized)
@@ -1488,6 +1506,9 @@ void ScePafToplevel_2E1F0393(Plugin *plugin, const cxml::Element &elm, ui::Widge
 
 namespace paf {
 
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 ui::HandlerCB Plugin::GetInitEventHandler(const IDParam &id) const
 {
 	map<uint32_t, int32_t>::iterator it = m_event_handler_name_table.find(id.m_idhash);

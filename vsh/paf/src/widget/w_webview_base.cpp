@@ -563,7 +563,7 @@ void WebViewBase::SendKeyLeft()
 {
 	DocumentWidget *doc = FindDocumentWidget();
 
-	if (doc != NULL && doc->m_renderer != NULL)
+	if (doc != NULL)
 		doc->m_renderer->HandleKeyEvent(37);
 }
 
@@ -571,7 +571,7 @@ void WebViewBase::SendKeyRight()
 {
 	DocumentWidget *doc = FindDocumentWidget();
 
-	if (doc != NULL && doc->m_renderer != NULL)
+	if (doc != NULL)
 		doc->m_renderer->HandleKeyEvent(39);
 }
 
@@ -579,7 +579,7 @@ void WebViewBase::SendKeyBackspace()
 {
 	DocumentWidget *doc = FindDocumentWidget();
 
-	if (doc != NULL && doc->m_renderer != NULL)
+	if (doc != NULL)
 		doc->m_renderer->HandleKeyEvent(8);
 }
 
@@ -736,7 +736,8 @@ void WebViewBase::HandleDebugMagic(const string &command)
 
 #ifdef PAF_BUILD_2014
 		sample_date = datetime::DateTime::Now();
-		sample_date = datetime::DateTime::Now();
+		(void)datetime::DateTime::ConvertDateTimeToRtcTick(sample_date);
+		(void)datetime::DateTime::ConvertDateTimeToRtcTick(sample_date);
 #else
 		sample_date = datetime::DateTime::UTC();
 		sample_date = datetime::DateTime::UTC();

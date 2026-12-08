@@ -64,7 +64,11 @@ protected:
 	}
 
 public:
+#ifdef PAF_BUILD_2014
+	inline __attribute__((always_inline)) UITouchListener(Environment *env, uint32_t port)
+#else
 	inline __attribute__((noinline)) UITouchListener(Environment *env, uint32_t port)
+#endif
 		: UIInputGestureListener(env), m_port(port)
 	{
 		m_type = inputdevice::DEVICE_TYPE_TOUCHSCREEN_FRONT;

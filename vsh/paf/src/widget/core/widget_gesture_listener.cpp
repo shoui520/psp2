@@ -69,6 +69,9 @@ static inline __attribute__((always_inline)) int32_t CountTouches(uint32_t bitma
 	return count;
 }
 
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 DragGestureListener::DragGestureListener(uint32_t port, uint32_t touch_id, void *user_data)
 	: MultiTouchGestureListener(port, touch_id, user_data, 1), m_drag(NULL), m_param(),
 	  m_flick(NULL), m_pixel_per_mm(0.0f), m_state(STATE_NONE), m_start_x(0.0f), m_start_y(0.0f),
@@ -90,6 +93,9 @@ DragGestureListener::DragGestureListener(uint32_t port, uint32_t touch_id, void 
 	m_flick = &DragFlickParam::Get();
 }
 
+#ifdef PAF_BUILD_2014
+__attribute__((noinline))
+#endif
 DragGestureListener::~DragGestureListener()
 {
 	delete m_drag;

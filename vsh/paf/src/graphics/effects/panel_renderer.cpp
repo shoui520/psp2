@@ -20,6 +20,29 @@ inline __attribute__((noinline)) ParamSetInstance<PointLightSphereParamSet>::~Pa
 }
 }
 
+namespace paf {
+namespace graph {
+namespace arl {
+class VertexArraySpec;
+}
+}
+}
+#ifdef PAF_BUILD_2014
+#include <common/shared_ptr.h>
+namespace paf {
+namespace common {
+template<>
+inline __attribute__((noinline))
+SharedPtr<graph::arl::VertexArraySpec>::SharedPtr(const SharedPtr<graph::arl::VertexArraySpec> &src)
+	: m_ptr(src.m_ptr), m_ref_counter(src.m_ref_counter)
+{
+	if (m_ptr != NULL)
+		m_ref_counter->inc_counter();
+}
+}
+}
+#endif
+
 #include <graphics/color.h>
 #include <graphics/arl/gxm/gxm_arl_frontend.h>
 #include <graphics/drawobj/effect_path.h>
@@ -31,6 +54,10 @@ inline __attribute__((noinline)) ParamSetInstance<PointLightSphereParamSet>::~Pa
 #include <graphics/gutil.h>
 #include <src/common/frame_count.h>
 #include "../../std/math.h"
+
+#ifdef PAF_BUILD_2014
+PAF_VECTOR_NOINLINE_DTOR_TYPE(paf::math::v2)
+#endif
 
 using sce::Vectormath::Simd::Aos::Vector2;
 using sce::Vectormath::Simd::Aos::Vector4;
@@ -1199,7 +1226,11 @@ static float SmoothStep(float edge_min, float edge_max, float value)
 	return factor * factor * (3.0f - 2.0f * factor);
 }
 
+#ifdef PAF_BUILD_2014
+static __attribute__((noinline)) float ClampFloat(float value, float min_val, float max_val)
+#else
 static float ClampFloat(float value, float min_val, float max_val)
+#endif
 {
 	if (value < min_val)
 		value = min_val;
@@ -1207,6 +1238,27 @@ static float ClampFloat(float value, float min_val, float max_val)
 		value = max_val;
 	return value;
 }
+
+class PixelGrid2D {
+public:
+	__attribute__((noinline)) PixelGrid2D(uint8_t *data, int32_t width, int32_t height)
+		: m_data(data), m_width(width), m_height(height), m_size(width * height),
+		  m_max_x(width - 1), m_max_y(height - 1)
+	{
+	}
+
+	__attribute__((noinline)) uint8_t &At(int32_t x, int32_t y)
+	{
+		return m_data[x + m_width * y];
+	}
+
+	uint8_t *m_data;
+	int32_t m_width;
+	int32_t m_height;
+	int32_t m_size;
+	int32_t m_max_x;
+	int32_t m_max_y;
+};
 #endif
 
 /* the columns the bubble's profile is swept into: nothing sets it (name ours) */
@@ -1269,6 +1321,9 @@ void PanelRenderer::Load(const string &dir)
 	m_shadow_edge = 0.6f;
 	{
 		vector<uint8_t> pixels(64 * 64, (uint8_t)0);
+#ifdef PAF_BUILD_2014
+		PixelGrid2D grid(&pixels[0], 64, 64);
+#endif
 
 		for (int32_t y = 0; y < 64; y++) {
 			for (int32_t x = 0; x < 64; x++) {
@@ -1283,7 +1338,11 @@ void PanelRenderer::Load(const string &dir)
 							      length(pos) * 2.0f);
 
 				val = ClampFloat(val, 0.0f, 1.0f);
+#ifdef PAF_BUILD_2014
+				grid.At(x, y) = (uint8_t)(uint32_t)(val * 255.0f);
+#else
 				pixels[y * 64 + x] = (uint8_t)(uint32_t)(val * 255.0f);
+#endif
 			}
 		}
 		m_shadow_texture = arl::CreateTexture<ImageMode_L8>(

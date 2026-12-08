@@ -15,6 +15,12 @@ template<>
 inline __attribute__((noinline)) int
 vector<common::String>::push_back(const common::String &val)
 {
+#ifdef PAF_BUILD_2014
+	if (count + 1 > limit)
+		reserve(limit + 10);
+	PAF_PLACEMENT_NEW_COPY(&ptr[count], common::String, val);
+	return ++count;
+#else
 	int result;
 
 	if (count + 1 <= limit || (result = reserve(limit + 10)) != 0) {
@@ -22,6 +28,7 @@ vector<common::String>::push_back(const common::String &val)
 		result = ++count;
 	}
 	return result;
+#endif
 }
 
 namespace common {

@@ -201,11 +201,7 @@ static inline void AnimatorDirty(Widget *w, uint32_t kind)
 
 /* the inverse world matrix where it keeps one, of the world matrix moved back to its origin
    where it has one (0x8114be48; name ours) */
-#ifdef PAF_BUILD_2014
-static inline __attribute__((always_inline)) void UpdateInverseMatrix(Widget *w)
-#else
 static __attribute__((noinline)) void UpdateInverseMatrix(Widget *w)
-#endif
 {
 	math::matrix *inverse = w->m_inverse_matrix;
 
@@ -321,7 +317,7 @@ static __attribute__((noinline)) void UpdateLocalMatrix(Widget *w)
 }
 
 #ifdef PAF_BUILD_2014
-static inline __attribute__((always_inline)) const math::matrix &WorldMatrix(Widget *w)
+static __attribute__((noinline)) const math::matrix &WorldMatrix(Widget *w)
 {
 	if ((w->m_update_flag & 7) != 0)
 		w->UpdateMatrix();
@@ -3354,6 +3350,7 @@ void Widget::detach_environment()
 	m_env->ClearHitInfo(this);
 	if (m_focused)
 		ReleaseFocus();
+	m_env->m_focus_cursor[0].RemoveFocusHistory(this);
 	if (m_touch_region_registered)
 		m_env->RemoveTouchDeviceRegion(this);
 #else
@@ -3795,7 +3792,7 @@ extern "C" int32_t ScePafWidget_42C5A4D4(Widget *widget, int32_t mode, int32_t o
 	if (mode != 0 && mode != 1)
 		return -1;
 	widget->m_modal_mode = mode;
-	return env->AddModalWidget(widget, mode);
+	return env->RegisterModalWidget(widget, mode);
 }
 #else
 int32_t Widget::SetFocus(SetFocusInfo *info)
@@ -7838,8 +7835,12 @@ void Widget::SetResolutionPos_core(const ResolutionData *pos, int32_t num)
 
 int32_t Widget::SetPosCenter(const math::v4 &v)
 {
+#ifdef PAF_BUILD_2014
+	return SetPos(v - GetAlignOffsetToRotatedCenter(0), NULL, ANIM_MOVE, 0, 0.0f, NULL, NULL);
+#else
 	return SetPosHermite(v - AlignOffsetToRotatedCenter(this, 0), NULL, NULL, ANIM_MOVE, 0, 0.0f,
 			     NULL, NULL);
+#endif
 }
 
 int32_t Widget::SetScale_core(const math::v4 &scale, uint32_t notify_layout)

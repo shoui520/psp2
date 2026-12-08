@@ -65,6 +65,10 @@ public:
 	/* the focus moved to the item, or from it the way given where it already has it, to the
 	   widget that takes it; true where it moved (no name found) */
 	bool ScePafWidget_C98D1926(const math::v2 &dir);
+#ifdef PAF_BUILD_2014
+	/* its focus request set (2014 PAF) */
+	void SetFocusRequest();
+#endif
 	/* its focus request cleared (no name found) */
 	void ScePafWidget_1F9DB221();
 

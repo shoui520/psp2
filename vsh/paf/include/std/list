@@ -55,14 +55,18 @@ public:
 
 	_list_iterator &operator++()
 	{
+#ifndef PAF_BUILD_2014
 		if (node != NULL)
+#endif
 			node = node->next;
 		return *this;
 	}
 
 	_list_iterator &operator--()
 	{
+#ifndef PAF_BUILD_2014
 		if (node != NULL)
+#endif
 			node = node->prev;
 		return *this;
 	}
@@ -111,10 +115,8 @@ public:
 		_Node *node = (_Node *)operator new(sizeof(_Node));
 
 		head = node;
-		if (head != NULL) {
-			head->prev = head;
-			head->next = head;
-		}
+		head->prev = head;
+		head->next = head;
 	}
 
 	explicit __attribute__((always_inline)) list(const _Ax &al) : alloc(al)
@@ -124,10 +126,8 @@ public:
 		_Node *node = (_Node *)operator new(sizeof(_Node));
 
 		head = node;
-		if (head != NULL) {
-			head->prev = head;
-			head->next = head;
-		}
+		head->prev = head;
+		head->next = head;
 	}
 #else
 	explicit list(const _Ax &al = _Ax()) : alloc(al)
@@ -146,7 +146,11 @@ public:
 	}
 #endif
 
+#ifdef PAF_LIST_NOINLINE_COPY
+	__attribute__((noinline)) list(const list &other);
+#else
 	list(const list &other);
+#endif
 
 	~list();
 
@@ -169,19 +173,39 @@ public:
 		other.count = old_count;
 	}
 
+#ifdef PAF_LIST_NOINLINE_BEGIN_END
+	__attribute__((noinline)) iterator begin()
+	{
+		return iterator(head->next);
+	}
+
+	__attribute__((noinline)) iterator end()
+	{
+		return iterator(head);
+	}
+#else
 	iterator begin()
 	{
+#ifdef PAF_BUILD_2014
+		return iterator(head->next);
+#else
 		return iterator(head != NULL ? head->next : NULL);
+#endif
 	}
 
 	iterator end()
 	{
 		return iterator(head);
 	}
+#endif
 
 	iterator begin() const
 	{
+#ifdef PAF_BUILD_2014
+		return iterator(head->next);
+#else
 		return iterator(head != NULL ? head->next : NULL);
+#endif
 	}
 
 	iterator end() const
@@ -236,7 +260,9 @@ public:
 
 	void pop_back()
 	{
+#ifndef PAF_BUILD_2014
 		if (head != NULL) {
+#endif
 			_Node *node = head->prev;
 
 			node->next->prev = node->prev;
@@ -244,12 +270,16 @@ public:
 			destroy(&node->value);
 			operator delete(node);
 			--count;
+#ifndef PAF_BUILD_2014
 		}
+#endif
 	}
 
 	void clear()
 	{
+#ifndef PAF_BUILD_2014
 		if (head != NULL) {
+#endif
 			_Node *node = head->next;
 
 			if (node != head) {
@@ -264,7 +294,9 @@ public:
 			head->prev = head;
 			head->next = head;
 			count = 0;
+#ifndef PAF_BUILD_2014
 		}
+#endif
 	}
 
 	size_type size() const
@@ -287,10 +319,27 @@ list<_Ty, _Ax>::list(const list &other)
 
 	_Node *node = (_Node *)operator new(sizeof(_Node));
 
-#ifndef PAF_BUILD_2014
+#ifdef PAF_BUILD_2014
+	head = node;
+
+	_Node *tail = node;
+	_Node *src = other.head->next;
+
+	while (src != other.head) {
+		_Node *copy = (_Node *)operator new(sizeof(_Node));
+
+		PAF_PLACEMENT_NEW_COPY(&copy->value, _Ty, src->value);
+		copy->prev = tail;
+		tail->next = copy;
+		tail = copy;
+		++count;
+		src = src->next;
+	}
+	tail->next = head;
+	head->prev = tail;
+#else
 	if (node == NULL)
 		ScePafStdc_D608246A();
-#endif
 	head = node;
 	if (node != NULL) {
 		_Node *tail = node;
@@ -299,10 +348,8 @@ list<_Ty, _Ax>::list(const list &other)
 		while (src != other.head) {
 			_Node *copy = (_Node *)operator new(sizeof(_Node));
 
-#ifndef PAF_BUILD_2014
 			if (copy == NULL)
 				ScePafStdc_D608246A();
-#endif
 			if (copy != NULL)
 				PAF_PLACEMENT_NEW_COPY(&copy->value, _Ty, src->value);
 			else
@@ -319,6 +366,7 @@ list<_Ty, _Ax>::list(const list &other)
 		tail->next = head;
 		head->prev = tail;
 	}
+#endif
 }
 
 /* the destructor body; also the inline destructor of the element types Sony keeps no
@@ -369,7 +417,11 @@ template<class _Ty, class _Ax>
 void
 list<_Ty, _Ax>::pop_front()
 {
+#ifdef PAF_BUILD_2014
+	if (count != 0) {
+#else
 	if (count != 0 && head != NULL) {
+#endif
 		_Node *node = head->next;
 
 		node->next->prev = node->prev;
@@ -382,7 +434,11 @@ list<_Ty, _Ax>::pop_front()
 
 #ifdef PAF_BUILD_2014
 template<class _Ty, class _Ax>
+#ifdef PAF_LIST_NOINLINE_PUSH_FRONT
+__attribute__((noinline)) void
+#else
 inline void
+#endif
 list<_Ty, _Ax>::push_front(const _Ty &val)
 {
 	_Node *node = (_Node *)operator new(sizeof(_Node));
@@ -396,7 +452,11 @@ list<_Ty, _Ax>::push_front(const _Ty &val)
 }
 
 template<class _Ty, class _Ax>
+#ifdef PAF_LIST_NOINLINE_PUSH_BACK
+__attribute__((noinline)) void
+#else
 inline void
+#endif
 list<_Ty, _Ax>::push_back(const _Ty &val)
 {
 	_Node *node = (_Node *)operator new(sizeof(_Node));
@@ -500,23 +560,21 @@ list<_Ty, _Ax>::insert(iterator where, const _Ty &val)
 	_Node *next = where.node;
 	_Node *node = (_Node *)operator new(sizeof(_Node));
 
-	if (node != NULL) {
-		PAF_PLACEMENT_NEW_COPY(&node->value, _Ty, val);
-	} else {
-		node = head;
-	}
-	if (node != head) {
-		node->prev = next->prev;
-		node->next = next;
-		next->prev->next = node;
-		next->prev = node;
-		++count;
-	}
+	PAF_PLACEMENT_NEW_COPY(&node->value, _Ty, val);
+	node->prev = next->prev;
+	node->next = next;
+	next->prev->next = node;
+	next->prev = node;
+	++count;
 	return iterator(node);
 }
 
 template<class _Ty, class _Ax>
+#ifdef PAF_LIST_NOINLINE_ERASE
+__attribute__((noinline)) typename list<_Ty, _Ax>::iterator
+#else
 inline typename list<_Ty, _Ax>::iterator
+#endif
 list<_Ty, _Ax>::erase(iterator where)
 {
 	_Node *node = where.node;
@@ -547,7 +605,7 @@ list<_Ty, _Ax>::remove(const _Ty &val)
 			operator delete(node);
 			--count;
 			node = next;
-		} else if (node != NULL) {
+		} else {
 			node = node->next;
 		}
 	}
@@ -634,6 +692,22 @@ list<_Ty, _Ax>::remove(const _Ty &val)
 		PAF_LIST_DESTROY_ALL \
 	} \
 	}
+
+#ifdef PAF_BUILD_2014
+#define PAF_LIST_NOINLINE_PUSH_BACK_TYPE(T) \
+	namespace paf { \
+	template<> __attribute__((noinline)) void list<T, allocator<T> >::push_back(const T &val) \
+	{ \
+		_Node *node = (_Node *)operator new(sizeof(_Node)); \
+		PAF_PLACEMENT_NEW_COPY(&node->value, T, val); \
+		node->prev = head->prev; \
+		node->next = head; \
+		head->prev->next = node; \
+		head->prev = node; \
+		++count; \
+	} \
+	}
+#endif
 
 /* pointer element types Sony's code inlines the destructor of everywhere */
 namespace paf {

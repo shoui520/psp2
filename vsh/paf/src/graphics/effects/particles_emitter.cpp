@@ -337,6 +337,18 @@ void ParticleEmitter::Update()
 	m_render->m_slots[common::FrameCount() & 1].m_count += m_write_count;
 }
 
+#ifdef PAF_BUILD_2014
+static __attribute__((noinline)) Vector4 MakeVector4WithW(const Vector3 &vec, float w)
+{
+	return Vector4(vec, w);
+}
+
+static __attribute__((noinline)) Vector4 MakeVector4ZeroW(const Vector3 &vec)
+{
+	return Vector4(vec, 0.0f);
+}
+#endif
+
 void ParticleEmitter::DrawPass(ParticlesVertParamsBase *vert, arl::VertShaderObject *vert_obj,
 			       ParticlesFragParamsBase *frag, arl::FragShaderObject *frag_obj,
 			       float unit, math::v4 color)
@@ -374,6 +386,11 @@ void ParticleEmitter::DrawPass(ParticlesVertParamsBase *vert, arl::VertShaderObj
 
 	eye.setW(1.0f);
 
+#ifdef PAF_BUILD_2014
+	Vector3 light_pos_scaled = m_lit.m_light_pos.getImpl() / floatInVec(unit);
+	Vector4 light_pos = MakeVector4WithW(light_pos_scaled, m_lit.m_specular_power);
+	Vector4 light_attn = MakeVector4ZeroW(m_lit.m_light_attn.getImpl());
+#else
 	Vector4 light_pos = Vector4(m_lit.m_light_pos.getImpl()) / floatInVec(unit);
 
 	light_pos.setW(m_lit.m_specular_power);
@@ -381,6 +398,7 @@ void ParticleEmitter::DrawPass(ParticlesVertParamsBase *vert, arl::VertShaderObj
 	Vector4 light_attn(m_lit.m_light_attn.getImpl());
 
 	light_attn.setW(0.0f);
+#endif
 
 	Vector4 light_terms(m_lit.m_lambert_coeff, m_lit.m_specular_coeff, m_lit.m_exposure,
 			    m_lit.m_color_control);

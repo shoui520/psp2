@@ -37,11 +37,25 @@ static inline __attribute__((always_inline)) uint32_t ElapsedMs(uint64_t now, ui
 /* the keycode of the key mask, 0 for none (Sony's PostGestureEvent has it inline, and 6B810963's
    code a copy; name ours) */
 #ifdef PAF_BUILD_2014
-static inline __attribute__((always_inline)) int32_t PadKeycode(uint32_t mask)
+static __attribute__((noinline)) int32_t PadKeycode(uint32_t mask)
 #else
 static int32_t PadKeycode(uint32_t mask)
 #endif
 {
+#ifdef PAF_BUILD_2014
+	switch (mask) {
+	case 0x10:
+		return 27;
+	case 0x20:
+		return 28;
+	case 0x400:
+		return 31;
+	case 0x800:
+		return 32;
+	default:
+		return 0;
+	}
+#else
 	if (mask > 0x200) {
 		switch (mask) {
 		case 0x400:
@@ -99,6 +113,7 @@ static int32_t PadKeycode(uint32_t mask)
 	default:
 		return 0;
 	}
+#endif
 }
 
 /* the detail of a pad gesture event: the key code, the gesture, the port (names ours) */

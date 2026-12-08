@@ -287,6 +287,14 @@ bool ListItem::ScePafWidget_C98D1926(const math::v2 &dir)
 }
 #endif
 
+#ifdef PAF_BUILD_2014
+void ListItem::SetFocusRequest()
+{
+	if (!m_focus_requested)
+		m_focus_requested = true;
+}
+#endif
+
 void ListItem::ScePafWidget_1F9DB221()
 {
 	if (m_focus_requested)

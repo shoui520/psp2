@@ -59,7 +59,9 @@ public:
 
 		iterator &operator++()
 		{
+#ifndef PAF_BUILD_2014
 			if (m_ptr != NULL)
+#endif
 				++m_ptr;
 			return *this;
 		}
@@ -74,7 +76,9 @@ public:
 
 		iterator &operator--()
 		{
+#ifndef PAF_BUILD_2014
 			if (m_ptr != NULL)
+#endif
 				--m_ptr;
 			return *this;
 		}
@@ -91,7 +95,9 @@ public:
 		{
 			iterator result(m_ptr);
 
+#ifndef PAF_BUILD_2014
 			if (m_ptr != NULL)
+#endif
 				result.m_ptr += off;
 			return result;
 		}
@@ -141,6 +147,13 @@ public:
 
 	explicit vector(size_type size)
 	{
+#ifdef PAF_BUILD_2014
+		count = size;
+		limit = size;
+		ptr = alloc.allocate(size);
+		for (size_type i = 0; i < count; ++i)
+			PAF_PLACEMENT_NEW(&ptr[i], _Ty);
+#else
 		count = 0;
 		limit = 0;
 
@@ -155,6 +168,7 @@ public:
 			for (size_type i = 0; i < count; ++i)
 				PAF_PLACEMENT_NEW(&ptr[i], _Ty);
 		}
+#endif
 	}
 
 	/* libpaf's build calls it out of line; a module whose build inlines it defines
@@ -162,6 +176,13 @@ public:
 	PAF_VECTOR_FILL_ATTR vector(size_type size, const _Ty &val, const _Ax &al = _Ax())
 		: alloc(al)
 	{
+#ifdef PAF_BUILD_2014
+		count = size;
+		limit = size;
+		ptr = alloc.allocate(size);
+		for (size_type i = 0; i < count; ++i)
+			PAF_PLACEMENT_NEW_COPY(&ptr[i], _Ty, val);
+#else
 		count = 0;
 		limit = 0;
 
@@ -176,6 +197,7 @@ public:
 			for (size_type i = 0; i < count; ++i)
 				PAF_PLACEMENT_NEW_COPY(&ptr[i], _Ty, val);
 		}
+#endif
 	}
 
 	vector(const _Myt &src);
@@ -211,7 +233,11 @@ public:
 		other.alloc = old_alloc;
 	}
 
+#ifdef PAF_BUILD_2014
+	void reserve(size_type size);
+#else
 	bool reserve(size_type size);
+#endif
 	void resize(size_type size, _Ty val = _Ty());
 
 	void clear()
@@ -317,6 +343,13 @@ public:
 template<class _Ty, class _Ax>
 vector<_Ty, _Ax>::vector(const _Myt &src) : alloc(src.alloc)
 {
+#ifdef PAF_BUILD_2014
+	ptr = alloc.allocate(src.limit);
+	count = src.count;
+	limit = src.limit;
+	for (size_type i = 0; i < count; ++i)
+		PAF_PLACEMENT_NEW_COPY(&ptr[i], _Ty, src.ptr[i]);
+#else
 	count = 0;
 	limit = 0;
 
@@ -331,6 +364,7 @@ vector<_Ty, _Ax>::vector(const _Myt &src) : alloc(src.alloc)
 		for (size_type i = 0; i < count; ++i)
 			PAF_PLACEMENT_NEW_COPY(&ptr[i], _Ty, src.ptr[i]);
 	}
+#endif
 }
 
 /* the destructor body; also the inline destructor of the element types Sony keeps no
@@ -355,6 +389,9 @@ vector<_Ty, _Ax>::vector(const _Myt &src) : alloc(src.alloc)
 #endif
 
 template<class _Ty, class _Ax>
+#ifdef PAF_VECTOR_NOINLINE_DTOR
+__attribute__((noinline))
+#endif
 vector<_Ty, _Ax>::~vector()
 {
 	typedef _Ty _Elem;
@@ -363,9 +400,33 @@ vector<_Ty, _Ax>::~vector()
 }
 
 template<class _Ty, class _Ax>
+#ifdef PAF_VECTOR_NOINLINE_RESERVE
+__attribute__((noinline))
+#endif
+#ifdef PAF_BUILD_2014
+void
+#else
 bool
+#endif
 vector<_Ty, _Ax>::reserve(size_type size)
 {
+#ifdef PAF_BUILD_2014
+	if (ptr == NULL) {
+		ptr = alloc.allocate(size);
+		limit = size;
+		return;
+	}
+
+	_Ty *dst = alloc.allocate(size);
+
+	for (size_type i = 0; i < count; ++i)
+		alloc.construct(&dst[i], ptr[i]);
+	for (size_type i = 0; i < count; ++i)
+		ptr[i].~_Ty();
+	alloc.deallocate(ptr, limit);
+	ptr = dst;
+	limit = size;
+#else
 	if (ptr == NULL) {
 		_Ty *data = alloc.allocate(size);
 
@@ -392,6 +453,7 @@ vector<_Ty, _Ax>::reserve(size_type size)
 	ptr = dst;
 	limit = size;
 	return true;
+#endif
 }
 
 /* Shrinking gives back ten elements whenever twenty are spare; growing adds tens. */
@@ -418,11 +480,16 @@ vector<_Ty, _Ax>::resize(size_type size, _Ty val)
 		while (newlimit < size)
 			newlimit += 10;
 		if (limit != newlimit) {
+#ifdef PAF_BUILD_2014
+			reserve(newlimit);
+			first = count;
+#else
 			bool reserved = reserve(newlimit);
 
 			first = count;
 			if (!reserved)
 				return;
+#endif
 		}
 		for (size_type i = first; i < size; ++i)
 			alloc.construct(&ptr[i], val);
@@ -443,6 +510,22 @@ vector<_Ty, _Ax>::insert(const iterator &where, const _Ty &val)
 	if (count != 0)
 		off = where - begin();
 
+#ifdef PAF_BUILD_2014
+	if (count + 1 > limit)
+		reserve(limit + 10);
+	if (count != 0) {
+		_Ty *last = &ptr[count];
+
+		PAF_PLACEMENT_NEW_COPY(last, _Ty, last[-1]);
+		for (size_type i = count - 1; i > off; --i)
+			ptr[i] = ptr[i - 1];
+		ptr[off] = val;
+	} else {
+		PAF_PLACEMENT_NEW_COPY(&ptr[count], _Ty, val);
+	}
+	++count;
+	return begin() + off;
+#else
 	bool grown = true;
 
 	if (count + 1 > limit)
@@ -463,6 +546,7 @@ vector<_Ty, _Ax>::insert(const iterator &where, const _Ty &val)
 		off = count;
 	}
 	return begin() + off;
+#endif
 }
 
 /*
@@ -479,6 +563,30 @@ vector<_Ty, _Ax>::insert(const iterator &where, size_type num, const _Ty &val)
 	if (count != 0)
 		off = where - begin();
 
+#ifdef PAF_BUILD_2014
+	if ((int)(count + num) > (int)limit)
+		reserve(10 * ((count + num + 9) / 10));
+	if (count != 0) {
+		int stop = off + num;
+		int i = count + num - 1;
+
+		if (stop < (int)count)
+			stop = count;
+		for (; i >= stop; --i)
+			PAF_PLACEMENT_NEW_COPY(&ptr[i], _Ty, ptr[i - num]);
+		for (; (size_type)i >= count; --i)
+			PAF_PLACEMENT_NEW_COPY(&ptr[i], _Ty, val);
+		for (; i >= (int)(off + num); --i)
+			ptr[i] = ptr[i - num];
+		for (_Ty *p = &ptr[off]; p != &ptr[off + num]; ++p)
+			*p = val;
+	} else {
+		for (_Ty *p = &ptr[off]; p != &ptr[off + num]; ++p)
+			PAF_PLACEMENT_NEW_COPY(p, _Ty, val);
+	}
+	count += num;
+	return begin() + off;
+#else
 	bool grown = true;
 
 	if ((int)(count + num) > (int)limit)
@@ -507,6 +615,7 @@ vector<_Ty, _Ax>::insert(const iterator &where, size_type num, const _Ty &val)
 		off = count;
 	}
 	return begin() + off;
+#endif
 }
 
 /*
@@ -527,8 +636,13 @@ vector<_Ty, _Ax>::insert(const iterator &where, iterator first, iterator last)
 
 	while (newlimit < (int)(num + count))
 		newlimit += 10;
+#ifdef PAF_BUILD_2014
+	if (limit != newlimit)
+		reserve(newlimit);
+#else
 	if (limit != newlimit && !reserve(newlimit))
 		return;
+#endif
 	if (count != 0) {
 		size_type stop = count;
 		int i = num + count - 1;
@@ -555,6 +669,9 @@ vector<_Ty, _Ax>::insert(const iterator &where, iterator first, iterator last)
 /* The elements after last move down and the ones left over at the end are destroyed; the array
    shrinks by ten once twenty are spare. */
 template<class _Ty, class _Ax>
+#ifdef PAF_VECTOR_NOINLINE_ERASE
+__attribute__((noinline))
+#endif
 typename vector<_Ty, _Ax>::iterator
 vector<_Ty, _Ax>::erase(const iterator &first, const iterator &last)
 {
@@ -576,6 +693,12 @@ template<class _Ty, class _Ax>
 inline int
 vector<_Ty, _Ax>::push_back(const _Ty &val)
 {
+#ifdef PAF_BUILD_2014
+	if (count + 1 > limit)
+		reserve(limit + 10);
+	PAF_PLACEMENT_NEW_COPY(&ptr[count], _Ty, val);
+	return ++count;
+#else
 	bool grown = true;
 
 	if (count + 1 > limit)
@@ -585,6 +708,7 @@ vector<_Ty, _Ax>::push_back(const _Ty &val)
 		return ++count;
 	}
 	return 0;
+#endif
 }
 
 }
@@ -599,7 +723,61 @@ vector<_Ty, _Ax>::push_back(const _Ty &val)
 	} \
 	}
 
+/* vector<T>::~vector out-of-line for a specific element type */
+#define PAF_VECTOR_NOINLINE_DTOR_TYPE(T) \
+	namespace paf { \
+	template<> inline __attribute__((noinline)) vector<T, allocator<T> >::~vector() \
+	{ \
+		typedef T _Elem; \
+		PAF_VECTOR_DESTROY_ALL \
+	} \
+	}
+
+/* vector<T>::erase(first, last) out-of-line for a specific element type */
+#define PAF_VECTOR_NOINLINE_ERASE_TYPE(T) \
+	namespace paf { \
+	template<> inline __attribute__((noinline)) \
+	vector<T, allocator<T> >::iterator \
+	vector<T, allocator<T> >::erase(iterator first, iterator last) \
+	{ \
+		typedef T _Elem; \
+		size_type off = (size_type)(first - begin()); \
+		size_type num = (size_type)(last - first); \
+		for (size_type i = off + num; i < count; ++i) \
+			ptr[i - num] = ptr[i]; \
+		for (size_type i = count - num; i < count; ++i) \
+			ptr[i].~_Elem(); \
+		count -= num; \
+		if ((int)count < (int)(limit - 20)) \
+			reserve(limit - 10); \
+		return begin() + off; \
+	} \
+	}
+
 /* vector<T>::reserve always inline, for types where Sony's 2014 build inlines it into push_back/resize */
+#ifdef PAF_BUILD_2014
+#define PAF_VECTOR_INLINE_RESERVE(T) \
+	namespace paf { \
+	template<> inline __attribute__((always_inline)) void \
+	vector<T, allocator<T> >::reserve(size_type size) \
+	{ \
+		typedef T _Elem; \
+		if (ptr == NULL) { \
+			ptr = alloc.allocate(size); \
+			limit = size; \
+			return; \
+		} \
+		_Elem *dst = alloc.allocate(size); \
+		for (size_type i = 0; i < count; ++i) \
+			alloc.construct(&dst[i], ptr[i]); \
+		for (size_type i = 0; i < count; ++i) \
+			ptr[i].~_Elem(); \
+		alloc.deallocate(ptr, limit); \
+		ptr = dst; \
+		limit = size; \
+	} \
+	}
+#else
 #define PAF_VECTOR_INLINE_RESERVE(T) \
 	namespace paf { \
 	template<> inline __attribute__((always_inline)) bool \
@@ -631,9 +809,22 @@ vector<_Ty, _Ax>::push_back(const _Ty &val)
 		return true; \
 	} \
 	}
+#endif
 
 /* vector<T, A>::push_back out of line, at namespace scope after T and before its first use:
    Sony calls it for these element types where it inlines the rest */
+#ifdef PAF_BUILD_2014
+#define PAF_VECTOR_NOINLINE_PUSH_BACK(T, A) \
+	namespace paf { \
+	template<> inline __attribute__((noinline)) int vector<T, A >::push_back(const T &val) \
+	{ \
+		if (count + 1 > limit) \
+			reserve(limit + 10); \
+		PAF_PLACEMENT_NEW_COPY(&ptr[count], T, val); \
+		return ++count; \
+	} \
+	}
+#else
 #define PAF_VECTOR_NOINLINE_PUSH_BACK(T, A) \
 	namespace paf { \
 	template<> inline __attribute__((noinline)) int vector<T, A >::push_back(const T &val) \
@@ -646,6 +837,7 @@ vector<_Ty, _Ax>::push_back(const _Ty &val)
 		return result; \
 	} \
 	}
+#endif
 
 /* vector<T, A>::clear out of line, the same way */
 #define PAF_VECTOR_NOINLINE_CLEAR(T, A) \
@@ -678,6 +870,22 @@ vector<_Ty, _Ax>::push_back(const _Ty &val)
 
 /* vector<T>'s copy constructor out of line, at namespace scope after T and before its first use:
    for the modules that call it where SNC would inline it */
+#ifdef PAF_BUILD_2014
+#define PAF_VECTOR_NOINLINE_COPY(T) \
+	namespace paf { \
+	template<> inline __attribute__((noinline)) \
+	vector<T, allocator<T> >::vector(const vector<T, allocator<T> > &src) : alloc(src.alloc) \
+	{ \
+		count = 0; \
+		limit = 0; \
+		ptr = alloc.allocate(src.limit); \
+		count = src.count; \
+		limit = src.limit; \
+		for (size_type i = 0; i < count; ++i) \
+			PAF_PLACEMENT_NEW_COPY(&ptr[i], T, src.ptr[i]); \
+	} \
+	}
+#else
 #define PAF_VECTOR_NOINLINE_COPY(T) \
 	namespace paf { \
 	template<> inline __attribute__((noinline)) \
@@ -697,6 +905,7 @@ vector<_Ty, _Ax>::push_back(const _Ty &val)
 		} \
 	} \
 	}
+#endif
 
 /* element types Sony's code inlines the destructor of everywhere */
 namespace paf {

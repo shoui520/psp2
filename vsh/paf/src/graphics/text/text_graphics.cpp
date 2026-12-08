@@ -48,6 +48,19 @@ inline __attribute__((noinline)) SharedPtr<graph::arl::VramAllocator>::~SharedPt
 #include <thread/thread.h>
 #include "../../paf_types.h"
 
+#ifdef PAF_BUILD_2014
+namespace paf {
+template<>
+inline __attribute__((always_inline))
+list<graph::TextGraphics::Char *, allocator<graph::TextGraphics::Char *> >::~list()
+{
+	clear();
+	if (head != NULL)
+		operator delete(head);
+}
+}
+#endif
+
 namespace paf {
 namespace graph {
 
@@ -86,7 +99,11 @@ static inline uint32_t PackColor(const math::v4 &color)
 	return vget_lane_u32(vreinterpret_u32_u8(vqmovn_u16(vcombine_u16(rgba, rgba))), 0);
 }
 
+#ifdef PAF_BUILD_2014
+static __attribute__((noinline)) math::v4 UnpackColor(uint32_t color)
+#else
 static inline math::v4 UnpackColor(uint32_t color)
+#endif
 {
 	uint16x8_t rgba = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(color)));
 
@@ -197,7 +214,6 @@ int32_t TextGraphics::SetSize(const math::v2 &size)
 	return SCE_PAF_OK;
 }
 
-#ifndef PAF_BUILD_2014
 int32_t TextGraphics::SetScale(const math::v2 &scale)
 {
 	if (!(scale == m_scale)) {
@@ -210,7 +226,6 @@ int32_t TextGraphics::SetScale(const math::v2 &scale)
 	}
 	return SCE_PAF_OK;
 }
-#endif
 
 int32_t TextGraphics::SetCaret(const math::v2 &pos, float height)
 {

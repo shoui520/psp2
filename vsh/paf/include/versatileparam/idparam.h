@@ -51,7 +51,11 @@ public:
 	{
 	}
 
+#ifdef PAF_BUILD_2014
+	__attribute__((always_inline)) ~IDParam()
+#else
 	~IDParam()
+#endif
 	{
 	}
 

@@ -47,6 +47,9 @@ public:
 };
 
 template<class _Kty, class _Ty, class _Pr, class _Ax>
+#ifdef PAF_MAP_NOINLINE_INDEX
+__attribute__((noinline))
+#endif
 _Ty &map<_Kty, _Ty, _Pr, _Ax>::operator[](const key_type &key)
 {
 	return this->_Insert(value_type(key, mapped_type()), NULL)->value.second;

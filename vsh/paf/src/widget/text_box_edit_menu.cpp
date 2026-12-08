@@ -154,13 +154,30 @@ math::v4 TextBoxEditMenu::GetLayoutOffset(const math::v2 &pos)
 	return math::v4(offset.extract_x(), offset.extract_y(), 0.0f, 0.0f);
 }
 
+#ifdef PAF_BUILD_2014
+class CaretCharInfo : public graph::TextLayoutCharInfo {
+public:
+	CaretCharInfo()
+	{
+	}
+
+	virtual ~CaretCharInfo()
+	{
+	}
+};
+#endif
+
 math::v4 TextBoxEditMenu::GetCaretOffset(float *height)
 {
 	uint32_t index;
 
 	m_text_box->GetCaretIndex(index);
 
+#ifdef PAF_BUILD_2014
+	CaretCharInfo char_info;
+#else
 	graph::TextLayoutCharInfo char_info;
+#endif
 
 	m_text_box->GetCharInfo(index, char_info);
 
@@ -248,10 +265,23 @@ static inline void SetLabel(Widget *button, const char *id)
 }
 
 /* what the button calls when it is pressed */
+#ifdef PAF_BUILD_2014
+static __attribute__((noinline)) int32_t AddEventCallback(Handler *handler, int32_t event_id,
+							  HandlerCB func, void *user_data)
+{
+	return handler->AddEventListener(event_id, new EventCBListener(func, user_data), true);
+}
+
+static inline void SetAction(Widget *button, HandlerCB func, TextBoxEditMenu *menu)
+{
+	AddEventCallback(button, ButtonBase::CB_BTN_DECIDE, func, menu);
+}
+#else
 static inline void SetAction(Widget *button, HandlerCB func, TextBoxEditMenu *menu)
 {
 	button->AddEventListener(ButtonBase::CB_BTN_DECIDE, new EventCBListener(func, menu), true);
 }
+#endif
 
 int32_t TextBoxEditMenu::OpenMenu()
 {

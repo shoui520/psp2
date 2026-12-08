@@ -80,6 +80,16 @@ int32_t SurfaceBase::PixelsToBytes(int32_t pixels) const
 	return ((pixels << m_pixel_bits) + 7) >> 3;
 }
 
+#ifdef PAF_BUILD_2014
+int32_t SurfaceBase::SetFormat(ImageMode format)
+{
+	if (m_pixel_bits != GetPixelBits(format))
+		return (int32_t)0x80AF2201;
+	m_format = format;
+	return 0;
+}
+#endif
+
 SurfaceBase::~SurfaceBase()
 {
 }

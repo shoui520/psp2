@@ -31,6 +31,25 @@ using namespace sce::Vectormath::Simd::Aos;
 
 #ifdef PAF_BUILD_2014
 PAF_VECTOR_INLINE_RESERVE(ui::listview::Cell *)
+namespace paf {
+template<>
+inline __attribute__((noinline))
+vector<ui::listview::Cell *, allocator<ui::listview::Cell *> >::iterator
+vector<ui::listview::Cell *, allocator<ui::listview::Cell *> >::erase(const iterator &first,
+								      const iterator &last)
+{
+	difference_type off = first - begin();
+	size_type src = last - begin();
+	size_type erased = src - off;
+
+	for (size_type i = src; i < count; ++i)
+		ptr[i - erased] = ptr[i];
+	count -= erased;
+	if ((int)count < (int)(limit - 20))
+		reserve(limit - 10);
+	return begin() + off;
+}
+}
 #endif
 
 namespace paf {
@@ -413,9 +432,22 @@ inline bool CellLess::operator()(const ListPos &pos, const Cell *cell) const
 	return pos.m_segment < cell->GetSegment()->m_index;
 }
 
+#ifdef PAF_BUILD_2014
+static __attribute__((noinline)) CellMap::iterator LowerBoundCell(CellMap::iterator first,
+								  CellMap::iterator last,
+								  Cell *const &cell, CellLess comp)
+{
+	return lower_bound(first, last, cell, comp);
+}
+#endif
+
 CellMap::iterator CellMap::LowerBound(Cell *cell)
 {
+#ifdef PAF_BUILD_2014
+	return LowerBoundCell(begin(), end(), cell, CellLess());
+#else
 	return lower_bound(begin(), end(), cell, CellLess());
+#endif
 }
 
 /* the cell put in its place, where it is not there yet */
@@ -1947,6 +1979,18 @@ void ListView::ScePafWidget_A838831E()
 {
 	listview::Cell *focused = NULL;
 
+#ifdef PAF_BUILD_2014
+	if (m_focused && m_focus_list_pos.m_segment >= 0) {
+		focused = m_cell_map->Find(m_focus_list_pos.m_segment, m_focus_list_pos.m_cell);
+		if (focused != NULL)
+			focused->m_item->SetFocusRequest();
+	}
+	for (listview::CellMap::iterator it = m_cell_map->begin(); it != m_cell_map->end(); ++it) {
+		if (*it != focused)
+			(*it)->m_item->ScePafWidget_1F9DB221();
+	}
+	return;
+#endif
 	if (m_focus_list_pos.m_segment >= 0) {
 		focused = m_cell_map->Find(m_focus_list_pos.m_segment, m_focus_list_pos.m_cell);
 		if (focused != NULL) {
