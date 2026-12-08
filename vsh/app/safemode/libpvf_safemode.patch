@@ -1,0 +1,125 @@
+--- a/libpvf.c	2026-12-08 10:35:49.322159556 +0000
++++ b/libpvf.c	2026-12-08 10:35:49.322295015 +0000
+@@ -1259,7 +1259,7 @@
+ 	return 0;
+ }
+ 
+-#ifdef SCE_PVF_2014
++#if 1
+ ScePvf_t_error pvfSetDefaultCharSize(ScePvf_t_libId libID, ScePvf_t_f32 hSize, ScePvf_t_f32 vSize)
+ {
+ 	PvfLib *lib = libID;
+@@ -1303,7 +1303,7 @@
+ 	return 0;
+ }
+ 
+-#ifdef SCE_PVF_2014
++#if 1
+ ScePvf_t_error pvfSetDefaultEmboldenRate(ScePvf_t_libId libID, ScePvf_t_f32 emboldenRate)
+ {
+ 	PvfLib *lib = libID;
+@@ -1764,6 +1764,14 @@
+ 	return pvfCeil(x);
+ }
+ 
++ScePvf_t_s32 pvfGetFontFace(ScePvf_t_fontId fontID)
++{
++	PvfFontHandle *handle = fontID;
++	if (handle == NULL || handle->font == NULL)
++		return 0;
++	return handle->font->face;
++}
++
+ ScePvf_t_error scePvfGetFontInfo(ScePvf_t_fontId fontID, ScePvf_t_fontInfo *fontInfo)
+ {
+ 	PvfFontHandle *handle = fontID;
+@@ -2015,6 +2023,35 @@
+ 	return 0;
+ }
+ 
++ScePvf_t_error pvfGetCharMetricsDirect(ScePvf_t_fontId fontID, ScePvf_t_charCode charCode,
++	ScePvf_t_charInfo *charInfo)
++{
++	PvfFontHandle *handle = fontID;
++	FT_Glyph_Metrics metrics;
++	ScePvf_t_error error;
++	PvfLib *lib;
++
++	if (handle == NULL || charInfo == NULL)
++		return SCE_PVF_ERROR_ARG;
++	if (!pvfHasChar(handle, charCode)) {
++		charCode = handle->font->lib->altCharCode;
++		if (charCode == 0)
++			return SCE_PVF_ERROR_NOGLYPH;
++	}
++	lib = handle->font->lib;
++	handle->resolution = lib->resolution;
++	handle->charCode = charCode;
++	pvfSetRasterizer(handle);
++	lib = handle->font->lib;
++	error = PvfRasterizerGetGlyphMetrics(lib->rasterizer, handle->font->face,
++		handle->charCode, &metrics);
++	if (error == 0) {
++		pvfSetGlyphMetrics(handle, &metrics);
++		*charInfo = handle->charInfo;
++	}
++	return error;
++}
++
+ ScePvf_t_error scePvfGetCharImageRect(ScePvf_t_fontId fontID, ScePvf_t_charCode charCode,
+ 	ScePvf_t_irect *rect)
+ {
+--- a/pvf_gsub.c	2026-12-08 10:35:49.338741518 +0000
++++ b/pvf_gsub.c	2026-12-08 10:35:49.338914811 +0000
+@@ -1029,3 +1029,33 @@
+ 	}
+ 	return -1;
+ }
++
++SceInt32 pvfGsubCompareGlyph(const void *key, const void *elem)
++{
++	return *(const SceInt32 *)key - *(const SceInt32 *)elem;
++}
++
++SceInt32 pvfGsubCompareRange(const void *key, const void *elem)
++{
++	SceInt32 glyph = *(const SceInt32 *)key;
++	const PvfGsubRangeRecord *range = (const PvfGsubRangeRecord *)elem;
++	if (glyph < range->start)
++		return -1;
++	return glyph > range->end ? 1 : 0;
++}
++
++SceInt32 PvfGsubCheckTable(const SceUInt8 *data)
++{
++	const SceUInt8 *lookupList;
++	SceInt32 count, i;
++
++	if (data == NULL)
++		return 0;
++	pvfGsubLoadScriptList(NULL, data + pvfGsubU16(data + 4));
++	lookupList = data + pvfGsubU16(data + 8);
++	pvfGsubLoadFeatureList(NULL, data + pvfGsubU16(data + 6));
++	count = pvfGsubU16(lookupList);
++	for (i = 0; i < count; i++)
++		pvfGsubLoadLookup(NULL, NULL, lookupList + pvfGsubU16(lookupList + 2 + 2 * i));
++	return 0;
++}
+--- a/pvf_rasterizer.c	2026-12-08 10:35:49.358483046 +0000
++++ b/pvf_rasterizer.c	2026-12-08 10:35:49.358714922 +0000
+@@ -542,7 +542,6 @@
+ 	return PvfRasterizerError(error);
+ }
+ 
+-#ifdef SCE_PVF_2014
+ void PvfRasterizerSetAntiAlias(PvfRasterizer *rasterizer, ScePvf_t_s32 enable)
+ {
+ 	if (rasterizer != NULL)
+@@ -555,6 +554,7 @@
+ 		rasterizer->forceAutohint = enable;
+ }
+ 
++#ifdef SCE_PVF_2014
+ void PvfRasterizerSetResolution(PvfRasterizer *rasterizer, FT_UInt hResolution,
+ 	FT_UInt vResolution)
+ {

@@ -1,0 +1,165 @@
+--- a/w_text.cpp	2026-12-08 10:35:49.242854817 +0000
++++ b/w_text.cpp	2026-12-08 10:35:49.243009818 +0000
+@@ -1454,11 +1454,7 @@
+ int32_t ScePafWidget_374B1ECF(Text *text, const wstring &str)
+ {
+ 	vector<wstring> schemes;
+-#ifdef PAF_BUILD_2014
+ 	vector<int16_t> bits;
+-#else
+-	vector<uint16_t> bits;
+-#endif
+ 
+ 	for (uint32_t i = 0; i < 9; i++) {
+ 		if (text->m_url_scheme & (1 << i)) {
+@@ -2373,7 +2369,7 @@
+ using namespace paf;
+ using namespace paf::ui;
+ 
+-int32_t ScePafWidget_B93118F3(Text *text, bool on)
++static inline __attribute__((always_inline)) int32_t ScePafWidget_B93118F3(Text *text, bool on)
+ {
+ 	bool cur;
+ 
+--- a/w_box.cpp	2026-12-08 10:35:49.259037359 +0000
++++ b/w_box.cpp	2026-12-08 10:35:49.259181235 +0000
+@@ -379,14 +379,9 @@
+ 
+ /* the size a child at the position may take in the box: to the nearer edge and as far again
+    (align 0), to the far edge (1) or the near one (2), else the box's */
+-#ifdef PAF_BUILD_2014
+ inline __attribute__((always_inline)) float Box::GetFitSize(uint32_t align, float pos,
+ 		      float box_size, float box_origin_offset, float margin1_size,
+ 		      float margin2_size) const
+-#else
+-float Box::GetFitSize(uint32_t align, float pos, float box_size, float box_origin_offset,
+-		      float margin1_size, float margin2_size) const
+-#endif
+ {
+ 	float half = box_size * 0.5f;
+ 	float lo = (box_origin_offset - half) + margin1_size;
+--- a/timer.cpp	2026-12-08 10:35:49.270189529 +0000
++++ b/timer.cpp	2026-12-08 10:35:49.270343655 +0000
+@@ -1194,11 +1194,7 @@
+ 	return 1.0f - DoFuncExpoIn(1.0f - rate);
+ }
+ 
+-#ifdef PAF_BUILD_2014
+ inline __attribute__((always_inline)) float Timer::DoFuncSineOut(float rate)
+-#else
+-float Timer::DoFuncSineOut(float rate)
+-#endif
+ {
+ 	if (rate >= 1.0f)
+ 		return 1.0f;
+--- a/w_progress_bar.cpp	2026-12-08 10:35:49.289882556 +0000
++++ b/w_progress_bar.cpp	2026-12-08 10:35:49.290889231 +0000
+@@ -567,7 +567,7 @@
+ 	ShowDrawObj(glow, m_glow_visible);
+ }
+ 
+-void ProgressBar::SetGlowVisible(bool visible)
++inline __attribute__((always_inline)) void ProgressBar::SetGlowVisible(bool visible)
+ {
+ 	m_glow_visible = visible;
+ 
+--- a/encoded_string.cpp	2026-12-08 10:35:49.303851664 +0000
++++ b/encoded_string.cpp	2026-12-08 10:35:49.304465544 +0000
+@@ -21,29 +21,30 @@
+ static SceCesUcsProfileSheet s_sjis_sheet;
+ 
+ /* SjisString */
++static inline __attribute__((always_inline)) SjisString *ScePafMisc_8FDF9295_inline(SjisString *self);
+ 
+ static inline void SjisAssignSjis(SjisString *self, const char *sjis)
+ {
+-	ScePafMisc_8FDF9295(self);
++	ScePafMisc_8FDF9295_inline(self);
+ 	self->m_sjis = new string(sjis);
+ }
+ 
+ static inline void SjisAssignString(SjisString *self, const string &sjis)
+ {
+-	ScePafMisc_8FDF9295(self);
++	ScePafMisc_8FDF9295_inline(self);
+ 	self->m_sjis = new string(sjis);
+ }
+ 
+ static inline void SjisAssignUtf16(SjisString *self, const wchar_t *src)
+ {
+-	ScePafMisc_8FDF9295(self);
++	ScePafMisc_8FDF9295_inline(self);
+ 	self->m_wstring = new wstring(src);
+ 	self->m_sjis = ScePafMisc_BE18253B(self->m_wstring->c_str(), self->m_sjis);
+ }
+ 
+ static inline void SjisAssignWString(SjisString *self, const wstring &src)
+ {
+-	ScePafMisc_8FDF9295(self);
++	ScePafMisc_8FDF9295_inline(self);
+ 	self->m_sjis = ScePafMisc_BE18253B(src.c_str(), self->m_sjis);
+ }
+ 
+@@ -154,7 +155,7 @@
+ 	return ScePafMisc_BE18253B(src.c_str(), dst);
+ }
+ 
+-extern "C" SjisString *ScePafMisc_8FDF9295(SjisString *self)
++static inline __attribute__((always_inline)) SjisString *ScePafMisc_8FDF9295_inline(SjisString *self)
+ {
+ 	delete self->m_sjis;
+ 	delete self->m_wstring;
+@@ -218,7 +219,7 @@
+ 	if (src.m_sjis != NULL)
+ 		SjisAssignString(self, *src.m_sjis);
+ 	else
+-		ScePafMisc_8FDF9295(self);
++		ScePafMisc_8FDF9295_inline(self);
+ 	return self;
+ }
+ 
+@@ -229,7 +230,7 @@
+ 	if (src.m_sjis != NULL)
+ 		SjisAssignString(self, *src.m_sjis);
+ 	else
+-		ScePafMisc_8FDF9295(self);
++		ScePafMisc_8FDF9295_inline(self);
+ 	return self;
+ }
+ 
+@@ -240,7 +241,7 @@
+ 	if (src.m_sjis != NULL)
+ 		SjisAssignString(self, *src.m_sjis);
+ 	else
+-		ScePafMisc_8FDF9295(self);
++		ScePafMisc_8FDF9295_inline(self);
+ 	return self;
+ }
+ 
+@@ -301,7 +302,7 @@
+ 
+ extern "C" SjisString *ScePafMisc_AD3D3047(SjisString *self)
+ {
+-	ScePafMisc_8FDF9295(self);
++	ScePafMisc_8FDF9295_inline(self);
+ 	return self;
+ }
+ 
+@@ -317,7 +318,7 @@
+ 			self->m_sjis->append(*converted.m_sjis);
+ 		else
+ 			SjisAssignUtf16(self, src);
+-		ScePafMisc_8FDF9295(&converted);
++		ScePafMisc_8FDF9295_inline(&converted);
+ 	}
+ 	return self;
+ }
+@@ -478,7 +479,7 @@
+ 
+ extern "C" SjisString *ScePafMisc_4B6BCFAF(SjisString *self)
+ {
+-	ScePafMisc_8FDF9295(self);
++	ScePafMisc_8FDF9295_inline(self);
+ 	return self;
+ }
+ 

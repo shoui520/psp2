@@ -1,0 +1,54 @@
+--- a/system_update_updatelistprocessor.h	2026-12-08 10:35:14.912476205 +0000
++++ b/system_update_updatelistprocessor.h	2026-12-08 10:35:14.912589914 +0000
+@@ -73,11 +73,15 @@
+ 	{
+ 	}
+ 
++	virtual int startDocument(void *userData);
+ 	virtual int startElement(void *userData, const char *name, int length,
+ 				 const bXCe::AttributeList *attrList);
+ 	virtual int characters(void *userData, const char *ch, int length);
+ 	virtual int endElement(void *userData, const char *name, int length);
++	virtual int endDocument(void *userData);
++	virtual int skippedText(void *userData, int type, const char *text, int length);
+ 	virtual int entityData(void *userData, int entityType, const char *name, int length);
++	virtual void fatalError(void *userData, int errorCode);
+ 
+ 	int Bgdl_81133210(void);					/* Initialize */
+ 	int Bgdl_8113329E(void);					/* the list's result */
+--- a/system_update_updatelistprocessor.cpp	2026-12-08 10:35:14.919005297 +0000
++++ b/system_update_updatelistprocessor.cpp	2026-12-08 10:35:14.919120798 +0000
+@@ -561,6 +561,33 @@
+ 	return stop;
+ }
+ 
++int UpdateListProcessor::startDocument(void *userData)
++{
++	(void)userData;
++	return 0;
++}
++
++int UpdateListProcessor::endDocument(void *userData)
++{
++	(void)userData;
++	return 0;
++}
++
++int UpdateListProcessor::skippedText(void *userData, int type, const char *text, int length)
++{
++	(void)userData;
++	(void)type;
++	(void)text;
++	(void)length;
++	return 0;
++}
++
++void UpdateListProcessor::fatalError(void *userData, int errorCode)
++{
++	(void)userData;
++	(void)errorCode;
++}
++
+ /* an entity's text read as the element's text */
+ int UpdateListProcessor::entityData(void *userData, int entityType, const char *name, int length)
+ {

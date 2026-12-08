@@ -1,0 +1,25 @@
+--- a/mtp_queue.h	2026-12-08 10:35:14.956598171 +0000
++++ b/mtp_queue.h	2026-12-08 10:35:14.956738422 +0000
+@@ -86,7 +86,7 @@
+ 	virtual ~MtpTaskInfo();
+ 	int SetKind(const char *titleId);
+ 	void Set(MtpContext *context, const MtpEvent *event);
+-	SharedPtr<MtpContext> GetContext();
++	inline __attribute__((always_inline)) SharedPtr<MtpContext> GetContext() { return m_context; }
+ 	int GetKind();
+ 	int GetPriority();
+ 	int IsRunnable();
+--- a/mtp_task.cpp	2026-12-08 10:35:14.963006637 +0000
++++ b/mtp_task.cpp	2026-12-08 10:35:14.963168347 +0000
+@@ -68,11 +68,6 @@
+ 	}
+ }
+ 
+-SharedPtr<MtpContext> MtpTaskInfo::GetContext()
+-{
+-	return m_context;
+-}
+-
+ int MtpTaskInfo::GetKind()
+ {
+ 	return m_kind;

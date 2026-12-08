@@ -1,0 +1,49 @@
+--- a/src/autofit/aflatin2.c	2026-12-08 10:49:04.512755985 +0000
++++ b/src/autofit/aflatin2.c	2026-12-08 10:49:04.512867818 +0000
+@@ -38,7 +38,7 @@
+ #define FT_COMPONENT  trace_aflatin2
+ 
+ 
+-  FT_LOCAL_DEF( FT_Error )
++  static inline __attribute__((always_inline)) FT_Error
+   af_latin2_hints_compute_segments( AF_GlyphHints  hints,
+                                     AF_Dimension   dim );
+ 
+@@ -674,7 +674,7 @@
+ 
+ #define  SORT_SEGMENTS
+ 
+-  FT_LOCAL_DEF( FT_Error )
++  static inline __attribute__((always_inline)) FT_Error
+   af_latin2_hints_compute_segments( AF_GlyphHints  hints,
+                                     AF_Dimension   dim )
+   {
+@@ -1031,7 +1031,7 @@
+   }
+ 
+ 
+-  FT_LOCAL_DEF( FT_Error )
++  __attribute__((noinline)) FT_LOCAL_DEF( FT_Error )
+   af_latin2_hints_compute_edges( AF_GlyphHints  hints,
+                                  AF_Dimension   dim )
+   {
+@@ -1337,7 +1337,7 @@
+   }
+ 
+ 
+-  FT_LOCAL_DEF( FT_Error )
++  static inline __attribute__((always_inline)) FT_Error
+   af_latin2_hints_detect_features( AF_GlyphHints  hints,
+                                    AF_Dimension   dim )
+   {
+--- a/src/truetype/ttinterp.c	2026-12-08 10:49:04.520442084 +0000
++++ b/src/truetype/ttinterp.c	2026-12-08 10:49:04.520612292 +0000
+@@ -276,7 +276,7 @@
+   /* <Return>                                                              */
+   /*    FreeType error code.  0 means success.                             */
+   /*                                                                       */
+-  FT_LOCAL_DEF( FT_Error )
++  __attribute__((noinline, noclone)) FT_LOCAL_DEF( FT_Error )
+   TT_Goto_CodeRange( TT_ExecContext  exec,
+                      FT_Int          range,
+                      FT_Long         IP )

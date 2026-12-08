@@ -1,0 +1,25 @@
+--- a/visualparam.cpp
++++ b/visualparam.cpp
+@@ -8,7 +8,6 @@
+ #include <std/algorithm>
+ #include <versatileparam/versatileparam.h>
+ #include <widget/core/widget.h>
+-#include <graphics/color.h>
+ 
+ namespace paf {
+ 
+@@ -59,6 +58,7 @@ VersatileParam *VersatileParamManager::FindParam(const IDParam &id)
+ 	return NULL;
+ }
+ 
++#if 0
+ /* the list's destructor would not delete the parameters it points to (name ours) */
+ template<typename T>
+ static void DeleteParam(T *param)
+@@ -244,5 +244,6 @@ void VisualParam::TextureParam::Draw()
+ {
+ 	m_title + " : " + m_var->m_id;
+ }
++#endif
+ 
+ }

@@ -1,0 +1,79 @@
+--- a/global_heap.c	2026-12-08 10:25:34.610792274 +0000
++++ b/global_heap.c	2026-12-08 10:25:34.610887317 +0000
+@@ -10,6 +10,8 @@
+ #ifdef PAF_STATIC_BUILD
+ extern SceUInt32 sce_paf_global_heap_size;
+ SceInt32 sce_paf_is_common_dialog_mode __attribute__((weak)) = 0;
++static SceInt32 s_global_heap_alignment = 0;
++static SceInt32 s_global_heap_disable_assert = 0;
+ #endif
+ 
+ void *sce_paf_malloc(size_t size)
+@@ -145,44 +147,30 @@
+ 	return s_heap;
+ }
+ 
++HeapAllocator *GlobalHeapConstruct(HeapAllocator *self);
++
+ int GlobalHeapInitialize(void)
+ {
+ 	extern void *__dso_handle;
+ 
+-#ifdef PAF_STATIC_BUILD
+-	if (sce_paf_is_common_dialog_mode != 0) {
+-		HeapAllocatorOption option;
+-
+-		option.entry_max = 0;
+-		option.warning_size = 0;
+-		option.disable_dbgprint = false;
+-		option.disable_assert_on_alloc_failure = false;
+-		option.memblk_type = AllocationBlockType_User_Cdlg;
+-		option.alignment = 0;
+-		s_heap = HeapAllocatorConstruct(&s_heap_storage, NULL,
+-						sce_paf_global_heap_size,
+-						"ScePafGlobalHeap", &option);
+-	} else {
+-		s_heap = HeapAllocatorConstruct(&s_heap_storage, NULL,
+-						sce_paf_global_heap_size,
+-						"ScePafGlobalHeap", NULL);
+-	}
+-	return __aeabi_atexit(&s_heap_storage,
+-			(void (*)(void *))GlobalHeapDestruct, &__dso_handle);
+-#else
+ 	GlobalHeapConstruct(&s_heap_storage);
+ 	return __aeabi_atexit(&s_heap_storage,
+ 			(void (*)(void *))GlobalHeapDestruct, &__dso_handle);
+-#endif
+ }
+ 
+-#ifndef PAF_STATIC_BUILD
+ HeapAllocator *GlobalHeapConstruct(HeapAllocator *self)
+ {
+ 	AllocationBlockType type = sce_paf_is_common_dialog_mode ? AllocationBlockType_User_Cdlg :
+ 					     AllocationBlockType_User;
++#ifdef PAF_STATIC_BUILD
++	int disable_assert = s_global_heap_disable_assert;
++	int alignment = s_global_heap_alignment;
++	SceUInt32 heap_size = sce_paf_global_heap_size;
++#else
+ 	int disable_assert = global_heap_disable_assert_on_alloc_failure;
+ 	int alignment = global_heap_alignment;
++	SceUInt32 heap_size = global_heap_size;
++#endif
+ 	HeapAllocatorOption opt;
+ 	HeapAllocator *heap;
+ 
+@@ -194,12 +182,11 @@
+ 	opt.alignment = alignment;
+ 	heap = PafPlacementNew(sizeof(*self), self);
+ 	if (heap)
+-		heap = HeapAllocatorConstruct(heap, NULL, global_heap_size,
++		heap = HeapAllocatorConstruct(heap, NULL, heap_size,
+ 				       "ScePafGlobalHeap", &opt);
+ 	s_heap = heap;
+ 	return self;
+ }
+-#endif
+ 
+ HeapAllocator *GlobalHeapDestruct(HeapAllocator *self)
+ {

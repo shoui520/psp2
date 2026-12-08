@@ -1,0 +1,32 @@
+--- a/panel_renderer.cpp
++++ b/panel_renderer.cpp
+@@ -980,6 +980,7 @@
+ 
+ void PanelRenderer::AddSolid3x3Panel(const PanelParam &param, int32_t kind, uint32_t material)
+ {
++#if 0
+ 	bool blend = vgetq_lane_f32(param.m_color, 3) < 0.99607843f;
+ 	int32_t flags = 0;
+ 
+@@ -1024,11 +1025,13 @@
+ 	top = true;
+ 	key.m_order1 = 1;
+ 	layer->Push(key.m_word, 0, &PanelRenderer::DrawPanel, self, kind, param, top);
++#endif
+ }
+ 
+ void PanelRenderer::AddBubble(const BubbleParam &param, int32_t kind, uint32_t material,
+ 			      DrawLayer *const &layer)
+ {
++#if 0
+ 	bool blend = vgetq_lane_f32(param.m_color, 3) < 0.99607843f;
+ 	PanelRenderer *self = this;
+ 	DrawKey key;
+@@ -1082,6 +1085,7 @@
+ 	}
+ 	key.m_order2 = pass + 1;
+ 	layer->Push(key.m_word, 0, &PanelRenderer::DrawBubble, self, kind, param);
++#endif
+ #endif
+ }
+ 

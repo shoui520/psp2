@@ -1,0 +1,291 @@
+--- a/update_utility.h	2026-12-08 10:49:04.527414186 +0000
++++ b/update_utility.h	2026-12-08 10:49:04.527532768 +0000
+@@ -22,6 +22,7 @@
+ 	int UpdateModeGetLastError(int *error);
+ 	int PowerControl(int operation, int flags);
+ 	static int CheckDeviceStatus(void);
++	int CheckDeviceNonDevelop(int *isNonDevelop);
+ #ifdef UPDATER_CORE_2014
+ 	int GetHardwareModel(int *model);
+ #endif
+--- a/update_utility.cpp	2026-12-08 10:49:04.535632366 +0000
++++ b/update_utility.cpp	2026-12-08 10:49:04.535765241 +0000
+@@ -353,3 +353,13 @@
+ 	return ret;
+ }
+ #endif
++
++int UpdateUtility::CheckDeviceNonDevelop(int *isNonDevelop)
++{
++	SceUpdaterDeviceInfo deviceInfo;
++	int ret = GetDeviceInfo(&deviceInfo);
++	if (ret == 0)
++		*isNonDevelop = (deviceInfo.m_target == SCE_UPDATER_DEVICE_TYPE_CEX &&
++				 deviceInfo.m_qaf != 0) ? 1 : 0;
++	return ret;
++}
+--- a/updater_core.cpp	2026-12-08 10:49:04.541186722 +0000
++++ b/updater_core.cpp	2026-12-08 10:49:04.541308305 +0000
+@@ -20,6 +20,7 @@
+ #include "segment_analysis.h"
+ #include "spkg_group_manager.h"
+ #include "update_utility.h"
++#include <update_mgr/update_mgr.h>
+ 
+ #define UPDATER_FILE_ID		0xfce75563
+ 
+@@ -290,6 +291,63 @@
+ 	return pup.GetSegmentSize(fileName, segmentId, size);
+ }
+ 
++static __attribute__((noinline)) int checkPreinstallDataPatch(const char *fileName)
++{
++	UpdateUtility updateUtility;
++	int isNonDevelop = 0;
++	int acceptable = 0;
++	static const int kPreinstallType = 8;
++	SceUpdaterSpkgHeader spkgHeader;
++	SceSblUsSpkgInfo spkgInfo;
++	int ret;
++
++	ret = updateUtility.CheckDeviceNonDevelop(&isNonDevelop);
++	if (ret != 0) {
++		UpdaterLogPrintf("ERROR : ");
++		UpdaterLogPrintf("updateUtility.CheckDeviceNonDevelop() ret=%x\n", ret);
++		return ret;
++	}
++	if (!isNonDevelop)
++		return 0;
++	ret = sceUpdaterCheckAcceptableSpkgType(fileName, &kPreinstallType, 1, &acceptable);
++	if (ret != 0) {
++		UpdaterLogPrintf("ERROR : ");
++		UpdaterLogPrintf("sceUpdaterCheckAcceptableSpkgType(SCE_UPDATER_SPKG_TYPE_PREINSTALL_DATA) ret=%x\n", ret);
++		if (g_spkgGroupManager != NULL)
++			g_spkgGroupManager->Terminate();
++		return ret;
++	}
++	if (acceptable == 1) {
++		g_spkgGroupManager->Terminate();
++		return 0;
++	}
++	if (s_state == UPDATER_STATE_NONE || s_state == UPDATER_STATE_FINALIZED ||
++	    s_state == UPDATER_STATE_UPDATING || s_state == UPDATER_STATE_INSPECTING) {
++		UPDATER_ERROR_FMT(268, "%d", s_state);
++		ret = SCE_UPDATER_ERROR_INVALID_STATE;
++	} else {
++		ret = g_spkgGroupManager->GetSpackageHeader(9, &spkgHeader);
++	}
++	g_spkgGroupManager->Terminate();
++	if (ret != 0) {
++		if (ret == (int)0x80180004)
++			return 0;
++		UpdaterLogPrintf("ERROR : ");
++		UpdaterLogPrintf("GetSpackageHeader(SCE_UPDATER_SPKG_TYPE_PREINSTALL_DATA_PATCH) ret=%x\n", ret);
++		return ret;
++	}
++	ret = sceSblUsGetSpkgInfo(28, &spkgInfo);
++	if (ret != 0) {
++		UpdaterLogPrintf("ERROR : ");
++		UpdaterLogPrintf("sceSblUsGetSpkgInfo(SPKG_TYPE_PREINSTALL_DATA_PATCH_PACKAGE) ret=%x\n", ret);
++		return ret;
++	}
++	if (spkgInfo.version == 0 ||
++	    (spkgInfo.version == spkgHeader.version && spkgInfo.status == 0))
++		return 0;
++	return (int)0x8018000E;
++}
++
+ int sceUpdaterIsApplicablePup(const char *fileName)
+ {
+ 	PupController pup;
+@@ -304,7 +362,10 @@
+ 		UPDATER_ERROR(470);
+ 		return SCE_UPDATER_ERROR_INVALID_ARGUMENT;
+ 	}
+-	return pup.IsApplicablePup(fileName);
++	ret = pup.IsApplicablePup(fileName);
++	if (ret == 0)
++		ret = checkPreinstallDataPatch(fileName);
++	return ret;
+ }
+ 
+ int sceUpdaterCheckAcceptableSpkgType(const char *fileName, const int *types, int count,
+--- a/pup_controller.h	2026-12-08 10:49:04.546607538 +0000
++++ b/pup_controller.h	2026-12-08 10:49:04.546724412 +0000
+@@ -31,6 +31,8 @@
+ 	static int clearCache(void);
+ 	int openCachedPup(const char *fileName);
+ 	int readCachedHeader(void);
++	__attribute__((noinline)) int readCachedSegments(void);
++	__attribute__((noinline)) int getSegmentInfoCached(const char *fileName, SceUInt64 segmentId, SceUInt64 *size, SceUInt64 *offset);
+ 	__attribute__((noinline)) int getPupInfoCached(const char *fileName,
+ 						       SceUpdaterPupInformation *information);
+ 	int getPupInfoDirect(const char *fileName, SceUpdaterPupInformation *information);
+--- a/pup_controller.cpp	2026-12-08 10:49:04.551782520 +0000
++++ b/pup_controller.cpp	2026-12-08 10:49:04.551925311 +0000
+@@ -199,7 +199,11 @@
+ 	SceUID fd;
+ 	int ret, result;
+ 
+-	result = getSegmentInfo(fileName, segmentId, &segmentSize, &segmentOffset);
++	int state = sceUpdaterGetState();
++	if (state != 0 && state != 2)
++		result = getSegmentInfoCached(fileName, segmentId, &segmentSize, &segmentOffset);
++	else
++		result = getSegmentInfo(fileName, segmentId, &segmentSize, &segmentOffset);
+ 	if (result != 0)
+ 		return result;
+ 	if (offset + size > segmentSize) {
+@@ -265,6 +269,9 @@
+ {
+ 	SceUInt64 offset;
+ 
++	int state = sceUpdaterGetState();
++	if (state != 0 && state != 2)
++		return getSegmentInfoCached(fileName, segmentId, size, &offset);
+ 	return getSegmentInfo(fileName, segmentId, size, &offset);
+ }
+ 
+@@ -361,6 +368,68 @@
+ 	return ret;
+ }
+ 
++int PupController::readCachedSegments(void)
++{
++	int ret = 0;
++	SceOff seekRet;
++	SceUInt32 i;
++
++	SceLibKernel_A7819967(&s_cacheMutex, 1, NULL);
++	s_cachedSegments = static_cast<PupSegment *>(
++		g_updaterMemoryInfo.updaterCoreMemalign(PUP_READ_ALIGN,
++							(SceSize)(sizeof(PupSegment) * s_cachedSegmentCount)));
++	if (s_cachedSegments == NULL) {
++		UPDATER_ERROR_FMT(1052, "%d %u", PUP_READ_ALIGN,
++				  (unsigned int)(sizeof(PupSegment) * s_cachedSegmentCount));
++		ret = SCE_UPDATER_ERROR_NO_MEMORY;
++	} else {
++		seekRet = sceIoLseek(s_cachedPupFd, sizeof(PupHeader), SCE_SEEK_SET);
++		if (seekRet < 0) {
++			UPDATER_ERROR_FMT(1060, "%lld : %lld", (SceOff)sizeof(PupHeader), seekRet);
++			ret = SCE_UPDATER_ERROR_PUP_SEEK;
++		} else {
++			for (i = 0; i < (SceUInt32)s_cachedSegmentCount; i++) {
++				SceSSize readRet = sceIoRead(s_cachedPupFd, &s_cachedSegments[i],
++							     sizeof(PupSegment));
++				if (readRet < 0) {
++					UPDATER_ERROR_FMT(1069, "%x", readRet);
++					ret = SCE_UPDATER_ERROR_PUP_READ;
++					break;
++				}
++			}
++		}
++	}
++	SceLibKernel_499EA781(&s_cacheMutex, 1);
++	return ret;
++}
++
++int PupController::getSegmentInfoCached(const char *fileName, SceUInt64 segmentId,
++					SceUInt64 *size, SceUInt64 *offset)
++{
++	int ret = openCachedPup(fileName);
++	if (ret != 0)
++		return ret;
++	if (s_cachedSegmentCount == 0) {
++		ret = readCachedHeader();
++		if (ret != 0)
++			return ret;
++	}
++	if (!s_hasCachedSegments) {
++		s_hasCachedSegments = 1;
++		ret = readCachedSegments();
++		if (ret != 0)
++			return ret;
++	}
++	for (SceUInt32 i = 0; i < (SceUInt32)s_cachedSegmentCount; i++) {
++		if (s_cachedSegments[i].segment_id == segmentId) {
++			*size = s_cachedSegments[i].size;
++			*offset = s_cachedSegments[i].offset;
++			return 0;
++		}
++	}
++	return SCE_UPDATER_ERROR_INVALID_ARGUMENT;
++}
++
+ int PupController::readCachedHeader(void)
+ {
+ 	PupHeader header;
+--- a/spkg_group_diff.h	2026-12-08 10:49:04.556580337 +0000
++++ b/spkg_group_diff.h	2026-12-08 10:49:04.556698712 +0000
+@@ -52,6 +52,7 @@
+ 	int convertErrorCodeExtractRequest(int packageType, int error);
+ 	int extractSpkg(SceUID pupFd, const SpkgEntry *entry, void *outputBuffer);
+ #ifdef UPDATER_CORE_2014
++	__attribute__((noinline)) int writeDirectFile(SceUID pupFd, const char *fileName, SceIoStat *stat, const void *buf);
+ 	int addTarFileToMemoryFs(SceUID pupFd, const char *tarPath, const char *fileName,
+ 				 SceIoStat *stat, bool directWrite);
+ 	int applyManifestDirectory(SceUID pupFd);
+--- a/spkg_group_diff.cpp	2026-12-08 10:49:04.561447404 +0000
++++ b/spkg_group_diff.cpp	2026-12-08 10:49:04.561562570 +0000
+@@ -703,6 +703,30 @@
+ }
+ 
+ #ifdef UPDATER_CORE_2014
++int SpkgGroupDiff::writeDirectFile(SceUID pupFd, const char *fileName, SceIoStat *stat, const void *buf)
++{
++	(void)pupFd;
++	int ret = 0;
++	SceUID fd = sceIoOpen(fileName, SCE_O_RDWR | SCE_O_CREAT | SCE_O_TRUNC, stat->st_mode);
++	if (fd < 0) {
++		UPDATER_ERROR_FMT(2272, "%s : %x", fileName, fd);
++		return SCE_UPDATER_ERROR_BLOCK_OPEN;
++	}
++	SceSize writeSize = (SceSize)stat->st_size;
++	SceSSize written = sceIoWrite(fd, buf, writeSize);
++	if (written < 0) {
++		UPDATER_ERROR_FMT(2281, "%x %d : %x", fd, writeSize, written);
++		ret = SCE_UPDATER_ERROR_BLOCK_WRITE;
++	}
++	int closeRet = sceIoClose(fd);
++	if (closeRet < 0) {
++		UPDATER_ERROR_FMT(2289, "%x : %x", fd, closeRet);
++		if (ret == 0)
++			return SCE_UPDATER_ERROR_BLOCK_CLOSE;
++	}
++	return ret;
++}
++
+ int SpkgGroupDiff::addTarFileToMemoryFs(SceUID pupFd, const char *tarPath, const char *fileName,
+ 					SceIoStat *stat, bool directWrite)
+ #else
+@@ -734,29 +758,7 @@
+ 	stat->st_size = (SceOff)(SceInt32)fileSize;
+ #ifdef UPDATER_CORE_2014
+ 	if (directWrite) {
+-		SceUID fd = sceIoOpen(fileName, SCE_O_RDWR | SCE_O_CREAT | SCE_O_TRUNC,
+-				      stat->st_mode);
+-
+-		if (fd < 0) {
+-			UPDATER_ERROR_FMT(2121, "%s : %x", fileName, fd);
+-			ret = SCE_UPDATER_ERROR_BLOCK_OPEN;
+-		} else {
+-			SceSize writeSize = (SceSize)stat->st_size;
+-			SceSSize written = sceIoWrite(fd, m_tarBuffer + fileOffset, writeSize);
+-			int closeRet;
+-
+-			ret = 0;
+-			if (written < 0) {
+-				UPDATER_ERROR_FMT(2130, "%x %d : %x", fd, writeSize, written);
+-				ret = SCE_UPDATER_ERROR_BLOCK_WRITE;
+-			}
+-			closeRet = sceIoClose(fd);
+-			if (closeRet < 0) {
+-				UPDATER_ERROR_FMT(2138, "%x : %x", fd, closeRet);
+-				if (ret == 0)
+-					ret = SCE_UPDATER_ERROR_BLOCK_CLOSE;
+-			}
+-		}
++		ret = writeDirectFile(pupFd, fileName, stat, m_tarBuffer + fileOffset);
+ 	} else {
+ 		stat->st_mode = SCE_STM_FREG;
+ 		ret = m_fatFs.AddFileFromMemory(fileName, stat, m_tarBuffer + fileOffset);
