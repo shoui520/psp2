@@ -207,9 +207,7 @@ public:
 		graph::Surface::LoadOption opt;
 		opt.scale.w = 64;
 		opt.scale.h = 64;
-		intrusive_ptr<graph::Surface> surf =
-			graph::Surface::Load(pool, imageData, (int64_t)imageSize, &opt);
-		m_surface = surf;
+		m_surface = graph::Surface::Load(pool, imageData, (int64_t)imageSize, &opt);
 		if (m_surface.get() == NULL) {
 			m_mutex.Unlock();
 			return GRIEF_DLG_ERR_NOT_READY;
@@ -516,8 +514,9 @@ public:
 
 	virtual int SendReport()
 	{
-		uint8_t chunk[1024];
-		sce_paf_memset(chunk, 0, sizeof(chunk));
+		SceSize chunkSize = 1024;
+		uint8_t chunk[chunkSize];
+		sce_paf_memset(chunk, 0, chunkSize);
 
 		NpGriefMsgReportParam *param = GriefReportData::GetInstance()->GetGroupMessage();
 		if (param == NULL)
@@ -578,8 +577,9 @@ public:
 
 	virtual int SendReport()
 	{
-		uint8_t chunk[1024];
-		sce_paf_memset(chunk, 0, sizeof(chunk));
+		SceSize chunkSize = 1024;
+		uint8_t chunk[chunkSize];
+		sce_paf_memset(chunk, 0, chunkSize);
 
 		NpGriefInvitationReportParam *param =
 			GriefReportData::GetInstance()->GetInvitation();
@@ -641,8 +641,9 @@ public:
 
 	virtual int SendReport()
 	{
-		uint8_t chunk[1024];
-		sce_paf_memset(chunk, 0, sizeof(chunk));
+		SceSize chunkSize = 1024;
+		uint8_t chunk[chunkSize];
+		sce_paf_memset(chunk, 0, chunkSize);
 
 		NpGriefGameAlertReportParam *param =
 			GriefReportData::GetInstance()->GetGameAlert();
@@ -704,8 +705,9 @@ public:
 
 	virtual int SendReport()
 	{
-		uint8_t chunk[1024];
-		sce_paf_memset(chunk, 0, sizeof(chunk));
+		SceSize chunkSize = 1024;
+		uint8_t chunk[chunkSize];
+		sce_paf_memset(chunk, 0, chunkSize);
 
 		GriefReportData *data = GriefReportData::GetInstance();
 		if (data == NULL)
